@@ -141,7 +141,7 @@ const ROOM = {
   dukesrow_3(r, K) {
     B(K, 'dr_terrace_flags', 'dr_ceil_porch', 'dr_vermiculated'); K.air(1, 2, 38, 22);
     K.solid(1, 17, 5, 22).down(6, 17, 6, 22);                                                   // the landing at the Row's door, and its steps
-    K.down(17, 4, 19);                                                                          // one long flight up the wall to the gilded gate's hatch
+    K.down(17, 4, 19); lip(K, 18);                                                                        // one long flight up the wall to the gilded gate's hatch
     K.wall('dr_vermiculated', 0, 0, 39, 24, 0.66);
     K.prop('extras/ex_vermic_pier', 14, 23).prop('sw_livery_banner', 3, 10).prop('sw_hatchment', 9, 7)
       .prop('sw_lantern_arm', 12, 14).prop('sf_porter_chair', 22, 23);
@@ -207,7 +207,7 @@ const ROOM = {
     run(r, 22, 16, 1, [7, 5], [7]); K.plat(20, 21, 2, LAND);                                     // two more turning in the well, to the flap under the gallery
     K.wall('dr_bossage', 0, 0, 79, 24, 0.62);
     for (const x of [40, 52, 74]) K.wall('dr_vermiculated', x, 14, x + 1, 22, 0.3);        // the vault's piers
-    K.prop('large/lg_sedan_chair', 46, 23).prop('large/lg_sedan_chair', 65, 21, { flip: true }).prop('sf_sedan_poles', 58, 21).prop('sf_porter_chair', 37, 23).prop('sf_porter_chair', 77, 23, { flip: true })
+    K.prop('large/lg_sedan_chair', 46, 23).prop('large/lg_sedan_chair', 65, 21, { flip: true }).prop('sf_sedan_poles', 58, 21).prop('sf_porter_chair', 37, 23).prop('sf_porter_chair', 74.5, 23, { flip: true })
       .prop('sw_link_snuffer', 44, 18).prop('sw_link_snuffer', 68, 17).prop('sx_spent_link', 50, 23).prop('sw_bell_board', 61, 16).prop('sw_lantern_arm', 36, 18)
       .prop('sx_pot_stack', 8, 23).prop('extras/ex_leaf_litter', 14, 23);
     K.hang('sc_hall_lantern', 47.5, 14);
@@ -258,21 +258,22 @@ const ROOM = {
     K.solid(1, 48, 92, 50).solid(1, 51, 92, 62);                                                // the parterre terrace, on the low vault of the walk under it
     K.solid(1, 70, 4, 72).down(5, 70, 3, 72);                                                   // the orangery door's sill and its steps
     K.solid(80, 2, 107, 2).solid(114, 2, 118, 2);                                               // the coping of the garden front's terrace wall, the gardeners' trap in it
-    K.air(24, 23, 31, 25).plat(24, 31, 23, LAND);                                               // the hatch in the terrace's pavement, flagged flush with the walk
+    K.air(22, 23, 31, 25).plat(22, 31, 23, LAND);                                               // the hatch in the terrace's pavement, flagged flush with the walk
     run(r, 19, 48, 1, [7, 3], [7, 2], [7]); K.plat(26, 31, 27, LAND); landing(r)(26, 31, 27);    // the loggia stair, up its middle bay to a landing under the hatch
     K.down(52, 23, 13).plat(64, 70, 36, LAND).down(71, 36, 12); landing(r)(64, 70, 36);         // the double flight past the sundial
     run(r, 106, 73, 1, [6, 6], [19]);                                                           // the cordonata, turning back at its landing
     K.plat(41, 47, 16, 'drp_pergola_beam').pole(41.1, 16, 23, STEM).pole(47.4, 16, 23, STEM);   // a pergola on the upper terrace
     night(K, 'par_sil_dovecote_vane', 'par_parterre_terrace');
-    K.wall('dr_stucco_quoins', 0, 0, 79, 11, 0.55).wall('dr_vermiculated', 0, 12, 79, 22, 0.55)   // the house's garden front: its piano nobile, its rusticated ground storey
+    K.wall('dr_bossage', 0, 0, 79, 11, 0.5).wall('dr_vermiculated', 0, 12, 79, 22, 0.55)   // the house's garden front: its piano nobile, its rusticated ground storey
       .wall('dr_vermiculated', 80, 3, 105, 22, 0.58).wall('dr_vermiculated', 116, 3, 118, 72, 0.58)   // the garden front's terrace wall, and the areaway the gardeners drop down beside it
       .wall('dr_bossage', 93, 49, 115, 72, 0.62)                                                // the lowest terrace's back wall, behind the cordonata
       .wall('dr_treillage', 1, 26, 51, 47, 0.6).wall('dr_bossage', 1, 63, 92, 72, 0.6);         // the loggia; the walk under the parterre's vault
     for (const x of [17, 34]) K.wall('dr_bossage', x, 26, x + 1, 47, 0.45);                    // the loggia's piers
     for (const x of [24, 48, 72]) K.wall('dr_vermiculated', x, 63, x + 1, 72, 0.45);           // the walk's piers
-    for (const x of [8, 20, 32, 44, 56, 68]) K.prop('sw_lit_window', x, 9);                     // the piano nobile's windows, lit
+    for (const x of [8, 20, 32, 44, 56, 68]) K.prop('sw_lit_window', x, 9).prop('extras/ex_corinth_pilaster', x + 6, 12);   // the piano nobile's windows, lit, between its pilasters
+    for (let x = 3; x < 80; x += 6) K.prop('extras/ex_gilt_string', x, 12);                     // the string course over the rustication
     for (const x of [14, 62, 74]) K.prop('sw_lit_window', x, 19);                               // and the ground storey's
-    K.prop('bgobj/drb_sundial_obelisk', 86, 48, { dim: 0.45 }).prop('sw_lantern_arm', 100, 17).prop('extras/ex_gilt_string', 40, 12)
+    K.prop('bgobj/drb_sundial_obelisk', 86, 48, { dim: 0.45 }).prop('sw_lantern_arm', 100, 17)
       .prop('large/lg_garden_urn', 6, 23).prop('sf_yew_finial', 10, 23).prop('large/lg_peacock_topiary', 45, 23).prop('extras/ex_balustrade_end', 50, 23)
       .prop('large/lg_exedra_bench', 31, 48).prop('large/lg_bay_standard', 10, 48).prop('large/lg_bay_standard', 43, 48).prop('sf_iron_settee', 57, 48).prop('sf_cone_vase', 77, 48).prop('large/lg_sundial', 90, 48)
       .prop('sf_toppled_urn', 84, 73).prop('sx_pot_stack', 110, 73).prop('large/lg_garden_urn', 113, 73).prop('extras/ex_damp_tide', 54, 73)
@@ -292,7 +293,9 @@ const ROOM = {
     K.solid(35, 15, 42, 18).up(31, 18, 4, 18);                                                  // and its upper tier, where the augur sits
     K.plat(58, 68, 20, 'drp_orangery_cornice');                                                 // the low bench of the young trees
     K.up(74, 22, 3, 22).solid(77, 20, 91, 22).up(101, 22, 3, 22).solid(104, 20, 118, 22);        // the floor over the flues; the sunk stoke-hole and its steps
-    K.wall('dr_trompe_arcade', 0, 0, 119, 24, 0.62).band('par_orangery', 1, 118, 23, { dim: 0.5 });   // the tall sashes behind the trees
+    K.wall('dr_trompe_arcade', 0, 0, 119, 24, 0.62);
+    for (let k = 0; k < 120; k += 32) for (const [a, b] of [[1, 11], [17, 27]]) if (k + a < 119) K.band('par_orangery', k + a, Math.min(118, k + b), 23, { dim: 0.45, dx: (k + a) * 16 });   // its tall glazed bays, the doors between them left blind
+    K.wall('dr_trompe_arcade', 0, 0, 119, 12, 0.62, 1);                                        // and the wall over them
     K.prop('large/lg_bay_standard', 12, 23).prop('sf_tier_lead', 18, 23).prop('sf_pompom_pot', 31, 19).prop('sf_spiral_caisse', 46.5, 19).prop('sf_plant_theatre', 39, 15)
       .prop('sf_pompom_pot', 60, 20).prop('sx_pot_stack', 64, 20).prop('sf_cone_vase', 67, 20).prop('sf_bird_cage', 55, 23).prop('large/lg_bay_standard', 71, 23)
       .prop('sf_garden_engine', 82, 20).prop('sx_pot_stack', 79, 20).prop('sf_console_oranges', 88, 20).prop('large/lg_gardener_barrow', 112, 20, { flip: true })
