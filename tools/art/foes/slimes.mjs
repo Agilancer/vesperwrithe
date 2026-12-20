@@ -3,6 +3,7 @@
 // the gazing ooze. Atlas foe_slimes; behaviour in src/foes/slimes.js. Painter space: x forward, y down, the floor on y = 0.
 import { C, clamp, lerp, hash, add, mid, unit, perp, dv, along, ball, tube, plate, line, veilAt, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV, ZOMBIE } from '../palette.mjs';
+import { drawSlime, slimeAnims, drawInk, drawMerc, drawBubbler, drawJelly } from './_ooze.mjs';
 
 const VOID = C('#0e0814'), BONE = ZOMBIE.bone, SHINE = P.mercury[6], CAP = P.gill, WET = P.cube[7];
 const fadeOut = (base, n = 3, dur = 5) => Array.from({ length: n }, (_, i) => [dur, { ...base, fade: [0.35, 0.65, 0.88][i] }]);
@@ -18,36 +19,10 @@ function goo(L, T, c, rx, ry, R, o = {}) {
 function seenIn(F, c, rx, ry, R, k = 0.5) { F.part((L, T) => { ball(L, T(c), rx, ry, R, { bias: -0.1 }); for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (L.a(x, y) && !veilAt(x, y, k)) L.d[y * L.w + x] = 0; }); }
 
 // ------------------------------------------------------------------------------------------------ the cellar slime
-// three sizes (it splits when struck): sz 0, 1, 2. Pose: sq (+ squashed flat, - stretched tall), air (in flight), eye
-const SR = [6, 9, 13];
-function drawSlime(F, p) {
-  const R = P.slime, r = SR[p.sz], sq = p.sq || 0, air = p.air || 0;
-  const rx = r * (1 + sq * 0.38 - air * 0.18), ry = r * 0.86 * (1 - sq * 0.42 + air * 0.3), c = [0, -ry + 1 - air * 2];
-  F.part((L, T) => {
-    goo(L, T, c, rx, ry, R, { pat: (x, y, u, v) => (v > 0.55 && Math.abs(u) < 0.7 ? -1 : 0) });
-    if (air > 0.3) for (const s of [-1, 1]) ball(L, T(add(c, [s * rx * 0.4, ry * 0.95])), 1.4, 2, R, { bias: 0 });
-  }, {});
-  seenIn(F, add(c, [-rx * 0.18, ry * 0.12]), rx * 0.42, ry * 0.36, R.slice(0, 4), 0.5);
-  F.part((L, T) => {   // the eyes: dark, set toward the front, shut tight when it hurts
-    const e1 = T(add(c, [rx * 0.18, -ry * 0.15])), e2 = T(add(c, [rx * 0.55, -ry * 0.12])), h = p.sz ? 2 : 1, w = p.sz === 2 ? 2 : 1;
-    if (p.shut) { L.rect(Math.round(e1[0]) - 1, Math.round(e1[1]) + 1, w + 1, 1, R[0]); L.rect(Math.round(e2[0]) - 1, Math.round(e2[1]) + 1, w + 1, 1, R[0]); }
-    else { L.rect(Math.round(e1[0]), Math.round(e1[1]), w, h, R[0]); L.rect(Math.round(e2[0]), Math.round(e2[1]), w, h, R[0]); }
-    // the wet shine: a white specular on the lit shoulder, in every frame, so it reads as gel and not as a thing to pick up
-    const g = T(add(c, [rx * 0.32, -ry * 0.55])), gx = Math.round(g[0]), gy = Math.round(g[1]), n = p.sz ? 3 : 2;
-    L.rect(gx, gy, n, 1, SHINE); L.rect(gx + n - 2, gy + 1, 2, 1, SHINE); if (p.sz) L.rect(gx - 3, gy + 2, 2, 1, R[7]);
-  });
-}
+// three sizes (it splits when struck): sz 0, 1, 2. Drawn in _ooze.mjs (the second pass): pose sq (+ squashed flat, -
+// stretched tall), air (in flight), lean (the crown's lag), mouth, eye, spread, drip, melt
 const slime = { size: [64, 60, 32, 50], base: { sz: 2, sq: 0, air: 0 }, draw: (F, p) => drawSlime(F, p) };
-slime.anims = {};
-for (const sz of [0, 1, 2]) Object.assign(slime.anims, {
-  ['idle' + sz]: { loop: true, frames: [[12, { sz, sq: 0 }], [8, { sz, sq: 0.12 }], [12, { sz, sq: 0 }], [8, { sz, sq: -0.08 }]] },
-  // it sinks into itself, holds, and springs
-  ['crouch' + sz]: { loop: false, frames: [[5, { sz, sq: 0.3 }], [7, { sz, sq: 0.55 }], [3, { sz, sq: -0.3 }]] },
-  ['air' + sz]: { loop: true, frames: [[6, { sz, air: 1 }], [6, { sz, air: 0.8, sq: -0.1 }]] },
-  ['land' + sz]: { loop: false, frames: [[3, { sz, sq: 0.7 }], [4, { sz, sq: 0.25 }], [4, { sz, sq: -0.1 }]] },
-  ['hurt' + sz]: { loop: false, frames: [[3, { sz, sq: 0.5, shut: 1 }], [5, { sz, sq: -0.15, shut: 1 }]] },
-  ['death' + sz]: { loop: false, frames: [[4, { sz, sq: 0.8, shut: 1 }], [6, { sz, sq: 1.3, shut: 1 }], ...fadeOut({ sz, sq: 1.5, shut: 1 })] },
-});
+slime.anims = slimeAnims(fadeOut);
 slime.anims.idle = slime.anims.idle2;
 
 // ------------------------------------------------------------------------------------------------ the rot carpet
@@ -82,24 +57,6 @@ mold.anims = {
 // ------------------------------------------------------------------------------------------------ the acid jelly
 // a jellyfish bell adrift on the damp air, its tendrils trailing; it pulses to stay up and, over him, clenches hard
 // and lets fall drops of acid from its tendrils. Pose: pulse (0 open .. 1 clenched), drip, sway, dead (deflated)
-function drawJelly(F, p) {
-  const R = P.jelly, A = P.acid, pl = p.pulse || 0, sw = p.sway || 0, dead = p.dead || 0;
-  const bw = 13 - pl * 4 + dead * 4, bh = 8 + pl * 4 - dead * 4, bc = [0, -30 + pl * 2 + dead * 22];
-  F.part((L, T) => {   // the tendrils, behind the bell
-    for (let i = 0; i < 5; i++) {
-      const x0 = (i - 2) * bw * 0.36, len = (16 + (i & 1) * 5) * (1 - dead * 0.6), pts = [];
-      for (let j = 0; j <= 5; j++) pts.push(add(bc, [x0 + Math.sin(j * 0.9 + i + sw) * (1.5 + j * 0.5) - pl * j * 0.4 * Math.sign(x0 || 1), 2 + (j / 5) * len]));
-      tube(L, pts.map(T), pts.map((_, j) => lerp(2, 1, j / 5)), R.slice(2), { bias: (i & 1) ? -0.15 : 0.05 });
-      if (p.drip && (i & 1) === 0) ball(L, T(add(pts[5], [0, 2])), 1.6, 2.4, A, { bias: 0.2 });
-    }
-  });
-  F.part((L, T) => {   // the bell: a dome, its lower half thin enough to see through, a frilled rim
-    ball(L, T(bc), bw, bh, R, { bias: 0.05, pat: (x, y, u, v) => (v > 0.2 && !veilAt(x, y, 0.5) ? R[2] : v > 0.75 ? R[2] : 0) });
-    for (let i = -3; i <= 3; i++) { const q = T(add(bc, [i * bw * 0.28, bh * 0.85])); L.rect(Math.round(q[0]) - 1, Math.round(q[1]), 2, 2, R[4 + (i & 1)]); }
-    ball(L, T(add(bc, [0, -bh * 0.1])), bw * 0.45, bh * 0.4, A.slice(1, 6), { bias: 0.1, pat: (x, y) => ((x + y) % 4 === 0 ? -1 : 0) });   // the gut, acid yellow
-    glint(L, T(add(bc, [bw * 0.3, -bh * 0.65])), R[6], 3);
-  }, { sep: R[0] });
-}
 const acidjelly = { size: [60, 70, 30, 56], base: { pulse: 0, sway: 0 }, draw: (F, p) => drawJelly(F, p) };
 acidjelly.anims = {
   idle: { loop: true, frames: [[8, { pulse: 0, sway: 0 }], [6, { pulse: 0.5, sway: 1 }], [6, { pulse: 1, sway: 2 }], [8, { pulse: 0.4, sway: 3 }]] },
@@ -139,15 +96,6 @@ tar.anims = {
 // ------------------------------------------------------------------------------------------------ the bubbling ooze
 // a squat pale-blue ooze with a vent on its crown; it swells a bubble out of the vent and lets it go to drift at him.
 // Pose: bub (the bubble growing, 0..1), sq, ph
-function drawBubbler(F, p) {
-  const R = P.bubble, sq = p.sq || 0, b = p.bub || 0, c = [0, -9 + sq * 2], rx = 14 + sq * 3, ry = 10 - sq * 3;
-  F.part((L, T) => {
-    goo(L, T, c, rx, ry, R.slice(0, 5), { pat: (x, y, u, v) => (hash(x >> 1, y >> 1, 4) > 0.85 && v < 0.5 ? 1 : 0) });
-    for (let i = 0; i < 3; i++) { const q = T(add(c, [(i - 1) * 6 + Math.sin((p.ph || 0) + i) * 2, -2 + (i & 1) * 4])); L.ellipse(q[0], q[1], 1.6, 1.6, R[3]); L.px(Math.round(q[0]), Math.round(q[1]) - 1, R[5]); L.px(Math.round(q[0]) + 1, Math.round(q[1]) - 1, R[5]); }
-    const v = add(c, [rx * 0.35, -ry * 0.85]); L.ellipse(T(v)[0], T(v)[1], 2.6, 1.4, R[0]);   // the vent
-  });
-  if (b > 0.05) F.part((L, T) => { const q = add(c, [rx * 0.38 + b * 2, -ry - b * 6]), r = 2 + b * 4.4; L.ellipse(T(q)[0], T(q)[1], r, r, (x, y, u, v) => (u * u + v * v > 0.6 ? R[4] : veilAt(x, y, 0.35) ? R[2] : 0)); glint(L, T(add(q, [r * 0.2, -r * 0.6])), R[5], 2); });
-}
 const bubbler = { size: [60, 60, 30, 48], base: { bub: 0, sq: 0, ph: 0 }, draw: (F, p) => drawBubbler(F, p) };
 bubbler.anims = {
   idle: { loop: true, frames: cycle(3, 10, (t) => ({ ph: t * 6.28, sq: Math.sin(t * 6.28) * 0.1 })) },
@@ -223,18 +171,6 @@ puddle.anims = {
 // ------------------------------------------------------------------------------------------------ quicksilver
 // a blob of living mercury that runs along the floor too fast to follow and, struck, bursts into beads that roll
 // together again. Pose: lean (stretched forward in its rush), sq, bead (a single bead)
-function drawMerc(F, p) {
-  const R = P.mercury;
-  if (p.bead) { F.part((L, T) => { const c = [0, -3.4 + (p.sq || 0)]; ball(L, T(c), 3.6 + (p.sq || 0), 3.4 - (p.sq || 0), R, { bias: 0.08 }); glint(L, T(add(c, [0.6, -2])), R[6], 2); L.px(Math.round(T(c)[0]) - 2, Math.round(T(c)[1]) + 1, R[1]); }); return; }
-  const ln = p.lean || 0, sq = p.sq || 0, c = [ln * 3, -8 + sq * 2.4];
-  F.part((L, T) => {
-    if (ln > 0.2) for (let i = 1; i <= 3; i++) ball(L, T([-6 - i * 5 * ln, -2.4]), 3 - i * 0.6, 2.4 - i * 0.4, R, { bias: 0.05 });   // beads shed behind it
-    ball(L, T(c), 11 + ln * 4 + sq * 3, 8 - ln * 2 - sq * 2.6, R, { bias: 0.06, pat: (x, y, u, v) => (Math.abs(v + 0.15 - u * 0.2) < 0.08 ? 2 : v > 0.55 ? -1 : 0) });
-    glint(L, T(add(c, [2 + ln * 2, -5 + sq])), R[6], 3);
-    // its eye: one hard bead of a pupil that leans the way it runs
-    const e = T(add(c, [5 + ln * 4, -2])); L.rect(Math.round(e[0]), Math.round(e[1]), 2, 2, R[0]);
-  });
-}
 const quicksilver = { size: [64, 40, 32, 30], base: { lean: 0, sq: 0 }, draw: (F, p) => drawMerc(F, p) };
 quicksilver.anims = {
   idle: { loop: true, frames: [[8, { sq: 0 }], [6, { sq: 0.2 }], [8, { sq: 0 }], [6, { sq: -0.15 }]] },
@@ -310,21 +246,6 @@ gelcube.anims = {
 // ------------------------------------------------------------------------------------------------ the ink blot
 // a pool of black ink with three pale slits for eyes that rears up and flings a fan of ink. Pose: rear, fling, ph,
 // air (hopping away), spread (dying: a stain)
-function drawInk(F, p) {
-  const R = P.ink, rr = p.rear || 0, fl = p.fling || 0, air = p.air || 0, sp = p.spread || 0;
-  F.part((L, T) => {
-    ball(L, T([0, -2]), 14 + sp * 10 - air * 4, 3 + (1 - sp) * 1.4, R, { bias: -0.05, flat: 0.5 });
-    if (sp < 0.9) {
-      const top = [fl * 8 - rr * 3, -10 - rr * 18 + air * 2], c1 = mid([0, -2], top, 0.5);
-      tube(L, [T([-2, -2]), T(c1), T(top)].map((q) => q), [14 * (1 - sp), 11, 9 - fl * 2], R, { bias: 0.08, pat: (s, u) => (s > 0.35 && s < 0.6 ? 1 : 0) });
-      ball(L, T(top), 6.4 - fl, 5.6, R, { bias: 0.1 });
-      glint(L, T(add(top, [2, -3])), R[5], 2);
-      // the three pale eye-slits
-      for (let i = 0; i < 3; i++) { const q = T(add(top, [-2 + i * 3, 1 - (i === 1 ? 1 : 0)])); L.rect(Math.round(q[0]), Math.round(q[1]), 1, 2, P.silk[3 - (i === 1 ? 0 : 1)]); }
-      if (fl > 0.3) for (let i = 0; i < 4; i++) ball(L, T(add(top, dv(110 - i * 30), 9 + fl * 4)), 1.8, 1.4, R, { bias: 0.15 });
-    }
-  });
-}
 const inkblot = { size: [76, 60, 38, 50], base: { rear: 0, fling: 0 }, draw: (F, p) => drawInk(F, p) };
 inkblot.anims = {
   idle: { loop: true, frames: [[12, {}], [10, { rear: 0.12 }]] },
@@ -365,8 +286,6 @@ for (let a = 0; a <= 2; a++) eyeooze.anims['attack' + a] = { loop: false, hit: 3
 // few pixels), and splats on landing. The cellar slime's are by size (jump0..2; its land0..2 already splat), like the rest of its frames.
 const leap = (k, crouch, rise, fall, land, settle) => Object.assign(k.anims, {
   jump: { loop: false, frames: [[6, crouch], [6, rise], [6, fall]] }, land: { loop: false, frames: [[4, land], [6, settle]] } });
-for (const sz of [0, 1, 2]) Object.assign(slime.anims, {
-  ['jump' + sz]: { loop: false, frames: [[6, { sz, sq: 0.55 }], [6, { sz, air: 1, sq: -0.25, hoist: 3 + sz }], [6, { sz, air: 0.8, sq: -0.1, hoist: 1 }]] } });
 leap(mold, { rise: 0.05, ph: 1 }, { rise: 0.45, ph: 2, hoist: 3 }, { rise: 0.3, crash: 0.5, ph: 3, hoist: 1 }, { rise: 0.1, crash: 1 }, { rise: 0.05, ph: 1 });
 leap(tar, { rise: 0, topple: -0.15, ph: 1 }, { rise: 0.6, ph: 2, hoist: 3 }, { rise: 0.4, topple: 0.3, ph: 3, hoist: 1 }, { rise: 0, topple: 0.4, ph: 1 }, { rise: 0.05, topple: 0.1 });
 leap(bubbler, { sq: 0.55 }, { sq: -0.4, ph: 2, hoist: 4 }, { sq: -0.2, ph: 3, hoist: 1 }, { sq: 0.7 }, { sq: 0.15 });
@@ -399,8 +318,12 @@ function bakeShots(atlas, meta, preview) {
   bakeShot(atlas, meta, preview, 'spray', 3, 28, (L, i, T) => { const c = T([0, 6]); for (let j = 0; j < 5; j++) { const q = add(c, dv(130 + j * 25), 3 + i * 4); ball(L, q, 2 - i * 0.4, 1.6, P.bubble.slice(1, 5), { bias: 0.1 }); } });
 }
 
+// the kinds drawn with the craft (_ooze.mjs) keep their tones and clusters as painted: the finishing pass only cleans
+// specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
+export const CRAFTED = ['slime', 'inkblot', 'quicksilver', 'bubbler', 'acidjelly'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'o_');
+  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
   bakeShots(atlas, meta, preview);
   bake.preview = preview;
   return { atlas, meta };
