@@ -129,7 +129,7 @@ const ROOM = {
     K.ent('chest', 98, 23, { item: 'gold', id: r.id, glint: true });
     K.foe('merrow', 48, 15).foe('merrow', 86, 15).foe('gillwretch', 60, 7).foe('duskbat', 90, 2).foe('duskbat', 112, 2);
     r.calm = [[8, 2, 30, 9], [122, 2, 143, 12]];   // under the cistern's hatch, and the weir he drops onto from the gallery
-    r.scen = { type: 'snuff', title: "THE BAILIFF'S LAMPS", text: 'A WARD BURNS ON THE ARCADE LAMPS. PUT OUT EVERY ONE.', pool: ['gillwretch', 'gillwretch', 'duskbat'], points: [P(48, 15), P(86, 15), P(146, 15), P(44, 7), P(92, 7)], max: 4, every: 100 };
+    r.scen = { type: 'snuff', title: "THE BAILIFF'S LAMPS", text: 'A WARD BURNS ON THE ARCADE LAMPS. PUT OUT EVERY ONE.', zone: [20, 2, 130, 15], pool: ['gillwretch', 'gillwretch', 'duskbat'], points: [P(48, 15), P(86, 15), P(146, 15), P(44, 7), P(92, 7)], max: 4, every: 100 };
   },
   // The West Inlet: the culvert mouth the castle's water first came in by, and the second way into the wing: west, the
   // grated passage to the Ossuary; east, the gaol gate of a closet; down, the drain to the arcade. A tide priest, alone.
@@ -278,7 +278,8 @@ const ROOM = {
   },
   // The Valve House: a low room of pipes and handwheels between the sluice gallery and the overflow shaft, the mill
   // race's grating in its floor. Under the cracked slab of the old valve pit there is still something. A cistern octopus
-  // clings to the pipes; a lamprey keeps the pit's lid.
+  // clings to the pipes; a lamprey keeps the pit's lid. The first time through, the valves burst and bring the vigil:
+  // the drowned come up out of the race's grating and in along the pipes until the pressure falls.
   aqueduct_33(r, K) {
     A(K, 'drain_slot_slabs', 'girder_jack_arches', 'rusted_plate'); K.air(1, 2, 38, 22).solid(1, 2, 38, 6);
     K.solid(7, 18, 14, 22).air(8, 19, 13, 22).solid(5, 20, 6, 22).solid(15, 20, 16, 22); r.crack = { x0: 8, y0: 18, x1: 12, y1: 18 }; for (let x = 8; x <= 12; x++) r.bm[18 * r.w + x] = 4;
@@ -289,10 +290,11 @@ const ROOM = {
     K.candles(23, 24);
     K.ent('chest', 10, 23, { item: 'arms', id: r.id, far: true });
     K.foe('cistocto', 26, 7).foe('lamprey', 13, 18);
+    r.scen = { type: 'vigil', title: 'THE VALVES BURST', text: 'THE DOORS ARE SEALED. STAY ALIVE UNTIL THE PRESSURE FALLS.', zone: [12, 2, 28, 23], time: 1900, pool: ['gillwretch', 'duskbat', 'gillwretch', 'duskbat'], points: [P(21, 23), P(30, 23), P(11, 18), P(34, 14)], max: 4, every: 80 };
   },
   // The Overflow Shaft: the west wing's hub, three storeys. What the arcade does not carry falls down it from the grating
   // in the vault. A deck at each door: the valve house east, the font west a storey lower, the eel weir's grating at the
-  // foot; stairs turn back up the well between them. The first time through, the overflow brings the vigil.
+  // foot; stairs turn back up the well between them.
   aqueduct_34(r, K) {
     A(K, 'rusted_grating_water', 'vault_ribs_drip', 'weep_throughslabs'); K.air(1, 2, 38, 72);
     K.solid(1, 48, 13, 49).up(14, 47, 8).solid(22, 40, 38, 41);
@@ -305,7 +307,6 @@ const ROOM = {
     K.candles(48, 6); K.candles(40, 30); K.candles(73, 4, 34);
     K.foe('batswarm', 20, 60).foe('stormeel', 24, 30).foe('duskbat', 32, 2).foe('gillwretch', 8, 73);
     r.debut = 'stormeel'; r.calm = [[24, 66, 38, 73]];   // one eel alone in the shaft's upper air, wherever he meets the first; the stair's foot kept clear
-    r.scen = { type: 'vigil', title: 'THE OVERFLOW', text: 'THE DOORS ARE SEALED. STAY ALIVE UNTIL THE OVERFLOW RUNS DRY.', time: 1900, pool: ['gillwretch', 'duskbat', 'gillwretch', 'duskbat'], points: [P(11, 48), P(26, 40), P(5, 73), P(33, 73)], max: 4, every: 80 };
   },
   // The Eel Weir: a stake weir of withy hurdles across a cut sunk in the floor, under the shaft's grating. West, the pump
   // cistern; down through the weir's own trap, the culvert's west end and the deep wayring. A bell hermit keeps the cut:
