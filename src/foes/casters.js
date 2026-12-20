@@ -277,7 +277,7 @@ export default {
     if (b.fly && s === 'hurt') { e.vx *= 0.9; e.vy *= 0.9; F.move(e); }
   },
   hit(e, dmg, a, F) {
-    if (e.decoy) { F.spawnFx('burst', e.x, e.y - 26); F.sfx('candle'); F.gone(e); return false; }   // a decoy bursts like soap
+    if (e.decoy) { F.scatter(e); F.sfx('candle'); F.gone(e); return false; }   // a decoy bursts like soap
     const b = B[e.kind]; if (e.state === 'vanish' || e.state === 'appear') return false; if (e.hp - dmg <= 0) return true;
     e.pz += dmg; const busy = !IDLE[e.state] && e.state !== 'hurt', by = a.cls === 'heavy' || e.pz >= e.hpMax * b.poise * (busy ? 2 : 1);
     if (by && (e.ground || b.fly)) { e.pz = 0; play(e, F, 'hurt'); e.kb = b.fly ? 0 : Math.sign(e.x - F.p.x) * 2; if (b.fly) e.vx = Math.sign(e.x - F.p.x) * 2; e.cd = Math.max(e.cd, 14); e.box = null; e.harmless = false; }

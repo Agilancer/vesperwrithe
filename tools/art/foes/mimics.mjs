@@ -5,9 +5,10 @@
 // a chandelier that drops and scuttles. Whatever tilts or turns is drawn at that angle from its shapes.
 //   node tools/art/foes/mimics.mjs [outDir] [kind] [scale]
 import os from 'node:os';
-import { Pack, Frame, ribbon, add, clamp, lerp, hash, bayer, INK, ENV, ZOMBIE, HERO, GORE, FD, tone, lit, bar, ball, slab, dot, dissolve, kf, unit, perp, rot, headings, puff, flame, LIGHT } from './_dead.mjs';
+import { Pack, Frame, ribbon, add, clamp, lerp, hash, bayer, INK, ENV, ZOMBIE, HERO, GORE, FD, tone, lit, bar, ball, slab, dot, dissolve, kf, unit, perp, rot, headings, puff, flame, LIGHT, ikp } from './_dead.mjs';
 import { shatter, cracks, tongue } from './heads.mjs';
 import { model, shape, taper, stamp, despeckle } from './_craft.mjs';
+import { folio, lectern, clock, armoire } from './_furniture.mjs';
 
 const WD = ENV.wood, IR = ENV.iron, GO = ENV.gold, EB = FD.ebony, PA = FD.parch, PO = FD.porcelain, GZ = FD.gaze, FL = ENV.flame, BR = ENV.bronze, CP = ENV.carpet, GL = ENV.glass, WX = ENV.wax, ST = HERO.steel;
 const R2 = (q, c, deg) => add(c, rot([q[0] - c[0], q[1] - c[1]], deg));
@@ -44,20 +45,7 @@ function chest(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Flying Folio
-// a book flying on its covers: spine below, covers spread in a V, pages fanned between, a bookmark trailing.
-// p.wa (degrees each cover stands off the upright: small = shut), p.R (cover ramp), p.loose (death: pages scattering)
-function folio(p) {
-  const F = new Frame(52, 48, 26, 40), T = (q) => F.P(q), sp = [0, -9], wa = p.wa ?? 50, R = p.R || FD.bookB, D = [-5, -7], L0 = 16;
-  const cover = (L, sgn, far) => { const u = rot([0, -1], sgn * wa), a = T(sp), b = T(add(sp, u, L0)); const pts = [a, b, add(b, D), add(a, D)]; L.poly(pts, (x, y) => R[far ? 1 : (x + y) % 9 === 0 ? 2 : 3]); L.line(rnd(b[0]), rnd(b[1]), rnd(b[0] + D[0]), rnd(b[1] + D[1]), GO[far ? 2 : 4]); };
-  F.part((L) => { const a = T(add(sp, [1, 1])); ribbon(L, [a, add(a, [-3, 5 + (p.wv || 0)]), add(a, [-7, 8 - (p.wv || 0)])], [2, 2, 1.4], () => GZ[2]); });   // the bookmark
-  F.part((L) => cover(L, -1, true), { sep: INK });
-  // the page fan: five leaves, white paper against the dark covers, a shadow line between each
-  F.part((L) => { for (let i = 1; i <= 5; i++) { const a = -wa + (i / 6) * wa * 2, u = rot([0, -1], a), s0 = T(add(sp, [1, 0])), b = T(add(add(sp, [1, 0]), u, L0 - 1)); L.poly([s0, b, add(b, [-4.4, -6.2]), add(s0, [-4.4, -6.2])], () => (i & 1 ? PA[5] : PA[4])); } }, { sep: PA[2] });
-  F.part((L) => cover(L, 1, false), { sep: INK });
-  F.part((L) => { const a = T(sp); bar(L, a, add(a, D), 2.8, R, 2); });
-  done(F); if (p.loose) { shatter(F, ...T([2, -16]), 6, p.loose, p.loose * 1.6, 23); dissolve(F.img, Math.min(0.8, p.loose / 14), 2, 5); }
-  return F;
-}
+// drawn in _furniture.mjs (the second pass): folio(p), p.wa (each board off the upright), p.wv, p.loose
 
 // ------------------------------------------------------------------------------------------------ Haunted Chair
 // a high-backed chair with a red seat, its crest carved with two eyeholes that glow. It walks on its legs; it rears
@@ -92,28 +80,7 @@ function chair(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Armoire
-// a tall black wardrobe on bun feet; its doors open on a dark full of eyes and coat-hangers. p.open (0..1), p.tilt
-// (the waddle, about one foot), p.fall (death: going over), p.split
-function armoire(p) {
-  const F = new Frame(76, 80, 38, 74), T = (q) => F.P(q), tl = p.tilt || 0, piv = [tl > 0 ? -12 : 12, 0], X = (q) => T(R2([q[0], q[1] - (p.lift || 0)], piv, -tl)), W = EB, o = p.open || 0;
-  F.part((L) => {
-    slab(L, [X([12, -54]), X([16, -56]), X([16, -4]), X([12, -2])], W, 1);                                                                   // its side
-    slab(L, [X([-12, -54]), X([12, -54]), X([12, -2]), X([-12, -2])], W, 2, { front: true });
-    L.poly([X([-14, -54]), X([14, -54]), X([16, -58]), X([-12, -60]), X([-16, -58])], () => W[4]); L.poly([X([-6, -60]), X([6, -60]), X([0, -64])], () => W[3]);   // crown
-    for (const x of [-10, 10]) { const f = X([x, -2]); L.ellipse(f[0], f[1] + 1, 2.4, 1.6, () => W[3]); }
-    if (o > 0) {
-      L.poly([X([-10.5, -52]), X([10.5, -52]), X([10.5, -6]), X([-10.5, -6])], () => INK);
-      bar(L, X([-9, -48]), X([9, -48]), 1, IR, 2); for (const x of [-5, 0, 5]) { const h = X([x, -47]); L.line(rnd(h[0]), rnd(h[1]), rnd(h[0] - 3), rnd(h[1] + 3), IR[3]); L.line(rnd(h[0]), rnd(h[1]), rnd(h[0] + 3), rnd(h[1] + 3), IR[3]); }
-      eyes(L, X([-3, -30]), X([3, -30])); eyes(L, X([-6, -18]), X([-2, -18]), o > 0.6 ? 1 : 0);
-    }
-    for (const sd of [-1, 1]) { // the doors: a full panel shut, a narrowing one as each swings to us
-      const hx = sd * 11, w = 10.5 * (1 - o) + 1.4, x0 = hx, x1 = hx - sd * w, a = Math.min(x0, x1), b = Math.max(x0, x1), out = o * 3 * sd;
-      slab(L, [X([a + (sd < 0 ? 0 : out), -52]), X([b + (sd > 0 ? 0 : out), -52]), X([b + (sd > 0 ? 0 : out), -6]), X([a + (sd < 0 ? 0 : out), -6])], W, o > 0.2 ? 3 : 2, { front: true });
-      if (o < 0.5) { slab(L, [X([a + 2, -48]), X([b - 2, -48]), X([b - 2, -32]), X([a + 2, -32])], W, 1); slab(L, [X([a + 2, -26]), X([b - 2, -26]), X([b - 2, -10]), X([a + 2, -10])], W, 1); dot(L, X([hx - sd * (w - 2), -29]), GO[4], 1, 2); }
-    }
-  }, { sep: INK, sepAll: true });
-  done(F); if (p.split) shatter(F, ...X([0, -28]), 6, p.split, p.split * 1.3, 27); return F;
-}
+// drawn in _furniture.mjs (the second pass): armoire(p), p.open, p.tilt, p.lift, p.split
 
 // ------------------------------------------------------------------------------------------------ the Portrait
 // a gilt-framed portrait of a gaunt old lord, hung on the wall well above a man's head; his eyes follow you and his
@@ -145,79 +112,99 @@ function portrait(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Candelabrum
-// A church candelabrum of black wrought iron that has got up and walks: three cast lion's claws on scrolled legs under a
-// bell foot, a turned stem with a brass knop cast as a grotesque face (its eyes take the candle light), a vase, and two
-// S-scrolled arms to drip pans, the tall middle candle between them; old wax runs over the pans. It stalks on its
-// claws, one lifted at a time and set down ahead while the others hold the floor (each planted claw is drawn
-// `adv` px further back each frame, so none slides), and the flames trail what it does. Drawn with the craft
-// (_craft.mjs): every piece an outline about the stem's axis, turned by the lean, modelled in iron or brass.
-// p.feet ([[x, lift], ...] three claws: near front, far, near back), p.lean (deg, + forward), p.lift, p.k (flicker),
-// p.out (snuffed), p.dim (the side candles' flames flown), p.fall (death: over it goes, deg)
-const CLAW = { near: ['.ii.', 'iggi', 'g..g'], up: ['.i.', 'igi', '.gg'] };
+// A church candelabrum of black wrought iron that has got up and walks: three cast lion's claws on cabriole legs under a
+// bell foot, a lathe-turned stem (a collar, a brass knop cast as a grotesque mask, a neck ring, a vase), two S-scrolled
+// arms with volutes out to drip pans, and three candles. It stalks on its claws, one lifted at a time and set down
+// ahead while the others hold the floor: each planted claw is drawn `adv` px further back each frame, so none slides,
+// and each leg is two bones of fixed length bent at the knee (ikp), so the legs never stretch. The flames trail what it
+// does. To die it rears, topples backward over its rear claw as one rigid thing (the claws turning with the legs),
+// comes to rest on the flags, and its candles roll out across the floor. Drawn with the craft (_craft.mjs): every piece
+// an outline about the stem's axis, modelled in iron or brass, the mask, claws and volutes hand-pixelled.
+// p.feet ([[x, lift], ...] the three claws in floor space: near front, far, near back), p.lean (deg, + forward), p.lift,
+// p.k (flicker), p.out (snuffed), p.dim (the flames flown), p.rekindle (small new flames), p.trail (the flames' lag),
+// p.fall (death: deg about the rear claw), p.roll (0..1 the candles rolling out on the floor)
+const CLAW = { near: ['.iii.', 'iggii', 'g.g.g'], up: ['.ii.', 'iggi', '.g.g'], farN: ['.ii.', 'iggi', 'g.g.'] };
+// the knop's grotesque, looking forward into the light: the brow ridge, the nose and the near cheek catch it (h, H);
+// the sockets, the snarl and the back of the head stay in the brass's shade (s), the eyes take the candle light (g).
+// Every dark feature is two pixels or more, so the speck pass keeps it
+const MASK = ['hHHh.', 'ssHss', 'sgHg.', 'hhh..', 'ssss.', 'shh..'];
+const LEG = [7.4, 7.6];   // thigh and shin of every cabriole leg: fixed, the knee bends instead
 function candelabrum(p) {
-  const F = new Frame(76, 80, 38, 72), T = (q) => F.P(q), ln = (p.lean || 0) + (p.fall || 0), lift = p.lift || 0, k = p.k || 0;
-  const piv = [0, 0], X = (q) => T(R2([q[0], q[1] - lift], piv, ln)), feet = p.feet || [[8, 0], [1, 0], [-8, 0]];
-  const leg = (L, foot, far) => {   // a scrolled leg from the bell foot to a lion's claw on the floor
-    const sx = Math.sign(foot[0] || -0.1), hip = [sx * 2.4, -14], f = [foot[0], -foot[1] - 1], kn = [lerp(hip[0], f[0], 0.4) + sx * 3.2, lerp(hip[1], f[1], 0.5) - 1 - foot[1] * 0.4], ank = [f[0] - sx * 0.6, f[1] - 2.6];
-    const put = (q) => T(R2([q[0], q[1] - lift * (q[1] < -6 ? 1 : 0)], piv, ln * (q[1] < -6 ? 1 : 0.3)));   // the leg's root rides the body; its claw stays by the floor
-    const m = shape(L, taper([[...hip, 1.15], [...kn, 0.9], [...ank, 0.8], [f[0], f[1] - 1.2, 1.0]]).map(put), false);
-    model(L, m, IR, { lo: far ? 0 : 2, hi: far ? 2 : 5, depth: 0.5, blur: 0, rim: far ? 0 : 1 });
-    stamp(L, foot[1] > 0.5 ? CLAW.up : CLAW.near, { i: IR[far ? 2 : 4], g: IR[far ? 1 : 2] }, put(f), [2, 1]);
+  const F = new Frame(140, 84, 92, 76), T = (q) => F.P(q), lift = p.lift || 0, k = p.k || 0, fall = p.fall || 0, feet = p.feet || [[8, 0], [1, 0], [-8, 0]];
+  const ang = fall || p.lean || 0, piv = fall ? [-8, 0] : [0, 0];
+  const body = (q) => R2([q[0], q[1] - lift], piv, ang);   // a point of the candelabrum in floor space
+  // falling, it is one rigid thing: rest it on the flags (nothing sinks under y = 0)
+  let dy = 0;
+  if (fall) { for (const q of [[8, 0], [-8, 0], [1, 0], [-4.6, -12.4], [4.6, -12.4], [-3.8, -29], [3.8, -29], [-11.4, -53.5], [11.4, -53.5], [0, -47], [-8.8, -54], [8.8, -54]]) dy = Math.max(dy, body(q)[1]); }
+  const W = (q) => { const b = body(q); return T([b[0], b[1] - dy]); }, Wf = (q) => T([q[0], q[1] - dy]);
+  // a cabriole leg: hip under the bell foot, knee out, the ankle turned in, the claw out on the floor (or curled up)
+  const leg = (L, foot, far, sx) => {
+    const hip = W([sx * 2.4, -13.6]), claw = fall ? W([foot[0], -foot[1]]) : Wf([foot[0], -foot[1]]), ank = [claw[0] - sx * 0.8, claw[1] - 2.6];
+    const r = ikp(hip, ank, LEG[0], LEG[1] - 2.6, sx > 0 ? -1 : 1), kn = r.mid;   // the knee out over the claw
+    const m = shape(L, taper([[...hip, 1.3], [...kn, 1.15], [...ank, 0.85], [claw[0], claw[1] - 1.1, 1.0]]), false);
+    model(L, m, IR, { lo: far ? 1 : 2, hi: far ? 3 : 5, depth: 0.5, blur: 0, rim: 1 });
+    const flip = sx < 0, g = far ? CLAW.farN : foot[1] > 0.5 && !fall ? CLAW.up : CLAW.near;
+    stamp(L, g, { i: IR[far ? 3 : 5], g: IR[far ? 2 : 3] }, [claw[0], claw[1] - 1], [2, 1], { flip });
   };
-  // the far claw behind everything
-  F.part((L) => leg(L, feet[1], true));
-  // the near legs, the bell foot and the stem with its knop, vase and arms
+  // the far claw behind everything; it reads against stone by a lit edge
+  F.part((L) => leg(L, feet[1], true, 0.6));
   F.part((L) => {
-    leg(L, feet[2], false); leg(L, feet[0], false);
-    const bell = shape(L, [[-4.4, -13.2], [-3.4, -15.8], [-1.4, -17.2], [1.4, -17.2], [3.4, -15.8], [4.4, -13.2], [0, -12.4]].map(X));
-    model(L, bell, IR, { lo: 1, hi: 4, depth: 0.8, rim: 1, blur: 0 });
-    // the turned stem: rod, a collar, the knop, a neck, the vase under the arms
-    const stem = shape(L, taper([[0, -16, 1.2], [0, -19.5, 1.0], [0, -21, 2.0], [0, -22.5, 1.0], [0, -26, 1.1], [0, -33, 1.0], [0, -40, 1.1], [0, -42.5, 2.4], [0, -46, 1.6]], 3).map(X), false);
-    model(L, stem, IR, { lo: 1, hi: 4, depth: 0.7, rim: 1, blur: 0 });
-    const knop = shape(L, [[0, -24.4], [3.4, -26.4], [3.8, -30], [2.2, -33], [0, -33.6], [-2.2, -33], [-3.8, -30], [-3.4, -26.4]].map(X));
-    model(L, knop, BR, { lo: 1, hi: 5, depth: 0.9, rim: 1, blur: 1 });
-    // the knop's grotesque: a heavy brow, two eyes that take the light (dark once the flames are out), a snarl
-    const e = !p.out, face = X([1.4, -30.2]);
-    stamp(L, ['bbbb', 'gbbg', '.bb.', 'kkkk', '.kk.'], { b: BR[2], g: e ? GZ[4] : BR[1], k: BR[0] }, face, [2, 1], { only: (x, y) => knop.a(x, y) });
-    // the two S-scrolled arms out to the drip pans, a curl at each elbow
+    leg(L, feet[2], false, -1); leg(L, feet[0], false, 1);
+    // the bell foot: an iron cup turned upside down, a bead round its lip
+    const bell = shape(L, [[-4.8, -12.6], [-4.2, -14.6], [-2.6, -16.6], [-1.2, -17.6], [1.2, -17.6], [2.6, -16.6], [4.2, -14.6], [4.8, -12.6], [0, -12.0]].map(W));
+    const rb = model(L, bell, IR, { lo: 1, hi: 4, depth: 0.85, rim: 1, blur: 0 });
+    for (let x = -4; x <= 4; x += 2) { const q = W([x, -13.0]); if (bell.a(Math.round(q[0]), Math.round(q[1]))) L.px(Math.round(q[0]), Math.round(q[1]), IR[x > 0 ? 5 : 4]); }
+    // the lathe-turned stem: a collar, a rod, a ring, the knop's neck, a ring, the rod, the vase, a ring under the arms
+    const prof = [[-17.4, 1.5], [-18.4, 1.0], [-20.6, 0.9], [-21.4, 2.3], [-22.4, 2.3], [-23.2, 1.0], [-35.0, 1.0], [-35.8, 2.1], [-36.8, 2.1], [-37.6, 0.9], [-39.4, 0.9], [-40.6, 1.6], [-42.0, 2.8], [-43.6, 2.6], [-44.4, 1.6], [-45.0, 2.6], [-46.0, 2.6]];
+    const stem = shape(L, [...prof.map(([y, w]) => [w, y]), ...prof.slice().reverse().map(([y, w]) => [-w, y])].map(W), false);
+    model(L, stem, IR, { lo: 1, hi: 5, depth: 0.8, rim: 1, blur: 0 });
+    // the knop: a cast brass egg with a grotesque mask turned toward him, a hard glint on its shoulder
+    const knop = shape(L, [[0, -23.6], [2.8, -24.6], [3.9, -27.2], [3.9, -30.6], [2.8, -33.2], [0, -34.4], [-2.8, -33.2], [-3.9, -30.6], [-3.9, -27.2], [-2.8, -24.6]].map(W));
+    const rk = model(L, knop, BR, { lo: 2, hi: 5, depth: 1, rim: 1, blur: 1, gamma: 0.75, amb: 0.3 });   // its front turned to the light, its back in shade
+    const e = !p.out && !p.dim;
+    // the mask turns with the knop a quarter at a time, its cells laid in the knop's own frame; fallen, it looks up
+    // into the light and only its hollows show
+    const pal = { h: BR[5], H: BR[6], s: BR[3], g: e ? GZ[4] : BR[3] }, qt = Math.abs(ang) > 45 ? Math.sign(ang) : 0, fa = W([0.6, -31.6]).map(Math.round);
+    MASK.forEach((row, j) => [...row].forEach((ch, i) => {
+      if (ch === '.' || (qt && (ch === 'h' || ch === 'H'))) return; const dx = i - 2, d = qt < 0 ? [j, -dx] : qt > 0 ? [-j, dx] : [dx, j], X = fa[0] + d[0], Y = fa[1] + d[1];
+      if (knop.a(X, Y)) L.px(X, Y, pal[ch]);
+    }));
+    if (rk.peak) stamp(L, ['ww', 'w.'], { w: BR[6] }, rk.peak, [0, 0], { only: (x, y) => knop.a(x, y) });
+    // the two S-scrolled arms out to the drip pans, a volute curled in at each
     for (const sd of [-1, 1]) {
-      const arm = shape(L, taper([[0, -44, 1.0], [sd * 4, -45.4, 1.0], [sd * 7.6, -48, 0.95], [sd * 8.6, -51, 0.9], [sd * 8.8, -53, 0.9]], 3).map(X), false);
-      model(L, arm, IR, { lo: 1, hi: 4, depth: 0.5, blur: 0, rim: 1 });
-      const curl = X([sd * 4.6, -43.2]); stamp(L, sd > 0 ? ['.ii', 'i..', '.i.'] : ['ii.', '..i', '.i.'], { i: IR[3] }, curl, [1, 1]);
+      const arm = shape(L, taper([[0, -45.4, 1.2], [sd * 3.2, -45.0, 1.2], [sd * 5.6, -46.2, 1.15], [sd * 7.6, -48.6, 1.1], [sd * 8.6, -51.4, 1.0], [sd * 8.8, -53.6, 1.1]], 3).map(W), false);
+      model(L, arm, IR, { lo: 2, hi: 5, depth: 0.5, blur: 0, rim: 1 });
+      stamp(L, ['.ii.', 'i..i', 'i.d.', '.i..'], { i: IR[4], d: IR[2] }, W([sd * 4.6, -42.4]), [1, 1], { flip: sd < 0 });
     }
-    // the drip pans, wax run over their lips
-    for (const x of [-8.8, 0, 8.8]) { const y = x ? -53.5 : -47; const pan = shape(L, [[x - 2.6, y], [x + 2.6, y], [x + 1.6, y + 1.4], [x - 1.6, y + 1.4]].map(X), false); model(L, pan, BR, { lo: 2, hi: 5, depth: 0.4, blur: 0 }); const d = X([x + 1.4, y + 1]); L.px(Math.round(d[0]), Math.round(d[1]), WX[2]); L.px(Math.round(d[0]), Math.round(d[1]) + 1, WX[1]); }
-    despeckle(L, { keep: (c) => c === GZ[4] || c === WX[2] || c === WX[1] });
+    // the drip pans, bronze, lit along the rim, the old wax run over their lips
+    for (const [j, x] of [-8.8, 0, 8.8].entries()) {
+      const y = x ? -54 : -47.4, pan = shape(L, [[x - 3.0, y - 0.4], [x + 3.0, y - 0.4], [x + 2.2, y + 1.4], [x - 2.2, y + 1.4]].map(W), false);
+      model(L, pan, BR, { lo: 2, hi: 5, depth: 0.4, blur: 0, rim: 1 });
+      const d = W([x + (j === 1 ? -1.6 : 1.8), y + 1.2]); for (let i = 0; i < 2 + (j & 1); i++) L.px(Math.round(d[0]), Math.round(d[1]) + i, WX[i ? 1 : 2]);
+    }
+    despeckle(L, { keep: (c) => c === GZ[4] || c === WX[2] || c === WX[1] || c === BR[6] });
   }, { sep: INK });
-  // the candles, and their flames trailing the lean
-  F.part((L) => { for (const [i, x] of [-8.8, 0, 8.8].entries()) { const y = x ? -53.5 : -47, h = x ? 5 : 7; const c = X([x, y]); L.rect(Math.round(c[0] - 1), Math.round(c[1] - h), 3, h, WX[1]); L.rect(Math.round(c[0]), Math.round(c[1] - h), 1, h - 1, WX[2]); const out = p.out || (p.dim && i !== 1); if (!out) flame(L, [c[0] + 0.5, c[1] - h], 6, 3.4, k + i * 0.33, FL, -(ln * 0.05) - (p.trail || 0)); else { L.px(Math.round(c[0]), Math.round(c[1] - h - 1), IR[1]); } } });
+  // the candles: in their pans while it stands; flying from them as it falls; rolled out over the flags at the end
+  F.part((L) => {
+    for (const [i, x] of [-8.8, 0, 8.8].entries()) {
+      const y = x ? -54 : -47.4, h = x ? 5 : 7;
+      if (p.roll) {   // out of the pans: rolled across the floor past the fallen arms, lying apart, the wicks dark
+        const ends = [-8.8, 0, 8.8].map((xx) => W([xx, xx ? -54 : -47.4])[0]), rx = Math.round(Math.min(...ends) - 5 - [0, 9, 17][i] - p.roll * [2, 4, 6][i]), ry = Math.round(Wf([0, -1.5])[1]);
+        L.rect(rx, ry, h, 2, WX[1]); L.rect(rx, ry, h - 1, 1, WX[2]); L.px(rx - 1, ry, IR[1]);
+        continue;
+      }
+      const c = W([x, y]); if (fall) { const a = W([x, y - h]), q = [c, a]; for (let t = 0; t <= 1.001; t += 1 / h) { const z = [Math.round(lerp(q[0][0], q[1][0], t)), Math.round(lerp(q[0][1], q[1][1], t))]; L.px(z[0], z[1], WX[1]); L.px(z[0] + 1, z[1], WX[2]); } continue; }
+      L.rect(Math.round(c[0] - 1), Math.round(c[1] - h), 3, h, WX[1]); L.rect(Math.round(c[0]), Math.round(c[1] - h), 1, h - 1, WX[2]);
+      const out = p.out || p.dim;
+      if (!out) flame(L, [c[0] + 0.5, c[1] - h], p.rekindle ? 3 : 6, p.rekindle ? 2 : 3.4, k + i * 0.33, FL, -(ang * 0.05) - (p.trail || 0));
+      else { L.px(Math.round(c[0]), Math.round(c[1] - h - 1), IR[1]); if (p.dim) L.px(Math.round(c[0]), Math.round(c[1] - h - 2), IR[2]); }
+    }
+  });
   done(F, { selout: false }); return F;
 }
 
 // ------------------------------------------------------------------------------------------------ Longcase Clock
-// a grandfather clock: plinth, trunk with a glass door on its pendulum, a hood with a white dial whose hands scowl.
-// p.door (0..1 open), p.pa (the pendulum's swing, degrees forward of hanging; it comes out when the door is open),
-// p.tilt (the hop), p.lift, p.split
-function clock(p) {
-  const F = new Frame(96, 88, 40, 80), T = (q) => F.P(q), tl = p.tilt || 0, piv = [tl > 0 ? -8 : 8, 0], X = (q) => T(R2([q[0], q[1] - (p.lift || 0)], piv, -tl)), W = WD, pv = [0, -46];
-  const pend = (L) => { const u = rot([0, 1], -(p.pa || 0)), a = X(pv), b = add(a, rot(u, -tl), p.door > 0.5 ? 34 : 22); bar(L, a, b, 1.4, BR, 4); ball(L, b[0], b[1], 4, 4, BR, { lo: 2 }); if (p.door > 0.5) { const n = perp(rot(u, -tl)); L.poly([add(b, n, -5), add(add(b, n, -3), rot(u, -tl), 4), add(add(b, n, 3), rot(u, -tl), 4), add(b, n, 5)], () => ST[3]); } };
-  F.part((L) => {
-    slab(L, [X([-9, -12]), X([9, -12]), X([9, 0]), X([-9, 0])], W, 2, { front: true });
-    slab(L, [X([-6.5, -46]), X([6.5, -46]), X([6.5, -12]), X([-6.5, -12])], W, 3, { front: true });
-    L.poly([X([-4.5, -42]), X([4.5, -42]), X([4.5, -16]), X([-4.5, -16])], () => INK);
-  }, { sep: INK, sepAll: true });
-  F.part(pend);
-  F.part((L) => {
-    if ((p.door || 0) < 0.5) L.poly([X([-4.5, -42]), X([4.5, -42]), X([4.5, -16]), X([-4.5, -16])], (x, y) => ((x + y) % 5 === 0 ? GL[4] : 0));
-    else slab(L, [X([6.5, -42]), X([11, -40]), X([11, -18]), X([6.5, -16])], W, 4);
-    slab(L, [X([-9, -62]), X([9, -62]), X([9, -46]), X([-9, -46])], W, 3, { front: true }); L.poly([X([-10, -62]), X([10, -62]), X([6, -67]), X([0, -69]), X([-6, -67])], () => W[4]);
-    const c = X([0, -54]); L.ellipse(c[0], c[1], 6, 6, (x, y, u, v) => (u * u + v * v > 0.8 ? GO[3] : PO[4]));
-    for (let i = 0; i < 12; i++) { const q = add(c, rot([0, -4.4], i * 30)); if (i % 3 === 0) dot(L, q, INK); }
-    L.line(rnd(c[0] - 3.4), rnd(c[1] - 2.6), rnd(c[0] - 0.6), rnd(c[1] - 1), INK); L.line(rnd(c[0] + 3.4), rnd(c[1] - 2.6), rnd(c[0] + 0.6), rnd(c[1] - 1), INK);   // hands at ten to two: a scowl
-    eyes(L, [c[0] - 2.2, c[1] + 0.6], [c[0] + 2.2, c[1] + 0.6], p.glow ?? 1);
-  }, { sep: INK, sepAll: true });
-  done(F); if (p.split) shatter(F, ...X([0, -36]), 6, p.split, p.split * 1.3, 31); return F;
-}
+// drawn in _furniture.mjs (the second pass): clock(p), p.door, p.pa, p.tilt, p.lift, p.glow, p.split
 
 // ------------------------------------------------------------------------------------------------ Cheval Glass
 // a tall oval mirror swung between two posts; a pale face in the glass. p.cr (cracks, alight), p.empty (the glass
@@ -272,25 +259,7 @@ function rack(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Eagle Lectern
-// a brass eagle on a pillar, the great book open on its back between its wings; it hops on its foot. It throws back
-// its head and spreads its wings and the pages fly; close, it pecks. p.wing (spread), p.head (deg, + back), p.peck,
-// p.tilt, p.lift, p.split
-function lectern(p) {
-  const F = new Frame(72, 80, 36, 72), T = (q) => F.P(q), tl = p.tilt || 0, X = (q) => T(R2([q[0], q[1] - (p.lift || 0)], [0, 0], -tl)), B = BR, wg = p.wing || 0, pk = p.peck || 0;
-  F.part((L) => { // the far wing
-    const s = X([-2, -42]); ribbon(L, [s, X([-8 - wg * 4, -48 - wg * 8]), X([-14 - wg * 6, -46 - wg * 12])], [5, 4, 1.4], (ss) => B[ss > 0 ? 2 : 1]);
-  });
-  F.part((L) => {
-    ribbon(L, [X([-8, 0]), X([0, -3]), X([8, 0])], [2.4, 3.4, 2.4], () => B[3]); bar(L, X([0, -2]), X([0, -34]), 3.4, B, 3); ball(L, ...X([0, -18]), 3, 2.2, B, { lo: 2 });
-    ball(L, ...X([1, -40]), 6, 5, B, { lo: 1 });                                                                                     // the body
-    const nk = X([5, -43]), hd = add(nk, rot([3, -5], -(p.head || 0) + pk * 30), 1); ribbon(L, [X([3, -40]), nk, hd], [4, 3.4, 3], (s, u, x, y, nx, ny) => tone(B, lit(s, nx, ny) * 0.9 + 0.1));
-    ball(L, hd[0], hd[1], 2.8, 2.6, B, { lo: 2 }); const bk = add(hd, rot([4.2, 1.4], -(p.head || 0) + pk * 30), 1); ribbon(L, [add(hd, rot([1.6, 0], -(p.head || 0) + pk * 30), 1), bk], [2.4, 0.6], () => GO[3]); dot(L, add(hd, [0.6, -0.8]), GZ[4]);
-    const bo = X([-3, -47]); L.poly([[bo[0] - 7, bo[1] + 1], [bo[0], bo[1] - 1 - wg], [bo[0] + 7, bo[1] + 2], [bo[0] + 6, bo[1] + 3], [bo[0], bo[1] + 1], [bo[0] - 6, bo[1] + 2]], (x, y) => PA[((x >> 1) + y) % 4 === 0 ? 3 : 4]);   // the book
-    L.rect(rnd(bo[0] - 7), rnd(bo[1] + 2), 14, 1, FD.hood[3]);
-  }, { sep: INK, sepAll: true });
-  F.part((L) => { const s = X([0, -41]); ribbon(L, [s, X([-6 - wg * 3, -44 - wg * 9]), X([-13 - wg * 5, -40 - wg * 14])], [5.4, 4.4, 1.4], (ss, u) => B[ss > 0.3 ? 4 : (u | 0) % 4 === 0 ? 2 : 3]); }, { sep: INK });
-  done(F); if (p.split) shatter(F, ...X([0, -30]), 5, p.split, p.split * 1.3, 39); return F;
-}
+// drawn in _furniture.mjs (the second pass): lectern(p), p.wing, p.head, p.peck, p.tilt, p.lift, p.split
 
 // ------------------------------------------------------------------------------------------------ Chandelier
 // an iron ring of candles; hanging, its arms curl up round its hub; dropped, the arms become legs and it scuttles,
@@ -328,11 +297,14 @@ const KINDS = {
     A.death = { blink: 24, frames: [kf(4, { lid: 90, tongue: 4, tilt: -16 }), kf(5, { off: 1, tongue: 2, tilt: -8 }), kf(4, { off: 1, split: 3 }), kf(26, { off: 1, split: 8 })] };
     return A; } },
   folio: { name: 'Flying Folio', draw: folio, anims() {
-    const A = {}, beat = [70, 40, 16, 40];
-    A.idle = { loop: true, frames: beat.map((wa, i) => kf(4, { wa, wv: i & 1 })) }; A.walk = { loop: true, frames: beat.map((wa, i) => kf(3, { wa, wv: i & 1 })) };
+    // the beat: boards down (70) and up (16); the book rises on the downstroke, the leaves trail the boards a frame
+    // behind, the marker's wave runs a quarter-cycle behind the beat
+    const A = {}, beat = [70, 40, 16, 40], lift = [2, 1, 0, 1], pg = [40, 40, 16, 16], wv = [3, 0, 1, 2];
+    const flap = (i) => ({ wa: beat[i], lift: lift[i], pg: pg[i], wv: wv[i] });
+    A.idle = { loop: true, frames: beat.map((_, i) => kf(4, flap(i))) }; A.walk = { loop: true, frames: beat.map((_, i) => kf(3, flap(i))) };
     // it spreads flat open (the tell) and snaps shut on you
     A.snap = { hit: [2, 3], box: [-6, -24, 20, 20], frames: [kf(6, { wa: 90 }), kf(10, { wa: 110 }), kf(3, { wa: 20 }), kf(4, { wa: 6 }), kf(8, { wa: 30 })] };
-    A.hurt = { frames: [kf(3, { wa: 120 }), kf(6, { wa: 50 })] };
+    A.hurt = { frames: [kf(3, { wa: 120 }), kf(6, flap(1))] };   // flung open, and back into the beat
     A.death = { blink: 20, frames: [kf(4, { wa: 130 }), kf(4, { wa: 130, loose: 3 }), kf(5, { wa: 130, loose: 7 }), kf(20, { wa: 130, loose: 12 })] };
     return A; } },
   chair: { name: 'Haunted Chair', draw: chair, anims() {
@@ -346,10 +318,11 @@ const KINDS = {
     return A; } },
   armoire: { name: 'Armoire', draw: armoire, anims() {
     const A = {};
-    A.idle = { loop: true, frames: [kf(30, {}), kf(6, { open: 0.15 }), kf(10, {})] };
-    A.walk = { loop: true, frames: four((i) => kf(8, { tilt: [3, 0, -3, 0][i], lift: i & 1 ? 0 : 1 }, { adv: 2 })) };
-    // the doors fly open on the dark (the tell) and the hangers come out of it spinning
-    A.hurl = { fire: 3, at: [2, -36], frames: [kf(6, { open: 0.3 }), kf(10, { open: 0.7 }), kf(6, { open: 1 }), kf(4, { open: 1, tilt: -2 }), kf(14, { open: 1 }), kf(4, { open: 0.4 }), kf(6, {})] };
+    A.idle = { loop: true, frames: [kf(30, {}), kf(6, { open: 0.3 }), kf(10, {})] };   // a peek: the doors part on an eye
+    A.walk = { loop: true, frames: four((i) => kf(8, { tilt: [3, 0, -3, 0][i] }, { adv: 2 })) };   // a waddle, both feet on the floor
+    // the doors fly open on the dark and it rocks back on its heels (the tell), pitches forward and the hangers come off
+    // the rail spinning; the rail stays bare until the doors shut
+    A.hurl = { fire: 3, at: [2, -36], frames: [kf(6, { open: 0.3 }), kf(10, { open: 0.7, tilt: 3, rock: 1 }), kf(6, { open: 1, tilt: 4, rock: 1 }), kf(4, { open: 1, tilt: -4, rock: 1, bare: 1 }), kf(14, { open: 1, bare: 1 }), kf(4, { open: 0.4, bare: 1 }), kf(6, {})] };
     A.hurt = { frames: [kf(3, { open: 0.4, tilt: 3 }), kf(6, { tilt: -2 })] };
     A.death = { blink: 24, frames: [kf(4, { open: 1, tilt: 4 }), kf(6, { open: 1, tilt: 12 }), kf(4, { open: 1, tilt: 12, split: 3 }), kf(28, { open: 1, tilt: 12, split: 8 })] };
     return A; } },
@@ -366,20 +339,24 @@ const KINDS = {
     const A = {}, rest = [[8, 0], [1, 0], [-8, 0]];
     A.idle = { loop: true, frames: four((i) => kf(5, { k: i / 4, feet: rest, lean: [0, 1, 0, -1][i] })) };
     // it stalks: one claw at a time lifts and comes down ahead; the planted ones are drawn 3 px further back each frame
-    // (its root motion), so they hold the floor; the stem rocks over the claws that bear it
+    // (its root motion), so they hold the floor; the stem rocks forward over the claws that bear it
     const claw = (b, ph, i) => { const kk = (i - ph + 4) % 4; return kk === 0 ? [b, 3] : [b + 3 * (2 - kk), 0]; };
-    A.walk = { loop: true, frames: four((i) => kf(6, { k: i / 4, feet: [claw(8, 0, i), claw(1, 1, i), claw(-8, 2, i)], lean: [3, 1, -2, 0][i], lift: [1, 0, 1, 0][i], trail: 0.3 }, { adv: 3 })) };
-    // it rears back on its rear claw, flames leaning (the tell), and whips forward: the flames fly off its candles
-    A.fling = { fire: 3, at: [10, -54], frames: [kf(6, { k: 0, feet: [[8, 1], [0, 0], [-6, 0]], lean: -8 }), kf(12, { k: 0.3, feet: [[9, 2], [0, 0], [-6, 0]], lean: -18, trail: -0.5 }), kf(3, { k: 0.6, feet: [[8, 0], [0, 0], [-6, 0]], lean: 4, trail: 0.6 }), kf(3, { k: 0.8, feet: [[8, 0], [0, 0], [-7, 1]], lean: 16, dim: 1, trail: 0.8 }), kf(12, { k: 0.2, feet: [[8, 0], [0, 0], [-6, 0]], lean: 6, dim: 1 }), kf(6, { k: 0.5, feet: rest })] };
-    A.hurt = { frames: [kf(3, { k: 0.4, feet: [[7, 1], [0, 0], [-6, 0]], lean: -10, trail: -0.4 }), kf(6, { k: 0.7, feet: rest, lean: 4 })] };
-    A.death = { blink: 24, frames: [kf(4, { k: 0.2, feet: [[8, 2], [0, 0], [-6, 0]], lean: -10 }), kf(4, { k: 0.5, feet: [[9, 4], [1, 1], [-6, 0]], fall: -30 }), kf(4, { out: 1, feet: [[9, 6], [2, 3], [-6, 0]], fall: -60 }), kf(28, { out: 1, feet: [[9, 8], [2, 5], [-6, 0]], fall: -84 })] };
+    A.walk = { loop: true, frames: four((i) => kf(6, { k: i / 4, feet: [claw(8, 0, i), claw(1, 1, i), claw(-8, 2, i)], lean: [-2, 0, 3, 0][i], lift: [1, 0, 1, 0][i], trail: 0.3 }, { adv: 3 })) };
+    // it rears back on its rear claw, flames leaning (the tell), and whips forward: all three flames fly off its candles;
+    // then they catch again, small
+    A.fling = { fire: 3, at: [10, -54], frames: [kf(6, { k: 0, feet: [[8, 1], [1, 0], [-8, 0]], lean: -8 }), kf(12, { k: 0.3, feet: [[8, 2], [1, 0], [-8, 0]], lean: -18, trail: -0.5 }), kf(3, { k: 0.6, feet: rest, lean: 4, trail: 0.6 }), kf(3, { k: 0.8, feet: [[8, 0], [1, 0], [-8, 1]], lean: 16, dim: 1 }), kf(12, { k: 0.2, feet: rest, lean: 6, dim: 1 }), kf(6, { k: 0.5, feet: rest, rekindle: 1 })] };
+    A.hurt = { frames: [kf(3, { k: 0.4, feet: [[8, 1], [1, 0], [-8, 0]], lean: -10, trail: -0.4 }), kf(6, { k: 0.25, feet: rest, lean: 1 })] };   // it settles back into its idle
+    // it rears, topples back over its rear claw, rests on the flags, and its candles roll out
+    A.death = { blink: 24, frames: [kf(4, { k: 0.2, feet: [[8, 2], [1, 0], [-8, 0]], lean: -10 }), kf(4, { k: 0.5, feet: rest, fall: -30, out: 1 }), kf(4, { out: 1, feet: rest, fall: -60 }), kf(28, { out: 1, feet: rest, fall: -84, roll: 1 })] };
     return A; } },
   caseclock: { name: 'Longcase Clock', draw: clock, anims() {
     const A = {};
     A.idle = { loop: true, frames: four((i) => kf(8, { pa: [8, 0, -8, 0][i] })) };
     A.walk = { loop: true, frames: four((i) => kf(6, { pa: [8, 0, -8, 0][i], tilt: [3, 0, -3, 0][i], lift: i & 1 ? 0 : 2 }, { adv: 3 })) };
     // its door swings open and the pendulum draws far back (the tell), then sweeps out through the space before it
-    A.swing = { hit: [3, 4], box: [4, -44, 34, 40], frames: [kf(6, { door: 1, pa: -20 }), kf(12, { door: 1, pa: -50 }), kf(3, { door: 1, pa: -60 }), kf(3, { door: 1, pa: 40 }), kf(3, { door: 1, pa: 100 }), kf(10, { door: 1, pa: 70 }), kf(6, { door: 1, pa: 20 }), kf(6, { pa: 0 })] };
+    // it rocks back onto its back foot as the blade draws back, forward onto its front foot as it sweeps through (the
+    // crescent of the sweep behind it), holds at the top of the swing, and the door swings to on the pendulum
+    A.swing = { hit: [3, 4], box: [4, -44, 34, 40], frames: [kf(6, { door: 1, pa: -20 }), kf(12, { door: 1, pa: -50, tilt: 3, rock: 1 }), kf(3, { door: 1, pa: -60, tilt: 4, rock: 1 }), kf(3, { door: 1, pa: 40, tilt: -4, rock: 1, smear: [-60, 40] }), kf(3, { door: 1, pa: 100, tilt: -5, rock: 1, smear: [50, 100] }), kf(10, { door: 1, pa: 100, tilt: -2 }), kf(6, { door: 0.5, pa: -10 }), kf(6, { pa: 0 })] };
     A.hurt = { frames: [kf(3, { tilt: 4, pa: 20, glow: 0 }), kf(6, { tilt: -2, pa: -10 })] };
     A.death = { blink: 24, frames: [kf(4, { door: 1, pa: 60, tilt: 6 }), kf(5, { door: 1, pa: 90, tilt: 14 }), kf(4, { door: 1, pa: 90, tilt: 14, split: 3 }), kf(28, { door: 1, pa: 90, tilt: 14, split: 8 })] };
     return A; } },
@@ -417,9 +394,10 @@ const KINDS = {
     // the eagle throws back its head and spreads its wings (the tell); the pages fly from the book
     A.preach = { fire: 3, at: [-2, -52], frames: [kf(6, { head: 20, wing: 0.4 }), kf(12, { head: 40, wing: 1 }), kf(4, { head: 46, wing: 1.2 }), kf(4, { head: -10, wing: 0.6 }), kf(14, { head: 0, wing: 0.2 })] };
     // close by it cocks its head and stabs down with the beak
-    A.peck = { hit: [2, 3], box: [4, -50, 18, 20], frames: [kf(6, { head: 30 }), kf(8, { head: 40, tilt: -4 }), kf(3, { peck: 1, tilt: 8 }), kf(4, { peck: 1.4, tilt: 10 }), kf(8, { peck: 0.4 })] };
+    A.peck = { hit: [2, 3], box: [4, -50, 18, 20], frames: [kf(6, { head: 30 }), kf(8, { head: 40, tilt: 4 }), kf(3, { peck: 1, tilt: -8 }), kf(4, { peck: 1.4, tilt: -10 }), kf(8, { peck: 0.4 })] };   // tilt < 0 leans it forward, onto its front paw
     A.hurt = { frames: [kf(3, { head: 40, wing: 0.6 }), kf(6, {})] };
-    A.death = { blink: 24, frames: [kf(4, { head: 50, wing: 1 }), kf(5, { head: 50, wing: 1, tilt: 20 }), kf(4, { head: 50, wing: 1, tilt: 20, split: 3 }), kf(26, { head: 50, wing: 1, tilt: 20, split: 8 })] };
+    // it rears with its wings half up, then full; it splits, and the upper pieces come down onto the floor to lie there
+    A.death = { blink: 24, frames: [kf(4, { head: 50, wing: 0.6 }), kf(5, { head: 50, wing: 1, tilt: 20 }), kf(4, { head: 50, wing: 1, tilt: 20, split: 3, settle: 8 }), kf(26, { head: 50, wing: 1, tilt: 20, split: 8, settle: 40 })] };
     return A; } },
   chandelier: { name: 'Chandelier', draw: chandelier, anims() {
     const A = {};
@@ -435,8 +413,8 @@ const KINDS = {
 };
 
 // ------------------------------------------------------------------------------------------------ bake
-export const CRAFTED = ['candelabrum'];
-const NAMES = { candelabrum: 19 };   // the frame names the first painter's candelabrum took
+export const CRAFTED = ['candelabrum', 'folio', 'armoire', 'caseclock', 'lectern'];
+const NAMES = { candelabrum: 19, folio: 14, armoire: 15, caseclock: 18, lectern: 21 };   // the frame names the first painters took
 export function bake(only = null) {
   const pack = new Pack('foe_mimics');
   for (const [id, K] of Object.entries(KINDS)) {
@@ -456,9 +434,9 @@ export function bake(only = null) {
   pack.fx('spear', headings(16, 40, (L, u, n, c) => { bar(L, add(c, u, -16), add(c, u, 10), 1.8, WD, 2); ribbon(L, [add(c, u, 9), add(c, u, 17)], [3.2, 0.6], (s) => (s < 0 ? ST[4] : ST[2]), { flat: true }); }), { angles: 16 });
   pack.fx('page', [0, 1, 2, 3, 4, 5].map((i) => puff(14, (L, c) => { const w = [5, 3.6, 1.2, 3.6, 5, 4.4][i], h = [3.4, 4, 4.4, 4, 3.4, 2][i]; L.poly([[c[0] - w, c[1] - h + (i & 1)], [c[0] + w, c[1] - h], [c[0] + w, c[1] + h - (i & 1)], [c[0] - w, c[1] + h]], (x, y) => (y % 2 === 0 && x > c[0] - w + 1 && x < c[0] + w - 1 ? PA[2] : PA[4])); }, { outline: 1 })), { dur: 3 });
   pack.fx('splinter', [0, 1, 2, 3, 4].map((i) => puff(28, (L, c) => { for (let j = 0; j < 5; j++) { const a = j * 1.26 + i * 0.2, r = 2 + i * 2.6, q = [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r * 0.6 + i * i * 0.4]; if (i > 2 && hash(j, i) < (i - 2) * 0.35) continue; const u = rot([1, 0], j * 70 + i * 40); L.line(rnd(q[0] - u[0] * 2), rnd(q[1] - u[1] * 2), rnd(q[0] + u[0] * 2), rnd(q[1] + u[1] * 2), WD[j & 1 ? 2 : 4]); } })), { dur: 4 });
-  // the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
-  // specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
-  for (const id of CRAFTED) if (pack.meta.kinds[id]) Object.assign(pack.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
+  // the kinds drawn with the craft (_craft.mjs) keep their tones, clusters and glints as painted: the finishing pass
+  // (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
+  for (const id of CRAFTED) if (pack.meta.kinds[id]) Object.assign(pack.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
   return { ...pack.bake(), pack };
 }
 

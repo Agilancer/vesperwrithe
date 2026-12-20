@@ -61,6 +61,7 @@ export default {
   think(e, F) {
     const p = F.p, ws = e.ws, under = ws + 56;
     if (!e.p2 && e.hp < e.hpMax / 2 && e.state === 'cruise') { e.p2 = true; e.state = 'flood'; e.at = 0; F.sfx('door'); F.shake(10); }
+    const biting = e.state === 'bite';
     let look = null;   // where the head looks, when it is not simply going where it swims
     switch (e.state) {
       case 'cruise': {   // under the surface, keeping off him
@@ -93,7 +94,7 @@ export default {
         if (e.at >= beat * shots + 8) { e.state = 'draw'; e.at = 0; e.jaw = 0; } break; }
       case 'draw': look = p; swim(e, e.hx - e.hd[0] * 24, e.hy - 10, 1.6, 0.3); if (e.at === 4) F.sfx('groan');
         if (e.at >= T2(e, 20)) { e.state = 'bite'; e.at = 0; e.bx = F.clamp(p.x - Math.sign(p.x - e.hx || 1) * 48, e.cx0 - 40, e.cx1 + 40); e.by = Math.min(p.y - 26, ws - 6); F.sfx('swingHeavy'); } break;
-      case 'bite': swim(e, e.bx, e.by, 10, 1); look = { x: e.bx + (e.bx - e.hx), y: e.by + (e.by - e.hy) }; e.jaw = e.at < 6 ? 1 : 0; hitBox(F, e, [e.hx + e.hd[0] * 34 - 40, e.hy - 28, 80, 56], Math.round(F.st(e).atk * 1.1));
+      case 'bite': swim(e, e.bx, e.by, 10, 1); look = { x: e.bx + (e.bx - e.hx), y: e.by + (e.by - e.hy) }; e.jaw = e.at < 6 ? 1 : 0;
         if (e.at >= 10) { e.state = 'stuck'; e.at = 0; e.harmless = true; F.shake(6); F.sfx('thud'); F.debris(mouth(e, 0), mouth(e, 1), 6, STONE); } break;
       case 'stuck': e.vx = e.vy = 0; e.jaw = 0; if (e.at % 12 === 0) { e.hx += F.rnd(-1.5, 1.5); F.debris(mouth(e, 0), mouth(e, 1), 1, STONE); } if (e.at >= T2(e, 64)) rest(e, F, 50); break;
       // ---- the tail slap: the fan up over him, then down
@@ -121,6 +122,7 @@ export default {
     }
     if (e.state !== 'breach' && e.state !== 'stuck') { e.hx = F.clamp(e.hx + e.vx, e.cx0 - 40, e.cx1 + 40); e.hy = F.clamp(e.hy + e.vy, 4 * TILE, e.floor - 24); }
     turn(e, look);
+    if (biting) hitBox(F, e, [e.hx + e.hd[0] * 41 - 40, e.hy + e.hd[1] * 41 - 23, 80, 56], Math.round(F.st(e).atk * 1.1));
     follow(e, 0.2);
     effects(e);
     place(e);

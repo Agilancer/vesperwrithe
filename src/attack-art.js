@@ -120,6 +120,12 @@ function record(e,x,y,motif,paint,accent,index){
  if(hits.length>=6)hits.shift();
  hits.push({x:round(x),y:round(y),id,seed,start:e.t,face:e.face||1,shape:shapes[motif]||'spark',motif,
    primary:colours[paint],accent:colours[accent],index});
+ // Connect hits only on a continuous arc of the same weapon. Different
+ // arms, volleys and teleports can share a state but must not leave a chord.
+ if(e.boss&&!e.liveCycle&&last?.id===id&&e.t-last.start<=5&&last.face===e.face&&index!==2){
+  const dx=last.x-x,dy=last.y-y,d=dx*dx+dy*dy;
+  if(d>25&&d<52*52)hits.at(-1).tail=[last.x,last.y]
+ }
 }
 export function traceStrike(e,x,y,w,h,launch=false){
  if(forbidden(e)||e.liveCycle||!Number.isFinite(e.t+x+y+w+h))return;
@@ -247,6 +253,12 @@ export function drawTraces(ctx,e,cx,cy){
     stroke(ctx,t<.58?p.accent[3]:C[2],dx+x0*r,dy+y0*r,dx+x1*r,dy+y1*r)
    }
   }
+  if(p.tail&&age<8){
+   const [u,v]=p.tail,fade=age/8,tx=mix(u,p.x,fade)-cx,ty=mix(v,p.y,fade)-cy;
+   stroke(ctx,C[0],tx,ty+1,X,Y+1);
+   stroke(ctx,C[age<3?3:1],tx,ty,X,Y);
+   cut(ctx,p.shape,tx,ty,Math.atan2(Y-ty,X-tx),3-age*.25,p.accent,fade)
+  }
   const n=(big?6:3)+(p.seed%3),k=1-(1-t)**2,sign=p.face;
   for(let i=0;i<n;i++){
    const u=(i+.5)/n,theta=p.seed%17+u*PI*2,noise=((p.seed>>>i)%13)/13;
@@ -276,12 +288,36 @@ export function drawTraces(ctx,e,cx,cy){
   }
  }
 }
+// Sample before the update, including the last position before a turn
+// or bounce. A six-point trail is shared by neither frames nor missiles.
+export function sampleWake(s){
+ const e=s.from;
+ if(!e?.boss||e.liveCycle||forbidden(e)||s.stuck||s.token||!(s.r>0))return;
+ const trail=s.wakePoints??=new Float64Array(12);
+ const index=(s.t%6)*2;
+ trail[index]=s.x;trail[index+1]=s.y
+}
 export function drawWake(ctx,s,cx,cy,e=s.from){
  if(!e||forbidden(e)||s.stuck||!(s.vx||s.vy))return;
  const profile=e.boss?(e.liveCycle?heralds:classic)[e.area]:profiles[e.fam];
  if(!profile)return;
  const C=colours[profile[0]],x=s.x-cx,y=s.y-cy;
  const shape=shapes[e.boss?profile[4]:profile[1]]||'spark';
+ if(s.wakePoints){
+  let u=x,v=y;
+  for(let i=1;i<=Math.min(6,s.t);i++){
+   const j=((s.t-i)%6)*2,px=s.wakePoints[j]-cx,py=s.wakePoints[j+1]-cy;
+   const dx=px-u,dy=py-v;
+   if(dx*dx+dy*dy>36*36)break;
+   if(i<=4)stroke(ctx,C[i<3?1:0],u,v,px,py);
+   if(!(i%2)){
+    const a=Math.atan2(dy,dx),drift=sin((s.t-i)*.42)*i*.8;
+    cut(ctx,shape,px-drift*sin(a),py+drift*cos(a),a+i*.22,4-i/2,i===4?colours[profile[1]]:C,i/7)
+   }
+   u=px;v=py
+  }
+  return
+ }
  for(let i=1;i<=3;i++){
   const a=(s.t-i*2)*.4;
   cut(ctx,shape,x-i*s.vx*1.55+2*cos(a),y-i*s.vy*1.55+3*sin(a),a,4-i,C,i/4)

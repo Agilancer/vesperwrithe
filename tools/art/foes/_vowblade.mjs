@@ -52,7 +52,7 @@ function blade(L,h,u,o={}){
  });
 }
 export const spinning=angles(12,(L,c,u)=>blade(L,add(c,u,-11),u),52);
-const rig=plateRig({
+export const rig=plateRig({
  k:1.36,wide:1.58,armW:1.15,chest:1.18,pauldron:1.26,shN:-4,shF:4,neck:2,
  pauldronTrim:G,trim:G,helm,M:S,mail:FG.black,wlen:LEN-1,
  stand:{hip:[0,40],lean:4,fn:[10,0,0],ff:[-10,0,0],anT:[10,42],afT:[16,48],w:128},
