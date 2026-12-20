@@ -157,7 +157,10 @@ function portrait(p) {
 // p.k (flicker), p.out (snuffed), p.dim (the flames flown), p.rekindle (small new flames), p.trail (the flames' lag),
 // p.fall (death: deg about the rear claw), p.roll (0..1 the candles rolling out on the floor)
 const CLAW = { near: ['.iii.', 'iggii', 'g.g.g'], up: ['.ii.', 'iggi', '.g.g'], farN: ['.ii.', 'iggi', 'g.g.'] };
-const MASK = ['.hhh.', 'hbbbh', 'kgbgk', 'bbhbb', '.kkk.', '..b..'];   // the knop's grotesque: brow, eyes, nose, snarl, chin
+// the knop's grotesque, looking forward into the light: the brow ridge, the nose and the near cheek catch it (h, H);
+// the sockets, the snarl and the back of the head stay in the brass's shade (s), the eyes take the candle light (g).
+// Every dark feature is two pixels or more, so the speck pass keeps it
+const MASK = ['hHHh.', 'ssHss', 'sgHg.', 'hhh..', 'ssss.', 'shh..'];
 const LEG = [7.4, 7.6];   // thigh and shin of every cabriole leg: fixed, the knee bends instead
 function candelabrum(p) {
   const F = new Frame(140, 84, 92, 76), T = (q) => F.P(q), lift = p.lift || 0, k = p.k || 0, fall = p.fall || 0, feet = p.feet || [[8, 0], [1, 0], [-8, 0]];
@@ -190,9 +193,15 @@ function candelabrum(p) {
     model(L, stem, IR, { lo: 1, hi: 5, depth: 0.8, rim: 1, blur: 0 });
     // the knop: a cast brass egg with a grotesque mask turned toward him, a hard glint on its shoulder
     const knop = shape(L, [[0, -23.6], [2.8, -24.6], [3.9, -27.2], [3.9, -30.6], [2.8, -33.2], [0, -34.4], [-2.8, -33.2], [-3.9, -30.6], [-3.9, -27.2], [-2.8, -24.6]].map(W));
-    const rk = model(L, knop, BR, { lo: 2, hi: 5, depth: 1, rim: 1, blur: 1 });
+    const rk = model(L, knop, BR, { lo: 2, hi: 5, depth: 1, rim: 1, blur: 1, gamma: 0.75, amb: 0.3 });   // its front turned to the light, its back in shade
     const e = !p.out && !p.dim;
-    stamp(L, MASK, { h: BR[5], b: BR[3], k: BR[0], g: e ? GZ[4] : BR[1] }, W([1.0, -31.8]), [2, 0], { only: (x, y) => knop.a(x, y) });
+    // the mask turns with the knop a quarter at a time, its cells laid in the knop's own frame; fallen, it looks up
+    // into the light and only its hollows show
+    const pal = { h: BR[5], H: BR[6], s: BR[3], g: e ? GZ[4] : BR[3] }, qt = Math.abs(ang) > 45 ? Math.sign(ang) : 0, fa = W([0.6, -31.6]).map(Math.round);
+    MASK.forEach((row, j) => [...row].forEach((ch, i) => {
+      if (ch === '.' || (qt && (ch === 'h' || ch === 'H'))) return; const dx = i - 2, d = qt < 0 ? [j, -dx] : qt > 0 ? [-j, dx] : [dx, j], X = fa[0] + d[0], Y = fa[1] + d[1];
+      if (knop.a(X, Y)) L.px(X, Y, pal[ch]);
+    }));
     if (rk.peak) stamp(L, ['ww', 'w.'], { w: BR[6] }, rk.peak, [0, 0], { only: (x, y) => knop.a(x, y) });
     // the two S-scrolled arms out to the drip pans, a volute curled in at each
     for (const sd of [-1, 1]) {
@@ -212,8 +221,8 @@ function candelabrum(p) {
   F.part((L) => {
     for (const [i, x] of [-8.8, 0, 8.8].entries()) {
       const y = x ? -54 : -47.4, h = x ? 5 : 7;
-      if (p.roll) {   // out of the pans: rolled across the floor, lying, the wicks dark
-        const top = W([x, y]), rx = Math.round(top[0] - 4 - i * 6 - p.roll * (4 + i * 3)), ry = Math.round(Wf([0, -1.5])[1]);
+      if (p.roll) {   // out of the pans: rolled across the floor past the fallen arms, lying apart, the wicks dark
+        const ends = [-8.8, 0, 8.8].map((xx) => W([xx, xx ? -54 : -47.4])[0]), rx = Math.round(Math.min(...ends) - 5 - [0, 9, 17][i] - p.roll * [2, 4, 6][i]), ry = Math.round(Wf([0, -1.5])[1]);
         L.rect(rx, ry, h, 2, WX[1]); L.rect(rx, ry, h - 1, 1, WX[2]); L.px(rx - 1, ry, IR[1]);
         continue;
       }
