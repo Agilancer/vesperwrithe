@@ -146,7 +146,7 @@ function band(img, x0, x1, y, prof, o = {}) {
   prof.forEach((p, j) => { for (let x = x0; x < x1; x++) { let c;
       if (p === 'g') c = fbm(x / 5, y + j, sd, 2) > 0.62 ? GILT[1] : GILT[2];
       else if (p === 'd') { const lx = (x - x0) % 5; c = lx < 3 ? DR[lx === 2 ? 4 : 3] : DR[1]; }
-      else { let t = Math.min(p, 3); if (x === x0) t = Math.min(t, 2); if (x >= x1 - 2 && p >= 3) t = 4; if (j === 0 && x > x0 + 2 && (x - x0 + (o.jo ?? 0)) % J === 0) t = 1; c = DR[clamp(t, 0, 5)]; }
+      else { let t = Math.min(p, 3); if (x === x0) t = Math.min(t, 2); if (x >= x1 - 2 && p >= 3 && j > 0) t = 4; if (j === 0 && x > x0 + 2 && (x - x0 + (o.jo ?? 0)) % J === 0) t = 1; c = DR[clamp(t, 0, 5)]; }
       img.px(x, y + j, c); } });
   if (o.shadow !== false) shadeOn(img, (x, yy) => yy - (y + prof.length) < (o.sh ?? 2) && x >= x0 && x < x1, 2, [x0, y + prof.length, x1, y + prof.length + (o.sh ?? 2)]);
   return y + prof.length;
@@ -249,14 +249,19 @@ function duke(cx, F) {
   const fx = Math.round(X(16.4)), fy = Math.round(Y(29.8));
   // neglect: a rain run down the wig and coat
   for (let y = Math.round(Y(64)); y < Math.round(Y(24)); y++) { const x = Math.round(X(-6.4)), c = L.get(x, y); if (c >>> 24 && LEAD.includes(c) && hash(x, y >> 2, 5) < 0.8) L.px(x, y, lit(c, -1)); }
-  // the great shears grounded at his east side, a little open: ebony handles with gilt ferrules up out of his fist, the gilt rivet
-  // under it, two blades 3 px wide at the rivet tapering to their points on the pedestal 6 px apart (barely open: shears, not a stand)
-  { const r0 = fy + 4, gy = F - 1, pw = cx + 21, pe = cx + 27, n = gy - (r0 + 2);
-    for (let k = 0; k <= n; k++) { const y = r0 + 2 + k, q = k / n, w = q < 0.3 ? 3 : q < 0.75 ? 2 : 1;
-      for (const [x0, x1, east] of [[fx - 1, pw, false], [fx + 1, pe, true]]) { const x = Math.round(lerp(x0, x1, q)) - (w > 2 ? 1 : 0);
-        for (let i = 0; i < w; i++) L.px(x + i, y, i === w - 1 ? GILT[east ? 2 : 1] : i === 0 && w > 1 ? GILT[0] : GILT[1]); } }
-    for (let j = 0; j < 3; j++) for (let i = -1; i <= 1; i++) L.px(fx + i, r0 + j, GILT[j === 2 ? 0 : i === 1 ? 2 : i === 0 ? 2 : 1]);   // the rivet
-    for (const [hx, e] of [[fx - 2, 0], [fx + 1, 1]]) for (let y = fy - 9; y < fy - 2; y++) { const top = y < fy - 7; L.px(hx, y, top ? GILT[1] : IR[1]); L.px(hx + 1, y, top ? GILT[2] : IR[e ? 3 : 2]); } }
+  // the great shears grounded at his east side, CLOSED (as Ormolu's own): two gilt handles splayed in a V out of his fist, closing
+  // to 1 px each just over a 3 x 3 gilt boss (the rivet), and under it the two blades shut into one wedge, 4 px at the rivet to a
+  // 1 px point on the die: the back dark gilt to the west, the cutting edge lit to the east, a dark seam where the blades meet
+  // over their first half; a third handle, two thirds blade
+  { const hy0 = fy - 9, ry = hy0 + 21, gy = F - 1, nh = ry - hy0;
+    for (let y = hy0; y < ry; y++) { const q = (y - hy0) / nh;
+      if (q >= 0.8) { L.px(fx - 1, y, GILT[1]); L.px(fx, y, IR[0]); L.px(fx + 1, y, GILT[2]); continue; }
+      const xw = Math.round(lerp(fx - 3, fx - 2, q / 0.8)), xe = Math.round(lerp(fx + 2, fx + 1, q / 0.8));
+      L.px(xw, y, GILT[0]); L.px(xw + 1, y, GILT[1]); L.px(xe, y, GILT[1]); L.px(xe + 1, y, GILT[2]); }
+    for (let j = 0; j < 3; j++) for (let i = -1; i <= 1; i++) L.px(fx + i, ry + j, GILT[j === 2 ? (i === 1 ? 1 : 0) : i === -1 ? 1 : 2]);   // the rivet's boss
+    for (let y = ry + 3, k = 0; y <= gy; y++, k++) { const q = k / (gy - ry - 3), w = q < 0.27 ? 4 : q < 0.55 ? 3 : q < 0.82 ? 2 : 1, x0 = w === 4 ? fx - 1 : fx;
+      const cols = w === 4 ? [GILT[0], GILT[1], IR[0], GILT[2]] : w === 3 ? [GILT[0], IR[0], GILT[2]] : w === 2 ? [GILT[1], GILT[2]] : [GILT[2]];
+      cols.forEach((c, i) => L.px(x0 + i, y, c)); } }
   part(ell(16.4, 29.8, 2.2, 2), { ...cast, bevel: 2, base: 0.66 });
   despeckle(L);
   // the detail, after the clean-up: the gilt half-mask (a peaked brow, two dark eye holes, its east tip lit), the nose's shade,
@@ -265,7 +270,7 @@ function duke(cx, F) {
   L.px(cx - 1, my - 1, GILT[1]); L.px(cx, my - 1, GILT[2]);
   for (let x = xa; x <= xb; x++) { L.px(x, my, x < cx - 2 ? GILT[1] : GILT[2]); L.px(x, my + 1, x > cx + 1 ? GILT[2] : GILT[1]); if (x > xa && x < xb) L.px(x, my + 2, x < cx - 1 ? GILT[0] : GILT[1]); }
   L.glint = [xb + 1, my];                                                                    // the shrine's one glint, on the mask's east tip (set after the clean-up)
-  for (const ex of [Math.round(X(-1.8)) - 1, Math.round(X(1.9))]) { L.px(ex, my + 1, ST[0]); L.px(ex + 1, my + 1, ST[0]); }
+  for (const ex of [Math.round(X(-1.8)) - 1, Math.round(X(1.9))]) for (const dy of [1, 2]) { L.px(ex, my + dy, ST[0]); L.px(ex + 1, my + dy, ST[0]); }   // 2 x 2 eyeholes
   L.px(cx, my + 3, ST[2]); L.px(cx + 1, my + 3, ST[4]); L.hline(cx - 2, cx + 1, Math.round(Y(55.2)), ST[1]); L.px(cx + 1, Math.round(Y(54)), ST[4]);
   for (let v = 46; v > 37; v -= 3.2) { const y = Math.round(Y(v)); L.px(cx, y, ST[5]); L.px(cx, y + 1, ST[2]); }
   for (const [a, b] of [[-11.8, 50.4], [11.2, 50.8]]) { const x = Math.round(X(a)), y = Math.round(Y(b)); L.px(x, y, GR[2]); L.px(x + 1, y, GR[3]); L.px(x, y + 1, GR[1]); }
@@ -291,11 +296,11 @@ function pilaster(img, px, y0, y1) {
   leaves(4, 12, -5); leaves(9, 15, -8);
   for (const s of [-1, 1]) { const vx = px + (s < 0 ? -hw - 3 : hw - 1);   // the volutes: rings curled under the abacus's corners
     for (const [i, j, t] of [[1, 4, 2], [2, 4, s > 0 ? 3 : 2], [0, 5, 1], [3, 5, 2], [0, 6, 1], [2, 6, 0], [3, 6, 1], [1, 7, 1], [2, 7, 0]]) img.px(vx + i, y0 + j, G(t)); }
-  for (let i = -hw; i < hw; i++) img.px(px + i, y0 + 16, G(i >= hw - 4 ? 3 : 2));                                                       // the astragal
+  for (let i = -hw; i < hw; i++) img.px(px + i, y0 + 16, G(i >= hw - 3 ? 2 : 1));                                                       // the astragal
   for (let y = y0 + cap; y < y1 - bse; y++) for (let i = -hw; i < hw; i++) { const k = i + hw, stop = y < y0 + cap + 5 || y > y1 - bse - 6; let t = 3;
     if (k === 0) t = 2; else if (k === 2 * hw - 1) t = 4; else if (!stop && k % 4 === 1) t = 4; else if (!stop && k % 4 === 2) t = 1;
     img.px(px + i, y, DR[t]); }
-  [[2, 3], [1, 1], [2, 3], [3, 2]].reduce((y, [h, t], n) => { for (let j = 0; j < h; j++) for (let i = -hw - 2; i < hw + 2; i++) img.px(px + i, y + j, DR[n === 1 ? 1 : (j === 0 && n !== 3 ? 4 : i >= hw ? 4 : t)]); return y + h; }, y1 - bse);
+  [[2, 3], [1, 1], [2, 3], [3, 2]].reduce((y, [h, t], n) => { for (let j = 0; j < h; j++) for (let i = -hw - 2; i < hw + 2; i++) img.px(px + i, y + j, DR[n === 1 ? 1 : i >= hw ? 4 : (j === 0 && n !== 3 ? 3 : t)]); return y + h; }, y1 - bse);
 }
 // the Duke's pedestal: a cream die with a sunk panel (nothing on it), as wide as all that stands on it (his mantle's hem, his
 // shoes, the shears' points: 64 px), a moulded cap and a base, all a step under the niche's architrave; no level row in the lit
@@ -303,9 +308,9 @@ function pilaster(img, px, y0, y1) {
 function pedestal(img, cx, F, base) {
   const hw = 32, W = 2 * hw;
   for (let y = F; y < base; y++) for (let x = cx - hw; x < cx + hw; x++) { const j = y - F, i = x - (cx - hw); let t;
-    if (j < 2) t = i >= W - 2 ? 4 : 3; else if (j < 4) t = i >= W - 2 ? 3 : 2; else if (j < 7) t = i >= W - 3 ? 4 : 3;
+    if (j < 2) t = 3; else if (j < 4) t = i >= W - 2 ? 3 : 2;   // the cap's top unlit to its end (no speck of light beside the shears' point) else if (j < 7) t = i >= W - 3 ? 4 : 3;
     else if (j >= base - F - 6) t = j === base - F - 6 ? 2 : j === base - F - 1 && i < W / 2 ? 1 : i >= W - 3 ? 3 : 2;   // its foot's west half in its own shadow
-    else { const pin = i > 6 && i < W - 7 && j > 10 && j < base - F - 11; t = pin ? (i === 7 ? 1 : (i === W - 8 ? 3 : 2)) : (i === 0 ? 2 : i >= W - 2 ? 4 : 3); }
+    else { const pin = i > 9 && i < W - 10 && j > 10 && j < base - F - 11; t = pin ? (i === 10 || j === 11 ? 1 : (i === W - 11 ? 3 : 2)) : (i === 0 ? 2 : i >= W - 2 ? 4 : 3); }
     img.px(x, y, DR[t]); }
 }
 // a spiral of clipped yew the way the Row's own is clipped (sf_spiral_caisse): a stack of bulging buns, each tier set a little to
@@ -350,7 +355,7 @@ function shrine(img) {
   img.blit(D, 0, 0);
   // ---------------------------------------------------------------- 4. the order: fluted pilasters with gilt capitals, the entablature, the segmental pediment
   const ey = band(img, 58, 262, 72, [4, 3, 3, 1, 'd', 'd', 2, 1], { joint: 34, jo: 7, sh: 0 });
-  stucco(img, 60, ey, 260, ey + 6, { seed: 12 }); for (let x = 60; x < 260; x++) { if ((x >= 101 && x < 106) || (x >= 203 && x < 210)) continue; img.px(x, ey + 2, GILT[2]); }   // the frieze and its gilt fillet, whole but for two worn gaps
+  stucco(img, 60, ey, 260, ey + 6, { seed: 12 }); for (let x = 60; x < 260; x++) { if ((x >= 101 && x < 106) || (x >= 203 && x < 210)) continue; img.px(x, ey + 2, GILT[1]); }   // the frieze and its gilt fillet (held dull: never brighter than a ledge), whole but for two worn gaps
   band(img, 60, 260, ey + 6, [1, 3, 3, 1, 3, 2], { joint: 40, jo: 19, sh: 3 });
   for (const s of [-1, 1]) pilaster(img, cx + s * 72, 92, base);
   const { pcy, pr } = segPediment(img, cx - 89.8, cx + 89.8, 72, 48);
@@ -388,12 +393,12 @@ function windowBay(img) {
     else if (inSide(x, y)) { const east = x >= 104, i = east ? x - 104 : x - 36, j = y - sideTop; img.px(x, y, (east && j < 26 && i > 9) ? ST[2] : HL[j < 8 ? 1 : 2]); } }
   // the glazing bars: painted cream, two tones; the fanlight's radiating bars
   for (let y = spring - cr; y < sill; y++) for (let x = 30; x < 130; x++) { const m = inMid(x, y), sd = inSide(x, y); if (!m && !sd) continue;
-    let bar = false, litb = false;
-    if (m && y >= spring) { const i = x - (cx - cr), j = y - spring; bar = i % 11 === 10 || i % 11 === 0 && i > 0 || j % 14 === 0 || j === 41 || j === 40; litb = i % 11 === 0 || j % 14 === 0; }
+    let bar = false, litb = false, lvl = false;
+    if (m && y >= spring) { const i = x - (cx - cr), j = y - spring; bar = i % 11 === 10 || i % 11 === 0 && i > 0 || j % 14 === 0 || j === 41 || j === 40; litb = i % 11 === 0 || j % 14 === 0; lvl = !(i % 11 === 0 && i > 0) && j % 14 === 0; }
     else if (m) { const dx = x + 0.5 - cx, dy = spring - y - 0.5; bar = Math.hypot(dx, dy) < 2.2;   // a small hub and three radiating bars, 1 px
       for (let k = 1; k < 4 && !bar; k++) { const a = (k * Math.PI) / 4, along = dx * Math.cos(a) + dy * Math.sin(a), across = -dx * Math.sin(a) + dy * Math.cos(a); if (along > 0 && Math.abs(across) < 0.5) bar = true; } litb = x > cx; }
-    else { const i = (x >= 104 ? x - 104 : x - 36), j = y - sideTop; bar = i === 9 || i === 10 || j % 14 === 0 || j === 35 || j === 36; litb = i === 10 || j % 14 === 0; }
-    if (bar) img.px(x, y, DR[litb ? 4 : 2]); }
+    else { const i = (x >= 104 ? x - 104 : x - 36), j = y - sideTop; bar = i === 9 || i === 10 || j % 14 === 0 || j === 35 || j === 36; litb = i === 10 || j % 14 === 0; lvl = i !== 10 && j % 14 === 0; }
+    if (bar) img.px(x, y, DR[litb ? (lvl ? 3 : 4) : 2]); }   // the lit side of an upright bar DR[4]; a level bar's top never over DR[3]
   // ---------------------------------------------------------------- the frame: jambs, two little columns, the entablatures over the side lights, the archivolt, the keystone
   for (let y = sideTop - 12; y < sill; y++) for (const [x0, w] of [[30, 6], [124, 6]]) for (let i = 0; i < w; i++) img.px(x0 + i, y, DR[x0 < cx ? (i === 0 ? 2 : i >= 4 ? 4 : 3) : (i === 0 || i === 1 ? 2 : i === w - 1 ? 4 : 3)]);
   for (const x0 of [56, 96]) { for (let y = spring + 6; y < sill; y++) for (let i = 0; i < 8; i++) img.px(x0 + i, y, DR[i === 0 ? 2 : i >= 6 ? 4 : i === 1 ? 2 : 3]);
@@ -405,7 +410,7 @@ function windowBay(img) {
     img.px(x, y, DR[t]); void vk; }
   for (let y = spring - cr - 8; y < spring - cr; y++) for (let x = cx - 3; x < cx + 3; x++) img.px(x, y, DR[x >= cx + 1 ? 4 : x === cx - 3 ? 2 : 3]);   // the keystone, plain, set in the archivolt (6 x 8)
   // ---------------------------------------------------------------- the sill on consoles (over his head), the apron's two sunk panels, the plinth
-  for (let y = sill; y < sill + 4; y++) for (let x = 26; x < 134; x++) img.px(x, y, DR[y === sill ? ((x - 26) % 36 === 35 ? 1 : 4) : y === sill + 3 ? 1 : x >= 132 ? 4 : 3]);
+  for (let y = sill; y < sill + 4; y++) for (let x = 26; x < 134; x++) img.px(x, y, DR[y === sill ? ((x - 26) % 36 === 35 ? 1 : x >= 132 ? 4 : 3) : y === sill + 3 ? 1 : x >= 132 ? 4 : 3]);
   for (const kx of [32, 124]) for (let y = sill + 4; y < sill + 12; y++) for (let i = 0; i < 5 - ((y - sill - 4) >> 2); i++) img.px(kx + i, y, DR[i === 4 - ((y - sill - 4) >> 2) ? 4 : y === sill + 11 ? 1 : 3]);
   shadeOn(img, (x, y) => y < sill + 6 && STU.includes(img.get(x, y)), 1, [26, sill + 4, 134, sill + 6]);
   for (const px0 of [40, 84]) for (let y = sill + 18; y < sill + 48; y++) for (let x = px0; x < px0 + 36; x++) { const i = x - px0, j = y - (sill + 18);
@@ -422,6 +427,7 @@ function nicheBay(img) {
   band(img, 24, 136, 40, [4, 3, 1, 3, 2, 1], { joint: 37, jo: 5, sh: 2 });
   // crowned by a low blocking course carrying two stone balls on their plinths (never a shelf)
   for (let y = 31; y < 40; y++) for (let x = 30; x < 130; x++) img.px(x, y, y === 31 ? at(STU, 2) : y === 39 ? DR[1] : x >= 128 ? at(STU, 4) : at(STU, 3));
+  for (let y = 33; y < 38; y++) for (let x = 46; x < 114; x++) if (y === 33 || x === 113) img.px(x, y, at(STU, 2)); else if (x === 46) img.px(x, y, at(STU, 4));   // a sunk panel in its face (a wall, not a lid)
   for (const bx of [38, 122]) { for (let y = 25; y < 31; y++) for (let x = bx - 6; x < bx + 6; x++) img.px(x, y, DR[y === 30 ? 1 : x >= bx + 4 ? 4 : x === bx - 6 ? 2 : 3]);
     lathe(img, bx, 12, 24, (y) => Math.sqrt(Math.max(0, 42 - (y - 18.5) ** 2)), (x, y, band) => DR[clamp(2 + band, 1, 4)]); img.rect(bx - 2, 24, 4, 1, DR[1]); }
   const inN = shellNiche(img, cx, ys, nr, nb, { ribs: 11 });
@@ -432,7 +438,7 @@ function nicheBay(img) {
   const M = new Img(160, 288); M.ellipse(cx, uy0 - 11, 14, 13, ON);
   shadeOn(img, (x, y) => inN(x, y) > 0 && !M.a(x, y) && M.a(x + 5, y - 7), 1, [cx - 30, uy0 - 30, cx + 30, uy0 + 10]);
   clipped(img, M, BOX, { seed: 4, b: 2.2, marks: 0.4 });
-  lathe(img, cx, uy0, uy1 - 1, rOf, (x, y, band, u, v) => { let t = 2 + band; if (v > 0.5 && v < 0.7 && ((x - cx + 40) % 3 === 0)) t -= 1; if (Math.abs(v - 0.48) < 0.02 || (v > 0.07 && v < 0.1)) t = 1; if (v < 0.04) t = Math.max(t, 3); return LEAD[clamp(t, 0, 4)]; });
+  lathe(img, cx, uy0, uy1 - 1, rOf, (x, y, band, u, v) => { let t = 2 + band; if (v > 0.5 && v < 0.7 && ((x - cx + 40) % 3 === 0)) t -= 1; if (Math.abs(v - 0.48) < 0.02 || (v > 0.07 && v < 0.1)) t = 1; if (v < 0.04) t = u > 0.5 ? 3 : 2; else if (v >= 0.1 && v < 0.125 && u <= 0.55) t = Math.min(t, 2); return LEAD[clamp(t, 0, 4)]; });   // the lip and the body under its neck: no level top over DR[3]
   for (const s of [-1, 1]) for (const [i, j, k] of [[0, 0, 3], [1, 0, 2], [1, 1, 1], [1, 2, 2], [0, 3, 1], [1, 3, 2]]) img.px(cx + s * (14 + i) - (s < 0 ? 1 : 0), uy0 + 9 + j, LEAD[s > 0 ? k + 1 : k]);   // the handles
   // the sill (over his head) on two consoles, a sunk panel under it, the plinth
   for (let y = nb; y < nb + 4; y++) for (let x = cx - nr - 8; x < cx + nr + 8; x++) img.px(x, y, DR[y === nb + 3 ? 1 : x >= cx + nr + 6 ? 4 : y === nb ? 3 : 2]);
@@ -449,6 +455,7 @@ function pier(img) {
   const cx = 32, base = 288;
   for (let y = base - 24; y < base; y++) for (let x = cx - 23; x < cx + 23; x++) img.px(x, y, at(STU, y === base - 24 || (x - cx + 23) % 23 === 0 ? 0 : 1));   // the plinth, dark (never a step)
   vermic(img, cx - 20, 96, cx + 20, base - 24, { ch: 28, quoin: true, seed: 31 });
+  for (let y = 200; y < base - 24; y++) for (let x = cx - 20; x < cx + 20; x++) { const c = img.get(x, y); if (c >>> 24) img.px(x, y, lit(c, -1)); }   // a step down behind his lane, so he stands clear of it
   // the cap: a cornice over a frieze and a cushion, cream
   band(img, cx - 25, cx + 25, 76, [4, 3, 3, 1, 3, 2, 1], { joint: 99, sh: 0 });
   for (let y = 83; y < 96; y++) { const j = y - 83, hw = j < 3 ? 22 : j < 9 ? 21 : 22; for (let x = cx - hw; x < cx + hw; x++) img.px(x, y, DR[j === 0 ? 1 : j === 12 ? 1 : j === 11 ? (x >= cx + hw - 3 ? 4 : 3) : x >= cx + hw - 2 ? 4 : x === cx - hw ? 2 : 3]); }
