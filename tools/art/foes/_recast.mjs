@@ -48,6 +48,8 @@ const metals={
  ivory:[P.rag[2],...P.bone],
 };
 const plans = {};
+// The death painter dresses its own poses in the same skins as the living foes.
+export const costumeOf = id => plans[id];
 // Mass, metal, dye, face, shoulder, headpiece, mantle length, stance pitch,
 // then separate action source, draw angle and impact angle for each move.
 function plan(id,mass,metal,dye,face,shoulder,crown,tail,pitch,...actions){

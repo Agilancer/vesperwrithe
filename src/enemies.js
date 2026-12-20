@@ -8,7 +8,7 @@ import { G, ZOMBIES, WEAPONS, HARD, rnd, irnd, pickOf, overlap, clamp, storeSave
 import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
 import { floorAt, wallAt, solid, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
-import { spawnFx, number, blood, gore, debris, stain, impact, spurt } from './fx.js';
+import { spawnFx, number, blood, gore, debris, stain, impact, spurt, prepareDeath } from './fx.js';
 import { held, pressed, force } from './input.js';
 import { MECH } from './relics.js';
 import { openGot } from './ui.js';
@@ -345,6 +345,7 @@ function makeSlots() {
 export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
   if (KINDS[kind]) return makeFoe(kind, x, y, lv, zone, o);
   if (!ZOMBIES[kind]) return null;
+  prepareDeath(kind);
   const st = zst({ kind, lv }), z = { kind, zone: zone || { x0: 16, x1: G.rw - 16, y, alive: 0, max: 0 }, lv, x, y, vx: 0, face: x < G.player.x ? 1 : -1, hp: st.hp, state: rise ? 'rise' : 'idle', at: 0, flash: 0, cd: irnd(20, 60), block: 0, ...o };
   G.enemies.push(z); return z;
 }
@@ -364,6 +365,7 @@ function updateSlots() {
 }
 function spawnZombie(zone) {
   const k0 = pickOf(zone.kinds); if (KINDS[k0]) return spawnFoe(zone, k0);   // one of the castle's other foes (src/foes.js)
+  prepareDeath(k0);
   const p = G.player, side = Math.random() < 0.62 ? p.face : -p.face;
   // The dead only claw up out of EARTH. On flagstones, bridge decks and carpet they come shambling in from beyond the
   // edge of the light instead: from whichever end of their ground is off the screen.
@@ -443,10 +445,14 @@ const ZSPD = { walker: 1, mourner: 1.15, guard: 0.85 };
 function strikeZ(z, kind) { setState(z, 'attack'); z.lunge = kind === 'lunge'; z.combo = kind === 'combo' ? 2 : kind === 'slam' ? 1 : 0; z.told = false; z.rate = kind === 'combo' ? 1.25 : 1; z.lsp = 3.4 * (ZSPD[z.kind] || 1); sfx('groan'); }
 // the zombie's own atlas meta for its attack: the frame before the blow is live, for the tell
 const windOf = (an) => an.active[0] - 1;
+export function clearFoe(e) {
+  if (!e.dead && !e.dying && e.state !== 'death') F.scatter(e,foeBox(e));
+  e.dead = true;
+}
 function bossDown(z) {
   const r = G.room, area = z.area || r.area, A = AREA[area]; G.save.bosses[area] = 1; if (A && A.gives === 'keepboss') G.save.abil.keepboss = true;
   G.banner = { text: z.name.toUpperCase() + ' FALLS', t: 0, gold: true }; G.shake = 10; G.freeze = 30; G.bossZone = null;   // the victory cue cuts in (src/main.js score)
-  for (const e of G.enemies) if (e !== z && !e.dead) { e.dead = true; }
+  for (const e of G.enemies) if (e !== z && !e.dead) clearFoe(e);
   { const b = foeBox(z), side = G.player.x < z.x ? -1 : 1, clear = side < 0 ? b[0] - 34 : b[0] + b[2] + 34; spawnOrb(clamp(z.x, 40, G.rw - 40), b[1] + b[3] / 2, z.lv ?? roomLv(r), area, clamp(clear, 40, G.rw - 40)); }   // its soul leaves it and comes to rest in the open on his side (src/soulorb.js)
   storeSave();
 }

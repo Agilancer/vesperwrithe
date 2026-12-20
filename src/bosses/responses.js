@@ -110,8 +110,10 @@ const patterns={
   a=>{a.aim(-.44,4,0,'stop');a.aim(.44,4,0,'stop');a.aim(0,3.9,23)},
   a=>{a.drop(-72,0,4.1,'coil');a.drop(72,9,4.1,'coil');a.rise(0,23,4.8)}]
 };
-export const responses=Object.fromEntries(Object.entries(patterns).map(([area,[guard,first,last,block,pose,colours,opening,answer]])=>
- [area,{guard,first,last,block,pose,colours,opening,answer}]));
+// An optional ninth entry weighs the answer: its blow is that share of the lord's attack (default .52; the spire's .38).
+// A lord whose answer must hurt through good armour at its depth sets its own.
+export const responses=Object.fromEntries(Object.entries(patterns).map(([area,[guard,first,last,block,pose,colours,opening,answer,power]])=>
+ [area,{guard,first,last,block,pose,colours,opening,answer,power:power??(area==='spire'?.38:.52)}]));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function volley(e,F,q){
  const {x,y,tx,ty,sign}=q;
@@ -165,7 +167,7 @@ function release(e,F,s){
  const [x,y]=at(s,0);
  const life=s.path==='return'?77:s.path==='skip'?s.bounce+38:s.gravity?56:s.path==='stop'?93:70;
  const shot=F.shoot(e,{x,y,r:6,life,parry:true,ghost:true,token:e.area,
-  dmg:Math.max(1,round(F.st(e).atk*(e.area==='spire'?.38:.52))),
+  dmg:Math.max(1,round(F.st(e).atk*responses[e.area].power)),
   think(b){
    const [x,y]=at(s,b.t);b.vx=x-b.x;b.vy=y-b.y;
    if(b.t>life||e.dead||e.dying)b.dead=true

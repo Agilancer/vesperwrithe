@@ -100,10 +100,13 @@ const pieces={
  chapel:/^ab_\d+k$/,cloister:/^cw_\d+k$/,
  dukesrow:/^dk_(hound|grow)/,conservatory:/^vine_/
 };
+// A kind whose painter models its own forms and places its clusters by hand (the craft, _craft.mjs) opts out with
+// meta.kinds[id]._relief = false: its frames are left as painted, and the flag is taken off the meta before it is saved.
 export function finishSheet(img,frames,kinds){
  const used=new Set(),counts={},source=img.d.slice();
  for(const [id,clips] of Object.entries(kinds||{})){
    if(id.startsWith('_'))continue;
+   if(clips&&clips._relief===false){delete clips._relief;for(const clip of Object.values(clips))for(const name of clip?.frames||[])used.add(name);continue}
    if(pieces[id])for(const [key,f] of Object.entries(frames)){
      if(used.has(key)||!pieces[id].test(key))continue;
      used.add(key);counts[id]=(counts[id]||0)+engrave(img,f,id,source)

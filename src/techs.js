@@ -107,8 +107,8 @@ const hitBox = (box, dmg, o) => { let n = 0; for (const z of foes()) { if (o.hit
 // floor are not asked for in the air.
 const GROUND_ARTS = new Set(['quake', 'pillar', 'blink', 'drill', 'muster', 'vortex', 'bloom']);
 let noMana = 0;
-export function wantsTech(p, up) {
-  const w = WEAPONS[G.save.equip]; if (!w || !w.tech || !up || G.prompt || G.rite) return null;
+export function wantsTech(p, up, id = G.save.equip) {
+  const w = WEAPONS[id]; if (!w || !w.tech || !up || G.prompt || G.rite) return null;
   if (GROUND_ARTS.has(w.tech) && !p.onGround) return null;
   const t = TECHS[w.tech]; if (G.save.mp < t.mp) { if (G.tick - noMana > 60) { noMana = G.tick; sfx('deny'); number(p.x, p.y - 70, 'NO MANA', '#8f98b5'); } return null; }
   return w.tech;

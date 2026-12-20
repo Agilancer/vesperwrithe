@@ -90,7 +90,8 @@ export const ALL_ARMOUR = { ...ARMOUR, ...MORE_ARMOUR }, SCARVES = { ...CLOAKS, 
 export { HELMS, AMULETS };
 // the ten places on him; `from` is the table a slot draws on, `own` the list on the save that holds what he has found
 export const SLOTS = [
-  { id: 'weapon', name: 'WEAPON', from: WEAPONS, own: 'weapons' },
+  { id: 'weapon', name: 'WEAPON 1', from: WEAPONS, own: 'weapons', action: 'attack' },
+  { id: 'weapon2', name: 'WEAPON 2', from: WEAPONS, own: 'weapons', action: 'attack2' },
   { id: 'helm', name: 'HELM', from: HELMS, own: 'items' },
   { id: 'armour', name: 'ARMOUR', from: ALL_ARMOUR, own: 'items' },
   { id: 'scarf', name: 'SCARF', from: SCARVES, own: 'items' },

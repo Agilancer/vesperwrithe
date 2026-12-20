@@ -48,7 +48,9 @@ import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } fr
 import { TILE, T as TT } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
-import { spawnFx, number, impact, debris, blood } from './fx.js';
+import { spawnFx, number, impact, debris, blood, scatter, dismember, prepareDeath } from './fx.js';
+import { fluidOf } from './blood.js';
+import { alternate } from './bosses/selection.js';
 import { sfx } from './audio.js';
 import { stat, gift, loot, onKill } from './magic.js';
 import { FAMILIES, KINDS } from './foes/index.js';
@@ -72,6 +74,8 @@ export const box = (e) => { const st = fst(e); return e.box || [e.x - st.w, e.y 
 // ---------------------------------------------------------------- the helpers a family works with
 export const F = {
   G, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
+  fluid: e => fluidOf(e,alternate),
+  scatter: (e,b = box(e)) => scatter(b, Math.sign(e.x-G.player.x) || 1, fluidOf(e,alternate)),
   get p() { return G.player; },
   atkBox: () => attackBox(G.player),   // core: where his blade is this tick ([x, y, w, h] or null), for things a boss sets in its arena that he can break
   st: (e) => fst(e),
@@ -527,7 +531,7 @@ export function drawTells(ctx, cx, cy) {
 // ---------------------------------------------------------------- appearing
 export function makeFoe(kind, x, y, lv, zone, o = {}) {
   const fam = FAMILIES[KINDS[kind].family], e = { fam: fam.id, kind, atlas: atlasOf(fam), lv, zone, x, y, vx: 0, vy: 0, face: x < G.player.x ? 1 : -1, state: 'idle', anim: 'idle', at: 0, flash: 0, cd: irnd(30, 70), ground: false, t: 0, ...o };
-  e.hp = e.hpMax = fst(e).hp; need(e.atlas); if (fam.init) fam.init(e, F); G.enemies.push(e); return e;
+  e.hp = e.hpMax = fst(e).hp; need(e.atlas); prepareDeath(kind); if (fam.init) fam.init(e, F); G.enemies.push(e); return e;
 }
 // a zone asks for one of its kinds: true if one came
 export function spawnFoe(zone, kind) {
@@ -566,6 +570,8 @@ export function spawnBoss(area, x, y, lv) {
 const MULT = (K, tags) => { let m = 1; for (const t of tags) { if (!t) continue; if (K.immune && K.immune.includes(t)) return 0; if (K.weak && K.weak.includes(t)) m *= 1.5; if (K.resist && K.resist.includes(t)) m *= 0.5; } return m; };
 // a: { cls, el, dmg, hits, soft, id, kind } ; p: where the blow came from ({ x, y, face })
 export function hitFoe(e, a, p, onDown) {
+  if (e.dead || e.dying) return;
+  const fluid = F.fluid(e);
   const st = fst(e), fam = famOf(e), crit = Math.random() * 100 < stat('lck') * 1.5 + gift('crit'), m =   // core: + gift('crit') (arms and harness)
     MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
   const raw0 = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit && !a.quiet ? 2 : 1) - (a.pierce || armourGone(e) ? 0 : st.def || 0)) * m * afflictMult(e)));   // core: a.pierce (arms that go through armour); a curse or acid on it (src/afflict.js)
@@ -573,18 +579,32 @@ export function hitFoe(e, a, p, onDown) {
   const dmg = e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   if (a.hits) a.hits.add(e); e.flash = 6;
-  if ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { if (!a.quiet) { impact(e.x - dir * 2, hy, 'stab', dir, false); sfx('deny'); } return; }   // a guard, a shell, a parry
+  if ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { if (!a.quiet) { impact(e.x - dir * 2, hy, 'stab', dir, false, fluid); sfx('deny'); } return; }   // a guard, a shell, a parry
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
-  if (a.quiet) { e.flash = Math.min(e.flash, 2); number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
+  if (a.quiet) { e.flash = Math.min(e.flash, 2); number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown, b, fluid); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
   number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : a.col || (m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff'), crit);
-  impact(e.x - dir * 2, hy, a.cls, dir, a.cls === 'heavy' || crit); if (st.bleeds !== false && !st.bloodless) blood(e.x, hy, a.cls === 'heavy' ? 10 : 5, dir, 1);
+  const hx = b[0]+b[2]/2;
+  impact(hx - dir * 2, hy, a.cls, dir, a.cls === 'heavy' || crit, fluid);
+  if (st.bleeds !== false && !st.bloodless) blood(hx, hy, a.cls === 'heavy' ? 10 : 5, dir, 1, fluid);
   if (!a.soft) { G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : 2); }
-  if (e.hp <= 0) { kill(e, dir, onDown); return; }
+  if (e.hp <= 0) { kill(e, dir, onDown, b, fluid); return; }
   sfx(a.cls === 'heavy' ? 'squelch' : 'hit');
   if (!st.armour && !e.boss && !(e.hyper > 0) && !e.mv) { e.reel = st.reel ?? 10; e.vx = dir * (a.cls === 'heavy' ? 2.6 : 1.4); }
   streak(e, a, dmg);
 }
-function kill(e, dir, onDown) {
+// Some deaths trigger more blood on later animation frames. Bind the colour
+// to their helpers, never to the room (several deaths can overlap).
+const deathKits = new Map();
+function deathKit(fluid) {
+  if (deathKits.has(fluid)) return deathKits.get(fluid);
+  const kit = Object.create(F);
+  kit.blood = (x,y,n,dir,force) => blood(x,y,n,dir,force,fluid);
+  kit.spawnFx = (name,x,y,opts) => spawnFx(name,x,y,
+    name === 'burst' || name === 'burst_big' ? {...opts,fluid} : opts);
+  deathKits.set(fluid,kit);
+  return kit;
+}
+function kill(e, dir, onDown, struck, fluid) {
   const st = fst(e), fam = famOf(e); e.hp = 0;
   if (e.zone) e.zone.alive--; G.save.kills++; gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill();
   const g = st.gold, gm = 1 + gift('gold') / 100, y = e.y - Math.min(30, st.h / 2);
@@ -592,9 +612,13 @@ function kill(e, dir, onDown) {
   if (Math.random() < 0.06) drop('vial', e.x, y);
   { const it = loot(e); if (it) drop('weapon', e.x, y, { item: it, vx: 0, vy: -3.2 }); }
   if (e.boss && onDown) onDown(e);
-  if (fam && fam.die && fam.die(e, F)) { e.dying = true; e.state = 'death'; return; }
+  scatter(struck,dir,fluid,e.boss);
+  // The detached body is a visual replacement. Still run family death hooks
+  // (stolen coins, summons, lingering hazards and the boss's own timeline).
+  e.severed = dismember(e,dir,fluid);
+  if (fam && fam.die && fam.die(e, deathKit(fluid))) { e.dying = true; e.state = 'death'; return; }
   if (st.flame) burstFoe(e, st, F);
-  e.dead = true; sfx('squelch'); const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']); spawnFx('burst_big', e.x, b[1] + b[3] / 2);
+  e.dead = true; sfx('squelch'); const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']);
 }
 let drop = () => {};
 export const dropWith = (fn) => { drop = fn; };
@@ -662,7 +686,7 @@ export function updateFoes(onDown) {
       continue;
     }
     if (!e.dying && sleeping(e, st.h / 2)) { e.at--; e.t--; continue; }   // out of the view: held as it stands
-    if (e.dying) { if (fam.think && fam.dieThink) fam.dieThink(e, F); else if (F.done(e)) e.dead = true; continue; }
+    if (e.dying) { if (fam.think && fam.dieThink) fam.dieThink(e, deathKit(F.fluid(e))); else if (F.done(e)) e.dead = true; continue; }
     if (ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
     if (afflictTick(e) || e.dead || e.dying) continue;   // burning, poisoned, frozen solid or stone (src/afflict.js)
     if (e.stun > 0) { e.stun--; continue; } if (e.slow > 0 && (e.slow--, e.boss ? G.tick % 5 === 0 : G.tick & 1)) continue;   // a lord wades a fifth slower, a foe half
@@ -730,7 +754,7 @@ function updateShots(p, ab, pb) {
 // ---------------------------------------------------------------- drawing
 export function drawFoes(ctx, cx, cy) {
   for (const e of G.enemies) {
-    if (!e.fam || e.dead || !ART.atlases[e.atlas]) continue;
+    if (!e.fam || e.dead || e.severed || !ART.atlases[e.atlas]) continue;
     const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50); if (e.tg) tints(e.atlas);
     const held = heldTint(e); if (held) { twoTone(e.atlas, held, ...HELD_TONES[held]); if (e.tech && ART.atlases[e.atlas].orders && ART.atlases[ART.atlases[e.atlas].orders]) twoTone(ART.atlases[e.atlas].orders, held, ...HELD_TONES[held]); }
     e.td = (e.td || 0) + ((e.ground && !e.boss && e.x === e.lx ? treadDy(e.x, e.y) : 0) - (e.td || 0)) * 0.25; e.lx = e.x; const ty = Math.round(e.td);   // as the hero: along the ramp while it moves, onto the tread when it stands   // on a stair, standing on the painted tread

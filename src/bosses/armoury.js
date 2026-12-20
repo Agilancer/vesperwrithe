@@ -86,6 +86,7 @@ export default {
   },
 
   die(e, F) { e.state = 'death'; e.dt = 0; const bn = F.G.banner; if (bn && bn.text.endsWith(' FALLS')) bn.text = bn.text.slice(0, -1);   // two of them: they fall
+    for (const k of e.k) if (k !== e.near) F.scatter(e, k.box);
     F.G.foeShots = (F.G.foeShots || []).filter((s) => s.from !== e); for (const k of e.k) { set(k, 'death'); k.vx = 0; } F.shake(10); F.sfx('die'); return true; },
   dieThink(e, F) {
     e.dt++;
