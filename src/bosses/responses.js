@@ -25,7 +25,7 @@ const patterns={
  boneyards:['Bone screen','Buried hands','Falling lanterns','heavy','call',bone,
   a=>{for(let i=0;i<3;i++)a.rise(i*55,13*i,4.2)},
   a=>{a.lob(-56,0);a.lob(55,13)}],
- chainmarket:['Chain catch','Returning hook','Gibbet trap','ranged','lash',iron,
+ chainmarket:['Chain catch','Returning hook','Gibbet trap','ranged',null,iron,
   a=>a.aim(0,4.1,0,'return'),
   a=>{a.drop(-66,0,4.3,'swing');a.drop(66,11,4.3,'swing')}],
  // The Abbess folds her hands at prayer and hangs still behind the veil (pray: the still she waits in before the fight,
