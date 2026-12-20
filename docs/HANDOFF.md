@@ -5,6 +5,35 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Six castle wings laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+The Thorn Conservatory (`src/areas/conservatory.js`), the Menagerie (`menagerie.js`), the Gallery of Mirrors
+(`mirrors.js`), the Foundry (`foundry.js`), the Oubliette (`oubliette.js`) and the Castle Keep (`keep.js`), each laid out the Cloister's way (`kit(r)`,
+the area's own library, `DESIGNED` and `PLANS` in `src/areas/index.js`, its `galleries.js` entries gone) and passed by
+both critics. Every way in was traced standing still at 60 HP after the garrison filled the room (first blow 4 s or
+later); foes were moved and `r.calm` boxes widened, never thinned.
+* **Before the Lantern the Oubliette can be read in the dark**: in a dark room every lit candle, torch, lamp and brazier
+  in `G.lights` opens a small pool round its flame (40 px, a brazier 56; `darkPools` in `src/main.js`), and the wing hangs
+  a light by each doorway, at the foot and head of every flight and beside each trap (`lamps()`), except between the
+  Lantern's veil and its door.
+* **Left over, the Conservatory**: 4o is still three screens on one floor and 4k three flat screens with the garden hump
+  its only change of level; 50's lower way to bz keeps a two-flight zig-zag; 4v's lip from 4w is the closest call (4.3 s).
+* **The Menagerie**: Vargan wakes about 3.1 s after Straker comes off the gantry into 5k and can take 51 of 60 HP in a
+  blow (his module's numbers: a beat before he strikes from that door is for the boss overhaul); 5c is three flat screens
+  of railing bays; the 13/12 switchback repeats in 5e, 5j and 5f; the pit has nothing living in it; 56 W, 58 E and 59 W
+  stand 4 rows up (a step below each would turn its stair back into a ledge, so they need replanning).
+* **The Mirrors**: 5w holds 7 foes against its count of 9 (its calm boxes leave no fair floor for more); 5w and the fly
+  tower 61 are both four-flight shafts in the same x band; 5z runs about 3.7 screens on one floor (a dais at x 94); 5x is
+  two flat screens of glass bays.
+* **The Foundry**: 6d and 6h share one flight at the same x with 6g between; the toll in 6j may set its trickle about
+  7 tiles from him; the closest calls are 6f's doors and 6h east (4.75 s).
+* **The Castle Keep**: its turret stairs turn at landings four tiles deep (`turnW`/`turnE`), so no flight crosses
+  another, and every flight on the way to the Seneschal is walked onto; doors off the main way stand on corbels a hop
+  from a flight. Left over: from 98's lower floor the way back to 97 is a drop through the landing onto the door's step
+  (not one of the wing's ways back); 96's flight to the wayring's deck reads ledge; 9c's grand stair (51,47) reads ledge;
+  the 11/10 turn repeats in 96, 9e and 9i; the battlement walk and the leads are six screens with one change of level.
+* **The Oubliette**: 8p's top storey wants one thing to do; its debuts, scenarios and the pacing to the Gaoler were judged
+  before the pools went in and want one more look in play.
+
 ### The Armoury, foe sets 4 and 5, baked stair plans, the bake drift · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
 * **The Armoury, laid out by hand** (`src/areas/armoury.js`; both critics approved in round 2). The Forge (4c) is its own
   room: a low smithy under the charcoal loft and a hearth hall open to the roof, one long bridge flight between them. The
@@ -163,8 +192,7 @@ approve. Merged in this batch, beside the art audit below:
   and `r.calm` (boxes the fill keeps quiet), a floor hatch's mouth kept like a doorway (foes within 8 tiles of one:
   124 to 37), every landing of a switchback stair found.
 
-Still on its own branch when this was written: the Thorn Conservatory, being laid out by hand (everything named
-above has merged).
+Everything named above has merged.
 
 Things the critics found that are true of the whole game, for whoever builds next:
 - `check_castle` allows 4-row jumps, so it cannot see a stair that is not walkable. A flight's head with floor at its
