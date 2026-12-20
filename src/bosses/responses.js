@@ -113,7 +113,7 @@ const patterns={
  mirrors:['Silver backing','False reflection','Glass echo','ranged','land',violet,
   a=>a.side(a.sign,33,4.5,0,'return'),
   a=>{a.aim(0,4.1);a.side(a.sign,54,4.1,14,'stop')},.55],
- observatory:['Celestial veil','Retrograde','Syzygy','air','raise',violet,
+ observatory:['Celestial veil','Retrograde','Syzygy','air',null,violet,
   a=>{a.aim(-.15,4,0,'return');a.aim(.3,3.5,7,'return')},
   a=>{a.drop(0,0,3.7,'stop');a.side(-1,33,4,16);a.side(1,33,4,16)}],
  oubliette:['Cage lock','Manacle','Prison bars','front',null,fire,
