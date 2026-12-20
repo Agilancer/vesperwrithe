@@ -192,7 +192,7 @@ const ROOM = {
   // bay; the motion works' trap over the west end, where a flight climbs to a gallery on the dial's rim and turns back
   // up to it; in the floor the traps down to the regulators' hall and the going train. The first time, the hour strikes
   // as he comes in and the shutters close behind it: get out across the gallery before the last stroke. A bell warden
-  // before the dial, the first.
+  // before the dial, the first if he left the striking train be.
   clock_77(r, K) {
     F(K, 'ck_slick', 'ck_ribs', 'ck_bearing'); K.air(1, 2, 198, 22);
     K.up(50, 22, 11); deck(r, K, 61, 74, 12, 'ckp_dial'); K.down(62, 2, 10); lip(K, 60, 62, -1);   // up east to the gallery on the dial's rim, back west to the trap
