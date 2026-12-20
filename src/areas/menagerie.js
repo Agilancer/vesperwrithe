@@ -82,15 +82,16 @@ const ROOM = {
     K.hang('sc_canvas_swag', 60, 2).hang('sc_fire_hoop', 84, 2).hang('sc_ring_lantern', 98, 2).hang('sc_trapeze', 40, 2);
     K.candles(23, 6, 26); K.candles(48, 64, 110); K.candles(23, 117);
     K.ent('chest', 116, 23, { item: 'gold', id: r.id }).ent('chest', 67, 14, { item: 'arms', id: r.id, far: true, glint: true });
-    K.foe('cat', 104, 48);   // on the ring's sand, alone: the first
-    K.foe('hound', 84, 48).foe('boar', 86, 48).foe('wolf', 90, 48);
+    K.foe('cat', 110, 48);   // on the ring's sand, alone: the first
+    K.foe('hound', 92, 48).foe('boar', 95, 48).foe('wolf', 98, 48);
     r.debut = 'cat';
-    r.calm = [[1, 2, 30, 23], [1, 25, 22, 48], [55, 25, 80, 48]];   // the gallery the gate hall opens on; the kennels' door; the slaughter yard's trap
+    r.calm = [[1, 2, 30, 23], [1, 25, 22, 48], [55, 25, 86, 48]];   // the gallery the gate hall opens on; the kennels' door; the slaughter yard's trap
   },
   // The Kennel Runs: three screens of runs under a low vault, the hounds' benches, the bolt-hole at the west end (a run
   // three rows high under its lintel: he slides into it, after the purse a whelp dragged there). At the east end the
   // smooth well up to the gate hall's trap (fallen down, kicked up: the Wall Kick's short way back to the gate); in the
-  // middle of the floor the feed store's trap. The first time, the bitches whelp in their pens: break every pen.
+  // middle of the floor the feed store's trap. The first time, the bitches whelp in their pens: break every pen. Their
+  // keeper among the hounds, a lizard with javelins, the first of them.
   menagerie_5c(r, K) {
     M(K, 'mn_floor_straw_flags', 'mn_ceil_kennel_vault', 'mn_wall_kennel_bays'); K.air(1, 2, 118, 22);
     K.solid(1, 2, 44, 9).solid(1, 10, 12, 19);   // the low kennel vault; the bolt-hole's lintel
@@ -102,8 +103,10 @@ const ROOM = {
     K.hang('sc_cage_tackle', 110, 2);
     K.candles(23, 16, 52, 84, 114);
     K.ent('chest', 4, 23, { item: 'gold', id: r.id, far: true });   // in the bolt-hole: slid into
-    K.foe('hound', 30, 23).foe('hound', 34, 23).foe('rat', 52, 23).foe('rat', 55, 23);
-    r.calm = [[62, 2, 118, 23]];   // the feed store's trap, the well's foot and the door from the ring
+    K.foe('hound', 30, 23).foe('hound', 34, 23).foe('hound', 37, 23).foe('rat', 40, 23).foe('rat', 43, 23);
+    K.foe('lizjavelin', 22, 23);   // the keeper of the runs, a lizard with javelins, the first of them
+    r.debut = 'lizjavelin';
+    r.calm = [[48, 2, 118, 23]];   // the feed store's trap, the well's foot and the door from the ring
     r.scen = { type: 'nests', title: 'THE WHELPING PENS', text: 'THE BITCHES WHELP IN THE PENS. BREAK EVERY PEN, AND MEET THE KENNEL WOLF.', note: 'BREAK THE PENS', lastTitle: 'THE KENNEL WOLF', lastNote: 'SLAY THE KENNEL WOLF', won: 'THE KENNELS ARE QUIET',
       nests: [P(16, 23), P(28, 23), P(40, 23)], ref: 'scenery/sf_hutch_cage', broke: 'scenery/sx_bent_bars', hp: 4, pool: ['hound'], brood: 1, every: 160, max: 4, last: at('wolf', 28, 23) };
   },
@@ -126,69 +129,79 @@ const ROOM = {
     r.debut = 'quillhog';
     r.calm = [[44, 2, 78, 23]];   // the mews' trap, and the foot of the stair from the kennels
   },
-  // The Mews: where the hawks and the carrion birds were kept on their blocks, the stair up to the feed store's trap.
-  // West, behind its gate, a cell high in the wall.
+  // The Mews: the hawks' blocks round the great cage; a stair turning round the cage, west up to a corbel on the end
+  // wall and back east over the cage to the feed store's trap (the floor under its first flight ends at the step under
+  // the cell's door, so it is walked up, never under). West, on the step, the high cell's door behind its gate.
   menagerie_59(r, K) {
-    M(K, 'mn_floor_midden', 'mn_ceil_kennel_vault', 'mn_wall_aviary_net'); K.air(1, 2, 38, 22);
-    hatchUp(r, K, 10, 23, 2, 37, { keep: [[1, 17, 5, 22]], flights: [2, 3] });
+    M(K, 'mn_floor_midden', 'mn_ceil_kennel_vault', 'mn_wall_aviary_net'); K.air(1, 2, 38, 22).air(10, 0, 15, 1);
+    K.solid(1, 19, 4, 22);   // the step
+    K.down(3, 13, 10).plat(1, 2, 13, LIP).up(3, 12, 11).plat(14, 15, 2, LIP);   // round the cage: west to the corbel, back east to the trap
     K.wall('mn_wall_aviary_net', 0, 0, 39, 24, 0.7).band('par_aviary_hall', 1, 38, 23, { dim: 0.45 });
-    K.prop('sf_nest_boxes', 6, 23).prop('sw_perch_bracket', 14, 16).prop('sf_bird_bath', 20, 23).prop('extras/ex_feathers', 12, 23).prop('sf_fish_pail', 25, 23);
-    K.hang('sc_bird_cage', 8, 2);
-    K.candles(23, 3, 22);
-    K.foe('crow', 24, 23).foe('tick', 26, 23);
+    K.prop('bgobj/mnb_birdcage_tower', 8, 23, { dim: 0.3 }).prop('sf_nest_boxes', 30, 23).prop('sw_perch_bracket', 24, 16).prop('sf_bird_bath', 20, 23).prop('extras/ex_feathers', 16, 23)
+      .prop('sf_fish_pail', 34, 23);
+    K.hang('sc_bird_cage', 26, 2);
+    K.candles(23, 18, 32);
+    K.foe('crow', 19, 23).foe('tick', 21, 23);   // at the bath
+    r.calm = [[22, 2, 38, 23]];   // the crane yard's door
   },
-  // The Crane Yard: the feeding crane over its pit, where the carcasses were swung down to the cages; the stair up to
-  // the serpent house's trap. An ape at the crane's foot, the first of them.
+  // The Crane Yard: the feeding crane over the yard, where the carcasses were swung down to the cages; one long flight
+  // up the crane's frame from the floor to the serpent house's trap (the floor under it ends at the loading dock's
+  // face, so it is walked up, never under). East, up on the dock, the cage row's door. An ape under the crane, the first
+  // of them.
   menagerie_58(r, K) {
-    M(K, 'mn_floor_pit_gravel', 'mn_ceil_hoist_beams', 'mn_wall_stockade', OAK); K.air(1, 2, 38, 22);
-    hatchUp(r, K, 17, 23, 6, 34, { flights: [2, 3] });
+    M(K, 'mn_floor_pit_gravel', 'mn_ceil_hoist_beams', 'mn_wall_stockade', OAK); K.air(1, 2, 38, 22).air(27, 0, 32, 1);
+    K.solid(34, 19, 38, 22);   // the loading dock
+    K.up(10, 22, 21).plat(31, 32, 2, LIP).plat(1, 7, 9, 'mnp_perch_beam');   // up the crane's frame to the trap; the feeding beam out of the west wall
     K.wall('mn_wall_stockade', 0, 0, 39, 24, 0.7).band('par_cage_row', 1, 38, 23, { dim: 0.45 });
-    K.prop('bgobj/mnb_feeding_crane', 28, 23, { dim: 0.28 }).prop('sf_fish_pail', 33, 23).prop('sf_beast_crate', 7, 23).prop('extras/ex_dung_heap', 31, 23);
-    K.candles(23, 7, 35);
-    K.foe('ape', 11, 23);
+    K.prop('bgobj/mnb_feeding_crane', 22, 23, { dim: 0.28 }).prop('sf_fish_pail', 28, 23).prop('sf_beast_crate', 5, 23).prop('extras/ex_dung_heap', 18, 23);
+    K.candles(23, 7, 31);
+    K.foe('ape', 4, 9);   // up on the feeding beam, the first of them
     r.debut = 'ape';
+    r.calm = [[1, 2, 9, 23], [26, 2, 38, 23]];   // the mews' door; the dock and the foot of the trap's column
   },
   // The Cage Row: the barred cages of the small beasts along the back wall, the cage roofs over them; in the floor the
-  // trap down to the Gallery of Mirrors; east, behind its gate, the gaol. The cockatrice at the cages, the first of them.
+  // trap down to the Gallery of Mirrors; east, behind its gate, the gaol, where the cockatrice is kept.
   menagerie_5i(r, K) {
     M(K, 'mn_floor_straw_flags', 'mn_ceil_kennel_vault', 'mn_wall_cage_row'); K.air(1, 2, 38, 22);
     trap(r, 17, 'mnp_cage_roof');
     K.wall('mn_wall_cage_row', 0, 0, 39, 24, 0.7).band('par_cage_row', 1, 38, 23, { dim: 0.45 });
-    K.prop('bgobj/mnb_cage_block', 20, 23, { dim: 0.25 }).prop('sf_hutch_cage', 6, 23).prop('sf_snake_basket', 34, 23).prop('sx_bent_bars', 26, 23).prop('extras/ex_cage_post', 6, 23);
+    K.prop('bgobj/mnb_cage_block', 28, 23, { dim: 0.25 }).prop('sf_hutch_cage', 6, 23).prop('sf_snake_basket', 34, 23).prop('sx_bent_bars', 26, 23).prop('extras/ex_cage_post', 6, 23);
     K.hang('sc_bird_cage', 30, 2);
     K.candles(23, 10, 30);
-    K.foe('cockatrice', 29, 23);
-    r.debut = 'cockatrice';
+    r.calm = [[1, 2, 38, 23]];   // three ways in on one floor: the cage row is kept quiet (its cockatrice is in the gaol)
   },
   // The Serpent House: the warm bench under the lamps where the basking things lay, the glass-fronted houses behind
   // it; in the floor at the west end, the crane yard's trap. A monitor on the bench, the first of them; scorpions in
   // the sand.
   menagerie_57(r, K) {
     M(K, 'mn_floor_midden', 'mn_ceil_kennel_vault', 'mn_wall_fresco'); K.air(1, 2, 78, 22);
-    K.up(30, 22, 3, 22).solid(33, 20, 46, 22).down(47, 20, 3, 22);   // the warm bench
-    trap(r, 17, 'mnp_pedestal_top');
+    K.up(42, 22, 3, 22).solid(45, 20, 58, 22).down(59, 20, 3, 22);   // the warm bench
+    trap(r, 27, 'mnp_pedestal_top');
     K.wall('mn_wall_fresco', 0, 0, 79, 24, 0.7).band('par_serpent_house', 1, 78, 23, { dim: 0.45 });
-    K.prop('bgobj/mnb_serpent_house', 40, 20, { dim: 0.25 }).prop('sf_snake_basket', 36, 20).prop('sf_salt_lick', 44, 20).prop('sw_fresco_beast', 62, 17).prop('extras/ex_fresco_border', 62, 19).prop('sf_seed_sack', 72, 23)
+    K.prop('bgobj/mnb_serpent_house', 52, 20, { dim: 0.25 }).prop('sf_snake_basket', 48, 20).prop('sf_salt_lick', 56, 20).prop('sw_fresco_beast', 62, 17).prop('extras/ex_fresco_border', 62, 19).prop('sf_seed_sack', 72, 23)
       .prop('extras/ex_limewash_peel', 8, 14);
-    K.hang('sc_ring_lantern', 40, 2);
-    K.candles(23, 26, 56, 74);
-    K.foe('monitor', 40, 20);   // on the warm bench, alone: the first
-    K.foe('scorpion', 8, 23).foe('scorpion', 56, 23).foe('rat', 52, 23);
+    K.hang('sc_ring_lantern', 52, 2);
+    K.candles(23, 14, 66, 74);
+    K.foe('monitor', 52, 20);   // on the warm bench, alone: the first
+    K.foe('scorpion', 8, 23).foe('rat', 5, 23).foe('scorpion', 62, 23);
     r.debut = 'monitor';
-    r.calm = [[11, 2, 28, 23], [64, 2, 79, 23]];   // the crane yard's trap; the slaughter yard's door
+    r.calm = [[14, 2, 40, 23], [64, 2, 79, 23]];   // the crane yard's trap; the slaughter yard's door
   },
-  // The Slaughter Yard: the hook rail, the scalding trough, the dung cart; the stair up to the ring's trap. West the
-  // serpent house, east the bear pit's coping. Boars and hounds at the offal.
+  // The Slaughter Yard: the killing floor raised at the west end (the serpent house's door is in its end wall, a long
+  // jump up from the yard), the hook rail, the dung cart; one flight up the yard's back wall from the floor to the ring's
+  // trap (the floor under it ends at the killing floor's face, so it is walked up, never under: from its head the
+  // killing floor is a drop away). East, the bear pit's coping. Boars and hounds at the offal.
   menagerie_56(r, K) {
-    M(K, 'mn_floor_slurry_gutter', 'mn_ceil_hoist_beams', 'mn_wall_claw_grit'); K.air(1, 2, 78, 22);
-    hatchUp(r, K, 22, 23, 10, 46, { flights: [2, 3] });
+    M(K, 'mn_floor_slurry_gutter', 'mn_ceil_hoist_beams', 'mn_wall_claw_grit'); K.air(1, 2, 78, 22).air(22, 0, 27, 1);
+    K.solid(1, 19, 19, 22);   // the killing floor
+    K.down(24, 2, 21).plat(22, 23, 2, LIP);   // one flight up the back wall to the ring's trap
     K.wall('mn_wall_claw_grit', 0, 0, 79, 24, 0.7).band('par_wagon_shed', 1, 78, 23, { dim: 0.45 });
-    K.prop('large/lg_weighing_frame', 60, 23).prop('sf_dung_cart', 46, 23).prop('sf_feed_tubs', 8, 23).prop('extras/ex_dung_heap', 70, 23).prop('extras/ex_claw_gouge', 52, 15).prop('sx_gnawed_bone', 34, 23)
+    K.prop('large/lg_weighing_frame', 60, 23).prop('sf_dung_cart', 52, 23).prop('sf_feed_tubs', 12, 19).prop('extras/ex_dung_heap', 70, 23).prop('extras/ex_claw_gouge', 52, 15).prop('sx_gnawed_bone', 34, 23)
       .prop('sf_hoof_box', 74, 23);
     K.hang('sc_cage_tackle', 56, 2).hang('sc_cage_tackle', 66, 2);
-    K.candles(23, 4, 40, 76);
-    K.foe('boar', 50, 23).foe('hound', 56, 23).foe('hound', 58, 23).foe('rat', 44, 23);
-    r.calm = [[1, 2, 40, 23], [60, 2, 79, 23]];   // the serpent house's door and under the ring's trap; the bear pit's door
+    K.candles(19, 8); K.candles(23, 40, 76);
+    K.foe('hound', 40, 23).foe('hound', 42, 23).foe('boar', 45, 23).foe('boar', 48, 23).foe('rat', 32, 23);
+    r.calm = [[1, 2, 19, 19], [20, 2, 28, 23], [50, 2, 79, 23]];   // the serpent house's door; under the ring's trap; the bear pit's door
   },
   // SET PIECE, two tiers. The Bear Pit, seen from the keepers' gallery: he comes in on the broad west coping, over the
   // pit's wall; one flight climbs from the coping's lip over the pit and comes up through the gallery that crosses the
@@ -248,27 +261,28 @@ const ROOM = {
     K.candles(23, 10); K.candles(48, 4, 46, 112);
     r.calm = [[1, 2, 118, 48]];
   },
-  // The Bear Keepers' Lodge: their raised floor with the purse, one flight down to the beast house's pocket; west, the
-  // lion pits' gantry. A lizard with javelins on the lodge floor, the first of them.
+  // Vargan's den: the Menagerie's treasure den, where the Moonfang's crownless lord is kept on his chain. One bare floor
+  // wall to wall, kept clear for him and his pack (he climbs the side walls, and they come out of the dark onto it), the
+  // keepers' purse against the back wall. West, the lion pits' gantry; east, the beast house's pocket. Nothing else is
+  // kept in it: no garrison (`src/bosses/alpha.js`: his field is this floor, he stands at x 12).
   menagerie_5k(r, K) {
     M(K, 'mn_floor_straw_flags', 'mn_ceil_hayloft', 'mn_wall_tack', OAK); K.air(1, 2, 38, 22);
-    K.solid(1, 14, 21, 22).down(22, 14, 9);   // the lodge floor and its flight
-    K.wall('mn_wall_tack', 0, 0, 39, 24, 0.7).band('par_tack_room', 22, 38, 23, { dim: 0.45 }).band('par_keepers_gallery', 1, 21, 13, { dim: 0.48 });
-    K.prop('large/lg_muzzle_rack', 16, 14).prop('sf_horn_stand', 5.5, 14).prop('sw_ibex_horns', 30, 15).prop('sf_groom_bench', 34, 23).prop('extras/ex_limewash_peel', 10, 20);
-    K.candles(14, 2); K.candles(23, 37);
-    K.ent('chest', 10, 14, { item: 'gold', id: r.id });
-    K.foe('lizjavelin', 18, 14);   // on the lodge floor, alone: the first
-    K.foe('boar', 20, 14).foe('hound', 21, 14);   // at the flight's head
-    r.debut = 'lizjavelin';
-    r.calm = [[1, 2, 6, 14]];   // the gantry's door
+    K.wall('mn_wall_tack', 0, 0, 39, 24, 0.7).wall('mn_wall_claw_grit', 4, 12, 35, 22, 0.76).band('par_tack_room', 1, 38, 23, { dim: 0.45 });
+    K.prop('large/lg_muzzle_rack', 22, 23, { dim: 0.2 }).prop('sw_ibex_horns', 30, 15).prop('extras/ex_claw_gouge', 10, 14).prop('extras/ex_claw_gouge', 27, 11).prop('sx_gnawed_bone', 16, 23)
+      .prop('sx_gnawed_bone', 29, 23).prop('extras/ex_limewash_peel', 6, 16);
+    K.candles(23, 7, 33);
+    K.ent('chest', 32, 23, { item: 'gold', id: r.id });
+    r.noGarrison = true;
   },
-  // The Lion Pits' Gantry, under the sky: the rotten span over the empty lion pits from the keepers' stair to the
-  // lodge, between its two abutments. It holds a man for a while, then all of it goes; only a runner at the Wolf's full
-  // stride is over before it does (the short way back from the lord's door to the gate). Nothing lives out here.
+  // goes down past the dens' roofs out of the room's foot: he is set back on the abutment he left, hurt.
   menagerie_pit(r, K) {
     K.skin('mn_wall_bearpit', 'mn_floor_pit_gravel', null, 2, 0.24).fog(INK).tone(0.7, GRIT, true); K.air(1, 0, 78, 13).air(18, 14, 61, 24);
     K.par('par_sil_cage_towers', 0.16, 16, { ground: INK }).par('par_sil_gantry_cranes', 0.45, 20, { dim: 0.42, ground: INK });
-    K.wall('mn_wall_bearpit', 1, 14, 17, 24, 0.7).wall('mn_wall_bearpit', 62, 14, 78, 24, 0.7).wall('mn_wall_bearpit', 18, 16, 61, 24, 0.82);
+    K.wall('mn_wall_bearpit', 1, 14, 17, 24, 0.7).wall('mn_wall_bearpit', 62, 14, 78, 24, 0.7);
+    // the pits under the span: their far wall falls away into the dark, the cage roofs of the dens a long way down
+    K.wall('mn_wall_bearpit', 18, 15, 61, 17, 0.9).wall('mn_wall_bearpit', 18, 18, 61, 20, 0.95).wall('mn_wall_bearpit', 18, 21, 61, 24, 0.985)
+;
+    K.prop('bgobj/mnb_cage_block', 29, 37.5, { dim: 0.55 }).prop('bgobj/mnb_cage_block', 51, 37.5, { dim: 0.6 });
     K.solid(18, 14, 61, 14); for (let x = 18; x <= 61; x++) r.bm[14 * r.w + x] = 3;
     r.bridge = { x0: 18 * TILE, x1: 62 * TILE, y: 14 * TILE };
     K.prop('extras/ex_pit_coping_end', 17, 14).prop('extras/ex_pit_coping_end', 62, 14).prop('sf_lamp_post', 10, 14).prop('sf_lamp_post', 70, 14).prop('sf_chain_stake', 14, 14).prop('extras/ex_king_pole', 4, 14)
@@ -347,8 +361,9 @@ const ROOM = {
     K.prop('sf_nest_boxes', 8, 48).prop('sf_bird_bath', 16, 48).prop('extras/ex_feathers', 12, 48).prop('sw_perch_bracket', 4, 18);
     K.candles(48, 4); K.candles(23, 3);
     K.ent('chest', 33, 11, { item: 'gold', id: r.id, far: true, glint: true });
-    K.foe('wasp', 26, 30).foe('moth', 14, 36).foe('crow', 28, 48);
+    K.foe('wasp', 26, 30).foe('moth', 30, 36).foe('crow', 30, 48);
     r.debut = 'wasp';
+    r.calm = [[1, 25, 24, 48]];   // the hall's door
   },
 };
 // The small rooms the plan fills itself (the gate's vestibule, a font, a wayring, the relic's cell, a secret, the
@@ -362,7 +377,10 @@ const DRESS = {
     .prop('extras/ex_cage_post', 9, 23).prop('extras/ex_cage_post', 30, 23),
   relic: (K) => M(K, 'mn_floor_ring_sand', 'mn_ceil_bigtop', 'mn_wall_trophy_studs').wall('mn_wall_trophy_studs', 0, 0, 39, 24, 0.7).band('par_keepers_gallery', 1, 38, 23, { dim: 0.42 })
     .prop('extras/ex_king_pole', 9, 23).prop('extras/ex_king_pole', 30, 23).hang('sc_ring_lantern', 20, 2),
-  secret: (K) => M(K, 'mn_floor_midden', 'mn_ceil_kennel_vault', 'mn_wall_claw_grit').wall('mn_wall_claw_grit', 0, 0, 39, 24, 0.78).prop('sf_beast_crate', 20, 23).prop('extras/ex_claw_gouge', 6, 10),
+  secret: (K, r) => {
+    M(K, 'mn_floor_midden', 'mn_ceil_kennel_vault', 'mn_wall_claw_grit').wall('mn_wall_claw_grit', 0, 0, 39, 24, 0.78).prop('sf_beast_crate', 20, 23).prop('extras/ex_claw_gouge', 6, 10);
+    if (r.id === 'menagerie_c8') { K.foe('cockatrice', 30, 23); r.debut = 'cockatrice'; }   // the cage row's gaol: the cockatrice kept in it, the first of them
+  },
   boss: (K) => M(K, 'mn_floor_ring_sand', 'mn_ceil_bigtop', 'mn_wall_bigtop').wall('mn_wall_bigtop', 0, 0, K.W - 1, K.H - 1, 0.72).band('par_ring_tiers', 1, K.W - 2, K.H - 2, { dim: 0.46 }).platKind('mnp_tier_bench')
     .prop('extras/ex_ring_cresset', 7, K.H - 2).prop('extras/ex_ring_cresset', K.W - 8, K.H - 2).hang('sc_ring_lantern', 26, 2).hang('sc_ring_lantern', K.W - 26, 2),
 };
@@ -390,7 +408,7 @@ const cut = (a, b) => { ROOMS[a].links = ROOMS[a].links.filter((l) => l.to !== b
 export function planMenagerie({ relink, join }) {
   room('menagerie_pit', 66, -2, 2, 'room');
   join('menagerie_5a', 65, -2, 'menagerie_pit', 66, -2, { fa: 14, fb: 14 });
-  join('menagerie_pit', 67, -2, 'menagerie_5k', 68, -2, { fa: 14, fb: 14 });
+  join('menagerie_pit', 67, -2, 'menagerie_5k', 68, -2, { fa: 14 });   // the den's door on its floor
   join('menagerie_54', 65, 0, 'menagerie_5c', 65, 1, { hx: 10, drop: true });
   join('menagerie_5d', 64, 2, 'menagerie_59', 64, 3, { hx: 10 });
   relink('menagerie_5c', 'menagerie_5d', { hx: 30 });
@@ -398,6 +416,10 @@ export function planMenagerie({ relink, join }) {
   relink('menagerie_54', 'menagerie_5a', { hx: 19 });
   relink('menagerie_55', 'menagerie_56', { hx: 22 });
   relink('menagerie_56', 'menagerie_5b', { fb: 15 });
+  relink('menagerie_57', 'menagerie_56', { fb: 19 });   // the serpent house's door into the slaughter yard's killing floor
+  relink('menagerie_57', 'menagerie_58', { hx: 27 });   // the trap over the crane's frame
+  relink('menagerie_58', 'menagerie_5i', { fa: 19 });   // the cage row's door up on the loading dock
+  relink('menagerie_59', 'menagerie_ca', { fa: 19 });   // the high cell's door up on the mews' step
   relink('menagerie_5b', 'menagerie_5e', { hx: 12 });
   relink('menagerie_5e', 'menagerie_5g', { hx: 25 });
 }

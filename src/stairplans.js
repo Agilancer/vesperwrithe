@@ -615,12 +615,6 @@ export const STAIR_PLANS = {
     ["kvo00a",10,"12,23,9,1,21,4,3,;23,14,12,-1,11,0,,",3,"fallback: 12,22/9 (2 flights, 29 of 29 tried, none walks)"]],
   "menagerie_55": [
     ["yc0ydo",36,"21,48,6,1,27,3,2,;28,42,10,-1,18,3,2,;17,32,9,1,26,0,,",3]],
-  "menagerie_56": [
-    ["rpdsxr",12,"26,23,9,-1,17,5,4,;14,14,12,1,26,0,,",3,"fallback: 26,22\\9 (2 flights, 16 of 16 tried, none walks)"]],
-  "menagerie_58": [
-    ["mi3swd",12,"20,23,9,-1,11,4,3,;9,14,12,1,21,0,,",3,"fallback: 20,22\\9 (2 flights, 16 of 16 tried, none walks)"]],
-  "menagerie_59": [
-    ["15e3muf",24,"12,23,9,1,21,4,3,;23,14,12,-1,11,0,,",3,"fallback: 12,22/9 (2 flights, 28 of 28 tried, none walks)"]],
   "menagerie_5a": [
     ["1y0035l",76,"9,48,5,-1,4,3,2,;3,43,11,1,14,3,2,;15,32,9,-1,6,0,,",3]],
   "menagerie_5h": [
