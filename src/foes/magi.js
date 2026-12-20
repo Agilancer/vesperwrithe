@@ -42,9 +42,7 @@ function reach(e, F, anim) {
 }
 // he knows you are there: near and roughly level, or on his screen; he forgets you when you are far gone
 function aware(e, F) {
-  if (F.p.dead) return (e.aw = false);
-  const d = F.dist(e); if (e.aw) { if (d > 460) e.aw = false; return e.aw; }
-  if ((d < 240 && Math.abs(F.dy(e)) < 110) || F.seen(e, -24)) e.aw = true; return e.aw;
+  return F.aware(e);   // (src/foes.js: one wake test for every family)
 }
 // walk toward him until `want` px off; true while walking
 function close(e, F, want) {
