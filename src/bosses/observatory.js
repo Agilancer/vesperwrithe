@@ -12,6 +12,7 @@
 //   each, frost drifting down), everything comes quicker, the Lancet fires twice, the Orrery swings wide, and:
 //   Eclipse   he rises over the middle of the room and folds his hands; a black star grows before him, the light goes
 //             and it draws Straker in; then it bursts in two rings of shards. Run from it; the rings open up with distance.
+import { lean } from './openings.js';
 const TT = 16;
 // a dither screen of the night, for the eclipse (drawn only in the browser)
 const PATS = {};
@@ -24,9 +25,9 @@ const dirIndex = (vx, vy, n) => ((Math.round((Math.atan2(vy, vx) / (Math.PI * 2)
 const zap = (F, x, y, w, h, dmg, fromX) => F.strike({ x: fromX, y: 0, face: 1 }, [x - fromX, y, w, h], dmg);
 const ATTACKS = [['starfall', 'lance', 'orrery'], ['starfall', 'lance', 'orrery', 'eclipse']];
 
-export default {
+export default lean({
   area: 'observatory', id: 'observatory', name: 'The Starless Seer',
-  hp: 170, atk: 13, def: 2, xp: 380, gold: [260, 420], w: 15, h: 110, fly: true, armour: true, touch: 0.35,
+  hp: 150, atk: 5, def: 2, xp: 380, gold: [260, 420], w: 15, h: 110, fly: true, armour: true, touch: 0,
   weak: ['holy', 'fire'], resist: ['ice'], immune: [], bloodless: true,
 
   // A round dome room two screens each way: a dais under the great telescope in the middle, and a lattice of ice
@@ -62,11 +63,11 @@ export default {
     if (P2 && e.st !== 'dying') icicles(e, F);
     switch (e.st) {
       case 'wait': go('intro'); F.anim(e, 'raise', true); e.harmless = true; F.sfx('cast'); break;
-      case 'intro': e.rs = 0.06 + tm * 0.004; if (tm === 30) F.anim(e, 'raised'); if (tm > 30 && tm % 8 === 0) spark(e, e.x + F.rnd(-40, 40), e.y - 60 - F.rnd(0, 90), 0, -0.3, 30); if (tm > 80) { F.anim(e, 'release', true); e.harmless = false; e.rs = 0.08; go('drift'); e.dur = 40; } break;
+      case 'intro': e.rs = 0.06 + tm * 0.004; if (tm === 30) F.anim(e, 'raised'); if (tm > 30 && tm % 8 === 0) spark(e, e.x + F.rnd(-40, 40), e.y - 60 - F.rnd(0, 90), 0, -0.3, 30); if (tm > 80) { F.anim(e, 'release', true); e.harmless = false; e.rs = 0.08; go('drift'); e.dur = 18; } break;
       case 'drift': {
         if (!e.tx || tm === 1) { const side = p.x < e.x ? 1 : -1, room = side > 0 ? F.G.rw - 64 - p.x : p.x - 64; const s = room > 120 ? side : -side; e.tx = F.clamp(p.x + s * F.rnd(80, 130), 70, F.G.rw - 70); }
         F.face(e); glide(e.tx, hoverY(), P2 ? 2.4 : 1.8); F.anim(e, Math.abs(e.vx) > 0.6 ? 'drift' : 'idle');
-        if (tm > (e.dur || 70) * quick) { const list = ATTACKS[e.ph - 1].filter((k) => k !== e.last && (k !== 'eclipse' || e.n >= 2)); const k = list[Math.floor(Math.random() * list.length)]; e.last = k; e.n = k === 'eclipse' ? 0 : e.n + 1; e.tx = 0; e.vx = 0; go(k); }
+        if (tm > (e.dur || 30) * quick) { const list = ATTACKS[e.ph - 1].filter((k) => k !== e.last && (k !== 'eclipse' || e.n >= 2)); const k = list[Math.floor(Math.random() * list.length)]; e.last = k; e.n = k === 'eclipse' ? 0 : e.n + 1; e.tx = 0; e.vx = 0; go(k); }
         break;
       }
       case 'starfall': starfall(e, F, tm, quick, go); break;
@@ -77,7 +78,7 @@ export default {
         e.harmless = true; e.rs = 0.3; if (tm === 1) { F.anim(e, 'break'); F.shake(6); F.sfx('door'); }
         if (tm % 6 === 0) spark(e, e.x + F.rnd(-30, 30), e.y - 100 + F.rnd(-20, 20), F.rnd(-1.5, 1.5), F.rnd(-2, 0.5), 30);
         if (tm === 50) { e.ph = 2; F.shake(8); F.sfx('candle'); F.freeze(6); for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; e.fx.push({ k: 'bit', x: e.x, y: e.y - 108, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6 - 1, g: 0.12, t: 0, life: 50 }); } }
-        if (tm > 100) { e.harmless = false; e.rs = 0.12; F.anim(e, 'release', true); go('drift'); e.dur = 30; }
+        if (tm > 100) { e.harmless = false; e.rs = 0.12; F.anim(e, 'release', true); go('drift'); e.dur = 14; }
         break;
       }
     }
@@ -116,7 +117,7 @@ export default {
     if (tm === 64) { F.shake(12); F.sfx('candle'); F.sfx('squelch'); for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; spark(e, e.x + Math.cos(a) * 8, e.y - 60 + Math.sin(a) * 8, Math.cos(a) * 3, Math.sin(a) * 3, 40, i & 1); } }
     if (tm > 260) F.gone(e);
   },
-};
+}, { atk: (e) => e.st === 'starfall' || e.st === 'lance' || e.st === 'orrery' || e.st === 'eclipse' || e.st === 'break', hug: 0.1, hugN: 200, dmg: 0.13 });
 
 // ---------------------------------------------------------------- pieces of the fight
 function head(e, F) { const an = F.an(e), i = F.frame(e), h = an && an.head ? an.head[i] : [0, -118]; return [e.x + e.face * h[0], e.y + h[1]]; }
@@ -160,7 +161,7 @@ function starfall(e, F, tm, quick, go) {
     e.vol++; if (e.vol < volleys) F.sfx('cast');
   }
   if (tm === t0 + 40 && e.vol >= volleys) F.anim(e, 'release', true);
-  if (tm > 26 + volleys * gap + 70) { e.rs = P2 ? 0.12 : 0.08; go('drift'); e.dur = 50; }
+  if (tm > 26 + volleys * gap + 70) { e.rs = P2 ? 0.12 : 0.08; go('drift'); e.dur = 22; }
 }
 // a comet strikes: a puff of rime and three low shards skating out
 function burst(e, F, x, y) {
@@ -172,7 +173,7 @@ function burst(e, F, x, y) {
 function lance(e, F, tm, quick, go) {
   const p = F.p, st = F.st(e), P2 = e.ph === 2, track = Math.round((P2 ? 38 : 50) * quick), lock = 16, fire = 24, rest = 26, shot = track + lock + fire;
   const n = P2 ? 2 : 1, k = Math.floor((tm - 1) / shot), t = (tm - 1) % shot;
-  if (k >= n) { e.aim = e.beam = null; e.glint = 0; if (tm > n * shot + rest) { go('drift'); e.dur = 40; } return; }
+  if (k >= n) { e.aim = e.beam = null; e.glint = 0; if (tm > n * shot + rest) { go('drift'); e.dur = 18; } return; }
   if (t === 0) { F.face(e); e.sight = { a: k ? e.sight.a : 20, lock: false }; F.sfx('tick'); }
   const S = e.sight, h = hand(e, F), want = (Math.atan2(p.y - 30 - h[1], (p.x - h[0]) * e.face) * 180) / Math.PI;
   if (t < track) { S.a += F.clamp(F.clamp(want, -30, 75) - S.a, -2.2, 2.2); e.glint = 1; }
@@ -215,7 +216,7 @@ function orrery(e, F, tm, quick, go) {
     if (t === 0) { m.flash = true; m.frames = ['mark3', P2 ? 'moonL0' : 'moon0']; m.dur = 3; F.sfx('tick'); }
     if (t === every - 1) { const dx = p.x - m.x, dy = p.y - 28 - m.y, d = Math.hypot(dx, dy) || 1, sp = P2 ? 3.8 : 3.2; m.free = true; m.flash = false; m.vx = (dx / d) * sp; m.vy = (dy / d) * sp; m.home = 0.025; m.life = m.t + 220; m.ghost = false; m.pierce = false; m.frames = P2 ? ['moonL0', 'moonL1'] : ['moon0', 'moon1']; m.dur = 8; m.onEnd = (s, F) => { if (s.t < s.life) burst(e, F, s.x, s.y); }; F.sfx('dash'); } }
   if (tm === spin + n * every + 4) F.anim(e, 'release', true);
-  if (tm > spin + n * every + 40) { e.moons = []; go('drift'); e.dur = 50; }
+  if (tm > spin + n * every + 40) { e.moons = []; go('drift'); e.dur = 22; }
 }
 
 // ---- Eclipse (second phase): rise over the middle, the black star, the pull, the two rings
@@ -235,7 +236,7 @@ function eclipse(e, F, tm, go, glide) {
       F.shoot(e, { x: e.vd.x + ux * 12, y: e.vd.y + uy * 12, vx: ux * 2.9, vy: uy * 2.9, r: 4, dmg: Math.round(st.atk * 0.8), life: 230, parry: true, frames: ['shard' + dirIndex(ux, uy, 32)], dur: 99 }); } }
   if (tm > 164 && tm < 200) e.vd.k = Math.max(0, 3 - Math.floor((tm - 164) / 9));
   if (tm === 200) e.vd = null;
-  if (tm > 230) { go('drift'); e.dur = 40; }
+  if (tm > 230) { go('drift'); e.dur = 18; }
 }
 
 // ---- the dome cracks (second phase): icicles let go of the vault, a mark under each and frost drifting down first

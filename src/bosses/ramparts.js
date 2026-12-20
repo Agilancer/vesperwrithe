@@ -20,6 +20,7 @@ const groundAt = (F, x, y0) => F.floorAt(x, y0, F.G.rh, false);
 // how high its wings reach above its feet at the top of the beat, and the beat kept low under a near sky
 const WTOP = 238, LOWBEAT = [1, 2, 3, 4, 3, 2], WN = [0, 1, 2, 3, 4, 5].map((i) => 'wingN' + i), WF = WN.map((n) => n.replace('N', 'F'));
 const FB = Array.from({ length: 16 }, (_, i) => [`fb${i}_0`, `fb${i}_1`]), PATCH = [0, 1, 2, 3].map((i) => 'patch' + i), BLAZE = PATCH.map((n) => n.replace('patch', 'blaze'));
+import { lean } from './openings.js';
 const ATTACKS = [['swoop', 'breath', 'stamp'], ['swoop', 'breath', 'stamp', 'rain']];
 
 // the wall-walk: two tower tops, two timber hoardings, and (where the sky is high enough) perches above them
@@ -30,10 +31,10 @@ export function layout(W, F0) {
   return o;
 }
 
-export default {
+export default lean({
   area: 'ramparts', id: 'ramparts', name: 'The Rampart Wyvern',
-  hp: 190, atk: 13, def: 2, xp: 420, gold: [280, 460], w: 40, h: 90, fly: true, armour: true, touch: 0.4,
-  weak: ['ice', 'lance'], resist: ['fire'], immune: [],
+  hp: 160, atk: 7, def: 2, xp: 420, gold: [280, 460], w: 40, h: 90, fly: true, armour: true, touch: 0,
+  weak: ['ice', 'stab'], resist: ['fire'], immune: [],
 
   arena(r, A) {
     const F0 = A.floor, W = A.W, L = layout(W, F0);
@@ -67,7 +68,8 @@ export default {
       case 'drift': {
         // cruise to a point a little off him, above his head, facing the way it flies and then turning to him
         if (tm === 1) e.tx = F.clamp(p.x + (p.x < e.x ? 1 : -1) * F.rnd(130, 190), 90, F.G.rw - 90);
-        steer(e, F, e.tx, cruiseY(e, F), 2.6 * sp); e.wing = 'beat';
+        if (e.openT > 0) { e.tx = F.clamp(p.x + (p.x < e.x ? 1 : -1) * 62, 90, F.G.rw - 90); e.y = Math.min(e.y + F.clamp(F.clamp(p.y - 36, e.ceil + 120, e.fl - 20) - e.y, -3, 3), e.fl); }   // open: he comes down to the hero's shoulder, within his swing
+        steer(e, F, e.tx, e.openT > 0 ? e.y : cruiseY(e, F), 2.6 * sp); e.wing = 'beat';
         if (Math.abs(e.vx) > 1.2) { e.face = Math.sign(e.vx); F.anim(e, 'fly'); } else { F.face(e); F.anim(e, 'hover'); }
         if (e.ph === 1 && e.hp < e.hpMax * 0.5) { go('roar'); break; }
         if (tm > (e.dur || 60) / sp) { const list = ATTACKS[e.ph - 1].filter((k) => k !== e.last), k = list[Math.floor(Math.random() * list.length)]; e.last = k; e.n = 0; go(k); }
@@ -132,11 +134,11 @@ export default {
     if (t === 104) { F.shake(6); F.sfx('squelch'); }
     if (t > 150) F.gone(e);
   },
-};
+}, { atk: (e) => e.st === 'swoop' || e.st === 'breath' || e.st === 'stamp' || e.st === 'rain' || e.st === 'roar', hug: 0.09, hugN: 150, dmg: 0.12, open: 110 });
 
 // ---------------------------------------------------------------- moving and the world it leaves behind
 const roomy = (e) => e.y > e.ceil + WTOP;
-const cruiseY = (e, F) => F.clamp(F.p.y - 70, e.ceil + 192, e.fl - 40);
+const cruiseY = (e, F) => F.clamp(F.p.y - 42, e.ceil + 192, e.fl - 40);
 function steer(e, F, tx, ty, sp, a = 0.16) {
   const dx = tx - e.x, dy = ty - e.y; e.vx = F.clamp(e.vx + Math.sign(dx) * Math.min(a, Math.abs(dx) * 0.02), -sp, sp); e.vy = F.clamp(e.vy + Math.sign(dy) * Math.min(a, Math.abs(dy) * 0.02), -sp, sp);
   if (Math.abs(dx) < 8) e.vx *= 0.85; if (Math.abs(dy) < 8) e.vy *= 0.85; e.x += e.vx; e.y = Math.min(e.y + e.vy, e.fl);

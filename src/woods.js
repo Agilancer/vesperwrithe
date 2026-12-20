@@ -280,7 +280,8 @@ const BUILD = {
     k.log(36, 49, 17, 'giant'); k.log(55, 66, 18, 'giant'); k.log(72, 84, 17, 'giant');
     k.rock(76, 2, 21, 24); k.rock(44, 3, 22, 24);
     k.ent('chest', 61, 24, { item: 'arms', id: 'woods_2:arms' });
-    for (const x of [42, 58, 70, 80]) k.foe(x === 70 ? 'grindylow' : x === 58 ? 'nix' : 'grindylow', x, 24);
+    // The river folk surface in the breaks between logs.
+    k.foe('grindylow', 52, 24); k.foe('nix', 69, 24);
     k.foe('hedgeknife', 108, 20);
     k.zones(2, 34, ['walker', 'footpad', 'crow']); k.zones(92, 118, ['footpad', 'boar', 'walker'], { max: 1 });
     k.air(30, 90, 17, ['willowisp']);
@@ -313,9 +314,9 @@ const BUILD = {
     k.bough(46, 52, 37); k.bough(40, 45, 34); k.ent('chest', 42, 34, { item: 'gold', id: 'woods_4:gold' });   // off the east bank's shelf, over the hollow: seen on the way down, reached on the way up
     for (const [px, v] of [[78, 2], [121, 0], [171, 4], [236, 1], [262, 5], [331, 3], [392, 0], [447, 2], [476, 4], [541, 1], [583, 3]]) k.feat('rooth' + v, px, 43 * TILE, { z: -8 });   // the roots through the crawl's roof, no two spaced alike
     for (const x of [38, 43, 49]) k.stand('rush' + (x % 3), x, { z: 7 });
-    k.zones(43, 52, ['mireghoul', 'walker', 'rootgnawer', 'mourner', 'centipede'], { max: 2, every: 200 });   // clear of where he drops off the last bank
+    // A single ambush, anchored at the mouth of the two-row passage under the willow.
+    k.foe('rootmaw', 36.5, 45);
     k.zones(2, 30, ['walker', 'mandrake', 'shroom']); k.zones(53, 79, ['mireghoul', 'tick']);
-    k.air(20, 60, 45, ['woodwraith']);
   },
   // the Sallowrun: the packhorse bridge fell long ago; its stones are the way over, a fallen trunk laid across two of
   // them, a pier still standing on the islet under a willow, and on the far bank the mill, its wheel stopped
@@ -334,7 +335,8 @@ const BUILD = {
     k.rock(63, 3, 19); k.rock(82, 3, 18); k.rock(88, 3, 19); k.rock(93, 3, 18);
     k.r.trunks.push([76, 0, 19]); k.bough(76, 79, 17); k.bough(71, 77, 14);   // the islet's willow: a low limb, and the bough the carrier's box was thrown up into
     k.ent('chest', 73, 14, { item: 'gold', id: 'woods_5:gold' });
-    for (const x of [31, 50, 61, 81, 87]) k.foe(x === 61 ? 'weirwarden' : x === 50 ? 'nix' : 'grindylow', x, 24);
+    k.foe('grindylow', 28, 24); k.foe('nix', 40.5, 24);
+    k.foe('weirwarden', 61, 24); k.foe('grindylow', 86, 24);
     k.zones(2, 20, ['walker', 'bramble']); k.zones(99, 118, ['lycan', 'footpad', 'boar']);
     k.air(46, 78, 19, ['willowisp']);   // over the trunk and the islet only: nothing flies at him on the stones
   },
@@ -432,7 +434,7 @@ const BUILD = {
     k.stand('burnt1', 30, { foot: 21, z: 0 }); k.stand('burnt2', 84, { foot: 21, z: 0 });
     k.stand('burnhut', 105); k.stand('sacks', 108); k.stand('burnt2', 102, { z: 0 }); k.stand('burnt0', 116, { z: 0 }); k.stand('stump1', 110); k.stand('stump1', 4);
     k.ent('chest', 62, 24, { item: 'arms', id: 'woods_9:arms' });   // on the bed of the channel, in plain sight: one for the Tidebreath
-    k.foe('grindylow', 56, 24); k.foe('weirwarden', 66, 24); k.foe('nix', 70, 24);
+    k.foe('grindylow', 54, 24); k.foe('weirwarden', 62.5, 24); k.foe('nix', 71.5, 24);
     k.zones(2, 22, ['lycan', 'walker', 'wolf']); k.zones(99, 118, ['lycan', 'hedgeknife', 'poacher']);
     k.air(20, 100, 20, ['willowisp']);
   },

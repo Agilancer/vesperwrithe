@@ -177,6 +177,13 @@ export function withies(img, x0, x1, top, len, seed, o = {}) {
 export function boulder(img, x0, y0, w, h, seed, o = {}) {
   const r = rng(seed), pts = [], n = o.n ?? 9, R = o.R || ST, b = o.b ?? 3, MR = o.MR || MO;
   for (let i = 0; i < n; i++) { const a = Math.PI + (i / (n - 1)) * Math.PI, k = (o.k ?? 0.82) + r() * (1 - (o.k ?? 0.82)); pts.push([x0 + w / 2 + Math.cos(a) * (w / 2) * k, y0 + h * 0.55 + Math.sin(a) * h * 0.55 * k]); }
+  // The Sallowrun stones have a flat tread across the entire solid tile span.
+  // Keep the weathered facets below the lip and a pixel for the outline above it.
+  if (o.tread) {
+    const d = Math.min(10,h/3);
+    pts.splice(2,n-4,[x0+2,y0+d],[x0,y0+4],[x0+1,y0+1],
+      [x0+w-1,y0+1],[x0+w,y0+5],[x0+w-2,y0+d+2]);
+  }
   pts.push([x0 + w, y0 + h], [x0, y0 + h]);
   const m = new Img(img.w, img.h); m.poly(pts, 1);
   const A = (x, y) => m.get(x, y);

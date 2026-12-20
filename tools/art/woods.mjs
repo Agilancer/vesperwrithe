@@ -61,7 +61,7 @@ for (let v = 0; v < 2; v++) F['shaft' + v] = () => { const h = 230 + v * 50, sl 
   return [img, Math.round(h * sl) + 6, 0]; };
 // boulders: rk<w>x<h>, w columns by h rows, foot on its own bottom-left corner; sk: a stepping stone, capped with moss
 for (let w = 2; w <= 4; w++) for (let h = 1; h <= 6; h++) F[`rk${w}x${h}`] = () => { const img = new Img(w * 16 + 4, h * 16 + 2); boulder(img, 1, 0, w * 16 + 2, h * 16 + 2, w * 10 + h); outline(img, ST[0]); return [img, 2, h * 16 + 1]; };
-for (let w = 2; w <= 4; w++) for (let h = 1; h <= 6; h++) F[`sk${w}x${h}`] = () => { const img = new Img(w * 16 + 4, h * 16 + 2); boulder(img, 1, 0, w * 16 + 2, h * 16 + 2, w * 13 + h * 3, { moss: false, b: 2 });
+for (let w = 2; w <= 4; w++) for (let h = 1; h <= 6; h++) F[`sk${w}x${h}`] = () => { const img = new Img(w * 16 + 4, h * 16 + 2); boulder(img, 1, 0, w * 16 + 2, h * 16 + 2, w * 13 + h * 3, { moss: false, b: 2, tread: true });
   const A = (x, y) => img.a(x, y) > 0;
   for (let x = 0; x < img.w; x++) { let top = -1; for (let y = 0; y < img.h; y++) if (A(x, y)) { top = y; break; } if (top < 0) continue;
     const cap = 3 + Math.floor(hash(x >> 2, 1, w + h) * 3), u = x / img.w;

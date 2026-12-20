@@ -42,7 +42,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //   leadAim(x, y, speed, lead, up)   a missile's velocity that leads his run;  afterimage(e, tint) / trail(e, ticks, tint)
 //   hit streaks: three quick unblocked blows and a light foe hops clear, an armoured one sweeps round in hyper-armour
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
-import { G, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
+import { G, storeSave, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need } from './assets.js';
 import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T as TT, deckHead } from './rooms.js';
@@ -73,7 +73,7 @@ export const box = (e) => { const st = fst(e); return e.box || [e.x - st.w, e.y 
 
 // ---------------------------------------------------------------- the helpers a family works with
 export const F = {
-  G, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
+  G, storeSave, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
   fluid: e => fluidOf(e,alternate),
   scatter: (e,b = box(e)) => scatter(b, Math.sign(e.x-G.player.x) || 1, fluidOf(e,alternate)),
   get p() { return G.player; },
@@ -478,6 +478,7 @@ function standOff(e, st) {
 }
 // every tick, for every foe of a family: spacing, a stuck walker set free, the pack's flanker sent over
 function choreo(e, st) {
+  if (e.anchored) return;
   if (e.trail > 0) { e.trail--; if (e.trail % 2 === 0) F.afterimage(e, e.trailTint || 'ghost', 10); } else e.gx = undefined;
   if (e.hyper > 0) e.hyper--;
   if (st.fly && !e.boss && !e.hang) airSpace(e, st);
@@ -582,7 +583,7 @@ export function spawnBoss(area, x, y, lv) {
 const MULT = (K, tags) => { let m = 1; for (const t of tags) { if (!t) continue; if (K.immune && K.immune.includes(t)) return 0; if (K.weak && K.weak.includes(t)) m *= 1.5; if (K.resist && K.resist.includes(t)) m *= 0.5; } return m; };
 // a: { cls, el, dmg, hits, soft, id, kind } ; p: where the blow came from ({ x, y, face })
 export function hitFoe(e, a, p, onDown) {
-  if (e.dead || e.dying) return;
+  if (e.dead || e.dying || e.untargetable) return;
   const fluid = F.fluid(e);
   const st = fst(e), fam = famOf(e), crit = !a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit'), m =   // core: + gift('crit') (arms and harness)
     MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
@@ -735,7 +736,7 @@ export function updateFoes(onDown) {
     }
     if (!e.dying && sleeping(e, st.h / 2)) { e.at--; e.t--; continue; }   // out of the view: held as it stands
     if (e.dying) { if (fam.think && fam.dieThink) fam.dieThink(e, deathKit(F.fluid(e))); else if (F.done(e)) e.dead = true; continue; }
-    if (ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
+    if (!e.untargetable && ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
     if (afflictTick(e) || e.dead || e.dying) continue;   // burning, poisoned, frozen solid or stone (src/afflict.js)
     if (e.stun > 0) { e.stun--; continue; } if (e.slow > 0 && (e.slow--, e.boss ? G.tick % 5 === 0 : G.tick & 1)) continue;   // a lord wades a fifth slower, a foe half
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;

@@ -21,10 +21,11 @@
 //     pulls up short and reaps.
 // He cannot be cut down before the woad: in one his life stops at RALLY of it until the drench.
 // A boss module: see the contract at the top of src/bosses/index.js.
+import { lean } from './openings.js';
 import { zap, frameStart } from './_phobos.js';
 
 const T = 16, AT = 'arena_tanners', A2 = 'boss_tanners2';
-const DMG = { chop: 1.25, reap: 1.0, hook: 0.9, rush: 1.2, lime: 0.9, run: 0.6, burn: 0.35, woad: 0.7 };
+const DMG = { chop: 1.0, reap: 1.0, hook: 0.9, rush: 1.0, lime: 0.9, run: 0.6, burn: 0.35, woad: 0.7 };
 const LOFT = 140, RALLY = 0.35, ROCK = [46, 30];   // the rocking vat's tell, one and two (ticks)                                  // the top of the loft's boards, where his men's vats stand (px)
 const VATS = [10, 20, 30, 40, 50, 60, 70];         // where they stand (tiles)
 const LIMEC = ['#e2dccc', '#bdb6b4', '#fcf8ea'], WOADC = ['#2c4cb6', '#4e78d8', '#94b8f2'], STONE = ['#24223f', '#353558', '#4c4f76'];
@@ -48,9 +49,9 @@ function runner(e, F, x, d, kind, sp = 3.4, life = 34) { e.runs.push({ x, d, kin
 // draw a frame out of the first atlas (the props), whichever atlas the man is in now
 function prop(ctx, e, F, name, x, y, flip = false) { const a = e.atlas; e.atlas = e.A1; F.drawFrame(ctx, e, name, x, y, flip, null); e.atlas = a; }
 
-export default {
+export default lean({
   area: 'tanners', id: 'tanners', name: 'The Lantern Provost', outdoor: true,   // the yard of the Dye Works, under the sky
-  hp: 170, atk: 10, def: 1, xp: 430, gold: [60, 110], w: 30, h: 210, armour: true, touch: 0,
+  hp: 300, atk: 11, def: 1, xp: 430, gold: [60, 110], w: 30, h: 210, armour: true, touch: 0,
   weak: ['fire'], resist: ['blood'], immune: [],
 
   // The yard of the Dye Works at the foot of the Steps: the tanneries' fronts across the back with their drying lofts
@@ -121,7 +122,7 @@ export default {
           if (two) { runner(e, F, hx, 1, 'w', 3.8, 60); runner(e, F, hx, -1, 'w', 3.8, 60); F.debris(hx, e.fy - 6, 8, WOADC); }
         }
         if (frameIn(e, F, 'bit') && e.at - frameStart(F, e, F.an(e).bit[0]) < 5) bill(e, F, Math.round(s.atk * DMG.chop), 0.4);
-        if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = two ? 24 : 40; }
+        if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = two ? 12 : 20; }
         break;
       }
       case 'reap': {
@@ -129,7 +130,7 @@ export default {
         if (e.at === t0) { F.sfx('swingHeavy'); F.spawnFx('dust', e.x + e.face * 120, e.fy, { front: false }); }
         if (two && e.at >= t0 && e.at < t0 + 6) { const nx = Math.max(x0, Math.min(x1, e.x + e.face * 7)); e.x = nx; }   // two: he lunges into it
         if (e.at >= t0 && e.at < t1 + 8) bill(e, F, Math.round(s.atk * DMG.reap), 0.55, 24);
-        if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = two ? 24 : 40; }
+        if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = two ? 12 : 20; }
         break;
       }
       case 'hook': {
@@ -139,7 +140,7 @@ export default {
         if (onFrame(e, F, 'haul') && e.hooked) {   // the hook hauls him down off the landing, toward the yard in front of him
           e.hooked = false; F.sfx('knock'); p.vx = -e.face * 2.6; p.vy = 3; p.dropT = 16; p.y += 2; p.onGround = false;
         }
-        if (F.done(e)) { e.hooked = false; go(e, F, 'idle', idleA); e.cd = two ? 22 : 36; }
+        if (F.done(e)) { e.hooked = false; go(e, F, 'idle', idleA); e.cd = two ? 11 : 18; }
         break;
       }
       case 'signal': {   // the lantern swung: his man in the loft rocks the vat over where Straker stands, then tips it
@@ -228,7 +229,7 @@ export default {
     for (const r of e.runs) prop(ctx, e, F, `run_${r.kind}${(r.t >> 2) & 1}`, ...at(r.x, e.fy), r.d < 0);
     if (e.hat) prop(ctx, e, F, e.hat.t < 0 ? 'hat_down' : 'hat' + ((e.hat.t >> 3) & 3), ...at(e.hat.x, e.hat.y), e.hat.face < 0);
   },
-};
+}, { hide: 0.06, hug: 0.1, hugN: 150, atk: (e) => !/^(wait|intro|idle|walk|break|tear|melt|stride|doused|rstop|rset|dying|remains|roar)$/.test(e.state || 'idle') });
 
 // the loft's vats, the pours and what they leave, the runs of liquor, his falling hat and lantern
 function tickWorld(e, F) {
