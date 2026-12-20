@@ -37,9 +37,11 @@ const patterns={
  clock:['Stopped time','Escapement','Counterweight','ranged','tickSet',gold,
   a=>{a.aim(0,4.4,0,'stop');a.aim(.25,3.4,10,'stop')},
   a=>{a.drop(-55,0,5,'return');a.rise(55,22,5,'return')}],
- cloister:['Marble vow','Broken halo','Stone litany','front','vigilDown',bone,
+ // The Warden's vow is his vigil: he kneels behind his sword as it is sworn (src/bosses/cloister.js), in his nimbus's gilt.
+ // Its answer weighs .9 of his blow: left alone, the vow must cost as much as his nimbus does (8 a token at his depth).
+ cloister:['Marble vow','Broken halo','Stone litany','front','vigilDown',['#6e4312','#d9a633','#f7d868','#fff6c4'],
   a=>{a.aim(-.4,3.6,0,'return');a.aim(.4,3.6,0,'return')},
-  a=>{a.rise(0,0,5);a.rise(-67,16,4);a.rise(67,16,4)}],
+  a=>{a.rise(0,0,5);a.rise(-67,16,4);a.rise(67,16,4)},.9],
  conservatory:['Briar shell','Thorn graft','Night bloom','ground','bloomWind',leaf,
   a=>{a.rise(-27,0,3.7,'coil');a.rise(27,9,3.7,'coil')},
   a=>{a.lob(0,0);a.side(-1,18,3.2,18,'wave')}],
@@ -211,6 +213,7 @@ function canStart(e,F){
  if(e.area==='ossuary')return e.state==='idle'||e.state==='down';
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st));
  if(e.area==='keep')return !e.endT&&e.st==='fight'&&e.hz.every(h=>h.fall||['walk','idle','hurt'].includes(h.st))||e.ph>0&&neutral.test(e.anim);
+ if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
  return neutral.test(e.anim)&&!e.harmless
 }
 export function respond(e,F,rect){
