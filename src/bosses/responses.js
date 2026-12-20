@@ -19,7 +19,7 @@ const patterns={
  approach:['Visor lock','Portcullis','Overhead breach','front','bash',iron,
   (a)=>{for(let s of [-1,0,1])a.drop(s*58,12*Math.abs(s),5)},
   a=>{a.line(12,4);a.drop(74,13,5)}],
- barracks:['Standard guard','Bayonet file','Crossfire','ground','rally',blood,
+ barracks:['Standard guard','Bayonet file','Crossfire','ground',null,blood,
   a=>{a.line(15,4);a.line(52,4,26)},
   a=>{a.side(-1,58,4);a.side(1,18,4,22)}],
  boneyards:['Bone screen','Buried hands','Falling lanterns','heavy',null,bone,
