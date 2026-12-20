@@ -5,6 +5,7 @@
 // Pure data, like the rooms: node reads it too.
 import { TILE, T, ROOMS, flightAt } from './rooms.js';
 import { plateKeeps } from './plates.js';   // the windows and niches of a room's bays, which a stair keeps off
+import { STAIR_PLANS } from './stairplans.js';   // every room's chosen stairs, baked by tools/bake_stairs.mjs (see baked below)
 
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -24,13 +25,29 @@ function colourOf(r) {
   return COLOURS.has(r.id) ? COLOURS.get(r.id) : hash(r.id) % 6;
 }
 
+// The plans are seeded and fixed, so the search is not run when a room is entered: each plan() call of a room (its
+// k-th since its grid was made) is answered from STAIR_PLANS[room][k] when that entry was baked from the same question
+// (the grid, the bars, the floor, the rise, the columns and the options: its print). An entry is [print, dice the
+// search drew, plan or null, made, the fallback it logged]; a plan is its flights 'x,f,n,d,c,w,g,on' joined by ';', led by
+// '!' if its deck is kept whole; and what the search's trials left made (1: an empty r.stairLands, 2: r.stairPiers). A question not in the table is searched as before (and the console says so);
+// tools/bake_stairs.mjs rebuilds the table (--write) and fails when the live search no longer gives what it holds.
+const fnv = (h, a) => { for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a[i], 16777619); return h; };
+const printOf = (r, f, rise, lo, hi, o) => { let j = ''; try { j = JSON.stringify(o); } catch (e) { j = '?'; }
+  let h = fnv(fnv(2166136261, r.g), r.bm || []); const s = `${f},${rise},${lo},${hi},${r.w},${j}`; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36); };
+const FIELDS = ['x', 'f', 'n', 'd', 'c', 'w', 'g', 'on'];
+const encode = (q) => (q ? (q.deck ? '!' : '') + q.map((s) => FIELDS.map((k) => (s[k] === undefined ? '' : s[k] === true ? 't' : s[k])).join(',')).join(';') : null);
+const decode = (t) => { if (t === null) return null; const deck = t[0] === '!', q = (deck ? t.slice(1) : t).split(';').map((u) => { const s = {}; u.split(',').forEach((v, i) => { if (v !== '') s[FIELDS[i]] = v === 't' ? true : +v; }); return s; }); q.deck = deck; return q; };
+const asked = new WeakMap();   // room -> { g: the grid its calls are counted on, k: calls since }
+const missed = new Set();
+export const stairMisses = () => [...missed];
 // what a room's stairs are planned with: its own seeded dice, and what a step may stand in
 // the wall's bands of figures (glass, saints, statues, an altar: r.bands, laid by a designed room) as boxes a stair would
 // rather keep off, like the plate's windows (a band's foot on row y, about fourteen rows of it over that)
 const FIGURES = /glass|clerestor|lights|oculi|window|rose|lancet|tracer|oriel|reredos|saint|altar|shrine|organ|mural|fresco|tapestr|portrait|chantry|apse|trophy|banner|statue/;
 const figureBands = (r) => (r.bands || []).filter((q) => FIGURES.test(q.k)).map((q) => [q.x0, q.y - 14, q.x1, q.y]);
 export function stairKit(r) {
-  const W = r.w, H = r.h, SR = rng(hash(r.id + ':stairs'));
+  const W = r.w, H = r.h, SR0 = rng(hash(r.id + ':stairs')); let draws = 0; const SR = () => { draws++; return SR0(); };
   const passes = (x, y) => y < 0 || (x >= 0 && x < W && (r.at(x, y) === T.AIR || r.at(x, y) === T.PLAT) && !(r.bm && r.bm[y * W + x]));
   const roofed = (x, y) => { for (let h = 1; h <= 4; h++) if (y - h >= 0 && r.at(x, y - h) === T.SOLID) return true; return false; };
   const footing = (x, y) => r.at(x, y) === T.SOLID || r.at(x, y) === T.PLAT;
@@ -54,7 +71,19 @@ export function stairKit(r) {
   // the floor it reaches (a stair tower's deck).
   // Returns [{ x, f, n, d, c, w, g, on }] (foot column, the floor row it stands on, steps, direction, landing column and
   // width, the gap it turns back by / that it runs on) or null.
+  // the baked answer if there is one (globalThis.__stairLive: always search; __stairRec: search and write down)
   const plan = (f, rise, lo, hi, ok, o = {}) => {
+    let a = asked.get(r); if (!a || a.g !== r.g) asked.set(r, (a = { g: r.g, k: 0 }));
+    const k = a.k++, print = printOf(r, f, rise, lo, hi, o), rec = globalThis.__stairRec, live = rec || globalThis.__stairLive;
+    const e = !live && STAIR_PLANS[r.id] && STAIR_PLANS[r.id][k];
+    if (e && e[0] === print) { for (let i = 0; i < e[1]; i++) SR(); if (e[3] & 1) r.stairLands = r.stairLands || []; if (e[3] & 2) r.stairPiers = r.stairPiers || []; if (e[4]) (r.unlog = r.unlog || []).push(e[4]); r.fl = null; return decode(e[2]); }
+    if (!live && !missed.has(r.id)) { missed.add(r.id); if (typeof console !== 'undefined' && typeof window !== 'undefined') console.warn(`stairs: ${r.id} is not in src/stairplans.js as built (node tools/bake_stairs.mjs --write)`); }
+    const d0 = draws, u0 = (r.unlog || []).length, had = (r.stairLands ? 1 : 0) | (r.stairPiers ? 2 : 0), q = search(f, rise, lo, hi, ok, o);
+    if (rec) { const t = encode(q), u = (r.unlog || []).slice(u0); if (u.length > 1 || JSON.stringify(decode(t)) !== JSON.stringify(q) || (q && decode(t).deck !== q.deck)) throw new Error('stairs: a plan of ' + r.id + ' does not keep in the table');
+      (rec[r.id] = rec[r.id] || [])[k] = [print, draws - d0, t, ((r.stairLands ? 1 : 0) | (r.stairPiers ? 2 : 0)) & ~had, ...(u.length ? [u[0]] : [])]; }
+    return q;
+  };
+  const search = (f, rise, lo, hi, ok, o) => {
     const nmin = o.nmin || 6, nmax = o.nmax || 13, forms = o.forms || ['back', 'on'], gaps = o.gaps || [3, 4, 2];
     const ms = o.flights || [2, 3], mmin = Math.min(...ms), mmax = Math.max(...ms);
     const attempt = (keep, strict, cap, meet) => {
