@@ -290,7 +290,7 @@ function layout() {
 function summit(A) {
   const [aw, ah] = ARENAS.approach || [2, 1], gx = -1, gy = 1, ax = gx - aw, ay = gy - ah + 1;
   const arena = put(A, ax, ay, aw, ah, 'boss'), cg = put(A, gx, gy, 1, 1, 'room', 'castlegate');
-  cg.fixed = true; A.castlegate = cg; A.arena = arena;
+  cg.fixed = true; cg.lock = { needs: castleNeeds, text: castleText }; A.castlegate = cg; A.arena = arena;   // lock: what a hand-built gate (src/areas/approach.js) bars it with
   link(arena, gx - 1, gy, cg, gx, gy);
   cg.links.push({ dir: 'E', i: 0, j: 0, to: 'road', ti: 0, tj: 0, f: FL, tf: 16, hx: HX, bare: true });
   const st = put(A, ax - 1, gy, 1, 1, 'room'); link(st, ax - 1, gy, arena, ax, gy); A.approach = st;

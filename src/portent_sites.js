@@ -2,8 +2,8 @@
 // garrison and before the editor snapshot. Leave the other residents intact.
 export const sites = {
   approach_5: ['briarhart', 552, 368],
-  aqueduct_31: ['saltbison', 488, 368],
-  aqueduct_3a: ['kelpieflame', 760, 314],
+  aqueduct_37: ['saltbison', 1496, 368],
+  aqueduct_3a: ['kelpieflame', 712, 314],
   armoury_49: ['keystrider', 568, 368],
   barbican_5: ['stagreeve', 392, 368],
   barracks_6: ['mousquet', 712, 368],
@@ -26,7 +26,7 @@ export const sites = {
   keep_9d: ['pallsteed', 744, 368],
   lab_2d: ['molarfly', 488, 314],
   lab_2q: ['eelsurgeon', 264, 1168],
-  magesrise_4: ['jackofclubs', 664, 368],
+  magesrise_4: ['jackofclubs', 232, 368],
   menagerie_55: ['charnelape', 1240, 368],
   mirrors_5z: ['mourninglace', 2664, 314],
   observatory_7g: ['gibbetmoon', 696, 314],

@@ -9,6 +9,10 @@ import { idx, bellDevice } from '../env.mjs';
 import { Tex, courses, cells, coursedP, weather, paint, vary3, wpx, Shape, render, edgeSet, ledgeSet, stairSet, doorSet, DOOR, colSet, crackTile, crumbleTile, strut, corbel, chainV, chainS, flame, brazier, barrelUp, crate, skull, boneH, ol } from '../tiles.mjs';
 import { LOOK } from './looks.mjs';
 import { house, wallTex, windowAt, doorAt, roof, chimney, banner, washing, boneBand, slit, HMAX } from './house.mjs';
+import { wavedImg } from '../cloth.mjs';
+// the districts whose streets are still grown out of doors (src/phobos.js): the banners on their fronts, landmark and
+// towers wave there (src/flags.js), so each picture with one also carries its cloth and what lies under it (../cloth.mjs)
+const WAVES = new Set(['approach']);
 
 const T = (R, t) => idx(R, t);
 export const HOUSE_W = [6, 8, 7, 9, 5, 10], MARK_W = 16;   // as src/phobos.js has them
@@ -230,10 +234,11 @@ export function bakeDistrict(id) {
   put('crack', crackTile({ face: (x, y) => idx(R, y > 9 ? 2 : 3), joint: R[1], crack: R[0] }, edges.eN));
   put('crumble', crumbleTile({ kind: 'plank', c: [Wd[4], Wd[3], Wd[2], Wd[0]] }));
   furniture(id, L).forEach((f, i) => { const r = f(), img = r.img || r; add('feat' + i, img, { ox: img.w >> 1, oy: img.h, ...(r.light ? { light: r.light } : {}) }); });
-  HOUSE_W.forEach((w, k) => { const img = house(L, id, k, w); add('h' + k, img, { ox: img.w >> 1, oy: img.h }); });
-  { const r = mark(id, L), img = r.img || r; add('mark', img, { ox: img.w >> 1, oy: img.h, ...(r.light ? { light: r.light } : {}) }); }
+  const wavy = (name, paintIt, metaOf) => { if (WAVES.has(id)) wavedImg(name, paintIt, metaOf, add); else { const r = paintIt(); add(name, r.img || r, metaOf(r)); } };
+  HOUSE_W.forEach((w, k) => wavy('h' + k, () => house(L, id, k, w), (img) => ({ ox: img.w >> 1, oy: img.h })));
+  wavy('mark', () => mark(id, L), (r) => { const img = r.img || r; return { ox: img.w >> 1, oy: img.h, ...(r.light ? { light: r.light } : {}) }; });
   if (id === 'chainmarket') { const img = stall(id); add('stall', img, { ox: img.w >> 1, oy: img.h }); }
-  if (id === 'approach') { const a = drumTower(L, 150, HMAX), b = drumTower(L, 150, HMAX, true); add('gateL', a, { ox: a.w, oy: a.h }); add('gateR', b, { ox: 0, oy: b.h }); }
+  if (id === 'approach') { wavy('gateL', () => drumTower(L, 150, HMAX), (a) => ({ ox: a.w, oy: a.h })); wavy('gateR', () => drumTower(L, 150, HMAX, true), (b) => ({ ox: 0, oy: b.h })); }
   return { items, meta: { outdoor: false, fog: hex(L.sky[0][0]), lit: hex(idx(St, sb + 3)), sky: skyFor(id) } };
 }
 // the night over a district, far to near (src/world.js drawSky; the pictures are baked by tools/art/phobos/sky.mjs)

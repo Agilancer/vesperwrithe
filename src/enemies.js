@@ -244,6 +244,7 @@ function updateProps() {
       G.prompt = { x: e.x, y: e.y - 30, text: 'UP' };
       if (pressed.up) { e.open = true; G.save.opened.push(e.id); storeSave(); sfx('chest'); spawnFx('spark', e.x, e.y - 14); chestDrop(e); }
     }
+    if (e.type === 'chest' && e.glint && !e.open && e.t % 40 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 8 - irnd(0, 12));   // a chest the room means him to see from afar (glint) catches the light
     if (e.type === 'relic' && !e.taken) {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
       if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; (G.save.where = G.save.where || {})[e.abil] = placeName(); sfx('relic'); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); openGot(e.abil); }   // the notice says what it is and where the book keeps it (ui.js)
