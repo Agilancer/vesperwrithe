@@ -1345,3 +1345,43 @@ errors.
 Reviews: the critics' rounds for this set are run by the lead after this commit. Known open items: the cur's ribcage
 is busy at 1x; the spider's side walk bunches its front legs into a comb; the rot carpet's raised wave is a step darker
 than its mat (its wet underside), which can read as a separate thing.
+
+Round 1 (both critics, eleven must-fixes) was answered in round 2. No clip changed its frame count, durations, boxes,
+events or release points; where a note asked for an in-between, an existing frame was re-posed:
+
+- Vault Spider: each near leg is its own layer, separated from the body, with a lit top edge, so the legs no longer
+  comb together on the walk. The bite's tell raises the front legs in a V; on the bite the legs sweep back and the fangs
+  lead. Dead, it half-rolls to show its belly, its legs curled thin. The hanging body is shorter, and the hanging frames
+  are not clipped at the origin (`clip: false`), so the thread meets the abdomen.
+- Eagle Lectern: a raised wing is drawn feather by feather (coverts, five primaries, three secondaries); the far wing is
+  behind the book, the near wing over it, and the book shows below both. The brass is a step lighter, and the peck
+  tilts the stand on its foot (+4, -8, -10).
+- Ribcage Cur: a skull that tapers into a muzzle, its eye set back in the orbit, the jaw under it; near ribs only (four,
+  narrowing toward the tail), which quietens the cage at 1x; the tail droops and curls. Walk frames 1 and 3 are re-posed
+  so the feet stay planted.
+- Bloated Head: a face. A brow ridge, two eyes with lids, a nose bridge and a nose about 2 px proud, and blue lips with
+  a dark seam. The head tips into the spit (back, then forward on the release) and its hair, veins and drip trail the
+  motion (`lag`); the cheek and jowl are flat tones, not noise. Death frame 0 is the hurt frame's pose, which keeps
+  the pack's 14 names.
+- Rot Carpet: death spreads the mat flat and wide; the threads stand at every third node and none near the edge; the
+  raised wave is lifted a tone so it reads as the mat itself; no spores are drawn in the air (jump frames), and the
+  slam's recovery settles over two frames.
+- Longcase Clock: small tilts shear the case in bands (no rotated bitmap); the swing rocks it on its foot. The
+  pendulum is kept behind the glass and the door leaf, the dial has hour ticks, the moon is a small pale crescent, and
+  the swing's two striking frames carry a warm smear along the pendulum's arc.
+- Gazing Ooze: in the air its underside rounds into a drop instead of being cut flat (jump frames set `clip: false`);
+  a wet streak runs on its lit shoulder; the charged eye gets a glow ring. The lean before the bolt grows over the wind-up.
+- Armoire: sheared for small tilts, rocked on its foot for the throw; the idle has a peek (one eye pair in the
+  crack); after the throw the hangers are spent (`bare`).
+- Flying Folio: the leaves fan with the beat and the ribbon waves along its length; the gilt edges are each traced in a
+  single tone, so the page block no longer shimmers.
+- Spark Coil: death frame 1 is the in-between (it starts to go over); falling, its legs splay out from under it and the
+  insulators stay three bands along the stack's axis.
+- Shared: `shatter` (tools/art/foes/heads.mjs) takes an optional floor and lifts each wedge so no piece falls through
+  it; the lectern, the clock and the armoire use it. Without a floor its output is unchanged (set 1 is pixel-identical).
+
+The check passes against c005438 (naming set 1's kinds too), against the work branch tip after its merge (set 2's
+kinds alone: every set-1 frame identical) and against 7d35ba3 (both sets and `shot:bubble`). `check_enemy_techniques`
+reports 158 fighters, 474 sequences; `check_foe_nav` the same single failure as the base (mold plat). Live shots in the
+nine rooms above, desktop and phone-sized, report no console errors. Open: the spider's hanging frames still sit about
+44% inside its 18 x 22 body box (the legs spread wider than the box).
