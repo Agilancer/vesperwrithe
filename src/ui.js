@@ -11,7 +11,8 @@ import { atkPower, heroAs, scarfLook } from './player.js';
 import { coatLookOf, bootLookOf, lookWords } from './coat.js';
 import { shownId, OUTFIT } from './coatfx.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, kindOf, ALL_IDS } from './gear.js';
-import { TYPES, TYPE_IDS, typeOf } from './arms.js';
+import { TYPES, TYPE_IDS, typeOf, AFFLICT, TECHS } from './arms.js';
+import { thirstOf } from './techs.js';
 import { SETS } from './kit.js';
 import { iconOf, equip, wornIn, stat, gift, defence, spellPower, setCount, packOf } from './magic.js';
 import { ROOMS, TILE } from './rooms.js';
@@ -508,7 +509,9 @@ const row = (ctx, k, v, x, y, w, col = MOON) => { text(ctx, k, x, y, DIM); text(
 // what a thing is and does: its name, its facts and gifts, its story (the arms page and the librarian's desk)
 const EL_NOTE = { fire: 'FIRE', ice: 'ICE: IT SLOWS', storm: 'STORM: IT STUNS', holy: 'HOLY', dark: 'DARK', blood: 'BLOOD: IT DRAINS', wind: 'WIND: IT THROWS BACK', earth: 'EARTH: IT THROWS BACK' };
 function specials(w) {
-  const o = []; if (w.el) o.push(EL_NOTE[w.el] || w.el.toUpperCase());
+  const o = []; if (w.aff) o.push(AFFLICT[w.aff].word); else if (w.el) o.push(EL_NOTE[w.el] || w.el.toUpperCase());
+  if (w.tech) o.push('UP+STRIKE: ' + TECHS[w.tech].name + ' (' + TECHS[w.tech].mp + ' MP)');
+  if (w.echo) o.push('ECHOES ' + (w.echo > 1 ? 'TWICE' : 'ONCE')); if (w.thirst) o.push('THIRST +' + thirstOf(Object.keys(WEAPONS).find((k) => WEAPONS[k] === w))); if (w.souls) o.push('KILLS RISE AS SOULS');
   if (w.crit) o.push('CRIT +' + w.crit + '%'); if (w.drain) o.push('DRAINS ' + w.drain); if (w.slow) o.push('SLOWS'); if (w.stun) o.push('STUNS ' + w.stun + '%'); if (w.knock) o.push('THROWS BACK');
   if (w.pierce) o.push('PIERCES ARMOUR'); if (w.mana) o.push('MANA +' + w.mana + ' A HIT'); if (w.leech) o.push('LIFE +' + w.leech + ' A KILL'); if (w.gold) o.push('GOLD +' + w.gold + '%'); if (w.xp) o.push('EXP +' + w.xp + '%');
   for (const k of ['lck', 'str', 'def']) if (w[k]) o.push(k.toUpperCase() + ' +' + w[k]);
@@ -545,6 +548,7 @@ const TYPE_NOTE = { sword: 'ONE HAND. FROM OVER THE SHOULDER, OUT AT FULL STRETC
   dagger: 'SHORT REACH AND NO WIND-UP.', knife: 'SHORT REACH AND NO WIND-UP.', mace: 'ONE HAND. HEAVED OVER THE SHOULDER. IT BREAKS THEM APART.', morningstar: 'ONE HAND. BROUGHT DOWN OVER THE SHOULDER, SPIKES FIRST.', hammer: 'ONE HAND. BROUGHT DOWN OVER THE SHOULDER.',
   axe: 'ONE HAND. CHOPPED DOWN FROM OVER THE SHOULDER.', greatsword: 'BOTH HANDS. SLOW TO RAISE, WIDE AS A DOOR.', greataxe: 'BOTH HANDS. HEAVED OVERHEAD AND BROUGHT DOWN.', greathammer: 'BOTH HANDS. HEAVED OVERHEAD. NOTHING STANDS UNDER IT.',
   spear: 'DRIVEN LEVEL. IT KEEPS THEM OFF YOU.', halberd: 'THE LONGEST REACH, DRIVEN LEVEL.', whip: 'CRACKED OUT AHEAD. THE LASH DOES THE WORK.', chain: 'SWUNG OUT ON ITS LINKS.', throw: 'THROWN FROM OVER THE SHOULDER.',
+  colossal: 'BOTH HANDS AND ALL HIS WEIGHT. NOTHING IN FRONT OF IT STANDS.', glaive: 'THROWN, IT WHEELS THROUGH THEM AND COMES HOME.', javelin: 'THROWN HARD AND FLAT. IT GOES THROUGH A FILE OF THEM.', flask: 'THROWN IN AN ARC. IT BREAKS AND WHAT IT HOLDS SPREADS.',
   pistol: 'RAISED LEVEL AND FIRED.', crossbow: 'RAISED LEVEL AND LOOSED.', fist: 'WORN ON THE HAND. A QUICK JAB.', rod: 'ONE HAND. BROUGHT DOWN LIKE A CLUB.', bow: 'THE STRING DRAWN TO THE JAW, THE ARROW LOOSED.',
   slash: 'ONE HAND. FROM OVER THE SHOULDER, OUT AT FULL STRETCH.', crush: 'ONE HAND. HEAVED OVER THE SHOULDER.', stab: 'SHORT REACH AND NO WIND-UP.', thrust: 'LONG AND LEVEL.', heavy: 'SLOW TO RAISE, WIDE AS A DOOR.' };
 const SUB_NAME = { helm: 'HELM', armour: 'ARMOUR', scarf: 'SCARF', boots: 'BOOTS', ring: 'RING', amulet: 'AMULET' };

@@ -25,6 +25,7 @@ import { spawnFx, number, blood } from './fx.js';
 import { sfx } from './audio.js';
 import { stat, gift, defence, loose, cast, boomOut, thorns, packOf } from './magic.js';
 import { plungeLand } from './enemies.js';
+import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf } from './techs.js';
 
 const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
    JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34, HT_SLIDE = 22;
@@ -55,7 +56,7 @@ export const hbox = (p) => {
   if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 + (p.atk.run?.dx || 0) : 0; dx = clamp(lean - 7, 0, 20) * p.face; }   // (eased in from a shoulder 2 px out, so a turned shoulder never hops the box)
   return [p.x - HW + dx, p.y - h, HW * 2, h];
 };
-export const atkPower = () => WEAPONS[G.save.equip].atk + gift('atk') + Math.floor(stat('str') * 0.6);
+export const atkPower = () => WEAPONS[G.save.equip].atk + thirstOf(G.save.equip) + gift('atk') + Math.floor(stat('str') * 0.6);
 const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; } };
 // the animation as drawn: the casting pose is laid over whatever his legs are doing (p.over), everything else is p.anim
 // p.pose: a frame held from outside, while he works one of the city's machines (enemies.js updateMech)
@@ -119,6 +120,7 @@ function weaponHit(e, dmg, crit) {
   if (slow) e.slow = Math.max(e.slow || 0, slow);
   if (!e.boss && stun && Math.random() * 100 < stun) e.stun = Math.max(e.stun || 0, 40);
   if (!e.boss && knock) e.vx = Math.sign(e.x - p.x || p.face) * knock;
+  blowLanded(e, dmg, w, p);   // its affliction, its echoes, and what a kill feeds (src/techs.js)
 }
 // An attack retains its original stance, frame clock, speed, hits and cancel
 // windows. Select the lower half independently from the uninterrupted run.
@@ -139,7 +141,7 @@ function startAttack(p, mv, phase) {
   if (WEAPONS[G.save.equip].cls === 'throw' && boomOut()) { p.atkBuf = 0; return; }   // it has not come back to his hand yet
   const id = G.save.equip, w = WEAPONS[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand';
   need(packOf(id));
-  p.atk = { id, cls: w.cls, stance, name: `${w.anim}_${stance}`, t: 0, sp: (w.speed || 1) * (1 + gift('quick') / 100), hits: new Set(), swung: false, el: w.el, pierce: w.pierce, onHit: weaponHit };
+  p.atk = { id, cls: w.cls, stance, name: `${w.anim}_${stance}`, t: 0, sp: (w.speed || 1) * (1 + gift('quick') / 100), hits: new Set(), swung: false, el: w.el, pierce: w.pierce, onHit: weaponHit, tech: wantsTech(p, held) };   // UP + STRIKE: its art (src/techs.js)
   strideAttack(p, mv, phase);
   p.state = 'attack'; setAnim(p, p.atk.name); p.at = 0; p.turnT = 0; p.skidT = 0; p.atkBuf = 0; if (p.onGround) p.vx = 0;
 }
@@ -234,8 +236,9 @@ export function updatePlayer() {
       if (wasRunning && !a.run && p.onGround) { p.vx = 0; p.runT = 0; }
       const [i] = animAt(an, a.t);
       const hb = !a.swung && hitOf(a, i);
-      if (hb && (a.cls === 'throw' || a.cls === 'shoot')) { a.swung = true; if (a.run) movingShot = { a, face: p.face }; else loose(p, a); }
-      if (!a.swung && hb) { a.swung = true; a.hitI = i; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); }
+      if (hb && (a.cls === 'throw' || a.cls === 'shoot')) { a.swung = true; if (a.run) movingShot = { a, face: p.face }; else loose(p, a); if (a.tech) loosenTech(p, a, atkPower()); }
+      if (!a.swung && hb) { a.swung = true; a.hitI = i; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); if (a.tech) loosenTech(p, a, atkPower()); }
+      if (a.cls !== 'throw' && a.cls !== 'shoot' && hitOf(a, i)) swingFx(p, a, attackBox(p));   // motes of its affliction off the blade while it cuts
       // a great weapon comes down on the stone on the frame after its smear: the dust, the thud and a small shake are there, at its point
       if (a.cls === 'heavy' && a.stance !== 'air' && a.swung && !a.thud && i > a.hitI) { a.thud = true; const w = WEAPONS[a.id]; for (const k of [0.55, 0.95]) spawnFx('dust', p.x + p.face * (10 + w.reach * k), p.y, { front: false }); sfx('land'); G.shake = Math.max(G.shake, 3); }
       if (a.stance !== 'air' && !a.run && p.onGround) { p.vx *= 0.8; mv = 0; }
@@ -430,10 +433,11 @@ function paint(ctx, p, x, y, tint = null, bare = false) {
   const clip = a.run && p.onGround && (w.cls === 'whip' || w.cls === 'heavy');
   if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(x - 192, y - 156, 384, 157); ctx.clip(); }
   if (a.run) { x += p.face * a.run.dx; y += a.run.dy; }
-  if (!bare) { if (w.cls === 'whip') draw(ctx, pk, `t_${a.id}_${a.stance}_${i}`, x, y, flip); else { const ts = H.tsets[w.tset], tk = ts && ts.trails[a.name] && ts.trails[a.name][i]; if (tk) draw(ctx, 'hero', tk, x, y, flip); } }
-  if (w.anim === 'bow') { draw(ctx, pk, `b_${a.id}_${a.stance}_${i}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint); return; }
+  const aff = !tint && !bare ? w.aff : null;   // an afflicted weapon glows in its affliction's ramp and its smear takes it on (src/techs.js)
+  if (!bare) { if (w.cls === 'whip') { drawGlow(ctx, pk, `t_${a.id}_${a.stance}_${i}`, x, y, flip, aff); draw(ctx, pk, `t_${a.id}_${a.stance}_${i}`, x, y, flip); } else { const ts = H.tsets[w.tset], tk = ts && ts.trails[a.name] && ts.trails[a.name][i]; if (tk) drawSmear(ctx, tk, x, y, flip, aff); } }
+  if (w.anim === 'bow') { drawGlow(ctx, pk, `b_${a.id}_${a.stance}_${i}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, aff); draw(ctx, pk, `b_${a.id}_${a.stance}_${i}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint); return; }
   const wa = (an.wh && (w.type === 'greataxe' || w.type === 'greathammer') ? an.wh : w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i];   // longer blades, and heads, are held at angles that keep them off the floor
-  if (wa >= 0) draw(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint);
+  if (wa >= 0) { drawGlow(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, aff); draw(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint); }
   if (clip) ctx.restore();
 }
 // ---- the scarf he wears (src/kit.js): its dye, the colour its pattern is worked in, and how the cloth reads. The tails

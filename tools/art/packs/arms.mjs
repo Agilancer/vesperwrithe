@@ -14,7 +14,7 @@ import { Frame, add } from '../rig.mjs';
 import { HERO, INK } from '../palette.mjs';
 import { ANGLES, WEAPONS as ROAD, attackFrames, lashCells, lashStreak, boxOf, TR, HEADED } from '../hero.mjs';
 import { WEAPONS, TYPE_IDS, iconKey } from '../../../src/arms.js';
-import { drawArm, lashLine, flyFrame, bowShape, shotShape } from '../arms_parts.mjs';
+import { drawArm, lashLine, flyFrame, flyCount, flyBox, bowShape, shotShape } from '../arms_parts.mjs';
 
 const STANCES = ['stand', 'crouch', 'air'];
 // the knuckles of the sword hand laid over the grip (as the hero's own weapons have them)
@@ -64,8 +64,8 @@ function weaponSprites(id, AF) {
   }
   let fly = 0;
   if (w.cls === 'throw' && !w.legacy) {                      // (the road's two fly with their old art, in the gear atlas)
-    const spin = w.parts.kind === 'knife' ? 1 : 4;
-    for (let k = 0; k < spin; k++) { const F = new Frame(40, 40, 20, 20); F.part((L) => flyFrame(L, w, [20.5, 20.5], k)); F.finish({ selout: false }); out.push([`fly_${id}_${k}`, F.img, 20, 20]); }
+    const spin = flyCount(w), [fw, fh, fx, fy] = flyBox(w);
+    for (let k = 0; k < spin; k++) { const F = new Frame(fw, fh, fx, fy); F.part((L) => flyFrame(L, w, [fx + 0.5, fy + 0.5], k)); F.finish({ selout: false }); out.push([`fly_${id}_${k}`, F.img, fx, fy]); }
     fly = spin;
   }
   if (w.type === 'bow' || w.type === 'crossbow') { const F = new Frame(40, 20, 30, 10); F.part((L) => shotShape(L, w, [30.5, 10.5])); F.finish({ selout: false }); out.push([`shot_${id}_0`, F.img, 30, 10]); }
@@ -114,7 +114,7 @@ if (process.argv[1] && process.argv[1].endsWith('packs/arms.mjs')) {
     const cw = cw0, img = new Img(cw, 76); img.rect(0, 0, cw, 76, C('#2b2840'));
     if (F0) img.blit(F0.img, 6 - F0.ox + (w.anim === 'crush' || w.cls === 'whip' ? 6 : 0), 20 - F0.oy);
     img.blit(F5.img, (big ? 52 : 30) - F5.ox, 68 - F5.oy); img.blit(ic, cw - 20, 2);
-    if (w.cls === 'throw') { for (let k = 0; k < 4; k++) { const F = new Frame(40, 40, 20, 20); F.part((L) => flyFrame(L, w, [20.5, 20.5], k)); F.finish({ selout: false }); img.blit(F.img, cw - 76 + k * 16 - 20, 40 - 20); } }
+    if (w.cls === 'throw') { const [fw, fh, fx, fy] = flyBox(w); for (let k = 0; k < Math.min(4, flyCount(w)); k++) { const F = new Frame(fw, fh, fx, fy); F.part((L) => flyFrame(L, w, [fx + 0.5, fy + 0.5], k * (flyCount(w) > 4 ? 2 : 1))); F.finish({ selout: false }); img.blit(F.img, cw - 76 + k * 16 - fx, 40 - fy); } }
     if (w.anim === 'bow') { const AFb = AF.bow_stand; AFb.slice(0, 3).forEach((f, i) => { const s = weaponSprites(id, AF).out.find(([k]) => k === `b_${id}_stand_${i}`); img.blit(s[1], 40 + i * 26 - s[2], 50 - s[3]); }); }
     list.push({ img, ox: 0, oy: 0 });
   }

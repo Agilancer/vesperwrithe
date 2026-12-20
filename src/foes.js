@@ -44,6 +44,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { G, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need } from './assets.js';
+import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T as TT } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
@@ -246,6 +247,7 @@ export const F = {
 };
 function flashOf(e) {
   if(e.outline)return e.outline;
+  const held=heldTint(e); if(held&&!(e.flash>3))return held;
   if(e.boss&&!e.liveCycle&&e.area!=='barbican')return e.flash===6?'hit1':null;
   return e.flash>3?'hit1':e.flash?'hit2':null;
 }
@@ -566,13 +568,15 @@ const MULT = (K, tags) => { let m = 1; for (const t of tags) { if (!t) continue;
 export function hitFoe(e, a, p, onDown) {
   const st = fst(e), fam = famOf(e), crit = Math.random() * 100 < stat('lck') * 1.5 + gift('crit'), m =   // core: + gift('crit') (arms and harness)
     MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
-  const raw = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1) - (a.pierce ? 0 : st.def || 0)) * m));   // core: a.pierce (arms that go through armour)
+  const raw0 = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit && !a.quiet ? 2 : 1) - (a.pierce || armourGone(e) ? 0 : st.def || 0)) * m * afflictMult(e)));   // core: a.pierce (arms that go through armour); a curse or acid on it (src/afflict.js)
+  const raw = raw0 && !a.quiet ? raw0 + struck(e, raw0) : raw0;   // a blow on a foe frozen solid shatters it
   const dmg = e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   if (a.hits) a.hits.add(e); e.flash = 6;
-  if (e.counterArt && defend(e,a,F) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { impact(e.x - dir * 2, hy, 'stab', dir, false); sfx('deny'); return; }   // a guard, a shell, a parry
+  if ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { if (!a.quiet) { impact(e.x - dir * 2, hy, 'stab', dir, false); sfx('deny'); } return; }   // a guard, a shell, a parry
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
-  number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff', crit);
+  if (a.quiet) { e.flash = Math.min(e.flash, 2); number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
+  number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : a.col || (m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff'), crit);
   impact(e.x - dir * 2, hy, a.cls, dir, a.cls === 'heavy' || crit); if (st.bleeds !== false && !st.bloodless) blood(e.x, hy, a.cls === 'heavy' ? 10 : 5, dir, 1);
   if (!a.soft) { G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : 2); }
   if (e.hp <= 0) { kill(e, dir, onDown); return; }
@@ -660,6 +664,7 @@ export function updateFoes(onDown) {
     if (!e.dying && sleeping(e, st.h / 2)) { e.at--; e.t--; continue; }   // out of the view: held as it stands
     if (e.dying) { if (fam.think && fam.dieThink) fam.dieThink(e, F); else if (F.done(e)) e.dead = true; continue; }
     if (ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
+    if (afflictTick(e) || e.dead || e.dying) continue;   // burning, poisoned, frozen solid or stone (src/afflict.js)
     if (e.stun > 0) { e.stun--; continue; } if (e.slow > 0 && (e.slow--, G.tick & 1)) continue;
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;
     if (e.tech && (e.mv || e.reel > 0)) { e.tech = null; e.tg = null; F.releaseToken(e); e.nextTech = e.t + 96; }
@@ -727,6 +732,7 @@ export function drawFoes(ctx, cx, cy) {
   for (const e of G.enemies) {
     if (!e.fam || e.dead || !ART.atlases[e.atlas]) continue;
     const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50); if (e.tg) tints(e.atlas);
+    const held = heldTint(e); if (held) { twoTone(e.atlas, held, ...HELD_TONES[held]); if (e.tech && ART.atlases[e.atlas].orders && ART.atlases[ART.atlases[e.atlas].orders]) twoTone(ART.atlases[e.atlas].orders, held, ...HELD_TONES[held]); }
     e.td = (e.td || 0) + ((e.ground && !e.boss && e.x === e.lx ? treadDy(e.x, e.y) : 0) - (e.td || 0)) * 0.25; e.lx = e.x; const ty = Math.round(e.td);   // as the hero: along the ramp while it moves, onto the tread when it stands   // on a stair, standing on the painted tread
     const page = !e.dying && e.tech && ART.atlases[e.atlas].orders;
     if (page && need(page)) {

@@ -12,7 +12,11 @@
 //   special, one of: el (fire ice storm holy dark blood wind earth: meets the foes' weak / resist), crit (+% chance),
 //          drain (life per hit), slow (ticks), stun (% chance), knock (push), pierce (armour does not stop it),
 //          mana (mana per hit), leech (life per kill), gold / xp (% more), lck / str / def (added while it is in hand)
-export const ELEMENTS = ['fire', 'ice', 'storm', 'holy', 'dark', 'blood', 'wind', 'earth'];
+//   aff    the affliction a blow leaves (src/afflict.js): burn frost shock radiance curse bleed gust quake poison acid stone void
+//   tech   the weapon's art, loosed with UP + STRIKE for mana (src/techs.js): see TECHS
+//   echo / thirst / souls   the signature arms' own gifts: echoes of each blow, an edge that grows with what it kills, souls that rise
+const EL8 = ['fire', 'ice', 'storm', 'holy', 'dark', 'blood', 'wind', 'earth'];   // the first forging's (its seeds draw on exactly these)
+export const ELEMENTS = [...EL8, 'poison', 'acid'];
 const rng = (seed) => { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const pickR = (R, a) => a[Math.floor(R() * a.length)];
@@ -140,9 +144,32 @@ export const TYPES = {
     nouns: ['Bow'],
     parts: { kind: ['short', 'recurve', 'reflex', 'flat', 'horse', 'long', 'composite'], stave: ['wood', 'ash', 'ebony', 'horn', 'oak', 'lacquer', 'bone', 'iron'], wrap: WRAPS, tips: TRIMS, fletch: ['white', 'black', 'red', 'green', 'grey', 'gold', 'blue'], nock: ['plain', 'hook', 'curl'], arrow: ['broad', 'bodkin', 'fork'] },
     weights: { kind: 1.6, nock: 0.6, arrow: 0.6, stave: 1.2, wrap: 0.6, tips: 0.6, fletch: 0.8 } }),
+  // ---- the kinds the second forging added (n: 0, so the first pass makes none of them; n2 below is how many it made)
+  colossal: T({ n: 0, label: 'COLOSSAL SWORD', plural: 'COLOSSAL SWORDS', cls: 'heavy', anim: 'heavy', reach: [60, 64], speed: [0.78, 0.9], mult: 1.95,
+    nouns: ['Colossus', 'Greatblade', 'Slab', 'Doorbreaker', 'Executioner', 'Titan Sword', 'Cathedral Sword', 'Gravestone', 'Siegeblade', 'Bellwether'],
+    parts: { prof: ['straight', 'broad', 'flamberge', 'montante', 'taper', 'leaf', 'blunt', 'stepped', 'serrate', 'spatula'], w: [8, 9, 10], guard: ['cross', 'winged', 'wheel', 'ring', 'down', 'block', 'crescent', 'up'], pommel: ['knob', 'wheel', 'scent', 'pear', 'gem', 'disc', 'crescent'],
+      fuller: ['none', 'long', 'twin', 'ridge'], wrap: WRAPS, metal: METALS, trim: TRIMS, ricasso: [0, 1], inlay: ['none', 'runes', 'line', 'gem'], gem: GEMS },
+    weights: { prof: 1.3, guard: 1.1, pommel: 0.6, metal: 1.2, trim: 1, wrap: 0.5, w: 0.7, fuller: 0.4, ricasso: 0.3, inlay: 0.4 } }),
+  glaive: T({ n: 0, label: 'GYRE BLADE', plural: 'GYRE BLADES', cls: 'throw', anim: 'throw', reach: [8], speed: [0.92, 1.06], mult: 1.08,
+    nouns: ['Gyre', 'Wheeling Sword', 'Homing Blade', 'Returning Sword', 'Gyre-blade', 'Wheelsword', 'Falconblade'],
+    parts: { prof: ['leaf', 'straight', 'taper', 'clip', 'wavy', 'broad', 'needle', 'kris'], w: [2.6, 3, 3.4], guard: ['cross', 'crescent', 'winged', 'disc', 'sguard', 'quill', 'up', 'ring'], pommel: ['knob', 'ring', 'crescent', 'gem', 'wheel', 'fish'],
+      fuller: ['none', 'long', 'twin'], wrap: WRAPS, metal: METALS, trim: TRIMS, gem: GEMS },
+    weights: { prof: 1.2, guard: 1.2, pommel: 0.6, metal: 1.2, trim: 1, wrap: 0.5, w: 0.5, fuller: 0.4 } }),
+  javelin: T({ n: 0, label: 'JAVELIN', plural: 'JAVELINS', cls: 'throw', anim: 'throw', reach: [8], speed: [0.9, 1.04], mult: 1.12,
+    nouns: ['Javelin', 'Dart', 'Pilum', 'Assegai', 'Hurling Spear', 'Lancegay', 'Spiculum'],
+    parts: { head: ['leaf', 'boar', 'pike', 'flame', 'lugged', 'partisan', 'fork'], shaft: WOODS, metal: METALS, trim: TRIMS, tassel: ['none', 'red', 'gold', 'white', 'black', 'blue'], langet: [0, 1], butt: ['none', 'spike', 'cap'] },
+    weights: { head: 1.6, langet: 0.4, butt: 0.5, shaft: 1, metal: 1.2, trim: 0.8, tassel: 0.8 } }),
+  flask: T({ n: 0, label: 'FLASK', plural: 'FLASKS', cls: 'throw', anim: 'throw', reach: [8], speed: [0.95, 1.1], mult: 0.96,
+    nouns: ['Flask', 'Phial', 'Vial', 'Bottle', 'Ampoule', 'Retort', 'Decanter', 'Firepot'],
+    parts: { glass: ['round', 'tall', 'squat', 'gourd', 'skull', 'heart', 'vial'], stopper: ['cork', 'wax', 'cloth', 'iron', 'gold'], cage: [0, 1], neck: ['short', 'long'], trim: TRIMS },
+    weights: { glass: 1.6, stopper: 1, cage: 0.8, neck: 0.6, trim: 0.6 } }),
 };
+// how many of each kind the second forging made (src/arms.js build2): 300 in all, every one with an affliction and an art
+const N2 = { sword: 20, sabre: 12, katana: 12, rapier: 10, estoc: 6, dagger: 12, knife: 6, mace: 8, morningstar: 6, hammer: 6, axe: 10, greatsword: 14, greataxe: 8, greathammer: 8,
+  spear: 10, halberd: 8, whip: 8, chain: 6, throw: 8, pistol: 6, crossbow: 6, fist: 8, rod: 14, bow: 8, colossal: 24, glaive: 22, javelin: 14, flask: 20 };
+for (const [k, v] of Object.entries(N2)) TYPES[k].n2 = v;
 // the parts that change a weapon's shape (the rest only colour it): no two of a type may share all of these
-const SHAPE = new Set(['prof', 'w', 'curve', 'fuller', 'guard', 'pommel', 'grip', 'inlay', 'tsuba', 'hamon', 'hilt', 'ricasso', 'head', 'flanges', 'size', 'butt', 'spikes', 'band', 'face', 'back', 'top', 'langet', 'hole', 'bands', 'tip', 'end', 'kind', 'arms', 'rivets', 'ferrule', 'bolster', 'point', 'edge', 'hub', 'barrel', 'lath', 'stirrup', 'sight', 'knob', 'stocklen', 'links', 'ring', 'wings', 'nock', 'arrow']);
+const SHAPE = new Set(['prof', 'w', 'curve', 'fuller', 'guard', 'pommel', 'grip', 'inlay', 'tsuba', 'hamon', 'hilt', 'ricasso', 'head', 'flanges', 'size', 'butt', 'spikes', 'band', 'face', 'back', 'top', 'langet', 'hole', 'bands', 'tip', 'end', 'kind', 'arms', 'rivets', 'ferrule', 'bolster', 'point', 'edge', 'hub', 'barrel', 'lath', 'stirrup', 'sight', 'knob', 'stocklen', 'links', 'ring', 'wings', 'nock', 'arrow', 'glass', 'stopper', 'cage', 'neck']);
 export const TYPE_IDS = Object.keys(TYPES);
 // the throwing arms are named for what they are, not for their type
 const THROW_NOUNS = { boomerang: ['Boomerang', 'Rang', 'Wing', 'Crook'], crossblade: ['Crossblade', 'Pinwheel', 'Star-cross'], knife: ['Throwing Knife', 'Darts', 'Flight-knife', 'Quill'], axe: ['Throwing Axe', 'Francisca', 'Hurling Axe'], disc: ['Chakram', 'Ring-blade', 'Moon-disc', 'Hoop'], star: ['Caltrop Star', 'Shuriken', 'Spur-star'] };
@@ -167,7 +194,7 @@ const SPECIALS = {
   staff: ['el', 'el', 'el', 'el', 'mana', 'mana', 'mana', 'xp', 'stun', 'drain', 'lck', 'def'],
   shot: ['el', 'pierce', 'pierce', 'crit', 'crit', 'knock', 'stun', 'slow', 'gold', 'xp'],
 };
-const GROUP = { rod: 'staff', bow: 'shot', sword: 'blade', sabre: 'blade', katana: 'blade', greatsword: 'blade', rapier: 'point', estoc: 'point', dagger: 'short', knife: 'short', fist: 'short', mace: 'blunt', morningstar: 'blunt', hammer: 'blunt', greathammer: 'blunt', axe: 'axe', greataxe: 'axe', spear: 'pole', halberd: 'pole', whip: 'lash', chain: 'lash', throw: 'thrown', pistol: 'shot', crossbow: 'shot' };
+const GROUP = { rod: 'staff', bow: 'shot', sword: 'blade', sabre: 'blade', katana: 'blade', greatsword: 'blade', rapier: 'point', estoc: 'point', dagger: 'short', knife: 'short', fist: 'short', mace: 'blunt', morningstar: 'blunt', hammer: 'blunt', greathammer: 'blunt', axe: 'axe', greataxe: 'axe', spear: 'pole', halberd: 'pole', whip: 'lash', chain: 'lash', throw: 'thrown', pistol: 'shot', crossbow: 'shot', colossal: 'blade', glaive: 'thrown', javelin: 'pole', flask: 'thrown' };
 function special(k, tier, R) {
   const t = tier;
   switch (k) {
@@ -190,6 +217,74 @@ function special(k, tier, R) {
 }
 // how strongly a special costs attack
 const SPEC_COST = { el: 0.93, crit: 0.92, drain: 0.92, slow: 0.95, stun: 0.94, knock: 0.97, pierce: 0.92, mana: 0.96, leech: 0.96, gold: 0.98, xp: 0.98, lck: 0.97, str: 0.94, def: 0.96 };
+
+// ---------------------------------------------------------------- afflictions: what a blow leaves in them (src/afflict.js)
+// el: the element it meets the foes' weak / resist as; word: the book's one line; the look is afflict.js's
+export const AFFLICT = {
+  burn: { el: 'fire', word: 'BURNS' }, frost: { el: 'ice', word: 'FREEZES' }, shock: { el: 'storm', word: 'ARCS' }, radiance: { el: 'holy', word: 'SMITES' },
+  curse: { el: 'dark', word: 'CURSES' }, bleed: { el: 'blood', word: 'BLEEDS' }, gust: { el: 'wind', word: 'GUSTS' }, quake: { el: 'earth', word: 'QUAKES' },
+  poison: { el: 'poison', word: 'POISONS' }, acid: { el: 'acid', word: 'CORRODES' }, stone: { el: 'earth', word: 'PETRIFIES' }, void: { el: 'dark', word: 'SIPHONS' },
+};
+export const AFF_IDS = Object.keys(AFFLICT);
+export const EL_AFF = { fire: 'burn', ice: 'frost', storm: 'shock', holy: 'radiance', dark: 'curse', blood: 'bleed', wind: 'gust', earth: 'quake', poison: 'poison', acid: 'acid' };
+// the metal an affliction favours, and the words it lends a name
+const AFF_METAL = { burn: ['ember', 'copper', 'crimson'], frost: ['frost', 'silver', 'blued'], shock: ['blued', 'silver', 'steel'], radiance: ['gold', 'silver', 'ivory'], curse: ['obsidian', 'iron', 'blued'], bleed: ['crimson', 'rust', 'iron'],
+  gust: ['silver', 'jade', 'steel'], quake: ['bronze', 'copper', 'rust'], poison: ['verdigris', 'jade', 'obsidian'], acid: ['verdigris', 'copper', 'rust'], stone: ['ivory', 'iron', 'steel'], void: ['obsidian', 'blued', 'iron'] };
+const AFF_ADJ = { burn: ['Hearth', 'Searing', 'Blazing', 'Firebrand', 'Charring', 'Kiln-hot', 'Smoking', 'Flaring', 'Torch', 'Sulphur'], frost: ['Rimed', 'Hoar', 'Freezing', 'Icebound', 'Winterborn', 'Glacier', 'Shivering', 'Snowfast', 'Frostfell', 'Iceveined'],
+  shock: ['Arcing', 'Thunderstruck', 'Sparking', 'Fulminant', 'Storm-forged', 'Voltaic', 'Crackled', 'Skyfire', 'Bolt-touched', 'Humming'], radiance: ['Radiant', 'Aureate', 'Saintly', 'Dawnlit', 'Gleaming', 'Lauded', 'Hymnal', 'Candlemass', 'Haloed', 'Seraph'],
+  curse: ['Accursed', 'Hexed', 'Baleful', 'Damned', 'Ill-starred', 'Maledict', 'Bewitched', 'Doomed', 'Wormwood', 'Grieving'], bleed: ['Bloodletting', 'Opening', 'Vein-cutting', 'Haemal', 'Red-weeping', 'Lancing', 'Flaying', 'Scarring', 'Gashing', 'Rending'],
+  gust: ['Whirling', 'Squalling', 'Updraught', 'Cyclone', 'Gale-borne', 'Tempest-tossed', 'Kestrel', 'Sky-cut', 'Breathless', 'Northwind'], quake: ['Quaking', 'Rumbling', 'Bedrock', 'Shatterstone', 'Landslide', 'Tremor', 'Cairn', 'Faultline', 'Avalanche', 'Monolith'],
+  poison: ['Venomous', 'Nightshade', 'Hemlock', 'Toxic', 'Blighted', 'Adder-fanged', 'Belladonna', 'Wolfsbane', 'Foxglove', 'Miasmic'], acid: ['Corroding', 'Vitriol', 'Caustic', 'Mordant', 'Etching', 'Gall-bitter', 'Searwater', 'Lye', 'Aqua Fortis', 'Dissolving'],
+  stone: ['Gorgon', 'Petrifying', 'Basilisk', 'Statuary', 'Marbled', 'Stilling', 'Graven-eyed', 'Calcined', 'Lithic', 'Mausoleum'], void: ['Hollowing', 'Abyssal', 'Voidtouched', 'Unmaking', 'Emptied', 'Nether', 'Siphoning', 'Lacuna', 'Echoless', 'Nameless'] };
+const AFF_PRE = { burn: ['Hearth', 'Fire', 'Blaze', 'Char', 'Torch', 'Coal'], frost: ['Ice', 'Winter', 'Glacier', 'Snow', 'Rime', 'Chill'], shock: ['Volt', 'Arc', 'Thunder', 'Bolt', 'Spark', 'Fulmen'], radiance: ['Dawn', 'Sun', 'Halo', 'Glory', 'Hymn', 'Lux'],
+  curse: ['Hex', 'Bane', 'Doom', 'Woe', 'Grief', 'Wraith'], bleed: ['Vein', 'Gash', 'Rend', 'Scar', 'Flay', 'Lance'], gust: ['Gale', 'Squall', 'Cyclone', 'Draught', 'Kestrel', 'Zephyr'], quake: ['Quake', 'Rumble', 'Cairn', 'Boulder', 'Rift', 'Tremor'],
+  poison: ['Venom', 'Adder', 'Hemlock', 'Blight', 'Bane', 'Wasp'], acid: ['Vitriol', 'Lye', 'Gall', 'Etch', 'Bile', 'Caustic'], stone: ['Gorgon', 'Basilisk', 'Marble', 'Statue', 'Cockatrice', 'Granite'], void: ['Void', 'Abyss', 'Hollow', 'Lacuna', 'Nether', 'Null'] };
+const AFF_LINE = {
+  burn: ['Whatever it bites keeps burning after.', 'It leaves them alight and screaming.', 'The wound it opens catches like tinder.'], frost: ['Strike often enough and they freeze where they stand.', 'Rime climbs them blow by blow until they are ice.', 'It stills whatever it cuts, then shatters it.'],
+  shock: ['Each blow leaps on to the nearest of them.', 'Lightning jumps from the wound to the next fool.', 'It arcs from one to another like a struck bell.'], radiance: ['The dead come apart in its light.', 'It sears the risen with the old blessing.', 'Light pours from every wound it opens.'],
+  curse: ['What it marks takes every blow the harder.', 'A sigil burns over whatever it cuts.', 'It lays a doom on them that deepens each wound.'], bleed: ['Cut them enough and they open all at once.', 'Its wounds will not close; then they burst.', 'Blood builds in them until it cannot be held.'],
+  gust: ['It throws them off their feet in a gust.', 'A whirlwind follows it into them.', 'The air itself shoves them away.'], quake: ['The floor shakes them off their feet.', 'It lands like the castle settling.', 'Stone answers each blow it strikes.'],
+  poison: ['Its venom works on them long after.', 'They sicken and keep sickening.', 'Every cut carries a drop of something foul.'], acid: ['It eats through armour, then through them.', 'Plate smokes and runs where it touches.', 'Whatever it wets it softens for the next blow.'],
+  stone: ['Strike often enough and they turn to stone.', 'Grey creeps up them from the wound.', 'They harden, slow, and stand still forever.'], void: ['It drinks their strength into his mana.', 'Their power runs out of the wound and into him.', 'Each blow hollows them and fills him.'],
+};
+
+// ---------------------------------------------------------------- arts: UP + STRIKE loosed for mana (src/techs.js runs them)
+// mp: the mana it costs; k: how hard it strikes against his attack; the art takes on the colour of the weapon's affliction
+export const TECHS = {
+  wave: { name: 'CRESCENT WAVE', mp: 6, k: 1.1, text: 'A crescent of its edge flies on ahead.' },
+  hurl: { name: 'GYRE', mp: 5, k: 1, text: 'Let fly, it wheels out through them and comes home.' },
+  flurry: { name: 'THOUSANDFOLD', mp: 8, k: 0.55, text: 'Five cuts in the time of one.' },
+  blink: { name: 'SHADOWSTEP', mp: 9, k: 1.3, text: 'He is through them before the blade is seen.' },
+  pillar: { name: 'ERUPTION', mp: 10, k: 0.9, text: 'The floor bursts open in a line ahead of him.' },
+  quake: { name: 'GROUNDBREAKER', mp: 10, k: 1, text: 'The blow runs along the floor both ways.' },
+  shards: { name: 'SHARD FAN', mp: 7, k: 0.6, text: 'A fan of splinters flies out from the swing.' },
+  chain: { name: 'CHAIN LIGHTNING', mp: 9, k: 0.9, text: 'A bolt that leaps from one to the next.' },
+  nova: { name: 'NOVA', mp: 12, k: 1.2, text: 'The air round him bursts outward.' },
+  rain: { name: 'SKYFALL', mp: 12, k: 0.8, text: 'Blades fall out of the dark on them.' },
+  drill: { name: 'SPIRAL LANCE', mp: 8, k: 0.45, text: 'He drives forward on the point, again and again.' },
+  vortex: { name: 'GALE SPIRAL', mp: 9, k: 0.4, text: 'A whirlwind goes out and drags them in.' },
+  bloom: { name: 'MIASMA', mp: 8, k: 0.3, text: 'A foul cloud hangs where it lands.' },
+  souls: { name: 'MOURNING CHOIR', mp: 14, k: 0.7, text: 'Three souls circle him and strike what comes near.' },
+  muster: { name: 'SPECTRAL HOST', mp: 16, k: 0.8, text: 'A ghostly file of the castle\'s dead charges with him.' },
+  volley: { name: 'VOLLEY', mp: 6, k: 0.8, text: 'Five loosed at once in a fan.' },
+  split: { name: 'SPLINTER', mp: 5, k: 0.75, text: 'Thrown, it splits in three.' },
+  iai: { name: 'MOONCUT', mp: 10, k: 1.8, text: 'A drawing cut so fast the room goes still.' },
+  whirl: { name: 'WHIRLWIND', mp: 9, k: 0.6, text: 'He spins, and everything near him is cut.' },
+};
+export const TECH_IDS = Object.keys(TECHS);
+// which arts a kind of weapon knows, and which an affliction lends it
+const TECH_POOL = { sword: ['wave', 'hurl', 'flurry', 'rain'], sabre: ['wave', 'flurry', 'blink'], katana: ['iai', 'blink', 'flurry'], rapier: ['flurry', 'blink', 'drill'], estoc: ['drill', 'blink'],
+  dagger: ['flurry', 'blink', 'hurl'], knife: ['hurl', 'flurry'], mace: ['quake', 'nova'], morningstar: ['quake', 'nova'], hammer: ['quake', 'hurl'], axe: ['hurl', 'whirl'],
+  greatsword: ['wave', 'quake', 'rain'], colossal: ['wave', 'quake', 'rain', 'muster'], greataxe: ['whirl', 'quake'], greathammer: ['quake', 'nova'], spear: ['drill', 'rain'], halberd: ['whirl', 'drill'],
+  whip: ['chain', 'whirl', 'vortex'], chain: ['whirl', 'vortex'], throw: ['split', 'rain'], glaive: ['split', 'rain'], javelin: ['split', 'rain'], flask: ['bloom', 'nova'],
+  pistol: ['volley'], crossbow: ['volley', 'rain'], bow: ['volley', 'rain'], fist: ['flurry', 'quake', 'blink'], rod: ['nova', 'souls', 'rain'] };
+const AFF_TECH = { burn: 'pillar', frost: 'shards', shock: 'chain', radiance: 'nova', curse: 'souls', bleed: 'flurry', gust: 'vortex', quake: 'quake', poison: 'bloom', acid: 'bloom', stone: 'quake', void: 'souls' };
+const RANGED = new Set(['throw', 'glaive', 'javelin', 'flask', 'pistol', 'crossbow', 'bow']);
+function techFor(type, aff, h) {
+  const pool = [...TECH_POOL[type]]; const a = aff && AFF_TECH[aff];
+  if (a && !RANGED.has(type) || a === 'bloom' || a === 'nova') pool.push(a, a);   // an affliction's own art is the likelier
+  return pool[h % pool.length];
+}
 
 // ---------------------------------------------------------------- words
 const ROLES = ['Sexton', 'Bellringer', 'Verger', 'Chaplain', 'Gaoler', 'Headsman', 'Steward', 'Falconer', 'Ostler', 'Chandler', 'Scrivener', 'Cellarer', 'Almoner', 'Warden', 'Seneschal', 'Castellan',
@@ -268,6 +363,10 @@ const LORE_T = {
   rod: ['A rod from a magister\'s study, heavy at the head.', 'Its head was carved to hold a stone, and the stone holds something else.', 'A churchman\'s staff, used for more than walking.'],
   bow: ['Strung for a poacher\'s arm, pulled for a soldier\'s.', 'It sings when it lets go.', 'A hunter\'s bow that came to hunt the dead.'],
   fist: ['For when there is no room to swing.', 'It turns a fist into an argument.', 'A brawler\'s friend, scarred from tavern floors.'],
+  colossal: ['A slab of a sword, taller than the man who swings it.', 'It takes a whole body to lift and a whole room to swing.', 'Forged for a giant, or a fool.', 'Where it lands, the floor remembers.'],
+  glaive: ['A sword made to be thrown, and to come back.', 'Balanced at its heart, so it wheels and turns home.', 'It leaves the hand cutting and returns to it clean.', 'Thrown well, it passes through them twice.'],
+  javelin: ['Light enough to throw, heavy enough to matter.', 'It goes through the first and into the next.', 'A soldier\'s throwing spear, cast from the wall.'],
+  flask: ['An alchemist\'s answer, thrown.', 'Glass, a stopper, and something that wants out.', 'It breaks where it lands, and what it holds spreads.', 'Mind the fumes.'],
 };
 const SPEC_LINE = {
   crit: ['It finds the gap every time.', 'It knows where the heart is.', 'Now and then it strikes true and deep.'],
@@ -333,10 +432,10 @@ function nounFor(type, parts, R) {
   return pickR(R, t.nouns);
 }
 function makeName(type, parts, sp, R) {
-  const g = GROUP[type], el = sp.el;
+  const g = GROUP[type], el = sp.aff || sp.el, AJ = sp.aff ? AFF_ADJ : EL_ADJ, PJ = sp.aff ? AFF_PRE : EL_PRE;
   for (let tries = 0; tries < 400; tries++) {
     const noun = nounFor(type, parts, R), roll = R(); let n;
-    if (el && roll < 0.45) n = R() < 0.6 ? `${fresh(R, EL_ADJ[el])} ${noun}` : `${fresh(R, EL_PRE[el])}${fresh(R, SUF[g])}`;
+    if (el && roll < 0.45) n = R() < 0.6 ? `${fresh(R, AJ[el])} ${noun}` : `${fresh(R, PJ[el])}${fresh(R, SUF[g])}`;
     else if (roll < 0.26) n = `${fresh(R, ROLES)}'s ${noun}`;
     else if (roll < 0.46) n = `${fresh(R, ADJ)} ${noun}`;
     else if (roll < 0.58) n = `${fresh(R, PLACE_ADJ)} ${noun}`;
@@ -360,10 +459,10 @@ function makeOf(type, p) {
   const m = METAL_WORD[p.metal], tr = TRIM_WORD[p.trim] || TRIM_WORD[p.cap] || TRIM_WORD[p.tips], wr = WRAP_WORD[p.wrap], g = GUARD_WORD[p.guard || p.hilt || p.tsuba];
   const wd = WOOD_WORD[p.haft || p.shaft || p.handle || p.stock || p.stave] || (p.stock === 'ivory' ? 'ivory' : null);
   switch (type) {
-    case 'sword': case 'sabre': case 'katana': case 'rapier': case 'estoc': case 'dagger': case 'greatsword':
+    case 'sword': case 'sabre': case 'katana': case 'rapier': case 'estoc': case 'dagger': case 'greatsword': case 'colossal': case 'glaive':
       return [`${sent(m)} behind ${g} in ${tr}.`, `${sent(m)}, ${g} in ${tr}, a grip of ${wr || 'cord'}.`, `${sent(m)} on a grip of ${wr || 'cord'}, ${g} in ${tr}.`];
     case 'knife': return [`${sent(m)} in ${an(wd)} handle.`, `A ${m} blade on ${wd}, riveted in ${tr}.`];
-    case 'mace': case 'morningstar': case 'hammer': case 'axe': case 'greataxe': case 'greathammer': case 'spear': case 'halberd':
+    case 'mace': case 'morningstar': case 'hammer': case 'axe': case 'greataxe': case 'greathammer': case 'spear': case 'halberd': case 'javelin':
       return [`${sent(an(m))} head on ${an(wd)} haft.`, `${sent(m)} on ${wd}, bound in ${tr}.`];
     case 'rod': return [`${sent(an(m))} head on ${an(wd)} staff, set with ${p.gem}.`, `${sent(wd)}, ${m} and ${an(p.gem)} at the head.`];
     case 'whip': return [`${sent(an(p.lash))} lash on ${an(WRAP_WORD[p.stock])} stock, capped in ${tr}.`];
@@ -373,13 +472,15 @@ function makeOf(type, p) {
     case 'crossbow': return [`${sent(wd)} stock, ${an(p.prod)} prod, ${tr} at the nut.`];
     case 'bow': return [`${sent(wd)} limbs tipped in ${tr}, the grip in ${wr}.`, `${sent(an(wd))} ${p.kind === 'long' ? 'longbow' : 'bow'} with ${p.fletch} flights.`];
     case 'fist': return [`${sent(m)} over ${wr}, ${tr} at the knuckle.`, `${sent(m)} and ${tr}, lined with ${wr}.`];
+    case 'flask': { const gl = { round: 'a round flask', tall: 'a tall flask', squat: 'a squat jar', gourd: 'a glass gourd', skull: 'a skull-shaped bottle', heart: 'a heart-shaped phial', vial: 'a slim vial' }[p.glass];
+      return [`${sent(gl)}${p.cage ? ' in a cage of ' + tr : ''}, stopped with ${p.stopper === 'cloth' ? 'a rag' : p.stopper === 'gold' || p.stopper === 'iron' ? p.stopper : p.stopper}.`, `${sent(gl)}, sealed in ${p.stopper === 'wax' ? 'red wax' : p.stopper}.`]; }
   }
   return [`${sent(m || 'iron')}.`];
 }
 function makeText(type, parts, sp, R) {
-  const opts = makeOf(type, parts), key = sp.el || Object.keys(sp).find((k) => SPEC_LINE[k]);
+  const opts = makeOf(type, parts), key = sp.aff || sp.el || Object.keys(sp).find((k) => SPEC_LINE[k]), LN = sp.aff ? AFF_LINE : SPEC_LINE;
   for (let tries = 0; tries < 300; tries++) {
-    const roll = R(), lore = roll < 0.4 && key ? pickR(R, SPEC_LINE[key]) : roll < 0.62 ? pickR(R, LORE_T[type] || LORE) : pickR(R, LORE);
+    const roll = R(), lore = roll < (sp.aff ? 0.5 : 0.4) && key ? pickR(R, LN[key]) : roll < 0.62 ? pickR(R, LORE_T[type] || LORE) : pickR(R, LORE);
     const t = `${pickR(R, opts)} ${lore}`;
     if (t.length > 118 || texts.has(t)) continue;
     texts.add(t); return t;
@@ -389,12 +490,16 @@ function makeText(type, parts, sp, R) {
 // the weighted difference between two sets of parts. A new weapon must differ from every other of its type in at least
 // one part that changes its shape (never only a recolour), and as much as it can besides.
 const distance = (a, b, w) => { let d = 0, g = 0; for (const k of Object.keys(w)) if (a[k] !== b[k]) { d += w[k]; if (SHAPE.has(k)) g++; } return g ? d : -1; };
-function makeParts(type, R, el, made) {
+const VISIBLE = { whip: ['knob', 'stocklen', 'stock', 'cap'], chain: ['ring', 'stock', 'cap'] };
+function makeParts(type, R, el, made, aff = null, force = null) {
   const t = TYPES[type], P = t.parts, w = t.weights; let best = null, bestD = -2;
   for (let tries = 0; tries < 600; tries++) {
     const p = {}; for (const [k, opts] of Object.entries(P)) p[k] = pickR(R, opts);
-    if (el && p.metal && R() < 0.65) p.metal = pickR(R, EL_METAL[el].filter((m) => P.metal.includes(m)).concat(p.metal));
-    if (el && p.inlay === 'none' && R() < 0.6) p.inlay = R() < 0.5 ? 'gem' : 'runes';
+    if (aff && p.metal && R() < 0.7) p.metal = pickR(R, AFF_METAL[aff].filter((m) => P.metal.includes(m)).concat(p.metal));
+    else if (!aff && el && p.metal && R() < 0.65) p.metal = pickR(R, EL_METAL[el].filter((m) => P.metal.includes(m)).concat(p.metal));
+    if ((el || aff) && p.inlay === 'none' && R() < 0.6) p.inlay = R() < 0.5 ? 'gem' : 'runes';
+    if (force) Object.assign(p, force);
+    if (aff && VISIBLE[type] && made.some((o) => VISIBLE[type].every((k) => o[k] === p[k]))) continue;   // (the second forging: a lash's icon shows only its handle, so that must differ)
     let d = Infinity; for (const o of made) { d = Math.min(d, distance(p, o, w)); if (d <= bestD) break; }
     if (d > bestD) { best = p; bestD = d; } if (bestD >= 3.4) break;
   }
@@ -417,7 +522,7 @@ function build() {
       const tier = Math.min(17, Math.floor((i * 18) / t.n)), id = type + String(i + 1).padStart(2, '0');
       if (!bag.length) { bag.push(...SPECIALS[GROUP[type]]); bag.sort(() => R() - 0.5); }
       const sk = bag.pop(), sp = special(sk, tier, R);
-      if ('el' in sp) { if (!elBag.length) elBag = ELEMENTS.slice().sort(() => R() - 0.5); sp.el = elBag.pop(); }
+      if ('el' in sp) { if (!elBag.length) elBag = EL8.slice().sort(() => R() - 0.5); sp.el = elBag.pop(); }
       const parts = makeParts(type, R, sp.el, made); made.push(parts);
       let speed = Math.round((t.speed[0] + R() * (t.speed[1] - t.speed[0])) * 100) / 100;
       const reach = pickR(R, t.reach), lo = t.reach[0], hi = t.reach[t.reach.length - 1], rk = hi > lo ? 1.06 - ((reach - lo) / (hi - lo)) * 0.12 : 1;
@@ -436,7 +541,117 @@ function build() {
   for (const w of Object.values(out)) w.tset = tsetOf(w);
   return out;
 }
-export const WEAPONS = build();
+// ---------------------------------------------------------------- the second forging: 300 more, every one with an affliction and an art
+// The signature arms come first, each made by hand round an old idea of what a castle's weapon can do (the edge echoed by
+// its own ghost, the blade that grows on what it kills, the sword thrown that wheels home, the colossal slab, the holy
+// water flung in a flask); the rest are forged from the grammar to fill each kind out. Their own seeds ('arms2:'), so
+// the first 813 come out exactly as they always have.
+// { type, name, aff, tech, tier, rare?, k (attack against the formula), parts (forced), echo / thirst / souls, text }
+const NAMED = [
+  { type: 'sword', name: 'Thousandfold Vesper', tech: 'flurry', tier: 16, rare: true, k: 0.92, echo: 2, aff: 'radiance', parts: { prof: 'needle', guard: 'winged', metal: 'silver', trim: 'silver', inlay: 'runes' }, text: 'Its echo cuts twice behind every blow. They say it was forged in a mirror and never left.' },
+  { type: 'sword', name: 'Hearthbrand', aff: 'burn', tech: 'pillar', tier: 6, parts: { prof: 'wavy', metal: 'ember', trim: 'brass', guard: 'crescent' }, text: 'A blade drawn red from the forge and never let cool. The floor bursts into flame ahead of it.' },
+  { type: 'sword', name: 'Rimebrand', aff: 'frost', tech: 'shards', tier: 6, parts: { prof: 'leaf', metal: 'frost', trim: 'silver', guard: 'quill' }, text: 'Frost walks out along it on the swing. A hard enough rain of blows leaves them ice.' },
+  { type: 'sword', name: 'Stormbrand', aff: 'shock', tech: 'chain', tier: 7, parts: { prof: 'serrate', metal: 'blued', trim: 'silver', guard: 'up' }, text: 'Sparks jump from the edge to the nearest of them, and on again.' },
+  { type: 'sword', name: "Gravewarden's Edge", aff: 'stone', tech: 'quake', tier: 9, parts: { prof: 'broad', metal: 'ivory', trim: 'iron', guard: 'block' }, text: 'Cut from a tomb lid. What it strikes often enough goes grey and stands still for good.' },
+  { type: 'sword', name: 'Tithe of Saint Corvin', aff: 'bleed', tech: 'flurry', tier: 11, rare: true, k: 0.86, thirst: true, parts: { prof: 'taper', metal: 'crimson', trim: 'gold', guard: 'down', inlay: 'gem', gem: 'ruby' }, text: 'It is owed blood, and grows keener on every life it takes.' },
+  { type: 'sword', name: 'Lantern of the Vigil', aff: 'radiance', tech: 'rain', tier: 13, parts: { prof: 'straight', metal: 'gold', trim: 'ivory', guard: 'winged', inlay: 'line' }, text: 'Held up, it calls bright blades down out of the dark on whatever it points at.' },
+  { type: 'sword', name: 'Mourning Choirblade', aff: 'curse', tech: 'souls', tier: 14, rare: true, souls: true, parts: { prof: 'clip', metal: 'obsidian', trim: 'silver', guard: 'ring', inlay: 'runes' }, text: 'Every life it ends rises as a soul and flies at the next. They sing as they go.' },
+  { type: 'sword', name: 'Dawnmuster', aff: 'radiance', tech: 'muster', tier: 15, rare: true, parts: { prof: 'broad', metal: 'silver', trim: 'gold', guard: 'crescent', inlay: 'gem', gem: 'pearl' }, text: 'Raised at dawn it calls the castle\'s own dead to charge beside him.' },
+  { type: 'sword', name: 'Gloamstep', aff: 'void', tech: 'blink', tier: 12, parts: { prof: 'taper', metal: 'obsidian', trim: 'obsidian', guard: 'sguard' }, text: 'He steps through them and comes out behind, and the cut is already made.' },
+  { type: 'dagger', name: 'Venomkiss', aff: 'poison', tech: 'flurry', tier: 4, parts: { prof: 'kris', metal: 'verdigris', trim: 'brass' }, text: 'A courtesan\'s dagger. The kiss is quick; the sickness is not.' },
+  { type: 'sabre', name: 'Mordant Tongue', aff: 'acid', tech: 'wave', tier: 8, parts: { prof: 'scimitar', metal: 'verdigris', trim: 'copper' }, text: 'It hisses on the stone where it drips. Plate runs like wax under it.' },
+  { type: 'katana', name: 'Moonless Tachi', aff: 'curse', tech: 'iai', tier: 14, rare: true, k: 1.04, parts: { prof: 'tachi', metal: 'obsidian', trim: 'silver', hamon: 'wave' }, text: 'One drawing cut, and for a breath the whole room is still. Then they fall.' },
+  { type: 'katana', name: 'Weeping Lily', aff: 'bleed', tech: 'iai', tier: 10, parts: { prof: 'slender', metal: 'crimson', trim: 'gold', hamon: 'clove' }, text: 'Its hardening line runs like a red petal. The wounds it leaves will not close.' },
+  { type: 'rapier', name: 'Hoarfrost Needle', aff: 'frost', tech: 'drill', tier: 7, parts: { hilt: 'swept', metal: 'frost', trim: 'silver' }, text: 'Each thrust leaves a bead of ice in them; enough beads and they freeze.' },
+  { type: 'rapier', name: 'Wasp of Hollowmere', aff: 'poison', tech: 'flurry', tier: 5, parts: { hilt: 'cup', metal: 'jade', trim: 'brass' }, text: 'A duellist\'s needle with a sting in it. Five touches and they are done.' },
+  { type: 'estoc', name: 'Plate-splitter', aff: 'shock', tech: 'drill', tier: 9, pierce: true, parts: { prof: 'diamond', metal: 'blued', trim: 'steel' }, text: 'It finds the gap in the plate and the lightning finds the man in it.' },
+  { type: 'colossal', name: 'Bellwether Colossus', aff: 'radiance', tech: 'wave', tier: 12, parts: { prof: 'broad', metal: 'silver', trim: 'gold', guard: 'winged', inlay: 'runes' }, text: 'A slab of bell-metal as tall as he is. Its swing sends a crescent of light on ahead.' },
+  { type: 'colossal', name: 'Cathedral Door', aff: 'stone', tech: 'quake', tier: 10, parts: { prof: 'blunt', metal: 'iron', trim: 'bronze', guard: 'block', w: 10 }, text: 'Not so much a sword as a door with a grip. It turns what it strikes to stone.' },
+  { type: 'colossal', name: 'Pyre of the Abbey', aff: 'burn', tech: 'pillar', tier: 13, parts: { prof: 'flamberge', metal: 'ember', trim: 'copper', guard: 'crescent' }, text: 'All that was left of the burning abbey, beaten into a blade. It still burns.' },
+  { type: 'colossal', name: "Glacier's Spine", aff: 'frost', tech: 'shards', tier: 11, parts: { prof: 'serrate', metal: 'frost', trim: 'silver', guard: 'up' }, text: 'Cut from the old ice under the aqueduct. It freezes what it does not break.' },
+  { type: 'colossal', name: 'Abyssal Slab', aff: 'void', tech: 'souls', tier: 16, rare: true, souls: true, parts: { prof: 'montante', metal: 'obsidian', trim: 'obsidian', guard: 'wheel', inlay: 'gem', gem: 'amethyst' }, text: 'It hollows them out, and what it takes comes back as souls that hunt for him.' },
+  { type: 'colossal', name: 'Thunderhead', aff: 'shock', tech: 'chain', tier: 14, parts: { prof: 'stepped', metal: 'blued', trim: 'silver', guard: 'cross' }, text: 'It is never quite quiet. Swung, the storm goes out of it and down the line.' },
+  { type: 'colossal', name: 'Muster of Ashby', tech: 'muster', aff: 'quake', tier: 9, parts: { prof: 'straight', metal: 'steel', trim: 'brass', guard: 'ring' }, text: 'The banner-sword of a lost company. They still answer when it is raised.' },
+  { type: 'glaive', name: 'Gyre of Saint Corvin', aff: 'radiance', tech: 'rain', tier: 8, parts: { prof: 'leaf', metal: 'silver', trim: 'gold', guard: 'winged' }, text: 'A blessed sword that is thrown, not swung. It wheels through them and comes home to his hand.' },
+  { type: 'glaive', name: "Rook's Return", aff: 'curse', tech: 'split', tier: 5, parts: { prof: 'clip', metal: 'obsidian', trim: 'iron', guard: 'crescent' }, text: 'Black as the bird. It always comes back, and so does the doom it leaves.' },
+  { type: 'glaive', name: 'Ember Wheel', aff: 'burn', tech: 'split', tier: 6, parts: { prof: 'wavy', metal: 'ember', trim: 'brass', guard: 'disc' }, text: 'It leaves a ring of fire in the air where it turned.' },
+  { type: 'glaive', name: 'Sleetwing', aff: 'frost', tech: 'rain', tier: 9, parts: { prof: 'needle', metal: 'frost', trim: 'silver', guard: 'quill' }, text: 'It flies with a hiss of sleet and comes back colder.' },
+  { type: 'glaive', name: 'Twin Moons', aff: 'gust', tech: 'split', tier: 12, rare: true, parts: { prof: 'kris', metal: 'silver', trim: 'silver', guard: 'up' }, text: 'Thrown, it becomes three, and all three come home.' },
+  { type: 'javelin', name: "Saint Oriel's Bolt", aff: 'shock', tech: 'rain', tier: 10, parts: { head: 'flame', metal: 'blued', trim: 'gold' }, text: 'Thrown, it is a lightning stroke; it goes through a whole file of them.' },
+  { type: 'javelin', name: "Gorgon's Tine", aff: 'stone', tech: 'split', tier: 9, parts: { head: 'fork', metal: 'ivory', trim: 'bronze' }, text: 'Whatever it pierces stiffens and greys round the wound.' },
+  { type: 'flask', name: "Dragon's Phial", aff: 'burn', tech: 'nova', tier: 3, parts: { glass: 'round', stopper: 'cloth' }, text: 'Lamp oil and something worse. It bursts into a pool of fire.' },
+  { type: 'flask', name: 'Black Vitriol', aff: 'acid', tech: 'bloom', tier: 6, parts: { glass: 'squat', stopper: 'wax' }, text: 'It eats the cork in a week. On them it eats faster.' },
+  { type: 'flask', name: 'Nightshade Bottle', aff: 'poison', tech: 'bloom', tier: 4, parts: { glass: 'skull', stopper: 'cork' }, text: 'A cloud of green sickness hangs where it breaks.' },
+  { type: 'flask', name: 'Holy Font Water', aff: 'radiance', tech: 'nova', tier: 1, parts: { glass: 'vial', stopper: 'gold', cage: 1 }, text: 'Drawn from the chapel font. Thrown, it splashes up in a wall of holy light.' },
+  { type: 'flask', name: 'Winter in a Jar', aff: 'frost', tech: 'nova', tier: 7, parts: { glass: 'tall', stopper: 'iron' }, text: 'Breaks into a burst of rime that freezes what stands in it.' },
+  { type: 'flask', name: 'Bottled Storm', aff: 'shock', tech: 'nova', tier: 9, parts: { glass: 'gourd', stopper: 'iron', cage: 1 }, text: 'A thunderhead in glass. Let it out and stand well back.' },
+  { type: 'greataxe', name: 'Widowmaker', aff: 'bleed', tech: 'whirl', tier: 11, parts: { head: 'moon', metal: 'crimson', trim: 'iron' }, text: 'It spins him like a top and opens everything in reach.' },
+  { type: 'greathammer', name: 'Tremorhead', aff: 'quake', tech: 'quake', tier: 8, parts: { head: 'anvil', metal: 'bronze', trim: 'iron' }, text: 'The floor answers it both ways, and they come off their feet.' },
+  { type: 'greathammer', name: 'Anvil of the Forge-saint', aff: 'burn', tech: 'nova', tier: 15, rare: true, parts: { head: 'block', metal: 'ember', trim: 'gold' }, text: 'Struck on the ground it throws out a ring of forge-fire.' },
+  { type: 'axe', name: 'Frostbite Hatchet', aff: 'frost', tech: 'hurl', tier: 5, parts: { head: 'hatchet', metal: 'frost', trim: 'silver' }, text: 'Thrown or swung, it bites cold and does not let go.' },
+  { type: 'spear', name: 'Wyrmtongue', aff: 'burn', tech: 'drill', tier: 12, parts: { head: 'flame', metal: 'ember', trim: 'gold' }, text: 'Its point is a tongue of flame that drives on and on.' },
+  { type: 'halberd', name: "Reaper's Verdict", aff: 'curse', tech: 'whirl', tier: 14, rare: true, parts: { head: 'scythe', metal: 'obsidian', trim: 'silver' }, text: 'The scythe passes over the whole room and the doom falls with it.' },
+  { type: 'whip', name: 'Lightning Lash', aff: 'shock', tech: 'chain', tier: 9, parts: { lash: 'silk', tip: 'popper' }, text: 'Its crack is a thunderclap and the bolt leaps on down the line.' },
+  { type: 'whip', name: 'Thornvine Scourge', aff: 'poison', tech: 'vortex', tier: 6, parts: { lash: 'vine', tip: 'barbs' }, text: 'Grown, not plaited. Its thorns carry a slow green sickness.' },
+  { type: 'chain', name: "Gaoler's Hunger", aff: 'bleed', tech: 'vortex', tier: 10, parts: { link: 'rust', end: 'hook' }, text: 'It drags them in by the hooks and they do not stop bleeding.' },
+  { type: 'fist', name: 'Fists of the Bell-saint', aff: 'radiance', tech: 'flurry', tier: 13, echo: 1, parts: { kind: 'gauntlet', metal: 'gold', trim: 'silver' }, text: 'Every blow lands twice: once from him and once from the saint.' },
+  { type: 'fist', name: 'Acid Talons', aff: 'acid', tech: 'flurry', tier: 7, parts: { kind: 'talon', metal: 'verdigris', trim: 'copper' }, text: 'They drip, and where they drip armour softens.' },
+  { type: 'rod', name: 'Moonrod', aff: 'curse', tech: 'souls', tier: 10, parts: { head: 'crescent', gem: 'amethyst', metal: 'silver' }, text: 'A rod for a moon-priest. It calls the choir of the unshriven round him.' },
+  { type: 'rod', name: 'Starfall Rod', aff: 'radiance', tech: 'rain', tier: 12, parts: { head: 'star', gem: 'pearl', metal: 'gold' }, text: 'Pointed at them, it brings the stars down.' },
+  { type: 'rod', name: 'Rod of the Drowned Choir', aff: 'frost', tech: 'shards', tier: 8, parts: { head: 'bell', gem: 'sapphire', metal: 'frost' }, text: 'Found in the moat with its bell still ringing. It throws out shards of ice.' },
+  { type: 'rod', name: 'Censer of Plagues', aff: 'poison', tech: 'bloom', tier: 9, parts: { head: 'cage', gem: 'emerald', metal: 'verdigris' }, text: 'It smokes with something no church ever burned.' },
+  { type: 'bow', name: 'Raven Volley', aff: 'curse', tech: 'volley', tier: 9, parts: { kind: 'recurve', fletch: 'black' }, text: 'Five black arrows at once, each with a doom on it.' },
+  { type: 'crossbow', name: 'Sunshot', aff: 'radiance', tech: 'volley', tier: 11, parts: { kind: 'arbalest', prod: 'silver' }, text: 'Its bolts flare like dawn through a window.' },
+  { type: 'pistol', name: "Dragon's Cough", aff: 'burn', tech: 'volley', tier: 8, parts: { kind: 'blunder', barrel: 'flared' }, text: 'It coughs fire as much as shot.' },
+  { type: 'throw', name: 'Cross of the Lychgate', aff: 'radiance', tech: 'split', tier: 6, parts: { kind: 'crossblade', arms: 4 }, text: 'A silver cross that flies out and wheels home. The dead hate it.' },
+  { type: 'throw', name: 'Hell-star', aff: 'burn', tech: 'split', tier: 8, parts: { kind: 'star', arms: 5 }, text: 'A star of black iron that leaves them burning.' },
+];
+function build2(out) {
+  const byType = {};
+  for (const [id, w] of Object.entries(out)) (byType[w.type] || (byType[w.type] = [])).push(w);
+  for (const type of TYPE_IDS) {
+    const t = TYPES[type], n2 = t.n2 || 0; if (!n2) continue;
+    const R = rng(hashStr('arms2:' + type)), olds = (byType[type] || []).filter((w) => !w.legacy), made = olds.map((w) => w.parts);
+    const stats = new Set(olds.map((w) => w.atk + '|' + (w.lash || w.reach) + '|' + w.speed));
+    const named = NAMED.filter((m) => m.type === type), affBag = [];
+    for (let i = 0; i < n2; i++) {
+      const m = named[i] || null, id = type + String(t.n + i + 1).padStart(2, '0');
+      if (!m && !affBag.length) { affBag.push(...AFF_IDS); affBag.sort(() => R() - 0.5); }
+      const aff = m ? m.aff || null : affBag.pop(), el = aff ? AFFLICT[aff].el : null;
+      const tier = m ? m.tier : Math.min(17, Math.floor(((i - named.length) * 18) / Math.max(1, n2 - named.length)));
+      const sp = { ...(aff ? { aff, el } : {}) };
+      if (!m && R() < 0.35) { const k = pickR(R, SPECIALS[GROUP[type]].filter((s) => s !== 'el')); Object.assign(sp, special(k, tier, R)); }
+      if (m && m.pierce) sp.pierce = true;
+      const parts = makeParts(type, R, el, made, aff, m && m.parts); made.push(parts);
+      let speed = Math.round((t.speed[0] + R() * (t.speed[1] - t.speed[0])) * 100) / 100;
+      const reach = pickR(R, t.reach), lo = t.reach[0], hi = t.reach[t.reach.length - 1], rk = hi > lo ? 1.06 - ((reach - lo) / (hi - lo)) * 0.12 : 1;
+      const atk = Math.max(2, Math.round((6 + 2.4 * tier) * t.mult * Math.pow(1 / speed, 0.7) * rk * 0.9 * (m ? m.k || 1 : 0.95 + R() * 0.1)));
+      const sig = () => atk + '|' + reach + '|' + speed; while (stats.has(sig())) speed = Math.round((speed + 0.01) * 100) / 100; stats.add(sig());
+      const w = { type, cls: t.cls, anim: t.anim, ...(t.kind ? { kind: t.kind } : {}), atk, reach, speed, tier, pack: 'arms_' + type, parts, ...sp, forged: 2 };
+      if (t.cls === 'whip') { w.lash = reach; w.reach = 6; }
+      if (t.anim === 'crush') w.head = reach - 5;
+      w.tech = m && m.tech ? m.tech : techFor(type, aff, hashStr(id));
+      if (m) { w.name = m.name; names.add(m.name); for (const k of ['echo', 'thirst', 'souls']) if (m[k]) w[k] = m[k]; w.sig = true; w.text = m.text; texts.add(m.text); if (m.rare) w.rare = true; }
+      else { w.name = makeName(type, parts, sp, R); w.text = makeText(type, parts, sp, R); if (i % 9 === 8) w.rare = true; }
+      out[id] = w;
+    }
+  }
+  return out;
+}
+// ---------------------------------------------------------------- the first 813, brought up to the second forging
+// Their looks and names stand; what they do grows: an element now leaves its affliction (a third of the earthen arms turn
+// what they strike to stone, a third of the dark ones siphon it), and every weapon from the third depth down, and every
+// relic, knows its kind's art.
+function upgrade(out) {
+  for (const [id, w] of Object.entries(out)) {
+    if (w.forged === 2) continue;
+    const h = hashStr('up:' + id);
+    if (w.el) w.aff = w.el === 'earth' && h % 3 === 0 ? 'stone' : w.el === 'dark' && h % 3 === 0 ? 'void' : EL_AFF[w.el];
+    if (TECH_POOL[w.type] && (w.rare || (w.tier || 0) >= 3 || w.legacy && w.tier >= 2)) w.tech = techFor(w.type, w.aff, h >>> 3);
+  }
+  return out;
+}
+export const WEAPONS = upgrade(build2(build()));
 export const ARMS_LIST = Object.keys(WEAPONS);
 export const typeOf = (id) => (WEAPONS[id] ? WEAPONS[id].type : null);
 // what makes a weapon's picture: its type and every part (the bake checks no two pictures come out the same)
