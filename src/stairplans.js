@@ -356,47 +356,6 @@ export const STAIR_PLANS = {
     ["12qajxe",10,"18,48,7,-1,11,4,3,;9,41,9,1,18,4,3,;20,32,9,-1,11,0,,",3,"fallback: 18,47\\7 (3 flights, 12 of 12 tried, none walks)"]],
   "dukesrow_i": [
     ["hhrfs8",2,"23,23,12,1,35,3,2,;36,11,9,-1,27,0,,",3]],
-  "foundry_6a": [
-    ["1p499wg",11,"27,48,12,-1,15,4,3,;13,36,13,1,26,0,,",3,"fallback: 27,47\\12 (2 flights, 16 of 16 tried, none walks)"],
-    ["16a2ozq",12,"108,48,12,-1,96,5,4,;93,36,13,1,106,0,,",0,"fallback: 108,47\\12 (2 flights, 16 of 16 tried, none walks)"],
-    ["bhpltk",6,"27,23,12,-1,15,5,4,;12,11,9,1,21,0,,",0],
-    ["zcinq2",6,"109,23,13,-1,96,5,4,;93,10,8,1,101,0,,",0]],
-  "foundry_6b": [
-    ["powseq",9,"21,23,5,-1,16,4,3,;14,18,9,1,23,4,3,;25,9,7,-1,18,0,,",3],
-    ["d4x2qk",1,null,0],
-    ["d4x2qk",1,null,0],
-    ["d4x2qk",12,null,0],
-    ["a4eudg",1,null,0],
-    ["a4eudg",1,null,0],
-    ["a4eudg",12,null,0],
-    ["bvhczr",1,null,0],
-    ["bvhczr",1,null,0],
-    ["bvhczr",10,null,0],
-    ["d4x2qk",1,null,0],
-    ["d4x2qk",1,null,0],
-    ["d4x2qk",12,null,0],
-    ["hyx4v2",1,"13,48,10,1,23,4,3,;25,38,9,-1,16,4,3,;14,29,6,1,20,0,,",0,"fallback: 13,47/10 (3 flights, 4 of 4 tried, none walks)"]],
-  "foundry_6c": [
-    ["nx8bsr",28,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "foundry_6d": [
-    ["1ejjwj9",4,"50,48,13,1,63,4,3,;65,35,12,-1,53,0,,",3,"fallback: 50,47/13 (2 flights, 6 of 6 tried, none walks)"]],
-  "foundry_6e": [
-    ["ky7zqg",28,"99,23,8,-1,91,5,4,;88,15,13,1,101,0,,",3,"fallback: 99,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
-  "foundry_6g": [
-    ["s39gi7",28,"59,23,8,-1,51,5,4,;48,15,13,1,61,0,,",3,"fallback: 59,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
-  "foundry_6h": [
-    ["2w9030",12,"68,48,12,-1,56,5,4,;53,36,13,1,66,0,,",3,"fallback: 68,47\\12 (2 flights, 16 of 16 tried, none walks)"]],
-  "foundry_6l": [
-    ["ue9h28",28,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "foundry_6m": [
-    ["1h0qxej",39,null,3],
-    ["188p55n",39,null,0],
-    ["128hxg8",31,null,0],
-    ["1h0qxej",39,null,0],
-    ["uvgyhh",39,"17,48,6,1,23,5,4,;26,42,9,-1,17,5,4,;14,33,10,1,24,0,,",0,"fallback: 17,47/6 (3 flights, 49 of 49 tried, none walks)"],
-    ["pyron6",4,"13,23,11,1,24,0,,",0,"fallback: 13,22/11 (1 flights, 5 of 5 tried, none walks)"]],
-  "foundry_6n": [
-    ["uzbbb5",12,"68,48,12,-1,56,5,4,;53,36,13,1,66,0,,",3,"fallback: 68,47\\12 (2 flights, 16 of 16 tried, none walks)"]],
   "keep_95": [
     ["1xmxn7i",28,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
   "keep_96": [
