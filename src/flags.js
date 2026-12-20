@@ -20,7 +20,7 @@
 // One wind a room (the way its flags fly), each flag its own phase and tempo and its own moment in a gust, a pace by its
 // size (a rag flutters, a tower's banner heaves), and gusts that cross the room from windward and blow the cloth further
 // out (a second strip of frames, taken at a frame's turn). No frame of a strip is the one before it or the cloth as
-// painted twice running (checked as it is built: a console error). A flag's bands only ever move a pixel of its field (its
+// painted twice running (checked as it is built: a console warning). A flag's bands only ever move a pixel of its field (its
 // broad colour, in runs of three px or more, off its outline ring) into another of its tones; devices, trim, metal and
 // line art keep their colours.
 // Where the cloth comes from:
@@ -34,7 +34,7 @@ import { G } from './state.js';
 import { ART, canvasOf, draw, atlasMeta } from './assets.js';
 import { propAt, propLayer } from './areakit.js';
 import { exposed } from './landmarks.js';
-import { hangSwing, hangRows, flyRows, flyFrames } from './wave.js';
+import { hangSwing, hangRows, flyRows, flyFrames, foldRow } from './wave.js';
 
 // The game turns it on (src/main.js); a page that paints rooms only to look at them (the room editor) keeps them baked.
 export const WAVE = { on: false };
@@ -244,12 +244,13 @@ function clothOf(P, M, w, h, s, seed) {
   for (const i of front) R0[(((i / w) | 0) - by0) * fw + (i % w) - bx0] = P[i];
   const q = { kind, fw, fh, ox: bx0, oy: by0, n, rows, span, rest: canvasFrom(R0, fw, fh), restMask, restN, c: null, ready: false, id: s.id || '?' };
   // a strip of frames no wider or taller than a phone will hold in one picture
-  if (fw * n > 2048 || fh * rows > 2048) { console.error(`flags: the frames of ${q.id} would be ${fw * n} x ${fh * rows} px (2048 at most); it hangs as painted`); return q; }
+  if (fw * n > 2048 || fh * rows > 2048) { console.warn(`flags: the frames of ${q.id} would be ${fw * n} x ${fh * rows} px (2048 at most); it hangs as painted`); return q; }
   // its frames, a cell at a time
   const dir = s.h === 'R' ? -1 : 1, lean = s.lean || 1, ph0 = (seed % 97) * 0.731, k1 = TAU / lam;
   const O = new Uint32Array(fw * n * fh * rows), OW = fw * n, Rr = new Int32Array(span + 2), Rp = new Int32Array(span + 2), T = new Int8Array(fw * fh), B = new Uint32Array(fw * fh);
   const stack = new Int32Array(fw * fh), seen = new Uint8Array(fw * fh);
   let an, cell = 0, thick, tails, lines, tones, locked, tip = span, tab = [];
+  const devNear = new Uint8Array(span + 2), nearDevice = (e) => e < 0 || e > span || devNear[e] === 1;
   const near = (a) => Math.abs(wrap(a)) * lam / TAU;   // px from the nearest point of phase 0
   // a whole frame's shifts (hang: rows; fly, string: columns), downwind positive for a banner
   const shifts = (f, g, R) => {
@@ -287,12 +288,15 @@ function clothOf(P, M, w, h, s, seed) {
       if (kind === 'hang') {
         // a device's rows (none if they would hold more than half the banner still)
         if (an && an.blocks.length) { let held = 0; for (const [a, b] of an.blocks) held += b - a + 1; if (held <= 0.5 * span) { locked = new Uint8Array(span + 1); for (const [a, b] of an.blocks) for (let d = a; d <= b; d++) locked[d] = 1; } }
-        if (an && !an.pleated) tones = foldTones(an);
+        if (an && !an.pleated) { tones = foldTones(an); tones.one = !!s.one || tones.dk.size <= 1; }
+        if (an) for (const [a, b] of an.blocks) for (let e = Math.max(0, a - 2); e <= Math.min(span, b + 2); e++) devNear[e] = 1;
         // per row: each pixel's lag in rows (pleated cloth: the pleats between it and the downwind edge), and whether an
         // end of the row is pinned (it meets a staff or a post beside it, which keeps the cloth's edge where it hangs)
         for (let d = 0; d <= span; d++) {
           const L = lines[d], y = y0 + d, xs = L.xs; L.k = new Int16Array(xs.length);
-          if (an && an.pleated && !(locked && locked[d])) {
+          // (a row that carries a device or a border across it moves as one: no break on a pleat, no tail behind)
+          if (an) for (const x of xs) if (an.device[(y - an.y0) * an.bw + x - an.x0]) { L.dev = true; tails[d] = 0; break; }
+          if (an && an.pleated && !(locked && locked[d]) && !L.dev) {
             const sh = (x) => Q[y * w + x] === an.shadow && an.ring[(y - an.y0) * an.bw + x - an.x0] >= 1 && !an.device[(y - an.y0) * an.bw + x - an.x0];
             let k = 0;
             if (lean > 0) for (let m = xs.length - 1; m >= 0; m--) { L.k[m] = k; if (sh(xs[m]) && !(m > 0 && xs[m - 1] === xs[m] - 1 && sh(xs[m - 1])) && m > 0) k++; }
@@ -301,7 +305,7 @@ function clothOf(P, M, w, h, s, seed) {
           if (xs.length) { const a = xs[0], b = xs[xs.length - 1], m1 = a > 0 ? M[y * w + a - 1] : 0, m2 = b < w - 1 ? M[y * w + b + 1] : 0; L.pinL = m1 === 2 || m1 === 3; L.pinR = m2 === 2 || m2 === 3; }
         }
       }
-      q.look = { pleated: !!an?.pleated, field: an ? an.fN : 0, tones: an ? an.up.size + an.dn.size : 0, most: 0, dk: tones ? tones.dk.size : 0, lt: tones ? tones.lt.size : 0, devices: locked ? an.blocks.length : 0, tails: tails.reduce((a, b) => a + b, 0), pins: lines.filter((L) => L.pinL || L.pinR).length };   // (for tools/flag_sheets.mjs)
+      q.look = { pleated: !!an?.pleated, field: an ? an.fN : 0, tones: an ? an.up.size + an.dn.size : 0, most: 0, dk: tones ? tones.dk.size : 0, one: !!tones?.one, lt: tones ? tones.lt.size : 0, devices: locked ? an.blocks.length : 0, blocks: an ? an.blocks : [], tails: tails.reduce((a, b) => a + b, 0), pins: lines.filter((L) => L.pinL || L.pinR).length };   // (for tools/flag_sheets.mjs)
       return false;
     }
     const f = cell % n, g = (cell / n) | 0, th = (TAU * f) / n, Ag = A + g;
@@ -312,8 +316,15 @@ function clothOf(P, M, w, h, s, seed) {
     if (kind === 'hang') {
       // the folds: where the rows' shift steps, two rows a step down the cloth's ramp on the side the cloth turns away,
       // the row on the other side of the bend a step up (only in tones the painting has)
+      // a cloth of one broad tone: one fold a frame at most, a crease two rows deep, no lit row (foldRow, src/wave.js)
       const fold = new Int8Array(span + 1);
-      if (tones) for (let d = 1; d <= span; d++) {
+      if (tones && tones.one) {
+        const d = foldRow(Rr, span, (e) => tails[e] || tails[e - 1] || nearDevice(e)), j = d > 0 ? (Rr[d] - Rr[d - 1]) * lean : 0;
+        if (j) {
+          const [dk1, dk2] = j > 0 ? [d, d + 1] : [d - 1, d - 2], n1 = lines[dk1]?.xs.length || 0, n2 = lines[dk2]?.xs.length || 0;
+          const room = 0.08 * restN; if (n1 - 4 <= room) { fold[dk1] = -1; if (n1 + n2 - 11 <= room && !nearDevice(dk2)) fold[dk2] = -2; }
+        }
+      } else if (tones) for (let d = 1; d <= span; d++) {
         const j = (Rr[d] - Rr[d - 1]) * lean; if (!j) continue;
         const [dk1, dk2, lt1] = j > 0 ? [d, d + 1, d - 1] : [d - 1, d - 2, d];
         for (const e of [lt1]) if (e >= 0 && e <= span && !fold[e]) fold[e] = 1;
@@ -330,7 +341,8 @@ function clothOf(P, M, w, h, s, seed) {
           const i = y * w + x, c = Q[i];
           if (pX !== null && Math.abs(x - px) === 1) { const gap = (X - pX) * st; if (gap > 1) for (let G2 = pX + st; G2 !== X; G2 += st) { if (G2 >= 0 && G2 < fw) B[Y * fw + G2] = c; } else if (gap < 1) { continue; } }
           const j = Y * fw + X; B[j] = c;
-          if (fold[d]) { const a = (y - an.y0) * an.bw + x - an.x0, rg = an.ring[a]; if (rg >= 1 && !an.device[a] && (fold[d] < 0 ? tones.dk : tones.lt).has(c) && !(fold[d] < 0 && rg < 2 && tones.inner.has(c))) T[j] = fold[d]; }
+          // (the one crease: two px in from each edge, its second row a row only over the last three px to leeward)
+          if (fold[d] && (!tones.one || (m >= 2 && m <= xs.length - 3 && !(fold[d] === -2 && (lean > 0 ? m >= xs.length - 5 : m <= 4))))) { const a = (y - an.y0) * an.bw + x - an.x0, rg = an.ring[a]; if (rg >= 1 && !an.device[a] && (fold[d] < 0 ? tones.dk : tones.lt).has(c) && !(fold[d] < 0 && rg < 2 && tones.inner.has(c))) T[j] = fold[d] < 0 ? -1 : 1; }
           pX = X; px = x;
         }
         // an end that meets a staff stays where it hangs: what would open between them is filled with the cloth inside
@@ -373,6 +385,8 @@ function clothOf(P, M, w, h, s, seed) {
     }
     if (kind !== 'hang' && an && toned > 0.1 * an.fN) { for (let j = 0; j < T.length; j++) if (T[j] < 0) T[j] = 0; toned = 0; for (let j = 0; j < T.length; j++) if (T[j]) toned++; if (toned > 0.1 * an.fN) { T.fill(0); toned = 0; } }
     if (an) q.look.most = Math.max(q.look.most, toned / Math.max(1, kind === 'hang' ? restN : an.fN));
+    // (a cloth of one tone: never more than one band of fold in a frame)
+    if (tones && tones.one) { let bands = 0, was = false; for (let Y = 0; Y < fh; Y++) { let on = false; for (let X = 0; X < fw && !on; X++) on = T[Y * fw + X] !== 0; if (on && !was) bands++; was = on; } if (bands > 1) (q.bands ||= []).push(`${g ? 'gust' : 'calm'} frame ${f} has ${bands} bands of fold`); }
     const base = g * fh * OW + f * fw;
     for (let Y = 0; Y < fh; Y++) for (let X = 0; X < fw; X++) {
       const j = Y * fw + X, c = B[j]; if (!c) continue;
@@ -380,8 +394,9 @@ function clothOf(P, M, w, h, s, seed) {
     }
     for (const i of front) O[base + (((i / w) | 0) - by0) * OW + (i % w) - bx0] = P[i];
     if (++cell < n * rows) return false;
-    q.table = tab; q.faults = framesFault(O, R0, OW, fw, fh, n, rows);
-    if (q.faults.length) console.error(`flags: the frames of ${q.id} (${kind}, ${span} long): ${q.faults.join('; ')}`);
+    q.table = tab; q.faults = framesFault(O, R0, OW, fw, fh, n, rows).concat(q.bands || []);
+    // (a warning only: a strip at fault never stops play; tools/flag_sheets.mjs and tools/check_flags.mjs report it)
+    if (q.faults.length) console.warn(`flags: the frames of ${q.id} (${kind}, ${span} long): ${q.faults.join('; ')}`);
     q.c = canvasFrom(O, OW, fh * rows); q.ready = true; q.job = null; return true;
   };
   later(q.job);
@@ -427,6 +442,7 @@ function flagOf(key, variant, specs, im, sx, sy, w, h, flip, lean) {
     return clothOf(Pd, maskOf(Pd, w, h, s), w, h, s, seed + i * 5);
   });
   F = { bare: canvasFrom(bare, w, h), cloths, w, h, span: Math.max(...cloths.map((q) => q.span)), used: performance.now() };
+  for (const q of cloths) q.F = F;   // (drawn, a cloth keeps its entry fresh: drawFlags)
   F.bytes = bytesOf(F); held += F.bytes; CACHE.set(ck, F); evict();
   return F;
 }
@@ -551,12 +567,14 @@ function advance(f, t, x) {
 // Each tick, after the layer they belong to (src/world.js drawLayer): k is 'back', 'tiles' (the flags of the mid layer)
 // or 'front'
 export function drawFlags(ctx, k, cx, cy) {
-  const a = G.art; if (!a) return; if (a.cloth && !a.flags) bakedCloth(a);
+  // (a room baked whole keeps its flags all session: one whose cloth the cache has let go is built again)
+  const a = G.art; if (!a) return; if (a.cloth && (!a.flags || a.flags.some((f) => f.q.dead))) bakedCloth(a);
   const L = a.flags; if (!L) return;
-  const layer = k === 'tiles' ? 'mid' : k, t = G.tick, W = G.ww, H = G.wh, quiet = calm();
+  const layer = k === 'tiles' ? 'mid' : k, t = G.tick, W = G.ww, H = G.wh, quiet = calm(), now = performance.now();
   for (let i = 0; i < L.length; i++) {
     const f = L[i]; if (f.layer !== layer) continue;
     const X = Math.round(f.x - cx), Y = Math.round(f.y - cy), seen = !(X > W || Y > H || X + f.fw < 0 || Y + f.fh < 0), q = f.q;
+    if (q.F) q.F.used = now;
     if (quiet || !q.ready) { if (seen && !f.under) { ctx.drawImage(q.rest, X, Y); if (f.cover) ctx.drawImage(f.cover, X, Y); } continue; }   // hung as painted (a room baked whole has it in its layer)
     advance(f, t, f.x);
     if (!seen) continue;
@@ -569,13 +587,14 @@ export function drawFlags(ctx, k, cx, cy) {
 // ---- art baked whole (Bellmourn, the Gate of Phobos): its layers keep their flags as painted, and rooms[id].cloth =
 // { src, list: [[layer, x, y, w, h, u, v]] } is each flag's cloth (at u) and what lies under it (at v) side by side in one
 // picture (tools/bake.mjs, tools/art/cloth.mjs), loaded with the room's layers (src/assets.js: cloth.img). Waving, what
-// lies under it is laid over the still cloth and the cloth waves on it; still, nothing is drawn.
+// lies under it is laid over the still cloth and the cloth waves on it; still, nothing is drawn. Its banners fold once a
+// frame at most, as a cloth of one tone does (one: their few small tones boxed it in folds).
 function bakedCloth(art) {
   const im = art.cloth.img; art.flags = [];
   if (!im) return;
   const out = { flags: [] };
   art.cloth.list.forEach(([layer, x, y, w, h, u, v], i) => {
-    const F = flagOf(art.cloth.src + ':' + u, 0, [{ k: 'hang', r: [u, 0, u + w - 1, h - 1] }], im, 0, 0, im.width, im.height, false, 1);
+    const F = flagOf(art.cloth.src + ':' + u, 0, [{ k: 'hang', r: [u, 0, u + w - 1, h - 1], one: true }], im, 0, 0, im.width, im.height, false, 1);
     const f = instance(out, F.cloths[0], x - u, y, layer === 'tiles' ? 'mid' : layer === 'front' ? 'front' : 'back', i, 1, F.cloths[0].span);
     f.under = { im, sx: v, w, h, x, y };
   });
@@ -584,7 +603,7 @@ function bakedCloth(art) {
 // every flag of a layer at one frame (row 0, the calm one), at room pixels (for the tools that lay a whole room out:
 // tools/overview.mjs)
 export function paintFlags(ctx, k, frame = 0) {
-  const a = G.art; if (!a) return; if (a.cloth && !a.flags) bakedCloth(a); buildAll();
+  const a = G.art; if (!a) return; if (a.cloth && (!a.flags || a.flags.some((f) => f.q.dead))) bakedCloth(a); buildAll();
   const L = a.flags; if (!L) return; const layer = k === 'tiles' ? 'mid' : k;
   for (const f of L) if (f.layer === layer && f.q.ready) { const X = Math.round(f.x), Y = Math.round(f.y); if (f.under) ctx.drawImage(f.under.im, f.under.sx, 0, f.under.w, f.under.h, f.under.x, f.under.y, f.under.w, f.under.h); ctx.drawImage(f.q.c, ((frame % f.n) + f.n) % f.n * f.fw, 0, f.fw, f.fh, X, Y, f.fw, f.fh); if (f.cover) ctx.drawImage(f.cover, X, Y); }
 }
@@ -683,5 +702,6 @@ export function skyTile(g, im, X, Y) {
 
 // for the tools: every piece that can wave, and its frames built from a picture of it (tools/flag_sheets.mjs pieces)
 export const flagKeys = () => Object.keys(SPECS);
+export const cacheState = () => ({ entries: CACHE.size, held, budget: BUDGET });
 export const skyPennants = () => skyShown;
 export const framesOf = (key, im, sx = 0, sy = 0, w = im.width, h = im.height, flip = false, lean = 1) => { const F = flagOf(key, 'tool', SPECS[key], im, sx, sy, w, h, flip, lean); buildAll(); return F; };

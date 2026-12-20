@@ -88,3 +88,11 @@ export function hangFaults(span) {
   }
   return out;
 }
+
+// The one fold of a cloth painted in one broad tone, in a frame whose rows shift by R: the lowest row where the shift
+// steps (the step nearest the hem, above any tail that follows behind), skipping rows skip(d) says not to (a tail, the
+// rows round a device); -1 for none. At most one a frame (tools/check_flags.mjs).
+export function foldRow(R, span, skip = () => false) {
+  for (let d = span; d >= 2; d--) if (R[d] !== R[d - 1] && !skip(d)) return d;
+  return -1;
+}

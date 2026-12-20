@@ -76,7 +76,7 @@ for (const id of ids) {
       for (let k = 0; k < CELLS; k++) { shown(); for (let i = 0; i < TICKS; i++) window.__game.step(1); back(); window.__game.step(0); x2.drawImage(W, bx, by, bw, bh, ...at2(k), bw * S, bh * S); }
       shown();
       const lk = g.q.look || {}, q = g.q;
-      const folds = g.k === 'string' ? '' : g.k === 'hang' ? (lk.pleated ? '; painted in pleats (its steps break on the pleats)' : !lk.dk ? '; no step down its ramp to fold with' : `; folds a step down its ramp (${lk.dk} tone(s)), lit a step up (${lk.lt}), at most ${(100 * lk.most).toFixed(1)}% of its cloth a frame`) + (lk.devices ? `; ${lk.devices} device(s) shifted whole` : '') + (lk.pins ? `; ${lk.pins} row(s) pinned to a staff` : '') + (lk.tails ? `; ${lk.tails} tail row(s) a frame behind` : '')
+      const folds = g.k === 'string' ? '' : g.k === 'hang' ? (lk.pleated ? '; painted in pleats (its steps break on the pleats)' : !lk.dk ? '; no step down its ramp to fold with' : (lk.one ? `; one broad tone: one crease a frame at most, a step down its ramp, no lit row, at most ${(100 * lk.most).toFixed(1)}% of its cloth` : `; folds a step down its ramp (${lk.dk} tone(s)), lit a step up (${lk.lt}), at most ${(100 * lk.most).toFixed(1)}% of its cloth a frame`)) + (lk.devices ? `; ${lk.devices} device(s) shifted whole` : '') + (lk.pins ? `; ${lk.pins} row(s) pinned to a staff` : '') + (lk.tails ? `; ${lk.tails} tail row(s) a frame behind` : '')
         : !lk.tones ? '; no tone of its own to shade with' : `; a frame tones at most ${(100 * lk.most).toFixed(1)}% of its field (${lk.field} px)` + (lk.tails ? `; ${lk.tails} tail column(s) a frame behind` : '');
       // its shifts, frame by frame: each row's (a banner) or column's (a flag), from the bar or the hoist on
       const T = q.table || [], span = q.span, ch = (v) => (v < 0 ? '-'.repeat(1) + (-v) : String(v)), lines = [];
@@ -100,7 +100,7 @@ for (const id of ids) {
     WAVE.on = true; again();
     return { out, on: med(ons), off: med(offs) };
   }, [S, TICKS, CELLS]);
-  res.out.forEach((o, n) => { save(`${id}_${n}_frames.png`, o.frames); save(`${id}_${n}_x1.png`, o.x1); save(`${id}_${n}_play.png`, o.play); writeFileSync(`${dir}/${id}_${n}_rows.txt`, o.table + '\n'); console.log(id, n, o.kind, 'at', o.at.join(','), o.layer + o.folds); });
+  res.out.forEach((o, n) => { if (/FAULTS/.test(o.table)) errs.push(`${id} ${n}: ` + o.table.split('\n').find((l) => l.startsWith('FAULTS'))); save(`${id}_${n}_frames.png`, o.frames); save(`${id}_${n}_x1.png`, o.x1); save(`${id}_${n}_play.png`, o.play); writeFileSync(`${dir}/${id}_${n}_rows.txt`, o.table + '\n'); console.log(id, n, o.kind, 'at', o.at.join(','), o.layer + o.folds); });
   console.log(id, `${res.out.length} flag(s); a frame drawn in ${res.on.toFixed(3)} ms waving, ${res.off.toFixed(3)} ms still`);
 }
 if (errs.length) console.log('ERRORS:\n' + errs.join('\n')); else console.log('no console errors');
