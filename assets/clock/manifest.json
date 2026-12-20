@@ -1,0 +1,1931 @@
+{
+ "note": "The clock art library; see docs/CLOCK_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_going": {
+    "title": "Time train — through two cage frames",
+    "w": 512,
+    "h": 216
+   },
+   "par_strike": {
+    "title": "Striking train — the drum releases a hammer",
+    "w": 512,
+    "h": 224
+   },
+   "par_escape": {
+    "title": "Escape room — anchor and crutch above the shaft",
+    "w": 512,
+    "h": 238
+   },
+   "par_weights": {
+    "title": "Weight wells — alternating falls",
+    "w": 512,
+    "h": 224
+   },
+   "par_line": {
+    "title": "Drive gallery — belts climbing to the dial",
+    "w": 512,
+    "h": 176
+   },
+   "par_dial": {
+    "title": "The hour behind — reversed dial above iron bars",
+    "w": 512,
+    "h": 256
+   },
+   "par_bells": {
+    "title": "Open sound chamber — three hour bells on oak",
+    "w": 512,
+    "h": 228
+   },
+   "par_strikers": {
+    "title": "Painted gallery — two carved strikers approach a bell",
+    "w": 512,
+    "h": 168
+   },
+   "par_carillon": {
+    "title": "Playing loft — wires from a pin barrel to treble bells",
+    "w": 512,
+    "h": 215
+   },
+   "par_bench": {
+    "title": "Cutting room — spare cases beyond the mill",
+    "w": 512,
+    "h": 184
+   },
+   "par_winder": {
+    "title": "Winders gallery — a crank and haul chain",
+    "w": 512,
+    "h": 218
+   },
+   "par_stair": {
+    "title": "Service stair — crossing the oil guides",
+    "w": 512,
+    "h": 240
+   },
+   "par_oil": {
+    "title": "Lubrication store — reservoirs and dark drips",
+    "w": 512,
+    "h": 168
+   },
+   "par_pit": {
+    "title": "Pendulum pit — long rods behind the gallery",
+    "w": 512,
+    "h": 256
+   },
+   "par_drive": {
+    "title": "Drive wheel pit — a great wheel and its pinions",
+    "w": 512,
+    "h": 184
+   },
+   "par_governor": {
+    "title": "Governor room — paired fans in brass collars",
+    "w": 512,
+    "h": 206
+   },
+   "par_motion": {
+    "title": "Motion works — arbors between the dial webs",
+    "w": 512,
+    "h": 192
+   },
+   "par_sil_tower": {
+    "title": "High clock — stone lantern above the roofs",
+    "w": 512,
+    "h": 232
+   },
+   "par_sil_gears": {
+    "title": "The black train — an interlocking wheel screen",
+    "w": 512,
+    "h": 192
+   },
+   "par_sil_loft": {
+    "title": "Bell loft — the open belfry in profile",
+    "w": 512,
+    "h": 184
+   },
+   "par_sil_roofs": {
+    "title": "Lower roofs — chimney pots and rolled lead",
+    "w": 512,
+    "h": 168
+   },
+   "par_sil_castle": {
+    "title": "Across the gorge — the spire behind the belfry",
+    "w": 512,
+    "h": 232
+   },
+   "par_sil_cocks": {
+    "title": "Bell weather — balance vanes over pitched roofs",
+    "w": 512,
+    "h": 176
+   },
+   "par_sil_pendula": {
+    "title": "Far pit — three captured phases of the swing",
+    "w": 512,
+    "h": 224
+   },
+   "par_sil_moon": {
+    "title": "Moon behind the face — one break in the clouds",
+    "w": 512,
+    "h": 216
+   },
+   "par_sil_city": {
+    "title": "Phobos — lamps among the low eaves",
+    "w": 512,
+    "h": 160
+   }
+  },
+  "surfaces": {
+   "ck_train": {
+    "title": "Going train — pinions in the iron bed",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_case": {
+    "title": "Walnut doors — escutcheons on recessed panels",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_reverse": {
+    "title": "Dial glass — one reversed dial per bay",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_grooves": {
+    "title": "Shaft lining — chain scars flank a guide",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_engine": {
+    "title": "Engine turning — guilloche on blued steel",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_lace": {
+    "title": "Case fret — pierced brass over silk",
+    "w": 64,
+    "h": 64,
+    "kind": "wall"
+   },
+   "ck_drop": {
+    "title": "Chain falls — sprockets set at different lifts",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_belts": {
+    "title": "Drive gallery — leather belts on line shafting",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_anchor": {
+    "title": "Deadbeat anchor — a relief on the iron casting",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_hours": {
+    "title": "Hours — incised chapter course",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_sound": {
+    "title": "Sound boards — sloping oak in a stone reveal",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_bearing": {
+    "title": "Bearing wall — oil from worn bushings",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "ck_holes": {
+    "title": "Casting floor — slots punched in iron",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ck_blocks": {
+    "title": "Oak blocks — end grain over a timber bed",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ck_rail": {
+    "title": "Automaton rails — flush brass in the sleepers",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ck_pit": {
+    "title": "Wheel pit — gear teeth behind a grate",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ck_dents": {
+    "title": "Impact flags — a weight has struck the bed",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ck_slick": {
+    "title": "Oil deck — broken reflections over plate laps",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "ck_rope": {
+    "title": "Bell floor — oak lined rope eyes",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ck_stairs": {
+    "title": "Tower stair — deep stone nosings on rubble",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "ck_frame": {
+    "title": "Oak cage — bells and ropes below the frame",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ck_shaft": {
+    "title": "Overhead drive — paired pulleys on stays",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ck_ribs": {
+    "title": "Dial vault — iron bars over glass",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ck_arbors": {
+    "title": "Hung arbors — a suspended train",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "ck_sheaves": {
+    "title": "Weight tackle — chain on a flanged oak pulley",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "ck_spire": {
+    "title": "Spire interior — sound slats above the tie beam",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "ckp_frame": {
+    "title": "Birdcage beam — bolted cheeks",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_gallery": {
+    "title": "Watch gallery — iron knees and a fret rail",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_oak": {
+    "title": "Belfry beam — three tenon shoulders",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_dial": {
+    "title": "Dial rim — engraved hour divisions",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_case": {
+    "title": "Walnut crest — a projecting cornice",
+    "h": 25,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_line": {
+    "title": "Drive walk — shafts ride under the planks",
+    "h": 31,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_ledge": {
+    "title": "Stone landing — chipped load blocks",
+    "h": 23,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_jack": {
+    "title": "Striker rail — brass edge in a wood channel",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_wheel": {
+    "title": "Wheel service plank — curved rim behind a guard",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_coping": {
+    "title": "Weight coping — paired guide channels",
+    "h": 18,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_sill": {
+    "title": "Sound sill — louvres behind oak brackets",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_wind": {
+    "title": "Winding floor — socket plates on iron struts",
+    "h": 29,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_oiler": {
+    "title": "Oiling grate — punched slots over the sump",
+    "h": 15,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_loft": {
+    "title": "Music shelf — pierced brass over walnut",
+    "h": 23,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "ckp_weight": {
+    "title": "Weight head — banded stone in its cage",
+    "h": 38,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "ckp_cradle": {
+    "title": "Winding cradle — kneeling board in a sling",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "ckp_bob": {
+    "title": "Pendulum service bob — a brass shoe between stays",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "ckp_lift": {
+    "title": "Wheel cradle — gears secured behind a crossbar",
+    "h": 29,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "ckp_span": {
+    "title": "Suspended bridge — narrow straps across the slats",
+    "h": 14,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "ckp_box": {
+    "title": "Counterweight box — diagonal timber stays",
+    "h": 31,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "ckb_face": {
+    "title": "The great dial — reversed glass and compound hand arbor",
+    "w": 288,
+    "h": 303,
+    "anchor": [
+     144,
+     303
+    ],
+    "strakers": 4.73
+   },
+   "ckb_chimes": {
+    "title": "Hour pair — staggered headstocks and hammer levers",
+    "w": 335,
+    "h": 245,
+    "anchor": [
+     167,
+     245
+    ],
+    "strakers": 3.83
+   },
+   "ckb_train": {
+    "title": "Great going train — steel cage and four arbors",
+    "w": 232,
+    "h": 255,
+    "anchor": [
+     116,
+     255
+    ],
+    "strakers": 3.98
+   },
+   "ckb_anchor": {
+    "title": "Recoil escapement — pendulum and crutch",
+    "w": 158,
+    "h": 328,
+    "anchor": [
+     79,
+     328
+    ],
+    "strakers": 5.13
+   },
+   "ckb_shaft": {
+    "title": "Driving weights — cut stone in three guides",
+    "w": 283,
+    "h": 301,
+    "anchor": [
+     141,
+     301
+    ],
+    "strakers": 4.7
+   },
+   "ckb_twins": {
+    "title": "Two wooden hours — pivoted hammers over one bell",
+    "w": 263,
+    "h": 135,
+    "anchor": [
+     131,
+     135
+    ],
+    "strakers": 2.11
+   },
+   "ckb_music": {
+    "title": "Program drum — pegged cams lift the chime wires",
+    "w": 268,
+    "h": 248,
+    "anchor": [
+     134,
+     248
+    ],
+    "strakers": 3.88
+   },
+   "ckb_drive": {
+    "title": "Drive floor — hangers and crossed leather belts",
+    "w": 341,
+    "h": 191,
+    "anchor": [
+     170,
+     191
+    ],
+    "strakers": 2.98
+   },
+   "ckb_lantern": {
+    "title": "Tower lantern — oak sound boards below a finial",
+    "w": 202,
+    "h": 311,
+    "anchor": [
+     101,
+     311
+    ],
+    "strakers": 4.86
+   },
+   "ckb_engine": {
+    "title": "Winding house — great drum and ratchet wheel",
+    "w": 218,
+    "h": 180,
+    "anchor": [
+     109,
+     180
+    ],
+    "strakers": 2.81
+   },
+   "ckb_governor": {
+    "title": "Governor — hinged arms on a stepped bearing",
+    "w": 129,
+    "h": 214,
+    "anchor": [
+     64,
+     214
+    ],
+    "strakers": 3.34
+   },
+   "ckb_hands": {
+    "title": "Hand reduction — transfer pinion across blued bridges",
+    "w": 216,
+    "h": 196,
+    "anchor": [
+     108,
+     196
+    ],
+    "strakers": 3.06
+   },
+   "ckb_epact": {
+    "title": "Epact clock — moon age and solar subdial",
+    "w": 146,
+    "h": 232,
+    "anchor": [
+     73,
+     232
+    ],
+    "strakers": 3.63
+   },
+   "ckb_fracture": {
+    "title": "Wedged wheel — a broken rim jammed between uprights",
+    "w": 209,
+    "h": 191,
+    "anchor": [
+     104,
+     191
+    ],
+    "strakers": 2.98
+   },
+   "ckb_bench": {
+    "title": "Journey bench — spares on a pegged walnut back",
+    "w": 240,
+    "h": 162,
+    "anchor": [
+     120,
+     162
+    ],
+    "strakers": 2.53
+   }
+  },
+  "scenery": {
+   "sf_wheels": {
+    "title": "Repair crate — spare wheels between slats",
+    "w": 53,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     26,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_blanks": {
+    "title": "Cast blanks — stacked beside a disc",
+    "w": 32,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     16,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "sf_can": {
+    "title": "Oiler — long spout and plunger",
+    "w": 35,
+    "h": 21,
+    "at": "floor",
+    "anchor": [
+     17,
+     21
+    ],
+    "strakers": 0.33
+   },
+   "sf_coil": {
+    "title": "Spare chain — links in a loop",
+    "w": 42,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     21,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sf_stack": {
+    "title": "Test weights — nesting handles",
+    "w": 33,
+    "h": 34,
+    "at": "floor",
+    "anchor": [
+     16,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sf_gauge": {
+    "title": "Tooth gauge — gear between forked supports",
+    "w": 42,
+    "h": 55,
+    "at": "floor",
+    "anchor": [
+     21,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "sf_lathe": {
+    "title": "Pivot lathe — head and tail stock over a bench",
+    "w": 61,
+    "h": 52,
+    "at": "floor",
+    "anchor": [
+     30,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sf_cutter": {
+    "title": "Pinion mill — cutter poised over a blank",
+    "w": 56,
+    "h": 59,
+    "at": "floor",
+    "anchor": [
+     28,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sf_spring": {
+    "title": "Spring press — coiled steel between stops",
+    "w": 39,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     19,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sf_case": {
+    "title": "Vacant case — empty brass screw seats",
+    "w": 36,
+    "h": 75,
+    "at": "floor",
+    "anchor": [
+     18,
+     75
+    ],
+    "strakers": 1.17
+   },
+   "sf_longcase": {
+    "title": "Regulator — open pendulum window",
+    "w": 37,
+    "h": 85,
+    "at": "floor",
+    "anchor": [
+     18,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "sf_table": {
+    "title": "Bracket clock — on a splayed table",
+    "w": 41,
+    "h": 54,
+    "at": "floor",
+    "anchor": [
+     20,
+     54
+    ],
+    "strakers": 0.84
+   },
+   "sf_chest": {
+    "title": "Handbell case — open top and padded dividers",
+    "w": 48,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     24,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_chimes": {
+    "title": "Sound test — five suspended tubes",
+    "w": 54,
+    "h": 68,
+    "at": "floor",
+    "anchor": [
+     27,
+     68
+    ],
+    "strakers": 1.06
+   },
+   "sf_mallets": {
+    "title": "Strikers — felt heads in a walnut rack",
+    "w": 50,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     25,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "sf_steps": {
+    "title": "Steps — a folding clock ladder",
+    "w": 36,
+    "h": 85,
+    "at": "floor",
+    "anchor": [
+     18,
+     85
+    ],
+    "strakers": 1.33
+   },
+   "sf_tools": {
+    "title": "Tool drawers — open rack of files above",
+    "w": 50,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     25,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_tallow": {
+    "title": "Grease jar — tallow on a spoon",
+    "w": 25,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     12,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "sf_crank": {
+    "title": "Square crank — upright in a socket",
+    "w": 28,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     14,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_seat": {
+    "title": "Turners stool — low seat and a foot bar",
+    "w": 25,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     12,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "sf_lamp": {
+    "title": "Work lamp — tall stem and reflector",
+    "w": 29,
+    "h": 95,
+    "flames": [
+     [
+      14,
+      21
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     14,
+     95
+    ],
+    "strakers": 1.48
+   },
+   "sf_bob": {
+    "title": "Pendulum bob — a loose rod in its cradle",
+    "w": 40,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     20,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_hammer": {
+    "title": "Spare hammer — strapped striking face",
+    "w": 40,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     20,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "sf_clapper": {
+    "title": "Loose clapper — forged eye and striking bulb",
+    "w": 47,
+    "h": 16,
+    "at": "floor",
+    "anchor": [
+     23,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sf_hob": {
+    "title": "Gear hob — screw flutes in a stand",
+    "w": 33,
+    "h": 55,
+    "at": "floor",
+    "anchor": [
+     16,
+     55
+    ],
+    "strakers": 0.86
+   },
+   "sf_barrel": {
+    "title": "Cylinder blank — brass sleeve on blocks",
+    "w": 31,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     15,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_drawing": {
+    "title": "Mechanism plan — circles set out on parchment",
+    "w": 49,
+    "h": 61,
+    "at": "floor",
+    "anchor": [
+     24,
+     61
+    ],
+    "strakers": 0.95
+   },
+   "sf_timers": {
+    "title": "Timing board — six short sand glasses",
+    "w": 51,
+    "h": 49,
+    "at": "floor",
+    "anchor": [
+     25,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "sf_glass": {
+    "title": "Trial glass — two bulbs in a brass case",
+    "w": 22,
+    "h": 32,
+    "at": "floor",
+    "anchor": [
+     11,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sf_cart": {
+    "title": "Weight cart — cast blocks against a toe board",
+    "w": 67,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     33,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sf_grease": {
+    "title": "Grease barrel — black seep at the bung",
+    "w": 36,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     18,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_sector": {
+    "title": "Broken wheel — an arc of brass teeth",
+    "w": 40,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     20,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sf_elbow": {
+    "title": "Wood arm — elbow hinge and empty wrist socket",
+    "w": 40,
+    "h": 19,
+    "at": "floor",
+    "anchor": [
+     20,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "sf_pulley": {
+    "title": "Sheave block — split shell in a strap",
+    "w": 22,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     11,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_hoist": {
+    "title": "Chain jack — a tripod carries a block",
+    "w": 57,
+    "h": 76,
+    "at": "floor",
+    "anchor": [
+     28,
+     76
+    ],
+    "strakers": 1.19
+   },
+   "sf_bellows": {
+    "title": "Dust blower — leather folds in a pair of paddles",
+    "w": 46,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     23,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sw_clock": {
+    "title": "Regulator — weight window beneath dial",
+    "w": 34,
+    "h": 64,
+    "at": "wall",
+    "anchor": [
+     17,
+     64
+    ],
+    "strakers": 1
+   },
+   "sw_face": {
+    "title": "Unfinished dial — open movement hole",
+    "w": 44,
+    "h": 44,
+    "at": "wall",
+    "anchor": [
+     22,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sw_keys": {
+    "title": "Winders — three square keys on pegs",
+    "w": 46,
+    "h": 25,
+    "at": "wall",
+    "anchor": [
+     23,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sw_lamp": {
+    "title": "Bench bracket — shielded flame",
+    "w": 33,
+    "h": 52,
+    "flames": [
+     [
+      24,
+      21
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     16,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "sw_stock": {
+    "title": "Cut wheels — brass samples on a board",
+    "w": 58,
+    "h": 33,
+    "at": "wall",
+    "anchor": [
+     29,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sw_pinions": {
+    "title": "Pinion card — graded axles",
+    "w": 31,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     15,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sw_spare": {
+    "title": "Spare bob — a rod clipped to the case",
+    "w": 22,
+    "h": 59,
+    "at": "wall",
+    "anchor": [
+     11,
+     59
+    ],
+    "strakers": 0.92
+   },
+   "sw_plate": {
+    "title": "Maker plate — stamped bell emblem",
+    "w": 36,
+    "h": 19,
+    "at": "wall",
+    "anchor": [
+     18,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "sw_pull": {
+    "title": "Carillon pull — brass grip on links",
+    "w": 14,
+    "h": 60,
+    "at": "wall",
+    "anchor": [
+     7,
+     60
+    ],
+    "strakers": 0.94
+   },
+   "sw_tube": {
+    "title": "Voice pipe — flared brass mouth",
+    "w": 36,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     18,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sw_lever": {
+    "title": "Lockout arm — walnut ball end",
+    "w": 34,
+    "h": 33,
+    "at": "wall",
+    "anchor": [
+     17,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "sw_pawl": {
+    "title": "Ratchet — pawl rests on the teeth",
+    "w": 41,
+    "h": 41,
+    "at": "wall",
+    "anchor": [
+     20,
+     41
+    ],
+    "strakers": 0.64
+   },
+   "sw_sun": {
+    "title": "Sun check — gnomon over radial marks",
+    "w": 47,
+    "h": 31,
+    "at": "wall",
+    "anchor": [
+     23,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sw_calendar": {
+    "title": "Tick ledger — scored marks under a clamp",
+    "w": 42,
+    "h": 37,
+    "at": "wall",
+    "anchor": [
+     21,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "sc_sheave": {
+    "title": "Upper pulley — forged cheek and pin",
+    "w": 26,
+    "h": 45,
+    "at": "ceil",
+    "anchor": [
+     13,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sc_fall": {
+    "title": "Short weight — stone behind iron bands",
+    "w": 32,
+    "h": 82,
+    "at": "ceil",
+    "anchor": [
+     16,
+     82
+    ],
+    "strakers": 1.28
+   },
+   "sc_gear": {
+    "title": "Suspended gear — held in a lifting sling",
+    "w": 40,
+    "h": 58,
+    "at": "ceil",
+    "anchor": [
+     20,
+     58
+    ],
+    "strakers": 0.91
+   },
+   "sc_lamp": {
+    "title": "Oil lantern — chain over a cage",
+    "w": 18,
+    "h": 49,
+    "flames": [
+     [
+      9,
+      39
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     9,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "sc_chime": {
+    "title": "Bell beam — small hour chime",
+    "w": 44,
+    "h": 47,
+    "at": "ceil",
+    "anchor": [
+     22,
+     47
+    ],
+    "strakers": 0.73
+   },
+   "sc_drive": {
+    "title": "Drive belt — a pair of pulleys",
+    "w": 48,
+    "h": 74,
+    "at": "ceil",
+    "anchor": [
+     24,
+     74
+    ],
+    "strakers": 1.16
+   },
+   "sc_pendulum": {
+    "title": "Test pendulum — a short brass rod",
+    "w": 24,
+    "h": 81,
+    "at": "ceil",
+    "anchor": [
+     12,
+     81
+    ],
+    "strakers": 1.27
+   },
+   "sc_loop": {
+    "title": "Slack chain — low loop on two eyes",
+    "w": 60,
+    "h": 45,
+    "at": "ceil",
+    "anchor": [
+     30,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "sx_cogs": {
+    "title": "Cold cogs — loose offcuts",
+    "w": 30,
+    "h": 15,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     15,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sx_screws": {
+    "title": "Loose screws — broken stems",
+    "w": 23,
+    "h": 8,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     11,
+     8
+    ],
+    "strakers": 0.13
+   },
+   "sx_key": {
+    "title": "Dropped key — iron bow and brass bit",
+    "w": 23,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     11,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_chain": {
+    "title": "Broken links — open end",
+    "w": 34,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     17,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_spill": {
+    "title": "Engine oil — level sheen",
+    "w": 37,
+    "h": 4,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     4
+    ],
+    "strakers": 0.06
+   },
+   "sx_spring": {
+    "title": "Snapped spring — three coils",
+    "w": 28,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     14,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_tooth": {
+    "title": "Stripped tooth — fallen wedge",
+    "w": 17,
+    "h": 8,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     8,
+     8
+    ],
+    "strakers": 0.13
+   }
+  },
+  "large": {
+   "lg_escapement": {
+    "title": "Anchor escapement — recoil pallets and crutch",
+    "w": 96,
+    "h": 122,
+    "at": "floor",
+    "anchor": [
+     48,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "lg_striker": {
+    "title": "Carved striker — pin joints and a striking lever",
+    "w": 113,
+    "h": 80,
+    "at": "floor",
+    "anchor": [
+     56,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "lg_hour": {
+    "title": "Hour bell — an external hammer on the lifting arm",
+    "w": 148,
+    "h": 108,
+    "at": "floor",
+    "anchor": [
+     74,
+     108
+    ],
+    "strakers": 1.69
+   },
+   "lg_train": {
+    "title": "Test train — paired wheels and transfer pinions",
+    "w": 129,
+    "h": 145,
+    "at": "floor",
+    "anchor": [
+     64,
+     145
+    ],
+    "strakers": 2.27
+   },
+   "lg_capstan": {
+    "title": "Capstan — crank turns a ratchet over the winding drum",
+    "w": 117,
+    "h": 92,
+    "at": "floor",
+    "anchor": [
+     58,
+     92
+    ],
+    "strakers": 1.44
+   },
+   "lg_clavier": {
+    "title": "Baton keyboard — two staggered ranks pull the wires",
+    "w": 128,
+    "h": 101,
+    "at": "floor",
+    "anchor": [
+     64,
+     101
+    ],
+    "strakers": 1.58
+   },
+   "lg_lunar": {
+    "title": "Phase dial — gilt crescent above chapter ring",
+    "w": 80,
+    "h": 117,
+    "at": "floor",
+    "anchor": [
+     40,
+     117
+    ],
+    "strakers": 1.83
+   },
+   "lg_feed": {
+    "title": "Oil tank — three drip feeds into a catch basin",
+    "w": 93,
+    "h": 119,
+    "at": "floor",
+    "anchor": [
+     46,
+     119
+    ],
+    "strakers": 1.86
+   },
+   "lg_cutter": {
+    "title": "Wheel cutting bench — cutter over an indexing wheel",
+    "w": 128,
+    "h": 90,
+    "at": "floor",
+    "anchor": [
+     64,
+     90
+    ],
+    "strakers": 1.41
+   },
+   "lg_fall": {
+    "title": "Clock weight — chain over a return pulley",
+    "w": 82,
+    "h": 151,
+    "at": "floor",
+    "anchor": [
+     41,
+     151
+    ],
+    "strakers": 2.36
+   },
+   "lg_fly": {
+    "title": "Flyballs — linked levers above a drive pinion",
+    "w": 64,
+    "h": 110,
+    "at": "floor",
+    "anchor": [
+     32,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "lg_barrel": {
+    "title": "Striking drum — pin rows below lifted followers",
+    "w": 125,
+    "h": 86,
+    "at": "floor",
+    "anchor": [
+     62,
+     86
+    ],
+    "strakers": 1.34
+   }
+  },
+  "extras": {
+   "ex_oil": {
+    "title": "Shaft oil — narrow runs below a bearing",
+    "w": 15,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     7,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "ex_hand": {
+    "title": "Grease print — finger trails over a palm",
+    "w": 10,
+    "h": 14,
+    "at": "wall",
+    "anchor": [
+     5,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_dust": {
+    "title": "Swarf — curls under the cutting wheel",
+    "w": 42,
+    "h": 10,
+    "at": "wall",
+    "anchor": [
+     21,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "ex_groove": {
+    "title": "Guide groove — polished chain scars",
+    "w": 11,
+    "h": 56,
+    "at": "wall",
+    "anchor": [
+     5,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "ex_key": {
+    "title": "Winding scratches — arcs around a keyway",
+    "w": 18,
+    "h": 19,
+    "at": "wall",
+    "anchor": [
+     9,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_rust": {
+    "title": "Rusted screw — oxide in a lap",
+    "w": 24,
+    "h": 14,
+    "at": "wall",
+    "anchor": [
+     12,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_crack": {
+    "title": "Fractured pane — split from the glazing bar",
+    "w": 38,
+    "h": 40,
+    "at": "wall",
+    "anchor": [
+     19,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "ex_smoke": {
+    "title": "Lamp smoke — soot up the wall",
+    "w": 26,
+    "h": 40,
+    "at": "wall",
+    "anchor": [
+     13,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "ex_turns": {
+    "title": "Turns — knife cuts in groups",
+    "w": 33,
+    "h": 10,
+    "at": "wall",
+    "anchor": [
+     16,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "ex_leak": {
+    "title": "Louvre leak — damp trails from a sill",
+    "w": 54,
+    "h": 32,
+    "at": "wall",
+    "anchor": [
+     27,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "ex_bank": {
+    "title": "Settled dust — wood and steel filings",
+    "w": 50,
+    "h": 7,
+    "at": "floor",
+    "anchor": [
+     25,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "ex_arc": {
+    "title": "Wear arc — the bob passed here",
+    "w": 53,
+    "h": 14,
+    "at": "wall",
+    "anchor": [
+     26,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_door": {
+    "title": "Chapter gate — a dial above clear jambs",
+    "w": 67,
+    "h": 126,
+    "at": "floor",
+    "anchor": [
+     33,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_fret": {
+    "title": "Brass grille — pierced sound fret",
+    "w": 81,
+    "h": 23,
+    "at": "wall",
+    "anchor": [
+     40,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "ex_skirt": {
+    "title": "Case skirting — waxed walnut moulding",
+    "w": 80,
+    "h": 14,
+    "at": "floor",
+    "anchor": [
+     40,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "ex_course": {
+    "title": "Hour course — carved stone numerals",
+    "w": 85,
+    "h": 23,
+    "at": "wall",
+    "anchor": [
+     42,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "ex_bracket": {
+    "title": "Iron cornice — bolted quadrant support",
+    "w": 38,
+    "h": 39,
+    "at": "wall",
+    "anchor": [
+     19,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "ex_tenon": {
+    "title": "Tenon — oak peg through a steel strap",
+    "w": 33,
+    "h": 26,
+    "at": "wall",
+    "anchor": [
+     16,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "ex_capital": {
+    "title": "Cast iron pier — gear capital in a saddle",
+    "w": 39,
+    "h": 120,
+    "at": "floor",
+    "anchor": [
+     19,
+     120
+    ],
+    "strakers": 1.88
+   },
+   "ex_walnut": {
+    "title": "Case pilaster — pierced capital and shoe",
+    "w": 27,
+    "h": 110,
+    "at": "floor",
+    "anchor": [
+     13,
+     110
+    ],
+    "strakers": 1.72
+   },
+   "ex_guide": {
+    "title": "Stone pier — a vertical weight scar",
+    "w": 40,
+    "h": 126,
+    "at": "floor",
+    "anchor": [
+     20,
+     126
+    ],
+    "strakers": 1.97
+   },
+   "ex_hanger": {
+    "title": "Line hanger — pulley in an iron fork",
+    "w": 38,
+    "h": 122,
+    "at": "floor",
+    "anchor": [
+     19,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "ex_guard": {
+    "title": "Pendulum guard — twin rails in oak stops",
+    "w": 30,
+    "h": 122,
+    "at": "floor",
+    "anchor": [
+     15,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "ex_arm": {
+    "title": "Swing lamp — pivoted over the work",
+    "w": 51,
+    "h": 52,
+    "flames": [
+     [
+      42,
+      21
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     25,
+     52
+    ],
+    "strakers": 0.81
+   },
+   "ex_light": {
+    "title": "Bell loft lantern — storm panes on chain",
+    "w": 27,
+    "h": 50,
+    "flames": [
+     [
+      14,
+      40
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     13,
+     50
+    ],
+    "strakers": 0.78
+   },
+   "ex_cage": {
+    "title": "Dial lamp — brass cage with flame",
+    "w": 35,
+    "h": 48,
+    "flames": [
+     [
+      24,
+      21
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     17,
+     48
+    ],
+    "strakers": 0.75
+   }
+  }
+ }
+}
