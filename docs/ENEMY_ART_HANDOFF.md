@@ -1160,7 +1160,42 @@ fighters and 474 sequences; `check_foe_nav` on the walking kinds reports the sam
 reports 0 bad and no console errors; live shots in undercroft_k, chapel_16, stacks_1s and lab_2c (desktop and phone)
 report no console errors.
 
-Reviews: the critics' rounds for this set are run by the lead after this commit (pending at the time of writing).
-Known open items: the Bubbling Ooze still reads partly as stone; the Shambling Cap's face is small under the brim at 1x;
-the Candelabrum's fall leaves its legs at odd angles; the Chattering Skull's jaw is mostly hidden when shut. The Skull
-Pillar was triaged in but left for the next set (its pack's shared `bon` tag).
+Reviews: round 1 (both critics REVISE, ten must-fixes) was answered in round 2:
+
+- Candelabrum: a canvas 92 px wide behind the origin; the fall pivots on the rear claw as one rigid thing (claws turn
+  with their legs) and is set down so nothing passes under the floor; the candles roll out over the flags. The legs
+  are two bones of fixed length (`ikp`, 7.4 + 7.6 px), the walk's rock is keyed [-2, 0, 3, 0], and the fling, hurt and
+  death keep the planted claws where the idle has them. A lathe-turned stem (collars, a vase, a bead round the bell
+  foot), a cast brass mask on the knop with a hard glint, volutes in the scrolls, five-pixel claws, wax runs. All
+  three flames fly on the throw and catch again small.
+- Bubbling Ooze: each bubble a dome lit on its upper front with its middle a step over the skin, two standing proud of
+  the crown; the blown bubble is clear inside (no dither), lit on its upper front, on a wide neck.
+- Shambling Cap: pale fungal flesh (`gill`); the face centred in the stalk (2 x 2 hollows, a 4 px mouth) under the
+  gills; dark, even gills with one lit lip; warts dimmer on the shaded side and narrow at the rim. The walk is contact,
+  pass, contact, pass with each planted foot 2.7 px further back a frame, the stalk a pixel lower at contact, the arms
+  against the legs, the cap swinging 2 px and 6 degrees. The ring turns with the buckling stalk; the cap trails the snap.
+- Chattering Skull: the mouth is an ink wedge laid from the hinge first, the jaw and its teeth over it; on the floor a
+  gaping jaw tips the skull up about its chin; the shards of its death rest on the floor; the round socket is the near
+  one (back from the face's edge), the narrowed one by the edge.
+- Quicksilver: a forward-leaning drop with a domed crown, the far wall's line bowing down round its sides; the wind-up
+  gathers the mass back (`shear`), the skid piles it forward and it rebounds; no beads ride along in the rush; round
+  underneath in the air.
+- The eye catchlights survive: crafted kinds skip the polish pass's speck clean-up (`_polish.clean = false`, new) and
+  clean their own.
+- Acid Jelly: dark where the bell is thick, brightening toward the edge; 3 px lappets; the arms' roots and three
+  gonads (two pixels thick) seen through it; the arms in the acid's top steps. The tendrils follow the previous frame's
+  pulse (`prev`), their wave runs down them, the idle's sway closes its loop (a quarter turn a frame), and they
+  stream above the bell as it falls.
+- Carrion Grub: ivory over the whole body; rings curved round it; two small spiracles; a darker head capsule whose
+  hooks open on the tell. The crawl's hump stands 2-3 px and the body's ends breathe (the tail pulls up, then the head
+  reaches out); the rear bends by a curvature that grows smoothly toward the head; dead, it lies on its back in a C, 9
+  px tall; no loose threads over the cocoon.
+- Ink Blot: the pool gives its ink to the column as it rears; it creeps (back edge held, front flowing); the ink's
+  fan is drawn on the throw's frame only; the hood's tip trails the whip and overshoots; its window is cold blue, so
+  the three slits are the only pale marks.
+- Slime: the heart steps its bands; in flight the stretched drop tips along its arc.
+
+Known open items: the Chattering Skull's leap box ([0, -22, 14, 18], unchanged) reaches about 9 px past the new,
+shorter face; it would fit the bite at about [0, -16, 9, 14] if the owner wants the box moved. The engine's backstep
+moonwalk (the candelabrum keeping its distance) is runtime, not art. The Skull Pillar was triaged in but left for the
+next set (its pack's shared `bon` tag).
