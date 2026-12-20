@@ -436,6 +436,13 @@ export const ICON = {
   anvil: { rows: ['KKKKKKKKKK...', '.kkkkkkkkKKK.', '..kkkkkkkkkkK', '...kkkkkk....', '....kkkk.....', '....kkkk.....', '...kKkkkk....', '..kKkkkkkk...', '..kkkkkkkk...'], pal: { k: IR[3], K: IR[5] } },
   shoe: { rows: ['..kKKKKk..', '.kKk..kKk.', 'kKk....kKk', 'kK......Kk', 'kK......Kk', 'kK......Kk', 'kKk....kKk', '.kK....Kk.', '.kK....Kk.'], pal: { k: IR[3], K: IR[5] } },
 };
+// sign-painter's capitals, three pixels by five, for a name board
+const CAPS = { A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', G: '011100101101011', H: '101101111101101', I: '111010010010111', L: '100100100100111', M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', R: '110101110101101', S: '011100010001110', U: '101101101101111', Y: '101101010010010' };
+export const capsW = (s) => s.length * 4 - 1;
+export function caps(img, x, y, s, col, shade) {
+  [...s].forEach((ch, i) => { const g = CAPS[ch]; if (!g) return; for (let j = 0; j < 5; j++) for (let k = 0; k < 3; k++) if (g[j * 3 + k] === '1') { if (shade) img.px(x + i * 4 + k, y + j + 1, shade); } });
+  [...s].forEach((ch, i) => { const g = CAPS[ch]; if (!g) return; for (let j = 0; j < 5; j++) for (let k = 0; k < 3; k++) if (g[j * 3 + k] === '1') img.px(x + i * 4 + k, y + j, col); });
+}
 // a sign hung from a wrought bracket: x is the wall end of the bracket, y its bar. The board's foot is y + 40: keep that
 // 84 px or more over the street. dir 1 = the bracket reaches right.
 export function hangSign(P, x, y, kind, o = {}) {

@@ -34,7 +34,7 @@ export const ZOMBIES = {
 export const RELICS = {
   raven: { name: 'The Raven Step', text: 'JUMP AGAIN IN THE AIR.' },
 };
-export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', equip2: null, items: ['roadcloak', 'wornboots'], spells: [], fams: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, thirst: {}, famXp: {}, name: 'STRAKER' });
+export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', equip2: null, items: ['roadcloak', 'wornboots'], spells: [], fams: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, thirst: {}, famXp: {}, warps: { bellmourn_market: 1 }, name: 'STRAKER' });   // the town's way ring is awake from the first morning, whether or not he stops by it
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
 // one level more: what it adds to the sheet, and he is whole again
 export function raise(s) { s.lvl++; s.hpMax += 7; s.mpMax += 2; s.str += 1; if (s.lvl % 2 === 0) s.con += 1; if (s.lvl % 3 === 0) s.lck += 1; s.hp = s.hpMax; s.mp = s.mpMax; }
@@ -54,6 +54,7 @@ export function loadSave(i = slot) {
   try {
     const raw = JSON.parse(localStorage.getItem(KEYS[i])); if (!raw || !Array.isArray(raw.weapons)) return null;
     const d = newSave(), s = { ...d, ...raw };
+    s.warps = { ...(raw.warps && typeof raw.warps === 'object' ? raw.warps : {}), ...d.warps }; delete s.warps.bellmourn_inn;   // the town's ring: awake for every journey, and moved from the east gate to the market
     for (const k of ['lvl', 'xp', 'hp', 'hpMax', 'mp', 'mpMax', 'str', 'con', 'lck', 'int', 'gold', 'vials', 'kills', 'time']) if (!Number.isFinite(s[k]) || s[k] < 0) s[k] = d[k];
     s.weapons = s.weapons.filter((w) => typeof w === 'string' && Object.hasOwn(WEAPONS, w)); if (!s.weapons.length) s.weapons = d.weapons; if (!s.weapons.includes(s.equip)) s.equip = s.weapons[0];
     if (s.equip2 === s.equip || !s.weapons.includes(s.equip2)) s.equip2 = null;
