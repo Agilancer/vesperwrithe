@@ -393,8 +393,9 @@ export function drawGaze(F, p) {
     const m = shape(L, pts.map(T));
     const glowAt = T(ec), glowR = er + 3 + gw * 3;
     const res = model(L, m, R, { floor, depth: 0.85, lo: 0.4, hi: 3.4, gamma: 1.15, rim: 1, rimW: 1.1, blur: 2, ao: [H * 0.4, 0.4], amb: 0.22,
-      // the light let through the gel along its foot, and round the great eye as it kindles
-      tone: (x, y, t, f) => { const up = floor - y; let s = t; if (up <= 2 && f.d >= 0.9) s = Math.max(s, 3.2); const d = Math.hypot(x + 0.5 - glowAt[0], y + 0.5 - glowAt[1]); if (gw > 0.1 && d < glowR) s = Math.max(s, 2 + gw * 2.6 * (1 - d / glowR)); return s; } });
+      // a band a step lighter along its lit shoulder, a tone darker into the slumped skirt; the light let through the gel
+      // along its foot, and round the great eye as it kindles
+      tone: (x, y, t, f) => { const up = floor - y; let s = t; if (f.d >= 1 && f.d < 3.4 && up > H * 0.62 && x > T([-w * 0.3, 0])[0]) s = Math.max(s, t + 1); else if (up > 2 && up < H * 0.3 && f.d >= 1.2) s = Math.min(s, t - 0.9); if (up <= 2 && f.d >= 0.9) s = Math.max(s, 3.2); const d = Math.hypot(x + 0.5 - glowAt[0], y + 0.5 - glowAt[1]); if (gw > 0.1 && d < glowR) s = Math.max(s, 2 + gw * 2.6 * (1 - d / glowR)); return s; } });
     const inner = (x, y) => m.a(x, y) && res.f.d(x, y) > 1.6;
     // the eyes it has swallowed, hanging in it and drifting, dimmed by the gel over them
     const drift = [[-0.5, -0.5], [-0.1, -0.3], [-0.62, -0.24], [0.05, -0.72]];
@@ -403,7 +404,7 @@ export function drawGaze(F, p) {
     trace(L, [T(U(0.62, -0.92)), T(U(0.84, -0.78)), T(U(0.96, -0.58)), T(U(0.98, -0.42))], R[4], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.9 && Math.hypot(x - glowAt[0], y - glowAt[1]) > er + 1 });
     trace(L, [T(U(0.7, -0.88)), T(U(0.86, -0.74))], R[5], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.9 && Math.hypot(x - glowAt[0], y - glowAt[1]) > er + 1 });
     // in the air a drip hangs from its underside
-    if (air) stamp(L, ['dd', 'dd', 'D.', 'D.'], { d: R[2], D: R[3] }, T([w * 0.18, low - 0.6]), [0, 0]);
+    if (air) stamp(L, ['dd', 'dd', 'D.', 'D.'], { d: R[2], D: R[3] }, T([w * 0.18, low - 3.6]), [0, 0]);   // it ends on the feet's line: no tick of it through the floor
     // a sheen on the gel where the light falls
     if (res.peak) stamp(L, ['.hh', 'hw.'], { h: R[5], w: R[4] }, res.peak, [1, 1], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1 && Math.hypot(x - glowAt[0], y - glowAt[1]) > er + 1 });
     despeckle(L, { keep: (c) => c === R[5] || c === R[4] || c === I[1] || c === R[0] });

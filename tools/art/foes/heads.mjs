@@ -192,15 +192,15 @@ function bloated(p) {
   // the head
   F.part((L) => {
     const cheek = 2.2 + pf * 2.2, jowl = 1.6 + pf * 1.4;
-    const pts = [[-10.4, -1], [-9.4, -6.6], [-5.8, -10.4], [0, -11.6], [5.4, -10.2], [8.8, -7], [10, -3.4], [10.8 + cheek * 0.3, -0.6], [10.6 + cheek * 0.8, 2.6], [9 + cheek * 0.9, 5.8 + jowl * 0.4], [5.2 + cheek * 0.3, 8.2 + jowl * 0.5], [0.4, 8.8 + jowl * 0.4], [-5.4, 7.4], [-9, 4]];
+    const pts = [[-10.4, -1], [-9.4, -6.6], [-5.8, -10.4], [0, -11.6], [5.4, -10.2], [8.8, -7], [10, -3.4], [10.8 + cheek * 0.3, -0.6], [10.6 + cheek * 0.8, 2.6], [9 + cheek * 0.9, 5.8 + jowl * 0.4], [7.6 + cheek * 0.65, 7.7 + jowl * 0.48], [5.2 + cheek * 0.3, 8.6 + jowl * 0.5], [0.4, 8.8 + jowl * 0.4], [-5.4, 7.4], [-9, 4]];
     const m = shape(L, pts.map(at));
     const res = model(L, m, R, { depth: 0.95, lo: 1, hi: 4, gamma: 1, rim: 1, rimW: 1.1, blur: 2, amb: 0.25 });
     // the cheek and the jowl: flat flesh a step down from the lit brow, the cheek under the eye bags, the jowl hanging
-    // under the jaw with its lower edge dark; they swell as it fills
+    // under the jaw with its lower edge dark, rounded where it meets the cheek; they swell as it fills
     const flat = (mm, c, bot) => { for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (mm.a(x, y) && m.a(x, y)) L.px(x, y, bot && !mm.a(x, y + 1) ? bot : c); };
     const ck = shape(L, [[2.2, -2.4], [8.4, -2.8], [9.6 + cheek * 0.5, -0.4], [9.8 + cheek * 0.8, 3.2], [8 + cheek * 0.6, 5.8 + jowl * 0.3], [4.4, 6.2], [1.6, 2.6]].map(at));
     flat(ck, R[2], null);
-    const jw = shape(L, [[-1.6, 6.6], [3, 6.4 + jowl * 0.2], [7.6 + cheek * 0.5, 6.2 + jowl * 0.4], [5.2 + cheek * 0.3, 8.2 + jowl * 0.5], [0.4, 8.8 + jowl * 0.4], [-3.4, 8]].map(at));
+    const jw = shape(L, [[-1.6, 6.6], [3, 6.4 + jowl * 0.2], [8.2 + cheek * 0.55, 6.2 + jowl * 0.4], [7.6 + cheek * 0.65, 7.7 + jowl * 0.48], [5.2 + cheek * 0.3, 8.6 + jowl * 0.5], [0.4, 8.8 + jowl * 0.4], [-3.4, 8]].map(at));
     flat(jw, R[2], R[1]);
     // the marbling: dark blotches under the skin on the shadowed side and over the crown
     for (const [x, y, g] of [[-7.4, 1.6, ['bb.', '.bb']], [-5, -6.6, ['.bb', 'bb.']], [-8.6, -3, ['b', 'b']]]) stamp(L, g, { b: R[2] }, at([x, y]), [0, 0], { only: (x2, y2) => m.a(x2, y2) && res.f.d(x2, y2) > 1.2 });
@@ -215,10 +215,10 @@ function bloated(p) {
     despeckle(L, { keep: (c) => c === R[1] });
     const face0 = Img.from(L);
     // the face turned three-quarters to him: the brow ridge lit over the sockets; each eye a puffed lid lit along its
-    // crest over a dark slit, a dark bag swollen under it; the near eye wide, the far one narrower beyond the bridge
+    // crest over a dark slit, a dark bag swollen under it and a step of shade under that; the near eye wide, the far one narrower beyond the bridge
     trace(L, [at([1.2, -8.6]), at([9.4, -8.2])], R[4], { only: on(m) });
-    stamp(L, ['.sss.', 'sLHHs', 'sKKKs', '.bbb.', '..bb.'], { s: R[2], L: R[3], H: R[4], K: INK, b: R[1] }, at([2.6, -7.8]), [2, 0], { only: on(m) });
-    stamp(L, ['sss', 'LHs', 'KKs', 'bb.'], { s: R[2], L: R[3], H: R[4], K: INK, b: R[1] }, at([7.2, -7.4]), [1, 0], { only: on(m) });
+    stamp(L, ['.sss.', 'sLHHs', 'sKKKs', '.bbb.', '.sbbs', '..ss.'], { s: R[2], L: R[3], H: R[4], K: INK, b: R[1] }, at([2.6, -7.8]), [2, 0], { only: on(m) });
+    stamp(L, ['sss', 'LHs', 'KKs', 'bb.', 'ss.'], { s: R[2], L: R[3], H: R[4], K: INK, b: R[1] }, at([7.2, -7.4]), [1, 0], { only: on(m) });
     // the nose: its bridge lit down from between the eyes to a broad flat tip standing two pixels proud of the cheek,
     // the nostril dark under it
     const nx = 10.4 + cheek * 0.3, nose = shape(L, [[nx - 1.4, -1.6], [nx + 1.4, -1.2], [nx + 2.6, 0.2], [nx + 2.2, 1.8], [nx - 1, 1.8]].map(at));

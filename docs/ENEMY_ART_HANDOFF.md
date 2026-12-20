@@ -1385,3 +1385,30 @@ kinds alone: every set-1 frame identical) and against 7d35ba3 (both sets and `sh
 reports 158 fighters, 474 sequences; `check_foe_nav` the same single failure as the base (mold plat). Live shots in the
 nine rooms above, desktop and phone-sized, report no console errors. Open: the spider's hanging frames still sit about
 44% inside its 18 x 22 body box (the legs spread wider than the box).
+
+Round 2: the animation critic approved the set; the art critic approved nine kinds and sent the spider's floor clips
+back. Answered in round 3, with no count, duration, box, event or release point changed:
+
+- Vault Spider, on the floor (walk, idleG, bite, hurtG, jump, land and the death's first reel): the carapace is a
+  dome 7 px tall before the abdomen, lit along its top, with two orange eyes of 2 px each on its front. The dome is drawn
+  over every leg's root, so the legs come out from under its lower edge; the front pairs rise up and out from its front
+  to knees above the line of the body; the near hind pairs go under the abdomen's flank, which hangs out over their
+  femurs. Nothing crosses the face. Raised in the bite, the first pair's femur leaves the dome under the eyes and the
+  second's its crown behind them, so the head shows in the V. Bite frame 2 lunges further (`cx` 9.4, the fangs 2.4 longer
+  through `reach`): the fang reaches x 19 against the wind-up's raised legs at 19, the palp 21, inside the box. The far
+  legs are 2 px thick where they leave the body. The spider's lone pixels (no same-colour neighbour across an edge) fall
+  from 25.9% to 23.2%; what is left is mostly the outline and shading of the one-pixel shins on the diagonal. The
+  hanging clips and the death roll (frames 1 to 5) are pixel-identical to round 2: on its back it keeps the approved
+  body (`spiderSupine`).
+- Gazing Ooze: a band a step lighter along its lit shoulder and a tone darker into the slumped skirt (idle 0: 136 px of
+  the mustard tone where there were 187); the lean grows about 2.7 px over the wind-up (0.55, 1, 1.45); in the air the
+  drip ends on the feet's line.
+- Bloated Head: a step of shade under each eye's bag; the jowl rounds where it meets the cheek.
+- Longcase Clock: the hands go out from the boss to ten and two over the eyes, the minute hand broad at its root.
+- Eagle Lectern, death: frame 0 rears with the wings half up (full on frame 1); the split's pieces fall on (`settle`)
+  until the floor stops each, so the upper pieces lie low through the hold.
+
+Commands that pass from this branch:
+
+    node tools/check_enemy_art.mjs claude/tender-wozniak-ihg1oh spider mold folio lectern caseclock armoire coil bonehound eyeooze spithead
+    node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom shot:bubble spider mold folio lectern caseclock armoire coil bonehound eyeooze spithead

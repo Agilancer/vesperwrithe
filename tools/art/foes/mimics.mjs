@@ -396,7 +396,8 @@ const KINDS = {
     // close by it cocks its head and stabs down with the beak
     A.peck = { hit: [2, 3], box: [4, -50, 18, 20], frames: [kf(6, { head: 30 }), kf(8, { head: 40, tilt: 4 }), kf(3, { peck: 1, tilt: -8 }), kf(4, { peck: 1.4, tilt: -10 }), kf(8, { peck: 0.4 })] };   // tilt < 0 leans it forward, onto its front paw
     A.hurt = { frames: [kf(3, { head: 40, wing: 0.6 }), kf(6, {})] };
-    A.death = { blink: 24, frames: [kf(4, { head: 50, wing: 1 }), kf(5, { head: 50, wing: 1, tilt: 20 }), kf(4, { head: 50, wing: 1, tilt: 20, split: 3 }), kf(26, { head: 50, wing: 1, tilt: 20, split: 8 })] };
+    // it rears with its wings half up, then full; it splits, and the upper pieces come down onto the floor to lie there
+    A.death = { blink: 24, frames: [kf(4, { head: 50, wing: 0.6 }), kf(5, { head: 50, wing: 1, tilt: 20 }), kf(4, { head: 50, wing: 1, tilt: 20, split: 3, settle: 8 }), kf(26, { head: 50, wing: 1, tilt: 20, split: 8, settle: 40 })] };
     return A; } },
   chandelier: { name: 'Chandelier', draw: chandelier, anims() {
     const A = {};

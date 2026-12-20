@@ -262,7 +262,7 @@ eyeooze.anims = {
 };
 // it rolls its eye onto him and kindles (the tell), looses the bolt (the heap kicks back), and settles
 // it leans three or four pixels in at him as it kindles, and kicks three back as the bolt goes
-for (let a = 0; a <= 2; a++) eyeooze.anims['attack' + a] = { loop: false, hit: 3, frames: [[6, { aim: a, glow: 0.3, lean: 0.9 }], [6, { aim: a, glow: 0.7, lean: 1.15 }], [6, { aim: a, glow: 1, lean: 1.35 }], [4, { aim: a, glow: 0.2, recoil: 1.7 }], [8, { aim: a, lean: 0.1 }]] };
+for (let a = 0; a <= 2; a++) eyeooze.anims['attack' + a] = { loop: false, hit: 3, frames: [[6, { aim: a, glow: 0.3, lean: 0.55 }], [6, { aim: a, glow: 0.7, lean: 1 }], [6, { aim: a, glow: 1, lean: 1.45 }], [4, { aim: a, glow: 0.2, recoil: 1.7 }], [8, { aim: a, lean: 0.1 }]] };
 
 // jump (crouch, rising, falling) and land: the goo sinks into itself, stretches tall as it leaves the floor (hoisted a
 // few pixels), and splats on landing. The cellar slime's are by size (jump0..2; its land0..2 already splat), like the rest of its frames.

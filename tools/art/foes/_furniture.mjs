@@ -246,14 +246,14 @@ export function lectern(p) {
     despeckle(L, { keep: (c) => c === GZ[4] || c === INK });
   }, { sep: INK });
   // broken, its pieces come to rest on the flags (none sinks through the floor)
-  done(F); if (p.split) shatter(F, ...X([0, -30]), 5, p.split, p.split * 1.3, 39, F.oy - 1); return F;
+  done(F); if (p.split) shatter(F, ...X([0, -30]), 5, p.split, p.split * 1.3 + (p.settle || 0), 39, F.oy - 1); return F;   // settle: the pieces fall on, the floor stopping each
 }
 
 // ------------------------------------------------------------------------------------------------ the Longcase Clock
 // A longcase in figured mahogany, turned a little toward him: a plinth on bracket feet with a fielded panel, the trunk
 // and its long door (glazed over the bob), the hood with brass-capped columns either side of the dial, a broken-arch
 // pediment with a brass finial; its shadowed side runs back to the left. The dial is the face: a silvered chapter ring
-// in a brass bezel, a painted moon in the arch over it, and the hands set at ten to two in a scowl, two eyes under them.
+// in a brass bezel, a painted moon in the arch over it, and the hands set at ten to two over the two eyes, in a scowl.
 // It hops on its feet; its door swings open and the pendulum comes out of it as a blade. p.door (0..1 open), p.pa (the
 // pendulum's swing, deg forward of hanging), p.tilt (the hop), p.lift, p.glow (the eyes; 0 shut), p.split
 export function clock(p) {
@@ -338,11 +338,14 @@ export function clock(p) {
     model(L, dl, PO, { depth: 0.5, lo: 3, hi: 5, blur: 0, amb: 0.5 });
     // the hour ticks: a short dark stroke at twelve, three, six and nine, in from the ring
     for (const [a, b] of [[[0, -59.2], [0, -58.2]], [[0, -51], [0, -50.2]], [[-4.2, -54.6], [-3.4, -54.6]], [[3.4, -54.6], [4.2, -54.6]]]) trace(L, [X(a), X(b)], PO[1], { only: (x, y) => dl.a(x, y) });
-    // the hands at ten to two: two brows drawn down over the eyes
-    for (const sx of [-1, 1]) { trace(L, [X([sx * 3.6, -57.8]), X([sx * 0.6, -55.8])], INK); trace(L, [X([sx * 3.2, -58.4]), X([sx * 1.2, -57.2])], INK); }
-    pin(L, X([-0.5, -55.4]), BZ[5], 1, 1);   // the hands' boss
-    if (p.glow ?? 1) { for (const sx of [-1, 1]) stamp(L, sx > 0 ? ['gE', 'gg'] : ['Eg', 'gg'], { g: GZ[2], E: GZ[4] }, X([sx * 2 - (sx > 0 ? 0 : 1), -56]), [0, 0]); }
-    else for (const sx of [-1, 1]) trace(L, [X([sx * 3, -55.4]), X([sx * 1.4, -55.4])], PO[1]);
+    // the hands at ten to two, out from the boss over the eyes: the long minute hand to ten, the short hour hand to two,
+    // so it is a clock before it is a face (and they scowl)
+    const hc = [0, -55.6];
+    trace(L, [X(hc), X([hc[0] - 3.9, hc[1] - 2.3])], INK); trace(L, [X(hc), X([hc[0] + 2.9, hc[1] - 1.7])], INK);
+    trace(L, [X([hc[0] - 0.6, hc[1] - 0.4]), X([hc[0] - 2.2, hc[1] - 1.3])], INK, { only: (x, y) => dl.a(x, y) });   // the minute hand's broad root
+    pin(L, X([-0.5, hc[1] + 0.2]), BZ[5], 1, 1);   // the hands' boss
+    if (p.glow ?? 1) { for (const sx of [-1, 1]) stamp(L, sx > 0 ? ['gE', 'gg'] : ['Eg', 'gg'], { g: GZ[2], E: GZ[4] }, X([sx * 2 - (sx > 0 ? 0 : 1), -54.2]), [0, 0]); }
+    else for (const sx of [-1, 1]) trace(L, [X([sx * 3, -53.6]), X([sx * 1.4, -53.6])], PO[1]);
     // the moon in the arch over the dial: a pale crescent, lit on its outer curve, on the hood's wood; the dial's brass
     // bezel runs between the two
     stamp(L, ['pP.', '.pP', '.pP', 'pP.'], { p: PO[3], P: PO[5] }, X([-0.6, -64]), [0, 0], { only: (x, y) => !bz.a(x, y) });
