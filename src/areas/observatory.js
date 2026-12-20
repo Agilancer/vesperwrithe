@@ -109,7 +109,7 @@ const ROOM = {
     K.ent('chest', 4, 16, { item: 'gold', id: r.id, far: true });   // on the gallery: come down to from the instrument gallery
     K.foe('rimescholar', 30, 48).foe('astrologer', 40, 48).foe('gazehead', 40, 22);
     r.calm = [[54, 27, 78, 48], [1, 27, 18, 48], [1, 2, 30, 16]];   // the cold stair's door; the hoist lodge's; the gallery under the trap
-    r.scen = { type: 'ward', title: 'THE CONJUNCTION', text: 'THE SEER\'S HOST WANTS THE GLOBE OF THE HEAVENS BROKEN, AND THE STARS WITH IT. KEEP THEM OFF IT.', note: 'KEEP THE GLOBE', won: 'THE GLOBE IS KEPT', lost: 'THE GLOBE IS BROKEN',
+    r.scen = { type: 'ward', title: 'THE CONJUNCTION', text: 'THE SEER\'S HOST WANTS THE GLOBE OF THE HEAVENS BROKEN. KEEP THEM OFF IT.', note: 'KEEP THE GLOBE', won: 'THE GLOBE IS KEPT', lost: 'THE GLOBE IS BROKEN',
       keep: { x: P(38, 48)[0], y: 48 * TILE, ref: 'large/lg_atlas', hp: 14 },
       waves: [[at('rimescholar', 18, 48), at('harpy', 56, 30)], [at('astrologer', 20, 48), at('rimescholar', 58, 45), at('harpy', 24, 30)], [at('rimescholar', 56, 45), at('harpy', 30, 28)]] };   // from both sides of the hall; the last the smallest
     none(r);
@@ -153,7 +153,7 @@ const ROOM = {
   // stopped, in the hall under the setting floor. From the wayring's door, up the steps of the clock-setters' dais and
   // the long flight from it to the setting floor (the font's door at its east end); on the floor, up the steps of the
   // sighting plinth and back east from it to the transit room's trap. Over the hall's west end the atlas library's
-  // balcony. A glacier knight on the dais, the first.
+  // balcony. A glacier knight on the dais, the first; under the vault over the balcony the ice wraiths again.
   observatory_7n(r, K) {
     F(K, 'ob_slate', 'ob_vault', 'ob_bear'); K.air(1, 2, 38, 47);
     K.solid(1, 44, 4, 47).down(5, 44, 4, 47);   // the clock-setters' dais, its steps
@@ -167,7 +167,8 @@ const ROOM = {
       .prop('sf_noon', 15, 19).prop('sw_sight', 34, 15);
     K.candles(48, 12, 34); K.candles(23, 25); K.candles(23, 4);
     K.foe('glacialknight', 4, 44);   // on the clock-setters' dais, alone: the first
-    K.foe('rimescholar', 10, 48).foe('rimescholar', 14, 48).foe('rimescholar', 18, 48).foe('illusionist', 18, 23).foe('illusionist', 20, 23);   // the room's count, laid clear of its ways in: the hall's west end; midway along the setting floor
+    K.foe('rimescholar', 12, 48).foe('rimescholar', 17, 48);   // the hall's west end
+    K.foe('icewraith', 4, 6).foe('icewraith', 8, 9).foe('gazehead', 6, 3);   // the wraiths met again, under the vault over the balcony, a cyclops head with them
     r.debut = 'glacialknight';
     r.calm = [[1, 30, 16, 47], [22, 27, 38, 48], [1, 13, 7, 23], [22, 13, 38, 23], [20, 2, 36, 10]];   // the knight; the wayring's door; the library's; the font's; the trap
     none(r);
@@ -204,7 +205,8 @@ const ROOM = {
   },
   // The Observing Chair's Rack: the shaft the great observing chair rode up and down on its toothed rail to follow the
   // telescope, under the dome's open shutter; fallen into from the dome track, its slung seats break the fall. At its foot
-  // the chair itself, the watch room's door and the trap into the instrument gallery. A star wisp in the shaft, the first.
+  // the chair itself, the watch room's door and the trap into the instrument gallery. A star wisp in the shaft, the first;
+  // by the chair's rail the falcons again.
   observatory_7k(r, K) {
     F(K, 'ob_slate', 'ob_vault', 'ob_oak', OAK); K.air(1, 2, 38, 47);
     K.plat(20, 27, 16, 'obp_sling').plat(28, 34, 32, 'obp_sling');   // the slung seats
@@ -213,21 +215,22 @@ const ROOM = {
     K.prop('large/lg_chair', 31, 48).prop('sw_mantle', 6, 42).prop('sf_foot', 22, 48).prop('extras/ex_rib', 12, 2).prop('sx_flakes', 26, 48);
     K.candles(48, 4);
     K.foe('starwisp', 8, 30);   // in the shaft, alone: the first
-    K.foe('gazehead', 30, 24).foe('witch', 32, 40);
+    K.foe('falcon', 33, 27).foe('falcon', 37, 30).foe('gazehead', 30, 24);   // the falcons met again, on the chair's rail, a cyclops head by them
+    K.foe('gazehead', 32, 40).foe('gazehead', 26, 30);   // in the shaft, out of sight of the trap and the door
     r.debut = 'starwisp';
     r.calm = [[1, 20, 16, 40], [16, 0, 32, 17], [1, 27, 9, 48], [10, 40, 24, 48]];   // under the track's trap; the watch room's door; the gallery's trap
     none(r);
   },
   // The Watch Room: where the observers warmed themselves between watches, the stove and the kettle on its brazier long
   // cold, the window seat; off its west end, behind a ledge only the Spire Leap or the Bat Wing reaches, a secret. The
-  // first time, the frost comes in with the dark: kindle the watch fires.
+  // first time, the frost comes in with the dark: kindle the watch fires. Under the vault the star wisps again.
   observatory_7q(r, K) {
     F(K, 'ob_split_deck', 'ob_ice_oak', 'ob_oak', OAK); K.air(1, 2, 38, 22);
     K.plat(16, 24, 18, 'obp_seat');   // the window seat
     K.wall('ob_oak', 0, 0, 39, 24, 0.7).wall('ob_bloom', 15, 5, 25, 14, 0.6);
     K.prop('sf_stove', 6, 23).prop('sf_kettle', 28, 23).prop('sf_ash', 13, 23).prop('sf_chair', 32, 23).prop('sw_mantle', 34, 15).prop('sf_upset', 22, 23);
     K.ent('brazier', 10, 23, { kindle: true }).ent('brazier', 20, 18, { kindle: true }).ent('brazier', 30, 23, { kindle: true });
-    K.foe('illusionist', 19.5, 23).foe('gazehead', 20, 6).foe('gazehead', 23, 10);
+    K.foe('illusionist', 19.5, 23).foe('starwisp', 17, 5).foe('starwisp', 22, 4);   // midway between the doors; the wisps met again, under the vault over the seat
     r.calm = [[1, 2, 14, 23], [23, 2, 38, 23]];   // the secret's door; the rack's
     r.scen = { type: 'kindle', title: 'THE WATCH FIRES', text: 'THE WATCH FIRES ARE COLD, AND THE DARK COMES IN WITH THE FROST. KINDLE EVERY BRAZIER.', note: 'KINDLE THE WATCH FIRES', won: 'THE WATCH FIRES BURN',
       pool: ['rimescholar', 'screecher', 'witch'], max: 3, every: 120 };
@@ -254,7 +257,8 @@ const ROOM = {
   },
   // The Computing Room: the human computers' long desks in two tiers under the ephemerides pinned along the walls, the
   // last calculation left under the snow; the stair up to the upper desks over the record press. In its floor the old
-  // stair well into the optics store, only fallen through. A stormcaller among the desks, the first.
+  // stair well into the optics store, only fallen through. A stormcaller among the desks, the first; at the stair's foot
+  // the rime archers again.
   observatory_7h(r, K) {
     F(K, 'ob_split_deck', 'ob_ice_oak', 'ob_papers', OAK); K.air(1, 2, 78, 47);
     K.solid(60, 30, 78, 47); K.up(42, 47, 18);   // the record press, and the stair up to the upper desks on it
@@ -265,7 +269,8 @@ const ROOM = {
     K.candles(48, 20, 52); K.candles(30, 62, 76);
     K.ent('chest', 76, 30, { item: 'gold', id: r.id });
     K.foe('stormcaller', 70, 30);   // among the upper desks, alone: the first
-    K.foe('augur', 20, 48).foe('folio', 32, 28).foe('astrologer', 36, 48);
+    K.foe('frostarcher', 37, 48).foe('frostarcher', 40, 48).foe('augur', 34, 48);   // the archers met again, at the stair's foot, a crow augur with them
+    K.foe('augur', 20, 48).foe('augur', 27, 48).foe('augur', 30, 48).foe('augur', 46, 48).foe('augur', 50, 48).foe('augur', 56, 48);   // along the lower desks
     r.debut = 'stormcaller';
     r.calm = [[58, 18, 78, 30], [1, 27, 18, 48], [22, 27, 36, 48]];   // the stormcaller's desks; the cold stair's door; the trap
     none(r);
@@ -286,18 +291,19 @@ const ROOM = {
     none(r);
   },
   // The Ice Grotto: the lost room under the fall, where the cistern's water came through the vault and froze round the
-  // ribs of the old room; a stair of ice blocks up the west wall and back over itself to the hole in the vault, the
-  // frozen pool at the fall's foot over it. A crystal spider in the vault, the first.
+  // ribs of the old room: the blocks the ice broke into, piled against the west wall (the rime wolves' den, met again),
+  // and the stair of ice from the mill's door up across the room to the hole in the vault, the frozen pool at the fall's
+  // foot over it. A crystal spider in the vault over the stair, the first.
   observatory_7p(r, K) {
     F(K, 'ob_crush', 'ob_vault', 'ob_pack', ICE); K.air(1, 2, 38, 22);
-    K.solid(1, 15, 4, 22).down(5, 15, 8, 22);   // the ice blocks up the west wall
-    K.up(2, 14, 13); lip(K, 11, 14, 1);   // back east to the hole in the vault
+    K.solid(1, 15, 4, 22).down(5, 15, 8, 22);   // the ice blocks against the west wall, the steps down from them
+    K.down(13, 2, 21); lip(K, 11, 13, -1);   // the stair of ice from the floor by the mill's door up west to the hole in the vault
     K.wall('ob_pack', 0, 0, 39, 24, 0.7).band('par_grotto', 14, 38, 23, { dim: 0.42 });
-    K.prop('sf_needle', 32, 23).prop('sx_cake', 24, 23).prop('extras/ex_thaw', 28, 10).prop('sf_urn', 20, 23).prop('extras/ex_fern', 8, 6);
+    K.prop('sf_needle', 21, 23).prop('sx_cake', 25, 23).prop('extras/ex_thaw', 28, 10).prop('sf_urn', 17, 23).prop('extras/ex_fern', 8, 6);
     K.candles(23, 26);
-    K.ent('chest', 29, 23, { item: 'gold', id: r.id });
-    K.foe('crystalspider', 26, 2);   // in the vault, alone: the first
-    K.foe('illusionist', 18, 23);
+    K.ent('chest', 28, 23, { item: 'gold', id: r.id });
+    K.foe('crystalspider', 26, 2);   // in the vault over the stair, alone: the first
+    K.foe('rimewolf', 2, 15).foe('rimewolf', 4, 15).foe('illusionist', 18, 23);   // the wolves met again, on the blocks; an illusionist on the floor
     r.debut = 'crystalspider';
     r.calm = [[22, 2, 38, 23], [6, 2, 20, 12]];   // the mill's door; under the hole
     none(r);
@@ -305,7 +311,8 @@ const ROOM = {
   // SET PIECE. The Frozen Fall: where the cistern burst and its water fell four storeys down the old light well and froze
   // as it fell, the shafts of ice the height of it and the shelves of ice it threw off; fallen into through the
   // cistern's cracked floor, and from its foot only seen. At its foot the frozen pool, the pier well's door and the
-  // grotto's hole in the ice. A purse on the high shelf, seen from the pool, reached only by the fall.
+  // grotto's hole in the ice. A purse on the high shelf, seen from the pool, reached only by the fall, the crystal spiders
+  // hanging over it.
   observatory_7l(r, K) {
     F(K, 'ob_bubbles', 'ob_vault', 'ob_cataract', ICE); K.air(1, 2, 38, 97);
     K.plat(1, 9, 30, 'obp_shelf').plat(30, 38, 54, 'obp_shelf').plat(1, 8, 76, 'obp_shelf');   // the shelves the fall threw off
@@ -316,14 +323,15 @@ const ROOM = {
     K.candles(98, 6);
     K.ent('chest', 4, 30, { item: 'gold', id: r.id, far: true });   // on the high shelf: reached only by the fall
     K.foe('sleetsprite', 14, 60);   // in the fall, alone: the first
-    K.foe('witch', 30, 40).foe('screecher', 30, 70).foe('gazehead', 30, 24);
+    K.foe('crystalspider', 3, 2).foe('crystalspider', 7, 2).foe('witch', 8, 25);   // the spiders met again, in the vault over the purse, a witch by them
+    K.foe('witch', 30, 40).foe('gazehead', 30, 70).foe('gazehead', 30, 24).foe('gazehead', 31, 50).foe('gazehead', 7, 71).foe('gazehead', 4, 72);   // down the fall
     r.debut = 'sleetsprite';
     r.calm = [[4, 50, 26, 70], [1, 80, 38, 98], [20, 2, 36, 20]];   // the pool (the pier well's door, the grotto's hole); under the cracked floor
     none(r);
   },
   // The Cistern: the observatory's water tank under the roof, half drunk by the frost, the deep water still standing in
   // the tank behind its rim (the Tidebreath dives it for the chest on its floor); where the tank burst, the floor cracked
-  // over the fall (the Grave Dive breaks it). A shardling on its floor, the first.
+  // over the fall (the Grave Dive breaks it). A shardling on its rim, the first; over the tank the sleet sprites again.
   observatory_7r(r, K) {
     F(K, 'ob_slate', 'ob_vault', 'ob_wedge'); K.air(1, 2, 38, 22);
     K.solid(10, 16, 12, 22).down(13, 16, 7, 22);   // the tank's rim, its steps
@@ -333,7 +341,7 @@ const ROOM = {
     K.candles(23, 24); K.candles(16, 14);
     K.ent('chest', 6, 23, { item: 'arms', id: r.id });   // on the tank's floor
     K.foe('shardling', 10, 16);   // on the tank's rim, alone: the first
-    K.foe('icewraith', 6, 8).foe('screecher', 12, 6);
+    K.foe('icewraith', 6, 8).foe('sleetsprite', 3, 5).foe('sleetsprite', 8, 4);   // the sprites met again, over the tank, an ice wraith with them
     r.debut = 'shardling';
     r.calm = [[16, 2, 38, 23]];   // the library's door
     AFTER[r.id] = () => cracked(r, 26);
@@ -341,7 +349,7 @@ const ROOM = {
   },
   // The Well Stair: the observatory's old light well, its stair up the walls in three long flights, each the width of the
   // well, turning on its east wall and its west, from the frozen pool's door to the atlas library's trap; the water clock
-  // frozen at its foot. A frost moth in the well, the first.
+  // frozen at its foot. A frost moth in the well, the first; at the foot the shardlings again.
   observatory_7i(r, K) {
     F(K, 'ob_powder', 'ob_vault', 'ob_glaze', ICE); K.air(1, 2, 38, 72);
     K.up(10, 72, 25); deck(r, K, 30, 38, 48, 'obp_gallery_ice');   // from the pool's door up east to the landing on the east wall
@@ -352,7 +360,8 @@ const ROOM = {
       .prop('extras/ex_crust', 14, 44).prop('sx_cake', 32, 73);
     K.candles(73, 6, 34); K.candles(48, 31); K.candles(23, 3);
     K.foe('frostmoth', 20, 36);   // in the well, alone: the first
-    K.foe('rimescholar', 24, 73).foe('rimescholar', 29, 73).foe('rimescholar', 34, 73).foe('witch', 10, 50).foe('witch', 32, 58);   // under the first flight; in the well
+    K.foe('shardling', 33, 73).foe('shardling', 36, 73).foe('rimescholar', 29, 73);   // the shardlings met again, under the first flight, a rime scholar with them
+    K.foe('rimescholar', 24, 73).foe('rimescholar', 35, 48);   // by the water clock; on the landing
     r.debut = 'frostmoth';
     r.calm = [[10, 26, 30, 46], [1, 58, 16, 73], [14, 2, 28, 10], [29, 38, 38, 48], [1, 14, 8, 23]];   // the moth; the pool's door; the trap; the turns
     none(r);
@@ -360,7 +369,7 @@ const ROOM = {
   // The Atlas Library: the star atlases in their presses, frozen into blocks, the great globe in its horizon ring on the
   // reading floor; from the pier well's trap the one long stair up the shelves to the reading floor, between the star
   // time door and the cistern's. The first time, a ward burns on the reading lights: put them out. A mad astronomer
-  // among the atlas presses under it, the first.
+  // among the atlas presses under it, the first; under the vault over the reading floor the frost moths again.
   observatory_7m(r, K) {
     F(K, 'ob_split_deck', 'ob_ice_oak', 'ob_oak', OAK); K.air(1, 2, 38, 47);
     K.down(5, 23, 25); deck(r, K, 1, 38, 23, 'obp_folio');   // the long stair up the shelves to the reading floor
@@ -368,7 +377,8 @@ const ROOM = {
     K.prop('bgobj/obb_sphere', 16, 23, { dim: 0.14 }).prop('sf_atlas', 30, 23).prop('sf_rolls', 9, 48).prop('sw_plan', 34, 40).prop('sx_folio', 24, 48).prop('sf_ink', 26, 23);
     K.candles(23, 10, 24); K.candles(48, 4, 20);
     K.foe('astronomer', 3, 48);   // by the atlas presses, alone: the first
-    K.foe('rimescholar', 37, 48).foe('rimescholar', 38, 48).foe('illusionist', 19, 23).foe('illusionist', 20, 23);   // the presses' far end; the reading floor, midway between its doors
+    K.foe('illusionist', 38, 48).foe('illusionist', 19.5, 23);   // the presses' far end; the reading floor, midway between its doors
+    K.foe('frostmoth', 17, 6).foe('frostmoth', 23, 8);   // the moths met again, under the vault over the reading floor
     r.debut = 'astronomer';
     r.calm = [[1, 13, 38, 23], [8, 27, 34, 48]];   // the reading floor (the cistern's door, star time's); the well's trap
     r.scen = { type: 'snuff', title: 'THE READING LIGHTS', text: 'A WARD BURNS ON THE LIBRARY\'S READING LIGHTS. PUT OUT EVERY ONE.', won: 'THE LIBRARY IS DARK',
