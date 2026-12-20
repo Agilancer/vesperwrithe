@@ -1,4 +1,4 @@
-import { paintStairs } from './stairart.js';
+import { paintStairs, ownTreads } from './stairart.js';
 import { masonry, supports, lining } from './craft.js';
 import { prepared, furnish } from './landmarks.js';
 // Designed rooms painted from an area's own art library (assets/<area>/<group>/<key>.png + manifest.json, painted by
@@ -100,7 +100,10 @@ export function composeKit(r, canvasFor) {
   for (const b of r.bars || []) if (b.kind === 'fake' && !gate(b.needs)) for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) locked.add(y * W + x);
   const broken = r.crack && save && save.broken && save.broken[r.id];
   const S = (x, y) => { if (x < 0 || x >= W) return true; if (y < 0) return r.g[x] === T.SOLID; if (y >= H) return true; const i = y * W + x, m = r.bm[i]; if (m === 2) return locked.has(i); if (m === 1 || m === 3) return false; if (m === 4 && broken) return false; return r.g[i] === T.SOLID; };
-  const slope = (x, y) => x >= 0 && x < W && y >= 0 && y < H && (r.g[y * W + x] === T.UP || r.g[y * W + x] === T.DOWN), Sx = (x, y) => S(x, y) || slope(x, y);
+  const slope = (x, y) => x >= 0 && x < W && y >= 0 && y < H && (r.g[y * W + x] === T.UP || r.g[y * W + x] === T.DOWN);
+  // the foot of an open flight (its next step has no masonry under it) stands ON the floor: the tile under it is floor
+  const foot = (x, y) => { if (!slope(x, y) || !S(x, y + 1)) return false; const d = r.g[y * W + x] === T.UP ? 1 : -1; return !S(x + d, y) && !slope(x + d, y); };
+  const Sx = (x, y) => S(x, y) || (slope(x, y) && !foot(x, y));
   const sk = r.skin || {}, depth = sk.depth ?? 2;
   const fillIm = sk.fill && dimmed('surfaces/' + sk.fill, area, sk.fillDim || 0), floorIm = sk.floor && pic('surfaces/' + sk.floor, area), ceilIm = sk.ceil && pic('surfaces/' + sk.ceil, area);
   const props = kitProps(r);
@@ -109,6 +112,7 @@ export function composeKit(r, canvasFor) {
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
   const hasBandFire = r.bands?.some(q => bandFires[q.k]);
   const put = putProp;
+  let stairSrc = null;
   for (let sx = 0; sx < pw; sx += 1024) {
     const sw = Math.min(1024, pw - sx), bc = canvasFor(sw, ph), tc = canvasFor(sw, ph), b = bc.getContext('2d'), t = tc.getContext('2d');
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false; b.clearRect(0, 0, sw, ph); t.clearRect(0, 0, sw, ph);
@@ -137,7 +141,7 @@ export function composeKit(r, canvasFor) {
     if (!relief) furnish(above, r, sx);
     for (const f of own) if (f.layer !== 'front' && f.layer !== 'over') draw(above, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
     if (relief) furnish(above, r, sx, 1);
-    for (const q of r.poles || []) { const pc = q.c || POLE; pc.forEach((c, k) => { above.fillStyle = c; above.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { above.fillStyle = pc[3]; above.fillRect(q.x - 1 - sx, y, pc.length + 1, 2); } }   // scaffold standards, lashed
+    for (const q of r.poles || []) { if ((r.stairLands || []).some(([a, c, y]) => q.y0 === y * TILE + 6 && q.x >= a * TILE - 2 && q.x <= (c + 1) * TILE + 2)) continue; const pc = q.c || POLE; pc.forEach((c, k) => { above.fillStyle = c; above.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { above.fillStyle = pc[3]; above.fillRect(q.x - 1 - sx, y, pc.length + 1, 2); } }   // scaffold standards, lashed
     for (const p of props) if ((p.layer || p.m.layer || 'back') !== 'front' && p.layer !== 'mid') {
       put(above, p, sx);
       if (propFires[p.ref.split(':').pop()]) above = t;
@@ -159,7 +163,7 @@ export function composeKit(r, canvasFor) {
         if (s) draw(t, at, 'eS', X, Y); if (w) draw(t, at, 'eW', X, Y); if (e) draw(t, at, 'eE', X, Y);
         if (!r.ownTreads) { if (n && w) draw(t, at, 'cNW', X, Y); if (n && e) draw(t, at, 'cNE', X, Y); } if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
       } else if (g === T.UP || g === T.DOWN) { r.treads = 4;   // the flight's treads and string, its landings and what carries them: paintStairs (src/stairart.js), below
-        if (!r.ownTreads && has('up')) draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); }
+        if (!ownTreads(r) && has('up')) draw(t, at, g === T.UP ? 'up' : 'dn', X, Y); }
     }
     // ---- the ledges: each run one of the library's kinds
     for (let y = 0; y < H; y++) for (let x = cx0 - 1; x <= cx1; x++) {
@@ -171,7 +175,7 @@ export function composeKit(r, canvasFor) {
         if (m.chain && (i === 0 || i === n - 1) && has('qchain')) { for (let yy = y - 1; yy >= 0; yy--) { if (r.g[yy * W + x] === T.SOLID) break; draw(t, at, 'qchain', X + (i ? 10 : 2), yy * TILE); } } }
       else if (has('pm')) { const l = i > 0, rr = i < n - 1; draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); }
     }
-    paintStairs(t, b, r, sx, sw, S, !!r.ownTreads);
+    paintStairs(t, b, r, sx, sw, S, ownTreads(r), stairSrc || (stairSrc = stairSource(r, sk, area, A, has, props)));
     masonry(t,r,sx);
     for (const p of props) if (p.layer === 'mid') put(t, p, sx);   // a piece that stands on the masonry, in front of it (a rail, a cap)
     for (const f of own) if (f.layer === 'over') draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);
@@ -186,6 +190,23 @@ export function composeKit(r, canvasFor) {
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
   return out;
+}
+
+// what the stair painter (src/stairart.js) needs to know of a room: the tileset's tread frame and the room's masonry and
+// timber to take its tones from; the boxes of the pieces, doors and set pieces its spandrels and posts must keep off;
+// the bands of architecture on the wall its rails stop at
+function stairSource(r, sk, area, A, has, props) {
+  const timberKey = (k) => k && /plank|board|deck|joist|loft|bunk|parquet|scaffold|hull|gangway|staging|beam/.test(k);
+  const avoid = [], bands = [];
+  for (const p of props) { if (propLayer(p) === 'front') continue; const [x0, y0] = propAt(p); avoid.push([x0, y0, x0 + p.m.w, y0 + p.m.h]); }
+  for (const d of r.doors || []) avoid.push([d.x - 4, d.y - 12, d.x + d.w + 4, d.y + d.h]);
+  for (const f of r.feats || []) { const fr = f.atlas && ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]; if (fr) avoid.push([f.x - fr.ox, f.y - fr.oy, f.x - fr.ox + fr.w, f.y - fr.oy + fr.h]); }
+  // only a band hung under the vault (a truss, a frieze) stands in a rail's way; one standing on the wall does not
+  for (const q of r.bands || []) { const im = dimmed('parallax/' + q.k, area, q.dim ?? 0.4); if (!im) continue; const y0 = q.y * TILE - im.height, row = Math.floor(y0 / TILE) - 1;
+    let hung = false; for (let x = q.x0; x <= q.x1 && !hung; x += 2) if (row < 0 || r.g[row * r.w + x] === T.SOLID) hung = true;
+    if (hung) bands.push([q.x0 * TILE, y0, (q.x1 + 1) * TILE, q.y * TILE]); }
+  return { tread: has('up') && A.img ? [A.img, A.frames.up.x, A.frames.up.y, A.frames.up.w, A.frames.up.h] : null, fill: sk.fill && pic('surfaces/' + sk.fill, area),
+    wood: (timberKey(sk.floor) && pic('surfaces/' + sk.floor, area)) || (timberKey(sk.plat) && pic('plats/' + sk.plat, area)) || null, avoid, bands };
 }
 
 // what lies behind a designed room: the night, then its layers far to near. A layer's foot stands L.y px over the foot of
