@@ -57,7 +57,7 @@ function skull(F, o) {
   const fire = o.fire || 0;
   // the mouth: the dark between the teeth (or the fire swelling in it), laid first so the teeth go over it
   if ((o.jaw || 0) > 3) F.part((L) => {
-    const m = shape(L, [at(HINGE), at([4.8, 2.4]), at([4.8, 3.2]), jt([4.6, 3.0]), jt([4.4, 2.4])], false), f0 = at([4.6, 2.8]);
+    const up = at([4.7, 3.1]), dn = jt([4.5, 2.6]), m = shape(L, [at(HINGE), at([4.8, 2.4]), at([4.8, 3.2]), jt([4.6, 3.0]), jt([4.4, 2.4])], false), f0 = [(up[0] + dn[0]) / 2, (up[1] + dn[1]) / 2];   // the fire sits in the gape, between the two rows of teeth
     for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (m.a(x, y)) { const d = Math.hypot(x - f0[0], y - f0[1]); L.px(x, y, !fire ? M[0] : d < fire * 1.3 ? FL[4] : d < fire * 2.4 ? FL[3] : d < fire * 3.4 ? FL[2] : FL[1]); }
   });
   F.part((L) => {
@@ -72,17 +72,20 @@ function skull(F, o) {
     set(L, hot > 1 ? SOCK.nH : hot ? SOCK.nK : SOCK.n, pal, at([-1.0, -0.5]), { q: qn, flip: o.flip, only: on });
     set(L, hot > 1 ? SOCK.fH : hot ? SOCK.fK : SOCK.f, pal, at([2.8, -0.8]), { q: qn, flip: o.flip, only: on });
     trace(L, [at([1.2, 0.4]), at([1.2, 1.4])], M[0], { only: on });
-    trace(L, [at([2.6, 1.0]), at([4.6, 0.7])], lit ? FL[3] : B[5], { only: (x, y) => on(x, y) && res.f.d(x, y) > 0.6 && L.get(x, y) !== M[0] });
+    trace(L, [at([2.6, 1.0]), at([4.6, 0.7])], B[5], { only: (x, y) => on(x, y) && res.f.d(x, y) > 0.6 && L.get(x, y) !== M[0] });
     set(L, ['tntnt', 'nnnnn'], pal, at([2.4, 2.2]), { q: qn, flip: o.flip, only: on });
+    if (lit) trace(L, [at([3.2, 3.1]), at([5.1, 2.6])], FL[3], { only: (x, y) => on(x, y) && L.get(x, y) !== pal.t });   // the fire's light under the teeth, along the lower cheek
     if (o.crack) { trace(L, [at([-0.6, -5.6]), at([-1.2, -3.8]), at([-0.2, -2.8])], B[1], { only: on }); }
     despeckle(L, { keep });
   }, { sep: INK });
   // the fire: a tongue swelling out between the teeth; let go, a gout ahead of the face
   if (fire > 1 || o.gout) F.part((L) => {
-    const len = o.gout ? 9.5 : 1.2 + fire * 1.1, a = at([4.4, 2.6]), b = at([4.4 + len * 0.5, 2.2 - (o.gout ? 0.6 : 0.4)]), c = at([4.4 + len, 2.4 - (o.gout ? 0 : 1)]);
+    // it leaves from the gape: from between the upper teeth and the dropped jaw's, out along the way the face looks
+    const up = at([4.6, 3.1]), dn = jt([4.4, 2.6]), g0 = [(up[0] + dn[0]) / 2, (up[1] + dn[1]) / 2], off = [g0[0] - at([4.4, 2.6])[0], g0[1] - at([4.4, 2.6])[1]], sh = (q) => [q[0] + off[0], q[1] + off[1]];
+    const len = o.gout ? 9.5 : 1.2 + fire * 1.1, a = g0, b = sh(at([4.4 + len * 0.5, 2.5 - (o.gout ? 0.5 : 0.2)])), c = sh(at([4.4 + len, 2.6 - (o.gout ? 0 : 0.6)]));
     const m = shape(L, taper([[a[0], a[1], o.gout ? 1.5 : 0.9 + fire * 0.25], [b[0], b[1], o.gout ? 2.6 : 0.8 + fire * 0.3], [c[0], c[1], 0.4]], 4), false);
     for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (m.a(x, y)) { const e = !m.a(x, y - 1) || !m.a(x, y + 1) || !m.a(x + s, y); L.px(x, y, e ? FL[2] : m.a(x, y - 2) && m.a(x, y + 2) ? FL[4] : FL[3]); }
-    if (o.gout) for (const [dx, dy] of [[len + 2, 0.4], [len - 1, -2.6]]) { const q = R0(at([4.4 + dx, 2.4 + dy])); L.rect(q[0], q[1], 2, 1, FL[3]); L.px(q[0] + (s > 0 ? 0 : 1), q[1] + 1, FL[2]); }
+    if (o.gout) for (const [dx, dy] of [[len + 2, 0.4], [len - 1, -2.6]]) { const q = R0(sh(at([4.4 + dx, 2.4 + dy]))); L.rect(q[0], q[1], 2, 1, FL[3]); L.px(q[0] + (s > 0 ? 0 : 1), q[1] + 1, FL[2]); }
   });
 }
 

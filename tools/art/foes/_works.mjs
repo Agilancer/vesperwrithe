@@ -127,7 +127,8 @@ export function furnaceFrame(p) {
 // Pose: h (the carriage's clearance), el (the barrel's elevation, deg), kick (the barrel run back in its cradle, px),
 // gait (0..3), flash, fuse (0 smouldering .. 2 flaring), smoke, splay (the legs gone out), jolt (the carriage thrown
 // back, px), dead
-const BLEG = [{ hip: 6, foot: 18.4, far: false }, { hip: -6, foot: -18.4, far: false }, { hip: 3, foot: 11.6, far: true }, { hip: -3, foot: -11.6, far: true }];
+// its feet stand well outside its knees (the shins rake out like a crab's, not down like a table's)
+const BLEG = [{ hip: 6, foot: 20, far: false }, { hip: -6, foot: -20, far: false }, { hip: 3, foot: 14.4, far: true }, { hip: -3, foot: -14.4, far: true }];
 const BSWING = [1, 3, 0, 2];   // the walk's frame each leg swings in: far front, near front... one leg a frame
 export function bombardFrame(p) {
   const Fr = new Frame(108, 84, 54, 66), T = (q) => Fr.P(q), h = p.h ?? 10, el = p.el ?? 40, kick = p.kick || 0, jolt = p.jolt || 0, dead = !!p.dead, sp = p.splay || 0;

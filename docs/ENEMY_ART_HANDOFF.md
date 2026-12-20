@@ -1511,7 +1511,7 @@ in round 2, with no count, duration, box, event or release point changed:
   tergites run 0.6 px further back over the link behind; at the steep headings (within 22.5 degrees of upright) every
   leg stands out from the belly and trails down the same way, the phase only drawing one of each pair in.
 - Bombard: its leg bones are 2 px longer, so at rest and on the walk the knees stand out past the deck and above it
-  (feet where they were).
+  (see round 3 for the stance).
 - Vault Drip: in the air (fall, jump 1 and 2) it is a whole drop, round underneath, clear of the floor's line (its
   outline had only been run round the top half).
 - Storm Eel, charge: its lights are dark at rest; through the charge they are dark, three lit from the head, all lit,
@@ -1527,6 +1527,18 @@ in round 2, with no count, duration, box, event or release point changed:
   leaves are flat plates (standing half open, lying out flat on the flags when open) and its last aim frame is half
   cranked back; the ember bat's attack glows in its open mouth, not in a cross on its brow; the wyrm's ribs are two
   pixels thick where they leave the vertebra.
+
+Round 2: the animation critic approved the set (and asked that the pillar's reused recovery frames stay: the idle's
+chatter is worth more than a smoke frame); the art critic approved all but the bombard at rest. Answered in round 3,
+again with no count, duration, box, event or release point changed:
+
+- Bombard: its feet stand 1.6 px (near) and 2.8 px (far) further out, and at rest and on the walk the carriage sits low
+  between its knees (clearance 7.6 where it was 10: the fire's squat at about half its depth), so each shin rakes out
+  to a foot about 6 px outside its knee (near) and 4 px (far) instead of dropping straight under it. The fire, the
+  hurt and the jump are keyed down by the same so nothing pops; the shot still leaves at 8, -26.
+- Skull Pillar, spit: the spitting skull's sockets stay kindled, not filled white (that was the pale patch over the
+  eye); the fire sits in the gape between the two rows of teeth and its tongue leaves from there; its light is on the
+  teeth and one line under them.
 
 Known open items: the centipede's bend is the game's (the links are where `body()` puts them); the pillar's cairn is a
 slight thing under three skulls; the pillar's spit recovery reuses a wind-up drawing for want of a frame name.

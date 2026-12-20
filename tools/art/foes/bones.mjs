@@ -967,10 +967,10 @@ KINDS.bonepillar = {
     const K = { glow: { t: 1, m: 1, b: 1 } }, back = (w, n) => (w === 't' ? [0, 0, -n] : [0, -n, -n]);
     const spit = (w) => ({ fire: 4, at: [9, w === 't' ? -45 : -30], frames: [
       kf(6, K), kf(6, { glow: { [w]: 1 }, jaw: { [w]: 1 }, tip: { [w]: 10 }, fire: { [w]: 1 }, sw: back(w, 1) }),
-      kf(6, { glow: { [w]: 2 }, jaw: { [w]: 2 }, tip: { [w]: 18 }, fire: { [w]: 2 }, sw: back(w, 2) }),
-      kf(6, { glow: { [w]: 2 }, jaw: { [w]: 3 }, tip: { [w]: 26 }, fire: { [w]: 3 }, sw: back(w, 3) }),
-      kf(4, { glow: { [w]: 2 }, jaw: { [w]: 3 }, tip: { [w]: -8 }, gout: w, sw: back(w, -3) }),
-      kf(8, { glow: { [w]: 2 }, jaw: { [w]: 2 }, tip: { [w]: 18 }, fire: { [w]: 2 }, sw: back(w, 2) }), kf(6, { jaw: { [w]: 1 } })] });
+      kf(6, { glow: { [w]: 1 }, jaw: { [w]: 2 }, tip: { [w]: 18 }, fire: { [w]: 2 }, sw: back(w, 2) }),
+      kf(6, { glow: { [w]: 1 }, jaw: { [w]: 3 }, tip: { [w]: 26 }, fire: { [w]: 3 }, sw: back(w, 3) }),
+      kf(4, { glow: { [w]: 1 }, jaw: { [w]: 3 }, tip: { [w]: -8 }, gout: w, sw: back(w, -3) }),
+      kf(8, { glow: { [w]: 1 }, jaw: { [w]: 2 }, tip: { [w]: 18 }, fire: { [w]: 2 }, sw: back(w, 2) }), kf(6, { jaw: { [w]: 1 } })] });
     A.spitTop = spit('t'); A.spitMid = spit('m');
     // a blow rocks the stack on its stake, the jaws gape and the sockets flare; then it stands kindled
     const H0 = { jaw: { t: 2, m: 2, b: 2 }, glow: { t: 2, m: 2, b: 2 }, sw: [-1, 1, -2], tip: { t: 14, m: -8, b: 6 } };

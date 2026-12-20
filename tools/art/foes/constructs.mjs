@@ -235,12 +235,13 @@ KINDS.bellauto = { draw: machine(90, 90, 45, 76, [
 // a ball that bounces once and bursts (tools/art/foes/_works.mjs, the second pass). It walks one leg a frame.
 const BDEAD = { h: 1.6, el: -9, splay: 5, dead: 1, smoke: 2 };
 KINDS.bombard = { draw: mach(bombardFrame), anims: () => ({
-  idle: { loop: true, frames: [f(16, { h: 10 }), f(16, { h: 9.4, fuse: 1 })] },
-  walk: { loop: true, frames: [0, 1, 2, 3].map((i) => f(6, { h: 10 + (i % 2) * 0.6, gait: i, el: 34 + (i % 2) * 2 }, { adv: 2.5 })) },
+  // at rest it sits low between its knees (the fire's squat at about half its depth), and it walks from that stance
+  idle: { loop: true, frames: [f(16, { h: 7.6 }), f(16, { h: 7, fuse: 1 })] },
+  walk: { loop: true, frames: [0, 1, 2, 3].map((i) => f(6, { h: 7.6 + (i % 2) * 0.6, gait: i, el: 34 + (i % 2) * 2 }, { adv: 2.5 })) },
   // it sinks on its knees and lays the barrel, the match flaring (the tell, held); the shot kicks the barrel back in
   // its cradle and drives the carriage down; it rides the recoil up again in two beats
-  fire: { loop: false, frames: [f(8, { h: 8, el: 48, fuse: 1 }), f(18, { h: 5, el: 55, fuse: 2 }), f(3, { h: 3.4, el: 55, kick: 3, flash: 1, jolt: 2, splay: 1.4 }, { ev: 'boom', pt: [8, -26] }), f(14, { h: 6, el: 52, kick: 1.4, smoke: 3, jolt: 1 }), f(8, { h: 10.6, el: 43, smoke: 1 })] },
-  hurt: { loop: false, frames: [f(3, { h: 7, el: 62, jolt: 3 }), f(8, { h: 10, el: 44, jolt: 1 })] },
+  fire: { loop: false, frames: [f(8, { h: 6.4, el: 48, fuse: 1 }), f(18, { h: 4.6, el: 55, fuse: 2 }), f(3, { h: 3.4, el: 55, kick: 3, flash: 1, jolt: 2, splay: 1.4 }, { ev: 'boom', pt: [8, -26] }), f(14, { h: 5.6, el: 52, kick: 1.4, smoke: 3, jolt: 1 }), f(8, { h: 8.4, el: 43, smoke: 1 })] },
+  hurt: { loop: false, frames: [f(3, { h: 5.6, el: 62, jolt: 3 }), f(8, { h: 8, el: 44, jolt: 1 })] },
   // the barrel is thrown up and its knees give; it lies on its carriage with its legs out and its muzzle on the flags
   death: { loop: false, frames: [f(4, { h: 6, el: 74, splay: 2, jolt: 2, fuse: 2 }, { ev: 'burst', pt: [0, -16] }), f(30, BDEAD), ...[0.3, 0.55, 0.8].map((d) => f(5, BDEAD, { o: { dissolve: d } }))] },
 }) };
@@ -383,7 +384,7 @@ const MAIR = {
   gearspider: [[{ h: 6, spread: 3, g: 0 }, { h: 14, spread: -4, g: 40, run: 1 }, { h: 12, spread: 4, g: 60, run: 1 }], [{ h: 6, spread: 4, g: 80 }, { h: 10 }]],
   furnace: [[{ squat: 3, hand: [14, -22], rock: -1 }, { bob: 2, gait: 1, hand: [12, -44], smoke: 1, rock: 1 }, { bob: 1, gait: 3, hand: [17, -34], rock: 2 }], [{ squat: 4, door: 1, hand: [16, -20], splay: 2, smoke: 2 }, { squat: 1, hand: [14, -25], smoke: 1 }]],
   bellauto: [[{ h: 7, splay: 3 }, { h: 22, splay: -2, sw: -1 }, { h: 18, splay: 1, sw: 1, clap: 1 }], [{ h: 7, splay: 3, clap: 1.4 }, { h: 11, splay: 1, clap: -0.6 }]],
-  bombard: [[{ h: 5, el: 46 }, { h: 13, el: 58, splay: -3 }, { h: 12, el: 36, splay: -1 }], [{ h: 3.6, el: 30, splay: 2 }, { h: 9, el: 44 }]],
+  bombard: [[{ h: 4.6, el: 46 }, { h: 12, el: 58, splay: -3 }, { h: 11, el: 36, splay: -1 }], [{ h: 3.6, el: 30, splay: 2 }, { h: 7, el: 44 }]],
   pendulum: [[{ dip: 10, sw: -20, t: 1 }, { dip: -2, sw: 30, t: 2, step: 1 }, { dip: 0, sw: -24, t: 3, step: -1 }], [{ dip: 12, sw: 40, t: 4 }, { dip: 3, sw: -14, t: 5 }]],
   sawcart: [[{ sq: 2, r: 0 }, { sq: -2, nose: 4, r: 30 }, { sq: -1, nose: -2, r: 60 }], [{ sq: 3, r: 90 }, { sq: 1, r: 100 }]],
   coil: [[{ dip: 5, charge: 1, s: 1 }, { dip: -3, charge: 1, s: 3 }, { dip: -1, gait: 2, s: 4 }], [{ dip: 6, charge: 2, s: 5 }, { dip: 2, s: 6 }]],
