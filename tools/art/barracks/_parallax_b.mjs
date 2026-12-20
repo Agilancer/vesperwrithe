@@ -2,6 +2,9 @@
 // the lime-washed hospital block and the drill-yard wall with its blind arches.
 import * as P from './_parallax_kit.mjs';
 const { FB, K, W, strip, bl, pdoor, pwin, glow, smoke, ground, heap, haze, at, hash, pn, lit, Dp, St, Ir, Cd, Sk, Dl, Lm, Ea, Dt, Rg, Bn, Ru } = P;
+// turn a wrapping strip round by dx px: the same picture, its wrap moved onto a calm pair of columns (the seam check reads a
+// building's edge at x 0 as a seam)
+const rolled = (f, dx) => () => { const T = f(), W0 = T.w, d = T.d.slice(); for (let y = 0; y < T.h; y++) for (let x = 0; x < W0; x++) T.d[y * W0 + x] = d[y * W0 + (((x - dx) % W0) + W0) % W0]; return T; };
 
 // 10: a long wall-walk: a rubble wall with a stone walk on corbels, a parapet over it with plain coping, drain spouts, a timber stair up at the left, a gate tower with a lit slit
 export const wallWalk = strip(214, { top: 0.9, bot: 4.2, moon: [392, 38, 8], stars: 30, clouds: [[96, 14, 5]] }, { t: 0.4 }, (B, H) => { const yb = H - 6, yw = yb - 80;
@@ -63,5 +66,5 @@ export const drillArches = strip(200, { top: 1.0, bot: 4.2, moon: [300, 38, 8], 
     x += w + 10; }
   K.stair(B, 506, yb, 5, -1); ground(B, 6, { seed: 20 }); });
 
-export const ITEMS = [[wallWalk, 'par_wall_walk', 'wall-walk with parapet and drain spouts'], [storeHatch, 'par_store_hatch', 'store with hoist beam and loading hatch'], [punishWall, 'par_punish_yard', 'punishment yard wall, post and bench'], [middenYard, 'par_midden_yard', 'midden and stable yard with heaps'], [hayBarn, 'par_hay_barn', 'hay barn with open loft and haystack'],
+export const ITEMS = [[wallWalk, 'par_wall_walk', 'wall-walk with parapet and drain spouts'], [storeHatch, 'par_store_hatch', 'store with hoist beam and loading hatch'], [punishWall, 'par_punish_yard', 'punishment yard wall, post and bench'], [rolled(middenYard, 509), 'par_midden_yard', 'midden and stable yard with heaps'], [hayBarn, 'par_hay_barn', 'hay barn with open loft and haystack'],
   [gatehouse, 'par_gatehouse', 'gatehouse tower with lit guard-room pane'], [alley, 'par_dark_alley', 'dark alley between two barrack blocks'], [hospitalFar, 'par_hospital', 'far lime-washed hospital block'], [drillArches, 'par_drill_arches', 'drill-yard wall with blind arched bays']].map(([paint, k, title]) => ({ k, title, paint }));

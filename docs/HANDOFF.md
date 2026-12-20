@@ -5,6 +5,39 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The art audit: skies, halos, strips, the gate and the plates · 20 December 2026 (branch `worktree-agent-ab3c9a3673a73b46f`)
+
+Foreground and background art were audited at the play camera and reviewed by both critics over three rounds. What changed:
+- **Flat night skies; halos at run time.** The moons' discs and 2 px rims are baked (`tools/art/woods_distance.mjs`). Their
+  halos are the night itself lifted up its own ramp (`src/moon.js`: lifted once, cut through two discs, one scratch canvas
+  per frame, two master rungs over the palest band). `moonShows()` hangs neither disc nor halo where the far roofs would hide
+  half of it (`drawKitSky` and the woods' sky in `src/world.js`). A kit room's moon stays whole under the top of the view and
+  over the strips' and the skyline's rooflines (`roofline()`, `skylineRoof()` in `src/landmarks.js`). `SMOKE_SKY` lists the
+  districts that take the smoke moon. No strip bakes a moon of its own.
+- **Haze rules.** Over masonry, haze is a whole-step lift under one edge that waves in 2 px steps (`hz`). Wisps are only in
+  open sky: 2 px thick, tapered, of varied lengths. There is no checker and no 1 px line over stone.
+- **Strips.** Repainted: the Chainmarket's far square and stall fringe, the Barbican's drum march and inner braziers, the
+  woods' mists (lightest at the top, the trees' feet still showing), and the eight district kits.
+- **The Gate of Phobos** (`tools/art/phobos/gate.mjs`): blocks at least 3 px wide, the drum's bands on its joints, 3 px
+  string courses.
+- **Plates at full strength.** `furnish()` lays the pieces whole (a secret room keeps its 0.68 veil). `lay()` shows each
+  wall bay once a room (a plate whose two bays are one picture shows it once; a pier stands in for a second), grand stairs
+  alternate their bays by floor, and a swapped-in bay cuts no lancet. `LOWCAPS` in `tools/art/commissions.mjs` lays the
+  measured plates' cap rows a rung or two lower.
+- **Measured with:** a furnish census (every room's pieces, bays, alpha and cuts, with a stubbed canvas). The plate-brightness
+  measure renders a room with and without its pieces (`tools/overview.mjs`) and compares each piece's lit top edges of 16 px
+  or more against the p90 of the walked tops. The halo bench (per-frame ms in the page). Palette and sliver counts were
+  scripted with PIL.
+
+Leftovers, logged:
+- The road watchers' flat wings cross the moon at 960x540: for the road plate's atelier repaint.
+- cinder_h's forge: its fire reads as organ pipes, and its stepped plinth reads as climbable.
+- par_drum_march's drum bodies are nearly identical. par_far_square's windows are all the same.
+- oubliette_8w's floor (luma 88) is darker than its own fittings: fix the floor's lip, not the plate.
+- keep_93's pier caps read 178 (250 px up, on the left), over its floor's 152: the Keep is an approved atelier plate.
+- The gate's damp stones and the braziers' missing glow on the walls round them.
+- The rule: if an unrepainted plate reads too loud, step its cells down a ramp rung. Never bring back the alpha veil.
+
 ### Every stair looked at, and drawn as something built · 20 December 2026 (branch `claude/tender-wozniak-ihg1oh`)
 
 The owner: "take a deep look at all the stairs in the game too, make sure they look right". `node tools/stair_sheets.mjs

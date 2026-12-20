@@ -12,11 +12,21 @@ export function prepared(r) {
   if (p) { plates.delete(k); plates.set(k, p); return p.done; }
   const im = new Image();
   p = { im, done: false }; plates.set(k, p);
-  im.onload = () => { p.done = true; };
+  im.onload = () => { p.done = true; p.oneBay = sameBays(im); };
   im.onerror = () => { p.im = null; p.done = true; };
   im.src = 'assets/landmarks/' + k + '.png';
   if (plates.size > 3) plates.delete(plates.keys().next().value);
   return false;
+}
+// Whether a plate's two wall bays (x 320 and 480, 160 x 256 under its skyline) are one picture: under one pixel in fifty
+// differs. furnish() then lays it once a room.
+function sameBays(im) {
+  try {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 256; const g = c.getContext('2d');
+    g.drawImage(im, 320, 256, 320, 256, 0, 0, 320, 256); const d = new Uint32Array(g.getImageData(0, 0, 320, 256).data.buffer);
+    let n = 0; for (let y = 0; y < 256; y++) for (let x = 0; x < 160; x++) if (d[y * 320 + x] !== d[y * 320 + x + 160]) n++;
+    return n < 160 * 256 / 50;
+  } catch (e) { return false; }
 }
 const open = r => r.outdoor || (r.par?.length && !r.fog && !r.walls?.length);
 const phase = id => [...id].reduce((v,c) => (v*31 + c.charCodeAt(0)) >>> 0, 0);
@@ -47,6 +57,22 @@ export function skyline(g,r,w,h,cx,cy) {
   if(!open(r))return;
   const x = Math.round(((r.mapX || 0)*640 + cx)*.275), y = h-284+Math.round((r.h*16-h-cy)*.275);
   for(let a = -((x%1024+1024)%1024); a<w; a+=1024) g.drawImage(p.im,0,0,1024,256,a,y,1024,256);
+}
+// The row of the view that the skyline drawn behind an open room stands under (all but an eighth of its width keeps below
+// it), or Infinity where there is none: a designed room hangs its moon over it (src/areakit.js drawKitSky). It follows
+// skyline()'s plain case, the one the city's districts take.
+const roofs = new WeakMap();
+export function skylineRoof(r,h,cy) {
+  const c = commissions[r.theme], p = plates.get(r.theme);
+  if (!c || c[10] || c[9] || !open(r) || !p?.done || !p.im) return Infinity;
+  let t = roofs.get(p.im);
+  if (t === undefined) {
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const g = cv.getContext('2d'); g.drawImage(p.im,0,0,1024,256,0,0,1024,256);
+    let d; try { d = g.getImageData(0,0,1024,256).data; } catch (e) { d = null; }
+    const top = []; for (let x = 0; d && x < 1024; x++) { let y = 0; while (y < 256 && !d[(y*1024 + x)*4 + 3]) y++; top.push(y); }
+    t = d ? top.sort((a,b) => a-b)[128] : 0; roofs.set(p.im, t);
+  }
+  return h-284+Math.round((r.h*16-h-cy)*.275) + t;
 }
 // Hide small wall decorations that otherwise land on a mural or drape.
 export function overlaps(r,x,y) {
@@ -145,6 +171,12 @@ export function furnish(g,r,sx,opacity) {
       g.fillStyle=n%2?'#171226':'#322948';g.fillRect(cx-w-sx,y+n*4,2*w,4);
     }
   };
+  // The plate's pieces are laid whole (at part strength the lining shows through them and they leave the master
+  // ramps); a secret room keeps its veil. A room shows each of the plate's wall bays once at most (a plate whose two
+  // bays are one picture has one): lay(b) gives the bay to lay, the other one if b is already up, or -1 once both are.
+  // A grand stair alternates its two bays floor by floor instead (a view holds a floor and a bit).
+  const veil=r.kind==='secret'?.68:1; g.globalAlpha=veil;
+  const one=p.oneBay, laid=new Set(), lay=b=>{const k=one?0:b;if(!laid.has(k)){laid.add(k);return b}if(one||laid.has(1-b))return -1;laid.add(1-b);return 1-b};
   for (let j=0;j<r.ch;j++) for(let i=0;i<r.cw;i++) {
     const x=640*i, y=400*j, mode=r.theme==='barbican' ? ({2:3,4:2,5:0,6:0,7:3,8:1,9:0,a:3,b:0,c:i===0?1:3,d:0,e:5,f:2,g:3,h:0,i:5,j:5})[r.id.split('_')[1]] : bayOf(r,i,j);
     if(mode===9||(outside&&mode!==1))continue;
@@ -165,7 +197,7 @@ export function furnish(g,r,sx,opacity) {
         }
         strip(center-160,bottom-288,0,320,288);
       }
-      else {strip(center-80,bottom-256,j===2?480:320,160,256);if(high)sill(center,bottom);}
+      else {strip(center-80,bottom-256,(j+(high?0:1))%2?480:320,160,256);if(high)sill(center,bottom);}
       if(!high||j===0)strip(x+60,y+30,j%2?832:736,96,202);
       else if(j%2)strip(x+56,y+10,832,96,202);
       if(j===0)strip(x+475,y+30,736,96,202);
@@ -181,7 +213,7 @@ export function furnish(g,r,sx,opacity) {
       continue;
     }
     if (r.inner&&!custom) {
-      if ((seed+j)%3!==0){const top=y+72+(seed%3)*17;strip(center-80,top,(seed+j)%2?320:480,160,256);if(high)sill(center,top+256);}
+      if ((seed+j)%3!==0){const top=y+72+(seed%3)*17,b=lay((seed+j)%2?0:1);if(b>=0){strip(center-80,top,b?480:320,160,256);if(high)sill(center,top+256);}}
       continue;
     }
     if (j+1<r.ch) {
@@ -189,8 +221,9 @@ export function furnish(g,r,sx,opacity) {
       continue;
     }
     const bay=(at,b)=>{
-      strip(at-80,bottom-256,b?480:320,160,256);
-      if(!b&&spec[9]){
+      const k=lay(b);if(k<0)return pillar(at);   // both bays are up: a pier stands in its place
+      strip(at-80,bottom-256,k?480:320,160,256);
+      if(!k&&!b&&spec[9]){   // only where this bay was asked for: one swapped in keeps its wall whole
         // A punched-through lancet. The brass frame and mullions travel
         // with the room while the far court slips past behind them.
         for(let u=-46;u<=46;u++){
@@ -212,7 +245,7 @@ export function furnish(g,r,sx,opacity) {
       strip(at-32,bottom-288,640,64,288);
     };
     if(custom){
-      g.globalAlpha=opacity ?? (r.theme==='stacks'?1:mode===1 && r.kit && !['chainmarket','rookeries','cinder','barracks','wharf','tanners'].includes(r.theme) ? 1 : r.kit ? .70 : .83);
+      g.globalAlpha=opacity ?? veil;
       // Low counting rooms and half-height lofts need a short opening.
       const vent=['chainmarket_k','chainmarket_m','cinder_m','cinder_o'].includes(r.id);
       const loft=['rookeries_d','rookeries_f','rookeries_h'].includes(r.id);
