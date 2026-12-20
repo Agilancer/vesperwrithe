@@ -138,6 +138,20 @@ export function flightAt(r, x, y) {
   }
   return KINDS[r.fl[i]];
 }
+// A DECK head (deckHead(r, x, y)): the head of a flight (not a ledge) that comes up into a floor running on both ways,
+// past its head and back over its second step (a stair tower's deck, a gangway from door to door): the one place a
+// flight's head is flush in a floor that goes on behind it. Walked along, that floor goes straight across the head; he
+// goes down the flight from it only by DOWN and jump (as from a ledge), and walks up it from its foot and off its head
+// as ever (src/world.js floorAt, src/player.js). tools/check_stairs.mjs lists every one.
+export function deckHead(r, x, y) {
+  const t = r.at(x, y); if (t !== T.UP && t !== T.DOWN) return false;
+  const d = t === T.UP ? 1 : -1; if (r.at(x + d, y - 1) === t || r.at(x - d, y + 1) !== t) return false;   // the head, with a second step under it
+  flightAt(r, x, y); if (!r.dk || r.dkFl !== r.fl) { r.dk = new Map(); r.dkFl = r.fl; }
+  const i = y * r.w + x; if (r.dk.has(i)) return r.dk.get(i);
+  const floor = (cx) => { const u = r.at(cx, y); return (u === T.PLAT || u === T.SOLID) && [1, 2, 3].every((h) => r.at(cx, y - h) !== T.SOLID); };
+  const v = flightAt(r, x, y) !== 'ledge' && floor(x + d) && floor(x - d);
+  r.dk.set(i, v); return v;
+}
 function flightKind(r, fx, fy, d, n) {
   const u = alongFloor(r, fx, fy, d, n, d);
   if (u.end === 'door' || u.end === 'thing') return 3;

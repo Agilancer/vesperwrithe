@@ -6,7 +6,7 @@ import { masonry, supports } from './craft.js';
 import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js';
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
 import { furnitureFire } from './hearths.js';
-import { ROOMS, TILE, T, flightAt } from './rooms.js';
+import { ROOMS, TILE, T, flightAt, deckHead } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
@@ -34,12 +34,22 @@ export function sleeping(e, hh) {
 // it, unless land asks for it (a jump coming down onto it): then within LAND_CATCH px of its tread. floorHit says what
 // the last floorAt stood on: the tile, its kind, and the flight's kind ('bridge', 'ledge', 'landing').
 export const floorHit = { tx: 0, ty: 0, t: T.AIR, k: null };
+// A deck head (deckHead in src/rooms.js) is the floor it is flush in, walked straight across, for everyone but the one
+// who is on that flight: riding is that walker's flight (flightFoot), set by the player before he asks (ride()); a foe
+// asks with none. Dropping through (plats false) he falls past it onto the flight under the deck. floorHit.k is 'deck'.
+let riding = null;
+export const ride = (key) => { riding = key; };
 const SLOPE = (t) => t === T.UP || t === T.DOWN;
 const LAND_CATCH = 8;   // px: a jump onto a flight going uphill has the steps rise past his feet faster than he falls; they still catch him
 export function floorAt(x, y0, y1, plats = true, noOver = false, skip = null, land = false) {
   const tx = Math.floor(x / TILE), lx = x - tx * TILE, r = G.room;
   for (let ty = Math.floor(y0 / TILE); ty <= Math.floor(y1 / TILE); ty++) {
     const t = r.at(tx, ty); let s = null, k = null;
+    if (SLOPE(t) && deckHead(r, tx, ty) && flightFoot(tx, ty, t) !== riding) {   // the deck it is flush in, walked across
+      if (!plats) continue; const s0 = ty * TILE;
+      if (s0 >= y0 - 0.01 && s0 <= y1 + 0.01) { floorHit.tx = tx; floorHit.ty = ty; floorHit.t = t; floorHit.k = 'deck'; return s0; }
+      continue;
+    }
     if (SLOPE(t)) { k = flightAt(r, tx, ty); if (k === 'ledge' ? noOver || !plats : noOver && k === 'landing') continue; if (skip && flightFoot(tx, ty, t) === skip) continue; }
     if (t === T.SOLID) s = ty * TILE; else if (t === T.UP) s = ty * TILE + TILE - lx; else if (t === T.DOWN) s = ty * TILE + lx; else if (t === T.PLAT && plats) s = ty * TILE;
     const open = k === 'ledge' || k === 'landing', hit = s !== null && (s >= y0 - 0.01 && s <= y1 + 0.01 || t !== T.PLAT && s < y0 && ty * TILE + TILE > y0 && (!open || land && s >= y0 - LAND_CATCH));   // in the span, or already inside a block: its top

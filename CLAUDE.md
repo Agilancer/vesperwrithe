@@ -140,7 +140,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   flight from the room: a *bridge* (the way between two places: a short way past its foot ends at a wall or a drop) is
   walked onto by itself; a *ledge* (a way runs on under it, or it leads to a door or a thing) is walked under and jumped
   onto like a one-way platform (DOWN + jump drops through); a *landing* (switchback flights) is climbed from its foot,
-  and the flight he just came down is walked under to the next one. Never stop a flight short of its floor or stand
+  and the flight he just came down is walked under to the next one. A *deck* head (`deckHead`: flush in a floor that runs
+  on past it and back over its second step) is walked straight across along that floor; he goes down it by DOWN + jump
+  and up it from its foot as ever. Never stop a flight short of its floor or stand
   a step at its foot.
 - **Arms and familiars** (`docs/ARMS.md`): 1122 weapons built by the grammar in `src/arms.js` (the first forging stays
   byte-identical; `build2` the second; `upgrade` gives every one an affliction and most an art; `NAMED` the 57 signature

@@ -17,7 +17,7 @@ import { shownId, coatShown, bootsShown, wearFx, drawAura, trailOf } from './coa
 import { ITEM } from './gear.js';
 import { G, WEAPONS, HARD, xpFor, raise, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed, touchActive, touchUI } from './input.js';
-import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy } from './world.js';
+import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy, ride } from './world.js';
 import { daisLift } from './shrines.js';
 import { T, TILE } from './rooms.js';
 import { roomLv } from './castle.js';
@@ -279,7 +279,7 @@ export function updatePlayer() {
     // ---- jumping (a little grace after leaving a ledge, a little memory of an early press)
     if (p.onGround) { p.coyote = 6; p.airJumps = 0; } else if (p.coyote > 0) p.coyote--;
     if (p.jumpBuf > 0 && p.coyote > 0 && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && p.state !== 'slide' && !(p.atk && p.atk.stance !== 'air')) {
-      if (held.down && (backAt(p) !== null || tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge'))) { p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
+      if (held.down && (backAt(p) !== null || tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge') || p.onDeck)) { if (p.onDeck) p.deckDrop = p.deckKey; p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
       else { const leap = held.up && !held.down && p.leapT > 0 && s.abil.leap; p.leapT = 0; p.vy = -JUMP * (leap ? 2 : 1); if (leap) { p.flightMove = 'gallowsHeel'; p.flightStart = G.tick; spawnFx('plumes', p.x, p.y, { front: false }); G.shake = Math.max(G.shake, 2); } p.onGround = false; p.coyote = 0; sfx('jump'); p.state = 'jump'; p.skidT = 0; p.turnT = 0; setAnim(p, 'jump'); p.at = 0; kick(p, 0, 1.6); }
       p.jumpBuf = 0;
     }
@@ -316,7 +316,8 @@ export function updatePlayer() {
     // under: he is on it only once he has landed on it from a jump or stepped off the landing at its head onto it. A
     // landing flight (a switchback's) he walks onto from its foot, unless it is the one he has just come down: until he
     // has walked in under that one it is not there underfoot, so he goes on to the next flight down.
-    const pl = p.dropT <= 0, all = floorAt(p.x, p.y - (p.flight ? Math.abs(p.vx) + 3 : 14), p.y + 10, pl, false, p.cameDown), on = all === null ? null : { ...floorHit };   // on a flight, no higher than its slope takes him (never up onto another flight's foot over it)
+    // (a deck head, src/rooms.js deckHead, is the deck he walks across, unless it is the flight he is on: p.ride)
+    ride(p.ride); const pl = p.dropT <= 0, all = floorAt(p.x, p.y - (p.flight ? Math.abs(p.vx) + 3 : 14), p.y + 10, pl, false, p.cameDown), on = all === null ? null : { ...floorHit };   // on a flight, no higher than its slope takes him (never up onto another flight's foot over it)
     const d = on && on.t === T.UP ? 1 : -1; let f = all, onIt = on && (on.k === 'ledge' || on.k === 'landing');
     if (onIt && !p.flight) {
       const flat = floorAt(p.x, p.y - 14, p.y + 10, pl, true);
@@ -329,8 +330,12 @@ export function updatePlayer() {
     else if (was && was.k === 'landing' && f !== null && G.room.at(was.tx - (was.t === T.UP ? 1 : -1), was.ty + 1) !== was.t) { p.cameDown = flightFoot(was.tx, was.ty, was.t); p.footX = was.tx * TILE + 8; p.footD = was.t === T.UP ? 1 : -1; }   // off its foot
     if (p.cameDown && (p.x - p.footX) * p.footD > TILE) p.cameDown = null;   // he has walked in under it
     if (f === null) { p.onGround = false; p.vy = 0; p.flight = null; p.cameDown = null; } else p.y = f;
+    const under = f === null ? null : f === all ? on : { ...floorHit };   // what he stands on now: a step of a flight is his ride (its deck head stays a step to him)
+    p.ride = under && (under.t === T.UP || under.t === T.DOWN) && under.k !== 'deck' ? flightFoot(under.tx, under.ty, under.t) : null; p.onDeck = !!(under && under.k === 'deck'); p.deckKey = p.onDeck ? flightFoot(under.tx, under.ty, under.t) : null; p.deckDrop = null;
+    ride(null);
   } else {
-    p.flight = null; p.cameDown = null;   // off his feet: whatever flight he was on, he is on it again only by landing on it
+    p.flight = null; p.cameDown = null; p.ride = null; p.onDeck = false;   // off his feet: whatever flight he was on, he is on it again only by landing on it
+    ride(p.deckDrop || null);   // (down and jump off a deck head: he comes down onto that flight's own steps)
     const ny = p.y + p.vy;
     if (p.vy >= 0) {
       const tileY = floorAt(p.x, p.y - 1, ny + 0.5, p.dropT <= 0, false, null, true);
@@ -338,12 +343,14 @@ export function updatePlayer() {
       const f = back !== null && (tileY === null || back < tileY) ? back : tileY;
       if (f !== null) {
         p.y = f; const hard = p.vy > 3.2; if (f === tileY && (floorHit.k === 'ledge' || floorHit.k === 'landing')) p.flight = { ...floorHit };   // landed on a flight: on it
+        if (f === tileY && (floorHit.t === T.UP || floorHit.t === T.DOWN) && floorHit.k !== 'deck') p.ride = flightFoot(floorHit.tx, floorHit.ty, floorHit.t);   // (and riding it: its deck head is a step to him)
         if (hard) { sfx('land'); spawnFx('dust', p.x, p.y, { front: false }); } else sfx('step');
         if (!p.dead && p.state !== 'hurt') { p.landKind = hard ? 'land' : 'landSoft'; p.landT = hard ? 12 : 6; }
         kick(p, 0, hard ? 2.6 : 1.2); p.vy = 0; p.onGround = true; if (p.state === 'jump' || p.state === 'fall' || p.state === 'grapple') p.state = 'idle';
         if (p.state === 'dive') { p.state = 'idle'; if (plungeLand(p)) { p.onGround = false; p.y += 2; } }
       } else p.y = ny;
     } else { if (solid(p.x - HW + 1, ny - h) || solid(p.x + HW - 1, ny - h)) p.vy = 0; else p.y = ny; }
+    ride(null);
     if (!p.onGround && !p.atk && p.state !== 'hurt' && !p.dead && p.state !== 'dive' && p.state !== 'grapple' && p.state !== 'slide') p.state = p.vy < 0 ? 'jump' : 'fall';
   }
   if (p.onGround && tile(p.x, p.y + 2) === T.SOLID && !p.dead && !(G.room.bm && G.room.bm[Math.floor((p.y + 2) / TILE) * G.room.w + Math.floor(p.x / TILE)] === 3) && !liquidAt(p.x, p.y - 4)) p.safe = [p.x, p.y];

@@ -11,7 +11,7 @@ import { finishes } from './finishes.js';
 // Each area is entered through a vestibule that holds its gate: the thing that cannot be passed without the ability
 // found in an earlier area (a low tunnel, a seal, a flooded trough, a chasm...). Everything else in the area hangs
 // off the far side of the vestibule, so the gate truly bars the whole area.
-import { Room, ROOMS, TILE, T } from './rooms.js';
+import { Room, ROOMS, TILE, T, flightAt } from './rooms.js';
 import { RELICS } from './state.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
@@ -469,6 +469,13 @@ export function buildRoom(r) {
   // a post under every landing that stands free. stairPlan finds one that fits: from the floor of row f up `rise` rows
   // inside columns lo..hi, the last flight landing where ok(column, direction) says; keep: [x0, y0, x1, y1] boxes no
   // step may stand in (where a door swings). It is seeded, so no two stairs of a wing are cut alike. stairs() builds it.
+  // the doorways of the end walls as they will be cut (the links loop below cuts them for good): a stair laid on trial
+  // reads its flights (flightAt) with them in place, so a floor that runs to a doorway is seen to (stairs.js walks)
+  r.trialDoors = () => { const out = [];
+    for (const l of r.links) { if (l.dir !== 'W' && l.dir !== 'E') continue; const f = Y(l.j, l.f), e = l.dir === 'W', x = e ? 0 : W - 1;
+      if (shaft) { if (e) air(0, f - 4, MID - 7, f - 1); else air(MID + 6, f - 4, W - 1, f - 1); } else if (kick) air(e ? 0 : MID + 5, f - 4, e ? MID - 6 : W - 1, f - 1); else air(x, f - 4, x, f - 1);
+      out.push({ x: x * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, trial: true }); }
+    return out; };
   const SK = stairKit(r), passes = SK.passes, stairPlan = SK.plan;
   const stairs = (plan, o = {}) => SK.build(plan, o.posts === false ? {} : { post: (px, top, fy) => r.feats.push({ k: 'col', x: px * TILE + 8, y0: (top + 1) * TILE, y1: fy * TILE, post: true }) });
   // the showpieces of the bays a stair from row f up `rise` rows in map column i passes, as boxes it would rather keep off
@@ -514,19 +521,25 @@ export function buildRoom(r) {
     // (best of all: the one over it turns back over the well, its foot a few tiles from the head, so its first flight is
     // walked onto from the floor it stands on, the floor under it ending at the well, never one he must jump onto)
     const facing = (ok, near) => (c, d, y) => { if (!ok(c, d, y) || !above) return !above && ok(c, d, y); const k = (above.x - (c - d)) * d; return k >= 2 && (!near || (k <= 6 && above.d === -d)); };
-    const SP = (f, rise, lo, hi, ok, o) => (above && (stairPlan(f, rise, lo, hi, facing(ok, true), o) || stairPlan(f, rise, lo, hi, facing(ok, false), o))) || stairPlan(f, rise, lo, hi, ok, o);
+    // every plan is tried on trial for a walk first (the one over it still walked onto from its foot: flightAt reads no
+    // 'ledge' there once this storey's well is cut); only when none walks is the best taken all the same (r.unlog)
+    const upOk = () => !above || flightAt(r, above.x, above.f - 1) !== 'ledge';
+    const SPs = (f, rise, lo, hi, ok, o) => { const w = { ...o, strictWalk: true, test: upOk };
+      return (above && (stairPlan(f, rise, lo, hi, facing(ok, true), w) || stairPlan(f, rise, lo, hi, facing(ok, false), w))) || stairPlan(f, rise, lo, hi, ok, w); };
+    const SP = (f, rise, lo, hi, ok, o) => SPs(f, rise, lo, hi, ok, o) || (above && stairPlan(f, rise, lo, hi, facing(ok, false), o)) || stairPlan(f, rise, lo, hi, ok, o);
     const f0 = r.ch > 1 ? Y(0, FL) : H - 2, N = r.links.find((l) => l.dir === 'N');
     if (N) { const x0 = X(N.i, N.hx); air(x0, 0, x0 + 5, 1); const plan = SP(f0, f0 - 2, a, b, (c, d) => c >= x0 + 1 && c <= x0 + 4, { keep: swing(0), soft: shows(0, f0, f0 - 2), reach: 5, flights: [3, 2, 4], nmin: 4, nmax: 11, forms: ['back'] });
-      if (plan) { const e = stairs(plan); above = { x: plan[0].x, d: plan[0].d }; plat(Math.max(x0, Math.min(e.c, e.c + e.d)), Math.min(x0 + 5, Math.max(e.c, e.c + e.d)), 2); } else { for (const [y, sd] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([y, sd]); r.laddered = (r.laddered || 0) + 1; } }
+      if (plan) { const e = stairs(plan); above = { x: plan[0].x, d: plan[0].d, f: plan[0].f }; plat(Math.max(x0, Math.min(e.c, e.c + e.d)), Math.min(x0 + 5, Math.max(e.c, e.c + e.d)), 2); } else { for (const [y, sd] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([y, sd]); r.laddered = (r.laddered || 0) + 1; } }
     for (let j = 1; j < r.ch; j++) {   // from each floor up to the deck over it
       // three towers, by the room and the storey: a stair of three or four flights, each turning on a landing two or three
       // tiles out from the head of the one under it (never through it); a broad one of half-landings six wide, where a
       // fight can be had; one with two steps of a flight fallen away, to be leapt. Each comes up through the deck over it.
       const form = (rhythm + j + (hashStr(r.id) >> 3)) % 3, lands = (c, d) => (d > 0 ? c <= b - 1 : c >= a + 1);
-      const T0 = { keep: [...swing(j), ...swing(j - 1)], soft: shows(0, Y(j, FL), CH), reach: 5, forms: ['back'], well: true };   // (the doors of the deck it comes up into too: its well keeps out of their swing)
-      const plan = (form === 1 && SP(Y(j, FL), CH, a, b, lands, { ...T0, flights: [3, 4], nmin: 5, nmax: 10, wide: 8, wmin: 6, gaps: [4, 3, 2] })) || SP(Y(j, FL), CH, a, b, lands, { ...T0, flights: [3, 4, 2], nmin: 5, nmax: 11, gaps: form ? [3, 2, 4] : [2, 3] });
+      const T0 = { keep: [...swing(j), ...swing(j - 1)], soft: shows(0, Y(j, FL), CH), reach: 5, forms: ['back'], well: true, deck: doorAt(j - 1, 'W') && doorAt(j - 1, 'E') };   // (the doors of the deck it comes up into too: its well keeps out of their swing; a deck with a doorway at each end is kept whole, its head a deck head)
+      const broad = { ...T0, flights: [3, 4], nmin: 5, nmax: 10, wide: 8, wmin: 6, gaps: [4, 3, 2] }, close = { ...T0, flights: [3, 4, 2], nmin: 5, nmax: 11, gaps: form ? [3, 2, 4] : [2, 3] };
+      const plan = (form === 1 && SPs(Y(j, FL), CH, a, b, lands, broad)) || SPs(Y(j, FL), CH, a, b, lands, close) || SPs(Y(j, FL), CH, a, b, lands, { ...close, gaps: [2, 3, 4], flights: [2, 3, 4] }) || SP(Y(j, FL), CH, a, b, lands, close);
       if (plan && form === 2) { const q = plan.reduce((m, s) => (s.n > m.n ? s : m), plan[0]); if (q.n >= 8) { q.gap = Math.floor(q.n / 2) - 1; } }
-      if (plan) { stairs(plan); above = { x: plan[0].x, d: plan[0].d }; for (const q of plan) if (q.gap != null) for (const k of [q.gap, q.gap + 1]) set(q.x + q.d * k, q.f - 1 - k, T.AIR); } else { above = null; for (const [y, sd] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([Y(j, y), sd]); r.laddered = (r.laddered || 0) + 1; }
+      if (plan) { stairs(plan); above = { x: plan[0].x, d: plan[0].d, f: plan[0].f }; for (const q of plan) if (q.gap != null) for (const k of [q.gap, q.gap + 1]) set(q.x + q.d * k, q.f - 1 - k, T.AIR); } else { above = null; for (const [y, sd] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([Y(j, y), sd]); r.laddered = (r.laddered || 0) + 1; }
     }
     if (!N) {   // a blind top: a loft over the last flight
       const plan = stairPlan(f0, 9 + (rhythm % 3), a, b, (c, d, y) => { let n = 0; for (let x = c; passes(x, y) && n < 9; x += d) n++; return n >= 3; }, { keep: swing(0), soft: shows(0, f0, 12), flights: [1], nmin: 8, nmax: 12 });
@@ -620,6 +633,7 @@ export function buildRoom(r) {
   }
 
   // ---- links: doorways at the foot of the end walls, hatches in vault and floor
+  delete r.trialDoors;
   for (const l of r.links) {
     const f = Y(l.j, l.f);
     if (l.dir === 'W' || l.dir === 'E') {

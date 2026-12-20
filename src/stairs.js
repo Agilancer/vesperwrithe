@@ -134,19 +134,24 @@ export function stairKit(r) {
     // it is one he must jump onto from under it (flightAt 'ledge'), and the whole of it is no worse a walk (o.test)
     const scored = found.map((q) => [taste(q), q]).sort((a, b) => a[0] - b[0]);
     const tie = (k) => { let e = k; while (e + 1 < scored.length && Math.abs(scored[e + 1][0] - scored[k][0]) < 1e-9) e++; return e; };
-    for (let k = 0, tried = 0; k < scored.length && tried < (o.tries || 24); ) {
+    const cap = o.tries || 200;
+    for (let k = 0, tried = 0; k < scored.length && tried < cap; ) {
       const e = tie(k), pool = scored.slice(k, e + 1).map((p) => p[1]);
       for (let m = pool.length - 1; m > 0; m--) { const j = Math.floor(SR() * (m + 1)); [pool[m], pool[j]] = [pool[j], pool[m]]; }
-      for (const q of pool) { if (tried++ >= (o.tries || 24)) break; if (walks(q, o)) return q; }
+      for (const q of pool) { if (tried++ >= cap) break; q.deck = !!o.deck; if (walks(q, o)) return q; }
       k = e + 1;
     }
-    return o.strictWalk ? null : scored[0][1];
+    if (o.strictWalk) return null;
+    // none of them walks: the best is taken all the same, and the room says so (tools/check_stairs.mjs lists r.unlog)
+    const b = scored[0][1]; b.deck = !!o.deck; (r.unlog = r.unlog || []).push(`fallback: ${b[0].x},${b[0].f - 1}${b[0].d > 0 ? '/' : '\\'}${b[0].n} (${b.length} flights, ${Math.min(cap, scored.length)} of ${scored.length} tried, none walks)`);
+    return b;
   };
   // a stair laid on trial: does every flight of it walk (none a 'ledge'), and does o.test (if any) pass; then taken up
   const walks = (q, o = {}) => {
     const g0 = r.g.slice(), nl = (r.stairLands || []).length, nf = (r.feats || []).length, np = (r.stairPiers || []).length;
-    build(q, {}); r.fl = null; let ok = q.every((s) => flightAt(r, s.x, s.f - 1) !== 'ledge') && (!o.test || o.test(q));
-    r.g.set(g0); r.fl = null; if (r.stairLands) r.stairLands.length = nl; if (r.feats) r.feats.length = nf; if (r.stairPiers) r.stairPiers.length = np;
+    build(q, {}); const nd = r.doors.length; if (r.trialDoors) r.doors.push(...r.trialDoors());   // (a grown room's doorways, not yet cut)
+    r.fl = null; let ok = q.every((s) => flightAt(r, s.x, s.f - 1) !== 'ledge') && (!o.test || o.test(q));
+    r.doors.length = nd; r.g.set(g0); r.fl = null; if (r.stairLands) r.stairLands.length = nl; if (r.feats) r.feats.length = nf; if (r.stairPiers) r.stairPiers.length = np;
     return ok;
   };
   // build it. o.post(x, y0, y1): called for each landing that stands free over a floor (a post, a chain); o.land(x0,
@@ -158,7 +163,9 @@ export function stairKit(r) {
       const top = s.f - s.n; end = { c: s.c, d: s.d, y: top };
       // a deck over its top steps (a stairwell) is cut back to its head: the head ends the floor it comes up into, and
       // nothing stands at its level over the steps under it (he would be taken down the flight, never onto that floor)
-      for (let i = s.n - 2; i >= 0 && s.f - 1 - i - top <= 4; i--) { const x = s.x + s.d * i; if (r.at(x, top) === T.PLAT) r.set(x, top, T.AIR); }
+      // (unless the plan keeps its deck whole, q.deck: a floor with a doorway at each end, its head a deck head he walks
+      // straight across, src/rooms.js deckHead)
+      if (!q.deck) for (let i = s.n - 2; i >= 0 && s.f - 1 - i - top <= 4; i--) { const x = s.x + s.d * i; if (r.at(x, top) === T.PLAT) r.set(x, top, T.AIR); }
       if (k === q.length - 1) return;
       let a = s.c, b = s.c; for (let i = 0; i < s.w; i++) { const x = s.c + s.d * i; if (r.at(x, top) === T.AIR) r.set(x, top, T.PLAT); a = Math.min(a, x); b = Math.max(b, x); }
       if (!(r.stairLands || []).some(([a0, b0, y0]) => a0 === a && b0 === b && y0 === top)) (r.stairLands = r.stairLands || []).push([a, b, top]);
