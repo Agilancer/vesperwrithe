@@ -7,6 +7,7 @@
 import os from 'node:os';
 import { Pack, Frame, ribbon, add, clamp, lerp, hash, bayer, INK, ENV, ZOMBIE, HERO, GORE, FD, tone, lit, bar, ball, slab, dot, dissolve, kf, unit, perp, rot, headings, puff, flame, LIGHT } from './_dead.mjs';
 import { shatter, cracks, tongue } from './heads.mjs';
+import { model, shape, taper, stamp, despeckle } from './_craft.mjs';
 
 const WD = ENV.wood, IR = ENV.iron, GO = ENV.gold, EB = FD.ebony, PA = FD.parch, PO = FD.porcelain, GZ = FD.gaze, FL = ENV.flame, BR = ENV.bronze, CP = ENV.carpet, GL = ENV.glass, WX = ENV.wax, ST = HERO.steel;
 const R2 = (q, c, deg) => add(c, rot([q[0] - c[0], q[1] - c[1]], deg));
@@ -144,19 +145,52 @@ function portrait(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Candelabrum
-// a tall iron candelabrum walking on its three feet, a brass mask on its knop, three candles alight. p.legs (stride),
-// p.lean (deg: back for the fling), p.k (flicker), p.out (snuffed), p.fall (death: over it goes)
+// A church candelabrum of black wrought iron that has got up and walks: three cast lion's claws on scrolled legs under a
+// bell foot, a turned stem with a brass knop cast as a grotesque face (its eyes take the candle light), a vase, and two
+// S-scrolled arms to drip pans, the tall middle candle between them; old wax runs over the pans. It stalks on its
+// claws, one lifted at a time and set down ahead while the others hold the floor (each planted claw is drawn
+// `adv` px further back each frame, so none slides), and the flames trail what it does. Drawn with the craft
+// (_craft.mjs): every piece an outline about the stem's axis, turned by the lean, modelled in iron or brass.
+// p.feet ([[x, lift], ...] three claws: near front, far, near back), p.lean (deg, + forward), p.lift, p.k (flicker),
+// p.out (snuffed), p.dim (the side candles' flames flown), p.fall (death: over it goes, deg)
+const CLAW = { near: ['.ii.', 'iggi', 'g..g'], up: ['.i.', 'igi', '.gg'] };
 function candelabrum(p) {
-  const F = new Frame(76, 80, 38, 72), T = (q) => F.P(q), ln = (p.lean || 0) + (p.fall || 0), X = (q) => T(R2([q[0], q[1] - (p.lift || 0)], [0, 0], ln)), lg = p.legs || 0, k = p.k || 0;
-  F.part((L) => { const b = X([0, -10]); ribbon(L, [b, X([-4 - lg, -4]), X([-8 - lg * 1.6, 0])], [2.4, 2, 2], () => IR[1]); });
+  const F = new Frame(76, 80, 38, 72), T = (q) => F.P(q), ln = (p.lean || 0) + (p.fall || 0), lift = p.lift || 0, k = p.k || 0;
+  const piv = [0, 0], X = (q) => T(R2([q[0], q[1] - lift], piv, ln)), feet = p.feet || [[8, 0], [1, 0], [-8, 0]];
+  const leg = (L, foot, far) => {   // a scrolled leg from the bell foot to a lion's claw on the floor
+    const sx = Math.sign(foot[0] || -0.1), hip = [sx * 2.4, -14], f = [foot[0], -foot[1] - 1], kn = [lerp(hip[0], f[0], 0.4) + sx * 3.2, lerp(hip[1], f[1], 0.5) - 1 - foot[1] * 0.4], ank = [f[0] - sx * 0.6, f[1] - 2.6];
+    const put = (q) => T(R2([q[0], q[1] - lift * (q[1] < -6 ? 1 : 0)], piv, ln * (q[1] < -6 ? 1 : 0.3)));   // the leg's root rides the body; its claw stays by the floor
+    const m = shape(L, taper([[...hip, 1.15], [...kn, 0.9], [...ank, 0.8], [f[0], f[1] - 1.2, 1.0]]).map(put), false);
+    model(L, m, IR, { lo: far ? 0 : 2, hi: far ? 2 : 5, depth: 0.5, blur: 0, rim: far ? 0 : 1 });
+    stamp(L, foot[1] > 0.5 ? CLAW.up : CLAW.near, { i: IR[far ? 2 : 4], g: IR[far ? 1 : 2] }, put(f), [2, 1]);
+  };
+  // the far claw behind everything
+  F.part((L) => leg(L, feet[1], true));
+  // the near legs, the bell foot and the stem with its knop, vase and arms
   F.part((L) => {
-    const b = X([0, -10]); ribbon(L, [b, X([4 + lg, -4]), X([9 + lg * 1.6, 0])], [2.6, 2.2, 2.4], (s) => IR[s < 0 ? 4 : 2]); ribbon(L, [b, X([-1 + lg * 0.5, -5]), X([lg * 0.8, 0])], [2.4, 2, 2.2], (s) => IR[s < 0 ? 3 : 2]);
-    bar(L, X([0, -10]), X([0, -46]), 2.6, IR, 3); ball(L, ...X([0, -12]), 2.6, 2, IR, { lo: 2 });
-    ball(L, ...X([0, -30]), 4.4, 5, BR, { lo: 2 }); eyes(L, X([1, -31.4]), X([3.4, -31.4]), !p.out); dot(L, X([2, -28]), BR[1], 2, 1);    // the mask on the knop
-    for (const sd of [-1, 1]) ribbon(L, [X([0, -44]), X([sd * 6, -45]), X([sd * 9, -49]), X([sd * 9, -52])], [2, 2, 2, 2], (s) => IR[s < 0 ? 4 : 2]);
-    for (const x of [-9, 0, 9]) { const c = X([x, x ? -52 : -47]); L.rect(rnd(c[0] - 2), rnd(c[1]), 5, 1, IR[4]); }
-  }, { sep: INK, sepAll: true });
-  F.part((L) => { for (const [i, x] of [-9, 0, 9].entries()) candle(L, X([x, x ? -52 : -47]), k + i * 0.33, p.out || (p.dim && i !== 1)); });
+    leg(L, feet[2], false); leg(L, feet[0], false);
+    const bell = shape(L, [[-4.4, -13.2], [-3.4, -15.8], [-1.4, -17.2], [1.4, -17.2], [3.4, -15.8], [4.4, -13.2], [0, -12.4]].map(X));
+    model(L, bell, IR, { lo: 1, hi: 4, depth: 0.8, rim: 1, blur: 0 });
+    // the turned stem: rod, a collar, the knop, a neck, the vase under the arms
+    const stem = shape(L, taper([[0, -16, 1.2], [0, -19.5, 1.0], [0, -21, 2.0], [0, -22.5, 1.0], [0, -26, 1.1], [0, -33, 1.0], [0, -40, 1.1], [0, -42.5, 2.4], [0, -46, 1.6]], 3).map(X), false);
+    model(L, stem, IR, { lo: 1, hi: 4, depth: 0.7, rim: 1, blur: 0 });
+    const knop = shape(L, [[0, -24.4], [3.4, -26.4], [3.8, -30], [2.2, -33], [0, -33.6], [-2.2, -33], [-3.8, -30], [-3.4, -26.4]].map(X));
+    model(L, knop, BR, { lo: 1, hi: 5, depth: 0.9, rim: 1, blur: 1 });
+    // the knop's grotesque: a heavy brow, two eyes that take the light (dark once the flames are out), a snarl
+    const e = !p.out, face = X([1.4, -30.2]);
+    stamp(L, ['bbbb', 'gbbg', '.bb.', 'kkkk', '.kk.'], { b: BR[2], g: e ? GZ[4] : BR[1], k: BR[0] }, face, [2, 1], { only: (x, y) => knop.a(x, y) });
+    // the two S-scrolled arms out to the drip pans, a curl at each elbow
+    for (const sd of [-1, 1]) {
+      const arm = shape(L, taper([[0, -44, 1.0], [sd * 4, -45.4, 1.0], [sd * 7.6, -48, 0.95], [sd * 8.6, -51, 0.9], [sd * 8.8, -53, 0.9]], 3).map(X), false);
+      model(L, arm, IR, { lo: 1, hi: 4, depth: 0.5, blur: 0, rim: 1 });
+      const curl = X([sd * 4.6, -43.2]); stamp(L, sd > 0 ? ['.ii', 'i..', '.i.'] : ['ii.', '..i', '.i.'], { i: IR[3] }, curl, [1, 1]);
+    }
+    // the drip pans, wax run over their lips
+    for (const x of [-8.8, 0, 8.8]) { const y = x ? -53.5 : -47; const pan = shape(L, [[x - 2.6, y], [x + 2.6, y], [x + 1.6, y + 1.4], [x - 1.6, y + 1.4]].map(X), false); model(L, pan, BR, { lo: 2, hi: 5, depth: 0.4, blur: 0 }); const d = X([x + 1.4, y + 1]); L.px(Math.round(d[0]), Math.round(d[1]), WX[2]); L.px(Math.round(d[0]), Math.round(d[1]) + 1, WX[1]); }
+    despeckle(L, { keep: (c) => c === GZ[4] || c === WX[2] || c === WX[1] });
+  }, { sep: INK });
+  // the candles, and their flames trailing the lean
+  F.part((L) => { for (const [i, x] of [-8.8, 0, 8.8].entries()) { const y = x ? -53.5 : -47, h = x ? 5 : 7; const c = X([x, y]); L.rect(Math.round(c[0] - 1), Math.round(c[1] - h), 3, h, WX[1]); L.rect(Math.round(c[0]), Math.round(c[1] - h), 1, h - 1, WX[2]); const out = p.out || (p.dim && i !== 1); if (!out) flame(L, [c[0] + 0.5, c[1] - h], 6, 3.4, k + i * 0.33, FL, -(ln * 0.05) - (p.trail || 0)); else { L.px(Math.round(c[0]), Math.round(c[1] - h - 1), IR[1]); } } });
   done(F, { selout: false }); return F;
 }
 
@@ -329,13 +363,16 @@ const KINDS = {
     A.death = { blink: 24, frames: [kf(4, { wry: 2, gape: 2.4 }), kf(6, { gape: 2.4, tear: 1 }), kf(4, { gape: 2.4, tear: 1, split: 3 }), kf(26, { gape: 2.4, tear: 1, split: 8 })] };
     return A; } },
   candelabrum: { name: 'Walking Candelabrum', draw: candelabrum, anims() {
-    const A = {};
-    A.idle = { loop: true, frames: four((i) => kf(5, { k: i / 4 })) };
-    A.walk = { loop: true, frames: four((i) => kf(6, { k: i / 4, legs: [3, 0, -3, 0][i], lean: [3, 0, -3, 0][i], lift: i & 1 ? 1 : 0 }, { adv: 3 })) };
-    // it rears back, flames leaning (the tell), and whips forward: the flames fly off its candles
-    A.fling = { fire: 3, at: [10, -54], frames: [kf(6, { k: 0, lean: -8 }), kf(12, { k: 0.3, lean: -18 }), kf(3, { k: 0.6, lean: 4 }), kf(3, { k: 0.8, lean: 16, dim: 1 }), kf(12, { k: 0.2, lean: 6, dim: 1 }), kf(6, { k: 0.5 })] };
-    A.hurt = { frames: [kf(3, { k: 0.4, lean: -10 }), kf(6, { k: 0.7, lean: 4 })] };
-    A.death = { blink: 24, frames: [kf(4, { k: 0.2, lean: -10 }), kf(4, { k: 0.5, fall: -30 }), kf(4, { out: 1, fall: -60 }), kf(28, { out: 1, fall: -84 })] };
+    const A = {}, rest = [[8, 0], [1, 0], [-8, 0]];
+    A.idle = { loop: true, frames: four((i) => kf(5, { k: i / 4, feet: rest, lean: [0, 1, 0, -1][i] })) };
+    // it stalks: one claw at a time lifts and comes down ahead; the planted ones are drawn 3 px further back each frame
+    // (its root motion), so they hold the floor; the stem rocks over the claws that bear it
+    const claw = (b, ph, i) => { const kk = (i - ph + 4) % 4; return kk === 0 ? [b, 3] : [b + 3 * (2 - kk), 0]; };
+    A.walk = { loop: true, frames: four((i) => kf(6, { k: i / 4, feet: [claw(8, 0, i), claw(1, 1, i), claw(-8, 2, i)], lean: [3, 1, -2, 0][i], lift: [1, 0, 1, 0][i], trail: 0.3 }, { adv: 3 })) };
+    // it rears back on its rear claw, flames leaning (the tell), and whips forward: the flames fly off its candles
+    A.fling = { fire: 3, at: [10, -54], frames: [kf(6, { k: 0, feet: [[8, 1], [0, 0], [-6, 0]], lean: -8 }), kf(12, { k: 0.3, feet: [[9, 2], [0, 0], [-6, 0]], lean: -18, trail: -0.5 }), kf(3, { k: 0.6, feet: [[8, 0], [0, 0], [-6, 0]], lean: 4, trail: 0.6 }), kf(3, { k: 0.8, feet: [[8, 0], [0, 0], [-7, 1]], lean: 16, dim: 1, trail: 0.8 }), kf(12, { k: 0.2, feet: [[8, 0], [0, 0], [-6, 0]], lean: 6, dim: 1 }), kf(6, { k: 0.5, feet: rest })] };
+    A.hurt = { frames: [kf(3, { k: 0.4, feet: [[7, 1], [0, 0], [-6, 0]], lean: -10, trail: -0.4 }), kf(6, { k: 0.7, feet: rest, lean: 4 })] };
+    A.death = { blink: 24, frames: [kf(4, { k: 0.2, feet: [[8, 2], [0, 0], [-6, 0]], lean: -10 }), kf(4, { k: 0.5, feet: [[9, 4], [1, 1], [-6, 0]], fall: -30 }), kf(4, { out: 1, feet: [[9, 6], [2, 3], [-6, 0]], fall: -60 }), kf(28, { out: 1, feet: [[9, 8], [2, 5], [-6, 0]], fall: -84 })] };
     return A; } },
   caseclock: { name: 'Longcase Clock', draw: clock, anims() {
     const A = {};
@@ -398,12 +435,16 @@ const KINDS = {
 };
 
 // ------------------------------------------------------------------------------------------------ bake
+export const CRAFTED = ['candelabrum'];
+const NAMES = { candelabrum: 19 };   // the frame names the first painter's candelabrum took
 export function bake(only = null) {
   const pack = new Pack('foe_mimics');
   for (const [id, K] of Object.entries(KINDS)) {
     if (only && id !== only) continue; pack.name(id, K.name);
-    const A = K.anims(), cache = new Map(), render = (fr) => { const key = JSON.stringify(fr.p); let F = cache.get(key); if (!F) { F = K.draw(fr.p); cache.set(key, F); } return F; };
+    const A = K.anims(), cache = new Map(), render = (fr) => { const key = JSON.stringify(fr.p); let F = cache.get(key); if (!F) { F = K.draw(fr.p); cache.set(key, F); } return F; }, n0 = pack.n;
     for (const [name, an] of Object.entries(A)) { const { frames, ...extra } = an; pack.anim(id, name, frames.map((fr) => ({ dur: fr.dur, F: render(fr), adv: fr.adv })), extra); }
+    // a repainted kind takes as many frame names as its old painter did, so every later kind keeps its own
+    if (NAMES[id] && !only) { if (pack.n - n0 > NAMES[id]) throw new Error(`${id}: ${pack.n - n0} frames, more than the ${NAMES[id]} names it may take`); pack.n = n0 + NAMES[id]; }
   }
   // a hanger spinning; a gob of paint; a flung flame; glass shards (sixteen headings); a spear (sixteen headings); a
   // page fluttering; splinters of wood; a burning patch on the floor
@@ -415,6 +456,9 @@ export function bake(only = null) {
   pack.fx('spear', headings(16, 40, (L, u, n, c) => { bar(L, add(c, u, -16), add(c, u, 10), 1.8, WD, 2); ribbon(L, [add(c, u, 9), add(c, u, 17)], [3.2, 0.6], (s) => (s < 0 ? ST[4] : ST[2]), { flat: true }); }), { angles: 16 });
   pack.fx('page', [0, 1, 2, 3, 4, 5].map((i) => puff(14, (L, c) => { const w = [5, 3.6, 1.2, 3.6, 5, 4.4][i], h = [3.4, 4, 4.4, 4, 3.4, 2][i]; L.poly([[c[0] - w, c[1] - h + (i & 1)], [c[0] + w, c[1] - h], [c[0] + w, c[1] + h - (i & 1)], [c[0] - w, c[1] + h]], (x, y) => (y % 2 === 0 && x > c[0] - w + 1 && x < c[0] + w - 1 ? PA[2] : PA[4])); }, { outline: 1 })), { dur: 3 });
   pack.fx('splinter', [0, 1, 2, 3, 4].map((i) => puff(28, (L, c) => { for (let j = 0; j < 5; j++) { const a = j * 1.26 + i * 0.2, r = 2 + i * 2.6, q = [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r * 0.6 + i * i * 0.4]; if (i > 2 && hash(j, i) < (i - 2) * 0.35) continue; const u = rot([1, 0], j * 70 + i * 40); L.line(rnd(q[0] - u[0] * 2), rnd(q[1] - u[1] * 2), rnd(q[0] + u[0] * 2), rnd(q[1] + u[1] * 2), WD[j & 1 ? 2 : 4]); } })), { dur: 4 });
+  // the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
+  // specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
+  for (const id of CRAFTED) if (pack.meta.kinds[id]) Object.assign(pack.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
   return { ...pack.bake(), pack };
 }
 
