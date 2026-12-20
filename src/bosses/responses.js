@@ -57,9 +57,12 @@ const patterns={
  hall:['Barred gate','Bell clapper','Second toll','front','bar',gold,
   a=>a.aim(.08,4.7,0,'swing'),
   a=>{a.line(20,4.3,0,'return');a.rise(32,22,3.5)},1.1],
- lab:['Glass reflux','Distillation','Discordant third','ranged','brace',leaf,
+ // The Choir lifts its horn and lets the liquor settle back (recover: no tell or opening of its own; brace, the old pose,
+ // is the foot it sets after a stamp). The answer weighs .8 of its blow: 33 at the lab, 13 through the 20 a hero of that
+ // depth wears, a tenth of his life a token.
+ lab:['Glass reflux','Distillation','Discordant third','ranged','recover',leaf,
   a=>{a.lob(-44,0,'skip');a.lob(44,12,'skip')},
-  a=>{a.aim(0,3,0,'coil');a.aim(0,4,18,'wave');a.drop(65,23,4)}],
+  a=>{a.aim(0,3,0,'coil');a.aim(0,4,18,'wave');a.drop(65,23,4)},.8],
  magesrise:['Hex mirror','Seal inversion','Ward lattice','ranged','seal',jade,
   a=>{a.side(-1,32,3.4,0,'stop');a.side(1,32,3.4,8,'stop')},
   a=>{a.rise(0,10,4);a.drop(-71,0,4);a.drop(71,20,4)}],
