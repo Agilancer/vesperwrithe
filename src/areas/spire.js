@@ -12,7 +12,7 @@
 // drops onto the processional stair's head; the crown's cracked slab, which drops into the newel (down to the wayring
 // and the stair head); the two wayrings. He holds every relic now, and the wing asks for them: the Grave Dive at both
 // cracked floors, the Bat Wing and the Spire Leap for the crown's high pinnacle and its secret, the Grapple at the
-// crown's hoops and the hall's chandeliers, the Wall Kick up the buttress's sheer face, the mist through the crypt's
+// crown's hoops and the hall's chandeliers, the Wall Kick up the newel's lamp flue, the mist through the crypt's
 // grate, the reading glass at the black library's false wall. Stone, iron and velvet: the dead do not claw up here.
 // Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md. Art: docs/SPIRE_ART.md, docs/SPIRE_CATALOG.md.
 import { TILE, ROOMS, T } from '../rooms.js';
@@ -106,16 +106,20 @@ const ROOM = {
   // The Newel: the spire's corner stair, three storeys round its newel. At its foot the midway font, between the
   // wayring's door and the hall of audience's, over the guards' stair's trap; up from the foot to the corner landing,
   // back to the landing on the west wall, and the long flight from it to the deck at its head (the bell chamber's door).
-  // In the vault over the deck, the crown's cracked slab: fallen through, the short way down from the crown.
+  // In the vault over the deck, the crown's cracked slab: fallen through, the short way down from the crown; over the
+  // deck's west end the lamp flue the warders drew the newel's lamp up, smooth, nothing to stand on in it but the sill at
+  // its head, where they left their pay (the Wall Kick: jumped into from the deck, kicked from cheek to cheek).
   spire_9w(r, K) {
     F(K, 'sp_sectile', 'sp_fan', 'sp_jet', JET); K.air(1, 2, 38, 72);
     K.up(13, 72, 12).plat(25, 29, 61, LIP);   // from the foot up east to the corner landing
     K.down(16, 48, 13).solid(1, 48, 15, 49);   // back west to the landing on the west wall
     K.up(2, 47, 25); deck(r, K, 1, 38, 23, 'spp_jet');   // the long flight up to the deck at the newel's head
+    K.solid(6, 2, 7, 15).solid(14, 2, 15, 15).plat(8, 13, 6, LIP);   // the lamp flue's cheeks, hung from the vault seven rows over the deck, and its sill
     K.wall('sp_jet', 0, 0, 39, 74, 0.7).wall('sp_rent', 28, 28, 35, 35, 0.25).band('par_passage', 1, 38, 73, { dim: 0.44 }).band('par_beasts', 16, 38, 48, { dim: 0.48 });
     K.prop('bgobj/spb_font', 33, 73, { dim: 0.2 }).prop('extras/ex_violet', 37, 48).prop('sw_spout', 6, 40).prop('extras/ex_pitch', 36, 60).prop('extras/ex_pitch', 3, 64).prop('sw_louver', 34, 14)
       .prop('sx_tooth', 10, 73).hang('extras/ex_lantern', 21, 2);
     K.ent('save', 33, 73, { id: r.id });   // the midway font
+    K.ent('chest', 11, 6, { item: 'gold', id: r.id, far: true });   // on the lamp flue's sill: the Wall Kick's
     K.candles(73, 26); K.candles(48, 4, 11); K.candles(23, 14);
     K.foe('inquisitor', 7, 48).foe('inquisitor', 10, 48).foe('crossbowman', 13, 48);   // on the west landing
     K.foe('bellhead', 20, 36).foe('bellhead', 30, 52);   // in the well of the newel
