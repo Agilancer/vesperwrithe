@@ -28,9 +28,12 @@ const patterns={
  chainmarket:['Chain catch','Returning hook','Gibbet trap','ranged','lash',iron,
   a=>a.aim(0,4.1,0,'return'),
   a=>{a.drop(-66,0,4.3,'swing');a.drop(66,11,4.3,'swing')}],
- chapel:['Folded veil','Votive spiral','Antiphon','air','fanUp',violet,
+ // The Abbess folds her hands at prayer and hangs still behind the veil (pray: the still she waits in before the fight,
+ // and no tell or opening of hers; fanUp, the old pose, is the fan's own tell). The answer weighs .85 of her blow: 35 at
+ // the chapel, 17 through the 18 a hero of that depth wears, a seventh of his life a token.
+ chapel:['Folded veil','Votive spiral','Antiphon','air','pray',violet,
   a=>{a.aim(-.26,3.6,0,'coil');a.aim(.26,3.6,0,'coil')},
-  a=>{a.rise(-46,0,3);a.drop(46,9,3);a.aim(0,3.7,16)}],
+  a=>{a.rise(-46,0,3);a.drop(46,9,3);a.aim(0,3.7,16)},.85],
  cinder:['Wax crust','Molten spill','Split wick','light','flare',fire,
   a=>{a.lob(0,0,'skip');a.lob(72,20,'skip')},
   a=>{a.line(9,3.3,0,'wave');a.aim(-.22,3.8,19)}],
@@ -54,9 +57,12 @@ const patterns={
  hall:['Barred gate','Bell clapper','Second toll','front','bar',gold,
   a=>a.aim(.08,4.7,0,'swing'),
   a=>{a.line(20,4.3,0,'return');a.rise(32,22,3.5)},1.1],
- lab:['Glass reflux','Distillation','Discordant third','ranged','brace',leaf,
+ // The Choir lifts its horn and lets the liquor settle back (recover: no tell or opening of its own; brace, the old pose,
+ // is the foot it sets after a stamp). The answer weighs .8 of its blow: 33 at the lab, 13 through the 20 a hero of that
+ // depth wears, a tenth of his life a token.
+ lab:['Glass reflux','Distillation','Discordant third','ranged','recover',leaf,
   a=>{a.lob(-44,0,'skip');a.lob(44,12,'skip')},
-  a=>{a.aim(0,3,0,'coil');a.aim(0,4,18,'wave');a.drop(65,23,4)}],
+  a=>{a.aim(0,3,0,'coil');a.aim(0,4,18,'wave');a.drop(65,23,4)},.8],
  magesrise:['Hex mirror','Seal inversion','Ward lattice','ranged','seal',jade,
   a=>{a.side(-1,32,3.4,0,'stop');a.side(1,32,3.4,8,'stop')},
   a=>{a.rise(0,10,4);a.drop(-71,0,4);a.drop(71,20,4)}],
@@ -69,15 +75,22 @@ const patterns={
  rookeries:['Feather shroud','Downburst','Carrion dive','air','flock',violet,
   a=>{a.drop(-48,0,4,'swing');a.drop(48,14,4,'swing')},
   a=>{a.aim(-.1,4.6,0,'coil');a.aim(.15,4.6,17,'coil')}],
- stacks:['Closed book','Redaction','Errata','ranged','riffle',gold,
+ // The Archivist holds the Ledger shut with the quill laid forward over it (lanceEnd: the pull-up after a level charge,
+ // no tell or opening of his; riffle, the old pose, is the folio flurry's own tell). The answer weighs .9 of his blow: 34
+ // at the stacks, 14 through the 20 a hero of that depth wears, a ninth of his life a token.
+ stacks:['Closed book','Redaction','Errata','ranged','lanceEnd',gold,
   a=>{a.line(54,4.5,0,'stop');a.line(15,4.5,26,'stop')},
-  a=>{a.aim(.28,4,0,'return');a.aim(-.28,4,11,'return')}],
+  a=>{a.aim(.28,4,0,'return');a.aim(-.28,4,11,'return')},.9],
  tanners:['Shuttered lamp','Lamp oil','Watchfire','front','signal',fire,
   a=>a.lob(-14,0,'skip'),
   a=>{a.drop(0,0,4.7);a.line(47,4,18)}],
- undercroft:['Cleaver block','Meat hook','Cleaver toss','light','hookSwing',blood,
+ // The Butcher draws the cleaver across his steel before his chest and stands behind the two (hone: the pose he waits
+ // in before the fight, and no tell or opening of it; his hook whirl, the old pose, is the rake's own tell. Berserk he
+ // has no such clip: the plates alone). The answer weighs .85 of his blow: 32 at the larder, 14 through the 18 a hero
+ // of that depth wears, an eighth of his life a token.
+ undercroft:['Cleaver block','Meat hook','Cleaver toss','light','hone',blood,
   a=>a.aim(0,4.8,0,'return'),
-  a=>{a.lob(-58,0,'return');a.lob(52,14)}],
+  a=>{a.lob(-58,0,'return');a.lob(52,14)},.85],
  wharf:['Shell tuck','Undertow','Tidal bore','ground','grab',jade,
   a=>{a.side(-1,16,3.7,0,'wave');a.side(1,16,3.7,22,'wave')},
   a=>{a.rise(0,0,4.6,'swing');a.rise(84,12,4.6,'swing')}],
@@ -105,18 +118,26 @@ const patterns={
  menagerie:['Mane flare','Serpent fang','Three throats','air','crouch',leaf,
   a=>a.aim(0,4.3,0,'coil'),
   a=>{a.lob(-62,0);a.line(14,4.4,10);a.drop(62,24,4)}],
+ // The Colossus raises both hands before its ribs, the fingers a cage (src/bosses/ossuary.js poses it: it has no clips,
+ // and no tell or opening of its own raises them so). It never raises it while a fist lies where it fell, while it lies
+ // in its heap or while an arm is in pieces. The answer weighs .8 of its blow: 40 at the pit, 19 through the 21 a hero of
+ // that depth wears, an eighth of his life a token.
  ossuary:['Finger cage','Knucklebones','Bone vault','ranged',null,bone,
   a=>{a.lob(-50,0,'skip');a.lob(50,22,'skip')},
-  a=>{a.side(-1,22,4.5,0,'return');a.drop(40,24,4)}],
+  a=>{a.side(-1,22,4.5,0,'return');a.drop(40,24,4)},.8],
  ramparts:['Wing screen','Gale shear','Raking downdraft','air','inhale',jade,
   a=>{a.aim(-.26,4,0,'swing');a.aim(.26,4,9,'swing')},
   a=>{a.drop(-90,0,5);a.drop(0,13,5);a.drop(90,26,5)}],
  aqueduct:['Iron jaw','Fountain','Countercurrent','light',null,jade,
   a=>{a.rise(-64,0,4.5);a.rise(0,16,4.5);a.rise(64,32,4.5)},
   a=>{a.side(1,36,3.9,0,'coil');a.aim(.16,3.4,24)}],
- spire:['Mantle of night','Blood eclipse','Last judgment','front','tellC',violet,
-  a=>{a.aim(-.44,4,0,'stop');a.aim(.44,4,0,'stop');a.aim(0,3.9,23)},
-  a=>{a.drop(-72,0,4.1,'coil');a.drop(72,9,4.1,'coil');a.rise(0,23,4.8)}]
+ // Velscour's guard is the cloak shut round him in a column (src/bosses/spire.js: nothing lands on it from the front,
+ // a blow from behind breaks it and he is gone). What leaves the cloak's edge comes at the breast, slow enough for a
+ // blade to meet (or one leap to clear): three one after another; then one along the floor from either hand and one
+ // from himself. Each weighs .55 of his blow: 31 through the harness of his depth, an eighth of the hero's life.
+ spire:['Mantle of night','Blood eclipse','Last judgment','front','mantle',violet,
+  a=>{a.aim(0,2.8,0);a.aim(0,2.8,18);a.aim(0,2.8,36)},
+  a=>{a.side(1,26,3,0);a.side(-1,26,3,16);a.aim(0,2.8,36)},.55]
 };
 // An optional ninth entry weighs the answer: its blow is that share of the lord's attack (default .52; the spire's .38).
 // A lord whose answer must hurt through good armour at its depth sets its own.
@@ -214,9 +235,10 @@ export function reactionPose(e,name,clips,F,advance=0){
 }
 const neutral=/^(idle2?|walk2?|hover|drift|run|glide|stand|fly|float|pace|recover|red_idle|vert_idle|sable_idle|sen_idle)$/;
 function canStart(e,F){
+ // The Colossus's anchor is its skull, over the top of a small view: its cage is read at its ribs, so it asks of them
+ if(e.area==='ossuary'){const G=F.G,c=G&&G.cam,ry=e.floor+e.sink-150,on=c?e.cx+60>c.x&&e.cx-60<c.x+G.ww&&ry>c.y+8&&ry<c.y+G.wh-8:F.seen(e,-22);return on&&!F.p.dead&&!e.hide&&!e.hidden&&!e.p2Shake&&abs(F.dx(e))<=318&&e.state==='idle'&&!(e.arms||[]).some(a=>a.gone)}
  if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
  if(e.area==='aqueduct')return e.hy<F.p.y-20&&e.hy>F.p.y-260;
- if(e.area==='ossuary')return e.state==='idle'||e.state==='down';
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st));
  if(e.area==='keep')return !e.endT&&e.st==='fight'&&e.hz.every(h=>h.fall||['walk','idle','hurt'].includes(h.st))||e.ph>0&&neutral.test(e.anim);
  if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
