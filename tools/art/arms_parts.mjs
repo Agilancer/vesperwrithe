@@ -482,14 +482,16 @@ D.crossbow = (L, w, h, u, n, k, q) => {
 // fist weapons, worn over the striking hand (they show on the knuckles and point the way the punch goes)
 D.fist = (L, w, h, u, n, k, q) => {
   const p = w.parts, M = METAL[p.metal], T = TRIM(p.trim), Wr = WRAP[p.wrap], r = w.reach * k;
-  const knuck = () => { rope(L, [P(h, u, n, 1.4 * q, -2.2 * q), P(h, u, n, 2 * q, 0), P(h, u, n, 1.4 * q, 2.2 * q)], [1.6 * q, 1.8 * q, 1.6 * q], M, 2); };
+  // (worn pieces are built a size over his fist, so they read in his hand and not only on the icon: a bar across the
+  // knuckles with its finger loops behind it, a cuff that runs back up the wrist)
+  const knuck = () => { rope(L, [P(h, u, n, 2 * q, -3.2 * q), P(h, u, n, 3 * q, 0), P(h, u, n, 2 * q, 3.2 * q)], [2.2 * q, 2.6 * q, 2.2 * q], M, 2); bar(L, P(h, u, n, -1.6 * q), P(h, u, n, 1.4 * q), 3.6 * q, Wr || T, 2); };
   switch (p.kind) {
-    case 'knuckles': knuck(); for (const o of [-1.4, 0, 1.4]) L.px(...P(h, u, n, 2.4 * q, o * q), M[4]); break;
-    case 'cestus': bar(L, P(h, u, n, -2.4 * q), P(h, u, n, 2 * q), 3.6 * q, Wr, 2); for (const o of [-1.2, 0, 1.2]) knob(L, P(h, u, n, 2 * q, o * q), 0.7 * q, M, 3); break;
+    case 'knuckles': knuck(); for (const o of [-2.2, 0, 2.2]) knob(L, P(h, u, n, 3.8 * q, o * q), 0.9 * q, M, 3); break;
+    case 'cestus': bar(L, P(h, u, n, -4.4 * q), P(h, u, n, 2.8 * q), 4.8 * q, Wr, 2); for (const d of [-3, -1]) L.line(...P(h, u, n, d * q, -2.2 * q), ...P(h, u, n, (d + 1.2) * q, 2.2 * q), Wr[1]); for (const o of [-1.8, 0, 1.8]) knob(L, P(h, u, n, 3.2 * q, o * q), 1 * q, M, 3); break;
     case 'claws': bar(L, P(h, u, n, -1.6 * q), P(h, u, n, 1.4 * q), 3.2 * q, Wr, 2); for (const o of [-1.4, 0, 1.4]) blade(L, h, u, n, { from: 1.2 * q, to: r, w: 1.2 * q, cf: () => o * q, tip: r * 0.4, point: 0.5, R: M }); break;
     case 'katar': for (const o of [-1.8, 1.8]) bar(L, P(h, u, n, -2.6 * q, o * q), P(h, u, n, 1.6 * q, o * q), 1 * q, T, 2); blade(L, h, u, n, { from: 1.6 * q, to: r, w: 3.4 * q, wf: (t) => 1 - t * 0.6, tip: r * 0.3, point: 0.6, R: M, ridge: 1 }); break;
-    case 'gauntlet': rope(L, [P(h, u, n, -3.6 * q), P(h, u, n, 0.4 * q), P(h, u, n, 2.2 * q)], [4 * q, 4 * q, 3.4 * q], M, 2); for (const d of [-2, 0]) L.line(...P(h, u, n, d * q, -1.8 * q), ...P(h, u, n, d * q, 1.8 * q), M[1]); break;
-    case 'spiked': knuck(); for (const o of [-1.6, 0, 1.6]) rope(L, [P(h, u, n, 2.2 * q, o * q), P(h, u, n, 4.2 * q, o * q)], [1.2 * q, 0.5], M, 3); break;
+    case 'gauntlet': rope(L, [P(h, u, n, -5.6 * q), P(h, u, n, 0.4 * q), P(h, u, n, 3.4 * q)], [5 * q, 4.8 * q, 4.2 * q], M, 2); bar(L, P(h, u, n, -6.4 * q), P(h, u, n, -5.2 * q), 6.4 * q, T, 3); for (const d of [-3, -0.6, 1.6]) L.line(...P(h, u, n, d * q, -2.2 * q), ...P(h, u, n, d * q, 2.2 * q), M[1]); break;
+    case 'spiked': knuck(); for (const o of [-2.4, 0, 2.4]) rope(L, [P(h, u, n, 3.2 * q, o * q), P(h, u, n, 7 * q, o * q)], [1.8 * q, 0.5], M, 3); break;
     case 'talon': bar(L, P(h, u, n, -1.6 * q), P(h, u, n, 1.4 * q), 3 * q, Wr, 2); for (const o of [-1.2, 1.2]) blade(L, h, u, n, { from: 1.2 * q, to: r, w: 1.4 * q, cf: (t) => o * q - t * t * 3 * q, tip: r * 0.5, point: 0.5, R: M }); break;
   }
   for (let i = 0; i < p.spikes; i++) L.px(...P(h, u, n, 0.6 * q + i * 1.2 * q, -2.4 * q), M[4]);
