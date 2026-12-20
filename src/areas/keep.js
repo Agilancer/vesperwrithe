@@ -32,11 +32,15 @@ const open = (r, K, f) => {
 };
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
-// Stairs laid by hand. A turn on an end wall: the first flight climbs to a corbel three wide on the wall (a door may
-// open onto it), the second turns back over the first to row T. turnW: on the west wall; turnE: on the east wall (ex,
-// its last column). Each returns the column of the last flight's head.
-const turnW = (K, F, T, a) => { const n = F - a - T; K.down(4, F - a, a).plat(1, 3, F - a, LIP).up(4, F - a - 1, n); return n + 3; };
-const turnE = (K, ex, F, T, a) => { const n = F - a - T; K.up(ex - a - 2, F - 1, a).plat(ex - 2, ex, F - a, LIP).down(ex - n - 2, T, n); return ex - n - 2; };
+// Stairs laid by hand. A turn at a landing four deep on an end wall: the first flight climbs a flights from row F to the
+// landing; the second springs from its wall end (a tile of landing beyond its foot, the wall past that) and climbs back
+// over the first, four rows clear of it at the turn, so the first's rail stops at its newel under it, to row T. Nothing
+// opens on the landing: a door off a turn stands on a corbel of its own (corbel), a jump from the flight. turnW: on the
+// west wall; turnE: on the east wall. Each returns the column of the second flight's head.
+const turnW = (K, F, T, a) => { const R = F - a, n = R - T; K.down(5, R, a).plat(1, 4, R, LIP).up(2, R - 1, n); return n + 1; };
+const turnE = (K, F, T, a) => { const R = F - a, n = R - T; K.up(35 - a, F - 1, a).plat(35, 38, R, LIP).down(38 - n, T, n); return 38 - n; };
+// a door's own corbel, three wide (the leaf at rest on it) on the west wall (or the east: e), on row y
+const corbel = (K, y, e = false) => K.plat(e ? 36 : 1, e ? 38 : 3, y, LIP);
 // the lip under a hatch six wide from x0, from beside the head c of the flight up to it (climbing toward d)
 const lip = (K, x0, c, d) => { K.air(x0, 0, x0 + 5, 1); if (d > 0) K.plat(c + 1, Math.max(c + 1, x0 + 5), 2, LIP); else K.plat(Math.min(x0, c - 1), c - 1, 2, LIP); };
 // a deck of boards on row y from x0 to x1, run by run (a flight's head in it parts it)
@@ -50,20 +54,21 @@ const AFTER = {};   // what is laid in a room once its ways are cut
 
 const ROOM = {
   // ARRIVE. The Guard Hall: the grand stair's door at the east end, the guards' hearths along the wall. At the west end
-  // the masonry stair up the wall to the guards' landing (the oratory's door opens on it, the font beyond) and the flight
-  // from it up to the newel turret's trap. Over the east end, between its iron-bound jambs, the murder hole of the gate
+  // the masonry stair up the wall to the guards' landing and the flight from its wall end back up over it to the newel
+  // turret's trap; the oratory's door (the font beyond) on its corbel over the landing, a jump from the flight. Over the east end, between its iron-bound jambs, the murder hole of the gate
   // machinery: fallen through from the chamber over it, or kicked up.
   keep_95(r, K) {
     F(K, 'flags_straw', 'black_timber', 'keep_rubble'); K.air(1, 2, 78, 22);
-    K.solid(1, 13, 7, 22).down(8, 13, 10, 22);   // the masonry stair up the west wall to the guards' landing
-    K.up(9, 12, 11); lip(K, 16, 19, 1);         // the flight from the landing back east up to the turret's trap
+    K.solid(1, 13, 4, 22).down(5, 13, 10, 22);   // the masonry stair up the west wall to the guards' landing
+    K.up(2, 12, 11); lip(K, 9, 12, 1);   // from the landing's wall end back east, clear over the stair, up to the turret's trap
+    corbel(K, 7);   // the oratory's door
     K.solid(62, 2, 63, 15).solid(70, 2, 71, 15);   // the murder hole's jambs, sheer: only the Wall Kick climbs between them
     K.wall('keep_rubble', 0, 0, 79, 24, 0.7).wall('iron_cage', 64, 0, 69, 15, 0.6).band('chimney_breasts', 1, 78, 23, { dim: 0.45 });
     K.prop('large/refectory_table', 44, 23).prop('dice_stool', 37, 23).prop('dice_stool', 51, 23).prop('kettle_drums', 56, 23).prop('cloak_stand', 30, 23)
       .prop('arms_plaque', 34, 16).prop('horned_helm_peg', 40, 16).prop('firewood', 20, 23).prop('extras/ex_hound_scratches', 74, 23);
-    K.candles(23, 18, 58); K.candles(13, 2);
+    K.candles(23, 18, 58);
     K.foe('halberdier', 34, 23).foe('shieldknight', 41, 23).foe('crossbowman', 48, 23);
-    r.calm = [[56, 2, 78, 23], [1, 2, 22, 23]];   // the grand stair's door and the murder hole's foot; the landing (the font's door, the turret's trap)
+    r.calm = [[50, 2, 78, 23], [1, 2, 22, 23]];   // the grand stair's door and the murder hole's foot; the landing (the font's door, the turret's trap)
     r.plateHand = { '0,0': [['window', 26, 23]], '1,0': [['window', 50, 23]] };
   },
   // The Oratory, off the guards' landing: the household's prayers before the watch, the font under the window.
@@ -75,22 +80,22 @@ const ROOM = {
     K.ent('save', 20, 23, { id: r.id }).ent('chest', 6, 23, { item: 'gold', id: r.id });
     r.plateHand = { '0,0': [['window', 20, 23]] };
   },
-  // SET PIECE. The Newel Turret: the keep's corner stair, three floors high, its flights turning on corbels in the
-  // walls, a door off nearly every turn: a secret's high in the foot, the wayring's on the first floor, the great
-  // chamber's off a corbel, the muniment room's off the top corbel, the crown's trap over it. The guard hall's trap at
-  // the foot, the murder-hole chamber's door beside it.
+  // SET PIECE. The Newel Turret: the keep's corner stair, three floors high, its flights turning back at landings on
+  // the walls. The guard hall's trap and a secret's door in the foot, the murder-hole chamber's door on a corbel over the
+  // first turn; the first floor's deck from the wayring's door to the great chamber's; the muniment room's door on a
+  // corbel over the top turn, the crown's trap over it.
   keep_96(r, K) {
     F(K, 'worn_slabs', 'star_vault', 'hall_ashlar'); K.air(1, 2, 38, 72);
-    turnW(K, 73, 48, 12);    // the foot to the first floor: west onto the corbel (the secret's door), back east
-    turnE(K, 38, 48, 23, 12);   // the first floor to the second: east onto the corbel (the great chamber's door), back west
-    lip(K, 11, turnW(K, 23, 2, 10), 1);   // the second floor to the crown's trap: west onto the corbel (the muniment room's door), back east
+    turnE(K, 73, 48, 12); corbel(K, 55, true);   // the foot to the first floor: east to the landing, back west (the murder-hole chamber's corbel over it)
+    turnW(K, 48, 23, 12);   // the first floor to the second: west to the landing, back east
+    lip(K, 11, turnW(K, 23, 2, 8), 1); corbel(K, 9);   // the second floor to the crown's trap: west to the landing, back east (the muniment room's corbel over it)
     deck(r, K, 1, 38, 48, 'turret_landing'); deck(r, K, 1, 38, 23, 'turret_landing');
     K.wall('hall_ashlar', 0, 0, 39, 74, 0.7).band('stair_turret', 1, 38, 72, { dim: 0.42 }).band('rib_bays', 1, 38, 47, { dim: 0.44 }).band('stair_turret', 1, 38, 22, { dim: 0.46 });
-    K.prop('extras/ex_hound_newel', 22, 48).prop('extras/ex_hound_newel', 16, 23).prop('wall_torch', 34, 66).prop('wall_torch', 8, 41).prop('wall_torch', 30, 16)
+    K.prop('extras/ex_hound_newel', 20, 48).prop('extras/ex_hound_newel', 18, 23).prop('wall_torch', 14, 64).prop('wall_torch', 30, 40).prop('wall_torch', 30, 16)
       .prop('gargoyle_corbel', 20, 60).prop('extras/ex_water_stain', 12, 30);
-    K.candles(73, 26, 34); K.candles(48, 30); K.candles(23, 30);
-    K.foe('halberdier', 20, 23).foe('bonearcher', 30, 48).foe('shieldknight', 6, 73);
-    r.calm = [[14, 50, 38, 73], [1, 25, 12, 48], [26, 25, 38, 37], [1, 2, 12, 23], [12, 2, 24, 14]];   // the trap and the chamber's door; the wayring's; the corbel's; the muniment room's; under the crown's trap
+    K.candles(73, 6, 18); K.candles(48, 30); K.candles(23, 30);
+    K.foe('halberdier', 22, 23).foe('bonesabre', 12, 48).foe('halberdier', 19, 48).foe('shieldknight', 30, 23);
+    r.calm = [[1, 50, 18, 73], [30, 50, 38, 60], [1, 25, 8, 48], [28, 25, 38, 48], [1, 2, 12, 23], [12, 2, 24, 14]];   // the trap and the secret's door; the chamber's corbel and the landing under it; the wayring's door; the great chamber's; the muniment room's; under the crown's trap
     r.plateHand = { '0,0': [], '0,1': [], '0,2': [] };
   },
   // The Muniment Room, off the turret's top corbel: the keep's charters in their racks and pigeonholes, the ledger
@@ -119,15 +124,15 @@ const ROOM = {
     r.calm = [[8, 52, 30, 73], [28, 30, 38, 48]];   // the trap; the walk's door
     r.plateHand = { '0,0': [], '0,1': [], '0,2': [] };
   },
-  // The West Battlement Walk, from the turret's crown to the roof leads: the wall-walk behind its parapet, a guard turret
-  // built over it half-way.
+  // The West Battlement Walk, from the turret's crown to the roof leads: the wall-walk high on its machicolations by
+  // the turret, then down one flight of steps to the leads' level behind the parapet.
   keep_walk(r, K) {
     leads(r, K); K.air(1, 0, 78, 22);
-    K.up(30, 22, 4, 22).solid(34, 19, 45, 22).down(46, 19, 4, 22);   // the guard turret, its steps up and over
-    K.band('gargoyle_row', 1, 78, 23, { dim: 0.28 }).band('machicolated_crowns', 34, 45, 19, { dim: 0.32 });
-    K.prop('cresset', 40, 19).prop('gargoyle_corbel', 12, 21).prop('gargoyle_corbel', 66, 21);
-    K.foe('halberdier', 40, 19).foe('shieldknight', 36, 19);
-    r.calm = [[1, 0, 22, 23], [58, 0, 78, 23]];
+    K.solid(1, 17, 24, 22).down(25, 17, 6, 22);   // the high walk by the turret, its steps down to the leads
+    K.band('machicolated_crowns', 1, 24, 17, { dim: 0.32 }).band('gargoyle_row', 25, 78, 23, { dim: 0.28 });
+    K.prop('cresset', 44, 23).prop('gargoyle_corbel', 12, 15).prop('gargoyle_corbel', 66, 21);
+    K.foe('halberdier', 16, 17).foe('shieldknight', 50, 23);
+    r.calm = [[1, 0, 10, 23], [62, 0, 78, 23]];   // the crown's door; the leads' door
   },
   // The Roof Leads: the walk between the keep's gables, from the battlement walk over two ridges, past the exchequer's
   // trap and the solar's. The first time, the beacons are cold and the dark comes up over the leads: kindle them.
@@ -157,19 +162,20 @@ const ROOM = {
     r.calm = [[1, 2, 13, 13], [31, 2, 38, 23]];   // the turret's door on the gallery; the well's door
     r.plateHand = { '0,0': [] };
   },
-  // The Chapel and its Loft: the household's chapel under the private stair's trap, its glass over the altar; the
-  // turning stair up the east wall to the loft, whose door goes on to the exchequer. The first time, a ward burns on
-  // its candles: put them out.
+  // The Chapel and its Loft: the household's chapel under the private stair's trap, its glass over the altar at the east
+  // end; one long straight stair from the altar's step up the nave to the loft at the west wall, whose door goes on to
+  // the exchequer. The first time, a ward burns on its candles: put them out.
   keep_9a(r, K) {
     F(K, 'marble_checker', 'star_vault', 'marble_veined'); K.air(1, 2, 38, 47);
-    turnE(K, 38, 48, 23, 11); deck(r, K, 1, 38, 23, 'loft_landing');   // the chapel up to the loft: east onto the corbel, back west up through its boards
-    K.wall('marble_veined', 0, 0, 39, 49, 0.7).band('heraldic_glass', 1, 38, 47, { dim: 0.42 }).band('tapestry_hunt', 1, 38, 22, { dim: 0.46 });
-    K.prop('bgobj/heraldic_window', 19, 48, { dim: 0.2 }).prop('faldstool', 6, 48).prop('bell_lamp', 4, 41).prop('writing_stand', 28, 23).prop('extras/ex_portrait_ghost', 10, 15);
+    K.down(4, 23, 25); deck(r, K, 1, 38, 23, 'loft_landing');   // the chapel up to the loft: one flight, west up through its boards
+    K.wall('marble_veined', 0, 0, 39, 49, 0.7).band('heraldic_glass', 29, 38, 47, { dim: 0.42 }).band('tapestry_hunt', 1, 38, 22, { dim: 0.46 });
+    K.prop('bgobj/heraldic_window', 34, 48, { dim: 0.2 }).prop('faldstool', 6, 48).prop('bell_lamp', 4, 41).prop('writing_stand', 28, 23).prop('extras/ex_portrait_ghost', 10, 15);
     K.candles(48, 6, 16, 23); K.candles(23, 6, 14, 30);
     K.ent('chest', 10, 23, { item: 'gold', id: r.id });
-    K.foe('thurifer', 30, 48).foe('candelabrum', 18, 23);
+    K.foe('thurifer', 34, 48).foe('candelabrum', 18, 23);
     r.calm = [[1, 30, 22, 48], [22, 2, 38, 23]];   // the trap from the great chamber; the exchequer's door
-    r.scen = { type: 'snuff', title: 'THE CHAPEL LIGHTS', text: 'A WARD BURNS ON THE CHAPEL CANDLES. PUT OUT EVERY ONE.', pool: ['thurifer', 'cultist'], points: [P(32, 48), P(24, 23), P(4, 23)], max: 3, every: 110 };
+    r.scen = { type: 'snuff', title: 'THE CHAPEL LIGHTS', text: 'A WARD BURNS ON THE CHAPEL CANDLES. PUT OUT EVERY ONE.', won: 'THE CHAPEL IS DARK',
+      pool: ['thurifer', 'cultist'], points: [P(34, 48), P(24, 23), P(2, 23)], max: 3, every: 110 };
     r.plateHand = { '0,0': [['window', 21, 22]], '0,1': [] };
   },
   // The Exchequer: the Seneschal's counting house, the counting table under the ledgers, the key wheel; the chapel
@@ -190,26 +196,26 @@ const ROOM = {
     r.plateHand = { '0,0': [], '1,0': [] };
   },
   // SET PIECE. The Well Shaft: the keep's well, a shaft from the well-head (the buttery's door, the exchequer's trap
-  // over it) to the cistern at its foot, its planks across it at each floor. The great chamber's door on a corbel of the
-  // stair up the west side, the garderobe stack's at each floor east; the murder-hole chamber's at the foot. A purse lies
-  // in the cistern under its iron bar. Stepped into from the well-head, it is the quick way down. Its prisoners' chains
-  // still hang in it.
+  // over it) to the cistern at its foot, its planks across it at each floor. Its stairs turn back at landings on the end
+  // walls: the great chamber's door on a corbel over the west one, the garderobe stack's over the east one and on the
+  // first floor; the murder-hole chamber's at the foot. A purse lies in the cistern under its iron bar. Stepped into
+  // from the well-head, it is the quick way down. Its prisoners' chains still hang in it.
   keep_98(r, K) {
     F(K, 'worn_slabs', 'black_timber', 'limewash_damp'); K.air(1, 2, 38, 65);
     K.solid(1, 48, 16, 49).solid(22, 48, 38, 49);   // the first floor, in two halves either side of the well
     K.air(17, 66, 21, 73);   // the cistern in the foot's floor
-    K.air(24, 48, 34, 49);   // the stairwell up through the first floor's east half
-    turnW(K, 48, 23, 12);    // the first floor up to the well-head: west onto the corbel (the great chamber's door), back east
-    turnE(K, 38, 66, 48, 8);   // the foot up to the first floor: east onto the corbel (the stack's door), back west
+    K.air(27, 48, 38, 49);   // the stairwell up through the first floor's east half
+    turnW(K, 48, 23, 12); corbel(K, 30);   // the first floor up to the well-head: west to the landing, back east (the great chamber's corbel over it)
+    turnE(K, 66, 48, 6); corbel(K, 54, true);   // the foot up to the first floor: east to the landing, back west (the stack's corbel over it)
     deck(r, K, 1, 16, 23, 'banded_beam'); deck(r, K, 22, 38, 23, 'banded_beam');   // the well-head's floor
-    deck(r, K, 24, 34, 48, 'banded_beam'); K.plat(17, 21, 48, 'banded_beam').plat(17, 21, 66, 'fetter_beam');   // the plank over the well, the iron bar over the cistern, its fetters hanging
+    deck(r, K, 27, 38, 48, 'banded_beam'); K.plat(17, 21, 48, 'banded_beam').plat(17, 21, 66, 'fetter_beam');   // the plank over the well, the iron bar over the cistern, its fetters hanging
     r.liquids.push({ kind: 'water', x0: 17, y0: 67, x1: 21, y1: 73 });
     K.wall('limewash_damp', 0, 0, 39, 74, 0.7).wall('keep_rubble', 17, 0, 21, 73, 0.6).band('oven_arches', 22, 38, 22, { dim: 0.45 }).band('buttery_racks', 1, 38, 47, { dim: 0.44 }).band('chain_swags', 1, 38, 65, { dim: 0.42 });
     K.prop('bgobj/key_wheel', 19, 23, { dim: 0.2 }).prop('yoke_pails', 27, 23).prop('yoke_pails', 10, 48).prop('extras/ex_water_stain', 30, 58).prop('extras/ex_water_stain', 8, 30).prop('wall_torch', 6, 60).prop('wall_torch', 33, 40);
-    K.candles(23, 30); K.candles(48, 28); K.candles(66, 8);
+    K.candles(23, 30); K.candles(48, 24); K.candles(66, 8);
     K.ent('chest', 19, 74, { item: 'gold', id: r.id });   // in the cistern, under the bar
-    K.foe('fettered', 26, 66).foe('turnkey', 12, 23).foe('fettered', 5, 23);
-    r.calm = [[22, 2, 38, 23], [1, 25, 38, 48], [1, 50, 16, 66], [32, 50, 38, 66]];   // the buttery's door; the first floor (the chamber's door, the plank the well-head's trap drops him on, the stack's door); the murder-hole chamber's; the stack's foot
+    K.foe('fettered', 25, 66).foe('turnkey', 22, 66).foe('fettered', 27, 66).foe('turnkey', 30, 66).foe('fettered', 16, 23);
+    r.calm = [[22, 2, 38, 23], [1, 2, 9, 23], [1, 25, 38, 48], [1, 50, 16, 66], [32, 50, 38, 58]];   // the buttery's door; over the chamber's corbel; the first floor (the plank the well-head's trap drops him on, the stack's door); the murder-hole chamber's; the stack's corbel
     r.plateHand = { '0,0': [], '0,1': [], '0,2': [] };
   },
   // The Garderobe Stack: the privies of the service end over their shaft, the herbs hung against the smell; its stair
@@ -239,9 +245,9 @@ const ROOM = {
     K.candles(23, 22, 48); K.candles(19, 42);
     K.ent('chest', 46, 19, { item: 'gold', id: r.id });
     K.foe('hellknight', 40, 23);   // among the tuns, alone: the first
-    K.foe('butler', 20, 23).foe('footman', 60, 23).foe('chair', 25, 23);
+    K.foe('butler', 28, 23).foe('footman', 60, 23).foe('chair', 25, 23);
     r.debut = 'hellknight';
-    r.calm = [[1, 2, 14, 23], [64, 2, 78, 23]];
+    r.calm = [[1, 2, 22, 23], [64, 2, 78, 23]];
     r.plateHand = { '0,0': [['window', 22, 23]], '1,0': [] };
     AFTER[r.id] = () => cracked(r, 30);
   },
@@ -275,7 +281,7 @@ const ROOM = {
   // stair up the west wall to the leads' trap, the squint in the floor over the hall. A temptress at the oriel, the first.
   keep_9i(r, K) {
     F(K, 'lozenge_parquet', 'star_plaster', 'oak_panelling', OAK); K.air(1, 2, 78, 22);
-    lip(K, 11, turnW(K, 23, 2, 10), 1);   // up to the leads: west onto the corbel, back east
+    lip(K, 11, turnW(K, 23, 2, 8), 1);   // up to the leads: west to the landing, back east
     K.wall('oak_panelling', 0, 0, 79, 24, 0.7).band('tapestry_hunt', 1, 78, 23, { dim: 0.45 });
     K.prop('bgobj/oriel_bay', 48, 23, { dim: 0.2 }).prop('bgobj/hooded_hearth', 33, 23, { dim: 0.22 }).prop('spinning_wheel', 24, 23).prop('bird_cage', 54, 14).prop('viol_stand', 40, 23).prop('footstool', 44, 23)
       .prop('large/lg_armorial_overmantel', 33, 13).prop('extras/ex_hound_scratches', 70, 23);
@@ -293,17 +299,17 @@ const ROOM = {
     K.wall('iron_cage', 0, 0, 39, 24, 0.7).band('chain_swags', 1, 38, 23, { dim: 0.45 });
     K.prop('bgobj/key_wheel', 10, 23, { dim: 0.18 }).prop('fire_irons', 20, 23).prop('log_basket', 33, 23).prop('cresset', 31, 18).prop('extras/ex_smoke_licks', 27, 12);
     K.candles(23, 6, 34);
-    K.foe('footman', 12, 23).foe('shieldknight', 17, 23);
-    r.calm = [[1, 2, 10, 23], [21, 2, 38, 23]];   // the turret's door; the hole and the well's door
+    K.foe('footman', 14, 23).foe('shieldknight', 18, 23);
+    r.calm = [[1, 2, 12, 23], [22, 2, 38, 23]];   // the turret's door; the hole and the well's door
     r.plateHand = { '0,0': [] };
   },
   // The calm before the lord. The Long Gallery of the state apartments: the trap from the hall's screens passage comes
-  // down by a turning stair on the west wall (the midway font's door opens on its corbel), the gallery the length of the
+  // down by a turning stair on the west wall (the midway font's door on a corbel over its landing), the gallery the length of the
   // apartments to the Seneschal's door; at its end a stair turns down through the boards to the guard chamber under
   // the gallery, the war table in it, and the font off its east end. Nothing lives here.
   keep_9e(r, K) {
     F(K, 'gold_inlay', 'coffered_bosses', 'marble_veined'); K.air(1, 2, 118, 22).air(1, 25, 118, 47).air(82, 23, 118, 24);
-    lip(K, 11, turnW(K, 23, 2, 10), 1);   // up to the hall's trap: west onto the corbel (the font's door), back east
+    lip(K, 11, turnW(K, 23, 2, 8), 1); corbel(K, 9);   // up to the hall's trap: west to the landing, back east (the font's corbel over it)
     K.up(84, 47, 11).plat(95, 99, 37, LIP).down(86, 23, 14);   // the guard chamber up to the gallery: east to a landing, back west up through the boards
     deck(r, K, 82, 118, 23, 'gilt_cornice');
     K.wall('marble_veined', 0, 0, 119, 24, 0.7).wall('red_lacquer', 0, 25, 119, 49, 0.7).band('oak_portraits', 1, 118, 22, { dim: 0.45 }).band('pillar_hall', 1, 80, 47, { dim: 0.44 }).band('damask_hangings', 81, 118, 47, { dim: 0.44 });
@@ -350,27 +356,28 @@ const cut = (a, b) => { ROOMS[a].links = ROOMS[a].links.filter((l) => l.to !== b
 // over the garderobe stack; the stack's foot opens on the well's foot, the long gallery's west door on the midway font
 // (the short way back from the lord's door). The chapel loft's door into the exchequer (the chapel loop); the solar's
 // squint into the hall; the solar's trap moved to its west end. The exchequer's trap into the well is only fallen
-// through. Doors at height on the turret's corbels and the well's; the hatches over their stairs.
+// through. Doors at height on corbels of their own over the turret's landings and the well's; the hatches over their stairs.
 export function planKeep({ relink, join }) {
   room('keep_walk', 15, -9, 2, 1, 'room');
-  join('keep_9k', 14, -9, 'keep_walk', 15, -9);
+  join('keep_9k', 14, -9, 'keep_walk', 15, -9, { fb: 17 });   // onto the high walk
   join('keep_walk', 16, -9, 'keep_9g', 17, -9);
   join('keep_9j', 15, -5, 'keep_95', 15, -4, { hx: 24, drop: true });   // the murder hole
   join('keep_9b', 17, -7, 'keep_99', 17, -6, { hx: 30, drop: true });   // the cracked flags
-  join('keep_99', 17, -5, 'keep_98', 16, -5, { fb: 8 });   // the stack's foot to the well's foot
-  join('keep_di', 18, -5, 'keep_9e', 19, -5, { fb: 13 });   // the midway font to the long gallery's corbel
+  join('keep_99', 17, -5, 'keep_98', 16, -5, { fb: 4 });   // the stack's foot to the well's foot (its corbel)
+  join('keep_di', 18, -5, 'keep_9e', 19, -5, { fb: 9 });   // the midway font to the long gallery's corbel
   join('keep_9a', 15, -8, 'keep_9d', 16, -8);   // the chapel loft to the exchequer
   join('keep_9i', 20, -8, 'keep_9c', 20, -7, { hx: 20, drop: true });   // the solar's squint
   cut('keep_9i', 'keep_9g'); join('keep_9i', 19, -8, 'keep_9g', 19, -9, { hx: 11 });
   cut('keep_9d', 'keep_98'); join('keep_9d', 16, -8, 'keep_98', 16, -7, { drop: true });   // the well-head's trap
   relink('keep_9d', 'keep_9g', { hx: 20 });
-  relink('keep_95', 'keep_96', { hx: 16 });
-  relink('keep_95', 'keep_9f', { fa: 13 });   // the oratory off the guards' landing
+  relink('keep_95', 'keep_96', { hx: 9 });
+  relink('keep_95', 'keep_9f', { fa: 7 });   // the oratory on its corbel over the guards' landing
   relink('keep_96', 'keep_9k', { hx: 11 });
-  relink('keep_96', 'keep_97', { fa: 11, fb: 13 });   // the turret's doors on its corbels
-  relink('keep_96', 'keep_9h', { fa: 13 });
-  relink('keep_96', 'keep_dk', { fa: 11 });
-  relink('keep_97', 'keep_98', { fb: 11 });   // the great chamber's door on the well stair's corbel
+  relink('keep_96', 'keep_97', { fa: 23, fb: 13 });   // the turret's doors: on the first floor's deck, on corbels over the turns, in the foot
+  relink('keep_96', 'keep_9h', { fa: 9 });
+  relink('keep_96', 'keep_dk', { fa: 23 });
+  relink('keep_96', 'keep_9j', { fa: 5 });
+  relink('keep_97', 'keep_98', { fb: 5 });   // the great chamber's door on a corbel over the well stair's landing
   relink('keep_97', 'keep_9a', { hx: 12 });
   relink('keep_98', 'keep_9j', { fa: 16 });
   relink('keep_9c', 'keep_9e', { hx: 11 });
