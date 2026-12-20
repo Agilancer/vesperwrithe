@@ -72,9 +72,12 @@ const patterns={
  rookeries:['Feather shroud','Downburst','Carrion dive','air','flock',violet,
   a=>{a.drop(-48,0,4,'swing');a.drop(48,14,4,'swing')},
   a=>{a.aim(-.1,4.6,0,'coil');a.aim(.15,4.6,17,'coil')}],
- stacks:['Closed book','Redaction','Errata','ranged','riffle',gold,
+ // The Archivist holds the Ledger shut with the quill laid forward over it (lanceEnd: the pull-up after a level charge,
+ // no tell or opening of his; riffle, the old pose, is the folio flurry's own tell). The answer weighs .9 of his blow: 34
+ // at the stacks, 14 through the 20 a hero of that depth wears, a ninth of his life a token.
+ stacks:['Closed book','Redaction','Errata','ranged','lanceEnd',gold,
   a=>{a.line(54,4.5,0,'stop');a.line(15,4.5,26,'stop')},
-  a=>{a.aim(.28,4,0,'return');a.aim(-.28,4,11,'return')}],
+  a=>{a.aim(.28,4,0,'return');a.aim(-.28,4,11,'return')},.9],
  tanners:['Shuttered lamp','Lamp oil','Watchfire','front','signal',fire,
   a=>a.lob(-14,0,'skip'),
   a=>{a.drop(0,0,4.7);a.line(47,4,18)}],
