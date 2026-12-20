@@ -832,7 +832,7 @@ S.bulwark = {
 // ---------------------------------------------------------------- wards and the following wind, while they last
 function updateWard(p) {
   const w = G.buffs && G.buffs.ward, h = G.buffs && G.buffs.haste; if (!p) return;
-  if (w && w.id) { w.age = (w.age || 0) + 1; const el = w.el; if (w.t % 4 === 0) lite(p.x, p.y - 30, 30, el);
+  if (w && w.id) { w.age = (w.age || 0) + 1; const el = w.el; if (w.t % 4 === 0 && w.id !== 'fam') lite(p.x, p.y - 30, 30, el);   // (a familiar's ward is a ring at his feet: src/familiars.js)
     if (w.id === 'bulwark') { for (const s of w.slabs) { s.t++; if (s.hp > 0 && s.t > 18) { if (w.age % 4 === 0) lite(p.x + s.dx, p.y - (s.low ? 34 : 52), 26, 'fire'); if (w.age % 9 === 0) spawn(p.x + s.dx + rnd(-18, 18), p.y - (s.low ? 70 : 100), 0, 0, 'dust', 40, { g: 0.2, s: 2, fy: p.y }); } }
       if (w.t === 18) for (const s of w.slabs) if (s.hp > 0) { s.hp = 0; s.gone = 0; }
       if (!w.slabs.some((s) => s.hp > 0 || (s.gone || 0) < 16)) w.t = 1; }

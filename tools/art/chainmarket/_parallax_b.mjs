@@ -1,31 +1,57 @@
 // Chainmarket parallax, part B (opaque layers 10..18): smoke over the tiled lanes, the far square, belfries in fog, the strongroom wall, the shuttered shop row at curfew,
 // the Chain Duke's hall gable, a lantern string, the crane row, the market hall's long roof.
 import * as P from './_parallax_kit.mjs';
-const { Tx, W, dusk, haze, foot, tone, bldg, dot, archOpen, at, lit, hash, tn, fb, ashlar, wall, belt, doorway, win, crowGable, chimney, parapet, hipRoof, slateBand, quoins, plinth, slab, cornice, lsc, LS, awning, planks, hplanks, hoist, bale, hatch, iron, ball, beam, post, chain, louvres, bell, clockFace, padlock, banner, wheel, lampPost, shutterWall, Dp, St, Sk, Wd, Ir, Gd, Bz, Wx, Cd, Cp, Gr } = P;
+const { Tx, W, Sil, Hl, dusk, haze, flatHaze, foot, tone, bldg, dot, archOpen, at, lit, hash, tn, fb, ashlar, wall, belt, doorway, win, crowGable, chimney, parapet, hipRoof, slateBand, quoins, plinth, slab, cornice, lsc, LS, awning, planks, hplanks, hoist, bale, hatch, iron, ball, beam, post, chain, louvres, bell, clockFace, padlock, banner, wheel, lampPost, shutterWall, Dp, St, Sk, Wd, Ir, Gd, Bz, Wx, Cd, Cp, Gr } = P;
 const S = (H, o, fn) => () => { const T = Tx(H); dusk(T, H, o); fn(T, H); return T; };
 // banded smoke: stepped puffs rising and drifting right, lit upper right (cloud ramp)
 function smoke(T, x, y, h, sd = 1) { for (let j = 0; j < h; j++) { const q = j / h, rw = 3 + q * 11, cx = x + q * 18 + Math.sin(j * 0.2 + sd) * 3; for (let i = -rw; i < rw; i++) { const t = 1 - Math.abs(i) / rw; if (t * (1 - q * 0.6) < 0.4 + (hash(Math.floor(i / 2), j >> 1, sd) - 0.5) * 0.3) continue; T.px(cx + i, y - j, at(Cd, 1.3 + (i > rw * 0.3 ? 0.9 : i < -rw * 0.4 ? -0.5 : 0.1) + q * 0.4)); } } }
 
 // 10: smoke from a few chimneys over lanes of tile-roofed houses (hip roofs, doors at 72), the smoke in banded grey puffs
-export const smokeLanes = S(232, { cloud: 70, cs: 3, stars: 36, moon: [70, 40, 9] }, (T, H) => { const yb = H;
+export const smokeLanes = S(232, { cloud: 70, cs: 3, stars: 36 }, (T, H) => { const yb = H;
   const L = [[-40, 110, 3], [70, 100, 5], [170, 120, 8], [290, 96, 9], [386, 86, 12]]; L.forEach(([x0, w, sd], i) => bldg(T, { x0, x1: x0 + w, yb, n: 1, roof: 'hip', h: 40, seed: sd, d: 2.0 + (i & 1) * 0.3, door: x0 + Math.round(w / 2), gwins: w > 110 ? 1 : 0, wins: 1, glit: [0], chim: [x0 + 26 + (i % 3) * 20, 30] }));
   for (const [sx, sy, hh, sd] of [[44, yb - 168, 54, 1], [170, yb - 168, 70, 2], [340, yb - 168, 46, 3], [470, yb - 168, 60, 4]]) smoke(T, sx, sy, hh, sd);
   haze(T, yb - 130, yb - 90, { k: 1.2, seed: 2 }); foot(T, 8); });
 
-// 11: a far square: low houses behind, a well-house (kerb 30, posts to 108) in the middle, a counter stall at each side under an awning at 92, a lamp post; a flag-paved ground band
-export const farSquare = S(200, { cloud: 40, cs: 7, stars: 28, moon: [400, 36, 8] }, (T, H) => { const yb = H;
-  [[-30, 150, 3], [130, 120, 5], [250, 150, 8], [400, 130, 9]].forEach(([x0, w, sd], i) => bldg(T, { x0, x1: x0 + w, yb: yb - 18, n: 1, roof: i & 1 ? 'parapet' : 'hip', h: 30, ph: 12, seed: sd, d: 2.4, door: null, gwins: 1, wins: 1, chim: null }));
-  for (let y = yb - 18; y < yb; y++) for (let x = 0; x < W; x++) T.px(x, y, lsc(2.6 - 1.2 + (((x + (y > yb - 9 ? 12 : 0)) % 24) < 1 ? -1 : 0) + (y === yb - 18 ? 0.8 : 0), (x / 24 | 0) & 1));
-  // well-house in the middle
-  const cx = 256, by = yb - 18; ashlar(T, cx - 28, by - 30, cx + 28, by, { ref: by, t: 3.5, d: 1.8, ch: 10, bw: 18, seed: 45 }); for (const px of [cx - 34, cx + 28]) post(T, px, by - 108, by - 30, 8, 1.6); beam(T, cx - 36, by - 112, cx + 36, by - 106, 1.6, Wd); slateBand(T, cx - 48, cx + 48, by - 112, 24, { hip: 0.7, d: 2 });
-  for (let y = by - 88; y < by - 74; y++) for (let x = cx - 26; x < cx + 26; x++) T.px(x, y, at(Wd, 1.4 + (((x - cx) % 5) === 0 ? -0.4 : 0))); for (let y = by - 74; y < by - 50; y++) T.px(cx - 4, y, at(Wx, 0.2));
-  // stalls at each side: counter 36, posts to 106, awning valance at 92
-  for (const [sx, dye] of [[120, 'indigo'], [372, 'moss']]) { for (let y = by - 92; y < by - 36; y++) for (let x = sx + 6; x < sx + 66; x++) T.px(x, y, at(Dp, 0.8 + (y - (by - 92)) / 56 * 0.5)); post(T, sx, by - 106, by, 7, 1.8); post(T, sx + 65, by - 106, by, 7, 1.8); slab(T, sx + 2, by - 36, sx + 70, by - 32, 2.4, Wd); for (let y = by - 32; y < by; y++) for (let x = sx + 3; x < sx + 69; x++) T.px(x, y, at(Wd, 1.2 + ((x - sx) % 12 === 0 ? -0.5 : 0))); awning(T, sx - 3, sx + 75, by, { a: dye, b: 'linen', vb: 92, d: 16, noShadow: true }); }
-  lampPost(T, 70, by, 118); tone(T, 60, by - 124, 100, by, 1.4);
-  tone(T, 96, by - 118, 150, by, 1.2); haze(T, yb - 110, yb - 50, { k: 1.0, seed: 6 }); foot(T, 6); });
+// 11: the far side of the square, across the flags from the stalls: a row of low house fronts (crow gables, two hipped houses with
+// their stacks, two parapet fronts, a steep plain gable), shut for the curfew but for a pane or two, and before them the market cross,
+// its shaft and gabled head over the roofs. No awnings, no lamps: the stalls are the near layer's. It has no sky of its own (it stands
+// against the room's night, under the room's one moon) and keeps within two values of that night: the farther, the paler.
+export const farSquare = () => { const H = 200, yb = H - 14, eave = yb - 92, T = Tx(H), panes = [];
+  const HO = [[-22, 80, 'crow', 4], [58, 60, 'hip', 20, 100], [118, 58, 'flat', 0, 150], [176, 62, 'crow', 5], [238, 40, 'gable', 26], [278, 60, 'crow', 4, 326], [338, 66, 'hip', 18, 388], [404, 46, 'flat', 0], [450, 40, 'crow', 3]];
+  // each house its own mask, so the cool and the warm limestone go by turns (as the near fronts do) and each has its own moonlit edge
+  HO.forEach(([x0, w, roof, n, ch], i) => { const x1 = x0 + w, xc = Math.round(x0 + w / 2), S = new Sil(H), R = new Sil(H), warm = i & 1;
+    S.rect(x0, eave, x1, yb);
+    if (roof === 'crow') S.crow(x0, w, yb, eave, n, 8);
+    else if (roof === 'hip') R.poly([[x0 - 2, eave], [x1 + 2, eave], [x1 - 16, eave - n], [x0 + 16, eave - n]]);
+    else if (roof === 'gable') R.poly([[x0 - 1, eave], [xc, eave - n], [x1 + 1, eave]]);
+    else { S.rect(x0, eave - 8, x1, eave); S.rect(x0 - 2, eave - 11, x1 + 2, eave - 8); }   // a parapet and its coping
+    if (ch) { const top = roof === 'hip' ? eave - n - 9 : eave - 22; S.rect(ch - 4, top, ch + 4, eave); S.rect(ch - 5, top - 3, ch + 5, top); }
+    // the openings, laid out three ways by turns: an arched door, a window or two beside it, loft windows over, a slit in a gable
+    const lay = i % 3, dx = x0 + Math.round(w * [0.32, 0.68, 0.5][lay]), wins = (lay === 0 ? [0.72] : lay === 1 ? [0.2, 0.4] : [0.18, 0.82]).filter((f) => w >= 46 || f > 0.5 === dx < xc);
+    S.rect(dx - 8, yb - 30, dx + 8, yb, 2); S.ell(dx, yb - 30, 8, 6, 2);
+    for (const f of wins) { const wx = x0 + Math.round(w * f); S.rect(wx - 5, yb - 62, wx + 5, yb - 42, 2); if (lay === 1) S.rect(wx - 5, eave + 8, wx + 5, eave + 22, 2); }
+    if (lay !== 1) S.rect(dx - 5, eave + 8, dx + 5, eave + 22, 2);
+    if (roof === 'crow') S.rect(xc - 2, eave - 18, xc + 2, eave - 6, 2);
+    R.paint(T, { base: Dp[3], rimT: St[4], rimR: St[3] });
+    // a roof's slopes: the west one a step into shadow, the east one's edge lit by the moon
+    if (roof === 'gable' || roof === 'hip') for (let y = eave - n - 1; y < eave; y++) for (let x = x0 - 3; x < x1 + 3; x++) if (R.get(x, y) === 1) {
+      if (x >= xc && (R.get(x + 1, y) !== 1 || R.get(x, y - 1) !== 1)) T.px(x, y, St[4]); else if (x < xc && R.get(x, y - 1) === 1 && R.get(x - 1, y) === 1) T.px(x, y, Dp[2]); }
+    S.paint(T, { base: warm ? Hl[3] : St[3], base2: Dp[3], rimT: warm ? Hl[4] : St[4], rimR: warm ? Hl[4] : St[4] });
+    for (let x = x0; x < x1; x++) for (const y of [eave, eave + 1, eave + 2]) if (S.get(x, y) === 1) T.px(x, y, y < eave + 2 ? (warm ? Hl[4] : St[4]) : Dp[3]);   // the string course at the eaves, its shadow under it
+    if (i === 3) panes.push([dx - 5, eave + 8, 10, 14]); if (i === 6) panes.push([x0 + Math.round(w * 0.82) - 5, yb - 62, 10, 20]); });
+  for (const [x, y, w, h] of panes) for (let j = 1; j < h; j++) for (let i = 0; i < w - 1; i++) T.px(x + i, y + j, at(Gd, j < 3 ? 1 : 0.6));   // a lamp left burning behind the glass
+  for (let y = yb; y < H; y++) for (let x = 0; x < W; x++) T.px(x, y, y === yb ? Dp[3] : Dp[2]);   // the far flags, their kerb
+  const cx = 256, X = new Sil(H);   // the market cross: three steps, a pedestal, the shaft, its capital, a gabled head with a niche, the cross on it
+  X.rect(cx - 30, yb - 6, cx + 30, yb + 2); X.rect(cx - 23, yb - 12, cx + 23, yb - 6); X.rect(cx - 16, yb - 18, cx + 16, yb - 12);
+  X.rect(cx - 8, yb - 34, cx + 8, yb - 18); X.rect(cx - 10, yb - 37, cx + 10, yb - 34);
+  X.rect(cx - 5, yb - 112, cx + 5, yb - 37); X.rect(cx - 8, yb - 117, cx + 8, yb - 112);
+  X.rect(cx - 7, yb - 132, cx + 7, yb - 117); X.poly([[cx - 10, yb - 131], [cx, yb - 141], [cx + 10, yb - 131]]);
+  X.rect(cx - 1, yb - 151, cx + 1, yb - 140); X.rect(cx - 4, yb - 148, cx + 4, yb - 146); X.rect(cx - 3, yb - 128, cx + 3, yb - 120, 2);
+  X.paint(T, { base: Dp[3], base2: Dp[2], rimT: St[4], rimR: Dp[5] });
+  return T; };
 
 // 12: bell tower and belfries in fog: two slab towers with louvred stages (one with a clock disc) standing out of a thick fog band over low roofs
-export const fogBelfries = S(256, { cloud: 90, cs: 12, stars: 50, moon: [120, 44, 10], top: 0.4, bot: 4.6 }, (T, H) => { const yb = H;
+export const fogBelfries = S(256, { cloud: 90, cs: 12, stars: 50, top: 0.4, bot: 4.6 }, (T, H) => { const yb = H;
   [[-20, 140, 4], [150, 110, 6], [260, 140, 7], [400, 132, 11]].forEach(([x0, w, sd], i) => bldg(T, { x0, x1: x0 + w, yb, n: 1, roof: 'crow', steps: 3, seed: sd, d: 2.4, door: x0 + w / 2 | 0, gwins: 0, wins: 1 }));
   for (const [cx, hh, sd] of [[130, 200, 31], [330, 170, 33], [470, 150, 35]]) { const hw = cx === 330 ? 28 : 24; ashlar(T, cx - hw, yb - hh, cx + hw, yb - 96, { ref: yb, t: 3.5, d: 2.5, seed: sd, ch: 12, bw: 28 }); belt(T, cx - hw - 2, cx + hw + 2, yb - hh + 30, 4, 2.5);
     for (const ox of [-12, 12]) { for (let y = yb - hh + 6; y < yb - hh + 28; y++) for (let x = cx + ox - 5; x < cx + ox + 5; x++) T.px(x, y, at(Dp, 0.5)); louvres(T, cx + ox - 5, yb - hh + 10, cx + ox + 5, yb - hh + 28); }
@@ -87,7 +113,7 @@ export const marketHall = S(232, { cloud: 60, cs: 8, stars: 44, moon: [452, 38, 
 
 export const B = [
   { k: 'par_chimney_smoke', title: 'Smoke from a few chimneys over tile-roofed lanes', paint: smokeLanes },
-  { k: 'par_far_square', title: 'A far square: a well-house, two awning stalls, a lamp post, low houses behind', paint: farSquare },
+  { k: 'par_far_square', title: 'The far side of the square: low house fronts shut for the curfew, the market cross before them', paint: farSquare },
   { k: 'par_fog_belfries', title: 'Bell tower and belfries standing out of a fog band', paint: fogBelfries },
   { k: 'par_strongroom_wall', title: 'A long limestone strongroom wall with brass studs and plate doors', paint: strongroomWall },
   { k: 'par_curfew_shutters', title: 'The shopfront row at curfew: every shutter closed and padlocked, one pane lit', paint: curfewShutters },

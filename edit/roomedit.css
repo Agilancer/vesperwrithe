@@ -53,3 +53,38 @@ h3:first-child { margin-top: 0; }
 #dlg pre { white-space: pre-wrap; font-size: 11px; color: #c8bde0; max-height: 200px; overflow: auto; margin: 8px 0 0; }
 #dlg pre:empty { display: none; }
 .warn-row { color: #ffb070; font-size: 11px; }
+/* the three ways of working (keys 1, 2, 3) and what each shows on the left */
+.seg { gap: 0; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 3px 3px 0; }
+.seg button.on, .kinds button.on, .tools button.on { background: #5a2f7a; border-color: #e0a0ff; }
+.pane { display: none; flex-direction: column; gap: 6px; min-height: 0; flex: 1; }
+.pane.on { display: flex; }
+#pane-coll, #pane-bg { overflow: auto; }
+.takes { display: flex; flex-wrap: wrap; gap: 2px 8px; color: #a59ab8; }
+.takes label { white-space: nowrap; }
+.tabs button { padding: 2px 3px; }
+.sub { margin: 8px 0 3px; color: #b99ae0; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+#scen { overflow: auto; flex: 1; min-height: 0; }
+#scen .grid { overflow: visible; }
+.grid .it canvas { max-width: 72px; max-height: 58px; image-rendering: pixelated; }
+.it.dim { opacity: .55; }
+.kinds { flex-direction: column; }
+.kinds button, .tools button { text-align: left; }
+.kinds small, .tools small { color: #8f84a3; margin-left: 4px; }
+.sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; border: 1px solid #5a4d70; }
+.sw.t0 { background: #000; }
+.sw.t1 { background: rgba(255, 60, 60, .6); }
+.sw.t2 { background: linear-gradient(#50c8ff 0 30%, #000 30%); }
+.sw.t3 { background: linear-gradient(to top left, #ffdc3c 50%, #000 50%); }
+.sw.t4 { background: linear-gradient(to top right, #ffdc3c 50%, #000 50%); }
+code { font-size: 11px; color: #c8bde0; }
+#bgPics { overflow: auto; max-height: 46vh; flex: none; }
+.field > div { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }
+.field input[type=color] { width: 44px; padding: 0 2px; height: 22px; }
+.field input[type=checkbox], .field input[type=radio] { width: auto; }
+.grid > p { grid-column: 1 / -1; }
+.rl { display: flex; flex-direction: column; gap: 2px; }
+.rl .it.dim span { color: #6f6584; }
+.rl p { margin: 2px 0; }

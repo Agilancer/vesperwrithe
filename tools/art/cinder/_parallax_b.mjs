@@ -44,7 +44,7 @@ export const bellowsHouses = strip(220, { top: 1.0, bot: 4.0, moon: [60, 38, 8],
   house(10, 222, 96, 5, 'iron'); stack(B, 160, yb - 118, 22, 16, 70, { seed: 4 }); house(280, 470, 70, 8, 'timber'); stack(B, 440, yb - 118, 22, 16, 80, { seed: 6 }); K.ash(B, 0, W, yb + 2, 6, 7); });
 
 // 12: smoke bands over a low moon: an opaque sky layer of ash-grey banks stacked up from the hall roofs, the moon half behind one, a few stack tips and a sawtooth edge at the foot
-export const smokeBands = strip(184, { top: 0.6, bot: 3.6, moon: [380, 66, 12] }, { t: 0.5 }, (B, H, T) => { const yb = H - 2;
+export const smokeBands = strip(184, { top: 0.6, bot: 3.6 }, { t: 0.5 }, (B, H, T) => { const yb = H - 2;
   smokeBand(T, 92, 30, { seed: 3, base: 1.2 }); smokeBand(T, 120, 36, { seed: 6, base: 1.6, R: Cd }); smokeBand(T, 146, 40, { seed: 9, base: 0.8, R: Bk }); smokeBand(T, 164, 30, { seed: 12, base: 1.4, R: Bk });
   sawtooth(B, 0, W, yb + 1, 36, 14); for (const cx of [60, 170, 330, 450]) { stack(B, cx, yb - 12, 16, 12, 30 + (cx % 3) * 8, { seed: cx }); } });
 
@@ -81,7 +81,7 @@ export const Bset = [
   { k: 'par_chandlery_gable', title: 'The burnt chandlery far: three gutted end walls, joist stubs, charred rafters, torn holes', paint: chandleryGable },
   { k: 'par_flue_bridge', title: 'Two stacks on brick piers joined by a flat flue bridge with a hooded pipe run', paint: flueBridge },
   { k: 'par_bellows_houses', title: 'Two bellows-houses: a big flat bellows board in a bay, a lever and a hung counterweight', paint: bellowsHouses },
-  { k: 'par_smoke_bands', title: 'Opaque ash-grey smoke banks over a low moon and a sawtooth edge', paint: smokeBands },
+  { k: 'par_smoke_bands', title: 'Opaque ash-grey smoke banks over a sawtooth edge (no moon: the room hangs its own)', paint: smokeBands },
   { k: 'par_kiln_stacks', title: 'A rank of tall hooped kiln-stacks over low kiln houses of unequal width', paint: kilnStacks },
   { k: 'par_coke_ovens', title: 'A coke-oven row: groups of flat arched iron oven doors, one ajar and dim', paint: cokeOvens },
   { k: 'par_ash_dunes', title: 'Ash-drift dunes: three stepped ridges, burnt stakes, a half-buried wheel', paint: ashDunes },

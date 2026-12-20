@@ -60,6 +60,26 @@ a hand-pixelled centrepiece of a late-90s gothic action game, even at 150 to 400
   `ONLY='^(cleave|death)$'` keeps the strip to some clips; `SEED=<n>` plays another fight; `TICKS=<n>` its length.
   Look at the PNGs: never judge from the code.
 
+* **Straker, measured** (the hero's baked `idle_0`): 64 px tall, a head of 11 (5.8 heads), shoulders 17-18 across,
+  the hip at 32.5 (half his height), shoulder to wrist 16, a hand 3-4 across, a boot 10-11 long. A heroic giant keeps
+  his construction scaled up with a smaller head (6 to 7 heads), a brute 4.5 to 5.5 heads with heavy shoulders and
+  forearms; hands about a third of a head and they grip; the weapon scaled to the hand. Measure without weapons, wings,
+  tails or cloth. The finished lords for scale: the Warden 146 px, the Butcher 144, the Gatewarden 160.
+* **The owner's house layer on every lord but the Bull** (PR #503): `src/bosses/responses.js` (at rest the lord takes
+  a prepared guard pose, one of its own clips, that absorbs one blow of a class, then fires one of two named specials,
+  tokens the blade can knock away; each lord's entry, icon and trail are its own to tune, and an optional ninth value
+  weighs the answer: the share of the lord's attack it strikes for, default .52), `vest()` in
+  `tools/art/bosses/_relics.mjs` (costume pieces painted onto the frames at bake time at an anchor of the lord's clips;
+  a lord's `wardrobe` entry is its own: keep it sitting right on the figure, or paint the piece into the figure with
+  the forge and drop the entry), the relief pass (`finishSheet`, `tools/art/foes/_relief.mjs`, by area id), a one-tick
+  flash, and the practice fight: `?practice=<area>&weapon=<id>&spell=ember` builds the lord's room with the hero of its
+  depth, where balance is measured. `node tools/test_original_lords.mjs` and the other `tools/test_*.mjs` must pass.
+* **Balance at depth, measured with three players** in `?practice=<area>`: one who has learned the fight wins in about
+  1.5 to 4 minutes, one who misreads a third of the tells is in real danger, a careless masher dies (before the
+  overhaul a masher killed most lords in 10 to 20 seconds). A lord has `touch: 0` unless its design needs contact:
+  contact makes the hero flinch, and a flinch gives him 55 ticks no blow can touch, so a lord that hurts by touch is
+  safest to stand inside; its own blows must punish a hero standing in or under it instead.
+
 ## The loop, per boss
 
 1. Read the module and the painter whole. Film the baseline (`boss_sheets ... HEAD`) and list its defects under two
@@ -107,7 +127,7 @@ is only one of them, give it something of its own as well:
 
 | Boss | Lord | The fight as it stood | Its own mechanic (added in the overhaul) |
 |---|---|---|---|
-| cloister | The Marble Warden | cleave with floor splinters, chest-high sweep, leap on a shadow; cracked: nimbus thrown and returned, voussoirs | DONE. The vigil (goes back to stone: a blow from in front rings off and is answered with a long thrust; from behind it breaks him) and the nimbus struck out of the air (bare-headed, he must walk to it and stoop; blows bite half as deep again) |
+| cloister | The Marble Warden | cleave with floor splinters, chest-high sweep, leap on a shadow; cracked: nimbus thrown and returned, voussoirs | DONE. The vow from behind. He kneels behind his planted sword and is the statue again. A blow from in front rings off and is answered with a long thrust at the chest. A man on his feet cannot walk or dash through him; only a slide passes under him, and a blow from behind breaks the vow and throws him open. Left alone, the vow is spent as a volley, and once he is cracked it also mends him. Outside his openings every blow glances off the marble. Cracked, he throws his nimbus; struck down, it leaves him bare-headed and open while he fights his way back to it. |
 | road | The Sexton | spade chop that sticks, ground sweep, flung clods; rings the grave-bell, the dead rise, dives under the earth | DONE. The graves he digs are real: every load he flings leaves an open grave cut out of the road (two at most; he hops his own and anyone can fall in), and a chop that comes down over one finds no earth, so he pitches in after it, helpless until it caves in; after the bell a blow that meets his running tunnel-hump beats him up out of the earth choking |
 | hall | The Gatewarden | front shield, bell-flail slam and low sweep, shield charge; tears the shield off, toll | DONE. The knell: while its bell-head lies on the carpet (after a slam or the toll) a blade can ring it; the soulfire is shaken out of the empty suit, which kneels dark while the bare fire hangs before it and every blow bites double; after it hurls its shield at half life the fire hunts instead, sighting along a shown line and flinging itself high then low three times, and a blade that meets it in flight strikes it down |
 | alpha | Vargan the Crownless | werewolf lord: rend, crush, maul, uppercut, rush, climbs and leaps from the walls, howls up his pack | |

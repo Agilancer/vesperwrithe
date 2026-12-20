@@ -49,13 +49,13 @@ export const drainPuddles = strip(160, { top: 1.0, bot: 4.2, moon: [100, 36, 9],
   ground(T, 4, { seed: 33 }); });
 
 export const riverFog = strip(176, { top: 1.6, bot: 5.0, moon: [212, 44, 14], clouds: [[96, 20, 34, 1.2]], stars: 20 }, ({ layer, T, H }) => { const yb = gy(H);
-  // the far shore: low warehouses and wharf cranes (mast, jib on a stay, a hoist line) in fog, water below with a moon track
+  // the far shore: low warehouses and wharf cranes (mast, jib on a stay, a hoist line) in fog, water below
   const wy = yb - 34;
   layer(0.8, (B) => { let x = 8; for (const [w, h, k] of [[64, 36, 0], [90, 28, 1], [48, 44, 0], [110, 32, 1], [70, 40, 0], [60, 30, 1]]) { wall(B, x, wy - h, x + w, wy, { f: FAM.cool, kind: k ? 'lap' : 'board', sd: x }); if (k) tinRoof(B, x, x + w, wy - h, {}); else tarTop(B, x, x + w, wy - h, { f: FAM.cool, sd: x }); x += w + 4 + (x % 5); }
     for (const [cx, h, dir] of [[40, 90, 1], [196, 78, -1], [330, 100, 1], [452, 84, -1]]) { post(B, cx, wy - h, wy - 20, 4, FAM.drift); B.line(cx + 2, wy - h + 2, cx + 2 + dir * 52, wy - h - 14, Bk[3]); B.line(cx + 3, wy - h + 2, cx + 3 + dir * 52, wy - h - 13, Bk[3]); B.line(cx + 2, wy - h, cx + 2 + dir * 22, wy - h + 24, Rp[2]); B.vline(cx + 2 + dir * 46, wy - h - 12, wy - h + 22, Rp[2]); B.rect(cx + 2 + dir * 46 - 3, wy - h + 22, 6, 6, Bk[2]); } });
   layer(0.6, (B) => { for (let y = wy - 14; y < wy; y++) for (let x = 0; x < W; x++) { if (fb(x, 12, y >> 1) > 0.4 + (wy - y) * 0.012) B.px(x, y, at(Ms, 0.9 + (wy - y) * 0.05 + (x % 7 === 0 ? 0.3 : 0))); } }, { rim: false });
-  // water: banded, with the moon's track in short broken runs and a couple of dim lit panes on the far shore
-  for (let y = wy; y < H; y++) { const q = (y - wy) / (H - wy); for (let x = 0; x < W; x++) { const row = Math.floor(q * 3 + 0.2), wave = Math.sin(x * 0.12 + y * 1.7) > 0.8 ? 1 : 0; T.px(x, y, at(E.Sk, 1.2 + q * 1.8 + wave * 0.6)); } if (y % 3 === 0) { const mx = 212 + Math.round(Math.sin(y * 0.9) * 4), l = 10 - Math.floor(q * 5); T.hline(mx - l, mx + l, y, E.Mo[0]); } }
+  // water: banded (no moon's track: the strip has no moon of its own), and a couple of dim lit panes on the far shore
+  for (let y = wy; y < H; y++) { const q = (y - wy) / (H - wy); for (let x = 0; x < W; x++) { const row = Math.floor(q * 3 + 0.2), wave = Math.sin(x * 0.12 + y * 1.7) > 0.8 ? 1 : 0; T.px(x, y, at(E.Sk, 1.2 + q * 1.8 + wave * 0.6)); } }
   T.rect(60, wy - 14, 6, 8, Wd[2]); T.rect(280, wy - 12, 6, 8, Wd[2]); T.rect(400, wy - 16, 6, 8, Wd[1]);
   ground(T, 3, { seed: 34 }); });
 
@@ -90,7 +90,7 @@ export const D = [
   { k: 'par_awning_lane', title: 'A lane of low fronts under patched tarpaper awnings, hooded lamps lit dim', paint: awningLane },
   { k: 'par_shutter_wall', title: 'A long wall of closed plank shutters, rain-streaked', paint: shutterWall },
   { k: 'par_drain_puddles', title: 'Foreground fringe: gutter, puddles, rain barrel, crates, rubbish heap', paint: drainPuddles },
-  { k: 'par_river_fog', title: 'A far river-fog band with wharf cranes and a moon track', paint: riverFog },
+  { k: 'par_river_fog', title: 'A far river-fog band with wharf cranes', paint: riverFog },
   { k: 'par_tin_roofline', title: 'A moonlit roofline of tin and tarpaper, rain sheen on the ribs', paint: tinRoofline },
   { k: 'par_crowd_balconies', title: 'A crowded balcony wall: plank, rope and bar rails, a few lit panes', paint: crowdBalconies },
 ];
