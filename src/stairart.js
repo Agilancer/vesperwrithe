@@ -26,6 +26,7 @@ const STN = ['#b9c4d6', '#8f98b5', '#6a7095', '#353558', '#24223f'];
 const WOOD = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];
 const IRN = ['#93a3b8', '#5d6c88', '#3a4560', '#232a40', '#141828'];
 const BLK = ['#4d3b40', '#362831', '#231a24', '#15101a', '#0a0810'];   // blackened iron, for the rails on rough stone
+const SHADOW = '#0a0814';   // ENV.deep[0]: a flight's shadow on the wall, darker than any wall
 // the nearest colour of the master palette (assets/art.json), for any tone written in code
 let PAL = null;
 const snap = (h) => { if (!PAL) { PAL = []; for (const g of Object.values((ART && ART.palette) || {})) for (const rr of Object.values(g)) for (const c of rr) PAL.push([c, ...rgb(c)]); }
@@ -41,14 +42,15 @@ export const ownTreads = (r) => !!r.ownTreads || OWN.has(r.theme);
 
 // five tones (light to dark) out of a picture's own pixels, by luminance quantile weighted by count: the stuff's ramp
 const RAMPS = new WeakMap();
-function rampFrom(img, x = 0, y = 0, w, h) {
+function rampFrom(img, x = 0, y = 0, w, h, wood = false) {
   if (!img || typeof document === 'undefined') return null; w = w || img.width; h = h || img.height; if (!w || !h) return null;
-  let m = RAMPS.get(img); if (!m) RAMPS.set(img, (m = new Map())); const key = x + ',' + y + ',' + w + ',' + h; if (m.has(key)) return m.get(key);
+  let m = RAMPS.get(img); if (!m) RAMPS.set(img, (m = new Map())); const key = x + ',' + y + ',' + w + ',' + h + (wood ? 'w' : ''); if (m.has(key)) return m.get(key);
   let out = null;
   try {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(img, x, y, w, h, 0, 0, w, h);
     const d = g.getImageData(0, 0, w, h).data, cnt = new Map();
-    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; const v = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; cnt.set(v, (cnt.get(v) || 0) + 1); }
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; if (wood && d[i + 2] - d[i] > 20 && d[i + 2] - d[i + 1] > 12) continue;   // timber: not the water or the night between the boards
+      const v = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2]; cnt.set(v, (cnt.get(v) || 0) + 1); }
     const cols = [...cnt.entries()].map(([v, n]) => ({ v, n, L: 0.3 * (v >> 16) + 0.59 * ((v >> 8) & 255) + 0.11 * (v & 255) })).sort((a, b) => b.L - a.L);
     const tot = cols.reduce((a, q) => a + q.n, 0);
     if (tot > 20 && cols.length >= 3) { const pick = (q) => { let acc = 0; for (const c2 of cols) { acc += c2.n; if (acc >= q * tot) return c2; } return cols[cols.length - 1]; };
@@ -57,19 +59,47 @@ function rampFrom(img, x = 0, y = 0, w, h) {
   m.set(key, out); return out;
 }
 
+// a run of tones written in code, brought onto ONE master ramp as a whole (the ramp whose colours, in order, lie nearest)
+let RAMPS5 = null;
+export function snapRamp(tn) {
+  if (!tn) return tn;
+  if (!RAMPS5) { RAMPS5 = []; for (const g of Object.values((ART && ART.palette) || {})) for (const rr of Object.values(g)) if (rr.length >= 5) RAMPS5.push(rr.map((c) => [c, ...rgb(c)]).reverse()); }   // light to dark
+  if (!RAMPS5.length) return tn.map(snap);
+  const want = tn.map(rgb), K = want.length; let best = null, bc = Infinity;
+  for (const R of RAMPS5) {   // strictly increasing steps of the ramp for the wanted tones, least squared distance
+    const n = R.length; if (n < K) continue;
+    const D = want.map(([a2, b2, c2]) => R.map(([, x, y, z]) => (a2 - x) ** 2 + (b2 - y) ** 2 + (c2 - z) ** 2));
+    let prev = D[0].slice(); const back = [];
+    for (let k = 1; k < K; k++) {
+      const cur = Array(n).fill(Infinity), arg = Array(n).fill(-1); let m = Infinity, mi = -1;
+      for (let j = 0; j < n; j++) { if (j > 0 && prev[j - 1] < m) { m = prev[j - 1]; mi = j - 1; } if (mi >= 0) { cur[j] = m + D[k][j]; arg[j] = mi; } }
+      back.push(arg); prev = cur;
+    }
+    let j = 0; for (let q = 1; q < n; q++) if (prev[q] < prev[j]) j = q;
+    if (!(prev[j] < bc)) continue; bc = prev[j];
+    const pick = [j]; for (let k = K - 2; k >= 0; k--) { j = back[k][j]; pick.unshift(j); }
+    best = pick.map((q) => R[q][0]);
+  }
+  return best || tn.map(snap);
+}
+
 // what this room's stairs are made of, and in which tones (light to dark, five). src: { tread: [img, x, y, w, h],
-// fill: img } from the kit, the tileset's tread frame and the room's masonry
+// fill: img, wood: img } from the kit: the tileset's tread frame, the room's masonry and its timber. A look is kept only
+// once the art it wants has loaded (the first compose can run while the room's pieces are still on their way).
 export function stairLook(r, src) {
   if (r._stairLook) return r._stairLook;
   const sk = r.skin || {}, keys = (sk.floor || '') + ' ' + (sk.plat || '');
   let mat = r.stairMat || AREA[r.theme] || 'stone';
   if (!r.stairMat && /plank|board|deck|joist|loft|bunk|parquet|scaffold|hull|gangway|staging/.test(keys)) mat = 'timber';
   if (!r.stairMat && /grate|flange|chequer|iron_deck/.test(keys)) mat = 'iron';
-  const own = r.stairTones && r.stairTones.map(snap), smp = (img) => img && rampFrom(img);
-  const mason = smp(src && src.fill) || (own && !warm(own) ? own : STN);
+  const own = r.stairTones && snapRamp(r.stairTones), smp = (img) => img && rampFrom(img);
+  let missing = false; const need = (img, want) => { if (want && !img) missing = true; return img; };
+  const mason = smp(need(src && src.fill, src && src.wantFill)) || (own && !warm(own) ? own : STN);
   let tn = src && src.tread && !ownTreads(r) ? rampFrom(...src.tread) : null;   // the tileset lays the treads: one stuff with them
-  if (!tn) tn = mat === 'timber' ? (smp(src && src.wood) || (own && warm(own) ? own : WOOD)) : mat === 'iron' ? (own && AREA[r.theme] === 'iron' ? own : IRN) : mason;
-  return (r._stairLook = { mat, tn, mason });
+  if (!tn) tn = mat === 'timber' ? ((src && need(src.wood, src.wantWood) && rampFrom(src.wood, 0, 0, 0, 0, true)) || (own && warm(own) ? own : WOOD)) : mat === 'iron' ? (own && AREA[r.theme] === 'iron' ? own : IRN) : mason;
+  const look = { mat, tn, mason };
+  if (!missing && src) r._stairLook = look;
+  return look;
 }
 
 // every flight of the room: foot tile (i, j), direction d (+1 rises to the right), n tiles
@@ -133,7 +163,7 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
           if (mat === 'timber') {
             // the tread's end: a plank with a lit top and its nosing's shadow, the riser board behind it in shade
             F(t, px, top, 1, 1, tn[0]); F(t, px, top + 1, 1, 2, step ? tn[2] : tn[1]); F(t, px, top + 3, 1, 1, tn[4]);
-            F(t, px, top + 4, 1, Math.max(0, (open ? corner : bot) - top - 4), tn[3]);
+            F(t, px, top + 4, 1, Math.max(0, (open ? corner : bot) - top - 4), step ? tn[2] : tn[1]);   // the step's end, a step lighter than the string
           } else {
             // a dressed step: a lit arris (two rows where it stands on solid), its end a step lighter than the string
             F(t, px, top, 1, 1, step ? st[1] : st[0]); if (!open) F(t, px, top + 1, 1, 1, step ? st[1] : st[0]);
@@ -144,7 +174,7 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
         // the string under the steps: a joint on the line of the inner corners, the string down to its soffit
         F(t, px, corner, 1, 1, tn[3]);
         if (mat === 'timber') {
-          F(t, px, corner + 1, 1, bot - corner - 3, tn[2]); F(t, px, bot - 2, 1, 1, tn[3]); F(t, px, bot - 1, 1, 1, tn[4]);
+          F(t, px, corner, 1, 1, tn[4]); F(t, px, corner + 1, 1, bot - corner - 3, tn[2]); F(t, px, bot - 2, 1, 1, tn[3]); F(t, px, bot - 1, 1, 1, tn[4]);
           const g = (px + (seed >> 3)) % 23; if (g < 9) F(t, px, corner + 4 + ((seed >> 5) & 1) * 2, 1, 1, tn[3]); if (g > 12 && g < 19) F(t, px, bot - 5, 1, 1, tn[3]);   // grain, in runs
           if (stepNo % 3 === 1 && (sIn === 3 || sIn === 4)) { F(t, px, corner + 5, 1, 1, tn[1]); F(t, px, corner + 6, 1, 1, tn[4]); }   // a bolt head, 2 x 2
         } else {
@@ -197,9 +227,13 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
   }
   // ---- under a flight that stands on a floor: its spandrel, in raking panels (behind him: he passes in front of it),
   // full under a bridge, only where he cannot walk under it beneath a ledge; under a longer one, piers or posts where
-  // the floor is in reach and nothing stands there (a piece, a door, a window), else its shadow on the wall
-  const avoid = (src && src.avoid) || [];
-  const meets = (x0, y0, x1, y1) => avoid.some(([a, b2, c, d]) => x1 > a && x0 < c && y1 > b2 && y0 < d);
+  // the floor is in reach and nothing stands there (a door, a window, a band of architecture), else a wall plate
+  // (timber) or its shadow on the wall (stone)
+  const avoid = (src && src.avoid) || [], wallart = (src && src.wallart) || [], windows = (src && src.windows) || [];
+  const meets = (list, x0, y0, x1, y1) => list.some(([a, b2, c, d]) => x1 > a && x0 < c && y1 > b2 && y0 < d);
+  // the floor under a column of a flight, its own steps left out of the way (every step has its lower step beside it)
+  const floorUnderOwn = (f, x, y) => { const own = (cx, cy) => { const q = cx - f.i, k = f.d > 0 ? q : -q; return k >= 0 && k < f.n && cy === f.j - k; };
+    for (let yy = y + 1; yy < Math.min(H, y + 16); yy++) { const g = at(x, yy); if (g === T.SOLID) return yy; if (g !== T.AIR) return -1; if ((slope(x - 1, yy) && !own(x - 1, yy)) || (slope(x + 1, yy) && !own(x + 1, yy))) return -1; } return -1; };
   fl.forEach((f, id) => {
     const xa = Math.min(f.i, f.i + f.d * (f.n - 1)) * TILE, xb = (Math.max(f.i, f.i + f.d * (f.n - 1)) + 1) * TILE;
     if (xb < x0s || xa > x1s || f.n < 3) return;
@@ -210,22 +244,22 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
     // its columns: under a bridge all of them; under a ledge only those he cannot stand under (lower than 64 px)
     let cx0 = Infinity, cx1 = -Infinity, ctop = Infinity;
     if (span) for (let px = xa; px < xb; px++) { const top = soffit(px); if (top === null || top >= floorY - 4) continue; if (kind !== 'bridge' && floorY - top >= 64) continue; cx0 = Math.min(cx0, px); cx1 = Math.max(cx1, px); ctop = Math.min(ctop, top); }
-    if (span && (cx1 - cx0 < 12 || meets(cx0, ctop, cx1 + 1, floorY))) span = false;
+    if (span && (cx1 - cx0 < 12 || meets(avoid, cx0, ctop, cx1 + 1, floorY) || meets(wallart, cx0, ctop, cx1 + 1, floorY))) span = false;
     if (span) {
       // panels two tiles wide between stiles; inset 3 px; top and right insides in shade, bottom and left in light
-      const PW = 32, cap = 2;
+      const PW = 32;
       for (let px = cx0; px <= cx1; px++) {
         if (px < sx - 1 || px > sx + sw) continue;
         const top = soffit(px); if (top === null || top >= floorY - 4) continue;
         const lx = f.d > 0 ? px - xa : xb - 1 - px, edge = Math.min(cx1 - px, px - cx0);   // lx from the foot
         if (mat === 'timber') {
-          F(b, px, top, 1, cap, tn[2]); F(b, px, top + cap, 1, floorY - top - cap, (px % 6 === 0) ? tn[4] : tn[3]);
+          F(b, px, top, 1, 1, tn[4]); F(b, px, top + 1, 1, floorY - top - 1, (px % 6 === 0) ? tn[4] : tn[3]);
           F(b, px, floorY - 6, 1, 1, tn[2]); F(b, px, floorY - 5, 1, 5, tn[4]); if (edge === 0) F(b, px, top, 1, floorY - top, tn[4]);
           continue;
         }
-        F(b, px, top, 1, cap, tn[1]); F(b, px, top + cap, 1, floorY - top - cap, tn[2]);   // the cap under the string, the face
+        F(b, px, top, 1, 1, tn[3]); F(b, px, top + 1, 1, floorY - top - 1, tn[2]);   // the string's shadow line, the face
         const inPanel = lx % PW, stile = inPanel < 3 || inPanel > PW - 4 || edge < 3;
-        const pt = top + cap + 3, pb = floorY - 8;   // the panel: inset 3 under the cap, over the plinth
+        const pt = top + 4, pb = floorY - 8;   // the panel: inset 3 under the string, over the plinth
         if (!stile && pb - pt > 6) {
           F(b, px, pt, 1, 1, tn[4]); F(b, px, pt + 1, 1, pb - pt - 1, tn[3]); F(b, px, pb, 1, 1, tn[1]);
           const near = f.d > 0 ? inPanel === 3 : inPanel === PW - 4, far = f.d > 0 ? inPanel === PW - 4 : inPanel === 3;
@@ -237,53 +271,74 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
       if (kind === 'bridge') return;
     }
     if (f.n < 10 || mat === 'iron') return;
-    // a long flight: carried every five tiles where the floor is in reach and the way down is clear; else its shadow
+    // a long flight: carried every five tiles where the floor is in reach and the way down is clear of doors, windows,
+    // bands and other flights; else a wall plate under a timber string, or a stone flight's shadow on the wall
     let carried = false;
     for (let k = 3; k < f.n - 1; k += 5) {
       const tx = f.i + f.d * k, ty = f.j - k; if (!openAt(tx, ty)) continue;
-      const fy = floorUnder(tx, ty); if (fy < 0 || fy - ty > 15) continue;
-      const cx = tx * TILE + 8; let clear = !meets(cx - 9, soffit(cx) ?? 0, cx + 9, fy * TILE);
-      for (let x = cx - 7; x <= cx + 7 && clear; x++) { const s0 = soffit(x); if (s0 === null) { clear = false; break; } if (inOther(x, s0, fy * TILE, id)) clear = false; }
+      const fy = floorUnderOwn(f, tx, ty); if (fy < 0 || fy - ty > 15) continue;
+      const cx = tx * TILE + 8, s0 = soffit(cx) ?? 0; let clear = !meets(windows, cx - 9, s0, cx + 9, fy * TILE) && !meets(wallart, cx - 9, s0, cx + 9, fy * TILE);
+      for (let x = cx - 7; x <= cx + 7 && clear; x++) { const s1 = soffit(x); if (s1 === null) { clear = false; break; } if (inOther(x, s1, fy * TILE, id)) clear = false; }
       if (!clear) continue;
       carried = true;
       if (mat === 'timber') { const PX = cx - 3, top = soffit(cx) - 1; post(PX, top, fy * TILE); brace(PX, top + 2, f.d > 0 ? -1 : 1); }
       else pier(cx, (x) => soffit(x) ?? fy * TILE, fy * TILE);
     }
-    if (!carried) for (let px = xa; px < xb; px++) { const s0 = soffit(px); if (s0 === null || inOther(px, s0, s0 + 3, id)) continue; F(b, px, s0, 1, 3, tn[4]); }   // a hanging stair: its shadow on the wall
+    if (carried) return;
+    for (let px = xa; px < xb; px++) {
+      const s0 = soffit(px); if (s0 === null || inOther(px, s0, s0 + 5, id)) continue;
+      if (mat === 'timber') { F(b, px, s0, 1, 4, tn[3]); F(b, px, s0 + 4, 1, 1, tn[4]); const k = Math.floor((px - xa) / 8); if (k % 3 === 1 && (px - xa) % 8 >= 3 && (px - xa) % 8 <= 4) F(b, px, s0 + 1, 1, 2, tn[1]); }   // a raking wall plate, bolted
+      else F(b, px, s0 + 1, 1, 3, SHADOW);   // a hanging stair: its shadow on the wall, under the string
+    }
   });
   // ---- a handrail on the wall side of every open flight, from a newel at its foot to one on its landing, two steps
-  // darker than the treads; it ends on a newel where anything stands in its way (another flight, a ledge, the vault,
-  // a band of architecture on the wall). A balustrade under a marble house's grand flights, a plain rail on its towers,
-  // a blackened iron bar on rough stone, banisters in timber, a bar rail in iron. None on a stair cut in solid ground.
+  // darker than the treads. A flight above hides it (it runs on behind); it ends, on a newel, only where masonry, a
+  // ledge, the vault or a band hung under the vault stands in its way; a run shorter than four steps is left off.
+  // A balustrade under a marble house's grand flights, a plain rail on its towers, a blackened iron bar on rough stone,
+  // banisters in timber, a bar rail in iron. None on a stair cut in solid ground.
   const fin = finishes[r.theme] || [], marble = mat === 'stone' && fin[0] === 'marble', rough = mat === 'stone' && !marble;
-  const RT = rough ? BLK : tn, bands = (src && src.bands) || [];
+  const RT = rough ? BLK : tn, bands = (src && src.bands) || [], H0 = 30;
   const banded = (px, y0, y1) => bands.some(([a, b2, c, d]) => px >= a - 6 && px <= c + 6 && y1 >= b2 - 6 && y0 <= d + 6);
   fl.forEach((f, id) => {
     const xa = Math.min(f.i, f.i + f.d * (f.n - 1)) * TILE, xb = (Math.max(f.i, f.i + f.d * (f.n - 1)) + 1) * TILE;
     if (xb < x0s || xa > x1s || f.n < 3) return;
     if (!openAt(f.i + f.d * Math.floor(f.n / 2), f.j - Math.floor(f.n / 2))) return;   // a stair on solid ground: no rail
-    const H0 = 30, grand = marble && S(f.i, f.j + 1) && f.n >= 4;
-    const newel = (px, foot) => {   // a post from the tread, landing or floor at `foot` up past the rail, capped
-      if (px < sx - 8 || px > sx + sw + 8) return; const w = mat === 'timber' ? 4 : grand ? 5 : 3, top = foot - H0 - 8, X = px - (w >> 1);
+    const grand = marble && S(f.i, f.j + 1) && f.n >= 4, wN = mat === 'timber' ? 4 : grand ? 5 : 3;
+    // the line of the rail, carried on past the flight's ends to its newels (the footing line continued)
+    const footX = f.i * TILE + (f.d > 0 ? 0 : TILE), footY = (f.j + 1) * TILE;
+    const railY = (px) => footY - f.d * (px - footX) - 4 - H0;
+    const fx = f.i - f.d, footOn = at(fx, f.j) === T.AIR && (at(fx, f.j + 1) === T.SOLID || at(fx, f.j + 1) === T.PLAT);
+    const hx = f.i + f.d * f.n, hy = f.j - f.n + 1, headOn = at(hx, hy) === T.PLAT || at(hx, hy) === T.SOLID;
+    const nFoot = footOn ? footX - f.d * 6 : null, nHead = headOn ? (f.d > 0 ? xb + 5 : xa - 6) : null;
+    const start = nFoot !== null ? nFoot + f.d * ((wN >> 1) + 1) : (f.d > 0 ? xa + 4 : xb - 5);
+    const stop = nHead !== null ? nHead - f.d * ((wN >> 1) + 1) : (f.d > 0 ? xb - 4 : xa + 3);
+    const blockedAt = (px) => { const y = railY(px), cx = Math.floor(px / TILE);
+      if (at(cx, Math.floor((y - 7) / TILE)) === T.SOLID) return true;
+      for (const yy of [y - 1, y + 3]) { const g = at(cx, Math.floor(yy / TILE)); if (g === T.SOLID) return true; if (g === T.PLAT && !inOther(px, yy, yy, -1)) return true; }
+      return banded(px, y - 1, y + 3); };
+    // walk it from the foot; where it is stopped, it ends
+    let end = start, stopped = false;
+    for (let px = start; f.d > 0 ? px <= stop : px >= stop; px += f.d) { if (blockedAt(px)) { stopped = true; break; } end = px; }
+    if (Math.abs(end - start) < 32) return;   // a stub: no rail
+    const newel = (px, foot, top) => {   // a post from `foot` up to its cap at `top`, standing clear of the room's own piers
+      if (px < sx - 8 || px > sx + sw + 8) return; const X = px - (wN >> 1);
+      if (meets(avoid, X - 8, top - 4, X + wN + 8, foot)) return;
       for (let y = top - 3; y < foot; y += 4) if (at(Math.floor(px / TILE), Math.floor(y / TILE)) === T.SOLID) return;
-      for (let x = X - 2; x < X + w + 2; x++) if (inOther(x, top - 3, foot - 2, id) || banded(x, top - 3, foot)) return;
-      F(b, X - 1, top, w + 2, foot - top, RT[4]); F(b, X, top + 1, w, foot - top - 1, RT[3]); F(b, X + w - 1, top + 1, 1, foot - top - 1, RT[2]);
-      if (!rough && mat !== 'iron') { F(b, X - 2, top - 3, w + 4, 3, RT[4]); F(b, X - 1, top - 3, w + 2, 1, RT[2]); F(b, X - 1, top - 2, w + 2, 1, RT[3]); }
-      else { F(b, X - 1, top - 2, w + 2, 2, RT[4]); F(b, X, top - 2, w, 1, RT[2]); }
+      for (let x = X - 1; x < X + wN + 1; x++) if (inOther(x, top, foot - 2, id)) return;
+      F(b, X - 1, top, wN + 2, foot - top, RT[4]); F(b, X, top + 1, wN, foot - top - 1, RT[3]); F(b, X + wN - 1, top + 1, 1, foot - top - 1, RT[2]);
+      if (!rough && mat !== 'iron') { F(b, X - 2, top - 3, wN + 4, 3, RT[4]); F(b, X - 1, top - 3, wN + 2, 1, RT[2]); F(b, X - 1, top - 2, wN + 2, 1, RT[3]); }
+      else { F(b, X - 1, top - 2, wN + 2, 2, RT[4]); F(b, X, top - 2, wN, 1, RT[2]); }
     };
-    // walk the rail from the foot up; it stops where anything is in its way
-    const from = f.d > 0 ? xa + 4 : xb - 5, to = f.d > 0 ? xb - 4 : xa + 3; let lastOk = null, stopped = false;
-    for (let px = from; f.d > 0 ? px < to : px > to; px += f.d) {
-      const q = tileAt(f, px); if (!q) { stopped = true; break; }
-      const y = Math.round(ramp(px, q[0], q[1], f.d)) - 4 - H0, cx = Math.floor(px / TILE);
-      const blocked = at(cx, Math.floor((y - 7) / TILE)) === T.SOLID || [y - 1, y + 3].some((yy) => { const g = at(cx, Math.floor(yy / TILE)); return g === T.SOLID || g === T.PLAT; }) || inOther(px, y - 1, y + 3, id) || banded(px, y - 1, y + 3);
-      if (blocked) { stopped = true; break; }
-      lastOk = [px, q];
+    for (let px = start; f.d > 0 ? px <= end : px >= end; px += f.d) {
       if (px < sx - 1 || px > sx + sw) continue;
-      if (mat === 'timber') { F(b, px, y, 1, 1, tn[2]); F(b, px, y + 1, 1, 1, tn[3]); F(b, px, y + 2, 1, 1, tn[4]); }
-      else if (marble) { F(b, px, y - 1, 1, 1, tn[3]); F(b, px, y, 1, 1, tn[2]); F(b, px, y + 1, 1, 1, tn[3]); F(b, px, y + 2, 1, 1, tn[4]); }
-      else { F(b, px, y, 1, 1, RT[1]); F(b, px, y + 1, 1, 1, RT[3]); F(b, px, y + 2, 1, 1, RT[4]); }
-      // balusters: one a step, down to its tread, never through another flight
+      const y = railY(px);
+      if (!inOther(px, y - 1, y + 2, id)) {
+        if (mat === 'timber') { F(b, px, y, 1, 1, tn[2]); F(b, px, y + 1, 1, 1, tn[3]); F(b, px, y + 2, 1, 1, tn[4]); }
+        else if (marble) { F(b, px, y - 1, 1, 1, tn[3]); F(b, px, y, 1, 1, tn[2]); F(b, px, y + 1, 1, 1, tn[3]); F(b, px, y + 2, 1, 1, tn[4]); }
+        else { F(b, px, y, 1, 1, RT[1]); F(b, px, y + 1, 1, 1, RT[3]); F(b, px, y + 2, 1, 1, RT[4]); }
+      }
+      // balusters: one a step, down to its tread, only over the flight and never through another
+      const q = tileAt(f, px); if (!q) continue;
       const lx = ((px % TILE) + TILE) % TILE, s8 = lx % 8, top = treadTop(px, q[0], q[1], f.d), h = top - y - 3;
       if (h < 8 || inOther(px, y + 3, top, id)) continue;
       if (mat === 'timber') { if (s8 === 3 || s8 === 4) F(b, px, y + 3, 1, h, s8 === 3 ? tn[3] : tn[4]); }
@@ -297,11 +352,10 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
       } else if (rough) { if (s8 === 3 || s8 === 4) F(b, px, y + 3, 1, h - 1, s8 === 3 ? RT[2] : RT[3]); if (s8 >= 2 && s8 <= 4) F(b, px, top - 1, 1, 1, RT[4]); }   // a 2 px baluster on a 3 x 1 shoe
       else if (s8 === 4) F(b, px, y + 3, 1, h, tn[3]);
     }
-    // the newels: at the foot on the floor before the flight, at the head on its landing, or where the rail stops
-    const fx = f.i - f.d, footOn = at(fx, f.j) === T.AIR && (at(fx, f.j + 1) === T.SOLID || at(fx, f.j + 1) === T.PLAT);
-    if (footOn) newel(f.d > 0 ? xa - 4 : xb + 3, (f.j + 1) * TILE); else if (lastOk !== null || !stopped) newel(from, treadTop(from, f.i, f.j, f.d));
-    const hx = f.i + f.d * f.n, hy = f.j - f.n + 1, headOn = at(hx, hy) === T.PLAT || at(hx, hy) === T.SOLID;
-    if (!stopped && headOn) newel(f.d > 0 ? xb + 3 : xa - 4, hy * TILE);
-    else if (stopped && lastOk) newel(lastOk[0], treadTop(lastOk[0], lastOk[1][0], lastOk[1][1], f.d));
+    // the newels: the rail runs into each one's face three below its cap
+    if (nFoot !== null && !stopped || nFoot !== null && Math.abs(end - start) >= 32) newel(nFoot, footY, railY(nFoot) - 5);
+    else { const q = tileAt(f, start); if (q) newel(start, treadTop(start, q[0], q[1], f.d), railY(start) - 5); }
+    if (!stopped && nHead !== null) newel(nHead, hy * TILE, railY(nHead) - 5);
+    else { const px = end - f.d * 2, q = tileAt(f, px); if (q) newel(px, treadTop(px, q[0], q[1], f.d), railY(px) - 5); }   // a stop-newel, a step back from what stopped it
   });
 }
