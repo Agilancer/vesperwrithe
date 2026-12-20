@@ -55,6 +55,10 @@ export function cellPieces(r, i, j) {
   if (mode === 9 || (outside && mode !== 1)) return [];
   const bottom = y + 368, center = x + 320, low = r.kind === 'save' || r.kind === 'warp' || r.kind === 'relic', out = [];
   const strip = (k, X, Y, a, w, h, o) => out.push({ k, x: X, y: Y, w, h, a, b: 256, ...o });
+  // a hand-built room may set a cell's pieces itself (r.plateHand['i,j'], from its area file): [kind, centre column,
+  // row]: a bay ('window', 'rose') stands on that row, a 'standard' hangs from it (its hanging: 736 or 832, the other)
+  const hand = r.plateHand?.[i + ',' + j];
+  if (hand) { for (const [k, cx, row, a] of hand) if (k === 'standard') strip(k, cx * TILE - 48, row * TILE, a || 736, 96, 202); else strip(k, cx * TILE - 80, row * TILE - 256, k === 'rose' ? 480 : 320, 160, 256); return out; }
   if (r.inner && !custom) { if ((seed + j) % 3 !== 0) { const top = y + 72 + (seed % 3) * 17, b = (seed + j) % 2 === 0; strip(b ? 'rose' : 'window', center - 80, top, b ? 480 : 320, 160, 256, { sill: high, inner: true }); } return out; }
   if (j + 1 < r.ch) { if (mode !== 5) { strip('standard', x + 72, y + 30, 736, 96, 202); strip('standard', x + 472, y + 30, 832, 96, 202); } return out; }
   const bay = (at, b) => strip(b ? 'rose' : 'window', at - 80, bottom - 256, b ? 480 : 320, 160, 256, { lancet: !b && !!spec[9] });
@@ -102,6 +106,7 @@ export function crossed(r, p, m = 4) {
 // a moved piece stays off the room's columns and the newel piers at its stair turns
 const standsIn = (r, p) => (r.feats || []).some((f) => f.k === 'col' && f.x + 8 > p.x && f.x - 8 < p.x + p.w && f.y1 > p.y && (f.y0 ?? f.y) < p.y + p.h)
   || (r.stairPiers || []).some(([x, y0, y1]) => x * TILE + 16 > p.x && x * TILE < p.x + p.w && (y1 + 1) * TILE > p.y && y0 * TILE < p.y + p.h);
+const plats = (r, p) => { let n = 0; for (let x = Math.floor((p.x + 14) / TILE); x <= Math.floor((p.x + p.w - 15) / TILE); x++) for (let y = Math.floor((p.y + 8) / TILE); y <= Math.floor((p.y + p.h - 12) / TILE); y++) if (r.at(x, y) === T.PLAT) n++; return n; };   // (a landing across its cloth)
 const solids = (r, p) => { let n = 0; for (let x = Math.floor(p.x / TILE); x <= Math.floor((p.x + p.w - 1) / TILE); x++) for (let y = Math.floor(p.y / TILE); y <= Math.floor((p.y + p.h - 1) / TILE); y++) if (r.at(x, y) === T.SOLID) n++; return n; };
 // The pieces of cell (i, j) as they finally stand: each where its bay puts it, or, if a flight crosses it there, moved
 // along the bay to the nearest clear stretch of wall (no deeper into the masonry, clear of the room's ends and of the
@@ -122,14 +127,26 @@ export function placed(r, i, j) {
     }
     out.push(q || { ...p, gone: true });
   }
-  // a cell is never left bare: if every piece was crossed out of it, a standard hangs on the clearest stretch of its wall
+  // a cell is never left bare: if every piece was crossed out of it, the district's standard (its narrowest hanging)
+  // hangs on the clearest stretch of its wall nearest where they stood (at a standard's height if it can), anywhere up
+  // the storey (a switchback leaves clear triangles against the sides of its shaft; in a tower, the storey over or under
+  // too), off its landings, its doorways and its piers
   if (out.length && out.every((o) => o.gone)) {
-    const y = 400 * j + 42, a = out.some((o) => o.k === 'rose') ? 832 : 736;
-    for (let k = 0; k <= 16; k++) for (const s of k ? [-1, 1] : [1]) {
-      const c = { k: 'standard', x: x0 + 272 + s * k * 16, y, w: 96, h: 202, a, b: 256, moved: true, stands: true };
-      if (c.x < x0 || c.x + c.w > x1 || c.x < 40 || c.x + c.w > r.w * TILE - 40 || crossed(r, c) || solids(r, c) > 0 || standsIn(r, c)) continue;
-      out.push(c); return (r._placed[key] = out);
+    const a = out.some((o) => o.k === 'rose') ? 832 : 736, inner = !!r.inner;   // (r.inner: a stair tower's shaft)
+    const cx = out.reduce((v, o) => v + o.x + o.w / 2, 0) / out.length, cy = inner ? Math.min(...out.map((o) => o.y)) : 400 * j + 42;
+    // (the storey over or under, where that has no piece of its own, only in a tower: nearest first)
+    const storey = (jj) => [42, ...Array.from({ length: 12 }, (_, k) => 16 + k * 16)].map((v) => 400 * jj + v);
+    const ys = inner ? [j, ...[j - 1, j + 1].filter((jj) => jj >= 0 && jj < r.ch && !cellPieces(r, i, jj).length)].flatMap(storey) : storey(j);
+    const doorIn = (c) => (r.doors || []).some((d) => c.x < d.x + d.w + 16 && c.x + c.w > d.x - 16 && c.y < d.y + d.h && c.y + c.h > d.y - 16);
+    let best = null, bv = Infinity;
+    // (judged by its cloth, 64 px of the 96, and its rod: the rod's ends may run into the masonry of a shaft's side)
+    for (const y of ys) for (let x = x0 + 8; x + 96 <= x1 - 8; x += 16) {
+      const c = { k: 'standard', x, y, w: 96, h: 202, a, b: 256, moved: true, stands: true }, v = Math.abs(x + 48 - cx) + Math.abs(y - cy);
+      const cloth = { x: x + 14, y: y + 4, w: 68, h: 190 }, rod = { x: x + 2, y: y + 4, w: 92, h: 14 };
+      if (v >= bv || c.x + 14 < 40 || c.x + 82 > r.w * TILE - 40 || crossed(r, cloth) || crossed(r, rod) || solids(r, cloth) > 0 || plats(r, c) > 0 || standsIn(r, cloth) || doorIn(c)) continue;
+      best = c; bv = v;
     }
+    if (best) out.push(best);
   }
   return (r._placed[key] = out);
 }

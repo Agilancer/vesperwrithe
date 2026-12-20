@@ -98,8 +98,9 @@ const ROOM = {
     r.stairLands = [[23, 26, 14]];   // the landing the bell stair's long flight comes up to, carried by the stair painter
     K.wall('mossy_weeps', 0, 0, 39, 49, 0.62).band('ivy_arcade', 1, 38, 23, { dim: 0.44 }).band('romanesque_walk', 1, 38, 48, { dim: 0.44 });
     K.prop('large/windlass_well', 30, 48).prop('cistern', 35, 48).prop('barrow', 20, 48).prop('pruning_ladder', 2.5, 36).prop('lawn_roller', 6, 36)
-      .prop('rose_standard', 4, 23).prop('extras/lantern_hook', 10, 19).prop('extras/lantern_hook', 30, 44);
-    K.candles(23, 8, 33); K.candles(48, 4, 24);
+      .prop('rose_standard', 4, 23).prop('extras/lantern_hook', 3.5, 18).prop('extras/lantern_hook', 30, 44);
+    K.candles(23, 14, 33); K.candles(48, 4, 24);
+    r.plateHand = { '0,0': [['window', 9, 23], ['standard', 32.5, 1.875, 832]] };   // the font on the upper floor to the west (the stairs cross the lower storey's bays)
     K.foe('flitter', 8, 16).foe('flitter', 18, 40); K.sentry('grotesque', 5, 36);
   },
   // The Gardener's Store: a low potting shed that opens into the foot of a vice. The first tumble-bramble, on flat ground.
@@ -108,8 +109,9 @@ const ROOM = {
     K.air(1, 13, 13, 22).air(14, 2, 38, 22).solid(30, 2, 38, 9);
     vice(K, 17, 23);
     K.wall('mossy_weeps', 0, 0, 39, 24, 0.72).wall('fresco_plaster', 25, 10, 38, 17, 0.62);
-    K.prop('wall_shelf', 6, 19).prop('gardener_pegs', 10, 18).prop('pot_stack', 5, 23).prop('tool_lean', 10.5, 23).prop('compost_bin', 27, 23).prop('herb_box', 33, 23).prop('key_board', 35, 17)
+    K.prop('wall_shelf', 6, 19).prop('gardener_pegs', 10, 18).prop('pot_stack', 5, 23).prop('tool_lean', 10.5, 23).prop('compost_bin', 26.5, 23).prop('key_board', 2.75, 16)
       .prop('spilled_pot', 8, 23).prop('extras/lantern_hook', 28, 17);
+    r.plateHand = { '0,0': [['window', 33.25, 23]] };   // the font, between the stair and the east door (the stair stands in its bay)
     K.candles(23, 25, 36);
     // A potting bench leads into the stair from the low west store.
     const marble = ['#302c47', '#5b5b69', '#96919a', '#5b5b69', '#353442'];
