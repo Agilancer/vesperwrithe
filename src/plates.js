@@ -8,7 +8,7 @@ import { T, TILE } from './rooms.js';
 
 export const open = (r) => r.outdoor || (r.par?.length && !r.fog && !r.walls?.length);
 export const phase = (id) => [...id].reduce((v, c) => (v * 31 + c.charCodeAt(0)) >>> 0, 0);
-export const exposed = (r) => ['ramparts_7v', 'ramparts_7y', 'ramparts_7z', 'ramparts_88', 'ramparts_8h'].includes(r.id);
+export const exposed = (r) => ['ramparts_7v', 'ramparts_88', 'ramparts_7y', 'ramparts_7z', 'ramparts_85', 'ramparts_82', 'ramparts_8h'].includes(r.id);
 export function bayOf(r, i, j) {
   const score = commissions[r.theme][5], q = phase(r.id) + i * 3 + j * 5;
   if (commissions[r.theme][3] === 'studio') {
