@@ -20,11 +20,13 @@
 //   long    a flight of more than 16 steps (risers) with no landing
 //   short   a flight whose foot or head ends in the air (not a gap left to be leapt)
 //   step    a flight stood on a one-row plinth above the floor in front of it
+//   foot    a flight he walks onto from its foot (a switchback's: flightAt says 'landing') with no floor beyond its foot to
+//           walk in from: its foot against a wall or at the end of its landing
 //   head    a floor running under a flight (not its own) with one to three rows of head room
 // Rooms it does not judge: the woods (they keep their boughs), a lord's arena, the Grand Entrance's grand stair.
 // A flight marked * is one unladder() built where a ladder of ledges stood.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { ROOMS, T, TILE } from '../src/rooms.js';
+import { ROOMS, T, TILE, flightAt } from '../src/rooms.js';
 import '../src/castle.js'; import '../src/phobos.js'; import '../src/woods.js'; import '../src/town.js';
 
 const args = process.argv.slice(2), verbose = args.includes('-v');
@@ -145,6 +147,8 @@ async function judge(r) {
     const nx = f.hx + f.d, nt = r.at(nx, f.hy);
     if (nt === T.AIR && r.at(nx, f.hy + 1) === T.AIR && !gapAbove && f.hy > 0) add('short', `${name(f)}: its head ends in the air`);
     if (below === T.SOLID && r.at(f.fx - f.d, f.fy + 1) === T.AIR && r.at(f.fx - f.d, f.fy + 2) === T.SOLID && r.at(f.fx - f.d, f.fy) === T.AIR) add('step', `${name(f)} on a one-row plinth`);
+    if (flightAt(r, f.fx, f.fy) === 'landing') { const bx = f.fx - f.d, u = r.at(bx, f.fy + 1);   // he climbs it only walking into its foot from the tile beyond
+      if (!(u === T.SOLID || u === T.PLAT) || [0, 1, 2, 3].some((h) => r.at(bx, f.fy - h) === T.SOLID)) add('foot', `${name(f)}: no floor beyond its foot to walk onto it from`); }
   }
   // head room under a flight over a floor that is not its own
   for (const f of fl) { if (!f.open) continue; let bad = 0;
@@ -170,7 +174,7 @@ const nStairs = rooms.reduce((a, r) => a + res[r.id].forms.length, 0), kinds = {
 for (const r of rooms) for (const f of res[r.id].forms) kinds[f.kind] = (kinds[f.kind] || 0) + 1;
 console.log(`${nStairs} stairs in ${rooms.filter((r) => res[r.id].forms.length).length} of ${rooms.length} rooms judged; forms: ${Object.entries(kinds).map(([k, v]) => k + ' ' + v).join(', ')}`);
 console.log(`plate pieces: ${plateCount.set} hung, ${plateCount.moved} moved along their bays clear of a stair, ${plateCount.gone} left out (in ${plateCount.rooms.size} rooms)${verbose && plateCount.rooms.size ? ': ' + [...plateCount.rooms].join(' ') : ''}`);
-for (const k of ['cross', 'show', 'pierce', 'rail', 'well', 'pole', 'free', 'zigzag', 'same', 'long', 'short', 'step', 'head']) {
+for (const k of ['cross', 'show', 'pierce', 'rail', 'well', 'pole', 'free', 'zigzag', 'same', 'long', 'short', 'step', 'foot', 'head']) {
   const list = roomsWith[k] || []; console.log(`${k.padEnd(7)} ${String(counts[k] || 0).padStart(4)} in ${String(list.length).padStart(3)} rooms${list.length ? ': ' + list.slice(0, verbose ? 999 : 14).join(' ') + (list.length > 14 && !verbose ? ' ...' : '') : ''}`);
   if (verbose) for (const id of list) for (const s of res[id].F[k]) console.log(`    ${id}: ${s}`);
 }
