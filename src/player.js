@@ -16,7 +16,7 @@ import { dress } from './coat.js';
 import { shownId, coatShown, bootsShown, wearFx, drawAura, trailOf } from './coatfx.js';
 import { ITEM } from './gear.js';
 import { G, WEAPONS, HARD, xpFor, raise, clamp, rnd, irnd, storeSave } from './state.js';
-import { held, pressed } from './input.js';
+import { held, pressed, touchActive, touchUI } from './input.js';
 import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy } from './world.js';
 import { daisLift } from './shrines.js';
 import { T, TILE } from './rooms.js';
@@ -25,7 +25,7 @@ import { spawnFx, number, blood } from './fx.js';
 import { sfx } from './audio.js';
 import { stat, gift, defence, loose, cast, boomOut, thorns, packOf } from './magic.js';
 import { plungeLand } from './enemies.js';
-import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf } from './techs.js';
+import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf, colossalThud } from './techs.js';
 
 const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
    JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34, HT_SLIDE = 22;
@@ -97,6 +97,8 @@ export function hurtPlayer(dmg, fromX, o = {}) {
   const p = G.player, s = G.save; if (p.inv > 0 || p.dead) return;
   const d = Math.min(Math.max(1, dmg - defence() + irnd(-1, 1)), o.boss ? 1e9 : Math.ceil(s.hpMax * HARD.cap)), away = Math.sign(p.x - fromX || -p.face); s.hp = Math.max(0, s.hp - d);
   number(p.x, p.y - 58, d, '#ff5a5a'); blood(p.x, p.y - 34, 10, away); sfx('hurt'); G.shake = Math.max(G.shake, 5); G.freeze = Math.max(G.freeze, 3);
+  // a colossal sword on the floor, before its blow: he is the anvil. The hurt goes in, the swing goes on (a lord's blow and a heavy throw still break it)
+  if (s.hp > 0 && p.atk && p.onGround && !p.atk.swung && !o.heavy && !o.boss && !o.plant && WEAPONS[p.atk.id] && WEAPONS[p.atk.id].type === 'colossal') { p.flash = 6; p.inv = 40; thorns(fromX); spawnFx('spark', p.x, p.y - 34); return; }
   p.atk = null; p.flash = 6; p.turnT = 0; p.skidT = 0; p.landT = 0; p.atkBuf = p.dashBuf = p.spellBuf = 0; p.over = null; thorns(fromX);
   if (s.hp > 0 && o.plant) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = p.vy = 0; p.onGround = true; p.inv = 90; p.hurtT = 14; kick(p, -away, -1); }   // put back on his feet: a stagger and a long moment no one can touch him
   else if (s.hp > 0 && p.onGround && !o.heavy && d < s.hpMax * LAUNCH) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = away * 1.5 * (1 - gift('firm') / 100); p.inv = 55; p.hurtT = 11; kick(p, -away * 1.5, -1); } // a light hit: he gives ground but keeps his feet
@@ -141,7 +143,7 @@ function startAttack(p, mv, phase) {
   if (WEAPONS[G.save.equip].cls === 'throw' && boomOut()) { p.atkBuf = 0; return; }   // it has not come back to his hand yet
   const id = G.save.equip, w = WEAPONS[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand';
   need(packOf(id));
-  p.atk = { id, cls: w.cls, stance, name: `${w.anim}_${stance}`, t: 0, sp: (w.speed || 1) * (1 + gift('quick') / 100), hits: new Set(), swung: false, el: w.el, pierce: w.pierce, onHit: weaponHit, tech: wantsTech(p, held) };   // UP + STRIKE: its art (src/techs.js)
+  p.atk = { id, cls: w.cls, stance, name: `${w.anim}_${stance}`, t: 0, sp: (w.speed || 1) * (1 + gift('quick') / 100), hits: new Set(), swung: false, el: w.el, pierce: w.pierce, onHit: weaponHit, tech: wantsTech(p, p.atkUp) };   // UP + STRIKE: its art (src/techs.js)
   strideAttack(p, mv, phase);
   p.state = 'attack'; setAnim(p, p.atk.name); p.at = 0; p.turnT = 0; p.skidT = 0; p.atkBuf = 0; if (p.onGround) p.vx = 0;
 }
@@ -213,6 +215,7 @@ export function updatePlayer() {
   let movingShot = null;
   if (pressed.jump) p.jumpBuf = 7; else if (p.jumpBuf > 0) p.jumpBuf--;
   for (const [k, a] of [['atkBuf', 'attack'], ['dashBuf', 'dash'], ['spellBuf', 'spell']]) { if (pressed[a]) p[k] = BUF; else if (p[k] > 0) p[k]--; }   // an early press is kept a moment, so no cancel eats it
+  if (pressed.attack) p.atkUp = !!held.up && (!touchActive() || touchUI.stick.vert);   // an art is asked for on the press (a thumb must push the stick near straight up), and kept with the buffered swing
   // the Spire Leap is DOWN, then UP with the jump: crouching arms it, and it stays armed a third of a second after he lets go of down
   if (p.onGround && held.down) p.leapT = 20; else if (p.leapT > 0) p.leapT--;
 
@@ -240,7 +243,8 @@ export function updatePlayer() {
       if (!a.swung && hb) { a.swung = true; a.hitI = i; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); if (a.tech) loosenTech(p, a, atkPower()); }
       if (a.cls !== 'throw' && a.cls !== 'shoot' && hitOf(a, i)) swingFx(p, a, attackBox(p));   // motes of its affliction off the blade while it cuts
       // a great weapon comes down on the stone on the frame after its smear: the dust, the thud and a small shake are there, at its point
-      if (a.cls === 'heavy' && a.stance !== 'air' && a.swung && !a.thud && i > a.hitI) { a.thud = true; const w = WEAPONS[a.id]; for (const k of [0.55, 0.95]) spawnFx('dust', p.x + p.face * (10 + w.reach * k), p.y, { front: false }); sfx('land'); G.shake = Math.max(G.shake, 3); }
+      if (a.cls === 'heavy' && a.stance !== 'air' && a.swung && !a.thud && i > a.hitI) { a.thud = true; const w = WEAPONS[a.id]; for (const k of [0.55, 0.95]) spawnFx('dust', p.x + p.face * (10 + w.reach * k), p.y, { front: false }); sfx('land'); G.shake = Math.max(G.shake, 3);
+        if (w.type === 'colossal') colossalThud(p, w, atkPower()); }   // a colossal sword breaks the floor where it falls: a shock runs on along the stone
       if (a.stance !== 'air' && !a.run && p.onGround) { p.vx *= 0.8; mv = 0; }
       if (a.t >= animLen(an) || (a.stance === 'air' && p.onGround)) {
         if (a.parried && a.stance === 'stand' && p.onGround && !a.run) p.bellAt = G.tick;

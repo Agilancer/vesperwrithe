@@ -46,11 +46,11 @@ const rows = { afflictions: [], arts: [] };
 
 if (which === 'all' || which === 'afflictions') for (const aff of AFF_IDS) {
   if (ONLY && !ONLY.includes(aff)) continue;
-  const id = pick((w) => w.aff === aff && ['slash', 'heavy', 'thrust'].includes(w.anim)); await open(id); await spawn([['bear', 44]]);
+  const id = pick((w) => w.aff === aff && ['slash', 'heavy', 'thrust'].includes(w.anim)); await open(id); await spawn([['knitbones', 40], ['knitbones', 84]]);   // two, so an arc may leap and a gust push one into the other
   const frames = []; const c = await clip(170, 110, 30);
   await page.keyboard.down(KEY.attack); await step(2); await page.keyboard.up(KEY.attack);
   for (const k of [3, 3]) { await step(k); frames.push(['swing', await shot(c)]); }
-  await page.evaluate(async (aff) => { const { afflict } = await import('/src/afflict.js'), G = window.__game.G, e = G.enemies[0]; for (let i = 0; i < 4; i++) afflict(e, aff, 40, { heavy: true, from: G.player.x }); }, aff);
+  await page.evaluate(async (aff) => { const { afflict } = await import('/src/afflict.js'), G = window.__game.G, e = G.enemies[0]; for (let i = 0; i < 4; i++) afflict(e, aff, 40, { heavy: true, hand: true, from: G.player.x }); }, aff);
   for (const [k, l] of [[4, 'taken'], [20, '+20'], [60, '+80'], [120, '+200']]) { await step(k); frames.push([l, await shot(c)]); }
   rows.afflictions.push({ title: `${aff.toUpperCase()}  ${AFFLICT[aff].word}  (${id}: ${WEAPONS[id].name})`, frames });
   console.log('affliction', aff, id);

@@ -336,7 +336,8 @@ const SORTS = { weapon: ['BY TYPE', 'BY ATTACK', 'NEWEST'], other: ['BY KIND', '
 const sortsOf = (slot) => (slot === 'weapon' ? SORTS.weapon : SORTS.other);
 const TYPE_AT = new Map(TYPE_IDS.map((t, i) => [t, i]));
 const kindKey = (it) => (it.type ? String(TYPE_AT.get(it.type)).padStart(2, '0') : it.parts ? String(it.parts.shape || it.parts.setting || it.parts.pendant || it.parts.pattern || '') : String(it.kind || it.el || ''));
-const powerOf = (it) => it.atk || it.pow || (it.def || 0) * 2 + GIFTS.reduce((n, [k]) => n + (k !== 'def' && typeof it[k] === 'number' ? Math.min(6, it[k]) : 0), 0);
+const FAM_ID = new Map(Object.entries(FAMILIARS).map(([k, v]) => [v, k])), famLvOf = (it) => famLevel((G.save.famXp || {})[FAM_ID.get(it)]);   // a familiar's power is the power of its level
+const powerOf = (it) => it.atk || (it.pow && famPow(it.pow, famLvOf(it))) || (it.def || 0) * 2 + GIFTS.reduce((n, [k]) => n + (k !== 'def' && typeof it[k] === 'number' ? Math.min(6, it[k]) : 0), 0);
 function choices(slot, mode = 0) {
   const s = G.save, S = SLOTS.find((q) => q.id === slot), own = s[S.own], m = G.menu, key = slot + '/' + mode + '/' + own.length;
   if (m && m.lc && m.lc.key === key) return m.lc.list;
@@ -574,7 +575,7 @@ function rowTag(it) {
   if (!it) return ['', ''];
   if (it.atk && it.type) return [TYPES[it.type] ? TYPES[it.type].label : '', String(it.atk)];
   if (it.mp !== undefined) return ['MP', String(it.mp)];
-  if (it.pow) return ['POW', String(it.pow)];
+  if (it.pow) return ['LV ' + famLvOf(it) + ' POW', String(famPow(it.pow, famLvOf(it)))];
   if (it.def) return ['DEF', String(it.def)];
   for (const [k, nm, suf] of GIFTS) if (typeof it[k] === 'number' && it[k]) return [nm.split(' ')[0], '+' + it[k] + (suf || '')];
   return ['', ''];

@@ -11,12 +11,16 @@ Built by a grammar, never listed by hand, in three passes over one seeded random
 1. **The first forging** (`build()`): the 800 weapons of the 22 older kinds, plus the 13 legacy ones. Byte-identical
    to before: an old save keeps its arms.
 2. **The second forging** (`build2()`, seeds `arms2:<kind>`): 300 more, spread over every kind (`n2` in `TYPES`),
-   including four new kinds: **colossal** swords (taller than he is, the heavy swing), **glaives** (thrown, they come
-   back), **javelins** (thrown, straight and hard), **flasks** (thrown, they burst into a puddle). Every one is given its
+   including four new kinds: **colossal** swords (taller than he is: on the floor he swings through a hit taken before
+   the blow, and the blow sends a shock on along the stone), **gyre blades** (`glaive`: two hooked blades round a hoop,
+   thrown, they wheel and come back), **javelins** (thrown, straight and hard), **flasks** (thrown, they burst into a
+   puddle). Every one is given its
    swing set (`tsetOf`), so it hits.
 3. **The upgrade** (`upgrade()`): every weapon of either forging is given an **affliction** (`aff`) and most an **art**
    (`tech`). `NAMED` holds the 57 signature arms: each has its own
-   parts, line, affliction, art and often a gift (`echo` a second swing, `thirst` grows with kills, `souls`).
+   parts, line, affliction, art and often a gift (`echo` a second swing, `thirst` grows with kills, `souls`); every
+   signature blade has its own `mark` (`MARK`: a twin blade, a crest, thorns, a forked point, a crown guard, a barb, a
+   hanging chain, an eye, a halo, wings), drawn by `mark()` in `tools/art/arms_parts.mjs`.
 
 `node tools/check_arms.mjs` must pass: 1100 new weapons with 1100 names, part lists and icon pictures, and every thing
 in the game its own name.
@@ -28,21 +32,27 @@ Twelve, each with its own ramp, glow, mote shape and effect: `burn` (flames lick
 two foes near), `radiance` (a delayed smite, twice as hard on the dead), `curse` (takes a quarter more), `bleed` (builds,
 then bursts for a share of its life), `gust` (blows it back), `quake` (may stun, shakes the ground), `poison` (stacks up
 to five), `acid` (eats its armour and ticks), `stone` (builds to petrify: grey, held, takes a quarter more), `void`
-(each blow siphons mana to him). Motes are shapes of 3 to 6 pixels, never one. A blow carries its weapon's affliction
-by itself (`smite(..., { aff })` in `src/enemies.js`). A lord is never frozen, petrified, stunned or pushed by them, and
-bleeds a smaller share.
+(his own blows siphon 1 to 3 mana, once a second a foe). Motes are shapes of 3 to 6 pixels, never one. A blow carries its weapon's affliction
+by itself (`smite(..., { aff })` in `src/enemies.js`). A gauge (chill, blood, grey) fills by the blow's weight against his
+attack, not by the count of blows; a tick, an echo or a pool keeps an affliction alive but builds no gauge, leaps no arc and
+siphons nothing. A lord is never frozen, petrified, stunned or pushed by them; a
+slow costs him a fifth of his speed for a moment, his bleed bursts for the blow alone, and he shows no gauge.
 
 ## Arts (`src/techs.js`)
 
 UP + STRIKE spends mana on the weapon's art (19: wave, hurl, flurry, blink, pillar, quake, shards, chain, nova, rain,
 drill, vortex, bloom, souls, muster, volley, split, iai, whirl). The kind decides the pool (`TECH_POOL`), the affliction
-can steer it (`AFF_TECH`). The book says which art a weapon has and its cost.
+can steer it (`AFF_TECH`). The book says which art a weapon has and its cost. The art is asked for on the press (on
+touch the stick must be pushed near straight up), kept with a buffered swing, and paid for on the blow's frame: a swing a
+hit breaks costs nothing. The arts that run on the floor are not asked for in the air. One Mourning Choir at a time.
 
 ## Familiars (`src/famkin.js` data, `src/familiars.js` runtime, `FAMILIARS` in `src/gear.js`)
 
 41 in all. Each grows from level 1 to 50 on its own hits and kills (`save.famXp`; `famLevel`, `famPow` +3.5% a level,
 `famRest` a shorter rest) and learns its moves at levels 1, 1, 6, 14 and 24 (`UNLOCK`). The book shows its level, power,
-the moves it knows and the next one.
+the moves it knows and the next one. It chooses a move by the moment (`want()` in `src/familiars.js`): the guard ring
+when they crowd him, the rend down a line of them, falls only on foes standing on the floor, mending only when he is hurt.
+A cry stuns briefly within 120 px, and a foe it stunned is deaf to it for four seconds.
 
 - **The creatures** (the 23 old familiars, `KITS`): each has 3 to 5 moves of its own: dive, swoop, peck, cry (stuns, a
   bell's hurts), host (ghosts of its kind), bolt, spread, beam, pool, bite, pounce, spit, web, grasp, hammerfall, mend,

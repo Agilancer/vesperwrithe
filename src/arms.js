@@ -264,7 +264,7 @@ export const TECHS = {
   drill: { name: 'SPIRAL LANCE', mp: 8, k: 0.45, text: 'He drives forward on the point, again and again.' },
   vortex: { name: 'GALE SPIRAL', mp: 9, k: 0.4, text: 'A whirlwind goes out and drags them in.' },
   bloom: { name: 'MIASMA', mp: 8, k: 0.3, text: 'A foul cloud hangs where it lands.' },
-  souls: { name: 'MOURNING CHOIR', mp: 14, k: 0.7, text: 'Three souls circle him and strike what comes near.' },
+  souls: { name: 'MOURNING CHOIR', mp: 14, k: 0.35, text: 'Three souls circle him and strike what comes near.' },
   muster: { name: 'SPECTRAL HOST', mp: 16, k: 0.8, text: 'A ghostly file of the castle\'s dead charges with him.' },
   volley: { name: 'VOLLEY', mp: 6, k: 0.8, text: 'Five loosed at once in a fan.' },
   split: { name: 'SPLINTER', mp: 5, k: 0.75, text: 'Thrown, it splits in three.' },
@@ -547,8 +547,13 @@ function build() {
 // water flung in a flask); the rest are forged from the grammar to fill each kind out. Their own seeds ('arms2:'), so
 // the first 813 come out exactly as they always have.
 // { type, name, aff, tech, tier, rare?, k (attack against the formula), parts (forced), echo / thirst / souls, text }
+// each signature blade's own mark (tools/art/arms_parts.mjs draws it): one thing no other blade has
+const MARK = { 'Thousandfold Vesper': 'twin', Hearthbrand: 'crest', Rimebrand: 'thorns', Stormbrand: 'fork', "Gravewarden's Edge": 'crown', 'Tithe of Saint Corvin': 'hook',
+  'Lantern of the Vigil': 'chain', 'Mourning Choirblade': 'eye', Dawnmuster: 'halo', Gloamstep: 'wings', Venomkiss: 'hook', 'Mordant Tongue': 'thorns', 'Moonless Tachi': 'crest',
+  'Weeping Lily': 'chain', 'Hoarfrost Needle': 'thorns', 'Wasp of Hollowmere': 'wings', 'Plate-splitter': 'fork', 'Bellwether Colossus': 'halo', 'Cathedral Door': 'crown',
+  'Pyre of the Abbey': 'crest', "Glacier's Spine": 'thorns', 'Abyssal Slab': 'eye', Thunderhead: 'fork', 'Muster of Ashby': 'wings' };
 const NAMED = [
-  { type: 'sword', name: 'Thousandfold Vesper', tech: 'flurry', tier: 16, rare: true, k: 0.92, echo: 2, aff: 'radiance', parts: { prof: 'needle', guard: 'winged', metal: 'silver', trim: 'silver', inlay: 'runes' }, text: 'Its echo cuts twice behind every blow. They say it was forged in a mirror and never left.' },
+  { type: 'sword', name: 'Thousandfold Vesper', tech: 'flurry', tier: 16, rare: true, long: true, k: 0.92, echo: 2, aff: 'radiance', parts: { prof: 'needle', guard: 'winged', metal: 'silver', trim: 'silver', inlay: 'runes' }, text: 'Its echo cuts twice behind every blow. They say it was forged in a mirror and never left.' },
   { type: 'sword', name: 'Hearthbrand', aff: 'burn', tech: 'pillar', tier: 6, parts: { prof: 'wavy', metal: 'ember', trim: 'brass', guard: 'crescent' }, text: 'A blade drawn red from the forge and never let cool. The floor bursts into flame ahead of it.' },
   { type: 'sword', name: 'Rimebrand', aff: 'frost', tech: 'shards', tier: 6, parts: { prof: 'leaf', metal: 'frost', trim: 'silver', guard: 'quill' }, text: 'Frost walks out along it on the swing. A hard enough rain of blows leaves them ice.' },
   { type: 'sword', name: 'Stormbrand', aff: 'shock', tech: 'chain', tier: 7, parts: { prof: 'serrate', metal: 'blued', trim: 'silver', guard: 'up' }, text: 'Sparks jump from the edge to the nearest of them, and on again.' },
@@ -624,14 +629,14 @@ function build2(out) {
       if (m && m.pierce) sp.pierce = true;
       const parts = makeParts(type, R, el, made, aff, m && m.parts); made.push(parts);
       let speed = Math.round((t.speed[0] + R() * (t.speed[1] - t.speed[0])) * 100) / 100;
-      const reach = pickR(R, t.reach), lo = t.reach[0], hi = t.reach[t.reach.length - 1], rk = hi > lo ? 1.06 - ((reach - lo) / (hi - lo)) * 0.12 : 1;
+      const reach = m && m.long ? (pickR(R, t.reach), t.reach[t.reach.length - 1]) : pickR(R, t.reach), lo = t.reach[0], hi = t.reach[t.reach.length - 1], rk = hi > lo ? 1.06 - ((reach - lo) / (hi - lo)) * 0.12 : 1;
       const atk = Math.max(2, Math.round((6 + 2.4 * tier) * t.mult * Math.pow(1 / speed, 0.7) * rk * 0.9 * (m ? m.k || 1 : 0.95 + R() * 0.1)));
       const sig = () => atk + '|' + reach + '|' + speed; while (stats.has(sig())) speed = Math.round((speed + 0.01) * 100) / 100; stats.add(sig());
       const w = { type, cls: t.cls, anim: t.anim, ...(t.kind ? { kind: t.kind } : {}), atk, reach, speed, tier, pack: 'arms_' + type, parts, ...sp, forged: 2 };
       if (t.cls === 'whip') { w.lash = reach; w.reach = 6; }
       if (t.anim === 'crush') w.head = reach - 5;
       w.tech = m && m.tech ? m.tech : techFor(type, aff, hashStr(id));
-      if (m) { w.name = m.name; names.add(m.name); for (const k of ['echo', 'thirst', 'souls']) if (m[k]) w[k] = m[k]; w.sig = true; w.text = m.text; texts.add(m.text); if (m.rare) w.rare = true; }
+      if (m) { w.name = m.name; names.add(m.name); for (const k of ['echo', 'thirst', 'souls']) if (m[k]) w[k] = m[k]; w.sig = true; if (MARK[m.name]) w.mark = MARK[m.name]; w.text = m.text; texts.add(m.text); if (m.rare) w.rare = true; }
       else { w.name = makeName(type, parts, sp, R); w.text = makeText(type, parts, sp, R); if (i % 9 === 8) w.rare = true; }
       w.tset = tsetOf(w);
       out[id] = w;

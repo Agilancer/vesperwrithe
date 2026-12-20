@@ -151,8 +151,25 @@ D.sword = (L, w, h, u, n, k, q) => sword(L, w, h, u, n, k, q);
 D.greatsword = (L, w, h, u, n, k, q) => sword(L, w, h, u, n, k, q, { grip: 9, gw: 2.3, gs: 1.3, wave: 1.2 });
 // colossal swords: the great sword's grammar at a giant's width, a longer grip and a heavier guard
 D.colossal = (L, w, h, u, n, k, q) => sword(L, w, h, u, n, k, q, { grip: 11, gw: 2.8, gs: 2.1, wave: 1.6 });
-// a gyre blade in the hand: a short sword, carried to be thrown
-D.glaive = (L, w, h, u, n, k, q) => sword(L, { ...w, reach: 24 }, h, u, n, k, q, { grip: 4, gw: 1.9, gs: 0.9 });
+// a gyre blade: two blades hooked back the same way round a hoop the hand goes through, so it turns like a wheel
+// in the air (never a short sword: its outline is a pinwheel). The guard names how hard the blades hook; the profile, fuller,
+// metal and trim are the sword grammar's own. In the hand the grip is h; in flight the hoop is the centre.
+const CROOK = { winged: 1.5, crescent: 2.7, disc: 1.1, quill: 0.7, up: 2.1, ring: 1.8, cross: 1.3, sguard: 2.4 };
+function gyre(L, w, h, u, n, k, q, len) {
+  const p = w.parts, M = METAL[p.metal] || METAL.steel, T = TRIM(p.trim), Wr = WRAP[p.wrap] || HERO.leather, pr = PROF[p.prof] || PROF.straight, bw = (p.w || 3) * 0.95 * q, crook = CROOK[p.guard] ?? 1.6, r = (p.guard === 'disc' ? 3.8 : 3.2) * q;
+  const fl = { none: 0, long: 0.6, twin: 0.5 }[p.fuller || 'none'] || 0;
+  for (const s of [1, -1]) {
+    const uu = [u[0] * s, u[1] * s], nn = [n[0] * s, n[1] * s], to = (s > 0 ? len : len * 0.74) * k;
+    blade(L, h, uu, nn, { from: r - 0.4 * q, to, w: bw, wf: pr.wf, cf: (t) => -crook * k * t * t * 2.4 + (pr.cf ? pr.cf(t) * q * 0.55 : 0), tip: Math.max(2, (pr.tip || 0.2) * to), point: (pr.point ?? 0.8) * q, R: M, single: true, fuller: fl });
+  }
+  // the hoop, in the trim, and the grip across it where the fingers close
+  const pts = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI * 2; pts.push(P(h, u, n, Math.cos(a) * r, Math.sin(a) * r)); }
+  for (let i = 0; i < 14; i++) rope(L, [pts[i], pts[i + 1]], [1.3 * q, 1.3 * q], T, 2);
+  bar(L, P(h, u, n, 0, -r + 0.6 * q), P(h, u, n, 0, r - 0.6 * q), 1.6 * q, Wr, 2);
+  if (p.guard === 'winged' || p.guard === 'quill') for (const s of [-1, 1]) rope(L, [P(h, u, n, 0, s * r), P(h, u, n, -1.6 * q, s * (r + 2.2 * q))], [1.4 * q, 0.8 * q], T, 3);
+  const gR = gemOf(p); if (gR) knob(L, P(h, u, n, r * 0.7, r * 0.7), 1 * q, gR, 3);
+}
+D.glaive = (L, w, h, u, n, k, q) => gyre(L, w, h, u, n, k, q, 15);
 D.sabre = (L, w, h, u, n, k, q) => {
   const p = w.parts, prof = { sabre: null, falchion: (t) => 1 + t * 0.45, scimitar: (t) => 0.9 + t * 0.35, cutlass: () => 1.2, messer: () => 1.1, yataghan: (t) => 1 - t * 0.2, shashka: () => 0.95, cleaver: (t) => 1.1 + t * 0.6 }[p.prof];
   const curve = p.prof === 'yataghan' ? -p.curve * 0.6 : p.prof === 'scimitar' ? p.curve * 1.4 : p.prof === 'cleaver' ? 1 : p.curve;
@@ -427,7 +444,7 @@ export const flyCount = (w) => (w.type === 'glaive' ? 8 : w.type === 'javelin' ?
 export const flyBox = (w) => (w.type === 'javelin' ? [64, 28, 32, 14] : w.type === 'glaive' ? [48, 48, 24, 24] : [40, 40, 20, 20]);
 export const flyFrame = (L, w, c, k) => { E = w.aff && w.type !== 'flask' ? AFF[w.aff] : null; CUR = w; try { flyOne(L, w, c, k); } finally { E = null; CUR = null; } };
 function flyOne(L, w, c, k) {
-  if (w.type === 'glaive') { const a = (k * Math.PI * 2) / 8, u = [Math.cos(a), Math.sin(a)], n = [u[1], -u[0]]; return sword(L, { ...w, reach: 22 }, add(c, u, -7), u, n, 1, 1, { grip: 3.6, gw: 1.8, gs: 0.85 }); }
+  if (w.type === 'glaive') { const a = (k * Math.PI * 2) / 8, u = [Math.cos(a), Math.sin(a)], n = [u[1], -u[0]]; return gyre(L, w, c, u, n, 1, 1, 13); }
   if (w.type === 'javelin') { const a = [-0.28, 0, 0.28][k], u = [Math.cos(a), Math.sin(a)], n = [u[1], -u[0]]; return D.spear(L, { ...w, reach: 30 }, add(c, u, -8), u, n, 1, 1); }
   if (w.type === 'flask') { const a = (k * Math.PI) / 2 + 0.5, u = [Math.cos(a), Math.sin(a)], n = [u[1], -u[0]]; return flaskShape(L, w, c, u, n, 1.3); }
   return thrownShape(L, w, c, [1, 0], [0, -1], 1, (k * Math.PI) / 2 / (w.parts.kind === 'crossblade' || w.parts.kind === 'star' ? Math.max(3, w.parts.arms) / 2 : 1));
@@ -505,4 +522,27 @@ export function shotShape(L, w, c) {
   for (const o of [-1, 1]) { L.px(c[0] - l + 1, c[1] + o, F[3]); L.px(c[0] - l + 2, c[1] + o, F[2]); }
 }
 export const DRAW = D;
-export const drawArm = (L, w, h, u, n, k = 1, q = 1) => { E = w.aff && w.type !== 'flask' ? AFF[w.aff] : null; CUR = w; try { (D[w.type] || D.sword)(L, w, h, u, n, k, q); } finally { E = null; CUR = null; } };
+// a signature arm's own mark (w.mark, src/arms.js): one thing no other blade has, set where the outline shows it
+const MARK_FROM = { colossal: 6, greatsword: 5, katana: 3.5 };
+function mark(L, w, h, u, n, k, q) {
+  const M = METAL[w.parts.metal] || METAL.steel, T = TRIM(w.parts.trim), A = E || T, a = (MARK_FROM[w.type] || 3) * k, b = w.reach * k, at = (t) => a + (b - a) * t, bw = (w.parts.w || 3) * q * 0.5, big = w.type === 'colossal' ? 1.6 : w.type === 'greatsword' ? 1.3 : 1, Q = q * big;
+  switch (w.mark) {
+    case 'twin': blade(L, h, u, n, { from: at(0.12), to: at(0.86), w: 1.7 * Q, cf: () => -(bw + 2.6 * Q), tip: 4 * k, point: 0.6, R: M }); bar(L, P(h, u, n, at(0.12)), P(h, u, n, at(0.12), -(bw + 2.6 * Q)), 1.6 * Q, T, 2); break;
+    case 'crest': rope(L, [P(h, u, n, at(0.12), bw), P(h, u, n, at(0.28), bw + 3.4 * Q), P(h, u, n, at(0.42), bw + 2.4 * Q), P(h, u, n, at(0.52), bw)], [1.2 * Q, 2.2 * Q, 1.6 * Q, 0.7], A, 2); break;
+    case 'thorns': for (const t of [0.3, 0.5, 0.7]) rope(L, [P(h, u, n, at(t), bw), P(h, u, n, at(t) + 1.8 * Q, bw + 3.4 * Q)], [1.5 * Q, 0.6], E || M, 3); break;
+    case 'hook': rope(L, [P(h, u, n, at(0.74), -bw), P(h, u, n, at(0.7), -bw - 3.2 * Q), P(h, u, n, at(0.62), -bw - 3.6 * Q)], [1.7 * Q, 1.3 * Q, 0.6], M, 3); break;
+    case 'fork': for (const s of [-1, 1]) rope(L, [P(h, u, n, b - 6 * k, 0), P(h, u, n, b + 1.2 * Q, s * 2.8 * Q)], [1.5 * Q, 0.6], E || M, 3); break;
+    case 'crown': for (const s of [-1, 1]) for (const [o, l] of [[4.2, 3.6], [2.4, 2.4]]) rope(L, [P(h, u, n, a - 0.4 * k, s * o * Q), P(h, u, n, a + l * Q, s * (o + 0.4) * Q)], [1.4 * Q, 0.6], T, 3); break;
+    case 'halo': { const c = at(0.62), r = 4.4 * Q, pts = []; for (let i = 0; i <= 14; i++) { const t = (i / 14) * Math.PI * 2; pts.push(P(h, u, n, c + Math.cos(t) * r * 0.55, Math.sin(t) * r)); } for (let i = 0; i < 14; i++) rope(L, [pts[i], pts[i + 1]], [1.1 * Q, 1.1 * Q], A, 3); break; }
+    case 'wings': for (const s of [-1, 1]) { rope(L, [P(h, u, n, a, s * 2 * Q), P(h, u, n, a - 3 * Q, s * 6.4 * Q), P(h, u, n, a - 7 * Q, s * 7.2 * Q)], [1.8 * Q, 1.5 * Q, 0.6], E || ARMS.ivory, 3); rope(L, [P(h, u, n, a - 1 * Q, s * 3 * Q), P(h, u, n, a - 5 * Q, s * 5 * Q)], [1.2 * Q, 0.6], E || ARMS.ivory, 2); } break;
+    case 'eye': for (const s of [-1, 1]) knob(L, P(h, u, n, at(0.22), s * (bw + 1.4 * Q)), 1.4 * Q, T, 2); knob(L, P(h, u, n, at(0.22), 0), 1.3 * Q, gemOf(w.parts) || T, 3); break;
+    case 'chain': { const c0 = P(h, u, n, -4.6 * k); for (let i = 1; i <= 4; i++) { const c = [c0[0] - u[0] * 0.5 * i, c0[1] + 2.3 * i * Q]; knob(L, c, i === 4 ? 1.5 * Q : 0.9 * Q, i === 4 ? gemOf(w.parts) || T : T, 2); } break; }
+  }
+}
+export const drawArm = (L, w, h, u, n, k = 1, q = 1) => { E = w.aff && w.type !== 'flask' ? AFF[w.aff] : null; CUR = w; try { (D[w.type] || D.sword)(L, w, h, u, n, k, q); if (w.mark) mark(L, w, h, u, n, k, q); } finally { E = null; CUR = null; } };
+// a whip or chain on a hook, for its icon: the lash coiled beside the handle (the lash itself is drawn by the swing)
+export function coil(L, w, h, u, n, k) {
+  const chain = w.type === 'chain', R = chain ? METAL[w.parts.link] || METAL.steel : LASH[w.parts.lash] || HERO.leather, sl = (w.type === 'chain' ? 4 : w.parts.stocklen || 6) * k, c = P(h, u, n, sl + 4.2 * k, -3.4 * k);
+  for (const [r, d] of [[4.6, 0], [3.8, 0.9], [3, 1.8]]) { const pts = []; for (let i = 0; i <= 12; i++) { const t = (i / 12) * Math.PI * 2; pts.push([c[0] + Math.cos(t) * r * k + d * k, c[1] + Math.sin(t) * r * k * 0.8]); } for (let i = 0; i < 12; i++) rope(L, [pts[i], pts[i + 1]], [1.2 * k, 1.2 * k], R, chain && i & 1 ? 3 : 2); }
+  rope(L, [P(h, u, n, sl, 0), add(c, [0, 4 * k], 1)], [1.3 * k, 1.1 * k], R, 2);
+}

@@ -90,7 +90,7 @@ export function swingFx(p, a, box) {
 // ---------------------------------------------------------------- the blow lands: the affliction, the echoes, and what a kill feeds
 export function blowLanded(e, dmg, w, p) {
   if (!w) return;
-  if (w.aff) afflict(e, w.aff, dmg, { heavy: w.cls === 'heavy', from: p.x });
+  if (w.aff) afflict(e, w.aff, dmg, { heavy: w.cls === 'heavy', from: p.x, hand: true });
   if (w.echo && !(e.hp <= 0)) for (let k = 1; k <= w.echo; k++) T().push({ kind: 'echo', z: e, t: 0, at: 5 * k, dmg: Math.max(1, Math.round(dmg * 0.5)), aff: w.aff, x: e.x, y: e.y });
   if (e.hp <= 0) killed(e, w, p);
 }
@@ -103,19 +103,26 @@ export function killed(e, w, p) {
 // ---------------------------------------------------------------- the arts
 const hitBox = (box, dmg, o) => { let n = 0; for (const z of foes()) { if (o.hits && o.hits.has(z)) continue; if (!overlap(box, foeBox(z))) continue; if (smite(z, dmg, o.fromX ?? G.player.x, z.y - 30, { cls: o.cls || 'slash', el: elOf(o.aff), aff: o.aff, hits: o.hits, heavy: o.heavy, onKill: o.onKill })) n++; } return n; };
 // he may loose an art: holding UP, with mana for it, and nothing at hand that UP would answer
-export function wantsTech(p, held) {
-  const w = WEAPONS[G.save.equip]; if (!w || !w.tech || !held.up || G.prompt || G.rite) return null;
-  const t = TECHS[w.tech]; if (G.save.mp < t.mp) { sfx('deny'); number(p.x, p.y - 70, 'NO MANA', '#8f98b5'); return null; }
-  G.save.mp -= t.mp; number(p.x, p.y - 74, t.name, RAMP(w.aff)[4]); sfx('level'); return w.tech;
+// (the mana goes when the art goes out, on the blow's frame: a swing a hit breaks costs nothing). The arts that run on the
+// floor are not asked for in the air.
+const GROUND_ARTS = new Set(['quake', 'pillar', 'blink', 'drill', 'muster', 'vortex', 'bloom']);
+let noMana = 0;
+export function wantsTech(p, up) {
+  const w = WEAPONS[G.save.equip]; if (!w || !w.tech || !up || G.prompt || G.rite) return null;
+  if (GROUND_ARTS.has(w.tech) && !p.onGround) return null;
+  const t = TECHS[w.tech]; if (G.save.mp < t.mp) { if (G.tick - noMana > 60) { noMana = G.tick; sfx('deny'); number(p.x, p.y - 70, 'NO MANA', '#8f98b5'); } return null; }
+  return w.tech;
 }
 // on the frame the blow lands
 export function loosenTech(p, a, atk) {
-  const w = WEAPONS[a.id], t = TECHS[a.tech], aff = w.aff || (w.el ? null : null), f = p.face, dmg = Math.max(1, Math.round(atk * t.k)), y = p.y - (a.stance === 'crouch' ? 24 : 34), base = { aff, dmg, hits: new Set(), t: 0 };
+  const w = WEAPONS[a.id], t = TECHS[a.tech]; if (!w || !t || G.save.mp < t.mp) return;
+  G.save.mp -= t.mp; number(p.x, p.y - 74, t.name, RAMP(w.aff)[4]); sfx('level');
+  const aff = w.aff || (w.el ? null : null), f = p.face, dmg = Math.max(1, Math.round(atk * t.k)), y = p.y - (a.stance === 'crouch' ? 24 : 34), base = { aff, dmg, hits: new Set(), t: 0 };
   const onKill = (z) => killed(z, w, p);
   switch (a.tech) {
     case 'wave': T().push({ ...base, kind: 'wave', x: p.x + f * 22, y, vx: f * 6.2, life: 46, h: w.cls === 'heavy' ? 26 : 20, f, onKill }); sfx('swingHeavy'); break;
     case 'hurl': { const pk = w.pack, keys = Object.keys((ART.atlases[pk] || {}).frames || {}).filter((k) => k.startsWith('w_' + a.id + '_')).map((k) => +k.split('_').pop());
-      T().push({ ...base, kind: 'hurl', x: p.x + f * 16, y, vx: f * 5.4, vy: 0, life: 150, out: 30, id: a.id, pk, spin: spinOrder(keys), reach: w.reach || 30, f, onKill }); sfx('swing'); break; }
+      T().push({ ...base, kind: 'hurl', x: p.x + f * 16, y, vx: f * 5.4, vy: 0, life: 150, out: 30, id: a.id, pk, spin: spinOrder(keys.filter((k) => k % 5 === 0).length >= 8 ? keys.filter((k) => k % 5 === 0) : keys), reach: w.reach || 30, f, onKill }); sfx('swing'); break; }
     case 'flurry': for (let k = 0; k < 5; k++) T().push({ ...base, kind: 'cut', x: p.x + f * (14 + (w.reach || 30) * 0.5), y: y + rnd(-10, 8), at: 3 + k * 4, life: 3 + k * 4 + 8, r: 12 + (w.reach || 30) * 0.45, tilt: rnd(-0.9, 0.9), f, strike: true, hits: new Set(), onKill }); break;
     case 'blink': { const x0 = p.x; let x1 = p.x; for (let s = 0; s < 124; s += 4) { if (wallAt(p.x + f * (s + 4), p.y, 6, 50) || floorAt(p.x + f * (s + 4), p.y - 8, p.y + 10) === null) break; x1 = p.x + f * (s + 4); }
       const H = ART.atlases.hero, cur = H.anims[a.name], fr = cur ? cur.frames[animAt(cur, a.t)[0]] : null;
@@ -123,7 +130,7 @@ export function loosenTech(p, a, atk) {
       hitBox([Math.min(x0, x1) - 10, p.y - 56, Math.abs(x1 - x0) + 20, 56], dmg, { ...base, aff, cls: 'slash', onKill }); p.x = x1; p.inv = Math.max(p.inv, 20); G.shake = Math.max(G.shake, 3); sfx('dash');
       for (let k = 0; k < 10; k++) burst(aff || 'void', x0 + (x1 - x0) * Math.random(), p.y - rnd(8, 48), 1, 2); break; }
     case 'pillar': for (let k = 0; k < 4; k++) { const x = p.x + f * (40 + k * 34), fy = floorAt(x, p.y - 40, p.y + 40); if (fy === null || solid(x, p.y - 20)) break; T().push({ ...base, kind: 'pillar', x, y: fy, at: k * 7, life: k * 7 + 22, hits: new Set(), onKill }); } sfx('swingHeavy'); break;
-    case 'quake': for (const d of [-1, 1]) T().push({ ...base, kind: 'quake', x: p.x + d * 14, y: p.y, vx: d * 4.6, life: 38, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 6); sfx('land'); break;
+    case 'quake': for (const d of [-1, 1]) T().push({ ...base, kind: 'quake', x: p.x + d * 14, x0: p.x + d * 14, y: p.y, vx: d * 4.6, life: 38, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 6); sfx('land'); break;
     case 'shards': for (let k = -2; k <= 2; k++) { const an = k * 0.2; T().push({ ...base, kind: 'shard', x: p.x + f * 20, y, vx: f * Math.cos(an) * 6.6, vy: Math.sin(an) * 6.6, life: 42, hits: new Set(), onKill }); } sfx('swing'); break;
     case 'chain': { let from = [p.x + f * 24, y], n = 0; const hit = new Set();
       for (let k = 0; k < 5; k++) { let best = null, bd = k ? 130 : 230; for (const z of foes()) { if (hit.has(z)) continue; const b = foeBox(z), zx = b[0] + b[2] / 2, zy = b[1] + b[3] / 2; if (!k && Math.sign(zx - p.x) === -f && Math.abs(zx - p.x) > 16) continue; const d = Math.hypot(zx - from[0], zy - from[1]); if (d < bd) { bd = d; best = [z, zx, zy]; } }
@@ -134,12 +141,17 @@ export function loosenTech(p, a, atk) {
     case 'drill': T().push({ ...base, kind: 'drill', f, life: 20, hits: new Set(), every: 5, onKill }); p.inv = Math.max(p.inv, 22); sfx('dash'); break;
     case 'vortex': T().push({ ...base, kind: 'vortex', x: p.x + f * 30, y: p.y, vx: f * 2.6, life: 84, every: 12, onKill }); sfx('swing'); break;
     case 'bloom': hazard(p.x + f * 60, p.y, aff || 'poison', Math.max(1, dmg), { kind: 'cloud', life: 190, w: 76, every: 20 }); for (let k = 0; k < 14; k++) burst(aff || 'poison', p.x + f * 60 + rnd(-30, 30), p.y - rnd(4, 40), 1, 2); sfx('squelch'); break;
-    case 'souls': for (let k = 0; k < 3; k++) T().push({ ...base, kind: 'orbit', a: (k * Math.PI * 2) / 3, life: 480, cd: new Map(), onKill }); sfx('level'); break;
+    case 'souls': G.tfx = T().filter((o) => o.kind !== 'orbit'); for (let k = 0; k < 3; k++) T().push({ ...base, kind: 'orbit', a: (k * Math.PI * 2) / 3, life: 240, cd: new Map(), onKill }); sfx('level'); break;   // one choir at a time: a second casting renews it
     case 'muster': for (let k = 0; k < 4; k++) T().push({ ...base, kind: 'host', x: p.x - f * (18 + k * 16), y: p.y, vx: f * 5, f, at: k * 4, life: 70 + k * 4, hits: new Set(), onKill }); sfx('swingHeavy'); break;
     case 'iai': G.freeze = Math.max(G.freeze, 10); T().push({ ...base, kind: 'iai', x: p.x + f * 10, y, f, len: 300, life: 22, onKill }); sfx('swingHeavy'); break;
-    case 'whirl': T().push({ ...base, kind: 'whirl', life: 26, every: 8, onKill }); sfx('swingHeavy'); break;
+    case 'whirl': T().push({ ...base, kind: 'whirl', life: 26, every: 8, f0: p.face, onKill }); sfx('swingHeavy'); break;
     case 'volley': case 'split': break;   // ranged: loose() fires the fan (src/magic.js)
   }
+}
+// a colossal sword's blow on the floor: a short shock runs on from its point along the stone (no mana: it is the weight)
+export function colossalThud(p, w, atk) {
+  const f = p.face, x = p.x + f * (10 + w.reach * 0.95), fy = floorAt(x, p.y - 16, p.y + 16); if (fy === null) return;
+  T().push({ kind: 'quake', small: true, aff: w.aff || 'quake', dmg: Math.max(1, Math.round(atk * 0.3)), hits: new Set(), t: 0, x, y: fy, x0: x, vx: f * 4.2, life: 16, onKill: (z) => killed(z, w, p) });
 }
 // the angles the arms pack holds a weapon at, in the order of a turn (their index is the hero bake's ANGLES: ten pitches a quadrant)
 const RATIOS = [[1, 0], [4, 1], [3, 1], [2, 1], [3, 2], [1, 1], [2, 3], [1, 2], [1, 3], [1, 4]];
@@ -158,9 +170,9 @@ export function updateTechs() {
         if (o.t >= o.out) { const dx = p.x - o.x, dy = p.y - 36 - o.y, d = Math.hypot(dx, dy) || 1; o.vx += (dx / d) * 0.55; o.vy += (dy / d) * 0.55; const v = Math.hypot(o.vx, o.vy); if (v > 5.6) { o.vx *= 5.6 / v; o.vy *= 5.6 / v; } if (d < 14) { o.t = o.life; sfx('tick'); } } else o.vx *= 0.975;
         o.x += o.vx; o.y += o.vy; hitBox([o.x - 12, o.y - 12, 24, 24], o.dmg, o); if (o.aff && o.t % 3 === 0) burst(o.aff, o.x, o.y, 1, 6); break; }
       case 'cut': if (o.strike && o.t === o.at) { hitBox([o.f > 0 ? o.x - o.r : o.x - o.r, o.y - o.r, o.r * 2, o.r * 2], o.dmg, o); sfx('swing'); if (o.aff) burst(o.aff, o.x, o.y, 3, o.r * 0.6); } break;
-      case 'echo': if (o.t === o.at && o.z && !o.z.dead && o.z.hp > 0) { const b = foeBox(o.z); o.x = b[0] + b[2] / 2; o.y = b[1] + b[3] / 2; smite(o.z, o.dmg, p.x, o.z.y - 30, { cls: 'slash', soft: true, aff: o.aff, el: elOf(o.aff), col: RAMP(o.aff)[4] }); sfx('swing'); } break;
+      case 'echo': if (o.t === o.at && o.z && !o.z.dead && o.z.hp > 0) { const b = foeBox(o.z); o.x = b[0] + b[2] / 2; o.y = b[1] + b[3] / 2; smite(o.z, o.dmg, p.x, o.z.y - 30, { cls: 'slash', soft: true, echo: true, aff: o.aff, el: elOf(o.aff), col: RAMP(o.aff)[4] }); sfx('swing'); } break;
       case 'pillar': if (o.t === o.at + 3) { hitBox([o.x - 9, o.y - 64, 18, 64], o.dmg, o); G.shake = Math.max(G.shake, 2); } if (o.t > o.at && o.t < o.at + 16 && o.t % 2 === 0) burst(o.aff || 'burn', o.x + rnd(-6, 6), o.y - rnd(4, 60), 1, 0); break;
-      case 'quake': { const nx = o.x + o.vx, fy = floorAt(nx, o.y - 16, o.y + 16); if (fy === null || wallAt(nx, fy, 4, 16)) { o.t = o.life; break; } o.x = nx; o.y = fy; hitBox([o.x - 9, o.y - 24, 18, 24], o.dmg, { ...o, heavy: true }); if (o.t % 3 === 0) burst(o.aff || 'quake', o.x, o.y - 2, 1, 2); if (o.t % 4 === 0) spawnFx('dust', o.x, o.y, { front: false }); break; }
+      case 'quake': { const nx = o.x + o.vx, fy = floorAt(nx, o.y - 16, o.y + 16); if (fy === null || wallAt(nx, fy, 4, 16)) { o.t = o.life; break; } o.x = nx; o.y = fy; hitBox([o.x - 9, o.y - 24, 18, 24], o.dmg, { ...o, heavy: true }); if (o.t % 3 === 0) mote(o.x, o.y - 4, o.aff || 'quake', { sh: 'chip', vx: rnd(-1.2, 1.2) - o.vx * 0.15, vy: rnd(-3.6, -2), g: 0.22, life: irnd(14, 22) }); if (o.t % 4 === 0) spawnFx('dust', o.x, o.y, { front: false }); break; }
       case 'shard': o.x += o.vx; o.y += o.vy; if (solid(o.x, o.y)) { o.t = o.life; burst(o.aff || 'frost', o.x - o.vx, o.y, 4, 3); break; } if (hitBox([o.x - 4, o.y - 4, 8, 8], o.dmg, o)) { o.t = o.life; burst(o.aff || 'frost', o.x, o.y, 4, 3); } break;
       case 'link': if (o.t === o.at + 1 && o.z && !o.z.dead) { arc(o.x0, o.y0, o.x1, o.y1, o.aff, 10); smite(o.z, o.dmg, o.x0, o.z.y - 30, { cls: 'stab', soft: true, aff: o.aff, el: elOf(o.aff), chained: true, onKill: o.onKill }); burst(o.aff, o.x1, o.y1, 5, 4); } break;
       case 'nova': { const r = 8 + (o.t / o.life) * 92; for (const z of foes()) { if (o.hits.has(z)) continue; const b = foeBox(z), d = Math.hypot(b[0] + b[2] / 2 - o.x, b[1] + b[3] / 2 - o.y); if (d < r + Math.max(b[2], b[3]) / 2) smite(z, o.dmg, o.x, z.y - 30, { cls: 'heavy', heavy: true, soft: true, aff: o.aff, el: elOf(o.aff), hits: o.hits, onKill: o.onKill }); } break; }
@@ -176,7 +188,8 @@ export function updateTechs() {
         if (hitBox([o.x - 5, o.y - 5, 10, 10], o.dmg, { ...o, cls: 'stab' })) { o.t = o.life; burst(o.aff, o.x, o.y, 8, 4); } if (o.t % 3 === 0) mote(o.x, o.y, o.aff, { sh: 'wisp', vx: -o.vx * 0.2, vy: -o.vy * 0.2, life: 12 }); break; }
       case 'host': if (o.t < o.at) break; { const nx = o.x + o.vx; if (wallAt(nx, o.y, 6, 40) || floorAt(nx, o.y - 10, o.y + 10) === null) { o.t = o.life; break; } o.x = nx; hitBox([o.x - 10, o.y - 54, 20, 54], o.dmg, o); if (o.t % 3 === 0) burst(o.aff || 'radiance', o.x - o.f * 8, o.y - rnd(10, 50), 1, 0); } break;
       case 'iai': if (o.t === 2) { const x0 = o.f > 0 ? o.x : o.x - o.len, box = [x0, o.y - 16, o.len, 32]; for (const z of foes()) if (overlap(box, foeBox(z))) { smite(z, o.dmg, p.x, z.y - 30, { cls: 'slash', aff: o.aff, el: elOf(o.aff), onKill: o.onKill, col: '#ffd84a' }); burst(o.aff || 'gust', z.x, z.y - 30, 8, 8); } G.shake = Math.max(G.shake, 6); } break;
-      case 'whirl': if (o.t % o.every === 1) { o.hits.clear(); hitBox([p.x - 62, p.y - 58, 124, 58], o.dmg, o); sfx('swing'); } if (o.t % 2 === 0) burst(o.aff || 'gust', p.x + Math.cos(o.t * 0.5) * 50, p.y - 28 + Math.sin(o.t * 0.5) * 18, 1, 0); break;
+      case 'whirl': if (!o.back) { if (p.atk && o.t < o.life - 2) p.face = Math.floor(o.t / 4) & 1 ? -o.f0 : o.f0; else { p.face = o.f0; o.back = true; } }   // he turns round with the blade, and ends facing as he began
+        if (o.t % o.every === 1) { o.hits.clear(); hitBox([p.x - 62, p.y - 58, 124, 58], o.dmg, o); sfx('swing'); } if (o.t % 2 === 0) burst(o.aff || 'gust', p.x + Math.cos(o.t * 0.5) * 50, p.y - 28 + Math.sin(o.t * 0.5) * 18, 1, 0); break;
     }
   }
   G.tfx = L.filter((o) => o.t < o.life);
@@ -185,6 +198,12 @@ export const resetTechs = () => { G.tfx = []; };
 
 // ---------------------------------------------------------------- drawing
 const px = (ctx, c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+// a ring of sound or light: a band two pixels deep round an ellipse, broken into dashes of five (never loose dots)
+export function band(ctx, R, x, y, rx, ry, ph = 0, bright = true) {
+  const n = Math.max(12, Math.round(Math.PI * (rx + ry))), seen = new Set();
+  for (let i = 0; i < n; i++) { if (((i + Math.round(ph)) % 8 + 8) % 8 >= 5) continue; const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+    for (const [d, col] of [[0, bright ? R[4] : R[3]], [-1.2, R[2]]]) { const X = Math.round(x + c * (rx + d)), Y = Math.round(y + s * (ry + d)), key = X * 4096 + Y; if (seen.has(key)) continue; seen.add(key); px(ctx, col, X, Y); } }
+}
 // a crescent bowed toward `f` at (x, y): half height h, thickness at its belly th; its leading rim lit, its trailing edge dithered
 function crescent(ctx, R, x, y, h, th, f, ph = 0) {
   for (let dy = -h; dy <= h; dy++) { const k = 1 - (dy / h) * (dy / h), bow = k * th * 1.6, w = Math.max(1, Math.round(k * th));
@@ -205,9 +224,16 @@ export function drawTechs(ctx, cx, cy) {
       case 'pillar': if (o.t >= o.at) { const k = o.t - o.at, hgt = Math.min(64, k * 14) * (k > 16 ? (22 - k) / 6 : 1);
         for (let j = 0; j < hgt; j += 2) { const wob = Math.round(Math.sin((j + o.t * 3) * 0.35) * 2), w = 5 + (j < 8 ? 2 : 0) - Math.floor(j / 22); px(ctx, R[1], x - w + wob, y - j - 2, w * 2, 2); px(ctx, R[2], x - w + 2 + wob, y - j - 2, w * 2 - 4, 2); px(ctx, R[(j >> 1) % 3 === 0 ? 4 : 3], x - 1 + wob, y - j - 2, 2, 2); }
         if (k < 6) { px(ctx, R[3], x - 10, y - 2, 20, 2); px(ctx, R[4], x - 6, y - 3, 12, 1); } } break;
-      case 'quake': for (let s = -1; s <= 1; s++) { const hgt = 10 - Math.abs(s) * 4 + ((o.t + s) % 3), sx = x + s * 5; for (let j = 0; j < hgt; j++) { const w = Math.max(1, Math.round((hgt - j) / 3)); px(ctx, j < 2 ? R[1] : R[2], sx - w, y - j - 1, w * 2, 1); px(ctx, R[3], sx - w, y - j - 1, 1, 1); } px(ctx, R[4], sx, y - hgt, 1, 1); } break;
+      case 'quake': {   // the crack it leaves along the floor, then the rocks it heaves up at its head (lit from the upper left)
+        const x0 = (o.x0 ?? o.x) - cx, d = Math.sign(o.vx) || 1, JAG = [0, 1, 2, 1];
+        for (let xx = Math.round(Math.min(x0, x)); xx <= Math.max(x0, x); xx++) { const j = JAG[(xx >> 2) & 3]; px(ctx, '#140d1f', xx, y + 1 + j, 1, 2); if (o.t < o.life - 8) px(ctx, R[1], xx, y + j, 1, 1); }
+        const big = o.small ? 0.55 : 1;
+        for (let s = 0; s < 3; s++) { const hgt = Math.round((s === 0 ? 24 : s === 1 ? 15 : 9) * big * Math.min(1, (o.t + 2 - s) / 3)), sx = x - d * s * 7; if (hgt < 2) continue;
+          for (let j = 0; j < hgt; j++) { const w = Math.max(1, Math.round(((hgt - j) * 3) / 8)); px(ctx, R[2], sx - w, y - j - 1, w * 2, 1); px(ctx, j > hgt - 4 ? R[4] : R[3], sx - w, y - j - 1, 1, 1); px(ctx, R[1], sx + w - 1, y - j - 1, 1, 1); }
+          px(ctx, R[4], sx - 1, y - hgt, 2, 1); }
+        break; }
       case 'shard': { const v = Math.hypot(o.vx, o.vy) || 1, ux = o.vx / v, uy = o.vy / v; for (let s = -4; s <= 4; s++) { const wd = s > 2 ? 0 : s < -2 ? 0 : 1; px(ctx, s > 1 ? R[4] : R[3], x + ux * s, y + uy * s); if (wd) { px(ctx, R[2], x + ux * s - uy, y + uy * s + ux); px(ctx, R[1], x + ux * s + uy, y + uy * s - ux); } } break; }
-      case 'nova': { const r = 8 + (o.t / o.life) * 92; for (let k = 0; k < 64; k++) { const a = (k / 64) * Math.PI * 2, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r * 0.85; px(ctx, R[4], X, Y, 2, 2); px(ctx, R[2], X - Math.cos(a) * 3, Y - Math.sin(a) * 3, 2, 1); if ((k + o.t) & 1) px(ctx, R[1], X - Math.cos(a) * 6, Y - Math.sin(a) * 5, 1, 1); } break; }
+      case 'nova': { const r = 8 + (o.t / o.life) * 92; band(ctx, R, x, y, r, r * 0.85, o.t * 2, true); band(ctx, R, x, y, r + 1, r * 0.85 + 1, o.t * 2 + 4, false); if (r > 14) band(ctx, R, x, y, r - 7, (r - 7) * 0.85, -o.t * 2, false); break; }
       case 'blade': if (o.t >= o.at) { const fade = o.land > 4 && (o.t & 1); if (fade) break; px(ctx, R[1], x - 2, y - 22, 4, 16); px(ctx, R[3], x - 1, y - 22, 2, 16); px(ctx, R[4], x - 1, y - 22, 1, 14); px(ctx, R[4], x - 1, y - 6, 2, 3); px(ctx, R[2], x - 4, y - 24, 8, 2); px(ctx, R[1], x - 1, y - 30, 2, 6); px(ctx, R[3], x - 1, y - 32, 2, 2);
         if (!o.land) for (let j = 1; j < 4; j++) if ((o.t + j) & 1) px(ctx, R[2], x - 1, y - 32 - j * 5, 2, 3); } break;
       case 'drill': { const P = G.player, bx = P.x - cx + o.f * 18, by = P.y - 34 - cy; for (let s = 0; s < 36; s += 2) { const r = (36 - s) / 6, a = o.t * 0.9 + s * 0.5; px(ctx, s > 28 ? R[4] : R[3], bx + o.f * s, by + Math.sin(a) * r, 2, 1); px(ctx, R[1], bx + o.f * s, by - Math.sin(a) * r, 1, 1); } break; }
@@ -215,7 +241,7 @@ export function drawTechs(ctx, cx, cy) {
       case 'orbit': case 'soul': { px(ctx, R[1], x - 3, y - 2, 6, 5); px(ctx, R[3], x - 2, y - 3, 4, 6); px(ctx, R[4], x - 1, y - 2, 2, 2); px(ctx, '#140d1f', x - 1, y + 1, 1, 1); px(ctx, '#140d1f', x + 1, y + 1, 1, 1); break; }
       case 'host': if (o.t >= o.at) { const H = ART.atlases.hero, run = H && H.anims.run; if (!run) break; const fr = run.frames[Math.floor(o.t / 3) % run.frames.length], s = spectre(fr, o.f < 0, o.aff || 'radiance'); if (s && (o.t < o.life - 10 || (o.t & 1))) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); } break;
       case 'iai': { const w = Math.min(o.len, o.t * 120), x0 = o.f > 0 ? x : x - w; if (o.t < 14) { px(ctx, R[2], x0, y - 1, w, 3); px(ctx, R[4], x0, y, w, 1); } else if (o.t & 1) px(ctx, R[3], x0, y, w, 1); break; }
-      case 'whirl': { const P = G.player, X = P.x - cx, Y = P.y - 28 - cy; for (let k = 0; k < 18; k++) { const a = o.t * 0.5 + (k / 18) * Math.PI * 1.3, Xk = X + Math.cos(a) * 52, Yk = Y + Math.sin(a) * 20; px(ctx, k > 13 ? R[4] : k > 6 ? R[3] : R[1], Xk, Yk, 2, 2); } break; }
+      case 'whirl': { const P = G.player, X = P.x - cx, Y = P.y - 28 - cy; band(ctx, R, X, Y, 52, 20, o.t * 4, true); band(ctx, R, X, Y - 6, 40, 14, -o.t * 4, false); break; }
     }
   }
 }

@@ -107,38 +107,40 @@ function drawHazard(ctx, h, cx, cy) {
 
 // ---------------------------------------------------------------- applying
 const LORD = (e) => !!e.boss;
-// pow: the damage of the blow that carried it; o.heavy: a heavy blow builds harder; o.from: where it came from (x)
+// pow: the damage of the blow that carried it; o.heavy: a heavy blow builds harder; o.from: where it came from (x);
+// o.share: the blow against his own attack (a gauge fills by the weight of the blow, not the count of them); o.light: a tick,
+// an echo or a pool's bite: it keeps an affliction alive but builds no gauge, leaps no arc and siphons nothing; o.hand: his own blow
 export function afflict(e, aff, pow, o = {}) {
   if (!aff || !alive(e)) return;
-  const a = AF(e), b = boxOf(e), mx = b[0] + b[2] / 2, my = b[1] + b[3] / 2, k = o.heavy ? 1.5 : 1, p = Math.max(1, pow);
+  const a = AF(e), b = boxOf(e), mx = b[0] + b[2] / 2, my = b[1] + b[3] / 2, p = Math.max(1, pow), k = o.light ? 0 : (o.heavy ? 1.5 : 1) * clamp(o.share ?? 1, 0.15, 1.2);
   switch (aff) {
     case 'burn': a.burn = { t: 150, dmg: Math.max(1, Math.round(p * 0.12)), n: (a.burn && a.burn.n) || 0 }; burst('burn', mx, my, 5, 6); break;
     case 'frost':
-      if (a.frozen) break; a.chill = Math.min(LORD(e) ? 99 : 100, (a.chill || 0) + 34 * k); e.slow = Math.max(e.slow || 0, 50); burst('frost', mx, my, 4, 8);
+      if (a.frozen) break; a.chill = Math.min(LORD(e) ? 99 : 100, (a.chill || 0) + 34 * k); e.slow = Math.max(e.slow || 0, LORD(e) ? 24 : 50); burst('frost', mx, my, 4, 8);
       if (a.chill >= 100) { a.frozen = 130; a.chill = 0; e.vx = 0; sfx('clang'); burst('frost', mx, my, 10, 12); }
       break;
     case 'shock': {
-      if (!LORD(e)) e.stun = Math.max(e.stun || 0, 10); a.zap = 20; burst('shock', mx, my, 6, 6);
-      if (o.chained) break;
+      if (!LORD(e) && !o.light) e.stun = Math.max(e.stun || 0, 10); a.zap = 20; burst('shock', mx, my, 6, 6);
+      if (o.chained || o.light) break;
       let n = 0; for (const z of G.enemies) { if (n >= 2 || z === e || !alive(z)) continue; const zb = boxOf(z), zx = zb[0] + zb[2] / 2, zy = zb[1] + zb[3] / 2; if (Math.hypot(zx - mx, zy - my) > 110) continue;
         arc(mx, my, zx, zy); n++; hurt(z, Math.max(1, Math.round(p * 0.45)), mx, zy - 30, { soft: true, quiet: true, col: RAMP.shock[3], aff: 'shock', chained: true }); }
       if (n) sfx('tick');
       break; }
     case 'radiance': (a.flares || (a.flares = [])).push({ t: 8, dmg: Math.max(1, Math.round(p * (isUndead(e) ? 0.6 : 0.3))) }); burst('radiance', mx, my, 4, 6); break;
     case 'curse': a.curse = 300; burst('curse', mx, b[1] - 6, 4, 6); break;
-    case 'bleed': if (a.burst > 0) break; a.blood = (a.blood || 0) + 28 * k; burst('bleed', mx, my, 3, 6);
-      if (a.blood >= 100) { a.blood = 0; a.burst = 40; const d = Math.max(1, Math.round(p * 1.1 + (e.hpMax || e.hp || 0) * (LORD(e) ? 0.02 : 0.08)));
+    case 'bleed': if (a.burst > 0 || !k) break; a.blood = (a.blood || 0) + 28 * k; burst('bleed', mx, my, 3, 6);
+      if (a.blood >= 100) { a.blood = 0; a.burst = 40; const d = Math.max(1, Math.round(LORD(e) ? p * 2 : p * 1.1 + (e.hpMax || e.hp || 0) * 0.08));   // a lord bleeds by the blow, never by a share of the life his fight is tuned on
         for (const s of [-1, 1]) jet(mx, my, s * 0.55, -0.84, 4.6, 18); blood(mx, my, 24, 0, 1.4); hurt(e, d, mx, my - 30, { soft: true, quiet: true, col: RAMP.bleed[4], big: true }); G.shake = Math.max(G.shake, 4); sfx('squelch'); }
       break;
     case 'gust': if (!LORD(e)) e.vx = Math.sign(e.x - (o.from ?? G.player.x) || 1) * 4.2; for (let i = 0; i < 6; i++) mote(mx + rnd(-6, 6), my + rnd(-10, 10), 'gust', { sh: 'wisp', vx: Math.sign(e.x - (o.from ?? G.player.x) || 1) * rnd(1.2, 2.6), vy: rnd(-0.6, 0.2), life: irnd(10, 16), drag: 0.9 }); break;
     case 'quake': if (!LORD(e) && Math.random() < 0.35 * k) e.stun = Math.max(e.stun || 0, 22); burst('quake', mx, e.y - 2, 6, 6); G.shake = Math.max(G.shake, 2); spawnFx('dust', e.x, e.y, { front: false }); break;
-    case 'poison': a.poison = { t: 300, n: Math.min(5, ((a.poison && a.poison.n) || 0) + 1), dmg: Math.max(1, Math.round(p * 0.05)), next: (a.poison && a.poison.next) || 30 }; burst('poison', mx, my, 4, 6); break;
+    case 'poison': a.poison = { t: 300, n: Math.min(5, ((a.poison && a.poison.n) || 0) + (o.light ? 0 : 1)) || 1, dmg: Math.max(1, Math.round(p * 0.05)), next: (a.poison && a.poison.next) || 30 }; burst('poison', mx, my, 4, 6); break;
     case 'acid': a.acid = { t: 240, dmg: Math.max(1, Math.round(p * 0.06)), next: (a.acid && a.acid.next) || 24 }; burst('acid', mx, b[1] + 6, 5, 6); break;
     case 'stone':
-      if (a.stoned) break; a.grey = Math.min(LORD(e) ? 99 : 100, (a.grey || 0) + 26 * k); e.slow = Math.max(e.slow || 0, 60); burst('stone', mx, my, 3, 8);
+      if (a.stoned) break; a.grey = Math.min(LORD(e) ? 99 : 100, (a.grey || 0) + 26 * k); e.slow = Math.max(e.slow || 0, LORD(e) ? 24 : 60); burst('stone', mx, my, 3, 8);
       if (a.grey >= 100) { a.stoned = 170; a.grey = 0; e.vx = 0; sfx('thud'); burst('stone', mx, my, 10, 12); }
       break;
-    case 'void': { const s = G.save, m = Math.max(1, Math.round(p * 0.08)); if (s.mp < s.mpMax) { s.mp = Math.min(s.mpMax, s.mp + m); number(G.player.x, G.player.y - 66, '+' + m, RAMP.void[4]); }
+    case 'void': { if (!o.hand || (a.siphon || 0) > G.tick) break; a.siphon = G.tick + 60; const s = G.save, m = clamp(Math.round(p * 0.04), 1, 3); if (s.mp < s.mpMax) { s.mp = Math.min(s.mpMax, s.mp + m); number(G.player.x, G.player.y - 66, '+' + m, RAMP.void[4]); }
       for (let i = 0; i < 5; i++) (G.streams || (G.streams = [])).push({ x: mx + rnd(-6, 6), y: my + rnd(-8, 8), t: 0, life: irnd(24, 40), aff: 'void' }); break; }
   }
 }
@@ -212,7 +214,7 @@ export function drawAfflict(ctx, cx, cy) {
       const R = RAMP.curse, sx = x0 + Math.round(b[2] / 2) - 3, sy = y0 - 12 + Math.round(Math.sin(G.tick * 0.1) * 1.5), ph = (G.tick >> 3) % 3;
       SIGIL.forEach((row, j) => { for (let i = 0; i < 6; i++) if (row[i] === '#') { ctx.fillStyle = (i + j + ph) % 3 === 0 ? R[4] : R[2]; ctx.fillRect(sx + i, sy + j, 1, 1); } });
     }
-    const gauge = a.chill > 0 && !a.frozen ? ['frost', a.chill] : a.grey > 0 && !a.stoned ? ['stone', a.grey] : a.blood > 0 ? ['bleed', a.blood] : null;
+    const gauge = LORD(e) ? null : a.chill > 0 && !a.frozen ? ['frost', a.chill] : a.grey > 0 && !a.stoned ? ['stone', a.grey] : a.blood > 0 ? ['bleed', a.blood] : null;
     if (gauge && gauge[1] > 8) {   // how near it is to freezing, turning to stone or bursting: a short bar under its feet
       const R = RAMP[gauge[0]], w = 16, gx = x0 + Math.round(b[2] / 2) - 8, gy = y0 + b[3] + 3, f = Math.round((w * gauge[1]) / 100);
       ctx.fillStyle = '#140d1f'; ctx.fillRect(gx - 1, gy - 1, w + 2, 4); ctx.fillStyle = R[1]; ctx.fillRect(gx, gy, w, 2); ctx.fillStyle = R[gauge[1] > 75 && (G.tick & 4) ? 4 : 3]; ctx.fillRect(gx, gy, f, 2);

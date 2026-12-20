@@ -14,14 +14,14 @@ import { Frame, add } from '../rig.mjs';
 import { HERO, INK } from '../palette.mjs';
 import { ANGLES, WEAPONS as ROAD, attackFrames, lashCells, lashStreak, boxOf, TR, HEADED } from '../hero.mjs';
 import { WEAPONS, TYPE_IDS, iconKey } from '../../../src/arms.js';
-import { drawArm, lashLine, flyFrame, flyCount, flyBox, bowShape, shotShape } from '../arms_parts.mjs';
+import { drawArm, coil, lashLine, flyFrame, flyCount, flyBox, bowShape, shotShape } from '../arms_parts.mjs';
 
 const STANCES = ['stand', 'crouch', 'air'];
 // the knuckles of the sword hand laid over the grip (as the hero's own weapons have them)
 function glove(L, h, u, n) { const G = HERO.glove; for (const [s, c] of [[1.3, G[3]], [0.3, G[3]], [-0.7, G[2]], [-1.7, G[1]]]) L.px(...add(add(h, n, s), u, 0.2), c); L.px(...add(add(h, n, 0.4), u, 1.2), G[2]); L.px(...add(add(h, n, 0.4), u, -0.9), G[2]); }
 export function weaponFrame(id, ai, o = {}) {
   const w = WEAPONS[id], F = new Frame(176, 176, 88, 88), u = ANGLES[ai].u, n = [u[1], -u[0]], h = [F.ox + 0.5, F.oy + 0.5], k = o.k || 1;
-  F.part((L) => { if (w.legacy && ROAD[id]) ROAD[id].draw(L, h, u, n, k); else drawArm(L, w, h, u, n, k, o.q || 1); if (o.gloved !== false && w.type !== 'fist') glove(L, h, u, n); });
+  F.part((L) => { if (w.legacy && ROAD[id]) ROAD[id].draw(L, h, u, n, k); else drawArm(L, w, h, u, n, k, o.q || 1); if (o.coil && !w.legacy) coil(L, w, h, u, n, k); if (o.gloved !== false && w.type !== 'fist') glove(L, h, u, n); });
   F.finish({ selout: false });
   return F;
 }
@@ -29,9 +29,11 @@ export function weaponFrame(id, ai, o = {}) {
 export function iconImg(id, cell = 18) {
   const w = WEAPONS[id], ai = w.type === 'bow' || w.type === 'crossbow' || w.type === 'pistol' ? 4 : 5;
   let k = 1, F = null;
-  for (let pass = 0; pass < 4; pass++) {
-    const q = Math.min(1, 0.5 + k * 0.62); F = weaponFrame(id, ai, { k, q, gloved: false }); const b = F.img.bounds();
-    if (b.w <= cell && b.h <= cell) break; k *= Math.min(cell / b.w, cell / b.h) * (pass ? 0.94 : 0.98);
+  const coiled = w.cls === 'whip';   // a whip's icon shows its lash coiled by the handle, not the handle alone
+  for (let pass = 0; pass < 5; pass++) {
+    const q = Math.min(1, 0.5 + k * 0.62); F = weaponFrame(id, ai, { k, q, gloved: false, coil: coiled }); const b = F.img.bounds();
+    if (b.w <= cell && b.h <= cell) { if (pass || w.legacy || Math.max(b.w, b.h) >= cell - 5) break; k = Math.min(1.7, k * (cell - 2) / Math.max(b.w, b.h)); continue; }   // a small one (a fist, a knife) is drawn larger, to fill its cell
+    k *= Math.min(cell / b.w, cell / b.h) * (pass ? 0.94 : 0.98);
   }
   const b = F.img.bounds(), img = new Img(cell, cell); img.blit(F.img.crop(b.x, b.y, b.w, b.h), Math.floor((cell - b.w) / 2), Math.floor((cell - b.h) / 2));
   return img;
@@ -40,6 +42,7 @@ export function iconImg(id, cell = 18) {
 function anglesFor(w, AF) {
   const b = w.reach > 45 ? 2 : w.reach > 34 ? 1 : 0, set = new Set(), of = (f) => (HEADED.has(w.type) && f.angH !== undefined ? f.angH : f.ang[b]);   // a great axe or hammer is held clear of the floor by its head
   for (const st of STANCES) for (const f of AF[`${w.anim}_${st}`] || []) if (of(f) >= 0) set.add(of(f));
+  if (w.tech === 'hurl') for (let ai = 0; ai < 40; ai += 5) set.add(ai);   // the Gyre art throws it end over end: eight angles evenly round, so the turn never hitches
   return [...set].sort((a, b) => a - b);
 }
 // everything one weapon puts in its pack
