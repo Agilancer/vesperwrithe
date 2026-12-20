@@ -163,8 +163,7 @@ const ROOM = {
     K.foe('ironhalberd', 46, 23);
   },
   // The Quartermaster's Stores: under the yard's flap. A stores loft on its posts and the ladder off it, a loading ramp
-  // down from the loft, the powder cellar's trap at the far end under a low vault. A captain of the Iron Ward counts the kit; a ward burns on
-  // his tally lights.
+  // down from the loft, the powder cellar's trap at the far end under a low vault. A captain of the Iron Ward counts the kit.
   barracks_b(r, K) {
     B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_rubble_through'); K.air(1, 2, 78, 22).solid(47, 2, 78, 9).solid(12, 14, 34, 14).down(35, 14, 9); ladder(K, 20, 14); trap(r, 46, 'bkp_well_curb');
     back(K, 'bk_guard_planks', 'par_store_hatch', undefined, 80);
@@ -172,7 +171,7 @@ const ROOM = {
     K.candles(23, 3, 24, 52, 70, 77); K.candles(14, 14, 32);
     K.foe('knellwarden', 27, 14);
     K.foe('knightcaptain', 62, 23);
-    r.scen = { type: 'snuff', title: 'THE TALLY LIGHTS', text: 'A WARD BURNS ON THE QUARTERMASTER\'S TALLY LIGHTS. PUT OUT EVERY ONE.', pool: ['redspear', 'redsword'], points: [P(8, 23), P(58, 23), P(74, 23)], max: 3, every: 110 };
+    // (quiet: the curfew ambush is on the yard next door, and two sealed rooms never stand side by side)
   },
   // The Powder Cellar: between the stores and Varkoth's strongroom. A platform under the stores' trap, shut off by a
   // grille that wants his seal; kegs up to it from the strongroom's side.

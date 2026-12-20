@@ -81,6 +81,14 @@ export const F = {
   dx: (e) => G.player.x - e.x, dy: (e) => G.player.y - e.y,
   dist: (e) => Math.hypot(G.player.x - e.x, G.player.y - e.y),
   face: (e) => { const d = G.player.x - e.x; if (Math.abs(d) > 2) e.face = Math.sign(d); },
+  // does it know he is there: near and roughly level, or on his screen; forgotten when he is far gone. Every family's
+  // wake test is this one, so a foe called up by a scenario (e.scen) is awake from its first tick and stays so while he lives
+  aware(e) {
+    if (G.player.dead) return (e.aw = false);
+    if (e.scen) return (e.aw = true);
+    const d = F.dist(e); if (e.aw) { if (d > 460) e.aw = false; return e.aw; }
+    if ((d < 240 && Math.abs(F.dy(e)) < 110) || F.seen(e, -24)) e.aw = true; return e.aw;
+  },
   seen: (e, m = 0) => e.x > G.cam.x - m && e.x < G.cam.x + G.ww + m && e.y > G.cam.y - m && e.y - (e.fam ? fst(e).h : 40) < G.cam.y + G.wh + m,
   // animation: set (restarts only when it changes), the frame index, finished?
   anim: (e, name, restart = false) => { if (e.anim !== name || restart) { e.anim = name; e.at = 0; } },

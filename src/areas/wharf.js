@@ -67,7 +67,7 @@ const ROOM = {
     K.foe('knifeman', 27, 23);
     r.scen = { type: 'ward', title: 'THE WRECKERS', text: 'THE WRECKERS WANT THE RIVER DARK. KEEP THEM OFF THE TAR BEACON.', note: 'KEEP THE BEACON LIT', won: 'THE BEACON BURNS', lost: 'THE BEACON IS OUT',
       keep: { x: P(74, 23)[0], y: 23 * TILE, ref: 'extras/ex_tar_barrel_beacon', hp: 14, light: 116, flame: 14, reach: 28 },   // at the foot of the beacon tower
-      waves: [[at('knifeman', 96, 23), at('knifeman', 30, 23)], [at('knifeman', 92, 23), at('knifeman', 34, 23), at('knifeman', 100, 23)], [at('bruiser', 94, 23, { elite: true }), at('knifeman', 28, 23)]] };   // from both ends of the quay, the last the smallest
+      waves: [[at('knifeman', 96, 23), at('knifeman', 30, 23)], [at('knifeman', 92, 23), at('knifeman', 34, 23), at('knifeman', 100, 23)], [at('bruiser', 94, 23), at('knifeman', 28, 23), at('knifeman', 100, 23)]] };   // from both ends of the quay; the last a bruiser (no elite: the beacon takes fourteen blows) and two knives
   },
   // The Sluice Stair: quiet. The foot of the Drowned Row's well; the lock's hatch to the Tanners' Steps in its floor,
   // the font west, the silt under the great wheel east.

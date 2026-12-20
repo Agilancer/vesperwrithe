@@ -42,14 +42,14 @@
 // Stair of the Barracks (barracks_d), kindle the Pyre House of the Bone Yards (boneyards_c), toll the Campanile of the
 // Cloister (cloister_e), ward the Fish Quay of the Drowned Wharf (wharf_2), nests the Rat Run of the Undercroft
 // (undercroft_n), sigils the Celestial Stacks (stacks_23), flight the Pigeon Lofts of the Rookeries (rookeries_8).
-// A room's record (save.scen[id]): 1 won (true in older saves), 2 lost (the ward: it waits for him to light it again).
+// A room's record (save.scen[id]): 1 won (true in older saves), 2 lost before it was ever won, 3 lost after (the ward: it stands dark until he lights it again; only a 2 still pays its prize).
 // A generated room with no scenario of its own may be given a seeded ambush (autoScen): about one room in seven.
 import { G, irnd, rnd, overlap, storeSave } from './state.js';
 import { TILE, T } from './rooms.js';
 import { roomLv, rng, hashStr, AREA, CW } from './castle.js';
 import { floorAt, solid, wallAt } from './world.js';
 import { spawnAt, zst, clearFoe } from './enemies.js';
-import { KINDS, kindsFor, box as foeBox, topOf } from './foes.js';
+import { KINDS, kindsFor, box as foeBox, topOf, F } from './foes.js';
 import { spawnFx, debris, motes } from './fx.js';
 import { sfx } from './audio.js';
 import { attackBox } from './player.js';
@@ -186,7 +186,7 @@ function setObjs(d, live, rec) {
   const put = (o) => { L.push(o); if (o.ref) kitPic(o.ref, theme); if (o.broke) kitPic(o.broke, theme); return o; };   // the pictures start to load now
   if (d.type === 'kindle') for (const f of fires()) { f.cold = live; f.heat = 0; }
   if (d.type === 'toll') for (const b of d.bells || []) put({ k: 'bell', x: b.x, y: b.y, top: !!b.top, ref: b.ref || d.ref, rung: false, t: 999 });
-  if (d.type === 'ward' && d.keep) { const k = put({ k: 'keep', ...d.keep, max: d.keep.hp || 12, t: 0, out: !live && rec === 2 }); if (k.light) G.lights.push({ x: k.x, cy: k.y - k.light, big: true, ent: k }); }
+  if (d.type === 'ward' && d.keep) { const k = put({ k: 'keep', ...d.keep, max: d.keep.hp || 12, t: 0, out: !live && (rec === 2 || rec === 3) }); if (k.light) G.lights.push({ x: k.x, cy: k.y - k.light, big: true, ent: k }); }
   if (d.type === 'nests') for (const [x, y] of d.nests || []) put({ k: 'nest', x, y, ref: d.ref, broke: d.broke, hp: d.hp || 4, max: d.hp || 4, broken: !live && !!rec, t: 0, kids: [] });
   if (d.type === 'sigils' && live) for (const [x, y] of d.stones || []) put({ k: 'stone', x, y, ref: d.ref, hp: d.hp || 3, max: d.hp || 3, t: irnd(0, 60) });
   G.sobj = L;
@@ -216,9 +216,12 @@ function foeTop(e) {   // the head of what is painted (a crest, a plume, a cresc
   if (e.markT !== G.tick) { e.markH = e.markH === undefined ? h : e.markH + Math.max(-2, Math.min(2, h - e.markH)); e.markT = G.tick; }
   return e.y - e.markH;
 }
-const foeMark = (e, o = {}) => { const top = foeTop(e); return { x: e.x, y: (top + e.y) / 2, top: top - 3, k: 'kill', main: !!o.main, on: !!o.on }; };
+const foeMark = (e, o = {}) => { const top = foeTop(e), bx = e.fam ? foeBox(e) : [e.x - 8, top, 16, e.y - top]; return { x: e.x, y: (top + e.y) / 2, top: top - 3, bx, k: o.k || 'kill', main: !!o.main, on: !!o.on }; };
+// not yet out (climbing from the earth, or gone to mist): no mark hangs over the place it will be
+const unseen = (e) => (e.state === 'rise' && (e.harmless || !e.fam)) || e.state === 'vanish';
 // every foe of it still standing (on: those that keep coming are marked only in sight)
-const foeMarks = (S, on = null) => S.foes.filter((e) => !gone(e) && !e.marked).map((e) => foeMark(e, { on: on === true || (on === null ? false : !!(e.trickle || e.kid)) }));
+// (k 'minor': the escort of the one that matters, a small dark barb in sight and nothing off it)
+const foeMarks = (S, on = null, k = 'kill') => S.foes.filter((e) => !gone(e) && !e.marked && !unseen(e)).map((e) => foeMark(e, { k, on: on === true || (on === null ? false : !!(e.trickle || e.kid)) }));
 const objMark = (o, main = false) => { const b = objBox(o); let top = b[1] - 3; if (o.k === 'keep' && G.scen && G.scen.keep === o) top = b[1] - 11; else if (o.k === 'nest' && o.hp < o.max) top = b[1] - 9; return { x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, top, k: 'do', main }; };
 const BRAZIER_H = 30, CANDLE_H = 38;   // the props' heights (assets/art.json: the brazier, the candlestand and its flame)
 const fireMark = (f) => ({ x: f.x, y: f.y - 15, top: f.heat > 0 ? f.y - 43 : f.y - BRAZIER_H - 3, k: 'do' });
@@ -262,15 +265,15 @@ const KIND = {
       if (!S.waver) trickle(S, d, lv, d.points, { max: (d.max || 3) + 1 });
       G.note = { text: d.note || 'CUT DOWN THE MARKED ONE', bar: [m.hp, m.hpMax], barK: 'kill' };
     },
-    marks: (S) => [...(S.mark && !gone(S.mark) ? [foeMark(S.mark, { main: true })] : []), ...foeMarks(S, true)],
+    marks: (S) => [...(S.mark && !gone(S.mark) ? [foeMark(S.mark, { main: true })] : []), ...foeMarks(S, true, 'minor')],   // the hunted man stands out of his escort
   },
   kindle: {
     start(S) { S.n = fires().length; S.hp = G.save.hp; S.next = S.t + 50; },
     tick(S, d, lv) {
       const p = G.player, s = G.save, cold = fires().filter((f) => f.cold), hit = s.hp < S.hp || p.state === 'hurt';
-      S.hp = s.hp;
+      S.hp = s.hp; valve(S);   // (one that cannot reach him, stood by a cold brazier, would smother it for good)
       const at = p.onGround && !p.atk && !p.dead && !hit ? cold.find((f) => Math.abs(f.x - p.x) < 22 && Math.abs(f.y - p.y) < 10) : null;
-      const near = at && S.foes.some((e) => !gone(e) && Math.abs(e.x - at.x) < SMOTHER && Math.abs(e.y - at.y) < 64);
+      const near = at && S.foes.some((e) => !gone(e) && Math.abs(e.x - at.x) < SMOTHER && Math.abs(e.y - p.y) < 24 && e.ground !== false && !(e.stun > 0) && !(e.reel > 0) && e.state !== 'hurt' && e.state !== 'rise');   // only one on his own footing and able to strike smothers it
       const hold = !!at && rawHeld('up') && !near;
       if (hit && S.at) { S.at.heat = 0; spawnFx('dust', S.at.x, S.at.y - 26); }   // a blow knocks the tinder out of his hands
       for (const f of cold) if (f !== at || !hold) f.heat = Math.max(0, (f.heat || 0) - 1);
@@ -340,7 +343,7 @@ const KIND = {
       }
       G.note = { text: d.note || 'BREAK THE NESTS', do: whole.length };   // (what they breed is not the goal: no count of it)
     },
-    marks: (S) => [...objs('nest').filter((n) => !n.broken).map((n) => objMark(n)), ...(S.last && !gone(S.last) ? [foeMark(S.last, { main: true })] : []), ...foeMarks(S, true)],
+    marks: (S) => [...objs('nest').filter((n) => !n.broken).map((n) => objMark(n)), ...(S.last && !gone(S.last) ? [foeMark(S.last, { main: true })] : [])],   // the casks and their king; the brood is only in the way
   },
   sigils: {
     start(S, d) { S.next = S.t + (d.every || 140); },
@@ -354,7 +357,7 @@ const KIND = {
       if (m.warded) { m.warded = false; sfx('orbBurst'); G.shake = Math.max(G.shake, 5); spawnFx('burst_big', m.x, m.y - 30); motes(m.x, m.y - 10, 18, ['#c995ff', '#9a57d8', '#c2e2ff']); }   // the ward falls with the last stone
       G.note = { text: d.killNote || 'CUT DOWN THE MARKED ONE', bar: [m.hp, m.hpMax], barK: 'kill' };
     },
-    marks: (S) => { const up = objs('stone').filter((s) => !s.broken); return [...up.map((s) => objMark(s)), ...(!up.length && S.mark && !gone(S.mark) ? [foeMark(S.mark, { main: true })] : []), ...foeMarks(S, true)]; },
+    marks: (S) => { const up = objs('stone').filter((s) => !s.broken); return [...up.map((s) => objMark(s)), ...(!up.length && S.mark && !gone(S.mark) ? [foeMark(S.mark, { main: true })] : []), ...foeMarks(S, true, up.length ? 'kill' : 'minor')]; },
   },
   flight: {
     start(S, d) {   // the far place: the one farthest from where he came in; its door stands gold and open until the bell
@@ -434,6 +437,8 @@ export function updateScenario() {
     S.glow = Math.min(1, S.glow + 0.05);
     if (p.dead) { root(false); return; }
     for (const e of G.enemies) if (!e.scen && !e.slot && !e.placed && !e.boss && !gone(e)) adopt(S, e);
+    // out of his sight a far one closes at a run (it is awake from its first tick: F.aware); nothing crosses a great hall at a walk
+    for (const e of S.foes) if (e.fam && !gone(e) && e.ground && (e.state === 'walk' || e.anim === 'walk' || e.anim === 'run') && !e.mv && Math.abs(p.x - e.x) > 320 && Math.sign(p.x - e.x) === e.face && !F.seen(e, 48)) F.navStep(e, e.face * 1.5);
     K.tick(S, d, lv);
     return;
   }
@@ -442,12 +447,12 @@ export function updateScenario() {
 }
 // between scenarios: a thing that was kept and lost stands dark, and he may light it again himself (the keeping begins again)
 function rest() {
-  const r = G.room, d = r && r.scen, p = G.player; if (!d || d.type !== 'ward' || !p || p.dead || G.cut || G.boss || (G.save.scen || {})[r.id] !== 2) return;
+  const r = G.room, d = r && r.scen, p = G.player; if (!d || d.type !== 'ward' || !p || p.dead || G.cut || G.boss) return; const rec = (G.save.scen || {})[r.id]; if (rec !== 2 && rec !== 3) return;
   const k = objs('keep')[0]; if (!k || !k.out || !p.onGround || p.atk || Math.abs(p.x - k.x) > 26 || Math.abs(p.y - k.y) > 12) return;
   G.prompt = { x: k.x, y: Math.min(k.y - 30, objBox(k)[1] + 35), text: '↑ LIGHT IT' };
   if (!pressed.up) return;
   k.out = false; k.hp = k.max; spawnFx('burst_big', k.x, objBox(k)[1] + 8); motes(k.x, objBox(k)[1] + 6, 12, ['#f7d868', '#ee7a55', '#fff6c4']); sfx('cast');
-  spring(begin(d, true));
+  const S = begin(d, rec === 2); S.relit = rec === 3; spring(S);   // lost before it was ever won: its prize still waits; lost on a later keeping (3): coin only, so losing on purpose pays nothing
 }
 // done: the ways open. late: the hour was struck first (toll, flight): the prize still comes, the hour's draught does not
 function finish(S, late = false) {
@@ -468,13 +473,13 @@ function reward(S, late) {
   let given = false;
   if (S.first) { const t = tierAt(roomLv(G.room)), id = pickTiered(t - 1, t + 2); given = !!(id && grant(id)); if (!given) { vial(); given = true; } }
   if (d.time && !late) vial();   // the hour kept
-  else if (!given && Math.random() < 0.5) vial();
+  else if (!given && !S.relit && Math.random() < 0.5) vial();
 }
 // it went wrong (the thing kept was lost): the doors open on nothing, the raiders slip away, and the thing stands dark
 // with its prize until he lights it again
 function lose(S, text) {
   root(false); S.phase = 'done'; S.t = 0; setLock(false); G.note = null; if (S.goal) S.goal.dead = true; for (const e of S.foes) e.goal = null;
-  cull(S); G.save.scen[G.roomId] = 2;
+  cull(S); G.save.scen[G.roomId] = S.first ? 2 : 3;   // 2: lost before it was won (its prize still waits), 3: lost after
   G.banner = { text, sub: S.def.lostSub || 'LIGHT IT AGAIN WHEN YOU ARE READY.', t: 0 }; sfx('deny'); storeSave();
 }
 // a death or a way out by other means: the room lets go
@@ -552,7 +557,7 @@ export function drawScenario(ctx, cx, cy) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const d = vert ? Math.abs(i - (w - 1) / 2) / (w / 2) : Math.abs(j - (h - 1) / 2) / (h / 2), k = d < 0.25 ? 3 : d < 0.5 ? 2 : d < 0.8 ? 1 : 0, on = k >= 4 - lvl && (k > 1 || ((i + j + fl) & 1) === 0);
       if (on) { ctx.fillStyle = ramp[k]; ctx.fillRect(x + i, y + j, 1, 1); } }
   };
-  const way = S.phase === 'run' && S.goal && S.goal.door, GO = [GOLD[1], GOLD[2], GOLD[3], GOLD[4]];
+  const way = S.goal && S.goal.door, GO = [GOLD[1], GOLD[2], GOLD[3], GOLD[4]];
   for (const d of r.doors) { const west = d.x + d.w / 2 < G.rw / 2; bar(west ? d.x + d.w - 3 : d.x - 4, d.y, 7, d.h, true, d === way ? GO : RED); }
   for (const h of hatches(r)) bar(h.x0 * TILE, h.n ? 26 : h.y0 * TILE + 2, 6 * TILE, 7, false);
 }
