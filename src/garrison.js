@@ -5,6 +5,7 @@
 // floor, the things that hang under a vault. Nothing is stood, flown or hung in the safe pocket of a doorway or a hatch
 // (a floor hatch he comes up through has a doorway's, along its whole mouth, and the bowmen are kept off its line)
 // (nor at the foot or on a landing of the stair that climbs to a hatch), by a font, a wayring, a townsman or a machine,
+// in a box the design keeps calm, or, for a flier or a fast foe, within POCKET_FAST of any way in, whatever the room,
 // on a chest, in water, on top of a foe the design placed, or close about a big one it named. Seeded by the room's
 // id: the same garrison every visit, in the game, the checkers and the room editor alike (it is part of what the room's
 // code builds, so an edit made in the editor lies over it like any other list).
@@ -79,6 +80,13 @@ export function garrison(r) {
     for (let i = 1; i < n; i++) if (at(Math.floor(sx + ((tx - sx) * i) / n), Math.floor(sy + ((ty - sy) * i) / n)) === T.SOLID) return false; return true; });
   const traps = [];   // a trap flush in a floor inside the room: he comes up or down through it
   for (let y = 4; y < H - 2; y++) for (let x = 1; x < W - 1; x++) if (at(x, y) === T.PLAT && at(x - 1, y) === T.SOLID) { let b = x; while (at(b + 1, y) === T.PLAT) b++; if (at(b + 1, y) === T.SOLID && b - x < 9) traps.push([(x + b) / 2, y]); x = b; }
+  // every way in, [x0, x1, row]: a doorway's floor, a hatch's mouth, a trap in a floor. A flier or a fast foe is never
+  // stood, flown or hung within POCKET_FAST of one, along the floor or straight through the air: it is on him in half a
+  // second. (Only a slow walker may close in on a doorway when a room runs out of floor.)
+  const ways = [...doors.map(([x, y]) => [x, x, y]), ...hatches.map(([hx, dir]) => [hx - 2.5, hx + 2.5, dir === 'N' ? 1 : H - 2]), ...traps.map(([x, y]) => [x, x, y])];
+  const wayNear = (x, y) => ways.some(([a, b, wy]) => { const dx = Math.max(a - x, x - b, 0), dy = y - wy; return (dx < POCKET_FAST && Math.abs(dy) <= POCKET_UP) || Math.hypot(dx, dy) < POCKET_FAST; });
+  const quick = (id, K) => !!K && (!!K.fly || way(K) === 'air' || FAST.test(id));
+  const calmAt = (x, y) => (r.calm || []).some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
   const stairs = hatchStairs(r);   // the foot and the landings of each stair up to a hatch in the vault
   const things = ents.filter((e) => QUIET.includes(e.type)).map((e) => [e.x / TILE, e.y / TILE]);
   const small = ents.filter((e) => e.type === 'chest' || e.type === 'sign' || e.type === 'seal' || e.type === 'relic' || e.type === 'vessel').map((e) => [e.x / TILE, e.y / TILE]);
@@ -108,11 +116,11 @@ export function garrison(r) {
     for (const [tx, ty] of small) if (Math.abs(x - tx) < 2.5 && Math.abs(y - ty) <= 3) return false;
     for (const [tx, ty] of lords) if (Math.abs(x - tx) < 8 && Math.abs(y - ty) <= 5) return false;
     for (const b of r.bars || []) if (x >= b.x0 - 3 && x <= b.x1 + 3 && y >= b.y0 - 1 && y <= b.y1 + 2) return false;
+    if (lv > 0 && calmAt(x, y)) return false;   // a box the design keeps calm is kept at every level the foes are stood at
     if (lv === 0 || lv >= 6) return true;
     for (const [sx, sy] of stairs) if (Math.abs(x - sx) < STAIR && Math.abs(y - sy) <= POCKET_UP) return false;
     if (lv < 2) for (const [tx, ty] of named) if (Math.abs(x - tx) < 8 && Math.abs(y - ty) <= 5) return false;
     for (const [tx, ty] of intro) if (Math.abs(x - tx) < DEBUT && Math.abs(y - ty) <= DEBUT_UP) return false;
-    for (const [x0, y0, x1, y1] of r.calm || []) if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return false;
     return true;
   };
   // every run of standing room, cut where it must be kept clear
@@ -133,6 +141,7 @@ export function garrison(r) {
   for (const k of Object.keys(earthRows)) own[k] = 3;
   if (Object.keys(own).filter((k) => !big(KINDS[k])).length < 3) for (const k of RANK[r.area] || []) if (KINDS[k] && !own[k] && !debut.includes(k)) own[k] = 2;
   const kinds = Object.keys(own); if (!kinds.length) return 0;
+  const slow = [...new Set([...kinds, ...(RANK[r.area] || [])])].filter((k) => KINDS[k] && !debut.includes(k) && way(KINDS[k]) === 'ground' && !quick(k, KINDS[k]) && !big(KINDS[k]));
   // no kind is more than two fifths of a room
   const cap = Math.max(2, Math.ceil(0.4 * Math.max(want, have)));
   const open = (x, y0, y1) => { for (let y = y0; y <= y1; y++) if (at(x, y) !== T.AIR || at(x - 1, y) !== T.AIR || at(x + 1, y) !== T.AIR) return false; return true; };
@@ -143,31 +152,39 @@ export function garrison(r) {
     const R = rng(hash(r.id + ':garrison')), out = [], held = held0.map((h) => [...h]);
     const count = {}; for (const e of [...r.spawns, ...sentries]) count[e.kind] = (count[e.kind] || 0) + 1;
     let n = goal, bigs = Math.max(0, Math.floor(screens / 3) - r.spawns.filter((s) => KINDS[s.kind] && big(KINDS[s.kind])).length), L = lv, loose = false;
-    const pick = (ok) => { let c = kinds.filter((k) => ok(k, KINDS[k])); const under = c.filter((k) => (count[k] || 0) < cap); if (under.length) c = under; let tot = c.reduce((s, k) => s + own[k], 0), v = R() * tot; for (const k of c) { v -= own[k]; if (v <= 0) return k; } return c[c.length - 1] || null; };
+    const pick = (ok, ks = kinds, wt = (k) => own[k]) => { let c = ks.filter((k) => ok(k, KINDS[k])); const under = c.filter((k) => (count[k] || 0) < cap); if (under.length) c = under; let tot = c.reduce((s, k) => s + wt(k), 0), v = R() * tot; for (const k of c) { v -= wt(k); if (v <= 0) return k; } return c[c.length - 1] || null; };
     const far = (x, y) => { let d = 1e9; for (const [hx, hy] of held) d = Math.min(d, Math.abs(x - hx) + 2.5 * Math.abs(y - hy)); return d; };
     const put = (kind, x, y, o) => { out.push({ kind, x: Math.round(x * TILE) + 8, y: y * TILE, ...o }); count[kind] = (count[kind] || 0) + 1; n--; };
     // a flier or a thing that hangs is where it is, not where the floor under it is: the pockets are measured from there
-    // too; and a fast one is kept further off a doorway, whatever it stands, flies or hangs on
+    // too; and a fast one is kept further off a doorway, whatever it stands, flies or hangs on: as the count is worked
+    // out (level 0), off a doorway's floor; wherever it is stood (every level after), off every way in (wayNear)
     const fastNear = (x, y) => doors.some(([dx, dy]) => Math.abs(x - dx) < POCKET_FAST && Math.abs(y - dy) <= POCKET_UP);
     // and a bowman or a caster with a clear line to a floor hatch's mouth is kept as far off it as the fast are
     const shotNear = (x, y) => L > 0 && L < 4 && mouths.some(([a, b, my]) => Math.max(a - x, x - b, 0) < POCKET_FAST && Math.abs(y - my) <= POCKET_FAST) && seesMouth(x, y);
-    const near = (x, y, fast) => L > 0 && L < 6 && (!clear(x, y, L) || (fast && fastNear(x, y)));
+    const near = (x, y) => L > 0 && L < 6 && !clear(x, y, L);
     // one foe at a column of a run: the kind that suits the ground, stood as its kind stands
     const stood = (q, x) => {
       if (far(x, q.y) < 3.2) return false;
       const len = q.b - q.a + 1, perch = len <= 7 && q.y < lowest;
-      const k = pick((id, K) => {
+      let barred = false;   // a kind that suits the place but is too quick to stand this near a way in
+      const kept = (id, K, ...ys) => { if (L > 0 && quick(id, K) && ys.some((y) => wayNear(x, y))) { barred = true; return true; } return false; };
+      const ground = (id) => (RANGED.test(id) && shotNear(x, q.y) ? false : perch ? RANGED.test(id) || len >= 5 : len >= (loose ? 3 : 5));
+      let k = pick((id, K) => {
         const w = way(K), fast = FAST.test(id);
-        if (w === 'earth') return !!earthRows[id] && earthRows[id].has(q.y);
-        if (big(K)) return bigs > 0 && len >= 10 && w === 'ground';
-        if (w === 'ceiling') { for (let s = q.y - 5; s >= Math.max(1, q.y - 15); s--) if (at(x, s) === T.SOLID) return at(x, s + 1) === T.AIR && !near(x, s + 1, fast) && !near(x, s + 1 + Math.ceil(K.h / TILE), fast); return false; }
-        if (w === 'air') return open(x, q.y - 7, q.y - 4) && !near(x, q.y - 4, fast) && !near(x, q.y - 5, fast);
-        if (fast && fastNear(x, q.y)) return false;
-        if (RANGED.test(id) && shotNear(x, q.y)) return false;
-        return perch ? RANGED.test(id) || len >= 5 : len >= (loose ? 3 : 5);
-      }); if (!k) return false;
+        if (w === 'earth') return !!earthRows[id] && earthRows[id].has(q.y) && !kept(id, K, q.y);
+        if (big(K)) return bigs > 0 && len >= 10 && w === 'ground' && !kept(id, K, q.y);
+        if (w === 'ceiling') { for (let s = q.y - 5; s >= Math.max(1, q.y - 15); s--) if (at(x, s) === T.SOLID) { const hy = s + 1 + Math.ceil(K.h / TILE); return at(x, s + 1) === T.AIR && !near(x, s + 1) && !near(x, hy) && !kept(id, K, s + 1, hy, q.y); } return false; }
+        if (w === 'air') return open(x, q.y - 7, q.y - 4) && !near(x, q.y - 4) && !near(x, q.y - 5) && !kept(id, K, q.y - 4, q.y - 5, q.y);
+        if (fast && L === 0 && fastNear(x, q.y)) return false;
+        if (kept(id, K, q.y)) return false;
+        return ground(id);
+      });
+      // nothing of the room's own that suits the place may stand this near a way in: a slow walker of its own list (or of
+      // the area's rank and file) takes it, so the room keeps its count
+      if (!k && barred) k = pick((id, K) => way(K) === 'ground' && !quick(id, K) && !big(K) && ground(id), slow, () => 1);
+      if (!k) return false;
       const K = KINDS[k], w = way(K); let kind = k;
-      if (perch && w === 'ground' && !RANGED.test(k)) { const b = pick((id, Kk) => RANGED.test(id) && way(Kk) === 'ground' && !big(Kk) && !shotNear(x, q.y)); if (b && R() < 0.75) kind = b; }   // a bowman takes the ledge
+      if (perch && w === 'ground' && !RANGED.test(k)) { const b = pick((id, Kk) => RANGED.test(id) && way(Kk) === 'ground' && !big(Kk) && !shotNear(x, q.y) && !(L > 0 && quick(id, Kk) && wayNear(x, q.y))); if (b && R() < 0.75) kind = b; }   // a bowman takes the ledge
       const w2 = way(KINDS[kind]);
       if (w2 === 'ceiling') { let s = q.y - 5; while (at(x, s) !== T.SOLID) s--; put(kind, x, s + 1); held.push([x, q.y - 6]); }
       else if (w2 === 'air') { put(kind, x, q.y - 4 - Math.floor(R() * 2)); held.push([x, q.y - 4]); }
