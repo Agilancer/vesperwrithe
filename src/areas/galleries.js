@@ -83,19 +83,6 @@ const galleries = {
   aqueduct_36(r) { stand(r, 'grotesque', 28); },
   aqueduct_3e(r) { stand(r, 'bellhermit', 28); },
 
-  // Ossuary. Descend around the rib cage and ascend by the lion
-  // tomb. The last slab faces the hole once Grave Dive opens it.
-  ossuary_3h(r, ledge, prop) {
-    clearSteps(r, 26, 44);
-    ledge(23, 30, 44, 'osp_sarcophagus_row');
-    ledge(14, 20, 40, 'osp_bone_cornice');
-    ledge(9, 14, 35, 'osp_loculus_lip');
-    ledge(17, 22, 30, 'osp_pilgrim_landing');
-    r.decoClear = (x, y) => y >= 34 && x >= 6 && x <= 22;
-    prop('bgobj/osb_lion_sarcophagus', 11, 48, 0.13);
-    prop('sf_bone_lamp', 29, 44);
-  },
-  ossuary_3m(r) { stand(r, 'mold', 13); },
 
   // Armoury. Work back up the flanks of a siege tower, past the
   // sword barrel and the archers' supply rail.
