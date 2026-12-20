@@ -180,6 +180,17 @@ AI.chandelier = {
     e.cd--; e.struck = false;
     if (comeOn(e, F, 46) && e.cd <= 0) { e.state = 'lunge'; play(e, F, 'lunge'); F.sfx('candle'); }
   },
+  // killed hanging or dropping, it comes down with its legs drawn in (the death's second frame held while it falls)
+  // and lands broken on the floor; killed on its feet, it falls where it stands
+  dieThink(e, F) {
+    if (!e.ground) {
+      if (e.at < 4) return;
+      e.vy = Math.min(6, Math.max(0, e.vy || 0) + 0.3); const f = F.floorAt(e.x, e.y - 4, e.y + e.vy + 2);
+      if (f !== null) { e.y = f; e.vy = 0; e.ground = true; if (e.at < 9) e.at = 9; F.sfx('thud'); return; }
+      e.y += e.vy; if (e.at > 8) e.at = 8; if (e.y > F.G.rh + 40) F.gone(e); return;
+    }
+    if (F.done(e)) F.gone(e);
+  },
 };
 const FALL = [-14, -26, 28, 28];
 

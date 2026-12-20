@@ -4,6 +4,7 @@
 import { Pen, E, ENV, HERO, INK, WHITE, biped, quad, ikp, chain, wing, fr, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
   add, sub, vlerp, len, unit, perp, ray, loc, bez, down, bipedDeath, mid, band, lerp, clamp, bayer, S, Cc , leapBiped, leapQuad } from './_elements.mjs';
 import { bakePlatedAs, unplated } from './_plated.mjs';
+import { wispDraw, cometDraw } from './_stars.mjs';
 import { kind as glacialknight } from './_glacialknight.mjs';
 import { kind as astronomer } from './_astronomer.mjs';
 import { kind as frostarcher } from './_frostarcher.mjs';
@@ -38,26 +39,10 @@ function wraithDraw(k, p) {
 }
 
 // ------------------------------------------------------------------------------------------------ Star Wisp
-// A spark of starlight with five points, turning; it circles him and then darts, a streak behind it.
-function starDraw(k, p) {
-  const c = [0, -10], r = p.r || 0, s = p.s ?? 1, st = p.st || 0;
-  k.part(() => { k.glow(c, 9 + st * 2, ST[2], 0.45); if (st) streak(k, add(c, [-2, 0]), add(c, [-20 - st * 10, S(r / 72) * 2]), 6, ST, 3);
-    if (p.burst !== undefined) { for (let j = 0; j < 8; j++) { const u = ray(j * 45 + 20), q = add(c, u, 4 + p.burst * 14); glint(k, q, ST[4 - (j % 2)]); } return; }
-    const pts = []; for (let j = 0; j < 10; j++) pts.push(add(c, ray(r - 90 + j * 36), (j % 2 ? 2.6 : 6.5) * s));
-    k.poly(pts, ST, { i: 3, up: 1 }); k.ball(c, 2.2 * s, 2.2 * s, ST, { i: 3, hi: true }); }, { sep: ST[0] });
-}
+// drawn in _stars.mjs (the fifth pass): wispDraw(k, p), p.r, p.s, p.st, p.burst
 
 // ------------------------------------------------------------------------------------------------ Comet Head
-// A skull of blue ice with a mane of cold fire streaming behind it; they come across in a line, rising and falling.
-function cometDraw(k, p) {
-  const ph = p.ph || 0, c = [0, -9];
-  k.part(() => { for (let j = 0; j < 5; j++) { const a = 180 + (j - 2) * 9 + S(ph + j * 0.2) * 6, l = 26 + ((j * 7) % 5) * 4 + S(ph + j * 0.3) * 5; streak(k, add(c, [-3, (j - 2) * 1.6]), add(c, ray(a), l), 6 - Math.abs(j - 2), j % 2 ? ST : SN, 3); } }, { sep: SN[0] });
-  k.part(() => { if (p.crack) { for (let j = 0; j < 6; j++) { const u = ray(j * 60 + 10), q = add(c, u, 3 + p.crack * 10); k.poly([q, add(q, ray(j * 60 + 70), 3), add(q, u, 3)], SN, { i: 4 }); } return; }
-    k.ball(c, 7.5, 7, SN, { i: 3, hi: true }); k.poly([add(c, [2, 1]), add(c, [8, 1.5]), add(c, [7, 6]), add(c, [2, 6.5])], SN, { i: 3 });
-    k.poly([add(c, [1.5, -3]), add(c, [6, -2.5]), add(c, [5.5, 0.6]), add(c, [2, 0.8])], AS, { i: 0, rim: false }); k.dot(add(c, [4, -1]), ST[4], 2, 1);
-    for (const x of [3, 5, 7]) k.line(add(c, [x, 3.5]), add(c, [x, 5.5]), AS[1]); k.line(add(c, [2, 3.8]), add(c, [7.5, 3.8]), AS[1]);
-    for (const [x, a] of [[-4, -120], [-1, -100], [2, -85]]) spike(k, add(c, [x, -5.5]), a, 5, 2.4, CR, 4); }, { sep: INK, sepAll: true });
-}
+// drawn in _stars.mjs (the fifth pass): cometDraw(k, p), p.ph, p.crack
 
 // ------------------------------------------------------------------------------------------------ Snow Golem
 // Old snow packed hard round stones and ice: two great boulders of body, a small head with coal eyes and an icicle
@@ -234,7 +219,7 @@ export const KINDS = {
     shots: { shard: { angles: HALF, n: 2, dur: 3, cell: [32, 32, 16, 16], draw: shardShot(CR) } },
   },
   starwisp: {
-    name: 'Star Wisp', cell: [64, 40, 40, 30], base: {}, draw: starDraw,
+    name: 'Star Wisp', cell: [64, 56, 40, 30], base: {}, draw: wispDraw, finish: { clip: false },
     anims() {
       const tw = cycle(5, 4, (t) => ({ r: t * 72, s: 1 + S(t) * 0.08 }));
       return {
@@ -247,7 +232,7 @@ export const KINDS = {
     },
   },
   comet: {
-    name: 'Comet Head', cell: [96, 40, 72, 30], base: {}, draw: cometDraw,
+    name: 'Comet Head', cell: [96, 56, 72, 30], base: {}, draw: cometDraw, finish: { clip: false },
     anims() {
       const mv = cycle(4, 4, (t) => ({ ph: t }));
       return { move: { loop: true, frames: mv }, idle: { loop: true, frames: mv }, hurt: { frames: [fr(4, { ph: 0.5 })] }, death: { frames: [0.2, 0.5, 0.8, 1.1].map((c, j) => ({ ...fr(4, { crack: c, ph: j / 4 }), o: { dissolve: j * 0.2 } })) } };
@@ -386,4 +371,11 @@ export const PLATE = {};
 PLATE.glacialknight = glacialknight();
 PLATE.astronomer = astronomer();
 PLATE.frostarcher = frostarcher();
-export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('fr', PLATE, atlas, meta); return { atlas, meta }; }
+// the kinds drawn with the craft keep their tones, clusters and glints as painted: the finishing pass (_polish.mjs) and
+// the relief engrave (_relief.mjs) leave them alone
+export const CRAFTED = ['starwisp', 'comet'];
+export function bake() {
+  const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('fr', PLATE, atlas, meta);
+  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
+  return { atlas, meta };
+}
