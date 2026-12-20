@@ -48,18 +48,24 @@ const patterns={
  dukesrow:['Gilt parry','Bad penny','Foreclosure','front','purse',gold,
   a=>a.lob(0,0,'skip'),
   a=>{a.aim(.1,4.6,0,'return');a.drop(-54,12,5)}],
- hall:['Crossed arms','Bell clapper','Second toll','heavy','brace',gold,
+ // The warden bars the gate: the shield planted, the haft laid across its top; a blow from before it is turned, high or
+ // low. The clapper (the bell's iron tongue: ring, shank and bob) can be struck down; one that is not strikes for 1.1 of
+ // its attack (29 at the hall: 14 through his 15 defence, a seventh of him).
+ hall:['Barred gate','Bell clapper','Second toll','front','bar',gold,
   a=>a.aim(.08,4.7,0,'swing'),
-  a=>{a.line(20,4.3,0,'return');a.rise(32,22,3.5)}],
+  a=>{a.line(20,4.3,0,'return');a.rise(32,22,3.5)},1.1],
  lab:['Glass reflux','Distillation','Discordant third','ranged','brace',leaf,
   a=>{a.lob(-44,0,'skip');a.lob(44,12,'skip')},
   a=>{a.aim(0,3,0,'coil');a.aim(0,4,18,'wave');a.drop(65,23,4)}],
  magesrise:['Hex mirror','Seal inversion','Ward lattice','ranged','seal',jade,
   a=>{a.side(-1,32,3.4,0,'stop');a.side(1,32,3.4,8,'stop')},
   a=>{a.rise(0,10,4);a.drop(-71,0,4);a.drop(71,20,4)}],
- road:['Spade brace','Gravesoil','Passing bell','front','flingDig',bone,
-  a=>a.lob(0,0),
-  a=>{a.rise(-36,0,3.6);a.rise(45,24,3.6)}],
+ // The Sexton stands his spade in the road before his shins and leans on it: a blow on the ground rings off the blade.
+ // Both volleys come down where Straker stood and a stride beyond it: the answer is to close in on him and cut leaping.
+ // They strike for his whole attack: 26 at the road's depth, 11 of the 95 a hero of that depth has, through armour 15.
+ road:['Spade brace','Gravesoil','Passing bell','ground','brace',['#2b1814','#653c22','#b3824a','#9ae8d4'],
+  a=>{a.lob(0,0);a.lob(34,9)},
+  a=>{a.rise(0,0,3.6);a.rise(45,24,3.6)},1],
  rookeries:['Feather shroud','Downburst','Carrion dive','air','flock',violet,
   a=>{a.drop(-48,0,4,'swing');a.drop(48,14,4,'swing')},
   a=>{a.aim(-.1,4.6,0,'coil');a.aim(.15,4.6,17,'coil')}],
@@ -214,6 +220,8 @@ function canStart(e,F){
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st));
  if(e.area==='keep')return !e.endT&&e.st==='fight'&&e.hz.every(h=>h.fall||['walk','idle','hurt'].includes(h.st))||e.ph>0&&neutral.test(e.anim);
  if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
+ if(e.area==='hall')return /^idle2?$/.test(e.anim)&&!e.harmless&&!e.soul;
+ if(e.area==='road')return e.state==='idle'&&!e.harmless&&!(e.braceCd>0)&&abs(F.dx(e))>72;
  return neutral.test(e.anim)&&!e.harmless
 }
 export function respond(e,F,rect){
@@ -299,10 +307,10 @@ const dies={
  cloister:'...12221/.12344431/1231...132/141.....141/1321...132/.13333331/...12221',
  conservatory:'...12..3/..1331232/11.234331.12/133344444331/..13244331/.232.12232/.1.....21',
  dukesrow:'...2222/..2344432/.231232132/2311321132/2412333132/.23222232/..133332/...1222',
- hall:'...121/..13421/.123321/.2321231/.2333331/1234444321/..11221/....3',
+ hall:'.121.........1221/1...1.......134431/1...12222222344443/1...13333333444432/1...1.......134421/.121.........1221',
  lab:'13/131..223/..12134431/...12333331/...12324431/..12133321/131..122/13',
  magesrise:'.....32/...134431/..231..132/.23.122.132/13.13441.231/.23.122.132/..231..132/...123331/.....21',
- road:'......21/.....2332/11111234431/2333333444321/11111233321/.....2221/......21',
+ road:'...1221/.123332/12334421/233343321/.1233221/..1221',
  rookeries:'11...113/.13..231/1133321./.2234431/..1123344321/..1322221/.21..1',
  stacks:'11/134211...1/.1234432132/..1244444321/....1233322221/.....111',
  tanners:'..12321/..12121/.2333332/..23432/..24442/..23332/.1222221/...121',
@@ -380,9 +388,10 @@ const trails={
  cloister:(g,C,x,y,t,i)=>ring(g,C,x,y-t*.4,t,i),
  conservatory:(g,C,x,y,t,i)=>feather(g,C,x+sin(i)*t,y+t*.35,t,i),
  dukesrow:(g,C,x,y,t,i)=>ring(g,C,x+t*.3,y+t*.68,t,i,1+abs(2*cos(t*.4))),
- hall:ring,lab:(g,C,x,y,t,i)=>ring(g,C,x+sin(i+t*.4)*3,y-t,t,i,i%3+1),
+ hall:(g,C,x,y,t,i)=>{const d=t<4?4:t<8?3:2;line(g,C[1],x-d,y+1,x+d,y+1);line(g,C[t<6?3:2],x-d,y,x+d-1,y)},   // the clapper's wake: a hard bronze streak, tapering
+ lab:(g,C,x,y,t,i)=>ring(g,C,x+sin(i+t*.4)*3,y-t,t,i,i%3+1),
  magesrise:(g,C,x,y,t,i)=>mote(g,C,x,y-sin(i)*t,t,i),
- road:(g,C,x,y,t,i)=>drop(g,C,x,y+t*.3,t,i),
+ road:(g,C,x,y,t,i)=>shard(g,C,x+sin(i)*t*.3,y+t*.45,t,i),
  rookeries:feather,
  stacks:(g,C,x,y,t,i)=>{
   x+=cos(i+t*.4)*t*.5;y-=t*.42;

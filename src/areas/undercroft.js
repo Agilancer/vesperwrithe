@@ -177,10 +177,10 @@ const ROOM = {
   },
   // The Dumbwaiter: the through way runs along its floor; a flight and a half climb past the hoist to the west door.
   undercroft_w(r, K) {
-    U(K, 'end_grain', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 13, 49);
-    upS(K, 15, 72, 12); K.solid(27, 61, 38, 62); dnS(K, 14, 48, 13);   // its foot on the head of the flight below, where the landing starts
+    U(K, 'end_grain', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 16, 49);
+    upS(K, 15, 72, 12); K.solid(27, 61, 38, 62); dnS(K, 17, 48, 13);   // its foot three tiles along the landing from the head of the flight below, so the two never run through each other
     K.wall('vault_herring', 0, 0, 39, 74).band('pipework_wall', 1, 38, 73, { dim: 0.45 }).band('bin_doors', 1, 12, 48, { dim: 0.5 }).band('lantern_ribs', 13, 38, 34, { dim: 0.25 }).band('cobweb_beams', 1, 38, 33, { dim: 0.25 });
-    K.prop('bgobj/dumbwaiter_shaft', 33, 61, { dim: 0.12 }).prop('sack_truck', 30, 73).prop('grain_sacks', 34, 73).prop('call_bell', 24, 68).prop('stave_barrel', 4, 48).prop('cellar_torch', 4, 68).prop('cellar_torch', 6, 43).prop('rope_coil', 29, 61);
+    K.prop('bgobj/dumbwaiter_shaft', 33, 61, { dim: 0.12 }).prop('sack_truck', 30, 73).prop('grain_sacks', 34, 73).prop('call_bell', 31, 68).prop('stave_barrel', 4, 48).prop('cellar_torch', 4, 68).prop('cellar_torch', 6, 43).prop('rope_coil', 29, 61);
     K.hang('tackle_block', 20, 21);
     K.candles(73, 8); K.candles(61, 36);
     K.foe('hound', 22, 73).foe('duskbat', 22, 21).foe('rat', 32, 61);
@@ -197,9 +197,9 @@ const ROOM = {
   // The Cistern Stair: four flights up three storeys beside the rain cistern, to the far wayring.
   undercroft_y(r, K) {
     U(K, 'wine_flags', 'groin_rough'); K.air(1, 2, 38, 72);
-    dnS(K, 23, 60, 13); K.solid(1, 60, 22, 61); upS(K, 2, 59, 13); K.solid(15, 47, 38, 48); dnS(K, 24, 34, 13); K.solid(1, 34, 23, 35); upS(K, 2, 33, 11); K.solid(13, 23, 38, 24);
+    dnS(K, 23, 60, 13); K.solid(1, 60, 22, 61); upS(K, 2, 59, 13); K.solid(15, 47, 38, 48); dnS(K, 13, 34, 13); K.solid(1, 34, 12, 35); upS(K, 2, 33, 11); K.solid(13, 23, 38, 24);   // the third flight turns short of the sluice
     K.wall('saltpetre_lime', 0, 0, 39, 74, 0.82).band('cistern_arches', 1, 38, 73, { dim: 0.5 }).band('lime_stalactites', 1, 38, 23, { dim: 0.5 });
-    K.prop('bgobj/lead_cistern', 12, 73, { dim: 0.15 }).prop('bgobj/sluice_gate', 30, 47, { dim: 0.2 }).prop('pail_dipper', 20, 60).prop('extras/moss_base', 6, 60).prop('extras/drip_pool', 30, 73).prop('spout_basin', 8, 30).prop('extras/nitre_bloom', 30, 56)
+    K.prop('bgobj/lead_cistern', 12, 73, { dim: 0.15 }).prop('bgobj/sluice_gate', 32.5, 47, { dim: 0.2 }).prop('pail_dipper', 20, 60).prop('extras/moss_base', 6, 60).prop('extras/drip_pool', 30, 73).prop('spout_basin', 8, 30).prop('extras/nitre_bloom', 30, 56)
       .prop('cellar_torch', 36, 68).prop('cellar_torch', 3, 43).prop('cellar_torch', 36, 30).prop('cellar_torch', 30, 19).prop('extras/drip_streak', 20, 52);
     K.candles(73, 6); K.candles(47, 34); K.candles(23, 20);
     K.foe('spider', 10, 36).foe('spider', 30, 49).foe('slime', 26, 23).foe('thornling', 8, 60).foe('thornling', 13, 60);   // and a clutch on the wet landing

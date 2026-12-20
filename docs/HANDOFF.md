@@ -5,6 +5,29 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The stair layout pass, the Ossuary and foe set 3 · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+* **Stairs, game-wide** (three critic rounds; `tools/check_stairs.mjs`, `src/stairs.js`, `src/plates.js`). Flights are
+  trial-walked with the room's doorways in place, kept off figure bands, closed by newel piers at open ends; a **deck**
+  head (`deckHead`, `src/rooms.js`: a flight's head in a floor doored at both ends) is walked straight across and left by
+  DOWN+jump, so tower decks stay whole. Rooms bare of a showpiece that had one: 64 to 9. Left over:
+  - 272 plans in 217 rooms are the planner's fallback (`r.unlog`; check_stairs lists them): `flightAt` reads a first
+    flight that rises from a hall floor and runs on 5+ tiles to a wall or door as a ledge by rule.
+  - Ladders of ledges still standing: barbican_i, rookeries_1, tanners_6 (six-wide hatch shafts), chainmarket_b (crates
+    hopped three rows at a time), dukesrow_e (no floor under it). conservatory_4t has no showpiece room.
+  - Heads one row short: menagerie_58, ossuary_3h, armoury_40, conservatory_4t, aqueduct_2z. The stacks_1x east balcony
+    is reached only by a running jump. keep_96 and keep_98 read as one tower. 19 bands in 9 rooms are crossed by flights
+    over plain glass (allowed). keep_97's pier cap wants a newel (`src/stairart.js`).
+  - **Entering a room stalls** (it was so before the pass): `enterRoom` builds the room and every neighbour in one frame,
+    the time going to the stair planner's search (desktop: worst entry 86 ms; at 4x CPU 156 entries over 50 ms). The fix
+    is a baked table of each room's stair plans checked against the planner, not a time cap.
+* **The Ossuary Catacombs, laid out by hand** (`src/areas/ossuary.js`, both critics approved in round 2): read top to
+  bottom from the Grave Dive, the deep rooms each in their own section, the Long Store looped to a font, no windows
+  underground. Left over: 3t's last flight to the lord's door is a ledge (move the door off its foot to make it a
+  bridge); the Crossing's fill is 7 because its calm boxes leave little floor; 3q's west door is the quickest way in (4 s).
+* **Foe set 3** (`docs/ENEMY_ART_HANDOFF.md`, last section): Skull Pillar, Barrow Centipede, Vertebral Wyrm, Vault Drip,
+  lamprey, storm eel, Furnace Walker, bombard, turret and Ember Bat, both critics approved, timing unchanged. Left over:
+  the centipede's reared bend (link spacing comes from the game's `body()`), the pillar's reused recoil frames.
+
 ### Mages' Rise and the Castle Approach, laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
 Both districts were approved by the two critics in round 3 and merged (`src/areas/magesrise.js`, `src/areas/approach.js`;
 `HANDS`, `SIDES` and `DESIGNED` in `src/areas/index.js`; their old patches gone from `galleries.js`). No district is on

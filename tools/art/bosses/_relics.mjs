@@ -207,21 +207,11 @@ const wardrobe={
   for(let i=0;i<4;i++)line(ivory[3],-14+i,-3+i*4,-4,3+i*5,6,5+i*5,13,i*4);
   line(gold[2],-13,-2,-9,4,-11,13,-7,20,-1,23,9,20);
  }},
- hall:{at:at('helm'),paint({line,jewel,fold},t,c){
-  line(steel[1],-11,4,-13,-4,-7,-13,3,-16,10,-10);
-  line(steel[4],-12,-4,-6,-12,3,-15,10,-9);
-  for(let j=0;j<3;j++)line(gold[1],-10+j*4,-5,-9+j*4,1)
- }},
  magesrise:{at:at('chest'),paint({line,knot,jewel,fold},t,c){
   for(let i=0;i<3;i++){
    fold(i===0?violet:night,8,[[-20,0],[-34,8+i*7],[-45-t*8,16+i*13],[-52-t*16,30+i*18+c*7]],i===1?gold:sea);
    line(gold[2],-18,5+i*3,-4,13+i*5,12,15+i*3,24,4)
   }
- }},
- road:{at:at('wick'),paint({line},t){
-  line(ivory[1],-3,3,-4,7,-3,12,-4,15);
-  line(ivory[4],-2,3,-3,7,-2,11);
-  line(gold[2],-6,10,-3,12,2,12,4,10)
  }},
  rookeries:{at:at('chest'),paint({line,fill},t,c){
   for(let j=0;j<7;j++){
