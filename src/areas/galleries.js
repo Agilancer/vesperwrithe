@@ -44,19 +44,6 @@ function furnish(r, k, x, y) {
 }
 
 const galleries = {
-  // Conservatory. Cross a broken palm to the cistern before
-  // doubling back along the pipes to the hatch.
-  conservatory_4t(r, ledge, prop) {
-    clearSteps(r, 5, 20);
-    ledge(10, 15, 19, 'cvp_potting_bench');
-    ledge(15, 21, 15, 'cvp_gallery_scroll');
-    ledge(24, 30, 11, 'cvp_cistern_rim');
-    ledge(15, 21, 7, 'cvp_pipe_catwalk');
-    prop('bgobj/cvb_broken_palm', 11, 23, 0.57);
-    prop('bgobj/cvb_water_tower', 28, 23, 0.4);
-    stand(r, 'seedspitter', 27);
-  },
-
   // Menagerie. The keeper ascends by the feed station and crosses
   // the top of the gate under the high perches.
   menagerie_58(r, ledge, prop) {
