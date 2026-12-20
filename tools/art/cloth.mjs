@@ -3,6 +3,7 @@
 // stay). The bake paints it twice, with the cloth and without, and cuts out what differs: each piece of cloth becomes a
 // picture of its own, laid by the game where it was and waved there, and every other pixel stays as it was.
 import { Img } from './px.mjs';
+import { hangFaults } from '../../src/wave.js';
 
 export const CLOTH = { bare: false };
 
@@ -11,8 +12,6 @@ export const CLOTH = { bare: false };
 function piecesOf(a, b, where) {
   const W = a.w, H = a.h, diff = new Uint8Array(W * H), out = [];
   for (let i = 0; i < W * H; i++) if (a.d[i] !== b.d[i]) diff[i] = 1;
-  // a pixel of the cloth that happens to match what is behind it is still the cloth's (a hole in a run of it)
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!diff[i] && a.d[i] >>> 24 && diff[i - 1] && diff[i + 1] && diff[i - W] && diff[i + W]) diff[i] = 2; }
   const seen = new Uint8Array(W * H);
   for (let i0 = 0; i0 < W * H; i0++) {
     if (!diff[i0] || seen[i0]) continue;
@@ -20,8 +19,19 @@ function piecesOf(a, b, where) {
     while (st.length) { const i = st.pop(), x = i % W, y = (i / W) | 0; px.push(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy, j = Y * W + X; if (X >= 0 && Y >= 0 && X < W && Y < H && diff[j] && !seen[j]) { seen[j] = 1; st.push(j); } } }
     if (px.length < 12) throw new Error(`a piece of cloth of ${px.length} px at ${x0},${y0}${where}: the painter changed more than its cloth`);
+    // a pixel of the cloth that happens to match what is behind it is still the cloth's: every hole in the piece (what
+    // its box holds that no way from the box's edge reaches without crossing the cloth) is filled from the picture as
+    // painted; a notch open to the outside stays open
+    const bw = x1 - x0 + 1, bh = y1 - y0 + 1, mine = new Uint8Array(bw * bh), out2 = new Uint8Array(bw * bh), st2 = [];
+    for (const i of px) mine[(((i / W) | 0) - y0) * bw + (i % W) - x0] = 1;
+    for (let Y = 0; Y < bh; Y++) for (let X = 0; X < bw; X++) if ((X === 0 || Y === 0 || X === bw - 1 || Y === bh - 1) && !mine[Y * bw + X] && !out2[Y * bw + X]) { out2[Y * bw + X] = 1; st2.push(Y * bw + X); }
+    while (st2.length) { const j = st2.pop(), X = j % bw, Y = (j / bw) | 0; for (const [XX, YY] of [[X - 1, Y], [X + 1, Y], [X, Y - 1], [X, Y + 1]]) { const k = YY * bw + XX; if (XX >= 0 && YY >= 0 && XX < bw && YY < bh && !mine[k] && !out2[k]) { out2[k] = 1; st2.push(k); } } }
+    for (let j = 0; j < bw * bh; j++) if (!mine[j] && !out2[j]) { const i = (y0 + ((j / bw) | 0)) * W + x0 + (j % bw); if (a.d[i] >>> 24 && !diff[i]) { px.push(i); seen[i] = 1; } }
     const img = new Img(x1 - x0 + 1, y1 - y0 + 1);
     for (const i of px) img.d[(((i / W) | 0) - y0) * img.w + (i % W) - x0] = a.d[i];
+    // the game hangs it from its top and swings it (src/wave.js): a swing with a frame the same as the one before it, a
+    // hem held or the cloth as painted twice running stops the bake
+    const bad = hangFaults(img.h - 1); if (bad.length) throw new Error(`the cloth at ${x0},${y0}${where} (${img.h} rows) would swing badly: ${bad.join('; ')}`);
     out.push({ x: x0, y: y0, img, under: b.crop(x0, y0, img.w, img.h) });
   }
   return out;

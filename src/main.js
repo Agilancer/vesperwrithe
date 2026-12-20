@@ -1,6 +1,6 @@
 import {alternate} from './bosses/selection.js';
 import { animateRoom, animateSurfaces } from './atmosphere.js';
-import { WAVE } from './flags.js';
+import { WAVE, flagWork } from './flags.js';
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
 import { armScenario, updateScenario, drawScenario } from './scenario.js';
@@ -313,7 +313,7 @@ function loop(now) {
   const STEP = 1000 / 60; acc += Math.min(100, now - last); last = now; let n = 0;
   const whole = Math.round(acc / STEP); if (Math.abs(acc - whole * STEP) < STEP * 0.25) acc = whole * STEP;
   while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; }
-  if (n >= 5 || acc < 0) acc = 0; if (n) render();
+  if (n >= 5 || acc < 0) acc = 0; if (n) { render(); flagWork(); }   // (flags' frames built after a frame where the browser has no idle time to give)
 }
 function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it is kept in, new or taken up again, and its name
   useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;

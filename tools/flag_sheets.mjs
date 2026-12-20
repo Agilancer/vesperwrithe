@@ -2,6 +2,9 @@
 // (serve first: python tools/serve.py 8410; PORT=<n> for another). For each flag of each room (src/flags.js) it writes
 //   <room>_<n>_frames.png  the room around the flag as baked (still, first cell), then each of its frames in turn: the
 //                          calm ones, and under them (after a blank cell) the ones it takes in a gust
+//   <room>_<n>_x1.png      the same at x1
+//   <room>_<n>_rows.txt    its shifts frame by frame (a banner's rows, a flag's columns), its hem's swing, how much of it
+//                          stays still, and the pixel check (no frame the same as the one before, none as painted twice)
 //   <room>_<n>_play.png    the game itself around it, one cell every TICKS ticks (default 5) for CELLS cells (default 24)
 // at x3, and prints what a frame took to draw with the flags waving and with them baked still (ms, the median of five
 // runs of 300 frames each, taken in turn).
@@ -62,16 +65,32 @@ for (const id of ids) {
       const f = flags[n]; look(f); const back = hold(), [bx, by, bw, bh] = box(f);
       // the still room (the cloth baked), then each frame of the cloth in its place
       const rows = f.q.rows, [c1, x1, at1] = sheet(rows * (f.n + 1), bw, bh, f.n + 1); const ph = f.ph;
-      WAVE.on = false; again(); back(); window.__game.step(0); x1.drawImage(W, bx, by, bw, bh, 0, 0, bw * S, bh * S);
+      // and the same at x1, a px a px (cells side by side with a 2 px gutter)
+      const o1 = document.createElement('canvas'); o1.width = (f.n + 1) * (bw + 2); o1.height = rows * (bh + 2); const y1 = o1.getContext('2d'); y1.fillStyle = '#202028'; y1.fillRect(0, 0, o1.width, o1.height);
+      WAVE.on = false; again(); back(); window.__game.step(0); x1.drawImage(W, bx, by, bw, bh, 0, 0, bw * S, bh * S); y1.drawImage(W, bx, by, bw, bh, 0, 0, bw, bh);
       WAVE.on = true; again(); const g = G.art.flags[n];
-      for (let r = 0; r < rows; r++) for (let k = 0; k < g.n; k++) { g.ph = k; g.cell = k; g.row = r; g.t = G.tick; back(); window.__game.step(0); x1.drawImage(W, bx, by, bw, bh, ...at1(r * (f.n + 1) + k + 1), bw * S, bh * S); }
+      for (let r = 0; r < rows; r++) for (let k = 0; k < g.n; k++) { g.ph = k; g.cell = k; g.row = r; g.t = G.tick; back(); window.__game.step(0); x1.drawImage(W, bx, by, bw, bh, ...at1(r * (f.n + 1) + k + 1), bw * S, bh * S); y1.drawImage(W, bx, by, bw, bh, (k + 1) * (bw + 2), r * (bh + 2), bw, bh); }
       g.ph = ph;
       // the game: a cell every TICKS ticks
       const [c2, x2, at2] = sheet(CELLS, bw, bh);
       for (let k = 0; k < CELLS; k++) { shown(); for (let i = 0; i < TICKS; i++) window.__game.step(1); back(); window.__game.step(0); x2.drawImage(W, bx, by, bw, bh, ...at2(k), bw * S, bh * S); }
       shown();
-      const lk = g.q.look || {}, folds = g.k === 'string' ? '' : !lk.tones ? '; no tone of its own to shade with' : lk.pleated ? '; painted in pleats (no fold laid across)' : `; a frame tones at most ${(100 * lk.most).toFixed(1)}% of its field (${lk.field} px)`;
-      out.push({ frames: c1.toDataURL('image/png'), play: c2.toDataURL('image/png'), kind: g.k, at: [Math.round(f.x), Math.round(f.y)], layer: f.layer, folds });
+      const lk = g.q.look || {}, q = g.q;
+      const folds = g.k === 'string' ? '' : g.k === 'hang' ? (lk.pleated ? '; painted in pleats (its steps break on the pleats)' : !lk.dk ? '; no step down its ramp to fold with' : `; folds a step down its ramp (${lk.dk} tone(s)), lit a step up (${lk.lt}), at most ${(100 * lk.most).toFixed(1)}% of its cloth a frame`) + (lk.devices ? `; ${lk.devices} device(s) shifted whole` : '') + (lk.pins ? `; ${lk.pins} row(s) pinned to a staff` : '') + (lk.tails ? `; ${lk.tails} tail row(s) a frame behind` : '')
+        : !lk.tones ? '; no tone of its own to shade with' : `; a frame tones at most ${(100 * lk.most).toFixed(1)}% of its field (${lk.field} px)` + (lk.tails ? `; ${lk.tails} tail column(s) a frame behind` : '');
+      // its shifts, frame by frame: each row's (a banner) or column's (a flag), from the bar or the hoist on
+      const T = q.table || [], span = q.span, ch = (v) => (v < 0 ? '-'.repeat(1) + (-v) : String(v)), lines = [];
+      const tag = (v) => (v === 0 ? '.' : v > 0 ? String(v) : 'abcd'[-v - 1]);
+      lines.push(`${g.k} ${q.id}: ${span + 1} ${g.k === 'hang' ? 'rows (bar to hem)' : 'columns (hoist to fly)'}, ${q.n} frames a swing, ${q.rows} row(s) of frames; '.' still, 1 2 3 4 px downwind, a b px upwind (a flag: up, down)`);
+      T.forEach((R, c) => lines.push(`${c < q.n ? 'calm' : 'gust'} ${String(c % q.n).padStart(2)}  ${R.map(tag).join('')}  ${g.k === 'hang' ? 'hem' : 'fly'} ${ch(R[R.length - 1])}`));
+      if (g.k === 'hang' && T.length) {
+        const firstMoved = Math.min(...T.map((R) => { const i = R.findIndex((v) => v); return i < 0 ? R.length : i; }));
+        const at40 = Math.round(span * 0.4), m40 = T.filter((R, c) => c < q.n && R[at40]).length;
+        for (const [nm, a] of [['calm', 0], ['gust', q.n]]) { const h = T.slice(a, a + q.n).map((R) => R[R.length - 1]); if (h.length) { let held = 0; h.forEach((v, i) => { if (v === h[(i + h.length - 1) % h.length]) held++; }); lines.push(`${nm} hem: ${h.join(' ')} (${Math.min(...h)} to ${Math.max(...h)}; ${held ? held + ' frame(s) the same as the one before' : 'a px every frame, never held'}${Math.min(...h) < 0 && Math.max(...h) > 0 ? ', crossing plumb' : ''})`); } }
+        lines.push(`top ${firstMoved} of ${span + 1} rows (${Math.round((100 * firstMoved) / (span + 1))}%) still in every frame; row ${at40} (two fifths down) moved in ${m40} of ${q.n} calm frames`);
+      }
+      lines.push(q.faults && q.faults.length ? 'FAULTS: ' + q.faults.join('; ') : 'pixel check: no frame the same as the one before it, none as painted two frames running');
+      out.push({ frames: c1.toDataURL('image/png'), x1: o1.toDataURL('image/png'), play: c2.toDataURL('image/png'), kind: g.k, at: [Math.round(f.x), Math.round(f.y)], layer: f.layer, folds, table: lines.join('\n') });
     }
     // what a frame costs: with the flags waving, and with them baked still, five runs of each in turn
     const time = (n) => { const t0 = performance.now(); for (let i = 0; i < n; i++) window.__game.step(0); return (performance.now() - t0) / n; };
@@ -81,7 +100,7 @@ for (const id of ids) {
     WAVE.on = true; again();
     return { out, on: med(ons), off: med(offs) };
   }, [S, TICKS, CELLS]);
-  res.out.forEach((o, n) => { save(`${id}_${n}_frames.png`, o.frames); save(`${id}_${n}_play.png`, o.play); console.log(id, n, o.kind, 'at', o.at.join(','), o.layer + o.folds); });
+  res.out.forEach((o, n) => { save(`${id}_${n}_frames.png`, o.frames); save(`${id}_${n}_x1.png`, o.x1); save(`${id}_${n}_play.png`, o.play); writeFileSync(`${dir}/${id}_${n}_rows.txt`, o.table + '\n'); console.log(id, n, o.kind, 'at', o.at.join(','), o.layer + o.folds); });
   console.log(id, `${res.out.length} flag(s); a frame drawn in ${res.on.toFixed(3)} ms waving, ${res.off.toFixed(3)} ms still`);
 }
 if (errs.length) console.log('ERRORS:\n' + errs.join('\n')); else console.log('no console errors');

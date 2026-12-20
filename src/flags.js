@@ -4,20 +4,25 @@
 // from its own pixels a few at a time while the game is idle (cached), and until they are in it hangs as painted. Each
 // tick one frame is drawn in the same place in the draw order (src/world.js drawLayer: back-layer flags behind him,
 // front-layer ones in front), with whatever the room painted over the piece after it laid back over the cloth (its
-// cover). Nothing is scaled, rotated or blended: whole pixels move, and folds are shaded a step up or down within the
-// cloth's own broad tones.
-//   hang   a banner from a bar: each row is shifted sideways as a whole (never resampled), still at the bar and more and
-//          more toward the hem, by a wave running down it with a second harmonic over it; where the shift jogs a narrow
-//          fold is shaded (a lit crest two px deep over the jog, its core shadow under it), slanting down from the
-//          windward top corner. Cloth painted in upright pleats is left its pleats.
-//   fly    a flag on a staff: its columns rise and fall in a wave that runs from the hoist (still) to the fly (two or
-//          three px), with narrow lit and dark bands riding it; a tail one px thin moves with the column before it
+// cover). Nothing is scaled, rotated or blended: whole pixels move, and folds are shaded a step down (or up) the cloth's
+// own master ramp. How each kind swings is src/wave.js (the shifts, frame by frame); here they are drawn:
+//   hang   a banner from a bar: each row shifted sideways as a whole (never resampled), swinging about a lean downwind.
+//          Where the shift steps from one row to the next, a fold: two rows a step down the ramp of each broad colour
+//          (never below the outline ink) on the side the cloth turns away, the row past the bend a step up where the
+//          painting has that tone. Rows that carry a device (an emblem, a grid) shift as one; an edge that meets a staff
+//          stays where it hangs; a dovetail's or a pennant's tails follow a frame behind. Cloth painted in upright pleats
+//          is not shaded: within a row the shift steps only on a pleat's shadow, one pleat further each row, so the step
+//          climbs the cloth on a slant.
+//   fly    a flag on a staff: its columns rise and fall in a wave that runs from the hoist (still) to the fly, with
+//          narrow lit and dark bands riding it (one under 30 px long: one step at a time); a tail one px thin moves with
+//          the column before it, a dovetail's corners a frame behind
 //   string pennants on a line: the line ripples along its length, still at both ends
-// One wind a room (the way its flags fly), each flag its own phase, a pace by its size (a rag flutters, a tower's banner
-// heaves; the cloths of one piece keep one pace), and gusts that cross the room from windward and blow the cloth further
-// out (a second strip of frames, taken at a frame's turn). Shading only ever moves a pixel of the cloth's field (its
-// broad colour, in runs of three px or more, off its outline ring) into another tone that covers an eighth of that field,
-// never into its outline, its rim or its darkest tone: devices, trim, metal and line art keep their colours.
+// One wind a room (the way its flags fly), each flag its own phase and tempo and its own moment in a gust, a pace by its
+// size (a rag flutters, a tower's banner heaves), and gusts that cross the room from windward and blow the cloth further
+// out (a second strip of frames, taken at a frame's turn). No frame of a strip is the one before it or the cloth as
+// painted twice running (checked as it is built: a console error). A flag's bands only ever move a pixel of its field (its
+// broad colour, in runs of three px or more, off its outline ring) into another of its tones; devices, trim, metal and
+// line art keep their colours.
 // Where the cloth comes from:
 //   a piece of an area library (r.props): SPECS below says which of its pixels are cloth (a new flag piece wants a line)
 //   an area's props in a grown room (deco_<theme>): SPECS too ('deco_<theme>:<frame>')
@@ -29,6 +34,7 @@ import { G } from './state.js';
 import { ART, canvasOf, draw, atlasMeta } from './assets.js';
 import { propAt, propLayer } from './areakit.js';
 import { exposed } from './landmarks.js';
+import { hangSwing, hangRows, flyRows, flyFrames } from './wave.js';
 
 // The game turns it on (src/main.js); a page that paints rooms only to look at them (the room editor) keeps them baked.
 export const WAVE = { on: false };
@@ -80,10 +86,12 @@ const SPECS = {
 export const openAir = (r) => !!(r && (r.outdoor || (r.theme === 'woods' && !r.fog) || exposed(r) || (r.kit && r.par?.length && !r.fog && !r.walls?.length)));
 
 // ---- work left for the game's idle moments: a flag's frames are built a cell at a time between frames
-const JOBS = []; let pumping = false;
-const idle = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 250 }) : setTimeout(fn, 16));
-function pump() { const t0 = performance.now(); while (JOBS.length && performance.now() - t0 < 4) if (JOBS[0]()) JOBS.shift(); if (JOBS.length) idle(pump); else pumping = false; }
-function later(job) { JOBS.push(job); if (!pumping) { pumping = true; idle(pump); } }
+// (where the browser has no idle callback, as Safari has none, the game's loop runs them after each frame it has drawn
+// for two ms: flagWork, src/main.js)
+const JOBS = [], IDLE = typeof requestIdleCallback === 'function'; let pumping = false;
+function pump(budget = 4) { const t0 = performance.now(); while (JOBS.length && performance.now() - t0 < budget) if (JOBS[0]()) JOBS.shift(); if (!IDLE) return; if (JOBS.length) requestIdleCallback(() => pump(), { timeout: 250 }); else pumping = false; }
+function later(job) { JOBS.push(job); if (IDLE && !pumping) { pumping = true; requestIdleCallback(() => pump(), { timeout: 250 }); } }
+export function flagWork() { if (!IDLE && JOBS.length) pump(2); }
 // everything left, now (for the tools that film or lay out the flags)
 export function buildAll() { while (JOBS.length) if (JOBS[0]()) JOBS.shift(); }
 
@@ -97,39 +105,91 @@ function lab(c) {   // c: 0xAABBGGRR
   const q = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116), fx = q(X), fy = q(Y), fz = q(Z);
   v = [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)]; LAB.set(c, v); return v;
 }
-// A cloth read once (its pixels Q where C is 1, in the box x0..x1, y0..y1 of a picture w wide): which of its pixels are
-// its field (the one broad colour family it is painted in, in runs of three px or more both ways, off the outline ring:
-// never a device, a trim, a metal or a line), and into which tone each field colour is lit (up) or shaded (dn): a tone of
-// the family that covers an eighth of the field at least, never one of the outline or the rim, never the cloth's darkest.
-// pleated: the family is painted in narrow upright pleats (shading runs along them already, so no fold is laid across).
+// A cloth read once (its pixels Q where C is 1, in the box x0..x1, y0..y1 of a picture w wide). Its rings: 0 its
+// outline, 1 the ring inside that, 2 within. Its family: the one broad colour family it is painted in (by the colour that
+// covers most of it in runs of three px or more both ways, off its outline). Then:
+//   field, up, dn  (for a flag on a staff) its broad field and into which tone each field colour is lit or shaded: a tone
+//                  of the family that covers an eighth of the field at least, never one of the outline or the rim, never
+//                  the cloth's darkest
+//   broad          (for a banner's folds) the family's broad colours (a twelfth of it or more, off the rim, not the
+//                  darkest): the only colours a fold is drawn on, each a step down its master ramp (and a step up where
+//                  that step is in the painting already), never down onto its outline ink
+//   device, blocks what is painted on it (an emblem, a grid, a beast: a patch inside it of other colours, six px or more,
+//                  under three fifths of its height), and the rows each spans (a banner shifts those rows as one)
+//   pleated, shadow painted in narrow upright pleats, and the pleats' shadow colour (a banner's steps break on it)
 function analyse(Q, C, w, x0, y0, x1, y1) {
   const bw = x1 - x0 + 1, bh = y1 - y0 + 1, N = bw * bh, col = new Uint32Array(N), cl = new Uint8Array(N);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * w + x, j = (y - y0) * bw + x - x0; if (C[i] === 1) { cl[j] = 1; col[j] = Q[i]; } }
   const isC = (X, Y) => X >= 0 && Y >= 0 && X < bw && Y < bh && cl[Y * bw + X] === 1;
-  const ring = new Uint8Array(N);   // 0 its outline ring, 1 the ring inside that, 2 within
+  const ring = new Uint8Array(N);
   for (let Y = 0; Y < bh; Y++) for (let X = 0; X < bw; X++) if (cl[Y * bw + X]) ring[Y * bw + X] = isC(X - 1, Y) && isC(X + 1, Y) && isC(X, Y - 1) && isC(X, Y + 1) ? 2 : 0;
   const edge = (X, Y) => isC(X, Y) && ring[Y * bw + X] === 0;
   for (let Y = 0; Y < bh; Y++) for (let X = 0; X < bw; X++) { const j = Y * bw + X; if (cl[j] && ring[j] === 2 && (edge(X - 1, Y) || edge(X + 1, Y) || edge(X, Y - 1) || edge(X, Y + 1))) ring[j] = 1; }
   const hr = new Uint16Array(N), vr = new Uint16Array(N);
   for (let Y = 0; Y < bh; Y++) for (let X = 0; X < bw;) { const j = Y * bw + X; if (!cl[j]) { X++; continue; } let e = X; while (e + 1 < bw && cl[Y * bw + e + 1] && col[Y * bw + e + 1] === col[j]) e++; for (let k = X; k <= e; k++) hr[Y * bw + k] = e - X + 1; X = e + 1; }
   for (let X = 0; X < bw; X++) for (let Y = 0; Y < bh;) { const j = Y * bw + X; if (!cl[j]) { Y++; continue; } let e = Y; while (e + 1 < bh && cl[(e + 1) * bw + X] && col[(e + 1) * bw + X] === col[j]) e++; for (let k = Y; k <= e; k++) vr[k * bw + X] = e - Y + 1; Y = e + 1; }
-  const all = new Map(), rim = new Map(), cand = new Map(), inc = (m, c) => m.set(c, (m.get(c) || 0) + 1);
-  for (let j = 0; j < N; j++) if (cl[j]) { const c = col[j]; inc(all, c); if (ring[j] <= 1) inc(rim, c); if (ring[j] >= 1 && hr[j] >= 3 && vr[j] >= 3) inc(cand, c); }
+  const all = new Map(), rim = new Map(), out = new Map(), cand = new Map(), inc = (m, c) => m.set(c, (m.get(c) || 0) + 1);
+  for (let j = 0; j < N; j++) if (cl[j]) { const c = col[j]; inc(all, c); if (ring[j] <= 1) inc(rim, c); if (ring[j] === 0) inc(out, c); if (ring[j] >= 1 && (hr[j] >= 3 || vr[j] >= 3)) inc(cand, c); }
   let top = 0, topN = 0; for (const [c, n] of cand) if (n > topN) { topN = n; top = c; }
   if (!topN) return null;
   const Lt = lab(top), fam = (c) => { const [l, a, b] = lab(c); return Math.hypot(a - Lt[1], b - Lt[2]) <= 16 + Math.abs(l - Lt[0]) * 0.35; };
   const field = new Uint8Array(N), fc = new Map(), famc = new Map(); let fN = 0, famN = 0, hs = 0, vs = 0;
   for (let j = 0; j < N; j++) { if (!cl[j] || ring[j] < 1 || !fam(col[j])) continue; famN++; hs += hr[j]; vs += vr[j]; inc(famc, col[j]); if (hr[j] >= 3 && vr[j] >= 3) { field[j] = 1; fN++; inc(fc, col[j]); } }
   let darkest = 0, dl = 1e9; for (const c of all.keys()) { const l = lab(c)[0]; if (l < dl) { dl = l; darkest = c; } }
-  const ok = (d) => d !== darkest && (rim.get(d) || 0) < 0.6 * all.get(d) && lab(d)[0] >= 10 && fc.get(d) >= 0.12 * fN;
+  // its outline ink: the darkest colour of a sixth of its outline or more
+  let ink = 0, il = 1e9, outN = 0; for (const n of out.values()) outN += n; for (const [c, n] of out) if (n >= outN / 6 && lab(c)[0] < il) { il = lab(c)[0]; ink = c; }
+  const rimmy = (d) => (rim.get(d) || 0) >= 0.6 * all.get(d), edgy = (d) => (out.get(d) || 0) >= 0.6 * all.get(d);
+  const ok = (d) => d !== darkest && !rimmy(d) && lab(d)[0] >= 10 && fc.get(d) >= 0.12 * fN;
   const up = new Map(), dn = new Map();
   for (const c of fc.keys()) {
     const [l, a, b] = lab(c); let bu = null, su = 1e9, bd = null, sd = 1e9;
     for (const d of fc.keys()) { if (d === c || !ok(d)) continue; const [l2, a2, b2] = lab(d), dL = l2 - l, s = Math.abs(dL) + Math.hypot(a2 - a, b2 - b) * 0.6; if (dL > 2.5 && dL < 26 && s < su) { su = s; bu = d; } if (dL < -2.5 && dL > -26 && s < sd) { sd = s; bd = d; } }
     if (bu !== null) up.set(c, bu); if (bd !== null) dn.set(c, bd);
   }
-  const broad = [...famc.values()].filter((n) => n >= 0.1 * famN).length, Lh = hs / Math.max(1, famN), Lv = vs / Math.max(1, famN);
-  return { field, up, dn, fN, bw, x0, y0, pleated: broad >= 2 && Lh <= 4.5 && Lv >= 3 * Lh };
+  const broadL = [...famc].filter(([c, n]) => n >= 0.1 * famN), Lh = hs / Math.max(1, famN), Lv = vs / Math.max(1, famN);
+  const pleated = broadL.length >= 2 && Lh <= 4.5 && Lv >= 3 * Lh;
+  const broad = new Set([...famc].filter(([c, n]) => n >= 0.08 * famN && c !== darkest && c !== ink && !edgy(c)).map(([c]) => c));
+  let shadow = null; if (pleated) { let sl = 1e9; for (const [c] of broadL) { const l = lab(c)[0]; if (l < sl) { sl = l; shadow = c; } } }
+  // what is painted on it
+  // (a px inside its ring of another colour than its broad ones, and not of a line that runs on down it: a seam, a trim)
+  const dev = (j) => ring[j] === 2 && !broad.has(col[j]) && col[j] !== shadow && vr[j] < 8;
+  const device = new Uint8Array(N), seen = new Uint8Array(N), st = [], blocks = [];
+  for (let j0 = 0; j0 < N; j0++) {
+    if (seen[j0] || !dev(j0)) continue;
+    const px = []; st.push(j0); seen[j0] = 1; let ya = bh, yb = -1, xa = bw, xb = -1;
+    while (st.length) { const j = st.pop(), X = j % bw, Y = (j / bw) | 0; px.push(j); ya = Math.min(ya, Y); yb = Math.max(yb, Y); xa = Math.min(xa, X); xb = Math.max(xb, X);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const XX = X + dx, YY = Y + dy, k = YY * bw + XX; if (XX >= 0 && YY >= 0 && XX < bw && YY < bh && !seen[k] && dev(k)) { seen[k] = 1; st.push(k); } } }
+    if (px.length >= 6 && xb - xa >= 2 && yb - ya >= 1 && yb - ya + 1 <= 0.6 * bh) { for (const j of px) device[j] = 1; blocks.push([ya, yb]); }
+  }
+  blocks.sort((a, b) => a[0] - b[0]); const merged = [];
+  for (const b of blocks) { const m = merged[merged.length - 1]; if (m && b[0] <= m[1] + 1) m[1] = Math.max(m[1], b[1]); else merged.push(b.slice()); }
+  return { own: [...all.keys()].filter(fam).sort((a, b) => lab(a)[0] - lab(b)[0]), field, up, dn, fN, bw, bh, x0, y0, ring, cl, col, colours: new Set(all.keys()), broad, ink, darkest, pleated, shadow, device, blocks: merged };
+}
+
+// ---- the master ramps (assets/art.json palette, GROUP.name, dark to light): where a colour stands on them
+let RAMPS = null;
+const hexc = (h) => { const v = parseInt(h.slice(1), 16); return (0xff000000 | ((v & 255) << 16) | (v & 0xff00) | (v >>> 16)) >>> 0; };
+function rampsOf(c) {
+  if (!RAMPS) {
+    RAMPS = new Map(); const P = ART.palette || {};
+    for (const g of Object.keys(P)) for (const k of Object.keys(P[g])) { const r = P[g][k]; if (!Array.isArray(r)) continue; const v = r.map(hexc); v.forEach((c2, i) => { let l = RAMPS.get(c2); if (!l) RAMPS.set(c2, (l = [])); l.push([v, i]); }); }
+  }
+  return RAMPS.get(c) || [];
+}
+// a banner's fold tones: each broad colour's step down its ramp (the ramp of the most of the cloth's colours; never below
+// its outline ink, and where that step is the ink itself, kept a px inside the ring next to the outline, so the line
+// still reads) and its step up (only where the painting has that colour already)
+function foldTones(an) {
+  const dk = new Map(), lt = new Map(), inner = new Set();
+  for (const c of an.broad) {
+    let best = null, bn = -1;
+    for (const [r, i] of rampsOf(c)) { const n = r.filter((v) => an.colours.has(v)).length; if (n > bn) { bn = n; best = [r, i]; } }
+    // (a colour on no master ramp: the ramp is the cloth's own family, dark to light)
+    const [r, i] = best || [an.own, an.own.indexOf(c)], io = r.indexOf(an.ink);
+    if (i >= 1 && !(io >= 0 && i - 1 < io) && !(io < 0 && lab(r[i - 1])[0] < lab(an.ink)[0])) { dk.set(c, r[i - 1]); if (i - 1 <= io) inner.add(c); }
+    if (i + 1 < r.length && an.colours.has(r[i + 1])) lt.set(c, r[i + 1]);
+  }
+  return { dk, lt, inner };
 }
 
 // ---- a piece's pixels (Uint32 RGBA)
@@ -152,27 +212,13 @@ function maskOf(P, w, h, s) {
   return M;
 }
 
-// A wave's whole-px shifts R[0..span] made fit to draw: never more than a px from the one before, and never a short
-// stretch (under L) out of line with the cloth on both sides of it (a strip torn loose, a spike on an edge)
-function smooth(R, span, L) {
-  for (let d = 1; d <= span; d++) R[d] = Math.max(R[d - 1] - 1, Math.min(R[d - 1] + 1, R[d]));
-  for (let pass = 0, moved = true; moved && pass < 4; pass++) {
-    moved = false;
-    for (let a = 1; a <= span;) {
-      let b = a; while (b < span && R[b + 1] === R[a]) b++;
-      if (b < span && R[a - 1] === R[b + 1] && b - a + 1 < L) { for (let d = a; d <= b; d++) R[d] = R[a - 1]; moved = true; }
-      a = b + 1;
-    }
-  }
-}
-
 // ---- one cloth, from the piece's pixels P (w x h, as drawn) and its mask M (maskOf): its rest picture (the cloth as
 // painted) now, its frames later (calm and in a gust: n cells in each of two rows; a string has the calm row only)
 function clothOf(P, M, w, h, s, seed) {
-  const kind = s.k, [x0, y0, x1, y1] = s.r, span = Math.max(1, kind === 'hang' ? y1 - y0 : x1 - x0);
-  const A = s.a ?? (kind === 'hang' ? (span >= 90 ? 3 : span >= 40 ? 2 : 1) : kind === 'string' ? 1 : span >= 48 ? 3 : span >= 22 ? 2 : 1);
-  const lam = s.l ?? (kind === 'hang' ? Math.max(24, Math.round(span * 0.9)) : kind === 'string' ? Math.max(18, Math.round(span * 0.8)) : span < 32 ? Math.max(20, Math.round(span * 1.6)) : Math.max(24, Math.round(span * 0.8)));
-  const rows = s.rows ?? (kind === 'string' ? 1 : 2), n = kind === 'fly' ? 12 : 10, pad = Math.ceil(1.15 * (A + rows - 1)) + 1;
+  const kind = s.k, [x0, y0, x1, y1] = s.r, span = Math.max(1, kind === 'hang' ? y1 - y0 : x1 - x0), sw = kind === 'hang' ? hangSwing(span) : null;
+  const A = s.a ?? (kind === 'string' ? 1 : span >= 48 ? 3 : span >= 30 ? 2 : 1);
+  const lam = s.l ?? (kind === 'string' ? Math.max(18, Math.round(span * 0.8)) : Math.max(24, Math.round(span * 0.8)));
+  const rows = s.rows ?? (kind === 'string' ? 1 : 2), n = sw ? sw.n : flyFrames(kind, span, A), pad = sw ? sw.ghi + 1 : Math.ceil(1.15 * (A + rows - 1)) + 1;
   // the source: the cloth, and what stands before it inside the cloth (a halyard, a staff in a notch) filled from its row,
   // so the rows shift under it with nothing left open; those parts are drawn again in front of every frame
   const Q = new Uint32Array(P), C = new Uint8Array(w * h), front = [];
@@ -196,73 +242,127 @@ function clothOf(P, M, w, h, s, seed) {
   const R0 = new Uint32Array(fw * fh), restMask = new Uint8Array(fw * fh); let restN = 0;
   for (let y = Math.max(0, by0); y <= Math.min(h - 1, by1); y++) for (let x = Math.max(0, bx0); x <= Math.min(w - 1, bx1); x++) { const i = y * w + x, j = (y - by0) * fw + x - bx0; if (M[i] === 1) { R0[j] = P[i]; restMask[j] = 1; restN++; } else if (M[i] === 2) R0[j] = P[i]; }
   for (const i of front) R0[(((i / w) | 0) - by0) * fw + (i % w) - bx0] = P[i];
-  const q = { kind, fw, fh, ox: bx0, oy: by0, n, rows, span, rest: canvasFrom(R0, fw, fh), restMask, restN, c: null, ready: false };
+  const q = { kind, fw, fh, ox: bx0, oy: by0, n, rows, span, rest: canvasFrom(R0, fw, fh), restMask, restN, c: null, ready: false, id: s.id || '?' };
+  // a strip of frames no wider or taller than a phone will hold in one picture
+  if (fw * n > 2048 || fh * rows > 2048) { console.error(`flags: the frames of ${q.id} would be ${fw * n} x ${fh * rows} px (2048 at most); it hangs as painted`); return q; }
   // its frames, a cell at a time
-  const dir = s.h === 'R' ? -1 : 1, lean = s.lean || 1, ph0 = (seed % 97) * 0.731, ph1 = (seed % 89) * 1.37, k1 = TAU / lam, k2 = TAU / Math.max(12, lam * 0.55);
-  const xc = (x0 + x1) / 2, O = new Uint32Array(fw * n * fh * rows), OW = fw * n, Rr = new Int32Array(span + 2), T = new Int8Array(fw * fh), B = new Uint32Array(fw * fh);
+  const dir = s.h === 'R' ? -1 : 1, lean = s.lean || 1, ph0 = (seed % 97) * 0.731, k1 = TAU / lam;
+  const O = new Uint32Array(fw * n * fh * rows), OW = fw * n, Rr = new Int32Array(span + 2), Rp = new Int32Array(span + 2), T = new Int8Array(fw * fh), B = new Uint32Array(fw * fh);
   const stack = new Int32Array(fw * fh), seen = new Uint8Array(fw * fh);
-  let an, thick, cell = 0;
+  let an, cell = 0, thick, tails, lines, tones, locked, tip = span, tab = [];
   const near = (a) => Math.abs(wrap(a)) * lam / TAU;   // px from the nearest point of phase 0
+  // a whole frame's shifts (hang: rows; fly, string: columns), downwind positive for a banner
+  const shifts = (f, g, R) => {
+    if (kind === 'hang') {
+      hangRows(span, f, g, R, sw); for (let d = 0; d <= span; d++) R[d] *= lean;
+      // the rows that carry a device shift as one (by their middle row), the rows round them no more than a px a row
+      if (locked) {
+        for (const [a, b] of an.blocks) { const v = R[(a + b) >> 1]; for (let d = a; d <= b; d++) R[d] = v; }
+        for (let d = 1; d <= span; d++) if (!locked[d]) R[d] = Math.max(R[d - 1] - 1, Math.min(R[d - 1] + 1, R[d]));
+        for (const [a] of an.blocks) for (let d = a - 1; d >= 0 && !locked[d] && Math.abs(R[d] - R[d + 1]) > 1; d--) R[d] = R[d + 1] + (R[d] > R[d + 1] ? 1 : -1);
+      }
+    } else flyRows(kind, span, f, g, A, lam, ph0, R, n, tip);
+    return R;
+  };
   q.job = () => {
+    if (q.dead) return true;
     if (an === undefined) {
       an = kind === 'string' ? null : analyse(Q, C, w, Math.max(0, x0), Math.max(0, y0), Math.min(w - 1, x1), Math.min(h - 1, y1));
-      q.look = { pleated: !!an?.pleated, field: an ? an.fN : 0, tones: an ? an.up.size + an.dn.size : 0, most: 0 };   // (for tools/flag_sheets.mjs)
-      if (kind !== 'hang') { thick = new Uint8Array(span + 1); for (let d = 0; d <= span; d++) { const x = dir > 0 ? x0 + d : x1 - d; let run = 0, best = 0; for (let y = Math.max(0, y0); y <= Math.min(h - 1, y1); y++) { run = C[y * w + x] === 1 ? run + 1 : 0; if (run > best) best = run; } thick[d] = best; } }
+      return false;   // (the rest in the next slice of idle time)
+    }
+    if (!lines) {
+      // each line across the cloth (a banner's rows, a flag's columns): where its cloth is, and whether it is a tail (a
+      // dovetail's or a pennant's corner, near the free end: split in two or under three fifths as wide as the cloth is)
+      lines = []; tails = new Uint8Array(span + 1); thick = new Uint8Array(span + 1); let most = 0;
+      for (let d = 0; d <= span; d++) {
+        const xs = [];
+        if (kind === 'hang') { const y = y0 + d; if (y >= 0 && y < h) for (let x = Math.max(0, x0); x <= Math.min(w - 1, x1); x++) if (C[y * w + x] === 1) xs.push(x); }
+        else { const x = dir > 0 ? x0 + d : x1 - d; if (x >= 0 && x < w) for (let y = Math.max(0, y0); y <= Math.min(h - 1, y1); y++) if (C[y * w + x] === 1) xs.push(y); }
+        let runs = 0, run = 0, best = 0; for (let k = 0; k < xs.length; k++) { if (k === 0 || xs[k] !== xs[k - 1] + 1) { runs++; run = 0; } run++; best = Math.max(best, run); }
+        lines.push({ xs, runs }); thick[d] = best; most = Math.max(most, xs.length);
+      }
+      if (kind === 'fly') { tip = span; while (tip > 0 && thick[tip] <= 1) tip--; }
+      // (a flag with one step in it at a time has no tail to follow: that would be a second step)
+      if (!(kind === 'fly' && (span < 30 || A <= 1)) && kind !== 'string') for (let d = Math.ceil(span * 0.7); d <= span; d++) if (lines[d].xs.length && (lines[d].runs >= 2 || lines[d].xs.length < 0.6 * most)) tails[d] = 1;
+      if (kind === 'hang') {
+        // a device's rows (none if they would hold more than half the banner still)
+        if (an && an.blocks.length) { let held = 0; for (const [a, b] of an.blocks) held += b - a + 1; if (held <= 0.5 * span) { locked = new Uint8Array(span + 1); for (const [a, b] of an.blocks) for (let d = a; d <= b; d++) locked[d] = 1; } }
+        if (an && !an.pleated) tones = foldTones(an);
+        // per row: each pixel's lag in rows (pleated cloth: the pleats between it and the downwind edge), and whether an
+        // end of the row is pinned (it meets a staff or a post beside it, which keeps the cloth's edge where it hangs)
+        for (let d = 0; d <= span; d++) {
+          const L = lines[d], y = y0 + d, xs = L.xs; L.k = new Int16Array(xs.length);
+          if (an && an.pleated && !(locked && locked[d])) {
+            const sh = (x) => Q[y * w + x] === an.shadow && an.ring[(y - an.y0) * an.bw + x - an.x0] >= 1 && !an.device[(y - an.y0) * an.bw + x - an.x0];
+            let k = 0;
+            if (lean > 0) for (let m = xs.length - 1; m >= 0; m--) { L.k[m] = k; if (sh(xs[m]) && !(m > 0 && xs[m - 1] === xs[m] - 1 && sh(xs[m - 1])) && m > 0) k++; }
+            else for (let m = 0; m < xs.length; m++) { L.k[m] = k; if (sh(xs[m]) && !(m + 1 < xs.length && xs[m + 1] === xs[m] + 1 && sh(xs[m + 1])) && m + 1 < xs.length) k++; }
+          }
+          if (xs.length) { const a = xs[0], b = xs[xs.length - 1], m1 = a > 0 ? M[y * w + a - 1] : 0, m2 = b < w - 1 ? M[y * w + b + 1] : 0; L.pinL = m1 === 2 || m1 === 3; L.pinR = m2 === 2 || m2 === 3; }
+        }
+      }
+      q.look = { pleated: !!an?.pleated, field: an ? an.fN : 0, tones: an ? an.up.size + an.dn.size : 0, most: 0, dk: tones ? tones.dk.size : 0, lt: tones ? tones.lt.size : 0, devices: locked ? an.blocks.length : 0, tails: tails.reduce((a, b) => a + b, 0), pins: lines.filter((L) => L.pinL || L.pinR).length };   // (for tools/flag_sheets.mjs)
       return false;
     }
     const f = cell % n, g = (cell / n) | 0, th = (TAU * f) / n, Ag = A + g;
     T.fill(0); B.fill(0);
-    const fieldAt = (x, y) => an && an.field[(y - an.y0) * an.bw + x - an.x0] === 1;
+    shifts(f, g, Rr);
+    // a tail follows a frame behind (no more than a px from the line before it)
+    if (tails.some((v) => v)) { shifts(f - 1, g, Rp); for (let d = 1; d <= span; d++) if (tails[d]) Rr[d] = Math.max(Rr[d - 1] - 1, Math.min(Rr[d - 1] + 1, Rp[d])); }
     if (kind === 'hang') {
-      // each row's shift: nothing at its top two rows, more toward the hem; never more than a px from the row over it, and
-      // no stretch of fewer than a tenth of its rows out of line with the rows on both sides of it (smooth)
-      const bias = (0.25 + 0.15 * g) * lean;
-      for (let d = 0; d <= span; d++) { const e = d < 2 ? 0 : (d / span) ** 1.6; Rr[d] = Math.round(e * Ag * (bias + 0.5 * Math.sin(th + ph0 - k1 * d) + 0.25 * Math.sin(2 * th + ph1 - k2 * d))); }
-      smooth(Rr, span, Math.max(3, Math.round(span / 10)));
-      // the fold: where the wave carries the cloth under it further downwind, hugging that jog of the rows
-      let fold = -1;
-      if (an && !an.pleated && span >= 30) {
-        let bestE = 0;
-        for (let m = -4; m <= 4; m++) {
-          const dc = (th + ph0 - Math.PI - TAU * m) / k1; if (dc < 2 || dc > span) continue;
-          const e = (dc / span) ** 1.6 * Ag; if (e < 0.7 || e <= bestE) continue;
-          let j = -1; for (let o = 0; o <= 2 && j < 0; o++) for (const dd of [Math.round(dc) - o, Math.round(dc) + o]) if (j < 0 && dd >= 2 && dd <= span && Rr[dd] - Rr[dd - 1] === lean) j = dd;
-          if (j >= 0) { bestE = e; fold = j; }
-        }
+      // the folds: where the rows' shift steps, two rows a step down the cloth's ramp on the side the cloth turns away,
+      // the row on the other side of the bend a step up (only in tones the painting has)
+      const fold = new Int8Array(span + 1);
+      if (tones) for (let d = 1; d <= span; d++) {
+        const j = (Rr[d] - Rr[d - 1]) * lean; if (!j) continue;
+        const [dk1, dk2, lt1] = j > 0 ? [d, d + 1, d - 1] : [d - 1, d - 2, d];
+        for (const e of [lt1]) if (e >= 0 && e <= span && !fold[e]) fold[e] = 1;
+        for (const e of [dk1, dk2]) if (e >= 0 && e <= span) fold[e] = -1;
       }
-      for (let y = Math.max(0, y0); y <= Math.min(h - 1, y1); y++) {
-        const d = y - y0, r = Rr[d];
-        for (let x = Math.max(0, x0); x <= Math.min(w - 1, x1); x++) {
-          const i = y * w + x; if (C[i] !== 1) continue;
-          const X = x + r - bx0, Y = y - by0; if (X < 0 || X >= fw) continue;
-          const j = Y * fw + X, c = Q[i]; B[j] = c;
-          if (fold >= 0 && fieldAt(x, y)) { const v = d - 0.4 * (x - xc) * lean - fold; if (v >= -2 && v < 0 && an.up.has(c)) T[j] = 1; else if (v >= 0 && v < 2 && an.dn.has(c)) T[j] = -1; }
+      for (let d = 0; d <= span; d++) {
+        const L = lines[d], xs = L.xs, y = y0 + d, Y = y - by0; if (!xs.length) continue;
+        // upwind to downwind, each pixel by its lag; where a pleat's step opens a px its shadow fills it, where it closes
+        // one its shadow gives way
+        const up = lean > 0, m0 = up ? 0 : xs.length - 1, m1 = up ? xs.length : -1, st = up ? 1 : -1;
+        let pX = null, px = null;
+        for (let m = m0; m !== m1; m += st) {
+          const x = xs[m], r = Rr[Math.max(0, d - L.k[m])], X = x + r - bx0; if (X < 0 || X >= fw) { pX = X; px = x; continue; }
+          const i = y * w + x, c = Q[i];
+          if (pX !== null && Math.abs(x - px) === 1) { const gap = (X - pX) * st; if (gap > 1) for (let G2 = pX + st; G2 !== X; G2 += st) { if (G2 >= 0 && G2 < fw) B[Y * fw + G2] = c; } else if (gap < 1) { continue; } }
+          const j = Y * fw + X; B[j] = c;
+          if (fold[d]) { const a = (y - an.y0) * an.bw + x - an.x0, rg = an.ring[a]; if (rg >= 1 && !an.device[a] && (fold[d] < 0 ? tones.dk : tones.lt).has(c) && !(fold[d] < 0 && rg < 2 && tones.inner.has(c))) T[j] = fold[d]; }
+          pX = X; px = x;
+        }
+        // an end that meets a staff stays where it hangs: what would open between them is filled with the cloth inside
+        // its edge, and what would cross the staff is left out
+        for (const [pin, m, out] of [[L.pinL, 0, -1], [L.pinR, xs.length - 1, 1]]) {
+          if (!pin) continue;
+          const x = xs[m], xi = xs[Math.max(0, Math.min(xs.length - 1, m - out))], r = Rr[Math.max(0, d - L.k[m])], X = x - bx0;
+          for (let k = 1; k <= Math.abs(r) + 1; k++) { const Xo = X + out * k; if (Xo >= 0 && Xo < fw) { B[Y * fw + Xo] = 0; T[Y * fw + Xo] = 0; } }
+          if (r * out < 0) for (let k = 1; k <= Math.abs(r); k++) { const Xi = X - out * k; if (Xi >= 0 && Xi < fw) { B[Y * fw + Xi] = Q[y * w + xi]; T[Y * fw + Xi] = 0; } }
+          B[Y * fw + X] = Q[y * w + x]; T[Y * fw + X] = 0;
         }
       }
     } else {
-      // each column's rise and fall: nothing at the hoist, the most at the fly (a string: still at both ends)
-      for (let d = 0; d <= span; d++) { const u = d / span, e = kind === 'string' ? Math.sin(Math.PI * u) : u ** 1.25; Rr[d] = Math.round(e * Ag * Math.sin(k1 * d - th + ph0)); }
-      smooth(Rr, span, 3);
-      // a tail one px thin (and a fleck of it) moves with the last column that is thicker
-      if (kind === 'fly') { let last = span; while (last > 0 && thick[last] <= 1) last--; for (let d = last + 1; d <= span; d++) Rr[d] = Rr[last]; }
+      // each column's rise and fall: nothing at the hoist, the most at the fly (a string: still at both ends); a tail one
+      // px thin (and a fleck of it) moves with the last column that is thicker
+      if (kind === 'fly') for (let d = tip + 1; d <= span; d++) Rr[d] = Rr[tip];
+      const step = kind === 'fly' && (span < 30 || A <= 1);
       for (let d = 0; d <= span; d++) {
         const x = dir > 0 ? x0 + d : x1 - d; if (x < 0 || x >= w) continue;
-        const a = k1 * d - th + ph0, e = (d / span) ** 1.25 * Ag, lit = kind === 'fly' && e >= 0.6 && near(a) <= 1, dark = kind === 'fly' && e >= 0.6 && near(a - Math.PI) <= 1.5;
-        for (let y = Math.max(0, y0); y <= Math.min(h - 1, y1); y++) {
-          const i = y * w + x; if (C[i] !== 1) continue;
-          const X = x - bx0, Y = y + Rr[d] - by0; if (Y < 0 || Y >= fh) continue;
+        const a = k1 * d - th + ph0, e = (d / span) ** 1.25 * Ag, lit = kind === 'fly' && !step && e >= 0.6 && near(a) <= 1, dark = kind === 'fly' && !step && e >= 0.6 && near(a - Math.PI) <= 1.5;
+        for (const y of lines[d].xs) {
+          const i = y * w + x, X = x - bx0, Y = y + Rr[d] - by0; if (Y < 0 || Y >= fh) continue;
           const j = Y * fw + X, c = Q[i]; B[j] = c;
-          if ((lit || dark) && fieldAt(x, y)) { if (lit && an.up.has(c)) T[j] = 1; else if (dark && an.dn.has(c)) T[j] = -1; }
+          if ((lit || dark) && an && an.field[(y - an.y0) * an.bw + x - an.x0] === 1) { if (lit && an.up.has(c)) T[j] = 1; else if (dark && an.dn.has(c)) T[j] = -1; }
         }
       }
+      // no hairline of shade along a flag's rows
+      for (let Y = 0; Y < fh; Y++) for (let X = 0; X < fw;) { const j0 = Y * fw + X, t = T[j0]; let b = X; while (b + 1 < fw && T[Y * fw + b + 1] === t) b++; if (t && b === X) T[j0] = 0; X = b + 1; }
     }
-    // no hairline of shade (a band under two px across: down a banner's columns, along a flag's rows) and no lone speck
-    // (a toned patch of fewer than three px keeps its colour); and at most a tenth of the field
-    const across = kind === 'hang' ? fw : 1, along = kind === 'hang' ? 1 : fw, lines = kind === 'hang' ? fw : fh, len = kind === 'hang' ? fh : fw;
-    for (let l = 0; l < lines; l++) for (let a = 0; a < len;) {
-      const j0 = l * along + a * across, t = T[j0]; let b = a; while (b + 1 < len && T[l * along + (b + 1) * across] === t) b++;
-      if (t && b === a) T[j0] = 0; a = b + 1;
-    }
+    tab.push(Array.from(Rr.subarray(0, span + 1)));
+    // no lone speck of a fold (a toned patch of fewer than three px keeps its colour); a flag's bands at most a tenth of
+    // its field
     let toned = 0;
     for (let j0 = 0; j0 < T.length; j0++) {
       if (!T[j0] || seen[j0] === cell + 1) continue;
@@ -271,48 +371,76 @@ function clothOf(P, M, w, h, s, seed) {
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const XX = X + dx, YY = Y + dy, k = YY * fw + XX; if ((dx || dy) && XX >= 0 && YY >= 0 && XX < fw && YY < fh && T[k] === t && seen[k] !== cell + 1) { seen[k] = cell + 1; stack[sp++] = k; } } }
       if (cnt < 3) for (const j of list) T[j] = 0; else toned += cnt;
     }
-    if (an && toned > 0.1 * an.fN) { for (let j = 0; j < T.length; j++) if (T[j] < 0) T[j] = 0; toned = 0; for (let j = 0; j < T.length; j++) if (T[j]) toned++; if (toned > 0.1 * an.fN) { T.fill(0); toned = 0; } }
-    if (an) q.look.most = Math.max(q.look.most, toned / an.fN);
+    if (kind !== 'hang' && an && toned > 0.1 * an.fN) { for (let j = 0; j < T.length; j++) if (T[j] < 0) T[j] = 0; toned = 0; for (let j = 0; j < T.length; j++) if (T[j]) toned++; if (toned > 0.1 * an.fN) { T.fill(0); toned = 0; } }
+    if (an) q.look.most = Math.max(q.look.most, toned / Math.max(1, kind === 'hang' ? restN : an.fN));
     const base = g * fh * OW + f * fw;
-    for (let Y = 0; Y < fh; Y++) for (let X = 0; X < fw; X++) { const j = Y * fw + X, c = B[j]; if (!c) continue; O[base + Y * OW + X] = T[j] > 0 ? an.up.get(c) : T[j] < 0 ? an.dn.get(c) : c; }
+    for (let Y = 0; Y < fh; Y++) for (let X = 0; X < fw; X++) {
+      const j = Y * fw + X, c = B[j]; if (!c) continue;
+      O[base + Y * OW + X] = !T[j] ? c : kind === 'hang' ? (T[j] > 0 ? tones.lt : tones.dk).get(c) : T[j] > 0 ? an.up.get(c) : an.dn.get(c);
+    }
     for (const i of front) O[base + (((i / w) | 0) - by0) * OW + (i % w) - bx0] = P[i];
     if (++cell < n * rows) return false;
+    q.table = tab; q.faults = framesFault(O, R0, OW, fw, fh, n, rows);
+    if (q.faults.length) console.error(`flags: the frames of ${q.id} (${kind}, ${span} long): ${q.faults.join('; ')}`);
     q.c = canvasFrom(O, OW, fh * rows); q.ready = true; q.job = null; return true;
   };
   later(q.job);
   return q;
 }
+// what is wrong with a strip of frames: a frame the same as the one before it, or the cloth as painted two frames running
+function framesFault(O, R0, OW, fw, fh, n, rows) {
+  const out = [], cellEq = (ga, fa, gb, fb) => { for (let Y = 0; Y < fh; Y++) { const a = ga * fh * OW + fa * fw + Y * OW, b = gb * fh * OW + fb * fw + Y * OW; for (let X = 0; X < fw; X++) if (O[a + X] !== O[b + X]) return false; } return true; };
+  const still = (g, f) => { for (let Y = 0; Y < fh; Y++) { const a = g * fh * OW + f * fw + Y * OW; for (let X = 0; X < fw; X++) if (O[a + X] !== R0[Y * fw + X]) return false; } return true; };
+  for (let g = 0; g < rows; g++) for (let f = 0; f < n; f++) {
+    const p = (f + n - 1) % n, row = g ? 'gust' : 'calm';
+    if (n > 1 && cellEq(g, f, g, p)) out.push(`${row} frame ${f} is frame ${p} again`);
+    if (still(g, f) && still(g, p)) out.push(`${row} frames ${p} and ${f} both hang as painted`);
+  }
+  return out;
+}
 
 // A piece that waves: its picture without its cloth (drawn into the room as before, mirrored there if it is mirrored)
 // and each cloth. Cached by piece, variant (a dimmed picture), mirroring and the room's wind.
-const CACHE = new Map(), KEEP = 40;
+// The cache is held to a budget of bytes (every picture of it, counted at four bytes a px); one let go is cleared at once
+// (its canvases set to nothing, its frames left unbuilt), unless it was used in the last few seconds (the room in play).
+const CACHE = new Map(), BUDGET = 24 << 20; let held = 0;
+const bytesOf = (F) => 4 * (F.w * F.h + F.cloths.reduce((s, q) => s + q.fw * q.fh * (1 + q.n * q.rows), 0));
+function evict() {
+  const now = performance.now();
+  for (const [k, F] of CACHE) {
+    if (held <= BUDGET) break; if (now - F.used < 5000) continue;
+    CACHE.delete(k); held -= F.bytes; F.bare.width = 0;
+    for (const q of F.cloths) { q.dead = true; q.ready = false; if (q.rest) q.rest.width = 0; if (q.c) q.c.width = 0; }
+  }
+}
 const seedOf = (key) => [...key].reduce((v, ch) => (v * 31 + ch.charCodeAt(0)) >>> 0, 7);
 function flagOf(key, variant, specs, im, sx, sy, w, h, flip, lean) {
   const ck = key + '|' + variant + '|' + flip + '|' + lean; let F = CACHE.get(ck);
-  if (F) { CACHE.delete(ck); CACHE.set(ck, F); return F; }
+  if (F) { CACHE.delete(ck); CACHE.set(ck, F); F.used = performance.now(); return F; }
   const P = pixels(im, sx, sy, w, h), seed = seedOf(key);
   const mir = (q) => [w - 1 - q[2], q[1], w - 1 - q[0], q[3]];
   let Pd = P; if (flip) { Pd = new Uint32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) Pd[y * w + x] = P[y * w + w - 1 - x]; }
   const bare = new Uint32Array(P);
   const cloths = specs.map((s0, i) => {
     const M0 = maskOf(P, w, h, s0); for (let k = 0; k < M0.length; k++) if (M0[k] === 1) bare[k] = 0;
-    const s = flip ? { ...s0, lean, r: mir(s0.r), over: (s0.over || []).map(mir), keep: (s0.keep || []).map(mir), h: s0.h && (s0.h === 'L' ? 'R' : 'L') } : { ...s0, lean };
+    const s = flip ? { ...s0, lean, id: key, r: mir(s0.r), over: (s0.over || []).map(mir), keep: (s0.keep || []).map(mir), h: s0.h && (s0.h === 'L' ? 'R' : 'L') } : { ...s0, lean, id: key };
     return clothOf(Pd, maskOf(Pd, w, h, s), w, h, s, seed + i * 5);
   });
-  F = { bare: canvasFrom(bare, w, h), cloths, w, h, span: Math.max(...cloths.map((q) => q.span)) };
-  CACHE.set(ck, F); if (CACHE.size > KEEP) CACHE.delete(CACHE.keys().next().value);
+  F = { bare: canvasFrom(bare, w, h), cloths, w, h, span: Math.max(...cloths.map((q) => q.span)), used: performance.now() };
+  F.bytes = bytesOf(F); held += F.bytes; CACHE.set(ck, F); evict();
   return F;
 }
 
 // ---- the room's wind: blowing toward +1 (east) or -1, as its flags fly (from the west where none says otherwise)
 function windOf(r, list) { let s = 0; for (const [specs, flip] of list) for (const q of specs) if (q.k === 'fly') s += (q.h === 'R') !== flip ? -1 : 1; return s < 0 ? -1 : 1; }
 const hashN = (n) => { let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-// a flag in a room: q its cloth at (x, y) (the piece's top left), on a layer; the cloths of one piece keep one pace (by
-// the largest of them: a rag flutters, a tower's banner heaves) and differ in phase
+// a flag in a room: q its cloth at (x, y) (the piece's top left), on a layer; its pace by the largest cloth of its piece
+// (a rag flutters, a tower's banner heaves), and each cloth its own phase, a tempo a tenth either side of that pace and
+// its own time in a gust (a gust comes to it up to a second before or after the next one along)
 function instance(out, q, x, y, layer, i, wind, span, at = Math.round(x) * 7 + Math.round(y) * 13) {
-  const s = hashN(at), p = hashN(at + i * 101 + 1), k = q.kind;
-  const tpf = k === 'fly' ? 3.6 + Math.min(3, Math.max(0.6, span / 25)) + s * 1.2 : k === 'string' ? 6 + s * 2 : 6.5 + Math.min(5, Math.max(1, span / 22)) + s * 1.5;
-  const f = { q, fw: q.fw, fh: q.fh, n: q.n, k, x: x + q.ox, y: y + q.oy, layer, tpf, ph: p * q.n, t: -1, w: 0.003 + s * 0.004, wp: s * 9, wind, cover: null, cell: 0, row: 0 };
+  const s = hashN(at), p = hashN(at + i * 101 + 1), v = hashN(at + i * 57 + 3), k = q.kind;
+  const tpf = (k === 'fly' ? 3.6 + Math.min(3, Math.max(0.6, span / 25)) + s * 1.2 : k === 'string' ? 6 + s * 2 : 6 + Math.min(3.5, Math.max(1, span / 25)) + s) * (0.9 + 0.2 * v);
+  const f = { q, fw: q.fw, fh: q.fh, n: q.n, k, x: x + q.ox, y: y + q.oy, layer, tpf, ph: p * q.n, t: -1, w: 0.003 + s * 0.004, wp: s * 9 + i * 2.3, go: (v - 0.5) * 140, wind, cover: null, cell: 0, row: 0 };
   (out.flags ||= []).push(f); return f;
 }
 
@@ -414,7 +542,7 @@ function gust(t, x, wind) {
 }
 function advance(f, t, x) {
   if (f.t < 0) f.t = t; let dt = t - f.t; f.t = t; if (dt < 0 || dt > 20) dt = 1;
-  const g = gust(t, x, f.wind);
+  const g = gust(t - (f.go || 0), x, f.wind);
   f.ph += (dt / f.tpf) * (1 + 0.4 * Math.min(1, g)) * (1 + 0.1 * Math.sin(t * f.w + f.wp));
   if (f.ph > 1e6) f.ph -= Math.floor(f.ph / f.n) * f.n;
   const c = Math.floor(f.ph) % f.n; if (c !== f.cell) { f.cell = c; f.row = f.q.rows > 1 && g > 0.4 ? 1 : 0; }   // (calm or gust, taken at a frame's turn)
@@ -469,8 +597,9 @@ export function rooms(ROOMS) {
 
 // ---- the pennants on the far towers of a district's skyline (the top of its landmark plate, src/landmarks.js skyline):
 // little flat pennants on pole tips against the open sky. They are found in the plate itself (a patch of one colour,
-// 8 to 40 px long, with the sky nearly all round it), taken out of a copy of the skyline and waved over it, so the plate
-// is never touched and a repainted one is read again as it is. The plate is read once, while the game is idle, the first
+// 8 to 40 px long, with the sky nearly all round it), clipped out of the plate as it is drawn (a little patch of the
+// plate without each is laid in its box) and waved over it, so the plate is never touched and a repainted one is read
+// again as it is. The plate is read once, while the game is idle, the first
 // time its skyline is shown (until then it is drawn as it is).
 const SKY = new WeakMap(); let skyShown = null;
 // a job that reads the plate a slice at a time (it is a big picture) and hands back what it found
@@ -495,24 +624,36 @@ function skyScan(im, done) {
       for (let k = 0; k < n; k++) { const i = comp[k], X = i % W, Y = (i / W) | 0;
         for (const j of [X > 0 ? i - 1 : -1, X < W - 1 ? i + 1 : -1, Y > 0 ? i - W : -1, Y < H - 1 ? i + W : -1]) { if (j >= 0 && lab2[j] === id) continue; edge++; if (j < 0 || !(P[j] >>> 24)) clear++; } }
       if (clear < edge * 0.9) continue;
-      const px = Array.from(comp.subarray(0, n));
-      // a fleck of the same cloth torn off its tail is the pennant's too
-      for (let Y = Math.max(0, y0 - 3); Y <= Math.min(H - 1, y1 + 3); Y++) for (let X = Math.max(0, x0 - 3); X <= Math.min(W - 1, x1 + 3); X++) { const i = Y * W + X; if (lab2[i] !== id && P[i] === col) { lab2[i] = id; px.push(i); x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } }
-      found.push({ px, r: [x0, y0, x1, y1] });
+      const px = Array.from(comp.subarray(0, n)), body = new Set(px), fleck = [];
+      // a fleck of the same cloth torn off its tail is the pennant's too, joined to it (the px between them filled in its
+      // colour, so no lone px flies apart from it)
+      for (let Y = Math.max(0, y0 - 3); Y <= Math.min(H - 1, y1 + 3); Y++) for (let X = Math.max(0, x0 - 3); X <= Math.min(W - 1, x1 + 3); X++) { const i = Y * W + X; if (lab2[i] !== id && P[i] === col) { lab2[i] = id; px.push(i); fleck.push(i); x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } }
+      const all = new Set(px), touches = (i) => { const X = i % W, Y = (i / W) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && body.has((Y + dy) * W + X + dx)) return true; return false; };
+      for (const i of fleck) {
+        if (touches(i)) { body.add(i); continue; }
+        let best = -1, bd = 1e9; const X = i % W, Y = (i / W) | 0; for (const j of body) { const d = Math.max(Math.abs((j % W) - X), Math.abs(((j / W) | 0) - Y)); if (d < bd) { bd = d; best = j; } }
+        let x = X, y = Y; const tx = best % W, ty = (best / W) | 0;
+        while (Math.max(Math.abs(tx - x), Math.abs(ty - y)) > 1) { x += Math.sign(tx - x); y += Math.sign(ty - y); const k = y * W + x; if (!all.has(k)) { all.add(k); px.push(k); } body.add(k); }
+        body.add(i);
+      }
+      found.push({ px, col, r: [x0, y0, x1, y1] });
     }
     if (i0 < N) return false;
     if (!found.length) { done(null); return true; }
-    const B = new Uint32Array(P), flags = [];
+    const flags = [], patches = [];
     found.forEach((q, i) => {
-      // the pennant cut out on a little picture of its own (its hoist is its deeper end: a pennant tapers to the fly)
-      const [x0, y0, x1, y1] = q.r, w = x1 - x0 + 1, h = y1 - y0 + 1, p = new Uint32Array(w * h), m = new Uint8Array(w * h);
-      for (const j of q.px) { const k = (((j / W) | 0) - y0) * w + (j % W) - x0; p[k] = P[j]; m[k] = 1; B[j] = 0; }
+      // the pennant cut out on a little picture of its own (its hoist is its deeper end: a pennant tapers to the fly), and
+      // the plate in its box without it (a patch laid where it was)
+      const [x0, y0, x1, y1] = q.r, w = x1 - x0 + 1, h = y1 - y0 + 1, p = new Uint32Array(w * h), m = new Uint8Array(w * h), u = new Uint32Array(w * h);
+      for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) u[Y * w + X] = P[(y0 + Y) * W + x0 + X];
+      for (const j of q.px) { const k = (((j / W) | 0) - y0) * w + (j % W) - x0; p[k] = q.col; m[k] = 1; u[k] = 0; }
+      patches.push({ x: x0, y: y0, w, h, c: canvasFrom(u, w, h) });
       const depth = (X) => { let c = 0; for (let Y = 0; Y < h; Y++) c += m[Y * w + X]; return c; };
-      const cq = clothOf(p, m, w, h, { k: 'fly', h: depth(0) >= depth(w - 1) ? 'L' : 'R', r: [0, 0, w - 1, h - 1], a: 1, lean: 1, rows: 1 }, (i * 7 + 3) % 97);
+      const cq = clothOf(p, m, w, h, { k: 'fly', h: depth(0) >= depth(w - 1) ? 'L' : 'R', r: [0, 0, w - 1, h - 1], a: 1, lean: 1, rows: 1, id: 'skyline pennant ' + x0 + ',' + y0 }, (i * 7 + 3) % 97);
       const s = hashN(i * 31 + x0);
       flags.push({ q: cq, fw: cq.fw, fh: cq.fh, n: cq.n, x: x0 + cq.ox, y: y0 + cq.oy, tpf: 4.6 + s * 1.8, ph: s * cq.n, t: -1, w: 0.003 + s * 0.004, wp: s * 9, wind: 1, cell: 0, row: 0 });
     });
-    done({ bare: canvasFrom(B, W, H), flags });
+    done({ patches, flags });
     return true;
   };
 }
@@ -526,7 +667,10 @@ function skyOf(im) {
 export function skyTile(g, im, X, Y) {
   const S = calm() ? null : skyOf(im);
   if (!S || !(S.ok || (S.ok = S.flags.every((f) => f.q.ready)))) { g.drawImage(im, 0, 0, 1024, 256, X, Y, 1024, 256); return; }
-  g.drawImage(S.bare, 0, 0, 1024, S.bare.height, X, Y, 1024, S.bare.height);
+  // the plate but where its pennants hang (clipped out), then the patches without them
+  g.save(); g.beginPath(); g.rect(X, Y, 1024, 256); for (const p of S.patches) g.rect(X + p.x, Y + p.y, p.w, p.h); g.clip('evenodd');
+  g.drawImage(im, 0, 0, 1024, 256, X, Y, 1024, 256); g.restore();
+  for (const p of S.patches) g.drawImage(p.c, X + p.x, Y + p.y);
   const t = G.tick, L = S.flags; skyShown = S;
   for (let i = 0; i < L.length; i++) { const f = L[i];
     if (f.t !== t) advance(f, t, X + f.x);
