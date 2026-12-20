@@ -160,6 +160,11 @@ export function furnish(g,r,sx,opacity) {
       g.fillStyle=n%2?'#171226':'#322948';g.fillRect(cx-w-sx,y+n*4,2*w,4);
     }
   };
+  // The plate's pieces are laid whole (at part strength the lining shows through them and they leave the master
+  // ramps), and a room shows each of the plate's two wall bays once at most: lay(b) gives the bay to lay, the other
+  // one if b is already up, or -1 once both are.
+  g.globalAlpha=1;
+  const laid=new Set(), lay=b=>laid.has(b)?(laid.has(1-b)?-1:(laid.add(1-b),1-b)):(laid.add(b),b);
   for (let j=0;j<r.ch;j++) for(let i=0;i<r.cw;i++) {
     const x=640*i, y=400*j, mode=r.theme==='barbican' ? ({2:3,4:2,5:0,6:0,7:3,8:1,9:0,a:3,b:0,c:i===0?1:3,d:0,e:5,f:2,g:3,h:0,i:5,j:5})[r.id.split('_')[1]] : bayOf(r,i,j);
     if(mode===9||(outside&&mode!==1))continue;
@@ -171,7 +176,7 @@ export function furnish(g,r,sx,opacity) {
     const low = r.kind==='save'||r.kind==='warp'||r.kind==='relic';
     if (r.grandStair) {
       if(j===0&&high){
-        strip(center-80,bottom-256,320,160,256);sill(center,bottom);
+        const b=lay(0);if(b>=0){strip(center-80,bottom-256,b?480:320,160,256);sill(center,bottom);}
       }else if(j===0) {
         // Corbelled niche. Its return dies into the wall behind the stairs.
         for(let n=0;n<9;n++){
@@ -180,7 +185,7 @@ export function furnish(g,r,sx,opacity) {
         }
         strip(center-160,bottom-288,0,320,288);
       }
-      else {strip(center-80,bottom-256,j===2?480:320,160,256);if(high)sill(center,bottom);}
+      else {const b=lay(j===2?1:0);if(b>=0){strip(center-80,bottom-256,b?480:320,160,256);if(high)sill(center,bottom);}}
       if(!high||j===0)strip(x+60,y+30,j%2?832:736,96,202);
       else if(j%2)strip(x+56,y+10,832,96,202);
       if(j===0)strip(x+475,y+30,736,96,202);
@@ -196,7 +201,7 @@ export function furnish(g,r,sx,opacity) {
       continue;
     }
     if (r.inner&&!custom) {
-      if ((seed+j)%3!==0){const top=y+72+(seed%3)*17;strip(center-80,top,(seed+j)%2?320:480,160,256);if(high)sill(center,top+256);}
+      if ((seed+j)%3!==0){const top=y+72+(seed%3)*17,b=lay((seed+j)%2?0:1);if(b>=0){strip(center-80,top,b?480:320,160,256);if(high)sill(center,top+256);}}
       continue;
     }
     if (j+1<r.ch) {
@@ -204,6 +209,7 @@ export function furnish(g,r,sx,opacity) {
       continue;
     }
     const bay=(at,b)=>{
+      if((b=lay(b))<0)return pillar(at);   // both bays are up: a pier stands in its place
       strip(at-80,bottom-256,b?480:320,160,256);
       if(!b&&spec[9]){
         // A punched-through lancet. The brass frame and mullions travel
@@ -227,7 +233,7 @@ export function furnish(g,r,sx,opacity) {
       strip(at-32,bottom-288,640,64,288);
     };
     if(custom){
-      g.globalAlpha=opacity ?? (r.theme==='stacks'?1:mode===1 && r.kit && !['chainmarket','rookeries','cinder','barracks','wharf','tanners'].includes(r.theme) ? 1 : r.kit ? .70 : .83);
+      g.globalAlpha=opacity ?? 1;
       // Low counting rooms and half-height lofts need a short opening.
       const vent=['chainmarket_k','chainmarket_m','cinder_m','cinder_o'].includes(r.id);
       const loft=['rookeries_d','rookeries_f','rookeries_h'].includes(r.id);
