@@ -136,7 +136,7 @@ const ROOM = {
       .hang('lime_curtain', 22, 2);
     K.candles(23, 36);
     K.ent('chest', 2, 23, { item: 'gold', id: r.id, far: true });
-    K.foe('sluicecrab', 14, 23).foe('sluicecrab', 28, 23);
+    K.foe('sluicecrab', 11, 23).foe('sluicecrab', 29, 23);
   },
   // The Sluice Gallery: DEVELOP. The lower sluices: the great sluice stands on its stone sill in the middle, the floor
   // either side a trough. West, the valve house; east, the Lock; up, the settling tank; down through the grating, the
@@ -149,11 +149,11 @@ const ROOM = {
     K.prop('large/great_sluice', 40, 20).prop('hand_windlass', 26, 23).prop('sandbag_stack', 6, 23).prop('valve_wheel_wall', 52, 16).prop('plank_stack', 74, 23).prop('extras/rust_streak', 64, 14).prop('extras/tide_band', 66, 18)
       .hang('pulley_block', 40, 2).hang('hurricane_lamp', 64, 2);
     K.candles(23, 10, 50, 74);
-    K.foe('merrow', 40, 20).foe('gillwretch', 66, 23).foe('gillwretch', 8, 23);
+    K.foe('merrow', 40, 20).foe('gillwretch', 70, 23).foe('gillwretch', 8, 23);
   },
   // The Lock: TWIST. Two pounds and the lock wall between them, down from the vault into the water: the way east goes
   // under it, and only one who breathes water goes that way. From the basin he comes down into the west pound; the
-  // tower stair, the wayring and the way up from the cistern's bridge are in the east pound. Lampreys west, an angler east.
+  // tower stair, the wayring and the way up from the cistern's bridge are in the east pound. Lampreys in the west pound.
   aqueduct_3a(r, K) {
     A(K, 'slime_setts', 'lime_stalactite_crust', 'barnacle_stone'); K.air(1, 2, 78, 22);
     pool(r, 26, 19, 53, 22); K.solid(25, 19, 25, 22).solid(54, 19, 54, 22).solid(38, 2, 41, 18).up(21, 22, 4, 22).down(55, 19, 4, 22);   // the pounds, a ramp up each kerb
@@ -163,7 +163,7 @@ const ROOM = {
       .prop('gauge_staff', 25, 19).prop('mooring_stub', 22, 23).prop('coiled_rope', 58, 23).prop('tide_scale_board', 54, 15).prop('extras/foam_edge', 32, 19).prop('extras/foam_edge', 47, 19).prop('cleat_rail', 10, 15)
       .hang('hurricane_lamp', 30, 2).hang('hurricane_lamp', 50, 2);
     K.candles(23, 6, 72);
-    K.foe('lamprey', 8, 23).foe('angler', 70, 23);
+    K.foe('lamprey', 8, 23);   // the east pound is his way up from the cistern: nothing waits on its grating
   },
   // The Great Cistern: SET PIECE, the wing's great hall, two storeys. A bridge on its piers carries the high road across
   // the cistern from the sluice gallery's grating; its middle span is down, a plank walk laid over the gap and the old
@@ -316,7 +316,7 @@ const ROOM = {
       .hang('root_hang_ceil', 50, 2).hang('dangling_weed', 30, 2);
     K.candles(16, 4, 76);
     K.ent('chest', 74, 16, { item: 'arms', id: r.id });
-    K.foe('puddle', 20, 16).foe('lamprey', 62, 16);
+    K.foe('puddle', 22, 16).foe('lamprey', 62, 16);
   },
 };
 // The small rooms the plan fills itself (the inlet's grate, a font, a wayring, the Tidebreath's cell, a closet, the
