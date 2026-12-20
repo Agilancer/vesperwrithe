@@ -97,9 +97,12 @@ const patterns={
  alpha:['Raised hackles','Moon bite','Pack hunt','front','hackles',ice,
   a=>a.line(22,5.2,0,'wave'),
   a=>{a.side(-1,20,4.7);a.side(1,20,4.7,33)},.8],
+ // The Castellans lock their shields only while both stand at rest, never while a javelin flies or the pincer's embers
+ // run, nor soon after a brother has knelt or a blade is spent (src/bosses/armoury.js). The answer weighs .8 of their
+ // blow: 46 at the armoury, 16 through the 30 a hero of that depth wears, a ninth of his life a token.
  armoury:['Locked shields','Spear hedge','Scissor blades','front',null,iron,
   a=>{a.rise(0,0,5);a.rise(75,14,5)},
-  a=>{a.side(1,57,4.6);a.side(-1,14,4.6,22)}],
+  a=>{a.side(1,57,4.6);a.side(-1,14,4.6,22)},.8],
  mirrors:['Silver backing','False reflection','Glass echo','ranged','cast',violet,
   a=>a.side(a.sign,33,4.5,0,'return'),
   a=>{a.aim(0,4.1);a.side(a.sign,54,4.1,14,'stop')}],
@@ -248,6 +251,7 @@ function canStart(e,F){
  if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
  if(e.area==='ossuary')return e.state==='idle'||e.state==='down';
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st));
+ if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st))&&!e.pin&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.stuck);
  if(e.area==='keep')return !e.endT&&e.st==='fight'&&e.hz.every(h=>h.fall||['walk','idle','hurt'].includes(h.st))||e.ph>0&&neutral.test(e.anim);
  if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
  if(e.area==='hall')return /^idle2?$/.test(e.anim)&&!e.harmless&&!e.soul;
