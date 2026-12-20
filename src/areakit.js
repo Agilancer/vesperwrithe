@@ -40,6 +40,7 @@ function dimmed(ref, area, t) {
   return (L.dim[key] = c);
 }
 export const kitPic = dimmed;
+export const kitMeta = meta;    // a piece's manifest entry (its size and anchor), for what a scenario stands in a room (src/scenario.js)
 // Single, left, right, centre, and alternating middle frames.
 export const ledgeFrame = (i, n) => n === 1 ? 5 : i === 0 ? 0 : i === n - 1 ? 4 : n % 2 && i === (n - 1) / 2 ? 3 : i % 2 ? 1 : 2;
 // ---- a room's pieces (r.props), shared by the designed rooms below and by the rooms grown from the plan when the room
