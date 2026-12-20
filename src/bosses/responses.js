@@ -22,7 +22,7 @@ const patterns={
  barracks:['Standard guard','Bayonet file','Crossfire','ground','rally',blood,
   a=>{a.line(15,4);a.line(52,4,26)},
   a=>{a.side(-1,58,4);a.side(1,18,4,22)}],
- boneyards:['Bone screen','Buried hands','Falling lanterns','heavy','call',bone,
+ boneyards:['Bone screen','Buried hands','Falling lanterns','heavy',null,bone,
   a=>{for(let i=0;i<3;i++)a.rise(i*55,13*i,4.2)},
   a=>{a.lob(-56,0);a.lob(55,13)}],
  chainmarket:['Chain catch','Returning hook','Gibbet trap','ranged',null,iron,
