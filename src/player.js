@@ -23,14 +23,16 @@ import { T, TILE } from './rooms.js';
 import { roomLv } from './castle.js';
 import { spawnFx, number, blood, scatter } from './fx.js';
 import { sfx } from './audio.js';
-import { stat, gift, defence, loose, cast, boomOut, thorns, packOf, inHand, wornIn } from './magic.js';
+import { stat, gift, defence, loose, cast, boomOut, flaskOut, thorns, packOf, inHand, wornIn } from './magic.js';
 import { plungeLand } from './enemies.js';
-import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf, colossalThud } from './techs.js';
+import { wardBroke } from './familiars.js';
+import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf, edgeOf, colossalThud } from './techs.js';
 
 const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
    JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34, HT_SLIDE = 22;
 const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
-const CANCEL = { slash: 14, crush: 17, heavy: 26, thrust: 16, stab: 7, whip: 15, throw: 12, shoot: 22 };              // the tick from which a new attack may cut the settle short (never before its last striking frame is over: a heavy blow keeps its weight)
+const CANCEL = { slash: 14, crush: 17, heavy: 26, thrust: 16, stab: 7, whip: 15, throw: 12, shoot: 18 };
+const TYPE_CANCEL = { javelin: 20, flask: 16 };   // a javelin is a full cast, a flask a lob: neither is flicked out like a knife              // the tick from which a new attack may cut the settle short (never before its last striking frame is over: a heavy blow keeps its weight)
 const BUF = 6;                                                               // ticks an early press of strike, dodge or cast is remembered (jump keeps its own seven)
 const DASH_TAIL = 12, DASH_CD = 18;                                          // from this tick of a backdash he may crouch, jump or strike out of its skid; ticks before the next one
 const TURN = 5, SKID = 5;                                                    // the pivot at a run and the brake: short, and never a step backwards
@@ -56,7 +58,7 @@ export const hbox = (p) => {
   if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 : 0; dx = clamp(lean - 7, 0, 20) * p.face; }   // (eased in from a shoulder 2 px out, so a turned shoulder never hops the box)
   return [p.x - HW + dx, p.y - h, HW * 2, h];
 };
-export const atkPower = () => WEAPONS[inHand()].atk + thirstOf(inHand()) + gift('atk') + Math.floor(stat('str') * 0.6);
+export const atkPower = () => WEAPONS[inHand()].atk + edgeOf(inHand()) + gift('atk') + Math.floor(stat('str') * 0.6);
 const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; } };
 // the animation as drawn: the casting pose is laid over whatever his legs are doing (p.over), everything else is p.anim
 // p.pose: a frame held from outside, while he works one of the city's machines (enemies.js updateMech)
@@ -95,6 +97,8 @@ export function gainXp(n) {
 // o.heavy: a blow that throws him whatever it costs; o.plant: he keeps his feet whatever it costs (set back on the ledge after a fall)
 export function hurtPlayer(dmg, fromX, o = {}) {
   const p = G.player, s = G.save; if (p.inv > 0 || p.dead) return;
+  // a familiar's ward turns one ordinary blow whole and breaks in a ring of light (a lord's blow goes through it)
+  { const w = G.buffs.ward; if (w && w.turn && !o.boss) { G.buffs.ward = null; p.inv = 36; p.flash = 6; wardBroke(p.x, p.y - 30); sfx('clang'); number(p.x, p.y - 62, 'WARDED', '#f0d87a', true); G.shake = Math.max(G.shake, 3); return; } }
   const d = Math.min(Math.max(1, dmg - defence() + irnd(-1, 1)), o.boss ? 1e9 : Math.ceil(s.hpMax * HARD.cap)), away = Math.sign(p.x - fromX || -p.face); s.hp = Math.max(0, s.hp - d);
   number(p.x, p.y - 58, d, '#ff5a5a'); blood(p.x, p.y - 34, 10, away); sfx('hurt'); G.shake = Math.max(G.shake, 5); G.freeze = Math.max(G.freeze, 3);
   // a colossal sword on the floor, before its blow: he is the anvil. The hurt goes in, the swing goes on (a lord's blow and a heavy throw still break it)
@@ -128,7 +132,7 @@ function startAttack(p, id) {
   // A dodge or landing can end the pose early. The other weapon still has to wait.
   if (p.attackClock && p.attackClock.id !== id) return;
   p.atkBuf = 0;
-  if (!id || (WEAPONS[id].cls === 'throw' && boomOut(id))) return;
+  if (!id || (WEAPONS[id].cls === 'throw' && boomOut(id)) || (WEAPONS[id].type === 'flask' && flaskOut(id))) return;   // (one flask of a kind in the air at a time)
   const w = WEAPONS[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand';
   need(packOf(id));
   p.atk = { id, cls: w.cls, stance, name: `${w.anim}_${stance}`, t: 0, sp: (w.speed || 1) * (1 + gift('quick') / 100), hits: new Set(), swung: false, el: w.el, pierce: w.pierce, onHit: weaponHit, tech: wantsTech(p, p.atkUp, id) };   // UP + STRIKE: its art (src/techs.js)
@@ -212,6 +216,7 @@ export function updatePlayer() {
   if (pressed.attack || (pressed.attack2 && s.equip2)) {
     p.atkBuf = BUF;
     p.atkSlot = pressed.attack ? 'weapon' : 'weapon2';
+    { const c = p.attackClock; if (c && c.id !== wornIn(p.atkSlot)) p.atkBuf = Math.max(BUF, Math.ceil((animLen(A[c.name]) - c.t) / c.sp) + 2); }   // a press for the OTHER weapon is kept until this swing is over, and follows it at once
     p.atkUp = !!held.up && (!touchActive() || touchUI.stick.vert);   // an art is asked for on the press (a thumb must push the stick near straight up), and kept with the buffered swing
   } else if (p.atkBuf > 0) p.atkBuf--;
   const weapon = p.atkBuf > 0 ? wornIn(p.atkSlot) : null;
@@ -245,7 +250,7 @@ export function updatePlayer() {
       if (!p.attackClock || (a.stance === 'air' && p.onGround)) {
         if (a.parried && a.stance === 'stand' && p.onGround) p.bellAt = G.tick;
         p.atk = null; p.state = p.onGround ? (held.down ? 'crouch' : 'idle') : 'fall';
-      } else if (p.atkBuf > 0 && weapon === a.id && a.t >= (CANCEL[a.name.split('_')[0]] || CANCEL[a.cls])) startAttack(p, weapon);
+      } else if (p.atkBuf > 0 && weapon === a.id && a.t >= (TYPE_CANCEL[WEAPONS[a.id].type] || CANCEL[a.name.split('_')[0]] || CANCEL[a.cls])) startAttack(p, weapon);
     }
     if (p.atkBuf > 0 && !p.atk && p.state !== 'dive' && p.state !== 'grapple' && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && p.state !== 'slide') startAttack(p, weapon);
     if (p.spellBuf > 0 && !p.atk && p.state !== 'dash' && p.state !== 'slide' && cast(p)) { p.spellBuf = 0; p.castAt = 0; }

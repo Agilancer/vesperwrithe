@@ -10,7 +10,7 @@ import { sfx } from './audio.js';
 import { smite, foes, foeBox } from './enemies.js';
 import { castSpell, updateSpells, drawSpells, resetSpells, wardStruck } from './spellfx.js';
 import { updateAfflict, drawAfflict, resetAfflict, hazard, burst } from './afflict.js';
-import { updateTechs, drawTechs, resetTechs, drawGlow, thirstOf, killed } from './techs.js';
+import { updateTechs, drawTechs, resetTechs, drawGlow, thirstOf, edgeOf, killed, echoOf } from './techs.js';
 import { AFFLICT } from './arms.js';
 import { updateFam, drawFam, resetFam, famStruck } from './familiars.js';
 
@@ -82,7 +82,7 @@ export const wornIn = (slot) => (slot === 'weapon' ? G.save.equip : slot === 'we
 const ORDER = new Map(); for (const T of [SPELLS, FAMILIARS]) Object.keys(T).forEach((id, i, a) => ORDER.set(id, Math.floor((i * 18) / a.length)));   // spells and familiars come deeper as their list goes on
 export const tierOf = (id) => { const it = ITEM(id); return !it ? 99 : it.tier ?? ORDER.get(id) ?? 0; };
 export function pickTiered(lo, hi, o = {}) {
-  const ok = (id) => !owns(id) && !G.drops.some((d) => d.item === id) && !CHESTED.has(id) && (o.rare ? ITEM(id).rare : !ITEM(id).rare) && (!o.only || o.only(id));
+  const ok = (id) => !owns(id) && !G.drops.some((d) => d.item === id) && !CHESTED.has(id) && !ITEM(id).oath && (o.rare ? ITEM(id).rare : !ITEM(id).rare) && (!o.only || o.only(id));   // (a sworn blade is given by its familiar, never found)
   for (let w = 0; w < 18; w += 2) { const pool = ALL_IDS.filter((id) => { const t = tierOf(id); return t >= lo - w && t <= hi + w && ok(id); }); if (pool.length) return pickOf(pool); }
   return null;
 }
@@ -104,7 +104,7 @@ export const reserve = (id) => CHESTED.add(id);            // things that wait i
 export const shoot = (o) => { const sh = { t: 0, life: 80, hits: new Set(), r: 5, ...o }; G.shots.push(sh); return sh; };
 export const fxArt = (shape, el) => { const m = ART.atlases.gear.fx[shape]; return ['gear', `fx_${shape}_${el}_`, m.n, m.dur]; };
 const puff = (shape, el, x, y, o = {}) => G.mfx.push({ art: fxArt(shape, el), x, y, t: 0, flip: !!o.flip, follow: !!o.follow, loop: o.loop || 0, hit: o.hit || null });
-const hurtFoe = (z, sh, fromX) => { const hit = smite(z, sh.dmg, fromX, sh.y, { kind: sh.kind, el: sh.el, aff: sh.aff, hand: !!sh.w, hits: sh.hits, cls: sh.cls || 'stab', slow: sh.slow, push: sh.push, stun: sh.stun, heavy: sh.heavy, onKill: (e) => { if (sh.leech) heal(sh.leech); if (sh.w) killed(e, sh.w, G.player); if (sh.fam) famStruck(sh.fam, 3); } }); if (hit && sh.fam) famStruck(sh.fam, 1); return hit; };
+const hurtFoe = (z, sh, fromX) => { const hp0 = z.hp, hit = smite(z, sh.dmg, fromX, sh.y, { kind: sh.kind, el: sh.el, aff: sh.aff, hand: !!sh.w, fam: !!sh.fam, hits: sh.hits, cls: sh.cls || 'stab', slow: sh.slow, push: sh.push, stun: sh.stun, heavy: sh.heavy, onKill: (e) => { if (sh.leech) heal(sh.leech); if (sh.w) killed(e, sh.w, G.player); if (sh.fam) famStruck(sh.fam, 3); } }); if (hit && sh.fam) famStruck(sh.fam, 1); if (hit && sh.w && z.hp < hp0) echoOf(z, sh.w, hp0 - z.hp); return hit; };   // (his weapon thrown or shot echoes as it does in his hand)
 export function heal(n) { const s = G.save; if (n <= 0 || s.hp >= s.hpMax || G.player.dead) return; const v = Math.min(n, s.hpMax - s.hp); s.hp += v; number(G.player.x, G.player.y - 60, '+' + v, '#7fe08a'); }
 
 // the pack a weapon's pictures are in (tools/art/packs/arms.mjs): listed in the atlases' meta, loaded or not
@@ -116,7 +116,7 @@ export const packOf = (id) => { if (!PACK) { PACK = {}; for (const n of lazyName
 export function loose(p, a) {
   // it leaves at the height of the hand that looses it on this frame (the hero atlas' `hd`), so a ball is never seen to start below its barrel
   const H = ART.atlases.hero, an = H && H.anims[a.name], hd = an && an.hd[animAt(an, a.t)[0]];
-  const w = WEAPONS[a.id], pk = packOf(a.id), dmg = w.atk + thirstOf(a.id) + gift('atk') + Math.floor(stat('str') * (a.cls === 'shoot' ? 0.2 : 0.5)), y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
+  const w = WEAPONS[a.id], pk = packOf(a.id), dmg = w.atk + edgeOf(a.id) + gift('atk') + Math.floor(stat('str') * (a.cls === 'shoot' ? 0.4 : 0.5)), y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
   const sp = { el: w.el, aff: w.aff, w, slow: w.slow || (w.el === 'ice' && !w.aff ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) ? 40 : 0, push: w.knock || 0, leech: w.drain || 0, face: f, dmg };
   const fan = a.tech === 'volley' ? [-0.24, -0.12, 0, 0.12, 0.24] : a.tech === 'split' ? [-0.2, 0, 0.2] : [0];   // an art: five loosed in a fan, or one thrown that splits in three
   if (fan.length > 1) { for (const an of fan) looseOne(p, a, w, pk, { ...sp, dmg: an ? Math.round(dmg * 0.75) : dmg }, y, f, an); return; }
@@ -138,6 +138,7 @@ function looseOne(p, a, w, pk, sp, y, f, an) {
   } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: an * 8, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 2, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
 }
 export const boomOut = (id) => G.shots.some((s) => s.kind === 'boom' && s.id === id);
+export const flaskOut = (id) => G.shots.some((s) => s.burstAt && s.w === WEAPONS[id]);
 
 // ---- spells: the casting itself (its wind-up, its effect, its blows) is spellfx.js
 export function cast(p) {

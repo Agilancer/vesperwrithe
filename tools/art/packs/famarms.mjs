@@ -14,7 +14,7 @@ import { SWORN_IDS, armOf, armLen } from '../../../src/famkin.js';
 
 export function armFrame(id, ai, k = 1) {
   const w = armOf(id), F = new Frame(200, 200, 100, 100), u = ANGLES[ai].u, n = [u[1], -u[0]], h = [F.ox + 0.5, F.oy + 0.5], q = Math.min(1, 0.5 + k * w.k * 0.62);
-  F.part((L) => drawArm(L, w, h, u, n, k * w.k, k < 1 ? q : 1)); F.finish({ selout: false });
+  F.part((L) => drawArm(L, w, h, u, n, k * w.k, k < 1 ? q : Math.max(1, Math.min(1.5, w.k))));   // (a blade scaled up to be seen flying is thickened with it, never left a hair's width) F.finish({ selout: false });
   const half = (armLen(id) * k) / 2;
   return { img: F.img, ox: Math.round(F.ox + u[0] * half), oy: Math.round(F.oy + u[1] * half) };
 }
@@ -25,7 +25,7 @@ function iconImg(id, cell = 16) {
   const b = f.img.bounds(), img = new Img(cell, cell); img.blit(f.img.crop(b.x, b.y, b.w, b.h), Math.floor((cell - b.w) / 2), Math.floor((cell - b.h) / 2)); return img;
 }
 export function bakePack() {
-  const atlas = new Atlas(2048), meta = { len: {} };
+  const atlas = new Atlas(1536), meta = { len: {} };   // (well inside the 2048 px a phone will take)
   for (const id of SWORN_IDS) {
     meta.len[id] = armLen(id);
     for (let ai = 0; ai < ANGLES.length; ai++) { const f = armFrame(id, ai); atlas.add(`a_${id}_${ai}`, f.img, { ox: f.ox, oy: f.oy }); }

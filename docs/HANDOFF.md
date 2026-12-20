@@ -5,6 +5,57 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Mages' Rise and the Castle Approach, laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+Both districts were approved by the two critics in round 3 and merged (`src/areas/magesrise.js`, `src/areas/approach.js`;
+`HANDS`, `SIDES` and `DESIGNED` in `src/areas/index.js`; their old patches gone from `galleries.js`). No district is on
+`check_scen`'s list of those that keep no scenarios any more. What each critic left for whoever comes next:
+* **Mages' Rise.** The yard's blanks are cut as a walked stair both ways and the yard's Bell Tower door is on the floor,
+  so the critical path no longer crosses the yard (the Great Stair and the Bell Tower climb differently, so that is
+  allowed). The yard's sky is still the generic `par_sil_bridges`, not the broken High Bridge (no such silhouette in the
+  library). The Avenue (`magesrise_d`) has no terraces yet. The quarry's west half (x 1-25, rows 2-40) is bare wall. On a
+  phone (844 x 390) the Hall's east chest (x 74.5, row 14) is above the frame from the reading gallery's end. The Court's
+  blinker at (110,23) is about 9 tiles from the east door (its blink waits): add `blinker` to the garrison's `FAST` if
+  more teleporters come. The Bell Tower's east door (39,86) has an adept at the edge of its 9-tile pocket.
+* **The Castle Approach.** The wall walk (`approach_e`) is one flat run of three screens: a rise onto a tower roof would
+  break it. The viaduct gap in `approach_c` wants a parapet. The knot of about eight at f's pavise rack is heavy but
+  within `HARD`. The quarry (`approach_a`) keeps no scenario; the passage (`approach_3`) is the rest before the Captain.
+  The hub font's pier bowman reaches a newcomer in about 4 s (a sentry changed nothing). The flame-horn banner pylon in
+  `approach_f` (`bgobj/apb_banner_pylon`) has no line in the flags' `SPECS` yet, so it hangs still.
+* **Dukes' Row** (merged earlier the same day). The scaldpot portent (`src/portent_sites.js`) in `dukesrow_b` stands at
+  (27,23), 3.5 tiles from the gardeners' trap at x 30.5: move it about 8 tiles off. In `dukesrow_c` the garden front's
+  pilasters and string course stop at x 78 (carry them to the areaway at x 106, or end the house with a quoin), and the
+  under-walk (x 1-92, rows 51-72) is 92 tiles of bare bossage that wants piers and drains. In `dukesrow_7` the flights off
+  the doored decks are ledges (four hops on the short way). There is no coach road (the chair hall stands in for the
+  coach house). Only `dukesrow_4` draws plate pieces; the plate's bays and pier are painted but unused by the fit table.
+* **For every switchback stair** (engine): turning back at a landing after coming down takes him back up the flight he
+  came down; holding the same way walks him off the landing.
+
+### Flags in the wind · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`, approved in round 3)
+
+Out of doors every flag, banner and pennant waves; indoors they hang still (`openAir` in `src/flags.js`).
+- **How a flag is found.** A piece of an area library: a line in `SPECS` (which pixels are cloth: `fly`, `hang`,
+  `string`; `over` and `keep` boxes for a staff or halyard). A painter that bakes cloth into a tileset picture or a
+  room baked whole (Bellmourn, the Gate of Phobos) paints it twice, with and without (`CLOTH.bare`); the bake cuts out
+  what differs (`tools/art/cloth.mjs`: holes inside a piece filled, `checkCloth` stops the bake if anything else moved).
+  Skyline pennants are found in the landmark plate itself and clipped out round small patches.
+- **How it is built.** `src/wave.js` is the swing as whole-px shifts (pure numbers); `src/flags.js` reads the cloth once
+  (its rings, family, broad tones, devices, pleats) and builds the frames a cell at a time in idle time (from the game's
+  loop where there is no idle callback, as on Safari), cached to a 24 MB budget. A banner swings about a lean downwind:
+  its hem a px every frame from -1 to +2 (+3 from 60 rows), a px further in a gust, its top fifth still; rows carrying a
+  device move as one; an edge against a staff stays put; tails follow a frame behind. A flag under 30 px has one step
+  at a time.
+- **Folds.** A step down the broad colour's master ramp, never below the outline ink. A one-tone banner (and a room baked
+  whole): one crease a frame at most, inset 2 px, no lit row (a bevel on every step read as a stack of boxes). Others:
+  two dark rows on each step, a lit row only in a tone the painting has. Pleated cloth: no fold; a row's step breaks
+  only on a pleat's shadow, one pleat further each row.
+- **Checks.** `node tools/check_flags.mjs` (and the bake): no frame equal to the one before it, never as painted twice
+  running, no held hem, one fold band a frame on a one-tone cloth. The game warns in the console for a strip that breaks
+  it. `node tools/flag_sheets.mjs <out> all pieces` films every flag: frames at x3 and x1, play, and a row-offset table.
+- **Costs** (phone page, CPU slowed 4x): a frame within 0.1-0.7 ms of still; idle slices at most ~19 ms (~5 ms real).
+- **Left:** the Barracks banners' colours are off the master ramps (a fault of the painted art; they fold in their own
+  family); no timing on a real phone; `deco_ramparts:pennon`, the dimmed variants and the other wind direction were not
+  filmed.
+
 ### The Drowned Aqueduct, rebuilt by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
 * **The plan** (`src/areas/aqueduct.js`, `planAqueduct`): in from the Laboratory's grate to the Header Tank (font), down
   to the Distributing Basin (the hub: keepers' walk, terrace, cellar). West, the High Arcade (four screens, two tiers, the
@@ -67,9 +118,8 @@ approve. Merged in this batch, beside the art audit below:
 Still on their own branches when this was written (each has its critics' lists; see the task of the same name):
 the stair LAYOUT pass (`worktree-agent-a72d62e1d2c95193e`: flights re-laid clear of windows and each other, with
 `src/plates.js` and `tools/check_stairs.mjs`; round 1 said the pass dropped 181 wall pieces and left stairs that cannot
-be walked both ways, being fixed), waving outdoor flags (`worktree-agent-a8a4d965baa76bde1`, `src/flags.js`, last
-round), and five districts being laid out by hand: Mages' Rise (`ab8d5ba1dc7111d9b`), Dukes' Row (`a11492c7655c1cf9b`),
-the Castle Approach (`a6be4a95aacf4c506`), the Drowned Aqueduct (`a5d0c24f6bc4d2279`) and the Ossuary Catacombs. A
+be walked both ways, being fixed) and the Ossuary Catacombs being laid out by hand (Dukes' Row, the Drowned Aqueduct,
+the waving flags, Mages' Rise and the Castle Approach have since merged; see their entries above). A
 third foe set (Skull Pillar, Barrow Centipede, Vertebral Wyrm, Vault Drip, lamprey, storm eel, Furnace Walker,
 bombard, turret, Ember Bat) is being drawn.
 
@@ -1376,6 +1426,22 @@ Lessons for the next person running this loop:
 * Give each stream exact file ownership and forbid commits; one integrator bakes, tests and commits.
 
 ## 7. Known issues and open critic items
+
+**Arms and familiars, the second pass (20 December 2026), left open** (see `docs/ARMS.md`):
+
+* The Bone Hound familiar is still small beside him (about 24 x 16; the veteran asked for knee height). The other
+  creatures were not redrawn either; the moon's rim (`rimOf` in `src/familiars.js`) is what cuts them out of the wall.
+* The book shows a weapon as its 16 px icon; the veteran asked for it at twice the size in the page's free half.
+* Two names of the first forging speak of another affliction than the arm carries (Rimecrack burns, Cindersliver
+  bleeds): the first forging's names are fixed. Second-forging names were corrected in `upgrade()`.
+* The other weapon still waits for the whole of a swing (the owner's two-weapon rule); its press is now kept until then.
+* Fists have no mechanic of their own (the designer suggested a third-jab cross). A weapon out on a Gyre can still be swung.
+* Flying blades all hang at the same place behind his shoulder.
+* From the critics' last round, none blocking: the rings a familiar sends out (bless, ward, cry) are drawn wholly in front
+  of him; Nova's first two frames read as a bullseye at his hip; The Last Watch has the plainest head of the sworn
+  blades; a smite's number can still land on a fresh hit's; a stone dagger holds one ordinary foe about three quarters of
+  the time; thrown knives and stars at their 12-tick cancel match a sword from range; the flail's head does not lag its
+  handle; `tools/check_arms.mjs` has no floor for a head's size against its haft.
 
 **Boss victory, relics and machines (18 December 2026), left open:**
 

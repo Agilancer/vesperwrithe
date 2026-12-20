@@ -24,6 +24,7 @@ const RANK = {
   lab: ['gremlin', 'quicksilver', 'imp'], barbican: ['redspear', 'knifeman', 'redsword'], chainmarket: ['watchman', 'snatcher', 'bravo'], cinder: ['burnt', 'pitchlobber', 'knifeman'],
   rookeries: ['knifeman', 'snatcher', 'bravo'], barracks: ['redspear', 'redsword', 'redbow'], boneyards: ['boneguard', 'bonewitch', 'necromancer'], wharf: ['drowned', 'sluiceguard', 'dockhook'],
   tanners: ['watchman', 'plaguedead', 'bloodacolyte'],
+  magesrise: ['risewarden', 'blinker', 'emberadept'],
 };
 const RANGED = /bow|archer|lobber|adept|magus|mage|witch|acolyte|necromancer|scribe|alchemist|cantor|augur|weaver|javelin|spit|bubbler|chorister/;
 const FAST = /hound|wolf|knife|snatch|runner|^rat$|cat$|crow|flitter|bat/;   // what is on him in a second: stood well back from a way in
