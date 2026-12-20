@@ -45,9 +45,12 @@ const patterns={
  cloister:['Marble vow','Broken halo','Stone litany','front','vigilDown',['#6e4312','#d9a633','#f7d868','#fff6c4'],
   a=>{a.aim(-.4,3.6,0,'return');a.aim(.4,3.6,0,'return')},
   a=>{a.rise(0,0,5);a.rise(-67,16,4);a.rise(67,16,4)},.9],
- conservatory:['Briar shell','Thorn graft','Night bloom','ground','bloomWind',leaf,
+ // Mother Nettle stoops over her bed and draws the briars round her (unplunge: her rise out of the bed after the spikes, no
+ // tell or opening of hers; bloomWind, the old pose, is the seed volley's own tell). The answer weighs .7 of her blow: 40
+ // at the glasshouse, 10 through the 30 a hero of that depth wears, a sixteenth of his life a token.
+ conservatory:['Briar shell','Thorn graft','Night bloom','ground','unplunge',leaf,
   a=>{a.rise(-27,0,3.7,'coil');a.rise(27,9,3.7,'coil')},
-  a=>{a.lob(0,0);a.side(-1,18,3.2,18,'wave')}],
+  a=>{a.lob(0,0);a.side(-1,18,3.2,18,'wave')},.7],
  dukesrow:['Gilt parry','Bad penny','Foreclosure','front','purse',gold,
   a=>a.lob(0,0,'skip'),
   a=>{a.aim(.1,4.6,0,'return');a.drop(-54,12,5)}],
