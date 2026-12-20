@@ -112,7 +112,7 @@ export function composeKit(r, canvasFor) {
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
   const hasBandFire = r.bands?.some(q => bandFires[q.k]);
   const put = putProp;
-  let stairSrc = null, edgeTones = null;
+  let stairSrc = null, edgeTones = null; r._plates = [];   // the landmark plate's bays, as furnish() lays them (src/landmarks.js)
   for (let sx = 0; sx < pw; sx += 1024) {
     const sw = Math.min(1024, pw - sx), bc = canvasFor(sw, ph), tc = canvasFor(sw, ph), b = bc.getContext('2d'), t = tc.getContext('2d');
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false; b.clearRect(0, 0, sw, ph); t.clearRect(0, 0, sw, ph);
@@ -197,6 +197,7 @@ export function composeKit(r, canvasFor) {
 // the bands of architecture on the wall its rails stop at
 function stairSource(r, sk, area, A, has, props) {
   const timberKey = (k) => k && /plank|board|deck|joist|loft|bunk|parquet|scaffold|hull|gangway|staging|beam/.test(k);
+  const wall0 = (r.walls || []).reduce((a, w) => (!a || (w.x1 - w.x0 + 1) * (w.y1 - w.y0 + 1) > (a.x1 - a.x0 + 1) * (a.y1 - a.y0 + 1) ? w : a), null);   // the room's main back wall
   const avoid = [], bands = [];
   for (const p of props) { if (propLayer(p) === 'front') continue; const [x0, y0] = propAt(p); avoid.push([x0, y0, x0 + p.m.w, y0 + p.m.h]); }
   for (const d of r.doors || []) avoid.push([d.x - 4, d.y - 12, d.x + d.w + 4, d.y + d.h]);
@@ -212,7 +213,8 @@ function stairSource(r, sk, area, A, has, props) {
   for (const p of props) { if (!/window|glass|rose|oculus|lancet|light|door|gate|arch|niche/.test(p.ref)) continue; const [x0, y0] = propAt(p); windows.push([x0, y0, x0 + p.m.w, y0 + p.m.h]); }
   for (const d of r.doors || []) windows.push([d.x - 4, d.y - 12, d.x + d.w + 4, d.y + d.h]);
   return { tread: has('up') && A.img ? [A.img, A.frames.up.x, A.frames.up.y, A.frames.up.w, A.frames.up.h] : null, fill: sk.fill && pic('surfaces/' + sk.fill, area), wantFill: !!sk.fill,
-    wood: (timberKey(sk.floor) && pic('surfaces/' + sk.floor, area)) || (timberKey(sk.plat) && pic('plats/' + sk.plat, area)) || null, wantWood: !!(timberKey(sk.floor) || timberKey(sk.plat)), avoid, bands, wallart, windows };
+    wood: (timberKey(sk.floor) && pic('surfaces/' + sk.floor, area)) || (timberKey(sk.plat) && pic('plats/' + sk.plat, area)) || null, wantWood: !!(timberKey(sk.floor) || timberKey(sk.plat)), avoid, bands, wallart, windows, plates: r._plates,
+    wall: wall0 && dimmed('surfaces/' + wall0.k, area, wall0.dim ?? r.wallDim ?? 0.6), wantWall: !!wall0, floor: sk.floor && pic('surfaces/' + sk.floor, area) };
 }
 
 // what lies behind a designed room: the night, then its layers far to near. A layer's foot stands L.y px over the foot of

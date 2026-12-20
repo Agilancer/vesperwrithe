@@ -36,6 +36,10 @@ const AREA = { lab: 'iron', cinder: 'iron', rookeries: 'timber', wharf: 'timber'
 const OWN = new Set(['stacks']);   // areas whose tileset steps are too dark to stand on a string: the stair lays its own
 const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const warm = (tn) => { const [R, G, B] = rgb(tn[1]); return R - B > 28 && R >= G; };
+const lum = (h) => { const [R, G, B] = rgb(h); return 0.3 * R + 0.59 * G + 0.11 * B; };
+// a tone moved to a luminance, keeping its hue, then put back on the master palette
+const toL = (h, L) => { const [R, G, B] = rgb(h), l = Math.max(1, lum(h)), k = L / l, c = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
+  return snap('#' + [c(R), c(G), c(B)].map((v) => v.toString(16).padStart(2, '0')).join('')); };
 const hash = (a, b) => { let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0; return h ^ (h >>> 15); };
 
 export const ownTreads = (r) => !!r.ownTreads || OWN.has(r.theme);
@@ -94,10 +98,16 @@ export function stairLook(r, src) {
   if (!r.stairMat && /grate|flange|chequer|iron_deck/.test(keys)) mat = 'iron';
   const own = r.stairTones && snapRamp(r.stairTones), smp = (img) => img && rampFrom(img);
   let missing = false; const need = (img, want) => { if (want && !img) missing = true; return img; };
-  const mason = smp(need(src && src.fill, src && src.wantFill)) || (own && !warm(own) ? own : STN);
+  const masonRaw = smp(need(src && src.fill, src && src.wantFill)) || (own && !warm(own) ? own : STN);
   let tn = src && src.tread && !ownTreads(r) ? rampFrom(...src.tread) : null;   // the tileset lays the treads: one stuff with them
-  if (!tn) tn = mat === 'timber' ? ((src && need(src.wood, src.wantWood) && rampFrom(src.wood, 0, 0, 0, 0, true)) || (own && warm(own) ? own : WOOD)) : mat === 'iron' ? (own && AREA[r.theme] === 'iron' ? own : IRN) : mason;
-  const look = { mat, tn, mason };
+  if (!tn) tn = mat === 'timber' ? ((src && need(src.wood, src.wantWood) && rampFrom(src.wood, 0, 0, 0, 0, true)) || WOOD) : mat === 'iron' ? (own && AREA[r.theme] === 'iron' ? own : IRN) : masonRaw;
+  // the values are the room's, whatever the stuff's own: the step ends two steps over the wall's middle tone, the string
+  // a step under them, the lit arris no brighter than the floor's own lit edge and never past ~150 (Straker stays brightest)
+  const wall = smp(need(src && src.wall, src && src.wantWall)), flo = smp(src && src.floor);
+  const Lw = wall ? lum(wall[2]) : 40, Lf = flo ? lum(flo[0]) : 150;
+  const end = Math.max(58, Math.min(118, Lw + 42)), lip = Math.max(end + 22, Math.min(150, Lf, end + 52));
+  const pin = (t) => [toL(t[0], lip), toL(t[1], end), toL(t[2], end - 20), toL(t[3], Math.max(20, end - 40)), toL(t[4], Math.max(10, end - 56))];
+  const look = { mat, tn: pin(tn), mason: pin(masonRaw) };
   if (!missing && src) r._stairLook = look;
   return look;
 }
@@ -195,11 +205,13 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
     F(b, PX - 2, foot - 4, 10, 4, tn[4]); F(b, PX - 1, foot - 4, 8, 1, tn[1]);
   };
   const brace = (PX, top, s) => { for (let k = 0; k < 14; k++) { const bx = s < 0 ? PX - k - 1 : PX + 6 + k, by = top + 14 - k; F(b, bx, by, 1, 3, tn[4]); F(b, bx, by, 1, 2, tn[2]); } };
-  const pier = (cx, topAt, foot) => {   // a stone pier, 12 px wide, its head under the soffit, coursed, on a stepped base
-    for (let x = cx - 6; x < cx + 6; x++) { const top = topAt(x); if (top >= foot - 6) continue; const e = x - (cx - 6);
-      F(b, x, top, 1, foot - top, e === 0 ? tn[4] : e >= 10 ? tn[1] : tn[2]);
-      for (let y = foot - 18; y > top + 3; y -= 14) F(b, x, y, 1, 1, e === 0 ? tn[4] : tn[3]); }
-    F(b, cx - 8, foot - 6, 16, 2, tn[4]); F(b, cx - 7, foot - 6, 14, 1, tn[1]); F(b, cx - 9, foot - 4, 18, 4, tn[4]); F(b, cx - 8, foot - 4, 16, 1, tn[1]); F(b, cx - 8, foot - 3, 16, 3, tn[3]);
+  const pier = (cx, topAt, foot) => {   // a stone pier, 16 px wide, a moulded impost under the soffit, coursed, on a stepped base
+    let low = 0; for (let x = cx - 9; x < cx + 9; x++) low = Math.max(low, topAt(x));   // the impost's foot: under the soffit's lowest point
+    for (let x = cx - 8; x < cx + 8; x++) { const top = topAt(x); if (top >= foot - 6) continue; const e = x - (cx - 8);
+      F(b, x, top, 1, foot - top, e === 0 ? tn[4] : e >= 13 ? tn[1] : e === 1 ? tn[3] : tn[2]);
+      for (let y = foot - 18; y > low + 6; y -= 14) F(b, x, y, 1, 1, e === 0 ? tn[4] : tn[3]); }
+    for (let x = cx - 9; x < cx + 9; x++) { const top = topAt(x); if (low + 4 <= top) continue; F(b, x, Math.max(top, low), 1, 2, tn[1]); F(b, x, Math.max(top, low) + 2, 1, 2, tn[3]); }   // the impost
+    F(b, cx - 10, foot - 6, 20, 2, tn[4]); F(b, cx - 9, foot - 6, 18, 1, tn[1]); F(b, cx - 11, foot - 4, 22, 4, tn[4]); F(b, cx - 10, foot - 4, 20, 1, tn[1]); F(b, cx - 10, foot - 3, 20, 3, tn[3]);
   };
   for (const [a, c, y] of lands) {
     const X0 = a * TILE, X1 = (c + 1) * TILE, Y = y * TILE; if (X1 < x0s || X0 > x1s) continue;
@@ -229,7 +241,7 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
   // full under a bridge, only where he cannot walk under it beneath a ledge; under a longer one, piers or posts where
   // the floor is in reach and nothing stands there (a door, a window, a band of architecture), else a wall plate
   // (timber) or its shadow on the wall (stone)
-  const avoid = (src && src.avoid) || [], wallart = (src && src.wallart) || [], windows = (src && src.windows) || [];
+  const avoid = (src && src.avoid) || [], windows = (src && src.windows) || [], wallart = ((src && src.wallart) || []).concat((src && src.plates) || []);
   const meets = (list, x0, y0, x1, y1) => list.some(([a, b2, c, d]) => x1 > a && x0 < c && y1 > b2 && y0 < d);
   // the floor under a column of a flight, its own steps left out of the way (every step has its lower step beside it)
   const floorUnderOwn = (f, x, y) => { const own = (cx, cy) => { const q = cx - f.i, k = f.d > 0 ? q : -q; return k >= 0 && k < f.n && cy === f.j - k; };
@@ -277,7 +289,7 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
     for (let k = 3; k < f.n - 1; k += 5) {
       const tx = f.i + f.d * k, ty = f.j - k; if (!openAt(tx, ty)) continue;
       const fy = floorUnderOwn(f, tx, ty); if (fy < 0 || fy - ty > 15) continue;
-      const cx = tx * TILE + 8, s0 = soffit(cx) ?? 0; let clear = !meets(windows, cx - 9, s0, cx + 9, fy * TILE) && !meets(wallart, cx - 9, s0, cx + 9, fy * TILE);
+      const cx = tx * TILE + 8, s0 = soffit(cx) ?? 0; let clear = !meets(windows, cx - 11, s0, cx + 11, fy * TILE) && !meets(wallart, cx - 11, s0, cx + 11, fy * TILE) && !meets(avoid, cx - 11, s0, cx + 11, fy * TILE);
       for (let x = cx - 7; x <= cx + 7 && clear; x++) { const s1 = soffit(x); if (s1 === null) { clear = false; break; } if (inOther(x, s1, fy * TILE, id)) clear = false; }
       if (!clear) continue;
       carried = true;
@@ -309,17 +321,22 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
     const railY = (px) => footY - f.d * (px - footX) - 4 - H0;
     const fx = f.i - f.d, footOn = at(fx, f.j) === T.AIR && (at(fx, f.j + 1) === T.SOLID || at(fx, f.j + 1) === T.PLAT);
     const hx = f.i + f.d * f.n, hy = f.j - f.n + 1, headOn = at(hx, hy) === T.PLAT || at(hx, hy) === T.SOLID;
-    const nFoot = footOn ? footX - f.d * 6 : null, nHead = headOn ? (f.d > 0 ? xb + 5 : xa - 6) : null;
+    const canStand = (px, foot) => { const X = px - (wN >> 1), top = railY(px) - 5; if (meets(avoid, X - 8, top - 4, X + wN + 8, foot)) return false;
+      for (let y = top - 3; y < foot; y += 4) if (at(Math.floor(px / TILE), Math.floor(y / TILE)) === T.SOLID) return false;
+      for (let x = X - 1; x < X + wN + 1; x++) if (inOther(x, top, foot - 2, id)) return false; return true; };
+    let nFoot = footOn ? footX - f.d * 6 : null, nHead = headOn ? (f.d > 0 ? xb + 5 : xa - 6) : null;
+    if (nFoot !== null && !canStand(nFoot, footY)) nFoot = null;              // no room for the newel: the rail starts over the first tread
+    if (nHead !== null && !canStand(nHead, hy * TILE)) nHead = null;
     const start = nFoot !== null ? nFoot + f.d * ((wN >> 1) + 1) : (f.d > 0 ? xa + 4 : xb - 5);
     const stop = nHead !== null ? nHead - f.d * ((wN >> 1) + 1) : (f.d > 0 ? xb - 4 : xa + 3);
     const blockedAt = (px) => { const y = railY(px), cx = Math.floor(px / TILE);
       if (at(cx, Math.floor((y - 7) / TILE)) === T.SOLID) return true;
       for (const yy of [y - 1, y + 3]) { const g = at(cx, Math.floor(yy / TILE)); if (g === T.SOLID) return true; if (g === T.PLAT && !inOther(px, yy, yy, -1)) return true; }
-      return banded(px, y - 1, y + 3); };
+      return false; };
     // walk it from the foot; where it is stopped, it ends
     let end = start, stopped = false;
     for (let px = start; f.d > 0 ? px <= stop : px >= stop; px += f.d) { if (blockedAt(px)) { stopped = true; break; } end = px; }
-    if (Math.abs(end - start) < 32) return;   // a stub: no rail
+    if (Math.abs(end - start) < 16) return;   // a stub: no rail
     const newel = (px, foot, top) => {   // a post from `foot` up to its cap at `top`, standing clear of the room's own piers
       if (px < sx - 8 || px > sx + sw + 8) return; const X = px - (wN >> 1);
       if (meets(avoid, X - 8, top - 4, X + wN + 8, foot)) return;
