@@ -37,16 +37,6 @@ function furnish(r, k, x, y) {
 }
 
 const galleries = {
-  // Reach the loggia from either the floating crystals or the eastern roof.
-  magesrise_2(r, ledge, prop) {
-    ledge(55, 58, 20, 'mrp_hover_stone_a');
-    ledge(59, 64, 16, 'mrp_loggia_balcony');
-    ledge(68, 71, 13, 'mrp_hover_stone_b');
-    prop('bgobj/mrb_blasted_tower', 77, 23, 0.36);
-    prop('extras/ex_loggia_colonnettes', 63.5, 23, 0.16);
-    prop('sf_scroll_urn', 61, 16);
-    prop('sf_staff_tub', 53, 23);
-  },
   // A garden stair to the coach house. The treasure stays in view from the street.
   dukesrow_2(r, ledge, prop) {
     ledge(73, 77, 20, 'drp_hedge_planter');
