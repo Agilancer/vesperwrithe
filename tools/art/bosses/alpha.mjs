@@ -1,7 +1,8 @@
+import {bench} from './_relics.mjs';
 // Vargan, the Crownless. All lengths are in Straker's stage pixels.
 // +X faces the prey. On a wall the origin rides 52 px inside the stone.
 import {Atlas} from '../px.mjs';
-import {FOES_BEASTS as B} from '../palette.mjs';
+import {HERO,FOES_BEASTS as B} from '../palette.mjs';
 import {Frame,FG,INK,add,sub,unit,perp,ikp,f,bakeFamily,bayer} from '../foes/_garrison.mjs';
 
 const R=FG.black,M=FG.steel,G=FG.brass,W=FG.wine,E=B.ember,I=B.tusk;
@@ -323,6 +324,15 @@ function render(p){
     }
   });
   frame.pts={eye:add(h,vector(p.pitch),4)};
+  const clasp=bench(frame.img,frame.P(p.c));
+  const leather=HERO.leather;
+  clasp.fill(INK,-14,-7,-6,0,9,4,14,1,11,9,2,10,-3,15,-5,9,-12,7);
+  clasp.fill(leather[2],-12,-4,-6,1,11,5,9,8,-3,7,-10,4);
+  clasp.line(leather[3],-12,-5,-6,1,9,5);
+  const swing=3*Math.sin(p.sash*.3);
+  clasp.line(M[2],-5,7,-8+swing,13,-6+swing,18,swing,20);
+  clasp.line(M[3],-4,7,swing+2,11,swing+2,15);
+  clasp.line(M[4],-7+swing,12,-6+swing,10)
   frame.finish({color:INK,selout:false});
   return frame;
 }

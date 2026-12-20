@@ -32,7 +32,7 @@ export function layout(W, F0) {
 
 export default {
   area: 'ramparts', id: 'ramparts', name: 'The Rampart Wyvern',
-  hp: 190, atk: 14, def: 2, xp: 420, gold: [280, 460], w: 40, h: 90, fly: true, armour: true, touch: 0.4,
+  hp: 190, atk: 13, def: 2, xp: 420, gold: [280, 460], w: 40, h: 90, fly: true, armour: true, touch: 0.4,
   weak: ['ice', 'lance'], resist: ['fire'], immune: [],
 
   arena(r, A) {
@@ -95,8 +95,9 @@ export default {
     for (const f of e.fires) F.drawFrame(ctx, e, PATCH[((f.t >> 2) + f.ph) & 3], f.x - cx, f.y - cy, f.ph & 1 ? true : false, null);
     if (e.burn) for (const [a, b] of e.lay.hoard) for (let x = a; x <= b; x++) F.drawFrame(ctx, e, BLAZE[((t >> 2) + x * 3) & 3], x * TT + 8 - cx, e.lay.hY * TT + 4 - cy, (x & 1) === 1, null);
     // the far wing, the body, the near wing (both wings at the shoulder of whatever frame the body shows)
-    const an = F.an(e), i = F.frame(e), sh = an && an.sh ? an.sh[i] : [10, -72], wx = sx + e.face * sh[0], wy = sy + sh[1];
-    const [wn, wf] = wingNames(e, F);
+    const visual=e.counterArt&&F.displayFrame(e);
+    const an = visual?.track || F.an(e), i = visual?.i ?? F.frame(e), sh = an && an.sh ? an.sh[i] : [10, -72], wx = sx + e.face * sh[0], wy = sy + sh[1];
+    const [wn, wf] = wingNames(e, F, e.fl-e.y-sh[1]);
     if (wf) F.drawFrame(ctx, e, wf, wx - e.face * 5, wy - 3);
     F.drawAnim(ctx, e, sx, sy);
     if (wn) F.drawFrame(ctx, e, wn, wx, wy);
@@ -140,8 +141,10 @@ function steer(e, F, tx, ty, sp, a = 0.16) {
   const dx = tx - e.x, dy = ty - e.y; e.vx = F.clamp(e.vx + Math.sign(dx) * Math.min(a, Math.abs(dx) * 0.02), -sp, sp); e.vy = F.clamp(e.vy + Math.sign(dy) * Math.min(a, Math.abs(dy) * 0.02), -sp, sp);
   if (Math.abs(dx) < 8) e.vx *= 0.85; if (Math.abs(dy) < 8) e.vy *= 0.85; e.x += e.vx; e.y = Math.min(e.y + e.vy, e.fl);
 }
-function wingNames(e, F) {
-  if (e.wing === 'beat') { const i = roomy(e) ? Math.floor(e.wf) % 6 : LOWBEAT[Math.floor(e.wf) % 6]; return [WN[i], WF[i & ~1]]; }
+function wingNames(e, F, clearance) {
+  if (e.wing === 'beat') { let i = roomy(e) ? Math.floor(e.wf) % 6 : LOWBEAT[Math.floor(e.wf) % 6];
+    if(i===2&&clearance<123||i===3&&clearance<150)i=4;
+    return [WN[i], WF[i & ~1]]; }
   if (e.wing === 'Raise' && !roomy(e)) return ['wingN1', 'wingF0'];
   if (e.wing === 'Spill') return [e.anim === 'burn' ? (F.frame(e) ? 'wingNSpill2' : 'wingNSpill1') : 'wingNSpill', null];
   return ['wingN' + e.wing, 'wingF' + e.wing];
@@ -241,7 +244,7 @@ function stamp(e, F, tm, go, sp) {
       for (const d of [-1, 1]) e.waves.push({ x: e.x + d * 30, y: g, dir: d, t: 0 }); F.debris(e.x, g - 4, 10, ['#24223f', '#4c4f76', '#8f98b5']); }
     return;
   }
-  const t = tm - e.landed, stay = Math.round(110 / sp);
+  const t = tm - e.landed, stay = Math.round(136 / sp);
   if (t === 16) F.anim(e, 'stand');
   // he is behind it: the tail comes up, quivers, and lashes low across the stones behind
   if (t > 16 && !e.lash && t < stay - 30 && F.dx(e) * e.face < 0 && Math.abs(F.dx(e)) < 190 && Math.abs(F.dy(e)) < 60) { e.lash = t; F.anim(e, 'coil'); F.sfx('groan'); }

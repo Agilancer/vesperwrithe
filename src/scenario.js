@@ -10,7 +10,7 @@ import { G, irnd, storeSave } from './state.js';
 import { TILE, T } from './rooms.js';
 import { roomLv, rng, hashStr, AREA, CW } from './castle.js';
 import { floorAt, solid } from './world.js';
-import { spawnAt } from './enemies.js';
+import { spawnAt, clearFoe } from './enemies.js';
 import { KINDS, kindsFor } from './foes.js';
 import { spawnFx } from './fx.js';
 import { sfx } from './audio.js';
@@ -83,8 +83,8 @@ export function updateScenario() {
     } else {
       const max = d.max || 4, every = d.every || 90;
       if (S.t % every === 30 && alive(S) < max) { const pt = d.points[irnd(0, d.points.length - 1)]; if (Math.abs(pt[0] - p.x) > 70) bring(S, { kind: d.pool[irnd(0, d.pool.length - 1)], x: pt[0], y: pt[1] }, lv); }
-      if (d.type === 'vigil') { const left = Math.max(0, Math.ceil((d.time - S.t) / 60)); G.note = { text: (d.note || 'STAY ALIVE') + '   ' + left }; if (S.t % 300 === 0) sfx('bell'); if (S.t >= d.time) { sfx('bell'); for (const e of S.foes) if (!e.dead) { e.dead = true; spawnFx('burst_big', e.x, e.y - 24); } return finish(S); } }
-      else { const lit = candles().filter((c) => !c.broken).length; G.note = { text: (d.note || 'PUT OUT THE CANDLES') + '   ' + (S.n - lit) + ' OF ' + S.n }; if (!lit) { for (const e of S.foes) if (!e.dead) { e.dead = true; spawnFx('burst_big', e.x, e.y - 24); } return finish(S); } }
+      if (d.type === 'vigil') { const left = Math.max(0, Math.ceil((d.time - S.t) / 60)); G.note = { text: (d.note || 'STAY ALIVE') + '   ' + left }; if (S.t % 300 === 0) sfx('bell'); if (S.t >= d.time) { sfx('bell'); for (const e of S.foes) clearFoe(e); return finish(S); } }
+      else { const lit = candles().filter((c) => !c.broken).length; G.note = { text: (d.note || 'PUT OUT THE CANDLES') + '   ' + (S.n - lit) + ' OF ' + S.n }; if (!lit) { for (const e of S.foes) clearFoe(e); return finish(S); } }
     }
     return;
   }

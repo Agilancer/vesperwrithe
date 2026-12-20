@@ -1151,16 +1151,102 @@ What this pass learned:
   is drawn.
 
 ```sh
-node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom
+node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom shot:bubble
 ```
 
-The check covers 80 clips, 270 timeline entries and 1425 unchanged frame keys. `check_enemy_techniques` reports 158
+The check covers 80 clips, 274 timeline entries (the four frames of the Bubbling Ooze's shot among them) and 1421
+unchanged frame keys. `check_enemy_techniques` reports 158
 fighters and 474 sequences; `check_foe_nav` on the walking kinds reports the same three failures as the base
 (chatterskull gap and plat, slime plat, quicksilver drop and plat: behaviour, not art); the roster of the five families
 reports 0 bad and no console errors; live shots in undercroft_k, chapel_16, stacks_1s and lab_2c (desktop and phone)
 report no console errors.
 
-Reviews: the critics' rounds for this set are run by the lead after this commit (pending at the time of writing).
-Known open items: the Bubbling Ooze still reads partly as stone; the Shambling Cap's face is small under the brim at 1x;
-the Candelabrum's fall leaves its legs at odd angles; the Chattering Skull's jaw is mostly hidden when shut. The Skull
+Reviews: round 1 (both critics REVISE, ten must-fixes) was answered in round 2:
+
+- Candelabrum: a canvas 92 px wide behind the origin; the fall pivots on the rear claw as one rigid thing (claws turn
+  with their legs) and is set down so nothing passes under the floor; the candles roll out over the flags. The legs
+  are two bones of fixed length (`ikp`, 7.4 + 7.6 px), the walk's rock is keyed [-2, 0, 3, 0], and the fling, hurt and
+  death keep the planted claws where the idle has them. A lathe-turned stem (collars, a vase, a bead round the bell
+  foot), a cast brass mask on the knop with a hard glint, volutes in the scrolls, five-pixel claws, wax runs. All
+  three flames fly on the throw and catch again small.
+- Bubbling Ooze: each bubble a dome lit on its upper front with its middle a step over the skin, two standing proud of
+  the crown; the blown bubble is clear inside (no dither), lit on its upper front, on a wide neck.
+- Shambling Cap: pale fungal flesh (`gill`); the face centred in the stalk (2 x 2 hollows, a 4 px mouth) under the
+  gills; dark, even gills with one lit lip; warts dimmer on the shaded side and narrow at the rim. The walk is contact,
+  pass, contact, pass with each planted foot 2.7 px further back a frame, the stalk a pixel lower at contact, the arms
+  against the legs, the cap swinging 2 px and 6 degrees. The ring turns with the buckling stalk; the cap trails the snap.
+- Chattering Skull: the mouth is an ink wedge laid from the hinge first, the jaw and its teeth over it; on the floor a
+  gaping jaw tips the skull up about its chin; the shards of its death rest on the floor; the round socket is the near
+  one (back from the face's edge), the narrowed one by the edge.
+- Quicksilver: a forward-leaning drop with a domed crown, the far wall's line bowing down round its sides; the wind-up
+  gathers the mass back (`shear`), the skid piles it forward and it rebounds; no beads ride along in the rush; round
+  underneath in the air.
+- The eye catchlights survive: crafted kinds skip the polish pass's speck clean-up (`_polish.clean = false`, new) and
+  clean their own.
+- Acid Jelly: dark where the bell is thick, brightening toward the edge; 3 px lappets; the arms' roots and three
+  gonads (two pixels thick) seen through it; the arms in the acid's top steps. The tendrils follow the previous frame's
+  pulse (`prev`), their wave runs down them, the idle's sway closes its loop (a quarter turn a frame), and they
+  stream above the bell as it falls.
+- Carrion Grub: ivory over the whole body; rings curved round it; two small spiracles; a darker head capsule whose
+  hooks open on the tell. The crawl's hump stands 2-3 px and the body's ends breathe (the tail pulls up, then the head
+  reaches out); the rear bends by a curvature that grows smoothly toward the head; dead, it lies on its back in a C, 9
+  px tall; no loose threads over the cocoon.
+- Ink Blot: the pool gives its ink to the column as it rears; it creeps (back edge held, front flowing); the ink's
+  fan is drawn on the throw's frame only; the hood's tip trails the whip and overshoots; its window is cold blue, so
+  the three slits are the only pale marks.
+- Slime: the heart steps its bands; in flight the stretched drop tips along its arc.
+
+Round 2 (both critics, six must-fixes) was answered in round 3; boxes, events and timing stay as they were (the
+check passes against 7d35ba3 and against c005438, where round 1 was merged):
+
+- Chattering Skull: the leap's box stays [0, -22, 14, 18] and the art fills it: on the two biting frames (3 and 4)
+  the skull is flung 5 px ahead of its own spot (`fwd`), 2 px on the landing frame, back home after; frame 4 sweeps the
+  teeth's arc ahead of the face (`snap`, light, no ink line).
+- Ink Blot: in the air (the hop, the jump's rise and fall) its underside rounds into a drop, 10 px narrowing through 8
+  and 6 to a 3-row tail, and the column's floor gloss is left off.
+- Bubbling Ooze: liquid under foam, no longer snow: the skin a step darker (mid blue under the foam, lighter only
+  toward the light, a glow along the foot), a skirt slumped on the flags like the slime's, round cells for the crown's
+  bumps, white only on the two largest suds and one wet window, the rest of the glints pale.
+- Walking Candelabrum: the knop is a lit egg (its front turned to the light, its back in the brass's shade) and its
+  mask looks forward into the light: brow ridge, nose and near cheek lit, sockets and snarl in the shade tone, every
+  dark feature at least two pixels so the speck pass keeps it. The mask turns with the knop a quarter at a time; fallen,
+  it looks up and only its hollows show. The rolled candles lie apart on the flags.
+- Carrion Grub: dead, it lies on its back curled hard (the middle on the floor, the tail and the head both up and in
+  over it, the head as high as the tail), the belly pale and turned up, the gut on the floor side, the mouth-hooks up
+  and back. The cocoon's windings are strands wound round it, each lit along its upper edge.
+- Shambling Cap: the walk's two contacts are mirrored, 5.4 px apart each (the feet keep their idle offset only when
+  standing), so the gait no longer hitches on frame 2.
+- Quicksilver: one bowed line of the floor's lit edge in its lower half. Acid Jelly: the gonads are simple acid
+  kidneys (no stems), and the oral arms stream up with the tendrils as it falls.
+
+Final round: the animation critic approves; the pixel-art critic approves all but the bubble the ooze swells, answered
+here. That bubble (attack 0-3) is a bubble of film, `filmBubble` in `_ooze.mjs`: a flat film of `bubble[1]` inside a
+pale skin, so only its outer edge takes the ink (it was a ring whose hole the outline pass inked on both sides, a hoop
+on a stick); a 2x2 glint inside the skin at the upper right and a `bubble[3]` crescent inside the lower left, each a
+pixel of film in from the skin; its neck a trumpet of film that widens from the vent and runs on into the bubble, the
+skin open over it. Full grown (attack 3) it is the shot's orb, radius 6, centred where the shot is let go (8 px ahead
+of the feet, 26 up: `BUB_AT`), so at attack 4 the shot takes its place.
+
+The shot it lets go (`bubble_0..3`, four wobbles) is painted by the same `filmBubble`: its old see-through fill came
+out of the outline pass as stripes of ink and film, a dither. Its frames keep their sizes and origins and the shots
+table is as it was; its timing, radius and release are the runtime's (`src/foes/slimes.js`) and unchanged.
+A shot of the `_wild.mjs` packs lives in the atlas's `shots` table, not in a kind's clips, so
+`check_enemy_art.mjs` stops at `foe_slimes/bubble_0` unless it is named: give it `shot:<name>` (here `shot:bubble`)
+and those frames may change, keeping the table, their count, sizes and origins; every other frame stays
+pixel-identical.
+
+Left over from the final round, for the next pass:
+
+- Bubbling Ooze: the foot's glow runs unbroken across the whole skirt, like the lip of a dish. Break it under the suds
+  and fade it at the ends.
+- Chattering Skull, leap 3-4: the skull is drawn up to 6 px ahead of and above its hurt box for 8 ticks. The box lines
+  up with `NIP` (`src/foes/heads.js`), so a short blade at the drawn front can pass through it. A note; no change was
+  asked.
+- Carrion Grub, cocoon: the strands still stack as level dashes. Let them follow the cocoon's curve.
+- Walking Candelabrum, fling 3-4: turned away, the face loses its glints and reads as brows alone.
+- Shambling Cap, walk 2: the crossed legs are drawn off a mirror of frame 0 (the far sole 2 px up, the near sole
+  tapering to a point). The keys are right; the drawing is not.
+- Carrion Grub, death 0: 14 px tall against the live grub's 13. A flatter curl would sit better.
+
+Known open items: the engine's backstep moonwalk (the candelabrum keeping its distance) is runtime, not art. The Skull
 Pillar was triaged in but left for the next set (its pack's shared `bon` tag).

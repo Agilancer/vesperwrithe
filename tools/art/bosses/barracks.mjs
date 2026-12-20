@@ -21,7 +21,7 @@ export function poses() {
   const guard = (b, o = {}) => P(st(0, -104 + b, 4, [22, 0], [-22, 0]), hal([28, -96 + b], 146), { cape: b * 0.1 }, o);
   A.idle = { loop: 1, k: keys([[guard(0), 16], [guard(2), 16]]) };
   const stride = (t, o = {}) => { const s = Math.sin(t * Math.PI * 2), c = Math.cos(t * Math.PI * 2), lift = (q) => Math.max(0, q) * 12;
-    return P(st(4 + s * 2, -104 + Math.abs(s) * 3, 8, [6 + s * 26, -lift(-c)], [-6 - s * 26, -lift(c)]), { cape: 0.3 + Math.abs(s) * 0.25, cph: t * 6, tab: -s * 4, flag: s }, o); };
+    return P(st(4 + s * 2, -104 + Math.abs(s) * 3, 8, [6 + s * 12, -lift(c)], [-6 - s * 12, -lift(-c)]), { cape: 0.3 + Math.abs(s) * 0.25, cph: t * 6, tab: -s * 4, flag: s }, o); };
   A.walk = { loop: 1, k: [0, 1, 2, 3].map((i) => ({ p: P(stride(i / 4), hal([26, -98 + (i % 2)], 148)), d: 12 })) };
   // the chop: the halberd swung up and back over his head, held, and brought down so the axe bites the ground ahead
   const cw = P(st(-8, -100, -12, [26, 0], [-26, 0]), hal([-6, -176], 206), { nod: -6, cape: 0.2 });

@@ -1,3 +1,4 @@
+import {bench} from './_relics.mjs';
 // The boss of the Ossuary: THE BONE COLOSSUS. The pit's dead, heaped for centuries at the bottom of the shaft, have
 // stood up as one: a giant skeleton grown out of the bone heap to the waist, a ribcage the height of a house, two long
 // arms of fused bone and a skull with a cold blue fire in its sockets.
@@ -61,21 +62,43 @@ function skull(look, fire) {
     // the nose: an upturned heart of dark
     const nx = x - fx * 1.05, ny = y + 34; if (ny > -8 && ny < 7 && Math.abs(nx) < 6 - Math.max(0, ny) * 0.5 + (ny < -3 ? (ny + 3) * 0.6 : 0)) return Math.abs(nx) < 1 && ny < 0 ? OS[2] : VOID;
     // the upper teeth
-    if (y >= -17 && y < -8 && Math.abs(x - fx * 0.85) < 25) { const g = (((Math.floor(x - fx * 0.85 + 25) % 6) + 6) % 6); return g === 0 ? OS[1] : y > -10 ? OS[5] : OS[6]; }
+    if (y >= -18 && y < -8 && Math.abs(x - fx*.85)<25) {
+      const tooth=x-fx*.85+25,n=Math.floor(tooth/6),u=tooth%6;
+      const edge=[-9,-13,-8,-10,-9,-16,-10,-8,-12][n];
+      if(y>edge||u<1||y>edge-2&&u>4)return VOID;
+      return u<2?OS[2]:y>edge-2?OS[4]:OS[6];
+    }
     // a crack across the crown
     if (y < -90 && y > -118 && Math.abs(x - (cx - 14 + (y + 90) * -0.4 + Math.sin(y * 0.4) * 2)) < 0.8) return OS[1];
     const nz = Math.sqrt(Math.max(0.05, 1 - u * u * 0.9 - Math.max(0, v) * v * 0.6)), cheek = face && Math.abs(x - fx * 0.7) > 26 ? -0.1 : 0;
     return tone(OS, lit3(u * 0.9, v * 0.8, nz) + cheek - (y > -30 ? 0.3 : 0.22));
   }));
+  const seal=bench(F.img,[70+cx,46]);
+  for(const s of [-1,1]){
+    seal.line(OS[1],s*34,-14,s*18,-4,s*14,7,0,18);
+    seal.line(OS[6],s*33,-17,s*17,-6,s*12,6,0,15);
+    seal.line(OS[2],s*32,-14,s*20,-19,s*12,-32);
+    seal.line(OS[0],s*17,12,s*33,8,s*38,14);
+    seal.line(OS[5],s*16,10,s*32,5,s*37,10)
+  }
+  seal.line(OS[1],-8,-34,-3,-27,-6,-24,-4,-18,-11,-15,-9,-11,-16,-7);
+  seal.line(OS[2],-5,-25,2,-27,5,-23,9,-25,12,-20);
+  seal.line(OS[6],-7,-32,-2,-27,-4,-23);
+  seal.jewel(0,-6,6,WI);
   F.finish(); return F;
 }
+
 // the jaw, hung from the skull's teeth (origin at the middle of its top edge)
 function jaw(look) {
   const F = new Frame(110, 60, 55, 6), fx = look * 9;
   F.part((L) => construct(L, [55, 6], 54, 0, (x, y) => {
     const ax = x - fx, half = 38 - y * 0.55; if (y < 0 || y > 30 || Math.abs(ax) > half) return 0;
     if (y > 24 - Math.abs(ax) * 0.1 + Math.abs(ax) * 0.18) return 0;                            // the chin's curve
-    if (y < 8 && Math.abs(ax) < 24) { if (y < 2) return 0; const g = (((Math.floor(ax + 24) % 6) + 6) % 6); return g === 0 ? OS[1] : OS[6]; }   // the lower teeth
+    if (y < 8 && Math.abs(ax)<24) {
+      const n=Math.floor((ax+24)/6),u=(ax+24)%6;
+      if(y<[3,0,5,2,1,3,0,4][n]||u<1)return 0;
+      return u<2?OS[2]:y>=6?OS[4]:OS[6]
+    }
     if (y < 8 && Math.abs(ax) >= 24 && Math.abs(ax) < 29) return 0;                               // the gap behind them
     return tone(OS, lit3(ax / 40, (y - 14) / 20, 0.8) - 0.05);
   }));
@@ -87,6 +110,12 @@ function jaw(look) {
 function bone(deg) {
   const F = new Frame(56, 56, 28, 28), u = dir(deg), h = PIECE / 2 + 2;
   F.part((L) => ribbon(L, [F.P([-u[0] * h, -u[1] * h]), F.P([u[0] * h, u[1] * h])], [20, 20], bone3(OS), { flat: true }));
+  const {line}=bench(F.img,[28,28],Math.atan2(u[1],u[0]));
+  line(OS[2],-h,-3,-3,-4,3,1,7,1,10,4,h,4);
+  line(OS[5],-h,-5,-4,-6,3,-1,8,0);
+  line(OS[1],-6,-9,-4,-4,-8,1,-5,6);
+  line(OS[4],-3,-8,-2,-4,-6,1);
+
   F.finish({ selout: false }); return F;
 }
 function fore(deg) {
@@ -97,12 +126,20 @@ function fore(deg) {
 function knob(r, k = 1) {
   const F = new Frame(2 * r + 30, 2 * r + 10, r + 15, r + 5);
   F.part((L) => { for (let i = 0; i < k; i++) { const x = F.ox + (k > 1 ? (i ? 1 : -1) * r * 0.55 : 0); L.ellipse(x, F.oy, r * (k > 1 ? 0.75 : 1), r * (k > 1 ? 0.8 : 1), ballShade(OS, { bias: -0.15 })); } });
+  const {line,fill}=bench(F.img,[F.ox,F.oy]);
+  for(const s of [-1,1]){
+    fill(OS[2],s*r,-r*.52,s*(r+7),-6,s*(r+5),r*.42,s*.65*r,r*.83,s*r*.6,-r*.2);
+    fill(OS[4],s*r,-r*.52,s*(r+6),-6,s*(r+1),r*.23,s*r*.45,r*.18);
+    line(OS[6],s*(r+4),-6,s*r,-r*.48,s*r*.51,-r*.24);
+    line(OS[1],s*r*.65,1,s*r*.33,4,s*r*.25,10)
+  }
+  line(OS[2],-r*.43,-r*.71,-2,-3,2,-4,r*.55,-r*.62);
   F.finish(); return F;
 }
 // a hand at a heading (from the wrist toward the fingers), open (a claw, fingers spread) or shut (a fist); mirrored by
 // the game for the other arm. Origin at the wrist.
 function hand(deg, open) {
-  const F = new Frame(220, 220, 110, 110), u = dir(deg), n = [-u[1], u[0]], K = HS, at = (s, t) => F.P([u[0] * s * K + n[0] * t * K, u[1] * s * K + n[1] * t * K]), W = (a) => a.map((v) => v * 1.4);
+  const F = new Frame(292, 292, 146, 146), u = dir(deg), n = [-u[1], u[0]], K = HS, at = (s, t) => F.P([u[0] * s * K + n[0] * t * K, u[1] * s * K + n[1] * t * K]), W = (a) => a.map((v) => v * 1.4);
   if (open) {
     F.part((L) => { for (const t of [-15, -5, 5, 15]) ribbon(L, [at(4, t * 0.3), at(34, t)], W([10, 8]), bone3(OSF)); });                  // the palm's bones
     F.part((L) => { for (const t of [-15, -5, 5, 15]) { const sp = t * 0.25; ribbon(L, [at(34, t), at(52, t + sp), at(66, t + sp * 1.8), at(76 - Math.abs(t) * 0.3, t + sp * 2.4)], W([9, 8, 7, 4]), bone3(OS)); for (const s of [34, 52]) { const q = at(s, t + (s > 34 ? sp : 0)); L.ellipse(q[0], q[1], 7, 7, ballShade(OS, { bias: -0.15 })); } } }, { sep: OS[0] });

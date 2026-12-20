@@ -1,3 +1,5 @@
+import {bench} from './_relics.mjs';
+import {HERO} from '../palette.mjs';
 // The Plague Rook, boss of the Rookeries (src/bosses/rookeries.js): the plague-doctor who walked the tenement roofs
 // on stilts when the sickness came, and stayed up there with the rooks after the last house was shut. A towering
 // figure on strapped stilts, a wide hat, a long pale beak, a black coat with a mantle of feathers, and a shepherd's
@@ -9,7 +11,7 @@ import { C, clamp, lerp, Img, frame, finish, pillowPoly, pillowShapes, seg, rib,
 
 const COAT = PAL.ARMS.ebony, FEATH = PAL.ARMS.obsidian, BEAK = PAL.ARMS.linen, HAT = ENV.bark, WOOD = ENV.wood, IRON = ENV.iron;
 const RAG = ZOMBIE.shroud, GAUNT = ZOMBIE.bone, SLATE = ENV.stone, INK0 = C('#140d1f'), EYE = ENV.glassR || ENV.flame;
-const W = 420, H = 356, OX = 190, OY = 344;
+const W = 496, H = 420, OX = 266, OY = 408;
 const THIGH = 50, SHIN = 124, A_UP = 46, A_FO = 46, STAFF = 200;
 
 // ---------------------------------------------------------------- the body
@@ -23,8 +25,8 @@ function skel(p) {
   const neck = add(hip, up, 76), head = add(add(neck, up, 18), fwd, 6);
   const shN = add(add(neck, fwd, -12), up, -6), shF = add(add(neck, fwd, 12), up, -4);
   const legN = ikp(add(hip, fwd, -6), [p.fN[0], p.fN[1] - p.liftN], THIGH, SHIN, -1), legF = ikp(add(hip, fwd, 8), [p.fF[0], p.fF[1] - p.liftF], THIGH, SHIN, -1);
-  const u = dir(90 - p.ca), hook = add(p.cg, u, STAFF - 60), butt = add(p.cg, u, -60);
   const armN = ikp(shN, p.cg, A_UP, A_FO, 1), armF = ikp(shF, p.hF, A_UP, A_FO, 1);
+  const u = dir(90 - p.ca), hook = add(armN.end, u, STAFF - 60), butt = add(armN.end, u, -60);
   return { hip, up, fwd, neck, head, shN, shF, legN, legF, u, hook, butt, armN, armF };
 }
 // a leg on its stilt: the thigh, the shin strapped to the pole, the pole down to its iron point
@@ -34,6 +36,13 @@ function leg(L, Q, root, ik, far) {
   rib(L, [[k[0] + d[0] * 6 + 4, k[1] + d[1] * 6], [t[0], t[1] - 4]], [8, 6], WOOD, b - 0.05, { flat: true });
   for (const s of [14, 34, 46]) { const q = [k[0] + d[0] * s, k[1] + d[1] * s]; L.rect(Math.round(q[0]) - 5, Math.round(q[1]), 11, 3, HAT[1]); }
   pillowShapes(L, [[ank[0] + 4, ank[1] + 2, 9, 5]], HAT, { r: 3, bias: b });   // the boot on the footrest
+  const socket=bench(L,k,Math.atan2(d[1],d[0])-Math.PI/2);
+  for(let j of [16,38,56]){
+    socket.line(HAT[1],-2,j,9,j-4,9,j+1,-1,j+4);
+    socket.line(HERO.gold[3],-2,j+1,8,j-3);
+    socket.jewel(3,j+1,2,HERO.steel)
+  }
+  socket.line(IRON[3],-4,56,-2,75,-1,88);
   L.rect(Math.round(t[0]) - 2, Math.round(t[1]) - 6, 4, 6, IRON[3]);
 }
 function crook(L, Q, s, p) {
@@ -186,7 +195,7 @@ export function pack() {
   const put = (name, poses, durs, loop = false) => layered(pk, name, poses, durs, loop, { body, layers: [{ pre: 'coat', fn: coat }], keys });
   put('idle', IDLE, [12, 10, 12, 10], true);
   put('walk', Array.from({ length: 8 }, (_, i) => walkPose(i)), 6, true);
-  put('sweep', [0, 8, 18, 30, 35, 42, 52].map((t) => SWEEP.at(t)), [6, 8, 12, 12, 3, 10, 12]);
+  put('sweep', [0, 8, 18, 30, 35, 42, 52].map(t => { const p = SWEEP.at(t); return t===30 || t===35 ? { ...p, ca: t===30 ? 44 : 42.5 } : p; }), [6, 8, 12, 12, 7, 6, 12]);
   put('flock', FLOCK, [8, 10, 26, 20, 10]);
   put('leap', LEAP, [10, 16, 8, 8]);
   put('land', LAND, [10, 14]);

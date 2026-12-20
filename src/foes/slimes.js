@@ -146,7 +146,7 @@ export default {
     if (e.state === 'blow') {
       if (on(e, F) && !e.fired) {
         e.fired = true; F.sfx('squelch');
-        F.shoot(e, { x: e.x + e.face * 8, y: e.y - 26, vx: e.face * 0.8, vy: -0.35, home: 0.035, frames: BUBBLE, dur: 8, r: 6, life: 230, parry: true, onEnd: (s, F) => show(s.from, F, POP, s.x, s.y, 4, 12) });
+        F.shoot(e, { x: e.x + e.face * 8, y: e.y - 26, vx: e.face * 0.8, vy: -0.35, home: 0.035, frames: BUBBLE, dur: 8, r: 6, life: 230, parry: true, flip: e.face < 0, onEnd: (s, F) => show(s.from, F, POP, s.x, s.y, 4, 12) });
       }
       if (F.done(e)) { e.fired = false; e.cd = F.irnd(90, 150); go(e, 'walk', F, 'walk'); }
     }

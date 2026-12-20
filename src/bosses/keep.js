@@ -31,7 +31,7 @@ export function layout(W, F0) {
 
 export default {
   area: 'keep', id: 'keep', name: 'The Three Heralds',
-  hp: 230, atk: 16, def: 3, xp: 480, gold: [320, 520], w: 14, h: 88, fly: true, armour: true, touch: 0.3,
+  hp: 230, atk: 14, def: 3, xp: 480, gold: [320, 520], w: 14, h: 88, fly: true, armour: true, touch: 0.3,
   weak: ['holy'], resist: ['stab'], immune: [],
 
   arena(r, A) {
@@ -52,7 +52,7 @@ export default {
   },
 
   hit(e, dmg, a, F) {
-    if (e.ph === 0) { const h = e.tgt; if (!h || h.fall) return false; const applied = Math.min(dmg, h.hp); h.hp -= dmg; e.hp += dmg - applied; h.flash = 6; if (h.hp <= 0) { h.fall = true; h.anim = ANIM[h.who + 'fall']; h.at = 0; F.sfx('groan'); F.shake(5); } else if (h.st === 'idle' || h.st === 'walk') { h.anim = ANIM[h.who + 'hurt']; h.at = 0; h.st = 'hurt'; h.tm = 0; } return; }
+    if (e.ph === 0) { const h = e.tgt; if (!h || h.fall) return false; const applied = Math.min(dmg, h.hp); h.hp -= dmg; e.hp += dmg - applied; h.flash = 6; if (h.hp <= 0) { F.scatter(e, [h.x-14,h.y-68,28,68]); h.fall = true; h.anim = ANIM[h.who + 'fall']; h.at = 0; F.sfx('groan'); F.shake(5); } else if (h.st === 'idle' || h.st === 'walk') { h.anim = ANIM[h.who + 'hurt']; h.at = 0; h.st = 'hurt'; h.tm = 0; } return; }
     if (e.st === 'enter' || e.st === 'step' && e.tm < 40 || e.st === 'bell' && e.tm < 30) return false;
   },
 
@@ -67,7 +67,7 @@ export default {
     const cx = e.x - sx, cy = e.y - sy, t = F.G.tick || e.t;
     if (e.ph === 0 || e.st === 'enter') {   // each herald under his own clock (the entity's own, borrowed for the draw)
       const at = e.at, face = e.face;
-      for (const h of e.hz) { if (h.gone) continue; e.at = h.at; e.face = h.face; F.drawAnim(ctx, e, h.x - cx, h.y - cy, h.anim, h.flash > 3 ? 'hit1' : h.flash ? 'hit2' : null); }
+      for (const h of e.hz) { if (h.gone) continue; e.at = h.at; e.face = h.face; F.drawAnim(ctx, e, h.x - cx, h.y - cy, h.anim, h.flash === 6 ? 'hit1' : null); }
       e.at = at; e.face = face;
     }
     if (e.ph > 0 && !e.hide && !(e.st === 'enter' && e.tm < 20)) { if (e.heap) F.drawFrame(ctx, e, 'sen_heap', sx, sy, e.face < 0, null); else F.drawAnim(ctx, e, sx, sy); }
@@ -130,8 +130,8 @@ function heralds(e, F, tm) {
   if (e.st !== 'fight') { e.x = e.tgt.x; e.y = e.tgt.y; e.box = [e.x - 12, e.y - 88, 24, 88]; return; }
   // one at a time: whoever's turn it is acts; the rest hold their ground, facing him
   let act = live.find((h) => h.st !== 'idle' && h.st !== 'walk' && h.st !== 'hurt');
-  if (!act && --e.cd <= 0) { const order = live.slice().sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x)); act = order[e.turn++ % order.length]; act.st = 'tell'; act.tm = 0; act.anim = ANIM[act.who + 'tell']; act.at = 0; act.face = Math.sign(p.x - act.x) || act.face; F.sfx(act.who === 'red' ? 'rise' : 'swing'); }
-  const quick = 1 + (3 - live.length) * 0.18;
+  if (!act && !(e.counterArt&&!e.counterArt.cancelled&&e.counterArt.age<e.counterArt.lead+30) && --e.cd <= 0) { const order = live.slice().sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x)); act = order[e.turn++ % order.length]; act.st = 'tell'; act.tm = 0; act.anim = ANIM[act.who + 'tell']; act.at = 0; act.face = Math.sign(p.x - act.x) || act.face; F.sfx(act.who === 'red' ? 'rise' : 'swing'); }
+  const quick = 1 + (3 - live.length) * 0.12;
   for (const h of live) {
     h.tm++;
     if (h.st === 'hurt') { if (h.tm > 10) { h.st = 'idle'; h.anim = ANIM[h.who + 'idle']; } continue; }
@@ -148,7 +148,7 @@ function heralds(e, F, tm) {
   }
   e.x = e.tgt.x; e.y = e.tgt.y; e.box = [e.x - 12, e.y - 88, 24, 88];
 }
-function settle(e, h) { h.st = 'idle'; h.anim = ANIM[h.who + 'idle']; h.at = 0; e.cd = 50; }
+function settle(e, h) { h.st = 'idle'; h.anim = ANIM[h.who + 'idle']; h.at = 0; e.cd = 64; }
 function herald(e, F, h, st, quick) {
   const p = F.p, tell = Math.round(40 / quick);
   if (h.who === 'red') {   // the clarion: three rings of sound roll along the hall at his chest
