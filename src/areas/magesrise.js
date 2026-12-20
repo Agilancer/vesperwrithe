@@ -286,7 +286,7 @@ const ROOM = {
     lamp(r, K, 'sw_ward_lamp', 3, 86); lamp(r, K, 'sw_ward_lamp', 36, 73, { flip: true }); lamp(r, K, 'sw_ward_lamp', 4, 52); lamp(r, K, 'extras/ex_orb_lantern', 8, 2);
     K.ent('sign', 16, 86, { text: 'THE BELL TOWER. ITS BELLS ARE THE CHAIN DUKE\'S NOW, AND THEY DO NOT RING.' }).ent('chest', 30.5, 79, { item: 'gold', id: r.id });
     K.foe('blindaugur', 7, 52);   // alone on the west gallery, over the pit
-    K.foe('emberadept', 31, 73).foe('risewarden', 17, 15);   // up the tower: on the frame's head, and under the bells
+    K.foe('emberadept', 26, 73).foe('risewarden', 17, 15);   // up the tower: on the frame's head, and under the bells
     r.debut = 'blindaugur'; r.calm = [[22, 2, 38, 23], [1, 74, 24, 86]];   // the belfry under the closet's trap; the ringing floor by the yard's door
   },
   // The High Bridge: between the Ward Tower and the Bell Tower under the crown of the Rise, its retaining wall over the
