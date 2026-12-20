@@ -12,6 +12,7 @@ import { ROOMS } from './rooms.js';
 import { AREA, ABILITIES, roomLv } from './castle.js';
 import { BOSSES } from './bosses/index.js';
 import { SPELLS, FAMILIARS, ALL_IDS, ITEM, kindOf } from './gear.js';
+import { xpForLevel } from './famkin.js';
 import { grant, equip, tierOf, tierAt, pickTiered } from './magic.js';
 import { levelsFor } from './soulorb.js';
 
@@ -91,6 +92,7 @@ function throneRoad(s) {
   if (spell) equip('spell', spell);
   const fam = s.fams.filter((id) => FAMILIARS[id].pow).sort((a, b) => FAMILIARS[b].pow / FAMILIARS[b].cd - FAMILIARS[a].pow / FAMILIARS[a].cd)[0];
   if (fam) equip('fam', fam);
+  s.famXp = Object.fromEntries(s.fams.map((id) => [id, xpForLevel(Math.min(40, 12 + T * 2))]));   // they have fought beside him as long as he has walked
 
   s.gold += 6000; s.vials = 8; s.hp = s.hpMax; s.mp = s.mpMax;
   s.room = stone; delete s.px; delete s.py;

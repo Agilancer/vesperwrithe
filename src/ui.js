@@ -13,6 +13,7 @@ import { shownId, OUTFIT } from './coatfx.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, kindOf, ALL_IDS } from './gear.js';
 import { TYPES, TYPE_IDS, typeOf, AFFLICT, TECHS } from './arms.js';
 import { thirstOf } from './techs.js';
+import { famLevel, famPow, movesAt, MOVES, UNLOCK } from './famkin.js';
 import { SETS } from './kit.js';
 import { iconOf, equip, wornIn, stat, gift, defence, spellPower, setCount, packOf } from './magic.js';
 import { ROOMS, TILE } from './rooms.js';
@@ -221,7 +222,7 @@ function cardFacts(id) {   // [words, colour, set close to the one before]
   const it = ITEM(id), k = kindOf(id);
   if (k === 'weapon') { const d = it.atk - WEAPONS[s.equip].atk, o = [['Attack ' + it.atk, PALE]]; if (id !== s.equip && d) o.push([(d > 0 ? '▲' : '▼') + Math.abs(d), d > 0 ? GREEN : RED[5], true]); const sp = specials(it); o.push(['Reach ' + reachWord(it).toLowerCase(), DIM], sp.length ? [low(sp[0]), GOLD[3]] : [low(speedWord(it)), DIM]); return o; }   // three facts at most: the card must not outgrow a phone
   if (k === 'spell') return [[low(it.el + ' ' + it.kind), PURPLE[4]], ['Mana ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['Power ' + spellPower(it), PALE]])];
-  if (k === 'fam') return [[low(FAM_NOTE[it.kind]), PALE], ...(it.pow ? [['Power ' + it.pow, DIM]] : [])];
+  if (k === 'fam') { const lv = famLevel((s.famXp || {})[id]); return [[low(FAM_NOTE[it.kind]), PALE], ...(it.pow ? [['Power ' + famPow(it.pow, lv), DIM]] : []), ...(it.moves ? [['Level ' + lv + ', ' + movesAt(it.moves, lv).length + ' of ' + it.moves.length + ' moves', GOLD[3]]] : [])]; }
   const g = giftWords(it).slice(0, 3).map((w) => [low(w), PALE]); return g.length ? g : [[String(it.text || '').split('. ')[0].replace(/\.$/, ''), DIM]];
 }
 // small capitals let out by a pixel, for the kicker
@@ -532,8 +533,13 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
     words(['REACH ' + reachWord(it), 'SPEED ' + speedWord(it), it.rare ? 'RELIC' : 'DEPTH ' + (it.tier || 0)], DIM);
     const sp = specials(it); if (sp.length) words(sp, BLUE[4]);
   } else {
-    const facts = kind === 'spell' ? [it.el + ' ' + it.kind, 'MANA ' + it.mp, ...(it.kind === 'ward' || it.kind === 'haste' ? [] : ['POWER ' + spellPower(it)])] : kind === 'fam' ? [FAM_NOTE[it.kind], ...(it.pow ? ['POWER ' + it.pow] : [])] : [SUB_NAME[kind] || '', ...(it.tier !== undefined ? [it.rare ? 'RELIC' : 'DEPTH ' + it.tier] : [])];
+    const facts = kind === 'spell' ? [it.el + ' ' + it.kind, 'MANA ' + it.mp, ...(it.kind === 'ward' || it.kind === 'haste' ? [] : ['POWER ' + spellPower(it)])] : kind === 'fam' ? [FAM_NOTE[it.kind], ...(it.aff ? [AFFLICT[it.aff].word] : []), 'LEVEL ' + famLevel((s.famXp || {})[id]), ...(it.pow ? ['POWER ' + famPow(it.pow, famLevel((s.famXp || {})[id]))] : [])] : [SUB_NAME[kind] || '', ...(it.tier !== undefined ? [it.rare ? 'RELIC' : 'DEPTH ' + it.tier] : [])];
     words(facts, PURPLE[4]);
+    if (kind === 'fam' && it.moves) {   // what it does now, and what it learns as it grows: a move a level, by the reckoning in famkin
+      const lv = famLevel((s.famXp || {})[id]), known = movesAt(it.moves, lv);
+      words(known.map((m) => MOVES[m] || m.toUpperCase()), BLUE[4]);
+      const next = it.moves[known.length]; if (next) words(['AT LEVEL ' + UNLOCK[Math.min(known.length, UNLOCK.length - 1)] + ' ' + (MOVES[next] || next.toUpperCase())], FAINT);
+    }
     const g = giftWords(it); if (g.length) words(g, BLUE[4]);
     const set = it.set && SETS[it.set];
     if (set) { const n = setCount(it.set); words([set.name + ' ' + n + '/4'], PURPLE[4]); words(['2: ' + giftWords(set.two).join(' '), '4: ' + giftWords(set.four).join(' ')], n >= 2 ? BLUE[4] : FAINT); }
@@ -552,7 +558,7 @@ const TYPE_NOTE = { sword: 'ONE HAND. FROM OVER THE SHOULDER, OUT AT FULL STRETC
   pistol: 'RAISED LEVEL AND FIRED.', crossbow: 'RAISED LEVEL AND LOOSED.', fist: 'WORN ON THE HAND. A QUICK JAB.', rod: 'ONE HAND. BROUGHT DOWN LIKE A CLUB.', bow: 'THE STRING DRAWN TO THE JAW, THE ARROW LOOSED.',
   slash: 'ONE HAND. FROM OVER THE SHOULDER, OUT AT FULL STRETCH.', crush: 'ONE HAND. HEAVED OVER THE SHOULDER.', stab: 'SHORT REACH AND NO WIND-UP.', thrust: 'LONG AND LEVEL.', heavy: 'SLOW TO RAISE, WIDE AS A DOOR.' };
 const SUB_NAME = { helm: 'HELM', armour: 'ARMOUR', scarf: 'SCARF', boots: 'BOOTS', ring: 'RING', amulet: 'AMULET' };
-const FAM_NOTE = { strike: 'IT DIVES ON THEM', shoot: 'IT LOOSES BOLTS', ground: 'IT RUNS AT HIS HEEL', aid: 'IT DOES NOT FIGHT' };
+const FAM_NOTE = { blade: 'IT FIGHTS ON ITS OWN', strike: 'IT DIVES ON THEM', shoot: 'IT LOOSES BOLTS', ground: 'IT RUNS AT HIS HEEL', aid: 'IT DOES NOT FIGHT' };
 const GIFTS = [['atk', 'ATTACK'], ['def', 'DEF'], ['str', 'STR'], ['con', 'CON'], ['lck', 'LCK'], ['int', 'INT'], ['speed', 'SWIFT'], ['jump', 'LEAP'], ['regen', 'MANA REGEN'], ['mend', 'MENDING'], ['leech', 'LEECH'], ['gold', 'GOLD', '%'], ['xp', 'EXP', '%'], ['thorns', 'THORNS'], ['firm', 'FIRM', '%'], ['stun', 'STUN'], ['crit', 'CRIT', '%'], ['quick', 'QUICK', '%']];
 const fit = (t, w) => { if (textW(t) <= w) return t; while (t.length > 3 && textW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };
 // an 18 x 18 socket for a 16 x 16 icon: 0 plain, 1 marked, 2 chosen
