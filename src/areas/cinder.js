@@ -91,7 +91,7 @@ const ROOM = {
     night(K, 'par_smoke_plumes'); K.par('par_rail_trestle', 0.45, 20, { dim: 0.42, ground: '#0d0a10' });
     K.wall('ci_slag_blocks', 0, 0, 5, 24).wall('ci_slag_blocks', 154, 0, 159, 24);
     K.prop('bgobj/ci_sawtooth_row', 26, 23, { dim: 0.3 }).prop('bgobj/ci_kiln_house', 54, 23, { dim: 0.3 }).prop('bgobj/ci_twin_stacks', 66, 23, { dim: 0.3 }).prop('bgobj/ci_crane_gantry', 90, 23, { dim: 0.3 }).prop('bgobj/ci_water_tower', 130, 23, { dim: 0.25 }).prop('bgobj/ci_great_stack', 8, 23, { dim: 0.3 })
-      .prop('sc_f_rail_truck', 88, 17).prop('sc_f_ore_barrow', 98, 17).prop('large/lg_rail_tip', 142.5, 23, { dim: 0.1 }).prop('sc_f_slag_heap', 120, 21).prop('sc_f_clinker_heap', 40, 23).prop('sc_f_lamp_post', 68, 23).prop('sc_f_lamp_post', 150, 23).prop('sc_f_hoist_post', 132, 23)
+      .prop('sc_f_rail_truck', 88, 17).prop('sc_f_ore_barrow', 98, 17).prop('large/lg_rail_tip', 142.5, 23, { dim: 0.1 }).prop('sc_f_slag_heap', 120, 21).prop('sc_f_clinker_heap', 40, 23).prop('sc_f_lamp_post', 70, 23).prop('sc_f_lamp_post', 150, 23).prop('sc_f_hoist_post', 132, 23)
       .prop('extras/ex_clinker_scatter', 64, 23).prop('extras/ex_slag_spatter', 112, 23).prop('extras/ex_gantry_post', 84, 23, { layer: 'back' }).prop('extras/ex_gantry_post', 98, 23, { layer: 'back' });
     K.ent('sign', 12, 23, { text: 'THE SLAG RIDGE' }).ent('brazier', 42, 23).ent('brazier', 128, 23);
     K.ent('chest', 153, 23, { item: 'gold', id: r.id }).ent('sign', 100, 17, { text: 'THE CHANDLER\'S ROOF IS UNDER THIS RAIL. HE HEARS WHO WALKS IT.' });
