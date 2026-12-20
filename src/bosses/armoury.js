@@ -26,7 +26,7 @@ const BLOCKS = { idle: 1, walk: 1, couch: 1, heave: 1 };
 
 export default {
   area: 'armoury', id: 'armoury', name: 'The Twin Castellans',
-  hp: 210, atk: 14, def: 3, xp: 640, gold: [100, 190], w: 22, h: 150, weak: ['crush', 'heavy'], resist: ['slash', 'shoot'], fly: true, armour: true, touch: 0.3, bloodless: true,
+  hp: 210, atk: 14, def: 3, xp: 640, gold: [100, 190], w: 22, h: 150, weak: ['crush', 'heavy'], resist: ['slash', 'shoot'], fly: true, armour: true, touch: 0.24, bloodless: true,
 
   // The long floor between the javelin racks, galleries stepping up both walls (a jump each), out of reach of a spear.
   arena(r, A) {
@@ -40,7 +40,7 @@ export default {
     e.floor = G.rh - 2 * TILE; e.cx = G.rw / 2;
     e.k = [knight('e', e.cx - 110, e.floor, 1), knight('y', e.cx + 110, e.floor, -1)];
     e.racks = [Math.round(G.rw * 0.3), Math.round(G.rw * 0.7)]; e.torn = false; e.fx = []; e.box = [0, 0, 0, 0]; e.turn = 0; e.near = e.k[0]; e.cd = 60;
-    e.tips = F.an({ atlas: e.atlas, kind: e.kind, anim: 'tips' }) || {};
+    e.tips = F.an({ atlas: e.atlas, kind: e.kind, anim: 'tips' });
     place(e, F);
   },
 
@@ -51,17 +51,19 @@ export default {
   },
 
   think(e, F) {
+    // Init can run before the lazy atlas has supplied its weapon sockets.
+    e.tips ??= F.an({ atlas:e.atlas, kind:e.kind, anim:'tips' });
     const p = F.p, [E, Y] = e.k;
     if (!e.p2 && e.hp < e.hpMax / 2) { e.p2 = true; e.p2Shake = 60; F.shake(10); F.sfx('groan'); for (const k of e.k) set(k, 'hurt'); }
     if (e.p2Shake > 0 && --e.p2Shake === 0) tearRacks(e, F);
     for (const k of e.k) step(e, k, F);
     // the pair: one presses him while the other waits its turn, never both swinging at once
     const busy = e.k.some((k) => k.st !== 'idle' && k.st !== 'walk' && k.st !== 'hurt');
-    if (!busy && --e.cd <= 0) {
+    if (!busy && !(e.counterArt&&!e.counterArt.cancelled&&e.counterArt.age<e.counterArt.lead+20) && --e.cd <= 0) {
       const who = e.k[e.turn++ % 2], d = Math.abs(p.x - who.x), high = p.y < e.floor - 40;
       if (who.who === 'e') { if (e.p2 && (e.turn % 3 === 0 || high) && d < 300) set(who, 'back', { wheel: true }); else if (d < 170 && !high) set(who, Math.random() < 0.5 ? 'raise' : 'back'); else if (d < 170) set(who, 'raise'); else who.want = true; }
       else { if (e.p2 && (high || d > 220 || e.turn % 4 === 1)) set(who, 'heave'); else if (d < 280 && !high) set(who, 'couch'); else who.want = true; }
-      e.cd = T2(e, who.want ? 20 : 40 + F.irnd(0, 30));
+      e.cd = T2(e, who.want ? 20 : 49 + F.irnd(0, 30));
     }
     effects(e, F);
     place(e, F);
@@ -99,7 +101,7 @@ function knight(who, x, y, face) { return { who, x, y, face, st: 'idle', anim: '
 function set(k, st, o = {}) { k.st = st; k.t = 0; k.at = 0; k.anim = st === 'heave2' ? 'heave' : st; k.wheel = !!o.wheel; k.want = false; }
 function frameAt(an, t) { if (an.loop) { const L = an.dur.reduce((a, b) => a + b, 0); t %= L; } for (let i = 0; i < an.frames.length; i++) { if (t < an.dur[i]) return i; t -= an.dur[i]; } return an.frames.length - 1; }
 const animLen = (an) => an.dur.reduce((a, b) => a + b, 0);
-function tip(e, k) { const tp = e.tips[k.who + '_' + k.anim]; if (!tp) return [k.x, k.y - 100]; const A = tp[Math.min(tp.length - 1, k.fi || 0)]; return [k.x + A[0] * k.face, k.y + A[1]]; }
+function tip(e, k) { const tp = e.tips?.[k.who + '_' + k.anim]; if (!tp) return [k.x, k.y - 100]; const A = tp[Math.min(tp.length - 1, k.fi || 0)]; return [k.x + A[0] * k.face, k.y + A[1]]; }
 // strike with a box given relative to the knight, facing right
 function hitRel(F, e, k, x0, y0, w, h, dmg) { absStrike(F, e, [k.face > 0 ? k.x + x0 : k.x - x0 - w, k.y + y0, w, h], dmg); }
 function absStrike(F, e, b, dmg) { F.strike(e, e.face > 0 ? [b[0] - e.x, b[1] - e.y, b[2], b[3]] : [e.x - b[0] - b[2], b[1] - e.y, b[2], b[3]], dmg); }
@@ -131,7 +133,7 @@ function step(e, k, F) {
     // ---- the Younger
     case 'couch': if (k.t < 12) face(); if (k.t === T2(e, 34) - 14) { k.glint = 14; F.sfx('cast'); } if (k.t >= T2(e, 34)) { set(k, 'lunge'); k.vx = k.face * 7.5; k.end = p.x + k.face * 40; F.sfx('swingHeavy'); } break;
     case 'lunge': if (k.t < 22) { k.x = F.clamp(k.x + k.vx, 5 * TILE, F.G.rw - 5 * TILE); k.vx *= 0.93; }
-      if (k.t < 24) { const t = tip(e, k); absStrike(F, e, [t[0] - 17 - k.face * 9, t[1] - 12, 34, 24], Math.round(atk * 1.15)); hitRel(F, e, k, -10, -70, 80, 70, Math.round(atk * 0.6)); }
+      if (k.t < 24) { const t = tip(e, k); absStrike(F, e, [t[0] - 17 - k.face * 9, t[1] - 12, 34, 24], atk); hitRel(F, e, k, -10, -70, 80, 70, Math.round(atk * 0.6)); }
       if (k.t >= T2(e, 60)) set(k, 'idle'); break;
     case 'heave': if (k.t < 20) face(); if (k.t === 6) F.sfx('groan'); if (k.t >= T2(e, 32)) { set(k, 'hurl'); throwJav(e, k, F); k.n = (k.n || 0) + 1; } break;
     case 'hurl': if (k.t >= T2(e, 24)) { if ((k.n || 0) < (e.p2 ? 3 : 1)) set(k, 'heave'); else { k.n = 0; set(k, 'idle'); } } break;

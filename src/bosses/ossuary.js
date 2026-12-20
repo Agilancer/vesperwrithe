@@ -168,11 +168,18 @@ function go(a, v) { const dx = a.t[0] - a.w[0], dy = a.t[1] - a.w[1], d = Math.h
 function pose(e, a) {
   const by = e.floor + e.sink + (e.down || 0); a.sh[0] = e.cx + a.s * SH - e.lean * SHY * LEANK; a.sh[1] = by + SHY;
   let dx = a.w[0] - a.sh[0], dy = a.w[1] - a.sh[1], d = Math.hypot(dx, dy);
-  if (d > REACH) { dx *= REACH / d; dy *= REACH / d; d = REACH; a.w[0] = a.sh[0] + dx; a.w[1] = a.sh[1] + dy; } else if (d < 60) { d = 60; }
+  if (d > REACH) { dx *= REACH / d; dy *= REACH / d; d = REACH; a.w[0] = a.sh[0] + dx; a.w[1] = a.sh[1] + dy; } else if (d < 60) {
+      const bearing = d ? Math.atan2(dy, dx) : Math.PI / 2;
+      dx = 60 * Math.cos(bearing); dy = 60 * Math.sin(bearing); d = 60;
+      a.w[0] = a.sh[0] + dx; a.w[1] = a.sh[1] + dy;
+    }
   const k = Math.acos(Math.max(-1, Math.min(1, (HUM * HUM + d * d - FORE * FORE) / (2 * HUM * d)))), b = Math.atan2(dy, dx);
   const x1 = a.sh[0] + HUM * Math.cos(b + k), y1 = a.sh[1] + HUM * Math.sin(b + k), x2 = a.sh[0] + HUM * Math.cos(b - k), y2 = a.sh[1] + HUM * Math.sin(b - k);
   const s1 = a.s * (x1 - a.sh[0]) - (y1 - a.sh[1]) * 0.6, s2 = a.s * (x2 - a.sh[0]) - (y2 - a.sh[1]) * 0.6;
-  if (s1 >= s2) { a.el[0] = x1; a.el[1] = y1; } else { a.el[0] = x2; a.el[1] = y2; }
+  // The upper arm cannot flip to the opposite solution mid-stroke.
+  // Pick the bend side at spawn and keep both bone lengths fixed.
+  if (a.outward == null) a.outward = s1 >= s2;
+  if (a.outward) { a.el[0] = x1; a.el[1] = y1; } else { a.el[0] = x2; a.el[1] = y2; }
 }
 // the farthest a hand can go along a line at height y, from that arm's shoulder
 function reachX(e, a, x, y) { const shx = e.cx + a.s * SH, shy = e.floor + e.sink + SHY, dy = y - shy, m = Math.sqrt(Math.max(0, (REACH - 10) ** 2 - dy * dy)); return Math.max(shx - m, Math.min(shx + m, x)); }
@@ -184,7 +191,7 @@ function drawArm(ctx, e, a, cx, cy, F) {
   F.drawFrame(ctx, e, a.hand[k], a.w[0] - cx, a.w[1] - cy, a.s < 0);
 }
 function seg(ctx, e, F, A, B, L, P, cx, cy) {
-  const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.round(d / PIECE)), f = P[idx(dx, dy, 32)];
+  const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.ceil(d / PIECE)), f = P[idx(dx, dy, 32)];
   for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; F.drawFrame(ctx, e, f, A[0] + dx * t - cx, A[1] + dy * t - cy, false); }
 }
 function breakArm(e, a, F) {
