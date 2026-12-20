@@ -60,11 +60,10 @@ const MEETING = [['SCALD', 'frost', 'burn'], ['IGNITE', 'poison', 'burn'], ['CON
 if (which === 'all' || which === 'meets') for (const [name, first, second] of MEETING) {
   if (ONLY && !ONLY.includes(name)) continue;
   const id = pick((w) => w.aff === second && ['slash', 'heavy', 'thrust'].includes(w.anim)); await open(id); await spawn([['knitbones', 40], ['knitbones', 84], ['knitbones', 120]]);
-  await page.evaluate(async (aff) => { const { afflict } = await import('/src/afflict.js'), G = window.__game.G; for (const e of G.enemies) for (let i = 0; i < 2; i++) afflict(e, aff, 40, { heavy: true, from: G.player.x }); }, first);
+  await page.evaluate(async (aff) => { const { afflict } = await import('/src/afflict.js'), G = window.__game.G; for (const e of G.enemies) for (let i = 0; i < (aff === 'frost' || aff === 'stone' ? 3 : 2); i++) afflict(e, aff, 40, { heavy: true, from: G.player.x }); }, first);   // (frost and stone laid until they hold: frozen, petrified)
   const frames = []; const c = await clip(220, 120, 50); await step(6); frames.push([first, await shot(c)]);
-  await page.keyboard.down(KEY.attack); await step(2); await page.keyboard.up(KEY.attack); await step(1);
-  await page.evaluate(async (aff) => { const { afflict } = await import('/src/afflict.js'), G = window.__game.G; afflict(G.enemies[0], aff, 40, { heavy: true, hand: true, from: G.player.x }); }, second);   // (the blow itself, at a set tick, so the film is the same every time)
-  for (const k of [1, 2, 3, 4, 8, 20, 40]) { await step(k); frames.push(['+' + k, await shot(c)]); }
+  await page.keyboard.down(KEY.attack); await step(2); await page.keyboard.up(KEY.attack);   // a real swing: the meeting must come of the blow itself
+  for (const k of [4, 3, 2, 2, 3, 6, 12, 30]) { await step(k); frames.push(['+' + k, await shot(c)]); }
   rows.meets.push({ title: `${name}: ${second} on ${first}  (${id}: ${WEAPONS[id].name})`, frames });
   console.log('meets', name, id);
 }

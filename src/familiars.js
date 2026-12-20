@@ -48,6 +48,8 @@ function gain(m, n) {
 
 // a sworn blade grown to level 50 lets itself be held: its weapon (oath_<id>, src/arms.js) is his from then on, and it flies on beside him
 function keepOath(m) { if (m.blade && m.lv >= 50 && !owns('oath_' + m.id) && grant('oath_' + m.id)) { number(m.x, m.y - 36, 'THE OATH IS KEPT', GOLD, true); if (m.F.aff) burst(m.F.aff, m.x, m.y, 14, 12); } }
+// the ward it laid on him has turned a blow and breaks (src/player.js hurtPlayer)
+export function wardBroke(x, y) { FX().push({ kind: 'ring', x, y, r: 44, aff: 'radiance', t: 0, life: 14 }); burst('radiance', x, y, 14, 16); }
 // ---------------------------------------------------------------- calling it up
 function summon() {
   const p = G.player, id = G.save.eq.fam, F = FAMILIARS[id]; if (!F) { G.fam = null; return; }
@@ -58,12 +60,14 @@ function summon() {
 const puffAt = (x, y, aff) => { for (let i = 0; i < 4; i++) spawnFx('spark', x + rnd(-6, 6), y + rnd(-6, 6)); if (aff) burst(aff, x, y, 4, 6); };
 export const resetFam = () => { G.fam = null; G.famfx = []; };
 
+// what a blow teaches it: by its weight, so a slow heavy blade grows as fast as a quick light one (its rest in ticks over 45)
+const XP = (m) => Math.max(1, Math.round((m.F.cd || 60) / 45));
 // its blow: the power of its level and his INT, its affliction, and what it learns from it
 function strike(m, z, o = {}) {
   const F = m.F, dmg = Math.max(1, Math.round((famPow(F.pow || 4, m.lv) + Math.floor(stat('int') * 0.3)) * (o.k || 1)));
   const aff = o.aff !== undefined ? o.aff : F.aff || null, el = aff ? AFFLICT[aff].el : F.el;
-  const hit = smite(z, dmg, o.fromX ?? m.x, z.y - 30, { soft: true, cls: o.cls || (m.blade ? 'slash' : 'stab'), aff, el, slow: F.slow || o.slow, stun: o.stun, heavy: o.heavy, push: o.push, onKill: () => gain(m, 3) });
-  if (hit) { gain(m, 1); if (aff) burst(aff, mid(z)[0], mid(z)[1], 3, 6); }
+  const hit = smite(z, dmg, o.fromX ?? m.x, z.y - 30, { soft: true, fam: true, cls: o.cls || (m.blade ? 'slash' : 'stab'), aff, el, slow: F.slow || o.slow, stun: o.stun, heavy: o.heavy, push: o.push, onKill: () => gain(m, 3 * XP(m)) });
+  if (hit) { gain(m, XP(m)); if (aff) burst(aff, mid(z)[0], mid(z)[1], 3, 6); }
   return hit;
 }
 // everything inside a box, once each in `hits`
@@ -201,7 +205,7 @@ const BEAST = {
     start: () => ({}),
     tick(m, v) {
       if (v.t === 4) { const r = 120, list = foes().filter((z) => Math.hypot(mid(z)[0] - m.x, mid(z)[1] - m.y) < r); FX().push({ kind: 'ring', x: m.x, y: m.y, r, aff: m.F.aff || (m.id === 'bell' ? 'radiance' : 'gust'), t: 0, life: 18 }); sfx(m.id === 'bell' ? 'level' : 'tick');
-        for (const z of list) { if (!z.boss && !((z.deaf || 0) > G.tick)) { z.stun = Math.max(z.stun || 0, 28 + Math.floor(m.lv / 5)); z.deaf = G.tick + 240; } if (m.id !== 'bell' || m.lv >= 15) strike(m, z, { k: 0.4, aff: m.id === 'bell' ? 'radiance' : null }); } if (!list.length) return true; }
+        for (const z of list) { if (!z.boss && !((z.deaf || 0) > G.tick)) { z.stun = Math.max(z.stun || 0, 28 + Math.floor(m.lv / 5)); z.deaf = G.tick + 240; gain(m, 1); } if (m.id !== 'bell' || m.lv >= 15) strike(m, z, { k: 0.4, aff: m.id === 'bell' ? 'radiance' : null }); } if (!list.length) return true; }
       return v.t > 14;
     } },
   host: {
@@ -238,9 +242,10 @@ const BEAST = {
     start: (m, z) => ({ z }),
     tick(m, v) { const z = v.z; if (!live(z) || v.t > 70) return true; const [zx] = mid(z); if (v.t < 20 && Math.abs(zx - m.x) > 6) { m.vx = clamp((zx - m.x) * 0.3, -3.4, 3.4); m.moving = true; return false; } m.x = zx; m.vx = 0; if (!z.boss) { z.stun = Math.max(z.stun || 0, 6); z.vx = 0; } if (v.t % 20 === 0) strike(m, z, { k: 0.6 }); return false; } },
   hammerfall: { start: (m, z) => ({ z, ph: 0, hits: new Set(), head: true }), tick: (m, v) => drop(m, v) },
-  mend: { start: () => ({}), tick(m, v) { if (v.t === 2) { const n = Math.round((m.F.mend || 3) * (1 + m.lv * 0.06)); heal(n); puffAt(G.player.x, G.player.y - 40, 'radiance'); gain(m, 1); } return v.t > 6; } },
-  bless: { start: () => ({}), tick(m, v) { if (v.t === 2) { const s = G.save, n = 1 + Math.floor(m.lv / 6); if (s.mp < s.mpMax) { s.mp = Math.min(s.mpMax, s.mp + n); number(G.player.x, G.player.y - 66, '+' + n, RAMP('void')[4]); } FX().push({ kind: 'ring', x: G.player.x, y: G.player.y - 30, r: 26, aff: 'void', t: 0, life: 14 }); gain(m, 1); } return v.t > 6; } },
-  ward: { start: () => ({}), tick(m, v) { if (v.t === 2) { if (!G.buffs.ward) G.buffs.ward = { t: 360, pow: 2 + Math.floor(m.lv / 5), thorns: 0, el: 'holy', id: 'fam' }; FX().push({ kind: 'ring', x: G.player.x, y: G.player.y - 30, r: 30, aff: 'radiance', t: 0, life: 16 }); sfx('level'); gain(m, 1); } return v.t > 6; } },
+  mend: { start: () => ({}), tick(m, v) { if (v.t === 2) { const n = Math.round((m.F.mend || 3) * (1 + m.lv * 0.06)); heal(n); puffAt(G.player.x, G.player.y - 40, 'radiance'); gain(m, 4); } return v.t > 6; } },
+  bless: { start: () => ({}), tick(m, v) { if (v.t === 2) { const s = G.save, n = 1 + Math.floor(m.lv / 6); if (s.mp < s.mpMax) { s.mp = Math.min(s.mpMax, s.mp + n); number(G.player.x, G.player.y - 66, '+' + n, RAMP('void')[4]); } FX().push({ kind: 'ring', x: G.player.x, y: G.player.y - 30, r: 26, aff: 'void', t: 0, life: 14 }); gain(m, 4); } return v.t > 6; } },
+  // (a ward turns the next ordinary blow whole, and breaks: src/player.js hurtPlayer)
+  ward: { start: () => ({}), tick(m, v) { if (v.t === 2) { if (!G.buffs.ward) G.buffs.ward = { t: 360 + m.lv * 6, pow: 2 + Math.floor(m.lv / 5), thorns: 0, el: 'holy', id: 'fam', turn: 1 }; FX().push({ kind: 'ring', x: G.player.x, y: G.player.y - 30, r: 30, aff: 'radiance', t: 0, life: 16 }); sfx('level'); gain(m, 4); } return v.t > 6; } },
 };
 // a creature's hammerfall (the gargoyle): up, a hang, the drop, and the floor broken both ways
 function drop(m, v) {
@@ -276,7 +281,8 @@ export function updateFam() {
     const aid = m.F.kind === 'aid', z0 = nearestFoe(m.x, m.y + (m.ground ? -12 : 20), m.ground ? 120 : 170), z = z0 && Math.abs(z0.y - p.y) < 120 ? z0 : null;   // never a foe on a ledge far over or under him
     if (aid || z) {
       let pick = kit.filter((k) => k !== m.last); if (!pick.length) pick = kit;
-      const w = pick.map((k) => want(m, k, z)), sum = w.reduce((a, b) => a + b, 0);
+      let w = pick.map((k) => want(m, k, z)), sum = w.reduce((a, b) => a + b, 0);
+      if (!sum) { pick = kit; w = pick.map((k) => want(m, k, z)); sum = w.reduce((a, b) => a + b, 0); }   // nothing but the move it just made is of use: it makes that one again, never stands idle
       if (sum > 0) { let r = Math.random() * sum, i = 0; while (i < w.length - 1 && (r -= w[i]) > 0) i++; const name = pick[i], table = m.blade ? BLADE : BEAST; if (table[name]) { m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; } else m.cd = 20; }
       else m.cd = 30;
     }
@@ -291,13 +297,13 @@ function want(m, k, z) {
   const p = G.player, s = G.save, near = foes().filter((q) => Math.abs(mid(q)[0] - p.x) < 80 && Math.abs(mid(q)[1] - p.y + 30) < 60).length;
   const grounded = z && floorAt(mid(z)[0], z.y - 4, z.y + 8) !== null, line = z ? foes().filter((q) => Math.abs(mid(q)[1] - mid(z)[1]) < 24 && Math.abs(mid(q)[0] - mid(z)[0]) < 160).length : 0;
   switch (k) {
-    case 'orbit': return near >= 2 ? 3 : near ? 1 : 0.2;
+    case 'orbit': return near >= 2 ? 3 : near ? 1 : 0;
     case 'rend': return line >= 2 ? 3 : 1;
     case 'whirl': case 'fan': case 'spread': case 'host': return z ? (line >= 2 || near >= 2 ? 2 : 1) : 0;
     case 'skyfall': case 'hammerfall': return z ? (grounded ? 2 : 0) : 0;
     case 'mend': return s.hp >= s.hpMax ? 0 : s.hp < s.hpMax * 0.5 ? 4 : 1;
     case 'bless': return s.mp >= s.mpMax * 0.8 ? 0 : s.mp < s.mpMax * 0.4 ? 3 : 1;
-    case 'ward': return G.buffs && G.buffs.ward ? 0 : nearestFoe(p.x, p.y - 30, 160) ? 2 : 0.3;
+    case 'ward': return G.buffs && G.buffs.ward ? 0 : s.hp < s.hpMax * 0.5 && m.kit.includes('mend') ? 0.5 : nearestFoe(p.x, p.y - 30, 160) ? 2 : 0.3;   // (mending comes first when he is under half)
     case 'cry': return nearestFoe(m.x, m.y, 120) ? (near >= 2 ? 2 : 1) : 0;
     case 'web': case 'pool': return z ? (grounded ? 1.5 : 0.3) : 0;
     default: return z ? 1 : 0;

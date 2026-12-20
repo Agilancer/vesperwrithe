@@ -155,7 +155,7 @@ export const TYPES = {
     parts: { prof: ['leaf', 'straight', 'taper', 'clip', 'wavy', 'broad', 'needle', 'kris'], w: [2.6, 3, 3.4], guard: ['cross', 'crescent', 'winged', 'disc', 'sguard', 'quill', 'up', 'ring'], pommel: ['knob', 'ring', 'crescent', 'gem', 'wheel', 'fish'],
       fuller: ['none', 'long', 'twin'], wrap: WRAPS, metal: METALS, trim: TRIMS, gem: GEMS },
     weights: { prof: 1.2, guard: 1.2, pommel: 0.6, metal: 1.2, trim: 1, wrap: 0.5, w: 0.5, fuller: 0.4 } }),
-  javelin: T({ n: 0, label: 'JAVELIN', plural: 'JAVELINS', cls: 'throw', anim: 'throw', reach: [8], speed: [0.9, 1.04], mult: 1.12,
+  javelin: T({ n: 0, label: 'JAVELIN', plural: 'JAVELINS', cls: 'throw', anim: 'throw', reach: [8], speed: [0.9, 1.04], mult: 1.0,
     nouns: ['Javelin', 'Dart', 'Pilum', 'Assegai', 'Hurling Spear', 'Lancegay', 'Spiculum'],
     parts: { head: ['leaf', 'boar', 'pike', 'flame', 'lugged', 'partisan', 'fork'], shaft: WOODS, metal: METALS, trim: TRIMS, tassel: ['none', 'red', 'gold', 'white', 'black', 'blue'], langet: [0, 1], butt: ['none', 'spike', 'cap'] },
     weights: { head: 1.6, langet: 0.4, butt: 0.5, shaft: 1, metal: 1.2, trim: 0.8, tassel: 0.8 } }),
@@ -256,11 +256,11 @@ export const TECHS = {
   flurry: { name: 'THOUSANDFOLD', mp: 8, k: 0.55, text: 'Five cuts in the time of one.' },
   blink: { name: 'SHADOWSTEP', mp: 9, k: 1.3, text: 'He is through them before the blade is seen.' },
   pillar: { name: 'ERUPTION', mp: 10, k: 0.9, text: 'The floor bursts open in a line ahead of him.' },
-  quake: { name: 'GROUNDBREAKER', mp: 10, k: 1, text: 'The blow runs along the floor both ways.' },
+  quake: { name: 'GROUNDBREAKER', mp: 8, k: 1, text: 'The blow runs along the floor both ways.' },
   shards: { name: 'SHARD FAN', mp: 7, k: 0.6, text: 'A fan of splinters flies out from the swing.' },
   chain: { name: 'CHAIN LIGHTNING', mp: 9, k: 0.9, text: 'A bolt that leaps from one to the next.' },
-  nova: { name: 'NOVA', mp: 12, k: 1.2, text: 'The air round him bursts outward.' },
-  rain: { name: 'SKYFALL', mp: 12, k: 0.8, text: 'Blades fall out of the dark on them.' },
+  nova: { name: 'NOVA', mp: 9, k: 1.2, text: 'The air round him bursts outward.' },
+  rain: { name: 'SKYFALL', mp: 8, k: 0.8, text: 'Blades fall out of the dark on them.' },
   drill: { name: 'SPIRAL LANCE', mp: 8, k: 0.45, text: 'He drives forward on the point, again and again.' },
   vortex: { name: 'GALE SPIRAL', mp: 9, k: 0.4, text: 'A whirlwind goes out and drags them in.' },
   bloom: { name: 'MIASMA', mp: 8, k: 0.3, text: 'A foul cloud hangs where it lands.' },
@@ -648,11 +648,23 @@ function build2(out) {
 // Their looks and names stand; what they do grows: an element now leaves its affliction (a third of the earthen arms turn
 // what they strike to stone, a third of the dark ones siphon it), and every weapon from the third depth down, and every
 // relic, knows its kind's art.
+// An arm with no element of its own, from the third depth down, takes the affliction its NAME speaks of, or else the one its
+// METAL is known for (plain steel, iron, copper and rust stay plain): its make, its element and its numbers do not move.
+const METAL_AFF = { crimson: ['bleed'], verdigris: ['acid'], jade: ['poison'], frost: ['frost'], ember: ['burn'], blued: ['shock'], gold: ['radiance'], ivory: ['radiance', 'stone'], obsidian: ['curse', 'void'], bronze: ['quake'], silver: ['gust'] };
+const NAME_AFF = [['frost', /\b(Rime|Frost|Hoar|Ice|Winter|Snow|Glaci)/], ['burn', /\b(Pyre|Cinder|Ember|Hearth|Fire|Blaze|Torch|Scorch|Kiln)/], ['shock', /\b(Thunder|Storm|Bolt|Spark|Volt)/], ['poison', /\b(Venom|Hemlock|Nightshade|Adder|Viper)/],
+  ['bleed', /\b(Blood|Gore|Vein)/], ['stone', /\b(Gorgon|Basilisk)/], ['void', /\b(Void|Abyss)/], ['curse', /\b(Hex|Curse|Doom)/], ['quake', /\b(Quake|Tremor|Rumble)/], ['gust', /\b(Gale|Squall|Tempest)/], ['acid', /\b(Vitriol|Acid|Caustic)/]];
+const spoken = (name) => { const m = NAME_AFF.find(([, re]) => re.test(name)); return m ? m[0] : null; };
 function upgrade(out) {
   for (const [id, w] of Object.entries(out)) {
-    if (w.forged === 2) continue;
+    if (w.forged === 2) {   // a second-forging name that speaks of another affliction than its own is given a word of its own
+      const said = !w.sig && w.aff && spoken(w.name); if (!said || said === w.aff) continue;
+      const re = NAME_AFF.find(([a]) => a === said)[1], words = AFF_PRE[w.aff], h = hashStr('name:' + id);
+      for (let k = 0; k < words.length; k++) { const nm = w.name.replace(re, words[(h + k) % words.length]); if (!names.has(nm) && !spoken(nm.replace(words[(h + k) % words.length], ''))) { names.delete(w.name); names.add(nm); w.name = nm; break; } }
+      continue;
+    }
     const h = hashStr('up:' + id);
     if (w.el) w.aff = w.el === 'earth' && h % 3 === 0 ? 'stone' : w.el === 'dark' && h % 3 === 0 ? 'void' : EL_AFF[w.el];
+    else if (!w.legacy && (w.tier || 0) >= 3 && w.parts) { const list = METAL_AFF[w.parts.metal], aff = spoken(w.name) || (list ? list[h % list.length] : null); if (aff) w.aff = aff; }
     if (TECH_POOL[w.type] && (w.rare || (w.tier || 0) >= 3 || w.legacy && w.tier >= 2)) w.tech = techFor(w.type, w.aff, h >>> 3);
   }
   return out;
@@ -678,25 +690,25 @@ export const OATH_ARMS = {
   sword: { name: 'Oathblade', from: 'sword01', parts: { metal: 'steel', trim: 'brass', wrap: 'oxblood', gem: 'ruby', inlay: 'line' } },
   emberoath: { name: 'Ember Oath', aff: 'burn', from: 'sword70', parts: { prof: 'flamberge', guard: 'winged', gem: 'ruby', trim: 'gold' } },
   rimeoath: { name: 'Rime Oath', aff: 'frost', from: 'sword71', parts: { guard: 'winged', pommel: 'wheel', trim: 'gold', gem: 'sapphire' } },
-  thunderhead: { name: 'Thunder Oath', aff: 'shock', from: 'sabre49', parts: { metal: 'blued', guard: 'stirrup', gem: 'sapphire', trim: 'silver' } },
-  moonwake: { name: 'Moonwake', aff: 'curse', from: 'katana36', parts: { tsuba: 'petal', hamon: 'clove', wrap: 'black' } },
-  widowsting: { name: "Widow's Sting", aff: 'poison', from: 'dagger41', parts: { metal: 'jade', gem: 'emerald', wrap: 'black' } },
-  etcher: { name: 'The Etcher', aff: 'acid', from: 'rapier42', parts: { metal: 'verdigris', hilt: 'swept', wrap: 'teal' } },
+  thunderhead: { name: 'Thunder Oath', aff: 'shock', from: 'sabre49', parts: { metal: 'steel', guard: 'stirrup', gem: 'sapphire', trim: 'silver' } },
+  moonwake: { name: 'Moonwake', aff: 'curse', from: 'katana36', parts: { metal: 'silver', tsuba: 'petal', hamon: 'clove', wrap: 'black' } },
+  widowsting: { name: "Widow's Sting", aff: 'poison', from: 'dagger41', k: 1.3, parts: { metal: 'jade', gem: 'emerald', wrap: 'black' } },
+  etcher: { name: 'The Etcher', aff: 'acid', from: 'rapier42', k: 1.25, parts: { metal: 'verdigris', hilt: 'swept', wrap: 'teal' } },
   cenotaph: { name: 'Cenotaph', aff: 'stone', from: 'colossal01', parts: { metal: 'ivory', trim: 'iron', gem: 'jet', inlay: 'runes', fuller: 'ridge' } },
   headsman: { name: "Headsman's Due", aff: 'bleed', from: 'greataxe33', parts: { head: 'moon', haft: 'ebony', trim: 'gold', size: 1.3 } },
-  choirmaul: { name: 'Choir Maul', aff: 'radiance', from: 'greathammer30', parts: { metal: 'gold', trim: 'silver', haft: 'ivory', size: 1.5 } },
+  choirmaul: { name: 'Choir Maul', aff: 'radiance', from: 'greathammer30', parts: { metal: 'gold', trim: 'silver', haft: 'ivory', size: 1.3 } },
   galelance: { name: 'Gale Lance', aff: 'gust', from: 'spear10', k: 0.8, parts: { metal: 'silver', tassel: 'white', trim: 'gold' } },
   lastwatch: { name: 'The Last Watch', aff: 'quake', from: 'halberd32', k: 0.8, parts: { metal: 'bronze', tassel: 'white', butt: 'spike' } },
-  hollowgyre: { name: 'Hollow Gyre', aff: 'void', from: 'glaive12', parts: { metal: 'obsidian', gem: 'amethyst', wrap: 'black' } },
-  seraphring: { name: "Seraph's Ring", aff: 'radiance', from: 'glaive01', parts: { metal: 'gold', trim: 'silver', gem: 'pearl', prof: 'kris' } },
-  veinseeker: { name: 'Vein-seeker', aff: 'bleed', from: 'estoc07', parts: { metal: 'crimson', guard: 'disc', wrap: 'black' } },
+  hollowgyre: { name: 'Hollow Gyre', aff: 'void', from: 'glaive12', k: 1.4, parts: { metal: 'obsidian', trim: 'silver', gem: 'amethyst', wrap: 'black' } },
+  seraphring: { name: "Seraph's Ring", aff: 'radiance', from: 'glaive01', k: 1.3, parts: { metal: 'gold', trim: 'silver', gem: 'pearl', prof: 'kris' } },
+  veinseeker: { name: 'Vein-seeker', aff: 'bleed', from: 'estoc07', k: 1.25, parts: { metal: 'crimson', guard: 'disc', wrap: 'black' } },
   cindersaint: { name: 'Cinder Saint', aff: 'burn', from: 'greatsword56', parts: { metal: 'ember', trim: 'gold', guard: 'down' } },
   hoarbite: { name: 'Hoarbite', aff: 'frost', from: 'axe42', parts: { metal: 'frost', trim: 'silver', haft: 'ash' } },
   vesperstwin: { name: "Vesper's Twin", aff: 'radiance', from: 'katana11', parts: { tsuba: 'petal', wrap: 'wine', hamon: 'wave' } },
-  penitent: { name: 'The Penitent', aff: 'curse', from: 'morningstar26', k: 1.3, parts: { metal: 'obsidian', trim: 'silver', haft: 'ebony', spikes: 8, size: 4 } },
-  muteclapper: { name: 'The Mute Clapper', aff: 'void', from: 'mace41', k: 1.3, parts: { head: 'pear', metal: 'blued', trim: 'gold', haft: 'ivory', size: 3.8 } },
+  penitent: { name: 'The Penitent', aff: 'curse', from: 'morningstar26', k: 1.5, parts: { metal: 'iron', trim: 'silver', haft: 'ash', spikes: 8, size: 3.4, chain: 1 } },
+  muteclapper: { name: 'The Mute Clapper', aff: 'void', from: 'mace41', k: 1.4, parts: { head: 'clapper', metal: 'bronze', trim: 'gold', haft: 'ebony', size: 3.2, butt: 'ring' } },
   skycast: { name: 'Skyward Cast', aff: 'shock', from: 'javelin13', k: 1.2, parts: { metal: 'blued', trim: 'gold', tassel: 'white' } },
-  coffinnail: { name: 'Coffin Nail', aff: 'poison', from: 'knife31', k: 1.7, parts: { metal: 'verdigris', trim: 'iron', handle: 'bone', point: 'tanto' } },
+  coffinnail: { name: 'Coffin Nail', aff: 'poison', from: 'knife31', k: 1.5, parts: { prof: 'nail', metal: 'steel', trim: 'iron' } },
 };
 function unbind(out) {
   for (const [fid, o] of Object.entries(OATH_ARMS)) {

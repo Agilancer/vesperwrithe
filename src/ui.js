@@ -12,9 +12,10 @@ import { coatLookOf, bootLookOf, lookWords } from './coat.js';
 import { shownId, OUTFIT } from './coatfx.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, kindOf, ALL_IDS } from './gear.js';
 import { TYPES, TYPE_IDS, typeOf, AFFLICT, TECHS } from './arms.js';
-import { MEETS } from './afflict.js';
-import { thirstOf, ageOf } from './techs.js';
-import { famLevel, famPow, movesAt, MOVES, UNLOCK } from './famkin.js';
+import { MEETS, meetOf } from './afflict.js';
+import { AFF_RAMP } from './afframps.js';
+import { thirstOf, ageOf, edgeOf } from './techs.js';
+import { famLevel, famPow, movesAt, MOVES, UNLOCK, xpForLevel } from './famkin.js';
 import { SETS } from './kit.js';
 import { iconOf, equip, wornIn, stat, gift, defence, spellPower, setCount, packOf } from './magic.js';
 import { ROOMS, TILE } from './rooms.js';
@@ -521,9 +522,9 @@ const EL_NOTE = { fire: 'FIRE', ice: 'ICE: IT SLOWS', storm: 'STORM: IT STUNS', 
 function specials(w) {
   const o = []; if (w.aff) o.push(AFFLICT[w.aff].word + (MEETS[w.aff] ? ' (MEETS ' + MEETS[w.aff] + ')' : '')); else if (w.el) o.push(EL_NOTE[w.el] || w.el.toUpperCase());
   if (w.tech) o.push('UP+STRIKE: ' + TECHS[w.tech].name + ' (' + TECHS[w.tech].mp + ' MP)');
-  if (w.oath) o.push('A SWORN BLADE, UNBOUND');
+  if (w.oath) o.push('A SWORN BLADE, UNBOUND', 'AS KEEN AS THE DEPTHS HE HAS REACHED: ' + (w.atk + edgeOf('oath_' + w.oath)));
   if (w.echo) o.push('ECHOES ' + (w.echo > 1 ? 'TWICE' : 'ONCE')); if (w.thirst) o.push('THIRST +' + thirstOf(Object.keys(WEAPONS).find((k) => WEAPONS[k] === w))); if (w.souls) o.push('KILLS RISE AS SOULS');
-  if (w.brink) o.push('FIERCER AT THE BRINK'); if (w.vigil) o.push('KEENER WHILE HE IS WHOLE'); if (w.age) o.push('GROWS WITH THE ROAD +' + ageOf()); if (w.kindle) o.push('ITS KILLS SPREAD IT');
+  if (w.brink) o.push('FIERCER AT THE BRINK'); if (w.vigil) o.push('KEENER WHILE HE IS WHOLE'); if (w.age) o.push('GROWS WITH EACH LORD SLAIN +' + ageOf()); if (w.kindle) o.push('ITS KILLS SPREAD IT');
   if (w.crit) o.push('CRIT +' + w.crit + '%'); if (w.drain) o.push('DRAINS ' + w.drain); if (w.slow) o.push('SLOWS'); if (w.stun) o.push('STUNS ' + w.stun + '%'); if (w.knock) o.push('THROWS BACK');
   if (w.pierce) o.push('PIERCES ARMOUR'); if (w.mana) o.push('MANA +' + w.mana + ' A HIT'); if (w.leech) o.push('LIFE +' + w.leech + ' A KILL'); if (w.gold) o.push('GOLD +' + w.gold + '%'); if (w.xp) o.push('EXP +' + w.xp + '%');
   for (const k of ['lck', 'str', 'def']) if (w[k]) o.push(k.toUpperCase() + ' +' + w[k]);
@@ -542,13 +543,16 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
     const T = TYPES[it.type]; words([T ? T.label : it.cls.toUpperCase(), 'ATTACK ' + it.atk], PURPLE[4]);
     if (worn && id !== worn) { const d = it.atk - WEAPONS[worn].atk, t = (d >= 0 ? '+' : '') + d; text(ctx, t, px + pw, py + 12, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
     words(['REACH ' + reachWord(it), 'SPEED ' + speedWord(it), it.rare ? 'RELIC' : 'DEPTH ' + (it.tier || 0)], DIM);
-    const sp = specials(it); if (sp.length) words(sp, BLUE[4]);
+    const sp = specials(it); if (it.aff && sp.length) words([sp.shift()], AFF_RAMP[it.aff][3]); if (sp.length) words(sp, BLUE[4]);   // (its affliction in the affliction's own colour)
+    for (const [oid, o] of [[s.equip, WEAPONS[s.equip]], [s.equip2, WEAPONS[s.equip2]], [s.eq.fam, ITEM(s.eq.fam)]]) { const m = o && oid !== id && meetOf(it.aff, o.aff); if (m) words(['WITH ' + o.name.toUpperCase() + ': ' + m], GOLD[3]); }   // what it makes with what else he bears (src/afflict.js)
   } else {
     const facts = kind === 'spell' ? [it.el + ' ' + it.kind, 'MANA ' + it.mp, ...(it.kind === 'ward' || it.kind === 'haste' ? [] : ['POWER ' + spellPower(it)])] : kind === 'fam' ? [FAM_NOTE[it.kind], ...(it.aff ? [AFFLICT[it.aff].word] : []), 'LEVEL ' + famLevel((s.famXp || {})[id]), ...(it.pow ? ['POWER ' + famPow(it.pow, famLevel((s.famXp || {})[id]))] : [])] : [SUB_NAME[kind] || '', ...(it.tier !== undefined ? [it.rare ? 'RELIC' : 'DEPTH ' + it.tier] : [])];
     words(facts, PURPLE[4]);
     if (kind === 'fam' && it.moves) {   // what it does now, and what it learns as it grows: a move a level, by the reckoning in famkin
       const lv = famLevel((s.famXp || {})[id]), known = movesAt(it.moves, lv);
       words(known.map((m) => MOVES[m] || m.toUpperCase()), BLUE[4]);
+      if (lv < 50) { const x = (s.famXp || {})[id] || 0, a = xpForLevel(lv), b = xpForLevel(lv + 1); words(['TO LEVEL ' + (lv + 1) + ': ' + Math.floor(((x - a) / Math.max(1, b - a)) * 100) + '%'], DIM); }
+      for (const [oid, o] of [[s.equip, WEAPONS[s.equip]], [s.equip2, WEAPONS[s.equip2]]]) { const mt = o && meetOf(it.aff, o.aff); if (mt) words(['WITH ' + o.name.toUpperCase() + ': ' + mt], GOLD[3]); }
       const next = it.moves[known.length]; if (next) words(['AT LEVEL ' + UNLOCK[Math.min(known.length, UNLOCK.length - 1)] + ' ' + (MOVES[next] || next.toUpperCase())], FAINT);
       if (it.kind === 'blade' && WEAPONS['oath_' + id]) words([s.weapons.includes('oath_' + id) ? 'OATH KEPT: HIS TO WIELD' : 'AT LEVEL 50: HIS TO WIELD'], s.weapons.includes('oath_' + id) ? GOLD[3] : FAINT);
     }
@@ -662,7 +666,7 @@ export function drawMenu(ctx) {
       else R(ctx, FAINT, X + 9, ry + 8, 10, 1);
       const [tg, val] = rowTag(it), tag = first || !(it && it.type) ? tg : '', vw = val ? textW(val) : 0, gw = tag ? textW(tag) + 5 : 0, right = X + lw - 14;
       if (val) text(ctx, val, right, ry + 4, on ? MOON : PALE, { align: 1 }); if (tag) text(ctx, tag, right - vw - 5, ry + 4, FAINT, { align: 1 });
-      text(ctx, it ? fit(it.name, right - vw - gw - X - 32) : wornIn(slotId) ? 'TAKE IT OFF' : 'NOTHING', X + 27, ry + 4, it ? (id === worn ? GOLD[4] : it.rare ? GOLD[3] : on ? MOON : PALE) : FAINT); }
+      text(ctx, it ? fit(it.name, right - vw - gw - X - 32) : wornIn(slotId) ? (slotId === 'fam' ? 'SEND IT AWAY' : 'TAKE IT OFF') : 'NOTHING', X + 27, ry + 4, it ? (id === worn ? GOLD[4] : it.rare ? GOLD[3] : on ? MOON : PALE) : FAINT); }
     // the scroll: a slot down the right edge with a gold bead for where the list stands; its ends turn a page
     { const sx = X + lw - 9, th = rows * RH - 2;
       R(ctx, INK, sx, ry0, 5, th); R(ctx, DEEP[2], sx + 1, ry0 + 1, 3, th - 2);

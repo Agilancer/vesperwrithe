@@ -34,7 +34,9 @@ function plate(L, pts, R, i = 2, edge = null) {
   let cx = 0, cy = 0; for (const p of pts) { cx += p[0]; cy += p[1]; } cx /= pts.length; cy /= pts.length;
   let rad = 0; for (const p of pts) rad = Math.max(rad, Math.hypot(p[0] - cx, p[1] - cy)); rad = rad || 1;
   L.poly(pts, (x, y) => { const v = lit(x + 0.5 - cx, y + 0.5 - cy) / rad; return R[clamp(i + (v > 0.28 ? 1 : v < -0.42 ? -1 : 0), 0, 4)]; });
-  if (edge) for (let k = 0; k + 1 < edge.length; k++) { const a = pts[edge[k]], b = pts[edge[k + 1]]; L.line(a[0] - 0.5, a[1] - 0.5, b[0] - 0.5, b[1] - 0.5, E ? E[3] : R[4]); }
+  if (edge) for (const [pull, col] of [[1.6, E ? E[2] : R[3]], [0, E ? E[4] : R[4]]]) for (let k = 0; k + 1 < edge.length; k++) {   // the bevel: a line of the lit step inside the bright cutting edge (both the affliction's, if it has one)
+    const a = pts[edge[k]], b = pts[edge[k + 1]], inw = (q) => { const d = Math.hypot(cx - q[0], cy - q[1]) || 1; return [q[0] + ((cx - q[0]) / d) * pull, q[1] + ((cy - q[1]) / d) * pull]; }, a2 = inw(a), b2 = inw(b);
+    L.line(a2[0] - 0.5, a2[1] - 0.5, b2[0] - 0.5, b2[1] - 0.5, col); }
 }
 // a blade: a centre line from `from` to `to` along u, widths by wf(t), the centre pushed along n by cf(t) (px)
 function blade(L, h, u, n, o) {
@@ -42,9 +44,10 @@ function blade(L, h, u, n, o) {
   for (let i = 0; i <= N; i++) { const t = i / N, d = lerp(o.from, o.to, t), rem = o.to - d; pts.push(P(h, u, n, d, o.cf ? o.cf(t) : 0)); const w0 = o.w * (o.wf ? o.wf(t) : 1); ws.push(Math.max(0.6, rem < o.tip ? lerp(o.point ?? 0.8, w0, rem / o.tip) : w0)); }
   rb(L, pts, ws, (s, uu, x, y, nx, ny) => {
     const t = uu / (o.to - o.from);
-    if (o.hamon) { const edge = -s > (o.hamon(t) ?? 0.4); if (edge) return E && s < -0.7 ? E[3] : R[4]; return s > 0.55 ? R[2] : R[3]; }
-    if (o.single) { if (s < -0.3) return E && s < -0.66 ? E[3] : R[4]; if (o.fuller && s > 0.05 && s < 0.55 && t < o.fuller) return E && t < o.fuller * 0.8 && Math.floor(uu) % 3 === 0 ? E[2] : R[1]; return s > 0.6 ? R[2] : R[3]; }
+    if (o.hamon) { if (E && t > 0.6 + 0.1 * Math.abs(s)) return E[s < -0.3 ? 4 : s > 0.55 ? 2 : 3]; const edge = -s > (o.hamon(t) ?? 0.4); if (edge) return E && s < -0.7 ? E[3] : R[4]; return s > 0.55 ? R[2] : R[3]; }
+    if (o.single) { if (E && t > 0.6 + 0.1 * Math.abs(s)) return E[s < -0.3 ? 4 : s > 0.6 ? 2 : 3]; if (s < -0.3) return E && s < -0.66 ? E[3] : R[4]; if (o.fuller && s > 0.05 && s < 0.55 && t < o.fuller) return E && t < o.fuller * 0.8 && Math.floor(uu) % 3 === 0 ? E[2] : R[1]; return s > 0.6 ? R[2] : R[3]; }
     if (E && Math.abs(s) > 0.72 && t > 0.12) return E[lit(nx, ny) * s > 0 ? 4 : 3];   // the cutting edges in the affliction's light
+    if (E && t > 0.6 + 0.1 * Math.abs(s)) { const l = lit(nx, ny) * s; return E[l > 0.1 ? 4 : l < -0.1 ? 2 : 3]; }   // and its last third is the affliction's own colour, whatever the metal (a chevron where the two meet)
     if (o.fuller && t < o.fuller) { if (o.twin ? Math.abs(Math.abs(s) - 0.4) < 0.16 : Math.abs(s) < 0.24) return R[1]; }
     if (o.ridge && Math.abs(s) < 0.2) return R[4];
     const l = lit(nx, ny) * s; return l > 0.1 ? R[4] : l < -0.1 ? R[o.dark ?? 2] : R[3];
@@ -200,6 +203,10 @@ D.dagger = (L, w, h, u, n, k, q) => {
 };
 D.knife = (L, w, h, u, n, k, q) => {
   const p = w.parts, M = METAL[p.metal], Hd = WOOD[p.handle] || WOOD.wood, T = TRIM(p.trim), r = w.reach * k, from = 2.6 * q;
+  if (p.prof === 'nail') {   // a coffin nail: a forged square head struck flat, a square shank that tapers all its length, a bright point
+    rope(L, [P(h, u, n, -3.4 * k, -3.2 * q), P(h, u, n, -3.4 * k, 3.2 * q)], [2.4 * q, 2.4 * q], T, 2); L.line(...P(h, u, n, -3.4 * k - 1.2 * q, -3 * q), ...P(h, u, n, -3.4 * k - 1.2 * q, 2 * q), T[4]);
+    blade(L, h, u, n, { from: -2.6 * k, to: r, w: 3.4 * q, wf: (t) => 1 - t * 0.55, tip: r * 0.22, point: 0.6, R: M, ridge: 1 }); return;
+  }
   bar(L, P(h, u, n, -3.2 * k), P(h, u, n, 2.4 * q), 2.4 * q, Hd, 2); knob(L, P(h, u, n, -3.4 * k), 1.2 * q, Hd, 2);
   for (let i = 0; i < p.rivets; i++) L.px(...P(h, u, n, -2.2 * k + i * 1.8 * q), T[3]);
   if (p.bolster) bar(L, P(h, u, n, 1.8 * q), P(h, u, n, 2.8 * q), 2.8 * q, T, 2);
@@ -232,6 +239,9 @@ D.mace = (L, w, h, u, n, k, q) => {
     case 'knobbed': knob(L, c, s, M, 2); for (let i = 0; i < 6; i++) knob(L, add(c, radial(u, (i / 6) * Math.PI * 2), s * 1.05), 0.75 * q, M, 2); break;
     case 'ribbed': L.ellipse(c[0], c[1], 1.2 * s, 1.2 * s, (x, y, a, b) => M[a * 0.5 - b * 0.7 > 0.25 ? 3 : 2]); for (const o of [-0.6, 0, 0.6]) L.line(...add(add(c, n, o * s), u, -s), ...add(add(c, n, o * s), u, s), M[1]); break;
     case 'pear': rope(L, [add(c, u, -s * 1.3), add(c, u, s * 0.2), add(c, u, s * 0.9)], [s * 1.2, s * 2.3, s * 1.2], M, 2); break;
+    case 'clapper':   // the tongue of a bell: a waisted drop swelling to its ball, a flight-nub under it, hung by an eye (the ring at its butt)
+      rope(L, [add(c, u, -s * 2.2), add(c, u, -s * 1.2), add(c, u, -s * 0.2), add(c, u, s * 0.7), add(c, u, s * 1.3)], [s * 0.9, s * 0.7, s * 1.9, s * 2.5, s * 1.5], M, 2);
+      knob(L, add(c, u, s * 1.9), s * 0.55, M, 3); bar(L, add(c, u, -s * 2.6), add(c, u, -s * 2.1), s * 1.3, T, 3); break;
     case 'cage': for (const o of [-1, -0.35, 0.35, 1]) rope(L, [add(c, u, -s * 1.1), add(add(c, n, o * s), u, 0), add(c, u, s * 1.1)], [0.9 * q, 1 * q, 0.9 * q], M, 2); knob(L, c, 0.7 * q, gemOf(p), 3); break;
     case 'studded': knob(L, c, 1.25 * s, M, 2); for (let i = 0; i < 8; i++) L.px(...add(c, radial(u, (i / 8) * Math.PI * 2 + 0.3), s * 0.8), M[i % 2 ? 4 : 1]); break;
     case 'disc': for (const o of [-0.7, 0, 0.7]) rope(L, [add(add(c, u, o * s), n, -s * 1.4), add(add(c, u, o * s), n, s * 1.4)], [1 * q + 0.2, 1 * q + 0.2], M, 2); break;
@@ -241,6 +251,10 @@ D.mace = (L, w, h, u, n, k, q) => {
 };
 D.morningstar = (L, w, h, u, n, k, q) => {
   const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.haft], T = TRIM(p.trim), hd = w.head * k, c = P(h, u, n, hd), s = p.size * q;
+  if (p.chain) {   // a flail: a short handle, a chain of links (rings turned flat and edge-on by turns) that sags a little, and the head on its end
+    const hl = hd * 0.44, sag = 1.6 * q; haft(L, w, h, u, n, k, q, hl, Wd); bar(L, P(h, u, n, hl - 1.6 * q), P(h, u, n, hl + 0.4), 3 * q, T, 3);
+    const N = Math.max(3, Math.round((hd - s - hl) / (2.6 * q))); for (let i = 0; i < N; i++) { const t = (i + 0.5) / N, at = P(h, u, n, hl + (hd - s * 0.8 - hl) * t, Math.sin(t * Math.PI) * sag); if (i & 1) bar(L, add(at, u, -1.3 * q), add(at, u, 1.3 * q), 1.1 * q, T, 2); else knob(L, at, 1.3 * q, T, 3); }
+  } else
   haft(L, w, h, u, n, k, q, hd - s * 0.5, Wd);
   const shape = { ball: [1, 1], long: [1.5, 0.8], short: [0.8, 1.1], cluster: [1, 1], drum: [1.1, 1.2], egg: [1.3, 0.95] }[p.head];
   for (let i = 0; i < p.spikes; i++) { const a = (i / p.spikes) * Math.PI * 2 + 0.2, d = radial(u, a), e = [d[0] * shape[0] * Math.abs(Math.cos(a)) + d[0] * shape[1] * Math.abs(Math.sin(a)), d[1] * shape[0] * Math.abs(Math.cos(a)) + d[1] * shape[1] * Math.abs(Math.sin(a))]; rb(L, [add(c, e, s * 0.7), add(c, e, s * 1.75)], [1.4 * q, 0.5], () => M[lit(...d) > 0.2 ? 4 : 3], { flat: true }); }
@@ -253,7 +267,7 @@ D.morningstar = (L, w, h, u, n, k, q) => {
 D.hammer = (L, w, h, u, n, k, q) => {
   const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.haft], T = TRIM(p.trim), hd = w.head * k, c = P(h, u, n, hd);
   haft(L, w, h, u, n, k, q, hd + 1.2 * q, Wd);
-  const face = { square: [3.2, 3.4], round: [3, 3.6], fluted: [3.4, 3.2], mallet: [4.6, 4.2], crown: [3, 3], pronged: [3, 3] }[p.face];
+  const face = { square: [3.2, 3.4], round: [3, 3.6], fluted: [3.4, 3.2], mallet: [4.6, 4.2], crown: [3, 3], pronged: [3, 3] }[p.face].map((v) => v * 1.5);   // (a head half again as big: it must read as a hammer at his arm's length)
   rope(L, [add(c, n, -0.5 * q), add(c, n, -face[0] * q)], [face[1] * q, face[1] * q], M, 2);
   if (p.face === 'fluted') L.line(...add(add(c, n, -face[0] * q + 0.4), u, -1.2 * q), ...add(add(c, n, -face[0] * q + 0.4), u, 1.2 * q), M[1]);
   if (p.face === 'round') knob(L, add(c, n, -face[0] * q), face[1] * q * 0.5, M, 3);
@@ -263,65 +277,71 @@ D.hammer = (L, w, h, u, n, k, q) => {
     hook: () => rope(L, [add(c, n, 0.5), add(c, n, 3.2 * q), add(add(c, n, 4 * q), u, -2.2 * q)], [2 * q, 1.4 * q, 0.6], M, 2), flat: () => rope(L, [add(c, n, 0.5), add(c, n, 2.6 * q)], [2.6 * q, 2.6 * q], M, 2),
     claw: () => { for (const o of [-0.8, 0.8]) rope(L, [add(c, n, 0.5), add(add(c, n, 3.6 * q), u, o * q - 1.4 * q)], [1.4 * q, 0.6], M, 2); } }[p.back]; back();
   if (p.top === 'short') rope(L, [add(c, u, 1.4 * q), add(c, u, 3.6 * q)], [1.6 * q, 0.6], M, 3); if (p.top === 'long') rope(L, [add(c, u, 1.4 * q), add(c, u, 6 * q)], [1.8 * q, 0.6], M, 3);
-  bar(L, add(c, u, -1.6 * q), add(c, u, 1.6 * q), 2.2 * q, T, 2);
+  L.line(...add(add(c, n, -face[0] * q), u, -face[1] * q * 0.4), ...add(add(c, n, -face[0] * q), u, face[1] * q * 0.4), M[1]);   // the strike face, in shadow
+  eye(L, c, u, 2.4 * q, 3.4 * q, M, T);
 };
 // axe bits, drawn on -n (the striking side) from a head centre c; S scales them. Edge indices mark the bright cutting edge.
 const BITS = {
   bearded: [[1.6, 0], [2.4, -2.2], [4, -5.2], [-3.4, -6.4], [-4.6, -4], [-2.6, -2.2], [-1.4, 0]], crescent: [[1.4, 0], [3.4, -3], [4.4, -6.2], [0, -5.4], [-4.4, -6.2], [-3.4, -3], [-1.4, 0]],
-  broad: [[1.6, 0], [3.6, -5.4], [-3.6, -5.4], [-1.6, 0]], hatchet: [[1.2, 0], [2.6, -3.6], [-1.6, -3.8], [-1.2, 0]], tomahawk: [[1, 0], [1.6, -4.6], [-1.4, -4.8], [-1, 0]],
+  broad: [[1.6, 0], [3.6, -5.4], [-3.6, -5.4], [-1.6, 0]], hatchet: [[1.5, 0], [3.6, -4.8], [-3, -5.2], [-1.5, 0]], tomahawk: [[1.2, 0], [2.6, -5.4], [-2.4, -5.6], [-1.2, 0]],
   double: [[1.4, 0], [3.4, -4.4], [-3.4, -4.4], [-1.4, 0]], cleaver: [[1.4, 0], [3.4, -1], [3.4, -5.2], [-2.2, -5.2], [-1.4, 0]], spiked: [[1.4, 0], [3, -4.6], [-3, -4.6], [-1.4, 0]],
   fan: [[1, 0], [4.6, -5.4], [2, -6], [-2, -6], [-4.6, -5.4], [-1, 0]], hooked: [[1.4, 0], [3.4, -4.6], [-2.4, -5.2], [-4.4, -3], [-2.4, -2.6], [-1.4, 0]],
   dane: [[1.6, 0], [4, -4], [5.6, -7.4], [-4.4, -7.2], [-3, -3], [-1.6, 0]], bardiche: [[1.4, 0], [8, -2.6], [7, -5.2], [-6, -5], [-4, -2.6], [-1.4, 0]],
   headsman: [[1.6, 0], [3, -2], [3, -7.6], [-3.6, -7.6], [-2.4, -2], [-1.6, 0]], moon: [[1.4, 0], [5, -2.6], [5.2, -7], [0, -5.6], [-5.2, -7], [-5, -2.6], [-1.4, 0]],
 };
 const BIT_EDGE = (pts) => { const e = []; for (let i = 1; i < pts.length - 1; i++) if (pts[i][1] < -2) e.push(i); return e; };
+// the eye of an axe or a hammer: a socket of the head's own metal that straddles the haft, a band of trim under it
+function eye(L, c, u, half, wd, M, T) { bar(L, add(c, u, -half), add(c, u, half), wd, M, 2); bar(L, add(c, u, -half - 1.6), add(c, u, -half - 0.2), wd, T, 3); }
 function axeHead(L, kind, c, u, n, S, M, o = {}) {
-  const pts = BITS[kind].map(([a, b]) => add(add(c, u, a * S), n, b * S)); plate(L, pts, M, 2, BIT_EDGE(BITS[kind]));
-  if (kind === 'double' || o.both) { const q2 = BITS[kind].map(([a, b]) => add(add(c, u, a * S), n, -b * S * 0.8)); plate(L, q2, M, 2, BIT_EDGE(BITS[kind])); }
+  const root = 1.7;   // a bit is rooted on the haft by a neck as deep as its eye, never hung from a corner
+  const pts = BITS[kind].map(([a, b]) => add(add(c, u, a * S * (b === 0 ? root : 1)), n, b * S)); plate(L, pts, M, 2, BIT_EDGE(BITS[kind]));
+  if (kind === 'double' || o.both) { const q2 = BITS[kind].map(([a, b]) => add(add(c, u, a * S * (b === 0 ? root : 1)), n, -b * S * 0.8)); plate(L, q2, M, 2, BIT_EDGE(BITS[kind])); }
   if (kind === 'spiked' || o.spike) rope(L, [add(c, n, 1), add(c, n, 4 * S)], [2 * S, 0.6], M, 3);
   if (o.hole) L.px(...add(add(c, n, -2.6 * S), u, 0.2 * S), M[0]);
 }
 D.axe = (L, w, h, u, n, k, q) => {
   const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.haft], T = TRIM(p.trim), hd = w.head * k, c = P(h, u, n, hd);
-  haft(L, w, h, u, n, k, q, hd + 2 * q, Wd); axeHead(L, p.head, c, u, n, p.size * q * 0.95, M, { hole: p.hole }); bar(L, add(c, u, -1.6 * q), add(c, u, 1.6 * q), 2.6 * q, T, 2);
+  const S = p.size * q * 1.5;
+  haft(L, w, h, u, n, k, q, hd + 2.6 * S + 2 * q, Wd); axeHead(L, p.head, c, u, n, S, M, { hole: p.hole }); eye(L, c, u, 2.6 * S, 3.6 * q, M, T);
 };
 D.greataxe = (L, w, h, u, n, k, q) => {
   const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.haft], T = TRIM(p.trim), hd = (w.reach - 6) * k, c = P(h, u, n, hd);
-  haft(L, w, h, u, n, k, q, hd + 2.4 * q, Wd, { butt: -8, w: 2.2 }); axeHead(L, p.head, c, u, n, p.size * q * 1.3, M, { hole: p.hole, both: p.head === 'moon' && false }); bar(L, add(c, u, -2 * q), add(c, u, 2 * q), 2.8 * q, T, 2);
-  if (p.head !== 'bardiche') rope(L, [add(c, u, 2.4 * q), add(c, u, 4.6 * q)], [1.6 * q, 0.6], M, 3);
+  const S = p.size * q * 1.7;
+  haft(L, w, h, u, n, k, q, hd + 2.6 * S + 2 * q, Wd, { butt: -8, w: 2.2 }); axeHead(L, p.head, c, u, n, S, M, { hole: p.hole, both: p.head === 'moon' && false }); eye(L, c, u, 2.6 * S, 4 * q, M, T);
+  if (p.head !== 'bardiche') rope(L, [add(c, u, 2.6 * S + 2 * q), add(c, u, 2.6 * S + 5 * q)], [1.6 * q, 0.6], M, 3);
 };
 D.greathammer = (L, w, h, u, n, k, q) => {
-  const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.haft], T = TRIM(p.trim), hd = (w.reach - 5) * k, c = P(h, u, n, hd), s = p.size * q;
-  haft(L, w, h, u, n, k, q, hd, Wd, { butt: -8, w: 2.4 });
+  const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.haft], T = TRIM(p.trim), hd = (w.reach - 5) * k, c = P(h, u, n, hd), s = (0.55 + p.size * 0.45) * q * 2;   // (a block a hand and a half long: 12 x 11 px at the least)
+  haft(L, w, h, u, n, k, q, hd + 2 * q, Wd, { butt: -8, w: 2.4 });
   const shapes = { maul: [5, 4.4, 5], block: [6, 5.4, 6], round: [5.6, 5, 5.6], spiked: [5, 4.4, 5], mallet: [6.6, 6, 6.6], bell: [4, 6.6, 4], anvil: [7, 3.6, 4.4] }[p.head];
   rope(L, [add(c, n, shapes[0] * s * -0.55), add(c, n, 0), add(c, n, shapes[2] * s * 0.55)], [shapes[1] * s, shapes[1] * s * (p.head === 'bell' ? 0.7 : 1), shapes[1] * s * (p.head === 'anvil' ? 0.6 : 1)], M, 2);
   if (p.head === 'round') { knob(L, add(c, n, -shapes[0] * s * 0.55), shapes[1] * s * 0.5, M, 2); knob(L, add(c, n, shapes[2] * s * 0.55), shapes[1] * s * 0.5, M, 2); }
   if (p.head === 'spiked') for (const o of [-1, 1]) rope(L, [add(c, n, o * shapes[0] * s * 0.6), add(c, n, o * (shapes[0] * s * 0.6 + 2.4 * q))], [1.6 * q, 0.6], M, 3);
-  if (p.head === 'block' || p.head === 'mallet') L.line(...add(add(c, n, -shapes[0] * s * 0.55), u, -shapes[1] * s * 0.4), ...add(add(c, n, -shapes[0] * s * 0.55), u, shapes[1] * s * 0.4), M[3]);
+  if (p.head !== 'round' && p.head !== 'bell') for (const e of [-1, 1]) L.line(...add(add(c, n, e * shapes[e < 0 ? 0 : 2] * s * 0.55), u, -shapes[1] * s * 0.42), ...add(add(c, n, e * shapes[e < 0 ? 0 : 2] * s * 0.55), u, shapes[1] * s * 0.42), M[e < 0 ? 1 : 3]);   // its two faces: the one that strikes in shadow
   for (let i = 0; i < p.bands; i++) { const o = (i ? -1 : 1) * 1.6 * s; bar(L, add(add(c, n, o), u, -shapes[1] * s * 0.52), add(add(c, n, o), u, shapes[1] * s * 0.52), 1 * q, T, 3); }
 };
 // pole arms: the head sits at the end of a long shaft
 function tassel(L, c, R, q) { if (!R) return; for (let i = 0; i < 4; i++) for (let j = -1; j <= 1; j++) if (Math.abs(j) + (i > 2 ? 1 : 0) < 2) L.px(c[0] + j * q, c[1] + i, R[i < 2 ? 3 : 2]); }
 D.spear = (L, w, h, u, n, k, q) => {
-  const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.shaft], T = TRIM(p.trim), r = w.reach * k, hl = { leaf: 10, lugged: 9, partisan: 11, trident: 9, boar: 10, ranseur: 10, pike: 7, fork: 8, flame: 11 }[p.head] * Math.min(1, k * 1.4), b = r - hl;
+  const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.shaft], T = TRIM(p.trim), r = w.reach * k, hl = { leaf: 13, lugged: 12, partisan: 14, trident: 11, boar: 13, ranseur: 12, pike: 10, fork: 10, flame: 14 }[p.head] * Math.min(1, k * 1.4), b = r - hl;
   haft(L, w, h, u, n, k, q, b + 0.6, Wd, { butt: -10 });
   bar(L, P(h, u, n, b - 2.2 * q), P(h, u, n, b + 0.8), 2.6 * q, T, 2);
-  const spike = (s0, len, wd, off = 0, cf) => blade(L, h, u, n, { from: b + s0, to: b + s0 + len, w: wd, tip: len * 0.5, point: 0.6, R: M, ridge: 1, cf: cf || (off ? () => off : null) });
+  const spike = (s0, len, wd, off = 0, cf) => blade(L, h, u, n, { from: b + s0, to: b + s0 + len, w: wd * 1.35, tip: len * 0.5, point: 0.6, R: M, ridge: 1, cf: cf || (off ? () => off : null) });
   switch (p.head) {
-    case 'leaf': blade(L, h, u, n, { from: b, to: r, w: 3.4 * q, wf: (t) => 0.5 + 0.7 * Math.sin(Math.PI * Math.pow(t, 0.7)), tip: hl * 0.4, point: 0.6, R: M, ridge: 1 }); break;
+    case 'leaf': blade(L, h, u, n, { from: b, to: r, w: 4.6 * q, wf: (t) => 0.5 + 0.7 * Math.sin(Math.PI * Math.pow(t, 0.7)), tip: hl * 0.4, point: 0.6, R: M, ridge: 1 }); break;
     case 'pike': spike(0, hl, 2 * q); break;
     case 'lugged': spike(0, hl, 2.8 * q); for (const s of [-1, 1]) rope(L, [P(h, u, n, b - 0.4, s * 1), P(h, u, n, b + 0.6, s * 3.2 * q)], [1.6 * q, 0.8], M, 3); break;
     case 'partisan': spike(0, hl, 3.2 * q); for (const s of [-1, 1]) rope(L, [P(h, u, n, b, s * 1), P(h, u, n, b + 1.2 * q, s * 3.6 * q), P(h, u, n, b + 3.4 * q, s * 3.8 * q)], [2 * q, 1.4 * q, 0.6], M, 3); break;
     case 'trident': spike(0, hl, 1.6 * q); for (const s of [-1, 1]) { rope(L, [P(h, u, n, b, 0), P(h, u, n, b + 0.4, s * 3 * q)], [1.4 * q, 1.4 * q], M, 2); spike(0.2, hl * 0.75, 1.4 * q, s * 3 * q); } break;
-    case 'boar': blade(L, h, u, n, { from: b, to: r, w: 3.2 * q, wf: (t) => 0.6 + 0.6 * Math.sin(Math.PI * t), tip: hl * 0.4, point: 0.6, R: M, ridge: 1 }); bar(L, P(h, u, n, b - 1, -3.6 * q), P(h, u, n, b - 1, 3.6 * q), 1.4 * q, T, 2); break;
+    case 'boar': blade(L, h, u, n, { from: b, to: r, w: 4.3 * q, wf: (t) => 0.6 + 0.6 * Math.sin(Math.PI * t), tip: hl * 0.4, point: 0.6, R: M, ridge: 1 }); bar(L, P(h, u, n, b - 1, -3.6 * q), P(h, u, n, b - 1, 3.6 * q), 1.4 * q, T, 2); break;
     case 'ranseur': spike(0, hl, 1.8 * q); for (const s of [-1, 1]) rope(L, [P(h, u, n, b + 0.4, 0), P(h, u, n, b + 2.4 * q, s * 3.2 * q), P(h, u, n, b + 5 * q, s * 4.4 * q)], [1.6 * q, 1.2 * q, 0.6], M, 3); break;
     case 'fork': for (const s of [-1, 1]) { rope(L, [P(h, u, n, b, 0), P(h, u, n, b + 1, s * 2 * q)], [1.4 * q, 1.4 * q], M, 2); spike(1, hl - 1, 1.4 * q, s * 2 * q); } break;
-    case 'flame': blade(L, h, u, n, { from: b, to: r, w: 2.8 * q, wf: (t) => 1 - t * 0.4, cf: (t) => Math.sin(t * Math.PI * 4) * 0.8 * q, tip: hl * 0.3, point: 0.6, R: M }); break;
+    case 'flame': blade(L, h, u, n, { from: b, to: r, w: 3.8 * q, wf: (t) => 1 - t * 0.4, cf: (t) => Math.sin(t * Math.PI * 4) * 0.8 * q, tip: hl * 0.3, point: 0.6, R: M }); break;
   }
   if (p.tassel && p.tassel !== 'none') tassel(L, P(h, u, n, b - 2.6 * q), DYE[p.tassel], q);
 };
 D.halberd = (L, w, h, u, n, k, q) => {
-  const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.shaft], T = TRIM(p.trim), r = w.reach * k, c = P(h, u, n, r - 8 * Math.min(1, k * 1.4)), S = q * 0.95;
+  const p = w.parts, M = METAL[p.metal], Wd = WOOD[p.shaft], T = TRIM(p.trim), r = w.reach * k, c = P(h, u, n, r - 8 * Math.min(1, k * 1.4)), S = q * 1.45;
   haft(L, w, h, u, n, k, q, r - 6 * Math.min(1, k * 1.4), Wd, { butt: -10 });
   const tip = (len, wd) => blade(L, h, u, n, { from: r - 8 * Math.min(1, k * 1.4), to: r, w: wd * q, tip: len * 0.5, point: 0.6, R: M, ridge: 1 });
   const back = (pts) => rope(L, pts.map(([a, b]) => add(add(c, u, a * S), n, b * S)), pts.map((_, i) => (i === pts.length - 1 ? 0.6 : 1.6 * q)), M, 2);
@@ -332,7 +352,7 @@ D.halberd = (L, w, h, u, n, k, q) => {
     case 'voulge': axeHead(L, 'cleaver', c, u, n, S * 1.2, M); tip(6, 1.6); break;
     case 'guisarme': tip(9, 1.8); back([[-1, 1], [1, 3.4], [3, 3.2], [2.2, 1.6]]); axeHead(L, 'hatchet', c, u, n, S, M); break;
     case 'poleaxe': tip(7, 1.8); axeHead(L, 'hatchet', c, u, n, S * 1.1, M); rope(L, [add(c, n, 0.6), add(c, n, 3 * S)], [2.6 * q, 2.6 * q], M, 2); break;
-    case 'scythe': rope(L, [add(c, u, 1), add(add(c, n, -3 * S), u, 2.6 * S), add(add(c, n, -8 * S), u, 1 * S), add(add(c, n, -11 * S), u, -2.6 * S)], [2.4 * q, 2.4 * q, 1.8 * q, 0.6], M, 3); L.line(...add(add(c, n, -3 * S), u, 1.6 * S), ...add(add(c, n, -9 * S), u, -0.4 * S), M[4]); break;
+    case 'scythe': rope(L, [add(c, u, 1), add(add(c, n, -3 * S), u, 2.6 * S), add(add(c, n, -8 * S), u, 1 * S), add(add(c, n, -11 * S), u, -2.6 * S)], [3.4 * q, 3.6 * q, 2.8 * q, 0.6], M, 3); L.line(...add(add(c, n, -3 * S), u, 1.6 * S), ...add(add(c, n, -9 * S), u, -0.4 * S), M[4]); break;
     case 'bec': tip(6, 1.6); back([[0, 1], [0.4, 3.6], [-1.4, 6]]); rope(L, [add(c, n, -0.6), add(c, n, -3 * S)], [2.8 * q, 3 * q], M, 2); break;
   }
   bar(L, add(c, u, -2.4 * q), add(c, u, 0.6 * q), 2.6 * q, T, 2);
@@ -481,17 +501,21 @@ D.crossbow = (L, w, h, u, n, k, q) => {
 };
 // fist weapons, worn over the striking hand (they show on the knuckles and point the way the punch goes)
 D.fist = (L, w, h, u, n, k, q) => {
-  const p = w.parts, M = METAL[p.metal], T = TRIM(p.trim), Wr = WRAP[p.wrap], r = w.reach * k;
-  // (worn pieces are built a size over his fist, so they read in his hand and not only on the icon: a bar across the
-  // knuckles with its finger loops behind it, a cuff that runs back up the wrist)
-  const knuck = () => { rope(L, [P(h, u, n, 2 * q, -3.2 * q), P(h, u, n, 3 * q, 0), P(h, u, n, 2 * q, 3.2 * q)], [2.2 * q, 2.6 * q, 2.2 * q], M, 2); bar(L, P(h, u, n, -1.6 * q), P(h, u, n, 1.4 * q), 3.6 * q, Wr || T, 2); };
+  const p = w.parts, M = METAL[p.metal], T = TRIM(p.trim), Wr = WRAP[p.wrap], r = Math.max(w.reach * k, 14 * q);
+  // (worn pieces are built a size over his fist, so they read in his hand and not only on the icon)
+  // a plate across the knuckles, lit along its top, with the strap that holds it behind
+  const plateK = (at, half, deep) => { bar(L, P(h, u, n, -2.4 * q), P(h, u, n, at - deep * 0.5), 4.2 * q, Wr || T, 2); rope(L, [P(h, u, n, at, -half), P(h, u, n, at + deep * 0.35, 0), P(h, u, n, at, half)], [deep, deep * 1.15, deep], M, 2); L.line(...P(h, u, n, at - deep * 0.3, -half), ...P(h, u, n, at + deep * 0.3, -half * 0.4), M[4]); };
+  // a tine: a curved claw two pixels wide, lit on its upper edge, dark under
+  const tine = (o, len, bend) => { const N = 6, pts = [], ws = []; for (let i = 0; i <= N; i++) { const t = i / N; pts.push(P(h, u, n, 2.4 * q + len * t, o - bend * t * t)); ws.push(i === N ? 0.7 : 2 * q); } rb(L, pts, ws, (sv) => (E ? E[sv < -0.2 ? 4 : 3] : M[sv < -0.2 ? 4 : sv > 0.5 ? 2 : 3]), { flat: true }); };
   switch (p.kind) {
-    case 'knuckles': knuck(); for (const o of [-2.2, 0, 2.2]) knob(L, P(h, u, n, 3.8 * q, o * q), 0.9 * q, M, 3); break;
-    case 'cestus': bar(L, P(h, u, n, -4.4 * q), P(h, u, n, 2.8 * q), 4.8 * q, Wr, 2); for (const d of [-3, -1]) L.line(...P(h, u, n, d * q, -2.2 * q), ...P(h, u, n, (d + 1.2) * q, 2.2 * q), Wr[1]); for (const o of [-1.8, 0, 1.8]) knob(L, P(h, u, n, 3.2 * q, o * q), 1 * q, M, 3); break;
-    case 'claws': bar(L, P(h, u, n, -1.6 * q), P(h, u, n, 1.4 * q), 3.2 * q, Wr, 2); for (const o of [-1.4, 0, 1.4]) blade(L, h, u, n, { from: 1.2 * q, to: r, w: 1.2 * q, cf: () => o * q, tip: r * 0.4, point: 0.5, R: M }); break;
+    case 'knuckles': plateK(2.6 * q, 3.4 * q, 2.6 * q); for (const o of [-2.7, -0.9, 0.9, 2.7]) knob(L, P(h, u, n, 4.6 * q, o * q), 1 * q, M, 3); break;
+    case 'cestus': bar(L, P(h, u, n, -4.4 * q), P(h, u, n, 3 * q), 5 * q, Wr, 2); for (const d of [-3.2, -1.2, 0.8]) L.line(...P(h, u, n, d * q, -2.4 * q), ...P(h, u, n, (d + 1.4) * q, 2.4 * q), Wr[1]); for (const o of [-1.9, 0, 1.9]) knob(L, P(h, u, n, 3.6 * q, o * q), 1.1 * q, M, 3); break;
+    case 'claws': plateK(1.6 * q, 3.2 * q, 2.2 * q); for (const o of [-2.6, 0, 2.6]) tine(o * q, r - 2.4 * q, 2.2 * q); break;
     case 'katar': for (const o of [-1.8, 1.8]) bar(L, P(h, u, n, -2.6 * q, o * q), P(h, u, n, 1.6 * q, o * q), 1 * q, T, 2); blade(L, h, u, n, { from: 1.6 * q, to: r, w: 3.4 * q, wf: (t) => 1 - t * 0.6, tip: r * 0.3, point: 0.6, R: M, ridge: 1 }); break;
-    case 'gauntlet': rope(L, [P(h, u, n, -5.6 * q), P(h, u, n, 0.4 * q), P(h, u, n, 3.4 * q)], [5 * q, 4.8 * q, 4.2 * q], M, 2); bar(L, P(h, u, n, -6.4 * q), P(h, u, n, -5.2 * q), 6.4 * q, T, 3); for (const d of [-3, -0.6, 1.6]) L.line(...P(h, u, n, d * q, -2.2 * q), ...P(h, u, n, d * q, 2.2 * q), M[1]); break;
-    case 'spiked': knuck(); for (const o of [-2.4, 0, 2.4]) rope(L, [P(h, u, n, 3.2 * q, o * q), P(h, u, n, 7 * q, o * q)], [1.8 * q, 0.5], M, 3); break;
+    case 'gauntlet': rope(L, [P(h, u, n, -5.6 * q), P(h, u, n, 0.4 * q), P(h, u, n, 3 * q)], [5 * q, 4.8 * q, 4.4 * q], M, 2); rope(L, [P(h, u, n, -7.4 * q), P(h, u, n, -5.4 * q)], [7.4 * q, 5.6 * q], T, 3);   // the flared cuff
+      for (const d of [-3, -0.6]) L.line(...P(h, u, n, d * q, -2.2 * q), ...P(h, u, n, d * q, 2.2 * q), M[1]);
+      for (const d of [3.4, 5.4]) rope(L, [P(h, u, n, d * q, -2.2 * q), P(h, u, n, d * q, 2.2 * q)], [1.8 * q, 1.8 * q], M, d > 4 ? 3 : 2); break;   // two lames over the fingers
+    case 'spiked': plateK(2.6 * q, 3.4 * q, 2.6 * q); for (const o of [-2.6, 0, 2.6]) rope(L, [P(h, u, n, 3.6 * q, o * q), P(h, u, n, 8 * q, o * q)], [2 * q, 0.6], M, 3); break;
     case 'talon': bar(L, P(h, u, n, -1.6 * q), P(h, u, n, 1.4 * q), 3 * q, Wr, 2); for (const o of [-1.2, 1.2]) blade(L, h, u, n, { from: 1.2 * q, to: r, w: 1.4 * q, cf: (t) => o * q - t * t * 3 * q, tip: r * 0.5, point: 0.5, R: M }); break;
   }
   for (let i = 0; i < p.spikes; i++) L.px(...P(h, u, n, 0.6 * q + i * 1.2 * q, -2.4 * q), M[4]);
