@@ -9,14 +9,18 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   scaled bitmaps, no single-pixel noise).
 - For enemy art read [the Gallowswood handoff](docs/ENEMY_ART_HANDOFF.md) before editing a shared painter.
   Compare the baked atlases with `node tools/check_enemy_art.mjs <base-revision> <kind> ...` before review
-  (`tools/check_enemy_art_added.mjs` when kinds gain clips: every old clip must stay pixel-identical).
+  (`<kind>.<clip>` for one clip, `shot:<name>` for a missile in an atlas's `shots` table;
+  `tools/check_enemy_art_added.mjs` when kinds gain clips: every old clip must stay pixel-identical).
 - The hero's animations can be re-keyed by hand in the animator (`tools/animator/`, see `docs/ANIMATOR.md`). A `.json`
   with `"format": "vesperwrithe-hero-anim"` is a save from it: apply it with `node tools/anim_import.mjs <file>`, then
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.
-- What stands in a room (library pieces from any area, foes' places, chests and other things) can be moved by hand in the
-  room editor (`edit/`, online at https://agilancer.github.io/vesperwrithe/edit/, see `docs/ROOM_EDITOR.md`). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
+- Any room can be edited by hand in the room editor (`edit/`, online at https://agilancer.github.io/vesperwrithe/edit/, see
+  `docs/ROOM_EDITOR.md`), on its keys 1, 2, 3 (never `/` or `'`): what stands in it (library pieces from any area, its set
+  pieces, furnishings and the area's props, the foes' places and the seed's, chests and other things), its collision, and
+  its background (wall regions, bands, the layers behind, fog, skin, plate). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
   into `src/roomedits.js`, which is laid over each room after its code builds it. Never edit that file by hand, and
-  remember an edited room's lists come from there, not from its area file.
+  remember an edited room's lists, grid and look come from there, not from its area file. `node tools/check_rooms.mjs`
+  opens every room in the game and the editor and must report every room clean.
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`
@@ -114,8 +118,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `shownId()`), and keeps the air quiet if asked (`outfit.fx`).
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
-- **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what
-  to do. `ambush`, `vigil`, `snuff`.
+- **Scenarios** (`src/scenario.js`, `r.scen`; kinds in its header): ambush, vigil, snuff, hunt, kindle, toll, ward, nests,
+  sigils, flight. First visit and one in fifteen after; doors lock red, a notice says what to do, `src/marks.js` marks what
+  is left (on screen and at the edge). Never two sealed rooms side by side, at most four an area:
+  `node tools/check_scen.mjs` must report 0 faults.
 - **Open stairs** (slope tiles with nothing built under them) need no button. `flightAt` in `src/rooms.js` reads each
   flight from the room: a *bridge* (the way between two places: a short way past its foot ends at a wall or a drop) is
   walked onto by itself; a *ledge* (a way runs on under it, or it leads to a door or a thing) is walked under and jumped

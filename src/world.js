@@ -10,8 +10,10 @@ import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
-import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp } from './areakit.js';
+import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed } from './areakit.js';
+import { applyEdits } from './roomedits.js';
 import { leafOf } from './doorkinds.js';
+import { drawMoon, roofline, moonShows } from './moon.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -67,7 +69,8 @@ export function wallAt(x, y, hw, h, step = 14) {
 export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }
 
 export function enterRoom(id) {
-  G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
+  G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); else if (!G.room.codeBase) applyEdits(G.room);   // a room painted whole takes the room editor's changes (its things, foes, collision) the first time it is wanted
+  G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
   for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
   for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
@@ -117,12 +120,7 @@ export function composeRoom(r) {
   const kinds = (A && has('q0l') && themeMeta(r.theme).plats) || null;   // the area's other kinds of ledge (tools/art/plats.mjs)
   if (!A && isLazy(at) && !need(at)) { out.decoWait = at; return out; }   // a lazy tileset not in yet: painted again when it is
   // the area's own props (tools/art/deco/<theme>.mjs, a lazy atlas): placed once per room, painted when they are in
-  const dk = 'deco_' + r.theme, dm = atlasMeta(dk); let deco = !r.grandStair && dm && dm.props ? placeDeco(r, dm, S).filter(d=>d.flame?.length || !overlaps(r,d.x,d.y)) : [];
-  // Clear the fixtures hidden behind hand-set scenery before registering their lights.
-  if (r.decoClear) deco = deco.filter(d => !r.decoClear(d.x / TILE, d.y / TILE, d.k));
-  // Group the furnace lamps over solid masonry, away from the gear window.
-  if(r.longStair&&r.id==='foundry_6k')deco=deco.map(d=>
-    d.k==='wallLamp'&&d.y>640&&d.x===296 ? {...d,x:456}:d);
+  const dk = 'deco_' + r.theme; let deco = decoList(r, S);
   if (deco.length && !need(dk)) { out.decoWait = dk; deco = []; }
   for (const d of deco) for (const [fx, fy] of d.flame || []) out.lights.push({ x: d.x + fx, y: d.y + fy - 8 });
   // core: set pieces from an atlas of their own (a boss's arena: { k, x, y, atlas, layer: back|front, flip, flame, tw, th }),
@@ -132,7 +130,7 @@ export function composeRoom(r) {
   own = own.filter((f) => ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
   // pieces of an area library the room editor has set in this room (src/roomedits.js, src/areakit.js): painted once they are in
-  let kp = []; if (r.props?.length || r.gallery) { if (!kitReady(r)) out.kitWait = true; kp = kitProps(r); propLights(kp, out); }
+  let kp = []; if (r.props?.length || r.gallery || handDressed(r)) { if (!kitReady(r)) out.kitWait = true; kp = kitProps(r); propLights(kp, out); }
   const ownIn = (f, sx, sw) => { const fr = ART.atlases[f.atlas].frames[f.k], x0 = f.flip ? f.x - (fr.w - fr.ox) : f.x - fr.ox; return x0 + fr.w >= sx && x0 <= sx + sw; };
   // woods: which variant of a lip or a bough's middle each column takes, row by row: hashed (no order the eye can
   // follow, and a ledge over another not its copy), and never the same as the column before it
@@ -146,32 +144,33 @@ export function composeRoom(r) {
     const sw = Math.min(1024, pw - sx), bc = canvasFor(sw, ph), tc = canvasFor(sw, ph), b = bc.getContext('2d'), t = tc.getContext('2d');
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false;
     // the back wall
-    const bp = patternOf(at, r.backF || 'back'); b.fillStyle = bp || '#1a1730'; b.fillRect(0, 0, sw, ph);   // a room may take another back wall of its tileset (indoors in a land of streets)
+    if (r.backF !== 'none') { const bp = patternOf(at, r.backF || 'back'); b.fillStyle = bp || '#1a1730'; b.fillRect(0, 0, sw, ph); }   // a room may take another back wall of its tileset (indoors in a land of streets), or none (the room editor's: the layers behind show)
     furnish(b, r, sx);
+    if (handDressed(r)) backdrop(b, r, sx, sw, out);   // the back wall's regions and bands the room editor has set in it (src/areakit.js)
     for (const f of own) if (f.layer !== 'front' && f.layer !== 'over' && ownIn(f, sx, sw)) draw(b, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // core: an arena's set pieces
     // columns and furnishings, only where they stand clear of the masonry
     const clear = (x0, y0, x1, y1) => { for (let y = Math.floor(y0 / TILE); y <= Math.floor((y1 - 1) / TILE); y++) for (let x = Math.floor(x0 / TILE); x <= Math.floor((x1 - 1) / TILE); x++) if (S(x, y)) return false; return true; };
     const taken = [];
     for (const f of r.feats || []) {
       if (f.k === 'col') { if (!has('col') || !clear(f.x - 16, f.y0, f.x + 16, f.y1)) continue; if (f.x + 16 < sx || f.x - 16 > sx + sw) continue;
-        const x = f.x - 16 - sx; for (let y = f.y0 + 16; y < f.y1 - 16; y += 16) draw(b, at, 'col', x, y); draw(b, at, 'colTop', x, f.y0); draw(b, at, 'colBase', x, f.y1 - 16); taken.push([f.x - 18, f.x + 18, f.y1]); continue; }
+        const x = f.x - 16 - sx; for (let y = f.y0 + 16; y < f.y1 - 16; y += 16) draw(b, at, 'col', x, y); draw(b, at, 'colTop', x, f.y0); draw(b, at, 'colBase', x, f.y1 - 16); taken.push([f.x - 18, f.x + 18, f.y1]); (out.shown ||= new Set()).add(f); continue; }
       if (/^(feat|hang)/.test(f.k) && overlaps(r,f.x,f.y)) continue;
       if (f.atlas) continue;   // woods: a set piece from an atlas of its own is painted with `own`, above
       const fr = has(f.k); if (!fr) continue;
-      const x0 = f.x - fr.ox, x1 = x0 + fr.w; if (!clear(x0, f.y - fr.oy, x1, f.y) || taken.some(([a, c, y]) => y === f.y && a < x1 && c > x0)) continue;
+      const x0 = f.flip ? f.x - (fr.w - fr.ox) : f.x - fr.ox, x1 = x0 + fr.w; if (!clear(x0, f.y - fr.oy, x1, f.y) || taken.some(([a, c, y]) => y === f.y && a < x1 && c > x0)) continue;
       // Register only accepted furnishings, once even across a strip boundary.
       if (f.x >= sx && f.x < sx + sw) {
         const fire = furnitureFire(r.theme, f, fr);
         if (fire) (out.hearths ||= []).push(fire);
       }
-      taken.push([x0, x1, f.y]); if (x1 >= sx && x0 <= sx + sw) draw(b, at, f.k, f.x - sx, f.y);
+      taken.push([x0, x1, f.y]); (out.shown ||= new Set()).add(f); if (x1 >= sx && x0 <= sx + sw) draw(b, at, f.k, f.x - sx, f.y, !!f.flip);   // (out.shown: the furnishings painted, for the room editor)
     }
     // the area's props on the back wall and the floor (src/world.js placeDeco), over the furnishings and under the masonry
-    for (const d of deco) if (d.layer !== 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(out.hearths ? t : b, dk, d.k, d.x - sx, d.y);
+    for (const d of deco) if (d.layer !== 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(out.hearths ? t : b, dk, d.k, d.x - sx, d.y, !!d.flip);
     for (const p of kp) if (propLayer(p) === 'back') putProp(out.hearths ? t : b, p, sx);
     if (deco.some((d) => d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) || own.some((o) => o.layer === 'front' && ownIn(o, sx, sw)) || kp.some((p) => propLayer(p) === 'front')) {
       const fc = canvasFor(sw, ph), f = fc.getContext('2d'); f.imageSmoothingEnabled = false; f.clearRect(0, 0, sw, ph);
-      for (const d of deco) if (d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(f, dk, d.k, d.x - sx, d.y);
+      for (const d of deco) if (d.layer === 'front' && d.x + d.w >= sx && d.x - d.w <= sx + sw) draw(f, dk, d.k, d.x - sx, d.y, !!d.flip);
       for (const o of own) if (o.layer === 'front' && ownIn(o, sx, sw)) draw(f, o.atlas, o.k, o.x - sx, o.y, !!o.flip);   // core
       for (const p of kp) if (propLayer(p) === 'front') putProp(f, p, sx);
       out.img.front[out.layers.back.length] = fc; out.layers.front[out.layers.back.length] = 'c';
@@ -258,6 +257,30 @@ function platKind(r, x, y, kinds) {
   }
   return (memo[key] = pick);
 }
+// The cells a grown room's painter takes as masonry: a false wall stands till he can see through it, a barrier's other cells
+// and a broken crack are open (composeRoom's own S; the room editor asks for it to place the seed's props as the game does)
+export function solidOf(r) {
+  const W = r.w, H = r.h, save = G.save, gate = (b) => b && save && save.abil && save.abil[b];
+  const locked = new Set(); for (const b of r.bars || []) if (b.kind === 'fake' && !gate(b.needs)) for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) locked.add(y * W + x);
+  const broken = r.crack && save && save.broken && save.broken[r.id];
+  return (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return true; const i = y * W + x, m = r.bm && r.bm[i]; if (m === 2) return locked.has(i); if (m === 1 || m === 3) return false; if (m === 4 && broken) return false; return r.g[i] === T.SOLID; };
+}
+// The area's own props as a grown room shows them: set by hand in the room editor (r.decoSet: src/roomedits.js), or stood
+// by the seed (placeDeco below) less those that would sit on the landmark plate's murals or that the room clears for a set
+// piece of its own. Each with its layer, its width and its flames.
+export function decoList(r, S = solidOf(r)) {
+  const dm = atlasMeta('deco_' + r.theme);
+  if (r.decoSet) return dm && dm.frames ? (r.deco || []).filter((d) => dm.frames[d.k]).map((d) => decoItem(d, dm)) : [];
+  if (r.grandStair || !dm || !dm.props) return [];
+  let deco = placeDeco(r, dm, S).filter(d=>d.flame?.length || !overlaps(r,d.x,d.y));
+  // Clear the fixtures hidden behind hand-set scenery before registering their lights.
+  if (r.decoClear) deco = deco.filter(d => !r.decoClear(d.x / TILE, d.y / TILE, d.k));
+  // Group the furnace lamps over solid masonry, away from the gear window.
+  if(r.longStair&&r.id==='foundry_6k')deco=deco.map(d=>
+    d.k==='wallLamp'&&d.y>640&&d.x===296 ? {...d,x:456}:d);
+  return deco;
+}
+const decoItem = (d, dm) => { const P = (dm.props || []).find((p) => p.k === d.k) || {}, fl = d.flame || P.flame; return { ...d, layer: d.layer || P.layer || 'back', w: dm.frames[d.k].w, flame: fl && d.flip ? fl.map(([x, y]) => [-x, y]) : fl }; };
 // Where an area's props stand in a room: the same places every visit (seeded by the room's id). Each prop says where it
 // goes (at): 'floor' stands on solid ground; 'wall' hangs on the back wall, its foot two to six rows over a floor;
 // 'ceil' hangs from a vault or a ledge's underside, and only where its foot stays six rows (96 px) over the floor
@@ -334,12 +357,16 @@ export function drawSky(ctx, cx, cy) {
   // a lazy tileset is kept while its room is up (asked for every frame, so the least-used one let go is never the
   // ground he stands on: src/assets.js MAXLAZY)
   if ((t & 31) === 0 && isLazy('tiles_' + th)) { need('tiles_' + th); for (const a of G.room.atl || []) need(a); }
-  if (G.room.kit) return drawKitSky(ctx, cx, cy);
+  if (G.room.kit || (G.room.gen && G.room.par && G.room.par.length)) return drawKitSky(ctx, cx, cy);   // (a grown room the room editor has given layers behind it: they are its sky)
   if (th === 'road') {
     const lift = (G.rh - G.wh - cy); // how far above the bottom of the room the camera sits
-    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
+    // In a view shorter than the road's own (a phone held flat) the night rides up with the camera's lowest place, so the
+    // bridge's end piers (their caps at 128 on the road) never stand on the moon (its foot at 81 in the night): on the
+    // narrowest phones it rises out of the top of the view.
+    const sy = Math.min(0, G.wh - 277);
+    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, sy);
     // the far layer keeps clear of the moon (streaks above it, a shelf below); the near bank sits behind the castle
-    tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + lift * 0.03);
+    tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + sy + lift * 0.03);
     tileX(ctx, S.clouds, -cx * 0.05 - t * 0.045, 118 + lift * 0.05);
     // The castle rides with the mountains and is anchored to the moon (x 401 in the sky image), not to the screen: its
     // towers stay WEST of the moon from the first step of the road to the gate, so the rim painted on their east
@@ -369,8 +396,11 @@ export function drawSky(ctx, cx, cy) {
     for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
     if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
     G.moonSX = null;
+    // the roofs the moon stands behind: the far country's (the wood's own trees nearer in are seen through, the mists,
+    // clouds and smoke cross it)
+    let roof = Infinity; for (const L of G.room.wsky.L) { const s = S[L.s]; if (s && !L.moon && !L.right && !L.slide && /far$/.test(L.s)) roof = Math.min(roof, Math.round(G.wh - (L.y ?? s.h) + lift * (L.p || 0)) + roofline(s.img)); }
     for (const L of G.room.wsky.L) { const s = S[L.s]; if (!s) continue; const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
-      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); ctx.drawImage(s.img, x - (s.w >> 1), y - (s.h >> 1)); G.moonSX = x; }
+      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; } }
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
       else tileX(ctx, s, -gx * L.p - t * (L.drift || 0) + (L.dx || 0), y); }

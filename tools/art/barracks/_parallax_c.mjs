@@ -2,6 +2,9 @@
 // and lamp posts, the guardroom row with its sentry boxes.
 import * as P from './_parallax_kit.mjs';
 const { K, W, strip, bl, pdoor, pwin, glow, smoke, ground, heap, at, hash, pn, lit, Dp, St, Ir, Cd, Sk, Dl, Lm, Ea, Dt, Rg, Bn, Ru, Tb, Hs } = P;
+// turn a wrapping strip round by dx px: the same picture, its wrap moved onto a calm pair of columns (the seam check reads a
+// building's edge at x 0 as a seam)
+const rolled = (f, dx) => () => { const T = f(), W0 = T.w, d = T.d.slice(); for (let y = 0; y < T.h; y++) for (let x = 0; x < W0; x++) T.d[y * W0 + x] = d[y * W0 + (((x - dx) % W0) + W0) % W0]; return T; };
 
 // 19: the barracks square at night: very dark fronts, a long low barrack and a mess end, hooded lanterns on posts (dim embers), a pump trough, raked gravel ground
 export const nightSquare = strip(214, { top: 0.3, bot: 3.0, moon: [466, 34, 7], stars: 56, starY: 110 }, { t: 0.62, target: Cd[1] }, (B, H) => { const yb = H - 20;
@@ -49,4 +52,4 @@ export const guardRow = strip(190, { top: 1.0, bot: 4.2, moon: [440, 34, 8], sta
   for (const a of [282, 336]) { K.gateblocks(B, a, yb - 84, a + 18, yb, { seed: 224, ref: yb }); K.coping(B, a - 3, a + 21, yb - 90, 6); } K.bench(B, 460, yb, 40); ground(B, 6, { seed: 26 }); });
 
 export const ITEMS = [[nightSquare, 'par_night_square', 'barracks square at night with hooded lanterns'], [chapelFar, 'par_chapel_gable', 'garrison chapel gable between barrack end and drill shed'], [bakeRow, 'par_bakehouse', 'bakehouse with oven dome, stacks and smoke'], [granaryFar, 'par_granary', 'granary with hoist beam and stair'],
-  [laneBoards, 'par_lane_boards', 'lane with picket fence, notice boards and lamp posts'], [guardRow, 'par_guard_row', 'guardroom row with sentry boxes and gate gap']].map(([paint, k, title]) => ({ k, title, paint }));
+  [laneBoards, 'par_lane_boards', 'lane with picket fence, notice boards and lamp posts'], [rolled(guardRow, 509), 'par_guard_row', 'guardroom row with sentry boxes and gate gap']].map(([paint, k, title]) => ({ k, title, paint }));

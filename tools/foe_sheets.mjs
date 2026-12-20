@@ -56,6 +56,8 @@ function kindOf(atlases, kind, old) {
 }
 const heroAt = NOW.hero, heroSheet = readPng(A(heroAt.src)), heroF = (k) => { const f = heroAt.frames[k]; return { img: heroSheet.crop(f.x, f.y, f.w, f.h), ox: f.ox, oy: f.oy }; };
 const HERO = heroF('idle_0');
+// A kind's resting frame: its idle, else (a spider on its thread has none) its hang, else its first clip.
+const rest = (clips) => (clips.idle || clips.hang || Object.values(clips)[0]).fr[0];
 const { FAMILIES } = await import(path.join(HERE, 'src/foes/index.js'));
 const statOf = (kind) => { for (const F of Object.values(FAMILIES)) if (F.kinds[kind]) return F.kinds[kind]; return { w: 10, h: 54 }; };
 
@@ -86,7 +88,7 @@ for (const kind of kinds) {
   if (!now) { console.log('no kind', kind); continue; }
   // ---- 1. the lineup
   {
-    const cols = [['HERO', HERO, false], ...(old ? [['ORIGINAL', old.clips.idle.fr[0], false]] : []), ['REVISED', now.clips.idle.fr[0], false], ['REVISED L', now.clips.idle.fr[0], true], ['HERO L', HERO, true]];
+    const cols = [['HERO', HERO, false], ...(old ? [['ORIGINAL', rest(old.clips), false]] : []), ['REVISED', rest(now.clips), false], ['REVISED L', rest(now.clips), true], ['HERO L', HERO, true]];
     const wOf = (s) => s.img.w + 16, W = cols.reduce((a, [, s]) => a + wOf(s), 16), up = Math.max(...cols.map(([, s]) => s.oy)), H = up + 34, fy = up + 18;
     const img = new Img(W, H); img.rect(0, 0, W, H, C('#3a3550'));
     for (let y = fy; y > 0; y -= 16) img.hline(0, W - 1, y, C('#47415e'));
@@ -97,7 +99,7 @@ for (const kind of kinds) {
   }
   // ---- 2. over the rooms
   {
-    const C2 = now.clips, WK = C2.walk || C2.move, list = [['IDLE', C2.idle.fr[0]], ...(WK ? [['WALK', WK.fr[Math.min(2, WK.fr.length - 1)]]] : [])];
+    const C2 = now.clips, WK = C2.walk || C2.move, list = [['IDLE', rest(C2)], ...(WK ? [['WALK', WK.fr[Math.min(2, WK.fr.length - 1)]]] : [])];
     for (const [an, c] of Object.entries(C2)) { if (/^(idle|walk|move|hurt|death)$/.test(an)) continue; for (const i of keysOf(c)) list.push([`${an} ${i}`, c.fr[i]]); }
     if (C2.hurt) list.push(['HURT', C2.hurt.fr[0]]);
     const step = Math.max(...list.map(([, s]) => s.img.w)) + 6, W = 60 + list.length * step + 10, up = Math.max(110, ...list.map(([, s]) => s.oy)) + 8, Hh = up + 20;
@@ -151,7 +153,7 @@ for (const kind of kinds) {
 }
 // ---- the group: every kind beside Straker, over the hall's dark stone (1x and 4x)
 if (kinds.length > 1) {
-  const list = [['HERO', HERO], ...kinds.map((k) => { const c = kindOf(NOW, k, false); return c && [k, c.clips.idle.fr[0]]; }).filter(Boolean)];
+  const list = [['HERO', HERO], ...kinds.map((k) => { const c = kindOf(NOW, k, false); return c && [k, rest(c.clips)]; }).filter(Boolean)];
   const stp = (s) => Math.max(s.img.w, 42) + 8, W = list.reduce((a, [, s]) => a + stp(s), 20), up = Math.max(...list.map(([, s]) => s.oy)) + 10, H = up + 16, img = backdrop('hall', W, H, up);
   let x = 10; for (const [t, s] of list) { put(img, s, x + s.ox, up); label(img, x, up + 5, t.slice(0, 10), TXT); x += stp(s); }
   save(img, 'group_lineup'); save(img, 'group_lineup_4x', 4);

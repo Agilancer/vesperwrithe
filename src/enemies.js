@@ -66,7 +66,7 @@ export function spawnRoom() {
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
     if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); reserve(e.item); }
     if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - 33, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || null; }   // its light on the wall goes out with it
-    if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true });
+    if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true, ent: o });   // (a cold one throws none: a scenario's to kindle)
     G.ents.push(o);
   }
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
@@ -309,13 +309,21 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 // where; a designed room names each foe's place itself (r.spawns: { kind, x, y, opt }).
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
-  const r = G.room, R = rng(hashStr(G.roomId + ':slots')), S = (G.slots = []);
+  const r = G.room, S = (G.slots = zoneSlots(r));
+  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+ sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
+  for (const s of S) if (s.sp !== 'earth') fillSlot(s);
+}
+// The places the seed stands foes along a room's zones, the same every visit: G.room must be r (its floors are read).
+// The room editor shows them, and turns them into fixed places (r.spawns) when one is moved.
+export function zoneSlots(r) {
+  const R = rng(hashStr(r.id + ':slots')), S = [], RW = r.w * TILE, RH = r.h * TILE;
   const doors = r.doors.map((d) => [d.x + d.w / 2, d.y + d.h]), hatches = (r.links || []).filter((l) => l.dir === 'N' || l.dir === 'S').map((l) => [(l.i * CW + l.hx + 3) * TILE, l.dir]);
   // the safe pocket of every way in: 190 px along the floor from a doorway, and the ground under a vault hatch or about a floor trap
-  const reach = G.rw > 800 ? 190 : 124, nearDoor = (x, y) => doors.some(([dx, dy]) => Math.abs(dx - x) < reach && Math.abs(dy - y) < 90) || hatches.some(([hx, dir]) => Math.abs(hx - x) < (G.rw > 800 ? 120 : 72) && (dir === 'N' ? y < 26 * TILE : y > G.rh - 9 * TILE));
+  const reach = RW > 800 ? 190 : 124, nearDoor = (x, y) => doors.some(([dx, dy]) => Math.abs(dx - x) < reach && Math.abs(dy - y) < 90) || hatches.some(([hx, dir]) => Math.abs(hx - x) < (RW > 800 ? 120 : 72) && (dir === 'N' ? y < 26 * TILE : y > RH - 9 * TILE));
   // A zone's foes stand in knots of two or three with open floor between the knots, never evenly down the room; and there
   // are more of them than the zone's own count (HARD.zones: the owner's, 19 December 2026).
-  const more = /^woods_/.test(G.roomId) || r.theme === 'road' ? HARD.woods : HARD.zones;
+  const more = /^woods_/.test(r.id) || r.theme === 'road' ? HARD.woods : HARD.zones;
   for (const z of r.zones) {
     const w = z.x1 - z.x0, n = Math.max(1, Math.round(Math.min(Math.max(z.max, Math.round(w / 280)), z.max * 3) * more));
     // the knots fall unevenly: each anywhere along the zone that is not on top of another, so one stretch of every floor is quiet
@@ -337,9 +345,7 @@ function makeSlots() {
       }
     }
   }
-  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
- sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
-  for (const s of S) if (s.sp !== 'earth') fillSlot(s);
+  return S;
 }
 // one foe, of the risen dead or of any family, standing at a point. o: what its family reads, and scen (a fight's own)
 export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
@@ -427,8 +433,8 @@ function hitZombie(z, a, p) {
   }
   if (z.hp <= 0) {
     if (z.boss) bossDown(z);
-    z.zone.alive--; G.save.kills++; gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24);
-    { const it = loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }
+    z.zone.alive--; G.save.kills++; if (!z.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (!z.noSpoils && Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (!z.noSpoils && Math.random() < 0.06) drop('vial', z.x, z.y - 24);
+    { const it = !z.noSpoils && loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }   // (a scenario's own leave nothing)
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
     const fall = gore(z, a.id && WEAPONS[a.id].kind === 'crush' ? 'heavy' : a.cls === 'whip' || a.cls === 'throw' ? 'slash' : a.cls === 'shoot' ? 'stab' : a.cls, dir, { crit, hy });   // a mace does not take heads off cleanly: it breaks the whole thing
     if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;
@@ -567,7 +573,7 @@ export function drawProps(ctx, cx, cy) {
   for (const e of G.ents) {
     const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
-    else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }
+    else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); if (!e.cold) draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }   // cold: a scenario's, to be kindled (src/scenario.js)
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
     else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
@@ -650,7 +656,7 @@ export function drawDrops(ctx, cx, cy) {
     else if (d.type === 'vial') draw(ctx, 'props', 'vial', x, y);
     else if (d.type === 'weapon') { const bob = d.rest ? Math.round(Math.sin(d.t * 0.08) * 2) - 6 : 0; if (d.rest && (d.t >> 3) % 4 === 0) spawnFx('spark', d.x + rnd(-8, 8), d.y - 10 + rnd(-8, 4)); const [at, fr] = iconOf(d.item); if (at === 'props') draw(ctx, at, fr, x - 8, y + bob); else draw(ctx, at, fr, x - 8, y + bob - 17); } }
 }
-export const liveLights = () => G.lights.filter((l) => !(l.ent && l.ent.broken));
+export const liveLights = () => G.lights.filter((l) => !(l.ent && (l.ent.broken || l.ent.cold || l.ent.out)));
 // The light a candle throws on the masonry round it is baked as a patch of lit pixels per layer (tools/art/env.mjs
 // candlePools); it is laid over the back and tiles layers only while that candle stands.
 export function drawPools(ctx, layer, cx, cy) {

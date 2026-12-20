@@ -148,7 +148,8 @@ export function voussoirs(T, cx, ys, w, o = {}) { const A = archShape(cx, ys, w,
     if (!inRing) continue;
     const [R, b] = key ? (o.key ?? pale) : (kk & 1 ? dark : pale), edge = !key && Math.abs(sv - Math.round(sv)) * (Math.min(dd, ro) * full / nn) < 0.55 && Math.round(sv) > 0;
     const tt = b + (dd > ro - 1.2 && dd <= ro ? 0.8 : dd < A.r + 1.2 ? -0.6 : 0) + (side > 0 ? 0.3 : -0.2); T.px(x, y, edge ? R[0] : at(R, tt)); }
-  if (o.soffit) for (let y = Math.floor(A.apex) - 1; y < yImp; y++) for (let x = x0; x < x1; x++) { const px = x + 0.5 - cx, py = y + 0.5, side = px >= 0 ? 1 : -1, ccx = side > 0 ? -A.d : A.d; if (A.inside(x, y)) continue; if (Math.hypot(px - ccx, py - A.yc) < A.r + 0.3 && (py >= A.yc || Math.hypot(px + side * A.d, py - A.yc) < A.r + 0.3)) T.px(x, y, o.soffit === true ? Pl[0] : o.soffit); }
+  const sw = o.soffitW ?? 0.3;   // the soffit's width past the intrados: 0.3 leaves a hairline, ~1.8 a solid 2 px band
+  if (o.soffit) for (let y = Math.floor(A.apex) - 1; y < yImp; y++) for (let x = x0; x < x1; x++) { const px = x + 0.5 - cx, py = y + 0.5, side = px >= 0 ? 1 : -1, ccx = side > 0 ? -A.d : A.d; if (A.inside(x, y)) continue; if (Math.hypot(px - ccx, py - A.yc) < A.r + sw && (py >= A.yc || Math.hypot(px + side * A.d, py - A.yc) < A.r + sw)) T.px(x, y, o.soffit === true ? Pl[0] : o.soffit); }
   if (o.keyRune !== false && t >= 6) rune(T, Math.round(cx - 1.5), Math.round(A.apex - t + Math.max(0, (t - 6) >> 1)), o.keyRune ?? 4, { small: true, c: Gv[2], core: Gv[3] });
   if (o.impost !== false && t >= 4) for (const side of [-1, 1]) { const xa = side < 0 ? Math.round(cx - w / 2 - t - 1) : Math.round(cx + A.jw - 1), xb = side < 0 ? Math.round(cx - A.jw + 1) : Math.round(cx + w / 2 + t + 1), ih = t >= 6 ? 4 : 3;
     for (let y = yImp; y < yImp + ih; y++) for (let x = xa; x < xb; x++) T.px(x, y, at(pale[0], pale[1] + (y === yImp ? 1 : y === yImp + ih - 1 ? -1.2 : 0) + (x === xb - 1 ? 0.5 : 0))); }
@@ -162,7 +163,9 @@ export function archway(T, cx, yb, w, hJ, o = {}) { const ys = yb - hJ, A = vous
 // ---- openings ------------------------------------------------------------------------------------------------------------------------------------------------------
 export function opening(T, x0, y0, x1, y1, o = {}) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const q = (y - y0) / (y1 - y0); T.px(x, y, at(Dp, (q < 0.12 ? 0 : q > 0.88 ? 1.4 : 0.8) + (x < x0 + 3 ? -0.5 : 0))); } if (o.floor !== false) T.hline(x0, x1 - 1, y1 - 1, Dp[2]); }
 // the Rise's DOORWAY: long-and-short dressed jambs round a dark opening w x h (42 x 72), a lintel cut with runes, over it a pointed relieving arch of alternating
-// voussoirs round a blind tympanum set with a nail constellation; stoop steps OUTSIDE the jambs. returns the frame box
+// voussoirs round a blind tympanum with a rune in a blind niche; stoop steps OUTSIDE the jambs. returns the frame box. The head is varied so no two buildings
+// share it: o.lintel 'runes' (default) / 'plain' / 'cracked' (plain, cracked through: no relieving arch spared it); o.tymp 'nails' (a nail constellation) /
+// 'jali' (the tympanum pierced as a fanlight); o.head 'joggle' (a joggled flat arch and no relieving arch)
 export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72, J = o.j ?? 7, LH = o.lh ?? 10, x0 = Math.round(cx - w / 2), x1 = x0 + w, top = yb - h, pale = o.pale ?? ABLAQ.pale, dark = o.dark ?? ABLAQ.dark, sd = o.seed ?? Math.round(cx);
   opening(T, x0, top, x1, yb, o);
   for (const s of [-1, 1]) for (let y = top; y < yb; y++) { const k = Math.floor((yb - 1 - y) / 12), long = (k & 1) === 0, jw = long ? J + 3 : J, xa = s < 0 ? x0 - jw : x1, xb = s < 0 ? x0 : x1 + jw, ry = (yb - 1 - y) % 12;
@@ -174,10 +177,17 @@ export function doorway(T, cx, yb, o = {}) { const w = o.w ?? 42, h = o.h ?? 72,
       const xb = lx0 + Math.round((Math.floor((x - lx0) / sw) + 1) * sw), step = (j === j0 || j === j1) && x >= xb && x < xb + 3 && x < lx1 - 1, edge = (lxx < 1 && x > lx0 + 1 && x < lx1 - 2) || step;
       T.px(x, y, edge ? R[0] : at(R, b + (j === 0 ? 1.1 : j === hh - 1 ? -1.1 : 0) + (lxx >= sw - 1.5 ? 0.5 : 0))); }
     nail(T, Math.round(cx) - 1, top - Math.round(hh / 2) - 1); return { x0, x1, top: top - hh, lx0, lx1, A: null }; }
-  { const small = LH < 10, rw = small ? 3 : 5; for (let x = x0 - J + 1, k = 0; x + rw <= x1 + J - 1; x += rw + 4, k++) rune(T, x, top - LH + Math.round((LH - (small ? 5 : 7)) / 2), k * 3 + sd, { small, c: Gv[2], core: Gv[3] }); }
-  let A = null; if (o.relieve !== false) { const ys = top - LH, aw = w + 2 * J - 2; A = voussoirs(T, cx, ys, aw, { t: o.vt ?? 7, n: 13, hs: 0, inset: 0, r: aw * 0.8, pale, dark, keyRune: 1 + pmod(sd, 5) });
+  const lint = o.lintel ?? 'runes';
+  if (lint === 'runes') { const small = LH < 10, rw = small ? 3 : 5; for (let x = x0 - J + 1, k = 0; x + rw <= x1 + J - 1; x += rw + 4, k++) rune(T, x, top - LH + Math.round((LH - (small ? 5 : 7)) / 2), k * 3 + sd, { small, c: Gv[2], core: Gv[3] }); }
+  else if (lint === 'cracked') { let xc = Math.round(cx) + 4;   // from the soffit up across the face to the top bed: dark, two px where it gapes, its west lip catching the moon
+    for (let j = 0; j < LH; j++) { const y = top - 1 - j; if (j > 0 && hash(j, 1, sd) < 0.55) xc -= 1; const gape = j >= 2 && j < LH - 3; T.px(xc, y, Dp[0]); if (gape) T.px(xc + 1, y, Dp[1]); T.px(xc - 1, y, at(pale[0], pale[1] + 0.9)); } }
+  const plainHead = lint !== 'runes' || o.tymp; let A = null;
+  if (o.relieve !== false) { const ys = top - LH, aw = w + 2 * J - 2; A = voussoirs(T, cx, ys, aw, { t: o.vt ?? 7, n: 13, hs: 0, inset: 0, r: aw * 0.8, pale, dark, keyRune: plainHead ? false : 1 + pmod(sd, 5) });
     for (let y = Math.floor(A.apex); y < ys; y++) for (let x = Math.floor(cx - aw / 2); x < cx + aw / 2; x++) if (A.inside(x, y)) T.px(x, y, at(pale[0], pale[1] - 0.9 + (y === ys - 1 ? -0.6 : 0)));
     if (o.tymp === 'nails') nails(T, Math.round(cx - aw * 0.26), Math.round(A.apex + 5), Math.round(cx + aw * 0.26), ys - 2, { n: 4, seed: sd });
+    else if (o.tymp === 'jali') { const inn = (x, y) => y < ys - 1 && A.inside(x, y), xa = Math.floor(cx - aw / 2), xb = Math.ceil(cx + aw / 2);   // a fanlight: dark behind, the pierced stone over it
+      for (let y = Math.floor(A.apex); y < ys - 1; y++) for (let x = xa; x < xb; x++) if (inn(x, y)) T.px(x, y, at(Dp, y < A.apex + 4 ? 0.2 : 0.9));
+      lattice(T, xa, Math.floor(A.apex), xb, ys - 1, inn, { p: o.jp ?? 10, R: pale[0], b: pale[1] - 0.4, ox: Math.round(cx) - (o.jp ?? 10) / 2, oy: ys - 1 }); }
     else { const ty = Math.round((A.apex + ys) / 2) - 3; for (let y = ty - 2; y < ty + 9; y++) for (let x = Math.round(cx) - 5; x < cx + 5; x++) { const e = Math.abs(x + 0.5 - cx) / 5 + Math.max(0, (ty + 1 - y) / 4); if (e > 1) continue; T.px(x, y, at(pale[0], pale[1] - (e > 0.78 ? 1.8 : 1.2))); } rune(T, Math.round(cx) - 2, ty, 4 + pmod(sd, 7), { c: Gv[2], core: Gv[3] }); } }
   if (o.stoop) for (let k = 0; k < o.stoop; k++) for (const s of [-1, 1]) { const sx = s < 0 ? x0 - J - 3 - 10 - k * 7 : x1 + J + 3 + k * 7, sy = yb - (o.stoop - k) * 5; for (let y = sy; y < yb; y++) for (let x = sx; x < sx + 10; x++) T.px(x, y, at(St, 3.2 + (y === sy ? 1.2 : 0) + (x === sx + 9 ? 0.4 : 0))); }
   return { x0, x1, top, lx0, lx1, A }; }
@@ -348,7 +358,7 @@ export function wardTower(T, cx, yb, o = {}) { const w = o.w ?? 56, h = o.h ?? 2
   const st = o.storeys ?? [96, 88, 88]; let y = yb - ph; const levels = [];
   for (let i = 0; i < st.length; i++) { y -= st[i]; if (y <= gy + 16) break; levels.push(y); stringCourse(T, Math.round(cx - r - 1), Math.round(cx + r + 1), y - 9, { cx, r: r + 1, h: 9, seed: sd + i * 5 }); }
   for (const [si, dx, lt] of o.wins ?? [[1, 0, false], [2, 0, true]]) { const fy = si === 0 ? yb - ph : levels[si - 1]; if (fy === undefined) continue; const sill = fy - 42, ww = o.winW ?? 22; if (sill - 34 - Math.round(ww * 0.6) < gy + 6) continue; lancet(T, cx + dx, sill - 34, ww, 34, { lit: lt, t: 4 }); streaks(T, Math.round(cx + dx - ww / 2), Math.round(cx + dx + ww / 2), sill + 3, 14, { seed: sd + si, dens: 0.5 }); }
-  if (o.door !== false) { const dr = doorway(T, cx + (o.doorDx ?? 0), yb, { stoop: 0, seed: sd, lh: 10, head: o.doorHead }); if (o.chains) { const x0 = dr.x0 - 2, x1 = dr.x1 + 2, ty = yb - 70; for (const [xa, ya, xb, yb2] of [[x0, ty, x1, yb - 22], [x1, ty, x0, yb - 22]]) dukeChain(T, xa, ya, xb, yb2, 3, { s: 6 }); for (const [ex, ey] of [[x0, ty], [x1, ty], [x0, yb - 22], [x1, yb - 22]]) { T.rect(ex - 2, ey - 2, 4, 4, Ir[1]); T.px(ex, ey - 2, Ir[3]); } padlock(T, cx + (o.doorDx ?? 0), Math.round((ty + yb - 22) / 2) - 10, 12); } }
+  if (o.door !== false) { const dr = doorway(T, cx + (o.doorDx ?? 0), yb, { stoop: 0, seed: sd, lh: 10, head: o.doorHead, ...(o.doorO ?? {}) }); if (o.chains) { const x0 = dr.x0 - 2, x1 = dr.x1 + 2, ty = yb - 70; for (const [xa, ya, xb, yb2] of [[x0, ty, x1, yb - 22], [x1, ty, x0, yb - 22]]) dukeChain(T, xa, ya, xb, yb2, 3, { s: 6 }); for (const [ex, ey] of [[x0, ty], [x1, ty], [x0, yb - 22], [x1, yb - 22]]) { T.rect(ex - 2, ey - 2, 4, 4, Ir[1]); T.px(ex, ey - 2, Ir[3]); } padlock(T, cx + (o.doorDx ?? 0), Math.round((ty + yb - 22) / 2) - 10, 12); } }
   damp(T, Math.round(cx - r - 3), Math.round(cx + r + 3), yb, 9, { seed: sd + 9 });
   // the crown: a corbel table, the gallery's parapet band cut with runes, the ward-ring, the cap
   corbels(T, Math.round(cx - gw / 2), Math.round(cx + gw / 2), gy, { cx, r: gw / 2, p: 7, h: 8 });
@@ -444,7 +454,7 @@ export function stoneRing(T, cx, yb, R, o = {}) { const pw = 2 * R + 56, rise = 
   // the platform's top seen across to its far rim: a band a little lit, narrowing toward its ends (an ellipse's upper half), its far rim a moulded edge
   const fy = yb - 14, top = (x) => { const u = (x + 0.5 - cx) / ((pw - 32) / 2); return Math.abs(u) >= 1 ? fy : fy - Math.round(rise * Math.sqrt(1 - u * u)); };
   for (let x = Math.round(cx - (pw - 32) / 2); x < cx + (pw - 32) / 2; x++) { const t0 = top(x); for (let y = t0; y < fy; y++) T.px(x, y, y === t0 ? Mb[4] : at(Mb, 1.9 + (y - t0) * 0.05)); }
-  const kinds = o.kinds ?? ['blade', 'rough', 'holed', 'blade', 'needle', 'rough', 'blade', 'holed', 'twin', 'blade', 'rough', 'blade', 'needle', 'holed'], n = kinds.length, L = [], hk = o.hk ?? 1;
+  const kinds = o.kinds ?? ['blade', 'rough', 'holed', 'blade', 'needle', 'rough', 'blade', 'holed', 'rough', 'blade', 'rough', 'blade', 'needle', 'holed'], n = kinds.length, L = [], hk = o.hk ?? 1;
   for (let i = 0; i < n; i++) { const phi = (i + 0.5) / n * Math.PI * 2 + 0.13, s = Math.sin(phi), c = Math.cos(phi); L.push({ i, x: cx + s * R, s, c, kind: kinds[i] }); }
   L.sort((a, b) => a.c - b.c);
   // the far stones stand back on the platform (higher), a value darker, their runes unseen; the near ones in front, full value; edge-on toward the sides
@@ -461,7 +471,7 @@ export function stoneRing(T, cx, yb, R, o = {}) { const pw = 2 * R + 56, rise = 
 // courses; between them the inside face of the far wall shows (darker, level courses, lit on its left); the front edge fused to a dark glassy lip; scorch rings
 // near the strike, a crack running down from the break, a prism grown in the wound. Clears only inside the tower's own columns.
 export function blastTower(T, cx, yb, o = {}) { const w = o.w ?? 94, r = w / 2, h = o.h ?? 300, sd = o.seed ?? 91, top = o.top ?? 266, deep = o.deep ?? 46;
-  wardTower(T, cx, yb, { w, h, cap: 40, storeys: o.storeys ?? [96, 88], wins: o.wins ?? [], door: o.door ?? true, seed: sd, ring: 0 });
+  wardTower(T, cx, yb, { w, h, cap: 40, storeys: o.storeys ?? [96, 88], wins: o.wins ?? [], door: o.door ?? true, doorO: o.doorO, seed: sd, ring: 0 });
   const qx = (x) => Math.floor((x - cx + 200) / 9) * 9 + 4.5 + cx - 200, qy = (y) => { const C = courseAt(yb - 14 - y, ABLAQ.chs); return y + C.ry - C.ch + 1; };
   const be0 = (x) => yb - top + pn(x * 4, 64, sd + 5) * 30 + pn(x * 4, 16, sd + 6) * 10 + (x - cx) * 0.25, be = (x) => qy(Math.round(be0(qx(x))));
   const fe = (x) => { const u = (qx(x) - cx) / r; if (Math.abs(u) >= 1) return be(x); const dep = Math.sqrt(1 - u * u) * (40 + deep * Math.exp(-(((u - 0.22) / 0.42) ** 2))) + pn(x * 4, 32, sd + 4) * 5; return Math.max(be(x), qy(Math.round(be0(qx(x)) + dep))); };

@@ -34,8 +34,8 @@ export const smokeBarracks = () => { const H = 224, T = new Tx(H); dusk(T, H, { 
     for (let k = 0; k < 4; k++) { const wx = x0 + 10 + k * ((w - 30) / 3 | 0); for (let y = H - 40; y < H - 20; y++) for (let x = wx; x < wx + 8; x++) T.px(x, y, at(Dp, 0.8)); } });
   pane(T, 58, H - 38, 7, 12, { t: 2.5 }); pane(T, 328, H - 38, 7, 12, { t: 2.4 }); mist(T, H - 56, H, { k: 1.5 }); foot(T, 6); return T; };
 
-// 20: the cinder-smoke pall: heavy banded smoke over everything with the moon behind it, a dim row of tower tops below
-export const cinderPall = () => { const H = 224, T = new Tx(H); sky(T, H, { top: 0.8, bot: 4.8, pow: 0.9, y1: H * 0.7 }); stars(T, 4, 40, 14, 9); moon(T, 190, 52, 16, { halo: 52 });
+// 20: the cinder-smoke pall: heavy banded smoke over everything (the room hangs its own moon), a dim row of tower tops below
+export const cinderPall = () => { const H = 224, T = new Tx(H); sky(T, H, { top: 0.8, bot: 4.8, pow: 0.9, y1: H * 0.7 }); stars(T, 4, 40, 14, 9);
   cloudBand(T, 130, 70, { seed: 41, base: 1.4, R: Cl }); cloudBand(T, 100, 44, { seed: 43, base: 1.8 }); cloudBand(T, 168, 50, { seed: 51, base: 1.2 });
   const y0 = H - 66; farWall(T, 0, W, y0, H, { R: Dp, base: 2.8, seed: 131, ch: 12, bw: 32 }); farMerlons(T, 0, W, y0 - 1, { base: 2.9 }); [40, 200, 330, 460].forEach((x, i) => slab(T, x, x + 36, H - 120 + (i % 2) * 14, H, { R: Dp, base: 2.5, mw: 10, cw: 7, mh: 8, slits: [[x + 18, H - 70, 20]] }));
   mist(T, y0 - 20, y0 + 10, { k: 2.2, seed: 6 }); foot(T, 6); return T; };
@@ -75,7 +75,7 @@ export const C = [
   { k: 'par_ladder_racks', title: 'Siege-ladder racks on a far wall', paint: ladderRacks },
   { k: 'par_bastion_hoarding', title: 'A bastion with a timber hoarding', paint: bastionHoarding },
   { k: 'par_smoke_barracks', title: 'Chimney stacks and smoke over barracks roofs', paint: smokeBarracks },
-  { k: 'par_cinder_pall', title: 'Cinder-smoke pall with the moon behind', paint: cinderPall },
+  { k: 'par_cinder_pall', title: 'Cinder-smoke pall (no moon: the room hangs its own)', paint: cinderPall },
   { k: 'par_rain_granite', title: 'Rain-streaked granite flank', paint: rainGranite },
   { k: 'par_fog_passage', title: 'Fog drift in a passage', paint: fogPassage },
   { k: 'par_turret_tops', title: 'Tall narrow turret tops', paint: turretTops },
