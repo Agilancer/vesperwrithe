@@ -84,7 +84,7 @@ const patterns={
  stacks:['Closed book','Redaction','Errata','ranged','lanceEnd',gold,
   a=>{a.line(54,4.5,0,'stop');a.line(15,4.5,26,'stop')},
   a=>{a.aim(.28,4,0,'return');a.aim(-.28,4,11,'return')},.9],
- tanners:['Shuttered lamp','Lamp oil','Watchfire','front','signal',fire,
+ tanners:['Shuttered lamp','Lamp oil','Watchfire','front',null,fire,
   a=>a.lob(-14,0,'skip'),
   a=>{a.drop(0,0,4.7);a.line(47,4,18)}],
  // The Butcher draws the cleaver across his steel before his chest and stands behind the two (hone: the pose he waits
