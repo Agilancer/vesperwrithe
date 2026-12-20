@@ -47,29 +47,6 @@ const galleries = {
     prop('sf_scroll_urn', 61, 16);
     prop('sf_staff_tub', 53, 23);
   },
-  // A sentry's way back onto the archer gallery from the east.
-  approach_5(r, ledge, prop) {
-    ledge(43, 47, 18, 'app_pavise_deck');
-    ledge(50, 54, 20, 'app_guard_pier');
-    prop('bgobj/apb_retaining_arches', 37, 23, 0.46);
-    prop('extras/ex_kerb_bollard', 52.5, 23, 0.15);
-    prop('sf_shield_stake', 45, 18);
-    prop('sf_banner_pole', 56, 23);
-  },
-
-  // Aqueduct. A high lock beam keeps the hatch below the sluice clear.
-  aqueduct_33(r, ledge, prop) {
-    ledge(10, 16, 18, 'mossy_corbel');
-    ledge(18, 22, 14, 'lock_beam');
-    ledge(25, 30, 17, 'sluice_sill');
-    prop('bgobj/great_sluice', 20, 23, 0.4);
-    prop('wooden_bucket', 26, 17);
-    stand(r, 'grotesque', 25);
-    const box = r.ents.find(e => e.type === 'chest');
-    if (box) box.y = 18 * TILE;
-  },
-  aqueduct_36(r) { stand(r, 'grotesque', 28); },
-  aqueduct_3e(r) { stand(r, 'bellhermit', 28); },
 
   // Ossuary. Descend around the rib cage and ascend by the lion
   // tomb. The last slab faces the hole once Grave Dive opens it.
