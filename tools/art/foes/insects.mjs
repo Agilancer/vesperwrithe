@@ -34,31 +34,61 @@ const fadeOut = (base, n = 3, dur = 5) => Array.from({ length: n }, (_, i) => [d
 // ------------------------------------------------------------------------------------------------ the vault spider
 // A hunting spider the size of a hound, purple-black and velvet, a bone-white death's head on its back. Drawn with the
 // craft (_craft.mjs) in two views. On its thread it hangs head down and is seen from behind, as one sees a spider let
-// down from a vault: the skull on the round abdomen faces him, the carapace under it with its eight ember eyes at the
-// bottom edge, the chelicerae and their fangs pointing at him, and the eight legs spread round it in a star, each in
-// three segments with its knee bent. On the floor it is seen side on: carapace and abdomen joined by the waist, the
-// legs on high knees, the near four over the body and the far four behind in shadow; its walk is the spider's
+// down from a vault: the round abdomen, its skull facing him across the top of the hurt box (the thread runs into it at
+// -20), the carapace under it shorter than the abdomen with its eight ember eyes at the bottom edge, the chelicerae and
+// their fangs pointing at him, and the eight legs spread round it in a star, each jointed and lit along its top. On the
+// floor it is seen side on: carapace and abdomen joined at the waist, the legs on high knees fanned so that no two feet
+// land within 3 px, the hind pairs starting at the waist and running back under the skull; its walk is the spider's
 // alternating tetrapod, each planted foot drawn exactly as far back as the body goes on (speed 1.1 px a tick). To bite
-// it rears and lifts its first two pairs of legs over its head and bares its fangs, then lunges. It dies on its back
-// with its legs curled over it.
-// Pose (hanging): m 'hang', cy (body centre above y = 0), spread, curl, tw (twitch phase), fang (0..1), ab (abdomen pulse)
+// it rears and lifts its first two pairs, bent at the knee, over its head and bares its fangs, then lunges fangs first
+// with those legs swept back. It dies in a half-roll: reeling, rolled onto its side with its back to him, then on its
+// back with its thin legs folded over it.
+// Pose (hanging): m 'hang', cy (the drop: the body's place over y = 0), spread, curl, tw (twitch phase), fang (0..1),
+// ab (abdomen pulse)
 // Pose (floor): cy, tilt (+ front up), cx (lunge), gait (0..3, the walk's frame), fang, raise (front legs up, 0..1),
-// curl (legs drawn in), dead (0..1 rolled on its back)
+// strike (front legs swept back, 0..1), plant (per leg, the foot's shift), curl (legs drawn in), side (death: rolled
+// onto its side, its back to him), dead (on its back)
 const SPK = [P.silk[1], P.silk[2], P.silk[3]];
 // the death's head, hand-pixelled: h lit bone, w bone, s shadowed bone, k the dark of the sockets and teeth
 const SKULLMARK = { back: ['..hhhh..', '.hhhhhhw', 'hhhwwhww', 'hkkwwkkw', 'hkkwwkks', 'wwwkkwws', '.wssssw.', '..s.s.s.'], side: ['..hhh..', '.hhhhw.', 'hkkhkkw', 'hkkwkks', '.hwkws.', '..sws..', '..s.s..'] };
+// a grid turned a quarter counter-clockwise (its top to the left): the back's marks as it lies on its side
+const ccw = (rows) => Array.from({ length: rows[0].length }, (_, y) => rows.map((r) => r[rows[0].length - 1 - y]).join(''));
 const SPAL = (R) => ({ h: SPK[2], w: SPK[1], s: SPK[0], k: R[0] });
+// a jointed leg through [x, y, half-width] points (painter space): lit along its whole upper edge from the root to the
+// claw, a mid tone, its underside dark; the far legs two steps down; the knee's cap catches the light
 function spiderLeg(L, T, pts, R, far, o = {}) {
-  // a tapered leg through its joints: [x, y, half-width] in painter space; far legs a step darker and with no rim
-  const m = shape(L, taper(pts, 3).map(T), false);
-  model(L, m, R, { lo: far ? 0 : 1, hi: far ? 2 : 4, depth: 0.55, blur: 0, rim: far ? 0 : 1, amb: 0.3 });
-  if (!far && pts.length > 3) { const k = T([pts[1][0], pts[1][1] - 0.6]), x = Math.round(k[0]), y = Math.round(k[1]); for (const [dx, dy] of [[0, 0], [1, 0]]) if (m.a(x + dx, y + dy)) L.px(x + dx, y + dy, R[4]); }
-  if (o.tip) { const q = T([pts[pts.length - 1][0], pts[pts.length - 1][1]]); L.px(Math.round(q[0]), Math.round(q[1]), R[far ? 1 : 2]); }
+  const m = shape(L, taper(pts, 3).map(T), false), b = m.bounds(); if (!b) return m;
+  const [hi, mid, lo] = far ? [2, 1, 0] : [4, 2, 1];
+  for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
+    if (!m.a(x, y)) continue;
+    const top = !m.a(x, y - 1) || (!m.a(x + 1, y) && !m.a(x + 1, y - 1)), under = !m.a(x, y + 1) && m.a(x, y - 1);
+    L.px(x, y, R[top ? hi : under ? lo : mid]);
+  }
+  if (!far && o.cap !== false && pts.length > 3) { const k = T([pts[1][0], pts[1][1]]), x = Math.round(k[0]), y = Math.round(k[1]); for (const [dx, dy] of [[0, -1], [1, -1], [0, 0], [1, 0]]) if (m.a(x + dx, y + dy) && !m.a(x + dx, y + dy - 1)) L.px(x + dx, y + dy, R[4]); }
   return m;
 }
-// floor view: the legs. i 0..3 front to back; s +1 near, -1 far. r: the root along the carapace; f: the foot on the
-// floor; l1 the femur, l2 the rest (patella to claw, twice the femur), so the knees stand high over the body
-const SLEG = [{ r: 4.6, f: 21, l1: 10, l2: 17 }, { r: 3.4, f: 12, l1: 9, l2: 15 }, { r: 2.2, f: -8, l1: 8.5, l2: 14 }, { r: 1, f: -19, l1: 11, l2: 18 }];
+// two bones from a to b, the knee on the high side; a foot drawn in nearer than the bones can fold bends the second
+// bone in with it
+function sknee(a, b, l1, l2) {
+  const d = vlen(sub(b, a)), l2e = d < l2 - l1 + 1 ? Math.max(1.5, d + l1 - 1) : l2;
+  return knee(a, b, l1, l2e, true)[0];
+}
+// floor view: the near legs at rest, designed joint by joint (the root in the body's frame, the knee and the foot over
+// the floor, standing at cy 11; bow: how far the ankle stands out of the line from the knee to the foot); the far ones
+// stand 0.6 behind on the body and land between them (ff), so no two feet are nearer than 3 px. l1, l2: the femur and
+// the rest of the leg, from that design. The femurs of the first two pairs leave the eyes a window between them.
+const SLEG = [{ r: [5.6, -1.4], k: [14.5, -15.5], f: 26.5, fk: [11.5, -17], ff: 22, bow: 2 }, { r: [4.4, -1.6], k: [9, -17.5], f: 17.5, fk: [6, -18.5], ff: 13.5, bow: 1.6 }, { r: [2.4, -1.8], k: [-1, -19], f: -12, fk: [-3.5, -17.5], ff: -15.5, bow: 1 }, { r: [1.2, -1.6], k: [-7.5, -12], f: -21, fk: [-10.5, -12.5], ff: -25, bow: 0.6 }];
+for (const D of SLEG) { const root = [D.r[0], -11 - D.r[1]], rf = [D.r[0] - 0.6, -11.5 - D.r[1]]; D.l1 = vlen(sub(D.k, root)); D.l2 = vlen(sub([D.f, 0], D.k)); D.fl1 = vlen(sub(D.fk, rf)); D.fl2 = vlen(sub([D.ff, 0], D.fk)); }
+// the ankle between a knee and a foot, bowed out of their line toward the light
+const ankleOf = (kn, ft, bow) => { const u = unit(kn, ft), n = perp(u), up = n[1] < 0 ? n : [-n[0], -n[1]]; return add(add(kn, u, vlen(sub(ft, kn)) * 0.55), up, bow); };
+// the front pairs lifted in the threat (knee high, the shin hooked forward and down) and swept back in the lunge, as
+// [knee, ankle, foot] in the body's frame; the far leg of each pair stands 1.2 behind and above
+const SRAISE = [[[7.8, 9.4], [13.4, 10.6], [17.6, 5.4]], [[4.8, 8], [9.4, 9.2], [12.6, 4.6]]];
+const SSWEEP = [[[3.8, 8.6], [-0.6, 12.4], [-4.6, 13.2]], [[2.6, 7.6], [-1.8, 10.4], [-5.4, 10.6]]];
+// on its back: each near leg up off its root and its shin curled over, the first pairs forward over the head and the
+// hind pairs back over the abdomen (offsets: knee from the root, the ankle from the knee, the claw from the ankle;
+// painter space, y down); the far legs folded tighter inside them
+const SDEAD = [[[5, -5], [1.5, -3.5], [2.5, 2]], [[2.5, -6.5], [2.5, -2.6], [2, 2.2]], [[-3, -6.5], [-3, -2.4], [-2.2, 2.4]], [[-6.5, -4.6], [-3.5, -2.6], [-2.4, 2.6]]];
 // the alternating tetrapod: legs near 1, far 2, near 3, far 4 step together, then the other four; planted for frames
 // 0 and 1 of its half (the foot moving back 4.4 px, what the body goes on in a frame), swung forward in the air in 2, 3
 const GROUP = (i, s) => ((i + (s > 0 ? 0 : 1)) & 1);
@@ -68,106 +98,116 @@ function gaitFoot(i, s, g) {
   return ph === 0 ? [2.2, 0] : ph === 1 ? [-2.2, 0] : ph === 2 ? [-0.8, 2.6] : [0.8, 3.2];
 }
 function spiderSide(F, p) {
-  const R = P.spider, T = (q) => F.P(q), cy = p.cy ?? 11, tilt = p.tilt || 0, dead = p.dead || 0, curl = p.curl || 0, raise = p.raise || 0, fang = p.fang || 0;
-  const c = [p.cx || 0, -cy], B = frame(c, tilt), up = dead > 0.5 ? -1 : 1, U = (x, y) => T(B(x, y * up));
+  if (p.side) return spiderBack(F, { ...p, cy: 0 }, true);   // rolled onto its side, its belly to him
+  const R = P.spider, T = (q) => F.P(q), cy = p.cy ?? 11, tilt = p.tilt || 0, dead = p.dead || 0, curl = p.curl || 0, raise = p.raise || 0, strike = p.strike || 0, fang = p.fang || 0;
+  const c = [p.cx || 0, -cy], B = frame(c, tilt), up = dead ? -1 : 1, U = (x, y) => T(B(x, y * up));
   const legPts = (i, s) => {
-    const D = SLEG[i], far = s < 0, root = B(D.r - (far ? 0.5 : 0), -1.6 * up);
-    if (dead > 0.5) {   // on its back: the legs fold up over it like a shut hand, the front pairs curled forward over
-      // the carapace, the hind pairs back over the abdomen
-      const K = [[3.4, -6.4, 2, 2, -1.2, 2.6], [0.6, -8.4, 2.4, 1.4, -0.4, 2.8], [-5.4, -8.6, -4, 1.6, 0.8, 3], [-9, -6.8, -4.4, 2.2, 1.4, 3]][i], o = far ? [1, 1.2] : [0, 0];
-      const kn = [root[0] + K[0] + o[0], root[1] + K[1] + o[1]], an = [kn[0] + K[2], kn[1] + K[3]], ft = [an[0] + K[4], an[1] + K[5]];
-      return [[...root, 1], [...kn, 0.9], [...an, 0.65], [...ft, 0.45]];
+    const D = SLEG[i], far = s < 0, root = B(D.r[0] - (far ? 0.6 : 0), (D.r[1] + (far ? 0.5 : 0)) * up), w = far ? [0.6, 0.5, 0.42, 0.35] : [0.92, 0.8, 0.56, 0.36];
+    if (dead) {   // on its back: thin jointed legs, each up off its root and its shin folded back in over the body
+      const K = SDEAD[i], sc = far ? 0.72 : 1, o = far ? [-1, 1] : [0, 0], kn = add(add(root, [K[0][0] * sc, K[0][1] * sc]), o), an = add(kn, [K[1][0] * sc, K[1][1] * sc]), ft = add(an, [K[2][0] * sc, K[2][1] * sc]);
+      return [[...root, 0.8], [...kn, 0.62], [...an, 0.48], [...ft, 0.35]];
     }
     const g = gaitFoot(i, s, p.gait);
-    let foot = [D.f + (far ? (i < 2 ? -3.5 : -2.5) : 0) + g[0] + (p.plant ? p.plant[i] || 0 : 0), -g[1]];
+    let foot = [(far ? D.ff : D.f) + g[0] + (p.plant ? p.plant[i] || 0 : 0), -g[1]];
     if (JP) { const t = JP.tuck || 0, sp = JP.splay || 0; foot = [lerp(foot[0], root[0], t * 0.55) + (foot[0] - root[0]) * sp, lerp(foot[1], root[1] + 3, t)]; }
-    if (i < 2 && raise > 0) {   // the threat: the first two pairs lifted high over the head, the feet hooked
-      const k = raise * (i === 0 ? 1 : 0.75); foot = [lerp(foot[0], root[0] + (i === 0 ? 10 : 7), k), lerp(foot[1], root[1] - (i === 0 ? 16 : 12), k)];
+    if (curl > 0) foot = [lerp(foot[0], root[0] + (i < 2 ? 4 : -4), curl * 0.7), lerp(foot[1], root[1] + 2, curl * 0.8)];
+    let kn = far ? sknee(root, foot, D.fl1, D.fl2) : sknee(root, foot, D.l1, D.l2), an = ankleOf(kn, foot, D.bow * (far ? 0.8 : 1));
+    if (i < 2 && (raise > 0 || strike > 0)) {   // the front pairs: lifted, bent at the knee in a V (the threat), or swept back
+      const S = raise > 0 ? SRAISE[i] : SSWEEP[i], k = raise > 0 ? raise * (i === 0 ? 1 : 0.85) : strike, o = far ? [-1.2, 1.2] : [0, 0];
+      const J = S.map((q) => B(q[0] + o[0], q[1] + o[1]));
+      kn = [lerp(kn[0], J[0][0], k), lerp(kn[1], J[0][1], k)]; an = [lerp(an[0], J[1][0], k), lerp(an[1], J[1][1], k)]; foot = [lerp(foot[0], J[2][0], k), lerp(foot[1], J[2][1], k)];
     }
-    if (curl > 0) foot = [lerp(foot[0], root[0] + (i < 2 ? 3 : -3), curl * 0.7), lerp(foot[1], root[1] + 3, curl * 0.8)];
-    const [kn] = knee(root, foot, D.l1, D.l2, true), ank = [lerp(kn[0], foot[0], 0.55) + (foot[0] > root[0] ? 1 : -1), lerp(kn[1], foot[1], 0.55) - 0.6];
-    return [[...root, 1.05], [...kn, 0.95], [...ank, 0.65], [...foot, 0.4]];
+    return [[...root, w[0]], [...kn, w[1]], [...an, w[2]], [...foot, w[3]]];
   };
   // the far legs behind everything, in shadow
-  F.part((L) => { for (let i = 3; i >= 0; i--) spiderLeg(L, T, legPts(i, -1), R, true); });
-  // the near hind legs go back under the swell of the abdomen (it bulges out toward him past them)
-  if (dead < 0.5) F.part((L) => { for (let i = 3; i >= 2; i--) spiderLeg(L, T, legPts(i, 1), R, false); }, { sep: R[0] });
+  F.part((L) => { for (let i = 3; i >= 0; i--) spiderLeg(L, T, legPts(i, -1), R, true); despeckle(L); });
   // the body: the abdomen raised behind the waist, the carapace, the chelicerae and fangs, the palps
   F.part((L) => {
     const ab = p.ab || 0;
-    const abd = shape(L, [[-1.4, 0.8], [-2.6, 4.4], [-5.6, 7.2 + ab * 0.4], [-10, 8 + ab * 0.5], [-13.8, 6.4], [-15.6, 3], [-15, -0.6], [-11.6, -3], [-6.4, -3], [-2.6, -1.4]].map((q) => U(q[0], q[1])));
+    const abd = shape(L, [[-1.4, 0.8], [-2.8, 5], [-6, 8.6 + ab * 0.4], [-10.6, 9.6 + ab * 0.5], [-14.8, 8], [-16.8, 4], [-16.2, -0.6], [-12.4, -3.2], [-6.6, -3.2], [-2.6, -1.4]].map((q) => U(q[0], q[1])));
     const ra = model(L, abd, R, { depth: 0.9, lo: 1, hi: 4, gamma: 1.05, rim: 1, rimW: 1.1, blur: 1, amb: 0.22 });
-    // the death's head on its back, seen over the curve of the abdomen
-    if (dead < 0.5) stamp(L, SKULLMARK.side, SPAL(R), U(-8.6, 3.4), [3, 3], { only: (x, y) => abd.a(x, y) && ra.f.d(x, y) > 0.8 });
-    // the spinnerets: two short dark nubs at the tail
-    stamp(L, ['kk', 'kd'], { k: R[0], d: R[2] }, U(-15.4, 0.6), [1, 0], {});
-    const ceph = shape(L, [[6.6, 0.6], [6, 2.6], [4.4, 3.6], [1.8, 3.4], [-0.4, 2.4], [-1.6, 0.6], [-0.8, -1.6], [2.2, -2.4], [5, -2], [6.4, -0.8]].map((q) => U(q[0], q[1])));
+    // the death's head on its back, high on the rear of the abdomen over the hind legs' femurs
+    if (!dead) stamp(L, SKULLMARK.side, SPAL(R), U(-11, 5.6), [3, 3], { only: (x, y) => abd.a(x, y) && ra.f.d(x, y) > 0.8 });
+    stamp(L, ['kk', 'kd'], { k: R[0], d: R[2] }, U(-16.6, 0.8), [1, 0], {});   // the spinnerets: two short dark nubs at the tail
+    const ceph = shape(L, [[6.6, 0.6], [6.2, 2.8], [5, 4], [3.2, 3.8], [1.4, 3.3], [-0.4, 2.4], [-1.6, 0.6], [-0.8, -1.6], [2.2, -2.4], [5, -2], [6.4, -0.8]].map((q) => U(q[0], q[1])));
     const rc = model(L, ceph, R, { depth: 0.8, lo: 1, hi: 4, gamma: 1, rim: 1, rimW: 1.1, blur: 1, amb: 0.25 });
     trace(L, [U(2.2, 2.8), U(1.4, 1.6)], R[1], { only: (x, y) => ceph.a(x, y) && rc.f.d(x, y) > 0.9 });
     // the eyes on the mound: a pair that burns, a second pair behind them; on its back they are hidden
-    if (dead < 0.5) { stamp(L, ['gE', 'EE'], { E: P.ember[3], g: P.ember[5] }, U(5.2, 2.6), [0, 0], { only: (x, y) => ceph.a(x, y) }); stamp(L, ['yy'], { y: P.ember[2] }, U(3.2, 3.2), [0, 0], { only: (x, y) => ceph.a(x, y) }); }
+    if (!dead) { stamp(L, ['gE', 'EE'], { E: P.ember[3], g: P.ember[5] }, U(4.6, 3.8), [0, 0], { only: (x, y) => ceph.a(x, y) }); stamp(L, ['yy'], { y: P.ember[2] }, U(2.4, 3.6), [0, 0], { only: (x, y) => ceph.a(x, y) }); }
     // the chelicerae: two swollen bases under the face, their fangs hooked back; open, the fangs swing out at him
-    const ch = shape(L, [[6.2, -0.4], [7.8, -1.4], [8, -3.4], [6.8, -4.6], [5.2, -3.6], [5, -1.4]].map((q) => U(q[0], q[1])));
+    const ch = shape(L, [[6.2, -0.4], [7.8, -1.4], [8.2, -3.4], [7, -4.6], [5.2, -3.6], [5, -1.4]].map((q) => U(q[0], q[1])));
     model(L, ch, R, { depth: 0.7, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.3 });
-    const fa = (-40 + fang * 85) * Math.PI / 180, f0 = [7.2, -4.2], f1 = [f0[0] + Math.sin(fa) * 3.2, f0[1] - Math.cos(fa) * 3.2], f2 = [f1[0] - 1.2 + fang * 0.4, f1[1] + 0.7];
+    const fa = (-40 + fang * 85) * Math.PI / 180, f0 = [7.4, -4.2], f1 = [f0[0] + Math.sin(fa) * 3.4, f0[1] - Math.cos(fa) * 3.4], f2 = [f1[0] - 1.2 + fang * 0.4, f1[1] + 0.7];
     const W = (q) => B(q[0], q[1] * up), fm = shape(L, taper([[...W(f0), 0.9], [...W(f1), 0.7], [...W(f2), 0.35]], 3).map(T), false);
     model(L, fm, P.tusk, { depth: 0.5, lo: 1, hi: 3, blur: 0, amb: 0.4 });
     // the palps: two short feelers before the face, down toward the floor or up with the threat
-    if (dead < 0.5) { const pr = B(6.6, -1.4), pk = [pr[0] + 3, pr[1] + 1 - raise * 4], pe = [pk[0] + 1.6 - raise, Math.min(-0.4, pk[1] + 3.4 - raise * 5)]; spiderLeg(L, T, [[...pr, 0.8], [...pk, 0.7], [...pe, 0.45]], R, false); }
-    despeckle(L, { keep: (c) => c === P.ember[3] || c === P.ember[5] || c === P.ember[2] || c === SPK[2] || c === R[0] });
+    if (!dead) { const pr = B(6.6, -1.4), pk = [pr[0] + 3, pr[1] + 1 - raise * 4], pe = [pk[0] + 1.6 - raise, Math.min(-0.4, pk[1] + 3.4 - raise * 5)]; spiderLeg(L, T, [[...pr, 0.8], [...pk, 0.7], [...pe, 0.45]], R, false, { cap: false }); }
+    despeckle(L, { keep: (c2) => c2 === P.ember[3] || c2 === P.ember[5] || c2 === P.ember[2] || c2 === SPK[2] || c2 === R[0] });
   }, { sep: R[0] });
-  // the near front legs over the body (on its back, all four)
-  F.part((L) => { for (let i = dead < 0.5 ? 1 : 3; i >= 0; i--) spiderLeg(L, T, legPts(i, 1), R, false); }, { sep: R[0] });
+  // the near legs over the body, each on its own with a dark line round it: the hind pairs from the waist under the
+  // skull, the front pairs reaching forward under the eyes
+  for (let i = 3; i >= 0; i--) F.part((L) => { spiderLeg(L, T, legPts(i, 1), R, false); despeckle(L, { keep: (c2) => c2 === R[4] }); }, { sep: R[0], sepAll: true });
 }
 // hanging view (from behind, head down): leg i 0..3 from the head end; each leg a femur out from the carapace's edge,
-// a knee, and the tibia and metatarsus on to the foot
-const HLEG = [{ a: 76, b: 6, l1: 8, l2: 14 }, { a: 94, b: 46, l1: 7.5, l2: 12.5 }, { a: 102, b: 140, l1: 7, l2: 11.5 }, { a: 114, b: 172, l1: 8, l2: 14 }];
-function spiderBack(F, p) {
-  const R = P.spider, T = (q) => F.P(q), cy = p.cy ?? 16, spread = p.spread ?? 1, curl = p.curl || 0, fang = p.fang || 0, ab = p.ab || 0;
-  const cc = [0, -cy - 2.5], ac = [0, cc[1] - 12 - ab * 0.5];
+// a knee, and the tibia and metatarsus on to the foot; a: the femur's angle from straight down, b: the shin's
+const HLEG = [{ a: 70, b: 26, l1: 7.5, l2: 11 }, { a: 90, b: 58, l1: 7, l2: 10.5 }, { a: 104, b: 136, l1: 6.6, l2: 10 }, { a: 116, b: 168, l1: 7.6, l2: 12.4 }];
+// the body seen from behind; `side` lays it on its side for the death's half-roll, the belly toward him: no skull and no
+// eyes (they are on its back), the sternum between the legs' roots, the fangs at the front
+function spiderBack(F, p, side = false) {
+  const R = P.spider, cy = p.cy ?? 16, spread = p.spread ?? 1, curl = p.curl || 0, fang = p.fang || 0, ab = p.ab || 0;
+  const ac = [0, -cy - 6 - ab * 0.5], cc = [0, ac[1] + 11];
+  // on its side: the view turned so its head looks along +x and its right legs stand up, the body 9 px over the floor
+  const X = side ? (q) => [q[1] - (ac[1] + 5) - 2, -q[0] - 9] : (q) => q, T = (q) => F.P(X(q)), G = side ? ccw : (r) => r;
+  const RB = side ? R.map((_, i) => R[Math.max(0, i - 1)]) : R;   // the underside a step darker
   const legPts = (i, s) => {
     const D = HLEG[i], tw = Math.sin((p.tw || 0) + i * 1.7 + (s > 0 ? 0 : 2.1)) * 6, back = i >= 2 ? 1 : -1;
     // angles from straight down on his right side (mirrored on the left): spread opens them out toward the level,
     // curl folds the knee and the tibia back in toward the body
     const k = 1 - (spread - 1) * 0.6, a = 90 + (D.a - 90) * k + back * curl * -22 + tw * 0.5, b = 90 + (D.b - 90) * k + back * curl * 75 + tw;
-    const root = [cc[0] + s * 3.4, cc[1] + 2.6 - i * 2.2], l1 = D.l1 * (1 - curl * 0.2), l2 = D.l2 * (1 - curl * 0.4), r = (d) => d * Math.PI / 180;
+    const root = [cc[0] + s * 3.6, cc[1] + 1.8 - i * 1.5], l1 = D.l1 * (1 - curl * 0.2), l2 = D.l2 * (1 - curl * 0.4), r = (d) => d * Math.PI / 180;
     const kn = [root[0] + s * Math.sin(r(a)) * l1, root[1] + Math.cos(r(a)) * l1], m = (a + b) / 2;
     const kn2 = [kn[0] + s * Math.sin(r(m)) * l2 * 0.48, kn[1] + Math.cos(r(m)) * l2 * 0.48];
     const ft = [kn2[0] + s * Math.sin(r(b)) * l2 * 0.52, kn2[1] + Math.cos(r(b)) * l2 * 0.52];
-    return [[...root, 1.1], [...kn, 0.95], [...kn2, 0.7], [...ft, 0.4]];
+    return [[...root, 1.05], [...kn, 0.9], [...kn2, 0.62], [...ft, 0.38]];
   };
   // the legs, the right-hand (lit) four after the shadowed four
-  F.part((L) => { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) spiderLeg(L, T, legPts(i, s), R, false); });
+  F.part((L) => { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) spiderLeg(L, T, legPts(i, s), R, false); despeckle(L, { keep: (c) => c === R[4] }); });
   F.part((L) => {
-    // the abdomen, round and a little longer than wide, its death's head facing him
-    const abd = shape(L, [[0, ac[1] - 8.4], [4.4, ac[1] - 7], [6.6, ac[1] - 3], [6.8, ac[1] + 1.6], [5, ac[1] + 5.4], [2, ac[1] + 7.4], [0, ac[1] + 7.8], [-2, ac[1] + 7.4], [-5, ac[1] + 5.4], [-6.8, ac[1] + 1.6], [-6.6, ac[1] - 3], [-4.4, ac[1] - 7]].map(T));
-    const ra = model(L, abd, R, { depth: 0.95, lo: 1, hi: 4, gamma: 1.05, rim: 1, rimW: 1.1, blur: 1, amb: 0.22 });
-    stamp(L, SKULLMARK.back, SPAL(R), T([0, ac[1] - 0.6]), [4, 4], { only: (x, y) => abd.a(x, y) && ra.f.d(x, y) > 0.8 });
+    // the abdomen, round and a little longer than wide, its death's head facing him over the top of the hurt box
+    const abd = shape(L, [[0, -8.2], [4.4, -6.8], [6.6, -3], [6.8, 1.4], [5, 5.2], [2.2, 7.2], [0, 7.6], [-2.2, 7.2], [-5, 5.2], [-6.8, 1.4], [-6.6, -3], [-4.4, -6.8]].map((q) => T(add(ac, q))));
+    const ra = model(L, abd, RB, { depth: 0.95, lo: 1, hi: 4, gamma: 1.05, rim: 1, rimW: 1.1, blur: 1, amb: 0.22 });
+    if (!side) stamp(L, SKULLMARK.back, SPAL(R), T([0, ac[1] - 0.4]), [4, 4], { only: (x, y) => abd.a(x, y) && ra.f.d(x, y) > 0.8 });
+    else for (const s of [-1, 1]) trace(L, [T([s * 2.2, ac[1] + 2]), T([s * 2.6, ac[1] + 4.6])], R[1], { only: (x, y) => abd.a(x, y) && ra.f.d(x, y) > 0.8 });   // the book lungs' slits
     // the spinnerets at the top, where the thread comes out
-    stamp(L, ['kk', 'dd'], { k: R[0], d: R[2] }, T([0, ac[1] - 8.6]), [1, 0], {});
-    if (ra.peak) stamp(L, ['hh', 'w.'], { h: R[5], w: R[4] }, ra.peak, [1, 0], { only: (x, y) => abd.a(x, y) && ![SPK[0], SPK[1], SPK[2], R[0]].includes(L.get(x, y)) });
-    despeckle(L, { keep: (c) => c === SPK[2] || c === R[0] });
+    stamp(L, G(['kk', 'dd']), { k: R[0], d: R[2] }, T([0, ac[1] - 8.4]), side ? [0, 1] : [1, 0], {});
+    if (ra.peak && !side) stamp(L, ['hh', 'w.'], { h: R[5], w: R[4] }, ra.peak, [1, 0], { only: (x, y) => abd.a(x, y) && ![SPK[0], SPK[1], SPK[2], R[0]].includes(L.get(x, y)) });
+    despeckle(L, { keep: (c) => c === SPK[2] || c === R[0] || c === R[5] });
   }, { sep: R[0] });
   F.part((L) => {
-    // the waist, then the carapace: rounder behind, narrowing to the head with its eyes at the bottom edge
-    const ceph = shape(L, [[0, cc[1] - 5.4], [4.2, cc[1] - 4.4], [5.4, cc[1] - 1], [4.8, cc[1] + 2.6], [2.8, cc[1] + 4.8], [0, cc[1] + 5.4], [-2.8, cc[1] + 4.8], [-4.8, cc[1] + 2.6], [-5.4, cc[1] - 1], [-4.2, cc[1] - 4.4]].map(T));
-    const rc = model(L, ceph, R, { depth: 0.85, lo: 1, hi: 4, blur: 1, rim: 1, rimW: 1.1, amb: 0.25 });
-    // the fovea, and the grooves running out from it
-    stamp(L, ['k', 'k'], { k: R[1] }, T([0, cc[1] - 2]), [0, 0], { only: (x, y) => ceph.a(x, y) });
-    trace(L, [T([-2.6, cc[1] - 0.6]), T([-1, cc[1] - 1.2])], R[2], { only: (x, y) => ceph.a(x, y) && rc.f.d(x, y) > 0.8 });
-    trace(L, [T([2.6, cc[1] - 0.6]), T([1, cc[1] - 1.2])], R[2], { only: (x, y) => ceph.a(x, y) && rc.f.d(x, y) > 0.8 });
-    // eight eyes: the great front pair burning, the rest beside and over them
-    stamp(L, ['yy..yy', '......', 'EG..EG', 'EE..EE'], { E: P.ember[3], G: P.ember[5], y: P.ember[2] }, T([0, cc[1] - 0.6]), [3, 0], { only: (x, y) => ceph.a(x, y) });
+    // the waist, then the carapace (shorter than the abdomen): rounder behind, narrowing to the head with its eyes at
+    // the bottom edge
+    const ceph = shape(L, [[0, -3.6], [3.4, -3.1], [4.6, -1.1], [4.2, 1.2], [2.6, 2.9], [0, 3.4], [-2.6, 2.9], [-4.2, 1.2], [-4.6, -1.1], [-3.4, -3.1]].map((q) => T(add(cc, q))));
+    const rc = model(L, ceph, RB, { depth: 0.85, lo: 1, hi: 4, blur: 1, rim: 1, rimW: 1.1, amb: 0.25 });
+    if (!side) {
+      // the fovea, and the grooves running out from it
+      stamp(L, ['k', 'k'], { k: R[1] }, T([0, cc[1] - 2]), [0, 0], { only: (x, y) => ceph.a(x, y) });
+      for (const s of [-1, 1]) trace(L, [T([s * 2.6, cc[1] - 1]), T([s * 1, cc[1] - 1.6])], R[2], { only: (x, y) => ceph.a(x, y) && rc.f.d(x, y) > 0.8 });
+      // eight eyes: the great front pair burning at the bottom edge, the rest beside and over them
+      stamp(L, ['y.yy.y', 'EG..EG', 'EE..EE'], { E: P.ember[3], G: P.ember[5], y: P.ember[2] }, T([0, cc[1] + 0.2]), [3, 0], { only: (x, y) => ceph.a(x, y) });
+    } else {   // the sternum, a shield between the legs' roots
+      const st = shape(L, [[0, -2.4], [2, -1.6], [2.2, 0.6], [0, 2.2], [-2.2, 0.6], [-2, -1.6]].map((q) => T(add(cc, q))));
+      model(L, st, R, { depth: 0.6, lo: 0, hi: 2, blur: 0, amb: 0.3 });
+    }
     // the chelicerae under the face, and the fangs: hooked in against each other, spread wide to bite
     for (const s of [-1, 1]) {
-      const base = [s * 1.8, cc[1] + 4.6], ch = shape(L, [[s * 0.4, base[1] - 0.6], [s * 3.2, base[1] - 0.8], [s * 3.6, base[1] + 1.8], [s * 2.6, base[1] + 3.6], [s * 1, base[1] + 3.2]].map(T));
+      const base = [s * 1.7, cc[1] + 2.6], ch = shape(L, [[s * 0.3, base[1] - 0.4], [s * 3, base[1] - 0.6], [s * 3.3, base[1] + 1.2], [s * 2.4, base[1] + 2.5], [s * 0.9, base[1] + 2.2]].map(T));
       model(L, ch, R, { depth: 0.7, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.3 });
-      const fa = (-10 + fang * 60) * Math.PI / 180, f0 = [s * 2.2, base[1] + 3.2], f1 = [f0[0] + s * Math.sin(fa) * 2.6, f0[1] + Math.cos(fa) * 2.8], f2 = [f1[0] - s * (0.8 - fang * 0.2), f1[1] + 1.1];
-      const fm = shape(L, taper([[...f0, 0.85], [...f1, 0.65], [...f2, 0.35]], 3).map(T), false);
+      const fa = (-10 + fang * 60) * Math.PI / 180, f0 = [s * 1.9, base[1] + 2], f1 = [f0[0] + s * Math.sin(fa) * 2.2, f0[1] + Math.cos(fa) * 2.2], f2 = [f1[0] - s * (0.8 - fang * 0.2), f1[1] + 0.9];
+      const fm = shape(L, taper([[...f0, 0.85], [...f1, 0.62], [...f2, 0.35]], 3).map(T), false);
       model(L, fm, P.tusk, { depth: 0.5, lo: 1, hi: 3, blur: 0, amb: 0.4 });
       // the palps beside them
-      const pr = [s * 4.2, cc[1] + 3.6], pk = [s * (6 + fang * 1.5), cc[1] + 6.6], pe = [s * (5.4 + fang * 2.5), cc[1] + 9.8 - fang];
-      spiderLeg(L, T, [[...pr, 0.8], [...pk, 0.7], [...pe, 0.45]], R, false);
+      const pr = [s * 4, cc[1] + 2], pk = [s * (5.6 + fang * 1.4), cc[1] + 4.6], pe = [s * (5 + fang * 2.2), cc[1] + 7.2 - fang];
+      spiderLeg(L, T, [[...pr, 0.75], [...pk, 0.62], [...pe, 0.4]], R, false, { cap: false });
     }
     despeckle(L, { keep: (c) => c === P.ember[3] || c === P.ember[5] || c === P.ember[2] || c === R[0] });
   }, { sep: R[0], sepAll: true });
@@ -175,20 +215,25 @@ function spiderBack(F, p) {
 function drawSpider(F, p) { return p.m === 'hang' ? spiderBack(F, p) : spiderSide(F, p); }
 const spider = { size: [90, 90, 45, 70], base: { m: 'hang', cy: 16, spread: 1, curl: 0, tw: 0, fang: 0, ab: 0 }, draw: (F, p) => drawSpider(F, p) };
 const G0 = { m: 'ground', cy: 11, tilt: 0, gait: null };
+// the hanging frames are not cut at the origin's row: on its thread the fangs and the front legs hang below it
+const HANG = { clip: false };
 spider.anims = {
-  hang: { loop: true, frames: [[12, { tw: 0 }], [12, { tw: 1.6, ab: 0.3 }], [12, { tw: 3.2, ab: 0.6 }]] },
-  drop: { loop: true, frames: [[4, { spread: 1.3, tw: 0, fang: 0.3 }], [4, { spread: 1.38, tw: 2, fang: 0.4 }]] },
-  climb: { loop: true, frames: cycle(4, 4, (t) => ({ tw: t * 6.28, spread: 0.85 + Math.sin(t * 6.28) * 0.12, curl: 0.15 + Math.cos(t * 6.28) * 0.1 })) },
-  // on its thread: the legs gather in, the body draws up, the fangs open; then it throws itself down at him
-  attack: { loop: false, hit: 3, frames: [[6, { curl: 0.35, cy: 20, fang: 0.4 }], [6, { curl: 0.55, cy: 22, fang: 0.8 }], [4, { curl: 0.65, cy: 23, fang: 1, tw: 1 }], [4, { spread: 1.4, cy: 10, fang: 1 }], [8, { spread: 1.2, cy: 12, fang: 0.4 }], [6, { cy: 16 }]] },
-  hurt: { loop: false, frames: [[3, { curl: 0.7, spread: 0.7, fang: 1, cy: 18 }], [6, { curl: 0.2, cy: 16 }]] },
-  fall: { loop: true, frames: [[4, { curl: 0.75, spread: 0.8, tw: 0 }], [4, { curl: 0.85, spread: 0.7, tw: 3 }]] },
+  hang: { loop: true, frames: [[12, { tw: 0 }, HANG], [12, { tw: 1.6, ab: 0.3 }, HANG], [12, { tw: 3.2, ab: 0.6 }, HANG]] },
+  drop: { loop: true, frames: [[4, { spread: 1.3, tw: 0, fang: 0.3 }, HANG], [4, { spread: 1.38, tw: 2, fang: 0.4 }, HANG]] },
+  climb: { loop: true, frames: cycle(4, 4, (t) => ({ tw: t * 6.28, spread: 0.85 + Math.sin(t * 6.28) * 0.12, curl: 0.15 + Math.cos(t * 6.28) * 0.1 })).map((f) => [...f, HANG]) },
+  // on its thread: the legs gather in, the body draws up a little (it stays in its hurt box), the fangs open; then it
+  // throws itself down at him, legs flung wide
+  attack: { loop: false, hit: 3, frames: [[6, { curl: 0.35, cy: 17.5, fang: 0.4 }, HANG], [6, { curl: 0.55, cy: 18.5, fang: 0.8 }, HANG], [4, { curl: 0.65, cy: 19, fang: 1, tw: 1 }, HANG], [4, { spread: 1.4, cy: 11, fang: 1 }, HANG], [8, { spread: 1.2, cy: 12.5, fang: 0.4 }, HANG], [6, { cy: 16 }, HANG]] },
+  hurt: { loop: false, frames: [[3, { curl: 0.7, spread: 0.7, fang: 1, cy: 17 }, HANG], [6, { curl: 0.2, cy: 16 }, HANG]] },
+  fall: { loop: true, frames: [[4, { curl: 0.75, spread: 0.8, tw: 0 }, HANG], [4, { curl: 0.85, spread: 0.7, tw: 3 }, HANG]] },
   walk: { loop: true, frames: cycle(4, 4, (t, i) => ({ ...G0, gait: i, cy: 11 + (i & 1 ? 0.6 : 0) })), speed: 1.1 },
   idleG: { loop: true, frames: [[10, { ...G0 }], [10, { ...G0, cy: 10.4, fang: 0.3, ab: 0.4 }]] },
-  // it rears and lifts its first legs over its head, fangs bared (the tell), then lunges down and forward
-  bite: { loop: false, hit: 2, frames: [[6, { ...G0, tilt: 16, cy: 13, fang: 0.5, raise: 0.7 }], [4, { ...G0, tilt: 24, cy: 14.5, fang: 1, raise: 1 }], [4, { ...G0, tilt: -10, cy: 9.6, fang: 1, cx: 6, plant: [6, 6, 0, 0] }], [8, { ...G0, tilt: -4, cy: 10.4, cx: 3, fang: 0.3, plant: [3, 3, 0, 0] }]] },
+  // it rears and lifts its first two pairs over its head, bent at the knee, fangs bared (the tell), then lunges down
+  // and forward fangs first, those legs swept back; and settles
+  bite: { loop: false, hit: 2, frames: [[6, { ...G0, tilt: 16, cy: 13, fang: 0.5, raise: 0.7 }], [4, { ...G0, tilt: 24, cy: 14.5, fang: 1, raise: 1 }], [4, { ...G0, tilt: -10, cy: 9.6, fang: 1, cx: 6, strike: 1, plant: [0, 0, 2, 2] }], [8, { ...G0, tilt: -4, cy: 10.4, cx: 3, fang: 0.3, strike: 0.3, plant: [0, 0, 1, 1] }]] },
   hurtG: { loop: false, frames: [[3, { ...G0, tilt: 14, cy: 12, fang: 1, curl: 0.3 }], [6, { ...G0 }]] },
-  death: { loop: false, frames: [[4, { ...G0, curl: 0.5, cy: 9, tilt: 10, fang: 1 }], [4, { ...G0, dead: 1, cy: 9.4, tilt: -6 }], [30, { ...G0, dead: 1, cy: 8.4 }], ...fadeOut({ ...G0, dead: 1, cy: 8.4 })] },
+  // a half-roll: it reels and its legs draw in, it rolls onto its side (its back to him), and lies on its back
+  death: { loop: false, frames: [[4, { ...G0, curl: 0.5, cy: 9.6, tilt: 12, fang: 1 }], [4, { ...G0, side: 1, curl: 0.62, spread: 1, fang: 0.6 }], [30, { ...G0, dead: 1, cy: 8.4 }], ...fadeOut({ ...G0, dead: 1, cy: 8.4 })] },
 };
 
 // ------------------------------------------------------------------------------------------------ the roller beetle

@@ -307,8 +307,8 @@ function coilFrame(p) {
   const legPts = (i) => {
     const D = CLEG[i], g = p.gait; let foot = [D.foot[0], 0];
     if (g !== undefined && g !== null) { const m = (g - CSWING[i] + 4) % 4; foot = m === 0 ? [D.foot[0], -3.4] : [D.foot[0] + 3.75 - 2.5 * (m - 1), 0]; }
-    if (dead) foot = [D.foot[0] * 1.5 + (i === 0 ? 4 : 0), i === 0 ? -1 : 0];
-    const hip = [D.hip[0] + (dead ? 3 : 0), D.hip[1] + dip + dead * 6], d = Math.hypot(foot[0] - hip[0], foot[1] - hip[1]), l1 = 9.4, l2 = 10.4;
+    if (dead) foot = [lerp(foot[0], D.foot[0] * 1.5 + (i === 0 ? 4 : 0), dead), i === 0 ? -dead : 0];   // the legs go out from under it as it falls
+    const hip = [D.hip[0] + dead * 3, D.hip[1] + dip + dead * 6], d = Math.hypot(foot[0] - hip[0], foot[1] - hip[1]), l1 = 9.4, l2 = 10.4;
     const k = clamp((l1 * l1 - l2 * l2 + d * d) / (2 * d), -l1, l1), h = Math.sqrt(Math.max(0, l1 * l1 - k * k)), u = [(foot[0] - hip[0]) / d, (foot[1] - hip[1]) / d];
     const out = Math.sign(D.foot[0] - 0.1 || 1), n = [u[1] * out * -1, -u[0] * out * -1];
     let kn = [hip[0] + u[0] * k + n[0] * h, hip[1] + u[1] * k + n[1] * h]; if (kn[1] > hip[1]) kn = [hip[0] + u[0] * k - n[0] * h, hip[1] + u[1] * k - n[1] * h];   // the knee stands up and out
@@ -330,8 +330,16 @@ function coilFrame(p) {
     trace(L, [X([-7.4, -19]), X([7.4, -19])], GD[3], { only: (x, y) => dm.a(x, y) });
     for (const x of [-5, -1, 3, 6.4]) stamp(L, ['h', 'k'], { h: IR[5], k: IR[1] }, X([x, -22]), [0, 0], { only: (x2, y2) => dm.a(x2, y2) });
     const port = X([2.6, -17.6]); stamp(L, ['.bb.', 'bWsb', '.bb.'], { b: IR[1], s: SR[2], W: (p.charge || p.zap) ? SR[4] : SR[3] }, port, [1, 1], { only: (x, y) => dm.a(x, y) });
-    // the insulators: three porcelain discs, ribbed
-    for (let i = 0; i < 3; i++) { const y = -23 - i * 2.2, w = i & 1 ? 3.2 : 4.2; const dk = shape(L, [[-w, y], [w, y], [w, y - 1.8], [-w, y - 1.8]].map(X), false); model(L, dk, FG.porcelain, { depth: 0.6, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.35 }); }
+    // the insulators: three porcelain discs, ribbed; keeled over, three solid bands two pixels thick laid along the
+    // stack's own axis (no disc drawn turned, so none breaks into a checker)
+    if (dead) {
+      const a0 = X([0, -23]), a1 = X([0, -29.6]), ax = [a1[0] - a0[0], a1[1] - a0[1]], al = Math.hypot(ax[0], ax[1]), u = [ax[0] / al, ax[1] / al], PO2 = FG.porcelain;
+      for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
+        const dx = x + 0.5 - a0[0], dy = y + 0.5 - a0[1], t = dx * u[0] + dy * u[1], sd = -dx * u[1] + dy * u[0]; if (t < 0 || t >= 6.6) continue;
+        const b = Math.floor(t / 2.2), w = b & 1 ? 3.2 : 4.2; if (Math.abs(sd) > w) continue;
+        L.px(x, y, t - b * 2.2 >= 1.7 ? PO2[1] : sd < -w * 0.35 ? PO2[4] : PO2[3]);
+      }
+    } else for (let i = 0; i < 3; i++) { const y = -23 - i * 2.2, w = i & 1 ? 3.2 : 4.2; const dk = shape(L, [[-w, y], [w, y], [w, y - 1.8], [-w, y - 1.8]].map(X), false); model(L, dk, FG.porcelain, { depth: 0.6, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.35 }); }
     // the coil: copper wound close on its former, a turn of wire every row, between brass flanges
     const cl = shape(L, [[-4.6, -29.6], [4.6, -29.6], [4.6, -50], [-4.6, -50]].map(X), false);
     model(L, cl, CU, { depth: 0.9, lo: 1, hi: 5, blur: 0, rim: 1, amb: 0.3, fn: (x, y, st) => (y & 1 ? st - 1 : st) });
@@ -360,7 +368,7 @@ KINDS.coil = { draw: (p, o = {}) => { const Fr = coilFrame(p); if (o.dissolve) d
   // the charge gathers and crawls down the coil, an arc a beat (the tell, held), then goes to the floor ahead in a bolt
   zap: { loop: false, frames: [f(6, { charge: 1, s: 1 }), f(6, { charge: 2, s: 2 }), f(6, { charge: 3, s: 3, dip: 1 }), f(6, { charge: 3, s: 4, dip: 1.4 }), f(4, { zap: 1, s: 5, dip: -0.6 }, { ev: 'zap', pt: [28, 0] }), f(4, { zap: 1, s: 6 }), f(16, { charge: 0, dip: 0.6 })] },
   hurt: { loop: false, frames: [f(3, { charge: 1, s: 9, jolt: -2 }), f(8, { jolt: 1 })] },
-  death: { loop: false, frames: [f(4, { zap: 1, s: 7, jolt: -2 }, { ev: 'burst', pt: [0, -50] }), f(6, { charge: 3, s: 8, dip: 3 }), f(30, { dead: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { dead: 1 }, { o: { dissolve: d } }))] },
+  death: { loop: false, frames: [f(4, { zap: 1, s: 7, jolt: -2 }, { ev: 'burst', pt: [0, -50] }), f(6, { charge: 3, s: 8, dip: 3, dead: 0.45 }), f(30, { dead: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { dead: 1 }, { o: { dissolve: d } }))] },
 }) };
 
 // ------------------------------------------------------------------------------------------------ the air

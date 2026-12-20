@@ -18,14 +18,17 @@ export function tongue(L, c, u, h, w, k = 0, R = FL) {
   ribbon(L, pts, ws, (s, uu) => { const t = uu / h, cs = Math.abs(s); return t > 0.8 && cs > 0.4 ? 0 : R[clamp(Math.round((R.length - 1) * (1 - t * 0.75 - cs * 0.45)), 0, R.length - 1)]; });
 }
 // break a finished picture into n wedges about (cx, cy) and move them apart (spread) and down (drop); the pieces keep
-// their pixels, only moved whole (a death that shatters)
-export function shatter(F, cx, cy, n, spread, drop, seed = 1) {
-  const src = F.img, out = new Img(src.w, src.h), a0 = hash(seed, 9) * 6.28;
+// their pixels, only moved whole (a death that shatters). floor (a frame row, optional): a piece that would fall below
+// it comes to rest on it instead, its lowest pixel on that row
+export function shatter(F, cx, cy, n, spread, drop, seed = 1, floor = null) {
+  const src = F.img, out = new Img(src.w, src.h), a0 = hash(seed, 9) * 6.28, moved = [], low = new Array(n).fill(-1e9);
   for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) {
     const c = src.d[y * src.w + x]; if (!(c >>> 24)) continue;
     const i = Math.floor(((((Math.atan2(y - cy, x - cx) - a0) / 6.283) % 1) + 1) % 1 * n), am = a0 + ((i + 0.5) / n) * 6.283, k = 0.6 + hash(i, seed) * 0.8;
-    out.px(rnd(x + Math.cos(am) * spread * k), rnd(y + Math.sin(am) * spread * k * 0.6 + drop * (0.6 + hash(i, seed + 3) * 0.8)), c);
+    const X = rnd(x + Math.cos(am) * spread * k), Y = rnd(y + Math.sin(am) * spread * k * 0.6 + drop * (0.6 + hash(i, seed + 3) * 0.8));
+    if (floor === null) out.px(X, Y, c); else { moved.push([X, Y, c, i]); if (Y > low[i]) low[i] = Y; }
   }
+  for (const [X, Y, c, i] of moved) out.px(X, Y - Math.max(0, low[i] - floor), c);
   F.img = out; return F;
 }
 // dark cracks run out from (cx, cy) along the wedge seams shatter() will break along
@@ -170,18 +173,21 @@ function bell(p) {
 // open on a gob of bile. Dying, it swells past bearing and bursts. Drawn with the craft (_craft.mjs): the head is one
 // outline (cranium, the cheek, the jowl, the chin) that the puff pushes out, modelled in the drowned flesh; the face is
 // laid on it in hand-pixelled stamps. p.puff (the cheeks), p.gape (the mouth), p.bob, p.swell (dying), p.burst
-const FLESH = ZOMBIE.flesh, VEIN = FD.rosy;
+const FLESH = ZOMBIE.flesh, VEIN = FD.rosy, LIP = FD.ghost;
 function bloated(p) {
-  const F = new Frame(60, 56, 30, 50), R = FLESH, G = GORE.blood, pf = (p.puff || 0) * 0.6 + (p.swell || 0) * 0.9, gp = p.gape || 0;
-  const C0 = [0, -19 + (p.bob || 0)], at = (q) => F.P(add(C0, q)), on = (m) => (x, y) => m.a(x, y);
+  const F = new Frame(64, 60, 32, 52), R = FLESH, G = GORE.blood, pf = (p.puff || 0) * 0.6 + (p.swell || 0) * 0.9, gp = p.gape || 0, tb = p.tb || 0;
+  // p.tb tips the head back (+, the face up) or pitches it forward (-) about its middle; p.lag ([x, y]) is how far the
+  // hanging things (the wet hair, the vein and the tendon under the stump) trail where the head was a frame before
+  const C0 = [0, -19 + (p.bob || 0)], at = (q) => F.P(add(C0, rot(q, -tb))), on = (m) => (x, y) => m.a(x, y), lag = p.lag || [0, 0];
+  const hang = (q, k) => add(at(q), lag, k);
   // the torn neck: ragged flesh round a vertebra, a vein and a tendon hanging, a drip of blood
   F.part((L) => {
     const st = shape(L, [[-4.6, 7.4], [3.6, 8.2], [4.4, 10.4], [2.6, 12.2], [1, 11.2], [-0.4, 13], [-2, 11.6], [-3.6, 12.6], [-5, 10.4]].map(at));
     model(L, st, G, { depth: 0.6, lo: 1, hi: 3, blur: 0, amb: 0.3 });
     stamp(L, ['bb', 'bB'], { b: FD.boneOld[3], B: FD.boneOld[4] }, at([-1.2, 10.4]), [0, 0]);
-    trace(L, [at([1.6, 11.6]), at([2.2, 14]), at([1.6, 16.4])], G[2]);
-    trace(L, [at([-3, 12]), at([-3.4, 14.6])], FLESH[1]);
-    if (!p.burst) stamp(L, ['d', 'D'], { d: G[2], D: G[3] }, at([0.6, 18.2 - (p.bob || 0) * 0.5]), [0, 0]);
+    trace(L, [at([1.6, 11.6]), hang([2.2, 14], 0.6), hang([1.6, 16.4], 1)], G[2]);
+    trace(L, [at([-3, 12]), hang([-3.4, 14.6], 1)], FLESH[1]);
+    if (!p.burst) stamp(L, ['d', 'D'], { d: G[2], D: G[3] }, hang([0.6, 18.2 - (p.bob || 0) * 0.5], 1), [0, 0]);
   }, { sep: INK });
   // the head
   F.part((L) => {
@@ -189,32 +195,49 @@ function bloated(p) {
     const pts = [[-10.4, -1], [-9.4, -6.6], [-5.8, -10.4], [0, -11.6], [5.4, -10.2], [8.8, -7], [10, -3.4], [10.8 + cheek * 0.3, -0.6], [10.6 + cheek * 0.8, 2.6], [9 + cheek * 0.9, 5.8 + jowl * 0.4], [5.2 + cheek * 0.3, 8.2 + jowl * 0.5], [0.4, 8.8 + jowl * 0.4], [-5.4, 7.4], [-9, 4]];
     const m = shape(L, pts.map(at));
     const res = model(L, m, R, { depth: 0.95, lo: 1, hi: 4, gamma: 1, rim: 1, rimW: 1.1, blur: 2, amb: 0.25 });
+    // the cheek and the jowl: flat flesh a step down from the lit brow, the cheek under the eye bags, the jowl hanging
+    // under the jaw with its lower edge dark; they swell as it fills
+    const flat = (mm, c, bot) => { for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (mm.a(x, y) && m.a(x, y)) L.px(x, y, bot && !mm.a(x, y + 1) ? bot : c); };
+    const ck = shape(L, [[2.2, -2.4], [8.4, -2.8], [9.6 + cheek * 0.5, -0.4], [9.8 + cheek * 0.8, 3.2], [8 + cheek * 0.6, 5.8 + jowl * 0.3], [4.4, 6.2], [1.6, 2.6]].map(at));
+    flat(ck, R[2], null);
+    const jw = shape(L, [[-1.6, 6.6], [3, 6.4 + jowl * 0.2], [7.6 + cheek * 0.5, 6.2 + jowl * 0.4], [5.2 + cheek * 0.3, 8.2 + jowl * 0.5], [0.4, 8.8 + jowl * 0.4], [-3.4, 8]].map(at));
+    flat(jw, R[2], R[1]);
     // the marbling: dark blotches under the skin on the shadowed side and over the crown
-    for (const [x, y, g] of [[-7.4, 1.6, ['bb.', '.bb']], [-5, -6.6, ['.bb', 'bb.']], [-1.6, 4.6, ['bb', 'b.']], [-8.6, -3, ['b', 'b']]]) stamp(L, g, { b: R[2] }, at([x, y]), [0, 0], { only: (x2, y2) => m.a(x2, y2) && res.f.d(x2, y2) > 1.2 });
+    for (const [x, y, g] of [[-7.4, 1.6, ['bb.', '.bb']], [-5, -6.6, ['.bb', 'bb.']], [-8.6, -3, ['b', 'b']]]) stamp(L, g, { b: R[2] }, at([x, y]), [0, 0], { only: (x2, y2) => m.a(x2, y2) && res.f.d(x2, y2) > 1.2 });
     for (const [x, y] of [[-3.4, -8.2], [-8, 4]]) stamp(L, ['vv'], { v: VEIN[1] }, at([x, y]), [0, 0], { only: (x2, y2) => m.a(x2, y2) && res.f.d(x2, y2) > 1.2 });
     // the ear, puffed, at the back of the jaw
     const ear = shape(L, [[-3.8, -1.6], [-1.8, -2.8], [-0.8, -0.4], [-1.6, 2.4], [-3.4, 2]].map(at));
     model(L, ear, R, { depth: 0.7, lo: 1, hi: 4, blur: 0, rim: 1 });
     stamp(L, ['k', 'k'], { k: R[1] }, at([-2.2, -0.6]), [0, 0], { only: on(ear) });
-    // the face turned three-quarters to him: the brow ridge, the near eye buried in its puffed lids (a dark slit under a
-    // swollen fold lit along its top), the far eye narrower beyond the nose
-    trace(L, [at([3.4, -6.4]), at([8.4, -6.2])], R[4], { only: on(m) });
-    stamp(L, ['.LLL.', 'LLLLL', 'sKKKs', '.sss.'], { L: R[4], s: R[2], K: INK }, at([6.6, -4.6]), [2, 1], { only: on(m) });
-    stamp(L, ['LL.', 'KKs', 'ss.'], { L: R[3], s: R[2], K: INK }, at([1.8, -4.2]), [1, 1], { only: on(m) });
-    // the broad flat nose between them, its nostrils dark
-    const nose = shape(L, [[8.4, -2.8], [10.6 + cheek * 0.3, -2], [11.6 + cheek * 0.3, 0], [10.6 + cheek * 0.3, 1.2], [8.6, 0.8]].map(at));
+    // the crown's wet glint, back on the crown clear of the face; then the skin's own specks cleaned before the face
+    // goes on (its features are laid pixel by pixel and stay as laid)
+    if (res.peak) stamp(L, ['hh.', '.hh'], { h: R[4] }, res.peak, [1, 0], { only: (x, y) => m.a(x, y) && y < at([0, -5])[1] && x < at([1, 0])[0] });
+    despeckle(L, { keep: (c) => c === R[1] });
+    const face0 = Img.from(L);
+    // the face turned three-quarters to him: the brow ridge lit over the sockets; each eye a puffed lid lit along its
+    // crest over a dark slit, a dark bag swollen under it; the near eye wide, the far one narrower beyond the bridge
+    trace(L, [at([1.2, -8.6]), at([9.4, -8.2])], R[4], { only: on(m) });
+    stamp(L, ['.sss.', 'sLHHs', 'sKKKs', '.bbb.', '..bb.'], { s: R[2], L: R[3], H: R[4], K: INK, b: R[1] }, at([2.6, -7.8]), [2, 0], { only: on(m) });
+    stamp(L, ['sss', 'LHs', 'KKs', 'bb.'], { s: R[2], L: R[3], H: R[4], K: INK, b: R[1] }, at([7.2, -7.4]), [1, 0], { only: on(m) });
+    // the nose: its bridge lit down from between the eyes to a broad flat tip standing two pixels proud of the cheek,
+    // the nostril dark under it
+    const nx = 10.4 + cheek * 0.3, nose = shape(L, [[nx - 1.4, -1.6], [nx + 1.4, -1.2], [nx + 2.6, 0.2], [nx + 2.2, 1.8], [nx - 1, 1.8]].map(at));
+    trace(L, [at([8.4, -4.8]), at([nx - 0.6, -1.8])], R[3], { only: on(m) });
     model(L, nose, R, { depth: 0.8, lo: 2, hi: 4, blur: 0, rim: 1, amb: 0.3 });
-    stamp(L, ['kk'], { k: R[1] }, at([9.6 + cheek * 0.3, 0.6]), [0, 0], { only: on(nose) });
-    // the mouth: swollen blue lips pursed shut, or burst open on the bile
-    const mo = at([7.6 + cheek * 0.6, 3.2 + jowl * 0.25]);
-    if (gp > 0.4) { const h = 1 + Math.round(gp); for (let y = 0; y < h + 1; y++) for (let x = -2; x <= 1; x++) if (!(y === 0 && (x === -2 || x === 1))) L.px(rnd(mo[0]) + x, rnd(mo[1]) + y, y === h ? FD.bile[3] : INK); stamp(L, ['vvvv'], { v: VEIN[2] }, [mo[0] - 2, mo[1] - 1], [0, 0]); stamp(L, ['.vv.'], { v: VEIN[1] }, [mo[0] - 2, mo[1] + h + 1], [0, 0]); stamp(L, ['bb'], { b: FD.bile[4] }, [mo[0] - 1, mo[1] + h], [0, 0]); }
-    else stamp(L, ['.vvv', 'vVVV', '.vvv'], { v: VEIN[2], V: VEIN[1] }, mo, [2, 1], { only: on(m) });
+    stamp(L, ['kk'], { k: R[1] }, at([nx + 0.4, 1.4]), [0, 0], { only: on(nose) });
+    // the mouth: swollen blue lips pursed shut, or burst open on the bile (gape 2: five pixels by four)
+    const mo = at([7.2 + cheek * 0.6, 3.8 + jowl * 0.25]);
+    if (gp > 0.4) {
+      const h = 1 + Math.round(gp), w = gp > 1.5 ? 5 : 4, x0 = rnd(mo[0]) - (w >> 1), y0 = rnd(mo[1]);
+      for (let y = 0; y < h + 1; y++) for (let x = 0; x < w; x++) { if ((y === 0 || y === h) && (x === 0 || x === w - 1)) continue; L.px(x0 + x, y0 + y, y === h ? FD.bile[3] : y === h - 1 && x > 0 && x < w - 1 ? FD.bile[4] : INK); }
+      for (let x = 1; x < w - 1; x++) { L.px(x0 + x, y0 - 1, LIP[3]); L.px(x0 + x, y0 + h + 1, LIP[2]); }
+      L.px(x0, y0 - 1 + 1, LIP[2]); L.px(x0 + w - 1, y0, LIP[3]);
+    } else stamp(L, ['.VVV', 'kkkk', '.vvv'], { V: LIP[3], k: LIP[1], v: LIP[2] }, mo, [2, 1], { only: on(m) });
     // the cheeks' sheen, stretched tight as they fill; the crown's wet glint
-    if (pf > 0.2) { stamp(L, ['hh', 'h.'], { h: R[4] }, at([5.6 + cheek * 0.7, 1.4]), [0, 0], { only: on(m) }); stamp(L, ['h', 'h'], { h: R[3] }, at([1.4, 1.6]), [0, 0], { only: on(m) }); }
-    if (res.peak) stamp(L, ['hh.', '.hh'], { h: R[4] }, res.peak, [1, 0], { only: (x, y) => m.a(x, y) && y < at([0, -5])[1] });
-    // the wet strands of hair plastered over the crown and hanging down behind, past the ear
-    for (const h of [[[-1, -11], [-5, -10], [-8.6, -7], [-10.6, -2], [-11, 3], [-10.4, 7.4]], [[2, -10.6], [-2.4, -9.6], [-6.6, -7.2], [-8.4, -3], [-8.6, 1.4]], [[-3, -10.4], [-7.4, -8.6], [-9.8, -5], [-12, 0.6], [-12.4, 5]]]) trace(L, h.map(at), ZOMBIE.hair[2], { only: (x, y) => !(ear.a(x, y)) });
-    despeckle(L, { keep: (c) => c === INK || c === ZOMBIE.hair[2] || c === FD.bile[4] });
+    if (pf > 0.2) stamp(L, ['hh', 'h.'], { h: R[4] }, at([5.4 + cheek * 0.7, 0.6]), [0, 0], { only: on(m) });
+    // the wet strands of hair plastered over the crown and hanging down behind, past the ear; their ends trail
+    for (const h of [[[-1, -11], [-5, -10], [-8.6, -7], [-10.6, -2], [-11, 3], [-10.4, 7.4]], [[2, -10.6], [-2.4, -9.6], [-6.6, -7.2], [-8.4, -3], [-8.6, 1.4]], [[-3, -10.4], [-7.4, -8.6], [-9.8, -5], [-12, 0.6], [-12.4, 5]]]) trace(L, h.map((q) => hang(q, clamp((q[1] + 3) / 10, 0, 1))), ZOMBIE.hair[2], { only: (x, y) => !(ear.a(x, y)) });
+    despeckle(L, { keep: (c, x, y) => c === ZOMBIE.hair[2] || L.get(x, y) !== face0.get(x, y) });   // only the skin's specks: the face stays as laid
   }, { sep: INK, sepAll: true });
   done(F); if (p.burst) { shatter(F, ...at([0, 0]), 7, p.burst, p.burst * 1.2, 11); dissolve(F.img, Math.min(0.85, p.burst / 14), 2, 6); }
   return F;
@@ -475,11 +498,15 @@ const KINDS = {
     A.death = { blink: 24, frames: [kf(4, { sw: 18, cl: -16, toll: 2 }), kf(6, { sw: -10, cr: 1, toll: 2 }), kf(6, { sw: -4, cr: 2, toll: 2 }), kf(4, { cr: 2, split: 3 }), kf(28, { cr: 2, split: 7 })] };
     return A; } },
   spithead: { name: 'Bloated Head', draw: bloated, anims() {
-    const A = {}; A.idle = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(9, { bob: Math.round(Math.sin(i * 1.57)) })) }; A.walk = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(6, { bob: Math.round(Math.sin(i * 1.57)) })) };
-    // the cheeks fill and fill (the tell), then the mouth gapes and out it comes
-    A.spit = { fire: 3, at: [11, -15], frames: [kf(6, { puff: 0.8 }), kf(8, { puff: 1.6 }), kf(8, { puff: 2.2, bob: -1 }), kf(3, { gape: 2 }), kf(8, { gape: 1.4 }), kf(6, {})] };
-    A.hurt = { frames: [kf(3, { gape: 1, bob: 1 }), kf(6, { bob: -1 }), kf(3, {})] };
-    A.death = { blink: 20, frames: [kf(5, { swell: 1, gape: 1 }), kf(5, { swell: 2, gape: 2 }), kf(3, { swell: 2, burst: 4 }), kf(4, { swell: 2, burst: 9 }), kf(20, { swell: 2, burst: 13 })] };
+    // it bobs; the wet hair and the hanging vein trail the bob by a frame
+    const bobs = [0, 1, 0, -1], float = (i) => ({ bob: bobs[i], lag: [0, bobs[(i + 3) % 4] - bobs[i]] });
+    const A = {}; A.idle = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(9, float(i))) }; A.walk = { loop: true, frames: [0, 1, 2, 3].map((i) => kf(6, float(i))) };
+    // the cheeks fill and fill as the head tips back (the tell), then it snaps forward, the mouth bursts open and out it
+    // comes, the hair flung after it
+    A.spit = { fire: 3, at: [11, -15], frames: [kf(6, { puff: 0.8, tb: 6 }), kf(8, { puff: 1.6, tb: 12, lag: [1, 1] }), kf(8, { puff: 2.2, bob: -1, tb: 16, lag: [1, 0] }), kf(3, { gape: 2, tb: -10, lag: [-2, -2] }), kf(8, { gape: 1.4, tb: -4, lag: [-1, -1] }), kf(6, float(0))] };
+    A.hurt = { frames: [kf(3, { gape: 1, bob: 1, tb: 10, lag: [1, -1] }), kf(6, float(3)), kf(3, float(0))] };
+    // the blow lands, it swells past bearing and bursts
+    A.death = { blink: 20, frames: [kf(5, { gape: 1, bob: 1, tb: 10, lag: [1, -1] }), kf(5, { swell: 2, gape: 2 }), kf(3, { swell: 2, burst: 4 }), kf(4, { swell: 2, burst: 9 }), kf(20, { swell: 2, burst: 13 })] };
     return A; } },
   chatterskull: { name: 'Chattering Skull', draw: chatter, anims() {
     const A = {}; A.idle = { loop: true, frames: [kf(6, { jaw: 0 }), kf(3, { jaw: 0.6 }), kf(4, { jaw: 0 }), kf(3, { jaw: 0.8 })] };

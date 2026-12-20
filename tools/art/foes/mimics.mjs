@@ -288,11 +288,14 @@ const KINDS = {
     A.death = { blink: 24, frames: [kf(4, { lid: 90, tongue: 4, tilt: -16 }), kf(5, { off: 1, tongue: 2, tilt: -8 }), kf(4, { off: 1, split: 3 }), kf(26, { off: 1, split: 8 })] };
     return A; } },
   folio: { name: 'Flying Folio', draw: folio, anims() {
-    const A = {}, beat = [70, 40, 16, 40];
-    A.idle = { loop: true, frames: beat.map((wa, i) => kf(4, { wa, wv: i & 1 })) }; A.walk = { loop: true, frames: beat.map((wa, i) => kf(3, { wa, wv: i & 1 })) };
+    // the beat: boards down (70) and up (16); the book rises on the downstroke, the leaves trail the boards a frame
+    // behind, the marker's wave runs a quarter-cycle behind the beat
+    const A = {}, beat = [70, 40, 16, 40], lift = [2, 1, 0, 1], pg = [40, 40, 16, 16], wv = [3, 0, 1, 2];
+    const flap = (i) => ({ wa: beat[i], lift: lift[i], pg: pg[i], wv: wv[i] });
+    A.idle = { loop: true, frames: beat.map((_, i) => kf(4, flap(i))) }; A.walk = { loop: true, frames: beat.map((_, i) => kf(3, flap(i))) };
     // it spreads flat open (the tell) and snaps shut on you
     A.snap = { hit: [2, 3], box: [-6, -24, 20, 20], frames: [kf(6, { wa: 90 }), kf(10, { wa: 110 }), kf(3, { wa: 20 }), kf(4, { wa: 6 }), kf(8, { wa: 30 })] };
-    A.hurt = { frames: [kf(3, { wa: 120 }), kf(6, { wa: 50 })] };
+    A.hurt = { frames: [kf(3, { wa: 120 }), kf(6, flap(1))] };   // flung open, and back into the beat
     A.death = { blink: 20, frames: [kf(4, { wa: 130 }), kf(4, { wa: 130, loose: 3 }), kf(5, { wa: 130, loose: 7 }), kf(20, { wa: 130, loose: 12 })] };
     return A; } },
   chair: { name: 'Haunted Chair', draw: chair, anims() {
@@ -306,10 +309,11 @@ const KINDS = {
     return A; } },
   armoire: { name: 'Armoire', draw: armoire, anims() {
     const A = {};
-    A.idle = { loop: true, frames: [kf(30, {}), kf(6, { open: 0.15 }), kf(10, {})] };
-    A.walk = { loop: true, frames: four((i) => kf(8, { tilt: [3, 0, -3, 0][i], lift: i & 1 ? 0 : 1 }, { adv: 2 })) };
-    // the doors fly open on the dark (the tell) and the hangers come out of it spinning
-    A.hurl = { fire: 3, at: [2, -36], frames: [kf(6, { open: 0.3 }), kf(10, { open: 0.7 }), kf(6, { open: 1 }), kf(4, { open: 1, tilt: -2 }), kf(14, { open: 1 }), kf(4, { open: 0.4 }), kf(6, {})] };
+    A.idle = { loop: true, frames: [kf(30, {}), kf(6, { open: 0.3 }), kf(10, {})] };   // a peek: the doors part on an eye
+    A.walk = { loop: true, frames: four((i) => kf(8, { tilt: [3, 0, -3, 0][i] }, { adv: 2 })) };   // a waddle, both feet on the floor
+    // the doors fly open on the dark and it rocks back on its heels (the tell), pitches forward and the hangers come off
+    // the rail spinning; the rail stays bare until the doors shut
+    A.hurl = { fire: 3, at: [2, -36], frames: [kf(6, { open: 0.3 }), kf(10, { open: 0.7, tilt: 3, rock: 1 }), kf(6, { open: 1, tilt: 4, rock: 1 }), kf(4, { open: 1, tilt: -4, rock: 1, bare: 1 }), kf(14, { open: 1, bare: 1 }), kf(4, { open: 0.4, bare: 1 }), kf(6, {})] };
     A.hurt = { frames: [kf(3, { open: 0.4, tilt: 3 }), kf(6, { tilt: -2 })] };
     A.death = { blink: 24, frames: [kf(4, { open: 1, tilt: 4 }), kf(6, { open: 1, tilt: 12 }), kf(4, { open: 1, tilt: 12, split: 3 }), kf(28, { open: 1, tilt: 12, split: 8 })] };
     return A; } },
@@ -341,7 +345,9 @@ const KINDS = {
     A.idle = { loop: true, frames: four((i) => kf(8, { pa: [8, 0, -8, 0][i] })) };
     A.walk = { loop: true, frames: four((i) => kf(6, { pa: [8, 0, -8, 0][i], tilt: [3, 0, -3, 0][i], lift: i & 1 ? 0 : 2 }, { adv: 3 })) };
     // its door swings open and the pendulum draws far back (the tell), then sweeps out through the space before it
-    A.swing = { hit: [3, 4], box: [4, -44, 34, 40], frames: [kf(6, { door: 1, pa: -20 }), kf(12, { door: 1, pa: -50 }), kf(3, { door: 1, pa: -60 }), kf(3, { door: 1, pa: 40 }), kf(3, { door: 1, pa: 100 }), kf(10, { door: 1, pa: 70 }), kf(6, { door: 1, pa: 20 }), kf(6, { pa: 0 })] };
+    // it rocks back onto its back foot as the blade draws back, forward onto its front foot as it sweeps through (the
+    // crescent of the sweep behind it), holds at the top of the swing, and the door swings to on the pendulum
+    A.swing = { hit: [3, 4], box: [4, -44, 34, 40], frames: [kf(6, { door: 1, pa: -20 }), kf(12, { door: 1, pa: -50, tilt: 3, rock: 1 }), kf(3, { door: 1, pa: -60, tilt: 4, rock: 1 }), kf(3, { door: 1, pa: 40, tilt: -4, rock: 1, smear: [-60, 40] }), kf(3, { door: 1, pa: 100, tilt: -5, rock: 1, smear: [50, 100] }), kf(10, { door: 1, pa: 100, tilt: -2 }), kf(6, { door: 0.5, pa: -10 }), kf(6, { pa: 0 })] };
     A.hurt = { frames: [kf(3, { tilt: 4, pa: 20, glow: 0 }), kf(6, { tilt: -2, pa: -10 })] };
     A.death = { blink: 24, frames: [kf(4, { door: 1, pa: 60, tilt: 6 }), kf(5, { door: 1, pa: 90, tilt: 14 }), kf(4, { door: 1, pa: 90, tilt: 14, split: 3 }), kf(28, { door: 1, pa: 90, tilt: 14, split: 8 })] };
     return A; } },
@@ -379,7 +385,7 @@ const KINDS = {
     // the eagle throws back its head and spreads its wings (the tell); the pages fly from the book
     A.preach = { fire: 3, at: [-2, -52], frames: [kf(6, { head: 20, wing: 0.4 }), kf(12, { head: 40, wing: 1 }), kf(4, { head: 46, wing: 1.2 }), kf(4, { head: -10, wing: 0.6 }), kf(14, { head: 0, wing: 0.2 })] };
     // close by it cocks its head and stabs down with the beak
-    A.peck = { hit: [2, 3], box: [4, -50, 18, 20], frames: [kf(6, { head: 30 }), kf(8, { head: 40, tilt: -4 }), kf(3, { peck: 1, tilt: 8 }), kf(4, { peck: 1.4, tilt: 10 }), kf(8, { peck: 0.4 })] };
+    A.peck = { hit: [2, 3], box: [4, -50, 18, 20], frames: [kf(6, { head: 30 }), kf(8, { head: 40, tilt: 4 }), kf(3, { peck: 1, tilt: -8 }), kf(4, { peck: 1.4, tilt: -10 }), kf(8, { peck: 0.4 })] };   // tilt < 0 leans it forward, onto its front paw
     A.hurt = { frames: [kf(3, { head: 40, wing: 0.6 }), kf(6, {})] };
     A.death = { blink: 24, frames: [kf(4, { head: 50, wing: 1 }), kf(5, { head: 50, wing: 1, tilt: 20 }), kf(4, { head: 50, wing: 1, tilt: 20, split: 3 }), kf(26, { head: 50, wing: 1, tilt: 20, split: 8 })] };
     return A; } },

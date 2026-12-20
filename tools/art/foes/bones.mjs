@@ -817,8 +817,10 @@ function cbone(L, a, b, w, R, o = {}) {
   return m;
 }
 // the skull in its own frame: a (along the muzzle), b (up); the mandible hangs from the hinge and opens by `jaw`
-const CSKULL = [[-3.6, 0.4], [-3, 2.4], [-1.2, 3.6], [1.4, 3.6], [3.4, 2.6], [5.8, 1.8], [8.4, 1.4], [9.8, 0.4], [9.6, -0.8], [6.6, -1.2], [3.2, -1.4], [0.8, -2.2], [-1.6, -1.8], [-3.2, -0.8]];
-const CJAW = [[-1.6, -1.2], [1.6, -1.8], [8.4, -1.6], [9.2, -2.4], [7.6, -3.2], [1.6, -3.4], [-1, -2.8]];
+// a dog's skull: the braincase rounded at the back under the crest, the brow, the stop, and the long muzzle tapering
+// to a tip three pixels deep with the jaw shut
+const CSKULL = [[-3.6, 0.6], [-3.2, 2.2], [-1.8, 3.2], [0.4, 3.4], [2.4, 3], [3.8, 2.2], [5.6, 1.6], [7.6, 1.1], [9.4, 0.5], [9.8, -0.3], [9.2, -1], [6.8, -1.2], [4.2, -1.4], [2, -1.8], [0.2, -2.2], [-1.8, -1.8], [-3.2, -0.8]];
+const CJAW = [[-1.6, -1.2], [1.6, -1.8], [8.6, -1.4], [9, -2.2], [7.4, -2.8], [1.6, -3.2], [-1, -2.8]];
 function houndSkull(L, Q, jaw, R, eye, o = {}) {
   const hinge = [-0.8, -1.6], ja = -jaw * 0.25, J = (q) => { const dx = q[0] - hinge[0], dy = q[1] - hinge[1]; return Q(hinge[0] + dx * Math.cos(ja) - dy * Math.sin(ja), hinge[1] + dx * Math.sin(ja) + dy * Math.cos(ja)); };
   const jm = shape(L, CJAW.map((q) => J(q)));
@@ -831,9 +833,8 @@ function houndSkull(L, Q, jaw, R, eye, o = {}) {
   // the crest along the crown, lit; the zygomatic arch under the orbit
   trace(L, [Q(-2.4, 3.2), Q(1.2, 3.4)], R[5], { only: on });
   trace(L, [Q(-0.6, -0.9), Q(3, -0.4)], R[5], { only: (x, y) => on(x, y) && res.f.d(x, y) > 0.5 });
-  // the orbit: a deep socket, the ember low in it; the nasal opening at the tip; the row of teeth; the upper fang
-  cstamp(L, ['.kk', 'kko', 'kkk'], { k: M[1], o: o.dim ? M[2] : eye[1] }, Q(1.4, 1.8), [1, 1], { only: on });
-  cstamp(L, ['k'], { k: M[1] }, Q(9.2, 0.2), [0, 0], { only: on });
+  // the orbit: a deep socket behind the stop, the ember low in it; the row of teeth; the upper fang
+  cstamp(L, ['.kk', 'kko', 'kkk'], { k: M[1], o: o.dim ? M[2] : eye[1] }, Q(0.2, 1.6), [1, 1], { only: on });
   for (let i = 0; i < 4; i++) { const q = Q(3.4 + i * 1.5, -1.2); L.px(Math.round(q[0]), Math.round(q[1]), R[i & 1 ? 3 : 5]); }
   const f0 = Q(7.4, -1.1), f1 = Q(7.6, -2.9); trace(L, [f0, f1], R[5]); const f2 = Q(6.8, -1.2), f3 = Q(6.9, -2.4); trace(L, [f2, f3], R[4]);
   return m;
@@ -861,11 +862,10 @@ function hound(p) {
     const toe = [foot[0] + 1.4, -foot[1] - 0.6]; cbone(L, T(r.end), T(toe), 0.9, RR, { lo: far ? 0 : 1, hi: far ? 2 : 4, rim: 0 });
     const e = T(toe); L.rect(Math.round(e[0]) - 1, Math.round(e[1]), 3, 1, RR[far ? 1 : 3]);
   };
-  // the tail: caudal vertebrae shrinking along a whip
-  F.part((L) => { let q = add(hip, [-1.4, -0.6]), a = p.tail ?? 230; for (let i = 0; i < 7; i++) { const nq = add(q, dir(a), 2.2); cbone(L, T(q), T(nq), 1.05 - i * 0.09, R, { lo: 1, hi: 4 }); q = nq; a += p.curlT ?? 8; } });
-  // the far legs and the far ribs, behind
+  // the tail: caudal vertebrae shrinking along a thin whip that droops toward its end
+  F.part((L) => { let q = add(hip, [-1.4, -0.6]), a = (p.tail ?? 230) + 16; for (let i = 0; i < 7; i++) { const nq = add(q, dir(a), 2.2); cbone(L, T(q), T(nq), 0.78 - i * 0.07, R, { lo: 1, hi: 4 }); q = nq; a += p.curlT ?? 9; } });
+  // the far legs, behind (the far ribs lie straight behind the near ones, so the dark shows between them)
   F.part((L) => { hind(L, p.hf || [-8, 0], RF, true); fore(L, p.ff || [8, 0], RF, true); });
-  F.part((L) => { for (let i = 0; i < 4; i++) { const t = 0.56 + i * 0.11, top = add(spine(t), [0.6, 0.4]), ln = 7 + Math.sin(((i + 0.5) / 4) * Math.PI) * 2.6; const m = shape(L, taper([[...top, 0.5], [top[0] - 2.4, top[1] + ln * 0.5, 0.5], [top[0] - 1.4, top[1] + ln, 0.4]], 3).map(T), false); model(L, m, RF, { depth: 0.4, lo: 0, hi: 2, blur: 0, amb: 0.3 }); } });
   // the spine: a chain of vertebrae, their spinous processes tall over the withers and leaning forward over the loins;
   // the pelvis's blade; the near ribs, the breastbone
   F.part((L) => {
@@ -876,9 +876,9 @@ function hound(p) {
       const tip = add(add(q, up, ph), u, lean); trace(L, [T(add(q, up, 0.8)), T(tip)], R[t > 0.55 ? 4 : 3]);
     }
     cbone(L, T(add(hip, [2.6, -2.6])), T(add(hip, [-2, 1.6])), 1.6, R, { ka: 1.3, kb: 1, lo: 1, hi: 4 });   // the pelvis: ilium forward, ischium back
-    for (let i = 0; i < 5; i++) {
-      const t = 0.5 + i * 0.105, top = spine(t), ln = 7.4 + Math.sin(((i + 0.5) / 5) * Math.PI) * 2.8;
-      const m = shape(L, taper([[...top, 0.6], [top[0] - 2.6, top[1] + ln * 0.5, 0.55], [top[0] - 1.2, top[1] + ln, 0.45]], 3).map(T), false);
+    for (let i = 0; i < 4; i++) {   // four ribs, a two-pixel gap of dark between each
+      const t = 0.48 + i * 0.145, top = spine(t), ln = 7.4 + Math.sin(((i + 0.5) / 4) * Math.PI) * 2.8;
+      const m = shape(L, taper([[...top, 0.7], [top[0] - 2.6, top[1] + ln * 0.5, 0.62], [top[0] - 1.2, top[1] + ln, 0.5]], 3).map(T), false);
       model(L, m, R, { depth: 0.45, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.32 });
     }
     const st0 = add(spine(0.5), [-1.2, 9.4]), st1 = add(spine(0.94), [-1, 9.8]); trace(L, [T(st0), T(st1)], R[3]);   // the breastbone
@@ -917,9 +917,9 @@ KINDS.bonehound = {
     // a rotary gallop: gathered, pushed off, stretched out, landed (root motion)
     A.walk = { loop: true, frames: [
       kf(4, { hh: 16, sh: 17, arch: 6, hf: [-2, 0], hn: [1, 2], ff: [4, 3], fn: [1, 0], ha: 96, neck: 120, tail: 210 }, { adv: 3 }),
-      kf(4, { hh: 18, sh: 19, arch: 2, hf: [-14, 1], hn: [-12, 0], ff: [9, 4], fn: [7, 6], ha: 96, neck: 118, tail: 222 }, { adv: 4 }),
+      kf(4, { hh: 18, sh: 19, arch: 2, hf: [-5, 0], hn: [-2, 0], ff: [9, 4], fn: [7, 6], ha: 96, neck: 118, tail: 222 }, { adv: 4 }),   // the hind feet planted where they came down
       kf(4, { hh: 20, sh: 20, arch: -1, hf: [-18, 6], hn: [-16, 4], ff: [20, 4], fn: [18, 2], ha: 92, neck: 112, tail: 236, jaw: 1 }, { adv: 4 }),
-      kf(4, { hh: 18, sh: 17, arch: 1, hf: [-10, 5], hn: [-6, 6], ff: [14, 0], fn: [12, 1], ha: 100, neck: 124, tail: 226 }, { adv: 3 }),
+      kf(4, { hh: 18, sh: 17, arch: 1, hf: [-10, 5], hn: [-6, 6], ff: [14, 0], fn: [4, 0], ha: 100, neck: 124, tail: 226 }, { adv: 3 }),   // the near fore down first, under it; the far fore landing ahead
     ] };
     // hackles up, rump high, head low, jaw wide (the tell); then the spring and the snap
     A.leap = { frames: [
