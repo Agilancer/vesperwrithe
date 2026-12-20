@@ -74,9 +74,9 @@ const ROOM = {
     K.ent('warp', 6, 23, { id: r.id });
     K.ent('chest', 48, 15, { item: 'arms', id: r.id });
     K.foe('weaponrack', 58, 23);   // among the real racks, alone: the first
-    K.foe('bonespear', 84, 23).foe('bonespear', 88, 23).foe('squire', 108, 23);
+    K.foe('bonespear', 84, 23).foe('bonespear', 88, 23).foe('squire', 92, 23);
     r.debut = 'weaponrack';
-    r.calm = [[94, 2, 106, 23]];   // under the powder hoist, where he comes down it
+    r.calm = [[94, 2, 106, 23], [107, 2, 118, 23]];   // under the powder hoist, where he comes down it; the door from the range
   },
   // SET PIECE, a hall of two tiers. The Drill Hall: the sanded floor where the garrison drilled, under a stone gallery
   // that runs two thirds of its length on arches (the guardroom's door and the arms gallery's trap open on it); its east
@@ -95,7 +95,7 @@ const ROOM = {
     K.hang('large/wheel_chandelier', 100, 2).hang('large/banner_blue_long', 112, 2);
     K.candles(23, 30, 42); K.candles(48, 6, 44, 84, 114);
     K.foe('axeknight', 70, 23);   // on the timber walk, alone
-    K.foe('squire', 50, 48).foe('squire', 54, 48).foe('squire', 58, 48).foe('bonespear', 24, 48);
+    K.foe('squire', 52, 48).foe('squire', 53.5, 48).foe('squire', 56, 48).foe('bonespear', 24, 48);
     r.debut = 'axeknight';
     r.calm = [[90, 30, 110, 48]];   // where he lands from the range house
   },
@@ -118,35 +118,41 @@ const ROOM = {
     K.hang('large/pennon_row', 110, 2).hang('quiver_bar', 6, 10);
     K.candles(23, 12, 30, 58, 90, 134, 152); K.candles(13, 80, 120);
     K.foe('crossbowman', 164, 18);   // on the butts, alone: the first
-    K.foe('javelineer', 100, 13).foe('javelineer', 128, 13).foe('shieldknight', 112, 23).foe('shieldknight', 80, 23);
+    K.foe('javelineer', 128, 13).foe('javelineer', 134, 13).foe('javelineer', 140, 13).foe('shieldknight', 112, 23).foe('shieldknight', 80, 23).foe('weaponrack', 122, 23);   // (the store's spearman and rack among them)
     r.debut = 'crossbowman';
-    r.calm = [[96, 2, 110, 13]];   // where he lands on the gallery from the harness room
+    r.calm = [[88, 2, 122, 13], [24, 2, 54, 23]];   // where he lands on the gallery from the harness room; the forge's trap and the firing step
   },
-  // SET PIECE. The Forge: two storeys stacked, not one volume. The charcoal loft over the smithy's vault (the range's
-  // trap comes down into it, its stair goes back up), the stairwell at the east end where the gantry crosses to the
-  // font's door, and under the vault the smithy itself: the great hearth, the drop hammer, the anvils and the quench,
-  // the drill hall's door west, a wall of cold light east. Furnace walkers keep the hearths, the first of them. The
-  // first time he comes, the fires are out and the dark comes up out of the cinders: kindle the forge.
+  // SET PIECE. The Forge: a low smithy and a tall hearth hall, not the drill hall again. West, the charcoal loft (one
+  // flight up its back wall to the range's trap) over the smithy's vault: the stove, the drop hammer, the anvils, the
+  // drill hall's door. East, the hearth hall open to the roof: the great hearth under its hood, the charging gantry
+  // crossing high to the font's door, and one long flight down from the loft's end onto the hearth's dais. Furnace
+  // walkers keep the fires, the first of them. The first time he comes, the fires are out and the dark comes up out of
+  // the cinders: kindle the forge.
   armoury_4c(r, K) {
     A(K, 'forge_floor', 'sooty_rafters', 'sooty_brick', OAK); K.air(1, 2, 118, 47);
-    K.solid(1, 23, 80, 27).solid(106, 23, 118, 24);   // the loft floor, the smithy's vault under it; the font's landing
-    stair(r, 48, 23, 81, 104, (c, d) => d < 0 && c === 80, { flights: [2, 3], keep: [[113, 42, 118, 47]] });
-    K.plat(81, 105, 23, 'ingots');   // the gantry over the stairwell
-    hatchUp(r, K, 30, 23, 8, 76, { flights: [2, 3] });
-    K.wall('sooty_brick', 0, 0, 119, 49, 0.7).wall('forge_banded', 1, 28, 80, 48, 0.62).band('cask_vault', 1, 80, 22, { dim: 0.48 }).band('forge_row', 1, 80, 47, { dim: 0.42 }).band('chain_pulleys', 81, 118, 47, { dim: 0.45 });
-    K.prop('large/forge_hearth', 40, 48).prop('large/drop_hammer', 62, 48).prop('large/anvil_pair', 20, 48).prop('large/quench_trough', 74, 48).prop('bgobj/ingotgantry', 96, 22, { dim: 0.3 })
-      .prop('charcoal_heap', 10, 23).prop('charcoal_heap', 50, 23).prop('forge_bellows', 66, 23).prop('ingot_stack', 100, 48).prop('slack_tub', 30, 48).prop('extras/ex_soot_licks', 40, 38).prop('extras/ex_spark_fan', 20, 48)
+    K.solid(1, 23, 70, 27).solid(106, 23, 118, 24);   // the charcoal loft over the smithy's vault; the font's landing
+    K.air(29, 0, 34, 1).up(12, 22, 21);   // one flight up the loft's back wall to the range's trap
+    // the hearth hall, open to the roof: the charging gantry from the loft's end to the font's door; one long flight
+    // down from the loft's end onto the hearth's dais (a slab over the floor, so its foot stands over a drop), and a
+    // short one from the dais down to the floor
+    K.down(71, 23, 20).plat(72, 105, 23, 'ingots').plat(91, 98, 43, 'platedeck').down(99, 43, 5);
+    K.wall('sooty_brick', 0, 0, 119, 49, 0.7).wall('forge_banded', 1, 28, 70, 48, 0.62).band('cask_vault', 1, 70, 22, { dim: 0.48 }).band('forge_row', 1, 70, 47, { dim: 0.42 }).band('chain_pulleys', 71, 118, 47, { dim: 0.45 });
+    K.prop('large/forge_hearth', 112, 48).prop('bgobj/forgehood', 112, 39, { dim: 0.2 }).prop('large/drop_hammer', 60, 48).prop('large/anvil_pair', 20, 48).prop('large/stove_cauldron', 38, 48)
+      .prop('large/quench_trough', 82, 48).prop('bgobj/bellows', 105, 48, { dim: 0.3 }).prop('bgobj/ingotgantry', 88, 22, { dim: 0.3 })
+      .prop('charcoal_heap', 6, 23).prop('charcoal_heap', 50, 23).prop('forge_bellows', 64, 23).prop('ingot_stack', 94, 48).prop('slack_tub', 30, 48).prop('extras/ex_soot_licks', 40, 38).prop('extras/ex_spark_fan', 20, 48)
       .prop('extras/ex_cracked_flag', 52, 48).prop('tongs_rack', 8, 44).prop('file_rack', 56, 18);
-    K.hang('large/hung_brazier', 96, 2);
-    K.candles(23, 16, 70, 110); K.candles(48, 6, 86);
-    K.ent('chest', 112, 48, { item: 'gold', id: r.id });
-    K.ent('brazier', 14, 48, { kindle: true }).ent('brazier', 70, 48, { kindle: true }).ent('brazier', 60, 23, { kindle: true });
-    K.foe('furnace', 46, 48);   // at the hearth, alone: the first
-    K.foe('squire', 12, 23).foe('squire', 16, 23).foe('bonespear', 92, 48);
+    K.hang('large/hung_brazier', 84, 2).hang('large/rafter_gear', 104, 2);
+    K.candles(23, 40, 66, 110); K.candles(48, 6, 76);
+    K.ent('chest', 103, 48, { item: 'gold', id: r.id });
+    K.ent('brazier', 14, 48, { kindle: true }).ent('brazier', 68, 48, { kindle: true }).ent('brazier', 60, 23, { kindle: true });
+    K.foe('furnace', 44, 48);   // at the smithy's stove, alone: the first
+    K.foe('squire', 44, 23).foe('squire', 46, 23).foe('bonespear', 88, 48);
     r.debut = 'furnace';
+    r.calm = [[54, 14, 66, 23]];   // a breath by the loft's brazier
     r.scen = { type: 'kindle', title: 'THE COLD FORGE', text: 'THE FORGE IS COLD, AND THE DARK COMES UP OUT OF THE CINDERS. KINDLE EVERY BRAZIER.', note: 'KINDLE THE BRAZIERS', won: 'THE FORGE BURNS AGAIN',
       pool: ['squire', 'bonespear', 'squire'], max: 3, every: 120 };
   },
+
   // The Winding House: the great windlass that wound the hoist, its counterweight hung under the vault, a raised
   // winding floor round the drum. The trap up from the butts; west the hoist shaft, east the postern. A halberdier on
   // the winding floor, the first of them.
@@ -157,19 +163,21 @@ const ROOM = {
     K.prop('bgobj/jibhoist', 28.5, 21, { dim: 0.2 }).prop('rope_coil', 10, 23).prop('extras/ex_crane_cresset', 8, 17).prop('extras/ex_oak_corbel', 35, 14);
     K.hang('large/weight_rig', 12, 2);
     K.candles(23, 22, 36);
-    K.foe('halberdier', 28, 21);
+    K.foe('halberdier', 18, 23);
+    r.calm = [[29, 2, 38, 23]];   // the door from the postern
     r.debut = 'halberdier';
   },
   // The Bowyer's Store: a wrong turn that pays, and the way to the postern. Bows and bolts in their racks, the bolt
-  // cart, the stair up to the postern's trap.
+  // cart, one long flight up along the racks to the postern's trap.
   armoury_45(r, K) {
     A(K, 'plank_floor', 'joists_boards', 'oak_strap', OAK); K.air(1, 2, 38, 22).solid(36, 2, 38, 6);
-    bayStair(K);
+    K.air(29, 0, 34, 1).up(14, 22, 21);   // one long flight up along the racks to the hatch: its floor ends at the end wall
     K.wall('oak_strap', 0, 0, 39, 24, 0.7).band('bow_racks', 1, 38, 23, { dim: 0.45 });
     K.prop('bolt_crates', 15, 23).prop('practice_bows', 12, 18).prop('arrowhead_rack', 6, 18).prop('quiver_bar', 14, 9, { at: 'top' }).prop('extras/ex_lamp_oil_stain', 30, 23);
     K.candles(23, 4);
     K.ent('chest', 8, 23, { item: 'gold', id: r.id });
-    K.foe('javelineer', 37, 23).foe('weaponrack', 11, 23);
+    K.foe('weaponrack', 25, 23);
+    r.calm = [[1, 2, 9, 23], [18, 2, 38, 23]];   // the door from the range, the hatch from the postern and the flight under it
   },
   // The Postern: two storeys over the gate to the Menagerie (a chasm only the Briar Grapple crosses). A tall pier
   // stands off the east wall; between them a smooth chimney goes up to the gatekeeper's loft over the pier's head, the
@@ -194,13 +202,14 @@ const ROOM = {
     A(K, 'iron_deck', 'iron_jack_arch', 'ashlar_blue'); K.air(1, 2, 38, 72);
     K.solid(1, 48, 7, 49).solid(32, 48, 38, 49).plat(8, 31, 48, 'platedeck');   // the landings at the middle doors; the hoist cage's deck between them
     K.solid(1, 23, 7, 24).solid(32, 23, 38, 24);   // the top landings
-    stair(r, 73, 48, 2, 31, (c, d) => d < 0 && c === 7, { flights: [2, 3], keep: [[33, 67, 38, 72]] });
-    K.solid(1, 69, 8, 72);   // the first landing a pier of masonry to the floor: nothing runs on under the foot flight
-    stair(r, 48, 23, 8, 17, (c, d) => d < 0 && c === 7, { flights: [4, 3], nmin: 5, nmax: 8 });
-    stair(r, 48, 23, 22, 31, (c, d) => d > 0 && c === 32, { flights: [4, 3], nmin: 5, nmax: 8 });
+    // up from the winding house's door: a flight onto the footing (a pier of masonry to the floor, so nothing runs on
+    // under the flight), back east to a landing, west to the armour hall's door; from the hoist deck, a flight west to
+    // a landing and one back east to the gallery across the shaft's head, between the two top doors
+    K.solid(1, 62, 9, 72).down(10, 62, 11).up(10, 61, 7).plat(17, 19, 55, 'platedeck').down(10, 48, 7);
+    K.down(17, 36, 12).plat(13, 16, 36, 'platedeck').up(17, 35, 13).plat(8, 31, 23, 'platedeck');
     K.wall('ashlar_blue', 0, 0, 39, 74, 0.7).band('chain_pulleys', 1, 38, 72, { dim: 0.42 }).band('hoarding_gallery', 1, 38, 47, { dim: 0.45 }).band('slit_curtain', 1, 38, 22, { dim: 0.48 });
-    K.prop('bgobj/siegetower', 19.5, 48, { dim: 0.15 }).prop('large/gallows_bell', 26, 73).prop('rope_coil', 8, 73).prop('extras/ex_crane_cresset', 35, 41).prop('extras/ex_crane_cresset', 4, 16);
-    K.candles(73, 4, 16); K.candles(48, 3, 36); K.candles(23, 3, 36);
+    K.prop('bgobj/siegetower', 19.5, 48, { dim: 0.15 }).prop('large/gallows_bell', 26, 73).prop('rope_coil', 33, 73).prop('extras/ex_crane_cresset', 35, 41).prop('extras/ex_crane_cresset', 4, 16);
+    K.candles(73, 22, 31); K.candles(48, 3, 36); K.candles(23, 3, 36);
     K.foe('emberskull', 20, 60).foe('emberskull', 12, 30).foe('halberdier', 4, 48).foe('halberdier', 35, 23);
     r.debut = 'emberskull';
     r.calm = [[24, 66, 38, 73]];
@@ -261,7 +270,8 @@ const ROOM = {
     trap(r, 17);
     K.wall('shield_frieze', 0, 0, 39, 24, 0.7).band('knight_frieze', 1, 38, 23, { dim: 0.45 });
     K.prop('large/hoist_rig', 19.5, 7, { at: 'top', dim: 0.1 }).prop('greek_fire', 12, 23).prop('greek_fire', 28, 23).prop('extras/ex_forge_torch', 4, 18).prop('extras/ex_forge_torch', 35, 18);
-    K.foe('bonesabre', 26, 23);
+    K.foe('bonesabre', 18, 23);
+    r.calm = [[23, 2, 38, 23]];   // the door from the armour hall
   },
   // The calm before the lords. The Muster Hall: two storeys, the company's standards on their dais, the founder on
   // his horse in marble; the grand stair up to the landing before the dread door, the font beside it. West on the floor,
@@ -269,8 +279,9 @@ const ROOM = {
   armoury_4e(r, K) {
     A(K, 'slate_checker', 'groin_vault', 'shield_frieze'); K.air(1, 2, 78, 47);
     K.solid(1, 23, 34, 24);
-    stair(r, 48, 23, 35, 72, (c, d) => d < 0 && c === 34, { flights: [2, 3], keep: [[73, 42, 78, 47]] });
-    K.solid(36, 38, 41, 47);   // the pier under the first landing: the hall's floor ends at it, so the stair is walked up, never under
+    // the stair to the lords' door: west onto a pier (the hall's floor ends at it, so the flight is walked up, never
+    // under), east to a landing, west to the upper floor
+    K.solid(36, 38, 41, 47).down(42, 38, 10).up(42, 37, 4).plat(46, 49, 34, 'platedeck').down(35, 23, 11);
     // the warp room's end of the hall, under the upper floor: dropped into off the pier, or by a trap in the upper floor
     // whose own stair climbs back to it (a flight west to a landing, a flight east to the trap's lip)
     K.air(25, 24, 32, 24).air(27, 23, 32, 23).plat(27, 32, 23, 'platedeck').down(18, 37, 11).plat(15, 17, 37, 'platedeck').up(18, 36, 10).plat(28, 32, 27, LIP);
@@ -328,7 +339,7 @@ const cut = (a, b) => { ROOMS[a].links = ROOMS[a].links.filter((l) => l.to !== b
 // hall, hoarding), the harness room's trap down onto the range (the short way home with the Wall Kick), and the powder
 // hoist (a room of its own over the arms gallery): fallen down from the castellans' passage, climbed only by the kick.
 export function planArmoury({ relink, join }) {
-  relink('armoury_43', 'armoury_4c', { hx: 30 });
+  relink('armoury_43', 'armoury_4c', { hx: 29 });
   drop('armoury_43', 'armoury_42');
   join('armoury_42', 57, 3, 'armoury_4c', 58, 3);
   join('armoury_44', 61, 0, 'armoury_47', 62, 0);
@@ -337,5 +348,5 @@ export function planArmoury({ relink, join }) {
   const h = room('armoury_hoist', 56, 0, 'room');
   link(h, 56, 0, ROOMS.armoury_4d, 56, -1); link(h, 56, 0, ROOMS.armoury_4b, 56, 1); drop('armoury_hoist', 'armoury_4d'); drop('armoury_hoist', 'armoury_4b');
   cut('armoury_41', 'armoury_42');   // the guardroom's one way on is up: the drill hall is reached from the gallery over it
-  relink('armoury_41', 'armoury_4b', { hx: 23 }); relink('armoury_45', 'armoury_47', { hx: 23 });   // the guardroom's and the store's hatches over their stairs' east bays
+  relink('armoury_41', 'armoury_4b', { hx: 23 }); relink('armoury_45', 'armoury_47', { hx: 29 });   // the guardroom's and the store's hatches over their stairs' east bays
 }
