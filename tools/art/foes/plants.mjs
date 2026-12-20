@@ -311,7 +311,7 @@ function drawShroom(F, p) {
   const S = (u, v) => turn([lerp(base[0], neck[0], v) + u, lerp(base[1], neck[1], v)], [lerp(base[0], neck[0], v), lerp(base[1], neck[1], v)], lean * 0.9);   // a point of the stalk: u across it, v up it
   // the legs: two bulbous feet with rootlets
   const legf = (sd, far) => (L) => {
-    const ft0 = W ? W[far ? 'far' : 'near'] : [sd * 3.4, 0], ft = [ft0[0] + (W ? sd * 1.2 : 0), -ft0[1]], hip = [sd * 2.0, -15 + drop + wilt * 3];
+    const ft0 = W ? W[far ? 'far' : 'near'] : [sd * 3.4, 0], ft = [ft0[0], -ft0[1]], hip = [sd * 2.0, -15 + drop + wilt * 3];
     const m = shape(L, taper([[...hip, 3.0], [(hip[0] + ft[0]) / 2 + sd * 0.5, (hip[1] + ft[1]) / 2 - 0.5, 2.4], [ft[0], ft[1] - 2.2, 3.4]]).map(T), false);
     model(L, m, St, { lo: far ? 1 : 2, hi: far ? 2 : 4, depth: 0.7, blur: 1, rim: 1, floor: ft[1] > -0.5 ? floor : undefined, ao: [3, 0.4] });
     for (const dx of [-2.6, -0.6, 1.6, 3.2]) { const r = R0p(T([ft[0] + dx, ft[1] - 0.6])); L.px(r[0], r[1] + 1, St[far ? 0 : 1]); if (dx > 0) L.px(r[0] + 1, r[1] + 1, St[far ? 0 : 2]); }
