@@ -5,6 +5,7 @@ import {mothWing,tickShell} from './_seedpods.mjs';
 // Atlas foe_insects; behaviour in src/foes/insects.js. Painter space: x forward, y down, the floor on y = 0.
 import { C, clamp, lerp, hash, bayer, INK, add, sub, mid, unit, perp, dv, along, vlen, ball, tube, plate, sheetShade, dot, line, smear, veilAt, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV, GORE } from '../palette.mjs';
+import { model, shape, taper, trace, stamp, despeckle, meet } from './_craft.mjs';
 
 const VOID = C('#0e0814'), BONE = P.silk, RED = GORE.blood;
 // a body frame: c the centre, tilt in degrees (+ the front up). B(x, y): x along the body (forward), y across it (up)
@@ -328,33 +329,91 @@ tick.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the carrion grub
-// a pale fat grub that inches along and spits bile; left alone it spins a cocoon and a blowfly comes out of it.
-// Pose: inch (the hump travelling along it, 0..1), rear (the front raised), gape, coc (cocooned, 0..1), split (the
-// cocoon tearing), dead
-function drawGrub(F, p) {
-  const R = P.grub;
-  if (p.coc) { F.part((L, T) => { ball(L, T([0, -9]), 8 + (p.coc - 1) * 2, 9, P.silk, { bias: 0.05, pat: (x, y, u, v) => (Math.abs(((u * 3 + v * 1.5) % 0.6)) < 0.12 ? -1 : 0) }); for (let i = 0; i < 3; i++) line(L, T([-6 + i * 5, -18]), T([-7 + i * 6, -22]), P.silk[1]); if (p.split) { line(L, T([-1, -16]), T([1, -10 + p.split * 4]), VOID, 2); if (p.split > 0.5) ball(L, T([0, -14]), 3, 3, P.fly, { bias: 0.1 }); } }); return; }
-  if (p.dead) { F.part((L, T) => { tube(L, [T([-11, -2]), T([0, -3]), T([10, -2])], [4, 6, 4.4], R, { bias: -0.1, pat: (s, u) => ((u | 0) % 4 === 0 ? -1 : 0) }); }); return; }
-  F.part((L, T) => {
-    const pts = [], ws = [], n = 7;
-    for (let i = 0; i <= n; i++) { const t = i / n, x = -12 + t * 22, hump = Math.max(0, Math.sin((t - (p.inch || 0)) * Math.PI * 2)) * 3, front = t > 0.7 ? (t - 0.7) / 0.3 * (p.rear || 0) * 10 : 0; pts.push(T([x, -3.6 - hump - front])); ws.push(4 + Math.sin(t * Math.PI) * 4.4); }
-    tube(L, pts, ws, R, { bias: 0.06, pat: (s, u) => ((u | 0) % 4 === 0 ? -1 : s > 0.6 ? 1 : 0) });
-    const h = pts[n], g = p.gape || 0; ball(L, h, 3.4, 3.2, P.grub.slice(1), { bias: 0.08 }); L.rect(Math.round(h[0]) + 1, Math.round(h[1]) + 1, 3, 1 + Math.round(g * 2), g > 0.3 ? VOID : R[1]); if (g > 0.3) L.px(Math.round(h[0]) + 3, Math.round(h[1]) + 1, P.bile[4]);
-    for (let i = 1; i < 4; i++) { const q = pts[n - i]; L.px(Math.round(q[0]), Math.round(q[1]) + 3, R[1]); }
-  });
+// A blowfly's maggot grown fat on the cellar's dead: pale, a little translucent, the dark gut showing along its back;
+// eleven ringed segments that bunch and stretch as a wave of crawling runs from its tail to its head; a blunt rear
+// face with two dark spiracles (they look back at you like eyes) and a pointed head with black mouth-hooks. It rears its
+// front end to spit; left alone it spins itself into silk, and the blowfly comes out. Drawn with the craft (_craft.mjs):
+// an outline round a spine of eleven nodes, modelled, then the creases, the gut and the hooks laid along that spine.
+// Pose: inch (the crawl's wave, 0..1 from tail to head), rear (the front raised), gape (the hooks spread), coc (wrapped
+// in silk, 0..1.1), split (the cocoon tearing), dead (curled), writhe
+function grubSpine(p) {
+  const n = 11, inch = p.inch || 0, rr = p.rear || 0, dead = p.dead || 0, nodes = [];
+  let x = -12;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, wv = Math.exp(-Math.pow(((t - inch + 1.5) % 1) - 0.5, 2) * 40);   // the crawl's wave: segments there bunch and swell
+    const hw = (t < 0.1 ? 3.2 + t * 8 : t < 0.55 ? 4 : 4 - (t - 0.55) * 5.6) * (1 + wv * 0.14);
+    nodes.push([x, -hw, hw, wv]); x += 2.1 * (1 - wv * 0.32);
+  }
+  // the front lifts about the node at 55%: the reared head
+  const piv = Math.round(n * 0.45), ang = (rr * 82) * Math.PI / 180;
+  for (let i = piv + 1; i <= n; i++) { const k = (i - piv) / (n - piv), a = ang * (0.4 + 0.6 * k), q = nodes[i], c = nodes[piv], dx = q[0] - c[0], dy = q[1] - c[1]; q[0] = c[0] + dx * Math.cos(a) + dy * Math.sin(a); q[1] = c[1] - dx * Math.sin(a) + dy * Math.cos(a); }
+  // dead: curled into a C, the head tucked in toward the tail
+  if (dead) for (let i = 0; i <= n; i++) { const t = i / n, a = (-0.62 + t * 1.5) * Math.PI, r0 = 6.4; nodes[i][0] = lerp(nodes[i][0], -Math.cos(a) * r0 * 1.15, dead); nodes[i][1] = lerp(nodes[i][1], -r0 - 3.2 + Math.sin(a) * r0 * 0.95 * -1 + 0.2, dead); }
+  return nodes;
 }
+function drawGrub(F, p) {
+  const R = P.grub, T = (q) => F.P(q), floor = Math.round(F.P([0, -0.5])[1]);
+  const body = (L, dim = 0) => {
+    const N = grubSpine(p), m = shape(L, taper(N.map((q) => [q[0], q[1], q[2]]), 3).map(T), false);
+    const res = model(L, m, R, { floor, depth: 0.75, lo: 2 - dim, hi: 4 - dim, gamma: 0.9, rim: 1, rimW: 1.1, blur: 1, ao: [4, 0.5] });
+    // the gut, dark through the pale skin along the back, from the tail to the middle
+    trace(L, N.slice(1, 8).map((q) => T([q[0], q[1] - q[2] * 0.25])), R[2], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1.2 });
+    // the creases between the segments, across the body, a lit ridge on the front side of each
+    for (let i = 1; i < N.length - 1; i++) {
+      const a = N[i - 1], b = N[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, q = N[i], hw = q[2];
+      if (i % 2 && q[3] < 0.5) continue;   // a crease every other node, and every node where the wave bunches them
+      const top = [q[0] - nx * hw, q[1] - ny * hw], low = [q[0] - nx * hw * 0.1, q[1] - ny * hw * 0.1];
+      trace(L, [T(top), T(low)], R[2 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.6 });
+      const rt = [top[0] + dx / l, top[1] + dy / l], rl = [low[0] + dx / l, low[1] + dy / l];
+      trace(L, [T(rt), T(rl)], R[5 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.9 && L.get(x, y) !== R[2 - dim] });
+    }
+    // the rear face: two dark spiracles ringed in light; the head: black mouth-hooks that spread when it gapes
+    const r0 = N[0], h = N[N.length - 1], hb = N[N.length - 2], ux = h[0] - hb[0], uy = h[1] - hb[1], ul = Math.hypot(ux, uy) || 1;
+    stamp(L, ['ll', 'kk', 'kk'], { l: R[4 - dim], k: R[0] }, T([r0[0] + 0.6, r0[1] - 0.6]), [0, 1], { only: (x, y) => m.a(x, y) });
+    const tip = T([h[0] + ux / ul * 0.6, h[1] + uy / ul * 0.6]), g = p.gape || 0;
+    const hooks = g > 0.5 ? ['k.k', '.k.', 'k.k'] : g > 0.2 ? ['kk.', '.kk', 'k..'] : ['kk', '.k'];
+    stamp(L, hooks, { k: R[0] }, tip, [0, 1]);
+    if (g > 0.5) L.px(Math.round(tip[0]) + 1, Math.round(tip[1]), P.bile[4]);
+    despeckle(L, { keep: (c) => c === R[0] });
+    return m;
+  };
+  if (p.coc) {
+    // the cocoon: silk wound round and round, lumpy where the body is, tied to the floor by threads; it splits at the top
+    const S = P.silk, k = Math.min(1, p.coc);
+    if (k < 1) F.part((L) => body(L, 1));
+    F.part((L) => {
+      const w = 8.4 + (p.coc - 1) * 3, h = 9.5 + (p.coc - 1) * 2;
+      // an egg of silk standing on its end, lumpy where the body inside pushes it, wound round with strands
+      const m = shape(L, [[w * 0.86, -0.2], [w * 1.04, -h * 0.7], [w * 0.86, -h * 1.34], [w * 0.36, -h * 1.84], [-w * 0.3, -h * 1.9], [-w * 0.86, -h * 1.5], [-w * 1.02, -h * 0.8], [-w * 0.9, -0.2]].map(T));
+      const wrap = k < 1 ? shape(L, [[-w * 2, 2], [w * 2, 2], [w * 2, -h * 2.2 * k], [-w * 2, -h * 2.2 * k]].map(T), false) : null;
+      const mm = wrap ? meet(m, wrap) : m, res = model(L, mm, S, { floor, depth: 0.9, lo: 1, hi: 3, gamma: 1.2, rim: 0, blur: 1, ao: [4, 0.4] });
+      for (let i = -3; i <= 4; i++) trace(L, [T([-w * 1.1, -h * 0.3 + i * 4.2]), T([w * 1.1, -h * 0.3 + i * 4.2 - 5])], S[1], { only: (x, y) => mm.a(x, y) && res.f.d(x, y) > 1.1 && ((x * 3 + y * 5) % 11) > 2 });   // the windings, broken where they pass under each other
+      const h0 = h * 1.9;
+      if (p.split) { const a = R0w(T([0, -h0])), len = Math.round(2 + p.split * 6), wd = p.split > 0.5 ? 2 : 1; for (let j = 0; j < len; j++) for (let i = 0; i < wd; i++) if (mm.a(a[0] + i, a[1] + j)) L.px(a[0] + i, a[1] + j, P.fly[0]); for (let j = 1; j < len; j++) { if (mm.a(a[0] - 1, a[1] + j)) L.px(a[0] - 1, a[1] + j, S[3]); } }   // the seam tears open down the crown
+      despeckle(L);
+    });
+    if (p.split > 0.5) F.part((L) => {   // the blowfly's head comes up through it: bristled black-green, a great red eye
+      const q = R0w(T([0.5, -16 - (p.split - 0.5) * 6]));
+      stamp(L, ['.k..k.', '.kkkk.', 'kggggk', 'grreeg', 'grrrrg', '.kggk.'], { k: P.fly[0], g: P.fly[2], r: GORE.blood[2], e: GORE.blood[4] }, q, [3, 3]);
+    });
+    F.part((L) => { for (const s of [-1, 1]) trace(L, [T([s * 7.5, -3]), T([s * 12, -0.5])], P.silk[1]); trace(L, [T([-1, -18.5]), T([-3, -24])], P.silk[1]); trace(L, [T([2, -18]), T([4, -23])], P.silk[1]); });
+    return;
+  }
+  F.part((L) => body(L, 0));
+}
+const R0w = (q) => [Math.round(q[0]), Math.round(q[1])];
 const grub = { size: [60, 60, 30, 48], base: { inch: 0, rear: 0, gape: 0 }, draw: (F, p) => drawGrub(F, p) };
 grub.anims = {
-  idle: { loop: true, frames: [[12, { inch: 0.1 }], [12, { inch: 0.15, gape: 0.3 }]] },
+  idle: { loop: true, frames: [[12, { inch: 0.1 }], [12, { inch: 0.3, rear: 0.08, gape: 0.3 }]] },
   walk: { loop: true, frames: cycle(6, 5, (t) => ({ inch: t })), speed: 0.3 },
-  // it rears its front end, the mouth opens and a gob of bile comes out
-  attack: { loop: false, hit: 3, frames: [[6, { rear: 0.4, gape: 0.3 }], [6, { rear: 0.8, gape: 0.6 }], [4, { rear: 1, gape: 1 }], [4, { rear: 0.6, gape: 1 }], [8, { rear: 0.2, gape: 0.2 }]] },
-  spin: { loop: false, frames: [[8, { rear: 0.6 }], [8, { coc: 0.6 }], [8, { coc: 0.8 }], [8, { coc: 1 }]] },
+  // it draws its front back and up, the hooks spread, and a gob of bile comes out
+  attack: { loop: false, hit: 3, frames: [[6, { rear: 0.35, gape: 0.3, inch: 0.7 }], [6, { rear: 0.8, gape: 0.6, inch: 0.8 }], [4, { rear: 1, gape: 1, inch: 0.85 }], [4, { rear: 0.6, gape: 1, inch: 0.95 }], [8, { rear: 0.2, gape: 0.2, inch: 0.1 }]] },
+  spin: { loop: false, frames: [[8, { rear: 0.6, gape: 0.6 }], [8, { coc: 0.4 }], [8, { coc: 0.75 }], [8, { coc: 1 }]] },
   cocoon: { loop: true, frames: [[20, { coc: 1 }], [20, { coc: 1.04 }]] },
   hatch: { loop: false, frames: [[6, { coc: 1.08 }], [6, { coc: 1, split: 0.3 }], [6, { coc: 1.04, split: 0.6 }], [8, { coc: 1, split: 1 }]] },
-  hurt: { loop: false, frames: [[3, { rear: 0.6, gape: 1, inch: 0.4 }], [6, {}]] },
+  hurt: { loop: false, frames: [[3, { rear: 0.5, gape: 1, inch: 0.4 }], [6, { rear: -0.1, inch: 0.6 }]] },
   hurtC: { loop: false, frames: [[3, { coc: 1.1 }], [5, { coc: 1 }]] },
-  death: { loop: false, frames: [[24, { dead: 1 }], ...fadeOut({ dead: 1 })] },
+  death: { loop: false, frames: [[24, { dead: 1, gape: 1 }], ...fadeOut({ dead: 1, gape: 1 })] },
 };
 
 // ------------------------------------------------------------------------------------------------ the blowfly
@@ -450,8 +509,12 @@ function bakeShots(atlas, meta, preview) {
   bakeShot(atlas, meta, preview, 'silk', 1, 8, (L, i, T) => { const c = T([0, 0]); L.rect(Math.round(c[0]), Math.round(c[1]) - 4, 1, 8, P.silk[2]); }, { outline: false });
 }
 
+// the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
+// specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
+export const CRAFTED = ['grub'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'i_');
+  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
   bakeShots(atlas, meta, preview);
   bake.preview = preview;
   return { atlas, meta };

@@ -1082,3 +1082,85 @@ the base timelines before and after shows 6,016 changed entries out of
 6,113. The 474 technique clips also passed the staged facing, contact and
 withdrawal tests (1,896 cases). Check room-specific clearance and sliding
 during playtesting as well, especially on stairs.
+
+## The beasts, oozes and haunted things, set 1 · Cellar Slime, Carrion Grub, Shambling Cap, Walking Candelabrum, Chattering Skull, Ink Blot, Quicksilver, Acid Jelly, Bubbling Ooze · 20 December 2026
+
+With every knight and humanoid redone, the foes left on the first pass's primitives are the beasts, oozes and animated
+things (`ball()` ellipses, `tube()` thick lines, `plate()` rectangles in `_wild.mjs` and `_dead.mjs`). A triage of all
+331 kinds beside Straker at 1x and 2x, ranked by need and by how early and how often he meets them on the castle route
+after the Cloister, put these nine first: the Undercroft's two staples (`slime` from undercroft_k, `grub` from
+undercroft_k) and `shroom` (undercroft_s), the Royal Chapel's `candelabrum` (chapel_16) and `chatterskull` (chapel_18,
+in twelve of its rooms), the Long Library's `inkblot` (stacks_1s, ten rooms) and the Laboratory's `quicksilver`
+(lab_2c, eleven rooms), `acidjelly` (lab_2d) and `bubbler` (lab_2o). The next on the list: the Skull Pillar, the Vault
+Spider, the Rot Carpet, the Flying Folio, the Eagle Lectern, the Longcase Clock and the Armoire, the Spark Coil, then
+the Ossuary's Barrow Centipede (game-composed from link shots: its links are the art), Ribcage Cur, Gazing Ooze,
+Bloated Head and Vertebral Wyrm, the Aqueduct's Lamprey Thing and Storm Eel, the Armoury's Furnace Walker, Bombard and
+Bolt Turret, and the Foundry's Ember Bat.
+
+`tools/art/foes/_craft.mjs` is the kit: `spline()` (Catmull-Rom through control points), `shape()` (an outline into a
+mask), `taper()` (a limb or stalk round an open spine with its half-widths), `inflate()` (the outline blown up like a
+skin: a membrane solution of the mask, so any outline gets a dome with no ridge or facets; a form standing on the floor
+is cut by it, not rounded under), `model()` (that form lit by the one light in hard bands of one ramp, with a lit rim,
+floor occlusion, a `tone` hook for gel glow and the like, and `fn` per pixel), `stamp()` (hand-pixelled grids set on
+points of the body), `trace()`, `turn()`, and the forge's `despeckle`, `rim`, `sculpt`. The oozes live in
+`tools/art/foes/_ooze.mjs`; the others replace their old painters in place (`insects.mjs`, `plants.mjs`, `mimics.mjs`,
+`heads.mjs`). Clips, frame counts, durations, hit frames, boxes, events and release points are unchanged.
+
+- Cellar Slime: a drop of green gel slumped toward what it means to eat, the crown ahead of its middle and lagging the
+  squash, a dense dark heart low at the back, a band of light let through along its foot, bubbles, beady eyes high on
+  the front that narrow on the tell, a mouth only when it opens; the three split sizes keep the face and lose detail.
+- Carrion Grub: a blowfly's maggot on a spine of eleven nodes: pale and a little translucent with the gut dark along
+  its back, ringed segments that bunch as the crawl's wave runs tail to head, a blunt rear with two spiracles, black
+  mouth-hooks; it rears to spit, curls into a C to die, spins an upright egg of silk and the blowfly's head (a red
+  eye) comes up through the torn seam.
+- Shambling Cap: a fly agaric as tall as his chest: a blood-red cap with raised pale warts and gills under the brim,
+  a fibrous stalk with a torn ring, the face in the stalk, root-arms, two bulbous legs with rootlets; the cap rides a
+  beat behind the stalk.
+- Walking Candelabrum: black wrought iron on three cast claws under a bell foot, a turned stem with a brass knop cast
+  as a grotesque whose eyes take the light, S-scrolled arms to drip pans. It stalks one claw at a time: each planted
+  claw is drawn 3 px further back every frame (the clip's `adv`), so nothing slides; the flames trail the lean.
+- Chattering Skull: a man's skull at his size, turned three-quarters: the vault and a separate lower jaw (hinged under
+  the cheekbone, with its own teeth) are outlines turned by the tilt; the sockets with their grave light, the nasal hole
+  and the upper teeth are stamps set on points of the skull.
+- Ink Blot: a glossy black pool rearing into a hooded drop whose tip sweeps back like a pen's flick; three pale slits;
+  it reads by a moon rim down the lit side and a hard window on the hood.
+- Quicksilver: a heavy bead of mercury that does not wet the flags (its foot pulled in under its girth), shaded as a
+  mirror: the vault dark over its crown, a bright line of the far wall across it, the floor under it, a white window;
+  beads shed in the rush.
+- Acid Jelly: a bell with lappets brightening toward the rim, three acid gonads seen through the crown, two frilled
+  oral arms that bead acid on the tell, five lit tendrils that trail the pulse a beat behind.
+- Bubbling Ooze: a squat heap of suds, kept darker than the hero, its skin crowded with ring bubbles that ride up it,
+  a crater raised on its crown that swells the bubble.
+
+What this pass learned:
+
+- Shading a custom outline from its chamfer distance gives octagonal facets and a ridge down the middle; a membrane
+  height field (the mask solved as a skin under steady push, then its square root) gives a clean dome for any outline.
+  Soften the tone field before cutting it into bands, or the band edges break into specks.
+- The finishing passes are made for the first pass's primitives. `_polish.mjs` spreads a hand-set top tone into a
+  glare, and the relief engrave (`_relief.mjs`) stripes every flat run; a crafted kind keeps the speck clean-up only
+  (`_polish = { lift: 0, glint: false, spread: false }`) and opts out of the engrave with `_relief = false` (the flag is
+  read and taken off the meta by `finishSheet`).
+- In the `_dead.mjs` packs (heads, mimics, bones) frame names come from one counter for the whole pack: a repainted
+  kind must take exactly as many names as its old painter did or every later kind's names shift. `NAMES` in
+  `heads.mjs` and `mimics.mjs` pins the count (24 and 19) and throws if the new painter needs more. In `bones.mjs`
+  every kind's tag is `bon`, so there the count may not grow at all.
+- A skull at his true size is a dozen pixels: drawn in profile it is a lump; turned three-quarters with two sockets,
+  the nasal hole and a row of teeth it reads at 1x.
+- An object that walks (the candelabrum) needs a gait planned against its root motion, foot by foot, before any metal
+  is drawn.
+
+```sh
+node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom
+```
+
+The check covers 80 clips, 270 timeline entries and 1425 unchanged frame keys. `check_enemy_techniques` reports 158
+fighters and 474 sequences; `check_foe_nav` on the walking kinds reports the same three failures as the base
+(chatterskull gap and plat, slime plat, quicksilver drop and plat: behaviour, not art); the roster of the five families
+reports 0 bad and no console errors; live shots in undercroft_k, chapel_16, stacks_1s and lab_2c (desktop and phone)
+report no console errors.
+
+Reviews: the critics' rounds for this set are run by the lead after this commit (pending at the time of writing).
+Known open items: the Bubbling Ooze still reads partly as stone; the Shambling Cap's face is small under the brim at 1x;
+the Candelabrum's fall leaves its legs at odd angles; the Chattering Skull's jaw is mostly hidden when shut. The Skull
+Pillar was triaged in but left for the next set (its pack's shared `bon` tag).
