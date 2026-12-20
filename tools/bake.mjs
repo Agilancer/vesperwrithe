@@ -24,6 +24,7 @@ import '../src/phobos.js';   // the City State of Phobos: its hand-made gate roo
 import { paintGate } from './art/phobos/gate.mjs';
 import { phobosSkies } from './art/phobos/sky.mjs';
 import { bakeTitle } from './art/title.mjs';
+import { waved } from './art/cloth.mjs';
 
 const out = 'assets';
 fs.mkdirSync(`${out}/sprites`, { recursive: true }); fs.mkdirSync(`${out}/rooms`, { recursive: true }); fs.mkdirSync(`${out}/sky`, { recursive: true });
@@ -59,11 +60,18 @@ const layers = (id, painted) => {
     for (const [k, im] of Object.entries(p.layers)) { o[k] = `${id}_${n}_${k}`; pools.add(o[k], im, { ox: 0, oy: 0 }); }
     r.pools.push(o); });
   for (const k of ['back', 'tiles', 'front']) { r.layers[k] = []; for (let x = 0; x < painted[k].w; x += STRIP) { const w = Math.min(STRIP, painted[k].w - x), im = painted[k].crop(x, 0, w, painted[k].h); const f = `rooms/${id}_${k}_${x / STRIP}.png`; if (!im.bounds()) { fs.rmSync(`${out}/${f}`, { force: true }); r.layers[k].push(null); continue; } im.save(`${out}/${f}`); r.layers[k].push(f); } }
-  data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h);
+  // the cloth of its flags out of doors, cut out to wave (tools/art/cloth.mjs, src/flags.js): side by side in one picture,
+  // rooms[id].cloth = { src, list: [[layer, x, y, w, h, u: where it starts in the picture]] }
+  if (painted.cloth && painted.cloth.length) {
+    const cl = painted.cloth, strip = new Img(cl.reduce((s, c) => s + c.img.w + 1, 0), Math.max(...cl.map((c) => c.img.h))), list = []; let u = 0;
+    for (const c of cl) { for (let y = 0; y < c.img.h; y++) for (let x = 0; x < c.img.w; x++) strip.d[y * strip.w + u + x] = c.img.d[y * c.img.w + x]; list.push([c.layer, c.x, c.y, c.img.w, c.img.h, u]); u += c.img.w + 1; }
+    strip.save(`${out}/rooms/${id}_cloth.png`); r.cloth = { src: `rooms/${id}_cloth.png`, list };
+  } else fs.rmSync(`${out}/rooms/${id}_cloth.png`, { force: true });
+  data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h, painted.cloth && painted.cloth.length ? `(${painted.cloth.length} flags in the wind)` : '');
 };
 layers('road', paintRoad(ROOMS.road));
 layers('hall', paintHall(ROOMS.hall));
-layers('phobos_gate', paintGate(ROOMS.phobos_gate));   // the Gate of Phobos, seen from outside
+layers('phobos_gate', waved(() => paintGate(ROOMS.phobos_gate)));   // the Gate of Phobos, seen from outside (its flags' cloth cut out to wave)
 // (the pools atlas is written once every room is painted, below)
 // the library, and the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])
 if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
@@ -72,7 +80,7 @@ if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
 }
 
 // Bellmourn, where the journey starts (src/town.js, tools/art/bellmourn.mjs)
-const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) layers(id, town.paintTown(ROOMS[id]));
+const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) layers(id, waved(() => town.paintTown(ROOMS[id])));   // (the cloth of its flags out of doors cut out to wave)
 
 saveAtlas('pools', pools);
 

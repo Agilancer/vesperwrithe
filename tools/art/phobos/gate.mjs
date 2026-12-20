@@ -9,6 +9,7 @@ import { idx, dressed, coursed, earth, rock, deadTree, chain, tuft, bellDevice, 
 import { GATE } from '../../../src/phobos.js';
 import { banner, slit, windowAt } from './house.mjs';
 import { LOOK } from './looks.mjs';
+import { CLOTH } from '../cloth.mjs';
 
 const TILE = 16, T = (R, t) => idx(R, t);
 // One of the two great leaves of the gate, swung back in the morning and folded flat against the tunnel's far wall:
@@ -199,13 +200,15 @@ export function paintGate(room) {
       tiles.rect(x,yy,96,6,w[1]).rect(x,yy,96,4,w[3]).hline(x,x+95,yy,w[5]);
       for (let u of [x+3,x+25,x+64,x+90]) tiles.rect(u,yy,4,6,iron[2]).rect(u+1,yy+1,2,2,iron[4]);
     }
-    // A torn levy pennant, caught under the right-hand cleat.
+    // A torn levy pennant, caught under the right-hand cleat (its cloth waves in the game: tools/art/cloth.mjs).
     const red = AR.crimson;
+    if (!CLOTH.bare) {
     tiles.poly([[433,y+2],[455,y+2],[453,y+21],[450,y+19],[447,y+27],[443,y+24],[437,y+29]],red[1]);
     tiles.poly([[435,y+3],[448,y+3],[442,y+20],[438,y+25]],red[3]);
     tiles.poly([[449,y+3],[454,y+3],[451,y+18],[448,y+20]],red[2]);
     tiles.line(436,y+5,439,y+22,b[4]).line(439,y+6,451,y+6,b[5]);
     tiles.rect(442,y+11,5,5,b[4]).rect(443,y+10,3,2,b[5]).rect(441,y+16,7,1,b[5]);
+    }
     for (const u of [386,446]) {
       const v=F-16;
       for (const [a,d] of [[13,0],[0,13],[9,9],[-9,9]]) {

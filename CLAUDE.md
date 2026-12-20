@@ -110,6 +110,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `node tools/outfit_sheets.mjs <out dir>`, try one with `?coat=<armour id>&boots=<boots id>`. The **Outfit** page of the
   book shows another owned scarf, coat or pair of boots in place of the worn one (its look alone: `save.outfit`,
   `shownId()`), and keeps the air quiet if asked (`outfit.fx`).
+- **Flags out of doors wave** (`src/flags.js`; indoors they hang still): a flag piece of an area library needs a line in
+  its `SPECS` (which pixels are cloth: fly, hang or string); a painter that bakes a flag or banner out of doors into a room
+  or a tileset picture leaves its cloth out while `CLOTH.bare` is set (`tools/art/cloth.mjs`), and the bake cuts it out.
+  Film them with `node tools/flag_sheets.mjs <out dir> all` (or room ids; `pieces` for every library piece).
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`): first visit and one in fifteen after; doors lock red, a notice says what

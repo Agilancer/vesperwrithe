@@ -1,5 +1,6 @@
 import {alternate} from './bosses/selection.js';
 import { animateRoom, animateSurfaces } from './atmosphere.js';
+import { WAVE } from './flags.js';
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
 import { armScenario, updateScenario, drawScenario } from './scenario.js';
@@ -338,6 +339,7 @@ function titleLoop(now) {
 }
 async function boot() {
   resize(); initTouch(); document.body.classList.add('title'); loadDoors();
+  WAVE.on = true;   // flags out of doors wave in the game (src/flags.js; a room painted only to be looked at keeps them baked)
   // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
   music('title');   // waits for the first touch or key (unlock) and starts with it

@@ -3,6 +3,7 @@
 import {Img,rng,hash,clamp,fbm} from './px.mjs';
 import {ENV as E, PHOBOS as P} from './palette.mjs';
 import {BK,IR,ST,GR,ASH,OL,MO,LF,RT,EA,CHAR,GROT,LICH,HEATH,OLV,BONE,THATCH,BIR,ROPE,EMB,branch,knot} from './woods_kit.mjs';
+import {CLOTH,clothItem} from './cloth.mjs';
 const {sin,cos,round:rd,abs,max,min,floor}=Math;
 const B=E.bronze,M=E.marble,H=E.hall,W=E.wood,V=E.verdigris,red=E.carpet;
 const ink=E.deep[0];
@@ -37,6 +38,7 @@ function ivy(im,x,y,len,sd,C=LICH){
 function pennant(im,x,y,w,h,sd,blue=false){
  const C=blue?[ink,E.water[1],E.water[2],E.water[3],E.ice[3]]:red;
  im.rect(x-5,y-3,w+10,3,BK[0]).rect(x-4,y-3,w+8,1,B[3]);
+ if(CLOTH.bare)return;   // its bar stays; the cloth waves in the game (tools/art/cloth.mjs, src/flags.js)
  for(let i=0;i<w;i++){
   let n=h-abs(i-w/2)*1.1-floor(hash(i>>1,sd)*6)-(i===4||i===w-6?12:0);
   for(let j=0;j<n;j++){
@@ -430,7 +432,7 @@ function details(it,sd,st){
  
 }
 export function finish(a,area){
- const st=Number(area)||0;
+ const st=Number(area)||0,later=[];
  for(let it of a.items){
   const {img:im,name:k}=it,{w,h}=im;
   if(/^(watch|lostWatch|riverWatch|lastWatch|barrowWatch|wayHalo|belfry|cross|reliquary|foxden)$/.test(k))continue;
@@ -505,6 +507,9 @@ export function finish(a,area){
      if(y<h-1&&im.a(x,y)&&hash(x>>2,2,sd)>.39)im.px(x,y,/eN[fg]|[pn][fg]/.test(k)?ASH[4]:MO[5])
     }
   }
-  details(it,sd,st)
+  // dressed twice, with its pennants' cloth and without, so the cloth can be cut out to wave (tools/art/cloth.mjs)
+  const bare=Img.from(it.img);CLOTH.bare=true;try{details({...it,img:bare},sd,st)}finally{CLOTH.bare=false}
+  details(it,sd,st);later.push(...clothItem(it,bare))
  }
+ for(const [k,img,m] of later)a.add(k,img,m)
 }

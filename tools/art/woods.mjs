@@ -1,4 +1,5 @@
 import { relics, underwood, finish } from './woods_relics.mjs';
+import { wavedAll } from './cloth.mjs';
 // The Gallowswood (src/woods.js), painted. The trek has six stretches and each has its own ground, trees and set pieces:
 //   tiles_woods     the ground of every stretch (earth fills, a lip and slopes and boughs per stretch: frames named
 //                   with the stretch's suffix a..g), what breaks the ground up, boulders, fallen trunks, planks
@@ -357,7 +358,7 @@ export function bakeWoods() {
     finish(a, id);
     out[id] = { atlas: a, meta: { lazy: true, outdoor: !cave, fog: hex(cave ? EA[0] : E.sky[1]), lit: hex(cave ? FLAME[3] : MN[2]), feats: 0, hangs: 0 } };
   }
-  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); addAll(a, { ...f(), ...relics(n) }); finish(a, n); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }
+  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); wavedAll(a, () => ({ ...f(), ...relics(n) })); finish(a, n); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }   // (the relics' pennants cut out to wave: tools/art/cloth.mjs)
   return out;
 }
 
