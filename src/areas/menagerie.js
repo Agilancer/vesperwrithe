@@ -323,18 +323,17 @@ const ROOM = {
     r.debut = 'harpy';
   },
   // The Aviary Hall: the great domed cage behind its netting, the bird baths and nest boxes; the stair up to the dome's
-  // trap. West the bear pit's gallery, east the flight cage. A wyvernling loose in the hall, the first of them.
+  // trap. West the bear pit's gallery, east the flight cage. Nothing kept in it: its wyvernling has flown up into the dome.
   menagerie_5h(r, K) {
     M(K, 'mn_floor_midden', 'mn_ceil_aviary_dome', 'mn_wall_aviary_net'); K.air(1, 2, 38, 22);
     hatchUp(r, K, 17, 23, 6, 34, { flights: [2, 3] });
     K.wall('mn_wall_aviary_net', 0, 0, 39, 24, 0.7).band('par_aviary_hall', 1, 38, 23, { dim: 0.45 });
     K.prop('bgobj/mnb_aviary_dome', 20, 23, { dim: 0.28 }).prop('sf_bird_bath', 10, 23).prop('sf_nest_boxes', 30, 23).prop('extras/ex_feathers', 26, 23);
     K.candles(23, 4, 36);
-    K.foe('wyvernling', 20, 10);
-    r.debut = 'wyvernling';
   },
   // The Aviary Dome: under the netted dome, the perches and the swinging cages, a perch beam over the floor with the
-  // bird-keeper's purse; the trap down to the hall. The first time, a ward burns on the keepers' lamps: put them out.
+  // bird-keeper's purse; the trap down to the hall. A wyvernling loose under the dome, the first of them, far from the
+  // trap and the door. The first time, a ward burns on the keepers' lamps: put them out.
   menagerie_5l(r, K) {
     M(K, 'mn_floor_midden', 'mn_ceil_aviary_dome', 'mn_wall_aviary_net'); K.air(1, 2, 78, 22);
     K.plat(20, 27, 17, 'mnp_perch_beam');
@@ -345,7 +344,9 @@ const ROOM = {
     K.hang('sc_bird_cage', 12, 2).hang('sc_bird_cage', 52, 2).hang('sc_bird_cage', 66, 2);
     K.candles(23, 6, 32, 48, 72); K.candles(17, 22);
     K.ent('chest', 25, 17, { item: 'gold', id: r.id });
-    K.foe('moth', 30, 12).foe('crow', 40, 23).foe('moth', 18, 10);
+    K.foe('wyvernling', 30, 10);
+    r.debut = 'wyvernling';
+    K.foe('moth', 8, 12).foe('moth', 14, 6).foe('crow', 6, 23).foe('crow', 40, 23).foe('moth', 18, 10);
     r.calm = [[50, 2, 70, 23]];   // the trap up from the hall
     r.scen = { type: 'snuff', title: "THE KEEPERS' LAMPS", text: "A WARD BURNS ON THE KEEPERS' LAMPS. PUT OUT EVERY ONE.", zone: [24, 2, 50, 23],
       pool: ['moth', 'crow', 'moth'], points: [P(8, 23), P(36, 12), P(44, 23), P(72, 23)], max: 3, every: 110 };
