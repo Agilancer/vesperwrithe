@@ -1577,5 +1577,16 @@ eight are in their packs' `CRAFTED` lists (no polish lift, no relief engrave).
   plate seams, a round head with horn tufts, a facial disc and two lamp eyes (the tell flares them), wings of separate
   plates fanned from the wrist and flexing against the stroke (`wv`), a tail and iron talons thrown forward for the stoop.
 
-Known open items: the cloud jelly and the owl die in the air (fliers); the dust devil's attack frames are the old count;
-the bell's legs are short beside its body.
+Round 1 (the critics' list): the owl's head is a facial disc a step lighter, ringed dark, with two round lamps (dark
+pupils) and the beak between them; its belly is a step lighter with rows of dark chevrons; raised, its wings are a step
+darker than the body; it has a brass winding key; and it dies by falling: `owlFall` in `src/foes/constructs.js` holds
+the tumble (frame 1) while it drops under gravity and lands it into frame 2, where it lies on its back on the floor (the
+clip's durations unchanged; a dying owl is harmless). The bell has two raised bands (lip and waist, lit top, dark lower
+edge) and its eye is an 8 px slit cut in the waist band, one row of fire showing; the green is gone; its legs fold up
+under the lip at the top of a hop. The pendulum walker's feet plant at the same place in its stride (every step 8 px), the
+swinging foot passes 3 px up with its knee bent on frames 2 and 6, and the case dips a pixel on each plant. The
+mandrake's canvas is 120 wide so its fallen crown lies whole. The cloud jelly beats: frame 1 clenched narrow and tall
+with its threads bunched at the root, the tips a frame behind; frame 3 relaxed wide and flat.
+
+Known open items: the cloud jelly dies in the air; the dust devil's attack frames are the old count; foe_constructs is
+2047 px wide (one more column of frames and it must be re-packed).
