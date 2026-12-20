@@ -60,9 +60,12 @@ const patterns={
  magesrise:['Hex mirror','Seal inversion','Ward lattice','ranged','seal',jade,
   a=>{a.side(-1,32,3.4,0,'stop');a.side(1,32,3.4,8,'stop')},
   a=>{a.rise(0,10,4);a.drop(-71,0,4);a.drop(71,20,4)}],
- road:['Spade brace','Gravesoil','Passing bell','front','flingDig',bone,
-  a=>a.lob(0,0),
-  a=>{a.rise(-36,0,3.6);a.rise(45,24,3.6)}],
+ // The Sexton stands his spade in the road before his shins and leans on it: a blow on the ground rings off the blade.
+ // Both volleys come down where Straker stood and a stride beyond it: the answer is to close in on him and cut leaping.
+ // They strike for his whole attack: 26 at the road's depth, 11 of the 95 a hero of that depth has, through armour 15.
+ road:['Spade brace','Gravesoil','Passing bell','ground','brace',['#2b1814','#653c22','#b3824a','#9ae8d4'],
+  a=>{a.lob(0,0);a.lob(34,9)},
+  a=>{a.rise(0,0,3.6);a.rise(45,24,3.6)},1],
  rookeries:['Feather shroud','Downburst','Carrion dive','air','flock',violet,
   a=>{a.drop(-48,0,4,'swing');a.drop(48,14,4,'swing')},
   a=>{a.aim(-.1,4.6,0,'coil');a.aim(.15,4.6,17,'coil')}],
@@ -218,6 +221,7 @@ function canStart(e,F){
  if(e.area==='keep')return !e.endT&&e.st==='fight'&&e.hz.every(h=>h.fall||['walk','idle','hurt'].includes(h.st))||e.ph>0&&neutral.test(e.anim);
  if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
  if(e.area==='hall')return /^idle2?$/.test(e.anim)&&!e.harmless&&!e.soul;
+ if(e.area==='road')return e.state==='idle'&&!e.harmless&&!(e.braceCd>0)&&abs(F.dx(e))>72;
  return neutral.test(e.anim)&&!e.harmless
 }
 export function respond(e,F,rect){
@@ -306,7 +310,7 @@ const dies={
  hall:'.121.........1221/1...1.......134431/1...12222222344443/1...13333333444432/1...1.......134421/.121.........1221',
  lab:'13/131..223/..12134431/...12333331/...12324431/..12133321/131..122/13',
  magesrise:'.....32/...134431/..231..132/.23.122.132/13.13441.231/.23.122.132/..231..132/...123331/.....21',
- road:'......21/.....2332/11111234431/2333333444321/11111233321/.....2221/......21',
+ road:'...1221/.123332/12334421/233343321/.1233221/..1221',
  rookeries:'11...113/.13..231/1133321./.2234431/..1123344321/..1322221/.21..1',
  stacks:'11/134211...1/.1234432132/..1244444321/....1233322221/.....111',
  tanners:'..12321/..12121/.2333332/..23432/..24442/..23332/.1222221/...121',
@@ -387,7 +391,7 @@ const trails={
  hall:(g,C,x,y,t,i)=>{const d=t<4?4:t<8?3:2;line(g,C[1],x-d,y+1,x+d,y+1);line(g,C[t<6?3:2],x-d,y,x+d-1,y)},   // the clapper's wake: a hard bronze streak, tapering
  lab:(g,C,x,y,t,i)=>ring(g,C,x+sin(i+t*.4)*3,y-t,t,i,i%3+1),
  magesrise:(g,C,x,y,t,i)=>mote(g,C,x,y-sin(i)*t,t,i),
- road:(g,C,x,y,t,i)=>drop(g,C,x,y+t*.3,t,i),
+ road:(g,C,x,y,t,i)=>shard(g,C,x+sin(i)*t*.3,y+t*.45,t,i),
  rookeries:feather,
  stacks:(g,C,x,y,t,i)=>{
   x+=cos(i+t*.4)*t*.5;y-=t*.42;
