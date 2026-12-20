@@ -677,66 +677,6 @@ export const STAIR_PLANS = {
     ["vix7s3",9,"11,22,8,1,19,4,3,;21,14,12,-1,9,0,,",3,"fallback: 11,21/8 (2 flights, 28 of 28 tried, none walks)"]],
   "ossuary_3w": [
     ["gl7uda",8,"87,22,8,1,95,4,3,;97,14,12,-1,85,0,,",3,"fallback: 87,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "oubliette_8l": [
-    ["361car",2,null,3],
-    ["1dp08xv",2,null,0],
-    ["16jmelc",2,null,0],
-    ["361car",2,null,0],
-    ["1jc8kb1",2,"17,48,7,1,24,3,2,;25,41,10,-1,15,3,2,;14,31,8,1,22,0,,",0,"fallback: 17,47/7 (3 flights, 8 of 8 tried, none walks)"],
-    ["1sp0048",0,null,0],
-    ["1sp0048",0,null,0],
-    ["1sp0048",1,null,0],
-    ["azvj28",0,null,0],
-    ["azvj28",0,null,0],
-    ["azvj28",1,null,0],
-    ["15oitr7",0,null,0],
-    ["15oitr7",0,null,0],
-    ["15oitr7",1,null,0],
-    ["1sp0048",0,null,0],
-    ["1sp0048",0,null,0],
-    ["1sp0048",1,null,0],
-    ["1rs36l6",0,null,0],
-    ["1rs36l6",1,"!17,73,7,1,24,4,3,;26,66,9,-1,17,4,3,;15,57,9,1,24,0,,",0,"fallback: 17,72/7 (3 flights, 3 of 3 tried, none walks)"],
-    ["1wxfvuw",14,"15,23,11,1,26,0,,",0]],
-  "oubliette_8m": [
-    ["stibbx",28,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "oubliette_8n": [
-    ["20c4an",43,null,3],
-    ["seyoli",45,null,0],
-    ["1h0oh9q",45,null,0],
-    ["3kjq95",42,null,0],
-    ["seyoli",45,null,0],
-    ["vvose4",45,"!24,48,8,-1,16,5,4,;13,40,9,1,22,5,4,;25,31,8,-1,17,0,,",0,"fallback: 24,47\\8 (3 flights, 53 of 53 tried, none walks)"],
-    ["1uft25s",25,null,0],
-    ["1uft25s",25,null,0],
-    ["1uft25s",2,"24,73,8,-1,16,4,3,;14,65,9,1,23,4,3,;25,56,8,-1,17,0,,",0],
-    ["17qi3wy",0,null,0]],
-  "oubliette_8o": [
-    ["xbw4h0",27,"22,23,8,1,30,3,2,;31,15,13,-1,18,0,,",2]],
-  "oubliette_8p": [
-    ["m9z0yq",23,null,3],
-    ["1qpu0p6",36,null,0],
-    ["133g8at",30,null,0],
-    ["m9z0yq",23,null,0],
-    ["gl2788",23,"23,48,7,-1,16,4,3,;14,41,9,1,23,4,3,;25,32,9,-1,16,0,,",0,"fallback: 23,47\\7 (3 flights, 30 of 30 tried, none walks)"],
-    ["gaalw4",2,null,0],
-    ["gaalw4",2,null,0],
-    ["gaalw4",0,"22,73,6,-1,16,4,3,;14,67,9,1,23,4,3,;25,58,10,-1,15,0,,",0],
-    ["oz9se1",9,"14,23,9,1,23,0,,",0]],
-  "oubliette_8r": [
-    ["ko1frs",28,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "oubliette_8u": [
-    ["nx8bsr",28,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "oubliette_8v": [
-    ["16bpd1a",28,"18,23,8,-1,10,4,3,;8,15,13,1,21,0,,",3,"fallback: 18,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
-  "oubliette_8x": [
-    ["620q6m",28,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "oubliette_8y": [
-    ["1xkluv9",28,"98,23,8,-1,90,4,3,;88,15,13,1,101,0,,",3,"fallback: 98,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
-  "oubliette_8z": [
-    ["uk9jlp",28,"19,23,8,-1,11,5,4,;8,15,13,1,21,0,,",3,"fallback: 19,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
-  "oubliette_90": [
-    ["1wiso0c",14,"22,23,8,1,30,3,2,;31,15,13,-1,18,0,,",2]],
   "ramparts_7x": [
     ["v3b7ep",28,"58,23,8,-1,50,4,3,;48,15,13,1,61,0,,",3,"fallback: 58,22\\8 (2 flights, 32 of 32 tried, none walks)"],
     ["6kfwko",28,"19,23,8,-1,11,5,4,;8,15,13,1,21,0,,",0,"fallback: 19,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
