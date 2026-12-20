@@ -306,7 +306,7 @@ const ROOM = {
       .prop('sf_bromeliad_log', 15, 23).prop('extras/ex_joint_moss', 20, 23);
     K.hang('sc_fern_basket', 24, 2);
     K.candles(23, 4, 36);
-    K.foe('cat', 19, 23);   // under the stair's low landing, alone: the first, nine tiles and more from either door and the stair's foot
+    K.foe('cat', 7, 23);   // in the ferns under the west rock, alone: the first (east door 4.7 s; the gaoled c2 door is late, 3 s)
     K.foe('creeper', 26, 2).foe('shroom', 27, 23);   // east of the stair, clear of the hatch's way down
     r.debut = 'cat';
     r.calm = [[1, 2, 38, 23]];   // nothing else stands in the grotto
