@@ -89,7 +89,7 @@ function wardChannel() {
 }
 
 // 19. crystal-and-slate gravel (64): a bed of flat slate flakes lapping each other the way water left them (all dipping the same
-// way), lit on their upper edges and east ends, with a few crushed crystal shards lying flat among them, in a dark grit
+// way), lit on their upper edges and east ends, with a few crushed crystal shards half sunk among them, in a dark grit
 function crystalGravel() {
   const S = 64, im = mkI(S, DP, 1.1), F = field(57, S, 3, 3), taken = new Uint8Array(S * S);
   const WEDGE = ['.a|ba|cc', 'a.|ab|cc', '.a.|bba|ccc', '..a|bba|cc.'];                                  // grit: small wedges, lit up and east, shadowed under
@@ -102,8 +102,10 @@ function crystalGravel() {
     for (let i = 0; i < w; i++) { const sh = dip ? -Math.round(i / (w - 1)) : 0, end = i === 0 || i === w - 1;
       for (let j = end ? 1 : 0; j < h; j++) { let t = b; if (j === 0) t += 1.3; else if (j === h - 1 && h > 2) t -= 0.7; if (i >= w - 2) t += 0.6; T(im, x0 + i, y0 + j + sh + dip, IR, t); taken[wrap(y0 + j + sh + dip, S) * S + wrap(x0 + i, S)] = 1; }
       T(im, x0 + i, y0 + h + sh + dip, DP, 0); taken[wrap(y0 + h + sh + dip, S) * S + wrap(x0 + i, S)] = 1; } }
-  // crushed crystal: four shards lying nearly flat, one in each quarter
-  for (const [x, y, ang, R, b] of [[12, 9, 1.25, IC, 2.4], [44, 22, -1.3, GV, 1.6], [30, 40, 1.35, GB, 2], [54, 52, -1.2, IC, 2.6]]) prism(im, x, y, 6, 3, ang, R, b, { tip: 0.8 });
+  // crushed crystal: four shards half sunk among the flakes, canted up out of the grit (a dark west facet, the face, a lit east facet and ridge: a shard,
+  // never a flat dash), the grit's shadow at each root; one in each quarter, the violet one the dimmest
+  for (const [x, y, ang, R, b] of [[12, 11, 0.95, IC, 2.2], [44, 24, -0.9, GV, 1.3], [30, 42, 1.0, GB, 1.8], [54, 54, -0.95, IC, 2.4]]) {
+    prism(im, x, y, 5, 4, ang, R, b, { tip: 0.7 }); for (let i = -2; i <= 2; i++) T(im, x + i, y + 1, DP, 0); }
   for (let x = 0; x < S; x++) { T(im, x, 0, IR, 4.2); T(im, x, 1, IR, (x >> 2) % 3 === 1 ? 2.2 : 3); T(im, x, S - 1, IR, 4); }
   return im;
 }

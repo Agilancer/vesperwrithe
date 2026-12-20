@@ -44,7 +44,7 @@ export const stairTower = () => mk(170, 340, (T) => { const cx = 104, yb = 339, 
   K.ablaq(T, 4, yb - 150, cx - r + 4, yb, { ref: yb, seed: 41 }); for (let x = 1; x < cx - r + 4; x++) for (let j = 0; j < 7; j++) T.px(x, yb - 157 + j, at(Mb, 2.6 + (j === 0 ? 1.3 : j === 6 ? -1.2 : 0)));
   for (let y = yb - 150; y < yb; y++) { const k = Math.floor((yb - y) / 9), qw = k & 1 ? 5 : 9; for (let x = 4; x < 4 + qw; x++) T.px(x, y, (yb - y) % 9 === 0 ? Mb[0] : at(Mb, 2.5 + (x === 3 + qw ? 0.5 : 0) + ((yb - y) % 9 === 8 ? 0.8 : 0))); }
   K.damp(T, 4, cx - r + 4, yb, 9, { seed: 2 }); K.streaks(T, 4, cx - r + 4, yb - 150, 14, { seed: 6 });
-  const W = K.wardTower(T, cx, yb, { w, h: 246, cap: 74, storeys: [96, 88], wins: [], door: true, seed: 8, ring: 7, ringW: 9, ringH: 12 });
+  const W = K.wardTower(T, cx, yb, { w, h: 246, cap: 74, storeys: [96, 88], wins: [], door: true, doorHead: 'joggle', seed: 8, ring: 7, ringW: 9, ringH: 12 });   // a joggled flat arch over its door
   for (let i = 0; i < 8; i++) { const th = -1.3 + i * 0.55, c = Math.cos(th), sy = W.levels[0] - 14 - i * 15; if (sy < W.gy + 14 || c < 0.3) continue; if (W.levels.some((l) => sy + 22 > l - 10 && sy - 3 < l)) continue;
     K.slit(T, cx + Math.sin(th) * (r - 5), sy, Math.max(3, Math.round(6 * c)), 15); } });
 
