@@ -177,10 +177,11 @@ B.duellistduke = {
 // one more of the Ward comes to it.
 B.standardbearer = {
   poise: 0.3,
-  free: melee([60, 90], { first: (e, F) => { if (e.cd2 <= 0 && F.seen(e, -20)) { F.face(e); play(e, F, 'rally'); e.cd2 = F.irnd(600, 800); return true; } return false; } }),
+  free: melee([60, 90], { first: (e, F) => { if (!e.noRally && e.cd2 <= 0 && F.seen(e, -20)) { F.face(e); play(e, F, 'rally'); e.cd2 = F.irnd(600, 800); return true; } return false; } }),   // a hunt (src/scenario.js) sets noRally once his colours waver, and noCall throughout
   ev(e, F, v) {
     if (v.plant) { F.sfx('thud'); F.spawnFx('dust', e.x + e.face * 8, e.y); }
-    if (v.call) { for (const o of F.G.enemies) if (!o.dead && !o.dying && Math.abs(o.x - e.x) < 220 && Math.abs(o.y - e.y) < 90) o.rally = 420; F.sfx('ok');
+    if (v.call && !e.noRally) { for (const o of F.G.enemies) if (!o.dead && !o.dying && Math.abs(o.x - e.x) < 220 && Math.abs(o.y - e.y) < 90) o.rally = 420; F.sfx('ok');
+      if (e.noCall) return;
       const G = F.G, x = e.face > 0 ? G.cam.x - 20 : G.cam.x + G.ww + 20, f = floorBelow(F, x, e.y - 30, 90); if (f !== null && x > 20 && x < G.rw - 20) { const m = F.spawn(Math.random() < 0.5 ? 'ironhalberd' : 'ironsword', x, f, { lv: e.lv }); if (m) m.aw = true; } }
   },
 };

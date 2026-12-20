@@ -413,8 +413,8 @@ function hitZombie(z, a, p) {
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2); }
   if (z.hp <= 0) {
     if (z.boss) bossDown(z);
-    z.zone.alive--; G.save.kills++; gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24);
-    { const it = loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }
+    z.zone.alive--; G.save.kills++; if (!z.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (!z.noSpoils && Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (!z.noSpoils && Math.random() < 0.06) drop('vial', z.x, z.y - 24);
+    { const it = !z.noSpoils && loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }   // (a scenario's own leave nothing)
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
     const fall = gore(z, a.id && WEAPONS[a.id].kind === 'crush' ? 'heavy' : a.cls === 'whip' || a.cls === 'throw' ? 'slash' : a.cls === 'shoot' ? 'stab' : a.cls, dir, { crit, hy });   // a mace does not take heads off cleanly: it breaks the whole thing
     if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;

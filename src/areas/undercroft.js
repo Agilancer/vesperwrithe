@@ -134,7 +134,7 @@ const ROOM = {
     K.foe('vaultweaver', 5.5, 14, { opt: { leash: 88 } });   // a second weaver lairs in the dead bay west of the stair-well, and keeps to it
   },
   // The Long Cellar: four bays of vats and tuns with the cooper's loft over the third. It is reached only from below and
-  // left only by the vice at its west end; black tapers burn in it the first time.
+  // left only by the vice at its west end. Quiet: the nests below it are fight enough.
   undercroft_s(r, K) {
     U(K, 'end_grain'); K.air(1, 2, 158, 22); vice(K, 17, 23); trap(r, 57);
     for (const x of [44, 84, 136]) K.solid(x, 2, x + 3, 9);
@@ -146,7 +146,6 @@ const ROOM = {
     K.candles(23, 8, 38, 50, 74, 96, 140); K.candles(14, 106, 122);
     K.ent('chest', 118, 14, { item: 'arms', id: r.id }).ent('chest', 150, 23, { item: 'gold', id: r.id });
     K.foe('rat', 36, 23).foe('rat', 72, 23).foe('rat', 80, 23).foe('duskbat', 94, 2).foe('duskbat', 114, 16).foe('shroom', 142, 23);
-    r.scen = { type: 'snuff', title: 'THE BLACK TAPERS', text: 'A WARD BURNS ON THE CELLAR CANDLES. PUT OUT EVERY ONE.', pool: ['rat', 'duskbat', 'rat'], points: [P(30, 23), P(70, 23), P(110, 23), P(146, 23)], max: 4, every: 100 };
   },
   // The Buttery: the larder over the press room, a dead end worth the climb. Something keeps watch over its shelves.
   undercroft_t(r, K) {

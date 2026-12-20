@@ -268,7 +268,7 @@ const ROOM = {
     K.foe('flitter', 12, 62).foe('flitter', 30, 28).foe('bellhead', 14, 40).foe('squire', 19, 48);
     const bell = (x, y, ref = 'scenery/bell_pull', top = false) => ({ x: x * TILE + 8, y: y * TILE, ref, top }), sq = (x, y) => ({ kind: 'squire', x: x * TILE + 8, y: y * TILE }), fl = (x, y) => ({ kind: 'flitter', x: x * TILE + 8, y: y * TILE });
     r.scen = { type: 'toll', title: 'THE SILENT BELLS', text: 'THE BELLS HAVE STOPPED, AND THE NIGHT COMES IN. RING EVERY ONE BEFORE THE HOUR.', note: 'RING THE BELLS', won: 'THE BELLS ARE RINGING', lateTitle: 'THE HOUR IS STRUCK',
-      bells: [bell(9, 73), bell(20, 48), bell(22, 36), bell(21, 10, 'barbican:scenery/alarm_bell')], time: 6000,   // the foot, the west floor, the flight's landing, the top landing
+      bells: [bell(9, 73), bell(20, 48), bell(22, 36), bell(21, 10, 'barbican:scenery/alarm_bell')], time: 1800,   // the foot, the west floor, the flight's landing, the top landing (a clean run is 1111 ticks)
       pool: ['flitter', 'squire', 'flitter'], points: [P(30, 73), P(12, 73), P(6, 48), P(34, 48), P(4, 23), P(36, 61)], max: 3, every: 120, late: [sq(30, 73), sq(34, 48), fl(12, 62), fl(24, 30)] };
   },
   // The Warden's Stair: the way up to him. Nothing lives here: a broken stair past the mourning statues, the font to the

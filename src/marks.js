@@ -1,117 +1,228 @@
 // Tracking marks: while a scenario runs (src/scenario.js scenMarks), everything he still has to deal with is marked. On
-// screen, a small chevron bobs over it; off screen, an arrow stands at the edge of the view and points at it, its tip
-// held inside the safe margins and its body kept off the HUD, the minimap, the notice and the banner, the phone's stick
-// and keys, and his own feet. Arrows that come close together on one edge merge into one with a count beside it.
-// Two kinds, told apart by colour AND shape: KILL (a foe) a solid red barb; DO (a thing to reach, light, ring, break or
-// keep) a hollow gold point with a dot at its heart (over the thing itself, a gold lozenge). The one that matters
-// most (the hunted man, the warded one, the king that comes last) has a larger arrow, and a second barb over his head,
-// and is never merged into a crowd.
-// Shapes are drawn in code on the HUD canvas, in its own pixels, from the master ramps: the eight ways are each their
-// own raster (a 90-degree point: the cardinals have 45-degree flanks, the diagonals axis-aligned legs), never a turned
-// bitmap. No alpha: the blink is a step up the ramp, four beats in thirty-two. Everything is cached; a frame is a few
-// lookups and blits.
+// screen, a mark stands three pixels over the top of what is painted (a crest, a plume, a bell's crown; two over any bar
+// of its own): a red barb over a foe, a gold lozenge over a thing to do. Off screen, a dart stands at the edge of the view,
+// seated on a small ink tab cut like the notice's pointed end (a deep rim, a rule of its kind's colour), and points at it.
+// Its point is held inside the safe margins and its body off the HUD, the minimap (and ten pixels under it), the notice,
+// the banner, the phone's stick and keys (with a thumb's margin), his body and the prompt over his head; it slides along
+// its edge to a clear place and keeps the edge's way unless the thing really lies off a corner. On a phone the bottom
+// band is the thumbs': an arrow for something below goes to the side edge over the keys. Darts of one kind on one edge
+// within 48 px go up as one with their number inside the tab; gold is set above red. A thing in sight but under the HUD,
+// the notice or a key gets a dart from just outside what covers it. What only keeps coming (in a kind whose goal is
+// something else) is marked only while it is in sight, so the gold of the goal is never buried in red arrows.
+// The one that matters (the hunted man, the warded one, the king that comes last, the thing kept, the place to reach) has
+// a larger dart with a second, smaller one close behind it (the chevron of the mark over it in sight, which is larger,
+// gold-rimmed for a foe, with a chevron over it); it is never merged into a crowd and is set clear first.
+// The shapes are drawn in code on the HUD canvas, in its own pixels, from the master ramps. A dart has ONE sharp point:
+// a cardinal's flanks rise one across for two back (1:2), a diagonal's run 1:3 and 3:1 (the same 53-degree point in clean
+// steps), and its back is notched two deep. KILL is solid red; DO is gold and hollow, its inside ink with a heart on its
+// line (2 x 2 on a diagonal; two along and one across on a cardinal, so it sits on the line).
+// Eight ways, each its own raster, never a turned bitmap. No alpha: the blink is a step up the ramp, four beats in
+// thirty-two. Every raster is cached; a frame is a few lookups and blits.
 import { G, clamp } from './state.js';
 import { canvasOf } from './assets.js';
 import { text, textW } from './font.js';
 import { touchUI, touchActive } from './input.js';
 import { scenMarks } from './scenario.js';
 
-const INK = '#140d1f', MOON = '#fffbe6';
+const INK = '#140d1f', MOON = '#fffbe6', DEEP = ['#0a0814', '#110e20', '#1a1730', '#252342', '#333358', '#45486e'];
 const RAMP = { kill: ['#2a0613', '#4d0a1c', '#7a1124', '#a81d2b', '#d2433a', '#ee7a55'], do: ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868', '#fff6c4'] };
+const GOLD = RAMP.do;
 // the eight ways, clockwise from east (screen y runs down)
 const WAYS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 const wayOf = (dx, dy) => (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
 const NOSAFE = { l: 0, r: 0, t: 0, b: 0 };
+// depth of a dart: a cardinal's from point to back, a diagonal's in steps along x plus steps along y
+const SIZE = { card: 10, diag: 14, mcard: 11, mdiag: 15 };
+const depth = (way, main) => (way & 1 ? (main ? SIZE.mdiag : SIZE.diag) : main ? SIZE.mcard : SIZE.card);
 
-// ---- the shapes. A point at (0, 0) facing one of the eight ways. A cardinal: s is how far behind the point a pixel is,
-// q how far off its line; its flanks are |q| = s (45 degrees), and its back is s = L. A diagonal: a and b are how far
-// back along x and along y; its legs lie on the axes and its back is a + b = L. KILL fills the triangle (a solid barb);
-// DO is the same triangle hollow (its three sides two deep, the dark inside showing; a large one has a dot at its heart), so the two
-// read apart by shape as well as by colour.
-function inside(kind, way, i, j, L) {
-  const [ux, uy] = WAYS[way];
-  if (kind === 'loz') return Math.abs(i) + Math.abs(j + L) <= L;   // a lozenge, its foot at the point
-  if (ux && uy) {
-    const a = -i * ux, b = -j * uy; if (a < 0 || b < 0 || a + b > L) return false;
-    return kind === 'kill' || a < 2 || b < 2 || a + b >= L - 1 || (L >= 10 && a === 3 && b === 3);
-  }
-  const s = -(i * ux + j * uy), q = i * uy - j * ux, aq = Math.abs(q); if (s < 0 || s > L || aq > s) return false;
-  return kind === 'kill' || aq >= s - 1 || s >= L - 1 || (aq === 0 && s >= Math.ceil(L / 2) && s <= L - 3);
+// ---- the shapes, as masks on a grid round the point (0, 0). In a cardinal's own frame s runs back from the point and q
+// across; in a diagonal's, a and b run back along x and along y
+const frameOf = (way, i, j) => { const [ux, uy] = WAYS[way]; return ux && uy ? [-i * ux, -j * uy, true] : [-(i * ux + j * uy), Math.abs(i * uy - j * ux), false]; };
+// a dart facing `way`, D deep, notched two at its back
+function dart(way, D, i, j) {
+  const [a, b, diag] = frameOf(way, i, j);
+  if (diag) { if (a < 0 || b < 0 || 3 * b < a || 3 * a < b) return false; const n = Math.abs(a - b); return a + b <= D - (n === 0 ? 2 : n === 1 ? 1 : 0); }
+  return a >= 0 && b <= a >> 1 && a <= D - Math.max(0, 2 - b);
 }
+// the main's second chevron: a smaller dart close behind the first, its point a pixel behind the first one's notch
+const CHEV = { card: 7, diag: 10 };
+const chevAt = (way, D) => (way & 1 ? Math.ceil((D - 2) / 2) + 1 : D);
+function chev(way, D, i, j) { const [ux, uy] = WAYS[way], o = chevAt(way, D); return dart(way, way & 1 ? CHEV.diag : CHEV.card, i + o * ux, j + o * uy); }
+const chevBack = (way, D) => (way & 1 ? 2 * chevAt(way, D) + CHEV.diag : D + CHEV.card);   // how far back it reaches
+// the tab an edge dart is seated on, cut like the notice slip's pointed end: a point (a right angle) three pixels ahead
+// of the dart's, sides that run straight back along its line, a square back. `back`: how far back it runs
+const TIP = 3;
+const tabH = (way, D) => (way & 1 ? (D >> 1) + 4 : (D >> 1) + 3);   // the half width: three past the dart's widest
+function tab(way, D, back, i, j) {
+  const [a, b, diag] = frameOf(way, i, j), H = tabH(way, D);
+  if (diag) return a >= -TIP && b >= -TIP && Math.abs(a - b) <= H && a + b <= back;
+  return a >= -TIP && b <= a + TIP && b <= H && a <= back;
+}
+// which of its pixels carry the rule of the kind's colour: one in from the rim, along the straight sides
+function rule(way, D, back, i, j) {
+  const [a, b, diag] = frameOf(way, i, j), H = tabH(way, D);
+  if (diag) return Math.abs(a - b) === H - 1 && a > -TIP && b > -TIP && a + b < back;
+  return b === H - 1 && b < a + TIP && a < back;
+}
+// a raster from a mask function over [-R, R]^2: { c, ox, oy } with the point at (ox, oy)
 const memo = new Map();
-// one mark as a small canvas; its point at (ox, oy) of the canvas
-function arrow(kind, way, L, hi) {
-  const key = kind + way + L + hi; let a = memo.get(key); if (a) return a;
-  const [ux, uy] = WAYS[way], R = kind === 'loz' ? L + 1 : L + 2, H = kind === 'loz' ? 2 * L + 2 : R, S = R * 2 + 1, c = canvasOf(S, H * 2 + 1), x = c.getContext('2d'), ramp = RAMP[kind === 'loz' ? 'do' : kind];
-  const on = (i, j) => i >= -R && i <= R && j >= -H && j <= H && inside(kind, way, i, j, L);
-  for (let j = -H; j <= H; j++) for (let i = -R; i <= R; i++) {
-    if (on(i, j)) {
-      // lit from the upper left: the half toward it a tone up, its rim a tone more; the far rim a tone down
-      const edgeUL = !on(i - 1, j) || !on(i, j - 1), edgeDR = !on(i + 1, j) || !on(i, j + 1);
-      let t = (kind === 'loz' ? i + j + L : (i + j) * 0.7 - (ux + uy) * 0.5) < 0 ? 4 : 3; if (edgeUL) t = 5; else if (edgeDR) t = 2;
-      t = Math.min(5, t + hi); x.fillStyle = ramp[t]; x.fillRect(i + R, j + H, 1, 1);
-    } else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) { x.fillStyle = INK; x.fillRect(i + R, j + H, 1, 1); }
+function raster(key, R, paint) {
+  let a = memo.get(key); if (a) return a;
+  if (memo.size > 400) memo.clear();
+  const S = R * 2 + 1, c = canvasOf(S, S), x = c.getContext('2d'); paint(x, R);
+  a = { c, ox: R, oy: R, w: S, h: S }; memo.set(key, a); return a;
+}
+const put = (x, R, col, i, j) => { x.fillStyle = col; x.fillRect(i + R, j + R, 1, 1); };
+// shade a solid shape: lit from the upper left, its rim toward the light a tone up and the far rim a tone down; `half`
+// says which side of its line a pixel lies on (the lit half a tone over the other)
+function shade(x, R, inn, ramp, hi, half) {
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+    if (!inn(i, j)) continue;
+    const ul = !inn(i - 1, j) || !inn(i, j - 1), dr = !inn(i + 1, j) || !inn(i, j + 1);
+    let t = half(i, j) ? 4 : 3; if (ul) t = 5; else if (dr) t = 2;
+    put(x, R, ramp[Math.max(0, Math.min(5, t + hi))], i, j);
   }
-  a = { c, ox: R, oy: H }; memo.set(key, a); return a;
 }
-// the size of an edge arrow and of a mark over a thing
-const EDGE = { card: 6, diag: 8 }, MAIN = { card: 8, diag: 11 }, CHEV = 4;
-const big = (way, main = false) => (WAYS[way][0] && WAYS[way][1] ? (main ? MAIN.diag : EDGE.diag) : main ? MAIN.card : EDGE.card);
-// the mark over a thing on screen: a red barb pointing down at a foe, a gold lozenge over a thing to do
-const over = (k, hi) => (k === 'do' ? arrow('loz', 2, 4, hi) : arrow('kill', 2, CHEV, hi));
-
-// ---- what an arrow keeps out of, in HUD pixels: [x, y, w, h]
-function blocks(safe, extra) {
-  const B = [[0, 0, 4 + safe.l + 216, 3 + safe.t + 38], [G.vw - 4 - safe.r - 55, 0, 55 + 4 + safe.r, 4 + safe.t + 30]];   // the HUD and the spell's slot; the minimap
-  if (touchActive()) { for (const k of Object.keys(touchUI.btn)) { const b = touchUI.btn[k]; B.push([b.x - 6, b.y - 6, b.w + 12, b.h + 12]); } const st = touchUI.stick, r = st.r + 6; B.push([st.restX - r, st.restY - r, r * 2, r * 2]); if (st.on) B.push([st.x - r, st.y - r, r * 2, r * 2]); }
-  for (const e of extra || []) if (e) B.push(e);
-  return B;
+// a hollow shape: its rim one pixel thick, a tone up where it faces the light and a tone down where it faces away, its
+// inside ink. The rim is read from the solid shape, so a pixel is never lit and shaded at once
+function hollow(x, R, inn, ramp, hi) {
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+    if (!inn(i, j)) continue;
+    const l = !inn(i - 1, j), u = !inn(i, j - 1), r = !inn(i + 1, j), d = !inn(i, j + 1);
+    if (!(l || u || r || d)) { put(x, R, INK, i, j); continue; }
+    put(x, R, ramp[Math.min(5, ((l || u) && !(r || d) ? 4 : (r || d) && !(l || u) ? 3 : 4) + hi)], i, j);
+  }
 }
-const hits = (a, B) => B.some((b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1]);
-// the box an edge arrow covers when its point stands at (x, y) facing `way` (its body lies behind the point)
-const body = (x, y, way, main) => { const [ux, uy] = WAYS[way], L = big(way, main), bx = x - ux * (L / 2 + 1), by = y - uy * (L / 2 + 1), h = L + 5; return [bx - h, by - h, h * 2, h * 2]; };
+const grow = (inn, n) => (i, j) => { for (let dj = -n; dj <= n; dj++) for (let di = -n; di <= n; di++) if (inn(i + di, j + dj)) return true; return false; };
+const ring = (inn) => (i, j) => inn(i, j) && (!inn(i - 1, j) || !inn(i + 1, j) || !inn(i, j - 1) || !inn(i, j + 1));
+// the heart of a hollow dart, with ink all round it: on a diagonal 2 x 2 on its line; on a cardinal (an odd width) two
+// along its line and one across, so it sits on the line. [x, y, w, h]
+function heartAt(way, D) {
+  const [ux, uy] = WAYS[way];
+  if (ux && uy) { const h = 4; return [ux > 0 ? -h - 1 : h, uy > 0 ? -h - 1 : h, 2, 2]; }
+  const s0 = (D - 1) >> 1, n = ux > 0 || uy > 0 ? -s0 - 1 : s0;
+  return ux ? [n, 0, 2, 1] : [0, n, 1, 2];
+}
+// an edge arrow: the dart (and the main one's chevron) on its tab, with the count of a merged crowd inside the tab two
+// pixels behind the dart's back
+function edgeArrow(kind, way, main, n, hi) {
+  const D = depth(way, main), [ux, uy] = WAYS[way], diag = !!(ux && uy), cnt = n > 1 ? String(n) : '', cw = cnt ? textW(cnt) : 0;
+  const tail = main ? chevBack(way, D) - D : 0;   // what the chevron adds behind the dart
+  let box = null, back = D + tail + 3;
+  if (cnt) {   // the count's box, its near edge two pixels behind the dart (or the chevron), on the dart's line
+    const g = D + tail + 3;
+    if (!diag) { box = ux > 0 ? [-g - cw + 1, -3, cw, 7] : ux < 0 ? [g, -3, cw, 7] : uy > 0 ? [-(cw >> 1), -g - 6, cw, 7] : [-(cw >> 1), g, cw, 7]; back = g + (ux ? cw : 7) + 2; }
+    else { const h = Math.ceil((D + tail) / 2) + 1; box = [ux > 0 ? -h - cw : h, uy > 0 ? -h - 7 : h, cw, 7]; back = 2 * h + cw + 7 + 2; }
+  }
+  const R = back + 6;
+  return raster('e' + kind + way + (main ? 'm' : '') + cnt + hi, R, (x, R) => {
+    const T = (i, j) => tab(way, D, back, i, j), rim = ring(T), ramp = RAMP[kind];
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (T(i, j)) put(x, R, rim(i, j) ? DEEP[4] : rule(way, D, back, i, j) ? ramp[2] : INK, i, j);
+    const half = (i, j) => (i + j) * 0.7 - (ux + uy) * 0.5 < 0, body = (i, j) => dart(way, D, i, j), ch = (i, j) => main && chev(way, D, i, j);
+    if (kind === 'kill') { shade(x, R, body, ramp, hi, half); shade(x, R, ch, ramp, hi, half); }
+    else { hollow(x, R, body, ramp, hi); shade(x, R, ch, ramp, hi - 1, half); const [hx, hy, hw, hh] = heartAt(way, D); x.fillStyle = ramp[4 + hi]; x.fillRect(hx + R, hy + R, hw, hh); }
+    if (cnt) text(x, cnt, box[0] + R, box[1] + R, MOON, { shadow: null });
+  });
+}
+// the mark over a thing in sight, its point at (0, 0) and its body above: KILL a barb (13 x 7; the main one 17 x 9 with a
+// gold rim), DO a lozenge (9 x 9; the main one 11 x 11); the main ones with a second chevron over them; a 2 px ink halo
+const barbOf = (w, h) => (i, j) => j <= 0 && j > -h && Math.abs(i) <= Math.round((-j * w) / (h - 1));
+function overMark(kind, main, hi) {
+  return raster('o' + kind + (main ? 'm' : '') + hi, 24, (x, R) => {
+    const kill = kind === 'kill', w = kill ? (main ? 8 : 6) : main ? 5 : 4, h = kill ? w + 1 : 2 * w + 1;
+    const body = kill ? barbOf(w, h) : (i, j) => Math.abs(i) + Math.abs(j + w) <= w;
+    const vb = barbOf(w - 2, w - 1), vee = (i, j) => vb(i, j) && !vb(i, j + 2), ch = main ? (i, j) => vee(i, j + h + 1) : () => false;   // a chevron is a barb less itself raised two
+    const all = (i, j) => body(i, j) || ch(i, j), halo = grow(all, 2), ramp = RAMP[kind], half = (i) => i < 0, rim = ring(body);
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (halo(i, j) && !all(i, j)) { x.fillStyle = INK; x.fillRect(i + R, j + R, 1, 1); }
+    shade(x, R, body, ramp, hi, half);
+    if (main && kill) for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (rim(i, j)) { x.fillStyle = GOLD[Math.min(5, (j <= 1 - h || i < 0 ? 4 : 3) + hi)]; x.fillRect(i + R, j + R, 1, 1); }   // the gold rim of the one that matters
+    if (main) shade(x, R, ch, kill ? GOLD : ramp, hi, half);
+  });
+}
 
-// draw the marks on the HUD canvas. extra: more rectangles to keep off (the notice, the banner: src/ui.js knows them)
-export function drawMarks(ctx, extra) {
+// ---- what a mark keeps out of, in HUD pixels: [x, y, w, h]
+const MAP_W = 49, MAP_H = 27;   // the minimap (src/ui.js miniMap: five cells by three)
+function frame(safe, o) {
+  const top = [[0, 0, 4 + safe.l + 214, 3 + safe.t + 38], [G.vw - 4 - safe.r - MAP_W - 2, 0, MAP_W + 6 + safe.r, 4 + safe.t + MAP_H + 10]];   // the HUD and the spell's slot; the minimap and ten pixels under it
+  for (const r of [o.note, o.banner]) if (r) top.push(r);
+  const keys = [];
+  if (touchActive()) {   // a thumb covers more than the key it presses
+    for (const k of Object.keys(touchUI.btn)) { const b = touchUI.btn[k]; keys.push([b.x - 14, b.y - 14, b.w + 28, b.h + 28]); }
+    const st = touchUI.stick, r = st.r + 14; keys.push([st.restX - r, st.restY - r, r * 2, r * 2]); if (st.on) keys.push([st.x - r, st.y - r, r * 2, r * 2]);
+  }
+  return { top, keys };
+}
+const hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+const hits = (a, B) => B.some((b) => b && hit(a, b));
+// the part of a raster that is painted (its canvas is square; the dart fills only a corner of it)
+const painted = new WeakMap();
+function tight(a, x, y) {
+  let t = painted.get(a); if (!t) { const d = a.c.getContext('2d').getImageData(0, 0, a.w, a.h).data; let x0 = a.w, y0 = a.h, x1 = -1, y1 = -1; for (let j = 0; j < a.h; j++) for (let i = 0; i < a.w; i++) if (d[(j * a.w + i) * 4 + 3]) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); } t = [x0 - a.ox, y0 - a.oy, x1 - x0 + 1, y1 - y0 + 1]; painted.set(a, t); }
+  return [x + t[0], y + t[1], t[2], t[3]];
+}
+
+// draw the marks on the HUD canvas. o: { note, banner, prompt } (rectangles src/ui.js knows)
+export function drawMarks(ctx, o = {}) {
   const list = scenMarks(); if (!list || !list.length) return;
-  const v = G.view, safe = G.safe || NOSAFE, k = v.k, cx = Math.round(G.cam.x), cy = Math.round(G.cam.y), p = G.player;
+  const v = G.view, safe = G.safe || NOSAFE, k = v.k, cx = Math.round(G.cam.x), cy = Math.round(G.cam.y), p = G.player, touch = touchActive();
   const X0 = v.wx, Y0 = v.wy, X1 = v.wx + G.ww * k, Y1 = v.wy + G.wh * k, sx = (x) => X0 + (x - cx) * k, sy = (y) => Y0 + (y - cy) * k;
-  const feet = [sx(p.x) - 12, sy(p.y - 58), 24, 62 * k + 4], B = blocks(safe, [...(extra || []), feet]), B0 = blocks(safe).slice(0, 2).concat((extra || []).filter(Boolean));   // B0: the HUD, the minimap, the notice
-  const L = Math.max(X0, safe.l) + 7, R = Math.min(X1, G.vw - safe.r) - 8, T = Math.max(Y0, safe.t) + 7, Bt = Math.min(Y1, G.vh - safe.b) - 8;   // where an arrow's point may stand
-  const hi = (G.tick & 31) < 4 ? 1 : 0, bob = (G.tick >> 4) & 1, groups = [];
+  const { top, keys } = frame(safe, o), hero = [sx(p.x) - 9, sy(p.y - 56), 18, 58 * k], B0 = [...top, ...keys], B = [...B0, hero, o.prompt];
+  const L = Math.max(X0, safe.l) + 6, R = Math.min(X1, G.vw - safe.r) - 7, T = Math.max(Y0, safe.t) + 6, Bt = Math.min(Y1, G.vh - safe.b) - 7;   // where a dart's point may stand
+  const hi = (G.tick & 31) < 4 ? 1 : 0, bob = (G.tick >> 4) & 1, overs = [], groups = [];
   for (const m of list) {
     const x = sx(m.x), y = sy(m.y);
-    if (x >= X0 + 1 && x <= X1 - 1 && y >= Y0 + 1 && y <= Y1 - 1) {   // on screen: a mark over its head
-      const tx = Math.round(x), ty = Math.round(Math.max(sy(m.top) - 7 - bob, Y0 + 8 + (m.main ? 6 : 0)));   // clear of a crest or a plume
-      if (hits([tx - 5, ty - 10 - (m.main ? 6 : 0), 10, 12 + (m.main ? 6 : 0)], B0)) continue;   // never over the HUD, the map or the notice
-      const a = over(m.k, hi); ctx.drawImage(a.c, tx - a.ox, ty - a.oy);
-      if (m.main) { const b = over(m.k, 1); ctx.drawImage(b.c, tx - b.ox, ty - b.oy - 6); }
+    if (x >= X0 && x <= X1 && y >= Y0 && y <= Y1) {   // in sight: the mark over it
+      const a = overMark(m.k, m.main, hi), tx = Math.round(x); let ty = Math.round(sy(m.top)) - bob, box = tight(a, tx, ty);
+      if (hit(box, hero)) { if (G.prompt) continue; ty = Math.round(hero[1]) - 3 - bob; box = tight(a, tx, ty); }   // over his head, or nowhere while a prompt stands there
+      const over = B0.find((b) => b && hit(box, b));
+      if (over && y > over[1] + over[3] + 2 && keys.indexOf(over) < 0) { ty += over[1] + over[3] + 1 - box[1]; box = tight(a, tx, ty); }   // clamped under the notice or the HUD, still over it
+      if (!hits(box, B0)) { overs.push([a, tx, ty]); continue; }
+      groups.push({ k: m.k, main: !!m.main, pin: true, tx: x, ty: y, n: 1 });   // under a key or behind the HUD: a dart from outside what covers it
       continue;
     }
-    // off screen: its point brought in to the frame. A crowd near one place on the edge goes up as one arrow with its
-    // number; the one that matters stands alone
-    const ax = clamp(x, L, R), ay = clamp(y, T, Bt), g = !m.main && groups.find((q) => !q.main && q.k === m.k && Math.abs(q.ax - ax) < 18 && Math.abs(q.ay - ay) < 18);
-    if (g) { g.n++; g.x += x; g.y += y; } else groups.push({ k: m.k, main: !!m.main, ax, ay, x, y, n: 1 });
+    if (m.on) continue;   // what only keeps coming is marked only in sight
+    const offL = x < X0, offR = x > X1, offT = y < Y0, offB = y > Y1, edge = offR ? (offT ? 'RT' : offB ? 'RB' : 'R') : offL ? (offT ? 'LT' : offB ? 'LB' : 'L') : offT ? 'T' : 'B';
+    const ax = offR ? R : offL ? L : clamp(x, L, R), ay = offT ? T : offB ? Bt : clamp(y, T, Bt);
+    const g = !m.main && groups.find((q) => !q.main && !q.pin && q.k === m.k && q.edge === edge && Math.abs(q.ax - ax) <= 48 && Math.abs(q.ay - ay) <= 48);
+    if (g) { g.n++; g.sx += x; g.sy += y; g.ax = (g.ax * (g.n - 1) + ax) / g.n; g.ay = (g.ay * (g.n - 1) + ay) / g.n; }
+    else groups.push({ k: m.k, main: !!m.main, edge, ax, ay, sx: x, sy: y, n: 1 });
   }
-  groups.sort((a, b) => b.main - a.main || (a.k === 'do' ? -1 : 1));   // the one that matters takes its place first, then the things to do
+  // the one that matters takes its place first, then the things to do, then the foes; each slides clear of what is placed
+  groups.sort((a, b) => b.main - a.main || (a.k === b.k ? 0 : a.k === 'do' ? -1 : 1));
+  const placed = [];
   for (const g of groups) {
-    // slid along its edge clear of what it must not cover, and of the arrows already placed; then it faces the thing
-    const tx = g.x / g.n, ty = g.y / g.n; let ax = g.ax, ay = g.ay;
-    if (hits(body(ax, ay, wayOf(tx - ax, ty - ay), g.main), B)) {
-      const vert = ax === L || ax === R, lo = vert ? T : L, hi2 = vert ? Bt : R, at = vert ? ay : ax, toward = vert ? ty : tx; let best = null;
-      for (let d = 3; d < 260 && !best; d += 3) for (const sg of toward > at ? [1, -1] : [-1, 1]) { const n = at + sg * d; if (n < lo || n > hi2) continue; const bx = vert ? ax : n, by = vert ? n : ay; if (!hits(body(bx, by, wayOf(tx - bx, ty - by), g.main), B)) { best = [bx, by]; break; } }
-      if (best) [ax, ay] = best;
+    const tx = g.pin ? g.tx : g.sx / g.n, ty = g.pin ? g.ty : g.sy / g.n, cands = [];
+    if (g.pin) {   // from just outside what covers it: under the top things, over the keys, or beside them
+      const b = B0.find((r) => r && tx >= r[0] - 2 && tx <= r[0] + r[2] + 2 && ty >= r[1] - 2 && ty <= r[1] + r[3] + 2) || B0.find((r) => r && hit([tx - 6, ty - 12, 12, 12], r)) || [tx, ty, 0, 0];
+      const below = [tx, b[1] + b[3] + 2, 6], above = [tx, b[1] - 2, 2], left = [b[0] - 2, ty, 0], right = [b[0] + b[2] + 2, ty, 4];
+      for (const [cxp, cyp, w] of keys.includes(b) ? [above, tx > G.vw / 2 ? left : right, below] : [below, tx > G.vw / 2 ? left : right, above]) cands.push([clamp(cxp, L, R), clamp(cyp, T, Bt), w]);
+    } else {
+      const card = { R: 0, B: 2, L: 4, T: 6 }[g.edge], ax = Math.round(g.ax), ay = Math.round(g.ay);
+      const way = card !== undefined ? card : wayOf(tx - ax, ty - ay);
+      const vert = g.edge[0] === 'R' || g.edge[0] === 'L', lo = vert ? T : L, hi2 = vert ? Bt : R, at = vert ? ay : ax, toward = vert ? ty : tx;
+      const down = touch && (g.edge === 'B' || g.edge === 'RB' || g.edge === 'LB'), side = tx > G.vw / 2 ? R : L;
+      const sideFirst = down && keys.some((r) => tx >= r[0] && tx <= r[0] + r[2]);   // below a thumb's keys: up the side edge over them
+      if (sideFirst) for (let yy = Bt; yy >= T; yy -= 3) cands.push([side, yy, wayOf(tx - side, ty - yy)]);
+      cands.push([ax, ay, way]);
+      for (let d = 3; d < 300; d += 3) for (const sg of toward > at ? [1, -1] : [-1, 1]) { const n = at + sg * d; if (n >= lo && n <= hi2) cands.push(vert ? [ax, n, way] : [n, ay, way]); }
+      if (down && !sideFirst) for (let yy = Bt; yy >= T; yy -= 3) cands.push([side, yy, wayOf(tx - side, ty - yy)]);
     }
-    const way = wayOf(tx - ax, ty - ay), [ux, uy] = WAYS[way], Lw = big(way, g.main); ax = Math.round(ax); ay = Math.round(ay);
-    B.push(body(ax, ay, way, g.main));
-    const a = arrow(g.k, way, Lw, hi); ctx.drawImage(a.c, ax - a.ox, ay - a.oy);
-    if (g.n > 1) {   // the count, on the inward side of the arrow's tail
-      const s = String(g.n), w = textW(s), back = Lw + 7, nx = ax - ux * back + (ux ? 0 : 7), ny = ay - uy * back + (uy ? 0 : -3);
-      text(ctx, s, Math.round(clamp(nx - (ux < 0 ? 0 : ux > 0 ? w : 0), 2, G.vw - w - 2)), Math.round(clamp(ny - (uy > 0 ? 7 : 0) - 3, 2, G.vh - 9)), MOON);
-    }
+    let best = null;
+    for (const [px, py, way] of cands) { const a = edgeArrow(g.k, way, g.main, g.n, hi), bx = tight(a, Math.round(px), Math.round(py)); if (!hits(bx, B) && !hits(bx, placed)) { best = [a, Math.round(px), Math.round(py), bx]; break; } }
+    if (!best) { const [px, py, way] = cands[0], a = edgeArrow(g.k, way, g.main, g.n, hi); best = [a, Math.round(px), Math.round(py), tight(a, Math.round(px), Math.round(py))]; }   // nowhere clear: where it belongs
+    placed.push(best[3]); g.draw = best;
   }
+  // red first, gold over it, the one that matters over all; the marks in sight under the darts
+  for (const [a, x, y] of overs) ctx.drawImage(a.c, x - a.ox, y - a.oy);
+  for (const pass of ['kill', 'do', 'main']) for (const g of groups) if ((pass === 'main' ? g.main : !g.main && g.k === pass) && g.draw) { const [a, x, y] = g.draw; ctx.drawImage(a.c, x - a.ox, y - a.oy); }
 }
-// one mark's raster, for the sheets that show them all (the critics' gallery): kind 'kill' | 'do' | 'loz', way 0..7
-export const markShape = (kind, way, L, hi = 0) => arrow(kind, way, L, hi);
-// the small icons the notice counts with (src/ui.js noteArt): the gold lozenge and the red barb, small
-export const markIcon = (kind) => (kind === 'do' ? arrow('loz', 2, 3, 0) : arrow('kill', 2, 3, 0));
+// the rasters, for the sheets that show them all (the critics' gallery): an edge dart (kind 'kill' | 'do', way 0..7,
+// main, the count of a crowd) and a mark over a thing in sight
+export const markShape = (kind, way, main = false, n = 1, hi = 0) => edgeArrow(kind, way, main, n, hi);
+export const overShape = (kind, main = false, hi = 0) => overMark(kind, main, hi);
+// the small icons the notice counts with (src/ui.js noteArt): the gold lozenge and the red barb, small, ink round them
+export const markIcon = (kind) => raster('i' + kind, 6, (x, R) => {
+  const body = kind === 'do' ? (i, j) => Math.abs(i) + Math.abs(j + 3) <= 3 : (i, j) => j <= 0 && j > -4 && Math.abs(i) <= -j;
+  const halo = grow(body, 1); for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (halo(i, j) && !body(i, j)) { x.fillStyle = INK; x.fillRect(i + R, j + R, 1, 1); }
+  shade(x, R, body, RAMP[kind], 0, (i) => i < 0);
+});

@@ -102,7 +102,7 @@ const ROOM = {
   },
   // The Rope Walks: over the roofs east, three roofs and two rope bridges, rising to the Dovecote Tower's door. A yard
   // under each bridge: in the first the trap down into Mud Lane, in the second what someone dropped. The Roof King's
-  // men hold it: the first time across they come over every ridge.
+  // men hold it.
   rookeries_5(r, K) {
     roofs(r, K); K.air(1, 2, 39, 22).air(40, 0, 158, 22);
     K.solid(1, 14, 14, 22).down(15, 14, 6, 22).solid(21, 20, 34, 22); ladder(K, 8, 14);       // off the court's top gallery, under the hub: its ladder, and the stair down onto the first roof
@@ -118,9 +118,6 @@ const ROOM = {
       .prop('extras/ex_rooftop_lamp', 31, 20).prop('extras/ex_rooftop_lamp', 104, 12).prop('extras/ex_rooftop_lamp', 152, 12).prop('sc_f_rag_basket', 4, 14).prop('sc_f_crate_stack', 78.5, 20).prop('extras/ex_feather_scatter', 60, 17).prop('sc_f_rubbish_heap', 123, 15).prop('extras/ex_moss_shingle', 134, 12);
     K.ent('chest', 126, 15, { item: 'gold', id: r.id }).ent('chest', 146, 6, { item: 'arms', id: r.id + ':tower' });
     K.foe('bravo', 28, 20).foe('roofrunner', 58, 17).foe('knifeman', 138, 12);
-    r.scen = { type: 'flight', title: 'THE ROOF RUN', text: 'THE ROOF KING\'S MEN ARE CLOSING THE ROOFS. RUN FOR THE FAR DOOR.', note: 'RUN FOR THE FAR DOOR', won: 'OVER THE ROOFS', lateTitle: 'THEIR BELL HAS GONE', lateNote: 'PAY THE ROOF KING\'S MEN IN STEEL',
-      goals: [{ x: P(155, 12)[0], y: 12 * TILE, w: 64 }, { x: P(4, 14)[0], y: 14 * TILE, w: 64 }], time: 3600, pool: ['snatcher', 'roofrunner', 'knifeman'], points: [P(28, 20), P(58, 17), P(88, 17), P(110, 12), P(136, 12)], max: 3, every: 110,
-      late: [at('bravo', 120, 12), at('knifeman', 60, 17), at('roofrunner', 90, 17)] };
   },
   // Mud Lane: the street under the roofs. A stair tower's two flights up to the rope walks' yard, a cellar flap by it,
   // stoops, a lean-to, the barrow market. A ward burns on the lane's rush lights.
@@ -163,7 +160,8 @@ const ROOM = {
     K.foe('snatcher', 5, 61).foe('knifeman', 20, 37);
   },
   // The Pigeon Lofts: the roofs stepping down east from the tower's door to the Low Road Gate. Two yards between them,
-  // a cellar flap in each. The Roof King's birds come when the first loft is crossed.
+  // a cellar flap in each. The Roof King's birds come when the first loft is crossed. The first time across, his men
+  // close the roofs behind him: he runs for the far door before their bell.
   rookeries_8(r, K) {
     roofs(r, K, 'rk_shingle_walk'); K.air(1, 0, 79, 22).air(80, 2, 118, 22);
     K.solid(1, 12, 30, 22).down(31, 12, 5, 22).solid(36, 17, 48, 22).solid(49, 20, 51, 22).solid(67, 20, 95, 22); trap(r, 57, 'rkp_cistern_lid'); trap(r, 100, 'rkp_cistern_lid');
@@ -174,6 +172,10 @@ const ROOM = {
       .prop('sc_f_pigeon_crate', 8, 12).prop('sc_f_pigeon_crate', 40, 17).prop('sc_f_chimney_pots', 70, 20).prop('sc_f_tar_pot', 93, 20).prop('extras/ex_rooftop_lamp', 28, 12).prop('extras/ex_rooftop_lamp', 68, 20).prop('sc_f_rain_butt', 97, 23).prop('extras/ex_feather_scatter', 20, 12).prop('extras/ex_feather_scatter', 76, 20).prop('extras/ex_bird_lime', 46, 17).prop('sc_f_rubbish_heap', 64, 23);
     K.ent('chest', 110, 14, { item: 'gold', id: r.id });
     K.foe('roofrunner', 22, 12).foe('knifeman', 44, 17).foe('bravo', 74, 20);
+    r.scen = { type: 'flight', title: 'THE ROOF RUN', text: 'THE ROOF KING\'S MEN ARE CLOSING THE ROOFS. RUN FOR THE FAR DOOR.', note: 'RUN FOR THE FAR DOOR', won: 'OVER THE ROOFS', lateTitle: 'THEIR BELL HAS GONE', lateNote: 'PAY THE ROOF KING\'S MEN IN STEEL',
+      goals: [{ x: P(115, 23)[0], y: 23 * TILE, w: 64 }, { x: P(4, 12)[0], y: 12 * TILE, w: 64 }], time: 1380,   // the Low Road Gate's door, or the tower's (a clean run is 833 ticks one way, 856 the other)
+      pool: ['snatcher', 'roofrunner', 'knifeman'], points: [P(26, 12), P(42, 17), P(54, 23), P(78, 20), P(90, 20), P(110, 23)], max: 3, every: 110,
+      late: [at('bravo', 76, 20), at('knifeman', 54, 23), at('roofrunner', 98, 23)] };
   },
   // The Court Cellar: under the well court's cistern lid, what the tenements keep quiet about: past the stores, down
   // into the old cistern's bed under a low arch and up its far side.

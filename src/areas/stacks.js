@@ -158,7 +158,7 @@ const ROOM = {
       .prop('lamp_standard', 112, 48).hang('star_mobile', 30, 2).hang('star_mobile', 96, 2);
     K.candles(48, 12, 36, 84, 110); K.candles(23, 30, 84, 108);
     K.foe('inkshade', 60, 14).foe('folio', 30, 36).foe('scribe', 96, 23);
-    r.scen = { type: 'sigils', title: 'THE WARDENS OF THE GLASS', text: 'THE STAR LAMPS WARD THE ASTROLOGER. BREAK THEM, THEN CUT HIM DOWN.', note: 'BREAK THE STAR LAMPS', killNote: 'CUT DOWN THE ASTROLOGER', won: 'THE GLASS IS UNWATCHED',
+    r.scen = { type: 'sigils', title: 'THE WARDENS OF THE GLASS', text: 'THE STAR LAMPS WARD THE ASTROLOGER. BREAK THEM, THEN CUT HER DOWN.', note: 'BREAK THE STAR LAMPS', killNote: 'CUT HER DOWN', won: 'THE GLASS IS UNWATCHED',
       mark: { kind: 'astrologer' }, spots: [P(98, 23)], stones: [P(63, 36), P(26, 48), P(92, 48)], ref: 'scenery/floor_lantern', hp: 3, guard: [at('folio', 60, 14)], pool: ['folio', 'folio', 'inkshade'], points: [P(50, 14), P(72, 14), P(30, 36), P(100, 40)], max: 2, every: 170 };
   },
   // The Clock Landing: a small landing over the iron spiral. One of its case clocks is not keeping time.

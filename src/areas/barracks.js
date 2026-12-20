@@ -119,8 +119,6 @@ const ROOM = {
     K.candles(23, 3, 76); K.candles(21, 12, 22);
     K.foe('standardbearer', 17, 21);
     K.foe('twinregent', 63, 23);
-    r.scen = { type: 'hunt', title: 'THE COLOURS', text: 'THE IRON WARD RALLY TO THEIR COLOURS. CUT DOWN THE STANDARD-BEARER.', note: 'CUT DOWN THE STANDARD-BEARER', won: 'THE COLOURS ARE DOWN',
-      mark: { kind: 'standardbearer' }, spots: [P(17, 21), P(66, 23)], guard: [{ kind: 'redsword', dx: 56 }, { kind: 'redspear', dx: -56 }], pool: ['redsword', 'redspear', 'redshield'], points: [P(4, 23), P(36, 23), P(44, 20), P(64, 23), P(76, 23)], max: 3, every: 130 };
   },
   // The Curtain Walk: the top of the curfew wall over the barrack roofs. The bastion in the middle of it, walked over,
   // the bell tower's door and ladder on its crown; a masons' scaffold and a crossbow on it; the east turret and what
@@ -187,7 +185,8 @@ const ROOM = {
     K.candles(23, 32);
   },
   // The General's Stair: two flights and a landing down from the stables' trap to his door. His wayring through the
-  // east door at its foot. A halberd of the ward at the foot of it.
+  // east door at its foot. A halberd of the ward at the foot of it. The first time down, the Iron Ward rally to their
+  // colours on the stair: the standard-bearer must fall before the doors open.
   barracks_d(r, K) {
     B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_officers_chipped'); K.air(1, 2, 38, 47);
     K.solid(30, 14, 38, 15).up(16, 27, 14).solid(1, 28, 15, 29).down(16, 28, 20); ladder(K, 32, 14); trap(r, 8);
@@ -198,6 +197,8 @@ const ROOM = {
     K.ent('chest', 3, 28, { item: 'gold', id: r.id });
     K.foe('redhalberd', 24, 48);
     K.foe('vowblade', 7, 28);   // the General's oath-knight on the landing, before the strongbox
+    r.scen = { type: 'hunt', title: 'THE COLOURS', text: 'THE IRON WARD RALLY TO THEIR COLOURS. CUT DOWN THE STANDARD-BEARER.', note: 'CUT DOWN THE STANDARD-BEARER', won: 'THE COLOURS ARE DOWN',
+      mark: { kind: 'standardbearer' }, spots: [P(8, 28), P(22, 48)], guard: [{ kind: 'redsword', dx: 48 }, { kind: 'redspear', dx: -48 }], pool: ['redsword', 'redspear', 'redshield'], points: [P(4, 48), P(18, 48), P(30, 48), P(5, 28), P(13, 28)], max: 3, every: 130 };   // on the landing or at the foot, whichever is farther from where he came in
   },
 };
 const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n = K.H - 2 - f; if (n <= 0 || n > 12) continue; if (l.dir === 'W') K.solid(1, f, 4, K.H - 3).down(5, f, n, K.H - 3); else if (l.dir === 'E') K.solid(K.W - 5, f, K.W - 2, K.H - 3).up(K.W - 5 - n, K.H - 3, n, K.H - 3); } };

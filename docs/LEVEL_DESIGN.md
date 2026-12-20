@@ -54,8 +54,8 @@ the foes keep coming out of, then what comes last), `sigils` (break the stones t
 (reach the far door before the bell, harried). Choose the kind the room's purpose and shape ask for. While one runs,
 everything left to deal with is marked (`src/marks.js`: a chevron over it on screen, an arrow at the edge of the view
 when it is not; red barbs for foes, hollow gold points for things to do) and the notice counts it. Use only foes
-already met, an easier last part, a reward at the end, nothing let out by the door he came in, and no more than three
-or four an area. Generated rooms with none get a seeded ambush about one room in seven.
+already met, an easier last part, a reward at the end, nothing let out by the door he came in, never two sealed rooms
+side by side, and no more than three or four an area. Generated rooms with none get a seeded ambush about one room in seven.
 
 ## Saves, warps, bosses
 * A font within three rooms of the way in, one midway, one off the boss's approach; a wayring by the way in and one

@@ -276,6 +276,9 @@ function frameOf(e) {
   const an = e.fam ? F.an(e) : animOf(e, e.state === 'death' ? e.anim : e.state); if (!an || !an.frames) return null;
   return [e.fam ? e.atlas : e.atlas || G.zatlas || 'zombie', an.frames[animAt(an, e.at)[0]]];
 }
+// the top of the frame a foe is drawn with this tick, world y (a crest or a plume included: frames are cut to what is
+// painted), or null while its pictures are on their way
+export function topOf(e) { const fr = frameOf(e), A = fr && ART.atlases[fr[0]], f = A && A.frames && A.frames[fr[1]]; return f ? e.y - (f.oy ?? f.h) : null; }
 // the start time of frame i of an animation
 function startOf(an, i) { if (typeof an.dur === 'number') return an.dur * i; let t = 0; for (let k = 0; k < i; k++) t += an.dur[k] || 0; return t; }
 // one step along the ground by dx: 0 it moved, 1 a wall (or the room's end), 2 the ground ends (see F.step)
@@ -569,11 +572,13 @@ export function hitFoe(e, a, p, onDown) {
 }
 function kill(e, dir, onDown) {
   const st = fst(e), fam = famOf(e); e.hp = 0;
-  if (e.zone) e.zone.alive--; G.save.kills++; gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill();
+  if (e.zone) e.zone.alive--; G.save.kills++; if (!e.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill();
   const g = st.gold, gm = 1 + gift('gold') / 100, y = e.y - Math.min(30, st.h / 2);
-  if (Math.random() < (e.boss ? 1 : 0.7)) for (let i = 0; i < (e.boss ? 8 : irnd(1, 3)); i++) drop('coin', e.x + rnd(-8, 8), y, { v: Math.round(irnd(g[0], g[1]) * gm) });
-  if (Math.random() < 0.06) drop('vial', e.x, y);
-  { const it = loot(e); if (it) drop('weapon', e.x, y, { item: it, vx: 0, vy: -3.2 }); }
+  if (!e.noSpoils) {   // what a scenario keeps sending (src/scenario.js) leaves nothing: no farm
+    if (Math.random() < (e.boss ? 1 : 0.7)) for (let i = 0; i < (e.boss ? 8 : irnd(1, 3)); i++) drop('coin', e.x + rnd(-8, 8), y, { v: Math.round(irnd(g[0], g[1]) * gm) });
+    if (Math.random() < 0.06) drop('vial', e.x, y);
+    { const it = loot(e); if (it) drop('weapon', e.x, y, { item: it, vx: 0, vy: -3.2 }); }
+  }
   if (e.boss && onDown) onDown(e);
   if (fam && fam.die && fam.die(e, F)) { e.dying = true; e.state = 'death'; return; }
   if (st.flame) burstFoe(e, st, F);
