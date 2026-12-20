@@ -1,4 +1,5 @@
-// The folk of Bellmourn at runtime: the traders and townsfolk (lazy atlas folk_town), and Homunculus at his forge
+// The folk of Bellmourn at runtime: the traders and townsfolk (lazy atlas folk_town), each strolling before his own
+// stall or post and stopping for Lord Straker, and Homunculus at his forge
 // (folk_smith), with what moves round them: the bar's heat, sparks off the anvil, steam off the trough, the coals'
 // glow, the bellows, his pink scarf's tails, chimney smoke, and the balloons of what they say as Lord Straker passes.
 // Ents are { type: 'folk', who } (src/town.js); src/enemies.js calls updateFolk / drawFolk for each, and townTick /
@@ -10,11 +11,21 @@ import { pressed } from './input.js';
 import { read, readW, sentence, wrap } from './font.js';
 import { sfx } from './audio.js';
 import { VENDORS, LINES } from './vendors.js';
+import { CHATTER } from './townlines.js';
 import { SMITHY } from './town.js';
 
 const irnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), rnd = (a, b) => a + Math.random() * (b - a);
 const near = (e, d) => { const p = G.player; return p && !p.dead && Math.abs(p.x - e.x) < d && Math.abs(p.y - e.y) < 40; };
-const say = (e, line, t = 200) => { e.say = { text: line, t: 0, life: t }; };
+// a balloon hangs where it was said: it does not follow him about, or shift for whatever else comes on screen
+const say = (e, line, t = 200) => { e.say = { text: line, t: 0, life: t, x: e.x, y: e.y }; };
+// what they go on to say while he stands by (src/townlines.js), dealt like cards: nobody repeats himself until he has said it all
+const decks = {};
+function chatter(who) {
+  let d = decks[who]; if (!d || !d.length) { d = decks[who] = (CHATTER[who] || []).slice(); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } }
+  return d.pop() || pickLine(helloOf(who));
+}
+// he has said hello: the next thing comes a few seconds after the balloon has gone, for as long as Lord Straker stays
+const talkOn = (e) => { if (e.say || G.shop) return false; if (e.chat === undefined) e.chat = irnd(150, 260); if (--e.chat > 0) return false; e.chat = irnd(260, 420); say(e, chatter(e.who), 280); return true; };
 const pickLine = (a) => a[Math.floor(Math.random() * a.length)];
 const helloOf = (who) => (VENDORS[who] ? VENDORS[who].say.hello : LINES[who] || ['...']);
 
@@ -31,14 +42,27 @@ function step(e, C) {
 }
 
 // ---------------------------------------------------------------- traders and townsfolk
+// how far each strolls either side of where he stands (px): the traders keep before their own stalls, the boy sweeps
+// the whole yard, the watchman walks his beat
+const BEAT = { dusty: 64, jory: 56, silas: 40, bram: 30, wren: 24, lily: 28, jamie: 28, malakor: 30 }, BEAT0 = 36;
 function updatePerson(e) {
   const C = clipOf('folk_town', e.who, e.clip || 'idle'); if (!C) { need('folk_town'); return; }
-  if (!e.clip) { play(e, 'idle'); e.f = irnd(0, C.frames.length - 1); e.next = irnd(120, 400); e.face = e.face || (e.x > G.rw / 2 ? -1 : 1); }
-  const p = G.player, close = near(e, 90);
-  if (close && !p.dead) e.face = p.x < e.x ? -1 : 1;   // they turn to whoever comes up to them
-  if (near(e, 64)) { if (!e.met) { e.met = true; say(e, pickLine(helloOf(e.who)), VENDORS[e.who] ? 260 : 220); play(e, 'talk'); } }
+  if (!e.clip) { play(e, 'idle'); e.f = irnd(0, C.frames.length - 1); e.next = irnd(120, 400); e.face = e.face || (e.x > G.rw / 2 ? -1 : 1); e.home = e.x; e.roam = irnd(60, 420); }
+  const p = G.player, close = near(e, 90), walking = e.clip === 'walk';
+  if (close && !p.dead && !walking) e.face = p.x < e.x ? -1 : 1;   // they turn to whoever comes up to them
+  if (near(e, 64)) { if (!e.met) { e.met = true; e.chat = undefined; say(e, pickLine(helloOf(e.who)), VENDORS[e.who] ? 260 : 220); play(e, 'talk'); } else if (!walking && talkOn(e)) play(e, 'talk'); }
   else if (!near(e, 150)) e.met = false;
+  if (e.clip === 'walk') {
+    // a turn up and down before the stall; he stops where he is when Lord Straker comes up
+    const d = e.to - e.x, v = C.move || 0.5;
+    if (near(e, 70) || Math.abs(d) <= v) { if (Math.abs(d) <= v) e.x = e.to; play(e, 'idle'); e.next = irnd(90, 300); e.roam = irnd(200, 560); return; }
+    e.face = d < 0 ? -1 : 1; e.x += e.face * v; step(e, C); return;
+  }
   if (step(e, C) === 'end') { play(e, 'idle'); e.next = irnd(240, 520); }
+  if (e.clip === 'idle' && --e.roam <= 0 && !close && !e.say) {
+    const R = BEAT[e.who] ?? BEAT0; let to = e.home + rnd(-R, R); if (Math.abs(to - e.x) < 14) to = e.home + (e.x > e.home ? -R : R) * rnd(0.5, 1);
+    e.to = Math.round(to); play(e, 'walk'); return;
+  }
   if (e.clip === 'idle' && --e.next <= 0) play(e, 'gesture');
   if (VENDORS[e.who] && near(e, 30) && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who; }
 }
@@ -85,10 +109,10 @@ function updateSmith(e) {
   const p = G.player;
   // he stops for Lord Straker between pieces of work (never with the hammer up), and goes back to it when he leaves
   if (e.mode === 'work' && near({ x: e.sx, y: e.y }, 44) && !e.hammer && (name === 'pump' || name === 'walk' || name === 'inspect') && e.ft === 0 && e.f === 0) {
-    e.mode = 'greet'; e.face = p.x < e.sx ? -1 : 1; play(e, 'greet'); say(e, pickLine(VENDORS.homunculus.say.hello), 260);
+    e.mode = 'greet'; e.face = p.x < e.sx ? -1 : 1; play(e, 'greet'); e.x = e.sx; e.chat = undefined; say(e, pickLine(VENDORS.homunculus.say.hello), 260);
   }
   if (e.mode !== 'work' && !near({ x: e.sx, y: e.y }, 96)) { e.mode = 'work'; startStep(e); }
-  if (e.mode !== 'work' && p) e.face = p.x < e.sx ? -1 : 1;
+  if (e.mode !== 'work' && p) { e.face = p.x < e.sx ? -1 : 1; talkOn(e); }
   const ev = step(e, C), F = frameMeta('folk_smith', C.frames[e.f]);
   if (ev && ev !== 'end' && ev !== 'wrap') smithEvent(e, ev, F);
   if (name === 'walk' && e.mode === 'work') {
@@ -197,18 +221,22 @@ export function drawTownFront(ctx, cx, cy) {
   for (const s of fx.sparks) { const k = s.t / s.life; ctx.fillStyle = k < 0.3 ? '#fff4c0' : k < 0.6 ? '#ffd850' : '#ff9a28'; ctx.fillRect(Math.round(s.x - cx), Math.round(s.y - cy), Math.abs(s.vx) > Math.abs(s.vy) ? 2 : 1, Math.abs(s.vx) > Math.abs(s.vy) ? 1 : 2); }
   for (const e of G.ents) if (e.type === 'folk' && e.say) balloon(ctx, e, cx, cy);
 }
-// what they say: a dark slip over the head, a gold hairline along its top, the words in the reading face; it leaves after a while
+// what they say: a dark slip well over the head, a gold hairline along its top, the words in the reading face; it leaves
+// after a while. It hangs where it was said (say() keeps the place), a head and more above the TRADE prompt, and
+// nothing moves it: not the prompt, not a sign being read, not Lord Straker walking under or over it.
+const BALLOON = 96;   // its tail's point, px over the speaker's feet (the prompt's head is at 86)
 function balloon(ctx, e, cx, cy) {
-  const s = e.say; s.t++; if (s.t > s.life) { e.say = null; return; }
-  const lines = wrap(sentence(s.text), 156, readW), w = Math.max(...lines.map(readW)) + 14, h = lines.length * 11 + 5, x = Math.round(e.x - cx - w / 2), y = Math.round(e.y - cy - 74 - h - (e.smith ? 4 : 0) - (G.prompt && G.prompt.text === 'TRADE' && Math.abs(G.prompt.x - e.x) < 2 ? 16 : 0) - (G.msg && Math.abs((G.msg.x ?? e.x) - e.x) < 170 ? 40 : 0));   // clear of the TRADE prompt, and of a sign being read beside them
-  const X = Math.max(4, Math.min(G.ww - w - 4, x)), R = (col, rx, ry, rw, rh) => { ctx.fillStyle = col; ctx.fillRect(rx, ry, rw, rh); };
+  const s = e.say;
+  if (!s.lines) { s.lines = wrap(sentence(s.text), 156, readW); s.w = Math.max(...s.lines.map(readW)) + 14; s.h = s.lines.length * 11 + 5; }
+  const lines = s.lines, w = s.w, h = s.h, ax = s.x ?? e.x, x = Math.round(ax - cx - w / 2), y = Math.max(4, Math.round((s.y ?? e.y) - cy - BALLOON - 4 - h - (e.smith ? 4 : 0)));
+  const X = x, R = (col, rx, ry, rw, rh) => { ctx.fillStyle = col; ctx.fillRect(rx, ry, rw, rh); };
   R('#140d1f', X + 1, y - 1, w - 2, h + 2); R('#140d1f', X, y, w, h); R('#0a0814', X + 1, y, w - 2, h); R('#110e20', X + 1, y + 1, w - 2, 1);
   R('#6e4312', X + 3, y, w - 6, 1); R('#d9a633', X + 3, y, (w - 6) >> 1, 1); R('#3b2010', X + 3, y + h - 1, w - 6, 1);
-  const tx = Math.max(X + 5, Math.min(X + w - 7, Math.round(e.x - cx))); R('#140d1f', tx - 3, y + h, 7, 1); R('#0a0814', tx - 2, y + h - 1, 5, 2); R('#140d1f', tx - 2, y + h + 1, 5, 1); R('#0a0814', tx - 1, y + h + 1, 3, 1); R('#140d1f', tx - 1, y + h + 2, 3, 1); R('#0a0814', tx, y + h + 2, 1, 1); R('#140d1f', tx, y + h + 3, 1, 1);
+  const tx = Math.max(X + 5, Math.min(X + w - 7, Math.round(ax - cx))); R('#140d1f', tx - 3, y + h, 7, 1); R('#0a0814', tx - 2, y + h - 1, 5, 2); R('#140d1f', tx - 2, y + h + 1, 5, 1); R('#0a0814', tx - 1, y + h + 1, 3, 1); R('#140d1f', tx - 1, y + h + 2, 3, 1); R('#0a0814', tx, y + h + 2, 1, 1); R('#140d1f', tx, y + h + 3, 1, 1);
   lines.forEach((l, i) => read(ctx, l, X + 7, y + 4 + i * 11, '#ecebd2'));
 }
 
-export function updateFolk(e) { if (e.smith) updateSmith(e); else updatePerson(e); }
+export function updateFolk(e) { if (e.say && ++e.say.t > e.say.life) e.say = null; if (e.smith) updateSmith(e); else updatePerson(e); }
 export function drawFolk(ctx, e, cx, cy) {
   if (e.smith) { drawSmith(ctx, e, cx, cy); return; }
   if (!need('folk_town')) return;

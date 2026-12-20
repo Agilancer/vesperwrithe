@@ -282,7 +282,7 @@ export const FOLK = {
   pink: ramp('#2c0c24', '#5a1844', '#8c2a66', '#bd4a8c', '#e27ab2', '#f8b4d4'),       // the smith's scarf: rose, never the hero's violet
   ochre: ramp('#24160a', '#47300e', '#6e4c16', '#987022', '#c09634', '#e2c060'),      // the lapidary's robe
   teal: ramp('#061614', '#0b2826', '#123e3a', '#1c5a52', '#2a7a6c', '#46a08a'),       // his turban and stole
-  blonde: ramp('#2e1e0c', '#5a3e16', '#8a6420', '#b88e34', '#e0b858', '#f8e09a'),     // the armorer's hair
+  blonde: ramp('#2e1e0c', '#5a3e16', '#8a6420', '#b88e34', '#e0b858', '#f8e09a'),     // the apprentice's sandy hair
   indigo: ramp('#0e0a20', '#1a1438', '#281f56', '#3a2e78', '#52449a', '#7262b8'),     // the enchanter's robe
   cream: ramp('#3c3028', '#66563e', '#94805c', '#bfac84', '#e2d6b2'),                  // homespun linen
   black: ramp('#07060c', '#0f0e18', '#1a1826', '#282638', '#3c3a50'),                 // the ash-wanderer's coat
