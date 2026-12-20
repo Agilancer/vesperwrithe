@@ -190,7 +190,7 @@ const ROOM = {
     L(K, 'gallery_slot_plate', 'skylight_iron_glass'); K.air(1, 2, 38, 72).solid(20, 23, 38, 24);
     const D = 'iron_truss_walk';
     K.up(8, 72, 11).plat(19, 38, 62, D);                                     // a rolling ladder's flight to the first deck
-    K.plat(33, 37, 56, 'iron_lift_floor').plat(1, 32, 50, D).plat(26, 30, 59, 'shelf_books').plat(26, 30, 53, 'shelf_books').pole(33, 50, 62).pole(37, 50, 62);                // the book-lift in the open east bay, up to the second
+    K.up(29, 61, 6).plat(35, 38, 56).down(32, 50, 6).plat(1, 31, 50, D); r.stairLands = [[35, 38, 56]];   // up the open east bay to the second: two flights turning on a landing against the east wall
     K.down(10, 38, 12).plat(1, 9, 38, D);                                    // a flight back west to the third, a short one
     K.plat(11, 17, 32, 'shelf_books').plat(13, 18, 27, 'lying_folios').plat(1, 8, 23, D);   // the top deck's west end: the door through to the Celestial Stacks' floor      // and case-tops to the floor where the font is
     K.wall('brick_alcoves', 0, 0, 39, 74).band('iron_tiers', 1, 38, 73, { dim: 0.45 }).band('iron_tiers', 1, 38, 50, { dim: 0.48, dx: 100 }).band('iron_tiers', 1, 38, 31, { dim: 0.5, dx: 200 });

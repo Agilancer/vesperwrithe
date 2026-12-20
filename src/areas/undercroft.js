@@ -198,9 +198,9 @@ const ROOM = {
   // The Cistern Stair: four flights up three storeys beside the rain cistern, to the far wayring.
   undercroft_y(r, K) {
     U(K, 'wine_flags', 'groin_rough'); K.air(1, 2, 38, 72);
-    dnS(K, 23, 60, 13); K.solid(1, 60, 22, 61); upS(K, 2, 59, 13); K.solid(15, 47, 38, 48); dnS(K, 24, 34, 13); K.solid(1, 34, 23, 35); upS(K, 2, 33, 11); K.solid(13, 23, 38, 24);
+    dnS(K, 23, 60, 13); K.solid(1, 60, 22, 61); upS(K, 2, 59, 13); K.solid(15, 47, 38, 48); dnS(K, 13, 34, 13); K.solid(1, 34, 12, 35); upS(K, 2, 33, 11); K.solid(13, 23, 38, 24);   // the third flight turns short of the sluice
     K.wall('saltpetre_lime', 0, 0, 39, 74, 0.82).band('cistern_arches', 1, 38, 73, { dim: 0.5 }).band('lime_stalactites', 1, 38, 23, { dim: 0.5 });
-    K.prop('bgobj/lead_cistern', 12, 73, { dim: 0.15 }).prop('bgobj/sluice_gate', 30, 47, { dim: 0.2 }).prop('pail_dipper', 20, 60).prop('extras/moss_base', 6, 60).prop('extras/drip_pool', 30, 73).prop('spout_basin', 8, 30).prop('extras/nitre_bloom', 30, 56)
+    K.prop('bgobj/lead_cistern', 12, 73, { dim: 0.15 }).prop('bgobj/sluice_gate', 32.5, 47, { dim: 0.2 }).prop('pail_dipper', 20, 60).prop('extras/moss_base', 6, 60).prop('extras/drip_pool', 30, 73).prop('spout_basin', 8, 30).prop('extras/nitre_bloom', 30, 56)
       .prop('cellar_torch', 36, 68).prop('cellar_torch', 3, 43).prop('cellar_torch', 36, 30).prop('cellar_torch', 30, 19).prop('extras/drip_streak', 20, 52);
     K.candles(73, 6); K.candles(47, 34); K.candles(23, 20);
     K.foe('spider', 10, 36).foe('spider', 30, 49).foe('slime', 26, 23).foe('thornling', 8, 60).foe('thornling', 13, 60);   // and a clutch on the wet landing

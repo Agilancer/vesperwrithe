@@ -53,7 +53,7 @@ const ROOM = {
     K.skin('cm_drafted_marked', 'cm_setts_stretcher', 'cm_arcade_soffit', 2, 0.26).tone(0.72, STONE, true); r.outdoor = true;
     K.air(1, 0, 11, 22).air(12, 2, 30, 22).air(31, 0, 158, 22).solid(12, 2, 13, 7);
     K.solid(12, 8, 24, 9).solid(12, 10, 13, 18).down(25, 8, 15); head(K, 18, 20); lip(K, 17);
-    K.plat(28, 34, 10, 'cmp_corbel_course').plat(37, 46, 10, 'cmp_strong_parapet').plat(51, 60, 9, 'cmp_chimney_cap');
+    K.plat(32, 35, 10, 'cmp_corbel_course').plat(37, 46, 10, 'cmp_strong_parapet').plat(51, 60, 9, 'cmp_chimney_cap');
     K.plat(66, 68, 10, 'cmp_crowstep_ledge').plat(69, 76, 8, 'cmp_crowstep_ledge').plat(77, 78, 11, 'cmp_crowstep_ledge').plat(79, 81, 14, 'cmp_signboard_top'); ladder(K, 69, 8);
     K.solid(84, 21, 89, 22).solid(88, 20, 89, 20).plat(83, 90, 17, 'cmp_stall_roof').solid(93, 21, 103, 22).solid(107, 21, 112, 22).solid(107, 20, 108, 20).plat(106, 113, 17, 'cmp_stall_roof');
     K.plat(116, 129, 16, 'cmp_arcade_coping').plat(132, 138, 16, 'cmp_hoist_beam');

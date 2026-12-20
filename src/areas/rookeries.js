@@ -125,7 +125,7 @@ const ROOM = {
   rookeries_6(r, K) {
     r.stairKeep = [[142, 17, 158, 24]];   // the stair up the lean-to keeps off the cooking yard
     roofs(r, K, 'rk_lane_mud', 'rk_rubble_sill'); K.air(1, 2, 158, 22);
-    K.up(47, 22, 7).solid(54, 16, 60, 16).down(49, 8, 8).solid(40, 8, 48, 8); ladder(K, 41, 8); trap(r, 62, 'rkp_cistern_lid');   // the stair tower: two flights, the ladder to the rope walks' first yard
+    K.up(47, 22, 7).solid(54, 16, 60, 16).down(49, 8, 8).solid(39, 8, 48, 8).up(40, 7, 6).plat(46, 46, 2, RUNG); trap(r, 62, 'rkp_cistern_lid');   // the stair tower: two flights, and a third back over the scaffold floor up through the hatch to the rope walks' first yard
     // the eaves: pent roofs and lean-tos along the house fronts, off the stair tower's landing; the ladder to the second yard off one of them
     K.plat(62, 66, 16, 'rkp_lean_to_roof').plat(68, 76, 14, 'rkp_eave_ledge').plat(80, 90, 16, 'rkp_shack_tin').plat(94, 99, 18, 'rkp_lean_to_roof').plat(112, 116, 16, 'rkp_eave_ledge').plat(120, 129, 16, 'rkp_shack_tin').plat(133, 139, 13, 'rkp_lean_to_roof'); ladder(K, 69, 14);
     K.plat(10, 12, 21, 'rkp_crate_stack').plat(101, 103, 21, 'rkp_crate_stack').plat(104, 110, 19, 'rkp_stoop_roof').plat(144, 146, 21, 'rkp_crate_stack');

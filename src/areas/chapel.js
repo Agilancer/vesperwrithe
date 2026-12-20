@@ -89,10 +89,11 @@ const ROOM = {
   chapel_1b(r, K) {
     C(K, 'tumbling_block_marble', 'angel_roof_panels'); K.air(1, 2, 38, 47);
     K.solid(1, 10, 22, 11); vice(K, 17, 10);
-    K.down(23, 10, 13).solid(20, 23, 38, 24).up(8, 34, 12).solid(1, 35, 12, 36).down(13, 35, 13);
+    K.down(23, 10, 13).solid(20, 23, 38, 24).up(8, 34, 12).solid(1, 35, 9, 36);
+    K.up(8, 47, 6).plat(14, 17, 42).down(10, 35, 7); r.stairLands = [[14, 17, 42]];   // the lowest stair turns short of the organ case
     K.wall('tooled_ashlar', 0, 0, 39, 49).band('organ_loft', 1, 38, 48, { dim: 0.45 }).band('lily_diaper', 20, 38, 23, { dim: 0.5 });
     K.prop('bgobj/organ_case', 28, 48, { dim: 0.14 }).prop('organ_bellows', 6, 48).prop('pipe_rack', 34, 23).prop('music_stand', 28, 23).prop('pitch_torch', 3, 30).prop('pitch_torch', 36, 18).prop('oak_steps', 4, 35);
-    K.candles(48, 10); K.candles(23, 24);
+    K.candles(48, 3); K.candles(23, 24);
     K.foe('lectern', 18, 48);
   },
   // The Charnel Shaft: the crypt's own well, and no stair in it: ossuary shelves standing out of either wall, each a

@@ -192,10 +192,11 @@ const ROOM = {
   boneyards_c(r, K) {
     B(K, 'by_pyre_bed', 'by_ceil_smoke_hood', 'by_pyre_wall'); K.air(1, 2, 38, 47);
     K.solid(22, 45, 36, 47).solid(1, 23, 14, 24);
-    hung(K, 15, 20, 42, 'byp_pyre_grate'); hung(K, 23, 30, 39, 'byp_chain_coffin_cradle'); hung(K, 14, 20, 36, 'byp_pyre_grate');
+    K.down(11, 42, 6).plat(7, 10, 42).up(8, 41, 6); r.stairLands = [[7, 10, 42]];   // up from the ash floor to the first grate, clear of the pyre: two flights turning on a landing
+    hung(K, 23, 30, 39, 'byp_chain_coffin_cradle'); hung(K, 14, 20, 36, 'byp_pyre_grate');
     K.prop('sf_burial_jar', 29, 39);  hung(K, 25, 30, 33, 'byp_chain_lid_hoist'); hung(K, 16, 21, 30, 'byp_pyre_grate'); hung(K, 24, 29, 27, 'byp_chain_lid_hoist'); hung(K, 17, 21, 24, 'byp_pyre_grate');
     K.wall('by_pyre_wall', 0, 0, 39, 49, 0.66).band('par_pyre_interior', 1, 38, 48, { dim: 0.5 });
-    K.prop('large/lg_pyre_stack', 29, 45, { dim: 0.1 }).prop('sf_pyre_faggots', 8, 48).prop('sf_ash_heap', 16, 48).prop('sf_ash_urns', 5, 23).prop('sf_burial_jar', 11, 23).prop('sw_urn_shelf', 8, 18).prop('sw_hand_bell', 3, 42)
+    K.prop('large/lg_pyre_stack', 29, 45, { dim: 0.1 }).prop('sf_pyre_faggots', 8, 48).prop('sf_ash_heap', 19, 48).prop('sf_ash_urns', 5, 23).prop('sf_burial_jar', 11, 23).prop('sw_urn_shelf', 8, 18).prop('sw_hand_bell', 3, 42)
       .prop('extras/ex_pyre_cresset', 37, 40).hang('sc_ember_pot', 34, 2).hang('sc_pall_pole', 8, 25);
     K.candles(48, 3, 20);
     K.ent('chest', 8, 23, { item: 'gold', id: r.id });
@@ -206,13 +207,14 @@ const ROOM = {
   boneyards_d(r, K) {
     B(K, 'by_duckboards', 'by_ceil_wagon_roof', 'by_flint_coursed'); K.air(1, 2, 38, 72);
     K.up(22, 72, 12).solid(34, 61, 38, 61).down(24, 48, 13).solid(1, 48, 23, 48); trap(r, 8);     // the terrace's door up to the Warden's: the upper flight three tiles along the landing from the head of the lower
-    K.solid(1, 2, 38, 7).solid(1, 23, 9, 23).solid(14, 23, 38, 23).plat(10, 13, 23, BOARD); ladder(K, 10, 48, 23); K.plat(11, 13, 25, RUNG).plat(14, 22, 36, BOARD).pole(22.4, 36, 48, RAIL);   // the ringers' ladder, through the trap of their floor
+    K.solid(1, 2, 38, 7).solid(1, 23, 8, 23).down(9, 23, 14).plat(10, 13, 23, BOARD).solid(14, 23, 38, 23);   // the ringers' stair, up under the trap of their floor
+    K.up(4, 47, 11).plat(15, 24, 37, BOARD).pole(22.4, 37, 48, RAIL);   // from the terrace door's floor to their half-landing, where the upper flight turns back
     K.wall('by_flint_coursed', 0, 0, 39, 74, 0.68);
     K.hang('sc_bell_beam', 26, 8).prop('sw_hand_bell', 20, 30).prop('sw_lancet', 34, 16).prop('sw_lancet', 12, 12).prop('sw_lancet', 30, 42).prop('sw_tool_rack', 14, 65).prop('sf_coffin_bell', 30, 73).prop('sf_dig_tools', 16, 73)
       .prop('extras/ex_flint_pier', 20, 73, { dy: 0 }).prop('extras/ex_flint_pier', 20, 66, { dy: 0 }).prop('extras/ex_flint_pier', 20, 59, { dy: 0 }).prop('extras/ex_flint_pier', 35, 73).prop('extras/ex_flint_pier', 36.5, 68)
       .prop('sw_watch_lantern', 30, 36).prop('extras/ex_crook_lantern', 36, 56).prop('extras/ex_damp_stain', 28, 30).prop('extras/ex_flint_moss', 4, 70);
-    K.candles(73, 28); K.candles(23, 22, 36); K.candles(48, 4);
-    K.ent('chest', 20, 36, { item: 'gold', id: r.id });   // on the ringers' half-landing
+    K.candles(73, 28); K.candles(23, 22, 36); K.candles(48, 16);
+    K.ent('chest', 24, 37, { item: 'gold', id: r.id });   // on the ringers' half-landing
     K.prop('sf_coffin_bell', 5, 23).prop('sf_burial_jar', 8, 23);
     K.foe('necromancer', 16, 23);
     K.foe('knellwarden', 24, 23);   // a knell-warden of the garrison stands the ringers' floor, under the passing bell
