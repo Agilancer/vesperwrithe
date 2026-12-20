@@ -18,7 +18,7 @@ import { number, spawnFx } from './fx.js';
 import { sfx } from './audio.js';
 import { foes, foeBox, smite } from './enemies.js';
 import { afflict, burst, mote, arc, hazard } from './afflict.js';
-import { packOf } from './magic.js';   // (a cycle, but only called at run time)
+import { packOf, gift, stat } from './magic.js';   // (a cycle, but only called at run time)
 
 const RAMP = (aff) => AFF_RAMP[aff] || PLAIN_RAMP;
 const T = () => G.tfx || (G.tfx = []);
@@ -26,6 +26,18 @@ const elOf = (aff) => (aff ? AFFLICT[aff].el : null);
 
 // ---------------------------------------------------------------- the edge that grows (thirst) and his attack with it
 export const thirstOf = (id) => { const w = WEAPONS[id]; if (!w || !w.thirst) return 0; return Math.min(25, Math.floor(((G.save.thirst || {})[id] || 0) / 20)); };
+// how long he has carried the road, for the arms that grow with it (age): one for every quarter of an hour, twenty at most
+// the lords he has brought down, for the arms that grow with them (age): two for each, twenty at most
+export const ageOf = () => Math.min(20, 2 * Object.keys(G.save.bosses || {}).length);
+// a sworn blade in his hand is as keen as the depths he has reached, two depths on (never past the last): what its forging
+// at depth 17 is held back by until he gets there (the depth tiers of src/shop.js tierAt)
+const oathEdge = (w) => { if (!w.oath) return 0; const lv = G.save.deep || 0, t = Math.min(17, (lv <= 5 ? Math.round(Math.max(0, lv) * 1.2) : Math.min(17, Math.round(8 + ((lv - 6) * 9) / 17))) + 2); return -Math.round(w.atk * (1 - (6 + 2.4 * t) / (6 + 2.4 * 17))); };
+// what a weapon's gifts add to its edge right now: its thirst, the lords it has seen fall (age), a sworn blade's depth, and
+// two that are weighed on his whole blow: brink (nothing at half his life, two fifths more at three tenths and under) and
+// vigil (a fifth more while he has nine tenths of his life or better)
+export const giftLive = (id) => { const w = WEAPONS[id], s = G.save; if (!w || !s.hpMax) return 0; const r = s.hp / s.hpMax; return (w.brink ? clamp((0.5 - r) / 0.2, 0, 1) * 0.4 : 0) + (w.vigil && r >= 0.9 ? 0.2 : 0); };
+export const edgeOf = (id) => { const w = WEAPONS[id]; if (!w) return 0; const flat = thirstOf(id) + (w.age ? ageOf() : 0) + oathEdge(w), m = giftLive(id);
+  return flat + (m ? Math.round((w.atk + flat + gift('atk') + Math.floor(stat('str') * 0.6)) * m) : 0); };
 
 // ---------------------------------------------------------------- glows: a lazy frame ringed in its affliction's light
 const GLOW = new Map();
@@ -34,20 +46,23 @@ function framePixels(atlas, name) {
   const c = canvasOf(f.w, f.h), x = c.getContext('2d'); x.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); return { f, d: x.getImageData(0, 0, f.w, f.h) };
 }
 const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-// two rings round the sprite: the near one in the ramp's light (every pixel, a lit and a mid tone dithered), the far one a
-// sparse dither of its deep tone; `ph` moves the dither so the glow shimmers
+// the glow of an afflicted arm: a rim one pixel deep round its HOT parts only (the pixels painted in the affliction's own
+// ramp: the edges and the last third of a blade; failing those, the brightest two fifths of the sprite, a hammer's head),
+// never round its haft or grip. Solid tones, no dither: the ramp's light on the faces that look up and left, its mid tone
+// elsewhere; on the odd phase only the lit faces show, so it breathes.
 function glowCanvas(atlas, name, aff, ph, flip) {
-  const key = atlas + '|' + name + '|' + aff + '|' + ph + (flip ? 'f' : ''); let g = GLOW.get(key); if (g !== undefined) return g;
+  const key = atlas + '|' + name + '|' + aff + '|' + (ph & 1) + (flip ? 'f' : ''); let g = GLOW.get(key); if (g !== undefined) return g;
   const src = framePixels(atlas, name); if (!src) return null;
-  const { f, d } = src, W = f.w + 4, H = f.h + 4, A = new Uint8Array(W * H), R = RAMP(aff).map(rgb);
-  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (d.data[(y * f.w + x) * 4 + 3]) A[(y + 2) * W + x + 2] = 1;
-  const near = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.abs(i) + Math.abs(j) > r) continue; const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < W && Y < H && A[Y * W + X]) return true; } return false; };
+  const { f, d } = src, W = f.w + 4, H = f.h + 4, A = new Uint8Array(W * H), R = RAMP(aff).map(rgb), hot = new Set(R.slice(2).map((c) => (c[0] << 16) | (c[1] << 8) | c[2]));
+  let n = 0, lo = 255, hi = 0; const lum = (i) => (d.data[i] * 3 + d.data[i + 1] * 6 + d.data[i + 2]) / 10;
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const i = (y * f.w + x) * 4; if (!d.data[i + 3]) continue; const l = lum(i); lo = Math.min(lo, l); hi = Math.max(hi, l); if (hot.has((d.data[i] << 16) | (d.data[i + 1] << 8) | d.data[i + 2])) { A[(y + 2) * W + x + 2] = 2; n++; } else A[(y + 2) * W + x + 2] = 1; }
+  if (n < 8) { const cut = lo + (hi - lo) * 0.6; for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const i = (y * f.w + x) * 4; if (d.data[i + 3] && lum(i) >= cut) A[(y + 2) * W + x + 2] = 2; } }
+  const at = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? A[y * W + x] : 0);
   const c = canvasOf(W, H), x2 = c.getContext('2d'), out = x2.createImageData(W, H), q = out.data;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (A[y * W + x]) continue; let col = null;
-    if (near(x, y, 1)) col = (x + y + ph) & 1 ? R[3] : R[2];
-    else if (near(x, y, 2) && ((x + y * 3 + ph * 2) & 3) === 0) col = R[1];
-    if (!col) continue; const X = flip ? W - 1 - x : x, i = (y * W + X) * 4; q[i] = col[0]; q[i + 1] = col[1]; q[i + 2] = col[2]; q[i + 3] = 255;
+    if (A[y * W + x]) continue;
+    const lit = at(flip ? x - 1 : x + 1, y) === 2 || at(x, y + 1) === 2, any = lit || at(flip ? x + 1 : x - 1, y) === 2 || at(x, y - 1) === 2; if (!any || (!lit && (ph & 1))) continue;
+    const col = lit ? R[3] : R[2], X = flip ? W - 1 - x : x, i = (y * W + X) * 4; q[i] = col[0]; q[i + 1] = col[1]; q[i + 2] = col[2]; q[i + 3] = 255;
   }
   x2.putImageData(out, 0, 0); g = { c, ox: (flip ? f.w - f.ox : f.ox) + 2, oy: f.oy + 2 };
   if (GLOW.size > 400) GLOW.delete(GLOW.keys().next().value);
@@ -92,17 +107,27 @@ export function swingFx(p, a, box) {
 export function blowLanded(e, dmg, w, p) {
   if (!w) return;
   if (w.aff) afflict(e, w.aff, dmg, { heavy: w.cls === 'heavy', from: p.x, hand: true });
-  if (w.echo && !(e.hp <= 0)) for (let k = 1; k <= w.echo; k++) T().push({ kind: 'echo', z: e, t: 0, at: 5 * k, dmg: Math.max(1, Math.round(dmg * 0.5)), aff: w.aff, x: e.x, y: e.y });
+  echoOf(e, w, dmg);
   if (e.hp <= 0) killed(e, w, p);
 }
+// the echo of a blow: half of what it did (a sworn blade's, a third), struck again a breath behind as a set number: no second
+// crit, weakness or curse on top. Called for the blow of his hand and for his weapon thrown or shot (src/magic.js hurtFoe).
+export function echoOf(e, w, dmg) { if (w && w.echo && !(e.hp <= 0)) for (let k = 1; k <= w.echo; k++) T().push({ kind: 'echo', z: e, t: 0, at: 5 * k, dmg: Math.max(1, Math.round(dmg * (w.oath ? 0.35 : 0.5))), aff: w.aff, x: e.x, y: e.y }); }
 export function killed(e, w, p) {
   if (!w) return; const id = Object.keys(WEAPONS).find((k) => WEAPONS[k] === w);
   if (w.thirst && id) { const s = G.save; s.thirst = s.thirst || {}; s.thirst[id] = (s.thirst[id] || 0) + 1; if (s.thirst[id] % 20 === 0 && s.thirst[id] <= 500) number(p.x, p.y - 72, 'THIRST +1', RAMP('bleed')[4]); }
+  if (w.kindle && w.aff) {   // its kills spread it: what it slew bursts, and those beside it take the affliction (which may meet one they hold)
+    const b = foeBox(e), x = b[0] + b[2] / 2, y = b[1] + b[3] / 2; burst(w.aff, x, y, 14, 14); T().push({ kind: 'kring', x, y, aff: w.aff, t: 0, life: 12 });
+    for (const z of foes()) { if (z === e) continue; const zb = foeBox(z); if (Math.hypot(zb[0] + zb[2] / 2 - x, zb[1] + zb[3] / 2 - y) < 64) afflict(z, w.aff, Math.max(2, w.atk * 0.6), { share: 0.6, from: x, lay: true }); } }
   if (w.souls) { const b = foeBox(e); T().push({ kind: 'soul', x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, vx: 0, vy: -2, t: 0, life: 150, dmg: Math.max(2, Math.round(w.atk * 0.6)), aff: w.aff || 'curse', hits: new Set() }); }
 }
 
 // ---------------------------------------------------------------- the arts
-const hitBox = (box, dmg, o) => { let n = 0; for (const z of foes()) { if (o.hits && o.hits.has(z)) continue; if (!overlap(box, foeBox(z))) continue; if (smite(z, dmg, o.fromX ?? G.player.x, z.y - 30, { cls: o.cls || 'slash', el: elOf(o.aff), aff: o.aff, hits: o.hits, heavy: o.heavy, onKill: o.onKill })) n++; } return n; };
+// an art's blow on everything in a box. `combo`: an art's cuts never count toward a foe's hit-streak escape (the last of a
+// flurry must not whiff), though they keep their hit-stop. o.cap = { n: Map, max }: no more than `max` of one cast's blows
+// land on any one foe, and those after the first only keep its affliction alive (they fill no gauge).
+const hitBox = (box, dmg, o) => { let n = 0; for (const z of foes()) { if (o.hits && o.hits.has(z)) continue; if (!overlap(box, foeBox(z))) continue; const had = o.cap ? o.cap.n.get(z) || 0 : 0; if (o.cap && had >= o.cap.max) continue;
+  if (smite(z, dmg, o.fromX ?? G.player.x, z.y - 30, { cls: o.cls || 'slash', el: elOf(o.aff), aff: o.aff, hits: o.hits, heavy: o.heavy, combo: true, lightAff: had > 0, onKill: o.onKill })) { n++; if (o.cap) o.cap.n.set(z, had + 1); } } return n; };
 // he may loose an art: holding UP, with mana for it, and nothing at hand that UP would answer
 // (the mana goes when the art goes out, on the blow's frame: a swing a hit breaks costs nothing). The arts that run on the
 // floor are not asked for in the air.
@@ -115,6 +140,8 @@ export function wantsTech(p, up, id = G.save.equip) {
   return w.tech;
 }
 // on the frame the blow lands
+// an art that carries him through a blow makes him untouchable for its length, but only once a second: mana cannot buy an unbroken shield
+const artInv = (p, n) => { if (G.tick - (p.artInvAt ?? -999) >= 60) { p.inv = Math.max(p.inv, n); p.artInvAt = G.tick; } };
 export function loosenTech(p, a, atk) {
   const w = WEAPONS[a.id], t = TECHS[a.tech]; if (!w || !t || G.save.mp < t.mp) return;
   if (GROUND_ARTS.has(a.tech) && !p.onGround) return;   // a floor art he left the floor during: it does not go out, and costs nothing
@@ -129,18 +156,22 @@ export function loosenTech(p, a, atk) {
     case 'blink': { const x0 = p.x; let x1 = p.x; for (let s = 0; s < 124; s += 4) { if (wallAt(p.x + f * (s + 4), p.y, 6, 50) || floorAt(p.x + f * (s + 4), p.y - 8, p.y + 10) === null) break; x1 = p.x + f * (s + 4); }
       const H = ART.atlases.hero, cur = H.anims[a.name], fr = cur ? cur.frames[animAt(cur, a.t)[0]] : null;
       for (let k = 0; k < 4; k++) T().push({ kind: 'ghost', x: x0 + ((x1 - x0) * k) / 4, y: p.y, frame: fr, flip: f < 0, aff: aff || 'void', t: -k * 2, life: 18 });
-      hitBox([Math.min(x0, x1) - 10, p.y - 56, Math.abs(x1 - x0) + 20, 56], dmg, { ...base, aff, cls: 'slash', onKill }); p.x = x1; p.inv = Math.max(p.inv, 20); G.shake = Math.max(G.shake, 3); sfx('dash');
+      hitBox([Math.min(x0, x1) - 10, p.y - 56, Math.abs(x1 - x0) + 20, 56], dmg, { ...base, aff, cls: 'slash', onKill }); p.x = x1; artInv(p, 20); G.shake = Math.max(G.shake, 3); sfx('dash');
       for (let k = 0; k < 10; k++) burst(aff || 'void', x0 + (x1 - x0) * Math.random(), p.y - rnd(8, 48), 1, 2); break; }
-    case 'pillar': for (let k = 0; k < 4; k++) { const x = p.x + f * (40 + k * 34), fy = floorAt(x, p.y - 40, p.y + 40); if (fy === null || solid(x, p.y - 20)) break; T().push({ ...base, kind: 'pillar', x, y: fy, at: k * 7, life: k * 7 + 22, hits: new Set(), onKill }); } sfx('swingHeavy'); break;
+    case 'pillar': { let x0 = p.x + f * 40; for (const z of foes()) { const b = foeBox(z), zx = b[0] + b[2] / 2, d = (zx - p.x) * f; if (d > 24 && d < (x0 - p.x) * f + 140 && Math.abs(z.y - p.y) < 40) { x0 = zx; break; } }   // the first bursts under the foe in front of him
+      for (let k = 0; k < 4; k++) { const x = x0 + f * k * 30, fy = floorAt(x, p.y - 40, p.y + 40); if (fy === null || solid(x, p.y - 20)) break; T().push({ ...base, kind: 'pillar', x, y: fy, at: k * 7, life: k * 7 + 22, hits: new Set(), onKill }); } sfx('swingHeavy'); break; }
     case 'quake': for (const d of [-1, 1]) T().push({ ...base, kind: 'quake', x: p.x + d * 14, x0: p.x + d * 14, y: p.y, vx: d * 4.6, life: 38, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 6); sfx('land'); break;
     case 'shards': for (let k = -2; k <= 2; k++) { const an = k * 0.2; T().push({ ...base, kind: 'shard', x: p.x + f * 20, y, vx: f * Math.cos(an) * 6.6, vy: Math.sin(an) * 6.6, life: 42, hits: new Set(), onKill }); } sfx('swing'); break;
-    case 'chain': { let from = [p.x + f * 24, y], n = 0; const hit = new Set();
+    case 'chain': { let from = [p.x + f * 24, y], n = 0, first = null, back = false; const hit = new Set();
       for (let k = 0; k < 5; k++) { let best = null, bd = k ? 130 : 230; for (const z of foes()) { if (hit.has(z)) continue; const b = foeBox(z), zx = b[0] + b[2] / 2, zy = b[1] + b[3] / 2; if (!k && Math.sign(zx - p.x) === -f && Math.abs(zx - p.x) > 16) continue; const d = Math.hypot(zx - from[0], zy - from[1]); if (d < bd) { bd = d; best = [z, zx, zy]; } }
-        if (!best) break; hit.add(best[0]); T().push({ kind: 'link', x0: from[0], y0: from[1], x1: best[1], y1: best[2], z: best[0], at: k * 3, t: 0, life: k * 3 + 1, aff: aff || 'shock', dmg, onKill }); from = [best[1], best[2]]; n++; }
+        if (!best && k === 1 && first) { best = first; back = true; }   // nothing else to leap to: it comes back once on the first
+        if (!best) break; if (!first) first = best; hit.add(best[0]); T().push({ kind: 'link', x0: from[0], y0: from[1], x1: best[1], y1: best[2], z: best[0], at: k * 3, t: 0, life: k * 3 + 1, aff: aff || 'shock', dmg, onKill }); from = [best[1], best[2]]; n++; if (back) break; }
       if (!n) arc(p.x + f * 20, y, p.x + f * 120, y + rnd(-10, 10), aff || 'shock', 8); sfx('tick'); break; }
     case 'nova': T().push({ ...base, kind: 'nova', x: p.x, y: p.y - 30, life: 18, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 4); sfx('swingHeavy'); break;
-    case 'rain': { const fy = p.y; for (let k = 0; k < 6; k++) { const x = p.x + f * (36 + k * 22) + rnd(-4, 4); T().push({ ...base, kind: 'blade', x, y: Math.max(G.cam.y - 10, fy - 190), vy: 0, fy, at: k * 4, life: 70, hits: new Set(), onKill }); } sfx('swing'); break; }
-    case 'drill': T().push({ ...base, kind: 'drill', f, life: 20, hits: new Set(), every: 5, onKill }); p.inv = Math.max(p.inv, 22); sfx('dash'); break;
+    case 'rain': { const fy = p.y, tg = foes().map((z) => { const b = foeBox(z); return [b[0] + b[2] / 2, (b[0] + b[2] / 2 - p.x) * f, z]; }).filter((q) => q[1] > 8 && q[1] < 240 && Math.abs(q[2].y - p.y) < 90).sort((a, b) => a[1] - b[1]).slice(0, 6);   // the six nearest ahead: the blades fall on them (twice or more on a lone one), or in a row if there is nobody
+      const cap = { n: new Map(), max: 2 }, slots = [...tg, ...tg].slice(0, 6), last = tg.length ? tg[tg.length - 1][0] : p.x + f * 14;   // two on any one foe at the most; the rest fall on in a row beyond
+      for (let k = 0; k < 6; k++) { const x = k < slots.length ? slots[k][0] + (k >= tg.length ? rnd(-6, 6) : 0) : last + f * 22 * (k - slots.length + 1) + rnd(-4, 4); T().push({ ...base, cap, kind: 'blade', x, y: Math.max(G.cam.y - 10, fy - 190), vy: 0, fy, at: k * 4, life: 70, hits: new Set(), onKill }); } sfx('swing'); break; }
+    case 'drill': T().push({ ...base, kind: 'drill', f, life: 20, hits: new Set(), every: 5, onKill }); artInv(p, 22); sfx('dash'); break;
     case 'vortex': T().push({ ...base, kind: 'vortex', x: p.x + f * 30, y: p.y, vx: f * 2.6, life: 84, every: 12, onKill }); sfx('swing'); break;
     case 'bloom': hazard(p.x + f * 60, p.y, aff || 'poison', Math.max(1, dmg), { kind: 'cloud', life: 190, w: 76, every: 20 }); for (let k = 0; k < 14; k++) burst(aff || 'poison', p.x + f * 60 + rnd(-30, 30), p.y - rnd(4, 40), 1, 2); sfx('squelch'); break;
     case 'souls': G.tfx = T().filter((o) => o.kind !== 'orbit'); for (let k = 0; k < 3; k++) T().push({ ...base, kind: 'orbit', a: (k * Math.PI * 2) / 3, life: 240, cd: new Map(), onKill }); sfx('level'); break;   // one choir at a time: a second casting renews it
@@ -202,9 +233,16 @@ export const resetTechs = () => { G.tfx = []; };
 const px = (ctx, c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
 // a ring of sound or light: a band two pixels deep round an ellipse, broken into dashes of five (never loose dots)
 export function band(ctx, R, x, y, rx, ry, ph = 0, bright = true) {
-  const n = Math.max(12, Math.round(Math.PI * (rx + ry))), seen = new Set();
-  for (let i = 0; i < n; i++) { if (((i + Math.round(ph)) % 8 + 8) % 8 >= 5) continue; const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-    for (const [d, col] of [[0, bright ? R[4] : R[3]], [-1.2, R[2]]]) { const X = Math.round(x + c * (rx + d)), Y = Math.round(y + s * (ry + d)), key = X * 4096 + Y; if (seen.has(key)) continue; seen.add(key); px(ctx, col, X, Y); } }
+  const n = Math.max(16, Math.round(Math.PI * (rx + ry) * 1.3)), seen = new Set();
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), back = sn < -0.2;
+    for (const [d, col] of [[0, back ? R[2] : bright ? R[4] : R[3]], [-1, back ? R[2] : R[3]]]) { const X = Math.round(x + c * (rx + d)), Y = Math.round(y + sn * (ry + d)), key = X * 4096 + Y; if (seen.has(key)) continue; seen.add(key); px(ctx, col, X, Y); } }
+  const a = ph * 0.2, bx = Math.round(x + Math.cos(a) * rx), by = Math.round(y + Math.sin(a) * ry); px(ctx, R[4], bx - 1, by - 1, 3, 3); px(ctx, R[3], bx - 2, by, 5, 1);
+}
+// a front of force going out: a ring `th` deep in four hard tones, its leading edge the brightest (never a dashed line)
+export function front(ctx, R, x, y, rx, ry, th = 6) {
+  const n = Math.max(24, Math.round(Math.PI * (rx + ry) * 1.4)), seen = new Set();
+  for (let d = 0; d < th; d++) { const col = R[d < 1 ? 4 : d < th * 0.4 ? 3 : d < th * 0.75 ? 2 : 1];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, X = Math.round(x + Math.cos(a) * (rx - d)), Y = Math.round(y + Math.sin(a) * (ry - d * (ry / Math.max(1, rx)))), key = X * 4096 + Y; if (rx - d < 1 || seen.has(key)) continue; seen.add(key); px(ctx, col, X, Y); } }
 }
 // a crescent bowed toward `f` at (x, y): half height h, thickness at its belly th; its leading rim lit, its trailing edge dithered
 function crescent(ctx, R, x, y, h, th, f, ph = 0) {
@@ -235,15 +273,19 @@ export function drawTechs(ctx, cx, cy) {
           px(ctx, R[4], sx - 1, y - hgt, 2, 1); }
         break; }
       case 'shard': { const v = Math.hypot(o.vx, o.vy) || 1, ux = o.vx / v, uy = o.vy / v; for (let s = -4; s <= 4; s++) { const wd = s > 2 ? 0 : s < -2 ? 0 : 1; px(ctx, s > 1 ? R[4] : R[3], x + ux * s, y + uy * s); if (wd) { px(ctx, R[2], x + ux * s - uy, y + uy * s + ux); px(ctx, R[1], x + ux * s + uy, y + uy * s - ux); } } break; }
-      case 'nova': { const r = 8 + (o.t / o.life) * 92; band(ctx, R, x, y, r, r * 0.85, o.t * 2, true); band(ctx, R, x, y, r + 1, r * 0.85 + 1, o.t * 2 + 4, false); if (r > 14) band(ctx, R, x, y, r - 7, (r - 7) * 0.85, -o.t * 2, false); break; }
+      case 'kring': { const r = 6 + (o.t / o.life) * 58; band(ctx, R, x, y, r, r * 0.8, o.t * 2, o.t < 6); if (o.t < 8) band(ctx, R, x, y, r * 0.6, r * 0.48, -o.t * 2, false); break; }   // a kill that spreads its affliction (kindle)
+      case 'nova': { const k = o.t / o.life, r = 8 + k * 92; front(ctx, R, x, y, r, r * 0.85, k < 0.5 ? 9 : k < 0.8 ? 6 : 3); break; }   // a front of its four tones going out, thinning as it is spent
       case 'blade': if (o.t >= o.at) { const fade = o.land > 4 && (o.t & 1); if (fade) break; px(ctx, R[1], x - 2, y - 22, 4, 16); px(ctx, R[3], x - 1, y - 22, 2, 16); px(ctx, R[4], x - 1, y - 22, 1, 14); px(ctx, R[4], x - 1, y - 6, 2, 3); px(ctx, R[2], x - 4, y - 24, 8, 2); px(ctx, R[1], x - 1, y - 30, 2, 6); px(ctx, R[3], x - 1, y - 32, 2, 2);
         if (!o.land) for (let j = 1; j < 4; j++) if ((o.t + j) & 1) px(ctx, R[2], x - 1, y - 32 - j * 5, 2, 3); } break;
       case 'drill': { const P = G.player, bx = P.x - cx + o.f * 18, by = P.y - 34 - cy; for (let s = 0; s < 36; s += 2) { const r = (36 - s) / 6, a = o.t * 0.9 + s * 0.5; px(ctx, s > 28 ? R[4] : R[3], bx + o.f * s, by + Math.sin(a) * r, 2, 1); px(ctx, R[1], bx + o.f * s, by - Math.sin(a) * r, 1, 1); } break; }
       case 'vortex': for (let j = 0; j < 6; j++) { const r = 6 + j * 4, yy = y - 6 - j * 8, a = o.t * 0.4 + j; for (let k = 0; k < 10; k++) { const t2 = a + (k / 10) * Math.PI * 2, X = x + Math.cos(t2) * r, Y = yy + Math.sin(t2) * 2; px(ctx, Math.sin(t2) > 0 ? R[3] : R[1], X, Y, 2, 1); } } break;
-      case 'orbit': case 'soul': { px(ctx, R[1], x - 3, y - 2, 6, 5); px(ctx, R[3], x - 2, y - 3, 4, 6); px(ctx, R[4], x - 1, y - 2, 2, 2); px(ctx, '#140d1f', x - 1, y + 1, 1, 1); px(ctx, '#140d1f', x + 1, y + 1, 1, 1); break; }
+      case 'orbit': case 'soul': {   // a soul: a pale skull of a wisp, hollow-eyed, and three lengths of tail streaming where it came from
+        const dx = o.kind === 'orbit' ? -Math.sin(o.a) : o.vx || 0, dy = o.kind === 'orbit' ? Math.cos(o.a) * 0.45 : o.vy || 0, l = Math.hypot(dx, dy) || 1, ux = -dx / l, uy = -dy / l, wv = Math.sin(o.t * 0.5) * 1.5;
+        for (const [d, w, c] of [[11, 2, R[2]], [8, 3, R[2]], [5, 4, R[3]]]) px(ctx, c, x + ux * d - w / 2 + uy * wv * (d / 11), y + uy * d - w / 2 + ux * wv * (d / 11), w, w);
+        px(ctx, R[3], x - 4, y - 3, 8, 6); px(ctx, R[3], x - 3, y - 4, 6, 8); px(ctx, R[4], x - 3, y - 3, 5, 4); px(ctx, R[4], x - 2, y - 4, 4, 1); px(ctx, '#140d1f', x - 2, y - 1, 2, 2); px(ctx, '#140d1f', x + 1, y - 1, 2, 2); px(ctx, R[2], x - 2, y + 3, 1, 1); px(ctx, R[2], x, y + 3, 1, 1); px(ctx, R[2], x + 2, y + 3, 1, 1); break; }
       case 'host': if (o.t >= o.at) { const H = ART.atlases.hero, run = H && H.anims.run; if (!run) break; const fr = run.frames[Math.floor(o.t / 3) % run.frames.length], s = spectre(fr, o.f < 0, o.aff || 'radiance'); if (s && (o.t < o.life - 10 || (o.t & 1))) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); } break;
       case 'iai': { const w = Math.min(o.len, o.t * 120), x0 = o.f > 0 ? x : x - w; if (o.t < 14) { px(ctx, R[2], x0, y - 1, w, 3); px(ctx, R[4], x0, y, w, 1); } else if (o.t & 1) px(ctx, R[3], x0, y, w, 1); break; }
-      case 'whirl': { const P = G.player, X = P.x - cx, Y = P.y - 28 - cy; band(ctx, R, X, Y, 52, 20, o.t * 4, true); band(ctx, R, X, Y - 6, 40, 14, -o.t * 4, false); break; }
+      case 'whirl': { const P = G.player, X = P.x - cx, Y = P.y - 28 - cy; crescent(ctx, R, X + P.face * 30, Y - 2, 24, 8, P.face, o.t); band(ctx, R, X, P.y - cy - 2, 46, 6, o.t * 3, o.t < o.life - 6); break; }   // the blade's own heavy smear swept before him, then behind as he turns, over one ring on the floor
     }
   }
 }
