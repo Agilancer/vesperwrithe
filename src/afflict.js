@@ -111,12 +111,14 @@ function drawHazard(ctx, h, cx, cy) {
   }
   if (h.kind === 'cloud') {   // puffs of the ramp that roll and thin
     for (let k = 0; k < 7; k++) { const px = xs + ((k * 37 + h.t * (k % 2 ? 0.4 : -0.3)) % Math.max(8, w)) | 0, py = y - 6 - ((k * 13 + (h.t >> 1)) % (h.h - 8)), r = 3 + (k % 3); if (Math.abs(px - xs - w / 2) > w / 2) continue;
-      ctx.fillStyle = R[k % 2 ? 1 : 2]; ctx.fillRect(px - r, py - 1, r * 2, 3); ctx.fillRect(px - r + 1, py - 2, r * 2 - 2, 5); ctx.fillStyle = R[3]; ctx.fillRect(px - r + 2, py - 2, 2, 1); }
+      ctx.fillStyle = R[k % 2 ? 1 : 2]; ctx.fillRect(px - r, py - 1, r * 2, 3); ctx.fillRect(px - r + 1, py - 2, r * 2 - 2, 5); ctx.fillStyle = R[k % 2 ? 3 : 4]; ctx.fillRect(px - r + 1, py - 2, r, 1); ctx.fillRect(px - r, py - 1, 1, 2); }   // (each puff lit along its top, so a dark cloud reads on a dark wall)
   }
 }
 
 // ---------------------------------------------------------------- applying
 const LORD = (e) => !!e.boss;
+// the colour of a number an affliction throws up: its ramp's light, and for the two dark ramps (curse, void) the pale ghost of it
+export const NCOL = (aff) => (aff === 'curse' || aff === 'void' ? '#d9c8f0' : RAMP[aff][4]);
 // pow: the damage of the blow that carried it; o.heavy: a heavy blow builds harder; o.from: where it came from (x);
 // o.share: the blow against his own attack (a gauge fills by the weight of the blow, not the count of them); o.light: a tick,
 // an echo or a pool's bite: it keeps an affliction alive but builds no gauge, leaps no arc and siphons nothing; o.hand: his own blow, or
@@ -129,8 +131,7 @@ export const MEETS = { burn: 'FROST, VENOM', frost: 'FIRE', shock: 'THE CHILLED'
 const MEET_OF = { 'burn+frost': 'SCALD', 'burn+poison': 'IGNITE', 'frost+shock': 'CONDUCT', 'quake+stone': 'SUNDER', 'curse+radiance': 'PURGE', 'burn+gust': 'WILDFIRE', 'gust+poison': 'MIASMA' };
 export const meetOf = (a, b) => (a && b ? MEET_OF[[a, b].sort().join('+')] || null : null);
 const near = (e, x, y, r) => G.enemies.filter((z) => { if (z === e || !alive(z)) return false; const zb = boxOf(z); return Math.hypot(zb[0] + zb[2] / 2 - x, zb[1] + zb[3] / 2 - y) < r; });
-const meet = (x, y, a1, a2, name, top = y - 26) => { (G.meets || (G.meets = [])).push({ x, y, a1, a2, t: 0 }); number(x, top - 20, name, RAMP[a1][4], true);   // (its name stands clear over the figure the blow throws up)
-  G.shake = Math.max(G.shake, 4); G.freeze = Math.max(G.freeze || 0, 3); };
+const meet = (x, y, a1, a2, name, top = y - 26, o = {}) => { (G.meets || (G.meets = [])).push({ x, y, a1, a2, name, top, t: 0, life: 18, dir: Math.sign(x - G.player.x) || 1, ...o }); number(x, top - 20, name, RAMP[a1 === 'curse' || a1 === 'void' ? a2 : a1][4], true); G.shake = Math.max(G.shake, 4); G.freeze = Math.max(G.freeze || 0, 3); };
 function react(e, a, aff, p0, b, mx, my) {
   const p = Math.max(p0, a.laid || 0);   // sized by the larger of the two blows that met
   if ((a.metAt || 0) > G.tick || (G.metTick || -99) + 10 > G.tick) return null;   // (one meeting a blow: a swing through three of them sets off the first)
@@ -147,11 +148,11 @@ function react(e, a, aff, p0, b, mx, my) {
     for (const z of near(e, mx, my, 60)) { hit(z, p * 0.5, RAMP.burn[3]); if (alive(z)) AF(z).burn = { t: 150, dmg: Math.max(1, Math.round(p * 0.1), (AF(z).burn && AF(z).burn.dmg) || 0), n: 0 }; }
     hit(e, p * 0.6 + v, RAMP.burn[4]);
   } else if (aff === 'shock' && cold) {
-    name = 'CONDUCT'; meet(mx, my, 'shock', 'frost', name, b[1]); sfx('tick'); a.zap = 30;
-    for (const z of near(e, mx, my, 160).slice(0, 4)) { const zb = boxOf(z), zx = zb[0] + zb[2] / 2, zy = zb[1] + zb[3] / 2; arc(mx, my, zx, zy, 'shock', 12); arc(mx, my - 4, zx, zy + 4, 'frost', 12); hurt(z, Math.max(1, Math.round(p * 0.6)), mx, zy - 30, { soft: true, quiet: true, col: RAMP.shock[4], aff: 'shock', chained: true }); }
-    hit(e, p * 0.4, RAMP.shock[4]);
+    name = 'CONDUCT'; const pts = [[mx, my]]; sfx('tick'); a.zap = 30;
+    for (const z of near(e, mx, my, 160).slice(0, 4)) { const zb = boxOf(z), zx = zb[0] + zb[2] / 2, zy = zb[1] + zb[3] / 2; pts.push([zx, zy]); arc(mx, my, zx, zy, 'shock', 12); arc(mx, my - 4, zx, zy + 4, 'frost', 12); hurt(z, Math.max(1, Math.round(p * 0.6)), mx, zy - 30, { soft: true, quiet: true, col: RAMP.shock[4], aff: 'shock', chained: true }); }
+    meet(mx, my, 'shock', 'frost', name, b[1], { pts }); hit(e, p * 0.4, RAMP.shock[4]);
   } else if (aff === 'quake' && grey) {
-    name = 'SUNDER'; const was = a.stoned > 0; a.stoned = 0; a.grey = 0; a.crackAt = G.tick + 240; meet(mx, my, 'stone', 'quake', name, b[1]); sfx('thud'); G.shake = Math.max(G.shake, 6);
+    name = 'SUNDER'; const was = a.stoned > 0; a.stoned = 0; a.grey = 0; a.crackAt = G.tick + 240; meet(mx, my, 'stone', 'quake', name, b[1], { box: b.slice() }); sfx('thud'); G.shake = Math.max(G.shake, 6);
     for (let i = 0; i < 12; i++) mote(mx + rnd(-6, 6), my + rnd(-10, 10), 'stone', { sh: 'chip', vx: rnd(-2.8, 2.8), vy: rnd(-3.6, -0.8), g: 0.22, life: irnd(18, 30), c: RAMP.stone[4], c2: RAMP.stone[2] });
     hit(e, p * (was ? 1.6 : 0.9), RAMP.stone[4]);
   } else if (aff === 'radiance' && a.curse > 0) {
@@ -189,7 +190,7 @@ export function afflict(e, aff, pow, o = {}) {
       if (!LORD(e) && !o.light) e.stun = Math.max(e.stun || 0, 10); a.zap = 20; burst('shock', mx, my, 6, 6);
       if (o.chained || o.light) break;
       let n = 0; for (const z of G.enemies) { if (n >= 2 || z === e || !alive(z)) continue; const zb = boxOf(z), zx = zb[0] + zb[2] / 2, zy = zb[1] + zb[3] / 2; if (Math.hypot(zx - mx, zy - my) > 110) continue;
-        arc(mx, my, zx, zy); n++; hurt(z, Math.max(1, Math.round(p * 0.45)), mx, zy - 30, { soft: true, quiet: true, col: RAMP.shock[3], aff: 'shock', chained: true }); }
+        arc(mx, my, zx, zy); n++; hurt(z, Math.max(1, Math.round(p * 0.45)), mx, zy - 30, { soft: true, quiet: true, col: RAMP.shock[4], aff: 'shock', chained: true }); }
       if (n) sfx('tick');
       break; }
     case 'radiance': (a.flares || (a.flares = [])).push({ t: 8, dmg: Math.max(1, Math.round(p * (isUndead(e) ? 0.6 : 0.3))) }); burst('radiance', mx, my, 4, 6); break;
@@ -226,11 +227,11 @@ export function struck(e, dmg, blow) {
 export function afflictTick(e) {
   const a = e.af; if (!a) return false; const b = boxOf(e), mx = b[0] + b[2] / 2, onScreen = mx > G.cam.x - 20 && mx < G.cam.x + G.ww + 20;
   const tick = (dmg, col) => hurt(e, dmg, mx, b[1] + b[3] / 2 - 30, { soft: true, quiet: true, col });
-  if (a.burn) { if (--a.burn.t <= 0) a.burn = null; else { if (a.burn.t % 20 === 0) tick(a.burn.dmg, RAMP.burn[3]); if (onScreen && G.tick % 3 === 0) STYLE.flame(b[0] + rnd(2, b[2] - 2), b[1] + rnd(1, b[3] * 0.22)); if (onScreen && G.tick % 7 === 0) STYLE.burn(b[0] + rnd(2, b[2] - 2), b[1] + rnd(b[3] * 0.35, b[3] * 0.8)); } }
+  if (a.burn) { if (--a.burn.t <= 0) a.burn = null; else { if (a.burn.t % 20 === 0) tick(a.burn.dmg, RAMP.burn[4]); if (onScreen && G.tick % 3 === 0) STYLE.flame(b[0] + rnd(2, b[2] - 2), b[1] + rnd(1, b[3] * 0.22)); if (onScreen && G.tick % 7 === 0) STYLE.burn(b[0] + rnd(2, b[2] - 2), b[1] + rnd(b[3] * 0.35, b[3] * 0.8)); } }
   if (!alive(e)) return false;
   if (a.poison) { if (--a.poison.t <= 0) a.poison = null; else { if (--a.poison.next <= 0) { a.poison.next = 30; tick(a.poison.dmg * a.poison.n, RAMP.poison[4]); } if (onScreen && G.tick % (8 - a.poison.n) === 0) STYLE.poison(b[0] + rnd(2, b[2] - 2), b[1] + rnd(0, b[3] * 0.6)); } }
   if (!alive(e)) return false;
-  if (a.acid) { if (--a.acid.t <= 0) a.acid = null; else { if (--a.acid.next <= 0) { a.acid.next = 24; tick(a.acid.dmg, RAMP.acid[3]); } if (onScreen && G.tick % 5 === 0) STYLE.acid(b[0] + rnd(2, b[2] - 2), b[1] + rnd(0, b[3] * 0.5)); if (onScreen && G.tick % 11 === 0) mote(b[0] + rnd(2, b[2] - 2), b[1] + 4, 'acid', { sh: 'wisp', vy: -0.5, c: RAMP.acid[1], c2: RAMP.acid[0], life: 20 }); } }
+  if (a.acid) { if (--a.acid.t <= 0) a.acid = null; else { if (--a.acid.next <= 0) { a.acid.next = 24; tick(a.acid.dmg, RAMP.acid[4]); } if (onScreen && G.tick % 5 === 0) STYLE.acid(b[0] + rnd(2, b[2] - 2), b[1] + rnd(0, b[3] * 0.5)); if (onScreen && G.tick % 11 === 0) mote(b[0] + rnd(2, b[2] - 2), b[1] + 4, 'acid', { sh: 'wisp', vy: -0.5, c: RAMP.acid[1], c2: RAMP.acid[0], life: 20 }); } }
   if (!alive(e)) return false;
   if (a.flares) { for (const f of a.flares) if (--f.t === 0) { tick(f.dmg, RAMP.radiance[4]); for (let i = 0; i < 8; i++) mote(mx + rnd(-3, 3), b[1] + b[3], 'radiance', { sh: 'flake', vx: rnd(-0.3, 0.3), vy: rnd(-3, -1.4), life: irnd(14, 22), c: RAMP.radiance[4], c2: RAMP.radiance[3] }); (G.flares || (G.flares = [])).push({ x: mx, y: b[1] + b[3], h: b[3] + 16, t: 0 }); } a.flares = a.flares.filter((f) => f.t > 0); if (!a.flares.length) a.flares = null; }
   if (!alive(e)) return false;
@@ -253,7 +254,7 @@ export function updateAfflict() {
   const a = P(); for (const m of a) { m.t++; m.vy += m.g; m.vx *= m.drag; m.vy *= m.g ? 1 : m.drag; m.x += m.vx; m.y += m.vy; } G.aparts = a.filter((m) => m.t < m.life);
   if (G.arcs) G.arcs = G.arcs.filter((r) => ++r.t < r.life);
   if (G.flares) G.flares = G.flares.filter((f) => ++f.t < 14);
-  if (G.meets) G.meets = G.meets.filter((m) => ++m.t < 14);
+  if (G.meets) G.meets = G.meets.filter((m) => ++m.t < (m.life || 14));
   if (G.streams) { const p = G.player; for (const s of G.streams) { s.t++; const dx = p.x - s.x, dy = p.y - 36 - s.y, d = Math.hypot(dx, dy) || 1, v = Math.min(6, 1 + s.t * 0.25); s.x += (dx / d) * v + Math.sin(s.t * 0.5) * 0.6; s.y += (dy / d) * v; if (d < 8) s.t = s.life; } G.streams = G.streams.filter((s) => s.t < s.life); }
   if (G.hazards) {
     for (const h of G.hazards) {
@@ -262,7 +263,7 @@ export function updateAfflict() {
       if (h.t % h.every !== 0) continue;
       for (const z of G.enemies) { if (!alive(z)) continue; const zb = boxOf(z); if (zb[0] + zb[2] < h.x - h.w / 2 || zb[0] > h.x + h.w / 2 || zb[1] > h.y + 2 || zb[1] + zb[3] < h.y - h.h) continue;
         const bit = AF(z).bit || (AF(z).bit = {}); if ((bit[h.aff] || 0) > G.tick) continue; bit[h.aff] = G.tick + 20;   // one bite of a kind in twenty ticks, however many pools lie under it
-        hurt(z, h.dmg, h.x, zb[1] + zb[3] / 2 - 30, { soft: true, quiet: true, col: RAMP[h.aff][3], aff: h.aff }); }
+        hurt(z, h.dmg, h.x, zb[1] + zb[3] / 2 - 30, { soft: true, quiet: true, col: NCOL(h.aff), aff: h.aff }); }
     }
     G.hazards = G.hazards.filter((h) => h.t < h.life);
   }
@@ -296,11 +297,25 @@ export function drawAfflict(ctx, cx, cy) {
     const R = RAMP.radiance, x = Math.round(f.x - cx), y = Math.round(f.y - cy), h = Math.round(f.h * Math.min(1, f.t / 3)), w = (f.t < 8 ? 4 : 2) * (f.wide ? 2 : 1);
     ctx.fillStyle = R[2]; ctx.fillRect(x - w, y - h, w * 2, h); ctx.fillStyle = R[4]; ctx.fillRect(x - 1, y - h, 2, h); if (f.t < 6) { ctx.fillStyle = R[3]; ctx.fillRect(x - 6, y - 2, 12, 2); }
   }
-  for (const m of G.meets || []) {   // two afflictions meeting: a star of eight rays thrown out from the foe, every other ray in the other's ramp
-    const x = Math.round(m.x - cx), y = Math.round(m.y - cy), r0 = 4 + m.t * 2.2, len = m.t < 8 ? 6 : 3;
-    for (let k = 0; k < 8; k++) { const R = RAMP[k & 1 ? m.a2 : m.a1], dx = [1, 1, 0, -1, -1, -1, 0, 1][k], dy = [0, -1, -1, -1, 0, 1, 1, 1][k], q = dx && dy ? 0.7 : 1;
-      for (let i = 0; i < len; i++) { const d = (r0 + i) * q; ctx.fillStyle = i < 2 ? R[2] : m.t < 6 ? R[4] : R[3]; ctx.fillRect(Math.round(x + dx * d), Math.round(y + dy * d), 2, 2); } }
-    if (m.t < 4) { ctx.fillStyle = RAMP[m.a1][4]; ctx.fillRect(x - 3, y - 3, 6, 6); ctx.fillStyle = RAMP[m.a2][3]; ctx.fillRect(x - 4, y - 1, 8, 2); ctx.fillRect(x - 1, y - 4, 2, 8); }
+  for (const m of G.meets || []) {   // two afflictions meeting: each its own short picture (never a number alone)
+    const x = Math.round(m.x - cx), y = Math.round(m.y - cy), t = m.t, A = RAMP[m.a1], B = RAMP[m.a2], F = RAMP.burn;
+    const lick = (fx, fy, h) => { ctx.fillStyle = F[2]; ctx.fillRect(fx - 1, fy - 1, 3, 2); ctx.fillRect(fx - 1 + ((t >> 1) & 1), fy - h + 1, 2, h - 2); ctx.fillStyle = F[3]; ctx.fillRect(fx, fy - h + 2, 1, h - 2); ctx.fillStyle = F[4]; ctx.fillRect(fx, fy - 2, 1, 2); };
+    if (t < 3) { ctx.fillStyle = A[4]; ctx.fillRect(x - 4, y - 4, 8, 8); ctx.fillStyle = B[4]; ctx.fillRect(x - 6, y - 1, 12, 2); ctx.fillRect(x - 1, y - 6, 2, 12); }   // the instant of it: a cross of both lights
+    switch (m.name) {
+      case 'SCALD': { const G2 = RAMP.gust; for (let k = 0; k < 3; k++) { const px = x + (k - 1) * 11 + Math.round(Math.sin((t + k * 5) * 0.4) * 2), py = y + 6 - Math.round(t * (1.6 + k * 0.3)) - k * 3, r = 3 + Math.min(4, t >> 2); if (t > 13 && ((t + k) & 1)) continue;   // three puffs of steam going up off it
+        ctx.fillStyle = G2[3]; ctx.fillRect(px - r, py - 1, r * 2, 4); ctx.fillRect(px - r + 2, py - 3, r * 2 - 4, 8); ctx.fillStyle = G2[4]; ctx.fillRect(px - r + 2, py - 3, r, 2); ctx.fillStyle = RAMP.frost[2]; ctx.fillRect(px - r + 2, py + 4, r * 2 - 4, 1); } break; }
+      case 'IGNITE': { const r = Math.min(60, 8 + t * 5), n = 14; for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + t * 0.1, fx = Math.round(x + Math.cos(a) * r), fy = Math.round(y + Math.sin(a) * r * 0.55 + 6); if (t > 12 && (k & 1)) continue; lick(fx, fy, 6 + (k % 3)); }   // a ring of fire opening to what it catches
+        if (t < 8) { ctx.fillStyle = RAMP.poison[3]; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2, d = 4 + t * 2; ctx.fillRect(Math.round(x + Math.cos(a) * d), Math.round(y + Math.sin(a) * d), 2, 2); } } break; }
+      case 'CONDUCT': if (t < 6) for (const [qx, qy] of m.pts || []) { const X = Math.round(qx - cx), Y = Math.round(qy - cy), d = 3 + t; ctx.fillStyle = t < 3 ? '#ffffff' : A[4]; ctx.fillRect(X - d, Y - 1, d * 2, 2); ctx.fillRect(X - 1, Y - d, 2, d * 2); ctx.fillStyle = B[4]; ctx.fillRect(X - 2, Y - 2, 4, 4); } break;   // a white flash on each of the frozen it leaps to
+      case 'SUNDER': { const b = m.box || [m.x - 8, m.y - 20, 16, 40], bx = Math.round(b[0] - cx), by = Math.round(b[1] - cy), S = RAMP.stone;   // the stone splits along a crack and comes away in three slabs
+        if (t < 5) { ctx.fillStyle = S[0]; let px = bx + (b[2] >> 1); for (let yy = 0; yy < b[3]; yy += 4) { ctx.fillRect(px, by + yy, 2, 4); px += ((yy >> 2) % 3) - 1; } }
+        else for (let k = 0; k < 3; k++) { const d = (t - 5) * (1.2 + k * 0.5), sx = bx + [0, b[2] * 0.4, b[2] * 0.1][k] + (k === 1 ? d : -d * (k ? 0.4 : 1)), sy = by + [2, b[3] * 0.3, b[3] * 0.62][k] + (t - 5) * (t - 5) * 0.12 * (k + 1), w = Math.round(b[2] * [0.6, 0.6, 0.8][k]), h = Math.round(b[3] * 0.3); if (t > 14 && ((t + k) & 1)) continue;
+          ctx.fillStyle = S[2]; ctx.fillRect(Math.round(sx), Math.round(sy), w, h); ctx.fillStyle = S[4]; ctx.fillRect(Math.round(sx), Math.round(sy), w, 2); ctx.fillRect(Math.round(sx), Math.round(sy), 2, h - 2); ctx.fillStyle = S[1]; ctx.fillRect(Math.round(sx) + 2, Math.round(sy) + h - 2, w - 2, 2); } break; }
+      case 'WILDFIRE': for (let k = 0; k < 9; k++) { const d = k * 10 + 6; if (d > t * 9) break; if (t > 12 && (k & 1)) continue; lick(x + m.dir * d, y + 4 - Math.round(Math.sin((k + t) * 0.7) * 3), 7 + (k % 3)); } break;   // one streamer of flame blown ninety pixels downwind
+      case 'MIASMA': { const P2 = RAMP.poison; for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2 + 0.6, d = Math.min(26, t * 3), px = Math.round(x + Math.cos(a) * d), py = Math.round(y + 8 + Math.sin(a) * d * 0.4), r = 5; if (t > 13 && (k & 1)) continue;   // its venom thrown out in puffs, rimmed in light so it reads on a dark wall
+        ctx.fillStyle = P2[2]; ctx.fillRect(px - r, py - 1, r * 2, 4); ctx.fillRect(px - r + 2, py - 3, r * 2 - 4, 8); ctx.fillStyle = P2[4]; ctx.fillRect(px - r + 2, py - 3, r, 1); ctx.fillStyle = P2[3]; ctx.fillRect(px - r, py - 1, 2, 2); } break; }
+      default: break;   // PURGE: the tall light is its picture (G.flares)
+    }
   }
   for (const s of G.streams || []) { const R = RAMP[s.aff], x = Math.round(s.x - cx), y = Math.round(s.y - cy); ctx.fillStyle = R[3]; ctx.fillRect(x, y, 2, 2); ctx.fillStyle = R[1]; ctx.fillRect(x - 1, y + 1, 1, 1); ctx.fillRect(x + 2, y, 1, 1); }
   for (const r of G.arcs || []) drawArc(ctx, r, cx, cy);

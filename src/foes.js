@@ -253,7 +253,7 @@ function flashOf(e) {
   if(e.outline)return e.outline;
   const held=heldTint(e); if(held&&!(e.flash>3))return held;
   if(e.boss&&!e.liveCycle&&e.area!=='barbican')return e.flash===6?'hit1':null;
-  return e.flash>3?'hit1':e.flash?'hit2':null;
+  return e.flash>3?'hit1':e.flash&&!e.softHit?'hit2':null;   // (a soft hit, a tick or an echo is two ticks of white and no more: a flurry never keeps it a paper cut-out)
 }
 // the heavy tell's pulse: on for 3 ticks of every 6 while it lasts
 export const tellOn = (e) => !!(e.tg && e.tg.k === 'heavy' && e.tg.t % 6 < 3);
@@ -578,10 +578,10 @@ export function hitFoe(e, a, p, onDown) {
   const raw = a.echo ? Math.max(1, a.dmg) : raw0 && !a.quiet ? raw0 + struck(e, raw0, a) : raw0;   // an echo is a set number (its blow's crit, weakness, curse and armour are in it already) and never shatters   // a blow on a foe frozen solid shatters it
   const dmg = e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
-  if (a.hits) a.hits.add(e); e.flash = 6;
+  if (a.hits) a.hits.add(e); if (a.soft || a.echo || a.quiet) { if (!(e.flash > 0 && !e.softHit)) { e.flash = 5; e.softHit = true; } } else { e.flash = 6; e.softHit = false; }
   if ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { if (!a.quiet) { impact(e.x - dir * 2, hy, 'stab', dir, false, fluid); sfx('deny'); } return; }   // a guard, a shell, a parry
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
-  if (a.quiet) { e.flash = Math.min(e.flash, 2); number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown, b, fluid); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
+  if (a.quiet) { number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown, b, fluid); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
   number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : a.col || (m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff'), crit);
   const hx = b[0]+b[2]/2;
   impact(hx - dir * 2, hy, a.cls, dir, a.cls === 'heavy' || crit, fluid);

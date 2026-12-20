@@ -226,9 +226,16 @@ export const resetTechs = () => { G.tfx = []; };
 const px = (ctx, c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
 // a ring of sound or light: a band two pixels deep round an ellipse, broken into dashes of five (never loose dots)
 export function band(ctx, R, x, y, rx, ry, ph = 0, bright = true) {
-  const n = Math.max(12, Math.round(Math.PI * (rx + ry))), seen = new Set();
-  for (let i = 0; i < n; i++) { if (((i + Math.round(ph)) % 8 + 8) % 8 >= 5) continue; const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-    for (const [d, col] of [[0, bright ? R[4] : R[3]], [-1.2, R[2]]]) { const X = Math.round(x + c * (rx + d)), Y = Math.round(y + s * (ry + d)), key = X * 4096 + Y; if (seen.has(key)) continue; seen.add(key); px(ctx, col, X, Y); } }
+  const n = Math.max(16, Math.round(Math.PI * (rx + ry) * 1.3)), seen = new Set();
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), back = sn < -0.2;
+    for (const [d, col] of [[0, back ? R[2] : bright ? R[4] : R[3]], [-1, back ? R[2] : R[3]]]) { const X = Math.round(x + c * (rx + d)), Y = Math.round(y + sn * (ry + d)), key = X * 4096 + Y; if (seen.has(key)) continue; seen.add(key); px(ctx, col, X, Y); } }
+  const a = ph * 0.2, bx = Math.round(x + Math.cos(a) * rx), by = Math.round(y + Math.sin(a) * ry); px(ctx, R[4], bx - 1, by - 1, 3, 3); px(ctx, R[3], bx - 2, by, 5, 1);
+}
+// a front of force going out: a ring `th` deep in four hard tones, its leading edge the brightest (never a dashed line)
+export function front(ctx, R, x, y, rx, ry, th = 6) {
+  const n = Math.max(24, Math.round(Math.PI * (rx + ry) * 1.4)), seen = new Set();
+  for (let d = 0; d < th; d++) { const col = R[d < 1 ? 4 : d < th * 0.4 ? 3 : d < th * 0.75 ? 2 : 1];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, X = Math.round(x + Math.cos(a) * (rx - d)), Y = Math.round(y + Math.sin(a) * (ry - d * (ry / Math.max(1, rx)))), key = X * 4096 + Y; if (rx - d < 1 || seen.has(key)) continue; seen.add(key); px(ctx, col, X, Y); } }
 }
 // a crescent bowed toward `f` at (x, y): half height h, thickness at its belly th; its leading rim lit, its trailing edge dithered
 function crescent(ctx, R, x, y, h, th, f, ph = 0) {
@@ -260,15 +267,18 @@ export function drawTechs(ctx, cx, cy) {
         break; }
       case 'shard': { const v = Math.hypot(o.vx, o.vy) || 1, ux = o.vx / v, uy = o.vy / v; for (let s = -4; s <= 4; s++) { const wd = s > 2 ? 0 : s < -2 ? 0 : 1; px(ctx, s > 1 ? R[4] : R[3], x + ux * s, y + uy * s); if (wd) { px(ctx, R[2], x + ux * s - uy, y + uy * s + ux); px(ctx, R[1], x + ux * s + uy, y + uy * s - ux); } } break; }
       case 'kring': { const r = 6 + (o.t / o.life) * 58; band(ctx, R, x, y, r, r * 0.8, o.t * 2, o.t < 6); if (o.t < 8) band(ctx, R, x, y, r * 0.6, r * 0.48, -o.t * 2, false); break; }   // a kill that spreads its affliction (kindle)
-      case 'nova': { const r = 8 + (o.t / o.life) * 92; band(ctx, R, x, y, r, r * 0.85, o.t * 2, true); band(ctx, R, x, y, r + 1, r * 0.85 + 1, o.t * 2 + 4, false); if (r > 14) band(ctx, R, x, y, r - 7, (r - 7) * 0.85, -o.t * 2, false); break; }
+      case 'nova': { const k = o.t / o.life, r = 8 + k * 92; front(ctx, R, x, y, r, r * 0.85, k < 0.5 ? 9 : k < 0.8 ? 6 : 3); break; }   // a front of its four tones going out, thinning as it is spent
       case 'blade': if (o.t >= o.at) { const fade = o.land > 4 && (o.t & 1); if (fade) break; px(ctx, R[1], x - 2, y - 22, 4, 16); px(ctx, R[3], x - 1, y - 22, 2, 16); px(ctx, R[4], x - 1, y - 22, 1, 14); px(ctx, R[4], x - 1, y - 6, 2, 3); px(ctx, R[2], x - 4, y - 24, 8, 2); px(ctx, R[1], x - 1, y - 30, 2, 6); px(ctx, R[3], x - 1, y - 32, 2, 2);
         if (!o.land) for (let j = 1; j < 4; j++) if ((o.t + j) & 1) px(ctx, R[2], x - 1, y - 32 - j * 5, 2, 3); } break;
       case 'drill': { const P = G.player, bx = P.x - cx + o.f * 18, by = P.y - 34 - cy; for (let s = 0; s < 36; s += 2) { const r = (36 - s) / 6, a = o.t * 0.9 + s * 0.5; px(ctx, s > 28 ? R[4] : R[3], bx + o.f * s, by + Math.sin(a) * r, 2, 1); px(ctx, R[1], bx + o.f * s, by - Math.sin(a) * r, 1, 1); } break; }
       case 'vortex': for (let j = 0; j < 6; j++) { const r = 6 + j * 4, yy = y - 6 - j * 8, a = o.t * 0.4 + j; for (let k = 0; k < 10; k++) { const t2 = a + (k / 10) * Math.PI * 2, X = x + Math.cos(t2) * r, Y = yy + Math.sin(t2) * 2; px(ctx, Math.sin(t2) > 0 ? R[3] : R[1], X, Y, 2, 1); } } break;
-      case 'orbit': case 'soul': { px(ctx, R[1], x - 3, y - 2, 6, 5); px(ctx, R[3], x - 2, y - 3, 4, 6); px(ctx, R[4], x - 1, y - 2, 2, 2); px(ctx, '#140d1f', x - 1, y + 1, 1, 1); px(ctx, '#140d1f', x + 1, y + 1, 1, 1); break; }
+      case 'orbit': case 'soul': {   // a soul: a pale skull of a wisp, hollow-eyed, and three lengths of tail streaming where it came from
+        const dx = o.kind === 'orbit' ? -Math.sin(o.a) : o.vx || 0, dy = o.kind === 'orbit' ? Math.cos(o.a) * 0.45 : o.vy || 0, l = Math.hypot(dx, dy) || 1, ux = -dx / l, uy = -dy / l, wv = Math.sin(o.t * 0.5) * 1.5;
+        for (const [d, w, c] of [[11, 2, R[2]], [8, 3, R[2]], [5, 4, R[3]]]) px(ctx, c, x + ux * d - w / 2 + uy * wv * (d / 11), y + uy * d - w / 2 + ux * wv * (d / 11), w, w);
+        px(ctx, R[3], x - 4, y - 3, 8, 6); px(ctx, R[3], x - 3, y - 4, 6, 8); px(ctx, R[4], x - 3, y - 3, 5, 4); px(ctx, R[4], x - 2, y - 4, 4, 1); px(ctx, '#140d1f', x - 2, y - 1, 2, 2); px(ctx, '#140d1f', x + 1, y - 1, 2, 2); px(ctx, R[2], x - 2, y + 3, 1, 1); px(ctx, R[2], x, y + 3, 1, 1); px(ctx, R[2], x + 2, y + 3, 1, 1); break; }
       case 'host': if (o.t >= o.at) { const H = ART.atlases.hero, run = H && H.anims.run; if (!run) break; const fr = run.frames[Math.floor(o.t / 3) % run.frames.length], s = spectre(fr, o.f < 0, o.aff || 'radiance'); if (s && (o.t < o.life - 10 || (o.t & 1))) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); } break;
       case 'iai': { const w = Math.min(o.len, o.t * 120), x0 = o.f > 0 ? x : x - w; if (o.t < 14) { px(ctx, R[2], x0, y - 1, w, 3); px(ctx, R[4], x0, y, w, 1); } else if (o.t & 1) px(ctx, R[3], x0, y, w, 1); break; }
-      case 'whirl': { const P = G.player, X = P.x - cx, Y = P.y - 28 - cy; band(ctx, R, X, Y, 52, 20, o.t * 4, true); band(ctx, R, X, Y - 6, 40, 14, -o.t * 4, false); break; }
+      case 'whirl': { const P = G.player, X = P.x - cx, Y = P.y - 28 - cy; crescent(ctx, R, X + P.face * 30, Y - 2, 24, 8, P.face, o.t); band(ctx, R, X, P.y - cy - 2, 46, 6, o.t * 3, o.t < o.life - 6); break; }   // the blade's own heavy smear swept before him, then behind as he turns, over one ring on the floor
     }
   }
 }
