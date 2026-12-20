@@ -126,7 +126,7 @@ AI.chatterskull = (e, F) => {
   }
   const i = fr(e, F); if (i === 3) e.hopped = false; if (e.ground && i === 1 && !e.hopped) { e.hopped = true; F.jump(e, 2.2, e.face * 1.3); F.sfx('tick'); }
 };
-const NIP = [-2, -16, 9, 15];   // the bite in flight: the redrawn face, no further (its baked leap box is [0, -22, 7, 15])
+const NIP = [-2, -16, 14, 16];
 // a hop's landing: clear of walls and the room's ends
 const clear = (e, F, x) => x > 16 && x < F.G.rw - 16 && !F.wallAt(x, e.y, 6, 14, 4);
 // rock back and spring: it means to land on his spot as it is now (the floor marked there till it does)
