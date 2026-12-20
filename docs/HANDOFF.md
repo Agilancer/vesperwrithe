@@ -5,6 +5,56 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Flags in the wind · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`, approved in round 3)
+
+Out of doors every flag, banner and pennant waves; indoors they hang still (`openAir` in `src/flags.js`).
+- **How a flag is found.** A piece of an area library: a line in `SPECS` (which pixels are cloth: `fly`, `hang`,
+  `string`; `over` and `keep` boxes for a staff or halyard). A painter that bakes cloth into a tileset picture or a
+  room baked whole (Bellmourn, the Gate of Phobos) paints it twice, with and without (`CLOTH.bare`); the bake cuts out
+  what differs (`tools/art/cloth.mjs`: holes inside a piece filled, `checkCloth` stops the bake if anything else moved).
+  Skyline pennants are found in the landmark plate itself and clipped out round small patches.
+- **How it is built.** `src/wave.js` is the swing as whole-px shifts (pure numbers); `src/flags.js` reads the cloth once
+  (its rings, family, broad tones, devices, pleats) and builds the frames a cell at a time in idle time (from the game's
+  loop where there is no idle callback, as on Safari), cached to a 24 MB budget. A banner swings about a lean downwind:
+  its hem a px every frame from -1 to +2 (+3 from 60 rows), a px further in a gust, its top fifth still; rows carrying a
+  device move as one; an edge against a staff stays put; tails follow a frame behind. A flag under 30 px has one step
+  at a time.
+- **Folds.** A step down the broad colour's master ramp, never below the outline ink. A one-tone banner (and a room baked
+  whole): one crease a frame at most, inset 2 px, no lit row (a bevel on every step read as a stack of boxes). Others:
+  two dark rows on each step, a lit row only in a tone the painting has. Pleated cloth: no fold; a row's step breaks
+  only on a pleat's shadow, one pleat further each row.
+- **Checks.** `node tools/check_flags.mjs` (and the bake): no frame equal to the one before it, never as painted twice
+  running, no held hem, one fold band a frame on a one-tone cloth. The game warns in the console for a strip that breaks
+  it. `node tools/flag_sheets.mjs <out> all pieces` films every flag: frames at x3 and x1, play, and a row-offset table.
+- **Costs** (phone page, CPU slowed 4x): a frame within 0.1-0.7 ms of still; idle slices at most ~19 ms (~5 ms real).
+- **Left:** the Barracks banners' colours are off the master ramps (a fault of the painted art; they fold in their own
+  family); no timing on a real phone; `deco_ramparts:pennon`, the dimmed variants and the other wind direction were not
+  filmed.
+
+### The Drowned Aqueduct, rebuilt by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+* **The plan** (`src/areas/aqueduct.js`, `planAqueduct`): in from the Laboratory's grate to the Header Tank (font), down
+  to the Distributing Basin (the hub: keepers' walk, terrace, cellar). West, the High Arcade (four screens, two tiers, the
+  bailiff's lamps) and the Overflow Shaft down to the Eel Weir, the Pump Cistern and the culvert; east, the Sluice
+  Gallery, the Lock, the Great Cistern (the set piece: the bridge, its fallen span's three stones, the barge) and the
+  Sluice Tower up to the Keeper's Stair and the lord. Loops round the hub, the arcade's grating into the shaft, the
+  cistern's east stair into the Lock (the way round before the Tidebreath).
+* **Tidebreath**: before it he keeps to the high road (deep water puts him back on his last stone); with it he takes
+  the low road: under the lock wall (the short way home from the tower), the swim under the cistern's bridge, the
+  drowned well and the culvert's drowned barrel (a loop: cistern, well, culvert, mill race), and down the drowned
+  stair to the Foundry. Chests at the bottom of the well and in the silt pay the swimmer.
+* **Scenarios** (three, none side by side): 2z snuff "The Bailiff's Lamps" (zone on the deck), 33 vigil "The Valves
+  Burst" (zone east of the race's grating), 37 ambush "The Cistern Stirs" (zone on the bridge). Every spawn within 24
+  tiles of its zone. A chest the room means him to see from afar takes `glint: true` (`src/enemies.js` sparks it).
+* **Fit table**: `commissions.aqueduct[8]` in `src/districts.js` keeps the landmark plate out of water, off drains and
+  stairs. `node tools/landmark_fit.mjs <district>` shows what each cell's pieces stand in and which modes stand clear;
+  `node tools/foe_spots.mjs <room> ...` lists every foe a room stands (fill and portent too) with the nearest way in.
+  Arrivals were measured by starting him in the next room, walking him through the real door (`tools/shot.mjs`
+  steps), standing 6 s and reading `G.save.hp` (set `G.save.scen[room] = 1` first to measure a won room).
+* **Left over**: 37's west flight reads as a ledge (the deck runs on under it to the 39 door), so the way up to 31
+  needs a jump at its foot; 31's east knot lands one blow at about 6 s on a door arrival; 2y's ledge at row 15 over
+  the basin; 2w (the vestibule) not hand-built; `tools/check_castle.mjs` skips the chest check in rooms with no N link
+  (it reads `r.kit` before the room is built; built first, only the old `cloister_d` chest at 3,24 fails).
+
 ### The deep dive, second batch · 20 December 2026 (branch `claude/tender-wozniak-ihg1oh`)
 
 The owner's three directives (world and levels, monster art, environment art) are being worked through by parallel
@@ -43,9 +93,9 @@ approve. Merged in this batch, beside the art audit below:
 Still on their own branches when this was written (each has its critics' lists; see the task of the same name):
 the stair LAYOUT pass (`worktree-agent-a72d62e1d2c95193e`: flights re-laid clear of windows and each other, with
 `src/plates.js` and `tools/check_stairs.mjs`; round 1 said the pass dropped 181 wall pieces and left stairs that cannot
-be walked both ways, being fixed), waving outdoor flags (`worktree-agent-a8a4d965baa76bde1`, `src/flags.js`, last
-round), and five districts being laid out by hand: Mages' Rise (`ab8d5ba1dc7111d9b`), Dukes' Row (`a11492c7655c1cf9b`),
-the Castle Approach (`a6be4a95aacf4c506`), the Drowned Aqueduct (`a5d0c24f6bc4d2279`) and the Ossuary Catacombs. A
+be walked both ways, being fixed), and three districts being laid out by hand: Mages' Rise (`ab8d5ba1dc7111d9b`),
+the Castle Approach (`a6be4a95aacf4c506`) and the Ossuary Catacombs (Dukes' Row, the Drowned Aqueduct and the waving
+flags have since merged; see their entries above). A
 third foe set (Skull Pillar, Barrow Centipede, Vertebral Wyrm, Vault Drip, lamprey, storm eel, Furnace Walker,
 bombard, turret, Ember Bat) is being drawn.
 
