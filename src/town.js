@@ -4,11 +4,11 @@
 // West to east, on the map's row 1 (the cathedral's tower climbs into row 0):
 //   bellmourn_lodge      the Tolling Bell's great chamber, where Lord Straker wakes: his bed on the gallery, the stair
 //                        down to his study (the hearth, his books, his desk) and the door to the street
-//   bellmourn_market     the market street: seven stalls (Garrick, Stevie, Lily, Wren, Zafir, Jamie, Fortunato)
+//   bellmourn_market     the market street: the town's way ring, and seven stalls (Garrick, Stevie, Lily, Wren, Zafir,
+//                        Jamie, Fortunato), each trader walking the cobbles before his own
 //   bellmourn_smithy     Homunculus's yard before his house: forge, anvil, trough, rack; Dusty sweeping
 //   bellmourn_cathedral  the cathedral's west front and its scaffolded tower, the bell up top; Silas Crane
-//   bellmourn_inn        the Tolling Bell (Bram at the door), Malakor's cart, the rest stone and the first warp stone,
-//                        then the east gate: a passage under the gatehouse he walks through
+//   bellmourn_inn        the Tolling Bell (Bram at the door), Malakor's cart, the rest stone, then the east gate: a passage under the gatehouse he walks through
 //   bellmourn_gate       outside the walls: the Long Road east, on into the woods (woods_0)
 import { Room, ROOMS, TILE } from './rooms.js';
 import { addPlace, occ, K, FL } from './castle.js';
@@ -72,6 +72,7 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
   r.plat(67, 78, 17);                           // the gallery of the old guildhall
   for (const [who, x] of [['garrick', 13], ['stevie', 29], ['lily', 46], ['wren', 62], ['zafir', 81], ['jamie', 97], ['fortunato', 111]]) r.ent('folk', x, F, { who });
   r.ent('sign', 4, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.' });
+  r.ent('warp', 21, F);                         // the town's way ring, between Garrick's stall and Stevie's: awake from his first morning (newSave, src/state.js)
 }
 // ---------------------------------------------------------------- the smithy
 {
@@ -94,14 +95,13 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
   r.ent('folk', 31, 48, { who: 'silas' });
   r.ent('chest', 24, 14, { item: 'dagger' });
 }
-// ---------------------------------------------------------------- the inn, the rest stone, the warp stone, the east gate
+// ---------------------------------------------------------------- the inn, the rest stone, the east gate
 {
   const r = town('bellmourn_inn', 'The East Gate', 80, 25, 7, 1, 2, 1, { start: [3 * TILE, F * TILE] });
   r.door(0, 16, 1, 7, 'bellmourn_cathedral', 38, 48);
   r.ent('folk', 12, F, { who: 'bram' });
   r.ent('folk', 27, F, { who: 'malakor' });
   r.ent('save', 41, F);
-  r.ent('warp', 51, F);
   r.ent('folk', 60, F, { who: 'jory' });
   r.solid(19, 21, 20, 22); r.plat(19, 25, 17);  // hay bales by the stable, and the stable's roof over them
   r.solid(66, 0, 79, 15);                       // the gatehouse over the passage

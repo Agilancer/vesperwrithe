@@ -157,6 +157,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   level 50 gives him itself to wield (`oath_<id>`, never found or sold). `node tools/check_arms.mjs` and
   `node tools/test_weapon_slots.mjs` must pass; look with `tools/arms_sheets.mjs`, `tools/arts_sheets.mjs` and
   `tools/fam_sheets.mjs`.
+- **The folk of Bellmourn** (`src/folk.js`; painted by `tools/art/folk_people.mjs` on the hero's own skeleton, look with
+  `node tools/art/folk_preview.mjs <out.png> [who ...] [clip=walk|all]`): each strolls a beat before his own stall or post
+  (`BEAT`, the baked `walk` clip) and stops for Lord Straker. A trader's greeting is `hello` in `src/vendors.js`; what
+  everyone goes on to say is `CHATTER` in `src/townlines.js` (`node tools/check_town_lines.mjs` must report 0 faults).
+  A balloon hangs where it was said, over the TRADE prompt, and nothing moves it. The town's way ring stands in the
+  market and is awake from the first morning (`newSave`). A stall's name board is `name` in its `stall(...)`.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

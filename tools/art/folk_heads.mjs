@@ -23,7 +23,7 @@ export const HEADS = {
     '...21..1UUuuuuv.',
     '...1....UUUuuuv.',
     '.........UUuuv..'] },
-  // Stevie the Stronger: a blonde mane to the shoulder, a clean square jaw
+  // Stevie the Stronger: a brown mane to the shoulder, a clean square jaw
   stevie: { rows: [
     '........23454...',
     '......23455554..',

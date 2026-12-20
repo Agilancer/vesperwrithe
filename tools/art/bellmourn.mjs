@@ -151,13 +151,14 @@ function paintMarket(room) {
   boards(P, 67, 78, 17, { stone: 1 }); balustrade(P, 67 * TILE - 2, 79 * TILE + 2, 17 * TILE);
   barrel(t, 70 * TILE + 2, y0, { w: 28, h: 32, tap: 1 });
   // ---- the stalls, each with its trader before it (src/town.js)
-  const ST = [[13, RED, F.cream, 'blades', 'sword'], [29, F.indigo, E.gold, 'armour', 'shield'], [46, A.plum, F.cream, 'crystals', 'star'], [62, A.jade, F.cream, 'potions', 'potion'], [81, TEAL, F.ochre, 'gems', 'gem'], [97, H.leather, E.gold, 'curios', 'ring'], [111, RED, F.black, 'cards', 'dice']];
+  const ST = [[13, RED, F.cream, 'blades', 'sword', 'BLADES'], [29, F.indigo, E.gold, 'armour', 'shield', 'ARMOUR'], [46, A.plum, F.cream, 'crystals', 'star', 'CHARMS'], [62, A.jade, F.cream, 'potions', 'potion', 'PHYSIC'], [81, TEAL, F.ochre, 'gems', 'gem', 'GEMS'], [97, H.leather, E.gold, 'curios', 'ring', 'CURIOS'], [111, RED, F.black, 'cards', 'dice', 'CHANCE']];
   // each awning throws its shade down the back of its stall
-  for (const [tx, a, c, g, ic] of ST) { stall(P, tx * TILE + 8 - 32, { a, b: c, goods: GOODS[g], back: GOODS[g + 'Back'], icon: ic }); castShade(P, tx * TILE + 8 - 32, tx * TILE + 8 - 32 + 88, y0 - 90, 8); }
+  for (const [tx, a, c, g, ic, name] of ST) { stall(P, tx * TILE + 8 - 32, { a, b: c, goods: GOODS[g], back: GOODS[g + 'Back'], icon: ic, name }); castShade(P, tx * TILE + 8 - 32, tx * TILE + 8 - 32 + 88, y0 - 90, 8); }
   // ---- the street's furniture
   notice(b, 46, y0);
-  for (const x of [150, 412, 544, 826, 1420, 1690]) lamp(P, x);
-  bench(b, 296, y0); sack(b, 364, y0); sack(b, 380, y0, F.ochre, { h: 15 });
+  for (const x of [150, 544, 826, 1420, 1690]) lamp(P, x);   // none by the way ring: its two way-stones carry their own cold lanterns
+  sack(b, 530, y0); sack(b, 544, y0, F.ochre, { h: 15 });   // the way ring stands between Garrick's stall and Stevie's (src/town.js): nothing else on its cobbles
+  glow(P, 21 * TILE + 8, y0 - 34, [[32, 1]], 0.8, P.lm, { cold: 1 });   // the ring's own cold light
   well(P, 856); barrel(b, 936, y0); bucket(b, 924, y0);
   tree(P, 1447, { h: 200 }); bench(b, 1462, y0, { w: 48 });
   barrel(b, 1636, y0); barrel(b, 1658, y0, { h: 24, w: 18 }); crate(b, 1622, y0 - 28, 20, 16, 4);
@@ -405,7 +406,7 @@ function paintInn(room) {
   lowWall(b, 644, 700, y0, 26, { base: 3 }); lowWall(b, 790, 860, y0, 26, { base: 3 });
   bellMonument(P, 744);
   for (const x of [14, 620, 880, 1040]) lamp(P, x);
-  glow(P, 41 * TILE + 8, y0 - 26, [[28, 1]], 0.7); glow(P, 51 * TILE + 8, y0 - 34, [[32, 1]], 0.8, P.lm, { cold: 1 });   // the rest stone's and the warp stone's own light
+  glow(P, 41 * TILE + 8, y0 - 26, [[28, 1]], 0.7);   // the rest stone's own light
   // Jory's corner by the gate: his ladder against the wall, the oil can, a sentry box
   ladder(b, 1000, y0, 1018, y0 - 96); bucket(b, 1030, y0);
   { const sx = 926; planks(b, sx, y0 - 84, 34, 84, W, 2, 7, true, 85); rect(b, sx + 5, y0 - 70, 24, 70, F.black[0]); post(b, sx, y0 - 84, 4, 84, 2); post(b, sx + 30, y0 - 84, 4, 84, 3); for (let j = 0; j < 14; j++) { const hw = Math.round(6 + j * 1.2); for (let k = -hw; k < hw; k++) b.px(sx + 17 + k, y0 - 98 + j, idx(SL, j === 13 ? 1 : k > 0 ? 3 : 2)); } }
