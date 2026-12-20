@@ -185,7 +185,7 @@ const ROOM = {
     C(K, 'cv_duckboards', 'cv_ceil_purlins', 'cv_flue_wall', IRON); K.air(1, 2, 38, 47);
     K.solid(1, 23, 7, 24).solid(32, 23, 38, 24).plat(8, 31, 23, 'cvp_cistern_rim');   // the rims at the doors and the iron walk between
     K.solid(1, 25, 3, 47).solid(36, 25, 38, 47);
-    r.liquids.push({ kind: 'water', x0: 4, y0: 30, x1: 35, y1: 47 });
+    r.liquids.push({ kind: 'water', x0: 4, y0: 26, x1: 35, y1: 47 });   // its surface three rows under the walk: a view shows only 4 to 5 rows below his feet, and it must read from the walk
     hatchUp(r, K, 17, 23, 16, 37, { keep: [[32, 17, 38, 22]], flights: [3], nmax: 9 });
     K.wall('cv_algae_glass', 0, 0, 39, 49, 0.7).wall('cv_pulhamite', 4, 25, 35, 47, 0.6).band('par_glass_range', 1, 38, 22, { dim: 0.45 });
     K.prop('extras/ex_algae_streaks', 6, 14).prop('extras/ex_condensation_runs', 30, 12).prop('extras/ex_rust_weep_bolt', 20, 27).prop('sf_carboy', 5.5, 23);
@@ -296,7 +296,7 @@ const ROOM = {
       nests: [P(22, 48), P(28, 48), P(34, 48)], ref: 'scenery/sf_briar_jar', broke: 'scenery/sx_pot_shards', hp: 4, pool: ['bramble'], brood: 2, every: 150, max: 5, last: at('shroom', 20, 48) };
   },
   // The Fernery: a grotto of Pulhamite rock under the frame yard, ferns in its pockets, the tree fern under the arch;
-  // the rock stair up to the yard's trap. A secret cell behind the west rock. Something spotted lies up in the ferns,
+  // the rock stair up to the yard's trap. A secret cell behind the west rock. Something spotted lies in the ferns under the stair,
   // the first of them.
   conservatory_4t(r, K) {
     C(K, 'cv_gravel_moss', 'cv_ceil_glass_roof', 'cv_pulhamite', ROCK); K.air(1, 2, 38, 22).solid(1, 2, 7, 6).solid(32, 2, 38, 5);
@@ -306,7 +306,7 @@ const ROOM = {
       .prop('sf_bromeliad_log', 15, 23).prop('extras/ex_joint_moss', 20, 23);
     K.hang('sc_fern_basket', 24, 2);
     K.candles(23, 4, 36);
-    K.foe('cat', 7, 23);   // in the ferns under the west rock, alone: the first
+    K.foe('cat', 19, 23);   // under the stair's low landing, alone: the first, nine tiles and more from either door and the stair's foot
     K.foe('creeper', 26, 2).foe('shroom', 27, 23);   // east of the stair, clear of the hatch's way down
     r.debut = 'cat';
     r.calm = [[1, 2, 38, 23]];   // nothing else stands in the grotto
