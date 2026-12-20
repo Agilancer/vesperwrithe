@@ -6,6 +6,7 @@ import {drawThistle,drawPuff,drawBramble} from './_seedpods.mjs';
 import { C, clamp, lerp, hash, bayer, add, sub, mid, unit, perp, dv, along, vlen, ball, tube, plate, sheetShade, dot, line, smear, veilAt, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV } from '../palette.mjs';
 import { model, shape, taper, trace, stamp, despeckle, turn } from './_craft.mjs';
+import { drawMandrake, mandrakeAnims, drawPitcher, pitcherAnims, drawGourd, gourdAnims } from './_garden.mjs';
 
 const VOID = C('#0e0814'), EARTH = ENV.earth;
 const fadeOut = (base, n = 3, dur = 5) => Array.from({ length: n }, (_, i) => [dur, { ...base, fade: [0.35, 0.65, 0.88][i] }]);
@@ -27,36 +28,9 @@ function face(L, c, s, open, eyeC = VOID) { L.rect(Math.round(c[0] - s * 1.6), M
 const soil = (L, T, w, h = 3) => ball(L, T([0, 0]), w, h, EARTH, { bias: 0.3, pat: (x, y) => (hash(x >> 1, y, 4) > 0.75 ? -1 : 0) });
 
 // ------------------------------------------------------------------------------------------------ the mandrake
-// a tuft of leaves in the soil; near him it hauls itself out, a pale forked root with a face, and screams.
-// Pose: up (how far out, 0..1), mouth, shake, sway, lean, wilt
-function drawMandrake(F, p) {
-  const R = P.root, up = p.up || 0, sh = p.shake ? (p.shake & 1 ? 1 : -1) : 0, by = -up * 18, c = [sh, by - 9];
-  F.part((L, T) => {
-    if (up > 0.05) { // the root body: fat tuber, two root legs, two root arms thrown up
-      for (const s of [-1, 1]) { const hip = add(c, [s * 3, 6]), ft = [s * (5 + up * 2) + sh, Math.min(0, by + 4)]; tube(L, [T(hip), T(mid(hip, ft, 0.5)), T(ft)], [4, 3, 1.4], R, { bias: s < 0 ? -0.2 : 0 }); }
-      for (const s of [-1, 1]) { const sh0 = add(c, [s * 5, -3]), hd = add(sh0, dv(s * (120 + (p.mouth || 0) * 30) + (s < 0 ? 0 : 0)), 7 * up); tube(L, [T(sh0), T(hd)], [2.6, 1.2], R, { bias: s < 0 ? -0.2 : 0.02 }); for (let i = 0; i < 2; i++) line(L, T(hd), T(add(hd, dv(s * (150 + i * 30)), 2.6)), R[2]); }
-      ball(L, T(c), 7.4, 9, R, { bias: 0.04, pat: (x, y, u, v) => ((x * 3 + y) % 9 === 0 ? -1 : 0) });
-      face(L, T(add(c, [1, 0])), 2.4, p.mouth || 0);
-    }
-    // the crown of leaves on its head (or all that shows when it is under)
-    const top = up > 0.05 ? add(c, [0, -8]) : [0, -2];
-    for (let i = 0; i < 5; i++) { const a = 180 + (i - 2) * 26 + (p.sway || 0) * 6 + sh * 4 - (p.wilt || 0) * (i - 2) * 18; leaf(L, T, top, a + (p.wilt || 0) * (i < 2 ? -50 : 50), 10 - Math.abs(i - 2) * 1.4, 2.6, P.leaf, (i & 1) ? -0.1 : 0.08); }
-  });
-  F.part((L, T) => soil(L, T, 9 + up * 2, 3 + up * 1.5), { sep: EARTH[0] });
-}
+// drawn with the craft in _garden.mjs (drawMandrake): a pale forked root with a face under a rosette of crinkled leaves
 const mandrake = { size: [70, 80, 35, 64], base: { up: 0, mouth: 0, shake: 0, sway: 0 }, draw: (F, p) => drawMandrake(F, p) };
-mandrake.anims = {
-  idle: { loop: true, frames: [[14, { sway: 0 }], [10, { sway: 1 }], [14, { sway: 0 }], [10, { sway: -1 }]] },
-  // it heaves itself out of the soil, throws its arms up, and screams with its whole body shaking
-  attack: { loop: false, hit: 4, frames: [[5, { up: 0.15, shake: 1 }], [5, { up: 0.3, shake: 2 }], [5, { up: 0.6, shake: 1 }], [6, { up: 0.9, mouth: 0.4 }], [4, { up: 1, mouth: 1, shake: 1 }], [4, { up: 1, mouth: 1, shake: 2 }], [4, { up: 1, mouth: 1, shake: 1 }], [4, { up: 1, mouth: 1, shake: 2 }], [8, { up: 1, mouth: 0.3 }]] },
-  sink: { loop: false, frames: [[5, { up: 0.7 }], [5, { up: 0.4 }], [5, { up: 0.15 }], [6, { up: 0 }]] },
-  upIdle: { loop: true, frames: [[10, { up: 1, mouth: 0.1 }], [8, { up: 1, sway: 1 }], [10, { up: 1, mouth: 0.1, shake: 1 }], [8, { up: 1, sway: -1 }]] },
-  // up already: it draws a breath and screams again
-  shriek: { loop: false, hit: 2, frames: [[8, { up: 1, mouth: 0.3, sway: -1 }], [4, { up: 1, mouth: 0.7, shake: 1 }], [4, { up: 1, mouth: 1, shake: 1 }], [4, { up: 1, mouth: 1, shake: 2 }], [4, { up: 1, mouth: 1, shake: 1 }], [4, { up: 1, mouth: 1, shake: 2 }], [8, { up: 1, mouth: 0.3 }]] },
-  hurt: { loop: false, frames: [[3, { up: 0, sway: 2, shake: 1 }], [6, {}]] },
-  hurtUp: { loop: false, frames: [[3, { up: 1, mouth: 1, shake: 1 }], [5, { up: 1, mouth: 0.3 }]] },
-  death: { loop: false, frames: [[5, { up: 0.6, mouth: 1, wilt: 0.5 }], [5, { up: 0.2, wilt: 1 }], [24, { up: 0, wilt: 1 }], ...fadeOut({ up: 0, wilt: 1 })] },
-};
+mandrake.anims = mandrakeAnims();
 
 // ------------------------------------------------------------------------------------------------ the snapjaw lily
 // a lily bulb on a long stalk out of a clump of leaves: it draws back, then the head shoots out on the stalk and bites.
@@ -181,28 +155,9 @@ sporepod.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the pitcher plant
-// a tall jug of a plant, red-veined, its lid on a hinge: the lid lifts, the jug tilts back, and it spits a gob of acid.
-// Pose: lid (0 shut .. 1 open), tilt (degrees back), sway
-function drawPitcher(F, p) {
-  const R = P.violet, tl = (p.tilt || 0) + (p.sway || 0) * 3, base = [0, -3], up = dv(180 - tl), fw = perp(up), top = add(base, up, 34);
-  F.part((L, T) => { for (let i = 0; i < 3; i++) leaf(L, T, [(i - 1) * 3, -2], 180 + (i - 1) * 64, 15, 3.6, P.leaf, i === 1 ? 0.04 : -0.12); });
-  F.part((L, T) => {
-    const pts = [base, add(base, up, 7), add(base, up, 15), add(base, up, 24), add(base, up, 30), top];
-    tube(L, pts.map(T), [9, 17, 16, 9, 10, 13], R, { bias: 0.02, pat: (s, u) => (Math.abs(Math.abs(s) - 0.45) < 0.08 && u > 3 && u < 26 ? P.slag[3] : 0) });
-    // the rim and the open throat; acid gleams in it when the lid lifts
-    const rim = T(top); L.ellipse(rim[0], rim[1], 6.4, 2.2, R[5]); L.ellipse(rim[0], rim[1] + 0.4, 4.6, 1.2, VOID); if ((p.lid || 0) > 0.3) L.rect(Math.round(rim[0]) - 2, Math.round(rim[1]), 4, 1, P.acid[4]);
-    // the lid on its hinge at the back of the rim
-    const hinge = add(top, fw, -5), la = lerp(92, 205, p.lid || 0) - tl;
-    leaf(L, T, hinge, la, 13, 5, R, 0.1);
-  }, { sep: R[0] });
-}
-const pitcher = { size: [80, 90, 40, 80], base: { lid: 0, tilt: 0, sway: 0 }, draw: (F, p) => drawPitcher(F, p) };
-pitcher.anims = {
-  idle: { loop: true, frames: [[14, { sway: 0 }], [10, { sway: 1, lid: 0.1 }], [14, { sway: 0 }], [10, { sway: -1 }]] },
-  attack: { loop: false, hit: 3, frames: [[6, { lid: 0.5 }], [6, { lid: 1, tilt: -6 }], [6, { lid: 1, tilt: -14 }], [3, { lid: 1, tilt: 14 }], [8, { lid: 0.8, tilt: 8 }], [8, { lid: 0.2 }]] },
-  hurt: { loop: false, frames: [[3, { tilt: -12, lid: 0.6 }], [6, {}]] },
-  death: { loop: false, frames: [[5, { tilt: -20, lid: 1 }], [5, { tilt: -50, lid: 1 }], [24, { tilt: -70, lid: 1 }], ...fadeOut({ tilt: -70, lid: 1 })] },
-};
+// drawn with the craft in _garden.mjs (drawPitcher): a blotched purple jug with a ribbed red rim and a hooded lid
+const pitcher = { size: [120, 90, 64, 80], base: { lid: 0, tilt: 0, sway: 0 }, draw: (F, p) => drawPitcher(F, p) };
+pitcher.anims = pitcherAnims();
 
 // ------------------------------------------------------------------------------------------------ the tumble bramble
 // a ball of dead thorny canes that bounds along the floor at him. Pose: spin (0..1, the canes drawn afresh at each
@@ -217,21 +172,9 @@ bramble.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the seed gourd
-// a squat gourd on a stem that turns its mouth to him and spits hard seeds. Pose: aim (0 level .. 4 straight up, the
-// mouth's heading in steps of 22.5 degrees), puff (the cheeks swell), recoil
-function drawGourd(F, p) {
-  const R = P.cap.length ? P.bark : P.bark, G = P.leaf, a = 90 + (p.aim || 0) * 22.5 - (p.recoil || 0) * 8, c = [0 - (p.recoil || 0) * 1.6, -14];
-  F.part((L, T) => { for (let i = 0; i < 4; i++) leaf(L, T, [(i - 1.5) * 4, -1], 180 + (i - 1.5) * 36, 9, 2.6, G, i & 1 ? -0.12 : 0.02); tube(L, [T([0, -2]), T([0, -8])], [3, 3], P.stem, {}); });
-  F.part((L, T) => {
-    ball(L, T(c), 8 + (p.puff || 0), 7.4 + (p.puff || 0) * 0.6, P.spore.slice(1), { bias: 0.02, pat: (x, y, u, v) => (Math.abs(u) < 0.08 || Math.abs(u - 0.5) < 0.06 || Math.abs(u + 0.5) < 0.06 ? -1 : 0) });
-    const m = along(c, a, 7), m2 = along(c, a, 11); tube(L, [T(m), T(m2)], [5.4, 4.4], P.spore.slice(1), { bias: 0.08 }); const hole = T(along(c, a, 11.6)); L.ellipse(hole[0], hole[1], 1.6, 1.6, VOID);
-    line(L, T(add(c, [-1, -7])), T(add(c, [2, -11])), P.stem[3], 2);
-  }, { sep: P.spore[0] });
-}
+// drawn with the craft in _garden.mjs (drawGourd): a ribbed gourd on its stem whose crooked neck turns to him
 const seedspitter = { size: [60, 60, 30, 46], base: { aim: 0, puff: 0, recoil: 0 }, draw: (F, p) => drawGourd(F, p) };
-seedspitter.anims = { idle: { loop: true, frames: [[16, {}], [12, { puff: 0.3 }]] } };
-for (let i = 0; i <= 4; i++) { seedspitter.anims['aim' + i] = { loop: false, frames: [[6, { aim: i, puff: 0.6 }], [6, { aim: i, puff: 1.2 }]] }; seedspitter.anims['fire' + i] = { loop: false, frames: [[3, { aim: i, recoil: 1 }], [8, { aim: i, recoil: 0.4 }]] }; }
-Object.assign(seedspitter.anims, { hurt: { loop: false, frames: [[3, { puff: -0.6, recoil: 1 }], [6, {}]] }, death: { loop: false, frames: [[4, { puff: 1.6 }], [20, { puff: -1.4, aim: -1 }], ...fadeOut({ puff: -1.4, aim: -1 })] } });
+seedspitter.anims = gourdAnims();
 
 // ------------------------------------------------------------------------------------------------ the iron flytrap
 // a flytrap the size of a man trap laid flat in the floor, jaws open and rimmed with spines: it springs shut on whatever
@@ -393,7 +336,7 @@ forest(KINDS.treant, 'treant');
 
 // the kinds drawn with the craft (_craft.mjs) keep their tones, clusters and glints as painted: the finishing pass
 // (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
-export const CRAFTED = ['shroom'];
+export const CRAFTED = ['shroom', 'mandrake', 'pitcher', 'seedspitter'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'v_');
   for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
