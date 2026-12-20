@@ -50,17 +50,6 @@ function furnish(r, k, x, y) {
 
 const galleries = {
 
-  // Observatory. A refractor is set against the east lancet.
-  observatory_7o(r, ledge) {
-    ledge(13, 19, 17);
-    ledge(22, 29, 12);
-    r.decoClear = (x, y, k) => k === 'planets' && x > 21;
-    furnish(r, 'quadrant', 15, 17);
-    furnish(r, 'books', 18, 17);
-    furnish(r, 'refractor', 27, 12);
-    furnish(r, 'armillary', 23, 21);
-  },
-
   // Spire. Take the high crossing above the bone pillar or stay on the aisle.
   spire_9x(r, ledge) {
     ledge(62, 67, 19);

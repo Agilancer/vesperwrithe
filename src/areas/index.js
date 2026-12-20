@@ -15,6 +15,7 @@ import { buildFoundry, planFoundry } from './foundry.js';
 import { buildKeep, planKeep } from './keep.js';
 import { buildClock, planClock } from './clock.js';
 import { buildRamparts, planRamparts } from './ramparts.js';
+import { buildObservatory, planObservatory } from './observatory.js';
 import { buildBarbican, planBarbican } from './barbican.js';
 import { buildChainmarket, planChainmarket } from './chainmarket.js';
 import { buildCinder, planCinder } from './cinder.js';
@@ -26,9 +27,9 @@ import { buildTanners, layTanners } from './tanners.js';
 import { buildMagesrise, layMagesrise } from './magesrise.js';
 import { buildDukesrow, layDukesrow } from './dukesrow.js';
 import { buildApproach, layApproach } from './approach.js';
-export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel, stacks: buildStacks, lab: buildLab, aqueduct: buildAqueduct, armoury: buildArmoury, conservatory: buildConservatory, mirrors: buildMirrors, menagerie: buildMenagerie, foundry: buildFoundry, keep: buildKeep, clock: buildClock, ramparts: buildRamparts, ossuary: buildOssuary, oubliette: buildOubliette, barbican: buildBarbican, chainmarket: buildChainmarket, cinder: buildCinder, rookeries: buildRookeries, barracks: buildBarracks, boneyards: buildBoneyards, wharf: buildWharf, tanners: buildTanners, magesrise: buildMagesrise, dukesrow: buildDukesrow, approach: buildApproach };
+export const DESIGNED = { cloister: buildCloister, undercroft: buildUndercroft, chapel: buildChapel, stacks: buildStacks, lab: buildLab, aqueduct: buildAqueduct, armoury: buildArmoury, conservatory: buildConservatory, mirrors: buildMirrors, menagerie: buildMenagerie, foundry: buildFoundry, keep: buildKeep, clock: buildClock, ramparts: buildRamparts, observatory: buildObservatory, ossuary: buildOssuary, oubliette: buildOubliette, barbican: buildBarbican, chainmarket: buildChainmarket, cinder: buildCinder, rookeries: buildRookeries, barracks: buildBarracks, boneyards: buildBoneyards, wharf: buildWharf, tanners: buildTanners, magesrise: buildMagesrise, dukesrow: buildDukesrow, approach: buildApproach };
 // an area's own changes to the plan the generator grew (door heights, hatch columns, extra ways): called once, after it
-export const PLANS = { cloister: planCloister, undercroft: planUndercroft, chapel: planChapel, stacks: planStacks, lab: planLab, aqueduct: planAqueduct, armoury: planArmoury, conservatory: planConservatory, mirrors: planMirrors, menagerie: planMenagerie, foundry: planFoundry, keep: planKeep, clock: planClock, ramparts: planRamparts, ossuary: planOssuary, oubliette: planOubliette, barbican: planBarbican, chainmarket: planChainmarket, cinder: planCinder };
+export const PLANS = { cloister: planCloister, undercroft: planUndercroft, chapel: planChapel, stacks: planStacks, lab: planLab, aqueduct: planAqueduct, armoury: planArmoury, conservatory: planConservatory, mirrors: planMirrors, menagerie: planMenagerie, foundry: planFoundry, keep: planKeep, clock: planClock, ramparts: planRamparts, observatory: planObservatory, ossuary: planOssuary, oubliette: planOubliette, barbican: planBarbican, chainmarket: planChainmarket, cinder: planCinder };
 // The side rooms of a district laid out by hand, set down where its design wants them (src/phobos.js makes them in this
 // order, so their names do not move): [kind, map x, map y, the room it opens off, gate, prize].
 // a district whose whole plan is laid by hand: its rooms, its lord's arena, its side rooms (it then has no SIDES of its own)
