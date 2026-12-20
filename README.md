@@ -17,21 +17,25 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 
 | | Keyboard | Controller | Phone |
 |---|---|---|---|
-| Move, crouch | Arrows / WASD | D-pad or left stick | Left thumb stick |
-| Jump (hold for height; down + jump drops through ledges; again in the air with the Raven Step) | Space / K / Z | A / Cross | JUMP |
-| Weapon 1 | J / X | X / Square / Switch Y | STRIKE |
-| Weapon 2 | U | Y / Triangle / Switch X | ALT |
-| Dodge (a long hop back) | Shift / L / C | B / Circle, or the left trigger | DODGE |
-| Cast the readied spell | I / V / F | right bumper or trigger | CAST |
-| Drink a Vesper Draught (as you fight: never from the book) | Q / R / H | left bumper (L1 / LB / L) | the flask key |
-| Open a chest, trade with the librarian, use a warp stone | Up / E | D-pad or stick up | Stick up |
-| Slide (Slide relic) | Down + dodge | Down + B / Circle | Stick down + DODGE |
-| Grave Dive (in the air: plunge, breaks cracked floors) | Down + Weapon 1 | Down + X / Square | Stick down + STRIKE |
-| Wall Kick (in the air, against a wall) | Jump | A / Cross | JUMP |
-| Briar Grapple (in the air, near an iron ring) | Up | D-pad up | Stick up |
-| Spire Leap (standing on solid ground) | Down + jump | Down + A / Cross | Stick down + JUMP |
-| Bat Wing (after the Raven Step: flap; hold to glide) | Jump again | A / Cross | JUMP |
-| Status, arms, castle map | Enter / Tab | Start / Select | MENU |
+| Move, crouch | Arrows / WASD | D-pad or left stick | D-pad |
+| Jump (hold for height; down + jump drops through ledges; again in the air with the Raven Step) | Space / K / Z | A / Cross | J |
+| Weapon 1 | J / X | X / Square / Switch Y | A1 |
+| Weapon 2 | U | Y / Triangle / Switch X | A2 |
+| Dodge (a long hop back) | Shift / L / C | B / Circle, or the left trigger | D |
+| Cast the readied spell | I / V / F | right bumper or trigger | S |
+| Drink a Vesper Draught (as you fight: never from the book) | Q / R / H | left bumper (L1 / LB / L) | the flask key (it shows how many are left) |
+| Open a chest, trade with the librarian, use a warp stone | Up / E | D-pad or stick up | D-pad up |
+| Slide (Slide relic) | Down + dodge | Down + B / Circle | D-pad down + D |
+| Grave Dive (in the air: plunge, breaks cracked floors) | Down + Weapon 1 | Down + X / Square | D-pad down + A1 |
+| Wall Kick (in the air, against a wall) | Jump | A / Cross | J |
+| Briar Grapple (in the air, near an iron ring) | Up | D-pad up | D-pad up |
+| Spire Leap (standing on solid ground) | Down + jump | Down + A / Cross | D-pad down + J |
+| Bat Wing (after the Raven Step: flap; hold to glide) | Jump again | A / Cross | J |
+| Status, arms, castle map | Enter / Tab | Start / Select | M |
+
+On a phone or tablet the controls are see-through and can be laid out as you like: the book's **Controls** page sets
+how see-through they are and how big, and **Move the controls** lets you drag the D-pad and each key where your
+thumbs want them. The layout is kept on that device.
 
 Choose two different weapons in the first two slots on the **Equipment** page. The second slot starts
 empty. Once both slots are filled, choosing the other equipped weapon swaps the two.
