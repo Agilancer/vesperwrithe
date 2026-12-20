@@ -1542,3 +1542,82 @@ again with no count, duration, box, event or release point changed:
 
 Known open items: the centipede's bend is the game's (the links are where `body()` puts them); the pillar's cairn is a
 slight thing under three skulls; the pillar's spit recovery reuses a wind-up drawing for want of a frame name.
+
+## The plants, the weather and the clock tower, set 4 · Mandrake, Pitcher Plant, Seed Gourd, Cloud Jelly, Dust Devil, Bell Automaton, Pendulum Walker, Clockwork Owl · 20 December 2026
+
+Eight kinds redrawn on their own parts with the craft (`_craft.mjs`), every clip name, frame count, duration, hit
+frame, box, event, release point and root motion kept (`node tools/check_enemy_art.mjs 242f8c55 <the eight>`: 8 enemies,
+54 clips, 828 entries unchanged; against `a52ad2b4` the check stops on set 3's furnace, which landed after it). All
+eight are in their packs' `CRAFTED` lists (no polish lift, no relief engrave).
+
+- **Plants** (`tools/art/foes/_garden.mjs`, called from `plants.mjs`). The mandrake is a pale forked root with a face
+  (brow, eye hollows, a mouth that opens round to scream at the game's ring point), root arms that brace, hang and fling
+  up, its legs still in the earth, a rosette of separate crinkled leaves and three bell flowers; it dies over backwards on
+  the flags. The pitcher stands on its foot: a waisted violet pitcher with red veins, a ridged wing, a ribbed oblique
+  peristome round an ink throat and a hood lid hinged at the back; it rears back swelling and spits from the rim (the gob
+  leaves 1.7 px over the rim's centre), and falls over spilling. Its cell grew to 120 x 90 for the fall. The seed gourd
+  is a ribbed squat gourd rocking back to aim, a crooked neck with a puckered lip (the mouth at the game's 11 px), green
+  at its blossom end; it cracks and bursts into a cup, a rolled half and seeds on the floor.
+- **Weather** (`tools/art/foes/_weather.mjs`, called from `sky.mjs`). The cloud jelly is a domed bell of three billows
+  over slim oral arms and six filaments that trail the pulse before it; its charge kindles at the tips, straightens the
+  threads, then forks; the fire mark is where it was. It cannot end on a floor (it dies at any height): it tears and rains
+  itself out. The dust devil is a funnel on a sinuous axis, banded in a spiral (warm dust low, grey wind high, the back
+  surface seen through the gaps), with straw, leaves and pebbles orbiting in front and behind, a dust skirt at its foot;
+  it sucks in (the tell), bursts, and dies down to a drift with its straw dropped.
+- **Clock tower** (`tools/art/foes/_clockwork.mjs`, called from `constructs.mjs`; its frame names are counted per kind,
+  so the other kinds' names do not move). The bell is a turned form (its normal taken from the profile: lip, sound bow,
+  waist, shoulder beads, crown loop) on three jointed legs from its mouth, an ember slit for an eye with verdigris weeping
+  from it; its legs hang in the air at the top of a hop and are set down where they stood; it rears back with its eye
+  kindling, strikes the clapper on the forward lip, settles in two beats; it dies over on its shoulder with the clapper
+  rolled out. The pendulum walker is a longcase clock turned three-quarters (cheek in shade, hood with a dial, trunk with a
+  door and lenticle, swan-neck pediment and finial) on two reverse-kneed stilts with ball-and-claw feet; its walk keeps
+  each foot planted four frames going back 2 px a frame (adv 2); the blade is a blued steel crescent on a brass rod, with
+  a sweep smear on its three hit frames; it leans back and sinks for the wind-up; it dies with the dial cracked and the
+  spring out, goes over on its back, the rod snapped and the blade on the floor ahead. The owl has a scaled egg body with
+  plate seams, a round head with horn tufts, a facial disc and two lamp eyes (the tell flares them), wings of separate
+  plates fanned from the wrist and flexing against the stroke (`wv`), a tail and iron talons thrown forward for the stoop.
+
+Round 1 (the critics' list): the owl's head is a facial disc a step lighter, ringed dark, with two round lamps (dark
+pupils) and the beak between them; its belly is a step lighter with rows of dark chevrons; raised, its wings are a step
+darker than the body; it has a brass winding key; and it dies by falling: `owlFall` in `src/foes/constructs.js` holds
+the tumble (frame 1) while it drops under gravity and lands it into frame 2, where it lies on its back on the floor (the
+clip's durations unchanged; a dying owl is harmless). The bell has two raised bands (lip and waist, lit top, dark lower
+edge) and its eye is an 8 px slit cut in the waist band, one row of fire showing; the green is gone; its legs fold up
+under the lip at the top of a hop. The pendulum walker's feet plant at the same place in its stride (every step 8 px), the
+swinging foot passes 3 px up with its knee bent on frames 2 and 6, and the case dips a pixel on each plant. The
+mandrake's canvas is 120 wide so its fallen crown lies whole. The cloud jelly beats: frame 1 clenched narrow and tall
+with its threads bunched at the root, the tips a frame behind; frame 3 relaxed wide and flat.
+
+Known open items: the cloud jelly dies in the air; the dust devil's attack frames are the old count; foe_constructs is
+2047 px wide (one more column of frames and it must be re-packed).
+
+## The Gallery of Mirrors and the Observatory, set 5 (`_gallery.mjs`, `_stars.mjs`)
+
+The last of the triage's flat furniture and glyph sprites, redrawn on their old rigs with every clip, duration, hit
+frame, box, event and release point as it was.
+
+- **Cheval Glass** (`mirrorFrame`): turned walnut posts on arched feet, a stretcher, urn finials; an oval glass in a
+  gilt bead moulding on pivots, a shell cresting, a woman in the glass (hair down, a dark gown, ember eyes with pupils).
+  The cracks start from a blow over her brow and kindle at `cr: 2` (the tell); the burst leaves the backing and teeth of
+  glass. It walks by rocking foot to foot (`rock`). Dying, the glass flies, the frame falls out flat and the posts go
+  over on their feet (`split` 1..3); nothing leaves the 160 px cell. Its eleven frame names are pinned (`NAMES`).
+- **Chandelier** (`chandelierFrame`): a gilt hub with a face, a baluster stem, a chain into the vault, wrought S-arms
+  with drip pans, crystal drops and candles; it sways on its chain (the flicker phase `k` is quantised to four, so the
+  drop's first frame is a hanging one). Down, the arms are legs with gilt knee collars and scroll toes, stepping in
+  diagonal pairs. Death: rears, legs drawn in with the candles smoking (`fold`), crashed on its back (`split`). Killed
+  hanging or dropping, `AI.chandelier.dieThink` (`src/foes/mimics.js`) holds that second frame while it falls and lands
+  it on the floor. Twenty-three names, pinned.
+- **Dress Form** (`dressFormFrame`): cream muslin modelled over a padded torso (side and princess seams, a waist tape),
+  a tape measure round the neck, a pincushion and pins, a turned neck cap, a walnut pole with a wing screw, three iron
+  cabriole feet. Lying, it rests on whatever of it touches the floor (the cell is 150 px wide so the fall is whole).
+- **Jack-in-the-Box** (`jackBoxFrame`): a box with a harlequin panel, gilt corners, the side in shade and a plinth; the
+  lid hinged at the left, his eyes in the crack while it rattles (the tell); the jack a porcelain clown head (eyes with
+  pupils, a red nose, a toothed grin, a two-horned cap with bells, a pleated ruff) on a coil spring drawn as a helix.
+  Dying (`slump`), the spring bends over the front and the head lies on the floor, eyes crossed out.
+- **Star Wisp** (`wispDraw`): a modelled five-pointed star with a small face and four glint spikes; it shuts its eyes as
+  it draws in (the tell), flashes in a broken ring, darts with a tail of light; it dies breaking into its points.
+- **Comet Head** (`cometDraw`): an ice skull in profile (socket with a lamp eye and pupil, teeth in both jaws, the jaw
+  chattering, three icicles) before a mane of cold fire, a root mass and six tongues lit along their tops; dying, it
+  breaks in four and the pieces fall (both kinds now `finish: { clip: false }` on 56 px tall cells).
+
+`rod()` in `_gallery.mjs` shades any turned or wrought part along a spine as a cylinder at whatever angle it lies.

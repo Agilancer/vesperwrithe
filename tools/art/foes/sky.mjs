@@ -7,6 +7,7 @@ import { bakePlatedAs, unplated } from './_plated.mjs';
 import { kind as kiterider } from './_kiterider.mjs';
 import { kind as skylancer } from './_skylancer.mjs';
 import { kind as stormherald } from './_stormherald.mjs';
+import { devilDraw, devilAnims, jellyDraw, jellyAnims } from './_weather.mjs';
 
 const RV = E.raven, CW = E.crow, FA = E.falcon, CRM = E.cream, SM = E.storm, BO = E.bolt, GA = E.gale, KI = E.kite, OW = E.owl, HA = E.harpy, JE = E.jelly;
 const GOLD = E.gold, STEEL = HERO.steel, IRN = ENV.iron, WOOD = ENV.wood, SKIN = HERO.skin, GR = E.grem, HF = E.hellfire;
@@ -123,26 +124,9 @@ function kiteDraw(k, p) {
     k.mark('fire', add(b, [4, 6])); }, { sep: INK, sepAll: true });
 }
 
-// ------------------------------------------------------------------------------------------------ Dust Devil
-// A whirl of grit and old straw off the ramparts, taller than him; it wanders and drags at him when he is close.
-function devilDraw(k, p) {
-  const ph = p.ph || 0, wd = p.wd || 1;
-  k.part(() => { for (let j = 0; j < 9; j++) { const y = -2 - j * 5.5, w = (2.5 + j * 1.6) * wd, o = S(ph + j * 0.11) * (1 + j * 0.4), R = j % 3 === 0 ? GA : CRM;
-      k.ball([o, y], w, 2.4, R, { i: 2 + (j % 2), fn: (u, v, t, x, yy) => (bayer(x, yy) < 0.25 + Math.abs(u) * 0.3 ? 0 : (u > 0.3 && v < 0 ? R[3] : undefined)) }); }
-    for (let j = 0; j < 6; j++) { const a = (ph + j / 6) * Math.PI * 2, y = -8 - j * 7, r = (4 + j * 1.6) * wd, q = [Math.cos(a) * r, y + Math.sin(a) * 1.5]; if (Math.sin(a) > -0.2) k.line(q, add(q, [2, -1]), j % 2 ? CRM[4] : WOOD[3]); } }, { sep: CRM[0] });
-}
-
-// ------------------------------------------------------------------------------------------------ Cloud Jelly
-// A jellyfish of storm cloud that drifts across the high halls, its tendrils dangling. It flickers, and then a bolt
-// drops from it to the floor.
-function jellyDraw(k, p) {
-  const c = [0, -(p.y ?? 36)], ph = p.ph || 0, chg = p.chg || 0, pu = p.pu || 0;
-  k.part(() => { for (let j = 0; j < 5; j++) { const b = add(c, [-7 + j * 3.5, 4]), sw = S(ph + j * 0.2) * 3; const pts = bez(b, add(b, [sw, 12]), add(b, [-sw + (j - 2), 24 + (j % 2) * 5]), 5); k.tube(pts, [1.6, 1.4, 1.2, 1, 0.8, 0.6], JE, { i: 3 });
-      if (chg > 0.3 && j % 2 === 0) { const q = pts[3 + (j % 2)]; k.glow(q, 3, BO[2], 0.5 * chg); glint(k, q, BO[3]); } } }, { sep: JE[0] });
-  k.part(() => { k.ball(c, 11 + pu, 9 - pu * 0.5, JE, { i: 3, hi: true, cut: (u, v) => v > 0.35, fn: (u, v, t, x, y) => (v > 0.1 && bayer(x, y) < 0.3 ? SM[3] : undefined) });
-    for (let j = 0; j < 6; j++) k.ball(add(c, [-9 + j * 3.6, 3.5]), 2.2, 1.8, SM, { i: 3 }); if (chg) { k.glow(add(c, [0, -1]), 5 + chg * 4, BO[1], 0.45); k.ball(add(c, [0, -1]), 2 + chg, 2 + chg, BO, { full: true }); }
-    k.mark('fire', add(c, [0, 6])); }, { sep: JE[0], sepAll: true });
-}
+// ------------------------------------------------------------------------------------------------ Dust Devil, Cloud Jelly
+// drawn with the craft in _weather.mjs (devilDraw, jellyDraw): a whirl wound with spiral bands of dust; a jellyfish of
+// storm cloud whose charge kindles inside its bell
 
 // ------------------------------------------------------------------------------------------------ Sky Lancer
 // painted on the plate rig (tools/art/foes/_skylancer.mjs, PLATE.skylancer)
@@ -264,28 +248,9 @@ export const KINDS = {
     },
     shots: { pot: { n: 4, dur: 3, cell: [20, 20, 10, 10], draw: potShot }, blaze: { n: 6, dur: 6, cell: [32, 24, 16, 22], draw: blazeShot } },
   },
-  dustdevil: {
-    name: 'Dust Devil', cell: [64, 72, 32, 64], base: {}, draw: devilDraw,
-    anims() {
-      return {
-        move: { loop: true, frames: cycle(6, 3, (t) => ({ ph: t })) }, idle: { loop: true, frames: cycle(6, 4, (t) => ({ ph: t })) },
-        attack: { hit: [2, 3, 4, 5, 6, 7], frames: [...cycle(2, 4, (t) => ({ ph: t, wd: 1.1 })), ...cycle(6, 2, (t) => ({ ph: t, wd: 1.35 })), fr(6, { ph: 0, wd: 1.1 })] },
-        hurt: { frames: [fr(3, { ph: 0.5, wd: 0.8 }), fr(4, { ph: 0.7 })] },
-        death: { frames: [fr(4, { ph: 0, wd: 1.3 }), ...fade(fr(4, { ph: 0.3, wd: 1.5 }), 4, 5)] },
-      };
-    },
-  },
+  dustdevil: { name: 'Dust Devil', cell: [64, 72, 32, 64], base: {}, draw: devilDraw, anims: () => devilAnims(fr, fade, cycle) },
   cloudjelly: {
-    name: 'Cloud Jelly', cell: [64, 80, 32, 72], base: {}, draw: jellyDraw,
-    anims() {
-      const dr = cycle(4, 9, (t) => ({ ph: t, pu: Math.max(0, S(t)) * 1.5, y: 36 + S(t) }));
-      return {
-        move: { loop: true, frames: dr }, idle: { loop: true, frames: dr },
-        attack: { hit: 4, frames: [fr(10, { chg: 0.4, ph: 0.2 }), fr(10, { chg: 0.8, ph: 0.4, pu: 1 }), fr(8, { chg: 1, ph: 0.6, pu: 1.5 }), fr(6, { chg: 1.2, ph: 0.7, pu: 2 }), fr(14, { chg: 0, pu: 0, ph: 0.9 }), fr(8, { ph: 0 })] },
-        hurt: { frames: [fr(3, { pu: 2, chg: 0.5 }), fr(6, {})] },
-        death: { frames: [fr(5, { chg: 1.5, pu: 2 }), ...fade(fr(5, { pu: 2.5, y: 34 }), 4, 6)] },
-      };
-    },
+    name: 'Cloud Jelly', cell: [64, 80, 32, 72], base: {}, draw: jellyDraw, anims: () => jellyAnims(fr, fade, cycle),
     shots: { zap: { n: 3, dur: 2, cell: [24, 34, 12, 1], draw: zapShot } },
   },
   // painted on the plate rig (PLATE.stormherald); his strike is the family's own and bakes here as it always has
@@ -300,4 +265,11 @@ export const PLATE = {};
 PLATE.kiterider = kiterider();
 PLATE.skylancer = skylancer();
 PLATE.stormherald = stormherald();
-export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('sk', PLATE, atlas, meta); return { atlas, meta }; }
+// the kinds drawn with the craft keep their tones, clusters and glints as painted: the finishing pass (_polish.mjs) and
+// the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
+export const CRAFTED = ['dustdevil', 'cloudjelly'];
+export function bake() {
+  const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('sk', PLATE, atlas, meta);
+  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
+  return { atlas, meta };
+}

@@ -176,6 +176,18 @@ B.sawcart = { poise: 0.25,
     else if (aware(e, F) && (F.p.x - e.x) * e.face < -40 && ++e.behind > 50) { e.face = -e.face; e.sp = 0.3; e.behind = 0; } },
   ev(e, F, n, x, y) { if (n === 'burst') { F.spawnFx('burst_big', x, y); F.debris(x, y, 8, IRON); F.sfx('thud'); } },
 };
+// the owl's death: struck (its first frame, 4 ticks), it tumbles out of the air, held on its tumble while it falls; it
+// lands into the frame where it lies on the floor, and is gone when the clip is done. A dying owl does no harm.
+function owlFall(e, F) {
+  e.harmless = true; if (e.at < 4) return;
+  if (!e.landed) {
+    e.vy = Math.min(5, Math.max(0, e.vy || 0) + 0.22); e.x += (e.vx || 0) * 0.5; e.vx = (e.vx || 0) * 0.95;
+    const f = F.floorAt(e.x, e.y - 4, e.y + e.vy + 2);
+    if (f !== null) { e.y = f; e.vy = 0; e.landed = true; e.ground = true; if (e.at < 44) e.at = 44; F.sfx('thud'); return; }
+    e.y += e.vy; if (e.at > 43) e.at = 43; if (e.y > F.G.rh + 40) F.gone(e); return;
+  }
+  if (F.done(e)) F.gone(e);
+}
 // the owl circles above him, then drops on him talons first and climbs away
 B.clockowl = { poise: 0.2, fly: true,
   free(e, F) { if (e.state !== 'walk') play(e, F, 'walk'); if (!aware(e, F)) { e.vx *= 0.95; e.vy *= 0.95; F.move(e); return; }
@@ -241,6 +253,7 @@ export default {
   die(e, F) { play(e, F, 'death'); e.vx = 0; if (e.fist) { e.fist.g = 0.25; e.fist.think = null; } return true; },
   dieThink(e, F) {
     run(e, F, B[e.kind]);
+    if (e.kind === 'clockowl') { owlFall(e, F); return; }
     if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + Math.max(1, e.vy) + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
     if (F.done(e)) F.gone(e);
   },

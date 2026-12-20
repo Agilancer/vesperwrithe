@@ -9,6 +9,7 @@ import { Pack, Frame, ribbon, add, clamp, lerp, hash, bayer, INK, ENV, ZOMBIE, H
 import { shatter, cracks, tongue } from './heads.mjs';
 import { model, shape, taper, stamp, despeckle } from './_craft.mjs';
 import { folio, lectern, clock, armoire } from './_furniture.mjs';
+import { mirrorFrame, chandelierFrame } from './_gallery.mjs';
 
 const WD = ENV.wood, IR = ENV.iron, GO = ENV.gold, EB = FD.ebony, PA = FD.parch, PO = FD.porcelain, GZ = FD.gaze, FL = ENV.flame, BR = ENV.bronze, CP = ENV.carpet, GL = ENV.glass, WX = ENV.wax, ST = HERO.steel;
 const R2 = (q, c, deg) => add(c, rot([q[0] - c[0], q[1] - c[1]], deg));
@@ -207,21 +208,7 @@ function candelabrum(p) {
 // drawn in _furniture.mjs (the second pass): clock(p), p.door, p.pa, p.tilt, p.lift, p.glow, p.split
 
 // ------------------------------------------------------------------------------------------------ Cheval Glass
-// a tall oval mirror swung between two posts; a pale face in the glass. p.cr (cracks, alight), p.empty (the glass
-// gone: shards flown), p.bob, p.split
-function mirror(p) {
-  const F = new Frame(56, 72, 28, 66), T = (q) => F.P(q), b = p.bob || 0, c = [0, -36 + b];
-  F.part((L) => {
-    for (const x of [-11, 11]) { bar(L, T([x, -2]), T([x, -50]), 2.6, WD, 3); ribbon(L, [T([x - 4, 0]), T([x, -3]), T([x + 4, 0])], [2, 2.6, 2], () => WD[2]); ball(L, ...T([x, -51]), 1.8, 1.8, GO, { lo: 2 }); }
-    L.ellipse(...T(c), 9.4, 15, (x, y, u, v) => (u * u + v * v > 0.8 ? (v < 0 ? GO[4] : GO[2]) : 0)); dot(L, T([0, c[1] - 15.6]), GO[4], 1, 2);
-    if (!p.empty) {
-      L.ellipse(...T(c), 7.8, 13.4, (x, y, u, v) => { const d = u + v * 0.4; return d < -0.55 && d > -0.75 ? GL[5] : (u * u + v * v < 0.35 && bayer(x, y) < 0.55 - (u * u + v * v)) ? PO[3] : v < 0 ? GL[3] : GL[2]; });
-      const e = T([c[0] + 1, c[1] - 2]); dot(L, [e[0] - 2, e[1]], INK); dot(L, [e[0] + 2, e[1]], INK); L.rect(rnd(e[0] - 1), rnd(e[1] + 3), 2, 2, INK);
-      if (p.cr) { const o = T(c); for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.3; let x = o[0], y = o[1]; for (let s = 0; s < 4 + p.cr * 4; s++) { x += Math.cos(a + Math.sin(s + i) * 0.3); y += Math.sin(a + Math.sin(s + i) * 0.3) * 1.6; F.img; L.px(rnd(x), rnd(y), p.cr > 1 ? PO[5] : GL[0]); } } }
-    } else L.ellipse(...T(c), 7.8, 13.4, () => INK);
-  }, { sep: INK, sepAll: true });
-  done(F); if (p.split) shatter(F, ...T(c), 6, p.split, p.split * 1.4, 33); return F;
-}
+// drawn in _gallery.mjs (the fifth pass): mirrorFrame(p), p.rock, p.blink, p.cr, p.empty, p.split
 
 // ------------------------------------------------------------------------------------------------ Creeping Rug
 // a long red rug with a gilt border and fringes, lying in folds that run along it; it rears its end up like a hood and
@@ -262,24 +249,7 @@ function rack(p) {
 // drawn in _furniture.mjs (the second pass): lectern(p), p.wing, p.head, p.peck, p.tilt, p.lift, p.split
 
 // ------------------------------------------------------------------------------------------------ Chandelier
-// an iron ring of candles; hanging, its arms curl up round its hub; dropped, the arms become legs and it scuttles,
-// candles burning at its knees. p.legs (0 hanging .. 1 a spider), p.step, p.rear (front legs up), p.k, p.out, p.split
-function chandelier(p) {
-  const F = new Frame(80, 72, 40, 64), T = (q) => F.P(q), lg = p.legs || 0, k = p.k || 0, st = p.step || 0, re = p.rear || 0, hub = [0, lg ? -16 - re * 4 : -10];
-  const arm = (L, sx, far, i) => {
-    const h = T(hub), s0 = sx > 0 ? 1 : -1, ph = (i & 1 ? st : -st);
-    const kn = lg ? T([hub[0] + sx * 0.8 + ph, hub[1] - 6 - (s0 > 0 ? re * 10 : 0)]) : T([sx * 0.9, -4]), ft = lg ? T([sx * 1.3 + ph * 1.6, s0 > 0 && re ? -16 * re : -(Math.abs(ph) > 1 ? 2 : 0)]) : T([sx * 1.1, -16]);
-    ribbon(L, [h, kn, ft], [2.4, 2, 1.6], (s) => IR[far ? 1 : s < 0 ? 4 : 2]);
-    return lg ? kn : ft;
-  };
-  if (!lg) F.part((L) => { for (let y = -14; y > -64; y -= 3) dot(L, T([0, y]), IR[(y / 3) & 1 ? 3 : 2], 1, 2); });
-  const cs = [];
-  F.part((L) => { cs.push(arm(L, -9, true, 1)); cs.push(arm(L, 9, true, 2)); });
-  F.part((L) => { ball(L, ...T(hub), 4, 3.4, IR, { lo: 1 }); eyes(L, T([hub[0] + 1, hub[1] - 0.6]), T([hub[0] + 3.4, hub[1] - 0.6]), !p.out); dot(L, T([hub[0], hub[1] + 3.6]), IR[3], 1, 2); }, { sep: INK, sepAll: true });
-  F.part((L) => { cs.push(arm(L, -14, false, 3)); cs.push(arm(L, 14, false, 4)); }, { sep: INK });
-  F.part((L) => { cs.forEach((c, i) => { L.rect(rnd(c[0] - 2), rnd(c[1]), 5, 1, IR[4]); candle(L, c, k + i * 0.25, p.out, 4); }); });
-  done(F, { selout: false }); if (p.split) shatter(F, ...T(hub), 5, p.split, p.split * 1.4, 41); return F;
-}
+// drawn in _gallery.mjs (the fifth pass): chandelierFrame(p), p.k, p.legs, p.step, p.rear, p.out, p.fold, p.split
 
 // ------------------------------------------------------------------------------------------------ the kinds
 const four = (f) => [0, 1, 2, 3].map(f);
@@ -360,14 +330,16 @@ const KINDS = {
     A.hurt = { frames: [kf(3, { tilt: 4, pa: 20, glow: 0 }), kf(6, { tilt: -2, pa: -10 })] };
     A.death = { blink: 24, frames: [kf(4, { door: 1, pa: 60, tilt: 6 }), kf(5, { door: 1, pa: 90, tilt: 14 }), kf(4, { door: 1, pa: 90, tilt: 14, split: 3 }), kf(28, { door: 1, pa: 90, tilt: 14, split: 8 })] };
     return A; } },
-  mirror: { name: 'Cheval Glass', draw: mirror, anims() {
+  mirror: { name: 'Cheval Glass', draw: mirrorFrame, anims() {
     const A = {};
-    A.idle = { loop: true, frames: four((i) => kf(10, { bob: [0, -1, 0, 1][i] })) }; A.walk = { loop: true, frames: four((i) => kf(6, { bob: [0, -1, 0, 1][i] })) };
-    // cracks run out across the glass and light (the tell); it bursts; the empty frame; the glass mends
+    // the face in the glass blinks; it walks by rocking from foot to foot
+    A.idle = { loop: true, frames: [kf(10, {}), kf(10, {}), kf(10, { blink: 1 }), kf(10, {})] }; A.walk = { loop: true, frames: [kf(6, { rock: 1 }), kf(6, {}), kf(6, { rock: -1 }), kf(6, {})] };
+    // cracks run out from a blow over her brow and kindle (the tell); it bursts; the empty frame; the glass mends
     A.burst = { fire: 3, at: [2, -36], frames: [kf(6, { cr: 1 }), kf(10, { cr: 2 }), kf(6, { cr: 3 }), kf(3, { empty: 1 }), kf(20, { empty: 1 })] };
     A.mend = { frames: [kf(6, { empty: 1 }), kf(6, { cr: 3 }), kf(6, { cr: 1 }), kf(6, {})] };
-    A.hurt = { frames: [kf(3, { cr: 1, bob: 1 }), kf(6, { bob: -1 })] };
-    A.death = { blink: 24, frames: [kf(4, { cr: 3 }), kf(4, { cr: 3, split: 2 }), kf(4, { cr: 3, split: 6 }), kf(26, { empty: 1, split: 9 })] };
+    A.hurt = { frames: [kf(3, { rock: -1 }), kf(6, {})] };
+    // the glass bursts, the frame drops out flat and the posts go over on their feet
+    A.death = { blink: 24, frames: [kf(4, { cr: 3 }), kf(4, { cr: 3, split: 1 }), kf(4, { empty: 1, split: 2 }), kf(26, { empty: 1, split: 3 })] };
     return A; } },
   rug: { name: 'Creeping Rug', draw: rug, anims() {
     const A = {};
@@ -399,22 +371,24 @@ const KINDS = {
     // it rears with its wings half up, then full; it splits, and the upper pieces come down onto the floor to lie there
     A.death = { blink: 24, frames: [kf(4, { head: 50, wing: 0.6 }), kf(5, { head: 50, wing: 1, tilt: 20 }), kf(4, { head: 50, wing: 1, tilt: 20, split: 3, settle: 8 }), kf(26, { head: 50, wing: 1, tilt: 20, split: 8, settle: 40 })] };
     return A; } },
-  chandelier: { name: 'Chandelier', draw: chandelier, anims() {
+  chandelier: { name: 'Chandelier', draw: chandelierFrame, anims() {
     const A = {};
     A.hang = { loop: true, frames: four((i) => kf(5, { k: i / 4 })) };
     A.drop = { frames: [kf(4, { k: 0.2, legs: 0 }), kf(4, { k: 0.5, legs: 1, rear: 0.6 })] };
     A.idle = { loop: true, frames: four((i) => kf(5, { k: i / 4, legs: 1 })) };
-    A.walk = { loop: true, frames: four((i) => kf(4, { k: i / 4, legs: 1, step: [2, 0, -2, 0][i] }, { adv: 3 })) };
+    A.walk = { loop: true, frames: four((i) => kf(4, { k: i / 4, legs: 1, gait: i }, { adv: 3 })) };   // the diagonal pairs down two frames, up two
     // the front legs rise, candles flaring (the tell), and stab down
     A.lunge = { hit: [3, 4], box: [4, -30, 24, 30], frames: [kf(6, { k: 0, legs: 1, rear: 0.5 }), kf(10, { k: 0.3, legs: 1, rear: 1 }), kf(3, { k: 0.6, legs: 1, rear: 1 }), kf(3, { k: 0.8, legs: 1, rear: 0, step: 3 }, { adv: 6 }), kf(4, { k: 0.1, legs: 1, step: 2 }), kf(8, { k: 0.4, legs: 1 })] };
     A.hurt = { frames: [kf(3, { k: 0.2, legs: 1, rear: 0.6 }), kf(6, { k: 0.6, legs: 1 })] };
-    A.death = { blink: 24, frames: [kf(4, { k: 0.3, legs: 1, rear: 1 }), kf(5, { legs: 1, out: 1 }), kf(4, { legs: 1, out: 1, split: 3 }), kf(26, { legs: 1, out: 1, split: 8 })] };
+    // it rears; the candles go out and the legs draw in (held while it falls: src/foes/mimics.js); it crashes down
+    // on its back with its legs splayed and two candles knocked out, and lies broken
+    A.death = { blink: 24, frames: [kf(4, { k: 0.3, legs: 1, rear: 1 }), kf(5, { legs: 1, out: 1, fold: 1 }), kf(4, { legs: 1, out: 1, split: 3 }), kf(26, { legs: 1, out: 1, split: 8 })] };
     return A; } },
 };
 
 // ------------------------------------------------------------------------------------------------ bake
-export const CRAFTED = ['candelabrum', 'folio', 'armoire', 'caseclock', 'lectern'];
-const NAMES = { candelabrum: 19, folio: 14, armoire: 15, caseclock: 18, lectern: 21 };   // the frame names the first painters took
+export const CRAFTED = ['candelabrum', 'folio', 'armoire', 'caseclock', 'lectern', 'mirror', 'chandelier'];
+const NAMES = { candelabrum: 19, folio: 14, armoire: 15, caseclock: 18, lectern: 21, mirror: 11, chandelier: 23 };   // the frame names the first painters took
 export function bake(only = null) {
   const pack = new Pack('foe_mimics');
   for (const [id, K] of Object.entries(KINDS)) {
