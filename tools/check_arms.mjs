@@ -9,7 +9,7 @@ import { kitIcon } from './art/packs/kit.mjs';
 
 const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
 const picture = (img) => Buffer.from(img.d.buffer).toString('base64');
-const N = 1100, fresh = Object.keys(WEAPONS).filter((id) => !WEAPONS[id].legacy), old = Object.keys(WEAPONS).filter((id) => WEAPONS[id].legacy);
+const N = 1122, fresh = Object.keys(WEAPONS).filter((id) => !WEAPONS[id].legacy), old = Object.keys(WEAPONS).filter((id) => WEAPONS[id].legacy);
 
 console.log('weapons by type (new + the road\'s own):');
 for (const t of TYPE_IDS) { const n = fresh.filter((id) => WEAPONS[id].type === t).length, o = old.filter((id) => WEAPONS[id].type === t).length; console.log(`  ${TYPES[t].plural.padEnd(14)} ${String(n).padStart(3)}${o ? ' + ' + o : ''}`); }

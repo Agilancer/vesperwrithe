@@ -10,7 +10,16 @@ import { sfx } from './audio.js';
 import { fluids } from './blood.js';
 const colored = fluid => fluid && fluid !== 'blood';
 export const spawnFx = (name, x, y, o = {}) => G.fx.push({ name, x, y, fluid: o.fluid, t: 0, flip: !!o.flip, vx: o.vx || 0, vy: o.vy || 0, front: o.front !== false });
-export const number = (x, y, n, color = '#ffffff', big = false) => G.nums.push({ x: x + rnd(-4, 4), y, n: String(n), color, big, t: 0 });
+// A number over a blow. Numbers thrown up at one place within a third of a second stand in a column (each nine pixels over
+// the last, never on top of it), and the coloured ticks of an affliction or an echo run up one total instead of a pile.
+export function number(x, y, n, color = '#ffffff', big = false) {
+  const num = typeof n === 'number' || /^\d+$/.test(String(n));
+  let top = y, hit = false;
+  for (const q of G.nums) { if (q.t >= 20 || Math.abs(q.x0 - x) > 18 || Math.abs(q.y0 - y) > 44) continue;
+    if (num && q.num && !big && !q.big && q.color === color && color !== '#ffffff' && color !== '#ffd84a') { q.n = String(+q.n + +n); q.t = Math.min(q.t, 5); return; }
+    hit = true; top = Math.min(top, q.y - (q.big ? 14 : 9)); }
+  G.nums.push({ x: hit ? x : x + rnd(-4, 4), x0: x, y0: y, y: hit ? top : y, n: String(n), num, color, big, t: 0 });
+}
 
 // ---- blood on the floor. Pools are flat and they grow: blood landing on a pool feeds it up through six sizes
 // instead of stacking another sprite, and no stretch of floor takes more than a few, so the stone still shows.

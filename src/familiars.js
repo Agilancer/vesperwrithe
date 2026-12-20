@@ -14,9 +14,9 @@ import { floorAt, wallAt, solid } from './world.js';
 import { spawnFx, number } from './fx.js';
 import { sfx } from './audio.js';
 import { smite, foes, foeBox } from './enemies.js';
-import { burst, mote, arc, hazard } from './afflict.js';
+import { burst, mote, arc, hazard, NCOL } from './afflict.js';
 import { drawGlow, band } from './techs.js';
-import { stat, shoot, fxArt, heal } from './magic.js';
+import { stat, shoot, fxArt, heal, grant, owns } from './magic.js';
 
 const RAMP = (aff) => AFF_RAMP[aff] || PLAIN_RAMP;
 const GOLD = '#f2c94c';
@@ -43,24 +43,31 @@ function gain(m, n) {
   const s = G.save; s.famXp = s.famXp || {}; const lv0 = famLevel(s.famXp[m.id] || 0); s.famXp[m.id] = (s.famXp[m.id] || 0) + n; const lv = famLevel(s.famXp[m.id]);
   if (lv === lv0) return; m.lv = lv; number(m.x, m.y - 16, 'LV ' + lv, GOLD, true); sfx('level'); for (let i = 0; i < 6; i++) spawnFx('spark', m.x + rnd(-8, 8), m.y + rnd(-8, 8));
   const was = movesAt(m.kit, lv0), now = movesAt(m.kit, lv); for (const k of now) if (!was.includes(k)) m.learn = { text: 'LEARNS ' + MOVES[k], t: 0 };
+  keepOath(m);
 }
 
+// a sworn blade grown to level 50 lets itself be held: its weapon (oath_<id>, src/arms.js) is his from then on, and it flies on beside him
+function keepOath(m) { if (m.blade && m.lv >= 50 && !owns('oath_' + m.id) && grant('oath_' + m.id)) { number(m.x, m.y - 36, 'THE OATH IS KEPT', GOLD, true); if (m.F.aff) burst(m.F.aff, m.x, m.y, 14, 12); } }
+// the ward it laid on him has turned a blow and breaks (src/player.js hurtPlayer)
+export function wardBroke(x, y) { FX().push({ kind: 'ring', x, y, r: 44, aff: 'radiance', t: 0, life: 14 }); burst('radiance', x, y, 14, 16); }
 // ---------------------------------------------------------------- calling it up
 function summon() {
   const p = G.player, id = G.save.eq.fam, F = FAMILIARS[id]; if (!F) { G.fam = null; return; }
   const blade = F.kind === 'blade', ground = F.kind === 'ground';
   G.fam = { id, F, blade, ground, kit: F.moves || [], lv: famLv(id), x: p.x - p.face * 18, y: ground ? p.y : p.y - 60, vx: 0, vy: 0, face: p.face, t: 0, cd: 50, mv: null, ai: UP, trail: [], len: blade ? armLen(id) : 0, last: null };
-  if (blade) need('famarms'); puffAt(G.fam.x, G.fam.y - (ground ? 8 : 0), F.aff);
+  if (blade) need('famarms'); puffAt(G.fam.x, G.fam.y - (ground ? 8 : 0), F.aff); keepOath(G.fam);
 }
 const puffAt = (x, y, aff) => { for (let i = 0; i < 4; i++) spawnFx('spark', x + rnd(-6, 6), y + rnd(-6, 6)); if (aff) burst(aff, x, y, 4, 6); };
 export const resetFam = () => { G.fam = null; G.famfx = []; };
 
+// what a blow teaches it: by its weight, so a slow heavy blade grows as fast as a quick light one (its rest in ticks over 45)
+const XP = (m) => Math.max(1, (m.F.cd || 60) / 45);
 // its blow: the power of its level and his INT, its affliction, and what it learns from it
 function strike(m, z, o = {}) {
   const F = m.F, dmg = Math.max(1, Math.round((famPow(F.pow || 4, m.lv) + Math.floor(stat('int') * 0.3)) * (o.k || 1)));
   const aff = o.aff !== undefined ? o.aff : F.aff || null, el = aff ? AFFLICT[aff].el : F.el;
-  const hit = smite(z, dmg, o.fromX ?? m.x, z.y - 30, { soft: true, cls: o.cls || (m.blade ? 'slash' : 'stab'), aff, el, slow: F.slow || o.slow, stun: o.stun, heavy: o.heavy, push: o.push, onKill: () => gain(m, 3) });
-  if (hit) { gain(m, 1); if (aff) burst(aff, mid(z)[0], mid(z)[1], 3, 6); }
+  const hit = smite(z, dmg, o.fromX ?? m.x, z.y - 30, { soft: true, fam: true, col: aff ? NCOL(aff) : '#e8dcc0', cls: o.cls || (m.blade ? 'slash' : 'stab'), aff, el, slow: F.slow || o.slow, stun: o.stun, heavy: o.heavy, push: o.push, onKill: () => gain(m, 3 * XP(m)) });
+  if (hit) { gain(m, XP(m)); if (aff) burst(aff, mid(z)[0], mid(z)[1], 3, 6); }
   return hit;
 }
 // everything inside a box, once each in `hits`
@@ -198,7 +205,7 @@ const BEAST = {
     start: () => ({}),
     tick(m, v) {
       if (v.t === 4) { const r = 120, list = foes().filter((z) => Math.hypot(mid(z)[0] - m.x, mid(z)[1] - m.y) < r); FX().push({ kind: 'ring', x: m.x, y: m.y, r, aff: m.F.aff || (m.id === 'bell' ? 'radiance' : 'gust'), t: 0, life: 18 }); sfx(m.id === 'bell' ? 'level' : 'tick');
-        for (const z of list) { if (!z.boss && !((z.deaf || 0) > G.tick)) { z.stun = Math.max(z.stun || 0, 28 + Math.floor(m.lv / 5)); z.deaf = G.tick + 240; } if (m.id !== 'bell' || m.lv >= 15) strike(m, z, { k: 0.4, aff: m.id === 'bell' ? 'radiance' : null }); } if (!list.length) return true; }
+        for (const z of list) { if (!z.boss && !((z.deaf || 0) > G.tick)) { z.stun = Math.max(z.stun || 0, 28 + Math.floor(m.lv / 5)); z.deaf = G.tick + 240; gain(m, 1); } if (m.id !== 'bell' || m.lv >= 15) strike(m, z, { k: 0.4, aff: m.id === 'bell' ? 'radiance' : null }); } if (!list.length) return true; }
       return v.t > 14;
     } },
   host: {
@@ -235,9 +242,10 @@ const BEAST = {
     start: (m, z) => ({ z }),
     tick(m, v) { const z = v.z; if (!live(z) || v.t > 70) return true; const [zx] = mid(z); if (v.t < 20 && Math.abs(zx - m.x) > 6) { m.vx = clamp((zx - m.x) * 0.3, -3.4, 3.4); m.moving = true; return false; } m.x = zx; m.vx = 0; if (!z.boss) { z.stun = Math.max(z.stun || 0, 6); z.vx = 0; } if (v.t % 20 === 0) strike(m, z, { k: 0.6 }); return false; } },
   hammerfall: { start: (m, z) => ({ z, ph: 0, hits: new Set(), head: true }), tick: (m, v) => drop(m, v) },
-  mend: { start: () => ({}), tick(m, v) { if (v.t === 2) { const n = Math.round((m.F.mend || 3) * (1 + m.lv * 0.06)); heal(n); puffAt(G.player.x, G.player.y - 40, 'radiance'); gain(m, 1); } return v.t > 6; } },
-  bless: { start: () => ({}), tick(m, v) { if (v.t === 2) { const s = G.save, n = 1 + Math.floor(m.lv / 6); if (s.mp < s.mpMax) { s.mp = Math.min(s.mpMax, s.mp + n); number(G.player.x, G.player.y - 66, '+' + n, RAMP('void')[4]); } FX().push({ kind: 'ring', x: G.player.x, y: G.player.y - 30, r: 26, aff: 'void', t: 0, life: 14 }); gain(m, 1); } return v.t > 6; } },
-  ward: { start: () => ({}), tick(m, v) { if (v.t === 2) { if (!G.buffs.ward) G.buffs.ward = { t: 360, pow: 2 + Math.floor(m.lv / 5), thorns: 0, el: 'holy', id: 'fam' }; FX().push({ kind: 'ring', x: G.player.x, y: G.player.y - 30, r: 30, aff: 'radiance', t: 0, life: 16 }); sfx('level'); gain(m, 1); } return v.t > 6; } },
+  mend: { start: () => ({}), tick(m, v) { if (v.t === 2) { const n = Math.round((m.F.mend || 3) * (1 + m.lv * 0.06)); heal(n); puffAt(G.player.x, G.player.y - 40, 'radiance'); gain(m, 4); } return v.t > 6; } },
+  bless: { start: () => ({}), tick(m, v) { if (v.t === 2) { const s = G.save, n = 1 + Math.floor(m.lv / 6); if (s.mp < s.mpMax) { s.mp = Math.min(s.mpMax, s.mp + n); number(G.player.x, G.player.y - 66, '+' + n, RAMP('void')[4]); } FX().push({ kind: 'ring', x: G.player.x, y: G.player.y - 30, r: 26, aff: 'void', t: 0, life: 14 }); gain(m, 4); } return v.t > 6; } },
+  // (a ward turns the next ordinary blow whole, and breaks: src/player.js hurtPlayer)
+  ward: { start: () => ({}), tick(m, v) { if (v.t === 2) { if (!G.buffs.ward) G.buffs.ward = { t: 360 + m.lv * 6, pow: 2 + Math.floor(m.lv / 5), thorns: 0, el: 'holy', id: 'fam', turn: 1 }; FX().push({ kind: 'ring', x: G.player.x, y: G.player.y - 30, r: 30, aff: 'radiance', t: 0, life: 16 }); sfx('level'); gain(m, 4); } return v.t > 6; } },
 };
 // a creature's hammerfall (the gargoyle): up, a hang, the drop, and the floor broken both ways
 function drop(m, v) {
@@ -273,7 +281,8 @@ export function updateFam() {
     const aid = m.F.kind === 'aid', z0 = nearestFoe(m.x, m.y + (m.ground ? -12 : 20), m.ground ? 120 : 170), z = z0 && Math.abs(z0.y - p.y) < 120 ? z0 : null;   // never a foe on a ledge far over or under him
     if (aid || z) {
       let pick = kit.filter((k) => k !== m.last); if (!pick.length) pick = kit;
-      const w = pick.map((k) => want(m, k, z)), sum = w.reduce((a, b) => a + b, 0);
+      let w = pick.map((k) => want(m, k, z)), sum = w.reduce((a, b) => a + b, 0);
+      if (!sum) { pick = kit; w = pick.map((k) => want(m, k, z)); sum = w.reduce((a, b) => a + b, 0); }   // nothing but the move it just made is of use: it makes that one again, never stands idle
       if (sum > 0) { let r = Math.random() * sum, i = 0; while (i < w.length - 1 && (r -= w[i]) > 0) i++; const name = pick[i], table = m.blade ? BLADE : BEAST; if (table[name]) { m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; } else m.cd = 20; }
       else m.cd = 30;
     }
@@ -288,13 +297,13 @@ function want(m, k, z) {
   const p = G.player, s = G.save, near = foes().filter((q) => Math.abs(mid(q)[0] - p.x) < 80 && Math.abs(mid(q)[1] - p.y + 30) < 60).length;
   const grounded = z && floorAt(mid(z)[0], z.y - 4, z.y + 8) !== null, line = z ? foes().filter((q) => Math.abs(mid(q)[1] - mid(z)[1]) < 24 && Math.abs(mid(q)[0] - mid(z)[0]) < 160).length : 0;
   switch (k) {
-    case 'orbit': return near >= 2 ? 3 : near ? 1 : 0.2;
+    case 'orbit': return near >= 2 ? 3 : near ? 1 : 0;
     case 'rend': return line >= 2 ? 3 : 1;
     case 'whirl': case 'fan': case 'spread': case 'host': return z ? (line >= 2 || near >= 2 ? 2 : 1) : 0;
     case 'skyfall': case 'hammerfall': return z ? (grounded ? 2 : 0) : 0;
     case 'mend': return s.hp >= s.hpMax ? 0 : s.hp < s.hpMax * 0.5 ? 4 : 1;
     case 'bless': return s.mp >= s.mpMax * 0.8 ? 0 : s.mp < s.mpMax * 0.4 ? 3 : 1;
-    case 'ward': return G.buffs && G.buffs.ward ? 0 : nearestFoe(p.x, p.y - 30, 160) ? 2 : 0.3;
+    case 'ward': return G.buffs && G.buffs.ward ? 0 : s.hp < s.hpMax * 0.5 && m.kit.includes('mend') ? 0.5 : nearestFoe(p.x, p.y - 30, 160) ? 2 : 0.3;   // (mending comes first when he is under half)
     case 'cry': return nearestFoe(m.x, m.y, 120) ? (near >= 2 ? 2 : 1) : 0;
     case 'web': case 'pool': return z ? (grounded ? 1.5 : 0.3) : 0;
     default: return z ? 1 : 0;
@@ -337,7 +346,19 @@ function ghostOf(atlas, name, flip, aff) {
   const a = ART.atlases[atlas], f = a && a.frames[name]; if (!f || !a.img) return null;
   const c0 = canvasOf(f.w, f.h), x0 = c0.getContext('2d'); x0.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); const d = x0.getImageData(0, 0, f.w, f.h).data, R = RAMP(aff).map(rgb);
   const c = canvasOf(f.w, f.h), x2 = c.getContext('2d'), out = x2.createImageData(f.w, f.h), q = out.data;
-  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const i = (y * f.w + x) * 4; if (!d[i + 3]) continue; const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11, col = R[l > 150 ? 3 : l > 70 ? 2 : 1], o = (y * f.w + (flip ? f.w - 1 - x : x)) * 4; q[o] = col[0]; q[o + 1] = col[1]; q[o + 2] = col[2]; q[o + 3] = 255; }
+  let lo = 255, hi = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; lo = Math.min(lo, l); hi = Math.max(hi, l); }   // ranked by the sprite's own tones, so a dark blade's ghost keeps its shape
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const i = (y * f.w + x) * 4; if (!d[i + 3]) continue; const l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11 - lo) / Math.max(1, hi - lo), col = R[l > 0.6 ? 3 : l > 0.25 ? 2 : 1], o = (y * f.w + (flip ? f.w - 1 - x : x)) * 4; q[o] = col[0]; q[o + 1] = col[1]; q[o + 2] = col[2]; q[o + 3] = 255; }
+  x2.putImageData(out, 0, 0); g = { c, ox: flip ? f.w - f.ox : f.ox, oy: f.oy }; if (TINT.size > 500) TINT.delete(TINT.keys().next().value); TINT.set(key, g); return g;
+}
+// the moon's rim on a frame: its pixels that face up and to the light (the left; the right when it is flipped), in the pale of
+// the moon. Drawn over the familiar and its glow, so the darkest blade and the smallest beast are cut out of the wall behind.
+// (only where a part is thick enough to keep its own colour under the rim: a haft or a hair-thin blade is left as it is)
+function rimOf(atlas, name, flip) {
+  const key = 'rim|' + atlas + '|' + name + (flip ? 'f' : ''); let g = TINT.get(key); if (g) return g;
+  const a = ART.atlases[atlas], f = a && a.frames[name]; if (!f || !a.img) return null;
+  const c0 = canvasOf(f.w, f.h), x0 = c0.getContext('2d'); x0.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); const d = x0.getImageData(0, 0, f.w, f.h).data, M = rgb(RAMP('gust')[4]), M2 = rgb(RAMP('gust')[3]);
+  const on = (x, y) => x >= 0 && y >= 0 && x < f.w && y < f.h && d[(y * f.w + x) * 4 + 3] > 0, c = canvasOf(f.w, f.h), x2 = c.getContext('2d'), out = x2.createImageData(f.w, f.h), q = out.data;
+  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { if (!on(x, y)) continue; const dxn = flip ? -1 : 1, run = (ax, ay) => { let n = 1; for (let k = 1; k < 4 && on(x + ax * k, y + ay * k); k++) n++; for (let k = 1; k < 4 && on(x - ax * k, y - ay * k); k++) n++; return n; }, thick = Math.min(run(1, 0), run(0, 1)) >= 4, up = thick && !on(x, y - 1), side = thick && !on(x - dxn, y); if (!up && !side) continue; const col = up && side ? M : up ? M : M2, o = (y * f.w + (flip ? f.w - 1 - x : x)) * 4; q[o] = col[0]; q[o + 1] = col[1]; q[o + 2] = col[2]; q[o + 3] = 255; }
   x2.putImageData(out, 0, 0); g = { c, ox: flip ? f.w - f.ox : f.ox, oy: f.oy }; if (TINT.size > 500) TINT.delete(TINT.keys().next().value); TINT.set(key, g); return g;
 }
 const put = (ctx, g, x, y) => { if (g) ctx.drawImage(g.c, Math.round(x) - g.ox, Math.round(y) - g.oy); };
@@ -348,21 +369,20 @@ export function drawFam(ctx, cx, cy) {
   const m = G.fam;
   drawFx(ctx, cx, cy, true);
   // the ward a familiar laid on him stands as a ring turning at his feet while it lasts (it flickers as it runs out)
-  { const w = G.buffs && G.buffs.ward, p = G.player; if (w && w.id === 'fam' && p && !p.dead && !(w.t < 90 && (w.t & 4))) { const R = RAMP('radiance'); band(ctx, R, p.x - cx, p.y - cy - 2, 15, 3, G.tick / 3, false); band(ctx, R, p.x - cx, p.y - cy - 2, 9, 2, -G.tick / 3, (G.tick & 31) < 16); } }
+  { const w = G.buffs && G.buffs.ward, p = G.player; if (w && w.id === 'fam' && p && !p.dead && !(w.t < 90 && (w.t & 4))) { const R = RAMP('radiance'); band(ctx, R, p.x - cx, p.y - cy - 2, 15, 3, G.tick / 3, true); for (const k of [1, 2]) { const an = (G.tick / 3) * 0.2 + k * 2.094, bx = Math.round(p.x - cx + Math.cos(an) * 15), by = Math.round(p.y - cy - 2 + Math.sin(an) * 3); ctx.fillStyle = R[4]; ctx.fillRect(bx - 1, by - 1, 3, 3); } } }   // one clean ring, three beads going round it
   if (m) {
     if (m.blade) {
       if (need('famarms')) {
         const aff = m.F.aff || null, name = `a_${m.id}_${m.ai}`;
         if (m.trail.length > 2 && Math.hypot(m.x - m.trail[0][0], m.y - m.trail[0][1]) > 10) for (let k = 0; k < m.trail.length - 1; k += 2) { const [tx, ty, ta] = m.trail[k]; if ((G.tick + k) & 1) put(ctx, ghostOf('famarms', `a_${m.id}_${ta}`, false, aff || 'gust'), tx - cx, ty - cy); }
-        if (aff === 'void' || aff === 'curse') put(ctx, ghostOf('famarms', name, false, 'gust'), m.x - cx - 1, m.y - cy - 1);   // a dark blade is rimmed by the moon on its lit side, or the stone swallows it
         if (aff) drawGlow(ctx, 'famarms', name, m.x - cx, m.y - cy, false, aff);
-        draw(ctx, 'famarms', name, m.x - cx, m.y - cy, false);
+        draw(ctx, 'famarms', name, m.x - cx, m.y - cy, false); put(ctx, rimOf('famarms', name, false), m.x - cx, m.y - cy);   // the moon's rim over all, or the stone swallows a dark blade
       }
     } else if (ART.atlases.fam) {
       const meta = ART.atlases.fam.fams[m.id], still = m.ground && !m.moving && !m.air, i = still ? 0 : Math.floor(m.t / (m.fast ? Math.max(2, meta.dur >> 1) : meta.dur)) % meta.n, name = `${m.id}_${i}`;
       for (let k = 0; k < m.trail.length - 1; k++) { const [tx, ty, tf] = m.trail[k]; if ((G.tick + k) & 1) put(ctx, ghostOf('fam', name, tf < 0, m.F.aff || 'gust'), tx - cx, ty - cy); }
       if (m.F.aff && m.mv) drawGlow(ctx, 'fam', name, m.x - cx, m.y - cy, m.face < 0, m.F.aff);
-      draw(ctx, 'fam', name, m.x - cx, m.y - cy, m.face < 0);
+      draw(ctx, 'fam', name, m.x - cx, m.y - cy, m.face < 0); put(ctx, rimOf('fam', name, m.face < 0), m.x - cx, m.y - cy);
     }
   }
   drawFx(ctx, cx, cy, false);
@@ -379,9 +399,10 @@ function drawFx(ctx, cx, cy, under) {
         for (const e of [-1, 1]) { px(ctx, '#c2bab4', x + ux * 6 * e - 1, y + uy * 6 * e - 1, 3, 3); px(ctx, '#efe8d6', x + ux * 6 * e - 1, y + uy * 6 * e - 1, 2, 2); } break; }
       case 'wave': if (o.big) { const hgt = 18 - Math.floor(o.t / 3); for (let s = 0; s < 3; s++) { const h2 = Math.max(4, hgt - s * 5), sx = x - Math.sign(o.vx) * s * 6; for (let j = 0; j < h2; j++) { const w = Math.max(1, Math.round((h2 - j) / 4)); px(ctx, j < 2 ? R[1] : j > h2 - 3 ? R[4] : j > h2 - 6 ? R[3] : R[2], sx - w, y - j - 1, w * 2, 1); } } break; }
         for (let s = -1; s <= 1; s++) { const hgt = 9 - Math.abs(s) * 4 + ((o.t + s) % 3); for (let j = 0; j < hgt; j++) { const w = Math.max(1, Math.round((hgt - j) / 3)); px(ctx, j < 2 ? R[1] : j > hgt - 3 ? R[4] : R[2], x + s * 5 - w, y - j - 1, w * 2, 1); } } break;
-      case 'ring': { const k = o.t / o.life, r = 6 + k * o.r; band(ctx, R, x, y, r, r * 0.8, o.t * 2, k < 0.5); if (k < 0.7) band(ctx, R, x, y, r * 0.7, r * 0.56, -o.t * 2, false); break; }
+      case 'ring': { const k = o.t / o.life, r = 6 + k * o.r; if (k > 0.75 && (o.t & 1)) break; band(ctx, o.aff === 'void' || o.aff === 'curse' ? RAMP('gust') : R, x, y, r, r * 0.8, o.t * 2, k < 0.5); break; }   // one solid ring going out (a dark ramp's is drawn in the pale of the moon, so a blessing can be seen)
       case 'beam': { const w = o.t < 4 ? 3 : o.t < 8 ? 2 : 1, x1 = o.x1 - cx, y1 = o.y1 - cy; line(ctx, R[2], x, y - 1, x1, y1 - 1, w + 2); line(ctx, o.t < 6 ? R[4] : R[3], x, y, x1, y1, w); break; }
-      case 'smear': { const P = o.pts; for (let i = 0; i + 1 < P.length; i++) { const k = i / P.length, c = o.t < 2 ? (k > 0.6 ? R[4] : R[3]) : k > 0.6 ? R[3] : R[2]; if (o.t > 3 && (i + o.t) & 1) continue; line(ctx, c, P[i][0] - cx, P[i][1] - cy, P[i + 1][0] - cx, P[i + 1][1] - cy, k > 0.5 ? 2 : 1); } break; }
+      case 'smear': { const P = o.pts, thin = Math.max(0, o.t - 3);   // the cut's crescent: broad and bright at its leading end, tapering to a point behind, in the ramp's hard tones; it thins as it goes
+        for (const [dw, ci] of [[0, 2], [-2, 3], [-3, 4]]) for (let i = 0; i + 1 < P.length; i++) { const k = (i + 1) / P.length, th = 1 + Math.round(k * 4) + dw - thin; if (th < 1 || (ci === 4 && k < 0.55)) continue; line(ctx, R[ci], P[i][0] - cx - (th >> 1), P[i][1] - cy - (th >> 1), P[i + 1][0] - cx - (th >> 1), P[i + 1][1] - cy - (th >> 1), th); } break; }
     }
   }
 }
