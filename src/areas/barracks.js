@@ -164,8 +164,7 @@ const ROOM = {
     K.foe('ironhalberd', 46, 23);
   },
   // The Quartermaster's Stores: under the yard's flap. A stores loft on its posts and the ladder off it, a loading ramp
-  // down from the loft, the powder cellar's trap at the far end under a low vault. A captain of the Iron Ward counts the kit; a ward burns on
-  // his tally lights.
+  // down from the loft, the powder cellar's trap at the far end under a low vault. A captain of the Iron Ward counts the kit.
   barracks_b(r, K) {
     r.stairForm = 'single';   // one long flight up to the hatch: the powder cellar under it already turns its stair on a landing
     B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_rubble_through'); K.air(1, 2, 78, 22).solid(47, 2, 78, 9).solid(12, 14, 34, 14).down(35, 14, 9); ladder(K, 20, 14); trap(r, 46, 'bkp_well_curb');
@@ -174,7 +173,7 @@ const ROOM = {
     K.candles(23, 3, 24, 52, 70, 77); K.candles(14, 14, 32);
     K.foe('knellwarden', 27, 14);
     K.foe('knightcaptain', 62, 23);
-    r.scen = { type: 'snuff', title: 'THE TALLY LIGHTS', text: 'A WARD BURNS ON THE QUARTERMASTER\'S TALLY LIGHTS. PUT OUT EVERY ONE.', pool: ['redspear', 'redsword'], points: [P(8, 23), P(58, 23), P(74, 23)], max: 3, every: 110 };
+    // (quiet: the curfew ambush is on the yard next door, and two sealed rooms never stand side by side)
   },
   // The Powder Cellar: between the stores and Varkoth's strongroom. A platform under the stores' trap, shut off by a
   // grille that wants his seal; kegs up to it from the strongroom's side.
@@ -187,7 +186,8 @@ const ROOM = {
     K.candles(23, 32);
   },
   // The General's Stair: two flights and a landing down from the stables' trap to his door. His wayring through the
-  // east door at its foot. A halberd of the ward at the foot of it.
+  // east door at its foot. A halberd of the ward at the foot of it. The first time down, the Iron Ward rally to their
+  // colours on the stair: the standard-bearer must fall before the doors open.
   barracks_d(r, K) {
     B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_officers_chipped'); K.air(1, 2, 38, 47);
     K.solid(27, 14, 38, 15).up(13, 27, 14).solid(1, 28, 15, 29).down(16, 28, 11).plat(25, 27, 39).up(16, 47, 9); ladder(K, 32, 14); trap(r, 8);   // the General's stair: from his gallery a flight each way, the lower one turning on a landing clear of the gallery's piers (never twenty steps at a run), the upper one three tiles back from its head
@@ -199,6 +199,8 @@ const ROOM = {
     K.ent('chest', 3, 28, { item: 'gold', id: r.id });
     K.foe('redhalberd', 24, 48);
     K.foe('vowblade', 7, 28);   // the General's oath-knight on the landing, before the strongbox
+    r.scen = { type: 'hunt', title: 'THE COLOURS', text: 'THE IRON WARD RALLY TO THEIR COLOURS. CUT DOWN THE STANDARD-BEARER.', note: 'CUT DOWN THE STANDARD-BEARER', won: 'THE COLOURS ARE DOWN',
+      mark: { kind: 'standardbearer' }, spots: [P(8, 28), P(22, 48)], guard: [{ kind: 'redsword', dx: 48 }, { kind: 'redspear', dx: -48 }], pool: ['redsword', 'redspear', 'redshield'], points: [P(4, 48), P(18, 48), P(30, 48), P(5, 28), P(13, 28)], max: 3, every: 130 };   // on the landing or at the foot, whichever is farther from where he came in
   },
 };
 const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n = K.H - 2 - f; if (n <= 0 || n > 12) continue; if (l.dir === 'W') K.solid(1, f, 4, K.H - 3).down(5, f, n, K.H - 3); else if (l.dir === 'E') K.solid(K.W - 5, f, K.W - 2, K.H - 3).up(K.W - 5 - n, K.H - 3, n, K.H - 3); } };

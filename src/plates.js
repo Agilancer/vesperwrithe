@@ -55,7 +55,7 @@ export function cellPieces(r, i, j) {
   if (mode === 9 || (outside && mode !== 1)) return [];
   const bottom = y + 368, center = x + 320, low = r.kind === 'save' || r.kind === 'warp' || r.kind === 'relic', out = [];
   const strip = (k, X, Y, a, w, h, o) => out.push({ k, x: X, y: Y, w, h, a, b: 256, ...o });
-  if (r.inner && !custom) { if ((seed + j) % 3 !== 0) { const top = y + 72 + (seed % 3) * 17, b = (seed + j) % 2 === 0; strip(b ? 'rose' : 'window', center - 80, top, b ? 480 : 320, 160, 256, { sill: high }); } return out; }
+  if (r.inner && !custom) { if ((seed + j) % 3 !== 0) { const top = y + 72 + (seed % 3) * 17, b = (seed + j) % 2 === 0; strip(b ? 'rose' : 'window', center - 80, top, b ? 480 : 320, 160, 256, { sill: high, inner: true }); } return out; }
   if (j + 1 < r.ch) { if (mode !== 5) { strip('standard', x + 72, y + 30, 736, 96, 202); strip('standard', x + 472, y + 30, 832, 96, 202); } return out; }
   const bay = (at, b) => strip(b ? 'rose' : 'window', at - 80, bottom - 256, b ? 480 : 320, 160, 256, { lancet: !b && !!spec[9] });
   const banner = (at, b) => {   // the standard hangs in the bay beside the open stair

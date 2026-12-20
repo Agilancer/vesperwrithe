@@ -82,8 +82,8 @@ const ROOM = {
     K.candles(23, 10, 34, 50, 76, 106);
     K.ent('chest', 95, 15, { item: 'gold', id: r.id });
     K.foe('rat', 34, 23).foe('rat', 60, 20).foe('rat', 74, 23).foe('grub', 100, 23);
-    r.scen = { type: 'ambush', title: 'THE RAT KING', text: 'THE BINS ARE ALIVE. SLAY EVERY RAT, AND THEIR KING.', note: 'SLAY THE RATS',
-      waves: [[at('rat', 30, 23), at('rat', 48, 23), at('rat', 74, 23), at('rat', 90, 23)], [at('rat', 34, 23), at('rat', 100, 23), at('rat', 62, 20)], [at('ratking', 62, 20, { elite: true }), at('rat', 46, 23), at('rat', 76, 23)]] };
+    r.scen = { type: 'nests', title: 'THE BREEDING CASKS', text: 'THE RATS BREED IN THE CASKS. BREAK EVERY ONE, AND MEET THEIR KING.', note: 'BREAK THE CASKS', lastTitle: 'THE RAT KING', lastNote: 'SLAY THE RAT KING', won: 'THE CELLAR IS CLEAN',
+      nests: [P(40, 23), P(57, 20), P(88, 23), P(102, 23)], ref: 'scenery/stave_barrel', broke: 'scenery/burst_cask', hp: 4, pool: ['rat'], brood: 2, every: 150, max: 6, last: at('ratking', 62, 20) };
   },
   // The Press Room: the great beam press on its bed, the vice up to the buttery and the grate down to the salt vault.
   undercroft_o(r, K) {
@@ -134,7 +134,7 @@ const ROOM = {
     K.foe('vaultweaver', 5.5, 14, { opt: { leash: 88 } });   // a second weaver lairs in the dead bay west of the stair-well, and keeps to it
   },
   // The Long Cellar: four bays of vats and tuns with the cooper's loft over the third. It is reached only from below and
-  // left only by the vice at its west end; black tapers burn in it the first time.
+  // left only by the vice at its west end. Quiet: the nests below it are fight enough.
   undercroft_s(r, K) {
     U(K, 'end_grain'); K.air(1, 2, 158, 22); vice(K, 17, 23); trap(r, 57);
     for (const x of [44, 84, 136]) K.solid(x, 2, x + 3, 9);
@@ -146,7 +146,6 @@ const ROOM = {
     K.candles(23, 8, 38, 50, 74, 96, 140); K.candles(14, 106, 122);
     K.ent('chest', 118, 14, { item: 'arms', id: r.id }).ent('chest', 150, 23, { item: 'gold', id: r.id });
     K.foe('rat', 36, 23).foe('rat', 72, 23).foe('rat', 80, 23).foe('duskbat', 94, 2).foe('duskbat', 114, 16).foe('shroom', 142, 23);
-    r.scen = { type: 'snuff', title: 'THE BLACK TAPERS', text: 'A WARD BURNS ON THE CELLAR CANDLES. PUT OUT EVERY ONE.', pool: ['rat', 'duskbat', 'rat'], points: [P(30, 23), P(70, 23), P(110, 23), P(146, 23)], max: 4, every: 100 };
   },
   // The Buttery: the larder over the press room, a dead end worth the climb. Something keeps watch over its shelves.
   undercroft_t(r, K) {
