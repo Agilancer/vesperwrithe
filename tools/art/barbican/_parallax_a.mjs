@@ -1,5 +1,8 @@
 // Barbican parallax, part A: far curtain walls, tower rows, the gatehouse across the yard, roofline, raised grids, machicolated parapet, pennant row.
-import { Tx, W, sky, moon, stars, cloudBand, farWall, farMerlons, slab, farSlit, drum, farPennant, pane, mist, foot, slitRows, tn, fb, St, Dp, Ir, Wd, Ea, Gd, Cp, Sk, Cl, at, lit, hash, corbels, string, farColor } from './_parallax_kit.mjs';
+import { Tx, W, sky, moon, stars, cloudBand, farWall, farMerlons, slab, farSlit, drum, farPennant, pane, mist, foot, slitRows, tn, fb, St, Dp, Ir, Wd, Ea, Gd, Cp, Sk, Cl, at, lit, hash, corbels, string, farColor, haze, farDrum, ragMerlons } from './_parallax_kit.mjs';
+// turn a wrapping strip round by dx px: the same picture, its wrap off the edge of a building (the seam check reads a
+// building's edge at x 0 as a seam)
+const rolled = (f, dx) => () => { const T = f(), W0 = T.w, d = T.d.slice(); for (let y = 0; y < T.h; y++) for (let x = 0; x < W0; x++) T.d[y * W0 + x] = d[y * W0 + (((x - dx) % W0) + W0) % W0]; return T; };
 const dusk = (T, H, o = {}) => { sky(T, H, { top: o.top ?? 0.8, bot: o.bot ?? 6.0, pow: o.pow ?? 1.0, y1: o.y1 ?? H * 0.6 }); if (o.cloud) cloudBand(T, o.cloud, 22, { seed: o.cs ?? 3, base: 2 }); };
 // the walk-gutter line under the merlons and a lit string course
 const walkLine = (T, y, R = Dp, b = 3.6) => { for (let x = 0; x < W; x++) { T.px(x, y, at(R, b + 1.3)); T.px(x, y + 1, at(R, b + 0.4)); T.px(x, y + 2, at(R, b - 1.4)); } };
@@ -19,11 +22,27 @@ export const squareTowers = () => { const H = 224, T = new Tx(H); dusk(T, H, { c
   [20, 191, 362].forEach((x, i) => { slab(T, x, x + 48, H - 172, H, { R: Dp, base: 3.0, slits: [[x + 14, H - 128, 22], [x + 34, H - 128, 22], [x + 24, H - 74, 22]] }); if (i === 1) pane(T, x + 18, H - 158, 6, 10, { t: 2.8 }); farPennant(T, x + 36, H - 172 - 38, 12, 6, { ph: i }); });
   mist(T, y0 - 8, y0 + 26, { k: 1.6 }); mist(T, H - 34, H, { k: 1.2 }); foot(T, 6); return T; };
 
-// 3: the twelve-sided wall's drum towers marching off: flat, value-banded, four to the strip, the curtain between
-export const drumMarch = () => { const H = 224, T = new Tx(H); dusk(T, H, { cloud: 56, cs: 9, top: 0.5, bot: 5.4 }); const y0 = H - 92;
-  farWall(T, 0, W, y0, H, { R: Dp, base: 3.8, seed: 6, ch: 12, bw: 26, line: 0.6 }); farMerlons(T, 0, W, y0 - 1, { base: 3.9 }); walkLine(T, y0 + 3, Dp, 3.6);
-  for (let k = 0; k < 4; k++) { const cx = 64 + k * 128; drum(T, cx, 30, H - 160, H, { R: Dp, base: 3.1 }); farSlit(T, cx - 10, H - 104, 24, {}); farSlit(T, cx + 12, H - 130, 24, {}); if (k === 2) pane(T, cx - 3, H - 150, 5, 9, { t: 2.8 }); }
-  mist(T, y0 - 8, y0 + 24, { k: 1.8, seed: 8 }); mist(T, H - 36, H, { k: 1.2 }); foot(T, 6); return T; };
+// 3: the twelve-sided wall's drum towers marching off behind the yard, against the room's own night (no sky in the strip): five drums of
+// different girth and height at irregular steps, two under cones of slate, one broken off; the curtain between them with merlons gone here
+// and there; the roofs of the city and a church tower's spire showing over it. Flat value bands, the moon on their east faces, no dither.
+export const drumMarch = () => { const H = 224, T = new Tx(H), yW = H - 86;
+  // the city behind the wall: roofs and a spire, a touch nearer the sky's tone than the wall
+  const roof = (x0, x1, peak, foot, lt = 0.55) => { const mid = (x0 + x1) / 2; for (let y = peak; y < foot; y++) { const q = (y - peak) / (foot - peak), hw = (x1 - x0) / 2 * q; for (let x = Math.round(mid - hw); x < Math.round(mid + hw); x++) { const e = x >= Math.round(mid + hw) - 1; T.px(x, y, at(Dp, e ? 4.6 : x > mid - hw * (1 - lt) * 2 + hw ? 3.9 : 3.3)); } } for (let y = foot; y < yW + 4; y++) for (let x = Math.round(mid - (x1 - x0) / 2) + 3; x < Math.round(mid + (x1 - x0) / 2) - 3; x++) T.px(x, y, at(Dp, x > mid + (x1 - x0) / 2 - 7 ? 3.9 : 3.3)); };
+  roof(150, 206, 98, 124); roof(268, 300, 112, 128); roof(462, 506, 104, 126);
+  { const x0 = 360, x1 = 378; for (let y = 70; y < yW + 4; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(Dp, x === x1 - 1 ? 4.6 : x > x1 - 6 ? 3.9 : 3.3)); for (let j = 0; j < 4; j++) for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, 70 + j, at(Dp, j === 0 ? 4.4 : 3.6));
+    for (let y = 30; y < 70; y++) { const hw = Math.round((y - 30) / 40 * 10); for (let x = 369 - hw; x < 369 + hw; x++) T.px(x, y, at(Dp, x >= 369 ? (x === 369 + hw - 1 ? 4.6 : 3.9) : 3.2)); } for (let j = 0; j < 5; j++) T.px(369, 25 + j, at(Ir, 2.4));
+    for (let j = 0; j < 9; j++) { T.px(367, 86 + j, at(Dp, 0)); T.px(368, 86 + j, at(Dp, 1)); T.px(372, 86 + j, at(Dp, 0)); T.px(373, 86 + j, at(Dp, 1)); } }
+  // the curtain, coursed, its top lit, a string course under the walk, merlons with gaps
+  farWall(T, 0, W, yW, H, { R: Dp, base: 3.1, seed: 6, ch: 12, bw: 26, line: 0.7, vary: 0.5 });
+  for (let x = 0; x < W; x++) { T.px(x, yW + 5, at(Dp, 4.1)); T.px(x, yW + 6, at(Dp, 2)); }
+  ragMerlons(T, 2, W - 8, yW, { b: 3.3, seed: 61, loss: 0.14 });
+  // the drums, each its own: girth, height, crown, slits
+  farDrum(T, 34, 22, 70, H, { b: 3, cap: 'cone', rh: 26, seed: 2, slits: [[-9, 98, 9], [6, 124, 9]] });
+  farDrum(T, 128, 17, 98, H, { b: 2.9, cap: 'crenel', seed: 3, slits: [[-4, 116, 8]] });
+  farDrum(T, 228, 27, 58, H, { b: 3.1, cap: 'crenel', seed: 4, pane: [6, 84], slits: [[-13, 102, 9], [9, 130, 9], [-3, 150, 8]] });
+  farDrum(T, 322, 15, 108, H, { b: 2.8, cap: 'broken', seed: 5, slits: [[-2, 126, 8]] });
+  farDrum(T, 422, 24, 76, H, { b: 3, cap: 'cone', rh: 34, seed: 6, slits: [[-7, 104, 9], [8, 132, 8]] });
+  haze(T, H - 44, H, { k: 1.6, seed: 9 }); foot(T, 6); return T; };
 
 // 4: the gatehouse across the yard: twin slab towers with twin lit slits at their heads, a passage mouth 68 wide x 82 tall under a flat head, wall running off both sides
 export const gatehouseFar = () => { const H = 248, T = new Tx(H); dusk(T, H, { cloud: 54, cs: 2 }); const y0 = H - 96, cx = 256;
@@ -79,7 +98,7 @@ export const A = [
   { k: 'par_square_towers', title: 'Curtain wall with square towers every 160', paint: squareTowers },
   { k: 'par_drum_march', title: 'The twelve-sided wall: drum towers marching off, value-banded', paint: drumMarch },
   { k: 'par_gatehouse_far', title: 'Gatehouse across the yard, twin lit slits, passage mouth 68 wide', paint: gatehouseFar },
-  { k: 'par_roofline', title: 'Far barbican roofline of hip, gable and flat roofs, chimneys, a lit pane', paint: roofline },
+  { k: 'par_roofline', title: 'Far barbican roofline of hip, gable and flat roofs, chimneys, a lit pane', paint: rolled(roofline, 9) },
   { k: 'par_slot_grids', title: 'Portcullis grids raised in a row of gate pylons', paint: slotRow },
   { k: 'par_mach_parapet', title: 'Machicolated parapet with lamp panes under it', paint: machParapet },
   { k: 'par_pennant_row', title: 'A pennant row on poles at dusk', paint: pennantRow },

@@ -24,15 +24,15 @@ export const fb = (x, seed = 0, y = 0) => (tn(x, 128, seed, y) * 0.5 + tn(x, 32,
 
 // ---- sky -------------------------------------------------------------------------------------------------------------------------------
 export function sky(T, H, o = {}) { const t0 = o.top ?? 0.6, t1 = o.bot ?? 5.2, pw = o.pow ?? 1, y1 = o.y1 ?? H, R = o.R ?? Sk;
-  for (let y = 0; y < H; y++) { const q = Math.min(1, y / y1), v = t0 + (t1 - t0) * Math.pow(q, pw), k = Math.floor(v), fr = v - k; for (let x = 0; x < W; x++) T.px(x, y, at(R, k + (fr > bayer(x, y) ? 1 : 0))); } }
+  for (let y = 0; y < H; y++) { const q = Math.min(1, y / y1), v = t0 + (t1 - t0) * Math.pow(q, pw), k = Math.floor(v), fr = v - k; const L = [16, 32][(y >> 1) & 1]; for (let x = 0; x < W; x++) { const up = fr > 0.6 && (y & 1) === 0 && hash(Math.floor((((x + (y * 29) % L) % W) + W) % W / L), y, 31) < (fr - 0.6) / 0.4 * 0.9; T.px(x, y, at(R, k + (up ? 1 : 0))); } } }   // flat bands, level wisps at their edges (no checker)
 export function moon(T, cx, cy, r, o = {}) { const halo = o.halo ?? r * 2.6;
-  for (let y = Math.floor(cy - halo); y <= cy + halo; y++) for (let x = Math.floor(cx - halo); x <= cx + halo; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), c = T.get(x, y); if (!(c >>> 24)) continue; if (d > r && d < halo) { const q = 1 - (d - r) / (halo - r), k = Math.floor(q * 2.4 + (bayer(x, y) - 0.5) * 0.9); if (k > 0) T.px(x, y, lit(c, k)); } }
+  for (let y = Math.floor(cy - halo); y <= cy + halo; y++) for (let x = Math.floor(cx - halo); x <= cx + halo; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), c = T.get(x, y); if (!(c >>> 24)) continue; if (d > r && d < halo) { const q = 1 - (d - r) / (halo - r), k = q > 0.72 ? 2 : q > 0.38 ? 1 : 0; if (k > 0) T.px(x, y, lit(c, k)); } }   // the halo in two flat rings
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d <= r) { const sh = (x - y * 0.4) / r; let t = 2.4 + sh * 0.9 - d / r * 0.5; const cr = [[-r * 0.3, -r * 0.2, r * 0.22], [r * 0.2, r * 0.35, r * 0.17], [-r * 0.1, r * 0.5, r * 0.13]].some(([a, b, c]) => Math.hypot(x - a, y - b) < c); if (cr) t -= 0.9; T.px(cx + x, cy + y, at(Mo, t)); } } }
 // stars: 2 x 2 chips (a few with a cross), none under y1 / over structures
 export function stars(T, y0, y1, n, seed = 1, o = {}) { for (let i = 0; i < n; i++) { const x = Math.floor(hash(i, 1, seed) * W), y = y0 + Math.floor(hash(i, 2, seed) * (y1 - y0)); const c = T.get(x, y); if (o.onlySky && !(c >>> 24)) {} const R = hash(i, 3, seed) > 0.7 ? Mo[0] : Sk[7]; if (o.alpha || (c >>> 24)) { T.px(x, y, R); T.px(x + 1, y, R); T.px(x, y + 1, R); T.px(x + 1, y + 1, R); if (hash(i, 4, seed) > 0.8) { T.px(x - 1, y, Sk[6]); T.px(x + 2, y, Sk[6]); } } } }
 // a banded cloud: a flat-bottomed ridge of dusk cloud, `thick` tall, lit on the upper right
 export function cloudBand(T, y, thick, o = {}) { const R = o.R ?? Cl, sd = o.seed ?? 3, b = o.base ?? 2.2;
-  for (let x = 0; x < W; x++) { const h = Math.round(thick * (0.25 + 0.75 * fb(x, sd))), top = y - h; for (let yy = top; yy < y; yy++) { const t = (yy - top) / Math.max(1, h), c = T.get(x, yy); if (!(c >>> 24) && !o.alpha) continue; const lt = b + (1 - t) * 1.2 - t * 0.4 + (tn(x, 16, sd + 1) - 0.5); const k = Math.floor(lt + (bayer(x, yy) - 0.5) * 0.6 + 0.5); T.px(x, yy, at(R, k)); } } }
+  for (let x = 0; x < W; x++) { const h = Math.round(thick * (0.25 + 0.75 * fb(x, sd))), top = y - h; for (let yy = top; yy < y; yy++) { const t = (yy - top) / Math.max(1, h), c = T.get(x, yy); if (!(c >>> 24) && !o.alpha) continue; const lt = b + (1 - t) * 1.2 - t * 0.4 + (tn(x, 16, sd + 1) - 0.5); const k = Math.floor(lt + 0.5); T.px(x, yy, at(R, k)); } } }   // flat steps
 
 // ---- far masonry -----------------------------------------------------------------------------------------------------------------------
 // far wall tone: faint courses ch apart, joints bw apart (half-lapped), a lit top row and a lit right edge on every mass (o.rim), a sink at the foot
@@ -63,7 +63,7 @@ export function water(T, y0, y1, o = {}) { for (let y = y0; y < y1; y++) for (le
 // a lamp glint on the water: a short stack of 2 px dashes below x
 export function glint(T, x, y, n = 4, c = Gd) { for (let k = 0; k < n; k++) { const w = 6 - k; for (let i = 0; i < w; i++) T.px(x - (w >> 1) + i, y + k * 3, at(c, 2 - k * 0.3)); } }
 // a mist band: lifts what lies under it by a dithered step or two (value, not blur)
-export function mist(T, y0, y1, o = {}) { const k = o.k ?? 2; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.6 + fb(x, o.seed ?? 4, y >> 3) * 0.8), s = Math.floor(v + bayer(x, y) * 0.9); if (s > 0) T.px(x, y, lit(c, s)); } } }
+export function mist(T, y0, y1, o = {}) { const k = o.k ?? 2; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.6 + fb(x, o.seed ?? 4, y >> 3) * 0.8), f = v - Math.floor(v), L = [16, 32][(y >> 1) & 1], s = Math.floor(v) + (f > 0.55 && (y & 1) === 0 && hash(Math.floor((((x + (y * 23) % L) % W) + W) % W / L), y, o.seed ?? 4) < (f - 0.55) / 0.45 * 0.9 ? 1 : 0); if (s > 0) T.px(x, y, lit(c, s)); } } }   // whole steps, level wisps (no checker)
 // the dark foot: sink the last n rows
 export function foot(T, n = 8, d = 1) { for (let y = T.h - n; y < T.h; y++) for (let x = 0; x < W; x++) { const c = T.get(x, y); if (c >>> 24) T.px(x, y, lit(c, -(((y - (T.h - n)) / n) > 0.5 ? d + 0.4 : d))); } }
 // a stack of arrow slits in a wall
@@ -84,3 +84,33 @@ export class Sil {
     for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { if (!this.m[y * W + x]) continue; const R = !this.get(x + 1, y), U = !this.get(x, y - 1), R2 = !this.get(x + 2, y); let c = (x + y) % 9 === 0 && false ? base2 : base; if (this.m[y * W + x] === 2) c = base2; else if (this.m[y * W + x] === 3) c = o.base3 ?? base2; if (U) c = rimTop; else if (R) c = rim; else if (R2 && o.rim2 !== false) c = St[1]; T.px(x, y, c); } }
 }
 export const silTx = (H, fn, o = {}) => { const T = new Tx(H), S = new Sil(H), post = fn(S, T, H); S.paint(T, o); if (typeof post === 'function') post(T, H, S); return T; };
+
+// ---- flat far masonry for the skyline strips (no sky, no dither): what stands against the room's own night -----------------------------------
+// a haze over the foot of a far mass: lifts what is painted by whole steps, thickening downward; its top edge breaks into level wisps
+export function haze(T, y0, y1, o = {}) { const k = o.k ?? 2, sd = o.seed ?? 5;
+  for (let y = y0; y < y1; y++) { const q = (y - y0) / Math.max(1, y1 - y0), L = [16, 32][(y >> 1) & 1];
+    for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k, s = Math.floor(v), fr = v - s;
+      const up = fr > 0.6 && (y & 1) === 0 && hash(Math.floor((((x + (y * 29) % L) % W) + W) % W / L), y, sd) < (fr - 0.6) / 0.4 * 0.9; const d = s + (up ? 1 : 0); if (d > 0) T.px(x, y, lit(c, d)); } } }
+// a far drum tower: a cylinder in three flat bands (shadow west, body, moon-lit east with a rim), faint courses that curve with it, a corbelled
+// parapet a little proud of it, then merlons, a cone of slates, or a broken crown. o: { b (body value), cap: 'crenel'|'cone'|'broken', rh (cone
+// rise), slits: [[dx, y, h]], pane: [dx, y], seed }
+export function farDrum(T, cx, r, top, yb, o = {}) { const R = o.R ?? Dp, b = o.b ?? 3, sd = o.seed ?? 1, ch = o.ch ?? 10, cap = o.cap ?? 'crenel';
+  const crown = cap === 'broken' ? (x) => top + Math.round(Math.abs(Math.sin((x - cx) * 0.9 + sd)) * 5 + Math.abs(Math.sin((x - cx) * 0.31 + sd * 2)) * 7) : () => top;
+  for (let x = cx - r; x < cx + r; x++) { const u = (x + 0.5 - cx) / r, band = u < -0.45 ? -1 : u > 0.55 ? 1 : 0;
+    for (let y = crown(x); y < yb; y++) { const row = Math.floor((yb - 1 - y) / ch), ry = (yb - 1 - y) - row * ch, bend = Math.round((1 - Math.sqrt(Math.max(0, 1 - u * u))) * 2);
+      let t = b + band; if (ry === bend) t -= 1; else if (ry === bend + 1 && band >= 0) t += 0;
+      if (x === cx + r - 1) t = b + 2; if (y === crown(x) && cap === 'broken') t = b + 1 + (u > 0 ? 1 : 0); T.px(x, y, at(R, t)); } }
+  if (cap !== 'broken') { const pw = r + 3;
+    for (let x = cx - pw; x < cx + pw; x++) for (let j = 0; j < 6; j++) { const u = (x + 0.5 - cx) / pw; let t = b + (u < -0.4 ? -1 : u > 0.5 ? 1 : 0); if (j === 0) t += 1; if (j === 5) t = b - 2; if (x === cx + pw - 1) t = b + 2; T.px(x, top - 6 + j, at(R, t)); }
+    for (let x = cx - pw + 2; x < cx + pw - 2; x += 5) { T.px(x, top, at(R, b - 2)); T.px(x, top + 1, at(R, b - 2)); T.px(x + 1, top, at(R, b - 1)); }   // the corbels under it
+    if (cap === 'cone') { const rh = o.rh ?? 30, x0 = cx - pw - 2, x1 = cx + pw + 2;
+      for (let y = top - 6 - rh; y < top - 6; y++) { const q = (y - (top - 6 - rh)) / rh, hw = Math.round((pw + 2) * q); for (let x = cx - hw; x < cx + hw; x++) { const lt = x >= cx + Math.round(hw * 0.25); let t = (lt ? 3.4 : 2) + (((top - 6 - y) % 4) === 0 ? -1 : 0); if (x === cx + hw - 1 && lt) t = 4.6; T.px(x, y, at(R, t)); } }
+      for (let j = 1; j < 6; j++) T.px(cx, top - 6 - rh - j, at(Ir, j === 5 ? 3 : 2)); T.px(cx + 1, top - 6 - rh - 3, at(Ir, 2)); void x0; void x1; }
+    else { const mw = 5, cw = 4; for (let x = cx - pw + 1; x < cx + pw - mw + 1; x += mw + cw) for (let i = 0; i < mw; i++) for (let j = 0; j < 6; j++) { const u = (x + i + 0.5 - cx) / pw; let t = b + (u < -0.4 ? -1 : u > 0.5 ? 1 : 0) + (j === 0 ? 1 : 0) + (i === mw - 1 ? 1 : 0); T.px(x + i, top - 12 + j, at(R, t)); } } }
+  for (const [dx, y, h] of o.slits ?? []) for (let j = 0; j < h; j++) { T.px(cx + dx, y + j, at(R, 0)); T.px(cx + dx + 1, y + j, at(R, 1)); }
+  if (o.pane) { const [dx, y] = o.pane; for (let j = 0; j < 7; j++) for (let i = 0; i < 3; i++) T.px(cx + dx + i, y + j, at(Gd, j < 2 ? 2.6 : 2 - (i === 2 ? 0.6 : 0))); } }
+// a ragged line of merlons with gaps where some have fallen: pitch varies, a merlon's east face lit
+export function ragMerlons(T, x0, x1, y, o = {}) { const R = o.R ?? Dp, b = o.b ?? 3.4, sd = o.seed ?? 3; let x = x0;
+  while (x < x1) { const mw = 9 + Math.floor(hash(x, 1, sd) * 4), gap = 6 + Math.floor(hash(x, 2, sd) * 4), mh = 7 + Math.floor(hash(x, 3, sd) * 2), gone = hash(x, 4, sd) < (o.loss ?? 0.12);
+    if (!gone) for (let i = 0; i < mw; i++) for (let j = 0; j < mh; j++) T.px(x + i, y - mh + j, at(R, b + (j === 0 ? 1 : 0) + (i === mw - 1 ? 1 : i === 0 ? -1 : 0)));
+    x += mw + gap; } }

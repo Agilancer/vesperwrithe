@@ -30,9 +30,14 @@ function field(w,h,sd) {
 function heavens(){
  const {im,w,h,r,box,px,pick,wave,pad}=field(960,360,481);
  const C=[SKY[1],SKY[2],SKY[3],SKY[4],SKY[5],SKY[6],SKY[7],CL[4]];
+ // Flat bands whose edges waver. Where one band gives way to the next, the paler one reaches up into the darker in
+ // level wisps (runs on alternate rows, thicker toward the edge), and a few dark ones trail down: no checker to
+ // shimmer as the view slides.
  for(let x=0;x<w;x++)for(let y=0;y<h;y++){
-   let u=y/33+.38*wave(x,2)+.18*wave(x,5,1.8)+.42;
-   px(x,y,C[clamp(floor(u+.48*(bayer(x,y)-.5)),0,7)])}
+   const u=y/33+.38*wave(x,2)+.18*wave(x,5,1.8)+.42,k=floor(u),fr=u-k,L=[16,32][(y>>1)&1];
+   const run=hash(floor(mod(x+(y*37)%L,w)/L),y,483);
+   const up=fr>.62&&(y&1)===0&&run<(fr-.62)/.38*.95, dn=fr<.16&&(y%3)===1&&run>.78+fr*1.2;
+   px(x,y,C[clamp(k+(up?1:dn?-1:0),0,7)])}
  for(let j=0;j<176;j++){let x=pick(w),y=pick(130);if(j%17===0){box(x-2,y,5,1,CL[3]);box(x,y-2,1,5,CL[4]);box(x,y,2,1,MN[1])}else px(x,y,C[4+pick(4)])}
  for(let j=0;j<27;j++){let x=pick(w),y=18+pick(165),v=clamp(floor(y/33),1,5);
    for(let k=0;k<9;k++){let a=x+pick(177),b=y-pick(12),l=12+pick(58);
@@ -41,12 +46,20 @@ function heavens(){
 }
 function moon(radius,st){
  const R=radius,b=R+51,im=new Img(b*2,b*2),D=st===6?[H[3],H[4],H[5],E.firestone[5],E.lampstone[6],E.creamH[3]]:st===5?[A[2],A[3],A[4],A[5],I[5],I[6]]:[SKY[5],SKY[6],CL[4],MN[0],MN[1],MN[2]];
+ // The halo in flat rings, hard edged and wavering a little round the disc (no checker): a bright rim, the glow, then a
+ // faint outer ring that breaks into level dashes as it gives out against the sky.
  for(let y=-b;y<b;y++)for(let x=-b;x<b;x++){
-   const d=Math.hypot(x,y),u=d-R,f=bayer(x,y);
+   const d=Math.hypot(x,y),u=d-R,a=Math.atan2(y,x),wob=.5*Math.sin(a*7+st)+.3*Math.sin(a*13+st*2.3);
    if(u<=0){
     const m=fbm((x+22)/10,(y+77)/8,401,3)+.09*x/R;
     im.px(x+b,y+b,u>-.75?D[4]:m<.27?D[3]:m<.4?D[4]:m<.52||st===6?D[5]:MN[3]);
-   }else if(u<46 && f<Math.min(1,(1-u/46)**2*1.7))im.px(x+b,y+b,D[clamp(floor(3.4-u/5+f*.65),0,3)])
+   }else if(u<1.6)im.px(x+b,y+b,D[3]);
+   else if(u<5.5+wob)im.px(x+b,y+b,D[2]);
+   else if(u<11+wob*1.4)im.px(x+b,y+b,D[1]);
+   else if(u<19+wob*2){
+    const L=[10,14,18][(y+b)%3],run=hash(floor((x+b+((y+b)*29)%L)/L),y+b,409+st);
+    if(((y+b)&1)===0&&run<.8-(u-11)/8*.8||u<13+wob)im.px(x+b,y+b,D[0]);
+   }
  }
  return im
 }
@@ -95,9 +108,11 @@ function ridge(st){
    spire(F,x,rd(top(x))+7,3+pick(6),10+pick(19),cols,pick(3))}
  for(let x=0;x<w;x++){
   let y=rd(top(x));box(x,y,1,h,C[3]);if(st!==6&&r()<.24)pine(F,x,y+3,7+pick(20),C[3],C[4])}
+ // the ridge falls into the mist in flat steps; each step's top reaches up in level wisps, never a checker
  for(let x=0;x<w;x++)for(let y=rd(top(x))+6;y<h;y++){
-   let a=clamp(floor((y-top(x)+10*wave(x,4)+wave(x,9)*4)/19+bayer(x,y)*.38),0,3);
-   px(x,y,C[3+a])}
+   const v=(y-top(x)+10*wave(x,4)+wave(x,9)*4)/19,k=floor(v),fr=v-k,L=[16,32][(y>>1)&1];
+   const up=fr>.66&&(y&1)===0&&hash(floor(mod(x+(y*31)%L,w)/L),y,st*7+211)<(fr-.66)/.34*.9;
+   px(x,y,C[3+clamp(k+(up?1:0),0,3)])}
  for(let i=0;i<40;i++)pad(pick(w),182+pick(56),22+pick(85),1+pick(2),C[4+pick(3)],8);
  return im
 }
@@ -179,9 +194,11 @@ function wood(st,near){
    for(let j=0;j<8;j++){let b=x+pick(16);stroke(b,y(b)+1,b+pick(15)-7,y(b)-pick(l),1,.1,B[pick(2)])}}
  if(!near){
   for(let j=0;j<26;j++)pad(pick(w),h-78+pick(46),20+pick(86),1+pick(4),C[3],9);
+  // the ground mist over the trees' feet: two flat steps, its top drawn out in level wisps (no checker)
   for(let x=0;x<w;x++)for(let v=h-123;v<h;v++){
-    let t=v-h+97+wave(x,2)*10+wave(x,6)*6;
-    if(t>0&&bayer(x,v)<min(t/50,.82))F.px(x,v,C[t>32?4:3])}
+    const t=v-h+97+wave(x,2)*10+wave(x,6)*6,L=[16,32][(v>>1)&1],run=hash(floor(mod(x+(v*23)%L,w)/L),v,st*5+97);
+    if(t>34)F.px(x,v,C[4]);else if(t>26&&((v&1)===0||run<.55))F.px(x,v,C[4]);
+    else if(t>12)F.px(x,v,C[3]);else if(t>0&&(v&1)===0&&run<t/14)F.px(x,v,C[3])}
  }
  return im
 }

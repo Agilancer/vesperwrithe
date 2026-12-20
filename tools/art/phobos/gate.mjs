@@ -97,13 +97,29 @@ export function paintGate(room) {
     for (let j = 0; j < 46; j++) { const hw = Math.round((r + 6) * (1 - j / 46)); for (let i = -hw; i <= hw; i++) back.px(cx + i, top - j, T(E.iron, i > hw * 0.3 ? 2 : 1)); }
     for (let y = top + 30; y < F - 20; y += 60) slit(back, cx + 4, y, 14); };
   const cwTop = 150;
-  for (let x = 700; x < 1260; x++) for (let y = cwTop; y < F + 2; y++) { const c = Math.floor((y - cwTop) / 12), joint = (y - cwTop) % 12 === 11 || (x + c * 11) % 26 === 0; back.px(x, y, T(St, (joint ? 1 : 2) - (y > F - 30 ? 1 : 0))); }
+  // the curtain: ashlar in 12 px courses, each course its own run of block lengths, each block its own value; the arris of
+  // every course catches the moon, the joints are cut dark, the foot is damp from the moat
+  for (let y = cwTop; y < F + 2; y++) { const c = Math.floor((y - cwTop) / 12), ry = (y - cwTop) % 12; let bx = 700 - Math.floor(hash(c, 1, 57) * 30), i = 0;
+    while (bx < 1260) { const bw = 18 + Math.floor(hash(c, i, 58) * 17), v = hash(c, i, 59), tone = v < 0.09 ? 1 : 2, arris = v > 0.55;
+      for (let x = Math.max(700, bx); x < Math.min(1260, bx + bw); x++) { let t = tone; if (x === bx) t = 1; else if (ry === 11) t = 1; else if (ry === 0 && arris && x > bx + bw * 0.4) t = tone + 1;
+        if (y > F - 30) t -= 1; if (ry > 7 && x > bx + bw - 3 && hash(c, i, 60) < 0.3) t -= 1; back.px(x, y, T(St, t)); }
+      bx += bw; i++; } }
   for (let x = 700; x < 1260; x++) { const m = Math.floor((x - 700) / 10) % 2 === 0; for (let j = m ? -10 : -2; j < 0; j++) back.px(x, cwTop + j, T(St, j === (m ? -10 : -2) ? 3 : 2)); }
   far(760, 34, 70); far(1040, 40, 40);
   // the gate tower: battered at its foot, three string courses, loops for bows, the banner of the city
-  const drum = (cx, r, R0) => { for (let y = 0; y < F + 40; y++) { const bat = y > F - 70 ? Math.round((y - (F - 70)) * 0.25) : 0, rr = r + bat;
-      for (let x = cx - rr; x <= cx + rr; x++) { const u = (x - (cx - rr)) / (2 * rr), t = u < 0.08 ? -2 : u < 0.25 ? -1 : u < 0.55 ? 0 : u < 0.8 ? 1 : u < 0.93 ? 2 : 1, c = Math.floor(y / 16), joint = y % 16 === 15 || (Math.floor(x * 1.0) + c * 13) % 30 === 0;
-        back.px(x, y, T(St, clamp(R0 + t + (joint ? -1 : 0) + (bat ? -1 : 0), 0, 7))); } }
+  // the drum: coursed ashlar that turns with it (the blocks crowd together toward its edges), each block its own value,
+  // the arris of every course lit on the moon side, a few spalled corners, rain streaks under the string courses, damp at
+  // the battered foot where the moat gets at it
+  const drum = (cx, r, R0) => { const blk = (x, rr, c) => Math.asin(clamp((x + 0.5 - cx) / rr, -0.999, 0.999)) / Math.PI * 22 + (c % 2) * 0.5 + hash(c, 0, 91) * 0.4;
+    for (let y = 0; y < F + 40; y++) { const bat = y > F - 70 ? Math.round((y - (F - 70)) * 0.25) : 0, rr = r + bat, c = Math.floor(y / 16), ry = y % 16;
+      for (let x = cx - rr; x <= cx + rr; x++) { const u = (x - (cx - rr)) / (2 * rr), k = blk(x, rr, c), bi = Math.floor(k), joint = x > cx - rr && Math.floor(blk(x - 1, rr, c)) !== bi, v = hash(bi, c, 92);
+        let t = u < 0.08 ? -2 : u < 0.25 ? -1 : u < 0.55 ? 0 : u < 0.8 ? 1 : u < 0.93 ? 2 : 1;
+        if (v < 0.07 && u > 0.2 && u < 0.85) t -= 1;
+        if (ry === 15 || joint) t -= 1; else if (ry === 0 && u > 0.55 && v > 0.35) t += 1;
+        if (hash(bi, c, 93) < 0.07 && ry < 4 && (k - bi) < 0.18) t -= 1;   // a spalled corner
+        if ((y > 59 && y < 59 + 6 + (hash(x >> 2, 1, 94) * 26 | 0)) || (y > 199 && y < 199 + 4 + (hash(x >> 2, 2, 94) * 20 | 0))) if (hash(x >> 2, 3, 94) < 0.22) t -= 1;   // streaks under the string courses
+        if (y > F - 50) t -= 1; if (bat) t -= 1;
+        back.px(x, y, T(St, clamp(R0 + Math.min(t, 2), 0, 7))); } }   // (never lighter than the old lit band: the back stays under what he walks on)
     for (const y of [56, 196]) for (let x = cx - r - 2; x <= cx + r + 2; x++) { back.px(x, y, T(St, 6)); back.px(x, y + 1, T(St, 4)); back.px(x, y + 2, T(St, 1)); }
     for (const [dx, y] of [[-r * 0.4, 100], [r * 0.3, 120], [-r * 0.1, 240]]) slit(back, Math.round(cx + dx), y, 26); };
   drum(1300, 84, 3);
