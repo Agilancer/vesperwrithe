@@ -67,6 +67,15 @@ its unchanged box), being answered on `worktree-agent-a1a226d3bcc31b6f4` for a t
 ten (Vault Spider, Rot Carpet, Flying Folio, Eagle Lectern, Longcase Clock, Armoire, Spark Coil, Ribcage Cur, Gazing
 Ooze, Bloated Head) is drawn on `worktree-agent-a0cb52772af90a254` and under review.
 
+**A full `node tools/bake.mjs` does not come back clean; commit only what you meant to change.** It rewrites:
+- `assets/sprites/hero.png` and `hero_cloth.png`: re-packed by the shelf backfill that #505/#506 added to `Atlas.build`
+  (`tools/art/px.mjs`). All 1,713 frames are pixel-identical; only their places in the sheet move. The hero sheet is
+  2046 x 2659 as committed (2048 x 2621 re-packed), over the 2048-px rule either way; it has been since the six
+  contextual animations (78c6e04).
+- `assets/rooms/hall_tiles_1.png` and `assets/sprites/pools.png`: the old room painter would paint a plank shelf on
+  brackets for the Grand Entrance's platform at tiles 84-88, row 24. That platform is the altar under the chest, which
+  is drawn as a piece, so the committed strip (no shelf) is right. Teach the painter to skip it before re-baking these.
+
 ### Harder, thicker, and stairs for ladders · 19 December 2026 (branch `claude/nice-clarke-f9in8n`)
 
 The owner's order: the game is far too easy, a lot more foes at every turn and a bit more damage; no straight jumping
