@@ -106,7 +106,7 @@ const ROOM = {
     K.hang('sc_briar_bar', 60, 2).hang('sc_briar_bar', 92, 2, { flip: true });
     K.candles(23, 10, 100);
     K.ent('chest', 107, 6, { item: 'gold', id: r.id, far: true });   // on the pier's head: the Wall Kick's
-    K.foe('bramble', 44, 23).foe('bramble', 80, 23).foe('thistle', 64, 12).foe('centipede', 94, 23);
+    K.foe('bramble', 44, 23).foe('bramble', 80, 23).foe('thistle', 64, 12).foe('centipede', 94, 23).foe('moth', 72, 8);
     K.sentry('flytrap', 52, 23);
     r.calm = [[1, 2, 10, 23], [11, 2, 28, 23]];   // the palm house's door; under the flue, where he comes down it
     r.scen = { type: 'sigils', title: 'THE BRIAR CROWNS', text: 'THE OLD BRIAR CROWNS WARD THE WALKING YEW AT THE END OF THE WALK. BREAK THEM, THEN CUT IT DOWN.', note: 'BREAK THE BRIAR CROWNS', killNote: 'CUT DOWN THE YEW', won: 'THE WALK IS CLEAR',
@@ -114,18 +114,17 @@ const ROOM = {
   },
   // The Stove House: the hot house of the east side, where the tender things were kept over the flues. The stove's
   // chimney up the back wall, the hot-bed on its brick walls, the banana. In the floor, the trap down the flue to the
-  // thorn walk. The newts that came up the flues live in the hot-bed: the first of them.
+  // thorn walk. The newts that came up the flues live in the hot-bed's pit, walled in brick: the first of them.
   conservatory_4n(r, K) {
     C(K, 'cv_pipe_trench', 'cv_ceil_purlins', 'cv_flue_wall', BRICK); K.air(1, 2, 38, 22);
-    K.solid(27, 20, 35, 22);   // the hot-bed's brick walls
+    K.solid(26, 20, 26, 22).solid(35, 20, 35, 22);   // the hot-bed's brick walls, its tan pit between them
     trap(r, 17, 'cvp_flue_top');
     K.wall('cv_flue_wall', 0, 0, 39, 24, 0.7).band('par_stove_house', 1, 38, 23, { dim: 0.45 });
-    K.prop('bgobj/cvb_stove_chimney', 10, 23, { dim: 0.3 }).prop('large/lg_propagation_case', 31, 20).prop('sf_banana', 24, 23).prop('sf_coke_heap', 5, 23, { dim: 0.1 }).prop('sw_pipe_run', 30, 15)
+    K.prop('bgobj/cvb_stove_chimney', 10, 23, { dim: 0.3 }).prop('large/lg_propagation_case', 10, 23).prop('sf_banana', 24, 23).prop('sf_coke_heap', 5, 23, { dim: 0.1 }).prop('sw_pipe_run', 30, 15)
       .prop('sw_altitude_gauge', 13, 17).prop('extras/ex_stove_scorch', 22, 8).prop('sx_moss_lumps', 12, 23, { layer: 'front' });
     K.hang('extras/ex_stoker_lantern', 30, 2);
     K.candles(23, 4, 34);
-    K.foe('firenewt', 31, 20);   // in the hot-bed, alone: the first
-    K.foe('moth', 8, 9);
+    K.foe('firenewt', 30, 23);   // in the hot-bed's pit, alone: the first (its coals break on the brick)
     r.debut = 'firenewt';
   },
   // A SHAFT, three storeys. The Water Tower: the sectional iron tank on its battered piers in the middle of it, the
@@ -156,20 +155,22 @@ const ROOM = {
   conservatory_4y(r, K) {
     C(K, 'cv_glass_tiles', 'cv_ceil_purlins', 'cv_flue_wall'); K.air(1, 2, 38, 22);
     trap(r, 17, 'cvp_cistern_rim');
+    K.solid(27, 20, 27, 22).solid(33, 20, 33, 22);   // the slate cistern's ends, the toads' wet between them
     K.wall('cv_algae_glass', 0, 0, 39, 24, 0.7).band('par_glass_range', 1, 38, 23, { dim: 0.45 });
-    K.prop('large/lg_cistern_pump', 29, 23).prop('sf_syringe_pail', 12, 23).prop('sf_hose_reel', 34.5, 23, { dim: 0.1 }).prop('sw_hose_coil', 14, 16).prop('extras/ex_algae_streaks', 6, 12).prop('extras/ex_wiped_glass', 24, 9);
+    K.prop('large/lg_cistern_pump', 24, 23).prop('sf_syringe_pail', 12, 23).prop('sf_hose_reel', 14.5, 23, { dim: 0.1 }).prop('sw_hose_coil', 14, 16).prop('extras/ex_algae_streaks', 6, 12).prop('extras/ex_wiped_glass', 24, 9);
     K.hang('sc_pipe_loop', 9, 2);
     K.candles(23, 4, 24);
     K.ent('chest', 9, 23, { item: 'gold', id: r.id });
-    K.foe('lashtoad', 31, 23);
+    K.foe('lashtoad', 29, 23).foe('lashtoad', 31, 23);   // in the cistern
     K.sentry('snapper', 9.5, 23);
+    r.calm = [[1, 2, 26, 23], [34, 2, 38, 23]];   // nothing on the floor outside the cistern
   },
   // A wrong turn that pays. The Root Cellar: the forcing cellar under the pump house, its soil dark and deep, one stair
   // up to the trap. The old forcing bed's brick lid is cracked through: the Grave Dive breaks it. The moles have had the
   // soil.
   conservatory_4z(r, K) {
     C(K, 'cv_compost_shards', 'cv_ceil_briar_rafters', 'cv_pot_bank', DEAL); K.air(1, 2, 38, 22);
-    hatchUp(r, K, 17, 23, 15, 37, { flights: [2], nmax: 13 });
+    K.air(17, 0, 22, 1).down(18, 2, 21).plat(17, 17, 2, LIP);   // one flight down the cellar wall from the trap
     K.solid(3, 18, 12, 22).air(4, 19, 11, 22); r.crack = { x0: 4, y0: 18, x1: 11, y1: 18 }; for (let x = 4; x <= 11; x++) r.bm[18 * r.w + x] = 4;   // the forcing bed: its lid the dive's
     K.wall('cv_pot_bank', 0, 0, 39, 24, 0.7).band('par_potting_range', 13, 38, 23, { dim: 0.48 });
     K.prop('sf_rhubarb_forcer', 7.5, 18).prop('sf_long_toms', 34, 23).prop('sf_loam_sack', 14, 23).prop('extras/ex_soil_spill', 26, 23).prop('sx_pot_shards', 30, 23, { layer: 'front' });
@@ -185,13 +186,14 @@ const ROOM = {
     K.solid(1, 23, 7, 24).solid(32, 23, 38, 24).plat(8, 31, 23, 'cvp_cistern_rim');   // the rims at the doors and the iron walk between
     K.solid(1, 25, 3, 47).solid(36, 25, 38, 47);
     r.liquids.push({ kind: 'water', x0: 4, y0: 30, x1: 35, y1: 47 });
-    hatchUp(r, K, 17, 23, 8, 31, { keep: [[1, 17, 7, 22], [32, 17, 38, 22]], flights: [2, 3] });
+    hatchUp(r, K, 17, 23, 16, 37, { keep: [[32, 17, 38, 22]], flights: [3], nmax: 9 });
     K.wall('cv_algae_glass', 0, 0, 39, 49, 0.7).wall('cv_pulhamite', 4, 25, 35, 47, 0.6).band('par_glass_range', 1, 38, 22, { dim: 0.45 });
     K.prop('extras/ex_algae_streaks', 6, 14).prop('extras/ex_condensation_runs', 30, 12).prop('extras/ex_rust_weep_bolt', 20, 27).prop('sf_carboy', 5.5, 23);
     K.hang('sc_hung_pan', 34, 2);
     K.candles(23, 3, 36);
     K.ent('chest', 20, 48, { item: 'arms', id: r.id, far: true });   // at the bottom of the tank: Tidebreath's
-    K.foe('lashtoad', 11, 23).foe('lashtoad', 28, 23).foe('spider', 26, 2);
+    K.foe('lashtoad', 14, 23).foe('lashtoad', 22, 23).foe('spider', 26, 2);
+    r.calm = [[1, 2, 13, 23], [26, 2, 38, 23]];   // the lantern's door; the pump house's door
   },
   // A SHAFT. The Dome Lantern: the palm house's lantern, the ring of its ribs round a stair that climbs from the
   // palm house's hatch to the ring walk, where the vinery's door and the cistern's open either side. Moths at the glass.
@@ -246,7 +248,7 @@ const ROOM = {
     r.calm = [[1, 30, 12, 48], [12, 2, 28, 48]];   // the potting shed's door; the fall from the range
   },
   // The Potting Shed: tarred boarding, the bench under the window, pots by the hundred, the stair up to the seed loft's
-  // trap. A roller beetle at its dung among the pots; the gourds on the bench spit.
+  // trap. A seed gourd on the pot shelf over the west door; the roller that kept the pots has gone up to the loft.
   conservatory_4p(r, K) {
     C(K, 'cv_compost_shards', 'cv_ceil_briar_rafters', 'cv_pot_bank', DEAL); K.air(1, 2, 38, 22);
     hatchUp(r, K, 17, 23, 7, 32, { keep: [[1, 17, 6, 22], [33, 17, 38, 22]], flights: [2], nmax: 13 });
@@ -254,25 +256,27 @@ const ROOM = {
     K.prop('large/lg_potting_bench', 30, 23).prop('sf_long_toms', 6, 23).prop('sf_riddle_heap', 12, 23).prop('sw_grafting_case', 34, 13).prop('sf_besom_trug', 35, 23, { dim: 0.1 }).prop('extras/ex_soil_spill', 24, 23);
     K.hang('sc_hung_pan', 9, 2);
     K.candles(23, 3, 22);
-    K.foe('roller', 9, 23);
-    K.sentry('seedspitter', 31, 21);   // on the bench
+    K.plat(2, 7, 15, 'cvp_slate_shelf');   // the pot shelf over the west door
+    K.sentry('seedspitter', 2.5, 15);   // on the pot shelf, out of the hatch's line; its roller has gone up to the loft
+    r.calm = [[1, 2, 38, 23]];   // the rest of the shed is the doors' and the stair's
   },
   // The Seed Loft: over the potting shed and the propagating pit, the store of the seed and the shading: the cabinet of
   // drawers, the racks of packets, heads hung to dry. Two traps in its floor (the pit's a chute: he falls into it; the
-  // potting shed's has its stair), the stair up to the range's trap. A bombardier in the sacks, the first.
+  // potting shed's has its stair); one long flight up the east end, under the eaves, to the range's trap. A bombardier
+  // in the sacks, the first.
   conservatory_4s(r, K) {
     C(K, 'cv_duckboards', 'cv_ceil_shade_blinds', 'cv_flue_wall', DEAL); K.air(1, 2, 78, 22);
     trap(r, 17, 'cvp_staging_top'); trap(r, 57, 'cvp_staging_top');
-    hatchUp(r, K, 44, 23, 26, 76, { keep: [[55, 15, 64, 22]], flights: [2, 3] });
+    K.air(44, 0, 49, 1).down(46, 2, 21).plat(44, 45, 2, LIP);   // one long flight up the loft's east end, west under the eaves into the range's trap
     K.wall('cv_staging_wall', 0, 0, 79, 24, 0.7).band('par_seed_store', 1, 78, 23, { dim: 0.45 });
-    K.prop('large/lg_seed_cabinet', 7, 23).prop('sw_seed_rack', 28, 16).prop('sf_loam_sack', 36, 23).prop('sf_seed_trays', 68, 23).prop('sf_hessian_rolls', 75, 23, { dim: 0.1 }).prop('sf_riddle_heap', 27, 23)
+    K.prop('large/lg_seed_cabinet', 7, 23).prop('sw_seed_rack', 28, 16).prop('sf_loam_sack', 36, 23).prop('sf_seed_trays', 53, 23).prop('sf_hessian_rolls', 75, 23, { dim: 0.1 }).prop('sf_riddle_heap', 27, 23)
       .prop('sw_glazier_shelf', 72, 14);
     K.hang('sc_seedling_shelf', 31, 2).hang('sc_hung_pan', 12, 2);
     K.candles(23, 3, 38);
     K.foe('bombardier', 33, 23);   // in the sacks, alone: the first
-    K.foe('spider', 72, 2);
+    K.foe('spider', 72, 2).foe('roller', 12, 23);   // the potting shed's roller, at its dung by the chute
     r.debut = 'bombardier';
-    r.calm = [[10, 2, 30, 23], [50, 2, 70, 23], [38, 2, 55, 23]];   // the chute's trap; the potting shed's; under the range's
+    r.calm = [[10, 2, 78, 23]];   // the chute's trap, the bombardier's sacks, the potting shed's trap, the range's stair and the loft's east end
   },
   // The Propagating Pit: the sunk house where seed was brought on, its hot-beds a storey under the walks. The walks at
   // its doors (the potting shed's, the frame yard's) and the iron bridge between them over the pit; a stair down into
@@ -289,7 +293,7 @@ const ROOM = {
     K.foe('shroom', 26, 48).foe('centipede', 31, 48).foe('creeper', 20, 24);
     r.calm = [[1, 30, 10, 48], [1, 2, 10, 23], [29, 2, 38, 23], [10, 2, 29, 23]];
     r.scen = { type: 'nests', title: 'THE SEEDED JARS', text: 'THE OLD JARS IN THE PIT HAVE SEEDED, AND THE BRAMBLES COME OUT OF THEM. BREAK EVERY JAR.', note: 'BREAK THE JARS', lastTitle: 'THE PIT\'S KEEPER', lastNote: 'PUT DOWN THE SHAMBLING CAP', won: 'THE PIT IS STILL', zone: [1, 2, 38, 48],
-      nests: [P(12, 48), P(22, 48), P(33, 48)], ref: 'scenery/sf_briar_jar', broke: 'scenery/sx_pot_shards', hp: 4, pool: ['bramble'], brood: 2, every: 150, max: 5, last: at('shroom', 20, 48) };
+      nests: [P(22, 48), P(28, 48), P(34, 48)], ref: 'scenery/sf_briar_jar', broke: 'scenery/sx_pot_shards', hp: 4, pool: ['bramble'], brood: 2, every: 150, max: 5, last: at('shroom', 20, 48) };
   },
   // The Fernery: a grotto of Pulhamite rock under the frame yard, ferns in its pockets, the tree fern under the arch;
   // the rock stair up to the yard's trap. A secret cell behind the west rock. Something spotted lies up in the ferns,
@@ -302,10 +306,10 @@ const ROOM = {
       .prop('sf_bromeliad_log', 15, 23).prop('extras/ex_joint_moss', 20, 23);
     K.hang('sc_fern_basket', 24, 2);
     K.candles(23, 4, 36);
-    K.foe('cat', 30, 23);   // in the ferns, alone: the first
-    K.foe('creeper', 12, 6).foe('shroom', 10, 23);
+    K.foe('cat', 7, 23);   // in the ferns under the west rock, alone: the first
+    K.foe('creeper', 26, 2).foe('shroom', 27, 23);   // east of the stair, clear of the hatch's way down
     r.debut = 'cat';
-    r.calm = [[31, 2, 38, 23], [10, 2, 29, 23]];   // the pit's door; under the yard's trap
+    r.calm = [[1, 2, 38, 23]];   // nothing else stands in the grotto
   },
   // The Head Gardener's Bothy: his long low office over the cistern, duckboards, the seed cabinet, his desk up on the
   // stove-flue's floor and the seed shelf over it (a perch). Up the trap from the cistern; west the font's door; east
@@ -339,7 +343,7 @@ const ROOM = {
       .prop('sf_nettle_clump', 64, 23).prop('sx_fallen_bar', 30, 23, { layer: 'front' }).prop('sf_tip_barrow', 72, 23, { dim: 0.1 }).prop('sx_glass_shards', 52, 23, { layer: 'front' });
     K.candles(23, 8, 74);
     K.foe('stag', 42, 19);   // on the terrace among the frames, alone: the first
-    K.foe('thistle', 32, 10).foe('thistle', 66, 12);
+    K.foe('thistle', 32, 10).foe('thistle', 40, 4);
     r.debut = 'stag';
     r.calm = [[1, 2, 10, 23], [10, 2, 30, 23], [50, 2, 70, 23], [69, 2, 78, 23]];   // the clock's door; under the bell-house's trap; the fernery's; the pit's door
   },
@@ -360,22 +364,22 @@ const ROOM = {
     K.hang('sc_rise_lamp', 30, 2).hang('sc_hung_pan', 10, 74).hang('sc_pipe_loop', 28, 49);
     K.candles(98, 10, 28); K.candles(73, 30); K.candles(48, 6); K.candles(23, 6, 30);
     K.foe('monitor', 14, 73);   // on the lower deck, alone: the first
-    K.foe('wasp', 26, 58).foe('wasp', 10, 34).foe('wasp', 22, 12);
+    K.foe('wasp', 26, 58).foe('wasp', 10, 34).foe('wasp', 30, 64);
     r.debut = 'monitor';
-    r.calm = [[10, 80, 30, 98], [29, 80, 38, 98], [27, 2, 38, 23]];   // the yard's trap; the secret's door; the approach's door
+    r.calm = [[10, 80, 30, 98], [29, 80, 38, 98], [1, 2, 38, 23]];   // the yard's trap; the secret's door; the top storey, the approach's door's
   },
   // THE CALM BEFORE THE LORD. The Approach: three storeys of the last glass before her house, the Mother-of-thorns grown
-  // round a fallen roof light on its floor, the font's door beside it; the bell-house's two doors on its west wall; a
-  // stair up each storey to the landing before the dread door, the wayring's door opposite it. Nothing lives here.
+  // round a fallen roof light on its floor, the font's door beside it; the bell-house's door on its west wall. From that
+  // door THE GRAND STAIR goes straight on east to the dread door: a flight up off the middle floor onto its stone pier,
+  // the half-landing on its iron column, the flight on up through the well of the gallery before the door (the
+  // wayring's door at the gallery's west end). Under the bell-house's door, through its floor, the old stair down to the
+  // font. Nothing lives here.
   conservatory_50(r, K) {
     C(K, 'cv_quarry_basket', 'cv_ceil_broken_sky', 'cv_flue_wall'); K.air(1, 2, 38, 72);
     K.plat(1, 32, 48, 'cvp_gallery_scroll').solid(33, 48, 38, 49);   // the middle floor, the bell-house's door at its west end
-    K.solid(1, 23, 7, 24).plat(8, 32, 23, 'cvp_gallery_scroll').solid(33, 23, 38, 24);   // the landing before the dread door, the wayring's door opposite
-    // up from the middle floor: east to a landing on the end wall, back west up through a well in the landing before the
-    // door; down to the font: a flight from the middle floor's well west to a landing on the west wall, one back east to
-    // the floor
-    K.up(24, 47, 12).plat(36, 38, 36, LIP).down(23, 23, 13);
-    K.down(5, 60, 13).plat(1, 4, 60, LIP).up(5, 59, 12);
+    K.solid(1, 23, 7, 24).plat(8, 29, 23, 'cvp_gallery_scroll').solid(35, 23, 38, 24);   // the gallery (the wayring's door at its west end), its well, the dread door's sill
+    K.solid(9, 44, 10, 47).up(5, 47, 12).plat(17, 22, 36, LIP).up(22, 35, 13).pole(19.5, 37, 48, POST);   // the grand stair: pier, flight, half-landing on its column, flight
+    K.down(5, 60, 13).plat(1, 4, 60, LIP).up(5, 59, 12);   // down to the font: from under the bell-house's door west to a landing, back east to the floor
     K.wall('cv_briar_burst', 0, 0, 39, 74, 0.7).band('par_briar_corridor', 1, 38, 72, { dim: 0.42 }).band('par_sil_briar_roof', 1, 38, 47, { dim: 0.42 }).band('par_sil_gable', 1, 38, 22, { dim: 0.45 });
     K.prop('large/lg_thorn_mother', 20, 73).prop('extras/ex_cane_rising', 6, 66).prop('extras/ex_cane_branch', 30, 38).prop('extras/ex_cane_snapped', 24, 10).prop('extras/ex_briar_column', 2, 73, { dim: 0.1 })
       .prop('extras/ex_briar_column', 37, 48, { dim: 0.1 }).prop('sx_briar_low', 30, 73, { layer: 'front' });

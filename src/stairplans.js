@@ -340,16 +340,12 @@ export const STAIR_PLANS = {
   "conservatory_4q": [
     ["10uqlv9",5,"37,48,12,-1,25,4,,t;22,36,13,-1,9,0,,",3,"fallback: 37,47\\12 (2 flights, 8 of 8 tried, none walks)"]],
   "conservatory_4r": [
-    ["177xbe9",12,"21,23,9,-1,12,5,4,;9,14,12,1,21,0,,",3,"fallback: 21,22\\9 (2 flights, 16 of 16 tried, none walks)"]],
-  "conservatory_4s": [
-    ["1j32yby",15,"45,23,9,1,54,5,4,;57,14,12,-1,45,0,,",3,"fallback: 45,22/9 (2 flights, 19 of 19 tried, none walks)"]],
+    ["t2yqk",14,"25,23,5,-1,20,5,4,;17,18,7,1,24,5,4,;27,11,9,-1,18,0,,",3,"fallback: 25,22\\5 (3 flights, 22 of 22 tried, none walks)"]],
   "conservatory_4t": [
     ["1brua7y",10,"10,23,4,1,14,5,4,;17,19,5,-1,12,5,4,;9,14,12,1,21,0,,",3,"fallback: 10,22/4 (3 flights, 16 of 16 tried, none walks)"]],
   "conservatory_4x": [
     ["zfeeh3",7,"34,73,12,-1,22,4,3,;20,61,13,1,33,0,,",3,"fallback: 34,72\\12 (2 flights, 10 of 10 tried, none walks)"],
     ["1mpocvy",5,"24,48,5,1,29,5,4,;32,43,8,-1,24,5,4,;21,35,12,1,33,0,,",0]],
-  "conservatory_4z": [
-    ["nfrf5s",9,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 11 of 11 tried, none walks)"]],
   "dukesrow_4": [
     ["ejggm6",0,"21,23,13,1,34,4,3,;36,10,4,-1,32,4,3,;30,6,4,1,34,0,,",3,"fallback: 21,22/13 (3 flights, 16 of 16 tried, none walks)"]],
   "dukesrow_e": [
