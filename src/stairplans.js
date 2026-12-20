@@ -514,70 +514,12 @@ export const STAIR_PLANS = {
     ["nig22m",12,"24,15,6,1,30,4,3,;32,9,7,-1,25,0,,",3,"fallback: 24,14/6 (2 flights, 28 of 28 tried, none walks)"]],
   "magesrise_7": [
     ["kvo00a",10,"12,23,9,1,21,4,3,;23,14,12,-1,11,0,,",3,"fallback: 12,22/9 (2 flights, 29 of 29 tried, none walks)"]],
-  "menagerie_54": [
-    ["1tqudkf",28,"19,23,8,-1,11,5,4,;8,15,13,1,21,0,,",3,"fallback: 19,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
   "menagerie_55": [
-    ["uv2ygj",4,"49,48,13,1,62,5,4,;65,35,12,-1,53,0,,",3,"fallback: 49,47/13 (2 flights, 6 of 6 tried, none walks)"]],
-  "menagerie_56": [
-    ["1k2i2dt",26,"19,23,8,-1,11,5,4,;8,15,13,1,21,0,,",3,"fallback: 19,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
-  "menagerie_58": [
-    ["zdba4r",28,"18,23,8,-1,10,4,3,;8,15,13,1,21,0,,",3,"fallback: 18,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["yc0ydo",36,"21,48,6,1,27,3,2,;28,42,10,-1,18,3,2,;17,32,9,1,26,0,,",3]],
   "menagerie_5a": [
-    ["dw0vwt",31,null,3],
-    ["qd34ml",39,null,0],
-    ["cex9qq",31,null,0],
-    ["dw0vwt",31,null,0],
-    ["1qy4y43",31,"15,48,8,1,23,4,3,;25,40,9,-1,16,4,3,;14,31,8,1,22,0,,",0,"fallback: 15,47/8 (3 flights, 41 of 41 tried, none walks)"],
-    ["1stj30j",14,"25,23,9,-1,16,0,,",0]],
-  "menagerie_5b": [
-    ["1wski2c",14,"22,23,8,1,30,3,2,;31,15,13,-1,18,0,,",2],
-    ["11n252",24,"54,23,11,1,65,5,4,;68,12,10,-1,58,0,,",0,"fallback: 54,22/11 (2 flights, 32 of 32 tried, none walks)"]],
-  "menagerie_5d": [
-    ["9b08yh",28,"61,23,8,1,69,4,3,;71,15,13,-1,58,0,,",3,"fallback: 61,22/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "menagerie_5e": [
-    ["16jk4pk",20,null,3],
-    ["1ix09cq",20,"25,23,8,-1,17,5,4,;14,15,7,1,21,5,4,;24,8,6,-1,18,0,,",0,"fallback: 25,22\\8 (3 flights, 29 of 29 tried, none walks)"],
-    ["uwjaa6",18,null,0],
-    ["uwjaa6",18,null,0],
-    ["uwjaa6",57,null,0],
-    ["ndy3w6",18,null,0],
-    ["ndy3w6",18,null,0],
-    ["ndy3w6",57,null,0],
-    ["k7jqsx",16,null,0],
-    ["k7jqsx",16,null,0],
-    ["k7jqsx",54,null,0],
-    ["uwjaa6",18,null,0],
-    ["uwjaa6",18,null,0],
-    ["uwjaa6",57,null,0],
-    ["t3jgms",18,"15,48,8,1,23,4,3,;25,40,9,-1,16,4,3,;14,31,8,1,22,0,,",0,"fallback: 15,47/8 (3 flights, 23 of 23 tried, none walks)"]],
-  "menagerie_5f": [
-    ["1wfgg82",0,"22,48,6,-1,16,4,3,;14,42,9,1,23,4,3,;25,33,10,-1,15,0,,",1],
-    ["4hepr8",21,null,2],
-    ["4hepr8",21,null,0],
-    ["4hepr8",24,null,0],
-    ["o396vg",21,null,0],
-    ["o396vg",21,null,0],
-    ["o396vg",24,null,0],
-    ["6nhdvz",28,null,0],
-    ["6nhdvz",28,null,0],
-    ["6nhdvz",18,null,0],
-    ["4hepr8",21,null,0],
-    ["4hepr8",21,null,0],
-    ["4hepr8",24,null,0],
-    ["6fba52",21,"25,73,8,-1,17,5,4,;14,65,5,1,19,5,4,;22,60,5,-1,17,5,4,;14,55,7,1,21,0,,",0,"fallback: 25,72\\8 (4 flights, 25 of 25 tried, none walks)"],
-    ["1a6i2y3",19,"24,23,10,-1,14,0,,",0]],
-  "menagerie_5g": [
-    ["1wcevyu",12,"52,48,12,1,64,4,3,;66,36,13,-1,53,0,,",3,"fallback: 52,47/12 (2 flights, 16 of 16 tried, none walks)"],
-    ["f424u2",24,"15,23,11,1,26,4,3,;28,12,10,-1,18,0,,",0,"fallback: 15,22/11 (2 flights, 32 of 32 tried, none walks)"]],
+    ["1y0035l",76,"9,48,5,-1,4,3,2,;3,43,11,1,14,3,2,;15,32,9,-1,6,0,,",3]],
   "menagerie_5h": [
-    ["1tqudkf",28,"19,23,8,-1,11,5,4,;8,15,13,1,21,0,,",3,"fallback: 19,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
-  "menagerie_5j": [
-    ["1azfaqx",44,null,3],
-    ["jpt72x",44,null,0],
-    ["dgnd0e",37,null,0],
-    ["1azfaqx",44,null,0],
-    ["1g8b7u7",44,"18,48,5,1,23,5,4,;26,43,9,-1,17,5,4,;14,34,11,1,25,0,,",0,"fallback: 18,47/5 (3 flights, 54 of 54 tried, none walks)"],
-    ["wty6b1",4,"26,23,10,-1,16,0,,",0]],
+    ["mi3swd",12,"21,23,9,-1,12,5,4,;9,14,12,1,21,0,,",3,"fallback: 21,22\\9 (2 flights, 16 of 16 tried, none walks)"]],
   "mirrors_5o": [
     ["1o0fiqo",28,"19,23,8,-1,11,5,4,;8,15,13,1,21,0,,",3,"fallback: 19,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
   "mirrors_5q": [
