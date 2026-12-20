@@ -30,16 +30,21 @@ const alive = (e) => e && !e.dead && !e.dying && e.state !== 'death' && e.hp > 0
 
 // ---------------------------------------------------------------- particles: clusters of 3-6 pixels in a ramp
 // shape: 'dot' (a 2x2 less a corner), 'tongue' (a flame lick, 2 wide, 3-4 tall), 'bubble' (a ring of 4), 'flake' (a plus),
-// 'spark' (a 3-long dash along its motion), 'drip' (1 wide, 3 tall), 'chip' (an L of 3), 'wisp' (a 3-wide bar)
+// 'spark' (a 3-long dash along its motion), 'drip' (1 wide, 3 tall), 'chip' (an L of 3), 'wisp' (a 3-wide bar), 'flame' (a lick
+// 3 wide at the root and up to 6 tall, a hot core)
 const P = () => G.aparts || (G.aparts = []);
 export function mote(x, y, aff, o = {}) {
   const R = RAMP[aff] || RAMP.burn, a = P(); if (a.length > 420) a.splice(0, a.length - 420);
-  a.push({ x, y, vx: o.vx ?? rnd(-0.3, 0.3), vy: o.vy ?? rnd(-0.9, -0.3), g: o.g ?? 0, life: o.life ?? irnd(16, 30), t: 0, sh: o.sh || 'dot', c: o.c ?? R[irnd(2, 4)], c2: o.c2 ?? R[1], drag: o.drag ?? 0.98 });
+  a.push({ x, y, vx: o.vx ?? rnd(-0.3, 0.3), vy: o.vy ?? rnd(-0.9, -0.3), g: o.g ?? 0, life: o.life ?? irnd(16, 30), t: 0, sh: o.sh || 'dot', c: o.c ?? R[irnd(2, 4)], c2: o.c2 ?? R[1], c3: o.c3, drag: o.drag ?? 0.98 });
 }
 function drawMote(ctx, m, x, y) {
   const c = m.t > m.life * 0.7 ? m.c2 : m.c; ctx.fillStyle = c;
   switch (m.sh) {
     case 'tongue': { const h = m.t < m.life * 0.5 ? 4 : 3; ctx.fillRect(x, y - h + 1, 2, h); ctx.fillStyle = m.c2; ctx.fillRect(x + (m.t & 2 ? 0 : 1), y - h, 1, 1); ctx.fillRect(x, y + 1, 2, 1); break; }
+    case 'flame': {   // a lick of fire, 3 wide at its root, burning down to its tip as it rises
+      const k = m.t / m.life, h = k < 0.35 ? 6 : k < 0.7 ? 5 : 3, sw = (m.t >> 2) & 1;
+      ctx.fillStyle = m.c2; ctx.fillRect(x - 1, y - 1, 3, 2); ctx.fillRect(x - 1 + sw, y - h + 2, 2, h - 3); ctx.fillRect(x + sw, y - h + 1, 1, 1);
+      ctx.fillStyle = m.c; ctx.fillRect(x, y - h + 3, 1, h - 3); if (k < 0.5) { ctx.fillStyle = m.c3 || m.c; ctx.fillRect(x, y - 1, 1, 1); } break; }
     case 'bubble': ctx.fillRect(x, y - 1, 2, 1); ctx.fillRect(x - 1, y, 1, 2); ctx.fillRect(x + 2, y, 1, 2); ctx.fillRect(x, y + 2, 2, 1); break;
     case 'flake': ctx.fillRect(x, y - 1, 1, 3); ctx.fillRect(x - 1, y, 3, 1); break;
     case 'spark': { const dx = Math.sign(m.vx) || 1, dy = Math.abs(m.vy) > Math.abs(m.vx) ? Math.sign(m.vy) : 0; ctx.fillRect(x, y, 1, 1); ctx.fillRect(x - (dy ? 0 : dx), y - dy, 1, 1); ctx.fillRect(x - (dy ? 0 : dx * 2), y - dy * 2, 1, 1); ctx.fillStyle = m.c2; ctx.fillRect(x - (dy ? 0 : dx * 3), y - dy * 3, 1, 1); break; }
@@ -52,6 +57,7 @@ function drawMote(ctx, m, x, y) {
 // the motes of each affliction, as it lives on a foe or bursts off a blow
 const STYLE = {
   burn: (x, y) => mote(x, y, 'burn', { sh: 'tongue', vy: rnd(-1.2, -0.6), vx: rnd(-0.2, 0.2), life: irnd(12, 20) }),
+  flame: (x, y) => mote(x, y, 'burn', { sh: 'flame', vy: rnd(-0.9, -0.5), vx: rnd(-0.15, 0.15), life: irnd(14, 22), c: RAMP.burn[3], c2: RAMP.burn[1], c3: RAMP.burn[4], drag: 0.97 }),
   frost: (x, y) => mote(x, y, 'frost', { sh: 'flake', vy: rnd(-0.2, 0.4), vx: rnd(-0.4, 0.4), life: irnd(20, 34), drag: 0.95 }),
   shock: (x, y) => mote(x, y, 'shock', { sh: 'spark', vx: rnd(-2.4, 2.4), vy: rnd(-2.4, 1.2), life: irnd(6, 11), drag: 0.86 }),
   radiance: (x, y) => mote(x, y, 'radiance', { sh: 'flake', vy: rnd(-1, -0.4), vx: rnd(-0.2, 0.2), life: irnd(18, 30) }),
@@ -112,7 +118,7 @@ export function afflict(e, aff, pow, o = {}) {
       if (a.chill >= 100) { a.frozen = 130; a.chill = 0; e.vx = 0; sfx('clang'); burst('frost', mx, my, 10, 12); }
       break;
     case 'shock': {
-      if (!LORD(e)) e.stun = Math.max(e.stun || 0, 10); burst('shock', mx, my, 6, 6);
+      if (!LORD(e)) e.stun = Math.max(e.stun || 0, 10); a.zap = 20; burst('shock', mx, my, 6, 6);
       if (o.chained) break;
       let n = 0; for (const z of G.enemies) { if (n >= 2 || z === e || !alive(z)) continue; const zb = boxOf(z), zx = zb[0] + zb[2] / 2, zy = zb[1] + zb[3] / 2; if (Math.hypot(zx - mx, zy - my) > 110) continue;
         arc(mx, my, zx, zy); n++; hurt(z, Math.max(1, Math.round(p * 0.45)), mx, zy - 30, { soft: true, quiet: true, col: RAMP.shock[3], aff: 'shock', chained: true }); }
@@ -149,7 +155,7 @@ export function struck(e, dmg) {
 export function afflictTick(e) {
   const a = e.af; if (!a) return false; const b = boxOf(e), mx = b[0] + b[2] / 2, onScreen = mx > G.cam.x - 20 && mx < G.cam.x + G.ww + 20;
   const tick = (dmg, col) => hurt(e, dmg, mx, b[1] + b[3] / 2 - 30, { soft: true, quiet: true, col });
-  if (a.burn) { if (--a.burn.t <= 0) a.burn = null; else { if (a.burn.t % 20 === 0) tick(a.burn.dmg, RAMP.burn[3]); if (onScreen && (G.tick & 1)) STYLE.burn(b[0] + rnd(2, b[2] - 2), b[1] + rnd(b[3] * 0.3, b[3])); } }
+  if (a.burn) { if (--a.burn.t <= 0) a.burn = null; else { if (a.burn.t % 20 === 0) tick(a.burn.dmg, RAMP.burn[3]); if (onScreen && (G.tick & 1)) STYLE.burn(b[0] + rnd(2, b[2] - 2), b[1] + rnd(b[3] * 0.3, b[3])); if (onScreen && G.tick % 3 === 0) STYLE.flame(b[0] + rnd(3, b[2] - 3), b[1] + rnd(2, b[3] * 0.45)); } }
   if (!alive(e)) return false;
   if (a.poison) { if (--a.poison.t <= 0) a.poison = null; else { if (--a.poison.next <= 0) { a.poison.next = 30; tick(a.poison.dmg * a.poison.n, RAMP.poison[4]); } if (onScreen && G.tick % (8 - a.poison.n) === 0) STYLE.poison(b[0] + rnd(2, b[2] - 2), b[1] + rnd(0, b[3] * 0.6)); } }
   if (!alive(e)) return false;
@@ -157,6 +163,7 @@ export function afflictTick(e) {
   if (!alive(e)) return false;
   if (a.flares) { for (const f of a.flares) if (--f.t === 0) { tick(f.dmg, RAMP.radiance[4]); for (let i = 0; i < 8; i++) mote(mx + rnd(-3, 3), b[1] + b[3], 'radiance', { sh: 'flake', vx: rnd(-0.3, 0.3), vy: rnd(-3, -1.4), life: irnd(14, 22) }); (G.flares || (G.flares = [])).push({ x: mx, y: b[1] + b[3], h: b[3] + 16, t: 0 }); } a.flares = a.flares.filter((f) => f.t > 0); if (!a.flares.length) a.flares = null; }
   if (!alive(e)) return false;
+  if (a.zap > 0) { a.zap--; if (onScreen && a.zap % 4 === 0) { const x0 = b[0] + rnd(2, b[2] - 2), y0 = b[1] + rnd(2, b[3] - 2); arc(x0, y0, x0 + rnd(-12, 12), y0 + rnd(-12, 12), 'shock', 4); } }
   if (a.curse > 0) { a.curse--; if (onScreen && G.tick % 9 === 0) STYLE.curse(mx + rnd(-6, 6), b[1] - 4); }
   if (a.chill > 0) { a.chill = Math.max(0, a.chill - 0.3); if (onScreen && G.tick % 7 === 0) STYLE.frost(b[0] + rnd(0, b[2]), b[1] + rnd(0, b[3])); }
   if (a.grey > 0) a.grey = Math.max(0, a.grey - 0.25);

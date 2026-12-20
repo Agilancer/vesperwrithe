@@ -633,6 +633,7 @@ function build2(out) {
       w.tech = m && m.tech ? m.tech : techFor(type, aff, hashStr(id));
       if (m) { w.name = m.name; names.add(m.name); for (const k of ['echo', 'thirst', 'souls']) if (m[k]) w[k] = m[k]; w.sig = true; w.text = m.text; texts.add(m.text); if (m.rare) w.rare = true; }
       else { w.name = makeName(type, parts, sp, R); w.text = makeText(type, parts, sp, R); if (i % 9 === 8) w.rare = true; }
+      w.tset = tsetOf(w);
       out[id] = w;
     }
   }
