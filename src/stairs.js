@@ -25,6 +25,10 @@ function colourOf(r) {
 }
 
 // what a room's stairs are planned with: its own seeded dice, and what a step may stand in
+// the wall's bands of figures (glass, saints, statues, an altar: r.bands, laid by a designed room) as boxes a stair would
+// rather keep off, like the plate's windows (a band's foot on row y, about fourteen rows of it over that)
+const FIGURES = /glass|clerestor|lights|oculi|window|rose|lancet|tracer|oriel|reredos|saint|altar|shrine|organ|mural|fresco|tapestr|portrait|chantry|apse|trophy|banner|statue/;
+const figureBands = (r) => (r.bands || []).filter((q) => FIGURES.test(q.k)).map((q) => [q.x0, q.y - 14, q.x1, q.y]);
 export function stairKit(r) {
   const W = r.w, H = r.h, SR = rng(hash(r.id + ':stairs'));
   const passes = (x, y) => y < 0 || (x >= 0 && x < W && (r.at(x, y) === T.AIR || r.at(x, y) === T.PLAT) && !(r.bm && r.bm[y * W + x]));
@@ -122,7 +126,7 @@ export function stairKit(r) {
     const wallBy = (s) => { const e = s.c + s.d * s.w; return r.at(e, s.f - s.n) === T.SOLID || r.at(e, s.f - s.n + 1) === T.SOLID; };
     const ends = (s) => [[s.x - s.d, s.f - 1], [s.x + s.d * s.n, s.f - s.n - 1]].some(([x, y]) => r.at(x, y) === T.SOLID && r.at(x, y - 1) === T.SOLID);   // a flight that starts or ends against a wall
     const formOf = (q) => (q.length === 1 ? 'single' : q.slice(0, -1).every((s) => s.on) ? 'on' : q.slice(0, -1).every((s) => !s.on) ? 'back' : 'mixed');
-    const soft = o.soft || [], across = (q) => soft.filter(([x0, y0, x1, y1]) => q.some((s) => { for (let i = 0; i < s.n; i++) { const cx = s.x + s.d * i, cy = s.f - 1 - i; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) return true; } return false; })).length;   // the windows and niches it would stand in front of
+    const soft = [...(o.soft || []), ...figureBands(r)], across = (q) => soft.filter(([x0, y0, x1, y1]) => q.some((s) => { for (let i = 0; i < s.n; i++) { const cx = s.x + s.d * i, cy = s.f - 1 - i; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) return true; } return false; })).length;   // the windows and niches it would stand in front of
     // a floor its last flight comes up into that runs on behind its head (over the well cut there) to a doorway: that
     // doorway is cut off from the head, so a stair that comes up facing every doorway of its floor is taken first
     const CHh = r.h / (r.ch || 1), doorRow = (x, y) => (r.links || []).some((l) => (l.dir === 'W' ? x <= 1 : l.dir === 'E' ? x >= W - 2 : false) && l.j * CHh + l.f === y);

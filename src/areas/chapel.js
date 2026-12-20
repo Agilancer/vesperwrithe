@@ -119,8 +119,8 @@ const ROOM = {
   // The Ossuary Chantry: a dead end under the aisle with a chantry altar and something worth taking from it. It is kept.
   chapel_1d(r, K) {
     C(K, 'effigy_slabs', 'blue_star_vault'); K.air(1, 2, 38, 47);
-    K.solid(1, 23, 25, 24); vice(K, 17, 23); K.down(26, 23, 12).solid(34, 35, 38, 36).up(21, 47, 13);
-    K.wall('lily_limestone', 0, 0, 39, 49).band('reredos_tiers', 1, 38, 48, { dim: 0.45 }).band('chantry_bays', 1, 25, 23, { dim: 0.48 });
+    K.solid(1, 23, 25, 24); vice(K, 17, 23); K.down(26, 23, 12).solid(34, 35, 38, 36).up(21, 47, 13);   // (the reredos breaks at a post each side of the flight up to the relic cabinet; the chantries stop at the vice)
+    K.wall('lily_limestone', 0, 0, 39, 49).band('reredos_tiers', 1, 20, 48, { dim: 0.45, dx: 8 }).band('reredos_tiers', 34, 38, 48, { dim: 0.45, dx: 4 }).band('chantry_bays', 1, 16, 23, { dim: 0.48 });
     K.prop('large/chantry_altar', 10, 48).prop('kneeling_angel', 18, 48).prop('relic_cabinet', 30, 43).prop('extras/votive_stand', 24, 48).prop('lily_urn', 4, 23).prop('pitch_torch', 36, 30);
     K.candles(48, 4, 30); K.candles(23, 10);
     K.ent('chest', 34, 48, { item: 'arms', id: r.id });
@@ -132,9 +132,9 @@ const ROOM = {
   // time he stands in it the dead come to their mass.
   chapel_1e(r, K) {
     C(K, 'tumbling_block_marble', 'lierne_star_vault'); K.air(1, 2, 118, 47);
-    K.solid(1, 23, 30, 24).solid(90, 23, 118, 24); vice(K, 17, 23); vice(K, 97, 23);
+    K.solid(1, 23, 30, 24).solid(90, 23, 118, 24); vice(K, 17, 23); vice(K, 97, 23);   // (the saints' lights stop at a shaft short of each vice's flights)
     K.down(31, 23, 13).up(77, 35, 13).solid(40, 36, 80, 37).up(28, 47, 12).down(81, 36, 12);
-    K.wall('tooled_ashlar', 0, 0, 119, 49).band('nave_elevation', 1, 118, 48, { dim: 0.4 }).band('saints_clerestory', 1, 30, 23, { dim: 0.45 }).band('saints_clerestory', 90, 118, 23, { dim: 0.45, dx: 60 }).band('apse_glass', 31, 46, 22, { dim: 0.5 }).band('apse_glass', 74, 89, 22, { dim: 0.5, dx: 100 });
+    K.wall('tooled_ashlar', 0, 0, 119, 49).band('nave_elevation', 1, 118, 48, { dim: 0.4 }).band('saints_clerestory', 1, 16, 23, { dim: 0.45 }).band('saints_clerestory', 103, 118, 23, { dim: 0.45, dx: 256 }).band('apse_glass', 31, 46, 22, { dim: 0.5 }).band('apse_glass', 74, 89, 22, { dim: 0.5, dx: 100 });
     K.prop('bgobj/west_rose', 60, 23, { dim: 0.22 }).prop('large/high_altar', 60, 48).prop('bgobj/rood_beam', 60, 36, { dim: 0.2 }).prop('large/rood_screen', 60, 36, { dim: 0.1 }).prop('large/pulpit_stair', 100, 48, { dim: 0.1 }).prop('large/royal_pew', 16, 48, { dim: 0.1 })
       .prop('nave_pew', 6, 48).prop('nave_pew', 26, 48).prop('nave_pew', 92, 48).prop('nave_pew', 110, 48).prop('extras/col_cluster', 38, 48).prop('extras/col_cluster', 82, 48).prop('seven_branch', 50, 48).prop('seven_branch', 70, 48, { flip: true })
       .prop('paschal_stand', 44, 36).prop('paschal_stand', 76, 36).prop('lily_urn', 4, 23).prop('lily_urn', 115, 23).prop('communion_rail', 54, 48).prop('communion_rail', 66, 48, { flip: true });

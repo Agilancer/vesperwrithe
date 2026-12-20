@@ -79,8 +79,8 @@ const ROOM = {
   cloister_3(r, K) {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 2, 78, 22).solid(1, 10, 30, 11).down(31, 10, 13).solid(66, 2, 78, 12);
-    turret(K, 17, 10); K.plat(21, 23, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 57);
-    K.wall('carrara_ashlar', 0, 0, 79, 24, 0.72).wall('mossy_weeps', 1, 12, 30, 24, 0.74).band('niche_statues', 1, 30, 10, { dim: 0.4 }).band('lily_frieze', 31, 78, 23, { dim: 0.46 });
+    turret(K, 17, 10); K.plat(21, 23, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold'); trap(r, 57);   // (the statues' niches stop at a pilaster each side of the turret's flight)
+    K.wall('carrara_ashlar', 0, 0, 79, 24, 0.72).wall('mossy_weeps', 1, 12, 30, 24, 0.74).band('niche_statues', 1, 16, 10, { dim: 0.4 }).band('niche_statues', 27, 30, 10, { dim: 0.4 }).band('lily_frieze', 31, 78, 23, { dim: 0.46 });
     K.prop('extras/newel', 31, 10).prop('extras/newel', 44.5, 23).prop('extras/col_cluster', 30, 23).prop('extras/col_cluster', 14, 23).prop('large/niche_statue', 72, 23)
       .prop('garden_bench', 50, 23).prop('sleeping_hound', 8, 10).prop('urn_pedestal', 26, 10).prop('extras/torch_pitch', 6, 19).prop('extras/torch_pitch', 22, 19).prop('extras/skirting', 54, 23);
     K.hang('hang_lantern', 40, 2).hang('hang_lantern', 60, 2);
@@ -264,12 +264,13 @@ const ROOM = {
   cloister_e(r, K) {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'ruined_rafters', 1);
     K.air(1, 2, 38, 72);
-    K.solid(27, 61, 38, 62).up(15, 72, 12).down(24, 48, 13).solid(1, 48, 23, 49).solid(30, 48, 38, 49);
+    K.solid(27, 61, 38, 62).up(15, 72, 12).down(24, 48, 13).solid(1, 48, 23, 49).solid(30, 48, 38, 49);   // (the lunettes break at a column each side of the first flight)
     const B = 'beam_ends_lilies';
     K.down(24, 36, 12).plat(20, 23, 36).down(8, 23, 13).solid(1, 23, 7, 24);   // the turret stair over a landing on its way, the upper flight
     r.stairLands = [[20, 23, 36]];   // the landing the two flights run on over, carried by the stair painter
-    K.up(5, 22, 13).plat(18, 26, 10, B).pole(21.4, 10, 36).pole(23.2, 10, 36).down(18, 2, 8).plat(16, 17, 2, 'ringed_threshold'); trap(r, 17);   // a flight back over the stair to the ringers' gallery on the bell frame (the frame's posts stand on the landing), and a return to the hatch (it was five frames climbed like a ladder)
-    K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 48, { dim: 0.4 }).band('lunette_frescoes', 1, 38, 73, { dim: 0.44 }).band('bell_gable', 1, 38, 23, { dim: 0.4, dx: 250 });
+    K.up(5, 22, 13).plat(18, 27, 10, B).pole(21.4, 10, 36).pole(23.2, 10, 36).down(18, 2, 8).plat(16, 17, 2, 'ringed_threshold'); trap(r, 17);   // a flight back over the stair to the ringers' gallery on the bell frame (the frame's posts stand on the landing), and a return to the hatch (it was five frames climbed like a ladder)
+    K.solid(27, 6, 27, 9); r.stairPiers = [[27, 6, 9]];   // the gallery's open end over the shaft is closed by a newel pier as tall as he is (he turns there onto the return)
+    K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 48, { dim: 0.4 }).band('lunette_frescoes', 1, 14, 73, { dim: 0.44, dx: 424 }).band('lunette_frescoes', 27, 38, 73, { dim: 0.44, dx: 120 }).band('bell_gable', 1, 38, 23, { dim: 0.4, dx: 250 });
     K.prop('bgobj/bell_tower', 12, 48, { dim: 0.3 }).prop('extras/newel', 15, 73).prop('extras/newel', 36, 48).prop('extras/newel', 20.5, 36).prop('bell_pull', 34, 66)
       .prop('extras/torch_pitch', 8, 68).prop('extras/torch_pitch', 34, 42).prop('extras/web_corner', 2, 4).prop('extras/feathers', 34, 48).prop('swallow_nest', 30, 2, { at: 'top' });
     K.hang('hung_handbell', 28, 2).hang('hung_handbell', 33, 2);
