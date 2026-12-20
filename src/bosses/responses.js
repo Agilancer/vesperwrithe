@@ -66,7 +66,7 @@ const patterns={
  lab:['Glass reflux','Distillation','Discordant third','ranged','recover',leaf,
   a=>{a.lob(-44,0,'skip');a.lob(44,12,'skip')},
   a=>{a.aim(0,3,0,'coil');a.aim(0,4,18,'wave');a.drop(65,23,4)},.8],
- magesrise:['Hex mirror','Seal inversion','Ward lattice','ranged','seal',jade,
+ magesrise:['Hex mirror','Seal inversion','Ward lattice','ranged',null,jade,
   a=>{a.side(-1,32,3.4,0,'stop');a.side(1,32,3.4,8,'stop')},
   a=>{a.rise(0,10,4);a.drop(-71,0,4);a.drop(71,20,4)}],
  // The Sexton stands his spade in the road before his shins and leans on it: a blow on the ground rings off the blade.

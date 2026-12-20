@@ -39,9 +39,10 @@ const at = (e, F, i) => e.at === frameStart(F, e, i);
 // the ground under a man at x, y (a ledge he stands over, or the floor)
 const groundAt = (F, x, y, fy) => { const g = F.floorAt(x, y - 2, fy); return g === null ? fy : g; };
 
-export default {
+import { lean } from './openings.js';
+export default lean({
   area: 'magesrise', id: 'magesrise', name: 'The Wardwright', outdoor: true,
-  hp: 160, atk: 10, def: 1, xp: 430, gold: [70, 120], w: 40, h: 240, armour: true, touch: 0,
+  hp: 400, atk: 8, def: 1, xp: 430, gold: [70, 120], w: 40, h: 240, armour: true, touch: 0,
   weak: ['dark'], resist: ['holy'], immune: [],
 
   // The crown of the Rise: a terrace under the sky, the loggia across its back with the night through its arches, a
@@ -222,7 +223,7 @@ export default {
     if (e.mask && !e.mask.down) F.drawFrame(ctx, e, 'mask', e.mask.x + ox, e.mask.y + oy, false, null);
     drawBits(ctx, e.bits, e, sx, sy);
   },
-};
+}, { atk: (e) => /^(seal|volley|lattice|repulse|eye)$/.test(e.state), reel: (e) => e.state === 'unmask', hug: 0.10, hugN: 150 });
 
 // ---------------------------------------------------------------- the stones
 function addStone(e, i, n) { e.stones.push({ k: i, n, x: e.x, y: e.y - 150, mode: 'orbit', t: 0, hot: false, front: false }); }
