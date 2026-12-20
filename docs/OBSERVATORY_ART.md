@@ -21,4 +21,4 @@ The 170 pieces are painted in `tools/art/observatory/`. The [catalog](OBSERVATOR
 
 Both critics requested revisions in round one. New bearings carry the transit arc, the stair reaches a 74 px arch, and frozen falls now pour down from lips. The charts have bounded tracings and varied fields. The prop pass widened the door, rebuilt the treadle, buried a loose lens and seated short ledges in sockets.
 
-The readability critic approved round two. The environment critic requested a dimmer globe in round two and approved round three at 56 mean and 88 p90. Watch the repeated grinding stations in `par_polish`, frost clusters in `ob_bloom` and belt tangencies in `lg_lathe`. The telescope barrels could use more individual wear.
+The readability critic approved round two. The environment critic requested a dimmer globe in round two and approved round three at 56 mean and 88 p90. The follow-up replaced the middle grinder in `par_polish` with an ice trough and brass tap, varied the frost in `ob_bloom`, aligned the belt with both rims in `lg_lathe` and added individual wear to the telescope barrels.

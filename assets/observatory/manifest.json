@@ -1418,14 +1418,14 @@
    },
    "lg_lathe": {
     "title": "Grinding lap — treadle and crank under a wet wheel",
-    "w": 134,
-    "h": 73,
+    "w": 132,
+    "h": 71,
     "at": "floor",
     "anchor": [
-     67,
-     73
+     66,
+     71
     ],
-    "strakers": 1.14
+    "strakers": 1.11
    },
    "lg_regulator": {
     "title": "Sidereal regulator — stopped behind cracked blue glass",

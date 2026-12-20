@@ -7,7 +7,7 @@
 // sp_breach · Open roof · 128x128 · ribs against thunderheads
 // sp_state · Baldachin · 128x128 · velvet falls caught with jet
 // sp_cages · Beam lights · 128x128 · cold lanterns in hanging cages
-// sp_keystone · Horn bosses · 128x128 · clustered at the rib crossings
+// sp_keystone · Horn boss · 256x256 · one red device flanked by dark rib bosses
 import { surface } from './_surfaces_kit.mjs';
 
 export const ITEMS = [
@@ -44,12 +44,27 @@ export const ITEMS = [
     },
   ),
 
-  surface('sp_web', 'Bat ribs — membranes stretched under the vault', 128, 'ceiling', ({ folds, W, T, bat, boss, shard }) => {
-    folds(0, 0, W, T);
-    for (let d of [-1, 1]) bat(64, 95, d, 63);
-    boss(64, 97, 15);
-    shard(64, 109, 5, 17);
-  }),
+  surface(
+    'sp_web',
+    'Bat ribs — membranes stretched under the vault',
+    128,
+    'ceiling',
+    ({ masonry, W, T, D, each, rod, I, bat, Q, turn, J, rim, ball, L }) => {
+      masonry(0, 0, W, T, D, 1);
+      each(3, (i) => {
+        let x = i * 64;
+        rod(x, 34, x + 32, 97, 5, I);
+        rod(x, 34, x - 32, 97, 5, I);
+      });
+      each(2, (i) => {
+        let x = i * 64 + 32;
+        for (let d of [-1, 1]) bat(x, 94, d, 32, Q);
+        turn(x, 91, J, [0, 10, 7, 10, 14, 4, 20, 7, 32, 1]);
+        rim(x, 94, 8, I, 4);
+        ball(x, 94, 4, L);
+      });
+    },
+  ),
 
   surface(
     'sp_fan',
@@ -110,14 +125,28 @@ export const ITEMS = [
 
   surface(
     'sp_keystone',
-    'Horn bosses — clustered at the rib crossings',
-    128,
+    'Horn boss — one red device flanked by dark rib bosses',
+    256,
     'ceiling',
-    ({ masonry, W, T, J, each, rod, floor, Q, rim, boss }) => {
+    ({ masonry, W, T, J, each, rod, Q, rim, boss, ball, I, pin }) => {
       masonry(0, 0, W, T, J, 1);
-      each(4, (i) => rod((i % 2) * 128, floor(i / 2) * 128, 64, 71, 12, Q));
-      rim(64, 71, 41, J, 6);
-      boss(64, 71, 33);
+      each(2, (j) => {
+        let y = 62 + j * 128;
+        each(2, (i) => {
+          let x = 64 + i * 128;
+          for (let d of [-1, 1]) {
+            rod(x - 64, y + 64 * d, x + 64, y - 64 * d, 10, J);
+            rod(x - 64, y + 64 * d, x + 64, y - 64 * d, 3, Q, 2);
+          }
+          rim(x, y, 32, J, 5);
+          if (i === 1 && j === 1) boss(x, y, 23);
+          else {
+            ball(x, y, 14, J);
+            rim(x, y, 19, I, 5);
+            pin(x, y);
+          }
+        });
+      });
     },
   ),
 ];

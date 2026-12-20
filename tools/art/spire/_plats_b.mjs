@@ -6,7 +6,7 @@
 // spp_ring · Chandelier rim · 16n x 25 · black drops and scallops
 // spp_lantern · Cage lantern · 16n x 37 · dim crimson beneath the tread
 // spp_link · Bridge links · 16n x 22 · cross braced plates
-// spp_stock · Bell stock · 16n x 23 · deep beam and iron straps
+// spp_stock · Bell stock · 16n x 32 · ironbound beam with a suspension eye
 // spp_rod · Standard bar · 16n x 18 · cloth loops over a shaft
 // spp_loft · Hanging loft · 16n x 31 · an arcade under the gallery
 import { ledge } from './_plats_kit.mjs';
@@ -65,11 +65,26 @@ export const ITEMS = [
     beam(17, 4, J);
   }),
 
-  ledge('spp_stock', 'Bell stock — deep beam and iron straps', 23, 'chain', ({ beam, J, ends, box, I, bays, rim }) => {
-    beam(3, 14, J);
-    ends((x) => box(x - 3, 4, 7, 14, I));
-    bays((x) => rim(x + 8, 15, 6, I));
-  }),
+  ledge(
+    'spp_stock',
+    'Bell stock — ironbound beam with a suspension eye',
+    32,
+    'chain',
+    ({ beam, J, ends, box, I, pin, W, rim }) => {
+      beam(3, 16, J);
+      ends((x) => {
+        box(x - 3, 4, 7, 14, I);
+        pin(x, 11);
+      });
+      beam(15, 4, I);
+      if (W === 32 || W % 32 === 16) {
+        let x = W / 2;
+        box(x - 4, 9, 9, 14, J);
+        rim(x, 24, 6, I, 3);
+        pin(x, 14);
+      }
+    },
+  ),
 
   ledge('spp_rod', 'Standard bar — cloth loops over a shaft', 18, 'chain', ({ beam, I, bays, box, L, pin, J }) => {
     beam(3, 7, I);

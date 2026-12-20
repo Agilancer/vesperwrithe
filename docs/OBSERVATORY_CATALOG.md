@@ -112,7 +112,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `lg_sextant` | Reading sextant — index mirror and locking screw | 66 x 91 | 1.42 | floor | back | - |
 | `lg_brazier` | Last watch — ash and an icebound kettle | 67 x 75 | 1.17 | floor | back | - |
 | `lg_atlas` | The navigator — tabletop globe in a braced frame | 63 x 77 | 1.2 | floor | back | - |
-| `lg_lathe` | Grinding lap — treadle and crank under a wet wheel | 134 x 73 | 1.14 | floor | back | - |
+| `lg_lathe` | Grinding lap — treadle and crank under a wet wheel | 132 x 71 | 1.11 | floor | back | - |
 | `lg_regulator` | Sidereal regulator — stopped behind cracked blue glass | 64 x 146 | 2.28 | floor | back | - |
 
 ## Scenery

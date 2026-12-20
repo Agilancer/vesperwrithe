@@ -26,7 +26,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `par_sil_castle` | Gulf of roofs — the Keep beyond | 512 x 218 | opaque back wall (rests on the floor line) |
 | `par_sil_weather` | Weather front — moonlit cloud banks | 512 x 176 | opaque back wall (rests on the floor line) |
 | `par_sil_vane` | Vane forest — metal arrows above the sentries | 512 x 170 | opaque back wall (rests on the floor line) |
-| `par_sil_poles` | Lightning conductors — forks above the storm parapet | 512 x 184 | opaque back wall (rests on the floor line) |
+| `par_sil_poles` | Storm parapet — torn colours above the outer curtain | 512 x 184 | opaque back wall (rests on the floor line) |
 | `par_sil_peaks` | The wind gap — ridges beyond Phobos | 512 x 208 | opaque back wall (rests on the floor line) |
 | `par_sil_moon` | Storm moon — a single disc above the pass | 512 x 224 | opaque back wall (rests on the floor line) |
 
@@ -129,7 +129,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `sf_cap` | Broken coping — torn off the breastwork | 32 x 15 | 0.23 | floor | back | - |
 | `sf_char` | Charred joist — burnt through at the end | 51 x 18 | 0.28 | floor | back | - |
 | `sf_spear` | Split spear — blade still in its socket | 47 x 16 | 0.25 | floor | back | - |
-| `sf_lanyard` | Lost colours — torn halyard on a weighted pole | 34 x 96 | 1.5 | floor | back | - |
+| `sf_lanyard` | Watch colours — torn bell pennant lashed to a weighted pole | 66 x 96 | 1.5 | floor | back | - |
 | `sf_watch` | Watch seat — a cold grate beside the stool | 62 x 42 | 0.66 | floor | back | - |
 | `sf_ladder` | Pole ladder — rungs bound at the head | 30 x 93 | 1.45 | floor | back | - |
 | `sf_poles` | Scaffold spars — wedged vertically in a foot | 31 x 80 | 1.25 | floor | back | - |
@@ -142,7 +142,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `sf_mail` | Ring fall — torn links of a sleeve | 41 x 17 | 0.27 | floor | back | - |
 | `sf_horn` | Warning horn — on two antler forks | 41 x 38 | 0.59 | floor | back | - |
 | `sf_basket` | Signal basket — dry wood above a tripod | 38 x 43 | 0.67 | floor | back | - |
-| `sf_cart` | Stone cart — load against the headboard | 67 x 38 | 0.59 | floor | back | - |
+| `sf_cart` | Stone cart — load against the headboard | 65 x 38 | 0.59 | floor | back | - |
 | `sf_post` | Guard lamp — horn panes over a stone foot | 35 x 102 | 1.59 | floor | back | 1 |
 | `sf_oil` | Oil keg — iron bands and a bung | 36 x 37 | 0.58 | floor | back | - |
 | `sf_head` | Rain head — lead catch box with a bent pipe | 29 x 40 | 0.63 | floor | back | - |
@@ -153,7 +153,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `sf_chisel` | Mason kit — chisels stuck in a timber | 34 x 16 | 0.25 | floor | back | - |
 | `sf_jack` | Roof jack — a screw with a lead shoe | 40 x 44 | 0.69 | floor | back | - |
 | `sw_shutter` | Loop shutter — hinged iron plates | 32 x 49 | 0.77 | wall | back | - |
-| `sw_stump` | Broken staff — a torn rope left on its bracket | 36 x 29 | 0.45 | wall | back | - |
+| `sw_stump` | Broken staff — torn watch banner beneath a nailed bracket | 49 x 58 | 0.91 | wall | back | - |
 | `sw_watch` | Sentry lamp — iron elbow over the walk | 35 x 63 | 0.98 | wall | back | 1 |
 | `sw_call` | Call horn — bound to a peg | 33 x 32 | 0.5 | wall | back | - |
 | `sw_pole` | Putlog end — wound in cord | 21 x 19 | 0.3 | wall | back | - |
@@ -168,7 +168,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `sc_lamp` | Watch light — hanging brass lantern | 18 x 57 | 0.89 | ceil | back | 1 |
 | `sc_hoist` | Hoist block — hook returned to the pulley | 22 x 61 | 0.95 | ceil | back | - |
 | `sc_rope` | Tie rope — a running knot at the end | 26 x 77 | 1.2 | ceil | back | - |
-| `sc_halyard` | Signal block — a bare yard with idle halyards | 32 x 53 | 0.83 | ceil | back | - |
+| `sc_halyard` | Signal block — two chains carry a forked watch signal | 40 x 74 | 1.16 | ceil | back | - |
 | `sc_alarm` | Bell rope — woven grip at the end | 14 x 78 | 1.22 | ceil | back | - |
 | `sc_tongs` | Stone grab — pincers open under the block | 30 x 51 | 0.8 | ceil | back | - |
 | `sc_mesh` | Snagged mail — loops left on a splinter | 46 x 31 | 0.48 | ceil | back | - |
@@ -204,6 +204,6 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `ex_putlog` | Curtain pier — three putlog holes | 39 x 125 | 1.95 | floor | back | - |
 | `ex_buttress` | Offset buttress — lead weatherings | 49 x 118 | 1.84 | floor | back | - |
 | `ex_scaffold` | Scaffold upright — scarf joint in rope | 15 x 115 | 1.8 | floor | back | - |
-| `ex_mast` | Storm post — iron straps under a cap | 28 x 123 | 1.92 | floor | back | - |
+| `ex_mast` | Storm post — long split war flag above an iron banded mast | 90 x 123 | 1.92 | floor | back | - |
 | `ex_cresset` | Sentry cresset — glowing coals in an iron fork | 44 x 45 | 0.7 | wall | back | 1 |
 | `ex_lamp` | Hooded lamp — a wick behind storm glass | 36 x 48 | 0.75 | wall | back | 1 |

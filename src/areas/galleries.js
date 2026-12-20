@@ -7,7 +7,20 @@ export const hasGallery = (id) => !!galleries[id];
 // before its stair is planned, so the stair keeps off them.
 export const plateHands = {
 };
+// Decoration only. Keeping these out of galleries leaves hasGallery and the
+// seeded ledges alone. The banner feet use floor rows, the chains use soffits.
+const watchColours = {
+  ramparts_7v: [['extras/ex_mast', 12, 15], ['spire:large/lg_banner', 48, 15]],
+  ramparts_7y: [['scenery/sf_lanyard', 44, 23], ['scenery/sc_halyard', 50, 2, 'top']],
+  ramparts_7z: [['scenery/sw_stump', 5.25, 9, 'top'], ['scenery/sf_lanyard', 13, 23]],
+  ramparts_88: [['extras/ex_mast', 41, 23], ['scenery/sc_halyard', 63, 2, 'top']],
+  ramparts_8h: [['scenery/sf_lanyard', 28, 20], ['extras/ex_mast', 92, 20]],
+};
+
 export function fitGallery(r) {
+  for (const [ref, x, y, at] of watchColours[r.id] || []) {
+    (r.props ??= []).push({ ref, x: x * TILE, y: y * TILE, ...(at ? { at } : {}) });
+  }
   const design = galleries[r.id];
   if (!design) return;
   function ledge(left, right, row, kind) {

@@ -194,17 +194,30 @@ export const ITEMS = [
     'Lens mill — treadles frozen beside the cooling trough',
     176,
     'room',
-    ({ masonry, W, T, S, each, stand, wheel, O, rod, I, box, ball, G, fringe, drift }) => {
+    ({ masonry, W, T, S, each, stand, wheel, O, rod, I, box, ball, G, B, F, pin, post, turn, line, fringe, drift }) => {
       masonry(0, 0, W, T, S, 1);
-      each(3, (i) => {
-        let x = [79, 231, 434][i];
+      each(2, (i) => {
+        let x = [76, 423][i];
         stand(x, 116, 113, 57);
-        wheel(x - 14, 128, [36, 43, 29][i], O);
+        wheel(x - 14, 128, i ? 32 : 41, O);
         rod(x - 14, 128, x + 28, 156, 4, I);
         box(x + 22, 153, 28, 6, O);
         box(x + 31, 81, 15, 36, I);
         ball(x + 37, 82, 13, G);
+        if (i) rod(x + 37, 82, x + 4, 60, 5, B);
       });
+      stand(237, 130, 139, 42);
+      box(161, 98, 153, 39, O);
+      box(167, 100, 141, 13, F, 2);
+      each(4, (i) => {
+        box(166 + i * 44, 97, 6, 42, I);
+        pin(169 + i * 44, 126);
+      });
+      post(179, 48, 6, 51, I);
+      rod(177, 51, 233, 51, 8, I);
+      turn(232, 47, B, [0, 6, 13, 6, 18, 4]);
+      line(232, 65, 232, 103, F[2]);
+      fringe(167, 108, 127, 31);
       fringe(62, 118, 68, 17);
       drift(T, 22);
     },

@@ -7,7 +7,7 @@
 // par_sil_castle · Gulf of roofs · 512x218 · the Keep beyond
 // par_sil_weather · Weather front · 512x176 · moonlit cloud banks
 // par_sil_vane · Vane forest · 512x170 · metal arrows above the sentries
-// par_sil_poles · Lightning conductors · 512x184 · forks above the storm parapet
+// par_sil_poles · Storm parapet · 512x184 · torn colours above the outer curtain
 // par_sil_peaks · The wind gap · 512x208 · ridges beyond Phobos
 // par_sil_moon · Storm moon · 512x224 · a single disc above the pass
 import { strip } from './_parallax_kit.mjs';
@@ -18,18 +18,29 @@ export const ITEMS = [
     'Store vaults — pitch barrels behind the arcade',
     176,
     'room',
-    ({ rubble, W, T, each, arch, turn, O, box, I }) => {
+    ({ rubble, W, T, each, arch, box, O, I, rod, pin, turn }) => {
       rubble(0, 0, W, T);
       each(3, (i) => {
-        let x = 81 + i * 170;
-        arch(x, 79, 66, 97);
-        each(i + 1, (j) => {
-          let u = x - 39 + j * 37;
-          turn(u, 135, O, [0, 15, 19, 18, 40, 15]);
-          box(u - 17, 141, 34, 5, I);
-          box(u - 17, 164, 34, 5, I);
-        });
+        let x = [72, 233, 421][i],
+          y = [88, 94, 79][i];
+        arch(x, y, [53, 77, 63][i], T - y);
+        if (i === 1) {
+          each(8, (j) => box(x - 69 + 18 * j, 85, 16, 91, O, 1));
+          box(x - 71, 98, 143, 10, I);
+          rod(x - 64, 166, x + 63, 105, 7, O);
+          box(x - 71, 159, 143, 10, I);
+          pin(x + 37, 102);
+          pin(x - 41, 163);
+        } else
+          each(i + 1, (j) => {
+            let u = x - 25 + j * 33;
+            turn(u, 135, O, [0, 15, 19, 18, 40, 15]);
+            box(u - 17, 141, 34, 5, I);
+            box(u - 17, 164, 34, 5, I);
+          });
       });
+      box(71, 155, 31, 20, O);
+      rod(72, 173, 98, 155, 4, O);
     },
   ),
 
@@ -75,13 +86,26 @@ export const ITEMS = [
     'City below — narrow lamps under broken rooflines',
     192,
     'far',
-    ({ each, dice, box, T, S, poly, D, rect, B }) => {
-      each(24, (i) => {
-        let x = i * 22,
-          y = dice(69, 149);
-        box(x, y, 26, T - y, S, 1);
-        poly(D[1], x - 3, y, x + 11, y - dice(9, 37), x + 29, y);
-        if (i % 3) each(3, (j) => rect(x + 4 + j * 6, y + 8 + (i % 2) * 9, 3, 5, B[4]));
+    ({ each, dice, box, T, S, poly, D, rect, B, post, I, turn }) => {
+      each(25, (i) => {
+        let x = i * 21,
+          y = dice(69, 149),
+          w = dice(21, 35);
+        box(x, y, w, T - y, S, 1);
+        poly(D[1], x - 3, y, x + dice(5, 18), y - dice(9, 37), x + w + 2, y);
+        if (i % 3)
+          each(dice(1, 3), (j) => {
+            let u = x + 4 + j * 6,
+              v = y + 8 + (i % 2) * 9;
+            rect(u, v, 3, dice(3, 7), B[4]);
+            if (i % 5 === 1) rect(u, v + 13, 2, 4, B[4]);
+          });
+      });
+      each(2, (i) => {
+        let x = 117 + i * 238;
+        post(x, 67, 7, 125, I);
+        turn(x, 34, I, [0, 1, 32, 12, 39, 12]);
+        rect(x - 3, 77, 2, 9, B[4]);
       });
     },
   ),
@@ -107,20 +131,20 @@ export const ITEMS = [
 
   strip(
     'par_sil_poles',
-    'Lightning conductors — forks above the storm parapet',
+    'Storm parapet — torn colours above the outer curtain',
     184,
     'mid',
-    ({ box, W, S, each, post, I, rod, ball, B, path, C, lash }) => {
+    ({ box, W, S, each, post, I, ball, B, colours, pin }) => {
       box(0, 143, W, 43, S);
       each(4, (i) => {
         let x = [64, 137, 263, 380][i],
           y = [46, 73, 16, 48][i];
         post(x, y, 4, 150 - y, I);
-        rod(x, y + 14, x - 12, y - 9, 4, I);
-        rod(x, y + 11, x + 6, y - 14, 3, I);
         ball(x, y, 6, B);
-        path(C[3], x, y + 11, x - 13, y + 42, x - 29, y + 54, x - 34, y + 73);
-        lash(x, y + 22);
+        colours(x + 4, y + 10, [48, 64, 51, 70][i], 24, 13);
+        box(x - 4, y + 8, 8, 29, I);
+        pin(x, y + 10);
+        pin(x, y + 35);
       });
     },
   ),

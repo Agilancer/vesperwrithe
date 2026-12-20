@@ -6,7 +6,7 @@
 // sc_lamp · Watch light · 25x61 · hanging brass lantern
 // sc_hoist · Hoist block · 27x64 · hook returned to the pulley
 // sc_rope · Tie rope · 27x78 · a running knot at the end
-// sc_halyard · Signal block · 35x55 · a bare yard with idle halyards
+// sc_halyard · Signal block · 43x79 · two chains carry a forked watch signal
 // sc_alarm · Bell rope · 18x81 · woven grip at the end
 import { prop } from './_scenery_kit2.mjs';
 
@@ -56,12 +56,23 @@ export const ITEMS = [
     rim(13, 69, 6, O);
   }),
 
-  prop('sc_halyard', 'Signal block — a bare yard with idle halyards', 35, 55, 'ceil', ({ box, O, wheel, I, rod }) => {
-    box(2, 0, 31, 8, O);
-    wheel(19, 16, 9, I);
-    rod(10, 16, 10, 51, 3, O);
-    rod(28, 16, 28, 40, 3, O);
-  }),
+  prop(
+    'sc_halyard',
+    'Signal block — two chains carry a forked watch signal',
+    43,
+    79,
+    'ceil',
+    ({ each, chain, box, O, round, abs, rect, Z, line, floor, pin }) => {
+      each(2, (i) => chain(7 + 28 * i, 0, 15));
+      box(2, 12, 39, 6, O);
+      each(29, (i) => {
+        let h = 55 - round(18 * (1 - abs(14 - i) / 14));
+        rect(7 + i, 18, 1, h, (u, j) => Z.helm[i < 2 || i > 26 || i % 9 < 2 ? 1 : i % 9 === 2 ? 3 : 2]);
+        line(7 + i, 25 + floor(abs(i - 14) * 0.7), 7 + i, 30 + floor(abs(i - 14) * 0.7), Z.gambeson[i % 9 < 2 ? 1 : 2]);
+      });
+      each(2, (i) => pin(7 + i * 28, 15));
+    },
+  ),
 
   prop('sc_alarm', 'Bell rope — woven grip at the end', 18, 81, 'ceil', ({ rod, O, turn, K, lash }) => {
     rod(9, 0, 9, 74, 4, O, 3);

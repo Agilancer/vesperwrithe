@@ -123,7 +123,7 @@
     "h": 163
    },
    "par_sil_vanes": {
-    "title": "Wind iron — rigid horn emblems and broken streamers",
+    "title": "Gale standards — flame horns stitched into forked tails",
     "w": 512,
     "h": 185
    },
@@ -285,9 +285,9 @@
     "kind": "ceiling"
    },
    "sp_keystone": {
-    "title": "Horn bosses — clustered at the rib crossings",
-    "w": 128,
-    "h": 128,
+    "title": "Horn boss — one red device flanked by dark rib bosses",
+    "w": 256,
+    "h": 256,
     "kind": "ceiling"
    }
   },
@@ -548,8 +548,8 @@
     "chain": true
    },
    "spp_stock": {
-    "title": "Bell stock — deep beam and iron straps",
-    "h": 23,
+    "title": "Bell stock — ironbound beam with a suspension eye",
+    "h": 32,
     "frames": [
      "l",
      "m",

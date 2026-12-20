@@ -53,6 +53,20 @@ const calm = () => !WAVE.on || !!(motion && motion.matches);   // every flag han
 // Keys: 'area:group/key' for a piece of an area's library (assets/<area>/), 'deco_<theme>:<frame>' for an area's props.
 const LG_STAFF = [[25, 64, 31, 80]];
 const SPECS = {
+  // The four watch signals. Rectangles include the loose outline, in cropped PNG coordinates.
+  'ramparts:scenery/sf_lanyard': [{ k: 'fly', h: 'L', r: [18, 9, 65, 40], a: 3 }],
+  'ramparts:extras/ex_mast': [{ k: 'fly', h: 'L', r: [21, 9, 89, 45], a: 3 }],
+  'ramparts:scenery/sw_stump': [{ k: 'hang', r: [20, 7, 46, 57], pleated: true }],
+  'ramparts:scenery/sc_halyard': [{ k: 'hang', r: [5, 18, 35, 73], pleated: true }],
+  // The Spire's glass-violet pleats. Restore the centre post behind each split hem.
+  'spire:scenery/sc_arms': [{ k: 'hang', r: [8, 17, 42, 86], pleated: true }],
+  'spire:large/lg_banner': [{ k: 'hang', r: [8, 33, 70, 124], post: [[33, 101, 45, 124]], pleated: true }],
+  'spire:bgobj/spb_pylon': [{ k: 'hang', r: [14, 44, 122, 201], post: [[54, 177, 82, 201]], pleated: true }],
+  // Isolated flies on two 512 px sky strips. Each strip repeats at exactly the same phase.
+  'ramparts:parallax/par_sil_poles': [[68, 55, 115, 84], [141, 82, 204, 111], [267, 25, 317, 54], [384, 57, 453, 86]]
+    .map(r => ({ k: 'fly', h: 'L', r, a: 2 })),
+  'spire:parallax/par_sil_vanes': [[65, 43, 149, 96], [231, 62, 315, 115], [397, 30, 481, 83]]
+    .map(r => ({ k: 'fly', h: 'L', r, a: 3 })),
   // the Barbican: the muster yard's pole, the red and the slate banners hung from a rod on chains
   'barbican:bgobj/muster_flagpole': [{ k: 'fly', h: 'L', r: [45, 10, 110, 37], a: 3 }],
   'barbican:scenery/banner_red': [{ k: 'hang', r: [4, 12, 27, 83] }],
@@ -610,6 +624,25 @@ export function drawFlags(ctx, k, cx, cy) {
     ctx.drawImage(q.c, f.cell * f.fw, f.row * f.fh, f.fw, f.fh, X, Y, f.fw, f.fh);
     if (f.cover) ctx.drawImage(f.cover, X, Y);
   }
+}
+
+// Flag-bearing parallax must scroll as one tile, including the cloth. Cache the
+// phase with the cut art, so a second copy across the seam cannot step twice.
+export function drawWindStrip(ctx, key, im, dim, x, y) {
+  const specs = SPECS[key];
+  if (!specs || calm() || !openAir(G.room)) return false;
+  const F = flagOf(key, dim || 0, specs, im, 0, 0, im.width, im.height, false, 1);
+  if (!F.cloths.every(q => q.ready)) return false;
+  F.skyFlags ??= F.cloths.map((q, i) => instance({}, q, 0, 0, 'sky', i, 1, q.span, q.ox));
+  for (const f of F.skyFlags) if (f.t !== G.tick) advance(f, G.tick, f.x);
+  for (; x < G.ww; x += im.width) {
+    ctx.drawImage(F.bare, x, y);
+    for (const f of F.skyFlags) {
+      if (x + f.x + f.fw < 0 || x + f.x >= G.ww) continue;
+      ctx.drawImage(f.q.c, f.cell * f.fw, f.row * f.fh, f.fw, f.fh, x + f.x, y + f.y, f.fw, f.fh);
+    }
+  }
+  return true;
 }
 
 // ---- art baked whole (Bellmourn, the Gate of Phobos): its layers keep their flags as painted, and rooms[id].cloth =

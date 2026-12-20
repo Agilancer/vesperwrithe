@@ -26,10 +26,17 @@ export const ITEMS = [
     71,
     44,
     'floor',
-    ({ rod, O, each, ball, dice, S, box, wheel, I, pin }) => {
+    ({ rod, O, each, poly, S, path, line, box, wheel, I, pin }) => {
       rod(30, 25, 67, 16, 5, O);
-      each(7, (i) => ball(7 + i * 6, dice(9, 18), 5, S));
+      each(6, (i) => {
+        let x = [4, 16, 29, 39, 11, 24][i],
+          y = i < 4 ? 13 : 6;
+        poly(S[2 + (i % 2)], x, y + 8, x + 1, y + 1, x + 9, y - 1, x + 13, y + 5, x + 11, y + 8);
+        path(S[4], x + 2, y + 1, x + 9, y - 1, x + 12, y + 3);
+        line(x + 3, y + 7, x + 9, y + 7, S[1]);
+      });
       box(4, 17, 46, 13, O);
+      box(4, 6, 4, 22, O);
       each(2, (i) => wheel(14 + 26 * i, 31, 10, I, 6));
       pin(9, 21);
     },

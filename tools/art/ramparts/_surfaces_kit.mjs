@@ -156,7 +156,37 @@ export function atelier(k, W, T, wrap = 0) {
     each(4, (i) => rod(x - 6, y + i * 2, x + 6, y + i * 2 - 5, 2, O, 3));
     rod(x - 3, y - 5, x + 3, y + 5, 2, K, 3);
   }
-  return { ...s, L, J, K, rubble, lead, plank, shutter, turf, claw, scorch, bone, sticks, mail, lash };
+  // A doubled hoist, two narrow selvedges and a split fly. Leave the outline
+  // and embroidered bell clear of the broad tabard tones the wind shades.
+  function colours(x, y, w, h, split = 0) {
+    const cloth = Z.tabard;
+    each(w, (i) => {
+      const bend = round(1.6 * sin((i * 6) / w) + (2 * i) / w);
+      const notch = split ? round(split * (i / w) ** 2) : 0;
+      const edge = i > w * 0.7 && i % 5 === 3 ? 2 : 0;
+      for (let j = 0; j < h; j++) {
+        const fray = i > w - 7 && j % 7 < 2 && i > w - 4 - (j % 7);
+        if (fray || i >= w - round(notch * (1 - abs(j - h * 0.5) / (h * 0.5))) || j < edge) continue;
+        const tone =
+          j === 0 || j === h - 1
+            ? 0
+            : j === 2 || i === 2
+              ? 3
+              : j === h - 3 || i < 2
+                ? 1
+                : 2 + round(0.63 * sin(i * 0.23 + j * 0.055) - 0.25);
+        px(x + i, y + j + bend, cloth[tone]);
+      }
+    });
+    if (h >= 23) {
+      const u = x + round(w * 0.29),
+        v = y + 6;
+      turn(u, v, Z.ragB, [0, 1, 3, 4, 8, 5, 11, 7, 13, 7], 2);
+      line(u - 6, v + 10, u + 6, v + 10, Z.gambeson[2]);
+      ball(u, v + 14, 2, Z.ragB);
+    }
+  }
+  return { ...s, colours, L, J, K, rubble, lead, plank, shutter, turf, claw, scorch, bone, sticks, mail, lash };
 }
 // The walking bevel crosses the cut, a wrapped lip over a recessed joint.
 export function surface(k, title, W, kind, draw) {

@@ -94,15 +94,30 @@ export const ITEMS = [
     },
   ),
 
-  surface('ob_bloom', 'Window frost — spreading plumes on washed blue plaster', 128, 'wall', ({ veils, F, each, dice, fern }) => {
-    veils(F);
-    each(13, (i) => {
-      let x = dice(0, 127),
-        y = dice(0, 127);
-      fern(x, y, dice(11, 33), i % 2 ? -1 : 1);
-      if (i % 3) fern(x, y, dice(5, 18), -1);
-    });
-  }),
+  surface(
+    'ob_bloom',
+    'Window frost — spreading plumes on washed blue plaster',
+    128,
+    'wall',
+    ({ veils, F, fern, each, dice, round, px }) => {
+      veils(F);
+      for (let [x, y, h, d] of [
+        [20, 97, 48, 1],
+        [11, 94, 32, -1],
+        [77, 52, 25, -1],
+        [91, 27, 43, 1],
+        [104, 113, 19, -1],
+      ]) {
+        fern(x, y, h, d);
+        each(3, (i) => {
+          let j = dice(4, h - 8),
+            u = x + d * round(j * (0.15 + (j / h) * 0.55));
+          fern(u, y - j, dice(7, 19), i % 2 ? d : -d);
+          each(5, (k) => px(u + dice(-8, 9), y - j - dice(3, 16), F[dice(1, 3)]));
+        });
+      }
+    },
+  ),
 
   surface('ob_pack', 'Snow plugs — rubble choked with powder', 128, 'wall', ({ rect, W, T, N, each, dice, box, S, snow }) => {
     rect(0, 0, W, T, N[2]);

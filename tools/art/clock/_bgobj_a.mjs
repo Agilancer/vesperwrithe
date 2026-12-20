@@ -27,16 +27,30 @@ export const ITEMS = [
     },
   ),
 
-  landmark('ckb_chimes', 'Hour pair — staggered headstocks and hammer levers', 338, 253, ({ hour, each, post, O, box, rod }) => {
-    hour(110, 38, 47);
-    hour(264, 83, 29);
-    each(3, (i) => post([12, 205, 327][i], 10, 8, 239, O));
-    box(3, 6, 332, 13, O);
-    box(3, 173, 332, 13, O);
-    box(4, 236, 330, 14, O);
-    rod(10, 237, 74, 181, 11, O);
-    rod(327, 236, 268, 182, 11, O);
-  }),
+  landmark(
+    'ckb_chimes',
+    'Hour pair — staggered headstocks and hammer levers',
+    338,
+    253,
+    ({ hour, each, post, O, box, rod, I, pin, line, dice, E }) => {
+      hour(110, 38, 47);
+      hour(264, 83, 29);
+      each(3, (i) => post([12, 205, 327][i], 10, 8, 239, O));
+      box(3, 6, 332, 13, O);
+      box(3, 173, 332, 13, O);
+      box(4, 236, 330, 14, O);
+      rod(10, 237, 74, 181, 11, O);
+      rod(327, 236, 268, 182, 11, O);
+      each(3, (i) => {
+        let x = [14, 205, 324][i];
+        box(x - 9, 228, 18, 19, I);
+        pin(x, 237);
+        each(3, (j) =>
+          line(x + (i === 2 ? -10 : 10), 241 + j * 3, x + (i === 2 ? -1 : 1) * dice(15, 32), 240 + j * 3, E.bark[1]),
+        );
+      });
+    },
+  ),
 
   landmark(
     'ckb_train',

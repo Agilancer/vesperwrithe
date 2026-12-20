@@ -98,7 +98,7 @@
     "h": 170
    },
    "par_sil_poles": {
-    "title": "Lightning conductors — forks above the storm parapet",
+    "title": "Storm parapet — torn colours above the outer curtain",
     "w": 512,
     "h": 184
    },
@@ -781,12 +781,12 @@
     "strakers": 0.25
    },
    "sf_lanyard": {
-    "title": "Lost colours — torn halyard on a weighted pole",
-    "w": 34,
+    "title": "Watch colours — torn bell pennant lashed to a weighted pole",
+    "w": 66,
     "h": 96,
     "at": "floor",
     "anchor": [
-     17,
+     33,
      96
     ],
     "strakers": 1.5
@@ -925,11 +925,11 @@
    },
    "sf_cart": {
     "title": "Stone cart — load against the headboard",
-    "w": 67,
+    "w": 65,
     "h": 38,
     "at": "floor",
     "anchor": [
-     33,
+     32,
      38
     ],
     "strakers": 0.59
@@ -1051,15 +1051,15 @@
     "strakers": 0.77
    },
    "sw_stump": {
-    "title": "Broken staff — a torn rope left on its bracket",
-    "w": 36,
-    "h": 29,
+    "title": "Broken staff — torn watch banner beneath a nailed bracket",
+    "w": 49,
+    "h": 58,
     "at": "wall",
     "anchor": [
-     18,
-     29
+     24,
+     58
     ],
-    "strakers": 0.45
+    "strakers": 0.91
    },
    "sw_watch": {
     "title": "Sentry lamp — iron elbow over the walk",
@@ -1228,15 +1228,15 @@
     "strakers": 1.2
    },
    "sc_halyard": {
-    "title": "Signal block — a bare yard with idle halyards",
-    "w": 32,
-    "h": 53,
+    "title": "Signal block — two chains carry a forked watch signal",
+    "w": 40,
+    "h": 74,
     "at": "ceil",
     "anchor": [
-     16,
-     53
+     20,
+     74
     ],
-    "strakers": 0.83
+    "strakers": 1.16
    },
    "sc_alarm": {
     "title": "Bell rope — woven grip at the end",
@@ -1699,12 +1699,12 @@
     "strakers": 1.8
    },
    "ex_mast": {
-    "title": "Storm post — iron straps under a cap",
-    "w": 28,
+    "title": "Storm post — long split war flag above an iron banded mast",
+    "w": 90,
     "h": 123,
     "at": "floor",
     "anchor": [
-     14,
+     45,
      123
     ],
     "strakers": 1.92

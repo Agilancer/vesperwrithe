@@ -172,7 +172,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `sw_keys` | Winders — three square keys on pegs | 46 x 25 | 0.39 | wall | back | - |
 | `sw_lamp` | Bench bracket — shielded flame | 33 x 52 | 0.81 | wall | back | 1 |
 | `sw_stock` | Cut wheels — brass samples on a board | 58 x 33 | 0.52 | wall | back | - |
-| `sw_pinions` | Pinion card — graded axles | 31 x 43 | 0.67 | wall | back | - |
+| `sw_pinions` | Pinion card — bored brass wheels graded by diameter | 48 x 63 | 0.98 | wall | back | - |
 | `sw_spare` | Spare bob — a rod clipped to the case | 22 x 59 | 0.92 | wall | back | - |
 | `sw_plate` | Maker plate — stamped bell emblem | 36 x 19 | 0.3 | wall | back | - |
 | `sw_pull` | Carillon pull — brass grip on links | 14 x 60 | 0.94 | wall | back | - |

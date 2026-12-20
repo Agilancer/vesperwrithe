@@ -1210,15 +1210,15 @@
     "strakers": 0.52
    },
    "sw_pinions": {
-    "title": "Pinion card — graded axles",
-    "w": 31,
-    "h": 43,
+    "title": "Pinion card — bored brass wheels graded by diameter",
+    "w": 48,
+    "h": 63,
     "at": "wall",
     "anchor": [
-     15,
-     43
+     24,
+     63
     ],
-    "strakers": 0.67
+    "strakers": 0.98
    },
    "sw_spare": {
     "title": "Spare bob — a rod clipped to the case",

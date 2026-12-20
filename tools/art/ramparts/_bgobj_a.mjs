@@ -94,13 +94,23 @@ export const ITEMS = [
     'Gatehouse — a timber winch house between lead caps',
     300,
     288,
-    ({ rubble, arch, each, tower, hoard, wheel, I, chain }) => {
+    ({ rubble, arch, each, tower, hoard, box, O, pin, chain, I, wheel, rim, rod, ball, B }) => {
       rubble(21, 97, 252, 191);
       arch(150, 166, 55, 122);
       each(2, (i) => tower(46 + 208 * i, 72, 37, 60));
       hoard(86, 14, 2);
-      wheel(146, 55, 28, I);
-      chain(161, 58, 55);
+      box(103, 48, 95, 15, O);
+      each(2, (i) => pin(109 + i * 81, 55));
+      chain(158, 55, 71);
+      chain(134, 55, 71);
+      box(126, 120, 41, 9, I);
+      wheel(146, 55, 31, O);
+      rim(146, 55, 31, I, 4);
+      rim(146, 55, 13, I, 5);
+      rod(146, 55, 169, 42, 6, I);
+      ball(169, 42, 5, O);
+      ball(146, 55, 8, B);
+      pin(146, 55, I);
     },
   ),
 

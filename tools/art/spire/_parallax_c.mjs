@@ -6,7 +6,7 @@
 // par_sil_clouds · Cloud banks · 512x199 · scalloped rolls with a lit upper edge
 // par_sil_belfry · Open bell tower · 512x231 · black bell in profile
 // par_sil_teeth · Storm drain · 512x163 · gargoyles along the parapet
-// par_sil_vanes · Wind iron · 512x185 · rigid horn emblems and broken streamers
+// par_sil_vanes · Gale standards · 512x185 · flame horns stitched into forked tails
 // par_sil_rain · High rain · 512x192 · broken slanting sheets between towers
 import { strip } from './_parallax_kit.mjs';
 
@@ -101,18 +101,25 @@ export const ITEMS = [
 
   strip(
     'par_sil_vanes',
-    'Wind iron — rigid horn emblems and broken streamers',
+    'Gale standards — flame horns stitched into forked tails',
     185,
     'mid',
-    ({ each, post, T, I, horns, box, path, rod, J }) => {
+    ({ each, post, T, I, shard, rod, J, round, sin, max, abs, px, D, horns, box }) => {
       each(3, (i) => {
-        let x = 103 + 166 * i,
+        let x = 61 + 166 * i,
           y = [36, 55, 23][i];
         post(x, y, 4, T - y, I);
-        horns(x, y + 29, 29, I);
-        box(x - 7, y + 44, 14, 8, I);
-        path(I[4], x, y + 49, x - 29, y + 57, x - 61, y + 54, x - 81, y + 68);
+        shard(x, y - 16, 6, 22);
         rod(x, y + 100, x - 36, T, 6, J);
+        each(85, (j) => {
+          let b = round(sin(j / 13) * 3),
+            h = round(22 * max(0, (j - 53) / 32));
+          each(46, (k) => {
+            if (abs(k - 23) >= h) px(x + 4 + j, y + 11 + b + k, k < 3 || k > 42 ? J[4] : D[1]);
+          });
+        });
+        horns(x + 32, y + 35, 17, I);
+        box(x - 4, y + 9, 8, 50, J);
       });
     },
   ),

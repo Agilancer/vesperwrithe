@@ -10,10 +10,27 @@
 import { surface } from './_surfaces_kit.mjs';
 
 export const ITEMS = [
-  surface('ck_hours', 'Hours — incised chapter course', 128, 'wall', ({ masonry, W, T, E, box, S, each, numerals, I }) => {
+  surface('ck_hours', 'Hours — incised chapter course', 128, 'wall', ({ masonry, W, T, E, box, S, D, px, line, I }) => {
     masonry(0, 0, W, T, E.hall, 1, 27);
     box(0, 48, 128, 31, S, 3);
-    each(12, (i) => numerals(5 + 10.65 * i, 64, 6, i));
+    // Cut the hours by stroke width. Leave room for VIII and the 7 px tile offset.
+    let x = 13;
+    for (const word of ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']) {
+      const start = x;
+      for (const glyph of word) {
+        const offsets = glyph === 'V' ? [0, 0, 0, 0, 1, 1, 2] : [0, 0, 1, 2, 3, 4, 4];
+        for (const [y, dx] of offsets.entries()) {
+          for (const u of glyph === 'I' ? [x] : [x + dx, x + 4 - dx]) {
+            px(u, 62 + y, S[4]);
+            px(u, 61 + y, D[0]);
+          }
+        }
+        x += glyph === 'I' ? 2 : 6;
+      }
+      const centre = (start + x - 2) / 2;
+      if (['XII', 'III', 'VI', 'IX'].includes(word)) line(centre, 54, centre, 56, S[1]);
+      x += 3;
+    }
     box(0, 79, W, 7, I);
   }),
 

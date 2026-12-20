@@ -49,13 +49,20 @@ export const ITEMS = [
     'Governor — hinged arms on a stepped bearing',
     154,
     221,
-    ({ governor, post, I, gear, B, box, S, rod }) => {
+    ({ governor, post, I, gear, B, box, S, rod, each, pin, line, oil }) => {
       governor(77, 8, 134);
       post(77, 144, 17, 69, I);
       gear(77, 172, 24, B);
       box(13, 207, 128, 12, S);
       rod(24, 207, 68, 157, 10, I);
       rod(128, 207, 86, 157, 10, I);
+      each(2, (i) => {
+        let x = 33 + i * 86;
+        box(x - 10, 202, 21, 7, I);
+        pin(x, 204);
+        each(4, (j) => line(x - 8 + j * 4, 210, x - 5 + j * 4, 211 + (j % 2), S[1]));
+      });
+      oil(79, 193, 13);
     },
   ),
 

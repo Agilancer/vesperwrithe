@@ -9,7 +9,7 @@
 // sf_cap · Broken coping · 37x18 · torn off the breastwork
 // sf_char · Charred joist · 61x24 · burnt through at the end
 // sf_spear · Split spear · 55x19 · blade still in its socket
-// sf_lanyard · Lost colours · 39x99 · torn halyard on a weighted pole
+// sf_lanyard · Watch colours · 71x99 · torn bell pennant lashed to a weighted pole
 import { prop } from './_scenery_kit.mjs';
 
 export const ITEMS = [
@@ -112,16 +112,17 @@ export const ITEMS = [
 
   prop(
     'sf_lanyard',
-    'Lost colours — torn halyard on a weighted pole',
-    39,
+    'Watch colours — torn bell pennant lashed to a weighted pole',
+    71,
     99,
     'floor',
-    ({ post, O, ball, I, box, S, path, L, lash }) => {
-      post(27, 7, 4, 87, O);
-      ball(27, 7, 5, I);
-      box(11, 90, 26, 7, S);
-      path(L[3], 26, 12, 9, 26, 13, 42, 4, 53);
-      lash(26, 15);
+    ({ post, O, ball, I, box, S, lash, colours }) => {
+      post(14, 7, 4, 87, O);
+      ball(14, 7, 5, I);
+      box(2, 90, 26, 7, S);
+      lash(14, 15);
+      lash(14, 36);
+      colours(19, 13, 49, 26, 13);
     },
   ),
 ];

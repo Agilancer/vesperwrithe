@@ -31,7 +31,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `par_sil_clouds` | Cloud banks — scalloped rolls with a lit upper edge | 512 x 199 | opaque back wall (rests on the floor line) |
 | `par_sil_belfry` | Open bell tower — black bell in profile | 512 x 231 | opaque back wall (rests on the floor line) |
 | `par_sil_teeth` | Storm drain — gargoyles along the parapet | 512 x 163 | opaque back wall (rests on the floor line) |
-| `par_sil_vanes` | Wind iron — rigid horn emblems and broken streamers | 512 x 185 | opaque back wall (rests on the floor line) |
+| `par_sil_vanes` | Gale standards — flame horns stitched into forked tails | 512 x 185 | opaque back wall (rests on the floor line) |
 | `par_sil_rain` | High rain — broken slanting sheets between towers | 512 x 192 | opaque back wall (rests on the floor line) |
 
 ## Surfaces (64 x 64, tile both ways)
@@ -63,7 +63,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `sp_breach` | Open roof — ribs against thunderheads | ceiling |
 | `sp_state` | Baldachin — velvet falls caught with jet | ceiling |
 | `sp_cages` | Beam lights — cold lanterns in hanging cages | ceiling |
-| `sp_keystone` | Horn bosses — clustered at the rib crossings | ceiling |
+| `sp_keystone` | Horn boss — one red device flanked by dark rib bosses | ceiling |
 
 ## Ledges (platforms; frames l m a c r s l2 r2, each 16 px wide)
 
@@ -86,7 +86,7 @@ Straker is 64 px tall ("strakers" is a piece's height in him, 1.00 = 64 px); a t
 | `spp_ring` | Chandelier rim — black drops and scallops | 25 | yes |
 | `spp_lantern` | Cage lantern — dim crimson beneath the tread | 37 | yes |
 | `spp_link` | Bridge links — cross braced plates | 22 | yes |
-| `spp_stock` | Bell stock — deep beam and iron straps | 23 | yes |
+| `spp_stock` | Bell stock — ironbound beam with a suspension eye | 32 | yes |
 | `spp_rod` | Standard bar — cloth loops over a shaft | 18 | yes |
 | `spp_loft` | Hanging loft — an arcade under the gallery | 31 | yes |
 

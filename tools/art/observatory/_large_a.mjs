@@ -162,25 +162,27 @@ export const ITEMS = [
     142,
     84,
     'floor',
-    ({ stand, box, I, each, post, rod, B, turn, G, line, F, O, wheel, pin, fringe }) => {
-      stand(87, 46, 99, 35);
-      box(62, 30, 65, 9, I);
-      each(2, (i) => post(61 + 61 * i, 16, 5, 27, I));
-      rod(58, 21, 133, 21, 5, B);
+    ({ stand, box, I, each, post, rod, B, turn, G, line, F, O, wheel, E, rim, pin, fringe }) => {
+      stand(90, 46, 92, 35);
+      box(64, 30, 63, 9, I);
+      each(2, (i) => post(64 + 58 * i, 16, 5, 27, I));
+      rod(54, 21, 133, 21, 5, B);
       turn(93, 19, G, [0, 4, 5, 12, 9, 13, 11, 10]);
       box(78, 14, 31, 7, I);
       line(84, 28, 101, 28, F[3]);
       box(78, 31, 31, 4, B);
-      post(32, 46, 5, 34, I);
-      box(19, 77, 27, 5, O);
-      wheel(32, 50, 28, O);
-      rod(4, 47, 45, 12, 2, I);
-      rod(60, 51, 63, 19, 2, I);
-      wheel(54, 20, 10, B, 5);
+      post(30, 46, 5, 34, I);
+      box(16, 77, 29, 5, O);
+      wheel(30, 51, 25, O);
+      wheel(54, 21, 9, B, 5);
+      rod(19, 29, 50, 13, 3, E.bark);
+      rod(54, 57, 63, 23, 3, E.bark);
+      rim(30, 51, 25, I, 2);
+      rim(54, 21, 9, I, 2);
       post(106, 51, 4, 23, I);
-      rod(39, 57, 71, 74, 5, I);
+      rod(37, 58, 71, 74, 5, I);
       box(67, 72, 42, 5, O);
-      pin(39, 57);
+      pin(37, 58);
       pin(106, 74);
       fringe(83, 48, 41, 14);
     },

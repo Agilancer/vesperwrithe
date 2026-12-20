@@ -1,6 +1,6 @@
 // Roster
 // sw_shutter · Loop shutter · 37x54 · hinged iron plates
-// sw_stump · Broken staff · 39x32 · a torn rope left on its bracket
+// sw_stump · Broken staff · 54x71 · torn watch banner beneath a nailed bracket
 // sw_watch · Sentry lamp · 39x69 · iron elbow over the walk
 // sw_call · Call horn · 38x39 · bound to a peg
 // sw_pole · Putlog end · 26x24 · wound in cord
@@ -20,12 +20,30 @@ export const ITEMS = [
     box(17, 18, 5, 14, D);
   }),
 
-  prop('sw_stump', 'Broken staff — a torn rope left on its bracket', 39, 32, 'wall', ({ bracket, rod, O, lash, chain }) => {
-    bracket(6, 8, 18);
-    rod(9, 14, 35, 3, 5, O);
-    lash(23, 8);
-    chain(29, 8, 17);
-  }),
+  prop(
+    'sw_stump',
+    'Broken staff — torn watch banner beneath a nailed bracket',
+    54,
+    71,
+    'wall',
+    ({ bracket, box, O, pin, each, abs, dice, rect, Z, bell, line }) => {
+      bracket(7, 8, 18);
+      box(8, 5, 43, 6, O);
+      pin(44, 8);
+      each(25, (i) => {
+        let h = 48 - abs(i - 12) + dice(-4, 5);
+        rect(
+          23 + i,
+          11,
+          1,
+          h,
+          (u, j) => Z.tabard[i === 2 || i === 22 ? 3 : i < 2 || i > 22 || i === 6 || i === 17 || j > h - 3 ? 1 : 2],
+        );
+      });
+      bell(35, 21, 7, Z.ragB);
+      line(25, 40, 45, 40, Z.gambeson[1]);
+    },
+  ),
 
   prop('sw_watch', 'Sentry lamp — iron elbow over the walk', 39, 69, 'wall', ({ bracket, chain, lantern, box, I, pin }) => {
     bracket(6, 8, 21);

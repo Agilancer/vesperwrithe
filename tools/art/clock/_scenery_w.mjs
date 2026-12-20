@@ -4,7 +4,7 @@
 // sw_keys · Winders · 51x33 · three square keys on pegs
 // sw_lamp · Bench bracket · 39x56 · shielded flame
 // sw_stock · Cut wheels · 63x38 · brass samples on a board
-// sw_pinions · Pinion card · 36x48 · graded axles
+// sw_pinions · Pinion card · 53x68 · bored brass wheels graded by diameter
 // sw_spare · Spare bob · 24x64 · a rod clipped to the case
 // sw_plate · Maker plate · 39x22 · stamped bell emblem
 // sw_pull · Carillon pull · 18x65 · brass grip on links
@@ -67,17 +67,19 @@ export const ITEMS = [
 
   prop(
     'sw_pinions',
-    'Pinion card — graded axles',
-    36,
-    48,
+    'Pinion card — bored brass wheels graded by diameter',
+    53,
+    68,
     'wall',
-    ({ plate, each, floor, ball, B, box, cos, tau, sin, disc, D }) => {
-      plate(3, 3, 30, 42);
+    ({ plate, each, floor, ball, B, box, cos, tau, sin, rim, disc, D }) => {
+      plate(3, 3, 47, 62);
       each(6, (i) => {
-        let x = 11 + (i % 2) * 14,
-          y = 10 + 13 * floor(i / 2);
-        ball(x, y, 4, B);
-        each(8, (j) => box(x - 1 + 5 * cos((j * tau) / 8), y - 1 + 5 * sin((j * tau) / 8), 3, 3, B));
+        let x = 16 + (i % 2) * 21,
+          y = 14 + 20 * floor(i / 2),
+          r = 5 + floor(i / 2);
+        ball(x, y, r, B);
+        each(8, (j) => box(x - 1 + (r + 1) * cos((j * tau) / 8), y - 1 + (r + 1) * sin((j * tau) / 8), 3, 3, B));
+        rim(x, y, r - 1, B, 2);
         disc(x, y, 2, D[0]);
       });
     },

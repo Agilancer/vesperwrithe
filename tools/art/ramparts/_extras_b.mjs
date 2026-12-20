@@ -7,7 +7,7 @@
 // ex_putlog · Curtain pier · 42x128 · three putlog holes
 // ex_buttress · Offset buttress · 53x122 · lead weatherings
 // ex_scaffold · Scaffold upright · 23x119 · scarf joint in rope
-// ex_mast · Storm post · 31x126 · iron straps under a cap
+// ex_mast · Storm post · 95x126 · long split war flag above an iron banded mast
 // ex_cresset · Sentry cresset · 49x53 · glowing coals in an iron fork
 // ex_lamp · Hooded lamp · 41x53 · a wick behind storm glass
 import { extra } from './_extras_kit.mjs';
@@ -65,12 +65,23 @@ export const ITEMS = [
     lash(11, 68);
   }),
 
-  extra('ex_mast', 'Storm post — iron straps under a cap', 31, 126, 'floor', ({ turn, O, each, box, I, ball, B, S }) => {
-    turn(15, 6, O, [0, 4, 113, 8]);
-    each(4, (i) => box(8, 9 + i * 31, 15, 7, I));
-    ball(15, 7, 5, B);
-    box(2, 114, 27, 10, S);
-  }),
+  extra(
+    'ex_mast',
+    'Storm post — long split war flag above an iron banded mast',
+    95,
+    126,
+    'floor',
+    ({ turn, O, each, box, I, ball, B, S, colours, pin }) => {
+      turn(15, 6, O, [0, 4, 113, 8]);
+      each(4, (i) => box(8, 9 + i * 31, 15, 7, I));
+      ball(15, 7, 5, B);
+      box(2, 114, 27, 10, S);
+      colours(22, 12, 70, 32, 19);
+      box(18, 11, 4, 34, I);
+      pin(20, 16);
+      pin(20, 41);
+    },
+  ),
 
   extra(
     'ex_cresset',

@@ -194,6 +194,19 @@ export function workshop(...args) {
     bar(0.51 * l, 0.55 * l, w * 1.24, I);
     bar(0.55 * l, 0.565 * l, w * 1.07, F);
     bar(-0.55 * l, -0.51 * l, w * 0.6, O);
+    // Frost freckles near the dew cap, rubbed brass on the drawtube.
+    each(round(l / 9), (i) => {
+      const u = (s.hash(i, w, l) * 0.26 + 0.07) * l;
+      const v = (s.hash(i, l, w) - 0.65) * w * 0.65;
+      const a = x + u * dx - v * dy,
+        b = y + u * dy + v * dx;
+      line(a, b, a + dx * (i % 4), b + dy * (i % 4), i % 3 ? G[2] : F[2]);
+    });
+    for (const u of [-0.39, -0.35, -0.33]) {
+      const a = x + u * l * dx + w * 0.18 * dy,
+        b = y + u * l * dy - w * 0.18 * dx;
+      line(a, b, a + dx * 3, b + dy * 3, B[3]);
+    }
     ball(x, y, (w * 0.48) | 0, B);
     pin(x, y);
   }

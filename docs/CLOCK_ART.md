@@ -16,6 +16,6 @@ The 190 pieces are painted in `tools/art/clock/`. The [catalog](CLOCK_CATALOG.md
 
 ## Critic rounds and remaining work
 
-- A (depth) revised twice and approved in round three. Rebuilt the drives and bearings, moved the hammers, reduced dial values and escape wheels, cut new weathercocks and grounded the city. VII–IX in `ck_hours` remain close together. The governor and bell feet could use more oil and scuffing.
-- B (readability) revised twice and approved in round three. The three gears on `lg_train` have two contacts and supported arbors. Reworked the governor, ratchet, handles, lathe and small tools. The pinion card is still very small.
+- A (depth) revised twice and approved in round three. Rebuilt the drives and bearings, moved the hammers, reduced dial values and escape wheels, cut new weathercocks and grounded the city. The follow-up spaced `ck_hours` by stroke width, kept XII inside the panel and added wear at the governor and bell feet.
+- B (readability) revised twice and approved in round three. The three gears on `lg_train` have two contacts and supported arbors. Reworked the governor, ratchet, handles, lathe and small tools. Enlarged the pinion card in `sw_pinions` after review.
 - The post-bake opacity audit found six unpainted dial pixels in `ck_reverse`. Clamped the shade index and verified a fresh bake.

@@ -17,7 +17,7 @@ import { TILE, T } from './rooms.js';
 import { G } from './state.js';
 import { drawMoon, roofline, moonShows } from './moon.js';
 import { GEN } from './doorkinds.js';
-import { waveProps } from './flags.js';
+import { waveProps, drawWindStrip } from './flags.js';
 
 const LIBS = {}, INK = '#140d1f';
 function libOf(area) {
@@ -272,7 +272,10 @@ export function drawKitSky(ctx, cx, cy) {
       if (moonShows(M, my, roof)) drawMoon(ctx, N, M, Math.round(mo[0] * G.ww - cx * 0.02), Math.round(my)); }
     if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
   for (const [L, im, y] of strips) { const w = im.width; let x = Math.round(-gx * (L.p || 0) - t * (L.drift || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w;
-    for (; x < G.ww; x += w) ctx.drawImage(im, x, y);
+    const ref = sref('parallax', L.k);
+    if (!drawWindStrip(ctx, ref.includes(':') ? ref : r.theme + ':' + ref, im, L.dim, x, y)) {
+      for (; x < G.ww; x += w) ctx.drawImage(im, x, y);
+    }
     if (L.ground) { ctx.fillStyle = L.ground; ctx.fillRect(0, y + im.height, G.ww, G.wh); } }
 }
 
