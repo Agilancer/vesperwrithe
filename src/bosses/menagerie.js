@@ -2,24 +2,52 @@
 // A boss module: see the contract at the top of src/bosses/index.js.
 //
 // The thing the keepers bred and could not hold: lion before, goat behind, a fire-breathing goat's head on its back and a
-// viper for a tail. It prowls the long hall keeping him at a lion's length; each of its three heads has its own blow.
-//   Pounce     it sinks on its haunches, claws out, tail lashing, and growls: then springs at where he stands. Be gone
-//              from there (run under its leap, or out of reach).
-//   Fire       the goat's head rears back with fire in its throat, then spits a fan of fireballs at him. They burn
-//              where they fall for a while. Cut them out of the air or get out of the fan.
-//   Viper      if he is BEHIND it, the viper coils forward over its back and gapes at him, then strikes out behind:
-//              low at a man on the floor (jump it or duck), or high at one on a ledge.
-// At half life it rears and roars and both heads cry out; the old vault shakes. From then on:
-//   Charge     it paws the floor and lowers its heads, then gallops the length of the hall into the far wall. Get up on a
-//              ledge (they stand above its back) or over it. The wall it hits shakes stones out of the vault: dust
-//              trickles where each will fall, then it falls.
-//   Sweep      the goat hoses fire from the floor in front of it up over its head: be behind it or beyond its reach.
-// and it is quicker in everything.
-const TELL = { pounce: 26, breath: 24, tail: 18, charge: 34, sweep: 22 };
+// viper for a tail. Each head wants him somewhere of its own, and the head that has him there leads: the lion a man under
+// its nose (inside a lion's length), the goat a man far off in front of it or up on a gallery, the viper a man behind it.
+// Its own: CHOKE THE GOAT. Its hide (mane, fleece and scale) turns a blade: a sixth, a grey figure, no flash. When the goat
+// breathes it throws its head back with the fire in its open throat (a flame stands in its mouth, embers rise), and it
+// spits twice (three times after half life), throwing the head back before each spit. A cut of his own blade into that
+// open throat, coming down on it after a Raven Step over the lion's back (or the Gallows Heel), or dropped onto it from a
+// gallery, stops the fire in its throat (a spell, a thrown blade or a familiar does not; a hop from the floor only makes
+// the jaws snap shut over his head, spitting embers, and the throat stays open): the fire bursts
+// back out of the goat's mouth and bites it (a twenty-fifth of its life, whatever he cut with), the three heads cry out
+// and the beast falls onto its forelegs, coughing smoke; down there every blow bites in full (a fire it resists too; one
+// it is weak to, two fifths more at most), for two seconds (a little less after half life), and then it gets up. The goat will not breathe again until another head has led.
+//   Pounce     it sinks on its haunches, claws out, tail lashing, and growls: then springs at where he stands (a second
+//              in the air, its back up to the lowest gallery) and comes down on it. Be gone from there: run on out of its
+//              reach, or slide under it (and be behind it); it cannot turn in the air.
+//   Fire       the goat throws its head back (the tell, and the throat open, a second), then spits a fan of fireballs at
+//              him; they burn where they fall for a while. Cut them out of the air, get out of the fan, or go in for the
+//              throat (the later spits come quicker: only a man already over it gets there). A man up on the highest
+//              galleries gets it lobbed up at him: three balls that come down on his head (they cannot be cut: step out
+//              from under them; a rune on the boards marks where) and burn where they fall. A man camped at a wall gets
+//              one of those with every fan, at his feet.
+//   Viper      if he is BEHIND it (past its haunch), the viper coils up over its back and gapes at him, then lashes out
+//              behind along the floor (jump it as it coils: the lash is out for a twelfth of a second) or high at a man on
+//              a ledge or in the air (keep low, or out of its length).
+// It does not hurt by touch; a man standing in it while it waits is shouldered out, and the pounce from over him, or the
+// fan spat down at him, is the blow for one who stays. It starts nothing new while its fire is in the air or while the
+// house's guard (the Mane flare: the lion braced back, the mane up; a blow from the air is turned) is up.
+// At half life it rears and roars and all three heads cry out. From then on:
+//   Charge     a man far off: it paws the floor and lowers its heads, then gallops at him. Get up on a gallery (they stand
+//              above its back) or over it (a Raven Step). It strikes once, and having struck him, or once it is past him,
+//              it pulls up; but one that meets a wall at the gallop is dazed against it a moment (struck in full there): go
+//              over it with a wall at your back.
+//   Sweep      the goat throws its head back (the throat open, nearly as long as before a breath), then hoses fire from the floor
+//              in front of it up over its head: be beyond its reach, in under its chest, behind it, or at its throat. (A man
+//              up in the galleries gets it from the start: it comes in under them and hoses them.)
+//   and the viper follows the others: a pounce he ran under, or a breath he went round behind, is answered with the
+//   viper at once (its own tell, shorter). It is quicker in everything.
+import { WEAPONS } from '../arms.js';
+
+const TELL = { pounce: 26, breath: 60, spit: 20, tail: 20, charge: 34, sweep: 56 };
+const HIDE = 1 / 6, OPEN = { choked: 1, dazed: 1 };                   // what a blow bites on the hide, and where it bites in full
+const DMG = { pounce: 0.9, fire: 0.8, patch: 0.5, viper: 0.9, charge: 0.92, sweep: 0.8 };   // shares of its attack: a pounce is 31 through the 27 a hero of its depth wears
+const CHOKE = [120, 100], FIRE = ['#7a1608', '#f47a18', '#ffc23c', '#fff3a8'], SMOKE = ['#2a2036', '#4c3e58', '#7a6c84'];
 
 export default {
   area: 'menagerie', id: 'menagerie', name: 'The Chimera',
-  hp: 220, atk: 14, def: 3, xp: 460, gold: [80, 140], w: 56, h: 96, touch: 0.4,
+  hp: 310, atk: 14, def: 3, xp: 460, gold: [80, 140], w: 56, h: 96, touch: 0,
   weak: ['thrust', 'ice'], resist: ['fire'],
 
   // ---- the beast house: a long hall with viewing galleries in three tiers; the lowest stands above the beast's back
@@ -32,104 +60,136 @@ export default {
   },
 
   init(e, F) {
-    e.state = 'wait'; e.cd = 60; e.face = -1; e.phase = 1; e.last = []; e.patches = []; e.rocks = []; e.hurtT = 0;
+    e.state = 'wait'; e.cd = 60; e.face = -1; e.phase = 1; e.last = []; e.patches = []; e.chokes = 0;
     e.floor = e.y; e.box = [e.x - 56, e.y - 88, 112, 88];
   },
 
   think(e, F) {
     const p = F.p, dx = F.dx(e), ad = Math.abs(dx), P2 = e.phase === 2, k = P2 ? 0.75 : 1;
-    setBox(e);
-    tickPatches(e, F); tickRocks(e, F);
-    if (e.hurtT > 0) e.hurtT--;
-    // half life: it rears and roars, and the vault shakes
+    setBox(e); unwedge(F); if (p.onGround) { e.footY = e.peak = p.y; e.heel = false; } else { if (p.flightMove === 'gallowsHeel') e.heel = true; e.peak = Math.min(e.peak ?? p.y, p.y); }   // where he last stood, how he left it (the hero forgets his leap once he swings), and how high he has been since
+    tickPatches(e, F);
+    // half life: it rears and roars, and all three heads cry out
     if (e.phase === 1 && e.hp <= e.hpMax / 2 && e.ground && (e.state === 'wait' || e.state === 'recover')) {
       e.phase = 2; go(e, F, 'roar', 'roar'); F.sfx('groan'); F.face(e); return;
     }
+    if (e.state === 'wait' || e.state === 'recover') shove(e, F);
+    if ((e.state === 'breathHold' || (e.state === 'breathWind' && F.frame(e) === 1)) && cut(e, F)) return;
     switch (e.state) {
       case 'wait': {
-        F.face(e);
+        if (!(dx * e.face < 0 && ad > 48 && ad < 230)) F.face(e);   // a man behind it, in the viper's length, is the viper's: it does not turn to him
         // keep a lion's length from him: close in if he is far, back off a little if he is under its nose
-        const want = ad > 230 ? 1 : ad < 90 ? -1 : 0, sp = P2 ? 1.6 : 1.2;
-        if (want && e.hurtT <= 0) { const f0 = e.face; e.face = Math.sign(dx) * want || e.face; const moved = F.walk(e, sp); e.face = f0; F.anim(e, moved ? 'walk' : 'idle'); }
-        else if (e.hurtT <= 0) F.anim(e, 'idle');
-        if (--e.cd > 0) break;
+        const hi = e.y - p.y > 40, want = ad > (hi ? 120 : 230) ? 1 : ad < (hi ? 70 : 90) ? -1 : 0, sp = P2 ? 1.6 : 1.2;   // (in under a man up in the galleries)
+        if (want) { const f0 = e.face; e.face = Math.sign(dx) * want || e.face; const moved = F.walk(e, sp); e.face = f0; F.anim(e, moved ? 'walk' : 'idle'); }
+        else F.anim(e, 'idle');
+        if (--e.cd > 0 || busy(e, F)) break;
         pick(e, F, dx, ad, P2, k);
         break;
       }
       // the pounce: crouched and growling (the tell), then the spring
       case 'crouch': if (F.done(e)) { go(e, F, 'crouchHold', 'crouchHold'); e.hold = Math.round(TELL.pounce * k); F.sfx('groan'); } break;
       case 'crouchHold': if (--e.hold <= 0) {
-        const tx = F.clamp(p.x, 80, F.G.rw - 80), T = 52, vx = F.clamp((tx - e.x) / T, -5.2, 5.2);
-        F.jump(e, 6.6, vx); go(e, F, 'leap', 'leap'); F.sfx('jump'); e.hitOnce = false; e.airT = 0;
+        const tx = F.clamp(p.x, 100, F.G.rw - 100), T = 58, vx = F.clamp((tx - e.x) / T, -5.2, 5.2);   // a second in the air, its back up to the lowest gallery
+        F.jump(e, 7.3, vx); go(e, F, 'leap', 'leap'); F.sfx('jump'); e.hitOnce = false; e.airT = 0;
       } break;
       case 'leap': {
-        e.airT++; e.at = e.vy < -2.4 ? 0 : e.vy < 2.4 ? 4 : 12;   // rising, the stretch at the top, reaching down
-        const paw=e.at===0?[64,-53,29,20]:e.at===4?[72,-43,32,23]:[74,-19,34,18];
-        if (!e.hitOnce&&!p.dead) {
-          if(F.overlap(hb(p),e.box)){F.hurt(F.st(e).atk,e.x);e.hitOnce=true}
-          else if(F.strike(e,paw,F.st(e).atk))e.hitOnce=true
-        }
-        if (e.ground && e.airT > 4) { go(e, F, 'land', 'land'); F.shake(6); F.sfx('thud'); F.spawnFx('dust', e.x - 30, e.y - 4); F.spawnFx('dust', e.x + 30, e.y - 4); e.vx = 0; }
+        e.airT++; const down = e.ground && e.airT > 4; if (!down) e.at = e.vy < -2.4 ? 0 : e.vy < 2.4 ? 4 : 12;   // rising, the stretch at the top, reaching down
+        const paw = e.at === 0 ? [64, -53, 29, 20] : e.at === 4 ? [72, -43, 32, 23] : [50, -19, 24, 18], dmg = share(e, F, 'pounce');   // the claws: up, out, then down on his spot
+        if (!e.hitOnce && !p.dead) { if (F.overlap(hb(p), e.box)) { F.hurt(dmg, e.x); e.hitOnce = true; } else if (e.airT >= 4 && !down && F.strike(e, paw, dmg)) e.hitOnce = true; }
+        if (down) { go(e, F, 'land', 'land'); F.shake(6); F.sfx('thud'); F.spawnFx('dust', e.x - 30, e.y - 4); F.spawnFx('dust', e.x + 30, e.y - 4); e.vx = 0; }
         break;
       }
-      case 'land': if (F.done(e)) recover(e, F, P2 ? 22 : 34); break;
-      // fire: the goat rears with fire in its throat (the tell), then spits a fan
-      case 'breathWind': if (F.done(e)) { go(e, F, 'breathHold', 'breathHold'); e.hold = Math.round(TELL.breath * k); } break;
+      case 'land': if (F.done(e)) { if (!viper(e, F, P2)) recover(e, F, P2 ? 20 : 30); } break;
+      // fire: the goat throws its head back with fire in its throat (the tell; the throat is open), then spits a fan
+      case 'breathWind': if (F.done(e)) { go(e, F, 'breathHold', 'breathHold'); e.hold = e.spit ? TELL.spit : e.sweep ? TELL.sweep : TELL.breath; } break;   // (the goat takes its time to draw breath, quicker or not)
       case 'breathHold': glow(e, F); if (--e.hold <= 0) { if (e.sweep) { go(e, F, 'sweep', 'sweep'); F.sfx('cast'); } else { go(e, F, 'breath', 'breath'); e.spat = false; } } break;
-      case 'breath': glow(e, F); if (!e.spat && F.frame(e) === 1) { e.spat = true; fan(e, F, P2 ? 5 : 3); F.sfx('cast'); } if (F.done(e)) recover(e, F, P2 ? 26 : 40); break;
-      case 'sweep': glow(e, F); if (e.at % 2 === 0) stream(e, F); if (F.done(e)) recover(e, F, 34); break;
-      // the viper: coiled and gaping (the tell), then the strike behind
+      case 'breath': glow(e, F); if (!e.spat && F.frame(e) === 1) { e.spat = true; if (e.lob) lob(e, F, 3); else { fan(e, F, P2 ? 4 : 3); if (!e.spit && (p.x < LIM || p.x > F.G.rw - LIM)) lob(e, F, 1); } F.sfx('cast'); }   // (a man camped at a wall gets one more, lobbed: it comes down at his feet)
+        if (F.done(e)) { if (--e.spits > 0) { e.spit = true; go(e, F, 'breathWind', 'breathWind'); } else if (!viper(e, F, P2)) recover(e, F, P2 ? 24 : 34); } break;
+      case 'sweep': glow(e, F); if (e.at % 2 === 0) stream(e, F); if (F.done(e)) { if (!viper(e, F, P2)) recover(e, F, 30); } break;
+      // the goat's fire stopped in its throat: it bursts back out, and the beast goes down on its forelegs, coughing
+      case 'choked': {
+        e.ck++; if (e.at > 15) e.at = 12;                     // the death's first two frames: the cry, then down on the forelegs, held
+        if (e.ck < 30 && e.ck % 5 === 0) { const m = anchor(e, F, 'gm'); F.debris(e.x + m[0] * e.face, e.y + m[1], 3, FIRE); }
+        if (e.ck > 30 && e.ck % 16 === 0) { const m = anchor(e, F, 'gm'); F.spawnFx('dust', e.x + m[0] * e.face, e.y + m[1] - 4); F.sfx('step'); }
+        if (e.phase === 1 && e.hp <= e.hpMax / 2) e.hold = Math.min(e.hold, 1);   // half its life gone: up, and the roar
+        if (--e.hold <= 0) { go(e, F, 'rise', 'land'); e.sore = true; }
+        break;
+      }
+      case 'rise': if (F.done(e)) recover(e, F, P2 ? 16 : 24); break;
+      // the viper: coiled and gaping (the tell), then the lash behind
       case 'tailWind': if (F.done(e)) { go(e, F, 'tailHold', 'tailHold'); e.hold = Math.round(TELL.tail * k); F.sfx('groan'); } break;
-      case 'tailHold': if (--e.hold <= 0) { go(e, F, 'tail', e.hi ? 'tailHi' : 'tailLo'); e.hitOnce = false; F.sfx('stab'); } break;
+      case 'tailHold': if (--e.hold <= 0) { go(e, F, 'tail', e.hi ? 'tailHi' : 'tailLo'); e.hitOnce = false; e.lt = 0; F.sfx('stab'); } break;
       case 'tail': {
         const fr = F.frame(e);
-        if (fr === 1 && !e.hitOnce && !p.dead) { const h = anchor(e, F, 'sh'), hx = e.x + h[0] * e.face, hy = e.y + h[1]; if (F.overlap(hb(p), [hx - 16, hy - 13, 32, 26])) { F.hurt(F.st(e).atk, hx); e.hitOnce = true; } }
-        if (F.done(e)) recover(e, F, P2 ? 18 : 30);
+        if (fr >= 1) e.lt++;   // the lash is out for five ticks (high: as it comes over, eight), then it is only drawn back
+        if (fr >= 1 && e.lt <= (e.hi ? 8 : 5) && !e.hitOnce && !p.dead && lash(e, F)) { F.hurt(share(e, F, 'viper'), e.x); e.hitOnce = true; }
+        if (F.done(e)) { e.chain = false; recover(e, F, P2 ? 18 : 28); }
         break;
       }
-      // the charge (half life on): pawing the floor (the tell), the gallop, the skid into the wall
+      // the charge (half life on): pawing the floor (the tell), the gallop, the skid; into the wall, or pulled up
       case 'paw': if (e.at % 12 === 6) { F.sfx('step'); F.spawnFx('dust', e.x + e.face * 60, e.y - 3); } if (--e.hold <= 0) { go(e, F, 'run', 'run'); e.sp = 1.5; e.hitOnce = false; F.sfx('dash'); } break;
       case 'run': {
-        e.sp = Math.min(5.6, e.sp + 0.3); const W = F.G.rw, lim = 56 + 8;
+        e.sp = Math.min(5.6, e.sp + 0.3); const W = F.G.rw;
         e.x += e.face * e.sp; if (e.t % 8 === 0) { F.sfx('step'); F.spawnFx('dust', e.x - e.face * 50, e.y - 3); }
-        if (!e.hitOnce && !p.dead && F.overlap(hb(p), e.box)) { F.hurt(Math.round(F.st(e).atk * 1.2), e.x); e.hitOnce = true; }
-        if (e.x < lim + 40 || e.x > W - lim - 40) { go(e, F, 'skid', 'skid'); }
+        if (!e.hitOnce && !p.dead && F.overlap(hb(p), e.box)) { F.hurt(share(e, F, 'charge'), e.x); e.hitOnce = true; }
+        if (e.hitOnce || e.x < LIM + 40 || e.x > W - LIM - 40 || (p.x - e.x) * e.face < -100) { go(e, F, 'skid', 'skid'); e.slam = false; }   // struck, the wall, or he is past
         break;
       }
       case 'skid': {
-        const W = F.G.rw, lim = 56 + 8; e.sp = Math.max(0, e.sp - 0.35); e.x = F.clamp(e.x + e.face * e.sp, lim, W - lim);
+        const W = F.G.rw; e.sp = Math.max(0, e.sp - (e.hitOnce ? 0.5 : 0.35)); e.x = F.clamp(e.x + e.face * e.sp, LIM, W - LIM);
         if (e.at % 3 === 0) F.spawnFx('dust', e.x + e.face * 56, e.y - 3);
-        if (!e.slam && (e.x <= lim || e.x >= W - lim || e.sp <= 0)) { e.slam = true; F.shake(12); F.sfx('thud'); vault(e, F, 5); }
-        if (F.done(e) && e.sp <= 0) { e.slam = false; recover(e, F, 40); }
+        if (!e.hitOnce && !p.dead && F.overlap(hb(p), e.box) && e.sp > 2) { F.hurt(share(e, F, 'charge'), e.x); e.hitOnce = true; }
+        if (!e.slam && (e.x <= LIM || e.x >= W - LIM)) {   // into the wall at the gallop: the hall rings, and it is dazed against it
+          e.slam = true; F.shake(12); F.sfx('thud'); F.debris(e.x + e.face * 70, e.y - 50, 10, SMOKE); F.spawnFx('dust', e.x + e.face * 66, e.y - 30);
+          if (!e.hitOnce) { go(e, F, 'dazed', 'hurt'); e.hold = 64; break; }
+        }
+        if (F.done(e) && e.sp <= 0) { e.slam = false; F.face(e); recover(e, F, 24); }
         break;
       }
+      case 'dazed': if (F.done(e)) F.anim(e, 'land'); if (e.anim === 'land' && e.at > 5) e.at = 3; if (e.hold % 14 === 0) F.spawnFx('dust', e.x + e.face * 50, e.y - 70);
+        if (--e.hold <= 0) { go(e, F, 'rise', 'land'); F.face(e); } break;
       case 'roar': {
         if (e.at % 10 === 0 && e.at < 50) F.shake(6);
-        if (e.at === 20) vault(e, F, 4);
-        if (F.done(e)) recover(e, F, 30);
+        if (F.done(e)) recover(e, F, 24);
         break;
       }
-      case 'recover': if (--e.hold <= 0) { e.state = 'wait'; e.cd = P2 ? F.irnd(18, 40) : F.irnd(36, 64); F.anim(e, 'idle'); } break;
+      case 'recover': if (--e.hold <= 0) { e.state = 'wait'; e.cd = P2 ? F.irnd(14, 30) : F.irnd(24, 44); F.anim(e, 'idle'); } break;
     }
   },
 
-  hit(e, dmg, a, F) { if (e.state === 'wait' && e.hurtT <= 0) { e.hurtT = 12; F.anim(e, 'hurt', true); } },
+  // the hide turns a blade (a sixth, a grey figure, no flash); down on its forelegs choking, or dazed, a blow bites in full,
+  // and what it resists is not turned there either (raw holds the halving: this undoes it); a weakness bites there 1.4 at most
+  incoming(e, raw, a) { const k = OPEN[e.state]; e.grey = !k;
+    let m = 1; if (k && a) { const kind = a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind; for (const t of [a.cls, kind, a.el]) if (t) m *= this.weak.includes(t) ? 1.5 : this.resist.includes(t) ? 0.5 : 1; }
+    return Math.max(1, Math.round(raw * (k ? k * Math.min(Math.max(m, 1), 1.4) / m : HIDE))); },   // (and a weakness, thrust and ice at once, bites there at most 1.4)
+  hit(e, dmg, a, F) {
+    if (e.phase === 1) { const low = Math.ceil(e.hpMax / 2) - 1; if (e.hp - dmg < low) e.hp = low + dmg; }   // the roar comes before it can be ended
+    if (!e.grey || e.hp - dmg <= 0) { e.grey = false; return true; }
+    e.grey = false; e.flash = 0; e.hp = Math.max(1, e.hp - dmg);
+    if (!a.quiet) { F.number(e.x, e.box[1] - 8, dmg, '#8f98b5'); F.sfx('step'); }
+    return false;
+  },
 
   draw(ctx, e, sx, sy, F) {
     const cx = e.x - sx, cy = e.y - sy;   // the camera
     for (const q of e.patches) F.drawFrame(ctx, e, 'patch_' + ((q.t >> 3) % 3), q.x - cx, q.y - cy, (q.t >> 4) & 1, null);
-    for (const r of e.rocks) if (r.t < 0) shadow(ctx, r.x - cx, r.y - cy, -r.t);
     F.drawAnim(ctx, e, sx, sy);
+    // the fire in the goat's open throat: a flame stands up out of its mouth while the throat can be cut
+    if (open(e, F)) { const m = anchor(e, F, 'gm'), f = 11 + ((e.t >> 2) % 3); F.drawFrame(ctx, e, 'fire_' + (e.face > 0 ? f : (24 - f) & 15), sx + m[0] * e.face, sy + m[1] - 3, false, null); }
+    // choked: the fire bursts back out of the goat's mouth
+    if (e.state === 'choked' && e.ck < 34) { const m = anchor(e, F, 'gm'), x0 = sx + m[0] * e.face, y0 = sy + m[1];
+      for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (i - 1) * 0.7 + Math.sin(e.ck * 0.4 + i) * 0.2, r = 6 + ((e.ck * 2 + i * 9) % 22), dir = ((Math.round(a / (Math.PI / 8)) % 16) + 16) % 16;
+        F.drawFrame(ctx, e, 'fire_' + dir, x0 + Math.cos(a) * r, y0 + Math.sin(a) * r, false, null); } }
   },
 
   die(e, F) {
-    e.state = 'death'; F.anim(e, 'death', true); e.dt = 0; e.vx = 0; e.rocks.length = 0;
+    e.state = 'death'; F.anim(e, 'death', true); e.dt = 0; e.vx = 0;
     for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true;
+    for (const q of e.patches) F.spawnFx('dust', q.x, q.y - 4); e.patches.length = 0;   // its fire on the floor dies with it
     return true;
   },
   // its death: all three heads cry out, it staggers, the forelegs fold and it goes down on the floor, and fades
   dieThink(e, F) {
-    e.dt++; tickPatches(e, F);
+    e.dt++; tickPatches(e, F); unwedge(F);
     if (e.dt < 16 && e.dt % 4 === 0) F.shake(8);
     if (e.dt === 2) F.sfx('groan');
     if (e.dt === 28 || e.dt === 40) { F.shake(10); F.sfx('thud'); F.spawnFx('dust', e.x - 40, e.y - 4); F.spawnFx('dust', e.x + 40, e.y - 4); }
@@ -140,30 +200,86 @@ export default {
 };
 
 // ---------------------------------------------------------------- helpers
+const LIM = 140;   // how near a wall its middle comes at the gallop: the lion's head meets the wall's face
 function go(e, F, state, anim) { e.state = state; if (anim) F.anim(e, anim, true); }
 function recover(e, F, n) { e.state = 'recover'; e.hold = n; F.anim(e, 'idle'); }
+const share = (e, F, m) => Math.round(F.st(e).atk * DMG[m]);
 const hb = (p) => [p.x - 6, p.y - (p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? 34 : p.state === 'slide' ? 22 : 54), 12, p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? 34 : p.state === 'slide' ? 22 : 54];
 function anchor(e, F, k) { const an = F.an(e), i = F.frame(e); return (an && an[k] && an[k][i]) || [0, -100]; }
-// its body: the lion and the goat's haunch (not the tail or the goat's head up on its back), lower when it crouches or runs
+// its body: the lion and the goat's haunch (not the tail or the goat's head up on its back), lower when it crouches, runs
+// or lies on its forelegs
 function setBox(e) {
-  const low = e.state === 'crouch' || e.state === 'crouchHold' || e.state === 'run' || e.state === 'paw' || e.state === 'skid' || e.state === 'land';
-  const h = low ? 76 : 88; e.box[0] = e.x - 56 + e.face * 6; e.box[1] = e.y - h; e.box[2] = 112; e.box[3] = h;
+  const low = /^(crouch|crouchHold|run|paw|skid|land|choked|rise|dazed)$/.test(e.state);
+  const h = e.state === 'choked' ? 64 : low ? 76 : 88; e.box[0] = e.x - 56 + e.face * 6; e.box[1] = e.y - h; e.box[2] = 112; e.box[3] = h;
 }
+// a man in its mass while it waits is shouldered out of it, toward the side he is nearer (only a slide passes)
+function shove(e, F) {
+  const p = F.p, b = e.box; if (p.dead || !p.onGround || p.state === 'slide') return;
+  const x0 = b[0] - 6, x1 = b[0] + b[2] + 6; if (p.x <= x0 || p.x >= x1 || p.y <= b[1] + 8) return;
+  const s = Math.sign(p.x - (b[0] + b[2] / 2)) || -e.face, v = Math.min(s > 0 ? x1 - p.x : p.x - x0, Math.max(2.6, Math.abs(p.vx || 0) + 1.4));
+  if (!F.nudge(p, s * v)) F.nudge(p, -s * Math.min(4, s > 0 ? p.x - x0 : x1 - p.x));
+  if (Math.sign(p.vx || 0) === -s) p.vx = 0;
+}
+// the engine's knock-back can sink the lowest of him into a wall (src/player.js): while it lives, a man sunk into stone is
+// put back beside it (only the band just over his feet is felt, so nothing a crouch or a slide stands under moves him)
+function unwedge(F) { const p = F.p; if (p.dead || !F.wallAt(p.x, p.y, 6, 22)) return; for (let d = 1; d <= 40; d++) for (const s of [-1, 1]) if (!F.wallAt(p.x + s * d, p.y, 6, 22)) { p.x += s * d; return; } }
+// one thing at a time: nothing new while its fire is in the air or the house's guard is up
+const busy = (e, F) => !!e.counterArt || (F.G.foeShots || []).some((s) => s.from === e && !s.dead && !s.token);
 function pick(e, F, dx, ad, P2, k) {
-  const p = F.p, behind = dx * e.face < 0 && ad < 230, above = e.y - p.y > 40;
+  const p = F.p, behind = dx * e.face < 0 && ad > 48 && ad < 230, up = e.y - p.y, above = up > 40, gallery = above && up < 150 && ad < 240;
   let opts;
-  if (behind) opts = ['tail', 'tail', P2 ? 'charge' : 'pounce'];
-  else if (P2) opts = ad > 160 ? ['charge', 'pounce', 'breath', 'sweep'] : ['pounce', 'breath', 'sweep', 'sweep'];
-  else opts = ad > 80 && ad < 330 ? ['pounce', 'breath', 'pounce', 'breath'] : ['breath', 'pounce'];
+  if (above) opts = gallery ? ['breath', 'pounce', 'sweep'] : up >= 200 ? ['lob', 'sweep', 'lob'] : ['breath', 'sweep', 'sweep'];   // the goat wants a man up in the galleries (its hose reaches the highest, and its fire lobbed falls on him there); the lion reaches the lowest
+  else if (behind) opts = ['tail', 'tail', P2 ? 'charge' : 'pounce'];                                    // the viper wants a man behind
+  else if (P2) opts = ad > 200 ? ['charge', 'breath', 'charge', 'sweep'] : ad > 110 ? ['pounce', 'breath', 'sweep'] : ['pounce', 'pounce', 'sweep'];   // the lion's charge wants a man far off
+  else opts = ad > 110 ? ['pounce', 'breath', 'breath'] : ['pounce', 'pounce', 'breath'];                 // the goat wants a man far off, the lion one near
+  if (e.sore) opts = opts.filter((c) => c !== 'breath' && c !== 'sweep' && c !== 'lob'); if (!opts.length) opts = behind ? ['tail'] : ['pounce'];
   let c = opts[F.irnd(0, opts.length - 1)];
-  if (e.last[0] === c && e.last[1] === c) c = c === 'breath' ? 'pounce' : 'breath';
+  if (e.last[0] === c && e.last[1] === c) c = opts.find((o) => o !== c) || c;
   if (e.force) { c = e.force; e.force = null; }   // a test can ask for one
   e.last.unshift(c); e.last.length = 2;
+  if (c !== 'breath' && c !== 'sweep' && c !== 'lob') e.sore = false;
   if (c !== 'tail') F.face(e);
   if (c === 'pounce') go(e, F, 'crouch', 'crouch');
-  else if (c === 'breath' || c === 'sweep') { e.sweep = c === 'sweep'; go(e, F, 'breathWind', 'breathWind'); }
-  else if (c === 'tail') { e.hi = above; if (dx * e.face > 0) e.face = -e.face; e.face = -Math.sign(dx) || e.face; go(e, F, 'tailWind', 'tailWind'); }
+  else if (c === 'breath' || c === 'sweep' || c === 'lob') { e.sweep = c === 'sweep'; e.lob = c === 'lob'; e.spit = false; e.spits = c === 'sweep' ? 1 : P2 ? 3 : 2; go(e, F, 'breathWind', 'breathWind'); }
+  else if (c === 'tail') tail(e, F);
   else { go(e, F, 'paw', 'paw'); e.hold = Math.round(TELL.charge * k); }
+}
+function tail(e, F) { const dx = F.dx(e); e.hi = e.y - F.p.y > 40 || !F.p.onGround && e.y - F.p.y > 24; e.face = -Math.sign(dx) || e.face; go(e, F, 'tailWind', 'tailWind'); }
+// after half life the viper follows the others: a man behind it when a pounce lands or a breath ends gets the viper at once
+function viper(e, F, P2) { const dx = F.dx(e); if (!P2 || F.p.dead || dx * e.face >= 0 || Math.abs(dx) > 220) return false; e.chain = true; tail(e, F); return true; }
+// the viper's lash: along the snake from its root on the goat's haunch to its head, on the frame it is out
+function lash(e, F) {
+  const h = anchor(e, F, 'sh'), r = [-56, -62], hbx = hb(F.p);
+  for (let i = 0; i <= 8; i++) { const u = i / 8, x = e.x + (r[0] + (h[0] - r[0]) * u) * e.face, y = e.y + r[1] + (h[1] - r[1]) * u, s = i === 8 ? 14 : 8; if (F.overlap(hbx, [x - s, y - s, s * 2, s * 2])) return true; }
+  return false;
+}
+// the goat's throat, open while its head is thrown back with the fire in it
+const open = (e, F) => e.state === 'breathHold' || (e.state === 'breathWind' && F.frame(e) === 1);
+function throat(e, F) { const m = anchor(e, F, 'gm'), x = e.x + (m[0] + 2) * e.face, y = e.y + m[1] + 4; return [x - 23, y - 23, 46, 46]; }   // (the goat's head, its throat and the flame out of it)
+// a cut of his own blade into the open throat (his blade's box this tick: never a spell, a thrown blade or a familiar),
+// and only coming DOWN on it by a way over the lion's back: after a Raven Step or the Gallows Heel, or dropped from footing
+// over its floor (a gallery). How high he is does not count (boots and a scarf lift a hop): how he got there does. A blade
+// that meets it any other way (a hop from the floor) only makes the jaws snap shut on nothing over his head, spitting
+// embers down, and the throat stays open
+const DROP = 48, LEAP = 72, BURST = 0.04;   // over the floor it stands on: the footing a drop is from, and how high he must have been since he left it (over its head); what the fire bursting back out bites
+function cut(e, F) {
+  const p = F.p, a = p.atk, ab = F.atkBox(); if (!a || !ab || a.choked || p.dead || p.onGround || !F.overlap(ab, throat(e, F))) return false;
+  const way = (p.airJumps > 0 || e.heel || e.y - (e.footY ?? e.y) >= DROP) && e.y - (e.peak ?? p.y) >= LEAP;   // (a twitch of a second jump off the floor is not over its head)
+  if (!way) { clack(e, F, a); return false; }
+  if (p.vy <= 0) return false;   // (on his way up: the cut is on the way down; the same swing still gets there)
+  a.choked = true; e.chokes++;
+  go(e, F, 'choked', 'death'); e.hold = CHOKE[e.phase - 1]; e.ck = 0; e.vx = 0;
+  F.shake(10); F.freeze(8); F.sfx('thud'); F.sfx('groan');
+  const m = anchor(e, F, 'gm'); F.debris(e.x + m[0] * e.face, e.y + m[1], 14, FIRE); for (let i = 0; i < 4; i++) F.spawnFx('spark', e.x + (m[0] + F.rnd(-10, 10)) * e.face, e.y + m[1] + F.rnd(-10, 6));
+  const b = Math.round(e.hpMax * BURST), low = e.phase === 1 ? Math.ceil(e.hpMax / 2) - 1 : 1, bit = Math.max(0, Math.min(b, e.hp - low));   // the burst bites it, whatever he cut with
+  if (bit > 0) { e.hp -= bit; F.number(e.x + m[0] * e.face, e.y + m[1] - 10, bit, FIRE[2]); }
+  for (const q of e.patches) F.spawnFx('dust', q.x, q.y - 4); e.patches.length = 0;   // its fire on the floor gutters out with it
+  return true;
+}
+// the wrong way in: the goat's jaws snap shut over his head on nothing, and spit embers down at him (once a swing)
+function clack(e, F, a) {
+  if (a.clack) return; a.clack = true; const m = anchor(e, F, 'gm'), x = e.x + m[0] * e.face, y = e.y + m[1];
+  F.sfx('knock'); F.shake(2); F.debris(x, y + 6, 6, FIRE); F.spawnFx('spark', x, y + 8); F.spawnFx('spark', x - 6 * e.face, y + 12);
 }
 // the fire in the goat's throat: embers drift up out of its mouth
 function glow(e, F) { if (e.t % 7 === 0) { const m = anchor(e, F, 'gm'); F.spawnFx('spark', e.x + m[0] * e.face, e.y + m[1]); } }
@@ -174,14 +290,27 @@ function fan(e, F, n) {
   const a0 = Math.atan2(p.y - 26 - y0, p.x - x0), sp = 3.4;
   for (let i = 0; i < n; i++) {
     const a = a0 + (i - (n - 1) / 2) * 0.2;
-    F.shoot(e, { x: x0, y: y0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0.03, r: 6, dmg: Math.round(F.st(e).atk * 0.8), parry: true, life: 200, draw: drawFire,
+    F.shoot(e, { x: x0, y: y0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: 0.03, r: 6, dmg: share(e, F, 'fire'), parry: true, life: 200, draw: drawFire,
       onEnd: (s, F2) => { if (s.t < s.life && !s.parried) patch(e, F2, s.x, s.y); F2.spawnFx('spark', s.x, s.y); } });
+  }
+}
+// the lob: at a man up in the highest gallery the goat spits its fire up over him, to fall on him and beside him. Coming
+// down on his head, not at his blade, it cannot be cut: step out from under it, or come down
+function lob(e, F, n) {
+  const p = F.p, m = anchor(e, F, 'gm'), x0 = e.x + m[0] * e.face, y0 = e.y + m[1], g = 0.14, ty = p.y - 8, at = (i) => p.x + (i - (n - 1) / 2) * 24;
+  let top = ty - 80; for (let i = 0; i < n; i++) for (let y = ty; y > ty - 96; y -= 4) if (F.solid(at(i), y)) { top = Math.max(top, y + 14); break; }   // well over his head (under the vault), to come down on it
+  const vy = -Math.sqrt(2 * g * Math.max(20, y0 - top)), T = Math.round(-vy / g + Math.sqrt(2 * Math.max(4, ty - top) / g));
+  F.rune(p.x, p.y, T, { w: (n - 1) * 24 + 16 });   // where it will come down, marked on the boards under him all the way
+  for (let i = 0; i < n; i++) {
+    const tx = at(i);
+    F.shoot(e, { x: x0, y: y0, vx: (tx - x0) / T, vy, g, r: 6, dmg: share(e, F, 'fire'), life: 200, draw: drawFire,
+      onEnd: (s, F2) => { if (s.t < s.life) patch(e, F2, s.x, s.y); F2.spawnFx('spark', s.x, s.y); } });
   }
 }
 // the sweep: a hose of fire along the goat's heading, frame by frame from the floor up over its head
 function stream(e, F) {
   const m = anchor(e, F, 'gm'), d = anchor(e, F, 'gd'), x0 = e.x + m[0] * e.face, y0 = e.y + m[1], sp = 4.2;
-  F.shoot(e, { x: x0, y: y0, vx: d[0] * e.face * sp + F.rnd(-0.2, 0.2), vy: d[1] * sp + F.rnd(-0.2, 0.2), r: 6, dmg: Math.round(F.st(e).atk * 0.7), life: 48, draw: drawFire,
+  F.shoot(e, { x: x0, y: y0, vx: d[0] * e.face * sp + F.rnd(-0.2, 0.2), vy: d[1] * sp + F.rnd(-0.2, 0.2), r: 6, dmg: share(e, F, 'sweep'), life: 48, draw: drawFire,
     onEnd: (s, F2) => { if (s.t < s.life) patch(e, F2, s.x, s.y); } });
 }
 function drawFire(ctx, s, sx, sy, F) { const a = Math.round(Math.atan2(s.vy, s.vx) / (Math.PI / 8)); F.drawFrame(ctx, s, 'fire_' + (((a % 16) + 16) % 16), sx, sy, false, null); }
@@ -192,31 +321,6 @@ function patch(e, F, x, y) {
 }
 function tickPatches(e, F) {
   const p = F.p;
-  for (const q of e.patches) { q.t++; if (!p.dead && p.onGround && Math.abs(p.y - q.y) < 4 && Math.abs(p.x - q.x) < 16) F.hurt(Math.round(F.st(e).atk * 0.5), q.x); }
+  for (const q of e.patches) { q.t++; if (!p.dead && p.onGround && Math.abs(p.y - q.y) < 4 && Math.abs(p.x - q.x) < 16) F.hurt(share(e, F, 'patch'), q.x); }
   e.patches = e.patches.filter((q) => q.t < 150);
-}
-
-// ---- the vault: stones shaken loose; dust trickles over each spot (and its shadow grows on the floor) before it falls
-function vault(e, F, n) {
-  const p = F.p, W = F.G.rw;
-  const xs = [F.clamp(p.x + F.rnd(-12, 12), 70, W - 70)]; for (let i = 1; i < n; i++) xs.push(F.rnd(90, W - 90));
-  // each falls on the first ledge or floor under it: its shadow lies there
-  xs.forEach((x, i) => { const y = F.floorAt(x, 44, e.floor + 8); if (y !== null) e.rocks.push({ x, y, t: -46 - i * 8 }); });
-}
-function tickRocks(e, F) {
-  const top = 36;
-  for (const r of e.rocks) {
-    r.t++;
-    if (r.t < 0 && r.t % 6 === 0) F.spawnFx('dust', r.x + F.rnd(-4, 4), top + 4);
-    if (r.t === 0) F.shoot(e, { x: r.x, y: top, vx: 0, vy: 1, g: 0.32, r: 8, dmg: Math.round(F.st(e).atk * 0.8), life: 120, k: F.irnd(0, 2), land: r.y, think: (s) => { if (s.y + s.vy + 6 >= s.land) s.dead = true; },
-      draw: (ctx, s, sx, sy, F2) => F2.drawFrame(ctx, s, 'rock_' + s.k, sx, sy, false, null),
-      onEnd: (s, F2) => { F2.debris(s.x, s.y - 4, 7, ['#2c2a3a', '#4a4658', '#6a6478']); F2.sfx('thud'); } });
-  }
-  e.rocks = e.rocks.filter((r) => r.t <= 0);
-}
-// the shadow of a stone about to fall: a dithered blot that grows as its time comes
-function shadow(ctx, x, y, left) {
-  const w = Math.round(6 + (46 - Math.min(46, left)) * 0.3); ctx.fillStyle = '#0b0914';
-  for (let i = -w; i <= w; i += 2) ctx.fillRect(Math.round(x + i), Math.round(y - 1), 1, 1);
-  for (let i = -w + 3; i <= w - 3; i += 2) ctx.fillRect(Math.round(x + i + 1), Math.round(y - 2), 1, 1);
 }
