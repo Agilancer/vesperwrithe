@@ -1151,10 +1151,11 @@ What this pass learned:
   is drawn.
 
 ```sh
-node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom
+node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom shot:bubble
 ```
 
-The check covers 80 clips, 270 timeline entries and 1425 unchanged frame keys. `check_enemy_techniques` reports 158
+The check covers 80 clips, 274 timeline entries (the four frames of the Bubbling Ooze's shot among them) and 1421
+unchanged frame keys. `check_enemy_techniques` reports 158
 fighters and 474 sequences; `check_foe_nav` on the walking kinds reports the same three failures as the base
 (chatterskull gap and plat, slime plat, quicksilver drop and plat: behaviour, not art); the roster of the five families
 reports 0 bad and no console errors; live shots in undercroft_k, chapel_16, stacks_1s and lab_2c (desktop and phone)
@@ -1229,10 +1230,10 @@ of the feet, 26 up: `BUB_AT`), so at attack 4 the shot takes its place.
 The shot it lets go (`bubble_0..3`, four wobbles) is painted by the same `filmBubble`: its old see-through fill came
 out of the outline pass as stripes of ink and film, a dither. Its frames keep their sizes and origins and the shots
 table is as it was; its timing, radius and release are the runtime's (`src/foes/slimes.js`) and unchanged.
-`check_enemy_art.mjs` can allow a kind's clip (`<kind>.<clip>`) but not a shot of the `_wild.mjs` packs, which lives
-in the atlas's `shots` table, so it stops at `foe_slimes/bubble_0` by design; checked instead with a copy that also
-takes `shot:<name>` (those frames may change, keeping the table, their count, sizes and origins; every other frame
-pixel-identical).
+A shot of the `_wild.mjs` packs lives in the atlas's `shots` table, not in a kind's clips, so
+`check_enemy_art.mjs` stops at `foe_slimes/bubble_0` unless it is named: give it `shot:<name>` (here `shot:bubble`)
+and those frames may change, keeping the table, their count, sizes and origins; every other frame stays
+pixel-identical.
 
 Left over from the final round, for the next pass:
 
