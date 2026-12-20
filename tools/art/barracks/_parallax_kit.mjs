@@ -7,6 +7,8 @@ export * from './_bgobj_kit.mjs';
 export { K };
 const { FB, Cv, at, cl, hash, lit, Dp, St, Ir, Cd, Sk, Mo, Mi, Lm, Dl, Ea, Bk, Wd, Ru, Dt, Gc, Tb, Hs, Rg, Bn, Br, vnoise, ember } = K;
 export const W = 512;
+// the wavering edge of a haze or mist step: two incommensurate waves periodic in the 512 wrap (no scallop row, no noise)
+export const hz = (x, sd) => 0.16 * Math.sin((x / W) * Math.PI * 6 + sd) + 0.12 * Math.sin((x / W) * Math.PI * 14 + 2.1 * sd);
 export const Tx = (h) => new Cv(W, h, true);
 
 // periodic value noise over the 512 wrap (scale must divide 512)
@@ -15,7 +17,7 @@ export const fb = (x, seed = 0, y = 0) => pn(x, 128, seed, y) * 0.5 + pn(x, 32, 
 
 // ---- sky ----------------------------------------------------------------------------------------------------------------------------------------------------
 export function sky(T, H, o = {}) { const t0 = o.top ?? 1.0, t1 = o.bot ?? 4.3, y1 = o.y1 ?? H * 0.85;
-  for (let y = 0; y < H; y++) { const q = Math.min(1, y / y1), v = t0 + (t1 - t0) * Math.pow(q, o.pow ?? 1), k = Math.floor(v), fr = v - k; const L = [16, 32][(y >> 1) & 1]; for (let x = 0; x < W; x++) { const up = fr > 0.6 && (y & 1) === 0 && hash(Math.floor((((x + (y * 29) % L) % W) + W) % W / L), y, 31) < (fr - 0.6) / 0.4 * 0.9; T.px(x, y, at(Sk, k + (up ? 1 : 0))); } }   /* flat bands, level wisps (no checker) */
+  for (let y = 0; y < H; y++) { const Y = y - (y & 1), q = Math.min(1, Y / y1), v = t0 + (t1 - t0) * Math.pow(q, o.pow ?? 1), k = Math.floor(v), fr = v - k; for (let x = 0; x < W; x++) { const up = fr > 0.5 + 0.36 * Math.sin((x / W) * Math.PI * 4 + k * 1.7) * Math.sin((x / W) * Math.PI * 2 + k * 0.6); T.px(x, y, at(Sk, k + (up ? 1 : 0))); } }   /* flat bands, level wisps (no checker) */
   for (const [y, th, sd] of o.clouds ?? []) cloud(T, y, th, sd); /* no moon baked into a strip: the room hangs its own, once */ if (o.stars) stars(T, 2, o.starY ?? H * 0.5, o.stars, o.ss ?? 2); }
 export function moon(T, cx, cy, r) { const halo = r * 2.4;
   for (let y = Math.floor(cy - halo); y <= cy + halo; y++) for (let x = Math.floor(cx - halo); x <= cx + halo; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), c = T.get(x, y); if (!(c >>> 24)) continue; if (d > r && d < halo) { const q = 1 - (d - r) / (halo - r), k = q > 0.72 ? 2 : q > 0.38 ? 1 : 0; if (k > 0) T.px(x, y, lit(c, k)); } }
@@ -24,7 +26,7 @@ export function stars(T, y0, y1, n, seed = 1) { for (let i = 0; i < n; i++) { co
 // a flat-bottomed cloud ridge, `thick` tall, three tones (the top rim catches the moon)
 export function cloud(T, y, thick, seed = 3, R = Cd) { for (let x = 0; x < W; x++) { const h = Math.round(thick * (0.25 + 0.75 * fb(x, seed))), top = y - h; for (let yy = top; yy < y; yy++) { const t = (yy - top) / Math.max(1, h), lt = 1 + (1 - t) * 1.2 - t * 0.2 + (pn(x, 16, seed + 1) - 0.5) * 0.8; T.px(x, yy, at(R, Math.floor(lt + 0.5))); } } }
 // mist: lift what lies under a band by one dithered step
-export function haze(T, y0, y1, o = {}) { const k = o.k ?? 1.1; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.6 + fb(x, o.seed ?? 4, y >> 3) * 0.8), f = v - Math.floor(v), L = [16, 32][(y >> 1) & 1], s = Math.floor(v) + (f > 0.55 && (y & 1) === 0 && hash(Math.floor((((x + (y * 23) % L) % W) + W) % W / L), y, o.seed ?? 4) < (f - 0.55) / 0.45 * 0.9 ? 1 : 0); /* whole steps, level wisps */ if (s > 0) T.px(x, y, lit(c, s)); } } }
+export function haze(T, y0, y1, o = {}) { const k = o.k ?? 1.1; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs(((y - (y & 1)) - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const s = Math.floor(q * k + 0.3 + hz(x, (o.seed ?? 4) * 1.3)); /* whole steps, level wisps */ if (s > 0) T.px(x, y, lit(c, s)); } } }
 
 // ---- depth: fog a painted layer toward a tone, snapping to the master ramps -------------------------------------------------------------------------------------
 const SET = []; for (const R of [Dp, Ir, St, Cd, Sk, Mi, Lm.slice(0, 4), FB.slice(1, 4), Bn.slice(1, 3), Dl, Ea, Bk, Wd]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);

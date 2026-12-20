@@ -30,14 +30,13 @@ function field(w,h,sd) {
 function heavens(){
  const {im,w,h,r,box,px,pick,wave,pad}=field(960,360,481);
  const C=[SKY[1],SKY[2],SKY[3],SKY[4],SKY[5],SKY[6],SKY[7],CL[4]];
- // Flat bands whose edges waver. Where one band gives way to the next, the paler one reaches up into the darker in
- // level wisps (runs on alternate rows, thicker toward the edge), and a few dark ones trail down: no checker to
- // shimmer as the view slides.
- for(let x=0;x<w;x++)for(let y=0;y<h;y++){
-   const u=y/33+.38*wave(x,2)+.18*wave(x,5,1.8)+.42,k=floor(u),fr=u-k,L=[16,32][(y>>1)&1];
-   const run=hash(floor(mod(x+(y*37)%L,w)/L),y,483);
-   const up=fr>.62&&(y&1)===0&&run<(fr-.62)/.38*.95, dn=fr<.16&&(y%3)===1&&run>.78+fr*1.2;
-   px(x,y,C[clamp(k+(up?1:dn?-1:0),0,7)])}
+ // Flat bands whose edges waver in 2 px steps (no checker, no 1 px scratches); then, along some of the edges, a wisp of
+ // the paler band laid up into the darker one: two or three rows thick in its middle, tapering to a point at each end,
+ // each its own length.
+ const U=(x,y)=>y/33+.38*wave(x,2)+.18*wave(x,5,1.8)+.42;
+ for(let x=0;x<w;x++)for(let y=0;y<h;y++)px(x,y,C[clamp(floor(U(x,y-(y&1))),0,7)]);
+ for(let k=1;k<7;k++)for(let i=0;i<7;i++){const x0=pick(w),L=18+pick(64),th=2+(L>50?1:0),edge=floor((k-.42-.38*wave(x0,2)-.18*wave(x0,5,1.8))*33);
+   for(let j=0;j<th;j++){const cut=floor(L*.5*(j/th))+(j?2:0);for(let i2=cut;i2<L-cut;i2++)px(x0+i2,edge-1-j-((i2*3/L|0)&1),C[k])}}
  for(let j=0;j<176;j++){let x=pick(w),y=pick(130);if(j%17===0){box(x-2,y,5,1,CL[3]);box(x,y-2,1,5,CL[4]);box(x,y,2,1,MN[1])}else px(x,y,C[4+pick(4)])}
  for(let j=0;j<27;j++){let x=pick(w),y=18+pick(165),v=clamp(floor(y/33),1,5);
    for(let k=0;k<9;k++){let a=x+pick(177),b=y-pick(12),l=12+pick(58);
@@ -46,20 +45,17 @@ function heavens(){
 }
 function moon(radius,st){
  const R=radius,b=R+51,im=new Img(b*2,b*2),D=st===6?[H[3],H[4],H[5],E.firestone[5],E.lampstone[6],E.creamH[3]]:st===5?[A[2],A[3],A[4],A[5],I[5],I[6]]:[SKY[5],SKY[6],CL[4],MN[0],MN[1],MN[2]];
- // The halo in flat rings, hard edged and wavering a little round the disc (no checker): a bright rim, the glow, then a
- // faint outer ring that breaks into level dashes as it gives out against the sky.
+ // The disc and its bright rim, two pixels wide, a true ring. The halo round them is not painted here: it is the night
+ // under the moon lifted up its own ramp where the moon hangs (src/moon.js), two rungs out to nine pixels past the disc,
+ // one rung out to thirty-one, so it is a step over whichever band of the night it lies on. The picture keeps its size
+ // (51 px round the disc) and is clear past the rim.
+ const RIM=st===6?E.firestone[5]:st===5?A[4]:MN[0];
  for(let y=-b;y<b;y++)for(let x=-b;x<b;x++){
-   const d=Math.hypot(x,y),u=d-R,a=Math.atan2(y,x),wob=.5*Math.sin(a*7+st)+.3*Math.sin(a*13+st*2.3);
+   const u=Math.hypot(x+.5,y+.5)-R;
    if(u<=0){
     const m=fbm((x+22)/10,(y+77)/8,401,3)+.09*x/R;
     im.px(x+b,y+b,u>-.75?D[4]:m<.27?D[3]:m<.4?D[4]:m<.52||st===6?D[5]:MN[3]);
-   }else if(u<1.6)im.px(x+b,y+b,D[3]);
-   else if(u<5.5+wob)im.px(x+b,y+b,D[2]);
-   else if(u<11+wob*1.4)im.px(x+b,y+b,D[1]);
-   else if(u<19+wob*2){
-    const L=[10,14,18][(y+b)%3],run=hash(floor((x+b+((y+b)*29)%L)/L),y+b,409+st);
-    if(((y+b)&1)===0&&run<.8-(u-11)/8*.8||u<13+wob)im.px(x+b,y+b,D[0]);
-   }
+   }else if(u<2)im.px(x+b,y+b,RIM);
  }
  return im
 }
@@ -93,6 +89,8 @@ function pine(F,x,y,h,c,lit){
    if(l>4&&r()<.45)box(dx+l-3,t+abs(l)*.5-1,3,1,lit);
    if(abs(l)>4)box(dx+l,t+abs(l)*.5,2,2+pick(3),c)}}
 }
+// lift a painted pixel n steps up the strip's own value sequence (mist lightens what is under it; it never paints over it)
+function lifter(F,C){const at=new Map(C.map((c,i)=>[c,i]));return (x,y,n)=>{const X=mod(rd(x),F.w),i=at.get(F.im.get(X,rd(y)));if(i!==undefined&&n>0)F.im.px(X,rd(y),C[Math.min(C.length-1,i+n)])}}
 function ridge(st){
  const C=air[st],F=field(1024,326,st*89),{r,w,h,px,box,pick,wave,pad,im,poly}=F;
  const top=(x)=>164+wave(x,2,st)*19+wave(x,5,1)*7+wave(x,11)*4+wave(x,21,2)*2;
@@ -108,12 +106,11 @@ function ridge(st){
    spire(F,x,rd(top(x))+7,3+pick(6),10+pick(19),cols,pick(3))}
  for(let x=0;x<w;x++){
   let y=rd(top(x));box(x,y,1,h,C[3]);if(st!==6&&r()<.24)pine(F,x,y+3,7+pick(20),C[3],C[4])}
- // the ridge falls into the mist in flat steps; each step's top reaches up in level wisps, never a checker
- for(let x=0;x<w;x++)for(let y=rd(top(x))+6;y<h;y++){
-   const v=(y-top(x)+10*wave(x,4)+wave(x,9)*4)/19,k=floor(v),fr=v-k,L=[16,32][(y>>1)&1];
-   const up=fr>.66&&(y&1)===0&&hash(floor(mod(x+(y*31)%L,w)/L),y,st*7+211)<(fr-.66)/.34*.9;
-   px(x,y,C[3+clamp(k+(up?1:0),0,3)])}
- for(let i=0;i<40;i++)pad(pick(w),182+pick(56),22+pick(85),1+pick(2),C[4+pick(3)],8);
+ // a bank of mist lies along the ridge's flank: its top a wavering edge in 2 px steps, lit by the moon (two steps up), the
+ // bank under it one step up, so the pines and the priories still show through it; nothing is painted over
+ const lift=lifter(F,C);
+ for(let x=0;x<w;x++){const yM=rd(top(x)+16+8*wave(x,3,st)+4*wave(x,7))&~1;for(let y=rd(top(x))+6;y<h;y++){const d=y-yM;if(d>=0)lift(x,y,d<3?2:1)}}
+ for(let i=0;i<40;i++)pad(pick(w),182+pick(56),22+pick(85),1+pick(2),C[4],8);   // mist puffs of the bank's own value
  return im
 }
 function leaves(F,x,y,w,h,C){
@@ -194,11 +191,10 @@ function wood(st,near){
    for(let j=0;j<8;j++){let b=x+pick(16);stroke(b,y(b)+1,b+pick(15)-7,y(b)-pick(l),1,.1,B[pick(2)])}}
  if(!near){
   for(let j=0;j<26;j++)pad(pick(w),h-78+pick(46),20+pick(86),1+pick(4),C[3],9);
-  // the ground mist over the trees' feet: two flat steps, its top drawn out in level wisps (no checker)
-  for(let x=0;x<w;x++)for(let v=h-123;v<h;v++){
-    const t=v-h+97+wave(x,2)*10+wave(x,6)*6,L=[16,32][(v>>1)&1],run=hash(floor(mod(x+(v*23)%L,w)/L),v,st*5+97);
-    if(t>34)F.px(x,v,C[4]);else if(t>26&&((v&1)===0||run<.55))F.px(x,v,C[4]);
-    else if(t>12)F.px(x,v,C[3]);else if(t>0&&(v&1)===0&&run<t/14)F.px(x,v,C[3])}
+  // the ground mist over the trees' feet: it lightens what stands in it (one step; two along its moonlit top), so the
+  // trunks go down into it instead of ending over a flat field; its top a wavering edge in 2 px steps
+  const lift=lifter(F,C);
+  for(let x=0;x<w;x++){const yM=rd(h-97-wave(x,2)*10-wave(x,6)*6)&~1;for(let v=yM;v<h;v++)lift(x,v,v-yM<3?2:1)}
  }
  return im
 }

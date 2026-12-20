@@ -1,6 +1,6 @@
 import { paintStairs } from './stairart.js';
 import { masonry, supports, lining } from './craft.js';
-import { prepared, furnish } from './landmarks.js';
+import { prepared, furnish, skylineRoof } from './landmarks.js';
 // Designed rooms painted from an area's own art library (assets/<area>/<group>/<key>.png + manifest.json, painted by
 // tools/art/<area>/; docs/<AREA>_ART.md). A room laid out by hand (src/areas/<area>.js) carries, beside its collision grid:
 //   r.skin   { fill, floor, ceil, depth }   surfaces of the masonry he can touch: its body, its walked tops, its soffits
@@ -15,6 +15,7 @@ import { propFires, bandFires } from './hearths.js';
 import { ART, draw, canvasOf, need, atlasMeta } from './assets.js';
 import { TILE, T } from './rooms.js';
 import { G } from './state.js';
+import { drawMoon } from './moon.js';
 import { GEN } from './doorkinds.js';
 
 const LIBS = {}, INK = '#140d1f';
@@ -188,28 +189,21 @@ export function composeKit(r, canvasFor) {
   return out;
 }
 
+// One moon a land: over the city's districts the smoke moon of the Gallowswood's end (woods_moonS, through the Cinder
+// Quarter's pall); everywhere else (the castle's courts and roofs, the Castle Approach, the road) the clear cold moon.
+const SMOKE_SKY = new Set(['barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow']);
+// A strip's roofline: the row all but an eighth of its width stays under (a spire or a cross may stand over it), read
+// once from its alpha. The moon is kept over it.
+const roofs = new WeakMap();
+function roofline(im) {
+  let t = roofs.get(im); if (t !== undefined) return t;
+  const w = im.width, h = im.height, g = canvasOf(w, h).getContext('2d'); g.drawImage(im, 0, 0);
+  let d; try { d = g.getImageData(0, 0, w, h).data; } catch (e) { roofs.set(im, 0); return 0; }
+  const top = []; for (let x = 0; x < w; x++) { let y = 0; while (y < h && !d[(y * w + x) * 4 + 3]) y++; top.push(y); }
+  top.sort((a, b) => a - b); t = top[w >> 3]; roofs.set(im, t); return t;
+}
 // what lies behind a designed room: the night, then its layers far to near. A layer's foot stands L.y px over the foot of
 // the view when the camera is at the bottom of the room, and sinks as he climbs, by p of the climb.
-// Some old panoramas include a second opaque sky. Cut out the roofline
-// once, along the original parapet, so the moving moon remains visible.
-const cutSkies = new WeakMap();
-function roofline(im, ridge) {
-  if (!ridge) return im;
-  if (cutSkies.has(im)) return cutSkies.get(im);
-  const c = canvasOf(im.width, im.height), g = c.getContext('2d');
-  g.drawImage(im,0,0);
-  const [period, height, ...steps] = ridge;
-  for(let x=0;x<c.width;x++) {
-    let y=height;
-    for(const [a,b,v] of steps) if(x%period>=a && x%period<b) y=v;
-    g.clearRect(x,0,1,y);
-    if(y===54 && height===128) { g.fillStyle='#191933'; g.fillRect(x,63,1,5); }
-  }
-  cutSkies.set(im,c); return c;
-}
-// One moon a land: over Phobos it is the smoke moon of the Gallowswood's end (woods_moonS, through the Cinder Quarter's
-// pall); over the castle's own courts and roofs the clear cold moon the Castle Approach and the road show (woods_moon).
-const CASTLE_SKY = new Set(['cloister', 'undercroft', 'chapel', 'stacks', 'lab', 'aqueduct', 'ossuary', 'armoury', 'conservatory', 'menagerie', 'mirrors', 'foundry', 'clock', 'observatory', 'ramparts', 'oubliette', 'keep', 'spire']);
 export function drawKitSky(ctx, cx, cy) {
   const r = G.room, S = ART.sky, N = S.woods_night || S.night;   // the night with no moon in it: the room hangs its own, once
   if (!r.par || !r.par.length || r.fog) { ctx.fillStyle = r.fog || '#0a0814'; ctx.fillRect(0, 0, G.ww, G.wh); }
@@ -221,12 +215,18 @@ export function drawKitSky(ctx, cx, cy) {
   }
   for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
   if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
-  const lift = G.rh - G.wh - cy, gx = cx + (r.mapX || 0) * 640, t = G.tick;
-  // one moon, and the road's thin cloud crossing it
-  { const M = (CASTLE_SKY.has(r.theme) ? S.woods_moon : S.woods_moonS) || S.woods_moon, mo = r.moon || [0.72, 58]; if (M) ctx.drawImage(M.img, Math.round(mo[0] * G.ww - cx * 0.02 - (M.w >> 1)), Math.round(mo[1] + lift * 0.02 - (M.h >> 1))); if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
-  for (const L of r.par) { const im = L.dim ? dimmed('parallax/' + L.k, r.theme, L.dim) : pic('parallax/' + L.k, r.theme); if (!im) continue;
-    const w = im.width, y = Math.round(G.wh - L.y - im.height + lift * (L.p || 0)); let x = Math.round(-gx * (L.p || 0) - t * (L.drift || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w;
-    for (; x < G.ww; x += w) ctx.drawImage(roofline(im, L.ridge), x, y);
+  const lift = G.rh - G.wh - cy, gx = cx + (r.mapX || 0) * 640, t = G.tick, strips = [];
+  for (const L of r.par) { const im = L.dim ? dimmed('parallax/' + L.k, r.theme, L.dim) : pic('parallax/' + L.k, r.theme); if (im) strips.push([L, im, Math.round(G.wh - L.y - im.height + lift * (L.p || 0))]); }
+  // one moon, and the road's thin cloud crossing it. The moon keeps over the rooflines of the strips and of the district's
+  // skyline (src/landmarks.js): in a low view (a phone held sideways) it rises out of the top of the view sooner than
+  // stand behind the roofs.
+  { const M = (SMOKE_SKY.has(r.theme) ? S.woods_moonS : S.woods_moon) || S.woods_moon, mo = r.moon || [0.72, 58];
+    if (M) { const R = (M.w >> 1) - 51; let my = Math.min(mo[1] + lift * 0.02, skylineRoof(r, G.wh, cy) - R - 4);   // R: the disc's radius (moon() in tools/art/woods_distance.mjs keeps 51 px round it)
+      for (const [, im, y] of strips) my = Math.min(my, y + roofline(im) - R - 4);
+      drawMoon(ctx, N, M, Math.round(mo[0] * G.ww - cx * 0.02), Math.round(my)); }
+    if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
+  for (const [L, im, y] of strips) { const w = im.width; let x = Math.round(-gx * (L.p || 0) - t * (L.drift || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w;
+    for (; x < G.ww; x += w) ctx.drawImage(im, x, y);
     if (L.ground) { ctx.fillStyle = L.ground; ctx.fillRect(0, y + im.height, G.ww, G.wh); } }
 }
 

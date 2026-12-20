@@ -8,13 +8,15 @@ export * from './_bgobj_kit.mjs';
 export { K };
 const { Cv, at, cl, hash, lit, pn, Dp, St, Cd, Sk, Mi, Wt, Mo, Ir, Bk, Ea, Wd, Lf, Sl, Rb, Hl, bayer, mix } = K;
 export const W = 512;
+// the wavering edge of a haze or mist step: two incommensurate waves periodic in the 512 wrap (no scallop row, no noise)
+export const hz = (x, sd) => 0.16 * Math.sin((x / W) * Math.PI * 6 + sd) + 0.12 * Math.sin((x / W) * Math.PI * 14 + 2.1 * sd);
 export const Tx = (h) => new Cv(W, h, true);
 export const fb = (x, seed = 0, y = 0) => pn(x, 128, seed, y) * 0.5 + pn(x, 32, seed + 3, y) * 0.3 + pn(x, 8, seed + 7, y) * 0.2;
 
 // ---- sky ------------------------------------------------------------------------------------------------------------------------------------------------------------
 // a night sky banded in the sky ramp (dithered between bands: sky is where dither belongs), level stratus, a moon with a two-step halo, sparse stars, low river mist
 export function sky(T, H, o = {}) { const t0 = o.top ?? 0.9, t1 = o.bot ?? 4.3, y1 = o.y1 ?? H * 0.82;
-  for (let y = 0; y < H; y++) { const q = Math.min(1, y / y1), v = t0 + (t1 - t0) * Math.pow(q, o.pow ?? 1.15), k = Math.floor(v), fr = v - k; const L = [16, 32][(y >> 1) & 1]; for (let x = 0; x < W; x++) { const up = fr > 0.6 && (y & 1) === 0 && hash(Math.floor((((x + (y * 29) % L) % W) + W) % W / L), y, 31) < (fr - 0.6) / 0.4 * 0.9; T.px(x, y, at(Sk, k + (up ? 1 : 0))); } }   /* flat bands, level wisps (no checker) */
+  for (let y = 0; y < H; y++) { const Y = y - (y & 1), q = Math.min(1, Y / y1), v = t0 + (t1 - t0) * Math.pow(q, o.pow ?? 1.15), k = Math.floor(v), fr = v - k; for (let x = 0; x < W; x++) { const up = fr > 0.5 + 0.36 * Math.sin((x / W) * Math.PI * 4 + k * 1.7) * Math.sin((x / W) * Math.PI * 2 + k * 0.6); T.px(x, y, at(Sk, k + (up ? 1 : 0))); } }   /* flat bands, level wisps (no checker) */
   if (o.stars) stars(T, 2, o.stars[0], o.stars[1] ?? 24, o.ss ?? 2);
   /* no moon baked into a strip: the room hangs its own, once */
   for (const c of o.clouds ?? []) stratus(T, ...c, o.moon);
@@ -28,10 +30,10 @@ export function stars(T, y0, y1, n, seed = 1) { for (let i = 0; i < n; i++) { co
 export function stratus(T, y, thick, seed = 3, x0 = 0, len = W, mo) { for (let i = 0; i < len; i++) { const x = x0 + i, e = Math.min(i, len - i) / 18, h = Math.round(thick * Math.min(1, e) * (0.35 + 0.65 * fb(x, seed))); if (h < 1) continue;
     for (let j = 0; j < h; j++) { const yy = y - j; T.px(x, yy, j === h - 1 ? Cd[2] : j === 0 ? Cd[0] : at(Cd, 1 + (pn(x, 16, seed + 2) > 0.6 ? 0.6 : 0))); } } }
 // a level band of river mist over everything already painted in [y - thick, y]: values lifted a step, dithered at the band's soft top only (haze)
-export function mistBand(T, y, thick, seed = 4, k = 1) { for (let yy = y - thick; yy < y + 2; yy++) { const q = (yy - (y - thick)) / thick; for (let x = 0; x < W; x++) { const c = T.get(x, yy); if (!(c >>> 24)) continue; const top = y - thick + Math.round((fb(x, seed) - 0.5) * thick * 0.6);
-      if (yy < top) continue; const s = yy - top < 3 ? ((yy & 1) === 0 && hash(Math.floor((((x + (yy * 23) % 16) % W) + W) % W / 16), yy, 43) < 0.5 ? 1 : 0) : 1;   /* its top drawn out in level wisps */ if (!s) continue; T.px(x, yy, lit(c, k)); } } }
+export function mistBand(T, y, thick, seed = 4, k = 1) { for (let yy = y - thick; yy < y + 2; yy++) { const q = (yy - (y - thick)) / thick; for (let x = 0; x < W; x++) { const c = T.get(x, yy); if (!(c >>> 24)) continue; const top = y - thick + (Math.round((fb(x, seed) - 0.5) * thick * 0.6) & ~1);
+      if (yy < top) continue; /* its top a wavering edge in 2 px steps */ T.px(x, yy, lit(c, k)); } } }
 // lift what lies in a band by up to k dithered steps (a mist between two depths)
-export function haze(T, y0, y1, k = 1, seed = 4) { for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.6 + fb(x, seed, y >> 3) * 0.8), f = v - Math.floor(v), L = [16, 32][(y >> 1) & 1], s = Math.floor(v) + (f > 0.55 && (y & 1) === 0 && hash(Math.floor((((x + (y * 23) % L) % W) + W) % W / L), y, seed) < (f - 0.55) / 0.45 * 0.9 ? 1 : 0); /* whole steps, level wisps */ if (s > 0) T.px(x, y, lit(c, s)); } } }
+export function haze(T, y0, y1, k = 1, seed = 4) { for (let y = y0; y < y1; y++) { const q = 1 - Math.abs(((y - (y & 1)) - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const s = Math.floor(q * k + 0.3 + hz(x, seed * 1.3)); /* whole steps, level wisps */ if (s > 0) T.px(x, y, lit(c, s)); } } }
 
 // ---- depth: fog a painted layer toward the night's blue, snapping to the master ramps -------------------------------------------------------------------------------------
 const SET = []; for (const R of [Dp, St, Cd, Sk, Mi, Wt, Ir, Bk, Ea]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);

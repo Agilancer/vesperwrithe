@@ -1,5 +1,6 @@
 // Barbican parallax, part B: the tower stack, the moat wall over dark water, the inner wall with braziers, the winch-house gable, the far arcade of guard posts,
 // stairs climbing a far wall, the moon over the battlement shadow, gate-passage mouths in a long wall.
+import { ENV as E } from '../palette.mjs';
 import { Tx, W, sky, moon, stars, cloudBand, farWall, farMerlons, slab, farSlit, drum, farPennant, pane, mist, foot, water, glint, slitRows, tn, fb, St, Dp, Ir, Wd, Ea, Fl, Gd, Cp, Sk, Cl, Mo, at, lit, hash, bayer, corbels, farColor, haze, ragMerlons } from './_parallax_kit.mjs';
 const dusk = (T, H, o = {}) => { sky(T, H, { top: o.top ?? 0.8, bot: o.bot ?? 6.0, pow: o.pow ?? 1.0, y1: o.y1 ?? H * 0.6 }); if (o.cloud) cloudBand(T, o.cloud, 22, { seed: o.cs ?? 3, base: 2 }); };
 const walkLine = (T, y, R = Dp, b = 3.6) => { for (let x = 0; x < W; x++) { T.px(x, y, at(R, b + 1.3)); T.px(x, y + 1, at(R, b + 0.4)); T.px(x, y + 2, at(R, b - 1.4)); } };
@@ -43,20 +44,28 @@ export const innerBraziers = () => { const H = 224, T = new Tx(H), y0 = H - 118;
   // the wall, its walk and string course, merlons with gaps
   farWall(T, 0, W, y0, H, { R: Dp, base: 2.9, seed: 41, ch: 12, bw: 32, vary: 0.5 });
   for (let x = 0; x < W; x++) { T.px(x, y0, at(Dp, 4)); T.px(x, y0 + 4, at(Dp, 3.8)); T.px(x, y0 + 5, at(Dp, 1.6)); }
-  ragMerlons(T, 0, 146, y0, { b: 3.1, seed: 71, loss: 0.1 }); ragMerlons(T, 196, 330, y0, { b: 3.1, seed: 72, loss: 0.16 }); ragMerlons(T, 392, W, y0, { b: 3.1, seed: 73, loss: 0.1 });
+  // (their faces a half step over the wall's: they stand up into the light off the sky)
+  ragMerlons(T, 0, 146, y0, { b: 3.6, seed: 71, loss: 0.1 }); ragMerlons(T, 196, 330, y0, { b: 3.6, seed: 72, loss: 0.16 }); ragMerlons(T, 392, W, y0, { b: 3.6, seed: 73, loss: 0.1 });
   // the bartizan at the corner: a round turret corbelled out of the wall-head, a cone over it
-  { const cx = 470, r = 13, top = y0 - 26; for (let n = 0; n < 4; n++) for (let x = cx - r + n * 3; x < cx + r - n * 3; x++) T.px(x, y0 + 2 + n * 3, at(Dp, x > cx + r - n * 3 - 4 ? 3.8 : 2.4)), T.px(x, y0 + 3 + n * 3, at(Dp, 1.6));
+  { const cx = 470, r = 13, top = y0 - 26;
+    // the corbel under it: a solid cone of four courses stepping in to a point on the wall, lit on its east side
+    for (let n = 0; n < 5; n++) { const hw = r - n * 3; for (let x = cx - hw; x < cx + hw; x++) for (let j = 0; j < 3; j++) T.px(x, y0 + 2 + n * 3 + j, at(Dp, j === 2 ? 1.4 : x > cx + hw - 4 ? 3.6 : x < cx - hw + 3 ? 1.8 : 2.6)); }
     for (let y = top; y < y0 + 2; y++) for (let x = cx - r; x < cx + r; x++) { const u = (x + 0.5 - cx) / r; T.px(x, y, at(Dp, (u < -0.4 ? 2.2 : u > 0.5 ? 3.9 : 3) + ((y0 - y) % 10 === 0 ? -0.8 : 0))); }
-    for (let y = top - 20; y < top; y++) { const hw = Math.round((r + 2) * (y - (top - 20)) / 20); for (let x = cx - hw; x < cx + hw; x++) T.px(x, y, at(Dp, x >= cx + Math.round(hw * 0.2) ? (x === cx + hw - 1 ? 4.7 : 3.6) : 2.2)); }
+    for (let y = top - 20; y < top; y++) { const hw = Math.max(1, Math.round((r + 2) * (y - (top - 20)) / 20)); for (let x = cx - hw; x < cx + hw; x++) T.px(x, y, at(Dp, x >= cx + Math.round(hw * 0.2) ? (x === cx + hw - 1 ? 4.7 : 3.6) : 2.2)); }
+    for (let j = 0; j < 4; j++) T.px(cx, top - 20 - j, at(Ir, j === 3 ? 3 : 2));
     for (let j = 0; j < 8; j++) T.px(cx + 3, top + 6 + j, at(Dp, 0)); }
-  // three braziers burning low behind the merlons, each a basket on its post
+  // three braziers burning behind the merlons, each a basket on its post: a white-hot core in the coals (it has to carry through the
+  // room's dimming of this layer), and the faces of the merlons either side that look toward it warmed
+  const LS = E.lampstone;
   for (const [bx, s] of [[64, 1], [262, 2], [432, 3]]) {
-    for (const dx of [-12, -11, 9, 10]) for (let j = 1; j < 6; j++) { const c = T.get(bx + dx, y0 - j); if (c >>> 24) T.px(bx + dx, y0 - j, at(Fl, 0)); }   // the merlons either side catch it
+    for (const [dx, dir] of [[-1, -1], [1, 1]]) for (let k = 2; k < 16; k++) { const x = bx + dir * k, c = T.get(x, y0 - 3), n = T.get(x + dir, y0 - 3);
+      if (!(c >>> 24) || (n >>> 24 && dir < 0)) continue; for (let j = 1; j < 8; j++) { if (T.get(x, y0 - j) >>> 24 && !(T.get(x - dir, y0 - j) >>> 24)) T.px(x, y0 - j, at(LS, k < 9 ? 4 : 3)); } }
     for (let y = y0 - 14; y < y0 - 2; y++) T.px(bx, y, at(Ir, 1.4)), T.px(bx + 1, y, at(Ir, 2.4));
     for (let j = 0; j < 5; j++) for (let i = -5 + j; i <= 5 - j + 1; i++) T.px(bx + i, y0 - 19 + j, at(Ir, j === 0 ? 3.4 : 1.6 + (i > 1 ? 0.8 : 0)));
-    for (let j = 0; j < 4 + (s & 1); j++) { const hw = Math.max(0, 3 - j); for (let i = -hw; i <= hw; i++) T.px(bx + i, y0 - 20 - j, at(Fl, j < 1 ? 0.6 : j < 3 ? 1.4 : 2.2)); } }
-  // arrow slits at uneven steps along the wall
-  for (const [x, y] of [[26, y0 + 46], [112, y0 + 58], [222, y0 + 44], [300, y0 + 62], [412, y0 + 50], [494, y0 + 40]]) for (let j = 0; j < 16; j++) { T.px(x, y + j, at(Dp, 0)); T.px(x + 1, y + j, at(Dp, 0.8)); }
+    for (let j = 0; j < 4 + (s & 1); j++) { const hw = Math.max(0, 3 - j); for (let i = -hw; i <= hw; i++) T.px(bx + i, y0 - 20 - j, at(Fl, j < 1 ? 2.4 : j < 3 ? 3 : 2.2)); }
+    for (let i = -1; i <= 1; i++) { T.px(bx + i, y0 - 21, Fl[5]); T.px(bx + i, y0 - 22, Fl[4]); } T.px(bx, y0 - 23, Fl[4]); }
+  // arrow slits in one row along the wall, at uneven steps
+  for (const x of [26, 112, 222, 300, 412, 494]) for (let j = 0; j < 16; j++) { T.px(x, y0 + 50 + j, at(Dp, 0)); T.px(x + 1, y0 + 50 + j, at(Dp, 0.8)); }
   haze(T, H - 40, H, { k: 1.4, seed: 12 }); foot(T, 6); return T; };
 
 // 12: the winch-house gable: a gable wall 150 wide with the great round-headed drum window (52 wide, 70 tall) lit warm, the drum's spokes in it; a doorway 68 tall under it

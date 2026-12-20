@@ -48,6 +48,22 @@ export function skyline(g,r,w,h,cx,cy) {
   const x = Math.round(((r.mapX || 0)*640 + cx)*.275), y = h-284+Math.round((r.h*16-h-cy)*.275);
   for(let a = -((x%1024+1024)%1024); a<w; a+=1024) g.drawImage(p.im,0,0,1024,256,a,y,1024,256);
 }
+// The row of the view that the skyline drawn behind an open room stands under (all but an eighth of its width keeps below
+// it), or Infinity where there is none: a designed room hangs its moon over it (src/areakit.js drawKitSky). It follows
+// skyline()'s plain case, the one the city's districts take.
+const roofs = new WeakMap();
+export function skylineRoof(r,h,cy) {
+  const c = commissions[r.theme], p = plates.get(r.theme);
+  if (!c || c[10] || c[9] || !open(r) || !p?.done || !p.im) return Infinity;
+  let t = roofs.get(p.im);
+  if (t === undefined) {
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const g = cv.getContext('2d'); g.drawImage(p.im,0,0,1024,256,0,0,1024,256);
+    let d; try { d = g.getImageData(0,0,1024,256).data; } catch (e) { d = null; }
+    const top = []; for (let x = 0; d && x < 1024; x++) { let y = 0; while (y < 256 && !d[(y*1024 + x)*4 + 3]) y++; top.push(y); }
+    t = d ? top.sort((a,b) => a-b)[128] : 0; roofs.set(p.im, t);
+  }
+  return h-284+Math.round((r.h*16-h-cy)*.275) + t;
+}
 // Hide small wall decorations that otherwise land on a mural or drape.
 export function overlaps(r,x,y) {
   if (!commissions[r.theme] || open(r) || r.inner ) return false;

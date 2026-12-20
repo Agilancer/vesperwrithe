@@ -9,7 +9,7 @@ import { kit } from '../areakit.js';
 const RUNG = 'cmp_scaffold_plank', STONE = ['#a8a698', '#74746c', '#4a4c4e', '#2a2c32', '#16171c'];
 const RAIL = ['#16171c', '#6a5238', '#a08860', '#6a5238', '#3c3024', '#16171c'], CHAIN = ['#2a2c32', '#a8a698', '#2a2c32'];
 const M = (K, floor = 'cm_counting_planks', ceil = 'cm_counting_beams', fill = 'cm_drafted_marked') => K.skin(fill, floor, ceil, 2, 0.26).fog('#0c0d12').tone(0.72, STONE, true);
-const night = (K) => K.par('par_far_square', 0.16, 56, { ground: '#0c0d12' });
+const night = (K) => K.par('par_far_square', 0.16, 16, { ground: '#0c0d12' });
 const open = (r, K, f) => { shellOf(r); f(); cutLinks(r); };
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });

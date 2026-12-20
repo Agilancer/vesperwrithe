@@ -1,8 +1,5 @@
 // Barbican parallax, part A: far curtain walls, tower rows, the gatehouse across the yard, roofline, raised grids, machicolated parapet, pennant row.
-import { Tx, W, sky, moon, stars, cloudBand, farWall, farMerlons, slab, farSlit, drum, farPennant, pane, mist, foot, slitRows, tn, fb, St, Dp, Ir, Wd, Ea, Gd, Cp, Sk, Cl, at, lit, hash, corbels, string, farColor, haze, farDrum, ragMerlons } from './_parallax_kit.mjs';
-// turn a wrapping strip round by dx px: the same picture, its wrap off the edge of a building (the seam check reads a
-// building's edge at x 0 as a seam)
-const rolled = (f, dx) => () => { const T = f(), W0 = T.w, d = T.d.slice(); for (let y = 0; y < T.h; y++) for (let x = 0; x < W0; x++) T.d[y * W0 + x] = d[y * W0 + (((x - dx) % W0) + W0) % W0]; return T; };
+import { Tx, W, sky, moon, stars, cloudBand, farWall, farMerlons, slab, farSlit, drum, farPennant, pane, mist, foot, slitRows, tn, fb, St, Dp, Ir, Wd, Ea, Gd, Cp, Sk, Cl, at, lit, hash, corbels, string, farColor, haze, farDrum, ragMerlons, rolled } from './_parallax_kit.mjs';
 const dusk = (T, H, o = {}) => { sky(T, H, { top: o.top ?? 0.8, bot: o.bot ?? 6.0, pow: o.pow ?? 1.0, y1: o.y1 ?? H * 0.6 }); if (o.cloud) cloudBand(T, o.cloud, 22, { seed: o.cs ?? 3, base: 2 }); };
 // the walk-gutter line under the merlons and a lit string course
 const walkLine = (T, y, R = Dp, b = 3.6) => { for (let x = 0; x < W; x++) { T.px(x, y, at(R, b + 1.3)); T.px(x, y + 1, at(R, b + 0.4)); T.px(x, y + 2, at(R, b - 1.4)); } };
@@ -22,27 +19,35 @@ export const squareTowers = () => { const H = 224, T = new Tx(H); dusk(T, H, { c
   [20, 191, 362].forEach((x, i) => { slab(T, x, x + 48, H - 172, H, { R: Dp, base: 3.0, slits: [[x + 14, H - 128, 22], [x + 34, H - 128, 22], [x + 24, H - 74, 22]] }); if (i === 1) pane(T, x + 18, H - 158, 6, 10, { t: 2.8 }); farPennant(T, x + 36, H - 172 - 38, 12, 6, { ph: i }); });
   mist(T, y0 - 8, y0 + 26, { k: 1.6 }); mist(T, H - 34, H, { k: 1.2 }); foot(T, 6); return T; };
 
-// 3: the twelve-sided wall's drum towers marching off behind the yard, against the room's own night (no sky in the strip): five drums of
-// different girth and height at irregular steps, two under cones of slate, one broken off; the curtain between them with merlons gone here
-// and there; the roofs of the city and a church tower's spire showing over it. Flat value bands, the moon on their east faces, no dither.
-export const drumMarch = () => { const H = 224, T = new Tx(H), yW = H - 86;
-  // the city behind the wall: roofs and a spire, a touch nearer the sky's tone than the wall
-  const roof = (x0, x1, peak, foot, lt = 0.55) => { const mid = (x0 + x1) / 2; for (let y = peak; y < foot; y++) { const q = (y - peak) / (foot - peak), hw = (x1 - x0) / 2 * q; for (let x = Math.round(mid - hw); x < Math.round(mid + hw); x++) { const e = x >= Math.round(mid + hw) - 1; T.px(x, y, at(Dp, e ? 4.6 : x > mid - hw * (1 - lt) * 2 + hw ? 3.9 : 3.3)); } } for (let y = foot; y < yW + 4; y++) for (let x = Math.round(mid - (x1 - x0) / 2) + 3; x < Math.round(mid + (x1 - x0) / 2) - 3; x++) T.px(x, y, at(Dp, x > mid + (x1 - x0) / 2 - 7 ? 3.9 : 3.3)); };
-  roof(150, 206, 98, 124); roof(268, 300, 112, 128); roof(462, 506, 104, 126);
-  { const x0 = 360, x1 = 378; for (let y = 70; y < yW + 4; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(Dp, x === x1 - 1 ? 4.6 : x > x1 - 6 ? 3.9 : 3.3)); for (let j = 0; j < 4; j++) for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, 70 + j, at(Dp, j === 0 ? 4.4 : 3.6));
-    for (let y = 30; y < 70; y++) { const hw = Math.round((y - 30) / 40 * 10); for (let x = 369 - hw; x < 369 + hw; x++) T.px(x, y, at(Dp, x >= 369 ? (x === 369 + hw - 1 ? 4.6 : 3.9) : 3.2)); } for (let j = 0; j < 5; j++) T.px(369, 25 + j, at(Ir, 2.4));
-    for (let j = 0; j < 9; j++) { T.px(367, 86 + j, at(Dp, 0)); T.px(368, 86 + j, at(Dp, 1)); T.px(372, 86 + j, at(Dp, 0)); T.px(373, 86 + j, at(Dp, 1)); } }
-  // the curtain, coursed, its top lit, a string course under the walk, merlons with gaps
-  farWall(T, 0, W, yW, H, { R: Dp, base: 3.1, seed: 6, ch: 12, bw: 26, line: 0.7, vary: 0.5 });
-  for (let x = 0; x < W; x++) { T.px(x, yW + 5, at(Dp, 4.1)); T.px(x, yW + 6, at(Dp, 2)); }
-  ragMerlons(T, 2, W - 8, yW, { b: 3.3, seed: 61, loss: 0.14 });
-  // the drums, each its own: girth, height, crown, slits
-  farDrum(T, 34, 22, 70, H, { b: 3, cap: 'cone', rh: 26, seed: 2, slits: [[-9, 98, 9], [6, 124, 9]] });
-  farDrum(T, 128, 17, 98, H, { b: 2.9, cap: 'crenel', seed: 3, slits: [[-4, 116, 8]] });
-  farDrum(T, 228, 27, 58, H, { b: 3.1, cap: 'crenel', seed: 4, pane: [6, 84], slits: [[-13, 102, 9], [9, 130, 9], [-3, 150, 8]] });
-  farDrum(T, 322, 15, 108, H, { b: 2.8, cap: 'broken', seed: 5, slits: [[-2, 126, 8]] });
-  farDrum(T, 422, 24, 76, H, { b: 3, cap: 'cone', rh: 34, seed: 6, slits: [[-7, 104, 9], [8, 132, 8]] });
-  haze(T, H - 44, H, { k: 1.6, seed: 9 }); foot(T, 6); return T; };
+// 3: the twelve-sided wall's drum towers marching off behind the yard, against the room's own night (no sky in the strip). Far, so flat
+// and a step nearer the sky's value than the yard's inner wall: a lone great drum under a cone, the gate's two drums close either side
+// of their gatehouse, a lesser drum pushed back behind the curtain, and one broken off in blocks; over the curtain the city's roofs
+// (ridges, gable ends, chimneys) and a church's spire. The moon on east faces, no dither.
+export const drumMarch = () => { const H = 224, T = new Tx(H), yW = H - 86, B0 = 3.6;
+  // the city behind the wall: houses side-on (a ridge, a chimney) or gable-on (a window in the gable), one value under the curtain's top
+  const house = (x0, x1, eave, rise, gable, chim) => { const mid = (x0 + x1) / 2;
+    if (gable) { for (let y = eave - rise; y < yW + 2; y++) { const hw = y < eave ? (y - (eave - rise)) / rise * (x1 - x0) / 2 : (x1 - x0) / 2; for (let x = Math.round(mid - hw); x < Math.round(mid + hw); x++) T.px(x, y, at(Dp, (y < eave && x >= Math.round(mid + hw) - 1) ? 4.5 : x > mid ? B0 - 0.2 : B0 - 0.6)); }
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) T.px(Math.round(mid) - 1 + i, eave - Math.round(rise * 0.45) + j, at(Dp, 1.2)); }
+    else { for (let y = eave - rise; y < yW + 2; y++) { const inset = y < eave ? Math.round((eave - y) * 0.7) : 0; for (let x = x0 + inset; x < x1 - inset; x++) T.px(x, y, at(Dp, y === eave - rise ? 4.5 : y < eave ? (x >= x1 - inset - 1 ? 4.3 : B0 - 0.5) : B0 - 0.3)); } }
+    if (chim) { const cx = Math.round(x0 + (x1 - x0) * chim); for (let y = eave - rise - 9; y < eave - rise + 3; y++) for (let k = 0; k < 5; k++) T.px(cx + k, y, at(Dp, k === 4 ? 4.4 : B0 - 0.4)); for (let k = -1; k < 6; k++) T.px(cx + k, eave - rise - 10, at(Dp, 4.4)); } };
+  house(98, 146, 118, 16, false, 0.7); house(150, 172, 120, 14, true, 0); house(290, 334, 116, 14, false, 0.25); house(396, 428, 118, 18, true, 0); house(470, 512, 120, 12, false, 0.55);
+  { const x0 = 336, x1 = 352; for (let y = 64; y < yW + 2; y++) for (let x = x0; x < x1; x++) T.px(x, y, at(Dp, x === x1 - 1 ? 4.6 : x > x1 - 5 ? B0 : B0 - 0.5)); for (let j = 0; j < 3; j++) for (let x = x0 - 1; x < x1 + 1; x++) T.px(x, 64 + j, at(Dp, j === 0 ? 4.4 : B0 - 0.2));
+    for (let y = 30; y < 64; y++) { const hw = Math.max(1, Math.round((y - 30) / 34 * 9)); for (let x = 344 - hw; x < 344 + hw; x++) T.px(x, y, at(Dp, x >= 344 ? (x === 344 + hw - 1 ? 4.6 : B0) : B0 - 0.6)); }
+    for (let j = 0; j < 5; j++) T.px(344, 30 - j, at(Ir, 2.4)); T.px(343, 27, at(Ir, 2.4)); T.px(345, 27, at(Ir, 2.4));
+    for (let j = 0; j < 8; j++) { T.px(341, 78 + j, at(Dp, 1.4)); T.px(346, 78 + j, at(Dp, 1.4)); } }
+  // the curtain, its walk and merlons
+  farWall(T, 0, W, yW, H, { R: Dp, base: B0 - 0.2, seed: 6, ch: 14, bw: 30, line: 0.5, vary: 0.4 });
+  for (let x = 0; x < W; x++) { T.px(x, yW + 5, at(Dp, B0 + 0.6)); T.px(x, yW + 6, at(Dp, B0 - 1.4)); }
+  ragMerlons(T, 0, W, yW, { b: B0, seed: 61, loss: 0.14 });
+  // the pushed-back drum first (it stands behind the curtain's line), then the near ones
+  farDrum(T, 372, 13, 92, yW + 8, { b: B0 + 0.4, cap: 'cone', rh: 22, seed: 7 });
+  farDrum(T, 58, 27, 62, H, { b: B0 - 0.3, cap: 'cone', rh: 34, seed: 2, slits: [[-10, 96, 9], [7, 126, 9]] });
+  { const x0 = 212, x1 = 238, top = 102; farWall(T, x0, x1, top, H, { R: Dp, base: B0 - 0.4, seed: 12, ch: 14, bw: 26 }); for (let x = x0 - 2; x < x1 + 2; x++) for (let j = 0; j < 4; j++) T.px(x, top + j, at(Dp, j === 0 ? B0 + 1 : j === 3 ? B0 - 2 : B0 - 0.2));
+    for (let y = H - 40; y < H; y++) for (let x = x0 + 5; x < x1 - 5; x++) { const r = (x1 - x0 - 10) / 2, cx = (x0 + x1) / 2, top2 = H - 40 + r; if (y >= top2 || Math.hypot(x + 0.5 - cx, y + 0.5 - top2) <= r) T.px(x, y, at(Dp, 0.6)); } }
+  farDrum(T, 196, 21, 80, H, { b: B0 - 0.3, cap: 'crenel', seed: 3, slits: [[-7, 106, 9]] });
+  farDrum(T, 254, 21, 84, H, { b: B0 - 0.3, cap: 'crenel', seed: 4, pane: [4, 104], slits: [[-9, 132, 8]] });
+  farDrum(T, 448, 17, 104, H, { b: B0 - 0.4, cap: 'broken', seed: 5, slits: [[-2, 126, 8]] });
+  haze(T, H - 44, H, { k: 1.4, seed: 9 }); foot(T, 6); return T; };
 
 // 4: the gatehouse across the yard: twin slab towers with twin lit slits at their heads, a passage mouth 68 wide x 82 tall under a flat head, wall running off both sides
 export const gatehouseFar = () => { const H = 248, T = new Tx(H); dusk(T, H, { cloud: 54, cs: 2 }); const y0 = H - 96, cx = 256;

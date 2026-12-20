@@ -27,23 +27,22 @@ export const clockTower = S(256, { cloud: 78, cs: 15, stars: 44, moon: [90, 40, 
   ashlar(T, cx - hw - 3, yb - 244, cx + hw + 3, yb - 232, { ref: yb, t: 3.5, d: 1.9, seed: 7 }); parapet(T, cx - hw - 3, cx + hw + 3, yb - 232, 8, { ref: yb, d: 1.9, fin: [cx - hw, cx + hw] }); for (let y = yb - 226; y < yb - 206; y++) for (let x = cx - 8; x < cx + 8; x++) T.px(x, y, at(Gd, -0.5 + (1 - Math.abs((y - (yb - 216)) / 10)) * 0.5)); louvres(T, cx - 22, yb - 226, cx - 14, yb - 206);
   haze(T, yb - 210, yb - 150, { k: 1.2 }); foot(T, 8); });
 
-// 22: the stall fringe: counter stalls of different widths along the foot of a dark wall, posts 7 wide to 106, awning valances ending at 92
-// in dull dyes, counters at 36, goods as dark shapes; crow-stepped gables of different widths over the wall, and a low roofline beyond, all
-// against the room's own night (no sky in the strip)
+// 22: the stall fringe: counter stalls of different widths standing out in the square, posts 7 wide to 106, awning valances ending at 92
+// in dull dyes, counters at 36, the goods on them in shapes (sacks tied at the neck, jars, lidded crates); nothing behind them but the far
+// side of the square (par_far_square) and the room's own night (no sky in the strip)
 export const stallFringe = N(208, (T, H) => { const yb = H;
-  // the roofline beyond: houses of uneven widths, gables and hips, dark, a lit edge on the east slope
-  { let x0 = 0; [44, 62, 38, 70, 52, 80, 46, 60, 60].forEach((w, i) => { const hh = 26 + Math.round(hash(i, 1, 17) * 26), base = yb - 90, gable = i % 3 !== 1, mid = x0 + w / 2;
-      for (let x = x0; x < x0 + w; x++) { const d = Math.abs(x + 0.5 - mid) / (w / 2), top = Math.round(base - hh + (gable ? d * 18 : Math.max(0, d - 0.6) * 40)); for (let y = top; y < base; y++) T.px(x, y, at(Dp, (x > mid && y < top + 2) ? 2.6 : 1.6)); }
-      if (i % 2 === 0) { const cx = Math.round(x0 + w * 0.3); for (let y = base - hh - 12; y < base - hh + 6; y++) for (let k = 0; k < 6; k++) T.px(cx + k, y, at(Dp, k === 5 ? 2.6 : 1.4)); }
-      x0 += w; }); }
-  wall(T, 0, W, yb - 112, yb, { ref: yb, quoins: false, d: 2.8, seed: 41 });
-  for (const [x0, x1, sh] of [[6, 52, 9], [96, 136, 7], [170, 236, 11], [262, 306, 8], [330, 390, 10], [424, 470, 8]]) crowGable(T, x0, x1, yb - 112, 2, { ref: yb, sh, d: 2.6 });
-  const dy = ['indigo', 'moss', 'linen', 'ochre', 'oxblood', 'moss', 'linen'];
-  [[0, 58], [66, 72], [146, 52], [206, 66], [282, 60], [350, 78], [436, 70]].forEach(([sx, w], b) => { const ex = sx + w;
+  // dull canvas out in the square: dyes striped with dun, or plain dun (no linen: it would outshine the street he walks on)
+  const dy = ['indigo', 'moss', 'dun', 'ochre', 'oxblood', 'moss', 'dun'];
+  for (let y = yb - 90; y < yb; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Dp, 0.5));   // the dark of the square between the stalls, under the valances
+  [[3, 58], [69, 72], [149, 52], [209, 66], [285, 60], [353, 78], [439, 70]].forEach(([sx, w], b) => { const ex = sx + w;   // (no awning runs off either end of the strip)
     for (let y = yb - 92; y < yb - 36; y++) for (let x = sx + 6; x < ex - 6; x++) T.px(x, y, at(Dp, 0.3 + (y - (yb - 92)) / 56 * 0.4)); post(T, sx, yb - 106, yb, 7, 1.2); post(T, ex - 7, yb - 106, yb, 7, 1.2); slab(T, sx + 2, yb - 36, ex - 2, yb - 32, 1.6, Wd);
     for (let y = yb - 32; y < yb; y++) for (let x = sx + 3; x < ex - 3; x++) T.px(x, y, at(Wd, 0.9 + ((x - sx) % 12 === 0 ? -0.4 : 0)));
-    const n = Math.max(2, Math.floor((w - 16) / 12)); for (let k = 0; k < n; k++) { const gx = sx + 10 + k * Math.floor((w - 18) / n), gh = 6 + (hash(b, k, 3) * 12 | 0), gw = 5 + (hash(b, k, 9) * 4 | 0); for (let y = yb - 36 - gh; y < yb - 36; y++) for (let x = gx; x < gx + gw; x++) T.px(x, y, at(Dp, 1.8 + (x > gx + gw - 3 ? 0.5 : 0))); }
-    awning(T, sx - 2, ex + 2, yb, { a: dy[b], b: 'linen', vb: 92, d: 16, noShadow: true }); tone(T, sx - 4, yb - 112, ex + 4, yb - 90, 1.3); });
+    const n = Math.max(2, Math.floor((w - 16) / 12)); for (let k = 0; k < n; k++) { const gx = sx + 10 + k * Math.floor((w - 18) / n), gh = 7 + (hash(b, k, 3) * 9 | 0), gw = 6 + (hash(b, k, 9) * 3 | 0), kind = (b + k) % 3, y1 = yb - 36;
+      for (let y = y1 - gh; y < y1; y++) { const j = y - (y1 - gh); let a = gx, e = gx + gw;
+        if (kind === 0) { if (j === 0) { a = gx + 2; e = gx + gw - 2; } else if (j === 1) { a = gx + 1; e = gx + gw - 1; } }   // a sack: round shoulders
+        else if (kind === 1) { if (j < 3) { a = gx + 2; e = gx + gw - 2; } if (j === 0) { a = gx + 1; e = gx + gw - 1; } }   // a jar: a lip and a neck
+        for (let x = a; x < e; x++) T.px(x, y, at(Dp, (kind === 2 && j === 0 ? 2.6 : 1.8) + (x >= e - 2 ? 0.5 : 0) - (kind === 2 && j === (gh >> 1) ? 0.8 : 0))); } }   // a crate: its lid lit, a slat between
+    awning(T, sx - 2, ex + 2, yb, { a: dy[b], b: dy[b] === 'ochre' ? 'oxblood' : 'dun', vb: 92, d: 16, noShadow: true }); });
   flatHaze(T, yb - 130, yb - 60, { k: 0.8 }); foot(T, 8); });
 
 // 23: limestone arcade piers with lamps: piers every 64 carrying round arches, a hooded lamp on an arm off every second pier (flame at 96..108, lowest edge 90), dim, a dark bay behind
@@ -66,7 +65,7 @@ export const C = [
   { k: 'par_hill_lane', title: 'A cobbled lane stepping up a hill between gables', paint: hillLane },
   { k: 'par_gated_lane', title: 'Two iron-gated lane mouths, dark, with dim lamps', paint: gatedLane },
   { k: 'par_clock_tower', title: 'A guild clock tower over stepped-gable halls', paint: clockTower },
-  { k: 'par_stall_fringe', title: 'A fringe of counter stalls with dull awnings along a dark wall', paint: stallFringe },
+  { k: 'par_stall_fringe', title: 'A fringe of counter stalls with dull awnings out in the square', paint: stallFringe },
   { k: 'par_pier_lamps', title: 'Limestone arcade piers with hooded lamps between', paint: pierLamps },
   { k: 'par_wet_slate', title: 'Drizzle over wet slate roofs', paint: wetSlate },
 ];

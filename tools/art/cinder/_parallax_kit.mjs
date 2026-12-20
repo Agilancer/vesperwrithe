@@ -7,6 +7,8 @@ export * from './_bgobj_kit.mjs';
 export { K };
 const { Cv, at, cl, hash, lit, Dp, Ea, Bk, Ir, St, Cd, Sk, Wd, Mi, Mo, Fl, Hl, Cp } = K;
 export const W = 512;
+// the wavering edge of a haze or mist step: two incommensurate waves periodic in the 512 wrap (no scallop row, no noise)
+export const hz = (x, sd) => 0.16 * Math.sin((x / W) * Math.PI * 6 + sd) + 0.12 * Math.sin((x / W) * Math.PI * 14 + 2.1 * sd);
 export const Tx = (h) => new Cv(W, h, true);
 
 // periodic value noise over the 512 wrap (scale must divide 512)
@@ -15,7 +17,7 @@ export const fb = (x, seed = 0, y = 0) => pn(x, 128, seed, y) * 0.5 + pn(x, 32, 
 
 // ---- sky ------------------------------------------------------------------------------------------------------------------------------------------------------
 export function sky(T, H, o = {}) { const t0 = o.top ?? 1.0, t1 = o.bot ?? 4.2, y1 = o.y1 ?? H * 0.8;
-  for (let y = 0; y < H; y++) { const q = Math.min(1, y / y1), v = t0 + (t1 - t0) * Math.pow(q, o.pow ?? 1), k = Math.floor(v), fr = v - k; const L = [16, 32][(y >> 1) & 1]; for (let x = 0; x < W; x++) { const up = fr > 0.6 && (y & 1) === 0 && hash(Math.floor((((x + (y * 29) % L) % W) + W) % W / L), y, 31) < (fr - 0.6) / 0.4 * 0.9; T.px(x, y, at(Sk, k + (up ? 1 : 0))); } }   // flat bands, level wisps (no checker)
+  for (let y = 0; y < H; y++) { const Y = y - (y & 1), q = Math.min(1, Y / y1), v = t0 + (t1 - t0) * Math.pow(q, o.pow ?? 1), k = Math.floor(v), fr = v - k; for (let x = 0; x < W; x++) { const up = fr > 0.5 + 0.36 * Math.sin((x / W) * Math.PI * 4 + k * 1.7) * Math.sin((x / W) * Math.PI * 2 + k * 0.6); T.px(x, y, at(Sk, k + (up ? 1 : 0))); } }   // flat bands, level wisps (no checker)
   if (o.smoke) for (const [y, th, sd] of o.smoke) smokeBand(T, y, th, { seed: sd }); if (o.moon) moon(T, o.moon[0], o.moon[1], o.moon[2] ?? 9); if (o.stars) stars(T, 2, o.stars, 26, o.ss ?? 2); }
 export function moon(T, cx, cy, r) { const halo = r * 2.3;
   for (let y = Math.floor(cy - halo); y <= cy + halo; y++) for (let x = Math.floor(cx - halo); x <= cx + halo; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), c = T.get(x, y); if (!(c >>> 24)) continue; if (d > r && d < halo) { const q = 1 - (d - r) / (halo - r), k = q > 0.72 ? 2 : q > 0.38 ? 1 : 0;   /* the halo in two flat rings */ if (k > 0) T.px(x, y, lit(c, k)); } }
@@ -25,7 +27,7 @@ export function stars(T, y0, y1, n, seed = 1) { for (let i = 0; i < n; i++) { co
 export function smokeBand(T, y, thick, o = {}) { const sd = o.seed ?? 3, R = o.R ?? Cd, b = o.base ?? 1;
   for (let x = 0; x < W; x++) { const h = Math.round(thick * (0.25 + 0.75 * fb(x, sd))), top = y - h; for (let yy = top; yy < y; yy++) { const t = (yy - top) / Math.max(1, h), lt = b + (1 - t) * 1.3 - t * 0.2 + (pn(x, 16, sd + 1) - 0.5) * 0.8; if (!o.alpha && !(T.get(x, yy) >>> 24)) continue; T.px(x, yy, at(R, Math.floor(lt + 0.5))); } } }
 // lift what lies under a band by a dithered step (mist, value not blur)
-export function haze(T, y0, y1, o = {}) { const k = o.k ?? 1.2; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.6 + fb(x, o.seed ?? 4, y >> 3) * 0.8), f = v - Math.floor(v), L = [16, 32][(y >> 1) & 1], s = Math.floor(v) + (f > 0.55 && (y & 1) === 0 && hash(Math.floor((((x + (y * 23) % L) % W) + W) % W / L), y, o.seed ?? 4) < (f - 0.55) / 0.45 * 0.9 ? 1 : 0); if (s > 0) T.px(x, y, lit(c, s)); } } }   // whole steps, level wisps (no checker)
+export function haze(T, y0, y1, o = {}) { const k = o.k ?? 1.2; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs(((y - (y & 1)) - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const s = Math.floor(q * k + 0.3 + hz(x, (o.seed ?? 4) * 1.3)); if (s > 0) T.px(x, y, lit(c, s)); } } }   // whole steps, level wisps (no checker)
 
 // ---- depth: fog a painted layer toward a smoke tone, snapping to the master ramps ------------------------------------------------------------------------------------
 const SET = []; for (const R of [Dp, Ir, St, Cd, Sk]) for (const c of R) SET.push([c, c & 255, (c >> 8) & 255, (c >> 16) & 255]);

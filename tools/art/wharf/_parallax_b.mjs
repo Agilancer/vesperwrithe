@@ -59,7 +59,7 @@ export const riverWall = strip(192, { top: 1.0, bot: 4.2, y1: 70, moon: [140, 22
     for (const [a, b2] of [[40, 214], [470, 376]]) K.rope(B, a, top - 6, b2, yW - 10, 12, { w: 2 }); } },
   { water: { y: 150, depth: 30, seed: 8 } },
   { t: 0.1, rim: false, fn: (B, H) => { const yW = 150;
-    for (let x = 196; x < 400; x++) { const q = (x - 196) / 204, yt = yW + 4 + Math.round(18 * Math.pow(Math.abs(q - 0.5) * 2, 3)); for (let y = yt; y < H - 2; y++) { if (y > yt + 2 || ((y & 1) === 0 && K.hash(Math.floor(x / 16), y, 44) < 0.55)) B.px(x, y, Wt[0]);   /* flat, its top in level dashes */ } }
+    for (let x = 196; x < 400; x++) { const q = (x - 196) / 204, yt = yW + 4 + Math.round(18 * Math.pow(Math.abs(q - 0.5) * 2, 3)); for (let y = yt; y < H - 2; y++) { B.px(x, y, Wt[0]);   /* flat */ } }
     for (let x = 200; x < 396; x++) { B.px(x, yW - 1, at(Wd, 1.5)); B.px(x, yW, at(Bk, 1.4)); }
     for (let x = 232; x < 300; x++) for (let y = yW - 16; y < yW; y++) B.px(x, y, at(Bk, 1.4 + (y === yW - 16 ? 1.4 : 0) + (x > 296 ? 0.6 : 0) + (((x - 232) % 9) === 0 ? -0.8 : 0))); K.window(B, 264, yW - 13, 12, 9, {});
     for (let x = 322; x < 364; x++) for (let y = yW - 6; y < yW; y++) B.px(x, y, at(Wd, 1.6 + (y === yW - 6 ? 1.2 : 0))); K.spar(B, 214, yW, 196, yW - 62, 5, 3, { R: Rb, b: 1.5 }); K.spar(B, 196, yW - 50, 226, yW - 54, 2, 2, { R: Rb });
