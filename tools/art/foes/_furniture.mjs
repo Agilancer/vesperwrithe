@@ -167,7 +167,7 @@ export function lectern(p) {
   // the book: open across the wings behind the head, its two leaves bowed up off the boards, the script on them, its
   // marker hanging; spread wings tilt it and the leaves lift
   F.part((L) => {
-    const c = add(body, [-7.4, -10 - wg * 5]), lean = -wg * 0.12;
+    const c = add(body, [-6.4, -7.6 - wg * 3]), lean = -wg * 0.12;   // over the release point of the pages (-2, -52)
     const P2 = (q) => X(add(c, [q[0], q[1] + q[0] * lean]));
     face(L, [[-9.4, 0.4], [9.4, 0.4], [9.4, 2], [-9.4, 2]].map(P2), FD.hood, 2, { hi: 3, lo: 1 });
     for (const sg of [-1, 1]) {

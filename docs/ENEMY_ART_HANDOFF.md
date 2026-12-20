@@ -1198,8 +1198,8 @@ and root motion are unchanged. None of the ten turned out already good, so the r
   orb, the eagle, the bob) is modelled. The folio is blue morocco on boards with a gilt fillet, a lozenge and brass
   corners, its far board showing a marbled endpaper, the leaves cream with gilt edges, a red marker; spread flat open
   (the snap's tell) its facing pages show script and an inked eye. The lectern is a cast brass eagle on an orb over a
-  turned column (knop, shaft, collar, urn) and a stepped base on lion's paws, the open book across its wings, a gold
-  hooked beak under a heavy brow. The clock is figured mahogany turned a little toward him (its shadowed side to the
+  turned column (knop, shaft, collar, urn) and a stepped base on lion's paws, the open book across its wings (set over
+  the point the game lets the pages fly from, -2, -52), a gold hooked beak under a heavy brow. The clock is figured mahogany turned a little toward him (its shadowed side to the
   left): plinth on bracket feet with a fielded panel, the trunk door glazed over the bob, a hood with brass-capped
   columns, a swan-neck pediment and finial, the dial in a brass bezel with a moon in the arch and the hands set at ten
   to two as brows over two red eyes; open, the pendulum comes out as a crescent blade. The armoire has a moulded
@@ -1238,6 +1238,9 @@ What this pass learned:
   mark on its flank.
 - Flat furniture wants faces, not domes: `model()` on a door gives a pillow. `face()` in `_furniture.mjs` lays a face in
   one tone with lit and shadowed edges by neighbour test, which survives the tilt of a hop.
+- Check every missile's release point (`fire` and `at`, an event's `pt`, or the shot's spawn in `src/foes/<family>.js`)
+  against the new drawing: the gazing ooze's eye and the lectern's book had to move to where the game lets the bolt and
+  the pages go.
 - `foe_sheets.mjs` reads every kind's `idle` clip; the spider has none (`hang`, `idleG`), so its sheets were made with a
   copy that falls back to the first clip.
 
@@ -1246,7 +1249,7 @@ node tools/check_enemy_art.mjs c005438 spider mold folio lectern caseclock armoi
 ```
 
 The check covers 10 kinds, 69 clips, 263 timeline entries and 2082 unchanged frame keys; the six atlases stay under
-2048 px (insects 1023 x 357, slimes 1024 x 297, mimics 1022 x 438, constructs 2046 x 463, bones 2044 x 570, heads 1018 x
+2048 px (insects 1023 x 357, slimes 1024 x 297, mimics 1022 x 436, constructs 2046 x 463, bones 2044 x 570, heads 1018 x
 248). `check_enemy_techniques` reports 158 fighters and 474 sequences; `check_foe_nav` on the walking kinds of the set
 (mold, coil, bonehound, eyeooze: the spider hangs from the ceiling and the furniture is skipped as mimics) reports the
 same single failure as the base (mold plat). Live shots in undercroft_q, undercroft_r, stacks_1t, chapel_1b, stacks_24,
