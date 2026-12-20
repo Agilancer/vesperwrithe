@@ -142,7 +142,7 @@ const patterns={
  ossuary:['Finger cage','Knucklebones','Bone vault','ranged',null,bone,
   a=>{a.lob(-50,0,'skip');a.lob(50,22,'skip')},
   a=>{a.side(-1,22,4.5,0,'return');a.drop(40,24,4)},.8],
- ramparts:['Wing screen','Gale shear','Raking downdraft','air','inhale',jade,
+ ramparts:['Wing screen','Gale shear','Raking downdraft','air',null,jade,
   a=>{a.aim(-.26,4,0,'swing');a.aim(.26,4,9,'swing')},
   a=>{a.drop(-90,0,5);a.drop(0,13,5);a.drop(90,26,5)}],
  // The Leviathan shuts its iron jaw under the water while it cruises with time to spare (it has no clips: no pose). The
