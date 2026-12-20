@@ -144,7 +144,7 @@ const ROOM = {
   aqueduct_31(r, K) {
     A(K, 'channel_flags_trough', 'timber_beam_deck', 'channel_brick_stretcher'); K.air(1, 2, 78, 22);
     K.up(30, 22, 3, 22).solid(33, 20, 46, 22).down(47, 20, 3, 22); wade(r, 52, 72, 22); trap(r, 57);
-    hatchUp(r, K, 17, 23, 3, 29, { keep: [[1, 17, 4, 22]] });
+    hatchUp(r, K, 17, 23, 3, 29, { keep: [[1, 17, 4, 22]], flights: [3] });
     K.wall('channel_brick_stretcher', 0, 0, 79, 24, 0.7).band('sluice_wall', 1, 78, 23, { dim: 0.45 });
     K.prop('large/great_sluice', 40, 20).prop('hand_windlass', 26, 23).prop('sandbag_stack', 6, 23).prop('valve_wheel_wall', 52, 16).prop('plank_stack', 74, 23).prop('extras/rust_streak', 64, 14).prop('extras/tide_band', 66, 18)
       .hang('pulley_block', 40, 2).hang('hurricane_lamp', 64, 2);
@@ -156,8 +156,8 @@ const ROOM = {
   // tower stair, the wayring and the way up from the cistern's bridge are in the east pound. Lampreys west, an angler east.
   aqueduct_3a(r, K) {
     A(K, 'slime_setts', 'lime_stalactite_crust', 'barnacle_stone'); K.air(1, 2, 78, 22);
-    pool(r, 26, 19, 53, 22); K.solid(25, 19, 25, 22).solid(54, 19, 54, 22).solid(38, 2, 41, 18);
-    hatchUp(r, K, 17, 23, 2, 24, { keep: [[1, 17, 4, 22]] }); hatchUp(r, K, 57, 23, 55, 77, { keep: [[74, 17, 78, 22], [64, 19, 69, 22]] }); trap(r, 64, 'hung_grating');
+    pool(r, 26, 19, 53, 22); K.solid(25, 19, 25, 22).solid(54, 19, 54, 22).solid(38, 2, 41, 18).up(21, 22, 4, 22).down(55, 19, 4, 22);   // the pounds, a ramp up each kerb
+    hatchUp(r, K, 17, 23, 2, 20, { keep: [[1, 17, 4, 22]], flights: [3] }); hatchUp(r, K, 57, 23, 59, 77, { keep: [[74, 17, 78, 22], [64, 19, 69, 22]] }); trap(r, 64, 'hung_grating');
     K.wall('barnacle_stone', 0, 0, 79, 24, 0.7).band('lock_chamber', 1, 78, 23, { dim: 0.45 });
     K.prop('bgobj/lock_gates', 40, 23, { dim: 0.2 }).prop('sluice_board', 39.5, 18, { layer: 'mid' }).prop('sluice_board', 39.5, 13, { layer: 'mid' }).prop('sluice_board', 39.5, 8, { layer: 'mid' })
       .prop('gauge_staff', 25, 19).prop('mooring_stub', 22, 23).prop('coiled_rope', 58, 23).prop('tide_scale_board', 54, 15).prop('extras/foam_edge', 32, 19).prop('extras/foam_edge', 47, 19).prop('cleat_rail', 10, 15)
@@ -180,7 +180,7 @@ const ROOM = {
     K.solid(97, 25, 100, 47).solid(101, 40, 118, 47).solid(113, 23, 118, 24);
     stair(r, 40, 23, 101, 112, (c, d) => d > 0 && c === 113, { flights: [2, 3] });
     K.plat(101, 112, 23, 'trestle_bridge');
-    hatchUp(r, K, 17, 23, 2, 44, { keep: [[1, 17, 4, 22]] }); hatchUp(r, K, 104, 23, 92, 117, { keep: [[114, 17, 118, 22]] });
+    hatchUp(r, K, 17, 23, 2, 44, { keep: [[1, 17, 4, 22]], flights: [3] }); hatchUp(r, K, 104, 23, 92, 117, { keep: [[114, 17, 118, 22]] });
     hung(K, 30, 36, 15, 'lantern_beam');
     K.wall('segmental_ripple', 0, 0, 119, 24, 0.7).wall('tufa_pitted', 0, 25, 119, 49, 0.7).band('double_arcade', 1, 118, 23, { dim: 0.45 }).band('cistern_hall', 1, 118, 48, { dim: 0.48 });
     for (const x of [12, 36, 60, 85]) K.prop('extras/col_drowned', x, 48, { dim: 0.2 });
@@ -269,7 +269,7 @@ const ROOM = {
   aqueduct_36(r, K) {
     A(K, 'stepping_stones', 'root_pierced_vault', 'opus_incertum_lime'); K.air(1, 2, 38, 22).solid(30, 2, 38, 8);
     wade(r, 4, 36, 22); trap(r, 10, 'trap_lid');
-    hatchUp(r, K, 17, 23, 16, 34, { keep: [[1, 17, 4, 22]] });
+    hatchUp(r, K, 17, 23, 16, 34, { keep: [[1, 17, 4, 22]], flights: [3] });
     K.wall('reed_mats', 0, 0, 39, 24, 0.72).band('reed_cut', 1, 38, 23, { dim: 0.45 });
     K.prop('large/eel_weir', 27, 23).prop('bulrush_stand', 35, 23).prop('fishing_creel', 6, 23).prop('net_on_pegs', 6, 16).prop('extras/glow_weed', 30, 23).prop('reed_blades_front', 24, 23)
       .hang('net_hang', 10, 2);
@@ -295,14 +295,14 @@ const ROOM = {
   // A lure angler in the race, alone.
   aqueduct_38(r, K) {
     A(K, 'planks_half_sunk', 'timber_beam_deck', 'channel_brick_stretcher'); K.air(1, 2, 38, 47).solid(1, 23, 24, 24);
-    hatchUp(r, K, 17, 23, 2, 24);
+    hatchUp(r, K, 17, 23, 2, 24, { flights: [3] });
     stair(r, 48, 23, 22, 38, (c, d) => d < 0 && c === 24, { flights: [2, 3] });
     wade(r, 1, 26, 47); trap(r, 28);
     K.wall('channel_brick_stretcher', 0, 0, 39, 49, 0.72).band('mill_race', 1, 38, 23, { dim: 0.45 }).band('tunnel_mouth', 1, 38, 48, { dim: 0.45 });
     K.prop('bgobj/waterwheel', 14, 48, { dim: 0.2 }).prop('bgobj/millrace_chute', 12, 23, { dim: 0.25 }).prop('plank_stack', 6, 23).prop('mallet_and_wedges', 20, 23).prop('extras/plank_edge', 12, 25)
       .hang('dangling_weed', 10, 25);
     K.candles(23, 4); K.candles(48, 36);
-    K.foe('angler', 14, 48);
+    K.foe('angler', 14, 48).foe('gillwretch', 6, 23);
   },
   // The Drowned Culvert: the bottom of the wing. A barrel culvert whose middle has sunk, the vault dipped into the water
   // there: its east end (down from the mill race, a chest for the trouble) and its west end (down from the eel weir, the
