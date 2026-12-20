@@ -106,9 +106,13 @@ const patterns={
  armoury:['Locked shields','Spear hedge','Scissor blades','front',null,iron,
   a=>{a.rise(0,0,5);a.rise(75,14,5)},
   a=>{a.side(1,57,4.6);a.side(-1,14,4.6,22)},.8],
- mirrors:['Silver backing','False reflection','Glass echo','ranged','cast',violet,
+ // The Reflection sets its feet (`land`: no tell and no opening of its own uses it) only while it mirrors him at rest
+ // and he stands off a sword's length, never while it gives a blow back or a shard or an echo of its own flies, nor soon
+ // after it was caught (src/bosses/mirrors.js). The answer weighs .55 of its blow: 40 at the gallery, 13 through the 27 a
+ // hero there wears.
+ mirrors:['Silver backing','False reflection','Glass echo','ranged','land',violet,
   a=>a.side(a.sign,33,4.5,0,'return'),
-  a=>{a.aim(0,4.1);a.side(a.sign,54,4.1,14,'stop')}],
+  a=>{a.aim(0,4.1);a.side(a.sign,54,4.1,14,'stop')},.55],
  observatory:['Celestial veil','Retrograde','Syzygy','air','raise',violet,
   a=>{a.aim(-.15,4,0,'return');a.aim(.3,3.5,7,'return')},
   a=>{a.drop(0,0,3.7,'stop');a.side(-1,33,4,16);a.side(1,33,4,16)}],
@@ -259,6 +263,7 @@ function canStart(e,F){
  if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
  if(e.area==='hall')return /^idle2?$/.test(e.anim)&&!e.harmless&&!e.soul;
  if(e.area==='road')return e.state==='idle'&&!e.harmless&&!(e.braceCd>0)&&abs(F.dx(e))>72;
+ if(e.area==='mirrors')return !/^(approach|recover|toGlass)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&abs(F.dx(e))>72&&!(e.ring&&e.ring.length)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
  return neutral.test(e.anim)&&!e.harmless
 }
 export function respond(e,F,rect){
