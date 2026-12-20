@@ -11,7 +11,8 @@
 //
 // Every pixel it writes is a colour of the same master ramp as the one it replaces (tools/art/palette.mjs). It only
 // touches the frames of a kind's own animations: missiles, puffs and other effects (meta.shots, kinds named _fx) are
-// left as painted. A kind can opt out or tune it: meta.kinds[id]._polish = false | { lift, glint: false, skip: [clip names] }.
+// left as painted. A kind can opt out or tune it: meta.kinds[id]._polish = false | { lift, glint: false, spread: false, clean: false,
+// skip: [clip names] } (clean: false keeps its own specks, as an eye's catchlight, with the rest off it is left as painted).
 import * as PAL from '../palette.mjs';
 
 // ---- every master ramp, and for each colour the places it sits
@@ -56,7 +57,7 @@ export function polish(atlas, meta) {
       if (lo > 0 && hi - lo <= 2 && mean > 60) for (let i = 0; i <= lo; i++) m[i] = Math.max(0, i - 1);
       remap.set(r, m);
     }
-    for (const it of items) { done.add(it); polishFrame(it.img, home, { lift, glint: o.glint !== false, remap }); stats.frames++; }
+    for (const it of items) { done.add(it); polishFrame(it.img, home, { lift, glint: o.glint !== false, remap, clean: o.clean !== false }); stats.frames++; }
     stats.kinds++;
   }
   return stats;
@@ -69,7 +70,7 @@ function polishFrame(img, home, o) {
   const write = () => { for (let i = 0; i < N; i++) if (rid[i] >= 0) d[i] = RAMPS[rid[i]][idx[i]]; };
   read();
   if (o.lift) for (let i = 0; i < N; i++) if (rid[i] >= 0) { const top = RAMPS[rid[i]].length - 1; if (idx[i] < top - 1 || (idx[i] < top && top < 4)) idx[i] = Math.min(top, idx[i] + o.lift); }
-  clean(rid, idx, w, h, true);
+  if (o.clean) clean(rid, idx, w, h, true);   // a kind that places its own clusters and glints (an eye's catchlight) may skip it: { clean: false }
   if (o.remap) for (let i = 0; i < N; i++) if (rid[i] >= 0) { const m = o.remap.get(rid[i]); if (m) idx[i] = m[idx[i]]; }
   if (o.glint) { stretch(rid, idx, w, h); clean(rid, idx, w, h, false); }
   write();

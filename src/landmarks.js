@@ -122,6 +122,7 @@ export function furnish(g,r,sx,opacity) {
   if (!p?.done || !p.im) return;
   const seed = phase(r.id);
   const strip = (x,y,a,w,h) => {
+    if (a===0||a===320||a===480) { const k=x+','+y; if(!(r._plates||=[]).some(q=>q.k===k)) r._plates.push(Object.assign([x,y,x+w,y+h],{k})); }   // its shrine and window bays: src/stairart.js keeps spandrels and posts off them
     if (x+w>sx && x<sx+1024) g.drawImage(p.im,a,256,w,h,x-sx,y,w,h);
   };
   g.save(); g.globalAlpha = r.kind==='secret' ? .68 : .87;

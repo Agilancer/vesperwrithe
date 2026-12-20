@@ -1,3 +1,4 @@
+import {bench} from './_relics.mjs';
 // The Homunculus Choir: the boss of the Alchemist's Laboratory (src/bosses/lab.js), atlas boss_lab.
 // The alchemist's great work, left running. A cucurbit of green glass as broad as a cart, three and more times
 // Straker's height on its legs: its liquor lit from within, its lees dark in the bottom, the window of the laboratory
@@ -274,6 +275,18 @@ export function drawBody(pose) {
   F.part((L) => { glassFront(L, V, p, surfB); if (p.cr) cracks(L, V, p); });
   F.part((L) => straps(L, V), { sep: VS[1] });
   F.part((L) => burner(L, T, p), { sep: INK });
+  // Two flexible capillaries hang from the brass collar and return
+  // to the glass. Their check valves lag the tilt of the retort.
+  F.part(L=>{
+    for(const side of [-1,1]){
+      const root=V.at(38,side*21);
+      const port=V.at(-6,side*44);
+      const bend=V.at(20+Math.sin(p.ph)*3,side*(52+Math.sin(p.ph+side)*3));
+      const nodes=[root,add(root,[side*19,-2]),bend,port];
+      for(const [w,c] of [[6,INK],[4,BZ[2]],[2,BS[4]]])ribbon(L,nodes,[w,w,w,w],()=>c);
+      bench(L,bend).jewel(0,0,5,BS)
+    }
+  });
   F.part((L) => collar(L, T), { sep: BZ[0], sepAll: true });
   F.part((L) => helm(L, V, p), { sep: BZ[0], sepAll: true });
   let mouth; F.part((L) => { mouth = beak(L, V, p); }, { sep: BZ[0], sepAll: true });

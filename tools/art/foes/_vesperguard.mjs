@@ -198,7 +198,7 @@ function pinions(layer, x, y) {
   line(O[3], -2,-2, -2,1);
 }
 
-const rig = plateRig({
+export const rig = plateRig({
   k: 1.4, wide: 1.64, armW: 1.22, chest: 1.2, pauldron: 1.3, shN: -4, shF: 4, rim: 5,
   pauldronTrim: G, trim: G, helm, neck: 2, M, mail: S, wlen: 94, sab: SAB,
   stand: { hip:[0,41], lean:4, fn:[11,0,0], ff:[-11,0,0], anT:[-6,43], afT:[23,39], w:115 },

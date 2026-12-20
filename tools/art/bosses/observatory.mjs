@@ -9,7 +9,7 @@ import { Img, C, clamp, lerp, hash, bayer, Frame, ribbon, LIGHT, ikp, add, sub, 
 import { ENV as E, BOSSES_4 as B4 } from '../palette.mjs';
 
 const ID = 'observatory', ROBE = B4.seerRobe, GOLD = E.gold, ICE = E.ice, SKIN = E.marble, VOID = [E.sky[0], E.sky[1], E.sky[2]], MOON = E.moon, WHITE = C('#ffffff');
-const FW = 132, FH = 190, OX = 66, OY = 176;      // a frame: origin at the foot of the hem, where the game's e.y is
+const FW = 172, FH = 190, OX = 86, OY = 176;      // a frame: origin at the foot of the hem, where the game's e.y is
 
 // ------------------------------------------------------------------------------------------------ hands
 // drawn at the wrist w along the forearm u: palm and long fingers, each finger a line of skin with a lit side
