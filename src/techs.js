@@ -136,6 +136,8 @@ export function wantsTech(p, up, id = G.save.equip) {
   return w.tech;
 }
 // on the frame the blow lands
+// an art that carries him through a blow makes him untouchable for its length, but only once a second: mana cannot buy an unbroken shield
+const artInv = (p, n) => { if (G.tick - (p.artInvAt ?? -999) >= 60) { p.inv = Math.max(p.inv, n); p.artInvAt = G.tick; } };
 export function loosenTech(p, a, atk) {
   const w = WEAPONS[a.id], t = TECHS[a.tech]; if (!w || !t || G.save.mp < t.mp) return;
   if (GROUND_ARTS.has(a.tech) && !p.onGround) return;   // a floor art he left the floor during: it does not go out, and costs nothing
@@ -150,7 +152,7 @@ export function loosenTech(p, a, atk) {
     case 'blink': { const x0 = p.x; let x1 = p.x; for (let s = 0; s < 124; s += 4) { if (wallAt(p.x + f * (s + 4), p.y, 6, 50) || floorAt(p.x + f * (s + 4), p.y - 8, p.y + 10) === null) break; x1 = p.x + f * (s + 4); }
       const H = ART.atlases.hero, cur = H.anims[a.name], fr = cur ? cur.frames[animAt(cur, a.t)[0]] : null;
       for (let k = 0; k < 4; k++) T().push({ kind: 'ghost', x: x0 + ((x1 - x0) * k) / 4, y: p.y, frame: fr, flip: f < 0, aff: aff || 'void', t: -k * 2, life: 18 });
-      hitBox([Math.min(x0, x1) - 10, p.y - 56, Math.abs(x1 - x0) + 20, 56], dmg, { ...base, aff, cls: 'slash', onKill }); p.x = x1; p.inv = Math.max(p.inv, 20); G.shake = Math.max(G.shake, 3); sfx('dash');
+      hitBox([Math.min(x0, x1) - 10, p.y - 56, Math.abs(x1 - x0) + 20, 56], dmg, { ...base, aff, cls: 'slash', onKill }); p.x = x1; artInv(p, 20); G.shake = Math.max(G.shake, 3); sfx('dash');
       for (let k = 0; k < 10; k++) burst(aff || 'void', x0 + (x1 - x0) * Math.random(), p.y - rnd(8, 48), 1, 2); break; }
     case 'pillar': { let x0 = p.x + f * 40; for (const z of foes()) { const b = foeBox(z), zx = b[0] + b[2] / 2, d = (zx - p.x) * f; if (d > 24 && d < (x0 - p.x) * f + 140 && Math.abs(z.y - p.y) < 40) { x0 = zx; break; } }   // the first bursts under the foe in front of him
       for (let k = 0; k < 4; k++) { const x = x0 + f * k * 30, fy = floorAt(x, p.y - 40, p.y + 40); if (fy === null || solid(x, p.y - 20)) break; T().push({ ...base, kind: 'pillar', x, y: fy, at: k * 7, life: k * 7 + 22, hits: new Set(), onKill }); } sfx('swingHeavy'); break; }
@@ -164,7 +166,7 @@ export function loosenTech(p, a, atk) {
     case 'nova': T().push({ ...base, kind: 'nova', x: p.x, y: p.y - 30, life: 18, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 4); sfx('swingHeavy'); break;
     case 'rain': { const fy = p.y, tg = foes().map((z) => { const b = foeBox(z); return [b[0] + b[2] / 2, (b[0] + b[2] / 2 - p.x) * f, z]; }).filter((q) => q[1] > 8 && q[1] < 240 && Math.abs(q[2].y - p.y) < 90).sort((a, b) => a[1] - b[1]).slice(0, 6);   // the six nearest ahead: the blades fall on them (twice or more on a lone one), or in a row if there is nobody
       for (let k = 0; k < 6; k++) { const x = tg.length ? tg[k % tg.length][0] + (k >= tg.length ? rnd(-7, 7) : 0) : p.x + f * (36 + k * 22) + rnd(-4, 4); T().push({ ...base, kind: 'blade', x, y: Math.max(G.cam.y - 10, fy - 190), vy: 0, fy, at: k * 4, life: 70, hits: new Set(), onKill }); } sfx('swing'); break; }
-    case 'drill': T().push({ ...base, kind: 'drill', f, life: 20, hits: new Set(), every: 5, onKill }); p.inv = Math.max(p.inv, 22); sfx('dash'); break;
+    case 'drill': T().push({ ...base, kind: 'drill', f, life: 20, hits: new Set(), every: 5, onKill }); artInv(p, 22); sfx('dash'); break;
     case 'vortex': T().push({ ...base, kind: 'vortex', x: p.x + f * 30, y: p.y, vx: f * 2.6, life: 84, every: 12, onKill }); sfx('swing'); break;
     case 'bloom': hazard(p.x + f * 60, p.y, aff || 'poison', Math.max(1, dmg), { kind: 'cloud', life: 190, w: 76, every: 20 }); for (let k = 0; k < 14; k++) burst(aff || 'poison', p.x + f * 60 + rnd(-30, 30), p.y - rnd(4, 40), 1, 2); sfx('squelch'); break;
     case 'souls': G.tfx = T().filter((o) => o.kind !== 'orbit'); for (let k = 0; k < 3; k++) T().push({ ...base, kind: 'orbit', a: (k * Math.PI * 2) / 3, life: 240, cd: new Map(), onKill }); sfx('level'); break;   // one choir at a time: a second casting renews it

@@ -1259,6 +1259,17 @@ Lessons for the next person running this loop:
 
 ## 7. Known issues and open critic items
 
+**Arms and familiars, the second pass (20 December 2026), left open** (see `docs/ARMS.md`):
+
+* The Bone Hound familiar is still small beside him (about 24 x 16; the veteran asked for knee height). The other
+  creatures were not redrawn either; the moon's rim (`rimOf` in `src/familiars.js`) is what cuts them out of the wall.
+* The book shows a weapon as its 16 px icon; the veteran asked for it at twice the size in the page's free half.
+* Two names of the first forging speak of another affliction than the arm carries (Rimecrack burns, Cindersliver
+  bleeds): the first forging's names are fixed. Second-forging names were corrected in `upgrade()`.
+* The other weapon still waits for the whole of a swing (the owner's two-weapon rule); its press is now kept until then.
+* Fists have no mechanic of their own (the designer suggested a third-jab cross). A weapon out on a Gyre can still be swung.
+* Flying blades all hang at the same place behind his shoulder.
+
 **Boss victory, relics and machines (18 December 2026), left open:**
 
 * No camera pan to the gates a machine opens.
