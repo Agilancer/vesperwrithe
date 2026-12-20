@@ -51,14 +51,14 @@ const ROOM = {
   // Court, and the rope ladder down onto the Rope Walks.
   rookeries_2(r, K) {
     roofs(r, K); K.air(1, 0, 118, 22);
-    K.solid(8, 17, 28, 17).down(29, 17, 6).solid(8, 11, 22, 11).down(23, 11, 6); trap(r, 16, 'rkp_cistern_lid'); trap(r, 88);
+    K.solid(8, 17, 29, 17).down(30, 17, 6).solid(8, 11, 22, 11).down(23, 11, 6); trap(r, 16, 'rkp_cistern_lid'); trap(r, 88);   // two flights off the decks, a landing between them (not one flight through the lower deck)
     K.up(63, 22, 3, 22).solid(66, 20, 82, 22).down(83, 20, 3, 22);                         // the shack roof between the two traps: the first thing seen from the postern
     night(K, 'par_sil_skyline', 'par_sil_washing');
     K.wall('rk_limewash_lath', 6, 3, 30, 24, 0.66).wall('rk_board_batten', 0, 0, 5, 24).wall('rk_board_batten', 114, 0, 119, 24);
     K.prop('extras/ex_timber_post', 8.5, 23).prop('extras/ex_timber_post', 28, 23).prop('extras/ex_timber_post', 8.5, 17).prop('extras/ex_timber_post', 22, 17)
       .prop('extras/ex_door_frame_batten', 11, 23, { dim: 0.2 }).prop('extras/ex_door_frame_limewash', 13, 17, { dim: 0.2 }).prop('extras/ex_door_frame_timber', 17, 11, { dim: 0.2 }).prop('sc_w_shutter_open', 24, 20).prop('sc_w_window_rush', 20, 14).prop('sc_w_window_rag', 11, 8).prop('sc_w_washing_hook', 25, 13).prop('extras/ex_eave_board', 10, 4).prop('extras/ex_eave_board', 20, 4)
       .prop('large/lg_laundry_yard', 46, 23, { dim: 0.1 }).prop('sc_f_drying_frame', 58, 23).prop('bgobj/rk_roof_shack_pair', 74, 20, { dim: 0.3 }).prop('large/lg_roof_cistern', 104, 23).prop('bgobj/rk_chimney_cluster', 110, 23, { dim: 0.3 })
-      .prop('sc_f_chimney_pots', 70, 20).prop('sc_f_rain_butt', 36, 23).prop('sc_f_washboard_tub', 40, 23).prop('extras/ex_rooftop_lamp', 60, 23).prop('extras/ex_rooftop_lamp', 98, 23).prop('sc_f_pigeon_crate', 101, 23).prop('sc_f_tin_sheets', 80, 20).prop('extras/ex_feather_scatter', 96, 23).prop('extras/ex_wet_footprints', 50, 23);
+      .prop('sc_f_chimney_pots', 70, 20).prop('sc_f_rain_butt', 44, 23).prop('sc_f_washboard_tub', 40, 23).prop('extras/ex_rooftop_lamp', 60, 23).prop('extras/ex_rooftop_lamp', 98, 23).prop('sc_f_pigeon_crate', 101, 23).prop('sc_f_tin_sheets', 80, 20).prop('extras/ex_feather_scatter', 96, 23).prop('extras/ex_wet_footprints', 50, 23);
     K.ent('sign', 77, 20, { text: 'THE WASHING GALLERIES' });
     K.ent('chest', 9, 11, { item: 'gold', id: r.id });
     K.foe('snatcher', 74, 20).foe('roofrunner', 14, 11);
@@ -122,13 +122,14 @@ const ROOM = {
   // Mud Lane: the street under the roofs. A stair tower's two flights up to the rope walks' yard, a cellar flap by it,
   // stoops, a lean-to, the barrow market. A ward burns on the lane's rush lights.
   rookeries_6(r, K) {
+    r.stairKeep = [[142, 17, 158, 24]];   // the stair up the lean-to keeps off the cooking yard
     roofs(r, K, 'rk_lane_mud', 'rk_rubble_sill'); K.air(1, 2, 158, 22);
-    K.up(47, 22, 7).solid(54, 16, 60, 16).down(47, 8, 8).solid(40, 8, 46, 8); ladder(K, 41, 8); trap(r, 62, 'rkp_cistern_lid');   // the stair tower: two flights, the ladder to the rope walks' first yard
+    K.up(47, 22, 7).solid(54, 16, 60, 16).down(49, 8, 8).solid(39, 8, 48, 8).up(40, 7, 6).plat(46, 46, 2, RUNG); trap(r, 62, 'rkp_cistern_lid');   // the stair tower: two flights, and a third back over the scaffold floor up through the hatch to the rope walks' first yard
     // the eaves: pent roofs and lean-tos along the house fronts, off the stair tower's landing; the ladder to the second yard off one of them
     K.plat(62, 66, 16, 'rkp_lean_to_roof').plat(68, 76, 14, 'rkp_eave_ledge').plat(80, 90, 16, 'rkp_shack_tin').plat(94, 99, 18, 'rkp_lean_to_roof').plat(112, 116, 16, 'rkp_eave_ledge').plat(120, 129, 16, 'rkp_shack_tin').plat(133, 139, 13, 'rkp_lean_to_roof'); ladder(K, 69, 14);
     K.plat(10, 12, 21, 'rkp_crate_stack').plat(101, 103, 21, 'rkp_crate_stack').plat(104, 110, 19, 'rkp_stoop_roof').plat(144, 146, 21, 'rkp_crate_stack');
     K.wall('rk_weatherboard', 0, 0, 159, 24, 0.66).band('par_lane_fronts', 1, 158, 23, { dim: 0.45 }).wall('rk_scaffold_wall', 38, 2, 62, 24, 0.7, 1);
-    K.prop('large/lg_barrow_market', 22, 23, { dim: 0.1 }).prop('bgobj/rk_tenement_stoop', 84, 23, { dim: 0.3 }).prop('bgobj/rk_lean_scullery', 110, 23, { dim: 0.3 }).prop('bgobj/rk_hatch_front', 136, 23, { dim: 0.3 }).prop('large/lg_cooking_yard', 147, 23)
+    K.prop('large/lg_barrow_market', 22, 23, { dim: 0.1 }).prop('bgobj/rk_tenement_stoop', 84, 23, { dim: 0.3 }).prop('bgobj/rk_lean_scullery', 110, 23, { dim: 0.3 }).prop('bgobj/rk_hatch_front', 136, 23, { dim: 0.3 }).prop('large/lg_cooking_yard', 150, 23)
       .prop('extras/ex_timber_post', 54.5, 23).prop('extras/ex_timber_post', 60, 23).prop('extras/ex_timber_post', 40.5, 23).prop('extras/ex_timber_post', 40.5, 16).prop('extras/ex_timber_post', 45.5, 23).prop('extras/ex_timber_post', 45.5, 16)
       .prop('sc_f_rag_barrow', 34, 23).prop('sc_f_standpipe_pail', 74, 23).prop('sc_f_bench', 96, 23).prop('sc_f_firewood', 124, 23).prop('sc_f_rain_butt', 152, 23).prop('sc_f_chamber_bucket', 6, 23).prop('extras/ex_plank_puddle', 72, 23).prop('extras/ex_gutter_mud_run', 116, 23).prop('extras/ex_chalk_hopscotch', 90, 23).prop('extras/ex_mud_wall_foot', 28, 23)
       .prop('extras/ex_lamp_post', 78, 23).prop('extras/ex_lamp_post', 113, 23).prop('extras/ex_lamp_post', 156, 23).prop('sc_f_pots_ledge', 82, 16).prop('sc_f_herb_tub', 127, 16);

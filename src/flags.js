@@ -44,7 +44,12 @@ const calm = () => !WAVE.on || !!(motion && motion.matches);   // every flag han
 // ---- what is cloth: per piece, its cloth's box in the piece's own pixels (inclusive) and how it moves.
 //   k: kind (fly | hang | string), r: [x0, y0, x1, y1], h: hoist side of a fly ('L' staff to the west of the cloth, 'R'),
 //   a: the most the free end moves (px), l: the wave's length (px), over: boxes of the piece that stay in front of the
-//   cloth (a cord down it, a staff before it), keep: boxes inside r that are not cloth and stay behind it (a staff)
+//   cloth (a cord down it, a staff before it), keep: boxes inside r that are not cloth and stay behind it (a staff),
+//   post: boxes of a staff the cloth is painted OVER (a banner blown across its pole): in them only the cloth's own
+//   colours (those it has elsewhere in r) are cloth, the rest is the staff, and what the cloth hides of the staff is
+//   filled from the staff as it shows in the box's clear rows, so a cloth that swings off it uncovers the staff,
+//   pleated: true for cloth painted in upright tubes too broad to be read as pleats (its steps break on their shadow,
+//   and it gets no fold across it)
 // Keys: 'area:group/key' for a piece of an area's library (assets/<area>/), 'deco_<theme>:<frame>' for an area's props.
 const LG_STAFF = [[25, 64, 31, 80]];
 const SPECS = {
@@ -60,6 +65,11 @@ const SPECS = {
   'chainmarket:scenery/sc_guild_standard': [{ k: 'fly', h: 'L', r: [11, 8, 36, 20] }],
   // the Castle Approach: the banner on its pole and crossbar
   'approach:scenery/sf_banner_pole': [{ k: 'hang', r: [1, 14, 23, 71], keep: [[10, 69, 14, 79]] }],
+  // ... and the flame-horn pylon (approach_f): the long banner on its rings under the crossbar (from the row below the
+  // rings; the horns its device; painted in broad tubes, so its steps break on them), blown over the west pole, and a
+  // streamer off each pole top (the picture is trimmed: these are its own pixels, 284 x 309)
+  'approach:bgobj/apb_banner_pylon': [{ k: 'hang', r: [89, 39, 194, 257], post: [[89, 39, 95, 257]], pleated: true },
+    { k: 'fly', h: 'R', r: [28, 3, 92, 21], post: [[86, 0, 94, 21]] }, { k: 'fly', h: 'R', r: [146, 3, 200, 20], post: [[195, 0, 203, 20]] }],
   // the Outer Ramparts (grown): a war banner hung from a beam, a pennon on a lance
   'deco_ramparts:bannerHung': [{ k: 'hang', r: [2, 2, 23, 72] }],
   'deco_ramparts:pennon': [{ k: 'fly', h: 'L', r: [7, 7, 21, 22], a: 2 }],
@@ -117,7 +127,7 @@ function lab(c) {   // c: 0xAABBGGRR
 //   device, blocks what is painted on it (an emblem, a grid, a beast: a patch inside it of other colours, six px or more,
 //                  under three fifths of its height), and the rows each spans (a banner shifts those rows as one)
 //   pleated, shadow painted in narrow upright pleats, and the pleats' shadow colour (a banner's steps break on it)
-function analyse(Q, C, w, x0, y0, x1, y1) {
+function analyse(Q, C, w, x0, y0, x1, y1, force) {
   const bw = x1 - x0 + 1, bh = y1 - y0 + 1, N = bw * bh, col = new Uint32Array(N), cl = new Uint8Array(N);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * w + x, j = (y - y0) * bw + x - x0; if (C[i] === 1) { cl[j] = 1; col[j] = Q[i]; } }
   const isC = (X, Y) => X >= 0 && Y >= 0 && X < bw && Y < bh && cl[Y * bw + X] === 1;
@@ -147,7 +157,7 @@ function analyse(Q, C, w, x0, y0, x1, y1) {
     if (bu !== null) up.set(c, bu); if (bd !== null) dn.set(c, bd);
   }
   const broadL = [...famc].filter(([c, n]) => n >= 0.1 * famN), Lh = hs / Math.max(1, famN), Lv = vs / Math.max(1, famN);
-  const pleated = broadL.length >= 2 && Lh <= 4.5 && Lv >= 3 * Lh;
+  const pleated = force || (broadL.length >= 2 && Lh <= 4.5 && Lv >= 3 * Lh);
   const broad = new Set([...famc].filter(([c, n]) => n >= 0.08 * famN && c !== darkest && c !== ink && !edgy(c)).map(([c]) => c));
   let shadow = null; if (pleated) { let sl = 1e9; for (const [c] of broadL) { const l = lab(c)[0]; if (l < sl) { sl = l; shadow = c; } } }
   // what is painted on it
@@ -203,13 +213,31 @@ function pixels(im, sx, sy, w, h) {
 function canvasFrom(D, w, h) { const c = canvasOf(w, h); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(D.buffer, D.byteOffset, w * h * 4), w, h), 0, 0); return c; }
 const TAU = Math.PI * 2, wrap = (a) => a - TAU * Math.floor((a + Math.PI) / TAU);
 // which pixels of a piece (w x h, pixels P) are what of spec s: 1 cloth, 2 a part that stays in front of it, 3 a part in
-// a keep box (behind it)
+// a keep box (behind it), 4 the staff in a post box (behind it, and no pin for the cloth beside it)
 function maskOf(P, w, h, s) {
   const M = new Uint8Array(w * h), [x0, y0, x1, y1] = s.r, box = (q, fn) => { for (let y = Math.max(0, q[1]); y <= Math.min(h - 1, q[3]); y++) for (let x = Math.max(0, q[0]); x <= Math.min(w - 1, q[2]); x++) fn(y * w + x); };
   box(s.r, (i) => { if (P[i] >>> 24) M[i] = 1; });
   for (const q of s.keep || []) box(q, (i) => { M[i] = P[i] >>> 24 ? 3 : 0; });
   for (const q of s.over || []) box(q, (i) => { M[i] = P[i] >>> 24 ? 2 : 0; });
+  if (s.post) {
+    const inPost = (i) => { const x = i % w, y = (i / w) | 0; return s.post.some((q) => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]); }, own = new Set();
+    for (let i = 0; i < M.length; i++) if (M[i] === 1 && !inPost(i)) own.add(P[i]);
+    for (const q of s.post) box(q, (i) => { if (M[i] === 1 && !own.has(P[i])) M[i] = 4; });   // (4: the staff, behind, and no pin)
+  }
   return M;
+}
+// the staff a cloth hides (spec post): each column of a post box as it shows most often in the box's rows clear of the
+// cloth, put into the bare picture where the cloth was
+function postFill(bare, M, w, h, s) {
+  for (const q of s.post || []) {
+    const x0 = Math.max(0, q[0]), x1 = Math.min(w - 1, q[2]), y0 = Math.max(0, q[1]), y1 = Math.min(h - 1, q[3]), col = [];
+    for (let x = x0; x <= x1; x++) {
+      const n = new Map(); let best = 0, v = 0;
+      for (let y = y0; y <= y1; y++) { let clear = true; for (let k = x0; k <= x1; k++) if (M[y * w + k] === 1) { clear = false; break; } if (!clear) continue; const c = bare[y * w + x], m = (n.get(c) || 0) + 1; n.set(c, m); if (m > best) { best = m; v = c; } }
+      col.push(v);
+    }
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (M[y * w + x] === 1) bare[y * w + x] = col[x - x0];
+  }
 }
 
 // ---- one cloth, from the piece's pixels P (w x h, as drawn) and its mask M (maskOf): its rest picture (the cloth as
@@ -268,7 +296,7 @@ function clothOf(P, M, w, h, s, seed) {
   q.job = () => {
     if (q.dead) return true;
     if (an === undefined) {
-      an = kind === 'string' ? null : analyse(Q, C, w, Math.max(0, x0), Math.max(0, y0), Math.min(w - 1, x1), Math.min(h - 1, y1));
+      an = kind === 'string' ? null : analyse(Q, C, w, Math.max(0, x0), Math.max(0, y0), Math.min(w - 1, x1), Math.min(h - 1, y1), !!s.pleated);
       return false;   // (the rest in the next slice of idle time)
     }
     if (!lines) {
@@ -437,8 +465,8 @@ function flagOf(key, variant, specs, im, sx, sy, w, h, flip, lean) {
   let Pd = P; if (flip) { Pd = new Uint32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) Pd[y * w + x] = P[y * w + w - 1 - x]; }
   const bare = new Uint32Array(P);
   const cloths = specs.map((s0, i) => {
-    const M0 = maskOf(P, w, h, s0); for (let k = 0; k < M0.length; k++) if (M0[k] === 1) bare[k] = 0;
-    const s = flip ? { ...s0, lean, id: key, r: mir(s0.r), over: (s0.over || []).map(mir), keep: (s0.keep || []).map(mir), h: s0.h && (s0.h === 'L' ? 'R' : 'L') } : { ...s0, lean, id: key };
+    const M0 = maskOf(P, w, h, s0); for (let k = 0; k < M0.length; k++) if (M0[k] === 1) bare[k] = 0; postFill(bare, M0, w, h, s0);
+    const s = flip ? { ...s0, lean, id: key, r: mir(s0.r), over: (s0.over || []).map(mir), keep: (s0.keep || []).map(mir), post: s0.post && s0.post.map(mir), h: s0.h && (s0.h === 'L' ? 'R' : 'L') } : { ...s0, lean, id: key };
     return clothOf(Pd, maskOf(Pd, w, h, s), w, h, s, seed + i * 5);
   });
   F = { bare: canvasFrom(bare, w, h), cloths, w, h, span: Math.max(...cloths.map((q) => q.span)), used: performance.now() };
