@@ -84,6 +84,7 @@ const ROOM = {
   // The Iron Spiral: the stacks' hub, one stair two storeys tall. The wayring west of its landing, the map room east of
   // its foot; a lamplighter's ghost drifts up and down it.
   stacks_1x(r, K) {
+    r.stairKeep = [[31, 34, 33, 41]];   // the stair up keeps off the wall clock
     L(K, 'gallery_slot_plate', 'skylight_iron_glass'); K.air(1, 2, 38, 47).solid(1, 23, 14, 24);
     spiral(K, 16, 2, 48); for (let y = 6, rt = 1; y < 47; y += 4, rt ^= 1) K.plat(rt ? 20 : 17, rt ? 22 : 19, y, TREAD); K.plat(17, 18, 2, LIP); trap(r, 17); K.solid(27, 23, 38, 24);   // the east balcony off the spiral: seen from its foot, and the door through to the Celestial Stacks
     K.wall('brick_alcoves', 0, 0, 39, 49).band('rolling_ladders', 1, 38, 48, { dim: 0.5 });
@@ -114,7 +115,7 @@ const ROOM = {
   // down past a landing. Quiet: a place to come back to.
   stacks_20(r, K) {
     L(K); K.air(1, 2, 78, 47).solid(1, 23, 30, 23).solid(36, 23, 78, 23);
-    K.down(31, 23, 13).solid(44, 36, 56, 37).down(57, 36, 12);
+    K.down(31, 23, 13).solid(43, 36, 56, 37).down(57, 36, 12);   // the landing runs under the upper flight's foot
     K.wall('silk_bays_pilasters', 0, 0, 79, 49).band('window_seats', 1, 78, 48, { dim: 0.45 }).band('portrait_row', 1, 78, 23, { dim: 0.48 });
     K.prop('bgobj/reading_hearth', 16, 48, { dim: 0.12 }).prop('chaise', 30, 48).prop('tripod_table', 36, 48).prop('sleeping_cat', 24, 48).prop('reading_bench', 70, 48).prop('bookcase_tall', 62, 23).prop('bookcase_tall', 8, 23).prop('globe_celestial', 74, 23)
       .prop('floor_cushion', 20, 48).prop('extras/gallery_post', 30, 23).prop('extras/gallery_post', 36, 23).prop('extras/newel', 69, 48);
@@ -126,7 +127,7 @@ const ROOM = {
   stacks_21(r, K) {
     L(K, 'parquet_reading', 'skylight_iron_glass'); K.air(1, 2, 118, 47).solid(1, 23, 34, 24).solid(80, 23, 118, 24);
     K.plat(40, 45, 23, 'lamp_beam').plat(51, 56, 21, 'lamp_beam').plat(62, 64, 25, 'lamp_beam').plat(69, 74, 22, 'lamp_beam');   // four beams at four heights, the third a short one
-    K.down(35, 23, 13).solid(48, 36, 58, 37).down(59, 36, 12);
+    K.down(35, 23, 13).solid(47, 36, 58, 37).down(59, 36, 12);   // the landing runs under the upper flight's foot
     K.wall('silk_bays_pilasters', 0, 0, 119, 49).band('gallery_tiers', 1, 118, 48, { dim: 0.42 }).band('clerestory', 1, 34, 23, { dim: 0.48 }).band('clerestory', 80, 118, 23, { dim: 0.48, dx: 70 }).band('clerestory', 35, 79, 19, { dim: 0.55, dx: 30 });
     K.prop('large/orrery', 84, 48).prop('large/chained_reading_desk', 14, 48).prop('large/chained_reading_desk', 100, 48, { flip: true }).prop('bgobj/sorting_table', 30, 48, { dim: 0.2 }).prop('reading_bench', 24, 48).prop('reading_bench', 110, 48)
       .prop('lectern_oak', 6, 23).prop('bookcase_glazed', 112, 23).prop('globe_floor', 92, 23).prop('lamp_standard', 44, 48).prop('lamp_standard', 76, 48, { flip: true }).prop('open_book_floor', 66, 48).prop('spectacles_floor', 20, 48).prop('extras/newel', 71, 48);
@@ -152,7 +153,7 @@ const ROOM = {
   stacks_23(r, K) {
     L(K, 'glyph_tiles', 'celestial_vault'); K.air(1, 2, 118, 47).solid(1, 23, 40, 24).solid(79, 23, 118, 24); vice(K, 17, 23); trap(r, 17);
     K.plat(46, 51, 22, 'orrery_beam').plat(57, 62, 20, 'orrery_beam').plat(68, 73, 24, 'orrery_beam');   // the orrery's arms, each at its own height
-    K.down(41, 23, 13).solid(54, 36, 64, 37).plat(69, 73, 44, 'globe_rack').plat(66, 70, 40, 'globe_rack');   // one flight to the machine's landing; its rings are the way on down
+    K.down(41, 23, 13).solid(53, 36, 64, 37).plat(69, 73, 44, 'globe_rack').plat(66, 70, 40, 'globe_rack');   // one flight to the machine's landing; its rings are the way on down
     K.wall('spines_folios', 0, 0, 119, 49, 0.78).band('celestial_wall', 1, 118, 48, { dim: 0.42 }).band('skylight_iron', 1, 40, 23, { dim: 0.5 }).band('skylight_iron', 79, 118, 23, { dim: 0.5, dx: 60 });
     K.prop('bgobj/telescope_stand', 100, 48, { dim: 0.12 }).prop('bgobj/armillary', 26, 48, { dim: 0.12 }).prop('large/orrery', 60, 36).prop('globe_celestial', 8, 48).prop('atlas_stand', 44, 48).prop('hourglass_frame', 90, 23).prop('stone_owl', 114, 23).prop('telescope_tripod', 32, 23)
       .prop('lamp_standard', 112, 48).hang('star_mobile', 30, 2).hang('star_mobile', 96, 2);

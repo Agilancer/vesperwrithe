@@ -122,6 +122,7 @@ const ROOM = {
   // The Old Crypt: under the Bone-Hole. The founders' bier on its dais under the flap, stone coffins in rows under a
   // low slab roof, the old knight who keeps them, and a wall at the west end that is not one.
   boneyards_8(r, K) {
+    r.stairKeep = [[97, 14, 107, 21]];   // the stair up keeps off the founders' bier
     B(K, 'by_ledger_floor', 'by_ceil_crypt_slabs', 'by_flint_galleted'); K.air(1, 2, 118, 22).solid(1, 2, 78, 10);
     K.solid(86, 20, 104, 22); ladder(K, 94, 20);
     K.solid(22, 20, 26, 22).solid(48, 20, 52, 22).plat(30, 44, 17, 'byp_ledger_corbels');   // two coffin plinths and the tomb shelf between them
@@ -140,7 +141,7 @@ const ROOM = {
   boneyards_9(r, K) {
     yard(r, K, 'by_turf_rows', 'by_grave_earth'); K.air(1, 0, 158, 47);
     K.solid(1, 23, 68, 37).solid(1, 0, 48, 4).solid(57, 0, 68, 4); ladder(K, 52, 23);                     // the terrace on its vaults, and the Sexton's tomb
-    K.down(69, 23, 12).solid(81, 35, 88, 36).down(89, 35, 13);   // down to the new rows
+    K.down(69, 23, 12).solid(80, 35, 88, 36).down(89, 35, 13);   // the landing runs under the upper flight's foot   // down to the new rows
     K.plat(124, 140, 42, 'byp_memento_cornice').plat(143, 148, 45, 'byp_ledger_corbels').pole(143.2, 45, 48, RAIL).pole(148.5, 45, 48, RAIL);                  // a table tomb, the mausoleum's roof, a kerb
     night(K, 'par_sil_elms', 'par_sil_headboards');
     K.wall('by_flint_coursed', 0, 0, 5, 49).wall('by_flint_coursed', 154, 0, 159, 49).wall('by_flint_galleted', 6, 38, 68, 49, 0.7).wall('by_yew_mass', 47, 5, 60, 22, 0.6, 1).wall('by_grave_earth', 6, 5, 68, 22, 0.72);
@@ -158,8 +159,8 @@ const ROOM = {
   // from the lodge's flap to the Range's door; one more and the cut tiers of the wall to the postern yard, the far wayring's door at the bottom.
   boneyards_a(r, K) {
     B(K, 'by_duckboards', 'by_ceil_wagon_roof', 'by_flint_galleted'); K.air(1, 2, 38, 72);
-    K.down(6, 36, 12).solid(1, 36, 5, 36).up(6, 35, 13).solid(19, 23, 38, 23); ladder(K, 28, 23);   // the lodge's flap down to the Range's door
-    K.solid(1, 48, 20, 48).down(21, 48, 13).solid(34, 61, 38, 72).solid(28, 64, 33, 72).solid(22, 67, 27, 72).solid(16, 70, 21, 72); trap(r, 8);   // one flight more, and the cut tiers of the retaining wall down to the postern yard
+    K.down(6, 36, 12).solid(1, 36, 5, 36).up(3, 35, 13).solid(16, 23, 38, 23); ladder(K, 28, 23);   // the lodge's flap down to the Range's door: two flights turning on a landing against the west wall, the upper from its far end
+    K.solid(1, 48, 21, 48).down(22, 48, 13).solid(34, 61, 38, 72).solid(28, 64, 33, 72).solid(22, 67, 27, 72).solid(16, 70, 21, 72); trap(r, 8);   // one flight more, and the cut tiers of the retaining wall down to the postern yard
     K.wall('by_flint_galleted', 0, 0, 39, 74, 0.68);
     K.prop('extras/ex_flint_pier', 20, 48, { dy: 0 })
       .prop('sw_watch_lantern', 34, 15).prop('extras/ex_flint_pier', 5, 48, { dy: 0 }).prop('extras/ex_flint_pier', 3, 43, { dy: 0 }).prop('sf_grave_lantern', 16, 48).prop('sf_dig_tools', 13, 73).prop('sf_slate_lean', 36, 61).prop('sf_iron_cross', 30, 64).prop('sf_flint_cairn', 32, 23)
@@ -204,7 +205,7 @@ const ROOM = {
   // ringers' ladder on up through their floor to the passing bell and what the ringers keep. Its foot has a trap, down onto Lych Row.
   boneyards_d(r, K) {
     B(K, 'by_duckboards', 'by_ceil_wagon_roof', 'by_flint_coursed'); K.air(1, 2, 38, 72);
-    K.up(22, 72, 12).solid(34, 61, 38, 61).down(21, 48, 13).solid(1, 48, 20, 48); trap(r, 8);     // the terrace's door up to the Warden's
+    K.up(22, 72, 12).solid(34, 61, 38, 61).down(24, 48, 13).solid(1, 48, 23, 48); trap(r, 8);     // the terrace's door up to the Warden's: the upper flight three tiles along the landing from the head of the lower
     K.solid(1, 2, 38, 7).solid(1, 23, 9, 23).solid(14, 23, 38, 23).plat(10, 13, 23, BOARD); ladder(K, 10, 48, 23); K.plat(11, 13, 25, RUNG).plat(14, 22, 36, BOARD).pole(22.4, 36, 48, RAIL);   // the ringers' ladder, through the trap of their floor
     K.wall('by_flint_coursed', 0, 0, 39, 74, 0.68);
     K.hang('sc_bell_beam', 26, 8).prop('sw_hand_bell', 20, 30).prop('sw_lancet', 34, 16).prop('sw_lancet', 12, 12).prop('sw_lancet', 30, 42).prop('sw_tool_rack', 14, 65).prop('sf_coffin_bell', 30, 73).prop('sf_dig_tools', 16, 73)

@@ -63,12 +63,14 @@ const ROOM = {
     A(K, 'copper_grating_drain', 'flue_beam_lattice'); K.air(1, 2, 38, 72);
     // the bottom storey: the furnace's ovens, stepped up the west wall to a well in the floor above
     [[14, 70], [12, 67], [10, 64], [8, 60], [5, 56]].forEach(([x1, top]) => K.solid(1, top, x1, 72)); K.plat(6, 8, 52, 'flue_ledge').solid(1, 48, 2, 48).solid(9, 48, 38, 48);
-    // the middle storey: one long open flight up the flue, and the floor above trimmed back from its head
-    K.up(10, 47, 24).solid(1, 23, 28, 23).solid(34, 23, 38, 23);
+    // the middle storey: a dog-leg up the flue, its landing against nothing but the stair painter's posts, and the floor
+    // above trimmed back from its head (it was one open flight of twenty-four steps with nowhere to stand)
+    K.down(24, 36, 12).plat(20, 23, 36).up(21, 35, 13).solid(1, 23, 28, 23).solid(34, 23, 38, 23);
+    r.stairLands = [[20, 23, 36]];
     // the top storey: the loft ladder to the roof hatch
     hatch(K, 17, 23); trap(r, 17);
     K.wall('soot_brick_chalk', 0, 0, 39, 74).band('flue_stacks', 1, 38, 73, { dim: 0.45 }).band('pipe_forest', 1, 38, 48, { dim: 0.5 }).band('gauge_wall', 1, 38, 23, { dim: 0.5 });
-    K.prop('coke_basket', 28, 73).prop('coal_scuttle', 32, 73).prop('pipe_riser', 36, 73).prop('brazier_coals', 12, 70).prop('crucible_trio', 3, 56).prop('valve_wheel', 34, 42).prop('valve_wheel', 8, 17).prop('extras/soot_streak', 30, 60).prop('slag_bucket', 6, 48).prop('tongs_rack', 34, 23).prop('work_trestle', 8, 23);
+    K.prop('coke_basket', 28, 73).prop('coal_scuttle', 32, 73).prop('pipe_riser', 36, 73).prop('brazier_coals', 12, 70).prop('crucible_trio', 3, 56).prop('valve_wheel', 14, 42).prop('valve_wheel', 8, 17).prop('extras/soot_streak', 30, 60).prop('slag_bucket', 6, 48).prop('tongs_rack', 34, 23).prop('work_trestle', 8, 23);
     K.hang('lamp_chain', 30, 2).hang('lamp_chain', 30, 49).hang('lamp_chain', 8, 24);
     K.candles(73, 34); K.candles(48, 30); K.candles(23, 4, 36);
     K.foe('imp', 28, 62);
@@ -77,7 +79,7 @@ const ROOM = {
   // furnace's landing. The first time he stands in it, the work goes on without its master.
   lab_2g(r, K) {
     A(K, 'chalk_circle_slate', 'star_chart_vault'); K.air(1, 2, 78, 47).solid(1, 23, 30, 23);
-    K.down(31, 23, 13).solid(44, 36, 54, 37).down(55, 36, 12); trap(r, 57);
+    K.down(31, 23, 13).solid(43, 36, 54, 37).down(55, 36, 12); trap(r, 57);   // the landing runs under the upper flight's foot
     hung(K, 36, 42, 21, 'apparatus_gantry'); hung(K, 48, 54, 19, 'apparatus_gantry'); hung(K, 60, 66, 21, 'apparatus_gantry'); K.solid(72, 23, 78, 23);   // the high road over the work: three gantries on their chains from the gallery to the herb loft's balcony
     K.wall('soot_brick_chalk', 0, 0, 79, 49).band('furnace_row', 1, 78, 48, { dim: 0.45 }).band('diagram_wall', 1, 30, 23, { dim: 0.5 });
     K.prop('large/athanor_tower', 20, 48).prop('bgobj/great_scale', 49, 36, { dim: 0.25 }).prop('large/crystal_plinth', 8, 48).prop('bgobj/sigil_brazier', 72, 48, { dim: 0.15 }).prop('hourglass_stand', 6, 23).prop('diagram_drum', 12, 23).prop('work_chair', 24, 23)
@@ -122,7 +124,7 @@ const ROOM = {
     A(K, 'copper_grating_drain', 'flue_beam_lattice'); K.air(1, 2, 38, 47).solid(1, 23, 16, 23);
     K.plat(18, 35, 6, 'apparatus_gantry'); hung(K, 28, 33, 45, 'pulley_platform', 7); hung(K, 20, 25, 41, 'scale_pan', 7); hung(K, 28, 33, 38, 'chain_tray', 7); hung(K, 20, 25, 34, 'pulley_platform', 7); hung(K, 28, 33, 30, 'scale_pan', 7); hung(K, 20, 25, 27, 'chain_tray', 7); trap(r, 17);   // six pans, three and four rows apart: a single jump each
     K.wall('soot_brick_chalk', 0, 0, 39, 49).band('sil_cranes', 1, 38, 48, { dim: 0.3 }).band('bellows_gallery', 1, 38, 48, { dim: 0.5 });
-    K.prop('bottle_crate', 6, 48).prop('salt_sack', 10, 48).prop('firebrick_pile', 34, 48).prop('apron_post', 8, 23).prop('valve_wheel', 34, 42);
+    K.prop('bottle_crate', 6, 48).prop('salt_sack', 10, 48).prop('firebrick_pile', 34, 48).prop('apron_post', 8, 23).prop('valve_wheel', 14, 42);
     K.candles(48, 30); K.candles(23, 6);
     K.foe('imp', 30, 16);
   },
@@ -188,7 +190,7 @@ const ROOM = {
   // The Condenser: the long way round between the herb loft and the flue's top, four flights down its worm.
   lab_2q(r, K) {
     A(K, 'wet_lead_sheet', 'copper_rib_plate'); K.air(1, 2, 38, 72).solid(1, 23, 14, 23);
-    K.down(15, 23, 13).solid(28, 36, 38, 37).up(16, 47, 12).solid(1, 48, 15, 49).down(16, 48, 13).solid(29, 61, 38, 62).up(17, 72, 12);
+    K.down(15, 23, 13).solid(25, 36, 38, 37).up(13, 47, 12).solid(1, 48, 15, 49).down(16, 48, 13).solid(26, 61, 38, 62).up(14, 72, 12);   // each flight starts three tiles along the floor from the head of the one under it
     K.wall('copper_plate_patina', 0, 0, 39, 74, 0.8).band('sil_worm_coils', 1, 38, 73, { dim: 0.3 }).band('retort_racks', 1, 38, 73, { dim: 0.5 }).band('copper_wall', 1, 15, 48, { dim: 0.5 }).band('alembic_wall', 28, 38, 36, { dim: 0.5 });
     K.prop('bgobj/coil_jar', 8, 73, { dim: 0.15 }).prop('still_small', 6, 48).prop('demijohn', 34, 36).prop('water_butt', 34, 61).prop('pipe_elbow', 30, 28).prop('pipe_elbow', 8, 42);
     K.candles(73, 32); K.candles(48, 4); K.candles(23, 6);

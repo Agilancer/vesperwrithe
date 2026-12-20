@@ -49,6 +49,7 @@ const ROOM = {
   // square: stalls and the fountain. East, the weigh house's roof, the crane's jib, the arcade's pent, sign and
   // cornice to its upper door. The first time across, the curfew bell rings and the watch comes to clear the square.
   chainmarket_2(r, K) {
+    r.stairKeep = [[91, 12, 105, 22]];   // the stair up keeps off the well fountain
     K.skin('cm_drafted_marked', 'cm_setts_stretcher', 'cm_arcade_soffit', 2, 0.26).tone(0.72, STONE, true); r.outdoor = true;
     K.air(1, 0, 11, 22).air(12, 2, 30, 22).air(31, 0, 158, 22).solid(12, 2, 13, 7);
     K.solid(12, 8, 24, 9).solid(12, 10, 13, 18).down(25, 8, 15); head(K, 18, 20); lip(K, 17);
@@ -106,10 +107,10 @@ const ROOM = {
   // The Arcade: the shuttered shops between the square and the weigh house. The changer's counter, a gallery over it
   // that the square's roofs come in by, and under the gallery the mouth of the hoist well. The first bravo keeps it.
   chainmarket_6(r, K) {
-    M(K, 'cm_flags_studded', 'cm_arcade_soffit', 'cm_arcade_pinned'); K.air(1, 2, 38, 22).solid(1, 10, 16, 11).down(17, 10, 13).solid(11, 21, 15, 22); trap(r, 4);
+    M(K, 'cm_flags_studded', 'cm_arcade_soffit', 'cm_arcade_pinned'); K.air(1, 2, 38, 22).solid(1, 10, 10, 11).down(11, 10, 13).solid(11, 21, 15, 22); trap(r, 4);   // the counting gallery's stair comes down clear of the shutter shop
     back(K, 'cm_shutter_barred', 'par_arcade_lane');
-    K.prop('large/lg_shutter_shop', 27, 23, { dim: 0.15 }).prop('sc_scale_trestle', 13, 21).prop('sc_strongboxes_stacked', 4.5, 10).prop('sc_w_price_board', 9, 17).prop('sc_lamp_post', 35, 23).prop('sc_f_crate_corner', 33, 23).hang('sc_c_awning_fringe', 26, 2).hang('sc_c_lantern', 34, 2).prop('sc_w_hood_lamp', 6, 7);
-    K.candles(23, 18); K.candles(10, 14);
+    K.prop('large/lg_shutter_shop', 31, 23, { dim: 0.15 }).prop('sc_scale_trestle', 13, 21).prop('sc_strongboxes_stacked', 4.5, 10).prop('sc_w_price_board', 9, 17).prop('sc_lamp_post', 35, 23).prop('sc_f_crate_corner', 33, 23).hang('sc_c_awning_fringe', 26, 2).hang('sc_c_lantern', 34, 2).prop('sc_w_hood_lamp', 6, 7);
+    K.candles(23, 18); K.candles(10, 9);
     K.ent('chest', 6, 10, { item: 'arms', id: r.id });
     K.foe('bravo', 25, 23);
   },

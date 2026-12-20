@@ -65,6 +65,7 @@ const ROOM = {
     K.up(50, 22, 2, 22).solid(52, 21, 68, 22).down(69, 21, 2, 22);
     K.plat(42, 46, 18, 'plinth_bell').plat(42, 45, 14, 'acanthus_corbels').plat(48, 51, 10, 'plinth_bell').plat(56, 59, 9, 'acanthus_corbels').plat(63, 68, 9, 'censer_beam').plat(72, 75, 10, 'acanthus_corbels').plat(79, 83, 10, 'plinth_bell');
     K.wall('belgian_black', 0, 0, 119, 24, 0.62).band('columbarium', 1, 40, 23, { dim: 0.4 }).band('apse_arcade', 41, 84, 23, { dim: 0.4 }).band('columbarium', 85, 118, 23, { dim: 0.4, dx: 200 });
+    r.stairKeep = [[53, 14, 67, 23]];   // the stair up the burial vault keeps off the knight's tomb
     K.prop('large/knight_sarcophagus', 60, 21).prop('pricket_stand', 47, 23).prop('votive_slab', 74, 23).prop('prie_dieu', 78, 23).prop('monk_statue', 20, 23).prop('monk_statue', 100, 23, { flip: true })
       .prop('extras/col_banded', 41, 23).prop('extras/col_banded', 84, 23).prop('extras/web_corner', 86, 8).prop('extras/sconce_candle', 30, 19).prop('extras/sconce_candle', 106, 19);
     K.hang('censer', 60, 2);
@@ -87,12 +88,14 @@ const ROOM = {
     K.foe('squire', 24, 23).foe('squire', 46, 23);
   },
   // The Well Shaft: two storeys round the cloister's well. He lands on the upper floor (the font to the west, the bell
-  // stair to the east); a stairwell and the masons' stair go down to the well-head and the wayring.
+  // stair to the east); a stairwell decked flush over the masons' stair goes down to their ledge, and a flight on to
+  // the well-head and the wayring (it was three scaffold planks hopped like a ladder).
   cloister_4(r, K) {
     K.skin('mossy_weeps', 'flags_grass', 'ribbed_vault_bay');
-    K.air(1, 2, 38, 47).solid(1, 23, 23, 24).solid(29, 23, 38, 24);
-    K.solid(1, 36, 11, 37).down(12, 36, 12).plat(13, 17, 32, 'mason_scaffold').plat(20, 24, 29, 'mason_scaffold').plat(26, 28, 26, 'mason_scaffold').pole(26, 26, 48).pole(28, 26, 48).pole(20, 29, 48).pole(24, 29, 48);
-    K.down(27, 14, 9).plat(23, 26, 14, 'beam_ends_lilies').plat(21, 24, 10, 'beam_ends_lilies').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
+    K.air(1, 2, 38, 47).solid(1, 23, 15, 24).solid(29, 23, 38, 24).plat(16, 28, 23);   // the stairwell, decked flush: walked over, dropped through
+    K.solid(1, 36, 11, 37).down(12, 36, 12).up(9, 35, 13);   // the flight from the well-head to the masons' ledge, and the masons' stair up from it under the deck
+    K.down(27, 14, 9).plat(23, 26, 14).plat(21, 24, 10, 'beam_ends_lilies').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
+    r.stairLands = [[23, 26, 14]];   // the landing the bell stair's long flight comes up to, carried by the stair painter
     K.wall('mossy_weeps', 0, 0, 39, 49, 0.62).band('ivy_arcade', 1, 38, 23, { dim: 0.44 }).band('romanesque_walk', 1, 38, 48, { dim: 0.44 });
     K.prop('large/windlass_well', 30, 48).prop('cistern', 35, 48).prop('barrow', 20, 48).prop('pruning_ladder', 13, 36).prop('lawn_roller', 6, 36)
       .prop('rose_standard', 4, 23).prop('extras/lantern_hook', 10, 19).prop('extras/lantern_hook', 30, 44);
@@ -132,6 +135,7 @@ const ROOM = {
   // The Great Garth: the open court. A terrace with the fountain under the old yew, a belvedere over the east walk, the
   // Slide's cell beyond its east door. The first time he crosses it the gates shut, and the last thing to come is the yew.
   cloister_7(r, K) {
+    r.stairHand = -1;   // the east turret's stair climbs the other way from the aviary's next door
     K.skin('mossy_weeps', 'flags_grass', 'ribbed_vault_bay');
     K.air(1, 6, 29, 22).air(30, 0, 119, 22).air(120, 2, 158, 22);
     K.up(47, 22, 3, 22).solid(50, 20, 90, 22).down(91, 20, 3, 22);
@@ -150,22 +154,24 @@ const ROOM = {
         [{ kind: 'bramble', x: 40 * 16, y: 23 * 16 }, { kind: 'bonearcher', x: 106 * 16, y: 23 * 16 }, { kind: 'cherub', x: 70 * 16, y: 11 * 16 }],
         [{ kind: 'treant', x: 96 * 16, y: 23 * 16, elite: true }]] };
   },
-  // The Mason's Tower: a turret under repair, climbed by the masons' scaffold decks with bats across the jumps.
+  // The Mason's Tower: a turret under repair, climbed by the masons' stair with bats across the flights: up from the
+  // well's floor to their scaffold deck along the west wall and back over it to the upper turret's floor; the upper
+  // turret's scaffold decks are laid over with a stair to the hatch (src/stairs.js).
   cloister_8(r, K) {
     K.skin('mossy_weeps', 'wet_slabs');
     K.air(1, 2, 38, 47).solid(24, 23, 38, 24).solid(1, 2, 6, 14).solid(33, 26, 38, 40);
     const S = 'mason_scaffold';
-    K.plat(4, 11, 45, S).plat(14, 21, 41, S).plat(24, 31, 37, S).plat(13, 20, 34, S).plat(4, 11, 30, S).plat(13, 19, 27, S);
+    K.down(15, 35, 13).plat(1, 14, 35, S).up(12, 34, 12);   // the masons' stair and its deck
     K.plat(13, 18, 20, 'faggot_walk').plat(8, 12, 17, S).plat(15, 20, 14, 'faggot_walk').plat(13, 18, 10, S).plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
-    K.pole(4, 30, 48).pole(11, 30, 48).pole(13, 10, 48).pole(20, 10, 48).pole(24, 37, 48).pole(31, 37, 48).pole(8, 17, 30);
     K.wall('mossy_weeps', 0, 0, 39, 49, 0.62).wall('cracked_ivied_marble', 7, 2, 32, 22, 0.78).band('ruined_range', 1, 38, 48, { dim: 0.4 });
     K.prop('lawn_roller', 30, 48).prop('column_drums', 9, 48).prop('pruning_ladder', 22, 48).prop('tool_lean', 35, 23).prop('extras/col_broken_ivy', 34, 48).prop('shard_heap', 16, 48).prop('bucket_tipped', 26, 23)
       .prop('extras/torch_pitch', 4, 44).prop('extras/torch_pitch', 36, 19).prop('extras/crack_star', 20, 30).prop('extras/crack_hair', 28, 12);
     K.candles(48, 5, 35); K.candles(23, 30);
-    K.foe('flitter', 18, 38).foe('flitter', 27, 31).foe('flitter', 29, 8).foe('squire', 16, 27);
+    K.foe('flitter', 18, 38).foe('flitter', 27, 31).foe('flitter', 29, 8).foe('squire', 7, 35);
   },
   // The Pergola: a gravel walk under wisteria, planters to either hand with thorn lashes rooted in them.
   cloister_9(r, K) {
+    r.stairHand = 1;   // the vice climbs the other way from the Long Gallery's next door
     K.skin('mossy_weeps', 'gravel_moss', 'wisteria_pergola');
     K.air(1, 2, 78, 22).solid(30, 21, 37, 22).solid(46, 19, 54, 22).up(44, 22, 2, 22).down(55, 19, 4, 22).solid(64, 21, 70, 22);
     vice(K, 17, 23);
@@ -258,8 +264,9 @@ const ROOM = {
     K.air(1, 2, 38, 72);
     K.solid(27, 61, 38, 62).up(15, 72, 12).down(24, 48, 13).solid(1, 48, 23, 49).solid(30, 48, 38, 49);
     const B = 'beam_ends_lilies';
-    K.down(24, 36, 12).plat(21, 23, 36, B).down(8, 23, 13).solid(1, 23, 7, 24);   // the turret stair, the bell-frame gallery, the upper flight
-    K.up(8, 22, 13).plat(21, 26, 10, B).pole(22, 10, 36).pole(26, 10, 38).down(18, 2, 8).plat(16, 17, 2, 'ringed_threshold'); trap(r, 17);   // a flight to the ringers' gallery on the bell frame, and a return to the hatch (it was five frames climbed like a ladder)
+    K.down(24, 36, 12).plat(20, 23, 36).down(8, 23, 13).solid(1, 23, 7, 24);   // the turret stair over a landing on its way, the upper flight
+    r.stairLands = [[20, 23, 36]];   // the landing the two flights run on over, carried by the stair painter
+    K.up(5, 22, 13).plat(18, 26, 10, B).pole(21.4, 10, 36).pole(23.2, 10, 36).down(18, 2, 8).plat(16, 17, 2, 'ringed_threshold'); trap(r, 17);   // a flight back over the stair to the ringers' gallery on the bell frame (the frame's posts stand on the landing), and a return to the hatch (it was five frames climbed like a ladder)
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 48, { dim: 0.4 }).band('lunette_frescoes', 1, 38, 73, { dim: 0.44 }).band('bell_gable', 1, 38, 23, { dim: 0.4, dx: 250 });
     K.prop('bgobj/bell_tower', 12, 48, { dim: 0.3 }).prop('extras/newel', 15, 73).prop('extras/newel', 36, 48).prop('extras/newel', 20.5, 36).prop('bell_pull', 34, 66)
       .prop('extras/torch_pitch', 8, 68).prop('extras/torch_pitch', 34, 42).prop('extras/web_corner', 2, 4).prop('extras/feathers', 34, 48).prop('swallow_nest', 30, 2, { at: 'top' });
@@ -272,17 +279,19 @@ const ROOM = {
   cloister_f(r, K) {
     K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1);
     K.air(1, 2, 38, 72);
-    K.solid(1, 48, 14, 49).solid(25, 48, 38, 49).up(6, 47, 10).plat(16, 19, 38, 'acanthus_corbels').plat(18, 21, 34, 'fallen_shaft').up(22, 33, 11).solid(33, 23, 38, 24);
-    K.down(14, 60, 13).plat(9, 13, 60, 'acanthus_corbels').up(13, 59, 12); trap(r, 28);   // the short way home from the Warden: down onto the Long Gallery's balcony
-    K.pole(16.2, 38, 48).pole(19, 38, 48).pole(21, 34, 48).pole(9.2, 60, 73);
+    K.solid(1, 48, 14, 49).solid(24, 48, 38, 49).up(6, 47, 12).plat(18, 20, 36).up(20, 35, 13).solid(33, 23, 38, 24);   // one straight stair over a landing (it was two flights and a hop between them)
+    r.stairLands = [[18, 20, 36]];
+    K.down(14, 60, 13).plat(9, 13, 60, 'acanthus_corbels').up(12, 59, 12); trap(r, 28);   // the short way home from the Warden: down onto the Long Gallery's balcony
+    K.pole(9.2, 60, 73);
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).wall('belgian_black', 1, 50, 38, 74, 0.62).band('blind_trefoil', 1, 38, 48, { dim: 0.42 }).band('lily_frieze', 1, 38, 23, { dim: 0.44 }).band('columbarium', 1, 38, 73, { dim: 0.42 });
-    K.prop('bgobj/mourning_monument', 8, 48, { dim: 0.1 }).prop('bgobj/weeping_muse', 32, 48, { dim: 0.1 }).prop('bgobj/memorial_obelisk', 20, 73, { dim: 0.2 }).prop('monk_statue', 36, 23).prop('brazier', 34.5, 23)
+    K.prop('bgobj/mourning_monument', 29.5, 48, { dim: 0.1 }).prop('bgobj/weeping_muse', 5, 73, { dim: 0.1 }).prop('bgobj/memorial_obelisk', 30.5, 73, { dim: 0.2 })   // the monuments stand where no flight runs across them.prop('monk_statue', 36, 23).prop('brazier', 34.5, 23)
       .prop('extras/newel', 6, 48).prop('extras/newel', 27, 73).prop('votive_slab', 12, 48).prop('pricket_stand', 30, 48).prop('extras/sconce_candle', 4, 40).prop('extras/sconce_candle', 36, 16).prop('extras/crack_star', 20, 40);
     K.hang('censer', 20, 2).hang('censer', 10, 50);
     K.candles(48, 4, 36); K.candles(73, 6, 34);
   },
   // The Aviary: a small court round the bronze birdcage, and the crows that have the run of it now.
   cloister_g(r, K) {
+    r.stairKeep = [[16, 10, 23, 24]];   // the stair up keeps off the bronze aviary
     K.skin('mossy_weeps', 'flags_grass');
     K.air(1, 0, 38, 22).solid(1, 0, 4, 15).solid(35, 0, 38, 14);
     K.plat(4, 7, 19, 'acanthus_corbels').plat(5, 9, 15, 'acanthus_corbels').plat(5, 9, 11, 'acanthus_corbels').plat(31, 35, 19, 'acanthus_corbels').plat(30, 34, 15, 'acanthus_corbels'); trap(r, 17);

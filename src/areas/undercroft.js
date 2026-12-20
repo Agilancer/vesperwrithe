@@ -178,10 +178,10 @@ const ROOM = {
   },
   // The Dumbwaiter: the through way runs along its floor; a flight and a half climb past the hoist to the west door.
   undercroft_w(r, K) {
-    U(K, 'end_grain', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 13, 49);
-    upS(K, 15, 72, 12); K.solid(27, 61, 38, 62); dnS(K, 14, 48, 13);   // its foot on the head of the flight below, where the landing starts
+    U(K, 'end_grain', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 16, 49);
+    upS(K, 15, 72, 12); K.solid(27, 61, 38, 62); dnS(K, 17, 48, 13);   // its foot three tiles along the landing from the head of the flight below, so the two never run through each other
     K.wall('vault_herring', 0, 0, 39, 74).band('pipework_wall', 1, 38, 73, { dim: 0.45 }).band('bin_doors', 1, 12, 48, { dim: 0.5 }).band('lantern_ribs', 13, 38, 34, { dim: 0.25 }).band('cobweb_beams', 1, 38, 33, { dim: 0.25 });
-    K.prop('bgobj/dumbwaiter_shaft', 33, 61, { dim: 0.12 }).prop('sack_truck', 30, 73).prop('grain_sacks', 34, 73).prop('call_bell', 24, 68).prop('stave_barrel', 4, 48).prop('cellar_torch', 4, 68).prop('cellar_torch', 6, 43).prop('rope_coil', 29, 61);
+    K.prop('bgobj/dumbwaiter_shaft', 33, 61, { dim: 0.12 }).prop('sack_truck', 30, 73).prop('grain_sacks', 34, 73).prop('call_bell', 31, 68).prop('stave_barrel', 4, 48).prop('cellar_torch', 4, 68).prop('cellar_torch', 6, 43).prop('rope_coil', 29, 61);
     K.hang('tackle_block', 20, 21);
     K.candles(73, 8); K.candles(61, 36);
     K.foe('hound', 22, 73).foe('duskbat', 22, 21).foe('rat', 32, 61);

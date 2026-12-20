@@ -46,12 +46,12 @@ const ROOM = {
     K.skin('ci_clinker_signature', 'ci_ash_drift', 'ci_ceil_charred_beams', 2, 0.26).tone(0.72, IRON, true); r.outdoor = true;
     K.air(1, 0, 87, 22).air(88, 2, 110, 22).air(111, 0, 118, 22);
     K.up(82, 22, 15).solid(97, 8, 108, 9).solid(109, 2, 110, 18); head(K, 98, 100); lip(K, 97);
-    K.solid(20, 21, 27, 22).solid(44, 20, 52, 22).solid(41, 22, 43, 22).up(53, 19, 3).solid(56, 17, 65, 18).plat(66, 69, 14, RUNG).solid(70, 11, 75, 12); ladder(K, 70, 11);
+    K.solid(20, 21, 27, 22).solid(44, 20, 53, 22).solid(41, 22, 43, 22).up(53, 19, 3).solid(56, 17, 65, 18).plat(66, 69, 14, RUNG).solid(70, 11, 75, 12); ladder(K, 70, 11);
     K.plat(40, 43, 17, RUNG).plat(39, 41, 14, 'cip_eave_board').plat(24, 38, 11, 'cip_brick_coping');   // off the ash mound, up the cold hearth's gable end onto its roof
     night(K); K.par('par_pennyless_roofs', 0.45, 20, { dim: 0.42, ground: '#0d0a10' });
     K.wall('ci_charred_planks', 88, 0, 110, 24, 0.7).wall('ci_clinker_signature', 0, 0, 5, 24).wall('ci_clinker_signature', 114, 0, 119, 24);
     K.prop('bgobj/ci_cold_hearth', 32, 23, { dim: 0.25 }).prop('bgobj/ci_gutted_tenement', 67, 23, { dim: 0.3 }).prop('large/lg_chandlery_door', 100, 23, { dim: 0.15 })
-      .prop('sc_f_coal_cart', 23, 21).prop('large/lg_ash_yard', 48, 20, { dim: 0.1 }).prop('sc_f_rubble_heap', 75, 23).prop('sc_f_burnt_chair_table', 61, 17).prop('sc_f_ash_barrow', 36, 23).prop('sc_f_lamp_post', 80, 23).prop('sc_f_ash_sacks', 12, 23)
+      .prop('sc_f_coal_cart', 23, 21).prop('large/lg_ash_yard', 45.5, 20, { dim: 0.1 }).prop('sc_f_rubble_heap', 75, 23).prop('sc_f_burnt_chair_table', 61, 17).prop('sc_f_ash_barrow', 36, 23).prop('sc_f_lamp_post', 80, 23).prop('sc_f_ash_sacks', 12, 23)
       .prop('extras/ex_boot_prints_ash', 30, 23).prop('extras/ex_wheel_ruts_ash', 60, 23).prop('extras/ex_broken_brick_scatter', 72, 23).prop('sc_w_sign_bell', 92, 23).prop('extras/ex_timber_post', 56.5, 23, { dy: 0 }).prop('extras/ex_timber_post', 65, 23).prop('sc_w_cage_lamp', 68, 12).prop('extras/ex_charred_board_ends', 66, 17);
     K.ent('sign', 79, 23, { text: 'THE BURNT CHANDLERY' }).ent('brazier', 38, 23);
     K.ent('chest', 27, 11, { item: 'gold', id: r.id });
@@ -91,7 +91,7 @@ const ROOM = {
     night(K, 'par_smoke_plumes'); K.par('par_rail_trestle', 0.45, 20, { dim: 0.42, ground: '#0d0a10' });
     K.wall('ci_slag_blocks', 0, 0, 5, 24).wall('ci_slag_blocks', 154, 0, 159, 24);
     K.prop('bgobj/ci_sawtooth_row', 26, 23, { dim: 0.3 }).prop('bgobj/ci_kiln_house', 54, 23, { dim: 0.3 }).prop('bgobj/ci_twin_stacks', 66, 23, { dim: 0.3 }).prop('bgobj/ci_crane_gantry', 90, 23, { dim: 0.3 }).prop('bgobj/ci_water_tower', 130, 23, { dim: 0.25 }).prop('bgobj/ci_great_stack', 8, 23, { dim: 0.3 })
-      .prop('sc_f_rail_truck', 88, 17).prop('sc_f_ore_barrow', 98, 17).prop('large/lg_rail_tip', 110, 23, { dim: 0.1 }).prop('sc_f_slag_heap', 120, 21).prop('sc_f_clinker_heap', 40, 23).prop('sc_f_lamp_post', 68, 23).prop('sc_f_lamp_post', 150, 23).prop('sc_f_hoist_post', 134, 23)
+      .prop('sc_f_rail_truck', 88, 17).prop('sc_f_ore_barrow', 98, 17).prop('large/lg_rail_tip', 150, 23, { dim: 0.1 }).prop('sc_f_slag_heap', 120, 21).prop('sc_f_clinker_heap', 40, 23).prop('sc_f_lamp_post', 68, 23).prop('sc_f_lamp_post', 150, 23).prop('sc_f_hoist_post', 134, 23)
       .prop('extras/ex_clinker_scatter', 64, 23).prop('extras/ex_slag_spatter', 112, 23).prop('extras/ex_gantry_post', 84, 23, { layer: 'back' }).prop('extras/ex_gantry_post', 98, 23, { layer: 'back' });
     K.ent('sign', 12, 23, { text: 'THE SLAG RIDGE' }).ent('brazier', 42, 23).ent('brazier', 128, 23);
     K.ent('chest', 153, 23, { item: 'gold', id: r.id }).ent('sign', 100, 17, { text: 'THE CHANDLER\'S ROOF IS UNDER THIS RAIL. HE HEARS WHO WALKS IT.' });
@@ -175,6 +175,7 @@ const ROOM = {
   // The Gutted Floors: a tenement the stack was built through, two burnt floors with holes in them and the rubble under
   // the holes. A ward burns on the last of the chandler's candles.
   cinder_e(r, K) {
+    r.stairKeep = [[28, 5, 32, 10]];   // the stair up keeps off the bricked window
     C(K, 'ci_scorched_planks', 'ci_ceil_charred_beams', 'ci_charred_planks'); K.air(1, 2, 38, 22);
     K.solid(1, 17, 27, 18).solid(34, 17, 38, 18).solid(29, 20, 33, 22).solid(11, 11, 38, 12).solid(1, 11, 4, 12).solid(6, 14, 9, 16); ladder(K, 20, 11); trap(r, 6);
     back(K, 'ci_spalled_render', 'par_gutted_tenement');
