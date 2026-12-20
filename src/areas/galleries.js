@@ -47,31 +47,6 @@ const galleries = {
     prop('sf_scroll_urn', 61, 16);
     prop('sf_staff_tub', 53, 23);
   },
-  // A garden stair to the coach house. The treasure stays in view from the street.
-  dukesrow_2(r, ledge, prop) {
-    ledge(73, 77, 20, 'drp_hedge_planter');
-    ledge(80, 86, 16, 'drp_balcony');
-    ledge(89, 94, 13, 'drp_coach_eave');
-    prop('bgobj/drb_coach_house', 89, 23, 0.38);
-    prop('extras/ex_gilt_string', 75.5, 23);
-    prop('sf_cone_vase', 81, 16);
-    prop('sf_toppled_urn', 86, 23);
-    const chest = r.ents.find(e => e.type === 'chest' && e.x === 92 * TILE + 8);
-    if (chest) chest.y = 13 * TILE;
-  },
-  // Aqueduct. A high lock beam keeps the hatch below the sluice clear.
-  aqueduct_33(r, ledge, prop) {
-    ledge(10, 16, 18, 'mossy_corbel');
-    ledge(18, 22, 14, 'lock_beam');
-    ledge(25, 30, 17, 'sluice_sill');
-    prop('bgobj/great_sluice', 20, 23, 0.4);
-    prop('wooden_bucket', 26, 17);
-    stand(r, 'grotesque', 25);
-    const box = r.ents.find(e => e.type === 'chest');
-    if (box) box.y = 18 * TILE;
-  },
-  aqueduct_36(r) { stand(r, 'grotesque', 28); },
-  aqueduct_3e(r) { stand(r, 'bellhermit', 28); },
 
   // Ossuary. Descend around the rib cage and ascend by the lion
   // tomb. The last slab faces the hole once Grave Dive opens it.

@@ -9,6 +9,10 @@ import { spawnFx, number } from './fx.js';
 import { sfx } from './audio.js';
 import { smite, foes, foeBox } from './enemies.js';
 import { castSpell, updateSpells, drawSpells, resetSpells, wardStruck } from './spellfx.js';
+import { updateAfflict, drawAfflict, resetAfflict, hazard, burst } from './afflict.js';
+import { updateTechs, drawTechs, resetTechs, drawGlow, thirstOf, killed } from './techs.js';
+import { AFFLICT } from './arms.js';
+import { updateFam, drawFam, resetFam, famStruck } from './familiars.js';
 
 // ---- what he is wearing adds up: the harness, the familiar, what the weapon in his hand carries besides its edge, and
 // the bonus of any set he wears two or four pieces of. Summed once when what he wears changes, not every time it is asked.
@@ -33,7 +37,7 @@ export const stat = (k) => (G.save[k] || 0) + gift(k);
 export const defence = () => Math.floor(stat('con') / 3) + gift('def') + (G.buffs.ward ? G.buffs.ward.pow : 0);
 export const spellPower = (sp) => Math.round(sp.pow * (1 + 0.06 * ((G.save.lvl || 1) - 1))) + Math.floor(stat('int') * 0.8);   // a spell grows with him: 6% of its power for every level past the first
 // icons: the arms and the harness have their own (lazy) icon atlases; the rest are in the old ones
-export const iconOf = (id) => (SPELLS[id] ? ['spellbook', 'icon_' + id] : WEAPONS[id] ? (need('arms_icons'), ['arms_icons', 'i_' + id]) : ITEM(id) && (ITEM(id).slot || ITEM(id).look) ? (need('kit_icons'), ['kit_icons', 'k_' + id]) : FAMILIARS[id] ? ['fam', 'icon_' + id] : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
+export const iconOf = (id) => (SPELLS[id] ? ['spellbook', 'icon_' + id] : WEAPONS[id] ? (need('arms_icons'), ['arms_icons', 'i_' + id]) : ITEM(id) && (ITEM(id).slot || ITEM(id).look) ? (need('kit_icons'), ['kit_icons', 'k_' + id]) : FAMILIARS[id] ? (FAMILIARS[id].kind === 'blade' ? (need('famarms'), ['famarms', 'icon_' + id]) : ['fam', 'icon_' + id]) : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
 export const owns = (id) => G.save[ownList(id)].includes(id);
 // Something found goes up on a card (src/ui.js) in the order it was found: { item: id } or { vial: true }. A second
 // draught while the first card still stands only moves its tally on.
@@ -97,11 +101,11 @@ export const reserve = (id) => CHESTED.add(id);            // things that wait i
 
 // ---- things in flight
 // shot: { x, y, vx, vy, t, life, dmg, hits, art: [atlas, base, n, dur] , ... }
-const shoot = (o) => { const sh = { t: 0, life: 80, hits: new Set(), r: 5, ...o }; G.shots.push(sh); return sh; };
-const fxArt = (shape, el) => { const m = ART.atlases.gear.fx[shape]; return ['gear', `fx_${shape}_${el}_`, m.n, m.dur]; };
+export const shoot = (o) => { const sh = { t: 0, life: 80, hits: new Set(), r: 5, ...o }; G.shots.push(sh); return sh; };
+export const fxArt = (shape, el) => { const m = ART.atlases.gear.fx[shape]; return ['gear', `fx_${shape}_${el}_`, m.n, m.dur]; };
 const puff = (shape, el, x, y, o = {}) => G.mfx.push({ art: fxArt(shape, el), x, y, t: 0, flip: !!o.flip, follow: !!o.follow, loop: o.loop || 0, hit: o.hit || null });
-const hurtFoe = (z, sh, fromX) => smite(z, sh.dmg, fromX, sh.y, { kind: sh.kind, el: sh.el, hits: sh.hits, cls: sh.cls || 'stab', slow: sh.slow, push: sh.push, stun: sh.stun, heavy: sh.heavy, onKill: sh.leech ? () => heal(sh.leech) : null });
-function heal(n) { const s = G.save; if (n <= 0 || s.hp >= s.hpMax || G.player.dead) return; const v = Math.min(n, s.hpMax - s.hp); s.hp += v; number(G.player.x, G.player.y - 60, '+' + v, '#7fe08a'); }
+const hurtFoe = (z, sh, fromX) => { const hit = smite(z, sh.dmg, fromX, sh.y, { kind: sh.kind, el: sh.el, aff: sh.aff, hand: !!sh.w, hits: sh.hits, cls: sh.cls || 'stab', slow: sh.slow, push: sh.push, stun: sh.stun, heavy: sh.heavy, onKill: (e) => { if (sh.leech) heal(sh.leech); if (sh.w) killed(e, sh.w, G.player); if (sh.fam) famStruck(sh.fam, 3); } }); if (hit && sh.fam) famStruck(sh.fam, 1); return hit; };
+export function heal(n) { const s = G.save; if (n <= 0 || s.hp >= s.hpMax || G.player.dead) return; const v = Math.min(n, s.hpMax - s.hp); s.hp += v; number(G.player.x, G.player.y - 60, '+' + v, '#7fe08a'); }
 
 // the pack a weapon's pictures are in (tools/art/packs/arms.mjs): listed in the atlases' meta, loaded or not
 let PACK = null;
@@ -112,17 +116,26 @@ export const packOf = (id) => { if (!PACK) { PACK = {}; for (const n of lazyName
 export function loose(p, a) {
   // it leaves at the height of the hand that looses it on this frame (the hero atlas' `hd`), so a ball is never seen to start below its barrel
   const H = ART.atlases.hero, an = H && H.anims[a.name], hd = an && an.hd[animAt(an, a.t)[0]];
-  const w = WEAPONS[a.id], pk = packOf(a.id), dmg = w.atk + gift('atk') + Math.floor(stat('str') * (a.cls === 'shoot' ? 0.2 : 0.5)), y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
-  const sp = { el: w.el, slow: w.slow || (w.el === 'ice' ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) + (w.el === 'storm' ? 12 : 0) ? 40 : 0, push: w.knock || (w.el === 'wind' ? 3 : 0), leech: w.drain || 0, face: f, dmg };
+  const w = WEAPONS[a.id], pk = packOf(a.id), dmg = w.atk + thirstOf(a.id) + gift('atk') + Math.floor(stat('str') * (a.cls === 'shoot' ? 0.2 : 0.5)), y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
+  const sp = { el: w.el, aff: w.aff, w, slow: w.slow || (w.el === 'ice' && !w.aff ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) ? 40 : 0, push: w.knock || 0, leech: w.drain || 0, face: f, dmg };
+  const fan = a.tech === 'volley' ? [-0.24, -0.12, 0, 0.12, 0.24] : a.tech === 'split' ? [-0.2, 0, 0.2] : [0];   // an art: five loosed in a fan, or one thrown that splits in three
+  if (fan.length > 1) { for (const an of fan) looseOne(p, a, w, pk, { ...sp, dmg: an ? Math.round(dmg * 0.75) : dmg }, y, f, an); return; }
+  looseOne(p, a, w, pk, sp, y, f, 0);
+}
+function looseOne(p, a, w, pk, sp, y, f, an) {
+  const fly = (n) => [pk, `fly_${a.id}_`, n, 3], fn = (atlasMeta(pk) && atlasMeta(pk).fly && atlasMeta(pk).fly[a.id]) || 4;
+  if (w.type === 'glaive') { shoot({ ...sp, kind: 'boom', id: a.id, x: p.x + f * 14, y, vx: f * 5.2, vy: an * 5, life: 170, out: 40, cls: 'slash', art: fly(fn), spin: true, r: 9, pierce: true }); sfx('swing'); return; }   // a gyre blade wheels wide through them and home
+  if (w.type === 'javelin') { shoot({ ...sp, kind: 'blade', x: p.x + f * 16, y: y - 4, vx: f * 8.4, vy: -0.9 + an * 6, grav: 0.06, life: 70, cls: 'thrust', art: fly(3), pick: (sh) => (sh.vy < -0.5 ? 0 : sh.vy > 0.5 ? 2 : 1), r: 6, long: 12 }); sfx('swing'); return; }   // a javelin goes through a file of them
+  if (w.type === 'flask') { shoot({ ...sp, kind: 'flask', x: p.x + f * 14, y: y - 4, vx: f * 4, vy: -3.2 + an * 6, grav: 0.18, life: 120, cls: 'stab', art: fly(4), once: true, burstAt: true }); sfx('swing'); return; }   // a flask arcs and bursts where it lands
   if (a.cls === 'throw') {
     const kind = (w.parts && w.parts.kind) || 'boomerang', old = ART.atlases.gear && ART.atlases.gear.frames[`boom_${a.id}_0`], n = (atlasMeta(pk) && atlasMeta(pk).fly && atlasMeta(pk).fly[a.id]) || 4, art = old ? ['gear', `boom_${a.id}_`, 4, 3] : [pk, `fly_${a.id}_`, n, 3];
-    if (kind === 'knife') shoot({ ...sp, kind: 'blade', x: p.x + f * 14, y, vx: f * 6.4, vy: 0, life: 60, once: true, cls: 'stab', art });
-    else if (kind === 'axe' || kind === 'star') shoot({ ...sp, kind: 'blade', x: p.x + f * 14, y: y - 4, vx: f * 4.2, vy: -2.6, grav: 0.13, life: 90, cls: kind === 'axe' ? 'heavy' : 'slash', heavy: kind === 'axe', art });
-    else shoot({ ...sp, kind: 'boom', id: a.id, x: p.x + f * 14, y, vx: f * 4.6, vy: 0, life: 150, out: 34, cls: 'slash', art, spin: true });
+    if (kind === 'knife') shoot({ ...sp, kind: 'blade', x: p.x + f * 14, y, vx: f * 6.4, vy: an * 6, life: 60, once: true, cls: 'stab', art });
+    else if (kind === 'axe' || kind === 'star') shoot({ ...sp, kind: 'blade', x: p.x + f * 14, y: y - 4, vx: f * 4.2, vy: -2.6 + an * 6, grav: 0.13, life: 90, cls: kind === 'axe' ? 'heavy' : 'slash', heavy: kind === 'axe', art });
+    else shoot({ ...sp, kind: 'boom', id: a.id, x: p.x + f * 14, y, vx: f * 4.6, vy: an * 5, life: 150, out: 34, cls: 'slash', art, spin: true });
     sfx('swing');
   } else if (w.type === 'bow' || w.type === 'crossbow') {
-    shoot({ ...sp, kind: 'ball', x: p.x + f * 20, y: y - 1, vx: f * (w.type === 'bow' ? 8 : 9.5), vy: 0, life: 56, cls: 'stab', art: [pk, `shot_${a.id}_`, 1, 9], once: !w.pierce }); sfx('swing');
-  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: 0, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 2, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
+    shoot({ ...sp, kind: 'ball', x: p.x + f * 20, y: y - 1, vx: f * (w.type === 'bow' ? 8 : 9.5), vy: an * 8, life: 56, cls: 'stab', art: [pk, `shot_${a.id}_`, 1, 9], once: !w.pierce }); sfx('swing');
+  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: an * 8, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 2, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
 }
 export const boomOut = (id) => G.shots.some((s) => s.kind === 'boom' && s.id === id);
 
@@ -145,10 +158,13 @@ function updateShots() {
     sh.x += sh.vx; sh.y += sh.vy;
     if (sh.ground) { const f = floorAt(sh.x, sh.y - 12, sh.y + 12, true); if (f === null || wallAt(sh.x, sh.y, 4, 12)) { sh.dead = true; continue; } sh.y = f; }
     else if (sh.fall) { const f = floorAt(sh.x, sh.y - 6, sh.y + 4, true); if (f !== null && sh.y > G.cam.y + 20) { sh.dead = true; if (sh.el) puff('burst', sh.el, sh.x, f - 4); continue; } }
-    else if (sh.kind !== 'boom' && solid(sh.x, sh.y)) { sh.dead = true; if (sh.el) puff('burst', sh.el, sh.x - sh.vx, sh.y); else spawnFx('spark', sh.x - sh.vx, sh.y); continue; }
+    else if (sh.kind !== 'boom' && solid(sh.x, sh.y)) { sh.dead = true; if (sh.burstAt) { flaskBurst(sh); continue; } if (sh.aff) burst(sh.aff, sh.x - sh.vx, sh.y, 6, 4); else if (sh.el) puff('burst', sh.el, sh.x - sh.vx, sh.y); else spawnFx('spark', sh.x - sh.vx, sh.y); continue; }
+    if (sh.burstAt && floorAt(sh.x, sh.y - 4, sh.y + 2, true) !== null && sh.vy > 0) { sh.dead = true; flaskBurst(sh); continue; }
+    if (sh.aff && G.tick % 3 === 0) burst(sh.aff, sh.x - sh.vx, sh.y, 1, 2);   // an afflicted arm in flight trails motes of it
     const box = sh.ground ? [sh.x - sh.r, sh.y - sh.tall, sh.r * 2, sh.tall] : [sh.x - sh.r - (sh.long || 0), sh.y - sh.r, sh.r * 2 + (sh.long || 0) * 2, sh.r * 2];
     for (const z of foes()) { if (sh.hits.has(z) || !overlap(box, foeBox(z))) continue;
-      if (hurtFoe(z, sh, sh.x - sh.vx * 4)) { if (sh.el) puff('burst', sh.el, z.x, sh.ground ? z.y - 14 : sh.y); if (sh.chain) { const n = foes().find((o) => o !== z && !sh.hits.has(o) && Math.abs(o.x - z.x) < 90); if (n) { sh.x = z.x; sh.vx = Math.sign(n.x - z.x) * 7.5; sh.life += 10; } } if (sh.once) { sh.dead = true; break; } } }
+      if (sh.burstAt) { sh.dead = true; flaskBurst(sh); break; }
+      if (hurtFoe(z, sh, sh.x - sh.vx * 4)) { if (sh.el && !sh.aff) puff('burst', sh.el, z.x, sh.ground ? z.y - 14 : sh.y); if (sh.chain) { const n = foes().find((o) => o !== z && !sh.hits.has(o) && Math.abs(o.x - z.x) < 90); if (n) { sh.x = z.x; sh.vx = Math.sign(n.x - z.x) * 7.5; sh.life += 10; } } if (sh.once) { sh.dead = true; break; } } }
     if (sh.t > sh.life || sh.x < G.cam.x - 80 || sh.x > G.cam.x + G.ww + 80) sh.dead = true;
   }
   G.shots = G.shots.filter((s) => !s.dead);
@@ -158,47 +174,24 @@ function updateShots() {
   G.mfx = G.mfx.filter((f) => !f.dead);
 }
 
-// ---- the familiar
-function summon() { const p = G.player, id = G.save.eq.fam, F = FAMILIARS[id]; if (!F) { G.fam = null; return; } G.fam = { id, x: p.x - p.face * 16, y: F.kind === 'ground' ? p.y : p.y - 52, vx: 0, vy: 0, face: p.face, t: 0, cd: 60, state: 'follow', target: null }; puffSpark(G.fam.x, G.fam.y - (F.kind === 'ground' ? 8 : 0)); }
-const puffSpark = (x, y) => { for (let i = 0; i < 4; i++) spawnFx('spark', x + rnd(-6, 6), y + rnd(-6, 6)); };
-function updateFam() {
-  const p = G.player, s = G.save; if (!s.eq.fam) { G.fam = null; return; } if (!G.fam || G.fam.id !== s.eq.fam) summon();
-  const m = G.fam, F = FAMILIARS[m.id]; m.t++; if (m.cd > 0) m.cd--; if (p.dead) return;
-  const hit = (z) => smite(z, F.pow + Math.floor(stat('int') * 0.3), m.x, m.y + (F.kind === 'ground' ? -10 : 20), { soft: true, slow: F.slow, cls: m.id === 'sword' || m.id === 'scythe' ? 'slash' : 'stab' });
-  if (F.kind === 'ground') {
-    const tx = p.x - p.face * 20, z = nearest(m.x, m.y, 90), goal = z && Math.abs(z.y - p.y) < 40 ? z.x - Math.sign(z.x - m.x) * 12 : tx, dx = goal - m.x;
-    if (Math.abs(p.x - m.x) > 190 || Math.abs(p.y - m.y) > 110) { m.x = tx; m.y = p.y; puffSpark(m.x, m.y - 8); }
-    m.vx = Math.abs(dx) > 3 ? clamp(dx * 0.2, -2.5, 2.5) : 0; if (Math.abs(m.vx) > 0.2) m.face = Math.sign(m.vx); m.moving = Math.abs(m.vx) > 0.3;
-    if (!wallAt(m.x + m.vx, m.y, 4, 10)) m.x += m.vx;
-    const f = floorAt(m.x, m.y - 14, m.y + 8, true); if (f !== null) { m.y = f; m.vy = 0; } else { m.vy = Math.min(6, m.vy + 0.3); m.y += m.vy; if (m.y > G.rh + 40) { m.x = tx; m.y = p.y; } }
-    if (z && m.cd <= 0 && Math.abs(z.x - m.x) < 20 && Math.abs(z.y - m.y) < 30) { m.face = Math.sign(z.x - m.x) || m.face; if (hit(z)) m.cd = F.cd; }
-    return;
-  }
-  // fliers and floaters keep station over his shoulder, bobbing
-  const hx = p.x - p.face * 22, hy = p.y - 70 + Math.sin(m.t * 0.07) * 3;
-  if (m.state === 'dive') {
-    const z = m.target; if (!z || z.dead || z.state === 'death' || m.t - m.t0 > 70) { m.state = 'follow'; }
-    else { const dx = z.x - m.x, dy = z.y - 30 - m.y, d = Math.hypot(dx, dy) || 1; m.x += (dx / d) * 4.2; m.y += (dy / d) * 4.2; m.face = Math.sign(dx) || m.face; if (d < 10) { hit(z); m.state = 'follow'; m.cd = F.cd; } }
-  } else {
-    const dx = hx - m.x, dy = hy - m.y; m.x += clamp(dx * 0.12, -4.5, 4.5); m.y += clamp(dy * 0.12, -4.5, 4.5); if (Math.abs(dx) > 220) { m.x = hx; m.y = hy; } if (Math.abs(dx) > 6) m.face = Math.sign(dx); else m.face = p.face;
-    if (m.cd <= 0) {
-      if (F.kind === 'strike') { const z = nearest(m.x, m.y + 30, 120); if (z) { m.state = 'dive'; m.target = z; m.t0 = m.t; } }
-      else if (F.kind === 'shoot') { const z = nearest(m.x, m.y + 30, 170); if (z) { const dx2 = z.x - m.x, dy2 = z.y - 30 - m.y, d = Math.hypot(dx2, dy2) || 1; m.face = Math.sign(dx2) || m.face; shoot({ x: m.x + m.face * 6, y: m.y, vx: (dx2 / d) * 3.6, vy: (dy2 / d) * 3.6, dmg: F.pow + Math.floor(stat('int') * 0.3), el: F.el, once: true, art: fxArt('orb', F.el), life: 90, r: 4, soft: true }); m.cd = F.cd; sfx('tick'); } }
-      else if (F.mend) { if (s.hp < s.hpMax) { heal(F.mend); puffSpark(p.x, p.y - 40); } m.cd = F.cd; }
-      else if (F.stun) { const near = foes().filter((z) => Math.hypot(z.x - p.x, z.y - p.y) < 130); if (near.length) { for (const z of near) z.stun = F.stun; sfx('level'); puff('nova', 'holy', m.x, m.y); m.cd = F.cd; } else m.cd = 30; }
-    }
-  }
+// a flask breaks: a splash of what it held (it strikes everything near), and a pool or a cloud of it left on the floor
+function flaskBurst(sh) {
+  const aff = sh.aff || 'burn', R = 34; burst(aff, sh.x, sh.y - 4, 18, 12); G.shake = Math.max(G.shake, 2); sfx('squelch');
+  for (const z of foes()) { const b = foeBox(z); if (Math.abs(b[0] + b[2] / 2 - sh.x) < R + b[2] / 2 && Math.abs(b[1] + b[3] / 2 - sh.y) < R + b[3] / 2) hurtFoe(z, { ...sh, hits: new Set() }, sh.x); }
+  hazard(sh.x, sh.y, aff, Math.max(1, Math.round(sh.dmg * 0.35)), { life: 160, w: 60 });
 }
 
+// ---- the familiar: src/familiars.js
+
 // ---- once a tick, and once a room
-export function resetMagic() { G.shots = []; G.mfx = []; G.fam = null; G.castCd = 0; G.buffs = G.buffs || {}; resetSpells(); }
+export function resetMagic() { G.shots = []; G.mfx = []; resetFam(); G.castCd = 0; G.buffs = G.buffs || {}; resetSpells(); resetAfflict(); resetTechs(); }
 let mpAcc = 0, hpAcc = 0;
 export function updateMagic() {
   const s = G.save; if (G.castCd > 0) G.castCd--;
   for (const k of Object.keys(G.buffs)) if (--G.buffs[k].t <= 0) delete G.buffs[k];
   mpAcc += (3 + gift('regen')) / 600; if (mpAcc >= 1) { mpAcc -= 1; if (s.mp < s.mpMax && !G.player.dead) s.mp++; }
   hpAcc += gift('mend') / 600; if (hpAcc >= 1) { hpAcc -= 1; heal(1); }
-  updateShots(); updateFam(); updateSpells();
+  updateShots(); updateFam(); updateSpells(); updateTechs(); updateAfflict();
 }
 // whoever struck him pays for it, if he is wearing thorns
 export function thorns(fromX) { wardStruck(fromX); const n = gift('thorns') + (G.buffs.ward ? G.buffs.ward.thorns : 0); if (!n) return; const z = foes().filter((o) => Math.abs(o.x - fromX) < 30)[0]; if (z) smite(z, n, G.player.x, z.y - 30, { soft: true }); }
@@ -206,8 +199,10 @@ export const onKill = () => { const l = gift('leech'); if (l) heal(l); };
 
 export function drawMagic(ctx, cx, cy) {
   const p = G.player, m = G.fam;
-  if (m && ART.atlases.fam) { const meta = ART.atlases.fam.fams[m.id], F = FAMILIARS[m.id], still = F.kind === 'ground' && !m.moving, i = still ? 0 : Math.floor(m.t / meta.dur) % meta.n; draw(ctx, 'fam', `${m.id}_${i}`, m.x - cx, m.y - cy, m.face < 0); }
-  for (const sh of G.shots) { const [at, base, n, dur] = sh.art, i = Math.floor(sh.t / dur) % n; draw(ctx, at, base + i, sh.x - cx, sh.y - cy, (sh.face || Math.sign(sh.vx)) < 0); }
+  drawFam(ctx, cx, cy);
+  drawAfflict(ctx, cx, cy);
+  for (const sh of G.shots) { const [at, base, n, dur] = sh.art, i = sh.pick ? sh.pick(sh) : Math.floor(sh.t / dur) % n, fl = (sh.face || Math.sign(sh.vx)) < 0; if (sh.aff) drawGlow(ctx, at, base + i, sh.x - cx, sh.y - cy, fl, sh.aff); draw(ctx, at, base + i, sh.x - cx, sh.y - cy, fl); }
+  drawTechs(ctx, cx, cy);
   for (const f of G.mfx) { const [at, base, n, dur] = f.art, i = Math.min(n - 1, Math.floor(f.t / dur)); draw(ctx, at, base + i, f.x - cx, f.y - cy, f.flip); }
   drawSpells(ctx, cx, cy);
   // a ward or a following wind not of a spell (those draw their own) shows as a turn of the aura every so often

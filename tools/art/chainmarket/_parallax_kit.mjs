@@ -7,6 +7,8 @@ import { bayer } from '../px.mjs';
 export * from './_bgobj_parts.mjs';
 export { bayer };
 export const W = 512;
+// the wavering edge of a haze or mist step: two incommensurate waves periodic in the 512 wrap (no scallop row, no noise)
+export const hz = (x, sd) => 0.16 * Math.sin((x / W) * Math.PI * 6 + sd) + 0.12 * Math.sin((x / W) * Math.PI * 14 + 2.1 * sd);
 export const Tx = (h) => new K.Cv(W, h, true);
 const { at, lit, hash, Sk, Cd, Dp, St, Mo, Gd, Wd, Ir, Wx, Cv, ashlar, wall, belt, doorway, win, crowGable, chimney, parapet, hipRoof, slateBand, quoins, plinth, slab, cornice, lsc, LS } = K;
 
@@ -16,16 +18,16 @@ export const fb = (x, seed = 0, y = 0) => tn(x, 128, seed, y) * 0.5 + tn(x, 32, 
 
 // ---- sky ---------------------------------------------------------------------------------------------------------------------
 export function sky(T, H, o = {}) { const t0 = o.top ?? 0.8, t1 = o.bot ?? 5.0, pw = o.pow ?? 1, y1 = o.y1 ?? H * 0.78;
-  for (let y = 0; y < H; y++) { const q = Math.min(1, y / y1), v = t0 + (t1 - t0) * Math.pow(q, pw), k = Math.floor(v), fr = v - k; for (let x = 0; x < W; x++) T.px(x, y, at(Sk, k + (fr > bayer(x, y) ? 1 : 0))); } }
+  for (let y = 0; y < H; y++) { const Y = y - (y & 1), q = Math.min(1, Y / y1), v = t0 + (t1 - t0) * Math.pow(q, pw), k = Math.floor(v), fr = v - k; for (let x = 0; x < W; x++) { const up = fr > 0.5 + 0.36 * Math.sin((x / W) * Math.PI * 4 + k * 1.7) * Math.sin((x / W) * Math.PI * 2 + k * 0.6); T.px(x, y, at(Sk, k + (up ? 1 : 0))); } } }   // flat bands, level wisps at their edges (no checker)
 export function moon(T, cx, cy, r) { const halo = r * 2.4;
-  for (let y = Math.floor(cy - halo); y <= cy + halo; y++) for (let x = Math.floor(cx - halo); x <= cx + halo; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), c = T.get(x, y); if (!(c >>> 24)) continue; if (d > r && d < halo) { const q = 1 - (d - r) / (halo - r), k = Math.floor(q * 2.2 + (bayer(x, y) - 0.5) * 0.9); if (k > 0) T.px(x, y, lit(c, k)); } }
+  for (let y = Math.floor(cy - halo); y <= cy + halo; y++) for (let x = Math.floor(cx - halo); x <= cx + halo; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy), c = T.get(x, y); if (!(c >>> 24)) continue; if (d > r && d < halo) { const q = 1 - (d - r) / (halo - r), k = q > 0.72 ? 2 : q > 0.38 ? 1 : 0; if (k > 0) T.px(x, y, lit(c, k)); } }   // the halo in two flat rings
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x + 0.5, y + 0.5); if (d <= r) { const sh = (x - y * 0.4) / r; let t = 1.7 + sh * 0.7 - (d / r) * 0.4; const cr = [[-r * 0.3, -r * 0.2, r * 0.22], [r * 0.2, r * 0.35, r * 0.17]].some(([a, b, c]) => Math.hypot(x - a, y - b) < c); if (cr) t -= 0.8; T.px(cx + x, cy + y, at(Mo, t)); } } }
 export function stars(T, y0, y1, n, seed = 1) { for (let i = 0; i < n; i++) { const x = Math.floor(hash(i, 1, seed) * W), y = y0 + Math.floor(hash(i, 2, seed) * (y1 - y0)); const R = hash(i, 3, seed) > 0.7 ? Mo : Sk; const c = hash(i, 3, seed) > 0.7 ? Mo[0] : Sk[7]; if (!(T.get(x, y) >>> 24)) continue; T.px(x, y, c); T.px(x + 1, y, c); T.px(x, y + 1, c); T.px(x + 1, y + 1, c); } }
 // a banded cloud: a flat-bottomed ridge of dusk cloud, `thick` tall, lit on the upper right; only over what is already painted (sky) unless o.alpha
 export function cloudBand(T, y, thick, o = {}) { const sd = o.seed ?? 3, b = o.base ?? 2;
-  for (let x = 0; x < W; x++) { const h = Math.round(thick * (0.25 + 0.75 * fb(x, sd))), top = y - h; for (let yy = top; yy < y; yy++) { const t = (yy - top) / Math.max(1, h); if (!o.alpha && !(T.get(x, yy) >>> 24)) continue; const lt = b + (1 - t) * 1.2 - t * 0.4 + (tn(x, 16, sd + 1) - 0.5); T.px(x, yy, at(Cd, Math.floor(lt + (bayer(x, yy) - 0.5) * 0.6 + 0.5))); } } }
+  for (let x = 0; x < W; x++) { const h = Math.round(thick * (0.25 + 0.75 * fb(x, sd))), top = y - h; for (let yy = top; yy < y; yy++) { const t = (yy - top) / Math.max(1, h); if (!o.alpha && !(T.get(x, yy) >>> 24)) continue; const lt = b + (1 - t) * 1.2 - t * 0.4 + (tn(x, 16, sd + 1) - 0.5); T.px(x, yy, at(Cd, Math.floor(lt + 0.5))); } } }   // flat steps
 // a mist band: lifts what lies under it by a dithered step or two (value, not blur)
-export function haze(T, y0, y1, o = {}) { const k = o.k ?? 1.6; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const v = q * k * (0.6 + fb(x, o.seed ?? 4, y >> 3) * 0.8), s = Math.floor(v + bayer(x, y) * 0.9); if (s > 0) T.px(x, y, lit(c, s)); } } }
+export function haze(T, y0, y1, o = {}) { const k = o.k ?? 1.6; for (let y = y0; y < y1; y++) { const q = 1 - Math.abs(((y - (y & 1)) - (y0 + y1) / 2) / ((y1 - y0) / 2)); for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const s = Math.floor(q * k + 0.3 + hz(x, (o.seed ?? 4) * 1.3)); if (s > 0) T.px(x, y, lit(c, s)); } } }   // whole steps, level wisps (no checker)
 export function foot(T, n = 8, d = 1) { for (let y = T.h - n; y < T.h; y++) for (let x = 0; x < W; x++) { const c = T.get(x, y); if (c >>> 24) T.px(x, y, lit(c, -(((y - (T.h - n)) / n) > 0.5 ? d + 0.4 : d))); } }
 // darken everything painted inside a box by d ramp steps (a layer's depth tone, or a cast shadow)
 export const tone = (T, x0, y0, x1, y1, d) => T.map(x0, y0, x1, y1, (c) => lit(c, -d));
@@ -73,3 +75,8 @@ export class Sil {
     for (let y = 0; y < this.h; y++) for (let x = 0; x < W; x++) { const v = this.m[y * W + x]; if (!v) continue; let c = v === 2 ? base2 : v === 3 ? Dp[1] : base; if (!this.get(x, y - 1)) c = rimT; else if (!this.get(x + 1, y)) c = rimR; T.px(x, y, c); } }
 }
 export const silTx = (H, fn, o = {}) => { const T = Tx(H), S = new Sil(H), post = fn(S, T, H); S.paint(T, o); if (typeof post === 'function') post(T, H, S); return T; };
+// a flat haze for the strips that stand against the room's own night: lifts what is painted by whole steps toward the band's middle, its edges
+// drawn out in level wisps (no checker to shimmer as the strip slides)
+export function flatHaze(T, y0, y1, o = {}) { const k = o.k ?? 1.2, sd = o.seed ?? 4;
+  for (let y = y0; y < y1; y++) { const q = 1 - Math.abs(((y - (y & 1)) - (y0 + y1) / 2) / ((y1 - y0) / 2));
+    for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const d = Math.floor(q * k + 0.3 + hz(x, sd)); if (d > 0) T.px(x, y, lit(c, d)); } } }

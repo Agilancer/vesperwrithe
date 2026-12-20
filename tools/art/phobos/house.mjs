@@ -6,6 +6,7 @@
 import { Img, hash, rng, clamp } from '../px.mjs';
 import { ENV as E, ARMS as AR, ZOMBIE as Z } from '../palette.mjs';
 import { idx, bellDevice } from '../env.mjs';
+import { CLOTH } from '../cloth.mjs';
 
 export const HMAX = 336;   // every front is painted on a canvas this tall, its foot on the last row
 const T = (R, t) => idx(R, t);
@@ -134,6 +135,7 @@ export function boneBand(img, x0, x1, y) { const B = Z.bone; for (let x = x0; x 
     for (let i = 6; i < 10; i++) { img.px(x + i, y + 3, T(B, 3)); img.px(x + i, y + 4, T(B, 1)); } } }
 export function banner(img, x, y, w, h, R, o = {}) {
   for (let i = -2; i < w + 2; i++) { img.px(x + i, y, T(E.iron, 3)); img.px(x + i, y + 1, T(E.iron, 1)); }
+  if (CLOTH.bare) return;   // its rod stays; the cloth is cut out to wave (tools/art/cloth.mjs)
   for (let j = 2; j < h; j++) for (let i = 0; i < w; i++) { const notch = j > h - 6 ? (j - (h - 6)) : 0; if (notch && Math.abs(i - w / 2 + 0.5) < notch) continue; img.px(x + i, y + j, T(R, 2 + (i === w - 1 ? 1 : i === 0 ? -1 : 0) + (i === (w >> 1) ? 1 : 0))); }
   if (o.bell) bellDevice(img, x + (w >> 1), y + 6, E.gold, 3);
   if (o.mark) { const cx = x + (w >> 1), cy = y + Math.round(h * 0.4); for (let a = 0; a < 20; a++) { const t = (a / 20) * Math.PI * 2; img.px(Math.round(cx + Math.cos(t) * 3.5), Math.round(cy + Math.sin(t) * 3.5), T(E.iron, 3)); } for (const s of [-1, 1]) for (let j = 0; j < 5; j++) img.px(cx + s * (2 + (j >> 1)), cy - 4 - j, T(E.blood, 3)); }   // Velscour's mark: an iron ring, two red flame horns
