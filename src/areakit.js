@@ -251,10 +251,12 @@ export function drawKitSky(ctx, cx, cy) {
   // skyline (src/landmarks.js) as far as the view allows: in a low one (a phone held sideways) its disc stays whole under
   // the top of the view and the far roofs cover its foot.
   { const M = (SMOKE_SKY.has(r.theme) ? S.woods_moonS : S.woods_moon) || S.woods_moon, mo = r.moon || [0.72, 58];
-    if (M) { const R = (M.w >> 1) - 51; let my = Math.min(mo[1] + lift * 0.02, skylineRoof(r, G.wh, cy) - R - 4);   // R: the disc's radius (moon() in tools/art/woods_distance.mjs keeps 51 px round it)
-      for (const [, im, y] of strips) my = Math.min(my, y + roofline(im) - R - 4);
-      my = Math.max(my, R + 6);   // but never sliced by the top of the view: in a short one far roofs cover its foot instead
-      drawMoon(ctx, N, M, Math.round(mo[0] * G.ww - cx * 0.02), Math.round(my)); }
+    if (M) { const R = (M.w >> 1) - 51; let roof = skylineRoof(r, G.wh, cy);   // R: the disc's radius (moon() in tools/art/woods_distance.mjs keeps 51 px round it)
+      for (const [, im, y] of strips) roof = Math.min(roof, y + roofline(im));
+      // but never sliced by the top of the view: in a short one far roofs cover its foot instead, and where they would
+      // cover half of it or more (the narrowest phone under a tall skyline) there is no moon, sooner than a sliver of one
+      const my = Math.max(Math.min(mo[1] + lift * 0.02, roof - R - 4), R + 6);
+      if (roof - (my - R) >= R) drawMoon(ctx, N, M, Math.round(mo[0] * G.ww - cx * 0.02), Math.round(my)); }
     if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
   for (const [L, im, y] of strips) { const w = im.width; let x = Math.round(-gx * (L.p || 0) - t * (L.drift || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w;
     for (; x < G.ww; x += w) ctx.drawImage(im, x, y);
