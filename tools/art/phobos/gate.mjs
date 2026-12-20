@@ -98,14 +98,54 @@ export function paintGate(room) {
     for (let j = 0; j < 46; j++) { const hw = Math.round((r + 6) * (1 - j / 46)); for (let i = -hw; i <= hw; i++) back.px(cx + i, top - j, T(E.iron, i > hw * 0.3 ? 2 : 1)); }
     for (let y = top + 30; y < F - 20; y += 60) slit(back, cx + 4, y, 14); };
   const cwTop = 150;
-  for (let x = 700; x < 1260; x++) for (let y = cwTop; y < F + 2; y++) { const c = Math.floor((y - cwTop) / 12), joint = (y - cwTop) % 12 === 11 || (x + c * 11) % 26 === 0; back.px(x, y, T(St, (joint ? 1 : 2) - (y > F - 30 ? 1 : 0))); }
+  // the curtain: ashlar in 12 px courses, each course its own run of block lengths; the arris of every course catches the
+  // moon, every joint is cut a step under its stone. Wet stones, a step under the dry on the stone's own ramp (and their
+  // joints a step under them), lie in knots in the lower half, toward the foot the moat gets at.
+  // No joint leaves a block less than 3 px showing beside a tower that stands in front of the wall, the drum, or the
+  // wall's west end: that sliver joins its neighbour.
+  const towers = [[726, 794], [1000, 1080]], batter = (y) => (y > F - 70 ? Math.round((y - (F - 70)) * 0.25) : 0);   // far() and drum() below
+  for (let c = 0; cwTop + c * 12 < F + 2; c++) {
+    const y0 = cwTop + c * 12, eb = 1216 - batter(Math.min(F + 1, y0 + 11)), wet = clamp((y0 - 170) / (F - 170), 0, 1), J = [];
+    for (let bx = 700 - Math.floor(hash(c, 1, 57) * 30), i = 0; bx < 1260; i++) { J.push([bx, i]); bx += 18 + Math.floor(hash(c, i, 58) * 17); }
+    const B = J.filter(([j], n) => n === 0 || !((j > 700 && j < 703) || j > eb - 3 || towers.some(([a, b]) => (j > a - 3 && j < a) || (j > b && j <= b + 3))));
+    for (let n = 0; n < B.length; n++) {
+      const [bx, i] = B[n], bw = (n + 1 < B.length ? B[n + 1][0] : 1260) - bx, v = hash(c, i, 59), arris = v > 0.55;
+      const damp = wet > 0.5 && hash(Math.floor((bx + bw / 2) / 48), c >> 1, 61) < 0.45 * wet * wet && v < 0.7, nick = hash(c, i, 60) < 0.3;
+      for (let y = y0; y < Math.min(y0 + 12, F + 2); y++) { const ry = y - y0;
+        for (let x = Math.max(700, bx); x < Math.min(1260, bx + bw); x++) {
+          const joint = x === bx || ry === 11, shade = !joint && ry > 7 && x > bx + bw - 3 && nick;
+          let t = joint ? (damp ? 0 : 1) : ry === 0 && arris && !damp && x > bx + bw * 0.4 ? 3 : damp ? 1 : 2;
+          if (y > F - 30) t -= 1; if (shade) t -= 1;
+          back.px(x, y, T(St, Math.max(0, t))); } } } }
   for (let x = 700; x < 1260; x++) { const m = Math.floor((x - 700) / 10) % 2 === 0; for (let j = m ? -10 : -2; j < 0; j++) back.px(x, cwTop + j, T(St, j === (m ? -10 : -2) ? 3 : 2)); }
   far(760, 34, 70); far(1040, 40, 40);
   // the gate tower: battered at its foot, three string courses, loops for bows, the banner of the city
-  const drum = (cx, r, R0) => { for (let y = 0; y < F + 40; y++) { const bat = y > F - 70 ? Math.round((y - (F - 70)) * 0.25) : 0, rr = r + bat;
-      for (let x = cx - rr; x <= cx + rr; x++) { const u = (x - (cx - rr)) / (2 * rr), t = u < 0.08 ? -2 : u < 0.25 ? -1 : u < 0.55 ? 0 : u < 0.8 ? 1 : u < 0.93 ? 2 : 1, c = Math.floor(y / 16), joint = y % 16 === 15 || (Math.floor(x * 1.0) + c * 13) % 30 === 0;
-        back.px(x, y, T(St, clamp(R0 + t + (joint ? -1 : 0) + (bat ? -1 : 0), 0, 7))); } }
-    for (const y of [56, 196]) for (let x = cx - r - 2; x <= cx + r + 2; x++) { back.px(x, y, T(St, 6)); back.px(x, y + 1, T(St, 4)); back.px(x, y + 2, T(St, 1)); }
+  // the drum: coursed ashlar that turns with it (the blocks crowd together toward its edges, but none is cut narrower
+  // than 3 px: a thinner one is lost in the turn and joins the next), each block its own value, the arris of every course
+  // lit on the moon side, a few spalled corners, rain streaks under the string courses. Wet stones, a step under the dry on
+  // the stone's own ramp (their joints a step under them), lie in knots in the lower half, toward the battered foot.
+  const drum = (cx, r, R0) => { const blk = (x, rr, c) => Math.floor(Math.asin(clamp((x + 0.5 - cx) / rr, -0.999, 0.999)) / Math.PI * 22 + (c % 2) * 0.5 + hash(c, 0, 91) * 0.4);
+    const band = (u) => (u < 0.08 ? -2 : u < 0.25 ? -1 : u < 0.55 ? 0 : u < 0.8 ? 1 : u < 0.93 ? 2 : 1);   // the turn of the drum, west to east
+    for (let y = 0; y < F + 40; y++) { const bat = batter(y), rr = r + bat, c = Math.floor(y / 16), ry = y % 16, wet = clamp((y - 130) / (F - 180), 0, 1), cut = new Set();
+      for (let x = cx - rr + 1, last = cx - rr; x <= cx + rr; x++) if (blk(x, rr, c) !== blk(x - 1, rr, c) && x - last >= 3 && cx + rr + 1 - x >= 3) { cut.add(x); last = x; }
+      // each block takes the turn's band at its middle, so a band's edge always falls on a joint
+      const st = [cx - rr, ...[...cut].sort((a, b) => a - b)], en = [...st.slice(1), cx + rr + 1];
+      let bi = blk(cx - rr, rr, c), b0 = cx - rr, k = 0;
+      for (let x = cx - rr; x <= cx + rr; x++) { if (cut.has(x)) { bi = blk(x, rr, c); b0 = x; k++; }
+        const u = ((st[k] + en[k]) / 2 - (cx - rr)) / (2 * rr), joint = cut.has(x) || ry === 15, v = hash(bi, c, 92);
+        const damp = u > 0.12 && u < 0.9 && v < 0.66 && wet > 0.5 && hash(bi >> 1, c >> 1, 95) < 0.5 * wet * wet;
+        let t = band(u);
+        if (joint) t -= damp ? 2 : 1; else if (ry === 0 && u > 0.55 && v > 0.35 && !damp) t += 1; else if (damp) t -= 1;
+        const spall = !joint && hash(bi, c, 93) < 0.07 && ry < 4 && x - b0 < 3; if (spall) t -= 1;   // a spalled corner
+        if ((y > 59 && y < 59 + 6 + (hash(x >> 2, 1, 94) * 26 | 0)) || (y > 199 && y < 199 + 4 + (hash(x >> 2, 2, 94) * 20 | 0))) if (hash(x >> 2, 3, 94) < 0.22) t -= 1;   // streaks under the string courses
+        if (y > F - 50) t -= 1; if (bat) t -= 1;
+        const s = clamp(R0 + Math.min(t, 2), 0, 7);   // (never lighter than the old lit band: the back stays under what he walks on)
+        back.px(x, y, T(St, s)); } }
+    // the string courses: mouldings 3 px deep that turn with the drum (a lit fillet, a roll, its underside: as the atelier
+    // lays one) and stand 2 px proud of it, and the shadow each throws on the stone under it
+    for (const y0 of [56, 196]) for (let x = cx - r - 2; x <= cx + r + 2; x++) { const t = R0 + band((x - (cx - r - 2)) / (2 * r + 4));
+      back.px(x, y0, T(St, clamp(t + 2, 1, 6))); back.px(x, y0 + 1, T(St, clamp(t + 1, 1, 6))); back.px(x, y0 + 2, T(St, clamp(t - 1, 0, 4)));
+      if (x >= cx - r && x <= cx + r) back.px(x, y0 + 3, T(St, clamp(t - 2, 0, 3))); }
     for (const [dx, y] of [[-r * 0.4, 100], [r * 0.3, 120], [-r * 0.1, 240]]) slit(back, Math.round(cx + dx), y, 26); };
   drum(1300, 84, 3);
   banner(back, 1040 - 14, 66, 28, 116, E.carpet, { mark: true });   // the city's banner on the far tower, clear of the bridge chains

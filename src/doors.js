@@ -171,7 +171,7 @@ const reds = new WeakMap();
 function still(ctx, l, cx, cy, open) {
   if (open) ctx.drawImage(pic(`${l.key}_face_2`, l.dir < 0), (l.dir > 0 ? l.hinge : l.hinge - l.D) - cx, l.top - cy);
   else ctx.drawImage(pic(`${l.key}_edge_2`, l.dir < 0), (l.dir > 0 ? l.hinge : l.hinge - l.T) - cx, l.top - cy);
-  if (G.scen && G.scen.glow > 0 && !open) { const im = pic(`${l.key}_edge_2`, l.dir < 0); let rc = reds.get(im); if (!rc) { rc = tinted(im, '#d8283a'); reds.set(im, rc); } ctx.globalAlpha = G.scen.glow * (0.5 + 0.12 * ((G.tick >> 3) & 1)); ctx.drawImage(rc, (l.dir > 0 ? l.hinge : l.hinge - l.T) - cx, l.top - cy); ctx.globalAlpha = 1; }   // a scenario's lock: the shut door glows red
+  if (G.scen && G.scen.glow > 0 && !open && !(G.scen.goal && G.scen.goal.door === l.d)) { const im = pic(`${l.key}_edge_2`, l.dir < 0); let rc = reds.get(im); if (!rc) { rc = tinted(im, '#d8283a'); reds.set(im, rc); } ctx.globalAlpha = G.scen.glow * (0.5 + 0.12 * ((G.tick >> 3) & 1)); ctx.drawImage(rc, (l.dir > 0 ? l.hinge : l.hinge - l.T) - cx, l.top - cy); ctx.globalAlpha = 1; }   // a scenario's lock: the shut door glows red
 }
 // A post and a head for the leaf to hang on, where the room's own art has none (leaf.frame): it stands on the far side
 // of the hinge from the leaf, its head reaching over the shut door.

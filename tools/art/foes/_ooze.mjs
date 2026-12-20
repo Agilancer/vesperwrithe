@@ -5,7 +5,7 @@
 // what floats inside. Painter space and pose words are slimes.mjs's; the clips, their timing and their hit frames are
 // unchanged.
 import { C, clamp, lerp } from './_wild.mjs';
-import { FOES_BEASTS as P, ZOMBIE } from '../palette.mjs';
+import { FOES_BEASTS as P, ZOMBIE, GORE } from '../palette.mjs';
 import { model, shape, stamp, despeckle, union, minus, meet, trace, spline, taper, turn, inflate, lit, L2 } from './_craft.mjs';
 
 const keepGlint = (W) => (c) => W.includes(c);
@@ -282,3 +282,158 @@ export function drawJelly(F, p) {
     despeckle(L, { keep: (c) => c === R[6] || c === A[4] || c === A[5] || c === A[2] });
   }, { sep: R[0] });
 }
+
+// ------------------------------------------------------------------------------------------------ the rot carpet
+// A mat of grey-green rot the size of a hearth rug, alive: a velvet nap on its back, dark wet rot under it, and pin
+// mould standing out of it in clumps, pale spore heads on hair-fine stalks. It creeps by a ripple run from its tail to
+// its front edge. Near him the front of the mat stands up off the flags like a hood, its wet underside showing with the
+// threads of the hyphae hanging from it, the spore stalks fanned out along its crest, and it pitches forward and breaks
+// over him like a wave, spores bursting off it. Drawn with the craft: a centre line integrated from the heading along
+// it (flat, then bent up into the hood and curled over at the lip), a taper round it, modelled, the nap, the rot, the
+// stalks along the outside of the curve. Pose: rise (0..1), crash (0..1: the hood thrown down forward), ph (the
+// crawl's ripple, radians), dead (0..1: shrivelled flat)
+// the raised front, as control points from the fold: lying flat, risen into the curling wave (the back slope, the crest,
+// the lip pitched forward and hooked back under it), and thrown down forward over him
+const MOLD = {
+  flat: [[0, 0], [5, 0], [10, 0], [14, 0], [18, 0], [21, 0], [23.5, 0], [25.5, 0]],
+  wave: [[0, 0], [2, -8], [4.5, -17], [8, -25], [13, -29.5], [18, -28], [20.5, -22.5], [18.5, -17.5]],
+  down: [[0, 0], [5, -5], [11, -8], [18, -8], [25, -6], [31, -4], [35, -2.5], [38, -2]],
+};
+function moldSpine(p) {
+  const rs = p.rise || 0, cr = p.crash || 0, ph = p.ph || 0, dead = p.dead || 0, x0 = -22 + rs * 3, fold = -6 + rs * 1.5;
+  // dead, it lies flat where it was thrown (the down pose pressed to the floor)
+  const ctl = MOLD.flat.map((q, i) => { const a = [lerp(q[0], MOLD.wave[i][0], rs), lerp(q[1], MOLD.wave[i][1], rs)]; return [fold + lerp(a[0], MOLD.down[i][0], cr), lerp(a[1], MOLD.down[i][1], cr) * (1 - dead * 0.85)]; });
+  const line = spline([[x0, 0], [lerp(x0, fold, 0.5), 0], ...ctl], false, 8);
+  // resampled every 2 px along it
+  const out = []; let acc = 0, total = 0; const seg = []; for (let i = 0; i + 1 < line.length; i++) { const l = Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]); seg.push(l); total += l; }
+  const n = Math.max(8, Math.round(total / 2)), up = rs * (1 - cr);
+  for (let k = 0, i = 0; k <= n; k++) {
+    const want = (k / n) * total; while (i < seg.length - 1 && acc + seg[i] < want) { acc += seg[i]; i++; }
+    const f = seg[i] ? (want - acc) / seg[i] : 0, q = [lerp(line[i][0], line[i + 1][0], f), lerp(line[i][1], line[i + 1][1], f)], t = k / n;
+    const lump = 1 + Math.sin(k * 1.9 + 0.6) * 0.16 + Math.sin(k * 0.7) * 0.1;   // uneven: thick where the rot is deep
+    const onFloor = q[1] > -1.5, wv = Math.max(0, (q[0] - fold) / 30);       // how far out along the raised front
+    const hw = (t < 0.08 ? 1.6 + t * 16 : (3.1 + up * 1.6 * Math.sin(Math.min(1, wv * 1.3) * Math.PI * 0.9) - (t > 0.88 ? (t - 0.88) * 16 * (0.45 + up * 0.55) : 0)) * lump) * (1 - dead * 0.4);
+    // the crawl's ripple: a hump that runs from the tail to the front along the part that lies on the floor
+    const hump = onFloor ? Math.max(0, Math.cos(t * 6.28 * 1.4 - ph)) ** 3 * 1.6 * (1 - up) : 0;
+    out.push([q[0], Math.min(q[1], 0) - (onFloor ? hw : 0) - hump, Math.max(0.6, hw)]);
+  }
+  return out;
+}
+export function drawMold(F, p) {
+  const R = P.mold, G = P.gill, T = (q) => F.P(q), rs = p.rise || 0, cr = p.crash || 0, dead = p.dead || 0, ph = p.ph || 0, floor = Math.round(F.P([0, -0.5])[1]);
+  const N = moldSpine(p), up = rs * (1 - cr);
+  // the threads of the hyphae hanging from the underside of the hood: single pale strands, spaced, none at the lip
+  if (up > 0.35) F.part((L) => {
+    for (let i = Math.round(N.length * 0.4); i < N.length - 4; i += 3) {
+      const a = N[i], b = N[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l;   // the under side of the curve
+      const q = [a[0] + nx * a[2] * 0.7, a[1] + ny * a[2] * 0.7]; if (q[1] > -5 || ny < -0.2) continue;
+      const len = Math.min(-q[1] - 2, 3 + ((i * 7) % 5) + up * 3), sw = Math.sin(ph + i) * 0.8;
+      trace(L, [T(q), T([q[0] + sw, q[1] + len * 0.5]), T([q[0] + sw * 1.6, q[1] + len])], G[(i & 1) ? 3 : 2]);
+    }
+  });
+  F.part((L) => {
+    const m = shape(L, taper(N, 3).map(T), false);
+    const res = model(L, m, R, { floor, depth: 0.7, lo: 1, hi: 5, gamma: 1.1, rim: 1, rimW: 1.1, blur: 1, ao: [3, 0.4], amb: 0.25,
+      // raised, the hood keeps the mat's light on its outer curve and crest: only inside the curl is it dark
+      tone: (x, y, t) => t - dead * 1.2 + (up > 0.2 && y < floor - 5 ? up * 0.22 : 0) });
+    // the rot: darker wet patches in the body, and the nap: the velvet catching the light in short tufts along the top
+    for (let i = 2; i < N.length - 1; i += 2) {
+      const a = N[i], b = N[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;   // the outer (upper) side
+      const top = [a[0] - nx * a[2] * 0.55, a[1] - ny * a[2] * 0.55], low = [a[0] + nx * a[2] * 0.3, a[1] + ny * a[2] * 0.3];
+      if ((i * 5) % 7 < 3) stamp(L, ['kk', '.k'], { k: R[2] }, T(low), [0, 0], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1.2 });
+      if ((i * 3) % 5 !== 1) trace(L, [T(top), T([top[0] + dx / l * 1.6, top[1] + dy / l * 1.6])], R[dead ? 4 : 6 - (i & 1)], { only: (x, y) => m.a(x, y) && res.f.d(x, y) < 1.6 && res.f.d(x, y) > 0.4 });
+    }
+    despeckle(L, { keep: (c) => c === R[6] });
+  });
+  // the pin mould: clumps of stalks standing out from the back of the mat, a pale spore head on each; on the hood they
+  // fan out along its crest; thrown down, they lie back; dead, they droop and their heads go dark
+  F.part((L) => {
+    const clumps = [0.12, 0.16, 0.32, 0.46, 0.5, 0.66, 0.8, 0.84].map((f) => Math.round(f * (N.length - 1)));
+    clumps.forEach((i, j) => {
+      if (i >= N.length - 1) return; const a = N[i], b = N[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+      const base = [a[0] - nx * a[2] * 0.8, a[1] - ny * a[2] * 0.8], h = (3 + ((j * 5) % 3)) * (1 - dead * 0.4), sway = Math.sin(ph + j * 1.3) * 0.5 - cr * 1.6 + (dead ? 1.4 : 0);
+      const tip = [base[0] - nx * h + dx / l * sway, base[1] - ny * h + dy / l * sway + (dead ? 1.5 : 0)];
+      trace(L, [T(base), T(tip)], dead ? R[2] : R[4]);
+      stamp(L, j % 3 === 1 ? ['h', 'c'] : ['hh', 'cs'], { h: G[dead ? 2 : 4], c: G[dead ? 1 : 3], s: G[dead ? 0 : 2] }, T(tip), [0, 1]);
+    });
+  }, { sep: R[0] });
+  // the spores burst off it as it breaks
+  if (cr > 0.3 && cr < 1 && rs > 0.9 && !dead && !p.hoist) F.part((L) => { const tip = N[N.length - 1]; for (let k = 0; k < 6; k++) { const a = (200 + k * 32) * Math.PI / 180, r = 4 + k % 3 * 2.5 + cr * 4, q = R0(T([tip[0] + Math.cos(a) * r, Math.min(-1, tip[1] + Math.sin(a) * r * 0.7)])); L.rect(q[0], q[1], 2, 1 + (k & 1), G[3 + (k & 1)]); } });
+}
+
+// ------------------------------------------------------------------------------------------------ the gazing ooze
+// A heap of jaundiced bile that has swallowed the eyes of the dead and kept them: they hang in it, seen through the
+// gel and dimmed by it, each turned its own way, and one great eye has come up through the front of the heap, wet,
+// veined, held in a lid of gel. That eye rolls to fix him (aim 0 level, 1 up a little, 2 up steeply), kindles, its iris
+// burning brighter and the gel round it lighting, and looses a bolt of bile; the heap rocks back with it. Drawn with the
+// craft: a slumped outline cut by the floor, modelled in the bile ramp with light let through along its foot; the eyes
+// in it are hand-pixelled, the great eye a modelled ball with an iris laid on it toward where it looks.
+// Pose: aim (0..2), glow (0..1), blink, ph (the drift of the eyes in it, and its breathing), melt (dying), lean (+
+// forward: the walk's slump), recoil (the bolt's kick)
+const SMALLEYE = [
+  { g: ['.ww.', 'wwik', 'wwkk', '.ww.'], a: [2, 2] },
+  { g: ['.ww.', 'kiww', 'kkww', '.ww.'], a: [2, 2] },
+  { g: ['.ww.', 'wiiw', 'wkkw', '.ww.'], a: [2, 2] },
+];
+export function drawGaze(F, p) {
+  const R = P.bile, E = P.eye, I = P.iris, T = (q) => F.P(q), floor = Math.round(F.P([0, -0.5])[1]);
+  const aim = p.aim || 0, gw = p.glow || 0, mt = p.melt || 0, ph = p.ph || 0, ln = (p.lean || 0) - (p.recoil || 0) * 0.6 - aim * 0.12, br = Math.sin(ph) * 0.04;
+  const w = 15 * (1 + mt * 0.45 + br), H = 21 * (1 - mt * 0.55 - br), cx = ln * 3, air = !!p.hoist;
+  const U = (u, v) => [u * w + cx * Math.max(0, -v), v * H];
+  // the great eye's place: high on the front, sinking as it melts
+  const ec = U(0.5 + ln * 0.05, -0.74 + mt * 0.4), er = 5.6 * (1 - mt * 0.35);   // high in the front lobe, where the bolt leaves (12, -16 - aim * 3)
+  F.part((L) => {
+    // a slumped heap: the front lobe that holds the great eye, a sag, a lower lobe behind, a skirt spread on the flags,
+    // a drip run down the front
+    const top = [U(1.0, -0.3), U(1.02, -0.5), U(0.86, -0.82), U(0.5, -1.0), U(0.18, -0.92), U(0.0, -0.78), U(-0.24, -0.8), U(-0.58, -0.74), U(-0.86, -0.52), U(-1.02, -0.22)];
+    // in the air its foot comes off the flags: the base drawn in and rounded underneath (most on the rise), hanging a drip
+    const k = air ? (p.hoist >= 2 ? 0.74 : 0.88) : 1, low = (p.hoist || 0) - 0.6;
+    const pts = air ? [U(1.04 * k, -0.14), ...top, U(-1.06 * k, -0.1), [-w * 0.62 * k, low - 1.4], [-w * 0.2, low - 0.2], [0, low], [w * 0.24, low - 0.2], [w * 0.62 * k, low - 1.4]]
+      : [[w * 1.18, 0.8], U(1.12, -0.12), ...top, U(-1.16, -0.06), [-w * 1.2, 0.8], [0, 1.4]];
+    const m = shape(L, pts.map(T));
+    const glowAt = T(ec), glowR = er + 3 + gw * 3;
+    const res = model(L, m, R, { floor, depth: 0.85, lo: 0.4, hi: 3.4, gamma: 1.15, rim: 1, rimW: 1.1, blur: 2, ao: [H * 0.4, 0.4], amb: 0.22,
+      // a band a step lighter along its lit shoulder, a tone darker into the slumped skirt; the light let through the gel
+      // along its foot, and round the great eye as it kindles
+      tone: (x, y, t, f) => { const up = floor - y; let s = t; if (f.d >= 1 && f.d < 3.4 && up > H * 0.62 && x > T([-w * 0.3, 0])[0]) s = Math.max(s, t + 1); else if (up > 2 && up < H * 0.3 && f.d >= 1.2) s = Math.min(s, t - 0.9); if (up <= 2 && f.d >= 0.9) s = Math.max(s, 3.2); const d = Math.hypot(x + 0.5 - glowAt[0], y + 0.5 - glowAt[1]); if (gw > 0.1 && d < glowR) s = Math.max(s, 2 + gw * 2.6 * (1 - d / glowR)); return s; } });
+    const inner = (x, y) => m.a(x, y) && res.f.d(x, y) > 1.6;
+    // the eyes it has swallowed, hanging in it and drifting, dimmed by the gel over them
+    const drift = [[-0.5, -0.5], [-0.1, -0.3], [-0.62, -0.24], [0.05, -0.72]];
+    drift.forEach(([u, v], i) => { if (i === 3 && mt > 0.3) return; const e = SMALLEYE[i % 3], q = T(U(u + Math.sin(ph + i * 2) * 0.03, v + Math.cos(ph * 0.7 + i) * 0.03 + mt * 0.2)); stamp(L, e.g, { w: E[i === 3 ? 1 : 2], i: I[1], k: R[0] }, q, e.a, { only: inner }); });
+    // a wet streak down the upper front shoulder, lit, so the gel reads wet and not as a flat paste
+    trace(L, [T(U(0.62, -0.92)), T(U(0.84, -0.78)), T(U(0.96, -0.58)), T(U(0.98, -0.42))], R[4], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.9 && Math.hypot(x - glowAt[0], y - glowAt[1]) > er + 1 });
+    trace(L, [T(U(0.7, -0.88)), T(U(0.86, -0.74))], R[5], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.9 && Math.hypot(x - glowAt[0], y - glowAt[1]) > er + 1 });
+    // in the air a drip hangs from its underside
+    if (air) stamp(L, ['dd', 'dd', 'D.', 'D.'], { d: R[2], D: R[3] }, T([w * 0.18, low - 3.6]), [0, 0]);   // it ends on the feet's line: no tick of it through the floor
+    // a sheen on the gel where the light falls
+    if (res.peak) stamp(L, ['.hh', 'hw.'], { h: R[5], w: R[4] }, res.peak, [1, 1], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1 && Math.hypot(x - glowAt[0], y - glowAt[1]) > er + 1 });
+    despeckle(L, { keep: (c) => c === R[5] || c === R[4] || c === I[1] || c === R[0] });
+  });
+  // the great eye: a wet white ball held in a lid of gel, veined, its iris turned toward where it looks
+  F.part((L) => {
+    const c = T(ec), rr = er, m = shape(L, Array.from({ length: 12 }, (_, i) => [c[0] + Math.cos(i * Math.PI / 6) * rr, c[1] + Math.sin(i * Math.PI / 6) * rr * 0.96]));
+    const shut = p.blink ? 1 : 0;
+    if (shut) {   // the gel closes over it: a lid with a dark seam across
+      model(L, m, R, { depth: 0.8, lo: 2, hi: 4, blur: 0, rim: 1 });
+      trace(L, [[c[0] - rr + 1, c[1] + 0.5], [c[0] + rr - 1, c[1] + 0.5]], R[1], { only: (x, y) => m.a(x, y) });
+    } else {
+      const res = model(L, m, E, { depth: 1, lo: 0, hi: 3, gamma: 0.85, blur: 1, amb: 0.35 });
+      // the iris: a disc pushed toward where it looks, flattened as it turns off the front; the pupil; burning with glow
+      const a = (aim * 32 + 8) * Math.PI / 180, off = rr * 0.42, ic = [c[0] + Math.cos(a) * off, c[1] - Math.sin(a) * off], irx = 3.1 - Math.cos(a) * 0.5, iry = 3.1 - Math.sin(a) * 0.6;
+      const lit2 = Math.min(4, 1 + Math.round(gw * 3));
+      L.ellipse(ic[0], ic[1], irx, iry, (x, y, u, v) => (m.a(x, y) ? (u * u + v * v > 0.55 ? I[Math.max(0, lit2 - 1)] : (u + v < -0.3 ? I[Math.min(4, lit2 + 1)] : I[lit2])) : 0));
+      stamp(L, gw > 0.8 ? ['k', 'k', 'k'] : ['kk', 'kk'], { k: P.spider[0] }, [ic[0] - 0.4, ic[1] - (gw > 0.8 ? 1.2 : 0.8)], [0, 0], { only: (x, y) => m.a(x, y) });
+      // red veins in from the rim on the shadowed side
+      for (const [a0, l0] of [[205, 2.2], [150, 2]]) { const u = a0 * Math.PI / 180, q0 = [c[0] + Math.cos(u) * (rr - 0.6), c[1] + Math.sin(u) * (rr - 0.6)], q1 = [c[0] + Math.cos(u + 0.25) * (rr - l0), c[1] + Math.sin(u + 0.25) * (rr - l0)]; trace(L, [q0, q1], GORE_RED, { only: (x, y) => m.a(x, y) && L.get(x, y) !== I[lit2] }); }
+      // the wet glint
+      stamp(L, ['hh', 'h.'], { h: E[3] }, [c[0] + rr * 0.2, c[1] - rr * 0.62], [0, 0], { only: (x, y) => m.a(x, y) });
+      despeckle(L, { keep: (c2) => c2 === E[3] || c2 === GORE_RED || c2 === P.spider[0] || I.includes(c2) });
+    }
+    // kindled, a ring of light runs round it in the gel
+    if (gw >= 0.7 && !shut) { const ring = (r0, a0, a1, cc) => trace(L, Array.from({ length: 9 }, (_, i) => { const u = (a0 + (a1 - a0) * i / 8) * Math.PI / 180; return [c[0] + Math.cos(u) * r0, c[1] + Math.sin(u) * r0]; }), cc); ring(rr + 1.8, 180, 360, I[4]); ring(rr + 1.8, 0, 180, I[3]); }
+    // the lid of gel round it: a lit lip over the top, a shadowed one under
+    trace(L, Array.from({ length: 7 }, (_, i) => { const u = (200 + i * 23) * Math.PI / 180; return [c[0] + Math.cos(u) * (rr + 0.8), c[1] + Math.sin(u) * (rr + 0.8)]; }), R[5]);
+    trace(L, Array.from({ length: 5 }, (_, i) => { const u = (30 + i * 30) * Math.PI / 180; return [c[0] + Math.cos(u) * (rr + 0.6), c[1] + Math.sin(u) * (rr + 0.6)]; }), R[2]);
+  }, { sep: R[1] });
+}
+const GORE_RED = GORE.blood[2];

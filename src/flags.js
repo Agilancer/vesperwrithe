@@ -524,12 +524,13 @@ export function waveDeco(r, deco, dk, out) {
   if (calm() || !openAir(r) || !deco.length) return;
   const A = ART.atlases[dk]; if (!A || !A.img) return;
   const mine = deco.filter((d) => SPECS[dk + ':' + d.k] && A.frames[d.k]); if (!mine.length) return;
-  const wind = out.wind || (out.wind = windOf(r, mine.map((d) => [SPECS[dk + ':' + d.k], false])));
+  const wind = out.wind || (out.wind = windOf(r, mine.map((d) => [SPECS[dk + ':' + d.k], !!d.flip])));
   for (const d of mine) {
-    const f = A.frames[d.k], F = flagOf(dk + ':' + d.k, 0, SPECS[dk + ':' + d.k], A.img, f.x, f.y, f.w, f.h, false, wind);
-    d.bare = F.bare; d.bx = Math.round(d.x) - f.ox; d.by = Math.round(d.y) - f.oy;
+    const f = A.frames[d.k], fl = !!d.flip, F = flagOf(dk + ':' + d.k, 0, SPECS[dk + ':' + d.k], A.img, f.x, f.y, f.w, f.h, fl, wind);
+    d.bare = F.bare; d.bx = fl ? Math.round(d.x) - (f.w - f.ox) : Math.round(d.x) - f.ox; d.by = Math.round(d.y) - f.oy;
     const list = F.cloths.map((q, i) => instance(out, q, d.bx, d.by, d.layer === 'front' ? 'front' : 'back', i, wind, F.span));
-    d.put = (c, sx) => { c.drawImage(d.bare, d.bx - sx, d.by); shot(out, list, c, sx); };   // (src/world.js composeRoom)
+    // (its bare picture is the piece as it lies in its atlas: a mirrored prop draws it mirrored, as draw() does)
+    d.put = (c, sx) => { if (fl) { c.save(); c.translate(d.bx - sx + f.w, d.by); c.scale(-1, 1); c.drawImage(d.bare, 0, 0); c.restore(); } else c.drawImage(d.bare, d.bx - sx, d.by); shot(out, list, c, sx); };   // (src/world.js composeRoom)
   }
 }
 

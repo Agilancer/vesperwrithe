@@ -1,6 +1,7 @@
 import {drawTraces,traceStrike} from './attack-art.js';
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
 import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil } from './assets.js';
+import { afflict, afflictHooks, afflictTick, afflictMult, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T } from './rooms.js';
 import { AREA, roomLv, rng, hashStr, CW } from './castle.js';
 import { G, ZOMBIES, WEAPONS, HARD, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
@@ -65,7 +66,7 @@ export function spawnRoom() {
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
     if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); reserve(e.item); }
     if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - 33, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || null; }   // its light on the wall goes out with it
-    if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true });
+    if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true, ent: o });   // (a cold one throws none: a scenario's to kindle)
     G.ents.push(o);
   }
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
@@ -308,13 +309,21 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 // where; a designed room names each foe's place itself (r.spawns: { kind, x, y, opt }).
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
-  const r = G.room, R = rng(hashStr(G.roomId + ':slots')), S = (G.slots = []);
+  const r = G.room, S = (G.slots = zoneSlots(r));
+  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+ sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
+  for (const s of S) if (s.sp !== 'earth') fillSlot(s);
+}
+// The places the seed stands foes along a room's zones, the same every visit: G.room must be r (its floors are read).
+// The room editor shows them, and turns them into fixed places (r.spawns) when one is moved.
+export function zoneSlots(r) {
+  const R = rng(hashStr(r.id + ':slots')), S = [], RW = r.w * TILE, RH = r.h * TILE;
   const doors = r.doors.map((d) => [d.x + d.w / 2, d.y + d.h]), hatches = (r.links || []).filter((l) => l.dir === 'N' || l.dir === 'S').map((l) => [(l.i * CW + l.hx + 3) * TILE, l.dir]);
   // the safe pocket of every way in: 190 px along the floor from a doorway, and the ground under a vault hatch or about a floor trap
-  const reach = G.rw > 800 ? 190 : 124, nearDoor = (x, y) => doors.some(([dx, dy]) => Math.abs(dx - x) < reach && Math.abs(dy - y) < 90) || hatches.some(([hx, dir]) => Math.abs(hx - x) < (G.rw > 800 ? 120 : 72) && (dir === 'N' ? y < 26 * TILE : y > G.rh - 9 * TILE));
+  const reach = RW > 800 ? 190 : 124, nearDoor = (x, y) => doors.some(([dx, dy]) => Math.abs(dx - x) < reach && Math.abs(dy - y) < 90) || hatches.some(([hx, dir]) => Math.abs(hx - x) < (RW > 800 ? 120 : 72) && (dir === 'N' ? y < 26 * TILE : y > RH - 9 * TILE));
   // A zone's foes stand in knots of two or three with open floor between the knots, never evenly down the room; and there
   // are more of them than the zone's own count (HARD.zones: the owner's, 19 December 2026).
-  const more = /^woods_/.test(G.roomId) || r.theme === 'road' ? HARD.woods : HARD.zones;
+  const more = /^woods_/.test(r.id) || r.theme === 'road' ? HARD.woods : HARD.zones;
   for (const z of r.zones) {
     const w = z.x1 - z.x0, n = Math.max(1, Math.round(Math.min(Math.max(z.max, Math.round(w / 280)), z.max * 3) * more));
     // the knots fall unevenly: each anywhere along the zone that is not on top of another, so one stretch of every floor is quiet
@@ -336,9 +345,7 @@ function makeSlots() {
       }
     }
   }
-  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
- sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
-  for (const s of S) if (s.sp !== 'earth') fillSlot(s);
+  return S;
 }
 // one foe, of the risen dead or of any family, standing at a point. o: what its family reads, and scen (a fight's own)
 export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
@@ -390,33 +397,42 @@ function spawnZombie(zone) {
 // alive, risen dead and their boxes, for whatever else can hurt them (spells, familiars, things thrown)
 export const foes = () => G.enemies.filter((z) => !z.dead && !z.dying && !z.asleep && z.state !== 'death' && !(z.state === 'rise' && z.at < 24));
 export const foeBox = (z) => (z.fam ? fbox(z) : zbox(z, zst(z)));
+afflictHooks(foeBox, (z, d, x, y, o) => smite(z, d, x, y, o));   // src/afflict.js reaches the foes through these
 // a blow that is not the weapon in his hand. o: cls, hits, slow / stun (ticks), push, soft (no hit-stop), heavy, onKill
+// o.aff: the affliction it leaves (src/afflict.js); o.quiet: a tick of an affliction (a number in o.col, no impact)
 export function smite(z, dmg, fromX, y, o = {}) {
   if (z.dead || z.dying || z.state === 'death') return false;
+  const el = o.el, A = { el, hits: o.hits || new Set(), dmg, soft: o.soft, quiet: o.quiet, col: o.col, big: o.big, onHit: o.onHit };
   if (z.fam) {
-    hitFoe(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', el: o.el, hits: o.hits || new Set(), dmg, soft: o.soft, projectile: o.kind === 'ball' }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 }, bossDown);
-    if (z.dead || z.dying) { if (o.onKill) o.onKill(); return true; }
-    if (o.slow) z.slow = Math.max(z.slow || 0, o.slow); if (o.stun && !z.boss) z.stun = Math.max(z.stun || 0, o.stun); if (o.push && !z.boss) z.vx = Math.sign(z.x - fromX || 1) * o.push;
+    hitFoe(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', ...A, projectile: o.kind === 'ball' }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 }, bossDown);
+    if (z.dead || z.dying) { if (o.onKill) o.onKill(z); return true; }
+    if (o.slow) z.slow = Math.max(z.slow || 0, z.boss ? Math.min(24, o.slow) : o.slow); if (o.stun && !z.boss) z.stun = Math.max(z.stun || 0, o.stun); if (o.push && !z.boss) z.vx = Math.sign(z.x - fromX || 1) * o.push;
+    if (o.aff) afflict(z, o.aff, dmg, { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo, hand: o.hand, share: dmg / Math.max(1, atkPower()) });
     return true;
   }
-  hitZombie(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', id: null, hits: o.hits || new Set(), dmg, soft: o.soft }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 });
-  if (z.dead || z.state === 'death') { if (o.onKill) o.onKill(); return true; }
+  hitZombie(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', id: null, ...A }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 });
+  if (z.dead || z.state === 'death') { if (o.onKill) o.onKill(z); return true; }
   if (o.slow) z.slow = Math.max(z.slow || 0, o.slow); if (o.stun) z.stun = Math.max(z.stun || 0, o.stun); if (o.push) z.vx = Math.sign(z.x - fromX || 1) * o.push;
+  if (o.aff) afflict(z, o.aff, dmg, { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo, hand: o.hand, share: dmg / Math.max(1, atkPower()) });
   return true;
 }
 function hitZombie(z, a, p) {
-  let dmg; const st = zst(z), heavy = a.cls === 'heavy', crit = Math.random() * 100 < stat('lck') * 1.5 + gift('crit'); dmg =   // core: + gift('crit')
-    Math.max(1, Math.round(((a.dmg ?? atkPower()) + irnd(0, 2)) * (crit ? 2 : 1)));
+  let dmg; const st = zst(z), heavy = a.cls === 'heavy', crit = !a.quiet && Math.random() * 100 < stat('lck') * 1.5 + gift('crit'); dmg =   // core: + gift('crit')
+    Math.max(1, Math.round(((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit ? 2 : 1) * afflictMult(z)));
+  if (!a.quiet) dmg += struck(z, dmg);   // a blow on one frozen solid shatters it
   const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10);
+  if (a.quiet) { z.hp -= dmg; a.hits.add(z); number(z.x + rnd(-6, 6), z.y - st.h - 4, dmg, a.col || '#ffffff', a.big); if (z.hp > 0) return; }
+  else {
   if (z.state === 'brace' && dir === -z.face && !heavy) { dmg = Math.max(1, Math.round(dmg / 2)); sfx('clang'); spawnFx('spark', z.x + z.face * 10, hy); z.brace = 0; }   // the gate corpse's guard turns half a blow, and it answers
   z.hp -= dmg; z.flash = 6; a.hits.add(z); if (a.onHit) a.onHit(z, dmg, crit);   // core: the weapon's special (src/player.js)
-  number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
+  number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : a.col || '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
   blood(z.x, hy, heavy ? 16 : 9, dir, heavy ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(6, 20), z.y);
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2); }
+  }
   if (z.hp <= 0) {
     if (z.boss) bossDown(z);
-    z.zone.alive--; G.save.kills++; gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (Math.random() < 0.06) drop('vial', z.x, z.y - 24);
-    { const it = loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }
+    z.zone.alive--; G.save.kills++; if (!z.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (!z.noSpoils && Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (!z.noSpoils && Math.random() < 0.06) drop('vial', z.x, z.y - 24);
+    { const it = !z.noSpoils && loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }   // (a scenario's own leave nothing)
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
     const fall = gore(z, a.id && WEAPONS[a.id].kind === 'crush' ? 'heavy' : a.cls === 'whip' || a.cls === 'throw' ? 'slash' : a.cls === 'shoot' ? 'stab' : a.cls, dir, { crit, hy });   // a mace does not take heads off cleanly: it breaks the whole thing
     if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;
@@ -467,6 +483,7 @@ function updateZombies() {
     }
     if (z.stun > 0) z.stun--; if (z.slow > 0) z.slow--;
     if (ab && p.atk && !p.atk.hits.has(z) && !(z.state === 'rise' && z.at < 24) && overlap(ab, zbox(z, st))) { hitZombie(z, p.atk, p); if (z.dead || z.state === 'death') continue; }
+    if (afflictTick(z) || z.dead || z.state === 'death') continue;                 // burning, poisoned, frozen solid or stone (src/afflict.js)
     const dx = p.x - z.x, away = Math.sign(dx) !== z.face && Math.abs(dx) > 12, inReach = Math.abs(dx) < st.reach && Math.abs(p.y - z.y) < 34 && !p.dead;
     if (z.stun > 0 || (z.slow > 0 && (G.tick & 1))) continue;                       // held by a bell, or wading through frost
     if (z.cd > 0) z.cd--; if (z.hyper > 0) z.hyper--; if (z.recover > 0) z.recover--;
@@ -554,7 +571,7 @@ export function drawProps(ctx, cx, cy) {
   for (const e of G.ents) {
     const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
-    else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }
+    else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); if (!e.cold) draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }   // cold: a scenario's, to be kindled (src/scenario.js)
     else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
     else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
@@ -626,7 +643,8 @@ export function drawEnemies(ctx, cx, cy) {
     const turn = z.tech && z.state === z.tech.state ? z.tech : null;
     const an = turn ? turn.clip : zAnim(K[z.kind], z), i = turn ? turn.frame : animAt(an, z.asleep ? 0 : z.at)[0];
     if (z.tg && z.tg.k === 'heavy' && z.tg.t % 6 < 3) { twoTone(atl, 'tellO', '#ff7a6a', '#ff7a6a', 60); for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) draw(ctx, atl, an.frames[i], z.x - cx + ox, z.y - cy + oy, z.face < 0, 'tellO'); }   // the heavy tell: a crimson rim
-    draw(ctx, atl, an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : z.flash ? 'hit2' : null); drawTraces(ctx,z,cx,cy); }
+    const held = heldTint(z); if (held) twoTone(atl, held, ...HELD_TONES[held]);
+    draw(ctx, atl, an.frames[i], z.x - cx, z.y - cy, z.face < 0, z.flash > 3 ? 'hit1' : held || (z.flash ? 'hit2' : null)); drawTraces(ctx,z,cx,cy); }
   drawFoes(ctx, cx, cy); drawFoeShots(ctx, cx, cy);
 }
 export function drawDrops(ctx, cx, cy) {
@@ -636,7 +654,7 @@ export function drawDrops(ctx, cx, cy) {
     else if (d.type === 'vial') draw(ctx, 'props', 'vial', x, y);
     else if (d.type === 'weapon') { const bob = d.rest ? Math.round(Math.sin(d.t * 0.08) * 2) - 6 : 0; if (d.rest && (d.t >> 3) % 4 === 0) spawnFx('spark', d.x + rnd(-8, 8), d.y - 10 + rnd(-8, 4)); const [at, fr] = iconOf(d.item); if (at === 'props') draw(ctx, at, fr, x - 8, y + bob); else draw(ctx, at, fr, x - 8, y + bob - 17); } }
 }
-export const liveLights = () => G.lights.filter((l) => !(l.ent && l.ent.broken));
+export const liveLights = () => G.lights.filter((l) => !(l.ent && (l.ent.broken || l.ent.cold || l.ent.out)));
 // The light a candle throws on the masonry round it is baked as a patch of lit pixels per layer (tools/art/env.mjs
 // candlePools); it is laid over the back and tiles layers only while that candle stands.
 export function drawPools(ctx, layer, cx, cy) {

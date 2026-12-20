@@ -55,6 +55,7 @@ function pollPad() {
 }
 // while the game walks him itself (through a door), the player's hands are off: force({ right: true }), then force(null)
 let forced = null; export const force = (f) => { forced = f; };
+export const rawHeld = (a) => !!(src.key[a] || src.pad[a] || src.touch[a]);   // what his own hands hold, under any forcing (src/scenario.js roots him at a brazier)
 export function poll() {
   pollPad(); taps.length = 0; if (tapQ.length) { taps.push(...tapQ); tapQ = []; }
   for (const a of ACTIONS) { const h = forced ? !!forced[a] : !!(src.key[a] || src.pad[a] || src.touch[a]); pressed[a] = h && !prev[a]; held[a] = h; }
@@ -104,7 +105,7 @@ export function initTouch() {
   const zone = el.querySelector('.tzone'), st = touchUI.stick; let id = null, cx = 0, cy = 0; hits = { zone };
   const touched = () => { lastDevice = 'touch'; document.body.classList.remove('pad'); };
   // the stick floats: it centres itself wherever the thumb lands. Thresholds are in CSS pixels, so the throw feels the same on every screen
-  const set = (dx, dy) => { const d = Math.hypot(dx, dy), r = st.r * view.css, k = d > r ? r / d : 1; st.nx = (dx * k) / view.css; st.ny = (dy * k) / view.css; src.touch.left = dx < -14; src.touch.right = dx > 14; src.touch.up = dy < -26; src.touch.down = dy > 22; };
+  const set = (dx, dy) => { const d = Math.hypot(dx, dy), r = st.r * view.css, k = d > r ? r / d : 1; st.nx = (dx * k) / view.css; st.ny = (dy * k) / view.css; src.touch.left = dx < -14; src.touch.right = dx > 14; src.touch.up = dy < -26; st.vert = dy < -26 && Math.abs(dx) < -dy * 0.7; src.touch.down = dy > 22; };
   zone.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; id = t.identifier; cx = t.clientX; cy = t.clientY; st.on = true; st.x = (cx - view.left) / view.css; st.y = (cy - view.top) / view.css; set(0, 0); touched(); e.preventDefault(); }, { passive: false });
   zone.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (t.identifier === id) set(t.clientX - cx, t.clientY - cy); e.preventDefault(); }, { passive: false });
   const end = (e) => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; set(0, 0); st.on = false; } };
