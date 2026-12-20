@@ -97,7 +97,7 @@ const ROOM = {
     K.down(27, 14, 9).plat(23, 26, 14).plat(21, 24, 10, 'beam_ends_lilies').plat(19, 22, 6, 'acanthus_corbels').plat(17, 18, 2, 'ringed_threshold');
     r.stairLands = [[23, 26, 14]];   // the landing the bell stair's long flight comes up to, carried by the stair painter
     K.wall('mossy_weeps', 0, 0, 39, 49, 0.62).band('ivy_arcade', 1, 38, 23, { dim: 0.44 }).band('romanesque_walk', 1, 38, 48, { dim: 0.44 });
-    K.prop('large/windlass_well', 30, 48).prop('cistern', 35, 48).prop('barrow', 20, 48).prop('pruning_ladder', 13, 36).prop('lawn_roller', 6, 36)
+    K.prop('large/windlass_well', 30, 48).prop('cistern', 35, 48).prop('barrow', 20, 48).prop('pruning_ladder', 2.5, 36).prop('lawn_roller', 6, 36)
       .prop('rose_standard', 4, 23).prop('extras/lantern_hook', 10, 19).prop('extras/lantern_hook', 30, 44);
     K.candles(23, 8, 33); K.candles(48, 4, 24);
     K.foe('flitter', 8, 16).foe('flitter', 18, 40); K.sentry('grotesque', 5, 36);

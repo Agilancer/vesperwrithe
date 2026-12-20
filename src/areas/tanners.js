@@ -200,13 +200,13 @@ const ROOM = {
   // Watch's grille shuts its foot until the Provost's word is had.
   tanners_c(r, K) {
     B(K, 'tn_step_flags', 'tn_ceil_watch_beams', 'tn_terrace_rubble'); K.air(1, 2, 38, 47).solid(6, 2, 6, 42);
-    K.solid(33, 25, 38, 47).up(8, 47, 11).plat(19, 21, 37).up(21, 36, 12); ladder(K, 33, 25);   // the stair to the pier's head stands free of it, two flights over a landing (it was twenty-five steps at a run), so the flight is walked from its foot
+    K.solid(33, 25, 38, 47).up(8, 47, 11).plat(19, 21, 37).up(21, 36, 12).solid(22, 44, 32, 47); ladder(K, 33, 25);   // the stair to the pier's head stands free of it, two flights over a landing (it was twenty-five steps at a run), on a stone bench of the Watch's stores under its upper flight, so the floor ends short under it and the flight is walked from its foot
     r.stairLands = [[19, 21, 37]];
     K.plat(11, 15, 35, 'tnp_stair_landing').ent('vessel', 12, 35, { what: 'life', id: r.id });   // a landing off the flight's middle: what pays for the trip down to the grille
     r.bars.push({ kind: 'phobos', look: 'gGarden', needs: 'ph_quiet', text: 'THE WATCH\'S GRILLE. IT OPENS AT THE PROVOST\'S WORD.', x0: 6, y0: 43, x1: 6, y1: 47 }); for (let y = 43; y <= 47; y++) r.bm[y * r.w + 6] = 1;
     K.wall('tn_terrace_rubble', 0, 0, 39, 49, 0.68);
-    K.prop('sw_watch_lantern', 12, 40).prop('sw_watch_lantern', 28, 16).prop('sw_watch_board', 20, 40).prop('sf_leather_rolls', 30, 48).prop('sf_peg_bin', 26, 48).prop('sw_green_banner', 10, 14).prop('sw_hides_pegs', 20, 12).prop('sf_curfew_board', 36, 25).prop('extras/ex_watch_chalk', 14, 30).prop('extras/ex_lime_bloom', 26, 36).prop('extras/ex_dye_run_woad', 36, 34);
-    K.candles(48, 10, 28); K.candles(25, 37);
+    K.prop('sw_watch_lantern', 12, 40).prop('sw_watch_lantern', 28, 16).prop('sw_watch_board', 20, 40).prop('sf_leather_rolls', 30, 44).prop('sf_peg_bin', 26, 44).prop('sw_green_banner', 10, 14).prop('sw_hides_pegs', 20, 12).prop('sf_curfew_board', 36, 25).prop('extras/ex_watch_chalk', 14, 30).prop('extras/ex_lime_bloom', 26, 36).prop('extras/ex_dye_run_woad', 36, 34);
+    K.candles(48, 10); K.candles(44, 28); K.candles(25, 37);
     K.ent('chest', 4.5, 48, { item: 'gold', id: r.id });   // seen through the grille from the stair, had from the strongroom's side
   },
 };

@@ -99,6 +99,9 @@ export function crossed(r, p, m = 4) {
   for (let x = c0; x <= c1; x++) for (let y = y0; y <= y1; y++) if (slopeAt(r, x, y)) { const ty = y * TILE + 8; if (ty + 16 > p.y + m && ty - 36 < p.y + p.h - m) return true; }
   return false;
 }
+// a moved piece stays off the room's columns and the newel piers at its stair turns
+const standsIn = (r, p) => (r.feats || []).some((f) => f.k === 'col' && f.x + 8 > p.x && f.x - 8 < p.x + p.w && f.y1 > p.y && (f.y0 ?? f.y) < p.y + p.h)
+  || (r.stairPiers || []).some(([x, y0, y1]) => x * TILE + 16 > p.x && x * TILE < p.x + p.w && (y1 + 1) * TILE > p.y && y0 * TILE < p.y + p.h);
 const solids = (r, p) => { let n = 0; for (let x = Math.floor(p.x / TILE); x <= Math.floor((p.x + p.w - 1) / TILE); x++) for (let y = Math.floor(p.y / TILE); y <= Math.floor((p.y + p.h - 1) / TILE); y++) if (r.at(x, y) === T.SOLID) n++; return n; };
 // The pieces of cell (i, j) as they finally stand: each where its bay puts it, or, if a flight crosses it there, moved
 // along the bay to the nearest clear stretch of wall (no deeper into the masonry, clear of the room's ends and of the
@@ -114,10 +117,19 @@ export function placed(r, i, j) {
       const c = { ...p, x: p.x + s * k * 16, moved: true };
       if (c.x < x0 || c.x + c.w > x1 || c.x < 40 || c.x + c.w > r.w * TILE - 40) continue;
       if (out.some((o) => !o.gone && c.x < o.x + o.w + 8 && c.x + c.w + 8 > o.x && c.y < o.y + o.h && c.y + c.h > o.y)) continue;
-      if (crossed(r, c) || solids(r, c) > s0) continue;
+      if (crossed(r, c) || solids(r, c) > s0 || standsIn(r, c)) continue;
       q = c; break;
     }
     out.push(q || { ...p, gone: true });
+  }
+  // a cell is never left bare: if every piece was crossed out of it, a standard hangs on the clearest stretch of its wall
+  if (out.length && out.every((o) => o.gone)) {
+    const y = 400 * j + 42, a = out.some((o) => o.k === 'rose') ? 832 : 736;
+    for (let k = 0; k <= 16; k++) for (const s of k ? [-1, 1] : [1]) {
+      const c = { k: 'standard', x: x0 + 272 + s * k * 16, y, w: 96, h: 202, a, b: 256, moved: true, stands: true };
+      if (c.x < x0 || c.x + c.w > x1 || c.x < 40 || c.x + c.w > r.w * TILE - 40 || crossed(r, c) || solids(r, c) > 0 || standsIn(r, c)) continue;
+      out.push(c); return (r._placed[key] = out);
+    }
   }
   return (r._placed[key] = out);
 }

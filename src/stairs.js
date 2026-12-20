@@ -65,6 +65,7 @@ export function stairKit(r) {
         for (let i = 0; i < n && v; i++) {
           const cx = x + d * i, cy = fy - 1 - i, head = last && i === n - 1;
           if (cx < lo || cx > hi || !passes(cx, cy) || roofed(cx, cy) || kept(cx, cy)) v = false;
+          else if (last && !head && cy - (fy - n) <= 4 && r.at(cx, fy - n) === T.PLAT && (kept(cx, fy - n - 1) || slope(cx, fy - n - 1))) v = false;   // the well cut over its top steps keeps out of a door's swing and from under another flight's foot
           else if (r.at(cx, cy) === T.PLAT && !head) v = false;
           else { for (let k = -2; k <= 2; k++) if (slope(cx, cy + k) && r.at(cx, cy + k + 1) !== T.SOLID) { v = false; break; } }   // (a ramp built solid is floor)
           if (v && strict && !head && ((i > 0 && r.at(cx, cy + 1) === T.PLAT) || r.at(cx, cy - 1) === T.PLAT || r.at(cx, cy - 2) === T.PLAT) && !(o.well && last && cy - 2 <= fy - n)) v = false;   // no ledge in its string or its rail (the foot stands on its floor)
@@ -92,7 +93,7 @@ export function stairKit(r) {
           if (!fits(x, fy, n, d, k === 0) || !clearOf(own, x, fy, n, d)) continue;
           const me = { x, f: fy, n, d, c: h + d, w: 0, ...pend };
           if (floor) {
-            if (!footing(x, f) || !footing(x - d, f) || !passes(x - d, f - 1)) continue;
+            if (!footing(x, f) || !footing(x - d, f) || !passes(x - d, f - 1) || (o.footOk && !o.footOk(x, d))) continue;   // (o.footOk: where its foot may stand, on the side the stair under it comes up onto)
             const fw = [me, ...qrev];   // from the floor up (the last has no landing)
             if (fw.length >= 4 && fw.slice(1, -1).some((s) => s.n !== fw[1].n)) continue;   // four flights or more: the middle ones alike
             found.push(fw); got++; continue;
@@ -121,7 +122,12 @@ export function stairKit(r) {
     const ends = (s) => [[s.x - s.d, s.f - 1], [s.x + s.d * s.n, s.f - s.n - 1]].some(([x, y]) => r.at(x, y) === T.SOLID && r.at(x, y - 1) === T.SOLID);   // a flight that starts or ends against a wall
     const formOf = (q) => (q.length === 1 ? 'single' : q.slice(0, -1).every((s) => s.on) ? 'on' : q.slice(0, -1).every((s) => !s.on) ? 'back' : 'mixed');
     const soft = o.soft || [], across = (q) => soft.filter(([x0, y0, x1, y1]) => q.some((s) => { for (let i = 0; i < s.n; i++) { const cx = s.x + s.d * i, cy = s.f - 1 - i; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) return true; } return false; })).length;   // the windows and niches it would stand in front of
-    const taste = (q) => { let v = across(q) * 1.2 + q.length * 0.5 + q.filter((s) => s.n < 5).length * 1.2 + q.filter((s) => s.g === 2).length * 0.9 + (q[0].d === PREF.hand ? 0 : 1.1) + (formOf(q) === PREF.form ? -1.4 : 0) - (q.some(ends) ? 0.3 : 0);
+    // a floor its last flight comes up into that runs on behind its head (over the well cut there) to a doorway: that
+    // doorway is cut off from the head, so a stair that comes up facing every doorway of its floor is taken first
+    const CHh = r.h / (r.ch || 1), doorRow = (x, y) => (r.links || []).some((l) => (l.dir === 'W' ? x <= 1 : l.dir === 'E' ? x >= W - 2 : false) && l.j * CHh + l.f === y);
+    const cutOff = (q) => { const s = q[q.length - 1], hx = s.x + s.d * (s.n - 1), y = s.f - s.n; let x = hx - s.d * 5; while (x > 0 && x < W - 1 && r.at(x, y) === T.AIR) x -= s.d;
+      for (; x >= 0 && x < W; x -= s.d) { const t = r.at(x, y); if (t !== T.PLAT && t !== T.SOLID) return 0; if ([1, 2, 3].some((h) => r.at(x, y - h) === T.SOLID)) return doorRow(x, y) ? 1 : 0; if (doorRow(x, y)) return 1; } return 0; };
+    const taste = (q) => { let v = across(q) * 1.2 + cutOff(q) * 6 + q.length * 0.5 + q.filter((s) => s.n < 5).length * 1.2 + q.filter((s) => s.g === 2).length * 0.9 + (q[0].d === PREF.hand ? 0 : 1.1) + (formOf(q) === PREF.form ? -1.4 : 0) - (q.some(ends) ? 0.3 : 0);
       for (const s of q.slice(0, -1)) v += wallBy(s) ? -0.5 : 0.3; return v + (o.score ? o.score(q) : 0); };
     // the best by taste (the room's dice among equals), and of those, the first that walks: laid on trial, no flight of
     // it is one he must jump onto from under it (flightAt 'ledge'), and the whole of it is no worse a walk (o.test)
@@ -162,7 +168,7 @@ export function stairKit(r) {
       // past the beyond of the next flight's foot, else on a tile more of landing; listed in r.stairPiers [x, y0, y1]
       if (!s.on && !walled) { let drop = 0; for (let y = top; y < H && r.at(e, y) === T.AIR; y++) drop++;
         const px = s.w - 1 > (s.g || 0) ? s.c + s.d * (s.w - 1) : e, sl = (x, y) => r.at(x, y) === T.UP || r.at(x, y) === T.DOWN;
-        const clear = [...Array(8)].every((_, h) => r.at(px, top - 1 - h) === T.AIR) && (px !== e || r.at(e, top) === T.AIR) && ![-1, 0, 1].some((dx) => [...Array(7)].some((_, h) => sl(px + dx, top - 1 - h) || sl(px + dx, top + 1)));
+        const clear = [...Array(4)].every((_, h) => r.at(px, top - 1 - h) === T.AIR) && (px !== e || r.at(e, top) === T.AIR) && ![-1, 0, 1].some((dx) => [...Array(5)].some((_, h) => sl(px + dx, top - 1 - h) || sl(px + dx, top + 1)));
         if (drop >= 4 && clear) { if (px === e) { r.set(e, top, T.PLAT); const L = r.stairLands[r.stairLands.length - 1]; L[0] = Math.min(L[0], e); L[1] = Math.max(L[1], e); }
           for (let y = top - 4; y <= top - 1; y++) r.set(px, y, T.SOLID); (r.stairPiers = r.stairPiers || []).push([px, top - 4, top - 1]); } }
       if (o.post && !walled) { const px = s.c + s.d * Math.min(s.w - 1, s.on ? 1 : 2); let fy = top + 1; while (fy < H && r.at(px, fy) === T.AIR && ![T.UP, T.DOWN].includes(r.at(px - 1, fy)) && ![T.UP, T.DOWN].includes(r.at(px + 1, fy))) fy++; if (fy < H && r.at(px, fy) === T.SOLID && fy - top >= 5 && fy - top <= 13) o.post(px, top, fy); }   // a post only where it stands clear from the landing to the floor
@@ -241,7 +247,7 @@ export function unladder(r) {
     const reach = (c, y) => (K.passes(c, y) || (c >= dest.a && c <= dest.b));
     const near = (c, d) => hatch || (d > 0 ? c >= dest.a - 2 && c <= dest.a + 1 : c <= dest.b + 2 && c >= dest.b - 1);
     const any = hatch ? (c, d) => c - d >= hatch[0] && c - d <= hatch[1] && c >= hatch[0] && c <= hatch[1] && c + d >= hatch[0] && c + d <= hatch[1]
-      : (c, d, y) => c >= dest.a - 2 && c <= dest.b + 2 && reach(c, y) && !inKeep(Math.min(c, dest.a), Math.max(c, dest.b), y);
+      : (c, d, y) => c >= dest.a - 2 && c <= dest.b + 2 && (d > 0 ? c <= dest.a + 1 : c >= dest.b - 1) && reach(c, y) && !inKeep(Math.min(c, dest.a), Math.max(c, dest.b), y);   // it comes up facing the ledge: never with the ledge behind its head
     // a designed room may name the bays of its set pieces (r.stairKeep: [[x0, y0, x1, y1]] tiles, a tomb, a fountain, an
     // organ): no step stands in one while the stair can be had without
     const SO = { soft, flights: [1, 2, 3, 4, 5], all: true, nmin: 3, nmax: 13, wide: 7, gaps: [3, 2], runs: [3],

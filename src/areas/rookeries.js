@@ -58,7 +58,7 @@ const ROOM = {
     K.prop('extras/ex_timber_post', 8.5, 23).prop('extras/ex_timber_post', 28, 23).prop('extras/ex_timber_post', 8.5, 17).prop('extras/ex_timber_post', 22, 17)
       .prop('extras/ex_door_frame_batten', 11, 23, { dim: 0.2 }).prop('extras/ex_door_frame_limewash', 13, 17, { dim: 0.2 }).prop('extras/ex_door_frame_timber', 17, 11, { dim: 0.2 }).prop('sc_w_shutter_open', 24, 20).prop('sc_w_window_rush', 20, 14).prop('sc_w_window_rag', 11, 8).prop('sc_w_washing_hook', 25, 13).prop('extras/ex_eave_board', 10, 4).prop('extras/ex_eave_board', 20, 4)
       .prop('large/lg_laundry_yard', 46, 23, { dim: 0.1 }).prop('sc_f_drying_frame', 58, 23).prop('bgobj/rk_roof_shack_pair', 74, 20, { dim: 0.3 }).prop('large/lg_roof_cistern', 104, 23).prop('bgobj/rk_chimney_cluster', 110, 23, { dim: 0.3 })
-      .prop('sc_f_chimney_pots', 70, 20).prop('sc_f_rain_butt', 36, 23).prop('sc_f_washboard_tub', 40, 23).prop('extras/ex_rooftop_lamp', 60, 23).prop('extras/ex_rooftop_lamp', 98, 23).prop('sc_f_pigeon_crate', 101, 23).prop('sc_f_tin_sheets', 80, 20).prop('extras/ex_feather_scatter', 96, 23).prop('extras/ex_wet_footprints', 50, 23);
+      .prop('sc_f_chimney_pots', 70, 20).prop('sc_f_rain_butt', 44, 23).prop('sc_f_washboard_tub', 40, 23).prop('extras/ex_rooftop_lamp', 60, 23).prop('extras/ex_rooftop_lamp', 98, 23).prop('sc_f_pigeon_crate', 101, 23).prop('sc_f_tin_sheets', 80, 20).prop('extras/ex_feather_scatter', 96, 23).prop('extras/ex_wet_footprints', 50, 23);
     K.ent('sign', 77, 20, { text: 'THE WASHING GALLERIES' });
     K.ent('chest', 9, 11, { item: 'gold', id: r.id });
     K.foe('snatcher', 74, 20).foe('roofrunner', 14, 11);
