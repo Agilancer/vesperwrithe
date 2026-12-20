@@ -10,8 +10,8 @@
 //   the head      a rounder, redder head shield with its cluster of eyes, two long many-jointed antennae swept forward
 //                 and up, and the forcipules (the poison claws) folded under the chin or thrown wide
 //   the tail      the last small tergite and the two long anal legs trailing behind it
-// Its belly is the side toward the floor. At the two upright headings (rearing straight up, striking straight down)
-// that side could be either, so there a link is seen from its back: the plate full width, a leg to each side.
+// Its belly is the side toward the floor; at the two upright headings (rearing straight up, striking straight down) its
+// back is to the right, as its old drawing had it. Reared or striking down, every leg hangs out and down the same way.
 // The kind's own frames (never drawn in play: the game draws the links) show the whole animal strung as the game
 // strings it, so every sheet and roster shows the centipede and not its head alone.
 import { C, clamp, dv, perp } from './_wild.mjs';
@@ -21,39 +21,41 @@ import { model, shape, taper, trace, stamp, despeckle } from './_craft.mjs';
 const CE = P.centi, LG = P.scorp, VOID = C('#0e0814'), EYE = P.ember[4];
 const HEAD = [CE[1], CE[2], CE[3], CE[4], CE[5], LG[5]];   // the head shield runs a step redder and brighter
 const R0 = (q) => [Math.round(q[0]), Math.round(q[1])];
-// a link's axes about c at heading i: Q(a, b). top: seen from its back (an upright heading), b then runs to its side
+// a link's axes about c at heading i: Q(a, b), a along the heading, b toward its back. Its belly is the side toward
+// the floor; at the two upright headings its back is to the right (as its old drawing had it, and as it is when it
+// rears leaning back). Q.trail: at a steep heading, which way along the body is down the screen (-1 back, 1 forward)
 function axes(c, i, inv = false) {
-  const f = dv(90 - i * 22.5), n = perp(f), top = Math.abs(n[1]) < 1e-6, up0 = top ? n : n[1] > 0 ? [-n[0], -n[1]] : n, up = inv ? [-up0[0], -up0[1]] : up0;
-  const Q = (a, b) => [c[0] + f[0] * a + up[0] * b, c[1] + f[1] * a + up[1] * b]; Q.top = top; return Q;
+  const f = dv(90 - i * 22.5), n = perp(f), up0 = Math.abs(n[1]) < 1e-6 ? [1, 0] : n[1] > 0 ? [-n[0], -n[1]] : n, up = inv ? [-up0[0], -up0[1]] : up0;
+  const Q = (a, b) => [c[0] + f[0] * a + up[0] * b, c[1] + f[1] * a + up[1] * b]; Q.trail = Math.abs(f[1]) > 0.8 ? (f[1] < 0 ? -1 : 1) : 0; return Q;
 }
 // a leg: two joints from under the plate's edge to the floor, sw its swing along the body (-1 back .. 1 forward)
 function leg(L, Q, a0, sw, far, side = -1, ln = 1) {
   const R = far ? [LG[1], LG[2]] : [LG[3], LG[5]];
-  const hip = Q(a0, side * 0.7), knee = Q(a0 + sw * 2.6 * ln, side * 2.5 * ln), foot = Q(a0 + sw * 5.2 * ln, side * (Q.top ? 4.6 : 4.4) * ln);
-  const m = shape(L, taper([[...hip, 0.85], [...knee, 0.7], [...foot, 0.45]], 3), false);
+  const st = Q.trail && ln > 0.7;   // reared: out from the belly and trailing down, not striding
+  const hip = Q(a0, side * 0.7), knee = st ? Q(a0 + sw * 1.3, side * 2.7) : Q(a0 + sw * 2.6 * ln, side * 2.5 * ln), foot = st ? Q(a0 + sw * 3, side * 5) : Q(a0 + sw * 5.2 * ln, side * 4.4 * ln);
+  const m = shape(L, taper([[...hip, 1.1], [...knee, 0.75], [...foot, 0.45]], 3), false);
   for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (m.a(x, y)) L.px(x, y, R[m.a(x, y - 1) && !far ? 0 : 1]);
 }
-const PLATE = [[-3.3, 0.1], [-2.9, 2.3], [-0.6, 3.2], [2.0, 3.0], [3.3, 1.8], [3.5, 0.2], [2.7, -1.0], [-2.7, -1.0]];
-const PLATE_TOP = [[-3.3, -2.3], [-3.3, 2.3], [-0.4, 2.9], [3.0, 2.5], [3.5, 0], [3.0, -2.5], [-0.4, -2.9]];
+const PLATE = [[-3.9, 0.1], [-3.5, 2.3], [-0.6, 3.2], [2.0, 3.0], [3.3, 1.8], [3.5, 0.2], [2.7, -1.0], [-3.1, -1.0]];
 function plate(L, Q, pts, R, o = {}) {
   const m = shape(L, pts.map(([a, b]) => Q(a * (o.k || 1), b * (o.k || 1))));
   model(L, m, R, { depth: 0.9, lo: 1, hi: 4, gamma: 0.9, blur: 0, rim: 1, amb: 0.3 });
   return m;
 }
-// ---- a body link: ph 0 | 1, which way its near leg is stepping
+// ---- a body link: ph 0 | 1, which way its near leg is stepping. Reared or striking down (a steep heading) every leg
+// hangs out and down the same way, and the phase only draws one of each pair in a little
 export function centiLink(L, c, i, ph, inv = false) {
-  const Q = axes(c, i, inv), s = ph ? 1 : -1;
-  L.ellipse(Q(0, 0.6)[0], Q(0, 0.6)[1], 2.5, 2.5, (x, y, u, v) => CE[v < -0.2 ? 2 : 1]);   // the soft body under the plates: it shows where the animal bends
-  if (Q.top) { leg(L, Q, 0.4, s, false, -1); leg(L, Q, 0.4, -s, false, 1); const m = plate(L, Q, PLATE_TOP, CE); trace(L, [Q(-1.6, 0), Q(2, 0)], CE[5], { only: (x, y) => m.a(x, y) }); return; }
-  leg(L, Q, -0.4, -s, true);
-  { const u = shape(L, [Q(-2.5, -0.8), Q(2.7, -0.8), Q(2.4, -1.9), Q(-2.2, -1.9)], false); for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (u.a(x, y)) L.px(x, y, CE[1]); }
-  leg(L, Q, 0.1, s, false);
+  const Q = axes(c, i, inv), s = ph ? 1 : -1, tr = Q.trail;
+  L.ellipse(Q(0, 0.8)[0], Q(0, 0.8)[1], 3, 3, (x, y, u, v) => CE[v < -0.2 ? 2 : 1]);   // the soft body under the plates: it shows where the animal bends
+  leg(L, Q, -0.4, tr ? tr * (ph ? 0.5 : 1) : -s, true);
+  { const u = shape(L, [Q(-2.9, -0.8), Q(2.7, -0.8), Q(2.4, -1.9), Q(-2.6, -1.9)], false); for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (u.a(x, y)) L.px(x, y, CE[1]); }
+  leg(L, Q, 0.1, tr ? tr * (ph ? 1 : 0.5) : s, false);
   const m = plate(L, Q, PLATE, CE);
   trace(L, [Q(-1.2, 2.3), Q(1.8, 2.2)], CE[5], { only: (x, y) => m.a(x, y) });   // the light along its back
 }
-// ---- the head: jaw 0 the forcipules folded, 1 thrown wide
+// ---- the head, always in profile: jaw 0 the poison claws folded under the chin, 1 thrown forward and wide
 export function centiHead(L, c, i, jaw, inv = false) {
-  const Q = axes(c, i, inv);
+  const Q = axes(c, i, inv), tr = Q.trail;
   const feeler = (pts, R) => trace(L, pts.map(([a, b]) => Q(a, b)), (x, y, t) => R[t < 0.5 ? 1 : 0]);
   const claw = (side, far) => {
     const sp = jaw ? [[1.4, side * 0.9, 1.1], [4.4, side * 2.2, 0.9], [7.6, side * 2, 0.4]] : [[1.4, side * 0.9, 1.1], [4, side * 2, 0.9], [5.4, side * 0.9, 0.4]];
@@ -61,14 +63,9 @@ export function centiHead(L, c, i, jaw, inv = false) {
     for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (m.a(x, y)) L.px(x, y, R[m.a(x, y - 1) && !far ? 0 : 1]);
     const tip = R0(Q(sp[2][0], sp[2][1])); L.px(tip[0], tip[1], CE[0]);
   };
-  if (Q.top) {
-    for (const sd of [-1, 1]) { feeler([[3.6, sd * 1.6], [5.6, sd * 3.4], [7.4, sd * 4], [8.4, sd * 3]], [LG[3], LG[5]]); claw(sd, false); leg(L, Q, -3, -0.4, false, sd, 0.6); }
-    const m = plate(L, Q, PLATE_TOP, HEAD, { k: 1.06 }); for (const sd of [-1, 1]) { const e = R0(Q(2.2, sd * 1.4)); L.px(e[0], e[1], VOID); }
-    trace(L, [Q(-1.4, 0), Q(1.6, 0)], HEAD[5], { only: (x, y) => m.a(x, y) }); return;
-  }
   feeler([[3.2, 2.6], [4.6, 4.6], [6.2, 5.8], [8, 5.8]], [LG[2], LG[3]]);
-  claw(-1, true); leg(L, Q, -3.4, -0.4, true, -1, 0.5);
-  leg(L, Q, -3, 0.5, false, -1, 0.5);
+  claw(-1, true); leg(L, Q, -3.4, tr ? tr * 0.5 : -0.4, true, -1, 0.5);
+  leg(L, Q, -3, tr ? tr * 0.6 : 0.5, false, -1, 0.5);
   plate(L, Q, [[-6, 0], [-5.6, 2.2], [-3.6, 2.9], [-1.6, 2.6], [-1.4, -0.9], [-5.4, -0.9]], CE);   // the collar behind the head, where the poison claws root
   { const sp = jaw ? [[1.6, -0.8, 1.2], [4.6, -2.2, 1.0], [7.8, -2, 0.45]] : [[1.6, -0.8, 1.2], [4.2, -2, 1.0], [5.6, -0.9, 0.45]];
     const m = shape(L, taper(sp.map(([a, b, w]) => [...Q(a, b), w]), 4), false);
@@ -82,9 +79,8 @@ export function centiHead(L, c, i, jaw, inv = false) {
 // ---- the tail: the last tergite and the two anal legs trailing behind
 export function centiTail(L, c, i, inv = false) {
   const Q = axes(c, i, inv), drag = (pts, R) => { const m = shape(L, taper(pts.map(([a, b, w]) => [...Q(a, b), w]), 4), false); for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (m.a(x, y)) L.px(x, y, R[m.a(x, y - 1) ? 0 : 1]); };
-  if (Q.top) { for (const sd of [-1, 1]) drag([[-0.6, sd * 1, 1], [-3.6, sd * 2.4, 0.8], [-6, sd * 2.6, 0.6], [-7.8, sd * 1.8, 0.4]], [LG[3], LG[5]]); plate(L, Q, PLATE_TOP.map(([a, b]) => [a + 1.6, b]), CE, { k: 0.84 }); return; }
   drag([[-0.4, 1.2, 1], [-3.4, 2.4, 0.8], [-5.8, 2.8, 0.6], [-7.6, 2.2, 0.4]], [LG[1], LG[2]]);
-  leg(L, Q, 1.6, -0.5, true, -1, 0.5);
+  leg(L, Q, 1.6, Q.trail ? Q.trail * 0.5 : -0.5, true, -1, 0.5);
   drag([[-0.6, 0.4, 1.05], [-3.6, 1.2, 0.85], [-6, 0.8, 0.6], [-8, -0.4, 0.4]], [LG[3], LG[5]]);
   const m = plate(L, Q, PLATE.map(([a, b]) => [a + 1.9, b]), CE, { k: 0.84 }); trace(L, [Q(0.8, 1.9), Q(3, 1.8)], CE[5], { only: (x, y) => m.a(x, y) });
 }

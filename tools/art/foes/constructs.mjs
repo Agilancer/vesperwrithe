@@ -200,7 +200,7 @@ KINDS.furnace = { draw: mach(furnaceFrame), anims: () => ({
   walk: { loop: true, frames: [f(8, { gait: 0, bob: 0, rock: 1, smoke: 2, hand: [12, -27], fl: 0 }, { adv: 3 }), f(8, { gait: 1, bob: 1, rock: 0, smoke: 3, hand: [14.4, -26], fl: 1 }, { adv: 3 }), f(8, { gait: 2, bob: 0, rock: -1, smoke: 1, hand: [15.4, -27], fl: 2 }, { adv: 3 }), f(8, { gait: 3, bob: 1, rock: 0, smoke: 2, hand: [13.4, -26], fl: 1 }, { adv: 3 })] },
   // the door swings open and the tongs go in; the coal comes out held high behind its head, white (the tell, held); it
   // rocks forward and pitches it; the arm follows through and it settles back on its heels
-  lob: { loop: false, frames: [f(8, { door: 1, hand: [9.4, -29], rock: -1, hot: 1 }), f(14, { door: 1, hand: [3.6, -51], coal: 1, bob: -1, rock: -3, hot: 1, smoke: 1 }), f(3, { door: 1, hand: [15.6, -42], coal: 1, rock: 2, hot: 1 }), f(4, { door: 0, hand: [20.4, -31], rock: 3 }, { ev: 'coal', pt: [16, -40] }), f(14, { hand: [15, -25], rock: 1, smoke: 2 })] },
+  lob: { loop: false, frames: [f(8, { door: 1, hand: [9.4, -29], rock: -1, hot: 1 }), f(14, { door: 1, hand: [3.6, -51], coal: 1, bob: -1, rock: -3, hot: 1, smoke: 1 }), f(3, { door: 1, hand: [15.6, -42], coal: 1, rock: -1, hot: 1 }), f(4, { door: 0, hand: [20.4, -31], rock: 3 }, { ev: 'coal', pt: [16, -40] }), f(14, { hand: [15, -25], rock: 1, smoke: 2 })] },
   hurt: { loop: false, frames: [f(3, { bob: 2, door: 1, rock: -4, hand: [16, -40] }), f(8, { bob: 0, rock: -1 })] },
   // the door bursts open; its legs go from under it and the cap is knocked off; it sits down on the flags, keeled
   // over, the fire sinking to embers
@@ -212,8 +212,9 @@ KINDS.furnace = { draw: mach(furnaceFrame), anims: () => ({
 KINDS.turret = { draw: mach(turretFrame), anims: () => {
   const A = { idle: { loop: true, frames: [f(30, { up: 0 })] }, rise: { loop: false, frames: [f(4, { up: 0.2 }), f(4, { up: 0.6, bolt: 1, drawn: 1 }), f(6, { up: 1, bolt: 1, drawn: 1 }, { ev: 'clank' })] }, sink: { loop: false, frames: [f(4, { up: 0.6 }), f(4, { up: 0.2 }), f(6, { up: 0 }, { ev: 'clank' })] },
     hurt: { loop: false, frames: [f(3, { up: 0.9, jolt: 2, ang: 14 }), f(6, { up: 1, jolt: 0.6 })] }, death: { loop: false, frames: [f(4, { up: 0.8, wreck: 0.4, jolt: 2 }, { ev: 'burst', pt: [0, -18] }), f(30, { up: 0.3, wreck: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { up: 0.3, wreck: 1 }, { o: { dissolve: d } }))] } };
-  // cocked, its sight kindling (the tell); the bow springs and the bolt is gone; it stands empty; cranked back, a new bolt
-  [-30, -15, 0, 15, 30].forEach((a, i) => { A['aim' + i] = { loop: false, frames: [f(10, { ang: a, bolt: 1, drawn: 1, hot: 1 }), f(3, { ang: a, drawn: 0, jolt: 1.4 }, { ev: 'fire', pt: [Math.round(Math.cos(rad(a)) * 12), Math.round(-20 - Math.sin(rad(a)) * 12)] }), f(30, { ang: a, drawn: 0 }), f(10, { ang: a, bolt: 1, drawn: 1 }, { ev: 'tick' })] }; });
+  // cocked, its sight kindling (the tell); the bow springs and the bolt is gone; it stands empty; a new bolt laid in and
+  // the bow half cranked back (the next aim's first frame finishes the draw)
+  [-30, -15, 0, 15, 30].forEach((a, i) => { A['aim' + i] = { loop: false, frames: [f(10, { ang: a, bolt: 1, drawn: 1, hot: 1 }), f(3, { ang: a, drawn: 0, jolt: 1.4 }, { ev: 'fire', pt: [Math.round(Math.cos(rad(a)) * 12), Math.round(-20 - Math.sin(rad(a)) * 12)] }), f(30, { ang: a, drawn: 0 }), f(10, { ang: a, bolt: 1, drawn: 0.5 }, { ev: 'tick' })] }; });
   A.walk = A.idle; return A;
 } };
 

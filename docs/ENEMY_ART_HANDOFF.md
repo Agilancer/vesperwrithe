@@ -1432,8 +1432,8 @@ root motion are unchanged. None turned out already good; the reserve (`bellauto`
   `ctail`, sixteen headings each). A body link is one arched tergite of dark red chitin over the soft body with a pair
   of long amber legs (the near one forward or back by its phase, the far one on the other beat); the head has a redder
   shield, an eye, two feelers, a collar and the poison claws folded or thrown forward; the tail trails two anal legs.
-  Its belly is the side toward the floor; at the two upright headings a link is seen from its back (a leg to each
-  side). The kind's own frames, never drawn in play, now show the whole animal strung as `body()` strings it (crawl,
+  Its belly is the side toward the floor; at the two upright headings its back is to the right, as its old drawing had
+  it. The kind's own frames, never drawn in play, now show the whole animal strung as `body()` strings it (crawl,
   reared and striking, flinching, dead on its back), so sheets and rosters show a centipede.
 - Vertebral Wyrm (`_ossuary.mjs`): strung by the game from four pieces at sixteen headings. The skull is a serpent's
   (a long snout, recurved fangs, an orbit with the red gaze, two horns swept back, a mandible hinged on its own); a
@@ -1482,8 +1482,10 @@ What this pass learned:
   is cut, and a leg or feeler that stops short of a side is carried on to it (none by more than three pixels).
 - A limbless animal needs a gait too. The lamprey's old hump ran along a body that slid at the clip's speed; as a
   leech's loop its two ends take turns to hold, and the arch between them is solved for the body's length.
-- A piece drawn at sixteen headings has no back at the two upright ones (the game does not say which way it faces):
-  draw it from above there, and it reads as the animal turning.
+- A piece drawn at sixteen headings has no back at the two upright ones (the game does not say which way it faces).
+  The wyrm's lengths of spine are drawn from above there. The centipede's links cannot be: their old boxes at those
+  headings are lopsided (a leg to one side), so a link seen from its back loses one side to the box; they stay in
+  profile with the back to the right.
 - `foe_sheets.mjs` shows a kind's own clips, so the two game-strung kinds need their own sheet: a script that strings
   them as `src/foes/bones.js` and `src/foes/insects.js` do (the lead has `compose.mjs` in the scratchpad).
 
@@ -1492,12 +1494,39 @@ node tools/check_enemy_art.mjs b6cea65f bonepillar centipede boneserpent drip la
 ```
 
 The check covers 15 names, 73 clips, 406 timeline entries and 2305 unchanged frame keys; the six atlases stay under
-2048 px (bones 2045 x 590, insects 1017 x 374, slimes 1020 x 300, deep 2028 x 553, constructs 2044 x 485, bats 2045 x
-440). `check_enemy_techniques` reports 158 fighters and 474 sequences; `check_foe_nav` on the walking kinds of the set
+2048 px (after round 2: bones 2046 x 590, insects 1017 x 374, slimes 1020 x 301, deep 2043 x 554, constructs 2044 x 485,
+bats 2045 x 440). `check_enemy_techniques` reports 158 fighters and 474 sequences; `check_foe_nav` on the walking kinds of the set
 reports the same single failure as the base (centipede plat). Live shots in chapel_19, ossuary_3l, ossuary_3i,
 aqueduct_2x, aqueduct_34, aqueduct_30, armoury_48, armoury_41 and foundry_6b, desktop and phone-sized, report no
 console errors.
 
-Reviews: the critics' rounds for this set are run by the lead after this commit. Known open items: the bombard's legs
-stand like a table's at rest (they splay like a crab's only in the squat); the centipede's rearing stack is busy where
-it bends; the pillar's cairn is a slight thing under three skulls; the wyrm's diagonal headings lose the snout's taper.
+Round 1 (both critics REVISE; the animation critic confirmed every clip's timing identical to b6cea65f) was answered
+in round 2, with no count, duration, box, event or release point changed:
+
+- The machines' dark: `_works.mjs` had typed its own black (#100814, on no ramp); it now takes the palette's `VOID`.
+- Vertebral Wyrm: the skull is eight pixels deep at the orbit and narrows over its front half to a snout three deep at
+  the tip, the mandible narrowing under it a step darker, the orbit in the back third, the fangs short enough to lie
+  on the jaw; so the head tapers at every heading (2, 6, 10, 14 and the upright ones were slabs).
+- Barrow Centipede: the head is in profile at every heading (it turned to us as a face at the upright ones); the
+  tergites run 0.6 px further back over the link behind; at the steep headings (within 22.5 degrees of upright) every
+  leg stands out from the belly and trails down the same way, the phase only drawing one of each pair in.
+- Bombard: its leg bones are 2 px longer, so at rest and on the walk the knees stand out past the deck and above it
+  (feet where they were).
+- Vault Drip: in the air (fall, jump 1 and 2) it is a whole drop, round underneath, clear of the floor's line (its
+  outline had only been run round the top half).
+- Storm Eel, charge: its lights are dark at rest; through the charge they are dark, three lit from the head, all lit,
+  all white; then arcs stand off its head, tail and belly at 5, 8.5 and 12 px (and two more on its back).
+- Furnace Walker, walk 3: the far claw's planted place was keyed 3 px back (`FGAIT`); it now goes back 3 px a frame.
+  The lob leans back through the lift and the swing and forward on the release.
+- Skull Pillar, spit 5 and 6: after the gout the skull is kicked back with its jaw still wide and fire in its mouth,
+  then the jaw half shuts, then the clip ends on the idle. The pack has no name to spare (19, see above), so frame 5 is
+  the swell's second drawing again and frame 6 the idle's chattering jaw. The fire lights the spitting skull's teeth
+  and cheek on the swell's last frame and the gout.
+- Smaller: the lamprey has one low fin down its back to the tail (a step darker than the back), its strike's smear
+  lies along the body, and its tail holds where the strike left it for the first frame of the recovery; the turret's
+  leaves are flat plates (standing half open, lying out flat on the flags when open) and its last aim frame is half
+  cranked back; the ember bat's attack glows in its open mouth, not in a cross on its brow; the wyrm's ribs are two
+  pixels thick where they leave the vertebra.
+
+Known open items: the centipede's bend is the game's (the links are where `body()` puts them); the pillar's cairn is a
+slight thing under three skulls; the pillar's spit recovery reuses a wind-up drawing for want of a frame name.

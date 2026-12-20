@@ -46,7 +46,7 @@ const FJAW = ['..1ntntn2..', '...12232...'];
 function skull(F, o) {
   const B = o.B || BA, s = o.flip ? -1 : 1, tl = -(o.tilt || 0) * s, C = o.c, jaw = (o.jaw || 0) * s;
   const at = (q) => turn([C[0] + q[0] * s, C[1] + q[1]], C, tl), jt = (q) => { const h = [C[0] + HINGE[0] * s, C[1] + HINGE[1]], w = turn([C[0] + q[0] * s, C[1] + q[1]], h, jaw); return turn(w, C, tl); };
-  const qn = Math.round(tl / 90), glow = o.eye, hot = o.hot || 0, pal = { k: M[0], g: glow || M[2], t: B[5], n: B[1], O: FL[hot > 1 ? 3 : 2] };
+  const qn = Math.round(tl / 90), glow = o.eye, hot = o.hot || 0, lit = (o.fire || 0) >= 3 || o.gout, pal = { k: M[0], g: glow || M[2], t: lit ? FL[4] : B[5], n: B[1], O: FL[hot > 1 ? 3 : 2] };   // lit: the fire's light on its teeth and cheek
   const keep = (c) => c === pal.g || c === B[5] || c === B[1] || c === M[0] || c === pal.O || c === RU[3] || FL.includes(c);
   if (o.view === 'f') {   // from the front: a grid (it is held ten ticks as the faces come round)
     const P2 = { 1: B[1], 2: B[2], 3: B[3], 4: B[4], k: M[0], g: pal.g, t: B[5], n: B[1], O: pal.O }, jd = Math.round((o.jaw || 0) / 8);
@@ -72,7 +72,7 @@ function skull(F, o) {
     set(L, hot > 1 ? SOCK.nH : hot ? SOCK.nK : SOCK.n, pal, at([-1.0, -0.5]), { q: qn, flip: o.flip, only: on });
     set(L, hot > 1 ? SOCK.fH : hot ? SOCK.fK : SOCK.f, pal, at([2.8, -0.8]), { q: qn, flip: o.flip, only: on });
     trace(L, [at([1.2, 0.4]), at([1.2, 1.4])], M[0], { only: on });
-    trace(L, [at([2.6, 1.0]), at([4.6, 0.7])], B[5], { only: (x, y) => on(x, y) && res.f.d(x, y) > 0.6 && L.get(x, y) !== M[0] });
+    trace(L, [at([2.6, 1.0]), at([4.6, 0.7])], lit ? FL[3] : B[5], { only: (x, y) => on(x, y) && res.f.d(x, y) > 0.6 && L.get(x, y) !== M[0] });
     set(L, ['tntnt', 'nnnnn'], pal, at([2.4, 2.2]), { q: qn, flip: o.flip, only: on });
     if (o.crack) { trace(L, [at([-0.6, -5.6]), at([-1.2, -3.8]), at([-0.2, -2.8])], B[1], { only: on }); }
     despeckle(L, { keep });
@@ -144,8 +144,10 @@ export function pillarFrame(p) {
 }
 
 // ------------------------------------------------------------------------------------------------ the Vertebral Wyrm
-const WSK = [[-8, 0.8], [-7.6, 3.2], [-4.6, 4.6], [-1.4, 4.3], [1.8, 3.2], [5.6, 2.2], [9.2, 1.5], [11, 0.2], [10.4, -1], [7, -1.3], [2, -1.5], [-2, -1.7], [-5.2, -1.3], [-7.6, -0.6]];
-const WJAW = [[-5.8, -0.9], [-2, -1.9], [4, -2.1], [9, -1.7], [9.8, -2.5], [6, -3.5], [0, -3.9], [-4.8, -3.3]];
+// the skull is eight pixels deep at the orbit and narrows over its front half to a snout three deep at the tip, the
+// mandible under it narrowing with it
+const WSK = [[-8, 0.6], [-7.6, 3.4], [-4.8, 4.8], [-1.6, 4.4], [1, 3.2], [4, 2.1], [7.5, 1.3], [10.4, 0.9], [11.2, 0.2], [10.6, -0.5], [7, -0.7], [2, -1.2], [-2, -1.7], [-5.2, -1.4], [-7.6, -0.6]];
+const WJAW = [[-5.8, -0.9], [-2, -1.9], [2, -1.5], [7, -1], [10.2, -0.8], [10.6, -1.5], [7, -2], [2, -3], [-1.5, -3.9], [-4.8, -3.5]];
 const WHINGE = [-5.4, -1.1];
 const RED = [GZ[2], GZ[4]];
 // the frame of a piece heading along u: Q(a, b), a along the heading, b toward its back (the side that is up)
@@ -160,30 +162,30 @@ function wyrmSkull(F, Q, jaw, o = {}) {
     if (!o.loose) for (const [a, w] of [[-9.4, 1.5], [-11.8, 1.3]]) { const m = shape(L, [Q(a - 1, -w), Q(a + 1, -w), Q(a + 1, w), Q(a - 1, w)]); model(L, m, R, { depth: 0.7, lo: 1, hi: 4, blur: 0, rim: 1 }); }
   });
   // the mouth's dark and the mandible with its fang
-  if (jaw > 0.5 && !o.noJaw) F.part((L) => { L.poly([Q(...WHINGE), Q(9.6, -1.2), J(9.2, -1.9), J(4, -2.2), J(-2, -2)], M[0]); });
+  if (jaw > 0.5 && !o.noJaw) F.part((L) => { L.poly([Q(...WHINGE), Q(10.4, -0.6), J(10, -0.9), J(4, -1.3), J(-2, -2)], M[0]); });
   if (!o.noJaw) F.part((L) => {
     const m = shape(L, WJAW.map(([a, b]) => J(a, b)));
     model(L, m, dark(R), { depth: 0.6, lo: 1, hi: 4, blur: 0, rim: 1, amb: 0.3 });
-    for (let i = 0; i < 4; i++) { const q = R0(J(0.6 + i * 1.7, -1.9)); L.px(q[0], q[1], R[i & 1 ? 3 : 5]); }
-    trace(L, [J(7.4, -2), J(7.7, 0.1)], R[5]); trace(L, [J(6.6, -2), J(6.7, -0.9)], R[4]);
+    for (let i = 0; i < 4; i++) { const a = 0.6 + i * 1.7, q = R0(J(a, -1.9 + (a + 2) * 0.1 - 0.2)); if (m.a(q[0], q[1])) L.px(q[0], q[1], R[i & 1 ? 3 : 5]); }
+    trace(L, [J(7.4, -1.2), J(7.7, 0.5)], R[5]); trace(L, [J(6.6, -1.2), J(6.7, -0.3)], R[4]);
     despeckle(L, { keep: (c) => c === R[5] || c === R[3] });
   }, { sep: INK });
   // the skull: the braincase, the brow over the orbit, the long snout
   F.part((L) => {
     const m = shape(L, WSK.map(([a, b]) => Q(a, b))), on = (x, y) => m.a(x, y);
     const res = model(L, m, R, { depth: 0.85, lo: 1, hi: 5, gamma: 0.9, blur: 1, rim: 1, amb: 0.3 });
-    const orb = shape(L, [Q(-3.5, 1.1), Q(-2.7, 3), Q(-0.7, 3.2), Q(0.5, 1.8), Q(-1, 0.5)], false);
+    const orb = shape(L, [Q(-4.7, 1.1), Q(-3.9, 3), Q(-1.9, 3.2), Q(-0.7, 1.8), Q(-2.2, 0.5)], false);
     for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (orb.a(x, y) && on(x, y)) L.px(x, y, M[orb.a(x, y - 1) && orb.a(x + 1, y) ? 0 : 1]);
-    trace(L, [Q(-1.9, 1.9), Q(-0.7, 1.9)], o.dim ? M[2] : RED[1], { only: (x, y) => orb.a(x, y) });
-    trace(L, [Q(-4, 3.8), Q(0.6, 3.5)], R[5], { only: (x, y) => on(x, y) && !orb.a(x, y) && res.f.d(x, y) > 0.5 });   // the brow
-    trace(L, [Q(8.4, 0.7), Q(9.4, 0.5)], M[1], { only: on });                                                        // the nostril
-    trace(L, [Q(2, 0.2), Q(7.4, 0)], R[2], { only: (x, y) => on(x, y) && res.f.d(x, y) > 1 });                       // the seam along the snout
-    for (let i = 0; i < 5; i++) { const q = R0(Q(0.4 + i * 1.6, -1.5)); if (on(q[0], q[1])) L.px(q[0], q[1], R[i & 1 ? 5 : 2]); }
+    trace(L, [Q(-3.1, 1.9), Q(-1.9, 1.9)], o.dim ? M[2] : RED[1], { only: (x, y) => orb.a(x, y) });
+    trace(L, [Q(-5, 4), Q(-0.6, 3.7)], R[5], { only: (x, y) => on(x, y) && !orb.a(x, y) && res.f.d(x, y) > 0.5 });   // the brow
+    trace(L, [Q(8.8, 0.5), Q(9.8, 0.4)], M[1], { only: on });                                                        // the nostril
+    trace(L, [Q(0.6, 0.7), Q(6.6, 0.3)], R[2], { only: (x, y) => on(x, y) && res.f.d(x, y) > 1 });                       // the seam along the snout
+    for (let i = 0; i < 5; i++) { const a = 0.4 + i * 1.6, q = R0(Q(a, -1.7 + (a + 2) / 9 + 0.3)); if (on(q[0], q[1])) L.px(q[0], q[1], R[i & 1 ? 5 : 2]); }
     despeckle(L, { keep: (c) => c === RED[1] || c === M[2] || c === R[5] || c === M[0] || c === M[1] });
   }, { sep: INK });
   // the upper fangs, over the lip, and the near horn
   F.part((L) => {
-    trace(L, [Q(8.7, -1.2), Q(8.5, -2.6), Q(7.9, -4.1)], R[5]); trace(L, [Q(7.8, -1.2), Q(7.6, -2.6)], R[4]); trace(L, [Q(5.4, -1.4), Q(5.2, -2.8)], R[4]);
+    trace(L, [Q(8.9, -0.6), Q(8.6, -1.8), Q(8.2, -3)], R[5]); trace(L, [Q(8, -0.7), Q(7.8, -1.9)], R[4]); trace(L, [Q(5.4, -0.9), Q(5.2, -2.3)], R[4]);
     horn(L, [[-5.2, 3.8, 1.35], [-8.8, 5.9, 1.05], [-12.4, 6.3, 0.6], [-14.6, 5.2, 0.3]], dark(R, 1), 4);
   }, { sep: INK });
 }
@@ -201,6 +203,7 @@ export function wyrmBone(u, tail = false) {
       for (const sd of above ? [-1, 1] : [-1]) {
         const pts = above ? [Q(a0, sd * 1.1), Q(a0 - 0.8 * ln, sd * 3.4 * ln), Q(a0 - 2.4 * ln, sd * 5.2 * ln)] : [Q(a0 + 0.2, -1.1), Q(a0 - 0.4, -3.3 * ln), Q(a0 - 1.6 * ln, -5.3 * ln), Q(a0 - 3.1 * ln, -6.7 * ln)];
         trace(L, pts, (x, y, t) => R[t < 0.45 ? 4 : t < 0.8 ? 3 : 2]);
+        if (!above && ln > 0.6) trace(L, [Q(a0 + 1.2, -1.1), Q(a0 + 0.6, -2.8)], R[3]);   // two pixels thick where it leaves the vertebra
       }
     });
   }, { sep: INK });

@@ -75,11 +75,10 @@ const REST = (rear, nod = 0) => [[-24, -2.5], [-14, -3], [-5, -3.1], [2, -3.3], 
 export function lampreyDraw(k, p) {
   const F = k.F, T = (q) => F.P(q), R = EL, mo = p.mo || 0, dead = !!p.dead;
   const ctrl = p.c || (p.g !== undefined ? loopCtrl(...GAIT[p.g]) : REST(p.rear ?? 4, p.nod || 0)), S = spineOf(ctrl, LLEN), N = S.length - 1;
-  // the fins, behind the body: two low ones down the back and the tail's own, above and below
+  // the fins, behind the body: one down the back and the tail's own, above and below
   F.part((L) => {
-    const FR = [R[1], R[2], R[3]];
-    fin(L, T, S, lhw, 19, 25, (t) => 2.2 * Math.sin(Math.PI * clamp(t * 0.9 + 0.1)), 1, FR);
-    fin(L, T, S, lhw, 27, N, (t) => 2.8 * Math.sin(Math.PI * clamp(t * 0.8 + 0.12)), 1, FR);
+    const FR = [R[2], R[1], R[3]];   // one low fin down the back to the tail, a step darker than the back it stands on
+    fin(L, T, S, lhw, 13, N, (t) => 0.8 + 1.6 * Math.sin(Math.PI * clamp(t * 0.84 + 0.1)), 1, FR);
     fin(L, T, S, lhw, 32, N, (t) => 1.8 * Math.sin(Math.PI * clamp(t * 0.8 + 0.1)), -1, FR);
   });
   // the body
@@ -103,7 +102,8 @@ export function lampreyDraw(k, p) {
       const n = mo > 0.7 ? 6 : 4; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + 0.5, q = R0([c[0] + f.u[0] * Math.cos(a) * ru * 0.5 + f.n[0] * Math.sin(a) * rn * 0.56, c[1] + f.u[1] * Math.cos(a) * ru * 0.5 + f.n[1] * Math.sin(a) * rn * 0.56]); if (pit.a(q[0], q[1])) L.px(q[0], q[1], E.barn[4]); }
     }
   }, { sep: INK });
-  if (p.smear) k.part(() => k.smear(p.smear, [1, 3, 4.6]));
+  // the strike's smear, laid along the body it has just thrown out
+  if (p.smear) k.part(() => { const at = (j) => { const f = frameAt(S, j), q = S[j]; return [q[0] + f.n[0] * 3.6, q[1] + f.n[1] * 3.6]; }; k.smear([at(24), at(13), at(3)], [1, 3, 4.6]); });
 }
 
 // ------------------------------------------------------------------------------------------------ the Storm Eel
@@ -116,7 +116,8 @@ function arc(L, a, deg, len, seed, fork = true) {
   trace(L, pts.map(([x, y]) => [x, y + 1]), BT[1]); trace(L, pts, BT[2]); trace(L, pts.slice(0, Math.ceil(pts.length * 0.6)), BT[3]);
   if (fork && n > 2) { const q = pts[n - 1], r = ((deg + (seed % 2 ? 48 : -48)) * Math.PI) / 180, e = [q[0] + Math.cos(r) * len * 0.34, q[1] + Math.sin(r) * len * 0.34]; trace(L, [q, e], BT[2]); }
 }
-// Pose: ph (the swimming wave's phase, turns), amp (its height at the tail), ch (the charge, 0..1), zap (0..3: the
+// Pose: ph (the swimming wave's phase, turns), amp (its height at the tail), ch (the charge, 0..1), li (how many of its
+// seven lights are kindled), hot (they burn white), arcs (1..3: the arcs standing off it as it winds up), zap (0..3: the
 // discharge's frame; 3 its last sparks), kink (hurt: bent sharp), drop (0..1: sinking to the flags), dead (belly up)
 export function eelDraw(k, p) {
   const F = k.F, T = (q) => F.P(q), R = EL, ph = p.ph || 0, amp = p.amp ?? 3, ch = p.ch || 0, drop = p.drop || 0, dead = !!p.dead, zap = p.zap;
@@ -135,8 +136,9 @@ export function eelDraw(k, p) {
     const B = body(L, T, S, ehw);
     model(L, B.m, R, { depth: 1, lo: 1, hi: 4, gamma: 1.05, blur: 1, rim: 1, rimW: 1.1, amb: 0.26,
       fn: (x, y, s) => { const q = B.at(x, y); if (!q) return s; if (q.sd * side < -q.k * 0.25) return { c: BL[clamp(s - 1, 1, 3)] }; return s; } });
-    const lit = zap !== undefined && zap < 3 ? 7 : Math.ceil(ch * 7 - 0.01);
-    for (let i = 0; i < 7; i++) { const j = 9 + i * 4, q = S[j], f = frameAt(S, j), a = R0(T([q[0] - f.u[0] * 0.4, q[1] - f.u[1] * 0.4])), on = i < lit; if (!B.m.a(a[0], a[1])) continue; L.px(a[0], a[1], dead ? R[1] : on ? BT[3] : BT[1]); if (B.m.a(a[0] + 1, a[1])) L.px(a[0] + 1, a[1], dead ? R[1] : on ? BT[2] : BT[0]); }
+    // dark at rest; kindled one by one from the head through the charge (li of the seven), then burning whiter (hot)
+    const lit = zap !== undefined && zap < 3 ? 7 : p.li || 0, hot = !!p.hot || (zap !== undefined && zap < 3);
+    for (let i = 0; i < 7; i++) { const j = 9 + i * 4, q = S[j], f = frameAt(S, j), a = R0(T([q[0] - f.u[0] * 0.4, q[1] - f.u[1] * 0.4])), on = i < lit; if (!B.m.a(a[0], a[1])) continue; L.px(a[0], a[1], dead ? R[1] : on ? BT[hot ? 3 : 2] : BT[0]); if (B.m.a(a[0] + 1, a[1])) L.px(a[0] + 1, a[1], dead ? R[1] : on ? BT[hot ? 2 : 1] : R[1]); }
     // the gill slit and the small fin behind it
     { const q = S[6], f = frameAt(S, 6); trace(L, [T([q[0] + f.n[0] * 1.2 * side, q[1] + f.n[1] * 1.2 * side]), T([q[0] - f.n[0] * 1 * side, q[1] - f.n[1] * 1 * side])], R[0], { only: (x, y) => B.m.a(x, y) }); }
     despeckle(L, { keep: (c) => BT.includes(c) || c === R[0] });
@@ -153,7 +155,11 @@ export function eelDraw(k, p) {
     const e = R0(Q(1.6, 1)); stamp(L, ['ek'], { e: dead ? R[3] : ch > 0 || zap !== undefined ? BT[3] : E.lure[3], k: VOID }, e, [0, 0], { only: (x, y) => hm.a(x, y) });
   }, { sep: INK });
   // the charge: sparks crawling on its back as the organs kindle; let go, forked arcs all round it
-  if ((ch > 0.3 && zap === undefined) || zap === 3) F.part((L) => { const n = zap === 3 ? 2 : 1 + Math.round(ch * 2); for (let i = 0; i < n; i++) { const j = 6 + ((i * 13 + Math.round(ph * 40)) % (N - 10)), q = S[j], f = frameAt(S, j); arc(L, T([q[0] + f.n[0] * 3.4, q[1] + f.n[1] * 3.4]), -90 + (i * 67 + ph * 360) % 80 - 40, 4 + ch * 3, i + Math.round(ph * 10), false); } });
+  // the charge winding up: arcs standing off its head, its tail and its belly, longer each frame (arcs 1..3); spent,
+  // two last sparks on its back
+  if (p.arcs) F.part((L) => { const len = [0, 5, 8.5, 12][p.arcs], sd = Math.round(ph * 40) + p.arcs;
+    for (const [j, deg, k] of [[1, -38, 1], [N, 196, 1], [20, 84, 0.9], ...(p.arcs > 1 ? [[13, -104, 0.8], [30, -76, 0.7]] : [])]) { const q = S[j], r = (deg * Math.PI) / 180; arc(L, T([q[0] + Math.cos(r) * 3.2, q[1] + Math.sin(r) * 3.2]), deg, len * k, sd + j, p.arcs > 1); } });
+  if (zap === 3) F.part((L) => { for (let i = 0; i < 2; i++) { const j = 8 + i * 17, q = S[j], f = frameAt(S, j); arc(L, T([q[0] + f.n[0] * 3.4, q[1] + f.n[1] * 3.4]), -90 + i * 30, 5, i + 3, false); } });
   if (zap !== undefined && zap < 3) F.part((L) => {
     const outs = [[2, -62], [10, -118], [18, -84], [27, -100], [36, -72], [6, 64], [16, 110], [25, 82], [34, 96], [0, 4], [N, 176]];
     outs.forEach(([j, deg], i) => { if ((i + zap) % 3 === 2) return; const q = S[j], r = ((deg + zap * 9) * Math.PI) / 180; arc(L, T([q[0] + Math.cos(r) * 3, q[1] + Math.sin(r) * 3]), deg + (zap - 1) * 10, 10 + ((i * 5 + zap * 3) % 7), i * 3 + zap); });

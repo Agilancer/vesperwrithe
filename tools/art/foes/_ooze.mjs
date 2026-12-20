@@ -476,10 +476,10 @@ export function drawDrip(F, p) {
     return;
   }
   if (p.fall) {   // a teardrop: the bead below, the thread it broke from whipping above it
-    const wob = p.wob || 0, r = 6.6, cy = -6.9;
+    const wob = p.wob || 0, r = 6.4, cy = -7.6;
     F.part((L) => {
       const tail = [[0.4, cy - 4.4, 3.4], [wob * 0.6, cy - 8, 1.9], [-wob * 1.4, cy - 12.5, 1.2], [wob * 1.6, cy - 16.5, 0.6]];
-      const pts = []; for (let a = 200; a >= -20; a -= 20) { const t = (a * Math.PI) / 180; pts.push([Math.cos(t) * r, cy - Math.sin(t) * r * (Math.sin(t) < 0 ? 1.02 : 0.86)]); }
+      const pts = []; for (let a = 0; a < 360; a += 20) { const t = (a * Math.PI) / 180; pts.push([Math.cos(t) * r, cy - Math.sin(t) * r * (Math.sin(t) < 0 ? 1 : 0.86)]); }   // round underneath: a drop in the air
       const m = union(shape(L, pts.map(T)), shape(L, taper(tail.map(([x, y, w]) => [...T([x, y]), w]), 4), false));
       const res = model(L, m, R, { depth: 1, lo: 1, hi: 4, gamma: 1.1, blur: 2, rim: 1, rimW: 1.1 });
       eyes(L, m, [-0.8, cy + 0.6], [2.6, cy + 0.2], 'mean');

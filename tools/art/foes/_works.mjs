@@ -23,11 +23,10 @@
 //                        boss with an ember sight, the bolt lying in its groove out to the point it is loosed from.
 //                        Drawn at five elevations; cocked, the bow is bent and the string back at the nut; loosed, the
 //                        limbs have sprung and the string stands straight.
-import { FG, ENV, clamp, lerp, hash, Frame, dir, add, ikp, dissolve } from './_garrison.mjs';
+import { FG, ENV, VOID, clamp, lerp, hash, Frame, dir, add, ikp, dissolve } from './_garrison.mjs';
 import { model, shape, taper, stamp, trace, despeckle, turn } from './_craft.mjs';
 
 const IR = ENV.iron, BK = FG.black, ST = FG.steel, BR = FG.brass, BZ = ENV.bronze, EM = FG.ember, FL = ENV.flame, WD = ENV.wood, GD = ENV.gold, ASH = FG.ash;
-const VOID = 0xff140810 >>> 0;
 const R0 = (q) => [Math.round(q[0]), Math.round(q[1])];
 // a face: a closed outline in one tone, lit along its top (and front) edge, shadowed along its bottom (and back)
 function face(L, pts, R, i, o = {}) {
@@ -53,7 +52,7 @@ function puff(L, q, r, R = ASH, i = 3) { const c = R0(q); for (let y = -r; y <= 
 // Pose: gait (0..3: the walk's frame), bob (+ the body up), rock (the body's lean, px at its top, + forward), door
 // (0 shut .. 1 open), hand [x, y] (where the tongs are), coal (held in them), smoke (0..3), hot (the vents flare),
 // squat (the legs give, px), tip (deg, + forward: keeling over), dead, cap (the rain cap knocked off: [x, y])
-const FGAIT = [[4.5, 0, -1.5, 0.6], [1.5, 0, 1.5, 3], [-1.5, 0.6, 4.5, 0], [1.5, 3, -1.5, 0]];   // [near x, lift, far x, lift] + their own offsets
+const FGAIT = [[4.5, 0, -1.5, 0.6], [1.5, 0, 1.5, 3], [-1.5, 0.6, 4.5, 0], [1.5, 3, 1.5, 0]];   // [near x, lift, far x, lift] + their own offsets
 export function furnaceFrame(p) {
   const Fr = new Frame(104, 108, 52, 90), T = (q) => Fr.P(q), bob = p.bob || 0, sq = p.squat || 0, rock = p.rock || 0, tip = p.tip || 0, dead = !!p.dead;
   const B0 = -13;   // the body's foot over the floor, at rest
@@ -136,7 +135,7 @@ export function bombardFrame(p) {
   const leg = (L, i) => {
     const D = BLEG[i], s = Math.sign(D.foot); let fx = D.foot + s * sp, fy = 0;
     if (p.gait !== undefined && p.gait !== null) { const m = (p.gait - BSWING[i] + 4) % 4; if (m === 0) { fx = D.foot + 1.25; fy = -3; } else fx = D.foot + 3.75 - 2.5 * (m - 1); }
-    const hip = [D.hip - jolt, -h - 2], l1 = D.far ? 8 : 9, l2 = D.far ? 13.4 : 15, r = ikp(hip, [fx, fy - 1.4], l1, l2, s > 0 ? -1 : 1), R = IR;
+    const hip = [D.hip - jolt, -h - 2], l1 = D.far ? 10 : 11, l2 = D.far ? 15.4 : 17, r = ikp(hip, [fx, fy - 1.4], l1, l2, s > 0 ? -1 : 1), R = IR;
     bar(L, T(hip), T(r.mid), 1.9, 1.5, R, D.far, { hiF: 2 }); bar(L, T(r.mid), T(r.end), 1.5, 0.9, R, D.far, { hiF: 2 });
     stamp(L, ['bB', 'bb'], { b: GD[D.far ? 1 : 2], B: GD[D.far ? 2 : 4] }, R0(T(r.mid)), [1, 1]);
     const f = R0(T([fx, fy])); stamp(L, s > 0 ? ['ab.', 'abb'] : ['.ba', 'bba'], { a: R[D.far ? 1 : 2], b: R[D.far ? 2 : 4] }, [f[0], f[1] - 1], [1, 1]);
@@ -197,7 +196,7 @@ export function turretFrame(p) {
   // the head: the arbalest on its pivot
   if (up > 0.05) {
     const lean = wr * 3, c = [lean - jolt, -ph + wr * 2], ang = (p.ang || 0) - wr * 34, a = (ang * Math.PI) / 180, u = [Math.cos(a), -Math.sin(a)], n = [-u[1], u[0]], Q = (s, r) => T([c[0] + u[0] * s + n[0] * r, c[1] + u[1] * s + n[1] * r]);
-    const drawn = !!p.drawn && !wr, tipS = drawn ? 5.4 : 9, nut = drawn ? 0.6 : 9, BW = 7.4;
+    const drawn = wr ? 0 : +p.drawn || 0, tipS = lerp(9, 5.4, drawn), nut = lerp(9, 0.6, drawn), BW = 7.4;   // drawn 0.5: half cranked back
     // the far limb of the bow and its half of the string, behind the tiller
     Fr.part((L) => {
       if (wr) { trace(L, [Q(10, 0), Q(8.4, 5), Q(5.6, 7.6)], ST[2]); return; }
@@ -231,8 +230,10 @@ export function turretFrame(p) {
     if (open < 0.2) {   // shut: the seam between the leaves, a ring to lift it by, rivets
       const s = R0(T([0, -2.6])); L.rect(s[0], s[1], 1, 2, IR[1]); for (const rx of [-10, -5, 4, 9]) rivet(L, T([rx, -1.6]), IR, (x, y) => cm.a(x, y)); stamp(L, ['.bb.', 'b..b'], { b: BR[3] }, [s[0] + 4, s[1] - 1], [1, 1]);
     } else {
-      for (const sd of [-1, 1]) { const hg = [sd * 12.4, -2.6], ag = ((20 + open * 142) * Math.PI) / 180, tipq = [hg[0] - sd * Math.cos(ag) * 10, hg[1] - Math.sin(ag) * 10];
-        const m = shape(L, taper([[...T(hg), 0.9], [...T(tipq), 0.9]], 2), false); for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (m.a(x, y)) L.px(x, y, IR[sd > 0 ? (m.a(x + 1, y) ? 2 : 4) : m.a(x - 1, y) ? 2 : 1]); }
+      // the leaves: flat plates. Half open they stand on their hinges; open, they lie out flat on the flags either side
+      for (const sd of [-1, 1]) {
+        if (open > 0.9) { const a = R0(T([sd > 0 ? 13 : -22, -2])); L.rect(a[0], a[1], 9, 1, IR[sd > 0 ? 4 : 3]); L.rect(a[0], a[1] + 1, 9, 1, IR[1]); L.px(a[0] + (sd > 0 ? 6 : 2), a[1], IR[5]); continue; }
+        const a = R0(T([sd * 12.4 - (sd > 0 ? 1 : 0), -12.6])); L.rect(a[0], a[1], 2, 10, IR[2]); L.rect(a[0] + (sd > 0 ? 1 : 0), a[1], 1, 10, IR[sd > 0 ? 4 : 1]); L.rect(a[0], a[1], 2, 1, IR[4]); }
       const d = shape(L, [T([-9, -2.6]), T([9, -2.6]), T([9, -1]), T([-9, -1])], false); for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (d.a(x, y) && !L.a(x, y - 1) ) L.px(x, y, VOID);
     }
   }, { sep: VOID });

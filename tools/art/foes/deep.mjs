@@ -403,11 +403,11 @@ Object.assign(KINDS, {
         // the leech's loop, twice to the clip: the sucker holds and the tail is drawn up; the tail holds and the head reaches on
         move: { loop: true, speed: 0.9, frames: cycle(8, 5, (t, i) => ({ g: i % 4 })) },
         // it gathers and rears into an S over its own length, the disc flaring (the tell); the whole of it is thrown
-        // out at him; it draws itself back up in two beats
+        // out at him; it draws itself back up in two beats (the tail holding where the strike left it for the first)
         attack: { hit: [4, 5], box: [6, -16, 26, 14], frames: [
           fr(6, { c: [[-23, -2.4], [-12, -3.2], [-4, -3.4], [1, -5], [3, -9], [3.5, -13]], mo: 0.2 }), fr(8, { c: NECK(1.5, -21.5), mo: 0.5 }), fr(4, { c: NECK(0.5, -22.2), mo: 0.8 }), fr(3, { c: NECK(0, -22.6), mo: 1 }),
-          fr(2, { c: [[-14, -2.6], [-6, -3.4], [2, -5], [10, -8], [17, -9.5], [22, -9]], mo: 1, smear: [[3, -21], [11, -17], [19.5, -11]] }), fr(8, { c: [[-9, -2.6], [0, -3], [9, -3.6], [18, -5], [24, -6.5], [28, -6]], mo: 1 }),
-          fr(6, { c: [[-14, -2.6], [-6, -3], [1, -4.5], [6, -8], [11, -8.5], [16, -6], [19, -4.5]], mo: 0.5 }), fr(6, { c: [[-20, -2.6], [-10, -3], [-2, -3.4], [4, -5], [8, -6.5], [12, -5.5]], mo: 0.2 }),
+          fr(2, { c: [[-14, -2.6], [-6, -3.4], [2, -5], [10, -8], [17, -9.5], [22, -9]], mo: 1, smear: 1 }), fr(8, { c: [[-9, -2.6], [0, -3], [9, -3.6], [18, -5], [24, -6.5], [28, -6]], mo: 1 }),
+          fr(6, { c: [[-9.6, -2.6], [-3, -3.4], [2.6, -6.6], [7.4, -11.4], [12, -11], [16, -7], [18.6, -4.4]], mo: 0.5 }), fr(6, { c: [[-20, -2.6], [-10, -3], [-2, -3.4], [4, -5], [8, -6.5], [12, -5.5]], mo: 0.2 }),
         ] },
         hurt: { frames: [fr(3, { c: [[-22, -2.4], [-13, -3], [-7, -6], [-2, -4], [3, -7], [4, -12], [1, -15]], mo: 0.8 }), fr(6, { c: [[-24, -2.4], [-15, -3.4], [-8, -5.5], [-1, -3.4], [4, -6], [5, -10]], mo: 0.5 }), fr(5, { rear: 4 })] },
         death: { frames: [fr(4, { c: [[-20, -2.4], [-12, -6], [-4, -10], [4, -9], [9, -13], [8, -17]], mo: 1 }), fr(5, { c: [[-22, -3], [-14, -7], [-6, -3.4], [2, -8], [9, -5], [13, -8]], mo: 1 }), fr(5, { c: [[-23, -2.6], [-14, -4.5], [-5, -3], [3, -5], [10, -3.4], [14, -4]], mo: 0.8 }),
@@ -451,12 +451,13 @@ Object.assign(KINDS, {
       return {
         move: { loop: true, frames: cycle(8, 5, (t) => ({ ph: t, amp: 4 })) },
         idle: { loop: true, frames: cycle(8, 6, (t) => ({ ph: t, amp: 2.8 })) },
-        // it slows and stiffens, the lights down its flank kindling one by one from the head (the tell)
-        charge: { frames: cycle(6, 5, (t, i) => ({ ph: +(t * 0.5).toFixed(3), amp: 1.5, ch: +(0.3 + i * 0.14).toFixed(2) })) },
+        // it slows and stiffens: the lights down its flank are dark, kindle from the head, are all lit, burn white; then arcs
+        // stand off its head, tail and belly and lengthen into the discharge (the tell)
+        charge: { frames: cycle(6, 5, (t, i) => ({ ph: +(t * 0.5).toFixed(3), amp: [2.2, 1.9, 1.6, 1.3, 1.1, 1][i], ch: +(0.3 + i * 0.14).toFixed(2), li: [0, 3, 7, 7, 7, 7][i], hot: i >= 3 ? 1 : 0, arcs: [0, 0, 0, 1, 2, 3][i] })) },
         attack: { hit: [0, 1, 2], frames: [fr(3, { ph: 0.1, amp: 4, ch: 1, zap: 0 }), fr(3, { ph: 0.3, amp: 4.5, ch: 1, zap: 1 }), fr(3, { ph: 0.5, amp: 4, ch: 0.9, zap: 2 }), fr(6, { ph: 0.6, amp: 3, ch: 0.2, zap: 3 })] },
-        hurt: { frames: [fr(3, { ph: 0.2, amp: 6, ch: 0.4, kink: 2, jaw: 1 }), fr(6, { ph: 0.5, amp: 5, kink: 1 })] },
+        hurt: { frames: [fr(3, { ph: 0.2, amp: 6, ch: 0.4, kink: 2, jaw: 1, li: 7, hot: 1 }), fr(6, { ph: 0.5, amp: 5, kink: 1 })] },
         // a last convulsion, the lights failing; it goes slack, sinks, and lies belly up on the flags
-        death: { frames: [fr(4, { ph: 0.2, amp: 7, ch: 1, kink: 2, jaw: 1 }), fr(5, { ph: 0.4, amp: 5, drop: 0.3, jaw: 1 }), fr(5, { ph: 0.5, amp: 3, drop: 0.7, dead: 1, jaw: 1 }), fr(14, { ph: 0.5, amp: 1.6, drop: 1, dead: 1, jaw: 1 }), ...fade(fr(4, { ph: 0.5, amp: 1.6, drop: 1, dead: 1, jaw: 1 }))] },
+        death: { frames: [fr(4, { ph: 0.2, amp: 7, ch: 1, kink: 2, jaw: 1, li: 7, arcs: 1 }), fr(5, { ph: 0.4, amp: 5, drop: 0.3, jaw: 1 }), fr(5, { ph: 0.5, amp: 3, drop: 0.7, dead: 1, jaw: 1 }), fr(14, { ph: 0.5, amp: 1.6, drop: 1, dead: 1, jaw: 1 }), ...fade(fr(4, { ph: 0.5, amp: 1.6, drop: 1, dead: 1, jaw: 1 }))] },
       };
     },
   },

@@ -336,7 +336,7 @@ function paint(F,{anim,i},k){
   const key=atk?attack[id][i]:dead?extra.death[Math.min(i,2)]:(extra[anim]||(big?heavy:beat))[i%((extra[anim]||(big?heavy:beat)).length)];
   const [, , ,bob,sweep,curl]=key;
   const pose={big,cry,dive,cloak,fall,reel,curl,sweep,smash:big&&atk&&i===4,
-    shut:fall||reel&&i===0||dead,hot:atk&&(i===2||i===3)&&!big,
+    shut:fall||reel&&i===0||dead,hot:atk&&(i===2||i===3)&&!big&&!lamp,
     gape:fall?0:reel||drink?1:atk?(i<2?i:2):dive||dead||anim==='shed'?2:0,
     shed:anim==='shed'?i:0,drop:anim==='shed'&&i>=4};
   const jolt=anim==='shed'?[0,2,-2,1,0,0][i]:reel&&i===0?-2:0;

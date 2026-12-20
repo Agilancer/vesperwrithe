@@ -962,14 +962,15 @@ KINDS.bonepillar = {
     // the faces come round to the front as it turns to the other side: the top one leads, the others follow it
     A.turn = { frames: [kf(6, { view: { t: 'f' } }), kf(4, { view: { t: 'r', m: 'f', b: 'f' }, jaw: { m: 1 } })] };
     // every socket kindles; the one that will spit tips back, its jaw creaks wide and the fire swells in its mouth (the
-    // tell); it snaps forward and the fire leaves; the jaw shuts over two frames
+    // tell); it snaps forward and the fire leaves; it is kicked back with its jaw still wide and the last of the fire in
+    // its mouth (the swell's second drawing again: the pack has no name to spare for another), then the jaw half shuts
     const K = { glow: { t: 1, m: 1, b: 1 } }, back = (w, n) => (w === 't' ? [0, 0, -n] : [0, -n, -n]);
     const spit = (w) => ({ fire: 4, at: [9, w === 't' ? -45 : -30], frames: [
       kf(6, K), kf(6, { glow: { [w]: 1 }, jaw: { [w]: 1 }, tip: { [w]: 10 }, fire: { [w]: 1 }, sw: back(w, 1) }),
       kf(6, { glow: { [w]: 2 }, jaw: { [w]: 2 }, tip: { [w]: 18 }, fire: { [w]: 2 }, sw: back(w, 2) }),
       kf(6, { glow: { [w]: 2 }, jaw: { [w]: 3 }, tip: { [w]: 26 }, fire: { [w]: 3 }, sw: back(w, 3) }),
       kf(4, { glow: { [w]: 2 }, jaw: { [w]: 3 }, tip: { [w]: -8 }, gout: w, sw: back(w, -3) }),
-      kf(8, { jaw: { [w]: 1 } }), kf(6, {})] });
+      kf(8, { glow: { [w]: 2 }, jaw: { [w]: 2 }, tip: { [w]: 18 }, fire: { [w]: 2 }, sw: back(w, 2) }), kf(6, { jaw: { [w]: 1 } })] });
     A.spitTop = spit('t'); A.spitMid = spit('m');
     // a blow rocks the stack on its stake, the jaws gape and the sockets flare; then it stands kindled
     const H0 = { jaw: { t: 2, m: 2, b: 2 }, glow: { t: 2, m: 2, b: 2 }, sw: [-1, 1, -2], tip: { t: 14, m: -8, b: 6 } };
