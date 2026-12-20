@@ -143,7 +143,7 @@ const ROOM = {
       .prop('extras/ex_cracked_flag', 52, 48).prop('tongs_rack', 8, 44).prop('file_rack', 56, 18);
     K.hang('large/hung_brazier', 84, 2).hang('large/rafter_gear', 104, 2);
     K.candles(23, 40, 66, 110); K.candles(48, 6, 76);
-    K.ent('chest', 103, 48, { item: 'gold', id: r.id });
+    K.ent('chest', 108, 48, { item: 'gold', id: r.id });
     K.ent('brazier', 14, 48, { kindle: true }).ent('brazier', 68, 48, { kindle: true }).ent('brazier', 60, 23, { kindle: true });
     K.foe('furnace', 44, 48);   // at the smithy's stove, alone: the first
     K.foe('squire', 44, 23).foe('squire', 46, 23).foe('bonespear', 88, 48);
@@ -270,8 +270,8 @@ const ROOM = {
     trap(r, 17);
     K.wall('shield_frieze', 0, 0, 39, 24, 0.7).band('knight_frieze', 1, 38, 23, { dim: 0.45 });
     K.prop('large/hoist_rig', 19.5, 7, { at: 'top', dim: 0.1 }).prop('greek_fire', 12, 23).prop('greek_fire', 28, 23).prop('extras/ex_forge_torch', 4, 18).prop('extras/ex_forge_torch', 35, 18);
-    K.foe('bonesabre', 18, 23);
-    r.calm = [[23, 2, 38, 23]];   // the door from the armour hall
+    K.foe('bonesabre', 14, 23).foe('bonesabre', 16, 23).foe('bonesabre', 18, 23);   // a knot between the doors' calm
+    r.calm = [[23, 2, 38, 23], [1, 2, 13, 23]];   // the door from the armour hall; the door from the muster hall
   },
   // The calm before the lords. The Muster Hall: two storeys, the company's standards on their dais, the founder on
   // his horse in marble; the grand stair up to the landing before the dread door, the font beside it. West on the floor,
