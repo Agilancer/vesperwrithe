@@ -5,6 +5,7 @@ import { bakePlatedAs, unplated } from './_plated.mjs';
 import { kind as barnacleknight } from './_barnacleknight.mjs';
 import { kind as bosun } from './_bosun.mjs';
 import { kind as tidepriest } from './_tidepriest.mjs';
+import { lampreyDraw, eelDraw } from './_deepworms.mjs';
 
 const G = E.gill, B = E.belly, FN = E.fin, EYE = E.lure[3], PUP = VOID;
 
@@ -222,22 +223,7 @@ function harpoon(k, a, u, n0 = 7, n1 = 19, smear = false) {
 }
 const ZOMBIE_ROPE = E.barn;
 // ------------------------------------------------------------------------------------------------ Lamprey
-// A grey-violet length of gristle that humps along the floor like a caterpillar, rears up on itself and strikes
-// with the round sucking mouth, a ring of hooked teeth, seven gill holes in a row behind it.
-function lampreyDraw(k, p) {
-  const R = E.eel, N = 14, ph = p.ph || 0, amp = p.amp ?? 2.5, rear = p.rear || 0, reach = p.reach || 0, pts = [];
-  for (let i = 0; i < N; i++) { const t = i / (N - 1), hump = Math.max(0, Math.sin(Math.PI * 2 * (t * 1.6 - ph))) * amp * (1 - t * 0.7), r = t > 0.55 ? Math.pow((t - 0.55) / 0.45, 1.6) : 0;
-    pts.push([lerp(-26, 10, t) + reach * Math.pow(t, 4) - rear * r * 0.35, -2.6 - hump - rear * r]); }
-  const ws = pts.map((_, i) => { const t = i / (N - 1); return t < 0.2 ? lerp(1.6, 5, t / 0.2) : t > 0.9 ? 5.6 : lerp(5, 5.6, t); });
-  k.part(() => { crest(k, pts.slice(1, 8).reverse().map((q) => add(q, [0, -2])).reverse(), 2.2, E.eel, { i: 2 }); }, { sep: R[0] });
-  k.part(() => { k.tube(pts, ws, R, { i: 3, hi: true, fn: (s, u, t) => (s > 0.45 ? band(E.belly, t - 0.1, 1) : undefined) });
-    for (let j = 0; j < 7; j++) { const q = vlerp(pts[N - 4], pts[N - 2], j / 6); k.px(add(q, [0, -0.5]), R[0]); }
-  }, { sep: R[0], sepAll: true });
-  k.part(() => { const hd = pts[N - 1], u = unit(pts[N - 2], hd), mo = p.mo || 0; const m = add(hd, u, 1.5);
-    k.ball(m, 2 + mo, 3.4 + mo * 1.2, FN, { a: Math.atan2(u[1], u[0]) * 180 / Math.PI, i: 2 });
-    if (mo > 0.2) { k.ball(m, 1 + mo * 0.6, 2 + mo * 0.8, E.ink, { a: Math.atan2(u[1], u[0]) * 180 / Math.PI, i: 1 }); for (let j = 0; j < 6; j++) k.px(add(m, rot([Math.cos(j) * (1.4 + mo), Math.sin(j) * (2.6 + mo)], 0)), E.barn[4]); }
-    k.px(add(add(hd, u, -3), perp(u), -2), E.lure[2]); if (p.smear) k.smear([add(m, u, -16), add(m, u, -8), add(m, u, 1)], [1, 3, 4]); }, { sep: INK });
-}
+// (drawn in _deepworms.mjs, the second pass)
 const rot = (v, d) => { const a = rad(d), c = Math.cos(a), s2 = Math.sin(a); return [v[0] * c - v[1] * s2, v[0] * s2 + v[1] * c]; };
 
 // ------------------------------------------------------------------------------------------------ Bloat
@@ -286,17 +272,7 @@ function hermitDraw(k, p) {
 // ------------------------------------------------------------------------------------------------ Storm Eel
 // Long and flat, nearly black, a row of pale spots down its side that brighten as it gathers a charge. It swims the
 // wet air of the aqueduct in waves and lets the charge go all round itself.
-function eelDraw(k, p) {
-  const R = E.eel, N = 16, ph = p.ph || 0, ch = p.ch || 0, amp = p.amp ?? 3, pts = [];
-  for (let i = 0; i < N; i++) { const t = i / (N - 1); pts.push([lerp(-24, 16, t), -7 + Math.sin((t * 1.3 - ph) * Math.PI * 2) * amp * (0.35 + (1 - t) * 0.65)]); }
-  const ws = pts.map((_, i) => { const t = i / (N - 1); return t < 0.15 ? lerp(1.2, 4.4, t / 0.15) : lerp(4.4, 5, t); });
-  k.part(() => { const top = pts.slice(2, N - 3).map((q) => add(q, [0, -2])), bot = pts.slice(2, N - 3).map((q) => add(q, [0, 2])).reverse();
-    k.poly([...top, ...top.slice().reverse().map((q, j) => add(q, [0, -2.2 - Math.sin(j * 1.7) * 0.6]))], R, { i: 1 }); k.poly([...bot, ...bot.slice().reverse().map((q) => add(q, [0, 2.2]))], R, { i: 1 }); }, { sep: R[0] });
-  k.part(() => { k.tube(pts, ws, R, { i: 3, hi: true, fn: (s, u, t) => (s > 0.5 ? E.belly[2] : undefined) });
-    for (let j = 3; j < N - 2; j += 2) { const q = pts[j]; k.dot(q, ch > 0.5 ? E.bolt[3] : ch > 0 ? E.bolt[2] : E.bolt[1], j % 4 === 1 ? 2 : 1, 1); } }, { sep: R[0], sepAll: true });
-  k.part(() => { const hd = pts[N - 1], u = unit(pts[N - 3], hd); k.ball(add(hd, u, 1), 3.4, 2.6, R, { a: Math.atan2(u[1], u[0]) * 180 / Math.PI, i: 3, hi: true }); k.line(add(hd, u, 1), add(hd, u, 4.2), R[0]); k.px(add(add(hd, u, 1.5), perp(u), -1), ch > 0 ? E.bolt[3] : E.lure[2]);
-    if (ch > 0.3) for (let j = 0; j < 4 + ch * 4; j++) { const q = pts[(j * 5 + Math.round(ph * 7)) % N], a = j * 77 + ph * 360, d = ray(a), m = add(q, d, 4 + ch * 4), e = add(m, ray(a + 50), 3 + ch * 3); k.line(add(q, d, 2.5), m, E.bolt[2]); k.line(m, e, E.bolt[ch > 0.8 ? 3 : 2]); } }, { sep: INK });
-}
+// (the Storm Eel is drawn in _deepworms.mjs, the second pass)
 
 // ------------------------------------------------------------------------------------------------ Lure Angler
 // A deep-water angler walking the dry stone on two stumps of fin, the lantern on its brow swaying to draw him in.
@@ -416,19 +392,26 @@ Object.assign(KINDS, {
     shots: { harpoon: { angles: HALF, cell: [56, 56, 28, 28], draw: (k, a) => { const u = ray(a); harpoon(k, add([0, 0], u, -8), u, 6, 18); } } },
   },
   lamprey: {
-    name: 'Lamprey Thing', cell: [96, 56, 48, 46], base: { amp: 2.5, ph: 0 }, draw: lampreyDraw,
-    // coiled low, the fore part thrown up and over, then laid out reaching for the floor
-    leap: () => ({ jump: { frames: [fr(6, { rear: 1, amp: 0.5, mo: 0.1 }), fr(6, { rear: 12, reach: 6, amp: 1.5, mo: 0.3 }), fr(6, { rear: 6, reach: 10, amp: 3, mo: 0.2 })] }, land: { frames: [fr(4, { rear: 0, amp: 4 }), fr(6, { rear: 2, amp: 2.5 })] } }),
+    name: 'Lamprey Thing', cell: [96, 56, 48, 46], base: {}, draw: lampreyDraw,
+    // gathered into its arch, thrown up and over in a bow, the sucker reaching down for the floor; landed flat
+    leap: () => ({ jump: { frames: [fr(6, { g: 2, mo: 0.2 }), fr(6, { c: [[-17, -4.5], [-9, -9.5], [0, -12], [8, -10.5], [14, -7]], mo: 0.4 }), fr(6, { c: [[-15, -10], [-7, -11], [2, -9.5], [9, -6.5], [14, -3.2]], mo: 0.3 })] },
+      land: { frames: [fr(4, { c: [[-25, -2.4], [-12, -2.8], [0, -2.6], [8, -2.8], [13, -2.6]], mo: 0.5 }), fr(6, { rear: 2.5 })] } }),
     anims() {
+      const NECK = (x, y) => [[-22, -2.4], [-12, -3.2], [-5, -3.4], [-0.5, -5.5], [0.5, -10], [-2.5, -14.5], [-4, -18.5 + (y + 21.5)], [x - 3.5, y], [x, y + 0.5]];
       return {
-        idle: { loop: true, frames: cycle(6, 8, (t) => ({ ph: t * 0.5, amp: 2, rear: 4 + Math.sin(t * 6.28) * 1.5, mo: 0.1 })) },
-        move: { loop: true, speed: 0.9, frames: cycle(8, 5, (t) => ({ ph: t, amp: 4, rear: 2 })) },
+        idle: { loop: true, frames: cycle(6, 8, (t) => ({ rear: +(4 + Math.sin(t * 6.28) * 1.5).toFixed(2), nod: +(Math.sin(t * 6.28 + 1.2)).toFixed(2), mo: t > 0.4 && t < 0.7 ? 0.3 : 0 })) },
+        // the leech's loop, twice to the clip: the sucker holds and the tail is drawn up; the tail holds and the head reaches on
+        move: { loop: true, speed: 0.9, frames: cycle(8, 5, (t, i) => ({ g: i % 4 })) },
+        // it gathers and rears into an S over its own length, the disc flaring (the tell); the whole of it is thrown
+        // out at him; it draws itself back up in two beats (the tail holding where the strike left it for the first)
         attack: { hit: [4, 5], box: [6, -16, 26, 14], frames: [
-          fr(6, { rear: 10, reach: -2, amp: 1, mo: 0.2 }), fr(8, { rear: 17, reach: -6, amp: 0.5, mo: 0.5 }), fr(4, { rear: 18, reach: -7, amp: 0.5, mo: 0.7 }), fr(3, { rear: 18.5, reach: -7.5, amp: 0.5, mo: 0.8 }),
-          fr(2, { rear: 6, reach: 14, amp: 1, mo: 1, smear: 1 }), fr(8, { rear: 3, reach: 18, amp: 1, mo: 1 }), fr(6, { rear: 4, reach: 10, amp: 2, mo: 0.6 }), fr(6, { rear: 4, reach: 2, amp: 2.5, mo: 0.2 }),
+          fr(6, { c: [[-23, -2.4], [-12, -3.2], [-4, -3.4], [1, -5], [3, -9], [3.5, -13]], mo: 0.2 }), fr(8, { c: NECK(1.5, -21.5), mo: 0.5 }), fr(4, { c: NECK(0.5, -22.2), mo: 0.8 }), fr(3, { c: NECK(0, -22.6), mo: 1 }),
+          fr(2, { c: [[-14, -2.6], [-6, -3.4], [2, -5], [10, -8], [17, -9.5], [22, -9]], mo: 1, smear: 1 }), fr(8, { c: [[-9, -2.6], [0, -3], [9, -3.6], [18, -5], [24, -6.5], [28, -6]], mo: 1 }),
+          fr(6, { c: [[-9.6, -2.6], [-3, -3.4], [2.6, -6.6], [7.4, -11.4], [12, -11], [16, -7], [18.6, -4.4]], mo: 0.5 }), fr(6, { c: [[-20, -2.6], [-10, -3], [-2, -3.4], [4, -5], [8, -6.5], [12, -5.5]], mo: 0.2 }),
         ] },
-        hurt: { frames: [fr(3, { rear: 10, reach: -4, amp: 5, ph: 0.3, mo: 0.8 }), fr(6, { rear: 6, reach: -6, amp: 6, ph: 0.6, mo: 0.6 }), fr(5, { rear: 4, amp: 3 })] },
-        death: { frames: [fr(4, { rear: 14, reach: -4, amp: 6, ph: 0.2, mo: 1 }), fr(5, { rear: 8, amp: 7, ph: 0.5, mo: 1 }), fr(5, { rear: 3, amp: 5, ph: 0.8, mo: 0.8 }), fr(6, { rear: 0, amp: 2, ph: 1, mo: 0.6 }), fr(26, { rear: 0, amp: 1, ph: 1.1, mo: 0.5 }), ...fade(fr(5, { rear: 0, amp: 1, ph: 1.1, mo: 0.5 }))] },
+        hurt: { frames: [fr(3, { c: [[-22, -2.4], [-13, -3], [-7, -6], [-2, -4], [3, -7], [4, -12], [1, -15]], mo: 0.8 }), fr(6, { c: [[-24, -2.4], [-15, -3.4], [-8, -5.5], [-1, -3.4], [4, -6], [5, -10]], mo: 0.5 }), fr(5, { rear: 4 })] },
+        death: { frames: [fr(4, { c: [[-20, -2.4], [-12, -6], [-4, -10], [4, -9], [9, -13], [8, -17]], mo: 1 }), fr(5, { c: [[-22, -3], [-14, -7], [-6, -3.4], [2, -8], [9, -5], [13, -8]], mo: 1 }), fr(5, { c: [[-23, -2.6], [-14, -4.5], [-5, -3], [3, -5], [10, -3.4], [14, -4]], mo: 0.8 }),
+          fr(6, { c: [[-24, -2.5], [-12, -3], [0, -2.6], [8, -3], [13, -2.6]], mo: 0.6, dead: 1 }), fr(26, { c: [[-25, -2.4], [-12, -2.7], [0, -2.5], [8, -2.7], [13.5, -2.5]], mo: 0.5, dead: 1 }), ...fade(fr(5, { c: [[-25, -2.4], [-12, -2.7], [0, -2.5], [8, -2.7], [13.5, -2.5]], mo: 0.5, dead: 1 }))] },
       };
     },
   },
@@ -463,15 +446,18 @@ Object.assign(KINDS, {
     shots: { toll: { n: 4, dur: 4, cell: [40, 40, 20, 34], draw: (k, a, f) => { for (let j = 0; j < 3; j++) { const r = 4 + j * 4 + f, c = j === 0 ? BRZ[6] : j === 1 ? BRZ[5] : BRZ[4]; for (let t = -55; t <= 55; t += 6) { const q = [Math.cos(rad(t)) * r - 6, -10 + Math.sin(rad(t)) * r * 1.3]; if ((t + f * 6 + j * 3) % 18 !== 0) k.px(q, c); } } } } },
   },
   stormeel: {
-    name: 'Storm Eel', cell: [72, 48, 36, 36], base: { ph: 0 }, draw: eelDraw,
+    name: 'Storm Eel', cell: [112, 80, 56, 50], base: { ph: 0 }, draw: eelDraw, finish: { clip: false },
     anims() {
       return {
-        move: { loop: true, frames: cycle(8, 5, (t) => ({ ph: t, amp: 3 })) },
-        idle: { loop: true, frames: cycle(8, 6, (t) => ({ ph: t, amp: 2.4 })) },
-        charge: { frames: cycle(6, 5, (t, i) => ({ ph: t * 0.5, amp: 1.5, ch: 0.3 + i * 0.12 })) },
-        attack: { hit: [0, 1, 2], frames: [fr(3, { ph: 0.1, amp: 4, ch: 1 }), fr(3, { ph: 0.3, amp: 4.5, ch: 1 }), fr(3, { ph: 0.5, amp: 4, ch: 0.9 }), fr(6, { ph: 0.6, amp: 3, ch: 0.2 })] },
-        hurt: { frames: [fr(3, { ph: 0.2, amp: 6, ch: 0.4 }), fr(6, { ph: 0.5, amp: 5 })] },
-        death: { frames: [fr(4, { ph: 0.2, amp: 7, ch: 1 }), fr(5, { ph: 0.4, amp: 5 }), fr(5, { ph: 0.5, amp: 2 }), fr(14, { ph: 0.5, amp: 1 }), ...fade(fr(4, { ph: 0.5, amp: 1 }))] },
+        move: { loop: true, frames: cycle(8, 5, (t) => ({ ph: t, amp: 4 })) },
+        idle: { loop: true, frames: cycle(8, 6, (t) => ({ ph: t, amp: 2.8 })) },
+        // it slows and stiffens: the lights down its flank are dark, kindle from the head, are all lit, burn white; then arcs
+        // stand off its head, tail and belly and lengthen into the discharge (the tell)
+        charge: { frames: cycle(6, 5, (t, i) => ({ ph: +(t * 0.5).toFixed(3), amp: [2.2, 1.9, 1.6, 1.3, 1.1, 1][i], ch: +(0.3 + i * 0.14).toFixed(2), li: [0, 3, 7, 7, 7, 7][i], hot: i >= 3 ? 1 : 0, arcs: [0, 0, 0, 1, 2, 3][i] })) },
+        attack: { hit: [0, 1, 2], frames: [fr(3, { ph: 0.1, amp: 4, ch: 1, zap: 0 }), fr(3, { ph: 0.3, amp: 4.5, ch: 1, zap: 1 }), fr(3, { ph: 0.5, amp: 4, ch: 0.9, zap: 2 }), fr(6, { ph: 0.6, amp: 3, ch: 0.2, zap: 3 })] },
+        hurt: { frames: [fr(3, { ph: 0.2, amp: 6, ch: 0.4, kink: 2, jaw: 1, li: 7, hot: 1 }), fr(6, { ph: 0.5, amp: 5, kink: 1 })] },
+        // a last convulsion, the lights failing; it goes slack, sinks, and lies belly up on the flags
+        death: { frames: [fr(4, { ph: 0.2, amp: 7, ch: 1, kink: 2, jaw: 1, li: 7, arcs: 1 }), fr(5, { ph: 0.4, amp: 5, drop: 0.3, jaw: 1 }), fr(5, { ph: 0.5, amp: 3, drop: 0.7, dead: 1, jaw: 1 }), fr(14, { ph: 0.5, amp: 1.6, drop: 1, dead: 1, jaw: 1 }), ...fade(fr(4, { ph: 0.5, amp: 1.6, drop: 1, dead: 1, jaw: 1 }))] },
       };
     },
   },
@@ -529,4 +515,11 @@ export const PLATE = {};
 PLATE.barnacleknight = barnacleknight();
 PLATE.bosun = bosun();
 PLATE.tidepriest = tidepriest();
-export function bake() { const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('dp', PLATE, atlas, meta); return { atlas, meta }; }
+// the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass (_polish.mjs)
+// and the relief engrave (_relief.mjs) leave them alone
+export const CRAFTED = ['lamprey', 'stormeel'];
+export function bake() {
+  const { atlas, meta } = bakeFamily(unplated(KINDS, PLATE)); bakePlatedAs('dp', PLATE, atlas, meta);
+  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
+  return { atlas, meta };
+}

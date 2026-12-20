@@ -6,6 +6,8 @@ import {mothWing,tickShell} from './_seedpods.mjs';
 import { C, clamp, lerp, hash, bayer, INK, add, sub, mid, unit, perp, dv, along, vlen, ball, tube, plate, sheetShade, dot, line, smear, veilAt, tween, cycle, bakeKinds, bakeShot, kindSheet, familySheet, zoom } from './_wild.mjs';
 import { FOES_BEASTS as P, ENV, GORE } from '../palette.mjs';
 import { model, shape, taper, trace, stamp, despeckle, meet } from './_craft.mjs';
+import { centiLink, centiHead, centiTail, centiWhole, fitBox, LINKBOX } from './_centipede.mjs';
+import { Frame } from '../rig.mjs';
 
 const VOID = C('#0e0814'), BONE = P.silk, RED = GORE.blood;
 // a body frame: c the centre, tilt in degrees (+ the front up). B(x, y): x along the body (forward), y across it (up)
@@ -706,13 +708,15 @@ stag.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the barrow centipede
-// drawn link by link by the game: a head, body links and a tail, each at sixteen headings (no bitmap is turned).
-// The kind's own frames are the head alone, for its animations' timing.
-const centipede = { size: [40, 40, 20, 30], base: { a: 0, jaw: 0 }, draw: (F, p) => F.part((L, T) => centiHead(L, T([0, -8]), 0, p.jaw)) };
-centipede.anims = { idle: { loop: true, frames: [[10, {}], [10, { jaw: 1 }]] }, attack: { loop: false, hit: 2, frames: [[8, { jaw: 1 }], [6, { jaw: 1 }], [6, { jaw: 0 }], [8, {}]] }, hurt: { loop: false, frames: [[3, { jaw: 1 }], [6, {}]] }, death: { loop: false, frames: [[60, {}]] } };
-function centiLink(L, c, i, ph) { const a = 90 - i * 22.5, f = dv(a), n = perp(f), dn = n[1] > 0 ? n : [-n[0], -n[1]]; for (const s of [-1, 1]) { const r = add(c, f, s * 1.6), k = add(add(r, dn, 4), f, (ph ? 1 : -1) * s * 1.6), e = add(k, f, (ph ? -1 : 1) * 1.4); tube(L, [r, k, e], [1.4, 1.2, 1], P.centi.slice(0, 4), { bias: s > 0 ? -0.1 : -0.25 }); } tube(L, [add(c, f, -3), add(c, f, 3)], [6.4, 6.4], P.centi, { bias: 0.04, pat: (s) => (s < -0.6 ? -1 : 0) }); }
-function centiHead(L, c, i, jaw) { const a = 90 - i * 22.5, f = dv(a), n = perp(f), up = n[1] < 0 ? n : [-n[0], -n[1]]; for (const s of [-1, 1]) { const r = add(c, f, 3), t = add(add(r, f, 3), dv(a + s * (14 + (jaw || 0) * 30)), 2.6); tube(L, [r, add(r, f, 2), t], [1.8, 1.4, 1], P.scorp.slice(2), { bias: s > 0 ? 0 : -0.2 }); } tube(L, [add(c, f, -2.6), add(c, f, 3)], [6.6, 5.6], P.centi, { bias: 0.08 }); const e = add(add(c, f, 2), up, 1.4); L.px(Math.round(e[0]), Math.round(e[1]), P.ember[4]); for (const s of [0, 1]) line(L, add(add(c, f, 2), up, 2), add(add(add(c, f, 6), up, 6 - s * 2), f, s * 2), P.centi[3 + s]); }
-function centiTail(L, c, i) { const a = 90 - i * 22.5, f = dv(a); tube(L, [add(c, f, 3), add(c, f, -3)], [5.6, 3], P.centi, { bias: 0.02 }); for (const s of [-1, 1]) line(L, add(c, f, -3), add(add(c, f, -8), perp(f), s * 2.4), P.centi[2]); }
+// drawn link by link by the game: a head, body links and a tail, each at sixteen headings (no bitmap is turned); the
+// links are painted in _centipede.mjs. The kind's own frames are never drawn in play (they carry its clips' timing):
+// they show the whole animal strung as the game strings it (crawling on two beats of its legs; reared and striking
+// down; flinching; dead on its back), so a sheet or a roster shows a centipede.
+const centipede = { size: [116, 64, 58, 54], base: { a: 0, jaw: 0 }, draw: (F, p) => centiWhole(F, p) };
+const REARED = [-8, -34];
+centipede.anims = { idle: { loop: true, frames: [[10, {}], [10, { jaw: 1, tick: 8 }]] },
+  attack: { loop: false, hit: 2, frames: [[8, { jaw: 1, from: REARED, head: [20, -15], settle: 4 }], [6, { jaw: 1, from: REARED, head: [30, -8], settle: 7, tick: 8 }], [6, { jaw: 0, from: REARED, head: [30, -8], settle: 12 }], [8, { from: REARED, head: [24, -5], settle: 22, tick: 8 }]] },
+  hurt: { loop: false, frames: [[3, { jaw: 1, head: [-5, -12], settle: 5 }], [6, { tick: 8 }]] }, death: { loop: false, frames: [[60, { dead: 1 }]] } };
 
 export const KINDS = { spider, roller, moth, wasp, mantis, scorpion, centipede, bombardier, locust, tick, grub, blowfly, stag };
 // jump (crouch, rising, falling) and land for the ground kinds: legs splay under the weight, tuck in the air, reach for
@@ -730,13 +734,17 @@ leap(bombardier, { cock: -0.15 }, { cock: 0.2 }, { cock: 0.05 }, { cock: -0.2 },
 leap(tick, { walk: 0.5 }, { hop: 1 }, { hop: 1 }, { walk: 0.25 }, {});
 leap(stag, { rear: -6, jaw: 0.3 }, { rear: 10, jaw: 0.6 }, { rear: -4, jaw: 0.4 }, { rear: -8, jaw: 0.2 }, { rear: -2 });
 leap(grub, { inch: 0.5, rear: 0 }, { inch: 0.25, rear: 0.5, gape: 0.4 }, { inch: 0.1, rear: 0.2 }, { inch: 0.5 }, { inch: 0.2 });
-centipede.anims.jump = { loop: false, frames: [[6, { jaw: 0 }], [6, { jaw: 1 }], [6, { jaw: 1 }]] }; centipede.anims.land = { loop: false, frames: [[4, {}], [6, { jaw: 1 }]] };
+centipede.anims.jump = { loop: false, frames: [[6, { jaw: 0, head: [1, -7], settle: 6 }], [6, { jaw: 1, head: [3, -13], settle: 8 }], [6, { jaw: 1, head: [6, -9], settle: 8, tick: 8 }]] }; centipede.anims.land = { loop: false, frames: [[4, { head: [2, -2], settle: 6 }], [6, { jaw: 1, tick: 8 }]] };
 
 // ------------------------------------------------------------------------------------------------ missiles and links
 function bakeShots(atlas, meta, preview) {
-  for (let ph = 0; ph < 2; ph++) bakeShot(atlas, meta, preview, `cseg${ph}`, 16, 22, (L, i, T) => centiLink(L, T([0, 0]), i, ph));
-  for (let j = 0; j < 2; j++) bakeShot(atlas, meta, preview, `chead${j}`, 16, 26, (L, i, T) => centiHead(L, T([0, 0]), i, j));
-  bakeShot(atlas, meta, preview, 'ctail', 16, 24, (L, i, T) => centiTail(L, T([0, 0]), i));
+  // the centipede's links (_centipede.mjs), each held to the box its old drawing filled
+  const link = (name, sz, draw) => { (meta.shots || (meta.shots = {}))[name] = 16; for (let i = 0; i < 16; i++) {
+    const F = new Frame(sz, sz, sz >> 1, sz >> 1); F.part((L, P) => draw(L, i, P)); F.finish({ selout: true }); const n = fitBox(F, LINKBOX[name][i]); if (n > 3) console.warn(`  ${name}_${i}: carried ${n} px to its old box`);
+    atlas.add(`${name}_${i}`, F.img, { ox: F.ox, oy: F.oy }); preview.push({ kind: 'shots', anim: name, img: F.img, ox: F.ox, oy: F.oy, dur: 6 }); } };
+  for (let ph = 0; ph < 2; ph++) link(`cseg${ph}`, 22, (L, i, T) => centiLink(L, T([0, 0]), i, ph));
+  for (let j = 0; j < 2; j++) link(`chead${j}`, 26, (L, i, T) => centiHead(L, T([0, 0]), i, j));
+  link('ctail', 24, (L, i, T) => centiTail(L, T([0, 0]), i));
   // the moth's scale: a cloud of grey dust that grows as it drifts, dithered thin at its edge
   bakeShot(atlas, meta, preview, 'scale', 4, 30, (L, i, T) => { const c = T([0, 0]), r = 4 + i * 2.6; L.ellipse(c[0], c[1], r, r * 0.8, (x, y, u, v) => { const d = u * u + v * v; return d < 0.45 - i * 0.08 || veilAt(x, y, 1 - d - i * 0.12) ? P.moth[d < 0.3 ? 5 : 4 - (i >> 1)] : 0; }); }, { outline: false });
   // the wasp's sting dart is the wasp; the bombardier's boiling spray blob, and its scald on the floor
@@ -751,7 +759,7 @@ function bakeShots(atlas, meta, preview) {
 
 // the kinds drawn with the craft (_craft.mjs) keep their tones, clusters and glints as painted: the finishing pass
 // (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
-export const CRAFTED = ['grub', 'spider'];
+export const CRAFTED = ['grub', 'spider', 'centipede'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'i_');
   for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
