@@ -6,6 +6,7 @@ import { person, head, STANDF, idleOf, hurtOf, drawWith, cyc, syc, sc } from './
 import { Atlas } from '../px.mjs';
 import { model, shape, taper, stamp, trace, despeckle } from './_craft.mjs';
 import { furnaceFrame, bombardFrame, turretFrame } from './_works.mjs';
+import { bellFrame, pendFrame, owlFrame } from './_clockwork.mjs';
 
 const BR = FG.brass, CU = FG.copper, CL = FG.clay, IR = ENV.iron, ST = FG.steel, BK = FG.black, EM = FG.ember, FL = ENV.flame, SR = FG.storm, TE = FG.teal, GD = ENV.gold, WD = ENV.wood, BZ = ENV.bronze;
 const rad = (d) => (d * Math.PI) / 180;
@@ -219,16 +220,14 @@ KINDS.turret = { draw: mach(turretFrame), anims: () => {
 } };
 
 // ---- Bell Automaton: a bronze bell on three iron legs; it hops, and where it lands it rings out rings of sound
-KINDS.bellauto = { draw: machine(90, 90, 45, 76, [
-  (L, T, p) => { const h = p.h ?? 12; for (const s of [-1, 0, 1]) { const a = T([s * 6, -h - 2]), e = T([s * 9 + (p.splay || 0) * s, 0]); bar(L, a, e, s ? 2 : 1.6, IR, s > 0 ? 3 : 2); } },
-  (L, T, p) => { const h = (p.h ?? 12) + 2, sw = p.sw || 0; const pts = [[-4, -h - 30], [4, -h - 30], [8, -h - 18], [11, -h - 4], [13, -h], [-13, -h], [-11, -h - 4], [-8, -h - 18]].map((q) => T([q[0] + (q[1] < -h - 20 ? sw : 0), q[1]])); plate(L, pts, BZ, 0.05);
-    const lip = T([0, -h]); L.rect(R(lip[0]) - 13, R(lip[1]) - 1, 26, 2, BZ[5]); const cl = T([(p.clap || 0) * 6, -h + 3]); L.ellipse(cl[0], cl[1], 2.4, 2.4, () => IR[3]); const e = T([4, -h - 22]); L.rect(R(e[0]), R(e[1]), 3, 2, EM[5]); const cr = T([0, -h - 32]); L.rect(R(cr[0]) - 2, R(cr[1]), 4, 3, BZ[3]); },
-]), anims: () => ({
+// (tools/art/foes/_clockwork.mjs, the fourth pass). Its eye kindles as it rears back to ring (the tell); fallen, it lies
+// on its shoulder, the clapper rolled out of its mouth.
+KINDS.bellauto = { draw: mach(bellFrame), anims: () => ({
   idle: { loop: true, frames: [f(14, { h: 12 }), f(14, { h: 11.4, sw: 0.4 })] },
-  walk: { loop: true, frames: [f(6, { h: 8, splay: 2 }), f(4, { h: 20, splay: -1, sw: -1 }, { adv: 6 }), f(4, { h: 24, splay: -2 }, { adv: 6 }), f(4, { h: 16, splay: 0, sw: 1 }, { adv: 4 }), f(6, { h: 9, splay: 2, clap: 1 }, { ev: 'dong' })] },
-  ring: { loop: false, frames: [f(8, { h: 10, sw: -2, clap: -1 }), f(14, { h: 9, sw: -3, clap: -1.4 }), f(3, { h: 12, sw: 2, clap: 1.4 }, { ev: 'ring', pt: [12, -26] }), f(6, { h: 12, sw: 1, clap: 0.6 }), f(6, { h: 12, sw: -1, clap: -0.6 }), f(14, { h: 12 })] },
-  hurt: { loop: false, frames: [f(3, { h: 10, sw: -3, clap: -1 }), f(8, { h: 12, sw: 1 })] },
-  death: { loop: false, frames: [f(4, { h: 10, sw: -3, splay: 4 }, { ev: 'dong' }), f(8, { h: 4, splay: 8 }), f(30, { h: 2, splay: 10 }, { ev: 'thud' }), ...[0.3, 0.55, 0.8].map((d) => f(5, { h: 2, splay: 10 }, { o: { dissolve: d } }))] },
+  walk: { loop: true, frames: [f(6, { h: 8, splay: 2 }), f(4, { h: 20, splay: -1, sw: -1 }, { adv: 6 }), f(4, { h: 24, splay: -2 }, { adv: 6 }), f(4, { h: 17, splay: 0, sw: 1 }, { adv: 4 }), f(6, { h: 9, splay: 2, clap: 1 }, { ev: 'dong' })] },
+  ring: { loop: false, frames: [f(8, { h: 10, sw: -2, clap: -1, hot: 1 }), f(14, { h: 9, sw: -3, clap: -1.4, hot: 2 }), f(3, { h: 12, sw: 2, clap: 1.4, hot: 2 }, { ev: 'ring', pt: [12, -26] }), f(6, { h: 12, sw: 1, clap: 0.6, hot: 1 }), f(6, { h: 12, sw: -1, clap: -0.6 }), f(14, { h: 12 })] },
+  hurt: { loop: false, frames: [f(3, { h: 10, sw: -3, clap: -1, hot: 2 }), f(8, { h: 12, sw: 1 })] },
+  death: { loop: false, frames: [f(4, { h: 10, sw: -3, splay: 4, hot: 2 }, { ev: 'dong' }), f(8, { h: 4, splay: 8, tip: -28, hot: -1 }), f(30, { h: 2, splay: 10, tip: -84, hot: -1 }, { ev: 'thud' }), ...[0.3, 0.55, 0.8].map((d) => f(5, { h: 2, splay: 10, tip: -84, hot: -1 }, { o: { dissolve: d } }))] },
 }) };
 
 // ---- Bombard: a bronze mortar on trunnions in an iron carriage on four crab legs; it squats, lays its barrel and lobs
@@ -246,19 +245,18 @@ KINDS.bombard = { draw: mach(bombardFrame), anims: () => ({
   death: { loop: false, frames: [f(4, { h: 6, el: 74, splay: 2, jolt: 2, fuse: 2 }, { ev: 'burst', pt: [0, -16] }), f(30, BDEAD), ...[0.3, 0.55, 0.8].map((d) => f(5, BDEAD, { o: { dissolve: d } }))] },
 }) };
 
-// ---- Pendulum Walker: a long-legged clock case striding on stilts, its pendulum a blade swinging under it
-// (dip: the body let down on its stilts, the knees bowing out, the feet where they stand)
-const dipT = (T0, p) => (q) => { const d = p.dip || 0, y = q[1]; if (!d || y > -8) return T0(q); const k = y < -40 ? 1 : 0.5; return T0([q[0] + (k < 1 ? Math.sign(q[0]) * Math.max(0, d) * 0.35 : 0), y + d * k]); };
-KINDS.pendulum = { draw: machine(130, 150, 65, 132, [
-  (L, T0, p) => { const T = dipT(T0, p), st = p.step || 0; for (const s of [-1, 1]) { const lift = s * st > 0 ? 4 : 0, a = T([s * 5, -56]), k = T([s * 9 + s * st * 4, -30 - lift]), e = T([s * 6 + s * st * 8, -lift]); bar(L, a, k, 2.6, WD, s > 0 ? 3 : 2); bar(L, k, e, 2.2, IR, s > 0 ? 3 : 2); } },
-  (L, T0, p) => { const T = dipT(T0, p), a = rad(p.sw || 0), piv = T([0, -58]), u = [Math.sin(a), Math.cos(a)], end = add(piv, u, 40); L.line(R(piv[0]), R(piv[1]), R(end[0]), R(end[1]), BR[4]); bar(L, piv, add(piv, u, 36), 1.4, BR, 4); const n = [u[1], -u[0]]; L.poly([add(add(end, n, -10), u, -4), add(add(end, n, 10), u, -4), add(end, u, 4)], (x, y) => ST[(y - end[1]) > 1 ? 6 : 4]); },
-  (L, T0, p) => { const T = dipT(T0, p); plate(L, [T([-9, -60]), T([9, -60]), T([9, -90]), T([-9, -90])], WD, 0); const fc = T([2, -78]); L.ellipse(fc[0], fc[1], 6, 6, (x, y, a, b) => (a * a + b * b > 0.75 ? BR[4] : FG.linen[4])); const h = rad((p.t || 0) * 30); L.line(R(fc[0]), R(fc[1]), R(fc[0] + Math.cos(h) * 4), R(fc[1] + Math.sin(h) * 4), VOID); plate(L, [T([-11, -90]), T([11, -90]), T([0, -98])], WD, 0.1); },
-]), anims: () => ({
+// ---- Pendulum Walker: a longcase clock striding on stilts, its pendulum a blade swinging under it
+// (tools/art/foes/_clockwork.mjs, the fourth pass). It minces: each foot planted four frames, going back as it goes on.
+// It leans back and sinks, the blade drawn far behind (the tell, held); sweeps it through under itself and out ahead;
+// settles in two beats. Its death: the dial cracks and the spring breaks out; its knees give and it goes over on its
+// back, the rod snapped and the blade lying ahead of it.
+const PDEAD = { hip: [14, -10.5], lean: -90, snapped: 1, crack: 1, spring: 1, bend: -1, feet: [[46, 0], [40, 0]] };
+KINDS.pendulum = { draw: mach(pendFrame), anims: () => ({
   idle: { loop: true, frames: [-20, -10, 0, 10, 20, 10, 0, -10].map((s, i) => f(5, { sw: s, t: i })) },
-  walk: { loop: true, frames: [-20, -10, 0, 10, 20, 10, 0, -10].map((s, i) => f(5, { sw: s, t: i, step: [1, 1, 0, -1, -1, -1, 0, 1][i] }, { adv: 2 })) },
-  swing: { loop: false, frames: [f(8, { sw: -40 }), f(12, { sw: -60, t: 2 }), f(3, { sw: 0, t: 3 }, { hit: [-14, -24, 28, 20] }), f(3, { sw: 50, t: 4 }, { hit: [4, -34, 34, 22] }), f(6, { sw: 66, t: 5 }, { hit: [16, -44, 30, 22] }), f(6, { sw: 30, t: 6 }), f(8, { sw: -10, t: 7 })] },
-  hurt: { loop: false, frames: [f(3, { sw: -10, step: 1 }), f(8, { sw: 10 })] },
-  death: { loop: false, frames: [f(6, { sw: 40, step: 2 }, { ev: 'burst', pt: [0, -76] }), f(8, { sw: 70, step: 3 }), f(30, { sw: 90, step: 4 }, { ev: 'thud' }), ...[0.3, 0.55, 0.8].map((d) => f(5, { sw: 90, step: 4 }, { o: { dissolve: d } }))] },
+  walk: { loop: true, frames: [-20, -10, 0, 10, 20, 10, 0, -10].map((s, i) => f(5, { sw: s, t: i, g: i, lean: 2 }, { adv: 2 })) },
+  swing: { loop: false, frames: [f(8, { sw: -40, lean: -4, dip: 2 }), f(12, { sw: -60, t: 2, lean: -8, dip: 5 }), f(3, { sw: 0, t: 3, lean: 4, dip: 2, smear: [-60, 0] }, { hit: [-14, -24, 28, 20] }), f(3, { sw: 50, t: 4, lean: 6, smear: [0, 50] }, { hit: [4, -34, 34, 22] }), f(6, { sw: 66, t: 5, lean: 5, smear: [50, 66] }, { hit: [16, -44, 30, 22] }), f(6, { sw: 30, t: 6, lean: 2, dip: 1 }), f(8, { sw: -10, t: 7 })] },
+  hurt: { loop: false, frames: [f(3, { sw: -10, lean: -6, dip: 3 }), f(8, { sw: 10, lean: -2, dip: 1 })] },
+  death: { loop: false, frames: [f(6, { sw: 40, hip: [-1, -54], lean: -7, crack: 1, spring: 1, feet: [[1.4, 0], [-1.4, 0]] }, { ev: 'burst', pt: [0, -76] }), f(8, { sw: 70, hip: [3, -33], lean: -42, crack: 1, spring: 1, feet: [[1.4, 0], [-1.4, 0]] }), f(30, PDEAD, { ev: 'thud' }), ...[0.3, 0.55, 0.8].map((d) => f(5, PDEAD, { o: { dissolve: d } }))] },
 }) };
 
 // ---- Saw Cart: a low iron cart with a spinning saw at its prow; it runs at you, and turns at the wall
@@ -272,17 +270,17 @@ KINDS.sawcart = { draw: machine(80, 60, 40, 48, [
   death: { loop: false, frames: [f(4, { r: 0 }, { ev: 'burst', pt: [10, -12] }), f(30, { r: 0 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { r: 0 }, { o: { dissolve: d } }))] },
 }) };
 
-// ---- Clockwork Owl: brass feathers on a frame, lamp eyes; it flaps (wings drawn at each beat) and drops on you talons first
-KINDS.clockowl = { draw: machine(90, 80, 45, 50, [
-  (L, T, p) => { const w = p.w ?? 0; for (const far of [1, 0]) { const sh = T([far ? -2 : 1, -16]), tip = T([(far ? -14 : -12) + (p.tuck ? 10 : 0), -16 - w * 14]), mid2 = T([far ? -10 : -8, -16 - w * 6 - 4]); L.poly([sh, mid2, tip, T([-16 + (p.tuck ? 10 : 0), -12 - w * 6])], (x, y) => (((x + y) >> 1) % 3 ? BR[far ? 2 : 4] : BR[far ? 1 : 3])); } },
-  (L, T, p) => { orb(L, T([0, -14]), 7, 9, BR, 0); orb(L, T([1, -24]), 6, 5, BR, 0.05); for (const s of [-1.6, 2.6]) { const e = T([1 + s, -25]); L.ellipse(e[0], e[1], 1.6, 1.6, () => EM[5]); } L.poly([T([5, -23]), T([8, -21]), T([5, -20])], () => GD[2]); for (let i = 0; i < 3; i++) { const q = T([-2 + i * 2, -10 + (i % 2) * 2]); L.rect(R(q[0]), R(q[1]), 2, 1, BR[2]); } },
-  (L, T, p) => { const d = p.claw || 0; for (const s of [-2, 2]) { const a = T([s, -6]), e = T([s + d * 3, -2 + d * 4]); bar(L, a, e, 1.4, IR, 3); L.rect(R(e[0]) - 1, R(e[1]), 3, 1, IR[4]); } },
-]), anims: () => ({
-  idle: { loop: true, frames: [0.6, 0.2, -0.6, 0.2].map((w) => f(5, { w })) },
-  walk: { loop: true, frames: [0.8, 0.3, -0.7, -0.2].map((w) => f(4, { w })) },
-  dive: { loop: false, frames: [f(8, { w: 1, claw: 0 }), f(10, { w: 1.1, claw: 0.2 }), f(40, { w: -0.4, tuck: 1, claw: 1 }, { hit: [-8, -22, 18, 22] }), f(10, { w: 0.6, claw: 0.6 })] },
-  hurt: { loop: false, frames: [f(3, { w: -1 }), f(8, { w: 0.5 })] },
-  death: { loop: false, frames: [f(4, { w: 1 }, { ev: 'burst', pt: [0, -16] }), f(40, { w: -0.8, tuck: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { w: -0.8, tuck: 1 }, { o: { dissolve: d } }))] },
+// ---- Clockwork Owl: brass feathers on a frame, lamp eyes; it flaps (wings drawn at each beat, the primaries flexing
+// against the stroke) and drops on you talons first (tools/art/foes/_clockwork.mjs, the fourth pass). It rears up with
+// its wings high, its lamps flaring (the tell); stoops head down, wings folded, talons thrown forward; climbs away.
+const ODEAD = { w: -0.6, hot: -1, pitch: -84, dead: 1, claw: 0.2, lie: 1 };
+KINDS.clockowl = { draw: mach(owlFrame), anims: () => ({
+  idle: { loop: true, frames: [[0.6, 0], [0.2, -1], [-0.6, 0], [0.2, 1]].map(([w, wv]) => f(5, { w, wv })) },
+  walk: { loop: true, frames: [[0.8, 0], [0.3, -1], [-0.7, 0], [-0.2, 1]].map(([w, wv]) => f(4, { w, wv })) },
+  dive: { loop: false, frames: [f(8, { w: 1, claw: 0, hot: 1, pitch: -10 }), f(10, { w: 1.1, claw: 0.2, hot: 2, pitch: -16 }), f(40, { w: -0.4, tuck: 1, claw: 1, hot: 2, pitch: 26 }, { hit: [-8, -22, 18, 22] }), f(10, { w: 0.6, claw: 0.6, hot: 1, pitch: -6, wv: 1 })] },
+  hurt: { loop: false, frames: [f(3, { w: -1, hot: 2, pitch: -14 }), f(8, { w: 0.5, pitch: -4 })] },
+  // struck, it tumbles out of the air (the game holds the tumble while it falls) and lies on its back where it lands
+  death: { loop: false, frames: [f(4, { w: 1, hot: 2, pitch: -24, dead: 1 }, { ev: 'burst', pt: [0, -16] }), f(40, { w: -1, hot: -1, pitch: 140, dead: 1, claw: 0.4 }), ...[0.3, 0.55, 0.8].map((d) => f(5, ODEAD, { o: { dissolve: d } }))] },
 }) };
 
 // ---- Spark Coil: a Tesla coil that walks. Three jointed iron legs under a riveted drum (a port in it shows the spark
@@ -385,7 +383,7 @@ const MAIR = {
   furnace: [[{ squat: 3, hand: [14, -22], rock: -1 }, { bob: 2, gait: 1, hand: [12, -44], smoke: 1, rock: 1 }, { bob: 1, gait: 3, hand: [17, -34], rock: 2 }], [{ squat: 4, door: 1, hand: [16, -20], splay: 2, smoke: 2 }, { squat: 1, hand: [14, -25], smoke: 1 }]],
   bellauto: [[{ h: 7, splay: 3 }, { h: 22, splay: -2, sw: -1 }, { h: 18, splay: 1, sw: 1, clap: 1 }], [{ h: 7, splay: 3, clap: 1.4 }, { h: 11, splay: 1, clap: -0.6 }]],
   bombard: [[{ h: 4.6, el: 46 }, { h: 12, el: 58, splay: -3 }, { h: 11, el: 36, splay: -1 }], [{ h: 3.6, el: 30, splay: 2 }, { h: 7, el: 44 }]],
-  pendulum: [[{ dip: 10, sw: -20, t: 1 }, { dip: -2, sw: 30, t: 2, step: 1 }, { dip: 0, sw: -24, t: 3, step: -1 }], [{ dip: 12, sw: 40, t: 4 }, { dip: 3, sw: -14, t: 5 }]],
+  pendulum: [[{ dip: 10, sw: -20, t: 1 }, { dip: -2, sw: 30, t: 2, step: 1, air: 1 }, { dip: 0, sw: -24, t: 3, step: -1, air: 1 }], [{ dip: 12, sw: 40, t: 4 }, { dip: 3, sw: -14, t: 5 }]],
   sawcart: [[{ sq: 2, r: 0 }, { sq: -2, nose: 4, r: 30 }, { sq: -1, nose: -2, r: 60 }], [{ sq: 3, r: 90 }, { sq: 1, r: 100 }]],
   coil: [[{ dip: 5, charge: 1, s: 1 }, { dip: -3, charge: 1, s: 3 }, { dip: -1, gait: 2, s: 4 }], [{ dip: 6, charge: 2, s: 5 }, { dip: 2, s: 6 }]],
 };
@@ -403,7 +401,7 @@ const spark = frames(4, (L, c, i) => { for (let j = 0; j < 3; j++) { const x = c
 
 // the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
 // specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
-export const CRAFTED = ['coil', 'furnace', 'bombard', 'turret'];
+export const CRAFTED = ['coil', 'furnace', 'bombard', 'turret', 'bellauto', 'pendulum', 'clockowl'];
 export function bake() {
   const r = keepTones(bakeFamily('cn', KINDS, new Atlas(1024), { shots: { fist, coal, ball: ball2, bullet, bolt: boltShot, steam, wave, spark } }));
   for (const id of CRAFTED) Object.assign(r.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
