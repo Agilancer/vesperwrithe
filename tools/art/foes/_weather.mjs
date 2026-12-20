@@ -42,13 +42,12 @@ export function jellyDraw(k, p) {
     for (let i = 0; i <= 8; i++) { const t = i / 8, sw = straight ? 0 : S(prev + j * 0.17 - t * 0.55) * 2.4 * t + (torn ? S(j * 0.3 + t) * 3 * t : 0); pts.push(T(add(b, [sw + (j - 2.5) * t * 0.5 * (1 - straight), t * len]))); }
     trace(L, pts.slice(0, 3), far ? SM[2] : JE[2]);
     trace(L, pts.slice(2), far ? SM[2] : (j & 1 ? JE[2] : JE[3]));
-    if (!far && i0(pts[1])) trace(L, [add(pts[0], [1, 0]), add(pts[1], [1, 0])], JE[1]);   // the root a pixel thicker on its shade side
+    if (!far) trace(L, [add(pts[0], [1, 0]), add(pts[1], [1, 0])], JE[1]);   // the root a pixel thicker on its shade side
     // the charge kindling at the tips, then running up the drawn-down threads
     if (chg > 0.35 && !far) { const q = R0(pts[8]); stamp(L, chg > 0.75 ? ['bb', 'bB'] : ['b', 'b'], { b: BO[1], B: BO[2] }, q, [0, 1]); }
     if (straight && !far && !p.fired) trace(L, pts.slice(4, 8), BO[1]);
     if (p.fired && !far) stamp(L, ['B', 'b'], { b: BO[1], B: BO[2] }, R0(pts[8]), [0, 1]);
   };
-  const i0 = () => true;
   k.part(() => { for (const j of [1, 3, 5]) thread(j, true)(k.L); });
   // the oral arms: three frilled curtains under the bell, darker, with streaks of rain down them
   k.part(() => {
@@ -153,8 +152,8 @@ export function devilDraw(k, p) {
           const ang = back ? Math.PI - th : th, hh = ang / (Math.PI * 2) + t * turns - ph, b = ((hh * nb) % 1 + 1) % 1;
           if (b < fillF) {
             const edge = b > fillF - 0.13 ? 1 : b < 0.1 ? -1 : 0;   // the band's upper edge lit, its lower in shade
-            if (back) col = GA[clamp(1 + (t > 0.5 ? 1 : 0) + (edge > 0 ? 1 : 0), 0, 4)];
-            else { const warm = t < 0.55; const R = warm ? CRM : GA, i = clamp(Math.round(1 + lit * 2 + edge) + (warm ? 0 : 0), 1, warm ? 3 : 4); col = R[i]; }
+            if (back) col = GA[clamp((t > 0.5 ? 1 : 0) + (edge > 0 ? 1 : 0), 0, 2)];
+            else { const warm = t < 0.7; const R = warm ? CRM : GA, i = clamp(Math.round(1 + lit * 2 + edge), 1, 3); col = R[i]; }
             break;
           }
         }
