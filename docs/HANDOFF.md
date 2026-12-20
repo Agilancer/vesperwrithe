@@ -35,9 +35,22 @@ standing man sank into them); a scaffold pole every five columns running down th
 - `src/craft.js` no longer draws its own stringer for a hand-built room's new flights; grown rooms keep their own carpeted
   flights with rails (they already matched the Grand Entrance) and are not drawn by `stairart.js`.
 
+- values pinned to the room: whatever stuff a stair takes its hue from, its step ends sit two steps over the wall's middle
+  tone, its string a step under them, its lit arris no brighter than the floor's own lit edge (and never past ~150).
+- piers are 16 px with a moulded impost; spandrels, piers and posts keep off pieces, doors, glass bands and the landmark
+  plate's shrine and window bays (`furnish()` in `src/landmarks.js` records `r._plates` as it lays them).
+
 Cost: about 8 to 16 ms a room when it is composed (fillStyle set only on change). Two critics (art director, technical
-artist), three rounds (see below for the verdicts and what is left). Layout faults (flights across windows, niches, wheels
-and each other; floating ledges pierced by flights; poles through flights; one zigzag form everywhere) are a separate pass.
+artist), three rounds: REVISE, REVISE, REVISE (each round narrower; round 3: "close", rails, supports, timber and the
+Stacks all fixed). Their round-3 items were applied after the last round and NOT re-reviewed: value control (the sampled
+tones swung stairs from near-white in the Barracks to invisible in the Bone Yards), piers in set pieces and as stilts,
+rails reaching for a withheld newel, plate windows under spandrels, wall bands stripping a tower's rails.
+Left, honestly: where a room piece stands at a flight's foot the rail now starts over the first tread instead of running
+into the piece's face (cloister_6 3,60/13); a hung band no longer stops a rail, so a rail can pass in front of a truss at
+the very top of a tower; marble balusters are thin at 1x; grown rooms keep their own flights (`src/craft.js`), only
+their layout faults are fixed. Nobody has played the new stairs with a pad (shots, sheets and the checkers only).
+Layout faults (flights across windows, niches, wheels and each other; floating ledges pierced by flights; poles through
+flights; one zigzag form everywhere) are a separate pass.
 
 ### Harder, thicker, and stairs for ladders · 19 December 2026 (branch `claude/nice-clarke-f9in8n`)
 
