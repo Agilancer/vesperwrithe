@@ -1,3 +1,4 @@
+import {bench,chimera} from './_relics.mjs';
 // The Chimera, the boss of the Menagerie (src/bosses/menagerie.js). Atlas boss_menagerie.
 // The thing the keepers bred and could not hold: a lion's forequarters in a black mane, a goat's shaggy haunches on
 // cloven hooves, a second head - a ram-horned goat that breathes fire - rising out of its back, and for a tail a viper
@@ -59,7 +60,13 @@ function foreLeg(L, T, g, leg, far, p) {
   ribbon(L, [T(leg.el), T(leg.wr)], [16, 12], cyl(R, { bias: b }));
   // the paw: a broad pad, toes, the claws hooked out when it strikes
   const pw = T(add(leg.paw, [4, -5])); orb(L, pw, 10.5, 6, R, { bias: b + 0.05 });
-  for (let k = 0; k < 3; k++) { const tx = Math.round(pw[0] + 1 + k * 3.5), ty = Math.round(pw[1] + 2); L.px(tx, ty, R[1]); L.px(tx, ty + 1, R[1]); }
+  const pad=bench(L,pw);
+  for(const x of [-2,3,8]){
+    pad.line(MN[0],x-2,4,x-2,1,x,-2,x+2,-2);
+    pad.line(R[far?2:4],x-1,1,x,-1,x+2,-1,x+3,1);
+    pad.line(MN[1],x+2,3,x+2,5);
+    pad.line(HO[3],x+1,3,x+1,4);
+  }
   if (p.claw) for (let k = 0; k < 3; k++) { const tx = Math.round(pw[0] + 3 + k * 3.5), ty = Math.round(pw[1] + 3); L.px(tx + 1, ty, HO[4]); L.px(tx + 2, ty + 1, HO[3]); L.px(tx + 2, ty + 2, HO[2]); }
 }
 function hindLeg(L, T, g, leg, far, p) {
@@ -96,6 +103,11 @@ function lionHead(L, T, g, p) {
   for (let t = 0; t < 12; t++) { const q = R_(Q(9 + t, 7 - t * 0.12)); L.px(q[0], q[1], R[4]); }
   { const ns = R_(Q(23, 4)); L.rect(ns[0] - 2, ns[1], 4, 3, MN[1]); L.px(ns[0] - 1, ns[1], MN[3]); L.px(ns[0] + 1, ns[1] + 3, MN[1]); }
   for (let t = 0; t < 13; t++) { const q = R_(Q(12 + t * 0.9, -5.5 - (t > 9 ? (t - 9) * 0.4 : 0))); L.px(q[0], q[1], MN[1]); }
+  const lip=bench(L,c,Math.atan2(hf[1],hf[0]));
+  lip.fill(MN[0],19,-4,24,-4,23,-1,21,0);
+  lip.line(HO[4],18,-5,21,-5);
+  lip.fill(WO[4],15,5,19,5,17,9+p.jaw*2);
+  lip.line(HO[2],15,5,16,8);
   for (const [a, b] of [[15, -1.5], [17.5, -2.5], [14, -3.4], [18, -4]]) { const q = R_(Q(a, b)); L.px(q[0], q[1], R[2]); }
 }
 // the mane: a great dark mass framing the face, locks all round its rim; the back half before the body, the ruff after
@@ -187,6 +199,7 @@ export function drawChimera(pose, o = {}) {
   F.part((L) => collar(L, T, g, p), sep(IR));
   for (let y = F.oy + 1; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
   if (o.dissolve) { const d = o.dissolve; for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) if (bayer(x >> 1, y >> 1) * 0.6 + hash(x >> 2, y >> 2, 9) * 0.4 < d) F.img.px(x, y, 0); }
+  if(!o.dissolve) chimera(F,g,p,W(MN));
   F.finish();
   WD = 0;
   F.anchors = { gm: R_(add(g.GH, g.gu, 22)), gd: [Math.round(g.gu[0] * 100) / 100, Math.round(g.gu[1] * 100) / 100], sh: R_(add(g.tail[4], unit(g.tail[3], g.tail[4]), 9)) };

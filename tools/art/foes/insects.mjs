@@ -446,52 +446,63 @@ tick.anims = {
 };
 
 // ------------------------------------------------------------------------------------------------ the carrion grub
-// A blowfly's maggot grown fat on the cellar's dead: pale, a little translucent, the dark gut showing along its back;
-// eleven ringed segments that bunch and stretch as a wave of crawling runs from its tail to its head; a blunt rear
-// face with two dark spiracles (they look back at you like eyes) and a pointed head with black mouth-hooks. It rears its
-// front end to spit; left alone it spins itself into silk, and the blowfly comes out. Drawn with the craft (_craft.mjs):
-// an outline round a spine of eleven nodes, modelled, then the creases, the gut and the hooks laid along that spine.
-// Pose: inch (the crawl's wave, 0..1 from tail to head), rear (the front raised), gape (the hooks spread), coc (wrapped
-// in silk, 0..1.1), split (the cocoon tearing), dead (curled), writhe
-function grubSpine(p) {
-  const n = 11, inch = p.inch || 0, rr = p.rear || 0, dead = p.dead || 0, nodes = [];
-  let x = -12;
+// A blowfly's maggot grown fat on the cellar's dead: ivory, a little translucent, the dark gut showing along its back;
+// eleven ringed segments, each ring curved round the body, that bunch and stretch as a wave of crawling runs from its
+// tail to its head (the tail pulls up and the hump swells, then the head pushes out); a blunt rear face with two small
+// spiracles, and at the front a darker head capsule with black mouth-hooks that splits open to warn of the spit. It
+// rears its front end in a smooth curve to spit; dying it rolls onto its back in a C; left alone it spins itself into
+// silk, and the blowfly comes out. Drawn with the craft (_craft.mjs): an outline round a spine of eleven nodes of fixed
+// length, bent by a curvature that grows toward the head, modelled, then the rings, the gut and the head laid along it.
+// Pose: inch (the crawl's wave, 0..1 from tail to head), rear (the front raised), gape (the capsule open), coc (wrapped
+// in silk, 0..1.1), split (the cocoon tearing), dead (curled on its back)
+export function grubSpine(p) {
+  const n = 11, inch = p.inch || 0, rr = p.rear || 0, dead = p.dead || 0, flat = [];
+  // the crawl: the wave's hump and the body's length breathing with it (the tail draws up, then the head reaches out)
+  const crawl = p.inch !== undefined, ph = inch * Math.PI * 2, reach = crawl ? Math.sin(ph) * 2 : 0, pull = crawl ? Math.sin(ph - Math.PI / 2) * 1.6 : 0;
+  const seg = (22 + reach - pull) / n;
+  // lying on the floor: each node's centre a half-width over it, the wave's segments bunched and swollen
+  let x = -11 + pull;
   for (let i = 0; i <= n; i++) {
-    const t = i / n, wv = Math.exp(-Math.pow(((t - inch + 1.5) % 1) - 0.5, 2) * 40);   // the crawl's wave: segments there bunch and swell
-    const hw = (t < 0.1 ? 3.2 + t * 8 : t < 0.55 ? 4 : 4 - (t - 0.55) * 5.6) * (1 + wv * 0.14);
-    nodes.push([x, -hw, hw, wv]); x += 2.1 * (1 - wv * 0.32);
+    const t = i / n, wv = crawl ? Math.exp(-Math.pow(((t - inch + 1.5) % 1) - 0.5, 2) * 30) : 0;
+    const hw = (t < 0.1 ? 3.2 + t * 8 : t < 0.55 ? 4 : 4 - (t - 0.55) * 5.6) * (1 + wv * 0.18);
+    flat.push([x, -hw - wv * 2.4, hw, wv]); x += seg * (1 - wv * 0.25);
   }
-  // the front lifts about the node at 55%: the reared head
-  const piv = Math.round(n * 0.45), ang = (rr * 82) * Math.PI / 180;
-  for (let i = piv + 1; i <= n; i++) { const k = (i - piv) / (n - piv), a = ang * (0.4 + 0.6 * k), q = nodes[i], c = nodes[piv], dx = q[0] - c[0], dy = q[1] - c[1]; q[0] = c[0] + dx * Math.cos(a) + dy * Math.sin(a); q[1] = c[1] - dx * Math.sin(a) + dy * Math.cos(a); }
-  // dead: curled into a C, the head tucked in toward the tail
-  if (dead) for (let i = 0; i <= n; i++) { const t = i / n, a = (-0.62 + t * 1.5) * Math.PI, r0 = 6.4; nodes[i][0] = lerp(nodes[i][0], -Math.cos(a) * r0 * 1.15, dead); nodes[i][1] = lerp(nodes[i][1], -r0 - 3.2 + Math.sin(a) * r0 * 0.95 * -1 + 0.2, dead); }
+  // reared: from the middle on, each link of that chain turned up by a curvature that grows smoothly toward the head
+  const nodes = [flat[0].slice()]; let a = 0;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n; a += rr * 2.3 * Math.pow(Math.max(0, t - 0.42) / 0.58, 1.3) / n * Math.PI;
+    const dx = flat[i][0] - flat[i - 1][0], dy = flat[i][1] - flat[i - 1][1], c = Math.cos(a), sn = Math.sin(a), q = nodes[i - 1];
+    nodes.push([q[0] + dx * c + dy * sn, q[1] - dx * sn + dy * c, flat[i][2], flat[i][3]]);
+  }
+  // dead: rolled onto its back in a C, the belly up, tail and head lifted a little; never more than 9 px tall
+  if (dead) for (let i = 0; i <= n; i++) { const t = i / n, ang = (t - 0.5) * Math.PI * 0.95, r0 = 10; const cx = Math.sin(ang) * r0, cy = -nodes[i][2] - (1 - Math.cos(ang)) * r0 * 0.5; nodes[i][0] = lerp(nodes[i][0], cx, dead); nodes[i][1] = lerp(nodes[i][1], cy, dead); }
   return nodes;
 }
 function drawGrub(F, p) {
   const R = P.grub, T = (q) => F.P(q), floor = Math.round(F.P([0, -0.5])[1]);
   const body = (L, dim = 0) => {
     const N = grubSpine(p), m = shape(L, taper(N.map((q) => [q[0], q[1], q[2]]), 3).map(T), false);
-    const res = model(L, m, R, { floor, depth: 0.75, lo: 2 - dim, hi: 4 - dim, gamma: 0.9, rim: 1, rimW: 1.1, blur: 1, ao: [4, 0.5] });
+    const res = model(L, m, R, { floor, depth: 0.75, lo: 3 - dim, hi: 5 - dim, gamma: 0.8, amb: 0.35, rim: 0, blur: 1, ao: [3, 0.5] });
     // the gut, dark through the pale skin along the back, from the tail to the middle
-    trace(L, N.slice(1, 8).map((q) => T([q[0], q[1] - q[2] * 0.25])), R[2], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1.2 });
-    // the creases between the segments, across the body, a lit ridge on the front side of each
-    for (let i = 1; i < N.length - 1; i++) {
-      const a = N[i - 1], b = N[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, q = N[i], hw = q[2];
-      if (i % 2 && q[3] < 0.5) continue;   // a crease every other node, and every node where the wave bunches them
-      const top = [q[0] - nx * hw, q[1] - ny * hw], low = [q[0] - nx * hw * 0.1, q[1] - ny * hw * 0.1];
-      trace(L, [T(top), T(low)], R[2 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.6 });
-      const rt = [top[0] + dx / l, top[1] + dy / l], rl = [low[0] + dx / l, low[1] + dy / l];
-      trace(L, [T(rt), T(rl)], R[5 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.9 && L.get(x, y) !== R[2 - dim] });
+    trace(L, N.slice(1, 8).map((q) => T([q[0], q[1] - q[2] * 0.2])), R[3 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1.2 });
+    // the rings between the segments: each a curve round the body (bowed toward the head), a lit ridge in front of it
+    for (let i = 1; i < N.length - 2; i++) {
+      const a = N[i - 1], b = N[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nx = -uy, ny = ux, q = N[i], hw = q[2];
+      if (i % 2 && q[3] < 0.4) continue;   // a ring every other node, and every node where the wave bunches them
+      const ring = [-1, -0.45, 0.2, 0.75].map((s) => { const bow = (1 - s * s) * 0.9; return [q[0] + nx * hw * s + ux * bow, q[1] + ny * hw * s + uy * bow]; });
+      trace(L, ring.map(T), R[3 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.6 });
+      trace(L, ring.slice(0, 2).map((r) => T([r[0] + ux, r[1] + uy])), R[5 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.9 && L.get(x, y) !== R[3 - dim] });
     }
-    // the rear face: two dark spiracles ringed in light; the head: black mouth-hooks that spread when it gapes
-    const r0 = N[0], h = N[N.length - 1], hb = N[N.length - 2], ux = h[0] - hb[0], uy = h[1] - hb[1], ul = Math.hypot(ux, uy) || 1;
-    stamp(L, ['ll', 'kk', 'kk'], { l: R[4 - dim], k: R[0] }, T([r0[0] + 0.6, r0[1] - 0.6]), [0, 1], { only: (x, y) => m.a(x, y) });
-    const tip = T([h[0] + ux / ul * 0.6, h[1] + uy / ul * 0.6]), g = p.gape || 0;
-    const hooks = g > 0.5 ? ['k.k', '.k.', 'k.k'] : g > 0.2 ? ['kk.', '.kk', 'k..'] : ['kk', '.k'];
-    stamp(L, hooks, { k: R[0] }, tip, [0, 1]);
-    if (g > 0.5) L.px(Math.round(tip[0]) + 1, Math.round(tip[1]), P.bile[4]);
-    despeckle(L, { keep: (c) => c === R[0] });
+    // the rear face: two small spiracles low on it
+    const r0 = N[0]; for (const dy of [-0.6, 1.2]) { const q = R0w(T([r0[0] + 0.4, r0[1] + dy])); if (m.a(q[0], q[1])) L.px(q[0], q[1], R[1]); }
+    // the head capsule: darker, set off by a ring; its mouth-hooks black, and when it gapes the capsule splits open
+    const h = N[N.length - 1], hb = N[N.length - 2], ux = h[0] - hb[0], uy = h[1] - hb[1], ul = Math.hypot(ux, uy) || 1, g = p.gape || 0;
+    const cap = shape(L, taper([[hb[0] + ux * 0.2, hb[1] + uy * 0.2, hb[2] * 0.9], [h[0] + ux / ul * 1.4, h[1] + uy / ul * 1.4, 1.2]], 3).map(T), false);
+    for (let yy = 0; yy < L.h; yy++) for (let xx = 0; xx < L.w; xx++) if (cap.a(xx, yy) && m.a(xx, yy)) { const c = L.get(xx, yy); L.px(xx, yy, c === R[5 - dim] ? R[4 - dim] : c === R[4 - dim] ? R[3 - dim] : R[2 - dim]); }
+    const tip = T([h[0] + ux / ul * 1.2, h[1] + uy / ul * 1.2]);
+    const hooks = g > 0.5 ? ['k..', 'kbk', 'k..'] : g > 0.2 ? ['k.', 'kk', 'k.'] : ['kk', '.k'];
+    stamp(L, hooks, { k: R[0], b: P.bile[4] }, tip, [0, 1]);
+    despeckle(L, { keep: (c) => c === R[0] || c === R[1] || c === P.bile[4] });
     return m;
   };
   if (p.coc) {
@@ -513,7 +524,8 @@ function drawGrub(F, p) {
       const q = R0w(T([0.5, -16 - (p.split - 0.5) * 6]));
       stamp(L, ['.k..k.', '.kkkk.', 'kggggk', 'grreeg', 'grrrrg', '.kggk.'], { k: P.fly[0], g: P.fly[2], r: GORE.blood[2], e: GORE.blood[4] }, q, [3, 3]);
     });
-    F.part((L) => { for (const s of [-1, 1]) trace(L, [T([s * 7.5, -3]), T([s * 12, -0.5])], P.silk[1]); trace(L, [T([-1, -18.5]), T([-3, -24])], P.silk[1]); trace(L, [T([2, -18]), T([4, -23])], P.silk[1]); });
+    // the threads that tie it to the floor (only where the wrapping has reached the floor)
+    F.part((L) => { for (const s of [-1, 1]) trace(L, [T([s * 7.5, -3]), T([s * 12, -0.5])], P.silk[1]); });
     return;
   }
   F.part((L) => body(L, 0));
@@ -521,7 +533,7 @@ function drawGrub(F, p) {
 const R0w = (q) => [Math.round(q[0]), Math.round(q[1])];
 const grub = { size: [60, 60, 30, 48], base: { inch: 0, rear: 0, gape: 0 }, draw: (F, p) => drawGrub(F, p) };
 grub.anims = {
-  idle: { loop: true, frames: [[12, { inch: 0.1 }], [12, { inch: 0.3, rear: 0.08, gape: 0.3 }]] },
+  idle: { loop: true, frames: [[12, {}], [12, { rear: 0.12, gape: 0.3 }]] },
   walk: { loop: true, frames: cycle(6, 5, (t) => ({ inch: t })), speed: 0.3 },
   // it draws its front back and up, the hooks spread, and a gob of bile comes out
   attack: { loop: false, hit: 3, frames: [[6, { rear: 0.35, gape: 0.3, inch: 0.7 }], [6, { rear: 0.8, gape: 0.6, inch: 0.8 }], [4, { rear: 1, gape: 1, inch: 0.85 }], [4, { rear: 0.6, gape: 1, inch: 0.95 }], [8, { rear: 0.2, gape: 0.2, inch: 0.1 }]] },
@@ -626,12 +638,12 @@ function bakeShots(atlas, meta, preview) {
   bakeShot(atlas, meta, preview, 'silk', 1, 8, (L, i, T) => { const c = T([0, 0]); L.rect(Math.round(c[0]), Math.round(c[1]) - 4, 1, 8, P.silk[2]); }, { outline: false });
 }
 
-// the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
-// specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
+// the kinds drawn with the craft (_craft.mjs) keep their tones, clusters and glints as painted: the finishing pass
+// (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
 export const CRAFTED = ['grub', 'spider'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'i_');
-  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
+  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
   bakeShots(atlas, meta, preview);
   bake.preview = preview;
   return { atlas, meta };

@@ -5,6 +5,77 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Every stair looked at, and drawn as something built · 20 December 2026 (branch `claude/tender-wozniak-ihg1oh`)
+
+The owner: "take a deep look at all the stairs in the game too, make sure they look right". `node tools/stair_sheets.mjs
+<out dir> [area | room,room | all]` cuts every stair (565 of them, 1,462 flights in 376 rooms) out of its rendered room with
+Straker at its foot and packs them into sheets per area (+ `stairs.json`). What it showed in the hand-built rooms: pale grey
+sawtooth flights on a thin band, in stone tones even in timber rooms; treads drawn 4 px above where his feet are set (so a
+standing man sank into them); a scaffold pole every five columns running down through any flight under it; the landings
+`unladder()` laid as planks on iron brackets in mid-air; and one zigzag stamp in nearly every room.
+
+**`src/stairart.js`** (called by `composeKit` in `src/areakit.js` once a strip) now draws every flight of a hand-built room:
+- one stuff a stair: stone (dressed steps, step ends a step lighter than a 20 px string, a joint on the inner corners),
+  timber (plank treads with nosing shadows, a string with grain and 2x2 bolt heads) or iron (open-riser chequer plates on a
+  riveted flat bar; an iron room's flight laid on solid ground is masonry), chosen by area (`AREA`) and the room's floor;
+  tones from the tileset's tread frame where the tileset lays the treads, else sampled from the room's masonry or boards
+  (`rampFrom`, by luminance quantile; blue pixels between boards are skipped), constants snapped to one whole master ramp
+  (`snapRamp`). A look is cached only once its art has loaded.
+- treads on the tileset's rows (12 and 4 of a slope tile), so his feet stand on them (`treadDy` in `src/world.js`).
+- carried: a panelled spandrel (raking recessed panels, a plinth) under a flight of 3 to 9 tiles that stands on a floor
+  (all of it under a `bridge`, only the part he cannot stand under beneath a `ledge`; never over a piece, a door, a window or
+  a band of glass); a stone pier or a braced timber post every five tiles under a longer flight where the floor is in reach,
+  else a bolted wall plate (timber) or the flight's shadow on the wall (stone); `r.stairLands` landings as slabs on stepped
+  corbels (stone), boards on a braced post or end-grain beam ends (timber), plates on hanger rods (iron). unladder's
+  scaffold poles under those landings are no longer drawn.
+- railed: a balustrade of vase balusters on a marble house's grand flights, a plain rail on its towers, a blackened-iron
+  bar on rough stone, banisters in timber, a bar rail in iron; newels at foot and landing with the rail run into their
+  faces; a flight above hides a rail (it runs on behind); a rail ends on a stop-newel only at masonry, a ledge, the vault or
+  a band hung under the vault; no rail on a stair cut in solid ground, none shorter than four steps.
+- `src/craft.js` no longer draws its own stringer for a hand-built room's new flights; grown rooms keep their own carpeted
+  flights with rails (they already matched the Grand Entrance) and are not drawn by `stairart.js`.
+
+- values pinned to the room: whatever stuff a stair takes its hue from, its step ends sit two steps over the wall's middle
+  tone, its string a step under them, its lit arris no brighter than the floor's own lit edge (and never past ~150).
+- piers are 16 px with a moulded impost; spandrels, piers and posts keep off pieces, doors, glass bands and the landmark
+  plate's shrine and window bays (`furnish()` in `src/landmarks.js` records `r._plates` as it lays them).
+
+Cost: about 8 to 16 ms a room when it is composed (fillStyle set only on change). Two critics (art director, technical
+artist), three rounds: REVISE, REVISE, REVISE (each round narrower; round 3: "close", rails, supports, timber and the
+Stacks all fixed). Their round-3 items were applied after the last round and NOT re-reviewed: value control (the sampled
+tones swung stairs from near-white in the Barracks to invisible in the Bone Yards), piers in set pieces and as stilts,
+rails reaching for a withheld newel, plate windows under spandrels, wall bands stripping a tower's rails.
+Left, honestly: where a room piece stands at a flight's foot the rail now starts over the first tread instead of running
+into the piece's face (cloister_6 3,60/13); a hung band no longer stops a rail, so a rail can pass in front of a truss at
+the very top of a tower; marble balusters are thin at 1x; grown rooms keep their own flights (`src/craft.js`), only
+their layout faults are fixed. Nobody has played the new stairs with a pad (shots, sheets and the checkers only).
+Layout faults (flights across windows, niches, wheels and each other; floating ledges pierced by flights; poles through
+flights; one zigzag form everywhere) are a separate pass.
+
+### The first set of foes off the old primitives · 20 December 2026 (same branch)
+
+The monster directive's triage (all 331 kinds beside Straker at 1x and 2x, ranked by need and by how early he meets
+them) put nine kinds first: the Cellar Slime, Carrion Grub, Shambling Cap, Walking Candelabrum, Chattering Skull, Ink
+Blot, Quicksilver, Acid Jelly and Bubbling Ooze. They are redrawn on their old rigs with `tools/art/foes/_craft.mjs`
+(splines, outlines blown up as a membrane so any outline gets a clean dome, one light in hard bands of one ramp). Clips,
+frames, durations, hit frames, boxes, events and release points are unchanged (`node tools/check_enemy_art.mjs 7d35ba3
+slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom`); the whole account is the last
+section of `docs/ENEMY_ART_HANDOFF.md`. Two critics (pixel art and anatomy; animation and rigging): round 1 REVISE
+(answered here), round 2 REVISE with three items each (the ink blot's base in the air and its drop, the ooze sparkle, the
+candelabrum's knop, the grub's death curl, the cap's second walking frame, the skull carried forward on its leap inside
+its unchanged box), being answered on `worktree-agent-a1a226d3bcc31b6f4` for a third and last round. A second set of
+ten (Vault Spider, Rot Carpet, Flying Folio, Eagle Lectern, Longcase Clock, Armoire, Spark Coil, Ribcage Cur, Gazing
+Ooze, Bloated Head) is drawn on `worktree-agent-a0cb52772af90a254` and under review.
+
+**A full `node tools/bake.mjs` does not come back clean; commit only what you meant to change.** It rewrites:
+- `assets/sprites/hero.png` and `hero_cloth.png`: re-packed by the shelf backfill that #505/#506 added to `Atlas.build`
+  (`tools/art/px.mjs`). All 1,713 frames are pixel-identical; only their places in the sheet move. The hero sheet is
+  2046 x 2659 as committed (2048 x 2621 re-packed), over the 2048-px rule either way; it has been since the six
+  contextual animations (78c6e04).
+- `assets/rooms/hall_tiles_1.png` and `assets/sprites/pools.png`: the old room painter would paint a plank shelf on
+  brackets for the Grand Entrance's platform at tiles 84-88, row 24. That platform is the altar under the chest, which
+  is drawn as a piece, so the committed strip (no shelf) is right. Teach the painter to skip it before re-baking these.
+
 ### Harder, thicker, and stairs for ladders · 19 December 2026 (branch `claude/nice-clarke-f9in8n`)
 
 The owner's order: the game is far too easy, a lot more foes at every turn and a bit more damage; no straight jumping

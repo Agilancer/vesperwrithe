@@ -200,7 +200,7 @@ function splat(s, F) { const e = s.src; if (!e || s.t > s.life) return; const f 
 // weaves through the air toward you; flares up, and dives, and bursts
 AI.corpsecandle = (e, F) => {
   if (e.state === 'flare') { stop(e, 0.8); if (F.done(e)) { const p = F.p, a = Math.atan2(p.y - 28 - (e.y - 10), p.x - e.x); e.vx = Math.cos(a) * 3.2; e.vy = Math.sin(a) * 3.2; e.state = 'dive'; e.run = 0; play(e, F, 'dive'); F.sfx('dash'); } return; }
-  if (e.state === 'dive') { e.run++; F.move(e); if (!e.struck && F.strike(e, FLAME)) { e.struck = true; e.hp = 0; burst(e, F); } else if (e.run > 70) { e.state = 'idle'; e.cd = F.irnd(60, 100); } return; }
+  if (e.state === 'dive') { e.run++; F.move(e); if (!e.struck && F.strike(e, FLAME)) { e.struck = true; e.hp = 0; F.scatter(e); burst(e, F); } else if (e.run > 70) { e.state = 'idle'; e.cd = F.irnd(60, 100); } return; }
   e.cd--; const p = F.p, tx = p.x + Math.sin(e.t * 0.05) * 50, ty = p.y - 40 + Math.cos(e.t * 0.07) * 20; F.fly(e, tx, ty, 0.06, 1.3); play(e, F, 'walk'); F.face(e);
   if (e.cd <= 0 && F.dist(e) < 100) { e.state = 'flare'; e.struck = false; play(e, F, 'flare'); F.sfx('candle'); }
 };
