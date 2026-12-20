@@ -20,8 +20,8 @@ Briefs and skeletons are in place for every wing (`docs/briefs/art-<area>.md`, `
 - **Done:** `mirrors` (code `mi`, 170 pieces): three critic rounds, approved with one layout rule; see `docs/MIRRORS_ART.md`.
 - **Done:** `foundry` (code `fo`, 172 pieces): three critic rounds, approved with one layout rule; see `docs/FOUNDRY_ART.md`.
 - **Done:** `observatory` (code `ob`, 170 pieces), both critics approved. See `docs/OBSERVATORY_ART.md`.
+- **Done:** `ramparts` (code `rp`, 170 pieces), both critics approved. See `docs/RAMPARTS_ART.md`.
 - **Not started (or barely):**
-  - Tier M: `ramparts`.
   - Tier L (190 pieces): `clock`, `spire`.
 
 Unbaked part files in `tools/art/<area>/` are work in progress. An area is finished only once `assets/<area>/` exists.

@@ -1,0 +1,1748 @@
+{
+ "note": "The ramparts art library; see docs/RAMPARTS_ART.md. Not wired into the game. Straker is 64 px tall: 'strakers' is a piece's height in him.",
+ "groups": {
+  "parallax": {
+   "par_curtain": {
+    "title": "Curtain walk — the west brattice overlooks a postern",
+    "w": 512,
+    "h": 216
+   },
+   "par_round": {
+    "title": "North turret — lead dome above the curtain",
+    "w": 512,
+    "h": 240
+   },
+   "par_return": {
+    "title": "Inner stair — a return to the higher ward",
+    "w": 512,
+    "h": 240
+   },
+   "par_wound": {
+    "title": "Herringbone breach — the facing has peeled away",
+    "w": 512,
+    "h": 184
+   },
+   "par_scorched": {
+    "title": "Last pass — scorch climbs over the crenels",
+    "w": 512,
+    "h": 192
+   },
+   "par_loft": {
+    "title": "Alarm tower — the long bell rope descends to the gate",
+    "w": 512,
+    "h": 248
+   },
+   "par_rear": {
+    "title": "Rear court — open gateway and hoist loft",
+    "w": 512,
+    "h": 216
+   },
+   "par_storeys": {
+    "title": "Inside the tower — guard stages over a well",
+    "w": 512,
+    "h": 232
+   },
+   "par_gallery": {
+    "title": "Brattice within — the shutters are raised over the drop",
+    "w": 512,
+    "h": 168
+   },
+   "par_bridge": {
+    "title": "Between towers — the high wall walk",
+    "w": 512,
+    "h": 202
+   },
+   "par_roost": {
+    "title": "The roost — the west tower has lost its cap",
+    "w": 512,
+    "h": 223
+   },
+   "par_under": {
+    "title": "Store vaults — pitch barrels behind the arcade",
+    "w": 512,
+    "h": 176
+   },
+   "par_lead": {
+    "title": "Plumber loft — lead rolls and a repair scaffold",
+    "w": 512,
+    "h": 184
+   },
+   "par_watch": {
+    "title": "Watch rest — iron shutters beside the stair",
+    "w": 512,
+    "h": 211
+   },
+   "par_sil_wall": {
+    "title": "Curtain beyond — offset leads and merlons",
+    "w": 512,
+    "h": 196
+   },
+   "par_sil_phobos": {
+    "title": "City below — narrow lamps under broken rooflines",
+    "w": 512,
+    "h": 192
+   },
+   "par_sil_castle": {
+    "title": "Gulf of roofs — the Keep beyond",
+    "w": 512,
+    "h": 218
+   },
+   "par_sil_weather": {
+    "title": "Weather front — moonlit cloud banks",
+    "w": 512,
+    "h": 176
+   },
+   "par_sil_vane": {
+    "title": "Vane forest — metal arrows above the sentries",
+    "w": 512,
+    "h": 170
+   },
+   "par_sil_poles": {
+    "title": "Lightning conductors — forks above the storm parapet",
+    "w": 512,
+    "h": 184
+   },
+   "par_sil_peaks": {
+    "title": "The wind gap — ridges beyond Phobos",
+    "w": 512,
+    "h": 208
+   },
+   "par_sil_moon": {
+    "title": "Storm moon — a single disc above the pass",
+    "w": 512,
+    "h": 224
+   }
+  },
+  "surfaces": {
+   "rp_putlogs": {
+    "title": "Builder sockets — scaffold holes in squared rubble",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_core": {
+    "title": "Exposed heart — a torn face reveals slanted packing",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_brattice": {
+    "title": "Closed gallery — thick standing deal and pegged shutters",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_glaze": {
+    "title": "Dragon glass (one inset per bay) — a fan of vitrified stone",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_rake": {
+    "title": "Claw wall (one inset per bay) — raked through the upper courses",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_batter": {
+    "title": "Curtain foot — deep offsets and a rounded water table",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_sheet": {
+    "title": "Turret lead — rolled seams with white oxide scars",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_sward": {
+    "title": "Rooted coping — weeds lean into a lee pocket",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_stair": {
+    "title": "Lost flight (single inset) — sockets and handrail groove remain",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_rain": {
+    "title": "Weeping curtain — storm tracks below the drip",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_lair": {
+    "title": "Plugged breach (single inset) — bones and sticks in a breach",
+    "w": 128,
+    "h": 128,
+    "kind": "wall"
+   },
+   "rp_flat": {
+    "title": "Roof flat — rolled lead over boards",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "rp_walk": {
+    "title": "Heaved walk — paving split at frozen edges",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "rp_sod": {
+    "title": "Wall garden — turf over broken rubble",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "rp_litter": {
+    "title": "Roost litter (one short section per nest) — torn mail and wool under the twigs",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "rp_tar": {
+    "title": "Pitch walk — gravel pressed into a tar bed",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "rp_hatch": {
+    "title": "Drop floor — split boards over a dark well",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "rp_mass": {
+    "title": "Stair mass — oak nosings trenched into stone",
+    "w": 64,
+    "h": 64,
+    "kind": "floor"
+   },
+   "rp_burn": {
+    "title": "Blistered flags — heat cracks through the bed",
+    "w": 128,
+    "h": 128,
+    "kind": "floor"
+   },
+   "rp_rafters": {
+    "title": "Gallery rafters — raking braces under deal boards",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "rp_cone": {
+    "title": "Lead cone — divergent ribs seen from the turret",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "rp_vault": {
+    "title": "Postern soffit — broad slabs laid across a passage",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "rp_pull": {
+    "title": "Alarm loft — a rope routed through oak cheeks",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   },
+   "rp_joist": {
+    "title": "Gate joists — doubled beams with iron shoes",
+    "w": 64,
+    "h": 64,
+    "kind": "ceiling"
+   },
+   "rp_canvas": {
+    "title": "Torn rain screen — rope held in the last two eyelets",
+    "w": 128,
+    "h": 128,
+    "kind": "ceiling"
+   }
+  },
+  "plats": {
+   "rpp_coping": {
+    "title": "Merlon cap — drafted drip and block returns",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_hoard": {
+    "title": "Timber gallery — putlog sockets carry the knees",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_gutter": {
+    "title": "Roof gutter — rolled lip on iron hooks",
+    "h": 17,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_stair": {
+    "title": "Stair landing — timber ledger on stone seats",
+    "h": 23,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_bartizan": {
+    "title": "Corner turret — lobed corbels and lead flashing",
+    "h": 32,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_stub": {
+    "title": "Broken stub — slipped rubble behind a sound cap",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_poles": {
+    "title": "Scaffold — round putlogs lashed to a rail",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_string": {
+    "title": "String course — alternating stone dentils",
+    "h": 15,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_nest": {
+    "title": "Nest crown — brushwood bound against the turret",
+    "h": 20,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_offset": {
+    "title": "Tower offset — battered ledge with a roll",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_alarm": {
+    "title": "Loft lip — wedged oak tenons over the passage",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_drain": {
+    "title": "Rain spout — dark mouths in a rubble parapet",
+    "h": 21,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_walk": {
+    "title": "Curtain arcade — recessed arches and piers",
+    "h": 26,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
+   "rpp_basket": {
+    "title": "Lifting basket — wicker in a stiff frame",
+    "h": 24,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "rpp_flap": {
+    "title": "Drop shutter — straps under close boards",
+    "h": 12,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "rpp_bridge": {
+    "title": "Gallery span — trussed underslung span",
+    "h": 19,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "rpp_stones": {
+    "title": "Stone hopper — rubble behind iron rails",
+    "h": 28,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   },
+   "rpp_rope": {
+    "title": "Ringer platform — rope mat over oak",
+    "h": 16,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": true
+   }
+  },
+  "bgobj": {
+   "rpb_bartizan": {
+    "title": "Windward tower — a bartizan above a stepped corbel",
+    "w": 198,
+    "h": 312,
+    "anchor": [
+     99,
+     312
+    ],
+    "strakers": 4.88
+   },
+   "rpb_alarm": {
+    "title": "Open alarm loft — reinforced bell posts on stone",
+    "w": 160,
+    "h": 307,
+    "anchor": [
+     80,
+     307
+    ],
+    "strakers": 4.8
+   },
+   "rpb_hoarding": {
+    "title": "Three storey curtain — a shutter left open",
+    "w": 297,
+    "h": 234,
+    "anchor": [
+     148,
+     234
+    ],
+    "strakers": 3.66
+   },
+   "rpb_nest": {
+    "title": "Nest tower — broken crenels and mail in sticks",
+    "w": 217,
+    "h": 274,
+    "anchor": [
+     108,
+     274
+    ],
+    "strakers": 4.28
+   },
+   "rpb_breach": {
+    "title": "Glacis — rubble spills through a lost bay",
+    "w": 307,
+    "h": 210,
+    "anchor": [
+     153,
+     210
+    ],
+    "strakers": 3.28
+   },
+   "rpb_winch": {
+    "title": "Gatehouse — a timber winch house between lead caps",
+    "w": 296,
+    "h": 280,
+    "anchor": [
+     148,
+     280
+    ],
+    "strakers": 4.38
+   },
+   "rpb_turret": {
+    "title": "Stair turret — a narrow shaft with ascending openings",
+    "w": 168,
+    "h": 329,
+    "anchor": [
+     84,
+     329
+    ],
+    "strakers": 5.14
+   },
+   "rpb_battery": {
+    "title": "Wall battery — springald over an open fighting slit",
+    "w": 180,
+    "h": 244,
+    "anchor": [
+     90,
+     244
+    ],
+    "strakers": 3.81
+   },
+   "rpb_postern": {
+    "title": "Postern — an unbarred stair on the inner wall",
+    "w": 263,
+    "h": 219,
+    "anchor": [
+     131,
+     219
+    ],
+    "strakers": 3.42
+   },
+   "rpb_span": {
+    "title": "Wind bridge — radial joints carry the parapet",
+    "w": 283,
+    "h": 196,
+    "anchor": [
+     141,
+     196
+    ],
+    "strakers": 3.06
+   },
+   "rpb_beacon": {
+    "title": "Beacon tower — cold fuel in a high iron basket",
+    "w": 119,
+    "h": 278,
+    "anchor": [
+     59,
+     278
+    ],
+    "strakers": 4.34
+   },
+   "rpb_shell": {
+    "title": "Sheared turret — lead sheets sag over the blackened wall",
+    "w": 201,
+    "h": 268,
+    "anchor": [
+     100,
+     268
+    ],
+    "strakers": 4.19
+   },
+   "rpb_privy": {
+    "title": "Garderobe — projecting bay with a waste chute",
+    "w": 126,
+    "h": 239,
+    "anchor": [
+     63,
+     239
+    ],
+    "strakers": 3.73
+   }
+  },
+  "scenery": {
+   "sf_shot": {
+    "title": "Drop stones — graded by hand",
+    "w": 40,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     20,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sf_pitch": {
+    "title": "Pitch jar — tar around a narrow lip",
+    "w": 28,
+    "h": 25,
+    "at": "floor",
+    "anchor": [
+     14,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sf_sand": {
+    "title": "Sand pail — emergency fill at the rim",
+    "w": 28,
+    "h": 26,
+    "at": "floor",
+    "anchor": [
+     14,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sf_beater": {
+    "title": "Fire flap — stitched leather on a switch",
+    "w": 25,
+    "h": 62,
+    "at": "floor",
+    "anchor": [
+     12,
+     62
+    ],
+    "strakers": 0.97
+   },
+   "sf_bills": {
+    "title": "Bill rack — hooks above a braced rail",
+    "w": 47,
+    "h": 79,
+    "at": "floor",
+    "anchor": [
+     23,
+     79
+    ],
+    "strakers": 1.23
+   },
+   "sf_bolts": {
+    "title": "Bolt box — quills above the slats",
+    "w": 31,
+    "h": 31,
+    "at": "floor",
+    "anchor": [
+     15,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sf_reserve": {
+    "title": "Ready shield — leaned at a merlon",
+    "w": 40,
+    "h": 35,
+    "at": "floor",
+    "anchor": [
+     20,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sf_cap": {
+    "title": "Broken coping — torn off the breastwork",
+    "w": 32,
+    "h": 15,
+    "at": "floor",
+    "anchor": [
+     16,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "sf_char": {
+    "title": "Charred joist — burnt through at the end",
+    "w": 51,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     25,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "sf_spear": {
+    "title": "Split spear — blade still in its socket",
+    "w": 47,
+    "h": 16,
+    "at": "floor",
+    "anchor": [
+     23,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sf_lanyard": {
+    "title": "Lost colours — torn halyard on a weighted pole",
+    "w": 34,
+    "h": 96,
+    "at": "floor",
+    "anchor": [
+     17,
+     96
+    ],
+    "strakers": 1.5
+   },
+   "sf_watch": {
+    "title": "Watch seat — a cold grate beside the stool",
+    "w": 62,
+    "h": 42,
+    "at": "floor",
+    "anchor": [
+     31,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sf_ladder": {
+    "title": "Pole ladder — rungs bound at the head",
+    "w": 30,
+    "h": 93,
+    "at": "floor",
+    "anchor": [
+     15,
+     93
+    ],
+    "strakers": 1.45
+   },
+   "sf_poles": {
+    "title": "Scaffold spars — wedged vertically in a foot",
+    "w": 31,
+    "h": 80,
+    "at": "floor",
+    "anchor": [
+     15,
+     80
+    ],
+    "strakers": 1.25
+   },
+   "sf_coil": {
+    "title": "Roof rope — coiled around a short iron bar",
+    "w": 40,
+    "h": 23,
+    "at": "floor",
+    "anchor": [
+     20,
+     23
+    ],
+    "strakers": 0.36
+   },
+   "sf_tank": {
+    "title": "Fire tank — lead-lined and tied to a cradle",
+    "w": 64,
+    "h": 49,
+    "at": "floor",
+    "anchor": [
+     32,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "sf_roll": {
+    "title": "Lead roll — curling end of a roof sheet",
+    "w": 39,
+    "h": 18,
+    "at": "floor",
+    "anchor": [
+     19,
+     18
+    ],
+    "strakers": 0.28
+   },
+   "sf_helm": {
+    "title": "Burnt helm — visor blackened shut",
+    "w": 19,
+    "h": 14,
+    "at": "floor",
+    "anchor": [
+     9,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "sf_kindling": {
+    "title": "Nest kindling — stripped sticks",
+    "w": 40,
+    "h": 17,
+    "at": "floor",
+    "anchor": [
+     20,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "sf_bones": {
+    "title": "Picked clean — three stripped bones",
+    "w": 43,
+    "h": 20,
+    "at": "floor",
+    "anchor": [
+     21,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "sf_mail": {
+    "title": "Ring fall — torn links of a sleeve",
+    "w": 41,
+    "h": 17,
+    "at": "floor",
+    "anchor": [
+     20,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "sf_horn": {
+    "title": "Warning horn — on two antler forks",
+    "w": 41,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     20,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_basket": {
+    "title": "Signal basket — dry wood above a tripod",
+    "w": 38,
+    "h": 43,
+    "at": "floor",
+    "anchor": [
+     19,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "sf_cart": {
+    "title": "Stone cart — load against the headboard",
+    "w": 67,
+    "h": 38,
+    "at": "floor",
+    "anchor": [
+     33,
+     38
+    ],
+    "strakers": 0.59
+   },
+   "sf_post": {
+    "title": "Guard lamp — horn panes over a stone foot",
+    "w": 35,
+    "h": 102,
+    "flames": [
+     [
+      26,
+      26
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     17,
+     102
+    ],
+    "strakers": 1.59
+   },
+   "sf_oil": {
+    "title": "Oil keg — iron bands and a bung",
+    "w": 36,
+    "h": 37,
+    "at": "floor",
+    "anchor": [
+     18,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "sf_head": {
+    "title": "Rain head — lead catch box with a bent pipe",
+    "w": 29,
+    "h": 40,
+    "at": "floor",
+    "anchor": [
+     14,
+     40
+    ],
+    "strakers": 0.63
+   },
+   "sf_mortar": {
+    "title": "Mortar tub — a paddle rests on the rim",
+    "w": 42,
+    "h": 22,
+    "at": "floor",
+    "anchor": [
+     21,
+     22
+    ],
+    "strakers": 0.34
+   },
+   "sf_saw": {
+    "title": "Stone saw — blade tensioned over a trestle",
+    "w": 63,
+    "h": 56,
+    "at": "floor",
+    "anchor": [
+     31,
+     56
+    ],
+    "strakers": 0.88
+   },
+   "sf_drain": {
+    "title": "Drain shoe — lead throat in a stone kerb",
+    "w": 40,
+    "h": 17,
+    "at": "floor",
+    "anchor": [
+     20,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "sf_scale": {
+    "title": "Shed scale — a dull split scute",
+    "w": 24,
+    "h": 14,
+    "at": "floor",
+    "anchor": [
+     12,
+     14
+    ],
+    "strakers": 0.22
+   },
+   "sf_chisel": {
+    "title": "Mason kit — chisels stuck in a timber",
+    "w": 34,
+    "h": 16,
+    "at": "floor",
+    "anchor": [
+     17,
+     16
+    ],
+    "strakers": 0.25
+   },
+   "sf_jack": {
+    "title": "Roof jack — a screw with a lead shoe",
+    "w": 40,
+    "h": 44,
+    "at": "floor",
+    "anchor": [
+     20,
+     44
+    ],
+    "strakers": 0.69
+   },
+   "sw_shutter": {
+    "title": "Loop shutter — hinged iron plates",
+    "w": 32,
+    "h": 49,
+    "at": "wall",
+    "anchor": [
+     16,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "sw_stump": {
+    "title": "Broken staff — a torn rope left on its bracket",
+    "w": 36,
+    "h": 29,
+    "at": "wall",
+    "anchor": [
+     18,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sw_watch": {
+    "title": "Sentry lamp — iron elbow over the walk",
+    "w": 35,
+    "h": 63,
+    "flames": [
+     [
+      26,
+      33
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     17,
+     63
+    ],
+    "strakers": 0.98
+   },
+   "sw_call": {
+    "title": "Call horn — bound to a peg",
+    "w": 33,
+    "h": 32,
+    "at": "wall",
+    "anchor": [
+     16,
+     32
+    ],
+    "strakers": 0.5
+   },
+   "sw_pole": {
+    "title": "Putlog end — wound in cord",
+    "w": 21,
+    "h": 19,
+    "at": "wall",
+    "anchor": [
+     10,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "sw_spout": {
+    "title": "Corner spout — rolled lead with iron ears",
+    "w": 38,
+    "h": 26,
+    "at": "wall",
+    "anchor": [
+     19,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sw_cleat": {
+    "title": "Hawser cleat — horn ends in iron",
+    "w": 23,
+    "h": 25,
+    "at": "wall",
+    "anchor": [
+     11,
+     25
+    ],
+    "strakers": 0.39
+   },
+   "sw_relief": {
+    "title": "Alarm tablet — bell cut into a dark stone slab",
+    "w": 30,
+    "h": 35,
+    "at": "wall",
+    "anchor": [
+     15,
+     35
+    ],
+    "strakers": 0.55
+   },
+   "sw_duty": {
+    "title": "Duty board — sliding pins in oak",
+    "w": 42,
+    "h": 28,
+    "at": "wall",
+    "anchor": [
+     21,
+     28
+    ],
+    "strakers": 0.44
+   },
+   "sw_lost": {
+    "title": "Lost shield — three talon cuts",
+    "w": 27,
+    "h": 34,
+    "at": "wall",
+    "anchor": [
+     13,
+     34
+    ],
+    "strakers": 0.53
+   },
+   "sw_link": {
+    "title": "Staple — broken hauling chain",
+    "w": 16,
+    "h": 29,
+    "at": "wall",
+    "anchor": [
+     8,
+     29
+    ],
+    "strakers": 0.45
+   },
+   "sw_gauge": {
+    "title": "Pitch measure — lead plumb and angle board",
+    "w": 32,
+    "h": 42,
+    "at": "wall",
+    "anchor": [
+     16,
+     42
+    ],
+    "strakers": 0.66
+   },
+   "sw_bell": {
+    "title": "Postern chime — a bronze cup in a frame",
+    "w": 30,
+    "h": 26,
+    "at": "wall",
+    "anchor": [
+     15,
+     26
+    ],
+    "strakers": 0.41
+   },
+   "sc_lamp": {
+    "title": "Watch light — hanging brass lantern",
+    "w": 18,
+    "h": 57,
+    "flames": [
+     [
+      9,
+      47
+     ]
+    ],
+    "at": "ceil",
+    "anchor": [
+     9,
+     57
+    ],
+    "strakers": 0.89
+   },
+   "sc_hoist": {
+    "title": "Hoist block — hook returned to the pulley",
+    "w": 22,
+    "h": 61,
+    "at": "ceil",
+    "anchor": [
+     11,
+     61
+    ],
+    "strakers": 0.95
+   },
+   "sc_rope": {
+    "title": "Tie rope — a running knot at the end",
+    "w": 26,
+    "h": 77,
+    "at": "ceil",
+    "anchor": [
+     13,
+     77
+    ],
+    "strakers": 1.2
+   },
+   "sc_halyard": {
+    "title": "Signal block — a bare yard with idle halyards",
+    "w": 32,
+    "h": 53,
+    "at": "ceil",
+    "anchor": [
+     16,
+     53
+    ],
+    "strakers": 0.83
+   },
+   "sc_alarm": {
+    "title": "Bell rope — woven grip at the end",
+    "w": 14,
+    "h": 78,
+    "at": "ceil",
+    "anchor": [
+     7,
+     78
+    ],
+    "strakers": 1.22
+   },
+   "sc_tongs": {
+    "title": "Stone grab — pincers open under the block",
+    "w": 30,
+    "h": 51,
+    "at": "ceil",
+    "anchor": [
+     15,
+     51
+    ],
+    "strakers": 0.8
+   },
+   "sc_mesh": {
+    "title": "Snagged mail — loops left on a splinter",
+    "w": 46,
+    "h": 31,
+    "at": "ceil",
+    "anchor": [
+     23,
+     31
+    ],
+    "strakers": 0.48
+   },
+   "sx_grass": {
+    "title": "Wind grass — isolated tuft",
+    "w": 30,
+    "h": 17,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     15,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "sx_debris": {
+    "title": "Spalls — broken masonry chips",
+    "w": 37,
+    "h": 7,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     18,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "sx_bolt": {
+    "title": "Spent bolt — fletching in the dirt",
+    "w": 28,
+    "h": 7,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     14,
+     7
+    ],
+    "strakers": 0.11
+   },
+   "sx_twig": {
+    "title": "Nest twig — split at a fork",
+    "w": 33,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     16,
+     10
+    ],
+    "strakers": 0.16
+   },
+   "sx_char": {
+    "title": "Burnt shingle fragment — twisted lead",
+    "w": 19,
+    "h": 12,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     9,
+     12
+    ],
+    "strakers": 0.19
+   },
+   "sx_wool": {
+    "title": "Tuft of wool — torn from the lining",
+    "w": 26,
+    "h": 11,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     13,
+     11
+    ],
+    "strakers": 0.17
+   },
+   "sx_ring": {
+    "title": "Chain ends — torn from a staple",
+    "w": 20,
+    "h": 10,
+    "at": "floor",
+    "layer": "front",
+    "anchor": [
+     10,
+     10
+    ],
+    "strakers": 0.16
+   }
+  },
+  "large": {
+   "lg_roost": {
+    "title": "The abandoned nest — ring mail and a shield tangled in wool",
+    "w": 140,
+    "h": 81,
+    "at": "floor",
+    "anchor": [
+     70,
+     81
+    ],
+    "strakers": 1.27
+   },
+   "lg_call": {
+    "title": "Alarm frame — bell and hammer on oak",
+    "w": 95,
+    "h": 91,
+    "at": "floor",
+    "anchor": [
+     47,
+     91
+    ],
+    "strakers": 1.42
+   },
+   "lg_hoard": {
+    "title": "Hoarding section — raised shutter and drop hatch",
+    "w": 136,
+    "h": 122,
+    "at": "floor",
+    "anchor": [
+     68,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "lg_springald": {
+    "title": "Springald — twisted skeins and a drawn bolt",
+    "w": 126,
+    "h": 65,
+    "at": "floor",
+    "anchor": [
+     63,
+     65
+    ],
+    "strakers": 1.02
+   },
+   "lg_watch": {
+    "title": "Beacon stand — pitch in an iron cage",
+    "w": 59,
+    "h": 121,
+    "flames": [
+     [
+      20,
+      10
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      40,
+      10
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     29,
+     121
+    ],
+    "strakers": 1.89
+   },
+   "lg_crane": {
+    "title": "Stone crane — a slung drop box under the jib",
+    "w": 120,
+    "h": 111,
+    "at": "floor",
+    "anchor": [
+     60,
+     111
+    ],
+    "strakers": 1.73
+   },
+   "lg_hatch": {
+    "title": "Stair head — trap frame with raised lid",
+    "w": 103,
+    "h": 67,
+    "at": "floor",
+    "anchor": [
+     51,
+     67
+    ],
+    "strakers": 1.05
+   },
+   "lg_wreck": {
+    "title": "Burnt springald — the bowstring has parted",
+    "w": 118,
+    "h": 66,
+    "at": "floor",
+    "anchor": [
+     59,
+     66
+    ],
+    "strakers": 1.03
+   },
+   "lg_mast": {
+    "title": "Signal station — storm lamp under a vane",
+    "w": 78,
+    "h": 127,
+    "flames": [
+     [
+      13,
+      51
+     ]
+    ],
+    "at": "floor",
+    "anchor": [
+     39,
+     127
+    ],
+    "strakers": 1.98
+   }
+  },
+  "extras": {
+   "ex_burn": {
+    "title": "Blast fan — a single glaze scar",
+    "w": 71,
+    "h": 37,
+    "at": "wall",
+    "anchor": [
+     35,
+     37
+    ],
+    "strakers": 0.58
+   },
+   "ex_rake": {
+    "title": "Raking talons — three parallel fractures",
+    "w": 43,
+    "h": 57,
+    "at": "wall",
+    "anchor": [
+     21,
+     57
+    ],
+    "strakers": 0.89
+   },
+   "ex_oxide": {
+    "title": "Oxide islands — chalk on lead",
+    "w": 22,
+    "h": 15,
+    "at": "wall",
+    "anchor": [
+     11,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "ex_runs": {
+    "title": "Storm trails — tracks from a coping",
+    "w": 24,
+    "h": 49,
+    "at": "wall",
+    "anchor": [
+     12,
+     49
+    ],
+    "strakers": 0.77
+   },
+   "ex_rift": {
+    "title": "Heave — frost through mortar",
+    "w": 27,
+    "h": 39,
+    "at": "wall",
+    "anchor": [
+     13,
+     39
+    ],
+    "strakers": 0.61
+   },
+   "ex_lime": {
+    "title": "Lime streak — under a roost",
+    "w": 17,
+    "h": 17,
+    "at": "wall",
+    "anchor": [
+     8,
+     17
+    ],
+    "strakers": 0.27
+   },
+   "ex_smoke": {
+    "title": "Soot — a narrow plume above the lamp",
+    "w": 34,
+    "h": 43,
+    "at": "wall",
+    "anchor": [
+     17,
+     43
+    ],
+    "strakers": 0.67
+   },
+   "ex_wind": {
+    "title": "Wind shadow — scoured stone on the lee side",
+    "w": 59,
+    "h": 20,
+    "at": "wall",
+    "anchor": [
+     29,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "ex_char": {
+    "title": "Char grains — scorch follows the wood",
+    "w": 44,
+    "h": 20,
+    "at": "wall",
+    "anchor": [
+     22,
+     20
+    ],
+    "strakers": 0.31
+   },
+   "ex_rust": {
+    "title": "Staple bleed — oxide under both pins",
+    "w": 17,
+    "h": 33,
+    "at": "wall",
+    "anchor": [
+     8,
+     33
+    ],
+    "strakers": 0.52
+   },
+   "ex_portal": {
+    "title": "Postern arch — pointed crown with an open threshold",
+    "w": 74,
+    "h": 117,
+    "at": "floor",
+    "anchor": [
+     37,
+     117
+    ],
+    "strakers": 1.83
+   },
+   "ex_drip": {
+    "title": "Drip course — a groove cut under the coping",
+    "w": 66,
+    "h": 15,
+    "at": "wall",
+    "anchor": [
+     33,
+     15
+    ],
+    "strakers": 0.23
+   },
+   "ex_roll": {
+    "title": "Lead apron — two standing rolls",
+    "w": 63,
+    "h": 19,
+    "at": "wall",
+    "anchor": [
+     31,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_end": {
+    "title": "Beam shoe — a wedged oak end",
+    "w": 30,
+    "h": 24,
+    "at": "wall",
+    "anchor": [
+     15,
+     24
+    ],
+    "strakers": 0.38
+   },
+   "ex_offset": {
+    "title": "Batter return — three stepped offsets",
+    "w": 35,
+    "h": 46,
+    "at": "floor",
+    "anchor": [
+     17,
+     46
+    ],
+    "strakers": 0.72
+   },
+   "ex_outlet": {
+    "title": "Scupper — lead trough with a retaining band",
+    "w": 57,
+    "h": 19,
+    "at": "wall",
+    "anchor": [
+     28,
+     19
+    ],
+    "strakers": 0.3
+   },
+   "ex_prop": {
+    "title": "Hoarding post — a fork and an iron shoe",
+    "w": 41,
+    "h": 122,
+    "at": "floor",
+    "anchor": [
+     20,
+     122
+    ],
+    "strakers": 1.91
+   },
+   "ex_putlog": {
+    "title": "Curtain pier — three putlog holes",
+    "w": 39,
+    "h": 125,
+    "at": "floor",
+    "anchor": [
+     19,
+     125
+    ],
+    "strakers": 1.95
+   },
+   "ex_buttress": {
+    "title": "Offset buttress — lead weatherings",
+    "w": 49,
+    "h": 118,
+    "at": "floor",
+    "anchor": [
+     24,
+     118
+    ],
+    "strakers": 1.84
+   },
+   "ex_scaffold": {
+    "title": "Scaffold upright — scarf joint in rope",
+    "w": 15,
+    "h": 115,
+    "at": "floor",
+    "anchor": [
+     7,
+     115
+    ],
+    "strakers": 1.8
+   },
+   "ex_mast": {
+    "title": "Storm post — iron straps under a cap",
+    "w": 28,
+    "h": 123,
+    "at": "floor",
+    "anchor": [
+     14,
+     123
+    ],
+    "strakers": 1.92
+   },
+   "ex_cresset": {
+    "title": "Sentry cresset — glowing coals in an iron fork",
+    "w": 44,
+    "h": 45,
+    "flames": [
+     [
+      25,
+      8
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     22,
+     45
+    ],
+    "strakers": 0.7
+   },
+   "ex_lamp": {
+    "title": "Hooded lamp — a wick behind storm glass",
+    "w": 36,
+    "h": 48,
+    "flames": [
+     [
+      26,
+      21
+     ]
+    ],
+    "at": "wall",
+    "anchor": [
+     18,
+     48
+    ],
+    "strakers": 0.75
+   }
+  }
+ }
+}
