@@ -94,7 +94,7 @@ const patterns={
  undercroft:['Cleaver block','Meat hook','Cleaver toss','light','hone',blood,
   a=>a.aim(0,4.8,0,'return'),
   a=>{a.lob(-58,0,'return');a.lob(52,14)},.85],
- wharf:['Shell tuck','Undertow','Tidal bore','ground','grab',jade,
+ wharf:['Shell tuck','Undertow','Tidal bore','ground',null,jade,
   a=>{a.side(-1,16,3.7,0,'wave');a.side(1,16,3.7,22,'wave')},
   a=>{a.rise(0,0,4.6,'swing');a.rise(84,12,4.6,'swing')}],
  alpha:['Raised hackles','Moon bite','Pack hunt','front','hackles',ice,
