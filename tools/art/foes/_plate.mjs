@@ -387,6 +387,23 @@ export function plateRig(cfg) {
   // jump and land for a kind on this rig (tools/art/foes/_garrison.mjs airOf), its cloth set swinging by the springs
   const air = (kd, o = {}) => withAir(kd, { strip: Object.keys(SPR), after: (an) => { secondary(an.frames, an.loop); return an; }, ...o });
   const R = { cfg, S, B, k, wd, st, G, solve, figure, tipOf, secondary, finish, P, stepFoot, kindOf, air, piece, stampHand, HELMS };
+  // Expose the same part painters to the detached poses, without the weapon.
+  R.parts = (F, g, p, T) => ({
+    part: fn => F.part(fn, { sep: S[0] }),
+    back() {},
+    leg: (L, leg, far) => LEG(L, T, g, leg, far, p),
+    chest: L => drawTorso(L, T, g, p),
+    arm(L, arm, far) {
+      ARM(L, T, arm, g, far, { hand: 'open', p });
+      drawPauldron(L, T, arm, g, far);
+    },
+    head(L, q) {
+      const key = p.recast.flat ? 'side' : helmFor(p.lean), h = HELMS[key];
+      const x = Math.round(q[0] - h.at[0]), y = Math.round(q[1] - h.at[1]);
+      if (cfg.looseCrest) cfg.looseCrest(L, { F, T, g, p, R, k, at: [x, y], hh: h, key });
+      L.blit(helmImg(key, 4), x, y);
+    },
+  });
   R.limbs = { arm: drawArm, leg: drawLeg };   // the rig's own limbs, for a kind whose cfg.arm / cfg.leg paints over them
   return R;
 }

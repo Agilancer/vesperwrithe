@@ -1,3 +1,4 @@
+import {vest} from './art/bosses/_relics.mjs';
 import {finishSheet} from './art/foes/_relief.mjs';
 import {orders} from './art/foes/_orders.mjs';
 // Bakes the packs: foe families (tools/art/foes/<family>.mjs -> atlas foe_<family>), bosses (tools/art/bosses/<area>.mjs
@@ -20,6 +21,7 @@ import { polish } from './art/foes/_polish.mjs';
 export async function bakePacks(data, out = 'assets', filter = '') {
   fs.mkdirSync(`${out}/packs`, { recursive: true });
   const save = (name, atlas, meta = {}, lazy = true) => {
+    if (name.startsWith('boss_') && name !== 'boss_barbican') vest(name,atlas,meta);
     const b = atlas.build(); if (b.img.w > 2048 || b.img.h > 2048) throw new Error(`${name} is ${b.img.w} x ${b.img.h}: keep every image at most 2048 px on a side (split it)`);
     if (name !== 'boss_barbican' && /^(?:arts_)?foe_|^boss_/.test(name)) finishSheet(b.img,b.frames,meta.kinds);
     b.img.save(`${out}/packs/${name}.png`); data.atlases[name] = { ...meta, src: `packs/${name}.png`, frames: b.frames, lazy };
