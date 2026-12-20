@@ -16,7 +16,6 @@
 //   stdB    the guard's gonfalon: royal blue, the warded tower on a brass ward-ring, three rippling tails
 import { cell, moulding, cloth, stain, shade, sculpt, despeckle, audit, rampOf, along, tone, ix, ON, Img, ENV as E, hash, lerp, clamp } from './_atelier.mjs';
 import { PHOBOS as P } from '../palette.mjs';
-import { prism } from '../magesrise/_scenery_kit.mjs';
 
 const DP = E.deep, MB = E.marble, PL = E.pool, BZ = E.bronze, VG = E.verdigris, GV = E.glassV, IC = E.ice, GL = E.glass, IR = E.iron;
 const DK = [DP[0], DP[1], PL[1], PL[2], PL[3], PL[4]];                        // the ablaq's dark course: violet-black stone
@@ -200,6 +199,7 @@ function guilloche(img, x0, x1, cy, o = {}) {
 //   'bar'   a cut bar with a nail-head at each end and a small ring at its middle (o.len its half-length)
 //   'twin'  two cut rings joined by a short bar
 //   'ring'  a cut ring round another mark (o.r)
+//   'rimmed' a cut ring with a nail-head on its rim and two short bars standing off it
 // o.glow: 0 a spent ward (the cut two steps dark), 1 faint (the cut lifted to glassV 1), 2 live (glassV 2): the glow is
 // never more than that and never a halo; o.worn: the fraction of the cut worn away, in runs; the pixel under a level run
 // of the cut is a step lit (its lower lip looks at the moon)
@@ -212,6 +212,9 @@ function mark(img, x, y, kind, o = {}) {
   else if (kind === 'ring') ring(x, y, o.r ?? 6.5);
   else if (kind === 'bar') { const L = o.len ?? 8; ring(x, y, 2.2); bar(Math.round(x - L + 2), Math.floor(y), Math.round(x - 3), Math.floor(y)); bar(Math.round(x + 2), Math.floor(y), Math.round(x + L - 3), Math.floor(y)); studs.push([Math.round(x - L), Math.floor(y) - 1], [Math.round(x + L - 2), Math.floor(y) - 1]); }
   else if (kind === 'twin') { ring(x - 4, y, 2.6); ring(x + 4, y, 2.6); bar(Math.round(x - 1), Math.floor(y), Math.round(x), Math.floor(y)); }
+  else if (kind === 'rimmed') { const r = o.r ?? 6; ring(x, y, r);   // two short bars standing off the ring (never through it: a crossed ring reads as a letter)
+    for (const a of [2.45, -0.1]) bar(Math.round(x + Math.cos(a) * (r + 1.5)), Math.round(y + Math.sin(a) * (r + 1.5)), Math.round(x + Math.cos(a) * (r + 4)), Math.round(y + Math.sin(a) * (r + 4)));
+    studs.push([Math.round(x + r * 0.7 - 1), Math.round(y - r * 0.7 - 1)]); }
   const keep = [...cut.values()].filter(([X, Y]) => !(o.worn && hash(Math.floor((X * 3 + Y * 5) / 4), seed, 31) < o.worn));
   const isCut = new Set(keep.map(([X, Y]) => X + ',' + Y)), set = [];
   for (const [X, Y] of keep) { const c = img.get(X, Y); if (!(c >>> 24)) continue; set.push([X, Y, glow === 0 ? dn(c, 2) : glow === 1 ? GV[1] : GV[2]]);
@@ -260,40 +263,58 @@ function padlock(img, x, y) {
 }
 
 // ---------------------------------------------------------------- rock and crystal
-// crag(img, planes, R, o): a mass of rock cleft along one cleavage: a few large planes, each [polygon, step on R] (a plane
-// that looks up at the moon high, one turned away low), the arris where a lit plane meets a darker one a step up, and a
-// real fissure only where o.fissures says ([[x0, y0], [x1, y1]] each). Returns its mask
-function crag(img, planes, R, o = {}) {
-  const m = new Img(img.w, img.h), id = new Img(img.w, img.h);
-  planes.forEach(([pts], k) => { m.poly(pts, ON); id.poly(pts, k + 1); });
-  const bb = m.bounds(); if (!bb) return m;
-  for (let y = bb.y; y < bb.y + bb.h; y++) for (let x = bb.x; x < bb.x + bb.w; x++) {
-    if (!m.a(x, y)) continue; const k = id.get(x, y) - 1, t0 = planes[k][1]; let t = t0;
-    const kn = id.get(x + 1, y - 1) - 1;                                                         // the plane toward the moon
-    if (kn >= 0 && kn !== k && planes[kn][1] < t0) t = t0 + 1;                                   // this plane's lit arris against a darker one
-    if (!m.a(x, y - 1) || !m.a(x + 1, y)) t += 1;                                               // the silhouette's crest toward the moon
-    if (!m.a(x, y + 1) || !m.a(x - 1, y)) t -= 1;
-    img.px(x, y, ix(R, t));
-  }
-  for (const [[x0, y0], [x1, y1]] of o.fissures || []) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) { const X = Math.round(lerp(x0, x1, k / n)), Y = Math.round(lerp(y0, y1, k / n)); if (m.a(X, Y)) img.px(X, Y, R[0]); if (m.a(X, Y + 1) && k % 3 !== 2) img.px(X, Y + 1, dn(img.get(X, Y + 1), 1)); } }
-  return m;
+// crystal(img, x0, y0, ang, L, w, R, b, o): a hexagonal prism side-on from its root (x0, y0) along `ang` (radians, -PI/2
+// straight up), L long, w wide: three faces across it (west dark, front mid, east lit), a lit edge where front meets east,
+// its root sunk a step; its end either a pointed termination (its sunward facet lit) or, o.broken, snapped off square with
+// the fracture catching the moon in clusters
+function crystal(img, x0, y0, ang, L, w, R, b, o = {}) {
+  const tipL = o.broken ? 0 : Math.max(3, Math.round(w * 1.1)), dx = Math.cos(ang), dy = Math.sin(ang), hw = w / 2;
+  let nx = -dy, ny = dx; if (nx * 0.6 - ny * 0.8 < 0) { nx = -nx; ny = -ny; }                    // n points toward the moon
+  const m = Math.ceil(L + w) + 2;
+  for (let y = Math.floor(y0 - m); y <= y0 + m; y++) for (let x = Math.floor(x0 - m); x <= x0 + m; x++) {
+    const px = x + 0.5 - x0, py = y + 0.5 - y0, t = px * dx + py * dy, d = px * nx + py * ny; if (t < -0.5) continue;
+    const end = L - (o.broken ? d * 0.35 : 0); if (t > end) continue;
+    const lim = !o.broken && t > L - tipL ? hw * (L - t) / tipL : hw; if (Math.abs(d) > lim + 0.01) continue;
+    const u = (d / Math.max(0.5, lim) + 1) / 2; let tn = b + (u < 0.3 ? -1 : u < 0.66 ? 0 : 1);
+    if (u >= 0.62 && u < 0.76 && w >= 4) tn += 1;
+    if (!o.broken && t > L - tipL) tn += u > 0.5 ? 2 : 1;
+    if (o.broken && t > end - 1.6) tn = b + 1 + (hash(Math.round(d), Math.round(t), 5) > 0.5 ? 1 : 0);   // the fracture, rough, lit
+    if (t < L * 0.2) tn -= 1;
+    img.px(x, y, ix(R, tn)); }
 }
-// a spray of prisms breaking out of one root: each [angle (radians, -PI/2 up), length, width, violet?]
-function spray(img, x, y, list, o = {}) { for (const [a, L, w, v] of list) prism(img, x, y, a, L, w, v ? CRV : CRB, o.b ?? (v ? 3 : 2) - (w < 5 ? 1 : 0), { tip: Math.max(3, Math.round(w * 1.1)), veil: true, seed: Math.round(L * 7 + w) }); }
-// breach(img, hole, planes, o): where the outcrop broke out of the wall: the hole first (the wall's dark core, its rim
-// ragged along the masonry), the rock thrusting out of it in a few planes (its shaded side leaves a gap of the dark hole
-// showing), then its prisms; o.fissures as crag() takes them
-function breach(img, hole, planes, o = {}) {
-  const H = new Img(img.w, img.h); H.poly(hole, ON);
-  for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) if (H.a(x, y)) img.px(x, y, (H.a(x - 1, y) && H.a(x, y + 1) && H.a(x + 1, y) && H.a(x, y - 1)) ? DP[0] : DP[1]);
-  return crag(img, planes, RK, o);
-}
-// heave(img, [x, y, w, h], dx, dy): a block of masonry the rock has shoved aside, moved by whole pixels; the gap it opened
-// is the dark of the wall's core
-function heave(img, [x0, y0, w, h], dx, dy) {
-  const src = img.crop(x0, y0, w, h);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (src.a(i, j)) img.px(x0 + i, y0 + j, DP[1]);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = src.d[j * w + i]; if (c >>> 24) img.px(x0 + i + dx, y0 + j + dy, c); }
+// outcrop(img, wall, o): where the outcrop breaks out of the masonry, well above any walkway. Inside a ragged patch round
+// (cx, cy) radius R the masonry is shown (wall: the courses as laid, drawn on their own) bowed out round the rock: each
+// pixel takes the course from nearer the rock's heart, so the beds swell round it and close over its foot. The rock itself
+// is low, angular and only a few px proud: its planes in the stone's own values, its crest lit, its foot buried, no ink
+// and no dark crescent where it meets the stone. Then: o.cracks (joint runs opened 2 px, stepped), o.shove (one block
+// pushed a pixel out of line, its shadow under it), o.chips (on the moulding below), and its crystal: one dominant raking
+// prism (o.main) with a few short broken ones (o.stubs). o.keep(x, y) bounds the patch
+function outcrop(img, wall, o) {
+  const { cx, cy, R } = o, Rr = o.rock ?? 8, keep = o.keep || (() => true);
+  const rim = (a) => R * (0.8 + 0.2 * hash(Math.floor((a + 4) * 2.6), 7, o.seed ?? 3));
+  const inPatch = (x, y) => keep(x, y) && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) < rim(Math.atan2(y + 0.5 - cy, x + 0.5 - cx));
+  const bowed = (x, y) => { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, r = Math.hypot(dx, dy) || 1, k = r < Rr ? 2.6 : clamp(2.6 * (1 - (r - Rr) / (R - Rr)), 0, 2.6); return wall.get(Math.round(x - dx / r * k), Math.round(y - dy / r * k)); };
+  for (let y = Math.floor(cy - R); y <= Math.ceil(cy + R); y++) for (let x = Math.floor(cx - R); x <= Math.ceil(cx + R); x++) if (inPatch(x, y)) { const c = bowed(x, y); if (c >>> 24) img.px(x, y, c); }
+  // the block shoved out of line: moved a pixel up and toward the moon, its own shadow under its lower and west edges
+  if (o.shove) { const [x0, y0, w, h] = o.shove, src = img.crop(x0, y0, w, h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = src.d[j * w + i]; if (c >>> 24) img.px(x0 + i + 1, y0 + j - 1, c); }
+    for (let i = 0; i < w; i++) { const c = img.get(x0 + i, y0 + h - 1); if (c >>> 24) img.px(x0 + i, y0 + h - 1, dn(c, 1)); }
+    for (let j = 0; j < h; j++) { const c = img.get(x0, y0 + j - 1); if (c >>> 24) img.px(x0, y0 + j - 1, dn(c, 1)); } }
+  // the rock: a few planes along one cleavage, in the stone's own values, lit on its crest; no line where it meets the stone
+  const rk = new Img(img.w, img.h), id = new Img(img.w, img.h);
+  o.planes.forEach(([pts], k) => { const q = pts.map(([a, b]) => [cx + a, cy + b]); rk.poly(q, ON); id.poly(q, k + 1); });
+  for (let y = Math.floor(cy - R); y <= Math.ceil(cy + R); y++) for (let x = Math.floor(cx - R); x <= Math.ceil(cx + R); x++) { if (!rk.a(x, y)) continue;
+    const k = id.get(x, y) - 1, t0 = o.planes[k][1]; let t = t0; const kn = id.get(x + 1, y - 1) - 1; if (kn >= 0 && kn !== k && o.planes[kn][1] < t0) t = t0 + 1;
+    if (!rk.a(x, y - 1) || !rk.a(x + 1, y)) t += 1;
+    img.px(x, y, ix(RK, t)); }
+  for (let y = Math.floor(cy); y <= Math.ceil(cy + R); y++) for (let x = Math.floor(cx - R); x <= Math.ceil(cx + R); x++) if (rk.a(x, y) && !rk.a(x, y + 3) && inPatch(x, y)) { const c = bowed(x, y + 2); if (c >>> 24) img.px(x, y, c); }   // its foot buried in the swollen beds
+  // the cracks: joint runs beside the rock opened to 2 px, a lit lip under them in clusters
+  for (const path of o.cracks || []) crackPath(img, path);
+  for (const [x, y] of o.chips || []) { img.px(x, y, dn(img.get(x, y), 2)); img.px(x + 1, y, dn(img.get(x + 1, y), 2)); img.px(x, y + 1, up(img.get(x, y + 1), 1)); }
+  // the crystal: the one great raking prism, and the stubs snapped off round its root
+  const [a, L, w, v] = o.main; crystal(img, cx + (o.mainAt?.[0] ?? 0), cy + (o.mainAt?.[1] ?? 0), a, L, w, v ? CRV : CRB, v ? 3 : 2);
+  for (const [sx, sy, a2, L2, w2, v2] of o.stubs || []) crystal(img, cx + sx, cy + sy, a2, L2, w2, v2 ? CRV : CRB, v2 ? 3 : 2, { broken: true });
+  return rk;
 }
 
 // ---------------------------------------------------------------- the moulded alfiz: a rectangular frame round an arch
@@ -375,7 +396,7 @@ function shrine(img) {
   const cx = 160, base = 266, AX = 138, AIN = 127, sole = 274;                               // sole: the middle step, that the alfiz stands on
   const MER = [-120, -80, -40, 0, 40, 80, 120], joints = MER.slice(0, -1).map((m) => cx + m + 20);   // the cornice and the frieze are jointed half-way between the merlons
   // ---------------------------------------------------------------- 1-2. silhouette and structure: the wall of the alfiz
-  const field = ablaq(img, cx - AX, 37, AX * 2, sole - 37, { seed: 7, b: 2, d: 2 });
+  const field = ablaq(img, cx - AX, 37, AX * 2, sole - 37, { seed: 7, b: 2, d: 2 }), wall = new Img(320, 288); ablaq(wall, cx - AX, 37, AX * 2, sole - 37, { seed: 7, b: 1, d: 2 });   // the courses behind the grille, in its shade, kept for where the outcrop breaks through it
   // the crest: stepped merlons on a cornice, the notched ward-ring of the Rise's towers laid straight
   for (const m of MER) { const x = cx + m;
     for (const [hw, y0, y1] of [[11, 25, 31], [7, 20, 25], [3, 15, 20]]) for (let y = y0; y < y1; y++) for (let i = -hw; i < hw; i++) {
@@ -423,12 +444,12 @@ function shrine(img) {
   // the crown: three canons, each a loop with a dark eye, hung from the beam by two flat irons and a middle bolt
   for (const s of [-1, 1]) { const x = cx + s * 9 - 2;
     for (let y = hy; y < hy + 17; y++) for (let i = 0; i < 5; i++) { if (y > hy + 13 && (i === 0 || i === 4)) continue; img.px(x + i, y, IR[y === hy ? (i > 2 ? 5 : 4) : i === 4 ? 4 : i === 0 ? 1 : 3]); }   // the flat iron: its return lit along the beam's top, down its face, narrowing into the canon's eye
-    for (const by of [hy + 3, hy + 9]) { img.px(x + 2, by, IR[5]); img.px(x + 3, by, IR[4]); img.px(x + 2, by + 1, IR[2]); img.px(x + 3, by + 1, IR[1]); } }   // two bolt heads each
+  }
   for (let y = hy + 13; y < hy + 17; y++) { img.px(cx, y, IR[3]); img.px(cx - 1, y, IR[2]); }   // the middle canon's bolt, up through the beam
-  for (const dx of [-9, 0, 9]) for (let j = 0; j < 7; j++) for (let i = -3; i <= 3; i++) {   // three canons: loops of bronze, each with its dark eye, the iron through it
-    const ring = Math.abs(Math.hypot(i * 0.9, (j - 3) * 0.75) - 2.2) < 0.75, eye = Math.hypot(i * 0.9, (j - 3) * 0.75) < 1.5;
-    if (eye) { if (img.get(cx + dx + i, hy + 14 + j) === IR[3] || img.get(cx + dx + i, hy + 14 + j) === IR[2]) continue; img.px(cx + dx + i, hy + 14 + j, DP[1]); }
-    else if (ring) img.px(cx + dx + i, hy + 14 + j, BZ[i > 0 || j < 2 ? 4 : i === 0 ? 3 : 2]); }
+  const CANON = ['.###.', '#...#', '#...#', '#...#', '.#.#.', '.###.'];                      // a canon: a loop round-topped, its eye, its foot on the crown
+  for (const dx of [-9, 0, 9]) CANON.forEach((row, j) => { for (let i = 0; i < 5; i++) { const X = cx + dx - 2 + i, Y = hy + 14 + j, c = img.get(X, Y);
+    if (row[i] === '#') img.px(X, Y, BZ[j === 0 ? (i > 2 ? 4 : 3) : i === 4 ? 4 : i === 0 ? 2 : 3]);
+    else if (j > 0 && j < 4 && i > 0 && i < 4 && c !== IR[3] && c !== IR[2] && c !== IR[1]) img.px(X, Y, DP[1]); } });   // the eye dark, or the iron through it
   // the Duke's chain: two lengths crossed over the bell's front and drawn down to rings in the dais, locked where they cross
   const helix = (s) => { const pts = []; for (let a = -96; a <= 96; a += 3) { const ph = (s * a * Math.PI) / 180, t = lerp(0.15, 0.86, (a + 96) / 192), [x, y] = B.at(t, ph); if (Math.cos(ph) > -0.1) pts.push([x + Math.sin(ph) * 1.5, y]); } return pts; };
   const chainA = helix(1), chainB = helix(-1), legA = [chainA[chainA.length - 1], [cx + 56, 262]], legB = [chainB[chainB.length - 1], [cx - 56, 262]];
@@ -449,18 +470,14 @@ function shrine(img) {
     if (n < 2) for (let x = cx - [140, 118][n]; x < cx + [140, 118][n]; x++) img.px(x, y - 1, MB[0]); }); }   // the step above throws its shadow on this one's top
   for (const s of [-1, 1]) { const x = cx + s * 56; img.rect(x - 4, 264, 9, 2, IR[2]); img.rect(x - 4, 264, 9, 1, IR[3]);
     for (let a = 0; a < 20; a++) { const th = a / 20 * Math.PI * 2, px = Math.round(x + Math.cos(th) * 2.6), py = Math.round(260.5 + Math.sin(th) * 3); img.px(px, py, IR[Math.cos(th) > 0.3 || Math.sin(th) < -0.5 ? 4 : 2]); } }
-  // ---------------------------------------------------------------- the outcrop bursting through the alfiz's west side, 110-160 px over the floor
-  heave(img, [cx - AX, 112, 12, 16], -2, -3); heave(img, [cx - AX, 176, 12, 14], -2, 2); heave(img, [cx - AX + 12, 118, 16, 10], 1, -2);
-  breach(img, [[15, 152], [19, 138], [27, 128], [38, 124], [48, 128], [56, 138], [58, 152], [53, 167], [42, 177], [27, 178], [18, 170]], [
-    [[[18, 154], [22, 141], [30, 132], [34, 140], [26, 150]], 3],              // a plane looking up and west
-    [[[30, 132], [41, 128], [51, 135], [43, 144], [34, 140]], 4],              // the top, under the moon
-    [[[26, 150], [34, 140], [43, 144], [41, 160], [28, 163]], 2],              // the face
-    [[[43, 144], [51, 135], [55, 150], [49, 164], [41, 160]], 3],              // the east side, catching the moon
-    [[[18, 154], [26, 150], [28, 163], [41, 160], [49, 164], [39, 172], [27, 172], [20, 166]], 1]],   // the underside, in shade
-    { fissures: [[[27, 151], [40, 160]], [[44, 145], [48, 163]]] });
-  spray(img, 32, 143, [[-2.3, 30, 8, 1], [-1.92, 38, 10, 0], [-1.5, 30, 8, 1], [-2.75, 24, 6, 0], [-1.12, 22, 6, 1]]);
-  spray(img, 47, 146, [[-0.95, 20, 7, 0], [-0.55, 15, 5, 1], [-1.35, 15, 5, 0]]);
-  spray(img, 22, 160, [[-2.75, 14, 5, 1], [2.85, 11, 4, 0]]);
+  // ---------------------------------------------------------------- the outcrop breaking through the upper west spandrel, ~170-215 px over the floor
+  outcrop(img, wall, { cx: 58, cy: 96, R: 21, rock: 8, seed: 4, keep: (x, y) => outer(x, y) <= 0 && x >= cx - AIN && y > 57,
+    planes: [[[[-9, 2], [-6, -5], [0, -8], [4, -4], [-1, 1]], 3], [[[0, -8], [7, -6], [9, 0], [4, -4]], 4], [[[-9, 2], [-1, 1], [4, -4], [9, 0], [6, 6], [-4, 7]], 2]],
+    cracks: [[[44, 104, 0], [45, 104, 0], [46, 104, 0], [47, 104, 0], [47, 105, 1], [47, 106, 1], [47, 107, 1], [47, 108, 1], [48, 108, 0], [49, 108, 0], [50, 108, 0]],
+             [[67, 86, 0], [68, 86, 0], [69, 86, 0], [70, 86, 0], [70, 85, 1], [70, 84, 1], [70, 83, 1], [71, 83, 0], [72, 83, 0], [73, 83, 0], [74, 83, 0]],
+             [[54, 78, 1], [54, 79, 1], [54, 80, 1], [53, 80, 0], [52, 80, 0], [51, 80, 0], [51, 81, 1], [51, 82, 1], [51, 83, 1]]],
+    shove: [64, 99, 10, 7], chips: [[69, 113], [72, 109], [64, 118]],
+    main: [-2.62, 40, 9, 1], mainAt: [-2, -1], stubs: [[5, -3, -1.2, 11, 6, 0], [7, 3, -0.3, 8, 5, 1], [-6, 4, -2.95, 8, 5, 0]] });
   // ---------------------------------------------------------------- 6. age: cracks stepped down the joints from the breach and from the cornice
   crackJ(img, field, cx - 108, field.findIndex((C) => C.y + C.h > ring.yI + 2), 5, { x0: cx - AIN + 2, x1: cx - 95, keep: (x, y) => y > ring.yI && x > cx - AIN && x < cx - 93 && y < base });   // from under the breach down the west field's joints
   { const jx = cx + 100, path = []; for (let y = 31; y < 62; y++) path.push([jx, y, 1]); for (let x = jx; x < jx + 7; x++) path.push([x, 62, 0]); for (let y = 63; y < 72; y++) path.push([jx + 7, y, 1]);
@@ -473,6 +490,7 @@ function shrine(img) {
     eyes.forEach(([x, y], k) => { if (k % 2 === 0) nail(im, x - 1, Math.round(y) - 1, k % 4 ? 1 : 0); });
     mark(im, cx, ring.top + 8, 'seal', { glow: 2, r: 4 });                                     // the keystone's ward
     const [lx, ly] = B.at(0.5, 0); padlock(im, Math.round(lx), Math.round(ly) + 3);             // the lock where the two lengths cross
+    for (const s of [-1, 1]) for (const by of [hy + 3, hy + 9]) { const x = cx + s * 9; im.px(x, by, IR[4]); im.px(x + 1, by, IR[5]); im.px(x, by + 1, IR[2]); im.px(x + 1, by + 1, IR[3]); im.px(x, by + 2, IR[0]); }   // the straps' bolts: 2 x 2 heads, each with its shadow under it
   });
 }
 
@@ -537,7 +555,8 @@ function stoneBay(img) {
   const A = { cx, cy: 100, r: 50, drop: 20, depth: 12, n: 15, bead: 2 };
   const open = (x, y) => hsIn(x, y, A.cx, A.cy, A.r, A.drop);
   const back = nicheBack(img, open, cx - 52, 48, 104, 288 - 48, { seed: 51 });
-  const ring = horseshoe(img, { ...A, b: 2, d: 2, seed: 17, foot: 288 });
+  const ring = horseshoe(img, { ...A, b: 2, d: 2, seed: 17, foot: 288 }), jamb = new Img(160, 288); horseshoe(jamb, { ...A, b: 2, d: 2, seed: 17, foot: 288 });
+  for (const s of [-1, 1]) moulding(img, cx + s * 54, A.cy + A.drop - 4, [[9, 2, 'f'], [8, 2, 'r'], [7, 1, 'h']], MB, 1);   // the imposts, whole: the arch rests on them, not on the rock
   // the obelisk: a tapering shaft of ward-stone a step or two under the wall's own, its east face catching the moon, a
   // pyramidion capped in dull brass, two brass bands with the rain run down from them, a chip or two off its arrises, on
   // a stepped plinth; its shadow thrown down and west on the niche. The live mark on it carries it, not its stone
@@ -557,23 +576,17 @@ function stoneBay(img) {
   for (const [x, y] of [[cx + 8, top + 40], [cx - 11, pb - 50], [cx + 10, pb - 12]]) { img.px(x, y, MB[0]); img.px(x + 1, y, MB[0]); img.px(x, y + 1, MB[0]); img.px(x + 1, y + 1, MB[2]); }   // chips off its arrises
   { let y = floor; [[22, 7], [17, 7]].forEach(([hw, h]) => { y -= h; for (let j = 0; j < h; j++) for (let x = cx - hw; x < cx + hw; x++) img.px(x, y + j, ix(MB, j === h - 1 || x === cx - hw ? 0 : x >= cx + hw - 2 ? 2 : 1)); }); }
   const ly = 64; lamp(img, cx, ly);
-  // the outcrop bursting out of the west jamb, 110-160 px over the floor: the jamb's blocks shoved aside, the rock cleft
-  // in a few planes, prisms breaking out of it into the room's wall and the niche
-  heave(img, [cx - 61, 88, 15, 12], -2, -2); heave(img, [cx - 61, 142, 15, 12], -2, 2);
-  breach(img, [[11, 122], [15, 109], [24, 100], [35, 98], [44, 104], [48, 116], [46, 130], [37, 140], [24, 141], [15, 134]], [
-    [[[14, 123], [18, 112], [26, 104], [29, 112], [21, 120]], 3],
-    [[[26, 104], [36, 101], [43, 107], [36, 115], [29, 112]], 4],
-    [[[21, 120], [29, 112], [36, 115], [34, 128], [23, 131]], 2],
-    [[[36, 115], [43, 107], [46, 119], [41, 131], [34, 128]], 3],
-    [[[14, 123], [21, 120], [23, 131], [34, 128], [41, 131], [33, 137], [22, 137], [16, 132]], 1]],
-    { fissures: [[[22, 121], [33, 129]]] });
-  spray(img, 27, 114, [[-2.25, 24, 7, 1], [-1.85, 32, 9, 0], [-2.75, 18, 5, 1], [-1.4, 22, 6, 1]]);
-  spray(img, 40, 116, [[-0.8, 17, 6, 0], [-0.4, 12, 4, 1]]);
+  // the outcrop breaking out of the west jamb under its impost (whole: the arch does not rest on the rock)
+  outcrop(img, jamb, { cx: 26, cy: 138, R: 14, rock: 6, seed: 9, keep: (x, y) => y > A.cy + A.drop + 4 && x >= 3,
+    planes: [[[[-7, 1], [-4, -5], [1, -6], [2, -2], [-2, 2]], 3], [[[1, -6], [6, -4], [7, 1], [2, -2]], 4], [[[-7, 1], [-2, 2], [2, -2], [7, 1], [4, 5], [-4, 5]], 2]],
+    cracks: [[[17, 146, 0], [18, 146, 0], [19, 146, 0], [19, 147, 1], [19, 148, 1], [19, 149, 1], [20, 149, 0], [21, 149, 0]], [[33, 130, 1], [33, 129, 1], [34, 129, 0], [35, 129, 0], [36, 129, 0]]],
+    shove: [30, 141, 6, 6], chips: [[22, 126]],
+    main: [-2.55, 26, 8, 1], mainAt: [-1, -2], stubs: [[4, -2, -1.15, 9, 5, 0], [-5, 3, -2.9, 7, 4, 1]] });
   done(img, 'magesrise bayB', (im) => {
     // three marks of the obelisk's own, of uneven size and spacing: a spent bar, a twin rubbed nearly away, a live seal in a cut ring
     mark(im, cx - 1, top + 17, 'bar', { glow: 0, len: 6 });
     mark(im, cx - 1, top + 44, 'twin', { glow: 1, worn: 0.4 });
-    mark(im, cx - 1, top + 82, 'ring', { glow: 2, r: 6.5 }); mark(im, cx - 1, top + 82, 'seal', { glow: 2, r: 3.2 });
+    mark(im, cx - 1, top + 82, 'rimmed', { glow: 2, r: 6 });
     mark(im, cx, ring.top + 8, 'seal', { glow: 1, r: 3.6 });                                    // the keystone's ward
     stars(im, [[cx + 31, 128], [cx + 36, 136], [cx + 30, 142], [cx + 35, 147]], [[0, 1], [1, 2], [2, 3]], { big: 1 });
     stars(im, [[cx - 36, 188], [cx - 30, 194], [cx - 37, 200]], [[0, 1], [1, 2]], { big: 0, live: false });
@@ -597,6 +610,9 @@ function pier(img) {
   for (const y of [24, 38, 52]) { const rho = hb * (y + 0.5 - yA) / (yB - yA); for (const s of [-1, 1]) { const x = Math.round(cx + s * rho) + (s > 0 ? 0 : -1); img.px(x, y, ix(MB, s > 0 ? 3 : 1)); img.px(x + s, y, ix(MB, s > 0 ? 2 : 0)); img.px(x, y + 1, ix(MB, s > 0 ? 2 : 0)); } }   // crockets, a small curled leaf of stone on each arris
   for (let j = 0; j < 5; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j - 2) <= 3) img.px(cx + i, yA - 4 + j, ix(MB, i + (2 - j) > 1 ? 3 : i > 0 ? 2 : 1));   // the knop
   // its moulded foot on the capital
+  for (let y = 56; y < 66; y++) for (let x = cx - 13; x < cx + 13; x++) { const j = y - 56, i = x - (cx - 13); if (j < 3 && i % 6 >= 4) continue;   // the notched ward-ring of the Rise's towers, at its foot
+    const q = (x - cx + 0.5) / 13; let t = q > 0.72 ? 1 : q > 0.2 ? 3 : q > -0.4 ? 2 : 1; if (j === 0 || (j === 3 && i % 6 >= 4)) t += 1; if (j === 9) t -= 1;
+    img.px(x, y, j === 7 || j === 8 ? BZ[q > 0.2 ? (j === 7 ? 4 : 3) : 2] : ix(MB, t)); }
   moulding(img, cx, 66, [[11, 2, 'r'], [13, 2, 'c'], [14, 4, 'f']], MB, 1);
   // the capital: an abacus, a block cut back to the round, a band of guilloche
   moulding(img, cx, 74, [[19, 3, 'f'], [17, 2, 'h']], MB, 1);
