@@ -116,7 +116,7 @@ const patterns={
  observatory:['Celestial veil','Retrograde','Syzygy','air','raise',violet,
   a=>{a.aim(-.15,4,0,'return');a.aim(.3,3.5,7,'return')},
   a=>{a.drop(0,0,3.7,'stop');a.side(-1,33,4,16);a.side(1,33,4,16)}],
- oubliette:['Cage lock','Manacle','Prison bars','front','wind',fire,
+ oubliette:['Cage lock','Manacle','Prison bars','front',null,fire,
   a=>a.line(30,4.4,0,'return'),
   a=>{for(let s of [-1,1])a.rise(55*s,0,3.6,'stop');a.drop(0,24,4.5)}],
  // The Forge Tyrant braces behind the haft (hurt: no tell or opening of his uses it; belchWind, the old pose, is the

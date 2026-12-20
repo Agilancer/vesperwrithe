@@ -12,6 +12,7 @@
 // At half his life he smashes the lantern on the flags: the oil burns where it splashed (light, and fire to keep out
 // of), his gut grate glows white, he is quicker, the flail is the bare hook on its chain, and he learns the Furnace:
 // he throws the grate open and belches fire low along the flags (jump it, or be above it on a shelf).
+import { lean } from './openings.js';
 const TT = 16, ZB = { x: 0, y: 0, face: 1 };
 const zap = (F, x, y, w, h, dmg, fromX) => { ZB.x = fromX; return F.strike(ZB, [x - fromX, y, w, h], dmg); };
 const dirIndex = (vx, vy, n) => ((Math.round((Math.atan2(vy, vx) / (Math.PI * 2)) * n) % n) + n) % n;
@@ -27,10 +28,10 @@ export function layout(W, F0) {
   return o;
 }
 
-export default {
+export default lean({
   area: 'oubliette', id: 'oubliette', name: 'The Gaoler',
-  hp: 210, atk: 15, def: 3, xp: 440, gold: [300, 480], w: 30, h: 128, armour: true, touch: 0.4,
-  weak: ['holy', 'lance'], resist: ['fire'], immune: [],
+  hp: 480, atk: 9, def: 3, xp: 440, gold: [300, 480], w: 30, h: 128, armour: true, touch: 0,
+  weak: ['holy', 'stab'], resist: ['fire'], immune: [],
 
   arena(r, A) {
     const F0 = A.floor, W = A.W, L = layout(W, F0);
@@ -55,7 +56,7 @@ export default {
     tickWorld(e, F);
     const d = Math.abs(F.dx(e));
     switch (e.st) {
-      case 'wait': go('stalk'); F.sfx('groan'); e.dur = 40; break;
+      case 'wait': go('stalk'); F.sfx('groan'); e.dur = 22; break;
       case 'stalk': {   // he lumbers at Straker; at the right distance he picks a blow
         F.face(e);
         if (d > 120 && !F.wallAt(e.x + e.face * 34, e.y, 30, 60)) { F.anim(e, 'walk'); e.x += e.face * 0.75 * sp; } else F.anim(e, 'idle');
@@ -111,7 +112,7 @@ export default {
     lights(e, F);
     if (tm > 175) { e.glows = null; F.gone(e); }
   },
-};
+}, { atk: (e) => e.st === 'flail' || e.st === 'hook' || e.st === 'cages' || e.st === 'vent' || e.st === 'smash', hug: 0.12, hugN: 110, dmg: 0.13 });
 
 // ---------------------------------------------------------------- pieces
 const anchor = (e, F, k, d) => { const an = F.an(e), i = F.frame(e), h = an && an[k] ? an[k][i] : d; return [e.x + e.face * h[0], e.y + h[1]]; };
@@ -180,7 +181,7 @@ function flail(e, F, tm, go, sp, quick) {
   }
   if (t < 30) return;   // it lies on the flags a moment: his back is open
   if (t < 44) { F.anim(e, 'haul'); const h = hand(e, F); L.x += (h[0] - L.x) * 0.15; L.y += (h[1] + CL - L.y) * 0.15; return; }
-  L.held = false; F.anim(e, 'idle'); go('stalk'); e.dur = 50;
+  L.held = false; F.anim(e, 'idle'); go('stalk'); e.dur = 26;
 }
 
 // ---------------------------------------------------------------- the Hook: drawn back, thrown at his chest, reeled in (dragging him if it bit)
@@ -198,7 +199,7 @@ function hook(e, F, tm, go, sp) {
   // did it bite? (it ended on him, and he has only just been hurt)
   if (e.hk && e.hk.dead) { e.hk = null; if (e.hkBit && Math.abs(F.dx(e)) < 420) { e.pull = 30; F.sfx('squelch'); e.caught = true; } }
   if (tm < wind + 70 && !e.hk) { F.anim(e, 'haul'); if (e.caught && e.pull <= 0) { e.caught = false; go('flail'); e.tm = 0; e.quick = true; return; } }
-  if (tm >= wind + 70 || (!e.hk && !e.caught && tm > wind + 40)) { F.anim(e, 'idle'); go('stalk'); e.dur = 40; }
+  if (tm >= wind + 70 || (!e.hk && !e.caught && tm > wind + 40)) { F.anim(e, 'idle'); go('stalk'); e.dur = 22; }
 }
 
 // ---------------------------------------------------------------- the Cages: chains yanked in the dark, marks on the flags, the cages come down
@@ -209,7 +210,7 @@ function cages(e, F, tm, go, sp) {
     const xs = []; for (let i = 0; i < n; i++) xs.push(F.clamp(p.x + (i - (n - 1) / 2) * 78 + F.rnd(-12, 12), 80, F.G.rw - 80));
     for (const x of xs) { const g = groundAt(F, x, p.y - 80); if (g !== null) { e.marks.push({ x, y: g, t: 0, life: 60 }); e.cages.push({ x, y: 86, y0: 32, vy: 0, t: -56, life: 380 }); } } }
   if (tm === 40) F.sfx('door');
-  if (tm > 100) { F.anim(e, 'idle'); go('stalk'); e.dur = 50; }
+  if (tm > 100) { F.anim(e, 'idle'); go('stalk'); e.dur = 26; }
 }
 
 // ---------------------------------------------------------------- the Furnace (second phase): the grate thrown open, fire along the flags
@@ -224,7 +225,7 @@ function vent(e, F, tm, go, sp) {
       F.shoot(e, { x: b[0] + e.face * 6, y: Math.min(b[1], g - 12), vx: e.face * v, vy: 0.4, g: 0.16, r: 7, dmg: Math.ceil(st.atk * 0.8), life: 56, ghost: true, glow: 26, frames: ['puff0_0', 'puff1_0', 'puff2_0', 'puff2_1', 'puff1_1'], dur: 10,
         think: (s, F) => { if (F.solid(s.x + s.vx, s.y - 10)) { s.dead = true; return; } const f = F.floorAt(s.x, s.y - 12, s.y + 12, false); if (f !== null && s.y >= f - 9) { s.y = f - 9; s.vy = 0; s.g = 0; } } }); if (k === 0) F.sfx('swing'); }
     return; }
-  if (t > 80) { F.anim(e, 'idle'); go('stalk'); e.dur = 50; }
+  if (t > 80) { F.anim(e, 'idle'); go('stalk'); e.dur = 26; }
 }
 
 // ---------------------------------------------------------------- half his life: the lantern smashed on the flags, the oil alight
