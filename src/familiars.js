@@ -270,8 +270,8 @@ export function updateFam() {
   const lv = m.lv, kit = movesAt(m.kit, lv), rest = famRest(m.F.cd || 400, lv);
   if (m.mv) { const v = m.mv; v.t++; const done = (m.blade ? BLADE : BEAST)[v.name].tick(m, v); if (done) { m.mv = null; m.cd = rest; } }
   else if (m.cd <= 0 && kit.length) {
-    const aid = m.F.kind === 'aid', z = nearestFoe(m.x, m.y + (m.ground ? -12 : 20), m.ground ? 120 : 170);
-    if (aid || (z && Math.abs(z.y - p.y) < 120)) {
+    const aid = m.F.kind === 'aid', z0 = nearestFoe(m.x, m.y + (m.ground ? -12 : 20), m.ground ? 120 : 170), z = z0 && Math.abs(z0.y - p.y) < 120 ? z0 : null;   // never a foe on a ledge far over or under him
+    if (aid || z) {
       let pick = kit.filter((k) => k !== m.last); if (!pick.length) pick = kit;
       const w = pick.map((k) => want(m, k, z)), sum = w.reduce((a, b) => a + b, 0);
       if (sum > 0) { let r = Math.random() * sum, i = 0; while (i < w.length - 1 && (r -= w[i]) > 0) i++; const name = pick[i], table = m.blade ? BLADE : BEAST; if (table[name]) { m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; } else m.cd = 20; }

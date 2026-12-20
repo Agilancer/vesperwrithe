@@ -401,13 +401,13 @@ export function smite(z, dmg, fromX, y, o = {}) {
     hitFoe(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', ...A, projectile: o.kind === 'ball' }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 }, bossDown);
     if (z.dead || z.dying) { if (o.onKill) o.onKill(z); return true; }
     if (o.slow) z.slow = Math.max(z.slow || 0, z.boss ? Math.min(24, o.slow) : o.slow); if (o.stun && !z.boss) z.stun = Math.max(z.stun || 0, o.stun); if (o.push && !z.boss) z.vx = Math.sign(z.x - fromX || 1) * o.push;
-    if (o.aff) afflict(z, o.aff, dmg, { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo, share: dmg / Math.max(1, atkPower()) });
+    if (o.aff) afflict(z, o.aff, dmg, { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo, hand: o.hand, share: dmg / Math.max(1, atkPower()) });
     return true;
   }
   hitZombie(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', id: null, ...A }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 });
   if (z.dead || z.state === 'death') { if (o.onKill) o.onKill(z); return true; }
   if (o.slow) z.slow = Math.max(z.slow || 0, o.slow); if (o.stun) z.stun = Math.max(z.stun || 0, o.stun); if (o.push) z.vx = Math.sign(z.x - fromX || 1) * o.push;
-  if (o.aff) afflict(z, o.aff, dmg, { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo, share: dmg / Math.max(1, atkPower()) });
+  if (o.aff) afflict(z, o.aff, dmg, { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo, hand: o.hand, share: dmg / Math.max(1, atkPower()) });
   return true;
 }
 function hitZombie(z, a, p) {

@@ -32,7 +32,8 @@ Twelve, each with its own ramp, glow, mote shape and effect: `burn` (flames lick
 two foes near), `radiance` (a delayed smite, twice as hard on the dead), `curse` (takes a quarter more), `bleed` (builds,
 then bursts for a share of its life), `gust` (blows it back), `quake` (may stun, shakes the ground), `poison` (stacks up
 to five), `acid` (eats its armour and ticks), `stone` (builds to petrify: grey, held, takes a quarter more), `void`
-(his own blows siphon 1 to 3 mana, once a second a foe). Motes are shapes of 3 to 6 pixels, never one. A blow carries its weapon's affliction
+(his own blows, and his weapon itself thrown or shot, siphon 1 to 3 mana, once a second a foe). A burn, venom or acid keeps
+the strongest bite laid on it while it is fed. Motes are shapes of 3 to 6 pixels, never one. A blow carries its weapon's affliction
 by itself (`smite(..., { aff })` in `src/enemies.js`). A gauge (chill, blood, grey) fills by the blow's weight against his
 attack, not by the count of blows; a tick, an echo or a pool keeps an affliction alive but builds no gauge, leaps no arc and
 siphons nothing. A lord is never frozen, petrified, stunned or pushed by them; a
@@ -44,14 +45,17 @@ UP + STRIKE spends mana on the weapon's art (19: wave, hurl, flurry, blink, pill
 drill, vortex, bloom, souls, muster, volley, split, iai, whirl). The kind decides the pool (`TECH_POOL`), the affliction
 can steer it (`AFF_TECH`). The book says which art a weapon has and its cost. The art is asked for on the press (on
 touch the stick must be pushed near straight up), kept with a buffered swing, and paid for on the blow's frame: a swing a
-hit breaks costs nothing. The arts that run on the floor are not asked for in the air. One Mourning Choir at a time.
+hit breaks costs nothing. The arts that run on the floor are not asked for in the air, and one he leaves the floor during does not go out
+(nor cost anything). One Mourning Choir at a time. With two weapons (`equip`, `equip2`) UP with either strike asks for
+the art of the weapon pressed.
 
 ## Familiars (`src/famkin.js` data, `src/familiars.js` runtime, `FAMILIARS` in `src/gear.js`)
 
 41 in all. Each grows from level 1 to 50 on its own hits and kills (`save.famXp`; `famLevel`, `famPow` +3.5% a level,
 `famRest` a shorter rest) and learns its moves at levels 1, 1, 6, 14 and 24 (`UNLOCK`). The book shows its level, power,
 the moves it knows and the next one. It chooses a move by the moment (`want()` in `src/familiars.js`): the guard ring
-when they crowd him, the rend down a line of them, falls only on foes standing on the floor, mending only when he is hurt.
+when they crowd him, the rend down a line of them, falls only on foes standing on the floor, mending only when he is hurt, never a foe
+on a ledge far over or under him.
 A cry stuns briefly within 120 px, and a foe it stunned is deaf to it for four seconds.
 
 - **The creatures** (the 23 old familiars, `KITS`): each has 3 to 5 moves of its own: dive, swoop, peck, cry (stuns, a

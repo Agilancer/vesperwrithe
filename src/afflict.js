@@ -109,12 +109,14 @@ function drawHazard(ctx, h, cx, cy) {
 const LORD = (e) => !!e.boss;
 // pow: the damage of the blow that carried it; o.heavy: a heavy blow builds harder; o.from: where it came from (x);
 // o.share: the blow against his own attack (a gauge fills by the weight of the blow, not the count of them); o.light: a tick,
-// an echo or a pool's bite: it keeps an affliction alive but builds no gauge, leaps no arc and siphons nothing; o.hand: his own blow
+// an echo or a pool's bite: it keeps an affliction alive but builds no gauge, leaps no arc and siphons nothing; o.hand: his own blow, or
+// his weapon itself thrown or shot (only these drink for void). A burn, a venom or an acid already on a foe keeps the
+// strongest bite laid on it while it is fed: a weak tick after a big blow never lowers it.
 export function afflict(e, aff, pow, o = {}) {
   if (!aff || !alive(e)) return;
   const a = AF(e), b = boxOf(e), mx = b[0] + b[2] / 2, my = b[1] + b[3] / 2, p = Math.max(1, pow), k = o.light ? 0 : (o.heavy ? 1.5 : 1) * clamp(o.share ?? 1, 0.15, 1.2);
   switch (aff) {
-    case 'burn': a.burn = { t: 150, dmg: Math.max(1, Math.round(p * 0.12)), n: (a.burn && a.burn.n) || 0 }; burst('burn', mx, my, 5, 6); break;
+    case 'burn': a.burn = { t: 150, dmg: Math.max(1, Math.round(p * 0.12), (a.burn && a.burn.dmg) || 0), n: (a.burn && a.burn.n) || 0 }; burst('burn', mx, my, 5, 6); break;
     case 'frost':
       if (a.frozen) break; a.chill = Math.min(LORD(e) ? 99 : 100, (a.chill || 0) + 34 * k); e.slow = Math.max(e.slow || 0, LORD(e) ? 24 : 50); burst('frost', mx, my, 4, 8);
       if (a.chill >= 100) { a.frozen = 130; a.chill = 0; e.vx = 0; sfx('clang'); burst('frost', mx, my, 10, 12); }
@@ -134,8 +136,8 @@ export function afflict(e, aff, pow, o = {}) {
       break;
     case 'gust': if (!LORD(e)) e.vx = Math.sign(e.x - (o.from ?? G.player.x) || 1) * 4.2; for (let i = 0; i < 6; i++) mote(mx + rnd(-6, 6), my + rnd(-10, 10), 'gust', { sh: 'wisp', vx: Math.sign(e.x - (o.from ?? G.player.x) || 1) * rnd(1.2, 2.6), vy: rnd(-0.6, 0.2), life: irnd(10, 16), drag: 0.9 }); break;
     case 'quake': if (!LORD(e) && Math.random() < 0.35 * k) e.stun = Math.max(e.stun || 0, 22); burst('quake', mx, e.y - 2, 6, 6); G.shake = Math.max(G.shake, 2); spawnFx('dust', e.x, e.y, { front: false }); break;
-    case 'poison': a.poison = { t: 300, n: Math.min(5, ((a.poison && a.poison.n) || 0) + (o.light ? 0 : 1)) || 1, dmg: Math.max(1, Math.round(p * 0.05)), next: (a.poison && a.poison.next) || 30 }; burst('poison', mx, my, 4, 6); break;
-    case 'acid': a.acid = { t: 240, dmg: Math.max(1, Math.round(p * 0.06)), next: (a.acid && a.acid.next) || 24 }; burst('acid', mx, b[1] + 6, 5, 6); break;
+    case 'poison': a.poison = { t: 300, n: Math.min(5, ((a.poison && a.poison.n) || 0) + (o.light ? 0 : 1)) || 1, dmg: Math.max(1, Math.round(p * 0.05), (a.poison && a.poison.dmg) || 0), next: (a.poison && a.poison.next) || 30 }; burst('poison', mx, my, 4, 6); break;
+    case 'acid': a.acid = { t: 240, dmg: Math.max(1, Math.round(p * 0.06), (a.acid && a.acid.dmg) || 0), next: (a.acid && a.acid.next) || 24 }; burst('acid', mx, b[1] + 6, 5, 6); break;
     case 'stone':
       if (a.stoned) break; a.grey = Math.min(LORD(e) ? 99 : 100, (a.grey || 0) + 26 * k); e.slow = Math.max(e.slow || 0, LORD(e) ? 24 : 60); burst('stone', mx, my, 3, 8);
       if (a.grey >= 100) { a.stoned = 170; a.grey = 0; e.vx = 0; sfx('thud'); burst('stone', mx, my, 10, 12); }

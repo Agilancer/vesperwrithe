@@ -116,6 +116,7 @@ export function wantsTech(p, up, id = G.save.equip) {
 // on the frame the blow lands
 export function loosenTech(p, a, atk) {
   const w = WEAPONS[a.id], t = TECHS[a.tech]; if (!w || !t || G.save.mp < t.mp) return;
+  if (GROUND_ARTS.has(a.tech) && !p.onGround) return;   // a floor art he left the floor during: it does not go out, and costs nothing
   G.save.mp -= t.mp; number(p.x, p.y - 74, t.name, RAMP(w.aff)[4]); sfx('level');
   const aff = w.aff || (w.el ? null : null), f = p.face, dmg = Math.max(1, Math.round(atk * t.k)), y = p.y - (a.stance === 'crouch' ? 24 : 34), base = { aff, dmg, hits: new Set(), t: 0 };
   const onKill = (z) => killed(z, w, p);
