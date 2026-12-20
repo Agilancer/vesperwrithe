@@ -88,6 +88,44 @@ for(const area of roster){
     assert.equal(s.wakePoints.length,12);
   }
 }
+// Keep the visible ladle, wax layer and combat clock in sync when the
+// windups are resampled. Exercise the real boss logic in both directions.
+const chandler=art.boss_cinder.kinds.cinder;
+for(const move of ['smash','fling']) {
+  const clip=chandler[move];
+  assert.deepEqual(clip.dur,chandler['wax_'+move].dur);
+  for(const face of [-1,1]) for(const ph of [1,2]) {
+    const {e,F}=setup('cinder',face);
+    const sounds=[];
+    Object.assign(F,{G:{rw:1280},anim(){},an:()=>clip,done:()=>false,shake(){},
+      sfx:name=>sounds.push([name,e.at]),strike:()=>true,
+      clamp:(n,min,max)=>Math.max(min,Math.min(n,max)),
+      frame(){
+        let t=e.at;
+        return clip.dur.findIndex(d=>(t-=d)<0);
+      },
+    });
+    BOSSES.cinder.init(e,F);
+    Object.assign(e,{st:move,anim:move,face,ph});
+    for(e.at=0;e.at<38;e.at++){
+      BOSSES.cinder.think(e,F);
+      assert.equal(e.globs.length,0);
+    }
+    BOSSES.cinder.think(e,F);
+    const bowl=clip.bowl[F.frame()];
+    if(move==='smash'){
+      assert.deepEqual(sounds[0],['slam',38]);
+      assert.deepEqual(bowl,[240,-26]);
+      assert.equal(e.globs.length,4);
+    }else{
+      assert.deepEqual(sounds,[['vial',14],['swingHeavy',38]]);
+      assert.deepEqual(bowl,[220,-187]);
+      assert.equal(e.globs.length,ph===2?5:3);
+      for(const g of e.globs) assert.deepEqual([g.x,g.y],[e.x+face*bowl[0],e.y+bowl[1]]);
+    }
+  }
+}
+
 const bull=setup('barbican');
 bull.tick();assert(!bull.e.counterArt);
 assert.equal(names.size,62);

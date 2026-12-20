@@ -195,13 +195,6 @@ const wardrobe={
    let a=-2.9+j*.45;line(gold[2],12*cos(a),12*sin(a),19*cos(a),19*sin(a));jewel(19*cos(a),19*sin(a),2,ivory)
   }
  }},
- cinder:{at:(p,key,n)=>n.startsWith('wax')?null:p('skull'),paint({line,fold,jewel},t,c){
-  for(let j=0;j<3;j++){
-   const x=-17-j*10;line(ivory[2],x,-10,x-3,5,x-6,17+c*3+j*6);
-   jewel(x-6,17+c*3+j*6,3,red);
-   fold(j===1?red:gold,5,[[x,-12],[x+3,-22],[x-3-t*4,-29],[x+2-t*7,-41+j*4]])
-  }
- }},
  cloister:{at:at('guard'),paint({line,jewel,fold},t,c){
   fold(steel,4,[[0,0],[-7,9],[-9+6*t,17],[-15+10*t,29+c*3]],gold);
   for(let j of [-1,1])line(gold[3],0,-2,j*7,-5,j*10,-9);
