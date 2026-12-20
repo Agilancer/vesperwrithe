@@ -5,6 +5,30 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The Drowned Aqueduct, rebuilt by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+* **The plan** (`src/areas/aqueduct.js`, `planAqueduct`): in from the Laboratory's grate to the Header Tank (font), down
+  to the Distributing Basin (the hub: keepers' walk, terrace, cellar). West, the High Arcade (four screens, two tiers, the
+  bailiff's lamps) and the Overflow Shaft down to the Eel Weir, the Pump Cistern and the culvert; east, the Sluice
+  Gallery, the Lock, the Great Cistern (the set piece: the bridge, its fallen span's three stones, the barge) and the
+  Sluice Tower up to the Keeper's Stair and the lord. Loops round the hub, the arcade's grating into the shaft, the
+  cistern's east stair into the Lock (the way round before the Tidebreath).
+* **Tidebreath**: before it he keeps to the high road (deep water puts him back on his last stone); with it he takes
+  the low road: under the lock wall (the short way home from the tower), the swim under the cistern's bridge, the
+  drowned well and the culvert's drowned barrel (a loop: cistern, well, culvert, mill race), and down the drowned
+  stair to the Foundry. Chests at the bottom of the well and in the silt pay the swimmer.
+* **Scenarios** (three, none side by side): 2z snuff "The Bailiff's Lamps" (zone on the deck), 33 vigil "The Valves
+  Burst" (zone east of the race's grating), 37 ambush "The Cistern Stirs" (zone on the bridge). Every spawn within 24
+  tiles of its zone. A chest the room means him to see from afar takes `glint: true` (`src/enemies.js` sparks it).
+* **Fit table**: `commissions.aqueduct[8]` in `src/districts.js` keeps the landmark plate out of water, off drains and
+  stairs. `node tools/landmark_fit.mjs <district>` shows what each cell's pieces stand in and which modes stand clear;
+  `node tools/foe_spots.mjs <room> ...` lists every foe a room stands (fill and portent too) with the nearest way in.
+  Arrivals were measured by starting him in the next room, walking him through the real door (`tools/shot.mjs`
+  steps), standing 6 s and reading `G.save.hp` (set `G.save.scen[room] = 1` first to measure a won room).
+* **Left over**: 37's west flight reads as a ledge (the deck runs on under it to the 39 door), so the way up to 31
+  needs a jump at its foot; 31's east knot lands one blow at about 6 s on a door arrival; 2y's ledge at row 15 over
+  the basin; 2w (the vestibule) not hand-built; `tools/check_castle.mjs` skips the chest check in rooms with no N link
+  (it reads `r.kit` before the room is built; built first, only the old `cloister_d` chest at 3,24 fails).
+
 ### The deep dive, second batch · 20 December 2026 (branch `claude/tender-wozniak-ihg1oh`)
 
 The owner's three directives (world and levels, monster art, environment art) are being worked through by parallel
