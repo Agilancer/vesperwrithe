@@ -194,36 +194,57 @@ const SKULL = [[-5.4, -0.6], [-4.9, -3.4], [-2.6, -5.3], [0.8, -5.6], [3.6, -4.6
 const JAW = [[-2.4, 1.4], [-0.8, 2.5], [4.4, 2.6], [4.9, 4.0], [3.8, 5.2], [0.2, 4.9], [-1.9, 3.9]];
 const HINGE = [-1.8, 1.8];
 function chatter(p) {
-  const F = new Frame(40, 40, 20, 36), B = BO, tl = -(p.tilt || 0), lift = p.lift || 0, jaw = (p.jaw || 0) * 16;
-  const C0 = [0, -5.3 - lift], at = (q) => F.P(R2(add(C0, q), C0, tl)), jt = (q) => at(R2(q, HINGE, jaw));
+  const F = new Frame(40, 40, 20, 36), B = BO, jo = p.jaw || 0, jaw = jo * 16, fwd = p.fwd || 0;
+  let tl = -(p.tilt || 0), lift = p.lift || 0;
+  const ground = !lift;
+  if (ground && jo > 0.2) tl -= jo * 14;   // on the floor a gaping jaw tips the skull up about its chin
+  const geo = (tl, lift) => { const C0 = [fwd, -5.3 - lift], at = (q) => R2(add(C0, q), C0, tl); return { at, jt: (q) => at(R2(q, HINGE, jaw)) }; };
+  let g = geo(tl, lift);
+  if (ground) { let low = -1e9; for (const q of SKULL) low = Math.max(low, g.at(q)[1]); for (const q of JAW) low = Math.max(low, g.jt(q)[1]); lift += low + 0.1; g = geo(tl, lift); }   // its lowest point on the flags
+  const at = (q) => F.P(g.at(q)), jt = (q) => F.P(g.jt(q));
   const glow = SO[p.big ? 5 : 4], keep = (c) => c === glow || c === B[5] || c === B[1] || c === INK;
-  const pal = { k: INK, g: glow, t: B[5], n: B[1], m: FD.marrow[1] };
-  // the lower jaw first, under the vault: its body and chin, and its teeth along the top
+  const pal = { k: INK, g: glow, t: B[5], n: B[1] };
+  // the mouth's dark: a wedge from the hinge between the upper teeth and the jaw, laid first so the teeth go over it
+  if (jo > 0.2) F.part((L) => { L.poly([at(HINGE), at([4.8, 2.4]), at([4.8, 3.2]), jt([4.6, 3.0]), jt([4.4, 2.4])], INK); });
+  // the lower jaw, under the vault: its body and chin, and its teeth along the top
   F.part((L) => {
     const m = shape(L, JAW.map(jt));
     model(L, m, B, { depth: 0.6, lo: 2, hi: 4, gamma: 0.8, amb: 0.4, rim: 1, blur: 0 });
-    stamp(L, ['tntnt'], pal, jt([0.6, 3.3]), [0, 0], { only: (x, y) => m.a(x, y) });
+    stamp(L, ['tntnt'], pal, jt([0.6, 2.7]), [0, 0], { only: (x, y) => m.a(x, y) });
     despeckle(L, { keep });
   });
-  // the mouth's dark between the jaws when it gapes
-  if ((p.jaw || 0) > 0.3) F.part((L) => { const a = R0h(at([0.8, 3.0])), b = R0h(jt([4.2, 2.8])); for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) for (let y = a[1]; y <= b[1] + 1; y++) L.px(x, y, pal.m); }, {});
   // the vault, and what is set in it
   F.part((L) => {
     const m = shape(L, SKULL.map(at));
     const res = model(L, m, B, { depth: 0.9, lo: 2, hi: 5, gamma: 0.8, amb: 0.3, rim: 0, blur: 1 });
     const on = (x, y) => m.a(x, y);
-    // the sockets: the near one round and deep, the far one narrowed by the turn; a point of grave light low in each
-    stamp(L, ['.kk', 'kgk', 'kk.'], pal, at([1.7, -1.8]), [0, 0], { only: on });
-    stamp(L, ['kk', 'gk'], pal, at([-1.7, -1.4]), [0, 0], { only: on });
-    // the nasal hole between and below them, the cheekbone lit under the near socket
-    stamp(L, ['k', 'k'], pal, at([0.6, 0.4]), [0, 0], { only: on });
-    trace(L, [at([2.4, 1.0]), at([4.6, 0.7])], B[5], { only: (x, y) => on(x, y) && res.f.d(x, y) > 0.6 && L.get(x, y) !== INK });
+    // the sockets: turned three-quarters toward him, the near one (back from the face's edge) round and deep, the far
+    // one by the edge narrowed by the turn; a point of grave light low in each
+    stamp(L, ['.kk', 'kkk', 'kgk', '.k.'], pal, at([-2.0, -2.0]), [0, 0], { only: on });
+    stamp(L, ['kk', 'gk', 'k.'], pal, at([2.3, -1.8]), [0, 0], { only: on });
+    // the nasal hole between them toward the face's edge, the cheekbone lit under the far socket
+    stamp(L, ['k', 'k'], pal, at([1.2, 0.4]), [0, 0], { only: on });
+    trace(L, [at([2.6, 1.0]), at([4.6, 0.7])], B[5], { only: (x, y) => on(x, y) && res.f.d(x, y) > 0.6 && L.get(x, y) !== INK });
     // the upper teeth along the bottom of the face
     stamp(L, ['tntnt', 'nnnnn'], pal, at([0.4, 1.7]), [0, 0], { only: on });
     despeckle(L, { keep });
   });
-  done(F); if (p.cr) { cracks(F, ...at([0, -1]), 4, 6, B[0], 9); if (p.cr > 1) shatter(F, ...at([0, 0]), 4, p.cr * 2, p.cr * 2, 9); }
+  // the snap: the teeth's arc swept ahead of the face on the bite (light, so it carries no ink line)
+  if (p.snap) { const a = at([5.6, -1.6]), b = at([7.2, 1.0]), c = at([5.8, 3.4]); trace(F.img, [a, b, c], B[5]); trace(F.img, [[a[0] + 1, a[1]], [b[0] + 1, b[1]], [c[0] + 1, c[1]]], B[4]); }
+  done(F);
+  if (p.cr) { cracks(F, ...at([0, -1]), 4, 6, B[0], 9); if (p.cr > 1) shatterOnFloor(F, ...at([0, 0]), 4, p.cr * 2, p.cr * 2, 9); }
   return F;
+}
+// shatter() with the pieces coming to rest on the floor (the frame's floor row, F.oy): none sinks under it
+function shatterOnFloor(F, cx, cy, n, spread, drop, seed = 1) {
+  const src = F.img, out = new Img(src.w, src.h), a0 = hash(seed, 9) * 6.28, pieces = new Map();
+  for (let y = 0; y < src.h; y++) for (let x = 0; x < src.w; x++) { const c = src.d[y * src.w + x]; if (!(c >>> 24)) continue; const i = Math.floor(((((Math.atan2(y - cy, x - cx) - a0) / 6.283) % 1) + 1) % 1 * n); if (!pieces.has(i)) pieces.set(i, []); pieces.get(i).push([x, y, c]); }
+  for (const [i, px] of pieces) {
+    const am = a0 + ((i + 0.5) / n) * 6.283, k = 0.6 + hash(i, seed) * 0.8; let low = 0; for (const q of px) low = Math.max(low, q[1]);
+    const dx = Math.round(Math.cos(am) * spread * k), dy = Math.min(Math.round(Math.sin(am) * spread * k * 0.6 + drop * (0.6 + hash(i, seed + 3) * 0.8)), F.oy - low);
+    for (const [x, y, c] of px) out.px(x + dx, y + dy, c);
+  }
+  F.img = out; return F;
 }
 const R0h = (q) => [Math.round(q[0]), Math.round(q[1])];
 
@@ -428,8 +449,9 @@ const KINDS = {
     const A = {}; A.idle = { loop: true, frames: [kf(6, { jaw: 0 }), kf(3, { jaw: 0.6 }), kf(4, { jaw: 0 }), kf(3, { jaw: 0.8 })] };
     // a hop: down on its jaw, up nose first, through the air, down
     A.walk = { loop: true, frames: [kf(4, { tilt: -10, jaw: 0 }), kf(3, { tilt: 14, jaw: 0.4, lift: 3 }), kf(4, { tilt: 6, jaw: 0.8, lift: 6 }), kf(4, { tilt: -6, jaw: 0.3, lift: 3 })] };
-    // it rocks back gaping (the tell) and springs at your hand, jaw snapping shut
-    A.leap = { hit: [3, 4], box: [0, -22, 14, 18], frames: [kf(5, { tilt: 18, jaw: 1 }), kf(8, { tilt: 24, jaw: 1.2 }), kf(4, { tilt: -12, jaw: 0, lift: 2 }), kf(4, { tilt: 30, jaw: 1.4, lift: 8 }), kf(4, { tilt: 10, jaw: 0, lift: 10 }), kf(6, { tilt: -10, jaw: 0.2, lift: 4 }), kf(5, { tilt: 0 })] };
+    // it rocks back gaping (the tell) and springs at your hand, jaw snapping shut: on the two biting frames it is flung
+    // out ahead of its own spot, the face reaching the blow's box, and comes back to it as it lands
+    A.leap = { hit: [3, 4], box: [0, -22, 14, 18], frames: [kf(5, { tilt: 18, jaw: 1 }), kf(8, { tilt: 24, jaw: 1.2 }), kf(4, { tilt: -12, jaw: 0, lift: 2 }), kf(4, { tilt: 30, jaw: 1.4, lift: 8, fwd: 5 }), kf(4, { tilt: 10, jaw: 0, lift: 10, fwd: 5, snap: 1 }), kf(6, { tilt: -10, jaw: 0.2, lift: 4, fwd: 2 }), kf(5, { tilt: 0 })] };
     A.hurt = { frames: [kf(3, { tilt: 30, jaw: 1 }), kf(6, { tilt: -6 })] };
     // jump (the core's hops and drops): down on its jaw, up nose first gaping, nose down for the floor; land: a clack
     A.jump = { frames: [kf(6, { tilt: 20, jaw: 1 }), kf(6, { tilt: 26, jaw: 1.2, lift: 8 }), kf(6, { tilt: -12, jaw: 0.5, lift: 4 })] };
@@ -527,9 +549,9 @@ export function bake(only = null) {
   pack.fx('crown', [0, 1, 2, 3, 4, 5, 6, 7].map((i) => puff(26, (L, c) => crownSpin(L, c, i * 9), { outline: 1 })), { dur: 2 });
   pack.fx('dust', [0, 1, 2, 3, 4].map((i) => puff(28, (L, c) => { for (let j = 0; j < 5; j++) { const a = j * 1.26 + 0.4, r = 3 + i * 2.6; if (i > 2 && hash(j, i) < (i - 2) * 0.35) continue; ball(L, c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r * 0.6 - i, 2.6 - i * 0.35, 2.2 - i * 0.3, MB, { lo: 3 }); } })), { dur: 4 });
   pack.keepTones();
-  // the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
-  // specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
-  for (const id of CRAFTED) if (pack.meta.kinds[id]) Object.assign(pack.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
+  // the kinds drawn with the craft (_craft.mjs) keep their tones, clusters and glints as painted: the finishing pass
+  // (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
+  for (const id of CRAFTED) if (pack.meta.kinds[id]) Object.assign(pack.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
   return { ...pack.bake(), pack };
 }
 

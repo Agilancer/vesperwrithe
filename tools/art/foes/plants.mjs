@@ -286,61 +286,80 @@ creeper.anims = {
 
 // ------------------------------------------------------------------------------------------------ the shambling cap
 // A toadstool as tall as his chest that has pulled itself out of the cellar's muck: a broad blood-red cap pocked with
-// raised pale warts, its brim turned down over the fans of its gills; a fibrous stalk with a torn ring of skin hanging
-// from it, the face in the stalk under the gills (two hollows and a slit), two stubby root-arms, and the foot split into
-// two bulbous legs that end in a fringe of rootlets. The cap rides a beat behind the stalk as it walks; it rears, bows
-// sharply and puffs spores from under the brim. Drawn with the craft (_craft.mjs): each piece an outline modelled in its
-// own ramp, the warts and gills hand-placed on the cap. Pose: step (the walk's phase), bow (the cap tipped forward, -
-// back), puff, wilt (dying: the stalk buckles), lag (the cap's own swing)
+// raised pale warts, its brim turned down over dark, even gills with one lit lip; pale fungal flesh below: a fibrous
+// stalk with a torn ring of skin, the face in the stalk under the gills (two hollows and a mouth), two stubby root-arms,
+// and the foot split into two bulbous legs that end in a fringe of rootlets. It walks contact, pass, contact, pass:
+// each planted foot is drawn 2.7 px further back every frame (the clip's speed), the stalk drops a pixel as a foot
+// lands, the arms swing against the legs, and the heavy cap swings 2 px and 6 degrees a beat behind. It rears, bows
+// sharply (the cap trailing the snap) and puffs spores from under the brim. Drawn with the craft (_craft.mjs): each
+// piece an outline modelled in its own ramp, the warts and gills hand-placed on the cap. Pose: walk (the frame of the
+// walk, 0..3), bow (the cap tipped forward, - back), puff, wilt (dying: the stalk buckles), lag (the cap's own swing,
+// px), tip (the cap's own tilt, deg)
+const FLESH = P.gill;   // pale, a little pink: the flesh of a fungus
+// the walk's feet ([x, lift] near, far) and body: contact, pass, contact, pass; planted feet step back 2.7 px a frame
+const SHROOM_WALK = [
+  { near: [2.7, 0], far: [-2.7, 0], hip: 1, arm: -1, lag: 2, tip: 6 },
+  { near: [0, 0], far: [0.4, 3.2], hip: 0, arm: 0, lag: -1, tip: -6 },
+  { near: [-2.7, 0], far: [2.7, 0], hip: 1, arm: 1, lag: 2, tip: 6 },
+  { near: [0.4, 3.2], far: [0, 0], hip: 0, arm: 0, lag: -1, tip: -6 },
+];
 function drawShroom(F, p) {
-  const C0 = P.cap, G = P.gill, St = P.spore, g = p.step ?? null, bow = p.bow || 0, wilt = p.wilt || 0, T = (q) => F.P(q), floor = Math.round(F.P([0, -0.5])[1]);
-  const sway = g === null ? 0 : Math.sin(g * 6.28) * 1.2, lag = (p.lag || 0) - sway * 0.6;
-  const neck = [bow * 5 + sway * 0.5 + wilt * 4, -32 + Math.max(0, bow) * 3 + wilt * 10], top = [neck[0] + bow * 2 + lag, neck[1] - 2];
-  // the legs: two bulbous feet with rootlets; on the walk one lifts and swings while the other bears it
+  const C0 = P.cap, G = P.gill, St = FLESH, bow = p.bow || 0, wilt = p.wilt || 0, T = (q) => F.P(q), floor = Math.round(F.P([0, -0.5])[1]);
+  const W = p.walk === undefined ? null : SHROOM_WALK[p.walk], drop = W ? W.hip : 0, lag = (p.lag || 0) + (W ? W.lag : 0), tipW = (p.tip || 0) + (W ? W.tip : 0);
+  const base = [0, -13 + drop + wilt * 3], neck = [bow * 5 + wilt * 4, -32 + drop + Math.max(0, bow) * 3 + wilt * 10], top = [neck[0] + bow * 2 + lag, neck[1] - 2];
+  const lean = Math.atan2(neck[0] - base[0], base[1] - neck[1]) * 180 / Math.PI;   // how far the stalk leans (deg): the ring and the face turn with it
+  const S = (u, v) => turn([lerp(base[0], neck[0], v) + u, lerp(base[1], neck[1], v)], [lerp(base[0], neck[0], v), lerp(base[1], neck[1], v)], lean * 0.9);   // a point of the stalk: u across it, v up it
+  // the legs: two bulbous feet with rootlets
   const legf = (sd, far) => (L) => {
-    const ph = g === null ? 0 : Math.sin(g * 6.28 + (sd > 0 ? 0 : Math.PI)), hip = [sd * 2.2 + sway * 0.4, -15 + wilt * 3], ft = [sd * 4.4 + ph * 4, -Math.max(0, ph) * 3.4];
-    const m = shape(L, taper([[...hip, 3.0], [(hip[0] + ft[0]) / 2 + sd * 0.6, (hip[1] + ft[1]) / 2 - 0.5, 2.4], [ft[0], ft[1] - 2.2, 3.4]]).map(T), false);
-    model(L, m, St, { lo: far ? 0 : 1, hi: far ? 2 : 4, depth: 0.7, blur: 1, rim: far ? 0 : 1, floor: ft[1] > -0.5 ? floor : undefined, ao: [3, 0.4] });
+    const ft0 = W ? W[far ? 'far' : 'near'] : [sd * 3.4, 0], ft = [ft0[0], -ft0[1]], hip = [sd * 2.0, -15 + drop + wilt * 3];
+    const m = shape(L, taper([[...hip, 3.0], [(hip[0] + ft[0]) / 2 + sd * 0.5, (hip[1] + ft[1]) / 2 - 0.5, 2.4], [ft[0], ft[1] - 2.2, 3.4]]).map(T), false);
+    model(L, m, St, { lo: far ? 1 : 2, hi: far ? 2 : 4, depth: 0.7, blur: 1, rim: 1, floor: ft[1] > -0.5 ? floor : undefined, ao: [3, 0.4] });
     for (const dx of [-2.6, -0.6, 1.6, 3.2]) { const r = R0p(T([ft[0] + dx, ft[1] - 0.6])); L.px(r[0], r[1] + 1, St[far ? 0 : 1]); if (dx > 0) L.px(r[0] + 1, r[1] + 1, St[far ? 0 : 2]); }
   };
   F.part(legf(-1, true)); F.part(legf(1, false), { sep: St[0] });
+  // the far root-arm, behind the stalk
+  const arm = (L, sd) => { const sw = W ? W.arm * sd * 26 : 0, sh = S(sd * 3.0, 0.38), hd = add(sh, dv(sd > 0 ? 58 - bow * 34 + (p.puff ? 20 : 0) + sw : 22 + sw), 7); const m = shape(L, taper([[...sh, 1.8], [...hd, 1.0]]).map(T), false); model(L, m, St, { lo: sd < 0 ? 1 : 2, hi: sd < 0 ? 2 : 4, depth: 0.5, blur: 0, rim: 1 }); const t = R0p(T(hd)); L.px(t[0] + sd, t[1] + 1, St[1]); };
+  F.part((L) => arm(L, -1), { sep: St[0] });
   F.part((L) => {
     // the stalk: thick and fibrous, its fibres running up it, buckling when it dies
-    const stalk = shape(L, taper([[sway * 0.4, -13 + wilt * 3, 4.4], [(neck[0]) * 0.5 + sway * 0.4, (neck[1] - 13) / 2, 3.6], [neck[0], neck[1], 3.4]]).map(T), false);
-    const res = model(L, stalk, St, { lo: 1, hi: 4, depth: 0.8, blur: 1, rim: 1 });
-    for (const dx of [-2, 1.4]) trace(L, [T([dx + sway * 0.4, -14]), T([neck[0] + dx * 0.8, neck[1] + 11])], St[2], { only: (x, y) => stalk.a(x, y) && res.f.d(x, y) > 1 });
-    // the face in the stalk under the gills
-    const fc = [neck[0] + 1.2, neck[1] + 4.2], open = Math.round((p.puff || 0) * 2);
-    stamp(L, ['k..k', 'k..k', '....', '.' + 'k'.repeat(2) + '.'].concat(open ? ['.kk.'] : []), { k: VOID }, T(fc), [1, 0], { only: (x, y) => stalk.a(x, y) });
-    // the ring: a torn skirt of skin hanging from the upper stalk
-    const ry = neck[1] + 10.5, ring = shape(L, [[neck[0] - 4.6, ry - 1], [neck[0] + 4.8, ry - 1], [neck[0] + 5.2 + lag * 0.4, ry + 2.4], [neck[0] + 2.4, ry + 1.6], [neck[0] + 0.6, ry + 3.2], [neck[0] - 1.6, ry + 1.8], [neck[0] - 4.8 + lag * 0.4, ry + 2.6]].map(T), false);
+    const stalk = shape(L, taper([[...base, 4.4], [lerp(base[0], neck[0], 0.5), lerp(base[1], neck[1], 0.5), 3.6], [...neck, 3.4]]).map(T), false);
+    const res = model(L, stalk, St, { lo: 2, hi: 4, depth: 0.8, blur: 1, rim: 1 });
+    for (const u of [-2, 1.4]) trace(L, [T(S(u, 0.05)), T(S(u * 0.8, 0.5))], St[2], { only: (x, y) => stalk.a(x, y) && res.f.d(x, y) > 1 });
+    // the face in the stalk under the gills: two hollows, a mouth that opens to puff
+    const open = Math.round((p.puff || 0) * 1.5), fc = S(0.4, 0.68);
+    stamp(L, ['kk..kk', 'kk..kk', '......', '.kkkk.'].concat(open ? ['.kkkk.'] : []).concat(open > 1 ? ['..kk..'] : []), { k: VOID }, T(fc), [3, 0], { only: (x, y) => stalk.a(x, y) });
+    // the ring: a torn skirt of skin hanging from the upper stalk, turned with it
+    const rv = 0.34, ring = shape(L, [[-4.6, -1], [4.8, -1], [5.2 + lag * 0.4, 2.4], [2.4, 1.6], [0.6, 3.2], [-1.6, 1.8], [-4.8 + lag * 0.4, 2.6]].map(([u, v]) => T(add(S(u, rv), [0, v]))), false);
     model(L, ring, G, { lo: 1, hi: 4, depth: 0.5, blur: 0, rim: 1 });
     despeckle(L, { keep: (c) => c === VOID });
   }, { sep: St[0] });
-  // the root-arms
-  F.part((L) => { for (const sd of [-1, 1]) { const sh = [neck[0] * 0.6 + sd * 3.2, -23 + wilt * 5], hd = add(sh, dv(sd > 0 ? 64 - bow * 34 + (p.puff ? 20 : 0) : 26), 7); const m = shape(L, taper([[...sh, 1.8], [...hd, 1.0]]).map(T), false); model(L, m, St, { lo: sd < 0 ? 0 : 1, hi: sd < 0 ? 2 : 4, depth: 0.5, blur: 0 }); const t = R0p(T(hd)); L.px(t[0] + sd, t[1] + 1, St[1]); } }, { sep: St[0] });
-  // the cap: tipped by the bow, the brim turned down; gills under it, raised warts on it
+  F.part((L) => arm(L, 1), { sep: St[0] });
+  // the cap: tipped by the bow, the brim turned down; dark even gills under it with one lit lip; raised warts on it
   F.part((L) => {
-    const tilt = bow * 18 + lag * 3 + wilt * 30, Q = (x, y) => T(turn([top[0] + x, top[1] + y], top, tilt));
+    const tilt = bow * 18 + lag * 1.5 + tipW + wilt * 30, Q = (x, y) => T(turn([top[0] + x, top[1] + y], top, tilt));
     const cap = shape(L, [[15.5, 4.2], [14.6, 1.0], [11.6, -4.6], [6.0, -8.6], [-1.0, -9.8], [-8.0, -8.2], [-13.2, -4.2], [-15.6, 0.8], [-15.2, 4.0], [-10, 2.6], [0, 2.2], [10, 2.6]].map(([x, y]) => Q(x, y)));
     const gills = shape(L, [[14.6, 3.6], [10, 2.6], [0, 2.0], [-10, 2.6], [-14.6, 3.4], [-12, 5.2], [0, 5.0], [12, 5.2]].map(([x, y]) => Q(x, y)));
-    model(L, gills, G, { lo: 0, hi: 2, depth: 0.4, blur: 0 });
-    for (let i = -6; i <= 6; i++) trace(L, [Q(i * 0.6, 2.4), Q(i * 2.2, 5.0)], G[i & 1 ? 2 : 3], { only: (x, y) => gills.a(x, y) });   // the fans of the gills
+    for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (gills.a(x, y)) L.px(x, y, G[0]);
+    for (let i = -6; i <= 6; i++) trace(L, [Q(i * 0.7, 2.6), Q(i * 2.2, 5.0)], G[1], { only: (x, y) => gills.a(x, y) && ((i & 1) === 0) });   // the gills, even, a step out of the dark
+    trace(L, [Q(-14.4, 3.6), Q(-10, 2.8), Q(0, 2.4), Q(10, 2.8), Q(14.4, 3.8)], G[3], { only: (x, y) => gills.a(x, y) && !gills.a(x, y - 1) });   // the brim's lit lip
     const res = model(L, cap, C0, { lo: 1, hi: 4, depth: 0.85, gamma: 1.05, blur: 1, rim: 1, rimW: 1.1 });
-    // the warts: raised pale flakes, lit on top with a shadow under; never a speck
-    for (const [wx, wy, big] of [[-8.6, -5.8, 1], [-2.8, -8.0, 1], [3.6, -7.0, 1], [9.2, -3.6, 1], [-12.4, -1.6, 0], [0.6, -4.4, 0], [6.4, -2.0, 0], [-5.6, -2.6, 0], [12.6, 0.4, 0]]) stamp(L, big ? ['.ww', 'wws', '.ss'] : ['ww', 'ss'], { w: G[4], s: C0[1] }, Q(wx, wy), [1, 1], { only: (x, y) => cap.a(x, y) && res.f.d(x, y) > 0.9 });
-    despeckle(L, { keep: (c) => c === G[4] });
+    // the warts: raised pale flakes, lit on top with a shadow under, dimmer on the shaded side, narrower toward the rim
+    for (const [wx, wy, big] of [[-8.6, -5.8, 1], [-2.8, -8.0, 1], [3.6, -7.0, 1], [9.2, -3.6, 1], [-12.4, -1.6, 0], [0.6, -4.4, 0], [6.4, -2.0, 0], [-5.6, -2.6, 0], [12.6, 0.4, 0]]) {
+      const shade = wx < -4 ? 1 : 0, rim = wy > -2.5;
+      stamp(L, rim ? ['w', 's'] : big ? ['.ww', 'wws', '.ss'] : ['ww', 'ss'], { w: G[4 - shade], s: C0[1] }, Q(wx, wy), [rim ? 0 : 1, 1], { only: (x, y) => cap.a(x, y) && res.f.d(x, y) > 0.9 });
+    }
+    despeckle(L, { keep: (c) => c === G[4] || c === G[3] || c === G[1] });
   }, { sep: C0[0] });
   // the spores it puffs from under the brim: drifting clusters
-  if (p.puff) F.part((L) => { for (let i = 0; i < 10; i++) { const a = 50 + hash(i, 1, 5) * 70, r = 7 + hash(i, 2, 5) * 9 * p.puff + p.puff * 4, q = T(add(add(top, [6, 6]), dv(a), r)); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2 - (i & 1), St[4 + (i % 3 === 0 ? 1 : 0)]); } });
+  if (p.puff) F.part((L) => { for (let i = 0; i < 10; i++) { const a = 50 + hash(i, 1, 5) * 70, r = 7 + hash(i, 2, 5) * 9 * p.puff + p.puff * 4, q = T(add(add(top, [6, 6]), dv(a), r)); L.rect(Math.round(q[0]), Math.round(q[1]), 2, 2 - (i & 1), P.spore[4 + (i % 3 === 0 ? 1 : 0)]); } });
 }
 const R0p = (q) => [Math.round(q[0]), Math.round(q[1])];
 const shroom = { size: [80, 80, 40, 66], base: { bow: 0, puff: 0 }, draw: (F, p) => drawShroom(F, p) };
 shroom.anims = {
   idle: { loop: true, frames: [[16, { lag: 0 }], [12, { bow: 0.12, lag: 0.6 }]] },
-  walk: { loop: true, frames: cycle(4, 6, (t) => ({ step: t, bow: 0.1 + Math.abs(Math.sin(t * 6.28)) * 0.08, lag: -Math.cos(t * 6.28) * 0.8 })), speed: 0.45 },
-  // it rears back (the tell), then bows sharply, the cap tipping down, and the spores come out from under the brim
-  attack: { loop: false, hit: 3, frames: [[6, { bow: -0.4, lag: -0.6 }], [6, { bow: -0.65, lag: -1 }], [4, { bow: 1, puff: 0.4, lag: 0.8 }], [6, { bow: 1.1, puff: 1, lag: 1.2 }], [8, { bow: 0.8, puff: 1.6, lag: 0.4 }], [8, { bow: 0.2, lag: -0.3 }]] },
+  walk: { loop: true, frames: [0, 1, 2, 3].map((i) => [6, { walk: i, bow: 0.1 }]), speed: 0.45 },
+  // it rears back (the tell), then bows sharply, the cap trailing the snap, and the spores come out from under the brim
+  attack: { loop: false, hit: 3, frames: [[6, { bow: -0.4, lag: -0.6 }], [6, { bow: -0.65, lag: -1 }], [4, { bow: 1, puff: 0.4, lag: -0.4, tip: -8 }], [6, { bow: 1.1, puff: 1, lag: 1.2 }], [8, { bow: 0.8, puff: 1.6, lag: 0.4 }], [8, { bow: 0.2, lag: -0.3 }]] },
   hurt: { loop: false, frames: [[3, { bow: -0.6, puff: 0.6, lag: -1.2 }], [6, { lag: 0.6 }]] },
   death: { loop: false, frames: [[5, { bow: 1.2, puff: 1, lag: 1 }], [5, { bow: 1.4, puff: 2, wilt: 0.5 }], [24, { bow: 1.5, wilt: 1 }], ...fadeOut({ bow: 1.5, wilt: 1 })] },
 };
@@ -372,12 +391,12 @@ function bakeShots(atlas, meta, preview) {
 
 forest(KINDS.treant, 'treant');
 
-// the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
-// specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
+// the kinds drawn with the craft (_craft.mjs) keep their tones, clusters and glints as painted: the finishing pass
+// (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
 export const CRAFTED = ['shroom'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'v_');
-  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
+  for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
   bakeShots(atlas, meta, preview);
   bake.preview = preview;
   return { atlas, meta };

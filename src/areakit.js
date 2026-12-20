@@ -1,4 +1,4 @@
-import { paintStairs, ownTreads } from './stairart.js';
+import { paintStairs, ownTreads, snapRamp } from './stairart.js';
 import { masonry, supports, lining } from './craft.js';
 import { prepared, furnish } from './landmarks.js';
 // Designed rooms painted from an area's own art library (assets/<area>/<group>/<key>.png + manifest.json, painted by
@@ -112,7 +112,7 @@ export function composeKit(r, canvasFor) {
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
   const hasBandFire = r.bands?.some(q => bandFires[q.k]);
   const put = putProp;
-  let stairSrc = null;
+  let stairSrc = null, edgeTones = null; r._plates = [];   // the landmark plate's bays, as furnish() lays them (src/landmarks.js)
   for (let sx = 0; sx < pw; sx += 1024) {
     const sw = Math.min(1024, pw - sx), bc = canvasFor(sw, ph), tc = canvasFor(sw, ph), b = bc.getContext('2d'), t = tc.getContext('2d');
     b.imageSmoothingEnabled = t.imageSmoothingEnabled = false; b.clearRect(0, 0, sw, ph); t.clearRect(0, 0, sw, ph);
@@ -158,7 +158,7 @@ export function composeKit(r, canvasFor) {
         if (top < 0 && ceilIm) for (let d = 0; d < 2; d++) if (bot < 0 && y + d + 1 < H && !Sx(x, y + d + 1)) { let all = true; for (let e = 1; e <= d; e++) if (!S(x, y + e)) all = false; if (all) bot = d; }
         if (top >= 0 && floorIm) body(floorIm, x, y, (y - top) * TILE); else if (bot >= 0) body(ceilIm, x, y, (y + bot + 1) * TILE - ceilIm.height); else body(fillIm, x, y, 0);
         const n = !Sx(x, y - 1) && y > 0, s = !Sx(x, y + 1), w = !Sx(x - 1, y), e = !Sx(x + 1, y);
-        if (n && r.ownTreads) { const tn = r.stairTones || STR; t.fillStyle = tn[0]; t.fillRect(X, Y, TILE, 1); t.fillStyle = tn[2]; t.fillRect(X, Y + 1, TILE, 1); }   // a plain pale stone arris on what is walked, where the area forbids the tileset's brass fillet
+        if (n && r.ownTreads) { const tn = edgeTones || (edgeTones = snapRamp(r.stairTones || STR)); t.fillStyle = tn[0]; t.fillRect(X, Y, TILE, 1); t.fillStyle = tn[2]; t.fillRect(X, Y + 1, TILE, 1); }   // a plain pale stone arris on what is walked, where the area forbids the tileset's brass fillet
         else if (n) draw(t, at, 'eN', X, Y);
         if (s) draw(t, at, 'eS', X, Y); if (w) draw(t, at, 'eW', X, Y); if (e) draw(t, at, 'eE', X, Y);
         if (!r.ownTreads) { if (n && w) draw(t, at, 'cNW', X, Y); if (n && e) draw(t, at, 'cNE', X, Y); } if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
@@ -197,16 +197,24 @@ export function composeKit(r, canvasFor) {
 // the bands of architecture on the wall its rails stop at
 function stairSource(r, sk, area, A, has, props) {
   const timberKey = (k) => k && /plank|board|deck|joist|loft|bunk|parquet|scaffold|hull|gangway|staging|beam/.test(k);
+  const wall0 = (r.walls || []).reduce((a, w) => (!a || (w.x1 - w.x0 + 1) * (w.y1 - w.y0 + 1) > (a.x1 - a.x0 + 1) * (a.y1 - a.y0 + 1) ? w : a), null);   // the room's main back wall
   const avoid = [], bands = [];
   for (const p of props) { if (propLayer(p) === 'front') continue; const [x0, y0] = propAt(p); avoid.push([x0, y0, x0 + p.m.w, y0 + p.m.h]); }
   for (const d of r.doors || []) avoid.push([d.x - 4, d.y - 12, d.x + d.w + 4, d.y + d.h]);
   for (const f of r.feats || []) { const fr = f.atlas && ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]; if (fr) avoid.push([f.x - fr.ox, f.y - fr.oy, f.x - fr.ox + fr.w, f.y - fr.oy + fr.h]); }
-  // only a band hung under the vault (a truss, a frieze) stands in a rail's way; one standing on the wall does not
-  for (const q of r.bands || []) { const im = dimmed('parallax/' + q.k, area, q.dim ?? 0.4); if (!im) continue; const y0 = q.y * TILE - im.height, row = Math.floor(y0 / TILE) - 1;
-    let hung = false; for (let x = q.x0; x <= q.x1 && !hung; x += 2) if (row < 0 || r.g[row * r.w + x] === T.SOLID) hung = true;
-    if (hung) bands.push([q.x0 * TILE, y0, (q.x1 + 1) * TILE, q.y * TILE]); }
-  return { tread: has('up') && A.img ? [A.img, A.frames.up.x, A.frames.up.y, A.frames.up.w, A.frames.up.h] : null, fill: sk.fill && pic('surfaces/' + sk.fill, area),
-    wood: (timberKey(sk.floor) && pic('surfaces/' + sk.floor, area)) || (timberKey(sk.plat) && pic('plats/' + sk.plat, area)) || null, avoid, bands };
+  // a band of glass is wall art a spandrel or a post keeps off; only one HUNG under the vault (its foot on no floor, its top
+  // against the vault over most of its width: a truss, a frieze) also stands in a rail's way
+  const wallart = [];
+  for (const q of r.bands || []) { const im = dimmed('parallax/' + q.k, area, q.dim ?? 0.4); if (!im) continue; const y0 = q.y * TILE - im.height, row = Math.floor(y0 / TILE) - 1, rect = [q.x0 * TILE, y0, (q.x1 + 1) * TILE, q.y * TILE];
+    if (/glass|clerestor|lights|oculi|window|skylight|rose|lancet|tracer|oriel/.test(q.k)) wallart.push(rect);   // glass on the wall: no pier, post or spandrel stands across it
+    let floor = 0, vault = 0, n = 0; for (let x = q.x0; x <= q.x1; x++) { n++; if (q.y < r.h && r.g[q.y * r.w + x] === T.SOLID) floor++; if (row < 0 || r.g[row * r.w + x] === T.SOLID) vault++; }
+    if (floor * 2 < n && vault >= n * 0.6) bands.push(rect); }
+  const windows = [];
+  for (const p of props) { if (!/window|glass|rose|oculus|lancet|light|door|gate|arch|niche/.test(p.ref)) continue; const [x0, y0] = propAt(p); windows.push([x0, y0, x0 + p.m.w, y0 + p.m.h]); }
+  for (const d of r.doors || []) windows.push([d.x - 4, d.y - 12, d.x + d.w + 4, d.y + d.h]);
+  return { tread: has('up') && A.img ? [A.img, A.frames.up.x, A.frames.up.y, A.frames.up.w, A.frames.up.h] : null, fill: sk.fill && pic('surfaces/' + sk.fill, area), wantFill: !!sk.fill,
+    wood: (timberKey(sk.floor) && pic('surfaces/' + sk.floor, area)) || (timberKey(sk.plat) && pic('plats/' + sk.plat, area)) || null, wantWood: !!(timberKey(sk.floor) || timberKey(sk.plat)), avoid, bands, wallart, windows, plates: r._plates,
+    wall: wall0 && dimmed('surfaces/' + wall0.k, area, wall0.dim ?? r.wallDim ?? 0.6), wantWall: !!wall0, floor: sk.floor && pic('surfaces/' + sk.floor, area) };
 }
 
 // what lies behind a designed room: the night, then its layers far to near. A layer's foot stands L.y px over the foot of

@@ -115,6 +115,19 @@ export default {
     for (const r of e.rooks) F.drawFrame(ctx, e, 'rook' + ((r.t >> 2) & 3), r.x - cx, r.y - cy, r.vx < 0, null);
     for (const d of e.dusts) F.drawFrame(ctx, e, 'dust' + Math.min(3, d.t >> 3), d.x - cx, fl - cy, false, null);
     for (const s of e.shocks) F.drawFrame(ctx, e, 'dust' + ((s.t >> 2) % 4), s.x - cx, s.y - cy, s.d < 0, null);
+    // Drag a pair of broken silver edges across the active ground cut.
+    if(e.st==='sweep'){
+      const a=e.at-frameStart(F,e,4);
+      if(a>=-2&&a<6){
+        for(let j=0;j<230;j++){
+          const u=j/230, h=6+19*(2*u-1)**2;
+          const x=Math.round(sx+e.face*(20+j)),y=Math.round(sy+e.fl-e.y-h);
+          ctx.fillStyle=(j-22*a+460)%112<20?'#f4fbff':'#8093ae';
+          if((j+a+16)%17<14)ctx.fillRect(x,y,1,1);
+          if((j+12-a)%29<7)ctx.fillRect(x,y-3-((j%13)>>2),1,1)
+        }
+      }
+    }
     drawBits(ctx, e.bits, e, sx, sy);
   },
 
