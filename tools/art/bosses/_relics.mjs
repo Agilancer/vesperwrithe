@@ -213,11 +213,6 @@ const wardrobe={
    line(gold[2],-18,5+i*3,-4,13+i*5,12,15+i*3,24,4)
   }
  }},
- road:{at:at('wick'),paint({line},t){
-  line(ivory[1],-3,3,-4,7,-3,12,-4,15);
-  line(ivory[4],-2,3,-3,7,-2,11);
-  line(gold[2],-6,10,-3,12,2,12,4,10)
- }},
  rookeries:{at:at('chest'),paint({line,fill},t,c){
   for(let j=0;j<7;j++){
    const x=-21+j*5,u=x-11+j+t*3,y=15+(j%3)*5+c*2;
