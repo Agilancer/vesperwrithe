@@ -6,17 +6,25 @@ const { K, W, strip, at, hash, pn, Dp, St, Cd, Sk, Pl, Mb, Ir, Gv, Gl, Ic, Bk, W
 const IN = Dp[1];
 
 // a WARD-NICHE in a wall: a pointed recess under ablaq voussoirs, its sill a lit block, holding a crystal grown on a plinth or a capped ward-stone
-export function wardNiche(B, cx, yb, o = {}) { const w = o.w ?? 40, ys = yb - (o.hJ ?? 60), A = K.voussoirs(B, cx, ys, w, { t: 7, n: 11, hs: 4, inset: 2, r: w * 0.85, keyRune: false, soffit: true }); K.recess(B, A, yb - 8);
+export function wardNiche(B, cx, yb, o = {}) { const w = o.w ?? 40, ys = yb - (o.hJ ?? 60), A = K.voussoirs(B, cx, ys, w, { t: 7, n: 11, hs: 4, inset: 2, r: w * 0.85, keyRune: false, soffit: true, soffitW: 1.8 }); K.recess(B, A, yb - 8);
   for (let x = Math.round(cx - w / 2 - 3); x < cx + w / 2 + 3; x++) for (let j = 0; j < 8; j++) B.px(x, yb - 8 + j, at(Mb, 2.6 + (j === 0 ? 1.2 : j === 7 ? -1.2 : 0) + (x >= cx + w / 2 ? 0.5 : 0)));
   if (o.stone) K.wardStone(B, cx, yb - 8, Math.round((yb - ys) * 0.7), 12, { kind: o.stone, seed: o.seed ?? 3, small: true });
   else { for (let y = yb - 18; y < yb - 8; y++) for (let x = cx - 7; x < cx + 7; x++) B.px(x, y, at(Pl, 2.2 + (x >= cx + 4 ? 0.8 : x < cx - 5 ? -0.8 : 0) + (y === yb - 18 ? 1 : 0)));
     K.cluster(B, cx, yb - 18, Math.round(w * 0.8), { n: 5, seed: o.seed ?? 3, spread: 0.9, R: Gv, b: 1.0, wk: 0.2 }); }
   return A; }
-// a GLYPH PANEL: a tall field of dressed ward-stone in a moulded frame (lit on its top and right), carved in rows of runes between ruled grooves, a pointed head
+// a GLYPH PANEL: a tall field of dressed ward-stone in a moulded frame (lit on its top and right), carved in rows of runes between ruled grooves, a pointed head;
+// the runes old and dull (their cut's glow glassV 1, the brighter step only where a few live strokes cross), a third of the strokes worn off in chunks, now and
+// then a rune spalled away whole, so the panel reads as weathered carving and never as a table of text
 export function glyphPanel(B, cx, y0, yb, w, sd = 1) { const x0 = Math.round(cx - w / 2), x1 = x0 + w, A = K.archShape(cx, y0 + Math.round(w * 0.5), w, { hs: 3, inset: 1, r: w * 0.85 }), inn = (x, y) => y < yb && (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw));
   for (let y = Math.floor(A.apex) - 3; y < yb + 3; y++) for (let x = x0 - 3; x < x1 + 3; x++) { const i0 = inn(x, y), near = inn(x - 3, y) || inn(x + 3, y) || inn(x, y - 3) || inn(x, y + 3) || inn(x - 2, y - 2) || inn(x + 2, y - 2); if (i0) continue; if (near) B.px(x, y, at(Mb, 2.6 + (x > cx ? 0.8 : -0.6) + (y < A.yc && x > cx ? 0.4 : 0))); }
   for (let y = Math.floor(A.apex); y < yb; y++) for (let x = x0; x < x1; x++) if (inn(x, y)) B.px(x, y, at(Pl, 2 + (!inn(x, y - 1) || !inn(x - 1, y) ? -0.8 : 0)));
-  let k = 0; for (let y = Math.round(A.yc) + 2; y + 6 < yb - 2; y += 12, k++) { K.runeRow(B, x0 + 4, x1 - 3, y, { gap: 3, seed: sd * 13 + k, c: Gv[1], core: Gv[2] }); if (k % 2) for (let x = x0 + 2; x < x1 - 2; x++) { B.px(x, y + 8, Dp[0]); B.px(x, y + 9, at(Pl, 2.8)); } } }
+  const face = at(Pl, 2), cut = new Set([Gv[1], Gv[2]]), ya = Math.round(A.yc) + 2;
+  let k = 0; for (let y = ya; y + 6 < yb - 2; y += 12, k++) { let n = 0; for (let x = x0 + 4; x + 5 <= x1 - 3; x += 8, n++) { if (hash(n, k, sd * 7 + 3) < 0.12) continue;   // spalled away
+      K.rune(B, x, y, (k * 5 + n) * 7 + sd * 13 + k, { c: Gv[1], core: hash(n, k, sd * 7 + 4) < 0.3 ? Gv[2] : Gv[1] }); }
+    if (k % 2) for (let x = x0 + 2; x < x1 - 2; x++) { B.px(x, y + 8, Dp[0]); B.px(x, y + 9, at(Pl, 2.8)); } }
+  const box = [x0 + 3, ya, x1 - 2, yb - 2], isCut = (x, y) => cut.has(B.get(x, y));
+  for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) if (isCut(x, y) && hash(Math.floor(x / 2), Math.floor(y / 3), sd * 7 + 5) < 0.34) B.px(x, y, face);   // worn
+  for (let pass = 0; pass < 2; pass++) for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) if (isCut(x, y) && !isCut(x - 1, y) && !isCut(x + 1, y) && !isCut(x, y - 1) && !isCut(x, y + 1)) B.px(x, y, face); }
 // C1: inside a reading hall of the Rise (not a library): bays under horseshoe arches, a tall jali window onto the night in each, and under it by turns a
 // ward-niche (a crystal on its plinth, a ward-stone) or a panel carved with rows of glyphs; a rune frieze
 export const glyphHall = strip(256, { interior: true }, [
@@ -79,7 +87,7 @@ export const ablaqHall = strip(224, { interior: true }, [
   { t: 0.12, target: IN, fn: (B, H) => { const gy = H - 10, front = new K.Cv(W, H, true); K.ablaq(front, 0, 0, W, gy, { ref: gy, seed: 32 });
       for (let i = 0; i < 4; i++) { const cx = 64 + i * 128, A = K.archShape(cx, 100, 96, { hs: 12, inset: 4, r: 96 * 0.86 }); for (let y = Math.floor(A.apex); y < gy; y++) for (let x = cx - 50; x < cx + 50; x++) if (A.inside(x, y) || (y >= A.yc && Math.abs(x + 0.5 - cx) < A.jw)) front.px(x, y, 0); }
       for (let i = 0; i < front.d.length; i++) if (front.d[i] >>> 24) B.d[i] = front.d[i];
-      for (let i = 0; i < 4; i++) { const cx = 64 + i * 128; K.voussoirs(B, cx, 100, 96, { t: 11, n: 19, hs: 12, inset: 4, r: 96 * 0.86, keyRune: i + 1, soffit: true }); K.colonnette(B, cx - 52, 112, gy, { sw: 5 }); K.colonnette(B, cx + 52, 112, gy, { sw: 5 }); }
+      for (let i = 0; i < 4; i++) { const cx = 64 + i * 128; K.voussoirs(B, cx, 100, 96, { t: 11, n: 19, hs: 12, inset: 4, r: 96 * 0.86, keyRune: i + 1, soffit: true, soffitW: 1.8 }); K.colonnette(B, cx - 52, 112, gy, { sw: 5 }); K.colonnette(B, cx + 52, 112, gy, { sw: 5 }); }
       K.stringCourse(B, 0, W, 4, { h: 10, seed: 5, span: 128, off: 116 });
       for (let i = 0; i < 4; i++) { const px = i * 128; K.banner(B, px - 9, 18, 18, 62, { ph: i, device: true }); }
       paving(B, gy, H, { b: 1.8 }); } },

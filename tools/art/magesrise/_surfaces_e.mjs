@@ -61,8 +61,8 @@ function ceilCone() {
 }
 
 // 23. a lantern vault (128): a shallow dome cut up into the ceiling, laid in rings, rising to an open oculus into the lantern
-// above; from an iron bar across the oculus one ward-orb hangs on a short chain
-// (a glass ball, faint violet inside, an iron cap and a cold glint), well above head height; between the domes the flat soffit and
+// above; from an iron bar across the oculus one ward-orb hangs on a short chain as a lamp
+// (a glass ball, faint violet inside, caged in iron straps from its cap to a drop finial, a cold glint), well above head height; between the domes the flat soffit and
 // the dome's moulded rim; over all of it the dark mass of the floor above
 function ceilOrbVault() {
   const S = 128, im = mkI(S, DP, 1.2), CX = 64, RIM = 118, R = 46, H = 24, OC = 8, LT = 52;
@@ -78,9 +78,13 @@ function ceilOrbVault() {
   // the bar across the oculus, the chain, the orb
   for (let x = CX - OC - 2; x < CX + OC + 2; x++) { T(im, x, RIM - H - 3, IR, 3.4); T(im, x, RIM - H - 2, IR, 1.6); }
   chainDown(im, CX - 1, RIM - H - 1, 8, { R: IR, b: 2.6 });
+  // the orb is hung as a LAMP, not a thing to take: its glass held in an iron cage (the cap, two straps down its sides following the ball's curve to a drop
+  // finial under it); inside, dim violet, the light it gathers lying low on its west (a crescent, never a bright core); the moon's glint on its upper right
   const oy = RIM - H + 12;
+  disc(im, CX, oy + 1, 5, (l, d) => (d > 0.84 ? idx(GV, l > 0.2 ? 1.6 : 0.6) : l < -0.4 && d > 0.5 ? idx(GV, 2) : idx(GV, 1)));
   glyph(im, CX - 3, oy - 5, '.abbc.|dbbbbe', { a: idx(IR, 2.4), b: idx(IR, 3.2), c: idx(IR, 4), d: idx(IR, 1.4), e: idx(IR, 3) });
-  disc(im, CX, oy + 1, 5, (l, d) => (d > 0.84 ? idx(GV, l > 0.2 ? 2 : 0.6) : d < 0.4 ? idx(GV, 2.6) : idx(GV, 1.2 + (l < -0.3 ? -0.5 : 0))));
+  for (let y = oy - 3; y <= oy + 5; y++) { const dy = y + 0.5 - (oy + 1), hw = Math.sqrt(Math.max(0, 25 - dy * dy)) * 0.55; T(im, Math.round(CX - hw) - 1, y, IR, 1.4); T(im, Math.round(CX + hw), y, IR, 3); }
+  glyph(im, CX - 1, oy + 6, 'ab|cd', { a: idx(IR, 2.4), b: idx(IR, 3.4), c: idx(IR, 1.4), d: idx(IR, 2.6) });
   glyph(im, CX + 1, oy - 2, 'ab|b.', { a: idx(IC, 4), b: idx(IC, 3) });
   // the rim moulding round the opening, and the flat soffit between domes
   for (let x = 0; x < S; x++) { const inside = Math.abs(x + 0.5 - CX) < R - 1;
