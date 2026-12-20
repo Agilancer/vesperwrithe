@@ -8,7 +8,7 @@
 //               on the floor for a while.
 //   the Smash   close in, he lifts the ladle up over his head and back and holds it (the tell), then brings it down
 //               on the floor in front of him; the tallow splashes out both ways.
-//   the Flare   he straightens and throws his head back and the candles in him flare (the tell); embers drop from
+//   the Flare   he straightens and throws his head back and his crown flares (the tell); embers drop from
 //               the rafters where they glow on the floor first.
 // At half his life he reels and the tallow slides off him into a pool: what goes on is a charred frame with fire in
 // its cracks. He is quicker; he leaves burning drips where he walks; he throws five globs; his Smash sends fire
@@ -18,14 +18,16 @@ import { zap, anchor, frameStart, stepBits, drawBits, burst } from './_phobos.js
 const TT = 16, FIRE = ['#ffc23c', '#f47a18', '#fff3a8'], WAXC = ['#b8a48c', '#e2d6b6', '#7a6260'], SOOT = ['#141018', '#221c28', '#342c3c'], G_ = 0.3;
 const LEDGES = [[8, 12, 4], [67, 71, 4], [14, 24, 8], [55, 65, 8], [33, 37, 4], [42, 46, 4]];
 
-const CANDLES = { anchor: 'wick', rate: 0.3, embers: 0.1, size: 1, cap: 20, at: [[0, -3, 2, 2], [-12, 1, 1], [12, 3, 1], [-38, 29, 1], [30, 25, 1]] };
+// Both ladle animations finish their windup on tick 38.
+const HOLD_FRAME = 5, STRIKE_FRAME = 9;
+const CROWN = { anchor: 'wick', rate: 0.5, embers: 0.12, size: 2, cap: 20, at: [[0, -3, 3]] };
 const CHARRED = { anchor: 'skull', rate: 0.9, embers: 0.16, size: 3, cap: 32, at: [[0, -6, 5], [-22, 34, 10], [-34, 62, 10], [-12, 76, 12], [-44, 88, 8]] };
 export default {
   area: 'cinder', id: 'cinder', name: 'The Burnt Chandler', remains: true,
   hp: 135, atk: 9, def: 0, xp: 260, gold: [90, 160], w: 40, h: 220, armour: true, touch: 0.3,
   weak: ['ice'], resist: ['fire'], immune: [],
-  // alight (src/flames.js): the candles stood in his tallow, then the fire in the cracks of what is left; the remains are cold
-  flame: (e) => (e.st === 'remains' ? null : e.ph === 2 && e.st !== 'melt' ? CHARRED : CANDLES),
+  // alight (src/flames.js): the wick in his crown, then the fire in the cracks of what is left; the remains are cold
+  flame: (e) => (e.st === 'remains' ? null : e.ph === 2 && e.st !== 'melt' ? CHARRED : CROWN),
 
   arena(r, A) {
     const F0 = A.floor, o = (A.W - 80) >> 1;
@@ -60,15 +62,15 @@ export default {
         if (e.n % 4 === 0 || (p.y < e.fl - 100 && Math.random() < 0.4)) k = 'flare';
         if (k === e.last && k !== 'walk' && Math.random() < 0.5) k = k === 'fling' ? 'walk' : 'fling';
         e.last = k;
-        if (k === 'walk') { go('walk', 'walk'); e.cd = 50 + F.irnd(0, 30); }
+        if (k === 'walk') { go('walk', P2 ? 'walk2' : 'walk'); e.cd = 50 + F.irnd(0, 30); }
         else if (k === 'fling') { go('fling', 'fling'); F.sfx('creak'); }
         else if (k === 'smash') { go('smash', 'smash'); e.hitOnce = false; F.sfx('groan'); }
         else { go('flare', 'flare'); F.sfx('candle'); }
         break;
       }
       case 'fling': {
-        if (e.at === frameStart(F, e, 2)) F.sfx('vial');
-        if (e.at === frameStart(F, e, 4)) {   // away: globs at him and round him
+        if (e.at === frameStart(F, e, HOLD_FRAME)) F.sfx('vial');
+        if (e.at === frameStart(F, e, STRIKE_FRAME)) {   // away: globs at him and round him
           F.sfx('swingHeavy'); const b = anchor(e, F, 'bowl'), n = P2 ? 5 : 3;
           for (let i = 0; i < n; i++) { const off = i === 0 ? 0 : (i & 1 ? 1 : -1) * Math.ceil(i / 2) * 64, tx = F.clamp(p.x + off, e.o + 40, e.o + 80 * TT - 40), T = 44 + i * 4; e.globs.push({ x: b[0], y: b[1], vx: (tx - b[0]) / T, vy: (e.fl - b[1]) / T - 0.5 * G_ * T, t: 0 }); }
         }
@@ -76,7 +78,7 @@ export default {
         break;
       }
       case 'smash': {
-        const t0 = frameStart(F, e, 4);
+        const t0 = frameStart(F, e, STRIKE_FRAME);
         if (e.at === t0) {
           const b = anchor(e, F, 'bowl'); F.shake(P2 ? 11 : 8); F.sfx('slam'); F.sfx('squelch');
           burst(e.bits, b[0], e.fl - 4, 14, WAXC, { sx: 6, sy: 5 });
@@ -115,11 +117,10 @@ export default {
     for (const m of e.embers) if (m.t < 0 && (G.tick >> 2) & 1) { ctx.fillStyle = '#f47a18'; for (let i = -10; i <= 10; i += 4) ctx.fillRect(Math.round(m.x + i - cx), Math.round(fl - 2 - cy), 2, 2); }
     F.drawAnim(ctx, e, sx, sy);
     if (e.ph === 1 || e.st === 'melt') F.drawAnim(ctx, e, sx, sy, 'wax_' + e.anim);
-    // the flames of his candles (one wick once the tallow is gone), bigger in the Flare
+    // One source anchored to the crown, then the exposed skull as the wax falls.
     if (e.st !== 'remains' && !(e.st === 'dying' && e.tm > 90)) {
-      const big = e.st === 'flare' || e.st === 'intro' ? Math.min(3, 1 + (e.at >> 3)) : e.ph === 2 ? 1 : 0, w = anchor(e, F, e.ph === 2 && e.st !== 'melt' ? 'skull' : 'wick');
+      const big = e.st === 'flare' || e.st === 'intro' ? Math.min(3, 1 + (e.at >> 3)) : 1, w = anchor(e, F, e.ph === 2 && e.st !== 'melt' ? 'skull' : 'wick');
       F.drawFrame(ctx, e, `flame${big}_${(G.tick >> 2) & 1}`, w[0] - cx, w[1] - cy, false, null);
-      if (e.ph === 1 || e.st === 'melt') for (const [ax, ay] of [[-12, 4], [12, 6], [-38, 32], [30, 28]]) F.drawFrame(ctx, e, `flame0_${((G.tick >> 2) + ax) & 1}`, w[0] + ax * e.face - cx, w[1] + ay - cy, false, null);
     }
     for (const f of e.fires) F.drawFrame(ctx, e, `flame2_${(f.t >> 2) & 1}`, f.x - cx, fl - cy, false, null);
     for (const g of e.globs) F.drawFrame(ctx, e, 'glob' + ((g.t >> 2) & 3), g.x - cx, g.y - cy, false, null);
@@ -147,7 +148,11 @@ function setBox(e) {
   e.box = [e.x - 44 + e.face * 10, e.fl - 228, 88, 228];
 }
 function walk(e, F, P2) {
-  F.anim(e, 'walk'); if (e.at % 7 === 0) { F.face(e); e.x += e.face * (P2 ? 7 : 5); if (e.at % 28 === 0) { F.sfx('thud'); F.shake(1); } }
+  const step = P2 ? 5 : 7;
+  if (e.at % step === 0) {
+    F.face(e); e.x += e.face * 5;
+    if (e.at % (step * 4) === 0) { F.shake(1); F.sfx('thud'); }
+  }
   if (P2 && Math.abs(e.x - e.dripX) > 70) { e.dripX = e.x; e.pools.push({ x: e.x - e.face * 30, t: 0, life: 150, k: e.pools.length % 3 }); }
   if (Math.abs(F.p.x - e.x) < 180) e.cd = Math.min(e.cd, 3);
 }

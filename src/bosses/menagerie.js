@@ -64,7 +64,11 @@ export default {
       } break;
       case 'leap': {
         e.airT++; e.at = e.vy < -2.4 ? 0 : e.vy < 2.4 ? 4 : 12;   // rising, the stretch at the top, reaching down
-        if (!e.hitOnce && !p.dead && F.overlap(hb(p), e.box)) { F.hurt(F.st(e).atk, e.x); e.hitOnce = true; }
+        const paw=e.at===0?[64,-53,29,20]:e.at===4?[72,-43,32,23]:[74,-19,34,18];
+        if (!e.hitOnce&&!p.dead) {
+          if(F.overlap(hb(p),e.box)){F.hurt(F.st(e).atk,e.x);e.hitOnce=true}
+          else if(F.strike(e,paw,F.st(e).atk))e.hitOnce=true
+        }
         if (e.ground && e.airT > 4) { go(e, F, 'land', 'land'); F.shake(6); F.sfx('thud'); F.spawnFx('dust', e.x - 30, e.y - 4); F.spawnFx('dust', e.x + 30, e.y - 4); e.vx = 0; }
         break;
       }

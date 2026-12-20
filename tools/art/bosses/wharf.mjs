@@ -1,3 +1,5 @@
+import {bench} from './_relics.mjs';
+import {HERO} from '../palette.mjs';
 // The Slough Hermit, boss of the Drowned Wharf (src/bosses/wharf.js): a hermit crab grown in the silt under the
 // sluice to the size of the barge whose sunk stern it wears for a shell. Crusted with barnacles, hung with weed,
 // one great crushing claw and one lesser, legs like boathooks. The barge's stern is its own layer (hull_<anim>, drawn
@@ -7,7 +9,7 @@ import { C, clamp, lerp, Img, frame, finish, pillow, pillowPoly, pillowShapes, s
   ikp, dir, add, sub, unit, perp, rot, keyed, Pack, layered, ZOMBIE, ENV, PAL } from './_phobos.mjs';
 
 const SHELL = ENV.bronze.slice(0, 5), LEGS = ENV.bronze.slice(0, 4), TOP = ENV.bronze.slice(1, 7), PALE = ENV.bronze.slice(2, 7), SOFT = ZOMBIE.fleshC, WOOD = ENV.wood, BARN = ZOMBIE.bone, WEED = PAL.ARMS.jade, IRON = ENV.iron, WATER = ENV.pool, INK0 = C('#140d1f');
-const W = 440, H = 300, OX = 220, OY = 288;
+const W = 560, H = 300, OX = 220, OY = 288;
 
 // ---------------------------------------------------------------- the body
 // b: the hull's lift off the floor and sway [x, y], tilt (deg, + = front down), cN / cF: where the near (great) and far
@@ -32,15 +34,30 @@ function legs(L, Q, s, p, far) {
   });
 }
 // a claw: the arm in two segments, then the pincer laid along the forearm: a broad palm, a fixed finger and a moving one
+function pincerAxis(ik,k) {
+  const raw=unit(ik.mid,ik.end), angle=Math.atan2(raw[1],raw[0]);
+  const clearance=Math.asin(clamp((-ik.end[1]-18*k-2)/(70*k),-.95,.99));
+  // Flex at the wrist when the walking arm points into the deck.
+  const a=Math.min(angle,clearance);
+  return [Math.cos(a),Math.sin(a)]
+}
 function claw(L, Q, sh, ik, open, k, far) {
-  const b = far ? -0.22 : 0, a = Q(sh), m = Q(ik.mid), w = Q(ik.end), u = unit(m, w), n = perp(u);
+  const b = far ? -0.22 : 0, a = Q(sh), m = Q(ik.mid), w = Q(ik.end), u = pincerAxis(ik,k), n = perp(u);
   seg(L, a, m, 26 * k, 22 * k, SHELL, b); seg(L, m, w, 22 * k, 22 * k, SHELL, b - 0.04);   // a thick arm, never a stalk
   const at = (x, y) => [w[0] + u[0] * x * k + n[0] * y * k, w[1] + u[1] * x * k + n[1] * y * k];
   pillowShapes(L, [[...at(18, 0), 24 * k, 17 * k]], SHELL, { r: 8, bias: b + 0.06, tex: clusters(9, 0.05, 3) });
   // the fixed finger (below), and the moving finger (above) opened by `open`
   pillowPoly(L, [at(32, 4), at(66, 12), at(70, 18), at(40, 16)], PALE, { r: 4, bias: b });
+  for(const x of [41,51,60]) {
+    const y=4+(x-32)*.23;
+    pillowPoly(L,[at(x-4,y+3),at(x+1,y-4),at(x+4,y+4)],TOP,{r:2,bias:b});
+  }
   const o = open * 40, f = (x, y) => { const v = rot([x, y], -o); return at(30 + v[0], -4 + v[1]); };
   pillowPoly(L, [f(0, 0), f(36, -8), f(42, -2), f(10, 8)], PALE, { r: 4, bias: b + 0.08 });
+  for(const x of [13,22,31]){
+    const y=9-x*.25;
+    pillowPoly(L,[f(x-4,y-3),f(x,y+4),f(x+4,y-4)],TOP,{r:2,bias:b+.05})
+  }
   for (let i = 0; i < 3; i++) { const q = at(4 + i * 10, -14); L.rect(Math.round(q[0]), Math.round(q[1]), 3, 3, BARN[1 + (i & 1)]); }
 }
 function front(L, Q, s, p) {
@@ -52,7 +69,12 @@ function front(L, Q, s, p) {
   for (let i = 0; i < 5; i++) { const q = [t[0] - 30 + i * 13, t[1] - 22 + Math.abs(i - 2) * 3]; L.rect(Math.round(q[0]), Math.round(q[1]), 4, 3, BARN[2]); }
   // eye stalks and eyes, feelers, the working mouth
   const e = Q(s.eyes);
-  for (const [dx, h] of [[0, 32], [12, 28]]) { rib(L, [[e[0] + dx, e[1]], [e[0] + dx + 4, e[1] - h]], [6, 5], SHELL, 0.05); pillowShapes(L, [[e[0] + dx + 4, e[1] - h - 2, 5, 5]], IRON, { r: 3, bias: 0.25 }); L.rect(e[0] + dx + 5, e[1] - h - 4, 2, 2, BARN[3]); }
+  for (const [dx, h] of [[0, 32], [12, 28]]) { rib(L, [[e[0] + dx, e[1]], [e[0] + dx + 4, e[1] - h]], [6, 5], SHELL, 0.05); pillowShapes(L, [[e[0] + dx + 4, e[1] - h - 2, 5, 5]], IRON, { r: 3, bias: 0.25 }); const k=bench(L,[e[0]+dx+4,e[1]-h-2]);
+    k.fill(HERO.coat[4],-4,-1,-1,-4,3,-3,4,0,2,3,-3,2);
+    k.line(HERO.coat[5],-2,-2,2,-2,3,0);
+    k.line(INK0,1,-1,1,2);
+    k.dot(HERO.shirt[3],0,-2);
+    k.line(TOP[3],-3,5,-5,12,-6,h-4); }
   rib(L, [[e[0] + 14, e[1] + 4], [e[0] + 60, e[1] - 30], [e[0] + 110, e[1] - 40]], [3, 2, 1], SHELL, 0.1);
   for (let i = 0; i < 3; i++) rib(L, [[t[0] + 46, t[1] + 6 + i * 6], [t[0] + 58, t[1] + 10 + i * 7]], [4, 2], SOFT, 0.05);
 }
@@ -64,8 +86,10 @@ function body(p) {
   F.part((L) => legs(L, Q, s, p, false), { sep: INK0 });
   F.part((L) => claw(L, Q, s.shN, s.armN, p.oN, 1.55, false), { sep: INK0 });
   finish(F);
-  const u = unit(s.armN.mid, s.armN.end), tip = add(s.armN.end, u, 90);
-  return { F, claw: tip, clawF: add(s.armF.end, unit(s.armF.mid, s.armF.end), 40), eyes: s.eyes, coil: s.B([-70, -90]) };
+  const u = pincerAxis(s.armN,1.55), tip = add(s.armN.end, u, 90);
+  // The outward flex changes the picture. Keep the thrust's original reach.
+  const thrust=add(s.armN.end,unit(s.armN.mid,s.armN.end),90);
+  return { F, claw: tip, thrust, clawF: add(s.armF.end, pincerAxis(s.armF,1.05), 40), eyes: s.eyes, coil: s.B([-70, -90]) };
 }
 // the barge's stern: a hull of strakes curving up to the transom, a broken edge in front, iron bands, barnacles
 // along the waterline and weed hanging off it; crack splits it into pieces sliding apart
@@ -87,6 +111,20 @@ function hull(p) {
       for (let n = 1; n < 12; n++) for (let i = 0; i + 1 < BOT.length; i++) {
         const a0 = sh([BOT[i][0], BOT[i][1] - n * 15]), a1 = sh([BOT[i + 1][0], BOT[i + 1][1] - n * 15]), st = Math.ceil(Math.hypot(a1[0] - a0[0], a1[1] - a0[1]));
         for (let t = 0; t <= st; t++) { const x = Math.round(lerp(a0[0], a1[0], t / st)), y = Math.round(lerp(a0[1], a1[1], t / st)); if (inside(x, y) && inside(x, y - 2) && inside(x, y + 2)) L.px(x, y, WOOD[1]); }
+      }
+      // The port lights are hinged to individual planks when the hull splits.
+      for(let i=0;i<4;i++){
+       const x=-138+i*44;if(x<x0||x>=x1)continue;
+       const {line,fill}=bench(L,sh([x,-144+i*10]),p.tilt*Math.PI/180);
+       const r=[9,11,13,11][i],g=HERO.gold,b=HERO.leather;
+       fill(b[1],-r,-4,-5,-r,5,-r,r,-4,r,5,4,r,-4,r,-r,4);
+       fill(b[0],-r+3,-2,-4,-r+3,3,-r+3,r-3,-3,r-3,4,3,r-3,-3,r-3,-r+3,3);
+       line(g[1],-r,2,-r,-5,-5,-r,5,-r,r,-4);
+       line(g[2],-r,-3,-r,-5,-4,-r+1,2,-r+1);
+       line(b[3],r,-4,r,4,4,r,-4,r);
+       line(g[1],-4,r-4,3,r-5,r-3,1);
+       line(g[2],1,r-5,4,r-6);
+       if(i===1||i===2)line(g[3],i-4,3,i-2,1,i+1,1)
       }
       // the wale along the sheer, barnacles along the bottom, weed off it
       const sheer = [[28, -154], [-40, -168], [-110, -184], [-176, -204]].map(sh).filter((q) => inside(Math.round(q[0]), Math.round(q[1]) + 4) || true);
@@ -121,8 +159,8 @@ const SLAM = keyed([
   [6, IDLE[0], 'io'],
   [12, P({ b: [-4, -66], tilt: -8, cN: [110, -150], oN: 0.6, cF: [90, -165], oF: 0.6 }), 'out'],
   [12, P({ b: [-6, -70], tilt: -10, cN: [104, -160], oN: 0.7, cF: [84, -174], oF: 0.7 }), 'io'],
-  [4, P({ b: [8, -44], tilt: 8, cN: [170, -8], oN: 0.1, cF: [150, -10], oF: 0.1 }), 'in'],
-  [14, P({ b: [8, -42], tilt: 9, cN: [172, -6], oN: 0, cF: [152, -8], oF: 0 }), 'io'],
+  [4, P({ b: [8, -44], tilt: 8, cN: [170, -33], oN: 0.1, cF: [150, -24], oF: 0.1 }), 'in'],
+  [14, P({ b: [8, -42], tilt: 9, cN: [172, -31], oN: 0, cF: [152, -22], oF: 0 }), 'io'],
   [12, IDLE[0], 'io'],
 ]);
 // the grab: the great claw reaches up and over at what is above it, opens (the tell), and snaps shut
@@ -163,7 +201,7 @@ function props(pk) {
 }
 
 export function pack() {
-  const pk = new Pack('wharf'), keys = ['claw', 'clawF', 'eyes', 'coil'], bm = new Map(), hm = new Map();
+  const pk = new Pack('wharf'), keys = ['claw', 'thrust', 'clawF', 'eyes', 'coil'], bm = new Map(), hm = new Map();
   const bodyM = (p) => { const k = JSON.stringify(p); if (!bm.has(k)) bm.set(k, body(p)); return bm.get(k); };
   const hullM = (p) => { const k = JSON.stringify([p.b, p.tilt, p.crack]); if (!hm.has(k)) hm.set(k, hull(p)); return hm.get(k); };
   const put = (name, poses, durs, loop = false) => layered(pk, name, poses, durs, loop, { body: bodyM, layers: [{ pre: 'hull', fn: hullM }], keys });

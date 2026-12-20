@@ -1,3 +1,4 @@
+import {castellans} from './_relics.mjs';
 // The boss of the Armoury: THE TWIN CASTELLANS. Two knights in blued plate, the castle's last wardens, hollow now:
 // what moves in the armour is ash, and a dull ember in each visor slit. The Elder wears the oxblood surcoat and a gold
 // coronet on his great helm and swings a two-handed greatsword; the Younger wears night blue and a tall spike on his
@@ -105,6 +106,7 @@ function knight(kind, pose) {
   if (p.sm) F.part((L) => { const [a0, a1, r0, r1] = p.sm, hd = p.sword ? aN.hd : aF.hd, n = 7, pts = [], ws = [];
     for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; pts.push(T(add(hd, dir(a), (r0 + r1) / 2))); ws.push((r1 - r0) * (0.2 + (0.6 * i) / n)); }
     ribbon(L, pts, ws, (s, uu, x, y) => { const t = uu / ((r1 + r0) * 0.5 * Math.abs((a1 - a0) * Math.PI / 180) || 1); if (t < 0.35 && hash(x >> 1, y >> 1, 7) > t * 2.6) return 0; return Math.abs(s) < 0.35 ? PL[6] : PL[5]; }, { flat: true }); });
+  if(!p.fall) castellans(F,kind,shN,hip,aN.el,aN.hd,p.lean);
   F.finish();
   const wpnHand = p.sword ? aN.hd : aF.hd, wdeg = p.w, wl = p.sword ? 8 + BLADE * p.blen : SPEAR - 54;
   F.anchors = { tip: add(wpnHand, dir(wdeg), wl), hand: wpnHand };

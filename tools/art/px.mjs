@@ -130,6 +130,19 @@ export class Atlas {
     const order = [...this.items].sort((a, b) => b.img.h - a.img.h);
     let x = 0, y = 0, rowH = 0, W = 0; const pos = new Map();
     for (const it of order) { if (x + it.img.w + 1 > this.maxW) { x = 0; y += rowH + 1; rowH = 0; } pos.set(it, [x, y]); x += it.img.w + 1; rowH = Math.max(rowH, it.img.h); W = Math.max(W, x); }
+    // Backfill earlier shelves on very tall packs. Keep the original layout
+    // for any sheet which already fits in the mobile texture budget.
+    if (y+rowH>2048) {
+      const shelves=[];
+      let height=0,width=0;
+      for(const it of order){
+        let row=shelves.find(r=>r.x+it.img.w+1<=this.maxW);
+        if(!row){row={x:0,y:height};shelves.push(row);height+=it.img.h+1}
+        pos.set(it,[row.x,row.y]);
+        row.x+=it.img.w+1;width=Math.max(width,row.x)
+      }
+      W=width;y=height-1;rowH=0
+    }
     const img = new Img(W, y + rowH), frames = {};
     for (const it of this.items) { const [px, py] = pos.get(it); img.blit(it.img, px, py); const m = { ...it.meta }; delete m.ox; delete m.oy; frames[it.name] = { x: px, y: py, w: it.img.w, h: it.img.h, ox: it.ox, oy: it.oy, ...m }; }
     return { img, frames };

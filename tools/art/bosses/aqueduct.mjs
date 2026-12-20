@@ -48,6 +48,13 @@ function head(deg, open, bare = false) {
     if (open && t > bot - 2.5 && s > -2) return t > bot - 1 ? OX[1] : OX[3];                     // the gullet behind the teeth
     const eye = Math.hypot(s - 15, t + 4); if (eye < 4.2) return eye < 1.5 ? BL[4] : eye < 2.8 ? BL[3] : eye < 3.6 ? BL[2] : BL[0];
     if (Math.hypot(s - 15, t + 4) < 5.6 && t < -4) return HD[1];                                // the brow over it
+    // Interlocking gill covers, behind the eye. Rotate with the skull.
+    if(s>-24&&s<6&&t>top+2&&t<4){
+      const seam=((s+30+Math.sin((t+9)*.19)*3)%6);
+      if(seam<.72)return HD[1];
+      if(seam<1.7)return t<-4?HD[5]:HD[3];
+      if(t>0&&seam>4)return OX[2]
+    }
     if (s > -24 && s < -12 && (((s + 24) % 4) + 4) % 4 < 1.2 && t > mid - half * 0.5 && t < mid + half * 0.4) return HD[1];   // gill slits
     const nt = clamp((t - mid) / half, -1, 1) * edge, n2 = clamp(ns * 0.8 - (t < mid ? 0.18 : 0), -1, 1), nz = Math.sqrt(Math.max(0.05, 1 - nt * nt - n2 * n2));
     if (t > mid + half * 0.5) return tone(BY, g.L(n2, nt, nz) - 0.12);                            // the pale lip and throat
