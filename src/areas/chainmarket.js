@@ -212,7 +212,7 @@ const ROOM = {
     back(K, 'cm_strongroom_plate', 'par_strongroom_wall', 0.7);
     K.prop('sc_padlock_stand', 23, 23).prop('sc_chain_heap', 35, 23).prop('sc_w_hasp', 20, 17).prop('extras/rust_chain_run', 26, 18);
     K.candles(23, 14);
-    K.ent('chest', 2, 20, { item: 'gold', id: r.id + ':well' });   // what the hoist dropped: the early way down pays
+    K.ent('chest', 1.5, 23, { item: 'gold', id: r.id + ':well' });   // what the hoist dropped, at the foot of the well: the early way down pays (on the floor, the well's stair has its beams)
     prize(r, K, 18, 23);
   },
 };

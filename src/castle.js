@@ -537,7 +537,8 @@ export function buildRoom(r) {
       const form = (rhythm + j + (hashStr(r.id) >> 3)) % 3, lands = (c, d) => (d > 0 ? c <= b - 1 : c >= a + 1);
       const T0 = { keep: [...swing(j), ...swing(j - 1)], soft: shows(0, Y(j, FL), CH), reach: 5, forms: ['back'], well: true, deck: doorAt(j - 1, 'W') && doorAt(j - 1, 'E') };   // (the doors of the deck it comes up into too: its well keeps out of their swing; a deck with a doorway at each end is kept whole, its head a deck head)
       const broad = { ...T0, flights: [3, 4], nmin: 5, nmax: 10, wide: 8, wmin: 6, gaps: [4, 3, 2] }, close = { ...T0, flights: [3, 4, 2], nmin: 5, nmax: 11, gaps: form ? [3, 2, 4] : [2, 3] };
-      const plan = (form === 1 && SPs(Y(j, FL), CH, a, b, lands, broad)) || SPs(Y(j, FL), CH, a, b, lands, close) || SPs(Y(j, FL), CH, a, b, lands, { ...close, gaps: [2, 3, 4], flights: [2, 3, 4] }) || SP(Y(j, FL), CH, a, b, lands, close);
+      const wider = { ...close, gaps: [2, 3, 4], flights: [2, 3, 4] }, shorter = { ...wider, nmin: 4 };   // (a storey whose doorways leave little room: a short last flight)
+      const plan = (form === 1 && SPs(Y(j, FL), CH, a, b, lands, broad)) || SPs(Y(j, FL), CH, a, b, lands, close) || SPs(Y(j, FL), CH, a, b, lands, wider) || SPs(Y(j, FL), CH, a, b, lands, shorter) || SP(Y(j, FL), CH, a, b, lands, close) || SP(Y(j, FL), CH, a, b, lands, shorter);
       if (plan && form === 2) { const q = plan.reduce((m, s) => (s.n > m.n ? s : m), plan[0]); if (q.n >= 8) { q.gap = Math.floor(q.n / 2) - 1; } }
       if (plan) { stairs(plan); above = { x: plan[0].x, d: plan[0].d, f: plan[0].f }; for (const q of plan) if (q.gap != null) for (const k of [q.gap, q.gap + 1]) set(q.x + q.d * k, q.f - 1 - k, T.AIR); } else { above = null; for (const [y, sd] of [[2, 'C'], [5, 'L'], [8, 'C'], [11, 'R'], [14, 'C'], [17, 'L'], [20, 'C']]) r.ledges.push([Y(j, y), sd]); r.laddered = (r.laddered || 0) + 1; }
     }
