@@ -47,8 +47,15 @@ and three DS games) and of the platformer-design literature (sources at the foot
 A room may carry one (`r.scen`). It fires the first time he comes in and one visit in fifteen after; the doors and
 hatches lock and glow red, a notice says what is happening and what to do, and they open when it is done.
 `ambush` (waves from the room's own places), `vigil` (stay alive until the bell), `snuff` (put out every candle while
-its keepers come). Use only foes already met, an easier last wave, a reward at the end, and no more than three or four
-an area. Generated rooms with none get a seeded ambush about one room in seven.
+its keepers come), and each a different thing to do: `hunt` (cut down the marked man of a crowd), `kindle` (light the
+cold braziers with UP while the dark comes out beside them), `toll` (ring every bell up the room before the hour),
+`ward` (keep a thing whole: raiders make for it, and only meeting them or striking them turns them), `nests` (break what
+the foes keep coming out of, then what comes last), `sigils` (break the stones that ward a foe, then him), `flight`
+(reach the far door before the bell, harried). Choose the kind the room's purpose and shape ask for. While one runs,
+everything left to deal with is marked (`src/marks.js`: a chevron over it on screen, an arrow at the edge of the view
+when it is not; red barbs for foes, gold points for things to do) and the notice counts it. Use only foes
+already met, an easier last part, a reward at the end, nothing let out by the door he came in, never two sealed rooms
+side by side, and no more than three or four an area (`node tools/check_scen.mjs` checks both). Generated rooms with none get a seeded ambush about one room in seven.
 
 ## Saves, warps, bosses
 * A font within three rooms of the way in, one midway, one off the boss's approach; a wayring by the way in and one
