@@ -20,7 +20,7 @@ Both districts were approved by the two critics in round 3 and merged (`src/area
   break it. The viaduct gap in `approach_c` wants a parapet. The knot of about eight at f's pavise rack is heavy but
   within `HARD`. The quarry (`approach_a`) keeps no scenario; the passage (`approach_3`) is the rest before the Captain.
   The hub font's pier bowman reaches a newcomer in about 4 s (a sentry changed nothing). The flame-horn banner pylon in
-  `approach_f` (`bgobj/apb_banner_pylon`) has no line in the flags' `SPECS` yet, so it hangs still.
+  `approach_f` waves (its `SPECS` line uses the `post` and `pleated` options of `src/flags.js`).
 * **Dukes' Row** (merged earlier the same day). The scaldpot portent (`src/portent_sites.js`) in `dukesrow_b` stands at
   (27,23), 3.5 tiles from the gardeners' trap at x 30.5: move it about 8 tiles off. In `dukesrow_c` the garden front's
   pilasters and string course stop at x 78 (carry them to the areaway at x 106, or end the house with a quoin), and the
