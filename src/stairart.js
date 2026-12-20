@@ -64,7 +64,7 @@ export function paintStairs(t, b, r, sx, sw, S, own) {
   if (!fl.length) return;
   const at = (x, y) => (x < 0 || x >= W || y < 0 || y >= H ? T.SOLID : r.g[y * W + x]);
   const slope = (x, y) => { const g = at(x, y); return g === T.UP || g === T.DOWN; };
-  const F = (c, x, y, w, h, col) => { if (w <= 0 || h <= 0) return; c.fillStyle = col; c.fillRect(x - sx, y, w, h); };
+  const last = new Map(), F = (c, x, y, w, h, col) => { if (w <= 0 || h <= 0 || x + w < sx || x > sx + sw) return; if (last.get(c) !== col) { c.fillStyle = col; last.set(c, col); } c.fillRect(x - sx, y, w, h); };   // fillStyle parsed only when it changes
   const x0s = sx - 64, x1s = sx + sw + 64;
   const deep = mat === 'stone' ? 14 : mat === 'timber' ? 11 : 10;
   // ---- treads and strings, column by column
