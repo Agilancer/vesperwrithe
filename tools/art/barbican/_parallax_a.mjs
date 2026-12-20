@@ -35,19 +35,20 @@ export const drumMarch = () => { const H = 224, T = new Tx(H), yW = H - 86, B0 =
     for (let y = 30; y < 64; y++) { const hw = Math.max(1, Math.round((y - 30) / 34 * 9)); for (let x = 344 - hw; x < 344 + hw; x++) T.px(x, y, at(Dp, x >= 344 ? (x === 344 + hw - 1 ? 4.6 : B0) : B0 - 0.6)); }
     for (let j = 0; j < 5; j++) T.px(344, 30 - j, at(Ir, 2.4)); T.px(343, 27, at(Ir, 2.4)); T.px(345, 27, at(Ir, 2.4));
     for (let j = 0; j < 8; j++) { T.px(341, 78 + j, at(Dp, 1.4)); T.px(346, 78 + j, at(Dp, 1.4)); } }
+  // the pushed-back drum first: it stands behind the curtain, which hides its foot
+  farDrum(T, 372, 13, 92, yW + 8, { b: B0 + 0.4, cap: 'cone', rh: 22, seed: 7, lit: 0.4 });
   // the curtain, its walk and merlons
   farWall(T, 0, W, yW, H, { R: Dp, base: B0 - 0.2, seed: 6, ch: 14, bw: 30, line: 0.5, vary: 0.4 });
   for (let x = 0; x < W; x++) { T.px(x, yW + 5, at(Dp, B0 + 0.6)); T.px(x, yW + 6, at(Dp, B0 - 1.4)); }
   ragMerlons(T, 0, W, yW, { b: B0, seed: 61, loss: 0.14 });
-  // the pushed-back drum first (it stands behind the curtain's line), then the near ones
-  farDrum(T, 372, 13, 92, yW + 8, { b: B0 + 0.4, cap: 'cone', rh: 22, seed: 7 });
-  farDrum(T, 58, 27, 62, H, { b: B0 - 0.3, cap: 'cone', rh: 34, seed: 2, slits: [[-10, 96, 9], [7, 126, 9]] });
+  // the near drums, each lit to its own width
+  farDrum(T, 58, 27, 62, H, { b: B0 - 0.3, cap: 'cone', rh: 34, seed: 2, lit: 0.65, slits: [[-10, 96, 9], [7, 126, 9]] });
   { const x0 = 212, x1 = 238, top = 102; farWall(T, x0, x1, top, H, { R: Dp, base: B0 - 0.4, seed: 12, ch: 14, bw: 26 }); for (let x = x0 - 2; x < x1 + 2; x++) for (let j = 0; j < 4; j++) T.px(x, top + j, at(Dp, j === 0 ? B0 + 1 : j === 3 ? B0 - 2 : B0 - 0.2));
     for (let y = H - 40; y < H; y++) for (let x = x0 + 5; x < x1 - 5; x++) { const r = (x1 - x0 - 10) / 2, cx = (x0 + x1) / 2, top2 = H - 40 + r; if (y >= top2 || Math.hypot(x + 0.5 - cx, y + 0.5 - top2) <= r) T.px(x, y, at(Dp, 0.6)); } }
-  farDrum(T, 196, 21, 80, H, { b: B0 - 0.3, cap: 'crenel', seed: 3, slits: [[-7, 106, 9]] });
-  farDrum(T, 254, 21, 84, H, { b: B0 - 0.3, cap: 'crenel', seed: 4, pane: [4, 104], slits: [[-9, 132, 8]] });
-  farDrum(T, 448, 17, 104, H, { b: B0 - 0.4, cap: 'broken', seed: 5, slits: [[-2, 126, 8]] });
-  haze(T, H - 44, H, { k: 1.4, seed: 9 }); foot(T, 6); return T; };
+  farDrum(T, 196, 21, 80, H, { b: B0 - 0.3, cap: 'crenel', seed: 3, lit: 0.5, slits: [[-7, 106, 9]] });
+  farDrum(T, 254, 21, 84, H, { b: B0 - 0.3, cap: 'crenel', seed: 4, lit: 0.3, pane: [4, 104], slits: [[-9, 132, 8]] });
+  farDrum(T, 448, 17, 104, H, { b: B0 - 0.4, cap: 'broken', seed: 5, lit: 0.6, slits: [[-2, 126, 8]] });
+  haze(T, H - 44, H, { k: 1.4, seed: 9, flat: true }); foot(T, 6); return T; };
 
 // 4: the gatehouse across the yard: twin slab towers with twin lit slits at their heads, a passage mouth 68 wide x 82 tall under a flat head, wall running off both sides
 export const gatehouseFar = () => { const H = 248, T = new Tx(H); dusk(T, H, { cloud: 54, cs: 2 }); const y0 = H - 96, cx = 256;

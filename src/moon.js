@@ -2,38 +2,53 @@
 // bright rim are baked (tools/art/woods_distance.mjs moon()); the halo round them is the night itself under the moon,
 // lifted up its own ramp: two rungs in the ring next to the rim, one rung out to the glow's reach. The night is banded, so
 // a halo of fixed colours is paler than the dark bands it crosses and darker than the pale ones; lifted, it is a step over
-// whichever band it lies on, and its rings stay true circles. The night is one picture tiled from the corner of the view,
-// so the halo is made again only when the moon moves a pixel.
+// whichever band it lies on, and its rings stay true circles.
+// Cost: the night is lifted once (two copies, +1 and +2 rungs), each moon size cuts two hard-edged discs once, and a
+// frame only lays the lifted copies through the discs in one reused scratch canvas (drawImage and `destination-in`).
 import { canvasOf } from './assets.js';
 const RING = 9, REACH = 31;   // past the disc's edge: the near ring's outer edge, the glow's (the rim is the first 2 px, baked)
 const FILL = 0xff643228;      // the night under its picture in a tall view (#283264, src/areakit.js and src/world.js)
-let night = null, last = null;
+const BELOW = 160;            // rows of that fill kept under the lifted night
+// over the night's palest band two paler rungs of the master ramps (stone[5], cloud[5]), so a halo low in the sky lifts too
+const PALE = [0xff95706a, 0xffae938a];
+let lifted = null, scratch = null;
+const discs = new Map();
 const luma = (c) => (c & 255) * 0.299 + ((c >> 8) & 255) * 0.587 + ((c >>> 16) & 255) * 0.114;
-// the night's pixels, and its ramp: its band colours (each covers a good part of it), darkest first
-function read(N) {
-  if (night && night.img === N.img) return night;
-  const g = canvasOf(N.w, N.h).getContext('2d'); g.drawImage(N.img, 0, 0);
-  let d; try { d = new Uint32Array(g.getImageData(0, 0, N.w, N.h).data.buffer); } catch (e) { return (night = { img: N.img, d: null }); }
+// the night lifted one and two rungs: its band colours (each covers a good part of it) are its ramp, darkest first
+function lift(N) {
+  if (lifted && lifted.img === N.img) return lifted;
+  const w = N.w, h = N.h, g = canvasOf(w, h).getContext('2d'); g.drawImage(N.img, 0, 0);
+  let d; try { d = new Uint32Array(g.getImageData(0, 0, w, h).data.buffer); } catch (e) { return (lifted = { img: N.img, ok: false }); }
   const n = new Map(); for (const c of d) n.set(c, (n.get(c) || 0) + 1);
-  const ramp = [...n].filter(([, k]) => k > d.length / 400).map(([c]) => c).sort((a, b) => luma(a) - luma(b)), at = new Map(ramp.map((c, i) => [c, i]));
-  const up = (c, k) => { const i = at.get(c); return i === undefined ? c : ramp[Math.min(ramp.length - 1, i + k)]; };
-  return (night = { img: N.img, w: N.w, h: N.h, d, up });
+  const ramp = [...n].filter(([, k]) => k > d.length / 400).map(([c]) => c).sort((a, b) => luma(a) - luma(b));
+  for (const c of PALE) if (luma(c) > luma(ramp[ramp.length - 1])) ramp.push(c);
+  const at = new Map(ramp.map((c, i) => [c, i])), up = (c, k) => { const i = at.get(c); return i === undefined ? c : ramp[Math.min(ramp.length - 1, i + k)]; };
+  const copy = (k) => { const c = canvasOf(w, h + BELOW), x = c.getContext('2d'), im = x.createImageData(w, h + BELOW), o = new Uint32Array(im.data.buffer);
+    for (let i = 0; i < w * h; i++) o[i] = up(d[i], k); o.fill(up(FILL, k), w * h); x.putImageData(im, 0, 0); return c; };
+  return (lifted = { img: N.img, ok: true, w, h: h + BELOW, L: [null, copy(1), copy(2)] });
+}
+// a hard-edged disc of radius r centred in an s x s canvas (pixel centres inside r)
+function disc(s, r) {
+  const k = s + ':' + r; let c = discs.get(k); if (c) return c;
+  c = canvasOf(s, s); const x = c.getContext('2d'), im = x.createImageData(s, s), o = new Uint32Array(im.data.buffer), m = s / 2;
+  for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) if (Math.hypot(i + 0.5 - m, j + 0.5 - m) < r) o[j * s + i] = 0xffffffff;
+  x.putImageData(im, 0, 0); discs.set(k, c); return c;
 }
 // x, y: the moon's centre in the view
 export function drawMoon(ctx, N, M, x, y) {
-  const b = M.w >> 1, R = b - 51, r2 = R + REACH, s = r2 * 2 + 2, x0 = x - r2 - 1, y0 = y - r2 - 1, S = N && read(N);
-  if (S && S.d) {
-    const key = x0 + ',' + y0 + ',' + R;
-    if (!last || last.key !== key || last.img !== S.img) {
-      const c = canvasOf(s, s), g = c.getContext('2d'), im = g.createImageData(s, s), o = new Uint32Array(im.data.buffer);
-      for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) {
-        const dd = Math.hypot(i - r2 - 0.5, j - r2 - 0.5); if (dd >= r2) continue;   // the disc and the near ring's inside are covered by the picture
-        const vx = x0 + i, vy = y0 + j, c0 = vy >= 0 && vy < S.h ? S.d[vy * S.w + (((vx % S.w) + S.w) % S.w)] : FILL;
-        o[j * s + i] = S.up(c0, dd < R + RING ? 2 : 1);
-      }
-      g.putImageData(im, 0, 0); last = { key, img: S.img, c };
+  const b = M.w >> 1, R = b - 51, r2 = R + REACH, s = r2 * 2 + 2, x0 = x - r2 - 1, y0 = y - r2 - 1;
+  if (y0 + s <= 0 || x0 + s <= 0 || x0 >= ctx.canvas.width) return;   // nothing of it in the view
+  const S = N && lift(N);
+  if (S && S.ok) {
+    if (!scratch || scratch.width < s) scratch = canvasOf(s, s);
+    const g = scratch.getContext('2d');
+    for (const [k, r] of [[1, r2], [2, R + RING]]) {
+      g.globalCompositeOperation = 'copy'; g.clearRect(0, 0, s, s); g.globalCompositeOperation = 'source-over';
+      // the night is tiled from the corner of the view: lay its lifted copy the same way under the moon
+      for (let tx = Math.floor(x0 / S.w) * S.w; tx < x0 + s; tx += S.w) g.drawImage(S.L[k], tx - x0, -y0);
+      g.globalCompositeOperation = 'destination-in'; g.drawImage(disc(s, r), 0, 0); g.globalCompositeOperation = 'source-over';
+      ctx.drawImage(scratch, 0, 0, s, s, x0, y0, s, s);
     }
-    ctx.drawImage(last.c, x0, y0);
   }
   ctx.drawImage(M.img, x - b, y - (M.h >> 1));
 }

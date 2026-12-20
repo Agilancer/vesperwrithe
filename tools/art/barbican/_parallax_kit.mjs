@@ -91,14 +91,15 @@ export const silTx = (H, fn, o = {}) => { const T = new Tx(H), S = new Sil(H), p
 // a haze over the foot of a far mass: lifts what is painted by whole steps, thickening downward, each step's edge a single wavering line in 2 px steps
 export function haze(T, y0, y1, o = {}) { const k = o.k ?? 2, sd = o.seed ?? 5;
   for (let y = y0; y < y1; y++) { const q = ((y - (y & 1)) - y0) / Math.max(1, y1 - y0);
-    for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const d = Math.floor(q * k + hz(x, sd)); if (d > 0) T.px(x, y, lit(c, d)); } } }
+    for (let x = 0; x < W; x++) { const c = T.get(x, y); if (!(c >>> 24)) continue; const d = Math.floor(q * k + (o.flat ? 0 : hz(x, sd))); if (d > 0) T.px(x, y, lit(c, d)); } } }   // o.flat: level edges
 // a far drum tower: a cylinder in three flat bands (shadow west, body, moon-lit east with a one-pixel rim), no courses (it is far), a
 // corbelled parapet a little proud of it, then merlons, a cone of slates with its finial seated on the tip, or a crown broken off in
-// blocks. o: { b (body value), cap: 'crenel'|'cone'|'broken', rh (cone rise), slits: [[dx, y, h]], pane: [dx, y], seed }
+// blocks. o: { b (body value), cap: 'crenel'|'cone'|'broken', rh (cone rise), slits: [[dx, y, h]], pane: [dx, y], lit (where the lit east band
+// starts, -1..1 across it, 0.55 by default), seed }
 export function farDrum(T, cx, r, top, yb, o = {}) { const R = o.R ?? Dp, b = o.b ?? 3, sd = o.seed ?? 1, cap = o.cap ?? 'crenel';
   // a broken crown steps down in blocks three or four wide, each its own height
   const crown = cap === 'broken' ? (x) => top + 4 * Math.floor(hash(Math.floor((x - cx + r) / 4), 1, sd) * 3) + (x > cx ? 4 : 0) : () => top;
-  for (let x = cx - r; x < cx + r; x++) { const u = (x + 0.5 - cx) / r, band = u < -0.45 ? -1 : u > 0.55 ? 1 : 0;
+  for (let x = cx - r; x < cx + r; x++) { const u = (x + 0.5 - cx) / r, band = u < -0.45 ? -1 : u > (o.lit ?? 0.55) ? 1 : 0;
     for (let y = crown(x); y < yb; y++) { let t = b + band; if (x === cx + r - 1) t = b + 2; if (y === crown(x) && cap === 'broken') t = b + 1; T.px(x, y, at(R, t)); } }
   if (cap !== 'broken') { const pw = r + 3;
     for (let x = cx - pw; x < cx + pw; x++) for (let j = 0; j < 6; j++) { const u = (x + 0.5 - cx) / pw; let t = b + (u < -0.4 ? -1 : u > 0.5 ? 1 : 0); if (j === 0) t += 1; if (j === 5) t = b - 2; if (x === cx + pw - 1) t = b + 2; T.px(x, top - 6 + j, at(R, t)); }

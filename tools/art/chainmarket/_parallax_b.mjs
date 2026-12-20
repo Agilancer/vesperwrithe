@@ -7,7 +7,7 @@ const S = (H, o, fn) => () => { const T = Tx(H); dusk(T, H, o); fn(T, H); return
 function smoke(T, x, y, h, sd = 1) { for (let j = 0; j < h; j++) { const q = j / h, rw = 3 + q * 11, cx = x + q * 18 + Math.sin(j * 0.2 + sd) * 3; for (let i = -rw; i < rw; i++) { const t = 1 - Math.abs(i) / rw; if (t * (1 - q * 0.6) < 0.4 + (hash(Math.floor(i / 2), j >> 1, sd) - 0.5) * 0.3) continue; T.px(cx + i, y - j, at(Cd, 1.3 + (i > rw * 0.3 ? 0.9 : i < -rw * 0.4 ? -0.5 : 0.1) + q * 0.4)); } } }
 
 // 10: smoke from a few chimneys over lanes of tile-roofed houses (hip roofs, doors at 72), the smoke in banded grey puffs
-export const smokeLanes = S(232, { cloud: 70, cs: 3, stars: 36, moon: [70, 40, 9] }, (T, H) => { const yb = H;
+export const smokeLanes = S(232, { cloud: 70, cs: 3, stars: 36 }, (T, H) => { const yb = H;
   const L = [[-40, 110, 3], [70, 100, 5], [170, 120, 8], [290, 96, 9], [386, 86, 12]]; L.forEach(([x0, w, sd], i) => bldg(T, { x0, x1: x0 + w, yb, n: 1, roof: 'hip', h: 40, seed: sd, d: 2.0 + (i & 1) * 0.3, door: x0 + Math.round(w / 2), gwins: w > 110 ? 1 : 0, wins: 1, glit: [0], chim: [x0 + 26 + (i % 3) * 20, 30] }));
   for (const [sx, sy, hh, sd] of [[44, yb - 168, 54, 1], [170, yb - 168, 70, 2], [340, yb - 168, 46, 3], [470, yb - 168, 60, 4]]) smoke(T, sx, sy, hh, sd);
   haze(T, yb - 130, yb - 90, { k: 1.2, seed: 2 }); foot(T, 8); });
@@ -33,6 +33,9 @@ export const farSquare = () => { const H = 200, yb = H - 14, eave = yb - 92, T =
     if (lay !== 1) S.rect(dx - 5, eave + 8, dx + 5, eave + 22, 2);
     if (roof === 'crow') S.rect(xc - 2, eave - 18, xc + 2, eave - 6, 2);
     R.paint(T, { base: Dp[3], rimT: St[4], rimR: St[3] });
+    // a roof's slopes: the west one a step into shadow, the east one's edge lit by the moon
+    if (roof === 'gable' || roof === 'hip') for (let y = eave - n - 1; y < eave; y++) for (let x = x0 - 3; x < x1 + 3; x++) if (R.get(x, y) === 1) {
+      if (x >= xc && (R.get(x + 1, y) !== 1 || R.get(x, y - 1) !== 1)) T.px(x, y, St[4]); else if (x < xc && R.get(x, y - 1) === 1 && R.get(x - 1, y) === 1) T.px(x, y, Dp[2]); }
     S.paint(T, { base: warm ? Hl[3] : St[3], base2: Dp[3], rimT: warm ? Hl[4] : St[4], rimR: warm ? Hl[4] : St[4] });
     for (let x = x0; x < x1; x++) for (const y of [eave, eave + 1, eave + 2]) if (S.get(x, y) === 1) T.px(x, y, y < eave + 2 ? (warm ? Hl[4] : St[4]) : Dp[3]);   // the string course at the eaves, its shadow under it
     if (i === 3) panes.push([dx - 5, eave + 8, 10, 14]); if (i === 6) panes.push([x0 + Math.round(w * 0.82) - 5, yb - 62, 10, 20]); });
@@ -48,7 +51,7 @@ export const farSquare = () => { const H = 200, yb = H - 14, eave = yb - 92, T =
   return T; };
 
 // 12: bell tower and belfries in fog: two slab towers with louvred stages (one with a clock disc) standing out of a thick fog band over low roofs
-export const fogBelfries = S(256, { cloud: 90, cs: 12, stars: 50, moon: [120, 44, 10], top: 0.4, bot: 4.6 }, (T, H) => { const yb = H;
+export const fogBelfries = S(256, { cloud: 90, cs: 12, stars: 50, top: 0.4, bot: 4.6 }, (T, H) => { const yb = H;
   [[-20, 140, 4], [150, 110, 6], [260, 140, 7], [400, 132, 11]].forEach(([x0, w, sd], i) => bldg(T, { x0, x1: x0 + w, yb, n: 1, roof: 'crow', steps: 3, seed: sd, d: 2.4, door: x0 + w / 2 | 0, gwins: 0, wins: 1 }));
   for (const [cx, hh, sd] of [[130, 200, 31], [330, 170, 33], [470, 150, 35]]) { const hw = cx === 330 ? 28 : 24; ashlar(T, cx - hw, yb - hh, cx + hw, yb - 96, { ref: yb, t: 3.5, d: 2.5, seed: sd, ch: 12, bw: 28 }); belt(T, cx - hw - 2, cx + hw + 2, yb - hh + 30, 4, 2.5);
     for (const ox of [-12, 12]) { for (let y = yb - hh + 6; y < yb - hh + 28; y++) for (let x = cx + ox - 5; x < cx + ox + 5; x++) T.px(x, y, at(Dp, 0.5)); louvres(T, cx + ox - 5, yb - hh + 10, cx + ox + 5, yb - hh + 28); }

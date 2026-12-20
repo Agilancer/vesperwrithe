@@ -34,7 +34,8 @@ export const innerBraziers = () => { const H = 224, T = new Tx(H), y0 = H - 118;
   // the square turret and its slate pyramid, a lit window under the eave
   tower(148, 194, 54, 3, { seed: 45 });
   for (let y = 22; y < 54; y++) { const q = (y - 22) / 32, hw = Math.round(27 * q); for (let x = 171 - hw; x < 171 + hw; x++) { const lt = x >= 171 + Math.round(hw * 0.2); let t = (lt ? 3.6 : 2.2) + ((54 - y) % 4 === 0 ? -0.9 : 0); if (x === 171 + hw - 1) t = 4.7; T.px(x, y, at(Dp, t)); } }
-  for (let j = 1; j < 7; j++) T.px(171, 22 - j, at(Ir, j > 4 ? 3 : 2));
+  // the finial, seated on the apex in a collar
+  for (let j = 0; j < 7; j++) T.px(171, 22 - j, at(Ir, j > 4 ? 3 : 2)); for (let i = -1; i <= 1; i++) T.px(171 + i, 22, at(Ir, i > 0 ? 2.6 : 1.6));
   for (let j = 0; j < 10; j++) for (let i = 0; i < 6; i++) T.px(176 + i, 66 + j, at(Gd, j < 3 ? 2.6 : i > 3 ? 1.4 : 2));
   for (let j = 0; j < 10; j++) T.px(178, 66 + j, at(Dp, 1));
   // the stair tower, taller, crenellated, two slits stepping up it
@@ -59,8 +60,13 @@ export const innerBraziers = () => { const H = 224, T = new Tx(H), y0 = H - 118;
   const LS = E.lampstone;
   for (const [bx, s] of [[64, 1], [262, 2], [432, 3]]) {
     for (const [dx, dir] of [[-1, -1], [1, 1]]) for (let k = 2; k < 16; k++) { const x = bx + dir * k, c = T.get(x, y0 - 3), n = T.get(x + dir, y0 - 3);
-      if (!(c >>> 24) || (n >>> 24 && dir < 0)) continue; for (let j = 1; j < 8; j++) { if (T.get(x, y0 - j) >>> 24 && !(T.get(x - dir, y0 - j) >>> 24)) T.px(x, y0 - j, at(LS, k < 9 ? 4 : 3)); } }
-    for (let y = y0 - 14; y < y0 - 2; y++) T.px(bx, y, at(Ir, 1.4)), T.px(bx + 1, y, at(Ir, 2.4));
+      if (!(c >>> 24) || (n >>> 24 && dir < 0)) continue;
+      // a warm patch on the face that looks toward the fire, 2-3 px into it and short of its top and foot (a 1 px line read as a seam)
+      for (let j = 2; j < 7; j++) if (T.get(x, y0 - j) >>> 24 && !(T.get(x - dir, y0 - j) >>> 24)) for (let i = 0; i < (k < 9 && j > 2 && j < 6 ? 3 : 2); i++)
+        if (T.get(x + dir * i, y0 - j) >>> 24) T.px(x + dir * i, y0 - j, at(LS, (k < 9 ? 4 : 3) - (i > 1 ? 1 : 0))); }
+    // and a patch of it on the walk round the brazier's foot
+    for (let i = -7; i <= 7; i++) for (let j = 0; j < 2; j++) if (T.get(bx + i, y0 + j) >>> 24 && (j === 0 || Math.abs(i) < 5)) T.px(bx + i, y0 + j, at(LS, (Math.abs(i) < 4 ? 3.4 : 2.6) - j));
+    for (let y = y0 - 14; y < y0; y++) T.px(bx, y, at(Ir, 1.4)), T.px(bx + 1, y, at(Ir, 2.4));   // the post stands on the walk
     for (let j = 0; j < 5; j++) for (let i = -5 + j; i <= 5 - j + 1; i++) T.px(bx + i, y0 - 19 + j, at(Ir, j === 0 ? 3.4 : 1.6 + (i > 1 ? 0.8 : 0)));
     for (let j = 0; j < 4 + (s & 1); j++) { const hw = Math.max(0, 3 - j); for (let i = -hw; i <= hw; i++) T.px(bx + i, y0 - 20 - j, at(Fl, j < 1 ? 2.4 : j < 3 ? 3 : 2.2)); }
     for (let i = -1; i <= 1; i++) { T.px(bx + i, y0 - 21, Fl[5]); T.px(bx + i, y0 - 22, Fl[4]); } T.px(bx, y0 - 23, Fl[4]); }
