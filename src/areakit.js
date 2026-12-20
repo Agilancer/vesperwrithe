@@ -15,7 +15,7 @@ import { propFires, bandFires } from './hearths.js';
 import { ART, draw, canvasOf, need, atlasMeta } from './assets.js';
 import { TILE, T } from './rooms.js';
 import { G } from './state.js';
-import { drawMoon } from './moon.js';
+import { drawMoon, roofline, moonShows } from './moon.js';
 import { GEN } from './doorkinds.js';
 
 const LIBS = {}, INK = '#140d1f';
@@ -196,16 +196,6 @@ export function composeKit(r, canvasFor) {
 // One moon a land: over the city's districts the smoke moon of the Gallowswood's end (woods_moonS, through the Cinder
 // Quarter's pall); everywhere else (the castle's courts and roofs, the Castle Approach, the road) the clear cold moon.
 const SMOKE_SKY = new Set(['barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow']);
-// A strip's roofline: the row all but an eighth of its width stays under (a spire or a cross may stand over it), read
-// once from its alpha. The moon is kept over it.
-const roofs = new WeakMap();
-function roofline(im) {
-  let t = roofs.get(im); if (t !== undefined) return t;
-  const w = im.width, h = im.height, g = canvasOf(w, h).getContext('2d'); g.drawImage(im, 0, 0);
-  let d; try { d = g.getImageData(0, 0, w, h).data; } catch (e) { roofs.set(im, 0); return 0; }
-  const top = []; for (let x = 0; x < w; x++) { let y = 0; while (y < h && !d[(y * w + x) * 4 + 3]) y++; top.push(y); }
-  top.sort((a, b) => a - b); t = top[w >> 3]; roofs.set(im, t); return t;
-}
 
 // what the stair painter (src/stairart.js) needs to know of a room: the tileset's tread frame and the room's masonry and
 // timber to take its tones from; the boxes of the pieces, doors and set pieces its spandrels and posts must keep off;
@@ -256,7 +246,7 @@ export function drawKitSky(ctx, cx, cy) {
       // but never sliced by the top of the view: in a short one far roofs cover its foot instead, and where they would
       // cover half of it or more (the narrowest phone under a tall skyline) there is no moon, sooner than a sliver of one
       const my = Math.max(Math.min(mo[1] + lift * 0.02, roof - R - 4), R + 6);
-      if (roof - (my - R) >= R) drawMoon(ctx, N, M, Math.round(mo[0] * G.ww - cx * 0.02), Math.round(my)); }
+      if (moonShows(M, my, roof)) drawMoon(ctx, N, M, Math.round(mo[0] * G.ww - cx * 0.02), Math.round(my)); }
     if (S.clouds2) { const w = S.clouds2.w; let x = Math.round(-gx * 0.03 - t * 0.02); x = ((x % w) + w) % w - w; for (; x < G.ww; x += w) ctx.drawImage(S.clouds2.img, x, 6); } }
   for (const [L, im, y] of strips) { const w = im.width; let x = Math.round(-gx * (L.p || 0) - t * (L.drift || 0) + (L.dx || 0)); x = ((x % w) + w) % w - w;
     for (; x < G.ww; x += w) ctx.drawImage(im, x, y);

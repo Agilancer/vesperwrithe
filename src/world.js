@@ -12,7 +12,7 @@ import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
 import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp } from './areakit.js';
 import { leafOf } from './doorkinds.js';
-import { drawMoon } from './moon.js';
+import { drawMoon, roofline, moonShows } from './moon.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -374,8 +374,11 @@ export function drawSky(ctx, cx, cy) {
     for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
     if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
     G.moonSX = null;
+    // the roofs the moon stands behind: the far country's (the wood's own trees nearer in are seen through, the mists,
+    // clouds and smoke cross it)
+    let roof = Infinity; for (const L of G.room.wsky.L) { const s = S[L.s]; if (s && !L.moon && !L.right && !L.slide && /far$/.test(L.s)) roof = Math.min(roof, Math.round(G.wh - (L.y ?? s.h) + lift * (L.p || 0)) + roofline(s.img)); }
     for (const L of G.room.wsky.L) { const s = S[L.s]; if (!s) continue; const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
-      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); drawMoon(ctx, N, s, x, y); G.moonSX = x; }
+      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; } }
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
       else tileX(ctx, s, -gx * L.p - t * (L.drift || 0) + (L.dx || 0), y); }

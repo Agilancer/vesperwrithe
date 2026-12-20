@@ -35,10 +35,10 @@ export const drumMarch = () => { const H = 224, T = new Tx(H), yW = H - 86, B0 =
     for (let y = 30; y < 64; y++) { const hw = Math.max(1, Math.round((y - 30) / 34 * 9)); for (let x = 344 - hw; x < 344 + hw; x++) T.px(x, y, at(Dp, x >= 344 ? (x === 344 + hw - 1 ? 4.6 : B0) : B0 - 0.6)); }
     for (let j = 0; j < 5; j++) T.px(344, 30 - j, at(Ir, 2.4)); T.px(343, 27, at(Ir, 2.4)); T.px(345, 27, at(Ir, 2.4));
     for (let j = 0; j < 8; j++) { T.px(341, 78 + j, at(Dp, 1.4)); T.px(346, 78 + j, at(Dp, 1.4)); } }
-  // the pushed-back drum first: it stands behind the curtain, which hides its foot
-  farDrum(T, 372, 13, 92, yW + 8, { b: B0 + 0.4, cap: 'cone', rh: 22, seed: 7, lit: 0.4 });
-  // the curtain, its walk and merlons
-  farWall(T, 0, W, yW, H, { R: Dp, base: B0 - 0.2, seed: 6, ch: 14, bw: 30, line: 0.5, vary: 0.4 });
+  // the pushed-back drum first, cut off at the merlons' foot: it stands behind the curtain and goes down behind its crenels
+  farDrum(T, 372, 13, 92, yW, { b: B0 + 0.4, cap: 'cone', rh: 22, seed: 7, lit: 0.4 });
+  // the curtain, its walk and merlons (its stones laid so no light block stands under the back drum and runs its shaft on down the face)
+  farWall(T, 0, W, yW, H, { R: Dp, base: B0 - 0.2, seed: 8, ch: 14, bw: 30, line: 0.5, vary: 0.4 });
   for (let x = 0; x < W; x++) { T.px(x, yW + 5, at(Dp, B0 + 0.6)); T.px(x, yW + 6, at(Dp, B0 - 1.4)); }
   ragMerlons(T, 0, W, yW, { b: B0, seed: 61, loss: 0.14 });
   // the near drums, each lit to its own width

@@ -34,6 +34,19 @@ function disc(s, r) {
   for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) if (Math.hypot(i + 0.5 - m, j + 0.5 - m) < r) o[j * s + i] = 0xffffffff;
   x.putImageData(im, 0, 0); discs.set(k, c); return c;
 }
+// A strip's roofline: the row all but an eighth of its width stays under (a spire or a cross may stand over it), read
+// once from its alpha. The moon is kept over it, or not hung.
+const roofs = new WeakMap();
+export function roofline(im) {
+  let t = roofs.get(im); if (t !== undefined) return t;
+  const w = im.width, h = im.height, g = canvasOf(w, h).getContext('2d'); g.drawImage(im, 0, 0);
+  let d; try { d = g.getImageData(0, 0, w, h).data; } catch (e) { roofs.set(im, 0); return 0; }
+  const top = []; for (let x = 0; x < w; x++) { let y = 0; while (y < h && !d[(y * w + x) * 4 + 3]) y++; top.push(y); }
+  top.sort((a, b) => a - b); t = top[w >> 3]; roofs.set(im, t); return t;
+}
+// Whether the moon M with its centre at y shows over a roof at `roof` (a row of the view): where half its disc or more
+// would stand behind the roofs, neither the disc nor its halo is hung (a halo with no moon in it reads as a ghost planet).
+export const moonShows = (M, y, roof) => { const R = (M.w >> 1) - 51; return roof - (y - R) >= R; };
 // x, y: the moon's centre in the view
 export function drawMoon(ctx, N, M, x, y) {
   const b = M.w >> 1, R = b - 51, r2 = R + REACH, s = r2 * 2 + 2, x0 = x - r2 - 1, y0 = y - r2 - 1;
