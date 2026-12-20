@@ -31,15 +31,19 @@ export const ITEMS = [
     'Worn pavement — abraded bands before the throne',
     128,
     'floor',
-    ({ each, slab, W, box, J, dice, line, Q }) => {
+    ({ each, speck, W, box, J, dice, line, Q }) => {
+      // the flags a step darker than the porphyry slab elsewhere, so the band under the walking line never reads as a
+      // red inlay (a second floor line) on a floor he walks
+      const Qd = [Q[0], Q[0], Q[1], Q[2], Q[3], Q[4]];
       each(4, (i) => {
-        slab(0, 32 * i, W, 17, 2);
+        box(0, 32 * i, W, 17, Qd, 2);
+        speck(0, 32 * i, W, 17);
         box(0, 32 * i + 17, W, 15, J);
       });
       each(25, (i) => {
         let x = dice(0, W),
           y = dice(5, 29);
-        line(x, y, x + dice(3, 17), y, y < 17 ? Q[3] : J[3]);
+        line(x, y, x + dice(3, 17), y, y < 17 ? Qd[3] : J[3]);
       });
     },
   ),

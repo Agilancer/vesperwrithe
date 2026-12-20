@@ -22,9 +22,10 @@ import { kit } from '../areakit.js';
 const PORPHYRY = ['#8a5a55', '#683f48', '#4a2a3c', '#321c30', '#201224'];   // the stairs' treads and strings: the spire's porphyry (the hall ramp, a step darker than the Keep's)
 const JET = ['#6a7095', '#4c4f76', '#353558', '#24223f', '#17152a'];       // a flight of black stone (the newel, the well, the guards' stairs)
 const LIP = 'spp_landing', INK = '#120a16';
-const F = (K, floor = 'sp_sectile', ceil = 'sp_fan', fill = 'sp_porphyry', tones = PORPHYRY) => K.skin(fill, floor, ceil, 2, 0.28).fog(INK).tone(0.7, tones);
+const TRAP = 'spp_bridge';   // the grate of a trap in a floor (the hatches the ways cut), never the tileset's plain plank with its red inlay
+const F = (K, floor = 'sp_sectile', ceil = 'sp_fan', fill = 'sp_porphyry', tones = PORPHYRY) => K.skin(fill, floor, ceil, 2, 0.28).fog(INK).tone(0.7, tones).platKind(TRAP);
 // out on the spire under the storm: no vault, the night behind, the parapet's beasts at the foot of the sky
-const night = (r, K, floor = 'sp_grate') => { K.skin('sp_rosso', floor, null, 2, 0.26).tone(0.7, PORPHYRY, true); r.outdoor = true; return K; };
+const night = (r, K, floor = 'sp_grate') => { K.skin('sp_rosso', floor, null, 2, 0.26).tone(0.7, PORPHYRY, true).platKind(TRAP); r.outdoor = true; return K; };
 // the room laid out by hand; its doorways read as doorways (src/rooms.js flightAt) while its stairs are planned, then cut
 const open = (r, K, f) => {
   shellOf(r);
@@ -49,29 +50,31 @@ const none = (r) => { r.noPlate = true; r.plateHand = {}; for (let j = 0; j < r.
 
 const ROOM = {
   // SET PIECE, the way in. The Processional Stair: the court's ceremonial ascent from the throne door to the state
-  // rooms, five storeys of porphyry. The great first flight from the door's floor to the corbelled landing on the east
+  // rooms, five storeys of porphyry. From the door's floor the twin flights rise from both walls to the central landing
+  // on its masonry under the procession's first standard, and the axial flight goes on from it to the landing on the east
   // wall; back by a short flight to the long half-landing where the procession's standards wait, and up from its far
   // end to the deck of the guard; the long flight back west over the deck to the landing on the west wall, and the last
   // long flight up to the stair head's door. In the vault over the head, the antechamber's cracked floor: fallen
   // through, the short way back down from the throne to the Keep.
   spire_9o(r, K) {
     delete r.grandStair; F(K, 'sp_sectile', 'sp_fan', 'sp_porphyry'); K.air(1, 2, 38, 122);   // (the castle's grand stair no more)
-    K.up(10, 122, 25).solid(35, 98, 38, 99);   // the great first flight, its landing corbelled on the east wall
+    K.solid(16, 111, 23, 122).up(4, 122, 12).down(24, 111, 12);   // the twin flights, from both walls up to the central landing on its masonry
+    K.solid(20, 110, 20, 110).up(19, 110, 13).solid(32, 98, 38, 99);   // the axial flight from it (its second step on the landing's plinth) up to the landing on the east wall
     K.down(25, 85, 13).solid(1, 85, 24, 86);   // back west to the long half-landing
     K.up(9, 84, 12).solid(21, 73, 38, 74);   // from its far end up east to the deck of the guard
     K.down(13, 48, 25).solid(1, 48, 12, 49);   // the long flight back west over the deck to the west landing
     K.up(2, 47, 25).solid(27, 23, 38, 24);   // the last flight up to the stair head's floor
     K.wall('sp_porphyry', 0, 0, 39, 124, 0.7).wall('sp_blind', 1, 100, 38, 122, 0.5).wall('sp_rosso', 1, 26, 38, 47, 0.62)
       .band('par_stair', 1, 38, 123, { dim: 0.42 }).band('par_trophies', 1, 24, 85, { dim: 0.46 });
-    K.prop('large/lg_banner', 3.5, 85).prop('large/lg_banner', 7, 85).prop('extras/ex_red', 36, 123).prop('extras/ex_bundled', 5, 123).prop('sw_arms', 36.5, 92).prop('large/lg_harness', 30, 73)
+    K.prop('large/lg_banner', 3.5, 85).prop('large/lg_banner', 7, 85).prop('large/lg_banner', 17.5, 111).prop('extras/ex_red', 37.5, 123).prop('sw_arms', 36.5, 92).prop('large/lg_harness', 30, 73)
       .prop('sw_flight', 30, 60).prop('extras/ex_pitch', 3, 40).prop('extras/ex_pitch', 36, 16).prop('sw_niche', 6, 116).prop('sx_fold', 24, 85).prop('sf_socket', 34, 23).prop('extras/ex_veins', 20, 105)
       .hang('sc_arms', 20, 2).hang('extras/ex_lantern', 8, 2).hang('extras/ex_lantern', 33, 52);
-    K.candles(123, 4); K.candles(85, 14); K.candles(73, 25); K.candles(48, 6); K.candles(23, 29);
-    K.foe('shieldknight', 21, 123).foe('shieldknight', 24, 123);   // at the foot of the great flight, under it
+    K.candles(123, 36); K.candles(85, 14); K.candles(73, 25); K.candles(48, 6); K.candles(23, 29);
+    K.foe('shieldknight', 36, 123).foe('shieldknight', 38, 123);   // at the foot of the east flight
     K.foe('crossbowman', 18, 85).foe('crossbowman', 22, 85);   // on the half-landing, over the first flight
     K.foe('shieldknight', 28, 73).foe('crossbowman', 6, 48);   // on the deck of the guard; on the west landing
     K.foe('banshee', 20, 100).foe('banshee', 26, 60).foe('banshee', 18, 32);   // in the well of the stair
-    r.calm = [[1, 104, 14, 123], [30, 2, 38, 23], [27, 80, 38, 98]];   // the throne door; the stair head's door and the antechamber's trap over it; the first landing
+    r.calm = [[1, 104, 14, 123], [30, 2, 38, 23], [27, 80, 38, 98], [5, 112, 15, 122], [24, 112, 34, 122]];   // the throne door; the stair head's door and the antechamber's trap over it; the first landing; the nooks under the twin flights
     none(r);
   },
   // The Stair Head: where the procession rests before the state rooms, the font in its alcove by the door on to the
@@ -108,22 +111,24 @@ const ROOM = {
   // back to the landing on the west wall, and the long flight from it to the deck at its head (the bell chamber's door).
   // In the vault over the deck, the crown's cracked slab: fallen through, the short way down from the crown; over the
   // deck's west end the lamp flue the warders drew the newel's lamp up, smooth, nothing to stand on in it but the sill at
-  // its head, where they left their pay (the Wall Kick: jumped into from the deck, kicked from cheek to cheek).
+  // its head, where they left their pay (the Wall Kick: jumped into from the deck, kicked from cheek to cheek); its cheeks
+  // end on rain corbels.
   spire_9w(r, K) {
     F(K, 'sp_sectile', 'sp_fan', 'sp_jet', JET); K.air(1, 2, 38, 72);
     K.up(13, 72, 12).plat(25, 29, 61, LIP);   // from the foot up east to the corner landing
     K.down(16, 48, 13).solid(1, 48, 15, 49);   // back west to the landing on the west wall
     K.up(2, 47, 25); deck(r, K, 1, 38, 23, 'spp_jet');   // the long flight up to the deck at the newel's head
-    K.solid(6, 2, 7, 15).solid(14, 2, 15, 15).plat(8, 13, 6, LIP);   // the lamp flue's cheeks, hung from the vault seven rows over the deck, and its sill
+    K.solid(6, 2, 7, 13).solid(14, 2, 15, 13).plat(8, 13, 6, LIP);   // the lamp flue's cheeks, hung from the vault, and its sill
+    K.prop('extras/ex_beast', 7, 16.8).prop('extras/ex_beast', 15, 16.8, { flip: true }).hang('extras/ex_lantern', 11, 7);   // the cheeks end on rain corbels, six rows over the deck; the lamp under the sill
     K.wall('sp_jet', 0, 0, 39, 74, 0.7).wall('sp_rent', 28, 28, 35, 35, 0.25).band('par_passage', 1, 38, 73, { dim: 0.44 }).band('par_beasts', 16, 38, 48, { dim: 0.48 });
     K.prop('bgobj/spb_font', 33, 73, { dim: 0.2 }).prop('extras/ex_violet', 37, 48).prop('sw_spout', 6, 40).prop('extras/ex_pitch', 36, 60).prop('extras/ex_pitch', 3, 64).prop('sw_louver', 34, 14)
-      .prop('sx_tooth', 10, 73).hang('extras/ex_lantern', 21, 2);
+      .prop('sx_tooth', 10, 73);
     K.ent('save', 33, 73, { id: r.id });   // the midway font
-    K.ent('chest', 11, 6, { item: 'gold', id: r.id, far: true });   // on the lamp flue's sill: the Wall Kick's
+    K.ent('chest', 11, 6, { item: 'arms', id: r.id, far: true });   // on the lamp flue's sill: the Wall Kick's
     K.candles(73, 26); K.candles(48, 4, 11); K.candles(23, 14);
-    K.foe('inquisitor', 7, 48).foe('inquisitor', 10, 48).foe('crossbowman', 13, 48);   // on the west landing
+    K.foe('inquisitor', 7, 48).foe('inquisitor', 10, 48).foe('shieldknight', 13, 48);   // on the west landing
     K.foe('bellhead', 20, 36).foe('bellhead', 30, 52);   // in the well of the newel
-    r.calm = [[1, 52, 38, 73], [1, 2, 38, 23]];   // the foot (the wayring's door, the hall's, the trap, the font); the deck (the bell chamber's door, under the crown's slab)
+    r.calm = [[1, 52, 38, 73], [1, 2, 13, 23], [21, 2, 38, 23]];   // the foot (the wayring's door, the hall's, the trap, the font); the deck's ends (the bell chamber's door and the flue; under the crown's slab)
     none(r);
   },
   // SET PIECE. The Black Bell's Chamber: the spire's great bell, split from the lip, standing silent in its belfry over
@@ -174,7 +179,8 @@ const ROOM = {
     K.ent('chest', 7, 48, { item: 'gold', id: r.id });   // by the wayring's door, under the crowns
     K.candles(48, 20); K.candles(24, 37);
     K.foe('hangman', 24, 48).foe('headsman', 20, 48);   // at the foot of the stair, under it
-    K.foe('crownhead', 26, 22).foe('crownhead', 30, 30);   // under the vault
+    K.foe('crownhead', 26, 22);   // under the vault: the first crown head he meets, alone
+    r.debut = 'crownhead';
     r.calm = [[6, 2, 24, 14], [1, 27, 14, 48]];   // under the trap; the wayring's door
     none(r);
   },
@@ -187,7 +193,7 @@ const ROOM = {
     K.wall('sp_dado', 0, 0, 39, 24, 0.7).band('par_seal', 12, 38, 23, { dim: 0.42 });
     K.prop('sf_register', 30, 23).prop('sf_desk', 22, 23).prop('extras/ex_drift', 12, 22).prop('sw_seal', 36, 17).prop('extras/ex_rivet', 33, 12);
     K.candles(23, 14, 34);
-    K.foe('shieldknight', 20, 23).foe('crownhead', 6, 10);   // the seal's guard, by the register's desk; over the corner landing
+    K.foe('shieldknight', 20, 23).foe('crownhead', 6, 10).foe('crownhead', 3, 12);   // the seal's guard, by the register's desk; a pair over the corner landing
     r.calm = [[10, 2, 26, 12], [26, 2, 38, 23]];   // under the trap; the black library's door
     none(r);
   },
@@ -313,12 +319,15 @@ const ROOM = {
     F(K, 'sp_worn', 'sp_state', 'sp_velvet'); K.air(1, 2, 38, 97);
     K.solid(1, 48, 20, 49).solid(28, 48, 29, 49).solid(36, 48, 38, 49);   // the antechamber's floor, open over the well's stair and its grate
     K.down(5, 73, 25).solid(1, 73, 4, 74).up(2, 72, 25);   // the well's stair: from its floor up west to the landing, back east to the antechamber's floor
-    K.plat(21, 27, 48, 'spp_jet').plat(30, 35, 48, 'spp_bridge');   // the deck over its head; the grate over the cracked floor
+    K.plat(21, 27, 48, 'spp_jet').plat(27, 27, 48, 'spp_jet').plat(30, 35, 48, 'spp_bridge');   // the deck over its head; the grate over the cracked floor
     K.solid(9, 44, 14, 47).down(15, 44, 4);   // the waiting dais, its steps from the floor
     K.solid(31, 30, 38, 31);   // the landing at the chapel's door, under the deck: the dread door stands over it
     K.up(10, 43, 21); deck(r, K, 1, 38, 23, 'spp_audience');   // the last stair, from the dais up to the deck before the dread door
     K.wall('sp_velvet', 0, 0, 39, 99, 0.7).wall('sp_porphyry', 1, 50, 38, 97, 0.6).wall('sp_rent', 28, 56, 35, 63, 0.25).band('par_passage', 1, 38, 48, { dim: 0.44 }).band('par_crypt', 6, 38, 98, { dim: 0.48 });
-    K.prop('extras/ex_red', 5, 23).prop('extras/ex_red', 35, 23).prop('sf_bench', 6, 48).prop('sf_screen', 33, 48).prop('sf_goblets', 12, 44).prop('large/lg_case', 22, 98)
+    // the dread door's dressing brought down the east wall to the landing he comes in on: its state column and its spiked
+    // head, the crimson brackets either side of the deck, the riven velvet over the chapel's door
+    K.prop('extras/ex_red', 34, 23).prop('sw_seal', 37, 17.6).prop('sw_glow', 36.4, 21).prop('sw_torn', 35.5, 29).prop('sw_glow', 32.6, 28)
+      .prop('extras/ex_red', 5, 23).prop('sf_bench', 6, 48).prop('sf_screen', 33, 48).prop('sf_goblets', 12, 44).prop('large/lg_case', 22, 98)
       .prop('sf_stone', 15, 98).prop('extras/ex_drift', 32, 97).prop('extras/ex_pitch', 3, 60).hang('large/lg_wheel', 20, 2).hang('sc_night', 32, 52);
     K.ent('chest', 37, 98, { item: 'gold', id: r.id });   // in the well, past its stair's foot
     K.candles(23, 8, 26); K.candles(44, 12);
