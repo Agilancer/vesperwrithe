@@ -52,7 +52,7 @@ export default {
   },
 
   hit(e, dmg, a, F) {
-    if (e.ph === 0) { const h = e.tgt; if (!h || h.fall) return false; const applied = Math.min(dmg, h.hp); h.hp -= dmg; e.hp += dmg - applied; h.flash = 6; if (h.hp <= 0) { h.fall = true; h.anim = ANIM[h.who + 'fall']; h.at = 0; F.sfx('groan'); F.shake(5); } else if (h.st === 'idle' || h.st === 'walk') { h.anim = ANIM[h.who + 'hurt']; h.at = 0; h.st = 'hurt'; h.tm = 0; } return; }
+    if (e.ph === 0) { const h = e.tgt; if (!h || h.fall) return false; const applied = Math.min(dmg, h.hp); h.hp -= dmg; e.hp += dmg - applied; h.flash = 6; if (h.hp <= 0) { F.scatter(e, [h.x-14,h.y-68,28,68]); h.fall = true; h.anim = ANIM[h.who + 'fall']; h.at = 0; F.sfx('groan'); F.shake(5); } else if (h.st === 'idle' || h.st === 'walk') { h.anim = ANIM[h.who + 'hurt']; h.at = 0; h.st = 'hurt'; h.tm = 0; } return; }
     if (e.st === 'enter' || e.st === 'step' && e.tm < 40 || e.st === 'bell' && e.tm < 30) return false;
   },
 
