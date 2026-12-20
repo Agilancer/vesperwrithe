@@ -37,7 +37,7 @@ const patterns={
  cinder:['Wax crust','Molten spill','Split wick','light',null,fire,
   a=>{a.lob(0,0,'skip');a.lob(72,20,'skip')},
   a=>{a.line(9,3.3,0,'wave');a.aim(-.22,3.8,19)}],
- clock:['Stopped time','Escapement','Counterweight','ranged','tickSet',gold,
+ clock:['Stopped time','Escapement','Counterweight','ranged',null,gold,
   a=>{a.aim(0,4.4,0,'stop');a.aim(.25,3.4,10,'stop')},
   a=>{a.drop(-55,0,5,'return');a.rise(55,22,5,'return')}],
  // The Warden's vow is his vigil: he kneels behind his sword as it is sworn (src/bosses/cloister.js), in his nimbus's gilt.
@@ -113,10 +113,10 @@ const patterns={
  mirrors:['Silver backing','False reflection','Glass echo','ranged','land',violet,
   a=>a.side(a.sign,33,4.5,0,'return'),
   a=>{a.aim(0,4.1);a.side(a.sign,54,4.1,14,'stop')},.55],
- observatory:['Celestial veil','Retrograde','Syzygy','air','raise',violet,
+ observatory:['Celestial veil','Retrograde','Syzygy','air',null,violet,
   a=>{a.aim(-.15,4,0,'return');a.aim(.3,3.5,7,'return')},
   a=>{a.drop(0,0,3.7,'stop');a.side(-1,33,4,16);a.side(1,33,4,16)}],
- oubliette:['Cage lock','Manacle','Prison bars','front','wind',fire,
+ oubliette:['Cage lock','Manacle','Prison bars','front',null,fire,
   a=>a.line(30,4.4,0,'return'),
   a=>{for(let s of [-1,1])a.rise(55*s,0,3.6,'stop');a.drop(0,24,4.5)}],
  // The Forge Tyrant braces behind the haft (hurt: no tell or opening of his uses it; belchWind, the old pose, is the
@@ -142,7 +142,7 @@ const patterns={
  ossuary:['Finger cage','Knucklebones','Bone vault','ranged',null,bone,
   a=>{a.lob(-50,0,'skip');a.lob(50,22,'skip')},
   a=>{a.side(-1,22,4.5,0,'return');a.drop(40,24,4)},.8],
- ramparts:['Wing screen','Gale shear','Raking downdraft','air','inhale',jade,
+ ramparts:['Wing screen','Gale shear','Raking downdraft','air',null,jade,
   a=>{a.aim(-.26,4,0,'swing');a.aim(.26,4,9,'swing')},
   a=>{a.drop(-90,0,5);a.drop(0,13,5);a.drop(90,26,5)}],
  // The Leviathan shuts its iron jaw under the water while it cruises with time to spare (it has no clips: no pose). The

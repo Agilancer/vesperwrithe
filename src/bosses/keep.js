@@ -17,6 +17,7 @@
 const TT = 16, ZB = { x: 0, y: 0, face: 1 };
 const zap = (F, x, y, w, h, dmg, fromX) => { ZB.x = fromX; return F.strike(ZB, [x - fromX, y, w, h], dmg); };
 const groundAt = (F, x, y0) => F.floorAt(x, y0, F.G.rh, false);
+import { lean } from './openings.js';
 const WHO = ['red', 'vert', 'sable'];
 const ANIM = {}; for (const w of WHO) for (const a of ['idle', 'walk', 'tell', 'blast', 'charge', 'sweep', 'hurt', 'fall']) ANIM[w + a] = w + '_' + a;
 const GLYPH = [0, 1, 2, 3].map((k) => [`glyph${k}_0`, `glyph${k}_1`]), BLAST = [0, 1, 2].map((k) => [`blast${k}_0`, `blast${k}_1`]);
@@ -29,9 +30,9 @@ export function layout(W, F0) {
   return o;
 }
 
-export default {
+export default lean({
   area: 'keep', id: 'keep', name: 'The Three Heralds',
-  hp: 230, atk: 14, def: 3, xp: 480, gold: [320, 520], w: 14, h: 88, fly: true, armour: true, touch: 0.3,
+  hp: 400, atk: 8, def: 3, xp: 480, gold: [320, 520], w: 14, h: 88, fly: true, armour: true, touch: 0,
   weak: ['holy'], resist: ['stab'], immune: [],
 
   arena(r, A) {
@@ -94,7 +95,7 @@ export default {
     if (tm === 100) { F.sfx('candle'); ring(e, F, e.x + e.face * 60, e.y - 6); }
     if (tm > 190) F.gone(e);
   },
-};
+}, { atk: (e) => e.ph === 0 ? !!e.tgt && e.tgt.st !== 'idle' && e.tgt.st !== 'walk' && e.tgt.st !== 'hurt' : e.st === 'slam' || e.st === 'step' || e.st === 'edict' || e.st === 'toll' || e.st === 'bell' || e.st === 'enter', hug: 0.1, hugN: 130, dmg: 0.13, open: 140 });
 
 // ---------------------------------------------------------------- shared
 function killShots(e, F) { for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true; }
@@ -136,7 +137,7 @@ function heralds(e, F, tm) {
     h.tm++;
     if (h.st === 'hurt') { if (h.tm > 10) { h.st = 'idle'; h.anim = ANIM[h.who + 'idle']; } continue; }
     if (h.st === 'idle' || h.st === 'walk') {   // keep a little apart from him and from each other
-      h.face = Math.sign(p.x - h.x) || h.face; const want = h.who === 'sable' ? 70 : h.who === 'red' ? 190 : 230, d = Math.abs(p.x - h.x);
+      h.face = Math.sign(p.x - h.x) || h.face; const want = h.who === 'sable' ? 70 : h.who === 'red' ? 110 : 130, d = Math.abs(p.x - h.x);
       let mv = d > want + 30 ? h.face : d < want - 30 && h.who !== 'sable' ? -h.face : 0;
       for (const o of live) if (o !== h && Math.abs(o.x - h.x) < 40) mv = Math.sign(h.x - o.x) || 1;
       const nx = h.x + mv * 0.9 * quick, g = groundAt(F, nx, h.y - 30);
@@ -148,7 +149,7 @@ function heralds(e, F, tm) {
   }
   e.x = e.tgt.x; e.y = e.tgt.y; e.box = [e.x - 12, e.y - 88, 24, 88];
 }
-function settle(e, h) { h.st = 'idle'; h.anim = ANIM[h.who + 'idle']; h.at = 0; e.cd = 64; }
+function settle(e, h) { h.st = 'idle'; h.anim = ANIM[h.who + 'idle']; h.at = 0; e.cd = 150; }
 function herald(e, F, h, st, quick) {
   const p = F.p, tell = Math.round(40 / quick);
   if (h.who === 'red') {   // the clarion: three rings of sound roll along the hall at his chest
