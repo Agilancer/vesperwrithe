@@ -1412,3 +1412,133 @@ Commands that pass from this branch:
 
     node tools/check_enemy_art.mjs claude/tender-wozniak-ihg1oh spider mold folio lectern caseclock armoire coil bonehound eyeooze spithead
     node tools/check_enemy_art.mjs 7d35ba3 slime grub chatterskull candelabrum inkblot quicksilver bubbler acidjelly shroom shot:bubble spider mold folio lectern caseclock armoire coil bonehound eyeooze spithead
+
+## The beasts, oozes and haunted things, set 3 · Skull Pillar, Barrow Centipede, Vertebral Wyrm, Vault Drip, Lamprey Thing, Storm Eel, Furnace Walker, Bombard, Bolt Turret, Ember Bat · 20 December 2026
+
+The next ten of the triage in route order (Royal Chapel, Ossuary, Aqueduct, Armoury, Foundry), redrawn on their rigs
+with the same kit (`_craft.mjs`): clip names, frame counts, durations, hit frames, boxes, events, release points and
+root motion are unchanged. None turned out already good; the reserve (`bellauto`, `pendulum`, `clockowl`, `mandrake`,
+`pitcher`, `seedspitter`) is the next set.
+
+- Skull Pillar (`_ossuary.mjs`, for `bones.mjs`): three men's skulls at his head's size (the Chattering Skull's
+  anatomy: a vault and a hinged jaw turned by each skull's own tilt, sockets, nose and teeth as grids set on its points,
+  turned by quarter turns only) threaded on an iron stake with two neck bones between each, its point out of the top
+  crown, in a cairn of crossed thigh bones with an older broken crown lying in it. The top one looks up, the lowest
+  glowers. To spit, every socket kindles, the spitting skull tips back with its jaw creaking wide and the fire swelling
+  in its mouth, snaps forward on the release (a gout ahead of the teeth, at the point the game lets the fire go: 9, -45
+  or -30) and shuts over two frames. The turn leads from the top (front view grids). It dies as itself: rocked, the
+  stake snaps, the skulls come apart, fall, strike the flags and lie with their lights out.
+- Barrow Centipede (`_centipede.mjs`, for `insects.mjs`): the game strings it from links (`cseg0/1`, `chead0/1`,
+  `ctail`, sixteen headings each). A body link is one arched tergite of dark red chitin over the soft body with a pair
+  of long amber legs (the near one forward or back by its phase, the far one on the other beat); the head has a redder
+  shield, an eye, two feelers, a collar and the poison claws folded or thrown forward; the tail trails two anal legs.
+  Its belly is the side toward the floor; at the two upright headings its back is to the right, as its old drawing had
+  it. The kind's own frames, never drawn in play, now show the whole animal strung as `body()` strings it (crawl,
+  reared and striking, flinching, dead on its back), so sheets and rosters show a centipede.
+- Vertebral Wyrm (`_ossuary.mjs`): strung by the game from four pieces at sixteen headings. The skull is a serpent's
+  (a long snout, recurved fangs, an orbit with the red gaze, two horns swept back, a mandible hinged on its own); a
+  length of spine is two vertebrae with their neural spines raked back and one long rib each (near ribs only, which
+  keeps it quiet at 1x), the tail four shrinking vertebrae. At the two upright headings a length of spine is seen from
+  above. Its death is its own: the skull strikes the flags with its jaw knocked wide, then lies with the mandible
+  fallen in front of it.
+- Vault Drip (`_ooze.mjs`): a gob of the cellar's gel on the vault: a foot spread on the stone, a neck, a bead with two
+  eyes turned down. It draws itself out (the neck to a thread, the bead swelling and swinging), falls as a teardrop,
+  bursts flat, springs back too tall and settles into a small leaning drop that keeps a curl where it parted from its
+  thread. It creeps as a drop runs: the front pours on and stops, the back draws in (`fx`, `rx`).
+- Lamprey Thing and Storm Eel (`_deepworms.mjs`, for `deep.mjs`): one body along a spine measured from the head back
+  for the animal's own length (it never stretches), the belly pale, fins standing off the back of the curve. The
+  lamprey has an oral disc (a thick lip shut, a ring of flesh round the dark with horn teeth open), an eye, gill slits
+  and low back fins; it loops like a leech (the sucker holds while the tail is drawn up into an arch, the tail holds
+  while the head reaches on: each planted end 4.5 px further back a frame, the clip's 0.9 px a tick), rears into an S
+  with the disc flaring and throws its whole length out. The eel has a blunt head with an underslung jaw, a fin down its
+  back and belly that ripples behind the body's wave (which now runs tailward), and seven organ lights down its flank
+  that kindle from the head through the charge; it discharges in forked arcs and dies belly up on the flags.
+- Furnace Walker, Bombard, Bolt Turret (`_works.mjs`, for `constructs.mjs`): the stove is a pot belly of cast iron
+  (hoops, rivets, a domed lid, a stovepipe with a rain cap, an ash drawer) with a fire door of bars like teeth under two
+  ember vents like eyes, on two bowed legs with clawed feet and one jointed arm with tongs; it walks contact, pass,
+  contact, pass (planted feet 3 px back a frame), and to throw it opens the door, lifts a white coal high behind its
+  head and pitches it (the coal leaves at 16, -40 as before; the game's flames stay on the grate and the cap). The
+  bombard is a bronze mortar (cascabel, rings, a swelling muzzle, a match at the touch-hole) on trunnions in an iron
+  carriage on four crab legs; it walks one leg a frame (planted feet 2.5 px back a frame), squats and lays the barrel
+  as the match flares, and the shot (flash at the muzzle, 8, -26) kicks the barrel back and the carriage down. The
+  turret is a hatch whose two leaves fold out flat, a post telescoping out of a sleeve, and an arbalest on a boss: a
+  steel bow across a wooden tiller, bent with the string at the nut when cocked and sprung straight when loosed, the
+  bolt's point at the place the game looses it from (12 px along each of the five elevations).
+- Ember Bat (`_gallowsbats.mjs`, with the rebuilt bats): the same wing (an arm, a free thumb, three fingers), soot fur
+  and soot webs with a maroon heat in their lit folds, the arm and finger bones running with fire, its own snub face,
+  and the gland slung under it as a lantern in a cage of dark skin: it swings a beat behind the body, swells white-hot
+  as the bat hauls its wings into a V (the tell) and is small and dull once its drop has gone.
+
+What this pass learned:
+
+- The bones pack's shared tag. `NAMES` now pins the pillar (19) and the wyrm (66). The pillar's death moved into its
+  `anims()` so its names stay one block; it spends them as: the rest and two chattering jaws (3), the turn (2), the
+  kindling (1, shared by both spits and by the hurt's second frame), four to each spit (8), the blow (1, also the
+  death's first frame) and four of the fall. The wyrm's rest uses the gaping skull as its second frame, which leaves two
+  names for its own fall.
+- A missile in the `shots` table is held by `check_enemy_art.mjs shot:<name>` to its old frame: the same trimmed size
+  about the same origin. The atlas trims every frame, so a repainted link must fill exactly the box its old drawing
+  filled. `LINKBOX` in `_centipede.mjs` keeps those 80 boxes and `fitBox` holds each link to its own: what falls outside
+  is cut, and a leg or feeler that stops short of a side is carried on to it (none by more than three pixels).
+- A limbless animal needs a gait too. The lamprey's old hump ran along a body that slid at the clip's speed; as a
+  leech's loop its two ends take turns to hold, and the arch between them is solved for the body's length.
+- A piece drawn at sixteen headings has no back at the two upright ones (the game does not say which way it faces).
+  The wyrm's lengths of spine are drawn from above there. The centipede's links cannot be: their old boxes at those
+  headings are lopsided (a leg to one side), so a link seen from its back loses one side to the box; they stay in
+  profile with the back to the right.
+- `foe_sheets.mjs` shows a kind's own clips, so the two game-strung kinds need their own sheet: a script that strings
+  them as `src/foes/bones.js` and `src/foes/insects.js` do (the lead has `compose.mjs` in the scratchpad).
+
+```sh
+node tools/check_enemy_art.mjs b6cea65f bonepillar centipede boneserpent drip lamprey stormeel furnace bombard turret lanternbat shot:cseg0 shot:cseg1 shot:chead0 shot:chead1 shot:ctail
+```
+
+The check covers 15 names, 73 clips, 406 timeline entries and 2305 unchanged frame keys; the six atlases stay under
+2048 px (after round 2: bones 2046 x 590, insects 1017 x 374, slimes 1020 x 301, deep 2043 x 554, constructs 2044 x 485,
+bats 2045 x 440). `check_enemy_techniques` reports 158 fighters and 474 sequences; `check_foe_nav` on the walking kinds of the set
+reports the same single failure as the base (centipede plat). Live shots in chapel_19, ossuary_3l, ossuary_3i,
+aqueduct_2x, aqueduct_34, aqueduct_30, armoury_48, armoury_41 and foundry_6b, desktop and phone-sized, report no
+console errors.
+
+Round 1 (both critics REVISE; the animation critic confirmed every clip's timing identical to b6cea65f) was answered
+in round 2, with no count, duration, box, event or release point changed:
+
+- The machines' dark: `_works.mjs` had typed its own black (#100814, on no ramp); it now takes the palette's `VOID`.
+- Vertebral Wyrm: the skull is eight pixels deep at the orbit and narrows over its front half to a snout three deep at
+  the tip, the mandible narrowing under it a step darker, the orbit in the back third, the fangs short enough to lie
+  on the jaw; so the head tapers at every heading (2, 6, 10, 14 and the upright ones were slabs).
+- Barrow Centipede: the head is in profile at every heading (it turned to us as a face at the upright ones); the
+  tergites run 0.6 px further back over the link behind; at the steep headings (within 22.5 degrees of upright) every
+  leg stands out from the belly and trails down the same way, the phase only drawing one of each pair in.
+- Bombard: its leg bones are 2 px longer, so at rest and on the walk the knees stand out past the deck and above it
+  (see round 3 for the stance).
+- Vault Drip: in the air (fall, jump 1 and 2) it is a whole drop, round underneath, clear of the floor's line (its
+  outline had only been run round the top half).
+- Storm Eel, charge: its lights are dark at rest; through the charge they are dark, three lit from the head, all lit,
+  all white; then arcs stand off its head, tail and belly at 5, 8.5 and 12 px (and two more on its back).
+- Furnace Walker, walk 3: the far claw's planted place was keyed 3 px back (`FGAIT`); it now goes back 3 px a frame.
+  The lob leans back through the lift and the swing and forward on the release.
+- Skull Pillar, spit 5 and 6: after the gout the skull is kicked back with its jaw still wide and fire in its mouth,
+  then the jaw half shuts, then the clip ends on the idle. The pack has no name to spare (19, see above), so frame 5 is
+  the swell's second drawing again and frame 6 the idle's chattering jaw. The fire lights the spitting skull's teeth
+  and cheek on the swell's last frame and the gout.
+- Smaller: the lamprey has one low fin down its back to the tail (a step darker than the back), its strike's smear
+  lies along the body, and its tail holds where the strike left it for the first frame of the recovery; the turret's
+  leaves are flat plates (standing half open, lying out flat on the flags when open) and its last aim frame is half
+  cranked back; the ember bat's attack glows in its open mouth, not in a cross on its brow; the wyrm's ribs are two
+  pixels thick where they leave the vertebra.
+
+Round 2: the animation critic approved the set (and asked that the pillar's reused recovery frames stay: the idle's
+chatter is worth more than a smoke frame); the art critic approved all but the bombard at rest. Answered in round 3,
+again with no count, duration, box, event or release point changed:
+
+- Bombard: its feet stand 1.6 px (near) and 2.8 px (far) further out, and at rest and on the walk the carriage sits low
+  between its knees (clearance 7.6 where it was 10: the fire's squat at about half its depth), so each shin rakes out
+  to a foot about 6 px outside its knee (near) and 4 px (far) instead of dropping straight under it. The fire, the
+  hurt and the jump are keyed down by the same so nothing pops; the shot still leaves at 8, -26.
+- Skull Pillar, spit: the spitting skull's sockets stay kindled, not filled white (that was the pale patch over the
+  eye); the fire sits in the gape between the two rows of teeth and its tongue leaves from there; its light is on the
+  teeth and one line under them.
+
+Known open items: the centipede's bend is the game's (the links are where `body()` puts them); the pillar's cairn is a
+slight thing under three skulls; the pillar's spit recovery reuses a wind-up drawing for want of a frame name.

@@ -38,7 +38,7 @@ for (const [fluid, kinds] of Object.entries({
 })) for (const kind of kinds.split(' ')) exceptions[kind] = fluid;
 
 const bosses = {
-  road: 'blood', hall: 'oath', cloister: 'silver', chapel: 'soul', stacks: 'void', lab: 'bile',
+  road: 'blood', hall: 'soul', cloister: 'silver', chapel: 'soul', stacks: 'void', lab: 'bile',
   aqueduct: 'oath', ossuary: 'soul', armoury: 'oath', conservatory: 'sap', mirrors: 'silver',
   foundry: 'molten', clock: 'oil', observatory: 'void', spire: 'void', barbican: 'oil',
   cinder: 'molten', wharf: 'ichor', boneyards: 'soul', magesrise: 'void', dukesrow: 'ichor',

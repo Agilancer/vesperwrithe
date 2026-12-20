@@ -437,3 +437,74 @@ export function drawGaze(F, p) {
   }, { sep: R[1] });
 }
 const GORE_RED = GORE.blood[2];
+
+// ------------------------------------------------------------------------------------------------ the vault drip
+// (set 3, 20 December 2026) A gob of the cellar's green gel that has crept up onto the vault and hangs there: a foot
+// spread on the stone, a neck, and a heavy bead with two beady eyes turned down on whoever walks under it. It draws
+// itself out (the neck thins to a thread, the bead swells and sinks), lets go as a teardrop with its thread whipping
+// after it, bursts flat on the flags and gathers itself into a small leaning drop that keeps the pinched curl where it
+// broke from its thread; that curl rides behind the crown as it creeps. It creeps the way a drop runs: the front pours
+// forward and stops, the back draws in after it.
+// Pose (hanging: the vault on y = 0, the body below): hang, len (0 a bead .. 1 drawn out), sway (the bead swung aside),
+//   blink, bead (a drop of water gathering at its tip, 0..1), tear (letting go: the neck parts)
+// (falling: its lowest point on y = 0) fall, wob (the thread's wave)
+// (on the floor) fx, rx (its front and back edge on the flags), h (its height), lean (the crown's lag, + forward),
+//   or flat (0 a drop .. 1 burst flat .. 1.2 a puddle), spl (droplets flung out), eye ('open' | 'shut' | 'mean'), curl
+const DR = P.slime.slice(1);
+const DEYE = { open: ['kw', 'kk'], shut: ['..', 'kk'], mean: ['k.', 'kk'] };
+export function drawDrip(F, p) {
+  const R = DR, T = (q) => F.P(q), eyes = (L, m, e1, e2, kind) => { for (const q of [e1, e2]) stamp(L, DEYE[kind] || DEYE.open, { k: R[0], w: R[6] }, T(q), [0, 0], { only: (x, y) => m.a(x, y) }); };
+  if (p.hang) {
+    const ln = p.len || 0, sw = p.sway || 0, by = 7 + ln * 15.5, br = 4.7 + ln * 1.1, nw = lerp(5.6, 1.3, Math.min(1, ln * 1.25)), fw = lerp(10, 6.6, ln), bot = by + br;
+    const cx = (y) => sw * Math.pow(clamp(y / bot), 1.6);
+    const half = (y) => { const foot = y < 3.2 ? nw + (fw - nw) * Math.pow(1 - y / 3.2, 2.2) : nw, d = (y - by) / br, bead = Math.abs(d) < 1 ? br * Math.sqrt(1 - d * d) : 0, tip = y > by ? 0 : nw; return Math.max(y > by ? bead : Math.max(foot, bead), y <= by ? Math.min(tip, foot) : 0); };
+    F.part((L) => {
+      const left = [], right = []; for (let y = 0; y <= bot + 0.01; y += 1.25) { const yy = Math.min(y, bot - 0.2), w = Math.max(0.5, half(yy)); left.push([cx(yy) - w, yy]); right.push([cx(yy) + w, yy]); }
+      const m = shape(L, [[-fw, -0.6], ...left, [cx(bot), bot + 0.5], ...right.reverse(), [fw, -0.6]].map(T));
+      const top = Math.round(T([0, 0])[1]);
+      const res = model(L, m, R, { depth: 1, lo: 1, hi: 4, gamma: 1.1, blur: 2, rim: 1, rimW: 1.1, tone: (x, y, t) => (y - top < 2 ? t - 1.2 : y - top < 3 ? t - 0.5 : t) });
+      for (let x = 0; x < L.w; x++) if (L.a(x, top - 1)) L.px(x, top - 1, 0);   // nothing above the vault's face
+      // the glue it hangs by: two short roots of gel at the foot's ends
+      for (const s of [-1, 1]) { const q = R0(T([s * (fw + 1.4), 0])); L.rect(q[0] - (s < 0 ? 1 : 0), q[1], 2, 1, R[2]); }
+      const k = p.blink ? 'shut' : p.eye || 'open';
+      eyes(L, m, [cx(by) - 1.4, by + 0.2], [cx(by) + 1.8, by - 0.4], k);
+      stamp(L, ['.w', 'wh'], { w: R[6], h: R[5] }, T([cx(by) + br * 0.45, by - br * 0.55]), [0, 0], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.8 });
+      if (ln > 0.3) trace(L, [T([cx(4) + 0.4, 3.4]), T([cx(by - br) + 0.4, by - br - 0.6])], R[5], { only: (x, y) => m.a(x, y) });   // the light down the thread
+      despeckle(L, { keep: (c) => c === R[6] || c === R[0] || c === R[5] });
+    });
+    if (p.bead) F.part((L) => { const q = R0(T([cx(bot), bot + 0.4])), n = Math.round(1 + p.bead * 2); L.rect(q[0], q[1], 1, n, R[4]); L.rect(q[0], q[1] + n - 1, 2, 1, R[5]); });
+    return;
+  }
+  if (p.fall) {   // a teardrop: the bead below, the thread it broke from whipping above it
+    const wob = p.wob || 0, r = 6.4, cy = -7.6;
+    F.part((L) => {
+      const tail = [[0.4, cy - 4.4, 3.4], [wob * 0.6, cy - 8, 1.9], [-wob * 1.4, cy - 12.5, 1.2], [wob * 1.6, cy - 16.5, 0.6]];
+      const pts = []; for (let a = 0; a < 360; a += 20) { const t = (a * Math.PI) / 180; pts.push([Math.cos(t) * r, cy - Math.sin(t) * r * (Math.sin(t) < 0 ? 1 : 0.86)]); }   // round underneath: a drop in the air
+      const m = union(shape(L, pts.map(T)), shape(L, taper(tail.map(([x, y, w]) => [...T([x, y]), w]), 4), false));
+      const res = model(L, m, R, { depth: 1, lo: 1, hi: 4, gamma: 1.1, blur: 2, rim: 1, rimW: 1.1 });
+      eyes(L, m, [-0.8, cy + 0.6], [2.6, cy + 0.2], 'mean');
+      stamp(L, ['.w', 'wh'], { w: R[6], h: R[5] }, T([2.6, cy - 3.4]), [0, 0], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.8 });
+      despeckle(L, { keep: (c) => c === R[6] || c === R[0] || c === R[5] });
+    });
+    F.part((L) => { for (const [x, y] of [[-wob * 2 - 1, cy - 20.4], [wob * 1.2 + 2, cy - 24]]) { const q = R0(T([x, y])); L.rect(q[0], q[1], 2, 1, R[4]); L.px(q[0], q[1] + 1, R[3]); } });
+    return;
+  }
+  const fl = p.flat || 0, fx = p.fx ?? 9 + fl * 6.4, rx = p.rx ?? -(9 + fl * 6.4), H = p.h ?? Math.max(2.6, 12.6 - fl * 8.6), ln = p.lean || 0, w = (fx - rx) / 2, mx = (fx + rx) / 2, cl = ln * w * 0.3;
+  const U = (u, v) => [mx + u * w + cl * Math.max(0, -v) * 1.15, v * H], floor = Math.round(T([0, -0.5])[1]);
+  F.part((L) => {
+    const body = shape(L, [[fx * 1.06, 0.8], U(1.0, -0.2), U(0.9, -0.56), U(0.56, -0.9), U(0.1, -1.0), U(-0.36, -0.95), U(-0.8, -0.66), U(-1.0, -0.28), [rx * 1.08, 0.8], [mx, 1.4]].map(T));
+    // the curl where it parted from its thread: on the back of the crown, lagging it
+    const cq = U(-0.16, -0.98), curl = fl < 0.6 && p.curl !== 0 ? shape(L, taper([[cq[0], cq[1] + 1, 1.5], [cq[0] - 1.6 - ln * 1.2, cq[1] - 1.9, 1.1], [cq[0] - 3.6 - ln * 2.2, cq[1] - 2.3, 0.6], [cq[0] - 4.6 - ln * 2.6, cq[1] - 1.1, 0.4]].map(([x, y, k]) => [...T([x, y]), k]), 4), false) : null;
+    const m = curl ? union(body, curl) : body;
+    const glow = (x, y, t, f) => { const up = floor - y; return up <= 2 && f.d >= 0.9 ? Math.max(t, 2.6 + (up === 1 ? 0.6 : 0)) : t; };
+    const res = model(L, m, R, { floor, depth: 1, lo: 1, hi: 4, gamma: 1.1, ao: [H * 0.5, 0.4], blur: 2, rim: 1, rimW: 1.1, tone: glow });
+    const kind = p.eye || (fl > 0.9 ? 'shut' : 'open'), ey = -H * 0.6;
+    if (H > 4.5) eyes(L, m, [mx + w * 0.16 + cl * 0.8, ey + 0.6], [mx + w * 0.56 + cl * 0.7, ey], kind);
+    else { const q = R0(T([mx + w * 0.3, -2.2])); if (fl < 1.15) { L.rect(q[0], q[1], 2, 1, R[0]); L.rect(q[0] + 4, q[1], 2, 1, R[0]); } }
+    if (res.peak && H > 6) stamp(L, ['.ww', 'wh.'], { w: R[6], h: R[5] }, res.peak, [1, 1], { only: (x, y) => m.a(x, y) });
+    else if (H <= 6) { const q = R0(T([mx + w * 0.34, -H + 0.8])); stamp(L, ['ww'], { w: R[5] }, q, [0, 0], { only: (x, y) => m.a(x, y) }); }
+    despeckle(L, { keep: (c) => c === R[6] || c === R[0] || c === R[5] });
+  });
+  // droplets flung out where it bursts on the flags
+  if (p.spl) F.part((L) => { for (const s of [-1, 1]) { const d = 3 + p.spl * 4, q = R0(T([(s > 0 ? fx : rx) + s * d, -1 - (p.spl < 0.6 ? 3 : 0)])); L.rect(q[0], q[1], 2, 1, R[4]); L.rect(q[0], q[1] + 1, 2, 1, R[2]); if (p.spl > 0.7) { const q2 = R0(T([(s > 0 ? fx : rx) + s * (d + 4), -1])); L.rect(q2[0], q2[1], 2, 1, R[3]); } } });
+}
