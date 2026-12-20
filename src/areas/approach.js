@@ -232,9 +232,11 @@ const ROOM = {
     K.ent('chest', 70, 26, { item: 'arms', id: r.id + ':watch', far: true }).ent('chest', 29.5, 60, { item: 'gold', id: r.id });
     // the post by the trap on the floor's middle (its pavises), the landing and the bridge held, a magus on the last
     // flight: the doors' shelves and the flights that turn at them kept clear
-    K.foe('redspear', 28, 73).foe('redhalberd', 31, 73).foe('redspear', 34, 73).foe('redhalberd', 37, 73).foe('redhalberd', 40, 73)
-      .foe('redspear', 28, 60).foe('redhalberd', 25, 60).foe('redspear', 25, 73).foe('stormmagus', 22, 31)
-      .foe('redhalberd', 28, 35).foe('redspear', 31, 35).foe('redhalberd', 34, 35).foe('redspear', 37, 35).foe('stormmagus', 39, 35).foe('redbow', 41, 35).foe('redspear', 25, 35)
+    K.foe('redspear', 25, 73).foe('redspear', 28, 73).foe('redspear', 32, 73).foe('redhalberd', 35, 73).foe('redhalberd', 38, 73).foe('redhalberd', 41, 73)
+      .foe('redspear', 28, 60).foe('redhalberd', 25, 60).foe('stormmagus', 22, 31)
+      .foe('redspear', 25, 35).foe('redhalberd', 27, 35).foe('redspear', 29, 35)                       // the bridge held in two knots, a gap between them
+      .foe('redhalberd', 36, 35).foe('redspear', 38, 35).foe('redbow', 40, 35)
+      .sentry('stormmagus', 55, 35)                                                                     // and a magus at its far end, over the void
       .foe('stormmagus', 65, 26).foe('redhalberd', 75, 26);   // the watch's own two, by its chest: met only with wings
     r.calm = [[1, 62, 12, 73], [1, 38, 13, 48], [1, 14, 13, 23], [42, 28, 63, 73]];   // the three doors' shelves, the hatch's column
   },
@@ -282,7 +284,7 @@ const ROOM = {
     K.prop('sw_guard_lantern', 34, 40).prop('sw_banner_rod', 32, 14).prop('sf_bolt_chest', 34, 48).prop('sf_water_cask', 35, 69).prop('sf_guard_stones', 32, 23).prop('extras/ex_wall_brazier', 20, 60).prop('extras/ex_flamehorn_mark', 24, 30);
     K.candles(73, 30); K.candles(48, 34); K.candles(23, 30);
     K.ent('vessel', 2, 11, { what: 'life', id: r.id });
-    K.foe('redhalberd', 10, 73).foe('redhalberd', 5, 73).foe('redspear', 35, 69).foe('redspear', 12, 63).foe('redbow', 33, 48).foe('redhalberd', 29, 48).foe('redhalberd', 37, 48)
+    K.foe('redhalberd', 7, 73).foe('redhalberd', 3, 73).foe('redspear', 17, 58).foe('redspear', 23, 52).foe('redbow', 33, 48).foe('redhalberd', 29, 48).foe('redhalberd', 37, 48)
       .foe('redspear', 25, 35).foe('redspear', 15, 23);   // the room's count stood by hand: the doorway's floor and the old stair's foot kept clear
     r.calm = [[13, 62, 32, 73], [1, 4, 16, 23], [20, 14, 38, 23]];   // he comes up through the floor here; the stub is his own; nothing has the doorway's line
   },
