@@ -5,6 +5,33 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The Armoury, foe sets 4 and 5, baked stair plans, the bake drift · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+* **The Armoury, laid out by hand** (`src/areas/armoury.js`; both critics approved in round 2). The Forge (4c) is its own
+  room: a low smithy under the charcoal loft and a hearth hall open to the roof, one long bridge flight between them. The
+  landmark plate's chapel-lancet bays are off in every Armoury room but the lords' arena (mode 9 in `src/districts.js`).
+  Every way in was traced standing still at 60 HP after the garrison filled the room; foes were moved, never thinned, with
+  `r.calm` boxes by the doors. Left over: 41's stair is still the stamped 11/10 switchback (48 and 43's east end are close
+  copies of it); the range (43) has no butts at its end and its walkway is one level; 4b's east door (7.2 s) and 4c's west
+  door (5.2 s) are the shortest safe ways in, so add nothing nearer them; 46's west door at row 48 has a halberdier 3
+  tiles in (about 5 s); 45's one rack stands under the hatch from 47.
+* **Foe sets 4 and 5** (`docs/ENEMY_ART_HANDOFF.md`, last two sections): Mandrake, Pitcher Plant, Seed Gourd, Cloud Jelly,
+  Dust Devil, Bell Automaton, Pendulum Walker, Clockwork Owl, then Dress Form, Jack-in-the-box, Mirror, Chandelier,
+  Starwisp and Comet. Both critics approved each set; timing is unchanged. That finishes the triage of every non-boss kind
+  beside Straker. A dying owl or a chandelier killed hanging now falls to the floor (`owlFall` in
+  `src/foes/constructs.js`, `AI.chandelier.dieThink` in `src/foes/mimics.js`). Left over: the cloud jelly's tentacles run
+  near-parallel; the owl's two dive frames are near-twins; the mirror's walk only rocks 1 px; the comet's mane never
+  pitches with its climb; the chandelier's lunge skids its planted feet. `foe_constructs` is 2047 wide: re-pack it
+  before adding a frame.
+* **Baked stair plans** (`src/stairplans.js`, written by `node tools/bake_stairs.mjs --write`): a room reads its planned
+  flights instead of searching, so the room-entry stall is gone (desktop worst first entry 125 ms to 17 ms; at 4x CPU,
+  entries over 50 ms 204 to 3). After changing a room or the planner, re-bake the table; `node tools/bake_stairs.mjs`
+  must report 0 faults.
+* **The bake drift**: a fresh `node tools/bake.mjs` had been rewriting the hero, his cloth map, `hall_tiles_1` and the
+  pools, and deleting `boss_tanners`. `tools/bake_packs.mjs` took `boss_tanners2` for a split of `boss_tanners`; an atlas
+  owned by a foe, boss or deco painter is now never dropped. The rest were real changes never re-baked (the atlas
+  packer's new order; the hall's sword altar). Left over: `hero.png` and `hero_cloth.png` are 2048 x 2621, over the
+  2048 rule (they were 2046 x 2659 before): the hero atlas wants splitting into two pages.
+
 ### The stair layout pass, the Ossuary and foe set 3 · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
 * **Stairs, game-wide** (three critic rounds; `tools/check_stairs.mjs`, `src/stairs.js`, `src/plates.js`). Flights are
   trial-walked with the room's doorways in place, kept off figure bands, closed by newel piers at open ends; a **deck**
@@ -17,9 +44,7 @@ picking the project up, human or Claude.
   - Heads one row short: menagerie_58, ossuary_3h, armoury_40, conservatory_4t, aqueduct_2z. The stacks_1x east balcony
     is reached only by a running jump. keep_96 and keep_98 read as one tower. 19 bands in 9 rooms are crossed by flights
     over plain glass (allowed). keep_97's pier cap wants a newel (`src/stairart.js`).
-  - **Entering a room stalls** (it was so before the pass): `enterRoom` builds the room and every neighbour in one frame,
-    the time going to the stair planner's search (desktop: worst entry 86 ms; at 4x CPU 156 entries over 50 ms). The fix
-    is a baked table of each room's stair plans checked against the planner, not a time cap.
+  - Entering a room used to stall in the stair planner's search; the baked plans (above) fixed it.
 * **The Ossuary Catacombs, laid out by hand** (`src/areas/ossuary.js`, both critics approved in round 2): read top to
   bottom from the Grave Dive, the deep rooms each in their own section, the Long Store looped to a font, no windows
   underground. Left over: 3t's last flight to the lord's door is a ledge (move the door off its foot to make it a
@@ -138,13 +163,8 @@ approve. Merged in this batch, beside the art audit below:
   and `r.calm` (boxes the fill keeps quiet), a floor hatch's mouth kept like a doorway (foes within 8 tiles of one:
   124 to 37), every landing of a switchback stair found.
 
-Still on their own branches when this was written (each has its critics' lists; see the task of the same name):
-the stair LAYOUT pass (`worktree-agent-a72d62e1d2c95193e`: flights re-laid clear of windows and each other, with
-`src/plates.js` and `tools/check_stairs.mjs`; round 1 said the pass dropped 181 wall pieces and left stairs that cannot
-be walked both ways, being fixed) and the Ossuary Catacombs being laid out by hand (Dukes' Row, the Drowned Aqueduct,
-the waving flags, Mages' Rise and the Castle Approach have since merged; see their entries above). A
-third foe set (Skull Pillar, Barrow Centipede, Vertebral Wyrm, Vault Drip, lamprey, storm eel, Furnace Walker,
-bombard, turret, Ember Bat) is being drawn.
+Still on its own branch when this was written: the Thorn Conservatory, being laid out by hand (everything named
+above has merged).
 
 Things the critics found that are true of the whole game, for whoever builds next:
 - `check_castle` allows 4-row jumps, so it cannot see a stair that is not walkable. A flight's head with floor at its
