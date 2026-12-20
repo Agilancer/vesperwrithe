@@ -5,6 +5,14 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Pickups on a slim tab at the top edge · 20 December 2026
+The owner's: a weapon, harness, spell or familiar picked up is no longer a 48 px card across the room. `found()` queues
+it on `G.get` (its own channel, so it never waits behind a room name or LEVEL UP in `G.banner`), and `drawFound` in
+`src/ui.js` drops a 24 px tab from the very top edge into the gap between the HUD's last slot and the minimap: the icon
+in a small well, the name in the display face and the one fact that matters (attack and its ▲▼ against the weapon in
+hand, mana and power, the first gifts, the draughts carried). Where the gap is narrow the facts go first, then the name
+is set in the reading face, then on two lines of it. Relic notices (`openGot`) are unchanged.
+
 ### Six castle wings laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
 The Thorn Conservatory (`src/areas/conservatory.js`), the Menagerie (`menagerie.js`), the Gallery of Mirrors
 (`mirrors.js`), the Foundry (`foundry.js`), the Oubliette (`oubliette.js`) and the Castle Keep (`keep.js`), each laid out the Cloister's way (`kit(r)`,

@@ -50,7 +50,7 @@ for (const id of ids) {
   await page.waitForTimeout(200); await page.evaluate(() => window.__game.step(2));
   const res = await page.evaluate(async ([S, TICKS, CELLS]) => {
     const { G } = window.__game, W = document.getElementById('world'), { composeRoom } = await import('/src/world.js'), { WAVE } = await import('/src/flags.js');
-    G.ents = G.ents.filter((e) => e.type !== 'foe'); G.slots = []; G.enemies = []; G.fade = 0; G.banner = null; G.msg = null; G.note = null; G.scen = null;
+    G.ents = G.ents.filter((e) => e.type !== 'foe'); G.slots = []; G.enemies = []; G.fade = 0; G.banner = null; G.get = null; G.gets = []; G.msg = null; G.note = null; G.scen = null;
     // a room composed when he enters is painted again with its cloth baked in; a room baked whole hangs its cloth still
     const { buildAll } = await import('/src/flags.js'); buildAll();
     const p = G.player, flags = (G.art.flags || []).slice(), out = [], again = () => { if (G.room.gen) G.art = composeRoom(G.room); buildAll(); };

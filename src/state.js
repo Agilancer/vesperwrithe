@@ -5,7 +5,7 @@ export const G = {
   freeze: 0, shake: 0, cam: { x: 0, y: 0 },
   room: null, roomId: '', ents: [], enemies: [], drops: [], parts: [], gibs: [], decals: [], wallDecals: [], nums: [], fx: [],
   shots: [], mfx: [], buffs: {}, fam: null, castCd: 0,
-  player: null, save: null, paused: false, menu: null, banner: null, gets: [], msg: null, time: 0,
+  player: null, save: null, paused: false, menu: null, banner: null, get: null, gets: [], msg: null, time: 0,
 };
 export const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
 export const irnd = (a, b) => Math.floor(rnd(a, b + 1));

@@ -39,12 +39,13 @@ export const spellPower = (sp) => Math.round(sp.pow * (1 + 0.06 * ((G.save.lvl |
 // icons: the arms and the harness have their own (lazy) icon atlases; the rest are in the old ones
 export const iconOf = (id) => (SPELLS[id] ? ['spellbook', 'icon_' + id] : WEAPONS[id] ? (need('arms_icons'), ['arms_icons', 'i_' + id]) : ITEM(id) && (ITEM(id).slot || ITEM(id).look) ? (need('kit_icons'), ['kit_icons', 'k_' + id]) : FAMILIARS[id] ? (FAMILIARS[id].kind === 'blade' ? (need('famarms'), ['famarms', 'icon_' + id]) : ['fam', 'icon_' + id]) : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
 export const owns = (id) => G.save[ownList(id)].includes(id);
-// Something found goes up on a card (src/ui.js) in the order it was found: { item: id } or { vial: true }. A second
-// draught while the first card still stands only moves its tally on.
+// Something found drops from the top edge on a slim tab (src/ui.js) in the order it was found: { item: id } or
+// { vial: true }. A second draught while the first tab still hangs only moves its tally on.
 export function found(b) {
-  const q = G.gets || (G.gets = []), cur = G.banner;
-  if (b.vial && cur && cur.vial && !q.length) { G.banner = { vial: true, t: Math.min(cur.t, 12) }; return; }
+  const q = G.gets || (G.gets = []), cur = G.get;
+  if (b.vial && cur && cur.vial && !q.length) { G.get = { vial: true, t: Math.min(cur.t, 8) }; return; }
   if (b.vial && q.length && q[q.length - 1].vial) return;
+  if (b.item) iconOf(b.item);   // its icon's atlas is sent for now, so the tab has it when it comes down
   q.push({ ...b, t: 0 });
 }
 // take something into his keeping. It goes on only if its place on him is empty (a second ring on the free hand); the

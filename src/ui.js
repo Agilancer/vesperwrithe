@@ -131,12 +131,14 @@ export function tickHud() {
   const s = G.save; hpLag = hpLag < s.hp ? s.hp : Math.max(s.hp, hpLag - 0.35);
   tickSip();
   if (G.banner && ++G.banner.t > lifeOf(G.banner)) G.banner = null;
-  // what he finds goes up one card at a time; a card that has been read makes way for the next
-  const q = G.gets; if (q && q.length) { const b = G.banner; if (!b) G.banner = q.shift(); else if (isCard(b) && b.t > 70 && b.t < lifeOf(b) - 14) b.t = lifeOf(b) - 14; }
+  // what he finds drops from the top edge one tab at a time (beside any banner, never waiting on one); a tab that has
+  // been read makes way for the next
+  if (G.get && ++G.get.t > getLife(G.get)) G.get = null;
+  const q = G.gets; if (q && q.length) { const b = G.get; if (!b) G.get = q.shift(); else if (b.t > 60 && b.t < getLife(b) - TAB_OUT) b.t = getLife(b) - TAB_OUT; }
   if (G.msg) { const m = G.msg; if (m.sign && G.tick - m.near > 3 && m.t < MSG_LIFE - 50) m.t = MSG_LIFE - 50; if (++m.t > MSG_LIFE) G.msg = null; }   // a sign he has walked away from is gone within a second
 }
 const BANNER_LIFE = 112, CARD_LIFE = 180, MSG_LIFE = 190;
-const isCard = (b) => !!(b.item || b.vial), lifeOf = (b) => b.life || (isCard(b) ? (b.item && ITEM(b.item) && ITEM(b.item).rare ? 270 : CARD_LIFE) : b.gold && b.sub ? 200 : BANNER_LIFE);   // a relic is given its time
+const lifeOf = (b) => b.life || (b.gold && b.sub ? 200 : BANNER_LIFE), getLife = (b) => (b.item && ITEM(b.item) && ITEM(b.item).rare ? 270 : CARD_LIFE);   // a relic is given its time
 // A draught is drunk in play, on its own key (Q; the left bumper; the flask on a touch screen), never from the book.
 // It is a swallow, not a switch: the life comes back over half a second, he walks slower while he drinks (src/player.js
 // reads G.sip), a blow knocks the rest out of his hand, and the flask will not come up again for a breath after.
@@ -174,16 +176,18 @@ export function drawHud(ctx) {
     const [at, fr] = iconOf(id); iconIn(ctx, at, fr, handX + 2, y + 6, 24, 24);
     handX += 29;
   }
+  const hudR = handX + (s.eq.spell ? 20 : 0);
   if (s.eq.spell) { const sp = SPELLS[s.eq.spell], ok = s.mp >= sp.mp, bx = handX + 2; ctx.drawImage(tinySlot(ok ? 1 : 0), bx, y + 8); const [at, fr] = iconOf(s.eq.spell); iconIn(ctx, at, fr, bx + 1, y + 9, 16, 16); if (!ok) veil(ctx, bx + 1, y + 9, 16, 16, NIGHT, 8); text(ctx, sp.mp, bx + 9, y + 27, ok ? BLUE[4] : FAINT, { align: 0.5 }); }
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
   let promptR = null;
   if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); const v = G.view; /* the world is drawn at its own scale under the HUD */ const px = Math.round(v.wx + (G.prompt.x - Math.round(G.cam.x)) * v.k - p.width / 2), py = Math.round(v.wy + (G.prompt.y - Math.round(G.cam.y) - 41) * v.k) - p.height; ctx.drawImage(p, px, py + ((G.tick >> 4) & 1)); promptR = [px - 1, py - 1, p.width + 2, p.height + 3]; }   // its foot stays 71 world px above the thing, clear of his head
   // what a scenario asks of him (src/scenario.js), and the marks on what is left to do (src/marks.js), kept off the notice
-  let noteR = null, bannerR = null;
-  if (G.banner && !G.got) { const a = bannerArt(G.banner); bannerR = [Math.round(G.vw / 2 - a.width / 2) - 2, (isCard(G.banner) ? 47 : 42) + safe.t - 2, a.width + 4, a.height + 4]; }
+  let noteR = null, bannerR = null, getR = null;
+  if (G.get && !G.got) getR = drawFound(ctx, hudR, safe);
+  if (G.banner && !G.got) { const a = bannerArt(G.banner); bannerR = [Math.round(G.vw / 2 - a.width / 2) - 2, 42 + safe.t - 2, a.width + 4, a.height + 4]; }
   else if (G.note) { const a = noteArt(G.note); noteR = [Math.round(G.vw / 2 - a.width / 2) - 2, 38 + safe.t, a.width + 4, a.height + 4]; }
-  if (G.scen && !G.got) drawMarks(ctx, { note: noteR, banner: bannerR, prompt: promptR });
-  if (G.banner && !G.got) { const b = G.banner, a = bannerArt(b), bx = Math.round(G.vw / 2 - a.width / 2), by = (isCard(b) ? 47 : 42) + safe.t, k = inOut(b.t, 12, lifeOf(b), 14); wipeDraw(ctx, a, bx, by, k); if (isCard(b) && k >= 1) cardShine(ctx, b, bx, by, a.width); }
+  if (G.scen && !G.got) drawMarks(ctx, { note: noteR, banner: bannerR, get: getR, prompt: promptR });
+  if (G.banner && !G.got) { const b = G.banner, a = bannerArt(b), bx = Math.round(G.vw / 2 - a.width / 2), by = 42 + safe.t, k = inOut(b.t, 12, lifeOf(b), 14); wipeDraw(ctx, a, bx, by, k); }
   if (G.note && !G.banner) { const a = noteArt(G.note); ctx.drawImage(a, Math.round(G.vw / 2 - a.width / 2), 40 + safe.t); }
   if (G.msg) drawCaption(ctx, G.msg, safe);
 }
@@ -243,52 +247,63 @@ function noteArt(n) {
     if (n.bar) { const B = n.barK === 'kill' ? RED : GOLD; x += 8; R(c, IRON[3], x, 6, 26, 5); R(c, IRON[0], x + 1, 7, 24, 3); if (bf > 0) { R(c, B[3], x + 1, 7, bf, 3); R(c, B[4], x + 1, 7, bf, 1); } }   // a foe's life in red, the life of what he keeps in gold
   });
 }
-// ---- something FOUND: a card with the thing itself on it. Its kind in small capitals over a rule, its name in the
-// display face, and what it does in a line of the reading face, weighed against what he has in his hand.
-const KICK = { helm: 'HELM', armour: 'ARMOUR', scarf: 'SCARF', boots: 'BOOTS', ring: 'RING', amulet: 'AMULET', spell: 'SPELL', fam: 'FAMILIAR' };
+// ---- something FOUND: a slim tab that drops from the top edge of the screen, in the gap between the HUD and the
+// minimap, so nothing of the room is covered: the thing itself in a small well, its name in the display face, and the
+// one fact that matters in the reading face (weighed against what he has in his hand). Where the gap is too narrow the
+// facts go first; then the name is set in the reading face, then on two lines of it (the last cut to the room left).
 const low = (t) => { t = String(t).toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
 function cardFacts(id) {   // [words, colour, set close to the one before]
-  const s = G.save; if (!id) return [['Restores ' + DRAUGHT.heal + ' life', PALE], [s.vials + ' carried', MOON]];
+  const s = G.save; if (!id) return [[s.vials + ' carried', PALE]];
   const it = ITEM(id), k = kindOf(id);
-  if (k === 'weapon') { const d = it.atk - WEAPONS[s.equip].atk, o = [['Attack ' + (it.oath ? it.atk + edgeOf(id) : it.atk), PALE]]; if (id !== s.equip && d) o.push([(d > 0 ? '▲' : '▼') + Math.abs(d), d > 0 ? GREEN : RED[5], true]); const sp = specials(it); o.push(['Reach ' + reachWord(it).toLowerCase(), DIM], sp.length ? [low(sp[0].split(' (')[0]), GOLD[3]] : [low(speedWord(it)), DIM]); return o; }   // three facts at most: the card must not outgrow a phone
-  if (k === 'spell') return [[low(it.el + ' ' + it.kind), PURPLE[4]], ['Mana ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['Power ' + spellPower(it), PALE]])];
-  if (k === 'fam') { const lv = famLevel((s.famXp || {})[id]); return [[low(FAM_NOTE[it.kind]), PALE], ...(it.pow ? [['Power ' + famPow(it.pow, lv), DIM]] : []), ...(it.moves ? [['Level ' + lv + ', ' + movesAt(it.moves, lv).length + ' of ' + it.moves.length + ' moves', GOLD[3]]] : [])]; }
-  const g = giftWords(it).slice(0, 3).map((w) => [low(w), PALE]); return g.length ? g : [[String(it.text || '').split('. ')[0].replace(/\.$/, ''), DIM]];
+  if (k === 'weapon') { const d = it.atk - WEAPONS[s.equip].atk, o = [['Attack ' + (it.oath ? it.atk + edgeOf(id) : it.atk), PALE]]; if (id !== s.equip && d) o.push([(d > 0 ? '▲' : '▼') + Math.abs(d), d > 0 ? GREEN : RED[5], true]); return o; }
+  if (k === 'spell') return [['Mana ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['Power ' + spellPower(it), PALE]])];
+  if (k === 'fam') return [[low(FAM_NOTE[it.kind]), PALE]];
+  return giftWords(it).slice(0, 2).map((w) => [low(w), PALE]);
 }
-// small capitals let out by a pixel, for the kicker
-const trackW = (t) => textW(t) + Math.max(0, t.length - 1);
-function tracked(c, t, x, y, col) { for (const ch of t) { text(c, ch, x, y, col); x += textW(ch) + 2; } }
-function cardArt(b) {
+const TAB_H = 24, TAB_IN = 8, TAB_OUT = 10, WELL = 5, NAME_X = 29, TAB_PAD = 9;
+const tabIns = (j) => Math.round((j * 4) / (TAB_H - 1));   // its sides lean in toward the foot: a tab hung from the edge
+const cutRead = (t, w) => { if (readW(t) <= w) return t; while (t.length > 3 && readW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };
+function tabArt(b, room) {
   const id = b.item || null, it = id ? ITEM(id) : null, k = id ? kindOf(id) : 'draught', rare = !!(it && it.rare), grand = rare || k === 'spell' || k === 'fam';
-  const kick = id ? (rare ? 'RELIC ' : 'NEW ') + (k === 'weapon' ? (TYPES[it.type] ? TYPES[it.type].label : 'WEAPON') : KICK[k] || 'THING') : 'DRAUGHT', name = id ? it.name : DRAUGHT.name;
-  const hint = k === 'weapon' && id !== G.save.equip && id !== G.save.equip2 ? label('menu') + ': EQUIPMENT' : '', kw = trackW(kick), hw = hint ? textW(hint) + 6 : 0;   // it is never put in his hand for him: the card says where to do it
-  const facts = cardFacts(id), gap = (f, i) => (i ? (f[2] ? 4 : 13) : 0), fw = () => facts.reduce((n, f, i) => n + readW(f[0]) + gap(f, i), 0);
-  while (facts.length > 1 && fw() > 228) facts.pop();
-  const tw = Math.max(titleW(name), kw + 54 + hw, fw()), bh = 48, x0 = 52, w = (x0 + tw + 22) & ~1, a = canvasOf(w, bh), c = a.getContext('2d');
-  for (let j = 0; j < bh; j++) { const ins = Math.round((Math.abs(j + 0.5 - bh / 2) / (bh / 2)) * 9); R(c, INK, ins, j, w - ins * 2, 1); if (j > 0 && j < bh - 1) R(c, DEEP[1], ins + 2, j, w - ins * 2 - 4, 1); }
-  rules(c, 12, w - 24, 2, bh - 3); R(c, DEEP[2], 12, 3, w - 24, 1);
-  for (const fx of [0, 1]) grid(c, fx ? w - 10 : 3, (bh >> 1) - 3, ['...o...', '..o4o..', '.o452o.', 'o45p21o', '.o221o.', '..o1o..', '...o...'], GP, !!fx);
-  c.drawImage(slotArt(0), 16, 10); R(c, DEEP[3], 18, 12, 24, 24); R(c, DEEP[2], 18, 12, 24, 1); R(c, DEEP[2], 18, 12, 1, 24);   // one plain socket, its plate a step lighter so a dark thing still shows
-  if (id) { const [at, fr] = iconOf(id); iconIn(c, at, fr, 18, 12, 24, 24); } else iconIn(c, 'props', 'vial', 18, 12, 24, 24);
-  tracked(c, kick, x0, 6, rare ? GOLD[3] : PURPLE[3]); R(c, rare ? GOLD[1] : PURPLE[1], x0 + kw + 5, 9, tw - kw - 5 - hw - (hint ? 4 : 0), 1);
-  if (hint) text(c, hint, x0 + tw, 6, FAINT, { align: 1 }); grid(c, x0 + tw - hw - (hint ? 5 : 2), 8, DOT, GP);
-  title(c, name, x0, 17, grand ? GOLD[4] : MOON);
-  let fx = x0; facts.forEach((f, i) => { if (i && !f[2]) grid(c, fx + 6, 36, ['4', '2'], GP); fx += gap(f, i); read(c, f[0], fx, 33, f[1]); fx += readW(f[0]); });
-  return a;
+  const name = id ? it.name : DRAUGHT.name, gap = (f, i) => (i ? (f[2] ? 3 : 11) : 0), fw = (fs) => fs.reduce((n, f, i) => n + readW(f[0]) + gap(f, i), 0);
+  const wOf = (nw, fs = []) => (NAME_X + nw + (fs.length ? 14 + fw(fs) : 0) + TAB_PAD + 1) & ~1, nameRoom = room - NAME_X - TAB_PAD - 1;
+  const facts = cardFacts(id); while (facts.length && wOf(titleW(name), facts) > room) facts.pop();
+  let lines = null;   // set in the reading face: one line, or two
+  if (wOf(titleW(name)) > room) { if (readW(name) <= nameRoom) lines = [name]; else { const ws = wrap(name, Math.max(24, nameRoom), readW); lines = ws.length > 2 ? [ws[0], cutRead(ws.slice(1).join(' '), nameRoom)] : ws; } }
+  const w = lines ? wOf(Math.max(...lines.map(readW))) : wOf(titleW(name), facts), h = TAB_H, a = canvasOf(w, h), c = a.getContext('2d');
+  for (let j = 0; j < h; j++) { const ins = tabIns(j); R(c, INK, ins, j, w - ins * 2, 1); if (j < h - 1) R(c, DEEP[1], ins + 1, j, w - ins * 2 - 2, 1); }
+  { const ins = tabIns(h - 3), rw = w - ins * 2 - 4, t = Math.round(rw / 3); R(c, rare ? GOLD[2] : GOLD[1], ins + 2, h - 3, rw, 1); R(c, rare ? GOLD[4] : GOLD[3], ins + 2 + t, h - 3, rw - 2 * t, 1); }   // a gold hairline along its foot, bright over the middle third
+  R(c, INK, WELL + 1, 1, 18, 20); R(c, INK, WELL, 2, 20, 18); R(c, DEEP[3], WELL + 1, 2, 18, 18); R(c, DEEP[2], WELL + 1, 2, 18, 1); R(c, DEEP[2], WELL + 1, 2, 1, 18);   // the well, its floor a step lighter so a dark thing still shows
+  const [at, fr] = id ? iconOf(id) : ['props', 'vial']; iconIn(c, at, fr, WELL + 1, 2, 18, 18);
+  const col = grand ? GOLD[4] : MOON;
+  if (lines) { lines.forEach((l, i) => read(c, l, NAME_X, lines.length > 1 ? 2 + i * 10 : 8, col)); return { img: a, ready: !!ART.atlases[at] }; }
+  title(c, name, NAME_X, 6, col);
+  let fx = NAME_X + titleW(name);
+  facts.forEach((f, i) => { if (!i || !f[2]) { grid(c, fx + 5, 10, DOT, GP); fx += 11; } else fx += 3; read(c, f[0], fx, 9, f[1]); fx += readW(f[0]); });
+  return { img: a, ready: !!ART.atlases[at] };   // an icon whose atlas is still on its way is painted again once it comes
 }
-// the card catches the light as it comes up: a glint runs its upper rule, the socket flares, and a relic keeps twinkling
-function cardShine(ctx, b, x, y, w) {
-  const t = b.t - 12; if (t < 0) return;
-  if (t < 28) { const gx = x + 12 + Math.round(((w - 32) * t) / 28); R(ctx, GOLD[5], gx, y + 2, 8, 1); R(ctx, MOON, gx + 3, y + 2, 3, 1); }
-  if (t < 7) { R(ctx, MOON, x + 17, y + 10, 26, 1); R(ctx, MOON, x + 17, y + 37, 26, 1); R(ctx, MOON, x + 16, y + 11, 1, 26); R(ctx, MOON, x + 43, y + 11, 1, 26); }
+// it catches the light as it comes down: the well flares, a glint runs its gold hairline, and a relic keeps twinkling
+function tabShine(ctx, b, x, y, w) {
+  const t = b.t - TAB_IN; if (t < 0) return;
+  if (t < 6) { R(ctx, MOON, x + WELL + 1, y + 1, 18, 1); R(ctx, MOON, x + WELL + 1, y + 20, 18, 1); R(ctx, MOON, x + WELL, y + 2, 1, 18); R(ctx, MOON, x + WELL + 19, y + 2, 1, 18); }
+  if (t < 24) { const ins = tabIns(TAB_H - 3), gx = x + ins + 2 + Math.round(((w - ins * 2 - 12) * t) / 24); R(ctx, GOLD[5], gx, y + TAB_H - 3, 8, 1); R(ctx, MOON, gx + 3, y + TAB_H - 3, 3, 1); }
   const it = b.item && ITEM(b.item); if (!it || !it.rare) return;
-  [[13, 7], [46, 15], [22, 41], [w - 20, 7]].forEach(([dx, dy], i) => { const ph = ((G.tick >> 2) + i * 4) % 14; if (ph === 1) grid(ctx, x + dx - 2, y + dy - 2, ['..5..', '..5..', '55m55', '..5..', '..5..'], { 5: GOLD[5], m: MOON }); else if (ph === 0 || ph === 2) grid(ctx, x + dx - 1, y + dy - 1, ['.5.', '5m5', '.5.'], { 5: GOLD[4], m: GOLD[5] }); });
+  [[WELL + 1, 2], [WELL + 18, 19], [w - 10, TAB_H - 3]].forEach(([dx, dy], i) => { const ph = ((G.tick >> 2) + i * 5) % 14; if (ph === 1) grid(ctx, x + dx - 2, y + dy - 2, ['..5..', '..5..', '55m55', '..5..', '..5..'], { 5: GOLD[5], m: MOON }); else if (ph === 0 || ph === 2) grid(ctx, x + dx - 1, y + dy - 1, ['.5.', '5m5', '.5.'], { 5: GOLD[4], m: GOLD[5] }); });
+}
+const tabCache = new WeakMap();
+function tabOf(b, room) { let a = tabCache.get(b); if (!a || a.room !== room || !a.ready) { a = { room, ...tabArt(b, room) }; tabCache.set(b, a); } return a.img; }
+// where it hangs: the room between the HUD's last slot and the minimap, at the very top of the screen
+function drawFound(ctx, hudR, safe) {
+  const b = G.get, L = hudR + 4, Rr = G.vw - 4 - safe.r - (5 * CW + 9) - 4, a = tabOf(b, Rr - L), w = a.width;
+  const x = Math.max(L, L + ((Rr - L - w) >> 1)), life = getLife(b), k = b.t < TAB_IN ? b.t / TAB_IN : b.t > life - TAB_OUT ? Math.max(0, (life - b.t) / TAB_OUT) : 1;
+  const y = safe.t - Math.round(TAB_H * (1 - k) * (1 - k));   // it drops from the edge and goes back up into it
+  ctx.drawImage(a, x, y); if (k >= 1) tabShine(ctx, b, x, y, w);
+  return [x - 2, safe.t, w + 4, TAB_H + 2];
 }
 // the title plate: a dark bar with spear-point ends and gold rules; room names wear the bell above the name
 const bannerCache = new WeakMap();
 function bannerArt(b) {
   let a = bannerCache.get(b); if (a) return a;
-  if (isCard(b)) { a = cardArt(b); bannerCache.set(b, a); return a; }
   const sub2 = b.sub ? sentence(b.sub) : '', head = titled(b.text), ic = b.icon ? 32 : 0, tw = Math.max(titleW(head), b.sub ? readW(sub2) : 0), w = (tw + ic + 56) & ~1, bh = b.sub ? 36 : 22, crown = !b.sub && !b.icon ? 7 : 0, h = bh + crown;
   a = canvasOf(w, h); const c = a.getContext('2d'), y0 = crown, mid = y0 + (bh >> 1);
   for (let j = 0; j < bh; j++) { const d = Math.abs(j + 0.5 - bh / 2), ins = Math.round((d / (bh / 2)) * 9); R(c, INK, ins, y0 + j, w - ins * 2, 1); if (j > 0 && j < bh - 1) R(c, DEEP[1], ins + 2, y0 + j, w - ins * 2 - 4, 1); }
