@@ -447,9 +447,8 @@ const KINDS = {
     const A = {}; A.idle = { loop: true, frames: [kf(6, { jaw: 0 }), kf(3, { jaw: 0.6 }), kf(4, { jaw: 0 }), kf(3, { jaw: 0.8 })] };
     // a hop: down on its jaw, up nose first, through the air, down
     A.walk = { loop: true, frames: [kf(4, { tilt: -10, jaw: 0 }), kf(3, { tilt: 14, jaw: 0.4, lift: 3 }), kf(4, { tilt: 6, jaw: 0.8, lift: 6 }), kf(4, { tilt: -6, jaw: 0.3, lift: 3 })] };
-    // it rocks back gaping (the tell) and springs at your hand, jaw snapping shut. The blow's box is the front of the
-    // skull on the two biting frames (x 0..6 from the origin, 8-10 px up in the leap), nowhere it is not
-    A.leap = { hit: [3, 4], box: [0, -22, 7, 15], frames: [kf(5, { tilt: 18, jaw: 1 }), kf(8, { tilt: 24, jaw: 1.2 }), kf(4, { tilt: -12, jaw: 0, lift: 2 }), kf(4, { tilt: 30, jaw: 1.4, lift: 8 }), kf(4, { tilt: 10, jaw: 0, lift: 10 }), kf(6, { tilt: -10, jaw: 0.2, lift: 4 }), kf(5, { tilt: 0 })] };
+    // it rocks back gaping (the tell) and springs at your hand, jaw snapping shut
+    A.leap = { hit: [3, 4], box: [0, -22, 14, 18], frames: [kf(5, { tilt: 18, jaw: 1 }), kf(8, { tilt: 24, jaw: 1.2 }), kf(4, { tilt: -12, jaw: 0, lift: 2 }), kf(4, { tilt: 30, jaw: 1.4, lift: 8 }), kf(4, { tilt: 10, jaw: 0, lift: 10 }), kf(6, { tilt: -10, jaw: 0.2, lift: 4 }), kf(5, { tilt: 0 })] };
     A.hurt = { frames: [kf(3, { tilt: 30, jaw: 1 }), kf(6, { tilt: -6 })] };
     // jump (the core's hops and drops): down on its jaw, up nose first gaping, nose down for the floor; land: a clack
     A.jump = { frames: [kf(6, { tilt: 20, jaw: 1 }), kf(6, { tilt: 26, jaw: 1.2, lift: 8 }), kf(6, { tilt: -12, jaw: 0.5, lift: 4 })] };

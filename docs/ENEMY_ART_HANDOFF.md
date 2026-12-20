@@ -1195,12 +1195,7 @@ Reviews: round 1 (both critics REVISE, ten must-fixes) was answered in round 2:
   the three slits are the only pale marks.
 - Slime: the heart steps its bands; in flight the stretched drop tips along its arc.
 
-The Chattering Skull's leap box was the one contract changed, on the lead's word (a blow lands only where the attacker
-visibly is): [0, -22, 14, 18], which reached about 9 px past the new, shorter face, is now [0, -22, 7, 15], the front
-of the skull on the two biting frames (x 0..6, y -22..-8). `check_enemy_art` against the base reports exactly that
-difference on `chatterskull/leap` and nothing else. The runtime's mid-air nip (`NIP` in `src/foes/heads.js`,
-[-2, -16, 14, 16]) still reaches 12 px ahead of the origin; it is the game's, not the art's, and was left as it is.
-
-Known open items: the engine's backstep
+Known open items: the Chattering Skull's leap box ([0, -22, 14, 18], unchanged) reaches about 9 px past the new,
+shorter face; it would fit the bite at about [0, -16, 9, 14] if the owner wants the box moved. The engine's backstep
 moonwalk (the candelabrum keeping its distance) is runtime, not art. The Skull Pillar was triaged in but left for the
 next set (its pack's shared `bon` tag).
