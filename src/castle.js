@@ -19,7 +19,7 @@ import { stairKit, unladder } from './stairs.js';   // stairs for the ways up, a
 import { placePortent } from './portent_sites.js';
 import { garrison } from './garrison.js';   // the standing garrison of a hand-built room, behind the foes its design names
 import { applyEdits } from './roomedits.js';   // the room editor's changes, laid over a room once it is built
-import { fitGallery, hasGallery } from './areas/galleries.js';
+import { fitGallery, hasGallery, plateHands } from './areas/galleries.js';
 import { DESIGNED, PLANS } from './areas/index.js';   // areas whose rooms are laid out by hand (src/areas/<area>.js)
 import { clearSwings } from './doorkinds.js';
 import { plateKeeps } from './plates.js';   // the windows, roses and niches of a bay, which a stair keeps off
@@ -455,7 +455,7 @@ export function buildRoom(r) {
   const plat = (x0, x1, y) => { for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); };
   const mark = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < W && y < H) r.bm[y * W + x] = v; };
   const A = AREA[r.area], lv = A.lv, t = A.k - 3;   // lv: how strong its foes are; t: how deep in the castle
-  r.bars = []; r.liquids = []; r.rings = []; r.feats = [];
+  r.bars = []; r.liquids = []; r.rings = []; r.feats = []; if (plateHands[r.id]) r.plateHand = plateHands[r.id];   // (a grown room whose bays are set by hand: its stair plans round them)
   const flip = !!r.flip, fx = (x) => (flip ? W - 1 - x : x), fr = (x0, x1) => (flip ? [W - 1 - x1, W - 1 - x0] : [x0, x1]);
   const sol = (x0, y0, x1, y1) => { const [a, b] = fr(x0, x1); solid(a, y0, b, y1); }, ar = (x0, y0, x1, y1) => { const [a, b] = fr(x0, x1); air(a, y0, b, y1); };
   const bar = (kind, x0, y0, x1, y1, o = {}) => { const [a, b] = fr(x0, x1); r.bars.push({ kind, x0: a, y0, x1: b, y1, ...GATES[kind], ...o }); mark(a, y0, b, y1, kind === 'fake' ? 2 : 1); };
