@@ -45,7 +45,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 import { G, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need } from './assets.js';
 import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
-import { TILE, T as TT } from './rooms.js';
+import { TILE, T as TT, deckHead } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, impact, debris, blood, scatter, dismember, prepareDeath } from './fx.js';
@@ -376,7 +376,7 @@ function pathfind(e, st) {
     if (d > adx + 20) return;
   }
 }
-const plat = (x, y) => { const r = G.room; if (!r || !r.at) return false; const t = r.at(Math.floor(x / TILE), Math.floor((y + 1) / TILE)); return t === TT.PLAT; };
+const plat = (x, y) => { const r = G.room; if (!r || !r.at) return false; const tx = Math.floor(x / TILE), ty = Math.floor((y + 1) / TILE), t = r.at(tx, ty); return t === TT.PLAT || deckHead(r, tx, ty); };   // a one-way floor, or a deck head (dropped through onto its flight)
 function walkTo(e, tx, then, fy) { e.mv = { ...mv(e, 'path'), tx, then, fy }; }
 // a ledge's height ahead (0: none, or too tall to be one)
 function ledgeUp(e, s, hw, h, up = 48) {

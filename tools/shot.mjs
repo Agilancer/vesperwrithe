@@ -39,7 +39,7 @@ for (const st of script.split(/\s+/).filter(Boolean)) {
     for (const it of list.split(',')) { const [k, d] = it.split('@'), x = p.x + +(d || 100), y = floorAt(x, p.y - 40, p.y + 40, false) ?? p.y, K = KINDS[k]; if (K) need('foe_' + K.family); spawnAt(k, x, K && K.fly ? y - 60 : y, 1, { awake: true }); }
     await new Promise((r) => setTimeout(r, 1200));
   }, arg);
-  else if (cmd === 'pause') await page.waitForTimeout(+arg);   // real time, for art that loads as the room wants it
+  else if (cmd === 'pause') await page.waitForTimeout(+arg);   // real time, for art that loads as the room wants it (the game is stopped: no tick runs and nothing is drawn, so a shot taken before any wait: is the room's opening fade, its dither veil)
   else if (cmd === 'shot') await page.screenshot({ path: `${out}${n++}.png` });
 }
 if (process.env.DUMP) console.log(await page.evaluate(process.env.DUMP));

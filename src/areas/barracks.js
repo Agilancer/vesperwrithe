@@ -113,6 +113,7 @@ const ROOM = {
   // The Mess Hall: the long table, the serving counter, and off the counter the pot gallery on its chains and the long
   // ladder to the wall-walk. The first standard-bearer eats alone.
   barracks_7(r, K) {
+    r.stairKeep = [[26, 2, 27, 16], [38, 2, 39, 16]];   // the stair up from the gallery keeps off the chains it hangs by
     B(K, 'bk_mess_planks', 'bk_ceil_kingpost', 'bk_brick_stretcher'); K.air(1, 2, 78, 22).solid(10, 21, 24, 22).solid(40, 20, 48, 22); hung(K, 26, 38, 17, 'bkp_chain_gallery'); ladder(K, 30, 17); trap(r, 54);
     back(K, 'bk_mess_dado', 'par_mess_front', undefined, 80);
     K.prop('sc_f_mess_bench', 12, 23, { dim: 0.2 }).prop('sc_f_mess_bench', 22, 23, { dim: 0.2 }).prop('sc_w_timetable', 6, 17).prop('sc_f_barrel_pair', 72, 23).prop('sc_f_sack_stack', 66, 23).prop('sc_f_ration_crate', 46, 20).hang('sc_c_loaf_net', 50, 2).hang('sc_c_tin_lantern', 14, 2).hang('sc_c_tin_lantern', 66, 2).prop('sc_x_mug_dice', 13, 21).prop('sc_f_stool', 62, 23);
@@ -141,7 +142,7 @@ const ROOM = {
   // chamber past the bell, up its frame to the ringers' gallery, and the postern's ladder. A crossbow on the gallery.
   barracks_9(r, K) {
     B(K, 'bk_guard_slabs', 'bk_ceil_kingpost', 'bk_stone_flemish'); K.air(1, 2, 38, 47);
-    K.down(6, 36, 12).solid(1, 36, 5, 36).up(6, 35, 13).solid(19, 23, 38, 23);                             // two flights: up the west wall to a landing, back east to the bell chamber
+    K.down(6, 36, 12).solid(1, 36, 5, 36).up(3, 35, 13).solid(16, 23, 38, 23);                             // two flights: up the west wall to a landing, back east to the bell chamber from its far end (three tiles along, so the two never run through each other)
     K.pole(22.8, 17, 23, RAIL).pole(31.4, 17, 23, RAIL).plat(23, 31, 20, 'bkp_bell_frame_deck').solid(1, 17, 22, 17); ladder(K, 3, 17);   // past the bell, up its frame onto the ringers' gallery, and the postern's ladder
     trap(r, 20, 'bkp_loft_trap_ladder_step');
     K.wall('bk_stone_flemish', 0, 0, 39, 49, 0.68);
@@ -165,6 +166,7 @@ const ROOM = {
   // The Quartermaster's Stores: under the yard's flap. A stores loft on its posts and the ladder off it, a loading ramp
   // down from the loft, the powder cellar's trap at the far end under a low vault. A captain of the Iron Ward counts the kit.
   barracks_b(r, K) {
+    r.stairForm = 'single';   // one long flight up to the hatch: the powder cellar under it already turns its stair on a landing
     B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_rubble_through'); K.air(1, 2, 78, 22).solid(47, 2, 78, 9).solid(12, 14, 34, 14).down(35, 14, 9); ladder(K, 20, 14); trap(r, 46, 'bkp_well_curb');
     back(K, 'bk_guard_planks', 'par_store_hatch', undefined, 80);
     K.prop('sc_f_sack_stack', 26, 14).prop('sc_f_ration_crate', 16, 14).prop('sc_f_barrel_pair', 6, 23).prop('sc_f_boot_rack', 56, 23).prop('sc_w_qm_sign', 60, 15).prop('sc_f_map_table', 66, 23).prop('sc_f_flag_chest', 74, 23).prop('sc_f_crate_stack', 28, 23).prop('extras/ex_timber_post', 12.5, 23).prop('extras/ex_timber_post', 33.5, 23).hang('sc_c_tin_lantern', 54, 10);
@@ -188,7 +190,8 @@ const ROOM = {
   // colours on the stair: the standard-bearer must fall before the doors open.
   barracks_d(r, K) {
     B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_officers_chipped'); K.air(1, 2, 38, 47);
-    K.solid(30, 14, 38, 15).up(16, 27, 14).solid(1, 28, 15, 29).down(16, 28, 20); ladder(K, 32, 14); trap(r, 8);
+    K.solid(27, 14, 38, 15).up(13, 27, 14).solid(1, 28, 15, 29).down(16, 28, 11).plat(25, 27, 39).up(16, 47, 9); ladder(K, 32, 14); trap(r, 8);   // the General's stair: from his gallery a flight each way, the lower one turning on a landing clear of the gallery's piers (never twenty steps at a run), the upper one three tiles back from its head
+    r.stairLands = [[25, 27, 39]];
     K.wall('bk_officers_chipped', 0, 0, 39, 49, 0.66).band('par_officers_row', 1, 38, 48, { dim: 0.5 });
     K.prop('sc_w_banner_bracket', 8, 22).prop('sc_w_banner_bracket', 24, 10).prop('sc_w_banner_bracket', 28, 38).prop('sc_w_lantern_bracket', 12, 40).prop('sc_w_lantern_bracket', 34, 9)
       .prop('extras/ex_gate_pier', 35, 48).prop('extras/ex_gate_pier', 37, 41).prop('extras/ex_gate_pier', 37, 34).prop('extras/ex_gate_pier', 37, 27).prop('extras/ex_gate_pier', 37, 23).prop('extras/ex_gate_pier', 2, 48).prop('extras/ex_gate_pier', 2, 41).prop('extras/ex_gate_pier', 2, 37).prop('extras/ex_gate_pier', 14.5, 48).prop('extras/ex_gate_pier', 14.5, 41).prop('extras/ex_gate_pier', 14.5, 37);
@@ -208,7 +211,7 @@ const DRESS = {
   warp: (K, r) => { lowVault(r, K, 8); back(B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_rubble_through'), 'bk_rubble_through', r.id.endsWith('g') ? 'par_guard_row' : 'par_lane_boards', 0.6).prop('sc_f_cresset', 13, 23).prop('sc_f_kitbag_pair', 24, 23); },
   relic: (K, r) => { plain(r, K); back(B(K, 'bk_mess_planks', 'bk_ceil_vault', 'bk_officers_chipped'), 'bk_officers_chipped', 'par_officers_row', 0.6).prop('sc_f_flag_chest', 6, 23).prop('sc_w_banner_bracket', 12, 16).prop('sc_f_map_table', 22, 23).prop('sc_w_banner_bracket', 26, 16); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, 11); back(B(K, 'bk_guard_slabs', 'bk_ceil_rafters', 'bk_rubble_through'), r.gate === 'fake' ? 'bk_guard_planks' : 'bk_shutter_wall', r.gate === 'high' ? 'par_sil_bell_tower' : 'par_dark_alley', 0.6).prop('extras/ex_cobweb_corner', 3, r.gate === 'high' ? 6 : 14).prop('sc_x_broken_crate', 34, 23); },
-  vest: (K, r) => (lowVault(r, K, r.links.some((l) => l.f < 20) ? 5 : 9), steps(r, K), plain(r, K), back(B(K, 'bk_gate_ruts', 'bk_ceil_gate', 'bk_gate_rusticated'), 'bk_gate_rusticated', 'par_curtain_gate', undefined, K.W, K.H).prop('sc_f_sentry_box', 22, K.H - 2).prop('sc_f_sentry_box', K.W - 12, K.H - 2)
+  vest: (K, r) => (r.stairKeep = [[20, 8, 24, 14], [K.W - 26, 8, K.W - 22, 14]], lowVault(r, K, r.links.some((l) => l.f < 20) ? 5 : 9), steps(r, K), plain(r, K), back(B(K, 'bk_gate_ruts', 'bk_ceil_gate', 'bk_gate_rusticated'), 'bk_gate_rusticated', 'par_curtain_gate', undefined, K.W, K.H).prop('sc_f_sentry_box', 22, K.H - 2).prop('sc_f_sentry_box', K.W - 12, K.H - 2)
     .prop('sc_w_banner_bracket', 22, 16).prop('sc_w_banner_bracket', K.W - 24, 16).prop('sc_f_cresset', 18, K.H - 2).prop('sc_w_timetable', K.W - 18, 17)),
   boss: (K) => back(B(K, 'bk_clay_parade', 'bk_ceil_gate').platKind('bkp_parapet_walk'), 'bk_stone_english_band', 'par_parade_flag', 0.7, K.W, K.H)
     .prop('extras/ex_gate_pier', 5, K.H - 2).prop('extras/ex_gate_pier', K.W - 5, K.H - 2).prop('extras/ex_flagstaff', 20, K.H - 2).prop('extras/ex_flagstaff', K.W - 20, K.H - 2),

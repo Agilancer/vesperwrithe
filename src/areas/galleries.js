@@ -3,6 +3,13 @@
 import { TILE, T } from '../rooms.js';
 
 export const hasGallery = (id) => !!galleries[id];
+// The bays of a grown room's plate set by hand ([kind, centre column, row], as r.plateHand in src/plates.js), known
+// before its stair is planned, so the stair keeps off them.
+export const plateHands = {
+  // keep_97: the achievement (the helm, the shield and the crossed spears in their niche) between the window and the
+  // foot of the hatch stair, in place of the trinkets the bare wall was hung with
+  keep_97: { '0,0': [['window', 8, 23], ['rose', 17, 23]] },
+};
 export function fitGallery(r) {
   const design = galleries[r.id];
   if (!design) return;
@@ -37,20 +44,6 @@ function furnish(r, k, x, y) {
 }
 
 const galleries = {
-  // Ossuary. Descend around the rib cage and ascend by the lion
-  // tomb. The last slab faces the hole once Grave Dive opens it.
-  ossuary_3h(r, ledge, prop) {
-    clearSteps(r, 26, 44);
-    ledge(23, 30, 44, 'osp_sarcophagus_row');
-    ledge(14, 20, 40, 'osp_bone_cornice');
-    ledge(9, 14, 35, 'osp_loculus_lip');
-    ledge(17, 22, 30, 'osp_pilgrim_landing');
-    r.decoClear = (x, y) => y >= 34 && x >= 6 && x <= 22;
-    prop('bgobj/osb_lion_sarcophagus', 11, 48, 0.13);
-    prop('sf_bone_lamp', 29, 44);
-  },
-  ossuary_3m(r) { stand(r, 'mold', 13); },
-
   // Armoury. Work back up the flanks of a siege tower, past the
   // sword barrel and the archers' supply rail.
   armoury_40(r, ledge, prop) {
@@ -159,6 +152,12 @@ const galleries = {
     stand(r, 'mold', 66);
   },
   oubliette_8r(r) { stand(r, 'mold', 28); },
+
+  // Keep. The window and the achievement set by hand (plateHands above) stand between the west wall and the hatch
+  // stair: the pilaster that framed the old bay stands back against the wall, clear of the window.
+  keep_97(r) {
+    for (const f of r.feats) if (f.k === 'col' && !f.post && f.x === 4 * TILE) f.x = 2 * TILE;
+  },
 
   // Keep. The herald's walk connects the two crown niches.
   keep_9b(r, ledge, prop) {

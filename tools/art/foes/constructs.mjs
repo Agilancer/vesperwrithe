@@ -5,6 +5,7 @@ import { FG, ENV, HERO, clamp, lerp, hash, Frame, ribbon, dir, add, sub, len, VO
 import { person, head, STANDF, idleOf, hurtOf, drawWith, cyc, syc, sc } from './_folk.mjs';
 import { Atlas } from '../px.mjs';
 import { model, shape, taper, stamp, trace, despeckle } from './_craft.mjs';
+import { furnaceFrame, bombardFrame, turretFrame } from './_works.mjs';
 
 const BR = FG.brass, CU = FG.copper, CL = FG.clay, IR = ENV.iron, ST = FG.steel, BK = FG.black, EM = FG.ember, FL = ENV.flame, SR = FG.storm, TE = FG.teal, GD = ENV.gold, WD = ENV.wood, BZ = ENV.bronze;
 const rad = (d) => (d * Math.PI) / 180;
@@ -190,34 +191,30 @@ KINDS.gearspider = { draw: machine(80, 70, 40, 56, [
   death: { loop: false, frames: [f(4, { h: 6, spread: 6, g: 30 }, { ev: 'burst', pt: [0, -14] }), f(30, { h: 3, spread: 8, g: 30 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { h: 3, spread: 8, g: 30 }, { o: { dissolve: d } }))] },
 }) };
 
-// ---- Furnace Walker: an iron stove on two short legs, the grate roaring; it opens the door and pitches coals
-KINDS.furnace = { draw: machine(100, 100, 50, 84, [
-  (L, T, p) => { for (const s of [-1, 1]) { const st = p.step || 0, h = s * st > 0 ? 3 : 0, a = T([s * 6, -12]), k = T([s * 6 + 3, -6 - h]), e = T([s * 6 + (s * st) * 2, -h]); bar(L, a, k, 4, IR, s > 0 ? 3 : 2); bar(L, k, e, 3.6, IR, s > 0 ? 3 : 2); L.rect(R(e[0]) - 3, R(e[1]) - 1, 7, 2, IR[1]); } },
-  (L, T, p) => { const b = p.bob || 0, tl = T([-13, -46 - b]), br = T([13, -12 - b]); L.rect(R(tl[0]), R(tl[1]), R(br[0] - tl[0]), R(br[1] - tl[1]), IR[2]); plate(L, [T([-13, -46 - b]), T([13, -46 - b]), T([13, -12 - b]), T([-13, -12 - b])], IR, 0.05);
-    const g = T([2, -30 - b]), op = p.door || 0; L.rect(R(g[0]) - 6, R(g[1]) - 6, 13, 12, VOID); for (let y = -5; y < 6; y++) for (let x = -5; x < 7; x++) if (((x + 20) % 3) && !op) L.px(R(g[0]) + x, R(g[1]) + y, EM[2 + ((y + 6) >> 2)]); else if (op) L.px(R(g[0]) + x, R(g[1]) + y, (x * x + y * y < 20 ? FL[5] : FL[3 + ((x + y) & 1)]));
-    if (op) { const d0 = T([8, -36 - b]); L.rect(R(d0[0]), R(d0[1]), 3, 12, IR[3]); }
-    const c = T([-6, -46 - b]); bar(L, c, add(c, [0, -10]), 4, IR, 2); L.rect(R(c[0]) - 3, R(c[1]) - 11, 6, 2, IR[3]); if (p.smoke) for (let i = 0; i < 3; i++) L.rect(R(c[0]) - 2 + i, R(c[1]) - 14 - i * 3, 3, 2, FG.ash[2 + (i & 1)]); },
-  (L, T, p) => { const b = p.bob || 0, a = T([12, -34 - b]), q = add(a, dir(p.arm ?? 40), 10); bar(L, a, q, 3, IR, 4); L.rect(R(q[0]) - 2, R(q[1]) - 2, 4, 4, IR[4]); if (p.coal) { L.rect(R(q[0]) - 1, R(q[1]) - 4, 3, 3, EM[5]); } },
-]), anims: () => ({
-  idle: { loop: true, frames: [0, 1, 2].map((i) => f(10, { bob: i % 2 ? 0.6 : 0, smoke: i === 1 })) },
-  walk: { loop: true, frames: [f(8, { step: 1, bob: 1 }, { adv: 3 }), f(8, { step: 0, bob: 0, smoke: 1 }, { adv: 3 }), f(8, { step: -1, bob: 1 }, { adv: 3 }), f(8, { step: 0, bob: 0 }, { adv: 3 })] },
-  lob: { loop: false, frames: [f(8, { door: 1, arm: 140 }), f(14, { door: 1, arm: 170, coal: 1, bob: -1 }), f(3, { door: 0, arm: 80, coal: 1 }), f(4, { door: 0, arm: 30 }, { ev: 'coal', pt: [16, -40] }), f(14, { arm: 40, smoke: 1 })] },
-  hurt: { loop: false, frames: [f(3, { bob: 2, door: 1 }), f(8, { bob: 0 })] },
-  death: { loop: false, frames: [f(4, { door: 1, bob: 2 }, { ev: 'burst', pt: [0, -30] }), f(8, { door: 1, bob: -4 }), f(30, { door: 1, bob: -8 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { door: 1, bob: -8 }, { o: { dissolve: d } }))] },
+// ---- Furnace Walker: a pot-bellied iron stove on two short legs, the grate roaring; it opens the door, takes a coal in
+// its tongs and pitches it (tools/art/foes/_works.mjs, the second pass). It walks contact, pass, contact, pass.
+const mach = (draw) => (p, o = {}) => { const Fr = draw(p); if (o.dissolve) dissolve(Fr.img, o.dissolve, 6); return Fr; };
+const FDEAD = { door: 1, squat: 9, tip: 9, splay: 5, dead: 1, hand: [20, -5], cap: [-17, -1] };
+KINDS.furnace = { draw: mach(furnaceFrame), anims: () => ({
+  idle: { loop: true, frames: [0, 1, 2].map((i) => f(10, { bob: i % 2 ? 0.6 : 0, smoke: i + 1, fl: i })) },
+  walk: { loop: true, frames: [f(8, { gait: 0, bob: 0, rock: 1, smoke: 2, hand: [12, -27], fl: 0 }, { adv: 3 }), f(8, { gait: 1, bob: 1, rock: 0, smoke: 3, hand: [14.4, -26], fl: 1 }, { adv: 3 }), f(8, { gait: 2, bob: 0, rock: -1, smoke: 1, hand: [15.4, -27], fl: 2 }, { adv: 3 }), f(8, { gait: 3, bob: 1, rock: 0, smoke: 2, hand: [13.4, -26], fl: 1 }, { adv: 3 })] },
+  // the door swings open and the tongs go in; the coal comes out held high behind its head, white (the tell, held); it
+  // rocks forward and pitches it; the arm follows through and it settles back on its heels
+  lob: { loop: false, frames: [f(8, { door: 1, hand: [9.4, -29], rock: -1, hot: 1 }), f(14, { door: 1, hand: [3.6, -51], coal: 1, bob: -1, rock: -3, hot: 1, smoke: 1 }), f(3, { door: 1, hand: [15.6, -42], coal: 1, rock: -1, hot: 1 }), f(4, { door: 0, hand: [20.4, -31], rock: 3 }, { ev: 'coal', pt: [16, -40] }), f(14, { hand: [15, -25], rock: 1, smoke: 2 })] },
+  hurt: { loop: false, frames: [f(3, { bob: 2, door: 1, rock: -4, hand: [16, -40] }), f(8, { bob: 0, rock: -1 })] },
+  // the door bursts open; its legs go from under it and the cap is knocked off; it sits down on the flags, keeled
+  // over, the fire sinking to embers
+  death: { loop: false, frames: [f(4, { door: 1, bob: 2, rock: -3, hot: 1, hand: [15, -44] }, { ev: 'burst', pt: [0, -30] }), f(8, { door: 1, squat: 5, tip: 4, splay: 3, hand: [19, -20], cap: [-13, -52] }), f(30, FDEAD), ...[0.3, 0.55, 0.8].map((d) => f(5, FDEAD, { o: { dissolve: d } }))] },
 }) };
 
-// ---- Bolt Turret: an iron drum that rises from a floor hatch, turns its bow on you (five angles, each drawn) and looses
-const turretArt = (L, T, p) => {
-  const up = p.up ?? 1, h = 4 + up * 16; plate(L, [T([-12, -2]), T([12, -2]), T([12, 0]), T([-12, 0])], IR, -0.1);
-  if (up <= 0) { L.rect(R(T([-10, -3])[0]), R(T([0, -3])[1]), 20, 2, IR[3]); return; }
-  const c = T([0, -h]); L.rect(R(c[0]) - 7, R(c[1]), 14, R(h) - 2, IR[2]); plate(L, [T([-7, -h]), T([7, -h]), T([7, -2]), T([-7, -2])], IR, 0);
-  orb(L, c, 8, 6, BK.slice(1), 0.05); const u = dir(90 + (p.ang || 0)), m = add(c, u, 5); bar(L, add(c, u, -3), add(c, u, 11), 3, IR, 4); const n = perp(u);
-  for (const s of [-1, 1]) { const q = add(add(c, u, 7), n, s * (p.drawn ? 4 : 6)); L.line(R(add(c, u, 9)[0]), R(add(c, u, 9)[1]), R(q[0]), R(q[1]), WD[3]); } if (p.bolt) bar(L, add(c, u, 2), add(c, u, 12), 1.2, WD, 4); glow(L, add(c, [3, -2]), 1.3, EM);
-};
-KINDS.turret = { draw: machine(70, 60, 35, 48, [turretArt]), anims: () => {
-  const A = { idle: { loop: true, frames: [f(30, { up: 0 })] }, rise: { loop: false, frames: [f(4, { up: 0.2 }), f(4, { up: 0.6 }), f(6, { up: 1, bolt: 1, drawn: 1 }, { ev: 'clank' })] }, sink: { loop: false, frames: [f(4, { up: 0.6 }), f(4, { up: 0.2 }), f(6, { up: 0 }, { ev: 'clank' })] },
-    hurt: { loop: false, frames: [f(3, { up: 0.9 }), f(6, { up: 1 })] }, death: { loop: false, frames: [f(4, { up: 0.8 }, { ev: 'burst', pt: [0, -18] }), f(30, { up: 0.3 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { up: 0.3 }, { o: { dissolve: d } }))] } };
-  [-30, -15, 0, 15, 30].forEach((a, i) => { A['aim' + i] = { loop: false, frames: [f(10, { ang: a, bolt: 1, drawn: 1 }), f(3, { ang: a, drawn: 0 }, { ev: 'fire', pt: [Math.round(Math.cos(rad(a)) * 12), Math.round(-20 - Math.sin(rad(a)) * 12)] }), f(30, { ang: a, drawn: 0 }), f(10, { ang: a, bolt: 1, drawn: 1 }, { ev: 'tick' })] }; });
+// ---- Bolt Turret: an iron hatch in the floor, a post that rises out of it, and on the post an arbalest that turns on
+// you (five elevations, each drawn) and looses (tools/art/foes/_works.mjs, the second pass)
+KINDS.turret = { draw: mach(turretFrame), anims: () => {
+  const A = { idle: { loop: true, frames: [f(30, { up: 0 })] }, rise: { loop: false, frames: [f(4, { up: 0.2 }), f(4, { up: 0.6, bolt: 1, drawn: 1 }), f(6, { up: 1, bolt: 1, drawn: 1 }, { ev: 'clank' })] }, sink: { loop: false, frames: [f(4, { up: 0.6 }), f(4, { up: 0.2 }), f(6, { up: 0 }, { ev: 'clank' })] },
+    hurt: { loop: false, frames: [f(3, { up: 0.9, jolt: 2, ang: 14 }), f(6, { up: 1, jolt: 0.6 })] }, death: { loop: false, frames: [f(4, { up: 0.8, wreck: 0.4, jolt: 2 }, { ev: 'burst', pt: [0, -18] }), f(30, { up: 0.3, wreck: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { up: 0.3, wreck: 1 }, { o: { dissolve: d } }))] } };
+  // cocked, its sight kindling (the tell); the bow springs and the bolt is gone; it stands empty; a new bolt laid in and
+  // the bow half cranked back (the next aim's first frame finishes the draw)
+  [-30, -15, 0, 15, 30].forEach((a, i) => { A['aim' + i] = { loop: false, frames: [f(10, { ang: a, bolt: 1, drawn: 1, hot: 1 }), f(3, { ang: a, drawn: 0, jolt: 1.4 }, { ev: 'fire', pt: [Math.round(Math.cos(rad(a)) * 12), Math.round(-20 - Math.sin(rad(a)) * 12)] }), f(30, { ang: a, drawn: 0 }), f(10, { ang: a, bolt: 1, drawn: 0.5 }, { ev: 'tick' })] }; });
   A.walk = A.idle; return A;
 } };
 
@@ -234,16 +231,19 @@ KINDS.bellauto = { draw: machine(90, 90, 45, 76, [
   death: { loop: false, frames: [f(4, { h: 10, sw: -3, splay: 4 }, { ev: 'dong' }), f(8, { h: 4, splay: 8 }), f(30, { h: 2, splay: 10 }, { ev: 'thud' }), ...[0.3, 0.55, 0.8].map((d) => f(5, { h: 2, splay: 10 }, { o: { dissolve: d } }))] },
 }) };
 
-// ---- Bombard: a squat mortar on four crab legs; it squats, and lobs a ball that bounces once and bursts
-KINDS.bombard = { draw: machine(100, 80, 50, 64, [
-  (L, T, p) => { const h = p.h ?? 10; for (const [bx, s] of [[-8, -1], [8, 1], [-4, -1], [4, 1]]) { const st = (p.step || 0) * s, a = T([bx, -h - 2]), k = T([bx + s * 7, -h - 4 - Math.max(0, st) * 2]), e = T([bx + s * 11 + st, 0]); bar(L, a, k, 2.4, IR, bx > 0 ? 3 : 2); bar(L, k, e, 2, IR, bx > 0 ? 3 : 2); } },
-  (L, T, p) => { const h = p.h ?? 10; orb(L, T([0, -h - 6]), 12, 7, IR, 0); const u = dir(180 - (p.tilt ?? 40)), m = T([-2, -h - 10]); seg(L, add(m, u, -2), add(m, u, 18 - (p.kick || 0)), 9, 11, flat(BZ, 3), { flat: true }); const mo = add(m, u, 18 - (p.kick || 0)); L.ellipse(mo[0], mo[1], 4, 4, (x, y, a, b) => (a * a + b * b < 0.4 ? VOID : BZ[5])); if (p.flash) glow(L, add(mo, u, 4), 3, FL); glow(L, T([6, -h - 6]), 1.4, EM); },
-]), anims: () => ({
-  idle: { loop: true, frames: [f(16, { h: 10 }), f(16, { h: 9.4 })] },
-  walk: { loop: true, frames: [0, 1, 2, 3].map((i) => f(6, { h: 10 + (i % 2) * 0.6, step: [1, 0, -1, 0][i], tilt: 30 }, { adv: 2.5 })) },
-  fire: { loop: false, frames: [f(8, { h: 8, tilt: 50 }), f(18, { h: 5, tilt: 60 }), f(3, { h: 4, tilt: 60, kick: 4, flash: 1 }, { ev: 'boom', pt: [8, -26] }), f(14, { h: 6, tilt: 56, kick: 2 }), f(8, { h: 10, tilt: 40 })] },
-  hurt: { loop: false, frames: [f(3, { h: 7, tilt: 20 }), f(8, { h: 10 })] },
-  death: { loop: false, frames: [f(4, { h: 6, tilt: 70 }, { ev: 'burst', pt: [0, -16] }), f(30, { h: 2, tilt: 90, step: 1 }), ...[0.3, 0.55, 0.8].map((d) => f(5, { h: 2, tilt: 90, step: 1 }, { o: { dissolve: d } }))] },
+// ---- Bombard: a bronze mortar on trunnions in an iron carriage on four crab legs; it squats, lays its barrel and lobs
+// a ball that bounces once and bursts (tools/art/foes/_works.mjs, the second pass). It walks one leg a frame.
+const BDEAD = { h: 1.6, el: -9, splay: 5, dead: 1, smoke: 2 };
+KINDS.bombard = { draw: mach(bombardFrame), anims: () => ({
+  // at rest it sits low between its knees (the fire's squat at about half its depth), and it walks from that stance
+  idle: { loop: true, frames: [f(16, { h: 7.6 }), f(16, { h: 7, fuse: 1 })] },
+  walk: { loop: true, frames: [0, 1, 2, 3].map((i) => f(6, { h: 7.6 + (i % 2) * 0.6, gait: i, el: 34 + (i % 2) * 2 }, { adv: 2.5 })) },
+  // it sinks on its knees and lays the barrel, the match flaring (the tell, held); the shot kicks the barrel back in
+  // its cradle and drives the carriage down; it rides the recoil up again in two beats
+  fire: { loop: false, frames: [f(8, { h: 6.4, el: 48, fuse: 1 }), f(18, { h: 4.6, el: 55, fuse: 2 }), f(3, { h: 3.4, el: 55, kick: 3, flash: 1, jolt: 2, splay: 1.4 }, { ev: 'boom', pt: [8, -26] }), f(14, { h: 5.6, el: 52, kick: 1.4, smoke: 3, jolt: 1 }), f(8, { h: 8.4, el: 43, smoke: 1 })] },
+  hurt: { loop: false, frames: [f(3, { h: 5.6, el: 62, jolt: 3 }), f(8, { h: 8, el: 44, jolt: 1 })] },
+  // the barrel is thrown up and its knees give; it lies on its carriage with its legs out and its muzzle on the flags
+  death: { loop: false, frames: [f(4, { h: 6, el: 74, splay: 2, jolt: 2, fuse: 2 }, { ev: 'burst', pt: [0, -16] }), f(30, BDEAD), ...[0.3, 0.55, 0.8].map((d) => f(5, BDEAD, { o: { dissolve: d } }))] },
 }) };
 
 // ---- Pendulum Walker: a long-legged clock case striding on stilts, its pendulum a blade swinging under it
@@ -382,9 +382,9 @@ for (const id of ['claygolem', 'brassgolem', 'irongolem', 'anvilhead']) KINDS[id
 KINDS.clocksoldier = withAir(KINDS.clocksoldier, { tuck: 0.7, sq: 0.8, each: (i) => ({ key: [1, 3, 5, 6, 7][i] }) });
 const MAIR = {
   gearspider: [[{ h: 6, spread: 3, g: 0 }, { h: 14, spread: -4, g: 40, run: 1 }, { h: 12, spread: 4, g: 60, run: 1 }], [{ h: 6, spread: 4, g: 80 }, { h: 10 }]],
-  furnace: [[{ bob: -3, arm: 10 }, { bob: 2, arm: 130, smoke: 1 }, { bob: 1, arm: 80, step: 1 }], [{ bob: -4, door: 1, arm: 20 }, { bob: -1, arm: 40, smoke: 1 }]],
+  furnace: [[{ squat: 3, hand: [14, -22], rock: -1 }, { bob: 2, gait: 1, hand: [12, -44], smoke: 1, rock: 1 }, { bob: 1, gait: 3, hand: [17, -34], rock: 2 }], [{ squat: 4, door: 1, hand: [16, -20], splay: 2, smoke: 2 }, { squat: 1, hand: [14, -25], smoke: 1 }]],
   bellauto: [[{ h: 7, splay: 3 }, { h: 22, splay: -2, sw: -1 }, { h: 18, splay: 1, sw: 1, clap: 1 }], [{ h: 7, splay: 3, clap: 1.4 }, { h: 11, splay: 1, clap: -0.6 }]],
-  bombard: [[{ h: 5, tilt: 30, step: 0 }, { h: 13, tilt: 20, step: 1 }, { h: 12, tilt: 36, step: -1 }], [{ h: 4, tilt: 44 }, { h: 9, tilt: 36 }]],
+  bombard: [[{ h: 4.6, el: 46 }, { h: 12, el: 58, splay: -3 }, { h: 11, el: 36, splay: -1 }], [{ h: 3.6, el: 30, splay: 2 }, { h: 7, el: 44 }]],
   pendulum: [[{ dip: 10, sw: -20, t: 1 }, { dip: -2, sw: 30, t: 2, step: 1 }, { dip: 0, sw: -24, t: 3, step: -1 }], [{ dip: 12, sw: 40, t: 4 }, { dip: 3, sw: -14, t: 5 }]],
   sawcart: [[{ sq: 2, r: 0 }, { sq: -2, nose: 4, r: 30 }, { sq: -1, nose: -2, r: 60 }], [{ sq: 3, r: 90 }, { sq: 1, r: 100 }]],
   coil: [[{ dip: 5, charge: 1, s: 1 }, { dip: -3, charge: 1, s: 3 }, { dip: -1, gait: 2, s: 4 }], [{ dip: 6, charge: 2, s: 5 }, { dip: 2, s: 6 }]],
@@ -403,7 +403,7 @@ const spark = frames(4, (L, c, i) => { for (let j = 0; j < 3; j++) { const x = c
 
 // the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass only cleans
 // specks (tools/art/foes/_polish.mjs), and the relief engrave (_relief.mjs) leaves them alone
-export const CRAFTED = ['coil'];
+export const CRAFTED = ['coil', 'furnace', 'bombard', 'turret'];
 export function bake() {
   const r = keepTones(bakeFamily('cn', KINDS, new Atlas(1024), { shots: { fist, coal, ball: ball2, bullet, bolt: boltShot, steam, wave, spark } }));
   for (const id of CRAFTED) Object.assign(r.meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false }, _relief: false });
