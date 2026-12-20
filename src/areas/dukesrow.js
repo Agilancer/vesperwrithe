@@ -290,16 +290,17 @@ const ROOM = {
     K.foe('bloodacolyte', 32, 23).foe('blinker', 52, 23);
     r.scen = { type: 'snuff', title: 'THE BLOOD LAMPS', text: 'THE ACOLYTES BURN THEIR LAMPS IN THE DUKE\'S GROTTO. PUT OUT EVERY ONE.', pool: ['bloodacolyte', 'blinker'], points: [P(12, 23), P(44, 23), P(74, 23)], max: 3, every: 110 };
   },
-  // The duke's postern: his private stair from his cabinet up to the Redoubt. Its gilded grille shuts the cabinet's
-  // trap until the Gilded Key is had: seen from the stair, had from the cabinet's side.
+  // The duke's postern: his private stair from his cabinet up to the Redoubt. The cabinet's trap lies in a low passage
+  // through the strong-room wall, and its gilded grille fills the passage until the Gilded Key is had: seen from the
+  // stair, opened from the cabinet's side.
   dukesrow_g(r, K) {
-    B(K, 'dr_marquetry', 'dr_ceil_coffers', 'dr_bossage'); K.air(1, 2, 38, 47).solid(1, 2, 38, 12).solid(22, 13, 38, 30);
+    B(K, 'dr_marquetry', 'dr_ceil_coffers', 'dr_bossage'); K.air(1, 2, 38, 47).solid(1, 2, 38, 12).solid(22, 13, 38, 42);   // the vault; the strong-room wall over the passage
     K.plat(1, 12, 23);
     flights(r, K, 48, 25, 2, 21, (c) => c <= 12, { keep: [[-4, 17, 4, 22]] });
     grille(r, 23, 43, 47, 'THE DUKE\'S POSTERN. ITS GRILLE OPENS TO HIS GILDED KEY.');
-    K.wall('dr_damask', 0, 0, 39, 49, 0.62).band('par_boiserie_salon', 22, 38, 48, { dim: 0.45 });
-    K.prop('sw_cartel_clock', 6, 20).prop('sw_girandole', 30, 42).prop('sw_lantern_arm', 3, 44).prop('sf_longcase', 35, 48).prop('sw_hatchment', 10, 34);
-    K.ent('sign', 27, 48, { text: 'THE DUKE\'S CABINET IS UNDER THIS TRAP.' });
+    K.wall('dr_damask', 0, 0, 39, 49, 0.62).wall('dr_boiserie', 22, 43, 38, 47, 0.6);
+    K.prop('sw_cartel_clock', 6, 20).prop('sw_girandole', 18, 40).prop('sw_lantern_arm', 3, 44).prop('sf_longcase', 35, 48).prop('sw_hatchment', 10, 34).prop('extras/ex_gilt_string', 30, 43);
+    K.ent('sign', 20, 48, { text: 'THE DUKE\'S CABINET IS UNDER THE TRAP BEYOND THE GRILLE.' });
   },
   // The duke's cabinet: what he kept. The Gilded Key on its stand among his ormolu; the stair up to his postern.
   dukesrow_i(r, K) {
