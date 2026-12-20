@@ -59,7 +59,7 @@ export const riverWall = strip(192, { top: 1.0, bot: 4.2, y1: 70, moon: [140, 22
     for (const [a, b2] of [[40, 214], [470, 376]]) K.rope(B, a, top - 6, b2, yW - 10, 12, { w: 2 }); } },
   { water: { y: 150, depth: 30, seed: 8 } },
   { t: 0.1, rim: false, fn: (B, H) => { const yW = 150;
-    for (let x = 196; x < 400; x++) { const q = (x - 196) / 204, yt = yW + 4 + Math.round(18 * Math.pow(Math.abs(q - 0.5) * 2, 3)); for (let y = yt; y < H - 2; y++) { if (K.bayer(x, y) < 0.55) B.px(x, y, Wt[0]); } }
+    for (let x = 196; x < 400; x++) { const q = (x - 196) / 204, yt = yW + 4 + Math.round(18 * Math.pow(Math.abs(q - 0.5) * 2, 3)); for (let y = yt; y < H - 2; y++) { if (y > yt + 2 || ((y & 1) === 0 && K.hash(Math.floor(x / 16), y, 44) < 0.55)) B.px(x, y, Wt[0]);   /* flat, its top in level dashes */ } }
     for (let x = 200; x < 396; x++) { B.px(x, yW - 1, at(Wd, 1.5)); B.px(x, yW, at(Bk, 1.4)); }
     for (let x = 232; x < 300; x++) for (let y = yW - 16; y < yW; y++) B.px(x, y, at(Bk, 1.4 + (y === yW - 16 ? 1.4 : 0) + (x > 296 ? 0.6 : 0) + (((x - 232) % 9) === 0 ? -0.8 : 0))); K.window(B, 264, yW - 13, 12, 9, {});
     for (let x = 322; x < 364; x++) for (let y = yW - 6; y < yW; y++) B.px(x, y, at(Wd, 1.6 + (y === yW - 6 ? 1.2 : 0))); K.spar(B, 214, yW, 196, yW - 62, 5, 3, { R: Rb, b: 1.5 }); K.spar(B, 196, yW - 50, 226, yW - 54, 2, 2, { R: Rb });
@@ -68,9 +68,9 @@ export const riverWall = strip(192, { top: 1.0, bot: 4.2, y1: 70, moon: [140, 22
 
 // 7: the warehouse hold: the floor over it seen from below (joists on a summer beam, the hoist hatch), posts on bolsters with iron knees, a boarded back wall with
 // two loopholes open on the moonlit river (a wall crane's jib swung in at one), bales and casks, a bale slung on the hoist rope, a level skin of standing water
-const nightView = (T, x0, y0, w, h, sd, moon) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const v = 1.4 + (y - y0) / h * 3; T.px(x, y, at(Sk, Math.floor(v + K.bayer(x, y) - 0.5))); }
+const nightView = (T, x0, y0, w, h, sd, moon) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const v = 1.4 + (y - y0) / h * 3; T.px(x, y, at(Sk, Math.floor(v)));   /* flat bands */ }
   const yw = y0 + h - 14; for (let x = x0; x < x0 + w; x++) { const hh = 5 + Math.round(pn(x * 3, 16, sd) * 9); for (let y = yw - hh; y < yw; y++) T.px(x, y, at(Dp, 1.6)); if (pn(x * 3, 8, sd + 4) > 0.8) T.rect(x, yw - hh + 3, 2, 2, at(Wd, 2)); for (let y = yw; y < y0 + h; y++) T.px(x, y, ((y + (x >> 2)) % 4 === 0) ? Mi[2] : Wt[2]); }
-  if (moon) for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (x * x + y * y <= 17) T.px(moon[0] + x, moon[1] + y, at(Mo, 1.5 + (x - y > 0 ? 1 : 0))); };
+  void moon; };   // no moon in a loophole's view: the strip tiles every 512 px, so it would show twice, and the night has one moon
 export const warehouseHold = strip(240, { top: 0.5, bot: 1.0 }, [
   { t: 0.28, rim: false, fn: (B, H) => { const fl = 224, bm = 34;
     K.boards(B, 0, bm, W, fl, { seed: 31, bw: 8, b: 1.3 }); K.timber(B, 0, 136, W, 141, { R: Wd, b: 1.4, seed: 2 });

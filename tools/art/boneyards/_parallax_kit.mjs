@@ -18,18 +18,18 @@ export const fb = (x, seed = 0, y = 0) => pn(x, 128, seed, y) * 0.5 + pn(x, 32, 
 // ---- the night ---------------------------------------------------------------------------------------------------------------------------------------------------
 const skyV = (y, H, o) => { const t0 = o.top ?? 0.8, t1 = o.bot ?? 4.3, y1 = o.y1 ?? H * 0.85, q = Math.min(1, y / y1); return t0 + (t1 - t0) * Math.pow(q, o.pow ?? 1.1); };
 export const skyTone = (y, H, o = {}) => { const v = skyV(y, H, o), k = Math.floor(v); return mix(Sk[Math.min(7, k)], Sk[Math.min(7, k + 1)], v - k); };
-export function sky(T, H, o = {}) { for (let y = 0; y < H; y++) { const v = skyV(y, H, o), k = Math.floor(v), fr = v - k; for (let x = 0; x < W; x++) T.px(x, y, at(Sk, k + (fr > bayer(x, y) ? 1 : 0))); }
+export function sky(T, H, o = {}) { for (let y = 0; y < H; y++) { const v = skyV(y, H, o), k = Math.floor(v), fr = v - k; const L = [16, 32][(y >> 1) & 1]; for (let x = 0; x < W; x++) { const up = fr > 0.6 && (y & 1) === 0 && hash(Math.floor((((x + (y * 29) % L) % W) + W) % W / L), y, 31) < (fr - 0.6) / 0.4 * 0.9; T.px(x, y, at(Sk, k + (up ? 1 : 0))); } }   /* flat bands, level wisps (no checker) */
   if (o.stars) stars(T, 2, o.starsY ?? Math.round(H * 0.45), o.stars, o.ss ?? 3);
-  if (o.moon) moon(T, o.moon[0], o.moon[1], o.moon[2] ?? 10);
+  /* no moon baked into a strip: the room hangs its own, once */
   for (const [y, len, x, sd] of o.wisps || []) wisp(T, x, y, len, sd); }
 export function moon(T, cx, cy, r) { const halo = r * 2.4;
-  for (let y = Math.floor(cy - halo); y <= cy + halo; y++) for (let x = Math.floor(cx - halo); x <= cx + halo; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r && d < halo) { const q = 1 - (d - r) / (halo - r), k = Math.floor(q * 2.2 + (bayer(x, y) - 0.5) * 0.9); if (k > 0) { const c = T.get(x, y), i = Sk.indexOf(c); if (i >= 0) T.px(x, y, Sk[Math.min(7, i + k)]); } } }
+  for (let y = Math.floor(cy - halo); y <= cy + halo; y++) for (let x = Math.floor(cx - halo); x <= cx + halo; x++) { const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > r && d < halo) { const q = 1 - (d - r) / (halo - r), k = q > 0.72 ? 2 : q > 0.38 ? 1 : 0; if (k > 0) { const c = T.get(x, y), i = Sk.indexOf(c); if (i >= 0) T.px(x, y, Sk[Math.min(7, i + k)]); } } }
   for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { if (Math.hypot(x + 0.5, y + 0.5) > r) continue; const sh = (x - y * 0.4) / r; let t = 1.1 + sh * 0.7; if ([[r * 0.25, r * 0.35, r * 0.24], [-r * 0.2, -r * 0.4, r * 0.18], [-r * 0.5, r * 0.15, r * 0.14]].some(([a, b, c]) => Math.hypot(x - a, y - b) < c)) t -= 0.9; T.px(cx + x, cy + y, at(Mo, t)); } }
 // star clusters: 2 px pairs and a few 2 x 2 bright ones (never single pixels)
 export function stars(T, y0, y1, n, seed = 3) { for (let i = 0; i < n; i++) { const x = Math.floor(hash(i, 1, seed) * W), y = y0 + Math.floor(hash(i, 2, seed) * (y1 - y0)), k = hash(i, 3, seed); if (Sk.indexOf(T.get(x, y)) < 0) continue;
   if (k > 0.85) { T.px(x, y, Sk[7]); T.px(x + 1, y, Sk[6]); T.px(x, y + 1, Sk[6]); T.px(x + 1, y + 1, Sk[5]); } else { T.px(x, y, at(Sk, 5 + (k > 0.5 ? 1 : 0))); T.px(x + (k > 0.3 ? 1 : 0), y + (k > 0.3 ? 0 : 1), Sk[5]); } } }
 // a thin cloud wisp: a long flat lens of cloud in two tones, its upper edge catching the moon, ends tapering by dither (haze)
-export function wisp(T, x0, y, len, sd = 1) { for (let i = 0; i < len; i++) { const u = i / len, th = Math.max(0, Math.round(Math.sin(u * Math.PI) * (2 + 3 * pn(x0 + i, 32, sd)))); for (let j = 0; j < th; j++) { if (u < 0.12 || u > 0.88) { if (bayer(x0 + i, y + j) > (u < 0.5 ? u : 1 - u) * 7) continue; }
+export function wisp(T, x0, y, len, sd = 1) { for (let i = 0; i < len; i++) { const u = i / len, th = Math.max(0, Math.round(Math.sin(u * Math.PI) * (2 + 3 * pn(x0 + i, 32, sd)))); for (let j = 0; j < th; j++) { if (u < 0.12 || u > 0.88) { if (j >= Math.round(th * (u < 0.5 ? u : 1 - u) / 0.12)) continue;   /* the ends taper, not dithered */ }
   T.px(x0 + i, y - j, at(Cd, j === th - 1 ? 3 : 2)); } if (th > 0) T.px(x0 + i, y + 1, at(Cd, 1)); } }
 
 // ---- depth: fog a painted layer toward the sky tone, snapping to master colours (the snap set keeps flint, lime, turf and yew in their own families) -------------------
@@ -42,7 +42,7 @@ export function rimL(B, t, tone) { const src = new Uint32Array(B.d), H = B.h; co
 export function comp(T, B) { for (let i = 0; i < B.d.length; i++) if (B.d[i] >>> 24) T.d[i] = B.d[i]; }
 // GROUND MIST: lift what lies in a band toward the mist tone; strongest along `y` (where it lies), thinning upward over `h` rows with a slow wavy top, dithered (haze)
 export function mist(T, y, h, o = {}) { const k = o.k ?? 0.55, sd = o.seed ?? 4, tone = o.tone ?? Mi[1], cache = new Map(), dn = o.down ?? 4;
-  for (let x = 0; x < W; x++) { const hh = h * (0.55 + 0.45 * fb(x, sd)), top = y - hh; for (let yy = Math.floor(top); yy < y + dn; yy++) { const q = yy < y ? (yy - top) / hh : 1 - (yy - y) / dn, s = k * Math.pow(Math.max(0, q), 1.4), lv = Math.floor(s * 3 + bayer(x, yy) * 0.99) / 3; if (lv <= 0) continue;
+  for (let x = 0; x < W; x++) { const hh = h * (0.55 + 0.45 * fb(x, sd)), top = y - hh; for (let yy = Math.floor(top); yy < y + dn; yy++) { const q = yy < y ? (yy - top) / hh : 1 - (yy - y) / dn, s = k * Math.pow(Math.max(0, q), 1.4), f3 = s * 3 - Math.floor(s * 3), L3 = [16, 32][(yy >> 1) & 1], lv = (Math.floor(s * 3) + (f3 > 0.55 && (yy & 1) === 0 && hash(Math.floor((((x + (yy * 23) % L3) % W) + W) % W / L3), yy, sd) < (f3 - 0.55) / 0.45 * 0.9 ? 1 : 0)) / 3;   /* whole steps, level wisps */ if (lv <= 0) continue;
     const c = T.get(x, yy); if (!(c >>> 24)) continue; const key = c * 7 + Math.round(lv * 3); let r = cache.get(key); if (r === undefined) { r = nearest(mix(c, tone, lv) | 0xff000000); cache.set(key, r); } T.px(x, yy, r); } } }
 // a strip: the sky, then ctx.layer(t, fn) paints fn(B, H) on a clear layer, fogs it by t toward the sky's tone, rims it, lays it over what is there and paints its lights (B.L)
 export const strip = (H, so, fn) => () => { const T = new Cv(W, H, true); sky(T, H, so); const tone = so.fogTo ?? skyTone(H * 0.72, H, so);
