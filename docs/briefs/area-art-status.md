@@ -22,8 +22,7 @@ Briefs and skeletons are in place for every wing (`docs/briefs/art-<area>.md`, `
 - **Done:** `observatory` (code `ob`, 170 pieces), both critics approved. See `docs/OBSERVATORY_ART.md`.
 - **Done:** `ramparts` (code `rp`, 170 pieces), both critics approved. See `docs/RAMPARTS_ART.md`.
 - **Done:** `clock` (code `ck`, 190 pieces), both critics approved. See `docs/CLOCK_ART.md`.
-- **Not started (or barely):**
-  - Tier L (190 pieces): `spire`.
+- **Done:** `spire` (code `sp`, 190 pieces), both critics approved. See `docs/SPIRE_ART.md`.
 
 Unbaked part files in `tools/art/<area>/` are work in progress. An area is finished only once `assets/<area>/` exists.
 
