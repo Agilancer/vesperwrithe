@@ -150,7 +150,7 @@ function overMark(kind, main, hi, n = 1) {
 const MAP_W = 49, MAP_H = 27;   // the minimap (src/ui.js miniMap: five cells by three)
 function frame(safe, o) {
   const top = [[0, 0, 4 + safe.l + 214, 3 + safe.t + 38], [G.vw - 4 - safe.r - MAP_W - 2, 0, MAP_W + 6 + safe.r, 4 + safe.t + MAP_H + 10]];   // the HUD and the spell's slot; the minimap and ten pixels under it
-  for (const r of [o.note, o.banner]) if (r) top.push(r);
+  for (const r of [o.note, o.banner, o.get]) if (r) top.push(r);
   const keys = [];
   if (touchActive()) {   // a thumb covers more than the key it presses
     for (const k of Object.keys(touchUI.btn)) { const b = touchUI.btn[k]; keys.push([b.x - 14, b.y - 14, b.w + 28, b.h + 28]); }
@@ -167,7 +167,7 @@ function tight(a, x, y) {
   return [x + t[0], y + t[1], t[2], t[3]];
 }
 
-// draw the marks on the HUD canvas. o: { note, banner, prompt } (rectangles src/ui.js knows)
+// draw the marks on the HUD canvas. o: { note, banner, get, prompt } (rectangles src/ui.js knows)
 export function drawMarks(ctx, o = {}) {
   const list = scenMarks(); if (!list || !list.length) return;
   const v = G.view, safe = G.safe || NOSAFE, k = v.k, cx = Math.round(G.cam.x), cy = Math.round(G.cam.y), p = G.player, touch = touchActive();

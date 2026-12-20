@@ -107,7 +107,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   (add a new proper name to `NAMES` / `PHRASES`), `titled()` as a name. A sign or warning (`G.msg = { text, t: 0, x, y }`)
   is a slip hung in the world over the thing read, never a box across the foot of the screen (his feet and a phone's
   thumbs are there); with a foe near it goes under his feet or to the head of the screen. Things found go through
-  `found()` (`src/magic.js`) onto a card, one at a time; never set a pickup straight into `G.banner`.
+  `found()` (`src/magic.js`) onto a slim tab that drops from the very top edge, in the gap between the HUD and the
+  minimap (`G.get`, one at a time, never over the room); never set a pickup into `G.banner`.
 - **His harness shows on him** (`src/coat.js`, `src/coatfx.js`): every body armour repaints his coat and every pair of
   boots his boots, and never his shape: only the pixels of the coat's, gold's, lining's and boot leather's own ramps are
   repainted, from the cloth map the bake writes beside the hero (`assets/sprites/hero_cloth.png`, `CLOTH` in
