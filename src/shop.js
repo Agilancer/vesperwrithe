@@ -91,7 +91,7 @@ export function itemsBy(o = {}) {
   for (const id of ALL_IDS) {
     const it = ITEM(id), k = kindOf(id), t = tierOf(id);
     if (!it || (kinds && !kinds.includes(k)) || (types && !(k === 'weapon' && types.includes(it.type))) || t < lo || t > hi) continue;
-    if (rare !== 'any' && !!it.rare !== !!rare) continue;
+    if (it.oath || (rare !== 'any' && !!it.rare !== !!rare)) continue;
     if ((o.unowned && owns(id)) || (o.where && !o.where(it, id))) continue;
     out.push(id);
   }

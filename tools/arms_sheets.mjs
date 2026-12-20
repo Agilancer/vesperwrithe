@@ -1,5 +1,5 @@
 // Contact sheets of the arms, for looking at them and for the critics:  node tools/arms_sheets.mjs <out dir> [which] [scale]
-//   which: a kind (sword, colossal, flask ...), a weapon id, 'named' (the signature arms), 'new' (the second forging),
+//   which: a kind (sword, colossal, flask ...), a weapon id, 'named' (the signature arms), 'oath' (the sworn blades in hand), 'new' (the second forging),
 //          'aff:<affliction>' or 'all' (every kind, one sheet each). Default 'named'.
 // Each cell: the weapon held level as the hero's swing carries it out, the same at the upright diagonal, its icon at 1:1,
 // and for a thrown arm the frames it flies in. A <name>.json beside each sheet lists the cells (id, name, kind,
@@ -14,7 +14,7 @@ import { flyFrame, flyCount, flyBox } from './art/arms_parts.mjs';
 const [out = '/tmp/out/arms', which = 'named', sc = '3'] = process.argv.slice(2), S = +sc;
 fs.mkdirSync(out, { recursive: true });
 const BG = C('#2b2840'), BG2 = C('#34314c');
-const groups = which === 'all' ? TYPE_IDS.map((t) => [t, (w) => w.type === t]) : [[which.replace(':', '_'), which === 'named' ? (w) => w.sig : which === 'new' ? (w) => w.forged === 2 : which.startsWith('aff:') ? (w) => w.aff === which.slice(4) : WEAPONS[which] ? (w, id) => id === which : (w) => w.type === which]];
+const groups = which === 'all' ? TYPE_IDS.map((t) => [t, (w) => w.type === t]) : [[which.replace(':', '_'), which === 'named' ? (w) => w.sig && !w.oath : which === 'oath' ? (w) => !!w.oath : which === 'new' ? (w) => w.forged === 2 : which.startsWith('aff:') ? (w) => w.aff === which.slice(4) : WEAPONS[which] ? (w, id) => id === which : (w) => w.type === which]];
 for (const [name, ok] of groups) {
   const ids = Object.keys(WEAPONS).filter((id) => ok(WEAPONS[id], id)); if (!ids.length) { console.log('no arms for', name); continue; }
   const cells = ids.map((id) => {
