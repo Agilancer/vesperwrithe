@@ -121,9 +121,13 @@ const patterns={
  aqueduct:['Iron jaw','Fountain','Countercurrent','light',null,jade,
   a=>{a.rise(-64,0,4.5);a.rise(0,16,4.5);a.rise(64,32,4.5)},
   a=>{a.side(1,36,3.9,0,'coil');a.aim(.16,3.4,24)}],
- spire:['Mantle of night','Blood eclipse','Last judgment','front','tellC',violet,
-  a=>{a.aim(-.44,4,0,'stop');a.aim(.44,4,0,'stop');a.aim(0,3.9,23)},
-  a=>{a.drop(-72,0,4.1,'coil');a.drop(72,9,4.1,'coil');a.rise(0,23,4.8)}]
+ // Velscour's guard is the cloak shut round him in a column (src/bosses/spire.js: nothing lands on it from the front,
+ // a blow from behind breaks it and he is gone). What leaves the cloak's edge comes at the breast, slow enough for a
+ // blade to meet (or one leap to clear): three one after another; then one along the floor from either hand and one
+ // from himself. Each weighs .55 of his blow: 31 through the harness of his depth, an eighth of the hero's life.
+ spire:['Mantle of night','Blood eclipse','Last judgment','front','mantle',violet,
+  a=>{a.aim(0,2.8,0);a.aim(0,2.8,18);a.aim(0,2.8,36)},
+  a=>{a.side(1,26,3,0);a.side(-1,26,3,16);a.aim(0,2.8,36)},.55]
 };
 // An optional ninth entry weighs the answer: its blow is that share of the lord's attack (default .52; the spire's .38).
 // A lord whose answer must hurt through good armour at its depth sets its own.
