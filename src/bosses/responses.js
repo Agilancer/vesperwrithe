@@ -45,9 +45,12 @@ const patterns={
  cloister:['Marble vow','Broken halo','Stone litany','front','vigilDown',['#6e4312','#d9a633','#f7d868','#fff6c4'],
   a=>{a.aim(-.4,3.6,0,'return');a.aim(.4,3.6,0,'return')},
   a=>{a.rise(0,0,5);a.rise(-67,16,4);a.rise(67,16,4)},.9],
- conservatory:['Briar shell','Thorn graft','Night bloom','ground','bloomWind',leaf,
+ // Mother Nettle stoops over her bed and draws the briars round her (unplunge: her rise out of the bed after the spikes, no
+ // tell or opening of hers; bloomWind, the old pose, is the seed volley's own tell). The answer weighs .7 of her blow: 40
+ // at the glasshouse, 10 through the 30 a hero of that depth wears, a sixteenth of his life a token.
+ conservatory:['Briar shell','Thorn graft','Night bloom','ground','unplunge',leaf,
   a=>{a.rise(-27,0,3.7,'coil');a.rise(27,9,3.7,'coil')},
-  a=>{a.lob(0,0);a.side(-1,18,3.2,18,'wave')}],
+  a=>{a.lob(0,0);a.side(-1,18,3.2,18,'wave')},.7],
  dukesrow:['Gilt parry','Bad penny','Foreclosure','front','purse',gold,
   a=>a.lob(0,0,'skip'),
   a=>{a.aim(.1,4.6,0,'return');a.drop(-54,12,5)}],
@@ -97,12 +100,19 @@ const patterns={
  alpha:['Raised hackles','Moon bite','Pack hunt','front','hackles',ice,
   a=>a.line(22,5.2,0,'wave'),
   a=>{a.side(-1,20,4.7);a.side(1,20,4.7,33)},.8],
+ // The Castellans lock their shields only while both stand at rest, never while a javelin flies or the pincer's embers
+ // run, nor soon after a brother has knelt or a blade is spent (src/bosses/armoury.js). The answer weighs .8 of their
+ // blow: 46 at the armoury, 16 through the 30 a hero of that depth wears, a ninth of his life a token.
  armoury:['Locked shields','Spear hedge','Scissor blades','front',null,iron,
   a=>{a.rise(0,0,5);a.rise(75,14,5)},
-  a=>{a.side(1,57,4.6);a.side(-1,14,4.6,22)}],
- mirrors:['Silver backing','False reflection','Glass echo','ranged','cast',violet,
+  a=>{a.side(1,57,4.6);a.side(-1,14,4.6,22)},.8],
+ // The Reflection sets its feet (`land`: no tell and no opening of its own uses it) only while it mirrors him at rest
+ // and he stands off a sword's length, never while it gives a blow back or a shard or an echo of its own flies, nor soon
+ // after it was caught (src/bosses/mirrors.js). The answer weighs .55 of its blow: 40 at the gallery, 13 through the 27 a
+ // hero there wears.
+ mirrors:['Silver backing','False reflection','Glass echo','ranged','land',violet,
   a=>a.side(a.sign,33,4.5,0,'return'),
-  a=>{a.aim(0,4.1);a.side(a.sign,54,4.1,14,'stop')}],
+  a=>{a.aim(0,4.1);a.side(a.sign,54,4.1,14,'stop')},.55],
  observatory:['Celestial veil','Retrograde','Syzygy','air','raise',violet,
   a=>{a.aim(-.15,4,0,'return');a.aim(.3,3.5,7,'return')},
   a=>{a.drop(0,0,3.7,'stop');a.side(-1,33,4,16);a.side(1,33,4,16)}],
@@ -248,10 +258,12 @@ function canStart(e,F){
  if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
  if(e.area==='ossuary')return e.state==='idle'||e.state==='down';
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st));
+ if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st))&&!e.pin&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.stuck);
  if(e.area==='keep')return !e.endT&&e.st==='fight'&&e.hz.every(h=>h.fall||['walk','idle','hurt'].includes(h.st))||e.ph>0&&neutral.test(e.anim);
  if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
  if(e.area==='hall')return /^idle2?$/.test(e.anim)&&!e.harmless&&!e.soul;
  if(e.area==='road')return e.state==='idle'&&!e.harmless&&!(e.braceCd>0)&&abs(F.dx(e))>72;
+ if(e.area==='mirrors')return !/^(approach|recover|toGlass)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&abs(F.dx(e))>72&&!(e.ring&&e.ring.length)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
  return neutral.test(e.anim)&&!e.harmless
 }
 export function respond(e,F,rect){
