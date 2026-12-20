@@ -25,7 +25,7 @@ function iconImg(id, cell = 16) {
   const b = f.img.bounds(), img = new Img(cell, cell); img.blit(f.img.crop(b.x, b.y, b.w, b.h), Math.floor((cell - b.w) / 2), Math.floor((cell - b.h) / 2)); return img;
 }
 export function bakePack() {
-  const atlas = new Atlas(2048), meta = { len: {} };
+  const atlas = new Atlas(1536), meta = { len: {} };   // (well inside the 2048 px a phone will take)
   for (const id of SWORN_IDS) {
     meta.len[id] = armLen(id);
     for (let ai = 0; ai < ANGLES.length; ai++) { const f = armFrame(id, ai); atlas.add(`a_${id}_${ai}`, f.img, { ox: f.ox, oy: f.oy }); }

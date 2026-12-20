@@ -26,6 +26,12 @@ const elOf = (aff) => (aff ? AFFLICT[aff].el : null);
 
 // ---------------------------------------------------------------- the edge that grows (thirst) and his attack with it
 export const thirstOf = (id) => { const w = WEAPONS[id]; if (!w || !w.thirst) return 0; return Math.min(25, Math.floor(((G.save.thirst || {})[id] || 0) / 20)); };
+// how long he has carried the road, for the arms that grow with it (age): one for every quarter of an hour, twenty at most
+export const ageOf = () => Math.min(20, Math.floor((G.save.time || 0) / 54000));
+// what a weapon's gifts add to its edge right now: its thirst, the road it has walked (age), his life at the brink
+// (two fifths more at three tenths of his life or under) or whole (vigil: a fifth more while he is unhurt)
+export const edgeOf = (id) => { const w = WEAPONS[id]; if (!w) return 0; const s = G.save;
+  return thirstOf(id) + (w.age ? ageOf() : 0) + (w.brink && s.hp <= s.hpMax * 0.3 ? Math.round(w.atk * 0.4) : 0) + (w.vigil && s.hp >= s.hpMax ? Math.round(w.atk * 0.2) : 0); };
 
 // ---------------------------------------------------------------- glows: a lazy frame ringed in its affliction's light
 const GLOW = new Map();
@@ -98,6 +104,9 @@ export function blowLanded(e, dmg, w, p) {
 export function killed(e, w, p) {
   if (!w) return; const id = Object.keys(WEAPONS).find((k) => WEAPONS[k] === w);
   if (w.thirst && id) { const s = G.save; s.thirst = s.thirst || {}; s.thirst[id] = (s.thirst[id] || 0) + 1; if (s.thirst[id] % 20 === 0 && s.thirst[id] <= 500) number(p.x, p.y - 72, 'THIRST +1', RAMP('bleed')[4]); }
+  if (w.kindle && w.aff) {   // its kills spread it: what it slew bursts, and those beside it take the affliction (which may meet one they hold)
+    const b = foeBox(e), x = b[0] + b[2] / 2, y = b[1] + b[3] / 2; burst(w.aff, x, y, 14, 14); T().push({ kind: 'kring', x, y, aff: w.aff, t: 0, life: 12 });
+    for (const z of foes()) { if (z === e) continue; const zb = foeBox(z); if (Math.hypot(zb[0] + zb[2] / 2 - x, zb[1] + zb[3] / 2 - y) < 64) afflict(z, w.aff, Math.max(2, w.atk * 0.6), { share: 0.6, from: x }); } }
   if (w.souls) { const b = foeBox(e); T().push({ kind: 'soul', x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, vx: 0, vy: -2, t: 0, life: 150, dmg: Math.max(2, Math.round(w.atk * 0.6)), aff: w.aff || 'curse', hits: new Set() }); }
 }
 
@@ -235,6 +244,7 @@ export function drawTechs(ctx, cx, cy) {
           px(ctx, R[4], sx - 1, y - hgt, 2, 1); }
         break; }
       case 'shard': { const v = Math.hypot(o.vx, o.vy) || 1, ux = o.vx / v, uy = o.vy / v; for (let s = -4; s <= 4; s++) { const wd = s > 2 ? 0 : s < -2 ? 0 : 1; px(ctx, s > 1 ? R[4] : R[3], x + ux * s, y + uy * s); if (wd) { px(ctx, R[2], x + ux * s - uy, y + uy * s + ux); px(ctx, R[1], x + ux * s + uy, y + uy * s - ux); } } break; }
+      case 'kring': { const r = 6 + (o.t / o.life) * 58; band(ctx, R, x, y, r, r * 0.8, o.t * 2, o.t < 6); if (o.t < 8) band(ctx, R, x, y, r * 0.6, r * 0.48, -o.t * 2, false); break; }   // a kill that spreads its affliction (kindle)
       case 'nova': { const r = 8 + (o.t / o.life) * 92; band(ctx, R, x, y, r, r * 0.85, o.t * 2, true); band(ctx, R, x, y, r + 1, r * 0.85 + 1, o.t * 2 + 4, false); if (r > 14) band(ctx, R, x, y, r - 7, (r - 7) * 0.85, -o.t * 2, false); break; }
       case 'blade': if (o.t >= o.at) { const fade = o.land > 4 && (o.t & 1); if (fade) break; px(ctx, R[1], x - 2, y - 22, 4, 16); px(ctx, R[3], x - 1, y - 22, 2, 16); px(ctx, R[4], x - 1, y - 22, 1, 14); px(ctx, R[4], x - 1, y - 6, 2, 3); px(ctx, R[2], x - 4, y - 24, 8, 2); px(ctx, R[1], x - 1, y - 30, 2, 6); px(ctx, R[3], x - 1, y - 32, 2, 2);
         if (!o.land) for (let j = 1; j < 4; j++) if ((o.t + j) & 1) px(ctx, R[2], x - 1, y - 32 - j * 5, 2, 3); } break;

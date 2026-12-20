@@ -16,7 +16,7 @@ import { sfx } from './audio.js';
 import { smite, foes, foeBox } from './enemies.js';
 import { burst, mote, arc, hazard } from './afflict.js';
 import { drawGlow, band } from './techs.js';
-import { stat, shoot, fxArt, heal } from './magic.js';
+import { stat, shoot, fxArt, heal, grant, owns } from './magic.js';
 
 const RAMP = (aff) => AFF_RAMP[aff] || PLAIN_RAMP;
 const GOLD = '#f2c94c';
@@ -43,14 +43,17 @@ function gain(m, n) {
   const s = G.save; s.famXp = s.famXp || {}; const lv0 = famLevel(s.famXp[m.id] || 0); s.famXp[m.id] = (s.famXp[m.id] || 0) + n; const lv = famLevel(s.famXp[m.id]);
   if (lv === lv0) return; m.lv = lv; number(m.x, m.y - 16, 'LV ' + lv, GOLD, true); sfx('level'); for (let i = 0; i < 6; i++) spawnFx('spark', m.x + rnd(-8, 8), m.y + rnd(-8, 8));
   const was = movesAt(m.kit, lv0), now = movesAt(m.kit, lv); for (const k of now) if (!was.includes(k)) m.learn = { text: 'LEARNS ' + MOVES[k], t: 0 };
+  keepOath(m);
 }
 
+// a sworn blade grown to level 50 lets itself be held: its weapon (oath_<id>, src/arms.js) is his from then on, and it flies on beside him
+function keepOath(m) { if (m.blade && m.lv >= 50 && !owns('oath_' + m.id) && grant('oath_' + m.id)) { number(m.x, m.y - 36, 'THE OATH IS KEPT', GOLD, true); if (m.F.aff) burst(m.F.aff, m.x, m.y, 14, 12); } }
 // ---------------------------------------------------------------- calling it up
 function summon() {
   const p = G.player, id = G.save.eq.fam, F = FAMILIARS[id]; if (!F) { G.fam = null; return; }
   const blade = F.kind === 'blade', ground = F.kind === 'ground';
   G.fam = { id, F, blade, ground, kit: F.moves || [], lv: famLv(id), x: p.x - p.face * 18, y: ground ? p.y : p.y - 60, vx: 0, vy: 0, face: p.face, t: 0, cd: 50, mv: null, ai: UP, trail: [], len: blade ? armLen(id) : 0, last: null };
-  if (blade) need('famarms'); puffAt(G.fam.x, G.fam.y - (ground ? 8 : 0), F.aff);
+  if (blade) need('famarms'); puffAt(G.fam.x, G.fam.y - (ground ? 8 : 0), F.aff); keepOath(G.fam);
 }
 const puffAt = (x, y, aff) => { for (let i = 0; i < 4; i++) spawnFx('spark', x + rnd(-6, 6), y + rnd(-6, 6)); if (aff) burst(aff, x, y, 4, 6); };
 export const resetFam = () => { G.fam = null; G.famfx = []; };

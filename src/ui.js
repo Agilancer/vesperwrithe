@@ -12,7 +12,8 @@ import { coatLookOf, bootLookOf, lookWords } from './coat.js';
 import { shownId, OUTFIT } from './coatfx.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, kindOf, ALL_IDS } from './gear.js';
 import { TYPES, TYPE_IDS, typeOf, AFFLICT, TECHS } from './arms.js';
-import { thirstOf } from './techs.js';
+import { MEETS } from './afflict.js';
+import { thirstOf, ageOf } from './techs.js';
 import { famLevel, famPow, movesAt, MOVES, UNLOCK } from './famkin.js';
 import { SETS } from './kit.js';
 import { iconOf, equip, wornIn, stat, gift, defence, spellPower, setCount, packOf } from './magic.js';
@@ -519,7 +520,10 @@ const EL_NOTE = { fire: 'FIRE', ice: 'ICE: IT SLOWS', storm: 'STORM: IT STUNS', 
 function specials(w) {
   const o = []; if (w.aff) o.push(AFFLICT[w.aff].word); else if (w.el) o.push(EL_NOTE[w.el] || w.el.toUpperCase());
   if (w.tech) o.push('UP+STRIKE: ' + TECHS[w.tech].name + ' (' + TECHS[w.tech].mp + ' MP)');
+  if (w.aff && MEETS[w.aff]) o.push('MEETS ' + MEETS[w.aff]);   // what its affliction sets off on a foe that holds another (src/afflict.js)
+  if (w.oath) o.push('A SWORN BLADE, UNBOUND');
   if (w.echo) o.push('ECHOES ' + (w.echo > 1 ? 'TWICE' : 'ONCE')); if (w.thirst) o.push('THIRST +' + thirstOf(Object.keys(WEAPONS).find((k) => WEAPONS[k] === w))); if (w.souls) o.push('KILLS RISE AS SOULS');
+  if (w.brink) o.push('FIERCER AT THE BRINK'); if (w.vigil) o.push('KEENER WHILE HE IS WHOLE'); if (w.age) o.push('GROWS WITH THE ROAD +' + ageOf()); if (w.kindle) o.push('ITS KILLS SPREAD IT');
   if (w.crit) o.push('CRIT +' + w.crit + '%'); if (w.drain) o.push('DRAINS ' + w.drain); if (w.slow) o.push('SLOWS'); if (w.stun) o.push('STUNS ' + w.stun + '%'); if (w.knock) o.push('THROWS BACK');
   if (w.pierce) o.push('PIERCES ARMOUR'); if (w.mana) o.push('MANA +' + w.mana + ' A HIT'); if (w.leech) o.push('LIFE +' + w.leech + ' A KILL'); if (w.gold) o.push('GOLD +' + w.gold + '%'); if (w.xp) o.push('EXP +' + w.xp + '%');
   for (const k of ['lck', 'str', 'def']) if (w[k]) o.push(k.toUpperCase() + ' +' + w[k]);
@@ -546,6 +550,7 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
       const lv = famLevel((s.famXp || {})[id]), known = movesAt(it.moves, lv);
       words(known.map((m) => MOVES[m] || m.toUpperCase()), BLUE[4]);
       const next = it.moves[known.length]; if (next) words(['AT LEVEL ' + UNLOCK[Math.min(known.length, UNLOCK.length - 1)] + ' ' + (MOVES[next] || next.toUpperCase())], FAINT);
+      if (it.kind === 'blade' && WEAPONS['oath_' + id]) words([s.weapons.includes('oath_' + id) ? 'ITS OATH IS KEPT: IT IS HIS TO WIELD' : 'AT LEVEL 50 IT LETS ITSELF BE HELD'], s.weapons.includes('oath_' + id) ? GOLD[3] : FAINT);
     }
     const g = giftWords(it); if (g.length) words(g, BLUE[4]);
     const set = it.set && SETS[it.set];

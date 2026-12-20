@@ -6,7 +6,7 @@ thrown glaive, a flask that bursts); every name, shape and line of text is the g
 
 ## The weapons (`src/arms.js`)
 
-Built by a grammar, never listed by hand, in three passes over one seeded random stream per kind:
+Built by a grammar, never listed by hand, in four passes over one seeded random stream per kind:
 
 1. **The first forging** (`build()`): the 800 weapons of the 22 older kinds, plus the 13 legacy ones. Byte-identical
    to before: an old save keeps its arms.
@@ -18,11 +18,20 @@ Built by a grammar, never listed by hand, in three passes over one seeded random
    swing set (`tsetOf`), so it hits.
 3. **The upgrade** (`upgrade()`): every weapon of either forging is given an **affliction** (`aff`) and most an **art**
    (`tech`). `NAMED` holds the 57 signature arms: each has its own
-   parts, line, affliction, art and often a gift (`echo` a second swing, `thirst` grows with kills, `souls`); every
+   parts, line, affliction, art and a gift: `echo` (a second swing), `thirst` (grows with kills), `souls`, and from `GIFT`
+   (given after the forging, so no weapon's make moves) `brink` (two fifths fiercer at three tenths of his life or under),
+   `vigil` (a fifth keener while he is unhurt), `age` (+1 for every quarter hour on the road, 20 at most), `kindle` (what it
+   slays bursts and passes its affliction to those beside it), or a gift of the hand (crit, leech, mana, gold). `edgeOf()`
+   in `src/techs.js` is what the weapon in hand adds to his attack. Every
    signature blade has its own `mark` (`MARK`: a twin blade, a crest, thorns, a forked point, a crown guard, a barb, a
    hanging chain, an eye, a halo, wings), drawn by `mark()` in `tools/art/arms_parts.mjs`.
 
-`node tools/check_arms.mjs` must pass: 1100 new weapons with 1100 names, part lists and icon pictures, and every thing
+4. **The sworn blades in hand** (`unbind()`, `OATH_ARMS`): each of the 22 weapons that fight on their own as familiars is
+   also forged as a weapon, `oath_<id>` ("Cenotaph Unbound"): depth 17, its familiar's affliction, an art, and every blow
+   struck again by the oath (`echo`). It is never found, bought or dropped: its familiar gives it to him when it has
+   grown to level 50 (`keepOath()` in `src/familiars.js`), and flies on beside him.
+
+`node tools/check_arms.mjs` must pass: 1122 new weapons with 1122 names, part lists and icon pictures, and every thing
 in the game its own name.
 
 ## Afflictions (`src/afflict.js`, ramps `src/afframps.js`)
@@ -39,6 +48,21 @@ attack, not by the count of blows; a tick, an echo or a pool keeps an affliction
 siphons nothing. A lord is never frozen, petrified, stunned or pushed by them; a
 slow costs him a fifth of his speed for a moment, his bleed bursts for the blow alone, and he shows no gauge.
 
+**Afflictions meet** (`react()` in `src/afflict.js`): a blow of one on a foe that holds another sets it off, once a foe every
+second and a half, its name thrown up over the foe with a star of both ramps. With two weapons in his hands, a familiar and a
+pool on the floor, he can lay the first and strike with the second. The damage is by the blow, never a share of the foe's
+life. The book says what each affliction meets (`MEETS`).
+
+| it is | the blow | on a foe that is | what happens |
+|---|---|---|---|
+| SCALD | burn / frost | chilled or frozen / burning | both end in steam; 0.9 of the blow (1.3 if it was frozen) |
+| IGNITE | burn / poison | poisoned / burning | the venom goes up (its stacks at once), those within 60 px are caught and set alight |
+| CONDUCT | shock | chilled or frozen | arcs to four within 160 px at 0.6, in place of two at 0.45 |
+| SUNDER | quake | turning to stone, or stone | the stone cracks: 0.9 of the blow, 1.6 if it was stone through |
+| PURGE | radiance | cursed | the curse is burnt out in a tall light: 0.8, 1.4 on the dead |
+| WILDFIRE | gust | burning | the fire is blown on to those within 90 px |
+| MIASMA | gust | poisoned | its venom is blown off into a cloud that hangs there |
+
 ## Arts (`src/techs.js`)
 
 UP + STRIKE spends mana on the weapon's art (19: wave, hurl, flurry, blink, pillar, quake, shards, chain, nova, rain,
@@ -51,7 +75,7 @@ the art of the weapon pressed.
 
 ## Familiars (`src/famkin.js` data, `src/familiars.js` runtime, `FAMILIARS` in `src/gear.js`)
 
-41 in all. Each grows from level 1 to 50 on its own hits and kills (`save.famXp`; `famLevel`, `famPow` +3.5% a level,
+45 in all. Each grows from level 1 to 50 on its own hits and kills (`save.famXp`; `famLevel`, `famPow` +3.5% a level,
 `famRest` a shorter rest) and learns its moves at levels 1, 1, 6, 14 and 24 (`UNLOCK`). The book shows its level, power,
 the moves it knows and the next one. It chooses a move by the moment (`want()` in `src/familiars.js`): the guard ring
 when they crowd him, the rend down a line of them, falls only on foes standing on the floor, mending only when he is hurt, never a foe
@@ -61,19 +85,22 @@ A cry stuns briefly within 120 px, and a foe it stunned is deaf to it for four s
 - **The creatures** (the 23 old familiars, `KITS`): each has 3 to 5 moves of its own: dive, swoop, peck, cry (stuns, a
   bell's hurts), host (ghosts of its kind), bolt, spread, beam, pool, bite, pounce, spit, web, grasp, hammerfall, mend,
   bless (mana), ward (while it lasts it stands as a ring turning at his feet, never a dithered light).
-- **The sworn blades** (`SWORN`, 18 weapons that fight on their own: the Oathblade, Ember Oath, Rime Oath, Thunder Oath,
-  Cenotaph, Choir Maul, Hollow Gyre ...): a donor weapon's parts with overrides (`armOf`), drawn at the hero's forty
+- **The sworn blades** (`SWORN`, 22 weapons that fight on their own: the Oathblade, Ember Oath, Rime Oath, Thunder Oath,
+  Cenotaph, Choir Maul, Hollow Gyre, the Penitent (a flail), the Mute Clapper (a mace), Skyward Cast (a javelin), Coffin
+  Nail (a knife) ...): the parts of its weapon `oath_<id>` (`OATH_ARMS` in `src/arms.js`: a donor weapon's with
+  overrides; `armOf`), drawn at the hero's forty
   rasterised angles in the lazy `famarms` pack (`tools/art/packs/famarms.mjs`; preview with
   `node tools/art/packs/famarms.mjs <out.png> [scale]`). Moves: lunge, crescent cut, wheel, skyfall, hammerfall, ghost
   fan, rend, flurry, wheeling throw, guard ring. Each carries its affliction.
 
 A new familiar is a line in `OLD_FAMILIARS` (a creature, with its frames in the `fam` atlas) plus a kit in `KITS`, or a
-line in `SWORN` (a blade: name its donor weapon and parts, then bake the `famarms` pack).
+line in `SWORN` and one in `OATH_ARMS` (a blade: name its donor weapon and parts, then bake the `arms` packs, which bake
+`famarms` too, and raise `N` in `tools/check_arms.mjs`).
 
 ## Looking at them
 
 - `node tools/arms_sheets.mjs <out dir> [kind|id|named|new|aff:<aff>|all]`: every weapon at two angles with its icon.
-- `node tools/arts_sheets.mjs <out dir> [afflictions|arts|all]`: each affliction landing on foes and each art, filmed in
-  the game.
+- `node tools/arts_sheets.mjs <out dir> [afflictions|arts|meets|all]`: each affliction landing on foes, each art, and each
+  meeting of two afflictions, filmed in the game.
 - `node tools/fam_sheets.mjs <out dir> [ids|blades|beasts|all] [level]`: every familiar's every move, filmed in the game.
 - Try a familiar with `?fam=<id>`, a weapon with `?weapon=<id>`.

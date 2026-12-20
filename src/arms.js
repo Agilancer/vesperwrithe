@@ -636,7 +636,7 @@ function build2(out) {
       if (t.cls === 'whip') { w.lash = reach; w.reach = 6; }
       if (t.anim === 'crush') w.head = reach - 5;
       w.tech = m && m.tech ? m.tech : techFor(type, aff, hashStr(id));
-      if (m) { w.name = m.name; names.add(m.name); for (const k of ['echo', 'thirst', 'souls']) if (m[k]) w[k] = m[k]; w.sig = true; if (MARK[m.name]) w.mark = MARK[m.name]; w.text = m.text; texts.add(m.text); if (m.rare) w.rare = true; }
+      if (m) { w.name = m.name; names.add(m.name); for (const k of ['echo', 'thirst', 'souls']) if (m[k]) w[k] = m[k]; Object.assign(w, GIFT[m.name] || {}); w.sig = true; if (MARK[m.name]) w.mark = MARK[m.name]; w.text = m.text; texts.add(m.text); if (m.rare) w.rare = true; }
       else { w.name = makeName(type, parts, sp, R); w.text = makeText(type, parts, sp, R); if (i % 9 === 8) w.rare = true; }
       w.tset = tsetOf(w);
       out[id] = w;
@@ -657,7 +657,61 @@ function upgrade(out) {
   }
   return out;
 }
-export const WEAPONS = upgrade(build2(build()));
+// the gifts of the signature arms that had none (given after the forging, so no weapon's make is moved): brink (fiercer when
+// he is near death), vigil (keener while he is unhurt), age (grows with the time he has been on the road), kindle (what it
+// slays bursts and passes its affliction to those beside it), and the old gifts of the hand (crit, leech, mana, gold, echo)
+const GIFT = {
+  'Hearthbrand': { kindle: true }, 'Rimebrand': { kindle: true }, 'Stormbrand': { kindle: true }, "Gravewarden's Edge": { age: true }, 'Lantern of the Vigil': { vigil: true }, 'Dawnmuster': { vigil: true },
+  'Gloamstep': { mana: 2 }, 'Mordant Tongue': { kindle: true }, 'Moonless Tachi': { brink: true }, 'Weeping Lily': { leech: 2 }, 'Hoarfrost Needle': { crit: 12 }, 'Wasp of Hollowmere': { crit: 10 }, 'Venomkiss': { crit: 15 },
+  'Frostbite Hatchet': { kindle: true }, 'Widowmaker': { brink: true }, 'Tremorhead': { age: true }, 'Anvil of the Forge-saint': { vigil: true }, 'Wyrmtongue': { kindle: true }, "Reaper's Verdict": { brink: true },
+  'Lightning Lash': { echo: 1 }, 'Thornvine Scourge': { leech: 1 }, "Gaoler's Hunger": { gold: 25 }, 'Cross of the Lychgate': { vigil: true }, 'Hell-star': { kindle: true }, "Dragon's Cough": { crit: 10 }, 'Sunshot': { vigil: true },
+  'Acid Talons': { kindle: true }, 'Moonrod': { mana: 2 }, 'Starfall Rod': { mana: 1 }, 'Rod of the Drowned Choir': { kindle: true }, 'Censer of Plagues': { kindle: true }, 'Raven Volley': { brink: true },
+  'Bellwether Colossus': { vigil: true }, 'Cathedral Door': { age: true }, 'Pyre of the Abbey': { kindle: true }, "Glacier's Spine": { brink: true }, 'Thunderhead': { kindle: true }, 'Muster of Ashby': { age: true },
+  'Gyre of Saint Corvin': { leech: 1 }, "Rook's Return": { gold: 20 }, 'Ember Wheel': { kindle: true }, 'Sleetwing': { crit: 10 }, 'Twin Moons': { echo: 1 }, "Saint Oriel's Bolt": { vigil: true }, "Gorgon's Tine": { brink: true },
+};
+// ---------------------------------------------------------------- the sworn blades, taken in hand (the fourth pass)
+// The twenty-two weapons that fight on their own as familiars (src/famkin.js SWORN). `from` is the weapon whose cut each shares
+// (its kind, reach and speed), `parts` what makes it its own; `k` scales the flying blade. The same blade is forged here as a
+// weapon, oath_<id>: it is never found, bought or dropped. Its familiar gives it to him when it has grown to level 50
+// (src/familiars.js), and in his hand every blow is struck again by the oath (echo).
+export const OATH_ARMS = {
+  sword: { name: 'Oathblade', from: 'sword01', parts: { metal: 'steel', trim: 'brass', wrap: 'oxblood', gem: 'ruby', inlay: 'line' } },
+  emberoath: { name: 'Ember Oath', aff: 'burn', from: 'sword70', parts: { prof: 'flamberge', guard: 'winged', gem: 'ruby', trim: 'gold' } },
+  rimeoath: { name: 'Rime Oath', aff: 'frost', from: 'sword71', parts: { guard: 'winged', pommel: 'wheel', trim: 'gold', gem: 'sapphire' } },
+  thunderhead: { name: 'Thunder Oath', aff: 'shock', from: 'sabre49', parts: { metal: 'blued', guard: 'stirrup', gem: 'sapphire', trim: 'silver' } },
+  moonwake: { name: 'Moonwake', aff: 'curse', from: 'katana36', parts: { tsuba: 'petal', hamon: 'clove', wrap: 'black' } },
+  widowsting: { name: "Widow's Sting", aff: 'poison', from: 'dagger41', parts: { metal: 'jade', gem: 'emerald', wrap: 'black' } },
+  etcher: { name: 'The Etcher', aff: 'acid', from: 'rapier42', parts: { metal: 'verdigris', hilt: 'swept', wrap: 'teal' } },
+  cenotaph: { name: 'Cenotaph', aff: 'stone', from: 'colossal01', parts: { metal: 'ivory', trim: 'iron', gem: 'jet', inlay: 'runes', fuller: 'ridge' } },
+  headsman: { name: "Headsman's Due", aff: 'bleed', from: 'greataxe33', parts: { head: 'moon', haft: 'ebony', trim: 'gold', size: 1.3 } },
+  choirmaul: { name: 'Choir Maul', aff: 'radiance', from: 'greathammer30', parts: { metal: 'gold', trim: 'silver', haft: 'ivory', size: 1.5 } },
+  galelance: { name: 'Gale Lance', aff: 'gust', from: 'spear10', k: 0.8, parts: { metal: 'silver', tassel: 'white', trim: 'gold' } },
+  lastwatch: { name: 'The Last Watch', aff: 'quake', from: 'halberd32', k: 0.8, parts: { metal: 'bronze', tassel: 'white', butt: 'spike' } },
+  hollowgyre: { name: 'Hollow Gyre', aff: 'void', from: 'glaive12', parts: { metal: 'obsidian', gem: 'amethyst', wrap: 'black' } },
+  seraphring: { name: "Seraph's Ring", aff: 'radiance', from: 'glaive01', parts: { metal: 'gold', trim: 'silver', gem: 'pearl', prof: 'kris' } },
+  veinseeker: { name: 'Vein-seeker', aff: 'bleed', from: 'estoc07', parts: { metal: 'crimson', guard: 'disc', wrap: 'black' } },
+  cindersaint: { name: 'Cinder Saint', aff: 'burn', from: 'greatsword56', parts: { metal: 'ember', trim: 'gold', guard: 'down' } },
+  hoarbite: { name: 'Hoarbite', aff: 'frost', from: 'axe42', parts: { metal: 'frost', trim: 'silver', haft: 'ash' } },
+  vesperstwin: { name: "Vesper's Twin", aff: 'radiance', from: 'katana11', parts: { tsuba: 'petal', wrap: 'wine', hamon: 'wave' } },
+  penitent: { name: 'The Penitent', aff: 'curse', from: 'morningstar26', k: 1.3, parts: { metal: 'obsidian', trim: 'silver', haft: 'ebony', spikes: 8, size: 4 } },
+  muteclapper: { name: 'The Mute Clapper', aff: 'void', from: 'mace41', k: 1.3, parts: { head: 'pear', metal: 'blued', trim: 'gold', haft: 'ivory', size: 3.8 } },
+  skycast: { name: 'Skyward Cast', aff: 'shock', from: 'javelin13', k: 1.2, parts: { metal: 'blued', trim: 'gold', tassel: 'white' } },
+  coffinnail: { name: 'Coffin Nail', aff: 'poison', from: 'knife31', k: 1.7, parts: { metal: 'verdigris', trim: 'iron', handle: 'bone', point: 'tanto' } },
+};
+function unbind(out) {
+  for (const [fid, o] of Object.entries(OATH_ARMS)) {
+    const from = out[o.from], t = TYPES[from.type], id = 'oath_' + fid, aff = o.aff || null, el = aff ? AFFLICT[aff].el : from.parts.el, tier = 17;
+    const reach = from.lash || from.reach, lo = t.reach[0], hi = t.reach[t.reach.length - 1], rk = hi > lo ? 1.06 - ((reach - lo) / (hi - lo)) * 0.12 : 1;
+    const w = { type: from.type, cls: t.cls, anim: t.anim, ...(t.kind ? { kind: t.kind } : {}), atk: Math.max(2, Math.round((6 + 2.4 * tier) * t.mult * Math.pow(1 / from.speed, 0.7) * rk * 0.9 * 1.04)), reach: from.reach, speed: from.speed, tier, pack: 'arms_' + from.type,
+      parts: { ...from.parts, ...o.parts, ...(el ? { el } : {}) }, ...(aff ? { aff, el } : {}), forged: 3, oath: fid, echo: 1, sig: true, rare: true };
+    if (from.lash) w.lash = from.lash; if (from.head) w.head = from.head;
+    w.tech = techFor(w.type, aff, hashStr(id)); w.name = o.name + ' Unbound'; names.add(w.name);
+    w.text = `${o.name} lets itself be held at last. In his hand the oath strikes with him, a breath behind.`; texts.add(w.text);
+    w.tset = tsetOf(w); out[id] = w;
+  }
+  return out;
+}
+export const WEAPONS = unbind(upgrade(build2(build())));
 export const ARMS_LIST = Object.keys(WEAPONS);
 export const typeOf = (id) => (WEAPONS[id] ? WEAPONS[id].type : null);
 // what makes a weapon's picture: its type and every part (the bake checks no two pictures come out the same)

@@ -11,6 +11,14 @@
 //   acid      its armour is eaten (no defence, an eighth more damage) and the acid drips and smokes
 //   stone     grey climbs it with each blow and slows it; full, it is stone (held) until it cracks free
 //   void      each blow siphons mana from it into him; dark motes stream to him
+// Two afflictions MEET (react below): a blow of one on a foe that holds another sets it off, once a foe every second and a half.
+//   SCALD     fire on the chilled or frozen, frost on the burning: both end in a burst of steam
+//   IGNITE    fire on the poisoned (or venom on the burning): the venom goes up, and those beside it are caught
+//   CONDUCT   lightning on the chilled or frozen: it arcs on to four, further and harder
+//   SUNDER    a quake under one turning to stone: the stone cracks, harder still if it was stone all through
+//   PURGE     radiance on the cursed: the curse is burnt out of it in a taller light (hardest on the dead)
+//   WILDFIRE  a gust on the burning: the fire is blown on to those near
+//   MIASMA    a gust on the poisoned: the venom is blown off it into a cloud that hangs there
 // A lord never freezes, petrifies or staggers: it only slows. Everything is drawn in the master ramps (src/afframps.js), in
 // clusters of three to six pixels, never one; nothing here is random in a way the game's state depends on.
 import { G, rnd, irnd, clamp, pickOf } from './state.js';
@@ -112,9 +120,56 @@ const LORD = (e) => !!e.boss;
 // an echo or a pool's bite: it keeps an affliction alive but builds no gauge, leaps no arc and siphons nothing; o.hand: his own blow, or
 // his weapon itself thrown or shot (only these drink for void). A burn, a venom or an acid already on a foe keeps the
 // strongest bite laid on it while it is fed: a weak tick after a big blow never lowers it.
+// ---- two afflictions meeting. Returns the name of what happened, or null. The damage is by the blow (p), never by a share
+// of the foe's life, so a lord's fight keeps its numbers. `MEETS` is what the book says of each affliction.
+export const MEETS = {
+  burn: 'FROST: SCALD. VENOM: IGNITE.', frost: 'FIRE: SCALD.', shock: 'ON THE CHILLED: CONDUCT.', quake: 'ON STONE: SUNDER.', radiance: 'ON THE CURSED: PURGE.',
+  gust: 'FIRE: WILDFIRE. VENOM: MIASMA.', poison: 'FIRE: IGNITE.', curse: 'RADIANCE PURGES IT.', stone: 'A QUAKE SUNDERS IT.',
+};
+const near = (e, x, y, r) => G.enemies.filter((z) => { if (z === e || !alive(z)) return false; const zb = boxOf(z); return Math.hypot(zb[0] + zb[2] / 2 - x, zb[1] + zb[3] / 2 - y) < r; });
+const meet = (x, y, a1, a2, name, top = y - 26) => { (G.meets || (G.meets = [])).push({ x, y, a1, a2, t: 0 }); number(x, top - 20, name, RAMP[a1][4], true);   // (its name stands clear over the figure the blow throws up)
+  G.shake = Math.max(G.shake, 4); G.freeze = Math.max(G.freeze || 0, 3); };
+function react(e, a, aff, p, b, mx, my) {
+  if ((a.metAt || 0) > G.tick) return null;
+  const cold = a.frozen > 0 || (a.chill || 0) >= 30, grey = a.stoned > 0 || (a.grey || 0) >= 40, dead = isUndead(e);
+  const hit = (z, d, col) => hurt(z, Math.max(1, Math.round(d)), mx, my - 30, { soft: true, quiet: true, col, big: true });
+  let name = null;
+  if ((aff === 'burn' && cold) || (aff === 'frost' && a.burn)) {
+    name = 'SCALD'; const was = a.frozen > 0; a.burn = null; a.chill = 0; a.frozen = 0; meet(mx, my, 'frost', 'burn', name, b[1]); sfx('squelch');
+    for (let i = 0; i < 12; i++) mote(mx + rnd(-8, 8), my + rnd(-10, 10), 'gust', { sh: 'wisp', vx: rnd(-0.8, 0.8), vy: rnd(-1.8, -0.5), life: irnd(18, 30), drag: 0.95 });
+    hit(e, p * (was ? 1.3 : 0.9), RAMP.frost[4]);
+  } else if ((aff === 'burn' && a.poison) || (aff === 'poison' && a.burn)) {
+    name = 'IGNITE'; const v = a.poison ? a.poison.dmg * a.poison.n * 3 : 0; a.poison = null; meet(mx, my, 'burn', 'poison', name, b[1]); sfx('boom');
+    burst('burn', mx, my, 16, 16); for (let i = 0; i < 6; i++) STYLE.flame(mx + rnd(-14, 14), my + rnd(-6, 10));
+    for (const z of near(e, mx, my, 60)) { hit(z, p * 0.5, RAMP.burn[3]); if (alive(z)) AF(z).burn = { t: 150, dmg: Math.max(1, Math.round(p * 0.1)), n: 0 }; }
+    hit(e, p * 0.6 + v, RAMP.burn[4]);
+  } else if (aff === 'shock' && cold) {
+    name = 'CONDUCT'; meet(mx, my, 'shock', 'frost', name, b[1]); sfx('tick'); a.zap = 30;
+    for (const z of near(e, mx, my, 160).slice(0, 4)) { const zb = boxOf(z), zx = zb[0] + zb[2] / 2, zy = zb[1] + zb[3] / 2; arc(mx, my, zx, zy, 'shock', 12); arc(mx, my - 4, zx, zy + 4, 'frost', 12); hurt(z, Math.max(1, Math.round(p * 0.6)), mx, zy - 30, { soft: true, quiet: true, col: RAMP.shock[4], aff: 'shock', chained: true }); }
+    hit(e, p * 0.4, RAMP.shock[4]);
+  } else if (aff === 'quake' && grey) {
+    name = 'SUNDER'; const was = a.stoned > 0; a.stoned = 0; a.grey = 0; meet(mx, my, 'stone', 'quake', name, b[1]); sfx('thud'); G.shake = Math.max(G.shake, 6);
+    for (let i = 0; i < 12; i++) mote(mx + rnd(-6, 6), my + rnd(-10, 10), 'stone', { sh: 'chip', vx: rnd(-2.8, 2.8), vy: rnd(-3.6, -0.8), g: 0.22, life: irnd(18, 30), c: RAMP.stone[4], c2: RAMP.stone[2] });
+    hit(e, p * (was ? 1.6 : 0.9), RAMP.stone[4]);
+  } else if (aff === 'radiance' && a.curse > 0) {
+    name = 'PURGE'; a.curse = 0; meet(mx, b[1], 'radiance', 'curse', name, b[1]); sfx('level');
+    (G.flares || (G.flares = [])).push({ x: mx, y: b[1] + b[3], h: b[3] + 60, t: 0, wide: true }); burst('curse', mx, b[1], 8, 10);
+    hit(e, p * (dead ? 1.4 : 0.8), RAMP.radiance[4]);
+  } else if (aff === 'gust' && a.burn) {
+    name = 'WILDFIRE'; meet(mx, my, 'burn', 'gust', name, b[1]); sfx('swingHeavy');
+    for (const z of near(e, mx, my, 90)) { const zb = boxOf(z), zx = zb[0] + zb[2] / 2, zy = zb[1] + zb[3] / 2; AF(z).burn = { t: 150, dmg: Math.max(a.burn.dmg, (AF(z).burn && AF(z).burn.dmg) || 0), n: 0 }; for (let i = 0; i < 5; i++) { const u = i / 5; STYLE.flame(mx + (zx - mx) * u, my + (zy - my) * u); } burst('burn', zx, zy, 6, 8); }
+    a.burn.t = 150; hit(e, p * 0.4, RAMP.burn[4]);
+  } else if (aff === 'gust' && a.poison) {
+    name = 'MIASMA'; meet(mx, my, 'poison', 'gust', name, b[1]); sfx('swingHeavy');
+    hazard(mx, b[1] + b[3], 'poison', Math.max(1, a.poison.dmg * a.poison.n), { life: 200, w: 76, kind: 'cloud' }); burst('poison', mx, my, 12, 14);
+  }
+  if (name) a.metAt = G.tick + 90;
+  return name;
+}
 export function afflict(e, aff, pow, o = {}) {
   if (!aff || !alive(e)) return;
   const a = AF(e), b = boxOf(e), mx = b[0] + b[2] / 2, my = b[1] + b[3] / 2, p = Math.max(1, pow), k = o.light ? 0 : (o.heavy ? 1.5 : 1) * clamp(o.share ?? 1, 0.15, 1.2);
+  if (!o.light && !o.chained) { const met = react(e, a, aff, p, b, mx, my); if (!alive(e)) return; if (met === 'SCALD' || met === 'SUNDER') return; if (met === 'CONDUCT') o = { ...o, chained: true }; if (met === 'IGNITE' && aff === 'poison') return; }
   switch (aff) {
     case 'burn': a.burn = { t: 150, dmg: Math.max(1, Math.round(p * 0.12), (a.burn && a.burn.dmg) || 0), n: (a.burn && a.burn.n) || 0 }; burst('burn', mx, my, 5, 6); break;
     case 'frost':
@@ -186,6 +241,7 @@ export function updateAfflict() {
   const a = P(); for (const m of a) { m.t++; m.vy += m.g; m.vx *= m.drag; m.vy *= m.g ? 1 : m.drag; m.x += m.vx; m.y += m.vy; } G.aparts = a.filter((m) => m.t < m.life);
   if (G.arcs) G.arcs = G.arcs.filter((r) => ++r.t < r.life);
   if (G.flares) G.flares = G.flares.filter((f) => ++f.t < 14);
+  if (G.meets) G.meets = G.meets.filter((m) => ++m.t < 14);
   if (G.streams) { const p = G.player; for (const s of G.streams) { s.t++; const dx = p.x - s.x, dy = p.y - 36 - s.y, d = Math.hypot(dx, dy) || 1, v = Math.min(6, 1 + s.t * 0.25); s.x += (dx / d) * v + Math.sin(s.t * 0.5) * 0.6; s.y += (dy / d) * v; if (d < 8) s.t = s.life; } G.streams = G.streams.filter((s) => s.t < s.life); }
   if (G.hazards) {
     for (const h of G.hazards) {
@@ -198,7 +254,7 @@ export function updateAfflict() {
     G.hazards = G.hazards.filter((h) => h.t < h.life);
   }
 }
-export const resetAfflict = () => { G.aparts = []; G.arcs = []; G.hazards = []; G.streams = []; G.flares = []; };
+export const resetAfflict = () => { G.aparts = []; G.arcs = []; G.hazards = []; G.streams = []; G.flares = []; G.meets = []; };
 
 // ---------------------------------------------------------------- drawing: what lives on each foe, then everything loose
 const SIGIL = ['..##..', '.#..#.', '#.##.#', '#.##.#', '.#..#.', '..##..'];
@@ -223,8 +279,14 @@ export function drawAfflict(ctx, cx, cy) {
     }
   }
   for (const f of G.flares || []) {   // radiance: a column of light standing up out of the floor
-    const R = RAMP.radiance, x = Math.round(f.x - cx), y = Math.round(f.y - cy), h = Math.round(f.h * Math.min(1, f.t / 3)), w = f.t < 8 ? 4 : 2;
+    const R = RAMP.radiance, x = Math.round(f.x - cx), y = Math.round(f.y - cy), h = Math.round(f.h * Math.min(1, f.t / 3)), w = (f.t < 8 ? 4 : 2) * (f.wide ? 2 : 1);
     ctx.fillStyle = R[2]; ctx.fillRect(x - w, y - h, w * 2, h); ctx.fillStyle = R[4]; ctx.fillRect(x - 1, y - h, 2, h); if (f.t < 6) { ctx.fillStyle = R[3]; ctx.fillRect(x - 6, y - 2, 12, 2); }
+  }
+  for (const m of G.meets || []) {   // two afflictions meeting: a star of eight rays thrown out from the foe, every other ray in the other's ramp
+    const x = Math.round(m.x - cx), y = Math.round(m.y - cy), r0 = 4 + m.t * 2.2, len = m.t < 8 ? 6 : 3;
+    for (let k = 0; k < 8; k++) { const R = RAMP[k & 1 ? m.a2 : m.a1], dx = [1, 1, 0, -1, -1, -1, 0, 1][k], dy = [0, -1, -1, -1, 0, 1, 1, 1][k], q = dx && dy ? 0.7 : 1;
+      for (let i = 0; i < len; i++) { const d = (r0 + i) * q; ctx.fillStyle = i < 2 ? R[2] : m.t < 6 ? R[4] : R[3]; ctx.fillRect(Math.round(x + dx * d), Math.round(y + dy * d), 2, 2); } }
+    if (m.t < 4) { ctx.fillStyle = RAMP[m.a1][4]; ctx.fillRect(x - 3, y - 3, 6, 6); ctx.fillStyle = RAMP[m.a2][3]; ctx.fillRect(x - 4, y - 1, 8, 2); ctx.fillRect(x - 1, y - 4, 2, 8); }
   }
   for (const s of G.streams || []) { const R = RAMP[s.aff], x = Math.round(s.x - cx), y = Math.round(s.y - cy); ctx.fillStyle = R[3]; ctx.fillRect(x, y, 2, 2); ctx.fillStyle = R[1]; ctx.fillRect(x - 1, y + 1, 1, 1); ctx.fillRect(x + 2, y, 1, 1); }
   for (const r of G.arcs || []) drawArc(ctx, r, cx, cy);
