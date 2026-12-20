@@ -104,8 +104,12 @@ function hoodPaint(L, Q, s, p) {
   pillowPoly(L, [hd(2, -14), hd(12, -12), hd(16, 0), hd(14, 14), hd(6, 18), hd(1, 4)], ROBE, { r: 3, bias: -0.55 });
   const rim = [hd(2, -15), hd(13, -13), hd(17, 0), hd(15, 15), hd(6, 19)]; rib(L, rim, rim.map(() => 2), GOLD, -0.05);
   pillowPoly(L, [hd(5, -10), hd(12, -8), hd(14, 1), hd(12, 10), hd(7, 14), hd(4, 5)], MASK, { r: 4, bias: 0.06 });
+  const seam=[hd(-21,-22),hd(-8,-17),hd(-1,-7),hd(-4,5),hd(4,21),hd(-6,27)];
+  rib(L,seam,[2,4,6,4,6,2],ROBE,-.52);
+  rib(L,seam.map(([x,y])=>[x-3,y-1]),[1,2,2,2,1,1],ROBE,.12);
+  pillowPoly(L,[hd(5,-1),hd(11,-5),hd(14,-2),hd(11,5),hd(7,3)],ROBE,{r:2,bias:-.6});
   const br = [hd(6, -5), hd(13, -4)]; L.line(br[0][0], br[0][1], br[1][0], br[1][1], MASK[2]);
-  const e = hd(10, 0); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 3, 2, 7, FIRE.c[3]); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 2, 3, FIRE.c[5]);
+  const e = hd(10, 0); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 4, 3, 9, FIRE.c[3]); L.rect(Math.round(e[0]) - 1, Math.round(e[1]) - 1, 2, 3, FIRE.c[5]);
   if (p.crack) { const c = [hd(9, -10), hd(11, -4), hd(8, 2), hd(12, 8), hd(9, 14)]; for (let i = 0; i + 1 < c.length; i++) L.line(c[i][0], c[i][1], c[i + 1][0], c[i + 1][1], INK0); L.line(...hd(8, 2), ...hd(4, 4), INK0); }
 }
 // the standing collar behind his head, its lining dark, its edge gilt
