@@ -5,6 +5,31 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Mages' Rise and the Castle Approach, laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+Both districts were approved by the two critics in round 3 and merged (`src/areas/magesrise.js`, `src/areas/approach.js`;
+`HANDS`, `SIDES` and `DESIGNED` in `src/areas/index.js`; their old patches gone from `galleries.js`). No district is on
+`check_scen`'s list of those that keep no scenarios any more. What each critic left for whoever comes next:
+* **Mages' Rise.** The yard's blanks are cut as a walked stair both ways and the yard's Bell Tower door is on the floor,
+  so the critical path no longer crosses the yard (the Great Stair and the Bell Tower climb differently, so that is
+  allowed). The yard's sky is still the generic `par_sil_bridges`, not the broken High Bridge (no such silhouette in the
+  library). The Avenue (`magesrise_d`) has no terraces yet. The quarry's west half (x 1-25, rows 2-40) is bare wall. On a
+  phone (844 x 390) the Hall's east chest (x 74.5, row 14) is above the frame from the reading gallery's end. The Court's
+  blinker at (110,23) is about 9 tiles from the east door (its blink waits): add `blinker` to the garrison's `FAST` if
+  more teleporters come. The Bell Tower's east door (39,86) has an adept at the edge of its 9-tile pocket.
+* **The Castle Approach.** The wall walk (`approach_e`) is one flat run of three screens: a rise onto a tower roof would
+  break it. The viaduct gap in `approach_c` wants a parapet. The knot of about eight at f's pavise rack is heavy but
+  within `HARD`. The quarry (`approach_a`) keeps no scenario; the passage (`approach_3`) is the rest before the Captain.
+  The hub font's pier bowman reaches a newcomer in about 4 s (a sentry changed nothing). The flame-horn banner pylon in
+  `approach_f` (`bgobj/apb_banner_pylon`) has no line in the flags' `SPECS` yet, so it hangs still.
+* **Dukes' Row** (merged earlier the same day). The scaldpot portent (`src/portent_sites.js`) in `dukesrow_b` stands at
+  (27,23), 3.5 tiles from the gardeners' trap at x 30.5: move it about 8 tiles off. In `dukesrow_c` the garden front's
+  pilasters and string course stop at x 78 (carry them to the areaway at x 106, or end the house with a quoin), and the
+  under-walk (x 1-92, rows 51-72) is 92 tiles of bare bossage that wants piers and drains. In `dukesrow_7` the flights off
+  the doored decks are ledges (four hops on the short way). There is no coach road (the chair hall stands in for the
+  coach house). Only `dukesrow_4` draws plate pieces; the plate's bays and pier are painted but unused by the fit table.
+* **For every switchback stair** (engine): turning back at a landing after coming down takes him back up the flight he
+  came down; holding the same way walks him off the landing.
+
 ### Flags in the wind · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`, approved in round 3)
 
 Out of doors every flag, banner and pennant waves; indoors they hang still (`openAir` in `src/flags.js`).
@@ -93,9 +118,8 @@ approve. Merged in this batch, beside the art audit below:
 Still on their own branches when this was written (each has its critics' lists; see the task of the same name):
 the stair LAYOUT pass (`worktree-agent-a72d62e1d2c95193e`: flights re-laid clear of windows and each other, with
 `src/plates.js` and `tools/check_stairs.mjs`; round 1 said the pass dropped 181 wall pieces and left stairs that cannot
-be walked both ways, being fixed), and three districts being laid out by hand: Mages' Rise (`ab8d5ba1dc7111d9b`),
-the Castle Approach (`a6be4a95aacf4c506`) and the Ossuary Catacombs (Dukes' Row, the Drowned Aqueduct and the waving
-flags have since merged; see their entries above). A
+be walked both ways, being fixed) and the Ossuary Catacombs being laid out by hand (Dukes' Row, the Drowned Aqueduct,
+the waving flags, Mages' Rise and the Castle Approach have since merged; see their entries above). A
 third foe set (Skull Pillar, Barrow Centipede, Vertebral Wyrm, Vault Drip, lamprey, storm eel, Furnace Walker,
 bombard, turret, Ember Bat) is being drawn.
 
