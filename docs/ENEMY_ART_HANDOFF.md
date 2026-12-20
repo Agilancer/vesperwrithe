@@ -1195,7 +1195,28 @@ Reviews: round 1 (both critics REVISE, ten must-fixes) was answered in round 2:
   the three slits are the only pale marks.
 - Slime: the heart steps its bands; in flight the stretched drop tips along its arc.
 
-Known open items: the Chattering Skull's leap box ([0, -22, 14, 18], unchanged) reaches about 9 px past the new,
-shorter face; it would fit the bite at about [0, -16, 9, 14] if the owner wants the box moved. The engine's backstep
-moonwalk (the candelabrum keeping its distance) is runtime, not art. The Skull Pillar was triaged in but left for the
-next set (its pack's shared `bon` tag).
+Round 2 (both critics, six must-fixes) was answered in round 3; boxes, events and timing stay as they were (the
+check passes against 7d35ba3 and against c005438, where round 1 was merged):
+
+- Chattering Skull: the leap's box stays [0, -22, 14, 18] and the art fills it: on the two biting frames (3 and 4)
+  the skull is flung 5 px ahead of its own spot (`fwd`), 2 px on the landing frame, back home after; frame 4 sweeps the
+  teeth's arc ahead of the face (`snap`, light, no ink line).
+- Ink Blot: in the air (the hop, the jump's rise and fall) its underside rounds into a drop, 10 px narrowing through 8
+  and 6 to a 3-row tail, and the column's floor gloss is left off.
+- Bubbling Ooze: liquid under foam, no longer snow: the skin a step darker (mid blue under the foam, lighter only
+  toward the light, a glow along the foot), a skirt slumped on the flags like the slime's, round cells for the crown's
+  bumps, white only on the two largest suds and one wet window, the rest of the glints pale.
+- Walking Candelabrum: the knop is a lit egg (its front turned to the light, its back in the brass's shade) and its
+  mask looks forward into the light: brow ridge, nose and near cheek lit, sockets and snarl in the shade tone, every
+  dark feature at least two pixels so the speck pass keeps it. The mask turns with the knop a quarter at a time; fallen,
+  it looks up and only its hollows show. The rolled candles lie apart on the flags.
+- Carrion Grub: dead, it lies on its back curled hard (the middle on the floor, the tail and the head both up and in
+  over it, the head as high as the tail), the belly pale and turned up, the gut on the floor side, the mouth-hooks up
+  and back. The cocoon's windings are strands wound round it, each lit along its upper edge.
+- Shambling Cap: the walk's two contacts are mirrored, 5.4 px apart each (the feet keep their idle offset only when
+  standing), so the gait no longer hitches on frame 2.
+- Quicksilver: one bowed line of the floor's lit edge in its lower half. Acid Jelly: the gonads are simple acid
+  kidneys (no stems), and the oral arms stream up with the tendrils as it falls.
+
+Known open items: the engine's backstep moonwalk (the candelabrum keeping its distance) is runtime, not art. The Skull
+Pillar was triaged in but left for the next set (its pack's shared `bon` tag).

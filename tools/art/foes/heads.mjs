@@ -194,11 +194,11 @@ const SKULL = [[-5.4, -0.6], [-4.9, -3.4], [-2.6, -5.3], [0.8, -5.6], [3.6, -4.6
 const JAW = [[-2.4, 1.4], [-0.8, 2.5], [4.4, 2.6], [4.9, 4.0], [3.8, 5.2], [0.2, 4.9], [-1.9, 3.9]];
 const HINGE = [-1.8, 1.8];
 function chatter(p) {
-  const F = new Frame(40, 40, 20, 36), B = BO, jo = p.jaw || 0, jaw = jo * 16;
+  const F = new Frame(40, 40, 20, 36), B = BO, jo = p.jaw || 0, jaw = jo * 16, fwd = p.fwd || 0;
   let tl = -(p.tilt || 0), lift = p.lift || 0;
   const ground = !lift;
   if (ground && jo > 0.2) tl -= jo * 14;   // on the floor a gaping jaw tips the skull up about its chin
-  const geo = (tl, lift) => { const C0 = [0, -5.3 - lift], at = (q) => R2(add(C0, q), C0, tl); return { at, jt: (q) => at(R2(q, HINGE, jaw)) }; };
+  const geo = (tl, lift) => { const C0 = [fwd, -5.3 - lift], at = (q) => R2(add(C0, q), C0, tl); return { at, jt: (q) => at(R2(q, HINGE, jaw)) }; };
   let g = geo(tl, lift);
   if (ground) { let low = -1e9; for (const q of SKULL) low = Math.max(low, g.at(q)[1]); for (const q of JAW) low = Math.max(low, g.jt(q)[1]); lift += low + 0.1; g = geo(tl, lift); }   // its lowest point on the flags
   const at = (q) => F.P(g.at(q)), jt = (q) => F.P(g.jt(q));
@@ -229,6 +229,8 @@ function chatter(p) {
     stamp(L, ['tntnt', 'nnnnn'], pal, at([0.4, 1.7]), [0, 0], { only: on });
     despeckle(L, { keep });
   });
+  // the snap: the teeth's arc swept ahead of the face on the bite (light, so it carries no ink line)
+  if (p.snap) { const a = at([5.6, -1.6]), b = at([7.2, 1.0]), c = at([5.8, 3.4]); trace(F.img, [a, b, c], B[5]); trace(F.img, [[a[0] + 1, a[1]], [b[0] + 1, b[1]], [c[0] + 1, c[1]]], B[4]); }
   done(F);
   if (p.cr) { cracks(F, ...at([0, -1]), 4, 6, B[0], 9); if (p.cr > 1) shatterOnFloor(F, ...at([0, 0]), 4, p.cr * 2, p.cr * 2, 9); }
   return F;
@@ -447,8 +449,9 @@ const KINDS = {
     const A = {}; A.idle = { loop: true, frames: [kf(6, { jaw: 0 }), kf(3, { jaw: 0.6 }), kf(4, { jaw: 0 }), kf(3, { jaw: 0.8 })] };
     // a hop: down on its jaw, up nose first, through the air, down
     A.walk = { loop: true, frames: [kf(4, { tilt: -10, jaw: 0 }), kf(3, { tilt: 14, jaw: 0.4, lift: 3 }), kf(4, { tilt: 6, jaw: 0.8, lift: 6 }), kf(4, { tilt: -6, jaw: 0.3, lift: 3 })] };
-    // it rocks back gaping (the tell) and springs at your hand, jaw snapping shut
-    A.leap = { hit: [3, 4], box: [0, -22, 14, 18], frames: [kf(5, { tilt: 18, jaw: 1 }), kf(8, { tilt: 24, jaw: 1.2 }), kf(4, { tilt: -12, jaw: 0, lift: 2 }), kf(4, { tilt: 30, jaw: 1.4, lift: 8 }), kf(4, { tilt: 10, jaw: 0, lift: 10 }), kf(6, { tilt: -10, jaw: 0.2, lift: 4 }), kf(5, { tilt: 0 })] };
+    // it rocks back gaping (the tell) and springs at your hand, jaw snapping shut: on the two biting frames it is flung
+    // out ahead of its own spot, the face reaching the blow's box, and comes back to it as it lands
+    A.leap = { hit: [3, 4], box: [0, -22, 14, 18], frames: [kf(5, { tilt: 18, jaw: 1 }), kf(8, { tilt: 24, jaw: 1.2 }), kf(4, { tilt: -12, jaw: 0, lift: 2 }), kf(4, { tilt: 30, jaw: 1.4, lift: 8, fwd: 5 }), kf(4, { tilt: 10, jaw: 0, lift: 10, fwd: 5, snap: 1 }), kf(6, { tilt: -10, jaw: 0.2, lift: 4, fwd: 2 }), kf(5, { tilt: 0 })] };
     A.hurt = { frames: [kf(3, { tilt: 30, jaw: 1 }), kf(6, { tilt: -6 })] };
     // jump (the core's hops and drops): down on its jaw, up nose first gaping, nose down for the floor; land: a clack
     A.jump = { frames: [kf(6, { tilt: 20, jaw: 1 }), kf(6, { tilt: 26, jaw: 1.2, lift: 8 }), kf(6, { tilt: -12, jaw: 0.5, lift: 4 })] };

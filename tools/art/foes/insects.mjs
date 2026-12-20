@@ -357,8 +357,8 @@ export function grubSpine(p) {
     const dx = flat[i][0] - flat[i - 1][0], dy = flat[i][1] - flat[i - 1][1], c = Math.cos(a), sn = Math.sin(a), q = nodes[i - 1];
     nodes.push([q[0] + dx * c + dy * sn, q[1] - dx * sn + dy * c, flat[i][2], flat[i][3]]);
   }
-  // dead: rolled onto its back in a C, the belly up, tail and head lifted a little; never more than 9 px tall
-  if (dead) for (let i = 0; i <= n; i++) { const t = i / n, ang = (t - 0.5) * Math.PI * 0.95, r0 = 10; const cx = Math.sin(ang) * r0, cy = -nodes[i][2] - (1 - Math.cos(ang)) * r0 * 0.5; nodes[i][0] = lerp(nodes[i][0], cx, dead); nodes[i][1] = lerp(nodes[i][1], cy, dead); }
+  // dead: rolled onto its back and curled hard, the middle on the floor, tail and head both turned up and in over it
+  if (dead) for (let i = 0; i <= n; i++) { const t = i / n, ang = (t - 0.5) * Math.PI * 1.5, r0 = 6.8; const cx = Math.sin(ang) * r0 * 1.15, cy = -Math.min(nodes[i][2], 3.4) - (1 - Math.cos(ang)) * r0 * 0.48 - Math.max(0, t - 0.7) * 7 /* the thin head end as high as the thick tail */; nodes[i][0] = lerp(nodes[i][0], cx, dead); nodes[i][1] = lerp(nodes[i][1], cy, dead); }
   return nodes;
 }
 function drawGrub(F, p) {
@@ -366,8 +366,10 @@ function drawGrub(F, p) {
   const body = (L, dim = 0) => {
     const N = grubSpine(p), m = shape(L, taper(N.map((q) => [q[0], q[1], q[2]]), 3).map(T), false);
     const res = model(L, m, R, { floor, depth: 0.75, lo: 3 - dim, hi: 5 - dim, gamma: 0.8, amb: 0.35, rim: 0, blur: 1, ao: [3, 0.5] });
-    // the gut, dark through the pale skin along the back, from the tail to the middle
-    trace(L, N.slice(1, 8).map((q) => T([q[0], q[1] - q[2] * 0.2])), R[3 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1.2 });
+    // the gut, dark through the pale skin along the back (on its back, the back is the floor side and the belly is up)
+    const dead = p.dead || 0;
+    trace(L, N.slice(1, 8).map((q) => T([q[0], q[1] + (dead ? 1 : -1) * q[2] * 0.2])), R[3 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 1.2 });
+    if (dead) trace(L, N.slice(2, 10).map((q) => T([q[0], q[1] - q[2] * 0.55])), R[5 - dim], { only: (x, y) => m.a(x, y) && res.f.d(x, y) > 0.8 });   // the belly, pale and turned up
     // the rings between the segments: each a curve round the body (bowed toward the head), a lit ridge in front of it
     for (let i = 1; i < N.length - 2; i++) {
       const a = N[i - 1], b = N[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nx = -uy, ny = ux, q = N[i], hw = q[2];
@@ -383,8 +385,8 @@ function drawGrub(F, p) {
     const cap = shape(L, taper([[hb[0] + ux * 0.2, hb[1] + uy * 0.2, hb[2] * 0.9], [h[0] + ux / ul * 1.4, h[1] + uy / ul * 1.4, 1.2]], 3).map(T), false);
     for (let yy = 0; yy < L.h; yy++) for (let xx = 0; xx < L.w; xx++) if (cap.a(xx, yy) && m.a(xx, yy)) { const c = L.get(xx, yy); L.px(xx, yy, c === R[5 - dim] ? R[4 - dim] : c === R[4 - dim] ? R[3 - dim] : R[2 - dim]); }
     const tip = T([h[0] + ux / ul * 1.2, h[1] + uy / ul * 1.2]);
-    const hooks = g > 0.5 ? ['k..', 'kbk', 'k..'] : g > 0.2 ? ['k.', 'kk', 'k.'] : ['kk', '.k'];
-    stamp(L, hooks, { k: R[0], b: P.bile[4] }, tip, [0, 1]);
+    const hooks = dead ? ['k.', 'kk'] : g > 0.5 ? ['k..', 'kbk', 'k..'] : g > 0.2 ? ['k.', 'kk', 'k.'] : ['kk', '.k'];   // dead: the hooks up and back
+    stamp(L, hooks, { k: R[0], b: P.bile[4] }, tip, dead ? [1, 1] : [0, 1], { flip: !!dead });
     despeckle(L, { keep: (c) => c === R[0] || c === R[1] || c === P.bile[4] });
     return m;
   };
@@ -398,7 +400,7 @@ function drawGrub(F, p) {
       const m = shape(L, [[w * 0.86, -0.2], [w * 1.04, -h * 0.7], [w * 0.86, -h * 1.34], [w * 0.36, -h * 1.84], [-w * 0.3, -h * 1.9], [-w * 0.86, -h * 1.5], [-w * 1.02, -h * 0.8], [-w * 0.9, -0.2]].map(T));
       const wrap = k < 1 ? shape(L, [[-w * 2, 2], [w * 2, 2], [w * 2, -h * 2.2 * k], [-w * 2, -h * 2.2 * k]].map(T), false) : null;
       const mm = wrap ? meet(m, wrap) : m, res = model(L, mm, S, { floor, depth: 0.9, lo: 1, hi: 3, gamma: 1.2, rim: 0, blur: 1, ao: [4, 0.4] });
-      for (let i = -3; i <= 4; i++) trace(L, [T([-w * 1.1, -h * 0.3 + i * 4.2]), T([w * 1.1, -h * 0.3 + i * 4.2 - 5])], S[1], { only: (x, y) => mm.a(x, y) && res.f.d(x, y) > 1.1 && ((x * 3 + y * 5) % 11) > 2 });   // the windings, broken where they pass under each other
+      for (let i = -3; i <= 4; i++) { const a = [-w * 1.1, -h * 0.3 + i * 4.2], b = [w * 1.1, -h * 0.3 + i * 4.2 - 5]; trace(L, [T(a), T(b)], S[1], { only: (x, y) => mm.a(x, y) && res.f.d(x, y) > 1.1 }); trace(L, [T([a[0], a[1] - 1]), T([b[0], b[1] - 1])], S[3], { only: (x, y) => mm.a(x, y) && res.f.d(x, y) > 1.1 && L.get(x, y) !== S[1] }); }   // the strands wound round it, each lit along its upper edge
       const h0 = h * 1.9;
       if (p.split) { const a = R0w(T([0, -h0])), len = Math.round(2 + p.split * 6), wd = p.split > 0.5 ? 2 : 1; for (let j = 0; j < len; j++) for (let i = 0; i < wd; i++) if (mm.a(a[0] + i, a[1] + j)) L.px(a[0] + i, a[1] + j, P.fly[0]); for (let j = 1; j < len; j++) { if (mm.a(a[0] - 1, a[1] + j)) L.px(a[0] - 1, a[1] + j, S[3]); } }   // the seam tears open down the crown
       despeckle(L);
