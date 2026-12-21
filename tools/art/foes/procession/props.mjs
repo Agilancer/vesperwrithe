@@ -147,7 +147,7 @@ export function accessories(atlas,k,mod){
  for(let j=0;j<3;j++){
    const d=studio({...k,elite:false},blank),{gem,stem,cut,line}=d;
    const q=[0,-25];
-   if(k.n===21){
+   if(k.n===21&&mod.falcon){
      const bird=studio(k,blank);mod.falcon(bird,[0,-19],{a:j*2.1,fire:1});addFrame('bird'+j,bird,0,-25)
    }
    if(k.n===6||k.n===5){

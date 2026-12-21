@@ -54,6 +54,9 @@ export async function page(k){
  if(k.n===17)append('procession_steed',Object.fromEntries(['idle','march','charge','rear','hurt','death'].map(n=>[n,clips[n]])),mod.charger);
  accessories(atlas,k,mod);
  mod.props?.(atlas,k);   // a repainted kind's own missiles and pieces
+ // ... which may bear the names of the old ones (shot0..2, bird0..2) to take their place: the last of a name stands
+ const last=new Map(atlas.items.map((it,i)=>[it.name,i]));
+ atlas.items=atlas.items.filter((it,i)=>last.get(it.name)===i);
  return {name:k.atlas,atlas,meta:{kinds}};
 }
 export async function bakePack({filter=''}={}){
