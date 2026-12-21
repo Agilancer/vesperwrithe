@@ -77,12 +77,12 @@ const SCRIPT = [
   ['wait', 16], ['appear'],
   ['say', 'V', 'LORD STRAKER. YOU HAVE WALKED A LONG WAY TO STAND AT A MOAT.', { mood: 'calm' }],
   ['say', 'S', 'LORD VELSCOUR. I THOUGHT YOU WOULD BE TALLER. OR HERE.'],
-  ['say', 'V', 'THIS IS A SENDING. I AM IN MY SPIRE, BEHIND TWELVE WALLS. AND THAT BRIDGE RISES AND FALLS AT MY WORD ALONE.', { mood: 'hard' }],
+  ['say', 'V', 'THIS IS A WARNING. I AM IN MY SPIRE, BEHIND TWELVE WALLS. AND THAT BRIDGE RISES AND FALLS AT MY WORD ALONE.', { mood: 'hard' }],
   ['say', 'S', 'THEN SAY THE WORD. I HAVE COME TO KILL YOU, AND I AM ALREADY LATE.'],
   ['say', 'V', 'YOU WILL KILL NOTHING! FOR TWO HUNDRED YEARS NOTHING HAS DIED HERE!', { mood: 'rage', loud: 1, slip: 1 }],
   ['say', 'S', 'YOUR BRIDGE TWITCHED.'],
   ['say', 'V', 'IT DID NOT.', { mood: 'hard' }],
-  ['say', 'S', 'IT DOES IT WHEN YOU SHOUT. IS THE SENDING HEAVY? YOU LOOK STRAINED. AND RATHER SEE-THROUGH.'],
+  ['say', 'S', 'IT DOES IT WHEN YOU SHOUT. IS THE WARNING HEAVY? YOU LOOK STRAINED. AND RATHER SEE-THROUGH.'],
   ['say', 'V', 'I AM NOT STRAINED! I HOLD A CITY OF THE DEAD ON ITS FEET, YOU DITCH-BORN OAF!', { mood: 'rage', loud: 1, slip: 2 }],
   ['say', 'S', 'THERE. IT DID IT AGAIN.'],
   ['say', 'V', '…I AM PERFECTLY CALM.', { mood: 'shut', small: true }],
@@ -93,12 +93,13 @@ const SCRIPT = [
   ['wait', 20], ['end'],
 ];
 const FALL_AT = SCRIPT.findIndex((s) => s[0] === 'fall');
-const BRINK = SEAT + 38;   // where he stops, on the leaf's stone seat, the open moat before him
+const BRINK = SEAT - 22;   // where he stops: on the leaf's stone seat, his toes a hand from the edge, where the leaf's nose will come down
+const BAR = 16;             // the film bars, in the screen's own pixels
 
 // called every tick of ordinary play (src/main.js): the scene begins when he comes to the brink with no lord to fight
 export function gateWatch() {
   if (!B.live) return; tickBridge();
-  const p = G.player, b = G.boss; if (G.save.gate || G.cine || !p || p.dead || !p.onGround || p.x < SEAT - 22) return;
+  const p = G.player, b = G.boss; if (G.save.gate || G.cine || !p || p.dead || !p.onGround || p.x < SEAT - 64) return;
   if (b && !b.dead) return;                                          // the knight on the bank comes first
   if (p.state === 'hurt' || p.state === 'flinch') return;
   G.cine = { i: 0, t: 0, T: 0, bars: 0, head: 0, rays: 0, tear: 0, jaw: 0, mood: 'calm', say: null, rings: [], held: {}, reserve: G.enemies.filter((e) => e !== b), nod: 0, lunge: 0, flare: 0, gone: false };
@@ -224,8 +225,14 @@ export function drawGateSending(ctx, cx, cy) {
 // ---------------------------------------------------------------- the camera
 // he stands a third of the way in from the west; the moat, the sending and the leaf fill the rest
 export function gateCamera() {
-  const mid = (BRINK + LEAF.x + 24) / 2, tx = clamp(mid - G.ww / 2, 0, Math.max(0, G.rw - G.ww)), ty = clamp(F + 34 - G.wh, 0, Math.max(0, G.rh - G.wh));
-  G.cam.x += (tx - G.cam.x) * 0.05; G.cam.y += (ty - G.cam.y) * 0.05; if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx;
+  const C = G.cine, st = SCRIPT[C.i], bw = (C.bars * BAR) / G.view.k, band = G.wh - 2 * bw;   // the bar in world px, and what shows between the two
+  if (st[0] === 'appear' || st[0] === 'cut' || (st[0] === 'say' && st[1] === 'V')) C.look = 'V'; else if (st[0] !== 'wait') C.look = 'S';
+  const mid = (BRINK + LEAF.x + 24) / 2, tx = clamp(mid - G.ww / 2, 0, Math.max(0, G.rw - G.ww)), top = Math.max(0, G.rh - G.wh);
+  const low = clamp(F + 46 + bw - G.wh, 0, top);                                   // the moat's water in the foot of the frame
+  let high = clamp(Math.max(HEAD.y - 6, F + 4 - band) - bw, 0, low);               // as much of the head as fits over his boots
+  if (low - high <= 18) high = low;                                                 // a view that holds both never moves
+  const ty = C.look === 'V' ? high : low;
+  G.cam.x += (tx - G.cam.x) * 0.05; G.cam.y += (ty - G.cam.y) * 0.045; if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx; if (Math.abs(ty - G.cam.y) < 0.5) G.cam.y = ty;
 }
 
 // ---------------------------------------------------------------- over the world: the bars, and what is said
@@ -235,7 +242,7 @@ function slipOf(S, maxW) {
   S.mw = maxW; S.lines = wrap(S.full, maxW, readW); return S.lines;
 }
 export function drawGateScene(ctx) {
-  const C = G.cine; if (!C) return; const v = G.view, safe = G.safe || { l: 0, r: 0, t: 0, b: 0 }, bar = Math.round(C.bars * Math.max(14, Math.round(G.vh * 0.085)));
+  const C = G.cine; if (!C) return; const v = G.view, safe = G.safe || { l: 0, r: 0, t: 0, b: 0 }, bar = Math.round(C.bars * BAR);
   ctx.fillStyle = INK; ctx.fillRect(0, 0, G.vw, bar); ctx.fillRect(0, G.vh - bar, G.vw, bar);
   if (C.bars >= 1 && C.i < FALL_AT - 1) text(ctx, label('menu') + ': SKIP', G.vw - 6 - safe.r, G.vh - bar + ((bar - 7) >> 1), '#4c4f76', { align: 1 });
   const S = C.say; if (!S || !S.n) return;
