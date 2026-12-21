@@ -2,33 +2,38 @@
 // cutting edges. The hands share one haft axis throughout the swing.
 // A passing bell hangs under the axe head on a short chain: it swings on a
 // pendulum driven by the haft's real path through each clip (`toll` below).
-import { plateRig, collapse, fanOf, snapU, FG, HERO, f, add, perp, clamp } from './_plate.mjs';
+import { plateRig, collapse, fanOf, snapU, FG, HERO, f, add, perp, clamp, ribbon } from './_plate.mjs';
+import { forgeHelm, profile } from './_helmforge.mjs';
 import { INK } from '../palette.mjs';
 
 const M = FG.black, S = FG.steel, B = FG.copper, G = FG.brass;
 const V = FG.witch, H = FG.hide, E = FG.ember, L = FG.linen;
-const helm = { at:[11,20], shear:.17, pal:{ k:INK, b:B[3], g:B[5], A:G[6], r:E[5], R:G[6] }, g:[
-  '........ggg............',
-  '......45gAb43..........',
-  '.....564gAb4332........',
-  '....5643ggb33222.......',
-  '...45433ggb322332......',
-  '...35332ggb33345432....',
-  '..23543bggbbgAAgggbb...',
-  '..23bggAbgAggbbbb2222..',
-  '..12bg32kbgkkkkkkkkkk..',
-  '..12bb22kbgrrrRRrrrk...',
-  '..12gb33kbg45565543....',
-  '...2gb44kbg43323332....',
-  '...13g53kbg33k2k2k2....',
-  '...123g32bg33k2k2k2....',
-  '....123g2bg33k2k2k2....',
-  '.....12g3bg23k2k2k2....',
-  '......123bgb3k2k2k21...',
-  '.......12bg443334432...',
-  '........1bggbbbbbbb....',
-  '.........12221.........',
-] };
+// The bell helm: cast like the bell it is named for, a crown loop on top, the shoulder, the waist with its sight, and the
+// lip flaring out to the sound-bow in a gilt band; the bell is split down the front, the oath burning in the split.
+const helm = forgeHelm({ w: 24, rows: 22, at: [11, 21], shear: .17, pal: { k: INK, b: B[3], g: B[5], A: G[6], d: B[2], r: E[5], R: G[6] },
+  edge: profile([[3,8,15],[4,6.5,16.5],[6,5,18],[9,4.5,18.5],[12,4,19],[14,3,20.5],[16,1.5,22],[17,1,22.5],[18,4,18],[20,5.5,16],[21,7,14.5]]),
+  bulge: (y) => y < 7 ? (7 - y) / 4.5 : y > 14 && y < 18 ? -(y - 14) / 4 : y >= 18 ? -.4 : 0,
+  feat(x, y, q) {
+    const cx = x + .5;
+    // the crown loop: a copper arch standing on the crown, open in the middle
+    if (y < 4) { const d = Math.hypot((cx - 11.5) / 1.25, y + .5 - 3.6); if (d < 3.4 && d > 1.4 && y + .5 < 3.8) return cx > 11.5 ? (d > 2.6 ? 'A' : 'g') : (d > 2.6 ? 'g' : 'b'); }
+    if (q.out) return null;
+    // the shoulder band and the sound-bow: gilt bands round the bell
+    if (y === 5) return cx > 12 ? 'g' : 'b';
+    if (y === 15 || y === 16) return y === 15 ? (cx > 13 ? 'A' : 'g') : (cx > 10 ? 'g' : 'b');
+    if (y === 17) return cx > 16 ? 'b' : 'd';
+    // the sight: a dark slot across the waist, the oath burning in it
+    if (y === 8 && cx > 9.5) return 'k';
+    if (y === 9 && cx > 9.5) return cx < 11 ? 'k' : cx < 16 ? 'r' : cx < 18 ? 'R' : 'k';
+    // the split down the front of the bell, from the sight to the sound-bow
+    if (y > 9 && y < 15 && Math.abs(cx - 17.5) < 1) return 'k';
+    if (y > 9 && y < 15 && Math.abs(cx - 19) < .6) return '6';
+    // rivets down the back of the waist
+    if ((y === 11 || y === 12) && (x === 7 || x === 8)) return y === 11 ? '6' : '4';
+    // the bevor's lames under the lip
+    if (y === 19 && cx > 6) return '2';
+    return null;
+  } });
 
 function pen(layer, q, axis = [1,0], cross = [0,1]) {
   const at = (x,y) => add(add(q,axis,x),cross,y);
@@ -70,16 +75,19 @@ function axe(layer, hand, u, p) {
   for (const d of [-1,1]) {
     const face = (c,...pts) => blades.fill(c,...pts.map(([x,y]) => [x,y*d]));
     const lit = v[1]*d < -.12 || (Math.abs(v[1]) <= .12 && v[0]*d < 0);
-    face(M[2],[36,0],[36,8],[32,14],[22,17],[29,21],[39,24],[49,23],[58,19],
-      [64,12],[55,14],[49,11],[45,4],[45,0]);
-    face(S[lit?5:4],[22,17],[31,19],[43,20],[53,18],[64,12],[58,20],[48,24],[38,25],[29,22]);
-    face(S[lit?6:5],[22,17],[32,22],[44,23],[54,20],[64,12],[58,20],[48,24],[38,25],[29,22]);
-    face(S[lit?4:3],[36,5],[43,5],[48,13],[56,16],[44,18],[32,17],[37,12]);
-    face(M[2],[39,7],[45,14],[52,16],[39,16],[34,17]);
-    face(B[4],[36,3],[40,9],[38,14],[32,16],[36,12]);
-    face(B[5],[42,4],[45,5],[47,12],[53,15],[46,13]);
-    face(p.flareEdge ? G[6] : E[5],[42,10],[45,14],[42,17],[40,14]);
-    blades.line(lit ? S[6] : S[4], 38,25*d,48,24*d);
+    // a crescent of bell-metal, its beard swept down along the haft, a bright bevel on its edge, three sound-holes
+    // cut through its body and a copper cheek over the eye
+    face(M[2],[36,0],[36,7],[30,12],[19,15],[25,22],[36,26],[48,26],[58,22],[66,12],[58,13],[51,10],[46,4],[46,0]);
+    face(S[lit?4:3],[33,10],[44,8],[52,12],[60,14],[56,19],[46,22],[34,22],[25,19]);
+    face(S[lit?5:4],[20,15],[26,21],[36,24],[48,24],[58,20],[66,12],[58,22],[48,26],[36,26],[25,22]);
+    face(S[lit?6:5],[25,21],[36,25],[48,25],[57,21],[48,26],[36,26]);
+    face(M[3],[40,13],[50,15],[56,16],[44,19],[33,18]);
+    for (const [hx,hy] of [[36,15],[43,16],[50,16]]) face(M[1],[hx,hy],[hx+2,hy],[hx+2,hy+2],[hx,hy+2]);
+    face(B[3],[36,1],[45,1],[45,8],[40,11],[36,8]);
+    face(B[lit?5:4],[37,1],[44,1],[44,4],[37,6]);
+    face(p.flareEdge ? G[6] : E[5],[39,6],[42,6],[42,8],[39,8]);
+    blades.line(G[lit?6:4], 36,1*d,45,1*d);
+    blades.line(lit ? S[6] : S[4], 30,23*d,44,25*d);
   }
   fill(S[4],[42,-4],[60,0],[42,4]);
   fill(M[3],[43,0],[58,0],[43,4]);
@@ -98,52 +106,49 @@ function axe(layer, hand, u, p) {
   }
 }
 
-function horns({ fill,line }) {
-  for (const d of [1,-1]) {
-    const x = d > 0 ? 9 : 0;
-    fill(B[2],[x,4],[x+d*11,-6],[x+d*16,-21],[x+d*8,-12],[x-d*2,-4]);
-    fill(B[4],[x,-1],[x+d*10,-8],[x+d*15,-20],[x+d*6,-10],[x-d*3,-4]);
-    fill(G[6],[x+d*10,-11],[x+d*16,-21],[x+d*12,-11]);
-    line(G[5],x+d*5,-9,x+d*9,-5);
-  }
+// A ram's horns of copper from the bell's shoulder: swept back, curled down round the side of the helm and out again,
+// ringed along their length, lit on their outer turn. o: where the curl centres; d: 1 the near horn, -1 the far one.
+function horns(layer, o, d = 1, dim = 0) {
+  const pts = [], ws = [];
+  for (let i = 0; i <= 10; i++) { const t = i / 10, a = (-.6 + t * 1.8) * Math.PI, r = 12 - t * 7; pts.push([o[0] - Math.cos(a) * r * d, o[1] + Math.sin(a) * r - 2]); ws.push(6.2 - t * 4.2); }
+  const tone = (v) => B[Math.max(1, (v > .45 ? 5 : v > -.1 ? 4 : v > -.6 ? 3 : 2) - dim)];
+  ribbon(layer, pts, ws, tone, { flat: true });
+  for (let i = 1; i < 9; i += 2) { const q = pts[i], n = pts[i + 1]; layer.line(Math.round(q[0]), Math.round(q[1]), Math.round(n[0]), Math.round(n[1]), B[Math.max(1, 2 - dim)]); }
 }
 
-export const rig = plateRig({selout:"ramp",hardSmear:true,
+export const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
   k:1.46, wide:1.75, chest:1.25, armW:1.32, pauldron:1.34, shN:-3.4, shF:3.6,
   neck:2, helm, trim:B, pauldronTrim:B, M:S, mail:M, wlen:61, weapon:axe,
   stand:{ hip:[0,42], lean:6, fn:[12,0,0], ff:[-12,0,0], anT:[9,45], w:122, both:14 },
   springs:{ sway:['neck',.055,.25,.34,.27] },
   back(layer,{ T,g,p }) {
     if (p.fallen) return;
+    // a long cloak of violet, dagged at the hem in leaf-shaped tongues, a copper edge down its lead
     const { fill,line } = pen(layer,T(g.neck));
-    const x = -36 + clamp(p.sway || 0,-5,5) - (p.bill || 0), y = -g.neck[1]-4;
-    fill(V[1],[-8,-1],[-18,12],[x-4,y-5],[x+5,y-10],[x+6,y],[x+19,y-9],[-1,y-5],[6,7]);
-    fill(V[3],[-12,3],[-19,19],[x-3,y-7],[x+5,y-13],[-7,17]);
-    fill(V[4],[-15,10],[-17,25],[x+1,y-14],[-18,28]);
-    fill(V[4],[-7,6],[x+6,y-2],[x+15,y-12],[-2,12]);
-    line(B[5],x+7,y-5,x+15,y-14);
-    line(V[5],-11,12,x+9,y-18);
+    const x = -28 + clamp(p.sway || 0,-5,5) - (p.bill || 0), y = -g.neck[1]-10;
+    fill(V[1],[-7,-2],[-16,9],[x-6,y],[x+18,y+2],[4,8]);
+    fill(V[2],[-10,4],[x-2,y-1],[x+8,y+1],[-4,14]);
+    fill(V[3],[-5,3],[x+10,y],[x+15,y+1],[0,10]);
+    for (let i = 0; i < 5; i++) { const hx = x - 6 + i * 5; fill(i % 2 ? V[2] : V[1],[hx,y],[hx+5,y],[hx+2.5,y+5]); line(B[i % 2 ? 4 : 3],hx,y,hx+2.5,y+5); }
+    line(V[5],-4,3,x+12,y-1);
+    line(B[5],5,8,x+18,y+2);
   },
   skirt(layer,{ T,g,p }) {
     if (p.fallen) return;
+    // the tabard: violet, a copper bell embroidered on it, copper edged, split to the knee
     const { fill,line } = pen(layer,T(g.hip));
-    const x = -2 + Math.round(p.sway || 0);
-    fill(V[2],[-11,-2],[9,0],[x+9,23],[x,31],[x-9,24]);
-    fill(V[4],[-8,0],[1,0],[x,28],[x-6,22]);
-    line(B[5],x-8,22,x,29);
-    line(B[4],x,29,x+8,22);
-    fill(G[5],[x,8],[x+3,15],[x,21],[x-3,15]);
-    line(V[2],x,12,x,18);
+    const x = Math.round(p.sway || 0);
+    fill(V[2],[-10,-2],[9,0],[x+9,25],[x+1,25],[x,21],[x-1,25],[x-9,25]);
+    fill(V[1],[-10,-2],[-7,-1],[x-6,25],[x-9,25]);
+    fill(V[4],[2,0],[9,0],[x+9,25],[x+5,25]);
+    line(B[4],x-9,25,x-1,25); line(B[5],x+1,25,x+9,25); line(B[5],9,0,x+9,25);
+    fill(B[3],[x-3,7],[x+3,7],[x+5,15],[x-5,15]); fill(B[5],[x,7],[x+3,7],[x+5,15],[x+1,15]);
+    line(G[6],x+1,8,x+3,13); line(B[2],x-5,16,x+5,16); fill(E[5],[x,16],[x+1,16],[x+1,18],[x,18]);
   },
   crest(layer,{ head }) {
-    horns(pen(layer,[head.x+6,head.y+9]));
+    horns(layer,[head.x+3,head.y+11],1);
   },
-  looseCrest(layer,{ at,hh,key }) {
-    const center = [at[0]+hh.at[0],at[1]+hh.at[1]-11];
-    // The horns rotate with the tumbling helm. The lower one skims the floor.
-    const u = key === 'side' ? [0,-1] : key === 'air' ? [.89,-.45] : [.8,-.6];
-    horns(pen(layer,add(center,u,-5),u,perp(u)));
-  },
+  looseCrest(layer,{ at,hh,key }) { horns(layer,[at[0]+hh.at[0]-5,at[1]+hh.at[1]-(key === 'side' ? 6 : 10)],1); },
   front(layer,{ T,g,p,head }) {
     if (p.fallen) {
       // The cloak comes down over the empty harness and pools behind it.
@@ -161,22 +166,12 @@ export const rig = plateRig({selout:"ramp",hardSmear:true,
       line(B[4],...W(sag,-2,2),...W(hem,1,-1));
       return;
     }
-    // Fur mantle, hooked copper lames and iron boss on the near shoulder.
+    // a passing bell of copper hung on the near pauldron, the order's badge
     const { fill,line } = pen(layer,T(g.shN));
-    for (let i=0; i<3; i++) {
-      const y=i*4;
-      fill(M[2],[-16,y-6],[-9,y-6],[5,y],[-4,y+4],[-14,y+1]);
-      line(B[4],-16,y-6,-6,y+2);
-      line(B[5],-6,y+2,3,y);
-    }
-    fill(H[2],[-21,-4],[-10,-12],[2,-10],[9,-3],[3,-4],[-3,-1],[-8,-5],[-16,-1],[-14,-5]);
-    fill(H[4],[-20,-5],[-10,-12],[0,-10],[-4,-7],[-9,-8],[-14,-4],[-13,-7]);
-    line(L[3],-17,-7,-10,-12);
-    line(L[2],-9,-12,-2,-11);
-    fill(B[3],[-9,1],[-4,-6],[2,1],[-4,8]);
-    line(G[6],-9,1,-4,-6);
-    line(G[5],-4,-6,1,0);
-    line(E[5],-4,-2,-4,3);
+    fill(M[1],[-3,-3],[3,-3],[5,5],[-5,5]);
+    fill(B[3],[-2,-2],[2,-2],[4,4],[-4,4]);
+    fill(B[5],[0,-2],[2,-2],[4,4],[1,4]);
+    line(G[6],1,-1,2,2); line(B[2],-4,5,4,5); line(E[5],0,5,0,6);
     if (p.both) {
       // Catch a thin rim of light on the fingers wrapped around the grip.
       for (const arm of [g.armF,g.armN]) {
@@ -186,10 +181,11 @@ export const rig = plateRig({selout:"ramp",hardSmear:true,
       }
     }
     if (head) {
-      const h = pen(layer,[head.x+4,head.y+9]);
-      h.fill(B[4],[-4,-4],[3,-4],[4,2],[0,5],[-4,1]);
-      h.line(G[6],-4,-4,2,-4);
-      h.line(M[2],-2,-2,1,1);
+      // the boss the near horn grows from
+      const h = pen(layer,[head.x+5,head.y+8]);
+      h.fill(M[1],[-3,-3],[3,-3],[3,3],[-3,3]);
+      h.fill(B[4],[-2,-2],[2,-2],[2,2],[-2,2]);
+      h.line(G[6],-1,-2,2,-2); h.line(B[2],-2,2,2,2);
     }
   }
 });

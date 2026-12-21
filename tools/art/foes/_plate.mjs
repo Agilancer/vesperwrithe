@@ -203,15 +203,22 @@ export function plateRig(cfg) {
     const hip = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), fr = frontOf(lg.root, lg.knee, lg.ankle, [1, 0]);
     // cuisse: full under the faulds, narrowing to the knee; its glint a short run stopping short of the poleyn
     piece(L, hip, kn, fr, (t) => [lerp(3.1, 2.4, t) * wd, (-lerp(3.5, 2.5, t) - Math.sin(t * Math.PI) * 0.5) * wd], { far, a0: -1.5, glint: (a, l) => a > l - 8 * k && a < l - 3.5,
-      extra: (a, b, t, dl, dd, l) => (a > l - 2.4 && a < l - 1.4 ? (dl < 1 ? 3 : 1) : null) });
+      extra: (a, b, t, dl, dd, l) => {
+        if (a > l - 2.4 && a < l - 1.4) return dl < 1 ? 3 : 1;
+        // cfg.fine: the cuisse in two lames over the thigh, each closing under the one above, its roll lit
+        if (cfg.fine) for (const f of [0.34, 0.62]) { const y = f * l; if (a > y && a < y + 1) return dl < 1 ? 3 : 1; if (a >= y + 1 && a < y + 2 && dl < 2.6) return dl < 1 ? RIM : 5; }
+        return null;
+      } });
     // greave: a straight shin, the calf swelling behind it, a narrow ankle; a joint line under the knee and at the ankle
     piece(L, kn, an, fr, (t) => [lerp(2.7, 1.9, t) * wd, -(lerp(2.5, 1.9, t) + Math.sin(clamp(t / 0.78) * Math.PI) * 1.6) * wd], { far, a1: 0.9, glint: (a, l) => a > 2.6 && a < l - 3,
       extra: (a, b, t, dl, dd, l) => (a < 1.2 ? (dl < 1.5 ? 3 : 1) : a > l - 0.4 ? 1 : null) });
     // poleyn: an almond cop over the knee with its own glint, a ribbed fan on its outer side
     {
       const ut = unit(hip, kn), us = unit(kn, an), ax = unit([0, 0], add(ut, us)), n0 = perp(ax), n = dot2(n0, fr) >= 0 ? n0 : neg(n0), lf = dot2(n, L2) > -0.2 ? 1 : -1;
-      local(L, add(kn, n, -1.6 * wd), ax, n, 6, (a, b) => {
-        const r = Math.hypot(a * 0.95, b * 1.2) / wd; if (r > 3 || b > 1) return 0;
+      const wr = cfg.fine ? 4.2 : 3;   // (cfg.fine: a broader fan, the wing of a knight's poleyn)
+      local(L, add(kn, n, -1.6 * wd), ax, n, 7, (a, b) => {
+        const r = Math.hypot(a * 0.95, b * 1.2) / wd; if (r > wr || b > 1) return 0;
+        if (cfg.fine && r > wr - 0.9) return st(r > wr - 0.45 ? 1 : 4, far);
         const ang = Math.atan2(a, -b), rib = r > 1.2 && Math.abs(((ang + 3.2) % 0.95) - 0.47) < 0.16;
         return st(rib ? 1 : a < -0.4 ? 3 : 2, far);
       });
@@ -243,6 +250,14 @@ export function plateRig(cfg) {
       if (cfg.torso) { const c = cfg.torso({ u, v, df, db, s, bl, x, y, p }); if (c !== undefined) return c; }
       // the sword belt, slung low and slanting to the front, its gilt buckle
       if (u > bl - 0.8 && u < bl + 0.9) { if (v > 1.4 && v < 3.4) return GD[u > bl ? 4 : 2]; return LE[db < 1 ? 1 : u > bl + 0.2 ? 3 : 2]; }
+      if (cfg.fine && cfg.trim) {
+        const TR = cfg.trim;
+        // a roped edge round the neck of the breastplate, twisted in two tones
+        if (u > 15.3 && u < 16.4) return TR[((x + 2 * y) & 3) < 2 ? 5 : 3];
+        // the faulds' gilt hem, and a rivet at the front of each lame
+        if (u < 0.9) return TR[df < 3 ? 4 : db < 1.5 ? 2 : 3];
+        if (u < 5.2 && df > 1.4 && df < 3.4) { const fl = ((5.2 - u) / 2.6) % 1; if (fl > 0.42 && fl < 0.78) return S[Math.min(top, RIM + 1)]; }
+      }
       // faulds: two lames, each shadowed under the one above and lit along its roll
       if (u < 5.2) { const fl = ((5.2 - u) / 2.6) % 1; if (fl < 0.34) return S[db < 1 ? 0 : 1]; if (fl > 0.7 && df < 5) return S[df < 1 ? 2 : 3]; return S[db < 1 ? 1 : 2]; }
       // gorget, in the shadow of the helm
@@ -273,10 +288,17 @@ export function plateRig(cfg) {
     const wr = add(hd, uf, -1.6);
     tube(el, wr, 4.4 * wd * aw, 3.8 * wd * aw, (aa, dl, dd, l) => (aa > l - 0.6 ? 0 : dl < 1 ? 5 : dl < 2 ? 4 : dd < 1 ? 1 : 2));
     // the gauntlet's cuff, flared over the wrist, and its dark lip
+    if (cfg.fine) {   // a long flared cuff, its lip turned and gilt
+      const n = perp(uf), lf = Math.sign(dot2(n, L2) || 1), TR = cfg.trim || S;
+      local(L, add(wr, uf, -0.6), uf, n, 6, (aa, b) => { if (aa < -2.2 || aa > 1.2 || Math.abs(b) > (2.5 + (aa + 2.2) * 0.42) * wd) return 0; if (aa < -1.4) return st(far ? 1 : 0); if (aa > 0.3) return far ? TR[2] : TR[b * lf > 0 ? 5 : 3]; return st(b * lf > 0.6 ? 5 : b * lf > -0.8 ? 4 : 2, far); });
+    } else
     { const n = perp(uf), lf = Math.sign(dot2(n, L2) || 1); local(L, wr, uf, n, 4, (aa, b) => { if (aa < -1.1 || aa > 0.9 || Math.abs(b) > (2.4 + aa * 0.5) * wd) return 0; if (aa < -0.3) return st(far ? 1 : 0); return st(b * lf > 0.6 ? 5 : b * lf > -0.8 ? 4 : 2, far); }); }
     // couter: a round cop on the point of the elbow and a one-pixel fan toward the crook
     { const ua = unit(sh, el), kk = sub(uf, ua), out = len(kk) > 0.25 ? unit([0, 0], neg(kk)) : perp(ua), c = add(el, out, 0.6);
       if (len(kk) > 0.25) on(L, add(el, unit([0, 0], kk), 1.8), st(3, far));
+      // cfg.fine: a shell-shaped wing on the outside of the couter, ribbed like the poleyn's
+      if (cfg.fine) { const o2 = len(kk) > 0.25 ? unit([0, 0], neg(kk)) : perp(ua), w0 = add(el, o2, 1.2 * wd), ax2 = perp(o2);
+        local(L, w0, o2, ax2, 6, (aa, b) => { const r = Math.hypot(aa * 1.1, b) / wd; if (r > 3.2 || aa < -0.6) return 0; if (r > 2.7) return st(1, far); const ang = Math.atan2(b, aa); return st(Math.abs(((ang + 3.2) % 0.8) - 0.4) < 0.13 ? 2 : (b * Math.sign(dot2(ax2, L2) || 1) > 0 ? 5 : 3), far); }); }
       const r = 1.5 * wd; local(L, c, [1, 0], [0, 1], 4, (aa, b) => { if (Math.abs(aa) > r || Math.abs(b) > r || (Math.abs(aa) > r - 0.5 && Math.abs(b) > r - 0.5)) return 0; const v = aa * 0.6 - b * 0.8; return st(v > 0.5 ? 6 : v > -0.3 ? 4 : 2, far); }); }
     if (o.hand !== 'none') stampHand(L, hd, uf, o.hand, far);
   }
@@ -286,6 +308,7 @@ export function plateRig(cfg) {
   function drawPauldron(L, T, a, g, far, pz = 1) {
     const z = (cfg.pauldron || 1) * wd * pz * (far ? cfg.farPauldron ?? 1 : 1), sh = T(a.sh), ua = unit(a.sh, a.el), ax = unit([0, 0], add(ua, [-g.u2[0] * 0.9, -g.u2[1] * 0.9])), n0 = perp(ax), n = dot2(n0, L2) >= 0 ? n0 : neg(n0);
     const c = add(sh, ax, -0.6), tr = cfg.pauldronTrim;
+    if (cfg.fine) return finePauldron(L, c, ax, n, z, far, tr);
     local(L, c, ax, n, 9 * z + 2, (A0, B0, X, Y) => {
       const aa = A0 / z, b = B0 / z;
       const dome = (aa / 4.2) ** 2 + (b / 5) ** 2 <= 1 && aa < 1.8;
@@ -304,6 +327,51 @@ export function plateRig(cfg) {
       if (aa > 5.6 - 1 / z) return tr ? tr[far ? 2 : s > 0.2 ? 4 : 3] : st(1, far);
       return st(s > 0.6 ? 4 : s > -0.2 ? 3 : 2, far);
     });
+  }
+
+  // cfg.fine's pauldron: the dome with a gilt rim, an upright haute-piece standing off its crown to guard the neck, and
+  // three lames under it, each closing under the one above with its roll lit and a rivet at the front
+  function finePauldron(L, c, ax, n, z, far, tr) {
+    const TR = tr || S, lt = (X, Y) => ((X + 0.5 - c[0]) * L2[0] + (Y + 0.5 - c[1]) * L2[1]) / (4.6 * z);
+    const LAMES = [[1.0, 3.0, 4.8], [2.8, 4.8, 4.3], [4.6, 6.6, 3.7]];
+    local(L, c, ax, n, 9 * z + 4, (A0, B0, X, Y) => {
+      const aa = A0 / z, b = B0 / z, e = (aa / 4.2) ** 2 + (b / 5) ** 2, s = b / 5, up = lt(X, Y);
+      // the haute-piece: an arched flange above the dome's crown
+      const de = -4.2 * Math.sqrt(Math.max(0, 1 - (b / 5) ** 2));
+      if (Math.abs(b) < 3.4 && aa < de + 0.4 && aa > -5.9 + 1.3 * (b / 3.4) ** 2) {
+        if (aa < -5.3 + 1.3 * (b / 3.4) ** 2) return far ? TR[2] : TR[s > -0.1 ? 5 : 3];
+        if (aa > de - 0.3) return st(1, far);
+        return st(s > 0.25 ? 5 : s > -0.3 ? 4 : 2, far);
+      }
+      if (e <= 1 && aa < 1.4) {
+        if (e > 0.8) return far ? TR[2] : TR[up > 0.2 ? 5 : up > -0.4 ? 4 : 2];   // the gilt rim
+        if (!far && up > 0.6) return S[Math.min(top, RIM + 1)];
+        if (!far && up > 0.34) return S[RIM];
+        const v = s * 0.8 - aa / 4.2 * 0.5; return st(v > 0.35 ? (far ? 4 : 3) : v > -0.45 ? 3 : 2, far);
+      }
+      for (let i = LAMES.length - 1; i >= 0; i--) {
+        const [a0, a1, hw] = LAMES[i];
+        if (aa < a0 || aa >= a1 || Math.abs(b) > hw - (aa - a0) * 0.18) continue;
+        if (aa < a0 + 0.55) return st(1, far);                                         // the shadow under the lame above
+        if (i === LAMES.length - 1 && aa > a1 - 0.7) return far ? TR[2] : TR[s > 0.2 ? 4 : 3];   // the gilt hem
+        if (aa > a1 - 0.7 && s > -0.1) return st(far ? 3 : 5, far);                   // its roll, lit
+        const rv = Math.abs(A0 - (a0 + 1.1) * z) < 1 && Math.abs(B0 - 2.6 * z) < 1;      // a rivet toward the light
+        if (rv && !far) return S[top];
+        return st(s > 0.55 ? 4 : s > -0.25 ? 3 : 2, far);
+      }
+      return 0;
+    });
+  }
+  // cfg.fine's tassets: a plate hung from the faulds over each thigh, two lames and a gilt hem, a rivet at its head
+  function drawTasset(L, T, lg, far) {
+    const r = T(lg.root), kn = T(lg.knee), e = [lerp(r[0], kn[0], 0.56), lerp(r[1], kn[1], 0.56)], fr = frontOf(lg.root, lg.knee, lg.ankle, [1, 0]), TR = cfg.trim || S;
+    piece(L, add(r, unit(r, kn), -2.5), e, fr, (t) => [lerp(3.9, 4.6, t) * wd, -lerp(4.2, 4.9, t) * wd], { far, a1: 0.6,
+      extra: (a, b, t, dl, dd, l) => {
+        if (a > l - 1.2) return far ? TR[2] : TR[dl < 2.5 ? 5 : dd < 1 ? 2 : 4];
+        for (const f of [0.36, 0.68]) { const y = f * l; if (a > y && a < y + 1) return dl < 1 ? 3 : 1; if (a >= y + 1 && a < y + 2 && dl < 2.6) return dl < 1 ? RIM : 5; }
+        if (!far && a > 0.8 && a < 2.6 && dl > 1.4 && dl < 3.2) return top;
+        return null;
+      } });
   }
 
   // ---- the helm, at the angles it is seen (its rows slid along), and knocked loose (in the air, and lying face up)
@@ -337,6 +405,7 @@ export function plateRig(cfg) {
     F.part((L) => skin ? skin.arm(L,g.armF,true) : ARM(L, T, g.armF, g, true, { hand: p.hf, p }), { sep: S[0] });
     F.part((L) => skin ? skin.leg(L,g.legF,true) : LEG(L, T, g, g.legF, true, p), { sep: S[0] });
     F.part((L) => skin ? skin.leg(L,g.legN,false) : LEG(L, T, g, g.legN, false, p), { sep: S[1] });
+    if (cfg.fine && cfg.tassets !== false && !skin) { F.part((L) => drawTasset(L, T, g.legF, true), { sep: S[0] }); F.part((L) => drawTasset(L, T, g.legN, false), { sep: S[1] }); }
     hook('skirt', cfg.skirtSep);
     if (!skin && cfg.pauldron !== 0) F.part((L) => drawPauldron(L, T, g.armF, g, true), { sep: S[0] });
     F.part((L) => skin ? skin.chest(L) : drawTorso(L, T, g, p), { sep: S[1] });

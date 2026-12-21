@@ -1,47 +1,59 @@
 // Pestwarden. The haft defines the second grip and the hooked edge's path.
 import { Atlas } from '../px.mjs';
-import { INK, FOES_BEASTS, ZOMBIE } from '../palette.mjs';
+import { INK, FOES_BEASTS, FOES_DEAD, ENV, PHOBOS } from '../palette.mjs';
+import { forgeHelm, profile } from './_helmforge.mjs';
 import { bakeFamily, keepTones, frames } from './_garrison.mjs';
 import { plateRig, collapse, FG, HERO, f, add, sub, len, lerp, bayer, unit, perp, clamp, arcOf } from './_plate.mjs';
 
-const G=FG.burnish, S=FG.steel, A=FOES_BEASTS.acid, W=FG.wine;
-const M=[FG.black[0],FG.black[1],...ZOMBIE.flesh.slice(1),HERO.coat[5]];
-// Ridged sallet with a swept neck guard, narrow sight and a separate pointed bevor.
-// Keep the whole helm on one grid so the tail follows it when knocked loose.
-const helm={ at:[15,29], shear:.13, pal:{
-  k:INK, b:G[2],g:G[4],G:G[5],a:G[6],e:A[5],E:A[6],c:A[3],
-  s:S[3],t:S[4],u:S[5],v:S[6]
-},g:[
-  '.............a.................',
-  '............aGg................',
-  '...........uGGg3...............',
-  '..........uvGgg43..............',
-  '.........utuGgg543.............',
-  '.......suttsGgb5433............',
-  '......suts33Ggb344332..........',
-  '.....stss233Ggb23344332........',
-  '....stss23s4Ggg3333444332......',
-  '...ss332suuvGGGggg444555432....',
-  '..ss32sugGGaaGGGGGGGGGGGgggg...',
-  '.s322sggbkkkGgbbbbbbbbbbbbbbb..',
-  's322gb32kkkgGgbkkkkkkkkkkkkk...',
-  '223b3321kkkGggbkcceeeEEEeek....',
-  '12233221kkgGgbkkkccceeeek......',
-  '..11221ssgGgb22sstuuvvuuutts...',
-  '....11stgGgb23sttuuttss332.....',
-  '.....sugGgb23stttss33s32.......',
-  '......gGgb23sstss32s32s........',
-  '.......gb223sss32s322s.........',
-  '........1223332ss22ss..........',
-  '.........123323322ss...........',
-  '..........1223322ss............',
-  '...........12g32ss.............',
-  '............1Gg3s..............',
-  '.............1Gg3..............',
-  '..............1g3..............',
-  '...............12..............',
-  '................1..............',
-]};
+const S=FG.steel, A=FOES_BEASTS.acid, B=ENV.bronze, G=B, K=FOES_DEAD.sack, L8=PHOBOS.leather, R=HERO.rust;
+// The plate is plague-bronze gone to olive under the rot; its trim dark bronze; the cowl and cape burlap; the coat oilskin.
+const M=[FG.black[0],FG.black[1],...PHOBOS.plague.slice(1)];
+const W=K;
+// The beaked hounskull under a burlap cowl. A domed skull with a long snout visor that hooks down to a bronze-capped
+// point, pierced for breath along its side; one round lens of acid glass in a bronze ring for a sight. The cowl comes
+// down over the crown and the back of the helm to a ragged hem, its rim turned back about the face, its peak pulled
+// back off the crown. Grid digits are the plate; the cowl and bronze take their own letters.
+const hoodE = profile([[0,1,3.5],[1,1.2,7.5],[2,1.4,10.5],[4,1,13.5],[7,.5,15],[10,.5,15.5],[13,.5,15],[17,1,13.5],[20,2,11],[23,3.5,8]]);
+const RAG = [0,2,3,1,0,2,3,2,0,1];
+const helm = forgeHelm({ w: 34, rows: 26, at: [11, 25], shear: .13,
+  pal: { k: INK, b: B[2], g: B[4], G: B[6], A: B[5], e: A[5], E: A[6], c: A[3], w: K[0], x: K[1], y: K[2], z: K[3], Z: K[4], Y: K[5] },
+  edge: profile([[3,7,15],[5,4,17.5],[8,3,19.5],[11,3,21],[12,3,22.5],[13,3,24.5],[14,3.5,26.5],[15,3.5,28.2],[16,4,29.6],[17,4,30.8],[18,4.5,31.8],[19,5,32.6],[20,5.5,33.2],[21,7,22],[22,8.5,18],[24,9.5,15],[25,10,13]]),
+  bulge: (y) => y < 8 ? (8 - y) / 6 : y > 12 && y < 18 ? .35 : y >= 19 ? -.55 : 0,
+  feat(x, y, q) {
+    const cx = x + .5, cy = y + .5, he = hoodE(y);
+    // the bronze cap of the beak hooks down past its underside
+    if (q.out && y === 21 && (x === 31 || x === 32)) return x === 32 ? 'b' : 'g';
+    // the cowl: inside its outline (cut to a ragged hem at the back), shaded as cloth on a round head
+    if (he && cx > he[0] && cx < he[1] && y < 21 + RAG[x % RAG.length]) {
+      const nx = (cx - 8) / 8, ny = (cy - 11) / 12, lit = nx * .62 - ny * .55 + .1;
+      if (cx > he[1] - 1.2) return y < 4 ? 'Z' : 'Y';                            // the rim turned back about the face
+      if (cx > he[1] - 2.2) return 'x';                                           // the rim's underside
+      if (Math.abs(cx - (5.5 + y * .22)) < .6 && y > 6) return 'w';               // a fold down the back of the cowl
+      if (Math.abs(cx - (10.5 + y * .1)) < .6 && y > 9 && y < 19) return 'x';     // and one over the ear
+      return lit > .45 ? 'Z' : lit > .12 ? 'z' : lit > -.25 ? 'y' : 'x';
+    }
+    if (q.out) return null;
+    // the cowl's shadow on the steel just ahead of its rim
+    if (he && cx >= he[1] && cx < he[1] + 1.2 && y > 2 && y < 18) return '2';
+    // the sight: a round lens of acid glass in a bronze ring
+    const dl = Math.hypot(cx - 18.5, cy - 10);
+    if (dl < 1.25) return cx > 18.6 && cy < 10 ? 'E' : 'e';
+    if (dl < 2.05) return cx < 18 && cy > 10 ? 'c' : 'e';
+    if (dl < 3.05) return cx + cy > 28.6 ? 'b' : cx > 18 ? 'A' : 'g';
+    // the snout: a bronze band where it meets the face, two rows of breaths along its side, a bronze cap on the hook
+    if (cx > 20 && cx < 21.6 && y > 10 && y < 21) return y < 13 ? 'A' : 'g';
+    if (q.out) return null;
+    // two breaths at the root of the snout, and the beak's ridge catching the light all down its back
+    if ((x === 23 && y === 16) || (x === 25 && y === 17)) return 'k';
+    if ((x === 23 && y === 17) || (x === 25 && y === 18)) return '4';
+    if (cx > 21.6 && cx < 30 && cx > q.f - 1.1 && cy < 20) return cx > 27 ? '5' : '6';
+    if (cx > 30) return y < 19 ? 'G' : y < 20 ? 'A' : 'b';
+    // the seam under the snout where the visor shuts on the bevor
+    if (y === 20 && cx > 12 && cx < 25) return '1';
+    // rivets at the pivot of the visor
+    if (x === 13 && (y === 13 || y === 14)) return y === 13 ? 'A' : 'b';
+    return null;
+  } });
 const sab = {
   flat:{ at:[5,3], g:['..23455432.......','..234455543......','.12233455443.....','.1233234556542...','12333223445655543','01111122233344432'] },
   tip:{ at:[5,3], g:['..245543........','..2345543.......','..12345554......','...123345564....','....123344565...','......123344555.','........12333443','..........112222'] },
@@ -79,36 +91,64 @@ function sweep(L,q,sw) {
     if(c)L.px(x,y,c);
   }
 }
+// The war-scythe: a haft of blackened ash bound in iron and burlap, a socket of bronze with an acid lens set in it, and a
+// long crescent of pitted steel, rust in its pits, saw-toothed along the inner edge so it drags back through what it
+// hooks, pierced three times along its belly where the rot weeps out.
+const IN=[[66,6],[70,12],[72,22],[71,34],[67,47],[60,58],[48,68],[30,78]];
+const OUT=[[30,78],[56,71],[74,60],[86,46],[93,32],[96,18],[94,6],[88,-5],[79,-7]];
 function scythe(L,q,u,p) {
   const depth=p.lying ? p.roll ?? .08 : 1;
   if(p.sweep&&!p.lying)sweep(L,q,p.sweep);
-  const {fill,line}=pen(L,q,u,perp(u));
-  fill(G[1],[-56,0],[-45,-3],[84,-3],[84,3],[-45,3]);
-  line(G[4],-45,-2,81,-2);
-  line(G[3],-45,0,80,0);
-  for(let i=-37;i<62;i+=5) line(G[2],i,-2,i+3,2);
-  for(const x of [-45,-13,35,59,68]){
-    fill(G[4],[x-2,-4],[x+2,-4],[x+3,3],[x-2,4]);
-    line(G[6],x-1,-3,x+1,-3);
-    line(G[2],x+2,-1,x+2,3);
+  const {fill,line,at}=pen(L,q,u,perp(u));
+  // the haft: ash gone black, a lit grain down one side, iron bands at the grips and below the socket
+  fill(L8[1],[-56,0],[-45,-3],[84,-3],[84,3],[-45,3]);
+  line(L8[3],-45,-2,70,-2);
+  line(L8[2],-45,0,70,0);
+  for(let i=-40;i<60;i+=9) line(L8[0],i,1,i+4,1);
+  for(const x of [-45,-14,34,64]){
+    fill(S[2],[x-2,-4],[x+2,-4],[x+2,4],[x-2,4]);
+    line(S[5],x-1,-3,x+1,-3);
+    line(S[1],x+1,-1,x+1,3);
   }
-  fill(S[4],[-60,0],[-46,-5],[-42,0],[-46,5]);
-  line(S[6],-60,0,-46,-4);
+  // a strip of burlap wound under the socket, its tail loose
+  for(let i=0;i<4;i++){ const x=42+i*4; fill(i%2?K[2]:K[3],[x,-4],[x+3,-4],[x+5,4],[x+2,4]); line(K[4],x,-3,x+2,-3); }
+  // the ferrule: a three-flanged iron spike
+  fill(S[2],[-61,0],[-47,-5],[-43,0],[-47,5]);
+  fill(S[4],[-61,0],[-47,-4],[-44,0]);
+  line(S[6],-60,0,-48,-3);
+  line(S[1],-47,4,-44,1);
   const blade=pen(L,q,u,perp(u).map(k=>k*depth));
   const face=blade.fill, edge=blade.line;
-  face(M[1],[73,-5],[78,-17],[80,-10],[90,-5],[95,15],[92,31],[89,33],[90,36],[81,51],[66,64],[48,74],[30,78],[51,64],[63,50],[71,31],[72,17],[67,9]);
-  face(S[3],[79,-7],[88,-4],[93,15],[90,29],[86,32],[88,35],[78,50],[62,63],[30,78],[56,59],[72,37],[76,18]);
-  face(M[3],[83,1],[90,15],[88,26],[81,36],[83,28],[78,31],[81,17],[76,9]);
-  face(S[5],[68,8],[76,13],[79,27],[76,34],[74,33],[73,41],[61,58],[46,70],[30,78],[51,63],[63,48],[70,30],[72,17]);
-  face(A[3],[76,14],[76,28],[68,44],[74,26]);
-  for (const [x,y,a,b] of [[68,9,72,17],[72,17,70,30],[70,30,63,48],[63,48,51,63],[51,63,30,78]]) edge(p.flare?A[6]:S[6],x,y,a,b);
-  edge(S[5],89,-4,94,15);
-  edge(S[4],94,15,91,29);
-  for(const [x,y] of [[85,19],[87,11],[78,40],[72,47]]){
-    edge(INK,x,y,x-2,y+2);edge(A[4],x,y+2,x-1,y+3);
+  // the crescent: a dark body, the flat a step lighter, a broad bevel along the inner edge, the edge itself bright
+  face(S[1],...OUT,[76,-16],[72,-4],...IN.slice(0,-1));
+  face(S[3],[80,-4],[88,-2],[93,8],[94,19],[91,32],[84,45],[72,58],[54,68],[34,76],[50,66],[62,55],[69,42],[72,28],[71,16]);
+  face(S[2],[86,0],[91,10],[92,20],[89,32],[83,43],[88,31],[89,18]);
+  face(S[4],[70,12],[74,14],[76,26],[74,38],[69,50],[60,60],[46,70],[34,76],[48,68],[60,58],[67,47],[71,34],[72,22]);
+  for(let i=0;i<IN.length-1;i++) edge(p.flare?A[6]:S[6],...IN[i],...IN[i+1]);
+  for(let i=1;i<OUT.length-1;i++) edge(i<4?S[4]:S[2],...OUT[i],...OUT[i+1]);
+  edge(S[5],79,-7,76,-15);
+  // saw teeth raked back toward the haft along the middle of the inner edge
+  for(let i=2;i<6;i++){
+    const [a0,b0]=IN[i],[a1,b1]=IN[i+1],du=a1-a0,dv=b1-b0,l=Math.hypot(du,dv),tu=du/l,tv=dv/l,nu=-dv/l,nv=du/l;
+    const mu=a0+du*.5,mv=b0+dv*.5;
+    face(S[4],[mu-tu*3,mv-tv*3],[mu+tu*3,mv+tv*3],[mu+nu*4.6-tu*3.5,mv+nv*4.6-tv*3.5]);
+    edge(S[6],mu+tu*3,mv+tv*3,mu+nu*4.4-tu*3.3,mv+nv*4.4-tv*3.3);
   }
-  fill(G[3],[60,0],[76,-8],[91,-6],[87,1],[80,8],[72,7]);
-  fill(G[5],[64,0],[78,-7],[86,-3],[82,4],[75,6]);
+  // rust in the pits along the spine, three piercings in the belly weeping bile
+  for(const [x,y,r] of [[84,4,3],[90,22,2.5],[82,40,3],[66,62,2.5]]){
+    face(R[1],[x-r,y],[x,y-r+.5],[x+r,y-.5],[x+.5,y+r]);
+    face(R[2],[x-r+1,y-.5],[x,y-r+1],[x+r-1,y-.5]);
+    edge(R[0],x-1,y+1,x+1,y+1);
+  }
+  for(const [x,y] of [[82,14],[80,30],[72,46]]){
+    face(INK,[x-2,y],[x-1,y-2],[x+1,y-2],[x+2,y],[x+1,y+2],[x-1,y+2]);
+    edge(S[5],x-1,y+2,x+1,y+2);
+    edge(A[4],x-3,y+2,x-5,y+5);edge(A[2],x-5,y+5,x-6,y+7);
+  }
+  // the socket: a bronze collar with a lens of acid set in it
+  fill(G[2],[60,0],[76,-8],[91,-6],[87,1],[80,8],[72,7]);
+  fill(G[4],[64,0],[78,-7],[86,-3],[82,4],[75,6]);
+  line(G[6],66,-1,78,-6);
   fill(INK,[70,0],[79,-5],[84,0],[78,5]);
   fill(A[4],[72,0],[79,-3],[82,0],[78,3]);
   line(A[6],75,0,79,-2);
@@ -122,14 +162,19 @@ function scythe(L,q,u,p) {
     L.line(x-9,y,x+9,y,A[6]); L.line(x,y-10,x,y+10,A[6]);L.line(x-2,y-2,x+2,y+2,S[6]);
   }
 }
-
-function sore(L,q,r){
-  const {fill,line}=pen(L,q);
-  fill(A[1],[-r,1],[-r+1,-r+1],[1,-r],[r,-1],[r-1,r],[0,r]);
-  fill(A[4],[-r+1,0],[-1,-r],[r-1,-1],[0,r-1]);
-  line(A[6],-r+1,0,0,-r+1);
+function censer(L,c){
+  const [x,y]=c.map(Math.round);
+  for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
+    const r=Math.hypot(i+.5,j+.5*1.15); if(r>4.3)continue;
+    const v=(i*.62-j*.55)/4;
+    L.px(x+i,y+j,r>3.4?B[1]:v>.3?B[5]:v>-.15?B[4]:B[2]);
+  }
+  L.rect(x-1,y-6,3,2,B[3]); L.px(x,y-6,B[6]);
+  // its piercings, the fire in it showing through
+  L.rect(x-2,y,2,1,INK); L.rect(x+1,y+1,2,1,INK); L.rect(x-1,y+2,2,1,A[5]); L.px(x+1,y-1,A[4]);
+  L.rect(x-4,y-1,9,1,B[3]);
 }
-const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,
+const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:true,
   frame:[400,290,180,235],k:2.22,wide:3,armW:1.48,chest:1.4,pauldron:.94,farPauldron:.88,
   shN:-5,shF:5,neck:1,helm,sab,M,mail:FG.black,trim:G,pauldronTrim:G,
   stand:{ hip:[0,62],lean:12,hx:4,fn:[17,0,0],ff:[-17,0,0],anT:[14,69],both:23,w:153 },
@@ -138,102 +183,120 @@ const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,
     if(p.heap){
       const {fill,line}=pen(L,T([g.shN[0],-2]));
       const y=g.shN[1]+2;
-      fill(W[0],[5,y],[-27,y+3],[-61,-5],[-38,-7],[-44,0],[0,0]);
-      fill(W[2],[-7,y],[-27,y+6],[-58,-6],[-25,-12],[-34,-3],[-12,-7]);
-      line(W[4],-26,y+6,-49,-7);
+      fill(K[1],[5,y],[-27,y+3],[-61,-5],[-38,-7],[-44,0],[0,0]);
+      fill(K[3],[-7,y],[-27,y+6],[-58,-6],[-25,-12],[-34,-3],[-12,-7]);
+      line(K[4],-26,y+6,-49,-7);
+      for(const [x,yy] of [[-40,-4],[-22,y+3]]) fill(INK,[x,yy],[x+2,yy],[x+2,yy+2],[x,yy+2]);
       return;
     }
     const {fill,line}=pen(L,T(g.neck));
-    // Fold the mantle under the overlapping shoulder plates. Its hem trails the hips and the collar.
+    // The burlap cape the cowl runs down into: to the calves, worn through in holes, its hem torn to tongues that
+    // trail the hips and the collar. Three broad folds, each a lit face and the shadow it throws into the next.
     const r=clamp(p.rag??0,-9,9)*.8+clamp(p.chain??0,-8,8)*.4;
     const m=(x,y)=>[Math.round(x+r*clamp((y-8)/44,0,1.15)),y];
-    fill(W[1],[-5,-7],[-24,-9],[-39,4],m(-49,34),m(-45,31),m(-53,58),m(-44,51),m(-40,60),m(-33,47),m(-27,52),m(-20,40),[0,26]);
-    // Three flutes: each a lit face and the shadow it throws into the next.
-    fill(W[2],[-7,-5],[-25,-8],[-37,4],m(-45,30),m(-41,28),m(-47,52),m(-38,44),m(-30,26),[-17,18]);
-    fill(W[0],[-27,6],m(-33,24),m(-39,47),m(-36,49),m(-29,27),[-23,12]);
-    fill(W[0],[-15,10],m(-22,28),m(-28,47),m(-24,44),m(-17,28),[-10,16]);
-    fill(W[3],[-31,0],[-36,6],m(-43,27),m(-39,25),[-30,8]);
-    line(W[3],...m(-21,14),...m(-31,42));
-    line(W[4],-25,-8,-37,3);
-    line(W[4],...m(-38,6),...m(-45,27));
-    line(W[3],...m(-47,36),...m(-52,56));
+    fill(K[0],[-5,-7],[-24,-9],[-39,4],m(-50,36),m(-46,33),m(-53,60),m(-47,52),m(-44,63),m(-39,50),m(-34,58),m(-29,46),m(-24,54),m(-19,40),[0,26]);
+    fill(K[1],[-7,-5],[-25,-8],[-37,4],m(-46,31),m(-42,29),m(-48,54),m(-40,45),m(-31,27),[-17,18]);
+    fill(K[0],[-27,6],m(-33,24),m(-40,48),m(-37,51),m(-29,27),[-23,12]);
+    fill(K[0],[-15,10],m(-22,28),m(-27,49),m(-23,45),m(-17,28),[-10,16]);
+    fill(K[2],[-31,0],[-36,6],m(-43,27),m(-39,25),[-30,8]);
+    fill(K[2],[-12,-6],[-22,-8],[-25,-2],[-14,4]);
+    line(K[3],-25,-8,-37,3);
+    line(K[3],...m(-38,6),...m(-45,27));
+    line(K[2],...m(-21,14),...m(-31,42));
+    line(K[2],...m(-47,36),...m(-52,57));
+    // holes worn through it
+    for(const [x,y] of [[-41,38],[-30,33],[-36,16]]){ const [a,b]=m(x,y); fill(INK,[a,b],[a+2,b],[a+2,b+2],[a,b+2]); line(K[2],a,b+3,a+2,b+3); }
   },
   arm(L,T,a,g,far,o){
     rig.limbs.arm(L,T,a,g,far,o);
-    // A gilt-rimmed steel couter on the point of the elbow and a gilt band where the cuff closes.
+    // A bronze-rimmed couter on the point of the elbow, and the forearm bound in strips of burlap.
     const i=far?1:0,el=pen(L,T(a.el));
     el.fill(G[2-i],[-5,-1],[-2,-5],[3,-5],[6,-1],[4,4],[-3,5]);
-    el.fill(S[3-i],[-4,-1],[-2,-4],[3,-4],[5,-1],[3,3],[-3,4]);
-    el.fill(S[5-i],[-3,-2],[-1,-4],[2,-4],[1,-1]);
+    el.fill(M[3-i],[-4,-1],[-2,-4],[3,-4],[5,-1],[3,3],[-3,4]);
+    el.fill(M[5-i],[-3,-2],[-1,-4],[2,-4],[1,-1]);
     el.line(G[5-i],-2,-5,3,-5);
-    el.line(G[4-i],-3,5,4,4);
-    const uf=unit(a.el,a.hand),w=pen(L,T(add(a.hand,uf,-6)),uf,perp(uf));
-    w.fill(G[2-i],[-1,-5],[2,-5],[2,5],[-1,5]);
-    w.line(G[5-i],0,-4,0,1);
-    w.line(G[3-i],0,2,0,4);
+    const uf=unit(a.el,a.hand),w=pen(L,T(a.el),uf,perp(uf));
+    for(const t of [7,12]){ w.fill(K[2-i],[t,-4],[t+3,-4],[t+1,4],[t-2,4]); w.line(K[4-i],t,-3,t+2,-3); }
+    const c=pen(L,T(add(a.hand,uf,-6)),uf,perp(uf));
+    c.fill(G[2-i],[-1,-5],[2,-5],[2,5],[-1,5]);
+    c.line(G[5-i],0,-4,0,1);
   },
   leg(L,T,g,leg,far,p){
     rig.limbs.leg(L,T,g,leg,far,p);
     if(p.heap)return;
     const {fill,line}=pen(L,T(leg.knee));
     const i=far?1:0;
-    fill(G[3-i],[-7,-5],[2,-9],[8,-4],[7,3],[2,10],[-6,4]);
-    fill(M[3-i],[-6,-4],[2,-7],[7,-3],[5,3],[2,8],[-4,3]);
-    line(G[5-i],-7,-5,2,-9);
-    line(M[6-i],-4,-4,1,-6);
-    line(G[4-i],-4,3,2,8);
-    line(M[2-i],0,-2,3,3);
-    // A gilt band closes the greave over the sabaton.
-    const us=unit(leg.knee,leg.ankle),an=pen(L,T(add(leg.ankle,us,-4)),perp(us),us);
+    // a bronze poleyn with a short spike, its wing flaring to the side
+    fill(M[1],[-7,-5],[2,-9],[8,-4],[7,3],[2,10],[-6,4]);
+    fill(M[4-i],[-6,-4],[2,-7],[7,-3],[5,3],[2,8],[-4,3]);
+    fill(M[6-i],[-3,-4],[2,-6],[5,-3],[1,-1]);
+    line(G[4-i],-7,-5,2,-9);
+    fill(S[3-i],[5,-2],[11,0],[5,3]);
+    line(S[6-i],6,-1,10,0);
+    line(M[2],-4,3,2,8);
+    // the shin bound in burlap like a wound, two turns, and a bronze band closing the greave over the sabaton
+    const us=unit(leg.knee,leg.ankle),sh=pen(L,T(leg.knee),perp(us),us);
+    for(const t of [11,17]){ sh.fill(K[2-i],[-6,t],[6,t-3],[6,t],[-6,t+3]); sh.line(K[4-i],-5,t,5,t-3); }
+    const an=pen(L,T(add(leg.ankle,us,-4)),perp(us),us);
     an.fill(G[2-i],[-6,-1],[6,-1],[6,2],[-6,2]);
     an.line(G[5-i],-1,0,5,0);
-    an.line(G[3-i],-5,0,-2,0);
   },
   skirt(L,{T,g,p}){
     if(p.heap)return;
     const {fill,line,at}=pen(L,T(g.hip));
     const r=clamp(p.rag,-9,9);
+    // the skirts of the oilskin coat, split front and back and torn at the hem, falling to the shin
     for(let i=0;i<3;i++){
-      const x=-21+12*i,a=x+r-6,h=[27,44,34][i];
-      fill(W[0],[x,-7],[x+16,-4],[a+10,h-6],[a+7,h-12],[a+3,h],[a+1,h-8],[a-4,h-3]);
-      fill(W[2],[x+1,-4],[x+10,1],[a+3,h-5],[a+2,h-16],[a-2,h-7]);
-      line(G[4],x+1,3,a-1,h-10);
+      const x=-21+12*i,a=x+r-6,h=[34,48,40][i];
+      fill(L8[0],[x,-7],[x+16,-4],[a+12,h-5],[a+8,h-10],[a+5,h],[a+1,h-6],[a-4,h-2]);
+      fill(L8[2],[x+1,-4],[x+11,1],[a+5,h-6],[a+3,h-14],[a-2,h-6]);
+      line(L8[3],x+3,1,a+2,h-14);
+      line(L8[1],a-3,h-3,a+5,h-1);
     }
-    // A swinging bronze passing bell.
-    const x=12+clamp(p.chain,-8,8);
-    for(let i=0;i<5;i++)line(G[i%2?5:3],12+(x-12)*i/5,2+i*3,13+(x-12)*(i+1)/5,5+i*3);
-    const bell=pen(L,at(x,17));
-    bell.fill(G[3],[-7,11],[-4,7],[-3,0],[2,-1],[4,6],[8,11]);
-    bell.line(G[5],-3,2,-4,8);bell.line(G[5],-7,11,7,11);bell.line(G[4],0,12,0,14);
+    // the censer, hung from the belt on a chain, swinging and smoking
+    const x=-14+clamp(p.chain,-8,8);
+    for(let i=0;i<6;i++)line(G[i%2?5:2],-14+(x+14)*i/6,3+i*3,-14+(x+14)*(i+1)/6,6+i*3);
+    const c=at(x,26);
+    censer(L,c);
+    const k=Math.round(clamp(p.chain,-8,8)/3);
+    L.rect(Math.round(c[0])-4-k,Math.round(c[1])-10,3,2,A[3]);L.rect(Math.round(c[0])-3-k,Math.round(c[1])-11,2,1,A[2]);
+    L.rect(Math.round(c[0])+1-k*2,Math.round(c[1])-15,2,2,A[2]);L.rect(Math.round(c[0])-k*2,Math.round(c[1])-14,1,2,A[3]);
   },
   over(L,{T,g,p}){
     if(p.heap)return;
     const {fill,line,at}=pen(L,T(g.hip),g.f1,g.u1);
-    fill(M[1],[-19,16],[-10,28],[12,30],[22,22],[24,9],[17,1],[0,-3],[-16,3]);
-    // Three lames of the belly, each lapping the one below: lit on its roll, dark where it tucks under.
-    for(let j=0;j<3;j++){
-      const y=3+j*8,a=-17+j*3,b=23-j;
-      fill(M[2],[a,y+2],[a+4,y-2],[b-5,y-3],[b,y+1],[b,y+7],[b-6,y+9],[a+3,y+8]);
-      fill(M[3],[a+3,y+4],[b-6,y+3],[b-1,y+5],[b-6,y+8],[a+4,y+7]);
-      fill(M[4],[2,y+5],[b-6,y+4],[b-2,y+6],[b-7,y+8],[4,y+8]);
-      line(M[5],6,y+8,b-6,y+8);
-      line(M[6],b-11,y+8,b-7,y+8);
+    // the oilskin coat over the belly, its sheen down the lit side, buckled shut down the front
+    fill(L8[0],[-19,16],[-10,28],[12,30],[22,22],[24,9],[17,1],[0,-3],[-16,3]);
+    fill(L8[1],[-16,14],[-8,26],[10,28],[20,21],[22,10],[16,3],[0,0],[-13,5]);
+    fill(L8[2],[6,2],[16,4],[21,11],[19,20],[11,26],[13,14]);
+    line(L8[3],15,6,18,18);
+    line(L8[4],17,8,18,13);
+    for(const y of [9,17,24]){ fill(G[3],[19,y-1],[23,y-1],[23,y+2],[19,y+2]); line(G[6],20,y-1,22,y-1); line(INK,20,y+1,22,y+1); }
+    // the belt, a bronze buckle on it
+    fill(L8[0],[-17,2],[0,-2],[18,2],[18,6],[0,2],[-17,6]);
+    line(L8[3],-15,3,0,0);line(L8[3],0,0,17,3);
+    fill(G[4],[4,0],[10,1],[10,6],[4,5]); fill(INK,[6,2],[8,2],[8,4],[6,4]); line(G[6],4,0,9,1);
+    // a bandolier slung across him, three vials of bile in it, corked in bronze
+    fill(L8[3],[-17,24],[-13,28],[21,8],[18,5]);
+    line(L8[4],-16,25,19,6);
+    for(const t of [.22,.5,.78]){
+      const [x,y]=[lerp(-15,19,t),lerp(26,7,t)];
+      fill(A[1],[x-2,y-4],[x+2,y-4],[x+2,y+4],[x-2,y+4]);
+      fill(A[4],[x-1,y-3],[x+1,y-3],[x+1,y+1],[x-1,y+1]);
+      fill(A[5],[x-1,y-3],[x+1,y-3],[x+1,y-2],[x-1,y-2]);
+      fill(G[4],[x-2,y+4],[x+2,y+4],[x+2,y+6],[x-2,y+6]);
+      line(A[6],x+1,y-2,x+1,y);
     }
-    line(G[4],-13,7,3,1);line(G[5],3,1,19,6);
-    line(G[6],13,5,19,7);
-    line(G[3],-12,6,3,0);line(G[3],3,0,19,5);
-    for(const [x,y,r] of [[16,14,4],[10,11,2],[17,20,2]])sore(L,at(x,y),r);
   },
   crest(L,{T,g}){
-    // Nested gorget rings bridge the neck to the breastplate below the movable bevor.
+    // The cowl falls about the neck onto the shoulders, a collar of burlap over the gorget.
     const {fill,line}=pen(L,T(g.neck),g.f2,[-g.u2[0],-g.u2[1]]);
-    fill(M[1],[-14,-13],[6,-11],[12,1],[17,5],[6,11],[-11,5]);
-    fill(S[2],[-11,-12],[3,-12],[9,-2],[2,2],[-9,-3]);
-    line(S[4],-10,-8,0,-4);
-    line(G[4],-11,-3,3,3);
-    line(G[3],3,3,10,-1);
-    line(M[4],-9,1,5,8);
-    line(S[4],5,8,14,4);
+    fill(K[1],[-15,-13],[6,-11],[12,1],[17,5],[6,12],[-3,8],[-12,6]);
+    fill(K[3],[-12,-12],[3,-12],[9,-2],[2,2],[-9,-3]);
+    fill(K[2],[-9,1],[4,6],[12,5],[6,10],[-3,7]);
+    line(K[4],-11,-9,1,-4);
+    line(K[4],3,3,11,1);
+    line(K[0],-8,-1,5,4);
   },
   front(L,{T,g,p}){
     const {fill,line}=pen(L,T(g.shN));
@@ -245,38 +308,26 @@ const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,
       spark(A[5],-d,-17,-d+2,-14);spark(A[6],-11,-20,-10,-18);
       spark(A[4],5,-1,16,-3);
     }
-    // Three fluted lames. Pivot the outer tips with the upper arm.
-    const lift=clamp(Math.round((g.armN.el[1]-g.shN[1]-14)/6),-4,1);
-    for(let i=2;i>=0;i--){
-      const x=-28+i*3,y=-14+i*9+lift,z=i*7;
-      fill(INK,[x,y],[-6,z-9],[5,z-10],[12,z-2],[3,z+7],[-12,z+4],[x+4,y+10]);
-      fill(S[2],[x+1,y+1],[-6,z-8],[4,z-9],[11,z-2],[3,z+5],[-12,z+2],[x+5,y+9]);
-      fill(M[4],[x+2,y+2],[-6,z-7],[2,z-7],[-11,z],[x+6,y+7]);
-      fill(M[2],[x+6,y+8],[-12,z],[-1,z-5],[-6,z+3]);
-      line(G[5],x,y,-9,z-8);
-      line(S[5],x+4,y+3,-10,z-5);
-      line(G[4],x+5,y+9,-9,z+3);
-      line(G[6],x,y,x+4,y+7);
-    }
-    // A narrow escutcheon with a gilt ear of blighted wheat.
-    fill(G[3],[-12,-7],[-2,-15],[9,-9],[9,1],[5,8],[-1,13],[-10,5]);
-    fill(G[5],[-12,-7],[-2,-15],[8,-9],[0,11],[-9,4]);
-    fill(M[1],[-10,-6],[-2,-12],[7,-8],[7,0],[4,6],[-1,10],[-8,3]);
-    fill(M[3],[-10,-6],[-2,-12],[-1,9],[-8,3]);
-    line(G[6],-11,-7,-2,-14);
-    line(G[4],-1,-7,-1,7);
-    for(let j=-4;j<=2;j+=3){
-      line(G[5],-5,j-2,-2,j+1);
-      line(G[4],2,j-2,0,j);
-    }
-    line(G[6],-2,-8,-1,-5);
     if(p.heap){
       const h=-g.shN[1]-2;
-      fill(W[1],[-16,9],[-33,h-9],[-50,h-5],[-44,h],[-15,h],[-7,14]);
-      fill(W[3],[-17,10],[-30,h-8],[-46,h-5],[-29,h-4]);
-      line(W[4],-22,13,-37,h-6);
+      fill(K[1],[-16,9],[-33,h-9],[-50,h-5],[-44,h],[-15,h],[-7,14]);
+      fill(K[3],[-17,10],[-30,h-8],[-46,h-5],[-29,h-4]);
+      line(K[4],-22,13,-37,h-6);
       return;
     }
+    // The cowl's capelet over the near pauldron, rising with the arm: lit on the shoulder's crown, its hem torn to
+    // tongues, each fold a crease of shadow down to a tongue's point; a bronze clasp with an acid stone pins it.
+    const lift=clamp(Math.round((g.armN.el[1]-g.shN[1]-14)/6),-4,1);
+    const hem=[[-27,-1],[-24,-3],[-22,5],[-18,-1],[-14,7],[-10,0],[-6,5],[-2,-1],[2,3],[5,-3],[9,-2],[12,-6]].map(([x,y])=>[x,y+lift]);
+    fill(K[2],[10,-12],[2,-17],[-10,-17],[-22,-12],[-27,-6],...hem);
+    fill(K[3],[8,-11],[2,-15],[-10,-15],[-21,-10],[-25,-5],[-22,2+lift],[-14,4+lift],[-6,2+lift],[3,0+lift],[9,-4+lift]);
+    fill(K[4],[7,-11],[1,-14],[-10,-14],[-20,-9],[-23,-5],[-12,-7],[0,-7],[6,-6]);
+    fill(K[5],[3,-14],[-9,-15],[-18,-11],[-9,-12]);
+    for(const [x0,x1,y1] of [[-16,-22,4],[-8,-14,6],[0,-6,4]]) line(K[1],x0,-7,x1,y1+lift);
+    fill(G[2],[-1,-9],[3,-12],[7,-9],[7,-5],[3,-2],[-1,-5]);
+    fill(G[4],[0,-9],[3,-11],[6,-9],[3,-8]);
+    fill(A[4],[2,-8],[4,-8],[4,-6],[2,-6]);
+    line(A[6],3,-8,4,-8);
     // Wrap the articulated fingers across the haft at each solved grip.
     // The thumbs oppose each other along the shaft.
     for(const a of [g.armF,g.armN]){
@@ -377,7 +428,7 @@ function clips(){
 }
 
 const base=rig.air(rig.kindOf(clips),{tuck:.5,sq:.66});
-const tones=new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat(),...A,...M]);
+const tones=new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat(),...A,...M,...B,...K,...L8]);
 const bile=new Map([...FG.oath.map((v,i)=>[v,A[i+2]]),...HERO.smear.map((v,i)=>[v,A[i+3]])]);
 export const pestwarden={
   ...base,
