@@ -37,7 +37,14 @@ const own={
  7:{crush:[[-4,-10,-8,24,262,-1],[0,9,6,33,185,0],[-7,22,29,7,94,1],[-15,28,23,-1,77,1]],
     hook:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-7,22,33,8,90,1],[-9,-6,3,3,76,-1]]},
  // the Asp's gouge starts with both points dropped to the floor behind the trailing hip (a seventh key: the far blade)
- 8:{gouge:[[-9,-4,-14,6,-62,-1,-58],[-12,8,4,2,30,0],[-5,15,26,7,92,1],[0,0,17,24,144,.8]]}
+ 8:{gouge:[[-9,-4,-14,6,-62,-1,-58],[-12,8,4,2,30,0],[-5,15,26,7,92,1],[0,0,17,24,144,.8]]},
+ // Ash Mantle: the toll alone from overhead; the crush hauled flat over the trailing shoulder, the verdict drawn low behind the hip
+ 10:{crush:[[-4,-10,-8,24,262,-1],[0,9,6,33,185,0],[-7,22,29,7,94,1],[-15,28,23,-1,77,1]],
+    verdict:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-5,22,31,6,88,1],[-10,29,27,0,67,1]]},
+ // Chime Splitter: the rake from a low guard before him, apart from the vault's upright lift and the reap's draw behind
+ 11:{rake:[[-6,4,14,8,40,-.5],[-4,10,17,21,121,0],[-3,17,27,11,85,1],[-8,23,22,2,64,1]]},
+ // Ivory Hart: the rake drawn low behind the hip, apart from the verdict over the shoulder and the thrust at the rear hip
+ 12:{rake:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-3,17,27,11,85,1],[-8,23,22,2,64,1]]}
 };
 // a reap that finishes rising, where a long weapon cannot sweep the floor
 const reapW={9:[104,108]};
