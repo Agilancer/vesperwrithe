@@ -1,3 +1,4 @@
+import {caldris} from '../foes/vigil.js';
 import {alternate} from './selection.js';
 import {roster} from './covenant.js';
 import {birth} from './canticle.js';
@@ -62,7 +63,7 @@ export const SHAPES = { alpha: [1, 1], cloister: [2, 1], undercroft: [2, 1], cha
   // the City State of Phobos (src/phobos.js reads these when it lays the districts out)
   barbican: [2, 1], cinder: [2, 1], rookeries: [2, 1], chainmarket: [2, 1], wharf: [2, 1], tanners: [2, 1], boneyards: [2, 2], barracks: [3, 2], magesrise: [2, 2], dukesrow: [2, 2], approach: [3, 2] };   // two storeys high: the wide view (960 x 540) steps out only for a room taller than one cell
 export const BOSSES = {};
-for (const b of [alpha, road, hall, cloister, undercroft, chapel, stacks, lab, aqueduct, ossuary, armoury, conservatory, menagerie, mirrors, foundry, clock, observatory, ramparts, oubliette, keep, spire,
+for (const b of [caldris, alpha, road, hall, cloister, undercroft, chapel, stacks, lab, aqueduct, ossuary, armoury, conservatory, menagerie, mirrors, foundry, clock, observatory, ramparts, oubliette, keep, spire,
   barbican, cinder, rookeries, chainmarket, wharf, tanners, boneyards, barracks, magesrise, dukesrow, approach]) BOSSES[b.area] = { ...b, boss: true };
 
 if (alternate) for (const design of roster) BOSSES[design.area] = birth(design);
