@@ -307,7 +307,7 @@ export const STAIR_PLANS = {
   "stacks_1y": [
     ["3naz5x",5,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 28 of 28 tried, none walks)"]],
   "stacks_23": [
-    ["tzxc7b",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["1jom99z",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "tanners_1": [
     ["jog67f",3,"5,23,5,1,10,5,,t;14,18,9,1,23,4,3,;25,9,7,-1,18,0,,",3,"fallback: 5,22/5 (3 flights, 20 of 20 tried, none walks)"]],
   "tanners_3": [
