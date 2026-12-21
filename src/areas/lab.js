@@ -63,7 +63,7 @@ const ROOM = {
     A(K, 'copper_grating_drain', 'flue_beam_lattice'); K.air(1, 2, 38, 72);
     r.plateHand = { '0,2': [['window', 27, 73]] };   // the bottom storey's bay stands east of the ovens (it was walled into them)
     // the bottom storey: the furnace's ovens, stepped up the west wall to a well in the floor above
-    [[14, 70], [12, 67], [10, 64], [8, 60], [5, 56]].forEach(([x1, top]) => K.solid(1, top, x1, 72)); K.plat(6, 8, 52, 'flue_ledge').solid(1, 48, 2, 48).solid(9, 48, 38, 48);
+    [[15, 69], [13, 66], [11, 63], [9, 60], [7, 57], [4, 54]].forEach(([x1, top]) => K.solid(1, top, x1, 72)); K.plat(5, 7, 51, 'flue_ledge')   /* threes all the way up (it was four four-row jumps running) */.solid(1, 48, 2, 48).solid(9, 48, 38, 48);
     // the middle storey: a dog-leg up the flue, its landing against nothing but the stair painter's posts, and the floor
     // above trimmed back from its head (it was one open flight of twenty-four steps with nowhere to stand)
     K.down(24, 36, 12).plat(20, 23, 36).up(21, 35, 13).solid(1, 23, 28, 23).solid(34, 23, 38, 23);
@@ -71,7 +71,7 @@ const ROOM = {
     // the top storey: the loft ladder to the roof hatch
     hatch(K, 17, 23); trap(r, 17);
     K.wall('soot_brick_chalk', 0, 0, 39, 74).band('flue_stacks', 1, 38, 73, { dim: 0.45 }).band('pipe_forest', 1, 38, 48, { dim: 0.5 }).band('gauge_wall', 1, 38, 23, { dim: 0.5 });
-    K.prop('coke_basket', 19, 73).prop('coal_scuttle', 34, 73).prop('pipe_riser', 37, 73).prop('brazier_coals', 12, 70).prop('crucible_trio', 3, 56).prop('valve_wheel', 14, 42).prop('valve_wheel', 8, 17).prop('extras/soot_streak', 30, 60).prop('slag_bucket', 6, 48).prop('tongs_rack', 34, 23).prop('work_trestle', 8, 23);
+    K.prop('coke_basket', 19, 73).prop('coal_scuttle', 32, 73).prop('pipe_riser', 35, 73).prop('brazier_coals', 14, 69).prop('crucible_trio', 2, 54).prop('valve_wheel', 14, 42).prop('valve_wheel', 8, 17).prop('extras/soot_streak', 30, 60).prop('slag_bucket', 6, 48).prop('tongs_rack', 34, 23).prop('work_trestle', 8, 23);
     K.hang('lamp_chain', 30, 2).hang('lamp_chain', 30, 49).hang('lamp_chain', 8, 24);
     K.candles(73, 34); K.candles(48, 30); K.candles(23, 4, 36);
     K.foe('imp', 28, 62);
@@ -83,12 +83,12 @@ const ROOM = {
     K.down(31, 23, 13).solid(43, 36, 54, 37).down(55, 36, 12); trap(r, 57);   // the landing runs under the upper flight's foot
     hung(K, 36, 42, 21, 'apparatus_gantry'); hung(K, 48, 54, 19, 'apparatus_gantry'); hung(K, 60, 66, 21, 'apparatus_gantry'); K.solid(72, 23, 78, 23);   // the high road over the work: three gantries on their chains from the gallery to the herb loft's balcony
     K.wall('soot_brick_chalk', 0, 0, 79, 49).band('furnace_row', 1, 78, 48, { dim: 0.45 }).band('diagram_wall', 1, 32, 23, { dim: 0.5 });
-    K.prop('large/athanor_tower', 20, 48).prop('bgobj/great_scale', 49, 36, { dim: 0.25 }).prop('large/crystal_plinth', 8, 48).prop('bgobj/sigil_brazier', 72, 48, { dim: 0.15 }).prop('hourglass_stand', 6, 23).prop('diagram_drum', 12, 23).prop('work_chair', 24, 23)
+    K.prop('large/athanor_tower', 20, 48).prop('bgobj/great_scale', 49, 36, { dim: 0.25 }).prop('large/crystal_plinth', 11, 48).prop('bgobj/sigil_brazier', 72, 48, { dim: 0.15 }).prop('hourglass_stand', 6, 23).prop('diagram_drum', 12, 23).prop('work_chair', 24, 23)
       .prop('crucible_trio', 34, 48).prop('bone_mortar', 40, 48).prop('extras/chalk_arc', 30, 48).prop('extras/rune_arc', 60, 40);
     for (const x of [14, 40, 66]) K.hang('globe_lantern', x, 2);
     K.candles(48, 12, 30, 44, 76); K.candles(23, 8, 26); K.candles(36, 46);
     K.foe('alchemist', 16, 23).foe('gremlin', 34, 48).foe('acidjelly', 60, 14);
-    r.scen = { type: 'vigil', title: 'THE GREAT WORK', text: 'THE DOORS ARE SEALED. OUTLAST WHAT THE FURNACE BRINGS UP.', time: 2100, pool: ['gremlin', 'acidjelly', 'imp', 'gremlin'], points: [P(8, 48), P(36, 48), P(62, 48), P(50, 30), P(16, 23), P(60, 14)], max: 5, every: 75 };
+    r.scen = { type: 'vigil', title: 'THE GREAT WORK', text: 'THE DOORS ARE SEALED. OUTLAST WHAT THE FURNACE BRINGS UP.', time: 2100, pool: ['gremlin', 'acidjelly', 'imp', 'gremlin'], points: [P(14, 48), P(36, 48), P(62, 48), P(50, 30), P(16, 23), P(60, 14)], max: 5, every: 75 };
   },
   // The Vat Hall: four screens of brewing vats to climb over, the pulley shaft's ladder, the grate down to the Aqueduct.
   // The first time through, the vats boil over.
@@ -125,20 +125,21 @@ const ROOM = {
   // The Pulley Shaft: three platforms hung on their chains between the vat hall and the flue's foot. An imp, and a drop.
   lab_2j(r, K) {
     A(K, 'copper_grating_drain', 'flue_beam_lattice'); K.air(1, 2, 38, 47).solid(1, 23, 16, 23);
+    r.calm = [[17, 26, 30, 46]];   // the pans are the way up: nothing stands on one
     K.plat(18, 28, 6, 'apparatus_gantry'); hung(K, 25, 29, 45, 'pulley_platform', 7); hung(K, 18, 23, 41, 'scale_pan', 7); hung(K, 25, 29, 38, 'chain_tray', 7); hung(K, 18, 23, 34, 'pulley_platform', 7); hung(K, 25, 29, 30, 'scale_pan', 7); hung(K, 18, 23, 27, 'chain_tray', 7); trap(r, 17);   // six pans, three and four rows apart: a single jump each
     K.wall('soot_brick_chalk', 0, 0, 39, 49).band('sil_cranes', 1, 38, 48, { dim: 0.3 }).band('bellows_gallery', 1, 38, 48, { dim: 0.5 });
     K.prop('bottle_crate', 6, 48).prop('salt_sack', 10, 48).prop('firebrick_pile', 34, 48).prop('apron_post', 8, 23).prop('valve_wheel', 14, 42);
     K.candles(48, 30); K.candles(23, 6);
     K.foe('imp', 30, 16);
   },
-  // The Crystal Closet: a dead end over the drains where the geodes are kept. Something bright is kept with them.
+  // The Crystal Closet: over the drains, where the geodes are kept; a door at its east end to the foot of the Great Work. Something bright is kept with them.
   lab_2k(r, K) {
-    A(K, 'glass_lens_floor', 'copper_rib_plate', 'slag_clinker'); K.air(1, 2, 78, 22).solid(67, 18, 78, 22).solid(26, 21, 33, 22).solid(40, 19, 48, 22).solid(37, 21, 39, 22).solid(49, 21, 51, 22); trap(r, 57);
+    A(K, 'glass_lens_floor', 'copper_rib_plate', 'slag_clinker'); K.air(1, 2, 78, 22).solid(67, 18, 71, 22).solid(72, 21, 73, 22).solid(26, 21, 33, 22).solid(40, 19, 48, 22).solid(37, 21, 39, 22).solid(49, 21, 51, 22); trap(r, 57);
     K.plat(63, 66, 20, 'crystal_pocket_ledge');
     K.wall('obsidian_fissures', 0, 0, 79, 24, 0.8).band('crystal_vault', 1, 78, 23, { dim: 0.42 });
     K.prop('bgobj/geode_cluster', 44, 19, { dim: 0.1 }).prop('large/crystal_plinth', 10, 23).prop('shard_mound', 24, 23).prop('extras/crystal_bloom', 46, 16).hang('crystal_druse', 30, 2).hang('crystal_druse', 66, 2);
     K.candles(23, 20, 54);
-    K.ent('chest', 73, 18, { item: 'arms', id: r.id });
+    K.ent('chest', 69, 18, { item: 'arms', id: r.id });   // on its dais; past it, the door through to the foot of the Great Work
     K.foe('quicksilver', 54, 23);
     K.foe('ironmaw', 19, 23);   // the closet's keeper has the open floor by the plinth; the quicksilver pools by the drain
   },
@@ -187,7 +188,7 @@ const ROOM = {
     // Step off the long ladder at the sample bench, then back onto
     // the rails above the draught cupboard.
     K.plat(22, 30, 37, 'jar_shelf').plat(25, 30, 30, 'glass_slab_brackets')
-      .pole(29.8, 30, 48, RAIL).prop('bottle_crate', 28, 37).prop('salt_sack', 29, 30);
+      .pole(29.8, 30, 48, RAIL).ent('chest', 25, 37, { item: 'gold', id: r.id }).prop('bottle_crate', 28, 37).prop('salt_sack', 29, 30);
     K.foe('homunculus', 27, 23);
   },
   // The Condenser: the long way round between the herb loft and the flue's top, four flights down its worm.
@@ -205,6 +206,7 @@ const ROOM = {
   lab_2r(r, K) {
     A(K); K.air(1, 2, 38, 47).solid(16, 23, 38, 24);
     r.plateHand = { '0,1': [['window', 27, 48]] };   // the lower bay stands east of the ovens (it was walled into them)
+    r.calm = [[4, 24, 16, 32]];   // nothing stands on the two shelves of the only climb
     // the ovens are the stair: five stepped up to the west wall, then two shelves on their posts back to the floor above
     [[15, 45], [12, 42], [9, 39], [6, 36], [3, 33]].forEach(([x1, top]) => K.solid(1, top, x1, 47));
     K.pole(5.3, 30, 36, RAIL).pole(8.3, 30, 39, RAIL).plat(5, 9, 29, 'flue_ledge').pole(11.3, 27, 42, RAIL).pole(14.3, 27, 45, RAIL).plat(11, 15, 26, 'flue_ledge'); trap(r, 17);
@@ -219,7 +221,7 @@ const ROOM = {
   lab_2s(r, K) {
     A(K, 'copper_grating_drain', 'glass_lantern_roof'); K.air(1, 2, 78, 47).solid(1, 23, 30, 23).solid(46, 23, 78, 23).plat(31, 35, 23, 'glass_end_catwalk').plat(41, 45, 23, 'glass_end_catwalk');
     // the specimen tanks, stacked: the stair between the cracked floor below and the well in the catwalk
-    [[60, 64, 45], [55, 59, 41], [50, 54, 37], [45, 49, 33], [40, 44, 29], [36, 39, 26]].forEach(([x0, x1, top]) => K.solid(x0, top, x1, 47));
+    [[60, 63, 44], [56, 59, 41], [52, 55, 38], [48, 51, 35], [44, 47, 32], [40, 43, 29], [36, 39, 26]].forEach(([x0, x1, top]) => K.solid(x0, top, x1, 47));
     K.wall('lead_wiped_seams', 0, 0, 79, 49, 0.78).band('specimen_cellar', 1, 78, 48, { dim: 0.45 }).band('croc_vault', 1, 78, 23, { dim: 0.5 });
     K.prop('large/homunculus_tank', 70, 48).prop('bgobj/specimen_tank', 13, 48, { dim: 0.15 }).prop('bgobj/curio_cabinet', 22, 48, { dim: 0.15 }).prop('bgobj/dissecting_table', 16, 23, { dim: 0.25 }).prop('specimen_case', 52, 23).prop('extras/violet_stain', 32, 48);
     for (const x of [16, 62]) K.hang('extras/chandelier_flasks', x, 2);
@@ -268,4 +270,5 @@ export function buildLab(r) {
 // (The Drains stay shut at their east end: the furnace's ovens stand on both sides of that wall.)
 export function planLab({ join }) {
   join('lab_2p', 48, -2, 'lab_2g', 47, -2);
+  join('lab_2k', 45, -1, 'lab_2g', 46, -1);   // the Crystal Closet opens on the foot of the Great Work: the Drains' spur is a loop
 }
