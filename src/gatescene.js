@@ -77,12 +77,12 @@ const SCRIPT = [
   ['wait', 16], ['appear'],
   ['say', 'V', 'LORD STRAKER. YOU HAVE WALKED A LONG WAY TO STAND AT A MOAT.', { mood: 'calm' }],
   ['say', 'S', 'LORD VELSCOUR. I THOUGHT YOU WOULD BE TALLER. OR HERE.'],
-  ['say', 'V', 'THIS IS A WARNING. I AM IN MY SPIRE, BEHIND TWELVE WALLS. AND THAT BRIDGE RISES AND FALLS AT MY WORD ALONE.', { mood: 'hard' }],
+  ['say', 'V', 'THIS IS A MAGIC PROJECTION. I AM IN MY SPIRE, BEHIND TWELVE WALLS. AND THAT BRIDGE RISES AND FALLS AT MY WORD ALONE.', { mood: 'hard' }],
   ['say', 'S', 'THEN SAY THE WORD. I HAVE COME TO KILL YOU, AND I AM ALREADY LATE.'],
   ['say', 'V', 'YOU WILL KILL NOTHING! FOR TWO HUNDRED YEARS NOTHING HAS DIED HERE!', { mood: 'rage', loud: 1, slip: 1 }],
   ['say', 'S', 'YOUR BRIDGE TWITCHED.'],
   ['say', 'V', 'IT DID NOT.', { mood: 'hard' }],
-  ['say', 'S', 'IT DOES IT WHEN YOU SHOUT. IS THE WARNING HEAVY? YOU LOOK STRAINED. AND RATHER SEE-THROUGH.'],
+  ['say', 'S', 'IT DOES IT WHEN YOU SHOUT. IS YOUR MAGIC PROJECTION HEAVY? YOU LOOK STRAINED. AND RATHER SEE-THROUGH.'],
   ['say', 'V', 'I AM NOT STRAINED! I HOLD A CITY OF THE DEAD ON ITS FEET, YOU DITCH-BORN OAF!', { mood: 'rage', loud: 1, slip: 2 }],
   ['say', 'S', 'THERE. IT DID IT AGAIN.'],
   ['say', 'V', '…I AM PERFECTLY CALM.', { mood: 'shut', small: true }],
@@ -99,7 +99,9 @@ const BAR = 16;             // the film bars, in the screen's own pixels
 // called every tick of ordinary play (src/main.js): the scene begins when he comes to the brink with no lord to fight
 export function gateWatch() {
   if (!B.live) return; tickBridge();
-  const p = G.player, b = G.boss; if (G.save.gate || G.cine || !p || p.dead || !p.onGround || p.x < SEAT - 64) return;
+  const p = G.player, b = G.boss; if (G.save.gate || G.cine || !p || p.dead) return;
+  if (p.x > GATE.pier[0] * TILE) { G.save.gate = 1; B.ang = 0; B.sag = 9; setLeaf(true); return; }   // he is already over the water (a way in from the city side): it is down
+  if (!p.onGround || p.x < SEAT - 64 || p.x > SEAT) return;
   if (b && !b.dead) return;                                          // the knight on the bank comes first
   if (p.state === 'hurt' || p.state === 'flinch') return;
   G.cine = { i: 0, t: 0, T: 0, bars: 0, head: 0, rays: 0, tear: 0, jaw: 0, mood: 'calm', say: null, rings: [], held: {}, reserve: G.enemies.filter((e) => e !== b), nod: 0, lunge: 0, flare: 0, gone: false };
