@@ -278,7 +278,7 @@ export function thresholds(g,r,cx,cy){
   const p=plates.get(r.theme);if(!p.im)return;
   const [,,x,foot]=detail;
   const piece=(x,y,a=0,w=320)=>g.drawImage(p.im,a,256,w,288,Math.round(x-w/2-cx),Math.round(y-288-cy),w,288);
-  piece(x,foot);
+  if(r.id!=='phobos_gate')piece(x,foot);   // nothing stands at the head of the drawbridge: the bank is the scene's (src/gatescene.js)
   if(r.id==='road'){piece(1334,224,320,160);piece(1538,224,320,160)}
   if(r.id==='phobos_gate'){
     // Short greaves for the statue beneath the gatehouse ceiling beam.

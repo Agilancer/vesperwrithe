@@ -85,7 +85,7 @@ const OLD_NAMES = ['Padded Jack', "Sexton's Mail", 'Wine Brigandine', 'Ossuary H
 // Master ramps ('GROUP.name' of assets/art.json's palette, 'A+B' joins two short ones); nothing here invents a colour.
 // The table is shared by src/coat.js (coats and boots), the scarf's painter and the icons: change it nowhere else.
 export const LIVERY = {
-  sexton: { cloth: 'GARRISON.ash', second: 'ENV.verdigris+HERO.verdigris', metal: 'HERO.iron', hide: 'ARMS.ebony', mark: 'cross', air: ['wisp', 'ENV.verdigris+HERO.verdigris'], words: ['grave-grey', 'grave-green', 'black iron'] },
+  sexton: { cloth: 'GARRISON.ash', second: 'ENV.verdigris+HERO.verdigris', metal: 'HERO.iron', hide: 'ZOMBIE.dirt', mark: 'cross', air: ['wisp', 'ENV.verdigris+HERO.verdigris'], words: ['grave-grey', 'grave-green', 'black iron'] },
   vigil: { cloth: 'FOLK.indigo', second: 'ARMS.ivory', metal: 'ENV.glassG', hide: 'FOLK.slate', mark: 'flame', air: ['diamond', 'ENV.glassG'], words: ['vigil-blue', 'wax-white', 'candle gold'] },
   rookery: { cloth: 'GARRISON.tails', second: 'ARMS.teal', metal: 'ARMS.silver', hide: 'ARMS.ebony', mark: 'feather', air: ['feather', 'GARRISON.tails'], words: ['rook-black', 'sheen-green', 'silver'] },
   founder: { cloth: 'GARRISON.apron', second: 'ARMS.ember', metal: 'GARRISON.brass', hide: 'ARMS.horn', mark: 'bell', air: ['cross', 'ENV.flame'], words: ['apron-brown', 'forge-orange', 'bell brass'] },
@@ -103,9 +103,24 @@ const liveryLines = (slot, set) => { const [c, s, m] = LIVERY[set].words, o = SE
     : [`In ${o} livery: ${c}, edged ${s}, ${m} at the seams.`, `In ${o} livery: ${c}, edged ${s}.`, `In ${o} ${c}.`]; };
 const SET_IDS = Object.keys(SETS), SET_WORD = { sexton: 'Sexton', vigil: 'Vigil', rookery: 'Rookery', founder: 'Founder', pilgrim: 'Pilgrim', widow: 'Widow', ossuary: 'Ossuary', starless: 'Starless' };
 const METAL_WORD = { steel: 'steel', iron: 'black iron', bronze: 'bronze', silver: 'silver', gold: 'gilt', rust: 'rusted iron', obsidian: 'black glass', verdigris: 'green bronze', blued: 'blued steel', copper: 'copper', linen: 'quilted linen', leather: 'boiled leather', plum: 'plum velvet', teal: 'sea-green cloth', black: 'black leather', ash: 'pale suede', horn: 'horn', ivory: 'ivory' };
+Object.assign(METAL_WORD, { blood: 'blood-red velvet', jade: 'green damask', indigo: 'night-blue wool', frost: 'rimed steel', moss: 'moss-grey wool', latten: 'beaten latten', witch: 'violet samite', shroud: 'grave-lilac silk', saffron: 'saffron wool', starfire: 'star-silver' });   // the second forging's coats
 const GIFT_LINE = { int: 'The mind clears under it.', con: 'He feels harder to kill.', firm: 'He is hard to shift.', lck: 'Fortune keeps it company.', xp: 'He learns faster in it.', regen: 'Mana gathers in it.', crit: 'His blows find the gaps.', thorns: 'It bites back.',
   mend: 'Small wounds close under it.', str: 'His arm feels stronger.', atk: 'His blows land harder.', jump: 'He leaps a little higher.', speed: 'He runs a little faster.', gold: 'Coins find their way to it.', leech: 'Every death feeds the wearer.', def: 'It turns a blow.', quick: 'His swings come quicker.' };
 
+Object.assign(METAL_WORD, { morocco: 'red morocco', doeskin: 'doeskin', sealskin: 'sealskin', wolfskin: 'wolfskin', snakeskin: 'snakeskin', kid: 'white kid', cordovan: 'cordovan' });   // boots
+// the signed pairs of the boots' second forging, by their place in it (8, 17, 26, 35, 44 and 53 are its relics)
+const BOOTS_SIGNED = {
+  8: { name: "Lamplighter's Pattens", parts: { shape: 'clog', detail: 'plain', metal: 'leather', trim: 'brass' }, text: 'Wooden soles charred at the edges. They walked every street at dusk, lighting the way.' },
+  17: { name: 'Bog-Walker Jackboots', parts: { shape: 'tall', detail: 'cuff', metal: 'sealskin', trim: 'verdigris' }, text: 'Sealskin tarred to the knee. The marsh let go of them, which it does not often do.' },
+  26: { name: 'Thornroot Buskins', parts: { shape: 'buskin', detail: 'plain', metal: 'snakeskin', trim: 'crimson' }, text: 'Green hide laced with briar. They root where he stands and scratch what comes near.' },
+  35: { name: 'Rimewalkers', parts: { shape: 'fur', detail: 'plain', metal: 'kid', trim: 'silver' }, text: 'White kid and winter fur. Frost goes ahead of him and waits where he will step.' },
+  44: { name: "Bell-Diver's Boots", parts: { shape: 'cop', detail: 'studs', metal: 'verdigris', trim: 'brass' }, text: "Green bronze, cast to walk a drowned belfry's floor. He is very hard to shift." },
+  52: { name: 'Moonwake Sabatons', parts: { shape: 'sabaton', detail: 'plain', metal: 'silver', trim: 'silver' }, text: 'Lames that shade from night to silver. The moon follows them over the stone.' },
+  53: { name: 'Seven-League Boots', parts: { shape: 'cavalier', detail: 'spur', metal: 'cordovan', trim: 'gold' }, text: "A courier's bucket tops, soled with road. The miles come to him." },
+  56: { name: 'Cinderwake Greaves', parts: { shape: 'greave', detail: 'plain', metal: 'obsidian', trim: 'copper' }, text: 'Black glass over a fire that never went out. The floor remembers each step.' },
+  58: { name: "Saint Corvin's Talaria", parts: { shape: 'sandal', detail: 'wing', metal: 'gold', trim: 'gold' }, text: 'Gilt sandals with a wing at each heel. The saint is not known to have walked.' },
+  59: { name: 'Nightglass Striders', parts: { shape: 'tall', detail: 'plain', metal: 'obsidian', trim: 'silver' }, text: "Black glass with the night's own stars caught in it. They are never the same twice." },
+};
 // ---------------------------------------------------------------- the second forging
 // More of a slot, made AFTER everything above so the first forging stays as it was to the letter (ids, names, parts,
 // gifts and words: node tools/check_kit.mjs holds it to that). A slot named here gets `n` more pieces from its own seed,
@@ -114,7 +129,13 @@ const GIFT_LINE = { int: 'The mind clears under it.', con: 'He feels harder to k
 // part), `nouns` (added to them), `gifts`, and `fix(piece, i)` for anything a piece needs done by hand (a signed name,
 // a set, a relic). A scarf's `look` is made from its parts as before.
 const FORGE2 = {
-  // (the coats' entry:  armour: { n: 60, ... },)
+  armour: { n: 60,   // sixty more coats: eight new cuts among the old ten, eight new things to carry, cloths and metals the first forging never had
+    parts: { shape: ['greatcoat', 'duster', 'doublet', 'cassock', 'brocade', 'pelisse', 'splint', 'dalmatic', 'greatcoat', 'duster', 'doublet', 'cassock', 'brocade', 'pelisse', 'splint', 'dalmatic', 'jack', 'mail', 'brig', 'cuirass', 'scale', 'lamellar', 'robe', 'coat', 'harness', 'tabard'],
+      detail: ['plain', 'belt', 'cross', 'studs', 'sash', 'pauldrons', 'fauld', 'collar', 'cape', 'facing', 'frogging', 'slashes', 'fur', 'gorget', 'badge'],
+      metal: ['steel', 'iron', 'bronze', 'silver', 'gold', 'rust', 'obsidian', 'verdigris', 'blued', 'copper', 'linen', 'leather', 'plum', 'teal', 'blood', 'jade', 'indigo', 'frost', 'moss', 'latten', 'witch', 'shroud', 'saffron', 'ivory', 'ash'],
+      trim: ['gold', 'brass', 'iron', 'silver', 'copper', 'ebony', 'crimson', 'ivory', 'steel', 'jade', 'starfire'] },
+    nouns: { greatcoat: ['Greatcoat', 'Watch Coat'], duster: ['Duster', 'Longcoat'], doublet: ['Doublet'], cassock: ['Cassock', 'Soutane'], brocade: ['Frock', 'Court Coat'], pelisse: ['Pelisse', 'Fur Coat'], splint: ['Splint Coat'], dalmatic: ['Dalmatic', 'Vestment'] },
+    fix: (piece, i) => coatFix(piece, i) },
   //
   //
   // sixty more scarves: eight more dyes, eleven more patterns, six more cloths and the cuts their nouns name (src/scarf.js)
@@ -123,8 +144,39 @@ const FORGE2 = {
       velvet: ['Stole', 'Scarf', 'Tippet'], lace: ['Veil', 'Shawl', 'Scarf'], fur: ['Tippet', 'Stole', 'Muffler'], feather: ['Tippet', 'Scarf', 'Pennon'], knit: ['Muffler', 'Comforter', 'Scarf'], cord: ['Cord', 'Cincture'] }, fix: scarfFix },
   //
   //
-  // (the boots' entry:  boots: { n: 60, ... },)
+  // Sixty more pairs. Eight new ways to build one (src/coat.js BOOTS paints them: a cavalier's bucket top, a hunter's laced
+  // boot, spatterdashes, a war boot with a cop on the knee, pattens, a fur-topped winter boot, buskins, mail chausses),
+  // seven more things a pair may carry, seven new hides and the metals the coats already had, four more trims. The new
+  // shapes are named twice in the list so most of the sixty are new kinds of boot. Ten are SIGNED (BOOTS_SIGNED): the six
+  // relics and four of the last, each with its own name, story and look (src/coat.js SIGNED_BOOTS, by id).
+  boots: { n: 60,
+    parts: { shape: ['cavalier', 'hunter', 'spats', 'cop', 'clog', 'fur', 'buskin', 'chausse', 'cavalier', 'hunter', 'spats', 'cop', 'fur', 'buskin', 'chausse', 'tall', 'boot', 'shoe', 'greave', 'sabaton', 'sandal', 'wrapped', 'poulaine'],
+      detail: ['plain', 'buckle', 'spur', 'cuff', 'laces', 'studs', 'wing', 'bands', 'tassel', 'buttons', 'chain', 'lace', 'redheel', 'stitch', 'bands', 'tassel', 'buttons', 'chain', 'lace', 'redheel', 'stitch'],
+      metal: ['leather', 'black', 'ash', 'horn', 'plum', 'linen', 'steel', 'iron', 'bronze', 'silver', 'morocco', 'doeskin', 'sealskin', 'wolfskin', 'snakeskin', 'kid', 'cordovan', 'teal', 'gold', 'copper', 'blued', 'obsidian', 'verdigris', 'rust', 'morocco', 'doeskin', 'sealskin', 'wolfskin', 'snakeskin', 'kid', 'cordovan'],
+      trim: ['gold', 'brass', 'iron', 'silver', 'copper', 'ebony', 'crimson', 'bone', 'verdigris'] },
+    nouns: { cavalier: ['Bucket Tops', 'Cavalier Boots'], hunter: ['Hunting Boots', 'Laced Boots'], spats: ['Spatterdashes', 'Gaiters'], cop: ['War Boots', 'Knee-cops'], clog: ['Pattens', 'Clogs'], fur: ['Fur Boots', 'Winter Boots'], buskin: ['Buskins'], chausse: ['Chausses', 'Mail Hose'] },
+    gifts: ['speed', 'jump', 'firm', 'lck', 'con', 'quick', 'gold', 'thorns', 'mend', 'crit', 'regen'],
+    fix: (piece, i) => { const S = BOOTS_SIGNED[i]; if (S) { piece.name = S.name; piece.text = S.text; piece.parts = S.parts; } } },
 };
+// The coats of the second forging that are signed: six at the far end of the road with a name, a tale and a living look
+// of their own (`sign`: the theme src/coat.js gives it, whatever it is made of), by their place in the forging.
+const SIGNED_COATS = {
+  52: { name: 'Northlight Pelisse', parts: { shape: 'pelisse', detail: 'cape', metal: 'indigo', trim: 'ivory' }, sign: 'aurora', text: 'Night-blue wool furred in white. The northern lights were sewn into it by a woman who never saw them.' },
+  53: { name: 'The Weeping Soutane', parts: { shape: 'cassock', detail: 'fur', metal: 'blood', trim: 'crimson' }, sign: 'blood', text: 'Blood-red velvet that is never dry. The stains in it are older than the cloth.' },
+  54: { name: 'Rimeglass Scale Coat', parts: { shape: 'scale', detail: 'collar', metal: 'frost', trim: 'silver' }, sign: 'frost', text: 'Scales of rimed steel that never thaw. Whoever wore it last is still under the lake.' },
+  56: { name: "Hexwright's Dalmatic", parts: { shape: 'dalmatic', detail: 'badge', metal: 'witch', trim: 'gold' }, sign: 'hex', text: 'Violet samite with the signs of nine hexes along its hem. Eight of them are spent.' },
+  58: { name: 'Duster of the Lychgate', parts: { shape: 'duster', detail: 'collar', metal: 'leather', trim: 'brass' }, sign: 'pyre', wear: { M: 'ARMS.ebony', U: 'GARRISON.ember', TC: 'GARRISON.ember' }, text: 'Black oiled leather that smells of the pyre. The embers in its hem have never gone out.' },
+  59: { name: 'Briarheart Doublet', parts: { shape: 'doublet', detail: 'slashes', metal: 'moss', trim: 'crimson' }, sign: 'thorn', text: 'Moss-grey wool over a skirt of thorns. The briar in it flowers when he bleeds.' },
+};
+// a piece of a set says whose it is, and nobody else's name borrows a set's word
+const SET_NAMED = /^(Sexton|Vigil|Rookery|Founder|Pilgrim|Widow|Ossuary|Starless)\b/;
+function coatFix(piece, i) {
+  const S = SIGNED_COATS[i], rename = (nm) => { if (nm === piece.name || TAKEN.has(nm) || nm.length > 24) return false; TAKEN.add(nm); piece.name = nm; return true; };
+  if (S) { rename(S.name); Object.assign(piece.parts, S.parts); piece.sign = S.sign; piece.text = S.text; if (S.wear) piece.wear = S.wear; return; }   // (`wear`: ramps the coat is in whatever its parts say, src/coat.js)
+  const nouns = [...(SLOT.armour.nouns[piece.parts.shape] || []), ...(FORGE2.armour.nouns[piece.parts.shape] || [])];
+  if (piece.set && !piece.name.startsWith(SET_WORD[piece.set] + ' ')) nouns.some((n) => rename(`${SET_WORD[piece.set]} ${n}`));
+  else if (!piece.set && SET_NAMED.test(piece.name)) { const noun = piece.name.replace(/^\S+\s/, ''); ['Wayfarer', 'Gravewright', 'Bellman', 'Mourner', 'Lamplighter'].some((w) => rename(`${w}'s ${noun}`)); }
+}
 // What the second forging's scarves need done by hand (FORGE2.scarf.fix):
 //   a scarf of a set is of a cut broad enough to carry the set's mark at its ends (no cord, sash or pennon: its noun says so);
 //   a line about a hilt, a scabbard or an edge is no line for a scarf: it is given one of a scarf's own;

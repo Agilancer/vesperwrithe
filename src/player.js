@@ -82,6 +82,7 @@ function flourish(p) {
   if (p.anim !== 'idle' || G.rite) return null;
   const reply = G.tick - p.bellAt;
   if (reply >= 0 && reply < 24) return ['bellguard', reply];
+  if (G.cine) return null;                 // he does not toss his sword about while someone is speaking to him
   const beat = p.at % 720 - 420;
   if (beat >= 0 && beat < 120 && ['sword', 'rapier', 'sabre', 'katana'].includes(WEAPONS[G.save.equip]?.type)) return ['silverToss', beat];
   return null;
