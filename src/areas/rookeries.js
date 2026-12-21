@@ -70,7 +70,7 @@ const ROOM = {
     R(K, 'rk_plank_mud_lane', 'rk_ceil_soffit', 'rk_rubble_sill'); K.air(1, 2, 38, 22).solid(1, 2, 14, 9).solid(25, 2, 38, 9);
     back(K, 'rk_nogging', 'par_alley_mouth');
     K.wall('rk_brick_breast', 15, 0, 24, 12, 0.75, 1);
-    K.prop('sc_f_barrel_pair', 5, 23).prop('sc_w_lamp_bracket', 12, 17).prop('sc_w_sign_key', 28, 17).prop('sc_f_hand_cart', 33, 23).prop('extras/ex_rush_scar', 19, 6).prop('sc_w_rope_loop', 20, 11);
+    K.prop('sc_f_barrel_pair', 5, 23).prop('sc_w_lamp_bracket', 12, 17).prop('sc_w_sign_key', 28, 17).prop('sc_f_hand_cart', 33, 23).prop('extras/ex_rush_scar', 19, 6).prop('sc_w_rope_loop', 8, 17);
     K.candles(23, 3, 37);
     K.ent('sign', 28, 23, { text: 'THE LOW ROAD GATE. LOCKED FROM THE ROOFS: THE ROOF KING KEEPS ITS KEY.' });
     K.foe('rimeback', 18, 23);   // what came down the shaft: it keeps the gate now, under the breast
@@ -96,9 +96,9 @@ const ROOM = {
       .prop('sc_w_shutter_open', 6, 36).prop('sc_w_window_rush', 26, 28).prop('sc_w_window_rag', 10, 28).prop('sc_w_shutter_lit_slit', 72, 27).prop('sc_w_window_rush', 60, 28).prop('sc_w_pigeon_coop', 72, 9).prop('sc_w_washing_hook', 29, 36).prop('sc_w_washing_hook', 53, 27).prop('sc_w_downpipe', 31, 44).prop('sc_w_window_rag', 24, 8)
       .prop('sc_f_stool', 12, 40).prop('sc_f_pots_ledge', 20, 32).prop('sc_f_herb_tub', 74, 32).prop('sc_f_cradle', 10, 23).prop('sc_f_tub_stool', 66, 14).prop('extras/ex_bridge_anchor_post', 31.5, 32).prop('extras/ex_bridge_anchor_post', 50, 32).prop('extras/ex_lantern_on_post', 34, 48).prop('sc_f_straw_pallet', 22, 11);
     K.candles(48, 28, 49); K.candles(32, 28); K.candles(40, 76);
-    K.ent('chest', 61, 14, { item: 'gold', id: r.id }).ent('chest', 76, 40, { item: 'gold', id: r.id + ':low' });
+    K.ent('chest', 70, 14, { item: 'gold', id: r.id }).ent('chest', 76, 40, { item: 'gold', id: r.id + ':low' });
     K.foe('bruiser', 66, 48);
-    r.scen = { type: 'vigil', title: 'THE COURT TURNS OUT', text: 'EVERY DOOR ON THE GALLERIES IS SHUT ON YOU. OUTLAST THE COURT.', time: 1500, pool: ['snatcher', 'roofrunner', 'snatcher'], points: [P(40, 32), P(12, 40), P(70, 32), P(30, 48), P(66, 22)], max: 3, every: 90 };
+    r.scen = { type: 'vigil', title: 'THE COURT TURNS OUT', text: 'EVERY DOOR ON THE GALLERIES IS SHUT ON YOU. OUTLAST THE COURT.', time: 1500, pool: ['snatcher', 'roofrunner', 'snatcher'], points: [P(40, 32), P(12, 40), P(70, 32), P(30, 48), P(66, 22), P(8, 23)], max: 3, every: 90 };
   },
   // The Rope Walks: over the roofs east, three roofs and two rope bridges, rising to the Dovecote Tower's door. A yard
   // under each bridge: in the first the trap down into Mud Lane, in the second what someone dropped. The Roof King's
@@ -111,8 +111,8 @@ const ROOM = {
     K.solid(118, 15, 129, 22).plat(118, 129, 12, 'rkp_rope_bridge').solid(130, 12, 158, 22); trap(r, 41, 'rkp_cistern_lid'); trap(r, 69, 'rkp_cistern_lid');
     K.pole(143.8, 6, 12, RAIL).pole(148.4, 6, 12, RAIL).plat(144, 148, 9, 'rkp_cistern_stand').plat(144, 148, 6, 'rkp_cistern_lid');   // the water tower's stand and its lid
     night(K, 'par_sil_ropebridges', 'par_sil_lofts');
-    K.wall('rk_board_batten', 0, 0, 5, 24).wall('rk_board_batten', 154, 0, 159, 24).wall('rk_tar_lap', 6, 0, 39, 13, 0.7);
-    K.prop('bgobj/rk_roof_shack', 28, 20, { dim: 0.3 }).prop('bgobj/rk_loft_front', 59, 17, { dim: 0.25 }).prop('large/lg_pigeon_loft', 62, 17, { dim: 0.3 }).prop('bgobj/rk_stair_house', 88, 17, { dim: 0.3 }).prop('bgobj/rk_water_tower', 146, 12, { dim: 0.3 }).prop('large/lg_chimney_crowd', 108, 12, { dim: 0.1 })
+    K.wall('rk_board_batten', 0, 0, 5, 24).wall('rk_board_batten', 154, 0, 159, 24).wall('rk_tar_lap', 6, 0, 39, 24, 0.7);   // the house the hub's roof is: it stands down to the first roof, not a slab in the sky
+    K.prop('sc_w_window_rush', 23, 9).prop('sc_w_shutter_open', 32, 10).prop('sc_w_shutter_lit_slit', 36.5, 20).prop('bgobj/rk_roof_shack', 28, 20, { dim: 0.3 }).prop('bgobj/rk_loft_front', 59, 17, { dim: 0.25 }).prop('large/lg_pigeon_loft', 62, 17, { dim: 0.3 }).prop('bgobj/rk_stair_house', 88, 17, { dim: 0.3 }).prop('bgobj/rk_water_tower', 146, 12, { dim: 0.3 }).prop('large/lg_chimney_crowd', 108, 12, { dim: 0.1 })
       .prop('extras/ex_bridge_anchor_post', 34.5, 20).prop('extras/ex_bridge_anchor_post', 48, 20).prop('extras/ex_bridge_anchor_post', 66.5, 17).prop('extras/ex_bridge_anchor_post', 81, 17).prop('extras/ex_bridge_anchor_post', 117.5, 12).prop('extras/ex_bridge_anchor_post', 130, 12)
       .prop('sc_f_chimney_pots', 24, 20).prop('sc_f_pigeon_crate', 54, 17).prop('sc_f_tar_pot', 92, 17).prop('sc_f_shingle_bundle', 112, 12).prop('sc_f_tin_sheets', 136, 12)
       .prop('extras/ex_rooftop_lamp', 31, 20).prop('extras/ex_rooftop_lamp', 104, 12).prop('extras/ex_rooftop_lamp', 152, 12).prop('sc_f_rag_basket', 4, 14).prop('sc_f_crate_stack', 78.5, 20).prop('extras/ex_feather_scatter', 60, 17).prop('sc_f_rubbish_heap', 123, 15).prop('extras/ex_moss_shingle', 134, 12);
@@ -137,6 +137,7 @@ const ROOM = {
     // A quicker approach to the loft from the cook's end of the lane.
     K.plat(139, 142, 19, 'rkp_stoop_roof').plat(143, 147, 16, 'rkp_corbel_balcony').pole(144.1, 16, 23, RAIL).pole(147.1, 16, 23, RAIL);
     K.prop('sc_x_onion_basket', 146, 16);
+    K.hang('sc_c_washing_cut', 15, 2).hang('sc_c_eave_drip', 31, 2).hang('sc_c_pulley_block', 66, 2).hang('sc_c_washing_cut', 97, 2).hang('sc_c_lamp_chain', 126, 2).hang('sc_c_washing_cut', 151, 2);   // the lane's washing, strung under the roofs
     K.ent('chest', 137, 13, { item: 'gold', id: r.id });
     K.foe('watchman', 24, 23).foe('bravo', 118, 23).foe('knifeman', 86, 16).foe('snatcher', 142, 23);
     K.foe('censerknight', 60, 23);   // a Censer Knight of the Oathbound swings his smoke along the row
@@ -153,7 +154,7 @@ const ROOM = {
     K.solid(1, 53, 16, 53).solid(22, 45, 38, 45).pole(16.75, 45, 61, RAIL).pole(19.4, 45, 61, RAIL); for (const y of [58, 55, 50, 47]) K.plat(17, 19, y, RUNG);
     floor(37, 26, 45); floor(28, 8, 37); floor(22, 26, 28);
     K.plat(15, 24, 9, 'rkp_loft_landing').pole(15.2, 2, 9, ROPE).pole(24.3, 2, 9, ROPE);
-    K.wall('rk_limewash_lath', 0, 0, 39, 74, 0.72).wall('rk_lattice_render', 1, 2, 38, 21, 0.74, 1);
+    K.wall('rk_limewash_lath', 0, 0, 39, 74, 0.72).wall('rk_patch_boards', 1, 2, 38, 21, 0.6, 1);
     for (const [y, xs] of [[73, [14, 30]], [61, [8, 34]], [53, [6]], [45, [32]], [37, [10, 20]], [28, [22, 32]], [22, [10, 18]]]) for (const x of xs) K.prop('sc_w_pigeon_coop', x, y - 3);
     K.prop('sc_f_pigeon_crate', 20, 73).prop('sc_x_straw_heap', 34, 73).prop('sc_f_ladder_lean', 4, 73, { dim: 0.3 }).prop('sc_f_straw_pallet', 12, 61).prop('sc_f_pigeon_crate', 34, 45).prop('sc_x_straw_heap', 12, 53).prop('sc_x_straw_heap', 16, 37).prop('sc_f_sack_bundle', 30, 28).prop('sc_f_crate_stack', 20, 28).prop('sc_f_pigeon_crate', 14, 22).prop('extras/ex_feather_scatter', 22, 73).prop('extras/ex_feather_scatter', 20, 37).prop('extras/ex_bird_lime', 30, 22);
     K.candles(73, 6, 34); K.candles(37, 5, 34); K.candles(22, 5, 34);
@@ -169,10 +170,10 @@ const ROOM = {
     K.solid(1, 12, 30, 22).down(31, 12, 5, 22).solid(36, 17, 48, 22).solid(49, 20, 51, 22).solid(67, 20, 95, 22); trap(r, 57, 'rkp_cistern_lid'); trap(r, 100, 'rkp_cistern_lid');
     K.pole(106.8, 14, 23, RAIL).pole(112.4, 14, 23, RAIL).plat(107, 112, 20, RUNG).plat(107, 112, 17, RUNG).plat(107, 112, 14, 'rkp_loft_landing');   // the privy gantry's three decks
     night(K, 'par_sil_lofts', 'par_sil_walkways');
-    K.wall('rk_board_batten', 0, 0, 5, 24).wall('rk_board_batten', 114, 0, 119, 24).wall('rk_tar_lap', 80, 0, 113, 10, 0.7);
-    K.prop('large/lg_pigeon_loft', 14, 12, { dim: 0.3 }).prop('bgobj/rk_loft_front', 24, 12, { dim: 0.3 }).prop('bgobj/rk_coop_yard', 42, 17, { dim: 0.25 }).prop('bgobj/rk_roof_shack', 84, 20, { dim: 0.3 }).prop('extras/ex_chimney_stack_foot', 80.5, 20)
+    K.wall('rk_board_batten', 0, 0, 5, 24).wall('rk_board_batten', 114, 0, 119, 24).wall('rk_tar_lap', 80, 0, 113, 24, 0.7);   // the strongroom's house, down to the yard: the gantry climbs to its door
+    K.prop('extras/ex_door_frame_batten', 108.5, 14, { dim: 0.2 }).prop('sc_w_window_rush', 90, 12).prop('sc_w_shutter_lit_slit', 99, 12).prop('sc_w_downpipe', 113, 23).prop('large/lg_pigeon_loft', 14, 12, { dim: 0.3 }).prop('bgobj/rk_loft_front', 24, 12, { dim: 0.3 }).prop('bgobj/rk_coop_yard', 42, 17, { dim: 0.25 }).prop('bgobj/rk_roof_shack', 84, 20, { dim: 0.3 }).prop('extras/ex_chimney_stack_foot', 80.5, 20)
       .prop('sc_f_pigeon_crate', 8, 12).prop('sc_f_pigeon_crate', 40, 17).prop('sc_f_chimney_pots', 70, 20).prop('sc_f_tar_pot', 93, 20).prop('extras/ex_rooftop_lamp', 28, 12).prop('extras/ex_rooftop_lamp', 68, 20).prop('sc_f_rain_butt', 97, 23).prop('extras/ex_feather_scatter', 20, 12).prop('extras/ex_feather_scatter', 76, 20).prop('extras/ex_bird_lime', 46, 17).prop('sc_f_rubbish_heap', 64, 23);
-    K.ent('chest', 110, 14, { item: 'gold', id: r.id });
+    K.ent('chest', 111.5, 14, { item: 'gold', id: r.id });
     K.foe('roofrunner', 22, 12).foe('knifeman', 44, 17).foe('bravo', 74, 20);
     r.scen = { type: 'flight', title: 'THE ROOF RUN', text: 'THE ROOF KING\'S MEN ARE CLOSING THE ROOFS. RUN FOR THE FAR DOOR.', note: 'RUN FOR THE FAR DOOR', won: 'OVER THE ROOFS', lateTitle: 'THEIR BELL HAS GONE', lateNote: 'PAY THE ROOF KING\'S MEN IN STEEL',
       goals: [{ x: P(115, 23)[0], y: 23 * TILE, w: 64 }, { x: P(4, 12)[0], y: 12 * TILE, w: 64 }], time: 1620,   // the Low Road Gate's door, or the tower's (a clean run is 833 ticks one way, 856 the other; played for real 1156 to 1268)
