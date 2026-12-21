@@ -119,7 +119,7 @@ const ROOM = {
     r.stairKeep = [[26, 2, 27, 16], [38, 2, 39, 16]];   // the stair up from the gallery keeps off the chains it hangs by
     B(K, 'bk_mess_planks', 'bk_ceil_kingpost', 'bk_brick_stretcher'); K.air(1, 2, 78, 22).solid(10, 21, 24, 22).solid(40, 20, 48, 22); hung(K, 26, 38, 17, 'bkp_chain_gallery'); ladder(K, 30, 17); trap(r, 54);
     back(K, 'bk_mess_dado', 'par_mess_front', undefined, 80);
-    K.prop('sc_f_mess_bench', 12, 23, { dim: 0.2 }).prop('sc_f_mess_bench', 22, 23, { dim: 0.2 }).prop('sc_w_timetable', 6, 17).prop('sc_f_barrel_pair', 75.5, 23).prop('sc_f_sack_stack', 51, 23).prop('sc_f_ration_crate', 46, 20).hang('sc_c_loaf_net', 50, 2).hang('sc_c_tin_lantern', 14, 2).hang('sc_c_tin_lantern', 66, 2).prop('sc_x_mug_dice', 13, 21).prop('sc_f_stool', 60, 23)
+    K.prop('sc_f_mess_bench', 12, 23, { dim: 0.2 }).prop('sc_f_mess_bench', 22, 23, { dim: 0.2 }).prop('sc_w_timetable', 6, 17).prop('sc_f_barrel_pair', 73.5, 23).prop('sc_f_sack_stack', 51, 23).prop('sc_f_ration_crate', 46, 20).hang('sc_c_loaf_net', 50, 2).hang('sc_c_tin_lantern', 14, 2).hang('sc_c_tin_lantern', 66, 2).prop('sc_x_mug_dice', 13, 21).prop('sc_f_stool', 60, 23)
       .prop('sc_f_mess_table', 63.5, 23, { dim: 0.2 }).prop('sc_f_mess_table', 68, 23, { dim: 0.2 });   // the long table runs on down the east half
     K.candles(23, 3, 76); K.candles(21, 12, 22);
     K.foe('standardbearer', 17, 21);
