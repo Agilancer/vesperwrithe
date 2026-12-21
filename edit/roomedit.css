@@ -1,4 +1,4 @@
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-color: #5a4d70 #15111f; }   /* (dark scrollbars in Firefox and Edge too) */
 /* --th: how wide a picture on the left is (the previews control in the header: small, medium, large, huge) */
 :root { --th: 150px; --thh: 120px; }
 html, body { margin: 0; height: 100%; background: #0e0b16; color: #d8d2e6; font: 12px/1.4 system-ui, sans-serif; }
@@ -107,3 +107,16 @@ code { font-size: 11px; color: #c8bde0; }
 .styles .it.on { border-color: #e0a0ff; background: #34264a; }
 .mats { display: flex; flex-wrap: wrap; gap: 4px; }
 .mats button.on { background: #5a2f7a; border-color: #e0a0ff; }
+
+/* the loading bar (edit/index.html): over the whole page till the room is open */
+#loading { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(12, 9, 20, .94); transition: opacity .3s; }
+#loading.gone { opacity: 0; pointer-events: none; }
+#loading .box { width: min(420px, 86vw); padding: 18px 20px; border: 1px solid #5a4d70; background: #1a1426; }
+#loading b { color: #e0c8ff; }
+#loading p { margin: 10px 0 0; color: #c8bde0; }
+#loading #ldNote { color: #8f84a3; font-size: 12px; min-height: 1em; }
+#loading .bar { height: 10px; margin-top: 10px; border: 1px solid #5a4d70; background: #0c0914; }
+#loading .bar i { display: block; height: 100%; width: 0; background: #b07ae8; transition: width .2s; }
+#loading.bad .bar i { background: #e05050; }
+#loading.bad #ldText { color: #ff9090; }
+#loading.bad #ldNote { color: #e0b0b0; }

@@ -1368,12 +1368,16 @@ document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('cli
 window.addEventListener('resize', () => { resize(); clampCam(); });
 
 status('loading the art…');
+const loading = window.__loading || { step() {}, art() {}, done() {}, fail() {} };   // (the loading bar: edit/index.html)
+loading.step(0.3, 'Loading the art…');
 LIBS = await fetch('assets/libraries.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
-await loadArt();
+try { await loadArt((f) => loading.art(f)); } catch (e) { loading.fail(e && e.message); throw e; }
+loading.step(0.92, 'Opening the room…');
 need('gates'); need('zombie');
 setThumb(S.thumb, true); listRooms(); fillRooms(); resize();
 const want = (location.hash.match(/room=([\w-]+)/) || [])[1] || new URLSearchParams(location.search).get('room') || 'cloister_0';
 const wantMode = new URLSearchParams(location.search).get('mode'); if (MODES[wantMode]) S.mode = wantMode;
 openRoom(want);
 requestAnimationFrame(frame);
+requestAnimationFrame(() => loading.done());
 window.__roomedit = { S, ROOMS, WORK, EDITS, art: () => art, plateView, ownPlate, openRoom, recompose, items, bgItems, boxOf, pick, setMode, ghosts, decoView, stateOf, applyState, checkWork, changed, own, pushUndo, save: () => clone(WORK) };   // for tests and the console

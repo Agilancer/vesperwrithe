@@ -10,6 +10,33 @@
 <script type="module" src="edit/roomedit.js"></script>
 </head>
 <body>
+<div id="loading" role="progressbar" aria-label="Loading the room editor" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="box"><b>Room editor</b><p id="ldText">Loading the game's code…</p><div class="bar"><i id="ldBar"></i></div><p id="ldNote"></p></div>
+</div>
+<script>
+// The loading bar, up before any of the editor's own code: the game's code counted as its files arrive (how many there are
+// is not known till they are all in), then its art (src/assets.js loadArt reports each picture), then the room. If the
+// editor cannot start it says why here, instead of leaving a blank page.
+(function () {
+  var el = document.getElementById('loading'), bar = document.getElementById('ldBar'), txt = document.getElementById('ldText'), note = document.getElementById('ldNote');
+  var shown = 0, files = 0, phase = 'code', failed = false, last = Date.now();
+  function set(f, t) { last = Date.now(); f = Math.max(shown, Math.min(1, f)); shown = f; bar.style.width = (f * 100).toFixed(1) + '%'; el.setAttribute('aria-valuenow', String(Math.round(f * 100))); if (t) txt.textContent = t; }
+  try { new PerformanceObserver(function (l) { if (phase !== 'code') return; l.getEntries().forEach(function (e) { if (/\.(js|json)(\?|$)/.test(e.name)) files++; }); set(0.3 * (1 - Math.exp(-files / 70)), 'Loading the game\'s code… ' + files + ' files'); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
+  function fail(m) {
+    if (failed || !el.isConnected) return; failed = true; el.classList.add('bad'); txt.textContent = 'The editor could not start.';
+    note.textContent = (m ? m + '. ' : '') + 'Reload the page; if it fails again, a hard reload (Ctrl+Shift+R, or Ctrl+F5) fetches every file afresh.';
+  }
+  var slow = setInterval(function () { if (!el.isConnected || failed) return clearInterval(slow); if (Date.now() - last > 20000) note.textContent = 'Still waiting… a slow connection takes a while: the editor loads all of the game and its art (about 14 MB).'; }, 2000);
+  window.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') fail('a file of the game\'s code did not load (' + (t.src || 'a script') + ')'); else if (!t || t === window || !t.tagName) fail(e.message); }, true);
+  window.addEventListener('unhandledrejection', function (e) { fail(e.reason && e.reason.message ? e.reason.message : String(e.reason)); });
+  window.__loading = {
+    step: function (f, t) { phase = 'art'; set(f, t); },
+    art: function (f) { phase = 'art'; set(0.3 + 0.6 * f, 'Loading the art… ' + Math.round(f * 100) + '%'); },
+    done: function () { if (failed) return; set(1, 'Ready'); el.classList.add('gone'); setTimeout(function () { el.remove(); }, 350); },
+    fail: fail,
+  };
+})();
+</script>
 <header>
   <b>Room editor</b>
   <span class="grp seg" id="modes" title="What the mouse works on (keys 1, 2 and 3)">

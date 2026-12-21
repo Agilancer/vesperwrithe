@@ -4,6 +4,10 @@
 **Locally:** `python tools/serve.py 8410`, then http://localhost:8410/edit/ (add `#room=cloister_3` to open a room,
 `?mode=coll` or `?mode=bg` to open it in another way of working).
 
+It runs in Chrome, Edge, Firefox and Safari. It loads all of the game and its art (about 14 MB) before it opens a room:
+a bar shows how far it has got (the game's code, then the art, then the room), and if something fails to load it turns
+red and says what, instead of leaving the page blank (a hard reload, Ctrl+Shift+R or Ctrl+F5, fetches every file afresh).
+
 Any room of the game, drawn by the game's own painter (`src/world.js` `composeRoom`, `src/areakit.js`), sky and
 parallax included, so what you see is what the game shows. It is worked on in three ways, on the keys **1**, **2** and
 **3** (or the buttons at the top left):
