@@ -127,7 +127,7 @@ const ROOM = {
     K.up(15, 47, 5).plat(20, 23, 43).down(18, 38, 5).plat(14, 17, 38).up(15, 37, 15);   // up from the quay's catwalk: two short flights turning on landings, then the long one up under the crane catwalk onto the east floor
     K.solid(1, 48, 12, 48).solid(30, 48, 38, 48).plat(13, 25, 48, 'whp_crane_catwalk').down(20, 61, 12).plat(16, 19, 61).up(17, 60, 13);   // the quay's floor, and the stair down under its catwalk: two flights and a landing (it was twenty-five steps at a run)
     r.stairLands = [[16, 19, 61], [20, 23, 43], [14, 17, 38]];
-    K.wall('wh_sluice_frame', 0, 0, 39, 74, 0.68);
+    K.wall('wh_sluice_frame', 0, 0, 39, 74, 0.68).band('par_gate_tower', 1, 38, 73, { dim: 0.6 });   // the gate's chains and galleries behind its lowest storey, held as dark as the wall they stand on
     K.prop('sf_quay_pump', 34, 48).hang('sc_block_tackle', 21, 11).hang('sc_hang_lantern', 16, 11).prop('sw_tide_board', 6, 42).prop('sw_ship_lantern', 34, 40).prop('sw_ship_lantern', 6, 18).prop('sw_mooring_ring', 34, 66).prop('sf_herring_barrel', 33, 73).prop('sf_hawser_coil', 33, 23)
       .prop('extras/ex_rust_ring_run', 28, 10).prop('extras/ex_seep_crack', 16, 60).prop('extras/ex_tar_drips', 30, 56).prop('extras/ex_iron_quay_column', 35, 73).prop('extras/ex_iron_quay_column', 35, 65, { dy: 0 }).prop('extras/ex_iron_quay_column', 35, 57, { dy: 0 });
     K.candles(73, 34); K.candles(48, 3, 36); K.candles(23, 3, 36);
@@ -141,7 +141,7 @@ const ROOM = {
   wharf_9(r, K) {
     yard(r, K, 'wh_drowned_boards', 'wh_pile_row'); K.air(1, 0, 118, 22).solid(24, 17, 118, 22).air(28, 17, 33, 22); ladder(K, 28, 23, 14); trap(r, 28);
     water(r, K, 48, 60, 17, 20, 19); water(r, K, 78, 92, 17, 20, 19);
-    K.plat(50, 52, 16, 'whp_mooring_dolphin').plat(55, 58, 15, 'whp_fish_crates').pole(55.3, 15, 21, RAIL).pole(58.4, 15, 21, RAIL).pole(51.3, 16, 21, RAIL).plat(80, 90, 17, 'whp_barge_gunwale');
+    K.plat(50, 52, 16, 'whp_mooring_dolphin').plat(55, 58, 15, 'whp_pier_head').pole(55.3, 15, 21, RAIL).pole(58.4, 15, 21, RAIL).pole(51.3, 16, 21, RAIL).plat(80, 90, 17, 'whp_barge_gunwale');
     night(K, 'par_sil_city_wall', 'par_sil_piles');
     K.wall('wh_fender_quay', 0, 0, 5, 24).wall('wh_fender_quay', 114, 0, 119, 24);
     K.prop('bgobj/wb_drowned_house', 42, 17, { dim: 0.3 }).prop('bgobj/wb_drowned_house', 100, 17, { dim: 0.35, flip: true }).prop('bgobj/wb_net_tower', 70, 17, { dim: 0.4 }).prop('bgobj/wb_boat_shed', 12, 23, { dim: 0.4 }).prop('large/lg_moored_barge', 85, 20, { dim: 0.05 })
@@ -157,7 +157,7 @@ const ROOM = {
     B(K, 'wh_black_silt', 'wh_ceil_underdeck', 'wh_pile_row'); K.air(1, 2, 118, 22).solid(1, 2, 30, 8).solid(76, 2, 118, 8);
     K.up(34, 22, 9).solid(43, 14, 62, 14).plat(74, 94, 20, 'whp_landing_stage'); ladder(K, 52, 14); trap(r, 20);   // and a gangway between the two fendered piers, over the first of the drowned
     back(K, 'wh_pile_row', 'par_river_wall', undefined, 120);
-    K.prop('extras/ex_pile_column', 43.5, 23).prop('extras/ex_pile_column', 62, 23).prop('extras/ex_fendered_pier', 72.5, 23).prop('extras/ex_fendered_pier', 95.5, 23).prop('extras/ex_fendered_pier', 72.5, 16, { dy: 0 }).prop('extras/ex_fendered_pier', 95.5, 16, { dy: 0 })
+    K.prop('extras/ex_pile_column', 43.5, 23).prop('extras/ex_pile_column', 62, 23).prop('extras/ex_fendered_pier', 72.5, 23, { dim: 0.25 }).prop('extras/ex_fendered_pier', 95.5, 23, { dim: 0.25 }).prop('extras/ex_fendered_pier', 72.5, 16, { dy: 0, dim: 0.25 }).prop('extras/ex_fendered_pier', 95.5, 16, { dy: 0, dim: 0.25 })
       .prop('large/lg_boat_shelter', 104, 23, { dim: 0.1 }).prop('sf_eel_trap', 48, 14).prop('sf_crab_pots', 58, 14).prop('sf_grapnel', 66, 23).prop('sf_anchor', 82, 23).prop('sf_cask_buoy', 26, 23).prop('sw_mooring_ring', 70, 15).prop('sw_rope_fender', 88, 16)
       .prop('sx_wrack_mound', 78, 23).prop('sx_shells_stones', 38, 23).prop('sx_chain_loop', 90, 23).prop('extras/ex_weed_beard', 62, 17).prop('extras/ex_barnacle_crust', 96, 20).prop('extras/ex_mud_splash', 54, 23).hang('sc_hang_lantern', 50, 2);
     K.candles(23, 6, 110);
@@ -173,7 +173,7 @@ const ROOM = {
   // into the silt; the font's door on a shelf at the east end, only ever dropped from. What went down with her at the west end, and the bruiser who dives for it; an ironsting has her ballast.
   wharf_b(r, K) {
     B(K, 'wh_mussel_bed', 'wh_ceil_hull', 'wh_hull_ribs'); K.air(1, 2, 118, 22).solid(1, 2, 44, 9).solid(78, 2, 118, 11);
-    K.plat(46, 49, 20, 'whp_fish_crates').plat(50, 53, 17, 'whp_fish_crates').pole(46.3, 20, 23, RAIL).pole(49.4, 20, 23, RAIL).pole(50.6, 17, 23, RAIL).pole(53.3, 17, 23, RAIL).solid(54, 14, 66, 14).down(67, 14, 9); ladder(K, 60, 14);
+    K.plat(46, 49, 20, 'whp_fish_crates').plat(50, 53, 17, 'whp_fish_crates').plat(50, 53, 19, 'whp_fish_crates').solid(54, 14, 66, 14).down(67, 14, 9); ladder(K, 60, 14);
     K.solid(1, 20, 18, 22).solid(106, 17, 118, 22);   // the mussel bank where her cargo lies; the font's shelf, six rows sheer
     back(K, 'wh_hull_ribs', 'par_warehouse_hold', undefined, 120);
     K.prop('extras/ex_mast_column', 54.5, 23).prop('extras/ex_mast_column', 66, 23).prop('sf_rudder', 34, 23).prop('sf_anchor', 100, 23).prop('sf_ballast_barrow', 88, 23).prop('sf_harpoon_rack', 114, 17).prop('extras/ex_bull_rail', 107, 17).prop('sf_cork_floats', 58, 14)
@@ -208,9 +208,9 @@ const DRESS = {
     .prop('sw_tide_board', 30, 17).prop('sw_ship_lantern', K.W - 24, 15).prop('sw_mooring_ring', 16, 17).prop('sw_name_board', K.W - 18, 14)),
   boss: (K) => back(K.skin('wh_pile_row', 'wh_black_silt', 'wh_ceil_underdeck', 2, 0.26).tone(0.7, TIMBER, true).platKind('whp_landing_stage'), 'wh_sluice_frame', 'par_sluice_house', 0.7, K.W, K.H)
     .prop('extras/ex_pile_column', 5, K.H - 2).prop('extras/ex_pile_column', K.W - 5, K.H - 2).prop('extras/ex_pile_column', K.W / 2 - 5, K.H - 2).prop('extras/ex_pile_column', K.W / 2 + 5, K.H - 2)
-    // the lord's stagings stand 6 and 9 rows up: a crate stack by each end one and a posted one before the middle, so a 4-row jump mounts them
-    .plat(16, 19, 20, 'whp_fish_crates').plat(62, 65, 20, 'whp_fish_crates').plat(26, 29, 20, 'whp_fish_crates').plat(30, 32, 17, 'whp_fish_crates').pole(30.3, 17, 23, RAIL).pole(32.4, 17, 23, RAIL)
-    .plat(51, 54, 20, 'whp_fish_crates').plat(48, 50, 17, 'whp_fish_crates').pole(48.3, 17, 23, RAIL).pole(50.4, 17, 23, RAIL),
+    // the lord's stagings stand 6 and 9 rows up: a crate stack by each end one and a taller stack before the middle (crates on crates, never on posts), so a 4-row jump mounts them
+    .plat(16, 19, 20, 'whp_fish_crates').plat(62, 65, 20, 'whp_fish_crates').plat(26, 29, 20, 'whp_fish_crates').plat(30, 32, 17, 'whp_fish_crates').plat(30, 32, 19, 'whp_fish_crates').plat(30, 32, 21, 'whp_fish_crates')
+    .plat(51, 54, 20, 'whp_fish_crates').plat(48, 50, 17, 'whp_fish_crates').plat(48, 50, 19, 'whp_fish_crates').plat(48, 50, 21, 'whp_fish_crates'),
 };
 
 export function buildWharf(r, inside) {
