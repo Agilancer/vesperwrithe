@@ -498,6 +498,111 @@ B.javelineer = {
   },
 };
 
+// ---- the Oathbound (atlas foe_oathbound): six more of the big sworn armours, the same drill, their own missiles
+const OB_PYRE = names('ob', 'pyre', 4), OB_FROST = names('ob', 'frost', 6), OB_QUAKE = names('ob', 'quake', 6);
+const OB_COAL = names('ob', 'coal', 3), OB_CLOD = names('ob', 'clod', 2), OB_ARROW = names('ob', 'arrow', 16);
+// something that runs along the floor from where a blow lands, d the way it goes; it stops where the floor does
+function runner(e, F, x, y, d, frames, k = 0.6, life = 56, v = 2.4) { const f = F.floorAt(x, y - 20, y + 30); if (f !== null) F.shoot(e, { x, y: f, vx: d * v, r: 7, frames, dur: 4, flip: d < 0, think: quakeRun, ghost: true, life, dmg: dmgOf(e, F, k) }); }
+// a lob that comes down on him (or `off` px beside him) after about T ticks
+function lob(e, F, x, y, o) { const p = F.p, g = o.g, tx = p.x + (o.off || 0), T = F.clamp(Math.abs(tx - x) / (o.v || 3.2), 14, 90), ty = p.y - (o.ty ?? 24);
+  F.shoot(e, { x, y, vx: (tx - x) / T, vy: F.clamp((ty - y - 0.5 * g * T * T) / T, -7, 2), ...o }); }
+const puff = (s, F) => F.spawnFx('dust', s.x, s.y);
+// Rimeglaive: across a gap he vaults and comes down blade first, the frost running on from where it bites; near, the reap.
+B.rimeglaive = {
+  poise: 0.3, heavy: true,
+  free(e, F) {
+    if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
+    if (e.cd <= 0 && adx > 92 && adx < 190 && level(e, F, 40)) { F.face(e); if (play(e, F, 'vault')) e.cd = 150; return; }
+    if (close(e, F, 74)) return;
+    F.face(e);
+    if (e.cd > 0 || !level(e, F, 36)) return;
+    if (play(e, F, 'reap')) e.cd = 116;
+  },
+  ev(e, F, n, x, y) { if (n === 'thud') { slam(F, x, y, 4); runner(e, F, x, y, e.face, OB_FROST, 0.55, 46, 2.6); } },
+};
+// Pyrebrand: at a distance the rend, its fire running along the flags at him; near, the cleave from over his crown.
+B.pyrebrand = {
+  poise: 0.32, heavy: true,
+  free(e, F) {
+    if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
+    if (adx > 240 || e.cd > 0) { close(e, F, 64); return; }
+    F.face(e);
+    const melee = adx < 74 && level(e, F, 36);
+    if (!melee && !level(e, F, 30, 30)) { close(e, F, 64); return; }
+    if (play(e, F, melee ? 'cleave' : 'rend')) e.cd = melee ? 118 : 150;
+  },
+  ev(e, F, n, x, y) {
+    if (n === 'cast') { runner(e, F, x, y, e.face, OB_PYRE, 0.6, 72, 2.8); F.sfx('swingHeavy'); }
+    if (n === 'thud') slam(F, x, y, 4);
+  },
+};
+// Cestus Knight: up close, the jab and the cross; a man above him gets the uppercut; every third time, the pound, which
+// heaves the floor out on both sides of him.
+B.cestusknight = {
+  poise: 0.27,
+  free(e, F) {
+    if (!aware(e, F)) return;
+    if (close(e, F, 44)) return;
+    F.face(e);
+    if (e.cd > 0 || !level(e, F, 64, 30)) return;
+    if (F.dy(e) < -26) { if (play(e, F, 'upper')) e.cd = 84; return; }
+    e.combo = (e.combo || 0) + 1;
+    const pound = e.combo % 3 === 0;
+    if (play(e, F, pound ? 'pound' : 'jab')) e.cd = pound ? 128 : 58;
+  },
+  ev(e, F, n, x, y) { if (n === 'thud') { slam(F, x, y, 5); for (const d of [1, -1]) runner(e, F, x, y, d, OB_QUAKE, 0.5, 44, 2.4); } },
+};
+// Censer Knight: he keeps the length of his chain; inside it the lash, out past it the sling and its burning coal.
+B.censerknight = {
+  poise: 0.3, heavy: true,
+  free(e, F) {
+    if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
+    if (adx > 250 || e.cd > 0) { close(e, F, 86); return; }
+    F.face(e);
+    if (adx < 104 && level(e, F, 40)) { if (play(e, F, 'lash')) e.cd = 128; }
+    else if (play(e, F, 'sling')) e.cd = 140;
+  },
+  ev(e, F, n, x, y) {
+    if (n === 'cast') { lob(e, F, x, y, { g: 0.14, r: 5, frames: OB_COAL, dur: 4, life: 200, parry: true, onEnd: puff }); F.sfx('swing'); }
+    if (n === 'thud') slam(F, x, y, 2);
+  },
+};
+// Barrow Knight: from a way off he drags the mattock through the dirt and the clods fly at you; near, the hook.
+B.barrowknight = {
+  poise: 0.32, heavy: true,
+  free(e, F) {
+    if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
+    if (e.cd <= 0 && adx > 90 && adx < 220 && level(e, F, 50, 30)) { F.face(e); if (play(e, F, 'dig')) e.cd = 140; return; }
+    if (close(e, F, 62)) return;
+    F.face(e);
+    if (e.cd > 0 || !level(e, F, 36)) return;
+    if (play(e, F, 'hook')) e.cd = 122;
+  },
+  ev(e, F, n, x, y) {
+    if (n === 'thud') slam(F, x, y, 4);
+    if (n === 'cast') for (const off of [-22, 0, 22]) lob(e, F, x, y, { off, g: 0.16, v: 3, r: 4, frames: OB_CLOD, dur: 6, life: 160, dmg: dmgOf(e, F, 0.6), onEnd: puff });
+  },
+};
+// Greatbow Knight: a shaft straight at you, or three over a ledge and at long range; in his face, the kick, and a step back.
+B.greatbow = {
+  poise: 0.26,
+  free(e, F) {
+    if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
+    if (adx < 42 && e.cd2 <= 0 && level(e, F, 30)) { F.face(e); if (play(e, F, 'kick')) { e.cd2 = 90; e.cd = Math.max(e.cd, 24); } return; }
+    if (adx > 300) { close(e, F, 220); return; }
+    F.face(e);
+    if (e.cd > 0) return;
+    const high = F.dy(e) < -34 || adx > 170;
+    if (play(e, F, high ? 'volley' : 'loose')) e.cd = high ? 150 : 108;
+  },
+  ev(e, F, n, x, y) {
+    if (n !== 'cast') return;
+    if (e.anim === 'volley') for (const off of [-26, 0, 26]) lob(e, F, x, y, { off, g: 0.16, v: 3.4, ty: 30, r: 4, stick: 40, parry: true, set: OB_ARROW, draw: drawAngled, life: 220 });
+    else { const time = Math.max(10, Math.abs(F.p.x - x) / 6); F.shoot(e, { x, y, vx: e.face * 6, vy: F.clamp((F.p.y - 30 - y) / time, -1.5, 1.5), r: 4, stick: 40, parry: true, set: OB_ARROW, draw: drawAngled, life: 120 }); }
+    F.sfx('swing');
+  },
+};
+
 // ------------------------------------------------------------------------------------------ the kinds
 // Depth-0 numbers. Empty plate does not bleed. `reel: 0` because the drill below decides when a blow staggers one
 // (poise: a share of his life taken in a short while), not every blow.
@@ -583,5 +688,19 @@ export const pestilence = {
     pestwarden: K('Pestwarden', ['barracks'], 105, 17, 4, 65, [16, 24], 28, 123, {
       spawn: 'place', armour: true, weak: ['crush', 'fire'], bits: ['#2a4240', '#6c8a68', '#a68a66', '#c2cc3a'],
     }),
+  },
+};
+
+// The Oathbound: six more of the big sworn armours, on an atlas of their own (tools/art/foes/oathbound.mjs)
+const OB = (name, areas, hp, atk, def, xp, gold, bits, o = {}) => K(name, areas, hp, atk, def, xp, gold, 16, 83, { spawn: 'place', armour: true, weak: ['crush', 'storm'], bits, ...o });
+export const oathbound = {
+  ...knights, id: 'oathbound', name: 'The Oathbound',
+  kinds: {
+    rimeglaive: OB('Rimeglaive', ['wharf', 'barracks'], 58, 13, 3, 36, [7, 14], ['#122a52', '#5296b4', '#cceeee', '#38348e'], { resist: ['ice'], weak: ['crush', 'fire'] }),
+    pyrebrand: OB('Pyrebrand', ['cinder', 'barracks'], 56, 14, 3, 36, [7, 14], ['#120e1a', '#42384c', '#ec7a1a', '#a81d2b'], { resist: ['fire'], weak: ['crush', 'ice'], flame: { at: [[2, -86, 3, 1]], rate: 0.1, embers: 0.06, size: 1, cap: 8 } }),
+    cestusknight: OB('Cestus Knight', ['chainmarket', 'barracks'], 60, 12, 4, 36, [7, 14], ['#46172f', '#c27a47', '#e1a667', '#2a7a6a'], { weak: ['thrust', 'storm'] }),
+    censerknight: OB('Censer Knight', ['rookeries', 'barracks'], 52, 12, 3, 36, [7, 14], ['#393a56', '#b8bec8', '#c18b4a', '#58206c'], { weak: ['crush', 'dark'], resist: ['holy'] }),
+    barrowknight: OB('Barrow Knight', ['boneyards', 'barracks'], 64, 15, 3, 40, [8, 15], ['#101a1a', '#16504e', '#56aa8e', '#423842'], { weak: ['holy', 'crush'], resist: ['dark'] }),
+    greatbow: OB('Greatbow Knight', ['dukesrow', 'barracks'], 50, 12, 3, 36, [7, 14], ['#2b1919', '#8f662a', '#dcbf6c', '#3e7a38'], { weak: ['slash', 'storm'] }),
   },
 };

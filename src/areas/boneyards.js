@@ -118,6 +118,7 @@ const ROOM = {
     K.ent('vessel', 86, 17, { what: 'mana', id: r.id });   // at the end of the tomb shelf, over the necromancer
     K.foe('hivesexton', 46, 23);
     K.foe('necromancer', 84, 23).foe('boneguard', 62, 23).foe('boneguard', 20, 23);
+    K.foe('barrowknight', 40, 23);   // a Barrow Knight of the Oathbound digs among the graves
   },
   // The Old Crypt: under the Bone-Hole. The founders' bier on its dais under the flap, stone coffins in rows under a
   // low slab roof, the old knight who keeps them, and a wall at the west end that is not one.

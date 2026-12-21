@@ -67,6 +67,7 @@ const ROOM = {
     K.ent('sign', 80, 23, { text: 'THE CHAINMARKET SQUARE' }).ent('brazier', 51, 23).ent('brazier', 115, 23);
     K.ent('chest', 57, 9, { item: 'gold', id: r.id + ':leads' });
     K.foe('snatcher', 66, 23).foe('watchman', 120, 23).foe('roofrunner', 122, 16);
+    K.foe('cestusknight', 94, 23);   // a Cestus Knight of the Oathbound keeps the middle of the market street
     r.scen = { type: 'ambush', title: 'THE CURFEW BELL', text: 'THE BELL HAS RUNG. THE WATCH CLEARS THE SQUARE: CUT THEM DOWN.', waves: [[at('watchman', 72, 23), at('watchman', 118, 23)], [at('redsword', 48, 23), at('redbow', 98, 21), at('redsword', 148, 20)], [at('redsword', 104, 23, { elite: true }), at('watchman', 62, 23), at('redbow', 122, 16)]] };
   },
   // The Weigh House: the market's great scale hangs out of true, and its pans are the way to the tally gallery and the
