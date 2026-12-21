@@ -3,11 +3,13 @@
 // back on their haunches with one claw drawn behind the shoulder and rake it across him; they crouch and spring; they
 // throw their heads back to howl. The Moonhowler is the old one who waits at the ford, maned and scarred, a broken
 // manacle still on his wrist; the whelp is a young wolf-thing that has not stood up yet.
-// Drawn on the werewolf's own body (_lycan_rig.mjs) with the heads of _lycan_heads.mjs.
+// The Lycan and the Moonhowler are drawn on the Moonfang's body (lycanCast, tools/art/foes/moonfang.mjs); the whelp
+// on the werewolf's own body (_lycan_rig.mjs) with the heads of _lycan_heads.mjs.
 import { fr, cycle, bakeFamily, S, Cc, VOID, clamp, lerp, hash } from './_elements.mjs';
 import { wolfman, LEN, PUPHANDS, PUPFEET, PUPFOOTAT } from './_lycan_rig.mjs';
-import { headPal, WHELP, BIG, BIGEARS, EARS } from './_lycan_heads.mjs';
-import { FOES_BEASTS as BE, ZOMBIE as Z, ENV } from '../palette.mjs';
+import { headPal, WHELP, EARS } from './_lycan_heads.mjs';
+import { lycanCast } from './moonfang.mjs';
+import { FOES_BEASTS as BE, ZOMBIE as Z } from '../palette.mjs';
 
 const dark = (R) => R.map((_, i) => R[Math.max(0, i - 1)]);
 const kind = (id, R, o = {}) => { const hp = { nose: VOID, eye: Z.eye, glint: Z.eyeGlow, tooth: Z.bone, maw: Z.rot, lift: 1, ...(o.head || {}) };
@@ -171,7 +173,6 @@ function anims(o) {
 }
 
 const BASE = { hip: [0, 37], lean: 14, curl: 28, nk: 62, head: 'level', jaw: 1, ears: 'fwd', an: [-4, 30], af: [32, 30], hn: 'hang', hf: 'hang', fn: [7, 0, 0], ff: [-8, 0, 0], tl: [100, 6, 5], hack: 0.6, br: 0 };
-const BASE_OLD = { ...BASE, lean: 8, curl: 26, nk: 54, an: [10, 30], af: [34, 34] };   // he stands taller
 const PUP_BASE = { ...BASE, hip: [-6, 27], lean: 54, curl: 26, nk: 64, jaw: 0, hack: 1, anT: [15, 0.6, 1], afT: [20, 0.6, 1], hn: 'plant', hf: 'plant', fn: [-1, 0, 0], ff: [-8, 0, 0], tl: [116, 7, 3] };
 // the adults' grey all over, the breast a step paler; an adult's hands and feet on a body two thirds the size
 // its ears: the grown ones cut down three rows
@@ -184,119 +185,19 @@ const PUP = kind('wh', BE.wolf, { z: 0.66, si: 4, SD: BE.crow, sdi: 3, bi: 5, ri
 // the end of a death: what lies there breaks up in chunks three pixels square, from the top down (no checker)
 const melt = (last, n = 3) => Array.from({ length: n }, (_, j) => ({ ...last, o: { melt: (j + 1) / (n + 1) } }));
 const draw = (K) => (k, p, o) => { const g = wolfman(k, K, p); if (o && o.melt) { const im = k.F.img, b = im.bounds(); if (b) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (hash((x / 3) | 0, (y / 3) | 0, 7) < o.melt * (1.25 - 0.5 * (y - b.y) / b.h)) im.px(x, y, 0); } return g; };
-// A slate saddle, lit throat and split silver eyebrow. Ear anchors still follow the shared rig.
-const mantle=[BE.crow[0],BE.wolf[1],BE.crow[3],BE.crow[4],BE.crow[5],BE.feather[5],BE.wolf[6]];
-const mask=[
- '......ssmmllLLL',
- '....asssmmlllLLH',
- '..aasssmmsssmmllL',
- '.assmlllmmmooommll',
- 'assmlllmllLLHLoosmlL',
- '.asmllmsllmooygkolllHHnn',
- 'assmmsslLLLmsookmlLHHHnn',
- 'aasssmlHHHHLLLHHHHHHHln',
- '.assmlllmlHHHHllmmmsso',
- '..assmmsmllloTTokkoTTo'];
-const muzzle={
- shut:[...mask,'...asmmslllsokkooksso','..asmmsmlmmmlLLHHHlmo','..assmsssammmlllmma','...aasaa...asssa'],
- open:[...mask,'...asmmsllmoqTokkkkTo','..assmsmlmoqkkkkkkko','..aasmmmoqppppqqko','...aasssoqppppppTTTo','.....aasmllLLHHHHlmo','.......aassmmllmma']
-};
-const tipped=(rows,s)=>{
- const out=Array.from({length:rows.length+9},()=>Array(26).fill('.'));
- rows.forEach((r,y)=>[...r].forEach((c,x)=>{out[y+4+Math.round((x-11)*s)][x]=c;}));
- return out.map(r=>r.join(''));
-};
-const muzzleAt=s=>({pivot:[6,13-Math.round(s*5)],earN:[6,5-Math.round(s*5)],earF:[11,5],shut:tipped(muzzle.shut,s),open:tipped(muzzle.open,s)});
-const howlUp=[
- '.............nn',
- '............Lnnn',
- '............LlNk',
- '...........LLlm',
- '...........Llmk',
- '..........LLlmk',
- '..........Llmmk',
- '.........LLlmko',
- '.........Llmmko',
- '........LLlmmkoo',
- '........Lllmkkoso',
- '.......oLlmmksssl',
- '......ooLlmmmsslL',
- '.....oygllmmmsllH',
- '....smoolmmmmslLH',
- '...smmmmmmmmsslHH',
- '..smmmlmmmmssslH',
- '.smmmllmmmmssal',
- 'smmmlllmmmmss',
- 'smmllllmmmss',
- '.smmlllmmmsss',
- '.ssmmmmmmmssa',
- '..aassmmsssa',
- '...aasssaa'];
-const howlOpen=[
- '.............nn',
- '............Lnnn',
- '............LlNk',
- '...........LLlmT',
- '...........Llmkq...T',
- '..........LLlmqq..TD',
- '..........Llmkqqq.DD',
- '.........LLlmTqpqDDd',
- '.........Llmmqppqdd',
- '........LLlmkqppDDd',
- '........Lllmqqpqdd',
- '.......oLlmmkqqDDd',
- '......ooLlmmmkDDd',
- '.....oygllmmmsddH',
- '....smoolmmmmssHH',
- '...smmmmmmmmssHHl',
- '..smmmlmmmmsssHl',
- '.smmmllmmmmssall',
- 'smmmlllmmmmss',
- 'smmllllmmmss',
- '.smmlllmmmsss',
- '.ssmmmmmmmssa',
- '..aassmmsssa',
- '...aasssaa'];
-const wide=(rows)=>rows.map((r,y)=>y<12?'..'+r:r.slice(0,6)+r[6]+r[6]+r.slice(6));
-const GREY = kind('ly', BE.wolf, { z:1.09, si:4, SD:BE.crow, sdi:3, BL:BE.wolf, bi:5, rim:BE.crow[5], aw:1.04, neckW:14,
- heads:{level:muzzleAt(0),up:muzzleAt(-.28),down:muzzleAt(.24),howl:{pivot:[9,20],earN:[2,17],earF:[3,14],neck:.9,shut:wide(howlUp),open:wide(howlOpen)}},
- head:{eye:BE.ember[3],glint:BE.ember[5],lift:0} });
-// near black, not navy: the hound's neutral darks for his body over the crow's black, the crow's blue left only as a
-// thin cold rim where the moon catches him
-const NIGHT = [BE.crow[0], BE.hound[0], BE.hound[1], BE.hound[2], BE.hound[3], BE.hound[4], BE.hound[5]];
-// his mane and the grizzle of his breast: silver, from the night's blue up to the moon
-const SILVER = [BE.crow[1], BE.crow[3], BE.crow[4], BE.feather[5], BE.feather[6], ENV.moon[1], ENV.moon[2]];
-// A split silver brow, cut by the scar. Key the lower jaw independently.
-const elderBrow=[
- '......smmlllmm......',
- '...smmllmmmmssmmm...',
- '..asmmmmmmmsxssmmm..',
- '.asmmmmmmssmxmmllmm.',
- 'assmmmmmssooxoosmmmm',
- 'assmmmmmmsoyyokksmlllllllnnn',
- 'aasmmmmmmsoyyoksmmmllllllmnn',
- '.asmmmmmmsmxmmmmmmmmmmmmmmmn.',
- '..asmmmmmmmxmmsssaaaaoooooao.',
- '..oasmmmssooTTokkoookkooTTo.'];
-// a grid a step down its coat (his night coat keeps its lights to the planes that face the moon)
-const dim=(rows)=>rows.map((r)=>r.replace(/[HLlms]/g,(c)=>({H:'l',L:'l',l:'m',m:'s',s:'a'}[c])));
-const tipElder=(rows,s)=>rows.map((r,i)=>r.padEnd(29,'.')).reduce((out,r,y)=>{
- [...r].forEach((c,x)=>{out[y+5+Math.round((x-11)*s)][x]=c;});return out;
-},Array.from({length:rows.length+12},()=>Array(29).fill('.'))).map(r=>r.join(''));
-const elderHead=s=>({pivot:[6,14-Math.round(s*5)],earN:[5,5],earF:[10,5],
- shut:tipElder([...elderBrow,...dim(['..smlLlmssooTokkkkkkkooto','..smllmsmmlLLHHHHHHLLlo','..ammmsammmlllmmma','..asa..asmmssaa'])],s),
- open:tipElder([...elderBrow,...dim(['..smlLlmsqooTokkkkkkkkTo','..smllmsqoqqkkkkkko','..ammmsaoqppqqkkoo','..asmmsoqppppppppppTTo','...asmmmllLLLHHHHHHllo','.....aassmmllllmma'])],s)});
-const OLD = kind('mh', NIGHT, { z: 1.3, si: 3, SD: NIGHT, sdi: 2, BL: SILVER, bi: 3, rim: BE.crow[5], rimLum: 60, wide: 1.12, bibS: 0.56, aw: 1.18, neckW: 17, tailK: 1.12, tlAdd: [50, -14, 1], MN: SILVER, mi: 4, mane: 1.5, cuff: ENV.iron,
-  heads:{level:elderHead(0),up:elderHead(-.28),down:elderHead(.24),howl:{...BIG.howl,shut:dim(BIG.howl.shut),open:dim(BIG.howl.open)}}, ears: BIGEARS, head: { eye: ENV.moon[3], glint: ENV.moon[2], scar: BE.pink[3], lift: 0 } });
 export const KINDS = {
-  lycan: { name: 'Gallowswood Lycan', cell: [224, 176, 96, 152], base: BASE, draw: draw(GREY), anims: () => anims({ base: BASE, z: 1.09, walk: 0.417, run: 2.6, rakeBox: [6, -70, 46, 67], biteBox: [20, -46, 52, 33], airBox: [-3, -58, 49, 49], upBox: [-8, -106, 38, 66] }) },
-  // the old one, black, half again the lycan's weight and a head taller: a silver mane, a torn ear, a scar across an
-  // eye gone moon-pale, the manacle they once held him by still on his wrist. His howl brings the wolves.
-  moonhowler: { name: 'Moonhowler', cell: [304, 256, 136, 224], base: BASE_OLD, draw: draw(OLD), anims: () => anims({ base: BASE_OLD, z: 1.3, old: true, walk: 0.542, run: 2.8, rakeBox: [6, -112, 58, 112], airBox: [-4, -70, 60, 60] }) },
   // a young wolf-thing that has not stood up yet: lean, leggy, all ears and paws, the tail carried low, its hackles up
   lycanwhelp: { name: 'Lycan Whelp', cell: [160, 112, 72, 96], base: PUP_BASE, draw: draw(PUP), anims: () => anims({ base: PUP_BASE, quad: true, z: 0.66, nr: 6, walk: 0.3, run: 2.2, rakeBox: [8, -24, 30, 24], biteBox: [8, -24, 30, 24], airBox: [-1, -26, 22, 22] }) },
 };
 
 
 // the finishing pass keeps its clean-up and its glints, but the coats' values are set here, by hand
-export function bake() { const { atlas, meta } = bakeFamily(KINDS); for (const id of Object.keys(KINDS)) meta.kinds[id]._polish = { lift: 0, spread: false }; return { atlas, meta }; }
+// The Lycan and the Moonhowler are drawn on the Moonfang's body in the greyfang's and the nightmane's coats
+// (lycanCast in tools/art/foes/moonfang.mjs), with the clips, blow frames, boxes and speeds they always had here; the
+// whelp is still this rig's own.
+export function bake() {
+  const { atlas, meta } = bakeFamily(KINDS), whelp = meta.kinds;
+  for (const id of Object.keys(KINDS)) whelp[id]._polish = { lift: 0, spread: false };
+  meta.kinds = { ...lycanCast(atlas), ...whelp };
+  return { atlas, meta };
+}

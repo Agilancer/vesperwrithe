@@ -6,7 +6,7 @@
 // the nape, the elbows, the hocks and the belly break the outline with them. The last three breeds wear the
 // Gallowswood lycans' coats on this body: the grey lycan's slate mane, the Moonhowler's night coat, silver mane,
 // scar and manacle, and the whelp's sleek grey under a dark saddle.
-import { Atlas } from '../px.mjs';
+import { Atlas, hash } from '../px.mjs';
 import { FOES_BEASTS as B, ENV } from '../palette.mjs';
 import { Frame,FG,INK,LIGHT,add,unit,perp,ikp,f,bakeFamily,angles } from './_garrison.mjs';
 
@@ -516,7 +516,7 @@ const scaled=(p,z)=>{
   if(p.arc)q.arc=p.arc.map(v=>Array.isArray(v)?m(v):v);
   return q;
 };
-function render(b,p0){
+function render(b,p0,o={}){
   Z=b.z||1;
   const p=scaled(p0,Z),F=new Frame(204,152,98,132);
   FLOOR=F.P([0,0])[1];
@@ -547,6 +547,12 @@ function render(b,p0){
   });
   F.pts={eye:add(h,off(p.up?[4,-4]:[3,-2])),tip:n,mouth:add(h,off(p.up?[10,-9]:[18,3])),far:a};
   despeckle(F.img,b);
+  // the dead lycan's melt (as the Gallowswood lycans melt): the body goes in squares of three, from the top down
+  if(o.melt){
+    const im=F.img,bb=im.bounds();
+    if(bb)for(let y=bb.y;y<bb.y+bb.h;y++)for(let x=bb.x;x<bb.x+bb.w;x++)
+      if(hash((x/3)|0,(y/3)|0,7)<o.melt*(1.25-.5*(y-bb.y)/bb.h))im.px(x,y,0);
+  }
   F.finish({color:INK,selout:false});
   Z=1;
   return F;
@@ -639,6 +645,106 @@ function clips(b){
     pose(5,{...after,fn:[-19,-7],ff:[22,-3],a:[48,-63,-35],arc:[[23,-11],[78,-20],true],speed:true},cut([0,-71,60,61])),
     pose(10,{...low,sash:-12}),pose(6,{}));
   return clips;
+}
+// ---------------------------------------------------------------- the Gallowswood lycans, on this body
+// The Lycan (the greyfang's coat) and the Moonhowler (the nightmane's) as the woods' own kinds: every clip that
+// src/foes/lycans.js plays, frame for frame and tick for tick as the old drawings had them, the same blow frames, boxes
+// and speeds (tools/art/foes/lycans.mjs bakes them into foe_lycans beside the whelp).
+// A gait timed for those clips: frames of the given lengths, the body carried `speed` px a tick. A foot is planted for
+// `duty` of the cycle and slides back exactly as far as the body goes in that time, so it never skates; the run's duty
+// is under a half, so it has its moments off the ground.
+function paced(run,durs,speed,z,duty){
+  const T=durs.reduce((s,v)=>s+v,0),S=speed*T*duty/z,lift=run?17:9;
+  const foot=ph=>{
+    ph=((ph%1)+1)%1;
+    if(ph<duty){const f=ph/duty;return [S/2-S*f,0,f<.7?0:(f-.7)/.3*20];}
+    const u=(ph-duty)/(1-duty);
+    return [S*(u-.5),-Math.sin(u*Math.PI)*lift,45-u*65];
+  };
+  let acc=0;
+  return {loop:true,speed,frames:durs.map(d=>{
+    const ph=acc/T,a=ph*Math.PI*2,x=Math.cos(a),y=Math.round(Math.cos(2*a)*2),dy=run?-y:y;
+    acc+=d;
+    const paw=k=>[7+k*x*(run?26:18),-30-Math.round(10*Math.max(0,k*x)**2)+Math.round(5*Math.max(0,-k*x)),53-k*x*30];
+    return pose(d,{hip:[-6,-35+dy],c:[run?12:6,(run?-54:-59)+dy],bc:[run?12:6,(run?-54:-59)+y],bhip:[-6,-35+y],fn:foot(ph),ff:foot(ph+.5),
+      n:paw(-1),a:paw(1),head:[14+Math.round(Math.sin(a)*1.5),-7-Math.round(dy*.5)],sash:-8+dy*2+Math.round(Math.sin(a)*3),
+      tilt:(run?8:3)+Math.round(Math.sin(2*a-.9)*(run?5:4)),ear:(run?3:0)+Math.max(0,Math.round(Math.sin(2*a-1.8)*2)),jaw:run?4:1+(Math.sin(a)>.5?1:0),
+      tail:tail.map((v,j)=>v+(run?14:0)+Math.round(Math.sin(a-j*.65)*8))});
+  })};
+}
+// o: z the breed's size; walk, run (px a tick); old: the Moonhowler (a two-fisted smash for the rake, no bite, dash or
+// rising claw); the boxes of the old clips
+function lycanClips(o){
+  const W=[10,11,10,11,10,11,10,11],z=o.z;
+  const idle=loop([[14,0,0,1,0],[10,-1,0,1,0],[14,-2,2,2,1],[10,-1,2,1,0]].map(([d,y,t,jaw,ear],i)=>pose(d,{
+    hip:[-7,-36+y],c:[5,-59+y],head:[14,-7],jaw,ear,tilt:t,n:[16,-27+y,40],a:[34,-39+y,26+y],sash:4+y,
+    tail:tail.map((v,j)=>v+Math.round(Math.sin(i*1.57-j*.65)*9))})));
+  const spring={...low,c:[9,-57],hip:[-11,-42],n:[38,-48,8],a:[43,-60,-12],fn:[-35,-21],ff:[5,-19],tail:[178,188,198,211]};
+  const reach={...swipe,arc:undefined,n:[50,-37,8],a:[22,-25,60],jaw:6,tilt:14};
+  // the rake: drawn back, the claw cocked behind the shoulder and held (the tell, its glint), across him, the reach
+  // held, back
+  const rake={hit:[3,4],box:o.rakeBox,frames:[pose(5,{...rear,n:[-26,-47,-45],tilt:-4,jaw:3}),pose(11,rear),pose(6,coil(rear)),
+    pose(3,swipe),pose(8,reach),pose(10,after),pose(8,{tilt:5,tail:[170,186,204,222]})]};
+  // the Moonhowler's smash: both fists up, held over his head (the tell), deeper with the glint, down through the arc
+  // into the ground, and up off it
+  const fists=(t,n,a,x={})=>({...up,up:false,tilt:t,n,a,...x});
+  // (the fists go up behind the head, never across the muzzle)
+  const smash={hit:[3,4],box:o.rakeBox,frames:[pose(5,fists(-12,[-16,-80,-112],[-2,-78,-96],{jaw:3})),pose(12,fists(-26,[-10,-98,-96],[4,-97,-86])),
+    pose(6,fists(-34,[-13,-99,-104],[2,-98,-92],{jaw:9,glint:true,tail:[188,202,218,230],ear:6})),
+    pose(3,{...low,c:[14,-39],n:[39,-14,23],a:[46,-13,20],jaw:8,arc:[[6,-90],[68,-71]]}),pose(8,{...low,c:[14,-38],n:[40,-12,16],a:[47,-11,14],jaw:6,ear:5}),
+    pose(10,{...low,c:[10,-44],hip:[-8,-27],n:[30,-18,30],a:[42,-20,20],fold:.5,jaw:3}),pose(8,{tilt:5,tail:[170,186,204,222]})]};
+  // the bite: low, the jaws wide in the tell, in, shut, and the shake as it lets go
+  const bite={hit:[2,3],box:o.biteBox,frames:[pose(6,low),pose(14,coil(low,{jaw:10,tilt:-12})),
+    pose(3,{...low,c:[19,-38],head:[21,-4],jaw:2,tilt:8,ear:6,speed:true}),pose(7,{...low,c:[17,-37],head:[19,-2],jaw:0,tilt:18,ear:4}),
+    pose(10,{...low,c:[13,-39],head:[16,-4],jaw:3,tilt:10,ear:3}),pose(8,{...low,hip:[-8,-30],c:[7,-50],n:[13,-22,30],a:[34,-28,22],fold:.4,jaw:1,tilt:2})]};
+  // the howl: down, the head goes up and back (the glint), the throat works through the held note, down again
+  const sing={...up,c:[-7,-67],sash:-10,tilt:-64,jaw:9,ear:5},draw={...sing,c:[-7,-66],jaw:7,tilt:-60,sash:-9};
+  const howl={hit:3,frames:[pose(6,low),pose(6,{...up,up:false,tilt:-26,jaw:3}),pose(6,{...up,glint:true,ear:5,sash:-8}),
+    pose(10,sing),pose(10,draw),pose(10,sing),pose(10,draw),pose(10,{tilt:-8})]};
+  const A={
+    idle,move:paced(false,W,o.walk,z,.5),run:paced(true,Array(8).fill(3),o.run,z,.35),
+    attack:o.old?smash:rake,...(o.old?{}:{bite}),howl,
+    crouch:clip(pose(6,{...low,c:[7,-48]}),pose(10,coil(low))),
+    air:{loop:true,hit:[0,1],box:o.airBox,frames:[pose(5,spring),pose(5,{...spring,n:[36,-36,18],tail:[184,196,210,222]})]},
+    pland:clip(pose(4,{...low,n:[25,-10,4],tail:[166,158,152,150],sash:8,ear:5}),pose(8,{...low,c:[9,-46],tail:[178,186,196,206],sash:2}),pose(6,{})),
+    // the core's hop: crouched with the arms thrown back, rising, falling
+    jump:clip(pose(6,{...low,n:[-20,-22,150],a:[-4,-26,140],tail:[188,196,206,216]}),pose(6,{...spring,n:[-27,-20,152]}),pose(6,spring)),
+    land:clip(pose(4,{...low,tail:[166,158,152,150],sash:8,ear:5}),pose(6,{...low,c:[9,-50],hip:[-8,-29],fold:.4,tail:[178,186,196,206],sash:2})),
+  };
+  if(!o.old){
+    // the lunge's own drawing: flat out along the floor, the claws past the muzzle, the legs changing over
+    const flat={...rush,arc:undefined,c:[20,-45],hip:[-4,-31],head:[16,-4],n:[50,-33,2],a:[42,-38,14],jaw:6,tilt:10,ear:6,sash:-12,tail:[172,176,182,190]};
+    A.dash={loop:true,frames:[pose(4,flat),pose(4,{...flat,fn:[6,-7],ff:[-29,-10],c:[20,-46],tail:[174,180,186,194]})]};
+    // the rising claw: sunk under him looking up with the claws cocked at the hip (the tell), up through him, held
+    // overhead, down
+    A.upclaw={hit:[1,2],box:o.upBox,frames:[pose(12,coil(low,{n:[6,-10,-30],tilt:-20})),
+      pose(3,{c:[10,-60],n:[35,-80,-57],arc:[[8,-12],[77,-34]],jaw:7,tilt:-26,ear:5,tail:[190,200,208,214]}),
+      pose(8,{c:[8,-62],n:[22,-84,-96],tilt:-34,jaw:4,ear:3}),pose(10,{tilt:-8})]};
+  }
+  A.hurt=clip(pose(3,flinch),pose(8,{...hurt,bc:[5,-59],c:[-6,-56],tilt:-12,jaw:4,ear:4}),pose(5,{tilt:-4,jaw:2}));
+  const melt=(n)=>Array.from({length:3},(_,j)=>pose(n,pile,{o:{melt:(j+1)/4}}));
+  A.death=clip(pose(5,{...flinch,tilt:-62,jaw:10,c:[-13,-58]}),pose(7,{...hurt,bc:[-12,-54],bhip:[-7,-36],c:[-8,-46],hip:[-10,-28],fold:.5,n:[-28,-20,100],tilt:-34}),
+    pose(6,{...low,bc:[9,-40],bhip:[-9,-23],c:[8,-30],hip:[-10,-23],tilt:24,jaw:8,ear:6,head:[14,-2],n:[20,-13,0],a:[36,-13,0],tail:[150,160,172,186]}),
+    pose(30,pile),...melt(5));
+  return A;
+}
+// -> { kind: {meta clips}, ... } added to `atlas` under the frame prefix `ly`
+export function lycanCast(atlas){
+  const cast={
+    lycan:[breeds.greyfang,{z:1,walk:.417,run:2.6,rakeBox:[6,-70,46,67],biteBox:[20,-46,52,33],airBox:[-3,-58,49,49],upBox:[-8,-106,38,66]}],
+    moonhowler:[breeds.nightmane,{z:breeds.nightmane.z,old:true,walk:.542,run:2.8,rakeBox:[6,-112,58,112],airBox:[-4,-70,60,60]}],
+  };
+  const defs={},spec={};
+  for(const [id,[b,o]] of Object.entries(cast)){spec[id]=lycanClips(o);defs[id]={anims:()=>spec[id],draw:(p,x)=>render(b,p,x)};}
+  const {meta}=bakeFamily('ly',defs,atlas);
+  // the game reads these clips as the woods' lycans always had them: hit frame indices and one box, no events
+  for(const [id,clips] of Object.entries(spec))for(const [nm,c] of Object.entries(clips)){
+    const m=meta.kinds[id][nm],out={frames:m.frames,dur:m.dur,loop:m.loop};
+    for(const k of ['hit','box','speed'])if(c[k]!==undefined)out[k]=c[k];
+    meta.kinds[id][nm]=out;
+  }
+  for(const kind of Object.values(meta.kinds))kind._relief=false;
+  return meta.kinds;
 }
 export function bake(){
   const defs={};
