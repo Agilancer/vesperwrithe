@@ -25,10 +25,11 @@ function swipe(e, F) { if (e.state !== 'attack') return false; blow(e, F); if (o
 // under it; then it drops through the bough on to him, claws out, and the hunt goes on from where it lands
 function perched(e, F) {
   if (!e.perch) return false;
+  e.noNav = true;   // it waits on its limb: the core's pathfinder must not walk it off to him (the whelps say the same)
   F.face(e); if (e.state !== 'idle') go(e, F, 'idle');
   const dx = Math.abs(F.dx(e)), dy = F.dy(e);
   if (!F.p.dead && dy > 40 && dy < 300 && dx < (e.perch.range || 64)) {
-    e.perch = null; e.y += 4; e.ground = false; e.vy = 0.5; e.vx = e.face * F.clamp(dx / 30, 0.4, 2); go(e, F, 'air'); F.sfx('jump');
+    e.perch = null; e.noNav = false; e.y += 4; e.ground = false; e.vy = 0.5; e.vx = e.face * F.clamp(dx / 30, 0.4, 2); go(e, F, 'air'); F.sfx('jump');
   }
   return true;
 }
