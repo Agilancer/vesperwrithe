@@ -115,7 +115,7 @@ const ROOM = {
     K.down(22, 27, 9).solid(31, 36, 33, 37).plat(34, 38, 36, 'osp_shoring_deck');
     K.up(19, 47, 12).solid(1, 48, 18, 49).solid(31, 48, 38, 49);
     K.down(19, 48, 13).solid(32, 61, 38, 62).up(20, 72, 12); trap(r, 8, 'osp_chain_lamp_gantry');
-    K.par('par_sil_pillars', 0.5, 40, { dim: 0.3 });
+    K.par('par_sil_pillars', 0.5, 40, { dim: 0.3 }); r.noPlate = true;   // the shaft's back is open to the far pillars: the district plate's skyline (src/landmarks.js) would stand pale in its lowest storey
     K.wall('os_tufa_pick', 0, 0, 12, 74).wall('os_tufa_pick', 30, 0, 39, 74).wall('os_tufa_pick_b', 13, 0, 29, 12, 0.66).wall('os_loculi_tiers', 1, 30, 12, 46, 0.64).wall('os_loculi_tiers', 30, 50, 38, 60, 0.64)
       .band('par_sil_lucernarium', 5, 36, 27, { dim: 0.18 }).band('par_sil_lucernarium', 5, 36, 48, { dim: 0.24 }).band('par_sil_lucernarium', 5, 36, 73, { dim: 0.3 });
     K.prop('sw_hand_rope', 26, 31).prop('sw_hand_rope', 24, 42).prop('sw_hand_rope', 25, 54).prop('sw_hand_rope', 26, 67).prop('sf_drip_basin', 15, 27).prop('sf_pilgrim_rest', 5, 48).prop('sf_tufa_fall', 34, 73).prop('sf_block_rollers', 6, 73)
@@ -138,9 +138,9 @@ const ROOM = {
     K.plat(62, 100, 12, 'osp_loculus_lip').down(101, 12, 11);
     K.solid(40, 2, 44, 8).solid(112, 2, 118, 7);
     trap(r, 125); trap(r, 84); trap(r, 32); slab(r, 50, 23);
-    K.wall('os_tufa_pick', 0, 0, 159, 24).wall('os_loculi_tiers', 15, 3, 148, 21, 0.62).wall('os_fresco_faded', 27, 9, 49, 21, 0.62);
+    K.wall('os_tufa_pick', 0, 0, 159, 24).wall('os_loculi_tiers', 15, 3, 148, 21, 0.62).wall('os_fresco_faded', 15, 9, 48, 21, 0.62);
     K.prop('large/lg_arcosolium', 68, 23, { dim: 0.08 }).prop('large/lg_arcosolium', 96, 23, { dim: 0.08, flip: true }).prop('large/lg_sarcophagus', 42, 23, { dim: 0.1 }).prop('bgobj/osb_pilgrim_shrine', 22, 23, { dim: 0.2 }).prop('bgobj/osb_fresco_apse', 133, 23, { dim: 0.25 })
-      .prop('sf_step_ladder', 120, 23).prop('sf_tile_stack', 114, 23).prop('sf_votive_table', 153, 12).prop('sf_pilgrim_rest', 6, 12).prop('sf_loculus_slabs', 80, 23).prop('sf_amphora_broken', 108, 23).prop('sf_sarc_front', 60, 23).prop('sf_painter_trestle', 28, 23)
+      .prop('sf_step_ladder', 120, 23).prop('sf_tile_stack', 114, 23).prop('sf_votive_table', 153, 12).prop('sf_pilgrim_rest', 6, 12).prop('sf_loculus_slabs', 80, 23).prop('sf_amphora_broken', 108, 23).prop('sf_sarc_front', 60, 23).prop('sf_painter_trestle', 28, 23).prop('extras/ex_fresco_pier', 49, 23)
       .prop('extras/ex_open_loculus_a', 80, 8).prop('extras/ex_open_loculus_b', 92, 7).prop('extras/ex_tabula_ghost', 70, 7).prop('sw_closing_slab', 86, 10).prop('sw_fenestella', 76, 19).prop('extras/ex_pilgrim_marks', 108, 17).prop('extras/ex_fresco_flake', 36, 12)
       .prop('sx_tile_shards', 112, 23).prop('sx_plaster_flakes', 46, 23).prop('sx_slab_broken', 57, 23);
     for (const x of [30, 58, 106, 130]) K.hang('sc_smoke_bell', x, 2);
@@ -177,7 +177,7 @@ const ROOM = {
     Bo(K, 'os_floor_knuckles', 'os_ceil_bone_coffers'); K.air(1, 2, 38, 72);
     K.solid(1, 23, 20, 24).down(21, 23, 13).solid(34, 36, 38, 37).up(22, 47, 12).solid(21, 48, 38, 49);
     K.up(9, 59, 12).solid(1, 60, 8, 61).down(9, 60, 13); trap(r, 12, 'osp_bone_cornice');
-    K.wall('os_bone_ends', 0, 0, 39, 74).wall('os_skull_band', 1, 25, 20, 46, 0.66).wall('os_vertebra_garland', 21, 3, 38, 20, 0.66)
+    K.wall('os_bone_ends', 0, 0, 39, 74).wall('os_skull_band', 1, 25, 20, 46, 0.66).wall('os_vertebra_garland', 21, 2, 38, 22, 0.66)
       .band('par_bone_nave', 1, 38, 73, { dim: 0.5 }).band('par_sil_chandeliers', 1, 38, 23, { dim: 0.3 });
     K.prop('bgobj/osb_bone_altar_wall', 28.5, 73, { dim: 0.06 }).prop('large/lg_bone_monstrance', 36.5, 73).prop('sf_prie_dieu', 24, 73).prop('sf_bone_chair', 6, 73).prop('sf_chasse_pillar', 33, 48).prop('sf_garland_stand', 28, 44).prop('sf_bell_frame', 4, 23)
       .prop('sf_register_lectern', 26, 48).prop('sf_bone_lamp', 31, 48).prop('sf_bone_lamp', 15, 23).prop('extras/ex_bone_newel', 22, 73).prop('extras/ex_bone_column', 20, 23, { dim: 0.2 }).prop('sw_bone_dial', 8, 14).prop('sw_bone_chalice', 3, 56).prop('extras/ex_skull_cornice', 6, 34).prop('extras/ex_skull_cornice', 14, 34).prop('sw_bone_dial', 10, 42).hang('sc_bone_corona', 12, 2);
