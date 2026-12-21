@@ -321,6 +321,7 @@ const ROOM = {
     K.ent('sign', 8, 23, { text: 'THE LIME WALK. THE TERRACES ARE UP THE STAIR ON THE HEDGE. THE ICE HOUSE IS AT THE END.' });
     K.ent('chest', 113, 15, { item: 'arms', id: r.id });   // on the ice house's mound: what the gardeners keep from the house
     K.foe('redsword', 38, 23).foe('bravo', 70, 23);
+    K.foe('greatbow', 54, 23);   // a Greatbow Knight of the Oathbound covers the street from its middle
   },
   // The grotto: under the lower garden's cascade. Tufa and shells, the gilt masks spouting into the long trough; the
   // stair up to the cascade's grate; the pump house and its wayring at the west end, the cistern's grate east. The
