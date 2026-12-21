@@ -198,7 +198,7 @@ function pinions(layer, x, y) {
   line(O[3], -2,-2, -2,1);
 }
 
-export const rig = plateRig({
+export const rig = plateRig({selout:"ramp",hardSmear:true,
   k: 1.4, wide: 1.64, armW: 1.22, chest: 1.2, pauldron: 1.3, shN: -4, shF: 4, rim: 5,
   pauldronTrim: G, trim: G, helm, neck: 2, M, mail: S, wlen: 94, sab: SAB,
   stand: { hip:[0,41], lean:4, fn:[11,0,0], ff:[-11,0,0], anT:[-6,43], afT:[23,39], w:115 },
@@ -273,6 +273,18 @@ export const rig = plateRig({
       });
       if (p.rush === 1) { const { line } = shieldBrush(layer, ctx); line(SM[3], 15,-25, 14,22); line(SM[3], 11,-27, 15,-26); }
     }
+    if (p.dash) {
+      // The charge: hard wedges stream back off his back at the pauldron, the belt and the knee, laid only where the
+      // figure leaves the frame empty (p.dash 2: the shorter of the two lengths, so they flicker as he runs).
+      const k = p.dash === 1 ? 1 : .7;
+      behind(layer, F, t => {
+        const { fill } = brush(t, T([0,0]), [1,0], [0,1]);
+        for (const [x, h, len, w] of [[-8,74,30,3], [-12,50,40,4], [-10,26,26,3]]) {
+          fill(SM[1], [x,-h-w], [x-len*k,-h], [x,-h+w]);
+          fill(SM[2], [x,-h-w+1], [x-len*k*.55,-h], [x,-h+w-1]);
+        }
+      });
+    }
     if (p.lunge) {
       // The blade's shoulders drag two tapering bands back down the shaft; the edge itself goes white.
       const { fill, line } = brush(layer, T(g.armN.hand), g.wu), far = p.lunge === 1 ? 27 : 44;
@@ -343,7 +355,32 @@ function clips() {
     helm:[[-9,31,'air'],[-24,9,'side'],[-34,0,'side'],[-37,4,'rest'],[-39,0,'rest']],
     wisp:[11,14], pts:[[0,-14],[29,-10]]
   });
-  return { idle, walk, thrust, bash, block, hurt, death };
+  // The charge: he ducks his helm behind the pavise (it glints), then runs the gate at you, the shield dragging its
+  // wedges back; he can be jumped, not met. He skids out of it, the lance still couched.
+  const ram = { hip:[-4,37], lean:12, ht:12, anT:[-10,38], afT:[24,44], w:112, tilt:2 };
+  const run6 = i => stepFoot(i,{ n:6, pl:3, adv:12, x0:18, lift:[6,9,6] });
+  const charge = clip(
+    key(8,{ ...ram, eye:1, pen:[-2,18] }),
+    key(10,{ ...ram, hip:[-5,35], sq:.05, lean:18, hy:-6, afT:[28,50], glint:1, eye:1, pen:[-4,17] },{ ev:'tell' }),
+    ...[0,1,2,3,4,5].map(i => key(4,{ ...ram, hip:[2,[38,41,39,38,41,39][i]], lean:24, afT:[36,50], fn:run6(i), ff:run6(i+3), dash:1+(i&1), flare:10, pen:[-20,6] },{ adv:12, hit:[24,-64,58,52], ...(i%3 ? {} : { ev:'step', pt:[4,-1] }) })),
+    key(8,{ ...ram, hip:[3,36], lean:4, ht:2, afT:[26,42], fn:[17,0,-8], ff:[-12,0,0], dash:2, flare:6, pen:[-12,12] },{ adv:4 }),
+    key(12,{ ...lock, lean:6, w:110, pen:[-3,18] })
+  );
+  // The skewer: for a man in the air close in, he sinks under the lance and drives it up into him.
+  const sunk = { hip:[-4,35], sq:.07, lean:-6, anT:[-14,30], afT:[18,40], w:142, ht:-6 };
+  const upFrame = (d, pose) => { const p = P(pose), g = rig.solve(p), a = add(g.armN.hand, g.wu, 20), b = add(g.armN.hand, g.wu, 72);
+    const x0 = Math.min(a[0], b[0]) - 5, y0 = Math.min(a[1], b[1]) - 5;
+    return f(d, p, { hit:[Math.round(x0), Math.round(y0), Math.round(Math.abs(b[0]-a[0]) + 10), Math.round(Math.abs(b[1]-a[1]) + 10)] }); };
+  const skewer = clip(
+    key(7,{ ...sunk, sq:.04, hip:[-3,37], pen:[2,18] }),
+    key(8,{ ...sunk, shine:1, eye:1, pen:[3,18] }),
+    key(3,{ hip:[0,40], lean:-10, anT:[2,48], afT:[18,42], w:150, pen:[0,16] }),
+    upFrame(5,{ hip:[3,45], sq:-.04, lean:-14, anT:[12,64], afT:[16,44], w:152, lunge:1, eye:1, fn:[13,3,18], ff:[-10,0,0], flare:-6, pen:[-9,10] }),
+    upFrame(6,{ hip:[3,44], lean:-12, anT:[11,62], afT:[16,44], w:152, lunge:2, fn:[13,2,12], ff:[-10,0,0], pen:[-8,12] }),
+    key(10,{ hip:[1,40], lean:-4, anT:[0,46], w:130, pen:[-3,16] }),
+    key(7,{ w:116, pen:[-4,18] })
+  );
+  return { idle, walk, thrust, bash, block, charge, skewer, hurt, death };
 }
 
 const knight = rig.air(rig.kindOf(clips), { tuck:.55 });

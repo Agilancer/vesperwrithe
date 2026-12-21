@@ -1,28 +1,29 @@
 // Vowblade. A reliquary of swords with a burning oath in place of a face.
-import {plateRig, collapse, FG, f, add, perp, dir, clamp, local, litSide, ribbon, O, HERO} from './_plate.mjs';
+import {plateRig, collapse, FG, f, add, perp, dir, clamp, local, litSide, ribbon, O, HERO, fanOf} from './_plate.mjs';
 import {INK} from '../palette.mjs';
 import {angles} from './_garrison.mjs';
 const S=FG.steel, G=FG.burnish, C=FG.wine, P=FG.plume;
-const helm={at:[10,19],shear:.14,pal:{g:G[3],G:G[5],A:G[6],k:INK},g:[
- '..G........G.........',
- '..AG......GA....G....',
- '..gAG.455.GA...G.....',
- '...gAG654gGA44Gg.....',
- '...3gGA43GAg3Gg43....',
- '..154gG33GAgGg3321...',
- '..2543gggGAGg344321..',
- '..2343323GAg34565432.',
- '..1gGAGGAGAGGGGGGGGg.',
- '...22kkkgGAkkkkkkkk..',
- '...123kkkGgceeeEEek..',
- '...1gG333gG44554gG3..',
- '....2G423gG343gG43...',
- '....13G32gG32gG32....',
- '.....2gG2gG32G32.....',
- '.....123GgG3G32......',
- '......123GGG32.......',
- '.......122G32........',
- '........1121.........']};
+// A great bascinet, lit from the front: a gilt brow band over the face and a gilt cross down the visor, the oath
+// burning in the slit either side of its upright, breaths cut in the bevor ahead of it; the back of the skull plain steel.
+const helm={at:[10,18],shear:.14,pal:{g:G[3],G:G[5],A:G[6],k:INK},g:[
+ '.........123........',
+ '.......1234555......',
+ '.....123344566A.....',
+ '....12334456665A5...',
+ '...1233445566665A4..',
+ '...1233444556655A43.',
+ '..12233444555554A43.',
+ '..1223344455gGGGAGg.',
+ '..123344kkkkkkgAkkk.',
+ '..123344kcceeeGAEEe.',
+ '..1223344445553GA44.',
+ '...12334444553GA4k2.',
+ '...1223344445gA44k2.',
+ '....122334443gA3kk2.',
+ '....1223333332gA32..',
+ '.....12223332gA21...',
+ '......1122222gA1....',
+ '........1111gg......']};
 const shift=(a,x,y)=>[a[0]+x,a[1]+y];
 // The vow-sword, hilt in the fist at h, point along u. Every pixel is placed in the blade's own frame (a along it,
 // b across): a faceted pommel, a wine-leather grip wound with wire, quillons swept toward the point about a lozenge of
@@ -32,7 +33,7 @@ const LEN=32;
 function blade(L,h,u,o={}){
  const n=perp(u),lit=litSide(n),hot=o.hot||0;
  const B=hot>1?[O[1],O[1],O[2],O[2],O[3],O[3],O[4]]:hot?[O[0],O[1],O[1],O[2],S[4],S[5],S[6]]:S;
- const M=hot>1?[O[1],O[1],O[2],O[2],O[3],O[3],O[4]]:G;
+ const M=hot>1?[O[1],O[1],O[2],O[2],O[3],O[3],O[4]]:o.dim?[G[0],G[0],G[1],G[2],G[3],G[3],G[4]]:G;
  local(L,add(h,u,11),u,n,23,(a0,b)=>{
   const a=a0+11,ab=Math.abs(b),s=b*lit;
   if(a<-9.6||a>LEN)return 0;
@@ -52,7 +53,7 @@ function blade(L,h,u,o={}){
  });
 }
 export const spinning=angles(12,(L,c,u)=>blade(L,add(c,u,-11),u),52);
-export const rig=plateRig({
+export const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,
  k:1.36,wide:1.58,armW:1.15,chest:1.18,pauldron:1.26,shN:-4,shF:4,neck:2,
  pauldronTrim:G,trim:G,helm,M:S,mail:FG.black,wlen:LEN-1,
  stand:{hip:[0,40],lean:4,fn:[10,0,0],ff:[-10,0,0],anT:[10,42],afT:[16,48],w:128},
@@ -82,9 +83,13 @@ export const rig=plateRig({
   }
   // Three blades fan out behind the mantle, points down. The outermost is the one he draws after a throw:
   // p.forge 0 its place is empty, 2 the oath is forging the next, 1 it cools to steel.
+  // p.spent: how many have flown (the outermost first); p.glowAll: the oath filling all three before they fly;
+  // p.forgeAll: all three forging again at once
   for(let i=0;i<3;i++){
+   if(p.spent&&i>=3-p.spent)continue;
    if(i>1&&p.forge===0)continue;
-   blade(L,at(-14-8*i,2+i*5),dir(16+i*11),{hot:i>1?p.forge:0});
+   const hot=p.glowAll??p.forgeAll??(i>1?p.forge:0);
+   blade(L,at(-12-7*i,9+i*3),dir(26+i*9),{hot,dim:!hot});
   }
  },
  skirt(L,{T,g,p}){
@@ -101,13 +106,14 @@ export const rig=plateRig({
   L.rect(c(6)[0]-1,c(6)[1]-1,2,2,G[6]);
  },
  crest(L,{head,p}){
-  const a=[head.x+7,head.y+5],s=clamp(p.sway||0,-4,4)+(p.whip||0);
-  const at=(x,y)=>shift(a,x,y+s*x/32);
-  for(let i=0;i<3;i++){
-   const y=i*3;
-   L.poly([a,at(-9,-11+y),at(-19,-11+y),at(-37+i*4,-3+y),at(-24,-4+y),at(-30,1+y),at(-13,-4+y)],P[2+i%2]);
-   L.line(...at(-23,-8+y),...at(-12,-10+y),P[4]);
-  }
+  // A mane of horsehair from the crown, arched back over the mantle and breaking into tails: lit along its top, its
+  // underside in shadow, every strand a clean run of one tone.
+  const a=[head.x+7,head.y+2],s=clamp(p.sway||0,-4,4)+(p.whip||0);
+  const at=(x,y)=>shift(a,x,y+s*x/30);
+  const tone=v=>v>.5?P[4]:v>-.05?P[3]:v>-.6?P[2]:P[1];
+  ribbon(L,[at(0,1),at(-5,-5),at(-13,-7),at(-21,-5),at(-27,0)],[4,7,8,7,4],tone,{flat:true});
+  for(const [i,w] of [[0,2.6],[1,2.2],[2,1.8]])ribbon(L,[at(-23,-3+i*2),at(-29-i,2+i*2),at(-33-i*2,7+i*2)],[w,w*.8,1.2],v=>i===1?P[2]:v>.2?P[3]:P[2],{flat:true});
+  L.line(...at(-6,-5),...at(-14,-7),P[4]);
  },
  // Knocked loose, the helm keeps its plume: streaming over it in the air, crushed under it on the flags.
  looseCrest(L,{at,hh,key}){
@@ -118,11 +124,6 @@ export const rig=plateRig({
  front(L,{T,g,p}){
   const a=T(g.shN);
   // Gilded wing on the shoulder, with a lozenge of trapped light.
-  for(let i=0;i<3;i++){
-   const b=shift(a,-6,-2+i*3),t=shift(b,-10+i*2,-8+i);
-   L.poly([t,shift(b,5,0),shift(b,3,4),shift(b,-4,2)],G[3]);
-   L.line(...t,...shift(b,4,0),G[5]);
-  }
   L.poly([shift(a,0,-5),shift(a,4,0),shift(a,0,5),shift(a,-4,0)],G[2]);
   L.line(...shift(a,-3,0),...shift(a,0,-4),G[6]);
   L.line(...shift(a,0,-2),...shift(a,0,2),O[3]);
@@ -133,7 +134,9 @@ export const rig=plateRig({
   }
  }
 });
-const {P:pose,stepFoot}=rig;
+const {P:pose,stepFoot,tipOf}=rig;
+// the blade's smear from the pose before to this one, about the fist
+const fanTo=(a,b,dirn,sweep=1.9)=>{const pa=pose(a),pb=pose(b),g=rig.solve(pb);return fanOf(g.armN.hand,tipOf(pa),tipOf(pb),dirn,sweep,.3);};
 const key=(d,o={},more)=>f(d,pose(o),more);
 // A thrust leaves hard streaks laid back from the point.
 const thrust=(d,o,more)=>{const p=pose(o);return f(d,{...p,streak:{at:rig.tipOf(p),u:[1,0],len:28}},more);};
@@ -173,7 +176,31 @@ function clips(){
   kneel:pose({...open,lean:38,hip:[0,15],floorW:[27,4,90],helmOff:{x:9,h:48,k:'air'}}),
   sink:[{...heap,lean:61,hip:[0,12]},{...heap,lean:73}],heap,
   helm:[[-8,32,'air'],[-23,10,'side'],[-33,0,'side'],[-36,4,'rest'],[-38,0,'rest']],wisp:[13,12],pts:[[0,-15],[23,-8]]});
- return {idle,walk,throw:cast,poke,hurt,death};
+ // The fan: the oath fills the three blades on his back (they blaze), and as his own sword sweeps forward they fly
+ // out together, high, level and low; then all three forge again at once.
+ const fW={hip:[-4,36],sq:.07,lean:-10,anT:[-24,60],w:205,anB:-1,afT:[20,58],hf:'open',eye:1};
+ const fS={lean:24,hip:[4,37],anT:[30,52],w:95,tw:1,flare:8,whip:4};
+ const fan={loop:false,frames:[
+  key(8,{hip:[-2,37],sq:.04,lean:-4,anT:[-6,50],w:140,eye:1,glowAll:1}),
+  key(16,{...fW,glowAll:2,shine:1},{ev:'tell'}),
+  key(3,{lean:6,anT:[0,78],w:160,anB:-1,glowAll:2}),
+  key(4,{...fS,spent:3,smear:fanTo({lean:6,anT:[0,78],w:160,anB:-1},fS,1,2.2)},{ev:'fan',pt:[-14,-64],hit:[22,-84,40,46]}),
+  key(10,{lean:20,hip:[3,37],anT:[26,44],w:100,flare:5,spent:3}),
+  key(8,{lean:8,anT:[14,44],w:115,spent:3}),
+  key(7,{forgeAll:2}),key(7,{forgeAll:1})]};
+ // The rising cut: he sinks under a man in the air, the blade trailing low behind him, and comes up through him on his
+ // toes, the sword to the zenith.
+ const rC={hip:[-3,31],sq:.1,lean:14,anT:[-8,26],anB:-1,w:282,afT:[16,40],hf:'open',fn:[12,0,0],ff:[-12,0,0]};
+ const rA={hip:[3,46],sq:-.05,lean:-10,anT:[17,84],w:172,tw:1,fn:[10,4,22],ff:[-8,0,0],flare:-4,whip:5};
+ const rise={loop:false,frames:[
+  key(6,{...rC,sq:.06,hip:[-2,34],lean:8}),
+  key(8,{...rC,eye:1,shine:1}),
+  key(3,{hip:[1,40],lean:2,anT:[12,46],w:105,fn:[11,1,10],ff:[-11,0,0]}),
+  key(4,{...rA,echo:[118,146],smear:fanTo({hip:[1,40],lean:2,anT:[12,46],w:105},rA,-1,2)},{hit:[2,-124,40,66]}),
+  key(5,{...rA,sq:0,hip:[3,44],anT:[15,86],w:184},{hit:[10,-126,16,44]}),
+  key(10,{hip:[1,39],lean:2,anT:[12,54],w:140}),
+  key(8,{lean:4,anT:[10,46],w:130})]};
+ return {idle,walk,throw:cast,poke,fan,rise,hurt,death};
 }
 const knight=rig.air(rig.kindOf(clips),{tuck:.55});
 

@@ -108,7 +108,7 @@ function horns({ fill,line }) {
   }
 }
 
-export const rig = plateRig({
+export const rig = plateRig({selout:"ramp",hardSmear:true,
   k:1.46, wide:1.75, chest:1.25, armW:1.32, pauldron:1.34, shN:-3.4, shF:3.6,
   neck:2, helm, trim:B, pauldronTrim:B, M:S, mail:M, wlen:61, weapon:axe,
   stand:{ hip:[0,42], lean:6, fn:[12,0,0], ff:[-12,0,0], anT:[9,45], w:122, both:14 },
@@ -196,7 +196,7 @@ export const rig = plateRig({
 
 const { P, stepFoot, solve, tipOf } = rig;
 const clip = (...frames) => ({ loop:false, frames });
-const key = (d,p={}) => f(d,P(p));
+const key = (d,p={},o) => f(d,P(p),o);
 function swing(d,from,to,dir,hit,extra={}) {
   const smear = fanOf(solve(to).armN.hand,tipOf(from),tipOf(to),dir,1.75,.46);
   return f(d,{ ...to,smear },{ hit,...extra });
@@ -254,7 +254,33 @@ function clips() {
     helm:[[-8,32,'air'],[-23,11,'side'],[-34,0,'side'],[-37,4,'rest'],[-39,0,'rest']],
     wisp:[11,15], pts:[[0,-16],[41,-8]]
   });
-  return toll({ idle,walk,chop,sweep,hurt,death });
+  // The knell: he stands the axe on its butt, lifts it to the height of his helm and drives it into the flags; the
+  // passing bell under the head rings, and the toll goes out along the floor.
+  const plant = P({ hip:[3,35], sq:.1, lean:16, curl:4, anT:[31,27], w:160, both:12, ht:6, bill:8 });
+  const knell = clip(
+    key(7,{ hip:[-1,41], lean:2, anT:[20,50], w:166, both:12 }),
+    key(12,{ hip:[-2,45], sq:-.04, lean:-4, anT:[26,68], w:168, both:12, eye:1, flareEdge:1, ht:-4 },{ ev:'tell' }),
+    key(3,{ hip:[2,40], lean:10, anT:[29,46], w:163, both:12, bill:4 }),
+    f(5,plant,{ ev:'toll', pt:[33,-1], hit:[14,-44,36,44] }),
+    f(14,{ ...plant, sq:.06, hip:[3,37] }),
+    key(9,{ hip:[1,39], lean:8, anT:[22,42], w:158, both:13 }),
+    key(8,{ lean:6, anT:[12,44], w:130 })
+  );
+  // The lunge: the haft level at his hip, two long strides behind the spike on the axe's crown.
+  // The feet carry the whole of it: the front foot steps out while the body is carried 14 px, the back foot is dragged
+  // up behind the blow, the stance is held through the recovery, and the back foot comes on into his stand.
+  const coil2 = { hip:[-6,38], sq:.05, lean:-8, anT:[-14,44], w:90, both:16 };
+  const stab = (d, pose, adv) => { const p = P(pose), t = tipOf(p); return f(d,{ ...p, streak:{ at:t, u:[1,0], len:30 } },{ adv, hit:[12,Math.round(t[1])-7,Math.round(t[0])-8,14] }); };
+  const lunge = clip(
+    key(7,{ hip:[-3,40], lean:-4, anT:[-6,44], w:92, both:16 }),
+    key(11,{ ...coil2, eye:1, flareEdge:1 },{ ev:'tell' }),
+    f(3,P({ hip:[2,38], lean:12, anT:[10,45], w:90, both:16, fn:[16,2,10], ff:[-12,0,0] }),{ adv:14 }),
+    stab(5,{ hip:[8,37], lean:26, tw:1, anT:[36,46], w:90, both:16, fn:[22,0,0], ff:[-16,3,16], bill:12, eye:1 },0),
+    stab(6,{ hip:[7,37], lean:24, tw:1, anT:[33,46], w:90, both:16, fn:[22,0,0], ff:[-10,0,0], bill:9 },0),
+    f(12,P({ hip:[4,39], lean:14, anT:[16,44], w:100, fn:[22,0,0], ff:[-10,0,0], bill:4 }),{ adv:10 }),
+    key(8,{ lean:7, anT:[9,45], w:118, fn:[12,0,0], ff:[-16,3,12] })
+  );
+  return toll({ idle,walk,chop,sweep,knell,lunge,hurt,death });
 }
 // Hang the bell: a bob on a short chain under the haft, carried tick by tick
 // along the path the haft really takes (root motion included), so it lags a

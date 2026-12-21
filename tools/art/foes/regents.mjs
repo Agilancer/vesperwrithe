@@ -2,11 +2,14 @@
 // the camera, the moon sword thrusts over the far shoulder.
 import { Atlas } from '../px.mjs';
 import { INK } from '../palette.mjs';
-import { bakeFamily, keepTones } from './_garrison.mjs';
+import { bakeFamily, keepTones, frames } from './_garrison.mjs';
+import { ENV } from '../palette.mjs';
 import { plateRig, collapse, FG, HERO, f, add, sub, len, unit, perp, dir, snapU, clamp, fanOf, on, bayer } from './_plate.mjs';
 
 const M = FG.black, S = FG.steel, G = FG.brass, W = FG.wine, I = FG.linen;
 const F = FG.frost, E = FG.ember, O = FG.oath;
+// the harness a step up the black ramp (a glint of steel at its crown), so the plate holds its shape against a dark wall
+const PLATE = [M[1], ...M.slice(2), S[6]];
 const helm = { at:[14,27], shear:.15, pal:{ k:INK, b:G[2], g:G[4], G:G[5], A:G[6], w:W[3] }, g:[
   '.............A...............',
   '...G.........AG.........G....',
@@ -131,9 +134,9 @@ function plume(layer,root,lag,lift,depth=1) {
   }
 }
 
-const rig = plateRig({
+const rig = plateRig({selout:"ramp",hardSmear:true,
   frame:[360,275,165,222], k:2, wide:2.28, armW:1.28, chest:1.2, pauldron:1.27,
-  shN:-4, shF:4, neck:2, helm, sab, M, mail:S, trim:G, pauldronTrim:G,
+  shN:-4, shF:4, neck:2, helm, sab, M:PLATE, mail:S, trim:G, pauldronTrim:G, smearUnder:true,
   weapon:sword, wlen:reach,
   stand:{ hip:[0,58], lean:5, fn:[16,0,0], ff:[-16,0,0],
     anT:[-12,59], afT:[31,68], w:-61, wf:128 },
@@ -162,7 +165,8 @@ const rig = plateRig({
   back(layer,{T,g,p}) {
     if (p.heap) return;
     const { fill,line } = pen(layer,T(g.neck));
-    const x = -47 + clamp(p.tail || 0,-7,7) - (p.bill || 0), y = -g.neck[1]-6;
+    // (p.lift: how far he is off the flags, so the cloak hangs free in a leap instead of reaching down to them)
+    const x = -47 + clamp(p.tail || 0,-7,7) - (p.bill || 0), y = -g.neck[1]-6-(p.lift||0);
     fill(W[0],[-6,-3],[-18,6],[x,y-11],[x+20,y],[-2,y-10],[6,9]);
     // Three separately folded panels with a scalloped, gilt hem.
     for(let i=0;i<3;i++) {
@@ -257,7 +261,7 @@ const rig = plateRig({
 
 const {P,solve,stepFoot} = rig;
 const clip = (...frames) => ({loop:false,frames});
-const key = (d,p={}) => f(d,P(p));
+const key = (d,p={},o) => f(d,P(p),o);
 const moonTip = p => add(solve(p).armF.hand,snapU(dir(p.wf)),reach);
 function thrust(d,p) {
   const pose=P(p), [x,y]=moonTip(pose);
@@ -319,7 +323,47 @@ function clips() {
     helm:[[-16,44,'air'],[-31,15,'side'],[-49,0,'side'],[-54,6,'rest'],[-57,0,'rest']],
     wisp:[14,20],pts:[[1,-17],[41,-10]]
   });
-  return {idle,walk,thrust:point,cleave,hurt,death};
+  // The flurry: both blades raised (sun up behind, moon over the far shoulder, the sheen running on both), then four
+  // cuts walking in, sun and moon in turn, the last a thrust of the moon.
+  const fl0=P({ hip:[-4,54],lean:-2,anT:[-14,74],w:200,afT:[30,78],wf:150,eye:1 });
+  const fl1=P({ hip:[-6,52],sq:.05,lean:-6,anT:[-16,80],w:212,afT:[26,84],wf:160,hot:1,cold:1,eye:1 });
+  // (the feet: planted where they stood as the body is carried on, 4, 4 and 3 px, then the front foot steps out under
+  // the thrust and the back one comes up after it)
+  const c1=P({ hip:[3,52],lean:18,tw:1,anT:[24,56],w:64,afT:[30,78],wf:154,bill:8,fn:[16,0,0],ff:[-16,0,0] });
+  const c2=P({ hip:[5,51],lean:22,anT:[10,58],w:96,afT:[44,62],wf:54,bill:12,fn:[12,0,0],ff:[-20,0,0] });
+  const c3=P({ hip:[5,52],lean:14,tw:1,anT:[26,72],w:150,afT:[36,64],wf:70,bill:9,fn:[8,0,0],ff:[-24,0,0] });
+  const c4=P({ hip:[8,48],lean:30,curl:4,tw:-1,anT:[6,58],w:120,afT:[54,54],wf:90,bill:18,fn:[18,6,20],ff:[-27,0,0] });
+  const sunCut=(d,a,b,dirn,hit,adv,echo,ev)=>f(d,{ ...b,echo,sunArc:fanOf(solve(b).armN.hand,rig.tipOf(a),rig.tipOf(b),dirn,1.9,.3) },{ hit,adv,ev });
+  const moonCut=(d,a,b,dirn,hit,adv,ev)=>f(d,{ ...b,moonArc:fanOf(solve(b).armF.hand,moonTip(a),moonTip(b),dirn,1.9,.3) },{ hit,adv,ev });
+  const t4=moonTip(c4);
+  const flurry=clip(
+    f(8,fl0),f(14,fl1,{ ev:'tell' }),
+    sunCut(4,fl1,c1,1,[20,-118,74,98],4,[150,106]),
+    moonCut(4,c1,c2,1,[24,-104,76,84],4,'cut'),
+    sunCut(4,c2,c3,-1,[18,-128,64,80],3,[92,122],'cut'),
+    f(5,{ ...c4,streak:{ at:[t4[0]-4,t4[1]-6],u:[1,0],len:46 } },{ hit:[19,Math.round(t4[1])-6,Math.round(t4[0])-19,13],adv:5,ev:'cut' }),
+    key(12,{ hip:[4,51],lean:20,afT:[40,56],wf:94,anT:[-4,56],w:-40,bill:7,fn:[16,0,0],ff:[-32,0,0] }),
+    key(9,{ lean:10,anT:[-9,58],afT:[33,64],wf:112,fn:[16,0,0],ff:[-20,4,12] })
+  );
+  // The leap: he sinks, springs, both blades go up over the plume, and he comes down with them crossed into the flags;
+  // the floor breaks both ways from where they bite.
+  const crouch=P({ hip:[-4,44],sq:.12,lean:14,anT:[-18,48],afT:[22,50],w:-80,wf:100,eye:1,hot:1,cold:1,fn:[18,0,0],ff:[-18,0,0] });
+  // (in the air the near knee is tucked up and the far leg trails; both blades go up over the plume)
+  const apex=P({ hip:[4,84],lean:6,anT:[2,140],afT:[28,142],w:196,wf:178,fn:[16,40,40],ff:[-14,22,-20],tail:-5,lift:22 });
+  const fall=P({ hip:[6,68],lean:20,anT:[20,96],afT:[40,98],w:150,wf:140,fn:[18,18,10],ff:[-10,12,-10],tail:4,lift:10 });
+  const bite=P({ hip:[6,40],sq:.12,lean:34,curl:6,anT:[34,38],afT:[48,42],w:58,wf:54,bill:18,fn:[20,0,0],ff:[-16,0,0],ht:6 });
+  const leap=clip(
+    key(8,{ hip:[-3,52],sq:.06,lean:8,anT:[-14,54],afT:[26,58],w:-70,wf:110 }),
+    f(14,crouch,{ ev:'tell' }),
+    f(4,P({ hip:[2,72],sq:-.05,lean:0,anT:[-4,120],afT:[24,122],w:188,wf:168,fn:[14,26,30],ff:[-10,18,20],tail:-7,lift:10 }),{ adv:20 }),
+    f(6,apex,{ adv:24 }),
+    f(3,fall,{ adv:20 }),
+    f(5,{ ...bite,sunArc:fanOf(solve(bite).armN.hand,rig.tipOf(fall),rig.tipOf(bite),1,1.6,.34),moonArc:fanOf(solve(bite).armF.hand,moonTip(fall),moonTip(bite),1,1.6,.34) },{ hit:[40,-96,78,96],ev:'quake',pt:[88,-1] }),
+    f(14,{ ...bite,sq:.09 }),
+    key(10,{ hip:[3,50],lean:16,anT:[16,52],afT:[38,60],w:30,wf:80,bill:8 }),
+    key(8,{ lean:8,anT:[-6,58],afT:[32,66] })
+  );
+  return {idle,walk,thrust:point,cleave,flurry,leap,hurt,death};
 }
 
 const knight=rig.air(rig.kindOf(clips),{ tuck:.53,sq:.65 });
@@ -332,6 +376,8 @@ export const twinregent={
     return frame;
   },
 };
+// the floor breaking where the blades bite and running on both ways: a ridge of flags thrown up and falling back
+const quake = frames(6, (L, c, i) => { const h = [3, 7, 10, 8, 5, 2][i]; for (let x = -7; x <= 7; x++) { const y = Math.round(h * (1 - (x / 8) ** 2)); if (y <= 0) continue; for (let j = 0; j < y; j++) L.px(c[0] + x, c[1] - j, j > y - 2 ? ENV.stone[6] : j > y - 4 ? ENV.stone[5] : ENV.stone[3]); } for (let j = 0; j < 3; j++) { const q = [c[0] + [-5, 2, 6][j], c[1] - h - 2 - ((i * 3 + j * 5) % 5)]; if (i > 0 && i < 5) L.rect(q[0], q[1], 2, 2, ENV.stone[6]); } }, 32, { oy: 28 });
 export function bake() {
-  return keepTones(bakeFamily('rg',{twinregent},new Atlas(1024)));
+  return keepTones(bakeFamily('rg',{twinregent},new Atlas(1024),{ shots:{ quake } }));
 }

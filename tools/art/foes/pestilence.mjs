@@ -1,8 +1,8 @@
 // Pestwarden. The haft defines the second grip and the hooked edge's path.
 import { Atlas } from '../px.mjs';
 import { INK, FOES_BEASTS, ZOMBIE } from '../palette.mjs';
-import { bakeFamily, keepTones } from './_garrison.mjs';
-import { plateRig, collapse, FG, HERO, f, add, sub, len, lerp, bayer, unit, perp, clamp } from './_plate.mjs';
+import { bakeFamily, keepTones, frames } from './_garrison.mjs';
+import { plateRig, collapse, FG, HERO, f, add, sub, len, lerp, bayer, unit, perp, clamp, arcOf } from './_plate.mjs';
 
 const G=FG.burnish, S=FG.steel, A=FOES_BEASTS.acid, W=FG.wine;
 const M=[FG.black[0],FG.black[1],...ZOMBIE.flesh.slice(1),HERO.coat[5]];
@@ -68,13 +68,14 @@ function sweep(L,q,sw) {
     const t=Math.min(1,(an-a0)/(a1-a0));
     const ro=lerp(ra,rb,t),wide=w*Math.min(1,.18+t*1.1),d=ro-r;
     if(d<0||d>wide)continue;
-    const k=d/wide,v=t*(1-k*.55),b=bayer(x,y);
+    // hard bands of the acid ramp, no dither: a lit rim on the point's path, a pale band against the blade, the body
+    const k=d/wide,v=t*(1-k*.55);
     let c=0;
-    if(d<1.6)c=t>.5?A[6]:t>.24?A[5]:b<t*4?A[4]:0;
+    if(d<1.6)c=t>.5?A[6]:t>.24?A[5]:t>.1?A[4]:0;
     else if(t>.84&&k<.8)c=A[5];
     else if(v>.56)c=A[4];
-    else if(v>.34)c=k>.7&&b<.5?A[2]:A[3];
-    else if(v>.1&&b<v*2.6)c=A[v>.22?3:2];
+    else if(v>.3)c=A[3];
+    else if(v>.14)c=A[2];
     if(c)L.px(x,y,c);
   }
 }
@@ -111,6 +112,11 @@ function scythe(L,q,u,p) {
   fill(INK,[70,0],[79,-5],[84,0],[78,5]);
   fill(A[4],[72,0],[79,-3],[82,0],[78,3]);
   line(A[6],75,0,79,-2);
+  if(p.ferr) {
+    // the tell of the butt-stab: a star on the iron ferrule
+    const [x,y]=blade.at(-56,0);
+    L.line(x-7,y,x+7,y,S[6]); L.line(x,y-7,x,y+7,S[6]); L.line(x-1,y,x+1,y,A[6]);
+  }
   if(p.flare) {
     const [x,y]=blade.at(68,36);
     L.line(x-9,y,x+9,y,A[6]); L.line(x,y-10,x,y+10,A[6]);L.line(x-2,y-2,x+2,y+2,S[6]);
@@ -123,7 +129,7 @@ function sore(L,q,r){
   fill(A[4],[-r+1,0],[-1,-r],[r-1,-1],[0,r-1]);
   line(A[6],-r+1,0,0,-r+1);
 }
-const rig=plateRig({
+const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,
   frame:[400,290,180,235],k:2.22,wide:3,armW:1.48,chest:1.4,pauldron:.94,farPauldron:.88,
   shN:-5,shF:5,neck:1,helm,sab,M,mail:FG.black,trim:G,pauldronTrim:G,
   stand:{ hip:[0,62],lean:12,hx:4,fn:[17,0,0],ff:[-17,0,0],anT:[14,69],both:23,w:153 },
@@ -291,7 +297,7 @@ const rig=plateRig({
 });
 
 const {P,solve,stepFoot}=rig;
-const key=(d,p={})=>f(d,P(p));
+const key=(d,p={},o)=>f(d,P(p),o);
 const clip=(...frames)=>({loop:false,frames});
 function tip(p){
   const {armN,wu}=solve(p);
@@ -350,7 +356,24 @@ function clips(){
     helm:[[-16,44,'air'],[-33,16,'side'],[-48,0,'side'],[-53,6,'rest'],[-56,0,'rest']],
     wisp:[13,21],pts:[[1,-17],[42,-8]]
   });
-  return {idle,walk,harvest,sickle,hurt,death};
+  // The blight: the blade hangs low before him, dripping (his sight flares), then he flings it up through the air and
+  // the rot on it flies off the point in gobbets that come down on you.
+  const hang=P({hip:[-6,54],sq:.06,lean:16,anT:[4,84],w:104,both:22,eye:1,flare:1});
+  const lift=P({hip:[-2,56],lean:4,anT:[19,86],w:140,both:22});
+  const fling=P({hip:[2,60],sq:-.04,lean:-8,anT:[26,92],w:196,both:20});
+  const ft=tip(fling);
+  const blight=clip(key(8,{hip:[-2,58],lean:6,anT:[8,72],w:130}),f(16,hang,{ev:'tell'}),f(3,lift),
+    f(5,{...fling,smear:{...arcOf(solve(fling).armN.hand,tip(hang),ft,8,.25,-1),pal:[A[1],A[3],A[4],A[5]]}},{ev:'blight',pt:[Math.round(ft[0]),Math.round(ft[1])],hit:[40,-150,70,90]}),
+    f(10,fling),key(10,{hip:[0,60],lean:8,anT:[12,70],w:160}),key(9));
+  // The ferrule: a man slipping behind him gets the iron butt of the haft driven back into him, without a turn.
+  // (the butt comes back at the height of a man's belt, not over his head, and the star is on the ferrule)
+  const ready=P({hip:[3,58],lean:12,anT:[24,56],w:106,both:20,ht:-6,ferr:1,eye:1});
+  const back=P({hip:[-5,58],lean:-7,anT:[-6,52],w:106,both:20});
+  const butt=add(solve(back).armN.hand,solve(back).wu,-56);
+  const ferrule=clip(key(5,{hip:[1,60],lean:8,anT:[14,62],w:110,eye:1}),f(10,ready,{ev:'tell'}),
+    f(4,{...back,streak:{at:butt,u:[-1,0],len:26}},{hit:[-72,Math.round(butt[1])-11,62,22]}),
+    f(6,back,{hit:[-70,Math.round(butt[1])-11,58,22]}),key(12,{hip:[-1,60],lean:4,anT:[6,66],w:126}),key(8));
+  return {idle,walk,harvest,sickle,blight,ferrule,hurt,death};
 }
 
 const base=rig.air(rig.kindOf(clips),{tuck:.5,sq:.66});
@@ -368,6 +391,13 @@ export const pestwarden={
     return frame;
   }
 };
+// a gobbet of the rot, turning as it flies: a lit crust over a darker core, a bead of bile on its trailing side
+const spore=frames(4,(L,c,i)=>{
+  const ox=[0,1,0,-1][i],oy=[0,0,1,0][i];
+  for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const r=Math.hypot(x+.5,y+.5*1.1);if(r>4.2-(i&1)*.4)continue;const v=-(x+y)/6;L.px(c[0]+x,c[1]+y,r>3.2?A[1]:v>.25?A[5]:v>-.2?A[4]:A[2]);}
+  L.rect(c[0]-2+ox,c[1]-2+oy,2,1,A[6]);
+  L.rect(c[0]+3-ox,c[1]+3,2,2,A[3]);
+},20);
 export function bake(){
-  return keepTones(bakeFamily('pw',{pestwarden},new Atlas(1536)));
+  return keepTones(bakeFamily('pw',{pestwarden},new Atlas(1536),{shots:{spore}}));
 }
