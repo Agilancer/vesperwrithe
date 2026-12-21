@@ -343,7 +343,7 @@ function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it
     const id = Q.get(slot);
     if (id && Object.hasOwn(WEAPONS, id)) { grant(id, true); equip(slot, id); }
   }
-  if (Q.has('ending')) beginEnding();   // the end on its own, for trying it
+  if (Q.has('ending')) beginEnding(Q.get('ending'));   // the end on its own, for trying it
   beginPlay();
 }
 function beginPlay() {

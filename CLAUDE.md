@@ -165,9 +165,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   market and is awake from the first morning (`newSave`). A stall's name board is `name` in its `stall(...)`.
 - **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room
   has been quiet two seconds, the world closes into the title's night: the tale (a few lines of prose), the ledger (the
-  journey in figures), the credits roll (the lords, the score) and a choice to walk on or go back to the title. It plays
-  once a journey and marks the save `cleared` (a crown on the title). Try it with `?play=new&ending`; who made the game
-  is `MAKER` there.
+  journey in figures), the credits (the owner's words, `CARDS`: cards that come up out of the dark and go back into it
+  between film bars, embers and shafts of light) and a choice to walk on or go back to the title. It plays once a
+  journey and marks the save `cleared` (a crown on the title). Try it with `?play=new&ending` (`ending=credits` for the cards).
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

@@ -3,16 +3,17 @@
 // each in the game's own pixels on the HUD canvas (nothing blended: every fade is an ordered screen):
 //   the tale     what became of Velscour, Bellmourn and Phobos, a few lines of prose that come up out of the dark
 //   the ledger   the journey in figures: its time, his level, the lords slain, relics, the map, what he found, killed, lost
-//   the roll     the credits, rising through the fog: who made it, the lords of the castle and the city, the score
+//   the credits  black bars close in like a film's; each credit is a card in the fog, come up out of the dark and gone
+//                back into it: who it is for in the reading face, the name in gold blackletter over a rule drawn out
+//                from its middle, a sheen across the gold; embers rise through the light behind them
 //   the choice   walk on in Velscour (the castle is his to clear), or go back to the title
 // The journey is marked `cleared` (the title gives it a crown), once; the ending plays once a journey. `?ending` shows it
-// at once, for trying it (a journey that has not slain Velscour is not marked).
+// at once, for trying it (a journey that has not slain Velscour is not marked); `?ending=credits` goes straight to the cards.
 import { G, storeSave } from './state.js';
 import { veil, screen, canvasOf } from './assets.js';
 import { text, textW, title, titleW, read, readW, wrap, sentence } from './font.js';
-import { pressed, held, taps, lastDevice, label } from './input.js';
+import { pressed, taps, lastDevice, label } from './input.js';
 import { ROOMS } from './rooms.js';
-import { AREA } from './castle.js';
 import { BOSSES } from './bosses/index.js';
 import { PIC } from './title.js';
 import { sfx } from './audio.js';
@@ -21,8 +22,17 @@ import { ALL_IDS } from './gear.js';
 
 const NIGHT = '#04030c', INK = '#140d1f', SKY1 = '#080818', MOON = '#fffbe6', DIM = '#8f98b5', FAINT = '#5a5f82', PLATE = '#3a2c55', PURPLE = '#9a57d8';
 const GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868', '#fff6c4'];
-// who made it (the owner's to change)
-const MAKER = 'AGILANCER';
+// the credits, the owner's own words: what each did, then who (the first card stands under the name of the game)
+const CARDS = [
+  ['A game by', 'Blastorama Gaming'],
+  ['Set in the Velscour Universe created by', 'Jamie Herrington'],
+  ['Produced, Directed, and Curated by', 'Jamie Herrington'],
+  ['Concept, Story, Prompts, and Asset Management by', 'Jamie Herrington'],
+  ['All visual assets created in Javascript by', 'Claude Code and ChatGPT'],
+  ['Sound Track and QA Testing by', 'Google Gemini'],
+  ['Manual QA Testing by', 'Jamie Herrington'],
+  ['Manual Attack Animation Rigging by', 'Jamie Herrington'],
+];
 // the tale: one paragraph a page-turn, in the game's capitals (set as prose by sentence())
 const TALE = [
   'THE FIRE IS OUT IN VELSCOUR. THE SWORD STANDS IN THE DAIS WHERE HE SET IT, AND NOTHING HAS COME TO TAKE IT UP.',
@@ -30,7 +40,9 @@ const TALE = [
   'IN PHOBOS THEY LEFT THE GATES OPEN TILL MORNING. NOBODY ASKED WHO HAD OPENED THEM.',
   'LORD STRAKER CAME DOWN THE VESPER ROAD AT FIRST LIGHT, HIS SCARF THE ONLY COLOUR ON IT.',
 ];
-const CLOSE = 48, LINE_IN = 28, PARA = 150, ROLL = 0.42;
+const CLOSE = 48, LINE_IN = 28, PARA = 150;
+// a card's time: the bars close first (BARS), then each card comes in, holds, goes, and the dark holds a beat between
+const BARS = 70, IN = 40, HOLD = 230, OUT = 34, GAP = 30, CARD = IN + HOLD + OUT + GAP, FIRST = 90;   // the first holds the longer
 
 // ---- the watch: the ending begins in the Throne Spire's arena once Velscour has fallen (his own module's death or the
 // alternate lord's: whichever stands there), the soul is taken and nothing is being said or shown for two seconds.
@@ -45,13 +57,12 @@ export function watchEnding() {
   if (W.since > 600 && W.calm > 120) beginEnding();
 }
 
-let SCORE = null;   // the soundtrack's titles, for the roll (assets/music/music_manifest.json; left out if it will not come)
-export function beginEnding() {
+export function beginEnding(at) {
   const s = G.save;
   if (s.bosses && s.bosses.spire && !s.cleared) { s.cleared = { time: s.time, lvl: s.lvl, at: Date.now() }; s.clears = (s.clears || 0) + 1; storeSave(); }
-  G.ending = { st: 'close', t: 0, tale: null, rows: ledger(s), roll: null, y: 0, sel: 0, hot: [] };
+  G.ending = { st: 'close', t: 0, rows: ledger(s), ci: 0, ct: 0, motes: [], sel: 0, hot: [] };
   if (G.player) { G.player.vx = 0; G.player.atk = null; }
-  if (!SCORE) fetch('assets/music/music_manifest.json').then((r) => (r.ok ? r.json() : null)).then((m) => { if (m && m.tracks) SCORE = m.tracks.map((t) => t.title).filter(Boolean); }).catch(() => {});
+  if (at === 'credits') { G.ending.st = 'credits'; G.ending.t = 0; }
 }
 
 // ---- the ledger: the journey in figures (the same counts the book keeps)
@@ -77,27 +88,7 @@ export function ledger(s) {
   ];
 }
 
-// ---- the roll: what rises through the fog, top to bottom (y is each line's top, from the head of the roll)
-const landOf = (b) => (AREA[b.area] && AREA[b.area].name) || (b.field && ROOMS[b.field.room] && ROOMS[b.field.room].name) || '';
-function buildRoll() {
-  const s = G.save, out = []; let y = 0;
-  const add = (k, v, h, o = {}) => { out.push({ k, v, y, ...o }); y += h; }, gap = (h = 26) => { y += h; };
-  add('logo', null, PIC.logo_s ? PIC.logo_s.height + 18 : 30);
-  add('head', 'A GAME BY', 13); add('big', MAKER, 16); gap();
-  add('head', 'THE JOURNEY OF', 13); add('big', s.name || 'STRAKER', 16); add('note', 'AS LORD STRAKER', 13); gap();
-  add('head', 'THE LORDS OF VELSCOUR AND PHOBOS', 17);
-  for (const b of lords()) { const slain = !!(s.bosses && s.bosses[b.area]); add('lord', b.name, 12, { slain }); add('land', landOf(b).toUpperCase(), 13, { slain }); }
-  gap();
-  if (SCORE && SCORE.length) { add('head', 'THE SCORE', 17); for (const t of SCORE) add('track', t, 12); gap(); }
-  add('head', 'THE DOORS TURN ON', 13); add('note', 'THREE.JS', 13); gap(40);
-  add('thanks', 'Thank you for playing', 16);
-  return { lines: out, h: y };
-}
-
-// where the thanks rides (its top), and where it comes to rest: over the middle, with the two choices under it
-const thanksY = (E) => G.vh - E.y + E.roll.h - 16;
-const rest = () => Math.min(Math.round(G.vh * 0.45), G.vh - 66 - ((G.safe && G.safe.b) || 0));
-// ---- input: any of the game's keys, a pad button or a finger goes on; hold jump or attack and the roll runs fast
+// ---- input: any of the game's keys, a pad button or a finger goes on (on a card: it goes the sooner)
 const go = () => pressed.jump || pressed.attack || pressed.menu || pressed.attack2 || taps.length > 0;
 export function updateEnding() {
   const E = G.ending; E.t++;
@@ -107,20 +98,44 @@ export function updateEnding() {
     if (go()) { if (E.t < done) E.t = done; else { E.st = 'ledger'; E.t = 0; sfx('tick'); } }
     return;
   }
-  if (E.st === 'ledger') { if (E.t > 30 && go()) { E.st = 'roll'; E.t = 0; E.roll = buildRoll(); E.y = 0; sfx('tick'); } return; }
-  if (E.st === 'roll') {
-    const fast = held.jump || held.attack || (taps.length > 0) ? 5 : 1; E.y += ROLL * fast;
-    if (pressed.menu || thanksY(E) <= rest()) { E.st = 'choice'; E.t = 0; E.sel = 0; E.y = G.vh + E.roll.h - 16 - rest(); }
+  if (E.st === 'ledger') { if (E.t > 30 && go()) { E.st = 'credits'; E.t = 0; E.ci = 0; E.ct = 0; sfx('tick'); } return; }
+  if (E.st !== 'close' && E.st !== 'tale') embers(E);
+  if (E.st === 'credits') {
+    if (E.t < BARS) return;
+    const len = CARD + (E.ci ? 0 : FIRST); E.ct++;
+    if (E.ci === 0 && E.ct === 14) sfx('toll');   // the bell, as the name of the game comes up
+    if (go() && E.ct > IN && E.ct < len - OUT - GAP) E.ct = len - OUT - GAP;   // pressed: this card goes now
+    if (pressed.menu) { E.ci = CARDS.length; E.ct = 0; }
+    if (E.ct >= len) { E.ci++; E.ct = 0; }
+    if (E.ci >= CARDS.length) { E.st = 'choice'; E.t = 0; E.sel = 0; sfx('toll'); }
     return;
   }
   if (E.st === 'choice') {
-    if (E.t < 20) return;
+    if (E.t < 70) return;
     for (const tp of taps) for (const h of E.hot) if (tp.x >= h.x && tp.x < h.x + h.w && tp.y >= h.y && tp.y < h.y + h.h) return choose(h.i);
     if (pressed.up || pressed.down || pressed.left || pressed.right) { E.sel ^= 1; sfx('tick'); }
     if (pressed.jump || pressed.attack || pressed.menu) choose(E.sel);
     return;
   }
   if (E.st === 'leave') { if (E.t > 22) { storeSave(); location.href = location.pathname + (new URLSearchParams(location.search).get('lords') === 'vespers' ? '?lords=vespers' : ''); } }
+}
+// embers: shapes of three to five pixels on the gold ramp, rising through the fog on a slow sway, flickering as they
+// go and cooling down the ramp before they are gone
+const SPARK = [['.#.', '###', '.#.'], ['##', '##'], ['#.', '##'], ['##.', '.##'], ['#', '#', '#']];
+function embers(E) {
+  const M = E.motes, vw = G.vw, vh = G.vh;
+  const add = (y, t) => M.push({ x: Math.random() * vw, y, vy: -(0.3 + Math.random() * 0.6), ph: Math.random() * 6.3, sw: 0.2 + Math.random() * 0.5, k: Math.floor(Math.random() * SPARK.length), t, life: 520 + Math.floor(Math.random() * 380) });
+  if (!E.seeded) { E.seeded = true; for (let i = 0; i < 40; i++) add(Math.random() * vh, Math.floor(Math.random() * 300)); }   // the air is already full of them
+  if (M.length < 80 && Math.random() < 0.4) add(vh + 6, 0);
+  for (const m of M) { m.t++; m.y += m.vy; m.x += Math.sin(m.t / 40 + m.ph) * m.sw; }
+  E.motes = M.filter((m) => m.t < m.life && m.y > -8);
+}
+function drawEmbers(ctx, E) {
+  for (const m of E.motes) {
+    const a = m.t / m.life, flick = ((m.t + m.ph * 10) >> 3) & 1, c = a > 0.85 ? GOLD[1] : a > 0.6 ? GOLD[2] : flick ? GOLD[4] : a < 0.1 ? GOLD[5] : GOLD[3];
+    ctx.fillStyle = c; const S = SPARK[m.k], x0 = Math.round(m.x), y0 = Math.round(m.y);
+    S.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') ctx.fillRect(x0 + i, y0 + j, 1, 1); });
+  }
 }
 function choose(i) {
   const E = G.ending; sfx('ok');
@@ -158,7 +173,7 @@ const plate = (ctx, x, y, w, h, on) => { ctx.fillStyle = INK; ctx.fillRect(x, y,
 export function drawEnding(ctx) {
   const E = G.ending, vw = G.vw, vh = G.vh, cx = vw >> 1, safe = G.safe || { l: 0, r: 0, t: 0, b: 0 }, gt = G.tick;
   if (E.st === 'close') { veil(ctx, 0, 0, vw, vh, NIGHT, Math.min(16, Math.ceil((E.t / (CLOSE - 8)) * 16))); return; }
-  night(ctx, gt, Math.round(vh * 0.42), E.st === 'tale' || E.st === 'ledger');
+  night(ctx, gt, Math.round(vh * 0.42));
   if (E.st === 'tale') {
     const mw = Math.min(300, vw - 40 - safe.l - safe.r), paras = TALE.map((s) => wrap(sentence(s), mw, readW));
     const lines = paras.reduce((n, p) => n + p.length, 0), h = lines * 11 + (paras.length - 1) * 8;
@@ -185,26 +200,64 @@ export function drawEnding(ctx) {
     if (E.t > 60 && (gt >> 5) & 1) text(ctx, hint('GO ON'), cx, vh - 13 - safe.b, DIM, { align: 0.5 });
     return;
   }
-  if (E.st === 'roll' || E.st === 'choice' || E.st === 'leave') {
-    const R = E.roll, top = vh - E.y;
-    for (const l of R.lines) {
-      const y = Math.round(top + l.y); if (y < -80 || y > vh + 4) continue;
-      if (l.k === 'logo') { if (PIC.logo_s) ctx.drawImage(PIC.logo_s, cx - (PIC.logo_s.width >> 1), y); }
-      else if (l.k === 'head') text(ctx, l.v, cx, y, DIM, { align: 0.5 });
-      else if (l.k === 'big') title(ctx, l.v, cx, y, GOLD[4], { align: 0.5 });
-      else if (l.k === 'note') text(ctx, l.v, cx, y, FAINT, { align: 0.5 });
-      else if (l.k === 'lord') title(ctx, l.v, cx, y, l.slain ? GOLD[4] : DIM, { align: 0.5 });
-      else if (l.k === 'land') text(ctx, l.v, cx, y, l.slain ? MOON : DIM, { align: 0.5 });
-      else if (l.k === 'track') read(ctx, l.v, cx, y, GOLD[3], { align: 0.5 });
-      else if (l.k === 'thanks') { title(ctx, l.v, cx, y, GOLD[5], { align: 0.5 }); const w = titleW(l.v); gem(ctx, cx - (w >> 1) - 12, y + 4); gem(ctx, cx + (w >> 1) + 7, y + 4); }
-    }
-    if (E.st === 'roll') { if ((gt >> 5) & 1) text(ctx, lastDevice === 'touch' ? 'HOLD TO HURRY' : 'HOLD ' + label('jump') + ' TO HURRY', vw - 8 - safe.r, vh - 12 - safe.b, FAINT, { align: 1 }); return; }
-    // the choice, under the thanks
-    const opts = ['Walk on in Velscour', 'Return to the Title'], y0 = Math.round(top + R.h + 12), lv = Math.min(16, Math.floor((E.t / 20) * 16)); E.hot = [];
-    opts.forEach((s, i) => { const y = y0 + i * 17, w = titleW(s) + 2, on = i === E.sel;
-      inked(ctx, w, 14, cx - (w >> 1), y, lv, (c, x, yy) => title(c, s, x, yy, on ? GOLD[4] : DIM));
-      if (on && lv >= 16) { const b = (gt >> 4) & 1; gem(ctx, cx - (w >> 1) - 13 - b, y + 4); gem(ctx, cx + (w >> 1) + 8 + b, y + 4); }
-      E.hot.push({ x: cx - 110, y: y - 3, w: 220, h: 17, i }); });
-    if (E.st === 'leave') veil(ctx, 0, 0, vw, vh, NIGHT, Math.min(16, E.t));
+  if (E.st === 'credits' || E.st === 'choice' || E.st === 'leave') { drawCredits(ctx, E, vw, vh, cx, safe, gt); if (E.st === 'leave') veil(ctx, 0, 0, vw, vh, NIGHT, Math.min(16, E.t)); }
+}
+
+// ---- the cards
+// shafts of the cold light, fanning down from behind the fog: ordered screens of the sky's teal, two rows at a time,
+// each leaning its own way and drifting slowly across
+// [where it falls from across the top (a fraction of the screen), its lean, its width at the top, how dense]
+const SHAFTS = [[0.3, 0.42, 10, 2], [0.42, 0.2, 16, 3], [0.55, -0.12, 12, 2], [0.66, -0.34, 18, 3], [0.5, 0.05, 8, 2]];
+function shafts(ctx, vw, vh, t, top, bot) {
+  SHAFTS.forEach(([fx, lean, w, lv], k) => {
+    const x0 = vw * fx + Math.sin(t / 360 + k * 1.7) * 14, l = lean + Math.sin(t / 520 + k) * 0.04; ctx.fillStyle = screen('#2a3560', lv);
+    for (let y = top; y < bot; y += 2) { const d = y - top, ww = Math.round(w + d * 0.22); ctx.fillRect(Math.round(x0 + d * l - ww / 2), y, ww, 2); }
+  });
+}
+// the gold catches the light: a slanted band crossing the word, cut from it drawn in the brightest gold
+let sheenC = null;
+function sheen(ctx, s, x, y, t) {
+  const w = titleW(s) + 2, h = 16; if (t < 0 || t > 50) return;
+  sheenC = sheenC || canvasOf(1, 1); if (sheenC.width < w || sheenC.height < h) { sheenC.width = Math.max(sheenC.width, w); sheenC.height = Math.max(sheenC.height, h); }
+  const c = sheenC.getContext('2d'); c.clearRect(0, 0, sheenC.width, sheenC.height); title(c, s, 0, 0, GOLD[5], { shadow: null });
+  const bx = Math.round(-20 + (t / 50) * (w + 40));
+  for (let j = 0; j < h; j += 2) { const sx = bx - (j >> 1), a = Math.max(0, sx), b = Math.min(w, sx + 9); if (b > a) ctx.drawImage(sheenC, a, j, b - a, 2, x + a, y + j, b - a, 2); }
+}
+function drawCredits(ctx, E, vw, vh, cx, safe, gt) {
+  const my = Math.round(vh * 0.44);
+  // the bars close in like a film's (and stay to the end)
+  const bar = Math.round(vh * 0.1), bh = E.st === 'credits' && E.t < BARS ? Math.round(bar * (1 - Math.pow(1 - E.t / BARS, 3))) : bar;
+  shafts(ctx, vw, vh, gt, bh, vh - bh);
+  drawEmbers(ctx, E);
+  // the edges of the screen sink into the night
+  { const st = Math.max(6, Math.min(12, vw >> 6)); for (let k = 0; k < 5; k++) { const lv = 12 - k * 2.5, x = k * st; veil(ctx, x, 0, st, vh, NIGHT, lv); veil(ctx, vw - x - st, 0, st, vh, NIGHT, lv); } }
+  if (E.st === 'credits' && E.t >= BARS && E.ci < CARDS.length) {
+    const [role, name] = CARDS[E.ci], first = E.ci === 0, len = CARD + (first ? FIRST : 0), t = E.ct, out = len - OUT - GAP;
+    // how much of each line is there: in by ordered screens (the name a beat after its role), and out together
+    const lvIn = (d) => Math.max(0, Math.min(16, Math.floor(((t - d) / IN) * 16))), lvOut = Math.max(0, Math.min(16, 16 - Math.floor(((t - out) / OUT) * 16)));
+    const lr = Math.min(lvIn(0), lvOut), ln = Math.min(lvIn(14), lvOut), ll = Math.min(lvIn(-6), lvOut);
+    const rise = (d) => Math.max(0, 3 - Math.floor((t - d) / 8));   // each line settles the last pixels into its place as it comes
+    const lg = first && PIC.logo_s, lh = lg ? lg.height + 8 : 0, block = lh + 13 + 18 + 8, top = Math.max(bh + 6, my - (block >> 1) - (lg ? 0 : 4));
+    if (lg) inked(ctx, lg.width, lg.height, cx - (lg.width >> 1), top + rise(-6), ll, (c, x, y) => c.drawImage(lg, x, y));
+    const ry = top + lh, rw = readW(role) + 2, nw = titleW(name) + 2, ny = ry + 15;
+    inked(ctx, rw, 13, cx - (rw >> 1), ry + rise(0), lr, (c, x, y) => read(c, role, x, y, MOON));
+    inked(ctx, nw, 16, cx - (nw >> 1), ny + rise(14), ln, (c, x, y) => title(c, name, x, y, GOLD[4]));
+    if (ln >= 16) sheen(ctx, name, cx - (nw >> 1), ny, t - IN - 40);
+    // the rule: drawn out from its middle under the name, a gem at its heart, and gone with the card
+    const grow = Math.max(0, Math.min(1, (t - 24) / 40)), half = Math.round(((nw >> 1) + 26) * (1 - Math.pow(1 - grow, 3))), uy = ny + 19;
+    if (half > 0 && lvOut > 0) { const lv = lvOut; veil(ctx, cx - half, uy, half * 2, 1, GOLD[2], lv); veil(ctx, cx - (half >> 1), uy, half, 1, GOLD[3], lv); if (half > 8) { veil(ctx, cx - half, uy - 1, 1, 3, GOLD[2], lv); veil(ctx, cx + half - 1, uy - 1, 1, 3, GOLD[2], lv); }
+      if (grow >= 1 && lv >= 16) gem(ctx, cx - 2, uy - 2); }
   }
+  if (E.st !== 'credits') {   // the last card: the thanks, and under it the way on
+    const lv = Math.min(16, Math.floor((E.t / 40) * 16)), s = 'Thank you for playing', w = titleW(s) + 2, y = Math.min(my - 20, vh - bh - 78);
+    inked(ctx, w, 16, cx - (w >> 1), y, lv, (c, x, yy) => title(c, s, x, yy, GOLD[5]));
+    if (lv >= 16) { sheen(ctx, s, cx - (w >> 1), y, (E.t - 40) % 300); gem(ctx, cx - (w >> 1) - 13, y + 4); gem(ctx, cx + (w >> 1) + 8, y + 4); }
+    const opts = ['Walk on in Velscour', 'Return to the Title'], y0 = y + 30, lo = Math.max(0, Math.min(16, Math.floor(((E.t - 50) / 20) * 16))); E.hot = [];
+    opts.forEach((o, i) => { const oy = y0 + i * 17, ow = titleW(o) + 2, on = i === E.sel;
+      inked(ctx, ow, 14, cx - (ow >> 1), oy, lo, (c, x, yy) => title(c, o, x, yy, on ? GOLD[4] : DIM));
+      if (on && lo >= 16) { const b = (gt >> 4) & 1; gem(ctx, cx - (ow >> 1) - 13 - b, oy + 4); gem(ctx, cx + (ow >> 1) + 8 + b, oy + 4); }
+      E.hot.push({ x: cx - 110, y: oy - 3, w: 220, h: 17, i }); });
+  }
+  ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, vw, bh); ctx.fillRect(0, vh - bh, vw, bh);
+  if (E.st === 'credits' && E.t >= BARS && (gt >> 5) & 1) text(ctx, lastDevice === 'touch' ? 'TAP TO GO ON' : label('jump') + ' TO GO ON', vw - 8 - safe.r, vh - bh + ((bh - 7) >> 1), FAINT, { align: 1, shadow: null });
 }
