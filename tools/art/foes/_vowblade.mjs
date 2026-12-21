@@ -1,15 +1,18 @@
 // Vowblade. A reliquary of swords with a burning oath in place of a face.
-import {plateRig, collapse, FG, f, add, perp, dir, clamp, local, litSide, ribbon, O, HERO, fanOf} from './_plate.mjs';
-import {INK} from '../palette.mjs';
+import {plateRig, collapse, scaled, scaleNow, FG, f, add, perp, dir, clamp, local, litSide, ribbon, O, HERO, fanOf} from './_plate.mjs';
+import {INK, PHOBOS} from '../palette.mjs';
 import {angles} from './_garrison.mjs';
 import {forgeHelm, profile} from './_helmforge.mjs';
+import {armiger, CHAINS} from './_armiger.mjs';
 // Steel plate under a white surcoat; a night-blue cloak with a gilt border; brass for the hilts, the rims and the
 // scabbards; the vows themselves on strips of linen sealed with wine-red wax; the oath (O) burning blue in the visor.
 const S=FG.steel, G=FG.brass, H=FG.holy, C=FG.wine, Li=FG.linen, N=FG.nightblue;
+// how much taller he stands than his clips were keyed (the armiger's Z, tools/art/foes/_armiger.mjs)
+const ZV=1.1;
 // A great helm, flat-crowned and barrel-sided, a gilt crown band about its top and a finial for the vows to hang
 // from; a gilt cross down the face, the oath burning in the slit either side of its upright; breaths below it pierced
 // as little crosses; the back of the skull plain steel, riveted.
-const helm=forgeHelm({w:21,rows:20,at:[10,19],shear:.14,pal:{g:G[3],G:G[5],A:G[6],d:G[2],k:INK,w:C[2],W:C[3]},
+const helm=forgeHelm({w:21,rows:20,at:[10,19],mt:[1,2],shear:.14,pal:{g:G[3],G:G[5],A:G[6],d:G[2],k:INK,w:C[2],W:C[3]},
  edge:profile([[1,6,14.5],[2,4,16],[4,3,17],[8,2.5,17.5],[12,2.5,18],[15,3,18],[17,4,17],[18,5,16],[19,6.5,14]]),
  bulge:(y)=>y<4?(4-y)/3:y>16?-.6:y>13?-.15:0,
  feat(x,y,q){
@@ -41,6 +44,8 @@ const shift=(a,x,y)=>[a[0]+x,a[1]+y];
 // the oath running down its fuller in a broken line of runes.
 // o.hot: 2 a blade still being forged out of the oath (all light), 1 cooling (steel on its lit bevel only).
 const LEN=32;
+// where the three sheathed blades ride on his back, from the neck: [x, step back per blade, y, step down, angle, fan]
+const RELIC=[-10,6,0,3,24,10];
 function blade(L,h,u,o={}){
  const n=perp(u),lit=litSide(n),hot=o.hot||0;
  const B=hot>1?[O[1],O[1],O[2],O[2],O[3],O[3],O[4]]:hot?[O[0],O[1],O[1],O[2],S[4],S[5],S[6]]:S;
@@ -89,62 +94,56 @@ function scabbard(L,h,u,hot){
 // the vows: three strips of linen hanging from a seal of wine-red wax at the crown, down the back of the helm, each
 // written over in close lines and cut to a swallow-tail. The linen is a step under the surcoat's so a blade reads
 // across it; its white is kept for the one place each strip turns over.
-function vows(L,at,dim){
- for(const [i,l] of [[0,26],[1,22],[2,17]]){
-  const pts=[at(0,0),at(-6-i,1+i),at(-11-i*2,5+i*1.5),at(-14-i*2.5,11+i),at(-15-i*3,l)];
-  let tot=0;for(let k=1;k<pts.length;k++)tot+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
-  const curl=tot*(.5+i*.08);
-  ribbon(L,pts,[2.6,3,3,3,3],(v,d)=>{
-   if(d>tot-2.4&&Math.abs(v)<.5)return null;                       // the swallow-tail
-   if(Math.abs(d-curl)<1.4)return v>0?Li[dim?3:4]:Li[3];           // where it turns over
-   if(v<-.45)return Li[1];
-   if(Math.floor(d)%4===2&&Math.abs(v)<.5&&d>3&&d<tot-3)return Li[1]; // the writing
-   return v>.5?Li[3]:Li[2];
-  },{flat:true});
- }
- const [x,y]=at(-1,1).map(Math.round);
+function strip(L,pts,i,dim){
+ const k=scaleNow();let tot=0;for(let j=1;j<pts.length;j++)tot+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);tot/=k;
+ const curl=tot*(.5+i*.08);
+ ribbon(L,pts,pts.map((_,j)=>j?3:2.6),(v,d)=>{
+  if(d>tot-2.4&&Math.abs(v)<.5)return null;                       // the swallow-tail
+  if(Math.abs(d-curl)<1.4)return v>0?Li[dim?3:4]:Li[3];           // where it turns over
+  if(v<-.45)return Li[1];
+  if(Math.floor(d)%4===2&&Math.abs(v)<.5&&d>3&&d<tot-3)return Li[1]; // the writing
+  return v>.5?Li[3]:Li[2];
+ },{flat:true});
+}
+function wax(L,q){
+ const [x,y]=q.map(Math.round);
  L.rect(x-2,y-1,5,4,C[2]);L.rect(x-1,y-2,3,6,C[2]);L.rect(x-1,y-1,2,1,C[4]);L.rect(x+1,y+2,1,1,C[1]);L.rect(x-2,y+2,1,1,C[1]);
 }
-export const spinning=angles(12,(L,c,u)=>blade(L,add(c,u,-11),u),52);
+function vows(L,at,dim){
+ for(const [i,l] of [[0,26],[1,22],[2,17]])strip(L,[at(0,0),at(-6-i,1+i),at(-11-i*2,5+i*1.5),at(-14-i*2.5,11+i),at(-15-i*3,l)],i,dim);
+ wax(L,at(-1,1));
+}
+// worn, the vows have weight: they hang from the seal by a chain the armiger simulates through every clip (its
+// `plume`, painted here and not as a feather). `ch` is that chain in the frame, `top` the finial: a short lead runs
+// from the seal back over the crown, and the three strips hang from its end, each shorter and further out than the last
+function hung(L,ch,top){
+ const n=ch.length,at=(j,i)=>{const a=ch[Math.max(0,j-1)],b=ch[Math.min(n-1,j+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,o=i*1.7*(j/(n-1))**.8;return [ch[j][0]-(b[1]-a[1])/d*o*(b[1]>=a[1]?1:-1),ch[j][1]+(b[0]-a[0])/d*o*(b[1]>=a[1]?1:-1)];};
+ for(const [i,m] of [[0,n],[1,n-1],[2,n-2]])strip(L,[top,...Array.from({length:m},(_,j)=>at(j,i))],i,0);
+ wax(L,[top[0]-1,top[1]+1]);
+}
+// (the sword in the air is the sword he holds: drawn at his size)
+export const spinning=angles(12,(L,c,u)=>scaled(ZV,()=>blade(L,add(c,u,-11),u)),52);
 export const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:true,
  k:1.36,wide:1.58,armW:1.15,chest:1.18,pauldron:1.26,shN:-4,shF:4,neck:2,
  pauldronTrim:G,trim:G,helm,M:S,mail:FG.black,wlen:LEN-1,
  stand:{hip:[0,40],lean:4,fn:[10,0,0],ff:[-10,0,0],anT:[10,42],afT:[16,48],w:128},
  springs:{sway:['neck',.06,.24,.35,.28]},
  weapon:(L,h,u)=>blade(L,h,u),
- // the surcoat over the breast, white linen lit from the front, a wine cross on it, the plate showing above it
- torso:({u,v,df,db,bl})=>{
-  if(u>12.6||u<.9)return undefined;
-  if(u>bl-.8&&u<bl+.9)return undefined;
-  if(Math.abs(v-1.2)<.75&&u>4.2&&u<11.6||Math.abs(u-8.6)<.7&&v>-1.4&&v<3.8)return C[df<2?4:3];
-  if(u>11.6)return Li[df<2?4:2];
-  return Li[df<1.5?4:db<1.4?1:df<4?3:2];
- },
+ // (the night-blue cloak, the surcoat and its skirts are the armiger's, simulated; this hook keeps what the clips need
+ // behind him: the cloak pooled on the flags once he is down, and the reliquary on his back)
  back(L,{T,g,p}){
-  const a=T(g.neck),s=clamp(p.sway||0,-5,5),end=-(p.lean>40?g.neck[1]+4:g.neck[1]+9);
-  const at=(x,y)=>shift(a,x+s*y/60,y);
+  const z=scaleNow(),a=T(g.neck),at=(x,y)=>shift(a,x*z,y*z);
   if(p.heap){
    // The cloak pools on the flags behind the fallen plates.
-   const fl=(x,h)=>T([x,-h]);
+   const fl=(x,h)=>T([x*z,-h*z]);
    L.poly([fl(-44,0),fl(-40,4),fl(-31,7),fl(-23,5),fl(-14,10),fl(-4,8),fl(3,0)],N[2]);
    L.poly([fl(-38,0),fl(-31,5),fl(-24,2),fl(-15,7),fl(-8,3),fl(-3,0)],N[1]);
    L.line(...fl(-39,5),...fl(-32,8),N[3]);L.line(...fl(-14,11),...fl(-6,9),N[3]);
    L.line(...fl(-44,1),...fl(-41,4),G[5]);
-  }else{
-   // The night-blue cloak, falling straight from the shoulders to the calves in two folds, a 2 px linen trim down its
-   // back edge, a brass border along the hem.
-   const x0=-30-(p.flare||0)*.8,y0=end;
-   L.poly([at(-6,0),at(-13,6),at(x0-4,y0+2),at(x0+6,y0-1),at(x0+14,y0+1),at(-2,16),at(4,9)],N[1]);
-   L.poly([at(-8,3),at(-12,9),at(x0+1,y0),at(x0+8,y0-2),at(-6,15)],N[2]);
-   L.poly([at(-12,6),at(x0-3,y0+1),at(x0,y0),at(-10,12)],N[3]);
-   L.line(...at(-13,6),...at(x0-4,y0+1),Li[2]);L.line(...at(-12,6),...at(x0-3,y0+1),Li[3]);
-   L.line(...at(-14,7),...at(x0-5,y0+2),N[0]);
-   L.line(...at(x0-4,y0+2),...at(x0+14,y0+1),G[5]);
-   L.line(...at(x0-3,y0+3),...at(x0+13,y0+2),G[3]);
   }
   if(p.heap&&p.lean>=70){
    // The reliquary spills: its blades stand where they fell, points in the floor.
-   for(const [x,w,d] of [[-16,10,3],[2,-8,8],[20,5,1]]){const u=dir(w);blade(L,add(T([x,d]),u,-LEN),u);}
+   for(const [x,w,d] of [[-16,10,3],[2,-8,8],[20,5,1]]){const u=dir(w);blade(L,add(T([x*z,d]),u,-LEN),u);}
    return;
   }
   if(p.heap)return;
@@ -153,30 +152,32 @@ export const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:tru
   // p.spent: how many have flown (the outermost first); p.glowAll: the oath filling all three before they fly;
   // p.forgeAll: all three forging again at once
   for(let i=0;i<3;i++){
-   const h=at(-12-7*i,9+i*3),u=dir(26+i*9);
+   const h=at(RELIC[0]-RELIC[1]*i,RELIC[2]+RELIC[3]*i),u=dir(RELIC[4]+i*RELIC[5]);
    const gone=(p.spent&&i>=3-p.spent)||(i>1&&p.forge===0);
    const hot=gone?0:p.glowAll??p.forgeAll??(i>1?p.forge:0);
    if(!gone)blade(L,h,u,{hot,dim:!hot});
    scabbard(L,h,u,hot);
   }
  },
- skirt(L,{T,g,p}){
-  const a=T(g.hip),sw=p.sway||0,tip=shift(a,-7+sw,30);
-  if(p.heap)return;
-  // The surcoat's skirt: white linen to the knee, split at the front, a brass hem, the wine cross on it.
-  L.poly([shift(a,-11,-2),shift(a,7,0),shift(tip,9,-1),shift(tip,1,1),shift(tip,-8,0)],Li[2]);
-  L.poly([shift(a,-8,0),shift(a,5,1),shift(tip,7,-2),shift(tip,-4,-1)],Li[3]);
-  L.poly([shift(a,0,1),shift(a,5,1),shift(tip,7,-2),shift(tip,3,-1)],Li[4]);
-  L.line(...shift(a,-1,4),...shift(tip,1,-2),Li[1]);
-  L.line(...shift(tip,-8,0),...shift(tip,1,1),G[3]);L.line(...shift(tip,1,1),...shift(tip,9,-1),G[5]);
-  const c=t=>shift(a,-5+Math.round((sw-4)*t/30),t);
-  L.line(...c(7),...c(20),C[3]);L.line(...shift(c(7),1,0),...shift(c(20),1,0),C[4]);
-  L.line(...shift(c(11),-3,0),...shift(c(11),4,0),C[3]);
+ // The wine cross on the surcoat's skirt. The skirt is the armiger's simulated tabard (laid just before this hook):
+ // the cross is painted along the same chain, so it rides the cloth as it swings.
+ over(L,{T,g,p,R}){
+  const offs=p.sim&&p.sim.tabard;if(!offs||Math.abs(p.lean||0)>60)return;
+  const A=CHAINS.tabard.anchor(g,R),P2=offs.map(o=>T([A[0]+o[0],A[1]+o[1]]));
+  let tot=0;for(let i=1;i<P2.length;i++)tot+=Math.hypot(P2[i][0]-P2[i-1][0],P2[i][1]-P2[i-1][1]);
+  let acc=0;
+  scaled(1,()=>{for(let i=0;i+1<P2.length;i++){
+   const a=P2[i],b=P2[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=[(b[0]-a[0])/l,(b[1]-a[1])/l],n0=perp(u),fr=n0[0]>=0?n0:[-n0[0],-n0[1]],a0=acc;acc+=l;
+   local(L,a,u,fr,l+2,(t,s)=>{
+    if(t<-.5||t>l+.5)return 0;const d=a0+clamp(t,0,l),tt=d/tot,up=Math.abs(s+.4)<1.5&&tt>.2&&tt<.8,bar=Math.abs(d-tot*.4)<1.4&&Math.abs(s+.4)<4.6;
+    return up||bar?C[s>-.4&&!(bar&&!up&&d>tot*.4)?4:3]:0;
+   });
+  }});
  },
  crest(L,{head,p}){
-  // The vows: strips of linen written close and sealed in wine-red wax, streaming back from the finial.
-  const a=[head.x+9,head.y],s=clamp(p.sway||0,-4,4)+(p.whip||0);
-  vows(L,(x,y)=>shift(a,x-s*y/14,y),0);
+  // The vows: strips of linen written close and sealed in wine-red wax, hung from the finial down the back of the helm.
+  const m=[head.x+head.H.mt[0]+.5,head.y+head.H.mt[1]+.5],ch=(p.sim&&p.sim.plume)||[[0,0],[0,5],[0,10],[0,15],[0,20],[0,25]];
+  hung(L,ch.map(o=>[m[0]+o[0],m[1]+o[1]]),[head.x+head.H.mt[0]+8,head.y+.5]);
  },
  // Knocked loose, the helm keeps its vows: streaming up off it in the air, laid out behind it on the flags.
  looseCrest(L,{at,hh,key}){
@@ -185,9 +186,6 @@ export const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:tru
   else vows(L,(a,b)=>shift([at[0]+4,y+hh.g.length-2],a*.4-b*.9,-b*.08),1);
  },
  front(L,{T,g,p}){
-  const a=T(g.shN);
-  // The pauldron's lames, each edged in gilt.
-  for(const [y0,y1] of [[1,4],[5,8]]){L.line(...shift(a,-6,y0),...shift(a,5,y1),G[3]);L.line(...shift(a,-6,y0-1),...shift(a,5,y1-1),G[5]);}
   // A vow on the breast: a wine-red seal on the surcoat, a short strip of linen hanging from it.
   if(!p.heap){
    const b=T(add(add(g.neck,g.u2,-6),g.f2,3)),[x,y]=b.map(Math.round);
@@ -200,9 +198,17 @@ export const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:tru
    for(const [x,y] of [[5,0],[0,5]])L.line(...shift(t,-x,-y),...shift(t,x,y),O[3]);
    L.line(...shift(t,-1,0),...shift(t,1,0),O[4]);
   }
- }
+ },
+ // The armiger's harness in his own design: steel edged in brass under a white surcoat with the wine cross, a domed
+ // pauldron small enough to leave the hilts over his shoulder in the clear, the night-blue cloak with its brass border,
+ // the surcoat's skirts fore and aft. Its `plume` is the chain the vows hang by (painted by `crest` above: no feather).
+ ...armiger({id:'vowblade',Z:ZV,M:S,trim:G,cloth:Li,chest:1.06,pauld:{k:'dome',s:1.0},coat:{k:'tabard',ramp:Li},
+  plume:{ramp:Li,n:7,seg:3,w:[-1,-1,-1,-1],rake:2.6,soft:true},
+  cape:{ramp:N,len:40,w:16,n:7,hem:G},tabard:{ramp:Li,len:18,w:9,hem:G},tail:{ramp:Li,len:20,w:12,hem:G},
+  drop:[]})
 });
 const {P:pose,stepFoot,tipOf}=rig;
+const ZR=rig.Z;   // (places keyed in the clips' own numbers that the rig does not grow by itself are grown here)
 // the blade's smear from the pose before to this one, about the fist
 const fanTo=(a,b,dirn,sweep=1.9)=>{const pa=pose(a),pb=pose(b),g=rig.solve(pb);return fanOf(g.armN.hand,tipOf(pa),tipOf(pb),dirn,sweep,.3);};
 const key=(d,o={},more)=>f(d,pose(o),more);
@@ -223,7 +229,7 @@ function clips(){
   key(16,{hip:[-4,39],lean:-8,anT:[-26,71],w:218,anB:-1,afT:[18,59],eye:1,shine:1}),
   key(3,{lean:7,anT:[-4,81],w:153,anB:-1,flare:4}),
   key(4,{...open,lean:26,hip:[4,37],anT:[31,55],afT:[-5,42],tw:1,flare:9,
-    smear:{c:[4,-57],ra:49,rb:47,a0:-1.37,a1:-.08,w:6}},{ev:'cast',pt:'hand'}),
+    smear:{c:[4*ZR,-57*ZR],ra:49*ZR,rb:47*ZR,a0:-1.37,a1:-.08,w:6}},{ev:'cast',pt:'hand'}),
   key(9,{...open,lean:24,hip:[3,37],anT:[23,34],afT:[-5,40],flare:6}),
   key(6,{...open,anT:[0,44],lean:9}),
   // He draws the next from his back; the oath forges another in its place.
@@ -239,7 +245,7 @@ function clips(){
  // Struck: the breast goes back over the heels, the sword arm is thrown wide, mantle and plume whip forward after it.
  const reel=pose({lean:-21,hip:[-6,37],ht:-14,anT:[-22,36],afT:[13,66],hf:'open',w:38,eye:2,flare:-7,whip:8,fn:[12,0,0],ff:[-13,0,0]});
  const hurt={loop:false,frames:[f(4,reel),key(6,{lean:-10,hip:[-3,38],anT:[-10,35],w:61,flare:-3,whip:-3}),key(5,{lean:2,w:95})]};
- const heap=pose({...open,heap:1,hip:[0,7],lean:85,an:[-68,18],af:[70,12],fn:[-18,3,-66],ff:[-29,2,-70],floorW:[32,4,90]});
+ const heap=pose({...open,heap:1,pz:.85,hip:[0,7],lean:85,an:[-68,18],af:[70,12],fn:[-18,3,-66],ff:[-29,2,-70],floorW:[32,4,90]});
  const death=collapse({reel,stagger:pose({lean:8,hip:[0,32],w:41}),buckle:pose({lean:25,hip:[0,22],w:70}),
   kneel:pose({...open,lean:38,hip:[0,15],floorW:[27,4,90],helmOff:{x:9,h:48,k:'air'}}),
   sink:[{...heap,lean:61,hip:[0,12]},{...heap,lean:73}],heap,
@@ -265,7 +271,8 @@ function clips(){
   key(8,{...rC,eye:1,shine:1}),
   key(3,{hip:[1,40],lean:2,anT:[12,46],w:105,fn:[11,1,10],ff:[-11,0,0]}),
   key(4,{...rA,echo:[118,146],smear:fanTo({hip:[1,40],lean:2,anT:[12,46],w:105},rA,-1,2)},{hit:[2,-124,40,66]}),
-  key(5,{...rA,sq:0,hip:[3,44],anT:[15,86],w:184},{hit:[10,-126,16,44]}),
+  // (held at the zenith: the blade upright inside its box)
+  key(5,{...rA,sq:0,hip:[3,44],anT:[18,83],w:180},{hit:[10,-126,16,44]}),
   key(10,{hip:[1,39],lean:2,anT:[12,54],w:140}),
   key(8,{lean:4,anT:[10,46],w:130})]};
  return {idle,walk,throw:cast,poke,fan,rise,hurt,death};
@@ -273,7 +280,7 @@ function clips(){
 const knight=rig.air(rig.kindOf(clips),{tuck:.55});
 
 // Keep the plate rig's blended edge and empty-helm shadows in master ink.
-const tones = new Set([0, INK, ...Object.values(FG).flat(), ...Object.values(HERO).flat()]);
+const tones = new Set([0, INK, ...Object.values(FG).flat(), ...Object.values(HERO).flat(), ...PHOBOS.leather]);
 export const vowblade = {
   ...knight,
   draw(p, o) {

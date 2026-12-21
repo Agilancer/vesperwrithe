@@ -6,13 +6,16 @@ import { Frame, ik2, dir, add, ribbon, cyl } from '../rig.mjs';
 import { GORE, HERO, ZOMBIE, ENV, INK } from '../palette.mjs';
 import { bakeProps } from '../props.mjs';
 import { costumeOf, harness } from '../foes/_recast.mjs';
+import { designOf, armigerSkin } from '../foes/_armiger.mjs';
+import '../foes/knights.mjs';   // (the Iron Garrison's painters register their harness designs as they load)
+import '../foes/ironguard.mjs';   // (and its Iron Guard's: the garrison's other seven, on an atlas of their own)
 import { rig as knellwarden } from '../foes/_knellwarden.mjs';
 import { rig as vesperguard } from '../foes/_vesperguard.mjs';
 import { rig as vowblade } from '../foes/_vowblade.mjs';
 import { KINDS } from '../../../src/foes/index.js';
 import { fluids, fluidOf } from '../../../src/blood.js';
 
-const plate = { knellwarden, vesperguard, vowblade };
+const plate = { knellwarden, vesperguard, vowblade }, SKINS = {};
 const guards = {
   redsword: 'falchion', redspear: 'spear', redhalberd: 'axe', redshield: 'tower',
   watchman: 'bill', sergeant: 'mace', ironsword: 'kite', ironhalberd: 'hammer',
@@ -130,7 +133,10 @@ function paint(s, scale, ramp, mode, key, wind = 0) {
   const g = {hip,neck,mdl:add(hip,u,spine/2),u1:u,u2:u,f1:side,f2:side,
     armN:arm(nx,ny,-1), armF:arm(fx,fy,1), legN:leg(1), legF:leg(-1)};
   g.shN=g.armN.sh; g.shF=g.armF.sh;
-  const skin = rig ? rig.parts(F,g,p,T) : harness(F,g,p,T);
+  // a kind in the armiger's harness (tools/art/foes/_armiger.mjs) is cut down in that harness, at his own size
+  const D = rig ? null : designOf(s.id);
+  if (D) { g.bt = spine; p.eye = 4; }
+  const skin = rig ? rig.parts(F,g,p,T) : D ? (SKINS[s.id] ||= armigerSkin(D))(F,g,p,T,{ R:{ k:scale, Z:scale, cfg:{ neck:0.6, helm:null } } }) : harness(F,g,p,T);
   const part = skin.part, upper = mode === 'torso', head = mode === 'head', legs = mode === 'waist';
   const wound = legs || upper ? hip : neck;
   if (!head && !legs) {
@@ -159,7 +165,7 @@ function paint(s, scale, ramp, mode, key, wind = 0) {
     if (!flat && ['comet','sail'].includes(s.crown)) {
       L.rect(Math.round(q[0])-3,Math.round(q[1])-17,4,7,HERO.gold[2]);
     }
-    skin.head(L,q);
+    (skin.headNow || skin.head)(L,q);
     if (s.id === 'blackknight') {
       for (let i=0;i<L.d.length;i++) {
         const j=ENV.gold.indexOf(L.d[i]);

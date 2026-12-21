@@ -3,6 +3,7 @@
 // legs; a short sword, and a buckler of leather-faced board with a steel rim and boss on the far fist. Quick and
 // nervy: he bobs on his toes, darts in behind the buckler with one stab, and hops back out of reach. Timing, steps and
 // blows are the old clips' to the tick (src/foes/knights.js reads them).
+import { armiger, TONES as AT } from './_armiger.mjs';
 import { plateRig, FG, LE, SM, O, VOID, f, add, sub, len, dir, perp, lerp, clamp, bayer, ribbon, local, px, blend, snapU, litSide, unit } from './_plate.mjs';
 
 const S = FG.steel, MS = FG.moss, HD = FG.hide, L2 = [-0.6, -0.8];
@@ -67,6 +68,25 @@ export function buckler(L, c, fd, t, dm = 0) {
 }
 
 const k = 0.82;
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'squire', drop: ['back', 'skirt'], Z: 1.1, M: AT.FG.steel, trim: AT.FG.brass, cloth: AT.FG.moss, pauld: { s: 0.62 }, coat: { k: 'tabard', ramp: AT.FG.moss, device: 'pale' }, mailArm: true, softLeg: AT.PH.hose,
+  tabard: { ramp: AT.FG.moss, len: 15, w: 9 }, tail: { ramp: AT.FG.moss, len: 16, w: 10 },
+  helmGrid: { at: [6, 10], mt: [7, 0], g: [
+    '.......45.......',
+    '.....345664.....',
+    '....34456665....',
+    '...3344566654...',
+    '...3344566654...',
+    '..ghhhhhhhhhi...',
+    '..23kkkkk6ceE...',
+    '..12kkkkk5kkk...',
+    '..1122kkk4k1....',
+    '.112233223k3....',
+    '.2211332211.....',
+    '11223311223.....',
+    '.1122.1122......'] } };
 const R = plateRig({
   k, wide: 0.84, chest: 0.94, armW: 0.92, shN: -1.2, shF: 1.1, pauldron: 0.56, farPauldron: 0.9, neck: 0.4,
   M: S, helm: NASAL, mail: S, sab: SAB,
@@ -132,6 +152,7 @@ const R = plateRig({
       }
     }
   },
+  ...armiger(ARMS),
 });
 const { P, solve, tipOf } = R;
 export const rig = R;

@@ -22,6 +22,16 @@ function crawl(e, F, name, x, vx, o = {}) {
   return s;
 }
 
+// the tick an animation's frame i begins on
+const frameAt = (e, F, i) => { const an = F.an(e); let t = 0; for (let k = 0; an && k < i; k++) t += typeof an.dur === 'number' ? an.dur : an.dur[k]; return t; };
+// the Hell Knight's greatsword at the carry: a thing thrown or shot at its front while it stands or walks is struck down
+// on the flat (not again for two seconds), and the far wave of fire answers at once. Shoot at its back, or be ready to jump.
+const HK = 1.3;   // the Hell Knight is painted this much bigger than his old self (tools/art/foes/_hellknight.mjs): his reaches grow with him
+const swat = (e, a, F) => {
+  if ((e.state !== 'idle' && e.state !== 'move') || !a.thrown || a.el || a.quiet || !fromFront(e, F) || e.t < (e.swatT || 0)) return false;
+  e.swatT = e.t + 120; e.cd = 0; e.far = 1; F.sfx('tick'); F.spawnFx('spark', e.x + e.face * 18, e.y - 52); return true;
+};
+
 export default family('demons', 'The Infernal', {
   imp: {
     name: 'Imp', areas: ['lab', 'keep', 'spire', 'foundry'], hp: 12, atk: 7, def: 0, xp: 8, gold: [1, 4], w: 7, h: 18, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.4, ...PIT, resist: ['dark'],
@@ -37,22 +47,30 @@ export default family('demons', 'The Infernal', {
     hurtThink: (e) => brake(e, 0.9),
   },
   hellknight: {
-    name: 'Hell Knight', areas: ['keep', 'spire'], hp: 64, atk: 16, def: 4, xp: 36, gold: [6, 16], w: 10, h: 58, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, weak: ['holy', 'ice', 'crush'], resist: ['fire', 'dark', 'slash', 'stab'],
+    name: 'Hell Knight', areas: ['keep', 'spire'], hp: 64, atk: 16, def: 4, xp: 36, gold: [6, 16], w: 13, h: 75, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, weak: ['holy', 'ice', 'crush'], resist: ['fire', 'dark', 'slash', 'stab'],
     shots: { wave: { n: 4, dur: 3 } },
     // black plate on a body of coals; it does not flinch while it swings. The greatsword goes up behind the helm, comes
     // down in a full arc, and where it bites the floor a wave of fire runs on along it
     think(e, F) {
       const dx = Math.abs(F.dx(e));
+      // the burning stride (seldom, from mid-room): the sword held up behind the helm through a long crimson breath,
+      // then it crosses the floor in one rush with the blade coming down as it arrives; the fire runs on from where it
+      // bites. The rush itself does not hurt: be clear of the sword's fall and jump the wave, then it is slow to lift.
+      if (e.state === 'onrush') {
+        if (!e.strode) { e.strode = 1; F.sfx('dash'); if (F.lunge(e, 4.2, 15, { dec: 0.96, tint: 'ghostR' })) { e.mv.after = (q) => { q.state = 'attack'; q.st0 = q.t; q.anim = 'attack'; q.at = frameAt(q, F, 5); q.fired = 0; }; return; } }
+        e.state = 'attack';
+      }
       if (e.state === 'attack') {
         blow(e, F);
-        if (once(e, F) === 0) { F.sfx('swingHeavy'); F.shake(5); const x = e.x + e.face * 44; crawl(e, F, 'wave', x, e.face * 2.6, { up: 12, r: 8, life: 90 }); F.debris(x, e.y - 4, 6, ['#1c1222', '#3a2030', '#f47a18', '#ffd84a']); }
+        if (once(e, F) === 0) { e.far = 0; F.sfx('swingHeavy'); F.shake(5); const x = e.x + e.face * Math.round(44 * HK); crawl(e, F, 'wave', x, e.face * 2.6, { up: 12, r: 8, life: 90 }); F.debris(x, e.y - 4, 6, ['#1c1222', '#3a2030', '#f47a18', '#ffd84a']); }
         done(e, F, 90); return;
       }
-      if (e.cd <= 0 && dx < 64 && level(e, F, 40)) { F.face(e); return go(e, F, 'attack'); }
-      if (e.cd <= 0 && dx < 200 && level(e, F, 24) && F.seen(e) && F.rnd() < 0.02) { F.face(e); return go(e, F, 'attack'); }
-      stroll(e, F, 50);
+      if (e.cd <= 0 && dx < 64 * HK && level(e, F, 40)) { F.face(e); return go(e, F, 'attack'); }
+      if (e.cd <= 0 && dx > 84 * HK && dx < 190 && level(e, F, 24) && F.seen(e) && e.t >= (e.strT || 0) && F.rnd() < 0.04) { F.face(e); go(e, F, 'onrush', 'attack'); e.at = frameAt(e, F, 2); e.strode = 0; e.strT = e.t + 360; F.telegraph(e, 'heavy', 24, { tip: [5, -83, 60, 39] }); return; }
+      if (e.cd <= 0 && dx < 200 && level(e, F, 24) && F.seen(e) && (e.far || F.rnd() < 0.02)) { F.face(e); return go(e, F, 'attack'); }
+      stroll(e, F, Math.round(50 * HK));
     },
-    hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { armoured: true }),
+    hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { armoured: true, busy: 'onrush', guard: (q) => swat(q, a, F) }),
   },
   hornbrute: {
     name: 'Horned Brute', areas: ['foundry', 'keep'], hp: 56, atk: 15, def: 2, xp: 30, gold: [3, 12], w: 12, h: 52, spawn: 'edge', touch: 0.5, rare: 0.3, weak: ['ice', 'holy', 'stab'], resist: ['fire', 'crush'],
