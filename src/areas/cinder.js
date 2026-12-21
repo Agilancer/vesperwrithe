@@ -69,7 +69,7 @@ const ROOM = {
     K.up(4, 22, 6, 22).solid(10, 17, 11, 22).solid(12, 14, 13, 22).solid(14, 11, 22, 22).down(23, 11, 12, 22); ladder(K, 17, 11);   // the tippers' stair up the west face to a landing, two benches where the trucks tipped, a long slope where the slag ran
     back(K, 'ci_slag_blocks', 'par_flue_bridge');
     K.prop('sc_f_standpipe', 10.4, 17).prop('sc_f_barrels_two', 34, 23).prop('sc_w_mark_plaque', 4, 9).prop('sc_w_cage_lamp', 30, 8).prop('extras/ex_slag_spatter', 28, 16);
-    K.candles(23, 2, 37);
+    K.candles(23, 37); K.candles(14, 12.6);   // (none by the west door: its leaf opens onto the stair's foot)
     K.ent('save', 15.5, 11, { id: r.id });
   },
   // The Stack Foot: the top of Stove Lane, under the Great Stack. The lane's floor stands six rows up here; an iron
