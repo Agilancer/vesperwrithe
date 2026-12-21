@@ -44,7 +44,12 @@ const own={
  // Chime Splitter: the rake from a low guard before him, apart from the vault's upright lift and the reap's draw behind
  11:{rake:[[-6,4,14,8,40,-.5],[-4,10,17,21,121,0],[-3,17,27,11,85,1],[-8,23,22,2,64,1]]},
  // Ivory Hart: the rake drawn low behind the hip, apart from the verdict over the shoulder and the thrust at the rear hip
- 12:{rake:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-3,17,27,11,85,1],[-8,23,22,2,64,1]]}
+ 12:{rake:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-3,17,27,11,85,1],[-8,23,22,2,64,1]]},
+ // Veil Razor: the vault from both razors low behind him, the riposte drawn level from behind the hip, the cross held high
+ 13:{vault:[[-13,24,6,6,-88,-1],[12,3,9,28,191,-.4],[6,26,29,14,110,.8],[-12,34,28,1,65,1]],
+    riposte:[[-6,-12,-18,6,90,-1],[-8,-5,5,11,108,0],[-8,13,24,4,93,1],[-5,19,27,6,100,1]]},
+ // the Iron Abbot: the verdict swept up from the crook low behind him, apart from the toll overhead and the gouge before him
+ 14:{verdict:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-5,22,31,6,88,1],[-10,29,27,0,67,1]]}
 };
 // a reap that finishes rising, where a long weapon cannot sweep the floor
 const reapW={9:[104,108]};

@@ -2,8 +2,8 @@
 // The jaws, stingers and talons return their own contact sites as they draw.
 import {Frame,add,dir,ikp} from '../../rig.mjs';
 import {clamp} from '../../px.mjs';
-import {FG,ENV,GD,HERO} from '../_plate.mjs';
-import {INK,ZOMBIE} from '../../palette.mjs';
+import {FG,ENV,GD,HERO,LE,ribbon} from '../_plate.mjs';
+import {INK,ZOMBIE,PHOBOS} from '../../palette.mjs';
 import {joint,sculpt,trim,blade,pommel,haft,chain,lathe,rivets,angOf,mid,smear,arc,rim,despeckle,crumble} from '../../bosses/_forge.mjs';
 import {metals,ring} from './armour.mjs';
 
@@ -74,7 +74,80 @@ function draw(k,f,prev,name){
    pommel(l,J(h.mid),0,width*.8,U,{gem:S});
  };
  const beast=z===0||z===8;
- if(beast){
+ if(z===0){
+   // Bracken Ram: a war-ram of the Gallowswood, rust fleece under a bronze chanfron and saddle-plate, horns of old bone
+   // curled once round, bracken grown up through its barding. Before the butt it rears up on its hocks, horns tucked;
+   // before the toss it drops its horns to the earth. Its blows leave a hard crescent of bronze dust.
+   const FL=U,FU=[U[0],U[1],U[2],U[3],U[4]],HD=FG.hide,FD=[HD[0],HD[0],HD[1],HD[2],HD[3]],SH=[INK,HD[0],HD[1],HD[2]],BN=PHOBOS.bone.slice(1),BD=PHOBOS.bone.slice(0,5),HF=[ENV.wood[0],ENV.wood[0],ENV.wood[1],ENV.wood[2]];
+   const BZ=ENV.bronze,CP=FG.copper,FR=PHOBOS.forest,TR=[BZ[3],BZ[4],BZ[5],BZ[6]];
+   const up=alt?0:load,low=alt?load:0,span=16,plunge=alt?low*9-fire*10:fire*5;
+   const c=P(0,-26-up*5),rear=add(c,[-span,-1+up*5]),shoulder=add(c,[span-up*3,plunge*.46-up*9]);
+   const muzzle=add(shoulder,[12+fire*(alt?9:6),plunge-3-open*3]),attacks=add(muzzle,[16,alt?-9:2]);
+   const hang=90+fire*(alt?28:-8)-up*22-low*30+hurt*18-dead*30;
+   // a horn: one turn of a spiral out of the poll, back, down round the cheek and forward, ridged across its curve
+   const horn=(l,m,R,o=[0,0])=>{
+     const hc=[-7+o[0],1+o[1]],rr=(d)=>11-5.5*(-50-d)/335,ww=(d)=>7-4.8*(-50-d)/335,at=(r,d)=>[hc[0]+Math.cos(d*PI/180)*r,hc[1]+Math.sin(d*PI/180)*r];
+     const out=[],inn=[];for(let d=-50;d>=-385;d-=11){out.push(at(rr(d)+ww(d)/2,d));inn.unshift(at(rr(d)-ww(d)/2,d))}
+     sculpt(l,m.pts([...out,...inn]),R,{base:.56,bevel:1.6,spec:true,dome:.2,contrast:.5});
+     for(let d=-72;d>=-350;d-=21)l.line(...m.at(...at(rr(d)-ww(d)/2+.6,d)).map(round),...m.at(...at(rr(d)+ww(d)/2-.6,d)).map(round),R[1]);
+   };
+   const leg=(l,hip,t,front,far)=>{
+     const ankle=add(t,[-2,-6]),h=ikp(hip,ankle,13,13,front?1:-1),R=far?FU:FL;
+     paint(l,J(hip,angOf(hip,h.mid)),lathe([[-3,5.6],[0,7],[6,6],[11,3.6],[14,2.2]]),R,null,.5);
+     paint(l,J(h.mid,angOf(h.mid,ankle)),lathe([[-1,2.4],[0,2.6],[11,1.9],[14,1.6]]),far?SH:FD,null,.5);
+     const j=J(t);paint(l,j,[[-4,0],[-3,-5],[3,-5],[5,0]],HF);l.line(...j.at(1,-1).map(round),...j.at(1,-3).map(round),INK);
+   };
+   function pair(far){
+     for(const side of [-1,1]){
+       const a=side<0?rear:shoulder,t=feet(side*span+(far?-5:5),side>0,(far?4:0)+(side<0?4:0));
+       if(fire){const n=clamp(f.n-(side>0?5:6)-(far?1:0),0,6);t[0]+=[0,4,8,3,-3,-2,0][n];t[1]-=[0,5,9,5,0,0,0][n]}
+       // rearing, the forefeet come up off the earth and fold; stooping, they brace wide
+       if(side>0){t[0]+=-up*4+low*(far?-3:4);t[1]-=up*13}
+       part(l=>leg(l,a,t,side>0,far));
+     }
+   }
+   pair(true);
+   part(l=>{
+     const m=J(muzzle,hang);horn(l,m,BD,[-2,-1]);
+     const j=J(rear,angOf(rear,shoulder)),len=Math.hypot(shoulder[0]-rear[0],shoulder[1]-rear[1]);
+     // the tail, then the fleece: a bumped hull, three locks heavy on the flank, a ruff under the throat
+     paint(l,j.sub(-6,-5),[[-5,-2],[-1,-4],[3,-2],[2,3],[-3,4]],FL,null,.5);
+     const fleece=(s0,t0,rx,ry,n=20)=>Array.from({length:n},(_,i)=>{const q=i/n*tau,b=i%2?.84:1;return [s0+cos(q)*rx*b,t0+sin(q)*ry*b]});
+     // the fleece: a hull, then locks laid over it a row at a time from the spine down, each a curl lit on its own
+     // upper side and shadowed under the next, so the outline scallops and the coat reads as wool
+     const rx=len/2+8,ry=11.5;paint(l,j,fleece(len/2,0,rx-1,ry-1,24),FL,null,.4);
+     for(let r=0;r<6;r++){const t0=-9.5+r*4,half=Math.sqrt(Math.max(0,1-(t0/(ry+.5))**2))*rx;
+       for(let s0=len/2-half+2+(r%2)*2.7,n=0;s0<=len/2+half-1;s0+=5.4,n++){const w=1+.16*sin(r*2.3+n*1.7),dt=sin(r*1.1+n*2.9)*.8;
+         sculpt(l,j.pts(Array.from({length:10},(_,i)=>[s0+cos(i/10*tau)*3.4*w,t0+dt+sin(i/10*tau)*2.9*w])),FL,{base:.58,bevel:1.2,dome:.3,contrast:.7});}}
+     // bracken through the barding: three fronds arching back off the saddle, leaflets paired down each stem
+     for(const [n,s0] of [[0,len*.36],[1,len*.64]]){
+       const w=sin(a+n)*1.5+(walk?-2:0)+fire*-3,b=[s0,-11],stem=[b,[s0-3,-18-n],[s0-9-w,-22-n],[s0-15-w*1.4,-20-n*.5]];
+       ribbon(l,j.pts(stem),[2,1.7,1.3,.6],()=>FR[2],{flat:true});
+       for(let k=1;k<=5;k++){const u=k/6,i=Math.min(2,Math.floor(u*3)),v=u*3-i,A0=stem[i],A1=stem[i+1],q=[A0[0]+(A1[0]-A0[0])*v,A0[1]+(A1[1]-A0[1])*v],
+         tg=[(A1[0]-A0[0]),(A1[1]-A0[1])],tl=Math.hypot(...tg)||1,tu=[tg[0]/tl,tg[1]/tl],nn=[-tu[1],tu[0]],sz=4.6*(1-u*.5);
+         for(const sd of [-1,1])l.poly(j.pts([[q[0]-tu[0]*.9,q[1]-tu[1]*.9],[q[0]+nn[0]*sd*sz+tu[0]*1.6,q[1]+nn[1]*sd*sz+tu[1]*1.6],[q[0]+tu[0]*1.3,q[1]+tu[1]*1.3]]),sd<0?FR[4]:FR[3])}
+     }
+     // the saddle-plate: bronze over the back, a copper lip, riveted along its skirt
+     const sp=[[len*.08,-8],[len*.3,-13],[len*.76,-12.5],[len*.98,-7],[len*.86,-2],[len*.6,0],[len*.34,0],[len*.1,-3]];
+     paint(l,j,sp,BZ,CP,.55);rivets(l,j.pts([[len*.25,-2],[len*.5,-.5],[len*.75,-1.5]]),CP);
+     paint(l,j,[[len+1,2],[len+8,4],[len+9,11],[len+3,13],[len-2,8]],FL,null,.5);
+   });
+   pair(false);
+   part(l=>{
+     const m=J(muzzle,hang),nk=add(muzzle,[-9,-3]);
+     paint(l,J(shoulder,angOf(shoulder,nk)),lathe([[-4,8],[0,9],[Math.hypot(nk[0]-shoulder[0],nk[1]-shoulder[1]),7]]),FL,null,.5);
+     // the head: a long Roman nose under a bronze chanfron with a copper boss, nostril and mouth cut in
+     paint(l,m,[[-8,-5],[0,-8],[7,-7],[12,-4],[16,1],[15,5],[10,7],[2,6],[-5,5],[-9,0]],FD,null,.52);
+     paint(l,m,[[-2,-8.5],[7,-8],[13,-4.5],[15.5,-.5],[11.5,-1],[5,-4],[-2,-4]],BZ,CP,.58);
+     pommel(l,m,4,2.2,CP);
+     l.line(...m.at(13,1.5).map(round),...m.at(14,1.5).map(round),INK);l.line(...m.at(10,5).map(round),...m.at(15,5).map(round),INK);
+     horn(l,m,BN);
+     const e=m.at(7,-2);l.rect(round(e[0])-2,round(e[1])-1,4,3,INK);
+     if(dead<=.7){l.rect(round(e[0])-1,round(e[1])-1,3,2,F[3]);l.rect(round(e[0]),round(e[1])-1,2,1,f.tip?F[5]:F[4])}
+   });
+   if(active)part(l=>smear(l,arc(T(muzzle),21,alt?44:160,alt?150:58),8,TR,{side:alt?1:-1}));
+   bite(muzzle,attacks,9);
+ }else if(beast){
    const ram=z===0,span=ram?16:21,plunge=alt?load*3-fire*10:fire*5;
    const c=P(0,ram?-26:-29),rear=add(c,[-span,-1]),shoulder=add(c,[span,plunge*.46]);
    const muzzle=add(shoulder,[12+fire*(alt?9:6),plunge-(ram?3:1)-open*3]);
