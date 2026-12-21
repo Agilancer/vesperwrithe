@@ -27,7 +27,7 @@ import { KINDS, FAMILIES } from '../src/foes/index.js';
 import { zoneSlots } from '../src/enemies.js';   // before foes.js, as the game loads them (they import each other)
 import { atlasOf } from '../src/foes.js';
 import { WEAPONS } from '../src/arms.js';
-import { EDITS, EDIT_KEYS, LIVE_KEY, LOOK_KEYS, applyEdits, printOf, setTiles, setLook, runsOf, sync, runKey } from '../src/roomedits.js';
+import { EDITS, EDIT_KEYS, LIVE_KEY, LOOK_KEYS, applyEdits, printOf, setTiles, setLook, runsOf, sync, runKey, BARRIER, kindAt } from '../src/roomedits.js';
 import { FORMAT, VERSION, EDITS_PATH, BAKED_KEYS, areasOf, checkRooms, readEdits, mergeEdits, writeEdits } from './io.js';
 
 const STORE = 'vesperwrithe-roomedit-v1', GH_STORE = 'vesperwrithe-roomedit-gh', CLIP = 'vesperwrithe-roomedit-clip';
@@ -437,13 +437,14 @@ function drawEnt(e) {
 function label(t, x, y, c) { if (S.zoom < 2 && !$('cOutline').checked) return; ctx.font = '8px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.6)'; const w = ctx.measureText(t).width; ctx.fillRect(x - w / 2 - 1, y - 8, w + 2, 9); ctx.fillStyle = c; ctx.fillText(t, x, y); ctx.textAlign = 'left'; }
 function drawColl() {
   const r = S.room, z = S.zoom, strong = S.mode === 'coll', x0 = Math.max(0, Math.floor(S.cx / TILE)), x1 = Math.min(r.w - 1, Math.ceil((S.cx + viewW()) / TILE)), y0 = Math.max(0, Math.floor(S.cy / TILE)), y1 = Math.min(r.h - 1, Math.ceil((S.cy + viewH()) / TILE));
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * r.w + x, t = r.g[i], X = x * TILE, Y = y * TILE;
-    if (t === T.SOLID) { ctx.fillStyle = strong ? 'rgba(255,60,60,.34)' : 'rgba(255,60,60,.22)'; ctx.fillRect(X, Y, TILE, TILE); }
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * r.w + x, t = r.g[i], X = x * TILE, Y = y * TILE, k = kindAt(r, i);
+    if (k === BARRIER) { ctx.fillStyle = strong ? 'rgba(200,120,255,.42)' : 'rgba(200,120,255,.26)'; ctx.fillRect(X, Y, TILE, TILE); ctx.strokeStyle = 'rgba(200,120,255,.7)'; ctx.lineWidth = 1 / z; ctx.beginPath(); ctx.moveTo(X, Y + TILE); ctx.lineTo(X + TILE, Y); ctx.stroke(); }   // a barrier painted as collision: solid, unseen
+    else if (t === T.SOLID) { ctx.fillStyle = strong ? 'rgba(255,60,60,.34)' : 'rgba(255,60,60,.22)'; ctx.fillRect(X, Y, TILE, TILE); }
     else if (t === T.PLAT) { ctx.fillStyle = 'rgba(80,200,255,.6)'; ctx.fillRect(X, Y, TILE, 3); }
     else if (t === T.UP || t === T.DOWN) { ctx.fillStyle = 'rgba(255,220,60,.45)'; ctx.beginPath(); if (t === T.UP) { ctx.moveTo(X, Y + TILE); ctx.lineTo(X + TILE, Y); ctx.lineTo(X + TILE, Y + TILE); } else { ctx.moveTo(X, Y); ctx.lineTo(X + TILE, Y + TILE); ctx.lineTo(X, Y + TILE); } ctx.fill(); }
     if (!strong) continue;
     const m = r.bm && r.bm[i]; if (m) { ctx.fillStyle = m === 4 ? 'rgba(255,170,60,.8)' : 'rgba(200,120,255,.8)'; ctx.fillRect(X + 6, Y + 6, 4, 4); }   // a barrier, a false wall, a bridge (violet) or a crack (amber)
-    if (r.codeGrid && r.codeGrid[i] !== t) { ctx.strokeStyle = '#e0a0ff'; ctx.lineWidth = 1 / z; ctx.strokeRect(X + 0.5 / z, Y + 0.5 / z, TILE - 1 / z, TILE - 1 / z); } }
+    if (r.codeGrid && r.codeGrid[i] !== k) { ctx.strokeStyle = '#e0a0ff'; ctx.lineWidth = 1 / z; ctx.strokeRect(X + 0.5 / z, Y + 0.5 / z, TILE - 1 / z, TILE - 1 / z); } }
 }
 
 // ---------------------------------------------------------------- editing: every change is one undo step
@@ -573,17 +574,18 @@ function placeDown(ev, x, y) {
 }
 
 // ---------------------------------------------------------------- the second way: collision
-const TK = [[T.AIR, 'Air', 'A', 'an open cell'], [T.SOLID, 'Masonry', 'S', 'solid: stood on, walled by'], [T.PLAT, 'Ledge', 'L', 'one-way: stood on from above, jumped up through, dropped through with down + jump'], [T.UP, 'Stair ↗', 'U', 'a step of a flight rising to the right'], [T.DOWN, 'Stair ↘', 'D', 'a step of a flight falling to the right']];
+const TK = [[T.AIR, 'Air', 'A', 'an open cell'], [T.SOLID, 'Masonry', 'S', 'solid: stood on, walled by'], [T.PLAT, 'Ledge', 'L', 'one-way: stood on from above, jumped up through, dropped through with down + jump'], [T.UP, 'Stair ↗', 'U', 'a step of a flight rising to the right'], [T.DOWN, 'Stair ↘', 'D', 'a step of a flight falling to the right'], [BARRIER, 'Barrier', 'W', 'an unseen wall: solid as masonry, but nothing is painted there (a violet dot here); for nothing, opened by nothing']];
 const TOOLS = [['brush', 'Brush', 'B', 'paint cell by cell (Shift+drag: a box)'], ['rect', 'Box', 'R', 'drag out a box of cells'], ['fill', 'Fill', 'G', 'fill the cells of one kind joined to the one clicked'], ['flight', 'Flight', 'T', 'drag from a stair\'s foot to its head: a whole flight, a step to a tile, rising or falling the way you drag'], ['pick', 'Pick', 'I', 'take the kind of the cell clicked, and a ledge\'s kind (or Alt+click with any tool)']];
 function setKind(t) { S.tile.t = t; collPane(); hintLine(); }
 function setTool(t) { S.tile.tool = t; collPane(); hintLine(); }
 function brushSize(d) { const s = $('sBrush'), o = [...s.options].map((q) => +q.value), i = clamp(o.indexOf(S.tile.size) + d, 0, o.length - 1); S.tile.size = o[i]; s.value = String(o[i]); hintLine(); S.dirty = true; }
-function paintCell(x, y, t) { const r = S.room; if (x < 0 || y < 0 || x >= r.w || y >= r.h) return 0; const i = y * r.w + x; if (S.touched && t === T.PLAT) S.touched.add(i); if (r.g[i] === t) return 0; r.g[i] = t; if (r.bm) r.bm[i] = 0; return 1; }
+function paintCell(x, y, t) { const r = S.room; if (x < 0 || y < 0 || x >= r.w || y >= r.h) return 0; const i = y * r.w + x; if (S.touched && t === T.PLAT) S.touched.add(i); if (kindAt(r, i) === t) return 0;
+  const b = t === BARRIER; if (!r.barrier || r.barrier.length !== r.g.length) r.barrier = new Uint8Array(r.g.length); r.g[i] = b ? T.SOLID : t; r.barrier[i] = b ? 1 : 0; if (r.bm) r.bm[i] = b ? 1 : 0; return 1; }   // (a barrier: solid, marked, kept in r.barrier: src/roomedits.js)
 function brushAt(tx, ty, t) { const n = S.tile.size, h = Math.floor((n - 1) / 2); let c = 0; for (let y = ty - h; y < ty - h + n; y++) for (let x = tx - h; x < tx - h + n; x++) c += paintCell(x, y, t); return c; }
 function lineCells(a, b, fn) { let [x0, y0] = a; const [x1, y1] = b, dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy; for (;;) { fn(x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
 function fillFrom(tx, ty, t) {
-  const r = S.room; if (tx < 0 || ty < 0 || tx >= r.w || ty >= r.h) return 0; const from = r.g[ty * r.w + tx]; if (from === t) return 0;
-  const st = [[tx, ty]]; let c = 0; while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= r.w || y >= r.h || r.g[y * r.w + x] !== from) continue; c += paintCell(x, y, t); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  const r = S.room; if (tx < 0 || ty < 0 || tx >= r.w || ty >= r.h) return 0; const from = kindAt(r, ty * r.w + tx); if (from === t) return 0;
+  const st = [[tx, ty]]; let c = 0; while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= r.w || y >= r.h || kindAt(r, y * r.w + x) !== from) continue; c += paintCell(x, y, t); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
   return c;
 }
 // the cells of a flight dragged from its foot (a) to its head (b): one a column, a row up (or down) each, the way dragged
@@ -594,7 +596,7 @@ function flightCells(a, b) {
 }
 function collDown(ev, x, y) {
   const r = S.room, tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
-  if (ev.altKey || S.tile.tool === 'pick') { if (tx >= 0 && ty >= 0 && tx < r.w && ty < r.h) { const t = r.g[ty * r.w + tx]; if (t === T.PLAT) { const k = r.pl && r.pl[runKey(r, tx, ty)]; S.tile.plk = k || undefined; } setKind(t); } return; }
+  if (ev.altKey || S.tile.tool === 'pick') { if (tx >= 0 && ty >= 0 && tx < r.w && ty < r.h) { const t = kindAt(r, ty * r.w + tx); if (t === T.PLAT) { const k = r.pl && r.pl[runKey(r, tx, ty)]; S.tile.plk = k || undefined; } setKind(t); } return; }
   const t = ev.button === 2 ? T.AIR : S.tile.t, tool = ev.shiftKey && S.tile.tool === 'brush' ? 'rect' : S.tile.tool;
   pushUndo(); S.touched = t === T.PLAT ? new Set() : null; S.stroke = { tool, t, last: [tx, ty], a: [tx, ty], b: [tx, ty], n: 0, at: performance.now() };
   if (tool === 'brush') S.stroke.n += brushAt(tx, ty, t);
@@ -616,7 +618,7 @@ function endStroke() {
   if (touched && touched.size && S.tile.plk !== undefined) restyle(touched, S.tile.plk);
   const styled = JSON.stringify(r.plats || []) !== before;
   if (!st.n && !styled) { S.undo.pop(); S.dirty = true; return; }
-  setTiles(r, runsOf(r));   // the grid as runs over its code's: the stairs' landings and flights, the ledges' kinds, the seed's props follow it
+  setTiles(r, runsOf(r)); sync(r);   // the grid as runs over its code's: the stairs' landings and flights, the ledges' kinds, the seed's props follow it (and the marks)
   changed();
 }
 // the runs of ledge that hold these cells given kind k (null: the room's own again), r.plats keyed by each run's first tile
@@ -665,8 +667,8 @@ function collInfo() {
   const r = S.room, el = $('collInfo'); if (!el || !r) return; const n = runsOf(r).reduce((a, q) => a + q[2], 0);
   el.innerHTML = (r.gen ? '' : '<p class="warn">This room\'s picture is baked whole: collision painted here is not drawn (he stands on, or falls through, what is not shown).</p>')
     + (n ? `<p>${n} cell${n === 1 ? '' : 's'} differ from its code (outlined).</p><div class="btns"><button id="bCollReset">Collision as its code built it</button></div>` : '<p class="muted">As its code built it.</p>')
-    + '<p class="muted">Left: paint · right: air · the doorways and the plan stay as they are. A violet dot is a barrier, a false wall or a floor that gives way, an amber one a cracked floor: set them down, move them and delete them as ways through (above, and in 1 · Things in it). Run <code>node tools/check_castle.mjs</code> after a change to see every way is still walked.</p>';
-  const b = $('bCollReset'); if (b) b.onclick = () => { pushUndo(); setTiles(r, []); changed(); };
+    + '<p class="muted">Left: paint · right: air · the doorways and the plan stay as they are. A Barrier (W) is a cell he cannot pass and does not see: paint it anywhere (violet, striped). A violet dot alone is a gate\'s barrier, a false wall or a floor that gives way, an amber one a cracked floor: set those down, move them and delete them as ways through (above, and in 1 · Things in it). Run <code>node tools/check_castle.mjs</code> after a change to see every way is still walked.</p>';
+  const b = $('bCollReset'); if (b) b.onclick = () => { pushUndo(); setTiles(r, []); sync(r); changed(); };
 }
 
 // ---------------------------------------------------------------- the third way: background
@@ -816,7 +818,7 @@ function hintLine() {
 function keysHelp() {
   $('keys').innerHTML = {
     obj: '1 · 2 · 3: things in it, collision, background<br>Click: select · Shift+click: add to it · drag a box round several · Ctrl+A: all<br>Drag: move (Alt: no snap) · arrows: nudge (Shift: a tile)<br>Del: delete · Ctrl+D: duplicate · F: flip · Ctrl+C / Ctrl+V: copy, paste (any room)<br>[ / ] or PageDown / PageUp: layer back / front<br>Right-drag, middle-drag or Space+drag: pan · wheel: scroll (Ctrl: zoom)<br>Esc: stop placing · Ctrl+Z / Ctrl+Shift+Z',
-    coll: '1 · 2 · 3: things in it, collision, background<br>Left: paint · right: air · Shift+drag: a box · Alt+click: take the kind under the pointer (and a ledge\'s kind)<br>A air · S masonry · L ledge · U stair ↗ · D stair ↘<br>B brush · R box · G fill · T flight (drag foot to head) · I pick · + / −: brush size<br>A way through on the left: click or drag it out · Esc: back to painting<br>Middle-drag or Space+drag: pan · wheel: scroll (Ctrl: zoom)<br>Ctrl+Z / Ctrl+Shift+Z',
+    coll: '1 · 2 · 3: things in it, collision, background<br>Left: paint · right: air · Shift+drag: a box · Alt+click: take the kind under the pointer (and a ledge\'s kind)<br>A air · S masonry · L ledge · U stair ↗ · D stair ↘ · W barrier<br>B brush · R box · G fill · T flight (drag foot to head) · I pick · + / −: brush size<br>A way through on the left: click or drag it out · Esc: back to painting<br>Middle-drag or Space+drag: pan · wheel: scroll (Ctrl: zoom)<br>Ctrl+Z / Ctrl+Shift+Z',
     bg: '1 · 2 · 3: things in it, collision, background<br>Click a region of wall or a band: select · drag it: move · drag its edge: stretch (a band by its ends; Alt slides its picture)<br>A picture on the left: replaces the selected one\'s, or starts a new region (drag it out) or band (click its foot)<br>A layer behind: pick it in the list, then drag (up and down: its foot; across: its offset)<br>Del: delete · Ctrl+D: duplicate · arrows: nudge a tile<br>Right-drag, middle-drag or Space+drag: pan · Ctrl+Z / Ctrl+Shift+Z',
   }[S.mode];
 }
@@ -903,7 +905,7 @@ window.addEventListener('keydown', (ev) => {
   if (key === 'Delete' || key === 'Backspace') { ev.preventDefault(); del(); return; }
   if (key.startsWith('Arrow')) { ev.preventDefault(); const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key]; nudge(d[0], d[1], ev.shiftKey); return; }
   if (S.mode === 'coll') {
-    const t = { a: T.AIR, s: T.SOLID, l: T.PLAT, u: T.UP, d: T.DOWN }[key], tool = { b: 'brush', r: 'rect', g: 'fill', t: 'flight', i: 'pick' }[key];
+    const t = { a: T.AIR, s: T.SOLID, l: T.PLAT, u: T.UP, d: T.DOWN, w: BARRIER }[key], tool = { b: 'brush', r: 'rect', g: 'fill', t: 'flight', i: 'pick' }[key];
     if (t !== undefined) { ev.preventDefault(); setKind(t); } else if (tool) { ev.preventDefault(); setTool(tool); }
     else if (key === '+' || key === '=' || key === '-' || key === '_') { ev.preventDefault(); brushSize(key === '-' || key === '_' ? -1 : 1); }
     return;

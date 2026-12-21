@@ -100,13 +100,16 @@ edits any field of what is selected; `+ field` adds one (`name=value`, JSON or p
 
 ## 2 · Collision
 
-Choose a kind (`A` air, `S` masonry, `L` ledge, `U` stair rising to the right, `D` stair falling to the right) and a tool
+Choose a kind (`A` air, `S` masonry, `L` ledge, `U` stair rising to the right, `D` stair falling to the right, `W`
+barrier) and a tool
 (`B` brush, `R` box, `G` fill, `T` flight, `I` pick), then paint: left button the kind, right button air. Shift+drag
 draws a box with the brush, Alt+click takes the kind under the pointer (and a ledge's kind), `+` / `−` size the brush.
 **Flight** draws a whole stair: drag from its foot to its head and it lays one step a column, rising or falling the way
-you drag (right button: clears that run). Cells that differ from the code are outlined; a violet dot marks a barrier, a
-false wall or a floor that gives way, an amber one a cracked floor (they are set down, moved and deleted as ways
-through: the **Ways through** list is in this panel too). **Collision as its code built it** takes the room's grid back.
+you drag (right button: clears that run). Cells that differ from the code are outlined. A **Barrier** is an unseen wall,
+painted anywhere for any reason and tied to nothing: solid to him and his foes like masonry, but the room's painter draws
+nothing there (the editor shows it striped violet; it is collision kind 5 in the edit's `tiles`, kept in `r.barrier` and
+marked a barrier in `r.bm`). A violet dot alone marks a gate's barrier, a false wall or a floor that gives way, an amber
+one a cracked floor (they are set down, moved and deleted as ways through: the **Ways through** list is in this panel too). **Collision as its code built it** takes the room's grid back.
 
 **Ledge kind** (with `L` chosen): what the ledges you paint are built as. Painting over a ledge (one cell is enough)
 gives the whole run that kind: *Keep each ledge's kind* changes nothing, *The room's own* takes it back to what the
