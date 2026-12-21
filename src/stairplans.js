@@ -153,7 +153,7 @@ export const STAIR_PLANS = {
   "chapel_1j": [
     ["1wrsnp5",6,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 25 of 25 tried, none walks)"]],
   "chapel_1n": [
-    ["brj3qu",60,"29,48,8,-1,21,4,3,;19,40,12,1,31,0,,",3,"fallback: 29,47\\8 (2 flights, 100 of 100 tried, none walks)"]],
+    ["7kzone",57,"29,48,8,-1,21,4,3,;19,40,12,1,31,0,,",3,"fallback: 29,47\\8 (2 flights, 100 of 100 tried, none walks)"]],
   "chapel_ac": [
     ["15uv31n",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "cinder_2": [
