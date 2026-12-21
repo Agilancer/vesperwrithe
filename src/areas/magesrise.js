@@ -330,8 +330,11 @@ const ROOM = {
     K.solid(69, 17, 95, 22).down(96, 17, 2, 22).solid(98, 19, 118, 22);                                        // the second bench, down to the Great Stair's walk
     hung(K, 44, 49, 13, 'mrp_chain_cradle', 7);                                                              // the hoist's cradle, off the first bench's edge
     K.par('par_sil_crystal_spires', 0.12, 60, { dim: 0.5 });
-    K.wall('mr_crystal_outcrop', 0, 0, 119, 24, 0.55).wall('mr_crystal_bedrock', 0, 15, 20, 24, 0.5).wall('mr_crystal_bedrock', 21, 10, 97, 24, 0.5).wall('mr_crystal_bedrock', 98, 12, 119, 24, 0.5)
+    // the cutting broke through the hill's back: over it the face is gone, and the Crag's crystal stands off in the dark
+    K.wall('mr_crystal_outcrop', 0, 0, 45, 24, 0.55).wall('mr_crystal_outcrop', 67, 0, 119, 24, 0.55).wall('mr_crystal_outcrop', 46, 19, 66, 24, 0.55)
+      .wall('mr_crystal_bedrock', 0, 15, 20, 24, 0.5).wall('mr_crystal_bedrock', 21, 10, 45, 24, 0.5).wall('mr_crystal_bedrock', 67, 10, 97, 24, 0.5).wall('mr_crystal_bedrock', 46, 21, 66, 24, 0.5).wall('mr_crystal_bedrock', 98, 12, 119, 24, 0.5)
       .wall('mr_crystal_bedrock', 0, 0, 119, 8, 0.6, 1);
+    K.prop('sw_crystal_breach', 4, 23).prop('extras/ex_violet_seep', 19, 20).prop('large/lg_crystal_pylon', 61, 23, { dim: 0.2 }).hang('sc_hung_crystal', 7, 8); glint(r, 7, 10.5); glint(r, 4, 22, 24); glint(r, 61, 19, 30);
     K.prop('sf_crystal_sledge', 16, 23).prop('sf_plumb_tripod', 32, 17).prop('sf_glyph_crate', 52, 23).prop('sf_nail_block', 84, 17).prop('sf_slate_rack', 106, 19).prop('sf_crystal_outcrop', 8, 23)
       .prop('sf_crystal_outcrop', 112, 19).prop('sx_crystal_shards', 57, 23).prop('sx_pried_inlay', 60, 23).prop('sf_geode_half', 76, 17).prop('extras/ex_crystal_pillar', 36, 17).prop('extras/ex_crystal_pillar', 90, 17);
     lamp(r, K, 'extras/ex_ward_lamp_bracket', 12, 23); lamp(r, K, 'extras/ex_ward_lamp_bracket', 55, 23); lamp(r, K, 'extras/ex_ward_lamp_bracket', 104, 19, { flip: true }); glint(r, 36, 12, 30); glint(r, 90, 12, 30);
