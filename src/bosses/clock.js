@@ -14,7 +14,14 @@
 // The tower's two great pendulums hang still overhead. At half life the knight winds its spring - the dial's hands race
 // - and the great pendulums let down and begin to swing, their bobs passing low through the floor of the hall: jump
 // them as they come. It is quicker in everything after.
-import { lean } from './openings.js';
+//   A beat back a man inside the arc, it stands stock still a beat and jerks a step back off him, and the low arc comes
+//              at once: follow it in under the bob, or jump it.
+// THE DRIVING WEIGHT (its own): the clock's weight hangs on its chain from the lowest wheel. It runs down while the knight
+// fights, a little with every tick of a move, until it hangs low before the wheels at a man's head, ticking; left there a
+// few seconds it is wound back up into the dark. Strike it while it hangs low and the train jams, and the knight seizes
+// wherever it stands, whatever it was doing: its dial spits sparks and every blow bites in full until the spring forces
+// the train on (110 ticks, then the house's window).
+import { lean, struck } from './openings.js';
 const TELL = { sweep: 18, chop: 26, tick: 9, throw: 10 };
 
 export default lean({
@@ -42,12 +49,14 @@ export default lean({
     // against the next
     const mx = Math.round(rw / 2);
     e.wheels = [e.y - 444, e.y - 380, e.y - 316].map((y, i) => ({ x: mx, y: Math.round(y), dir: i % 2 ? 1 : -1, spin: 0, vx: 0, vy: 0 }));
+    // the clock's driving weight on its chain from the lowest wheel: wound up into the dark
+    e.wt = { x: mx, y0: Math.round(e.y - 316), L: WT_MIN, Lmax: 316 - 64, st: 'run', t: 0, sw: 0 };
     e.box = [e.x - 16, e.y - 118, 32, 118];
   },
 
   think(e, F) {
     const p = F.p, dx = F.dx(e), ad = Math.abs(dx), P2 = e.phase === 2, k = P2 ? 0.72 : 1;
-    setBox(e); tickPends(e, F);
+    setBox(e); if (e.state !== 'jam') tickPends(e, F); tickWeight(e, F, P2);
     if (e.hurtT > 0) e.hurtT--;
     if (e.phase === 1 && e.hp <= e.hpMax / 2 && (e.state === 'wait' || e.state === 'recover')) { e.phase = 2; go(e, F, 'roar', 'roar'); F.sfx('groan'); return; }
     switch (e.state) {
@@ -58,6 +67,7 @@ export default lean({
         if (e.t % 30 === 0) F.sfx('tick');
         if (--e.cd > 0) break;
         const high = e.y - p.y > 48;
+        if (!high && ad < 64 && Math.random() < 0.7) { go(e, F, 'backSet', 'tickSet'); e.hold = Math.round(TELL.tick * k); F.sfx('tick'); break; }   // a man inside the arc
         const opts = high ? ['throw', 'throw', 'tick'] : ad < 120 ? ['sweep', 'chop', 'sweep', 'tick'] : ad < 260 ? ['tick', 'throw', 'chop', 'sweep'] : ['throw', 'tick', 'throw'];
         let c = opts[F.irnd(0, opts.length - 1)]; if (e.last[0] === c && e.last[1] === c) c = opts[(opts.indexOf(c) + 1) % opts.length];
         if (e.force) { c = e.force; e.force = null; }   // a test can ask for one
@@ -71,6 +81,19 @@ export default lean({
       case 'sweepWind': if (F.done(e)) { go(e, F, 'sweepHold', 'sweepHold'); e.hold = Math.round(TELL.sweep * k); } break;
       case 'sweepHold': if (e.hold % 6 === 0) F.sfx('tick'); if (--e.hold <= 0) { go(e, F, 'sweep', 'sweep'); e.hitOnce = false; F.sfx('swingHeavy'); } break;
       case 'sweep': { const i = F.frame(e); if (i >= 1 && i <= 3) bobHit(e, F, 16, 1); if (F.done(e)) recover(e, F, P2 ? 20 : 32); break; }
+      // a beat back: a man inside the arc, it stands stock still a beat and jerks a step back off him, the bob drawn
+      // with it, and the low arc comes at once (follow it in under the bob, or jump it)
+      case 'backSet': F.face(e); if (--e.hold <= 0) { go(e, F, 'back', 'walk'); e.hold = 10; F.sfx('dash'); } break;
+      case 'back': { const nx = e.x - e.face * 4.2; if (!F.wallAt(nx - e.face * 16, e.y, 16, 40) && nx > 40 && nx < F.G.rw - 40) e.x = nx; if (e.hold % 3 === 0) F.spawnFx('dust', e.x + e.face * 10, e.y - 2);
+        if (--e.hold <= 0) { go(e, F, 'sweepHold', 'sweepHold'); e.hold = Math.round(TELL.sweep * k * 0.5); } break; }
+      // the jam: a blow on the driving weight while it hangs low catches the train, and the knight seizes where it stands,
+      // its dial's hands stuck and spitting sparks: every blow of his bites in full until the spring forces the train on
+      case 'jam': {
+        F.anim(e, 'hurt'); if (e.hold % 14 === 0) { F.spawnFx('spark', e.x + e.face * 4, e.y - 82); F.sfx('tick'); }
+        if (e.hold % 4 === 0) e.x += (e.hold & 4 ? 1 : -1);
+        if (--e.hold <= 0) { e.wt.st = 'wind'; F.sfx('rise'); recover(e, F, 12); }
+        break;
+      }
       // the drop: lifted and held, ticking slower (the tell); then dropped before it
       case 'chopWind': if (F.done(e)) { go(e, F, 'chopHold', 'chopHold'); e.hold = Math.round(TELL.chop * k); } break;
       case 'chopHold': if (e.hold % 9 === 0) F.sfx('tick'); if (--e.hold <= 0) { go(e, F, 'chop', 'chop'); e.hitOnce = false; e.struck = false; } break;
@@ -105,6 +128,7 @@ export default lean({
   draw(ctx, e, sx, sy, F) {
     const cx = e.x - sx, cy = e.y - sy;   // the camera
     for (const w of e.wheels) if (!w.broke) F.drawFrame(ctx, e, 'wheel_' + ((((w.fall ? w.spin : e.t >> 3) * w.dir) % 6) + 6) % 6, w.x - cx, w.y - cy, false, null);
+    { const w = e.wt, b = wtAt(e); if (w.L > 8 && !e.dying) { rod(ctx, w.x - cx, w.y0 - cy, b[0] - cx, b[1] - cy); F.drawFrame(ctx, e, 'bob', b[0] - cx, b[1] - cy, false, null); } }
     for (const q of e.pends) {
       if (q.L < 24) continue;   // hauled up into the dark of the vault
       const b = bobAt(q), x0 = q.x - cx, y0 = q.y - cy, x1 = b[0] - cx, y1 = b[1] - cy;
@@ -141,7 +165,7 @@ export default lean({
     if (e.dt > 60) for (const q of e.pends) q.L = Math.max(0, q.L - 9);
     if (F.done(e) && e.dt > 120 && e.wheels.every((w) => w.broke)) F.gone(e);
   },
-}, { atk: (e) => /^(sweep|chop|tick|throw|roar)/.test(e.state), hug: 0.09, hugN: 150, dmg: 0.13 });
+}, { atk: (e) => /^(sweep|chop|tick|throw|roar|back)/.test(e.state), reel: (e) => e.state === 'jam', hug: 0.1, hugN: 110, dmg: 0.13 });
 
 // ---------------------------------------------------------------- helpers
 function go(e, F, state, anim) { e.state = state; if (anim) F.anim(e, anim, true); }
@@ -172,6 +196,27 @@ function gearShot(e, F, i) {
     },
     draw: (ctx, s, sx, sy, F2) => F2.drawFrame(ctx, s, 'gear_' + (((Math.floor(s.x / 3) * (s.vx < 0 ? -1 : 1)) % 6) + 6) % 6, sx, sy, false, null),
     onEnd: (s, F2) => { F2.spawnFx('spark', s.x, s.y); F2.debris(s.x, s.y, 5, ['#6a4418', '#a07024', '#f4d470']); } });
+}
+
+// ---- the driving weight: it runs down while the knight fights (a little with every tick of a move) until it hangs low
+// before the wheels, ticking, a man's head over the floor; left there it is wound back up into the dark. Struck while it
+// hangs low (it answers from about a jump's height down), the train jams and so does the knight, whatever it is doing.
+const WT_MIN = 40, WT_REACH = 92;
+const wtAt = (e) => { const w = e.wt; return [w.x + Math.round(Math.sin(w.sw) * (w.st === 'low' ? 5 : 2)), w.y0 + w.L]; };
+function tickWeight(e, F, P2) {
+  const w = e.wt; w.sw += 0.05; e.cue = null;
+  if (e.dying || e.state === 'death') return;
+  const moving = /^(sweep|chop|tick|throw|back)/.test(e.state);
+  if (w.st === 'run') { if (moving) { w.L = Math.min(w.Lmax, w.L + (P2 ? 1.8 : 1.4)); if (w.L >= w.Lmax) { w.st = 'low'; w.t = 0; F.sfx('tick'); } } }
+  else if (w.st === 'low') { if (++w.t % 30 === 0) F.sfx('tick'); if (w.t > (P2 ? 150 : 190)) w.st = 'wind'; }
+  else if (w.st === 'wind') { w.L = Math.max(WT_MIN, w.L - 3); if (w.L <= WT_MIN) w.st = 'run'; }
+  if (w.st === 'jam' || w.st === 'wind' || w.L < w.Lmax - WT_REACH || e.state === 'roar' || e.state === 'jam') return;
+  const b = wtAt(e); e.cue = b;
+  if (struck(e, F, [b[0] - 16, b[1] - 16, 32, 32], 'wt')) {
+    w.st = 'jam'; F.sfx('thud'); F.sfx('door'); F.shake(6); F.freeze(4); F.spawnFx('spark', b[0], b[1]); F.debris(b[0], b[1], 6, ['#6a4418', '#a07024', '#f4d470']);
+    for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true;
+    go(e, F, 'jam', 'hurt'); e.hold = 110; e.hitOnce = true; e.cue = null;
+  }
 }
 
 // ---- the tower's great pendulums: still overhead until half life; then they let down and swing low through the hall

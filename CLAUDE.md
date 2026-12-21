@@ -74,7 +74,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
   piece by piece, the crescent smear, the moon rim) and is judged from `node tools/boss_sheets.mjs <out dir> <area>
   [<base revision>]`, which films the real fight and lays out the lineup, the arena, every frame with its boxes, and
-  each move's playback. Bake one boss with `node tools/bake_packs.mjs boss_<area>`. The bull (`barbican`) is not part of it.
+  each move's playback. Bake one boss with `node tools/bake_packs.mjs boss_<area>`. Balance is measured with `node tools/lord_bots.mjs <area>`
+  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). The bull (`barbican`) is not part of it.
 - **How hard it is** is `HARD` in `src/state.js` (the owner's, 19 December 2026: a lot more foes, and they hit harder):
   what an ordinary foe's blow is multiplied by, the most one blow may take, how many more stand in a grown room's zone,
   when a third may strike at once. A lord's numbers stay his module's own. A hand-built room's design names the foes
