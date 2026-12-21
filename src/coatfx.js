@@ -42,7 +42,28 @@ const COAT_MOTES = {
   storm: [6, 18, (p, x, y) => mote('cross', x, y - rnd(0, 24), rnd(-1.2, 1.2), rnd(-1.2, 1.2), col('GARRISON.storm', 3, 4), irnd(5, 9), 0)],
   flake: [8, 22, (p, x, y) => mote('flake', x, y, rnd(-0.15, 0.15), rnd(0, 0.3), col('ZOMBIE.rust', 2, 3), irnd(22, 38), 0.04)],
   bell: [14, 30, (p, x, y) => mote('glint', x, y - rnd(0, 20), 0, rnd(-0.2, 0), col('GARRISON.brass', 5, 6), irnd(8, 14), 0)],
+  // ---- the second forging's
+  frost: [9, 24, (p, x, y) => mote('flake', x, y - rnd(0, 26), rnd(-0.12, 0.12), rnd(0.05, 0.22), col('GARRISON.frost', 3, 5), irnd(26, 44), 0.003)],
+  blood: [8, 22, (p, x, y) => mote('drop', x, y, 0, rnd(0.1, 0.4), col('ENV.blood', 2, 3), irnd(12, 20), 0.1)],
+  thorn: [9, 24, (p, x, y) => mote('petal', x, y - rnd(4, 14), -p.face * rnd(0.1, 0.4), rnd(-0.15, 0.2), Math.random() < 0.6 ? col('FOLK.pink', 3, 4) : col('ARMS.jade', 3, 4), irnd(32, 54), 0.01)],
+  hex: [8, 22, (p, x, y) => mote('cross', x, y - rnd(0, 22), rnd(-0.1, 0.1), rnd(-0.5, -0.2), col('GARRISON.hex', 3, 4), irnd(16, 28), -0.004)],
+  aurora: [8, 22, (p, x, y) => mote('wisp', x, y - rnd(6, 30), -p.face * rnd(0, 0.15), rnd(-0.35, -0.15), Math.random() < 0.5 ? col('ARMS.teal', 3, 4) : col('GARRISON.starfire', 2, 3), irnd(28, 46), -0.003)],
+  feather: [10, 26, (p, x, y) => mote('feather', x, y - rnd(6, 26), -p.face * rnd(0.1, 0.5), rnd(-0.1, 0.25), col('GARRISON.tails', 3, 5), irnd(34, 56), 0.008)],
+  eclipse: [10, 26, (p, x, y) => mote('cross', x, y - rnd(0, 30), 0, 0, col('GARRISON.starfire', 2, 4), irnd(8, 14), 0)],
+  bone: [10, 26, (p, x, y) => mote('flake', x, y - rnd(0, 12), rnd(-0.15, 0.15), rnd(0.05, 0.3), col('ARMS.ivory', 2, 4), irnd(22, 38), 0.03)],
+  dust: [8, 22, (p, x, y) => mote('puff', x, y - rnd(0, 4), -p.face * rnd(0.1, 0.5), rnd(-0.2, -0.05), col('ARMS.ash', 2, 3), irnd(18, 30), 0.004)],
 };
+// what a set's best coat sheds is its livery's (src/kit.js LIVERY `air`: [shape, ramp]): how a thing of that shape goes
+const AIR = {
+  wisp: (p, x, y, R) => mote('wisp', x, y, rnd(-0.12, 0.12), rnd(-0.45, -0.2), col(R, 3, 5), irnd(24, 40), -0.006),
+  diamond: (p, x, y, R) => mote('diamond', x, y, rnd(-0.1, 0.1), rnd(-0.7, -0.3), col(R, 3, 4), irnd(20, 34), -0.012),
+  feather: (p, x, y, R) => mote('feather', x, y - rnd(6, 26), -p.face * rnd(0.1, 0.5), rnd(-0.1, 0.25), col(R, 3, 5), irnd(34, 56), 0.008),
+  cross: (p, x, y, R) => mote('cross', x, y - rnd(0, 24), rnd(-0.5, 0.5), rnd(-0.9, -0.2), col(R, 3, 4), irnd(10, 18), 0.02),
+  puff: (p, x, y, R) => mote('puff', x, y - rnd(0, 4), -p.face * rnd(0.1, 0.5), rnd(-0.2, -0.05), col(R, 2, 3), irnd(18, 30), 0.004),
+  petal: (p, x, y, R) => mote('petal', x, y - 8, -p.face * rnd(0.1, 0.5), rnd(-0.2, 0.2), col(R, 3, 4), irnd(36, 60), 0.012),
+  flake: (p, x, y, R) => mote('flake', x, y - rnd(0, 12), rnd(-0.15, 0.15), rnd(0.05, 0.3), col(R, 2, 4), irnd(22, 38), 0.03),
+};
+const motesOf = (fx) => { const a = fx.air && AIR[fx.air[0]]; return a ? [7, 20, (p, x, y) => a(p, x, y, fx.air[1])] : COAT_MOTES[fx.theme]; };
 // the boots own the floor: everything of theirs is made where a foot comes down and stays near it
 const BOOT_FX = {
   // step (a foot comes down at a run), land (how hard, 1..3), leap
@@ -69,7 +90,7 @@ function tellInSight() {
 export function wearFx(p) {
   if (p.dead || p.gone || quiet()) { p.wasAir = !p.onGround; return; }
   const CL = coatShown(), BL = bootsShown(), moving = Math.abs(p.vx) > 0.8 || !p.onGround, tell = (p.tell = tellInSight()), reel = p.state === 'hurt' || p.state === 'flinch' || tell;
-  if (CL && CL.fx && !reel) { const M = COAT_MOTES[CL.fx.theme]; if (M) { const every = CL.fx.full ? (moving ? M[0] : M[0] * 2) : M[1] * (moving ? 1 : 2);
+  if (CL && CL.fx && !reel) { const M = motesOf(CL.fx); if (M) { const every = CL.fx.full ? (moving ? M[0] : M[0] * 2) : M[1] * (moving ? 1 : 2);
     if (G.tick % every === 0) M[2](p, p.x - p.face * rnd(1, 11), p.y - rnd(3, 10)); } }
   if (BL && BL.fx && !reel) { const B = BOOT_FX[BL.fx.theme], full = BL.fx.full;
     if (B) { if (p.onGround && p.wasAir) B.land(p, p.x, p.y, Math.max(1, Math.round(Math.min(3, 1 + Math.floor((p.fellAt || 0) / 4)) * (full ? 1 : 0.6))));
