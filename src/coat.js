@@ -17,14 +17,16 @@
 //   fx = { theme, full (the whole show) or light, glow (ramp), trail ([rim, body]), motes }   (src/coatfx.js plays it)
 // Ramps are 'GROUP.name' of assets/art.json's palette ('A+B' joins two short ramps); nothing here invents a colour.
 import { ALL_ARMOUR, ALL_BOOTS } from './gear.js';
+import { LIVERY } from './kit.js';
 
 let PAL = null; export const setPalette = (p) => { PAL = p; };
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const RAMPS = new Map();
 // any master ramp as n steps: a longer one is thinned evenly, a shorter gives its top step to what is left
 export const rampOf = (key, n = 6) => { const k = key + '/' + n; let r = RAMPS.get(k); if (r) return r;
-  const R = key.split('+').flatMap((q) => { const [g, m] = q.split('.'); return PAL[g][m]; }).map(hex), L = R.length;
-  r = Array.from({ length: n }, (_, i) => (L > n ? R[Math.round((i * (L - 1)) / (n - 1))] : R[Math.min(i, L - 1)])); RAMPS.set(k, r); return r; };
+  let R = key.split('+').flatMap((q) => { const [g, m] = q.split('.'); return PAL[g][m]; }).map(hex); if (key.includes('+')) { const lm = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722; R = R.sort((p, q) => lm(p) - lm(q)).filter((c, i, a) => !i || lm(c) - lm(a[i - 1]) > 6); }   // two ramps joined run dark to light as one (a step all but the same as the one before is left out)
+  const L = R.length;
+  r = Array.from({ length: n }, (_, i) => (L === n + 1 && n === 6 ? R[i] : L > n ? R[Math.round((i * (L - 1)) / (n - 1))] : R[Math.min(i, L - 1)])); RAMPS.set(k, r); return r; };   // (a ramp of seven worn as six keeps its first six: its last step is the glare off polished metal, and a coat has none)
 export const hexOf = (key, i, n = 6) => { const c = rampOf(key, n)[Math.max(0, Math.min(n - 1, i))]; return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''); };
 
 const fr = (v) => v - Math.floor(v), cl = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -43,70 +45,162 @@ const TRIM = { gold: 'HERO.gold', brass: 'ARMS.ochre', iron: 'HERO.iron', silver
 const TCLOTH = { gold: 'ARMS.ochre', brass: 'ARMS.ash', iron: 'FOLK.slate', silver: 'ARMS.ray', copper: 'ARMS.copper', ebony: 'FOLK.black', crimson: 'ARMS.crimson' };
 const UNDER = { gold: 'ARMS.crimson', brass: 'ARMS.jade', iron: 'FOLK.slate', silver: 'FOLK.indigo', copper: 'ARMS.teal', ebony: 'FOLK.black', crimson: 'ARMS.crimson' };
 // early in the road the loud metals are dull: tarnished gilt is ochre cloth, raw bronze and rust are hide, and bright steel has no polish yet
-const MUTED = { gold: 'ARMS.ochre', rust: 'ARMS.horn', bronze: 'GARRISON.hide', copper: 'GARRISON.copper', silver: 'ARMS.ray', steel: 'FOLK.slate' };
+const MUTED = { gold: 'ARMS.ochre', bronze: 'GARRISON.hide', copper: 'GARRISON.copper', silver: 'ARMS.ray', steel: 'FOLK.slate' };
 const BRIGHT = new Set(['steel', 'silver', 'gold', 'linen', 'ivory', 'ash']), DARK = new Set(['iron', 'obsidian', 'black', 'blued']);
 const PLATE = new Set(['mail', 'cuirass', 'scale', 'lamellar', 'harness']);   // shapes that are metal to the eye: they take a sheen
 
-// ---------------------------------------------------------------- the coat: a pattern for every shape of armour
-// each returns [ramp, step] for a pixel of the coat (M the metal's ramp, U the cloth under it, T the trim, hi how much is made of it)
+// the cloths, metals and trims the second forging brought (src/kit.js FORGE2): added here, so the tables above stay as the boots read them
+Object.assign(METAL, { blood: 'ARMS.crimson', jade: 'ARMS.jade', indigo: 'FOLK.indigo', frost: 'GARRISON.frost', moss: 'GARRISON.moss', latten: 'GARRISON.brass', witch: 'GARRISON.witch', shroud: 'ZOMBIE.shroud', saffron: 'GARRISON.mustard' });
+Object.assign(TRIM, { ivory: 'ARMS.ivory', steel: 'HERO.steel', jade: 'ARMS.jade', starfire: 'GARRISON.starfire' });
+Object.assign(TCLOTH, { ivory: 'ARMS.ivory', steel: 'ARMS.ray', jade: 'ARMS.jade', starfire: 'GARRISON.starfire' });
+Object.assign(UNDER, { ivory: 'GARRISON.wine', steel: 'GARRISON.nightblue', jade: 'ARMS.horn', starfire: 'GARRISON.star' });
+for (const k of ['ivory', 'frost', 'saffron', 'shroud']) BRIGHT.add(k); for (const k of ['indigo', 'witch']) DARK.add(k);
+
+// ---------------------------------------------------------------- the coat
+// How a coat is made, bottom to top:
+//   1. its SHAPE lays the construction (a gambeson's channels, a harness's lames, a greatcoat's cape): few forms, each
+//      at least two pixels of the cloth, so they come out as clusters and never as noise;
+//   2. its DETAIL adds one more thing (a sash, pauldrons, a fur collar), and a piece of a set its livery's MARK;
+//   3. its TIER builds it up: a plain hem and dull buttons at the gate; braid from tier 3; a border, a collar and a
+//      lining that shows as the skirts fly from 5; cuffs from 7; a dagged or scalloped hem and a faced front from 10;
+//      a touch of its theme from 12 (and on a relic at any depth); the whole show from 15;
+//   4. the painter's light is kept: a pattern only ever moves a pixel a step up or down its ramp, a ramp is WORN at
+//      the exposure that makes its cloth read on dark stone without outshining his face (`keyOf`), and where a dark
+//      ramp runs out before the painter's crest the moon finishes it (a silver rim on shoulder and lapel).
+const lum = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+const within = (v, a, b) => v >= a && v < b;
+const tri = (v) => Math.abs(fr(v) - 0.5) * 2;   // 1 at each whole number, 0 half way between
+// the step a ramp is worn at: a ramp whose body tone would sink into the wall is worn a step up, one that would glare a step down
+const keyOf = (ramp) => { const b = lum(rampOf(ramp)[1]); return b < 0.075 ? 2 : b < 0.125 ? 1 : b > 0.42 ? -1 : 0; };
+const tops = (ramp) => { const R = rampOf(ramp); let n = 5; while (n > 0 && R[n][0] === R[n - 1][0] && R[n][1] === R[n - 1][1] && R[n][2] === R[n - 1][2]) n--; return n; };   // its last step that differs from the one before
+const MOON = 'ARMS.silver';
+
+// a device worked on the near skirt: a small picture in the cloth's own rows and columns ('#' the device, '+' its accent)
+const MARKS = {
+  cross: ['..#..', '.###.', '..#..', '..#..', '..#..', '..#..'], flame: ['..#..', '..#..', '.##..', '.#+#.', '##+##', '.###.'], feather: ['...##', '..#+.', '.#+..', '#+...', '#....'],
+  bell: ['..#..', '.###.', '.###.', '#####', '..+..'], shell: ['.###.', '#####', '#+#+#', '.###.', '..#..'], rose: ['.##..', '#++#.', '#++#.', '.##..', '..#..', '.##..'],
+  rib: ['####.', '.....', '####.', '.....', '.###.'], eclipse: ['.###.', '#...+', '#...+', '#...+', '.#++.'],
+  lozenge: ['..#..', '.#+#.', '#+++#', '.#+#.', '..#..'], chevron: ['#...#', '##.##', '.###.', '..#..'], saltire: ['#...#', '.#.#.', '..+..', '.#.#.', '#...#'], crescent: ['.##..', '#....', '#....', '#....', '.##..'], key: ['.##..', '#..#.', '.##..', '..#..', '..##.', '..#..', '..##.'],
+};
+const BADGES = ['lozenge', 'chevron', 'saltire', 'crescent', 'key'];
+// -> 1 the device, 2 its accent, 3 the plain field left round it (so it reads on a busy cloth), 0 elsewhere
+const markAt = (c, bm, t0 = 0.24, f0 = -0.05) => { if (c.p !== 2) return 0; const w = bm[0].length, col = Math.floor((c.f - f0) / 0.24 + w / 2), row = Math.floor((c.t - t0) / 0.042); if (row < -1 || row > bm.length || col < -1 || col > w) return 0; const ch = row >= 0 && row < bm.length && col >= 0 && col < w ? bm[row][col] : '.'; return ch === '#' ? 1 : ch === '+' ? 2 : 3; };
+
+// plate: the painter's steps read harder (no soft body tone between shadow and light), a step up where the metal is dark
+const plate = (c, L, d = 0) => [L.M, c.i < 1 ? 0 : Math.min(c.i + L.pl + (d > 0 && L.glare ? 0 : d), L.cap)];
+// mail: rows of links two pixels deep, the top of each lit, every other row's light broken into links
+const mail = (c, R, dim = 0) => { if (c.i < 1) return [R, 0]; const [r, yl] = rows(c, c.skirt ? 12.5 : c.sleeve ? 8.5 : 5.5); return [R, c.i - dim - (yl < 0.5 ? (r & 1 && cols(c, c.far ? 2 : 4)[1] < 0.5 ? 1 : 0) : 1)]; };
+// a cape on the shoulders: an upper layer of the cloth, its edge in shadow
+const onCape = (c, lo = 0.4, hi = 0.62) => (c.sleeve && c.t < lo) || (c.trunk && c.t > hi);
+const capeEdge = (c, lo = 0.4, hi = 0.62) => (c.sleeve && within(c.t, lo, lo + 0.08)) || (c.trunk && within(c.t, hi - 0.07, hi));
+
+// ---- a pattern for every shape of armour: each returns [ramp, step] for a pixel of the coat
+// (M the piece's own ramp, U the cloth under or beside it, T the trim's metal, TC the trim as cloth)
 const SHAPES = {
   // quilted: channels down the skirts and the trunk, rings round the sleeves; a richer one is cross-stitched into squares
-  jack: (c, L) => { if (c.sleeve) return [L.M, rows(c, 4)[1] < 0.22 ? c.i - 1 : c.i]; if (c.trunk) return [L.M, cols(c, 3)[1] < 0.24 || (L.tier >= 6 && rows(c, 3)[1] < 0.16) ? c.i - 1 : c.i];
-    return [L.M, cols(c, 3)[1] < 0.2 || (L.tier >= 6 && rows(c, 5)[1] < 0.14) ? c.i - 1 : c.i]; },
-  // mail: rows of rings, a step of light apart
-  mail: (c, L) => [L.M, c.i < 1 ? 0 : c.i + (rows(c, c.skirt ? 13 : 8)[0] & 1) - (L.bright ? 1 : 0)],
-  // a brigandine: cloth over plates, a seam at every row of them and the rivet heads along it
-  brig: (c, L) => { if (c.sleeve) return [L.M, c.i]; const [r, yl] = rows(c, c.skirt ? 5 : 3); if (yl > 0.2) return [L.M, c.i]; return Math.abs(cols(c, 2)[1] - 0.5) < 0.2 ? (L.tier < 5 ? [L.M, c.i + 1] : [L.T, 2]) : [L.M, c.i - 1]; },   // (in tidy columns; a poor one's rivets are a step off its cloth, a rich one's are the trim)
-  // a breastplate over cloth: the plate with its ridge, a fauld at the hip, a pauldron and an elbow cop, cloth skirts
-  cuirass: (c, L) => { if (c.trunk) return [L.M, c.t < 0.1 ? c.j : c.j + 1 + L.pl + (c.f > 0.12 && c.f < 0.42 ? 1 : 0)];
-    if (c.sleeve) return c.t < 0.3 ? [L.M, c.t > 0.25 ? c.j : c.j + 1 + L.pl] : Math.abs(c.t - 0.52) < 0.07 ? [L.M, c.j + 1] : [L.U, c.i];
-    return c.t < 0.13 ? [L.M, c.j + 1 + L.pl] : c.t < 0.17 ? [L.M, 0] : [L.U, c.i]; },
-  // scales: rows of plates, each with its lit lip and the shadow it throws on the row below, the seams staggered
-  scale: (c, L) => { const [r, yl] = rows(c, c.skirt ? (L.bright ? 4.6 : 5.8) : c.sleeve ? 4 : 3.6), seam = c.skirt && !c.far && Math.abs(cols(c, 2, (r & 1) * 0.5)[1] - 0.5) > 0.4; return [L.M, c.j + L.pl + (yl < 0.24 || seam ? -1 : yl > 0.74 ? 1 : 0)]; },
-  // lamellar: taller plates laced in rows; one row of the lacing is in the trim's cloth
-  lamellar: (c, L) => { const [r, yl] = rows(c, c.skirt ? 4 : 3); if (yl < 0.16) return r === 1 && !c.sleeve ? [L.TC, c.j + 1] : [L.M, Math.max(0, c.j - 1 + L.pl)]; return [L.M, c.j + L.pl + (!c.sleeve && cols(c, 3)[1] < 0.18 ? -1 : yl > 0.8 ? 1 : 0)]; },
+  jack: (c, L) => { if (c.sleeve) return [L.M, c.i - (c.t > 0.12 && rows(c, 4)[1] < 0.24 ? 1 : 0)]; if (c.trunk) return [L.M, c.i - (c.t < 0.84 && cols(c, 3)[1] < 0.24 ? 1 : 0)];
+    return [L.M, c.i - (cols(c, 3)[1] < 0.2 || (L.tier >= 6 && rows(c, 5)[1] < 0.15) ? 1 : 0)]; },
+  mail: (c, L) => mail(c, L.M, L.bright ? 0 : -1),
+  // a brigandine: cloth over plates, a seam at every row of them and the nail heads along it in tidy pairs
+  brig: (c, L) => { if (c.sleeve) return [L.M, c.i]; const [r, yl] = rows(c, c.skirt ? 4.2 : 2.4); if (yl > (c.skirt ? 0.17 : 0.22)) return [L.M, c.i]; return !c.far && cols(c, 2, 0.3)[1] < 0.4 ? (L.tier < 5 ? [L.M, c.i + 1] : [L.T, L.ts]) : [L.M, c.i - 1]; },
+  // a breastplate over cloth: the plate with its ridge, a fauld at the hip, a pauldron and an elbow cop, cloth sleeves and skirts
+  cuirass: (c, L) => { if (c.trunk) return c.t < 0.1 ? [L.M, c.j] : plate(c, L, within(c.f, 0.12, 0.42) ? 1 : 0);
+    if (c.sleeve) return c.t < 0.3 ? (c.t > 0.24 ? [L.M, c.j] : plate(c, L)) : within(c.t, 0.46, 0.58) ? plate(c, L) : [L.U, c.i];
+    return c.t < 0.13 ? plate(c, L) : c.t < 0.17 ? [L.M, 0] : [L.U, c.i]; },
+  // scales: rows of them, each lit along its top where it comes out from under the row above, a notch of shadow between their tips
+  scale: (c, L) => { const n = c.skirt ? (L.bright ? 4.6 : 5.6) : c.sleeve ? 4 : 3.4, [r, yl] = rows(c, n), u = fr(((c.f + 1) / 2) * (c.far ? 1.5 : 3) + (r & 1) * 0.5), tip = 0.62 + 1.4 * u * (1 - u);
+    return [L.M, c.j + L.pl + (yl < 0.24 ? 1 : yl >= tip ? -1 : 0)]; },
+  // lamellar: rows of tall plates, every row hung from the one above by a band of lacing in the trim's cloth
+  lamellar: (c, L) => { const [r, yl] = rows(c, c.skirt ? 4 : c.sleeve ? 3 : 2.4); if (yl < (c.skirt ? 0.17 : 0.22)) return (r + (c.trunk ? 1 : 0)) & 1 ? [L.TC, c.j + 1] : [L.M, Math.max(0, c.j - 1 + L.pl)];
+    return [L.M, c.j + L.pl + (yl < 0.42 ? 1 : yl > 0.84 ? -1 : 0)]; },
   // a robe: one cloth, an orphrey down the front, a broad border and deep cuffs in the trim's cloth
-  robe: (c, L) => { if (c.sleeve) return [c.t > 0.7 ? L.TC : L.M, c.i]; if (c.trunk) return [c.f > 0.45 ? L.TC : L.M, c.i];
-    return c.t > 0.76 || (c.t > 0.66 && c.t < 0.7) || (c.p === 2 && c.f > 0.55) ? [L.TC, c.i] : [L.M, c.i]; },
-  // a coat of plates: big plates under cloth, their edges showing, a rivet in each
-  coat: (c, L) => { if (c.sleeve) return [L.M, c.i]; const [, yl] = rows(c, c.skirt ? 3 : 2), xl = cols(c, 2)[1]; return !c.far && xl > 0.42 && xl < 0.62 && yl > 0.22 && yl < 0.36 ? [L.T, 2] : [L.M, yl < 0.12 || xl < 0.14 ? c.i - 1 : c.i]; },
-  // full plate: a bright breast, tassets in three great lames, laminated arms under a pauldron
-  harness: (c, L) => { if (c.trunk) return [L.M, c.t < 0.1 ? c.j : c.j + 1 + L.pl + (c.f > 0.12 && c.f < 0.42 ? 1 : 0)];
-    if (c.sleeve) { if (c.t < 0.3) return [L.M, c.t > 0.25 ? c.j : c.j + 1 + L.pl]; const yl = rows(c, 5)[1]; return [L.M, c.j + L.pl - 1 + (yl < 0.28 ? 0 : yl > 0.7 ? 2 : 1)]; }
-    const [r, yl] = rows(c, 3); return [L.M, yl < 0.1 ? 0 : yl > 0.8 ? c.j + 2 + L.pl : c.j + L.pl + (r === 0 ? 1 : 0) - (c.p === 1 && Math.abs(c.f) < 0.1 ? 1 : 0)]; },
-  // a tabard over mail: two tinctures, parted one of four ways by the piece itself
-  tabard: (c, L) => { if (c.sleeve) return ['ENV.iron', c.i < 1 ? 0 : c.i + 1 + (rows(c, 8)[0] & 1)]; const k = L.div ?? L.h % 4; let two;
-    if (k === 0) two = c.skirt ? cols(c, 4)[0] & 1 : c.f > 0;                                   // paly
-    else if (k === 1) two = c.f > 0;                                                             // per pale
-    else if (k === 2) two = c.skirt && c.t > 0.48;                                               // per fess
-    else two = (c.f > 0) !== (c.skirt && c.t > 0.48);                                            // quarterly
-    return two ? [L.U, c.i + 1] : [L.M, c.i + (L.bright ? 0 : 1)]; },
+  robe: (c, L) => { if (c.sleeve) return [c.t > 0.7 ? L.TC : L.M, c.i]; if (c.trunk) return [within(c.f, 0.05, 0.42) && c.t < 0.84 ? L.TC : L.M, c.i];
+    return c.t > 0.78 || within(c.t, 0.68, 0.72) || (c.p === 2 && c.f > 0.5) ? [L.TC, c.i] : [L.M, c.i]; },
+  // a coat of plates: great plates under the cloth, their edges standing through it, two nails in each
+  coat: (c, L) => { if (c.sleeve) return [L.M, c.i]; const [, yl] = rows(c, c.skirt ? 3 : 2), xl = cols(c, 2)[1];
+    return !c.far && within(xl, 0.34, 0.66) && within(yl, 0.2, 0.34) ? [L.T, L.ts] : [L.M, c.i - (yl < 0.11 || xl < 0.13 ? 1 : 0)]; },
+  // full plate: a bright breast with its ridge, tassets in three great lames, laminated arms under a pauldron
+  harness: (c, L) => { if (c.trunk) return c.t < 0.1 ? [L.M, c.j] : plate(c, L, within(c.f, 0.12, 0.42) ? 1 : 0);
+    if (c.sleeve) { if (c.t < 0.3) return c.t > 0.24 ? [L.M, c.j] : plate(c, L); const yl = rows(c, 5)[1]; return plate(c, L, yl < 0.3 ? -1 : yl > 0.72 ? 1 : 0); }
+    const [, yl] = rows(c, 3); return yl < 0.1 ? [L.M, 0] : yl > 0.82 && L.tier >= 8 ? [L.T, c.j + 2] : plate(c, L, yl < 0.34 ? 1 : yl > 0.82 ? -1 : 0); },
+  // a tabard over mail: two tinctures, parted one of eight ways by the piece itself
+  tabard: (c, L) => { if (c.sleeve) return mail(c, 'ENV.iron', -2); const k = L.div ?? L.h % 4; let two;
+    if (k === 0) two = c.skirt ? cols(c, 4)[0] & 1 : c.f > 0.2;                                   // paly
+    else if (k === 1) two = c.skirt ? c.f > 0 : c.f > 0.2;                                         // per pale
+    else if (k === 2) two = c.skirt && c.t > 0.48;                                                 // per fess
+    else if (k === 3) two = (c.skirt ? c.f > 0 : c.f > 0.2) !== (c.skirt && c.t > 0.48);           // quarterly
+    else if (k === 4) two = c.skirt && rows(c, 5)[0] & 1;                                          // barry
+    else if (k === 5) two = c.skirt && fr(c.t * 2.6 + (c.f + 1) * 0.55) < 0.5;                     // bendy
+    else if (k === 6) two = c.skirt && within(c.t - 0.3 + Math.abs(c.f) * 0.2, 0.16, 0.34);        // a chevron
+    else two = c.skirt && (cols(c, 3)[0] + rows(c, 5)[0]) & 1;                                     // chequy
+    return two ? [L.U, c.i] : [L.M, c.i]; },
   // the Ossuary Hauberk: ribs wired over the chest, bone on bone; the skirts are plain bone with a seam or two
-  ribs: (c, L) => { if (c.trunk) return [L.M, c.j + (rows(c, 4)[1] < 0.36 ? 0 : 1)]; if (c.sleeve) return [L.M, c.j + (rows(c, 4)[1] < 0.3 ? 0 : 1)]; return [L.M, rows(c, 3)[1] < 0.08 ? c.j : c.j + 1 - (c.i < 1 ? 1 : 0)]; },
+  ribs: (c, L) => { if (c.trunk) return [L.M, c.i - (c.t < 0.84 && rows(c, 4.4)[1] < 0.4 ? 2 : 0)]; if (c.sleeve) return [L.M, c.i - (c.t > 0.1 && rows(c, 5)[1] < 0.34 ? 1 : 0)]; return [L.M, c.i - (rows(c, 4)[1] < 0.1 || (c.p === 2 && within(c.f, -0.1, 0.16)) ? 1 : 0)]; },
   // the Moonsteel Harness: lames shading from night through blue to silver at the hem
   moon: (c) => { let R = 'GARRISON.star', i = c.j + 2;
-    if (c.skirt) { if (c.t > 0.86) { R = 'ARMS.silver'; i = c.t < 0.9 ? 0 : c.j + 1; } else { const [r, yl] = rows(c, 5.8), seam = !c.far && Math.abs(cols(c, 2, (r & 1) * 0.5)[1] - 0.5) > 0.4, b = r < 2 ? 2 : r < 4 ? 1 : 0; R = r < 2 ? 'GARRISON.star' : r < 4 ? 'ENV.glass' : 'ARMS.silver'; i = b + c.j + (yl < 0.24 || seam ? -1 : yl > 0.74 ? 1 : 0); } }
+    if (c.skirt) { if (c.t > 0.86) { R = 'ARMS.silver'; i = c.t < 0.9 ? 0 : c.j + 1; } else { const [r, yl] = rows(c, 5.8), b = r < 2 ? 2 : r < 4 ? 1 : 0; R = r < 2 ? 'GARRISON.star' : r < 4 ? 'ENV.glass' : 'ARMS.silver'; i = b + c.j + (yl < 0.2 ? -1 : yl > 0.74 ? 1 : 0); } }
     else if (c.sleeve) { if (c.t < 0.3) { R = 'ENV.glass'; i = c.j + 1; } else if (c.t > 0.86) { R = 'ARMS.silver'; i = c.j; } else { const yl = rows({ t: c.t - 0.3 }, 5.4)[1]; i = c.j + 1 + (yl < 0.3 ? 0 : yl > 0.7 ? 2 : 1); } }
     else if (c.t > 0.9) { R = 'ARMS.silver'; i = c.j; }
     return [R, i]; },
+  // ---- the second forging's
+  // a caped greatcoat: a cape over the shoulders, its edge in shadow; two rows of buttons; deep turned cuffs
+  greatcoat: (c, L) => { if (capeEdge(c)) return [L.M, c.i - 1]; if (onCape(c)) return [L.M, c.i + (L.tier >= 8 && ((c.sleeve && c.t > 0.32) || (c.trunk && c.t < 0.7)) ? 0 : 1)];
+    if (c.sleeve) return c.t > 0.74 ? [L.M, c.i - (c.t < 0.8 ? 1 : 0)] : [L.M, c.i]; if (c.trunk) return within(c.f, 0.4, 0.58) && rows(c, 6)[1] < 0.4 ? [L.T, L.ts] : [L.M, c.i];
+    return [L.M, c.i - (c.p === 1 && within(c.f, -0.1, 0.2) ? 1 : 0)]; },
+  // a duster of oiled leather: a storm flap over the shoulders, a strap at the forearm, the light sliding down its front
+  duster: (c, L) => { if (c.trunk) return [L.M, c.i - (within(c.t, 0.66, 0.73) ? 1 : 0)]; if (c.sleeve) return within(c.t, 0.6, 0.7) ? (c.f > 0.2 && L.tier >= 4 ? [L.T, L.ts] : [L.M, c.i - 1]) : [L.M, c.i];
+    return [L.M, c.i + (c.p === 2 && within(c.f, 0.1, 0.5) && c.t < 0.8 ? 1 : 0) - (within(c.f, -0.5, -0.28) ? 1 : 0)]; },
+  // a doublet over long skirts: slashed sleeves showing the cloth beneath, tabs at the waist, the skirts in the second colour
+  doublet: (c, L) => { if (c.trunk) return [L.M, c.i]; if (c.sleeve) return c.t < 0.5 && c.t > 0.06 && rows(c, 7)[0] & 1 ? [L.U, c.i + 1] : [L.M, c.i];
+    return c.t < 0.2 ? (c.t > 0.12 && cols(c, 3)[1] < 0.26 ? [L.U, c.i - 1] : [L.M, c.i]) : c.t < 0.25 ? [L.U, c.i - 1] : [L.U, c.i]; },
+  // a cassock: buttons from the throat to the hem, a broad band at the waist with its end hanging, a short cape piped in the trim
+  cassock: (c, L) => { if (c.trunk) return c.t > 0.7 && c.t < 0.76 ? [L.TC, c.i + L.bd] : [L.M, c.i + (c.t >= 0.76 ? 1 : 0)]; if (c.sleeve) return within(c.t, 0.2, 0.27) ? [L.TC, c.i + L.bd] : [L.M, c.i + (c.t < 0.2 ? 1 : 0)];
+    if (c.t < 0.11 || (c.p === 2 && c.f < -0.3 && c.t < 0.44)) return [L.TC, c.i + (c.t > 0.38 ? 0 : 1)];
+    return c.p === 2 && c.f > 0.56 && rows(c, 8)[1] < 0.4 ? [L.T, L.ts] : [L.M, c.i]; },
+  // brocade: one cloth figured all over with its own lighter thread, lozenge by lozenge
+  brocade: (c, L) => { const [r, yl] = rows(c, c.skirt ? 6.2 : c.sleeve ? 4 : 2.8), xl = cols(c, c.far ? 1.5 : 3, (r & 1) * 0.5)[1]; return [L.M, c.i + (Math.abs(xl - 0.5) + Math.abs(yl - 0.5) < 0.36 ? 1 : 0)]; },
+  // a pelisse: a coat edged in fur at the collar, the cuffs, the front and the hem
+  pelisse: (c, L) => { const fur = (d = 0) => [L.fur, c.j + 1 + d]; if (c.trunk) return c.t > 0.78 ? fur() : [L.M, c.i]; if (c.sleeve) return c.t < 0.1 || c.t > 0.74 ? fur(c.t > 0.74 && c.t < 0.79 ? -1 : 0) : [L.M, c.i];
+    const top = 0.84 - (cols(c, c.far ? 2 : 4)[0] & 1 ? 0.04 : 0); return c.t > top ? fur(c.t < top + 0.04 ? -1 : 0) : c.p === 2 && c.f > 0.62 ? fur() : [L.M, c.i]; },
+  // splint: long strips of plate riveted to leather, down the skirts and the forearms, a plate at the breast
+  splint: (c, L) => { if (c.trunk) return c.t > 0.74 ? [L.U, c.i] : plate(c, L, cols(c, 4)[1] < 0.25 ? -1 : 0); if (c.sleeve) return c.t < 0.5 ? [L.U, c.i] : cols(c, 2)[1] < 0.3 ? [L.U, c.i - 1] : plate(c, L);
+    if (c.t < 0.07 || c.t > 0.9) return [L.U, c.i]; const xl = cols(c, c.far ? 2 : 4)[1]; return xl < 0.26 ? [L.U, c.i - 1] : within(rows(c, 3)[1], 0.06, 0.16) ? [L.T, L.ts] : plate(c, L); },
+  // a dalmatic: two stripes from shoulder to hem, a worked panel above the hem and at the sleeve
+  dalmatic: (c, L) => { if (c.sleeve) return within(c.t, 0.58, 0.76) ? [L.TC, c.i + L.bd] : [L.M, c.i]; if (c.trunk) return within(c.f, 0.02, 0.24) ? [L.TC, c.i] : [L.M, c.i];
+    if (within(c.t, 0.64, 0.86) && !c.far) return c.t < 0.68 || c.t >= 0.82 ? [L.T, L.ts] : [L.TC, c.i + L.bd];
+    return c.p !== 3 && (within(c.f, -0.52, -0.26) || within(c.f, 0.26, 0.52)) ? [L.TC, c.i] : [L.M, c.i]; },
 };
 // one more thing a piece carries (laid over its pattern)
+const CLOTHY = new Set(['robe', 'jack', 'tabard', 'greatcoat', 'duster', 'doublet', 'cassock', 'brocade', 'pelisse', 'dalmatic']);   // shapes that are cloth to the eye: a piece of plate on one is in the trim's metal
+const hard = (c, L, d = 0) => (CLOTHY.has(L.shape) ? [L.TM, Math.max(0, (c.i < 1 ? 0 : c.i) + d + L.tmk)] : plate(c, L, d));
 const DETAILS = {
   plain: () => null,
-  belt: (c, L) => (c.skirt && c.t < 0.09 ? [L.TC, c.i + 1] : null),                                                   // a girdle of the trim's cloth under the belt
-  cross: (c, L) => (c.skirt && !c.far && ((Math.abs(c.f) < 0.2 && c.t > 0.2 && c.t < 0.72) || (Math.abs(c.t - 0.38) < 0.055 && Math.abs(c.f) < 0.62)) ? [L.TC, c.i + 1] : null),
-  studs: (c, L) => { if (!c.skirt || c.far || c.t < 0.74 || c.t > 0.84) return null; return Math.abs(cols(c, 3)[1] - 0.5) < 0.22 ? [L.T, 3] : null; },   // a row of studs above the hem
-  sash: (c, L) => (c.trunk && Math.abs(c.t - 0.55 - c.f * 0.3) < 0.1 ? [L.TC, c.i + 1] : c.p === 2 && c.f < -0.35 && c.t < 0.46 ? [L.TC, c.i] : null),   // across the chest, its end hanging at the hip
-  pauldrons: (c, L) => (c.sleeve && c.t < 0.32 ? (L.tier < 6 ? [L.M, c.t > 0.26 ? c.j : c.j + 1] : [L.shape === 'robe' || L.shape === 'jack' || L.shape === 'tabard' ? L.TM : L.M, c.t > 0.26 ? c.j : c.j + 2]) : null),
-  fauld: (c, L) => { if (!c.skirt || c.t > 0.3) return null; const yl = rows(c, 6.6)[1]; return [L.shape === 'robe' || L.shape === 'jack' || L.shape === 'tabard' ? L.TM : L.M, yl < 0.2 ? 0 : yl > 0.72 ? c.j + 3 : c.j + 2]; },
+  belt: (c, L) => (c.skirt && c.t < 0.09 ? [L.TC, c.i + L.bd] : null),                                                   // a girdle of the trim's cloth under the belt
+  cross: (c, L) => { const k = markAt(c, MARKS.cross, 0.2); return k === 3 ? [L.M, c.i] : k ? [L.TC, c.i + L.bd] : null; },
+  studs: (c, L) => { if (!c.skirt || c.far || !within(c.t, 0.72, 0.8)) return null; return cols(c, 3, 0.25)[1] < 0.5 ? [L.T, L.ts] : null; },   // a row of studs above the hem
+  sash: (c, L) => (c.trunk && Math.abs(c.t - 0.55 - c.f * 0.3) < 0.1 ? [L.TC, c.i + L.bd] : c.p === 2 && c.f < -0.35 && c.t < 0.46 ? [L.TC, c.i] : null),   // across the chest, its end hanging at the hip
+  pauldrons: (c, L) => (c.sleeve && c.t < 0.32 ? (c.t > 0.26 ? [CLOTHY.has(L.shape) ? L.TM : L.M, 0] : hard(c, L, L.tier < 6 ? 0 : 1)) : null),
+  fauld: (c, L) => { if (!c.skirt || c.t > 0.3) return null; const yl = rows(c, 6.6)[1]; return yl < 0.2 ? [CLOTHY.has(L.shape) ? L.TM : L.M, 0] : hard(c, L, yl > 0.72 ? 1 : 0); },
+  // ---- the second forging's
+  collar: (c, L) => (c.trunk && c.t > 0.8 ? [L.TC, c.i + L.bd] : c.sleeve && c.t < 0.07 ? [L.TC, c.i] : null),          // a standing collar in the trim's cloth
+  cape: (c, L) => (capeEdge(c, 0.34, 0.66) ? [L.TC, c.i - 1] : onCape(c, 0.34, 0.66) ? [L.TC, c.i + L.bd] : null),       // a shoulder cape in the trim's cloth
+  facing: (c, L) => (c.p === 2 && c.f > 0.56 ? [L.TC, c.i + L.bd] : c.trunk && within(c.f, 0.04, 0.3) && c.t > 0.3 ? [L.TC, c.i] : null),   // the front edges turned back to show their facing
+  frogging: (c, L) => (c.trunk && within(c.t, 0.3, 0.78) && c.f > -0.1 && rows(c, 6.4)[1] < 0.42 ? [L.T, c.f > 0.3 ? 2 : 3] : null),   // braid in bars across the chest
+  slashes: (c, L) => (c.sleeve && within(c.t, 0.08, 0.5) && rows(c, 7)[0] & 1 ? [L.TC, c.i + L.bd] : null),              // the upper sleeves puffed and slashed
+  fur: (c, L) => (c.trunk && c.t > 0.78 ? [L.fur, c.j + 1] : c.sleeve && (c.t < 0.08 || c.t > 0.78) ? [L.fur, c.j + (c.t > 0.78 && c.t < 0.83 ? 0 : 1)] : null),   // fur at the collar and the cuffs
+  gorget: (c, L) => (c.trunk && c.t > 0.76 ? (c.t < 0.81 ? [L.TM, 0] : [L.TM, c.i + 1]) : null),                       // a plate at the throat
+  badge: (c, L) => { const k = markAt(c, MARKS[BADGES[L.h % BADGES.length]], 0.26); return k === 3 ? [L.M, c.i] : k ? [k > 1 ? L.T : L.TC, k > 1 ? 3 : c.i + L.bd] : null; },   // a device on the skirt
 };
 
 // ---------------------------------------------------------------- what the best of them do (the cloth's part; src/coatfx.js does the air's)
-// each: cloth(c, L) -> [ramp, step] or null over everything else, n phases at `rate` ticks, a glow, a trail and motes
+// each: cloth(c, L) -> [ramp, step] over everything else ([null, step]: the cloth under it, moved to that step), or null;
+// n phases at `rate` ticks; a glow (the ink round the cloth that is alight takes it), a trail and motes
 const flameEdge = (c, ph, n, lo, span) => lo + span * (0.5 + 0.5 * Math.sin(c.f * 4.2 + (ph / n) * 6.283 + c.p * 1.7)) * (0.6 + 0.4 * Math.sin(c.f * 9 - (ph / n) * 12.566));
 // a star worked into the cloth: a small cross in one cell in five of a coarse grid, coming and going
 const star = (c, ramp, seed) => { const nx = c.far ? 1.5 : 3, ny = c.skirt ? 6 : c.sleeve ? 3 : 3.4, x = ((c.f + 1) / 2) * nx, y = c.t * ny, gx = Math.floor(x), gy = Math.floor(y), h = hash2(gx + c.p * 7, gy, seed); if (h > 0.24) return null;
   const u = Math.abs(x - gx - 0.5), v = Math.abs(y - gy - 0.5), tw = (Math.floor(h * 400) + c.ph) % 8; if (tw > 5 || !((u < 0.14 && v < 0.4) || (v < 0.14 && u < 0.4))) return null; return [ramp, tw < 2 ? 5 : 4]; };
+// a band of light that runs down the whole of him and is gone
+const sheen = (c, at, w = 0.07) => (Math.abs(down(c) - at) < w ? [null, c.i + 1] : null);
 const THEMES = {
   sun: { n: 12, rate: 5, glow: 'ENV.gold', trail: ['ENV.gold', 4, 2], cloth: (c) => (fr(down(c) * 1.6 - c.ph / 12) < 0.11 ? [null, c.i + 1] : null) },
   stars: { n: 8, rate: 9, glow: 'GARRISON.starfire', trail: ['GARRISON.starfire', 3, 1], cloth: (c) => star(c, 'GARRISON.starfire', 3) },
@@ -117,50 +211,121 @@ const THEMES = {
   forge: { n: 6, rate: 7, glow: 'ARMS.linen', trail: ['ARMS.linen', 3, 1], cloth: (c) => { if (!c.skirt || c.t < 0.5) return null; const [, yl] = rows(c, 4); if (yl > 0.2) return null; return ['ENV.flame', [0, 1, 2, 2, 1, 0][c.ph % 6] + (c.j > 1 ? 1 : 0)]; } },
   smoke: { n: 12, rate: 6, glow: 'ZOMBIE.shroud', trail: ['ZOMBIE.shroud', 3, 1], cloth: (c) => { if (!c.skirt || c.t < 0.4) return null; const w = fr(c.t * 2.4 + c.ph / 12 + 0.09 * Math.sin(c.f * 4 + c.p)); return w < 0.2 * (c.t - 0.3) * 2.2 ? ['ARMS.ray', cl(c.j + (c.t > 0.8 ? 2 : 1), 1, 3)] : null; } },
   shroud: { n: 10, rate: 6, glow: 'GARRISON.oath', trail: ['GARRISON.oath', 3, 1], cloth: (c) => { if (!c.skirt) return null; const e = 0.66 + 0.1 * Math.sin(c.f * 3 + (c.ph / 10) * 6.283); return c.t > e ? ['GARRISON.oath', cl(1 + Math.floor((c.t - e) * 12), 1, 4)] : null; } },
-  moon: { n: 16, rate: 4, glow: 'ARMS.silver', trail: ['ENV.glass', 5, 3], cloth: (c) => (Math.abs(down(c) - c.ph / 15) < 0.07 ? [null, c.i + 1] : null) },
+  moon: { n: 16, rate: 4, glow: 'ARMS.silver', trail: ['ENV.glass', 5, 3], cloth: (c) => sheen(c, c.ph / 15) },
   tide: { n: 12, rate: 5, glow: 'ARMS.teal', trail: ['ARMS.teal', 4, 2], cloth: (c) => { const w = fr(down(c) * 2.6 - c.ph / 12 + 0.07 * Math.sin(c.f * 3.2)); return w < 0.16 ? ['GARRISON.oath', cl(c.j + 1, 1, 3)] : w < 0.3 ? ['ARMS.teal', c.j + 2] : null; } },
-  rose: { n: 1, rate: 60, glow: 'FOLK.pink', trail: ['FOLK.pink', 4, 2], cloth: () => null },
+  // petals worked into the skirts, opening one after another
+  rose: { n: 8, rate: 9, glow: 'FOLK.pink', trail: ['FOLK.pink', 4, 2], cloth: (c) => { if (!c.skirt || c.t < 0.3) return null; const [gy, yl] = rows(c, 4.6), [gx, xl] = cols(c, c.far ? 1.5 : 3, (gy & 1) * 0.5), h = hash2(gx + c.p * 5, gy, 21); if (h > 0.5) return null;
+    const open = (Math.floor(h * 64) + c.ph) % 8, d = Math.abs(xl - 0.5) + Math.abs(yl - 0.5); return d < (open < 4 ? 0.34 : 0.2) ? ['FOLK.pink', d < 0.14 ? 4 : open < 4 ? 3 : 2] : null; } },
   storm: { n: 10, rate: 3, glow: 'GARRISON.storm', trail: ['GARRISON.storm', 3, 1], cloth: (c) => { if (c.ph > 3) return null; const z = 0.55 * Math.sin(down(c) * 17 + c.ph * 2.1) + 0.25 * Math.sin(down(c) * 41 + c.p); return Math.abs(c.f - z) < (c.far ? 0.5 : 0.24) ? ['GARRISON.storm', c.ph < 2 ? 4 : 3] : null; } },
-  polish: { n: 16, rate: 4, glow: 'HERO.steel', trail: ['HERO.steel', 4, 2], cloth: (c) => (Math.abs(down(c) - c.ph / 15) < 0.06 ? [null, c.i + 1] : null) },
-  flake: { n: 1, rate: 60, glow: 'ZOMBIE.rust', trail: ['ZOMBIE.rust', 4, 2], cloth: () => null },
-  bell: { n: 16, rate: 5, glow: 'ENV.verdigris+HERO.verdigris', trail: ['ENV.verdigris+HERO.verdigris', 4, 2], cloth: (c) => (c.ph < 8 && Math.abs(down(c) - c.ph / 7) < 0.07 ? [null, c.i + 1] : null) },
+  polish: { n: 16, rate: 4, glow: 'HERO.steel', trail: ['HERO.steel', 4, 2], cloth: (c) => sheen(c, c.ph / 15, 0.06) },
+  // rust eating up from the hem in patches
+  flake: { n: 8, rate: 10, glow: 'ZOMBIE.rust', trail: ['ZOMBIE.rust', 4, 2], cloth: (c) => { if (!c.skirt || c.t < 0.45) return null; const [gy] = rows(c, 9), [gx] = cols(c, c.far ? 2 : 4), h = hash2(gx + c.p * 3, gy, 31); return h < (c.t - 0.4) * 0.9 ? ['ZOMBIE.rust', 2 + ((Math.floor(h * 80) + c.ph) % 8 < 2 ? 2 : c.j > 1 ? 1 : 0)] : null; } },
+  bell: { n: 16, rate: 5, glow: 'ENV.verdigris+HERO.verdigris', trail: ['ENV.verdigris+HERO.verdigris', 4, 2], cloth: (c) => (c.ph < 8 ? sheen(c, c.ph / 7) : null) },
+  // ---- the second forging's
+  // rime climbing from the hem in points, and ice in the cloth that catches the light in turn
+  frost: { n: 8, rate: 9, glow: 'GARRISON.frost', trail: ['GARRISON.frost', 4, 2], cloth: (c) => { if (c.skirt) { const e = 0.72 + 0.14 * tri(((c.f + 1) / 2) * (c.far ? 1 : 2.5) + c.p * 0.3); if (c.t > e) return ['GARRISON.frost', cl(2 + Math.floor((c.t - e) * 16), 2, 5)]; } return star(c, 'GARRISON.frost', 11); } },
+  // it weeps: runs of blood down the skirts, a hem that is never dry
+  blood: { n: 12, rate: 5, glow: 'ENV.blood', trail: ['ENV.blood', 3, 1], cloth: (c) => { if (!c.skirt) return null; if (c.t > 0.9) return ['ENV.blood', c.j > 1 ? 3 : 2]; const [k, xl] = cols(c, c.far ? 2 : 4); if (!within(xl, 0.25, 0.75) || c.t < 0.3) return null;
+    const d = 0.3 + 0.7 * fr(c.ph / 12 + hash2(k, c.p, 9)) - c.t; return d > 0 && d < 0.2 ? ['ENV.blood', d < 0.06 ? 3 : 2] : null; } },
+  // a briar that climbs the skirts, its flowers opening and closing
+  thorn: { n: 8, rate: 9, glow: 'ARMS.jade', trail: ['ARMS.jade', 4, 2], cloth: (c) => { if (!c.skirt || c.t < 0.2) return null; const z = 0.5 * Math.sin(c.t * 11 + c.p * 2.1), d = c.f - z, [gy, yl] = rows(c, 5);
+    if (Math.abs(d) < (c.far ? 0.5 : 0.24) && within(yl, 0.3, 0.7) && (gy + c.ph) % 4 < 2) return ['FOLK.pink', (gy + c.ph) % 4 ? 3 : 4]; return Math.abs(d) < (c.far ? 0.3 : 0.15) ? ['ARMS.jade', c.j + 2] : null; } },
+  // a hem of signs that light one after another, and a sign or two higher in the cloth
+  hex: { n: 10, rate: 6, glow: 'GARRISON.hex', trail: ['GARRISON.hex', 4, 2], cloth: (c) => { if (c.skirt && within(c.t, 0.74, 0.86)) { const [k, xl] = cols(c, c.far ? 2 : 5), [, yl] = rows({ t: c.t - 0.74 }, 8.4), g = hash2(k, c.p, 41), on = g < 0.5 ? (xl < 0.6 && yl < 0.66) !== (xl < 0.3 && yl > 0.33) : xl < 0.3 || (yl > 0.33 && yl < 0.66 && xl < 0.7);
+      return on ? ['GARRISON.hex', (k + c.ph) % 5 < 2 ? 4 : 2] : null; } return star(c, 'GARRISON.hex', 17); } },
+  // the northern lights: two veils of colour that drift down the cloth across each other
+  aurora: { n: 16, rate: 5, glow: 'ARMS.teal', trail: ['ARMS.teal', 4, 2], cloth: (c) => { const w = fr(down(c) * 1.5 + 0.16 * Math.sin(c.f * 2.6 + (c.ph / 16) * 6.283) - c.ph / 16); return w < 0.1 ? ['ARMS.teal', c.j + 2] : w < 0.19 ? ['GARRISON.starfire', c.j + 1] : null; } },
+  // a sheen that runs down the feathers, each row's tips taking it in turn
+  feather: { n: 12, rate: 5, glow: 'ARMS.teal', trail: ['ARMS.teal', 4, 2], cloth: (c) => { if (c.ph > 8) return null; const n = c.skirt ? 5.6 : c.sleeve ? 4 : 3.4, [, yl] = rows(c, n); return yl > 0.5 && Math.abs(down(c) - c.ph / 8) < 0.1 ? ['ARMS.teal', c.j + 2] : null; } },
+  // a ring of cold light that widens across him and closes again: the stars in the cloth go out as it passes
+  eclipse: { n: 16, rate: 5, glow: 'GARRISON.starfire', trail: ['GARRISON.starfire', 3, 1], cloth: (c) => { const r = Math.hypot((down(c) - 0.5) * 2.2, c.far ? 0.4 : c.f * 0.5), at = c.ph < 9 ? c.ph / 8 : (16 - c.ph) / 8; if (Math.abs(r - at) < 0.09) return ['GARRISON.starfire', c.j + 2]; return r > at + 0.09 ? star(c, 'GARRISON.starfire', 23) : null; } },
+  // the bones in it gleam one after another, and the hem is red
+  bone: { n: 12, rate: 6, glow: 'ARMS.ivory', trail: ['ARMS.ivory', 3, 1], cloth: (c) => { if (c.skirt && c.t > 0.92) return ['ARMS.crimson', c.j + 2]; const [r, yl] = rows(c, c.skirt ? 6 : 4); return yl < 0.4 && (r + c.p) % 6 === c.ph % 6 && c.ph < 12 ? [null, c.i + 1] : null; } },
+  // the road's dust in its skirts, lifting and settling
+  dust: { n: 10, rate: 7, glow: 'ARMS.ash', trail: ['ARMS.ash', 4, 2], cloth: (c) => { if (!c.skirt) return null; const e = 0.8 + 0.08 * Math.sin(c.f * 3.4 + (c.ph / 10) * 6.283 + c.p); return c.t > e ? ['ARMS.ash', cl(2 + Math.floor((c.t - e) * 14), 2, 4)] : null; } },
 };
-const THEME_OF = { gold: 'sun', obsidian: 'stars', copper: 'ember', iron: 'forge', leather: 'smoke', linen: 'shroud', silver: 'moon', teal: 'tide', plum: 'rose', blued: 'storm', steel: 'polish', rust: 'flake', verdigris: 'gravefire', bronze: 'bell' };
-// a few are named for what they do
+const THEME_OF = { gold: 'sun', obsidian: 'stars', copper: 'ember', iron: 'forge', leather: 'smoke', linen: 'shroud', silver: 'moon', teal: 'tide', plum: 'rose', blued: 'storm', steel: 'polish', rust: 'flake', verdigris: 'gravefire', bronze: 'bell',
+  blood: 'blood', jade: 'thorn', indigo: 'aurora', frost: 'frost', moss: 'thorn', latten: 'bell', witch: 'hex', shroud: 'shroud', saffron: 'sun', ivory: 'bone', ash: 'dust' };
+// a set's best pieces all do the one thing
+const SET_THEME = { sexton: 'gravefire', vigil: 'candle', rookery: 'feather', founder: 'forge', pilgrim: 'dust', widow: 'rose', ossuary: 'bone', starless: 'eclipse' };
+// how a set finishes its hem
+const SET_HEM = { sexton: 'studs', vigil: 'dag', rookery: 'scallop', founder: 'double', pilgrim: 'scallop', widow: 'lace', ossuary: 'teeth', starless: 'double' };
+// a few are named for what they do (a piece may also say so itself: `sign` on it, src/kit.js)
 const SIGNED = { armour51: 'bell', armour57: 'tide', armour60: 'halo', armour59: 'candle', moonplate: 'moon' };
 // and a few are not what their metal would make them: the Candlemas cuirass is wax-red lacquer with its gold kept to the edges, the Penitent wears ash
 const OVER = { armour59: { M: 'GARRISON.ember', U: 'FOLK.black' }, armour58: { M: 'FOLK.grey', U: 'FOLK.black', div: 2 } };
 const FIRE = new Set(['ember', 'forge', 'candle']);
+// a relic carries a stone at the throat
+const GEMS = ['ENV.glassR', 'ENV.glass', 'ENV.glassG', 'ENV.glassV', 'ARMS.jade'];
+// the fur a trim brings
+const FUR = { gold: 'ARMS.ash', brass: 'ARMS.ash', copper: 'ARMS.horn', iron: 'GARRISON.hide', ebony: 'GARRISON.hide', silver: 'ARMS.ivory', ivory: 'ARMS.ivory', crimson: 'ARMS.ivory', steel: 'ARMS.ray', jade: 'ARMS.ash', starfire: 'ARMS.ray' };
 // the pieces the road began with have no `parts` on them: what they are made of, for their coats
 const OLD_COATS = { jack: { shape: 'jack', detail: 'plain', metal: 'linen', trim: 'iron', tier: 0 }, mail: { shape: 'mail', detail: 'belt', metal: 'iron', trim: 'iron', tier: 2 }, brigandine: { shape: 'brig', detail: 'plain', metal: 'plum', trim: 'gold', tier: 5 },
   bonecoat: { shape: 'ribs', detail: 'plain', metal: 'ivory', trim: 'silver', tier: 7 }, cuirass: { shape: 'cuirass', detail: 'fauld', metal: 'steel', trim: 'brass', tier: 9 }, moonplate: { shape: 'moon', detail: 'plain', metal: 'obsidian', trim: 'silver', tier: 15 } };
+const NOBORDER = new Set(['robe', 'moon', 'pelisse', 'dalmatic']), NOCUFF = new Set(['robe', 'pelisse', 'greatcoat', 'dalmatic', 'doublet']), OWNSKIRT = new Set(['cuirass', 'doublet']);   // shapes that finish their own hem, their own cuffs, or lay the second cloth in the skirts themselves
+const far3 = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
 
 const COATS = new Map();
 export function coatLookOf(id) {
   if (COATS.has(id)) return COATS.get(id); const it = ALL_ARMOUR[id]; let look = null;
   if (it && (it.parts || OLD_COATS[id])) {
-    const p = it.parts || OLD_COATS[id], tier = it.tier ?? OLD_COATS[id].tier, h = hashS(id);
-    const tk = SIGNED[id] || THEME_OF[p.metal], full = tier >= 15, light = !full && (tier >= 12 || it.rare), TH = (full || light) && THEMES[tk];
-    const bright = BRIGHT.has(p.metal), dark = DARK.has(p.metal), plate = PLATE.has(p.shape) || p.shape === 'moon';
-    const L = { shape: p.shape, tier, h, M: (tier < 5 && MUTED[p.metal]) || METAL[p.metal], T: TRIM[p.trim], TC: TCLOTH[p.trim], TM: TRIM[p.trim] === 'ARMS.ebony' ? 'ENV.iron' : TRIM[p.trim], U: UNDER[p.trim], bright, pl: tier >= 8 && !bright ? 1 : 0 };
-    if (L.U === L.M || (p.metal === 'plum' && p.trim === 'crimson') || (p.metal === 'obsidian' && p.trim === 'ebony') || (p.metal === 'teal' && p.trim === 'copper')) L.U = p.metal === 'linen' ? 'FOLK.slate' : 'ARMS.linen';   // the second cloth must part from the first
-    if (full && FIRE.has(tk)) L.U = 'FOLK.black';   // what burns is charred
-    Object.assign(L, OVER[id]);
-    if (L.TC === L.M) L.TC = L.U;
-    const shape = SHAPES[p.shape], detail = DETAILS[p.detail] || DETAILS.plain;
-    const sheen = !full && plate && tier >= 7, co = p.metal === 'steel' && tier < 5 ? 1 : bright && !plate && tier < 6 ? -1 : 0, collar = p.metal === 'plum' || p.metal === 'obsidian';
-    const border = tier >= 5 && p.shape !== 'robe' && p.shape !== 'moon', dag = tier >= 10, cuffs = tier >= 7 && !plate && p.shape !== 'robe';
-    look = { key: id, base: L.M, trim: L.T, lining: L.U, tier,
-      phase: full ? (t) => Math.floor(t / TH.rate) % TH.n : sheen ? (t) => { const n = Math.floor((t % 220) / 3); return n < 14 ? n : -1; } : null,
+    const p = it.parts || OLD_COATS[id], tier = it.tier ?? OLD_COATS[id].tier, h = hashS(id), W = it.set ? LIVERY[it.set] : null, rare = !!it.rare;
+    const tk = it.sign || SIGNED[id] || (W ? SET_THEME[it.set] : THEME_OF[p.metal]), full = tier >= 15 || (!!W && tier >= 13), light = !full && (tier >= 12 || rare), TH = (full || light) && THEMES[tk];
+    const bright = BRIGHT.has(p.metal), plated = PLATE.has(p.shape) || p.shape === 'moon' || p.shape === 'splint', clothy = CLOTHY.has(p.shape);
+    const L = { shape: p.shape, tier, h, rare, M: W ? W.cloth : (tier < 5 && MUTED[p.metal]) || METAL[p.metal], T: W ? W.metal : TRIM[p.trim], TC: W ? W.second : TCLOTH[p.trim], U: W ? W.second : UNDER[p.trim], bright };
+    L.TM = W ? W.metal : TRIM[p.trim] === 'ARMS.ebony' ? 'ENV.iron' : TRIM[p.trim]; L.fur = W ? (lum(rampOf(W.second)[2]) > 0.2 ? W.second : 'ARMS.ash') : FUR[p.trim] || 'ARMS.ash';
+    if (!W && (L.U === L.M || (p.metal === 'plum' && p.trim === 'crimson') || (p.metal === 'obsidian' && p.trim === 'ebony') || (p.metal === 'teal' && p.trim === 'copper'))) L.U = p.metal === 'linen' ? 'FOLK.slate' : 'ARMS.linen';   // the second cloth must part from the first
+    if (full && FIRE.has(tk) && !W) L.U = 'FOLK.black';   // what burns is charred
+    const bare = tier < 3 && !rare && !W;   // nothing gilt on a poor man's coat: its hem is the cloth turned up and stitched, its buttons horn, its fittings iron
+    if (bare) { L.T = L.TM = 'ENV.iron'; if (lum(rampOf(L.TC)[3]) > 0.45 || ['ARMS.crimson', 'ARMS.copper'].includes(L.TC)) L.TC = L.TC === 'ARMS.crimson' ? 'ARMS.horn' : 'ARMS.linen'; }
+    Object.assign(L, OVER[id], it.wear);
+    // the trim's cloth must part from the piece's own too (a border nobody can see is no border)
+    const body = (r) => rampOf(r)[cl(2 + keyOf(r), 0, 5)]; if (L.TC === L.M || far3(body(L.TC), body(L.M)) < 70) L.TC = far3(body(L.U), body(L.M)) >= 70 ? L.U : far3(body('ARMS.linen'), body(L.M)) > far3(body('FOLK.black'), body(L.M)) ? 'ARMS.linen' : 'FOLK.black';
+    if (L.fur === L.M) L.fur = 'ARMS.ash';
+    { const want = lum(body(L.M)) + 0.3, R = rampOf(L.T, 5); L.ts = [1, 2, 3, 4].reduce((a, k) => (Math.abs(lum(R[k]) - want) < Math.abs(lum(R[a]) - want) ? k : a), 1); }   // the step a stud or a nail head is struck in: bright against this cloth, never a glare
+    L.tmk = lum(rampOf(L.TM)[2]) > 0.5 ? -1 : 0;   // a pale metal on cloth is worn a step down
+    L.bd = lum(body(L.TC)) > lum(body(L.M)) ? 1 : 0;   // a border lighter than the coat is laid a step up to stand off it; a darker one stands off as it is
+    const K = { [L.U]: keyOf(L.U), [L.TC]: keyOf(L.TC), [L.fur]: 0, [L.M]: keyOf(L.M) + (L.lift || 0) }, sM = K[L.M], top = tops(L.M); { const b = lum(rampOf(L.M)[cl(1 + sM, 0, 5)]); L.pl = sM <= 0 && b < 0.2 ? 1 : 0; L.glare = lum(rampOf(L.M)[cl(1 + sM + L.pl, 0, 5)]) > 0.3; L.cap = L.glare ? Math.max(3, top - sM - 1) : 5; }   // plate is worn a step up where its metal is dark; a pale metal gets no ridge of light and never its last step
+    const shape = SHAPES[p.shape], detail = DETAILS[p.detail] || DETAILS.plain, mark = W && MARKS[W.mark], gem = rare ? GEMS[h % GEMS.length] : null;
+    const glint = !full && plated && tier >= 7, purple = ['plum', 'obsidian', 'witch'].includes(p.metal) && !W;
+    const border = tier >= 5 && !NOBORDER.has(p.shape), hem = !border ? null : W ? SET_HEM[it.set] : tier >= 10 ? ['dag', 'scallop', 'double'][h % 3] : 'band';
+    const cuffs = tier >= 7 && !plated && !NOCUFF.has(p.shape), lined = tier >= 5 && !OWNSKIRT.has(p.shape), faced = tier >= 11 && clothy && p.shape !== 'robe' && p.shape !== 'pelisse' && p.detail !== 'facing' && !!(h & 8);
+    const patch = tier < 2 && !W ? [0.34 + (h % 5) * 0.07, -0.7 + ((h >> 3) % 4) * 0.25] : null;   // and it has been mended
+    // where the border begins on a skirt (t), by the way the hem is finished
+    const edge = (c) => { const u = ((c.f + 1) / 2) * (c.far ? 2 : 4);
+      return hem === 'dag' ? 0.83 + 0.07 * (1 - tri(u)) : hem === 'scallop' ? 0.9 - 0.28 * fr(u) * (1 - fr(u)) : hem === 'teeth' ? 0.84 + (Math.floor(u * 1.5) & 1 ? 0.06 : 0) : hem === 'double' || hem === 'studs' ? 0.89 : hem === 'lace' ? 0.9 : 0.86; };
+    look = { key: id, base: L.M, trim: L.T, lining: L.U, tier, keyed: null,
+      phase: full ? (t) => Math.floor(t / TH.rate) % TH.n : glint ? (t) => { const n = Math.floor((t % 220) / 3); return n < 14 ? n : -1; } : null,
       shade: (c) => {
-        if (full) { const s = TH.cloth(c, L); if (s) { if (s[0]) return s; const u = look.under(c); return [u[0], u[1] + (s[1] - c.i)]; } }
-        const u = look.under(c); if (sheen && c.ph >= 0 && Math.abs(down(c) - c.ph / 13) < 0.06) u[1]++; return u; },
+        c.hot = false;
+        if (full) { const s = TH.cloth(c, L); if (s) { c.hot = true; if (s[0]) return s; const u = look.under(c); return [u[0], u[1] + (s[1] - c.i)]; } }
+        else if (TH && c.skirt && c.t > 0.8) c.hot = true;   // a touch of it: only the hem's edge takes its light
+        const u = look.under(c); if (glint && c.ph >= 0 && Math.abs(down(c) - c.ph / 13) < 0.06) u[1]++; return u; },
       under: (c) => {
-        if (border && c.skirt) { const e = dag ? 0.84 + 0.07 * Math.abs(fr(((c.f + 1) / 2) * (c.far ? 2 : 4)) - 0.5) * 2 : 0.86; if (c.t > e) return [L.TC, c.i + 1]; if (dag && c.t > 0.74 && c.t < 0.78) return [L.TC, c.i + 1]; }
-        if (cuffs && ((c.sleeve && c.t > 0.8) || (c.trunk && c.t > 0.9))) return [L.TC, c.i + 1];
-        if (collar && c.trunk && c.t > 0.86) return ['FOLK.black', c.i + 1];   // a dark collar, so a coat near his scarf's colour does not swallow it
-        const r = detail(c, L) || shape(c, L); if (r[0] === L.M) { r[1] += co; if (dark && !plate && c.i >= 2) r[1]++; } return r; },
-      fx: TH ? { theme: tk, full, glow: TH.glow, dim: !full, trail: full ? TH.trail : null } : null };
+        let r = null;
+        if (c.skirt) {
+          if (hem) { const e = edge(c);
+            if (c.t > e) r = [L.TC, c.i + L.bd];
+            else if ((hem === 'double' || hem === 'dag') && within(c.t, 0.78, 0.82)) r = [L.TC, c.i + L.bd];
+            else if (hem === 'studs' && within(c.t, 0.79, 0.85) && !c.far && cols(c, 3, 0.25)[1] < 0.5) r = [L.T, L.ts];
+            else if (hem === 'lace' && within(c.t, 0.8, 0.9) && (cols(c, c.far ? 3 : 5)[0] + Math.floor(c.t * 25)) & 1) r = [L.TC, c.i + L.bd]; }
+          if (!r && rare && within(c.t, hem ? 0.7 : 0.84, hem ? 0.74 : 0.9)) r = [L.T, c.j + 1];   // a relic's second line of braid
+          if (!r && lined && c.p === 3) r = [L.U, c.i + 1];                                          // the lining, seen as the skirts fly
+          if (!r && faced && c.p === 2 && c.f > 0.58) r = [L.TC, c.i + L.bd];
+        }
+        else if (c.sleeve) { if (cuffs && c.t > 0.8) r = [L.TC, c.i + L.bd]; }
+        else { if (gem && within(c.t, 0.6, 0.74) && within(c.f, 0.02, 0.3)) r = [gem, c.t > 0.67 ? 4 : 3];
+          else if (cuffs && c.t > 0.9) r = [L.TC, c.i + L.bd];
+          else if (purple && c.t > 0.86) r = ['FOLK.black', c.i + 1]; }   // a dark collar, so a coat near his scarf's colour does not swallow it
+        if (!r) r = detail(c, L);
+        if (!r && patch && c.p === 2 && within(c.t, patch[0], patch[0] + 0.13) && within(c.f, patch[1], patch[1] + 0.62)) r = [L.M, c.i - 1];
+        if (!r) { r = shape(c, L); if (mark) { const k = markAt(c, mark); if (k === 3) r = [r[0] === W.second ? W.second : L.M, c.i]; else if (k) r = r[0] === W.second ? [W.metal, k > 1 ? 4 : 2] : k > 1 ? [W.metal, 3] : [W.second, c.i + 1]; } }
+        const s = K[r[0]]; if (s !== undefined) { r[1] += s; if (r[0] === L.M && r[1] > top && c.i >= 4) return [MOON, cl(r[1] - top + 1, 2, 4)]; }   // where the ramp runs out under the painter's crest, the moon finishes it
+        return r; },
+      // the painter's gold on him (the hem's braid, the buttons): [ramp, step], or null for the trim as it is
+      braid: (c, g) => (bare ? (c.skirt ? [L.M, cl(1 + sM + (g > 2 ? 1 : 0), 0, 5)] : ['ARMS.horn', g]) : null),
+      fx: TH ? { theme: tk, full, glow: TH.glow, dim: !full, trail: full ? TH.trail : null, air: W ? W.air : null } : null };
+    look.keyed = rampOf(L.M).map((_, i, R) => R[cl(i + sM, 0, 5)]);
   }
   COATS.set(id, look); return look;
 }
@@ -218,7 +383,8 @@ export function bootLookOf(id) {
 }
 // what a look does, in a few words, for the Outfit page
 const THEME_WORDS = { sun: 'GILT THAT CATCHES THE LIGHT', stars: 'STARS IN BLACK GLASS', halo: 'A SAINT\'S GOLD STARS', ember: 'A BURNING HEM', candle: 'A HEM OF CANDLE FLAME', gravefire: 'GRAVE-FIRE AT THE HEM', forge: 'SEAMS LIKE A FORGE', smoke: 'SMOKE IN THE CLOTH', shroud: 'A HEM OF GHOST-LIGHT',
-  moon: 'THE MOON RUNS DOWN IT', tide: 'THE TIDE RUNS THROUGH IT', rose: 'IT SHEDS PETALS', storm: 'LIGHTNING IN THE PLATES', polish: 'MIRROR-BRIGHT', flake: 'IT SHEDS RUST', bell: 'IT TOLLS' };
+  moon: 'THE MOON RUNS DOWN IT', tide: 'THE TIDE RUNS THROUGH IT', rose: 'ROSES OPEN IN IT', storm: 'LIGHTNING IN THE PLATES', polish: 'MIRROR-BRIGHT', flake: 'RUST EATS AT ITS HEM', bell: 'IT TOLLS',
+  frost: 'RIME CLIMBS ITS HEM', blood: 'IT WEEPS', thorn: 'A BRIAR FLOWERS IN IT', hex: 'ITS SIGNS LIGHT IN TURN', aurora: 'THE NORTHERN LIGHTS', feather: 'A SHEEN DOWN ITS FEATHERS', eclipse: 'A RING OF COLD LIGHT', bone: 'ITS BONES GLEAM', dust: 'THE ROAD\'S DUST IN ITS HEM' };
 const BOOT_WORDS = { dash: 'STREAKS AT A RUN', feather: 'FEATHERS ON A LEAP', spark: 'SPARKS FROM THE STONE', coin: 'GLINTS OF GOLD', stomp: 'DUST WHERE HE LANDS', ember: 'EMBERS UNDERFOOT', clover: 'GREEN MOTES UNDERFOOT' };
 export const lookWords = (slot, id) => { const L = slot === 'armour' ? coatLookOf(id) : slot === 'boots' ? bootLookOf(id) : null; if (!L || !L.fx) return ''; const w = (slot === 'armour' ? THEME_WORDS : BOOT_WORDS)[L.fx.theme] || ''; return L.fx.full ? w + (slot === 'armour' ? ', A GLOW AND A TRAIL' : ', LIT SOLES') : 'A TOUCH: ' + w; };
 export const COAT_IDS = () => Object.keys(ALL_ARMOUR), BOOT_IDS = () => Object.keys(ALL_BOOTS).filter((id) => bootLookOf(id));
@@ -233,26 +399,27 @@ const families = () => { if (FAM) return FAM; FAM = new Map(); const H = PAL.HER
   H.coat.map(hex).forEach((c, i) => { FAM.set(key3(...c), [0, i]); if (i >= 2) FAM.set(key3(...tint(c)), [4, i]); });
   H.gold.map(hex).forEach((c, i) => FAM.set(key3(...c), [1, i])); H.lining.map(hex).forEach((c, i) => FAM.set(key3(...c), [2, i])); H.leather.map(hex).forEach((c, i) => FAM.set(key3(...c), [3, i]));
   FAM.set(key3(0x14, 0x0d, 0x1f), [5, 0]); return FAM; };
-const C = { p: 0, skirt: false, sleeve: false, trunk: false, far: false, shaft: false, foot: false, t: 0, f: 0, i: 0, j: 0, ph: -1 };
+const C = { p: 0, skirt: false, sleeve: false, trunk: false, far: false, shaft: false, foot: false, t: 0, f: 0, i: 0, j: 0, ph: -1, hot: false };
 export function dress(q, m, w, h, flip, CL, BL, cph = -1, bph = -1) {
-  const T = families(), base = CL && rampOf(CL.base), ctrim = CL && rampOf(CL.trim, 5), lin = CL && rampOf(CL.lining, 5), btrim = BL && rampOf(BL.trim, 5);
+  const T = families(), base = CL && (CL.keyed || rampOf(CL.base)), ctrim = CL && rampOf(CL.trim, 5), lin = CL && rampOf(CL.lining, 5), btrim = BL && rampOf(BL.trim, 5);
   const glow = (CL && CL.fx && CL.fx.glow) || null, lit = glow ? new Uint8Array(w * h) : null, ink = glow ? [] : null;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const o = (y * w + x) * 4; if (!q[o + 3]) continue; const e = T.get(key3(q[o], q[o + 1], q[o + 2])); if (!e) continue;
     const mo = (y * w + (flip ? w - 1 - x : x)) * 4, pt = m[mo + 3] ? m[mo] : 0, fam = e[0]; let to = null;
     if (fam === 5) { if (ink) ink.push(o); continue; }
-    if (fam === 0 || fam === 3) {
-      const boot = pt >= 7; if (fam === 0 ? !CL : !(BL && boot)) continue;
+    if (fam === 0 || fam === 3 || (fam === 1 && pt && pt < 7 && CL && CL.braid)) {
+      const boot = pt >= 7; if (fam === 3 ? !(BL && boot) : !CL) continue;
       C.p = pt; C.skirt = pt >= 1 && pt <= 3; C.sleeve = pt === 5 || pt === 6; C.trunk = pt === 4; C.far = pt === 3 || pt === 6 || pt === 8 || pt === 10; C.shaft = pt === 7 || pt === 8; C.foot = pt === 9 || pt === 10;
-      C.t = m[mo + 1] / 255; C.f = m[mo + 2] / 127 - 1; C.i = e[1]; C.j = fam === 0 ? (e[1] <= 0 ? 0 : e[1] >= 3 ? 2 : 1) : e[1]; C.ph = fam === 0 ? cph : bph;
-      if (fam === 0) { if (lit) lit[y * w + x] = 1; if (!pt || boot) to = base[e[1]]; else { const s = CL.shade(C); to = rampOf(s[0])[cl(s[1], 0, 5)]; } }
+      C.t = m[mo + 1] / 255; C.f = m[mo + 2] / 127 - 1; C.i = e[1]; C.j = fam === 0 ? (e[1] <= 0 ? 0 : e[1] >= 3 ? 2 : 1) : e[1]; C.ph = fam === 3 ? bph : cph; C.hot = false;
+      if (fam === 0) { if (!pt || boot) to = base[e[1]]; else { const s = CL.shade(C); to = rampOf(s[0])[cl(s[1], 0, 5)]; if (lit && C.hot) lit[y * w + x] = 1; } }
+      else if (fam === 1) { const s = CL.braid(C, e[1]); to = s ? rampOf(s[0])[cl(s[1], 0, 5)] : ctrim[e[1]]; }   // the hem's braid and the buttons, as the coat has them
       else { const s = BL.shade(C), n = s[0] === HOSE ? 4 : 5; to = rampOf(s[0], n)[cl(s[1], 0, n - 1)]; }
     } else if (fam === 4) { if (CL) to = tint(base[e[1]]); }
     else if (fam === 1) { if (pt >= 7) { if (BL) to = btrim[e[1]]; } else if (CL) to = ctrim[e[1]]; }
     else if (fam === 2) { if (CL) to = lin[Math.min(e[1] + 1, 4)]; }
     if (to) { q[o] = to[0]; q[o + 1] = to[1]; q[o + 2] = to[2]; }
   }
-  // a coat that glows: the ink round it takes the light (a step up on the beat)
+  // a coat that is alight: the ink round the cloth that burns takes the light (a step up on the beat); the rest of his outline stays ink
   if (ink) { const g = rampOf(glow)[CL.fx.dim ? 1 : (cph >= 0 ? cph : 0) % 4 === 0 ? 3 : 2]; for (const o of ink) { const k = o >> 2, x = k % w; if ((x > 0 && lit[k - 1]) || (x < w - 1 && lit[k + 1]) || (k >= w && lit[k - w]) || (k + w < lit.length && lit[k + w])) { q[o] = g[0]; q[o + 1] = g[1]; q[o + 2] = g[2]; } } }
   return q;
 }
