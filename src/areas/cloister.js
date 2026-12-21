@@ -19,6 +19,7 @@ function vice(K, hx, from, kind = 'acanthus_corbels') {
   for (const [q, rt] of rows) K.plat(rt ? hx + 4 : hx + 1, rt ? hx + 6 : hx + 3, q, kind);
   K.plat(hx, hx + 1, 2, 'ringed_threshold');
 }
+const MARBLE = ['#302c47', '#5b5b69', '#96919a', '#5b5b69', '#353442'];   // a marble post (K.pole)
 const trap = (r, x0, kind = 'cistern_cover') => { r.pl[x0 + ',' + (r.h - 2)] = kind; };
 
 
@@ -49,6 +50,7 @@ const ROOM = {
     K.air(1, 2, 78, 22).solid(1, 2, 10, 7).solid(44, 2, 49, 6);
     K.up(44, 22, 6, 22).solid(50, 17, 78, 22);
     vice(K, 57, 17); trap(r, 17);
+    r.plateHand = { '0,0': [] };   // no pier behind the fountain: the wall fountains and the lavatorium are the picture
     K.wall('mossy_weeps', 0, 0, 79, 24, 0.62).band('wall_fountains', 1, 49, 23).band('blind_trefoil', 50, 78, 17, { dim: 0.44 });
     K.prop('large/tiered_fountain', 31, 23).prop('extras/col_acanthus', 12, 23).prop('extras/col_acanthus', 42, 23, { flip: true })
       .prop('lemon_tub', 7, 23).prop('garden_pump', 39, 23).prop('bucket_tipped', 25, 23).prop('extras/puddle', 34.5, 23)
@@ -67,7 +69,7 @@ const ROOM = {
     K.wall('belgian_black', 0, 0, 119, 24, 0.62).band('columbarium', 1, 40, 23, { dim: 0.4 }).band('apse_arcade', 41, 84, 23, { dim: 0.4 }).band('columbarium', 85, 118, 23, { dim: 0.4, dx: 200 });
     r.stairKeep = [[53, 14, 67, 23]];   // the stair up the burial vault keeps off the knight's tomb
     K.prop('large/knight_sarcophagus', 60, 21).prop('pricket_stand', 47, 23).prop('votive_slab', 74, 23).prop('prie_dieu', 78, 23).prop('monk_statue', 20, 23).prop('monk_statue', 100, 23, { flip: true })
-      .prop('extras/col_banded', 41, 23).prop('extras/col_banded', 84, 23).prop('extras/web_corner', 86, 8).prop('extras/sconce_candle', 30, 19).prop('extras/sconce_candle', 106, 19);
+      .prop('extras/col_banded', 41, 23).prop('extras/col_banded', 84, 23).prop('extras/web_corner', 86, 8).prop('extras/sconce_candle', 25, 19).prop('extras/sconce_candle', 106, 19);
     K.hang('censer', 60, 2);
     K.candles(23, 10, 34, 44, 76, 92, 112); K.candles(21, 55, 65);
     K.ent('chest', 90, 11, { item: 'arms', id: r.id });
@@ -113,10 +115,7 @@ const ROOM = {
       .prop('spilled_pot', 8, 23).prop('extras/lantern_hook', 28, 17);
     r.plateHand = { '0,0': [['window', 33.25, 23]] };   // the font, between the stair and the east door (the stair stands in its bay)
     K.candles(23, 25, 36);
-    // A potting bench leads into the stair from the low west store.
-    const marble = ['#302c47', '#5b5b69', '#96919a', '#5b5b69', '#353442'];
-    K.pole(12, 20, 23, marble).pole(16, 20, 23, marble);
-    K.plat(12, 16, 20, 'bench_scrolled').prop('lily_vase', 13.5, 20);
+    K.prop('lily_vase', 14.5, 23);   // (it stood on a potting bench the stair pass took for a rung: the vase was left in the air)
     K.foe('bramble', 27, 23);
   },
   // The Bell Stair: the cloister's spine. Five open flights switch back up three storeys of the campanile, bats crossing
@@ -138,6 +137,7 @@ const ROOM = {
   // Slide's cell beyond its east door. The first time he crosses it the gates shut, and the last thing to come is the yew.
   cloister_7(r, K) {
     r.stairHand = -1;   // the east turret's stair climbs the other way from the aviary's next door
+    r.plateHand = { '0,0': [] };   // no pier out under the sky past the walk's last bay
     K.skin('mossy_weeps', 'flags_grass', 'ribbed_vault_bay');
     K.air(1, 6, 29, 22).air(30, 0, 119, 22).air(120, 2, 158, 22);
     K.up(47, 22, 3, 22).solid(50, 20, 90, 22).down(91, 20, 3, 22);
@@ -147,7 +147,7 @@ const ROOM = {
     K.wall('carrara_ashlar', 0, 0, 29, 24).wall('carrara_ashlar', 120, 0, 159, 24).band('romanesque_walk', 1, 29, 23).band('ivy_arcade', 120, 158, 23, { dim: 0.4 });
     K.prop('bgobj/ancient_yew', 80, 20, { dim: 0.12 }).prop('large/tiered_fountain', 62, 20).prop('bgobj/cypress_grove', 104, 23, { dim: 0.2 }).prop('rose_arch', 44, 23).prop('garden_bench', 36, 23)
       .prop('sleeping_hound', 86, 20).prop('extras/col_cluster', 122, 23).prop('extras/col_cluster', 133, 23).prop('extras/balustrade_post', 121, 15).prop('obelisk', 108, 23)
-      .prop('mushroom_ring', 40, 23).prop('violets', 94, 23).prop('clover_patch', 110, 23).prop('extras/lamp_garden', 52, 20).prop('extras/lamp_garden', 89, 20, { flip: true }).prop('heron_statue', 148, 23);
+      .prop('mushroom_ring', 40, 23).prop('violets', 94, 23).prop('clover_patch', 110, 23).prop('extras/lamp_garden', 52, 20).prop('extras/lamp_garden', 89, 20, { flip: true }).prop('heron_statue', 154, 23);
     K.candles(23, 8, 22, 126, 150);
     K.ent('chest', 75, 9, { item: 'gold', id: r.id });
     K.foe('squire', 68, 20).foe('crow', 110, 23).foe('bramble', 40, 23).foe('bonearcher', 128, 15);
@@ -174,6 +174,7 @@ const ROOM = {
   // The Pergola: a gravel walk under wisteria, planters to either hand with thorn lashes rooted in them.
   cloister_9(r, K) {
     r.stairHand = 1;   // the vice climbs the other way from the Long Gallery's next door
+    r.plateHand = { '0,0': [], '1,0': [] };   // open air: no wall for a wall fountain to stand on, no vault for a pier to carry
     K.skin('mossy_weeps', 'gravel_moss', 'wisteria_pergola');
     K.air(1, 2, 78, 22).solid(30, 21, 37, 22).solid(46, 19, 54, 22).up(44, 22, 2, 22).down(55, 19, 4, 22).solid(64, 21, 70, 22);
     vice(K, 17, 23);
@@ -207,6 +208,7 @@ const ROOM = {
   },
   // The Leads: out on the roofs under the whole sky. Two pitched roofs to cross, gargoyles on the ridges.
   cloister_b(r, K) {
+    r.plateHand = { '0,0': [], '1,0': [] };   // the roofs lie under the whole sky: no piers
     K.skin('mossy_weeps', 'wet_slabs');
     K.air(1, 0, 78, 22);
     K.up(24, 22, 4, 22).solid(28, 19, 30, 22).up(31, 18, 4, 22).solid(35, 15, 40, 22).down(41, 15, 4, 22).solid(45, 19, 47, 22).down(48, 19, 4, 22);   // the pitched roof, a landing on each flank
@@ -228,8 +230,10 @@ const ROOM = {
     K.up(28, 22, 4, 22).solid(32, 19, 46, 22).down(47, 19, 4, 22);
     K.solid(74, 21, 82, 22).solid(124, 20, 130, 22).up(122, 22, 2, 22).down(131, 20, 3, 22);
     vice(K, 97, 23); trap(r, 57, 'well_ring_curb');
-    K.solid(136, 7, 139, 14).solid(136, 18, 139, 20);   // the grotto's screen: a light to see the head and its chest through, and a low way under it that only a slide passes
+    K.solid(136, 7, 139, 20);   // the grotto's screen, hung from its vault: a low way under it that only a slide passes (its lower half used to float)
+    r.plateHand = { '1,0': [] };   // no pier free in the garden
     K.plat(84, 88, 17, 'fern_rock').plat(110, 114, 18, 'stepping_stones');
+    K.pole(84.5, 17, 23, MARBLE).pole(87.5, 17, 23, MARBLE).pole(110.5, 18, 23, MARBLE).pole(113.5, 18, 23, MARBLE);   // each slab stands on its posts
     night(K, { mid: 'willow_row', midY: 40 }); K.par('terrace_steps', 0.4, 20, { dim: 0.2, ground: '#0d0b18' });
     K.wall('mossy_weeps', 0, 0, 20, 24, 0.62).wall('ivy_curtain', 120, 0, 159, 24, 0.62);
     K.prop('bgobj/garden_bridge', 39, 23, { dim: 0.08 }).prop('bgobj/lily_pool', 39, 23, { dim: 0.2 }).prop('bgobj/weeping_willow', 70, 23, { dim: 0.15 }).prop('bgobj/grotto_nymph', 12, 23, { dim: 0.1 })
@@ -249,6 +253,7 @@ const ROOM = {
     K.up(46, 47, 12).solid(58, 36, 78, 37).solid(1, 24, 8, 25).plat(10, 14, 32, 'acanthus_corbels').plat(10, 14, 28, 'acanthus_corbels');
     K.plat(16, 20, 24, 'bronze_lily_plate').plat(25, 29, 22, 'bronze_lily_plate').plat(34, 38, 20, 'bronze_lily_plate').plat(43, 47, 20, 'bronze_lily_plate').plat(51, 55, 22, 'bronze_lily_plate').solid(60, 23, 78, 24);
     trap(r, 57);
+    r.plateHand = { '0,1': [] };   // (its wall fountain stood half behind the tiers of seats)
     K.wall('carrara_ashlar', 0, 0, 79, 49, 0.72).wall('serpentine_net', 1, 38, 78, 49, 0.62).band('chapter_front', 21, 57, 48, { dim: 0.4 }).band('traceried_lights', 1, 78, 24, { dim: 0.4 });
     K.prop('bgobj/rose_window', 40, 22, { dim: 0.05 }).prop('bgobj/reader_pulpit', 66, 36, { dim: 0.1 }).prop('stone_lectern', 34, 48).prop('brazier', 26, 48).prop('brazier', 50, 48, { flip: true })
       .prop('stone_chair', 4, 36).prop('stone_chair', 11, 40).prop('stone_chair', 17, 44).prop('prie_dieu', 70, 48).prop('monks_desk', 74, 36).prop('extras/balustrade_post', 59, 36)
@@ -272,7 +277,7 @@ const ROOM = {
     K.solid(27, 6, 27, 9); r.stairPiers = [[27, 6, 9]];   // the gallery's open end over the shaft is closed by a newel pier as tall as he is (he turns there onto the return)
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).band('bell_gable', 1, 38, 48, { dim: 0.4 }).band('lunette_frescoes', 1, 14, 73, { dim: 0.44, dx: 424 }).band('lunette_frescoes', 27, 38, 73, { dim: 0.44, dx: 120 }).band('bell_gable', 1, 38, 23, { dim: 0.4, dx: 250 });
     K.prop('bgobj/bell_tower', 12, 48, { dim: 0.3 }).prop('extras/newel', 15, 73).prop('extras/newel', 36, 48).prop('extras/newel', 20.5, 36).prop('bell_pull', 34, 66)
-      .prop('extras/torch_pitch', 8, 68).prop('extras/torch_pitch', 34, 42).prop('extras/web_corner', 2, 4).prop('extras/feathers', 34, 48).prop('swallow_nest', 30, 2, { at: 'top' });
+      .prop('extras/torch_pitch', 11.5, 68).prop('extras/torch_pitch', 34, 42).prop('extras/web_corner', 2, 4).prop('extras/feathers', 34, 48).prop('swallow_nest', 30, 2, { at: 'top' });
     K.hang('hung_handbell', 28, 2).hang('hung_handbell', 33, 2);
     K.candles(73, 6, 33); K.candles(48, 33, 5); K.candles(23, 5);
     K.foe('flitter', 12, 62).foe('flitter', 30, 28).foe('bellhead', 14, 40).foe('squire', 19, 48);
@@ -289,7 +294,8 @@ const ROOM = {
     K.solid(1, 48, 14, 49).solid(24, 48, 38, 49).up(6, 47, 12).plat(18, 20, 36).up(20, 35, 13).solid(33, 23, 38, 24);   // one straight stair over a landing (it was two flights and a hop between them)
     r.stairLands = [[18, 20, 36]];
     K.down(14, 60, 13).plat(9, 13, 60, 'acanthus_corbels').up(12, 59, 12); trap(r, 28);   // the short way home from the Warden: down onto the Long Gallery's balcony
-    K.pole(9.2, 60, 73);
+    K.pole(9.2, 60, 73, MARBLE);
+    r.plateHand = { '0,2': [] };   // (its wall fountain stood behind the obelisk)
     K.wall('carrara_ashlar', 0, 0, 39, 74, 0.72).wall('belgian_black', 1, 50, 38, 74, 0.62).band('blind_trefoil', 1, 38, 48, { dim: 0.42 }).band('lily_frieze', 1, 38, 23, { dim: 0.44 }).band('columbarium', 1, 38, 73, { dim: 0.42 });
     K.prop('bgobj/mourning_monument', 29.5, 48, { dim: 0.1 }).prop('bgobj/weeping_muse', 5, 73, { dim: 0.1 }).prop('bgobj/memorial_obelisk', 30.5, 73, { dim: 0.2 }).prop('monk_statue', 36, 23).prop('brazier', 34.5, 23)   // the monuments stand where no flight runs across them
       .prop('extras/newel', 6, 48).prop('extras/newel', 27, 73).prop('votive_slab', 12, 48).prop('pricket_stand', 30, 48).prop('extras/sconce_candle', 4, 40).prop('extras/sconce_candle', 36, 16).prop('extras/crack_star', 20, 40);
@@ -303,7 +309,7 @@ const ROOM = {
     K.air(1, 0, 38, 22).solid(1, 0, 4, 15).solid(35, 0, 38, 14);
     K.plat(4, 7, 19, 'acanthus_corbels').plat(5, 9, 15, 'acanthus_corbels').plat(5, 9, 11, 'acanthus_corbels').plat(31, 35, 19, 'acanthus_corbels').plat(30, 34, 15, 'acanthus_corbels'); trap(r, 17);
     night(K, { far: 'cupola_domes', mid: 'clipped_hedges', midY: 30 }); K.par('iron_railings', 0.55, 20, { dim: 0.4, ground: '#0d0b18' });
-    K.prop('large/bronze_aviary', 20, 23).prop('bgobj/dovecote', 31, 23, { dim: 0.18 }).prop('extras/feathers', 14, 23).prop('extras/feathers', 26, 23).prop('extras/droppings', 22, 23).prop('putto_plinth', 6, 23).prop('herb_box', 34, 23);
+    K.prop('large/bronze_aviary', 20, 23).prop('bgobj/dovecote', 31, 23, { dim: 0.18 }).prop('extras/feathers', 10, 23).prop('extras/feathers', 26, 23).prop('extras/droppings', 22, 23).prop('putto_plinth', 14, 23).prop('herb_box', 34, 23);
     K.candles(23, 12, 28);
     K.ent('chest', 7, 11, { item: 'gold', id: r.id });
     K.foe('crow', 28, 15).foe('crow', 20, 12);
@@ -319,7 +325,7 @@ const DRESS = {
   secret: (K) => K.skin('rubble_ashlar_ruin', 'cracked_mosaic').wall('cracked_ivied_marble', 0, 0, 39, 24, 0.78).prop('extras/web_corner', 3, 6).prop('marble_hand', 30, 23).prop('extras/col_broken_ivy', 9, 23),
   boss: (K) => K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1).wall('belgian_black', 0, 0, K.W - 1, K.H - 1, 0.7).band('apse_arcade', 1, K.W - 2, K.H - 2, { dim: 0.46 }).platKind('acanthus_corbels')
     .prop('bgobj/rose_window', K.W / 2, 13, { dim: 0.3 }).prop('extras/col_acanthus', 5, K.H - 2).prop('extras/col_acanthus', K.W - 5, K.H - 2, { flip: true })
-    .prop('extras/col_banded', 27, K.H - 2).prop('extras/col_banded', K.W - 27, K.H - 2).prop('extras/brazier_coals', 7.5, K.H - 2).prop('extras/brazier_coals', K.W - 7.5, K.H - 2).hang('censer', 30, 2).hang('censer', K.W - 30, 2),
+    .prop('extras/col_banded', 23, K.H - 2).prop('extras/col_banded', K.W - 31, K.H - 2).prop('extras/brazier_coals', 16.5, K.H - 2).prop('extras/brazier_coals', K.W - 7.5, K.H - 2)   // (clear of the plate's wall fountain, its pier and the great fountain).hang('censer', 30, 2).hang('censer', K.W - 30, 2),
 };
 
 export function buildCloister(r) {
