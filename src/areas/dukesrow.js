@@ -134,7 +134,7 @@ const ROOM = {
       .ent('chest', 30, 23, { item: 'gold', id: r.id })   // at the foot of the west house's area
       .ent('sign', 101, 17, { text: 'THE ORMOLU HOUSE. THE STAIR FROM ITS AREA GOES DOWN INTO ITS STAIR HALL.' }).ent('sign', 142, 17, { text: 'THE DUKES\' REDOUBT.' });
     K.foe('watchman', 47, 20).foe('bravo', 82, 14).foe('watchman', 102, 17);
-    K.sentry('redshield', 132, 17).sentry('redshield', 136, 17).sentry('redshield', 140, 17);   // the duke's guard three abreast before the Redoubt (stood, so the street's fill is the houses' own men)
+    K.sentry('redshield', 133, 17).sentry('redshield', 135, 17).sentry('redshield', 145, 17);   // the duke's guard before the Redoubt: two locked shields and one held back (stood, so the street's fill is the houses' own men)
   },
   // The foot of the Dukes' Redoubt: a gate hall in the city wall, its door from the upper Row on a landing. The long
   // flight up to the gilded gate onto the Castle Approach; the Redoubt's wayring east. A shield-bearer of the duke's guard keeps the stair.
@@ -173,12 +173,12 @@ const ROOM = {
     K.wall('dr_bossage', 0, 0, 39, 74, 0.66).wall('dr_vermiculated', 0, 50, 39, 74, 0.6, 1);   // the basement storey in rustication, smooth bossage over it
     for (const [x, y] of [[4, 50], [16, 50], [28, 50], [34, 25], [4, 18], [16, 18]]) K.prop('extras/ex_gilt_string', x, y);   // a string course under each deck
     K.prop('sw_bell_board', 7, 42).prop('sw_cartel_clock', 35, 16).prop('sw_hatchment', 6, 30).prop('sw_lantern_arm', 4, 63).prop('sw_lantern_arm', 36, 44, { flip: true }).prop('sw_lantern_arm', 10, 11)
-      .prop('large/lg_gardener_barrow', 12, 73).prop('sf_tripod_ladder', 8, 73).prop('sx_pot_stack', 15, 73).prop('sf_porter_chair', 18, 73).prop('extras/ex_peel_stucco', 10, 58).prop('extras/ex_peel_stucco', 30, 34).prop('extras/ex_balcony_stain', 6, 21).prop('extras/ex_damp_tide', 26, 73).prop('sx_pot_stack', 7, 48).prop('sf_tabouret', 6, 16);
+      .prop('large/lg_gardener_barrow', 12, 73).prop('sf_tripod_ladder', 8, 73).prop('sx_pot_stack', 15, 73).prop('sf_porter_chair', 18, 73).prop('extras/ex_peel_stucco', 10, 58).prop('extras/ex_peel_stucco', 30, 34).prop('extras/ex_balcony_stain', 6, 21).prop('extras/ex_damp_tide', 26, 73).prop('sx_pot_stack', 7, 48).prop('sf_tabouret', 6, 16).prop('extras/ex_boiserie_dado', 14, 48).prop('extras/ex_boiserie_dado', 13, 16).prop('extras/ex_candle_sconce', 24, 44).prop('extras/ex_candle_sconce', 18, 12);
     K.ent('sign', 6, 73, { text: 'THE SERVANTS\' STAIR. THE FAMILY IS NOT TO BE MET ON IT.' });
     K.foe('blinker', 21, 65)                                                         // alone on the first landing
       .foe('bravo', 11, 48).foe('redsword', 13, 48).foe('watchman', 21, 48)          // the chair hall's deck: two at its door's end, a watchman alone toward the well
-      .foe('bravo', 12, 37).foe('redsword', 15, 37)                                  // the landing over it
-      .foe('bravo', 11, 16).foe('watchman', 20, 16)                                  // the gallery wing's deck: a bravo at its door's end, a watchman back toward the well
+      .foe('bravo', 12, 37)                                                          // alone on the landing over it
+      .foe('bravo', 11, 16).foe('redsword', 14, 16).foe('watchman', 20, 16)                                  // the gallery wing's deck: a bravo at its door's end, a watchman back toward the well
       .foe('bravo', 37, 9);                                                          // the last landing
   },
   // The gallery wing: the duke's ancestors along the piano nobile, cut out of their frames. The servants' stair comes in
@@ -195,7 +195,7 @@ const ROOM = {
       .prop('sf_cut_frame', 30, 23).prop('sf_cut_frame', 56, 23, { flip: true }).prop('sf_fauteuil', 9, 23).prop('sf_tabouret', 13, 23).prop('sw_hatchment', 40, 16)
       .prop('sf_daybed', 40, 23).prop('sf_pole_screen', 46, 23).prop('sf_longcase', 72, 23).prop('sf_folding_screen', 76, 23).prop('sf_commode', 66, 23).prop('sf_ormolu_jar', 66, 21)
       .prop('sw_girandole', 22, 19).prop('sw_girandole', 62, 10).prop('extras/ex_boiserie_dado', 7.5, 23).prop('extras/ex_crack_cartouche', 58, 9);
-    K.ent('chest', 70, 16, { item: 'arms', id: r.id });   // in the musicians' gallery
+    K.ent('chest', 17, 23, { item: 'arms', id: r.id });   // at the gallery's far end, past the duellist
     K.ent('sign', 36, 23, { text: 'THE GALLERY OF THE ORMOLU DUKES. SOMEONE HAS CUT THEM OUT OF THEIR FRAMES.' });
     K.foe('duellistduke', 55, 23);   // in plain sight from the east door, before the gallery's flight
   },
@@ -228,8 +228,9 @@ const ROOM = {
     K.down(51, 25, 23).up(51, 24, 23).plat(74, 75, 2, LAND);                                    // the state stair: from the garden door up to the half-landing, and on up to the street door
     K.wall('dr_damask', 0, 0, 79, 24, 0.62).band('par_boiserie_salon', 1, 78, 23, { dim: 0.5 }).wall('dr_boiserie', 0, 25, 79, 49, 0.62);   // the hall panelled to the floor
     for (const x of [4, 22, 34, 56, 70]) K.prop('extras/ex_boiserie_dado', x, 48);
+    for (const x of [41, 49]) K.wall('dr_bossage', x, 27, x + 1, 47, 0.42, 1);   // the piers the half-landing stands on
     K.hang('sc_hall_lantern', 45.5, 27).hang('sc_chandelier', 22, 2).hang('sc_chandelier', 60, 2)
-      .prop('large/lg_garden_urn', 45.5, 48).prop('extras/ex_corinth_pilaster', 16, 48).prop('extras/ex_corinth_pilaster', 39.5, 48).prop('extras/ex_corinth_pilaster', 51.5, 48).prop('extras/ex_corinth_pilaster', 63, 48)
+      .prop('large/lg_garden_urn', 45.5, 48)
       .prop('sw_bust_console', 7, 20).prop('sf_longcase', 9, 48).prop('sf_folding_screen', 4, 48).prop('sf_porter_chair', 30, 48).prop('sw_girandole', 26, 44).prop('sw_girandole', 58, 44)
       .prop('sw_livery_banner', 4, 44).prop('sf_console_oranges', 68, 48).prop('sw_cartouche', 45.5, 21).prop('sw_hatchment', 45.5, 40).prop('sw_bust_console', 20, 40).prop('sw_bust_console', 70, 40);
     K.ent('chest', 9, 23, { item: 'gold', id: r.id });   // the duke's plate, on the west gallery
@@ -274,15 +275,19 @@ const ROOM = {
       .wall('dr_treillage', 1, 26, 51, 47, 0.6).wall('dr_bossage', 1, 63, 92, 72, 0.6);         // the loggia; the walk under the parterre's vault
     for (const x of [17, 34]) K.wall('dr_bossage', x, 26, x + 1, 47, 0.45);                    // the loggia's piers
     for (const x of [12, 24, 36, 48, 60, 72, 84]) K.wall('dr_vermiculated', x, 63, x + 2, 72, 0.36);   // the walk's piers, a bay apart
-    for (const x of [18.5, 42.5, 66.5]) K.prop('sw_lantern_arm', x, 68); for (const x of [30, 54, 78]) K.prop('sw_dolphin_spout', x, 69).prop('extras/ex_damp_tide', x, 73);   // a lamp in one bay, the terrace's drain in the next
-    K.wall('dr_espalier', 93, 66, 105, 72, 0.6, 1).prop('extras/ex_faded_quoin', 79, 12).prop('extras/ex_faded_quoin', 79, 22);   // pears on the lowest terrace's wall; the house ends in its quoins
+    wade(r, K, 29, 31, 73); wade(r, K, 67, 69, 73); hedge(K, 52, 54, 73);                       // the drains' troughs across the walk, and a kerb between them to vault and hold
+    K.prop('sw_lantern_arm', 18.5, 68).prop('sw_lantern_arm', 57, 68).prop('sw_dolphin_spout', 30, 69).prop('sw_dolphin_spout', 68, 69)   // a lamp here, the terrace's drain there
+      .wall('dr_espalier', 39, 66, 47, 72, 0.5, 1).wall('dr_espalier', 75, 66, 83, 72, 0.5, 1).prop('sf_iron_settee', 43, 73).prop('large/lg_bay_standard', 62, 73).prop('sf_tier_lead', 80, 73);   // two bays bricked for the gardeners' pears
+    K.wall('dr_espalier', 94, 66, 104, 72, 0.6, 1).prop('extras/ex_vermic_pier', 93.5, 73).prop('extras/ex_vermic_pier', 105, 73).prop('extras/ex_gilt_string', 96.5, 66).prop('extras/ex_gilt_string', 101.5, 66)
+      .prop('extras/ex_faded_quoin', 79, 12).prop('extras/ex_faded_quoin', 79, 22);
+    for (const y of [8, 13, 18, 22]) K.prop('extras/ex_faded_quoin', 105, y);   // the terrace wall ends in quoins against the sky   // pears on the lowest terrace's wall; the house ends in its quoins
     for (const x of [8, 20, 32, 44, 56, 68]) K.prop('sw_lit_window', x, 9).prop('extras/ex_corinth_pilaster', x + 6, 12);   // the piano nobile's windows, lit, between its pilasters
     for (let x = 3; x < 80; x += 6) K.prop('extras/ex_gilt_string', x, 12);                     // the string course over the rustication
     for (const x of [14, 62, 74]) K.prop('sw_lit_window', x, 19);                               // and the ground storey's
     K.prop('bgobj/drb_sundial_obelisk', 86, 48, { dim: 0.45 }).prop('sw_lantern_arm', 100, 17)
       .prop('large/lg_garden_urn', 6, 23).prop('sf_yew_finial', 10, 23).prop('large/lg_peacock_topiary', 45, 23).prop('extras/ex_balustrade_end', 50, 23)
       .prop('large/lg_exedra_bench', 31, 48).prop('large/lg_bay_standard', 10, 48).prop('large/lg_bay_standard', 43, 48).prop('sf_iron_settee', 57, 48).prop('sf_cone_vase', 77, 48).prop('large/lg_sundial', 90, 48)
-      .prop('sf_toppled_urn', 84, 73).prop('sx_pot_stack', 9, 73).prop('sf_garden_engine', 38, 73).prop('sx_pot_stack', 110, 73).prop('large/lg_garden_urn', 113, 73).prop('extras/ex_damp_tide', 54, 73)
+      .prop('sf_toppled_urn', 88, 73).prop('sx_pot_stack', 9, 73).prop('sf_garden_engine', 21, 73).prop('sx_pot_stack', 110, 73).prop('large/lg_garden_urn', 113, 73).prop('extras/ex_damp_tide', 54, 73)
       .hang('sc_hang_basket', 9, 26).hang('sc_hang_basket', 43, 26).prop('extras/ex_lamp_column', 3, 48).prop('extras/ex_lamp_column', 96, 73).prop('extras/ex_leaf_litter', 70, 48).prop('extras/ex_clipping_scatter', 104, 73);
     K.ent('sign', 90, 73, { text: 'THE HANGING TERRACES. THE HOUSE IS AT THE TOP.' }).ent('chest', 5, 48, { item: 'gold', id: r.id })   // at the loggia's west end
       .ent('vessel', 44, 16, { what: 'life', id: r.id, far: true });   // on the pergola: over the Raven Step's reach
@@ -307,7 +312,8 @@ const ROOM = {
       .prop('sf_pompom_pot', 60, 20).prop('sx_pot_stack', 64, 20).prop('sf_cone_vase', 67, 20).prop('sf_bird_cage', 55, 23).prop('large/lg_bay_standard', 71, 23)
       .prop('sf_garden_engine', 82, 20).prop('sx_pot_stack', 79, 20).prop('sf_console_oranges', 88, 20).prop('large/lg_gardener_barrow', 112, 20, { flip: true })
       .prop('extras/ex_damp_tide', 97, 23).hang('sc_hang_basket', 22, 2).hang('sc_hang_basket', 63, 2).hang('sc_pagoda_cage', 110, 2).prop('extras/ex_leaf_litter', 66, 23);
-    K.ent('sign', 6, 23, { text: 'THE ORANGERY. ITS STOVE HOUSE IS WEST, AND A FONT IS KEPT IN IT.' }).ent('vessel', 36.5, 15, { what: 'mana', id: r.id });
+    K.ent('sign', 6, 23, { text: 'THE ORANGERY. ITS STOVE HOUSE IS WEST, AND A FONT IS KEPT IN IT.' }).ent('vessel', 36.5, 15, { what: 'mana', id: r.id })
+      .ent('sign', 99, 23, { text: 'THE TERRACES ARE EAST, BY THE LOW WALK. THE STOVE HOUSE AND ITS FONT ARE WEST.' });
     K.sentry('blindaugur', 39, 15); K.foe('redsword', 55, 23).foe('watchman', 85, 20);
   },
   // The lime walk: under the pleached limes on their stilts, east from the lower garden. A garden stair up onto the
@@ -315,14 +321,14 @@ const ROOM = {
   // turf mound, a flight up onto it and the passage under it to the ice well's door.
   dukesrow_e(r, K) {
     yard(r, K, 'dr_mown_turf', 'dr_vermiculated'); K.air(1, 0, 118, 22);
-    K.up(20, 22, 8).plat(28, 54, 15, 'drp_pleached_box');                                      // the garden stair up onto the hedge on stilts
-    for (const x of [28, 36, 44, 54]) K.pole(x + 0.2, 15.6, 23, STEM);
+    K.up(20, 22, 8).plat(28, 43, 15, 'drp_pleached_box').plat(48, 54, 15, 'drp_pleached_box');   // (a gap cut in it over the street: one hop, and the stair to come back by)                                      // the garden stair up onto the hedge on stilts
+    for (const x of [28, 36, 43, 48, 54]) K.pole(x + 0.2, 15.6, 23, STEM);
     K.solid(50, 0, 59, 3).solid(66, 0, 76, 3); ladder(K, 60, 15);                               // the lowest terrace's edge over the stair's head
     K.up(80, 22, 8).solid(88, 15, 111, 18).solid(112, 15, 118, 17);                            // the ice house's mound, its flight, the passage under it to the door
     night(K, 'par_sil_lime_rows', 'par_lime_allee');
-    K.wall('dr_vermiculated', 0, 0, 5, 24).wall('dr_vermiculated', 50, 4, 76, 14, 0.62).wall('dr_espalier', 88, 19, 118, 22, 0.66).wall('dr_vermiculated', 114, 0, 119, 14);
-    K.prop('bgobj/drb_lime_allee', 40, 23, { dim: 0.4 }).prop('bgobj/drb_lime_allee', 68, 23, { dim: 0.4 }).prop('large/lg_exedra_bench', 64, 23).prop('sf_iron_settee', 98, 15)
-      .prop('large/lg_garden_urn', 10, 23).prop('large/lg_garden_urn', 108.5, 15).prop('extras/ex_lamp_column', 16, 23).prop('extras/ex_lamp_column', 76, 23).prop('sf_parterre_edge', 40, 23).prop('sf_stone_pineapple', 103, 15)
+    K.wall('dr_vermiculated', 0, 0, 5, 24).wall('dr_vermiculated', 50, 4, 76, 14, 0.62).wall('dr_vermiculated', 55, 15, 76, 22, 0.62).wall('dr_espalier', 88, 19, 118, 22, 0.66).wall('dr_vermiculated', 114, 0, 119, 14);
+    K.prop('bgobj/drb_lime_allee', 40, 23, { dim: 0.4 }).prop('extras/ex_vermic_pier', 56, 23).prop('extras/ex_vermic_pier', 75, 23).prop('large/lg_exedra_bench', 65.5, 23).prop('sf_iron_settee', 98, 15)
+      .prop('large/lg_garden_urn', 10, 23).prop('large/lg_garden_urn', 108.5, 15).prop('extras/ex_lamp_column', 16, 23).prop('extras/ex_lamp_column', 78, 23).prop('sf_parterre_edge', 40, 23).prop('sf_stone_pineapple', 103, 15)
       .prop('extras/ex_leaf_litter', 30, 23).prop('extras/ex_leaf_litter', 92, 23).prop('extras/ex_leaf_litter', 46, 15).prop('sx_camellia_fall', 74, 23).prop('extras/ex_damp_tide', 104, 23);
     K.ent('sign', 8, 23, { text: 'THE LIME WALK. THE TERRACES ARE UP THE STAIR ON THE HEDGE. THE ICE HOUSE IS AT THE END.' });
     K.ent('chest', 113, 15, { item: 'arms', id: r.id });   // on the ice house's mound: what the gardeners keep from the house
@@ -335,7 +341,8 @@ const ROOM = {
   dukesrow_f(r, K) {
     B(K, 'dr_terrace_flags', 'dr_ceil_porch', 'dr_grotto'); K.air(1, 2, 78, 22).solid(1, 2, 78, 5).air(56, 2, 69, 5); ladder(K, 60, 23);
     wade(r, K, 20, 24, 23); wade(r, K, 36, 40, 23);                                             // the trough, broken by the rock
-    K.wall('dr_grotto', 0, 0, 79, 24, 0.62).band('par_grotto', 1, 78, 23, { dim: 0.42 }).wall('dr_grotto', 0, 0, 79, 14, 0.62, 1);
+    K.wall('dr_grotto', 0, 0, 79, 24, 0.62).band('par_grotto', 1, 78, 23, { dim: 0.42 }).wall('dr_grotto', 0, 0, 79, 14, 0.62, 1)
+      .wall('dr_bossage', 18, 15, 25, 22, 0.5, 1).wall('dr_bossage', 34, 15, 41, 22, 0.5, 1).wall('dr_vermiculated', 58, 15, 65, 22, 0.5, 1);   // plain bays break the run of mask niches: the dolphins' over the trough, one behind the stair's foot
     K.prop('sf_tufa_fountain', 10, 23).prop('sf_tufa_fountain', 46, 23, { flip: true }).prop('sw_dolphin_spout', 22, 20).prop('sw_dolphin_spout', 38, 20, { flip: true }).prop('sw_lantern_arm', 4, 20).prop('sw_lantern_arm', 76, 20, { flip: true })
       .prop('extras/ex_damp_tide', 66, 23).prop('sf_toppled_urn', 72, 23);
     K.candles(23, 14, 30, 50, 73);
