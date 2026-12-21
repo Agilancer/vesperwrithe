@@ -9,8 +9,9 @@
 //   boots_close_*        the same pairs standing, old | new, at 8x
 //   boots_new_*          the pairs the old revision did not have, in tier order (and boots_newclose_* at 8x)
 //   boots_whole_*        a dozen pairs on the whole of him, under his own coat: the boots as part of the figure
-//   boots_motion_*       eight pairs through idle, the run, jump, fall, crouch, dash, slide and dive, and facing left
-//   boots_living_*       every pair with lit soles through its phases
+//   boots_motion_*       eight pairs (a shoe, a sandal, a winged pair, a dark pair, lit soles...) through idle, the run,
+//                        jump, fall, crouch, dash, slide and dive, and facing left
+//   boots_living_*       every pair with lit soles through its six phases, the deepest tiers first
 //   boots_sets_*         each set's boots in tier order; boots_setswhole_*: the same on the whole of him under a
 //                        STAND-IN for the set's coat and scarf (flat livery colours, only to judge the colours together)
 //   boots_list.txt       which number is which: id, tier, name, parts, set, relic, effect
@@ -66,7 +67,7 @@ export async function sheets(out, old) {
   }
   // ---- the new pairs
   if (fresh.length) {
-    pages(out, 'boots_new', fresh, { cw: 82, ch: 40, cols: 6, rows: 12, first: 0, label: false }, (img, id, x, y) => { pair(img, N, id, x, y); num(img, numOf.get(id), x + 2, y - 32); });
+    pages(out, 'boots_new', fresh, { cw: 120, ch: 44, cols: 4, rows: 10, first: 0, label: false }, (img, id, x, y) => { pair(img, N, id, x + 22, y); num(img, numOf.get(id), x + 2, y - 36); });   // (spaced, so each pair can be picked out at 1x)
     pages(out, 'boots_newclose', fresh, { cw: 30, ch: 38, cols: 8, rows: 6, scales: [4, 8], first: 0, label: false }, (img, id, x, y) => { stand(img, N, id, x + 1, y); num(img, numOf.get(id), x + 2, y - 30); });
   }
   // ---- the whole of him
@@ -76,7 +77,8 @@ export async function sheets(out, old) {
   // ---- in motion: two rows a pair
   const fr = (a, i) => { const A = N.anims[a]; return A ? A.frames[Math.min(i, A.frames.length - 1)] : null; };
   const POSES = [['idle', 0], ['run', 1], ['run', 5], ['run', 9], ['run', 13], ['jump', 1], ['apex', 0], ['fall', 1], ['crouch', 0], ['dash', 2], ['slide', 1], ['dive', 1], ['hurt', 0]].map(([a, i]) => fr(a, i)).filter(Boolean);
-  const movers = every(ids.filter((id) => tierOf(N, id) >= 3), 8), MW = 62, MH = 80, per = 7;
+  // a shoe, a sandal, a winged pair, a dark pair, lit soles, a set's last pair, the winged lit sandals and the burning greaves
+  const movers = ['boots78', 'boots12', 'boots08', 'gravetreads', 'boots108', 'boots46', 'boots114', 'boots112'].filter((id) => ids.includes(id)), MW = 62, MH = 80, per = 7;
   for (let k = 0, page = 0; k < movers.length; k += 3, page++) {
     const part = movers.slice(k, k + 3), img = new Img(per * MW, part.length * 2 * MH), strip = backdrop('hall', per * MW, MH, MH - FLOOR);
     part.forEach((id, n) => { const L = look(N, id); for (let r = 0; r < 2; r++) img.blit(strip, 0, (n * 2 + r) * MH);
@@ -86,8 +88,8 @@ export async function sheets(out, old) {
     save(img, out, `boots_motion_${page}`, [4]);
   }
   // ---- the living ones through their phases (standing: four ticks apart by a phase; at a run: two)
-  const living = ids.filter((id) => { const L = look(N, id); return L.phase; }), TICKS = [0, 8, 16, 24];
-  pages(out, 'boots_living', living, { cw: 232, ch: 38, cols: 1, rows: 6, scales: [4, 8], first: 0, label: false }, (img, id, x, y) => { TICKS.forEach((t, k) => stand(img, N, id, x + 14 + k * 28, y, t)); const L = look(N, id); put(img, legs(N.frame('run_3', { BL: L, tick: 0 })), x + 150, y); put(img, legs(N.frame(fr('run', 11), { BL: L, tick: 16 })), x + 198, y); num(img, numOf.get(id), x + 2, y - 30); });
+  const living = ids.filter((id) => { const L = look(N, id); return L.phase; }).sort((a, b) => tierOf(N, b) - tierOf(N, a) || (a < b ? -1 : 1)), TICKS = [0, 8, 16, 24, 32, 40];   // the deepest first: every pair of tiers 16 and 17 is on the first pages
+  pages(out, 'boots_living', living, { cw: 240, ch: 38, cols: 1, rows: 6, scales: [4, 8], first: 0, label: false }, (img, id, x, y) => { TICKS.forEach((t, k) => stand(img, N, id, x + 14 + k * 27, y, t)); put(img, legs(N.frame('run_3', { BL: look(N, id), tick: 16 })), x + 204, y); num(img, numOf.get(id), x + 2, y - 30); });
   // ---- the sets
   const SETS = Object.keys(N.kit.SETS), ofSet = (set) => ids.filter((id) => N.gear.ALL_BOOTS[id].set === set), most = Math.max(...SETS.map((s) => ofSet(s).length));
   { const cw = 78, ch = 40, img = new Img(most * cw, SETS.length * ch), strip = backdrop('hall', most * cw, ch, ch - FLOOR);

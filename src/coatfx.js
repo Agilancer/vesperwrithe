@@ -70,7 +70,7 @@ const BOOT_FX = {
   clover: { step: (p, x, y) => mote('leaf', x + rnd(-3, 3), y - 4, rnd(-0.15, 0.15), rnd(-0.55, -0.3), two('ARMS.jade', 4, 2), irnd(16, 26), -0.006), land: (p, x, y, k) => burst(x, y, 2 * k, 'leaf', 'ARMS.jade', 4, 2, -0.006, -0.9, -0.3, [16, 28]) },
   dew: { step: (p, x, y) => mote('drop', x + rnd(-3, 3), y - 4, rnd(-0.2, 0.2), rnd(-0.9, -0.5), two('GARRISON.frost', 5, 3), irnd(12, 18), 0.08), land: (p, x, y, k) => burst(x, y, 2 * k, 'drop', 'GARRISON.frost', 5, 3, 0.08, -1.4, -0.6, [12, 20]) },
   lamp: { step: (p, x, y) => mote('glint', x + rnd(-2, 2), y - rnd(5, 9), 0, -0.15, hexOf('ENV.glassG', 4, 6), irnd(6, 9), 0), land: (p, x, y, k) => burst(x, y, k + 1, 'diamond', 'ENV.glassG', 4, 2, -0.01, -0.6, -0.2, [12, 18]) },
-  drip: { step: (p, x, y) => mote('drop', x - p.face * 2, y - 6, -p.face * rnd(0, 0.3), rnd(-0.3, 0.1), two('ENV.verdigris+HERO.verdigris', 5, 3), irnd(10, 16), 0.1), land: (p, x, y, k) => { burst(x, y, 2 * k, 'drop', 'ENV.verdigris+HERO.verdigris', 5, 3, 0.12, -1.6, -0.6, [12, 18]); ring(x, y, k - 1, 'bar', 'ENV.verdigris+HERO.verdigris', 4, 2); } },
+  drip: { step: (p, x, y) => mote('drop', x - p.face * 2, y - 6, -p.face * rnd(0, 0.3), rnd(-0.3, 0.1), two('ARMS.teal', 5, 3), irnd(10, 16), 0.1), land: (p, x, y, k) => { burst(x, y, 2 * k, 'drop', 'ARMS.teal', 5, 3, 0.12, -1.6, -0.6, [12, 18]); ring(x, y, k - 1, 'bar', 'ARMS.teal', 4, 2); } },
   thorn: { step: (p, x, y) => mote('leaf', x + rnd(-3, 3), y - 5, -p.face * rnd(0.1, 0.4), rnd(-0.4, -0.1), two('GARRISON.hex', 4, 2), irnd(16, 26), 0.02), land: (p, x, y, k) => burst(x, y, 2 * k, 'leaf', 'GARRISON.hex', 4, 1, 0.03, -1.0, -0.3, [16, 26]) },
   frost: { step: (p, x, y) => { mote('shard', x + rnd(-3, 3), y - 5, 0, 0, hexOf('ENV.ice', 6, 7), irnd(10, 14), 0); mote('bar', x - 2, y - 2, 0, 0, hexOf('ENV.ice', 4, 7), irnd(14, 20), 0); },
     land: (p, x, y, k) => { burst(x, y, 2 * k, 'shard', 'ENV.ice', 5, 3, 0.1, -1.6, -0.5, [10, 16], false); ring(x, y, k - 1, 'bar', 'ENV.ice', 5, 3); } },
@@ -80,8 +80,8 @@ const BOOT_FX = {
 };
 // a set's best pair sheds what its livery says (a shape and a ramp: grave-light, candle flames, black feathers, forge sparks, road dust, petals, bone, stars)
 for (const [set, V] of Object.entries(SET_AIR)) { const [sh, ramp] = V.air, rise = sh === 'wisp' || sh === 'diamond' || sh === 'cross', g = rise ? -0.008 : sh === 'puff' ? 0.01 : 0.02;
-  BOOT_FX['set_' + set] = { step: (p, x, y) => mote(sh, x + rnd(-3, 3), y - 4, rnd(-0.15, 0.15) - (rise ? 0 : p.face * 0.2), rise ? rnd(-0.6, -0.3) : rnd(-0.3, 0), two(ramp, 4, 2), irnd(14, 24), g),
-    land: (p, x, y, k) => burst(x, y, 2 * k, sh, ramp, 4, 2, g, rise ? -1.0 : -0.8, -0.3, [14, 24]), leap: sh === 'feather' ? (p, x, y) => burst(x, y, 4, sh, ramp, 4, 2, 0.012, -0.3, 0.3, [24, 38]) : undefined }; }
+  BOOT_FX['set_' + set] = { step: (p, x, y) => mote(sh, x + rnd(-3, 3), y - 4, rnd(-0.15, 0.15) - (rise ? 0 : p.face * 0.2), rise ? rnd(-0.6, -0.3) : rnd(-0.3, 0), two(ramp, 5, 4), irnd(14, 24), g),
+    land: (p, x, y, k) => burst(x, y, 2 * k, sh, ramp, 5, 4, g, rise ? -1.0 : -0.8, -0.3, [14, 24]), leap: sh === 'feather' ? (p, x, y) => burst(x, y, 4, sh, ramp, 5, 4, 0.012, -0.3, 0.3, [24, 38]) : undefined }; }   // (the ramp's two lightest steps: the same whatever order a joined ramp is in)
 // The air may be kept quiet (the Outfit page): the cloth still does what it does, nothing is shed and no trail is left.
 export const quiet = () => !!(G.save && G.save.outfit && G.save.outfit.fx === 'quiet');
 // a foe in sight winding up a blow (its tell, e.tg in src/foes.js) or a rune on the floor: the tell must be the brightest

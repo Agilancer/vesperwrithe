@@ -76,7 +76,7 @@ const OLD_NAMES = ['Padded Jack', "Sexton's Mail", 'Wine Brigandine', 'Ossuary H
 // Master ramps ('GROUP.name' of assets/art.json's palette, 'A+B' joins two short ones); nothing here invents a colour.
 // The table is shared by src/coat.js (coats and boots), the scarf's painter and the icons: change it nowhere else.
 export const LIVERY = {
-  sexton: { cloth: 'GARRISON.ash', second: 'ENV.verdigris+HERO.verdigris', metal: 'HERO.iron', hide: 'ARMS.ebony', mark: 'cross', air: ['wisp', 'ENV.verdigris+HERO.verdigris'], words: ['grave-grey', 'grave-green', 'black iron'] },
+  sexton: { cloth: 'GARRISON.ash', second: 'ENV.verdigris+HERO.verdigris', metal: 'HERO.iron', hide: 'ZOMBIE.dirt', mark: 'cross', air: ['wisp', 'ENV.verdigris+HERO.verdigris'], words: ['grave-grey', 'grave-green', 'black iron'] },
   vigil: { cloth: 'FOLK.indigo', second: 'ARMS.ivory', metal: 'ENV.glassG', hide: 'FOLK.slate', mark: 'flame', air: ['diamond', 'ENV.glassG'], words: ['vigil-blue', 'wax-white', 'candle gold'] },
   rookery: { cloth: 'GARRISON.tails', second: 'ARMS.teal', metal: 'ARMS.silver', hide: 'ARMS.ebony', mark: 'feather', air: ['feather', 'GARRISON.tails'], words: ['rook-black', 'sheen-green', 'silver'] },
   founder: { cloth: 'GARRISON.apron', second: 'ARMS.ember', metal: 'GARRISON.brass', hide: 'ARMS.horn', mark: 'bell', air: ['cross', 'ENV.flame'], words: ['apron-brown', 'forge-orange', 'bell brass'] },
