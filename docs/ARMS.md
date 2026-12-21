@@ -6,7 +6,9 @@ thrown glaive, a flask that bursts); every name, shape and line of text is the g
 
 ## The weapons (`src/arms.js`)
 
-Built by a grammar, never listed by hand, in four passes over one seeded random stream per kind:
+Built by a grammar, never listed by hand, in four passes over one seeded random stream per kind (the same in every
+browser: a bag is shaken by `shake()`, Chrome's own sort written out, never by `.sort()` with a random comparator, which
+every engine calls otherwise and which stopped the game and the editor in Firefox):
 
 1. **The first forging** (`build()`): the 800 weapons of the 22 older kinds, plus the 13 legacy ones. Byte-identical
    to before: an old save keeps its arms.

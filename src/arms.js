@@ -20,6 +20,18 @@ export const ELEMENTS = [...EL8, 'poison', 'acid'];
 const rng = (seed) => { let s = seed >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const pickR = (R, a) => a[Math.floor(R() * a.length)];
+// A bag shaken by the forging's own dice, as Chrome's sort shakes it with a comparator of R() - 0.5 (the way the forgings
+// were first rolled): one run counted, then binary insertion (V8's TimSort on fewer than 64). Every browser's sort calls a
+// comparator otherwise (Firefox's and Safari's merge sorts), so a bag shaken by .sort() rolled other weapons there, or
+// none at all ("two ... would look alike": the editor and the game would not start in Firefox).
+function shake(a, R) {
+  const n = a.length, roll = () => R() - 0.5; if (n < 2) return a; if (n >= 64) throw new Error('shake: a bag of ' + n);
+  let run = 2; const down = roll() < 0;
+  for (let i = 2; i < n; i++) { const o = roll(); if (down ? o >= 0 : o < 0) break; run++; }
+  if (down) for (let i = 0, j = run - 1; i < j; i++, j--) { const t = a[i]; a[i] = a[j]; a[j] = t; }
+  for (let s = run; s < n; s++) { const v = a[s]; let lo = 0, hi = s; while (lo < hi) { const m = lo + ((hi - lo) >> 1); if (roll() < 0) hi = m; else lo = m + 1; } for (let q = s; q > lo; q--) a[q] = a[q - 1]; a[lo] = v; }
+  return a;
+}
 const cap = (s) => s.replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
 
 // ---------------------------------------------------------------- materials (the painter maps each to a ramp)
@@ -520,9 +532,9 @@ function build() {
     let elBag = [];
     for (let i = 0; i < t.n; i++) {
       const tier = Math.min(17, Math.floor((i * 18) / t.n)), id = type + String(i + 1).padStart(2, '0');
-      if (!bag.length) { bag.push(...SPECIALS[GROUP[type]]); bag.sort(() => R() - 0.5); }
+      if (!bag.length) { bag.push(...SPECIALS[GROUP[type]]); shake(bag, R); }
       const sk = bag.pop(), sp = special(sk, tier, R);
-      if ('el' in sp) { if (!elBag.length) elBag = EL8.slice().sort(() => R() - 0.5); sp.el = elBag.pop(); }
+      if ('el' in sp) { if (!elBag.length) elBag = shake(EL8.slice(), R); sp.el = elBag.pop(); }
       const parts = makeParts(type, R, sp.el, made); made.push(parts);
       let speed = Math.round((t.speed[0] + R() * (t.speed[1] - t.speed[0])) * 100) / 100;
       const reach = pickR(R, t.reach), lo = t.reach[0], hi = t.reach[t.reach.length - 1], rk = hi > lo ? 1.06 - ((reach - lo) / (hi - lo)) * 0.12 : 1;
@@ -621,7 +633,7 @@ function build2(out) {
     const named = NAMED.filter((m) => m.type === type), affBag = [];
     for (let i = 0; i < n2; i++) {
       const m = named[i] || null, id = type + String(t.n + i + 1).padStart(2, '0');
-      if (!m && !affBag.length) { affBag.push(...AFF_IDS); affBag.sort(() => R() - 0.5); }
+      if (!m && !affBag.length) { affBag.push(...AFF_IDS); shake(affBag, R); }
       const aff = m ? m.aff || null : affBag.pop(), el = aff ? AFFLICT[aff].el : null;
       const tier = m ? m.tier : Math.min(17, Math.floor(((i - named.length) * 18) / Math.max(1, n2 - named.length)));
       const sp = { ...(aff ? { aff, el } : {}) };
