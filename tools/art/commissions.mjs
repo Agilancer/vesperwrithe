@@ -138,21 +138,23 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  // Velscour's V (tools/art/heraldry.mjs, docs/HERALDRY.md). Every device a plate bore (the moon in a star, the tower,
  // the crown) is now his seal: a moulded boss of bell bronze, the V raised on a field of the district's colour.
  const blue=T[2]!=null&&(T[2]>>16&255)>(T[2]&255)*1.8;   // a blue cloth never bears gold (that is Tessariel's): his V is steel on it
- const VM=blue?I.slice(1,6):G.slice(1,6), FIELD=T.slice(0,min(T.length,5));
- function emblem(x,y,r=17){veeSeal(N,x,y,r,{R:B,field:FIELD,studs:r>=14?8:0})}
+ const VM=blue?E.marble.slice(3,8):G.slice(1,6), FIELD=T.slice(0,min(T.length,5));
+ function emblem(x,y,r=17){veeSeal(N,x,y,r,{R:B,field:FIELD,metal:VM,studs:r>=14?8:0})}
  // The hangings: his banner in the district's livery, and his black war banner, torn (stdA and stdB of the plate)
  function standard(x,tail){
    const img=new Img(96,202);
-   veeBanner(img,tail?{cx:48,top:8,w:60,len:176,livery:LIVERY.war,tail:'swallow',rag:14,seed:seed%97+3,lean:-.16,crown:true}
+   const kind=seed%3, second=kind===1&&!blue?LIVERY.gold:LIVERY.war;   // the second hanging is cut, torn and coloured by district
+   veeBanner(img,tail?{cx:48,top:8,w:[60,52,56][kind],len:[176,168,150][kind],livery:second,tail:['swallow','point','square'][kind],rag:[14,0,20][kind],seed:seed%97+3,lean:kind?.14:-.16,crown:true}
      :{cx:48,top:8,w:62,len:184,livery:livery(FIELD,VM),tail:'point',seed:seed%89+1,crown:true});
-   img.outline(tail?I[0]:FIELD[0],{only:(i,j)=>j>3});
+   img.outline(tail?second.ink:FIELD[0],{only:(i,j)=>j>3});
    N.blit(img,x-48,256)
  }
  // A statue knight of the garrison (tools/art/panels/_statue.mjs), his plinth's foot on (x, y): no two districts'
  // the same (what he is cut or cast from, his helm, crest and stance come of the district's name); s: his weapon hand
- const HELMS=['great','horned','sallet','barbute','bascinet'],CRESTS=['none','crown','plume','fan'],STANCES=['spear','halberd','sword','rest'];
+ const HELMS=['horned','horned','great','horned','horned'],CRESTS=['none','crown','plume','none'],STANCES=['spear','halberd','sword','rest'];
  function sentry(x,y,s,o={}){
-   const mats=[[C.length>=6?C:I,null],[I,null],[B,E.verdigris]],[Rm,age]=mats[seed%3];
+   const lift=C.length>=7?C.slice(C.length-6>1?2:1):I.slice(0);   // cut from the district's stone, two steps clear of its wall
+   const mats=[[lift,null],[I,null],[B,E.verdigris]],[Rm,age]=mats[seed%3];
    const st=statueKnight({H:166,R:Rm,age,helm:HELMS[(seed>>2)%5],crest:CRESTS[(seed>>5)%4],stance:STANCES[(seed>>7)%4],side:s,cape:(seed>>9)%2===0,
      plinth:{h:22,R:C.length>=6?C:I},seed:seed%251,weather:.3+(seed%5)*.12,...o});
    stand(N,st,x,y,{shadow:false});return st
