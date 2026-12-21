@@ -57,6 +57,7 @@ const ROOM = {
     K.ent('chest', 27, 11, { item: 'gold', id: r.id });
     K.candles(14, 67); K.candles(17, 42);
     K.foe('burnt', 62, 23).foe('ashrisen', 32, 23);
+    K.foe('pyrebrand', 47, 23);   // a Pyrebrand of the Oathbound walks the burnt yard between the hearth and the tenement
   },
   // The Slag Tip: under the Slag Ridge's trap, a hill of tipped slag filling the room, the ladder off its crest. The way
   // to the Bone Yards east and the Chandler's door west. Quiet: a font on the crest.

@@ -139,6 +139,7 @@ const ROOM = {
     K.prop('sc_x_onion_basket', 146, 16);
     K.ent('chest', 137, 13, { item: 'gold', id: r.id });
     K.foe('watchman', 24, 23).foe('bravo', 118, 23).foe('knifeman', 86, 16).foe('snatcher', 142, 23);
+    K.foe('censerknight', 60, 23);   // a Censer Knight of the Oathbound swings his smoke along the row
     r.scen = { type: 'snuff', title: 'THE RUSH LIGHTS', text: 'A WARD BURNS ON THE LANE\'S RUSH LIGHTS. PUT OUT EVERY ONE.', pool: ['snatcher', 'knifeman'], points: [P(18, 23), P(90, 23), P(144, 23)], max: 3, every: 110 };
   },
   // The Dovecote Tower: six lofts one over another, a hatch and a short ladder through each floor, now at one side and

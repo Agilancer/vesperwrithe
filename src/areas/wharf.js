@@ -181,6 +181,7 @@ const ROOM = {
     K.candles(20, 4); K.candles(17, 114);
     K.ent('chest', 8, 20, { item: 'gold', id: r.id }).ent('sign', 110, 17, { text: 'THE SUMP. NO WAY BACK UP TO THIS DOOR.' });
     K.foe('brineclaw', 58, 23);
+    K.foe('rimeglaive', 42, 23);   // a Rimeglaive of the Oathbound stands the quay between the hulks
     K.foe('bruiser', 26, 23);
     K.foe('ironsting', 90, 23);   // it nests in her ballast, under the low deck at the east end: the drop from the font's shelf lands short of it
   },
