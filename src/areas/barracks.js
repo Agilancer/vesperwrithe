@@ -20,6 +20,8 @@ const trap = (r, x0, kind = 'bkp_well_curb', y = r.h - 2) => { r.pl[x0 + ',' + y
 const hung = (K, x0, x1, y, kind, top = 2) => K.pole(x0 + 0.1, top, y, CHAIN).pole(x1 + 0.4, top, y, CHAIN).plat(x0, x1, y, kind);
 const lip = (K, hx) => K.plat(hx, hx + 1, 2, RUNG);
 function ladder(K, hx, from, top = 2) { K.pole(hx + 0.75, top, from, RAIL).pole(hx + 3.4, top, from, RAIL); for (let y = from - 3; y >= top + 3; y -= 3) K.plat(hx + 1, hx + 3, y, RUNG); if (top === 2) lip(K, hx + 1); }
+// a doorway on a back wall: the library's frame over a dark way in (the frame alone lets the wall show through it)
+const doorway = (K, x, y, frame = 'timber') => K.wall('bk_stone_flemish', x - 1, y - 5, x + 1, y - 1, 0.93).prop('extras/ex_door_frame_' + frame, x + 0.5, y, { dim: 0.2 });
 const back = (K, k, strip, dim, W = 40, H = 25, foot = H - 2) => K.wall(k, 0, 0, W - 1, H - 1, dim).band(strip, 1, W - 2, foot, { dim: 0.5 }).wall(k, 0, 0, W - 1, foot - 8, dim, 1);
 
 // The plan (src/phobos.js calls it in place of growing the district). Already set down: the curfew gatehouse
@@ -53,13 +55,14 @@ const ROOM = {
   // time across, the curfew is called.
   barracks_2(r, K) {
     yard(r, K, 'bk_guard_slabs'); K.air(1, 0, 158, 22);
-    K.solid(44, 20, 47, 22).solid(50, 17, 53, 18).solid(54, 14, 76, 14); ladder(K, 66, 14); trap(r, 20, 'bkp_well_curb');   // the kerb stair to the barrack gallery
+    K.up(45, 22, 9).solid(54, 14, 76, 14); ladder(K, 66, 14); trap(r, 20, 'bkp_well_curb');                                 // the barrack block's outside stair to its gallery (a flight, never blocks to hop)
     K.solid(88, 21, 92, 22).solid(110, 21, 114, 22);
     K.up(124, 22, 9).solid(133, 14, 141, 14); ladder(K, 134, 14);                                                           // the mess hall's outside stair
     night(K, 'par_sil_roofs', 'par_sil_flagstaffs');
     K.wall('bk_stone_flemish', 0, 0, 5, 24).wall('bk_stone_flemish', 154, 0, 159, 24).wall('bk_officers_chipped', 44, 0, 78, 24, 0.66).wall('bk_brick_stretcher', 122, 0, 153, 24, 0.66);
-    K.prop('extras/ex_door_frame_studded', 61, 14, { dim: 0.2 }).prop('extras/ex_door_frame_timber', 58, 23, { dim: 0.2 }).prop('extras/ex_door_frame_timber', 70, 23, { dim: 0.2 }).prop('sc_w_shutter_window', 72, 10).prop('sc_w_shutter_window', 64, 20).prop('extras/ex_gate_pier', 51.5, 23, { dy: 6 }).prop('extras/ex_timber_post', 55, 23).prop('extras/ex_timber_post', 75.5, 23)
-      .prop('extras/ex_door_frame_studded', 138, 14, { dim: 0.2 }).prop('extras/ex_door_frame_timber', 146, 23, { dim: 0.2 }).prop('sc_w_shutter_window', 128, 8).prop('sc_w_shutter_window', 148, 10).prop('extras/ex_mess_window_glow', 138, 21).prop('extras/ex_timber_post', 133.5, 23).prop('extras/ex_timber_post', 141, 23)
+    doorway(K, 60, 14, 'studded'); doorway(K, 58, 23); doorway(K, 70, 23); doorway(K, 137, 14, 'studded'); doorway(K, 146, 23);
+    K.prop('sc_w_shutter_window', 72, 10).prop('sc_w_shutter_window', 64, 20).prop('extras/ex_timber_post', 55, 23).prop('extras/ex_timber_post', 75.5, 23)
+      .prop('sc_w_shutter_window', 128, 8).prop('sc_w_shutter_window', 151, 11).prop('extras/ex_mess_window_glow', 138, 21).prop('extras/ex_timber_post', 133.5, 23).prop('extras/ex_timber_post', 141, 23)
       .prop('bgobj/bk_drill_shed', 100, 23, { dim: 0.3 }).prop('bgobj/bk_flagstaff', 84, 23, { dim: 0.15 }).prop('bgobj/bk_sentry_post', 10, 23, { dim: 0.25 }).prop('bgobj/bk_guardroom', 32, 23, { dim: 0.3 })
       .prop('sc_f_target_butt', 90, 21).prop('sc_f_target_butt', 112, 21).prop('sc_f_quintain', 101, 23).prop('sc_f_drill_post', 96, 23).prop('sc_f_drill_post', 106, 23).prop('sc_f_chalk_bucket', 82, 23).prop('sc_f_stone_trough', 118, 23).prop('sc_f_lantern_post', 40, 23).prop('sc_f_lantern_post', 150, 23).prop('sc_f_boot_bench', 14, 23)
       .prop('extras/ex_chalk_drill_line', 98, 23).prop('extras/ex_chalk_circle_cross', 104, 23).prop('extras/ex_boot_scuff_arcs', 116, 23).prop('extras/ex_gravel_drag', 36, 23);
@@ -116,7 +119,8 @@ const ROOM = {
     r.stairKeep = [[26, 2, 27, 16], [38, 2, 39, 16]];   // the stair up from the gallery keeps off the chains it hangs by
     B(K, 'bk_mess_planks', 'bk_ceil_kingpost', 'bk_brick_stretcher'); K.air(1, 2, 78, 22).solid(10, 21, 24, 22).solid(40, 20, 48, 22); hung(K, 26, 38, 17, 'bkp_chain_gallery'); ladder(K, 30, 17); trap(r, 54);
     back(K, 'bk_mess_dado', 'par_mess_front', undefined, 80);
-    K.prop('sc_f_mess_bench', 12, 23, { dim: 0.2 }).prop('sc_f_mess_bench', 22, 23, { dim: 0.2 }).prop('sc_w_timetable', 6, 17).prop('sc_f_barrel_pair', 72, 23).prop('sc_f_sack_stack', 66, 23).prop('sc_f_ration_crate', 46, 20).hang('sc_c_loaf_net', 50, 2).hang('sc_c_tin_lantern', 14, 2).hang('sc_c_tin_lantern', 66, 2).prop('sc_x_mug_dice', 13, 21).prop('sc_f_stool', 62, 23);
+    K.prop('sc_f_mess_bench', 12, 23, { dim: 0.2 }).prop('sc_f_mess_bench', 22, 23, { dim: 0.2 }).prop('sc_w_timetable', 6, 17).prop('sc_f_barrel_pair', 75.5, 23).prop('sc_f_sack_stack', 51, 23).prop('sc_f_ration_crate', 46, 20).hang('sc_c_loaf_net', 50, 2).hang('sc_c_tin_lantern', 14, 2).hang('sc_c_tin_lantern', 66, 2).prop('sc_x_mug_dice', 13, 21).prop('sc_f_stool', 60, 23)
+      .prop('sc_f_mess_table', 63.5, 23, { dim: 0.2 }).prop('sc_f_mess_table', 68, 23, { dim: 0.2 });   // the long table runs on down the east half
     K.candles(23, 3, 76); K.candles(21, 12, 22);
     K.foe('standardbearer', 17, 21);
     K.foe('twinregent', 63, 23);
@@ -133,7 +137,7 @@ const ROOM = {
     K.wall('bk_stone_flemish', 0, 0, 5, 24).wall('bk_stone_flemish', 154, 0, 159, 24).wall('bk_stone_flemish', 52, 0, 72, 10, 0.7);
     K.prop('bgobj/bk_water_tower', 26, 23, { dim: 0.3 }).prop('extras/ex_door_frame_studded', 58, 11, { dim: 0.2 }).prop('sc_w_barred_slit', 68, 6).prop('bgobj/bk_sentry_post', 126, 23, { dim: 0.25 }).prop('large/lg_flagstaff', 148, 17, { dim: 0.1 })
       .prop('sc_f_cresset', 20, 23).prop('sc_f_cresset', 52, 11).prop('sc_f_cresset', 122, 23).prop('sc_f_sack_stack', 92, 23).prop('sc_f_water_cask', 142, 17).prop('sc_x_picket', 30, 23).prop('extras/ex_bird_lime', 74, 11).prop('sc_f_lantern_post', 152, 17).prop('sc_f_tool_post', 106.5, 23);
-    K.ent('chest', 154, 17, { item: 'arms', id: r.id });
+    K.ent('chest', 154, 17, { item: 'arms', id: r.id }).ent('chest', 102, 17, { item: 'gold', id: r.id + ':scaffold' });   // the masons' scaffold pays for its climb
     K.foe('sergeant', 28, 23).foe('redbow', 150, 17).foe('redspear', 128, 23);
     K.foe('vowblade', 72, 11);   // a sworn blade keeps the bastion's crown, east of the bell tower's door
     r.scen = { type: 'vigil', title: 'HOLD THE WALL', text: 'THE WATCH COMES UP EVERY STAIR. HOLD THE WALL UNTIL THE BELL.', time: 1500, pool: ['redspear', 'redsword', 'redshield'], points: [P(22, 23), P(70, 11), P(124, 23), P(150, 17)], max: 3, every: 90 };
