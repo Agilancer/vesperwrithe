@@ -5,12 +5,23 @@ import {PHOBOS, INK, FOES_BEASTS} from '../../palette.mjs';
 import {joint, sculpt, blade, guard, pommel, grip, haft, drape, chain, hole, smear} from '../../bosses/_forge.mjs';
 const {steel:S,black:B,burnish:U,brass:G,oath:O,plume:P,teal:T}=FG;
 const V=FOES_BEASTS.violet, R=[...PHOBOS.blood,ENV.flame[4]], I=ENV.ice, A=[...T,HERO.coat[5],S[6]], W=[...FG.porcelain,S[6]];
-const F=ENV.flame, VOWSM=[R[3],F[2],F[3],F[4]];
+const F=ENV.flame;
 // The shared ellipse primitive skips transparent ink. Actually cut through the layer.
 export function ring(l,j,x,r,m){
   pommel(l,j,x,r,m);
   const [u,v]=j.at(x);hole(l,u,v,r-Math.min(3.6,r*.41),r-Math.min(3.6,r*.41));
 }
+// The knights repainted to Caldris's standard (the Red Vow is the reference: a clean sight that flares on the tell, one
+// haute-piece instead of a fan of spikes, a cloak a step under the skirt with a whole hem, a hard-banded crescent for a
+// blow); the rest keep their first painting until their turn
+export const DONE=new Set([0,1,2,3]);
+// the light each repainted kind's blows leave (four tones, dim to white-hot)
+const FO=PHOBOS.forest;
+const TRAIL={0:[R[3],F[2],F[3],F[4]],1:[FO[3],FO[4],FO[5],GD[5]],2:HERO.smear,3:[GD[2],F[2],GD[4],GD[5]],6:[...I.slice(-4)],10:[R[3],F[2],F[3],F[4]],7:[R[3],F[2],F[3],F[4]]};
+// a visor's breaths: no checker of single holes under the sight, the plate shut and plain
+const shut=(rows)=>{const at=rows.findIndex(r=>/[eE]/.test(r));return rows.map((r,y)=>y>at?r.replace(/(\d|[gG])k(?=\d|[gG])/g,'$1$1'):r)};
+// a repainted kind's own metal where its first one read wrong (sable is near black, bronze is warm and dark)
+const MET={2:[B[0],B[0],B[1],B[2],B[3],B[5],B[6]],3:ENV.bronze};
 export const metals=[R,A,B,U,I,B,I,W,G,A,B,U,W,V,B];
 export const robes=[FG.wine,FG.moss,FG.nightblue,P,FG.rose,V,FG.nightblue,FG.wine,T,U,P,T,FG.nightblue,FG.rose,V];
 // weapon length, mass, shoulder, guard angle, cape length, crest, trim, hand spacing
@@ -155,7 +166,7 @@ function forge(i,L,J,l,D,C,p){
   }
   if(p.lit)pommel(L,J,l-6,2.6,F,{gem:W});
 }
-function heraldry(L,J,style,M,D,C,swing){
+function heraldry(L,J,style,M,D,C,swing,nu){
   const art=(a,m=D)=>plate(L,J,a,m,{bevel:1.5});
   const line=(a,width,ramp)=>ribbon(L,J.pts(a),width,(s)=>ramp[s<-.45?ramp.length-2:s>.45?1:2],{flat:true});
   if(style==='wings'||style==='quill'||style==='veil'||style==='brush'){
@@ -196,8 +207,8 @@ function heraldry(L,J,style,M,D,C,swing){
   }
 }
 export function suit(k){
- const i=k.index,[length,wide,pad,angle,cloak,crest,D,both]=cuts[i],M=metals[i],C=robes[i];
- const [cap,face]=profiles[i],rows=i?[...domes[cap],...visors[face]]:VOW,K=(k.h-(i?rows.length:16)-2)/46.5;
+ const i=k.index,nu=DONE.has(i),[length,wide,pad,angle,cloak,crest,D,both]=cuts[i],M=nu&&MET[i]||metals[i],C=robes[i];
+ const [cap,face]=profiles[i],rows=i?(nu?shut:(r)=>r)([...domes[cap],...visors[face]]):VOW,K=(k.h-(i?rows.length:16)-2)/46.5;
  const H=Math.round(K*29.5+1), twin=!both;
  const stand={hip:[0,H],lean:3+i%4,tw:0,curl:0,ht:0,hy:0,w:angle,
   fn:[10,0,0],ff:[-9,0,0],anT:[12,H+10+(i%3)*3],wind:0,
@@ -206,30 +217,32 @@ export function suit(k){
    rim:5,helm:{at:[i?7:9,rows.length-1],g:rows,pal:{g:D[2],G:D[4],k:INK,...(i?{}:{c:F[2],e:F[3],E:F[4]})}},
    wlen:length,frame:[344,236,158,213],stand,
    weapon(L,h,u,p){forge(i,L,joint(h,Math.atan2(u[0],u[1])*180/Math.PI,0),length,D,C,p)},
-   crest(L,{head,p}){i?heraldry(L,joint([head.x+7,head.y+1],90),crest,M,D,C,p.wind):vowCrest(L,joint([head.x+11,head.y+1],90),D,p.wind)},
-   ...(i?{}:{glow(L,{T,p,head,F:fr}){
+   crest(L,{head,p}){i?heraldry(L,joint([head.x+7,head.y+1],90),crest,M,D,C,p.wind,nu):vowCrest(L,joint([head.x+11,head.y+1],90),D,p.wind)},
+   ...(!nu?{}:{glow(L,{T,p,head,F:fr}){
+     const TR=TRAIL[i]||PHOBOS.smear,eyeY=rows.findIndex(r=>r.includes('E')),eyeX=rows[eyeY].search(/[eE]/);
      // the blow's crescent in the foes' warm light, hard-banded like Straker's own; the sight flaring on the tell
      if(p.vow){
-       const z=p.vow,c=T(z.c),d=Math.sign(z.a1-z.a0),w=13,r=z.r1-w*.55,a1=z.a1-d*.05,a0=a1-d*Math.max(1.15,Math.abs(z.a1-z.a0));
-       smear(L,Array.from({length:17},(_,n)=>{const a=a0+(a1-a0)*n/16;return [c[0]+Math.cos(a)*r,z.sy?fr.oy-4-(1-Math.sin(a))*r*z.sy:c[1]+Math.sin(a)*r]}),w,VOWSM,{side:-d});
+       const z=p.vow,c=T(z.c),d=Math.sign(z.a1-z.a0),w=i?10:13,r=z.r1-w*.55,a1=z.a1-d*.05,a0=a1-d*Math.max(1.15,Math.abs(z.a1-z.a0));
+       smear(L,Array.from({length:17},(_,n)=>{const a=a0+(a1-a0)*n/16;return [c[0]+Math.cos(a)*r,z.sy?fr.oy-4-(1-Math.sin(a))*r*z.sy:c[1]+Math.sin(a)*r]}),w,TR,{side:-d});
      }
      if(p.vowStreak){
        const {at,u}=p.vowStreak,q=T(at),n=[-u[1],u[0]];
        for(const [off,a,b,c] of [[0,3,34,3],[-2,7,27,2],[2,9,24,2],[-4,13,21,1],[4,15,19,1]])
-         for(let t=a;t<b;t+=.5)L.px(Math.floor(q[0]-u[0]*t+n[0]*off),Math.floor(q[1]-u[1]*t+n[1]*off),VOWSM[c]);
+         for(let t=a;t<b;t+=.5)L.px(Math.floor(q[0]-u[0]*t+n[0]*off),Math.floor(q[1]-u[1]*t+n[1]*off),TR[c]);
      }
      if(p.blaze&&head){
-       const x=head.x+16,y=head.y+8;
-       L.rect(x-3,y,7,2,F[3]);L.rect(x-1,y-1,4,4,F[4]);L.rect(x,y,2,2,F[5]);L.rect(x+3,y-2,2,2,F[3]);
+       const x=head.x+eyeX,y=head.y+eyeY,E=i?[O[2],O[3],O[4]]:[F[3],F[4],F[5]];
+       L.rect(x-3,y,7,2,E[0]);L.rect(x-1,y-1,4,4,E[1]);L.rect(x,y,2,2,E[2]);L.rect(x+3,y-2,2,2,E[0]);
      }
      if(!p.air)for(let y=fr.oy;y<fr.h;y++)for(let x=0;x<fr.w;x++)L.px(x,y,0);
    }}),
    back(L,{T,g,p}){
      const a=T(g.at(14*K,-4)),s=p.wind||0,t=Math.min(cloak,Math.max(6,-g.neck[1]-6)),J=joint(a,90);
      const trail=clamp(s*1.4+Math.abs(p.lean)*.4,-7,20);
-     drape(L,J.pts([[-6,0],[-4,-1],[0,-2],[4,0]]),
+     // a cloak too short to sweep is cut, not left as a strip behind the shoulder
+     if(!nu||cloak>=30)drape(L,J.pts([[-6,0],[-4,-1],[0,-2],[4,0]]),
        J.pts([[-cloak*.62-trail,t*.83-s*.4],[-cloak*.52-trail,t-2],[-16-trail*.7,t-6+i%5],[-6-trail*.4,t-10]]),
-       C,{folds:i%2?3:4,trim:i%3===0?D:null,phase:s*.04,...(i?{}:{depth:.4,base:.25,folds:3,lean:.4})});
+       C,{folds:i%2?3:4,trim:i%3===0?D:null,phase:s*.04,...(nu?{depth:.4,base:.25,folds:3,lean:.4,trim:D}:{})});
      if(i===2||i===5||i===14){
        const pole=J.sub(-10,9,111);
        haft(L,pole,-15,39,1.6,U,{bands:[32,37],bandR:D});
@@ -245,24 +258,24 @@ export function suit(k){
    over(L,{T,g,p}){
      const J=joint(T(g.mdl),90-p.lean);
      for(let a=0;a<3;a++)plate(L,J,[[0,a*3-3],[11,a*3-7],[9,a*3-3],[4,a*3]],a===0?D:M);
-     if(i)chain(L,T(g.shN),T(g.at(13*K,8)),D,{sag:6});
+     if(!nu)chain(L,T(g.shN),T(g.at(13*K,8)),D,{sag:6});
    },
    front(L,{T,g,p}){
      const J=joint(T(g.shN),90-p.lean*.6),big=wide*pad;
      // Layered near shoulder, a different silhouette above each arm harness.
      const large=[0,3,7,10,14].includes(i);
-     if(large||i===5||i===12){
+     if((large||i===5||i===12)&&!(nu&&i)){
        for(let n=2;n>=0;n--){
          const q=J.sub(-1-n,n*3,4*n),r=4*big;
          plate(L,q,[[-r-3,2],[-r,-5],[-3,-8],[4,-6],[r,0],[2,3],[-r,6]],M);
-         if(i||!n)plate(L,q,[[-r-3,2],[-r,4],[r,0],[0,4],[-r,6]],n===1?S:D);
+         if(!nu||!n)plate(L,q,[[-r-3,2],[-r,4],[r,0],[0,4],[-r,6]],n===1?S:D);
        }
      }
-     if(!i){
+     if(nu&&pad>=1&&[0,1,3,6,9,10,14].includes(i)){
        // a haute-piece: the upright guard of the neck, gilt along its lip
        plate(L,J,[[-10,-3],[-12,-11],[-8,-15],[-4,-10],[-2,-4]],M);
        plate(L,J,[[-12,-11],[-8,-15],[-5,-11],[-7,-10],[-9,-12],[-11,-9]],D,{bevel:1.2});
-     }else if([1,3,6,9,10,14].includes(i)){
+     }else if(!nu&&[1,3,6,9,10,14].includes(i)){
        for(let n=0;n<(i===3?1:3);n++){
          const q=J.sub(-5-n*2,-6+n*4);
          plate(L,q,[[-3,3],[-(i===0?16:11)+n,-13+n*4],[2,-2],[4,2]],n%2?M:D);
@@ -277,8 +290,8 @@ export function suit(k){
      if(i===0||i===12||i===2){
        plate(L,J,[[-7,-4],[-2,-7],[4,-5],[5,1],[0,9],[-5,5]],D);
        plate(L,J,[[-5,-3],[-1,-5],[3,-4],[3,1],[0,6],[-4,3]],M);
-       if(i)blade(L,J.sub(-1,-4,-90),0,9,1.7,D);
-     }else pommel(L,J,-3,3.6,D,{gem:i%2?O:F});
+       if(!nu)blade(L,J.sub(-1,-4,-90),0,9,1.7,D);
+     }else if(!nu)pommel(L,J,-3,3.6,D,{gem:i%2?O:F});
      const knee=joint(T(g.legN.knee),90);
      plate(L,knee,[[-4,-4],[3,-5],[8,0],[0,6],[-4,3]],M);
      const shin=joint(T(g.legN.knee),Math.atan2(g.legN.ankle[0]-g.legN.knee[0],g.legN.ankle[1]-g.legN.knee[1])*180/Math.PI);
