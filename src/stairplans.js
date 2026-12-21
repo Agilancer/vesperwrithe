@@ -344,7 +344,7 @@ export const STAIR_PLANS = {
     ["sjcwtm",6,"60,22,8,1,68,4,3,;70,14,12,-1,58,0,,",3,"fallback: 60,21/8 (2 flights, 28 of 28 tried, none walks)"],
     ["xvlnoe",5,"19,22,3,1,22,4,3,;24,19,9,-1,15,4,3,;13,10,8,1,21,0,,",0,"fallback: 19,21/3 (3 flights, 28 of 28 tried, none walks)"]],
   "undercroft_s": [
-    ["n5yhld",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["1aajlm5",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_z": [
     ["19uukcf",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
   "wharf_2": [
