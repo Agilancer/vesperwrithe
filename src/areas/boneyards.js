@@ -79,7 +79,7 @@ const ROOM = {
   boneyards_3(r, K) {
     B(K, 'by_ledger_floor', 'by_ceil_lych_slates', 'by_flint_galleted'); K.air(1, 2, 38, 22).solid(1, 2, 38, 5); trap(r, 28);
     back(K, 'by_flushwork_panels', 'par_lychgate_wall');
-    K.prop('large/lg_watch_box', 12, 23, { dim: 0.15 }).prop('sw_fee_board', 20, 12).prop('sw_register_box', 11, 12).prop('sw_watch_lantern', 34, 14).prop('sf_mourning_bench', 22, 23).prop('extras/ex_lettered_lintel', 36, 17);
+    K.prop('large/lg_watch_box', 12, 23, { dim: 0.15 }).prop('sw_fee_board', 20, 12).prop('sw_register_box', 11, 12).prop('sw_watch_lantern', 34, 14).prop('sf_mourning_bench', 22, 23);
     K.candles(23, 17, 36);
     K.ent('sign', 24, 23, { text: 'THE CHARNEL GATE. THE SUNKEN WAY GOES DOWN TO THE ASHWARDENS\' POSTERN.' });
   },
@@ -171,7 +171,7 @@ const ROOM = {
     K.down(6, 36, 12).solid(1, 36, 5, 36).up(3, 35, 13).solid(16, 23, 38, 23); ladder(K, 28, 23);   // the lodge's flap down to the Range's door: two flights turning on a landing against the west wall, the upper from its far end
     K.solid(1, 48, 21, 48).down(22, 48, 13).solid(34, 61, 38, 72).solid(28, 64, 33, 72).solid(22, 67, 27, 72).up(16, 72, 6, 72); trap(r, 8);   // one flight more, and the cut tiers of the retaining wall down to the postern yard
     K.wall('by_flint_galleted', 0, 0, 39, 74, 0.68);
-    K.prop('sw_watch_lantern', 34, 15).prop('extras/ex_flint_pier', 5, 48, { dy: 0 }).prop('extras/ex_flint_pier', 3, 43, { dy: 0 }).prop('sf_grave_lantern', 16, 48).prop('sf_dig_tools', 13, 73).prop('sf_iron_cross', 30, 64).prop('sf_flint_cairn', 32, 23)
+    K.prop('sw_watch_lantern', 34, 15).prop('extras/ex_flint_pier', 3.5, 48, { dy: 0 }).prop('extras/ex_flint_pier', 3.5, 43.5, { dy: 0 }).prop('sf_grave_lantern', 16, 48).prop('sf_dig_tools', 13, 73).prop('sf_iron_cross', 30, 64).prop('sf_flint_cairn', 32, 23)
       .prop('extras/ex_flint_moss', 4, 60).prop('extras/ex_damp_stain', 34, 40).prop('sx_flint_rubble', 12, 73)
       // the lane's own things: the Watch's crooks at each turn of the way, lime and moss down the retaining wall, brambles in its feet, the hearse ring by the postern
       .prop('extras/ex_crook_lantern', 9, 31).prop('extras/ex_crook_lantern', 30, 56).prop('sw_hearse_ring', 6, 69).prop('sw_bramble', 36, 20).prop('sw_bramble', 10, 45, { flip: true }).prop('sw_bramble', 8, 70)
@@ -223,7 +223,7 @@ const ROOM = {
     K.up(4, 47, 11).plat(15, 24, 37, BOARD).pole(22.4, 37, 48, RAIL);   // from the terrace door's floor to their half-landing, where the upper flight turns back
     K.wall('by_flint_coursed', 0, 0, 39, 74, 0.68);
     K.hang('sc_bell_beam', 26, 8).prop('sw_hand_bell', 20, 30).prop('sw_lancet', 34, 16).prop('sw_lancet', 12, 12).prop('sw_lancet', 30, 42).prop('sw_tool_rack', 14, 65).prop('sf_coffin_bell', 30, 73).prop('sf_dig_tools', 16, 73)
-      .prop('extras/ex_flint_pier', 20, 73, { dy: 0 }).prop('extras/ex_flint_pier', 20, 66, { dy: 0 }).prop('extras/ex_flint_pier', 20, 59, { dy: 0 }).prop('extras/ex_flint_pier', 20, 56, { dy: 0 }).prop('extras/ex_flint_pier', 35, 73).prop('extras/ex_flint_pier', 36.5, 68)
+      .prop('extras/ex_flint_pier', 20, 73, { dy: 0 }).prop('extras/ex_flint_pier', 20, 66, { dy: 0 }).prop('extras/ex_flint_pier', 20, 59, { dy: 0 }).prop('extras/ex_flint_pier', 20, 56, { dy: 0 }).prop('extras/ex_flint_pier', 36, 73, { dy: 0 }).prop('extras/ex_flint_pier', 36, 68.5, { dy: 0 })
       .prop('sw_watch_lantern', 30, 36).prop('extras/ex_crook_lantern', 36, 56).prop('extras/ex_damp_stain', 28, 30).prop('extras/ex_flint_moss', 4, 70);
     K.candles(73, 28); K.candles(23, 22, 36); K.candles(48, 16);
     K.ent('chest', 3, 23, { item: 'gold', id: r.id });   // at the west end of the ringers' floor, past its keepers
