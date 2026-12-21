@@ -232,8 +232,11 @@ export function shieldShape(cx, top, w, h, kind = 'heater') {
 export function shield(img, cx, top, o = {}) {
   const w = o.w ?? 33, h = o.h ?? Math.round(w * (o.kind === 'kite' ? 1.6 : 1.25)), L = liv(o.livery), mono = o.mono, F = mono || L.field, M = mono || L.metal, RIM = o.rim || mono || ENV.iron;
   const m = sculpt(img, shieldShape(cx, top, w, h, o.kind), F, { bevel: Math.max(2, Math.round(w / 8)), base: mono ? (o.base ?? 0.4) : 0.46, contrast: mono ? 0.42 : 0.34, dome: 0.28, spec: !!mono });
-  trim(img, m, RIM, { w: w >= 24 ? 2 : 1, inset: w >= 24 ? 1 : 0, base: mono ? 0.66 : 0.6 });
-  const rimW = w >= 24 ? 4 : 2, size = o.size ?? veeFit(w - rimW * 2 - 2, h * (o.kind === 'kite' ? 0.5 : 0.62), o), g = veeGrid(size, o);
+  const rimW = w >= 24 ? 4 : 2;
+  // a painted shield wears an iron rim; one of a single stuff (a statue's) a raised border round a field sunk a step
+  if (!mono) trim(img, m, RIM, { w: w >= 24 ? 2 : 1, inset: w >= 24 ? 1 : 0, base: 0.6 });
+  else if (w >= 16) sculpt(img, shieldShape(cx, top + rimW - 1, w - rimW * 2 + 2, h - Math.round(rimW * 2.4), o.kind), F, { bevel: 2, base: (o.base ?? 0.4) - 0.08, contrast: -0.3, dome: 0.3 });
+  const size = o.size ?? veeFit(w - rimW * 2 - 2, h * (o.kind === 'kite' ? 0.5 : 0.62), o), g = veeGrid(size, o);
   inlay(img, m, (t) => { if (mono) relief(t, cx, top + rimW + 1, size, M, Math.round((o.base ?? 0.4) * (M.length - 1)) + 1, { raised: true, crown: o.crown }); else vee(t, cx, top + rimW + 1, size, M, { crown: o.crown, shadow: size >= 11 ? F[0] : undefined }); });
   if (o.studs !== false && w >= 20) rivets(img, [[cx - w / 2 + 3, top + 3], [cx + w / 2 - 5, top + 3], [cx - 1, top + h - 7]], RIM, m);
   return Object.assign(m, { vee: { size, y: top + rimW + 1, h: g.h } });
