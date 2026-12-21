@@ -14,18 +14,18 @@
 import { loadArt, ART, draw, need, canvasOf, atlasMeta } from '../src/assets.js';
 import { G, clamp } from '../src/state.js';
 import { ROOMS, TILE, T } from '../src/rooms.js';
-import { AREA } from '../src/castle.js';
+import { AREA, GATES } from '../src/castle.js';
 import '../src/town.js';
 import '../src/phobos.js';
 import '../src/woods.js';
-import { composeRoom, drawSky, decoList } from '../src/world.js';
+import { composeRoom, drawSky, decoList, themeMeta } from '../src/world.js';
 import { kitReady, kitPic, sref } from '../src/areakit.js';
 import { prepared } from '../src/landmarks.js';
 import { KINDS, FAMILIES } from '../src/foes/index.js';
 import { zoneSlots } from '../src/enemies.js';   // before foes.js, as the game loads them (they import each other)
 import { atlasOf } from '../src/foes.js';
 import { WEAPONS } from '../src/arms.js';
-import { EDITS, EDIT_KEYS, LIVE_KEY, LOOK_KEYS, applyEdits, printOf, setTiles, setLook, runsOf } from '../src/roomedits.js';
+import { EDITS, EDIT_KEYS, LIVE_KEY, LOOK_KEYS, applyEdits, printOf, setTiles, setLook, runsOf, sync, runKey } from '../src/roomedits.js';
 import { FORMAT, VERSION, EDITS_PATH, BAKED_KEYS, areasOf, checkRooms, readEdits, mergeEdits, writeEdits } from './io.js';
 
 const STORE = 'vesperwrithe-roomedit-v1', GH_STORE = 'vesperwrithe-roomedit-gh', CLIP = 'vesperwrithe-roomedit-clip';
@@ -37,7 +37,10 @@ const PROP_GROUPS = (g) => !['surfaces', 'parallax', 'plats'].includes(g);
 const ZOMBIES = ['walker', 'mourner', 'guard'];
 const POLE = ['#30222a', '#8a6a4a', '#5c423e', '#30222a'];   // a scaffold standard's colours (src/areakit.js)
 const SCENERY = ['feats', 'deco', 'over', 'poles'];
-const MOVABLE = ['props', 'spawns', 'ghosts', 'ents', ...SCENERY];
+// the ways through a room and what stands in them (src/enemies.js spawnRoom): barriers, grapple rings, a floor that gives way,
+// a cracked floor the dive breaks, water and lava. Barriers, cracks and liquids are boxes of whole tiles (x0, y0, x1, y1).
+const GATE_LISTS = ['bars', 'rings', 'bridges', 'cracks', 'liquids'], BOXED = ['bars', 'cracks', 'liquids'], ONE = ['bridges', 'cracks'];
+const MOVABLE = ['props', 'spawns', 'ghosts', 'ents', ...SCENERY, ...GATE_LISTS];
 const LAYERS = { props: ['back', 'mid', 'front'], feats: ['back', 'over', 'front'], deco: ['back', 'front'] };
 
 // ---------------------------------------------------------------- the work: edited rooms, by id
@@ -137,7 +140,7 @@ function openRoom(id) {
   if (r.gen) { need('deco_' + r.theme); need('tiles_' + r.theme); for (const a of r.atl || []) need(a); }
   for (const a of new Set([r.theme, ...(r.props || []).map((p) => split(p.ref, r.theme)[0]), ...refAreas(r)])) lib(a).wait.then(() => { if (S.room === r) { recompose(); checkRoom(); lists(); } });
   $('sRoom').value = id; history.replaceState(null, '', location.pathname + location.search + '#room=' + id);   // (the whole path: a bare '#…' would resolve against <base>, the game's root)
-  fillAreas(true); fillScenery(); fillFoes(); fillThings(); setMode(S.mode, true); recompose(); checkRoom(); lists(); roomInfo();
+  fillAreas(true); fillScenery(); fillFoes(); fillThings(); fillGates($('ways')); setMode(S.mode, true); recompose(); checkRoom(); lists(); roomInfo();
   status(`${id}: ${r.w} × ${r.h} tiles, ${!r.gen ? 'painted whole (its foes, things and collision can be edited)' : r.kit ? 'designed by hand' : 'grown from the plan'}`);
 }
 // the room's pictures, painted again from its lists (leaving out what is being dragged, which is drawn on its own)
@@ -147,7 +150,7 @@ function recompose() {
   if (!r.gen) { const B = ART.rooms[r.id]; art = { img: B ? B.img : {}, baked: true }; artWait = false; S.dirty = true; return; }
   const hide = S.drag && S.drag.moved ? new Set(S.sel.map((s) => s.o)) : null, kept = {};
   if (hide) for (const k of ['props', ...SCENERY]) if (r[k] && r[k].some((o) => hide.has(o))) { kept[k] = r[k]; r[k] = r[k].filter((o) => !hide.has(o)); }
-  try { art = composeRoom(r); } catch (e) { console.error(e); status('the room could not be painted: ' + e.message); art = art || { img: {} }; }
+  try { sync(r); art = composeRoom(r); } catch (e) { console.error(e); status('the room could not be painted: ' + e.message); art = art || { img: {} }; }
   finally { Object.assign(r, kept); }
   artWait = !!(art.kitWait || art.decoWait || art.plateWait); G.art = art; S.dirty = true;
 }
@@ -218,11 +221,13 @@ function entBox(e) {
 }
 function bandBox(b) { const im = kitPic(sref('parallax', b.k), S.room.theme, 0), h = im ? im.height : 64; return [b.x0 * TILE, b.y * TILE - h, (b.x1 - b.x0 + 1) * TILE, h]; }
 const wallBox = (w) => [w.x0 * TILE, w.y0 * TILE, (w.x1 - w.x0 + 1) * TILE, (w.y1 - w.y0 + 1) * TILE];
+const ringBox = (q) => frameBox('gates', { k: 'ring', x: q.x, y: q.y });
 function boxOf(s) {
   const o = s.o; switch (s.list) {
     case 'props': return propBox(o); case 'spawns': case 'ghosts': return foeBox(o); case 'ents': return entBox(o);
     case 'feats': return featBox(o); case 'deco': return frameBox(decoOf(), o); case 'over': return frameBox(tilesOf(), o); case 'poles': return poleBox(o);
     case 'bands': return bandBox(o); case 'walls': return wallBox(o); case 'zones': return [o.x0, o.y - 24, Math.max(16, o.x1 - o.x0), 24];
+    case 'bars': case 'cracks': case 'liquids': return wallBox(o); case 'bridges': return [o.x0, o.y, o.x1 - o.x0, TILE]; case 'rings': return ringBox(o);
     default: return null;
   }
 }
@@ -243,12 +248,14 @@ function items() {
   const D = decoView().map((o) => ({ list: 'deco', o })), dl = (n) => D.filter((s) => decoLayer(s.o) === n).reverse();
   if (tk.pieces) out.push(...pl('front'));
   if (tk.scenery) out.push(...dl('front'), ...fl('front'));
-  if (tk.things) out.push(...(r.ents || []).map((o) => ({ list: 'ents', o })).reverse());
+  const G_ = (l) => (gen ? (r[l] || []).map((o) => ({ list: l, o })).reverse() : []);
+  if (tk.things) out.push(...G_('rings'), ...G_('bars'), ...G_('bridges'), ...(r.ents || []).map((o) => ({ list: 'ents', o })).reverse());
   if (tk.foes) out.push(...(r.spawns || []).map((o) => ({ list: 'spawns', o })).reverse(), ...ghosts().map((o) => ({ list: 'ghosts', o })).reverse());
   if (tk.pieces) out.push(...pl('mid'));
   if (tk.scenery && gen) out.push(...fl('over'), ...(r.over || []).map((o) => ({ list: 'over', o })).reverse());
   if (tk.pieces) out.push(...pl('back'));
   if (tk.scenery && gen) out.push(...dl('back'), ...(r.poles || []).map((o) => ({ list: 'poles', o })).reverse(), ...fl('back'));
+  if (tk.things) out.push(...G_('cracks'), ...G_('liquids'));   // (last: a pool or a crack is large, and what stands in it comes first)
   return out;
 }
 const inBox = (b, x, y) => !!b && x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3];
@@ -311,7 +318,9 @@ function frame() {
   lay('back'); lay('tiles');
   const dragged = S.drag && S.drag.moved ? S.sel.filter((s) => s.list === 'props' || SCENERY.includes(s.list)) : [], front = (s) => layerOfS(s) === 'front';
   for (const s of dragged) if (!front(s)) drawItem(s);
+  if (r.gen) { for (const q of r.liquids || []) drawLiquid(q); for (const q of r.cracks || []) drawCrack(q); }
   for (const e of r.ents || []) drawEnt(e);
+  if (r.gen) { for (const q of r.bridges || []) drawBridge(q); for (const b of r.bars || []) drawBar(b); for (const q of r.rings || []) drawRing(q); }
   for (const s of r.spawns || []) drawFoe(s);
   for (const s of ghosts()) drawFoe(s, true);
   if ($('cFront').checked) lay('front');
@@ -329,9 +338,9 @@ function drawObjOver(r, z) {
   if ($('cOutline').checked) for (const s of items()) { const b = boxOf(s); ctx.strokeStyle = s.list === 'props' ? { back: 'rgba(120,160,255,.5)', mid: 'rgba(120,255,200,.5)', front: 'rgba(255,200,120,.6)' }[layerOf(s.o)] : SCENERY.includes(s.list) ? 'rgba(160,220,255,.45)' : s.list === 'spawns' || s.list === 'ghosts' || s.o.type === 'foe' ? 'rgba(255,90,90,.7)' : 'rgba(255,230,120,.7)'; dashed(s.list === 'ghosts' || SCENERY.includes(s.list)); ctx.strokeRect(b[0], b[1], b[2], b[3]); }
   dashed(false);
   if (S.hover && !S.sel.some((s) => s.o === S.hover.o)) { const b = boxOf(S.hover); if (b) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.strokeRect(b[0], b[1], b[2], b[3]); } }
-  for (const s of S.sel) { if (s.list === 'zones') continue; const b = boxOf(s); if (!b) continue; ctx.strokeStyle = '#e0a0ff'; ctx.lineWidth = 2 / z; ctx.strokeRect(b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2); ctx.lineWidth = 1 / z; if (!movable(s)) continue; const ay = s.o.y ?? s.o.y1; ctx.fillStyle = '#e0a0ff'; ctx.fillRect(s.o.x - 2, ay - 0.5, 4, 1); ctx.fillRect(s.o.x - 0.5, ay - 2, 1, 4); }
+  for (const s of S.sel) { if (s.list === 'zones') continue; const b = boxOf(s); if (!b) continue; ctx.strokeStyle = '#e0a0ff'; ctx.lineWidth = 2 / z; ctx.strokeRect(b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2); ctx.lineWidth = 1 / z; if (!movable(s) || s.o.x === undefined) continue; const ay = s.o.y ?? s.o.y1; ctx.fillStyle = '#e0a0ff'; ctx.fillRect(s.o.x - 2, ay - 0.5, 4, 1); ctx.fillRect(s.o.x - 0.5, ay - 2, 1, 4); }
   if (S.band) { const [x0, y0, x1, y1] = S.band; ctx.strokeStyle = '#e0a0ff'; ctx.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)); }
-  if (S.place && S.placeAt) { ctx.globalAlpha = 0.75; drawItem(ghost()); ctx.globalAlpha = 1; }
+  if (S.place && (S.placeAt || S.gNew)) { ctx.globalAlpha = 0.75; drawItem(ghost()); ctx.globalAlpha = 1; }
 }
 function drawBgOver(r, z) {
   if (!r.gen) return;
@@ -345,9 +354,11 @@ function drawBgOver(r, z) {
     ctx.strokeStyle = '#e0a0ff'; ctx.lineWidth = 2 / z; ctx.strokeRect(tx0 * TILE, ty0 * TILE, (tx1 - tx0 + 1) * TILE, (S.place.list === 'bands' ? 1 : ty1 - ty0 + 1) * TILE); ctx.lineWidth = 1 / z; }
 }
 function drawCollOver(r, z) {
+  if (S.place) { if (S.placeAt || S.gNew) { ctx.globalAlpha = 0.75; drawItem(ghost()); ctx.globalAlpha = 1; } return; }
   const [mx, my] = S.mouse, tx = Math.floor(mx / TILE), ty = Math.floor(my / TILE), st = S.stroke;
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 1 / z;
   if (st && st.tool === 'rect') { const [x0, y0] = st.a, [x1, y1] = st.b; ctx.fillStyle = 'rgba(224,160,255,.25)'; ctx.fillRect(Math.min(x0, x1) * TILE, Math.min(y0, y1) * TILE, (Math.abs(x1 - x0) + 1) * TILE, (Math.abs(y1 - y0) + 1) * TILE); ctx.strokeRect(Math.min(x0, x1) * TILE, Math.min(y0, y1) * TILE, (Math.abs(x1 - x0) + 1) * TILE, (Math.abs(y1 - y0) + 1) * TILE); return; }
+  if (st && st.tool === 'flight') { ctx.fillStyle = 'rgba(255,220,60,.6)'; for (const [x, y, t] of flightCells(st.a, st.b)) { const X = x * TILE, Y = y * TILE; ctx.beginPath(); if (t === T.UP) { ctx.moveTo(X, Y + TILE); ctx.lineTo(X + TILE, Y); ctx.lineTo(X + TILE, Y + TILE); } else { ctx.moveTo(X, Y); ctx.lineTo(X + TILE, Y + TILE); ctx.lineTo(X, Y + TILE); } ctx.fill(); ctx.strokeRect(X, Y, TILE, TILE); } return; }
   const n = S.tile.tool === 'brush' ? S.tile.size : 1, h = Math.floor((n - 1) / 2);
   ctx.strokeRect((tx - h) * TILE, (ty - h) * TILE, n * TILE, n * TILE);
 }
@@ -360,8 +371,30 @@ function drawItem(s) {
     case 'poles': drawPole(o); break;
     case 'spawns': case 'ghosts': drawFoe(o, s.list === 'ghosts'); break;
     case 'ents': drawEnt(o); break;
+    case 'bars': drawBar(o); break; case 'rings': drawRing(o); break; case 'bridges': drawBridge(o); break;
+    case 'cracks': drawCrack(o); break; case 'liquids': drawLiquid(o); break;
   }
 }
+// the ways through, as src/enemies.js drawBar, the rings and the bridge draw them while shut (a false wall and a crack are
+// painted with the room: only their outline here)
+const VIOLET = 'rgba(200,120,255,.9)', AMBER = 'rgba(255,170,60,.9)';
+function pic(at, k, x, y) { if (need(at) && frameOf(at, k)) { draw(ctx, at, k, x, y); return true; } S.anim = true; return false; }
+function outlined(b, c, t) { ctx.strokeStyle = c; ctx.lineWidth = 1 / S.zoom; dashed(true); ctx.strokeRect(b[0] + 0.5 / S.zoom, b[1] + 0.5 / S.zoom, b[2] - 1 / S.zoom, b[3] - 1 / S.zoom); dashed(false); if (t) label(t, b[0] + b[2] / 2, b[1] - 2, c); }
+const gateName = (b) => (b.kind === 'phobos' ? 'grille' : b.kind) + (typeof b.needs === 'string' ? ' · ' + b.needs : typeof b.needs === 'function' ? ' · its code' : '');
+function drawBar(b) {
+  const B = wallBox(b), [x0, y0, w, h] = B, x = x0 + w / 2, y = y0 + h, k = b.kind;
+  if (b.look) pic(b.atlas || 'phobos', b.look, x, y);
+  else if (k === 'grate' || k === 'portc') pic('gates', k, x, y);
+  else if (k === 'seal') pic('props', 'seal', x, y);
+  else if (k === 'gaol' || k === 'keep') pic('gates', k === 'gaol' ? 'sealGaol' : 'sealKeep', x, y);
+  else if (k === 'dark') { ctx.fillStyle = 'rgba(4,3,12,.88)'; ctx.fillRect(x0, y0, w, h); }
+  else if (k === 'spirit') { ctx.fillStyle = 'rgba(201,149,255,.35)'; ctx.fillRect(x0 - 2, y0, w + 4, h); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x - 2, y0, 4, h); }
+  outlined(B, VIOLET, gateName(b));
+}
+function drawRing(q) { if (need('gates')) { for (let yy = 2 * TILE; yy < q.y; yy += 16) draw(ctx, 'gates', 'chain', q.x - 2, yy); draw(ctx, 'gates', 'ring', q.x, q.y); } else S.anim = true; outlined(ringBox(q), VIOLET, 'ring'); }
+function drawBridge(q) { const at = tilesOf(), ok = need(at) && frameOf(at, 'crumble'); for (let xx = q.x0; xx < q.x1; xx += TILE) { if (ok) draw(ctx, at, 'crumble', xx, q.y); else { ctx.fillStyle = '#653c22'; ctx.fillRect(xx, q.y, 15, 5); } } outlined(boxOf({ list: 'bridges', o: q }), VIOLET, 'gives way'); }
+function drawCrack(q) { outlined(wallBox(q), AMBER, 'cracked floor (the dive breaks it)'); }
+function drawLiquid(q) { const [x0, y0, w, h] = wallBox(q), lava = q.kind === 'lava'; ctx.fillStyle = lava ? 'rgba(255,96,32,.5)' : 'rgba(60,130,230,.42)'; ctx.fillRect(x0, y0 + 4, w, h - 4); ctx.fillStyle = lava ? 'rgba(255,200,90,.85)' : 'rgba(170,220,255,.8)'; ctx.fillRect(x0, y0 + 4, w, 1); outlined([x0, y0, w, h], lava ? AMBER : 'rgba(120,190,255,.9)', q.kind); }
 function drawFrame(atlas, o) { if (need(atlas) && frameOf(atlas, o.k)) draw(ctx, atlas, o.k, o.x, o.y, !!o.flip); else { S.anim = true; const b = frameBox(atlas, o); ctx.fillStyle = 'rgba(160,200,255,.35)'; ctx.fillRect(b[0], b[1], b[2], b[3]); } }
 function drawCol(f) { const at = tilesOf(); if (!need(at)) { S.anim = true; return; } const x = f.x - 16; for (let y = f.y0 + 16; y < f.y1 - 16; y += 16) draw(ctx, at, 'col', x, y); draw(ctx, at, 'colTop', x, f.y0); draw(ctx, at, 'colBase', x, f.y1 - 16); }
 function drawPole(q) { const pc = q.c || POLE; pc.forEach((c, k) => { ctx.fillStyle = c; ctx.fillRect(q.x + k, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { ctx.fillStyle = pc[3]; ctx.fillRect(q.x - 1, y, pc.length + 1, 2); } }
@@ -407,18 +440,26 @@ function changed(full = true) {
 function fillRoomMark() { const o = [...$('sRoom').options].find((q) => q.value === S.room.id); if (o) o.textContent = roomLabel(S.room.id); }
 const snapV = (v, alt) => { const n = alt ? 1 : +$('sSnap').value; return Math.round(v / n) * n; };
 // a foe's or a thing's x is the middle of a tile (8 px in) when snapped to tiles
-const snapX = (s, v, alt) => (!alt && ['spawns', 'ghosts', 'ents'].includes(s.list) && +$('sSnap').value === 16 ? Math.floor(v / 16) * 16 + 8 : snapV(v, alt));
-// where a thing stands: its x and its foot (a column's and a pole's, the foot of the shaft)
-const startOf = (o) => ({ x: o.x, y: o.y, y0: o.y0, y1: o.y1 });
-function putAt(o, st, dx, dy) { o.x = st.x + dx; if (st.y !== undefined) o.y = st.y + dy; if (st.y0 !== undefined) { o.y0 = st.y0 + dy; o.y1 = st.y1 + dy; } }
+const snapX = (s, v, alt) => (!alt && ['spawns', 'ghosts', 'ents', 'rings'].includes(s.list) && +$('sSnap').value === 16 ? Math.floor(v / 16) * 16 + 8 : snapV(v, alt));
+// where a thing stands: its x and its foot (a column's and a pole's, the foot of the shaft; a box's, its tiles)
+const startOf = (o) => ({ x: o.x, y: o.y, y0: o.y0, y1: o.y1, x0: o.x0, x1: o.x1 });
+// moved by dx, dy px: a box of tiles (a barrier, a crack, a pool) and a bridge by whole tiles
+function putAt(o, st, dx, dy, list) {
+  if (BOXED.includes(list)) { const tx = Math.round(dx / TILE), ty = Math.round(dy / TILE); o.x0 = st.x0 + tx; o.x1 = st.x1 + tx; o.y0 = st.y0 + ty; o.y1 = st.y1 + ty; return; }
+  if (list === 'bridges') { const tx = Math.round(dx / TILE) * TILE; o.x0 = st.x0 + tx; o.x1 = st.x1 + tx; o.y = st.y + Math.round(dy / TILE) * TILE; return; }
+  o.x = st.x + dx; if (st.y !== undefined) o.y = st.y + dy; if (st.y0 !== undefined) { o.y0 = st.y0 + dy; o.y1 = st.y1 + dy; }
+}
+// where a thing is held when it is moved or pasted: its x and its foot, in px
+const anchor = (list, o) => (BOXED.includes(list) ? [o.x0 * TILE, (o.y1 + 1) * TILE] : list === 'bridges' ? [o.x0, o.y] : [o.x, o.y ?? o.y1]);
 const newVessel = () => { const ids = new Set((S.room.ents || []).map((e) => e.id)); let n = 2, id = S.room.id; while (ids.has(id)) id = S.room.id + ':v' + n++; return id; };
 function del() { if (!S.sel.length) return; begin(); const r = S.room; for (const s of S.sel) { const L = r[s.list], i = L ? L.indexOf(s.o) : -1; if (i >= 0) L.splice(i, 1); } S.sel = []; changed(); }
 function dup() {
   if (!S.sel.length) return; begin(); const r = S.room, n = [];
   for (const s of S.sel) { const o = clone(s.o);
-    if (movable(s)) o.x += 16; else if (s.list === 'walls') { const w = o.x1 - o.x0 + 1; o.x0 += w; o.x1 += w; } else if (s.list === 'bands') { const w = o.x1 - o.x0 + 1; o.x0 = Math.max(0, Math.min(r.w - w, o.x0 + w)); o.x1 = o.x0 + w - 1; } else if (s.list === 'zones') { o.y -= 64; }
+    if (ONE.includes(s.list)) { status(`a room has one ${s.list === 'cracks' ? 'cracked floor' : 'floor that gives way'}`); continue; }
+    if (BOXED.includes(s.list)) { const w = o.x1 - o.x0 + 1; o.x0 += w; o.x1 += w; } else if (movable(s)) o.x += 16; else if (s.list === 'walls') { const w = o.x1 - o.x0 + 1; o.x0 += w; o.x1 += w; } else if (s.list === 'bands') { const w = o.x1 - o.x0 + 1; o.x0 = Math.max(0, Math.min(r.w - w, o.x0 + w)); o.x1 = o.x0 + w - 1; } else if (s.list === 'zones') { o.y -= 64; }
     if (o.type === 'vessel') o.id = newVessel(); (r[s.list] ||= []).push(o); n.push({ list: s.list, o }); }
-  S.sel = n; changed();
+  if (!n.length) { S.undo.pop(); return; } S.sel = n; changed();
 }
 function flip() { if (!S.sel.some(flippable)) return; begin(); for (const s of S.sel.filter(flippable)) { if (s.o.flip) delete s.o.flip; else s.o.flip = true; } changed(); }
 function setLayer(s, v) { if (s.list === 'props') { s.o.layer = v; return; } const mine = s.list === 'deco' ? (decoProp(s.o.k) || {}).layer || 'back' : 'back'; if (v === mine) delete s.o.layer; else s.o.layer = v; }
@@ -430,7 +471,7 @@ function layer(d) {
 function nudge(dx, dy, big) {
   if (S.mode === 'bg') { const ws = S.sel.filter((s) => s.list === 'walls' || s.list === 'bands'); if (!ws.length) return; pushUndo(); for (const s of ws) { const o = s.o; o.x0 += dx; o.x1 += dx; if (s.list === 'walls') { o.y0 += dy; o.y1 += dy; } else o.y += dy; } changed(false); return; }
   if (S.mode !== 'obj' || !S.sel.some(movable)) return; begin(); const n = big ? 16 : +$('sSnap').value || 1;
-  for (const s of S.sel.filter(movable)) putAt(s.o, startOf(s.o), dx * n, dy * n);
+  for (const s of S.sel.filter(movable)) { const m = BOXED.includes(s.list) || s.list === 'bridges' ? 16 : n; putAt(s.o, startOf(s.o), dx * m, dy * m, s.list); }
   changed(false);
 }
 function selectAll() { S.sel = S.mode === 'obj' ? items().filter(movable) : S.mode === 'bg' ? bgItems() : []; inspector(); S.dirty = true; status(`${S.sel.length} selected`); }
@@ -443,13 +484,14 @@ function paste() {
   // a room painted whole takes foes and things only; an area's own props, furnishings and ground stay in rooms of that area
   const its = c.items.filter((it) => (r.gen || ['spawns', 'ents'].includes(it.list)) && (same || !(it.list === 'deco' || it.list === 'over' || (it.list === 'feats' && !it.o.atlas))));
   if (!its.length) { status('nothing copied can stand in this room (an area\'s own props, furnishings and ground stay in that area)'); return; }
-  const Y = (o) => o.y ?? o.y1, x0 = Math.min(...its.map((i) => i.o.x)), y0 = Math.max(...its.map((i) => Y(i.o))), n = [];
+  const at = (it) => anchor(it.list, it.o), x0 = Math.min(...its.map((i) => at(i)[0])), y0 = Math.max(...its.map((i) => at(i)[1])), n = [];
   let [mx, my] = S.mouse; if (mx < S.cx || mx > S.cx + viewW() || my < S.cy || my > S.cy + viewH()) { mx = S.cx + viewW() / 2; my = S.cy + viewH() / 2; }
   pushUndo(); if (its.some((i) => i.list === 'deco')) ownDeco();
   for (const it of its) { const o = clone(it.o);
     if (it.list === 'props') { const [a, g, k] = split(o.ref, c.theme); o.ref = (a === r.theme ? '' : a + ':') + g + '/' + k; }   // a piece keeps its own library wherever it goes
     if (o.type === 'vessel') o.id = newVessel();
-    putAt(o, startOf(o), snapV(mx + (o.x - x0), false) - o.x, snapV(my + (Y(o) - y0), false) - Y(o)); (r[it.list] ||= []).push(o); n.push({ list: it.list, o }); }
+    if (ONE.includes(it.list)) r[it.list] = [];   // a room has one bridge and one crack: the one pasted takes its place
+    const [ax, ay] = at(it); putAt(o, startOf(o), snapV(mx + (ax - x0), false) - ax, snapV(my + (ay - y0), false) - ay, it.list); (r[it.list] ||= []).push(o); n.push({ list: it.list, o }); }
   S.sel = n; changed(); status(`pasted ${n.length}${n.length < c.items.length ? ` (${c.items.length - n.length} left out: they belong to another area)` : ''}`);
 }
 
@@ -463,28 +505,57 @@ function colSpan(x, y) {
   if (y0 === null || y1 - y0 < 48) y0 = Math.max(0, y1 - 96);
   return [y0, y1];
 }
+// the ways through: where one set down at (x, y) stands. A barrier fills the passage over the floor under the pointer (up
+// to five rows, to the vault); a pool lies on that floor; a crack is that floor; a bridge's deck is the row clicked.
+function floorRow(tx, ty) { const r = S.room; ty = clamp(ty, 0, r.h - 1); while (ty < r.h - 1 && r.at(tx, ty) === T.AIR) ty++; return ty; }
+function gateGhost(p, x, y) {
+  const r = S.room, tx = clamp(Math.floor(x / TILE), 0, r.w - 1), ty = clamp(Math.floor(y / TILE), 0, r.h - 1), o = clone(p.o) || {}, f = floorRow(tx, ty), a = clamp(tx - 3, 0, Math.max(0, r.w - 6));
+  if (p.list === 'rings') return { x: tx * TILE + 8, y: ty * TILE };
+  if (p.list === 'bars') { let y0 = Math.max(0, f - 1); while (y0 > Math.max(0, f - 5) && r.at(tx, y0 - 1) === T.AIR) y0--; return { ...o, x0: tx, y0, x1: tx, y1: Math.max(y0, f - 1) }; }
+  if (p.list === 'cracks') { const y0 = Math.min(f, r.h - 2); return { x0: a, y0, x1: a + 5, y1: y0 + 1 }; }
+  if (p.list === 'bridges') return { x0: a * TILE, x1: (a + 6) * TILE, y: ty * TILE };
+  return { ...o, x0: a, y0: Math.max(0, f - 3), x1: a + 5, y1: Math.max(0, f - 1) };   // a pool
+}
+// one dragged out (S.gNew): the box of tiles dragged, a bridge along the row it was started on
+function gateBox(p, d) {
+  const r = S.room, tx0 = clamp(Math.floor(Math.min(d.x, d.x2) / TILE), 0, r.w - 1), tx1 = clamp(Math.floor(Math.max(d.x, d.x2) / TILE), 0, r.w - 1), ty0 = clamp(Math.floor(Math.min(d.y, d.y2) / TILE), 0, r.h - 1), ty1 = clamp(Math.floor(Math.max(d.y, d.y2) / TILE), 0, r.h - 1);
+  if (tx1 === tx0 && ty1 === ty0) return gateGhost(p, d.x, d.y);
+  if (p.list === 'bridges') return { x0: tx0 * TILE, x1: (tx1 + 1) * TILE, y: clamp(Math.floor(d.y / TILE), 0, r.h - 1) * TILE };
+  return { ...(clone(p.o) || {}), x0: tx0, y0: ty0, x1: tx1, y1: ty1 };
+}
+const dragPlaced = (p) => !!p && (BOXED.includes(p.list) || p.list === 'bridges');
 function ghost() {
-  const p = S.place, [x, y] = S.placeAt, alt = S.alt;
+  const p = S.place, [x, y] = S.placeAt || S.mouse, alt = S.alt;
+  if (GATE_LISTS.includes(p.list)) return { list: p.list, o: S.gNew ? gateBox(p, S.gNew) : gateGhost(p, x, y) };
   if (p.list === 'props') { const m = p.meta || {}, o = { ref: p.ref, x: snapV(x, alt), y: snapV(y, alt) }; if (m.at === 'ceil') o.at = 'top'; return { list: 'props', o }; }
   if (p.list === 'poles' || (p.list === 'feats' && p.o.k === 'col')) { const X = snapV(x, alt), [y0, y1] = colSpan(X, y); return { list: p.list, o: p.list === 'poles' ? { x: X, y0, y1 } : { k: 'col', x: X, y0, y1 } }; }
   return { list: p.list, o: { ...clone(p.o), x: snapX({ list: p.list }, x, alt), y: snapV(y, alt) } };
 }
-function startPlace(p) { S.place = p; S.sel = []; inspector(); status(S.mode === 'bg' ? (p.list === 'walls' ? 'drag out the region of wall in the room (Shift: keep placing, Esc: stop)' : 'click where the band\'s foot stands, or drag along it (Shift: keep placing, Esc: stop)') : 'click in the room to place it (Shift: keep placing, Esc: stop)'); $('hint').textContent = 'placing ' + (p.name || p.ref || (p.o && (p.o.kind || p.o.type || p.o.k)) || ''); S.dirty = true; }
-function stopPlace() { S.place = null; S.placeAt = null; S.bgNew = null; document.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); $('hint').textContent = ''; S.dirty = true; }
+function startPlace(p) { S.place = p; S.sel = []; inspector(); status(S.mode === 'bg' ? (p.list === 'walls' ? 'drag out the region of wall in the room (Shift: keep placing, Esc: stop)' : 'click where the band\'s foot stands, or drag along it (Shift: keep placing, Esc: stop)') : dragPlaced(p) ? (p.list === 'bridges' ? 'click the row its deck lies on, or drag along it (Shift: keep placing, Esc: stop)' : 'click over the floor it stands on, or drag out its box (Shift: keep placing, Esc: stop)') : 'click in the room to place it (Shift: keep placing, Esc: stop)'); $('hint').textContent = 'placing ' + (p.name || p.ref || (p.o && (p.o.kind || p.o.type || p.o.k)) || ''); S.dirty = true; }
+function stopPlace() { S.place = null; S.placeAt = null; S.bgNew = null; S.gNew = null; document.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); $('hint').textContent = ''; S.dirty = true; }
 function placeAt(shift) {
   const g = ghost(), r = S.room; pushUndo(); if (g.list === 'deco') ownDeco();
   if (g.o.type === 'vessel') g.o.id = newVessel();
-  (r[g.list] ||= []).push(g.o); S.sel = [g]; changed();
+  const was = ONE.includes(g.list) && (r[g.list] || []).length; if (was) r[g.list] = [];   // a room has one bridge and one crack
+  if (g.list === 'cracks') { const o = g.o; for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) paintCell(x, y, T.SOLID); setTiles(r, runsOf(r)); }   // a crack is a floor of masonry
+  (r[g.list] ||= []).push(g.o); S.sel = [g]; S.gNew = null; changed();
+  if (was) status(`it takes the place of the room's other ${g.list === 'cracks' ? 'cracked floor' : 'floor that gives way'} (a room has one)`);
   if (!shift) stopPlace();
+}
+// a click (or a drag, for what is a box) with something to set down, in the first or the second way of working
+function placeDown(ev, x, y) {
+  if (ev.button !== 0) return; S.placeAt = [x, y];
+  if (dragPlaced(S.place)) { S.gNew = { x, y, x2: x, y2: y }; S.dirty = true; return; }
+  placeAt(ev.shiftKey);
 }
 
 // ---------------------------------------------------------------- the second way: collision
 const TK = [[T.AIR, 'Air', 'A', 'an open cell'], [T.SOLID, 'Masonry', 'S', 'solid: stood on, walled by'], [T.PLAT, 'Ledge', 'L', 'one-way: stood on from above, jumped up through, dropped through with down + jump'], [T.UP, 'Stair ↗', 'U', 'a step of a flight rising to the right'], [T.DOWN, 'Stair ↘', 'D', 'a step of a flight falling to the right']];
-const TOOLS = [['brush', 'Brush', 'B', 'paint cell by cell (Shift+drag: a box)'], ['rect', 'Box', 'R', 'drag out a box of cells'], ['fill', 'Fill', 'G', 'fill the cells of one kind joined to the one clicked'], ['pick', 'Pick', 'I', 'take the kind of the cell clicked (or Alt+click with any tool)']];
+const TOOLS = [['brush', 'Brush', 'B', 'paint cell by cell (Shift+drag: a box)'], ['rect', 'Box', 'R', 'drag out a box of cells'], ['fill', 'Fill', 'G', 'fill the cells of one kind joined to the one clicked'], ['flight', 'Flight', 'T', 'drag from a stair\'s foot to its head: a whole flight, a step to a tile, rising or falling the way you drag'], ['pick', 'Pick', 'I', 'take the kind of the cell clicked, and a ledge\'s kind (or Alt+click with any tool)']];
 function setKind(t) { S.tile.t = t; collPane(); hintLine(); }
 function setTool(t) { S.tile.tool = t; collPane(); hintLine(); }
 function brushSize(d) { const s = $('sBrush'), o = [...s.options].map((q) => +q.value), i = clamp(o.indexOf(S.tile.size) + d, 0, o.length - 1); S.tile.size = o[i]; s.value = String(o[i]); hintLine(); S.dirty = true; }
-function paintCell(x, y, t) { const r = S.room; if (x < 0 || y < 0 || x >= r.w || y >= r.h) return 0; const i = y * r.w + x; if (r.g[i] === t) return 0; r.g[i] = t; if (r.bm) r.bm[i] = 0; return 1; }
+function paintCell(x, y, t) { const r = S.room; if (x < 0 || y < 0 || x >= r.w || y >= r.h) return 0; const i = y * r.w + x; if (S.touched && t === T.PLAT) S.touched.add(i); if (r.g[i] === t) return 0; r.g[i] = t; if (r.bm) r.bm[i] = 0; return 1; }
 function brushAt(tx, ty, t) { const n = S.tile.size, h = Math.floor((n - 1) / 2); let c = 0; for (let y = ty - h; y < ty - h + n; y++) for (let x = tx - h; x < tx - h + n; x++) c += paintCell(x, y, t); return c; }
 function lineCells(a, b, fn) { let [x0, y0] = a; const [x1, y1] = b, dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy; for (;;) { fn(x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
 function fillFrom(tx, ty, t) {
@@ -492,11 +563,17 @@ function fillFrom(tx, ty, t) {
   const st = [[tx, ty]]; let c = 0; while (st.length) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= r.w || y >= r.h || r.g[y * r.w + x] !== from) continue; c += paintCell(x, y, t); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
   return c;
 }
+// the cells of a flight dragged from its foot (a) to its head (b): one a column, a row up (or down) each, the way dragged
+function flightCells(a, b) {
+  const dx = b[0] - a[0]; if (!dx) return []; const dir = Math.sign(dx), up = b[1] <= a[1], t = (dir > 0) === up ? T.UP : T.DOWN, out = [];
+  for (let i = 0; i <= Math.abs(dx); i++) out.push([a[0] + i * dir, a[1] + (up ? -i : i), t]);
+  return out;
+}
 function collDown(ev, x, y) {
   const r = S.room, tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
-  if (ev.altKey || S.tile.tool === 'pick') { if (tx >= 0 && ty >= 0 && tx < r.w && ty < r.h) setKind(r.g[ty * r.w + tx]); return; }
+  if (ev.altKey || S.tile.tool === 'pick') { if (tx >= 0 && ty >= 0 && tx < r.w && ty < r.h) { const t = r.g[ty * r.w + tx]; if (t === T.PLAT) { const k = r.pl && r.pl[runKey(r, tx, ty)]; S.tile.plk = k || undefined; } setKind(t); } return; }
   const t = ev.button === 2 ? T.AIR : S.tile.t, tool = ev.shiftKey && S.tile.tool === 'brush' ? 'rect' : S.tile.tool;
-  pushUndo(); S.stroke = { tool, t, last: [tx, ty], a: [tx, ty], b: [tx, ty], n: 0, at: performance.now() };
+  pushUndo(); S.touched = t === T.PLAT ? new Set() : null; S.stroke = { tool, t, last: [tx, ty], a: [tx, ty], b: [tx, ty], n: 0, at: performance.now() };
   if (tool === 'brush') S.stroke.n += brushAt(tx, ty, t);
   else if (tool === 'fill') { S.stroke.n += fillFrom(tx, ty, t); endStroke(); return; }
   S.dirty = true;
@@ -511,22 +588,61 @@ function collMove(x, y) {
 function endStroke() {
   const st = S.stroke; S.stroke = null; if (!st) return;
   if (st.tool === 'rect') { const [x0, y0] = st.a, [x1, y1] = st.b; for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) st.n += paintCell(x, y, st.t); }
-  if (!st.n) { S.undo.pop(); S.dirty = true; return; }
-  const r = S.room; setTiles(r, runsOf(r));   // the grid as runs over its code's: the stairs' landings and flights, the ledges' kinds, the seed's props follow it
+  if (st.tool === 'flight') for (const [x, y, t] of flightCells(st.a, st.b)) st.n += paintCell(x, y, st.t === T.AIR ? T.AIR : t);
+  const touched = S.touched; S.touched = null; const r = S.room, before = JSON.stringify(r.plats || []);
+  if (touched && touched.size && S.tile.plk !== undefined) restyle(touched, S.tile.plk);
+  const styled = JSON.stringify(r.plats || []) !== before;
+  if (!st.n && !styled) { S.undo.pop(); S.dirty = true; return; }
+  setTiles(r, runsOf(r));   // the grid as runs over its code's: the stairs' landings and flights, the ledges' kinds, the seed's props follow it
   changed();
+}
+// the runs of ledge that hold these cells given kind k (null: the room's own again), r.plats keyed by each run's first tile
+function restyle(cells, k) {
+  const r = S.room, keys = new Set(); for (const i of cells) { const key = runKey(r, i % r.w, Math.floor(i / r.w)); if (key) keys.add(key); }
+  if (!keys.size) return; r.plats = (r.plats || []).filter((q) => !keys.has(runKey(r, q.x, q.y)));
+  if (k) for (const key of keys) { const [x, y] = key.split(',').map(Number); r.plats.push({ x, y, k }); }
 }
 function collPane() {
   $('tKinds').innerHTML = TK.map(([t, n, k, d]) => `<button data-t="${t}" class="${S.tile.t === t ? 'on' : ''}" title="${esc(d)} (${k})"><i class="sw t${t}"></i>${n}<small>${k}</small></button>`).join('');
   $('tTools').innerHTML = TOOLS.map(([t, n, k, d]) => `<button data-tool="${t}" class="${S.tile.tool === t ? 'on' : ''}" title="${esc(d)} (${k})">${n}<small>${k}</small></button>`).join('');
   $('tKinds').querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => setKind(+b.dataset.t)));
   $('tTools').querySelectorAll('[data-tool]').forEach((b) => (b.onclick = () => setTool(b.dataset.tool)));
-  $('sBrush').value = String(S.tile.size); collInfo();
+  $('sBrush').value = String(S.tile.size); collStyle(); fillGates($('cWays')); collInfo();
+}
+// what the ledges and stairs painted are built as: a ledge's kind (the area's own, the tileset's plain one, or any library's),
+// the stuff of a designed room's flights
+function plKinds() {
+  const r = S.room, out = [{ v: undefined, name: 'Keep each ledge\'s kind', note: 'painting does not change what a ledge is built as' }, { v: null, name: 'The room\'s own', note: r.kit ? 'the room\'s ledges (its dress: ' + ((r.skin || {}).plat || 'the tileset\'s') + ')' : 'as the room grows them' }];
+  if (frameOf(tilesOf(), 'pm') || r.kit) out.push({ v: '#plain', name: 'Plain ledge', note: 'the tileset\'s own', tiles: ['pl', 'pm', 'pr'] });
+  if (!r.kit) { const ks = themeMeta(r.theme).plats || []; ks.forEach((q, i) => { if (frameOf(tilesOf(), 'q' + i + 'm')) out.push({ v: '#q' + i, name: `${r.theme}'s kind ${i + 1}`, note: `${q.deep ? 'needs ' + q.deep + ' row' + (q.deep === 1 ? '' : 's') + ' clear under it' : ''}${q.chain ? (q.deep ? ', ' : '') + 'hangs on chains' : ''}`, tiles: ['q' + i + 'l', 'q' + i + 'm', 'q' + i + 'r'] }); }); }
+  const A = LIBS.includes(S.plArea) ? S.plArea : LIBS.includes(r.theme) ? r.theme : LIBS[0];
+  for (const a of A ? [A] : []) { const L = lib(a); for (const k of Object.keys((L.groups && L.groups.plats) || {})) out.push({ v: a === r.theme ? k : a + ':' + k, name: k, note: a + '\'s library', img: `assets/${a}/plats/${k}.png` }); }
+  return out;
+}
+function ledgeIcon(fr) { const at = tilesOf(), [W, H] = thumbSize(), c = canvasOf(W, H), x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (!need(at)) { S.anim = true; return c; }
+  const fs = fr.map((k) => frameOf(at, k)).filter(Boolean); if (!fs.length) return c; const w = fs.length * TILE, h = Math.max(...fs.map((f) => f.h)), s = fitScale(W, H, w, h);
+  x.save(); x.scale(s, s); fr.forEach((k, i) => { const f = frameOf(at, k); if (f) draw(x, at, k, (W / s - w) / 2 + i * TILE + f.ox, (H / s - h) / 2 + f.oy); }); x.restore(); return c; }
+function collStyle() {
+  const r = S.room, el = $('collStyle'); if (!el || !r) return; let h = '';
+  const flights = S.tile.t === T.UP || S.tile.t === T.DOWN || S.tile.tool === 'flight';
+  if (S.tile.t === T.PLAT && r.gen) h += '<h3>Ledge kind</h3><p class="muted small">What the ledges you paint are built as: painting over a ledge with the ledge brush gives the whole ledge this kind. Pick (or Alt+click) a ledge to take its kind.</p><div class="row">' + stepper(`<select id="plArea" title="Whose library of ledges">${LIBS.map((a) => `<option value="${a}">${esc(a)}${a === r.theme ? ' (this room)' : ''}</option>`).join('')}</select>`) + '</div><div id="plKinds" class="grid styles"></div>';
+  if (flights) h += '<h3>Stairs</h3>' + (r.kit ? `<div class="mats">${[['', 'as its dress makes them'], ['stone', 'stone'], ['timber', 'timber'], ['iron', 'iron']].map(([v, n]) => `<button data-mat="${v}" class="${(r.stairMat || '') === v ? 'on' : ''}">${n}</button>`).join('')}</div><p class="muted small">What this room's flights are built of (all of them: src/stairart.js).</p>` : '<p class="muted small">A grown room\'s flights are its tileset\'s treads.</p>') + '<p class="muted small">Flight (T): drag from the foot of a stair to its head. A flight must reach its floor at both ends.</p>';
+  el.innerHTML = h;
+  el.querySelectorAll('[data-mat]').forEach((b) => (b.onclick = () => setLookKey('stairMat', b.dataset.mat || null)));
+  const g = $('plKinds'); if (!g) return;
+  const pa = $('plArea'); pa.value = LIBS.includes(S.plArea) ? S.plArea : LIBS.includes(r.theme) ? r.theme : LIBS[0] || ''; pa.onchange = () => { S.plArea = pa.value; collStyle(); };
+  for (const q of plKinds()) { const d = document.createElement('div'); d.className = 'it' + (S.tile.plk === q.v ? ' on' : ''); d.title = `${q.name}\n${q.note || ''}`;
+    if (q.img) d.insertAdjacentHTML('beforeend', `<img loading="lazy" src="${q.img}">`); else if (q.tiles) d.appendChild(ledgeIcon(q.tiles)); else { const [W, H] = thumbSize(); d.appendChild(canvasOf(W, Math.round(H * 0.5))); }
+    d.insertAdjacentHTML('beforeend', `<span>${esc(q.name)}</span><small>${esc(q.note || '')}</small>`);
+    d.addEventListener('click', () => { S.tile.plk = q.v; g.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); d.classList.add('on'); hintLine(); });
+    g.appendChild(d); }
+  if (!LIBS.every((a) => lib(a).groups)) allLibs().then(() => { if (S.room === r && S.mode === 'coll' && S.tile.t === T.PLAT) collStyle(); });
 }
 function collInfo() {
   const r = S.room, el = $('collInfo'); if (!el || !r) return; const n = runsOf(r).reduce((a, q) => a + q[2], 0);
   el.innerHTML = (r.gen ? '' : '<p class="warn">This room\'s picture is baked whole: collision painted here is not drawn (he stands on, or falls through, what is not shown).</p>')
     + (n ? `<p>${n} cell${n === 1 ? '' : 's'} differ from its code (outlined).</p><div class="btns"><button id="bCollReset">Collision as its code built it</button></div>` : '<p class="muted">As its code built it.</p>')
-    + '<p class="muted">Left: paint · right: air · the doorways and the plan stay as they are. A violet dot is a barrier, a false wall or a bridge, an amber one a crack: paint over it and it is plain. Run <code>node tools/check_castle.mjs</code> after a change to see every way is still walked.</p>';
+    + '<p class="muted">Left: paint · right: air · the doorways and the plan stay as they are. A violet dot is a barrier, a false wall or a floor that gives way, an amber one a cracked floor: set them down, move them and delete them as ways through (above, and in 1 · Things in it). Run <code>node tools/check_castle.mjs</code> after a change to see every way is still walked.</p>';
   const b = $('bCollReset'); if (b) b.onclick = () => { pushUndo(); setTiles(r, []); changed(); };
 }
 
@@ -582,6 +698,15 @@ function bgPicked(a, g, k) {
   bgLists();
 }
 const fld = (label, html, title = '') => `<div class="field"><label title="${esc(title || label)}">${label}</label><div>${html}</div></div>`;
+// a select with ◀ ▶ beside it, to click through its choices without opening it (a click on one is a change of the select)
+const stepper = (selHtml) => `<span class="stepper"><button class="stp" data-d="-1" title="The one before">◀</button>${selHtml}<button class="stp" data-d="1" title="The one after">▶</button></span>`;
+function stepSelect(b) {
+  const sel = b.parentElement && b.parentElement.querySelector('select'); if (!sel || sel.disabled) return;
+  const opts = [...sel.options], n = opts.length; if (!n) return; let i = sel.selectedIndex;
+  for (let k = 0; k < n; k++) { i = (i + +b.dataset.d + n) % n; if (!opts[i].disabled) break; }
+  if (i === sel.selectedIndex) return; sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true }));
+}
+document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.stp'); if (b) { ev.preventDefault(); stepSelect(b); } });
 // a picture of every library for a select: the room's own first ('key'), then the others' ('area:key')
 function picOptions(group, cur) {
   const th = S.room.theme, out = []; let found = !cur;
@@ -597,16 +722,17 @@ function lookPane() {
   let h = '<h3>Look</h3>';
   if (!r.kit) {
     const backs = Object.keys(fr).filter((k) => /^back/.test(k)), fills = Object.keys(fr).filter((k) => /^fill/.test(k)), b = r.backF || 'back';
-    h += fld('back wall', `<select data-look="backF">${backs.map((k) => opt(k, b)).join('')}${opt('none', b, 'none (open: the layers behind show)')}</select>`, 'the tileset\'s pattern behind the room');
-    if (fills.length > 1) h += fld('earth', `<select data-look="fillF">${fills.map((k) => opt(k, r.fillF || 'fill')).join('')}</select>`, 'the tileset\'s fill of the masonry');
+    h += fld('back wall', stepper(`<select data-look="backF">${backs.map((k) => opt(k, b)).join('')}${opt('none', b, 'none (open: the layers behind show)')}</select>`), 'the tileset\'s pattern behind the room');
+    if (fills.length > 1) h += fld('earth', stepper(`<select data-look="fillF">${fills.map((k) => opt(k, r.fillF || 'fill')).join('')}</select>`), 'the tileset\'s fill of the masonry');
   }
   h += fld('plate', `<label class="small"><input type="checkbox" data-look="plate"${r.noPlate ? '' : ' checked'}> the district's landmark plate</label>`, 'the murals, bays and hangings src/landmarks.js sets on the back wall');
   const sky = r.kit || r.backF === 'none' || (r.par || []).length > 0;
   if (sky) h += fld('air', `<input type="color" data-look="fog" value="${/^#[0-9a-f]{6}$/i.test(r.fog || '') ? r.fog : '#0d0a14'}"><label class="small"><input type="checkbox" data-look="fogOn"${r.fog ? ' checked' : ''}> under ground (no night sky)</label>`);
   if (r.kit || (r.walls || []).length) h += fld('wall dim', `<input type="number" data-look="wallDim" min="0" max="1" step="0.05" value="${r.wallDim ?? ''}" placeholder="0.6">`, 'how far the back wall\'s regions are darkened (0 lit, 1 black)');
   if (r.kit) { const sk = r.skin || {};
-    for (const [q, n] of [['fill', 'masonry'], ['floor', 'floors'], ['ceil', 'soffits']]) h += fld(n, `<select data-skin="${q}"><option value="">(none)</option>${picOptions('surfaces', sk[q] || '')}</select>`);
-    h += fld('ledges', `<select data-skin="plat"><option value="">(the tileset's)</option>${picOptions('plats', sk.plat || '')}</select>`);
+    for (const [q, n] of [['fill', 'masonry'], ['floor', 'floors'], ['ceil', 'soffits']]) h += fld(n, stepper(`<select data-skin="${q}"><option value="">(none)</option>${picOptions('surfaces', sk[q] || '')}</select>`));
+    h += fld('ledges', stepper(`<select data-skin="plat"><option value="">(the tileset's)</option>${picOptions('plats', sk.plat || '')}</select>`));
+    h += fld('stairs', stepper(`<select data-look="stairMat">${[['', '(as the room\'s dress makes them)'], ['stone', 'stone'], ['timber', 'timber'], ['iron', 'iron']].map(([v, l]) => opt(v, r.stairMat || '', l)).join('')}</select>`), 'what the room\'s flights are built of (src/stairart.js)');
     h += fld('floor depth', `<input type="number" data-skin="depth" min="0" max="8" step="1" value="${sk.depth ?? ''}" placeholder="2">`, 'how many rows of floor surface over the masonry');
     h += fld('fill dim', `<input type="number" data-skin="fillDim" min="0" max="0.95" step="0.05" value="${sk.fillDim ?? ''}" placeholder="0">`);
   }
@@ -621,6 +747,7 @@ function lookInput(inp) {
   const r = S.room, k = inp.dataset.look, q = (n) => $('bgLook').querySelector(`[data-look="${n}"]`);
   if (k === 'backF') return setLookKey('backF', inp.value === 'back' ? null : inp.value);
   if (k === 'fillF') return setLookKey('fillF', inp.value === 'fill' ? null : inp.value);
+  if (k === 'stairMat') return setLookKey('stairMat', inp.value || null);
   if (k === 'plate') return setLookKey('plate', inp.checked);
   if (k === 'fogOn') return setLookKey('fog', inp.checked ? q('fog').value : null);
   if (k === 'fog') { if (r.fog) setLookKey('fog', inp.value); return; }
@@ -661,12 +788,12 @@ function setMode(m, quiet = false) {
 }
 function hintLine() {
   if (S.place) return; const h = $('hint');
-  h.textContent = S.mode === 'coll' ? `collision: ${TOOLS.find((t) => t[0] === S.tile.tool)[1].toLowerCase()} · ${TK.find((t) => t[0] === S.tile.t)[1].toLowerCase()}${S.tile.tool === 'brush' && S.tile.size > 1 ? ' · ' + S.tile.size + ' × ' + S.tile.size : ''} (right: air)` : S.mode === 'bg' ? 'background' : '';
+  h.textContent = S.mode === 'coll' ? `collision: ${TOOLS.find((t) => t[0] === S.tile.tool)[1].toLowerCase()} · ${S.tile.tool === 'flight' ? 'a stair' : TK.find((t) => t[0] === S.tile.t)[1].toLowerCase()}${S.tile.t === T.PLAT && S.tile.plk !== undefined ? ' (' + (S.tile.plk === null ? 'the room\'s own kind' : S.tile.plk) + ')' : ''}${S.tile.tool === 'brush' && S.tile.size > 1 ? ' · ' + S.tile.size + ' × ' + S.tile.size : ''} (right: air)` : S.mode === 'bg' ? 'background' : '';
 }
 function keysHelp() {
   $('keys').innerHTML = {
     obj: '1 · 2 · 3: things in it, collision, background<br>Click: select · Shift+click: add to it · drag a box round several · Ctrl+A: all<br>Drag: move (Alt: no snap) · arrows: nudge (Shift: a tile)<br>Del: delete · Ctrl+D: duplicate · F: flip · Ctrl+C / Ctrl+V: copy, paste (any room)<br>[ / ] or PageDown / PageUp: layer back / front<br>Right-drag, middle-drag or Space+drag: pan · wheel: scroll (Ctrl: zoom)<br>Esc: stop placing · Ctrl+Z / Ctrl+Shift+Z',
-    coll: '1 · 2 · 3: things in it, collision, background<br>Left: paint · right: air · Shift+drag: a box · Alt+click: take the kind under the pointer<br>A air · S masonry · L ledge · U stair ↗ · D stair ↘<br>B brush · R box · G fill · I pick · + / −: brush size<br>Middle-drag or Space+drag: pan · wheel: scroll (Ctrl: zoom)<br>Ctrl+Z / Ctrl+Shift+Z',
+    coll: '1 · 2 · 3: things in it, collision, background<br>Left: paint · right: air · Shift+drag: a box · Alt+click: take the kind under the pointer (and a ledge\'s kind)<br>A air · S masonry · L ledge · U stair ↗ · D stair ↘<br>B brush · R box · G fill · T flight (drag foot to head) · I pick · + / −: brush size<br>A way through on the left: click or drag it out · Esc: back to painting<br>Middle-drag or Space+drag: pan · wheel: scroll (Ctrl: zoom)<br>Ctrl+Z / Ctrl+Shift+Z',
     bg: '1 · 2 · 3: things in it, collision, background<br>Click a region of wall or a band: select · drag it: move · drag its edge: stretch (a band by its ends; Alt slides its picture)<br>A picture on the left: replaces the selected one\'s, or starts a new region (drag it out) or band (click its foot)<br>A layer behind: pick it in the list, then drag (up and down: its foot; across: its offset)<br>Del: delete · Ctrl+D: duplicate · arrows: nudge a tile<br>Right-drag, middle-drag or Space+drag: pan · Ctrl+Z / Ctrl+Shift+Z',
   }[S.mode];
 }
@@ -680,10 +807,10 @@ cv.addEventListener('mousedown', (ev) => {
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();   // a field or a list left behind would swallow Del and the arrows
   if (!S.room) return; const [x, y] = world(ev); S.alt = ev.altKey; S.mouse = [x, y];
   if (ev.button === 1 || S.space || (ev.button === 2 && S.mode !== 'coll')) { S.pan = [ev.clientX, ev.clientY, S.cx, S.cy]; ev.preventDefault(); return; }
-  if (S.mode === 'coll') return collDown(ev, x, y);
+  if (S.mode === 'coll') return S.place ? placeDown(ev, x, y) : collDown(ev, x, y);
   if (S.mode === 'bg') return bgDown(ev, x, y);
   if (ev.button !== 0) return;
-  if (S.place) { S.placeAt = [x, y]; placeAt(ev.shiftKey); return; }
+  if (S.place) return placeDown(ev, x, y);
   const hit = pick(x, y);
   if (!hit) { if (!ev.shiftKey) S.sel = []; S.band = [x, y, x, y]; inspector(); S.dirty = true; return; }
   S.sel = S.sel.filter(movable);
@@ -698,16 +825,17 @@ window.addEventListener('mousemove', (ev) => {
   if (S.pan) { S.cx = S.pan[2] - (ev.clientX - S.pan[0]) / S.zoom; S.cy = S.pan[3] - (ev.clientY - S.pan[1]) / S.zoom; clampCam(); S.dirty = true; return; }
   if (S.stroke) { collMove(x, y); return; }
   if (S.bgNew) { S.bgNew.x2 = x; S.bgNew.y2 = y; S.dirty = true; return; }
+  if (S.gNew) { S.gNew.x2 = x; S.gNew.y2 = y; S.dirty = true; return; }
   if (S.ldrag) { bgDrag(ev, x, y); return; }
   if (S.band) { S.band[2] = x; S.band[3] = y; S.dirty = true; return; }
   if (S.drag) {
     const d = S.drag, dx = x - d.x, dy = y - d.y;
     if (!d.moved && Math.abs(dx) + Math.abs(dy) < 6 / S.zoom) return;
     if (!d.moved) { d.moved = true; begin(); d.start = S.sel.map((s) => startOf(s.o)); recompose(); }
-    S.sel.forEach((s, i) => { const st = d.start[i]; if (!st || !movable(s)) return; const ay = st.y ?? st.y1; putAt(s.o, st, snapX(s, st.x + dx, ev.altKey) - st.x, snapV(ay + dy, ev.altKey) - ay); });
+    S.sel.forEach((s, i) => { const st = d.start[i]; if (!st || !movable(s)) return; if (BOXED.includes(s.list) || s.list === 'bridges') { putAt(s.o, st, dx, dy, s.list); return; } const ay = st.y ?? st.y1; putAt(s.o, st, snapX(s, st.x + dx, ev.altKey) - st.x, snapV(ay + dy, ev.altKey) - ay); });
     inspectorValues(); S.dirty = true; return;
   }
-  if (S.place && S.mode === 'obj') { S.placeAt = [x, y]; S.dirty = true; }
+  if (S.place && S.mode !== 'bg') { S.placeAt = [x, y]; S.dirty = true; }
   else if (ev.target === cv && S.mode !== 'coll') { const h = S.mode === 'bg' ? bgPick(x, y) : pick(x, y); if ((h && h.o) !== (S.hover && S.hover.o)) { S.hover = h; S.dirty = true; } }
   if (S.mode === 'coll' && ev.target === cv) S.dirty = true;
   const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE); $('status').dataset.pos = `x ${Math.round(x)} (tile ${tx})  y ${Math.round(y)} (row ${ty})`; posLine();
@@ -716,6 +844,7 @@ window.addEventListener('mouseup', (ev) => {
   if (S.pan) { S.pan = null; return; }
   if (S.stroke) { endStroke(); return; }
   if (S.bgNew) { finishNew(ev); return; }
+  if (S.gNew) { placeAt(ev.shiftKey); return; }
   if (S.ldrag) { const d = S.ldrag; S.ldrag = null; if (d.moved) changed(); return; }
   if (S.band) { const [x0, y0, x1, y1] = S.band; S.band = null; if (Math.abs(x1 - x0) > 2 || Math.abs(y1 - y0) > 2) { const bx = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)];
     for (const s of items()) { const b = boxOf(s); if (b && b[0] >= bx[0] && b[1] >= bx[1] && b[0] + b[2] <= bx[2] && b[1] + b[3] <= bx[3] && !S.sel.some((q) => q.o === s.o)) S.sel.push(s); } inspector(); } S.dirty = true; return; }
@@ -751,7 +880,7 @@ window.addEventListener('keydown', (ev) => {
   if (key === 'Delete' || key === 'Backspace') { ev.preventDefault(); del(); return; }
   if (key.startsWith('Arrow')) { ev.preventDefault(); const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key]; nudge(d[0], d[1], ev.shiftKey); return; }
   if (S.mode === 'coll') {
-    const t = { a: T.AIR, s: T.SOLID, l: T.PLAT, u: T.UP, d: T.DOWN }[key], tool = { b: 'brush', r: 'rect', g: 'fill', i: 'pick' }[key];
+    const t = { a: T.AIR, s: T.SOLID, l: T.PLAT, u: T.UP, d: T.DOWN }[key], tool = { b: 'brush', r: 'rect', g: 'fill', t: 'flight', i: 'pick' }[key];
     if (t !== undefined) { ev.preventDefault(); setKind(t); } else if (tool) { ev.preventDefault(); setTool(tool); }
     else if (key === '+' || key === '=' || key === '-' || key === '_') { ev.preventDefault(); brushSize(key === '-' || key === '_' ? -1 : 1); }
     return;
@@ -762,9 +891,9 @@ window.addEventListener('keyup', (ev) => { if (ev.key === ' ') S.space = false; 
 window.addEventListener('blur', () => { S.space = false; });
 
 // ---------------------------------------------------------------- the inspector
-const FIELD_ORDER = ['ref', 'k', 'atlas', 'kind', 'type', 'item', 'what', 'text', 'x', 'y', 'x0', 'x1', 'y0', 'y1', 'layer', 'flip', 'dim', 'z', 'at', 'dy', 'p', 'drift', 'ground', 'ridge', 'dx', 'id', 'opt', 'sp', 'lv', 'kinds', 'max', 'every', 'from', 'deck'];
-const WHAT = { props: 'Piece', deco: 'The area\'s prop', over: 'Ground dressing', poles: 'Scaffold pole', spawns: 'Foe (its place)', ghosts: 'Foe the seed stands', walls: 'Region of the back wall', bands: 'Band on the back wall', par: 'Layer behind the room', zones: 'Foe zone' };
-function whatOf(s) { if (s.list === 'feats') return isCol(s.o) ? 'Column' : s.o.atlas ? 'Set piece' : 'Furnishing'; if (s.list === 'ents') return s.o.type === 'foe' ? 'Sentry foe' : 'Thing'; return WHAT[s.list] || s.list; }
+const FIELD_ORDER = ['ref', 'k', 'atlas', 'kind', 'look', 'needs', 'type', 'item', 'what', 'text', 'x', 'y', 'x0', 'x1', 'y0', 'y1', 'layer', 'flip', 'dim', 'z', 'at', 'dy', 'p', 'drift', 'ground', 'ridge', 'dx', 'id', 'opt', 'sp', 'lv', 'kinds', 'max', 'every', 'from', 'deck'];
+const WHAT = { bars: 'Barrier', rings: 'Grapple ring', bridges: 'Floor that gives way', cracks: 'Cracked floor', props: 'Piece', deco: 'The area\'s prop', over: 'Ground dressing', poles: 'Scaffold pole', spawns: 'Foe (its place)', ghosts: 'Foe the seed stands', walls: 'Region of the back wall', bands: 'Band on the back wall', par: 'Layer behind the room', zones: 'Foe zone' };
+function whatOf(s) { if (s.list === 'liquids') return s.o.kind === 'lava' ? 'Lava' : 'Water'; if (s.list === 'bars') { const n = BAR_NAMES[s.o.kind]; return n ? n[0] : s.o.kind === 'phobos' ? 'City grille' : 'Barrier'; } if (s.list === 'feats') return isCol(s.o) ? 'Column' : s.o.atlas ? 'Set piece' : 'Furnishing'; if (s.list === 'ents') return s.o.type === 'foe' ? 'Sentry foe' : 'Thing'; return WHAT[s.list] || s.list; }
 const idleHint = () => ({ obj: 'Click a piece, set piece, prop, foe or thing in the room, or drag a box round several.', coll: 'Paint the room\'s collision: choose a kind and a tool on the left.', bg: 'Click a region of the back wall or a band, or pick a layer behind the room in the list on the left.' })[S.mode];
 function inspector() {
   const el = $('insp'); S.dirty = true; if (!S.room) return;
@@ -786,6 +915,9 @@ function inspector() {
   h += `<div class="btns">${flippable(s) ? b('flip', 'Flip (F)') : ''}${b('dup', 'Duplicate')}${layered(s) ? b('back', 'Back ([)') + b('front', 'Front (])') : ''}${s.list === 'zones' || s.list === 'ghosts' ? b('fixz', 'Make the zones\' foes fixed places') : ''}${b('del', 'Delete')}</div>`;
   if (s.list === 'props') { const m = metaOf(o.ref); if (m) h += `<p class="muted small">${m.w} × ${m.h} px${m.at ? ', meant for the ' + m.at : ''}${m.strakers ? ', ' + m.strakers + ' × his height' : ''}</p>`; }
   if (s.list === 'walls' || s.list === 'bands' || s.list === 'par') h += '<p class="muted small">A picture chosen on the left replaces this one\'s.</p>';
+  if (s.list === 'bars') h += `<p class="muted small">Shut till he has what it <i>needs</i>${o.kind === 'portc' ? ' (a portcullis: shut while the room\'s lord fights)' : ''}; its <i>text</i> is the notice he reads at it. x0, y0, x1, y1 are tiles.${o.kind === 'fake' ? ' A false wall is painted as the room\'s masonry.' : ''}</p>`;
+  if (BOXED.includes(s.list)) h += '<p class="muted small">Drag it to move it; its box (x0, y0 to x1, y1) is in tiles.</p>';
+  if (s.list === 'bridges') h += '<p class="muted small">x0 and x1 are px (16 a tile); y is the row its deck lies on, in px.</p>';
   el.innerHTML = h; wireBtns(el);
   el.querySelectorAll('[data-k]').forEach((inp) => inp.addEventListener('change', () => setField(inp.dataset.k, inp)));
   $('newField').addEventListener('change', (e) => { const [k, ...v] = e.target.value.split('='); if (!k.trim()) return; begin(); const q = S.sel[0]; if (!q) return; const val = parseVal(v.join('=')); if (val === undefined) delete q.o[k.trim()]; else q.o[k.trim()] = val; changed(); });
@@ -793,14 +925,19 @@ function inspector() {
 }
 function fieldInput(s, k, v) {
   const val = v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v), o = s.o;
-  const sel = (opts, cur) => `<select data-k="${k}">${opts.map((t) => (Array.isArray(t) ? t : [t, t])).map(([a, b]) => `<option value="${esc(a)}"${a === cur ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+  const sel = (opts, cur) => stepper(`<select data-k="${k}">${opts.map((t) => (Array.isArray(t) ? t : [t, t])).map(([a, b]) => `<option value="${esc(a)}"${a === cur ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`);
   if (k === 'layer' && LAYERS[s.list]) { const mine = s.list === 'props' ? (metaOf(o.ref) || {}).layer || 'back' : s.list === 'deco' ? (decoProp(o.k) || {}).layer || 'back' : 'back'; return sel([['', `(its own: ${mine})`], ...LAYERS[s.list]], v || ''); }
-  if (k === 'k' && (s.list === 'par' || s.list === 'bands')) return `<select data-k="k">${picOptions('parallax', v)}</select>`;
-  if (k === 'k' && s.list === 'walls') return `<select data-k="k">${picOptions('surfaces', v)}</select>`;
+  if (k === 'k' && (s.list === 'par' || s.list === 'bands')) return stepper(`<select data-k="k">${picOptions('parallax', v)}</select>`);
+  if (k === 'k' && s.list === 'walls') return stepper(`<select data-k="k">${picOptions('surfaces', v)}</select>`);
   if (k === 'k' && s.list === 'deco') { const ks = (((atlasMeta(decoOf()) || {}).props) || []).map((p) => p.k); return sel(ks.includes(v) ? ks : [v, ...ks], v); }
   if (k === 'k' && s.list === 'feats' && !isCol(o)) { const M = atlasMeta(featAtlas(o)), ks = Object.keys((M && M.frames) || {}).filter((q) => o.atlas || /^(feat|hang)\d+$/.test(q)); return sel(ks.includes(v) ? ks : [v, ...ks], v); }
   if (k === 'k' && s.list === 'over') { const ks = [...new Set([...(S.room.over || []), ...(S.room.codeBase.over || [])].map((q) => q.k))]; return sel(ks.includes(v) ? ks : [v, ...ks], v); }
   if (k === 'atlas') return `<span class="small muted">${esc(val)}</span>`;
+  if (typeof v === 'function') return '<span class="small muted">(worked out by its code)</span>';
+  if (k === 'kind' && s.list === 'bars') { const ks = gateKinds().filter((g) => g.list === 'bars'), cur = o.kind === 'phobos' ? o.needs : v; return sel(ks.map((g) => [g.o.kind === 'phobos' ? g.o.needs : g.o.kind, g.name]).concat(ks.some((g) => (g.o.kind === 'phobos' ? g.o.needs : g.o.kind) === cur) ? [] : [[cur, cur]]), cur); }
+  if (k === 'kind' && s.list === 'liquids') return sel(['water', 'lava'], v);
+  if (k === 'look' && s.list === 'bars') { const ks = Object.keys(((atlasMeta(o.atlas || 'phobos') || {}).frames) || {}).filter((q) => /^g[A-Z]/.test(q)); return sel(ks.includes(v) ? ks : [v, ...ks], v); }
+  if (k === 'needs' && s.list === 'bars') return `<input data-k="needs" list="needList" value="${esc(val)}" title="what opens it: a relic he has found, a lord beaten (empty: a portcullis)">`;
   if (k === 'flip' || k === 'z' || k === 'deck') return `<input type="checkbox" data-k="${k}"${v ? ' checked' : ''}>`;
   if (k === 'kind' && (s.list === 'spawns' || s.list === 'ghosts' || o.type === 'foe')) return sel(allFoes().includes(v) ? allFoes() : [v, ...allFoes()], v);
   if (k === 'kinds' && s.list === 'zones') return `<input data-k="kinds" value="${esc((v || []).join(', '))}" title="the kinds of foe, a comma between">`;
@@ -814,12 +951,13 @@ function fieldInput(s, k, v) {
 }
 function inspectorValues() { if (S.sel.length !== 1) return; const o = S.sel[0].o; for (const k of ['x', 'y', 'x0', 'x1', 'y0', 'y1', 'dx']) { const i = document.querySelector(`#insp [data-k="${k}"]`); if (i && document.activeElement !== i) i.value = o[k] ?? ''; } }
 const parseVal = (t) => { t = t.trim(); if (t === '') return undefined; try { return JSON.parse(t); } catch (e) { return t; } };
-const TEXTK = ['text', 'ref', 'k', 'kind', 'type', 'item', 'layer', 'what', 'from', 'sp', 'id', 'ground', 'at'];
+const TEXTK = ['text', 'ref', 'k', 'kind', 'type', 'item', 'layer', 'what', 'from', 'sp', 'id', 'ground', 'at', 'needs', 'look'];
 function setField(k, inp) {
   begin(); const s = S.sel[0]; if (!s) return; const o = s.o;
   let v = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? (inp.value === '' ? undefined : +inp.value) : k === 'kinds' ? inp.value.split(/[\s,]+/).filter(Boolean) : TEXTK.includes(k) ? inp.value : parseVal(inp.value);
   if (['dim', 'flip', 'layer', 'z', 'deck', 'from'].includes(k) && !v) v = undefined;
   if (k === 'layer' && v) { setLayer(s, v); changed(); return; }
+  if (k === 'kind' && s.list === 'bars') { const g = gateKinds().find((q) => q.list === 'bars' && (q.o.kind === 'phobos' ? q.o.needs : q.o.kind) === v); if (g) { for (const q of ['kind', 'look', 'needs', 'text', 'atlas']) delete o[q]; Object.assign(o, clone(g.o)); } changed(); return; }
   if (v === undefined) delete o[k]; else o[k] = v;
   if (k === 'text' && typeof v === 'string') o.text = v.toUpperCase();   // game strings stay in capitals (sentence() sets them as prose)
   changed();
@@ -853,12 +991,23 @@ function fillLib() {
       el.appendChild(d); if (++n > 600) return; } } }
   if (!n) el.innerHTML = '<p class="muted">Nothing here.</p>';
 }
-// a frame of an atlas drawn small for a palette (painted once its atlas is in)
+// how big the pictures of the palettes are (the previews control in the header): the box each is drawn into, in px
+const THUMB = { s: [84, 64], m: [116, 92], l: [150, 120], xl: [210, 168] }, THUMB_STORE = 'vesperwrithe-roomedit-thumb';
+S.thumb = THUMB[localStorage.getItem(THUMB_STORE)] ? localStorage.getItem(THUMB_STORE) : 'l';
+const thumbSize = () => { const [w, h] = THUMB[S.thumb] || THUMB.l; return [w - 8, h]; };
+function setThumb(v, quiet) {
+  if (!THUMB[v]) v = 'l'; S.thumb = v; try { localStorage.setItem(THUMB_STORE, v); } catch (e) { /* */ }
+  const [w, h] = THUMB[v], st = document.documentElement.style; st.setProperty('--th', w + 'px'); st.setProperty('--thh', h + 'px'); $('sThumb').value = v;
+  for (const k of Object.keys(icons)) delete icons[k];
+  if (quiet || !S.room) return; fillLib(); fillScenery(); fillFoes(); fillThings(); fillGates($('ways')); if (S.mode === 'coll') collPane(); if (S.mode === 'bg') fillBgPics();
+}
+// a frame of an atlas drawn for a palette, as large as fits in whole steps of its pixels (painted once its atlas is in)
 const pending = new Set();
-function thumb(atlas, k, W = 72, H = 58) { const c = canvasOf(W, H); c.dataset.atlas = atlas; c.dataset.k = k; if (!paintThumb(c)) pending.add(c); return c; }
+function thumb(atlas, k, W, H) { if (!W) [W, H] = thumbSize(); const c = canvasOf(W, H); c.dataset.atlas = atlas; c.dataset.k = k; if (!paintThumb(c)) pending.add(c); return c; }
+const fitScale = (W, H, w, h) => { const f = Math.min(W / w, H / h); return f >= 1 ? Math.min(6, Math.floor(f)) : f; };
 function paintThumb(c) {
   const a = c.dataset.atlas, k = c.dataset.k; if (!need(a)) return false; const f = ART.atlases[a].frames[k]; if (!f) return true;
-  const x = c.getContext('2d'), s = Math.min(1, c.width / f.w, c.height / f.h); x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height);
+  const x = c.getContext('2d'), s = fitScale(c.width, c.height, f.w, f.h); x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height);
   x.save(); x.scale(s, s); draw(x, a, k, (c.width / s - f.w) / 2 + f.ox, (c.height / s - f.h) / 2 + f.oy); x.restore(); return true;
 }
 function thumbsLater() { for (const c of pending) if (!c.isConnected || paintThumb(c)) pending.delete(c); }
@@ -874,7 +1023,7 @@ function fillScenery() {
   if (!r.kit && tm) { const ks = Object.keys(tm.frames).filter((k) => /^(feat|hang)\d+$/.test(k)); if (ks.length || tm.frames.col) { const g = sec('Furnishings', 'Painted only where they stand clear of the masonry.');
     if (tm.frames.colTop) item(g, tilesOf(), 'col', 'column', { list: 'feats', o: { k: 'col' }, name: 'column' }, 'colTop');
     for (const k of ks) item(g, tilesOf(), k, k, { list: 'feats', o: { k }, name: k }); } }
-  if (r.kit) { const g = sec('Scaffold', 'A standard from the floor under the pointer to the vault over it.'); const d = document.createElement('div'); d.className = 'it'; const c = canvasOf(72, 58), x = c.getContext('2d'); POLE.forEach((q, i) => { x.fillStyle = q; x.fillRect(34 + i, 2, 1, 54); }); x.fillStyle = POLE[3]; x.fillRect(33, 20, 6, 2); d.appendChild(c); d.insertAdjacentHTML('beforeend', '<span>pole</span>'); d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); startPlace({ list: 'poles', o: {}, name: 'pole' }); }); g.appendChild(d); }
+  if (r.kit) { const g = sec('Scaffold', 'A standard from the floor under the pointer to the vault over it.'); const d = document.createElement('div'); d.className = 'it'; const [TW, TH] = thumbSize(), c = canvasOf(TW, TH), x = c.getContext('2d'), m = TW >> 1; POLE.forEach((q, i) => { x.fillStyle = q; x.fillRect(m - 2 + i, 2, 1, TH - 4); }); x.fillStyle = POLE[3]; x.fillRect(m - 3, TH / 3, 6, 2); d.appendChild(c); d.insertAdjacentHTML('beforeend', '<span>pole</span>'); d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); startPlace({ list: 'poles', o: {}, name: 'pole' }); }); g.appendChild(d); }
   for (const a of new Set([...(r.feats || []), ...(r.codeBase.feats || [])].filter((f) => f.atlas).map((f) => f.atlas))) { const M = atlasMeta(a); if (!M) continue; const g = sec(`Set pieces: ${a}`); let n = 0;
     for (const k of Object.keys(M.frames)) { item(g, a, k, k, { list: 'feats', o: { k, atlas: a }, name: k }); if (++n >= 400) break; } }
   const ov = [...new Set([...(r.over || []), ...(r.codeBase.over || [])].map((o) => o.k))];
@@ -884,11 +1033,11 @@ function fillScenery() {
 const allFoes = () => [...ZOMBIES, ...Object.keys(KINDS).sort()];
 const icons = {}; let iconT = 0, iconTries = 0;
 function foeIcon(kind) {
-  const c = canvasOf(32, 32), x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  const [W, H] = thumbSize(), c = canvasOf(W, H), x = c.getContext('2d'); x.imageSmoothingEnabled = false;
   if (icons[kind]) { x.drawImage(icons[kind], 0, 0); return c; }
   const { at, fr } = foeLook(kind), A = at && ART.atlases[at], f = A && fr && A.frames[fr];
-  if (f) { const s = Math.min(1, 32 / f.w, 32 / f.h); x.scale(s, s); draw(x, at, fr, (32 / s) / 2 - f.w / 2 + f.ox, 32 / s - (f.h - f.oy)); const k = canvasOf(32, 32); k.getContext('2d').drawImage(c, 0, 0); icons[kind] = k; }
-  else { x.fillStyle = '#633'; x.fillRect(10, 4, 12, 28); if (!iconT && iconTries < 80) iconT = setTimeout(() => { iconT = 0; iconTries++; if ($('tab-foes').classList.contains('on')) fillFoes(true); }, 500); }
+  if (f) { const s = fitScale(W, H, f.w, f.h); x.scale(s, s); draw(x, at, fr, (W / s) / 2 - f.w / 2 + f.ox, H / s - (f.h - f.oy)); const k = canvasOf(W, H); k.getContext('2d').drawImage(c, 0, 0); icons[kind] = k; }
+  else { x.fillStyle = '#633'; x.fillRect(W / 2 - 6, H * 0.2, 12, H * 0.75); if (!iconT && iconTries < 80) iconT = setTimeout(() => { iconT = 0; iconTries++; if ($('tab-foes').classList.contains('on')) fillFoes(true); }, 500); }
   return c;
 }
 function fillFoes(again) {
@@ -913,13 +1062,48 @@ const THINGS = [
   { name: 'Save shrine', o: { type: 'save' } }, { name: 'Warp stone', o: { type: 'warp' } },
   { name: 'Sentry foe (stands, never streams)', o: { type: 'foe', kind: 'walker' } },
 ];
+// a notice board, for the palette (a sign is drawn by the game as words, src/ui.js)
+function signIcon() { const [W, H] = thumbSize(), c = canvasOf(W, H), x = c.getContext('2d'); x.fillStyle = '#653c22'; x.fillRect(W / 2 - 2, H * 0.45, 4, H * 0.5); x.fillStyle = '#8a5a30'; x.fillRect(W * 0.28, H * 0.18, W * 0.44, H * 0.32); x.fillStyle = '#d8c8a0'; for (let i = 0; i < 3; i++) x.fillRect(W * 0.33, H * 0.24 + i * H * 0.08, W * 0.34, 2); return c; }
 function fillThings() {
   const el = $('things'); el.innerHTML = '';
-  for (const t of THINGS) { const d = document.createElement('div'); d.className = 'it'; d.innerHTML = `<span>${esc(t.name)}</span><small>${t.o.type}</small>`;
+  for (const t of THINGS) { const d = document.createElement('div'); d.className = 'it'; const l = thingLook(t.o); d.title = t.name;
+    d.appendChild(l ? thumb(l[0], l[1]) : t.o.type === 'foe' ? foeIcon(t.o.kind) : signIcon()); d.insertAdjacentHTML('beforeend', `<span>${esc(t.name)}</span><small>${t.o.type}</small>`);
     d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); const o = clone(t.o); if (['save', 'warp'].includes(o.type)) o.id = S.room.id; startPlace({ list: 'ents', o, name: t.name }); }); el.appendChild(d); }
   el.insertAdjacentHTML('beforeend', '<p class="muted small">A chest is known by its room and what is in it: two chests of the same thing in one room open together. Give the second another item (a weapon id, "gold" or "arms").</p>');
+  if (!$('needList')) { const dl = document.createElement('datalist'); dl.id = 'needList'; dl.innerHTML = abilities().map((w) => `<option value="${w}">`).join(''); document.body.appendChild(dl); }
   if (!$('itemList')) { const dl = document.createElement('datalist'); dl.id = 'itemList'; dl.innerHTML = ['gold', 'arms', ...Object.keys(WEAPONS)].map((w) => `<option value="${w}">`).join(''); document.body.appendChild(dl); }
 }
+// the ways through (barriers, rings, a floor that gives way, a cracked floor, water and lava): offered in the first way of
+// working (the Ways tab) and in the second (under the collision's kinds). Every barrier is shut till he has what it needs.
+const BAR_NAMES = { grate: ['Iron grate', 'mist passes through it'], portc: ['Portcullis', 'drops behind him for a lord\'s fight, rises when he takes the soul'], seal: ['Black iron seal', 'the sigil breaks it'],
+  fake: ['False wall', 'masonry till the glass shows it false'], spirit: ['Spirit wall', 'a shade\'s dash passes it'], dark: ['Veil of dark', 'the lantern lights the way through'],
+  gaol: ['Oubliette gate', 'the gaoler\'s key'], keep: ['Throne door', 'opens when the seneschal falls'] };
+function gateKinds() {
+  const out = Object.keys(BAR_NAMES).filter((k) => GATES[k]).map((k) => ({ list: 'bars', name: BAR_NAMES[k][0], note: BAR_NAMES[k][1], o: { kind: k, needs: GATES[k].needs, text: GATES[k].text }, pic: k }));
+  for (const k of Object.keys(GATES).filter((q) => q.startsWith('ph_'))) out.push({ list: 'bars', name: 'City grille: ' + k.slice(3), note: 'opens with ' + k, o: { kind: 'phobos', look: GATES[k].look, needs: k, text: GATES[k].text }, pic: 'ph' });
+  out.push({ list: 'rings', name: 'Grapple ring', note: 'he swings from it (UP in the air)', o: {}, pic: 'ring' }, { list: 'bridges', name: 'Floor that gives way', note: 'one a room: it falls in under him and comes back', o: {}, pic: 'bridge' },
+    { list: 'cracks', name: 'Cracked floor', note: 'one a room: the dive breaks it for good', o: {}, pic: 'crack' }, { list: 'liquids', name: 'Water', note: 'he wades it; the tide lets him swim', o: { kind: 'water' }, pic: 'water' }, { list: 'liquids', name: 'Lava', note: 'it burns', o: { kind: 'lava' }, pic: 'lava' });
+  return out;
+}
+function gateIcon(g) {
+  const [W, H] = thumbSize(), c = canvasOf(W, H), x = c.getContext('2d'), sw = (fill, top) => { x.fillStyle = fill; x.fillRect(W * 0.2, H * 0.3, W * 0.6, H * 0.6); if (top) { x.fillStyle = top; x.fillRect(W * 0.2, H * 0.3, W * 0.6, 2); } };
+  const fr = { grate: ['gates', 'grate'], portc: ['gates', 'portc'], seal: ['props', 'seal'], gaol: ['gates', 'sealGaol'], keep: ['gates', 'sealKeep'], ring: ['gates', 'ring'], ph: ['phobos', g.o.look] }[g.pic];
+  if (fr) return thumb(fr[0], fr[1]);
+  if (g.pic === 'dark') sw('#04030c'); else if (g.pic === 'spirit') { sw('rgba(201,149,255,.45)'); x.fillStyle = '#fff'; x.fillRect(W / 2 - 2, H * 0.3, 4, H * 0.6); }
+  else if (g.pic === 'fake') { sw('#6a7095'); x.fillStyle = '#353558'; for (let i = 0; i < 4; i++) x.fillRect(W * 0.2, H * 0.3 + i * H * 0.15, W * 0.6, 1); }
+  else if (g.pic === 'bridge') { x.fillStyle = '#653c22'; for (let i = 0; i < 5; i++) x.fillRect(W * 0.1 + i * W * 0.16, H * 0.5, W * 0.14, 6); }
+  else if (g.pic === 'crack') { sw('#6a7095'); x.strokeStyle = '#ffaa3c'; x.beginPath(); x.moveTo(W * 0.3, H * 0.3); x.lineTo(W * 0.45, H * 0.6); x.lineTo(W * 0.6, H * 0.45); x.lineTo(W * 0.7, H * 0.9); x.stroke(); }
+  else if (g.pic === 'water') sw('rgba(60,130,230,.7)', '#aadcff'); else if (g.pic === 'lava') sw('rgba(255,96,32,.8)', '#ffc85a');
+  return c;
+}
+function fillGates(el) {
+  if (!el) return; el.innerHTML = '';
+  if (!S.room.gen) { el.innerHTML = '<p class="muted">This room\'s picture is baked whole: its ways through stay as its code made them.</p>'; return; }
+  for (const g of gateKinds()) { const d = document.createElement('div'); d.className = 'it'; d.title = `${g.name}: ${g.note}`; d.appendChild(gateIcon(g)); d.insertAdjacentHTML('beforeend', `<span>${esc(g.name)}</span>`);
+    d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); startPlace({ list: g.list, o: clone(g.o), name: g.name }); }); el.appendChild(d); }
+}
+// what opens a barrier: everything a barrier or a relic of the game is known by
+const abilities = () => [...new Set([...Object.values(GATES).map((g) => g.needs), ...Object.values(AREA).map((A) => A.gives)].filter((k) => typeof k === 'string' && k))].sort();
 // the room's own lists, every one by name
 const rowOf = (list, i, a, b, dim) => `<div class="it list-row${dim ? ' dim' : ''}" data-list="${list}" data-i="${i}"><span>${esc(a)}</span><small>${esc(b)}</small></div>`;
 const where = (x, y) => `tile ${Math.floor(x / 16)}, row ${Math.floor(y / 16)}`;
@@ -943,6 +1127,10 @@ function roomLists() {
   if (Z.length) h += sec('Foe zones', 'zones', Z, (z) => [(z.kinds || []).join(', '), `tiles ${Math.floor(z.x0 / 16)}–${Math.floor(z.x1 / 16)}, row ${Math.floor(z.y / 16)}`], `<p class="muted small">The seed stands ${gs.length} foe${gs.length === 1 ? '' : 's'} along ${Z.length === 1 ? 'it' : 'them'}, the same every visit (garrison and difficulty included). <button data-a="fixz">Make them fixed places</button></p>`);
   if (gs.length) h += sec('Foes the seed stands', 'ghosts', gs, (s) => [s.kind, where(s.x, s.y)]);
   h += sec('Things', 'ents', r.ents || [], (e) => [e.type + (e.kind ? ':' + e.kind : e.item ? ':' + e.item : ''), where(e.x, e.y)]);
+  if (r.gen) { const tb = (q) => `tiles ${q.x0},${q.y0} to ${q.x1},${q.y1}`;
+    h += sec('Barriers', 'bars', r.bars || [], (b) => [gateName(b), tb(b)]);
+    for (const [l, n, f] of [['rings', 'Grapple rings', (q) => ['ring', where(q.x, q.y)]], ['bridges', 'Floor that gives way', (q) => ['gives way', `tiles ${q.x0 / 16}–${q.x1 / 16 - 1}, row ${q.y / 16}`]], ['cracks', 'Cracked floor', (q) => ['crack', tb(q)]], ['liquids', 'Water and lava', (q) => [q.kind, tb(q)]]])
+      if ((r[l] || []).length) h += sec(n, l, r[l], f); }
   el.innerHTML = h; wireBtns(el); wireRows(el);
 }
 function bgLists() {
@@ -994,6 +1182,14 @@ function checkRoom() {
       if (ty < r.h && ty * TILE - yb < HEAD && ty * TILE - yb >= 0 && r.at(tx, ty - 1) === T.AIR) { add(`${p.ref.split('/').pop()} hangs at his head height (${ty * TILE - yb} px over the floor)`, s, x, yb); break; } } }
     if (layerOf(p) === 'front') for (const d of r.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) { add(`${p.ref.split('/').pop()} (front) covers a doorway`, s, d.x + d.w / 2, d.y + d.h); break; } }
   for (const f of r.gen ? r.feats || [] : []) if (!isCol(f) && !frameOf(featAtlas(f), f.k)) add(`${f.k} is not a picture of ${featAtlas(f)}`, { list: 'feats', o: f }, f.x, f.y);
+  // the ways through: a barrier stands on a floor, in a passage (open, it leaves its cells as air); a crack is masonry
+  const cellsOf = (q, fn) => { for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) if (fn(r.at(x, y), x, y)) return true; return false; };
+  for (const b of r.gen ? r.bars || [] : []) { const s = { list: 'bars', o: b }, n = whatOf(s), cx = (b.x0 + b.x1 + 1) * 8, fy = (b.y1 + 1) * TILE;
+    if (b.kind !== 'fake' && cellsOf(b, (t) => t === T.SOLID)) add(`${n} stands in masonry: opened, it cuts a hole through it`, s, cx, fy);
+    let foot = false; for (let x = b.x0; x <= b.x1; x++) if (ground(r.at(x, b.y1 + 1))) foot = true; if (!foot) add(`${n} has no floor under it`, s, cx, fy);
+    if (b.kind !== 'portc' && b.needs == null) add(`${n} needs nothing to open it: it stays shut`, s, cx, fy); }
+  for (const c of r.gen ? r.cracks || [] : []) if (cellsOf(c, (t) => t !== T.SOLID)) add('the cracked floor is not all masonry (paint it solid in 2 · collision)', { list: 'cracks', o: c }, (c.x0 + c.x1 + 1) * 8, c.y0 * TILE);
+  for (const q of r.gen ? r.rings || [] : []) { let free = true; for (let y = Math.floor(q.y / TILE); y < Math.floor(q.y / TILE) + 3; y++) if (r.at(Math.floor(q.x / TILE), y) === T.SOLID) free = false; if (!free) add('a grapple ring hangs in the masonry', { list: 'rings', o: q }, q.x, q.y); }
   // the collision: a doorway walled up, a flight of stairs that would stop in the air
   if (r.codeGrid) for (const d of r.doors) { let n = 0; for (let y = Math.floor(d.y / TILE); y < Math.ceil((d.y + d.h) / TILE); y++) for (let x = Math.floor(d.x / TILE); x < Math.ceil((d.x + d.w) / TILE); x++) { const i = y * r.w + x; if (x >= 0 && y >= 0 && x < r.w && y < r.h && r.g[i] === T.SOLID && r.codeGrid[i] !== T.SOLID) n++; }
     if (n) add(`the doorway to ${d.to} has masonry painted into it: he cannot walk through`, null, d.x + d.w / 2, d.y + d.h / 2); }
@@ -1115,11 +1311,12 @@ for (const [id, k] of [['tPieces', 'pieces'], ['tScenery', 'scenery'], ['tFoes',
 $('sArea').onchange = fillGroups; $('sGroup').onchange = fillLib; $('qLib').oninput = fillLib; $('qFoe').oninput = fillFoes; $('cFoeArea').onchange = fillFoes;
 $('sBrush').onchange = (e) => { S.tile.size = +e.target.value; hintLine(); S.dirty = true; };
 $('sBgArea').onchange = fillBgPics; $('sBgGroup').onchange = fillBgPics;
+$('sThumb').onchange = (e) => setThumb(e.target.value);
 document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach((q) => q.classList.toggle('on', q === b));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
-  if (b.dataset.tab === 'foes') fillFoes(); if (b.dataset.tab === 'room') roomLists();
+  if (b.dataset.tab === 'foes') fillFoes(); if (b.dataset.tab === 'room') roomLists(); if (b.dataset.tab === 'ways') fillGates($('ways'));
 }));
 window.addEventListener('resize', () => { resize(); clampCam(); });
 
@@ -1127,9 +1324,9 @@ status('loading the art…');
 LIBS = await fetch('assets/libraries.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
 await loadArt();
 need('gates'); need('zombie');
-listRooms(); fillRooms(); resize();
+setThumb(S.thumb, true); listRooms(); fillRooms(); resize();
 const want = (location.hash.match(/room=([\w-]+)/) || [])[1] || new URLSearchParams(location.search).get('room') || 'cloister_0';
 const wantMode = new URLSearchParams(location.search).get('mode'); if (MODES[wantMode]) S.mode = wantMode;
 openRoom(want);
 requestAnimationFrame(frame);
-window.__roomedit = { S, ROOMS, WORK, openRoom, recompose, items, bgItems, boxOf, pick, setMode, ghosts, decoView, stateOf, applyState, checkWork, changed, own, pushUndo, save: () => clone(WORK) };   // for tests and the console
+window.__roomedit = { S, ROOMS, WORK, EDITS, openRoom, recompose, items, bgItems, boxOf, pick, setMode, ghosts, decoView, stateOf, applyState, checkWork, changed, own, pushUndo, save: () => clone(WORK) };   // for tests and the console

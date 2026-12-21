@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOMS } from '../src/rooms.js';
-import '../src/castle.js';
+import { GATES } from '../src/castle.js';
 import '../src/town.js';
 import '../src/phobos.js';
 import '../src/woods.js';
@@ -27,7 +27,7 @@ if ((src.version || 1) > VERSION) { console.error(`${file} is format version ${s
 const mans = {};
 const manifest = (a) => { if (!(a in mans)) { try { mans[a] = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', a, 'manifest.json'), 'utf8')).groups; } catch (e) { mans[a] = null; } } return mans[a]; };
 const ART = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets', 'art.json'), 'utf8')), frames = (a) => (ART.atlases[a] && ART.atlases[a].frames) || null;
-const { errs, notes } = checkRooms(src.rooms, { ROOMS, KINDS, manifest, frames }, EDIT_KEYS);
+const { errs, notes } = checkRooms(src.rooms, { ROOMS, KINDS, manifest, frames, GATES }, EDIT_KEYS);
 for (const n of notes) console.warn('  note: ' + n);
 if (errs.length) { console.error(errs.map((e) => '  ' + e).join('\n') + `\n${errs.length} problem(s): nothing written`); process.exit(1); }
 

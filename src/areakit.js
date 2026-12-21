@@ -75,7 +75,7 @@ function refsOf(r) {
   for (const b of r.bands || []) o.push(sref('parallax', b.k));
   for (const p of r.par || []) o.push(sref('parallax', p.k));
   for (const p of r.props || []) o.push(p.ref);
-  for (const k of Object.values(r.pl || {})) o.push(sref('plats', k)); if (s.plat) o.push(sref('plats', s.plat));
+  for (const k of Object.values(r.pl || {})) if (k[0] !== '#') o.push(sref('plats', k)); if (s.plat) o.push(sref('plats', s.plat));   // ('#…': a grown room's own tileset kinds, src/world.js platKind)
   return o;
 }
 export function kitReady(r) { const a = r.theme; let ok = prepared(r); if (r.kit) { libOf(a); if (!LIBS[a].man) ok = false; }   // a grown room's area may have no library of its own: it waits only for those its pieces come from
@@ -194,7 +194,7 @@ export function composeKit(r, canvasFor) {
       if (x < 0 || r.g[y * W + x] !== T.PLAT || r.bm[y * W + x]) continue;
       let x0 = x, x1 = x; while (x0 > 0 && r.g[y * W + x0 - 1] === T.PLAT) x0--; while (x1 < W - 1 && r.g[y * W + x1 + 1] === T.PLAT) x1++;
       if ((r.stairLands || []).some(([a, b, yy]) => yy === y && a === x0 && b === x1)) continue;   // a stair's landing: paintStairs lays it
-      const kind = (r.pl || {})[x0 + ',' + y] || sk.plat, im = kind && pic(sref('plats', kind), area), m = kind && meta(sref('plats', kind), area), n = x1 - x0 + 1, i = x - x0, X = x * TILE - sx, Y = y * TILE;
+      const ownK = (r.pl || {})[x0 + ',' + y], kind = ownK ? (ownK[0] === '#' ? null : ownK) : sk.plat, im = kind && pic(sref('plats', kind), area), m = kind && meta(sref('plats', kind), area), n = x1 - x0 + 1, i = x - x0, X = x * TILE - sx, Y = y * TILE;
       if (im && m) { const f = ledgeFrame(i, n); t.drawImage(im, f * 16, 0, 16, m.h, X, Y, 16, m.h);
         if (m.chain && (i === 0 || i === n - 1) && has('qchain')) { for (let yy = y - 1; yy >= 0; yy--) { if (r.g[yy * W + x] === T.SOLID) break; draw(t, at, 'qchain', X + (i ? 10 : 2), yy * TILE); } } }
       else if (has('pm')) { const l = i > 0, rr = i < n - 1; draw(t, at, l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1', X, Y); }
