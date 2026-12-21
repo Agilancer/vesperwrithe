@@ -188,15 +188,16 @@ export const STAIR_PLANS = {
   "cloister_7": [
     ["10qnc2j",12,"141,22,9,-1,132,4,3,;130,13,11,1,141,0,,",3,"fallback: 141,21\\9 (2 flights, 31 of 31 tried, none walks)"]],
   "cloister_8": [
-    ["1snxscl",3,"26,23,12,-1,14,4,3,;12,11,9,1,21,0,,",3,"fallback: 26,22\\12 (2 flights, 24 of 24 tried, none walks)"]],
+    ["1waa03f",3,"26,23,12,-1,14,4,3,;12,11,9,1,21,0,,",3,"fallback: 26,22\\12 (2 flights, 24 of 24 tried, none walks)"]],
   "cloister_9": [
-    ["14rsv3b",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["kfvptv",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "cloister_a": [
     ["1708eor",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 28 of 28 tried, none walks)"]],
   "cloister_c": [
     ["1xkn6dv",8,"100,22,8,1,108,4,3,;110,14,12,-1,98,0,,",3,"fallback: 100,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "cloister_d": [
-    ["192p4yz",4,"5,36,12,1,17,0,,",1]],
+    ["1p1xnia",0,"60,36,10,-1,50,4,3,;48,26,4,1,52,0,,",3],
+    ["1hoyd2v",13,"2,36,5,1,7,4,,t;10,31,7,1,17,0,,",0,"fallback: 2,35/5 (2 flights, 18 of 18 tried, none walks)"]],
   "cloister_g": [
     ["9nov8h",22,"6,23,6,1,12,4,3,;14,17,6,-1,8,0,,",3,"fallback: 6,22/6 (2 flights, 34 of 34 tried, none walks)"]],
   "conservatory_4l": [
