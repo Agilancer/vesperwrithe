@@ -161,7 +161,7 @@ export function makeTitle(onStart) {
       const slotRow = (i, y, on, hot) => {
         const sv = T.saves[i]; plate(px, y, pw, 28, on);
         title(ctx, String(i + 1), px + 9, y + 9, on ? GOLD[4] : DIM);
-        if (sv) { title(ctx, sv.name || 'STRAKER', px + 24, y + 3, on ? GOLD[4] : DIM); if (sv.cleared) crown(ctx, px + 24 + titleW(sv.name || 'STRAKER') + 6, y + 4); const info = 'LEVEL ' + sv.lvl + DOT + where(sv) + DOT + clock(sv.time); text(ctx, textW(info) < pw - 32 ? info : 'LEVEL ' + sv.lvl + DOT + clock(sv.time), px + 24, y + 18, on ? DIM : FAINT); }
+        if (sv) { title(ctx, sv.name || 'STRAKER', px + 24, y + 3, on ? GOLD[4] : DIM); if (sv.cleared || sv.crown) crown(ctx, px + 24 + titleW(sv.name || 'STRAKER') + 6, y + 4); const info = 'LEVEL ' + sv.lvl + DOT + where(sv) + DOT + clock(sv.time); text(ctx, textW(info) < pw - 32 ? info : 'LEVEL ' + sv.lvl + DOT + clock(sv.time), px + 24, y + 18, on ? DIM : FAINT); }
         else { title(ctx, 'New Journey', px + 24, y + 3, on ? GOLD[4] : DIM); text(ctx, 'AN EMPTY PAGE', px + 24, y + 18, on ? DIM : FAINT); }
         if (on) { gem(ctx, px - 10 - bob, y + 11); gem(ctx, px + pw + 5 + bob, y + 11); }
         if (hot) T.hot.push({ x: px, y, w: pw, h: 28, fn: () => { T.sel = i; choose(i); } });

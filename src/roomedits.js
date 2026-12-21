@@ -12,17 +12,37 @@
 //   walls  [{ k, x0, y0, x1, y1, dim, z }]              the back wall by region, in tiles (k: a surface, 'key' or 'area:key')
 //   bands  [{ k, x0, x1, y, dim, dx }]                  strips of architecture on the back wall (k: a parallax picture)
 //   par    [{ k, p, y, dim, drift, ground, dx }]        the layers behind the room, far to near
+//   bars   [{ kind, x0, y0, x1, y1, needs, text, look }] barriers in tiles (src/castle.js GATES: a grate, a portcullis, a seal,
+//                                                       a false wall, a spirit wall, a veil of dark, a gaol or throne seal; 'phobos'
+//                                                       a city's grille, drawn as its look): shut till he has what it needs
+//   rings  [{ x, y }]                                   grapple rings (px)
+//   bridges [{ x0, x1, y }]                             a floor that gives way under him (px; one a room: src/enemies.js r.bridge)
+//   cracks [{ x0, y0, x1, y1 }]                         a cracked floor the dive breaks (tiles; one a room: r.crack)
+//   liquids [{ kind, x0, y0, x1, y1 }]                  water or lava, in tiles
+//   plats  [{ x, y, k }]                                what the ledge whose run holds tile (x, y) is painted as: a library's
+//                                                       plats picture ('key' or 'area:key'), or in a grown room '#plain' (the
+//                                                       tileset's own ledge) or '#q<i>' (the area's kind i, tools/art/plats.mjs)
 //   tiles  [[x, y, n, t]]                               collision: n cells along row y from column x made t (src/rooms.js T)
-//   look   { fog, wallDim, skin, backF, fillF, moon, plate }   the room's air and dress (null: none; plate false: no landmark plate;
-//                                                       backF 'none': no back wall, so the layers behind show through)
+//   look   { fog, wallDim, skin, backF, fillF, moon, plate, stairMat }   the room's air and dress (null: none; plate false: no
+//                                                       landmark plate; backF 'none': no back wall, so the layers behind show
+//                                                       through; stairMat 'stone', 'timber' or 'iron': what a designed room's
+//                                                       flights are built of, src/stairart.js)
 // A key the edit does not name is left as the code built it. `base` is a fingerprint of what the code built when the edit
 // was made: if the room's code has changed since, the edit still applies, and the editor and the console say so.
 // This file is written by `node tools/room_import.mjs <save.json>` or by the editor's Publish button (edit/io.js keeps the
 // EDITS block plain JSON between its two marks); do not edit it by hand.
 export const EDITS = {};   // end of EDITS
 
-export const EDIT_KEYS = ['props', 'par', 'bands', 'spawns', 'ents', 'walls', 'feats', 'deco', 'over', 'zones', 'poles', 'tiles', 'look'];
-export const LOOK_KEYS = ['fog', 'wallDim', 'skin', 'backF', 'fillF', 'moon', 'plate'];
+export const EDIT_KEYS = ['props', 'par', 'bands', 'spawns', 'ents', 'walls', 'feats', 'deco', 'over', 'zones', 'poles', 'bars', 'rings', 'bridges', 'cracks', 'liquids', 'plats', 'tiles', 'look'];
+export const LOOK_KEYS = ['fog', 'wallDim', 'skin', 'backF', 'fillF', 'moon', 'plate', 'stairMat'];
+const TILE = 16, PLAT = 2;
+// the keys a room keeps otherwise than as a list of its own (a single bridge, a single crack, its ledges' kinds by run): what
+// the editor and an edit see of them. sync(r) puts them back where the game reads them.
+const VIEW = {
+  bridges: (r) => (r.bridge ? [r.bridge] : []),
+  cracks: (r) => (r.crack ? [r.crack] : []),
+  plats: (r) => Object.entries(r.pl || {}).map(([key, k]) => { const [x, y] = key.split(',').map(Number); return { x, y, k }; }),
+};
 export const LIVE_KEY = 'vesperwrithe-roomedit-live';
 // the lists the first editor wrote: an edit naming only these has the same base as it had then
 const FIRST = ['props', 'par', 'bands', 'spawns', 'ents'];
@@ -33,8 +53,8 @@ const hashBytes = (a) => { let h = 2166136261; for (let i = 0; i < a.length; i++
 export const names = (E, k) => !!E && E[k] != null && (k === 'look' ? typeof E[k] === 'object' && !Array.isArray(E[k]) : Array.isArray(E[k]));
 // what the room's own code built, for the keys an edit can replace (the seed's props are worked out where they are painted,
 // src/world.js decoList; the collision is the grid itself, r.codeGrid; the look is r.codeLook)
-export const baseOf = (r) => { const o = {}; for (const k of EDIT_KEYS) { if (k === 'tiles') o.tiles = []; else if (k !== 'look' && k !== 'deco' && r[k]) o[k] = clone(r[k]); } return o; };
-export const lookOf = (r) => ({ fog: r.fog ?? null, wallDim: r.wallDim ?? null, skin: r.skin ? clone(r.skin) : null, backF: r.backF ?? null, fillF: r.fillF ?? null, moon: r.moon ? clone(r.moon) : null, plate: !r.noPlate });
+export const baseOf = (r) => { const o = {}; for (const k of EDIT_KEYS) { const v = VIEW[k] ? VIEW[k](r) : r[k]; if (k === 'tiles') o.tiles = []; else if (k !== 'look' && k !== 'deco' && v) o[k] = clone(v); } return o; };
+export const lookOf = (r) => ({ fog: r.fog ?? null, wallDim: r.wallDim ?? null, skin: r.skin ? clone(r.skin) : null, backF: r.backF ?? null, fillF: r.fillF ?? null, moon: r.moon ? clone(r.moon) : null, plate: !r.noPlate, stairMat: r.stairMat ?? null });
 // The fingerprint an edit's base is checked against: what the code built of the first editor's five lists, and of each
 // other key the edit names (the grid, for its collision).
 export function printOf(r, E) {
@@ -61,11 +81,43 @@ export function applyEdits(r) {
   if (names(E, 'deco')) { r.deco = clone(E.deco); r.decoSet = true; }
   if (names(E, 'tiles')) setTiles(r, E.tiles);
   if (names(E, 'look')) setLook(r, E.look);
+  sync(r);
 }
 export function keepCode(r) {
   r.codeBase = baseOf(r); r.codeFp = fingerprint(r); r.codeLook = lookOf(r);
   if (r.g) r.codeGrid = r.g.slice(); if (r.bm) r.codeBm = r.bm.slice();
   if (r.stairLands) r.codeLands = r.stairLands.slice(); if (r.newFlights) r.codeFlights = r.newFlights.slice();
+  for (const k of Object.keys(VIEW)) r[k] = clone(r.codeBase[k] || []);
+  r.codeBars = (r.bars || []).slice();   // (a barrier's needs may be worked out by its code: a function, which no edit can hold)
+}
+// the run of ledge (T.PLAT) that holds tile (x, y), by its first tile ('x0,y', as src/areakit.js r.pl keys it), or null
+export function runKey(r, x, y) {
+  const W = r.w, g = r.g; if (!g || !(x >= 0 && x < W && y >= 0 && y < r.h) || g[y * W + x] !== PLAT) return null;
+  while (x > 0 && g[y * W + x - 1] === PLAT) x--; return x + ',' + y;
+}
+// The editor's lists put back where the game reads them (the bridge, the crack, the ledges' kinds by run), and the cells the
+// painter and the stair planner keep clear of marked again (r.bm: 1 a barrier, 2 a false wall, 3 a bridge, 4 a crack): from
+// the code's marks less the cells the collision changed, then, once the barriers, the crack or the bridge differ from the
+// code's, the code's own marks of them taken off and theirs put on.
+export function sync(r) {
+  for (const b of r.bars || []) if (b && b.needs == null) { const c = (r.codeBars || []).find((q) => typeof q.needs === 'function' && q.kind === b.kind && (q.look || '') === (b.look || '')); if (c) b.needs = c.needs; }
+  if (r.bridges) r.bridge = r.bridges[0] || null;
+  if (r.cracks) r.crack = r.cracks[0] || null;
+  if (r.plats && (r.pl || r.plats.length)) { const m = {}; for (const q of r.plats) { const key = q && runKey(r, q.x, q.y); if (key && !(key in m)) m[key] = q.k; } r.pl = m; r.platK = null; r.platN = 0; }
+  if (!r.bm || !r.codeBm || !r.codeGrid || r.codeGrid.length !== r.g.length) return;
+  const W = r.w, H = r.h, B = r.codeBase || {}, bm = r.bm;
+  bm.set(r.codeBm); for (let i = 0; i < bm.length; i++) if (r.g[i] !== r.codeGrid[i]) bm[i] = 0;
+  const same = (k) => JSON.stringify(r[k] || []) === JSON.stringify(B[k] || []);
+  if (same('bars') && same('cracks') && same('bridges')) return;
+  const box = (x0, y0, x1, y1, f) => { for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) f(y * W + x); };
+  const off = (...v) => (i) => { if (v.includes(bm[i])) bm[i] = 0; }, on = (v) => (i) => { bm[i] = v; };
+  const span = (q, f) => box(Math.floor(q.x0 / TILE), Math.floor(q.y / TILE), Math.ceil(q.x1 / TILE) - 1, Math.floor(q.y / TILE), f);
+  for (const b of B.bars || []) box(b.x0, b.y0, b.x1, b.y1, off(1, 2));
+  for (const c of B.cracks || []) box(c.x0, c.y0, c.x1, c.y1, off(4));
+  for (const q of B.bridges || []) span(q, off(3));
+  for (const b of r.bars || []) box(b.x0, b.y0, b.x1, b.y1, on(b.kind === 'fake' ? 2 : 1));
+  for (const c of r.cracks || []) box(c.x0, c.y0, c.x1, c.y1, on(4));
+  for (const q of r.bridges || []) span(q, on(3));
 }
 // The collision as the code built it with runs laid over it (a cell an edit sets is a plain cell: no barrier, no crack),
 // and what is worked out from the grid kept up with it: the stairs' landings and flights, the ledges' kinds, the seed's props.
@@ -82,7 +134,7 @@ export function setTiles(r, runs) {
 // The look as the code made it with the edit's own values over it: null takes a thing away (fog: none, so the night shows),
 // a skin's fields are laid over the code's skin one by one, plate false leaves the landmark plate off.
 export function setLook(r, L) {
-  const C = r.codeLook || lookOf(r); r.look = L ? clone(L) : undefined;
+  const C = r.codeLook || lookOf(r); r.look = L ? clone(L) : undefined; delete r._stairLook;   // (src/stairart.js keeps a room's stair look once worked out)
   for (const k of LOOK_KEYS) {
     const v = L && k in L ? L[k] : C[k];
     if (k === 'plate') { if (v === false) r.noPlate = true; else delete r.noPlate; continue; }

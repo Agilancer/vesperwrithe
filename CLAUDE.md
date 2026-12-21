@@ -16,7 +16,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.
 - Any room can be edited by hand in the room editor (`edit/`, online at https://agilancer.github.io/vesperwrithe/edit/, see
   `docs/ROOM_EDITOR.md`), on its keys 1, 2, 3 (never `/` or `'`): what stands in it (library pieces from any area, its set
-  pieces, furnishings and the area's props, the foes' places and the seed's, chests and other things), its collision, and
+  pieces, furnishings and the area's props, the foes' places and the seed's, chests and other things, the ways through: barriers,
+  rings, a floor that gives way, a cracked floor, water and lava), its collision (ledge kinds, stair stuff, whole flights), and
   its background (wall regions, bands, the layers behind, fog, skin, plate). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
   into `src/roomedits.js`, which is laid over each room after its code builds it. Never edit that file by hand, and
   remember an edited room's lists, grid and look come from there, not from its area file. `node tools/check_rooms.mjs`
@@ -171,6 +172,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   journey in figures), the credits (the owner's words, `CARDS`: cards that come up out of the dark and go back into it
   between film bars, embers and shafts of light) and a choice to walk on or go back to the title. It plays once a
   journey and marks the save `cleared` (a crown on the title). Try it with `?play=new&ending` (`ending=credits` for the cards).
+- **The tale** (`src/lore.js`): the story stage (`storyStage`, 0 to 5 as the lords fall), the plaques he reads with UP
+  (`PLAQUES`, each placed by the rule of `tools/lore_spots.mjs`), what the townsfolk and Master Aldric Pell say as the
+  tale goes on (`STAGE_LINES`, `KIN`, `PELL`, each once a journey through `save.loreSeen`), the lords' words (`BOSS_LINES`,
+  never the Capstan Bull's) and the book's Codex page (`save.codex`). **The V and T rule**: nothing of Tessariel's (her
+  name, her blue and gold, the flame, her oaths) is written or said on Velscour's ground, Phobos or the castle; only
+  Bellmourn keeps her. `node tools/test_lore.mjs` must report 0 faults.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

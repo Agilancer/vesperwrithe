@@ -9,14 +9,21 @@ parallax included, so what you see is what the game shows. It is worked on in th
 **3** (or the buttons at the top left):
 
 1. **Things in it**: everything that stands in the room, whether you put it there or the room was built or grown with
-   it, can be picked, moved, flipped, layered, copied and deleted, and new ones set down.
-2. **Collision**: the room's grid (air, masonry, ledges, stairs), painted cell by cell, in boxes, or by flood.
+   it, can be picked, moved, flipped, layered, copied and deleted, and new ones set down, the ways through included
+   (barriers, grapple rings, a floor that gives way, a cracked floor, water and lava).
+2. **Collision**: the room's grid (air, masonry, ledges, stairs), painted cell by cell, in boxes, by flood, or a whole
+   flight at a time; what the ledges are built as and the stuff of the stairs.
 3. **Background**: the back wall (the tileset's, none, or a library's surfaces region by region), the bands of
    architecture on it, the layers behind the room, its air (fog or the night sky), the landmark plate, a designed
    room's skin (masonry, floors, soffits, ledges), its earth and its moon.
 
 The castle's plan (which rooms, where, and the doorways between them) stays as the code builds it. No key of the editor
 is `/` or `'` (browsers keep them for quick find).
+
+**Previews** (top bar: small, medium, large, huge; kept in the browser) sizes every picture on the left: the library's
+pieces, the scenery, the foes, the things, the ways through, the ledges and the wall pictures. Drag the left panel's
+corner to widen it. Every list of choices (the library and its group, the Look's masonry, floors, soffits, ledges and
+stairs, the inspector's kinds and pictures) has **◀ ▶** beside it to step through its choices without opening it.
 
 Every room is offered: the castle's and the city's, designed (`kit(r)`) or grown from the plan, the Gallowswood, and the
 rooms painted whole (the road, the hall, the library, Bellmourn, the city's gate). A room painted whole keeps its baked
@@ -38,6 +45,21 @@ The tabs on the left set new things down (click one, then click in the room; hol
   (`r.spawns`, see `makeSlots` in `src/enemies.js`), held still off screen like every other.
 - **Things**: chests (`item`: `gold`, `arms` or a weapon id), candles, braziers, signs (their text in capitals),
   life and mana vessels, save shrines, warp stones, sentry foes.
+- **Ways** (a room that is not painted whole): what bars or opens his way.
+  - **Barriers** (`r.bars`, `GATES` in `src/castle.js`): the iron grate, the portcullis, the black iron seal, a false
+    wall, a spirit wall, a veil of dark, the oubliette's gate, the throne door, and the city's grilles. Each stays shut
+    till he has what it `needs` (an ability, a relic's name, a city gate's key: the field offers the game's names) and
+    shows its `text` when he meets it. Click over the floor it stands on and it fills the passage up to the vault (five
+    rows at most), or drag out its box. A barrier sets its cells as masonry when shut, so it stands in air.
+  - **Grapple rings** (`r.rings`): he swings from one (UP in the air).
+  - **A floor that gives way** (`r.bridge`, one a room): click its row or drag along it; it falls in under him and
+    comes back.
+  - **A cracked floor** (`r.crack`, one a room): the dive breaks it for good. Setting one down makes its cells masonry.
+  - **Water and lava** (`r.liquids`): click over the floor and it fills the three rows over it, or drag out its box.
+
+  They are moved, nudged (a tile a key), copied and deleted like anything else, and their box is edited in the
+  inspector in tiles (a bridge's in px). A new floor that gives way or cracked floor takes the place of the room's
+  other one. They are drawn with the game's own frames.
 - **Room**: every piece, set piece, furnishing, prop, foe, zone and thing of the room by name (click one to go to it).
 
 What the room already holds is selected the same way as what you set down:
@@ -70,10 +92,19 @@ edits any field of what is selected; `+ field` adds one (`name=value`, JSON or p
 ## 2 · Collision
 
 Choose a kind (`A` air, `S` masonry, `L` ledge, `U` stair rising to the right, `D` stair falling to the right) and a tool
-(`B` brush, `R` box, `G` fill, `I` pick), then paint: left button the kind, right button air. Shift+drag draws a box
-with the brush, Alt+click takes the kind under the pointer, `+` / `−` size the brush. Cells that differ from the code are
-outlined; a violet dot marks a barrier, a false wall or a bridge, an amber one a crack (paint over it and it is a plain
-cell). **Collision as its code built it** takes the room's grid back.
+(`B` brush, `R` box, `G` fill, `T` flight, `I` pick), then paint: left button the kind, right button air. Shift+drag
+draws a box with the brush, Alt+click takes the kind under the pointer (and a ledge's kind), `+` / `−` size the brush.
+**Flight** draws a whole stair: drag from its foot to its head and it lays one step a column, rising or falling the way
+you drag (right button: clears that run). Cells that differ from the code are outlined; a violet dot marks a barrier, a
+false wall or a floor that gives way, an amber one a cracked floor (they are set down, moved and deleted as ways
+through: the **Ways through** list is in this panel too). **Collision as its code built it** takes the room's grid back.
+
+**Ledge kind** (with `L` chosen): what the ledges you paint are built as. Painting over a ledge (one cell is enough)
+gives the whole run that kind: *Keep each ledge's kind* changes nothing, *The room's own* takes it back to what the
+room builds there, *Plain ledge* is the tileset's own, a grown room's *kinds* are its tileset's (`themeMeta(theme).plats`),
+and any library's `plats` (pick the library with ◀ ▶) are drawn by the room's painter, in a designed room or a grown
+one. A run's kind is kept by the cell it starts on (`r.pl`, `'x,y'`). **Stairs** (with `U`, `D` or Flight chosen): a
+designed room's flights are stone, timber or iron (`look.stairMat`, all of them); a grown room's are its tileset's treads.
 
 The painter follows the grid: masonry is drawn where you paint it, ledges get their planks, stairs their treads, and
 the seed's props stand again around the new shape. A flight's landings and flights follow the cells that are left. A
@@ -93,7 +124,7 @@ never a ladder of ledges (CLAUDE.md).
 - **Layers behind the room** (`r.par`, far to near): `+ layer behind` adds the chosen picture; pick a layer in the list,
   then drag anywhere: up and down sets its foot (`y`), across its offset (`dx`). `p` is how fast it moves with the
   camera. A grown room shows its layers once its back wall is set to none.
-- **Look**: a grown room's back wall (the tileset's patterns, or none so the layers behind show) and earth; the
+- **Look**: a designed room's stairs (stone, timber or iron); a grown room's back wall (the tileset's patterns, or none so the layers behind show) and earth; the
   landmark plate on or off; the air (a fog colour, or the night sky with its moon); how dark the wall's regions are;
   a designed room's skin (its masonry, floors, soffits and ledges, from any library), floor depth and fill darkness.
   **Look as its code made it** takes it back.
@@ -155,13 +186,16 @@ removes it. Edits to other rooms already in the file are kept, so several people
 | `src/enemies.js` | `zoneSlots(r)`: where the seed stands the foes of a room's zones (what `makeSlots` and the editor both use). |
 | `assets/libraries.json` | The areas that have a library (`assets/<area>/manifest.json`), written by `tools/art/arealib/bake.mjs`, so the editor never asks for one that is not there. |
 | `tools/room_import.mjs` | The command-line import (Node). |
-| `tools/check_rooms.mjs` | Opens every room in the game and in the editor and reports any error or missing file (`node tools/check_rooms.mjs [game\|editor\|all]`). |
+| `tools/check_rooms.mjs` | Opens every room in the game and in the editor and reports any error or missing file (`node tools/check_rooms.mjs [game\|editor\|all]`); a room opened with nothing changed must read as its committed edit. |
 | `src/state.js` | Save slot 3 (`vesperwrithe.2d.v1.trial`) exists for Play here; the title lists only 0–2. |
 | `.github/workflows/pages.yml` | Copies `edit/` into the published site along with `index.html`, `src`, `assets`. |
 
-The edit of a room is `{ base, props, feats, deco, over, poles, spawns, zones, ents, walls, bands, par, tiles, look }`,
-each optional (see the head of `src/roomedits.js`). `tiles` is runs `[x, y, n, t]` over the code's grid; `look` is
-`{ fog, wallDim, skin, backF, fillF, moon, plate }`, where `null` takes a thing away and a skin's fields are laid over the
+The edit of a room is `{ base, props, feats, deco, over, poles, spawns, zones, ents, walls, bands, par, bars, rings,
+bridges, cracks, liquids, plats, tiles, look }`, each optional (see the head of `src/roomedits.js`). `bridges` and
+`cracks` are lists of one (`r.bridge`, `r.crack`), `plats` is `[{ x, y, k }]` for `r.pl` (a run's first tile and its
+kind: a library ref, `#plain` or `#q<i>`). `sync(r)` (`src/roomedits.js`) turns those lists back into the room's
+fields and its marks (`r.bm`) after an edit, and gives a barrier the code's function `needs` back (a city gate's).  `tiles` is runs `[x, y, n, t]` over the code's grid; `look` is
+`{ fog, wallDim, skin, backF, fillF, moon, plate, stairMat }`, where `null` takes a thing away and a skin's fields are laid over the
 code's one by one.
 
 Inside the page: `WORK[roomId]` holds the keys that differ from the code (plus `base`); `stateOf(r)` works them out and
@@ -200,7 +234,8 @@ its check to `checkRooms` (`edit/io.js`), and its list to `items()` or `bgItems(
   either fold it in yourself and remove the entry (an `{}` import), or leave it.
 - **The plan and the doorways.** Which rooms there are and how they join stays in the code. Reachability is checked by
   `tools/check_castle.mjs` / `check_phobos.mjs`, and doors follow the rules in CLAUDE.md.
-- **Scenarios** (`r.scen`: ambush points, the snuff ward's candles) are not edited yet. They would be a new key in
+- **Scenarios** (`r.scen`: ambush points, the snuff ward's candles) are not edited yet (`node tools/check_scen.mjs`
+  holds them to rules across rooms: never two sealed rooms side by side, four an area). They would be a new key in
   `EDIT_KEYS`, a check in `edit/io.js`, and a list in the page.
 - **Phone editing.** The editor is meant for a desktop browser (mouse, keys). The game itself is what has to work on
   phones.

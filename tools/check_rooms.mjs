@@ -2,7 +2,7 @@
 // game:   enters each room of ROOMS in one page as the game does when he walks in (enterRoom, its foes, doors and magic),
 //         runs a few frames, and reports any error, and any file the room asked for that is not there.
 // editor: opens each room the room editor offers (edit/, docs/ROOM_EDITOR.md) in its three ways of working, checks that
-//         every thing in it has a box and that a room opened with nothing changed reads as unedited.
+//         every thing in it has a box and that a room opened with nothing changed reads as its committed edit (or unedited).
 // It must end with "0 errors, 0 missing files" for each.
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
@@ -43,7 +43,9 @@ if (which === 'editor' || which === 'all') await sweep('editor', '/edit/#room=cl
       R.openRoom(id); R.setMode('obj'); const it = R.items(), out = [];
       for (const s of it) { const bx = R.boxOf(s); if (!bx || bx.some((v) => !Number.isFinite(v))) { out.push('no box for a thing of ' + s.list); break; } }
       R.ghosts(); R.setMode('coll'); R.setMode('bg'); R.bgItems(); R.setMode('obj');
-      const st = Object.keys(R.stateOf(R.S.room)); if (st.length) out.push('opened as edited (' + st.join(', ') + ') with nothing changed');
+      // with nothing changed it reads as its committed edit (src/roomedits.js), or as unedited when it has none
+      const w = R.stateOf(R.S.room), { base, ...want } = (R.EDITS && R.EDITS[id]) || {}, ks = [...new Set([...Object.keys(w), ...Object.keys(want)])].filter((k) => JSON.stringify(w[k]) !== JSON.stringify(want[k]));
+      if (ks.length) out.push((Object.keys(want).length ? 'opened differing from its committed edit (' : 'opened as edited (') + ks.join(', ') + ') with nothing changed');
       return out.join('; ') || null;
     } catch (e) { return e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 3).join(' | '); }
   }, 1400, 800);

@@ -192,7 +192,9 @@ export default {
   die(e, F) {   // only ever on his knee (every other end is held back in hit)
     if (e.lv0 !== undefined) e.lv = e.lv0;   // what he leaves is his room's
     killShots(e, F); e.marks.length = 0; e.beam = null; e.st = 'dying'; e.tm = 0; e.harmless = true; e.atlas = A2; e.lord = true; e.hide = false; e.giant = false;
-    F.anim(e, 'death', true); F.shake(8); F.freeze(8); F.sfx('groan'); return true;
+    F.anim(e, 'death', true); F.shake(8); F.freeze(8); F.sfx('groan');
+    if (F.lordFalls) F.lordFalls(e);   // his last words as he goes down on his own blade (src/lore.js BOSS_LINES.spire.fall); the line over the sword waits for them to go
+    return true;
   },
   // struck, he arches; lifts the sword and drives it into the dais, folds his hands on it and bows; goes to ash round
   // it; the sword stands (a thing of the hall's from here), its fire goes out, and a line is hung over it

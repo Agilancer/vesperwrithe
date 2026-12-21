@@ -10,7 +10,7 @@ import { ROOMS, TILE, T, flightAt, deckHead } from './rooms.js';
 import { rng, hashStr } from './castle.js';
 import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
 import { G, clamp } from './state.js';
-import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed } from './areakit.js';
+import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed, sref } from './areakit.js';
 import { applyEdits } from './roomedits.js';
 import { leafOf } from './doorkinds.js';
 import { waveProps, waveDeco, putFeat, drawFlags, settle } from './flags.js';
@@ -142,7 +142,7 @@ export function composeRoom(r) {
   own = own.filter((f) => ART.atlases[f.atlas] && ART.atlases[f.atlas].frames[f.k]);
   for (const f of own) for (const [fx, fy] of f.flame || []) out.lights.push({ x: f.x + (f.flip ? -fx : fx), y: f.y + fy - 8 });
   // pieces of an area library the room editor has set in this room (src/roomedits.js, src/areakit.js): painted once they are in
-  let kp = []; if (r.props?.length || r.gallery || handDressed(r)) { if (!kitReady(r)) out.kitWait = true; kp = kitProps(r); propLights(kp, out); waveProps(r, kp, out); }
+  let kp = []; if (r.props?.length || r.gallery || (r.pl && Object.values(r.pl).some((k) => k[0] !== '#')) || handDressed(r)) { if (!kitReady(r)) out.kitWait = true; kp = kitProps(r); propLights(kp, out); waveProps(r, kp, out); }
   const ownIn = (f, sx, sw) => { const fr = ART.atlases[f.atlas].frames[f.k], x0 = f.flip ? f.x - (fr.w - fr.ox) : f.x - fr.ox; return x0 + fr.w >= sx && x0 <= sx + sw; };
   // woods: which variant of a lip or a bough's middle each column takes, row by row: hashed (no order the eye can
   // follow, and a ledge over another not its copy), and never the same as the column before it
@@ -208,9 +208,9 @@ export function composeRoom(r) {
       } else if (g === T.PLAT && !r.bm[y * W + x]) {
         // A hand-set gallery in a grown room uses the same six frames as
         // a kit room. Draw one tile at a time across the strip boundary.
-        const ledge = r.gallery?.[y * W + x];
+        const ledge = r.gallery?.[y * W + x] || ownLedge(r, x, y);   // (or a ledge given a library's kind in the room editor: r.pl)
         if (ledge) {
-          const sheet = kitPic('plats/' + ledge.kind, r.theme);
+          const sheet = kitPic(sref('plats', ledge.kind), r.theme);   // ('area:key': another area's)
           if (sheet) {
             const i = x - ledge.left, n = ledge.right - ledge.left + 1;
             const frame = ledgeFrame(i, n);
@@ -259,7 +259,12 @@ function platKind(r, x, y, kinds) {
   if (!kinds) return null; const W = r.w, H = r.h, g = (a, b) => (a < 0 || a >= W || b < 0 || b >= H ? T.SOLID : r.g[b * W + a]);
   let x0 = x, x1 = x; while (g(x0 - 1, y) === T.PLAT) x0--; while (g(x1 + 1, y) === T.PLAT) x1++;
   const memo = r.platK || (r.platK = {}), key = x0 + ',' + y; if (key in memo) return memo[key];
-  let pick = null;
+  let pick = null; const own = r.pl && r.pl[key];   // a kind chosen in the room editor: '#plain', or '#q<i>' (the area's kind i)
+  if (own === '#plain') return (memo[key] = null);
+  if (own && /^#q\d+$/.test(own) && kinds[+own.slice(2)]) { const i = +own.slice(2), k = kinds[i];
+    const up = (c) => { for (let yy = y - 1; yy >= Math.max(0, y - 12); yy--) { const t = g(c, yy); if (t === T.SOLID) return yy + 1; if (t !== T.AIR) return -1; } return -1; };
+    const top = up(x0) >= 0 && up(x0) === up(x1) ? up(x0) : -1;
+    return (memo[key] = { k: i, x0, x1, chain: k.chain && top >= 0 && top < y ? top : 0 }); }
   if (g(x0 - 1, y) === T.AIR && g(x1 + 1, y) === T.AIR) {
     let free = 0; for (let d = 1; d <= 2; d++) { let ok = true; for (let i = x0; i <= x1; i++) if (g(i, y + d) !== T.AIR || r.bm[y * W + i]) ok = false; if (!ok) break; free = d; }
     const up = (i) => { for (let yy = y - 1; yy >= Math.max(0, y - 12); yy--) { const c = g(i, yy); if (c === T.SOLID) return yy + 1; if (c !== T.AIR) return -1; } return -1; };
@@ -268,6 +273,14 @@ function platKind(r, x, y, kinds) {
     if (fit.length && R() > 0.2) { const k = fit[(hashStr(r.id + ':plats') + (r.platN = (r.platN || 0) + 1)) % fit.length]; pick = { k: k.k, x0, x1, chain: k.chain ? top : 0 }; }
   }
   return (memo[key] = pick);
+}
+// a run of ledge in a grown room given one of the libraries' ledges in the room editor (r.pl, keyed by the run's first tile):
+// painted as a hand-set gallery is ({ kind, left, right }), or null
+function ownLedge(r, x, y) {
+  if (!r.pl) return null; const W = r.w; let x0 = x, x1 = x; while (x0 > 0 && r.g[y * W + x0 - 1] === T.PLAT) x0--;
+  const k = r.pl[x0 + ',' + y]; if (!k || k[0] === '#') return null;
+  while (x1 < W - 1 && r.g[y * W + x1 + 1] === T.PLAT) x1++;
+  return { kind: k, left: x0, right: x1 };
 }
 // The cells a grown room's painter takes as masonry: a false wall stands till he can see through it, a barrier's other cells
 // and a broken crack are open (composeRoom's own S; the room editor asks for it to place the seed's props as the game does)
