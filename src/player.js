@@ -12,9 +12,9 @@ import {fallenHand} from './foes/procession_sets.js';
 // castRun: the run cycle frame for frame, with the casting arms).
 import { ART, draw, animAt, animLen, canvasOf, screen, need, atlasMeta } from './assets.js';
 import { EL_TOUCH } from './arms.js';
-import { DYES } from './kit.js';
+import { SCARF, TAIL_A, TAIL_B, SWING, kick, chain, settleScarf, scarfLookOf, drawTail, shedScarf } from './scarf.js';
 import { dress } from './coat.js';
-import { shownId, coatShown, bootsShown, wearFx, drawAura, trailOf } from './coatfx.js';
+import { shownId, coatShown, bootsShown, wearFx, drawAura, trailOf, quiet } from './coatfx.js';
 import { ITEM } from './gear.js';
 import { G, WEAPONS, HARD, xpFor, raise, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed, touchActive, touchUI } from './input.js';
@@ -32,14 +32,12 @@ import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirst
 
 const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
    JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34, HT_SLIDE = 22;
-const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
 const BUF = 6;                                                               // ticks an early press of strike, dodge or cast is remembered (jump keeps its own seven)
 const DASH_TAIL = 12, DASH_CD = 18;                                          // from this tick of a backdash he may crouch, jump or strike out of its skid; ticks before the next one
 const TURN = 5, SKID = 5;                                                    // the pivot at a run and the brake: short, and never a step backwards
 const LAUNCH = 0.22;                                                         // a blow worth this much of his whole life (or a heavy one) throws him; less only staggers him
 const LEAD = { idleTurn: 1, runStart: 1, turn: 1, landRun: 1 };            // run lead-ins that play out before the cycle starts
-// scarf: two tails from the knot, wide at the neck, tapering to a forked tip
-const TAIL_A = [5, 5, 5, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [4, 4, 4, 4, 4, 4, 3, 3, 3, 3], SEG = 3;
+// (the scarf's two tails, how they hang and what a worn scarf looks like on them: src/scarf.js)
 
 let RUN = RUN0, JUMP = JUMP0;
 export function makePlayer(x, y) {
@@ -92,11 +90,7 @@ function flourish(p) {
 const performing = (p) => p.performance && !p.atk && !p.over && !p.pose && !p.dead && p.state !== 'hurt' && p.state !== 'flinch';
 const shownName = (p) => (p.pose ? p.pose.anim : performing(p) ? p.performance[0] : p.over || p.anim);
 const shownT = (p) => (p.pose ? p.pose.t : performing(p) ? p.performance[1] : p.atk ? p.atk.t : p.over && p.over !== 'castRun' ? p.castAt : p.at);
-// push the scarf tails: an impulse that grows towards the tips
-const kick = (p, vx, vy) => { for (const tail of [p.scarf, p.scarf2]) for (let i = 1; i < tail.length; i++) { const k = i / tail.length; tail[i].px -= vx * k; tail[i].py -= vy * k; } };
-// he has turned round: the tails are not put behind him, they are thrown there. For a few ticks they may cross his
-// shoulders (chain() lets them through while swingT runs), and an impulse that grows towards the tips whips them over.
-const SWING = 18;
+// he has turned round: the tails are not put behind him, they are thrown there (kick and SWING: src/scarf.js)
 const turnScarf = (p, lift = -0.3) => { p.swingT = SWING; kick(p, -p.face * 3.8, lift); };
 
 export function gainXp(n) {
@@ -153,26 +147,6 @@ function startAttack(p, id) {
 export function attackBox(p) {
   const a = p.atk; if (!a || a.cls === 'throw' || a.cls === 'shoot') return null; const H = ART.atlases.hero, [i] = animAt(H.anims[a.name], a.t), h = hitOf(a, i); if (!h) return null;
   return p.face > 0 ? [p.x + h[0], p.y + h[1], h[2], h[3]] : [p.x - h[0] - h[2], p.y + h[1], h[2], h[3]];
-}
-
-// one scarf tail: verlet nodes on a fixed-length chain, blown by the wind, kept behind the line of the spine and below the bun
-// (no node outruns 4 px a tick: it is cloth, not a lash)
-function chain(nodes, p, ax, ay, sx, wind, t, phase) {
-  const n = nodes.length, sw = p.swingT > 0 ? 40 * (p.swingT / SWING) : 0, dmp = p.swingT > 0 ? 0.8 : 0.88; nodes[0].x = ax; nodes[0].y = ay;   // (thrown over on a turn it is heavier in the air, so it lands and stays)
-  for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n; let vx = (q.x - q.px) * dmp, vy = (q.y - q.py) * dmp; const sp = Math.hypot(vx, vy); if (sp > 4) { vx *= 4 / sp; vy *= 4 / sp; } q.px = q.x; q.py = q.y; q.x += vx + wind[0] * (0.06 + 0.03 * k) + Math.sin(t * 0.07 - i * 0.55 + phase) * 0.045 * (0.4 + k); q.y += vy + 0.17 + wind[1] * 0.08 + Math.cos(t * 0.07 - i * 0.55 + phase) * 0.03 * (0.4 + k); }
-  for (let it = 0; it < 4; it++) for (let i = 1; i < n; i++) {
-    const a = nodes[i - 1], b = nodes[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001, f = (d - SEG) / d; b.x -= dx * f; b.y -= dy * f;
-    const lx = (b.x - p.x) * p.face, lim = sx - Math.min(i, 3) * 0.7 + sw; if (lx > lim) b.x = p.x + lim * p.face;   // never across the face or chest (but over the shoulder as he turns)
-    if (b.y < ay - 1 && (b.x - p.x) * p.face > sx - 11) b.y = ay - 1;                                                // never up over the bun
-    if (p.swingT > 0 && b.y < ay - 5) b.y = ay - 5;                                                                  // and as it goes over on a turn, never higher than his ear: it crosses his shoulders, it does not stand up
-    const fl = p.onGround ? p.y - 1 : p.y + 14; if (b.y > fl) b.y = fl;
-  }
-}
-
-// hang both tails from the knot behind him and let them come to rest, so a room never opens on a tangle
-function settleScarf(p, ax, ay, sx) {
-  for (const [tail, o] of [[p.scarf, 0], [p.scarf2, 1]]) tail.forEach((n, i) => { n.x = n.px = ax - p.face * (o + i * 1.2); n.y = n.py = ay + o * 2 + i * 2.7; });
-  for (let k = 0; k < 70; k++) { chain(p.scarf, p, ax, ay, sx, [-p.face * 0.9, 0], k, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sx - 1, [-p.face * 0.9, 0], k, 2.1); }
 }
 
 // One-way living platforms belong only to the player. Leave tile floorHit
@@ -432,6 +406,7 @@ export function updatePlayer() {
   for (const t of p.trail) { t.t++; if (t.t === fade[0]) tone(t.c, 1, t.pal); }
   while (p.trail.length && p.trail[0].t >= fade[1]) pool.push(p.trail.shift().c);
   wearFx(p);
+  if (!p.fresh && !p.dead && !p.gone && !quiet() && !p.tell && p.state !== 'hurt' && p.state !== 'flinch') shedScarf(G.parts, scarfLook(), p.scarf, p.scarf2, p.face, G.tick, Math.abs(p.vx) > 0.8 || !p.onGround);
   // the knot is painted on the back of his neck; when he turns it does not jump the 14 px to the other side, it is carried round behind his neck in six ticks
   const an = A[shownName(p)], [fi] = animAt(an, shownT(p)), sc = an.sc[fi], kt = sc[0] * p.face; p.kx = p.kx === undefined || Math.abs(kt - p.kx) <= 3 ? kt : p.kx + clamp(kt - p.kx, -2.5, 2.5);
   if (p.state === 'dash') p.swingT = SWING;   // going back, the tails are left in front of him: they may cross his shoulders for as long as he does, and are let fall behind again after
@@ -457,18 +432,13 @@ function paint(ctx, p, x, y, tint = null, bare = false) {
   const wa = (an.wh && (w.type === 'greataxe' || w.type === 'greathammer') ? an.wh : w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i];   // longer blades, and heads, are held at angles that keep them off the floor
   if (wa >= 0) { drawGlow(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, aff); draw(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint); }
 }
-// ---- the scarf he wears (src/kit.js): its dye, the colour its pattern is worked in, and how the cloth reads. The tails
-// are drawn in it below; the wrap at his neck is painted in the hero sprite in the purple ramp, and recoloured here once
-// per frame and scarf into a cached canvas (never per tick).
+// ---- the scarf he wears (src/kit.js): its look is made by src/scarf.js (its cut, pattern, cloth and what its tier makes
+// of them). The tails are drawn in it below; the wrap at his neck is painted in the hero sprite in the purple ramp, and
+// recoloured here once per frame and scarf into a cached canvas (never per tick).
 const LOOKS = new Map(), WRAP = new Map();
-const ownPurple = (q) => q.dye === 'purple' && q.pattern === 'plain' && q.texture === 'wool';   // his own scarf needs nothing done
-const rampOf = (key) => { const [g, k] = DYES[key] || DYES.purple, R = (ART.palette && ART.palette[g] && ART.palette[g][k]) || SCARF; return R.length === 5 ? R : [0, 1, 2, 3, 4].map((n) => R[Math.round((n * (R.length - 1)) / 4)]); };
 export function scarfLook(id = shownId('scarf')) {
-  const it = id ? ITEM(id) : null, look = it && it.look && !ownPurple(it.look) ? it.look : null, key = look ? id : 'purple';
-  let L = LOOKS.get(key); if (L) return L;
-  const S = look ? rampOf(look.dye) : SCARF, A = look ? rampOf(look.alt) : SCARF;
-  L = { key, S, A, S2: [S[0], S[0], S[1], S[2], S[3]], A2: [A[0], A[0], A[1], A[2], A[3]], pattern: look ? look.pattern : 'plain', texture: look ? look.texture : 'wool' };
-  LOOKS.set(key, L); return L;
+  const it = id ? ITEM(id) : null; let L = LOOKS.get(it && it.look ? id : 'purple'); if (L) return L;
+  L = scarfLookOf(id, it, ART.palette); if (ART.palette) LOOKS.set(L.own ? 'purple' : id, L); return L;
 }
 const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 // the cloth maps (assets/sprites/hero_cloth.png and hero_moves_cloth.png: where on his coat and boots each pixel of a
@@ -491,64 +461,14 @@ export function heroAs(ctx, name, x, y, flip, L, CL, BL, tick = G.tick) {
     if (W.size > 700) W.clear();
     c = canvasOf(f.w, f.h); const g = c.getContext('2d'); if (flip) { g.translate(f.w, 0); g.scale(-1, 1); } g.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
     const d = g.getImageData(0, 0, f.w, f.h), q = d.data;
-    if (L.key !== 'purple') { const from = ((ART.palette && ART.palette.HERO && ART.palette.HERO.scarf) || SCARF).map(hexRgb), to = L.S.map(hexRgb);
+    if (L.key !== 'purple') { const from = ((ART.palette && ART.palette.HERO && ART.palette.HERO.scarf) || SCARF).map(hexRgb), to = L.wrap.map(hexRgb);
       for (let k = 0; k < q.length; k += 4) { if (!q[k + 3]) continue; for (let m = 0; m < from.length; m++) if (q[k] === from[m][0] && q[k + 1] === from[m][1] && q[k + 2] === from[m][2]) { const t = to[Math.min(m, to.length - 1)]; q[k] = t[0]; q[k + 1] = t[1]; q[k + 2] = t[2]; break; } } }
     if (CL || BL) dress(q, cloths[sheet].x.getImageData(f.x, f.y, f.w, f.h).data, f.w, f.h, flip, CL, BL, cph, bph);
     g.putImageData(d, 0, 0); W.set(key, c);
   }
   ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy);
 }
-// a scarf tail as hard pixels: an ink edge, the mid purple cloth, the light only along the crest of the lit face and
-// the dark beneath; where the curve turns over, the other (shaded) face shows. The tip is forked.
-// A worn scarf's pattern and cloth are worked in as hard bands along the tail (d = pixels from the knot, j = across it):
-// stripes, chevrons, checks, an ombre dithered from one dye into the other, embroidered bands, dotted or knotted edges, a
-// fringe at the tip; silk carries a sheen that slides down it, frayed wool loses threads at the tip, beads sit along the
-// edges and rune-stitched silk has marks that glow in turn. Nothing is random: the same tail draws the same every tick.
-const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-function scarfPx(L, S, A, d, D, j, w, lit, front, back) {
-  let R = S;
-  switch (L.pattern) {
-    case 'stripes': if (((d >> 1) & 3) === 0) R = A; break;
-    case 'chevrons': if ((((d + Math.abs(2 * j - (w - 1))) >> 1) & 3) === 0) R = A; break;
-    case 'checks': if (((d >> 1) + (j >> 1)) & 1) R = A; break;
-    case 'ombre': if (BAY[(j & 3) | ((d & 3) << 2)] < (d / D) * 22 - 3) R = A; break;
-    case 'embroidery': if ((d >= 8 && d < 11) || (D - d >= 6 && D - d < 9)) return (d + j) & 1 ? A[4] : A[2]; break;
-    case 'dotted': if ((j === 0 || j === w - 1) && d % 3 === 0) return A[3]; break;
-    case 'knotted': if ((j === 0 || j === w - 1) && d % 5 === 0) return A[1]; break;
-    case 'fringe': if (D - d < 4) { if (j & 1) return null; R = A; } break;
-  }
-  switch (L.texture) {
-    case 'silk': if (lit && !back && (d + (G.tick >> 2)) % 18 < 2) return S[4]; break;
-    case 'frayed': if (D - d < 6 && (j + d) % 3 === 0) return null; break;
-    case 'beaded': if ((front || back) && d % 4 === 2) return A[4]; break;
-    case 'runes': if (!front && !back && d % 9 === 4 && ((G.tick >> 4) + ((d / 9) | 0)) % 3) return A[4]; break;
-  }
-  return front ? R[lit ? 3 : 1] : back ? R[lit ? 1 : 0] : R[lit ? 2 : 1];
-}
-function drawScarf(ctx, nodes, widths, cx, cy, face, S, A, L) {
-  const n = nodes.length, plain = L.pattern === 'plain' && L.texture === 'wool'; let D = 0, d = 0;
-  for (let pass = 0; pass < 2; pass++) for (let i = 0; i + 1 < n; i++) {
-    const a = nodes[i], b = nodes[i + 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)))), steep = Math.abs(dy) > Math.abs(dx);
-    const c = i > 0 ? (a.x - nodes[i - 1].x) * dy - (a.y - nodes[i - 1].y) * dx : 0, lit = c * face <= 0.6, last = i === n - 2;
-    for (let k = 0; k < len; k++) {
-      const t = k / len, x = Math.round(a.x + dx * t - cx), y = Math.round(a.y + dy * t - cy), w = Math.round(widths[i] + (widths[i + 1] - widths[i]) * t), h = w >> 1, fork = last && k >= len - 2 && w >= 3;
-      if (pass === 0) { D++; ctx.fillStyle = INK; if (steep) ctx.fillRect(x - h - 1, y - 1, w + 2, 3); else ctx.fillRect(x - 1, y - h - 1, 3, w + 2); continue; }
-      d++;
-      if (!plain) {
-        for (let jj = 0; jj < w; jj++) {
-          const front = steep ? (face > 0 ? jj === w - 1 : jj === 0) : jj === 0, back = steep ? (face > 0 ? jj === 0 : jj === w - 1) : jj === w - 1;
-          const col = fork && jj === w >> 1 ? INK : scarfPx(L, S, A, d, D, steep ? (face > 0 ? w - 1 - jj : jj) : jj, w, lit, front, back); if (!col) continue;
-          ctx.fillStyle = col; if (steep) ctx.fillRect(x - h + jj, y, 1, 1); else ctx.fillRect(x, y - h + jj, 1, 1);
-        }
-        continue;
-      }
-      const body = S[lit ? 2 : 1], crest = S[lit ? 3 : 1], under = S[lit ? 1 : 0];
-      if (steep) { const front = face > 0 ? x - h + w - 1 : x - h, back = face > 0 ? x - h : x - h + w - 1; ctx.fillStyle = body; ctx.fillRect(x - h, y, w, 1); ctx.fillStyle = crest; ctx.fillRect(front, y, 1, 1); ctx.fillStyle = under; ctx.fillRect(back, y, 1, 1); if (fork) { ctx.fillStyle = INK; ctx.fillRect(x - h + (w >> 1), y, 1, 1); } }
-      else { ctx.fillStyle = body; ctx.fillRect(x, y - h, 1, w); ctx.fillStyle = crest; ctx.fillRect(x, y - h, 1, 1); ctx.fillStyle = under; ctx.fillRect(x, y - h + w - 1, 1, 1); if (fork) { ctx.fillStyle = INK; ctx.fillRect(x, y - h + (w >> 1), 1, 1); } }
-    }
-  }
-}
-const drawTails = (ctx, p, cx, cy) => { const L = scarfLook(); drawScarf(ctx, p.scarf2, TAIL_B, cx, cy, p.face, L.S2, L.A2, L); drawScarf(ctx, p.scarf, TAIL_A, cx, cy, p.face, L.S, L.A, L); };
+const drawTails = (ctx, p, cx, cy) => { const L = scarfLook(); drawTail(ctx, p.scarf2, cx, cy, p.face, L, 1, G.tick); drawTail(ctx, p.scarf, cx, cy, p.face, L, 0, G.tick); };
 
 // afterimages: each is a snapshot of the figure and his weapon (not the scarf: its purple must stay his alone) flattened to
 // a two-tone silhouette that reads against dark stone: a moonlit rim along its upper-left edge over an indigo body. It

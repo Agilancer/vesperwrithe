@@ -11,19 +11,28 @@ const { ROLES, PEOPLE, ADJ, PLACE_ADJ, OF, LORE, rng, hashStr } = WORDS;
 const pickR = (R, a) => a[Math.floor(R() * a.length)];
 
 // ---------------------------------------------------------------- scarves: the colours a scarf may be dyed (master ramps)
-// [group, key] in tools/art/palette.mjs; the game reads them from assets/art.json (palette), the bake from the module
+// [group, key] in tools/art/palette.mjs (a third entry names the five steps taken from a longer ramp); the game reads
+// them from assets/art.json (palette), the bake from the module. How a scarf is drawn in them is src/scarf.js.
+// The first forging drew on the first twenty-two dyes, nine patterns and five cloths, in this order: what the second
+// forging added comes AFTER them (FIRST_DYES, FIRST_PATTERNS, FIRST_CLOTHS hold the first forging to its own).
 export const DYES = {
   purple: ['HERO', 'scarf'], wine: ['ARMS', 'plum'], blood: ['ARMS', 'crimson'], ember: ['ARMS', 'ember'], rust: ['ZOMBIE', 'rust'], ochre: ['ARMS', 'ochre'],
   moss: ['ARMS', 'jade'], sea: ['ARMS', 'teal'], night: ['ARMS', 'obsidian'], ash: ['ARMS', 'ash'], linen: ['ARMS', 'linen'], ivory: ['ARMS', 'ivory'],
   grey: ['ARMS', 'ray'], silver: ['ARMS', 'silver'], copper: ['ARMS', 'copper'], shroud: ['ZOMBIE', 'shroud'], rag: ['ZOMBIE', 'rag'], gold: ['HERO', 'gold'],
   coat: ['HERO', 'coat'], leather: ['HERO', 'leather'], horn: ['ARMS', 'horn'], ebony: ['ARMS', 'ebony'],
+  rose: ['GARRISON', 'rose', [1, 2, 3, 4, 5]], olive: ['FOLK', 'olive'], frost: ['ENV', 'ice', [1, 2, 3, 4, 5]], storm: ['GARRISON', 'storm'], slate: ['FOLK', 'slate'], venom: ['GARRISON', 'hex', [0, 1, 2, 3, 4]],
+  lichen: ['GARRISON', 'moss'], heather: ['GARRISON', 'burnish', [1, 2, 3, 4, 5]],
 };
-export const PATTERNS = ['plain', 'stripes', 'chevrons', 'checks', 'fringe', 'dotted', 'knotted', 'embroidery', 'ombre'];
-export const TEXTURES = ['wool', 'silk', 'frayed', 'beaded', 'runes'];
+export const PATTERNS = ['plain', 'stripes', 'chevrons', 'checks', 'fringe', 'dotted', 'knotted', 'embroidery', 'ombre',
+  'halved', 'banded', 'bordered', 'barber', 'lozenges', 'wave', 'device', 'tipped', 'counter', 'flame', 'stitched'];
+export const TEXTURES = ['wool', 'silk', 'frayed', 'beaded', 'runes', 'velvet', 'lace', 'fur', 'feather', 'knit', 'cord'];
+const FIRST_DYES = Object.keys(DYES).slice(0, 22), FIRST_PATTERNS = PATTERNS.slice(0, 9), FIRST_CLOTHS = TEXTURES.slice(0, 5);
 const DYE_WORD = { purple: 'purple', wine: 'wine-dark', blood: 'blood-red', ember: 'ember-orange', rust: 'rust', ochre: 'ochre', moss: 'moss-green', sea: 'sea-green', night: 'midnight', ash: 'ash-brown', linen: 'undyed',
-  ivory: 'bone-white', grey: 'grey', silver: 'silver-grey', copper: 'copper', shroud: 'shroud-lilac', rag: 'mud-brown', gold: 'gold', coat: 'deep teal', leather: 'oxblood', horn: 'umber', ebony: 'black' };
-const PAT_WORD = { plain: '', stripes: 'striped', chevrons: 'chevroned', checks: 'checked', fringe: 'fringed', dotted: 'dot-edged', knotted: 'knot-edged', embroidery: 'embroidered', ombre: 'shaded' };
-const TEX_WORD = { wool: 'wool', silk: 'silk', frayed: 'frayed wool', beaded: 'beaded linen', runes: 'rune-stitched silk' };
+  ivory: 'bone-white', grey: 'grey', silver: 'silver-grey', copper: 'copper', shroud: 'shroud-lilac', rag: 'mud-brown', gold: 'gold', coat: 'deep teal', leather: 'oxblood', horn: 'umber', ebony: 'black',
+  rose: 'rose', olive: 'olive', frost: 'frost-blue', storm: 'storm-blue', slate: 'slate', venom: 'venom-green', lichen: 'lichen-grey', heather: 'heather' };
+const PAT_WORD = { plain: '', stripes: 'striped', chevrons: 'chevroned', checks: 'checked', fringe: 'fringed', dotted: 'dot-edged', knotted: 'knot-edged', embroidery: 'embroidered', ombre: 'shaded',
+  halved: 'parted', banded: 'banded', bordered: 'piped', barber: 'twist-striped', lozenges: 'lozenged', wave: 'wave-worked', device: 'blazoned', tipped: 'tipped', counter: 'counterchanged', flame: 'flame-dagged', stitched: 'blanket-stitched' };
+const TEX_WORD = { wool: 'wool', silk: 'silk', frayed: 'frayed wool', beaded: 'beaded linen', runes: 'rune-stitched silk', velvet: 'velvet', lace: 'lace', fur: 'fur', feather: 'feathered wool', knit: 'cable-knit wool', cord: 'plaited cord' };
 
 // ---------------------------------------------------------------- the slots
 const SLOT = {
@@ -34,7 +43,7 @@ const SLOT = {
     parts: { shape: ['jack', 'mail', 'brig', 'cuirass', 'scale', 'lamellar', 'robe', 'coat', 'harness', 'tabard'], detail: ['plain', 'belt', 'cross', 'studs', 'sash', 'pauldrons', 'fauld'], metal: ['steel', 'iron', 'bronze', 'silver', 'gold', 'rust', 'obsidian', 'verdigris', 'blued', 'copper', 'linen', 'leather', 'plum', 'teal'], trim: ['gold', 'brass', 'iron', 'silver', 'copper', 'ebony', 'crimson'] },
     stat: 'def', gifts: ['str', 'con', 'thorns', 'firm', 'mend', 'int', 'regen', 'atk', 'lck'] },
   scarf: { n: 70, label: 'SCARF', nouns: { wool: ['Scarf', 'Muffler', 'Comforter'], silk: ['Scarf', 'Sash', 'Stole'], frayed: ['Scarf', 'Rag', 'Wrap'], beaded: ['Scarf', 'Stole'], runes: ['Stole', 'Scarf', 'Sash'] },
-    parts: { dye: Object.keys(DYES).filter((d) => d !== 'purple'), alt: Object.keys(DYES), pattern: PATTERNS, texture: TEXTURES },
+    parts: { dye: FIRST_DYES.filter((d) => d !== 'purple'), alt: FIRST_DYES, pattern: FIRST_PATTERNS, texture: FIRST_CLOTHS },
     stat: null, gifts: ['lck', 'int', 'jump', 'speed', 'regen', 'gold', 'xp', 'crit', 'quick', 'leech', 'mend'] },
   boots: { n: 50, more: 5, label: 'BOOTS', nouns: { shoe: ['Shoes', 'Buckle Shoes'], boot: ['Boots'], tall: ['Riding Boots', 'Jackboots'], greave: ['Greaves'], sabaton: ['Sabatons'], sandal: ['Sandals'], wrapped: ['Puttees', 'Wrapped Boots'], poulaine: ['Poulaines'] },
     parts: { shape: ['shoe', 'boot', 'tall', 'greave', 'sabaton', 'sandal', 'wrapped', 'poulaine'], detail: ['plain', 'buckle', 'spur', 'cuff', 'laces', 'studs', 'wing'], metal: ['leather', 'black', 'ash', 'steel', 'iron', 'bronze', 'silver', 'linen', 'horn', 'plum'], trim: ['gold', 'brass', 'iron', 'silver', 'copper'] },
@@ -129,7 +138,10 @@ const FORGE2 = {
     fix: (piece, i) => coatFix(piece, i) },
   //
   //
-  // (the scarves' entry:  scarf: { n: 60, ... },)
+  // sixty more scarves: eight more dyes, eleven more patterns, six more cloths and the cuts their nouns name (src/scarf.js)
+  scarf: { n: 60, parts: { dye: Object.keys(DYES).filter((d) => d !== 'purple'), alt: Object.keys(DYES), pattern: PATTERNS, texture: [...TEXTURES, 'wool', 'silk', 'velvet', 'knit'] },
+    nouns: { wool: ['Scarf', 'Muffler', 'Comforter', 'Pennon'], silk: ['Scarf', 'Sash', 'Stole', 'Pennon', 'Cravat'], frayed: ['Scarf', 'Rag', 'Wrap', 'Tatters'], beaded: ['Scarf', 'Stole', 'Sash'], runes: ['Stole', 'Scarf', 'Sash', 'Pennon'],
+      velvet: ['Stole', 'Scarf', 'Tippet'], lace: ['Veil', 'Shawl', 'Scarf'], fur: ['Tippet', 'Stole', 'Muffler'], feather: ['Tippet', 'Scarf', 'Pennon'], knit: ['Muffler', 'Comforter', 'Scarf'], cord: ['Cord', 'Cincture'] }, fix: scarfFix },
   //
   //
   // Sixty more pairs. Eight new ways to build one (src/coat.js BOOTS paints them: a cavalier's bucket top, a hunter's laced
@@ -164,6 +176,32 @@ function coatFix(piece, i) {
   const nouns = [...(SLOT.armour.nouns[piece.parts.shape] || []), ...(FORGE2.armour.nouns[piece.parts.shape] || [])];
   if (piece.set && !piece.name.startsWith(SET_WORD[piece.set] + ' ')) nouns.some((n) => rename(`${SET_WORD[piece.set]} ${n}`));
   else if (!piece.set && SET_NAMED.test(piece.name)) { const noun = piece.name.replace(/^\S+\s/, ''); ['Wayfarer', 'Gravewright', 'Bellman', 'Mourner', 'Lamplighter'].some((w) => rename(`${w}'s ${noun}`)); }
+}
+// What the second forging's scarves need done by hand (FORGE2.scarf.fix):
+//   a scarf of a set is of a cut broad enough to carry the set's mark at its ends (no cord, sash or pennon: its noun says so);
+//   a line about a hilt, a scabbard or an edge is no line for a scarf: it is given one of a scarf's own;
+//   six at the far end of the road are signed: their own name, cut, look, what they do when they live, and their own words.
+const SCARF_LORE = ['It was knitted on a deathwatch, a row for every hour.', 'It kept a sentry\'s throat through nine winters on the wall.', 'A chorister wore it to matins and was never cold again.', 'The castle\'s moths will not touch it.',
+  'It was cut from a banner nobody would carry.', 'It dried on the chapel rail the night the bells fell.', 'Someone unpicked a name from it. The holes are still there.', 'It was pledged at the pawnbroker\'s for a coffin.',
+  'It still keeps the shape of another man\'s neck.', 'It was found tied to the bell rope, and no one asked why.', 'The wind in the cloister tried to keep it.', 'It was washed in the font once, by someone who knew better.',
+  'A widow wore it out of mourning and into the castle.', 'It went round a lantern for a wick, and would not burn.', 'It has been lost in every room of the keep, and always found.', 'A ferryman took it for his fare and regretted the bargain.',
+  'It was the last thing through the gate before it shut.', 'It was wound twice round a bride and once round a ghost.'];
+const SIGNED_SCARVES = {
+  50: { name: 'Rosarium Stole', look: { dye: 'rose', alt: 'gold', pattern: 'lozenges', texture: 'velvet', cut: 'stole', fx: 'petal' }, text: 'Rose velvet from the Conservatory, lozenged in gold. It blooms as he walks, and sheds what it blooms.' },
+  52: { name: 'Hoarfrost Tippet', look: { dye: 'frost', alt: 'ivory', pattern: 'tipped', texture: 'fur', cut: 'tippet', fx: 'frost' }, text: 'Pale fur that was never once warm. Rime grows on its ends and breaks off behind him.' },
+  54: { name: 'Pall of the Drowned', look: { dye: 'sea', alt: 'silver', pattern: 'wave', texture: 'lace', cut: 'veil', fx: 'drip' }, text: 'Sea-green lace from a ship that never came in. It is never dry, and nothing it drips on stays so.' },
+  56: { name: 'Nightwatch Pennon', look: { dye: 'night', alt: 'silver', pattern: 'bordered', texture: 'silk', cut: 'pennon', fx: 'stars' }, text: 'Midnight silk a watchman wore on the wall. The stars he counted are still in it.' },
+  58: { name: "The Hanged Man's Cord", look: { dye: 'linen', alt: 'ash', pattern: 'plain', texture: 'cord', cut: 'rope', fx: 'ghost' }, text: 'A plaited cord cut down from the gibbet oak. Its ends are never quite there.' },
+  59: { name: 'The Burning Hour', look: { dye: 'ember', alt: 'blood', pattern: 'flame', texture: 'silk', cut: 'pennon', fx: 'burn' }, text: 'Vesper silk dyed at the hour the castle burned. Its ends are burning still.' },
+};
+const usedLore = new Set();
+function scarfFix(piece, i) {
+  const rename = (nm) => { if (nm === piece.name) return true; if (nm.length > 24 || TAKEN.has(nm)) return false; TAKEN.delete(piece.name); TAKEN.add(nm); piece.name = nm; return true; };
+  const signed = SIGNED_SCARVES[i];
+  if (signed && !piece.set && !piece.rare) { if (!rename(signed.name)) throw new Error('the name ' + signed.name + ' is taken'); piece.look = { ...signed.look }; piece.parts = { dye: signed.look.dye, alt: signed.look.alt, pattern: signed.look.pattern, texture: signed.look.texture }; piece.text = signed.text; piece.signed = true; return; }
+  if (piece.set && /Pennon|Veil|Shawl|Cord|Cincture|Sash|Cravat/.test(piece.name)) { const m = piece.name.match(/Pennon|Veil|Shawl|Cord|Cincture|Sash|Cravat/)[0]; if (!rename(piece.name.replace(m, piece.tier < 6 ? 'Scarf' : 'Stole')) && !rename(piece.name.replace(m, piece.tier < 6 ? 'Stole' : 'Scarf'))) throw new Error('no name for ' + piece.name); }
+  if (piece.text && /sharpen|needed hands|scabbard|hilt|forged|edge was set|bell rope|armoury|nick in it|oil it|left hand|its sound/.test(piece.text)) { const at = piece.text.indexOf('. ') + 2, mat = piece.text.slice(0, at);
+    for (let k = 0; k < SCARF_LORE.length; k++) { const l = SCARF_LORE[(i * 7 + k) % SCARF_LORE.length]; if (usedLore.has(l) || (mat + l).length > 118) continue; usedLore.add(l); piece.text = mat + l; break; } }
 }
 // The ladder of a set. In the first forging a set's pieces fell where they fell (a coat at tier 9, its boots at 16). The
 // second forging fills the gaps: by the end of it every set has a coat, a scarf and a pair of boots that are not relics
@@ -247,7 +285,7 @@ const by = (slot) => Object.fromEntries(Object.entries(KIT).filter(([, v]) => v.
 export const HELMS = by('helm'), MORE_ARMOUR = by('armour'), SCARVES_NEW = by('scarf'), MORE_BOOTS = by('boots'), MORE_RINGS = by('ring'), AMULETS = by('amulet');
 // what the scarves the road began with look like (they were cloaks once; their ids stay so the saves keep them)
 export const OLD_SCARF_LOOKS = {
-  roadcloak: { dye: 'purple', alt: 'purple', pattern: 'plain', texture: 'wool' }, mourning: { dye: 'night', alt: 'ebony', pattern: 'fringe', texture: 'silk' },
-  ravenmantle: { dye: 'ebony', alt: 'sea', pattern: 'chevrons', texture: 'frayed' }, embercoat: { dye: 'ember', alt: 'blood', pattern: 'ombre', texture: 'wool' },
-  vespercloak: { dye: 'wine', alt: 'silver', pattern: 'embroidery', texture: 'runes' }, pall: { dye: 'gold', alt: 'night', pattern: 'checks', texture: 'beaded' },
+  roadcloak: { dye: 'purple', alt: 'purple', pattern: 'plain', texture: 'wool' }, mourning: { dye: 'ebony', alt: 'grey', pattern: 'fringe', texture: 'silk' },
+  ravenmantle: { dye: 'ebony', alt: 'sea', pattern: 'chevrons', texture: 'feather' }, embercoat: { dye: 'ember', alt: 'blood', pattern: 'ombre', texture: 'wool' },
+  vespercloak: { dye: 'wine', alt: 'silver', pattern: 'embroidery', texture: 'runes', cut: 'stole' }, pall: { dye: 'gold', alt: 'night', pattern: 'checks', texture: 'beaded', cut: 'stole' },
 };

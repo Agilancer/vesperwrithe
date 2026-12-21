@@ -1,6 +1,6 @@
 // The harness icons: every helm, piece of armour, scarf, pair of boots, ring and amulet in src/kit.js (and the scarves
-// the road began with), painted at 16 x 16 from its parts and lit from the one light. A scarf's icon is worked in the same
-// dyes, pattern and cloth as the scarf he wears (src/player.js scarfPx). One lazy atlas, kit_icons, frames k_<id>
+// the road began with), painted at 16 x 16 from its parts and lit from the one light. A scarf's icon is the scarf he wears,
+// drawn by the game's own painter (src/scarf.js): its cut, pattern, cloth and mark. One lazy atlas, kit_icons, frames k_<id>
 // (top-left origin). The bake proves no two pictures are the same.
 //
 // Preview: node tools/art/packs/kit.mjs [slot] [out.png] [scale]
@@ -9,12 +9,11 @@ import { Frame, ribbon as rb, band } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
 import { KIT, DYES, OLD_SCARF_LOOKS, LIVERY } from '../../../src/kit.js';
 import { METAL, GEM, DYE, knob, bar } from '../arms_parts.mjs';
+import { scarfLookOf, drawTail } from '../../../src/scarf.js';
 import { setPalette, coatLookOf, rampOf as wornRamp } from '../../../src/coat.js';
 
 const { HERO, ARMS } = PAL;
 const MAT = { ...METAL, linen: ARMS.linen, leather: HERO.leather, plum: ARMS.plum, teal: ARMS.teal, black: ARMS.ebony, ash: ARMS.ash, horn: ARMS.horn, cord: ARMS.linen, crimson: ARMS.crimson };
-const ramp5 = (R) => (R.length === 5 ? R : [0, 1, 2, 3, 4].map((n) => R[Math.round((n * (R.length - 1)) / 4)]));
-const dyeR = (k) => ramp5(PAL[DYES[k][0]][DYES[k][1]]);
 // a flat shape lit from the upper left of its own bounds: mid tone, a lit rim on the side towards the light, a dark one away
 function shape(L, pts, R, i = 2) {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
@@ -90,24 +89,20 @@ const ARMOUR = (L, p) => {
   if (piece.set) { const W = LIVERY[piece.set]; dot(0, 0, W.second, 3); dot(1, 0, W.second, 2); dot(0, 1, W.cloth, 3); dot(1, 1, W.metal, 3); }                                       // of a set: its second colour, its cloth, its metal
   if (CL.fx && CL.fx.full) { dot(14, 15, CL.fx.glow, 3); dot(15, 15, CL.fx.glow, 4); dot(15, 14, CL.fx.glow, 2); }                                                                     // a living look
 };
-// scarves: an S of cloth with the pattern and texture worked along it as the game draws the tails
-function scarfIcon(L, look) {
-  const S = dyeR(look.dye), A = dyeR(look.alt), pts = [[3, 2], [11, 3.5], [12, 7], [5, 8.5], [4, 12], [12, 13.5]], seg = [];
-  for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let k = 0; k < n; k++) seg.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); }
-  const D = seg.length, w = 3;
-  seg.forEach(([x, y], d) => { for (let j = 0; j < w; j++) {
-    const lit = d < D * 0.2 || (d > D * 0.4 && d < D * 0.6) || d > D * 0.8, front = j === 0, back = j === w - 1; let R = S, col = null;
-    switch (look.pattern) {
-      case 'stripes': if (((d >> 1) & 3) === 0) R = A; break; case 'chevrons': if ((((d + Math.abs(2 * j - (w - 1))) >> 1) & 3) === 0) R = A; break; case 'checks': if (((d >> 1) + j) & 1) R = A; break;
-      case 'ombre': if (d / D > 0.55 || (d / D > 0.35 && (d + j) & 1)) R = A; break; case 'embroidery': if ((d >= 5 && d < 8) || (D - d >= 4 && D - d < 7)) col = (d + j) & 1 ? A[4] : A[2]; break;
-      case 'dotted': if ((front || back) && d % 3 === 0) col = A[3]; break; case 'knotted': if ((front || back) && d % 4 === 0) col = A[1]; break; case 'fringe': if (D - d < 3) { if (j & 1) continue; R = A; } break;
-    }
-    switch (look.texture) {
-      case 'silk': if (!col && lit && j === 1 && d % 7 === 2) col = S[4]; break; case 'frayed': if (D - d < 4 && (j + d) % 3 === 0) continue; break;
-      case 'beaded': if ((front || back) && d % 4 === 2) col = A[4]; break; case 'runes': if (j === 1 && d % 6 === 3) col = A[4]; break;
-    }
-    L.px(Math.round(x), Math.round(y) + j - 1, col || (front ? R[lit ? 3 : 1] : back ? R[lit ? 1 : 0] : R[lit ? 2 : 1]));
-  } });
+// scarves: the scarf itself, as the game's painter draws it on him (src/scarf.js scarfLookOf with its icon's cut: a
+// tail four pixels wide at most), laid in an S from the knot at the top: its cut and how it ends, its pattern, its cloth,
+// what its tier makes of them, a set's mark. The master ramps are handed to it as the game has them (assets/art.json).
+const hexOf = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
+const HEXPAL = Object.fromEntries(Object.entries({ HERO: PAL.HERO, ARMS: PAL.ARMS, ENV: PAL.ENV, FOLK: PAL.FOLK, GARRISON: PAL.FOES_GARRISON, ZOMBIE: PAL.ZOMBIE }).map(([g, o]) => [g, Object.fromEntries(Object.entries(o).filter(([, v]) => Array.isArray(v) && v.every((c) => typeof c === 'number')).map(([k, v]) => [k, v.map(hexOf)]))]));
+const S_PATH = [[2, 3], [11, 3], [13, 5.5], [11, 8], [4, 8], [2.5, 10.5], [4, 13], [15, 13]];   // folded: three level runs, the middle one turned over
+const S_NODES = (() => { const out = []; let i = 0, a = S_PATH[0], left = 0; out.push({ x: a[0], y: a[1] }); let at = [...a];
+  while (out.length < 13 && i + 1 < S_PATH.length) { const b = S_PATH[i + 1], d = Math.hypot(b[0] - at[0], b[1] - at[1]); if (d < 3 - left) { left += d; at = [...b]; i++; continue; } const k = (3 - left) / d; at = [at[0] + (b[0] - at[0]) * k, at[1] + (b[1] - at[1]) * k]; left = 0; out.push({ x: at[0], y: at[1] }); }
+  return out; })();
+const SCARF_IDS = new Map(Object.entries(KIT).map(([id, p]) => [p, id]));
+function scarfIcon(L, piece) {
+  const id = SCARF_IDS.get(piece) || (Object.entries(OLD_SCARF_LOOKS).find(([, l]) => l === piece.look) || [])[0] || 'scarf';
+  let look = scarfLookOf(id, piece, HEXPAL, true); if (look.own) look = scarfLookOf(id, { ...piece, look: { ...piece.look, cut: 'scarf' } }, HEXPAL, true);   // his own purple scarf, as any other is drawn
+  drawTail({ fillStyle: '#000000', fillRect(x, y, w, h) { L.rect(x, y, w, h, C(this.fillStyle)); } }, S_NODES, 0, 0, 1, look, 0, 40, true);
 }
 // Boots: a pair's picture is built like the pair (src/coat.js bootLookOf): how high it stands and how it is made (its shape),
 // its stuff (dull early in the road, as on him), its hardware and second colour, the one more thing it carries, and what
@@ -206,7 +201,7 @@ const AMULET = (L, p) => {
 const PAINT = { helm: HELM, armour: ARMOUR, boots: BOOTS, ring: RING, amulet: AMULET };
 export function kitIcon(piece) {
   const F = new Frame(16, 16, 0, 0);
-  F.part((L) => { if (piece.look) scarfIcon(L, piece.look); else PAINT[piece.slot](L, piece.parts); });
+  F.part((L) => { if (piece.look) scarfIcon(L, piece); else PAINT[piece.slot](L, piece.parts); });
   F.finish({ selout: false }); return F.img;
 }
 const ALL = () => ({ ...Object.fromEntries(Object.entries(OLD_SCARF_LOOKS).map(([id, look]) => [id, { slot: 'scarf', look }])), ...KIT });
