@@ -2,40 +2,40 @@
 // the camera, the moon sword thrusts over the far shoulder.
 import { Atlas } from '../px.mjs';
 import { INK } from '../palette.mjs';
-import { bakeFamily, keepTones } from './_garrison.mjs';
+import { bakeFamily, keepTones, frames } from './_garrison.mjs';
+import { ENV } from '../palette.mjs';
 import { plateRig, collapse, FG, HERO, f, add, sub, len, unit, perp, dir, snapU, clamp, fanOf, on, bayer } from './_plate.mjs';
+import { forgeHelm, profile } from './_helmforge.mjs';
 
 const M = FG.black, S = FG.steel, G = FG.brass, W = FG.wine, I = FG.linen;
 const F = FG.frost, E = FG.ember, O = FG.oath;
-const helm = { at:[14,27], shear:.15, pal:{ k:INK, b:G[2], g:G[4], G:G[5], A:G[6], w:W[3] }, g:[
-  '.............A...............',
-  '...G.........AG.........G....',
-  '...AG.......GAg........GA....',
-  '...GAg......GAg.......GAg....',
-  '....GAg....gGAg......GAg.....',
-  '....gGAgg45GGAgg44..gAG......',
-  '.....gGAG56GgGg5433gAGg......',
-  '....345gGAGGwwGgggGAGg32.....',
-  '...34543gGGgwwgGAGGgg4332....',
-  '...354333bgGGGggg345655432...',
-  '..24543332bGAgb233454333321..',
-  '..2345gGAGAGAGAGAGAGGGGGGGgg.',
-  '..134gGgggbGAgbbbbbbbbbbbbbb.',
-  '...22g32kkbGAgkkkkkkkkkkkkk..',
-  '...12g32kkbGGgkceeeeEEEeek...',
-  '...12G43bbgGggbkkkccceekk....',
-  '....1G5443gGgg34556655432....',
-  '....12G443gGgb3434543432.....',
-  '.....1gG43gGgb2323432321.....',
-  '......1gG3gGgb232343232......',
-  '.......1gGgGgb23234323.......',
-  '........12GGgb3434543........',
-  '.........12Ggg334543.........',
-  '..........1gGgg3343..........',
-  '...........1gGgg33...........',
-  '............12gg3............',
-  '.............122.............',
-] };
+// the harness a step up the black ramp (a glint of steel at its crown), so the plate holds its shape against a dark wall
+const PLATE = [M[1], ...M.slice(2), S[6]];
+// A sallet, its tail swept long behind the neck, a gilt circlet with three fleurons round the skull, the sight a
+// slit under it lined in black, a gilt ridge down the visor to the bevor's lames.
+const helm = forgeHelm({ w: 30, rows: 26, at: [13, 25], shear: .15, pal: { k:INK, b:G[2], g:G[4], G:G[5], A:G[6], w:M[1] },
+  edge: profile([[4,10,18],[6,7,21],[9,5,23],[12,3,24],[14,.5,24.5],[15,0,24.2],[16,3,23.6],[18,6,24],[21,7,22.5],[24,9,19.5],[25,11,17]]),
+  bulge: (y) => y < 10 ? (10 - y) / 6.5 : y > 20 ? -(y - 20) / 6 : 0,
+  feat(x, y, q) {
+    const cx = x + .5;
+    // three fleurons standing on the circlet
+    if (y >= 5 && y <= 7) for (const fx of [10.5, 15.5, 20.5]) { const d = Math.abs(cx - fx); if (d < (y - 4) * .9) return d < .6 ? 'A' : cx > fx ? 'G' : 'g'; }
+    if (q.out) return null;
+    // the circlet
+    if (y === 8) return cx > 17 ? 'A' : cx > 6 ? 'G' : 'g';
+    if (y === 9) return cx > 6 ? 'g' : 'b';
+    // the tail's lower edge, in shadow
+    if (y === 15 && cx < 9) return '1';
+    // the sight, lined in black, the oath in it
+    if (y === 12 && cx > 11) return 'k';
+    if (y === 13 && cx > 11) return cx < 13 ? 'k' : cx < 15 ? 'c' : cx < 20 ? 'e' : cx < 23 ? 'E' : 'k';
+    if (y === 14 && cx > 12) return cx > 21 ? '6' : 'w';
+    // the visor's ridge, gilt, to the bevor
+    if (y > 14 && y < 24 && Math.abs(cx - (21.6 - (y - 15) * .3)) < .7) return y < 19 ? 'G' : 'g';
+    // the bevor's lames
+    if ((y === 19 || y === 22) && cx > 8) return '2';
+    return null;
+  } });
 const sab = {
   flat:{ at:[5,3], g:['..23455432.......','..234455543......','.12233455443.....','.1233234556542...','12333223445655543','01111122233344432'] },
   tip:{ at:[5,3], g:['..245543........','..2345543.......','..12345554......','...123345564....','....123344565...','......123344555.','........12333443','..........112222'] },
@@ -58,20 +58,27 @@ function sword(layer,hand,u,p) {
   for (let i=-8;i<6;i+=4) line(trim[3],i,-2,i+2,1);
   fill(trim[5],[-15,0],[-11,-4],[-7,0],[-11,4]);
   line(gem[3],-12,0,-10,0);
-  // Split quillons curl away from the blade. The facets trade light when
-  // the rear blade turns through the vertical.
+  // The sun sword is a flamberge, its edges waving together down to the point, a gilt sun for a guard; the moon sword
+  // a falchion, its back straight and its cold edge bellied out toward the point, a silver crescent for a guard.
+  const wv = (x) => moon ? 0 : .95 * Math.sin((x - 12) / 4.6);
+  const hw = (x) => moon ? 0 : 3.1 - (x - 12) / 56 * 1.5;
+  const steps = []; for (let x = 12; x <= 64; x += 2) steps.push(x);
   for (const d of [-1,1]) {
     const lit = (v[1]+v[0]*.55)*d < 0;
-    const face = (color,...pts) => fill(color,...pts.map(([x,y])=>[x,d*y]));
-    face(edge[lit ? edge.length-2 : 2],[6,0],[11,5],[20,4],[51,3],[reach,0]);
-    line(edge[lit ? edge.length-1 : edge.length-2],12,5*d,50,3*d);
-    line(edge[lit ? edge.length-1 : 3],50,3*d,reach,0);
-    face(trim[lit?5:3],[4,0],[7,8],[3,14],[10,11],[13,7],[11,4],[17,0]);
-    face(trim[lit?6:4],[5,13],[10,6],[14,4],[10,10]);
-    face(trim[lit?4:2],[10,0],[14,4],[25,0]);
+    let edgeOut;
+    if (moon) edgeOut = d < 0 ? steps.map((x) => [x, -2]) : steps.map((x) => { const t = (x - 12) / 56; return [x, 2 + 4.2 * Math.sin(Math.PI * Math.min(1, t * 1.15)) ** 1.3]; });
+    else edgeOut = steps.map((x) => [x, d * hw(x) + wv(x)]);
+    const tip = moon ? [reach, -2] : [reach, 0];
+    fill(edge[lit ? edge.length-2 : 2], [11, 0], ...edgeOut, tip, ...steps.slice().reverse().map((x) => [x, wv(x)]));
+    for (let i = 0; i < edgeOut.length - 1; i++) line(edge[lit ? edge.length-1 : 3], ...edgeOut[i], ...edgeOut[i + 1]);
+    line(edge[lit ? edge.length-1 : 3], ...edgeOut[edgeOut.length - 1], ...tip);
   }
-  line(M[2],15,0,57,0);
-  line(moon ? O[3] : G[5],16,0,36,0);
+  // the fuller, and the guard: rays of a sun about the sun's gem; the moon's guard a crescent
+  for (let i = 0; i < steps.length - 6; i++) line(M[2], steps[i], wv(steps[i]) + (moon ? 1 : 0), steps[i + 1], wv(steps[i + 1]) + (moon ? 1 : 0));
+  if (moon) { fill(trim[3],[3,-9],[8,-6],[10,0],[8,6],[3,9],[7,4],[8,0],[7,-4]); line(trim[6],4,-8,8,-5); line(trim[5],8,-4,9,0); }
+  else for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, c = [8 + Math.cos(a) * 3, Math.sin(a) * 3], e2 = [8 + Math.cos(a) * 8, Math.sin(a) * 8], q2 = [-Math.sin(a) * 1.4, Math.cos(a) * 1.4];
+    fill(k % 2 ? trim[3] : trim[5], [c[0] + q2[0], c[1] + q2[1]], e2, [c[0] - q2[0], c[1] - q2[1]]); }
+  line(moon ? O[3] : G[5],14,wv(14),30,wv(30));
   fill(trim[6],[3,0],[9,-5],[15,0],[9,5]);
   fill(gem[3],[5,0],[9,-4],[13,0],[9,4]);
   line(moon ? O[4] : G[6],8,-2,10,0);
@@ -90,8 +97,7 @@ function sword(layer,hand,u,p) {
 }
 
 // The light a blade leaves: a crescent about the fist that is full against the
-// blade and thins to the point's own path at its tail. Hard bands, one dithered
-// step at the tail; the sun sword burns gold, the moon sword cold.
+// blade and thins to the point's own path at its tail. Hard bands, no dither; the sun sword burns gold, the moon sword cold.
 const SUN = [G[3],G[4],G[5],G[6],I[4]], MOON = [F[1],F[2],F[3],F[4],F[5]];
 function crescent(layer,fan,T,R) {
   const c=T(fan.c), { a0,a1,r0,r1 }=fan, ccw=a1<a0, tau=Math.PI*2;
@@ -108,32 +114,61 @@ function crescent(layer,fan,T,R) {
     else if (t>.74) tone = 3;
     else if (edge<4.2 && t>.3) tone = 2;
     else if (t>.5) tone = d>.45 ? 2 : 1;
-    else if (t>.26) tone = bayer(x,y)<.5 ? 1 : d>.5 ? 1 : 0;
-    else tone = bayer(x,y)<t*2.4 ? 0 : -1;
+    else if (t>.26) tone = d>.4 ? 1 : 0;
+    else tone = t>.1 ? 0 : -1;
     if (tone>=0) layer.px(x,y,R[tone]);
   }
 }
 
-// Curved vane edges are hand-stepped in local space. The tips trail the
-// neck and fan out as the torso accelerates into a strike.
+// The regent's crest: a sun of beaten gold behind his head, held off the sallet's tail on a gilt bracket. Its ring is
+// hammered, not drawn with a compass: a little out of round, notched between the rays and broken where the bracket takes
+// it, the two ends rolled back. Its rays go straight and wavy in turn, the straight ones long blades of light, the wavy
+// ones flames, each lit on the side toward the moon. lag: the spring's sway; depth squashes it when the helm lies.
 function plume(layer,root,lag,lift,depth=1) {
-  const { fill,line }=pen(layer,root,[1,0],[0,depth]);
-  for (let i=2;i>=0;i--) {
-    const x=-46+i*6-Math.round(lift*.5);
-    const y=5+i*6+Math.round(lag*(.6+.3*i)-lift*(1-i*.28));
-    const h=-11+i*5;
-    fill(W[0],[3,2],[-9,h+2],[-18,h],[-28,h+3],[x,y+5],[x+12,y+1],[x+6,y+7],[-14,h+11]);
-    fill(W[2],[2,2],[-9,h+3],[-19,h+1],[-27,h+4],[x+2,y+3],[x+15,y-2],[-16,h+8]);
-    fill(W[3],[-3,0],[-11,h+2],[-19,h+1],[-26,h+3],[x+6,y],[-22,h+5],[-14,h+4]);
-    line(W[4],-24,h+3,-16,h+1);
-    line(W[4],-16,h+1,-10,h+2);
-    line(W[1],x+8,y+1,x+16,y-4);
+  const c=[root[0]+Math.round(lag*.4),root[1]+Math.round(lift*.3)], lt=(a)=>Math.cos(a+.75);
+  const Q=1.16, GAP=2.35, at=(a,r,o=0)=>[c[0]+(Math.cos(a)*r-Math.sin(a)*o)*Q,c[1]+(Math.sin(a)*r+Math.cos(a)*o)*Q*depth];
+  // the bracket: a gilt arm from the sallet's tail up into the break in the ring, a collar where it takes the ring
+  const b0=at(GAP,6), b1=at(GAP,13.5);
+  layer.poly([at(GAP,5,-1.6),at(GAP,14,-1.4),at(GAP,14,1.4),at(GAP,5,1.6)],G[2]);
+  layer.line(Math.round(b0[0]),Math.round(b0[1]),Math.round(b1[0]),Math.round(b1[1]),G[4]);
+  layer.poly([at(GAP,11,-2.4),at(GAP,13,-2.4),at(GAP,13,2.4),at(GAP,11,2.4)],G[3]);
+  for(let k=0;k<12;k++) {
+    const a=k*Math.PI/6+.13; if(Math.abs(((a-GAP+Math.PI*3)%(Math.PI*2))-Math.PI)<.3) continue;
+    const l=lt(a), lit=l>.35, mid=l>-.3;
+    if(k%2===0) {
+      // a straight ray: a tapered blade of light, its lit edge a step up
+      const r1=k%4?21:24, w=2.5;
+      layer.poly([at(a,12,-w),at(a,r1,0),at(a,12,w)],lit?G[5]:mid?G[4]:G[3]);
+      layer.poly([at(a,12,-w),at(a,r1,0),at(a,12,-.4)],lit?G[6]:mid?G[5]:G[4]);
+    } else {
+      // a wavy ray: a flame that weaves out from the ring and thins to a point
+      const r1=19.5, n=9;
+      for(let i=0;i<n;i++) {
+        const t0=i/n, t1=(i+1)/n, o0=Math.sin(t0*Math.PI*2.2)*1.7*(1-t0*.4), o1=Math.sin(t1*Math.PI*2.2)*1.7*(1-t1*.4);
+        const w0=2.1*(1-t0)+.5, w1=2.1*(1-t1)+.5, r0=12+(r1-12)*t0, rr=12+(r1-12)*t1;
+        layer.poly([at(a,r0,o0-w0),at(a,rr,o1-w1),at(a,rr,o1+w1),at(a,r0,o0+w0)],lit?G[5]:mid?G[4]:G[3]);
+        if(i<n-2) layer.poly([at(a,r0,o0-w0),at(a,rr,o1-w1),at(a,rr,o1-w1*.2),at(a,r0,o0-w0*.2)],lit?G[6]:mid?G[5]:G[4]);
+      }
+    }
+  }
+  // the ring: hammered out of round, a groove round it, notched between the rays, broken at the bracket
+  for(let y=-19;y<=19;y++) for(let x=-19;x<=19;x++) {
+    const yy=(y+.5)/depth/Q, xx=(x+.5)/Q, a=Math.atan2(yy,xx), r=Math.hypot(xx,yy)*(1+.04*Math.cos(2*a-.6));
+    if(r<11.5||r>14.6) continue;
+    const off=Math.abs(((a-GAP+Math.PI*3)%(Math.PI*2))-Math.PI);
+    if(off<.24) continue;
+    const ph=((a-.13)/(Math.PI/6)%1+1)%1;
+    if(r>13.2 && Math.abs(ph-.5)<.07) continue;                       // a notch in the rim between two rays
+    const l=lt(a);
+    let t = r>13.8 ? G[2] : Math.abs(r-12.7)<.45 ? (l>.35?G[4]:G[3]) : l>.35 ? G[6] : l>-.3 ? G[5] : G[4];
+    if(off<.42) t = r>12.9 ? G[3] : G[5];                              // the ends rolled back at the break
+    layer.px(c[0]+x,c[1]+y,t);
   }
 }
 
-const rig = plateRig({
+const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
   frame:[360,275,165,222], k:2, wide:2.28, armW:1.28, chest:1.2, pauldron:1.27,
-  shN:-4, shF:4, neck:2, helm, sab, M, mail:S, trim:G, pauldronTrim:G,
+  shN:-4, shF:4, neck:2, helm, sab, M:PLATE, mail:S, trim:G, pauldronTrim:G, smearUnder:true,
   weapon:sword, wlen:reach,
   stand:{ hip:[0,58], lean:5, fn:[16,0,0], ff:[-16,0,0],
     anT:[-12,59], afT:[31,68], w:-61, wf:128 },
@@ -162,40 +197,54 @@ const rig = plateRig({
   back(layer,{T,g,p}) {
     if (p.heap) return;
     const { fill,line } = pen(layer,T(g.neck));
-    const x = -47 + clamp(p.tail || 0,-7,7) - (p.bill || 0), y = -g.neck[1]-6;
-    fill(W[0],[-6,-3],[-18,6],[x,y-11],[x+20,y],[-2,y-10],[6,9]);
-    // Three separately folded panels with a scalloped, gilt hem.
-    for(let i=0;i<3;i++) {
-      const a=x+12*i, b=y-[9,2,5][i], root=-11+i*6;
-      fill(W[1],[root-6,4],[a-5,b-7],[a+4,b],[a+14,b-12],[root+7,9]);
-      fill(W[2],[root-4,9],[a-4,b-9],[a+4,b-3],[root+1,24]);
-      fill(W[3],[root-4,8],[a-3,b-11],[a+1,b-15],[root-2,25]);
-      line(G[4],a-4,b-9,a+4,b-2);
-      line(G[3],a+4,b-2,a+10,b-9);
-    }
+    // (p.lift: how far he is off the flags, so the cloak hangs free in a leap instead of reaching down to them)
+    const x = -47 + clamp(p.tail || 0,-7,7) - (p.bill || 0), y = -g.neck[1]-6-(p.lift||0);
+    // the mantle of state: wine, falling in three folds to the calves, its edge turned back to show a lining of ermine
+    // (ivory, its tails black in threes), a gilt border on the turn
+    fill(W[0],[-6,-3],[-18,6],[x,y-2],[x+26,y+2],[-2,y-8],[6,9]);
+    fill(W[1],[-9,3],[x+3,y-3],[x+11,y],[-3,14]);
+    fill(W[2],[-4,1],[x+12,y],[x+19,y+1],[1,10]);
+    fill(W[3],[-1,0],[x+20,y+1],[x+23,y+1],[3,6]);
+    fill(I[3],[-16,6],[-19,13],[x+1,y-3],[x+6,y-1],[-13,15]);
+    fill(I[2],[-18,11],[x+1,y-3],[x+3,y-2],[-16,14]);
+    for (let i=0;i<4;i++) { const t=(i+.5)/4, tx=-17+(x+3+17)*t, ty=10+(y-2-10)*t; fill(M[1],[tx,ty],[tx+2,ty],[tx+2,ty+3],[tx,ty+3]); }
+    line(G[5],-13,15,x+6,y-1); line(G[4],x+6,y-1,x+26,y+2);
   },
   skirt(layer,{T,g,p}) {
     if (p.heap) return;
     const { fill,line } = pen(layer,T(g.hip));
-    const t = -9 + Math.round(p.tail || 0);
-    fill(W[1],[-14,-4],[11,0],[t+11,32],[t,43],[t-10,34]);
-    fill(W[3],[-9,0],[5,0],[t,40],[t-7,31]);
-    fill(W[2],[-5,1],[1,3],[t,37]);
-    line(G[5],-10,3,t-8,32);
-    line(G[5],t-8,32,t,40);
-    line(G[4],t,40,t+9,31);
-    fill(G[5],[t+4,9],[t+8,19],[t+3,30],[t-1,19]);
-    line(W[2],t+4,14,t+3,25);
-    line(G[5],t-3,18,t+10,18);
+    // the tabard, per pale: the near half wine with a gilt sun, the far half black with a silver moon. It is narrow at
+    // the belt and falls wider, in two folds a half, to a hem cut in points with a gilt edge; in a leap its tail only
+    // leans back, it never streams out level.
+    const t = clamp(Math.round(p.tail || 0),-3,3), h = 38;
+    const hem = (x0,x1,c) => { fill(c,[x0,h-2],[x0+3,h+1],[x0+6,h-2],[x0+9,h+1],[x1,h-2],[x1,h-6],[x0,h-6]); };
+    fill(M[3],[-11,-3],[-1,-1],[t-1,h-2],[t-14,h-2]);
+    fill(M[2],[-11,-3],[-8,-2],[t-11,h-2],[t-14,h-2]);
+    fill(M[2],[-5,-2],[-4,-2],[t-5,h-2],[t-8,h-2]);
+    line(M[4],-4,0,t-4,h-4);
+    fill(W[2],[-1,-1],[10,0],[t+13,h-2],[t-1,h-2]);
+    fill(W[1],[2,0],[3,0],[t+4,h-2],[t+1,h-2]);
+    line(W[3],4,0,t+5,h-4);
+    fill(W[3],[7,0],[10,0],[t+13,h-2],[t+9,h-2]);
+    hem(t-14,t-1,M[2]); hem(t-1,t+13,W[1]);
+    for (let x=t-14;x<t+13;x++) { const y=h-2+((x-(t-14))%6<3 ? (x-(t-14))%3 : 3-(x-(t-14))%3); layer.px(...add(T(g.hip),[x,y]),x<t-1?G[3]:G[5]); }
+    line(G[4],10,0,t+13,h-2);
+    // the sun: rays straight and wavy in turn about a gilt boss
+    const sx=t+5, sy=15;
+    for (let k=0;k<8;k++) { const a=k*Math.PI/4+.2, r=k%2?5.5:7.5, o=k%2?1:0; fill(k%2?G[3]:G[5],[sx+Math.cos(a-.28)*2.5,sy+Math.sin(a-.28)*2.5],[sx+Math.cos(a+.08*o)*r,sy+Math.sin(a+.08*o)*r],[sx+Math.cos(a+.28)*2.5,sy+Math.sin(a+.28)*2.5]); }
+    fill(G[4],[sx-2,sy-2],[sx+2,sy-2],[sx+2,sy+2],[sx-2,sy+2]); fill(G[6],[sx-1,sy-2],[sx+2,sy-2],[sx+2,sy+1]);
+    // the moon
+    fill(F[4],[t-10,11],[t-6,10],[t-4,14],[t-6,19],[t-10,18],[t-7,16],[t-7,13]);
+    line(F[5],t-9,11,t-6,11);
   },
   crest(layer,{head,p}) {
     const lag=clamp(p.tail||0,-5,5);
-    plume(layer,[head.x+5,head.y+9],lag,(p.bill||0)/2);
+    plume(layer,[head.x+11,head.y+10],lag,(p.bill||0)/2);
   },
   looseCrest(layer,{at,hh,key}) {
     const x=at[0]+hh.at[0], y=at[1]+hh.at[1];
-    if (key==='side') plume(layer,[x-6,y-19],-4,3,.62);
-    else plume(layer,[x-6,y-18],key==='rest' ? 1 : -5,1,key==='rest' ? .68 : 1);
+    if (key==='side') plume(layer,[x-2,y-14],-4,3,.62);
+    else plume(layer,[x-2,y-15],key==='rest' ? 1 : -5,1,key==='rest' ? .68 : 1);
   },
   over(layer,{T,g,p}) {
     if (p.heap) return;
@@ -229,21 +278,15 @@ const rig = plateRig({
       line(G[5],-44,-4,-48,-1);
       return;
     }
-    // Ivory wing of the near pauldron and a sunburst boss.
+    // the near pauldron's raised neck guard: a plate standing up beside the bevor, its rolled edge gilt, rays
+    // engraved down it from the edge
     const { fill,line }=pen(layer,T(g.shN));
-    for(let i=0;i<4;i++) {
-      const x=-24+i*2,y=-18+i*7;
-      fill(M[1],[x,y],[x+12,y+5],[2,i*3],[-5,i*3+5],[x+4,y+9]);
-      fill(I[2],[x,y],[x+13,y+6],[-4,i*3+2],[x+5,y+7]);
-      fill(I[3],[x,y],[x+12,y+5],[-5,i*3+1],[x+6,y+5]);
-      line(I[4],x,y,x+9,y+5);
-      line(G[4],x+5,y+8,-6,i*3+4);
-    }
-    fill(G[3],[-11,1],[-2,-12],[7,1],[-2,15]);
-    fill(G[5],[-10,1],[-2,-10],[3,1],[-2,10]);
-    fill(M[2],[-7,1],[-2,-7],[4,1],[-2,9]);
-    fill(W[3],[-6,1],[-2,-5],[2,1],[-2,7]);
-    line(I[4],-4,0,-2,-4);
+    fill(INK,[-9,-3],[-8,-12],[-3,-15],[4,-15],[7,-11],[6,-5]);
+    fill(PLATE[3],[-8,-4],[-7,-11],[-3,-14],[4,-14],[6,-11],[5,-5]);
+    fill(PLATE[4],[-3,-13],[4,-13],[5,-11],[1,-9],[-4,-10]);
+    fill(PLATE[2],[-8,-5],[-7,-9],[-4,-7],[5,-6],[5,-5]);
+    line(G[5],-7,-12,-3,-15); line(G[6],-3,-15,4,-15); line(G[5],4,-15,7,-11);
+    line(PLATE[2],-5,-12,-1,-7); line(PLATE[5],-4,-13,0,-8);
     for(const arm of [g.armF,g.armN]) {
       const hand=pen(layer,T(arm.hand));
       hand.fill(M[3],[-5,-3],[2,-4],[4,0],[2,4],[-4,3]);
@@ -257,19 +300,26 @@ const rig = plateRig({
 
 const {P,solve,stepFoot} = rig;
 const clip = (...frames) => ({loop:false,frames});
-const key = (d,p={}) => f(d,P(p));
+const key = (d,p={},o) => f(d,P(p),o);
 const moonTip = p => add(solve(p).armF.hand,snapU(dir(p.wf)),reach);
+// a cut's box: what was given, grown to hold its smear's bulk (the outer half of the fan, from a third of the way along
+// to the blade), cut off at the floor
+function fanBox(hit,...fans) {
+  let [x0,y0,x1,y1]=[hit[0],hit[1],hit[0]+hit[2],hit[1]+hit[3]];
+  for (const q of fans) for (let i=0;i<=24;i++) for (const k of [.55,1]) {
+    const t=.33+.67*i/24, a=q.a0+(q.a1-q.a0)*t, x=q.c[0]+Math.cos(a)*q.r1*k, y=Math.min(0,q.c[1]+Math.sin(a)*q.r1*k);
+    x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y);
+  }
+  return [Math.floor(x0),Math.floor(y0),Math.ceil(x1-x0),Math.ceil(y1-y0)];
+}
 function thrust(d,p) {
   const pose=P(p), [x,y]=moonTip(pose);
   pose.streak={ at:[x-4,y-6],u:[1,0],len:49 };
   return f(d,pose,{ hit:[19,Math.round(y)-6,Math.round(x)-19,13] });
 }
 function crossing(d,a,b,hit,sweep=1.25,r0=.3) {
-  const g=solve(b);
-  return f(d,{ ...b,
-    sunArc:fanOf(g.armN.hand,rig.tipOf(a),rig.tipOf(b),-1,sweep,r0),
-    moonArc:fanOf(g.armF.hand,moonTip(a),moonTip(b),1,sweep,r0),
-  },{hit});
+  const g=solve(b), sunArc=fanOf(g.armN.hand,rig.tipOf(a),rig.tipOf(b),-1,sweep,r0), moonArc=fanOf(g.armF.hand,moonTip(a),moonTip(b),1,sweep,r0);
+  return f(d,{ ...b,sunArc,moonArc },{hit:fanBox(hit,sunArc,moonArc)});
 }
 function clips() {
   const idle={ loop:true, frames:[
@@ -319,7 +369,47 @@ function clips() {
     helm:[[-16,44,'air'],[-31,15,'side'],[-49,0,'side'],[-54,6,'rest'],[-57,0,'rest']],
     wisp:[14,20],pts:[[1,-17],[41,-10]]
   });
-  return {idle,walk,thrust:point,cleave,hurt,death};
+  // The flurry: both blades raised (sun up behind, moon over the far shoulder, the sheen running on both), then four
+  // cuts walking in, sun and moon in turn, the last a thrust of the moon.
+  const fl0=P({ hip:[-4,54],lean:-2,anT:[-14,74],w:200,afT:[30,78],wf:150,eye:1 });
+  const fl1=P({ hip:[-6,52],sq:.05,lean:-6,anT:[-16,80],w:212,afT:[26,84],wf:160,hot:1,cold:1,eye:1 });
+  // (the feet: planted where they stood as the body is carried on, 4, 4 and 3 px, then the front foot steps out under
+  // the thrust and the back one comes up after it)
+  const c1=P({ hip:[3,52],lean:18,tw:1,anT:[24,56],w:64,afT:[30,78],wf:154,bill:8,fn:[16,0,0],ff:[-16,0,0] });
+  const c2=P({ hip:[5,51],lean:22,anT:[10,58],w:96,afT:[44,62],wf:54,bill:12,fn:[12,0,0],ff:[-20,0,0] });
+  const c3=P({ hip:[5,52],lean:14,tw:1,anT:[26,72],w:150,afT:[36,64],wf:70,bill:9,fn:[8,0,0],ff:[-24,0,0] });
+  const c4=P({ hip:[8,48],lean:30,curl:4,tw:-1,anT:[6,58],w:120,afT:[54,54],wf:90,bill:18,fn:[18,6,20],ff:[-27,0,0] });
+  const sunCut=(d,a,b,dirn,hit,adv,echo,ev)=>{ const sunArc=fanOf(solve(b).armN.hand,rig.tipOf(a),rig.tipOf(b),dirn,1.9,.3); return f(d,{ ...b,echo,sunArc },{ hit:fanBox(hit,sunArc),adv,ev }); };
+  const moonCut=(d,a,b,dirn,hit,adv,ev)=>{ const moonArc=fanOf(solve(b).armF.hand,moonTip(a),moonTip(b),dirn,1.9,.3); return f(d,{ ...b,moonArc },{ hit:fanBox(hit,moonArc),adv,ev }); };
+  const t4=moonTip(c4);
+  const flurry=clip(
+    f(8,fl0),f(14,fl1,{ ev:'tell' }),
+    sunCut(4,fl1,c1,1,[20,-118,74,98],4,[150,106]),
+    moonCut(4,c1,c2,1,[24,-104,76,84],4,'cut'),
+    sunCut(4,c2,c3,-1,[18,-128,64,80],3,[92,122],'cut'),
+    f(5,{ ...c4,streak:{ at:[t4[0]-4,t4[1]-6],u:[1,0],len:46 } },{ hit:[19,Math.round(t4[1])-6,Math.round(t4[0])-19,13],adv:5,ev:'cut' }),
+    key(12,{ hip:[4,51],lean:20,afT:[40,56],wf:94,anT:[-4,56],w:-40,bill:7,fn:[16,0,0],ff:[-32,0,0] }),
+    key(9,{ lean:10,anT:[-9,58],afT:[33,64],wf:112,fn:[16,0,0],ff:[-20,4,12] })
+  );
+  // The leap: he sinks, springs, both blades go up over the plume, and he comes down with them crossed into the flags;
+  // the floor breaks both ways from where they bite.
+  const crouch=P({ hip:[-4,44],sq:.12,lean:14,anT:[-18,48],afT:[22,50],w:-80,wf:100,eye:1,hot:1,cold:1,fn:[18,0,0],ff:[-18,0,0] });
+  // (in the air the near knee is tucked up and the far leg trails; both blades go up over the plume)
+  const apex=P({ hip:[4,84],lean:6,anT:[2,140],afT:[28,142],w:196,wf:178,fn:[16,40,40],ff:[-14,22,-20],tail:-5,lift:22 });
+  const fall=P({ hip:[6,68],lean:20,anT:[20,96],afT:[40,98],w:150,wf:140,fn:[18,18,10],ff:[-10,12,-10],tail:4,lift:10 });
+  const bite=P({ hip:[6,40],sq:.12,lean:34,curl:6,anT:[34,38],afT:[48,42],w:58,wf:54,bill:18,fn:[20,0,0],ff:[-16,0,0],ht:6 });
+  const leap=clip(
+    key(8,{ hip:[-3,52],sq:.06,lean:8,anT:[-14,54],afT:[26,58],w:-70,wf:110 }),
+    f(14,crouch,{ ev:'tell' }),
+    f(4,P({ hip:[2,72],sq:-.05,lean:0,anT:[-4,120],afT:[24,122],w:188,wf:168,fn:[14,26,30],ff:[-10,18,20],tail:-7,lift:10 }),{ adv:20 }),
+    f(6,apex,{ adv:24 }),
+    f(3,fall,{ adv:20 }),
+    (()=>{ const sunArc=fanOf(solve(bite).armN.hand,rig.tipOf(fall),rig.tipOf(bite),1,1.6,.34), moonArc=fanOf(solve(bite).armF.hand,moonTip(fall),moonTip(bite),1,1.6,.34); return f(5,{ ...bite,sunArc,moonArc },{ hit:fanBox([40,-96,78,96],sunArc,moonArc),ev:'quake',pt:[88,-1] }); })(),
+    f(14,{ ...bite,sq:.09 }),
+    key(10,{ hip:[3,50],lean:16,anT:[16,52],afT:[38,60],w:30,wf:80,bill:8 }),
+    key(8,{ lean:8,anT:[-6,58],afT:[32,66] })
+  );
+  return {idle,walk,thrust:point,cleave,flurry,leap,hurt,death};
 }
 
 const knight=rig.air(rig.kindOf(clips),{ tuck:.53,sq:.65 });
@@ -332,6 +422,8 @@ export const twinregent={
     return frame;
   },
 };
+// the floor breaking where the blades bite and running on both ways: a ridge of flags thrown up and falling back
+const quake = frames(6, (L, c, i) => { const h = [3, 7, 10, 8, 5, 2][i]; for (let x = -7; x <= 7; x++) { const y = Math.round(h * (1 - (x / 8) ** 2)); if (y <= 0) continue; for (let j = 0; j < y; j++) L.px(c[0] + x, c[1] - j, j > y - 2 ? ENV.stone[6] : j > y - 4 ? ENV.stone[5] : ENV.stone[3]); } for (let j = 0; j < 3; j++) { const q = [c[0] + [-5, 2, 6][j], c[1] - h - 2 - ((i * 3 + j * 5) % 5)]; if (i > 0 && i < 5) L.rect(q[0], q[1], 2, 2, ENV.stone[6]); } }, 32, { oy: 28 });
 export function bake() {
-  return keepTones(bakeFamily('rg',{twinregent},new Atlas(1024)));
+  return keepTones(bakeFamily('rg',{twinregent},new Atlas(1024),{ shots:{ quake } }));
 }

@@ -1,6 +1,3 @@
-import { knellwarden } from './_knellwarden.mjs';
-import { vesperguard } from './_vesperguard.mjs';
-import { vowblade, spinning } from './_vowblade.mjs';
 // The Iron Garrison (atlas foe_knights): the castle's sworn armours, walking on the oath that bound them. No one is
 // inside; an oath-light burns in the visor slits and, when the plates fall in, it gets out and climbs away.
 // Each kind has its own harness, helm, weapon and way of fighting, painted on the plate rig (tools/art/foes/_plate.mjs),
@@ -28,7 +25,8 @@ import { kind as javelineer, rig as javelineerR } from './_javelineer.mjs';
 const WD = ENV.wood, S = FG.steel;
 
 // ------------------------------------------------------------------------------------------------ the kinds
-const KINDS = { vowblade, vesperguard, knellwarden };
+// (the Vowblade, the Vesperguard and the Knellwarden are the Sworn: tools/art/foes/sworn.mjs, atlas foe_sworn)
+const KINDS = {};
 
 // ---- Axe Knight: sallet and wine tabard, a brace of throwing axes at the belt; lobs one high or skims one low; painted
 // on the plate rig (tools/art/foes/_axeknight.mjs)
@@ -107,10 +105,10 @@ const jav = angles(16, (L, c, u) => { const n = perp(u), h = add(c, u, -4); haft
 // the shock along the floor: a ridge of broken flags thrown up and falling back
 const quake = frames(6, (L, c, i) => { const h = [3, 7, 10, 8, 5, 2][i]; for (let x = -7; x <= 7; x++) { const y = Math.round(h * (1 - (x / 8) ** 2)); if (y <= 0) continue; for (let j = 0; j < y; j++) L.px(c[0] + x, c[1] - j, j > y - 2 ? ENV.stone[6] : j > y - 4 ? ENV.stone[5] : ENV.stone[3]); } for (let j = 0; j < 3; j++) { const q = [c[0] + [-5, 2, 6][j], c[1] - h - 2 - ((i * 3 + j * 5) % 5)]; if (i > 0 && i < 5) L.rect(q[0], q[1], 2, 2, ENV.stone[6]); } }, 32, { oy: 28 });
 // the toll: rings of bronze sound going out, broken where they fade
-const toll = frames(5, (L, c, i) => { const r = 6 + i * 7; for (let a = 0; a < 360; a += 2) { const rr = (a * Math.PI) / 180, x = c[0] + Math.cos(rr) * r, y = c[1] + Math.sin(rr) * r * 0.62; if (y > c[1] + 2) continue; if (i > 2 && hash(a >> 3, i) < (i - 2) * 0.3) continue; L.rect(R(x), R(y), 2, 1, i < 2 ? ENV.bronze[6] : ENV.bronze[5]); } }, 80, { oy: 60, outline: true });
+export const toll = frames(5, (L, c, i) => { const r = 6 + i * 7; for (let a = 0; a < 360; a += 2) { const rr = (a * Math.PI) / 180, x = c[0] + Math.cos(rr) * r, y = c[1] + Math.sin(rr) * r * 0.62; if (y > c[1] + 2) continue; if (i > 2 && hash(a >> 3, i) < (i - 2) * 0.3) continue; L.rect(R(x), R(y), 2, 1, i < 2 ? ENV.bronze[6] : ENV.bronze[5]); } }, 80, { oy: 60, outline: true });
 
 export function bake() {
-  const r = bakeFamily('kn', KINDS, new Atlas(1920), { shots: { axe: axeSpin, bolt, jav, quake, toll, vow: spinning } });
+  const r = bakeFamily('kn', KINDS, new Atlas(1920), { shots: { axe: axeSpin, bolt, jav, quake, toll } });
   r.meta.kinds.shieldknight._polish = { lift: 0, glint: false, spread: false };   // his clusters are placed by hand: only the speck clean-up
   return keepTones(r);
 }

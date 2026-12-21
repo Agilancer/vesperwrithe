@@ -17,7 +17,7 @@ export const fluids = {
 // The Iron Garrison is hollow plate animated by an oath. The soldiers of
 // Phobos wear similar armour but are flesh and blood.
 const families = {
-  knights: 'oath', regents: 'oath', pestilence: 'bile', oathbound: 'oath', bones: 'soul', spectres: 'soul',
+  knights: 'oath', sworn: 'oath', regents: 'oath', pestilence: 'bile', oathbound: 'oath', bones: 'soul', spectres: 'soul',
   wisps: 'soul', constructs: 'oil', mimics: 'void', insects: 'ichor', silk: 'ichor',
   carapace: 'ichor', plants: 'sap', slimes: 'sap', demons: 'void', hellbrood: 'void',
   frost: 'frost', merfolk: 'oath',
