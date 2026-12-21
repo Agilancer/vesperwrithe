@@ -56,10 +56,19 @@ const BOOT_FX = {
 };
 // The air may be kept quiet (the Outfit page): the cloth still does what it does, nothing is shed and no trail is left.
 export const quiet = () => !!(G.save && G.save.outfit && G.save.outfit.fx === 'quiet');
-// once a tick, from the hero's update. Nothing is shed while he reels from a blow: that moment belongs to the blow.
+// a foe in sight winding up a blow (its tell, e.tg in src/foes.js) or a rune on the floor: the tell must be the brightest
+// thing there, so the coat sheds nothing and its light at his feet goes out until it is over
+function tellInSight() {
+  const x0 = G.cam.x - 40, x1 = G.cam.x + (G.ww || 0) + 40;
+  for (const e of G.enemies || []) if (e.tg && !e.dead && e.x > x0 && e.x < x1) return true;
+  for (const r of G.runes || []) if (r.x > x0 && r.x < x1) return true;
+  return false;
+}
+// once a tick, from the hero's update. Nothing is shed while he reels from a blow (that moment belongs to the blow), nor
+// while a foe's tell is in sight.
 export function wearFx(p) {
   if (p.dead || p.gone || quiet()) { p.wasAir = !p.onGround; return; }
-  const CL = coatShown(), BL = bootsShown(), moving = Math.abs(p.vx) > 0.8 || !p.onGround, reel = p.state === 'hurt' || p.state === 'flinch';
+  const CL = coatShown(), BL = bootsShown(), moving = Math.abs(p.vx) > 0.8 || !p.onGround, tell = (p.tell = tellInSight()), reel = p.state === 'hurt' || p.state === 'flinch' || tell;
   if (CL && CL.fx && !reel) { const M = COAT_MOTES[CL.fx.theme]; if (M) { const every = CL.fx.full ? (moving ? M[0] : M[0] * 2) : M[1] * (moving ? 1 : 2);
     if (G.tick % every === 0) M[2](p, p.x - p.face * rnd(1, 11), p.y - rnd(3, 10)); } }
   if (BL && BL.fx && !reel) { const B = BOOT_FX[BL.fx.theme], full = BL.fx.full;
@@ -73,7 +82,7 @@ export function wearFx(p) {
 const POOLS = new Map();
 const pool = (a, b) => { const key = a + b; let c = POOLS.get(key); if (c) return c; c = canvasOf(22, 3); const x = c.getContext('2d'); x.fillStyle = b; x.fillRect(2, 0, 18, 1); x.fillRect(0, 1, 22, 1); x.fillRect(2, 2, 18, 1); x.fillStyle = a; x.fillRect(5, 1, 12, 1); POOLS.set(key, c); return c; };
 export function drawAura(ctx, p, cx, cy) {
-  const CL = coatShown(); if (!CL || !CL.fx || !CL.fx.full || p.dead || p.gone || quiet()) return;
+  const CL = coatShown(); if (!CL || !CL.fx || !CL.fx.full || p.dead || p.gone || quiet() || p.tell) return;
   const x = Math.round(p.x - cx), y = Math.round(p.y - cy), g = CL.fx.glow;
   if (p.onGround && Math.abs(p.vx) < 0.2) ctx.drawImage(pool(hexOf(g, 2), hexOf(g, 1)), x - 11, y - 1);   // only while he stands still: narrower than his stance, a light and not a puddle
   if (CL.fx.theme === 'bell') { const t = G.tick % 150; if (t < 40) { const r = 8 + t * 1.4, yc = y - 30; ctx.fillStyle = hexOf('GARRISON.brass', t < 20 ? 5 : 3, 7);

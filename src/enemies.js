@@ -17,8 +17,9 @@ import { gift, stat, grant, found, loot, onKill, reserve, iconOf, owns, pickTier
 import { ALL_IDS } from './gear.js';
 import { clearFlames } from './flames.js';
 import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
-import { updateFolk, drawFolk, townTick, drawTownBack } from './folk.js';
+import { updateFolk, drawFolk, townTick, drawTownBack, updatePell } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
+import { plaquesIn, codexAdd } from './lore.js';
 
 // ---- the dead of each area: the same bodies in the area's own colours (master ramps from the bake), and harder the
 // deeper into the castle they stand. Recoloured once per area, the last few kept.
@@ -69,6 +70,8 @@ export function spawnRoom() {
     if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true, ent: o });   // (a cold one throws none: a scenario's to kindle)
     G.ents.push(o);
   }
+  // the stones of the tale (src/lore.js PLAQUES): a low stone to stop at and read, set down where its room has floor for it
+  for (const q of plaquesIn(G.roomId)) G.ents.push({ type: 'plaque', id: q.id, text: q.text, x: q.x * TILE + 8, y: q.y * TILE, t: irnd(0, 60) });
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
   makeSlots();
   const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
@@ -151,7 +154,7 @@ const hold = (p, k) => { p.pose = { anim: 'heavy_stand', t: poseT('heavy_stand',
 export const MECH_TOP = { winch: 76, sluice: 83 };   // how high the winch's pawl post and the sluice's gearbox stand
 function mechDone(e, p) {
   e.work = null; e.done = true; mechHeld = false; force(null); p.pose = null;
-  G.save.abil[e.abil] = true; (G.save.mflip = G.save.mflip || {})[e.abil] = e.flip; (G.save.where = G.save.where || {})[e.abil] = placeName(); storeSave();
+  G.save.abil[e.abil] = true; codexAdd('letters', e.abil); (G.save.mflip = G.save.mflip || {})[e.abil] = e.flip; (G.save.where = G.save.where || {})[e.abil] = placeName(); storeSave();
   sfx('relic'); openGot(e.abil, 'deed');
 }
 const dust = (x, y, n) => { for (let i = 0; i < n; i++) spawnFx('spark', x + rnd(-14, 14), y - rnd(0, 4)); debris(x, y - 2, n, ['#6b5a48', '#3d3226', '#8a7a66']); };
@@ -247,12 +250,19 @@ function updateProps() {
     if (e.type === 'chest' && e.glint && !e.open && e.t % 40 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 8 - irnd(0, 12));   // a chest the room means him to see from afar (glint) catches the light
     if (e.type === 'relic' && !e.taken) {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
-      if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; (G.save.where = G.save.where || {})[e.abil] = placeName(); sfx('relic'); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); openGot(e.abil); }   // the notice says what it is and where the book keeps it (ui.js)
+      if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; codexAdd('letters', e.abil); (G.save.where = G.save.where || {})[e.abil] = placeName(); sfx('relic'); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); openGot(e.abil); }   // the notice says what it is and where the book keeps it (ui.js)
     }
     if (e.type === 'mech') { updateMech(e, p); continue; }
     if (e.type === 'folk') { updateFolk(e); continue; }   // the folk of Bellmourn (src/folk.js)
+    if (e.type === 'npc') updatePell(e);   // Master Aldric Pell talks while he stands by (src/folk.js)
     if (e.type === 'npc' && Math.abs(p.x - e.x) < 30 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.dead && !p.atk) {   // the librarian: walk up to his desk and press up
       G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who;
+    }
+    if (e.type === 'plaque') {   // a stone of the tale: UP by it reads it (a slip hung over it, as a sign's), UP again puts it away; once read it is in the book
+      const by = Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.dead, open = G.msg && G.msg.plaque === e.id;
+      if (by && !p.atk) { if (!open) G.prompt = { x: e.x, y: e.y - 30, text: 'READ' }; if (pressed.up) { if (open) { G.msg = null; sfx('tick'); } else { G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true, near: G.tick, plaque: e.id }; sfx('tick'); if (codexAdd('plaques', e.id)) storeSave(); } } }
+      if (by && G.msg && G.msg.plaque === e.id) G.msg.near = G.tick;
+      if (e.t % 52 === 0 && !(G.save.codex && G.save.codex.plaques.includes(e.id))) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 4));   // unread, it catches the light
     }
     if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true }; else G.msg.t = Math.min(G.msg.t, 40); G.msg.near = G.tick; }
     if (e.type === 'seal' && e.needs && flag(e.needs)) continue;
@@ -459,7 +469,7 @@ export function clearFoe(e) {
   e.dead = true;
 }
 function bossDown(z) {
-  const r = G.room, area = z.area || r.area, A = AREA[area]; G.save.bosses[area] = 1; if (A && A.gives === 'keepboss') G.save.abil.keepboss = true;
+  const r = G.room, area = z.area || r.area, A = AREA[area]; G.save.bosses[area] = 1; codexAdd('bosses', area, true); if (A && A.gives === 'keepboss') G.save.abil.keepboss = true;
   G.banner = { text: z.name.toUpperCase() + ' FALLS', t: 0, gold: true }; G.shake = 10; G.freeze = 30; G.bossZone = null;   // the victory cue cuts in (src/main.js score)
   for (const e of G.enemies) if (e !== z && !e.dead) clearFoe(e);
   { const b = foeBox(z), side = G.player.x < z.x ? -1 : 1, clear = side < 0 ? b[0] - 34 : b[0] + b[2] + 34; spawnOrb(clamp(z.x, 40, G.rw - 40), b[1] + b[3] / 2, z.lv ?? roomLv(r), area, clamp(clear, 40, G.rw - 40)); }   // its soul leaves it and comes to rest in the open on his side (src/soulorb.js)
@@ -579,6 +589,7 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
     else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) { const rf = 'relic_' + e.abil, at = ['relics', 'props', 'phobos'].find((a) => ART.atlases[a] && ART.atlases[a].frames[rf]); if (at) draw(ctx, at, rf, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); } }   // the castle's relics: atlas relics; the city's keys: atlas phobos
+    else if (e.type === 'plaque') draw(ctx, 'props', 'plinth', x, y);   // a stone of the tale, to be read (src/lore.js)
     else if (e.type === 'mech') drawMech(ctx, e, x, y, cy);
     else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }
     else if (e.type === 'bar') drawBar(ctx, e, cx, cy);

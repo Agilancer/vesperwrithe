@@ -900,16 +900,21 @@ export function attackFrames() {
 }
 // Smears and hit boxes come in trail sets: one per way of swinging and length of reach (src/arms.js tsetOf), shared by
 // every weapon that swings so. The weapons themselves are drawn in the arms packs, not here.
+// His six flourishes (tools/art/stride.mjs) are drawn on a sheet of their own, hero_moves: a lazy atlas the game fetches
+// when it wants one (src/player.js accent(): until it is in, the stock pose plays). Their anims stay in the hero's
+// table with `pack` naming the sheet their frames are on. Both sheets stay at most 2048 px on a side.
+export const MOVES = ['doubleJump', 'silverToss', 'bellguard', 'gallowsHeel', 'murderStep', 'vesperOath'], MOVES_PACK = 'hero_moves';
 export function bakeHero() {
-  const stock = buildAnims(), AN = { ...stock, ...supplemental(stock, HIP_K, solve) }, atlas = new Atlas(2048), anims = {}, preview = [], tsets = {}, drawn = {}; ATK = {};
+  const stock = buildAnims(), AN = { ...stock, ...supplemental(stock, HIP_K, solve) }, atlas = new Atlas(2048), moves = new Atlas(2048), anims = {}, preview = [], tsets = {}, drawn = {}; ATK = {};
   for (const [name, an] of Object.entries(AN)) {
     const out = (anims[name] = { frames: [], dur: an.dur, loop: !!an.loop, sc: [], sh: [], hd: [], wa: [], wm: [], wl: [], ey: [] }); drawn[name] = [];
     if (an.offset) out.offset = an.offset;
+    const sheet = MOVES.includes(name) ? moves : atlas; if (sheet === moves) out.pack = MOVES_PACK;
     if (ATTACK.test(name)) ATK[name] = [];
     an.frames.forEach((pose, i) => {
       const F = drawHero(pose), key = `${name}_${i}`;
       if (pose.effect) decorate(F, pose, solve(pose), stock, HIP_K, solve);
-      atlas.add(key, F.img, { ox: F.ox, oy: F.oy });
+      sheet.add(key, F.img, { ox: F.ox, oy: F.oy });
       const hand = F.anchors.hand;
       out.frames.push(key); out.sc.push(F.anchors.scarf); out.sh.push(F.anchors.sh); out.hd.push([Math.floor(hand[0]), Math.floor(hand[1])]); for (const [k, reach] of [['wa', 34], ['wm', 45], ['wl', 56]]) out[k].push(pose.smear || pose.gone || !ATTACK.test(name) ? -1 : floorSafe(pose, hand, reach, floorPad(name))); if (/^heavy_/.test(name)) (out.wh = out.wh || []).push(pose.smear || pose.gone ? -1 : floorSafe(pose, hand, 60, floorPad(name, 'greataxe'))); out.ey.push(pose.face === 'n' ? F.anchors.eye : null);
       if (pose.bow || pose.hfOut) { (out.hf = out.hf || []).push([Math.floor(F.anchors.handF[0]), Math.floor(F.anchors.handF[1])]); }
@@ -949,10 +954,22 @@ export function bakeHero() {
   }
   // the cloth map as a picture laid out exactly like the built atlas (frame for frame, pixel for pixel)
   const clothMap = (built) => { const im = new Img(built.img.w, built.img.h);
-    for (const p of preview) { const f = built.frames[`${p.name}_${p.i}`], dx = p.ox - f.ox, dy = p.oy - f.oy, w = p.F.w;
+    for (const p of preview) { const f = built.frames[`${p.name}_${p.i}`]; if (!f) continue; const dx = p.ox - f.ox, dy = p.oy - f.oy, w = p.F.w;   // (the frames on this sheet)
       for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const c = p.F.cloth[(y + dy) * w + x + dx]; if (c && built.img.d[(f.y + y) * built.img.w + f.x + x] >>> 24) im.d[(f.y + y) * im.w + f.x + x] = c; } }
     return im; };
-  return { atlas, anims, tsets, preview, clothMap };
+  return { atlas, moves, anims, tsets, preview, clothMap };
+}
+// Bake both sheets into data.atlases (assets/art.json) and out/sprites: each picture an indexed PNG (a hundred-odd
+// colours), each beside its cloth map (RGBA: its channels are numbers, not colours, and stay exact).
+export function writeHero(data, out = 'assets') {
+  const h = bakeHero(), built = {};
+  for (const [name, atlas, extra] of [['hero', h.atlas, { anims: h.anims, tsets: h.tsets }], [MOVES_PACK, h.moves, { lazy: true }]]) {
+    const b = (built[name] = atlas.build()); if (b.img.w > 2048 || b.img.h > 2048) throw new Error(`${name} is ${b.img.w} x ${b.img.h}: keep every image at most 2048 px on a side`);
+    b.img.saveIndexed(`${out}/sprites/${name}.png`); h.clothMap(b).save(`${out}/sprites/${name}_cloth.png`);
+    data.atlases[name] = { src: `sprites/${name}.png`, frames: b.frames, ...extra, cloth: `sprites/${name}_cloth.png` };
+    console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
+  }
+  return { ...h, built };
 }
 
 // preview: node tools/art/hero.mjs [anim prefix] [cols] [trail set] [bg]   (OUT=..., SC=3, HITS=1)

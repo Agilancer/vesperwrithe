@@ -73,7 +73,10 @@ const families={
  demons:'red cleave',frost:'ice snow',sky:'ice plume',lycans:'lilac rake',ghouls:'jade fang',
  rogues:'iron knife',merfolk:'sea wake',wisps:'lilac mote',cutpurses:'brass coin',magi:'rose spell',
  citydead:'bone dust',soldiery:'iron spear',lords:'brass crown',wake0:'red bite',wake1:'sea mist',
- wake2:'leaf seed',wake3:'lilac ghost',wake4:'brass spark',zombie:'red clot'
+ wake2:'leaf seed',wake3:'lilac ghost',wake4:'brass spark',zombie:'red clot',
+ // the Forty Portents, by their eight rows: critters, fliers, rooted, lanterns, beasts, waders, figures, giants
+ portent0:'brass tooth',portent1:'pearl feather',portent2:'leaf spore',portent3:'lilac mote',
+ portent4:'bronze horn',portent5:'bone quill',portent6:'rose needle',portent7:'iron rubble'
 };
 const cuts={
  ring:'coin scale weight moon orbit pearl lock halo gear bubble key seal echo howl bell flask crown sun whirl eclipse ring toll winch twin',
@@ -299,7 +302,7 @@ export function sampleWake(s){
 }
 export function drawWake(ctx,s,cx,cy,e=s.from){
  if(!e||forbidden(e)||s.stuck||!(s.vx||s.vy))return;
- const profile=e.boss?(e.liveCycle?heralds:classic)[e.area]:profiles[e.fam];
+ const profile=e.boss?(e.liveCycle?heralds:classic)[e.area]:profiles[e.fam]||profiles.zombie;
  if(!profile)return;
  const C=colours[profile[0]],x=s.x-cx,y=s.y-cy;
  const shape=shapes[e.boss?profile[4]:profile[1]]||'spark';

@@ -155,7 +155,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   blow of one on a foe holding another: scald, ignite, conduct, sunder, purge, wildfire, miasma), nineteen UP+STRIKE arts
   (`src/techs.js`). Familiars level to 50 and learn their moves as they grow (`src/famkin.js`, `src/familiars.js`); the
   sworn blades are weapons that fight on their own, drawn at his forty angles (the `famarms` pack), and one grown to
-  level 50 gives him itself to wield (`oath_<id>`, never found or sold). `node tools/check_arms.mjs` and
+  level 50 gives him itself to wield (`oath_<id>`, never found or sold). How hard a weapon hits is `src/heft.js`: its
+  attack as its kind hits (`K`), and strength weighed by how long its swing takes, so each kind stands at its `PLACE`
+  against a sword in damage a second (`node tools/weapon_dps.mjs` measures them; `fit` refits `K`). `node tools/check_arms.mjs` and
   `node tools/test_weapon_slots.mjs` must pass; look with `tools/arms_sheets.mjs`, `tools/arts_sheets.mjs` and
   `tools/fam_sheets.mjs`.
 - **The folk of Bellmourn** (`src/folk.js`; painted by `tools/art/folk_people.mjs` on the hero's own skeleton, look with
@@ -164,6 +166,17 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   everyone goes on to say is `CHATTER` in `src/townlines.js` (`node tools/check_town_lines.mjs` must report 0 faults).
   A balloon hangs where it was said, over the TRADE prompt, and nothing moves it. The town's way ring stands in the
   market and is awake from the first morning (`newSave`). A stall's name board is `name` in its `stall(...)`.
+- **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room
+  has been quiet two seconds, the world closes into the title's night: the tale (a few lines of prose), the ledger (the
+  journey in figures), the credits (the owner's words, `CARDS`: cards that come up out of the dark and go back into it
+  between film bars, embers and shafts of light) and a choice to walk on or go back to the title. It plays once a
+  journey and marks the save `cleared` (a crown on the title). Try it with `?play=new&ending` (`ending=credits` for the cards).
+- **The tale** (`src/lore.js`): the story stage (`storyStage`, 0 to 5 as the lords fall), the plaques he reads with UP
+  (`PLAQUES`, each placed by the rule of `tools/lore_spots.mjs`), what the townsfolk and Master Aldric Pell say as the
+  tale goes on (`STAGE_LINES`, `KIN`, `PELL`, each once a journey through `save.loreSeen`), the lords' words (`BOSS_LINES`,
+  never the Capstan Bull's) and the book's Codex page (`save.codex`). **The V and T rule**: nothing of Tessariel's (her
+  name, her blue and gold, the flame, her oaths) is written or said on Velscour's ground, Phobos or the castle; only
+  Bellmourn keeps her. `node tools/test_lore.mjs` must report 0 faults.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

@@ -29,7 +29,7 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 | Grave Dive (in the air: plunge, breaks cracked floors) | Down + Weapon 1 | Down + X / Square | D-pad down + A1 |
 | Wall Kick (in the air, against a wall) | Jump | A / Cross | J |
 | Briar Grapple (in the air, near an iron ring) | Up | D-pad up | D-pad up |
-| Spire Leap (standing on solid ground) | Down + jump | Down + A / Cross | D-pad down + J |
+| Spire Leap (standing on solid ground) | Down, then Up + jump | Down, then Up + A / Cross | D-pad down, then up + J |
 | Bat Wing (after the Raven Step: flap; hold to glide) | Jump again | A / Cross | J |
 | Status, arms, castle map | Enter / Tab | Start / Select | M |
 
@@ -75,7 +75,8 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
   and a skid, jump / apex / fall / pre-land and three landings, crouch, a backdash hop, hurt, flinch, death, and
   four attack classes (slash, thrust, two-handed heavy, stab), each standing, crouching and airborne. His
   hands are empty until he strikes, and the weapon is seen only in the swing; the long purple scarf is simulated.
-* **Six weapons** across those classes, each drawn at the angle every frame needs, with its own smear.
+* **1,135 weapons** of 28 kinds, swung seven ways (slash, thrust, heavy, stab, whip, throw, shoot), each drawn at the
+  angle every frame needs, with its own smear (`docs/ARMS.md`).
 * **The dead**: Gravewalkers, Mourners and Gate Corpses claw up through the floor, shamble, lunge, and come
   apart: heads, arms, legs and torsos fly, the legs stand pumping for a heartbeat, blood stays where it lands.
 * **RPG**: life, mana, experience and levels, strength / constitution / luck, crits, gold, Vesper Draughts, chests,
@@ -89,7 +90,8 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
   screens too) carry him between every stone he has woken. A journey can be erased from its own menu.
 * **The castle map** marks rest altars (blue), warp stones (violet), the librarian (green) and bosses (red),
   with a legend under the map.
-* **Sound**: every effect and both pieces of music are synthesised in the browser.
+* **Sound**: a recorded score (`assets/music/`, OGG with MP3 for Safari) and effects synthesised in the browser; three
+  small synthesised pieces stand in when the score cannot play.
 
 ## How the art is made
 
@@ -103,7 +105,7 @@ pixel studio in code:
 * `hero.mjs`, `zombie.mjs` hold the designs, key poses and animation timing; `props.mjs` the flames,
   pickups, blood and light pools; `env.mjs`, `road.mjs`, `hall.mjs` paint masonry, trees, glass and whole
   rooms from each room's collision grid, so the art and the footing always agree.
-* `node tools/bake.mjs` writes everything to `assets/` (about 450 KB in total).
+* `node tools/bake.mjs` writes everything to `assets/` (`node tools/bake_packs.mjs <pack>` re-bakes one lazy pack).
 
 See `docs/HANDOFF.md` for the state of the project and how to continue it, `docs/ART_BIBLE.md` for the research
 behind the style and the rules every new sprite follows, and `docs/CASTLE_PLAN.md` for the full castle this
@@ -121,7 +123,7 @@ src/player.js             movement, attacks, scarf, afterimages, levels
 src/enemies.js            zombies, candles, chests, drops
 src/fx.js                 blood, gibs, stains, sparks, numbers, light pools
 src/ui.js, src/font.js    HUD, pause book, castle map, the game's own pixel type
-src/audio.js              synthesised effects and music
+src/audio.js              the score, synthesised effects and fallback music
 src/input.js              keyboard, gamepads, touch
 tools/bake.mjs, tools/art the art pipeline        tools/shot.mjs  headless playtests and screenshots
 tools/check_castle.mjs    walks every generated room and reports any way in or out that cannot be reached
