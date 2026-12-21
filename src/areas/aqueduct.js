@@ -76,7 +76,7 @@ const ROOM = {
     K.up(30, 47, 3, 47).solid(33, 45, 46, 47).down(47, 45, 3, 47); cut(r, K, 6, 25, 48); trap(r, 57);
     K.wall('weep_throughslabs', 0, 0, 79, 24, 0.7).wall('slime_film_sill', 0, 25, 79, 49, 0.72).band('fountain_spouts', 1, 78, 23, { dim: 0.45 }).band('culvert_pipes', 1, 78, 48, { dim: 0.45 });
     K.prop('bgobj/fountain_head', 18, 23, { dim: 0.15 }).prop('bgobj/lead_pipe_stack', 40, 45, { dim: 0.2 }).prop('gauge_staff', 56, 23).prop('coiled_rope', 6, 23).prop('valve_stub', 52, 48).prop('sandbag_stack', 72, 48).prop('drowned_barrel', 24, 29, { dim: 0.2 })
-      .prop('extras/water_run', 4, 17).prop('extras/tide_band', 50, 16).prop('lead_pipe_run', 22, 40).prop('crank_gearbox', 66, 40).prop('extras/foam_edge', 18, 24);
+      .prop('extras/water_run', 4, 17).prop('lead_pipe_run', 22, 40).prop('crank_gearbox', 66, 40).prop('extras/foam_edge', 18, 24);
     K.hang('extras/lamp_chain', 12, 2).hang('extras/lamp_chain', 58, 2).hang('dangling_weed', 52, 25).hang('dripstone_cluster', 20, 31);
     K.candles(23, 52, 60); K.candles(48, 4, 28, 52);
     K.ent('chest', 18, 29, { item: 'gold', id: r.id, glint: true });
@@ -174,7 +174,7 @@ const ROOM = {
       .hang('pulley_block', 44.5, 2).hang('hurricane_lamp', 64, 2);
     K.candles(20, 10, 57, 74);
     K.foe('merrow', 37, 20);   // on the beam, alone: the first of them, met first from the west
-    K.foe('gillwretch', 55, 20).foe('gillwretch', 57, 20).foe('gillwretch', 59, 20).foe('gillwretch', 61, 20).foe('duskbat', 58, 2);   // one knot on the east walk, eighteen tiles from the Lock's door
+    K.foe('gillwretch', 55, 20).foe('gillwretch', 56.5, 20).foe('gillwretch', 59.5, 20).foe('gillwretch', 61, 20).foe('duskbat', 58, 2);   // one knot on the east walk, eighteen tiles from the Lock's door
     r.debut = 'merrow';
     r.calm = [[13, 13, 34, 20]];   // the foot of the stair down from the falls
   },
@@ -213,14 +213,14 @@ const ROOM = {
     hung(K, 30, 36, 15, 'lantern_beam');
     K.wall('segmental_ripple', 0, 0, 119, 24, 0.7).wall('tufa_pitted', 0, 25, 119, 49, 0.7).band('double_arcade', 1, 118, 23, { dim: 0.45 }).band('cistern_hall', 1, 118, 48, { dim: 0.48 });
     for (const x of [12, 36, 88]) K.prop('extras/col_drowned', x, 48, { dim: 0.2 });
-    K.prop('large/derelict_barge', 64, 34, { dim: 0.1 }).prop('bgobj/drowned_statue', 88, 48, { dim: 0.15 }).prop('cormorant_post', 95, 23).prop('net_heap', 28, 23).prop('extras/rope_rail', 48, 23).prop('extras/rope_rail', 80, 23, { flip: true })
+    K.prop('large/derelict_barge', 64, 34, { dim: 0.1, layer: 'mid' }).prop('bgobj/drowned_statue', 88, 48, { dim: 0.15 }).prop('cormorant_post', 95, 23).prop('net_heap', 28, 23).prop('extras/rope_rail', 48, 23).prop('extras/rope_rail', 80, 23, { flip: true })
       .prop('extras/tide_band', 25.5, 25).prop('extras/tide_band', 78.5, 25).prop('mooring_stub', 104, 40).prop('extras/moss_fringe', 12, 25).prop('extras/moss_fringe', 40, 25)
       .prop('extras/water_glint', 61, 26).prop('extras/water_glint', 67, 26);
     for (const x of [12, 36, 84]) K.hang('extras/lamp_chain', x, 2);
     K.candles(23, 14, 34, 82, 92); K.candles(40, 113);
     K.ent('chest', 61, 34, { item: 'arms', id: r.id, glint: true }).ent('chest', 33, 15, { item: 'gold', id: r.id });
     // three knots, open deck between them and every one twelve tiles from a way in; the lantern beam's keeper
-    K.foe('merrow', 40, 23).foe('gillwretch', 43, 23).foe('gillwretch', 46, 23).foe('gillwretch', 49, 23).foe('duskbat', 45, 2);
+    K.foe('merrow', 40, 23).foe('gillwretch', 42, 23).foe('gillwretch', 46.5, 23).foe('gillwretch', 48, 23).foe('duskbat', 45, 2);
     K.foe('gillwretch', 79, 23).foe('duskbat', 59, 2).foe('duskbat', 69, 2);
     K.foe('bosun', 82, 23).foe('merrow', 85, 23).foe('gillwretch', 87, 23).foe('merrow', 89, 23).foe('duskbat', 86, 2);
     K.foe('gillwretch', 35, 15);
@@ -239,8 +239,8 @@ const ROOM = {
     K.up(16, 28, 6).plat(1, 15, 29, 'mossy_corbel').down(16, 29, 12);
     stair(r, 73, 41, 1, 27, (c, d) => d > 0 && c === 28, { flights: [2, 3], keep: [[1, 67, 4, 72]] });
     K.wall('tufa_pitted', 0, 0, 39, 74, 0.72).band('lime_vault', 1, 38, 23, { dim: 0.45 }).band('drowned_gallery', 1, 38, 48, { dim: 0.5 }).band('mossy_ashlar', 1, 38, 73, { dim: 0.5 });
-    K.prop('large/crane_over_shaft', 30, 23).prop('bgobj/root_curtain', 12, 16.5, { dim: 0.3 }).prop('silted_amphora', 14, 73, { dim: 0.2 }).prop('anchor_chain_heap', 26, 73, { dim: 0.2 }).prop('extras/water_glint', 12, 26)
-      .prop('extras/glow_weed', 33, 41).prop('extras/glow_weed', 9, 73).hang('root_hang_ceil', 10, 2).hang('dripstone_cluster', 31, 2);
+    K.prop('large/crane_over_shaft', 30, 23).prop('silted_amphora', 14, 73, { dim: 0.2 }).prop('anchor_chain_heap', 26, 73, { dim: 0.2 }).prop('extras/water_glint', 12, 26)
+      .prop('extras/glow_weed', 33, 41).prop('extras/glow_weed', 9, 73).hang('root_hang_ceil', 10, 2).hang('root_hang_ceil', 17, 2, { flip: true }).hang('dripstone_cluster', 31, 2);
     K.candles(23, 25, 33);
     K.ent('chest', 11, 29, { item: 'arms', id: r.id, glint: true });   // in sight from anywhere on the landing
     K.foe('cistocto', 14, 2).foe('duskbat', 30, 2);
@@ -272,8 +272,8 @@ const ROOM = {
     stair(r, 48, 23, 13, 26, (c, d) => (d < 0 && c === 13) || (d > 0 && c === 25), { flights: [2, 3] });
     K.plat(14, 24, 23, 'lock_beam');
     K.wall('spout_reliefs', 0, 0, 39, 24, 0.68).wall('barnacle_stone', 0, 25, 39, 49, 0.72).band('three_threads', 1, 38, 23, { dim: 0.45 }).band('drowned_gallery', 1, 38, 48, { dim: 0.5 });
-    K.prop('bgobj/drowned_statue', 7, 23, { dim: 0.4 }).prop('bgobj/tide_gauge', 20, 48, { dim: 0.2 }).prop('stone_lantern', 33, 23).prop('cormorant_post', 27, 23).prop('water_god_mask', 30, 17).prop('extras/tide_band', 20, 29)
-      .prop('extras/glow_weed', 30, 33).prop('extras/glow_weed', 34, 40).prop('extras/glow_weed', 36, 48).prop('extras/moon_shaft', 35, 48).hang('extras/lamp_chain', 20, 2);
+    K.prop('bgobj/drowned_statue', 7, 23, { dim: 0.4 }).prop('bgobj/tide_gauge', 6, 48, { dim: 0.2 }).prop('stone_lantern', 33, 23).prop('cormorant_post', 27, 23).prop('water_god_mask', 30, 17)
+      .prop('extras/glow_weed', 10, 48).prop('extras/glow_weed', 30, 48).prop('extras/glow_weed', 36, 48).prop('extras/moon_shaft', 35, 48).hang('extras/lamp_chain', 20, 2);
     K.candles(23, 11, 25);
     K.ent('save', 30, 23, { id: r.id });
   },
@@ -361,7 +361,7 @@ const ROOM = {
   // under the water and along it, one air bell halfway (a lamprey on its shelf), and on east under the east landing to the
   // drowned well. One way only to one who breathes water. The mill race's landing keeps a chest for the trouble.
   aqueduct_3e(r, K) {
-    A(K, 'silt_pebble_bed', 'brick_barrel_seep', 'tufa_pitted'); K.air(1, 2, 78, 22);
+    A(K, 'silt_pebble_bed', 'brick_barrel_seep', 'channel_brick_stretcher'); K.air(1, 2, 78, 22);
     pool(r, 21, 13, 26, 22); pool(r, 27, 15, 78, 22); pool(r, 55, 10, 60, 14);
     K.solid(1, 12, 20, 22).solid(27, 2, 54, 14).solid(61, 9, 78, 14);
     K.air(37, 6, 44, 14); pool(r, 37, 12, 40, 14); K.solid(41, 11, 44, 14);   // the air bell, its shelf
@@ -378,8 +378,9 @@ const ROOM = {
 // The small rooms the plan fills itself (the inlet's grate, a font, a wayring, the Tidebreath's cell, a closet, the
 // Leviathan's channel): their own layout, in the aqueduct's stone.
 const DRESS = {
-  vest: (K) => A(K, 'rusted_grating_water', 'girder_jack_arches', 'channel_brick_stretcher').wall('sluice_planking', 0, 0, K.W - 1, K.H - 1, 0.72).band('inlet_grille', 1, K.W - 2, 23, { dim: 0.45 }),
-  save: (K) => A(K, 'sluice_wheel_medallion', 'vault_ribs_drip', 'tide_ashlar').wall('spout_reliefs', 0, 0, 39, 24, 0.7).band('fountain_spouts', 1, 38, 23, { dim: 0.45 }).prop('water_god_mask', 19.5, 15).prop('stone_lantern', 8, 23).prop('stone_lantern', 31, 23, { flip: true }),
+  vest: (K) => A(K, 'rusted_grating_water', 'girder_jack_arches', 'channel_brick_stretcher').wall('sluice_planking', 0, 0, K.W - 1, K.H - 1, 0.72).band('inlet_grille', 1, K.W - 2, 23, { dim: 0.45 })
+    .prop('sandbag_stack', 12, K.H - 2).prop('coiled_rope', 24, K.H - 2).prop('plank_stack', K.W - 7, K.H - 2).hang('hurricane_lamp', 16, 2).hang('hurricane_lamp', K.W - 34, 2),
+  save: (K) => A(K, 'sluice_wheel_medallion', 'vault_ribs_drip', 'tide_ashlar').wall('spout_reliefs', 0, 0, 39, 24, 0.7).band('fountain_spouts', 1, 38, 23, { dim: 0.45 }).prop('stone_lantern', 8, 23).prop('stone_lantern', 31, 23, { flip: true }),
   warp: (K) => A(K, 'stepping_stones', 'lime_stalactite_crust', 'tufa_pitted').wall('tufa_pitted', 0, 0, 39, 24, 0.72).band('lime_vault', 1, 38, 23, { dim: 0.45 }).prop('extras/glow_weed', 9, 23).prop('extras/glow_weed', 30, 23).hang('dripstone_cluster', 20, 2),
   relic: (K) => A(K, 'sluice_wheel_medallion', 'vault_ribs_drip', 'tide_ashlar').wall('segmental_ripple', 0, 0, 39, 24, 0.7).band('three_threads', 1, 38, 23, { dim: 0.42 })
     .prop('extras/col_barnacled', 8, 23).prop('extras/col_barnacled', 31, 23).prop('water_god_mask', 19.5, 14).hang('extras/lamp_chain', 12, 2).hang('extras/lamp_chain', 27, 2),
