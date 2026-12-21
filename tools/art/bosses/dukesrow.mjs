@@ -230,7 +230,7 @@ export function poses() {
   const guard = (b, o = {}) => P(st(0, HIP + b, 6, [24, 0], [-22, 0]), carry([48, -126 + b], 214, [-34, -118 + b], { bf: -1 }), { nod: 4, sk: b * 0.1 }, o);
   A.idle = { loop: 1, k: keys([[guard(0), 20], [guard(2), 20]]) };
   const stride = (t, mk) => { const s = Math.sin(t * Math.PI * 2), c = Math.cos(t * Math.PI * 2), lift = (q) => Math.max(0, q) * 12;
-    return P(st(3 + s * 2, HIP + Math.abs(s) * 3, 8, [6 + s * 28, -lift(-c)], [-6 - s * 28, -lift(c)]), { sk: -s * 0.8, cph: t * 6, nod: 4 }, mk(Math.round(t * 4) % 2)); };
+    return P(st(3 + s * 2, HIP + Math.abs(s) * 3, 8, [6 + s * 28, -lift(c)], [-6 - s * 28, -lift(-c)]), { sk: -s * 0.8, cph: t * 6, nod: 4 }, mk(Math.round(t * 4) % 2)); };
   A.walk = { loop: 1, k: [0, 1, 2, 3].map((i) => ({ p: stride(i / 4, (k) => carry([48, -124 + k], 214, [-34, -116 + k], { bf: -1 })), d: 12 })) };
   // the Snip: the shears off his shoulder into both fists, levelled at the ground ahead, the lower blade's point on the
   // turf, and opened wide (held: the tell); then snapped shut on whatever is in the jaw: the blades bite the turf and he

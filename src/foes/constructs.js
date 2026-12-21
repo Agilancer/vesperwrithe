@@ -92,7 +92,7 @@ function floorRun(s, F) { const f = F.floorAt(s.x, s.y - 12, s.y + 12); if (f ==
 
 const B = {};
 B.claygolem = { poise: 0.35, firm: true, heavy: true,
-  free(e, F) { if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)); if (close(e, F, reach(e, F, 'slam') - 10)) return; F.face(e); if (e.cd <= 0 && level(e, F, 60)) { play(e, F, 'slam'); e.cd = F.irnd(80, 110); } },
+  free(e, F) { if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)); if (close(e, F, reach(e, F, 'slam') - 10)) return; F.face(e); if (e.cd <= 0 && level(e, F, 60)) { play(e, F, 'slam'); e.cd = F.irnd(64, 88); } },   // a fifth less rest between slams than it had (80-110): it stood about 60% of a fight
   ev(e, F, n, x, y) { if (n === 'slam') slam(F, x, e.y, 5); else if (n === 'crumble') F.debris(x, y, 12, CLAY); else if (n === 'thud') F.sfx('thud'); },
 };
 B.brassgolem = { poise: 0.35, firm: true, heavy: true,

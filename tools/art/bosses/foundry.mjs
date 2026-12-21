@@ -169,7 +169,7 @@ export function tyrantAnims() {
   const rest = (i) => { const t = (i / 4) * Math.PI * 2; return { lean: 4 + Math.sin(t) * 1.5, crouch: 0.05 + Math.sin(t) * 0.04, grate: 0.6 + Math.sin(t) * 0.3, visor: 1, hg: [20, -72 + Math.sin(t) * 1.5], ha: 33 }; };
   A.idle = seq(Array.from({ length: 4 }, (_, i) => [12, rest(i)]), { loop: true });
   // the walk: a heavy tread, the hammer dragged at its side, head scraping the floor
-  A.walk = seq(Array.from({ length: 4 }, (_, i) => { const t = (i / 4) * Math.PI * 2, a = Math.cos(t), b = Math.max(0, Math.sin(t)), c = Math.max(0, -Math.sin(t)); return [9, { lean: 8, crouch: 0.08 + Math.abs(Math.sin(t)) * 0.06, sway: a * 2, fN: [10 + a * 14, b * 8], fF: [-12 - a * 14, c * 8], hg: [28, -64], ha: 55, grate: 0.6 }]; }), { loop: true });
+  A.walk = seq(Array.from({ length: 4 }, (_, i) => { const t = (i / 4) * Math.PI * 2, a = Math.cos(t), b = Math.max(0, Math.sin(t)), c = Math.max(0, -Math.sin(t)); return [9, { lean: 8, crouch: 0.08 + Math.abs(Math.sin(t)) * 0.06, sway: a * 2, fN: [10 + a * 14, c * 8], fF: [-12 - a * 14, b * 8], hg: [28, -64], ha: 55, grate: 0.6 }]; }), { loop: true });
   // the slam: the hammer goes up over its head (the tell, held), then down on the floor before it
   const up = { lean: -10, crouch: 0.1, hg: [0, -146], ha: 205, grate: 1, visor: 2, head: -8, fN: [18, 0], fF: [-22, 0] };
   A.slamWind = seq([[6, { lean: 0, hg: [14, -110], ha: 150, grate: 0.8 }], [8, up]]);

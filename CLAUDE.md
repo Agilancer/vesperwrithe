@@ -76,7 +76,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   piece by piece, the crescent smear, the moon rim) and is judged from `node tools/boss_sheets.mjs <out dir> <area>
   [<base revision>]`, which films the real fight and lays out the lineup, the arena, every frame with its boxes, and
   each move's playback. Bake one boss with `node tools/bake_packs.mjs boss_<area>`. Balance is measured with `node tools/lord_bots.mjs <area>`
-  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). The bull (`barbican`) is not part of it.
+  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). The bull (`barbican`) is not part of it. A lord's walk is shown by
+  the way he goes (`walkT` in `src/foes.js`: its cycle runs on his stride, read off its soles by `strideOf` in `src/assets.js`), and a
+  walk's painter lifts each foot on its way FORWARD; see whether a planted foot slides with `node tools/foot_slip.mjs lords|hero|foes`.
 - **How hard it is** is `HARD` in `src/state.js` (the owner's, 19 December 2026: a lot more foes, and they hit harder):
   what an ordinary foe's blow is multiplied by, the most one blow may take, how many more stand in a grown room's zone,
   when a third may strike at once. A lord's numbers stay his module's own. A hand-built room's design names the foes
@@ -102,7 +104,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `leadAim`, afterimages, and the hit-streak escape. A new kind gets these by using them; marked blows get their tell by
   themselves. Every walking kind has `jump` (crouch, rising, falling) and `land` clips the core plays on its hops, drops
   and vaults; the risen dead have `climb` and `fall`. `node tools/check_foe_nav.mjs [kinds|all]` sets each kind before a
-  kerb, a step, a drop, a gap and a one-way floor and says which it cannot get past (FILM=<prefix> TRACE=<course> films it). Measure a fight with `node tools/combat_telemetry.mjs "<room>@<kind>,<kind>;<room>..." [ticks]` (idle,
+  kerb, a step, a drop, a gap and a one-way floor and says which it cannot get past (FILM=<prefix> TRACE=<course> films it). Whether a kind comes at a man who stands still: `node tools/foe_pressure.mjs <kind,...>`. Measure a fight with `node tools/combat_telemetry.mjs "<room>@<kind>,<kind>;<room>..." [ticks]` (idle,
   stuck and clump shares), and set foes beside him in a shot with `spawn:<kind>@<dx>,...`.
 - **Words on the screen** (`src/font.js`, `src/ui.js`): three faces. `text` (plain capitals) is for figures, labels and
   the book's tables; `title` (the blackletter) for names; `read` (mixed case, 11 px pitch) for anything that is READ: a
@@ -160,7 +162,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   level 50 gives him itself to wield (`oath_<id>`, never found or sold). How hard a weapon hits is `src/heft.js`: its
   attack as its kind hits (`K`), and strength weighed by how long its swing takes, so each kind stands at its `PLACE`
   against a sword in damage a second (`node tools/weapon_dps.mjs` measures them; `fit` refits `K`). `node tools/check_arms.mjs` and
-  `node tools/test_weapon_slots.mjs` must pass; look with `tools/arms_sheets.mjs`, `tools/arts_sheets.mjs` and
+  `node tools/test_weapon_slots.mjs` must pass; what each spell does for its mana and its time is `node tools/spell_dps.mjs [level] [int]`; look with `tools/arms_sheets.mjs`, `tools/arts_sheets.mjs` and
   `tools/fam_sheets.mjs`.
 - **The folk of Bellmourn** (`src/folk.js`; painted by `tools/art/folk_people.mjs` on the hero's own skeleton, look with
   `node tools/art/folk_preview.mjs <out.png> [who ...] [clip=walk|all]`): each strolls a beat before his own stall or post

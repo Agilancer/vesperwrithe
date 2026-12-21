@@ -28,7 +28,7 @@ export function poses() {
   A.idle = { loop: 1, k: keys([[guard(0), 14], [guard(1), 10, 1], [guard(2), 14, 1], [guard(1), 10, 1]]) };
   const stride = (t, o = {}) => {   // t 0..1 over one full cycle: the near foot leads at 0, the far at .5
     const s = Math.sin(t * Math.PI * 2), c = Math.cos(t * Math.PI * 2), lift = (q) => Math.max(0, q) * 12;
-    return P(st(4 + s * 2, -104 + Math.abs(s) * 3, 8, [6 + s * 26, -lift(-c)], [-6 - s * 26, -lift(c)]), { cape: 0.3 + Math.abs(s) * 0.25, cph: t * 6, tab: -s * 4 }, o);
+    return P(st(4 + s * 2, -104 + Math.abs(s) * 3, 8, [6 + s * 26, -lift(c)], [-6 - s * 26, -lift(-c)]), { cape: 0.3 + Math.abs(s) * 0.25, cph: t * 6, tab: -s * 4 }, o);
   };
   A.walk = { loop: 1, k: [0, 1, 2, 3, 4, 5].map((i) => ({ p: P(stride(i / 6), one([28, -84 + (i % 3)], 66), sh([50, -112])), d: 9 })) };
   // the cleave: the sword drawn back over the right shoulder, held, brought over and down into the stones ahead
