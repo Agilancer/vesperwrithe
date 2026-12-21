@@ -636,8 +636,10 @@ function kill(e, dir, onDown, struck, fluid) {
   if (st.flame) burstFoe(e, st, F);
   e.dead = true; sfx('squelch'); const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']);
 }
-let drop = () => {};
-export const dropWith = (fn) => { drop = fn; };
+// (hoisted, both: src/enemies.js hands its drop over as it loads, which may be before this module has run)
+var dropFn;
+export function dropWith(fn) { dropFn = fn; }
+function drop(...a) { if (dropFn) dropFn(...a); }
 
 // ---------------------------------------------------------------- raiders
 // A scenario's raider (src/scenario.js 'ward'): e.goal = { x, y, w, hit(e), dead }. It makes for the thing he keeps and

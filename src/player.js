@@ -232,8 +232,14 @@ export function updatePlayer() {
     if (p.state === 'slide') { p.slideT++; mv = 0; const low = lowCeiling(p); p.vx = p.face * Math.max(low ? 2.6 : 0, Math.abs(p.vx) * 0.955); if (p.slideT % 7 === 0) spawnFx('dust', p.x - p.face * 8, p.y, { front: false }); if ((p.slideT > 24 && !low) || !p.onGround) { p.state = p.onGround ? 'crouch' : 'fall'; } }
     if (p.atkBuf > 0 && p.atkSlot === 'weapon' && held.down && !p.onGround && s.abil.dive && !p.atk && p.state !== 'dive' && p.state !== 'grapple') { p.atkBuf = 0; p.state = 'dive'; p.vx = 0; setAnim(p, 'dive'); p.at = 0; sfx('swingHeavy'); kick(p, 0, -2.4); }
     // ---- the briar grapple: up in the air under a ring hauls him to it and flings him on
-    if (pressed.up && !p.onGround && s.abil.grapple && p.state !== 'grapple' && !p.atk) { const g = G.ents.find((e) => e.type === 'ring' && Math.abs(e.x - p.x) < 120 && e.y < p.y - 30 && e.y > p.y - 190); if (g) { p.gr = g; p.state = 'grapple'; if (g.x !== p.x && Math.sign(g.x - p.x) !== p.face) { p.face = Math.sign(g.x - p.x); turnScarf(p); } setAnim(p, 'grapple'); p.at = 0; sfx('swing'); } }
+    if (pressed.up && !p.onGround && s.abil.grapple && p.state !== 'grapple' && !p.atk) { let g = null; for (const e of G.ents) if (e.type === 'ring' && Math.abs(e.x - p.x) < 120 && e.y < p.y - 30 && e.y > p.y - 190 && (!g || Math.hypot(e.x - p.x, e.y - p.y) < Math.hypot(g.x - p.x, g.y - p.y))) g = e;   // the nearest ring in reach
+      if (g) { p.gr = g; p.grT = 0; p.grAt = [p.x, p.y, 0]; p.state = 'grapple'; if (g.x !== p.x && Math.sign(g.x - p.x) !== p.face) { p.face = Math.sign(g.x - p.x); turnScarf(p); } setAnim(p, 'grapple'); p.at = 0; sfx('swing'); } }
+    if (p.gr && p.state !== 'grapple') p.gr = null;   // a hurt or a landing ended the haul: the vine is let go
     if (p.state === 'grapple') { const g = p.gr, tx = g.x, ty = g.y + 60, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy); mv = 0;
+      // he lets go with jump, after a second, or when stone holds him short of the ring (no move for 4 ticks): never hung there for good
+      const at = p.grAt; at[2] = Math.abs(p.x - at[0]) + Math.abs(p.y - at[1]) < 0.5 ? at[2] + 1 : 0; at[0] = p.x; at[1] = p.y;
+      if (d >= 8 && (++p.grT > 60 || at[2] >= 4 || pressed.jump)) { const hop = pressed.jump; p.gr = null; p.jumpBuf = 0; p.vx = 0; p.vy = hop ? -3.8 : Math.max(0, p.vy); p.state = hop ? 'jump' : 'fall'; if (hop) sfx('jump'); }
+      else
       if (d < 8) { const dir = (held.right ? 1 : 0) - (held.left ? 1 : 0) || p.face; p.face = dir; p.vx = dir * 5; p.vy = -4.6; p.flingT = 28; p.gr = null; p.state = 'jump'; p.airJumps = 0; spawnFx('plumes', p.x, p.y - 20, { front: false }); sfx('jump'); }
       else { p.vx = (dx / d) * 6.5; p.vy = (dy / d) * 6.5; } }
     // ---- attacks
