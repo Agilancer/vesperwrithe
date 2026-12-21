@@ -7,6 +7,21 @@ const WET = { weak: ['storm'], resist: ['fire'] };
 const stroll = (e, F, stop) => { if (e.state === 'idle' || e.state === 'move') { if (toward(e, F, undefined, stop)) { if (e.state !== 'move') go(e, F, 'move'); } else if (e.state !== 'idle') go(e, F, 'idle'); } };
 const done = (e, F, cd, rest = 'idle') => { if (F.done(e)) { go(e, F, rest); e.cd = cd; } };
 
+// the Tide Priest's geyser, brought up by the Barnacle Knight's anchor at (gx, gy): three frames of swell, then it hurts
+const GEYSER = Array.from({ length: 8 }, (_, i) => `tidepriest~geyser0_${i}`);
+function spout(e, F, gx, gy) {
+  const s = F.shoot(e, { x: gx, y: -150, ghost: true, pierce: true, life: 39, r: 12, frames: GEYSER, dur: 5, gx, gy, dmg: Math.ceil(F.st(e).atk * 0.6) });
+  s.think = (q) => { const f = Math.floor(q.t / 5); q.x = q.gx; q.y = f >= 3 && f <= 6 ? q.gy - 26 : -150; };
+  s.draw = (ctx, q, sx, sy, FF) => FF.drawFrame(ctx, q, GEYSER[Math.min(7, Math.floor(q.t / 5))], q.gx - (q.x - sx), q.gy - (q.y - sy), false, null);
+  F.sfx('rise');
+}
+// the crust on the Barnacle Knight's plate: the first light blow from the front is lost in it (shell flies), and it is
+// four seconds growing back. Open it with a throwaway blow, come from behind, or bring a heavy blow, a crushing one or a spell.
+const crust = (e, a, F) => {
+  if (!fromFront(e, F) || a.quiet || a.cls === 'heavy' || a.kind === 'crush' || a.el || e.t < (e.crustT || 0)) return false;
+  e.crustT = e.t + 240; F.sfx('tick'); F.debris(e.x + e.face * 10, e.y - 42, 6, ['#3a4560', '#5d6c88', '#93a3b8', '#d8d4c0']); return true;
+};
+
 export default family('deep', 'The Drowned', {
   gillwretch: {
     name: 'Gill-Wretch', areas: ['aqueduct'], hp: 16, atk: 7, def: 0, xp: 7, gold: [1, 4], w: 7, h: 34, spawn: 'edge', ...WET, weak: ['storm', 'slash'],
@@ -175,12 +190,25 @@ export default family('deep', 'The Drowned', {
     },
   },
   barnacleknight: {
-    name: 'Barnacle Knight', areas: ['aqueduct'], hp: 46, atk: 13, def: 3, xp: 22, gold: [5, 14], w: 10, h: 56, spawn: 'edge', armour: true, weak: ['storm', 'crush'], resist: ['slash', 'stab', 'fire', 'ice'], rare: 0.4,
+    name: 'Barnacle Knight', areas: ['aqueduct'], hp: 46, atk: 13, def: 3, xp: 22, gold: [5, 14], w: 13, h: 70, spawn: 'edge', armour: true, weak: ['storm', 'crush'], resist: ['slash', 'stab', 'fire', 'ice'], rare: 0.4,
     // slow, unstoppable, the anchor carried hanging from his fists; he heaves it over his head and brings it down
     think(e, F) {
-      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) { F.shake(7); F.sfx('squelch'); F.debris(e.x + e.face * 30, e.y - 2, 10, ['#232a40', '#3a4560', '#5d6c88', '#93a3b8']); F.spawnFx('dust', e.x + e.face * 30, e.y, { front: false }); } done(e, F, 70); return; }
-      if (e.cd <= 0 && near(e, F, 54, 40)) { F.face(e); return go(e, F, 'attack'); }
-      stroll(e, F, 36);
+      if (e.state === 'attack') {
+        blow(e, F);
+        if (once(e, F) === 0) { F.shake(7); F.sfx('squelch'); F.debris(e.x + e.face * 38, e.y - 2, 10, ['#232a40', '#3a4560', '#5d6c88', '#93a3b8']); F.spawnFx('dust', e.x + e.face * 38, e.y, { front: false }); if (e.spot) { spout(e, F, e.spot[0], e.spot[1]); e.spot = null; } }
+        done(e, F, 70); return;
+      }
+      if (e.cd <= 0 && near(e, F, 68, 44)) {   // (painted a quarter bigger than his old self, tools/art/foes/_barnacleknight.mjs: his reaches with him)
+        F.face(e);
+        // the cistern answers the anchor: every other heave (every one under half his life) the water comes up through
+        // the floor a stride beyond its reach, just where a man stands who has backed out of it. A rune marks the place
+        // from the moment the anchor goes up: step back further, or in past him.
+        e.spot = null;
+        if ((e.heaves = (e.heaves || 0) + 1) % 2 === 0 || e.hp < e.hpMax * 0.5) { const x = e.x + e.face * 108, f = F.floorAt(x, e.y - 20, e.y + 30); if (f !== null && !F.wallAt(x, f, 6, 40)) { e.spot = [x, f]; F.rune(x, f, 68, { w: 22 }); } }
+        return go(e, F, 'attack');
+      }
+      stroll(e, F, 45);
     },
+    hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { armoured: true, guard: (q) => crust(q, a, F) }),
   },
 });

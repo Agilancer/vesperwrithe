@@ -1,7 +1,7 @@
 import {remake,sequence,packArmour} from './_recast.mjs';
 import {restlessHits,restlessReach} from './_recast_restless.mjs';
 import {wardenBox} from './_recast_wardens.mjs';
-import {garrisonBox} from './_recast_garrison.mjs';
+import {garrisonBox,garrisonZ} from './_recast_garrison.mjs';
 import {marshHits} from './_recast_marsh.mjs';
 import {pitHits,pitReach} from './_recast_pit.mjs';
 import {skyHits,skyReach} from './_recast_sky.mjs';
@@ -58,7 +58,7 @@ javelineer moss braid 19 poke pin hook javelin
 `);
 export function register(atlas,F,pose,render,mode='plate'){
  const it=atlas.items.at(-1);
- if(it)it.rig={g:F.g,p:pose,render,mode};
+ if(it)it.rig={g:F.g,p:pose,render,mode,sim:F.simOf,tip:F.tipAt};
 }
 const add=(a,x,y)=>[a[0]+x,a[1]+y];
 const r=Math.round;
@@ -236,9 +236,12 @@ const projectiles={
  curse:['...e...e','..edeeede','.ed..f..de','de..fff..ed','.ed..f..de','..edeeede','...e...e'],
  cinder:['.......f','...e.deed','..deefffec','deefffffed','..dceffed','...ceecd','.....c'],
 };
+// ZC: how much taller than a man the kind being drawn stands (a kind in the armiger's harness with a Z of its own,
+// tools/art/foes/_armiger.mjs); every length this painter lays an effect off by, or looks for a weapon within, grows by it
+let ZC=1;
 function effect(o,move,i,L,X,Y,hand,tailored,pin){
- const pal=colors(o),t=i-4;
- const contact=o.contact?.[move]?.[t];
+ const pal=colors(o),t=i-4,zc=n=>r(n*ZC);
+ const contact=ZC===1?o.contact?.[move]?.[t]:o.contact?.[move]?.[t]?.map(zc);
  const shot=projectiles[move],ground=/quake|spike|rally/.test(move),wave=/toll|spell|breath|gale|sting/.test(move);
  const fx=new Img(L.w,L.h);
  if((o.style==='robe'||o.style==='veil')&&i>0&&i<=4){
@@ -267,14 +270,15 @@ function effect(o,move,i,L,X,Y,hand,tailored,pin){
    stamp(fx,[X+17+6*t,Y-41+6*t],arc,pal,0,0);
    stamp(fx,[X+17+6*t,Y-41+6*t],['..45','234','34'],pal,-4,4);
   }else if(shot){
-   const q=[X+23+t*21,Math.max(Y-46,Math.min(Y-14,hand[1]))+(move==='hatchet'?[-1,2,7][t]:0)];
+   const q=pin?[X+pin[0]+pin[2]+3-Math.max(...shot.map(l=>l.length)),Y+pin[1]+(pin[3]>>1)]:[X+zc(23+t*21),Math.max(Y-zc(46),Math.min(Y-zc(14),hand[1]))+(move==='hatchet'?zc([-1,2,7][t]):0)];   // Iron Garrison: on its held box
    stamp(fx,q,shot,pal,-3,-3);
    stamp(fx,q,['...34455','123344','..22'],pal,-12,-2);
   }else if(ground){
-   const height=[10,24,18][t];
+   const height=pin?pin[3]:zc([10,24,18][t]);
    pal.f=ENV.gold[5];pal.e=ENV.gold[4];
+   if(pin){pal.b=ENV.stone[3];pal.c=ENV.stone[4];pal.d=ENV.stone[5];pal.e=ENV.stone[6];pal.f=ENV.stone[7];}   // Iron Garrison: broken flags, not cloth
    for(let j=0;j<3;j++)for(let h=0;h<height-j*3;h++){
-    const x=X+10+t*16+j*8+r(h*.33),y=Y-1-h;
+    const x=(pin?X+pin[0]+r(j*(pin[2]-8)/2.6):X+zc(10+t*16+j*8))+r(h*.33),y=Y-1-h;
     stamp(fx,[x,y],[h<4?'bcdeedcb':h>height-j*3-4?'ef':'bfedcb'],pal,0,0);
    }
   }else{
@@ -283,22 +287,23 @@ function effect(o,move,i,L,X,Y,hand,tailored,pin){
    const thrust=/pin|ram|stock|clout|fang/.test(move);
    // Trace the distal edge in the striking lane. The arc must meet the
    // blade on compact weapons as well as on full-length polearms.
-   let edge=X+16,level=hand[1];
+   let edge=X+zc(16),level=hand[1];
    if(contact){
     // Use the authored reach even when a curled finger or a loose bell
     // would otherwise become the outermost pixel on the striking arm.
     edge=X+contact[0]+contact[2]-(thrust?3:4);
     level=thrust?Y+contact[1]+8:Y-17;
    }else if(tailored&&!wave){
-    for(let y=Y-52;y<Y-6;y++)for(let x=edge;x<X+78;x++)
+    for(let y=Y-zc(52);y<Y-6;y++)for(let x=edge;x<X+zc(78);x++)
      if(L.a(x,y)){edge=x;level=y;}
    }
    if(pin){edge=X+pin[0]+pin[2]-4;level=Y+pin[1]+(pin[3]>>1);}   // Iron Garrison: the arc goes where the held box is (_recast_garrison.mjs)
-   const radius=tailored&&!wave?Math.max(thrust?11:14,edge-X-(thrust?11:3)):short?22:wave?25+t*11:move==='split'?44:35;
-   const cy=tailored&&!wave?Math.max(Y-42,Math.min(Y-12,level)):thrust?Math.min(Y-10,Math.max(Y-39,hand[1])):Y+(low?-18:up?-35:wave?-31:-32);
-   for(let n=0;n<60;n++){
-    const s=n/60,a=thrust?0:tailored&&!wave?(up?-1:1)*((s-.52)*.81+(t-1)*.26):(up?-1:1)*((s-.5)*(wave?1.5:1.08)+(t-1)*.48);
-    const x=X+(thrust?13:6)+r(thrust?s*radius:radius*Math.cos(a)),y=r(cy+(thrust?0:radius*Math.sin(a)));
+   const radius=tailored&&!wave?Math.max(thrust?11:14,edge-X-(thrust?11:3)):zc(short?22:wave?25+t*11:move==='split'?44:35);
+   const cy=pin&&!wave?level:tailored&&!wave?Math.max(Y-zc(42),Math.min(Y-zc(12),level)):thrust?Math.min(Y-zc(10),Math.max(Y-zc(39),hand[1])):Y+zc(low?-18:up?-35:wave?-31:-32);
+   const NS=pin||ZC>1?(thrust?150:100):60;   // (a bigger man's arc: sampled finely enough that it is a solid stroke)
+   for(let n=0;n<NS;n++){
+    const s=n/NS,a=thrust?0:tailored&&!wave?(up?-1:1)*((s-.52)*.81+(t-1)*.26):(up?-1:1)*((s-.5)*(wave?1.5:1.08)+(t-1)*.48);
+    const x=X+zc(thrust?13:6)+r(thrust?s*radius:radius*Math.cos(a)),y=r(cy+(thrust?0:radius*Math.sin(a)));
     const line=wave?'cdefed':thrust?(s<.22?'3':s<.52?'45':s<.75?'456':s<.91?'56':'6'):s<.17?'245':s<.74?'234456':'3456';
     for(let z=0;z<line.length;z++)if(y<Y)fx.px(thrust?x:x-z,thrust?y+z-3:y,pal[line[z]]);
    }
@@ -313,10 +318,10 @@ function effect(o,move,i,L,X,Y,hand,tailored,pin){
  // Include the visible weapon and fist on contact, excluding plume, trailing
  // cloth and boots. Spell and missile damage remains on the effect itself.
  if(!contact&&b&&t>=0&&!shot&&!ground&&!wave&&!['nova','chime','thorn'].includes(move)){
-  const start=X+12;
+  const start=X+zc(12);
   let right=b.x+b.w,top=b.y,bottom=b.y+b.h;
-  for(let y=Math.max(Y-58,b.y-5);y<Math.min(Y-3,b.y+b.h+5);y++){
-   for(let x=start;x<X+83;x++)if(L.a(x,y)){
+  for(let y=Math.max(Y-zc(58),b.y-5);y<Math.min(Y-3,b.y+b.h+5);y++){
+   for(let x=start;x<X+zc(83);x++)if(L.a(x,y)){
     right=Math.max(right,x+1);top=Math.min(top,y);bottom=Math.max(bottom,y+1);
    }
   }
@@ -352,20 +357,38 @@ export function orders(atlas,meta){
    if(/nick|stock|dart/.test(move))m.dur[2]=6;
    if(move==='nova'||move==='chime')m.dur[2]=13;
    if(move==='backhand'||move==='thorn')m.dur[2]=7;
+   // what hangs on him (tools/art/foes/_drape.mjs) is carried through the nine poses of the move as through any clip
+   let hung=null;
+   if(base.rig?.sim){
+    const ps=[];
+    for(let i=0;i<9;i++){
+     const idx=r([0,.13,.24,.34,.47,.56,.67,.81,1][i]*(source.frames.length-1));
+     const a=i===0||i===8?base:dict.get(source.frames[idx]);
+     ps.push(remake(a,id,move,i,9,index,base.rig?.p,true));
+    }
+    if(ps.every(q=>q&&q.hip)){const an={loop:false,frames:ps.map((p,i)=>({dur:m.dur[i],p}))};base.rig.sim(an);hung=an.frames.map(q=>q.p);}
+   }
    for(let i=0;i<9;i++){
     const idx=r([0,.13,.24,.34,.47,.56,.67,.81,1][i]*(source.frames.length-1));
     const a=i===0||i===8?base:dict.get(source.frames[idx]);
-    const fresh=remake(a,id,move,i,9,index,base.rig?.p);
+    const fresh=remake(a,id,move,i,9,index,base.rig?.p,false,hung?.[i]);
     const tmp=fresh||key(a,o,move,i),it=fresh||(tmp===a?a:dress(tmp,o,true,i*.82));
-    const X=90,Y=142,L=new Img(254,208);L.blit(it.img,X-it.ox,Y-it.oy);
+    const X=120,Y=200,L=new Img(360,268);L.blit(it.img,X-it.ox,Y-it.oy);
     const g=it.rig?.g,hand=g?.armN?.hand||g?.aN?.fist||[12,-32];
-    const pin=garrisonBox(id,move,i),trial=pin&&effect(o,move,i,Img.from(L),X,Y,add(hand,X,Y),!!fresh);
-    const b=effect(o,move,i,L,X,Y,add(hand,X,Y),!!fresh,trial&&trial.some((v,j)=>Math.abs(v-pin[j])>6)?pin:undefined);
+    ZC=garrisonZ(id);
+    let pin=garrisonBox(id,move,i);
+    // a rising cut's blow is where the blade is: once it is up (the move's last two live frames) the box is the drawn
+    // weapon's, from the fist to its point, not the sliver at the shin the smaller man's box was held to
+    if(pin&&/rise|lift/.test(move)&&i>=5&&i<=6&&fresh?.rig?.tip&&fresh.rig.g?.armN){const hh=fresh.rig.g.armN.hand,tt=fresh.rig.tip,x0=Math.max(8,Math.min(hh[0],tt[0])-4),x1=Math.max(hh[0],tt[0])+4,y0=Math.min(hh[1],tt[1])-4,y1=Math.min(-4,Math.max(hh[1],tt[1])+4);if(x1-x0>8&&y1-y0>8)pin=[r(x0),r(y0),r(x1-x0),r(y1-y0)];}
+    const trial=pin&&effect(o,move,i,Img.from(L),X,Y,add(hand,X,Y),!!fresh);
+    const b=effect(o,move,i,L,X,Y,add(hand,X,Y),!!fresh,pin&&garrisonZ(id)!==1?pin:trial&&trial.some((v,j)=>Math.abs(v-pin[j])>6)?pin:undefined);   // (a grown man's effects always go to his held box)
     if(b)m.hit[i]=pin||b;
     restlessReach(id,move,i,L,X,Y);
     wardenBox(m.hit,id,move,i,L,X,Y);
     pitReach(id,move,i,L,X,Y);
     skyReach(id,move,i,L,X,Y);
+    // (a blow's box never leaves its own picture: what is outside what was painted is cut off it)
+    if(m.hit[i]){const bb=L.bounds();if(bb){const [hx,hy,hw,hh]=m.hit[i],x0=Math.max(hx,bb.x-X),y0=Math.max(hy,bb.y-Y),x1=Math.min(hx+hw,bb.x+bb.w-X),y1=Math.min(hy+hh,bb.y+bb.h-Y);if(x1-x0>=4&&y1-y0>=4)m.hit[i]=[x0,y0,x1-x0,y1-y0];}}
     const name=id+'_'+move+'_'+i;m.frames.push(name);moves.add(name,L,{ox:X,oy:Y});
    }
    m.hit=restlessHits(id,move)||m.hit;

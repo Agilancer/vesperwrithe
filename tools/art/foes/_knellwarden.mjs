@@ -2,9 +2,11 @@
 // cutting edges. The hands share one haft axis throughout the swing.
 // A passing bell hangs under the axe head on a short chain: it swings on a
 // pendulum driven by the haft's real path through each clip (`toll` below).
-import { plateRig, collapse, fanOf, snapU, FG, HERO, f, add, perp, clamp, ribbon } from './_plate.mjs';
+import { plateRig, collapse, scaled, scaleNow, fanOf, snapU, FG, HERO, f, add, perp, clamp, ribbon, local, L2 } from './_plate.mjs';
+import { inPoly } from './_garrison.mjs';
 import { forgeHelm, profile } from './_helmforge.mjs';
-import { INK, BOSSES_3 } from '../palette.mjs';
+import { armiger, CHAINS } from './_armiger.mjs';
+import { INK, BOSSES_3, PHOBOS } from '../palette.mjs';
 
 const M = FG.black, S = FG.steel, B = FG.copper, G = FG.brass, Hr = BOSSES_3.horn;
 const V = FG.witch, H = FG.hide, E = FG.ember, L = FG.linen;
@@ -54,12 +56,33 @@ function bell(layer, at, d) {
   line(S[5],13.5,0,14.5,0);
 }
 // where the bell hangs: from the hook the beard curls into, 23 along the haft and 9 out on the blade's side
-const PIVOT = 23, HOOK = 9, ROPE = 9;
+const PIVOT = 23, HOOK = 9;
 const pivotAt = (hand, u) => add(add(hand, u, PIVOT), perp(u), HOOK);
 // The axe: a single broad bit of bell-metal, its toe high, its edge a long curve, its beard running down the haft and
 // curling back into a hook that the passing bell hangs from; a copper socket with the ember set in it, a back spike,
 // a copper finial on the haft's end.
 const BIT = [[38,3],[48,3],[54,7],[60,12],[64,18],[63,23],[58,27],[50,29],[41,29],[33,27],[27,24],[22,20],[19,15],[20,11],[23,8],[26,10],[25,14],[28,18],[33,20],[38,19],[40,12]];
+// its cutting edge, toe to heel, and the rest of its outline (the back of the bit, the hook's inner curve)
+const EDGE = [[64,18],[63,23],[58,27],[50,29],[41,29],[33,27],[27,24],[22,20],[19,15]];
+const BACK = [[64,18],[60,12],[54,7],[48,3],[38,3],[40,12],[38,19],[33,20],[28,18],[25,14],[26,10],[23,8],[20,11],[19,15]];
+const near = (x, y, line) => { let m = 1e9; for (let i = 0; i + 1 < line.length; i++) { const [ax, ay] = line[i], [bx, by] = line[i + 1], dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)); m = Math.min(m, Math.hypot(x - ax - dx * t, y - ay - dy * t)); } return m; };
+// The bit is ground, not flat: every pixel of it is toned by how far it lies from the edge and from the back, so the
+// bands follow the curve at whatever angle the axe is drawn: the edge itself, the broad polished bevel behind it, the
+// dark line where the grinding stops, the cheek with one hard sheen across it, the shade under the thick back.
+function bit(layer, hand, u, v, p, up) {
+  const k = p.lying ? .28 : 1, c0 = add(add(hand, u, 44), v, 15 * k);   // (fallen, it lies flat on its cheek: its depth closes up)
+  local(layer, add(add(hand, u, 41), v, 16 * k), u, [v[0] / k, v[1] / k], 30, (a0, b0, X, Y) => {
+    const a = a0 + 41, b = b0 + 16; if (!inPoly(a, b, BIT)) return 0;
+    const de = near(a, b, EDGE), dk = near(a, b, BACK);
+    if (dk < 1.3 && de > 2) return M[2];
+    if (de < 1.2) return S[up ? 6 : 5];
+    if (de < 4.4) return S[up ? 5 : 4];
+    if (de < 5.4) return S[2];
+    if (dk < 3.4) return S[up ? 3 : 2];
+    const s = (X + .5 - c0[0]) * L2[0] + (Y + .5 - c0[1]) * L2[1];
+    return S[(s > -1.5 && s < 2 ? 4 : 3) + (up ? 1 : 0)];
+  });
+}
 function axe(layer, hand, u, p) {
   // (p.slide: the haft let run down through his fists, as when he drives its butt into the floor)
   if (p.slide) hand = add(hand, u, -p.slide);
@@ -73,13 +96,7 @@ function axe(layer, hand, u, p) {
   line(G[6],-23,0,-19,-2);
   // The fallen axe rolls flat on its cheek. Compress the blade in depth only.
   const bl = pen(layer, hand, u, p.lying ? v.map(n => n*.28) : v), up = v[1] < .12;
-  bl.fill(M[2], ...BIT);
-  bl.fill(S[up?4:3], [40,5],[52,8],[58,13],[61,19],[56,23],[47,24],[38,23],[31,21],[38,17],[41,11]);
-  // the bevel down the edge, the edge itself bright, the beard's hook
-  bl.fill(S[up?5:4], [62,18],[61,22],[57,25],[50,27],[41,27],[34,25],[28,22],[33,24],[41,25],[50,25],[56,23]);
-  bl.line(up ? S[6] : S[5], 63,19, 62,23); bl.line(up ? S[6] : S[5], 62,23, 57,27); bl.line(S[5], 57,27, 41,28);
-  bl.line(S[4], 41,28, 27,24); bl.line(S[3], 22,20, 19,15); bl.line(S[4], 19,15, 22,9);
-  bl.line(M[3], 26,10, 25,14); bl.line(M[3], 25,14, 32,20);
+  bit(layer, hand, u, v, p, up);
   // the back spike and the socket's cheek with the ember
   fill(S[3],[40,-3],[47,-3],[44,-11]); line(S[5],41,-4,44,-10);
   fill(B[3],[36,-4],[48,-4],[48,5],[36,5]); fill(B[5],[37,-3],[47,-3],[47,0],[37,0]); line(G[6],38,-3,46,-3); line(B[1],36,5,48,5);
@@ -112,41 +129,35 @@ export const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
   neck:2, helm, trim:B, pauldronTrim:B, M:S, mail:M, wlen:61, weapon:axe,
   stand:{ hip:[0,42], lean:6, fn:[12,0,0], ff:[-12,0,0], anT:[9,45], w:122, both:14 },
   springs:{ sway:['neck',.055,.25,.34,.27] },
-  back(layer,{ T,g,p }) {
-    if (p.fallen) return;
-    // a long cloak of violet, dagged at the hem in leaf-shaped tongues, a copper edge down its lead
-    const { fill,line } = pen(layer,T(g.neck));
-    const x = -28 + clamp(p.sway || 0,-5,5) - (p.bill || 0), y = -g.neck[1]-10;
-    fill(V[1],[-7,-2],[-16,9],[x-6,y],[x+18,y+2],[4,8]);
-    fill(V[2],[-10,4],[x-2,y-1],[x+8,y+1],[-4,14]);
-    fill(V[3],[-5,3],[x+10,y],[x+15,y+1],[0,10]);
-    for (let i = 0; i < 5; i++) { const hx = x - 6 + i * 5; fill(i % 2 ? V[2] : V[1],[hx,y],[hx+5,y],[hx+2.5,y+5]); line(B[i % 2 ? 4 : 3],hx,y,hx+2.5,y+5); }
-    line(V[5],-4,3,x+12,y-1);
-    line(B[5],5,8,x+18,y+2);
-  },
-  skirt(layer,{ T,g,p }) {
-    if (p.fallen) return;
-    // the tabard: violet, a copper bell embroidered on it, copper edged, split to the knee
-    const { fill,line } = pen(layer,T(g.hip));
-    const x = Math.round(p.sway || 0);
-    fill(V[2],[-10,-2],[9,0],[x+8,25],[x+1,25],[x,21],[x-1,25],[x-8,25]);
-    fill(V[1],[-10,-2],[-7,-1],[x-5,25],[x-8,25]);
-    fill(V[4],[2,0],[9,0],[x+8,25],[x+5,25]);
-    // two folds down it: each a shadow a step down with a lit ridge on its light side
-    for (const f0 of [-4, 4]) { line(V[1],f0,1,x+f0-(f0<0?1:0),24); line(V[3],f0+1,1,x+f0+1-(f0<0?1:0),24); }
-    line(B[4],x-9,25,x-1,25); line(B[5],x+1,25,x+9,25); line(B[5],9,0,x+9,25);
-    fill(B[3],[x-3,7],[x+3,7],[x+5,15],[x-5,15]); fill(B[5],[x,7],[x+3,7],[x+5,15],[x+1,15]);
-    line(G[6],x+1,8,x+3,13); line(B[2],x-5,16,x+5,16); fill(E[5],[x,16],[x+1,16],[x+1,18],[x,18]);
+  // (the violet cloak and the tabard are the armiger's, simulated: tools/art/foes/_drape.mjs)
+  // The copper bell embroidered on the tabard, the ember for its clapper. The tabard is laid just before this hook: the
+  // bell is painted along the same simulated chain, so it rides the cloth as it swings.
+  over(layer,{ T,g,p,R }) {
+    const offs = p.sim && p.sim.tabard; if (!offs || Math.abs(p.lean || 0) > 60) return;
+    const A = CHAINS.tabard.anchor(g,R), P2 = offs.map(o => T([A[0]+o[0],A[1]+o[1]]));
+    let tot = 0, acc = 0; for (let i = 1; i < P2.length; i++) tot += Math.hypot(P2[i][0]-P2[i-1][0],P2[i][1]-P2[i-1][1]);
+    scaled(1, () => { for (let i = 0; i+1 < P2.length; i++) {
+      const a = P2[i], b = P2[i+1], l = Math.hypot(b[0]-a[0],b[1]-a[1]) || 1, u = [(b[0]-a[0])/l,(b[1]-a[1])/l], n0 = perp(u), fr = n0[0] >= 0 ? n0 : [-n0[0],-n0[1]], a0 = acc; acc += l;
+      local(layer,a,u,fr,l+2,(t,s0) => {
+        if (t < -.5 || t > l+.5) return 0; const d = a0 + clamp(t,0,l) - tot*.26, s = s0 + .4;
+        if (d < 0 || d > 12.5) return 0;
+        const hw = d < 1.6 ? 1.1 : d < 7.5 ? 1.6 + (d-1.6)*.42 : d < 9.6 ? 4.6 : d > 10.4 && d < 12.5 ? 1 : 0;
+        if (Math.abs(s) >= hw) return 0;
+        if (d > 10.4) return E[5];
+        return d > 8.4 ? B[s > 0 ? 5 : 4] : B[s > hw-1.3 ? 5 : s < 1-hw ? 2 : 3];
+      });
+    } });
   },
   looseCrest(layer,{ at }) { horns(layer,[at[0]+5,at[1]+13],1,1); },
-  // laid on after the outline pass, so its thin rings keep their own tones
-  glow(layer,{ T,g,p }) {
-    if (p.shock) {
+  // laid on after the outline pass, so its thin rings keep their own tones (the rig lays it at the size of the
+  // pixels: it is given the man's scale here)
+  glow(layer,{ T,g,p,R }) {
+    if (p.shock) scaled(R.Z, () => {
       // The knell's blow on the flags: a flat flash where the butt went in, and the shock standing up off the floor
       // either side of his feet in two hard crests, chips of the flags thrown over them; on the frame after, the crests
       // further out and lower, the flash spread thin along the floor.
-      const fl = T([0, 0])[1], bx = Math.round(T(add(g.armN.hand, g.wu, -38 - (p.slide || 0)))[0]);
-      const k = p.shock === 1 ? 0 : 1, o = [16, 28][k], h = [7, 5][k], w = [18, 16][k];
+      const z = scaleNow(), fl = T([0, 0])[1], bx = Math.round(T(add(g.armN.hand, g.wu, -38 - (p.slide || 0)))[0]);
+      const k = p.shock === 1 ? 0 : 1, o = [16, 28][k] * z, h = Math.round([7, 5][k] * z), w = [18, 16][k] * z;
       for (const d of [-1, 1]) {
         const X = (x) => bx + d * (o + x);
         // each crest leans out, a wave breaking away from him: a long back, a steep face, its lip lit white
@@ -155,16 +166,17 @@ export const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
         layer.line(X(w * .5), fl - h + 2, X(w * .8), fl - h, k ? S[5] : S[6]);
         for (const [x, y] of k ? [[w * .9, -h - 3]] : [[w * .2, -h - 4], [w * .7, -h - 6]]) { layer.rect(Math.round(X(x)), fl + y, 2, 2, M[3]); layer.px(Math.round(X(x)) + 2 * d, fl + y + 1, M[2]); }
       }
-      if (k) { layer.line(bx - 22, fl - 1, bx + 22, fl - 1, S[4]); layer.line(bx - 8, fl - 2, bx + 8, fl - 2, S[5]); }
-      else { layer.line(bx - 13, fl - 1, bx + 13, fl - 1, S[5]); layer.line(bx - 8, fl - 2, bx + 8, fl - 2, S[6]); layer.line(bx - 3, fl - 3, bx + 3, fl - 3, L[4]); }
-    }
+      const r = (v) => Math.round(v * z);
+      if (k) { layer.line(bx - r(22), fl - 1, bx + r(22), fl - 1, S[4]); layer.line(bx - r(8), fl - 2, bx + r(8), fl - 2, S[5]); }
+      else { layer.line(bx - r(13), fl - 1, bx + r(13), fl - 1, S[5]); layer.line(bx - r(8), fl - 2, bx + r(8), fl - 2, S[6]); layer.line(bx - r(3), fl - 3, bx + r(3), fl - 3, L[4]); }
+    });
   },
   front(layer,{ T,g,p,head }) {
     if (p.fallen) {
       // The cloak comes down over the empty harness and pools behind it.
-      const { fill,line } = pen(layer,[0,0]), W = (q,a=0,b=0) => T([q[0]+a,q[1]+b]);
+      const z = scaleNow(), fill = (c,...pts) => layer.poly(pts,c), line = (c,x,y,a,b) => layer.line(x,y,a,b,c), W = (q,a=0,b=0) => T([q[0]+a*z,q[1]+b*z]);
       const top = add(add(g.neck,g.f2,-13),g.u2,-4), rump = add(g.hip,g.f1,-12);
-      const hem = [g.hip[0]-29,-1], sag = [(rump[0]+hem[0])/2+2,Math.min(-3,rump[1]*.45)];
+      const hem = [g.hip[0]-29*z,-1], sag = [(rump[0]+hem[0])/2+2,Math.min(-3,rump[1]*.45)];
       fill(V[2],W(top),W(rump),W(sag),W(hem),W([g.hip[0]+5,-1]),W(g.hip,3,3),W(top,-1,7));
       fill(V[3],W(top,-1,2),W(rump,1,2),W(sag,2,1),W(sag,5,5),W(rump,3,7),W(top,-2,6));
       fill(V[4],W(top,-2,1),W(rump,0,1),W(rump,-3,4),W(top,-4,4));
@@ -187,10 +199,25 @@ export const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
     }
     // the ram's horn, curled round the side of the bell over the ear
     if (head) horns(layer,[head.x+5,head.y+13],1);
-  }
+  },
+  // The armiger's harness in his own design: steel edged in copper, pauldrons domed like bells, the passing bell let
+  // into the breast in copper with the ember for its clapper, the violet cloak and tabard hung on him with real weight.
+  ...armiger({ id:'knellwarden', Z:1.1, M:S, trim:B, cloth:V, chest:1.1, pauld:{ k:'dome', s:1.1 },
+    // (u up the spine from the belt at 6.3 to the neck at 18, v forward: tools/art/foes/_armiger.mjs)
+    breast:({ u,v }) => {
+      const c = 3.4;
+      if (u > 14.5 || u < 9.3) return undefined;
+      const bw = u > 13.7 ? .75 : u > 11.5 ? .85 + (13.7 - u) * .6 : u > 10.6 ? 2.7 : 0;
+      if (bw && Math.abs(v - c) < bw) return B[v > c + .4 ? 5 : u < 11.5 ? 3 : 4];
+      if (u > 9.5 && u < 10.6 && Math.abs(v - c) < .7) return E[5];
+      return undefined;
+    },
+    cape:{ ramp:V, len:40, w:18, n:7, hem:B, scallop:.09 }, tabard:{ ramp:V, len:18, w:9, hem:B },
+    drop:[] })
 });
 
 const { P, stepFoot, solve, tipOf } = rig;
+const ZR = rig.Z;   // (he stands taller than his clips were keyed: what is measured off the solved skeleton is grown, or brought back to the clips' numbers, by it)
 const clip = (...frames) => ({ loop:false, frames });
 const key = (d,p={},o) => f(d,P(p),o);
 function swing(d,from,to,dir,hit,extra={}) {
@@ -211,8 +238,9 @@ function clips() {
   }),{ adv:4 })) };
 
   // Draw the head behind the crown, plant, then let the shoulders lead the edge.
-  const high = P({ hip:[-4,42], lean:-10, ht:-6, anT:[4,75], w:214, both:10, anB:-1, flareEdge:1 });
-  const crown = P({ hip:[0,42], lean:4, anT:[14,74], w:166, both:10, anB:-1, bill:6 });
+  // (the fists are carried clear of the visor and the near pauldron tucked, so the bell and its sight read under the raised axe)
+  const high = P({ hip:[-4,42], lean:-10, ht:-6, anT:[11,75], w:214, both:10, anB:-1, flareEdge:1, pz:.85 });
+  const crown = P({ hip:[0,42], lean:4, anT:[14,74], w:166, both:10, anB:-1, bill:6, pz:.92 });
   const down = P({ hip:[4,39], lean:19, tw:1, anT:[21,54], w:118, both:11, bill:11 });
   const slam = P({ hip:[6,34], lean:33, curl:6, tw:1, anT:[22,36], w:76, both:12, bill:16, ht:7 });
   const chop = clip(
@@ -240,7 +268,7 @@ function clips() {
   );
   const reel = P({ hip:[-6,39], lean:-24, curl:-6, hx:-3, anT:[-7,52], w:108, ht:-24, bill:-8 });
   const hurt = clip(f(5,reel),key(6,{ hip:[-4,36], lean:-16, ht:-15, anT:[-11,39], w:81 }),key(5,{ lean:-4, anT:[1,43], w:99 }));
-  const heap = P({ wn:null, both:undefined, fallen:1, hip:[0,7], lean:84, an:[-67,18], af:[70,13],
+  const heap = P({ wn:null, both:undefined, fallen:1, noCloak:1, pz:.8, hip:[0,7], lean:84, an:[-67,18], af:[70,13],
     fn:[-18,3,-66], ff:[-29,2,-70], floorW:[24,7,90] });
   const death = collapse({
     reel, stagger:P({ hip:[0,35], lean:6, anT:[1,39], w:91 }),
@@ -267,7 +295,7 @@ function clips() {
   // The feet carry the whole of it: the front foot steps out while the body is carried 14 px, the back foot is dragged
   // up behind the blow, the stance is held through the recovery, and the back foot comes on into his stand.
   const coil2 = { hip:[-6,38], sq:.05, lean:-8, anT:[-14,44], w:90, both:16 };
-  const stab = (d, pose, adv) => { const p = P(pose), t = tipOf(p); return f(d,{ ...p, streak:{ at:t, u:[1,0], len:30 } },{ adv, hit:[12,Math.round(t[1])-7,Math.round(t[0])-8,38] }); };
+  const stab = (d, pose, adv) => { const p = P(pose), t = tipOf(p), [tx, ty] = t.map((v) => v / ZR); return f(d,{ ...p, streak:{ at:t, u:[1,0], len:30 } },{ adv, hit:[12,Math.round(ty)-7,Math.round(tx)-8,38] }); };
   // (the box runs down from the haft to hold the bearded bit that hangs under it)
   const lunge = clip(
     key(7,{ hip:[-3,40], lean:-4, anT:[-6,44], w:92, both:16 }),
@@ -286,10 +314,10 @@ function clips() {
 // direction nearest the bob's at its middle tick.
 function toll(A) {
   for (const an of Object.values(A)) {
-    const at = an.frames.map(fr => { if (fr.p.wn === null) return null; const g = solve(fr.p); return pivotAt(g.armN.hand,g.wu); });
-    let x0 = 0, from = at[0], bob = from && [from[0],from[1]+ROPE], was = bob;
+    const at = an.frames.map(fr => { if (fr.p.wn === null) return null; const g = solve(fr.p); return scaled(ZR, () => pivotAt(g.armN.hand,g.wu)); });
+    const ROPE = 9 * ZR; let x0 = 0, from = at[0], bob = from && [from[0],from[1]+ROPE], was = bob;
     for (let cycle = an.loop ? 3 : 1; cycle--;) an.frames.forEach((fr,i) => {
-      const to = at[i], adv = fr.adv || 0;
+      const to = at[i], adv = (fr.adv || 0) * ZR;
       if (!to || !from) { x0 += adv; return; }
       const mid = fr.dur >> 1; let dirn = [0,1];
       for (let t = 0; t < fr.dur; t++) {
@@ -309,7 +337,7 @@ function toll(A) {
 }
 
 const base = rig.air(rig.kindOf(clips),{ tuck:.52, sq:.72 });
-const tones = new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat(),...Hr]);
+const tones = new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat(),...Hr,...PHOBOS.leather]);
 export const knellwarden = {
   ...base,
   draw(p,o) {

@@ -1,170 +1,192 @@
-// The Glacier Knight (kind `glacialknight`, atlas foe_frost) on the plate rig (tools/art/foes/_plate.mjs). A knight of
-// the frozen heights whose plate the ice has grown over: every plate glazed in sea-blue ice, a square great helm with
-// rime lying on its flat crown, one dark sight across its face, a boss of violet crystal grown on its cheek plate and
-// icicles under its chin. A surcoat of deep rime-blue frozen stiff, its skirt's hem gone to ice and hung with
-// icicles. On the far arm a kite shield of dark clear ice, its rim frosted, a crystal frozen in its heart; in the near
-// hand a lance of black-blue wood bound with rime, a disc of ice for a vamplate and a long crystal head. He stands on
-// guard behind the shield with the lance slanted up past it. Near, he levels it and drives it out; further off he
-// gathers behind the shield, lance drawn back, then skates at him across the floor, lance down, throwing up snow.
-// Killed, he freezes solid and cracks, the ice bursts off him and the shield breaks in three, and the empty plate under
-// it goes over on its face like a statue, the helm thrown off ahead to land on its side. Frame counts, timings and the
-// clips' own fields (hit, box, at, speed) are the old ones (src/foes/frost.js reads them); each clip's `meta` carries
-// them in the frost family's form (tools/art/foes/_plated.mjs bakePlatedAs).
-import { plateRig, FG, ENV, SM, f, add, sub, perp, lerp, clamp, ribbon, local, px, blend, litSide, unit, len, bayer, grid } from './_plate.mjs';
+// The Glacier Knight (kind `glacialknight`, atlas foe_frost) on the plate rig (tools/art/foes/_plate.mjs), in the
+// armiger's harness (tools/art/foes/_armiger.mjs): a quarter taller than his clips were keyed, a great helm sunk between
+// broad pauldrons, a deep breast, long legs in flared greaves. A knight of the frozen heights whose plate the ice has
+// grown over: every plate glazed in sea-blue ice and rimmed in hoarfrost, a square great helm under a crown of ice
+// shards, rime lying on its crown, one dark sight across its face with the cold light in it, a boss of violet crystal
+// grown on its cheek and icicles under its chin; shards of ice and crystal standing off the near pauldron. A surcoat of
+// deep rime-blue frozen stiff, its skirts' hems gone to ice and hung with icicles, and over his back a mantle white
+// with frost from the hem up (cloth hung by simulation: tools/art/foes/_drape.mjs). On the far arm a kite shield of dark
+// clear ice, its rim frosted, a crystal frozen in its heart; in the near hand a lance of black-blue wood bound with
+// rime, a rimed cone of ice for a vamplate and a long crystal head. He stands on guard behind the shield with the lance
+// slanted up past it. Near, he levels it and drives it out; further off he gathers behind the shield, lance drawn
+// back, then skates at him across the floor, lance down, throwing up snow. Killed, he freezes solid and cracks, the ice
+// bursts off him and the shield breaks in three, and the empty plate under it goes over on its face like a statue, the
+// helm thrown off ahead to land on its side. Frame counts, timings and the clips' own fields (hit, box, at, speed) are
+// the old ones (src/foes/frost.js reads them); each clip's `meta` carries them in the frost family's form
+// (tools/art/foes/_plated.mjs bakePlatedAs), the box, the points and the pace grown with him (grown(), below).
+import { armiger } from './_armiger.mjs';
+import { helmOf, CHAINS } from './_drape.mjs';
+import { plateRig, FG, ENV, O, VOID, f, add, sub, perp, lerp, clamp, local, bar, px, blend, litSide, unit, len, bayer, grid, shear, dot2, L2, scaleNow } from './_plate.mjs';
 import { plateLeap } from './_elements.mjs';
-import { FOES_ELEMENTS as E } from '../palette.mjs';
+import { FOES_ELEMENTS as E, PHOBOS } from '../palette.mjs';
 
 const IC = ENV.ice, RC = E.rimecloth, SN = E.snow, CR = E.crys, IRON = FG.steel;
+const Z = 1.25, CHEST = 1.1, PS = 1.0;
 // the plate under its glaze of ice: the ice ramp, its glints stopping a step short of white (the two whitest tones are
 // kept for the rime on its edges and the glint on the lance)
 const ICE = [IC[0], IC[1], IC[2], IC[3], IC[4], IC[5], IC[5]];
 // frozen solid: every tone a step paler again, the lit ones gone to hoarfrost
 const GLAZE = [IC[1], IC[3], IC[4], SN[3], SN[4], SN[5], SN[5]];
+// the hoarfrost on every rim (the armiger's trim); the helm's own colours beside its plate (the armiger's cloth letters:
+// a the cloth's ink, b-e the crystal, f the white of an icicle); the surcoat's blue, and its hem gone to ice
+const RIME = [SN[0], SN[1], SN[2], SN[3], SN[4], SN[5], SN[5]];
+const HCL = [RC[0], CR[2], CR[3], CR[4], CR[5], IC[6]];
+const SURCOAT = RC.slice(0, 5), ICEHEM = [IC[2], IC[3], IC[4], IC[4], IC[5], IC[6], IC[6]];
+const HIDE = new Map(PHOBOS.leather.map((c, i) => [c, RC[Math.min(i, 3)]]));
 
-// ---- the helm: a great helm, square: a flat crown with rime lying on it, a straight front, one dark sight across the
-// whole face with the cold light in it, a breath ridge down the face below; a faceted boss of crystal grown on the cheek
-// plate and two icicles under the chin. 0-6 the plate, k the dark of the sight and e E its light; r s t rime, w x y z
-// crystal, i j icicle. Drawn in layers so the bare helm under the ice is the body alone
+// ---- the helm: a great helm, square: a flat crown with rime lying on it (g h i j) and three shards of ice grown up
+// out of it like a crown, a straight front under a lit brow that juts a pixel, one dark sight across the front of the
+// face with the cold light in it (E its core; x y where it spills along the slot, laid in by the glow), a breath ridge
+// down the face below; a faceted boss of crystal grown on the cheek plate (b-e) and icicles under the chin (f). 0-6 the
+// plate. Drawn in layers so the bare helm under the ice is the body alone
 const HELM_BODY = [
-  '..............',
-  '.234444445555.',
-  '12333333344445',
-  '12333333344445',
-  '12333333344445',
-  '12333333344445',
-  '123333kkkkkeEk',
-  '12333333344445',
-  '12333333343544',
-  '12333333343544',
-  '12333333343544',
-  '12333333343544',
-  '12222222232433',
-  '.111111111222.',
-  '..............',
-  '..............'];
+  '.2334444455555566.',
+  '12333333444445566.',
+  '12333333444455566.',
+  '123333344455666666',
+  '12333333kkkkkykk5.',
+  '1233333344kkxExk5.',
+  '12333333444435544.',
+  '12333333444435544.',
+  '12333333444435544.',
+  '12333333444435544.',
+  '12333333444435544.',
+  '12222222223324433.',
+  '.111111111222222..'];
+// (over it: a crest of three shards grown on the crown, the tallest at the back and the middle one crystal, rime
+// lying between their roots; the boss on the cheek; a beard of icicles under the chin)
 const HELM_ICE = [
-  '...rssttsr....',
-  '..............',
-  '..............',
-  '..............',
-  '..............',
-  '..............',
-  '..............',
-  '..............',
-  '......z.......',
-  '.....xyz......',
-  '......w.......',
-  '..............',
-  '..............',
-  '..............',
-  '...........i.j',
-  '...........i..'];
-const layer = (base, over) => base.map((r, y) => [...r].map((c, x) => (over && over[y][x] !== '.' ? over[y][x] : c)).join(''));
-const HELM = { g: layer(HELM_BODY, HELM_ICE), at: [6, 13], shear: 0.16, pal: { r: SN[2], s: SN[3], t: SN[4], w: CR[2], x: CR[3], y: CR[4], z: CR[5], i: IC[4], j: IC[5] } };
-const HELM_BARE = { ...HELM, g: HELM_BODY };
+  '.f................',
+  '.5f...............',
+  '..56...e..........',
+  '..456..de...f.....',
+  '..456.cde.i56j....',
+  '.h456icdejj56jjij.',
+  '..................',
+  'h.................',
+  '..................',
+  '..................',
+  '..................',
+  '..................',
+  '.....de...........',
+  '....cdee..........',
+  '....bcde..........',
+  '.....bc...........',
+  '..................',
+  '..................',
+  '..................',
+  '.f........f..f.f..',
+  '.f........f..f.f..',
+  '.............f.f..',
+  '.............f....'];
+const iced = HELM_ICE.map((r, y) => { const b = HELM_BODY[y - 6]; return b ? [...b.padEnd(18, '.')].map((c, x) => (r[x] && r[x] !== '.' ? r[x] : c)).join('') : r; });
+const dark = (rows) => rows.map((r) => r.replace(/[xy]/g, 'k'));
+const HELM = { at: [7, 18], mt: [5, 5], g: dark(iced) }, HELM_BARE = { at: [7, 12], mt: [5, 0], g: dark(HELM_BODY) };
+const GLOW = { level: { ...HELM, g: iced }, nod: shear({ ...HELM, g: iced }, 0.2), back: shear({ ...HELM, g: iced }, -0.2) };
+const HPAL = { g: SN[1], h: SN[2], i: SN[4], j: SN[5], a: RC[0], b: CR[2], c: CR[3], d: CR[4], e: CR[5], f: IC[6] };
+// the empty helm where it landed, on its back plate: the crown to the rear, its rim standing on end, the face turned up
+// with the sight band running down from it; the neck open toward the front, dark inside, its far lip catching the light
+const FALLEN = Array.from({ length: 12 }, (_, y) => Array.from({ length: 16 }, (_, x) => {
+  if ((x === 0 || x >= 14) && (y === 0 || y === 11)) return '.';
+  if (x === 0) return '1';
+  if (x === 1) return y === 11 ? '2' : '4';
+  if (x === 5 && y < 6) return 'k';
+  if (x <= 12) return y === 0 ? '5' : y === 1 ? '4' : y === 2 && x > 6 ? '5' : y === 3 && x > 6 ? '2' : y === 11 ? '1' : y > 8 ? '2' : '3';
+  if (x === 13) return y === 0 ? '4' : y === 11 ? '1' : '2';
+  if (x === 14) return 'k';
+  return y === 10 ? '3' : '5';
+}).join(''));
+const LPAL = { k: VOID, E: VOID, ...Object.fromEntries(IRON.map((c, i) => [String(i), c])) };
+const LOOSE = { air: grid(shear(HELM_BARE, 0.5).g, LPAL), fallen: grid(FALLEN, LPAL) };
+// where the helm's grid stands in a frame (as the armiger lays it), and which of its three angles
+const helmAt = ({ T, g, p, R: Rg }, D) => {
+  const hd = (p.ht || 0) + 0.4 * ((p.lean || 0) + (p.curl || 0)), key = hd > 9 ? 'nod' : hd < -9 ? 'back' : 'level', H = GLOW[key], hm = helmOf(g, Rg, D, p, HELM), o = T([hm.x, hm.y]);
+  return { H, x: o[0] + HELM.at[0] - H.at[0], y: o[1] };
+};
 
-// ---- the kite shield of ice, three-quarters to us: its rim's thickness showing down the near edge, the rim lit along
-// the top and the front; the near plane of the face in shadow, a lit ridge, the far plane catching the light, two
-// fractures running down inside the ice; a violet crystal frozen in its heart; hoarfrost crusted on the top rim
-const SW = 13, SH = 26, SAT = [6, 10];
-function shieldRows(o = {}) {
-  const hw = (y) => (y < 4 ? 6.5 * Math.sqrt(Math.max(0, 1 - ((4 - y - 0.5) / 4.6) ** 2)) : y < 11 ? 6.5 : 6.5 * ((SH - 0.5 - y) / (SH - 11.5)) ** 0.85);
-  const inside = (x, y) => y >= 0 && y < SH && Math.abs(x + 0.5 - 6.5) <= hw(y);
-  const rows = [];
-  for (let y = 0; y < SH; y++) {
-    let r = '';
-    for (let x = 0; x < SW; x++) {
-      if (!inside(x, y)) { r += '.'; continue; }
-      const cx = x + 0.5 - 6.5, rimL = !inside(x - 1, y), rimR = !inside(x + 1, y), rimT = !inside(x, y - 1), rimB = !inside(x, y + 1);
-      let c;
-      if (rimT) c = y < 2 && cx > -3.5 ? (cx > 0.5 ? 't' : 's') : cx > -1 ? '5' : 'r';                    // the rimed top
-      else if (rimL) c = 'r';                                                                            // the near rim, in shadow
-      else if (rimR || rimB) c = y > 13 ? '4' : '5';                                                     // the lit rim
-      else if (!inside(x - 2, y) || !inside(x, y + 2)) c = '1';                                          // the rim's inner shadow
-      else if (y >= 4 && y <= 10 && Math.abs(cx - 0.5) < 2.9 - Math.abs(y - 7) * 0.62) c = cx < 0.5 ? (y < 7 ? 'y' : 'w') : y < 6 ? 'z' : 'x';   // the crystal
-      else if (Math.abs(cx - 0.5) < 0.5) c = y < 16 ? '4' : '3';                                         // the ridge
-      else if (cx > 0.5) c = (Math.abs(cx - 2.2 - (y - 11) * 0.42) < 0.5 && y > 10 && y < 19) ? '4' : '3'; // the lit plane, a fracture down it
-      else c = (Math.abs(cx + 2.5 + (y - 12) * 0.3) < 0.5 && y > 11 && y < 18) ? '3' : '2';                // the near plane, another
-      if (o.crack && o.crack.some(([cy, cx0, sl]) => y >= cy && Math.round(cx0 + (y - cy) * sl) === x && y < cy + 9)) c = '0';
-      r += c;
+// ---- the kite shield of ice, three-quarters to us, drawn in its own space (a up it from the grip, b across to the
+// front) so it grows with him and tips as a shield, not as a picture: its rim's thickness showing down the near edge,
+// the rim lit along the front; the near plane of the face in shadow, a lit ridge, the far plane catching the light, two
+// fractures running down inside the ice; a violet crystal frozen in its heart; hoarfrost crusted on the top rim.
+// Held as it always was: the grip in the far hand, upright, tipped forward or back (p.sh), or cracked through
+const SWD = 8.4, STOP = 11.8, SPT = -19.5, TILT = { up: 0, fwd: 8, back: -8, crack: 0 };
+const half = (a) => (a > STOP - 4.2 ? SWD * Math.sqrt(Math.max(0, 1 - ((a - STOP + 4.2) / 4.8) ** 2)) : a > -1 ? SWD : SWD * ((a - SPT) / (-1 - SPT)) ** 0.85);
+// the three slabs it breaks into: the head of it, and the foot split down its length
+const cutOf = (a, b) => (a > 0.75 - b * 0.5 ? 0 : b < -0.5 + (1 - a) * 0.1 ? 1 : 2);
+const FRACT = [[8.6, -1, -2.6, -0.5], [1, -8.6, 2.5, 0.4], [-4.5, -14, -1.5, -0.3]];   // a from, a to, b there, its slope
+function shieldI(L, c, st, o = {}) {
+  const t = ((TILT[st] || 0) * Math.PI) / 180, U = [Math.sin(t), -Math.cos(t)], N = [Math.cos(t), Math.sin(t)];
+  local(L, c, U, N, 21, (a, b) => {
+    if (a > STOP || a < SPT) return 0; const hw = half(a); if (Math.abs(b) > hw) return 0;
+    if (o.piece !== undefined && cutOf(a, b) !== o.piece) return 0;
+    if (st === 'crack' && FRACT.some(([a0, a1, b0, sl]) => a <= a0 && a >= a1 && Math.abs(b - b0 - (a0 - a) * sl) < 0.5)) return IC[0];
+    const dTop = STOP - a, dIn = Math.min(hw - Math.abs(b), dTop, (half(a - 1.3) - Math.abs(b)) * 1.1 + 0.5);
+    if (dIn < 1.15) {
+      if (a > STOP - 4.4 && b > -4) return b > 0.5 ? SN[5] : SN[4];                               // the rimed top
+      if (b < 0 && a > -12) return SN[2];                                                        // the near rim, in shadow
+      return a > -7 ? IC[6] : IC[4];                                                             // the lit rim
     }
-    rows.push(r);
-  }
-  return rows;
+    if (dTop < 2.3 && b > -3.2 && b < hw - 1.6) return SN[b > 1.5 ? 4 : 3];                       // the crust under it
+    if (dIn < 2.2) return IC[0];                                                                 // the rim's inner shadow
+    const dc = Math.abs(b - 0.5) + Math.abs(a - 3.2) * 0.62;                                     // the crystal
+    if (dc < 3) return b < 0.5 ? (a > 3.2 ? CR[4] : CR[2]) : a > 4.6 ? CR[5] : CR[3];
+    if (Math.abs(b - 0.5) < 0.5) return a > -6 ? IC[4] : IC[3];                                   // the ridge
+    if (b > 0.5) return Math.abs(b - 2.4 + (a + 1) * 0.42) < 0.45 && a < 0 && a > -10 ? IC[4] : IC[2];
+    return Math.abs(b + 2.7 - (a + 2) * 0.3) < 0.45 && a < -1 && a > -9 ? IC[3] : IC[1];
+  });
 }
-const SHPAL = { 0: IC[0], 1: IC[1], 2: IC[2], 3: IC[3], 4: IC[4], 5: IC[6], 6: SN[5], r: SN[2], s: SN[4], t: SN[5], w: CR[2], x: CR[3], y: CR[4], z: CR[5] };
-const tilt = (rows, k) => { const n = rows.length, sh = rows.map((_, r) => Math.round((n - 1 - r) * k)), lo = Math.min(...sh), w = Math.max(...rows.map((r) => r.length)) + Math.max(...sh) - lo;
-  return { g: rows.map((r, i) => ('.'.repeat(sh[i] - lo) + r).padEnd(w, '.')), at: [SAT[0] + sh[SAT[1]] - lo, SAT[1]] }; };
-const CRACKS = [[2, 4, 0.5], [9, 9, -0.4], [14, 5, 0.3]];
-const SHIELDS = Object.fromEntries(Object.entries({ up: tilt(shieldRows(), 0), fwd: tilt(shieldRows(), 0.14), back: tilt(shieldRows(), -0.14), crack: tilt(shieldRows({ crack: CRACKS }), 0) })
-  .map(([k, v]) => [k, { im: grid(v.g, SHPAL), at: v.at, g: v.g }]));
 function drawShield(L, hand, p) {
-  const S = SHIELDS[p.sh], o = p.so || [0, 0];
-  L.blit(S.im, Math.round(hand[0] - S.at[0] + o[0]), Math.round(hand[1] - S.at[1] + o[1]));
+  const o = p.so || [0, 0], zk = scaleNow();
+  shieldI(L, [Math.round(hand[0] + o[0] * zk), Math.round(hand[1] + o[1] * zk)], p.sh);
 }
 // the shield bursting: the face split along its fractures into three slabs knocked apart, falling, then lying flat on the
 // floor; `at` is where the shield's grip was when it burst (it stays there while he goes over)
-const SLABS = (() => { const g = SHIELDS.up.g, cut = (x, y) => (y < 9 + (x - 6) * 0.5 ? 0 : x < 6 + (y - 9) * 0.1 ? 1 : 2);
-  return [0, 1, 2].map((k) => { const rows = g.map((r, y) => [...r].map((c, x) => (cut(x, y) === k ? c : '.')).join('')), bot = rows.reduce((m, r, y) => (/[^.]/.test(r) ? y : m), 0);
-    return { im: grid(rows, SHPAL), bot }; }); })();
-const SLAB_FLAT = [['..sst55..', '.r2yx3345', 'r1223w344'], ['.r5545', 'r12334'], ['.4555.', '233444']].map((g) => grid(g, SHPAL));
-const SLAB_REST = [-17, -8, 74];
+const SHPAL = { 0: IC[0], 1: IC[1], 2: IC[2], 3: IC[3], 4: IC[4], 5: IC[6], 6: SN[5], r: SN[2], s: SN[4], t: SN[5], w: CR[2], x: CR[3], y: CR[4], z: CR[5] };
+const SLAB_FLAT = [['...ssttt55...', '.r22yyxx33455', 'r1122wwx33444'], ['.r555445.', 'r1223334.'], ['.44555..', '2233444.']].map((g) => grid(g, SHPAL));
+const SLAB_REST = [-17, -8, 74], SLAB_FLY = [[-5, -4], [-3, 2], [3, 4]], SLAB_BOT = [4, 19.5, 19.5];
 function drawSlabs(L, T, t, at) {
-  const S = SHIELDS.up, c = T(at), x0 = Math.round(c[0] - S.at[0]), y0 = Math.round(c[1] - S.at[1]), fy = Math.round(T([0, 0])[1]);
-  if (t >= 3) { SLAB_FLAT.forEach((im, k) => L.blit(im, Math.round(T([SLAB_REST[k], 0])[0]), fy - im.h)); return; }
-  [[-5, -4], [-3, 2], [3, 4]].forEach(([dx, dy], k) => { const sl = SLABS[k]; L.blit(sl.im, x0 + Math.round(dx * t), Math.min(y0 + Math.round(dy * t + 4 * t * t), fy - sl.bot - 1)); });
+  const zk = scaleNow(), c = T(at), fy = Math.round(T([0, 0])[1]);
+  if (t >= 3) { SLAB_FLAT.forEach((im, k) => L.blit(im, Math.round(T([SLAB_REST[k] * zk, 0])[0]), fy - im.h)); return; }
+  SLAB_FLY.forEach(([dx, dy], k) => shieldI(L, [Math.round(c[0] + dx * t * zk), Math.round(Math.min(c[1] + (dy * t + 4 * t * t) * zk, fy - 1 - SLAB_BOT[k] * zk))], 'up', { piece: k }));
 }
 
-// ---- the lance: TIP px from the fist to the point, BUTT behind it; the head HEAD long, the vamplate VA up from the fist.
-// p.gs: the lance drawn back that far through the fist
-const TIP = 50, BUTT = 15, HEAD = 13, VA = 3;
-// a shaft two pixels thick on whatever even step it is drawn at: the lit pixel toward the light (in front, or on top),
-// the under-edge behind it; tone(t, side) with t along the shaft from the fist
-function shaft(L, h, u, t0, t1, tone) {
-  if (Math.abs(u[1]) >= Math.abs(u[0])) {
-    const ya = h[1] + u[1] * t0, yb = h[1] + u[1] * t1;
-    for (let y = Math.ceil(Math.min(ya, yb) - 0.5); y <= Math.floor(Math.max(ya, yb) - 0.5); y++) {
-      const t = (y + 0.5 - h[1]) / u[1], x = Math.round(h[0] + u[0] * t), a = tone(t, 1), b = tone(t, -1);
-      if (a) px(L, x, y, a); if (b) px(L, x - 1, y, b);
-    }
-  } else {
-    const xa = h[0] + u[0] * t0, xb = h[0] + u[0] * t1;
-    for (let x = Math.ceil(Math.min(xa, xb) - 0.5); x <= Math.floor(Math.max(xa, xb) - 0.5); x++) {
-      const t = (x + 0.5 - h[0]) / u[0], y = Math.round(h[1] + u[1] * t), a = tone(t, 1), b = tone(t, -1);
-      if (a) px(L, x, y - 1, a); if (b) px(L, x, y, b);
-    }
-  }
-}
+// ---- the lance: TIP px from the fist to the point, BUTT behind it; the head HEAD long, the vamplate VA up from the fist
+// (all in the man he was keyed as; the rig draws it at his scale). p.gs: the lance drawn back that far through the fist
+const TIP = 50, BUTT = 16, HEAD = 17, VA = 3.4;
 function lance(L, h0, u, p) {
-  const gs = p.gs || 0, h = [Math.round(h0[0] - u[0] * gs), Math.round(h0[1] - u[1] * gs)], n = p.lying ? [u[1], -u[0]] : perp(u), lit = litSide(n), hs = TIP - HEAD;
+  const zk = scaleNow(), gs = (p.gs || 0) * zk, h = [Math.round(h0[0] - u[0] * gs), Math.round(h0[1] - u[1] * gs)], n = p.lying ? [u[1], -u[0]] : perp(u), lit = litSide(n), hs = TIP - HEAD;
   // the shaft: black-blue wood, bound with bands of rime; an ice cap on the butt
-  shaft(L, h, u, -BUTT, hs + 0.5, (t, side) => {
-    if (t < -BUTT + 2) return IC[side > 0 ? 5 : 3];
-    if ((((t + 60) % 8) + 8) % 8 < 1.4 && t > VA + 4) return SN[side > 0 ? 4 : 2];
-    return RC[side > 0 ? 3 : 1];
+  bar(L, h, u, -BUTT, hs + 0.5, 1.12, (t, s) => {
+    if (t < -BUTT + 2.4) return IC[s > 0.3 ? 6 : s > -0.4 ? 4 : 2];
+    if ((((t + 60) % 8) + 8) % 8 < 1.5 && t > VA + 5) return SN[s > 0.3 ? 4 : s > -0.4 ? 3 : 2];
+    return RC[s > 0.3 ? 3 : s > -0.4 ? 2 : 1];
   });
-  // the head: a collar of ice, then a long crystal, faceted: the lit facet, a glint along its shoulder, the shadowed one
+  // the head: a collar of ice, then a long crystal, faceted: the lit facet, a glint along its shoulder, the ridge, the
+  // shadowed facet, and a small crystal budded off each side of its root
   local(L, add(h, u, hs), u, n, HEAD + 3, (a, b) => {
     if (a < -0.4 || a > HEAD) return 0; const q = b * lit;
-    if (a < 1.6) return Math.abs(b) < 1.9 ? IC[q > 0.3 ? 6 : q > -0.6 ? 4 : 2] : 0;
-    const w = a < 4.2 ? lerp(1.1, 2.3, (a - 1.6) / 2.6) : (2.3 * (HEAD - a)) / (HEAD - 4.2); if (Math.abs(b) > w) return 0;
-    if (q > 0.2) return a > 3.6 && a < 6.6 && q > 0.9 ? CR[5] : CR[4];
-    return q > -0.9 ? CR[3] : CR[2];
+    if (a < 1.8) return Math.abs(b) < 2.3 ? IC[q > 0.5 ? 6 : q > -0.8 ? 4 : 2] : 0;
+    const w = a < 5.6 ? lerp(1.5, 3.1, (a - 1.8) / 3.8) : (3.1 * (HEAD - a)) / (HEAD - 5.6) + 0.2;
+    if (Math.abs(b) > w) { const bd = a < 6.4 && Math.abs(b) < 2.2 + (a - 1.8) * 0.62 && Math.abs(b) > 1.2 + (a - 1.8) * 0.5; return bd ? CR[q > 0 ? 4 : 2] : 0; }
+    if (a > HEAD - 2.2) return CR[5];
+    if (Math.abs(q) < 0.45 && a > 3) return CR[4];
+    if (q > 0) return a > 4.4 && a < 9.4 && q > w - 1.3 ? CR[5] : CR[4];
+    return q < -w + 0.95 ? CR[2] : CR[3];
   });
-  if (p.gl !== undefined) { const q = add(add(h, u, hs + 4 + p.gl * 2), n, lit * 0.6); px(L, q[0], q[1], CR[5]); const q2 = add(q, u, 1); px(L, q2[0], q2[1], CR[5]); }
-  // the vamplate: a disc of ice round the shaft just ahead of the fist, rimed on its lit lip
-  local(L, add(h, u, VA), u, n, 5, (a, b) => {
-    if (a < -0.4 || a > 2.6) return 0; const r = lerp(3.4, 1.6, clamp(a / 2.6)); if (Math.abs(b) > r) return 0;
+  if (p.gl !== undefined) { const q = add(add(h, u, hs + 5 + p.gl * 2.4), n, lit * 0.9); px(L, q[0], q[1], CR[5]); const q2 = add(q, u, 1); px(L, q2[0], q2[1], CR[5]); const q3 = add(q, u, 2); px(L, q3[0], q3[1], CR[5]); }
+  // the vamplate: a cone of ice round the shaft just ahead of the fist, its lip rimed
+  local(L, add(h, u, VA), u, n, 7, (a, b) => {
+    if (a < -0.5 || a > 3.8) return 0; const r = lerp(5.2, 2.1, clamp(a / 3.8)); if (Math.abs(b) > r) return 0;
     const q = (b * lit) / r;
-    if (a < 0.8) return q > 0.2 ? SN[4] : IC[2];
-    return IC[q > 0.55 ? 6 : q > 0.1 ? 5 : q > -0.5 ? 4 : 2];
+    if (a < 0.7) return q > 0.1 ? SN[q > 0.55 ? 5 : 4] : q > -0.6 ? SN[2] : IC[2];
+    return IC[q > 0.6 ? 6 : q > 0.15 ? 5 : q > -0.45 ? 4 : q > -0.8 ? 3 : 2];
   });
 }
 // the thrust's streak: laid along the lance one row clear of its outline, from the vamplate to behind the head, in the
 // crystal's own ramp: two rows deep at the head end, one behind it, breaking into dither toward the fist (drawn after
 // the outline, so it has none of its own)
-function streak(L, { T, g }, n) {
-  const u = g.wu, h = T(g.armN.hand), x0 = Math.round(h[0] + VA + 1), x1 = Math.round(h[0] + TIP - HEAD - 1), y = Math.round(h[1]) - 3;
+function streak(L, { T, g }) {
+  const u = g.wu, h = T(g.armN.hand), x0 = Math.round(h[0] + (VA + 5) * Z), x1 = Math.round(h[0] + (TIP - HEAD - 1) * Z), y = Math.round(h[1]) - 4;
   if (Math.abs(u[1]) > 0.01) return;
   for (let x = x0; x <= x1; x++) {
     const k = (x1 - x) / (x1 - x0);
@@ -176,16 +198,17 @@ function streak(L, { T, g }, n) {
 
 // ---- a crack across the frozen plate: a dark line, jagged, with a glint where it turns
 function crackLine(L, pts) {
-  for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], l = len(sub(b, a)); for (let t = 0; t <= l; t += 0.5) { const q = add(a, unit(a, b), t); px(L, q[0], q[1], IC[1]); } }
-  for (let i = 1; i + 1 < pts.length; i += 2) px(L, pts[i][0] + 1, pts[i][1] - 1, SN[5]);
+  for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], l = len(sub(b, a)), d = unit(a, b); for (let t = 0; t <= l; t += 0.5) px(L, a[0] + d[0] * t, a[1] + d[1] * t, IC[1]); }
+  for (let i = 1; i + 1 < pts.length; i += 2) { px(L, pts[i][0] + 1, pts[i][1] - 1, SN[5]); px(L, pts[i][0] + 2, pts[i][1] - 1, SN[5]); }
 }
-function cracks(L, { T, g, head }) {
+function cracks(L, ctx, D) {
+  const { T, g, p } = ctx;
   crackLine(L, [T(g.at(16, 3.6)), T(g.at(13.4, 1.8)), T(g.at(11.6, 3.2)), T(g.at(9.4, 1.2)), T(g.at(7.6, 2.6))]);
   crackLine(L, [T(g.at(5.6, -3)), T(g.at(4, -1)), T(g.at(2.6, -2.4))]);
   const kn = g.legN.knee, hp = g.legN.root, an = g.legN.ankle;
   crackLine(L, [T(add(hp, [2, 4])), T(add(blend(hp, kn, 0.5), [1, 0])), T(add(blend(hp, kn, 0.75), [3, 0]))]);
   crackLine(L, [T(add(blend(kn, an, 0.3), [2, 0])), T(add(blend(kn, an, 0.6), [0, 0])), T(add(blend(kn, an, 0.8), [2, 0]))]);
-  if (head) crackLine(L, [[head.x + 11, head.y + 2], [head.x + 9, head.y + 5], [head.x + 11, head.y + 8], [head.x + 9, head.y + 11]]);
+  if (!p.helmOff) { const hm = helmAt(ctx, D); crackLine(L, [[hm.x + 13, hm.y + 8], [hm.x + 11, hm.y + 11], [hm.x + 13, hm.y + 14], [hm.x + 11, hm.y + 18]]); }
 }
 
 // ---- the ice bursting off him: shards thrown out from where they grew, falling, then lying on the floor
@@ -194,104 +217,186 @@ const CHIP = [
   ['5...', '45..', '345.', '.345', '..34'],                      // and back
   ['.65.', '6554', '.433', '..3.'],                              // a slab of the glaze
   ['tt.', 'tsr', '.sr'],                                         // a crust of rime
-  ['.y.', 'yzx', 'yxw', '.w.'],                                  // a crystal of the fin
+  ['.y.', 'yzx', 'yxw', '.w.'],                                  // a crystal of the crown
   ['655', '543', '.3.'],                                         // a flake
-  ['..55', '.554', '5443', '43..']];                             // a plate's worth
+  ['..55', '.554', '5443', '43..'],                              // a plate's worth
+  ['..6.', '.65.', '.654', '6543', '.43.', '.3..']];             // a shard off the shoulder
 const FLAT = [['..65.', '65543'], ['tts.', 'srsr'], ['.yx', 'yxw'], ['.655', '5443'], ['654']];
 const CHIPS = CHIP.map((g) => grid(g, SHPAL)), FLATS = FLAT.map((g) => grid(g, SHPAL));
 // [x, h, vx, vh, chip, flat]: where it left from, how it flies (px a frame), its shape in the air and lying
-const SHARDS = [[2, 60, -5, 5, 3, 1], [7, 57, 5, 6, 0, 0], [-5, 52, -7, 4, 4, 2], [10, 48, 8, 3, 6, 3], [-6, 42, -8, 2, 1, 3], [12, 40, 9, 1, 2, 4],
-  [-7, 30, -7, 1, 5, 0], [4, 22, 6, 2, 0, 4], [-5, 18, -6, 2, 2, 1], [9, 14, 7, 0, 5, 3], [-2, 10, -4, 1, 6, 4], [6, 34, 4, 4, 3, 2]];
+const SHARDS = [[2, 60, -5, 5, 4, 2], [7, 57, 5, 6, 0, 0], [-5, 52, -7, 4, 7, 2], [10, 48, 8, 3, 6, 3], [-6, 42, -8, 2, 1, 3], [12, 40, 9, 1, 2, 4],
+  [-7, 30, -7, 1, 5, 0], [4, 22, 6, 2, 0, 4], [-5, 18, -6, 2, 2, 1], [9, 14, 7, 0, 5, 3], [-2, 10, -4, 1, 6, 4], [6, 34, 4, 4, 3, 2], [-3, 64, -2, 7, 7, 0], [-9, 50, -9, 5, 3, 1]];
 function shards(L, T, t) {
+  const zk = scaleNow();
   for (const [x, h, vx, vh, c, fl] of SHARDS) {
-    if (t >= 3) { const q = T([x + vx * 2.4, 0]), im = FLATS[fl]; L.blit(im, Math.round(q[0]), Math.round(q[1]) - im.h); continue; }
-    const hh = Math.max(1, h + vh * t - 3.2 * t * t), q = T([x + vx * t, -hh]), im = CHIPS[c]; L.blit(im, Math.round(q[0] - im.w / 2), Math.round(q[1] - im.h / 2));
+    if (t >= 3) { const q = T([(x + vx * 2.4) * zk, 0]), im = FLATS[fl]; L.blit(im, Math.round(q[0]), Math.round(q[1]) - im.h); continue; }
+    const hh = Math.max(1, h + vh * t - 3.2 * t * t) * zk, q = T([(x + vx * t) * zk, -hh]), im = CHIPS[c]; L.blit(im, Math.round(q[0] - im.w / 2), Math.round(q[1] - im.h / 2));
   }
 }
 
-// ---- the surcoat: deep rime-blue, frozen stiff; hoarfrost along its lit edge, its skirt's hem gone to ice and hung
-// with icicles
-function icicles(L, P0, P1, list) {
-  const d = unit(P0, P1), n = perp(d);
-  for (const [s, l] of list) {
-    const q = add(add(P1, n, s), d, -0.8), x = Math.round(q[0]), y = Math.round(q[1]);
-    for (let k = 0; k < l; k++) { px(L, x, y + k, IC[k < l - 1 ? 5 : 4]); if (k < l - 2) px(L, x + 1, y + k, IC[4]); }
+// ---- an icicle hanging from q, l px long: two pixels at its root, one at its point, lit down its front
+const icicle = (L, q, l) => { const x = Math.round(q[0]), y = Math.round(q[1]); for (let k = 0; k < l; k++) { px(L, x, y + k, IC[k < l - 1 ? 6 : 5]); if (k < l * 0.55) px(L, x - 1, y + k, IC[4]); } };
+
+// ---- the mantle, painted along the chain the simulation left in the pose (frame space): heavy rime-blue wool in hard
+// folds, a collar of rime, hoarfrost climbing it from the hem in points, the hem itself white and hung with icicles
+// (bare, when the ice has burst off him: the wool alone)
+const MW0 = 12.5, MW1 = 16.5, MFOLD = [RC[0], RC[1], RC[2], RC[3], RC[4]], ICIC = [[0.14, 4], [0.38, 6], [0.62, 3], [0.85, 5]];
+function mantle(L, pts, T, z, bare) {
+  const P2 = pts.map((q) => T(q)), n = P2.length, tot = P2.reduce((s, q, i) => (i ? s + len(sub(q, P2[i - 1])) : 0), 0) || 1; let acc = 0, last = null;
+  for (let i = 0; i + 1 < n; i++) {
+    const a = P2[i], b = P2[i + 1], l = len(sub(b, a)), u = unit(a, b), nn = perp(u), fr = nn[0] <= 0 ? nn : [-nn[0], -nn[1]], a0 = acc; acc += l; last = { b, u, fr };
+    local(L, a, u, fr, l + 3, (t, s) => {
+      if (t < -0.6 || t > l + 0.6) return 0; const tt = (a0 + clamp(t, 0, l)) / tot, hw = (lerp(MW0, MW1, tt) * z) / 2; if (Math.abs(s) > hw) return 0;
+      const k = (s + hw) / (2 * hw), end = 1 - 0.035 * (0.5 - 0.5 * Math.cos(k * Math.PI * 6)); if (tt > end) return 0;
+      const kk = 0.5 + (k - 0.5) * (1.12 - tt * 0.16), fold = kk < 0.13 ? 1 : kk < 0.3 ? 2 : kk < 0.38 ? 0 : kk < 0.42 ? 4 : kk < 0.61 ? 3 : kk < 0.68 ? 1 : kk < 0.84 ? 2 : kk < 0.88 ? 4 : 3;
+      if (!bare) {
+        if (tt < 0.09) return SN[k > 0.55 ? 4 : k > 0.25 ? 3 : 2];                                          // the collar of rime
+        if (tt > end - 1.7 / tot) return SN[k > 0.4 ? 5 : 4];                                               // the hem, white
+        const frost = end - 0.07 - 0.12 * (1 - Math.abs(((k * 5 + 0.3) % 1) - 0.5) * 2);                    // hoarfrost climbing in points
+        if (tt > frost) return SN[fold === 0 ? 1 : fold === 1 ? 2 : fold === 2 ? 3 : 4];
+      } else if (tt > end - 1.3 / tot) return RC[0];
+      if (s > hw - 1.1) return RC[tt < 0.14 ? 1 : 3];
+      if (s < 1.1 - hw) return RC[0];
+      if (tt < 0.6 && Math.abs(k - (0.9 - tt * 1.05)) < 0.75 / (2 * hw)) return RC[0];                       // one fold pulled taut from the pin
+      return MFOLD[fold];
+    });
+  }
+  if (!bare && last) { const hw = (MW1 * z) / 2; for (const [k, l] of ICIC) icicle(L, [last.b[0] + last.fr[0] * (k - 0.5) * 2 * hw - last.u[0], last.b[1] + last.fr[1] * (k - 0.5) * 2 * hw - last.u[1]], Math.round(l * z)); }
+}
+// ---- rime lying along the top edge of whatever is on the layer inside a box: the palest snow in runs of four, a
+// second row under the middle of each run (clusters, never a lone pixel)
+function rimeTop(L, x0, x1, y0, y1, hi, lo) {
+  const X0 = Math.round(x0);
+  for (let x = X0; x <= Math.round(x1); x++) {
+    const k = (x - X0) % 5; if (k === 4) continue;
+    for (let y = Math.round(y0); y <= Math.round(y1); y++) if (L.a(x, y) && !L.a(x, y - 1)) { L.px(x, y, hi); if ((k === 1 || k === 2) && L.a(x, y + 1)) L.px(x, y + 1, lo); break; }
   }
 }
-function skirt(L, { T, g, p }, bare) {
-  const sw = clamp(p.tb || 0, -4, 6), a = g.at(1.9, 0.4), ln = 11, b = add(a, [1 - sw * 0.5, ln]), m = add(a, [0.6 - sw * 0.15, ln * 0.5]);
-  const P = [T(a), T(m), T(b)];
-  ribbon(L, P, [9.4, 10, 10.8], (s, u) => {
-    if (u > ln - 1.2) return bare ? RC[s < -0.2 ? 2 : 1] : s < -0.2 ? IC[5] : IC[4];
-    if (s > 0.7) return RC[0];
-    if (s < -0.72) return u > 2 ? SN[3] : RC[3];
-    if (Math.abs(s - 0.18) < 0.13 && u > 2.5) return RC[0];
-    return s < -0.3 ? RC[2] : RC[1];
-  }, { flat: true });
-  if (!bare) icicles(L, P[1], P[2], [[-3.6, 3], [-0.6, 4], [2.6, 2]]);
+// ---- the shadow the near arm and its pauldron throw on what lies under them (the breast, the shield, the lance): two
+// rows of it down and back from their under edge, each pixel two steps down its own ramp, so the arm stands off him
+const darker = (M) => { const m = new Map(); for (const Rm of [M, IC, RC, SN, CR]) Rm.forEach((c, i) => { if (i >= 2 && !m.has(c)) m.set(c, Rm[i - 2]); }); return m; };
+function castShade(F, L, DK) {
+  const w = F.w, h = F.h, d = F.img.d;
+  for (let y = 2; y < h; y++) for (let x = 0; x < w - 1; x++) {
+    const i = y * w + x; if (!(d[i] >>> 24) || L.d[i] >>> 24) continue;
+    if (L.d[i - w] >>> 24 || L.d[i - 2 * w] >>> 24 || L.d[i - w + 1] >>> 24) { const k = DK.get(d[i]); if (k !== undefined) d[i] = k; }
+  }
 }
-function backPanel(L, { T, g, p }, bare) {
-  const sw = clamp(p.tb || 0, -4, 5), a = g.at(1.2, -3.2), b = add(a, [-1.5 - sw * 0.6, 10]);
-  const P = [T(a), T(b)];
-  ribbon(L, P, [5, 6], (s, u) => (u > 9 && !bare ? IC[4] : s > 0.4 ? RC[0] : RC[1]), { flat: true });
-  if (!bare) icicles(L, P[0], P[1], [[-1.4, 3], [1.6, 2]]);
+// ---- the near shoulder: crystals grown up off the pauldron's crown, chunky and faceted, each two flat planes (the
+// one to the light in the palest ice, the other two steps down): three of unequal length fanning up and back, the
+// tallest in the middle, the foremost of violet crystal; rime along the crown between them. The frame is the armiger's
+// own pauldron's (its centre c, ax down the arm, n toward the light), in its units
+function shard(L, root, d, ln, w, tn) {
+  const n0 = perp(d), n = dot2(n0, L2) >= 0 ? n0 : [-n0[0], -n0[1]];
+  local(L, root, d, n, ln + 2, (a, b) => {
+    if (a < -1.5 || a > ln) return 0; const hw = a < ln * 0.22 ? w * (0.8 + (0.2 * Math.max(0, a)) / (ln * 0.22)) : (w * (ln - a)) / (ln * 0.78) + 0.35; if (Math.abs(b) > hw) return 0;
+    return b > 0.15 || a > ln - 1.4 ? tn[1] : tn[0];
+  });
+}
+const SH_ICE = [IC[4], IC[6]], SH_CRYS = [CR[3], CR[5]], SH_GLAZE = [SN[3], SN[5]];
+const SHARD = [[-3.5, -4.3, -1.05, 8, 1.8, 0], [-4.7, -2.2, -0.55, 12, 2, 0], [-5, 0.3, -0.14, 7.5, 1.8, 1]];   // root (aa, b), its lean, length, half width, crystal?
+function crystals(L, g, a, p, T, z, glaze) {
+  const zz = z * PS * (p.pz || 1), sh = T(a.sh), ua = unit(a.sh, a.el), ax = unit([0, 0], add(ua, [-g.u2[0] * 1.2, -g.u2[1] * 1.2])), n0 = perp(ax), n = dot2(n0, L2) >= 0 ? n0 : [-n0[0], -n0[1]];
+  const c = add(add(sh, ax, -1.4 * zz), n, -0.6 * zz);
+  rimeTop(L, c[0] - 6.5 * zz, c[0] + 6.5 * zz, c[1] - 9 * zz, c[1] - 1.5 * zz, SN[5], SN[4]);
+  for (const [aa, b, ph, ln, w, cr] of SHARD) shard(L, add(add(c, ax, aa * zz), n, b * zz), [-ax[0] * Math.cos(ph) + n[0] * Math.sin(ph), -ax[1] * Math.cos(ph) + n[1] * Math.sin(ph)], ln * zz, w * zz, glaze ? SH_GLAZE : cr ? SH_CRYS : SH_ICE);
+}
+
+// ---- the breast, over the armiger's (u up the spine 6.3 .. 18, v forward): rime crusted over the shoulders of the
+// surcoat and down its front edge, a clasp of crystal at the breastbone, a hard facet of glaze across the cloth, and
+// the plate that shows behind the surcoat's edge cut in facets like the ice it is
+function breast({ u, v, df, db, M }) {
+  if (u > 15.9) return undefined;
+  if (u > 14.4 + 0.55 * Math.sin(v * 2.4)) return SN[df < 2.2 ? 5 : v > 0.5 ? 4 : v > -3 ? 3 : 2];
+  if (df < 1.1 && u > 8.6) return SN[u > 11 ? 5 : 4];
+  const dc = Math.abs(u - 12.9) * 0.85 + Math.abs(v - 2.9); if (dc < 1.7) return CR[dc < 0.6 ? 5 : v > 2.9 ? 4 : u > 12.9 ? 3 : 2];
+  if (v < -2.4 - (u - 6.3) * 0.1) { if (db < 1) return M[1]; const fa = Math.floor((u + v * 1.5 + 30) / 2.3) + Math.floor((u - v * 1.5 + 30) / 2.9); return M[fa % 2 ? 4 : db < 2.6 ? 2 : 3]; }
+  if (Math.abs(u - 9.4 - (v + 1) * 0.75) < 0.42 && v > -1.6 && df > 2.4) return RC[4];
+  return undefined;
 }
 
 // ---- the skates' spray: snow thrown up off the floor behind the trailing foot
 function spray(L, { T, g, p }) {
-  const an = T(g.legF.ankle), x0 = Math.round(an[0]) - 3, y0 = Math.round(T([0, 0])[1]) - 1;
-  const clumps = p.spray ? [[-2, -1, 4], [-6, -3, 4], [-10, -2, 3], [-13, -4, 2]] : [[-1, -1, 4], [-4, -2, 4], [-8, -4, 3], [-11, -2, 2]];
-  for (const [dx, dy, c] of clumps) { px(L, x0 + dx, y0 + dy, SN[c]); px(L, x0 + dx - 1, y0 + dy, SN[c]); px(L, x0 + dx - 1, y0 + dy + 1, SN[c - 1]); }
+  const an = T(g.legF.ankle), x0 = Math.round(an[0]) - 4, y0 = Math.round(T([0, 0])[1]) - 2;
+  const clumps = p.spray ? [[-2, -1, 4], [-6, -3, 4], [-10, -2, 3], [-13, -4, 2], [-8, -6, 3]] : [[-1, -1, 4], [-4, -2, 4], [-8, -4, 3], [-11, -2, 2], [-6, -5, 3]];
+  for (const [dx, dy, c] of clumps) { const x = x0 + Math.round(dx * Z), y = y0 + Math.round(dy * Z); for (let k = -1; k <= 1; k++) px(L, x + k, y, SN[c + 1]); px(L, x - 1, y + 1, SN[c]); px(L, x, y + 1, SN[c]); }
+}
+// ---- the cold light spilling along the sight (x beside its core, y beyond): laid in after the outline, only where the
+// dark of the slot still shows; it swells with the pose's `eye`
+function sight(L, ctx, D) {
+  const { F, p } = ctx, e = p.eye || 0; if (p.helmOff || e > 2) return;
+  const hm = helmAt(ctx, D);
+  hm.H.g.forEach((row, r) => [...row].forEach((ch, c) => {
+    const tone = ch === 'x' ? (e === 1 ? O[4] : e === 2 ? O[1] : O[3]) : ch === 'y' ? (e === 1 ? O[3] : e === 0 ? O[1] : 0) : 0;
+    if (tone && F.img.get(hm.x + c, hm.y + r) === VOID) L.px(hm.x + c, hm.y + r, tone);
+  }));
 }
 
-const cfg = (M, helm, bare) => ({
-  shN: -1.2, shF: 1.6, pauldron: 0.86, farPauldron: 0.9, chest: 1.1, neck: 0.9, M, helm,
-  stand: { hip: [0, 31], lean: 3, curl: 1, anT: [1, 30], w: 118, afT: [9, 33], fn: [5, 0, 0], ff: [-6, 0, 0], sh: 'up' },
-  wlen: TIP,
-  springs: { tb: ['hip', 0.14, 0.3, 1.2, 0.6] },
-  weapon: lance,
-  // the surcoat over the breastplate, frozen stiff: deep rime-blue, hoarfrost on its lit front edge, the neckline in the
-  // helm's shadow; a belt of frozen hide over it, a clasp of crystal
-  torso: ({ u, v, df, db, bl }) => {
-    if (u < bl - 0.8) return 0;
-    if (u < bl + 0.9) { if (v > 1.4 && v < 3.4) return CR[u > bl ? 4 : 2]; return RC[db < 1 ? 0 : u > bl + 0.2 ? 2 : 1]; }
-    if (u > 16.3) return undefined;
-    if (u > 15.4 || db < 1) return RC[0];
-    if (df < 1) return u > 7 ? SN[3] : RC[3];
-    if (df < 2.4 && u > 9.6 && u < 15) return RC[3];
-    if (Math.abs(v + 1.4) < 0.45 && u < 14) return RC[0];
-    return RC[v > 0.6 ? 2 : 1];
-  },
-  back: (L, ctx) => { if (ctx.p.sh && ctx.p.shBack) drawShield(L, ctx.T(ctx.g.armF.hand), ctx.p); backPanel(L, ctx, bare); },
-  backSep: RC[0],
-  skirt: (L, ctx) => skirt(L, ctx, bare),
-  skirtSep: RC[0],
-  over: (L, ctx) => { if (ctx.p.sh && !ctx.p.shBack) drawShield(L, ctx.T(ctx.g.armF.hand), ctx.p); if (ctx.p.slabs) drawSlabs(L, ctx.T, ctx.p.slabs, ctx.p.slabAt); },
-  overSep: IC[0],
-  front: (L, ctx) => {
-    const { F, p } = ctx;
-    if (p.cracks) F.part((L1) => cracks(L1, ctx));
-    if (p.shards) F.part((L1) => shards(L1, ctx.T, p.shards));
-  },
-  glow: (L, ctx) => { if (ctx.p.spray !== undefined) spray(L, ctx); if (ctx.p.thrust) streak(L, ctx, ctx.p.thrust); },
+// ---- the three of him: glazed in ice as he lives, frozen solid as he dies, and the bare iron the ice bursts off. Each
+// is the armiger's design with its own metal; the cloth's chains are the same on all three, so the one simulation
+// (the living rig's) hangs the cloth on each
+const design = (mode, M) => ({
+  id: mode === 'ice' ? 'glacialknight' : 'glacialknight_' + mode, Z, M, trim: mode === 'bare' ? IRON : RIME, cloth: HCL, chest: CHEST, hf: 5, pauld: { k: 'dome', s: PS },
+  helmGrid: mode === 'bare' ? HELM_BARE : HELM, ...(mode === 'bare' ? {} : { breast, coat: { k: 'tabard', ramp: SURCOAT } }),
+  cape: { ramp: SURCOAT, len: 32, w: MW1, n: 8 },
+  tabard: { ramp: SURCOAT, len: 13, w: 9, ...(mode === 'bare' ? {} : { hem: ICEHEM }) },
+  tail: { ramp: SURCOAT, len: 14, w: 10, ...(mode === 'bare' ? {} : { hem: ICEHEM }) },
 });
-const R = plateRig(cfg(ICE, HELM, false)), RG = plateRig(cfg(GLAZE, HELM, false)), RB = plateRig(cfg(IRON, HELM_BARE, true));
-// the empty helm where it landed, on its back plate: the crown to the rear, its rim standing on end, the face turned up
-// with the sight band running down from it and the breath ridge along it; the neck open toward the front, dark inside,
-// its far lip catching the light
-const FALLEN = Array.from({ length: 10 }, (_, y) => Array.from({ length: 13 }, (_, x) => {
-  if ((x === 0 || x >= 11) && (y === 0 || y === 9)) return '.';
-  if (x === 0) return '1';
-  if (x === 1) return y === 9 ? '2' : '4';
-  if (x === 4 && y < 5) return y === 1 ? 'E' : y === 2 ? 'e' : 'k';
-  if (x <= 9) return y === 0 ? '5' : y === 1 ? '4' : y === 2 && x > 5 ? '5' : y === 3 && x > 5 ? '2' : y === 9 ? '1' : y > 6 ? '2' : '3';
-  if (x === 10) return y === 0 ? '4' : y === 9 ? '1' : '2';
-  if (x === 11) return 'k';
-  return y === 8 ? '3' : '5';
-}).join(''));
-RB.HELMS.fallen = { g: FALLEN, at: [6, FALLEN.length - 1] };
+const cfg = (mode, M) => {
+  const D = design(mode, M), DRESS = armiger(D), bare = mode === 'bare', DK = darker(M);
+  // his own touches on the armiger's skin: the mantle, the shards on the near shoulder, icicles on the skirt's hem, and
+  // the loose helm of his death
+  const skin = (F, g, p, T, ctx) => {
+    const s = DRESS.skin(F, g, { ...p, noCloak: 1 }, T, ctx), Rg = ctx.R, z = Rg.k, flat = Math.abs(p.lean || 0) > 60, low = -g.hip[1] < 19 * z;
+    return { ...s,
+      back: () => {
+        if (bare) return;   // (the cloth was frozen stiff: it goes with the ice, and the plate under it stands bare)
+        s.back(); if (flat || !(p.sim && p.sim.cape)) return;
+        const A = CHAINS.cape.anchor(g, Rg); F.part((L) => mantle(L, p.sim.cape.map((o) => [A[0] + o[0], A[1] + o[1]]), T, z, bare), { sep: RC[0] });
+      },
+      // (the belt is frozen hide, not leather)
+      chest: (L) => { s.chest(L); for (let i = 0; i < L.d.length; i++) { const k = HIDE.get(L.d[i]); if (k !== undefined) L.d[i] = k; } },
+      arm: (L, a, far) => { s.arm(L, a, far); if (!a || far) return; if (!bare) crystals(L, g, a, p, T, z, mode === 'glaze'); castShade(F, L, DK); },
+      // rime on the knee and along the instep
+      leg: (L, lg, far) => {
+        s.leg(L, lg, far); if (bare) return; const kn = T(lg.knee), an = T(lg.ankle), hi = SN[far ? 3 : 5], lo = SN[far ? 2 : 4];
+        rimeTop(L, kn[0] - z, kn[0] + 5 * z, kn[1] - 5 * z, kn[1] + z, hi, lo); rimeTop(L, an[0] + 2 * z, an[0] + 9 * z, an[1] - 3 * z, an[1] + 2 * z, hi, lo);
+      },
+      skirt: () => {
+        if (bare) return;
+        s.skirt(); if (flat || low || !(p.sim && p.sim.tabard)) return;
+        const A = CHAINS.tabard.anchor(g, Rg), pts = p.sim.tabard.map((o) => T([A[0] + o[0], A[1] + o[1]])), e = pts[pts.length - 1], u = unit(pts[pts.length - 2], e), n0 = perp(u), fr = n0[0] >= 0 ? n0 : [-n0[0], -n0[1]], hw = (9 * z) / 2;
+        F.part((L) => { for (const [k, l] of [[-0.62, 3], [-0.05, 4], [0.6, 2]]) icicle(L, [e[0] + fr[0] * k * hw - u[0], e[1] + fr[1] * k * hw - u[1]], Math.round(l * z)); }, { sep: IC[1] });
+      },
+      loose: (L, q, key) => { const im = key === 'fallen' ? LOOSE.fallen : LOOSE.air; L.blit(im, Math.round(q[0] - im.w / 2), Math.round(q[1] - im.h + 1)); },
+    };
+  };
+  return {
+    shN: -1.2, shF: 1.6, neck: 0.9, M, helm: { ...D.helmGrid, pal: HPAL },
+    stand: { hip: [0, 31], lean: 3, curl: 1, anT: [1, 30], w: 118, afT: [9, 33], fn: [5, 0, 0], ff: [-6, 0, 0], sh: 'up' },
+    wlen: TIP,
+    weapon: lance,
+    // the shield, held as it always was: behind him when he turns it back, else before the breast
+    back: (L, ctx) => { if (ctx.p.sh && ctx.p.shBack) drawShield(L, ctx.T(ctx.g.armF.hand), ctx.p); },
+    backSep: IC[0],
+    over: (L, ctx) => { if (ctx.p.sh && !ctx.p.shBack) drawShield(L, ctx.T(ctx.g.armF.hand), ctx.p); if (ctx.p.slabs) drawSlabs(L, ctx.T, ctx.p.slabs, ctx.p.slabAt); },
+    overSep: IC[0],
+    front: (L, ctx) => {
+      const { F, p } = ctx;
+      if (p.cracks) F.part((L1) => cracks(L1, ctx, D));
+      if (p.shards) F.part((L1) => shards(L1, ctx.T, p.shards));
+    },
+    glow: (L, ctx) => { if (ctx.p.spray !== undefined) spray(L, ctx); if (ctx.p.thrust) streak(L, ctx); if (!bare) sight(L, ctx, D); },
+    ...DRESS, skin,
+    M: [M[0], M[0], ...M.slice(2)],   // (the lines that part his plates from one another: the ramp's darkest)
+  };
+};
+const R = plateRig(cfg('ice', ICE)), RG = plateRig(cfg('glaze', GLAZE)), RB = plateRig(cfg('bare', IRON));
 const RIGS = { ice: R, glaze: RG, bare: RB };
 const { P, stepFoot } = R;
+// the clips' numbers the game reads, in the elements' form (`meta`): the blow's box, the pace of the walk and the
+// points things leave from were set for the man he was, and grow with him as the garrison's do (growClips, _plate.mjs)
+const grown = (A) => { for (const an of Object.values(A)) { const m = an.meta; if (!m) continue; an.meta = { ...m, ...(m.box ? { box: m.box.map((v) => Math.round(v * Z)) } : {}), ...(m.at ? { at: m.at.map((q) => q.map((v) => Math.round(v * Z))) } : {}), ...(m.speed ? { speed: +(m.speed * Z).toFixed(3) } : {}) }; } return A; };
 
 // a rigid figure turned forward about a point on the floor (a statue going over): the hip, the feet and every angle
 // carried round together
@@ -359,7 +464,7 @@ function anims() {
     f(5, froze), f(7, burst), f(6, going), f(30, down),
     ...[0.3, 0.55, 0.8].map((d) => f(5, down, { o: { dissolve: d } })),
   ] };
-  return { idle, move, attack, charge, brace, hurt, death, ...plateLeap(R.cfg.stand, P, f, { k: 0.5 }) };
+  return grown({ idle, move, attack, charge, brace, hurt, death, ...plateLeap(R.cfg.stand, P, f, { k: 0.5 }) });
 }
 // his plate is painted a step short of white so the whitest ice is left to his rime and his lance's glint: the
 // finishing pass (tools/art/foes/_polish.mjs) must not spread his lightest tone back up a step
