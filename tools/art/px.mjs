@@ -2,6 +2,9 @@
 import zlib from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
+// zlib.crc32 came in Node 22.2; on an older Node the PNG chunks are summed here (IEEE CRC-32, the same numbers)
+const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
+const crc32 = typeof zlib.crc32 === 'function' ? zlib.crc32 : (b) => { let c = ~0; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
 
 // colours are 0xAABBGGRR uint32 (little-endian RGBA bytes). C('#rrggbb') or C('#rrggbbaa').
 export const C = (hex) => {
@@ -103,11 +106,25 @@ export class Img {
   png() {
     const raw = Buffer.alloc((this.w * 4 + 1) * this.h), bytes = Buffer.from(this.d.buffer, this.d.byteOffset, this.d.byteLength);
     for (let y = 0; y < this.h; y++) bytes.copy(raw, y * (this.w * 4 + 1) + 1, y * this.w * 4, (y + 1) * this.w * 4);
-    const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(td) >>> 0); return Buffer.concat([len, td, crc]); };
+    const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td) >>> 0); return Buffer.concat([len, td, crc]); };
     const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(this.w, 0); ihdr.writeUInt32BE(this.h, 4); ihdr[8] = 8; ihdr[9] = 6;
     return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
   }
   save(file, scale = 1) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, (scale > 1 ? this.scale(scale) : this).png()); return this; }
+  // the same picture as an indexed PNG (a palette of at most 256 colours, their alpha in tRNS): pixel for pixel what png()
+  // writes, a good deal smaller for a sheet of a few ramps. Clear pixels all take index 0. Throws past 256 colours.
+  pngIndexed() {
+    const idx = new Map([[0, 0]]), cols = [0];
+    for (const v of this.d) { const k = v >>> 24 ? v >>> 0 : 0; if (!idx.has(k)) { if (cols.length === 256) throw new Error('pngIndexed: more than 256 colours'); idx.set(k, cols.length); cols.push(k); } }
+    const order = cols.map((k, i) => i).sort((a, b) => (cols[a] >>> 24 === 255) - (cols[b] >>> 24 === 255) || a - b), at = new Map(order.map((i, j) => [cols[i], j]));   // the clear and see-through first: tRNS runs only as far as they do
+    const plte = Buffer.alloc(cols.length * 3), trns = []; order.forEach((i, j) => { const v = cols[i]; plte[j * 3] = v & 255; plte[j * 3 + 1] = (v >>> 8) & 255; plte[j * 3 + 2] = (v >>> 16) & 255; if (v >>> 24 !== 255) trns.push(v >>> 24); });
+    const raw = Buffer.alloc((this.w + 1) * this.h);
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const v = this.d[y * this.w + x]; raw[y * (this.w + 1) + 1 + x] = at.get(v >>> 24 ? v >>> 0 : 0); }
+    const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const td = Buffer.concat([Buffer.from(type), data]); const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td) >>> 0); return Buffer.concat([len, td, crc]); };
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(this.w, 0); ihdr.writeUInt32BE(this.h, 4); ihdr[8] = 8; ihdr[9] = 3;
+    return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('PLTE', plte), ...(trns.length ? [chunk('tRNS', Buffer.from(trns))] : []), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+  }
+  saveIndexed(file) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, this.pngIndexed()); return this; }
 }
 
 // text-grid sprite: rows of characters, pal maps char -> colour. '.' and ' ' are empty.

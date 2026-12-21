@@ -16,12 +16,15 @@ const DOT = hasGlyph('·') ? ' · ' : '  -  ', SKY1 = '#080818';
 const clock = (t) => { const m = Math.floor(t / 3600); return m >= 60 ? Math.floor(m / 60) + 'H ' + String(m % 60).padStart(2, '0') + 'M' : m + 'M'; };
 
 // The pictures: drawn once each has come (the first frames may be bare night).
-const PIC = {};
+export const PIC = {};
 const FOGS = ['fog_far', 'fog_mid', 'fog_near', 'fog_wisp', 'bank_l', 'bank_r', 'bank_low'];   // each has a `_lit` twin: the same fog in moon teal
 for (const n of ['logo', 'logo_lit', 'logo_s', 'logo_s_lit', 'glow', 'fog_mask', ...FOGS, ...FOGS.map((f) => f + '_lit'), 'glint0', 'glint1', 'glint2']) { const im = new Image(); im.onload = () => { PIC[n] = im; }; im.src = 'assets/title/' + n + '.png'; }
 // where the gold catches the light (fractions of the logo's box): the bell's shoulder, letter heads, the middle stone
 const GLINTS = [[0.497, 0.2], [0.075, 0.42], [0.335, 0.5], [0.655, 0.47], [0.93, 0.36], [0.5, 0.905], [0.2, 0.62], [0.8, 0.6]];
 const DIAMOND = ['..5..', '.545.', '54p45', '.424.', '..2..'], DP = { 5: GOLD[5], 4: GOLD[4], 2: GOLD[2], p: PURPLE };
+// the mark of a journey brought to its end (src/ending.js): a small gold crown after its name
+const CROWN = ['5...5...5', '4..454..4', '44.444.44', '444444444', '3p33p33p3', '222222222'], CP = { 5: GOLD[5], 4: GOLD[4], 3: GOLD[3], 2: GOLD[2], p: PURPLE };
+const crown = (ctx, x, y) => { for (const [ox, oy, ink] of [[1, 1, true], [0, 0, false]]) CROWN.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (CP[r[i]]) { ctx.fillStyle = ink ? INK : CP[r[i]]; ctx.fillRect(x + i + ox, y + j + oy, 1, 1); } }); };
 const gem = (ctx, x, y) => DIAMOND.forEach((r, j) => { for (let i = 0; i < 5; i++) if (DP[r[i]]) { ctx.fillStyle = DP[r[i]]; ctx.fillRect(x + i, y + j, 1, 1); } });
 
 // Three journeys, each in its own slot. An empty slot asks for a name: typed on a keyboard, or picked letter by letter
@@ -158,7 +161,7 @@ export function makeTitle(onStart) {
       const slotRow = (i, y, on, hot) => {
         const sv = T.saves[i]; plate(px, y, pw, 28, on);
         title(ctx, String(i + 1), px + 9, y + 9, on ? GOLD[4] : DIM);
-        if (sv) { title(ctx, sv.name || 'STRAKER', px + 24, y + 3, on ? GOLD[4] : DIM); const info = 'LEVEL ' + sv.lvl + DOT + where(sv) + DOT + clock(sv.time); text(ctx, textW(info) < pw - 32 ? info : 'LEVEL ' + sv.lvl + DOT + clock(sv.time), px + 24, y + 18, on ? DIM : FAINT); }
+        if (sv) { title(ctx, sv.name || 'STRAKER', px + 24, y + 3, on ? GOLD[4] : DIM); if (sv.cleared) crown(ctx, px + 24 + titleW(sv.name || 'STRAKER') + 6, y + 4); const info = 'LEVEL ' + sv.lvl + DOT + where(sv) + DOT + clock(sv.time); text(ctx, textW(info) < pw - 32 ? info : 'LEVEL ' + sv.lvl + DOT + clock(sv.time), px + 24, y + 18, on ? DIM : FAINT); }
         else { title(ctx, 'New Journey', px + 24, y + 3, on ? GOLD[4] : DIM); text(ctx, 'AN EMPTY PAGE', px + 24, y + 18, on ? DIM : FAINT); }
         if (on) { gem(ctx, px - 10 - bob, y + 11); gem(ctx, px + pw + 5 + bob, y + 11); }
         if (hot) T.hot.push({ x: px, y, w: pw, h: 28, fn: () => { T.sel = i; choose(i); } });

@@ -95,7 +95,7 @@ for (const [kind,st] of Object.entries(KINDS)) {
   reset();
   const e=makeFoe(kind,410,384,0,{alive:1},{placed:true});
   const family=FAMILIES[st.family], hit=family.hit;
-  e.counterArt=false; if (e.box?.[2] === 0) e.box=null;
+  e.counterArt=false; e.untargetable=false; if (e.box?.[2] === 0) e.box=null;
   try {
     family.hit=undefined;
     const atk = {dmg:9999,cls:'test',hits:new Set()};
