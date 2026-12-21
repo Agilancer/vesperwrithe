@@ -17,13 +17,25 @@ export function furnitureFire(theme, f, frame) {
 }
 
 // [centre, bed, width, flame height, spark travel] from the source image origin.
+// A piece whose fire burns here has none painted (its logs, coals or irons are, and anything that stands in front of the
+// flames is a piece of its own laid after it, as the great hearth's irons are); a mouth that only glows gets a low fire.
 export const propFires = {
   'bgobj/reading_hearth': [78, 160, 44, 36, 63],
   'large/lg_forge_bay': [186, 90, 40, 30, 50],
+  'large/great_hearth': [65, 185, 66, 24, 36],        // keep: behind its andirons, spit and pot (large/great_hearth_irons)
+  'bgobj/hooded_hearth': [76, 218, 48, 22, 30],       // keep: on the logs
+  'large/forge_hearth': [86, 143, 52, 28, 42],        // armoury: on the coals in the arched mouth
+  'bgobj/tnb_lime_kiln': [118, 224, 24, 12, 22],      // tanners: the draw-hole, burning low
+  'large/lg_smelter_furnace': [101, 133, 28, 16, 30], // cinder: in the firebrick mouth
 };
 export const bandFires = {
   study_wall: [[77, 176, 42, 25, 54]],
   smokehouse: [[110, 206, 40, 24, 35], [372, 206, 25, 19, 34]],
+  chimney_breasts: [[80, 225, 36, 24, 32], [250, 225, 36, 24, 32], [420, 225, 36, 24, 32]],   // keep: on the logs
+  oven_arches: [[63, 193, 24, 12, 20], [408, 190, 10, 10, 14]],                               // keep: the bread ovens
+  forge_row: [[63, 145, 40, 20, 30], [319, 145, 40, 20, 30], [447, 167, 16, 14, 22]],         // armoury
+  furnace_row: [[67, 198, 16, 9, 14], [201, 210, 16, 9, 14], [333, 192, 16, 9, 14], [451, 202, 16, 9, 14]],   // lab: banked
+  brand_hearths: [[65, 124, 22, 10, 20], [235, 124, 22, 10, 20], [405, 124, 22, 10, 20]],      // oubliette: on the coals under the irons
 };
 
 const sin = Math.sin;

@@ -122,7 +122,7 @@ const ROOM = {
       .prop('extras/ex_lime_seep', 3, 12).prop('extras/ex_lime_seep', 36, 30).prop('extras/ex_salt_bloom', 8, 58).prop('extras/ex_pilgrim_marks', 34, 20).prop('extras/ex_root_crack', 37, 44, { flip: true }).hang('extras/ex_lucernarium_mouth', 20.5, 2);
     lamps(K, 27, 12); lamps(K, 48, 3, 35); lamps(K, 73, 3, 36); arms(K, 23, 32); arms(K, 61, 35);
     K.candles(48, 14); K.candles(73, 28);
-    K.foe('boneserpent', 14, 40).foe('boneserpent', 24, 56).foe('duskbat', 10, 29).foe('duskbat', 8, 50).foe('duskbat', 14, 29).foe('chatterskull', 6, 48).foe('chatterskull', 17, 27).foe('chatterskull', 34, 48).foe('chatterskull', 10, 48); r.debut = 'boneserpent'; r.calm = [[1, 60, 38, 73]];   // nothing on the foot of the shaft: both its ways in are there   // bats under the floors, skulls on them: what he knows, kept off the doors
+    K.foe('boneserpent', 14, 40).foe('boneserpent', 24, 56).foe('duskbat', 10, 29).foe('duskbat', 8, 50).foe('duskbat', 14, 29).foe('chatterskull', 6, 48).foe('chatterskull', 17, 27).foe('chatterskull', 34, 36).foe('chatterskull', 10, 48); r.debut = 'boneserpent'; r.calm = [[1, 60, 38, 73]];   // nothing on the foot of the shaft: both its ways in are there   // bats under the floors, skulls on them: what he knows, kept off the doors
   },
   // CORRIDOR, DEVELOP. The Long Gallery of Loculi: four bays of tombs in two tiers, the lord's way west. The fossors
   // lowered its floor to cut a second tier, and left the old floor standing as a bench at either end: he comes in on the

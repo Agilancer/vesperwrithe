@@ -267,7 +267,7 @@ const ROOM = {
     K.plat(110, 116, 33, 'gilt_cornice');   // the cornice over the throne door
     for (const x of [70, 86, 102]) r.rings.push({ x: x * TILE + 8, y: 34 * TILE });   // the chandeliers' hoops
     K.wall('hall_ashlar', 0, 0, 119, 49, 0.7).band('screens_wall', 1, 26, 47, { dim: 0.42 }).band('minstrel_front', 1, 26, 22, { dim: 0.44 }).band('hall_arcade', 27, 118, 47, { dim: 0.42 }).band('clerestory_night', 27, 118, 22, { dim: 0.48 });
-    K.prop('bgobj/cloth_of_estate', 98, 45, { dim: 0.2 }).prop('bgobj/high_table', 98, 45, { dim: 0.12 }).prop('large/great_hearth', 70, 48).prop('bgobj/feast_table', 58, 48, { dim: 0.15 }).prop('bgobj/screens_gallery', 13, 48, { dim: 0.3 })
+    K.prop('bgobj/cloth_of_estate', 98, 45, { dim: 0.2 }).prop('bgobj/high_table', 98, 45, { dim: 0.12 }).prop('large/great_hearth', 70, 48).prop('large/great_hearth_irons', 70, 48).prop('bgobj/feast_table', 58, 48, { dim: 0.15 }).prop('bgobj/screens_gallery', 13, 48, { dim: 0.3 })
       .prop('bgobj/hound_pair', 80, 48, { dim: 0.25 }).prop('large/lg_lords_harness', 112, 48).prop('extras/ex_runner_end', 86, 48).prop('viol_stand', 8, 23).prop('lute_hook', 20, 16);
     for (const x of [70, 86, 102]) K.hang('bgobj/ring_chandelier', x, 23);
     K.candles(48, 34, 52, 78, 92, 104); K.candles(23, 10, 22); K.candles(33, 113);

@@ -49,7 +49,7 @@ export function hoodedHearth() { return mk(250, (T, cx) => { const FL = 246, ox 
   T.rect(cx - 42, oy, 84, 44, at(Dp, 0)); bricks(T, cx - 42, oy + 8, cx + 42, FL - 8, Ir, 1, { bw: 12, bh: 5, seed: 3 }); for (let y = oy; y < oy + 8; y++) for (let x = cx - 42; x < cx + 42; x++) T.px(x, y, at(Dp, 0));
   for (let y = oy + 6; y < FL - 8; y++) for (let x = cx - 42; x < cx + 42; x++) { const d = Math.hypot((x - cx) / 38, (y - (FL - 8)) / 38); if (d < 0.6) T.px(x, y, at(Fl, 1.2 + (0.6 - d) * 3.6)); }
   for (const [lx, ly, lw] of [[-26, 10, 52], [-20, 17, 40], [-16, 23, 32]]) { for (let j = 0; j < 6; j++) for (let i = 0; i < lw; i++) { const u = j / 5; T.px(cx + lx + i, FL - 8 - ly + j, at(Wd, 2 + (u < 0.3 ? 2 : u > 0.7 ? -1 : 1))); } T.ellipse(cx + lx, FL - 8 - ly + 3, 2, 3, at(Wd, 1)); }
-  flame(T, cx - 14, FL - 28, 30, 7); flame(T, cx + 12, FL - 28, 26, 6); flame(T, cx, FL - 28, 36, 8);
+  // (its fire burns live on the logs: src/hearths.js propFires)
   for (const s of [-1, 1]) { T.rect(cx + s * 32 - 1, FL - 28, 3, 20, at(Ir, 3)); disc(T, cx + s * 32, FL - 30, 3, Ir, 3.6); T.rect(cx + s * 32 - 2, FL - 12, 5, 4, at(Ir, 3)); T.rect(cx + s * 20, FL - 22, s * -14 + (s > 0 ? 0 : 0) + 0, 0, 0); for (let i = 0; i < 10; i++) T.px(cx + s * (32 - i), FL - 20, at(Ir, 3)); }
   // jambs, lintel, frieze, mantel
   for (const s of [-1, 1]) for (let y = oy - 8; y < FL - 8; y++) for (let x = 0; x < 16; x++) { const xx = s < 0 ? cx - 58 + x : cx + 42 + x; T.px(xx, y, at(Hl, 3 + (x > 12 ? 1 : x < 3 ? -1 : 0) - ((y - oy) % 8 === 7 ? 2 : 0))); }

@@ -22,7 +22,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   its background (wall regions, bands, the layers behind, fog, skin, plate). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
   into `src/roomedits.js`, which is laid over each room after its code builds it. Never edit that file by hand, and
   remember an edited room's lists, grid and look come from there, not from its area file. `node tools/check_rooms.mjs`
-  opens every room in the game and the editor and must report every room clean.
+  opens every room in the game and the editor and must report every room clean (it also holds every foe a room's design
+  stands out of a doorway's safe pocket: 150 px along the floor from a door in an end wall).
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`
@@ -139,6 +140,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   instead; never shade devices, rims or outlines. No frame may equal the one before it or hang as painted twice running:
   `node tools/check_flags.mjs` (and the bake) must pass, and the game warns in the console for a strip that breaks it. Film them with `node tools/flag_sheets.mjs <out dir> all` (or room ids;
   `pieces` for every library piece): each flag's frames at x3 and x1, its play, and its shifts frame by frame.
+- **Fire and air**: a hearth, furnace, kiln or forge mouth burns live (`propFires` and `bandFires` in `src/hearths.js`,
+  from the picture's origin): its painter paints the logs, coals and irons but no flames, and anything that stands in
+  front of the fire is a piece of its own laid after it (the keep's `great_hearth_irons`). What hangs in an area's air
+  (embers, dust, rime, spores, violet cinders) is `src/drift.js`: specks of three to five pixels, 28 rectangles a frame at
+  most, none when the system asks for less motion. A room's foes hold still and harmless for 18 ticks as he comes in
+  (`G.graceT`).
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`; kinds in its header): ambush, vigil, snuff, hunt, kindle, toll, ward, nests,
