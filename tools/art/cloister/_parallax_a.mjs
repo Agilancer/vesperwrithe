@@ -48,7 +48,7 @@ export function twinBays() { const H = 232, T = new Tx(H), PY = 206;
     const S = new Tx(H); marble(S, cx - 56, 20, cx + 57, PY, 2, { seed: 20 + k }); paste(T, S, rel, cx - 56, 20, cx + 57, PY);
     for (let x = cx - 51; x < cx + 52; x++) if (rel(x, 148)) { T.px(x, 148, at(Mb, 4.6)); T.px(x, 149, at(Mb, 2.4)); }
     // garden through the two lights
-    garden(G, cx - 48, 100, cx + 49, PY, { hz: 176, seed: 4 + k, v: [3, 1, 2, 0][k], pose: k === 2 ? 'robed' : undefined });
+    garden(G, cx - 48, 100, cx + 49, PY, { hz: 176, seed: 4 + k, v: [4, 1, 2, 0][k], pose: k === 2 ? 'robed' : undefined });
     for (const s of [-1, 1]) { const lx = cx + s * 23, lp = lancet(lx, 150, 18); paste(T, G, lp, lx - 19, 100, lx + 19, PY); ring(T, 'lancet', lx, 150, 18, 4, PY, Mb, 4, { seed: 7 + k }); }
     // the oculus: a foil of open sky inside a foil of stone
     const n = [3, 4, 6, 0][k], oy = 70;
