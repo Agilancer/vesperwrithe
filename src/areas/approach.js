@@ -87,7 +87,8 @@ const ROOM = {
     K.prop('bgobj/apb_retaining_arches', 30, 23, { dim: 0.45 }).prop('bgobj/apb_hoist_crane', 49, 20, { dim: 0.4 }).prop('large/lg_milestone_shrine', 35, 23, { dim: 0.3 }).prop('large/lg_brazier_halberds', 16, 23, { dim: 0.3 })
       .prop('sf_guard_stones', 28, 19).prop('sf_shield_stake', 25, 19).prop('sf_quivers', 30.5, 19).prop('sf_banner_pole', 21, 23).prop('sf_banner_pole', 64, 23).prop('sf_lamp_pillar', 52, 23).prop('sf_chain_weight', 44, 20)
       .prop('sf_basalt_stumps', 74, 20).prop('sf_thorn_bush', 92, 23).prop('sf_scree_heap', 99, 23).prop('sf_cairn', 108.5, 23).prop('sf_warning_post', 102, 23)
-      .prop('sw_horn_shield', 110, 10).prop('sw_guard_lantern', 113, 12).prop('extras/ex_kerb_bollard', 66, 23).prop('extras/ex_cart_ruts', 44, 23).prop('extras/ex_cart_ruts', 100, 23).prop('extras/ex_flamehorn_mark', 107, 10).prop('extras/ex_lichen_streaks', 3, 8);
+      .prop('sw_horn_shield', 110, 10).prop('sw_guard_lantern', 113, 12).prop('extras/ex_kerb_bollard', 66, 23).prop('extras/ex_cart_ruts', 44, 23).prop('extras/ex_cart_ruts', 100, 23).prop('extras/ex_flamehorn_mark', 107, 10).prop('extras/ex_lichen_streaks', 3, 8)
+      .prop('sw_banner_rod', 89, 9).prop('sw_guard_lantern', 97, 16).prop('sw_gate_notice', 93, 18.5);   // the face behind the postern stair
     K.ent('save', 8, 23, { id: r.id }).ent('brazier', 13, 23)
       .ent('sign', 14, 23, { text: 'THE CASTLE APPROACH. THE ROAD GOES DOWN THROUGH THE OLD QUARRY AND CLIMBS THE CRAG TO THE CASTLE GATE.' })
       .ent('sign', 54, 23, { text: 'THE CASTLE ROAD GOES DOWN THROUGH THIS TRAP. THE QUARRY CAGE IS RUN UP: TAKE THE BENCHES.' })
@@ -154,7 +155,7 @@ const ROOM = {
     night(K, 'par_sil_velscour', 'par_sil_banner_poles');
     K.wall('ap_rusticated_gatestone', 0, 0, 40, 10, 0.45).wall('ap_basalt_columns', 0, 11, 138, 49, 0.55)
       .band('par_switchback_tiers', 1, 56, 48, { dim: 0.45 }).band('par_relieving_arches', 57, 104, 48, { dim: 0.45 }).band('par_basalt_crag', 8, 56, 37, { dim: 0.45 })
-      .wall('ap_basalt_columns', 0, 14, 104, 22, 0.55, 1).wall('ap_basalt_columns', 57, 26, 104, 34, 0.55, 1).wall('ap_basalt_columns', 0, 26, 7, 36, 0.55, 1);   // the strips' painted sky goes under the face
+      .wall('ap_basalt_columns', 0, 14, 138, 22, 0.55, 1).wall('ap_basalt_columns', 57, 26, 138, 36, 0.55, 1).wall('ap_basalt_columns', 0, 26, 7, 36, 0.55, 1);   // the strips' painted sky goes under the face
     K.prop('bgobj/apb_crossbow_tower', 150, 24.2, { dim: 0.35 }).prop('bgobj/apb_bell_shrine', 58, 11, { dim: 0.3 })
       .prop('large/lg_broken_cart', 30, 48, { dim: 0.35 }).prop('large/lg_brazier_halberds', 73, 48, { dim: 0.35 }).prop('large/lg_milestone_shrine', 36, 23, { dim: 0.35 })
       .prop('sf_milestone', 18, 48).prop('sf_lamp_pillar', 44, 48).prop('sf_scree_heap', 61, 48).prop('extras/ex_cart_ruts', 22, 48).prop('extras/ex_cart_ruts', 50, 48).prop('extras/ex_lichen_streaks', 84, 40)
@@ -190,8 +191,8 @@ const ROOM = {
     back(K, 'ap_rusticated_gatestone', 'par_outer_barbican', 0.6, 40, 50, 48);
     // the arming floor's rack stands clear of the flight (nothing under the stair but what is kept there: a cask, the
     // quivers); the well over it is the tower's own stone, hung with the Gate's standard, a shield and the hoist's hook
-    K.prop('large/lg_pavise_rack', 31, 48, { dim: 0.3 }).prop('sw_crossbow_pegs', 20, 17).prop('sw_banner_rod', 31, 12).prop('sf_bolt_chest', 9, 48).prop('sf_quivers', 22, 48).prop('sf_water_cask', 18.5, 48).prop('sw_hoist_ring', 10, 30).prop('sw_guard_lantern', 6, 36)
-      .hang('sc_storm_lantern', 10, 2).hang('sc_ramhorn_hook', 5.5, 2).hang('sc_gate_standard', 24, 2).prop('sw_horn_shield', 14, 12).prop('extras/ex_wall_brazier', 3, 26).prop('extras/ex_paint_flaking', 24, 32).prop('extras/ex_spike_rust', 33, 30);
+    K.prop('large/lg_pavise_rack', 31, 48, { dim: 0.3 }).prop('sw_crossbow_pegs', 31, 40).prop('sw_banner_rod', 31, 12).prop('sf_bolt_chest', 9, 48).prop('sf_quivers', 22, 48).prop('sf_water_cask', 18.5, 48).prop('sw_hoist_ring', 10, 30).prop('sw_guard_lantern', 6, 36)
+      .hang('sc_storm_lantern', 10, 2).hang('sc_ramhorn_hook', 5.5, 2).hang('sc_gate_standard', 24, 2).prop('sw_horn_shield', 33, 18).prop('extras/ex_wall_brazier', 3, 26).prop('extras/ex_paint_flaking', 24, 32).prop('extras/ex_spike_rust', 33, 30);
     K.candles(48, 22, 32);
     K.foe('redshield', 28, 48).foe('redbow', 22, 36);
     r.calm = [[1, 38, 15, 48], [28, 15, 38, 34]];   // he comes up through the floor here, and in at the gallery's door
@@ -204,13 +205,13 @@ const ROOM = {
     yard(r, K, 'ap_trestle_deck', 'ap_cyclopean_polygons', 'ap_ceil_gallery_planks'); K.air(1, 0, 118, 22).solid(80, 0, 118, 1);   // the hoarding's roof
     zig(r, K, 87, 23, 1, [7, 7, 7]); K.plat(94, 95, 2, LIP);
     night(K, 'par_sil_velscour', 'par_sil_phobos_lights');
-    K.wall('ap_pavise_wall', 80, 0, 119, 24, 0.5).wall('ap_spiked_parapet', 0, 15, 79, 24, 0.55);
+    K.wall('ap_pavise_wall', 80, 0, 119, 24, 0.5).wall('ap_spiked_parapet', 0, 16, 79, 24, 0.55);
     // three stretches, each its own: the engine and its bolts by the tower's door; the bare middle of the walk (where
     // the magus is learned) under one banner; the guard's fire, helms and pavises before the hoarding
     K.prop('large/lg_windlass_crossbow', 22, 23, { dim: 0.35 }).prop('large/lg_brazier_halberds', 70, 23, { dim: 0.35 }).prop('large/lg_pavise_rack', 58, 23, { dim: 0.35 })
       .prop('sf_bolt_chest', 12, 23).prop('sf_quivers', 28, 23).prop('sf_bolt_heap', 36, 23).prop('sf_banner_pole', 6, 23).prop('sf_banner_pole', 44, 23).prop('sf_helm_tree', 76, 23).prop('sf_drum_stool', 106, 23)
       .prop('sw_crossbow_pegs', 100, 16).prop('sw_signal_horn', 112, 15).hang('sc_storm_lantern', 104, 2).hang('sc_storm_lantern', 116, 2)
-      .prop('extras/ex_spiked_coping', 12, 15.4).prop('extras/ex_spiked_coping', 36, 15.4).prop('extras/ex_spiked_coping', 40, 15.4).prop('extras/ex_spiked_coping', 66, 15.4).prop('extras/ex_gallery_post', 80, 23).prop('sx_fallen_bolts', 40, 23);
+      .prop('extras/ex_gallery_post', 80, 23).prop('sx_fallen_bolts', 40, 23);
     K.ent('sign', 8, 23, { text: 'THE CROSSBOW GALLERY. THE CAPTAIN\'S BOLTS ARE LOOSED FROM HERE.' }).ent('chest', 114, 23, { item: 'gold', id: r.id });
     K.foe('redshield', 28, 23).foe('stormmagus', 60, 23).foe('redspear', 104, 23);
     r.debut = 'stormmagus';   // shown alone, with the wall walk to learn him on
@@ -231,7 +232,8 @@ const ROOM = {
     K.wall('ap_basalt_columns', 0, 0, 30, 74, 0.55).wall('ap_frost_talus', 31, 37, 57, 74, 0.5);   // the talus banked up under the rock bridge
     K.prop('bgobj/apb_pinnacle_watch', 68, 26, { dim: 0.2 }).prop('bgobj/apb_banner_pylon', 43, 73, { dim: 0.45 }).prop('large/lg_pavise_rack', 31, 73, { dim: 0.35 })
       .prop('sf_basalt_stumps', 18, 73).prop('sf_frost_boulder', 56, 73).prop('sf_thorn_bush', 8, 73).prop('sf_cairn', 4, 48).prop('sf_warning_post', 10, 23).prop('sf_thorn_bush', 74, 26)
-      .prop('sw_thorn_curtain', 30, 60).hang('sc_thorn_roots', 36, 37).prop('extras/ex_basalt_prism', 24.5, 73).prop('extras/ex_frost_rime', 57, 40).prop('extras/ex_storm_lantern_crook', 6.5, 23);
+      .prop('sw_thorn_curtain', 30, 60).hang('sc_thorn_roots', 36, 37).prop('extras/ex_basalt_prism', 24.5, 73).prop('extras/ex_frost_rime', 57, 40).prop('extras/ex_storm_lantern_crook', 6.5, 23)
+      .prop('sw_guard_lantern', 5, 43).prop('sw_guard_lantern', 6, 66).prop('sw_banner_rod', 8, 31).prop('sw_thorn_curtain', 22, 14).prop('extras/ex_lichen_streaks', 20, 41).prop('extras/ex_frost_rime', 4, 56).prop('extras/ex_lichen_streaks', 9, 12);   // the stair's face: a lantern at each door's shelf, the lodge's banner, thorn and lichen where the wind has it
     K.ent('chest', 70, 26, { item: 'arms', id: r.id + ':watch', far: true }).ent('chest', 29.5, 60, { item: 'gold', id: r.id });
     // the post by the trap on the floor's middle (its pavises), the landing and the bridge held, a magus on the last
     // flight: the doors' shelves and the flights that turn at them kept clear
@@ -266,10 +268,10 @@ const ROOM = {
   // are dead), its drum towers beyond; the road on the far side open to the night. One guard of the road.
   approach_2(r, K) {
     yard(r, K, 'ap_gateyard_flags', 'ap_rusticated_gatestone'); K.air(1, 0, 38, 22).air(39, 0, 39, 22);
-    K.solid(15, 4, 25, 17);                                                      // the gatehouse block over the passage
+    K.solid(15, 4, 25, 17); for (let y = 4; y <= 17; y++) for (let x = 15; x <= 25; x++) r.bm[y * r.w + x] = 1;   // the gatehouse block over the passage: shut, and unpainted (the gate's own picture is its face)
     r.bars.push({ kind: 'phobos', look: 'gCastle', x0: 20, y0: 18, x1: 20, y1: 22, needs: r.lock.needs, text: r.lock.text }); for (let y = 18; y <= 22; y++) r.bm[y * r.w + 20] = 1;
     night(K, 'par_sil_velscour', 'par_sil_banner_poles');
-    K.prop('bgobj/apb_castle_gate', 20.5, 23, { dim: 0.15 }).prop('extras/ex_gate_passage_frame', 15, 23).prop('extras/ex_gate_passage_frame', 25.5, 23, { flip: true }).prop('sf_banner_pole', 6, 23).prop('sf_banner_pole', 34, 23)
+    K.prop('bgobj/apb_castle_gate', 20.5, 23, { dim: 0.15 }).prop('extras/ex_gate_passage_frame', 20.5, 23).prop('sf_banner_pole', 6, 23).prop('sf_banner_pole', 34, 23)
       .prop('extras/ex_brazier_scorch', 8, 23).prop('extras/ex_brazier_scorch', 31, 23);
     K.ent('brazier', 8, 23).ent('brazier', 31, 23).ent('sign', 10, 23, { text: 'THE CASTLE GATE' });
     K.foe('vesperguard', 12, 23); r.noGarrison = true;   // the gate keeps its one guard of the road, as it always has
