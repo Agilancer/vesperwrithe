@@ -152,6 +152,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   sigils, flight. First visit and one in fifteen after; doors lock red, a notice says what to do, `src/marks.js` marks what
   is left (on screen and at the edge). Never two sealed rooms side by side, at most four an area:
   `node tools/check_scen.mjs` must report 0 faults.
+- **Whatever hangs, hangs from something**: a rod, chain or pole (`K.pole`) must meet a floor, a ledge, the ceiling, another
+  rod or the room's top at its head (or stand on a floor at its foot). `node tools/check_hung.mjs [room id prefix]` lists
+  every one that does not; it must report 0 for an area before its PR.
 - **Open stairs** (slope tiles with nothing built under them) need no button. `flightAt` in `src/rooms.js` reads each
   flight from the room: a *bridge* (the way between two places: a short way past its foot ends at a wall or a drop) is
   walked onto by itself; a *ledge* (a way runs on under it, or it leads to a door or a thing) is walked under and jumped
@@ -188,6 +191,14 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   never the Capstan Bull's) and the book's Codex page (`save.codex`). **The V and T rule**: nothing of Tessariel's (her
   name, her blue and gold, the flame, her oaths) is written or said on Velscour's ground, Phobos or the castle; only
   Bellmourn keeps her. `node tools/test_lore.mjs` must report 0 faults.
+- **The Gate of Phobos's drawbridge** (`src/gatescene.js`; its pictures are the `gatescene` pack, `tools/art/packs/gatescene.mjs`):
+  the leaf is a thing of its own, painted at every angle (no turned bitmap), hung on two chains from the gatehouse and hinged
+  on the stone pier (`GATE.leaf`, `GATE.pier` in `src/phobos.js`). Until he has crossed it (`save.gate`) it stands on end and
+  its tiles are air. When he comes to the brink with Caldris dead or gone, the scene plays (`SCRIPT`): Velscour's sending (a
+  head in scan lines over the moat, its jaw and brow moved by what he says), the two of them at each other, the leaf slipping
+  a notch whenever he shouts, the sending torn apart and the leaf let fall. Any button hurries a line, MENU skips to the
+  fall. Each speaker has a voice (`speak` in `src/audio.js`). The camera tilts between the speakers where the view is low.
+  Nothing stands at the head of the bridge: the landmark plate's centrepiece is not set in that room.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

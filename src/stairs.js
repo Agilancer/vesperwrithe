@@ -303,6 +303,7 @@ export function unladder(r) {
     if (r.poles) { const top = dest.y * TILE, foot = from * TILE, out = [];
       for (const p of r.poles) { const px = p.x / TILE;
         if (px < c0 - 0.5 || px > c1 + 1.5 || p.y1 <= top + 4 || p.y0 >= foot) { out.push(p); continue; }
+        if (p.y1 > foot + 4) { out.push(p); continue; }   // what it carries hangs on below the stair's foot: its rod passes behind the flight, whole
         if (saved.some(([u]) => Math.abs(p.y1 - u.y * TILE) <= 4 && px >= u.a - 0.5 && px <= u.b + 1.5)) continue;   // what hung a ledge that is gone goes with it
         if (p.y0 < top - 8) out.push({ ...p, y1: top }); }
       r.poles = out; }
