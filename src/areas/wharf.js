@@ -139,7 +139,7 @@ const ROOM = {
   // Sluice Stair. West of the well the street lies six rows lower: the piles' door, only ever dropped to. The first
   // time along the deck the drowned come up out of both reaches until the tide bell.
   wharf_9(r, K) {
-    yard(r, K, 'wh_drowned_boards', 'wh_pile_row'); K.air(1, 0, 118, 22).solid(24, 17, 118, 22).air(28, 17, 33, 22); ladder(K, 28, 23, 14); trap(r, 28);
+    yard(r, K, 'wh_drowned_boards', 'wh_pile_row'); K.air(1, 0, 118, 22).solid(24, 17, 118, 22).air(28, 17, 33, 22); K.plat(28, 33, 20, RUNG).plat(28, 33, 17, BOARD); trap(r, 28);   // the well: a staging and the deck's own hatch, each from wall to wall (the ladder's rails hung from nothing out of doors)
     water(r, K, 48, 60, 17, 20, 19); water(r, K, 78, 92, 17, 20, 19);
     K.plat(50, 52, 16, 'whp_mooring_dolphin').plat(55, 58, 15, 'whp_pier_head').pole(55.3, 15, 21, RAIL).pole(58.4, 15, 21, RAIL).pole(50.3, 16, 21, RAIL).pole(51.3, 16, 21, RAIL).pole(52.4, 16, 21, RAIL).plat(80, 90, 17, 'whp_barge_gunwale');
     night(K, 'par_sil_city_wall', 'par_sil_piles');
