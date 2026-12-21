@@ -41,6 +41,8 @@ function shoot(e,F,x,y,vx,vy,o={}){
 //   pick(e,F,k,aim,adx,dy,X) -> the move it makes instead (a drill name) | cast(e,F,k,key,aim,x,y,X) -> true: it
 //   has thrown its own | hit(e,dmg,a,F,X) -> false: the blow is turned | tick(e,F,k,X) each think | landed(e,F,k,X)
 //   | under / over(ctx,e,x,y,F) drawn behind and before the body | init / die(e,F,k,X)
+//   and data: drill (moves it adds), ranged (those cast from afar), range { move: px }, impacts { move: key } (the
+//   key of a move that lands with a shake, a thud and dust), cloth, flame, stats
 const X={play,canMove,advance,change,add,shoot,act(e,F,clip){F.releaseToken(e);e.action=clip;play(e,F,clip)}};
 function cast(e,F,k,key){
   const aim=e.action,p=F.p,a=F.an(e),[u,v]=a.muzzle[key],x=e.x+e.face*u,y=e.y+v;
@@ -164,7 +166,7 @@ function track(e,F,k){
       e.out=true;F.sfx(k.elite?'swingHeavy':'swing');
       cast(e,F,k,j);
     }
-    if(j===impacts[action]){
+    if(j===(impacts[action]??ARTS[k.n]?.impacts?.[action])){
       F.shake(4);F.sfx('thud');F.spawnFx('dust',e.x+e.face*a.muzzle[j][0],e.y-1);
     }
   }
@@ -296,7 +298,7 @@ function think(e,F){
 }
 function draw(ctx,e,x,y,F){
   const k=F.st(e);
-  if(k.n===3&&!e.changed){
+  if(k.n===3&&!e.changed&&!ARTS[3]?.under){
     ctx.fillStyle='#9a6417';ctx.fillRect(Math.round(x),Math.round(y)-390,1,241);
   }
   if(e.echoX!=null)F.drawFrame(ctx,e,'idle_0',x+e.echoX-e.x,y,e.face>0,'hit2');

@@ -59,6 +59,18 @@ export async function bakePacks(data, out = 'assets', filter = '') {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const f = 'assets/art.json', data = JSON.parse(fs.readFileSync(f, 'utf8'));
-  await bakePacks(data, 'assets', process.argv[2] || ''); fs.writeFileSync(f, JSON.stringify(data));
+  // Several painters may bake their own packs at once in one checkout: the bake works on its own reading of art.json,
+  // and only what THIS run made or dropped is laid into the file as it then stands, under a lock (a folder beside it),
+  // written whole to a new file and moved into place.
+  const f = 'assets/art.json', data = JSON.parse(fs.readFileSync(f, 'utf8')), was = new Map(Object.entries(data.atlases).map(([k, v]) => [k, JSON.stringify(v)]));
+  await bakePacks(data, 'assets', process.argv[2] || '');
+  const lock = 'assets/.art.lock', t0 = Date.now();
+  for (;;) { try { fs.mkdirSync(lock); break; } catch (e) { if (e.code !== 'EEXIST') throw e; if (Date.now() - t0 > 60000) { console.warn('bake: a stale lock, taken over'); break; } Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40 + Math.random() * 60); } }
+  try {
+    const now = JSON.parse(fs.readFileSync(f, 'utf8'));
+    for (const [k, v] of Object.entries(data.atlases)) if (was.get(k) !== JSON.stringify(v)) now.atlases[k] = v;
+    for (const k of was.keys()) if (!(k in data.atlases)) delete now.atlases[k];
+    for (const k of Object.keys(data)) if (k !== 'atlases' && JSON.stringify(data[k]) !== JSON.stringify(now[k])) now[k] = data[k];
+    fs.writeFileSync(f + '.tmp', JSON.stringify(now)); fs.renameSync(f + '.tmp', f);
+  } finally { fs.rmSync(lock, { recursive: true, force: true }); }
 }

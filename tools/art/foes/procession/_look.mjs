@@ -6,9 +6,12 @@ import fs from 'node:fs';
 import { Img, C } from '../../px.mjs';
 import { readPng } from '../../arealib/png.mjs';
 import { movement } from './timing.mjs';
-import { procession } from '../../../../src/foes/procession_roster.js';
+import { cast, company } from '../../../../src/foes/procession_cast.js';
 
-const [n, out, list, sc = '3'] = process.argv.slice(2), S = +sc, k = procession.find((q) => q.n === +n);
+// only this company's own module is read (never the whole roster: another painter's half-written file must not stop this look)
+const [n, out, list, sc = '3'] = process.argv.slice(2), S = +sc;
+const artUrl = new URL('../../../../src/foes/procession_arts/p' + String(n).padStart(2, '0') + '.js', import.meta.url);
+const k = company(cast.find((r) => r[0] === +n), fs.existsSync(artUrl) && !process.env.OLD ? (await import(artUrl.href)).default : undefined);
 const own = new URL('./redo/p' + String(n).padStart(2, '0') + '.mjs', import.meta.url);
 const fam = (m) => (m >= 39 ? 'finale' : (m - 1) % 20 >= 16 ? 'lords' : [1, 2, 4, 7, 8, 10, 16, 24, 32, 34].includes(m) ? 'beasts' : m < 23 ? 'court' : 'outcasts');
 const mod = await import(fs.existsSync(own) && !process.env.OLD ? own.href : './' + fam(k.n) + '.mjs');
