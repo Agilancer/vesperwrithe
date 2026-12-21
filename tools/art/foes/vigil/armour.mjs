@@ -3,7 +3,9 @@
 import {plateRig, FG, ENV, HERO, GD, LE, add, dir, ribbon, clamp} from '../_plate.mjs';
 import {PHOBOS, INK, FOES_BEASTS} from '../../palette.mjs';
 import {BOLD} from './looks.mjs';
-import {joint, sculpt, blade, guard, pommel, grip, haft, drape, chain, hole, smear} from '../../bosses/_forge.mjs';
+import {joint, sculpt, blade, guard, pommel, grip, haft, drape, chain, hole, smear, ON} from '../../bosses/_forge.mjs';
+import {Img} from '../../px.mjs';
+import {LIGHT} from '../../rig.mjs';
 const {steel:S,black:B,burnish:U,brass:G,oath:O,plume:P,teal:T}=FG;
 const V=FOES_BEASTS.violet, R=[...PHOBOS.blood,ENV.flame[4]], I=ENV.ice, A=[...T,HERO.coat[5],S[6]], W=[...FG.porcelain,S[6]];
 const F=ENV.flame;
@@ -84,19 +86,96 @@ const VOW=[
  '.....gG2233443gg.....',
  '......ggGGGGGg.......'
 ];
-// his crest: a gilt comb and a horsehair plume thrown back off it, heavy, lagging the head
+// his crest: a gilt comb and a horsehair plume thrown back off it, heavy, lagging the head. The hair falls in three
+// locks that part at its end, the longest outermost; a bright strand runs along its crown where the light takes it,
+// and a dark seam between each lock.
 function vowCrest(L,J,D,wind){
   const w=clamp(wind,-9,12),path=[[0,1],[-4,-3],[-11,-4],[-18,1+w*.2],[-23,10+w*.6],[-25,21+w]];
   const lay=(pts,width,fn)=>ribbon(L,J.pts(pts),width,fn,{flat:true});
   lay(path.map(([a,b])=>[a-1,b+2]),[4,8,10,10,7,2],()=>P[0]);
   lay(path,[4,8,10,9,7,1.5],(s)=>P[s<-.5?2:1]);
+  // the three locks parting at the end of the fall
+  const root=path[3],locks=[[[-24,9+w*.6],[-28,17+w*.9],[-29,24+w]],[[-21,10+w*.6],[-23,18+w*.9],[-22,25+w]],[[-18,9+w*.5],[-18,16+w*.8],[-16,21+w*.9]]];
+  locks.forEach((lk,n)=>{
+    lay([[root[0]-n,root[1]+2],...lk],[6,5,3.4,1.2],(s)=>P[s<-.45?1:n===0?2:s>.4?3:2]);
+    lay([[root[0]-n+1,root[1]+3],...lk.map(([a,b])=>[a+1.4,b-.4])],[1,1.2,1,.6],()=>P[0]);
+  });
   lay(path.slice(1).map(([a,b],n)=>[a+1,b-1.6-n*.3]),[1,1.6,1.6,1.2,1],()=>P[3]);
+  lay(path.slice(1,4).map(([a,b],n)=>[a+1.4,b-2-n*.3]),[1,1.2,1],()=>P[4]);
   lay(path.slice(2).map(([a,b])=>[a+2,b+2.4]),[1,1.4,1.4,1],()=>P[0]);
   sculpt(L,J.pts([[-5,3],[-4,-2],[0,-4],[4,-2],[6,3]]),D,{spec:true,bevel:1.5,base:.55});
+}
+// Caldris's cloak is bordered in gilt the whole way round its trailing edge and its top, two pixels deep: the dark side
+// of the outer row, and the inner row lit where the edge faces up into the light. Without it the violet melts into a
+// dark room just where his silhouette is widest.
+function gildEdge(L,D){
+  const {w,h,d}=L,A=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&(d[y*w+x]>>>24),one=new Set();
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(A(x,y)&&(!A(x-1,y)||!A(x,y-1)))one.add(y*w+x);
+  const two=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=y*w+x;if(!A(x,y)||one.has(q))continue;
+    if(one.has(q-w))two.push([q,D[4]]);else if(x&&one.has(q-1))two.push([q,D[3]]);}
+  for(const q of one)d[q]=D[2];
+  for(const [q,c] of two)d[q]=c;
 }
 const profiles=[[0,0],[1,1],[2,2],[3,4],[4,1],[3,2],[1,3],[0,4],[4,3],[2,1],[3,0],[2,4],[0,3],[4,0],[1,2]];
 const plate=(L,J,pts,M,opts={})=>sculpt(L,J.pts(pts),M,{spec:true,bevel:2.2,base:.49,dome:.18,core:true,contrast:.52,...opts});
 const barb=(L,J,a,b,c,M)=>plate(L,J,[a,b,c],M,{bevel:1.2});
+// Caldris's crescent: hard bands with no dither anywhere. The tail is the point's own path, a line one band deep that
+// thickens to the full crescent at the blade; inside, the dim band; along the outside, the hot one; on the outer rim
+// of the last half, white-hot. pts run from the tail to the blade; side: which side of the path is the arc's outside.
+export function vowSmear(L,pts,w,R,side=1){
+  const n=pts.length-1;let tot=0;const acc=[0];for(let i=0;i<n;i++){tot+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);acc.push(tot);}
+  const wAt=(t)=>Math.max(1.6,w*Math.min(1,t*1.25)**1.15*(t>.94?.55+.45*(1-t)/.06:1));
+  ribbon(L,pts,pts.map((_,i)=>wAt(acc[i]/tot)),(sv,u)=>{
+    const t=u/tot,o=sv*side;
+    if(t<.22)return R[o>.2?1:0];
+    if(o>.55)return R[t>.5?3:2];
+    if(o>.05)return R[t>.38?2:1];
+    if(o>-.5)return R[1];
+    return R[0];
+  },{flat:true});
+}
+// The Last Office, Caldris's executioner's sword: a blunt ricasso with two parrying lugs at its head, then shoulders out
+// to a broad blade that flares a little to a square end with rounded corners, pierced near the end as such blades are.
+// Its edges are ground in two bevels, bright on the side toward the light; a fuller runs most of its length with the vow
+// let into it in red-hot inlay; one polished streak and a thin echo of it cross the flat on a slant. Lit for the
+// vesper, the whole of it goes over to fire.
+function lastOffice(L,J,l,p){
+  const c=(i)=>p.lit?F[clamp(i-1,0,F.length-1)]:S[clamp(i,0,S.length-1)];
+  const end=l, W0=3.4, W1=5.4, W2=6.2, r=3;
+  const hw=(s)=>s<15?W0:s<17?W0+(W1-W0)*(s-15)/2:s<end-r?W1+(W2-W1)*(s-17)/(end-r-17):W2-r+Math.sqrt(Math.max(0,r*r-(s-(end-r))**2));
+  // the lugs, under the blade's edge where they leave it
+  for(const d of [-1,1])plate(L,J,[[12.4,d*3],[13.4,d*6.8],[15.4,d*7.4],[14.8,d*3]],S,{bevel:1.2,base:.55});
+  const litSide=J.n[0]*LIGHT[0]+J.n[1]*LIGHT[1]>0?1:-1,N=24,poly=[];
+  for(let n=0;n<=N;n++){const s=8+(end-8)*n/N;poly.push(J.at(s,-hw(s)));}
+  for(let n=N;n>=0;n--){const s=8+(end-8)*n/N;poly.push(J.at(s,hw(s)));}
+  const m=new Img(L.w,L.h);m.poly(poly,ON);const b=m.bounds();if(!b)return;
+  const glint=end*.6;
+  for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){
+    if(!m.a(x,y))continue;
+    const [s,t]=J.st(x,y),h=hw(s)||1,k=t/h,side=Math.sign(t)*litSide,e=h-Math.abs(t),ricasso=s<15;
+    // the pierced hole near the end
+    const dh=Math.hypot(s-(end-6.5),t);
+    if(dh<1.7)continue;
+    let i;
+    if(dh<2.7)i=side>0?1:5;
+    else if(e<1.25||s>end-1.1)i=side>0?6:2;                                       // the edge itself
+    else if(e<2.3)i=side>0?5:3;                                                    // the bevel
+    else if(!ricasso&&s>17.5&&s<end-12&&Math.abs(t)<1.5)i=1;                       // the fuller
+    else if(!ricasso&&s>17.5&&s<end-12&&Math.abs(t)<2.3&&t*litSide<0)i=5;          // its far wall, catching the light
+    else i=ricasso?(side>0?3:2):(side>0?4:3);                                      // the two flats
+    if(i>=3&&i<=4&&!ricasso){const g=s-t*1.3*litSide;if(Math.abs(g-glint)<1.5||Math.abs(g-glint-4.5)<.6)i++;}
+    L.px(x,y,c(i));
+  }
+  // the vow, let into the fuller: bars and chevrons in turn, red-hot (white-hot when the blade is lit)
+  const H=p.lit?[F[3],F[4],F[5]]:[R[3],R[4],R[5]];
+  for(let s0=20,n=0;s0<end-15;s0+=5,n++){
+    if(n%2===0){L.poly(J.pts([[s0,-1.2],[s0+1.8,-1.2],[s0+1.8,1.2],[s0,1.2]]),H[0]);L.poly(J.pts([[s0+.4,-.6],[s0+1.4,-.6],[s0+1.4,.6],[s0+.4,.6]]),H[2]);}
+    else{const q=J.pts([[s0,-1.3],[s0+1.8,0],[s0,1.3]]).map(v=>v.map(Math.round));L.line(...q[0],...q[1],H[1]);L.line(...q[1],...q[2],H[1]);}
+  }
+  // a gilt collar where the ricasso meets the guard
+  plate(L,J,[[8,-4.2],[10.5,-4.2],[10.5,4.2],[8,4.2]],GD,{bevel:1,base:.5});
+}
 // Weapon pieces in the same local coordinate system as the striking edge.
 function forge(i,L,J,l,D,C,p){
   if(BOLD[i]?.weapon)return BOLD[i].weapon(L,J,l,p);
@@ -107,13 +186,7 @@ function forge(i,L,J,l,D,C,p){
   grip(L,J,-12,4,2.1,LE,{wire:U,pitch:5});pommel(L,J,pole?-17:-13,3.1,D,{kind:i%2?'pear':'disc',gem:C});
   if(!pole)guard(L,J,i===0?8:5,i===0?12:i===4&&DONE.has(4)?5:8,i===4&&DONE.has(4)?GD:D,{curl:i===0?1.5:i===4&&DONE.has(4)?0:-3,w:i===0?3.4:2.6});
   switch(i){
-    case 0: // The Last Office: an executioner's blade, blunt and flared at the point, the vow let into its fuller
-      blade(L,J,8,l,6.2,steel,{taper:1.12,tip:4,point:.5,fuller:true,fullerW:1.6,notch:[[20,-1],[20,1]]});
-      for(const d of [26,44]){
-        L.poly(J.pts([[d,-1],[d+13,-1],[d+13,1],[d,1]]),p.lit?F[2]:R[2]);
-        L.poly(J.pts([[d+1,-.5],[d+12,-.5],[d+12,.5],[d+1,.5]]),p.lit?F[4]:R[4]);
-      }
-      pommel(L,J,9,3.4,GD,{gem:R});ring(L,J,l-7,3,B);break;
+    case 0: lastOffice(L,J,l,p);pommel(L,J,9,3.4,GD,{gem:R});break;
     case 1: // thorn bill
       metal([[4,-3],[26,-4],[l,-12],[l-4,-1],[28,5],[15,6],[8,4]],edge);
       metal([[5,-1],[33,-4],[22,2],[7,3]],A);
@@ -234,6 +307,9 @@ export function suit(k){
   fn:[10,0,0],ff:[-9,0,0],anT:[12,H+10+(i%3)*3],wind:0,
   ...(twin?{afT:[17,H+17],wf:142}:{both})};
  const rig=plateRig({M,k:K,wide,shN:-3,shF:3.1,pauldron:bo?.pad??pad,trim:bo?.bare?null:D,pauldronTrim:D,armW:i===0?1.12:1,
+   // Caldris is finished as the five great knights are: lamed pauldron and tassets, winged couters and poleyns, gilt
+   // cuffs, a roped breastplate, and the sel-out taken from each part's own ramp
+   ...(i===0?{fine:true,selout:'ramp',hardSmear:true}:{}),
    rim:nu&&RIMS[i]||5,helm:{at:[bo?bo.at:i?7:9,rows.length-1],g:rows,pal:bo?bo.pal:{g:D[2],G:D[4],k:INK,...(i?{}:{c:F[2],e:F[3],E:F[4]})}},
    wlen:length,frame:[344,236,158,213],stand,
    // a knight kept off gilt (the V and T rule) buckles his belt in his own trim
@@ -252,7 +328,8 @@ export function suit(k){
      // the blow's crescent in the foes' warm light, hard-banded like Straker's own; the sight flaring on the tell
      if(p.vow){
        const z=p.vow,c=T(z.c),d=Math.sign(z.a1-z.a0),w=i?10:13,r=z.r1-w*.55,a1=z.a1-d*.05,a0=a1-d*Math.max(1.15,Math.abs(z.a1-z.a0));
-       smear(L,Array.from({length:17},(_,n)=>{const a=a0+(a1-a0)*n/16;return [c[0]+Math.cos(a)*r,z.sy?fr.oy-4-(1-Math.sin(a))*r*z.sy:c[1]+Math.sin(a)*r]}),w,TR,{side:-d});
+       const path=Array.from({length:17},(_,n)=>{const a=a0+(a1-a0)*n/16;return [c[0]+Math.cos(a)*r,z.sy?fr.oy-4-(1-Math.sin(a))*r*z.sy:c[1]+Math.sin(a)*r]});
+       if(i)smear(L,path,w,TR,{side:-d});else vowSmear(L,path,w,TR,-d);
      }
      if(p.vowStreak){
        const {at,u}=p.vowStreak,q=T(at),n=[-u[1],u[0]];
@@ -272,6 +349,7 @@ export function suit(k){
      if(!nu||cloak>=30)drape(L,J.pts([[-6,0],[-4,-1],[0,-2],[4,0]]),
        J.pts([[-cloak*.62-trail,t*.83-s*.4],[-cloak*.52-trail,t-2],[-16-trail*.7,t-6+i%5],[-6-trail*.4,t-10]]),
        C,{folds:i%2?3:4,trim:i%3===0?D:null,phase:s*.04,...(nu?{depth:.4,base:.25,folds:3,lean:.4,trim:D,...CLOAK[i]}:{}),...bo?.cape});
+     if(i===0)gildEdge(L,D);
      if(i===2||i===5||i===14){
        const pole=J.sub(-10,9,111);
        haft(L,pole,-15,39,1.6,U,{bands:[32,37],bandR:D});
@@ -281,6 +359,8 @@ export function suit(k){
    },
    skirt(L,{T,g,p}){
      const J=joint(T(g.hip),90),s=p.wind*.6;
+     // Caldris: plate before (the lamed tassets and cuisses bare), the cloth hung behind as a half-skirt to the knee
+     if(i===0){drape(L,J.pts([[1,0],[-6,0],[-11,0]]),J.pts([[-1-s,21],[-9-s,25],[-16-s,17]]),C,{folds:2,trim:D,trimW:2,...(SKIRT[0]?{base:SKIRT[0]}:{})});return;}
      for(let d of [-1,1])drape(L,J.pts([[0,0],[6*d,0],[10*d,0]]),
        J.pts([[-s,15],[9*d-s,22+i%4],[15*d-s,13]]),C,{folds:2,trim:D,trimW:2,...(nu&&SKIRT[i]?{base:SKIRT[i]}:{})});
    },
@@ -300,7 +380,7 @@ export function suit(k){
          if(!nu||!n)plate(L,q,[[-r-3,2],[-r,4],[r,0],[0,4],[-r,6]],n===1?S:D);
        }
      }
-     if(bo?bo.haute:nu&&pad>=1&&[0,1,3,6,9,10,14].includes(i)){
+     if(bo?bo.haute:nu&&pad>=1&&[1,3,6,9,10,14].includes(i)){
        // a haute-piece: the upright guard of the neck, gilt along its lip
        plate(L,J,[[-10,-3],[-12,-11],[-8,-15],[-4,-10],[-2,-4]],M);
        plate(L,J,[[-12,-11],[-8,-15],[-5,-11],[-7,-10],[-9,-12],[-11,-9]],D,{bevel:1.2});
@@ -316,11 +396,12 @@ export function suit(k){
        chain(L,J.at(-8,3),J.at(-13+p.wind*.3,19),nu?G:D);
        pommel(L,J.sub(-13+p.wind*.3,20),0,4,D,{gem:bo?.gem??O});
      }
-     if(bo?bo.besagew:i===0||i===12||i===2){
+     if(bo?bo.besagew:i===12||i===2){
        plate(L,J,[[-7,-4],[-2,-7],[4,-5],[5,1],[0,9],[-5,5]],D);
        plate(L,J,[[-5,-3],[-1,-5],[3,-4],[3,1],[0,6],[-4,3]],M);
        if(!nu)blade(L,J.sub(-1,-4,-90),0,9,1.7,D);
      }else if(!nu)pommel(L,J,-3,3.6,D,{gem:i%2?O:F});
+     if(i===0)return;
      const knee=joint(T(g.legN.knee),90);
      plate(L,knee,[[-4,-4],[3,-5],[8,0],[0,6],[-4,3]],M);
      const shin=joint(T(g.legN.knee),Math.atan2(g.legN.ankle[0]-g.legN.knee[0],g.legN.ankle[1]-g.legN.knee[1])*180/Math.PI);
