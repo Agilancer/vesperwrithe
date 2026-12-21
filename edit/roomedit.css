@@ -82,6 +82,7 @@ h3:first-child { margin-top: 0; }
 .sw.t2 { background: linear-gradient(#50c8ff 0 30%, #000 30%); }
 .sw.t3 { background: linear-gradient(to top left, #ffdc3c 50%, #000 50%); }
 .sw.t4 { background: linear-gradient(to top right, #ffdc3c 50%, #000 50%); }
+.sw.t5 { background: repeating-linear-gradient(-45deg, rgba(200, 120, 255, .9) 0 2px, rgba(200, 120, 255, .4) 2px 5px); }
 code { font-size: 11px; color: #c8bde0; }
 #bgPics { overflow: auto; max-height: 46vh; flex: none; }
 .field > div { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 0; }

@@ -17,12 +17,12 @@ export function ring(l,j,x,r,m){
 // The knights repainted to Caldris's standard (the Red Vow is the reference: a clean sight that flares on the tell, one
 // haute-piece instead of a fan of spikes, a cloak a step under the skirt with a whole hem, a hard-banded crescent for a
 // blow); the rest keep their first painting until their turn
-export const DONE=new Set([0,1,2,3,4,5,6]);
+export const DONE=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12]);
 // the knights rebuilt whole after him (tools/art/foes/vigil/looks.mjs)
 export const REBUILT=new Set(Object.keys(BOLD).map(Number));
 // the light each repainted kind's blows leave (four tones, dim to white-hot)
 const FO=PHOBOS.forest;
-const TRAIL={0:[R[3],F[2],F[3],F[4]],1:[FO[3],FO[4],FO[5],GD[5]],2:HERO.smear,4:PHOBOS.spark.slice(1),5:PHOBOS.rune.slice(1),3:[GD[2],F[2],GD[4],GD[5]],6:[...I.slice(-4)],10:[R[3],F[2],F[3],F[4]],7:[R[3],F[2],F[3],F[4]]};
+const TRAIL={0:[R[3],F[2],F[3],F[4]],1:[FO[3],FO[4],FO[5],GD[5]],2:HERO.smear,4:PHOBOS.spark.slice(1),5:PHOBOS.rune.slice(1),3:[GD[2],F[2],GD[4],GD[5]],6:[...I.slice(-4)],10:[R[3],F[2],F[3],F[4]],7:[R[3],F[2],F[3],F[4]],8:[G[3],G[4],G[5],G[6]],9:[T[3],T[4],S[5],S[6]],11:[GD[2],GD[3],GD[4],GD[5]],12:PHOBOS.bone.slice(2)};
 // a visor's breaths: no checker of single holes under the sight, the plate shut and plain
 const shut=(rows)=>{const at=rows.findIndex(r=>/[eE]/.test(r));return rows.map((r,y)=>y>at?r.replace(/(\d|[gG])k(?=\d|[gG])/g,'$1$1'):r)};
 // a repainted kind's own metal where its first one read wrong (sable is near black, bronze is warm and dark)
@@ -315,12 +315,14 @@ export function suit(k){
    // a knight kept off gilt (the V and T rule) buckles his belt in his own trim
    ...(bo?.noGilt?{torso:({u,v,bl})=>u>bl-.8&&u<bl+.9&&v>1.4&&v<3.4?D[u>bl?4:2]:undefined}:{}),
    weapon(L,h,u,p){forge(i,L,joint(h,Math.atan2(u[0],u[1])*180/Math.PI,0),length,D,C,p)},
-   crest(L,{head,p}){const cr=bo?.crest;if(bo&&!cr)return;if(cr){const [ax,ay]=cr.at;return heraldry(L,joint([head.x+ax+lead(head.H.g,ay),head.y+ay],90),cr.style,M,cr.R??D,C,p.wind,nu)}
+   crest(L,{head,p}){const cr=bo?.crest;if(bo&&!cr)return;if(cr){const [ax,ay]=cr.at,J=joint([head.x+ax+lead(head.H.g,ay),head.y+ay],90);
+       return cr.draw?cr.draw(L,J,p,(y)=>lead(head.H.g,y)-lead(head.H.g,ay)):heraldry(L,J,cr.style,M,cr.R??D,C,p.wind,nu)}
      i?heraldry(L,joint([head.x+7,head.y+1],90),crest,M,D,C,p.wind,nu):vowCrest(L,joint([head.x+11,head.y+1],90),D,p.wind)},
    // a rebuilt kind's crest stays on its helm when the helm is struck off: flying, and lying on its side
-   ...(bo?.crest?{looseCrest(L,{at,hh,key}){const [ax,ay]=bo.crest.at,w=Math.max(...rows.map(r=>r.length));
+   ...(bo?.crest?{looseCrest(L,{at,hh,key}){const cr=bo.crest,[ax,ay]=cr.at,w=Math.max(...rows.map(r=>r.length));
      const J=key==='side'?joint([at[0]+ay,at[1]+w-1-ax],180):joint([at[0]+ax+lead(hh.g,ay),at[1]+ay],90);
-     heraldry(L,J,bo.crest.style,M,bo.crest.R??D,C,0,nu)}}:{}),
+     if(cr.draw)return cr.draw(L,J,{},key==='side'?()=>0:(y)=>lead(hh.g,y)-lead(hh.g,ay));
+     heraldry(L,J,cr.style,M,cr.R??D,C,0,nu)}}:{}),
    ...(!nu?{}:{glow(L,{T,p,head,F:fr}){
      const TR=TRAIL[i]||PHOBOS.smear,eyeY=rows.findIndex(r=>r.includes('E')),eyeX=rows[eyeY].search(/[eE]/);
      // the blow's crescent in the foes' warm light, hard-banded like Straker's own; the sight flaring on the tell
@@ -335,7 +337,7 @@ export function suit(k){
          for(let t=a;t<b;t+=.5)L.px(Math.floor(q[0]-u[0]*t+n[0]*off),Math.floor(q[1]-u[1]*t+n[1]*off),TR[c]);
      }
      if(p.blaze&&head){
-       const x=head.x+eyeX,y=head.y+eyeY,E=i&&![4,6].includes(i)?[O[2],O[3],O[4]]:[F[3],F[4],F[5]];
+       const x=head.x+eyeX,y=head.y+eyeY,E=i&&![4,6].includes(i)&&!bo?.flame?[O[2],O[3],O[4]]:[F[3],F[4],F[5]];
        L.rect(x-3,y,7,2,E[0]);L.rect(x-1,y-1,4,4,E[1]);L.rect(x,y,2,2,E[2]);L.rect(x+3,y-2,2,2,E[0]);
      }
      if(!p.air)for(let y=fr.oy;y<fr.h;y++)for(let x=0;x<fr.w;x++)L.px(x,y,0);
@@ -392,7 +394,7 @@ export function suit(k){
        plate(L,J,[[-2,n*3],[-18+n*2,-7+4*n],[-9,3+3*n],[-1,4+n*3]],n%2?M:D);
      if(i===5||i===7||i===11||i===14){
        chain(L,J.at(-8,3),J.at(-13+p.wind*.3,19),nu?G:D);
-       pommel(L,J.sub(-13+p.wind*.3,20),0,4,D,{gem:O});
+       pommel(L,J.sub(-13+p.wind*.3,20),0,4,D,{gem:bo?.gem??O});
      }
      if(bo?bo.besagew:i===12||i===2){
        plate(L,J,[[-7,-4],[-2,-7],[4,-5],[5,1],[0,9],[-5,5]],D);

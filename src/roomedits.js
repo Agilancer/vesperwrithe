@@ -25,7 +25,8 @@
 //   plate  [{ k, x, y, a, sill, lancet, inner, corbel }]       the district's landmark plate's pieces set by hand instead of by its bays
 //                                                       (src/plates.js PIECES: a standard, a window, a rose, the crown niche, a
 //                                                       pillar; x, y their top left in px; a: a standard's hanging, 736 or 832)
-//   tiles  [[x, y, n, t]]                               collision: n cells along row y from column x made t (src/rooms.js T)
+//   tiles  [[x, y, n, t]]                               collision: n cells along row y from column x made t (src/rooms.js T;
+//                                                       5, BARRIER: a barrier, solid as masonry but never painted: an unseen wall)
 //   look   { fog, wallDim, skin, backF, fillF, moon, plate, stairMat }   the room's air and dress (null: none; plate false: no
 //                                                       landmark plate; backF 'none': no back wall, so the layers behind show
 //                                                       through; stairMat 'stone', 'timber' or 'iron': what a designed room's
@@ -39,6 +40,9 @@ export const EDITS = {};   // end of EDITS
 export const EDIT_KEYS = ['props', 'par', 'bands', 'spawns', 'ents', 'walls', 'feats', 'deco', 'over', 'zones', 'poles', 'bars', 'rings', 'bridges', 'cracks', 'liquids', 'plats', 'plate', 'tiles', 'look'];
 export const LOOK_KEYS = ['fog', 'wallDim', 'skin', 'backF', 'fillF', 'moon', 'plate', 'stairMat'];
 const TILE = 16, PLAT = 2;
+// a barrier the room editor paints as a kind of collision: the cell is solid (r.g), marked a barrier (r.bm 1, so the painter
+// leaves it open and nothing is drawn there) and kept in r.barrier, the cells painted so
+export const BARRIER = 5;
 // the keys a room keeps otherwise than as a list of its own (a single bridge, a single crack, its ledges' kinds by run): what
 // the editor and an edit see of them. sync(r) puts them back where the game reads them.
 const VIEW = {
@@ -104,6 +108,10 @@ export function runKey(r, x, y) {
 // the code's marks less the cells the collision changed, then, once the barriers, the crack or the bridge differ from the
 // code's, the code's own marks of them taken off and theirs put on.
 export function sync(r) {
+  marks(r);
+  if (r.barrier && r.bm) for (let i = 0; i < r.barrier.length; i++) if (r.barrier[i]) r.bm[i] = 1;   // the barriers painted as collision, whatever else moved
+}
+function marks(r) {
   r._placed = null;   // (where the plate's pieces stand, src/plates.js placed: worked out again from the grid and r.plate)
   for (const b of r.bars || []) if (b && b.needs == null) { const c = (r.codeBars || []).find((q) => typeof q.needs === 'function' && q.kind === b.kind && (q.look || '') === (b.look || '')); if (c) b.needs = c.needs; }
   if (r.bridges) r.bridge = r.bridges[0] || null;
@@ -129,8 +137,9 @@ export function sync(r) {
 export function setTiles(r, runs) {
   if (!r.codeGrid) return;
   const W = r.w, H = r.h; r.g.set(r.codeGrid); if (r.bm && r.codeBm) r.bm.set(r.codeBm);
-  for (const q of runs || []) { const [x, y, n, t] = q; if (!(t >= 0 && t <= 4) || !(y >= 0 && y < H)) continue;
-    for (let i = 0; i < n; i++) { const X = x + i; if (X < 0 || X >= W) continue; r.g[y * W + X] = t; if (r.bm) r.bm[y * W + X] = 0; } }
+  if (!r.barrier || r.barrier.length !== r.g.length) r.barrier = new Uint8Array(r.g.length); else r.barrier.fill(0);
+  for (const q of runs || []) { const [x, y, n, t] = q; if (!(t >= 0 && t <= BARRIER) || !(y >= 0 && y < H)) continue;
+    for (let i = 0; i < n; i++) { const X = x + i, j = y * W + X; if (X < 0 || X >= W) continue; const b = t === BARRIER; r.g[j] = b ? 1 : t; r.barrier[j] = b ? 1 : 0; if (r.bm) r.bm[j] = b ? 1 : 0; } }
   r.tiles = clone(runs || []); r.fl = null; r.platK = null; r.platN = 0;
   if (!r.decoSet) r.deco = null;
   if (r.codeLands) r.stairLands = r.codeLands.filter(([a, b, y]) => { for (let x = a; x <= b; x++) if (r.g[y * W + x] !== 2) return false; return true; });
@@ -149,8 +158,11 @@ export function setLook(r, L) {
 }
 // collision runs: where the grid g differs from the code's, row by row, each run of one kind of cell
 export function runsOf(r) {
-  const out = [], W = r.w, H = r.h, g = r.g, c = r.codeGrid; if (!c) return out;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (g[i] === c[i]) continue;
-    const t = g[i]; let n = 1; while (x + n < W && g[i + n] === t && g[i + n] !== c[i + n]) n++; out.push([x, y, n, t]); x += n - 1; }
+  const out = [], W = r.w, H = r.h, c = r.codeGrid; if (!c) return out;
+  const k = (i) => kindAt(r, i);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (k(i) === c[i]) continue;
+    const t = k(i); let n = 1; while (x + n < W && k(i + n) === t && k(i + n) !== c[i + n]) n++; out.push([x, y, n, t]); x += n - 1; }
   return out;
 }
+// the kind of collision cell i is, as the editor paints it: the grid's, or BARRIER for a barrier painted so
+export const kindAt = (r, i) => (r.barrier && r.barrier[i] ? BARRIER : r.g[i]);

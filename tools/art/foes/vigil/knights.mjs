@@ -32,8 +32,22 @@ const own={
  6:{vault:[[-13,24,6,6,-88,-1],[12,3,9,28,191,-.4],[6,26,29,14,110,.8],[-12,34,28,1,65,1]],
     gouge:[[-9,-6,-16,8,95,-1],[-12,8,4,4,72,0],[-5,15,26,7,102,1],[0,0,17,24,144,.8]]},
  3:{rake:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-3,17,27,11,85,1],[-8,23,22,2,64,1]],
-    crush:[[-4,-10,-8,24,262,-1],[0,9,6,33,185,0],[-7,22,29,7,94,1],[-15,28,23,-1,77,1]]}
+    crush:[[-4,-10,-8,24,262,-1],[0,9,6,33,185,0],[-7,22,29,7,94,1],[-15,28,23,-1,77,1]]},
+ // Candlemas: only the toll comes from overhead; the crush is hauled flat over the trailing shoulder, the hook low behind the hip
+ 7:{crush:[[-4,-10,-8,24,262,-1],[0,9,6,33,185,0],[-7,22,29,7,94,1],[-15,28,23,-1,77,1]],
+    hook:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-7,22,33,8,90,1],[-9,-6,3,3,76,-1]]},
+ // the Asp's gouge starts with both points dropped to the floor behind the trailing hip (a seventh key: the far blade)
+ 8:{gouge:[[-9,-4,-14,6,-62,-1,-58],[-12,8,4,2,30,0],[-5,15,26,7,92,1],[0,0,17,24,144,.8]]},
+ // Ash Mantle: the toll alone from overhead; the crush hauled flat over the trailing shoulder, the verdict drawn low behind the hip
+ 10:{crush:[[-4,-10,-8,24,262,-1],[0,9,6,33,185,0],[-7,22,29,7,94,1],[-15,28,23,-1,77,1]],
+    verdict:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-5,22,31,6,88,1],[-10,29,27,0,67,1]]},
+ // Chime Splitter: the rake from a low guard before him, apart from the vault's upright lift and the reap's draw behind
+ 11:{rake:[[-6,4,14,8,40,-.5],[-4,10,17,21,121,0],[-3,17,27,11,85,1],[-8,23,22,2,64,1]]},
+ // Ivory Hart: the rake drawn low behind the hip, apart from the verdict over the shoulder and the thrust at the rear hip
+ 12:{rake:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-3,17,27,11,85,1],[-8,23,22,2,64,1]]}
 };
+// a reap that finishes rising, where a long weapon cannot sweep the floor
+const reapW={9:[104,108]};
 const steps={riposte:17,impale:24,vault:30,verdict:10,crush:6,reap:12,hook:5,gouge:10,cross:14,toll:9,rake:11,vesper:24};
 const warning={riposte:10,impale:18,vault:19,verdict:23,crush:21,reap:16,hook:13,gouge:14,cross:12,toll:26,rake:14,vesper:20};
 const round=Math.round;
@@ -57,18 +71,18 @@ export function knights(k){
      anT:[13+2*b,s.anT[1]+d],...(twin?{wf:s.wf-9*b,afT:[14-4*b,H+16+d]}:{})}),
      i===0?3:twin?3:4+i%2,stride);
  }),true);
- function set([lift,lean,x,y,w,tw],next=0){
+ function set([lift,lean,x,y,w,tw,wf],next=0){
    const high=lift>4?lift:0;
    const base=pose({hip:[round(tw*3),H+lift],lean,curl:lean*.22,tw,w,ht:lean*.25,
      anT:[x,H+lift+y],wind:tw*8,fn:[10+next,high,high?-12:0],ff:[-9-next*.65,high*1.4,high?21:0]});
-   if(twin){base.wf=176-w*.72;base.afT=[Math.max(10,x-2),H+lift+18-y*.4]}
+   if(twin){base.wf=wf??176-w*.72;base.afT=[Math.max(10,x-2),H+lift+18-y*.4]}
    return base;
  }
  for(const name of k.drill){
    const [wind,pass,hit,end]=(nu&&(own[i]?.[name]||vow[name])||strokes[name]).map((v,n)=>set(v,[0,2,4,2][n]));
    const thrust=name==='impale'||name==='riposte', leap=name==='vault', pause=warning[name]+(i%3)-1;
    const dist=steps[name],push=round(dist*.45), recover=mix(end,s,.25);
-   if(name==='reap'){hit.w=74;end.w=73}
+   if(name==='reap'){[hit.w,end.w]=reapW[i]||[74,73]}
    if(name==='cross'){hit.wf=107;end.wf=153;wind.wf=36}
    // A lifted front foot, push from the rear foot, then the back foot catches up.
    wind.fn=[6,3,-9];pass.fn[1]+=5;pass.ff=[-9-push,leap?18:3,22];
