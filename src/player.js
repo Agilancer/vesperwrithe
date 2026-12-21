@@ -63,7 +63,14 @@ const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; }
 // the animation as drawn: the casting pose is laid over whatever his legs are doing (p.over), everything else is p.anim
 // p.pose: a frame held from outside, while he works one of the city's machines (enemies.js updateMech)
 // Contextual poses are visual only. Actions, machines, casts and hits can interrupt them.
+// His six flourishes are drawn on a sheet of their own (hero_moves, lazy: tools/art/hero.mjs MOVES); their anims name it
+// (`pack`). One plays only once that sheet is in (asking starts the load); until then the stock pose plays.
+const MOVES = 'hero_moves', moveIn = (name) => { const an = ART.atlases.hero.anims[name]; return !!an && (!an.pack || need(an.pack)); };
+const sheetOf = (name) => (ART.atlases.hero.frames[name] ? 'hero' : MOVES);
 function accent(p) {
+  const r = flourish(p); return r && moveIn(r[0]) ? r : null;
+}
+function flourish(p) {
   if (p.dead || p.atk || p.pose || p.over || p.state === 'hurt' || p.state === 'flinch') return null;
   if (p.state === 'idle' && p.anim === 'idle' && p.performance?.[0] === 'murderStep' && p.performance[1] === 20) return ['murderStep', 21];
   if (p.state === 'dash' && G.save.abil.shade) return ['murderStep', Math.max(0, p.dashT - 1)];
@@ -410,6 +417,7 @@ export function updatePlayer() {
   p.over = !casting ? null : !p.onGround ? 'castAir' : p.state === 'crouch' ? 'castCrouch' : p.anim === 'run' ? 'castRun' : 'cast';
   if (p.onGround || p.atk || p.over || p.pose || !['jump', 'fall'].includes(p.state)) p.flightMove = null;
   if (p.atk || p.over || p.pose || p.anim !== 'idle') p.bellAt = undefined;
+  if (G.tick > 120) need(MOVES);   // fetched a couple of seconds into play (not on the way in), and kept fresh: he is always on screen
   p.performance = accent(p);
   p.peekT = p.onGround && held.down && p.state === 'crouch' && !p.atk && !p.dead ? p.peekT + 1 : 0;   // long enough on one knee and the view looks down (world.js camera)
   if (--p.blink < -4) p.blink = irnd(150, 320);
@@ -437,7 +445,7 @@ const curIndex = (p) => animAt(shown(p), shownT(p))[0];
 // the body, and while he strikes the smear and the weapon, with the feet at (x, y)
 function paint(ctx, p, x, y, tint = null, bare = false) {
   const H = ART.atlases.hero, i = curIndex(p), an = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook();
-  if (!tint && !bare) heroAs(ctx, an.frames[i], x, y, flip, L, coatShown(), bootsShown()); else draw(ctx, 'hero', an.frames[i], x, y, flip, tint);
+  if (!tint && !bare) heroAs(ctx, an.frames[i], x, y, flip, L, coatShown(), bootsShown()); else draw(ctx, an.pack || 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   if (!a) return;
   const w = WEAPONS[a.id], pk = packOf(a.id); need(pk);
@@ -461,19 +469,19 @@ export function scarfLook(id = shownId('scarf')) {
   LOOKS.set(key, L); return L;
 }
 const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-// the cloth map (assets/sprites/hero_cloth.png: where on his coat and boots each pixel of a frame lies), fetched the
-// first time a harness with a look is shown
-let cloth = null, clothAsked = false;
-function clothReady() {
-  if (cloth) return true; const a = ART.atlases.hero; if (clothAsked || !a || !a.cloth) return false; clothAsked = true;
-  const im = new Image(); im.onload = () => { const c = canvasOf(im.width, im.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); cloth = x; }; im.src = 'assets/' + a.cloth; return false;
+// the cloth maps (assets/sprites/hero_cloth.png and hero_moves_cloth.png: where on his coat and boots each pixel of a
+// frame lies), one beside each of his sheets, each fetched the first time a harness with a look is shown on that sheet
+const cloths = {};
+function clothReady(sheet) {
+  const c = cloths[sheet] || (cloths[sheet] = { x: null, asked: false }); if (c.x) return true; const a = atlasMeta(sheet); if (c.asked || !a || !a.cloth) return false; c.asked = true;
+  const im = new Image(); im.onload = () => { const k = canvasOf(im.width, im.height), x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); c.x = x; }; im.src = 'assets/' + a.cloth; return false;
 }
 // One frame of him as he is dressed: scarf look L, coat look CL, boot look BL (either may be null: his own). A frame is
 // repainted once for each phase of a living look and kept; the three latest outfits are kept (the book tries others on).
 export function heroAs(ctx, name, x, y, flip, L, CL, BL, tick = G.tick) {
-  const a = ART.atlases.hero, f = a.frames[name]; if (!f) return;
-  if ((CL || BL) && !clothReady()) CL = BL = null;
-  if (L.key === 'purple' && !CL && !BL) { draw(ctx, 'hero', name, x, y, flip); return; }
+  const sheet = sheetOf(name), a = ART.atlases[sheet], f = a && a.frames[name]; if (!f || !a.img) return;
+  if ((CL || BL) && !clothReady(sheet)) CL = BL = null;
+  if (L.key === 'purple' && !CL && !BL) { draw(ctx, sheet, name, x, y, flip); return; }
   const lk = L.key + '|' + (CL ? CL.key : '') + '|' + (BL ? BL.key : ''); let W = WRAP.get(lk);
   if (!W) { if (WRAP.size >= 3) WRAP.delete(WRAP.keys().next().value); W = new Map(); WRAP.set(lk, W); }
   const cph = CL && CL.phase ? CL.phase(tick) : -1, bph = BL && BL.phase ? BL.phase(tick) : -1, key = name + (flip ? '|f' : '|') + cph + '|' + bph; let c = W.get(key);
@@ -483,7 +491,7 @@ export function heroAs(ctx, name, x, y, flip, L, CL, BL, tick = G.tick) {
     const d = g.getImageData(0, 0, f.w, f.h), q = d.data;
     if (L.key !== 'purple') { const from = ((ART.palette && ART.palette.HERO && ART.palette.HERO.scarf) || SCARF).map(hexRgb), to = L.S.map(hexRgb);
       for (let k = 0; k < q.length; k += 4) { if (!q[k + 3]) continue; for (let m = 0; m < from.length; m++) if (q[k] === from[m][0] && q[k + 1] === from[m][1] && q[k + 2] === from[m][2]) { const t = to[Math.min(m, to.length - 1)]; q[k] = t[0]; q[k + 1] = t[1]; q[k + 2] = t[2]; break; } } }
-    if (CL || BL) dress(q, cloth.getImageData(f.x, f.y, f.w, f.h).data, f.w, f.h, flip, CL, BL, cph, bph);
+    if (CL || BL) dress(q, cloths[sheet].x.getImageData(f.x, f.y, f.w, f.h).data, f.w, f.h, flip, CL, BL, cph, bph);
     g.putImageData(d, 0, 0); W.set(key, c);
   }
   ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy);

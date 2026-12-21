@@ -10,8 +10,8 @@ import {register} from './_orders.mjs';
 //   shading    tone, lit, seg, ball, slab: banded ramps from the one light (upper front), selective outline in Frame
 // Nothing here rotates or scales a bitmap: every part is rasterised at the angle and size each frame needs.
 import fs from 'node:fs';
-import zlib from 'node:zlib';
 import { Img, C, grid, clamp, lerp, Atlas, hash, bayer } from '../px.mjs';
+import { readPng } from '../arealib/png.mjs';
 import { Frame, ribbon, cyl, band, dir, add, sub, ikp, blend, len, LIGHT } from '../rig.mjs';
 import { INK, GORE, ENV, ZOMBIE, HERO, FOES_DEAD as FD } from '../palette.mjs';
 
@@ -201,16 +201,7 @@ function heroIdle() {
     const img = new Img(f.w, f.h); for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) img.d[y * f.w + x] = png.get(f.x + x, f.y + y); return { img, ox: f.ox, oy: f.oy };
   } catch { return null; }
 }
-export function readPng(file) {
-  const buf = fs.readFileSync(file); let p = 8, W = 0, H = 0; const idat = [];
-  while (p < buf.length) { const n = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + n); if (type === 'IHDR') { W = data.readUInt32BE(0); H = data.readUInt32BE(4); } if (type === 'IDAT') idat.push(data); p += 12 + n; }
-  const raw = zlib.inflateSync(Buffer.concat(idat)), img = new Img(W, H), st = W * 4, prev = Buffer.alloc(st), cur = Buffer.alloc(st);
-  for (let r = 0; r < H; r++) { const f = raw[r * (st + 1)]; raw.copy(cur, 0, r * (st + 1) + 1, (r + 1) * (st + 1));
-    for (let i = 0; i < st; i++) { const a = i >= 4 ? cur[i - 4] : 0, b = prev[i], c = i >= 4 ? prev[i - 4] : 0; let v = cur[i];
-      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1; else if (f === 4) { const q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; } cur[i] = v & 255; }
-    for (let x = 0; x < W; x++) img.d[r * W + x] = ((cur[x * 4 + 3] << 24) | (cur[x * 4 + 2] << 16) | (cur[x * 4 + 1] << 8) | cur[x * 4]) >>> 0; cur.copy(prev); }
-  return img;
-}
+export { readPng };   // (tools/art/arealib/png.mjs: RGBA or indexed)
 
 // ------------------------------------------------------------------------------------------------ small things in flight
 // n views of a thing at n headings: painter(L, u, nrm, c) draws it pointing along u about the pixel centre c

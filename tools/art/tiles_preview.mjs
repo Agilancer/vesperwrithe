@@ -5,8 +5,8 @@
 // fill (tiled from the world origin), an edge strip on each open side, an outer corner cap where two open sides meet.
 // Cells outside the room are SOLID. Slope cells count as solid for their neighbours' edges (see SLOPE_SOLID).
 import fs from 'node:fs';
-import zlib from 'node:zlib';
 import { Img, rng } from './px.mjs';
+import { readPng } from './arealib/png.mjs';
 import { bakeTiles, bakeGates, THEMES } from './tiles.mjs';
 import { sky } from './env.mjs';
 
@@ -31,16 +31,6 @@ function sampleRoom() {
 }
 
 // ---------------------------------------------------------------- png in (the hero, for scale)
-function readPng(file) {
-  const buf = fs.readFileSync(file); let p = 8, W = 0, H = 0; const idat = [];
-  while (p < buf.length) { const len = buf.readUInt32BE(p), type = buf.toString('ascii', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + len); if (type === 'IHDR') { W = data.readUInt32BE(0); H = data.readUInt32BE(4); } if (type === 'IDAT') idat.push(data); p += 12 + len; }
-  const raw = zlib.inflateSync(Buffer.concat(idat)), img = new Img(W, H), st = W * 4, prev = Buffer.alloc(st), cur = Buffer.alloc(st);
-  for (let r = 0; r < H; r++) { const f = raw[r * (st + 1)]; raw.copy(cur, 0, r * (st + 1) + 1, (r + 1) * (st + 1));
-    for (let i = 0; i < st; i++) { const a = i >= 4 ? cur[i - 4] : 0, b = prev[i], c = i >= 4 ? prev[i - 4] : 0; let v = cur[i];
-      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1; else if (f === 4) { const q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; } cur[i] = v & 255; }
-    for (let i = 0; i < W; i++) img.d[r * W + i] = cur.readUInt32LE(i * 4); cur.copy(prev); }
-  return img;
-}
 let HERO = null;
 try { const art = JSON.parse(fs.readFileSync('assets/art.json', 'utf8')), f = art.atlases.hero.frames.idle_0, a = readPng('assets/' + art.atlases.hero.src); HERO = { img: a.crop(f.x, f.y, f.w, f.h), ox: f.ox, oy: f.oy }; } catch { /* no hero yet */ }
 

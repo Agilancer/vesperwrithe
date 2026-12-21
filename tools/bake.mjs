@@ -3,7 +3,7 @@
 // phones never have to hold one huge texture.
 import fs from 'node:fs';
 import { Img, Atlas, C } from './art/px.mjs';
-import { bakeHero } from './art/hero.mjs';
+import { writeHero } from './art/hero.mjs';
 import {finishSheet} from './art/foes/_relief.mjs';
 import { bakeZombies } from './art/zombie.mjs';
 import { bakeProps } from './art/props.mjs';
@@ -31,8 +31,7 @@ fs.mkdirSync(`${out}/sprites`, { recursive: true }); fs.mkdirSync(`${out}/rooms`
 const data = { atlases: {}, rooms: {}, sky: {} }, STRIP = 1024;
 const saveAtlas = (name, atlas, extra) => { const b = atlas.build(); if (name === 'zombie') { finishSheet(b.img,b.frames,extra.kinds); finishSheet(b.img,b.frames,extra.techniques); } b.img.save(`${out}/sprites/${name}.png`); data.atlases[name] = { src: `sprites/${name}.png`, frames: b.frames, ...extra }; console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames'); };
 
-const hero = bakeHero(); saveAtlas('hero', hero.atlas, { anims: hero.anims, tsets: hero.tsets, cloth: 'sprites/hero_cloth.png' });
-hero.clothMap(hero.atlas.build()).save(`${out}/sprites/hero_cloth.png`);   // where on his coat each pixel lies (src/coat.js)
+writeHero(data, out);   // hero and hero_moves (his flourishes, lazy), indexed, each with its cloth map: where on his coat each pixel lies (src/coat.js)
 const zom = bakeZombies(); saveAtlas('zombie', zom.atlas, { kinds: zom.meta, techniques: zom.techniques });
 const props = bakeProps(); saveAtlas('props', props.atlas, props.meta);
 // the doors the game turns on their hinges (src/doors.js): one leaf for every kind and size any doorway of any room
