@@ -26,13 +26,12 @@ import { sfx } from './audio.js';
 import { stat, gift, defence, loose, cast, boomOut, flaskOut, thorns, packOf, inHand, wornIn } from './magic.js';
 import { plungeLand } from './enemies.js';
 import { wardBroke } from './familiars.js';
+import { CANCEL, TYPE_CANCEL, armAtk, strPart } from './heft.js';
 import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf, edgeOf, colossalThud } from './techs.js';
 
 const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
    JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34, HT_SLIDE = 22;
 const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
-const CANCEL = { slash: 14, crush: 17, heavy: 26, thrust: 16, stab: 7, whip: 15, throw: 12, shoot: 18 };
-const TYPE_CANCEL = { javelin: 20, flask: 16 };   // a javelin is a full cast, a flask a lob: neither is flicked out like a knife              // the tick from which a new attack may cut the settle short (never before its last striking frame is over: a heavy blow keeps its weight)
 const BUF = 6;                                                               // ticks an early press of strike, dodge or cast is remembered (jump keeps its own seven)
 const DASH_TAIL = 12, DASH_CD = 18;                                          // from this tick of a backdash he may crouch, jump or strike out of its skid; ticks before the next one
 const TURN = 5, SKID = 5;                                                    // the pivot at a run and the brake: short, and never a step backwards
@@ -58,7 +57,8 @@ export const hbox = (p) => {
   if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 : 0; dx = clamp(lean - 7, 0, 20) * p.face; }   // (eased in from a shoulder 2 px out, so a turned shoulder never hops the box)
   return [p.x - HW + dx, p.y - h, HW * 2, h];
 };
-export const atkPower = () => WEAPONS[inHand()].atk + edgeOf(inHand()) + gift('atk') + Math.floor(stat('str') * 0.6);
+// one blow of the weapon in his hand: its attack as its kind hits, its edge, and his strength weighed by the swing (src/heft.js)
+export const atkPower = () => { const id = inHand(); return armAtk(id) + edgeOf(id) + strPart(id, stat('str'), gift('atk')); };
 const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; } };
 // the animation as drawn: the casting pose is laid over whatever his legs are doing (p.over), everything else is p.anim
 // p.pose: a frame held from outside, while he works one of the city's machines (enemies.js updateMech)

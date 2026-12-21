@@ -13,7 +13,8 @@ let saved, pad;
 globalThis.localStorage = { setItem: (_, value) => { saved = value; }, getItem: () => saved };
 Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [pad] } });
 const { makePlayer, updatePlayer, atkPower, attackBox } = await import('../src/player.js');
-const { grant, equip, gift } = await import('../src/magic.js');
+const { grant, equip, gift, stat } = await import('../src/magic.js');
+const { armAtk, strPart } = await import('../src/heft.js');
 const { edgeOf } = await import('../src/techs.js');
 const { sell, toSell, worn } = await import('../src/shop.js');
 const { poll, force, pressed, label } = await import('../src/input.js');
@@ -91,7 +92,7 @@ for (const [index, id] of ids.entries()) {
   assert.equal(a.id, id);
   assert.equal(a.name, w.anim + '_stand');
   assert.equal(a.sp, w.speed);
-  assert.equal(atkPower(), w.atk + edgeOf(id) + Math.floor((G.save.str + (w.str || 0)) * 0.6));   // (edgeOf: what the weapon in hand adds of its own, e.g. a fifth while he is unhurt: src/techs.js)
+  assert.equal(atkPower(), armAtk(id) + edgeOf(id) + strPart(id, G.save.str + (w.str || 0), gift('atk')));   // (strength weighed by the swing: src/heft.js; edgeOf: what the weapon in hand adds of its own, e.g. a fifth while he is unhurt: src/techs.js)
   assert.equal(gift('crit'), w.crit || 0);
   const length = animLen(atlases.hero.anims[a.name]);
   let hit = false;
@@ -140,7 +141,7 @@ tick({ attack: true });
 equip('weapon', 'dagger');
 for (let i = 0; i < 26; i++) tick();
 assert.equal(tick({ attack: true }).id, 'claymore');
-assert.equal(atkPower(), WEAPONS.claymore.atk + 4);
+assert.equal(atkPower(), armAtk('claymore') + strPart('claymore', stat('str'), gift('atk')));   // the blade in hand, not the one put on
 advanceUntil(() => p.atk?.id === 'dagger');
 
 p = reset('crossblade', 'ravenwing');

@@ -9,6 +9,7 @@
 //     dark, a spiral lance, a whirlwind, a cloud, three souls in orbit, a spectral host, a volley, a splinter, the moon-cut,
 //     the whirlwind of the blade. Everything is drawn here in the ramps of afframps.js, rasterised as it goes, never a
 //     bitmap turned or scaled (the flung weapon flies in the angles the arms pack already holds).
+import { armAtk, strPart } from './heft.js';
 import { G, WEAPONS, rnd, irnd, clamp, overlap } from './state.js';
 import { TECHS, AFFLICT } from './arms.js';
 import { AFF_RAMP, PLAIN_RAMP } from './afframps.js';
@@ -37,7 +38,7 @@ const oathEdge = (w) => { if (!w.oath) return 0; const lv = G.save.deep || 0, t 
 // vigil (a fifth more while he has nine tenths of his life or better)
 export const giftLive = (id) => { const w = WEAPONS[id], s = G.save; if (!w || !s.hpMax) return 0; const r = s.hp / s.hpMax; return (w.brink ? clamp((0.5 - r) / 0.2, 0, 1) * 0.4 : 0) + (w.vigil && r >= 0.9 ? 0.2 : 0); };
 export const edgeOf = (id) => { const w = WEAPONS[id]; if (!w) return 0; const flat = thirstOf(id) + (w.age ? ageOf() : 0) + oathEdge(w), m = giftLive(id);
-  return flat + (m ? Math.round((w.atk + flat + gift('atk') + Math.floor(stat('str') * 0.6)) * m) : 0); };
+  return flat + (m ? Math.round((armAtk(id) + flat + strPart(id, stat('str'), gift('atk'))) * m) : 0); };
 
 // ---------------------------------------------------------------- glows: a lazy frame ringed in its affliction's light
 const GLOW = new Map();
@@ -118,8 +119,8 @@ export function killed(e, w, p) {
   if (w.thirst && id) { const s = G.save; s.thirst = s.thirst || {}; s.thirst[id] = (s.thirst[id] || 0) + 1; if (s.thirst[id] % 20 === 0 && s.thirst[id] <= 500) number(p.x, p.y - 72, 'THIRST +1', RAMP('bleed')[4]); }
   if (w.kindle && w.aff) {   // its kills spread it: what it slew bursts, and those beside it take the affliction (which may meet one they hold)
     const b = foeBox(e), x = b[0] + b[2] / 2, y = b[1] + b[3] / 2; burst(w.aff, x, y, 14, 14); T().push({ kind: 'kring', x, y, aff: w.aff, t: 0, life: 12 });
-    for (const z of foes()) { if (z === e) continue; const zb = foeBox(z); if (Math.hypot(zb[0] + zb[2] / 2 - x, zb[1] + zb[3] / 2 - y) < 64) afflict(z, w.aff, Math.max(2, w.atk * 0.6), { share: 0.6, from: x, lay: true }); } }
-  if (w.souls) { const b = foeBox(e); T().push({ kind: 'soul', x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, vx: 0, vy: -2, t: 0, life: 150, dmg: Math.max(2, Math.round(w.atk * 0.6)), aff: w.aff || 'curse', hits: new Set() }); }
+    for (const z of foes()) { if (z === e) continue; const zb = foeBox(z); if (Math.hypot(zb[0] + zb[2] / 2 - x, zb[1] + zb[3] / 2 - y) < 64) afflict(z, w.aff, Math.max(2, (id ? armAtk(id) : w.atk) * 0.6), { share: 0.6, from: x, lay: true }); } }
+  if (w.souls) { const b = foeBox(e); T().push({ kind: 'soul', x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, vx: 0, vy: -2, t: 0, life: 150, dmg: Math.max(2, Math.round((id ? armAtk(id) : w.atk) * 0.6)), aff: w.aff || 'curse', hits: new Set() }); }
 }
 
 // ---------------------------------------------------------------- the arts
