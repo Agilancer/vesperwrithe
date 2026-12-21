@@ -27,6 +27,8 @@ import { VENDORS } from './vendors.js';
 import { sfx } from './audio.js';
 import { MECH, LOOK, HOW, infoOf, iconFrame, whereFound, allKept, keptBy, isCity } from './relics.js';
 import { drawMarks, markIcon } from './marks.js';
+import { PLAQUES, LETTERS, PORTENTS, WAKE, LORDS } from './lore.js';
+import { BOSSES } from './bosses/index.js';
 
 // ---- colours, copied from tools/art/palette.mjs (dark -> light)
 const INK = '#140d1f', NIGHT = '#04030c';
@@ -136,7 +138,7 @@ export function tickHud() {
   // been read makes way for the next
   if (G.get && ++G.get.t > getLife(G.get)) G.get = null;
   const q = G.gets; if (q && q.length) { const b = G.get; if (!b) G.get = q.shift(); else if (b.t > 60 && b.t < getLife(b) - TAB_OUT) b.t = getLife(b) - TAB_OUT; }
-  if (G.msg) { const m = G.msg; if (m.sign && G.tick - m.near > 3 && m.t < MSG_LIFE - 50) m.t = MSG_LIFE - 50; if (++m.t > MSG_LIFE) G.msg = null; }   // a sign he has walked away from is gone within a second
+  if (G.msg) { const m = G.msg; const life = m.life || MSG_LIFE; if (m.sign && G.tick - m.near > 3 && m.t < life - 50) m.t = life - 50; if (++m.t > life) G.msg = null; }   // (a lord's line has its own time: src/lore.js sayBoss)   // a sign he has walked away from is gone within a second
 }
 const BANNER_LIFE = 112, CARD_LIFE = 180, MSG_LIFE = 190;
 const lifeOf = (b) => b.life || (b.gold && b.sub ? 200 : BANNER_LIFE), getLife = (b) => (b.item && ITEM(b.item) && ITEM(b.item).rare ? 270 : CARD_LIFE);   // a relic is given its time
@@ -222,7 +224,7 @@ function drawCaption(ctx, m, safe) {
   // over his head; where the head of the screen leaves no room for that, under his feet
   const fray = G.lock || G.enemies.some((e) => !e.dead && !e.asleep && Math.abs(e.x - m.x) < 170 && Math.abs(e.y - m.y) < 90);   // never hung across a foe's wind-up
   let y = over - 4 - h, tail = true; if (y < top || fray) { tail = false; y = !touchActive() && under + h <= G.vh - 4 - safe.b ? under : top; }   // on a phone the foot of the screen is the pad's and the keys'
-  const k = inOut(m.t, 8, MSG_LIFE, 10); wipeDraw(ctx, a, x, y, k);
+  const k = inOut(m.t, 8, m.life || MSG_LIFE, 10); wipeDraw(ctx, a, x, y, k);
   if (tail && k >= 1) grid(ctx, clamp(sx - 5, x + 16, x + w - 27), y + h - 2, TAIL, { ...GP, n: DEEP[0] });
 }
 // what a scenario asks of him, and how far along he is: the same slip, at the head of the screen. Its goal; after a point
@@ -264,7 +266,19 @@ function cardFacts(id) {   // [words, colour, set close to the one before]
 const TAB_H = 24, TAB_IN = 8, TAB_OUT = 10, WELL = 5, NAME_X = 29, TAB_PAD = 9;
 const tabIns = (j) => Math.round((j * 4) / (TAB_H - 1));   // its sides lean in toward the foot: a tab hung from the edge
 const cutRead = (t, w) => { if (readW(t) <= w) return t; while (t.length > 3 && readW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };
+// the book of the tale, for a tab that says the Codex has something new in it: a purple binding, a gold band, the page edges
+const CODEX_ICON = ['.oooooooooo.', 'o3PPPPPPPPPo', 'o3pppppppppo', 'o3pp4444pppo', 'o3pp2222pppo', 'o3pppppppppo', 'o3pppppppppo', 'o3pppppppppo', 'o3pppppppppo', 'o3kkkkkkkkko', 'o355555555so', '.oooooooooo.'];
+function codexTab(b, room) {
+  const head = 'Codex updated:', nm = cutRead(b.codex, Math.max(40, room - NAME_X - TAB_PAD - 1 - readW(head) - 5)), w = (NAME_X + readW(head) + 5 + readW(nm) + TAB_PAD + 1) & ~1, h = TAB_H, a = canvasOf(w, h), c = a.getContext('2d');
+  for (let j = 0; j < h; j++) { const ins = tabIns(j); R(c, INK, ins, j, w - ins * 2, 1); if (j < h - 1) R(c, DEEP[1], ins + 1, j, w - ins * 2 - 2, 1); }
+  { const ins = tabIns(h - 3), rw = w - ins * 2 - 4, t = Math.round(rw / 3); R(c, GOLD[1], ins + 2, h - 3, rw, 1); R(c, GOLD[3], ins + 2 + t, h - 3, rw - 2 * t, 1); }
+  R(c, INK, WELL + 1, 1, 18, 20); R(c, INK, WELL, 2, 20, 18); R(c, DEEP[3], WELL + 1, 2, 18, 18); R(c, DEEP[2], WELL + 1, 2, 18, 1); R(c, DEEP[2], WELL + 1, 2, 1, 18);
+  grid(c, WELL + 4, 5, CODEX_ICON, { ...GP, s: STONE[6] });
+  read(c, head, NAME_X, 8, DIM); read(c, nm, NAME_X + readW(head) + 5, 8, GOLD[4]);
+  return { img: a, ready: true };
+}
 function tabArt(b, room) {
+  if (b.codex) return codexTab(b, room);
   const id = b.item || null, it = id ? ITEM(id) : null, k = id ? kindOf(id) : 'draught', rare = !!(it && it.rare), grand = rare || k === 'spell' || k === 'fam';
   const name = id ? it.name : DRAUGHT.name, gap = (f, i) => (i ? (f[2] ? 3 : 11) : 0), fw = (fs) => fs.reduce((n, f, i) => n + readW(f[0]) + gap(f, i), 0);
   const wOf = (nw, fs = []) => (NAME_X + nw + (fs.length ? 14 + fw(fs) : 0) + TAB_PAD + 1) & ~1, nameRoom = room - NAME_X - TAB_PAD - 1;
@@ -372,7 +386,7 @@ function miniMap(ctx, right, top) {
 }
 
 // ---- the pause book
-const PAGES = ['Status', 'Equipment', 'Outfit', 'Relics', 'Map'], OUTFIT_PAGE = 2, RELIC_PAGE = 3, MAP_PAGE = 4, CONTROLS_PAGE = 5;
+const PAGES = ['Status', 'Equipment', 'Outfit', 'Relics', 'Map', 'Codex'], OUTFIT_PAGE = 2, RELIC_PAGE = 3, MAP_PAGE = 4, CODEX_PAGE = 5, CONTROLS_PAGE = 6;
 const pages = () => (touchUI.on ? [...PAGES, 'Controls'] : PAGES);   // the touch controls' page, on a screen that has them
 const setMenu = (m) => { G.menu = m; document.body.classList.toggle('menu', !!(m || G.got)); };
 // the book opens on its first page, or (from the notice of a relic just found) on the Relics page with that relic chosen
@@ -414,7 +428,7 @@ export function updateMenu() {
   const turn = (d) => { const n = pages().length; m.page = (m.page + d + n) % n; m.cf = -1; m.focus = 'slots'; m.ofocus = 'slots'; if (m.page === 1) m.slot = d > 0 ? 0 : SLOTS.length - 1; if (m.page === OUTFIT_PAGE) m.oslot = d > 0 ? 0 : PLACES.length - 1; sfx('tick'); };
   // on the equipment page left and right walk the row of places first, and only turn the page from its ends
   const was = m.page;
-  if (m.page !== 1 && m.page !== OUTFIT_PAGE && m.page !== RELIC_PAGE && !(m.page === MAP_PAGE && held.attack) && !(m.page === CONTROLS_PAGE && m.cf >= 0)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
+  if (m.page !== 1 && m.page !== OUTFIT_PAGE && m.page !== RELIC_PAGE && m.page !== CODEX_PAGE && !(m.page === MAP_PAGE && held.attack) && !(m.page === CONTROLS_PAGE && m.cf >= 0)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
   if (act && act.page !== undefined && act.page !== m.page) { m.page = act.page; m.focus = 'slots'; m.ofocus = 'slots'; m.cf = -1; sfx('tick'); }
   else if (m.page === CONTROLS_PAGE && was === CONTROLS_PAGE) {
     // the touch controls: how see-through, how big, and where (the editor). Up and down choose; left and right set a
@@ -450,6 +464,18 @@ export function updateMenu() {
       if (pressed.jump || pressed.attack) show(); if (pressed.dash) { m.ofocus = 'slots'; sfx('tick'); }
     }
     if (m.ofocus === 'list') m.osel = clamp(m.osel || 0, 0, n - 1);
+  }
+  else if (m.page === CODEX_PAGE && was === CODEX_PAGE) {
+    // left and right walk the four sections and turn the page from the ends; up and down walk the entries
+    m.hold = held.up || held.down ? (m.hold || 0) + 1 : 0; m.cx = m.cx || 0; const n = codexOf(m.cx).length, was2 = m.csel || 0;
+    if (act && act.ctab !== undefined) { if (m.cx !== act.ctab) { m.cx = act.ctab; m.csel = 0; m.ctop = 0; sfx('tick'); } }
+    else if (act && act.centry !== undefined) m.csel = act.centry;
+    else if (act && act.cscroll) { m.csel = clamp((m.csel || 0) + act.cscroll * (m.crows || 8), 0, n - 1); m.ctop = (m.ctop || 0) + act.cscroll * (m.crows || 8); }
+    else if (pressed.left) { if (m.cx === 0) turn(-1); else { m.cx--; m.csel = 0; m.ctop = 0; sfx('tick'); } }
+    else if (pressed.right) { if (m.cx === CODEX_TABS.length - 1) turn(1); else { m.cx++; m.csel = 0; m.ctop = 0; sfx('tick'); } }
+    else if (repeat(m, 'down') && (m.csel || 0) < n - 1) m.csel = (m.csel || 0) + 1;
+    else if (repeat(m, 'up') && (m.csel || 0) > 0) m.csel--;
+    if (m.page === CODEX_PAGE) { m.csel = clamp(m.csel || 0, 0, Math.max(0, codexOf(m.cx).length - 1)); if (m.csel !== was2) sfx('tick'); }
   }
   else if (m.page === RELIC_PAGE && was === RELIC_PAGE) {
     // the arrows walk the grid of relics (every place in it, found or not); left and right turn the page from its ends
@@ -656,12 +682,14 @@ export function drawMenu(ctx) {
   veil(ctx, 0, 0, G.vw, G.vh, NIGHT, 12); ctx.drawImage(bookArt(W, H), x, y); m.hot = [];
   // page names across the head; the castle's bell hangs between them and the way out
   let tx = x + 30;
-  pages().forEach((p, i) => { const on = i === m.page, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } m.hot.push({ x: tx - 12, y: y + 4, w: w + 24, h: 30, page: i }); tx += w + 24; });
+  // the page names share the head with the way out: as many pages as there are, a little closer when they must be
+  const pg = pages(), room = W - 30 - (touch ? 50 : textW(label('menu') + ' CLOSE') + 24), gap = clamp(Math.floor((room - pg.reduce((n, p) => n + titleW(p), 0)) / pg.length), 6, 24);
+  pg.forEach((p, i) => { const on = i === m.page, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } m.hot.push({ x: tx - (gap >> 1), y: y + 4, w: w + gap, h: 30, page: i }); tx += w + gap; });
   if (touch) { ctx.drawImage(cached('close', 21, 17, (c) => { oct(c, INK, 0, 0, 21, 17, 3); oct(c, GOLD[3], 0, 0, 21, 17, 3, 1); oct(c, RED[1], 0, 0, 21, 17, 3, 2); R(c, RED[2], 4, 2, 13, 1); text(c, '×', 8, 5, MOON); }), x + W - 36, y + 12); m.hot.push({ x: x + W - 46, y, w: 46, h: 34, close: true }); }
   else text(ctx, label('menu') + ' CLOSE', x + W - 16, y + 17, FAINT, { align: 1 });
-  { const bx = Math.min(x + W - 16 - (touch ? 30 : textW(label('menu') + ' CLOSE') + 8) - 12, Math.max(tx, x + (W >> 1) - 4)); if (bx >= tx - 10) grid(ctx, bx, y + 13, BELL_S, GP); }   // the bell, where the page names leave it room
+  { const bx = Math.min(x + W - 16 - (touch ? 30 : textW(label('menu') + ' CLOSE') + 8) - 12, Math.max(tx, x + (W >> 1) - 4)); if (bx >= tx - gap + 2) grid(ctx, bx, y + 13, BELL_S, GP); }   // the bell, where the page names leave it room
   const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10), pitch = Hc >= 150 ? 10 : 9;
-  if (!touch) text(ctx, m.page === CONTROLS_PAGE ? (m.cf >= 0 ? '↑ ↓ CHOOSE    ← → SET    ' + label('jump') + ': DO IT    ' + label('dash') + ': BACK' : '↓ CHOOSE    ← → TURN THE PAGE') : m.page === RELIC_PAGE ? '↑ ↓ ← → CHOOSE    ← → FROM THE ENDS: TURN THE PAGE' : m.page === OUTFIT_PAGE ? (m.ofocus === 'list' ? '↑ ↓ CHOOSE    ' + label('jump') + ': SHOW IT    ' + label('dash') + ': BACK' : '← → CHOOSE    ↓ OPEN    ' + label('spell') + ': ALL AS WORN') : m.page !== 1 ? '← → TURN THE PAGE' : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (weaponSlot(SLOTS[m.slot].id) && !m.sort?.[SLOTS[m.slot].id] ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('spell') + ': ORDER', x + W / 2, y + H - 21, FAINT, { align: 0.5 });
+  if (!touch) text(ctx, m.page === CONTROLS_PAGE ? (m.cf >= 0 ? '↑ ↓ CHOOSE    ← → SET    ' + label('jump') + ': DO IT    ' + label('dash') + ': BACK' : '↓ CHOOSE    ← → TURN THE PAGE') : m.page === RELIC_PAGE ? '↑ ↓ ← → CHOOSE    ← → FROM THE ENDS: TURN THE PAGE' : m.page === CODEX_PAGE ? '↑ ↓ CHOOSE    ← → A SECTION, AND FROM THE ENDS: TURN THE PAGE' : m.page === OUTFIT_PAGE ? (m.ofocus === 'list' ? '↑ ↓ CHOOSE    ' + label('jump') + ': SHOW IT    ' + label('dash') + ': BACK' : '← → CHOOSE    ↓ OPEN    ' + label('spell') + ': ALL AS WORN') : m.page !== 1 ? '← → TURN THE PAGE' : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (weaponSlot(SLOTS[m.slot].id) && !m.sort?.[SLOTS[m.slot].id] ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('spell') + ': ORDER', x + W / 2, y + H - 21, FAINT, { align: 0.5 });
   if (m.page === 0) {
     // the hero in his niche
     const hf = (ART.atlases.hero && ART.atlases.hero.frames.idle_0) || { w: 33, h: 66 }, nw = Math.max(54, hf.w + 22), nh = Math.min(Hc - 13, hf.h + 34);
@@ -745,6 +773,7 @@ export function drawMenu(ctx) {
     } else if (!touch && m.focus === 'slots') text(ctx, label('jump') + ': CHOOSE', px + pw, ay + 6, FAINT, { align: 1 });
   } else if (m.page === OUTFIT_PAGE) drawOutfit(ctx, m, s, X, Y, Wc, Hc, touch);
   else if (m.page === RELIC_PAGE) drawRelics(ctx, m, s, X, Y, Wc, Hc, touch);
+  else if (m.page === CODEX_PAGE) drawCodex(ctx, m, s, X, Y, Wc, Hc, touch);
   else if (m.page === CONTROLS_PAGE) drawControlsPage(ctx, m, X, Y, Wc, Hc);
   else {
     // the chart of the castle, a grid of screens inked on parchment
@@ -879,6 +908,53 @@ function drawRelics(ctx, m, s, X, Y, Wc, Hc, touch) {
   y += 4; for (const l of wrap(info.text, pw)) { if (y + 8 > stop) break; text(ctx, l, px, y, MOON); y += 10; }
   if (how) { text(ctx, 'HOW', px, foot - 8, FAINT); text(ctx, fit(how, pw - textW('HOW') - 6), px + textW('HOW') + 6, foot - 8, GOLD[4]); }
   const w = whereFound(key, s); if (w) { text(ctx, 'FOUND IN', px, foot + 4, FAINT); text(ctx, fit(w.toUpperCase(), pw), px, foot + 14, PALE); }
+}
+
+// ---- the Codex: what the book keeps of the tale (src/lore.js), in four sections. The Chronicle (the stones he has read,
+// the keys and tokens of Phobos), the Forty Portents and the Unquiet Wake (each once slain), the Lords (each once fallen)
+// and the castle's relics. An entry not yet come to is a row of question marks, with where it is to be looked for.
+const placeOf = (room) => { const r = ROOMS[room]; return ((r && r.area && AREA[r.area] && AREA[r.area].name) || (r && r.name) || '').toUpperCase(); };
+const CODEX_TABS = [
+  { name: 'CHRONICLE', list: () => [...PLAQUES.map((q) => ({ k: 'plaques', id: q.id, name: q.name, text: q.text, where: placeOf(q.room) })), ...Object.entries(LETTERS).map(([id, l]) => ({ k: 'letters', id, name: l.name, text: l.text, where: 'THE CITY STATE OF PHOBOS' }))] },
+  { name: 'PORTENTS', list: () => Object.entries(PORTENTS).map(([id, v]) => ({ k: 'portents', id, name: v.name, text: v.text, where: v.where })) },
+  { name: 'UNQUIET WAKE', list: () => Object.entries(WAKE).map(([id, v]) => ({ k: 'wakes', id, name: v.name, text: v.text, where: v.where })) },
+  { name: 'LORDS', list: () => [...Object.keys(LORDS).filter((a) => BOSSES[a]).map((a) => ({ k: 'bosses', id: a, name: titled(BOSSES[a].name), text: LORDS[a], where: (AREA[a] && AREA[a].name ? AREA[a].name : placeOf(a)).toUpperCase() || 'THE VESPER ROAD' })),
+    ...allKept().filter((k) => !isCity(k)).map((k) => ({ k: 'relic', id: k, name: titled(infoOf(k).name), text: (LOOK[k] ? LOOK[k] + ' ' : '') + infoOf(k).text, where: 'CASTLE VELSCOUR' }))] },
+];
+let codexMemo = null;
+const codexOf = (i) => { if (!codexMemo) codexMemo = CODEX_TABS.map((t) => t.list()); return codexMemo[clamp(i | 0, 0, CODEX_TABS.length - 1)]; };
+const knows = (s, q) => (q.k === 'relic' ? !!s.abil[q.id] : !!(s.codex && s.codex[q.k] && s.codex[q.k].includes(q.id)));
+function drawCodex(ctx, m, s, X, Y, Wc, Hc, touch) {
+  const cx = clamp(m.cx || 0, 0, CODEX_TABS.length - 1); m.cx = cx;
+  // the four sections across the top, each with how much of it is filled
+  let tx = X + 4;
+  CODEX_TABS.forEach((t, i) => {
+    const l = codexOf(i), have = l.filter((q) => knows(s, q)).length, on = i === cx, lab = t.name, num = have + '/' + l.length, w = textW(lab) + 5 + textW(num) + 10;
+    if (on) { R(ctx, INK, tx, Y, w, 12); R(ctx, PURPLE[1], tx + 1, Y + 1, w - 2, 10); R(ctx, GOLD[4], tx + 1, Y + 11, w - 2, 1); }
+    text(ctx, lab, tx + 5, Y + 3, on ? GOLD[4] : DIM, { shadow: null }); text(ctx, num, tx + 5 + textW(lab) + 5, Y + 3, on ? PURPLE[4] : FAINT, { shadow: null });
+    m.hot.push({ x: tx, y: Y - 2, w, h: 15, ctab: i }); tx += w + 4;
+  });
+  const L = codexOf(cx), n = L.length, top = Y + 16, h = Hc - 16, lw = clamp(Math.floor(Wc * 0.36), 112, 150), rows = Math.max(3, Math.floor((h - 8) / 11)); m.crows = rows;
+  const sel = clamp(m.csel || 0, 0, n - 1); m.csel = sel;
+  m.ctop = clamp(m.ctop ?? 0, Math.max(0, sel - rows + 1), Math.min(sel, Math.max(0, n - rows)));
+  panel(ctx, X, top, lw, h);
+  for (let r = 0; r < rows && m.ctop + r < n; r++) {
+    const i = m.ctop + r, q = L[i], k = knows(s, q), y = top + 4 + r * 11, on = i === sel;
+    if (on) { R(ctx, PURPLE[1], X + 3, y - 1, lw - 6, 11); R(ctx, GOLD[3], X + 3, y - 1, 1, 11); }
+    const nm = k ? q.name : '? ? ?', cut = (t) => { if (readW(t) <= lw - 16) return t; while (t.length > 3 && readW(t + '.') > lw - 16) t = t.slice(0, -1); return t.trimEnd() + '.'; };
+    read(ctx, cut(nm), X + 8, y, on ? GOLD[4] : k ? PALE : FAINT);
+    m.hot.push({ x: X, y: y - 1, w: lw, h: 11, centry: i });
+  }
+  if (m.ctop > 0) { grid(ctx, X + lw - 11, top + 2, ['..4..', '.444.', '44444'], GP); m.hot.push({ x: X + lw - 18, y: top - 2, w: 18, h: 14, cscroll: -1 }); }
+  if (m.ctop + rows < n) { grid(ctx, X + lw - 11, top + h - 6, ['44444', '.444.', '..4..'], GP); m.hot.push({ x: X + lw - 18, y: top + h - 12, w: 18, h: 14, cscroll: 1 }); }
+  // the chosen entry
+  const dx = X + lw + 4, dw = X + Wc - dx, px = dx + 8, pw = dw - 16, q = L[sel], k = knows(s, q); panel(ctx, dx, top, dw, h);
+  let y = top + 6;
+  if (k) { if (titleW(q.name) <= pw) { title(ctx, q.name, px, y, GOLD[4]); y += 16; } else { for (const l of wrap(q.name, pw, readW).slice(0, 2)) { read(ctx, l, px, y, GOLD[4]); y += 11; } y += 3; } }
+  else { text(ctx, '? ? ?', px, y + 3, FAINT); y += 16; }
+  text(ctx, q.where || '', px, y, PURPLE[4]); y += 10; R(ctx, DEEP[3], px, y, pw, 1); y += 5;
+  const body = k ? sentence(q.text) : sentence(q.k === 'plaques' ? 'NOT YET READ. A STONE WAITS TO BE READ THERE.' : q.k === 'letters' ? 'NOT YET HELD. A KEY OR TOKEN OF THE CITY, TAKEN FROM ITS LORD OR WON FROM ITS WORKS.' : q.k === 'bosses' ? 'NOT YET FALLEN.' : q.k === 'relic' ? 'NOT YET FOUND.' : 'NOT YET MET. IT KEEPS TO THAT PLACE, AND IS WRITTEN HERE ONCE IT IS SLAIN.');
+  for (const l of wrap(body, pw, readW)) { if (y + 10 > top + h - 4) break; read(ctx, l, px, y, k ? PALE : FAINT); y += 11; }
 }
 
 // ---- the notice of a thing found. The world stops; a plate says what he has picked up and what it does, and how to
@@ -1061,7 +1137,7 @@ const SAY = {
 const say = (k, who = G.shop && G.shop.who) => { const V = VENDORS[who], a = (V && V.say[k]) || SAY[k]; return a[G.tick % a.length]; };
 const shopList = (m) => (m.tab ? toSell() : forSale(m.who));
 // who keeps the stall: a Bellmourn trader, or the librarian; a bust of them, cut from their standing frame (never scaled)
-const keeper = (who) => VENDORS[who] || { name: 'The Librarian', title: 'Keeper of the library', he: 'HE' };
+const keeper = (who) => VENDORS[who] || { name: 'Master Aldric Pell', title: 'Keeper of the Long Library', he: 'HE' };   // the librarian these forty years (src/lore.js)
 function bust(ctx, who, x, y, h) {
   const [at, fr] = VENDORS[who] ? (who === 'homunculus' ? ['folk_smith', 'homunculus_wait_0'] : ['folk_town', who + '_idle_0']) : ['npc', 'librarian_0'];
   if (!need(at)) return; const A = ART.atlases[at], f = A && A.frames[fr]; if (!f) return;

@@ -160,6 +160,11 @@ function update() {
   poll(); G.tick++; score();
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
   if (G.ending) { updateEnding(); return; }   // the end of the journey (src/ending.js): the world waits under it
+  if (G.wantHome) {   // the ending's "Home to Bellmourn": he wakes by the East Gate's font at dawn, and the town has things to say (src/lore.js)
+    G.wantHome = false; const r = ROOMS.bellmourn_inn, f = r && r.ents.find((e) => e.type === 'save');
+    if (f) { goRoom('bellmourn_inn', f.x - 56, f.y, 1); G.msg = { text: 'DAWN OVER BELLMOURN. AT MIDNIGHT THE BELL KEPT ITS PEACE, AND NOW THE EAST IS GREY.', t: 0, life: 320 }; }
+    return;
+  }
   if (touchUI.edit) { updateTouchEdit(); return; }   // the touch controls being moved (the book's Controls page): the world waits
   if (G.menu) { updateMenu(); return; }
   if (G.warpSel) { updateWarp(); return; }

@@ -19,6 +19,7 @@ import { PIC } from './title.js';
 import { sfx } from './audio.js';
 import { keptBy, allKept } from './relics.js';
 import { ALL_IDS } from './gear.js';
+import { PORTENTS, WAKE, codexShare } from './lore.js';
 
 const NIGHT = '#04030c', INK = '#140d1f', SKY1 = '#080818', MOON = '#fffbe6', DIM = '#8f98b5', FAINT = '#5a5f82', PLATE = '#3a2c55', PURPLE = '#9a57d8';
 const GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868', '#fff6c4'];
@@ -34,13 +35,15 @@ const CARDS = [
   ['Manual Attack Animation Rigging by', 'Jamie Herrington'],
 ];
 // the tale: one paragraph a page-turn, in the game's capitals (set as prose by sentence())
+// (Dawn Over Bellmourn: the sword, then the bell, the city's gates, the Long Library's ledger, and Straker out of the mist)
 const TALE = [
   'THE FIRE IS OUT IN VELSCOUR. THE SWORD STANDS IN THE DAIS WHERE HE SET IT, AND NOTHING HAS COME TO TAKE IT UP.',
   'AT MIDNIGHT THE BELL OF BELLMOURN DID NOT RING. IN ALL THE CASTLE NOT ONE OF THE DEAD TURNED ITS HEAD.',
-  'IN PHOBOS THEY LEFT THE GATES OPEN TILL MORNING. NOBODY ASKED WHO HAD OPENED THEM.',
-  'LORD STRAKER CAME DOWN THE VESPER ROAD AT FIRST LIGHT, HIS SCARF THE ONLY COLOUR ON IT.',
+  'IN PHOBOS THEY LEFT THE GATES OPEN TILL MORNING, AND THE PENNYLESS, THE QUIET WATCH AND THE ASHWARDENS WALKED OUT INTO THE FIRST LIGHT.',
+  'IN THE LONG LIBRARY MASTER ALDRIC PELL WROTE ONE LAST LINE IN THE LEDGER, BLOTTED IT, AND CLOSED THE BOOK.',
+  'LORD STRAKER CAME OUT OF THE MIST ON THE VESPER ROAD AT FIRST LIGHT, HIS SCARF THE ONLY COLOUR ON IT.',
 ];
-const CLOSE = 48, LINE_IN = 28, PARA = 150;
+const CLOSE = 48, LINE_IN = 28, PARA = 140;
 // a card's time: the bars close first (BARS), then each card comes in, holds, goes, and the dark holds a beat between
 const BARS = 70, IN = 40, HOLD = 230, OUT = 34, GAP = 30, CARD = IN + HOLD + OUT + GAP, FIRST = 90;   // the first holds the longer
 
@@ -59,7 +62,7 @@ export function watchEnding() {
 
 export function beginEnding(at) {
   const s = G.save;
-  if (s.bosses && s.bosses.spire && !s.cleared) { s.cleared = { time: s.time, lvl: s.lvl, at: Date.now() }; s.clears = (s.clears || 0) + 1; storeSave(); }
+  if (s.bosses && s.bosses.spire && !s.cleared) { s.cleared = { time: s.time, lvl: s.lvl, at: Date.now() }; s.clears = (s.clears || 0) + 1; s.crown = true; storeSave(); }   // the crown on the title (src/title.js)
   G.ending = { st: 'close', t: 0, rows: ledger(s), ci: 0, ct: 0, motes: [], sel: 0, hot: [] };
   if (G.player) { G.player.vx = 0; G.player.atk = null; }
   if (at === 'credits') { G.ending.st = 'credits'; G.ending.t = 0; }
@@ -83,6 +86,9 @@ export function ledger(s) {
     ['RELICS', keptBy(s).length + ' / ' + allKept().length],
     ['EXPLORED', explored(s)],
     ['THINGS FOUND', found + ' / ' + all],
+    ['PORTENTS', ((s.codex && s.codex.portents.length) || 0) + ' / ' + Object.keys(PORTENTS).length],
+    ['UNQUIET WAKE', ((s.codex && s.codex.wakes.length) || 0) + ' / ' + Object.keys(WAKE).length],
+    ['CODEX', Math.round(codexShare(s) * 100) + '%'],
     ['FOES SLAIN', String(s.kills || 0)],
     ['FALLEN', String(s.deaths || 0)],
   ];
@@ -113,7 +119,7 @@ export function updateEnding() {
   if (E.st === 'choice') {
     if (E.t < 70) return;
     for (const tp of taps) for (const h of E.hot) if (tp.x >= h.x && tp.x < h.x + h.w && tp.y >= h.y && tp.y < h.y + h.h) return choose(h.i);
-    if (pressed.up || pressed.down || pressed.left || pressed.right) { E.sel ^= 1; sfx('tick'); }
+    if (pressed.up || pressed.left) { E.sel = (E.sel + OPTS.length - 1) % OPTS.length; sfx('tick'); } else if (pressed.down || pressed.right) { E.sel = (E.sel + 1) % OPTS.length; sfx('tick'); }
     if (pressed.jump || pressed.attack || pressed.menu) choose(E.sel);
     return;
   }
@@ -137,9 +143,11 @@ function drawEmbers(ctx, E) {
     S.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') ctx.fillRect(x0 + i, y0 + j, 1, 1); });
   }
 }
+const OPTS = ['Walk on in Velscour', 'Home to Bellmourn', 'Return to the Title'];
 function choose(i) {
   const E = G.ending; sfx('ok');
   if (i === 0) { G.ending = null; G.fade = 1; storeSave(); return; }   // he stands in the throne room again; the screen opens on it
+  if (i === 1) { G.ending = null; G.fade = 1; G.wantHome = true; storeSave(); return; }   // he wakes in Bellmourn at dawn (src/main.js), the town talking of it
   E.st = 'leave'; E.t = 0;
 }
 
@@ -252,7 +260,7 @@ function drawCredits(ctx, E, vw, vh, cx, safe, gt) {
     const lv = Math.min(16, Math.floor((E.t / 40) * 16)), s = 'Thank you for playing', w = titleW(s) + 2, y = Math.min(my - 20, vh - bh - 78);
     inked(ctx, w, 16, cx - (w >> 1), y, lv, (c, x, yy) => title(c, s, x, yy, GOLD[5]));
     if (lv >= 16) { sheen(ctx, s, cx - (w >> 1), y, (E.t - 40) % 300); gem(ctx, cx - (w >> 1) - 13, y + 4); gem(ctx, cx + (w >> 1) + 8, y + 4); }
-    const opts = ['Walk on in Velscour', 'Return to the Title'], y0 = y + 30, lo = Math.max(0, Math.min(16, Math.floor(((E.t - 50) / 20) * 16))); E.hot = [];
+    const opts = OPTS, y0 = y + 26, lo = Math.max(0, Math.min(16, Math.floor(((E.t - 50) / 20) * 16))); E.hot = [];
     opts.forEach((o, i) => { const oy = y0 + i * 17, ow = titleW(o) + 2, on = i === E.sel;
       inked(ctx, ow, 14, cx - (ow >> 1), oy, lo, (c, x, yy) => title(c, o, x, yy, on ? GOLD[4] : DIM));
       if (on && lo >= 16) { const b = (gt >> 4) & 1; gem(ctx, cx - (ow >> 1) - 13 - b, oy + 4); gem(ctx, cx + (ow >> 1) + 8 + b, oy + 4); }

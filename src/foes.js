@@ -57,6 +57,7 @@ import { FAMILIES, KINDS } from './foes/index.js';
 import { BOSSES } from './bosses/index.js';
 import { slabCatch } from './spellfx.js';
 import { burnFoe, burstFoe, stepFlames, drawFlames } from './flames.js';
+import { codexKill, bossSays, bossFalls } from './lore.js';
 
 export { KINDS, BOSSES };
 const famOf = (e) => (e.boss ? BOSSES[e.area] : FAMILIES[e.fam]);
@@ -73,6 +74,7 @@ export const box = (e) => { const st = fst(e); return e.box || [e.x - st.w, e.y 
 
 // ---------------------------------------------------------------- the helpers a family works with
 export const F = {
+  lordFalls: (e) => bossFalls(e),   // a lord's last words (src/lore.js BOSS_LINES: fall), said from his module's die
   G, storeSave, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
   fluid: e => fluidOf(e,alternate),
   scatter: (e,b = box(e)) => scatter(b, Math.sign(e.x-G.player.x) || 1, fluidOf(e,alternate)),
@@ -621,6 +623,7 @@ function deathKit(fluid) {
 function kill(e, dir, onDown, struck, fluid) {
   const st = fst(e), fam = famOf(e); e.hp = 0;
   if (e.zone) e.zone.alive--; G.save.kills++; if (!e.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill();
+  codexKill(e.kind);   // one of the Unquiet Wake or the Forty Portents goes into the book (src/lore.js)
   const g = st.gold, gm = 1 + gift('gold') / 100, y = e.y - Math.min(30, st.h / 2);
   if (!e.noSpoils) {   // what a scenario keeps sending (src/scenario.js) leaves nothing: no farm
     if (Math.random() < (e.boss ? 1 : 0.7)) for (let i = 0; i < (e.boss ? 8 : irnd(1, 3)); i++) drop('coin', e.x + rnd(-8, 8), y, { v: Math.round(irnd(g[0], g[1]) * gm) });
@@ -752,6 +755,7 @@ export function updateFoes(onDown) {
       activeFoe = e;
       try { fam.think(e, F); } finally { activeFoe = null; }
       if (e.boss && !e.liveCycle && e.area !== 'barbican') respond(e,F,box(e));
+      if (e.boss) bossSays(e);   // his line as he wakes, and as he first turns (src/lore.js BOSS_LINES)
       autoTell(e, st);
     }
     if (!e.dead && !e.dying && !e.tech) choreo(e, st);

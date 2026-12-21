@@ -93,11 +93,12 @@ function hall() {
   return r;
 }
 
-// ------------------------------------------------------------------ The Library
-// One tall room of shelves off the gallery. Nothing is buried here, so nothing rises: the librarian keeps the desk,
-// buys what is brought to him and sells a few books. A low case is the step up to the reading gallery.
+// ------------------------------------------------------------------ Pell's Reading Room (the Library)
+// One tall room of shelves off the gallery. Nothing is buried here, so nothing rises: the librarian, Master Aldric
+// Pell, keeps the desk, buys what is brought to him and sells a few books, and his household hides in the stacks round
+// it (src/lore.js: their things lie about the room to be read). A low case is the step up to the reading gallery.
 function library() {
-  const r = new Room('library', 'The Library', 64, 19, { theme: 'library', music: 'hall', start: [2 * TILE + 8, 16 * TILE], mapX: 10, mapY: 0, mapW: 3, mapH: 1 });
+  const r = new Room('library', "Pell's Reading Room", 64, 19, { theme: 'library', music: 'hall', start: [2 * TILE + 8, 16 * TILE], mapX: 10, mapY: 0, mapW: 3, mapH: 1 });
   r.solid(0, 16, 63, 18);                       // floor
   r.solid(0, 0, 63, 1);                         // vault
   r.solid(0, 2, 0, 10); r.solid(63, 2, 63, 10); // end walls: the door from the hall gallery is in the west one, the way on to the cloister in the east
