@@ -92,7 +92,7 @@ export const PART_C = [
   { k: 'glyph_tiles', title: 'Slate tiles incised with large letter-signs', kind: 'floor', paint() {
     const im = mkI(S, ST, 2), rnd = rng(23), rows = [[32, 32, 32, 32], [48, 32, 48], [64, 32, 32], [32, 48, 48]];
     rows.forEach((ws, r) => { let x = r * 11 % 20; const y0 = r * 32; for (const w of ws) { const v = hash(x, r, 2), gone = (r * 7 + x) % 5 === 4 && w <= 48;
-      for (let j = 0; j < 32; j++) for (let i = 0; i < w; i++) { let t = gone ? 0 : 3 + (v < 0.25 ? -1 : 0); if (!gone) { if (j === 0 || i === w - 1) t += 1; if (j === 31 || i === 0) t = 1; if (j === 30 || i === 1) t -= 1; } P(im, x + i, y0 + j, idx(gone ? DP : ST, t)); }
+      for (let j = 0; j < 32; j++) for (let i = 0; i < w; i++) { let t = gone ? 2 : 3 + (v < 0.25 ? -1 : 0); if (j === 0 || i === w - 1) t += 1; if (j === 31 || i === 0) t = 1; if (j === 30 || i === 1) t -= 1; P(im, x + i, y0 + j, idx(ST, t)); }   // (a blank slate, worn smooth, a step down: never a black hole, which read as a gap in the floor's face)
       if (!gone) { const gx = Math.round((w - 20) / 2), pts = [[0, 0], [10, 0], [20, 0], [0, 10], [10, 10], [20, 10], [0, 20], [10, 20], [20, 20]], n = 3 + Math.floor(rnd() * 3); let a = pts[Math.floor(rnd() * 9)];
         for (let s = 0; s < n; s++) { let b; do b = pts[Math.floor(rnd() * 9)]; while (b === a); const ax = x + gx + a[0], ay = y0 + 6 + a[1], bx = x + gx + b[0], by = y0 + 6 + b[1];
           for (const [ox, oy, tt] of [[0, 0, 1], [1, 0, 1], [0, 1, 1], [-1, -1, 5]]) line(im, ax + ox, ay + oy, bx + ox, by + oy, ST[tt]); a = b; } }

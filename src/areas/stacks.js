@@ -14,7 +14,9 @@ const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
 const trap = (r, x0, kind = 'brass_grating_deck') => { r.pl[x0 + ',' + (r.h - 2)] = kind; };
 // an iron spiral in section: its well of brick, the newel, winders turning about it, from row `from` up to row `to`
-const IRON = ['#14121c', '#7a8096', '#3a3c52', '#14121c'];
+const IRON = ['#14121c', '#7a8096', '#3a3c52', '#14121c'], BRASS = [OAK[4], OAK[0], OAK[1], OAK[4]];
+// what hangs is hung by something: a rod from the ceiling (row 2) to each end of a hung ledge on row y
+const hungBy = (K, x0, x1, y, c = IRON) => K.pole(x0, 2, y, c).pole(x1, 2, y, c);
 function spiral(K, x0, to, from) {
   K.pole(x0 + 3.5, to, from, IRON).pole(x0 + 3.75, to, from, IRON).pole(x0 + 0.5, to, from, IRON).pole(x0 + 6.75, to, from, IRON);   // the newel (two rods thick) and a cage rod either side: no shell, the shelves show through
 }
@@ -85,7 +87,8 @@ const ROOM = {
   // its foot; a lamplighter's ghost drifts up and down it.
   stacks_1x(r, K) {
     r.stairKeep = [[31, 34, 33, 41]];   // the stair up keeps off the wall clock
-    L(K, 'gallery_slot_plate', 'skylight_iron_glass'); K.air(1, 2, 38, 47).solid(1, 23, 14, 24);
+    L(K, 'gallery_slot_plate', 'skylight_iron_glass'); r.skin.depth = 4;   // (the stair's newel piers are four rows of masonry: iron plate all the way down, never the skylight's glass)
+    K.air(1, 2, 38, 47).solid(1, 23, 14, 24);
     spiral(K, 16, 2, 48); for (let y = 6, rt = 1; y < 47; y += 4, rt ^= 1) K.plat(rt ? 20 : 17, rt ? 22 : 19, y, TREAD); K.plat(17, 18, 2, LIP); trap(r, 17); K.solid(27, 23, 38, 24);   // the east balcony off the spiral: seen from its foot, and the door through to the Celestial Stacks
     K.wall('brick_alcoves', 0, 0, 39, 49).band('rolling_ladders', 1, 38, 48, { dim: 0.5 });
     K.prop('map_bin', 30, 48).prop('lamp_standard', 34, 48).prop('notice_board', 8, 17).prop('bookcase_narrow', 4, 23).prop('wall_clock', 32, 40).prop('extras/web_corner', 37, 5);
@@ -126,7 +129,8 @@ const ROOM = {
   // open middle, flights down to the tables. The first time he stands in it, every book in it wakes.
   stacks_21(r, K) {
     L(K, 'parquet_reading', 'skylight_iron_glass'); K.air(1, 2, 118, 47).solid(1, 23, 34, 24).solid(80, 23, 118, 24);
-    K.plat(40, 45, 23, 'lamp_beam').plat(51, 56, 21, 'lamp_beam').plat(62, 64, 25, 'lamp_beam').plat(69, 74, 22, 'lamp_beam');   // four beams at four heights, the third a short one
+    K.plat(40, 45, 23, 'lamp_beam').plat(51, 56, 21, 'lamp_beam').plat(62, 64, 25, 'lamp_beam').plat(69, 74, 22, 'lamp_beam');
+    for (const [a, b, y] of [[40, 45, 23], [51, 56, 21], [62, 64, 25], [69, 74, 22]]) hungBy(K, a, b, y);   // four beams at four heights, the third a short one
     K.down(35, 23, 13).solid(47, 36, 58, 37).down(59, 36, 12);   // the landing runs under the upper flight's foot
     K.wall('silk_bays_pilasters', 0, 0, 119, 49).band('gallery_tiers', 1, 118, 48, { dim: 0.42 }).band('clerestory', 1, 34, 23, { dim: 0.48 }).band('clerestory', 80, 118, 23, { dim: 0.48, dx: 70 }).band('clerestory', 35, 79, 19, { dim: 0.55, dx: 30 });
     K.prop('large/orrery', 84, 48).prop('large/chained_reading_desk', 14, 48).prop('large/chained_reading_desk', 100, 48, { flip: true }).prop('bgobj/sorting_table', 30, 48, { dim: 0.2 }).prop('reading_bench', 24, 48).prop('reading_bench', 110, 48)
@@ -151,8 +155,11 @@ const ROOM = {
   // The Celestial Stacks: under the painted heavens, two storeys and three screens. A gallery at either end and the arms
   // of the orrery to cross by; the Reading Glass lies beyond the east gallery, and it is watched.
   stacks_23(r, K) {
-    L(K, 'glyph_tiles', 'celestial_vault'); K.air(1, 2, 118, 47).solid(1, 23, 40, 24).solid(79, 23, 118, 24); vice(K, 17, 23); trap(r, 17);
-    K.plat(46, 51, 22, 'orrery_beam').plat(57, 62, 20, 'orrery_beam').plat(68, 73, 24, 'orrery_beam');   // the orrery's arms, each at its own height
+    L(K, 'glyph_tiles', 'celestial_vault'); r.skin.depth = 4;   // (the stair's foot and its newel pier are slate through, never a slab of the painted sky)
+    K.air(1, 2, 118, 47).solid(1, 23, 40, 24).solid(79, 23, 118, 24); vice(K, 17, 23); trap(r, 17);
+    K.plat(46, 51, 22, 'orrery_beam').plat(57, 62, 20, 'orrery_beam').plat(68, 73, 24, 'orrery_beam');
+    hungBy(K, 49.5, 51, 22, BRASS); hungBy(K, 57, 62, 20, BRASS); hungBy(K, 68, 69.5, 24, BRASS);   // the outer arms' rods keep clear of the standards on the wall behind
+    K.pole(69, 44, 48, BRASS).pole(73, 44, 48, BRASS).pole(66, 40, 48, BRASS).pole(70, 40, 44, BRASS);   // the globe racks stand on their own legs (the upper one's east leg on the lower rack)   // the orrery's arms, each at its own height
     K.down(41, 23, 13).solid(53, 36, 64, 37).plat(69, 73, 44, 'globe_rack').plat(66, 70, 40, 'globe_rack');   // one flight to the machine's landing; its rings are the way on down
     K.wall('spines_folios', 0, 0, 119, 49, 0.78).band('celestial_wall', 1, 118, 48, { dim: 0.42 }).band('skylight_iron', 1, 40, 23, { dim: 0.5 }).band('skylight_iron', 79, 118, 23, { dim: 0.5, dx: 60 });
     K.prop('bgobj/telescope_stand', 100, 48, { dim: 0.12 }).prop('bgobj/armillary', 26, 48, { dim: 0.12 }).prop('large/orrery', 60, 36).prop('globe_celestial', 8, 48).prop('atlas_stand', 44, 48).prop('hourglass_frame', 90, 23).prop('stone_owl', 114, 23).prop('telescope_tripod', 32, 23)
