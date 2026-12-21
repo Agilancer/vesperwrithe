@@ -5,7 +5,7 @@ import {clamp} from '../../px.mjs';
 import {FG,ENV,GD,HERO,LE,ribbon} from '../_plate.mjs';
 import {INK,ZOMBIE,PHOBOS} from '../../palette.mjs';
 import {joint,sculpt,trim,blade,pommel,haft,chain,lathe,rivets,angOf,mid,smear,arc,rim,despeckle,crumble} from '../../bosses/_forge.mjs';
-import {metals,ring} from './armour.mjs';
+import {metals,ring,vowSmear} from './armour.mjs';
 
 const {round,sin,cos,PI}=Math, tau=2*PI;
 const S=FG.steel,B=FG.black,U=FG.burnish,W=FG.porcelain,A=FG.brass,O=FG.oath,M=FG.teal;
@@ -145,7 +145,7 @@ function draw(k,f,prev,name){
      const e=m.at(7,-2);l.rect(round(e[0])-2,round(e[1])-1,4,3,INK);
      if(dead<=.7){l.rect(round(e[0])-1,round(e[1])-1,3,2,F[3]);l.rect(round(e[0]),round(e[1])-1,2,1,f.tip?F[5]:F[4])}
    });
-   if(active)part(l=>smear(l,arc(T(muzzle),21,alt?44:160,alt?150:58),8,TR,{side:alt?1:-1}));
+   if(active)part(l=>vowSmear(l,arc(T(muzzle),21,alt?44:160,alt?150:58),8,TR,alt?1:-1));
    bite(muzzle,attacks,9);
  }else if(beast){
    const ram=z===0,span=ram?16:21,plunge=alt?load*3-fire*10:fire*5;
@@ -211,6 +211,79 @@ function draw(k,f,prev,name){
    });
    if(active)part(l=>smear(l,arc(T(muzzle),ram?21:28,152,62),5,HERO.smear));
    bite(muzzle,attacks,ram?9:8);
+ }else if(z===1){
+   // Reliquary Crab: a copper crab of the aqueduct with a reliquary on its back, a gilt shrine with ivory panels and a
+   // lancet window lit from within, its eyes on stalks before it. Before the pinch it lifts its great claw high and gapes
+   // it; before the scissors it spreads both claws wide, one high and one low. Its claws leave hard crescents of copper fire.
+   const CU=FG.copper,CD=[CU[0],CU[0],CU[1],CU[2],CU[3]],BN=PHOBOS.bone.slice(1),TR=[CU[3],CU[4],CU[5],F[4]];
+   const core=P(0,-24),hot=f.tip||load>.6;
+   const limb=(l,a,b,w0,w1,R)=>paint(l,J(a,angOf(a,b)),lathe([[-1.5,w0*.8],[0,w0],[Math.hypot(b[0]-a[0],b[1]-a[1]),w1],[Math.hypot(b[0]-a[0],b[1]-a[1])+1.5,w1*.5]]),R,null,.5);
+   // walking legs: a femur up and out to a knee standing over the shell's rim, then an angled drop splayed out to a
+   // bone point; four on the far side a step darker, laid first, four on the near side over the shell's skirt
+   const crabLeg=(l,s,j,far)=>{
+     const to=feet(s*(17+j*12)+(far?-3*s:0),s===1,j*3+(s===1?0:4)+(far?2:0)),hip=add(core,[s*(5+j*5),far?-1:3]);
+     const knee=add(core,[s*(16+j*9)+(far?-2*s:0),-15+j*3-(far?2:0)+(to[1]+lift)*-.5]),tipq=add(to,[0,-1]),R=far?[INK,CU[0],CU[1],CU[2],CU[3]]:CD;
+     limb(l,hip,knee,3.4,2.8,R);
+     paint(l,J(knee,angOf(knee,tipq)),[[-1.5,-2.4],[3,-2.6],[Math.hypot(tipq[0]-knee[0],tipq[1]-knee[1])-3,-1.4],[Math.hypot(tipq[0]-knee[0],tipq[1]-knee[1])-3,1.4],[3,2.2],[-1.5,2.2]],R,null,.5);
+     const kj=J(knee,angOf(knee,tipq)),ln=Math.hypot(tipq[0]-knee[0],tipq[1]-knee[1]);
+     paint(l,kj,[[ln-4,-1.5],[ln+.5,0],[ln-4,1.5]],far?[BN[0],BN[0],BN[1],BN[2]]:BN,null,.55);
+     paint(l,J(knee),[[-2.5,-1.8],[0,-3],[2.5,-1.8],[2,1.8],[-2,1.8]],R,null,.6);
+   };
+   part(l=>{for(const s of [-1,1])for(let j=1;j>=0;j--)crabLeg(l,s,j,true)});
+
+   const claw=(side)=>{
+     const origin=add(core,[11,0]),far=side<0;
+     const extension=fire*(far&&!alt?-9:far?27:34);
+     // the holds: the pinch's great claw reared up before its face and gaping, the other tucked low; the scissors'
+     // two spread, the near one high and the far one low
+     const hold=alt?(far?[3,40]:[3,-16]):(far?[-5,11]:[7,-25]);
+     const end=add(origin,[16+extension-load*9+hold[0]*load,(far?-17:5)+sin(a+side)*3-(alt?15*load:0)+fire*(alt?-side*13:far?-6:-3)+hold[1]*load]);
+     return {origin,end,far,p:add(end,[21,0]),tilt:load*(alt?(far?-30:40):(far?0:55))};
+   };
+   const arm=(l,c)=>{
+     const {origin,end,far,tilt}=c,h=ikp(origin,end,14,14,far?-1:1),R=far?CD:CU,P2=far?[BN[0],BN[0],BN[1],BN[2]]:BN;
+     limb(l,origin,h.mid,4.6,3.8,R);limb(l,h.mid,end,3.8,3.2,R);
+     paint(l,J(h.mid),[[-3.5,-2.5],[0,-4],[3.5,-2.5],[2.5,2.5],[-2.5,2.5]],far?CD:CU,null,.6);
+     // the chela: a swollen palm, the fixed finger running on from it, the moving finger hinged over it, both toothed
+     const gape=open*24+(hot&&!far?14:0),j=J(end,90+(far?-1:1)*8+load*16+tilt);
+     paint(l,j,[[-6,-6],[3,-8],[10,-6],[12,1],[10,6],[1,7],[-6,5],[-8,0]],R,null,.55);
+     paint(l,j,[[9,0],[17,1],[19,2],[19,6.3],[10,6]],R,null,.6);paint(l,j,[[18,1.5],[24,3],[26,6],[20,6.5],[18,6.3]],P2,null,.6);
+     const m=j.sub(9,-3,-gape);
+     paint(l,m,[[-1,-2.5],[8,-3],[11,-2.4],[11,1.8],[0,2]],R,null,.6);paint(l,m,[[10,-2.6],[15,-1],[17,2],[12,1.5],[10,1.7]],P2,null,.6);
+     for(const [q,t,d] of [[j,5,[13,18,22]],[m,1,[5,9,13]]])for(const x of d)l.line(...q.at(x,t).map(round),...q.at(x+1,t-1).map(round),BN[3]);
+   };
+   const C1=claw(-1),C2=claw(1);
+   part(l=>arm(l,C1));
+   part(l=>{
+     // the shell: a broad copper dome, a darker skirt under it, a toothed brow; the eyes up on stalks
+     paint(l,J(core),[[-28,2],[-25,-5],[-15,-10],[1,-12],[16,-10],[26,-5],[30,1],[26,6],[-23,7]],CU,null,.5);
+     paint(l,J(core),[[-26,3],[28,2],[24,7],[-21,8]],CD,null,.45);
+     for(const x of [21,25,29])paint(l,J(add(core,[x,-5+(x-21)*.75])),[[-2,1],[1,-3],[2.5,1.5]],CU,null,.62);
+     for(const d of [0,3]){const b=add(core,[19+d,-9]),t=add(b,[1+d*.3,-7+sin(a+d)]);
+       limb(l,b,t,1.6,1.3,d?CD:CU);const e=T(t);l.rect(round(e[0])-1,round(e[1])-2,3,3,INK);
+       if(dead<=.7){l.rect(round(e[0])-1,round(e[1])-2,2,2,F[3]);l.px(round(e[0]),round(e[1])-2,hot?F[5]:F[4])}}
+     // the reliquary: an ivory casket framed in gilt, a lancet window lit from within, a gilt roof and finial
+     const r=J(add(core,[-5,-10]));
+     paint(l,r,[[-10,0],[-10,-11],[10,-11],[10,0]],BN,null,.55);
+     paint(l,r,[[-11,1],[11,1],[11,-1.5],[-11,-1.5]],GD,null,.6);
+     for(const x of [-10.5,9])paint(l,r,[[x,0],[x,-11],[x+1.8,-11],[x+1.8,0]],GD,null,.6);
+     paint(l,r,[[-12,-10],[0,-19],[12,-10],[9,-9],[0,-15.5],[-9,-9]],GD,null,.58);
+     paint(l,r,[[-9,-10],[0,-16],[9,-10]],BN,null,.5);
+     paint(l,r,[[-1.2,-18],[-1.2,-23],[1.2,-23],[1.2,-18]],GD,null,.6);pommel(l,r,0,1.8,GD);
+     const w=r.sub(0,-22.5);pommel(l,w,0,1.9,GD);
+     l.poly(r.pts([[-3.5,-1.5],[-3.5,-7],[0,-10],[3.5,-7],[3.5,-1.5]]),INK);
+     l.poly(r.pts([[-2.5,-2.5],[-2.5,-6.8],[0,-9],[2.5,-6.8],[2.5,-2.5]]),hot?F[4]:F[3]);
+     l.poly(r.pts([[-1,-3.5],[-1,-6.8],[1,-6.8],[1,-3.5]]),hot?F[5]:F[4]);
+   });
+   part(l=>{for(const s of [-1,1])for(let j=1;j>=0;j--)crabLeg(l,s,j,false)});
+   part(l=>arm(l,C2));
+   for(const c of [C1,C2])if(!c.far||alt){
+     bite(c.end,c.p,10);
+     // the crescent: the claw's own sweep about its shoulder, from above for the pinch and the far blade of the
+     // scissors, from below for the near one, which rises
+     if(active){const R=Math.hypot(c.p[0]-c.origin[0],c.p[1]-c.origin[1]),a1=angOf(c.origin,c.p),d=alt&&!c.far?-1:1;
+       part(l=>vowSmear(l,arc(T(c.origin),R,a1+d*36,a1,12),6,TR,d))}
+   }
  }else if(z===1||z===5||z===6){
    const crab=z===1,organ=z===5,core=P(0,crab?-24:organ?-23:-27);
    for(const s of [-1,1])for(let j=0;j<3;j++){
@@ -283,6 +356,54 @@ function draw(k,f,prev,name){
      if(!far||alt){streak(origin,p);bite(end,p,10)}
    }
    if(name==='pipe')tip=pipeTip;
+ }else if(z===2){
+   // Lantern Wyrm: a bookworm of the stacks, its body bound like a run of books in wine leather banded in gilt, vellum
+   // under its belly, its tail coiled on the floor; its head an iron skull pierced like a lantern with the fire inside
+   // showing through its jaws. Before the bite it coils low and back; before the flare it rears high, jaws wide and
+   // white-hot. Its blows leave hard crescents of flame.
+   const LT=FG.wine,LD=[LT[0],LT[0],LT[1],LT[2],LT[3]],BN=PHOBOS.bone.slice(1),IR=PHOBOS.grey,TR=[F[2],F[3],F[4],F[5]],hot=f.tip||load>.6;
+   const base=P(-9,-9),head=P(12-load*(alt?18:14)+fire*(alt?46:40),-59+load*(alt?-10:16)+fire*(alt?3:30)+2*sway);
+   const top=round(head[1]-15),left=round(Math.min(base[0],head[0])-12);
+   torso=[left,top,round(Math.max(base[0],head[0])+13-left),-top-lift];
+   const spine=[];
+   for(let n=0;n<=9;n++){const t=n/9,off=sin(t*tau)*(-16+sway*4)*(1-fire*.83);spine.push(add(mid(base,head,t),[off,-8*sin(t*PI)]))}
+   // a binding: a leather barrel with a vellum belly, two raised gilt bands, a gilt clasp along its back
+   const binding=(l,pos,next,r,dark)=>{
+     const j=J(pos,angOf(pos,next)),R=dark?LD:LT,w=r*.75;
+     paint(l,j,[[-w,-r],[w*.7,-r],[w*1.1,-r*.45],[w*1.1,r*.45],[w*.7,r],[-w,r],[-w*1.3,r*.4],[-w*1.3,-r*.4]],R,null,.5);
+     paint(l,j,[[-w,r*.5],[w*.8,r*.5],[w*.9,r],[-w,r*1.08]],dark?[BN[0],BN[0],BN[1],BN[2]]:BN,null,.55);
+     l.line(...j.at(w*.2,-r+.6).map(round),...j.at(w*.2,r*.4).map(round),GD[dark?2:3]);
+     paint(l,j,[[-1.5,-r-.5],[1.5,-r-.5],[1,-r+1.5],[-1,-r+1.5]],GD,null,.6);
+   };
+   part(l=>{
+     // the tail coiled on the floor behind it, the bindings running small to its tip
+     const tail=[base,add(base,[-9,3]),add(base,[-17,2]),add(base,[-21,-3]),add(base,[-17,-7]),add(base,[-13,-6])];
+     for(let n=tail.length-2;n>=0;n--)binding(l,tail[n],tail[n+1],Math.max(2.4,6-n*.8),n%2===1);
+     for(let n=0;n<9;n++)binding(l,spine[n],spine[n+1],n<2?6:n>6?5.2:6.8,n%2===1);
+   });
+   part(l=>{
+     const j=J(head,90-10*load+10*fire+(alt?-12*load:0)),gap=open*(alt?44:30)+(hot?8:0);
+     // the horns, swept back off the crown in bone
+     for(const [d,R] of [[-2,[BN[0],BN[0],BN[1],BN[2]]],[0,BN]])ribbon(l,j.pts([[-6+d,-10],[-13+d,-15],[-20+d,-15],[-25+d,-11]]),[3.4,2.8,1.8,.6],(q)=>R[q<-.4?3:q>.4?0:1],{flat:true});
+     // the fire in its throat, showing between the jaws
+     const jaw=j.sub(-6,2,-gap);
+     l.poly(j.pts([[-6,0],[16,-1],[20,2],[18,6],[-4,6]]),INK);
+     paint(l,jaw,[[0,-1],[23,0],[25,3],[16,7],[2,6],[-3,2]],IR,null,.45);
+     for(let n=0;n<3;n++){const ss=8+n*5;l.line(...jaw.at(ss,-1).map(round),...jaw.at(ss+1,-3).map(round),BN[3])}
+     const fl=j.sub(2,2,-gap*.5);l.poly(fl.pts([[-6,-2],[14,-2.5],[18,0],[14,3],[-6,3]]),hot?F[4]:F[3]);l.poly(fl.pts([[-4,-.8],[11,-1],[13,.2],[11,1.5],[-4,1.5]]),hot?F[5]:F[4]);
+     // the iron skull, pierced with three lancets lit from within, a dark eye under a heavy brow, teeth along its lip
+     paint(l,j,[[-13,-4],[-8,-11],[2,-13],[11,-10],[18,-5],[22,0],[20,2],[8,1],[-6,2],[-13,3]],IR,null,.52);
+     for(let n=0;n<4;n++){const ss=6+n*4.5;l.line(...j.at(ss,1).map(round),...j.at(ss+1,3).map(round),BN[3])}
+     for(const [x,y] of [[-7,-5],[-2,-6],[3,-6]]){l.poly(j.pts([[x-1.4,y+2],[x-1.4,y-1.5],[x,y-3],[x+1.4,y-1.5],[x+1.4,y+2]]),INK);
+       l.poly(j.pts([[x-.6,y+1.4],[x-.6,y-1.4],[x+.6,y-1.4],[x+.6,y+1.4]]),hot?F[5]:F[3])}
+     paint(l,j,[[6,-9],[14,-8],[16,-5],[8,-5]],IR,null,.7);
+     const e=j.at(11,-4);l.rect(round(e[0])-1,round(e[1])-1,3,2,INK);if(dead<=.7)l.rect(round(e[0]),round(e[1])-1,2,1,hot?F[5]:F[4]);
+   });
+   bite(head,add(head,[18,2]),8);
+   // the bite's jaws slam down through a hard crescent before its snout; the flare's tongue of fire out of them
+   if(active&&!alt)part(l=>vowSmear(l,arc(T(add(head,[2,2])),19,150,86,10),6,TR,1));
+   if(active&&alt)part(l=>{const m=J(head,90);l.poly(m.pts([[14,-3],[24,-5],[30,-1],[24,4],[14,4]]),F[3]);l.poly(m.pts([[15,-1.5],[23,-2.5],[27,0],[23,2],[15,2]]),F[4]);l.poly(m.pts([[16,-.5],[21,-1],[21,1],[16,1]]),F[5])});
+
  }else if(z===2||z===7){
    const flower=z===7;
    const base=P(-9,-9),head=P(12-load*14+fire*(flower&&!alt?23:alt?46:40),
@@ -333,26 +454,56 @@ function draw(k,f,prev,name){
      bite(head,add(head,[18,2]),8);streak(spine[5],tip);
    }
  }else if(z===3){
-   const body=P(0,-30),neck=add(body,[10+fire*16,-14+fire*12-load*3]),end=add(neck,[24,2+fire*6]);
+   // Iron Rook: a rook of the Throne Spire in iron feathers with a violet sheen, a pick for a beak, a little crenellated
+   // turret for a crown, ember eyes. Before the dive it crouches with its wings thrown up high over its back; before
+   // the fan it spreads them wide behind it. Its blows leave hard crescents of violet.
+   const IR=PHOBOS.grey,PV=PHOBOS.violet,ID=[INK,IR[0],IR[1],IR[2],IR[3]],SHN=[PV[3],PV[4],PV[5]],BK=[INK,IR[0],IR[1],IR[2],IR[4]],BN=PHOBOS.bone.slice(1),TR=[PV[3],PV[4],PV[5],IR[5]],hot=f.tip||load>.6;
+   const body=P(0,-30),neck=add(body,[10+fire*16-(alt?0:load*6),-14+fire*12-load*3]),end=add(neck,[24,2+fire*6]);
+   const root=add(body,[-3,-6]),wingA=(n)=>-36-12*n+load*(alt?-24-6*n:-80+5*n)-42*hop/12+(alt?fire*125:fire*22)+sway*7;
+   // a blade feather: long and pointed, iron with its upper edge taking the violet sheen
+   const quill=(l,j,len,R,sheen=true)=>{paint(l,j,[[-2,-3.4],[len*.5,-3.8],[len,0],[len*.5,3.2],[-2,3]],R,null,.5);
+     if(sheen)l.line(...j.at(2,-2.4).map(round),...j.at(len*.7,-1.6).map(round),SHN[1]);};
    part(l=>{
+     // the far wing behind the body, darker
+     for(let n=6;n>=0;n-=2){const aa=wingA(n)+6,h=add(root,dir(aa),13);quill(l,J(h,aa-12),22,ID,false)}
+     // legs: feathered iron thighs, bare dark shanks, three toes clawed in bone
      for(const s of [-1,1]){
-       const to=feet(9*s,s>0,s>0?0:4);
-       hinge(l,body,add(to,[0,-5]),16,s,4,U);talon(l,to);
+       const to=feet(9*s,s>0,s>0?0:4),k=add(body,[s*3,10]),R=s<0?ID:IR;
+       paint(l,J(add(body,[s*2,4]),angOf(add(body,[s*2,4]),k)),lathe([[-2,5],[0,6],[8,4],[10,2.5]]),R,null,.5);
+       paint(l,J(k,angOf(k,to)),lathe([[0,1.8],[Math.hypot(to[0]-k[0],to[1]-k[1]),1.5]]),BK,null,.5);
+       const j=J(to);for(const [x,y] of [[-6,0],[0,0],[5,0]])paint(l,j.sub(x*.6,0),x<0?[[0,-1.5],[-5,-1],[-6,1],[0,1]]:[[0,-1.5],[x?5:4,-1],[x?7:6,1],[0,1]],BK,null,.5);
+       for(const x of [-6.5,6.5])l.px(...j.at(x,.5).map(round),BN[3]);
      }
-     for(let n=0;n<4;n++)paint(l,J(body,-53+11*n+sway*5),feather,B,S);
-     tube(l,body,neck,12,metal);plate(l,body,shield,U,GD);
-     plate(l,neck,cap,B,S);
-     paint(l,J(neck,90-fire*13),[[6,-4],[15,-5],[24,-2],[27,5],[24,10],[21,5],[7,3]],A,W);
-     eye(l,add(neck,[6,-3]));
+     // the tail: three blade feathers fanned back and down
+     for(let n=2;n>=0;n--)quill(l,J(add(body,[-10,4]),-55-n*12+sway*3),24-n*2,n===1?ID:IR);
+     // the body: a heavy iron breast, feathers laid in rows down it, each edged in the sheen
+     paint(l,J(body),[[-15,2],[-11,-8],[0,-12],[11,-9],[16,-1],[12,9],[0,12],[-11,9]],IR,null,.5);
+     for(let r=0;r<3;r++)for(let c=0;c<3-(r===2?1:0);c++){const q=J(add(body,[-6+c*7+r*2,-4+r*5]),20);
+       paint(l,q,[[-3,-2],[3,-2],[4,1],[0,3],[-4,1]],IR,null,.56);l.line(...q.at(-3,-2).map(round),...q.at(3,-2).map(round),SHN[0])}
+     // the neck and head: a thick iron neck, a round crown with a little turret on it, a dark pick for a beak
+     paint(l,J(body,angOf(body,neck)),lathe([[0,9],[Math.hypot(neck[0]-body[0],neck[1]-body[1]),6.5]]),IR,null,.5);
+     const hj=J(neck,90-fire*13);
+     paint(l,hj,[[-7,2],[-6,-5],[0,-8],[7,-6],[9,0],[6,5],[-3,6]],IR,null,.52);
+     paint(l,hj,[[-4,-6],[-4,-12],[-2.5,-12],[-2.5,-10],[-.5,-10],[-.5,-12],[1,-12],[1,-10],[3,-10],[3,-12],[4.5,-12],[4.5,-6.5]],[IR[1],IR[2],IR[3],IR[4],IR[5]],null,.6);
+     paint(l,hj,[[6,-4],[15,-4.5],[24,-1.5],[27,3],[22,2],[15,3],[7,3]],BK,null,.55);
+     l.line(...hj.at(8,-3.6).map(round),...hj.at(21,-2.4).map(round),IR[3]);
+     const e=hj.at(3,-2);l.rect(round(e[0])-1,round(e[1])-1,3,3,INK);if(dead<=.7){l.rect(round(e[0]),round(e[1])-1,2,2,F[3]);l.px(round(e[0])+1,round(e[1])-1,hot?F[5]:F[4])}
    });
-   for(let n=0;n<7;n++)part(l=>{
-     const a=-36-12*n-22*load-42*hop/12+(alt?fire*125:fire*22)+sway*7;
-     const root=add(body,[-3,-6]),hinge=add(root,dir(a),15);
-     tube(l,root,hinge,6,B,null);paint(l,J(hinge,a-12),feather,n%2?B:S,U);
-     if(alt&&n>3)bite(hinge,add(hinge,dir(a-12),24),4);
+   // the near wing: seven blade feathers from the shoulder, the fan's last three its blades
+   // the near wing: its coverts a solid fan from the shoulder, seven blade feathers out of them laid back to front;
+   // the fan's last three are its blades
+   part(l=>{
+     const hs=Array.from({length:7},(_,n)=>add(root,dir(wingA(n)),15));
+     for(let n=6;n>=0;n--)quill(l,J(hs[n],wingA(n)-12),24,n%2?ID:IR);
+     paint(l,J(root),[[0,0],...hs.map(h=>[h[0]-root[0],h[1]-root[1]]).reverse()].map(([x,y],i)=>i?[x*.92,y*.92]:[x,y]),IR,null,.52);
    });
-   part(l=>{plate(l,body,cap,B,D);pommel(l,J(body),0,5,U,{gem:O})});
-   bite(neck,end,6);streak(body,end);
+   for(let n=4;n<7;n++)if(alt){const aa=wingA(n),hg=add(root,dir(aa),15);bite(hg,add(hg,dir(aa-12),24),4)}
+   part(l=>{const j=J(add(root,[2,1]));paint(l,j,[[-8,-4],[2,-7],[9,-3],[8,4],[-6,5]],IR,null,.58);l.line(...j.at(-6,-4).map(round),...j.at(6,-5).map(round),SHN[1])});
+   bite(neck,end,6);
+   if(active){
+     if(alt){const aT=wingA(6)-8;part(l=>vowSmear(l,arc(T(root),37,aT-70,aT,12),7,TR,1))}
+     else{const R=Math.hypot(end[0]-body[0],end[1]-body[1]),a1=angOf(body,end);part(l=>vowSmear(l,arc(T(body),R,a1+40,a1,12),7,TR,1))}
+   }
  }else{
    const star=z===9,hub=P(0,star?-39:-(30-bob)),rad=star?32:23;
    if(star&&alt)hub[1]+=round(9*load-8*fire);
