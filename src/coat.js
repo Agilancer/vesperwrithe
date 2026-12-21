@@ -166,60 +166,229 @@ export function coatLookOf(id) {
 }
 
 // ---------------------------------------------------------------- boots
-// the shaft runs knee (t 0) to ankle (1), f +1 down the shin and -1 at the calf; a foot runs heel (0) to toe (1), f +1 at the sole
+// A boot is a dozen pixels wide and every one is a decision. The canvas: a SHAFT that runs knee (t 0) to ankle (1), f +1
+// down the shin and -1 at the calf, and a FOOT that runs heel (0) to toe (1), f +1 at the sole. Standing, the shaft is
+// about six pixels by seventeen and the foot nine by four, so a pair is designed on a GRID read off the cloth map:
+//   the shaft's rows 2..16 (row 2 is the rounded top at the knee, three pixel rows that share t 0; the breaks between
+//   the rest, BROW, fall between his pixel rows as he stands, so a line set on a row is one crisp row of pixels there)
+//   and its three bands across (0 the calf, 1 the side, 2 the shin: the bands of the painter's own light);
+//   the foot's four rows (0 the top of the instep .. 3 the sole) and, along it, the heel, the waist and the toe.
+// The hero's painter also left three rings on his own boots (a lit lip under the knee, its shadow, a strap at the
+// ankle). zone() finds them pixel for pixel, takes them out of the light (Z.b: the painter's step as a bare leg would
+// have it) and hands them to the pair to use or not: they are the crispest lines there are, in every frame he has.
+// A pair is MADE from its parts like a coat: the shape says how high it stands and how it is built (hose shows above a
+// shoe, plates ride a greave, a bucket top folds over a cavalier's boot), the metal what it is made of and how that
+// takes the light (oiled hide, black gloss with the moon's cold rim, plate with its hard glint, cloth with its seam),
+// the trim its hardware and second colour, the detail one more thing, and the tier how much is made of all of it:
+// plain and honest at the gate, fitted by the middle (a cap, a welt, piping), rich after (two colours, an ornament),
+// and at the end alive: soles alight and the pair's own show climbing the shaft. A set's pair is in its livery.
+import { LIVERY as SET_LIVERY } from './kit.js';   // (an import of the boots' own, kept with them: imports are hoisted)
 const HOSE = 'HERO.trouser';
-const hose = (c) => [HOSE, cl(c.i - 1, 0, 3)];
+// what a pair is made of (a master ramp each): the first forging's ten and the second's
+const BOOT_METAL = { ...METAL, leather: 'HERO.leather', morocco: 'ARMS.crimson', doeskin: 'GARRISON.birch', sealskin: 'GARRISON.tails', wolfskin: 'FOLK.grey', snakeskin: 'ARMS.jade', kid: 'ARMS.ivory', cordovan: 'ZOMBIE.boot', obsidian: 'ARMS.obsidian' };
+// how a stuff takes the light: plate (a hard glint, black seams), cloth (a quilting seam down the side), scale (rows), or hide
+const BOOT_KIND = { steel: 'plate', iron: 'plate', bronze: 'plate', silver: 'plate', gold: 'plate', copper: 'plate', blued: 'plate', verdigris: 'plate', rust: 'plate', obsidian: 'plate', linen: 'cloth', plum: 'cloth', teal: 'cloth', snakeskin: 'scale' };
+const BOOT_TRIM = { ...TRIM, ebony: 'ENV.iron', crimson: 'ARMS.crimson', bone: 'ARMS.ivory', verdigris: 'ENV.verdigris+HERO.verdigris' }, BOOT_TCLOTH = { ...TCLOTH, bone: 'ARMS.ivory', verdigris: 'ARMS.teal' };
+const BOOT_MUTED = { bronze: 'GARRISON.hide', silver: 'ARMS.ray', steel: 'FOLK.slate', gold: 'ARMS.ochre', copper: 'GARRISON.copper', morocco: 'ZOMBIE.tabard', kid: 'ARMS.linen', verdigris: 'FOLK.teal', teal: 'FOLK.teal', snakeskin: 'GARRISON.moss', blued: 'FOLK.slate' };   // early in the road the loud ones are dull
+const FUR = { gold: 'ARMS.ochre', brass: 'ARMS.ash', iron: 'FOLK.grey', silver: 'ARMS.ray', copper: 'ZOMBIE.rust', ebony: 'ARMS.ebony', crimson: 'ARMS.horn', bone: 'ARMS.ivory', verdigris: 'GARRISON.ash' };
+// the painter's five steps of light as a stuff takes them, and a sixth: the GLINT (the moon's run down the shin, a lame's
+// lip), asked for by name. A bright stuff sits a step down and keeps its top step for the glint, so his feet never
+// outshine his face; a dark one takes the glint in cold steel, so black boots are read on black stone.
+const LUT = { full: [0, 1, 2, 3, 4, 4], low: [0, 0, 1, 2, 3, 4] };
+const BROW = [0.039, 0.102, 0.161, 0.233, 0.298, 0.361, 0.42, 0.486, 0.553, 0.62, 0.682, 0.745, 0.812, 0.878];
+const cyl = (c) => (c.f > 0.42 ? 4 : c.f < -0.36 ? 2 : 3) - (c.far ? 1 : 0);   // the painter's light on a bare shaft
+const Z = { r: 0, k: 0, b: 0, lip: false, ul: false, strap: false, fr: 0, heel: false, toe: false };
+function zone(c) {
+  if (c.shaft) { const t = c.t, cy = cyl(c); let r = 2; while (r < 16 && t >= BROW[r - 2]) r++; Z.r = r; Z.k = c.f < -0.36 ? 0 : c.f > 0.42 ? 2 : 1;
+    Z.lip = t > 0.04 && t < 0.11 && (c.i > cy || Z.k === 2); Z.ul = t > 0.1 && t < 0.21 && (c.i < cy || (Z.k === 0 && t < 0.165)); Z.strap = t > 0.74 && t < 0.87 && (c.i < cy || (Z.k === 0 && t > 0.76 && t < 0.82));
+    Z.b = Z.lip || Z.ul || Z.strap ? cy : c.i; }
+  else { Z.b = c.i; Z.fr = c.f < -0.36 ? 0 : c.f < 0.1 ? 1 : c.f < 0.54 ? 2 : 3; Z.heel = c.t < 0.21; Z.toe = c.t > 0.69; }
+}
+const merlon = (c) => (Math.floor((c.f + 1) * 1.5) & 1) === 0;   // two pixels on, two off, two on across the shaft: a dagged or ragged edge
+const hose = () => [HOSE, cl(Z.b - 1, 0, 3)];
+// the stuff itself over a broad part: a cloth's seam, a snake's rows, and the moon's run down the shin of anything that shines
+const glint = (c) => c.f > 0.62 && Z.r >= 6 && Z.r <= 11;   // the moon on the shin: one pixel wide, six long
+const body = (c, L, d = 0) => { let s = Z.b + d; if (c.shaft) { if (L.kind === 'cloth' && Z.k === 1 && c.f < 0.03) s--; else if (L.kind === 'scale' && (Z.r & 1) && Z.k < 2) s--; else if (glint(c)) s = Z.r === 6 || Z.r === 11 ? 4 : 5; } return L.m(s); };
+const foot = (c, L, m = L.m) => (Z.fr === 3 ? m(0) : Z.heel && Z.fr === 2 ? m(1) : m(Z.b + (L.kind === 'scale' && (Z.fr & 1) ? -1 : 0)));   // a dark sole that parts him from the floor, a heel under it
+const TOP = { tall: 2, cavalier: 2, greave: 2, sabaton: 2, cop: 2, fur: 2, chausse: 2, wrapped: 3, spats: 3, sandal: 3, hunter: 4, buskin: 5, boot: 6, poulaine: 9, shoe: 14, clog: 15 };   // the row a pair begins at
 const BOOTS = {
-  tall: (c, L) => [L.M, c.shaft && c.t < 0.14 ? c.i + 1 : c.i],                                                  // to the knee, a turned top
-  boot: (c, L) => (c.shaft && c.t < 0.3 ? hose(c) : [L.M, c.shaft && c.t < 0.4 ? c.i + 1 : c.i]),                // to the calf
-  shoe: (c, L) => (c.shaft && c.t < 0.72 ? hose(c) : [L.M, c.i]),                                                // hose to the ankle, a low shoe
-  greave: (c, L) => (c.shaft ? (c.t < 0.1 ? [L.M, c.i + 1] : c.f > -0.15 && c.t < 0.86 ? [L.M, c.i + (c.f > 0.5 ? 1 : 0)] : ['FOLK.black', c.i + 1]) : ['FOLK.black', c.i + 1]),   // a plate down the shin over black leather
-  sabaton: (c, L) => { const yl = rows(c, c.shaft ? 4 : 3)[1]; return [L.M, yl < 0.2 ? c.i - 1 : yl > 0.74 ? c.i + 1 : c.i]; },                                            // lames, knee to toe
-  sandal: (c, L) => { if (c.foot) return [L.M, c.i]; return (c.t > 0.14 && c.t < 0.3) || (c.t > 0.52 && c.t < 0.68) || c.t > 0.88 ? [L.M, c.i] : hose(c); },              // two broad straps over hose, a whole shoe
-  wrapped: (c, L) => (c.foot ? [L.M, c.i] : [L.M, c.i + (fr(c.t * 4.4 + c.f * 0.45) < 0.5 ? 0 : -1)]),                                                                // puttees wound to the knee
-  poulaine: (c, L) => (c.foot ? (c.t > 0.66 ? [L.T, c.i] : [L.M, c.i + 1]) : c.t < 0.5 ? hose(c) : [L.M, c.i]),                                                         // a soft long-toed shoe, the toe in the trim
+  // to the knee: a turned top (the top and the lip under it a step up, the lip's shadow below), a crease where it breaks at the ankle
+  tall: (c, L) => (c.foot ? foot(c, L) : Z.r <= 3 ? L.m(Z.b + 1) : Z.ul ? L.m(1) : Z.r === 13 && Z.k < 2 ? L.m(Z.b - 1) : body(c, L)),
+  // to the calf: hose above it, a rolled top
+  boot: (c, L) => (c.foot ? foot(c, L) : Z.r < 6 ? L.h(c) : Z.r === 6 ? L.m(Z.b + 1) : Z.r === 13 && Z.k < 2 ? L.m(Z.b - 1) : body(c, L)),
+  // a low shoe: hose (a rich pair's stockings are the trim's cloth) to the ankle, a collar, a latchet
+  shoe: (c, L) => (c.foot ? foot(c, L) : Z.r < 14 ? L.h(c) : Z.r === 14 ? L.m(Z.b + 1) : body(c, L)),
+  // a plate down the shin over dark leather: a knee band, the plate with its edge, two straps round the calf, a leather foot
+  greave: (c, L) => { if (c.foot) return L.tier >= 6 && Z.toe && Z.fr < 3 ? L.m(Z.b + 1) : foot(c, L, L.u);
+    if (Z.r <= 2) return L.m(Z.b + 1); if (Z.lip) return L.m(1); if (Z.r === 16) return L.u(Z.b + 1); if (Z.k === 0) return Z.r === 6 || Z.r === 11 ? L.u(0) : L.u(Z.b + 1);
+    return Z.r === 15 ? L.m(Z.b - 1) : body(c, L); },
+  // lames, knee to toe: a cop at the knee, then each lame's lit lip, its face and the black gap under it; the foot in three
+  sabaton: (c, L) => { if (c.foot) return Z.fr === 3 ? L.m(0) : (c.t > 0.34 && c.t < 0.45) || (c.t > 0.56 && c.t < 0.67) ? L.m(Z.b - 1) : L.m(Z.b + (Z.toe && Z.fr === 0 ? 2 : 0));
+    if (Z.r <= 2) return L.m(Z.b + 1); const q = (Z.r - 3) % 3; return q === 0 ? L.m(Z.b - (Z.k === 2 ? 2 : 1)) : q === 1 && c.f > 0.62 ? L.m(5) : L.m(Z.b); },
+  // a sole, a heel cup and two straps over hose; a thong up the shin and three straps round the leg from it, a cuff at the ankle
+  sandal: (c, L) => { if (c.foot) return Z.fr === 3 ? L.m(0) : Z.heel || (c.t > 0.3 && c.t < 0.42) || (c.t > 0.58 && c.t < 0.8) ? L.m(Z.b) : L.h(c);
+    if (Z.r >= 15) return L.m(Z.b); if (Z.r < 4) return L.h(c); return c.f > 0.62 || Z.r === 5 || Z.r === 9 || Z.r === 13 ? L.th(Z.b) : L.h(c); },
+  // puttees: cloth wound to the knee (two rows of it, then the dark edge of the next turn, stepping down across the leg), tied with a tape
+  wrapped: (c, L) => { if (c.foot) return Z.fr === 3 ? L.m(0) : c.t > 0.4 && c.t < 0.52 ? L.m(Z.b - 1) : L.m(Z.b); if (Z.lip) return L.c(Z.b);
+    return Z.r > 3 && (Z.r + (c.f > 0.03 ? 1 : 0)) % 3 === 0 ? L.m(Z.b - 1) : body(c, L); },
+  // a soft long-toed shoe to the ankle bone, its top dagged, its toe in the trim
+  poulaine: (c, L) => { if (c.foot) return Z.fr === 3 ? L.m(0) : Z.toe ? L.t(Z.fr === 0 || c.t > 0.86 ? 4 : 3) : L.m(Z.b);
+    return Z.r < 9 ? L.h(c) : Z.r === 9 ? (merlon(c) ? L.m(Z.b + 1) : L.h(c)) : body(c, L); },
+  // a cavalier's boot: a bucket top folded over (lined, on a rich pair, in the trim's cloth), its deep shadow, a spur leather over the instep, a stacked heel
+  cavalier: (c, L) => { if (c.foot) return Z.fr === 3 ? L.m(0) : Z.heel && Z.fr >= 1 ? L.m(1) : Z.fr === 0 ? L.m(Z.b + 1) : L.m(Z.b);
+    if (Z.r <= 6) return L.lin(Z.b + (Z.r <= 2 ? 1 : 0)); if (Z.r === 7) return L.m(1); if (Z.r >= 15 && Z.k === 2) return L.m(Z.b + 1); return body(c, L); },
+  // a hunter's boot: a padded collar, laced up the shin like a ladder, a welt and a lugged sole
+  hunter: (c, L) => { if (c.foot) return Z.fr === 3 ? L.m(Math.floor(c.t * 9.2) % 3 === 2 ? 1 : 0) : Z.fr === 2 && !Z.heel ? L.m(Z.b + 1) : L.m(Z.b);
+    if (Z.r < 4) return L.h(c); if (Z.r === 4) return L.m(Z.b + 1); if (Z.k === 2 && Z.r <= 13) return Z.r & 1 ? L.c(3) : L.m(1); return body(c, L); },
+  // spatterdashes: a pale gaiter buttoned down the side over a dark shoe, its strap under the waist of the foot
+  spats: (c, L) => { if (c.foot) return Z.fr === 3 ? L.m(0) : Z.toe || (Z.heel && Z.fr === 2) ? L.m(Z.b) : L.g(Z.b);
+    if (Z.r < 3) return L.h(c); if (Z.lip) return L.g(Z.b + 1); if (Z.k === 1 && c.f > 0.03 && !(Z.r & 1) && Z.r <= 14) return L.m(1); return L.g(Z.b); },
+  // a war boot: a cop on the knee and its rim, a splint down the shin, a band at the ankle and a capped toe, all in the trim's metal over hide
+  cop: (c, L) => { if (c.foot) return L.tier >= 4 && Z.toe && Z.fr < 3 ? L.p(Z.b + 1) : foot(c, L);
+    if (Z.r <= 2) return L.p(c.i + 1); if (Z.lip) return L.p(1); if (Z.k === 2 && Z.r <= 12) return L.p(Z.b); if (Z.strap) return L.p(Z.k === 0 ? 1 : 3); return body(c, L); },
+  // pattens: a low shoe on a wooden sole that stands on two stilts (the dark under its waist), stockings above
+  clog: (c, L) => { if (c.foot) return Z.fr === 3 ? (c.t > 0.36 && c.t < 0.6 ? [L.W, 0] : [L.W, 2]) : Z.fr === 2 ? [L.W, Z.heel ? 2 : 3] : c.t > 0.3 ? L.m(Z.b) : L.h(c);
+    return Z.r < 14 ? L.h(c) : Z.r === 14 ? L.c(Z.b) : body(c, L); },
+  // a winter boot: a deep fur top that hangs ragged over the hide, thongs bound round the calf
+  fur: (c, L) => { if (c.foot) return foot(c, L); if (Z.r <= 3) return L.f(Z.b + 1); if (Z.r === 4) return L.f(merlon(c) ? Z.b + 1 : Z.b - 1);
+    if (Z.r === 5) return merlon(c) ? L.f(Z.b) : L.m(1); if (Z.r === 9 || Z.r === 12) return L.m(Z.b - 1); return body(c, L); },
+  // buskins: a soft boot to the calf with a scalloped top, open down the shin over a tongue of the trim's cloth and laced across it
+  buskin: (c, L) => { if (c.foot) return foot(c, L); if (Z.r < 5) return L.h(c); if (Z.r === 5) return merlon(c) ? L.m(Z.b + 1) : L.h(c);
+    if (Z.k === 2 && Z.r <= 13) return Z.r & 1 ? L.t(3) : L.c(Z.b - 1); return body(c, L); },
+  // mail chausses: rows of rings a step of light apart from knee to toe, a strap under the knee, a leather sole
+  chausse: (c, L) => { if (c.foot) return Z.fr === 3 ? L.u(1) : L.tier >= 8 && Z.toe ? L.m(Z.b + 1) : L.m(Z.b - (Z.fr & 1)); if (Z.lip) return L.u(Z.b); return Z.k === 2 ? body(c, L) : L.m(Z.b - (Z.r & 1)); },
 };
+// one more thing a pair carries, anchored on its own top line (L.top) or on the painter's rings
 const BOOT_DETAILS = {
   plain: () => null,
-  buckle: (c, L) => (c.shaft && c.t > 0.74 && c.t < 0.86 ? [L.T, c.f > 0.2 ? 3 : 1] : null),                      // a strap at the ankle, the buckle on the shin
-  spur: (c, L) => (c.foot && c.t < 0.2 && c.f < 0.4 ? [L.T, 3] : null),
-  cuff: (c, L) => (c.shaft && c.t < 0.2 ? [L.TC, c.i] : null),
-  laces: (c, L) => (c.shaft && c.f > 0.35 && c.t > 0.2 && c.t < 0.86 ? (fr(c.t * 5) < 0.45 ? [L.T, 2] : [L.M, c.i - 1]) : null),
-  studs: (c, L) => (c.foot && c.f > 0.45 ? (fr(c.t * 3) < 0.5 ? [L.T, 3] : [L.M, 0]) : null),                    // hobnails along the sole
-  wing: (c) => (c.shaft && c.f < -0.1 && c.t > 0.5 && c.t < 0.9 ? ['ARMS.ivory', fr(c.t * 6) < 0.5 ? 3 : 2] : null),   // a wing at the heel
+  // a strap at the ankle (the painter's own ring) and a square buckle on the shin, two pixels by two
+  buckle: (c, L) => (!c.shaft ? null : Z.strap && Z.k < 2 ? L.u(1) : Z.k === 2 && (Z.r === 14 || Z.r === 15) ? L.t(Z.r === 14 ? 4 : 2) : null),
+  // a spur: its strap round the foot of the shaft, the neck and rowel bright at the back of the heel
+  spur: (c, L) => (c.shaft ? (Z.r === 16 ? L.t(Z.k === 2 ? 3 : 1) : null) : Z.heel && Z.fr < 2 ? L.t(Z.fr === 0 ? 4 : 2) : null),
+  // a cuff of the trim's cloth turned over the top (round the knee of a low shoe: a garter)
+  cuff: (c, L) => (!c.shaft ? null : L.top >= 14 ? (Z.lip ? L.c(Z.b + 1) : Z.ul ? L.c(1) : null) : L.top === 2 ? (Z.r <= 3 ? L.c(Z.b + (Z.r === 3 ? 1 : 0)) : Z.ul ? L.c(1) : null) : Z.r === L.top ? L.c(Z.b + 1) : Z.r === L.top + 1 ? L.c(Z.b) : Z.r === L.top + 2 ? L.c(1) : null),
+  // laced up the shin: a ladder of the trim's thong, a rung and a gap
+  laces: (c, L) => (!c.shaft || Z.r <= L.top || Z.r > 13 ? null : L.hard ? (Z.k === 1 && c.f > 0.03 && Z.r % 3 === 2 ? L.t(3) : null) : Z.k === 2 && !L.laced ? (Z.r & 1 ? L.c(4) : L.m(1)) : null),   // (on plate: a row of rivets)
+  // hobnails: pairs of them along the sole, and a nailed heel
+  studs: (c, L) => (c.foot && Z.fr === 3 ? (Math.floor(c.t * 9.2) % 3 === 1 ? L.m(0) : L.t(3)) : c.foot && Z.heel && Z.fr === 2 ? L.t(2) : null),
+  // a wing at the heel: three feathers, each two rows, rooted broad at the ankle and laid back up the calf to a point
+  wing: (c, L) => { if (!c.shaft || Z.r < 9 || Z.r > 14) return null; const k = 2 - ((Z.r - 9) >> 1); return c.f < 0.5 - k * 0.5 ? [L.wing, ((Z.r - 9) & 1 ? 3 : 4) - (c.far ? 1 : 0)] : null; },
+  // two bands of the trim's metal round the calf
+  bands: (c, L) => (c.shaft && (Z.r === 7 || Z.r === 11) && Z.r > L.top ? L.t(Z.k === 2 ? 4 : Z.k === 1 ? 3 : 1) : null),
+  // a tassel hung from the top at the shin: its knot in the metal, its threads in the cloth
+  tassel: (c, L) => (c.shaft && Z.k === 2 && Z.r > L.top && Z.r <= L.top + 3 && L.top < 14 ? (Z.r === L.top + 1 ? L.t(4) : L.c(Z.r === L.top + 2 ? 4 : 2)) : null),
+  // buttoned down the side
+  buttons: (c, L) => (c.shaft && Z.k === 1 && c.f > 0.03 && (Z.r & 1) && Z.r > L.top && Z.r <= 13 ? L.t(4) : null),
+  // a chain at the ankle: links light and dark along the painter's ring
+  chain: (c, L) => (c.shaft && Z.strap ? L.t(Math.floor((c.f + 1) * 3) & 1 ? 4 : 1) : null),
+  // boot-hose: lace spilling over the top, its edge in points
+  lace: (c, L) => (!c.shaft || L.top >= 14 ? null : L.top === 2 ? (Z.r <= 3 ? ['ARMS.ivory', Z.b] : Z.ul && merlon(c) ? ['ARMS.ivory', Z.b - 1] : null) : Z.r === L.top - 1 ? ['ARMS.ivory', Z.b] : Z.r === L.top && merlon(c) ? ['ARMS.ivory', Z.b - 1] : null),
+  // red heels
+  redheel: (c) => (c.foot && Z.heel && Z.fr >= 2 ? ['ARMS.crimson', Z.fr === 3 ? 2 : 3] : null),
+  // a seam of the trim's thread down the calf, a stitch and a space
+  stitch: (c, L) => (c.shaft && Z.k === 1 && c.f < 0.03 && !(Z.r & 1) && Z.r > L.top && Z.r <= 13 ? L.c(4) : null),
 };
-// the air's part is by what the boots give him (src/coatfx.js): speed streaks, a leaper's feathers, sparks, coins
-const GIFT_FX = { speed: 'dash', jump: 'feather', quick: 'spark', thorns: 'spark', gold: 'coin', firm: 'stomp', con: 'ember', lck: 'clover' };
-const SOLE = { dash: 'ENV.glass', feather: 'ARMS.silver', spark: 'ENV.flame', coin: 'ENV.gold', stomp: 'ARMS.ash', ember: 'ARMS.ember', clover: 'ARMS.jade' };
-const BOOT_MUTED = { bronze: 'GARRISON.hide', silver: 'ARMS.ray', steel: 'FOLK.slate' }, BOOT_DARK = new Set(['black', 'horn', 'iron', 'plum', 'leather']);
+// a set's mark, worked small on the side of the shaft in the livery's metal (a row from the mark's top, a column 0..5 from calf to shin): -> its step, or -1
+const MARKS = {
+  cross: (r, x) => (x === 3 && r <= 3) || (r === 1 && x >= 2 && x <= 4) ? 4 : -1,                               // a grave cross
+  flame: (r, x) => (r === 0 && x === 3 ? 4 : r === 1 && (x === 2 || x === 3) ? 3 : (r === 2 || r === 3) && x === 3 ? 9 : -1),   // a candle: its flame, and (9) its wax in the second colour
+  feather: (r, x) => (r === 0 && x === 4) || (r === 1 && (x === 3 || x === 4)) || (r === 2 && (x === 2 || x === 3)) || (r === 3 && x === 2) ? (x + r === 4 ? 4 : 3) : -1,   // a quill laid across
+  bell: (r, x) => (r === 0 && (x === 2 || x === 3) ? 4 : r === 1 && x >= 1 && x <= 4 ? 3 : r === 2 && x === 3 ? 4 : -1),         // a bell and its clapper
+  shell: (r, x) => (r === 0 && x >= 1 && x <= 4 ? 4 : r === 1 && (x === 2 || x === 3) ? 3 : -1),                                   // a pilgrim's scallop
+  rose: (r, x) => (r <= 1 && (x === 2 || x === 3) ? 4 - r - (x === 2 ? 1 : 0) : -1),                                               // a rose
+  rib: (r, x) => ((r === 0 || r === 2) && x >= 2 ? 4 : -1),                                                                        // two ribs across the shin
+  eclipse: (r, x) => ((r === 0 || r === 2) && (x === 2 || x === 3) ? 4 : r === 1 && x === 1 ? 3 : -1),                             // the dark moon's edge
+};
+// how each set finishes the edge under its cuff, so two liveries close in colour are still two houses
+const EDGES = { sexton: (c, L) => L.m(1), vigil: (c, L) => L.t(Z.k === 2 ? 4 : 3), rookery: (c, L) => (merlon(c) ? L.c(Z.b - 1) : null), founder: (c, L) => L.t(Z.k === 2 ? 4 : 2), pilgrim: (c, L) => L.m(1),
+  widow: (c, L) => (merlon(c) ? L.t(3) : null), ossuary: (c, L) => L.t(Z.k === 2 ? 3 : 1), starless: (c, L) => (Z.k === 2 ? L.t(4) : L.m(1)) };
+// the air's part is by what the boots give him (src/coatfx.js), or by its set's livery, or its own if it is signed
+const GIFT_FX = { speed: 'dash', jump: 'feather', quick: 'spark', thorns: 'spark', gold: 'coin', firm: 'stomp', con: 'ember', lck: 'clover', mend: 'dew', crit: 'spark', regen: 'dew' };
+const SOLE = { dash: 'ENV.glass', feather: 'ARMS.silver', spark: 'ENV.flame', coin: 'ENV.gold', stomp: 'ARMS.ash', ember: 'ARMS.ember', clover: 'ARMS.jade', dew: 'GARRISON.frost', frost: 'ENV.ice', drip: 'ENV.verdigris+HERO.verdigris', thorn: 'GARRISON.hex', toll: 'GARRISON.brass', league: 'ENV.glass', moon: 'ARMS.silver', star: 'GARRISON.starfire', lamp: 'ENV.glassG' };
+// what a living pair does on the shaft and the foot besides its lit sole (S its light): each one thing, in two or three flat steps
+const SHOW = {
+  dash: (c, S) => (c.shaft && Z.k < 2 && Z.r >= 6 && Z.r <= 14 && (Z.r - c.ph * 2) % 8 === 0 ? [S, Z.k ? 2 : 3] : null),                       // the wind's lines slipping down the calf
+  league: (c, S) => (c.shaft && Z.k < 2 && Z.r >= 6 && Z.r <= 14 && (Z.r - c.ph * 2) % 8 === 0 ? [S, Z.k ? 3 : 4] : null),
+  feather: (c, S) => { if (!c.shaft || Z.r < 9 || Z.r > 14) return null; const k = 2 - ((Z.r - 9) >> 1); return c.f < 0.5 - k * 0.5 ? [S, (((Z.r - 9) >> 1) === c.ph % 3 ? 4 : 3) - (c.far ? 1 : 0)] : null; },   // a wing of light at the heel, a feather of it flaring in turn
+  spark: (c, S) => (c.shaft && Z.strap ? [S, 1 + (c.ph & 1)] : c.shaft && c.f > 0.62 && (Z.r === 12 - c.ph * 2 || Z.r === 13 - c.ph * 2) ? [S, 2] : null),   // a hot band at the ankle, a spark climbing the shin
+  coin: (c, S) => (c.foot && Z.toe && Z.fr < 3 ? [S, (Z.fr + c.ph) % 3 === 0 ? 4 : 3] : c.shaft && Z.strap ? [S, Z.k === 2 ? 4 : 2] : null),             // a gilt toe the light runs over, a gold band
+  stomp: (c, S) => (c.foot && Z.fr === 2 ? [S, Z.heel ? 2 : 1 + (c.ph === 0 ? 1 : 0)] : null),                                                             // a sole like a slab, struck pale on the beat
+  ember: (c, S) => (c.shaft && Z.r >= 16 - ((Math.floor((c.f + 1) * 1.5) + c.ph) % 3) ? [S, 2 + (16 - Z.r)] : c.foot && Z.fr === 2 ? [S, 1] : null),     // fire licking up from the ankle
+  clover: (c, S) => (c.shaft && Z.r >= 6 && Z.r <= 14 && Math.floor((c.f + 1) * 3) === (Z.r + c.ph) % 4 + 1 ? [S, Z.r % 4 === 2 ? 4 : 3] : null),          // a green shoot winding up the leg
+  dew: (c, S) => (c.shaft && Z.r >= 13 && Z.r <= 15 && (Math.floor((c.f + 1) * 3) + Z.r + c.ph) % 4 === 0 ? [S, 3] : null),
+  set: (c, S) => (c.shaft && Z.strap ? [S, 2 + (c.ph & 1)] : null),
+};
 const OLD_BOOTS = { gravetreads: { shape: 'tall', detail: 'studs', metal: 'black', trim: 'iron', tier: 3, fx: 'stomp' }, hareboots: { shape: 'boot', detail: 'cuff', metal: 'ash', trim: 'brass', tier: 5, fx: 'dash' },
   bellboots: { shape: 'greave', detail: 'buckle', metal: 'bronze', trim: 'brass', tier: 8, fx: 'ember' }, featherstep: { shape: 'boot', detail: 'wing', metal: 'linen', trim: 'silver', tier: 12, fx: 'feather' } };
+// the signed pairs of the second forging (src/kit.js names them): each has its own air, and a thing no other pair does
+const SIGNED_BOOTS = {
+  boots64: { fx: 'lamp', lit: true, over: (c) => (c.foot && Z.fr === 2 && !Z.heel ? ['ENV.glassG', 2 + ((c.ph + Math.floor(c.t * 3)) & 1)] : null) },                                    // Lamplighter's Pattens: a wick's light along the wood
+  boots73: { fx: 'drip', over: (c, L) => (c.foot && Z.fr < 3 && Z.fr > 0 ? L.m(Z.b - 1) : c.shaft && Z.r === 12 ? ['ENV.verdigris+HERO.verdigris', Z.k === 2 ? 4 : 2] : c.shaft && Z.r > 12 ? L.m(Z.b - 1) : null) },   // Bog-Walker Jackboots: wet to the tide-mark, weed along it
+  boots82: { fx: 'thorn', over: (c) => (c.shaft && Z.r >= 6 && Z.r <= 14 && Z.k < 2 && Math.floor((c.f + 1) * 3) === [0, 1, 2, 1][Z.r & 3] ? ['GARRISON.hex', Z.r % 4 === 2 ? 4 : 1] : null) },      // Thornroot Buskins: a briar wound up the calf, a bud on every turn
+  boots91: { fx: 'frost', lit: true, over: (c) => (c.foot && (Z.fr === 3 || (Z.toe && Z.fr === 2)) ? ['ENV.ice', 3 + ((c.ph + Math.floor(c.t * 3)) & 1)] : c.shaft && Z.r >= 15 && merlon(c) ? ['ENV.ice', 4] : null) },   // Rimewalkers: rime on the soles, creeping over the ankle
+  boots100: { fx: 'toll', over: (c) => (c.shaft && (Z.r === 6 || Z.r === 10) ? ['GARRISON.brass', Z.k === 2 ? 5 : Z.k === 1 ? 4 : 2] : c.foot && Z.fr === 2 ? ['GARRISON.brass', Z.heel ? 2 : 3] : null) },   // Bell-Diver's Boots: brass hoops and a brass-shod sole
+  boots109: { fx: 'league' },                                                                                                                                                                    // Seven-League Boots: the road's own light under them
+  boots108: { fx: 'moon', grade: ['GARRISON.star', 'ENV.glass', 'ARMS.silver'], show: (c, S, L) => (c.shaft && Z.r === 4 + c.ph * 3 && Z.k >= 1 ? L.m(5) : null) },                          // Moonwake Sabatons: night at the knee, silver at the toe, the moon sliding down them
+  boots112: { fx: 'ember', show: (c) => (c.shaft && Z.r >= 3 && (Z.r === 15 || Z.lip || (Z.k === 1 && c.f < -0.1 && (Z.r + c.ph) % 4 !== 0)) ? ['ARMS.ember', Z.r === 15 || Z.lip ? 3 : 2 + ((Z.r + c.ph) & 1)] : null) },   // Cinderwake Greaves: the fire showing at every edge of the plate
+  boots114: { fx: 'feather', S: 'ARMS.ivory' },                                                                                                                                                  // Saint Corvin's Talaria: wings of light
+  boots115: { fx: 'star', show: (c, S) => { if (!c.shaft || c.far) return null; const x = Math.floor((c.f + 1) * 3), k = (Z.r === 5 || Z.r === 6) && x === 1 ? 0 : (Z.r === 9 || Z.r === 10) && x === 4 ? 1 : (Z.r === 12 || Z.r === 13) && x === 2 ? 2 : -1; return k < 0 || (k + c.ph) % 4 === 3 ? null : [S, (k + c.ph) % 4 === 0 ? 4 : 3]; } },   // Nightglass Striders: three stars in the glass, each out in its turn
+};
+const PLATED = new Set(['greave', 'sabaton', 'chausse']), NO_CAP = new Set(['poulaine', 'sandal', 'clog', 'spats', 'sabaton', 'chausse', 'cop', 'greave']), GEMS = ['ARMS.crimson', 'ENV.glass', 'ARMS.jade', 'ENV.glassV'];
+const lumOf = (ramp, i) => { const q = rampOf(ramp, 5)[i]; return q[0] * 0.3 + q[1] * 0.59 + q[2] * 0.11; };
 const BLOOKS = new Map();
 export function bootLookOf(id) {
   if (BLOOKS.has(id)) return BLOOKS.get(id); const it = ALL_BOOTS[id]; let look = null;
   if (it && (it.parts || OLD_BOOTS[id])) {
-    const p = it.parts || OLD_BOOTS[id], tier = it.tier ?? OLD_BOOTS[id].tier;
-    const L = { tier, M: (tier < 5 && BOOT_MUTED[p.metal]) || METAL[p.metal === 'leather' ? 'oxblood' : p.metal], T: TRIM[p.trim], TC: TCLOTH[p.trim] };
-    const shape = BOOTS[p.shape], detail = BOOT_DETAILS[p.detail] || BOOT_DETAILS.plain, metal = ['steel', 'iron', 'bronze', 'silver'].includes(p.metal);
-    const gift = OLD_BOOTS[id] ? null : ['speed', 'jump', 'quick', 'thorns', 'gold', 'firm', 'lck', 'con'].find((g) => typeof it[g] === 'number'), fxk = (OLD_BOOTS[id] && OLD_BOOTS[id].fx) || GIFT_FX[gift] || 'stomp';
-    const full = tier >= 15, light = !full && (tier >= 10 || it.rare || !!OLD_BOOTS[id]), cap = tier >= 6, glint = metal && tier >= 4, dim = ['steel', 'silver', 'linen', 'ash'].includes(p.metal), darkM = BOOT_DARK.has(p.metal);   // the pale ones a step down, so his feet do not outshine him
-    look = { key: id, base: L.M, trim: L.T, tier,
+    const p = it.parts || OLD_BOOTS[id], tier = it.tier ?? OLD_BOOTS[id].tier, h = hashS(id), V = it.set ? SET_LIVERY[it.set] : null, plated = PLATED.has(p.shape), SG = SIGNED_BOOTS[id] || null;
+    // a set's pair is in its livery: the hide, the second colour at its top, the metal for its hardware; its plate is lacquered in the hide's colour until the middle of the road and bare metal after
+    const M = V ? (plated && tier >= 10 ? V.metal : V.hide) : (tier < 5 && BOOT_MUTED[p.metal]) || BOOT_METAL[p.metal], T = V ? V.metal : BOOT_TRIM[p.trim], TC = V ? V.second : BOOT_TCLOTH[p.trim];
+    const L = { tier, h, top: TOP[p.shape], M, T, TC, U: V ? V.hide : 'HERO.leather', W: 'ENV.wood', F: V ? V.second : FUR[p.trim], kind: V ? 'hide' : BOOT_KIND[p.metal] || 'hide' };
+    // each stuff of the pair as a way of laying the painter's light: made once the palette is here (a look may be asked for before it)
+    const stuff = (ramp) => { let f = null; return (s) => { if (!f) { const dark = lumOf(ramp, 4) < 96, lut = lumOf(ramp, 4) > 200 || lumOf(ramp, 3) > 150 ? LUT.low : LUT.full; f = (q) => (dark && q >= 4 ? ['HERO.steel', q - 3] : [ramp, lut[q]]); } return f(cl(s, 0, 5)); }; };
+    L.m = stuff(M); L.u = stuff(L.U === M ? 'FOLK.black' : L.U); L.p = stuff(T); L.c = stuff(TC === M ? (M === 'ARMS.linen' ? 'FOLK.slate' : 'ARMS.linen') : TC); L.g = stuff(V ? V.second : TC === M || TC === 'FOLK.black' ? 'ARMS.linen' : TC); L.f = stuff(L.F); L.t = (s) => [T, cl(s, 0, 4)];
+    Object.defineProperty(L, 'wing', { get: () => (lumOf(M, 3) > 150 ? T : 'ARMS.ivory') }); L.hard = plated || p.shape === 'cop'; L.laced = p.shape === 'hunter' || p.shape === 'buskin' || p.shape === 'sandal'; L.th = p.shape === 'sandal' && (p.detail === 'laces' || V) ? L.c : L.m;
+    L.lin = tier >= 8 || V ? L.c : (s) => L.m(s + 1); L.h = tier >= 9 && (p.shape === 'shoe' || p.shape === 'poulaine' || p.shape === 'clog') ? () => L.c(Z.b - 1) : hose;
+    const shape = BOOTS[p.shape], detail = BOOT_DETAILS[p.detail] || BOOT_DETAILS.plain;
+    const gift = OLD_BOOTS[id] ? null : ['speed', 'jump', 'quick', 'thorns', 'gold', 'firm', 'lck', 'con', 'mend', 'crit', 'regen'].find((g) => typeof it[g] === 'number');
+    const fxk = SG ? SG.fx : V ? 'set_' + it.set : (OLD_BOOTS[id] && OLD_BOOTS[id].fx) || GIFT_FX[gift] || 'stomp', S = SG && SG.S ? SG.S : V ? V.air[1] : SOLE[fxk], show = SG && SG.show ? SG.show : SHOW[V ? 'set' : fxk] || null, grade = SG && SG.grade ? SG.grade.map(stuff) : null;
+    const full = tier >= 15, light = !full && (tier >= 10 || it.rare || !!OLD_BOOTS[id]), lit = full || !!(SG && SG.lit);
+    // what its tier adds. From 5: one fitting (a toe cap, a heel counter or a welt, by the pair). From 8: piping along its top. From 11: a second
+    // fitting, and both in the trim's metal. From 12 to 14: an ornament on the side. At 15 the ornament gives way to the pair's show. A relic carries a stone.
+    const fits = [0, 1, 2].map((k) => (k + h) % 3), nf = tier >= 11 ? 2 : tier >= 5 ? 1 : 0, has = (k) => fits.indexOf(k) < nf, rich = tier >= 11;
+    const cap = (has(0) || full) && !NO_CAP.has(p.shape), counter = has(1) && p.shape !== 'sandal' && p.shape !== 'clog', welt = has(2) && p.shape !== 'clog' && p.shape !== 'hunter' && !lit;
+    const piping = tier >= 8 || !!V, orn = tier >= 12 && !full && !V ? (h >> 4) % 3 : -1, gem = it.rare ? GEMS[(h >> 6) & 3] : null, mark = V && tier >= 6 && (L.top <= 6 || L.h !== hose) ? MARKS[V.mark] : null, m0 = Math.max(L.top + 2, 6);
+    const trims = (c) => {
+      if (c.foot) { if (Z.fr === 3) return null; if (cap && Z.toe) return rich || V ? L.t(Z.fr === 0 || c.t > 0.86 ? 4 : 3) : L.m(Z.b + 1); if (counter && Z.heel && Z.fr >= 1) return rich ? L.t(Z.fr === 1 ? 3 : 1) : L.m(1); if (welt && Z.fr === 2 && !Z.heel) return L.c(3); return null; }
+      if (gem && Z.k === 2 && (Z.r === L.top + 1 || Z.r === L.top + 2)) return [gem, Z.r === L.top + 1 ? 4 : 2];
+      if (V && (L.top === 2 ? Z.r <= 3 : L.top >= 14 ? Z.lip : Z.r === L.top || Z.r === L.top + 1)) return L.top === 2 && Z.r <= 2 && Math.abs(c.f) > 0.66 && tier >= 8 ? L.t(Z.k === 0 ? 2 : 4) : L.c(Z.b + (Z.r === L.top ? 1 : 0) - (it.set === 'sexton' ? 1 : 0));   // the livery's second colour at the top (a garter, on a low shoe), piped in its metal
+      if (V && (L.top === 2 ? Z.ul : L.top < 14 && Z.r === L.top + 2)) { const e = EDGES[it.set](c, L); if (e) return e; }                                                                                              // and under it the edge each set finishes its own way
+      if (piping && !V && (L.top === 2 ? Z.r <= 2 && Math.abs(c.f) > 0.66 : Z.r === L.top)) return rich ? L.t(Z.k === 0 ? 2 : 4) : L.c(4);
+      if (mark && Z.r >= m0 && Z.r < m0 + 4) { const k = mark(Z.r - m0, Math.floor((c.f + 1) * 3)); if (k === 9) return L.c(4); if (k >= 0) return L.t(k - (full && c.ph === 0 ? 0 : 0)); }
+      if (Z.r <= L.top + 1 || Z.r > 13) return null;
+      if (orn === 0) return Z.k === 1 && ((c.f > 0.03 && Z.r >= 8 && Z.r <= 10) || Z.r === 9) ? L.t(Z.r === 9 ? 4 : 3) : null;   // a small cross of the metal on the side
+      if (orn === 1) return Z.k === 0 ? L.c(Z.b) : null;                                                                          // the calf in the second colour
+      if (orn === 2) return (Z.r === 8 || Z.r === 12) && Z.k >= 1 ? L.t(Z.k === 2 ? 3 : 2) : null;                              // two chased lines
+      return null;
+    };
+    look = { key: id, base: M, trim: p.detail === 'buckle' || p.detail === 'chain' || p.shape === 'cop' ? T : M, tier, sole: lit ? S : null,
       shade: (c) => {
-        if (full && c.foot && c.f > 0.35) return [SOLE[fxk], 2 + ((c.ph + Math.floor(c.t * 3)) & 1)];            // the sole alight
-        if (full && c.shaft && c.t > 0.8 && c.t < 0.9) return [SOLE[fxk], 3];                                    // and a band of the same light at the ankle
-        const d = detail(c, L); if (d) return d;
-        if (cap && c.foot && c.t > 0.7 && c.f < 0.4 && p.shape !== 'poulaine' && p.shape !== 'sandal') return [metal ? L.M : L.T, metal ? c.i + 1 : 2];   // a toe cap
-        if (tier >= 3 && c.foot && c.f > 0.5) return [L.M, 0];                                                    // a dark sole
-        const s = shape(c, L); if (s[0] === L.M) { if (dim) s[1]--; if (glint && c.shaft && c.f > 0.55) s[1]++; if (darkM && c.shaft && c.t < 0.09 && p.shape !== 'shoe' && p.shape !== 'boot' && p.shape !== 'poulaine') s[1] += 2; } return s; },
-      phase: full ? (t) => (t >> 3) & 3 : null,
-      fx: full || light ? { theme: fxk, full, glow: full ? SOLE[fxk] : null } : null };
+        zone(c); if (grade) L.m = grade[c.foot || Z.r >= 12 ? 2 : Z.r >= 7 ? 1 : 0];
+        if (lit && !(SG && SG.over) && c.foot && Z.fr === 3) return [S, 2 + ((c.ph + Math.floor(c.t * 3)) & 1)];   // the sole alight: three lengths of it, the light passing along them
+        return (SG && SG.over && SG.over(c, L)) || (full && show && show(c, S, L)) || detail(c, L) || trims(c) || shape(c, L); },
+      phase: lit ? (t) => (t >> 3) & 3 : null,
+      fx: full || light ? { theme: fxk, full, glow: full ? S : null } : null };
   }
   BLOOKS.set(id, look); return look;
 }
+// what the icons' painter (tools/art/packs/kit.mjs) reads, so a pair's picture is made of the same stuffs as the pair
+export const BOOT_ICON = { METAL: BOOT_METAL, MUTED: BOOT_MUTED, TRIM: BOOT_TRIM, TCLOTH: BOOT_TCLOTH, FUR, PLATED, SIGNED: SIGNED_BOOTS };
+const BOOT_SAYS = { dash: 'STREAKS AT A RUN', feather: 'FEATHERS ON A LEAP', spark: 'SPARKS FROM THE STONE', coin: 'GLINTS OF GOLD', stomp: 'DUST WHERE HE LANDS', ember: 'EMBERS UNDERFOOT', clover: 'GREEN MOTES UNDERFOOT', dew: 'DEW WHERE HE STEPS',
+  lamp: 'A WICK\'S LIGHT UNDERFOOT', drip: 'MARSH WATER AT HIS HEELS', thorn: 'BRIAR LEAVES UNDERFOOT', frost: 'RIME WHERE HE STEPS', toll: 'A RING OF BRASS WHERE HE LANDS', league: 'THE ROAD STREAMING BEHIND', moon: 'MOONLIGHT UNDERFOOT', star: 'STARS STRUCK FROM THE STONE',
+  set_sexton: 'GRAVE-LIGHT AT HIS HEELS', set_vigil: 'CANDLE FLAMES UNDERFOOT', set_rookery: 'BLACK FEATHERS ON A LEAP', set_founder: 'FORGE SPARKS FROM THE STONE', set_pilgrim: 'ROAD DUST AT HIS HEELS', set_widow: 'PETALS WHERE HE STEPS', set_ossuary: 'BONE DUST UNDERFOOT', set_starless: 'STARS GOING OUT UNDERFOOT' };
 // what a look does, in a few words, for the Outfit page
 const THEME_WORDS = { sun: 'GILT THAT CATCHES THE LIGHT', stars: 'STARS IN BLACK GLASS', halo: 'A SAINT\'S GOLD STARS', ember: 'A BURNING HEM', candle: 'A HEM OF CANDLE FLAME', gravefire: 'GRAVE-FIRE AT THE HEM', forge: 'SEAMS LIKE A FORGE', smoke: 'SMOKE IN THE CLOTH', shroud: 'A HEM OF GHOST-LIGHT',
   moon: 'THE MOON RUNS DOWN IT', tide: 'THE TIDE RUNS THROUGH IT', rose: 'IT SHEDS PETALS', storm: 'LIGHTNING IN THE PLATES', polish: 'MIRROR-BRIGHT', flake: 'IT SHEDS RUST', bell: 'IT TOLLS' };
-const BOOT_WORDS = { dash: 'STREAKS AT A RUN', feather: 'FEATHERS ON A LEAP', spark: 'SPARKS FROM THE STONE', coin: 'GLINTS OF GOLD', stomp: 'DUST WHERE HE LANDS', ember: 'EMBERS UNDERFOOT', clover: 'GREEN MOTES UNDERFOOT' };
+const BOOT_WORDS = BOOT_SAYS;   // (kept with the boots, above)
 export const lookWords = (slot, id) => { const L = slot === 'armour' ? coatLookOf(id) : slot === 'boots' ? bootLookOf(id) : null; if (!L || !L.fx) return ''; const w = (slot === 'armour' ? THEME_WORDS : BOOT_WORDS)[L.fx.theme] || ''; return L.fx.full ? w + (slot === 'armour' ? ', A GLOW AND A TRAIL' : ', LIT SOLES') : 'A TOUCH: ' + w; };
 export const COAT_IDS = () => Object.keys(ALL_ARMOUR), BOOT_IDS = () => Object.keys(ALL_BOOTS).filter((id) => bootLookOf(id));
 
