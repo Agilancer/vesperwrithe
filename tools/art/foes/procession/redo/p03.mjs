@@ -8,7 +8,7 @@
 import { stage, joint, sculpt, rivets, engrave, drape, smear, angOf, ikp, add, sub, dir, at, mix, dim, grid, inlay, R, sin, cos, abs, min, max, hypot, PI, PAL, Img, clamp, lerp } from './_stage.mjs';
 
 const { PHOBOS: PH, ENV, HERO, ZOMBIE: Z } = PAL;
-const VERD = [ENV.verdigris[0], ENV.verdigris[1], ENV.verdigris[2], HERO.verdigris[1], HERO.verdigris[2], ENV.bronze[6]];   // the patina, and the bare bronze on a worn edge
+const VERD = [ENV.verdigris[0], ENV.bronze[2], ENV.bronze[3], ENV.bronze[4], ENV.bronze[5], ENV.bronze[6]];   // the patina, and the bare bronze on a worn edge
 const BRONZE = ENV.bronze, RUST = Z.rust, LEATH = PH.leather, ROPE = PH.rope, STEEL = HERO.steel, TUNIC = PH.blood.slice(0, 5), SMEAR = PH.smear;
 const FLESH = Z.fleshB;   // ash-lilac dead skin: nothing of the patina's green in it
 const FIRE = ENV.flame, D2R = PI / 180;
@@ -149,7 +149,7 @@ function leg(L, st, g, far) {
 // a shoulder guard: three lames, the upper over the lower
 function pauldron(st, c, a, far) {
   const Ve = far ? dim(VERD, 1) : VERD;
-  for (let i = 2; i >= 0; i--) st.part((L) => { const J = joint(st.P(c), a, 5), s0 = -2.6 + i * 3.1, hw = 7.4 - i * 1;
+  for (let i = far ? 2 : 1; i >= 0; i--) st.part((L) => { const J = joint(st.P(c), a, 5), s0 = -2.6 + i * 3.1, hw = 7.4 - i * 1;
     const m = sculpt(L, J.pts([[s0 - 2.4, 0], [s0 - 1.8, -hw * 0.6], [s0 - 0.2, -hw], [s0 + 2.4, -hw * 0.92], [s0 + 3.2, 0], [s0 + 2.4, hw * 0.92], [s0 - 0.2, hw], [s0 - 1.8, hw * 0.6]]), Ve, { bevel: 1.8, base: 0.56, contrast: 0.56, spec: true });
     if (i === 2) inlay(L, m, (T) => { let q = J.at(s0 + 2.6, -hw * 0.9); for (const t of [-0.45, 0, 0.45, 0.9]) { const n = J.at(s0 + (t === 0 ? 3.2 : 2.7), hw * t); T.line(q[0], q[1], n[0], n[1], far ? BRONZE[4] : BRONZE[5]); q = n; } }); }, { sep: VERD[0] });
 }
@@ -161,17 +161,15 @@ function arm(st, g, far, hold) {
     const A = st.P(g.e), B = st.P(g.h), J = joint(A, angOf(A, B), 3);
     inlay(L, fm, (T) => { T.poly(J.pts([[4.4, -4], [8.2, -4], [8.2, 4], [4.4, 4]]), Le[far ? 2 : 3]); for (const s of [4.6, 7.6]) { const u = J.at(s, -4), v = J.at(s, 4); T.line(u[0], u[1], v[0], v[1], far ? BRONZE[3] : BRONZE[5]); } });   // the bracer and its bands
     if (!hold) st.stamp(L, far ? FISTF : FIST, [1.5, 1.5], g.h);
-  }, { sep: far ? null : VERD[0] });
+  }, far ? {} : { sep: PAL.INK, sepAll: true });
 }
 function torso(L, st, S, p) {
   const { P } = st, J = joint(P(S.hip), angOf(P(S.hip), P(S.nb)), 3), tw = S.tw;
   sculpt(L, J.pts([[17.2, -5.4], [20.8, -4], [22.4, -0.5], [21.2, 4.2], [17.4, 5.8]]), TUNIC, { bevel: 2, base: 0.6, contrast: 0.5 });   // the focale: a red scarf bunched at the neck, under the noose
-  const m = sculpt(L, J.pts([[1.4, -5.2], [6, -6], [11, -7.4], [15, -8.2], [18.4, -6.6], [19.8, -3.4], [19.8, 3], [18.2, 6.4], [14, 8.8], [9, 7.6], [4.5, 5.8], [1.4, 4.8]]), VERD, { bevel: 3.4, base: 0.42, contrast: 0.6, spec: true, core: true,
-    fn: (x, y, v) => { const sv = J.st(x, y)[0]; if (sv > 14.4) return v; const ph = (((sv - 1) % 3.4) + 3.4) % 3.4; return ph < 0.95 ? { c: VERD[0] } : ph > 2.45 ? v + 0.15 : v - 0.03; } });                              // the girth hoops
-  engrave(L, [J.at(14.8, -9), J.at(14.8, 0.5), J.at(16.8, 9)], VERD, m, { dark: 0, light: 4 });                                        // the breast plates' edge
-  rivets(L, [2.6, 6, 9.4, 12.8].map((s) => J.at(s, 3.6 - tw * 3)), BRONZE, m);
+  const m = sculpt(L, J.pts([[1.4, -5.6], [6, -6.6], [11, -8.4], [15, -9.4], [18.6, -7.4], [20, -3.6], [20, 3.2], [18.4, 7.2], [14, 10], [9, 8.4], [4.5, 6.2], [1.4, 5]]), VERD, { bevel: 3.6, base: 0.46, contrast: 0.62, dome: 0.3, spec: true,
+    fn: (x, y, v) => { const sv = J.st(x, y)[0]; if (sv > 10.2) return v + 0.08; if (sv > 9.2) return { c: VERD[0] }; const ph = (((sv - 1) % 2.8) + 2.8) % 2.8; return ph < 0.95 ? { c: VERD[0] } : v; } });                              // the girth hoops
+  rivets(L, [2.4, 5.2, 8].map((s) => J.at(s, 3.6 - tw * 3)), BRONZE, m);
   inlay(L, m, (T) => { const c = J.at(16.4, 3 - tw * 2), x = R(c[0]), y = R(c[1]); T.rect(x - 1, y - 2, 3, 4, BRONZE[4]); T.rect(x - 2, y - 1, 5, 2, BRONZE[4]); T.rect(x - 1, y - 1, 2, 2, BRONZE[6]); T.px(x + 1, y, BRONZE[3]); });   // a phalera on the breast                                                       // their bronze ties
-  inlay(L, m, (T) => { for (const [s, t, n] of [[3.4, -5.2, 3], [6.8, -3.4, 2], [10.2, -6, 2]]) { const q = J.at(s, t); T.rect(R(q[0]), R(q[1]), n, 1, RUST[2]); T.rect(R(q[0]), R(q[1]) + 1, max(1, n - 1), 1, RUST[1]); } });   // rust weeping under the hoops
 }
 // the tunic's skirt under the cuirass, a fringe of leather at its hem, then the belt and its plates
 function skirt(L, st, S, p) {
@@ -208,7 +206,7 @@ function figure(st, p, S) {
   pauldron(st, add(S.shF, S.up, 1), angOf(P(S.shF), P(S.aF.e)) * 0.4, true);
   st.part((L) => leg(L, st, S.lF, true));
   st.part((L) => { const J = joint(P(S.hip), angOf(P(S.hip), P(S.nb)), 3), lag = p.lag || 0;
-    drape(L, [J.at(19.4, -3), J.at(17.6, -11.6)], [J.at(3, -4), J.at(2 - abs(lag) * 0.3, -11.4 - lag)], PH.blood.slice(1), { folds: 2, depth: 0.34, base: 0.52, lean: 0.1, fall: 0.2 }); });
+    drape(L, [J.at(20, -2), J.at(19, -8), J.at(16.5, -11.5)], [J.at(9, -6), J.at(6, -10.5 - lag * 0.6), J.at(9.5, -13.5 - lag)], PH.blood.slice(1), { folds: 3, depth: 0.42, base: 0.56, lean: 0.2, fall: 0.25, rag: 3 }); });
   st.part((L) => torso(L, st, S, p), { sep: VERD[0] });
   st.part((L) => leg(L, st, S.lN, false), { sep: PH.drowned[0] });
   st.part((L) => skirt(L, st, S, p), { sep: TUNIC[0] });
@@ -224,7 +222,7 @@ function figure(st, p, S) {
 }
 
 // ---------------------------------------------------------------- the poses
-const HANG = { hang: true, th: 0, lean: 0, tw: 0, ln: [5, 12, 58], lf: [-7, 16, 62], hn: [7, 17.5], hf: [-5, 18], w: 48, head: 'bow', eye: 0 };
+const HANG = { hang: true, th: 0, lean: 0, tw: 0, ln: [5, 12, 58], lf: [-7, 16, 62], hn: [11, 12.5], hf: [-5, 18], w: 58, head: 'bow', eye: 0 };
 const STAND = { hang: false, hip: [0, -33], lean: 6, tw: 0.1, fn: [9, -3, 0], ff: [-8, -3, 0], hn: [11, 9], hf: [-4, 14], w: 118, head: 'bow', eye: 0 };
 const LIE = { hang: false, hip: [-2, -7.5], lean: 86, tw: 0, ln: [-82, -4, 165], lf: [-76, 6, 165], hn: [14, 6], hf: [12, 4], w: 100, head: null, sab: [-24, -30], sabW: 6, coil: 0 };
 const seq = (base, list, j) => ({ ...base, ...list[min(j, list.length - 1)] });
@@ -241,15 +239,15 @@ const MOVES = {
   pendulum: [
     { th: -1, lean: -2, head: 'level', eye: 1, grip: 1, hn: [0, 19], w: 40, ln: [10, 14, 58], lf: [0, 18, 62] },
     { th: -4, lean: -6, head: 'level', eye: 1, grip: 1, hn: [-4, 17], w: 0, ln: [24, 20, 50], lf: [12, 26, 55] },
-    { th: -7, lean: 2, head: 'level', eye: 1, grip: 1, hn: [-9, 4], w: -80, ln: [38, 50, 45], lf: [26, 58, 50] },
-    { th: -8.5, lean: 9, tw: -0.4, head: 'level', eye: 1, grip: 1, hn: [-9, -10], w: -150, ln: [50, 72, 40], lf: [38, 82, 45] },
-    { th: -9, lean: 10, tw: -0.4, head: 'level', eye: 1, grip: 1, hn: [-10, -11], w: -154, ln: [54, 78, 40], lf: [42, 88, 45] },
-    { th: -5.5, lean: 16, tw: -0.2, head: 'level', eye: 1, grip: 1, hn: [-12, 3], w: -62, ln: [12, 30, 58], lf: [-4, 36, 62] },
-    { th: 3, lean: 20, tw: 0.3, head: 'level', eye: 1, grip: 1, hn: [6, 18], w: 30, ln: [-28, 22, 72], lf: [-38, 28, 75], sm: 17 },
-    { th: 10, lean: 8, tw: 0.5, head: 'level', eye: 1, grip: 1, hn: [17, 9], w: 78, ln: [-20, 14, 70], lf: [-30, 22, 72], sm: 12 },
-    { th: 14.5, lean: -8, tw: 0.6, head: 'level', eye: 1, grip: 1, hn: [18, -4], w: 112, ln: [14, 10, 58], lf: [2, 16, 62] },
-    { th: 13, lean: -14, tw: 0.4, head: 'loll', eye: 1, grip: 1, hn: [15, -10], w: 140, ln: [30, 12, 50], lf: [18, 18, 55] },
-    { th: 7, lean: -8, head: 'level', grip: 1, hn: [8, 10], w: 100, ln: [26, 16, 55], lf: [14, 20, 58] },
+    { th: -7, lean: 14, head: 'level', eye: 1, grip: 1, hn: [-9, 4], w: -80, ln: [38, 50, 45], lf: [26, 58, 50] },
+    { th: -8.5, lean: 25, tw: -0.4, head: 'level', eye: 1, grip: 1, hn: [-9, -10], w: -150, ln: [50, 72, 40], lf: [38, 82, 45] },
+    { th: -9, lean: 26, tw: -0.4, head: 'level', eye: 1, grip: 1, hn: [-10, -11], w: -154, ln: [54, 78, 40], lf: [42, 88, 45] },
+    { th: -5.5, lean: 18, tw: -0.2, head: 'level', eye: 1, grip: 1, hn: [-12, 3], w: -62, ln: [12, 30, 58], lf: [-4, 36, 62] },
+    { th: 1.5, lean: 6, tw: 0.3, head: 'level', eye: 1, grip: 1, hn: [6, 18], w: 30, ln: [-28, 22, 72], lf: [-38, 28, 75], sm: 17 },
+    { th: 9, lean: -12, tw: 0.5, head: 'level', eye: 1, grip: 1, hn: [17, 9], w: 78, ln: [-20, 14, 70], lf: [-30, 22, 72], sm: 12 },
+    { th: 14.5, lean: -24, tw: 0.6, head: 'level', eye: 1, grip: 1, hn: [18, -4], w: 112, ln: [14, 10, 58], lf: [2, 16, 62] },
+    { th: 13, lean: -26, tw: 0.4, head: 'loll', eye: 1, grip: 1, hn: [15, -10], w: 140, ln: [30, 12, 50], lf: [18, 18, 55] },
+    { th: 7, lean: -12, head: 'level', grip: 1, hn: [8, 10], w: 100, ln: [26, 16, 55], lf: [14, 20, 58] },
     { th: 0, lean: 4, head: 'bow', hn: [3, 18], w: 70, ln: [8, 14, 58], lf: [-4, 18, 62] },
     { th: -3.5, lean: 5, hn: [1, 19], w: 55 },
     { th: 1.2, lean: -2 },
@@ -411,9 +409,9 @@ const DEATH1 = [
   { ...HANG, th: -1, lean: -10, head: 'loll', eye: 1, hn: [12, -10], w: 160, hf: [-12, -8], ln: [34, 24, 40], lf: [-22, 34, 70] },
   { ...HANG, th: 1, lean: 8, head: 'loll', eye: 1, hn: [-8, -10], w: 230, hf: [10, -6], ln: [-18, 28, 70], lf: [28, 22, 40] },
   { ...HANG, th: 0.4, lean: -2, head: 'bow', hn: [2, 19], hf: [-3, 18.5], sab: [16, -40], sabW: 20, ln: [6, 8, 66], lf: [-6, 10, 68] },
-  { ...HANG, th: 0, drop: 5, lean: 6, head: 'bow', hn: [3, 19], hf: [-2, 18.5], sab: [17, -32], sabW: 4, cut: 7, cord: 1, ln: [8, 14, 50], lf: [-6, 18, 55] },
-  { ...HANG, th: 0, drop: 15, lean: 18, head: 'bow', hn: [6, 18], hf: [2, 18], sab: [17, -31], sabW: 4, cut: 2, cord: 1, ln: [24, 50, 20], lf: [6, 46, 20] },
-  { ...STAND, hip: [-2, -16], lean: 50, head: 'bow', hn: [12, 10], hf: [11, 10], sab: [17, -31], sabW: 4, ln: [10, 100, 170], lf: [-4, 92, 170], fn: null, ff: null, cord: 1 },
+  { ...HANG, th: 0, drop: 1, lean: 3, head: 'bow', hn: [3, 19], hf: [-2, 18.5], sab: [17, -32], sabW: 4, cut: 8, cord: 1, ln: [8, 14, 50], lf: [-6, 18, 55] },
+  { ...HANG, th: 0, drop: 14, lean: 8, head: 'loll', hn: [-4, -14], hf: [6, -15], sab: [17, -31], sabW: 4, cut: 2, cord: 1, ln: [4, 6, 30], lf: [-5, 9, 35] },
+  { ...STAND, hip: [-2, -17], lean: 34, head: 'bow', hn: [12, 10], hf: [11, 10], sab: [17, -31], sabW: 4, ln: [10, 100, 170], lf: [-4, 92, 170], fn: null, ff: null, cord: 1 },
   { ...LIE, helmOff: [30, -1], sab: [-30, -31], sabW: 4, cord: 1 },
   { ...LIE, helmOff: [35, -1], sab: [-30, -31], sabW: 4, cord: 1 },
   { ...LIE, helmOff: [35, -1], sab: [-30, -31], sabW: 4, cord: 1, crumble: 0.4 },
@@ -432,7 +430,7 @@ function poseOf(f) {
     if (name === 'dodge') { const z = f.dodge; return { ...HANG, th: -2.5 * z, lean: 6 * z, grip: z > 0.2 ? 1 : 0, head: z > 0.2 ? 'level' : 'bow', eye: z > 0.2 ? 1 : 0, hn: [7 + 5 * z, 17.5 - 8 * z], w: 48 + 50 * z, ln: [5 + 40 * z, 12 + 60 * z, 58 - 14 * z], lf: [-7 + 40 * z, 16 + 62 * z, 62 - 14 * z] }; }
     // the idle and its sway: dead weight on the rope, turning a little; the ember wakes for two keys of the eight
     const k = f.walk ? 1.6 : 1, look = !f.walk && (j === 5 || j === 6);
-    return { ...HANG, th: 0.9 * k * s(a), lean: -1.4 * k * cos(a), tw: 0.3 * s(a + 1), ln: [5 + 2.5 * s(a + 0.6), 12 + 2 * cos(a), 58], lf: [-7 + 2.5 * s(a + 2.2), 16 - 2 * cos(a), 62], hn: [7 + 0.8 * s(a + 0.4), 17.5], w: 48 + 4 * s(a + 0.5), eye: look ? 1 : 0, hx: look ? 1 : 0 };
+    const sw = (d) => s(a - d); return { ...HANG, th: 2.3 * k * sw(0), lean: -8 * k * sw(0.9) + 2.3 * k * sw(0), tw: 0.3 * s(a + 1), ln: [5 + 11 * k * sw(1.7), 14 + 5 * cos(a - 1.7), 58], lf: [-7 + 11 * k * sw(2.1), 18 + 5 * cos(a - 2.1), 62], hn: [11 + 2 * sw(1.5), 12.5], w: 58 + 12 * k * sw(1.9), eye: look ? 1 : 0, hx: look ? 1 : 0 };
   }
   if (MOVES2[name]) return lunge(f, seq(STAND, MOVES2[name], j));
   if (name === 'hurt') { const u = f.hurt; return { ...STAND, hip: [-4 * u, -33 + 3 * u], lean: 8 - 30 * u, tw: -0.5 * u, head: u > 0.3 ? 'loll' : 'bow', eye: 1, hn: [11 - 13 * u, 9 - 14 * u], w: 118 + 60 * u, hf: [-4 - 8 * u, 14 - 10 * u], lag: -3 * u }; }

@@ -46,6 +46,9 @@ function kindOf(atlases, kind, old) {
   for (const [an, m] of Object.entries(at.kinds[kind])) {
     if (!Array.isArray(m.frames)) continue;
     clips[an] = { ...m, fr: m.frames.map((k) => { const f = at.frames[k]; return { img: sh.crop(f.x, f.y, f.w, f.h), ox: f.ox, oy: f.oy, key: k }; }), dur: Array.isArray(m.dur) ? m.dur : m.frames.map(() => m.dur) };
+    // the Procession's form: `strikes` { key: [live, [slices]] } (shown as the slices' bounds) and `muzzle` { key: point }
+    if (m.strikes && Object.keys(m.strikes).length) clips[an].hit = Object.fromEntries(Object.entries(m.strikes).map(([i, [, bs]]) => { const x0 = Math.min(...bs.map((b) => b[0])), y0 = Math.min(...bs.map((b) => b[1])), x1 = Math.max(...bs.map((b) => b[0] + b[2])), y1 = Math.max(...bs.map((b) => b[1] + b[3])); return [i, [x0, y0, x1 - x0, y1 - y0]]; }));
+    if (m.muzzle && Object.keys(m.muzzle).length) { clips[an].pt = m.muzzle; if (!clips[an].hit) clips[an].hit = Object.fromEntries(Object.keys(m.muzzle).map((i) => [i, null])); }
     // the elements' form (frost, deep, demons): `hit` a frame or a list of them with one `box`, `at` their points
     if (typeof m.hit === 'number' || Array.isArray(m.hit)) {
       const hs = [].concat(m.hit), ats = m.at && (Array.isArray(m.at[0]) ? m.at : [m.at]);

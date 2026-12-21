@@ -63,8 +63,8 @@ const UA = 16, FA = 14, TH = 18, SHN = 17, HIP_UP = 1, SU = 27 / 31, BEAM = 46, 
 const STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 5, 8, 4];
 function poseOf(f) {
   const { name, j, a } = f, K = (tr) => key(tr, j);
-  const p = { hip: [0, -37], lean: 3, curl: 3, nod: 0, br: 0, fN: [-9, 0], fF: [9, 0], hN: [8, -42], ga: 40, grip: 24, two: null, hF: null, bp: 0, bs: 0, cF: null, cB: null, head: 'level', handF: 'fist' };
-  if (name === 'idle') { const s1 = sin(a), s2 = sin(a - 0.9); p.br = R(s1 * 0.9); p.bp = 1.8 * sin(a + 0.7); p.hN = [8, -42 - R(s2 * 0.9)]; p.ga = 40 + 2.5 * s2; p.nod = 2.5 * s2; }
+  const p = { hip: [0, -37], lean: 3, curl: 3, nod: 0, br: 0, fN: [-9, 0], fF: [9, 0], hN: [9, -38], ga: 30, grip: 24, two: null, hF: null, bp: 0, bs: 0, cF: null, cB: null, head: 'level', handF: 'fist' };
+  if (name === 'idle') { const s1 = sin(a), s2 = sin(a - 0.9); p.br = R(s1 * 0.9); p.bp = 5 + 1.8 * sin(a + 0.7); p.hN = [9, -38 - R(s2 * 0.9)]; p.ga = 30 + 2.5 * s2; p.nod = 7 + 2.5 * s2; p.hip = [-3, -36]; p.lean = 5; p.fN = [-8, 0]; p.fF = [13, 0]; }
   else if (name === 'march') {
     p.fN = [-3 + R(STEP[j] * S), -LIFT[j]]; p.fF = [3 + R(STEP[(j + 4) % 8] * S), -LIFT[(j + 4) % 8]];
     p.hip = [0, -37 - R(f.bob * 1.6)]; p.lean = 8 + 2.5 * sin(a * 2 + 0.6); p.curl = 3 + 2 * cos(a); p.hN = [8 - R(4 * cos(a)), -42 + R(abs(sin(a)) * 1.5)]; p.ga = 40 + 11 * cos(a); p.bp = 5 * sin(a + 0.5); p.bs = 2 * cos(a); p.nod = 3 * sin(a * 2 - 0.8); p.sway = -3 * cos(a);
@@ -78,38 +78,38 @@ function poseOf(f) {
     if (j >= 2) p.freeG = K([[2, [20, -22, 60]], [3, [26, -8, 84]], [9, [26, -8, 84]]]);
     if (j >= 4) { p.freeF = K([[4, [36, -14, 70]], [5, [36, -11, 90]], [9, [36, -11, 90]]]); p.freeB = K([[4, [-40, -16, -64]], [5, [-40, -11, -90]], [9, [-40, -11, -90]]]); }
   } else if (name === 'scales') {
-    p.bs = K([[0, 0], [2, -10], [3, -13], [4, -14], [5, 4], [6, 14], [7, 15], [8, 12], [10, 4], [13, 0]]); p.bp = K([[0, 0], [3, -15], [4, -17], [5, 0], [6, 7], [7, 9], [8, 6], [13, 0]]);
-    p.lean = K([[0, 3], [3, -7], [4, -9], [5, 4], [6, 14], [7, 18], [8, 16], [10, 8], [13, 3]]); p.hip = [K([[0, 0], [3, -4], [4, -5], [5, 0], [6, 5], [7, 7], [8, 7], [10, 4], [13, 0]]), -37 + K([[0, 0], [3, 2], [4, 2], [6, 3], [7, 4], [9, 2], [13, 0]])];
-    if (j >= 2 && j <= 8) p.cF = K([[2, -30], [3, -52], [4, -56], [5, -12], [6, 42], [7, 80], [8, 52]]);
-    p.hold = p.cz = j >= 2 && j <= 4; p.grip = K([[0, 24], [5, 26], [6, 32], [8, 32], [13, 24]]);
-    p.hN = K([[0, [8, -42]], [4, [0, -40]], [6, [2, -38]], [8, [2, -38]], [13, [8, -42]]]); p.ga = K([[0, 40], [4, 10], [7, -22], [9, -12], [13, 40]]); p.nod = K([[0, 0], [4, -6], [7, 8], [13, 0]]);
+    p.bs = K([[0, 0], [2, 4], [3, 7], [4, 7], [5, 6], [6, 14], [7, 15], [8, 12], [10, 4], [13, 0]]); p.bp = K([[0, 0], [3, -18], [4, -20], [5, -4], [6, 7], [7, 9], [8, 6], [13, 0]]);
+    p.curl = K([[0, 3], [3, -3], [4, -4], [6, 4], [13, 3]]); p.lean = K([[0, 3], [3, -13], [4, -15], [5, 4], [6, 14], [7, 18], [8, 16], [10, 8], [13, 3]]); p.hip = [K([[0, 0], [3, -7], [4, -8], [5, -1], [6, 5], [7, 7], [8, 7], [10, 4], [13, 0]]), -37 + K([[0, 0], [3, 6], [4, 7], [5, 3], [6, 3], [7, 4], [9, 2], [13, 0]])];
+    if (j >= 2 && j <= 8) p.cF = K([[2, 24], [3, 52], [4, 58], [5, 12], [6, 42], [7, 80], [8, 52]]);
+    p.fN = [-9 - K([[0, 0], [3, 4], [4, 4], [6, 0], [13, 0]]), 0]; p.grip = K([[0, 24], [5, 26], [6, 32], [8, 32], [13, 24]]);
+    p.hN = K([[0, [9, -38]], [4, [0, -40]], [6, [2, -38]], [8, [2, -38]], [13, [9, -38]]]); p.ga = K([[0, 30], [4, 10], [7, -22], [9, -12], [13, 30]]); p.nod = K([[0, 0], [4, -6], [7, 8], [13, 0]]);
     p.fF = [9 + K([[0, 0], [5, 0], [6, 4], [10, 4], [13, 0]]), 0];
   } else if (name === 'hammer') {
-    p.lean = K([[0, 3], [2, -6], [3, -12], [4, -14], [5, 2], [6, 24], [7, 50], [8, 50], [10, 26], [13, 3]]); p.curl = K([[0, 3], [4, 0], [7, 12], [8, 12], [13, 3]]);
-    p.hip = [K([[0, 0], [4, -4], [5, 0], [7, 4], [8, 4], [13, 0]]), -37 + K([[0, 0], [4, 1], [6, 4], [7, 13], [8, 13], [10, 6], [13, 0]])];
-    p.hN = K([[0, [8, -42]], [1, [4, -52]], [2, [-6, -70]], [3, [-12, -80]], [4, [-13, -82]], [5, [4, -90]], [6, [28, -64]], [7, [40, -22]], [8, [40, -21]], [10, [26, -32]], [13, [8, -42]]]);
-    p.ga = K([[0, 40], [1, 90], [2, 160], [3, 206], [4, 212], [5, 170], [6, 108], [7, 62], [8, 60], [10, 48], [13, 40]]);
-    p.bp = K([[0, 0], [3, -8], [4, -10], [5, 0], [6, 10], [7, 16], [8, 14], [11, 4], [13, 0]]); p.nod = K([[0, 0], [4, -10], [7, 18], [8, 18], [13, 0]]); p.head = j >= 7 && j <= 9 ? 'bow' : j === 3 || j === 4 ? 'back' : 'level';
+    p.lean = K([[0, 3], [2, -6], [3, -12], [4, -14], [5, 2], [6, 24], [7, 58], [8, 58], [10, 28], [13, 3]]); p.curl = K([[0, 3], [4, 0], [7, 12], [8, 12], [13, 3]]);
+    p.hip = [K([[0, 0], [4, -4], [5, 0], [7, 4], [8, 4], [13, 0]]), -37 + K([[0, 0], [4, 1], [6, 4], [7, 18], [8, 18], [10, 8], [13, 0]])];
+    p.hN = K([[0, [9, -38]], [1, [4, -52]], [2, [-6, -70]], [3, [-12, -80]], [4, [-13, -82]], [5, [4, -90]], [6, [28, -64]], [7, [36, -10]], [8, [36, -10]], [10, [26, -32]], [13, [9, -38]]]);
+    p.ga = K([[0, 30], [1, 90], [2, 160], [3, 206], [4, 212], [5, 170], [6, 112], [7, 90], [8, 90], [10, 56], [13, 30]]);
+    p.bp = K([[0, 0], [3, -8], [4, -10], [5, 0], [6, 0], [7, -10], [8, -12], [11, 2], [13, 0]]); p.bs = K([[0, 0], [6, -4], [7, -12], [8, -12], [11, 0], [13, 0]]); if (j === 7) p.cF = -35; if (j === 8) p.cF = p.cB = -62; p.nod = K([[0, 0], [4, -10], [7, 18], [8, 18], [13, 0]]); p.head = j >= 7 && j <= 9 ? 'bow' : j === 3 || j === 4 ? 'back' : 'level';
     const lf = lungeFoot(f, 1), ln = lungeFoot(f, -1); p.fF = [9 + lf[0], -lf[1]]; p.fN = [-9 + ln[0], -ln[1]];
   } else if (name === 'bid') {
     const rest = [22, -64];
-    p.nod = K([[0, 0], [2, -10], [3, -22], [4, -24], [5, -18], [6, -8], [8, -4], [10, 0]]); p.lean = K([[0, 3], [3, -6], [4, -7], [6, 2], [8, 6], [10, 4], [13, 3]]); p.head = j >= 3 && j <= 5 ? 'back' : 'level';
-    if (j > 0 && j < 13) { p.hF = K([[0, rest], [1, [18, -70]], [2, [20, -84]], [3, [15, -93]], [4, [14, -94]], [5, [20, -88]], [6, [29, -72]], [7, [33, -58]], [8, [33, -56]], [10, [27, -60]], [12, [24, -63]], [13, rest]]); p.handF = j >= 2 && j <= 8 ? 'point' : 'fist'; }
-    p.hN = K([[0, [8, -42]], [3, [11, -40]], [8, [11, -40]], [13, [8, -42]]]); p.ga = K([[0, 40], [3, 20], [8, 18], [13, 40]]); p.bp = K([[0, 0], [3, 6], [4, 7], [6, -5], [8, -2], [13, 0]]); p.br = j >= 3 && j <= 4 ? 1 : 0; p.call = j >= 6 && j <= 8 ? j - 5 : 0;
+    p.nod = K([[0, 0], [2, -10], [3, -22], [4, -24], [5, -18], [6, -8], [8, -4], [10, 0]]); p.lean = K([[0, 3], [3, -10], [4, -11], [5, -8], [6, 2], [8, 6], [10, 4], [13, 3]]); p.hip = [K([[0, 0], [3, -3], [4, -3], [6, 1], [13, 0]]), -37]; p.head = j >= 3 && j <= 5 ? 'back' : 'level';
+    if (j > 0 && j < 13) { p.hF = K([[0, rest], [1, [18, -70]], [2, [20, -84]], [3, [14, -93]], [4, [15, -94]], [5, [22, -86]], [6, [29, -72]], [7, [33, -58]], [8, [33, -56]], [10, [27, -60]], [12, [24, -63]], [13, rest]]); p.handF = j >= 2 && j <= 8 ? 'point' : 'fist'; }
+    p.hN = K([[0, [9, -38]], [3, [11, -40]], [8, [11, -40]], [13, [9, -38]]]); p.ga = K([[0, 30], [3, 20], [8, 18], [13, 30]]); p.bp = K([[0, 0], [3, -15], [4, -17], [5, -12], [6, 7], [8, 3], [13, 0]]); p.br = j >= 3 && j <= 4 ? 1 : 0; p.call = j >= 6 && j <= 8 ? j - 5 : 0;
   } else if (name === 'sold') {
-    p.two = j === 0 || j === 13 ? null : 8; p.hN = K([[0, [8, -42]], [1, [14, -52]], [2, [12, -76]], [3, [4, -88]], [4, [3, -89]], [5, [20, -70]], [6, [24, -15]], [7, [24, -15]], [8, [24, -16]], [10, [20, -30]], [13, [8, -42]]]);
-    p.ga = K([[0, 40], [1, 110], [2, 160], [3, 186], [4, 188], [5, 120], [6, 80], [7, 80], [8, 78], [10, 56], [13, 40]]);
+    p.two = j === 0 || j === 13 ? null : 8; p.hN = K([[0, [9, -38]], [1, [14, -52]], [2, [12, -76]], [3, [4, -88]], [4, [3, -89]], [5, [20, -70]], [6, [24, -15]], [7, [24, -15]], [8, [24, -16]], [10, [20, -30]], [13, [9, -38]]]);
+    p.ga = K([[0, 30], [1, 110], [2, 160], [3, 186], [4, 188], [5, 120], [6, 80], [7, 80], [8, 78], [10, 56], [13, 30]]);
     p.lean = K([[0, 3], [3, -6], [4, -8], [5, 8], [6, 34], [7, 34], [8, 32], [10, 18], [13, 3]]); p.curl = K([[0, 3], [4, -2], [6, 14], [8, 14], [13, 3]]);
     p.hip = [K([[0, 0], [6, 3], [8, 3], [13, 0]]), -37 + K([[0, 0], [3, -2], [4, -2], [5, 4], [6, 20], [7, 20], [8, 19], [10, 9], [13, 0]])];
     p.bp = K([[0, 0], [3, -10], [4, -12], [5, 4], [6, 18], [7, 12], [8, 8], [13, 0]]); p.nod = K([[0, 0], [4, -12], [6, 22], [8, 20], [13, 0]]); p.head = j === 3 || j === 4 ? 'back' : j >= 6 && j <= 9 ? 'bow' : 'level';
   } else if (name === 'lot') {
     p.lean = K([[0, 3], [3, -8], [4, -10], [5, 6], [6, 16], [7, 18], [9, 12], [13, 8]]); p.bs = K([[0, 0], [3, -8], [4, -10], [5, 8], [6, 14], [13, 10]]); p.bp = K([[0, 0], [2, -20], [3, -34], [4, -38], [5, 2], [6, 16], [7, 14], [13, 12]]);
     p.hip = [K([[0, 0], [4, -4], [5, 0], [6, 5], [13, 3]]), -37 + K([[0, 0], [4, 2], [6, 3], [13, 2]])]; p.grip = K([[0, 24], [3, 30], [13, 30]]); p.nod = K([[0, 0], [4, -12], [6, 6], [13, 2]]);
-    p.hN = K([[0, [8, -42]], [4, [2, -40]], [6, [4, -38]], [13, [6, -40]]]); p.ga = K([[0, 40], [4, 8], [6, -16], [13, 20]]);
+    p.hN = K([[0, [9, -38]], [4, [2, -40]], [6, [4, -38]], [13, [6, -40]]]); p.ga = K([[0, 30], [4, 8], [6, -16], [13, 20]]);
     if (j === 5) p.cF = 66; if (j >= 6) p.noF = true;
   } else if (name === 'ward') {
     const g = f.guard; p.hip = [-R(2 * g), -37 + R(4 * g)]; p.lean = 3 + 7 * g; p.curl = 3 + 5 * g; p.nod = 8 * g; p.head = g > 0.7 ? 'bow' : 'level'; p.bs = -12 * g; p.bp = 12 * g;
-    if (g > 0.2) { p.cF = -48 * g; p.hold = true; } p.hN = mix([8, -42], [15, -45], g); p.ga = lerp(40, 166, g); p.cz = g > 0.5; p.fN = [-9 - R(2 * g), 0];
+    if (g > 0.2) { p.cF = -48 * g; p.hold = true; } p.hN = mix([9, -38], [15, -45], g); p.ga = lerp(30, 166, g); p.cz = g > 0.5; p.fN = [-9 - R(2 * g), 0];
   } else if (name === 'reel') {
     p.lean = [14, 8, 14, 8, 13, 8, 6, 4][j]; p.bs = [10, 9, 8, 6, 5, 3, 1, 0][j]; p.bp = [12, 10, 12, 10, 10, 8, 4, 1][j]; p.hip = [[3, 2, 3, 2, 2, 1, 0, 0][j], -37 + [2, 1, 2, 1, 2, 1, 0, 0][j]];
     p.hF = j < 6 ? (j & 1 ? [15, -52] : [27, -63]) : null; p.hN = [6, -40]; p.ga = 24; if (j < 6) p.noF = true; else p.cF = [58, 22][j - 6];
@@ -168,15 +168,18 @@ function cage(st, L, hook, ang, o = {}) {
   const J = joint(st.P(hook), ang, 4), c0 = o.chain ?? 6, a = c0 + 2, s1 = a + 6, s2 = s1 + 15, HW = 9.5;
   if (c0 > 0) chain(L, J.at(0, 0), J.at(c0, 0), BAR.slice(1), { pitch: 4, w: 2 });
   L.poly(J.pts(lathe([[a, 1.5], [a + 2, 5.6], [a + 4, 8.2], [s1, HW], [s2, HW]])), VOID);
-  if (!o.empty) {   // the lot: a pale thing folded small, its knees up, its face to the bars
-    const hd = J.at(s1 + 4, -1.5);
-    L.poly(J.pts([[s1 + 6, -6.5], [s1 + 6, 5], [s2, 7.5], [s2, -7.5]]), PALE[1]); L.poly(J.pts([[s1 + 8, -6.5], [s1 + 7.5, -1], [s2, 0], [s2, -7.5]]), PALE[2]);
-    L.ellipse(hd[0], hd[1], 3.7, 3.7, PALE[3]); L.ellipse(hd[0] + 1, hd[1] - 1, 2.2, 2, PALE[4]);
-    const ey = J.at(s1 + 4.2, -3.4); L.rect(R(ey[0]) - 1, R(ey[1]) - 1, 2, 2, SOUL[4]); L.px(R(ey[0]), R(ey[1]) - 1, SOUL[5]);
+  if (!o.empty && !o.who) {   // the lot: kneeling up, looking out between the bars
+    L.poly(J.pts([[s1 + 8.5, -7.5], [s1 + 6.5, -4.5], [s1 + 6.5, 4.5], [s1 + 8.5, 7.5], [s2, 8], [s2, -8]]), PALE[1]); L.poly(J.pts([[s1 + 7.5, -3.5], [s1 + 7.5, 3], [s2, 4], [s2, -4]]), PALE[2]);
+    const hd = J.at(s1 + 3.6, 0); L.ellipse(hd[0], hd[1], 3.6, 3.6, PALE[3]); L.ellipse(hd[0] - 1, hd[1] - 1, 2, 1.8, PALE[4]);
+    for (const t of [-1.8, 1.8]) { const e = J.at(s1 + 3.8, t); L.rect(R(e[0]) - 1, R(e[1]) - 1, 2, 2, VOID); }
+  } else if (!o.empty) {   // ... or slumped in the corner, one arm hung up on a bar
+    L.poly(J.pts([[s1 + 11, -8], [s1 + 8.5, -5], [s1 + 9.5, 3], [s1 + 12, 8], [s2, 8], [s2, -8]]), PALE[1]); L.poly(J.pts([[s1 + 10.5, -5], [s1 + 10.5, 0], [s2, 1], [s2, -6]]), PALE[2]);
+    const hd = J.at(s1 + 8, -3.5), e = J.at(s1 + 8.4, -4.6); L.ellipse(hd[0], hd[1], 3.4, 3.4, PALE[3]); L.ellipse(hd[0] - 1, hd[1] - 1, 1.8, 1.6, PALE[4]); L.rect(R(e[0]) - 1, R(e[1]) - 1, 2, 2, VOID);
+    L.poly(J.pts([[s1 + 10, 3], [s1 + 3, 4], [s1 + 3, 6], [s1 + 11, 5.5]]), PALE[2]);
   }
   for (const [t, i] of [[9, 1], [4.5, 2], [0, 3], [-4.5, 3], [-9, 4]]) { const m = J.at(a + 2.6, t * 0.66), sh = J.at(s1, t); ln(L, J.at(a + 0.5, t * 0.12), m, BAR[i]); ln(L, m, sh, BAR[i]); ln(L, sh, J.at(s2, t), BAR[i]); }
   ln(L, J.at(s1 + 8, HW), J.at(s1 + 8, -HW), BAR[2]);
-  if (!o.empty) { const hn = J.at(s1 + 9.5, -9); L.rect(R(hn[0]) - 1, R(hn[1]) - 1, 2, 3, PALE[4]); }
+  if (!o.empty) for (const t of o.who ? [4.5] : [-4.5, 4.5]) { const hn = J.at(s1 + (o.who ? 2.5 : 7.5), t); L.rect(R(hn[0]) - 1, R(hn[1]) - 1, 2, 3, PALE[4]); }
   if (o.open) { const d1 = J.at(s1 + 8, -17); ln(L, J.at(s1, -HW - 1), d1, BAR[3]); ln(L, d1, J.at(s2 - 2, -HW - 1), BAR[2]); ln(L, J.at(s1 + 3, -13), J.at(s2 - 4, -13), BAR[2]); }
   sculpt(L, J.pts([[a - 2, -2], [a + 1, -2.4], [a + 1, 2.4], [a - 2, 2]]), BRASS, { bevel: 1.2, base: 0.56, spec: true });
   sculpt(L, J.pts([[s1 - 1, -HW - 0.8], [s1 + 1.2, -HW - 0.8], [s1 + 1.2, HW + 0.8], [s1 - 1, HW + 0.8]]), BRASS, { bevel: 1.2, base: 0.52, spec: true });
@@ -188,7 +191,7 @@ function gavel(st, L, hN, ga) {
   const J = joint(st.P(hN), ga, 3), cs = HAFT, hw = (t) => 5.9 - 1.2 * (t / 9.5) ** 2, N = 10, poly = [];
   haft(L, J, -10, cs - 4, 1.8, WOOD, { bands: [-9, -5, cs - 6], bandR: BRASS, bandW: 1.3 });
   for (let i = 0; i <= N; i++) { const t = lerp(-10, 10, i / N); poly.push([cs - hw(t), t]); } for (let i = N; i >= 0; i--) { const t = lerp(-10, 10, i / N); poly.push([cs + hw(t), t]); }
-  sculpt(L, J.pts(poly), WOOD, { bevel: 3.2, base: 0.5, contrast: 0.55, fn: (x, y, v) => { const q = abs(J.st(x, y)[1]); if (q > 8) return { c: tone(BAR, v + 0.12) }; if (q > 5.4 && q < 7.2) return { c: tone(BRASS, v + 0.14) }; if (q < 1.5) return { c: tone(BRASS, v + 0.06) }; return v - 0.04; } });
+  sculpt(L, J.pts(poly), dim(WOOD, 1), { bevel: 3.2, base: 0.44, contrast: 0.5, fn: (x, y, v) => { const t = J.st(x, y)[1], q = abs(t); if (q > 8.3) return { c: tone(BAR, t > 0 ? v + 0.3 : v + 0.02) }; if (q > 6.3 && q <= 8.3) return { c: tone(BRASS, v + 0.12) }; return v - 0.06; } });
 }
 function leg(st, L, hipJ, foot, Rp, far) {
   const an = at(foot, 0, -5), kn = ikp(hipJ, an, TH, SHN, -1).mid, B = far ? BRASSF : BRASS;
@@ -231,12 +234,12 @@ export function draw(k, f) {
     sculpt(L, J.pts(lathe([[-BEAM - 2, 1.6], [-BEAM + 3, 2.4], [-16, 3.2], [0, 3.6], [16, 3.2], [BEAM - 3, 2.4], [BEAM + 2, 1.6]])), WOOD, { bevel: 1.8, base: 0.56, contrast: 0.5, fn: (x, y, v) => { const [s, t] = J.st(x, y), q = abs(s); if (q > BEAM - 5) return { c: tone(BRASS, v + 0.1) }; if (abs(s + p.bs) < 5 || abs(q - 22) < 1.2) return { c: tone(BAR, v + 0.04) }; if (t < 0 && q > 8 && Math.floor(q) % 6 === 0) return v - 0.3; return v; } });
     for (const s of [-BEAM + 1, BEAM - 1]) { const h = J.at(s, 3); L.rect(R(h[0]) - 1, R(h[1]) - 1, 3, 3, BAR[2]); L.px(R(h[0]) + 1, R(h[1]) - 1, BAR[4]); }
   };
-  const free = (q) => (L) => cage(st, L, [q[0], q[1]], q[2], { chain: 0, empty: dead >= 5 });
-  st.part((L) => { anch.tagB = p.freeB ? free(p.freeB)(L) : cage(st, L, hookB, cB); });
+  const free = (q, who) => (L) => cage(st, L, [q[0], q[1]], q[2], { chain: 0, empty: dead >= 5, who });
+  st.part((L) => { anch.tagB = p.freeB ? free(p.freeB, 1)(L) : cage(st, L, hookB, cB, { who: 1 }); });
   st.part(drawBeam, { sep: IRON[0] });
   const frontCage = (L) => { anch.tagF = p.freeF ? free(p.freeF)(L) : p.noF ? at(hookF, 0, 2) : cage(st, L, hookF, cF); };
   if (!p.cz) st.part(frontCage);
-  if (p.two == null) st.part((L) => st.stamp(L, p.handF === 'point' ? POINTF : FISTF, p.handF === 'point' ? PPIV : FPIV, hF));
+  if (p.two == null) st.part((L) => st.stamp(L, p.handF === 'point' ? POINT : FISTF, p.handF === 'point' ? PPIV : FPIV, hF));
   // ---- near leg, the skirts, the trunk
   let knN; st.part((L) => { knN = leg(st, L, add(hip, g.fw, -4), fN, IRON, false); }, { sep: IRON[0] });
   st.part((L) => {
@@ -265,23 +268,25 @@ export function draw(k, f) {
   st.part((L) => {
     arm(st, L, shN, g.aN.mid, hN, IRON, false);
     const Ja = joint(P(shN), angOf(shN, g.aN.mid), 3), l2 = sculpt(L, Ja.pts([[3, -7.6], [11.5, -6.4], [11.5, 6.4], [3, 7.6]]), IRON, { bevel: 2.4, base: 0.46, contrast: 0.56, spec: true }); trim(L, l2, BRASS, { w: 1.2, only: (x, y) => Ja.st(x, y)[0] > 9.6 });
-    const m = st.form(L, [at(shN, -9.5, 1), at(shN, -9, -4), at(shN, -6, -8), at(shN, -1, -10), at(shN, 4, -9), at(shN, 8, -5.5), at(shN, 9.5, -1), at(shN, 8.5, 3.5), at(shN, 4, 6), at(shN, -5, 6), at(shN, -8.5, 4)], IRON, { bevel: 5, base: 0.54, contrast: 0.6, dome: 0.34, spec: true });
-    trim(L, m, BRASS, { w: 1.8, only: (x, y) => y > P(shN)[1] + 1 }); rivets(L, [at(shN, -6, 0), at(shN, -1, 1), at(shN, 4, 0)].map(P), IRON, m);
+    const pc = P(shN), m = st.form(L, [at(shN, -9.5, 1), at(shN, -9, -4), at(shN, -6, -8), at(shN, -1, -10), at(shN, 4, -9), at(shN, 8, -5.5), at(shN, 9.5, -1), at(shN, 8.5, 3.5), at(shN, 4, 6), at(shN, -5, 6), at(shN, -8.5, 4)], IRON, { bevel: 5, base: 0.54, contrast: 0.6, fn: (x, y) => { const dx = x - pc[0], dy = y - pc[1]; return dy < -3 + dx * 0.22 ? 0.8 - 0.014 * (dx + 9) : 0.5 - 0.016 * (dx + 9) - 0.012 * dy; } });
+    trim(L, m, BRASS, { w: 1.8, only: (x, y) => y > P(shN)[1] + 2 }); rivets(L, [at(shN, -6, 1), at(shN, -1, 2), at(shN, 4, 1)].map(P), IRON, m);
   }, { sep: IRON[0] });
   if (!p.freeG) st.part((L) => { gavel(st, L, hN, p.ga); st.stamp(L, FIST, FPIV, hN); if (p.two != null) st.stamp(L, FISTF, FPIV, hF); }, { sep: IRON[0] });
   else st.part((L) => st.stamp(L, FIST, FPIV, hN));
   // ---- the blows: where each lies, its smear, where its tell glints
   const cageAt = (ang, s) => add(hookF, dir(ang), s), rH = hypot(head[0] - shN[0], head[1] - shN[1]), aH = angOf(shN, head);
+  const chips = (L, list) => { for (const [dx, h, w] of list) { const x = P(at(head, dx, 0))[0], s = dx < 0 ? -1 : 1; L.poly([[x - w, fy], [x + s * (w + 3), fy - h], [x + w, fy]], (px, py) => SM[py < fy - h * 0.55 ? 2 : 1]); } };
   if (name === 'scales') {
-    if (j === 6 || j === 7) st.part((L) => smear(L, arc(hookF, 24, j === 6 ? -20 : 34, cF - 4, 10).map(P), 14, SM, { side: 1 }));
+    if (j === 6 || j === 7) st.part((L) => smear(L, arc(hookF, 21, j === 6 ? -34 : 16, cF, 12).map(P), 21, SM, { side: 1 }));
     if (f.live) { st.hit(cageAt(cF, 10), cageAt(cF, 30), 10); if (j === 6) st.hit(cageAt(8, 23), cageAt(cF - 6, 23), 8); } else st.aim(cageAt(cF, 20));
   } else if (name === 'hammer') {
     if (j === 6 || j === 7) st.part((L) => smear(L, arc(shN, rH, aH + (j === 6 ? 64 : 58), aH + 5, 9).map(P), 13, SM, { side: -1 }));
     if (j === 6) st.hit(add(shN, dir(aH + 40), rH), head, 9); else if (f.live) st.hit(mix(hN, head, 0.5), at(head, 3, 3), j === 7 ? 10 : 8); else st.aim(head);
+    if (j === 7 || j === 8) st.part((L) => chips(L, j === 7 ? [[-11, 9, 3], [10, 13, 3], [17, 7, 2]] : [[-15, 5, 2], [14, 8, 3], [22, 4, 2]]));
   } else if (name === 'sold') {
     if (j === 5 || j === 6) st.part((L) => smear(L, arc(shN, rH, aH + (j === 5 ? 60 : 72), aH + 5, 9).map(P), 13, SM, { side: -1 }));
     if (f.live) st.hit(mix(hN, head, 0.4), at(head, 2, 4), j === 6 ? 10 : 8); else st.aim(head);
-    if (j === 6 || j === 7) st.part((L) => { for (const [dx, h, w] of j === 6 ? [[-13, 9, 3], [12, 12, 3], [19, 6, 2]] : [[-17, 6, 2], [16, 8, 3], [24, 4, 2]]) { const x = P(at(head, dx, 0))[0], s = dx < 0 ? -1 : 1; L.poly([[x - w, fy], [x + s * (w + 3), fy - h], [x + w, fy]], (px, py) => SM[py < fy - h * 0.55 ? 2 : 1]); } });
+    if (j === 6 || j === 7) st.part((L) => chips(L, j === 6 ? [[-13, 9, 3], [12, 12, 3], [19, 6, 2]] : [[-17, 6, 2], [16, 8, 3], [24, 4, 2]]));
   } else if (name === 'lot') { st.aim(hookF); if (j === 5) st.part((L) => smear(L, arc(hookF, 23, -60, 60, 8).map(P), 10, SM, { side: 1 })); }
   else if (name === 'bid') {
     st.aim(p.handF === 'point' ? at(hF, 2, -7) : at(hF, 0, -3));

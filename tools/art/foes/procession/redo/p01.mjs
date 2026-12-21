@@ -289,14 +289,14 @@ const CLIPS = {
   },
   // the hearse: two scrapes of a forehoof, a crouch, and it gallops straight through to a skid
   hearse: {
-    hip: [[0, 0], [-1, 1], [-1, 1], [-4, 5], [-5, 5], [2, 3], [1, 0], [2, 3], [1, 1], [-3, 4], [-2, 3], [-1, 1], [0, 0], [0, 0]],
-    pitch: [0, 0, -3, -6, -6, -3, 3, -3, 3, 9, 6, 3, 0, 0],
+    hip: [[0, 0], [-1, 1], [-1, 1], [-6, 8], [-7, 9], [2, 3], [1, 0], [2, 3], [1, 1], [-3, 4], [-2, 3], [-1, 1], [0, 0], [0, 0]],
+    pitch: [0, 0, -3, 6, 6, -3, 3, -3, 3, 9, 6, 3, 0, 0],
     flex: [0, 0, 0, 0, 0, -3, 6, -3, 3, 0, 0, 0, 0, 0],
     len: [1, 1, 1, 0.94, 0.94, 1.08, 0.9, 1.08, 0.95, 0.94, 0.97, 1, 1, 1],
-    neck: [[124, 25], [112, 25], [98, 24], [78, 23], [76, 23], [80, 26], [84, 25], [80, 26], [86, 25], [100, 24], [118, 24], [132, 25], [140, 25], [138, 25]],
+    neck: [[124, 25], [112, 25], [98, 24], [68, 23], [66, 23], [80, 26], [84, 25], [80, 26], [86, 25], [100, 24], [118, 24], [132, 25], [140, 25], [138, 25]],
     arc: [1, 0, -1, -3, -3, -3, -3, -3, -3, -2, 0, 2, 2, 2],
-    rack: [15, 33, 51, 78, 81, 84, 78, 84, 78, 96, 60, 24, -6, 0],
-    nf: [[4, 6, 50], [-6, 1, 70], [4, 6, 50], [-4, 0], [-4, 0], [18, 9, 40], [-2, 0], [-13, 9, 125], [16, 8, 45], [13, 0], [13, 0], [6, 4, 60], [0, 0], [0, 0]],
+    rack: [15, 33, 51, 93, 96, 84, 78, 84, 78, 96, 60, 24, -6, 0],
+    nf: [[4, 6, 50], [-6, 1, 70], [4, 6, 50], [5, 9, 40], [-5, 1, 70], [18, 9, 40], [-2, 0], [-13, 9, 125], [16, 8, 45], [13, 0], [13, 0], [6, 4, 60], [0, 0], [0, 0]],
     ff: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [23, 12, 40], [6, 0], [-9, 7, 115], [21, 10, 45], [17, 0], [17, 0], [17, 0], [8, 4, 60], [0, 0]],
     nh: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [-22, 0, 90, -32], [15, 10, 50, 32], [12, 0, 90, 26], [-9, 0, 90, -12], [-2, 3, 70], [0, 0], [0, 0], [0, 0], [0, 0]],
     fh: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [-20, 2, 70, -36], [11, 12, 50, 36], [16, 0, 90, 28], [-5, 0, 90, -8], [-5, 0], [-2, 3, 70], [0, 0], [0, 0], [0, 0]],
@@ -330,7 +330,7 @@ function pose(f) {
     p.ruffX = [0, 1, 0, -1, 0, 1, 0, -1][j]; p.fLean = -1; p.flv = j; p.eye = 1 + (j & 1); p.pallA = [2, 0, -2, 0, 2, 0, -2, 0][j];
   } else if (name === 'hurt') {
     const h = f.hurt;
-    p.hip = [-22 - R(3 * h), -50 + R(2 * h)]; p.pitch = [3, 6, 6, 3, 0][j]; p.neck = [138 + 16 * h, 25 - 2 * h]; p.rack = [-9, -18, -6, 6, 3][j]; p.jaw = R(16 * h);
+    p.hip = [-22 - [2, 6, 5, 2, 0][j], -50 + [1, 4, 3, 1, 0][j]]; p.pitch = [3, 9, 6, 3, 0][j]; p.neck = [138 + 16 * h, 25 - 2 * h]; p.rack = [-3, -12, -18, -3, 6][j]; p.jaw = R(16 * h);
     legs(p, { nf: [-R(2 * h), R(7 * h), 50], ff: [0, R(3 * h), 70] });
     p.glow = h > 0.5 ? 3 : 2; p.eye = h > 0.5 ? 3 : 2; p.fLean = [1, 1, 0, -1, 0][j]; p.flv = 3 + j; p.ruffX = [2, 1, -1, -1, 0][j]; p.gutter = j < 2;
   } else if (name === 'dodge') {
@@ -455,7 +455,7 @@ export function draw(k, f) {
   st.part((L) => hindLeg(L, wH(2, 8), p.nh, false, wH), { sep: HIDE[0] });
   st.part((L) => {
     foreLeg(L, wF(3, 25), p.nf, false);
-    const m = sculpt(L, JF.pts([[-2, 3], [3, 1], [9, 6], [14, 12], [13.5, 17], [9, 22], [7, 27], [1.5, 28.5], [-2, 23], [-5, 14], [-5, 7]]), HIDE, { bevel: 6, base: 0.6, contrast: 0.7, dome: 0.12 });
+    const m = sculpt(L, JF.pts([[-2, 3], [3, 1], [9, 6], [14, 12], [13.5, 17], [9, 22], [7, 27], [1.5, 28.5], [-2, 23], [-5, 14], [-5, 7]]), HIDE, { bevel: 5, base: 0.72, contrast: 0.6, dome: 0.12 });
     engrave(L, [JF.at(1, 5), JF.at(5, 11), JF.at(6, 18)], HIDE, m, { dark: 1, light: 4 });   // the blade of the shoulder under the hide
   }, { sep: HIDE[0] });
 
@@ -476,12 +476,13 @@ export function draw(k, f) {
   st.part((L) => {
     const us = [0, 0.18, 0.36, 0.54, 0.72, 0.88, 1], poly = [...us.map((u) => side(u, -1)), ...us.slice().reverse().map((u) => side(u, 1))].map(P);
     const nm = sculpt(L, poly, HIDE, { bevel: 6, base: 0.56, contrast: 0.7, dome: 0.12 });
+    inlay(L, nm, (T) => T.poly([...us.map((u) => side(u, -0.86)), ...us.slice().reverse().map((u) => side(u, -0.3 - 0.2 * u))].map(P), HIDE[4]));   // the moon along the upper neck
     for (const u of [0.2, 0.36, 0.52, 0.68, 0.84]) { const q = P(side(u, -0.78)); if (nm.a(R(q[0]), R(q[1])) && nm.a(R(q[0]) + 1, R(q[1]) + 1)) { L.rect(R(q[0]), R(q[1]), 2, 1, HIDE[4]); L.rect(R(q[0]), R(q[1]) + 1, 2, 1, HIDE[1]); } }   // the knobs of its spine under the hide
   }, { sep: HIDE[0] });
   // the ruff: heavy silver locks from the throat to the brisket, each laid over the one behind it
-  [[0.06, 8, 0.56, 5], [0.2, 12, 0.7, 5.5], [0.35, 14, 0.6, 6], [0.5, 13, 0.74, 5.5], [0.65, 11, 0.62, 5], [0.79, 8.5, 0.74, 4.4], [0.92, 6, 0.64, 3.6]].forEach(([u, l, base, w], i) => {
+  [[0.08, 9, 0.58, 6.5], [0.28, 16, 0.76, 7], [0.48, 10.5, 0.6, 6.5], [0.68, 14, 0.76, 6], [0.9, 7, 0.64, 4.4]].forEach(([u, l, base, w], i) => {
     const q = side(u, 0.45), tip = add(side(u, 1), [-2.5 - p.ruff * (i & 1 ? 1 : 0) + p.ruffX * (0.5 + l / 14), l]), tu = sub(side(u + 0.05, 0.45), side(u - 0.05, 0.45)), tl = hypot(tu[0], tu[1]) || 1, tv = [tu[0] / tl, tu[1] / tl];
-    st.part((L) => sculpt(L, [P(add(q, tv, -w)), P(add(q, tv, w)), P(add(mix(q, tip, 0.6), tv, w * 0.72)), P(add(tip, [1.4, -1.4])), P(tip), P(add(mix(q, tip, 0.62), tv, -w * 0.6))], MANE, { bevel: 1.5, base: base + 0.16, contrast: 0.4 }), { sep: MANE[2] });
+    st.part((L) => sculpt(L, [P(add(q, tv, -w)), P(add(q, tv, w)), P(add(mix(q, tip, 0.55), tv, w * 0.8)), P(add(mix(q, tip, 0.8), tv, w * 0.2)), P(add(mix(q, tip, 0.74), tv, w * 0.62)), P(tip), P(add(mix(q, tip, 0.7), tv, -w * 0.3)), P(add(mix(q, tip, 0.5), tv, -w * 0.7))], MANE, { bevel: 1.5, base: base + 0.16, contrast: 0.4 }), { sep: MANE[2] });
   });
 
   // ---- the skull: the jaw on its hinge, then the head
@@ -526,7 +527,7 @@ export function draw(k, f) {
     tube(L, [A(-40, -24), A(-44.5, -27.5), A(-46, -32)], [2.4, 2, 1], HORN, 3);
     tube(L, [A(20, -15), A(25, -24), A(27.5, -33), A(27, -42)], [4, 3, 2, 1], HORN, 3);
     tube(L, [A(25, -23), A(29.5, -26), A(31.5, -30.5)], [2.4, 2, 1], HORN, 3);
-    for (const q of [A(-35, -15.5), A(19.5, -15)]) knuckle(L, q, 3, HORN, 4);
+    for (const q of [A(-35.4, -15.2), A(19.6, -14.8)]) knuckle(L, q, 2, HORN, 4);   // the wrists: a knob no wider than the beam
   }, { sep: HORN[0] });
   // the lid's planks, gilt edge, straps and cross, drawn in a frame of its own (on its hinge, or thrown clear)
   const lidOn = (L, JL, Lp, sheen) => {
@@ -555,11 +556,11 @@ export function draw(k, f) {
   }, { sep: WOOD[0] });
   // the hands: a palm up each end, three fingers laid in over the lid, one along its upper edge with a spur
   st.part((L) => {
-    sculpt(L, JR.pts([[-38, -15], [-34, -14.5], [-33, -29], [-36.5, -30.5], [-38.5, -27]]), HORN, { bevel: 1.5, base: 0.6, contrast: 0.44 });
-    sculpt(L, JR.pts([[17.5, -14.5], [21.5, -15], [22, -27], [20.5, -31], [17, -30]]), HORN, { bevel: 1.5, base: 0.6, contrast: 0.44 });
+    sculpt(L, JR.pts([[-37, -14.5], [-34.6, -14.5], [-33, -21], [-33, -29], [-36.5, -30.5], [-38.6, -26], [-38, -19]]), HORN, { bevel: 1.5, base: 0.6, contrast: 0.44 });
+    sculpt(L, JR.pts([[18.6, -14.5], [20.6, -14.5], [21.8, -19], [22, -27], [20.5, -31], [17, -30], [17, -21]]), HORN, { bevel: 1.5, base: 0.6, contrast: 0.44 });
     if (!p.lidOff) {
-      [[-26.5, 0, -24.5], [-24, 0.6, -23], [-21.5, 1.4, -24.5]].forEach(([t, dt, e]) => { tube(L, [A(-34, t), A(-29.5, t), A(e, t + dt)], [2, 2, 1.4], HORN, 3); knuckle(L, A(-29.5, t), 1.5, HORN, 4); });
-      [[-27, 0.4, 9.5], [-24, 0.8, 8], [-21, 1.4, 9.5]].forEach(([t, dt, e]) => { tube(L, [A(18, t), A(13.5, t), A(e, t + dt)], [2, 2, 1.4], HORN, 3); knuckle(L, A(13.5, t), 1.5, HORN, 4); });
+      [[-26.5, 0, -23, -29.5], [-24, 0.8, -19.5, -28], [-21.5, 1.6, -24.5, -30]].forEach(([t, dt, e, kn]) => { L.line(...A(-33, t + 1.6), ...A(e, t + dt + 1.6), WOOD[0]); tube(L, [A(-34, t), A(kn, t), A(e, t + dt)], [2, 2, 1.2], HORN, 3); knuckle(L, A(kn, t), 1.5, HORN, 4); knuckle(L, A((kn + e) / 2 + 0.5, t + dt * 0.6), 1, HORN, 4); });   // (unequal fingers, two knuckles each, a line of shadow where each lies on the lid)
+      [[-27, 0.4, 9, 14], [-24, 0.8, 5.5, 12.5], [-21, 1.6, 10.5, 14.5]].forEach(([t, dt, e, kn]) => { L.line(...A(17, t + 1.6), ...A(e, t + dt + 1.6), WOOD[0]); tube(L, [A(18, t), A(kn, t), A(e, t + dt)], [2, 2, 1.2], HORN, 3); knuckle(L, A(kn, t), 1.5, HORN, 4); knuckle(L, A((kn + e) / 2 - 0.5, t + dt * 0.6), 1, HORN, 4); });
     } else for (const [s, t] of [[-33, -26], [-33, -22], [17.5, -26.5], [17.5, -22]]) tube(L, [A(s, t), A(s + (s < 0 ? 4 : -4), t + 1.4)], [2, 1.2], HORN, 3);   // the fingers, sprung from the lid
     tube(L, [A(-34, -29.8), A(-27, -31.4), A(-21, -32.6)], [2.4, 2, 1.4], HORN, 3); tube(L, [A(-27, -31.6), A(-27.5, -37)], [2.4, 1.6], HORN, 3);
     tube(L, [A(18, -30.6), A(11, -33.6), A(5.5, -35.6)], [2.4, 2, 1.4], HORN, 3); tube(L, [A(11, -34), A(11.5, -39)], [2.4, 1.6], HORN, 3);
@@ -612,7 +613,9 @@ export function draw(k, f) {
   let tip = wR(27, -42);
   if (name === 'antler') {
     if (j === 6) st.under((L) => { streak(L, wR(27, -42), 20, 5); streak(L, wR(11.5, -45), 16, 4); streak(L, wR(-41, -41), 14, 4); });
-    if (j === 7 || j === 8) st.under((L) => { smear(L, trail(f, 27, -42, j - 2).map(P), j === 7 ? 12 : 8, SMEAR, { side: 1 }); if (j === 7) smear(L, trail(f, -27.5, -43, 5).map(P), 7, SMEAR, { side: 1 }); });
+    // (the smear is this key's own sweep of the fore tine and no more, and the blow lies along the whole of it)
+    const arcP = j === 7 || j === 8 ? trail(f, 27, -42, j - 1) : null;
+    if (arcP) { st.under((L) => smear(L, arcP.map(P), j === 7 ? 12 : 8, SMEAR, { side: 1 })); st.hit(arcP[2], arcP[5], 8); st.hit(arcP[5], arcP[8], 8); }
     // the thrust: brow, skull and the wall of tines; then the scoop, up along the fore tine
     if (j <= 6) { st.hit(add(hd, [-14, 8]), add(hd, [10, 6]), 9); st.hit(wR(-10, -38), wR(27, -42), 8); } else st.hit(wR(14, -18), wR(27, -42), j === 7 ? 9 : 8);
     tip = wR(27, -42);
@@ -641,7 +644,7 @@ export function draw(k, f) {
   // ---- the body's box: the trunk, down to the floor (the bow's ward is its coffin, held before it)
   const tw = TR.map(W); let x0 = min(...tw.map((q) => q[0])), x1 = max(...tw.map((q) => q[0])), y0 = min(...tw.map((q) => q[1]));
   if (f.guard >= 1) x1 = max(x1, wR(0, -36)[0]);
-  const body = [R(x0) + 1, R(y0), R(x1 - x0) - 2, -R(y0)];
+  const body = [R(x0) + 1, R(y0), R(x1 - x0) + 5, -R(y0)];   // (out to the breast and the root of the neck)
   const keep = (c2) => c2 === SOUL[3] || c2 === SOUL[4] || c2 === SOUL[5] || c2 === FIRE[3] || c2 === FIRE[4] || c2 === FIRE[5] || c2 === FIRE[2];
   return st.done({ body, keep, fl: wicks, anch: { pallN: wH(-10, -1), pallF: wH(-8, -2.5), ribbon: wR(17, -30), bell: side(0.86, 1), w0: spots[0], w1: spots[1], w2: spots[2], ward: wR(-8, -24) } });
 }

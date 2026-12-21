@@ -11,6 +11,7 @@ const GOLD = ['#6e4312', '#a8721c', '#d9a633', '#f7d868', '#fff6c4'];
 const IVORY = ['#5a5262', '#8e8692', '#bdb6b4', '#e2dccc', '#fcf8ea'], IVORY_F = ['#2e2838', '#5a5262', '#8e8692', '#bdb6b4', '#e2dccc'];
 const CROSS = [[9, 1, 3], [10, 1, 3], [11, 0, 3], [11, 1, 4], [11, 2, 3], [12, 1, 3], [13, 1, 3], [14, 1, 2]];
 const CHIPS = ['#48476e', '#8d7c8c', '#b0a19f', '#d6c7b4'], SPARKS = ['#dfe1dc', '#b8bec8', '#fff6c4', '#9198aa'], WATER = ['#3474a4', '#72b0d2', '#c4ecee'];
+const soft = (e) => e.action !== 'petrify';   // cloth is not worn by the statue it makes of itself
 const free = (e) => e.action === 'idle' || e.action === 'march';
 const GOUT = ['gout0', 'gout1', 'gout2'], DROP = ['drop0', 'drop1', 'drop2'];
 
@@ -34,14 +35,12 @@ export default {
   range: { spout: 214, asperges: 236 },
   impacts: { crook: 7 },
   stats: { bits: ['#48476e', '#8d7c8c', '#d6c7b4', '#7a234d'] },
-  // the mitre's two lappets, the stole's two ends (a gold cross near each fringed tip), the cope's two tails
+  // the mitre's two lappets and the cope's two tails (the stole is painted under the cope: its loose end would not hang well)
   cloth: [
-    { at: 'copeF', w: [6, 6, 5, 5, 5, 4, 4, 4], seg: 3, ramp: WINE_F, alt: GOLD, hem: 2, layer: 'back', g: 0.22, drag: 0.9 },
-    { at: 'copeN', w: [6, 6, 6, 6, 5, 5, 5, 4, 4], seg: 3, ramp: WINE, alt: GOLD, hem: 2, layer: 'front', g: 0.22, drag: 0.9, behind: -7 },
-    { at: 'stoleF', w: [2, 2, 2, 2, 2, 2], seg: 3, ramp: WINE_F, alt: GOLD, hem: 2, layer: 'front', g: 0.2 },
-    { at: 'stoleN', w: [3, 3, 3, 3, 3, 3, 3], seg: 3, ramp: WINE, alt: GOLD, hem: 2, fringe: 2, device: CROSS, layer: 'front', g: 0.2 },
-    { at: 'lapF', w: [2, 2, 2, 2, 2], seg: 3, ramp: IVORY_F, alt: GOLD, hem: 2, layer: 'front', g: 0.15 },
-    { at: 'lapN', w: [2, 2, 2, 2, 2, 2], seg: 3, ramp: IVORY, alt: GOLD, hem: 3, fringe: 2, layer: 'front', g: 0.15 },
+    { at: 'copeF', w: [6, 6, 5, 5, 5, 4, 4, 4], seg: 3, ramp: WINE_F, alt: GOLD, hem: 2, layer: 'back', g: 0.22, drag: 0.9, when: soft },
+    { at: 'copeN', w: [6, 6, 6, 6, 5, 5, 5, 4, 4], seg: 3, ramp: WINE, alt: GOLD, hem: 2, layer: 'front', g: 0.22, drag: 0.9, behind: -7, when: soft },
+    { at: 'lapF', w: [2, 2, 2, 2, 2], seg: 3, ramp: IVORY_F, alt: GOLD, hem: 2, layer: 'front', g: 0.2, when: soft },
+    { at: 'lapN', w: [2, 2, 2, 2, 2, 2], seg: 3, ramp: IVORY, alt: GOLD, hem: 3, layer: 'front', g: 0.2, when: soft },
   ],
   init(e) { e.stoneCd = 100; e.pud = 0; },
   // far off it uses the water, in the middle it leaps, close it hooks

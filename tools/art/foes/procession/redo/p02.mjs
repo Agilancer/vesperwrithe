@@ -14,7 +14,7 @@ const W = Z.wolf, SV = EL.wolf, BONE = D.bone, MAR = D.marrow, EYE = Z.iris, BLO
 const FUR = W;                                                                             // the pelt: plum-blue hollows, a warm grey coat
 const FURL = [W[1], W[2], W[3], W[4], W[5], W[6], SV[5]];                                  // its moonlit locks: the same, a step up, silver at the crest
 const FLESH = [B1.meat[0], B1.meat[1], ZB.gut[1], ZB.gut[2], ZB.gut[3], B1.meat[5]];       // flayed muscle: plum, wine, raw red, salmon, a pale sheen
-const FLESHF = dim(FLESH, 1);                                                              // the far limbs
+const FLESHF = dim(FLESH, 2);                                                              // the far limbs
 const HIDE = [Z.pink[0], BLOOD[1], BLOOD[2], BLOOD[3]];                                    // the raw side of the pelt
 const SMEAR = PHOBOS.smear, LASH = [BLOOD[2], BLOOD[3], BLOOD[4], SMEAR[3]];
 const KEEP = new Set([EYE[2], EYE[3], EYE[4], SV[4], SV[5], ...SMEAR, ...LASH]);
@@ -30,7 +30,8 @@ const LEG = {
   m: ENV.earth[3], n: ENV.earth[4], M: ENV.earth[5],
 };
 // the same a step into shadow: the far hand and foot, the skull under the hood
-const FAR = { ...LEG, b: FLESH[0], c: FLESH[1], d: FLESH[2], e: FLESH[3], f: FLESH[4], T: BONE[4], t: BONE[3], u: BONE[2], v: BONE[1] };
+const FAR = { ...LEG, b: FLESH[0], c: FLESH[0], d: FLESH[1], e: FLESH[2], f: FLESH[3], T: BONE[3], t: BONE[2], u: BONE[1], v: BONE[1] };
+const SHADE = { ...LEG, b: FLESH[0], c: FLESH[1], d: FLESH[2], e: FLESH[3], f: FLESH[4], T: BONE[4], t: BONE[3], u: BONE[2], v: BONE[1] };   // under the hood
 const DEAD = { ...LEG, Y: MAR[1], y: MAR[0], r: MAR[0] };   // the mask with its light out
 const rows = (s) => s.split('\n').map((r) => r.trim()).filter(Boolean);
 const mk = (o, pal) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { ...v, img: grid(rows(v.px), pal) }]));
@@ -69,12 +70,12 @@ const SKULL_PX = {
     ..aabbccc
     ...aabbc` },
 };
-const SKULL = mk(SKULL_PX, LEG), SKULLD = mk(SKULL_PX, FAR);
+const SKULL = mk(SKULL_PX, LEG), SKULLD = mk(SKULL_PX, SHADE);
 // the wolf's mask over it (in the pelt): the ears, the brow, the empty eye with the wearer's eye alight behind it, the
 // long muzzle and its black nose, the raw lip of the hide and the fangs that hang from it, the ruff behind the jaw.
 // at: where it lies on the skull; scruff: where a hand holds it
 const HOOD_PX = {
-  level: { neck: [9, 16], jaw: [12, 17], scruff: [5, 14], eye: [16, 12], maw: [20, 18], px: `
+  level: { neck: [9, 16], jaw: [12, 17], scruff: [5, 14], eye: [16, 12], maw: [22, 18], px: `
     ..........S
     .........6S
     .........6SS.....S
@@ -85,18 +86,17 @@ const HOOD_PX = {
     .......45ppq67544pqS
     ......345ppq677745pS7
     .....34455667777766SS7
-    ....3445566777777777SSS
-    ...344556677777xoo777SSS7
-    ..3445566677777oYy6677SSSS7
-    .34455666677766xoo66677SSSkk
-    2344556666666666666666777kkk
-    23445566666655566666667777k
-    1234455555hhihh5hhihh5hihh6
-    .12334455i....T..TT...TT
-    ..1233445.........T...TT
-    .1.123344..............T
-    ...1.12334
-    .....1.123` },
+    ....3445566777337777SSSS
+    ...34455667777x3337777SSS77
+    ..3445566477776oYy56677SSSS77
+    .34455643667776xoo5566677SSSS7kk
+    2344554356643566655566666777777kkk
+    234455345h54356655hh55666666777kk
+    1234453hhi5hhih5hih5hhihh5hhihhh6
+    .123344i.....T..TT...T...TT
+    ..12334...........T.......T
+    .1.1233
+    ...1.12` },
   up: { neck: [11, 17], jaw: [12, 16], scruff: [8, 17], eye: [12, 9], maw: [20, 9], px: `
     ..................7kk
     .................S77kk
@@ -141,7 +141,7 @@ const JAW_PX = {
     bcc
     ab` },
 };
-const JAW = mk(JAW_PX, LEG), JAWD = mk(JAW_PX, FAR);
+const JAW = mk(JAW_PX, LEG), JAWD = mk(JAW_PX, SHADE);
 // the pelt's own lower jaw, when it flies by itself and snaps (hinge at the left of its lip)
 const PELTJAW = grid(rows(`
     ....T..T...T
@@ -162,11 +162,11 @@ const PELTJAWUP = grid(rows(`
 // the feet: it walks on its toes. flat: planted; toe: pushing off; air: hanging. pivot: the ball of the foot
 const FEET_PX = {
   flat: { pivot: [2, 4], px: `
-    .cdd
-    bcdddcc
-    bcdeddcdcc
-    abcddddcdcut
-    .aabccbccutT` },
+    .cdd.....T
+    bcdddcuttT
+    bcdeddcc
+    abcddddcuttT
+    .aabccbcuutTT` },
   air: { pivot: [1, 0], px: `
     bcd
     bcdd
@@ -197,12 +197,12 @@ const FN = -7, FF = 6;                               // where its feet stand
 const MOVES = {
   // both claws thrown up and back, then raked down through him
   maul: {
-    hx: [-5, -6, -7, -8, -8, -5, -1, 0, 0, 0, -1, -3, -4, -5], hy: [-38, -39, -41, -43, -43, -41, -37, -34, -33, -33, -34, -36, -37, -38],
-    lean: [24, 16, 6, -4, -6, 12, 40, 54, 58, 56, 48, 38, 30, 24], curl: [16, 12, 6, 0, -2, 10, 20, 24, 24, 24, 22, 20, 18, 16],
+    hx: [-5, -6, -7, -8, -8, -4, 3, 6, 6, 5, 2, -2, -4, -5], hy: [-38, -39, -41, -43, -43, -41, -36, -31, -30, -31, -33, -36, -37, -38],
+    lean: [24, 16, 6, -4, -6, 12, 42, 64, 66, 60, 50, 38, 30, 24], curl: [16, 12, 6, 0, -2, 10, 20, 24, 24, 24, 22, 20, 18, 16],
     neck: [58, 52, 44, 36, 36, 54, 72, 84, 86, 82, 74, 66, 60, 58], jaw: [0, 0, 1, 2, 3, 3, 3, 2, 1, 1, 0, 0, 0, 0],
     aN: [[5, 27], [0, 16], [-6, -8], [-10, -26], [-11, -27], [4, -28], [24, -8], [22, 16], [15, 23], [12, 25], [9, 26], [7, 27], [5, 27], [5, 27]],
     aF: [[11, 23], [8, 10], [2, -14], [-3, -28], [-4, -29], [10, -26], [27, -12], [25, 10], [18, 20], [15, 22], [13, 23], [12, 23], [11, 23], [11, 23]],
-    fF: [[FF, 0], [FF, 0], [FF, 0], [FF, 0], [FF, 0], [FF + 3, 3, 'air'], [FF + 6, 0], [FF + 6, 0], [FF + 6, 0], [FF + 6, 0], [FF + 4, 3, 'air'], [FF + 1, 2, 'air'], [FF, 0], [FF, 0]],
+    fF: [[FF, 0], [FF, 0], [FF, 0], [FF, 0], [FF, 0], [FF + 6, 4, 'air'], [FF + 11, 0], [FF + 11, 0], [FF + 11, 0], [FF + 11, 0], [FF + 7, 3, 'air'], [FF + 2, 3, 'air'], [FF, 0], [FF, 0]],
     fall: [-8, -4, 2, 8, 6, -14, -34, -40, -30, -18, -8, -4, -8, -8], splay: [0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0],
   },
   // the pelt hauled off over its head and flung: it flies out by itself and comes back
@@ -282,8 +282,8 @@ function poseOf(f) {
   } else if (f.walk) {
     const pn = j, pf = (j + 4) % 8, s = f.stride, md = (q) => (LIFT[q] ? (q === 5 ? 'toe' : 'air') : 'flat');
     p.fN = [FN + 1 + s * STEP[pn], LIFT[pn], md(pn)]; p.fF = [FF - 2 + s * STEP[pf], LIFT[pf], md(pf)];
-    p.hy += 1 - R(f.bob); p.lean += 6; p.neck += 4;
-    p.aN = at(p.aN, R(-STEP[pn] * 2.5) + 1, -1); p.aF = at(p.aF, R(-STEP[pf] * 2.5), -1); p.fall = -14 + R(sin(a * 2 - 1) * 1.2) * 5; p.hd = R(sin(a * 2 - 0.8) * 0.6);
+    p.hy += 1 - R(f.bob); p.lean += 7 - 3 * f.bob; p.neck += 4; p.br = R(f.bob * 1.4);   // it drops onto each step and rises over it
+    p.aN = at(p.aN, R(-STEP[pn] * 4.5) + 1, -1 - R(abs(STEP[pn]))); p.aF = at(p.aF, R(-STEP[pf] * 4.5), -1 - R(abs(STEP[pf]))); p.fall = -16 + R(sin(a * 2 - 1.8) * 1.8) * 5; p.hd = R(sin(a * 2 - 1.2));
     if (sec) feral();
   } else if (f.name === 'hurt') {
     const h = f.hurt;
@@ -344,14 +344,15 @@ function muscle(st, L, a, b, w0, w1, Rp, o = {}) {
   return st.limb(L, a, b, w0, w1, Rp, { belly: 0.3, base: 0.5, contrast: 0.6, ...o, fn: (x, y, v) => {
     const [s, t] = J.st(x, y), k = Math.round(t * lit);
     if (s > n * 0.84 && abs(t) < 1.1) return 0.86;                                                       // the tendon
-    if (s > n * 0.14 && s < n * 0.8 && k === -1 && floor(s / 5) % 4 !== 3) return v - 0.22;              // a fibre, broken
+    if (s > n * 0.14 && s < n * 0.8 && (k === -1 || (o.bands && k === 1 && s > n * 0.3)) && floor((s + k * 2) / 5) % 4 !== 3) return v - 0.22;   // its fibres, broken
+    if (o.bands && s > n * 0.1 && s < n * 0.5 && k === 2) return v + 0.17;                               // a pale sheet of fascia
     return v;
   } });
 }
 const knob = (st, L, q, far) => { const [x, y] = st.P(q).map(R); L.rect(x - 1, y - 1, 3, 2, far ? BONE[2] : BONE[3]); L.rect(x, y - 1, 2, 1, far ? BONE[3] : BONE[4]); };
 // a hand in the forearm's own frame: the palm, three claws fanned from the knuckles, the thumb's claw under them
 function hand(st, L, A, far, splay) {
-  const Rp = far ? FLESHF : FLESH, C = far ? dim(BONE, 1) : BONE, o = st.P(A.w), J = joint(o, angOf(o, st.P(add(A.w, A.u))), 15);
+  const Rp = far ? FLESHF : FLESH, C = far ? dim(BONE, 2) : BONE, o = st.P(A.w), J = joint(o, angOf(o, st.P(add(A.w, A.u))), 15);
   sculpt(L, J.pts([[-1.5, -2.3], [2.5, -3.2], [5.6, -2.6], [5.6, 2.6], [2.5, 3.2], [-1.5, 2.3]]), Rp, { bevel: 1.5, base: 0.54, contrast: 0.55 });
   for (const [da, t0, lg] of splay ? [[-40, -2.4, 9], [-10, -0.6, 11], [22, 1.6, 10], [70, 2.8, 6]] : [[-26, -2.2, 8], [0, -0.4, 10.5], [26, 1.6, 9.5], [64, 2.6, 5.5]]) {
     // a claw: a line of bone from the knuckle, two pixels thick for its first half, a bright point
@@ -364,14 +365,15 @@ function arm(st, A, far, splay) {
   st.part((L) => {
     muscle(st, L, A.s, A.e, 3.2, 2.2, Rp); muscle(st, L, A.e, A.w, 2.7, 1.7, Rp, { belly: 0.28 }); knob(st, L, A.e, far);
     hand(st, L, A, far, splay);
-  }, { sep: FLESH[0] });
+  }, { sep: far ? FLESH[0] : MAR[0], sepAll: !far });
 }
 function leg(st, Lg, far) {
   const Rp = far ? FLESHF : FLESH, F = (far ? FEETF : FEET)[Lg.mode];
   st.part((L) => {
-    muscle(st, L, Lg.h, Lg.k, 5.4, 3.4, Rp, { belly: 0.3, at: 0.3 }); muscle(st, L, Lg.k, Lg.hock, 3.7, 2, Rp, { belly: 0.36, at: 0.26 });
+    muscle(st, L, Lg.h, Lg.k, 5.4, 3.4, Rp, { belly: 0.3, at: 0.3, bands: 1 }); muscle(st, L, Lg.k, Lg.hock, 3.7, 2, Rp, { belly: 0.36, at: 0.26, bands: 1 });
     st.limb(L, Lg.hock, Lg.ball, 2.1, 1.9, Rp, { belly: 0, bevel: 1.4, base: 0.6 });
     knob(st, L, Lg.k, far); knob(st, L, Lg.hock, far);
+    for (const q of [mix(Lg.k, Lg.hock, 0.18), mix(Lg.hock, Lg.ball, 0.3)]) { const c = st.P(q).map(R); L.rect(c[0], c[1], 1, 3, far ? BONE[1] : BONE[3]); }   // pale sinew below the knee and the hock
     st.stamp(L, F.img, F.pivot, Lg.ball);
   }, { sep: FLESH[0] });
 }
@@ -421,7 +423,7 @@ function loose(st, C, Wd, o = {}) {
   st.part((L) => {
     ribbon(L, sm.map((q) => st.P(q)), sm.map((q, i) => q[2] + (i % 3 === 1 ? 2.4 : 0)), (s, u, x, y, nx, ny) => {
       const k = min(1, abs(s)), v = ((nx * LIGHT[0] + ny * LIGHT[1]) * s + Math.sqrt(1 - k * k * 0.9) * LIGHT[2] + 0.3) / 1.36;
-      return FUR[clamp(floor(clamp(v * 0.8 + 0.12 + locks(u, s * 5)) * 6.99), 0, 6)];
+      return FUR[clamp(floor(clamp(v * 0.8 + 0.12 + locks(u, s * 5)) * 6.99) - (o.dark || 0), 0, 6)];
     });
   }, { sep: FUR[0] });
 }
@@ -437,7 +439,7 @@ function head(st, sk, p, hood, o = {}) {
   // its jaw drops about the hinge: far enough open and thrown back, it hangs level
   const wide = tk === 'up' && p.jaw >= 2, Jw = (hood ? JAWD : JAW)[wide ? 'level' : tk], jo = wide ? [1, p.jaw - 2] : tk === 'up' ? [p.jaw, p.jaw] : [p.jaw >= 3 ? -1 : 0, p.jaw], hinge = at(rel(ref.jaw), jo[0], jo[1]);
   st.part((L) => {
-    st.limb(L, at(sk.sh, 1, -1), at(nk, 1, 0), 3.2, 2.8, hood ? FLESHF : FLESH, { belly: 0.1, base: 0.5 });
+    st.limb(L, at(sk.sh, 1, -1), at(nk, 1, 0), 3.2, 2.8, hood ? dim(FLESH, 1) : FLESH, { belly: 0.1, base: 0.5 });
     // the dark of its mouth, and its tongue
     if (p.jaw > 0) { const a = st.P(rel(ref.jaw)), b = st.P(rel(ref.maw)), c = st.P(at(hinge, Jw.tip[0] - Jw.pivot[0], Jw.tip[1] - Jw.pivot[1])); L.poly([a, at(b, 0, -1), c], MAR[0]); if (p.jaw > 2) L.poly([at(a, 3, 1), mix(b, c, 0.6), at(c, -3, 0)], BLOOD[2]); }
     st.stamp(L, Jw.img, Jw.pivot, hinge);
@@ -506,11 +508,12 @@ const cloth = (C) => ({ tail: C[3], hind: C[2], pawA: C[1], pawB: at(C[1], 1, 1)
 
 // what is left when it dies in the pelt: the skin settles over nothing (keys 6-9)
 function heap(st, j) {
-  const lump = [12, 8, 5, 3][j - 6], C = [[14, -3 - lump * 0.3], [5, -3 - lump * 0.5], [-6, -3 - lump * 0.5], [-17, -3 - lump * 0.2], [-25, -2]];
+  const lump = [17, 10, 5, 3][j - 6], C = [[14, -3 - lump * 0.3], [5, -3 - lump * 0.5], [-6, -3 - lump * 0.5], [-17, -3 - lump * 0.2], [-25, -2]];
   if (j < 8) st.part((L) => { st.limb(L, [16, -6], [28, -3 - (7 - j) * 0], 2.4, 1.7, FLESH, { belly: 0.2 }); hand(st, L, { w: [28, -3], u: [1, 0.1] }, false, j === 6); }, { sep: FLESH[0] });   // one arm out from under it, still
-  loose(st, C, [6 + lump * 0.6, 6 + lump, 6 + lump, 5 + lump * 0.4, 3]);
+  if (j === 6) st.part((L) => { for (const dx of [0, 7]) { muscle(st, L, [-8 + dx, -9], [-21 + dx, -5], 4.4, 3, dx ? FLESH : FLESHF, { bands: 1 }); muscle(st, L, [-21 + dx, -5], [-10 + dx, -2], 3, 1.8, dx ? FLESH : FLESHF); knob(st, L, [-21 + dx, -5], !dx); } }, { sep: FLESH[0] });   // its legs folded under it, going
+  loose(st, C, [6 + lump * 0.6, 6 + lump, 6 + lump, 5 + lump * 0.4, 3], { dark: [2, 2, 1, 0][j - 6] });   // still the dark of its back as it sags; it pales as it flattens
   if (j < 9) st.part((L) => { for (const x of j < 8 ? [-2, 5] : [1]) { const q = st.P([x, -5 - lump]).map(R); L.rect(q[0], q[1] - 3, 2, 4, BONE[3]); L.rect(q[0], q[1] - 3, 1, 2, BONE[4]); } });   // a rib or two still holds it up
-  const eye = mask(st, [13, -7], { dead: j >= 8 });
+  const eye = mask(st, [13, -7 - (j === 6 ? 6 : j === 7 ? 2 : 0)], { dead: j >= 8 });
   moon(st.frame.img);
   return st.done({ body: [-22, -8 - lump, 40, 8 + lump], anch: { tail: [-25, -3], hind: [-19, -2], pawA: [10, -2], pawB: [8, -2], eye, maw: [26, -4] }, keep });
 }

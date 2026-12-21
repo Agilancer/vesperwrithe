@@ -478,8 +478,8 @@ function pose(f) {
       tailBy(-10 * e, -16 * e, -22 * e, -26 * e); p.eye = 'flare'; break; }
     case 'death': { const r = M([0.5, 1, 0.9, 0.8, 0.75, 0.7, 0.7, 0.7, 0.7, 0.7]);
       p.lean = [8 - 8 * r, 37 - 30 * r]; p.hip = [-9 - 2 * r, -18]; p.neck = 108 + 46 * r; p.head = 'up'; p.jaw = 1; p.eye = j < 2 ? 'flare' : 'out'; p.wN = wmix(WFOLD, WFLARE, r); p.handN = 'open'; p.hNs = [12, -14 * r - 2];
-      p.staff = { b: [26.5 - M([0, 2, 6, 11, 15, 17, 18, 18, 18, 18]), 0], a: 172 - M([0, 2, 6, 12, 20, 28, 33, 34, 34, 34]), front: false }; p.handF = 'open'; p.hFs = [10 + 4 * r, 4 - 10 * r];
-      tailBy(30 * r, 40 * r, 46 * r, 50 * r); p.stone = M([0, 0.3, 0.7, 1, 1, 1, 1, 1, 1, 1]); p.crk = M([0, 0, 0.35, 0.7, 1, 1, 1, 1, 1, 1]); p.K = M([0, 0, 0, 0, 0.12, 0.3, 0.5, 0.72, 0.9, 1]); p.bare = j >= 4; p.mitre = M([0, 0, 0, 0, [16, -60], [20, -50], [23, -37], [25, -24], [24, -15], [24, -14]]); break; }
+      p.staff = { b: [M([26, 26, 26, 25, 24, 22, 20, 18, 18, 18]), M([0, 0, 0, 0, 0, -1, -2, -3, -7, -3])], a: M([172, 174, 178, 186, 202, 226, 250, 264, 273, 267]), front: false }; p.handF = 'open'; p.hFs = [10 + 4 * r, 4 - 10 * r];
+      tailBy(30 * r, 40 * r, 46 * r, 50 * r); p.stone = M([0, 0.3, 0.7, 1, 1, 1, 1, 1, 1, 1]); p.crk = M([0, 0, 0.35, 0.7, 1, 1, 1, 1, 1, 1]); p.K = M([0, 0, 0, 0, 0.12, 0.3, 0.5, 0.72, 0.9, 1]); p.bare = j >= 4; p.mitre = M([0, 0, 0, 0, [16, -60], [20, -50], [23, -37], [25, -22], [25, -11], [25, -10]]); break; }
     case 'spout': {
       p.neck = M([108, 125, 140, 150, 152, 120, 96, 94, 95, 100, 104, 106, 108, 108]); p.neckL = M([11, 10, 9, 9, 9, 13, 16, 16, 15, 13, 12, 11, 11, 11]);
       p.head = j >= 2 && j <= 4 ? 'up' : 'level'; p.jaw = j >= 5 && j <= 9 ? 1 : 0; p.throat = M([0.2, 0.5, 0.8, 1, 1, 0.6, 0.3, 0.1, 0, 0, 0, 0, 0, 0]);
@@ -489,11 +489,11 @@ function pose(f) {
       const t = M([0, -6, -12, -16, -16, 6, 22, 28, 26, 18, 10, 4, 0, 0]); tailBy(t * 0.4, t * 0.7, t, t * 1.2); p.leak = j >= 2 && j <= 4 ? j - 1 : 0; break; }
     case 'plummet': {
       const W = [wmix(WFOLD, WUP, 0.5), WUP, WDOWN, WUP, wmix(WUP, WDOWN, 0.3), WSWEPT, WSWEPT, wmix(WSWEPT, WUP, 0.4), WUP, wmix(WUP, WFOLD, 0.4), wmix(WUP, WFOLD, 0.75), WFOLD, WFOLD, WFOLD];
-      p.lift = M([0, 0, 14, 34, 36, 28, 17, 6, 0, 0, 0, 0, 0, 0]); p.hip = [-9, -18 + M([2, 5, 0, 0, 0, 0, 0, 0, 6, 5, 3, 1, 0, 0])]; p.wN = W[j]; if (j === 3 || j === 4) p.wF = { hum: 150, rad: 166, fan: [140 - (j - 3) * 8, 104 - (j - 3) * 8, 66 - (j - 3) * 6] };
-      p.lean = M([[8, 37], [12, 46], [0, 22], [-4, 16], [-4, 18], [14, 52], [18, 60], [18, 58], [14, 52], [12, 46], [10, 41], [9, 38], [8, 37], [8, 37]]);
+      p.lift = M([0, 0, 14, 34, 36, 28, 17, 6, 0, 0, 0, 0, 0, 0]); p.hip = [-9, -18 + M([2, 5, 0, 0, 0, 0, 0, 0, 11, 8, 4, 1, 0, 0])]; p.wN = j === 8 ? WDOWN : W[j]; if (j === 3 || j === 4) p.wF = { hum: 150, rad: 166, fan: [140 - (j - 3) * 8, 104 - (j - 3) * 8, 66 - (j - 3) * 6] };
+      p.lean = M([[8, 37], [12, 46], [0, 22], [-4, 16], [-4, 18], [10, 44], [12, 48], [12, 48], [14, 52], [12, 46], [10, 41], [9, 38], [8, 37], [8, 37]]);
       p.head = j >= 3 && j <= 8 ? 'down' : 'level'; p.jaw = j >= 3 && j <= 7 ? 1 : 0; p.eye = j >= 2 && j <= 8 ? 'flare' : 'lit'; p.neck = M([108, 112, 100, 118, 118, 96, 92, 92, 100, 104, 106, 108, 108, 108]);
-      if (j >= 2 && j <= 7) air(M([0, 0, -6, 0, 0, 2, 3, 3]), M([0, 0, 4, -4, -5, -1, 1, 2]));
-      if (j >= 1 && j <= 11) { const g = M([0, [28, -36], [18, -50], [8, -62], [8, -63], [10, -56], [14, -46], [16, -40], [18, -33], [19, -33], [24, -35], [29, -33]]); carry([g[0], g[1] - p.lift], M([172, 176, 190, 205, 207, 198, 190, 186, 184, 182, 178, 174])); p.two = j <= 10 ? 21 : 0; }
+      if (j >= 2 && j <= 7) air(M([0, 0, -6, 0, 0, 2, 3, 3]), M([0, 0, 4, -4, -5, -10, -9, -9]));
+      if (j >= 1 && j <= 11) { const g = M([0, [28, -36], [18, -50], [8, -62], [8, -63], [30, -32], [34, -25], [35, -27], [33, -33], [31, -33], [30, -35], [30, -33]]); carry([g[0], g[1] - p.lift], M([172, 176, 190, 205, 207, 186, 180, 180, 180, 180, 178, 174]), j >= 5 && j <= 9); p.staff.over = j >= 5 && j <= 8; p.two = j <= 10 ? 21 : 0; }
       const t = M([0, 8, -20, 10, 14, 30, 40, 40, 10, -8, -4, 0, 0, 0]); tailBy(t * 0.4, t * 0.7, t, t * 1.2); break; }
     case 'crook': {
       const g = M([[31, -33], [27, -40], [14, -53], [3, -60], [2, -61], [12, -60], [26, -48], [31, -31], [27, -27], [25, -29], [27, -32], [30, -33], [31, -33], [31, -33]]);
@@ -530,11 +530,11 @@ function leg(st, lay, hipJ, ball, o = {}) {
   // the haunch: a great wedge of muscle, cut flat on its outer face
   lay((L) => {
     const th = bone(st, L, hipJ, knee, (n) => [[-5, -3], [-3, -8.5], [3, -9.6], [10, -7.6], [n - 1, -5], [n + 2, -3], [n + 2, 3], [n - 3, 4.4], [5, 6.6], [-2, 6.4], [-5.6, 2.6]], Rp, { bevel: 2.2, base: up(o.far), contrast: 0.3, seed: 3, planes: (s, t, n) => (t > 3.4 ? -0.14 : t < -6 ? 0.1 : 0), moss: o.far ? null : [[2, -6, 0]], far: o.far });
-    if (!o.far) crack(L, th.J.at(1, -1), th.J.a + 30, 7, Rp, th.m, { seed: 7, fork: false, dark: 2 });
-  }, { sep: o.far ? 0 : ST[1] });
+    if (!o.far) { crack(L, th.J.at(-2, -6), th.J.a + 20, 15, Rp, th.m, { seed: 7, dark: 1 }); crack(L, th.J.at(9, 5), th.J.a - 150, 9, Rp, th.m, { seed: 12, fork: false, dark: 1 }); engrave(L, [th.J.at(3, 5.6), th.J.at(th.n - 3, 3.6)], Rp, th.m, { dark: 2, lip: false }); sculpt(L, th.J.pts([[5, -9.6], [9, -8.4], [7, -6.4]]), Rp, { bevel: 1, base: 0.36, contrast: 0.2 }); sculpt(L, th.J.pts([[th.n - 6, 4.8], [th.n - 2, 4.4], [th.n - 4, 2.6]]), Rp, { bevel: 1, base: 0.34, contrast: 0.2 }); }
+  }, { sep: o.far ? 0 : ST[0] });
   // the shin: a blade of bone to the light, the calf's knot behind it; the knee a carved boss; the foot
   lay((L) => {
-    bone(st, L, knee, ank, (n) => [[-3, -3.2], [-1, -4.6], [4, -4], [n - 3, -2.6], [n + 1.6, -2.8], [n + 2.4, 0.6], [n + 1, 3.4], [n - 5, 3], [8, 4.8], [3, 5], [-2, 4]], Rp, { bevel: 1.4, base: up(o.far), contrast: 0.28, plain: true, planes: (s, t, n) => (t < -1.2 ? 0.12 : t > 2.4 ? -0.14 : 0) + (s < 4 && t < 1 ? 0.1 : 0) });
+    bone(st, L, knee, ank, (n) => [[-3, -3.2], [-1, -4.6], [4, -4], [n - 3, -2.6], [n + 1.6, -2.8], [n + 2.4, 0.6], [n + 1, 3.4], [n - 5, 3], [8, 4.8], [3, 5], [-2, 4]], Rp, { bevel: 1.4, base: up(o.far), contrast: 0.28, plain: true, planes: (s, t, n) => (t < -1.2 ? 0.12 : t > 2.4 ? -0.14 : 0) + (s < 4 && t < 1 ? 0.1 : 0) }); if (!o.far) crack(L, st.P(mix(knee, ank, 0.45)), 20, 8, Rp, L, { seed: 17, fork: false, dark: 1 });
     const g = made('foot' + (o.foot || 'flat'), F.px, Rp), q = st.P(ball); L.blit(g, R(q[0]) - F.pivot[0], R(q[1]) - F.pivot[1] - 1);
   }, { sep: o.far ? 0 : ST[1] });
   return { knee, ank };
@@ -598,7 +598,7 @@ const SHOW = process.env.P04_SHOW ? new Set(process.env.P04_SHOW.split(',')) : n
 const HOT = new Set([EMB[2], EMB[3], EMB[4], EMB[5], WAT[2], WAT[3], WAT[4], ...PH.smear]);
 const SMEAR = PH.smear, WSMEAR = [WAT[1], WAT[2], WAT[3], WAT[4]];
 // the crozier of a pose: its butt, angle, head and the middle of its crook
-const czOf = (p) => { const c = p.staff, b = c.g ? add(c.g, dir(c.a), -GRIP) : c.b; return { b, a: c.a, front: c.front, grip: add(b, dir(c.a), GRIP), top: add(b, dir(c.a), STAFF), crook: add(add(b, dir(c.a), STAFF + 6), dir(c.a - 90), 7.2) }; };
+const czOf = (p) => { const c = p.staff, b = c.g ? add(c.g, dir(c.a), -GRIP) : c.b; return { b, a: c.a, front: c.front, over: c.over, grip: add(b, dir(c.a), GRIP), top: add(b, dir(c.a), STAFF), crook: add(add(b, dir(c.a), STAFF + 6), dir(c.a - 90), 7.2) }; };
 // the way a point of the crozier came since the last key (s px up it from the butt, t px across), in this key's space
 function swept(prev, p, adv, s, t = 0, n = 8) { const A = czOf(prev), B = czOf(p), out = []; for (let i = 0; i <= n; i++) { const u = i / n, b = mix(at(A.b, -adv, 0), B.b, u), an = lerp(A.a, B.a, u); out.push(add(add(b, dir(an), s), dir(an - 90), t)); } return out; }
 // a cluster of water: a drop of two or three pixels, white on its lit side
@@ -613,7 +613,7 @@ export function draw(k, f, prev) {
   const hipN = at(hip, 0, 0), hipF = at(hip, 2, -1);
   const PJ = joint(P(hip), 180 - p.lean[0], 3), CJ = joint(P(midC), 180 - p.lean[1], 3);   // the pelvis's frame and the ribs': s up the spine, t toward the belly
   // the crozier: planted (its butt given) or carried (its grip given); the far hand always has it
-  const cz = czOf(p), hF = p.hFs ? add(shF, p.hFs) : cz.grip, dead = name === 'death';
+  const cz = czOf(p), hF = p.hFs ? add(shF, p.hFs) : p.staff.g ? cz.grip : add(cz.b, dir(cz.a), 25), dead = name === 'death';
   // the far wing
   part('fwing', (L) => wing(st, L, wrF, p.wF, { far: true }));
   // the tail
@@ -624,9 +624,9 @@ export function draw(k, f, prev) {
   part('farm', (L) => { arm(st, L, shF, hF, 1, { far: 2 }); stampHand(st, L, p.handF, hF, 2); }, { sep: ST[0] });
   // the trunk: the pelvis, then the ribs: a gaunt keeled chest, the shoulder blade's hump
   part('trunk', (L) => {
-    const m0 = sculpt(L, PJ.pts([[-5, -5], [-1, -8], [5, -8.6], [11, -8], [12, 0], [11, 7.5], [4, 8.5], [-3, 6]]), ST, { bevel: 2.4, base: 0.44, contrast: 0.26, fn: (x, y, v) => { const [s, t] = PJ.st(x, y); return v + facet(s, t, 2) + (t > 2 ? -0.1 : 0); } });
+    const m0 = sculpt(L, PJ.pts([[-5, -5], [-1, -8], [5, -8.6], [11, -8], [12, 0], [11, 7.5], [4, 8.5], [-3, 6]]), ST, { bevel: 2.4, base: 0.34, contrast: 0.24, fn: (x, y, v) => { const [s, t] = PJ.st(x, y); return v + facet(s, t, 2) + (t > 2 ? -0.1 : 0); } });
     moss(L, m0, PJ, [[2, -6, 0]]);
-    const m = sculpt(L, CJ.pts([[-4, -1], [-3, -8], [4, -10.6], [12, -10.4], [18, -6], [20, -1], [19, 5], [15, 10], [8, 11.4], [1, 8.6], [-3, 4]]), ST, { bevel: 2.8, base: 0.48, contrast: 0.3, dome: 0.08, fn: (x, y, v) => { const [s, t] = CJ.st(x, y); return v + facet(s, t, 4) + (t > 5 ? 0.07 : t < -6 ? 0.06 : 0); } });
+    const m = sculpt(L, CJ.pts([[-4, -1], [-3, -8], [4, -10.6], [12, -10.4], [18, -6], [20, -1], [19, 5], [15, 10], [8, 11.4], [1, 8.6], [-3, 4]]), ST, { bevel: 2.8, base: 0.42, contrast: 0.3, dome: 0.08, fn: (x, y, v) => { const [s, t] = CJ.st(x, y); return v + facet(s, t, 4) + (t > 5 ? 0.07 : t < -6 ? 0.06 : 0); } });
     for (const s of [2, 5, 8, 11]) engrave(L, [CJ.at(s + 1.6, 10), CJ.at(s, 6), CJ.at(s + 1, 2)], ST, m, { dark: 2, light: 6 });
     crack(L, CJ.at(7, -8), 180 - p.lean[1] + 70, 8, ST, m, { seed: 3 });
     moss(L, m, CJ, [[3, -9, 2]]);
@@ -639,9 +639,8 @@ export function draw(k, f, prev) {
   const kneeN = leg(st, (fn, o) => part('nleg', fn, o), hipN, p.fN, { foot: p.footN }).knee;
   // the swing's smear, behind the crozier: where its crook went since the last key
   if (q && name === 'crook' && (j === 6 || j === 7)) part('smear', (L) => smear(L, swept(q, p, f.adv, STAFF + 9, 4, 10).map(P), 11, SMEAR, { side: -1 }));
-  if (q && name === 'plummet' && (j === 6 || j === 7)) part('smear', (L) => smear(L, swept(q, p, f.adv, -1, 0, 6).map(P), 8, SMEAR, { side: 1 }));
   if (q && name === 'asperges' && (j === 6 || j === 7)) part('smear', (L) => smear(L, swept(q, p, f.adv, STAFF + 10, 5, 8).map(P), 7, WSMEAR, { side: -1 }));
-  if (cz.front) part('staff', (L) => crozier(st, L, cz.b, cz.a));
+  if (cz.front && !cz.over) part('staff', (L) => crozier(st, L, cz.b, cz.a));
   // the near arm: its hand on the knee, on the crozier under the far hand, or where the pose has it
   const hN = p.two ? add(cz.b, dir(cz.a), p.two) : p.hNs ? add(shN, p.hNs) : p.hN ? [p.hN[0], p.hN[1] - p.lift] : at(kneeN, 2, -5);
   part('narm', (L) => { arm(st, L, shN, hN, 1); stampHand(st, L, p.two ? 'grip' : p.handN, hN, 0); }, { sep: ST[1] });
@@ -654,6 +653,7 @@ export function draw(k, f, prev) {
   // the head: the jaw under it, then the mitred skull
   const H = HEADS[p.head], JW = JAWS[p.head][p.jaw], hq = P(hd), hx = R(hq[0]) - H.pivot[0], hy = R(hq[1]) - H.pivot[1];
   part('head', (L) => { L.blit(made('jaw' + p.head + p.jaw, JW.px, ST), hx + H.hinge[0] - JW.hinge[0], hy + H.hinge[1] - JW.hinge[1]); L.blit(made('head' + p.head + (p.bare ? 'bare' : ''), p.bare ? bareOf(H) : H.px, ST, p.eye), hx, hy); }, { sep: ST[0] });
+  if (cz.over) { if (j === 6 || j === 7) part('smear', (L) => smear(L, [at(cz.b, -10, -60), at(cz.b, -6, -42), at(cz.b, -2, -24), at(cz.b, 0, -8), at(cz.b, 0, 0)].map(P), 17, SMEAR, { side: 1 })); part('staff', (L) => crozier(st, L, cz.b, cz.a)); }
   if (p.wrap) part('nwing', (L) => wing(st, L, wrN, p.wN), { sep: ST[0] });
   const lap = [hx + H.lap[0] - st.frame.ox, hy + H.lap[1] - st.frame.oy], mouth = [hx + JW.spout[0] - st.frame.ox, hy + JW.spout[1] - st.frame.oy];
   st.aim(mouth);
@@ -676,8 +676,8 @@ export function draw(k, f, prev) {
   if (name === 'asperges') st.aim(cz.crook);
   // ---- the blows
   if (name === 'crook' && j >= 6 && j <= 8) st.hit(add(cz.b, dir(cz.a), STAFF * 0.5), add(cz.crook, dir(cz.a - 90), 3), 7);
-  if (name === 'plummet') { if (j === 6 || j === 7) st.hit(at(hip, 10, 6), at(cz.b, 0, 2), 9); else if (j === 8) { st.hit([4, -7], at(cz.b, 3, -7), 8); st.aim(at(cz.b, 2, -2)); } else st.aim(at(cz.b, 0, -2)); }
-  if (name === 'plummet' && j === 8) part('chips', (L) => { const [bx, by] = P(cz.b); for (const [dx, dy, kk] of [[-7, -5, 1], [6, -8, 0], [11, -3, 1], [-12, -2, 0], [2, -12, 1]]) chip(L, bx + dx, by + dy, kk); L.hline(R(bx) - 9, R(bx) + 10, R(by) - 1, ST[2]); L.hline(R(bx) - 5, R(bx) + 6, R(by) - 2, ST[6]); });
+  if (name === 'plummet') { if (j === 6 || j === 7) st.hit(at(cz.b, -3, -36), at(cz.b, 0, 1), 9); else if (j === 8) { st.hit(at(cz.b, -14, -7), at(cz.b, 14, -7), 8); st.aim(at(cz.b, 0, -2)); } else st.aim(at(cz.b, 0, -2)); }
+  if (name === 'plummet' && j === 8) part('chips', (L) => { const [bx, by] = P(cz.b); for (const [dx, dy, kk] of [[-8, -4, 1], [8, -5, 0], [14, -3, 1], [-15, -3, 0], [20, -6, 1], [-21, -5, 1], [4, -9, 0], [-4, -8, 1], [26, -3, 0], [-27, -2, 0]]) { chip(L, bx + dx, by + dy, kk); chip(L, bx + dx + 1, by + dy - 1, 1); L.px(R(bx + dx) + 2, R(by + dy) + 1, ST[3]); } L.hline(R(bx) - 16, R(bx) + 16, R(by) - 1, ST[2]); L.hline(R(bx) - 9, R(bx) + 9, R(by) - 2, ST[6]); });
   // ---- cold stone, its cracks, and what is left of it
   if (p.stone > 0) { const img = st.frame.img, y0 = st.frame.oy - 100 * p.stone; img.recolor((c, x, y) => (y >= y0 + ((hash(x >> 2, 7, 3) * 5) | 0) && !HOT.has(c) ? toStone(c) : c)); }
   if (p.crk > 0) { const img = st.frame.img; for (const [o, an, n, sd] of [[add(mid, [2, -4]), 200, 16, 5], [add(mid, [0, 0]), 120, 14, 9], [add(hip, [4, -2]), 30, 12, 13], [add(chest, [-2, 0]), 250, 13, 21], [add(hd, [2, -6]), 160, 9, 31]]) crack(img, P(o), an, R(n * p.crk), ST, img, { glow: EMB, seed: sd }); }
@@ -693,14 +693,14 @@ export function draw(k, f, prev) {
   if (name === 'plummet' && (j === 3 || j === 4)) st.aim(cz.b);
   if (name === 'spout' && (j === 3 || j === 4)) st.aim(at(mouth, -4, 3));
   // ---- its end: the stone gives way from the feet up; the mitre comes down on the heap and the crozier stands in it
-  if (dead && p.K > 0) { st.frame.img = crumble(st.frame.img, p.K, st.frame.oy - 1, { seed: 91 * 4, cell: 8, spread: 30 }); }
+  if (dead && p.K > 0) { st.frame.img = crumble(st.frame.img, p.K, st.frame.oy - 1, { seed: 91 * 4, cell: 7, spread: 78 }); }
   if (dead && j >= 4) {
     part('staff', (L) => { const img = new Img(L.w, L.h), fake = { P }; crozier(fake, img, cz.b, cz.a); img.recolor((c) => toStone(c)); L.blit(img, 0, 0); });
     const mp = p.mitre; if (mp) part('mitre', (L) => { const g = grid(mitreOf(HEADS.level), palOf(ST)); g.recolor((c) => toStone(c)); L.blit(g, R(P(mp)[0]) - 12, R(P(mp)[1]) - 15); });
   }
   const top0 = R(hd[1]) - 11, base = p.lift ? -p.lift + 2 : 0;
   return st.done({ body: dead && j >= 6 ? [-18, -12, 36, 12] : [hip[0] - 8, top0, 30, max(8, base - top0)], keep: (c) => HOT.has(c),
-    anch: { lapN: lap, lapF: at(lap, 2, 0), stoleN: add(add(midC, u2, 12.5), n2, 13.5), stoleF: add(add(midC, u2, 13.5), n2, 11.5), copeN: add(add(mid, u2, 8), n2, -12), copeF: add(add(mid, u2, 10), n2, -13) } });
+    anch: { lapN: lap, lapF: at(lap, 2, 0), stoleN: add(add(midC, u2, 12), n2, 9), stoleF: add(add(midC, u2, 12), n2, 9), copeN: add(add(mid, u2, 8), n2, -12), copeF: add(add(mid, u2, 10), n2, -13) } });
 }
 // where a wing's finger tips are
 function wingTip(root, w) { const el = add(root, dir(w.hum), HUM), wr = add(el, dir(w.rad), RAD); return w.fan.map((an, i) => add(wr, dir(an), FING[i])); }

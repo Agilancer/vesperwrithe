@@ -57,6 +57,8 @@ export async function page(k){
  // ... which may bear the names of the old ones (shot0..2, bird0..2) to take their place: the last of a name stands
  const last=new Map(atlas.items.map((it,i)=>[it.name,i]));
  atlas.items=atlas.items.filter((it,i)=>last.get(it.name)===i);
+ // every piece on the master palette, the missiles and props too (the lit outline's tint is not of it)
+ for(const it of atlas.items)for(let n=0;n<it.img.d.length;n++)if(it.img.d[n]&&!colors.has(it.img.d[n]))it.img.d[n]=palette.INK;
  return {name:k.atlas,atlas,meta:{kinds}};
 }
 export async function bakePack({filter=''}={}){

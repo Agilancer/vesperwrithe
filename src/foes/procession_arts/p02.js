@@ -12,9 +12,6 @@ const FUR = ['#222346', '#35345a', '#4e4a6e', '#786279', '#9a898f'];    // the p
 const TIP = ['#4e4a6e', '#786279', '#9a898f', '#c5b6a7', '#cae0e5'];    // the silver of the tail's end
 const RAW = ['#4e1e2e', '#8a2a36', '#cc8c7a', '#ecbca0', '#f0dfbc'];    // strips of its own skin: raw under, pale outside
 const free = (e) => e.action === 'idle' || e.action === 'march';
-// what hangs from it goes with its form: the strips of the other form are let go (src/foecloth.js hangs them again
-// when their form's clips come back)
-function dress(e, S) { const C = e.cloth; if (C && S) for (let i = 0; i < S.length; i++) if ((S[i].form === 2) !== !!e.changed) { C[i].n = null; C[i].last = null; } }
 
 // the pelt in the air: out, a turn at him, and home to the hand
 function fling(e, F, x, y, d, X) {
@@ -66,13 +63,13 @@ export default {
   // in the pelt (form 1): its tail, a hind leg and the two forepaws knotted at the throat. Out of it (form 2): torn
   // strips of its own skin, at the nape, the elbow and the small of the back
   cloth: [
-    { at: 'tail', form: 1, w: [5, 6, 6, 6, 5, 4, 3, 2], seg: 3, ramp: FUR, alt: TIP, hem: 6, g: 0.2, behind: -5 },
-    { at: 'hind', form: 1, w: [3, 3, 2, 2, 3], seg: 3, ramp: FUR, g: 0.2, behind: -2, bob: { r: 2, ramp: FUR } },
-    { at: 'pawA', form: 1, w: [2, 2, 2, 3], seg: 3, ramp: FUR, layer: 'front', bob: { r: 2, ramp: FUR } },
-    { at: 'pawB', form: 1, w: [2, 2, 3], seg: 3, ramp: FUR, layer: 'front' },
-    { at: 'sinA', form: 2, w: [3, 3, 2, 2, 2, 1], seg: 3, ramp: RAW, g: 0.13, fork: true },
-    { at: 'sinB', form: 2, w: [2, 2, 2, 2, 1], seg: 3, ramp: RAW, g: 0.13, layer: 'front' },
-    { at: 'sinC', form: 2, w: [3, 3, 3, 2, 2, 2, 1], seg: 3, ramp: RAW, g: 0.15, behind: -5, fork: true },
+    { at: 'tail', when: (e) => !e.changed, w: [5, 6, 6, 6, 5, 4, 3, 2], seg: 3, ramp: FUR, alt: TIP, hem: 6, g: 0.2, behind: -5 },
+    { at: 'hind', when: (e) => !e.changed, w: [3, 3, 2, 2, 3], seg: 3, ramp: FUR, g: 0.2, behind: -2, bob: { r: 2, ramp: FUR } },
+    { at: 'pawA', when: (e) => !e.changed, w: [2, 2, 2, 3], seg: 3, ramp: FUR, layer: 'front', bob: { r: 2, ramp: FUR } },
+    { at: 'pawB', when: (e) => !e.changed, w: [2, 2, 3], seg: 3, ramp: FUR, layer: 'front' },
+    { at: 'sinA', when: (e) => !!e.changed, w: [3, 3, 2, 2, 2, 1], seg: 3, ramp: RAW, g: 0.13, fork: true },
+    { at: 'sinB', when: (e) => !!e.changed, w: [2, 2, 2, 2, 1], seg: 3, ramp: RAW, g: 0.13, layer: 'front' },
+    { at: 'sinC', when: (e) => !!e.changed, w: [3, 3, 3, 2, 2, 2, 1], seg: 3, ramp: RAW, g: 0.15, behind: -5, fork: true },
   ],
   init(e) { e.slipAt = e.t + 90; },
   die(e) { e.husk = null; e.marks2 = null; },
@@ -85,9 +82,9 @@ export default {
   },
   cast(e, F, k, key, aim, x, y, X) {
     const p = F.p;
-    if (aim === 'pelt') { X.change(e, F, true); dress(e, k.cloth); e.returnAt = e.t + 420; e.peltIn = 0; fling(e, F, x, y, Math.sign(p.x - e.x) || e.face, X); return true; }
+    if (aim === 'pelt') { X.change(e, F, true); e.returnAt = e.t + 420; e.peltIn = 0; fling(e, F, x, y, Math.sign(p.x - e.x) || e.face, X); return true; }
     if (aim === 'slough') {
-      X.change(e, F, true); dress(e, k.cloth); e.returnAt = e.t + 420; e.peltIn = 0;
+      X.change(e, F, true); e.returnAt = e.t + 420; e.peltIn = 0;
       const fy = F.floorAt(x, e.y - 20, e.y + 20);
       e.husk = { x, y: fy == null ? e.y : fy, wake: e.t + 34, face: e.face, hunt: true }; F.spawnFx('dust', x, e.y - 1);
       return true;
@@ -103,7 +100,7 @@ export default {
   },
   landed(e, F) { if (e.action === 'flay') { F.p.vx = -e.face * 3.6; e.pinned = 10; } },   // hooked: it drags him in
   tick(e, F, k, X) {
-    dress(e, k.cloth);
+   
     // the skin on the ground wakes
     const h = e.husk;
     if (h && !h.out && e.t >= h.wake) { h.out = true; crawl(e, F, h, X); }
@@ -119,7 +116,7 @@ export default {
       if (!m.n && m.list.every((b) => b.done)) e.marks2 = null;
     }
     // the pelt is home: it puts it on
-    if (e.changed && e.peltIn && e.t >= e.peltIn && (free(e) || F.done(e))) { e.peltIn = 0; e.returnAt = 0; e.husk = null; X.change(e, F, false); dress(e, k.cloth); X.act(e, F, 'don'); return true; }
+    if (e.changed && e.peltIn && e.t >= e.peltIn && (free(e) || F.done(e))) { e.peltIn = 0; e.returnAt = 0; e.husk = null; X.change(e, F, false); X.act(e, F, 'don'); return true; }
     if (e.changed && free(e) && e.cd > 15) e.cd = 15;   // out of the pelt it does not wait
   },
   // the empty skin where it fell, until it wakes (its eye lights first)

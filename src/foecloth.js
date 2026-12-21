@@ -16,6 +16,7 @@
 //             face; leave it out for a thing that may swing anywhere (a censer chain)
 //     bob     a weight at the tip: { r, ramp }: a round bob of that radius is drawn there (a bell, a seal, a censer)
 //     lift    px a tick it is carried up (a plume's barbs, smoke-light): set against g
+//     when    (e) => false while the strip is not worn (a second form's own strips; a cloak that has been thrown)
 // A foe that turns carries its cloth round; one that dies lets it go, and it falls and lies where it lands.
 import { G } from './state.js';
 import { ART, animAt } from './assets.js';
@@ -58,7 +59,8 @@ export function wearCloth(e, st, F) {
   const floor = st.fly ? null : (e.ground || e.dying ? e.y - 1 : e.y + 14);
   if (e.flash === 6 && !e.clKick) { e.clKick = 1; const d = Math.sign(e.x - G.player.x) || 1; for (const c of C) if (c.n) for (let i = 1; i < c.n.length; i++) { c.n[i].px -= d * 1.6 * (i / c.n.length); c.n[i].py += 0.8 * (i / c.n.length); } } else if (!e.flash) e.clKick = 0;
   for (let i = 0; i < specs.length; i++) {
-    const s = specs[i], c = C[i], a = anchor(e, s) || c.last; if (!a) continue; c.last = a;
+    const s = specs[i], c = C[i]; if (s.when && !s.when(e)) { c.n = null; c.last = null; continue; }
+    const a = anchor(e, s) || c.last; if (!a) continue; c.last = a;
     const ax = e.x + e.face * a[0], ay = e.y + a[1], pinned = !e.dying || (e.at < (s.hold ?? 10));
     if (!c.n || (pinned && Math.abs(c.n[0].x - ax) + Math.abs(c.n[0].y - ay) > 48)) { settle(c, s, ax, ay, e.face); for (let k = 0; k < 40; k++) chain(c, s, e, ax, ay, [-e.face * 0.5, 0], k, true, floor); }
     chain(c, s, e, ax, ay, [-mvx * 1.3 * (s.windK ?? 1), -mvy * 0.5], G.tick, pinned, floor);
