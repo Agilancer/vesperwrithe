@@ -218,15 +218,19 @@ function draw(k,f,prev,name){
    const CU=FG.copper,CD=[CU[0],CU[0],CU[1],CU[2],CU[3]],BN=PHOBOS.bone.slice(1),TR=[CU[3],CU[4],CU[5],F[4]];
    const core=P(0,-24),hot=f.tip||load>.6;
    const limb=(l,a,b,w0,w1,R)=>paint(l,J(a,angOf(a,b)),lathe([[-1.5,w0*.8],[0,w0],[Math.hypot(b[0]-a[0],b[1]-a[1]),w1],[Math.hypot(b[0]-a[0],b[1]-a[1])+1.5,w1*.5]]),R,null,.5);
-   part(l=>{
-     for(const s of [-1,1])for(let j=2;j>=0;j--){
-       const to=feet(s*(14+j*10),s===1,j*2+(s===1?0:4)),hip=add(core,[s*(6+j*3),2]),knee=add(core,[s*(13+j*7),-7+4*j+(to[1]+lift)*-.7]);
-       const R=j===1?CD:CU,tipq=add(to,[-2*s,-1]);
-       limb(l,hip,knee,3.6,3,R===CU?CD:[INK,CU[0],CU[0],CU[1],CU[2]]);
-       paint(l,J(knee,angOf(knee,tipq)),[[-1,-2.6],[4,-2.6],[Math.hypot(tipq[0]-knee[0],tipq[1]-knee[1])+1,0],[4,2.4],[-1,2.4]],R===CU?CD:[INK,CU[0],CU[0],CU[1],CU[2]],null,.5);
-       paint(l,J(knee),[[-3,-2],[0,-3.5],[3,-2],[2,2],[-2,2]],CD,null,.55);
-     }
-   });
+   // walking legs: a femur up and out to a knee standing over the shell's rim, then an angled drop splayed out to a
+   // bone point; four on the far side a step darker, laid first, four on the near side over the shell's skirt
+   const crabLeg=(l,s,j,far)=>{
+     const to=feet(s*(17+j*12)+(far?-3*s:0),s===1,j*3+(s===1?0:4)+(far?2:0)),hip=add(core,[s*(5+j*5),far?-1:3]);
+     const knee=add(core,[s*(16+j*9)+(far?-2*s:0),-15+j*3-(far?2:0)+(to[1]+lift)*-.5]),tipq=add(to,[0,-1]),R=far?[INK,CU[0],CU[1],CU[2],CU[3]]:CD;
+     limb(l,hip,knee,3.4,2.8,R);
+     paint(l,J(knee,angOf(knee,tipq)),[[-1.5,-2.4],[3,-2.6],[Math.hypot(tipq[0]-knee[0],tipq[1]-knee[1])-3,-1.4],[Math.hypot(tipq[0]-knee[0],tipq[1]-knee[1])-3,1.4],[3,2.2],[-1.5,2.2]],R,null,.5);
+     const kj=J(knee,angOf(knee,tipq)),ln=Math.hypot(tipq[0]-knee[0],tipq[1]-knee[1]);
+     paint(l,kj,[[ln-4,-1.5],[ln+.5,0],[ln-4,1.5]],far?[BN[0],BN[0],BN[1],BN[2]]:BN,null,.55);
+     paint(l,J(knee),[[-2.5,-1.8],[0,-3],[2.5,-1.8],[2,1.8],[-2,1.8]],R,null,.6);
+   };
+   part(l=>{for(const s of [-1,1])for(let j=1;j>=0;j--)crabLeg(l,s,j,true)});
+
    const claw=(side)=>{
      const origin=add(core,[11,0]),far=side<0;
      const extension=fire*(far&&!alt?-9:far?27:34);
@@ -252,14 +256,14 @@ function draw(k,f,prev,name){
    part(l=>arm(l,C1));
    part(l=>{
      // the shell: a broad copper dome, a darker skirt under it, a toothed brow; the eyes up on stalks
-     paint(l,J(core),[[-27,3],[-23,-7],[-13,-13],[1,-15],[15,-12],[25,-5],[29,2],[25,8],[-21,9]],CU,null,.5);
-     paint(l,J(core),[[-25,4],[27,3],[23,9],[-20,10]],CD,null,.45);
-     for(const x of [14,19,24])paint(l,J(add(core,[x,-9+((x-14)*.6)])),[[-2,0],[0,-3],[2,0]],CD,null,.6);
-     for(const d of [0,3]){const b=add(core,[20+d,-11]),t=add(b,[1+d*.3,-7+sin(a+d)]);
+     paint(l,J(core),[[-28,2],[-25,-5],[-15,-10],[1,-12],[16,-10],[26,-5],[30,1],[26,6],[-23,7]],CU,null,.5);
+     paint(l,J(core),[[-26,3],[28,2],[24,7],[-21,8]],CD,null,.45);
+     for(const x of [21,25,29])paint(l,J(add(core,[x,-5+(x-21)*.75])),[[-2,1],[1,-3],[2.5,1.5]],CU,null,.62);
+     for(const d of [0,3]){const b=add(core,[19+d,-9]),t=add(b,[1+d*.3,-7+sin(a+d)]);
        limb(l,b,t,1.6,1.3,d?CD:CU);const e=T(t);l.rect(round(e[0])-1,round(e[1])-2,3,3,INK);
        if(dead<=.7){l.rect(round(e[0])-1,round(e[1])-2,2,2,F[3]);l.px(round(e[0]),round(e[1])-2,hot?F[5]:F[4])}}
      // the reliquary: an ivory casket framed in gilt, a lancet window lit from within, a gilt roof and finial
-     const r=J(add(core,[-5,-13]));
+     const r=J(add(core,[-5,-10]));
      paint(l,r,[[-10,0],[-10,-11],[10,-11],[10,0]],BN,null,.55);
      paint(l,r,[[-11,1],[11,1],[11,-1.5],[-11,-1.5]],GD,null,.6);
      for(const x of [-10.5,9])paint(l,r,[[x,0],[x,-11],[x+1.8,-11],[x+1.8,0]],GD,null,.6);
@@ -271,6 +275,7 @@ function draw(k,f,prev,name){
      l.poly(r.pts([[-2.5,-2.5],[-2.5,-6.8],[0,-9],[2.5,-6.8],[2.5,-2.5]]),hot?F[4]:F[3]);
      l.poly(r.pts([[-1,-3.5],[-1,-6.8],[1,-6.8],[1,-3.5]]),hot?F[5]:F[4]);
    });
+   part(l=>{for(const s of [-1,1])for(let j=1;j>=0;j--)crabLeg(l,s,j,false)});
    part(l=>arm(l,C2));
    for(const c of [C1,C2])if(!c.far||alt){
      bite(c.end,c.p,10);
