@@ -1,4 +1,5 @@
 // No roll-table changes. Each creature has one authored encounter.
+import {ARTS} from './procession_arts.js';
 const cast = [
   // number, name, room, soles, half width, height, repertoire
   [1,"Coffin Stag","woods_5",1704,304,23,62,"antler bier clutch"],
@@ -46,11 +47,13 @@ const steel = new Set([3,4,5,9,12,15,16,17,18,19,20,23,26,30,36,37,38,39,40]);
 const greens = new Set([1,7,13,14,21,24,31,34]);
 export const procession=cast.map(([n,name,room,x,y,w,h,actions])=>{
   const id='procession_'+String(n).padStart(2,'0'),elite=(n-1)%20>=16,metal=steel.has(n);
-  const drill=actions.split(' '),hp=elite?112+(n%4)*13:Math.round(10+h/7+w/3);
-  return {n,id,atlas:'foe_'+id,name,room,x,y,w,h,drill,elite,hp,spawn:'place',areas:[],
+  // a repainted kind (src/foes/procession_arts.js) adds its own moves to the drill, and what it wears and burns
+  const art=ARTS[n],drill=[...actions.split(' '),...(art?.drill||[])],hp=elite?112+(n%4)*13:Math.round(10+h/7+w/3);
+  return {n,id,atlas:'foe_'+id,name,room,x,y,w,h,drill,elite,hp,spawn:'place',areas:[],cloth:art?.cloth,flame:art?.flame,
     xp:elite?85:Math.round(hp*.6),gold:elite?[25,50]:[3,8],armour:true,touch:0,
     atk:elite?10:6+(n%3),def:metal?2:0,weak:metal?['crush']:['fire'],bloodless:metal,
-    bits:metal?['#262c44','#8394b4','#c3d1e4','#d69d2e']:greens.has(n)?['#143543','#2a7076','#90d4be','#f7d564']:['#2a1630','#742746','#c995ff','#d3daee']};
+    bits:metal?['#262c44','#8394b4','#c3d1e4','#d69d2e']:greens.has(n)?['#143543','#2a7076','#90d4be','#f7d564']:['#2a1630','#742746','#c995ff','#d3daee'],
+    ...(art?.stats||{})};
 });
 const places=new Map(procession.filter(k=>!k.elite).map(k=>[k.room,k]));
 export function placeProcession(r){

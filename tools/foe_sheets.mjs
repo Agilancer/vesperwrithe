@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Img, C } from './art/px.mjs';
 import { readPng } from './art/arealib/png.mjs';
 import { label } from './art/foes/_garrison.mjs';
@@ -24,12 +25,12 @@ import { label } from './art/foes/_garrison.mjs';
 const [out, base, ...kinds] = process.argv.slice(2);
 if (!out || !base || !kinds.length) throw new Error('node tools/foe_sheets.mjs <out dir> <base revision> <kind> [kind ...]');
 fs.mkdirSync(out, { recursive: true });
-const HERE = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), A = (f) => path.join(HERE, 'assets', f);
+const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), A = (f) => path.join(HERE, 'assets', f);
 const show = (f) => execFileSync('git', ['show', `${base}:assets/${f}`], { cwd: HERE, maxBuffer: 64 << 20 });
 const NOW = JSON.parse(fs.readFileSync(A('art.json'), 'utf8')).atlases, OLD = JSON.parse(show('art.json')).atlases;
 const imgs = new Map();
 if (process.env.LIVE) {
-  const m = await import(path.resolve(process.env.LIVE)), { polish } = await import('./art/foes/_polish.mjs'), r = await m.bake();
+  const m = await import(pathToFileURL(path.resolve(process.env.LIVE)).href), { polish } = await import('./art/foes/_polish.mjs'), r = await m.bake();
   polish(r.atlas, r.meta); const b = r.atlas.build(), name = 'foe_' + path.basename(process.env.LIVE, '.mjs'), src = 'live/' + name;
   NOW[name] = { ...r.meta, src, frames: b.frames }; imgs.set('now:' + src, b.img);
 }
@@ -58,7 +59,7 @@ const heroAt = NOW.hero, heroSheet = readPng(A(heroAt.src)), heroF = (k) => { co
 const HERO = heroF('idle_0');
 // A kind's resting frame: its idle, else (a spider on its thread has none) its hang, else its first clip.
 const rest = (clips) => (clips.idle || clips.hang || Object.values(clips)[0]).fr[0];
-const { FAMILIES } = await import(path.join(HERE, 'src/foes/index.js'));
+const { FAMILIES } = await import(pathToFileURL(path.join(HERE, 'src/foes/index.js')).href);
 const statOf = (kind) => { for (const F of Object.values(FAMILIES)) if (F.kinds[kind]) return F.kinds[kind]; return { w: 10, h: 54 }; };
 
 const put = (img, s, x, y, flip = false) => img.blit(s.img, flip ? x - (s.img.w - s.ox) : x - s.ox, y - s.oy, { flip });
