@@ -70,6 +70,7 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
   r.plat(33, 38, 17);                           // the cloth merchant's balcony over them
   r.solid(70, 21, 71, 22);                      // the tun before the guildhall's arcade
   r.plat(67, 78, 17);                           // the gallery of the old guildhall
+  r.ent('chest', 74, 17, { item: 'gold', glint: true });   // the guild's strongbox, left out on the gallery under the bell shield: the climb off the tun pays
   for (const [who, x] of [['garrick', 13], ['stevie', 29], ['lily', 46], ['wren', 62], ['zafir', 81], ['jamie', 97], ['fortunato', 111]]) r.ent('folk', x, F, { who });
   r.ent('sign', 4, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.' });
   r.ent('warp', 21, F);                         // the town's way ring, between Garrick's stall and Stevie's: awake from his first morning (newSave, src/state.js)

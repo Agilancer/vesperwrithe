@@ -122,10 +122,15 @@ function paintMarket(room) {
   coursed(b, 0, 0, 34, 18 * TILE + 2, S, { bh: 8, bw: 16, base: 3, seed: 2, gy: y0, arris: 1 }); for (let j = 0; j < 8; j++) rect(b, 0, 18 * TILE - 6 + j, 40, 1, W[j === 0 ? 4 : j === 7 ? 0 : 2]); rect(b, 34, 0, 2, 18 * TILE - 6, S[5]);
   // ---- the houses, west to east
   house(P, 40, 148, { g: 'sdl', up: ['LD.'], roof: 'eave', dorm: [[60, 1]], chim: [[18, 30, 1]], shut: TEAL, pipe: 143, cat: 1, moss: 1 });
-  house(P, 240, 164, { g: 'lSd', up: ['DPx'], roof: 'gable', attic: 1, hue: F.cream, chim: [[128, 44, 0]], shut: RED, shop: 1 });
+  house(P, 240, 164, { g: 'l..', up: ['DPx'], roof: 'gable', attic: 1, hue: F.cream, chim: [[128, 44, 0]], shut: RED, shop: 1 });   // a blind wall behind the way ring: no door or shop window stands behind its stones
   house(P, 424, 204, { g: 'w.dw', up: ['D.CL'], roof: 'eave', dorm: [[30, 0], [140, 1]], chim: [[170, 34, 1]], shut: W, pipe: 2 });
   house(P, 694, 142, { g: 'c.d', up: ['LD', 'BC'], roof: 'gable', attic: 0, chim: [[10, 40, 1]], shut: TEAL, sh: 76 });
   house(P, 944, 118, { g: '.w', up: ['lS'], roof: 'gable', attic: 1, hue: F.cream, shut: RED, chim: [[86, 40, 0]] });
+  // the way ring's wall: a blind arch between its two stones, its recess a step under the wall and empty
+  { const cx = 21 * TILE + 8, aw = 58, ah = 72, k = 0.7, yb = y0 - 12;
+    coursed(b, cx - aw / 2, yb - ah, aw, ah, S, { bh: 8, bw: 17, base: 1, seed: 77, gy: y0, mask: (xx, yy) => archD(xx, yy, cx, yb, aw, ah, k) <= 0 });
+    archReveal(b, cx, yb, aw, ah, k, S, { ow: 2, orders: 1, base: 2 });
+    archRing(b, cx, yb, aw, ah, k, S, { t: 5, base: 3, len: 9, key: 4, quoin: 3, jh: 8 }); }
   guildhall(P, 1068, 192);
   house(P, 1276, 140, { g: '.wd', up: ['SL.'], roof: 'eave', dorm: [[52, 0]], chim: [[8, 30, 0]], hue: F.cream, shut: TEAL, pipe: 135 });
   house(P, 1484, 172, { g: 'd.S.', up: ['xCDL'], roof: 'gable', attic: 0, shut: W, chim: [[20, 46, 1]], shop: 2 });
@@ -161,7 +166,7 @@ function paintMarket(room) {
   glow(P, 21 * TILE + 8, y0 - 34, [[32, 1]], 0.8, P.lm, { cold: 1 });   // the ring's own cold light
   well(P, 856); barrel(b, 936, y0); bucket(b, 924, y0);
   tree(P, 1447, { h: 200 }); bench(b, 1462, y0, { w: 48 });
-  barrel(b, 1636, y0); barrel(b, 1658, y0, { h: 24, w: 18 }); crate(b, 1622, y0 - 28, 20, 16, 4);
+  barrel(b, 1636, y0); barrel(b, 1658, y0, { h: 24, w: 18 }); crate(b, 1600, y0 - 18, 20, 16, 4);   // (stood on the crate under it)
   pump(b, 1872, y0);
   // nothing shorter than a man stands nearer than him: what is on the cobbles is against the walls, behind him
   sack(b, 1180, y0, F.cream); sack(b, 1196, y0, F.ochre, { h: 15 }); crate(b, 1598, y0, 24, 18, 3);
@@ -350,7 +355,7 @@ function paintInn(room) {
   wagon(P, 458);
   // ---- the houses behind the plaza, an alley between them
   alley(P, 596, 640, { h: 80 }); alley(P, 770, 800, { h: 88, gate: false });
-  house(P, 636, 136, { g: 'w.d', up: ['LDx'], roof: 'gable', attic: 1, hue: F.cream, shut: A.crimson, chim: [[104, 42, 1]] });
+  house(P, 636, 136, { g: '...', up: ['LDx'], roof: 'gable', attic: 1, hue: F.cream, shut: A.crimson, chim: [[104, 42, 1]] });   // its ground storey is a blind wall behind the rest stone and the cross (its door is in the alley)
   washing(P, 600, 640, y0 - 170);
   // ---- the town wall: a stair turret, the curtain with its walk and merlons, then the gatehouse
   const wt = y0 - 196;
@@ -371,6 +376,7 @@ function paintInn(room) {
     for (const k of [18, 23]) { rect(b, bx + k, wt - 52, 1, 47, W[3]); rect(b, bx + k - 1, wt - 58, 3, 6, A.silver[3]); b.px(bx + k, wt - 60, A.silver[4]); } }
   if (!CLOTH.bare) for (let j = 0; j < 58; j++) for (let k = 0; k < 18; k++) { const notch = j > 49 ? (j - 49) * 1.1 : 0; if (notch && Math.abs(k - 8.5) < notch) continue; b.px(900 + k, wt + 24 + j, k === 1 || k === 16 ? E.gold[3] : idx(A.crimson, 2 + [0, 0, 1, 1, 0, 0, -1, 0, 1, 0, 0, 1, 1, 0, -1, 0, 1, 1][k] * 0.6 - (j < 3 ? 1 : 0))); } rect(b, 898, wt + 22, 22, 2, E.gold[4]); if (!CLOTH.bare) bellDevice(b, 909, wt + 38, E.gold, 3);   // (its cloth waves in the game: tools/art/cloth.mjs)
   // ---- the gatehouse (solid over the passage): big stones, quoins up its town corner, strings, loops, a lit guardroom
+  P.planes.push([gx, 0, P.W, y0]);   // it stands forward of the curtain: the lamp by its corner lights the wall, never a half disc on its pier
   dressed(t, gx, 0, P.W - gx, pt, S, { bh: 14, bw: 30, base: 3, seed: 32, gy: pt, shade: (xx, yy) => (yy > pt - 10 ? -1 : 0) });
   for (let yy = 0; yy < pt; yy++) { const j = Math.floor((pt - yy) / 14), ly = (pt - yy) % 14, qw = j % 2 ? 12 : 20; for (let k = 0; k < qw; k++) t.px(gx + k, yy, S[k === 0 ? 6 : ly === 0 || k === qw - 1 ? 2 : ly === 13 ? 6 : j % 2 ? 4 : 5]); }
   for (const sy of [58, 150]) for (let k = gx - 3; k < P.W; k++) for (let j = 0; j < 5; j++) t.px(k, sy + j, S[j === 0 ? 7 : j === 1 ? 5 : j === 4 ? 1 : 4]);
@@ -386,6 +392,7 @@ function paintInn(room) {
   door(P, gx + 128, { kind: 'arch', w: 32, h: 70, grille: 2 });
   for (const lx of [gx + 72, gx + 212]) { rect(b, lx, pt + 34, 3, 24, S[0]); rect(b, lx - 3, pt + 44, 9, 3, S[0]); rect(b, lx + 3, pt + 34, 1, 24, S[4]); }
   P.lm.region(gx + 12, pt, P.W - 1, y0 - 1, () => -1);
+  P.planes.push([gx + 102, pt, gx + 118, y0]);   // the pier the lantern hangs by stands forward of the passage's wall: the pool lies on the wall behind it
   wallLantern(P, gx + 94, pt + 44);
   // the vault's soffit: a moulded edge, the murder holes; and the portcullis, raised in its slot, its points over his head
   for (let k = gx + 12; k < P.W; k++) { t.px(k, pt - 1, S[0]); t.px(k, pt - 2, S[1]); t.px(k, pt - 3, k % 8 < 4 ? S[4] : S[2]); const m = (k - gx - 60) % 56; if (k > gx + 60 && k < P.W - 50 && m < 8) for (let j = 1; j <= 5; j++) t.px(k, pt - j, m === 7 ? S[4] : S[0]); }
@@ -404,8 +411,8 @@ function paintInn(room) {
   dressed(f, P.W - 6, pt, 6, y0 - pt, S, { bh: 14, bw: 20, base: 5, seed: 2, gy: y0 }); for (let yy = pt; yy < y0; yy++) f.px(P.W - 6, yy, S[7]);
   // ---- the plaza of the two stones: a curved bench wall behind them, the bell between, lamps, a sentry's things
   lowWall(b, 644, 700, y0, 26, { base: 3 }); lowWall(b, 790, 860, y0, 26, { base: 3 });
-  bellMonument(P, 744);
-  for (const x of [14, 620, 880, 1040]) lamp(P, x);
+  bellMonument(P, 752);
+  for (const x of [14, 880, 1040]) lamp(P, x);   // none by the rest stone: it carries its own light, and he stands west of it for the rite
   glow(P, 41 * TILE + 8, y0 - 26, [[28, 1]], 0.7);   // the rest stone's own light
   // Jory's corner by the gate: his ladder against the wall, the oil can, a sentry box
   ladder(b, 1000, y0, 1018, y0 - 96); bucket(b, 1030, y0);
@@ -769,7 +776,11 @@ function paintGate(room) {
   wheel(b, 318, y0 - 9, 13, { spokes: 6 });
   // ---- the wood's edge: firs closing over the road, mist lying between their feet
   for (const [fx, fh, sd] of [[556, 190, 3], [520, 150, 5], [600, 230, 7], [636, 200, 9], [576, 140, 11]]) fir(b, fx, y0 + 2, fh, LF, { seed: sd, base: 1, fat: 0.3 });
-  for (const [mx, my, ml, mh] of [[452, 16, 170, 7], [520, 30, 120, 5], [410, 6, 110, 5]]) for (let k = 0; k < ml; k++) for (let j = 0; j < mh; j++) { const X = mx + k, Y = y0 - my + j, e = Math.min(k, ml - 1 - k), edge = j === 0 || j === mh - 1; if (e < (edge ? 14 : 6) + j * 2 && (X + Y) % 2) continue; if (edge && (X + Y) % 2 === 0) continue; b.px(X, Y, E.mist[j < 2 ? 1 : 0]); }
+  // (low banks lying on the ground, each row a run of its own length with stepped ends: never a ruled bar across the trunks)
+  { const bank = (x, y, rows) => rows.forEach(([a, e, c], j) => rect(b, x + a, y + j, e - a, 1, E.mist[c]));
+    bank(498, y0 - 11, [[34, 58, 1], [22, 84, 1], [8, 104, 0], [0, 126, 0], [4, 138, 0], [16, 142, 0], [30, 120, 0], [52, 96, 0]]);
+    bank(566, y0 - 24, [[20, 44, 1], [8, 62, 1], [0, 74, 0], [10, 70, 0], [28, 52, 0]]);
+    bank(486, y0 - 4, [[10, 40, 1], [0, 58, 0], [6, 70, 0], [20, 64, 0]]); }
   P.lm.region(420, 0, P.W - 1, y0 - 1, (xx) => (xx > 520 ? -1 : 0));
   // nearer than him: the last fir's trunk and a bough at the picture's edge, brambles, grass by the road
   fir(f, 648, y0 + 8, 300, LF, { seed: 13, base: 0, fat: 0.26 }); for (let j = 0; j < 150; j++) rect(f, 630, y0 + 6 - j, 10, 1, BK[j % 9 === 8 ? 0 : 1]);
