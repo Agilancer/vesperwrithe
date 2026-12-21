@@ -10,7 +10,8 @@ import { text, textW, title, titleW, wrap, read, readW, sentence, titled } from 
 import { number, motes } from './fx.js';
 import { pressed, held, label, lastDevice, touchUI, touchActive, taps, TOUCH_KEYS, TOUCH_ALPHA, TOUCH_SIZE, touchCfg, setTouchCfg, saveTouch, isDefaultTouch, clearInput } from './input.js';
 import { atkPower, heroAs, scarfLook } from './player.js';
-import { coatLookOf, bootLookOf, lookWords } from './coat.js';
+import { coatLookOf, bootLookOf, lookWords as harnessWords } from './coat.js';
+import { scarfWords } from './scarf.js';
 import { shownId, OUTFIT } from './coatfx.js';
 import { SLOTS, ITEM, SPELLS, FAMILIARS, kindOf, ALL_IDS } from './gear.js';
 import { TYPES, TYPE_IDS, typeOf, AFFLICT, TECHS } from './arms.js';
@@ -413,6 +414,7 @@ const repeat = (m, d) => pressed[d] || (held[d] && m.hold > 14 && (m.hold > 60 |
 // ---- the Outfit page: for his scarf, his coat and his boots, a piece he owns may be SHOWN in place of the one he
 // wears: its look alone, none of its gifts. The choices for a place: what he wears (null), as he set out ('own'), then
 // every piece of that kind he owns.
+const lookWords = (slot, id) => (slot === 'scarf' ? scarfWords(id, ITEM(id)) : harnessWords(slot, id));   // what a look does, in a few words (a scarf's: src/scarf.js)
 const PLACES = [...OUTFIT, 'fx'], OUT_NAME = { scarf: 'SCARF', armour: 'COAT', boots: 'BOOTS', fx: 'EFFECTS' };
 const tierOf = (slot, id) => (slot === 'armour' ? coatLookOf(id) : slot === 'boots' ? bootLookOf(id) : null)?.tier ?? ITEM(id).tier ?? -1;
 // in the order the road gives them: the plain first, the living last
