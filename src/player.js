@@ -114,7 +114,7 @@ export function hurtPlayer(dmg, fromX, o = {}) {
   if (s.hp > 0 && o.plant) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = p.vy = 0; p.onGround = true; p.inv = 90; p.hurtT = 14; kick(p, -away, -1); }   // put back on his feet: a stagger and a long moment no one can touch him
   else if (s.hp > 0 && p.onGround && !o.heavy && d < s.hpMax * LAUNCH) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = away * 1.5 * (1 - gift('firm') / 100); p.inv = 55; p.hurtT = 11; kick(p, -away * 1.5, -1); } // a light hit: he gives ground but keeps his feet
   else { p.state = 'hurt'; setAnim(p, 'hurt'); p.at = 0; p.vx = away * 2.3; p.vy = -3.1; p.onGround = false; p.inv = 80; p.hurtT = 26; kick(p, -away * 2, -2); }
-  if (s.hp <= 0) { scatter(hbox(p),away); p.dead = 1; p.state = 'dead'; p.inv = 9999; setAnim(p, 'deathAir'); sfx('die'); }
+  if (s.hp <= 0) { scatter(hbox(p),away); p.dead = 1; s.deaths = (s.deaths || 0) + 1; p.state = 'dead'; p.inv = 9999; setAnim(p, 'deathAir'); sfx('die'); }
 }
 
 // ---- arms (src/arms.js). Each weapon's pictures are in the lazy pack of its kind (tools/art/packs/arms.mjs): loaded

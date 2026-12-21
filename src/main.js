@@ -30,6 +30,7 @@ import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
 import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 import { makePostFx } from './postfx.js';
 import { updateOrb, drawOrb, drawOrbUnder, spawnOrb } from './soulorb.js';
+import { watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js';
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
@@ -113,7 +114,7 @@ function score() {
   const f = fighting(); if (wasFighting && !f && G.boss && (G.boss.dead || G.boss.state === 'death')) victory = G.tick || 1; wasFighting = f;
   if (f || (p && p.dead)) victory = 0;
   else if (victory) { const left = musicLeft('victory'); if ((left !== null && left < XF_AT) || musicDone() || G.tick - victory > 60 * 22) { victory = 0; musicRelease('victory'); } }   // (22 s: it never came)
-  const next = p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? 'miniboss' : G.shop ? 'shop' : roomTrack(r);
+  const next = G.ending && G.ending.st !== 'close' ? 'credits' : p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? 'miniboss' : G.shop ? 'shop' : roomTrack(r);
   music(next, pick === 'victory' && next !== 'gameover' ? { xfade: XF } : undefined); pick = next;
 }
 function goRoom(id, x, y, face) {
@@ -158,6 +159,7 @@ function walkThrough() {
 function update() {
   poll(); G.tick++; score();
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
+  if (G.ending) { updateEnding(); return; }   // the end of the journey (src/ending.js): the world waits under it
   if (touchUI.edit) { updateTouchEdit(); return; }   // the touch controls being moved (the book's Controls page): the world waits
   if (G.menu) { updateMenu(); return; }
   if (G.warpSel) { updateWarp(); return; }
@@ -178,6 +180,7 @@ function update() {
     if(x!==p.x){p.x=x;p.vx=0}
   }
   crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
@@ -304,14 +307,14 @@ function render() {
   post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   touchUI.live = false;              // a finger presses the touch controls only while they are drawn (drawTouch)
-  if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
+  if (G.ending) drawEnding(ctx); else if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
 
 let last = 0, acc = 0, running = false, started = false;
 // Leaving the page (another tab, the home screen, a call, the lock button): write the save at once, let go of every
 // held input and open the book, so nothing is lost and he is not standing among the dead when the player comes back.
-function away() { if (!started || !G.save) return; clearInput(); if (!G.menu && !G.shop && !G.got && !G.cut && !touchUI.edit && G.player && !G.player.dead && running) openMenu(); storeSave(); }
+function away() { if (!started || !G.save) return; clearInput(); if (!G.ending && !G.menu && !G.shop && !G.got && !G.cut && !touchUI.edit && G.player && !G.player.dead && running) openMenu(); storeSave(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else { last = performance.now(); acc = 0; } });
 addEventListener('pagehide', away);
 // on a phone nothing but the game should answer a finger: no page scroll or pull-to-refresh, no pinch, no long-press menu
@@ -340,6 +343,7 @@ function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it
     const id = Q.get(slot);
     if (id && Object.hasOwn(WEAPONS, id)) { grant(id, true); equip(slot, id); }
   }
+  if (Q.has('ending')) beginEnding();   // the end on its own, for trying it
   beginPlay();
 }
 function beginPlay() {
