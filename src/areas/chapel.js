@@ -29,7 +29,7 @@ const ROOM = {
   // The Narthex: the chapel's porch, under the Jesse window. The chancel wall stands a man and a half high across it:
   // the Raven Step clears it. Beyond, the first penitent, alone.
   chapel_15(r, K) {
-    r.plateHand = { '0,0': [S(9), S(31)], '1,0': [BELL(65)] };   // the standards flank the Jesse window; the bell hangs from the vault, clear of the pews and the lamp
+    r.plateHand = { '0,0': [S(9), S(31)], '1,0': [S(64, 2, 1)] };   // the standards flank the Jesse window; no bell over the pews (the bells are the tower's)
     C(K); K.air(1, 2, 78, 22).solid(38, 17, 41, 22).solid(1, 2, 6, 7).solid(72, 2, 78, 7);
     K.wall('tooled_ashlar', 0, 0, 79, 24).band('nave_elevation', 1, 37, 23, { dim: 0.42 }).band('chantry_bays', 42, 78, 23, { dim: 0.45 });
     K.prop('bgobj/jesse_window', 20, 21, { dim: 0.1 }).prop('extras/col_cluster', 8, 23).prop('extras/col_cluster', 32, 23).prop('ewer_stand', 12, 23).prop('prayer_board', 28, 18)
@@ -51,8 +51,8 @@ const ROOM = {
   },
   // The South Aisle: pews either side of a raised chancel step, the grates down to the crypt stair and the chantry.
   chapel_17(r, K) {
-    r.plateHand = { '0,0': [S(22, 2, 1)], '1,0': [BELL(65, 2, 1)] };   // the standard clear of the lantern, the aisle's bell up under the vault, between two saints' lights
-    C(K); K.air(1, 2, 78, 22).up(30, 22, 2, 22).solid(32, 21, 50, 22).down(51, 21, 2, 22).solid(36, 2, 46, 7); trap(r, 17); trap(r, 57);
+    r.plateHand = { '0,0': [S(22, 2, 1)], '1,0': [S(57)] };   // the standards clear of the lanterns; no bell in the aisle
+    C(K); K.air(1, 2, 78, 22).up(30, 22, 2, 22).solid(32, 21, 50, 22).down(51, 21, 2, 22); trap(r, 17); trap(r, 57);
     K.wall('tooled_ashlar', 0, 0, 79, 24).band('saints_clerestory', 1, 78, 23, { dim: 0.42 });
     K.prop('nave_pew', 6, 23).prop('nave_pew', 11, 23).prop('nave_pew', 66, 23).prop('nave_pew', 71, 23).prop('communion_rail', 34, 21).prop('communion_rail', 48, 21, { flip: true }).prop('large/sedilia_canopies', 41, 21, { dim: 0.1 })
       .prop('processional_cross', 28, 23).prop('extras/col_fluted', 26, 23).prop('extras/col_fluted', 54, 23).prop('spilled_hymnals', 64, 23).prop('extras/hymn_page', 14, 23).hang('glass_lantern', 12, 2).hang('glass_lantern', 74, 2);
@@ -66,7 +66,7 @@ const ROOM = {
     r.stairKeep = [[30, 31, 34, 37]];   // the stair up keeps off the handbell frame
     C(K, 'tumbling_block_marble', 'bell_loft_joists'); K.air(1, 2, 38, 47);
     K.up(13, 47, 12).solid(25, 36, 38, 37).down(16, 23, 13).solid(1, 23, 15, 24).solid(27, 23, 38, 24).plat(17, 22, 23, 'iron_lily_gangway'); vice(K, 17, 22); trap(r, 17);   // the upper flight starts four tiles along the loft floor from the head of the lower one
-    K.wall('tooled_ashlar', 0, 0, 39, 49).band('bell_loft', 1, 38, 23, { dim: 0.42 }).band('hatchment_wall', 1, 38, 48, { dim: 0.45 });
+    K.wall('tooled_ashlar', 0, 0, 39, 49).band('bell_loft', 1, 38, 23, { dim: 0.42 }).band('pew_ends', 1, 38, 48, { dim: 0.34 });   // (the hatchments are the North Porch's wall alone)
     K.prop('handbell_frame', 32, 36).prop('bell_pull', 36, 30).prop('rope_cleat', 30, 31).prop('prayer_board', 6, 18).prop('pitch_torch', 3, 43).prop('pitch_torch', 36, 43).prop('pitch_torch', 3, 18)
       .prop('parish_chest', 34, 48).prop('sacristan_ladder', 8, 48).hang('bell_ropes', 32, 2);
     K.candles(48, 6, 30); K.candles(23, 32);
@@ -143,7 +143,7 @@ const ROOM = {
   // down from both to the rood loft across the middle, and from its ends to the floor before the high altar. The first
   // time he stands in it the dead come to their mass.
   chapel_1e(r, K) {
-    r.plateHand = { '2,1': [BELL(92, 25), BELL(112, 25, 1)] };   // the east bells hang from the gallery's soffit, either side of the pulpit
+    r.plateHand = { '2,1': [] };   // no bells over the pulpit: the bells are the tower's
     C(K, 'tumbling_block_marble', 'lierne_star_vault'); K.air(1, 2, 118, 47);
     K.solid(1, 23, 30, 24).solid(90, 23, 118, 24); vice(K, 17, 23); vice(K, 97, 23);   // (the saints' lights stop at a shaft short of each vice's flights)
     K.down(31, 23, 13).up(77, 35, 13).solid(40, 36, 80, 37).up(28, 47, 12).down(81, 36, 12);
@@ -179,7 +179,7 @@ const ROOM = {
     r.plateHand = { '0,0': [] };   // the hatchments are this wall's heraldry
     C(K); K.air(1, 2, 38, 22).solid(1, 2, 7, 8).solid(32, 2, 38, 8); trap(r, 17);
     K.wall('tooled_ashlar', 0, 0, 39, 24).band('hatchment_wall', 1, 38, 23, { dim: 0.42 });
-    K.prop('stone_sedile', 8, 23).prop('extras/col_spiral', 13, 23).prop('extras/col_spiral', 27, 23).prop('lily_wreath', 30, 18).hang('hung_cross', 30, 2);
+    K.prop('stone_sedile', 8, 23).prop('extras/col_spiral', 13, 23).prop('extras/col_spiral', 27, 23).hang('hung_cross', 30, 2);
     K.candles(23, 5, 35);
     K.foe('flagellant', 12, 23).foe('chorister', 28, 15);
   },
@@ -212,7 +212,7 @@ const ROOM = {
   chapel_1k(r, K) {
     r.plateHand = { '0,0': [], '0,1': [] };   // no bells before her tomb
     C(K, 'effigy_slabs', 'leaking_vault', 'salt_bloom_stone'); K.air(1, 28, 38, 47).air(10, 18, 30, 27).plat(4, 8, 44, 'tomb_chest_weepers').plat(4, 8, 40, 'tomb_chest_weepers').solid(1, 36, 3, 47);
-    K.wall('salt_bloom_stone', 0, 0, 39, 49).band('tomb_recesses', 1, 38, 48, { dim: 0.45 }).band('vault_springing', 10, 30, 27, { dim: 0.5 });   // the raised vault over her tomb has its own springing
+    K.wall('salt_bloom_stone', 0, 0, 39, 49).band('tomb_recesses', 1, 38, 48, { dim: 0.45 });
     K.prop('large/abbess_tomb', 20, 48).prop('bgobj/canopied_tomb', 20, 48, { dim: 0.25 }).prop('mourner_statue', 32, 48).prop('grave_cross', 12, 48).prop('tenebrae_hearse', 28, 48).prop('extras/web_a', 12, 20).prop('extras/salt_bloom', 34, 40).hang('hung_cross', 20, 18).hang('sanctuary_lamp', 14, 18).hang('sanctuary_lamp', 26, 18);
     K.candles(48, 8, 14, 26, 31, 36);
     K.ent('chest', 2, 36, { item: 'arms', id: r.id });
@@ -225,7 +225,7 @@ const ROOM = {
     r.plateHand = { '0,1': [S(7.5, 27)], '0,2': [S(9, 52.5)] };   // a standard on the clear wall of each storey, none behind a bell frame
     C(K, 'tumbling_block_marble', 'bell_loft_joists'); K.air(1, 2, 38, 72);
     K.up(10, 72, 12).solid(22, 61, 38, 62).down(12, 48, 13).solid(1, 48, 11, 49).up(9, 47, 12).solid(21, 36, 38, 37).down(11, 23, 13).solid(1, 23, 10, 24).solid(26, 23, 38, 24).plat(17, 21, 23, 'bell_beam_hung'); trap(r, 17);   // each flight starts three tiles along the floor from the head of the one under it, so no two run through each other
-    K.wall('tooled_ashlar', 0, 0, 39, 74).wall('bell_louvres', 14, 4, 26, 16, 0.6).band('bell_loft', 1, 38, 48, { dim: 0.45 }).band('vault_springing', 1, 38, 73, { dim: 0.45 }).band('bell_loft', 24, 38, 36, { dim: 0.48, dx: 200 });
+    K.wall('tooled_ashlar', 0, 0, 39, 74).wall('bell_louvres', 14, 4, 26, 16, 0.6).band('bell_loft', 26, 38, 23, { dim: 0.48, dx: 90 }).band('bell_loft', 1, 38, 48, { dim: 0.45 }).band('vault_springing', 1, 38, 73, { dim: 0.45 }).band('bell_loft', 24, 38, 36, { dim: 0.48, dx: 200 });
     K.prop('large/bell_frame', 31, 61, { dim: 0.1 }).prop('bgobj/great_bell', 31, 36, { dim: 0.18 }).prop('bell_cast', 6, 73).prop('bell_hoist', 34, 73).prop('bell_pull', 5, 43).prop('pitch_torch', 3, 68).prop('pitch_torch', 36, 56).prop('pitch_torch', 3, 30).prop('pitch_torch', 36, 18)
       .hang('bell_ropes', 8, 2).hang('raven_cage', 32, 2);
     K.candles(73, 10); K.candles(61, 36); K.candles(48, 5); K.candles(23, 34);
@@ -237,7 +237,7 @@ const ROOM = {
     r.plateHand = { '0,0': [], '0,1': [] };   // the doom wall and the angel stand alone
     C(K, 'tumbling_block_marble', 'fan_vault_cones'); K.air(1, 2, 38, 47);
     K.solid(1, 23, 11, 24).solid(25, 23, 38, 24).plat(16, 20, 23, 'iron_lily_gangway').down(12, 23, 13).solid(22, 36, 38, 37).up(10, 47, 12);   // the lower flight comes up three tiles short of the upper one's foot
-    K.wall('lily_limestone', 0, 0, 39, 49).band('doom_wall', 1, 38, 23, { dim: 0.45 }).band('hatchment_wall', 1, 38, 48, { dim: 0.48 });
+    K.wall('lily_limestone', 0, 0, 39, 49).band('doom_wall', 1, 38, 23, { dim: 0.45 }).band('choir_stalls', 1, 38, 48, { dim: 0.48 });
     K.prop('bgobj/weeping_angel', 6, 23, { dim: 0.12 }).prop('lily_urn', 35, 23).prop('veiled_cross', 28, 18).prop('mourner_statue', 4, 48).prop('funeral_bier', 30, 48).prop('pitch_torch', 3, 43).prop('extras/petals_drift', 32, 23);
     K.candles(23, 28, 36); K.candles(48, 8, 34);
     K.ent('save', 31, 23, { id: r.id });
@@ -245,7 +245,7 @@ const ROOM = {
   // The Clerestory Turret: a newel stair in the open between the triforium's floor and the lady chapel's, over the
   // nave's east vice. A winding sheet hangs in its vault.
   chapel_1n(r, K) {
-    r.plateHand = { '0,1': [BELL(13, 25, 1)] };   // one great bell under the floor of the walk
+    r.plateHand = { '0,1': [S(13, 26, 1)] };
     C(K, 'tumbling_block_marble', 'angel_roof_panels'); K.air(1, 2, 38, 47);
     K.solid(1, 23, 24, 24); trap(r, 17);
     K.wall('stair_bell_tower', 27, 25, 32, 47, 0.68, 1).wall('lily_limestone', 26, 25, 26, 47, 0.4, 1).wall('lily_limestone', 33, 25, 33, 47, 0.4, 1).wall('lily_limestone', 29, 25, 30, 47, 0.5, 1);
@@ -258,8 +258,8 @@ const ROOM = {
   // The Triforium: the gallery walk over the lady chapel, the far wayring at its west end. Choristers, and a portrait
   // that watches.
   chapel_1o(r, K) {
-    r.plateHand = { '0,0': [], '1,0': [S(60, 2, 1)] };   // no bell before the portrait that watches
-    C(K, 'tumbling_block_marble', 'fan_vault_cones'); K.air(1, 2, 78, 22).solid(34, 2, 44, 8).up(24, 22, 2, 22).solid(26, 21, 40, 22).down(41, 21, 2, 22); trap(r, 57);
+    r.plateHand = { '0,0': [] };   // no bell before the portrait that watches; the east half keeps its piers, which break the run of lancets
+    C(K, 'tumbling_block_marble', 'fan_vault_cones'); K.air(1, 2, 78, 22).up(24, 22, 2, 22).solid(26, 21, 40, 22).down(41, 21, 2, 22); trap(r, 57);
     K.wall('tooled_ashlar', 0, 0, 79, 24).band('raven_clerestory', 1, 78, 23, { dim: 0.42 });
     K.prop('stone_sedile', 33, 21).prop('extras/col_banded', 22, 23).prop('extras/col_banded', 46, 23).prop('hatchment', 12, 18).prop('achievements', 68, 17).prop('broken_saint', 70, 23).prop('glass_shards', 50, 23).hang('pennant_swag', 12, 2).hang('pennant_swag', 68, 2);
     K.candles(23, 6, 48, 74); K.candles(21, 28);
@@ -281,10 +281,10 @@ const DRESS = {
 export function buildChapel(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
-  // the plan's own rooms: their bells hang from the vault (not from a chain that starts in the wall), the relic's
-  // reredos stands alone, and the Abbess's west bell hangs clear of her tribune gallery
-  const HAND = { chapel_1q: { '0,0': [] }, chapel_aw: { '0,0': [BELL(10), BELL(30, 2, 1)] }, chapel_ay: { '0,0': [BELL(10), BELL(30, 2, 1)] }, chapel_b0: { '0,0': [BELL(29, 2, 1)] }, chapel_b1: { '0,0': [BELL(20)] }, chapel_b2: { '0,0': [BELL(20, 2, 1)] },
-    chapel_ac: { '1,0': [BELL(60)] }, chapel_1p: { '0,1': [['window', 19, 48], ['rose', 30, 48]] } };
+  // the plan's own rooms: the hung bells are kept for the tower (the Tower Foot, the Ringers' Stair, the Bell Tower): a
+  // font or a wayring keeps one standard, the bone vaults and the relic's reredos stand alone, and no bell hangs over
+  // the Abbess's west tribune
+  const HAND = { chapel_1q: { '0,0': [] }, chapel_aw: { '0,0': [S(20)] }, chapel_ay: { '0,0': [S(20, 2, 1)] }, chapel_b0: { '0,0': [] }, chapel_b1: { '0,0': [] }, chapel_b2: { '0,0': [] }, chapel_ac: { '1,0': [] }, chapel_1p: { '0,1': [] } };
   if (HAND[r.id]) r.plateHand = HAND[r.id];
   buildRoom(r);
   const clear = (x0, x1) => { for (let y = 2; y < r.h - 2; y++) for (let x = x0; x <= x1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; };
