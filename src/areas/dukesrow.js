@@ -173,7 +173,7 @@ const ROOM = {
     K.wall('dr_bossage', 0, 0, 39, 74, 0.66).wall('dr_vermiculated', 0, 50, 39, 74, 0.6, 1);   // the basement storey in rustication, smooth bossage over it
     for (const [x, y] of [[4, 50], [16, 50], [28, 50], [34, 25], [4, 18], [16, 18]]) K.prop('extras/ex_gilt_string', x, y);   // a string course under each deck
     K.prop('sw_bell_board', 7, 42).prop('sw_cartel_clock', 35, 16).prop('sw_hatchment', 6, 30).prop('sw_lantern_arm', 4, 63).prop('sw_lantern_arm', 36, 44, { flip: true }).prop('sw_lantern_arm', 10, 11)
-      .prop('large/lg_gardener_barrow', 12, 73).prop('sf_tripod_ladder', 8, 73).prop('sx_pot_stack', 15, 73).prop('sf_porter_chair', 18, 73).prop('extras/ex_peel_stucco', 10, 58).prop('extras/ex_peel_stucco', 30, 34).prop('extras/ex_balcony_stain', 6, 21).prop('extras/ex_damp_tide', 26, 73).prop('sx_pot_stack', 4, 48).prop('sf_tabouret', 6, 16);
+      .prop('large/lg_gardener_barrow', 12, 73).prop('sf_tripod_ladder', 8, 73).prop('sx_pot_stack', 15, 73).prop('sf_porter_chair', 18, 73).prop('extras/ex_peel_stucco', 10, 58).prop('extras/ex_peel_stucco', 30, 34).prop('extras/ex_balcony_stain', 6, 21).prop('extras/ex_damp_tide', 26, 73).prop('sx_pot_stack', 7, 48).prop('sf_tabouret', 6, 16);
     K.ent('sign', 6, 73, { text: 'THE SERVANTS\' STAIR. THE FAMILY IS NOT TO BE MET ON IT.' });
     K.foe('blinker', 21, 65)                                                         // alone on the first landing
       .foe('bravo', 11, 48).foe('redsword', 13, 48).foe('watchman', 21, 48)          // the chair hall's deck: two at its door's end, a watchman alone toward the well
@@ -227,7 +227,7 @@ const ROOM = {
     K.down(14, 23, 25);                                                                         // the west flight
     K.down(51, 25, 23).up(51, 24, 23).plat(74, 75, 2, LAND);                                    // the state stair: from the garden door up to the half-landing, and on up to the street door
     K.wall('dr_damask', 0, 0, 79, 24, 0.62).band('par_boiserie_salon', 1, 78, 23, { dim: 0.5 }).wall('dr_boiserie', 0, 25, 79, 49, 0.62);   // the hall panelled to the floor
-    for (const x of [4, 22, 34, 56, 76]) K.prop('extras/ex_boiserie_dado', x, 48);
+    for (const x of [4, 22, 34, 56, 70]) K.prop('extras/ex_boiserie_dado', x, 48);
     K.hang('sc_hall_lantern', 45.5, 27).hang('sc_chandelier', 22, 2).hang('sc_chandelier', 60, 2)
       .prop('large/lg_garden_urn', 45.5, 48).prop('extras/ex_corinth_pilaster', 16, 48).prop('extras/ex_corinth_pilaster', 39.5, 48).prop('extras/ex_corinth_pilaster', 51.5, 48).prop('extras/ex_corinth_pilaster', 63, 48)
       .prop('sw_bust_console', 7, 20).prop('sf_longcase', 9, 48).prop('sf_folding_screen', 4, 48).prop('sf_porter_chair', 30, 48).prop('sw_girandole', 26, 44).prop('sw_girandole', 58, 44)
