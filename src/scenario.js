@@ -103,7 +103,10 @@ function spring(S) {
   G.banner = { text: d.title || TITLES[d.type], sub: d.text || TEXTS[d.type], t: 0 };
   if (K.start) K.start(S, d, roomLv(G.room));
 }
-const hatches = (r) => (r.links || []).filter((l) => l.dir === 'N' || l.dir === 'S').map((l) => { const x0 = l.i * CW + l.hx; return l.dir === 'N' ? { x0, x1: x0 + 5, y0: 0, y1: 1, n: true } : { x0, x1: x0 + 5, y0: r.h - 2, y1: r.h - 1 }; });
+// every way out through the floor or the vault: the hatches, and a room's own holes in its floor (r.holes, [x0, x1]: a
+// breach he falls through into the room below)
+const hatches = (r) => (r.links || []).filter((l) => l.dir === 'N' || l.dir === 'S').map((l) => { const x0 = l.i * CW + l.hx; return l.dir === 'N' ? { x0, x1: x0 + 5, y0: 0, y1: 1, n: true } : { x0, x1: x0 + 5, y0: r.h - 2, y1: r.h - 1 }; })
+  .concat((r.holes || []).map(([x0, x1]) => ({ x0, x1, y0: r.h - 2, y1: r.h - 1 })));
 function setLock(on) {
   const S = G.scen, r = S.room || G.room; G.lock = on;
   if (on) { S.kept = []; S.room = r; for (const h of hatches(r)) for (let y = h.y0; y <= h.y1; y++) for (let x = h.x0; x <= h.x1; x++) { S.kept.push([x, y, r.g[y * r.w + x]]); r.set(x, y, T.SOLID); } }
@@ -559,5 +562,5 @@ export function drawScenario(ctx, cx, cy) {
   };
   const way = S.goal && S.goal.door, GO = [GOLD[1], GOLD[2], GOLD[3], GOLD[4]];
   for (const d of r.doors) { const west = d.x + d.w / 2 < G.rw / 2; bar(west ? d.x + d.w - 3 : d.x - 4, d.y, 7, d.h, true, d === way ? GO : RED); }
-  for (const h of hatches(r)) bar(h.x0 * TILE, h.n ? 26 : h.y0 * TILE + 2, 6 * TILE, 7, false);
+  for (const h of hatches(r)) bar(h.x0 * TILE, h.n ? 26 : h.y0 * TILE + 2, (h.x1 - h.x0 + 1) * TILE, 7, false);
 }

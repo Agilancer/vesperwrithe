@@ -1,15 +1,23 @@
 // Walks every generated room the way the hero can move and reports any doorway or hatch that cannot be reached from
 // the others:  node tools/check_castle.mjs
 // A stand is a tile column with floor under it and four tiles of headroom (he is 54 px tall). From a stand he can walk,
-// step onto a slope, drop off an edge, and jump up to 4 tiles (8 with the Raven Step) and some 6 tiles across.
+// step onto a slope, drop off an edge, and jump up to 4 tiles (8 with the Raven Step) and some 6 tiles across. With the
+// relics he holds when he first comes to the area (SPHERES), he also slides through a gap two rows high (the Slide) and
+// swings from ring to ring (the Briar Grapple: src/player.js, a ring 30 to 190 px over his feet within 120 px across).
 import { ROOMS, T, flightAt } from '../src/rooms.js';
 import { AREAS, NEEDS, SPHERES, CW, CH } from '../src/castle.js';
 
 const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
 const passT = (t) => t !== T.SOLID;
-function check(r, raven) {
+function check(r, raven, held = new Set()) {
   const W = r.w, H = r.h, at = (x, y) => (y >= H ? T.AIR : r.at(x, y));
   const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
+  const low = (x, y) => x >= 0 && x < W && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2));   // a slide's way: two rows over a floor
+  at(0, 0);   // built now, if it was not, so its rings are there
+  const rings = held.has('grapple') ? r.rings || [] : [];
+  // a ring he can take from a jump off a stand, and the rings he can take on from one (hauled to 60 px under it, flung on)
+  const takes = (x, y) => rings.filter((g) => Math.abs(g.x - (x * 16 + 8)) < 120 && g.y < y * 16 - 30 && g.y > y * 16 - 70 - 190);
+  const onward = (g) => rings.filter((h) => h !== g && Math.abs(h.x - g.x) < 120 && h.y < g.y + 30 && h.y > g.y - 130);
   const climbs = (x, y, d) => { const t = at(x, y); return (t === T.UP ? 1 : t === T.DOWN ? -1 : 0) === d && flightAt(r, x, y) === 'bridge'; };   // a bridge flight that climbs the way he walks (src/rooms.js)
   const free = (x0, x1, y0, y1) => { for (let y = Math.max(0, y0); y <= y1; y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!passT(at(x, y))) return false; return true; };
   const drop = (x, y) => { for (let yy = y; yy < H; yy++) if (stand(x, yy)) return yy; return -1; };
@@ -26,6 +34,12 @@ function check(r, raven) {
         else if (passT(at(nx, y - 1)) && passT(at(nx, y - 2)) && passT(at(nx, y - 3))) { const f = drop(nx, y + (at(nx, y) === T.PLAT ? 1 : 0)); if (f >= 0) push(nx, f); }
       }
       if (at(x, y) === T.PLAT) { const f = drop(x, y + 1); if (f >= 0) push(x, f); }   // down through a ledge
+      if (held.has('slide')) for (const d of [-1, 1]) for (let k = 1; k <= 24; k++) { const nx = x + d * k; if (!low(nx, y)) break; if (stand(nx, y)) { if (k > 1) push(nx, y); break; } }   // under a low gap
+      if (rings.length) {   // from ring to ring, and down off the last: flung on at least four tiles, he lands below his hand
+        const gs = new Set(takes(x, y)), q2 = [...gs];
+        while (q2.length) for (const h of onward(q2.pop())) if (!gs.has(h)) { gs.add(h); q2.push(h); }
+        for (const g of gs) for (let ty = Math.ceil((g.y + 16) / 16); ty < H; ty++) for (let tx = 0; tx < W; tx++) { const dx = Math.abs(tx * 16 + 8 - g.x); if (dx >= 64 && dx <= 240 && stand(tx, ty)) push(tx, ty); }
+      }
       for (let ty = y - up; ty <= y + 6; ty++) for (let tx = x - 6; tx <= x + 6; tx++) {
         if ((tx === x && ty === y) || !stand(tx, ty)) continue;
         if (ty < y) { if (free(x, x, ty - 4, y - 1) && free(x, tx, ty - 4, ty - 1)) push(tx, ty); }
@@ -53,7 +67,8 @@ function check(r, raven) {
 let n = 0, fails = 0;
 for (const A of AREAS) for (const r of A.rooms) {
   if (r.kind === 'secret' || (r.kind === 'vest' && !(r.pass && r.gate !== 'slide'))) continue;   // their gates are meant to stop him (a passage's barred gate is a thing, not tiles)
-  n++; const bad = check(r, A.k >= 5 || !!r.pass);
+  const held = new Set(Object.keys(SPHERES.abil).filter((a) => SPHERES.abil[a] <= (SPHERES.area[A.id] ?? -1)));   // what he holds when he first comes in
+  n++; const bad = check(r, A.k >= 5 || !!r.pass, held);
   if (bad.length) { fails++; if (fails <= 25) console.log(r.id, r.kind, r.cw + 'x' + r.ch, (r.cellKind || []).join(','), bad.slice(0, 4).join(' | ')); }
 }
 console.log(n, 'rooms checked,', fails, 'with a way he cannot reach');
