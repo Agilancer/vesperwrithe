@@ -86,16 +86,24 @@ function scabbard(L,h,u,hot){
  });
  if(hot>1){const m=add(h,u,5.5);for(const [x,y] of [[0,-4],[-3,-2],[3,-2]])L.line(Math.round(m[0]),Math.round(m[1]),Math.round(m[0]+x),Math.round(m[1]+y),O[4]);}
 }
-// the vows: strips of linen written over and sealed in wine-red wax, streaming back from the helm's finial
+// the vows: three strips of linen hanging from a seal of wine-red wax at the crown, down the back of the helm, each
+// written over in close lines and cut to a swallow-tail. The linen is a step under the surcoat's so a blade reads
+// across it; its white is kept for the one place each strip turns over.
 function vows(L,at,dim){
- const tone=(v,d)=>{const w=Math.floor(d)%5;if(w===2&&Math.abs(v)<.6)return Li[1];return v>.25?Li[dim?3:4]:v>-.35?Li[3]:Li[2];};
- const lens=[[30,0],[24,1],[19,2],[14,3]];
- for(const [l,i] of lens){
-  const pts=[at(0,0),at(-6-i,-2+i*2),at(-13-i*1.2,i*2.5),at(-l*.7,3+i*3),at(-l,7+i*3)];
-  ribbon(L,pts,[3,3,2.6,2.4,1.6],tone,{flat:true});
+ for(const [i,l] of [[0,26],[1,22],[2,17]]){
+  const pts=[at(0,0),at(-6-i,1+i),at(-11-i*2,5+i*1.5),at(-14-i*2.5,11+i),at(-15-i*3,l)];
+  let tot=0;for(let k=1;k<pts.length;k++)tot+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);
+  const curl=tot*(.5+i*.08);
+  ribbon(L,pts,[2.6,3,3,3,3],(v,d)=>{
+   if(d>tot-2.4&&Math.abs(v)<.5)return null;                       // the swallow-tail
+   if(Math.abs(d-curl)<1.4)return v>0?Li[dim?3:4]:Li[3];           // where it turns over
+   if(v<-.45)return Li[1];
+   if(Math.floor(d)%4===2&&Math.abs(v)<.5&&d>3&&d<tot-3)return Li[1]; // the writing
+   return v>.5?Li[3]:Li[2];
+  },{flat:true});
  }
- const [x,y]=at(-2,1).map(Math.round);
- L.rect(x-2,y-1,4,3,C[2]);L.rect(x-1,y-1,2,1,C[4]);L.rect(x+1,y+1,1,1,C[1]);
+ const [x,y]=at(-1,1).map(Math.round);
+ L.rect(x-2,y-1,5,4,C[2]);L.rect(x-1,y-2,3,6,C[2]);L.rect(x-1,y-1,2,1,C[4]);L.rect(x+1,y+2,1,1,C[1]);L.rect(x-2,y+2,1,1,C[1]);
 }
 export const spinning=angles(12,(L,c,u)=>blade(L,add(c,u,-11),u),52);
 export const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:true,
@@ -123,14 +131,14 @@ export const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:tru
    L.line(...fl(-39,5),...fl(-32,8),N[3]);L.line(...fl(-14,11),...fl(-6,9),N[3]);
    L.line(...fl(-44,1),...fl(-41,4),G[5]);
   }else{
-   // The night-blue cloak, falling straight from the shoulders to the calves in two folds, lined in linen where its
-   // edge turns back, a brass border along the hem.
+   // The night-blue cloak, falling straight from the shoulders to the calves in two folds, a 2 px linen trim down its
+   // back edge, a brass border along the hem.
    const x0=-30-(p.flare||0)*.8,y0=end;
    L.poly([at(-6,0),at(-13,6),at(x0-4,y0+2),at(x0+6,y0-1),at(x0+14,y0+1),at(-2,16),at(4,9)],N[1]);
    L.poly([at(-8,3),at(-12,9),at(x0+1,y0),at(x0+8,y0-2),at(-6,15)],N[2]);
    L.poly([at(-12,6),at(x0-3,y0+1),at(x0,y0),at(-10,12)],N[3]);
-   L.poly([at(-13,6),at(-15,10),at(x0-4,y0+2),at(x0-3,y0+1)],Li[2]);
-   L.line(...at(-13,7),...at(x0-4,y0+1),Li[4]);
+   L.line(...at(-13,6),...at(x0-4,y0+1),Li[2]);L.line(...at(-12,6),...at(x0-3,y0+1),Li[3]);
+   L.line(...at(-14,7),...at(x0-5,y0+2),N[0]);
    L.line(...at(x0-4,y0+2),...at(x0+14,y0+1),G[5]);
    L.line(...at(x0-3,y0+3),...at(x0+13,y0+2),G[3]);
   }
@@ -168,24 +176,25 @@ export const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:tru
  crest(L,{head,p}){
   // The vows: strips of linen written close and sealed in wine-red wax, streaming back from the finial.
   const a=[head.x+9,head.y],s=clamp(p.sway||0,-4,4)+(p.whip||0);
-  vows(L,(x,y)=>shift(a,x,y+s*x/24),0);
+  vows(L,(x,y)=>shift(a,x-s*y/14,y),0);
  },
- // Knocked loose, the helm keeps its vows: streaming over it in the air, crushed under it on the flags.
+ // Knocked loose, the helm keeps its vows: streaming up off it in the air, laid out behind it on the flags.
  looseCrest(L,{at,hh,key}){
   const x=at[0]+9,y=at[1];
-  if(key==='air')vows(L,(a,b)=>shift([x,y],a*.8,b*.6-a*.15),1);
-  else vows(L,(a,b)=>shift([x,y+hh.g.length-3],a*.9,b*.15),1);
+  if(key==='air')vows(L,(a,b)=>shift([x,y],a*.9+b*.25,-b*.5),1);
+  else vows(L,(a,b)=>shift([at[0]+4,y+hh.g.length-2],a*.4-b*.9,-b*.08),1);
  },
  front(L,{T,g,p}){
   const a=T(g.shN);
-  // A vow pinned to the pauldron: a wine-red seal, a strip of linen hanging from it.
-  L.poly([shift(a,-2,2),shift(a,1,2),shift(a,1,14),shift(a,-1,12),shift(a,-3,13)],Li[3]);
-  L.line(...shift(a,1,3),...shift(a,1,13),Li[4]);
-  for(const y of [6,9])L.line(...shift(a,-2,y),...shift(a,0,y),Li[1]);
-  const [x,y]=a.map(Math.round);
-  L.rect(x-2,y-3,5,7,C[2]);L.rect(x-3,y-2,7,5,C[2]);
-  L.rect(x,y-3,2,1,C[4]);L.rect(x+2,y-2,1,2,C[4]);L.rect(x-3,y+1,1,1,C[1]);L.rect(x-2,y+3,2,1,C[1]);
-  L.rect(x-1,y-1,2,2,C[1]);L.rect(x,y-1,1,1,C[3]);
+  // The pauldron's lames, each edged in gilt.
+  for(const [y0,y1] of [[1,4],[5,8]]){L.line(...shift(a,-6,y0),...shift(a,5,y1),G[3]);L.line(...shift(a,-6,y0-1),...shift(a,5,y1-1),G[5]);}
+  // A vow on the breast: a wine-red seal on the surcoat, a short strip of linen hanging from it.
+  if(!p.heap){
+   const b=T(add(add(g.neck,g.u2,-6),g.f2,3)),[x,y]=b.map(Math.round);
+   L.poly([shift(b,-2,1),shift(b,1,1),shift(b,1,13),shift(b,-1,11),shift(b,-3,12)],Li[2]);
+   L.line(...shift(b,1,2),...shift(b,1,12),Li[3]);for(const y of [5,8])L.line(...shift(b,-2,y),...shift(b,0,y),Li[1]);
+   L.rect(x-2,y-2,4,4,C[2]);L.rect(x-1,y-2,2,1,C[4]);L.rect(x+1,y-1,1,1,C[4]);L.rect(x-2,y+1,2,1,C[1]);
+  }
   if(p.shine){
    const t=T(add(g.armN.hand,g.wu,LEN-4));
    for(const [x,y] of [[5,0],[0,5]])L.line(...shift(t,-x,-y),...shift(t,x,y),O[3]);

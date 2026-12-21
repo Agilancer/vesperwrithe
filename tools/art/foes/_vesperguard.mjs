@@ -64,38 +64,36 @@ function pennon(layer, at, p) {
   layer.line(...to(m, .42), ...to(m, .58), G[4]);
 }
 
+// The war lance: a brass vamplate cone over the fist, then the shaft fluted in a spiral of brass and black, tapering
+// all the way to a long four-sided bodkin of steel, a collar of brass at its socket.
 function lance(layer, hand, u, p) {
   const { fill, line, at } = brush(layer, hand, u);
   pennon(layer, at, p);
-  fill(M[1], [-32,0], [-27,-3], [63,-2], [70,0], [63,2], [-27,3]);
-  line(G[4], -27,-1, 67,-1);
+  // the butt, a brass cap, and the shaft behind the fist
+  fill(M[1], [-32,0], [-29,-3], [0,-3], [0,3], [-29,3]);
+  line(M[4], -29,-2, 0,-2);
+  fill(G[3], [-33,0], [-30,-3], [-27,-3], [-27,3], [-30,3]); line(G[6], -32,-1, -28,-2);
+  // the fluted shaft, thick at the vamplate and thinning to the head: lit flank, shadow flank, the spiral over both
+  const hw = (x) => 3.4 - (x - 12) / 56 * 2;
+  fill(M[1], [12,-hw(12)], [68,-hw(68)], [68,hw(68)], [12,hw(12)]);
+  fill(M[3], [12,-hw(12)], [68,-hw(68)], [68,0], [12,0]);
+  line(M[5], 12,-hw(12)+.4, 68,-hw(68)+.4);
+  for (let x = 14; x < 66; x += 6) { fill(G[3], [x,-hw(x)], [x+2,-hw(x+2)], [x+5,hw(x+5)], [x+3,hw(x+3)]); line(G[5], x,-hw(x)+.5, x+2,-hw(x+2)+.5); }
   if (!p.lying) {
-    // the vamplate: a brass cone flaring back over the fist, lit along its upper flank, a dark lip at its mouth
-    fill(G[2], [1,-2], [11,-7], [13,-7], [13,7], [11,7], [1,2]);
-    fill(G[4], [1,-2], [11,-7], [12,-6], [12,0], [1,0]);
-    line(G[6], 3,-3, 10,-6);
-    line(M[1], 13,-7, 13,7);
-    line(G[5], 12,-6, 12,-2);
+    // the vamplate: a broad brass cone flaring back over the fist, lit along its upper flank, its rim dark
+    fill(G[2], [-1,-2], [2,-8], [5,-9], [15,-3], [15,3], [5,9], [2,8], [-1,2]);
+    fill(G[4], [-1,-2], [2,-8], [5,-9], [15,-3], [15,0], [-1,0]);
+    line(G[6], 3,-8, 13,-3);
+    line(M[1], 2,-8, 2,8);
+    line(G[5], 0,-2, 0,2);
   }
-  line(G[2], -26,0, 66,0);
-  line(G[5], -31,0, -26,-2);
-  for (const t of [-24,-11,9,52,58]) {
-    line(G[3], t,-2, t,2);
-    line(G[6], t+1,-2, t+1,0);
-  }
-  // Bell guard and tapered fluted steel. Sockets flare into two hooked wings.
-  for (const side of [-1,1]) {
-    const y = side, lit = y < 0;
-    fill(G[lit ? 5 : 3], [6,y*9], [9,y*9], [18,y*3], [26,0], [7,0]);
-    fill(S[lit ? 5 : 3], [12,y*4], [23,y*3], [49,y], [16,0]);
-    line(G[lit ? 6 : 4], 7,y*8, 16,y*3);
-    fill(G[lit ? 5 : 3], [55,y*7], [63,y*5], [71,0], [61,y]);
-    fill(S[lit ? 5 : 3], [62,0], [69,y*5], [78,y*3], [94,0]);
-    line(S[lit ? 6 : 4], 69,y*5, 93,0);
-  }
-  line(M[2], 61,0, 85,0);
-  line(O[3], 67,0, 78,0);
-  fill(O[4], [64,0], [68,-2], [72,0], [68,2]);
+  // the collar at the socket, then the bodkin: four faces to a needle point, its spine catching the light
+  fill(G[3], [67,-4], [71,-4], [71,4], [67,4]); line(G[6], 68,-3, 70,-3); line(G[2], 68,3, 70,3);
+  fill(S[2], [71,-3], [94,0], [71,3]);
+  fill(S[4], [71,-3], [94,0], [71,0]);
+  line(S[6], 72,-2, 92,0);
+  line(S[1], 72,2, 92,0);
+  line(O[3], 74,0, 84,0);
   if (p.shine) {
     // The tell: a four-rayed star on the point, held through the whole brace.
     const [x, y] = at(90).map(Math.round);
@@ -106,51 +104,60 @@ function lance(layer, hand, u, p) {
   }
 }
 
-// The pavise, forged anew: a tall arched board with a keel down its face, its field teal, its rim brass and studded,
-// a steel boss under the arch with the oath-stone in it, and the order's gate (a portcullis) worked in brass below.
-const PAVISE = [[-17,-25], [-13,-31], [-5,-35], [5,-35], [12,-31], [15,-25], [15,26], [11,31], [1,35], [-12,31], [-17,26]];
+// The pavise: a tall flat-topped board of dark planks bound in iron, a notch cut in its crown for the lance to rest in,
+// a raised ridge down its middle, its foot squared and shod with two short spikes to bite the floor; the order's gate
+// (a portcullis) in teal across the ridge, the oath-stone in a steel boss above it.
+const UP = -5;
 function shieldBrush(layer, { T, g, p }) {
-  const center = p.drop ? T([p.drop[0], -p.drop[1]]) : T(add(g.armF.hand, [6,0], 1));
+  const center = p.drop ? T([p.drop[0], -p.drop[1]]) : T(add(g.armF.hand, [6,UP], 1));
   const down = dir(p.tilt || 0);
   return brush(layer, center, [down[1],-down[0]], down);
 }
 function shield(layer, ctx) {
   const { p } = ctx, { fill, line } = shieldBrush(layer, ctx);
-  fill(M[1], ...PAVISE);
-  // the board's thickness on its inner edge, lit along its crown
-  fill(M[3], [-16,-24], [-12,-29], [-12,28], [-16,25]);
-  fill(M[2], [-16,6], [-12,6], [-12,28], [-16,25]);
-  line(M[5], -15,-25, -12,-29);
-  // the brass rim
-  fill(G[3], [-12,-29], [-5,-33], [5,-33], [11,-29], [14,-24], [14,25], [10,30], [1,33], [-11,29]);
-  fill(G[2], [9,-28], [14,-24], [14,25], [10,30], [6,31]);
-  line(G[6], -11,-29, -5,-32); line(G[5], -5,-32, 5,-32); line(G[4], 5,-32, 11,-28);
-  // the field, bowed: the plane left of the keel in shade, the near plane lit
-  fill(C[1], [-10,-26], [-4,-30], [1,-30], [1,29], [-9,26]);
-  fill(C[3], [2,-30], [6,-30], [11,-26], [11,24], [8,28], [2,30]);
-  fill(C[2], [-8,-24], [-4,-28], [0,-28], [0,27], [-8,25]);
-  fill(C[4], [3,-27], [6,-27], [9,-24], [9,-6], [3,-6]);
-  // the keel: a brass ridge down the middle, lit on its near side
-  line(G[3], 0,-31, 0,31); line(G[5], 1,-31, 1,31); line(G[6], 1,-29, 1,-18);
-  // studs round the rim, two pixels each, lit toward the light
-  for (const [x,y] of [[-10,-24],[-10,-12],[-10,0],[-10,12],[-10,22],[12,-22],[12,-10],[12,2],[12,14],[8,27],[-6,28]]) { fill(G[6], [x,y], [x+1,y], [x+1,y+1], [x,y+1]); line(G[2], x,y+2, x+1,y+2); }
-  // the boss under the arch, the oath-stone set in it
-  fill(M[1], [-4,-19], [0,-23], [5,-19], [5,-12], [0,-8], [-4,-12]);
-  fill(S[3], [-3,-19], [0,-22], [4,-19], [4,-12], [0,-9], [-3,-12]);
-  fill(S[5], [0,-22], [4,-19], [4,-15], [0,-15]);
-  line(S[6], 1,-21, 3,-19);
-  fill(O[2], [-1,-17], [1,-19], [3,-17], [1,-14]);
-  line(O[4], 1,-18, 1,-17);
-  // the gate: two posts and a lintel arched over three bars, a crossbar, the points of the bars at its foot
-  for (const x of [-7, 8]) { fill(G[2], [x,-3], [x+2,-3], [x+2,24], [x,24]); line(G[5], x+1,-3, x+1,24); }
-  fill(G[3], [-8,-5], [-4,-8], [5,-8], [10,-5], [10,-2], [-8,-2]); line(G[6], -6,-7, 4,-7);
-  for (const x of [-3, 1, 5]) { line(G[2], x+1,-2, x+1,20); line(G[4], x,-2, x,20); fill(G[4], [x-1,20], [x+1,20], [x,23]); }
-  for (const y of [5, 13]) { line(G[2], -6,y+1, 8,y+1); line(G[5], -6,y, 8,y); }
-  if (p.glint) {
-    // the tell: the boss and the stone in it flare
-    line(G[6], -7,-15, 9,-15); line(G[6], 1,-26, 1,-5);
-    line(G[5], -3,-20, 5,-11); line(G[5], -3,-11, 5,-20);
-    fill(L[4], [-1,-15], [1,-18], [3,-15], [1,-12]);
+  // the spikes at the foot, then the board
+  for (const x of [-12, 11]) { fill(S[2], [x-2,25], [x+2,25], [x,32]); line(S[5], x,25, x,30); }
+  fill(M[1], [-17,-30], [-13,-36], [6,-36], [7,-33], [9,-31], [12,-30], [16,-30], [16,27], [-17,27]);
+  // the board's thickness on its inner edge
+  fill(M[3], [-16,-29], [-13,-34], [-13,26], [-16,26]);
+  line(M[5], -16,-29, -13,-34);
+  // the planks: the far half in shade, the near half lit, the seams between them
+  fill(M[2], [-12,-34], [-1,-34], [-1,25], [-12,25]);
+  fill(M[4], [4,-34], [6,-34], [7,-31], [9,-29], [14,-28], [14,25], [4,25]);
+  fill(M[5], [9,-28], [14,-28], [14,-10], [10,-10]);
+  for (const x of [-7, 9]) line(x < 0 ? M[1] : M[3], x,-33, x,24);
+  // the ridge down the middle: lit on its near flank, a brass line along its crest
+  fill(M[3], [-1,-34], [1,-34], [1,25], [-1,25]);
+  fill(M[5], [2,-34], [4,-34], [4,25], [2,25]);
+  line(G[4], 1,-34, 1,25);
+  // iron bands across the crown and the foot, riveted
+  for (const [y0, y1] of [[-27,-24], [19,22]]) {
+    fill(S[2], [-13,y0], [14,y0], [14,y1], [-13,y1]); line(S[5], -13,y0, 14,y0);
+    for (const x of [-10,-4,6,12]) { fill(S[6], [x,y0+1], [x+1,y0+1], [x+1,y0+2], [x,y0+2]); }
+  }
+  // the notch's lips, worn bright by the lance
+  line(S[5], 6,-35, 8,-32); line(S[6], 9,-31, 15,-30);
+  // the gate across the ridge: two posts and an arched lintel over four bars, two crossbars, points at its foot
+  for (const x of [-9, 10]) { fill(C[1], [x,-7], [x+2,-7], [x+2,15], [x,15]); line(C[3], x+1,-7, x+1,15); }
+  fill(C[2], [-10,-9], [-5,-12], [6,-12], [12,-9], [12,-6], [-10,-6]); line(C[4], -7,-11, 5,-11);
+  for (const x of [-5, -1, 3, 7]) { line(C[1], x+1,-6, x+1,12); line(C[3], x,-6, x,12); fill(C[3], [x-1,12], [x+1,12], [x,15]); }
+  for (const y of [0, 7]) { line(C[1], -8,y+1, 10,y+1); line(C[4], -8,y, 10,y); }
+  // the boss above the gate, the oath-stone set in it
+  fill(M[1], [-4,-23], [1,-27], [6,-23], [6,-16], [1,-12], [-4,-16]);
+  fill(S[3], [-3,-23], [1,-26], [5,-23], [5,-16], [1,-13], [-3,-16]);
+  fill(S[5], [1,-26], [5,-23], [5,-19], [1,-19]);
+  line(S[6], 2,-25, 4,-23);
+  fill(O[2], [-1,-20], [1,-22], [3,-20], [1,-17]);
+  line(O[4], 1,-21, 1,-20);
+  if (p.glint === 2) {
+    // the bash's tell: a hard flash runs along the iron band at the pavise's foot, the edge he will drive into you
+    line(G[6], -6,20, 14,20); line(G[5], -9,21, 17,21);
+    line(L[4], 12,15, 12,25); line(L[4], 8,20, 16,20); line(G[6], 10,18, 14,22); line(G[6], 10,22, 14,18);
+  } else if (p.glint) {
+    // the guard's tell: the boss and the stone in it flare
+    line(G[6], -7,-19, 9,-19); line(G[6], 1,-30, 1,-9);
+    line(G[5], -3,-24, 5,-15); line(G[5], -3,-15, 5,-24);
+    fill(L[4], [-1,-19], [1,-22], [3,-19], [1,-16]);
   }
 }
 
@@ -188,10 +195,10 @@ const SAB = {
 function pool(layer, { T, g }) {
   const { fill, line } = brush(layer, T([0,0]), [1,0], [0,1]);
   const hx = g.hip[0], top = Math.min(-10, g.hip[1]+1);
-  fill(C[2], [-42,0], [-39,-4], [-27,-7], [hx-8,top], [hx+4,top+2], [10,-3], [14,0]);
-  fill(C[3], [-38,-4], [-27,-7], [hx-8,top], [hx-3,top+1], [-16,-4], [-30,-2]);
-  fill(C[1], [-24,0], [-14,-3], [hx-2,top+3], [4,-2], [8,0]);
-  line(C[4], -26,-7, hx-8,top);
+  fill(M[3], [-42,0], [-39,-4], [-27,-7], [hx-8,top], [hx+4,top+2], [10,-3], [14,0]);
+  fill(M[4], [-38,-4], [-27,-7], [hx-8,top], [hx-3,top+1], [-16,-4], [-30,-2]);
+  fill(M[2], [-24,0], [-14,-3], [hx-2,top+3], [4,-2], [8,0]);
+  line(M[5], -26,-7, hx-8,top);
   line(G[5], -41,-1, -39,-4);
   line(G[5], -39,-4, -28,-7);
   line(G[3], -41,0, -30,-2);
@@ -201,9 +208,14 @@ function pool(layer, { T, g }) {
 function plume(layer, x, y, sw = 0) {
   const at = (a, b) => [x + a, y + b + sw * a / 30];
   const tone = (v) => v > .5 ? C[4] : v > -.05 ? C[3] : v > -.6 ? C[2] : C[1];
-  ribbon(layer, [at(1,1), at(-6,-4), at(-14,-4), at(-21,1), at(-25,9), at(-26,18), at(-24,27)], [4,6.5,7.5,7,6,4.5,2], tone, { flat: true });
-  for (const [i, w] of [[0,2.6],[1,2.2]]) ribbon(layer, [at(-20,4+i*3), at(-28-i*2,13+i*3), at(-29-i*3,22+i*3)], [w,w*.8,1.2], (v) => v > .2 ? C[3] : C[2], { flat: true });
-  layer.line(...at(-3,-3), ...at(-13,-5), C[4]); layer.line(...at(-14,-5), ...at(-20,-1), C[4]);
+  // from a brass holder it swells to its crown, arched back, then breaks into four locks falling to the shoulders,
+  // a gap of the dark between each
+  ribbon(layer, [at(1,1), at(-4,-4), at(-11,-6), at(-17,-3)], [3,5,7,7], tone, { flat: true });
+  const locks = [[-17,-5,-25,2,-27,12,3.6], [-17,-2,-22,7,-23,18,3.4], [-15,1,-17,10,-16,19,3]];
+  locks.forEach(([a0,b0,a1,b1,a2,b2,w], i) => ribbon(layer, [at(a0,b0+i), at(a1,b1+i), at(a2,b2+i)], [w,w*.8,1.6], (v) => v > .25 ? C[i % 2 ? 3 : 4] : i % 2 ? C[1] : C[2], { flat: true }));
+  layer.line(...at(-3,-4), ...at(-11,-6), C[4]);
+  const [hx, hy] = at(1,1).map(Math.round);
+  layer.rect(hx-1, hy-1, 3, 3, G[4]); layer.rect(hx, hy-1, 2, 1, G[6]);
 }
 
 export const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
@@ -216,27 +228,31 @@ export const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
   back(layer, ctx) {
     const { T, g, p } = ctx;
     if (p.drop) return pool(layer, ctx);
-    // a mantle of teal to the calves, in three falls of cloth from the shoulders, a gilt edge down its lead
+    // a mantle of dark steel-blue to the calves, in three falls of cloth from the shoulders, a brass hem
     const { fill, line } = brush(layer, T(g.neck), [1,0], [0,1]);
     const end = -g.neck[1]-12, sw = clamp(p.sway || 0,-5,5) - (p.flare || 0), x = -24 + sw;
-    fill(C[1], [-6,-3], [-14,8], [x-6,end+2], [x+6,end+5], [x+16,end+2], [4,6]);
-    fill(C[2], [-9,4], [x-2,end+1], [x+5,end+4], [-3,14]);
-    fill(C[3], [-4,2], [x+8,end+3], [x+13,end+1], [0,10]);
-    line(C[0], -10,8, x+1,end);
-    line(C[4], -3,4, x+10,end+1);
+    fill(M[2], [-6,-3], [-14,8], [x-6,end+2], [x+6,end+5], [x+16,end+2], [4,6]);
+    fill(M[3], [-9,4], [x-2,end+1], [x+5,end+4], [-3,14]);
+    fill(M[4], [-4,2], [x+8,end+3], [x+13,end+1], [0,10]);
+    line(M[1], -10,8, x+1,end);
+    line(M[5], -3,4, x+10,end+1);
     line(G[4], x-6,end+2, x+6,end+5); line(G[3], x+6,end+5, x+16,end+2);
+    line(G[2], x-5,end+3, x+6,end+6);
   },
   skirt(layer, { T, g, p }) {
     if (p.drop) return;
-    // the tabard to the knee: teal, the order's chequer of teal and black round its hem, a brass edge
+    // the tabard to the knee: dark steel-blue in two folds, tapering to the hem, a teal pale down its middle, a band of
+    // brass at the hem carrying a row of diamonds
     const { fill, line } = brush(layer, T(g.hip), [1,0], [0,1]);
-    const x = Math.round(p.sway || 0);
-    fill(C[2], [-9,-1], [8,0], [x+9,25], [x-9,25]);
-    fill(C[1], [-9,-1], [-6,0], [x-6,25], [x-9,25]);
-    fill(C[3], [3,0], [8,0], [x+9,25], [x+5,25]);
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) { const cx = x - 9 + i * 2, cy = 21 + j * 2; fill((i + j) % 2 ? M[1] : C[i > 5 ? 4 : 3], [cx,cy], [cx+2,cy], [cx+2,cy+2], [cx,cy+2]); }
-    line(G[5], x-9,20, x+9,20); line(G[3], x-9,25, x+9,25);
-    line(G[4], 8,0, x+9,20);
+    const x = Math.round(p.sway || 0), k = Math.round((p.sway || 0) * .5);
+    fill(M[3], [-9,-1], [8,0], [x+7,25], [x-8+k,25]);
+    fill(M[2], [-9,-1], [-5,0], [x-4+k,25], [x-8+k,25]);
+    fill(M[4], [3,0], [8,0], [x+7,25], [x+4,25]);
+    line(M[5], 7,1, x+6,24);
+    fill(C[2], [-2,0], [2,0], [x+2,21], [x-2,21]); line(C[4], 1,1, x+1,20);
+    fill(G[3], [x-8+k,21], [x+7,21], [x+7,25], [x-8+k,25]); line(G[5], x-8+k,21, x+7,21); line(G[2], x-8+k,25, x+7,25);
+    for (const d of [-5, 0, 5]) { fill(M[1], [x+d-1,23], [x+d,22], [x+d+1,23], [x+d,24]); }
+    line(G[4], 8,0, x+7,20);
   },
   crest(layer, { head, p }) { plume(layer, head.x+8, head.y+2, clamp(p.sway || 0,-4,4)); },
   // The helm keeps its wings when it is struck off: they tumble with it and lie where it lies.
@@ -252,12 +268,12 @@ export const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
       const far = p.rush === 1 ? 1 : .5;
       behind(layer, F, t => {
         const { fill } = shieldBrush(t, ctx);
-        for (const [y, len, h] of [[-25,30,3], [-12,22,2], [2,36,3], [15,24,2], [26,30,3]]) {
+        for (const [y, len, h] of [[-28,30,3], [-15,22,2], [-1,36,3], [12,24,2], [24,30,3]]) {
           fill(SM[1], [-17-len*far,y], [-17,y-h], [-17,y+h]);
           fill(SM[2], [-17-len*far*.55,y], [-17,y-h+1], [-17,y+h-1]);
         }
       });
-      if (p.rush === 1) { const { line } = shieldBrush(layer, ctx); line(SM[3], 15,-25, 14,22); line(SM[3], 11,-27, 15,-26); }
+      if (p.rush === 1) { const { line } = shieldBrush(layer, ctx); line(SM[3], 16,-31, 16,26); line(SM[3], 12,-35, 16,-32); }
     }
     if (p.dash) {
       // The charge: hard wedges stream back off his back at the pauldron, the belt and the knee, laid only where the
@@ -323,10 +339,10 @@ function clips() {
     key(5,{ ...raised, lean:7, afT:[18,45], tilt:1, w:118 }));
   const cock = { ...lock, hip:[-5,38], lean:-4, afT:[11,44], w:135, wBack:1, tilt:-10 };
   const bash = clip(
-    key(7,{ ...lock, w:125 }), key(14,{ ...cock, eye:1, glint:1 }),
+    key(7,{ ...lock, w:125 }), key(14,{ ...cock, eye:1, glint:2 }),
     key(3,{ ...cock, hip:[-3,39], lean:12, afT:[24,42], tilt:0 }),
-    key(5,{ hip:[5,38], lean:24, afT:[37,40], anT:[-3,42], w:135, wBack:1, flare:9, rush:1, eye:1 },{ hit:[20,-67,37,54] }),
-    key(5,{ lean:19, afT:[32,39], w:133, wBack:1, flare:5, rush:2 },{ hit:[20,-66,32,53] }),
+    key(5,{ hip:[5,38], lean:24, afT:[37,40], anT:[-3,42], w:135, wBack:1, flare:9, rush:1, eye:1 },{ hit:[20,-72,37,59] }),
+    key(5,{ lean:19, afT:[32,39], w:133, wBack:1, flare:5, rush:2 },{ hit:[20,-71,32,58] }),
     key(12,{ lean:9, afT:[26,39], w:124 })
   );
   // Struck: the helm snaps back, the pavise is knocked wide and the lance flies up out of line.
@@ -341,20 +357,25 @@ function clips() {
     helm:[[-9,31,'air'],[-24,9,'side'],[-34,0,'side'],[-37,4,'rest'],[-39,0,'rest']],
     wisp:[11,14], pts:[[0,-14],[29,-10]]
   });
-  // The charge: he ducks his helm behind the pavise (it glints), then runs the gate at you, the shield dragging its
+  // The charge: he ducks his helm behind the pavise (the lance's point glints over it), then runs the gate at you, the shield dragging its
   // wedges back; he can be jumped, not met. He skids out of it, the lance still couched.
   const ram = { hip:[-4,37], lean:12, ht:12, anT:[-10,38], afT:[24,44], w:112, tilt:2 };
   const run6 = i => stepFoot(i,{ n:6, pl:3, adv:12, x0:18, lift:[6,9,6] });
+  // the charge's box: the pavise's, grown to hold the couched lance out to its point
+  const couched = (pose, box) => { const g = rig.solve(P(pose)), a = add(g.armN.hand, g.wu, 40), b = add(g.armN.hand, g.wu, 94);
+    const x0 = Math.min(box[0], a[0], b[0]), y0 = Math.min(box[1], a[1] - 3, b[1] - 3), x1 = Math.max(box[0] + box[2], a[0], b[0]), y1 = Math.max(box[1] + box[3], a[1] + 3, b[1] + 3);
+    return [Math.round(x0), Math.round(y0), Math.round(x1 - x0), Math.round(y1 - y0)]; };
   const charge = clip(
     key(8,{ ...ram, eye:1, pen:[-2,18] }),
-    key(10,{ ...ram, hip:[-5,35], sq:.05, lean:18, hy:-6, afT:[28,50], glint:1, eye:1, pen:[-4,17] },{ ev:'tell' }),
-    ...[0,1,2,3,4,5].map(i => key(4,{ ...ram, hip:[2,[38,41,39,38,41,39][i]], lean:24, afT:[36,50], fn:run6(i), ff:run6(i+3), dash:1+(i&1), flare:10, pen:[-20,6] },{ adv:12, hit:[24,-64,58,52], ...(i%3 ? {} : { ev:'step', pt:[4,-1] }) })),
+    key(10,{ ...ram, hip:[-5,35], sq:.05, lean:18, hy:-6, afT:[28,50], shine:1, eye:1, pen:[-4,17] },{ ev:'tell' }),
+    ...[0,1,2,3,4,5].map(i => { const q = { ...ram, hip:[2,[38,41,39,38,41,39][i]], lean:24, afT:[36,50], fn:run6(i), ff:run6(i+3), dash:1+(i&1), flare:10, pen:[-20,6] };
+      return key(4,q,{ adv:12, hit:couched(q,[24,-69,58,57]), ...(i%3 ? {} : { ev:'step', pt:[4,-1] }) }); }),
     key(8,{ ...ram, hip:[3,36], lean:4, ht:2, afT:[26,42], fn:[17,0,-8], ff:[-12,0,0], dash:2, flare:6, pen:[-12,12] },{ adv:4 }),
     key(12,{ ...lock, lean:6, w:110, pen:[-3,18] })
   );
   // The skewer: for a man in the air close in, he sinks under the lance and drives it up into him.
   const sunk = { hip:[-4,35], sq:.07, lean:-6, anT:[-14,30], afT:[18,40], w:142, ht:-6 };
-  const upFrame = (d, pose) => { const p = P(pose), g = rig.solve(p), a = add(g.armN.hand, g.wu, 20), b = add(g.armN.hand, g.wu, 72);
+  const upFrame = (d, pose) => { const p = P(pose), g = rig.solve(p), a = add(g.armN.hand, g.wu, 20), b = add(g.armN.hand, g.wu, 90);
     const x0 = Math.min(a[0], b[0]) - 5, y0 = Math.min(a[1], b[1]) - 5;
     return f(d, p, { hit:[Math.round(x0), Math.round(y0), Math.round(Math.abs(b[0]-a[0]) + 10), Math.round(Math.abs(b[1]-a[1]) + 10)] }); };
   const skewer = clip(

@@ -15,14 +15,14 @@ const W=K;
 // back off the crown. Grid digits are the plate; the cowl and bronze take their own letters.
 const hoodE = profile([[0,1,3.5],[1,1.2,7.5],[2,1.4,10.5],[4,1,13.5],[7,.5,15],[10,.5,15.5],[13,.5,15],[17,1,13.5],[20,2,11],[23,3.5,8]]);
 const RAG = [0,2,3,1,0,2,3,2,0,1];
-const helm = forgeHelm({ w: 34, rows: 26, at: [11, 25], shear: .13,
+const helm = forgeHelm({ w: 40, rows: 26, at: [11, 25], shear: .13,
   pal: { k: INK, b: B[2], g: B[4], G: B[6], A: B[5], e: A[5], E: A[6], c: A[3], w: K[0], x: K[1], y: K[2], z: K[3], Z: K[4], Y: K[5] },
-  edge: profile([[3,7,15],[5,4,17.5],[8,3,19.5],[11,3,21],[12,3,22.5],[13,3,24.5],[14,3.5,26.5],[15,3.5,28.2],[16,4,29.6],[17,4,30.8],[18,4.5,31.8],[19,5,32.6],[20,5.5,33.2],[21,7,22],[22,8.5,18],[24,9.5,15],[25,10,13]]),
+  edge: profile([[3,7,15],[5,4,17.5],[8,3,19.5],[11,3,21],[12,3,22.5],[13,3,24.8],[14,3.5,27.4],[15,3.5,29.8],[16,4,31.9],[17,4,33.8],[18,4.5,35.4],[19,5,36.7],[20,5.5,37.6],[21,7,22],[22,8.5,18],[24,9.5,15],[25,10,13]]),
   bulge: (y) => y < 8 ? (8 - y) / 6 : y > 12 && y < 18 ? .35 : y >= 19 ? -.55 : 0,
   feat(x, y, q) {
     const cx = x + .5, cy = y + .5, he = hoodE(y);
     // the bronze cap of the beak hooks down past its underside
-    if (q.out && y === 21 && (x === 31 || x === 32)) return x === 32 ? 'b' : 'g';
+    if (q.out && ((y === 21 && x >= 35 && x <= 37) || (y === 22 && (x === 36 || x === 37)))) return x === 37 || y === 22 ? 'b' : 'g';
     // the cowl: inside its outline (cut to a ragged hem at the back), shaded as cloth on a round head
     if (he && cx > he[0] && cx < he[1] && y < 21 + RAG[x % RAG.length]) {
       const nx = (cx - 8) / 8, ny = (cy - 11) / 12, lit = nx * .62 - ny * .55 + .1;
@@ -44,12 +44,12 @@ const helm = forgeHelm({ w: 34, rows: 26, at: [11, 25], shear: .13,
     if (cx > 20 && cx < 21.6 && y > 10 && y < 21) return y < 13 ? 'A' : 'g';
     if (q.out) return null;
     // two breaths at the root of the snout, and the beak's ridge catching the light all down its back
-    if ((x === 23 && y === 16) || (x === 25 && y === 17)) return 'k';
-    if ((x === 23 && y === 17) || (x === 25 && y === 18)) return '4';
-    if (cx > 21.6 && cx < 30 && cx > q.f - 1.1 && cy < 20) return cx > 27 ? '5' : '6';
-    if (cx > 30) return y < 19 ? 'G' : y < 20 ? 'A' : 'b';
+    if ((x === 23 && y === 16) || (x === 26 && y === 17) || (x === 29 && y === 18)) return 'k';
+    if ((x === 23 && y === 17) || (x === 26 && y === 18) || (x === 29 && y === 19)) return '4';
+    if (cx > 21.6 && cx < 34.5 && cx > q.f - 1.1 && cy < 20) return cx > 30 ? '5' : '6';
+    if (cx > 34.5) return y < 19 ? 'G' : y < 20 ? 'A' : 'b';
     // the seam under the snout where the visor shuts on the bevor
-    if (y === 20 && cx > 12 && cx < 25) return '1';
+    if (y === 20 && cx > 12 && cx < 34) return '1';
     // rivets at the pivot of the visor
     if (x === 13 && (y === 13 || y === 14)) return y === 13 ? 'A' : 'b';
     return null;
@@ -91,27 +91,28 @@ function sweep(L,q,sw) {
     if(c)L.px(x,y,c);
   }
 }
-// The war-scythe: a haft of blackened ash bound in iron and burlap, a socket of bronze with an acid lens set in it, and a
-// long crescent of pitted steel, rust in its pits, saw-toothed along the inner edge so it drags back through what it
-// hooks, pierced three times along its belly where the rot weeps out.
-const IN=[[66,6],[70,12],[72,22],[71,34],[67,47],[60,58],[48,68],[30,78]];
-const OUT=[[30,78],[56,71],[74,60],[86,46],[93,32],[96,18],[94,6],[88,-5],[79,-7]];
+// The war-scythe: a haft of blackened ash bound in iron and burlap, and on it a long straight-backed blade of pitted
+// steel set out from the haft at a slant, saw-toothed along its back, its belly a long hollow-ground edge to a needle
+// point; a hooked spur standing back off the socket; the socket itself a bronze censer-cage with an acid lens burning
+// in it. Rust in the pits; three diamond piercings down its middle where the rot weeps out.
+const OUT=[[30,78],[47,61],[64,43],[80,25],[93,10],[97,2],[93,-5]];
+const IN=[[66,6],[67,16],[63,28],[57,40],[50,52],[41,65],[30,78]];
 function scythe(L,q,u,p) {
   const depth=p.lying ? p.roll ?? .08 : 1;
   if(p.sweep&&!p.lying)sweep(L,q,p.sweep);
   const {fill,line,at}=pen(L,q,u,perp(u));
-  // the haft: ash gone black, a lit grain down one side, iron bands at the grips and below the socket
+  // the haft: ash gone black, a lit grain down its upper side, iron bands at the grips and below the socket
   fill(L8[1],[-56,0],[-45,-3],[84,-3],[84,3],[-45,3]);
-  line(L8[3],-45,-2,70,-2);
+  line(B[3],-45,-2,70,-2);
   line(L8[2],-45,0,70,0);
   for(let i=-40;i<60;i+=9) line(L8[0],i,1,i+4,1);
-  for(const x of [-45,-14,34,64]){
+  for(const x of [-45,-14,34,62]){
     fill(S[2],[x-2,-4],[x+2,-4],[x+2,4],[x-2,4]);
     line(S[5],x-1,-3,x+1,-3);
     line(S[1],x+1,-1,x+1,3);
   }
-  // a strip of burlap wound under the socket, its tail loose
-  for(let i=0;i<4;i++){ const x=42+i*4; fill(i%2?K[2]:K[3],[x,-4],[x+3,-4],[x+5,4],[x+2,4]); line(K[4],x,-3,x+2,-3); }
+  // a strip of burlap wound under the socket
+  for(let i=0;i<3;i++){ const x=44+i*4; fill(i%2?K[3]:K[4],[x,-4],[x+3,-4],[x+5,4],[x+2,4]); line(K[5],x,-3,x+2,-3); }
   // the ferrule: a three-flanged iron spike
   fill(S[2],[-61,0],[-47,-5],[-43,0],[-47,5]);
   fill(S[4],[-61,0],[-47,-4],[-44,0]);
@@ -119,46 +120,54 @@ function scythe(L,q,u,p) {
   line(S[1],-47,4,-44,1);
   const blade=pen(L,q,u,perp(u).map(k=>k*depth));
   const face=blade.fill, edge=blade.line;
-  // the crescent: a dark body, the flat a step lighter, a broad bevel along the inner edge, the edge itself bright
-  face(S[1],...OUT,[76,-16],[72,-4],...IN.slice(0,-1));
-  face(S[3],[80,-4],[88,-2],[93,8],[94,19],[91,32],[84,45],[72,58],[54,68],[34,76],[50,66],[62,55],[69,42],[72,28],[71,16]);
-  face(S[2],[86,0],[91,10],[92,20],[89,32],[83,43],[88,31],[89,18]);
-  face(S[4],[70,12],[74,14],[76,26],[74,38],[69,50],[60,60],[46,70],[34,76],[48,68],[60,58],[67,47],[71,34],[72,22]);
+  // the hooked spur standing back off the socket
+  face(S[2],[84,-4],[80,-14],[73,-21],[66,-21],[71,-17],[75,-11],[76,-4]);
+  edge(S[5],80,-14,73,-20); edge(S[4],84,-4,80,-13);
+  // the blade: a dark body, the flat a step lighter, the back a band of shadow, the hollow-ground edge bright
+  face(S[1],...OUT,[76,-4],[72,2],...IN.slice(0,-1));
+  face(S[3],[71,6],[90,6],[92,10],[79,26],[63,44],[46,62],[34,74],[42,62],[51,50],[58,38],[64,26],[69,14]);
+  face(S[2],[90,4],[94,4],[92,10],[79,26],[63,44],[46,62],[60,44],[76,26]);
+  face(S[4],[66,6],[69,6],[70,16],[66,28],[60,40],[53,52],[44,64],[34,74],[41,65],[50,52],[57,40],[63,28],[67,16]);
   for(let i=0;i<IN.length-1;i++) edge(p.flare?A[6]:S[6],...IN[i],...IN[i+1]);
-  for(let i=1;i<OUT.length-1;i++) edge(i<4?S[4]:S[2],...OUT[i],...OUT[i+1]);
-  edge(S[5],79,-7,76,-15);
-  // saw teeth raked back toward the haft along the middle of the inner edge
-  for(let i=2;i<6;i++){
-    const [a0,b0]=IN[i],[a1,b1]=IN[i+1],du=a1-a0,dv=b1-b0,l=Math.hypot(du,dv),tu=du/l,tv=dv/l,nu=-dv/l,nv=du/l;
-    const mu=a0+du*.5,mv=b0+dv*.5;
-    face(S[4],[mu-tu*3,mv-tv*3],[mu+tu*3,mv+tv*3],[mu+nu*4.6-tu*3.5,mv+nv*4.6-tv*3.5]);
-    edge(S[6],mu+tu*3,mv+tv*3,mu+nu*4.4-tu*3.3,mv+nv*4.4-tv*3.3);
+  edge(S[4],93,-5,97,2); edge(S[5],97,2,93,10);
+  // saw teeth along the back, raked toward the point
+  for(let i=1;i<4;i++){
+    const [a0,b0]=OUT[i],[a1,b1]=OUT[i+1],du=a1-a0,dv=b1-b0,l=Math.hypot(du,dv),tu=du/l,tv=dv/l,nu=dv/l,nv=-du/l;
+    for(const t of [.3,.75]){
+      const mu=a0+du*t,mv=b0+dv*t;
+      face(S[3],[mu-tu*2.5,mv-tv*2.5],[mu+tu*2.5,mv+tv*2.5],[mu+nu*4-tu*3,mv+nv*4-tv*3]);
+      edge(S[5],mu+tu*2.5,mv+tv*2.5,mu+nu*3.8-tu*2.8,mv+nv*3.8-tv*2.8);
+    }
   }
-  // rust in the pits along the spine, three piercings in the belly weeping bile
-  for(const [x,y,r] of [[84,4,3],[90,22,2.5],[82,40,3],[66,62,2.5]]){
+  // rust in the pits along the back, three diamond piercings down its middle weeping bile
+  for(const [x,y,r] of [[86,10,2.5],[72,32,2.5],[54,58,2]]){
     face(R[1],[x-r,y],[x,y-r+.5],[x+r,y-.5],[x+.5,y+r]);
     face(R[2],[x-r+1,y-.5],[x,y-r+1],[x+r-1,y-.5]);
-    edge(R[0],x-1,y+1,x+1,y+1);
   }
-  for(const [x,y] of [[82,14],[80,30],[72,46]]){
-    face(INK,[x-2,y],[x-1,y-2],[x+1,y-2],[x+2,y],[x+1,y+2],[x-1,y+2]);
-    edge(S[5],x-1,y+2,x+1,y+2);
-    edge(A[4],x-3,y+2,x-5,y+5);edge(A[2],x-5,y+5,x-6,y+7);
+  for(const [x,y] of [[78,14],[67,30],[56,46]]){
+    face(INK,[x,y-2],[x+1.5,y],[x,y+2],[x-1.5,y]);
+    edge(S[5],x,y+2,x+1,y+1);
+    edge(A[4],x-2,y+2,x-4,y+5);edge(A[2],x-4,y+5,x-5,y+7);
   }
-  // the socket: a bronze collar with a lens of acid set in it
-  fill(G[2],[60,0],[76,-8],[91,-6],[87,1],[80,8],[72,7]);
-  fill(G[4],[64,0],[78,-7],[86,-3],[82,4],[75,6]);
-  line(G[6],66,-1,78,-6);
-  fill(INK,[70,0],[79,-5],[84,0],[78,5]);
-  fill(A[4],[72,0],[79,-3],[82,0],[78,3]);
-  line(A[6],75,0,79,-2);
+  // the socket: a bronze censer-cage, its bars about an acid lens burning inside
+  const C0=[78,0];
+  for(let j=-8;j<=8;j++)for(let i=-8;i<=8;i++){
+    const r=Math.hypot(i+.5,j+.5); if(r>7.6)continue;
+    const [x,y]=at(C0[0]+i,C0[1]+j).map(Math.round);
+    let c;
+    if(r>6.3)c=(i-j)>3?G[5]:(i-j)>-4?G[3]:G[2];
+    else if(Math.abs(i+.5)<1.1||Math.abs(j+.5)<1.1)c=r<2.4?(i+j<0?A[6]:A[5]):G[i>0?4:2];
+    else c=r<3.6?A[3]:INK;
+    L.px(x,y,c);
+  }
+  fill(G[4],[86,-2],[90,-1],[90,1],[86,2]); line(G[6],87,-1,89,-1);
   if(p.ferr) {
     // the tell of the butt-stab: a star on the iron ferrule
     const [x,y]=blade.at(-56,0);
     L.line(x-7,y,x+7,y,S[6]); L.line(x,y-7,x,y+7,S[6]); L.line(x-1,y,x+1,y,A[6]);
   }
   if(p.flare) {
-    const [x,y]=blade.at(68,36);
+    const [x,y]=blade.at(60,36);
     L.line(x-9,y,x+9,y,A[6]); L.line(x,y-10,x,y+10,A[6]);L.line(x-2,y-2,x+2,y+2,S[6]);
   }
 }
@@ -194,18 +203,18 @@ const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:true,
     // trail the hips and the collar. Three broad folds, each a lit face and the shadow it throws into the next.
     const r=clamp(p.rag??0,-9,9)*.8+clamp(p.chain??0,-8,8)*.4;
     const m=(x,y)=>[Math.round(x+r*clamp((y-8)/44,0,1.15)),y];
-    fill(K[0],[-5,-7],[-24,-9],[-39,4],m(-50,36),m(-46,33),m(-53,60),m(-47,52),m(-44,63),m(-39,50),m(-34,58),m(-29,46),m(-24,54),m(-19,40),[0,26]);
-    fill(K[1],[-7,-5],[-25,-8],[-37,4],m(-46,31),m(-42,29),m(-48,54),m(-40,45),m(-31,27),[-17,18]);
+    fill(K[2],[-5,-7],[-24,-9],[-39,4],m(-50,36),m(-46,33),m(-53,60),m(-47,52),m(-44,63),m(-39,50),m(-34,58),m(-29,46),m(-24,54),m(-19,40),[0,26]);
+    fill(K[3],[-7,-5],[-25,-8],[-37,4],m(-46,31),m(-42,29),m(-48,54),m(-40,45),m(-31,27),[-17,18]);
     fill(K[0],[-27,6],m(-33,24),m(-40,48),m(-37,51),m(-29,27),[-23,12]);
     fill(K[0],[-15,10],m(-22,28),m(-27,49),m(-23,45),m(-17,28),[-10,16]);
-    fill(K[2],[-31,0],[-36,6],m(-43,27),m(-39,25),[-30,8]);
-    fill(K[2],[-12,-6],[-22,-8],[-25,-2],[-14,4]);
-    line(K[3],-25,-8,-37,3);
-    line(K[3],...m(-38,6),...m(-45,27));
-    line(K[2],...m(-21,14),...m(-31,42));
-    line(K[2],...m(-47,36),...m(-52,57));
+    fill(K[4],[-31,0],[-36,6],m(-43,27),m(-39,25),[-30,8]);
+    fill(K[4],[-12,-6],[-22,-8],[-25,-2],[-14,4]);
+    line(K[5],-25,-8,-37,3);
+    line(K[4],...m(-38,6),...m(-45,27));
+    line(K[4],...m(-21,14),...m(-31,42));
+    line(K[4],...m(-47,36),...m(-52,57));
     // holes worn through it
-    for(const [x,y] of [[-41,38],[-30,33],[-36,16]]){ const [a,b]=m(x,y); fill(INK,[a,b],[a+2,b],[a+2,b+2],[a,b+2]); line(K[2],a,b+3,a+2,b+3); }
+    for(const [x,y] of [[-41,38],[-30,33],[-36,16]]){ const [a,b]=m(x,y); fill(INK,[a,b],[a+2,b],[a+2,b+2],[a,b+2]); line(K[3],a,b+3,a+2,b+3); }
   },
   arm(L,T,a,g,far,o){
     rig.limbs.arm(L,T,a,g,far,o);
@@ -248,10 +257,11 @@ const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:true,
     // the skirts of the oilskin coat, split front and back and torn at the hem, falling to the shin
     for(let i=0;i<3;i++){
       const x=-21+12*i,a=x+r-6,h=[34,48,40][i];
-      fill(L8[0],[x,-7],[x+16,-4],[a+12,h-5],[a+8,h-10],[a+5,h],[a+1,h-6],[a-4,h-2]);
+      fill(L8[1],[x,-7],[x+16,-4],[a+12,h-5],[a+8,h-10],[a+5,h],[a+1,h-6],[a-4,h-2]);
       fill(L8[2],[x+1,-4],[x+11,1],[a+5,h-6],[a+3,h-14],[a-2,h-6]);
-      line(L8[3],x+3,1,a+2,h-14);
-      line(L8[1],a-3,h-3,a+5,h-1);
+      fill(L8[3],[x+7,-2],[x+11,1],[a+5,h-6],[a+4,h-10]);
+      line(L8[4],x+9,0,a+5,h-8);
+      line(L8[0],a-3,h-3,a+5,h-1);
     }
     // the censer, hung from the belt on a chain, swinging and smoking
     const x=-14+clamp(p.chain,-8,8);
@@ -309,40 +319,41 @@ const rig=plateRig({selout:"ramp",smearUnder:true,hardSmear:true,fine:true,
       spark(A[4],5,-1,16,-3);
     }
     if(p.heap){
+      // the cowl's capelet and cape come down over his back as he falls, the burlap draped over the plates
       const h=-g.shN[1]-2;
-      fill(K[1],[-16,9],[-33,h-9],[-50,h-5],[-44,h],[-15,h],[-7,14]);
-      fill(K[3],[-17,10],[-30,h-8],[-46,h-5],[-29,h-4]);
-      line(K[4],-22,13,-37,h-6);
+      fill(K[2],[-14,-8],[-4,-12],[8,-8],[10,4],[-7,14],[-33,h-9],[-50,h-5],[-44,h],[-15,h]);
+      fill(K[3],[-12,-7],[-4,-10],[6,-7],[6,2],[-8,10],[-30,h-8],[-46,h-5],[-29,h-4]);
+      fill(K[4],[-11,-7],[-4,-9],[4,-6],[-6,-3]);
+      line(K[5],-10,-7,-4,-9); line(K[1],-8,6,-30,h-6);
+      for(const [x,y] of [[-24,h-6],[-38,h-5]]) fill(INK,[x,y],[x+2,y],[x+2,y+2],[x,y+2]);
       return;
     }
     // The cowl's capelet over the near pauldron, rising with the arm: lit on the shoulder's crown, its hem torn to
     // tongues, each fold a crease of shadow down to a tongue's point; a bronze clasp with an acid stone pins it.
     const lift=clamp(Math.round((g.armN.el[1]-g.shN[1]-14)/6),-4,1);
-    const hem=[[-27,-1],[-24,-3],[-22,5],[-18,-1],[-14,7],[-10,0],[-6,5],[-2,-1],[2,3],[5,-3],[9,-2],[12,-6]].map(([x,y])=>[x,y+lift]);
-    fill(K[2],[10,-12],[2,-17],[-10,-17],[-22,-12],[-27,-6],...hem);
-    fill(K[3],[8,-11],[2,-15],[-10,-15],[-21,-10],[-25,-5],[-22,2+lift],[-14,4+lift],[-6,2+lift],[3,0+lift],[9,-4+lift]);
-    fill(K[4],[7,-11],[1,-14],[-10,-14],[-20,-9],[-23,-5],[-12,-7],[0,-7],[6,-6]);
-    fill(K[5],[3,-14],[-9,-15],[-18,-11],[-9,-12]);
-    for(const [x0,x1,y1] of [[-16,-22,4],[-8,-14,6],[0,-6,4]]) line(K[1],x0,-7,x1,y1+lift);
-    fill(G[2],[-1,-9],[3,-12],[7,-9],[7,-5],[3,-2],[-1,-5]);
-    fill(G[4],[0,-9],[3,-11],[6,-9],[3,-8]);
-    fill(A[4],[2,-8],[4,-8],[4,-6],[2,-6]);
-    line(A[6],3,-8,4,-8);
+    const hem=[[-27,3],[-24,1],[-22,9],[-18,3],[-14,11],[-10,4],[-6,9],[-2,3],[2,7],[5,1],[9,2],[12,-2]].map(([x,y])=>[x,y+lift]);
+    fill(K[2],[10,-8],[3,-13],[-9,-13],[-21,-8],[-27,-2],...hem);
+    // three angular falls of cloth from the shoulder's crown, each lit on its upper face
+    fill(K[3],[8,-7],[3,-11],[-3,-11],[-2,4+lift],[5,1+lift],[9,0+lift]);
+    fill(K[4],[-4,-11],[-9,-11],[-20,-7],[-24,-2],[-21,5+lift],[-14,7+lift],[-8,4+lift]);
+    fill(K[5],[-5,-11],[-9,-11],[-18,-7],[-13,-6]);
+    fill(K[4],[2,-11],[6,-8],[4,-6],[0,-8]);
+    line(K[1],-3,-10,-3,4+lift); line(K[1],-12,-7,-16,9+lift); line(K[2],-4,-10,-1,4+lift);
+    // a plain bronze buckle at the throat of it
+    fill(G[2],[4,-9],[8,-9],[8,-5],[4,-5]); fill(G[4],[5,-8],[7,-8],[7,-7],[5,-7]); line(G[6],5,-9,7,-9);
     // Wrap the articulated fingers across the haft at each solved grip.
     // The thumbs oppose each other along the shaft.
     for(const a of [g.armF,g.armN]){
       const side=a===g.armF?-1:1;
       const h=pen(L,T(a.hand),g.wu,perp(g.wu));
       const d=a===g.armF?1:0;
-      h.fill(S[1],[-6,-3],[-4,-6],[4,-6],[6,-2],[5,5],[-4,6],[-6,2]);
-      h.fill(S[4-d],[-5,-2],[-4,-5],[4,-5],[5,0],[4,4],[-4,4]);
-      h.fill(S[3-d],[-5,1],[5,1],[4,4],[-4,4]);
-      h.line(S[6-d],-3,-4,2,-4);
-      h.line(S[5-d],-4,-3,3,-3);
-      for(const i of [-2,1,4])h.line(S[2-d],i,-2,i-side,3);
-      h.line(G[5],-4,-5,3,-5);
-      h.line(S[1],5*side,-1,side,4);
-      h.line(S[4],5*side,0,2*side,3);
+      h.fill(S[1],[-5,-2],[-3,-5],[3,-5],[5,-2],[4,4],[-3,5],[-5,2]);
+      h.fill(S[3-d],[-4,-2],[-3,-4],[3,-4],[4,0],[3,3],[-3,3]);
+      h.fill(S[2-d],[-4,1],[4,1],[3,3],[-3,3]);
+      h.line(S[5-d],-2,-4,2,-4);
+      for(const i of [-2,1])h.line(S[2-d],i,-2,i-side,2);
+      h.line(G[4],-3,-5,2,-5);
+      h.line(S[1],4*side,-1,side,3);
     }
   }
 });
@@ -384,8 +395,9 @@ function clips(){
   const cut=P({hip:[4,55],lean:23,tw:1,anT:[31,78],w:134,both:23});
   const hook=P({hip:[7,52],lean:31,tw:1,anT:[37,71],w:104,both:24});
   const drag=P({hip:[2,49],lean:24,anT:[13,71],w:104,both:20});
+  // Each cut's box holds the hooked edge where it stands at that tick and the path it swept to get there.
   const harvest=clip(key(8,{lean:6,anT:[12,64],w:143}),f(9,draw),f(22,high),f(4,start),
-    reap(4,start,cut,[78,-88,39,45]),reap(5,cut,hook,[83,-57,42,55],{ev:'thud',pt:[85,-2]}),
+    reap(4,start,cut,[78,-112,39,69]),reap(5,cut,hook,[83,-81,42,79],{ev:'thud',pt:[85,-2]}),
     f(8,hook),f(9,drag),key(9,{lean:16,anT:[12,65],w:121}),key(10));
   // On the short cut, pull the socket back over the knee.
   const coil=P({hip:[-7,52],lean:-4,anT:[10,72],w:164,flare:1,eye:1});
@@ -393,7 +405,7 @@ function clips(){
   const low=P({hip:[0,48],lean:12,anT:[-8,59],w:119,splash:25});
   const pull=P({hip:[-6,48],lean:3,anT:[-22,59],w:119});
   const sickle=clip(key(8,{lean:3,anT:[2,60],w:143}),f(21,coil),
-    reap(4,coil,mid,[65,-80,28,49]),reap(5,mid,low,[29,-51,46,49]),
+    reap(4,coil,mid,[46,-104,47,73]),reap(5,mid,low,[29,-83,46,81]),
     f(5,{...pull,splash:20},{hit:[20,-24,37,22]}),f(10,pull),key(11,{lean:3,anT:[-6,59],w:134}),key(9));
   const reel=P({hip:[-7,57],lean:-16,ht:-17,anT:[-3,76],w:144,eye:2});
   const hurt=clip(f(5,reel),key(7,{hip:[-3,55],lean:-5,anT:[0,62],w:127}),key(7));
@@ -414,7 +426,7 @@ function clips(){
   const fling=P({hip:[2,60],sq:-.04,lean:-8,anT:[26,92],w:196,both:20});
   const ft=tip(fling);
   const blight=clip(key(8,{hip:[-2,58],lean:6,anT:[8,72],w:130}),f(16,hang,{ev:'tell'}),f(3,lift),
-    f(5,{...fling,smear:{...arcOf(solve(fling).armN.hand,tip(hang),ft,8,.25,-1),pal:[A[1],A[3],A[4],A[5]]}},{ev:'blight',pt:[Math.round(ft[0]),Math.round(ft[1])],hit:[40,-150,70,90]}),
+    f(5,{...fling,smear:{...arcOf(solve(fling).armN.hand,tip(hang),ft,13,.25,-1),pal:[A[1],A[3],A[4],A[5]]}},{ev:'blight',pt:[Math.round(ft[0]),Math.round(ft[1])],hit:[40,-150,70,90]}),
     f(10,fling),key(10,{hip:[0,60],lean:8,anT:[12,70],w:160}),key(9));
   // The ferrule: a man slipping behind him gets the iron butt of the haft driven back into him, without a turn.
   // (the butt comes back at the height of a man's belt, not over his head, and the star is on the ferrule)
