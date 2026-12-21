@@ -8,12 +8,13 @@ const chant=new Set('alms descant hymn chord build ink blot portrait inhale birt
 // sharply, a mass driven through its target must settle before it lifts.
 // The last two keys of the tell share its duration to keep the action
 // alive through the hold, without moving the release tick.
-function cadence(name,hold){
+function cadence(name,hold,cls){
  const rest=[0,0,0,0,0],pause=Math.ceil(hold*.65);
  const rhythm=(load,fire,lead,tail)=>({
    load:[...load,0,0,0,0,0,0,0,0],fire:[...rest,...fire],
    dur:[...lead,pause,hold-pause+3,2,...tail]
  });
+ if(cls)name=({heavy:'bier',snap:'knife',sweep:'antler',chant:'alms'})[cls]??name;
  if(heavy.has(name))return rhythm([.06,.29,.67,.94,1,.59],[.12,.77,1,.98,.91,.63,.29,.06,0],[4,4,4],[2,3,3,6,5,4,3,3]);
  if(snap.has(name))return rhythm([.21,.54,.81,1,.93,.48],[.17,.82,1,.87,.61,.28,.13,.04,0],[3,3,3],[2,2,3,3,3,4,4,3]);
  if(sweep.has(name))return rhythm([.09,.34,.71,.91,1,.47],[.2,.69,.94,1,.86,.54,.22,.07,0],[3,4,4],[2,3,3,4,4,4,4,4]);
@@ -26,15 +27,18 @@ const strides=[4,3,2,2,2,4,3,2,2,3,2,3,2,2,3,2,6,5,2,4,3,4,2,3,3,2,3,4,3,3,2,3,3
 // The rear ankle stays put until the lead boot reaches its landing. Subtract
 // the accumulated advance to convert each plant back to the actor's pose.
 export function lungeFoot(f,side){
- const d=distances[f.name],i=f.j-4;
+ const d=f.reach??distances[f.name],i=f.j-4;
  if(!d||i<1||i>5)return [0,0];
  const dx=Math.round(d*Math.min(i/4,1)),lead=side>0;
  const progress=lead?[0,.32,.81,1,1,1]:[0,0,0,.24,.65,.9];
  const lift=lead?[0,6,8,0,0,0]:[0,0,0,5,8,4];
  return [Math.round(d*progress[i])-dx,Math.round(lift[i]*Math.min(d/18,1))];
 }
-export function movement(k){
- const clips={},stride=strides[k.n-1],big=k.elite;
+// plan (a repainted kind's own, tools/art/foes/procession/redo/pNN.mjs): classes { move: 'heavy'|'snap'|'sweep'|'chant' }
+// for the moves it adds, distances { move: px it carries the body }, stride (px a march key), and clips(make, k): any
+// clip of its own (a guard, a taunt), made with the same make(name, count, dur, fn, loop).
+export function movement(k,plan={}){
+ const clips={},stride=plan.stride??strides[k.n-1],big=k.elite;
  function make(name,count,dur,fn,loop=false){
    clips[name]={loop,frames:Array.from({length:count},(_,j)=>{
      const a=j*2*Math.PI/count,t=j/(count-1);
@@ -50,14 +54,15 @@ export function movement(k){
  make('death',10,[4,4,4,4,5,5,5,6,7,17],(j,a,t)=>({death:t,second:big,hurt:Math.sin(t*Math.PI)}));
  make('dodge',8,big?[3,3,3,3,3,3,4,4]:[2,2,2,3,3,2,3,4],(j,a,t)=>({dodge:[0,.22,.67,.96,1,.76,.35,0][j],adv:stride?[0,0,-5,-10,-10,-6,-2,0][j]:0}));
  for(const [atk,name] of k.drill.entries()){
-   const heft=big||heavy.has(name),length=distances[name]??0,hold=(heft?20:13)+(k.n+atk*3)%6;
-   const c=cadence(name,hold);
+   const cls=plan.classes?.[name],heft=big||(cls?cls==='heavy':heavy.has(name)),length=plan.distances?.[name]??distances[name]??0,hold=(heft?20:13)+(k.n+atk*3)%6;
+   const c=cadence(name,hold,cls);
    make(name,14,c.dur,(j,a,t)=>({
-     atk,second:big&&atk>=3,tip:j===3||j===4,live:j>=6&&j<=8?1:0,
+     atk,reach:length,second:big&&atk>=3,tip:j===3||j===4,live:j>=6&&j<=8?1:0,
      load:c.load[j],fire:c.fire[j],
      adv:Math.round(length*Math.min(1,Math.max(0,(j-4)/4)))-Math.round(length*Math.min(1,Math.max(0,(j-5)/4)))
    }));
  }
+ plan.clips?.(make,k,clips);
  if(big)for(const n of ["hurt","dodge"])clips[n+"2"]={loop:false,frames:clips[n].frames.map(f=>({...f,second:true}))};
  if([2,3,8,16,21,27,28,30,35].includes(k.n)){
    for(const [name,clip] of Object.entries(clips)){
