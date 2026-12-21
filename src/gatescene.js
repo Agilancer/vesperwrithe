@@ -249,13 +249,15 @@ export function drawGateScene(ctx) {
   if (C.bars >= 1 && C.i < FALL_AT - 1) text(ctx, label('menu') + ': SKIP', G.vw - 6 - safe.r, G.vh - bar + ((bar - 7) >> 1), '#4c4f76', { align: 1 });
   const S = C.say; if (!S || !S.n) return;
   const V = S.who === 'V', o = S.o, loud = o.loud || 0, col = V ? (loud ? '#ffb38f' : '#ee7a55') : '#ecebd2', rule = V ? (loud === 2 ? '#ee7a55' : '#a81d2b') : '#8a4fd0', name = V ? 'LORD VELSCOUR' : 'STRAKER';
-  const maxW = Math.min(V ? 208 : 176, G.vw - 24 - safe.l - safe.r), lines = slipOf(S, maxW), w = Math.max(textW(name) + 4, ...lines.map((l) => readW(l))) + 14, h = lines.length * 11 + 19;
   const wx = (x) => v.wx + (x - Math.round(G.cam.x)) * v.k, wy = (y) => v.wy + (y - Math.round(G.cam.y)) * v.k;
+  // nothing that is said is ever set over the sending: a slip ends west of its nose (HEAD.x + 29), less the reach of its lunge
+  const lim = Math.floor(wx(HEAD.x + 9)) - (V ? 9 : 3);
+  const maxW = Math.max(92, Math.min(V ? 208 : 176, G.vw - 24 - safe.l - safe.r, lim - 20 - safe.l)), lines = slipOf(S, maxW), w = Math.max(textW(name) + 4, ...lines.map((l) => readW(l))) + 14, h = lines.length * 11 + 19;
   // his slip hangs over his head; Velscour's to the west of his mouth, between the two of them, clear of both
   let x, y, tx, ty;
   if (V) { tx = wx(HEAD.x + HEAD.mouth[0] - 4); ty = wy(HEAD.y + HEAD.mouth[1]); x = Math.round(tx - w - 10); y = Math.round(ty - h * 0.5 - 4); }
   else { const p = G.player; tx = wx(p.x); ty = wy(p.y - 62); x = Math.round(tx - w * 0.42); y = Math.round(ty - h - 5); }
-  x = clamp(x, 6 + safe.l, G.vw - 6 - safe.r - w); y = clamp(y, bar + 3, G.vh - bar - h - 3);
+  x = clamp(x, 6 + safe.l, Math.max(6 + safe.l, Math.min(G.vw - 6 - safe.r, lim) - w)); y = clamp(y, bar + 3, G.vh - bar - h - 3);
   const jx = loud === 2 ? Math.round((Math.random() - 0.5) * 3) : 0, jy = loud ? Math.round((Math.random() - 0.5) * (loud + 1)) : 0; x += jx; y += jy;
   veil(ctx, x, y, w, h, INK, 14); ctx.fillStyle = rule; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y + 10, textW(name) + 10, 1);
   if (V) { ctx.fillRect(x + w, y + (h >> 1) - 1, 5, 1); ctx.fillRect(x + w, y + (h >> 1), 8, 1); ctx.fillRect(x + w, y + (h >> 1) + 1, 5, 1); }
