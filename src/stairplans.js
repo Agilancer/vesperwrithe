@@ -215,7 +215,7 @@ export const STAIR_PLANS = {
   "dukesrow_4": [
     ["ejggm6",0,"21,23,13,1,34,4,3,;36,10,4,-1,32,4,3,;30,6,4,1,34,0,,",3,"fallback: 21,22/13 (3 flights, 16 of 16 tried, none walks)"]],
   "dukesrow_e": [
-    ["1pf47xa",0,"53,15,10,1,63,3,2,;64,5,3,-1,61,0,,",1]],
+    ["1a14xro",2,"64,23,9,-1,55,3,2,;54,14,9,1,63,3,2,;64,5,3,-1,61,0,,",3,"fallback: 64,22\\9 (3 flights, 8 of 8 tried, none walks)"]],
   "dukesrow_f": [
     ["1098qqw",7,"61,23,8,-1,53,4,3,;51,15,13,1,64,0,,",3,"fallback: 61,22\\8 (2 flights, 29 of 29 tried, none walks)"]],
   "dukesrow_g": [
