@@ -171,18 +171,18 @@ export async function sheets(out, oldRoot) {
       part.forEach((st, y) => { img.blit(strip, 0, y * ch); ids.filter((id) => S[id].set === st).forEach((id, x) => { const x0 = x * cw, fy = y * ch + ch - 8; wear(img, N, id, 'idle', x0 + 34, fy); wear(img, N, id, 'run', x0 + 88, fy); img.blit(flat(N, id).crop(0, 0, 52, 12), x0 + 20, y * ch + 2); img.rect(x0, y * ch, 1, ch, C('#140d1f')); img.rect(x0, y * ch, cw, 1, C('#140d1f')); num(img, ids.indexOf(id) + 1, x0 + 3, y * ch + 3); }); });
       save(img, out, `scarves_sets_${f}`); }
   }
-  if (on('living')) {   // every living look through its phases: the near tail flat (eight moments of it), and on him
-    const live = ids.filter((id) => { const L = lookOf(N, id); return !L.own && (L.fx || L.tabs[0].length > 1); }), cw = 470, ch = 30, per = 14;
+  if (on('living')) {   // every living look through its phases, the deepest first: the END of the near tail at twice its size, eight phases in a row, then on him
+    const live = ids.filter((id) => { const L = lookOf(N, id); return !L.own && (L.fx || L.tabs[0].length > 1); }).sort((a, b) => tier(b) - tier(a)), cw = 20 + 8 * 58, ch = 34, per = 12;
     for (let k = 0, f = 0; k < live.length; k += per, f++) { const part = live.slice(k, k + per), img = new Img(cw, ch * part.length); img.rect(0, 0, img.w, img.h, C('#24223f'));
-      part.forEach((id, y) => { const L = lookOf(N, id), y0 = y * ch, n = L.tabs[0].length, stepT = n > 1 ? L.rate * Math.max(1, Math.round(n / 8)) : L.sheen ? L.sheen[0] * 8 : 9; img.rect(0, y0, cw, ch, y & 1 ? C('#2b2840') : C('#34314c'));
-        for (let x = 0; x < 8; x++) { const im = new Img(52, 12), ctx = target(im); NEW.drawTail(ctx, Array.from({ length: TAIL_A.length }, (_, i) => ({ x: 2 + i * 3, y: 6 })), 0, 0, -1, L, 0, x * stepT); img.blit(im, 20 + x * 55, y0 + 2); img.blit(im.scale(1), 20 + x * 55, y0 + 2); }
+      part.forEach((id, y) => { const L = lookOf(N, id), y0 = y * ch; img.rect(0, y0, cw, ch, y & 1 ? C('#2b2840') : C('#34314c'));
+        for (let x = 0; x < 8; x++) { const im = new Img(56, 16), ctx = target(im); NEW.drawTail(ctx, Array.from({ length: TAIL_A.length }, (_, i) => ({ x: 2 + i * 3, y: 8 })), 0, 0, -1, L, 0, x * L.rate); const x1 = Math.min(56, 4 + Math.max(...L.tabs[0].map((T) => T.rows)) + 2); img.blit(im.crop(Math.max(0, x1 - 28), 0, 28, 16).scale(2), 20 + x * 58, y0 + 1); }
         num(img, ids.indexOf(id) + 1, 2, y0 + 2); });
       save(img, out, `scarves_living_${f}`); }
     // and the same on him, standing, four moments each
     const cw2 = 216, ch2 = 84, per2 = 10;
     for (let k = 0, f = 0; k < live.length; k += per2, f++) { const part = live.slice(k, k + per2), rows = Math.ceil(part.length / 2), img = new Img(cw2 * 2, ch2 * rows), strip = backdrop('hall', cw2 * 2, ch2, ch2 - 8, HERE);
       for (let r = 0; r < rows; r++) img.blit(strip, 0, r * ch2);
-      part.forEach((id, n) => { const L = lookOf(N, id), x0 = (n % 2) * cw2, y0 = Math.floor(n / 2) * ch2, fy = y0 + ch2 - 8, nph = L.tabs[0].length, stepT = nph > 1 ? L.rate * Math.max(1, Math.round(nph / 4)) : L.sheen ? L.sheen[0] * 12 : 9;
+      part.forEach((id, n) => { const L = lookOf(N, id), x0 = (n % 2) * cw2, y0 = Math.floor(n / 2) * ch2, fy = y0 + ch2 - 8, stepT = L.rate;
         for (let x = 0; x < 4; x++) wear(img, N, id, 'idle', x0 + 38 + x * 50, fy, { tick: 40 + x * stepT }); img.rect(x0, y0, 1, ch2, C('#140d1f')); img.rect(x0, y0, cw2, 1, C('#140d1f')); num(img, ids.indexOf(id) + 1, x0 + 3, y0 + 3); });
       save(img, out, `scarves_living_worn_${f}`); }
   }

@@ -88,6 +88,7 @@ class Tail {
   tones(r, t) { for (let j = -GO; j < GW - GO; j++) this.tone(r, j, t); }
   rampAt(r, j) { const v = this.get(r, j); return v === EMPTY ? RS : v >> 5; }
   wipe(r) { if (r >= 0 && r < this.rows) this.c.fill(EMPTY, r * GW, (r + 1) * GW); }
+  shift(r, d) { if (r < 0 || r >= this.rows || !d) return; const row = this.c.slice(r * GW, (r + 1) * GW); this.wipe(r); for (let k = 0; k < GW; k++) if (row[k] !== EMPTY && k + d >= 0 && k + d < GW) this.c[r * GW + k + d] = row[k]; }   // a row carried a pixel aside
   last() { let r = this.rows - 1; while (r > 0 && !this.c.subarray(r * GW, (r + 1) * GW).some((v) => v !== EMPTY)) r--; return r; }   // the last row with cloth in it
   // the first row of the broadest stretch of `len` rows a device can be worked on: as near the tip as the cloth is still
   // `wide` (below his shoulder, which hides the first rows), else the end itself
@@ -107,14 +108,15 @@ class Tail {
 const rep = (w, n) => Array(n).fill(w);
 const CUTS = {
   scarf: { a: TAIL_A, b: TAIL_B, i: rep(3, 12), end: 'fork' },
-  muffler: { a: [6, 6, 6, 6, 6, 6, 6, 6, 5, 5], b: [5, 5, 5, 5, 5, 5, 5, 4], i: rep(4, 8), end: 'blunt' },
+  muffler: { a: [6, 6, 6, 6, 6, 6, 5, 5, 5, 4, 4, 3], b: [5, 5, 5, 5, 5, 4, 4, 4, 3, 3], i: [4, 4, 4, 4, 4, 4, 3, 3, 3], end: 'blunt' },   // thick at the neck, thirty-three rows of it, narrowing to its end
   sash: { a: rep(3, 14), b: rep(3, 10), i: rep(2, 11), end: 'tassel' },
   stole: { a: rep(5, 14), b: rep(4, 10), i: rep(3, 12), end: 'square' },
   rag: { a: [5, 5, 5, 5, 5, 4, 4, 4, 3, 3, 3], b: [4, 4, 4, 4, 3, 3, 3, 3], i: [3, 3, 3, 3, 3, 3, 3, 2], end: 'torn' },
   pennon: { a: [5, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 1, 1], b: [4, 4, 4, 3, 3, 3, 2, 2, 1, 1], i: [3, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1], end: 'point' },
-  tippet: { a: [...rep(5, 11), 4], b: [...rep(4, 8), 3], i: rep(3, 10), end: 'round' },
+  tippet: { a: [5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 3, 3], b: [4, 4, 4, 4, 4, 4, 4, 3, 3, 2], i: [3, 3, 3, 3, 3, 3, 3, 3, 2, 2], end: 'round' },
   veil: { a: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 3, 2], b: [4, 4, 4, 4, 4, 4, 4, 3, 2, 2], i: [3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 1, 1], end: 'point' },
-  cord: { a: rep(2, 14), b: rep(2, 10), i: rep(2, 11), end: 'knot' },
+  cord: { a: rep(3, 14), b: rep(3, 10), i: rep(3, 11), end: 'knot' },
+  rope: { a: rep(4, 14), b: rep(3, 10), i: rep(3, 11), end: 'noose' },   // a hangman's: heavier, and it ends in his knot
 };
 // a piece's cut is its noun (the first forging named them before they had cuts: a Muffler was always short and thick)
 const NOUN_CUT = [[/Muffler|Comforter/, 'muffler'], [/Sash|Cravat/, 'sash'], [/Stole|Pall/, 'stole'], [/Rag|Wrap|Tatters/, 'rag'], [/Pennon|Streamer/, 'pennon'], [/Tippet/, 'tippet'], [/Veil|Shawl/, 'veil'], [/Cord|Cincture/, 'cord']];
@@ -127,7 +129,7 @@ const each = (t, fn, r0 = 0) => { for (let r = Math.max(0, r0); r <= t.E; r++) {
 const stamp = (t, r0, rows, ramp, tone = AUTO, c = null) => { rows.forEach((s, k) => { const r = r0 + k, w = t.w[r] || 3, x0 = Math.round((c ?? mid(w)) - (s.length - 1) / 2); [...s].forEach((ch, i) => { if (ch === '#') t.put(r, x0 + i, tex(ramp, tone)); else if (ch === 'o') t.put(r, x0 + i, tex(ramp, tone === AUTO ? UP : Math.min(4, tone + 1))); else if (ch === 'x') t.put(r, x0 + i, tex(RI)); }); }); };
 const MEDAL = { 6: ['..##..', '.####.', '######', '.####.', '..##..'], 5: ['..#..', '.###.', '#####', '.###.', '..#..'], 4: ['.##.', '####', '####', '.##.'], 3: ['.#.', '###', '.#.'], 2: ['##', '##'], 1: ['#', '#'] };
 // a worked band: a medallion between two lines, its top line on row r0 -> the row after its foot
-const band = (t, r0, o, line = RA) => { const w = Math.min(6, t.w[r0 + 2] || 3), m = MEDAL[w], q = o.rich >= 2 ? RM : line; t.row(r0, q); stamp(t, r0 + 2, m, RA, UP); if (o.rich >= 2 && w >= 3) { const c = (m.length - 1) >> 1; t.put(r0 + 2 + c, Math.round(mid(t.w[r0 + 2 + c])), tex(RM, 4)); } t.row(r0 + 3 + m.length, q); return r0 + 4 + m.length; };
+const band = (t, r0, o, line = RA, k = 0) => { const w = Math.max(3, Math.min(5, t.w[r0 + 2] || 3)), m = t.w[r0 + 2] < 3 ? MEDAL[t.w[r0 + 2] || 1] : DEVICES[(o.seed + k) % DEVICES.length][w], q = o.rich >= 2 ? RM : line; t.row(r0, q); stamp(t, r0 + 2, m, o.rich >= 2 ? RM : RA, o.rich >= 2 ? 4 : UP); t.row(r0 + 3 + m.length, q); return r0 + 4 + m.length; };
 const DEVICES = [   // by the width of the cloth they are worked on (5, 4, 3)
   { 5: ['..#..', '.###.', '..#..', '..#..', '..#..'], 4: ['.##.', '####', '.##.', '.##.'], 3: ['.#.', '###', '.#.', '.#.'] },          // a cross
   { 5: ['..#..', '.###.', '.###.', '#####', '..#..'], 4: ['.##.', '.##.', '####', '.##.'], 3: ['.#.', '###', '###', '.#.'] },          // a bell
@@ -135,6 +137,7 @@ const DEVICES = [   // by the width of the cloth they are worked on (5, 4, 3)
   { 5: ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'], 4: ['#..#', '.##.', '.##.', '#..#'], 3: ['#.#', '.#.', '#.#'] },                // a saltire
   { 5: ['.###.', '#.#.#', '#####', '.###.', '.#.#.'], 4: ['####', '#..#', '####', '.##.'], 3: ['###', '#.#', '###'] },                // a death's head
   { 5: ['#.#.#', '#####', '.###.', '.###.', '#####'], 4: ['#..#', '####', '.##.', '####'], 3: ['#.#', '###', '###'] },                // a tower
+  { 5: ['.###.', '.#.#.', '.###.', '..#..', '..##.'], 4: ['.##.', '.##.', '.#..', '.##.'], 3: ['###', '.#.', '.##'] },                // a key
 ];
 const PATTERN = {
   plain() {},
@@ -146,12 +149,17 @@ const PATTERN = {
   checks(t, o) { each(t, (r, j, w, e) => { if (!o.rich && e > 8) return; if (((j < (w + 1) >> 1 ? 0 : 1) + ((r / 3) | 0)) & 1) t.dye(r, j, RA); }); },
   // a fringed end (the fringe itself is the end's: see ENDS), a bar above it
   fringe(t, o) { if (o.rich) { t.row(t.E - 9, RA); t.row(t.E - 10, RA); } },
+  // (the houses' own) a broad selvedge of the second colour along the dark edge; ticks of metal inside it; stars pricked down it in metal
+  selvedge(t) { each(t, (r, j, w) => { if (j >= w - (w >= 4 ? 2 : 1)) t.dye(r, j, RA); }); },
+  ticks(t) { each(t, (r, j, w) => { if (w >= 3 && j === (w >= 4 ? w - 3 : w - 2) && r % 6 < 2) t.dye(r, j, RM); }); },
+  pricked(t) { let k = 0; for (let r = 6; r + 2 < t.E - 12; r += 8, k++) { const w = t.w[r], c = w >= 5 ? 1 + (k & 1) * 2 : w >> 1; t.put(r, c, tex(RM, 3)); t.put(r + 1, c, tex(RM, 4)); t.put(r + 2, c, tex(RM, 3)); if (w >= 3) { t.put(r + 1, c - 1, tex(RM, 3)); t.put(r + 1, c + 1, tex(RM, 3)); } } },
   // spots: blocks of four down the middle
   dotted(t, o) { let k = 0; for (let r = t.E - 3; r >= 2; r -= 6, k++) { if (!o.rich && k > 2) break; const w = t.w[r], c = w >> 1, j0 = w >= 4 ? c - 1 + (w >= 5 && k & 1 ? 1 : 0) : c, ramp = o.rich >= 2 && k & 1 ? RM : RA; for (const rr of [r, r - 1]) { t.dye(rr, j0, ramp); if (w >= 4) t.dye(rr, j0 + 1, ramp); } } },
   // tied in knots, each bound round its middle in the second colour
   knotted(t, o) { knot(t, t.E - 8, RS, RA); if (o.rich && t.E > 30) knot(t, t.E - 21, RS, o.rich >= 2 ? RM : RA); },
   // embroidered: a medallion between two lines worked near the end, and from the middle of the castle another where the cloth is broad
-  embroidery(t, o) { const w = Math.min(6, t.w[t.E - 5]), len = MEDAL[w].length + 4; band(t, t.E - 2 - len, o); if (o.rich && t.E > 30) { const r = t.spot(9); if (r + 9 < t.E - 2 - len - 2) band(t, r, o); } },
+  embroidery(t, o) { if (o.tier < 4) { t.row(t.E - 4, RA); t.row(t.E - 8, RA); return; }   // (at the gate: two worked lines, no device)
+    const len = 9; band(t, t.E - 2 - len, o); if (o.rich && t.E > 30) { const r = t.spot(9); if (r + 9 < t.E - 2 - len - 2) band(t, r, o, RA, 1); } },
   // dip-dyed: the second colour comes in by bands that widen, then holds to the tip
   ombre(t, o) { const E = t.E; if (!o.rich) { for (let r = E - 6; r <= E; r++) t.row(r, RA); t.row(E - 9, RA); return; }
     let r = Math.round(E * 0.4), on = true; for (const n of [1, 3, 2, 2, 3, 1]) { if (on) for (let k = 0; k < n; k++) t.row(r + k, RA); r += n; on = !on; } for (; r <= E; r++) t.row(r, RA); },
@@ -213,17 +221,17 @@ const CLOTH = {
   knit(t) { for (let r = 0; r <= t.E; r++) if ((r & 3) >= 2) t.tones(r, DOWN); },
   frayed(t, o) { tear(t, o.seed); },
   // beads sewn along the dark edge, two rows to a bead (the weight at the tip is the end's); a poor one has them only near its end
-  beaded(t, o) { for (let r = 4; r < t.E - 4; r += 6) { const j = t.w[r] - 1; if ((!o.rich && r < t.E - 16) || !t.has(r, j) || !t.has(r + 1, j)) continue; t.put(r, j, tex(o.rich >= 2 ? RM : RA, 4)); t.put(r + 1, j, tex(o.rich >= 2 ? RM : RA, 2)); } },
+  beaded(t, o) { for (let r = 5; r < t.E - 5; r += 7) { const j = t.w[r] - 1; if ((!o.rich && r < t.E - 18) || !t.has(r, j) || !t.has(r + 1, j)) continue; t.put(r, j, tex(o.rich >= 2 ? RM : RA, 4)); t.put(r + 1, j, tex(o.rich >= 2 ? RM : RA, 3)); } },   // (each two pixels long, seven rows apart)
   // rune stitches down the middle, a glyph every seven rows (o.glow: the one that is lit; -2: none ever is)
-  runes(t, o) { let k = 0; for (let r = 4; r + 2 <= t.E - 3; r += 7, k++) stamp(t, r, RUNES[(o.seed + k) % RUNES.length], RA, o.glow === k ? 4 : o.glow === -2 ? 3 : 2); },
+  runes(t, o) { let k = 0; for (let r = 4; r + 2 <= t.E - 3; r += 7, k++) { if (o.tier < 4) { const c = t.w[r] >> 1; t.dye(r, c, RA); t.dye(r + 1, c, RA); t.dye(r + 2, c, RA); } else stamp(t, r, RUNES[(o.seed + k) % RUNES.length], RA, o.glow === k ? 4 : o.glow === -2 ? 3 : 2); } },   // (at the gate only stitches: no glyph below tier 4)
   // lace: scallops along the dark edge and slots let through the middle
-  lace(t) { for (let r = 1; r <= t.E; r++) { const w = t.w[r]; if ((r & 3) < 2) { if (t.has(r, w - 1)) t.put(r, w, tex(t.rampAt(r, w - 1))); } else if (w >= 4 && r < t.E - 3 && r > 2) t.put(r, w >> 1, tex(RI)); } },
+  lace(t) { for (let r = 3; r < t.E - 3; r++) { const w = t.w[r]; if (w >= 4 && r % 5 < 2) t.put(r, w >> 1, tex(RI)); } },   // lace: eyelets let through the middle, two rows long, both edges whole
   // fur: tufts standing off both edges
-  fur(t) { for (let r = 1; r <= t.E; r++) { const w = t.w[r]; if ((r & 3) < 2) { if (t.has(r, 0)) t.put(r, -1, tex(t.rampAt(r, 0), UP)); } else if (t.has(r, w - 1)) t.put(r, w, tex(t.rampAt(r, w - 1))); } },
+  fur(t) { for (let r = 2; r <= t.E; r++) { const w = t.w[r]; if (r % 6 < 2 && t.has(r, w - 1)) t.put(r, w, tex(t.rampAt(r, w - 1))); if (w >= 3) t.tone(r, 1, r % 6 < 3 ? UP : AUTO); } },   // fur: tufts off the trailing edge only, the leading edge clean, the pile catching light in runs
   // feathers: vane after vane, each widening to its foot and cut in under it, a pale quill down the middle
-  feather(t) { for (let r = 1; r <= t.E; r++) { const w = t.w[r], k = r % 5; if (k === 0) { if (w > 3) { t.cut(r, 0); t.cut(r, w - 1); } t.tones(r, DOWN); } else if (k >= 3) { if (t.has(r, 0)) t.put(r, -1, tex(t.rampAt(r, 0))); if (t.has(r, w - 1)) t.put(r, w, tex(t.rampAt(r, w - 1))); } if (k && w >= 3) t.tone(r, w >> 1, UP); } },
+  feather(t) { for (let r = 2; r <= t.E; r++) { const w = t.w[r], k = r % 6; if (k === 0 && w > 3) { t.cut(r, w - 1); t.tone(r, w - 2, DOWN); } if (w >= 3) t.tone(r, w >> 1, UP); } },   // feathers: the trailing edge notched vane by vane, a pale quill, a clean leading edge
   // a cord: the lay of the rope turning down it
-  cord(t) { for (let r = 0; r <= t.E; r++) { const k = r % 3; if (k === 0) t.tone(r, 0, UP); else if (k === 2) t.tone(r, t.w[r] - 1, DOWN); } },
+  cord(t) { each(t, (r, j) => { if ((r + j) % 4 >= 2) t.tone(r, j, DOWN); }); },   // a cord: its lay in slanting pairs
 };
 
 // ---- ends: what the cut (or a fringed pattern, or a set's mark) makes of the tip
@@ -232,15 +240,23 @@ const ENDS = {
   fork(t) { for (const r of [t.E - 1, t.E]) if (t.w[r] >= 3 && t.has(r, t.w[r] >> 1)) t.put(r, t.w[r] >> 1, tex(RI)); },
   blunt(t, o) { t.tones(t.E, DOWN); t.tones(t.E - 3, DOWN); if (o.rich >= 2) t.row(t.E - 1, RM); },
   square(t, o) { if (!o.rich) return; t.row(t.E - 2, o.rich >= 2 ? RM : t.rampAt(t.E, 1)); for (const r of [t.E - 1, t.E]) comb(t, r, t.rampAt(r, 0)); },
-  fringe(t, o) { const n = 3 + Math.min(2, o.rich); t.row(t.E - n, RA); t.row(t.E - n - 1, o.rich >= 2 ? RM : RA); for (let r = t.E - n + 1; r <= t.E; r++) comb(t, r, RA); },
+  fringe(t, o) { const n = 3 + Math.min(2, o.rich); t.row(t.E - n, RA); t.row(t.E - n - 1, o.rich >= 2 ? RM : RA); for (let r = t.E - n + 1; r <= t.E; r++) comb(t, r, RS, 3); },   // the fringe is the cloth's own thread, a step up its ramp
   tassel(t, o) { const E = t.E, q = o.rich >= 2 ? RM : RA; t.row(E, q); t.row(E - 1, q); t.tones(E, DOWN); for (let j = 0; j < t.w[E]; j++) t.put(E + 1, j, tex(RA)); for (let k = 2; k <= 4 + (o.rich ? 1 : 0); k++) for (let j = -1; j <= t.w[E]; j += 2) t.put(E + k, j, tex(RA)); },
   torn(t, o) { tear(t, o.seed + 1); },
   point() {},
   round(t) { const E = t.E, w = t.w[E]; if (w > 3) { t.cut(E, 0); t.cut(E, w - 1); } },
-  knot(t) { knot(t, t.E - 3, RS, RA); for (const j of [0, 1]) t.put(t.E + 1, j, tex(RS, DOWN)); t.put(t.E + 2, 0, tex(RS, DOWN)); },
+  knot(t) { knot(t, t.E - 3, RS, RA); for (const j of [0, 1, 2]) t.put(t.E + 1, j, tex(RS, DOWN)); t.put(t.E + 2, 0, tex(RS, DOWN)); t.put(t.E + 2, 2, tex(RS, DOWN)); },
+  // the hangman's knot: seven turns bound round the rope, and the noose below it
+  noose(t) { const E = t.E, w = t.w[E]; for (let e = 9; e >= 3; e--) { const r = E - e; t.put(r, -1, tex(RS, e & 1 ? 3 : 1)); t.put(r, w, tex(RS, e & 1 ? 2 : 0)); for (let j = 0; j < w; j++) t.put(r, j, tex(RS, e & 1 ? 3 : 1)); }
+    for (const e of [2, 1, 0]) { const r = E - e; t.wipe(r); t.put(r, -1, tex(RS, 3)); t.put(r, 0, tex(RS, 2)); t.put(r, w - 1, tex(RS, 2)); t.put(r, w, tex(RS, 1)); } for (let j = -1; j <= w; j++) t.put(E + 1, j, tex(RS, j < 1 ? 3 : 1)); },
 };
 // what a tip is weighted with: a bead of four (beaded cloth), a relic's jewel
-const bead = (t, ramp, r0) => { const c = Math.max(0, (t.w[Math.min(r0, t.rows - 1)] >> 1) - 1); t.put(r0, c, tex(RI)); t.put(r0, c + 1, tex(RI)); t.put(r0 + 1, c, tex(ramp, 4)); t.put(r0 + 1, c + 1, tex(ramp, 3)); t.put(r0 + 2, c, tex(ramp, 3)); t.put(r0 + 2, c + 1, tex(ramp, 1)); };
+const bead = (t, ramp, r0) => { const w = t.w[Math.min(r0, t.rows - 1)], c = Math.max(0, Math.min(w - 2, (w >> 1) - 1)); t.put(r0, c, tex(ramp, 4)); t.put(r0, c + 1, tex(ramp, 3)); t.put(r0 + 1, c, tex(ramp, 3)); t.put(r0 + 1, c + 1, tex(ramp, 1)); };   // four pixels, hung against the cloth
+// a relic's end, which no common scarf has: a ferrule of metal a pixel proud of the cloth, and a drop of its own light hung from it that glints
+function relicEnd(t, ph) { const r0 = Math.min(t.last(), t.rows - 6), w = Math.max(2, t.w[r0]), c = Math.max(0, (w >> 1) - 1);
+  for (const [k, tn] of [[-2, 3], [-1, 4], [0, 2]]) { const r = r0 + k; t.wipe(r); for (let j = -1; j <= w; j++) t.put(r, j, tex(RM, j < 0 ? 4 : j >= w ? 1 : tn)); }
+  const g = ph & 3; for (const [dr, dj, tn] of [[1, 0, 3], [1, 1, 2], [2, 0, 4], [2, 1, 3], [3, 0, 3], [3, 1, 1]]) t.put(r0 + dr, c + dj, tex(RX, Math.min(4, tn + (g === 1 && dr === 1 ? 1 : g === 3 && dr === 3 ? 1 : 0))));
+  if (g === 1 || g === 2) { t.put(r0 + 4, c + (g & 1), tex(RX, 4)); t.put(r0 + 5, c + (g & 1), tex(RX, 3)); if (g === 2) t.put(r0 + 4, c + 1, tex(RX, 3)); } }
 // a small flame standing off a tip (a candle's, a grave-light): two rows of the cloth's end alight and a point that leans with the phase
 function tipFlame(t, ramp, ph) {
   const E = t.E, w = t.w[E], c = w >> 1, lean = [0, -1, 0, 1][ph & 3], tall = ph & 1 ? 3 : 2;
@@ -274,7 +290,8 @@ const MARKS = {
   // the ossuary's ribs: three bars of bone, bowed where the cloth is broad
   rib(t, o) { const E = t.E; for (const e of [2, 5, 8]) { const r = E - e, w = t.w[r]; for (let j = 0; j < w; j++) t.put(r - (w >= 5 && j > 0 && j < w - 1 ? 1 : 0), j, tex(RA, j === 0 ? UP : AUTO)); } if (o.rich) t.row(E - 11, RM); },
   // the starless eclipse: a ring of starfire round the dark, on a panel of the void
-  eclipse(t, o) { const E = t.E, w = Math.min(5, t.w[E - 4]); for (let r = E - 9; r <= E; r++) t.row(r, RA); t.row(E - 10, RM);
+  eclipse(t, o) { const E = t.E, w = Math.min(5, t.w[E - 4]), big = o.band >= 2 && w >= 5; for (let r = E - (big ? 11 : 9); r <= E; r++) t.row(r, RA); t.row(E - (big ? 12 : 10), RM);
+    if (w >= 5) { const top = E - (big ? 8 : 7); stamp(t, top, ['.###.', '#...#', '#...#', '#...#', '.###.'], RM, 2); for (const [dr, j] of [[0, 1], [0, 2], [1, 0], [2, 0]]) t.put(top + dr, j, tex(RM, 4)); if (big) { for (const r of [top - 2, top + 6]) { t.put(r, 2, tex(RM, 4)); } t.put(top - 1, 2, tex(RM, 3)); t.put(top + 5, 2, tex(RM, 3)); t.put(top + 2, 2, tex(RM, 4)); } }
     if (w >= 5) { stamp(t, E - 7, ['.###.', '#...#', '#...#', '#...#', '.###.'], RM, 2); for (const [dr, j] of [[0, 1], [0, 2], [1, 0], [2, 0]]) t.put(E - 7 + dr, j, tex(RM, 4)); }
     else { stamp(t, E - 6, w === 4 ? ['####', '#..#', '#..#', '####'] : ['###', '#.#', '###'], RM, 2); t.put(E - 6, 0, tex(RM, 4)); t.put(E - 6, 1, tex(RM, 4)); t.put(E - 5, 0, tex(RM, 4)); } },
 };
@@ -309,70 +326,94 @@ const stars = (t, o, ph, stop = 3) => { let k = 0; for (let r = 5; r + 2 < t.E -
     t.put(r, c, tex(RX, open ? 3 : 2)); t.put(r + 1, c, tex(RX, open ? 4 : 3)); t.put(r + 2, c, tex(RX, open ? 3 : 2)); if (open && w >= 3) { t.put(r + 1, c - 1, tex(RX, s === 2 ? 3 : 2)); t.put(r + 1, c + 1, tex(RX, s === 2 ? 3 : 2)); } } };
 // blossoms worked down it that open and close
 const blooms = (t, o, ph) => { let k = 0; for (let r = 8; r + 2 < t.E - 3; r += 10, k++) { const w = t.w[r], c = w >= 5 ? 1 + (k & 1) * 2 : w >> 1, open = (ph + k) & 1; stamp(t, r, open && w >= 3 ? ['.#.', '###', '.#.'] : ['#', '#', '#'], RX, 3, c); t.put(r + 1, c, tex(RX, 4)); } };
+// what a living end does where its kind has no fire or frost of its own, in clusters and three or four clear moments:
+// a glint (a cross of five) that moves about the last rows over an end of the effect's light
+function glintEnd(t, ph, ramp = RX) { const E = t.E; t.row(E, ramp); t.row(E - 1, ramp); const r = [E - 3, E - 6, E - 9, E - 5][ph & 3], w = t.w[r]; if (r < 2) return; const c = Math.max(0, Math.min(w - 1, (w >> 1) + [0, -1, 1, 0][ph & 3]));
+  t.put(r, c, tex(ramp, 4)); t.put(r - 1, c, tex(ramp, 4)); t.put(r + 1, c, tex(ramp, 3)); if (w >= 3) { if (c > 0) t.put(r, c - 1, tex(ramp, 3)); if (c < w - 1) t.put(r, c + 1, tex(ramp, 3)); } }
+// a piece that comes away from the tip (a petal, a flake, a feather's end): whole, parting, fallen clear, gone, and the tip bitten where it was
+function shedEnd(t, ph, ramp = RX) { const r0 = Math.min(t.last(), t.rows - 7), w = Math.max(1, t.w[Math.min(r0, t.E)]), c = Math.max(0, (w >> 1) - 1), g = ph & 3;
+  for (const r of [r0 - 1, r0]) for (let j = 0; j < w; j++) if (t.has(r, j)) t.put(r, j, tex(ramp, r === r0 ? 3 : 2));
+  if (g) { t.cut(r0, c); if (w > 2) t.cut(r0, c + 1); }
+  const at = [1, 2, 4][g]; if (at === undefined) return; t.put(r0 + at, c, tex(ramp, 4)); t.put(r0 + at, c + 1, tex(ramp, 3)); t.put(r0 + at + 1, c + (g === 2 ? 1 : 0), tex(ramp, 3)); if (g < 2) t.put(r0 + at + 1, c + 1, tex(ramp, 2)); }
+// the last rows carried aside and back, as a feather's end or a ribbon's does in a draught
+function flutterEnd(t, ph) { const d = [0, 1, 0, -1][ph & 3], E = t.last(); for (let e = 0; e < 7; e++) t.shift(E - e, e < 4 ? d : 0); if (ph & 1) for (let e = 0; e < 2; e++) t.shift(E - e, d); }
 const FXS = {
-  burn: { n: 4, rate: 5, x: ['ENV.flame', [0, 1, 2, 3, 4]], cloth: burnEnd, mote: ['diamond', 'x', 2, 3, 'rise'], every: [7, 22], full: 'ITS ENDS BURN', shed: 'EMBERS FROM ITS TIPS' },
-  grave: { n: 4, rate: 6, x: ['GARRISON.hex', [1, 2, 3, 4, 5]], cloth: burnEnd, mote: ['wisp', 'x', 2, 3, 'drift'], every: [8, 22], full: 'GRAVE-FIRE EATS ITS ENDS', shed: 'GRAVE-LIGHT FROM ITS TIPS' },
-  wight: { n: 4, rate: 6, x: ['ENV.verdigris+HERO.verdigris', [1, 3, 4, 5, 5]], cloth: (t, o, ph) => tipFlame(t, RX, ph), mote: ['wisp', 'x', 3, 4, 'drift'], every: [9, 24], full: 'A GRAVE-LIGHT AT EACH TIP', shed: 'GRAVE-LIGHT FROM ITS TIPS' },
-  candle: { n: 4, rate: 6, x: 'ENV.glassG', cloth: (t, o, ph) => tipFlame(t, RM, ph), mote: ['diamond', 'x', 3, 4, 'rise'], every: [10, 26], full: 'ITS TIPS ARE CANDLE FLAMES', shed: 'CANDLE SPARKS FROM ITS TIPS' },
-  bleed: { n: 6, rate: 8, x: ['ENV.blood+ARMS.crimson', [2, 4, 5, 7, 8]], cloth: dropEnd, mote: ['drop', 'x', 2, 3, 'drop'], every: [0, 30], drips: 5, full: 'IT DRIPS BLOOD', shed: 'A DROP OF BLOOD, NOW AND THEN' },
-  drip: { n: 6, rate: 7, x: 'GARRISON.oath', cloth: dropEnd, mote: ['drop', 'x', 2, 3, 'drop'], every: [0, 30], drips: 5, sheen: [3, 60], full: 'THE TIDE RUNS DOWN IT AND DRIPS', shed: 'A DROP OF THE SEA, NOW AND THEN' },
-  // rime: the end is frosted by a ragged line, icicles off the tip, a glint that moves about it
-  frost: { n: 6, rate: 11, x: ['ENV.ice', [2, 3, 4, 5, 6]], cloth: (t, o, ph) => { const E = t.E, wE = t.w[E], k = E < 30 ? 0.7 : 1; each(t, (r, j, w, e) => { if (e < RIME[j % 6] * k) t.dye(r, j, RX); }, E - 14);
-      t.put(E + 1, 0, tex(RX, 3)); t.put(E + 2, 0, tex(RX, 4)); if (wE > 2) { t.put(E + 1, wE - 1, tex(RX, 2)); t.put(E + 2, wE - 1, tex(RX, 3)); t.put(E + 3, wE - 1, tex(RX, 4)); if (wE > 3) t.put(E + 1, wE >> 1, tex(RX, 3)); }
-      const g = [[E - 2, 0], [E - 6, Math.min(1, wE - 1)], [E - 4, Math.max(0, wE - 2)]][ph % 3]; if (ph !== 3) { t.put(g[0], g[1], tex(RX, 4)); t.put(g[0] - 1, g[1], tex(RX, 4)); if (ph < 3) t.put(g[0], g[1] + (g[1] ? -1 : 1), tex(RX, 4)); } }, mote: ['flake', 'x', 3, 4, 'fall'], every: [12, 30], full: 'RIME ON ITS ENDS, ICE AT ITS TIPS', shed: 'FROST FROM ITS TIPS' },
-  stars: { n: 8, rate: 9, x: 'GARRISON.starfire', cloth: (t, o, ph) => stars(t, o, ph, o.mark ? 12 : 3), mote: ['cross', 'x', 3, 4, 'hang'], every: [12, 30], full: 'STARS COME AND GO IN IT', shed: 'A STAR FROM ITS TIPS, NOW AND THEN' },
+  burn: { n: 4, rate: 5, x: ['ENV.flame', [0, 1, 2, 3, 4]], cloth: burnEnd, lite: 'flame', mote: ['diamond', 'x', 2, 3, 'rise'], every: [7, 22], full: 'ITS ENDS BURN', shed: 'ITS TIPS SMOULDER' },
+  grave: { n: 4, rate: 6, x: ['GARRISON.hex', [1, 2, 3, 4, 5]], cloth: burnEnd, lite: 'flame', mote: ['wisp', 'x', 2, 3, 'drift'], every: [8, 22], full: 'GRAVE-FIRE EATS ITS ENDS', shed: 'GRAVE-LIGHT AT ITS TIPS' },
+  wight: { n: 4, rate: 6, x: ['GARRISON.hex', [1, 2, 3, 4, 5]], cloth: (t, o, ph) => tipFlame(t, RX, ph), lite: 'flame', mote: ['wisp', 'x', 3, 4, 'drift'], every: [9, 24], full: 'A GRAVE-LIGHT AT EACH TIP', shed: 'GRAVE-LIGHT AT ITS TIPS' },
+  candle: { n: 4, rate: 6, x: 'ENV.glassG', cloth: (t, o, ph) => tipFlame(t, RM, ph), lite: 'flame', mote: ['diamond', 'x', 3, 4, 'rise'], every: [10, 26], full: 'ITS TIPS ARE CANDLE FLAMES', shed: 'ITS TIPS ARE CANDLE FLAMES' },
+  bleed: { n: 6, rate: 8, x: ['ENV.blood+ARMS.crimson', [2, 4, 5, 7, 8]], cloth: dropEnd, lite: 'shed', mote: ['drop', 'x', 2, 3, 'drop'], every: [0, 30], drips: 5, full: 'IT DRIPS BLOOD', shed: 'A DROP OF BLOOD, NOW AND THEN' },
+  drip: { n: 6, rate: 7, x: 'GARRISON.oath', cloth: dropEnd, lite: 'shed', mote: ['drop', 'x', 2, 3, 'drop'], every: [0, 30], drips: 5, sheen: [3, 60], full: 'THE TIDE RUNS DOWN IT AND DRIPS', shed: 'A DROP OF THE SEA, NOW AND THEN' },
+  // rime: the end is frosted by a ragged line, icicles off the tip that grow and break, a glint that moves about it
+  frost: { n: 6, rate: 9, x: ['ENV.ice', [2, 3, 4, 5, 6]], cloth: (t, o, ph) => { const E = t.E, wE = t.w[E], k = E < 30 ? 0.7 : 1; each(t, (r, j, w, e) => { if (e < RIME[j % 6] * k) t.dye(r, j, RX); }, E - 14);
+      const len = [1, 2, 3, 4, 2, 0][ph]; for (let i = 1; i <= len; i++) t.put(E + i, 0, tex(RX, i === len ? 4 : 3)); if (wE > 2) for (let i = 1; i <= [3, 4, 1, 2, 3, 4][ph]; i++) t.put(E + i, wE - 1, tex(RX, i > 2 ? 4 : 2));
+      const g = [[E - 2, 0], [E - 6, Math.min(1, wE - 1)], [E - 4, Math.max(0, wE - 2)]][ph % 3]; t.put(g[0], g[1], tex(RX, 4)); t.put(g[0] - 1, g[1], tex(RX, 4)); t.put(g[0], g[1] + (g[1] ? -1 : 1), tex(RX, 4)); }, lite: 'shed', mote: ['flake', 'x', 3, 4, 'fall'], every: [12, 30], full: 'RIME ON ITS ENDS, ICE AT ITS TIPS', shed: 'FROST AT ITS TIPS' },
+  stars: { n: 8, rate: 8, x: 'GARRISON.starfire', cloth: (t, o, ph) => { stars(t, o, ph, o.mark ? 12 : 9); if (!o.mark) glintEnd(t, ph >> 1); }, lite: 'glint', mote: ['cross', 'x', 3, 4, 'hang'], every: [12, 30], full: 'STARS COME AND GO IN IT', shed: 'A STAR AT ITS TIPS' },
+  // the starless: stars pricked down it that come and go, and a cold light standing off each tip
+  nova: { n: 8, rate: 7, x: 'GARRISON.starfire', cloth: (t, o, ph) => { stars(t, o, ph, 13); tipFlame(t, RX, ph); }, lite: 'flame', mote: ['cross', 'x', 3, 4, 'hang'], every: [10, 28], full: 'STARS GO OUT IN IT, ONE BURNS AT EACH TIP', shed: 'A COLD LIGHT AT ITS TIPS' },
   // a shroud: the end thins to two tendrils that sway
   ghost: { n: 4, rate: 9, x: 'GARRISON.oath', cloth: (t, o, ph) => { const E = t.E; for (let e = 0; e < 7; e++) { const r = E - e, w = t.w[r], a = ((e + ph) >> 1) & 1, b = w - 1 - (((e + ph + 1) >> 1) & 1), q = t.rampAt(r, 0), wide = e >= 4 && w >= 5; for (let j = -1; j <= w; j++) t.cut(r, j);
         t.put(r, a, tex(e < 3 ? RX : q, e < 3 ? 3 : AUTO)); if (wide) t.put(r, a + 1, tex(q)); if (b > a + (wide ? 1 : 0)) { t.put(r, b, tex(e < 3 ? RX : q, e < 3 ? 2 : AUTO)); if (wide && b - 1 > a + 1) t.put(r, b - 1, tex(q)); } }
-      const a = ((ph + 3) >> 1) & 1; t.put(E + 1, a, tex(RX, 3)); t.put(E + 2, a, tex(RX, 2)); t.put(E + 3, a ^ 1, tex(RX, 2)); t.put(E + 4, a ^ 1, tex(RX, 1)); }, mote: ['wisp', 'x', 2, 3, 'drift'], every: [9, 24], full: 'ITS ENDS THIN TO MIST', shed: 'MIST FROM ITS TIPS' },
-  gild: { n: 1, rate: 60, x: 'HERO.gold', cloth: (t) => { for (let r = 0; r <= t.E; r++) if (t.has(r, 0)) t.put(r, 0, tex(RX)); }, mote: ['glint', 'x', 3, 4, 'glint'], every: [12, 30], sheen: [2, 56], full: 'GOLD THAT CATCHES THE LIGHT', shed: 'GLINTS OF GOLD' },
-  moon: { n: 1, rate: 60, x: 'ARMS.silver', cloth: (t) => { for (let r = 0; r <= t.E; r++) if (t.has(r, 0)) t.put(r, 0, tex(RX)); }, mote: ['glint', 'x', 3, 4, 'glint'], every: [13, 32], sheen: [2, 56], full: 'THE MOON RUNS DOWN ITS EDGE', shed: 'GLINTS OF SILVER' },
-  petal: { n: 2, rate: 40, x: ['FOLK.pink', [1, 2, 3, 4, 5]], cloth: blooms, mote: ['petal', 'x', 2, 3, 'blow'], every: [10, 26], full: 'IT BLOOMS, AND SHEDS ITS PETALS', shed: 'A PETAL, NOW AND THEN' },
-  // smoke: the hem smoulders under a charred edge
-  smoke: { n: 4, rate: 9, x: ['ARMS.ember', [0, 1, 2, 3, 4]], cloth: (t, o, ph) => { const E = t.E; for (let r = E - 5; r <= E - 2; r++) t.tones(r, DOWN); t.tones(E - 2, 0); for (const r of [E - 1, E]) { t.row(r, RX); t.tones(r, [1, 2, 3, 2][(ph + (r === E ? 0 : 1)) & 3]); } }, mote: ['wisp', 'ARMS.ray', 1, 2, 'drift'], every: [9, 24], full: 'ITS HEM SMOULDERS', shed: 'SMOKE FROM ITS TIPS' },
-  rune: { n: 1, rate: 8, x: 'GARRISON.starfire', cloth: () => {}, mote: ['glint', 'a', 3, 4, 'glint'], every: [12, 30], full: 'ITS RUNES LIGHT IN TURN', shed: 'ITS RUNES LIGHT IN TURN' },   // (the glyphs' turn is the cloth's: CLOTH.runes)
-  feather: { n: 1, rate: 60, x: 'GARRISON.tails', cloth: () => {}, mote: ['feather', 's', 2, 3, 'blow'], every: [12, 28], full: 'IT SHEDS FEATHERS', shed: 'A FEATHER, NOW AND THEN' },
-  // a spark that runs down the crest
-  spark: { n: 12, rate: 3, x: 'GARRISON.storm', cloth: (t, o, ph) => { const r = ph * 4 + 1; if (ph > 9 || r + 2 > t.E - (o.mark ? 4 : 0)) return; for (const k of [0, 1, 2]) { if (t.has(r + k, 0)) t.put(r + k, 0, tex(RX, k === 1 ? 4 : 3)); if (k === 1 && t.w[r + k] > 2 && t.has(r + k, 1)) t.put(r + k, 1, tex(RX, 3)); } }, mote: ['cross', 'x', 3, 4, 'snap'], every: [7, 20], full: 'A SPARK RUNS DOWN IT', shed: 'SPARKS FROM ITS TIPS' },
-  // moss: blooms that swell and fade
-  spore: { n: 2, rate: 30, x: ['GARRISON.hex', [1, 2, 3, 4, 5]], cloth: (t, o, ph) => { let k = 0; for (let r = 7; r + 1 < t.E - 2; r += 9, k++) { const w = t.w[r], j = k & 1 ? Math.max(0, w - 2) : 0, big = (ph ^ k) & 1; for (const [dr, dj] of [[0, 0], [0, 1], [1, 0], [1, 1]]) if (t.has(r + dr, j + dj)) t.put(r + dr, j + dj, tex(RX, dr + dj === 0 ? 3 : 2)); if (big && t.has(r + 2, j)) { t.put(r + 2, j, tex(RX, 1)); if (t.has(r - 1, j + 1)) t.put(r - 1, j + 1, tex(RX, 2)); } } }, mote: ['flake', 'x', 2, 3, 'drift'], every: [11, 28], full: 'MOSS BLOOMS ON IT', shed: 'SPORES FROM ITS TIPS' },
-  // rust: it is eaten in patches, and sheds them
-  flake: { n: 1, rate: 60, x: 'ZOMBIE.rust', cloth: (t) => { let k = 0; for (let r = 9; r + 2 < t.E; r += 8, k++) { const w = t.w[r], j = k & 1 ? 0 : Math.max(0, w - 2); for (const [dr, dj] of [[0, 0], [1, 0], [1, 1], [2, 0]]) if (t.has(r + dr, j + dj)) t.put(r + dr, j + dj, tex(RX, dr === 1 ? 1 : 0)); } }, mote: ['flake', 'x', 2, 3, 'fall'], every: [10, 26], full: 'IT RUSTS, AND SHEDS ITS RUST', shed: 'FLAKES OF RUST' },
-  bone: { n: 1, rate: 60, x: 'ARMS.ivory', cloth: () => {}, mote: ['flake', 'x', 3, 4, 'fall'], every: [10, 26], full: 'IT SHEDS BONE DUST', shed: 'BONE DUST, NOW AND THEN' },
-  dust: { n: 1, rate: 60, x: 'ARMS.ash', cloth: () => {}, mote: ['puff', 'x', 2, 3, 'drift'], every: [12, 28], full: 'THE ROAD\'S DUST FALLS FROM IT', shed: 'A LITTLE OF THE ROAD\'S DUST' },
+      const a = ((ph + 3) >> 1) & 1; t.put(E + 1, a, tex(RX, 3)); t.put(E + 2, a, tex(RX, 2)); t.put(E + 3, a ^ 1, tex(RX, 2)); t.put(E + 4, a ^ 1, tex(RX, 1)); }, lite: 'shed', mote: ['wisp', 'x', 2, 3, 'drift'], every: [9, 24], full: 'ITS ENDS THIN TO MIST', shed: 'MIST AT ITS TIPS' },
+  gild: { n: 4, rate: 8, x: 'HERO.gold', cloth: (t, o, ph) => { for (let r = 0; r <= t.E; r++) if (t.has(r, 0)) t.put(r, 0, tex(RX)); glintEnd(t, ph); }, lite: 'glint', mote: ['glint', 'x', 3, 4, 'glint'], every: [12, 30], sheen: [2, 56], full: 'GOLD THAT CATCHES THE LIGHT', shed: 'A GLINT OF GOLD AT ITS TIPS' },
+  moon: { n: 4, rate: 8, x: 'ARMS.silver', cloth: (t, o, ph) => { for (let r = 0; r <= t.E; r++) if (t.has(r, 0)) t.put(r, 0, tex(RX)); glintEnd(t, ph); }, lite: 'glint', mote: ['glint', 'x', 3, 4, 'glint'], every: [13, 32], sheen: [2, 56], full: 'THE MOON RUNS DOWN ITS EDGE', shed: 'A GLINT OF SILVER AT ITS TIPS' },
+  petal: { n: 4, rate: 11, x: ['FOLK.pink', [1, 2, 3, 4, 5]], cloth: (t, o, ph) => { blooms(t, o, ph >> 1); if (!o.mark) shedEnd(t, ph); }, lite: 'shed', mote: ['petal', 'x', 2, 3, 'blow'], every: [10, 26], full: 'IT BLOOMS, AND SHEDS ITS PETALS', shed: 'A PETAL AT ITS TIPS' },
+  // smoke: the end smoulders under a charred edge, the glow crawling across it
+  smoke: { n: 4, rate: 8, x: ['ARMS.ember', [0, 1, 2, 3, 4]], cloth: (t, o, ph) => { const E = t.E; for (let r = E - 8; r <= E - 5; r++) t.tones(r, DOWN); t.tones(E - 5, 0); for (let e = 0; e < 5; e++) { const r = E - e, w = t.w[r]; for (let j = 0; j < w; j++) if (t.has(r, j)) t.put(r, j, tex(RX, ((j + e + ph) & 3) < 2 ? (e < 2 ? 4 : 3) : 1)); } if (ph & 1) { t.put(E + 1, 0, tex(RX, 3)); t.put(E + 2, 0, tex(RX, 2)); } else { t.put(E + 1, Math.max(0, t.w[E] - 1), tex(RX, 3)); } }, lite: 'flame', mote: ['wisp', 'ARMS.ray', 1, 2, 'drift'], every: [9, 24], full: 'ITS ENDS SMOULDER', shed: 'ITS TIPS SMOULDER' },
+  rune: { n: 4, rate: 8, x: 'GARRISON.starfire', cloth: () => {}, lite: 'glint', mote: ['glint', 'a', 3, 4, 'glint'], every: [12, 30], full: 'ITS RUNES LIGHT IN TURN', shed: 'ITS RUNES LIGHT IN TURN' },   // (the glyphs' turn is the cloth's: CLOTH.runes)
+  feather: { n: 4, rate: 8, x: 'ARMS.silver', cloth: (t, o, ph) => { if (!o.mark) shedEnd(t, ph, RS); flutterEnd(t, ph); }, lite: 'flutter', mote: ['feather', 's', 2, 3, 'blow'], every: [12, 28], full: 'ITS END STIRS, AND SHEDS FEATHERS', shed: 'ITS END STIRS LIKE A FEATHER' },
+  // a spark that runs down the crest, and a second at the tip
+  spark: { n: 12, rate: 3, x: 'GARRISON.storm', cloth: (t, o, ph) => { const r = ph * 4 + 1; if (ph <= 9 && r + 2 <= t.E - (o.mark ? 4 : 0)) for (const k of [0, 1, 2]) { if (t.has(r + k, 0)) t.put(r + k, 0, tex(RX, k === 1 ? 4 : 3)); if (t.w[r + k] > 2 && t.has(r + k, 1)) t.put(r + k, 1, tex(RX, k === 1 ? 4 : 3)); } if (!o.mark && ph > 8) glintEnd(t, ph); }, lite: 'glint', mote: ['cross', 'x', 3, 4, 'snap'], every: [7, 20], full: 'A SPARK RUNS DOWN IT', shed: 'A SPARK AT ITS TIPS' },
+  // moss: blooms that swell and fade, and a tuft of it that drops from the tip
+  spore: { n: 4, rate: 12, x: ['GARRISON.hex', [1, 2, 3, 4, 5]], cloth: (t, o, ph) => { let k = 0; for (let r = 7; r + 1 < t.E - 6; r += 9, k++) { const w = t.w[r], j = k & 1 ? Math.max(0, w - 2) : 0, big = ((ph >> 1) ^ k) & 1; for (const [dr, dj] of [[0, 0], [0, 1], [1, 0], [1, 1]]) if (t.has(r + dr, j + dj)) t.put(r + dr, j + dj, tex(RX, dr + dj === 0 ? 4 : 3)); if (big) { if (t.has(r + 2, j)) t.put(r + 2, j, tex(RX, 2)); if (t.has(r - 1, j + 1)) t.put(r - 1, j + 1, tex(RX, 3)); if (t.has(r + 2, j + 1)) t.put(r + 2, j + 1, tex(RX, 2)); } } shedEnd(t, ph); }, lite: 'shed', mote: ['flake', 'x', 2, 3, 'drift'], every: [11, 28], full: 'MOSS BLOOMS ON IT', shed: 'MOSS AT ITS TIPS' },
+  // rust: it is eaten in patches, and its end flakes away
+  flake: { n: 4, rate: 10, x: 'ZOMBIE.rust', cloth: (t, o, ph) => { let k = 0; for (let r = 9; r + 2 < t.E - 5; r += 8, k++) { const w = t.w[r], j = k & 1 ? 0 : Math.max(0, w - 2); for (const [dr, dj] of [[0, 0], [1, 0], [1, 1], [2, 0]]) if (t.has(r + dr, j + dj)) t.put(r + dr, j + dj, tex(RX, dr === 1 ? 1 : 0)); } shedEnd(t, ph); }, lite: 'shed', mote: ['flake', 'x', 2, 3, 'fall'], every: [10, 26], full: 'IT RUSTS, AND ITS END FLAKES AWAY', shed: 'RUST AT ITS TIPS' },
+  bone: { n: 4, rate: 10, x: 'ARMS.ivory', cloth: () => {}, lite: 'shed', mote: ['flake', 'x', 3, 4, 'fall'], every: [10, 26], full: 'IT SHEDS BONE DUST', shed: 'BONE DUST, NOW AND THEN' },
+  dust: { n: 4, rate: 10, x: 'ARMS.ash', cloth: () => {}, lite: 'shed', mote: ['puff', 'x', 2, 3, 'drift'], every: [12, 28], full: 'THE ROAD\'S DUST FALLS FROM IT', shed: 'A LITTLE OF THE ROAD\'S DUST' },
 };
+const LITE = { glint: (t, ph) => glintEnd(t, ph), shed: (t, ph) => shedEnd(t, ph), flutter: (t, ph) => flutterEnd(t, ph), flame: (t, ph) => tipFlame(t, RX, ph) };   // a touch of it (tiers 12-14): only the tip lives
 const SH = { cross: [[1, 0], [0, 1, 3], [1, 2]], diamond: [[1, 0], [0, 1, 3], [0, 2, 3], [1, 3]], flake: [[0, 0, 2], [1, 1, 2]], feather: [[2, 0, 2], [1, 1, 2], [0, 2, 2]], petal: [[0, 0, 2], [0, 1, 3], [1, 2, 2]],
   puff: [[1, 0, 2], [0, 1, 4], [1, 2, 3]], drop: [[0, 0, 2], [0, 1, 2], [0, 2, 2]], wisp: [[0, 0, 2], [1, 1, 2], [1, 2, 2], [0, 3, 2]], glint: [[1, 0], [1, 1], [0, 2, 3], [1, 3], [1, 4]] };   // every mote a shape of three to six pixels, never one (as src/coatfx.js)
 // what a dye does when its scarf lives (a cloth or a set's mark may say otherwise)
 const FX_OF = { wine: 'petal', blood: 'bleed', ember: 'burn', rust: 'flake', ochre: 'gild', moss: 'spore', sea: 'drip', night: 'stars', ash: 'smoke', linen: 'ghost', ivory: 'frost', grey: 'smoke', silver: 'moon', copper: 'spark', shroud: 'ghost',
   rag: 'dust', gold: 'gild', coat: 'drip', leather: 'burn', horn: 'smoke', ebony: 'stars', purple: 'stars', rose: 'petal', olive: 'spore', frost: 'frost', storm: 'spark', slate: 'moon', venom: 'grave', lichen: 'spore', heather: 'ghost' };
-// the weave of each set's house: every scarf of a set is worked in its house's pattern, in a cloth that grows richer as the
-// road deepens (early, in the middle, late), whatever its own parts said; and none is of a cut too narrow to carry the mark
-const HOUSE = { sexton: ['stitched', 'wool', 'wool', 'velvet'], vigil: ['bordered', 'wool', 'silk', 'silk'], rookery: ['chevrons', 'wool', 'wool', 'feather'], founder: ['stripes', 'knit', 'wool', 'velvet'],
-  pilgrim: ['plain', 'wool', 'wool', 'wool'], widow: ['plain', 'wool', 'lace', 'lace'], ossuary: ['dotted', 'wool', 'wool', 'beaded'], starless: ['plain', 'wool', 'velvet', 'velvet'] };
-const BROAD = { pennon: 'scarf', veil: 'stole', cord: 'scarf', sash: 'scarf' };
-const MARK_FX = { cross: 'wight', flame: 'candle', feather: 'feather', bell: 'spark', shell: 'dust', rose: 'petal', rib: 'bone', eclipse: 'stars' };
-// a dye too dark to be seen on the castle's stone is worn a step or two up its ramp, its lights taken from a master ramp that carries on from it
-const LIFT = { ebony: [1, 'GARRISON.tails'], 'ARMS.ebony': [1, 'GARRISON.tails'], night: [1, 'GARRISON.starfire'], 'ARMS.obsidian': [1, 'GARRISON.starfire'], leather: [1, 'ARMS.copper'], slate: [1, 'ARMS.silver'], 'FOLK.black': [2, 'GARRISON.tails'] };
+// The houses of the sets. A house's scarf DEEPENS a step at a time and never loses what it had:
+//   early (tiers 0-5)   its ground (g: 'second' as the livery has it, 'cloth' for the rookery's black, 'pale' for the sexton's
+//                       upper verdigris), its own weave if it has one from the first (w0), and its mark at the ends;
+//   the middle (6-11)   + the house's second weave (w1) down the whole of it;
+//   late (12-17)        + a selvedge of the set's metal along the lit edge, on the broad cut (a stole), the mark grown;
+//   from tier 15        + it lives.
+// Its own parts and noun are set aside: every scarf of a house is of the house's make.
+const HOUSE = { sexton: { g: 'pale', w0: 'selvedge', w1: 'ticks', cloth: 'wool' }, vigil: { w1: 'bordered', cloth: 'silk' }, rookery: { g: 'cloth', w1: 'chevrons', cloth: 'feather' }, founder: { w0: 'stripes', w1: 'stitched', cloth: 'knit' },
+  pilgrim: { w1: 'stripes', cloth: 'wool' }, widow: { w1: 'bordered', cloth: 'lace' }, ossuary: { w0: 'dotted', w1: 'stitched', cloth: 'wool' }, starless: { w1: 'pricked', cloth: 'velvet' } };
+const MARK_FX = { cross: 'wight', flame: 'candle', feather: 'feather', bell: 'spark', shell: 'dust', rose: 'petal', rib: 'bone', eclipse: 'nova' };
+// (a dye too dark to be seen on the castle's stone is carried up its ramp until it is: `seen`, below)
+
 const OLD_TIER = { mourning: 3, ravenmantle: 6, embercoat: 9, vespercloak: 12, pall: 15 };   // the scarves the road began with have no tier of their own
 
 // ---------------------------------------------------------------- colours
 const lum = (h) => 0.2126 * parseInt(h.slice(1, 3), 16) + 0.7152 * parseInt(h.slice(3, 5), 16) + 0.0722 * parseInt(h.slice(5, 7), 16);
 const five = (R) => (R.length === 5 ? R : [0, 1, 2, 3, 4].map((n) => R[Math.round((n * (R.length - 1)) / 4)]));
 const steps = (PAL, key) => { const d = DYES[key]; if (d) { const R = (PAL && PAL[d[0]] && PAL[d[0]][d[1]]) || []; return d[2] ? d[2].map((i) => R[i]).filter(Boolean) : R; }
-  const R = String(key).split('+').flatMap((q) => { const [g, m] = q.split('.'); return (PAL && PAL[g] && PAL[g][m]) || []; }); return String(key).includes('+') ? [...R].sort((a, b) => lum(a) - lum(b)) : R; };
-// a dye (a key of DYES) or a master ramp ('GROUP.name'; 'A+B' joins two, darkest first; [ramp, the steps taken]) as five steps, dark to light
-export function rampAt(PAL, key) {
-  const R = Array.isArray(key) ? key[1].map((i) => steps(PAL, key[0])[i]).filter(Boolean) : steps(PAL, key); if (!R.length) return SCARF;
-  const F = five(R), up = LIFT[key]; if (!up) return F;
-  const more = steps(PAL, up[1]).filter((h) => lum(h) > lum(F[4]) + 12); return [...F, ...more, F[4], F[4]].slice(up[0], up[0] + 5);
-}
-const darker = (R) => [R[0], R[0], R[1], R[2], R[3]];   // the far tail: every step one down
+  const R = String(key).split('+').flatMap((q) => { const [g, m] = q.split('.'); return (PAL && PAL[g] && PAL[g][m]) || []; }); return String(key).includes('+') ? [...new Set(R)].sort((a, b) => lum(a) - lum(b)) : R; };   // (two ramps joined: sorted dark to light, no step twice, as src/coat.js rampOf)
+// a dye (a key of DYES) or a master ramp ('GROUP.name'; 'A+B' joins two; [ramp, the steps taken]) as five steps, dark to light
+export function rampAt(PAL, key) { const R = Array.isArray(key) ? key[1].map((i) => steps(PAL, key[0])[i]).filter(Boolean) : steps(PAL, key); return R.length ? five(R) : SCARF; }
 const rgbd = (a, b) => { const p = (h, i) => parseInt(h.slice(i, i + 2), 16); return Math.hypot(p(a, 1) - p(b, 1), p(a, 3) - p(b, 3), p(a, 5) - p(b, 5)); };
+// the master colour that carries a ramp on past its last step: the nearest in hue of all the palette's that is clearly lighter
+const ALL = new WeakMap(), allOf = (PAL) => { let a = ALL.get(PAL); if (!a) { a = [...new Set(Object.values(PAL).flatMap((g) => Object.values(g).filter(Array.isArray).flat()))]; ALL.set(PAL, a); } return a; };
+function lighter(PAL, h) { const l0 = lum(h), k = (l0 + 40) / Math.max(10, l0), want = '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join(''); let best = h, bd = 1e9;
+  for (const c of allOf(PAL)) { const l = lum(c); if (l < l0 + 16 || l > l0 + 90) continue; const d = rgbd(c, want); if (d < bd) { bd = d; best = c; } } return best; }
+const lift = (PAL, R) => [R[1], R[2], R[3], R[4], lighter(PAL, R[4])];
+// SEEN: no scarf is lost on the castle's stone. A ramp is carried up until its lit edge stands two steps and more over
+// the dark walls and its body clear of them; and the palest lose their last step, so no scarf outshines his face.
+function seen(PAL, R) { if (!PAL) return R; for (let k = 0; k < 3 && (lum(R[3]) < 98 || lum(R[2]) < 46); k++) R = lift(PAL, R); return lum(R[4]) > 236 ? [R[0], R[1], R[2], R[3], R[3]] : R; }
+// his own coat's hue: a scarf dyed near it would melt into the coat, so it is given a selvedge and a wrap of another family
+const COAT = ['#1c4e58', '#2a7076', '#143543'], coatish = (R) => { const h = R[2], r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), bl = parseInt(h.slice(5, 7), 16); return g > r + 14 && bl > r + 6 && COAT.some((c) => rgbd(h, c) < 72); };   // (a blue-green, and near it)
+const darker = (R) => [R[0], R[0], R[1], R[2], R[3]];   // the far tail: every step one down
 // the thread of metal a rich scarf is worked with: gold or silver, whichever stands further off both its colours
 const threadFor = (PAL, S, A) => { const G = rampAt(PAL, 'HERO.gold'), V = rampAt(PAL, 'ARMS.silver'); return Math.min(rgbd(G[3], S[2]), rgbd(G[3], A[2])) >= Math.min(rgbd(V[3], S[2]), rgbd(V[3], A[2])) ? G : V; };
 // the second colour must part from the first: where their middles are too near in value it is worn a step up its ramp, or down
-const apart = (S, A) => (Math.abs(lum(A[2]) - lum(S[2])) >= 26 ? A : lum(A[3]) - lum(S[2]) >= lum(S[2]) - lum(A[1]) ? [A[1], A[2], A[3], A[4], A[4]] : darker(A));
+const apart = (PAL, S, A) => { const d = (R) => Math.abs(lum(R[2]) - lum(S[2])); if (d(A) >= 46 || !PAL) return A; const up = lift(PAL, A), up2 = lift(PAL, up), dn = darker(A); return [up, dn, up2].filter((R) => lum(R[2]) > 40).sort((a, b) => (d(b) >= 46) - (d(a) >= 46) || d(b) - d(a))[0] || up2; };   // (three steps of value between a pattern's two dyes, or the pattern goes to mud)
 
 // ---------------------------------------------------------------- the look of a scarf
 const hashS = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -384,31 +425,49 @@ export function scarfFxOf(id, it) {
 }
 // in a few words, for the Outfit page (as src/coat.js lookWords)
 export const scarfWords = (id, it) => { const f = scarfFxOf(id, it); return !f ? '' : f.full ? FXS[f.kind].full : 'A TOUCH: ' + FXS[f.kind].shed; };
+const NO_EDGE = new Set(['bordered', 'stitched', 'halved', 'counter']), NARROW = new Set(['pennon', 'cord', 'rope', 'sash']);
 // one tail of a look at one phase, flat (which: 0 the near tail, 1 the far one, 2 the icon's)
 function weave(L, which, ph) {
-  const cut = CUTS[L.cut], t = new Tail(which === 2 ? cut.i : which ? cut.b : cut.a), o = { rich: L.rich, seed: L.seed + (which === 1 ? 1 : 0), far: which === 1, glow: L.runic ? ph - 1 : -2, mark: L.mark, flick: L.runic ? 0 : ph }, F = L.fx && L.fx.full ? FXS[L.fx.kind] : null;
-  (PATTERN[L.pattern] || PATTERN.plain)(t, o);
-  if (L.rich >= 1 && L.pattern !== 'fringe' && L.cut !== 'pennon' && L.cut !== 'cord' && L.cut !== 'veil') t.tones(t.E - 1, DOWN);   // a turned hem
-  if (L.rich >= 2 && !L.mark && !THREADED.has(L.pattern) && L.cut !== 'sash' && L.cut !== 'muffler' && L.cut !== 'stole' && t.w[t.E - 3] > 1) t.row(t.E - 3, RM);   // a line of metal thread above it, where nothing else has worked one
-  (CLOTH[L.texture] || CLOTH.wool)(t, o);
-  // a set's scarf: its mark at the end, and above it the bars of its rank (one of the cloth's colour by the middle of the castle, one of metal after it, two at the end of the road)
-  if (L.mark) { MARKS[L.mark](t, o); if (L.rich) t.row(t.E - 13, L.rich >= 2 ? RM : RA); if (L.rich >= 3) t.row(t.E - 15, RM); if (cut.end === 'torn') tear(t, o.seed + 1); }
-  else { const end = L.pattern === 'fringe' ? 'fringe' : L.texture === 'frayed' ? null : cut.end; if (end) ENDS[end](t, o); }
-  if (F) F.cloth(t, o, L.runic ? 0 : ph);
-  // a weight at the tip: a bead of four on beaded cloth, a jewel on a relic (not where the tip burns, drips or carries a mark of its own)
-  if ((L.texture === 'beaded' || L.rare) && !(F && /burn|grave|wight|candle|ghost|bleed|drip|frost/.test(L.fx.kind)) && L.mark !== 'bell' && L.mark !== 'flame' && L.mark !== 'feather') bead(t, L.rare ? RM : RA, Math.min(t.last() + 1, t.rows - 3));
+  const cut = CUTS[L.cut], t = new Tail(which === 2 ? cut.i : which ? cut.b : cut.a), F = L.fx ? FXS[L.fx.kind] : null, full = !!L.fx && L.fx.full, E = t.E;
+  const o = { rich: L.rich, tier: L.tier, band: L.band, seed: L.seed + (which === 1 ? 1 : 0), far: which === 1, glow: L.runic ? ph - 1 : -2, mark: L.mark, flick: L.runic ? 0 : ph };
+  if (L.house) {   // a set's scarf, of its house's make
+    const H = L.house, o1 = { ...o, rich: 1 }; if (H.w0) PATTERN[H.w0](t, o1); if (L.band >= 1 && H.w1) PATTERN[H.w1](t, o1);
+    if (L.band >= 2 || L.rare) for (let r = 0; r <= E; r++) if (t.has(r, 0)) t.put(r, 0, tex(RM));   // late (and on a relic): a selvedge of the set's metal along the lit edge
+    (CLOTH[L.texture] || CLOTH.wool)(t, o1); MARKS[L.mark](t, o); if (L.band >= 2) t.row(E - 14, RM);
+  } else {
+    let pat = PATTERN[L.pattern] ? L.pattern : 'plain'; if (pat === 'device' && L.tier < 4) pat = 'tipped';   // no device below tier 4
+    PATTERN[pat](t, o);
+    const K = L.K, edge = !NO_EDGE.has(pat);
+    // IDENTITY IN THE BODY: from tier 4 a scarf carries its second colour (or its metal) down its dark edge in dashes three
+    // rows long and seven apart, which no crumple hides; from tier 8 the edge is whole, and the cloth bears a device
+    if (L.tier >= 8 && edge) each(t, (r, j, w) => { if (j === w - 1 && w >= 2) t.dye(r, j, K); });
+    else if (L.tier >= 4 && edge && !ALONG.has(pat)) each(t, (r, j, w) => { if (j === w - 1 && w >= 2 && r % 7 < 3) t.dye(r, j, K); });
+    if (L.coatish) for (let r = 0; r <= E; r++) if (t.w[r] >= 2 && t.has(r, 0)) t.put(r, 0, tex(K));   // (a scarf of his coat's hue: a selvedge of another family along its lit edge too)
+    if (L.tier >= 8 && pat !== 'device' && pat !== 'embroidery' && !ALONG.has(pat) && pat !== 'halved' && pat !== 'counter' && !NARROW.has(L.cut)) { const D = DEVICES[L.seed % DEVICES.length], r0 = t.spot(7, 5), w = Math.max(3, Math.min(5, t.w[r0 + 2])); if (t.w[r0 + 2] >= 3 && r0 + D[w].length + 2 < E - 10) stamp(t, r0 + 1, D[w], K, L.rich >= 2 ? 4 : UP); }
+    if (L.rich >= 1 && pat !== 'fringe' && !NARROW.has(L.cut) && L.cut !== 'veil') t.tones(E - 1, DOWN);   // a turned hem
+    if (L.rich >= 2 && !THREADED.has(pat) && L.cut !== 'sash' && L.cut !== 'muffler' && L.cut !== 'stole' && t.w[E - 3] > 1) t.row(E - 3, RM);   // a line of metal thread above it, where nothing else has worked one
+    (CLOTH[L.texture] || CLOTH.wool)(t, o);
+    const end = pat === 'fringe' ? 'fringe' : L.texture === 'frayed' ? null : cut.end; if (end) ENDS[end](t, o);
+  }
+  if (F && full) F.cloth(t, o, L.runic ? 0 : ph); else if (F && !L.rare && !L.runic) LITE[F.lite](t, ph);
+  if (L.cut === 'rope' && F) ENDS.noose(t, o);   // (whatever its end does, the knot is still tied)
+  const hot = F && (full || !L.rare) && /burn|grave|wight|candle|nova|ghost|bleed|drip|frost|smoke|petal|flake|bone|dust|spore|feather/.test(L.fx.kind);
+  if (L.rare && !L.mark && !(hot && full)) relicEnd(t, L.runic ? 0 : ph);   // a relic's ferrule and its drop of light
+  else if (L.texture === 'beaded' && !hot && !L.mark) bead(t, RA, Math.min(t.last() + 1, t.rows - 2));
   return t.bake();
 }
 const glyphsOf = (widths) => { let k = 0; for (let r = 4; r + 2 <= (widths.length - 1) * 3 - 4; r += 7) k++; return k; };
 // the cloth wound at his neck (the hero's own five purple steps, dark to light: its underside, its lower fold, its body,
-// its lit top, a glint): a scarf worked all along in a second colour shows a fold of it there, a set's a line of its metal
+// its lit top, a glint). Its lit top is never darker than the tails' lit edge; a scarf worked all along in a second
+// colour shows a fold of it there, a set's a line of its metal, and a scarf of his coat's hue is wound in its selvedge's colour
 function wrapOf(L) {
-  const { S, A, M } = L;
-  if (L.set) return L.rich ? [S[0], M[2], S[2], S[3], M[4]] : S;
+  const { S, A, M } = L, K = L.Kr;
+  if (L.coatish) return [S[1], K[1], K[2], K[3], K[4]];
+  if (L.set) return L.band ? [S[0], M[2], S[2], S[3], M[4]] : S;
   if (!L.rich) return S;
   if (L.pattern === 'halved' || L.pattern === 'counter') return [A[1], A[2], S[2], S[3], S[4]];
   if (L.pattern === 'bordered') return [A[1], S[1], S[2], A[3], A[4]];
-  return ALONG.has(L.pattern) ? [S[0], A[2], S[2], S[3], S[4]] : S;
+  return ALONG.has(L.pattern) ? [S[0], A[2], S[2], S[3], S[4]] : L.tier >= 4 ? [S[0], K[2], S[2], S[3], S[4]] : S;
 }
 // scarfLookOf(id, the piece, the palette of assets/art.json) -> the look the painter draws: { key, own (his own purple:
 // nothing made), wrap (the five steps of the cloth wound at his neck), cut, tabs [near, far][phase] (icon: one tail, as
@@ -417,19 +476,25 @@ function wrapOf(L) {
 export function scarfLookOf(id, it, PAL, icon = false) {
   const q = it && it.look, own = !q || (q.dye === 'purple' && q.pattern === 'plain' && q.texture === 'wool' && !q.cut);
   if (own) return { key: 'purple', own: true, S: SCARF, S2: darker(SCARF), wrap: SCARF, cut: 'scarf', fx: null };
-  const tier = it.tier ?? OLD_TIER[id] ?? 0, V = it.set && LIVERY[it.set], seed = hashS(id);
-  // a set's scarf is in its livery: dyed in the second tincture, worked in the cloth's colour as the coat wears it, and in the set's metal
-  const S = rampAt(PAL, V ? V.second : q.dye), A = V ? five(steps(PAL, V.cloth)) : apart(S, rampAt(PAL, q.alt)), M = V ? rampAt(PAL, V.metal) : threadFor(PAL, S, A);
-  const H = V && HOUSE[it.set], cut0 = CUTS[q.cut] ? q.cut : cutOf(it.name);
-  const L = { key: id, own: false, S, A, M, tier, rich: tier < 5 ? 0 : tier < 10 ? 1 : tier < 15 ? 2 : 3, seed, rare: !!it.rare, set: it.set || null, mark: V ? V.mark : null, cut: V ? BROAD[cut0] || cut0 : cut0, pattern: H ? H[0] : q.pattern, texture: H ? H[tier < 6 ? 1 : tier < 12 ? 2 : 3] : q.texture, fx: null, sheen: null, rate: 60 };
-  // what it does when it lives: the whole show from tier 15, a touch of it (its motes, and fewer) from 12 and on a relic
+  const tier = it.tier ?? OLD_TIER[id] ?? 0, V = it.set && LIVERY[it.set], H = V && HOUSE[it.set], seed = hashS(id), band = tier < 6 ? 0 : tier < 12 ? 1 : 2;
+  // a set's scarf is in its livery: dyed in the second tincture (the rookery's on its black cloth, the sexton's in the pale
+  // of its verdigris), worked in the cloth's colour as the coat wears it, and in the set's metal
+  let S, A, M;
+  if (V) { const g = H.g || 'second'; S = seen(PAL, g === 'cloth' ? rampAt(PAL, V.cloth) : g === 'pale' ? rampAt(PAL, [V.second, [2, 3, 4, 5, 5]]) : rampAt(PAL, V.second)); A = g === 'cloth' ? seen(PAL, rampAt(PAL, V.second)) : five(steps(PAL, V.cloth)); M = seen(PAL, rampAt(PAL, V.metal)); }
+  else { S = seen(PAL, rampAt(PAL, q.dye)); A = apart(PAL, S, seen(PAL, rampAt(PAL, q.alt))); M = threadFor(PAL, S, A); }
+  const cut0 = CUTS[q.cut] ? q.cut : cutOf(it.name);
+  const L = { key: id, own: false, S, A, M, tier, band, rich: tier < 5 ? 0 : tier < 10 ? 1 : tier < 15 ? 2 : 3, seed, rare: !!it.rare, set: it.set || null, house: H || null, mark: V ? V.mark : null, cut: V ? (band >= 2 ? 'stole' : 'scarf') : cut0,
+    pattern: q.pattern, texture: H ? H.cloth : q.texture, fx: null, sheen: null, rate: 60 };
+  // the accent a scarf carries down its edge: its second colour where it has one that stands off the first, else its metal
+  const two = rgbd(A[2], S[2]) > 56 && !coatish(A); L.K = two ? RA : RM; L.Kr = two ? A : M; L.coatish = coatish(S) && !V ? true : !!V && coatish(S);
+  // what it does when it lives: the whole show from tier 15, a touch of it (its tip, and its motes) from 12 and on a relic
   const f = scarfFxOf(id, it), F = f && FXS[f.kind], full = !!f && f.full; let X = SCARF;
   if (F) { X = rampAt(PAL, V && f.kind !== 'wight' ? V.air[1] : F.x); const m = F.mote, mr = V ? rampAt(PAL, V.air[1]) : m[1] === 'x' ? X : m[1] === 's' ? S : m[1] === 'a' ? A : rampAt(PAL, m[1]);
     L.fx = { kind: f.kind, full, shape: SH[V ? V.air[0] : m[0]], cols: [mr[m[2]], mr[m[3]]], fly: FLY[m[4]], every: F.every[full ? 0 : 1], drips: full ? F.drips || 0 : 0 }; if (F.sheen && full) L.sheen = F.sheen; }
   if (L.texture === 'silk' && !L.sheen) L.sheen = [4, 64];   // silk: a band of light slides down it
-  L.runic = L.texture === 'runes' && (!!f || L.rich >= 1);   // rune stitches that light in turn (they are only stitches at the gate)
-  const ramps = [S, A, M, X, X, [INK, INK, INK, INK, INK]], n = L.runic ? glyphsOf(CUTS[L.cut].a) + 2 : full && F.n > 1 ? F.n : 1;
-  L.pal = [ramps.flat(), ramps.map((R, i) => (i === 5 ? R : darker(R))).flat()]; L.rate = L.runic ? (full ? 7 : f ? 10 : 16) : n > 1 ? F.rate : 60;
+  L.runic = L.texture === 'runes' && tier >= 4 && (!!f || L.rich >= 1);   // rune stitches that light in turn (they are only stitches at the gate)
+  const ramps = [S, A, M, X, X, [INK, INK, INK, INK, INK]], n = L.runic ? glyphsOf(CUTS[L.cut].a) + 2 : F ? (full ? F.n : 4) : 1;
+  L.pal = [ramps.flat(), ramps.map((R, i) => (i === 5 ? R : darker(R))).flat()]; L.rate = L.runic ? (full ? 7 : f ? 10 : 16) : F ? (full ? F.rate : 9) : 60;
   L.tabs = icon ? [Array.from({ length: n }, (_, ph) => weave(L, 2, ph))] : [0, 1].map((far) => Array.from({ length: n }, (_, ph) => weave(L, far, ph)));
   L.wrap = wrapOf(L); L.S2 = darker(S);
   return L;

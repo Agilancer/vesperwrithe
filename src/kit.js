@@ -139,7 +139,7 @@ const SIGNED_SCARVES = {
   52: { name: 'Hoarfrost Tippet', look: { dye: 'frost', alt: 'ivory', pattern: 'tipped', texture: 'fur', cut: 'tippet', fx: 'frost' }, text: 'Pale fur that was never once warm. Rime grows on its ends and breaks off behind him.' },
   54: { name: 'Pall of the Drowned', look: { dye: 'sea', alt: 'silver', pattern: 'wave', texture: 'lace', cut: 'veil', fx: 'drip' }, text: 'Sea-green lace from a ship that never came in. It is never dry, and nothing it drips on stays so.' },
   56: { name: 'Nightwatch Pennon', look: { dye: 'night', alt: 'silver', pattern: 'bordered', texture: 'silk', cut: 'pennon', fx: 'stars' }, text: 'Midnight silk a watchman wore on the wall. The stars he counted are still in it.' },
-  58: { name: "The Hanged Man's Cord", look: { dye: 'linen', alt: 'ash', pattern: 'knotted', texture: 'cord', cut: 'cord', fx: 'ghost' }, text: 'A plaited cord cut down from the gibbet oak. Its ends are never quite there.' },
+  58: { name: "The Hanged Man's Cord", look: { dye: 'linen', alt: 'ash', pattern: 'plain', texture: 'cord', cut: 'rope', fx: 'ghost' }, text: 'A plaited cord cut down from the gibbet oak. Its ends are never quite there.' },
   59: { name: 'The Burning Hour', look: { dye: 'ember', alt: 'blood', pattern: 'flame', texture: 'silk', cut: 'pennon', fx: 'burn' }, text: 'Vesper silk dyed at the hour the castle burned. Its ends are burning still.' },
 };
 const usedLore = new Set();
