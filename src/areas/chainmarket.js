@@ -124,18 +124,20 @@ const ROOM = {
     K.candles(23, 2); K.candles(11, 22, 37);
     K.foe('watchman', 23, 11);
   },
-  // The Strongroom: the Duke's boxes on a rack of shelves to the vault, the way up through them. The first time in, the
-  // locks drop.
+  // The Strongroom: the Duke's boxes on their rack, the collectors' stair up over it. From the cellar's trap a flight
+  // east to the bonded gallery, a flight back west to the rack's iron head and the counting house's hatch; what the
+  // Duke keeps closest on the rack's high shelf. The first time in, the locks drop.
   chainmarket_8(r, K) {
     M(K, 'cm_loading_plate', 'cm_chain_eye_beams', 'cm_strongroom_plate'); K.air(1, 2, 38, 22); trap(r, 30);
-    K.pole(12, 2, 23, RAIL).pole(21.6, 2, 23, RAIL); for (let y = 20; y >= 5; y -= 3) K.plat(12, 21, y, 'cmp_strongbox_top'); lip(K, 16);
+    K.up(21, 22, 9).solid(30, 14, 38, 15).down(28, 8, 6).solid(13, 8, 27, 9);
+    K.pole(13, 10, 23, RAIL).pole(20.6, 10, 23, RAIL).plat(14, 20, 19, 'cmp_strongbox_top').plat(14, 20, 15, 'cmp_strongbox_top'); head(K, 14, 16); lip(K, 16);
     back(K, 'cm_strongroom_plate', 'par_strongroom_wall', 0.7);
-    K.prop('sc_padlock_chest', 26, 23).prop('sc_strongbox', 37, 23).prop('sc_chain_heap', 8, 23).prop('sc_w_key_rack', 28, 17).prop('sc_f_padlock_key', 24, 23).hang('sc_c_chain_hook', 28, 2)
-      .prop('sc_strongbox', 19.5, 20).prop('sc_strongboxes_stacked', 13.5, 17).prop('sc_strongbox', 20, 14).prop('sc_padlock_chest', 14, 11).prop('sc_strongbox', 20, 8);
-    K.candles(23, 6, 36);
-    K.ent('chest', 19, 11, { item: 'gold', id: r.id });
+    K.prop('sc_padlock_chest', 25, 23).prop('sc_strongbox', 37, 23).prop('sc_chain_heap', 8, 23).prop('sc_w_key_rack', 33.5, 20).prop('sc_f_padlock_key', 10, 23).hang('sc_c_chain_hook', 10.5, 2)
+      .prop('sc_strongbox', 15, 19).prop('sc_strongboxes_stacked', 19, 19).prop('sc_strongbox', 19.5, 15).prop('sc_strongboxes_stacked', 36.5, 14).prop('sc_padlock_chest', 23, 8).prop('sc_strongbox', 19, 23);
+    K.candles(23, 6, 36); K.candles(14, 37); K.candles(8, 21);
+    K.ent('chest', 15, 15, { item: 'gold', id: r.id });
     K.foe('knifeman', 27, 23);
-    r.scen = { type: 'vigil', title: 'THE STRONGROOM', text: 'THE LOCKS HAVE DROPPED. OUTLAST THE DUKE\'S COLLECTORS.', time: 1500, pool: ['snatcher', 'knifeman', 'snatcher'], points: [P(4, 23), P(36, 23), P(26, 23), P(17, 14)], max: 3, every: 90 };
+    r.scen = { type: 'vigil', title: 'THE STRONGROOM', text: 'THE LOCKS HAVE DROPPED. OUTLAST THE DUKE\'S COLLECTORS.', time: 1500, pool: ['snatcher', 'knifeman', 'snatcher'], points: [P(4, 23), P(36, 23), P(26, 23), P(35, 14)], max: 3, every: 90 };
   },
   // The Counting House: clerks' desks, the ledger gallery over them. A ward burns on the clerks' candles.
   chainmarket_9(r, K) {
@@ -160,15 +162,19 @@ const ROOM = {
     K.ent('chest', 10, 13, { item: 'gold', id: r.id });
     K.foe('bravo', 17, 23);
   },
-  // The Clock Room: the works of the tower clock, its weights the way up, each wound a little higher than the last. A
-  // crossbow on the weight box at the far wall, facing the climb.
+  // The Clock Room: the works of the tower clock. He comes up under the clock case's floor; the winders' stair goes up
+  // to it and turns back over itself to the going train's deck and the belfry's hatch. The clock's weights hang in the
+  // pit east of the stair, each wound to its own height: stepped down onto from the deck, to what fell on the last.
+  // A crossbow on the weight box at the far wall, facing the climb.
   chainmarket_b(r, K) {
     M(K, 'cm_loading_plate', 'cm_hoist_joists', 'cm_strongroom_plate'); K.air(1, 2, 38, 22);
-    [[13, 21], [17, 18], [21, 16], [25, 13], [29, 11], [33, 8]].forEach(([x, y]) => K.solid(x, y, x + 2, y + 1).pole(x + 1.1, 2, y, CHAIN)); K.solid(36, 19, 38, 22);
+    K.solid(1, 16, 15, 17).down(16, 16, 7).up(14, 15, 8).solid(22, 8, 29, 9); K.solid(36, 19, 38, 22);
+    hung(K, 31, 33, 12, 'cmp_chain_weight_platform'); hung(K, 35, 37, 15, 'cmp_chain_weight_platform'); hung(K, 24, 27, 20, 'cmp_chain_weight_platform', 10);
     head(K, 31, 33); lip(K, 31); trap(r, 6);
     back(K, 'cm_oak_panelled', 'par_clock_tower');
-    K.prop('sc_w_clock', 6, 14).prop('sc_chain_rack', 3, 23).prop('sc_f_weights_pair', 24, 23).hang('sc_c_beam_pulley', 8, 2);
-    K.candles(23, 2, 30);
+    K.prop('sc_w_clock', 5, 10).prop('sc_chain_rack', 3, 16).prop('sc_weights_stand', 10, 16).prop('sc_f_weights_pair', 21, 23).prop('sc_f_weights_pair', 25, 8).prop('extras/dropped_weights', 32, 23).hang('sc_c_beam_pulley', 9, 2).prop('sc_rope_off', 3, 23);
+    K.candles(23, 2, 30); K.candles(16, 2, 12); K.candles(8, 28);
+    K.ent('chest', 36, 15, { item: 'gold', id: r.id });
     K.foe('redbow', 37, 19);
   },
   // The Ringing Chamber: the ringers' gallery and their boxes. The first roof-runner waits under it.
