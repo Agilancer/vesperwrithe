@@ -1,7 +1,6 @@
 // Pestwarden. The haft defines the second grip and the hooked edge's path.
 import { Atlas } from '../px.mjs';
-import { INK, FOES_BEASTS, ZOMBIE, PHOBOS as PH, ENV } from '../palette.mjs';
-import { champion, METAL } from './_champion.mjs';
+import { INK, FOES_BEASTS, ZOMBIE } from '../palette.mjs';
 import { bakeFamily, keepTones } from './_garrison.mjs';
 import { plateRig, collapse, FG, HERO, f, add, sub, len, lerp, bayer, unit, perp, clamp } from './_plate.mjs';
 
@@ -71,12 +70,11 @@ function sweep(L,q,sw) {
     if(d<0||d>wide)continue;
     const k=d/wide,v=t*(1-k*.55),b=bayer(x,y);
     let c=0;
-    // hard bands only: the rim, the bright band against the steel, the body, a short dark tail
-    if(d<1.6)c=t>.5?A[6]:t>.24?A[5]:t>.1?A[4]:0;
+    if(d<1.6)c=t>.5?A[6]:t>.24?A[5]:b<t*4?A[4]:0;
     else if(t>.84&&k<.8)c=A[5];
     else if(v>.56)c=A[4];
-    else if(v>.3)c=A[3];
-    else if(v>.16)c=A[2];
+    else if(v>.34)c=k>.7&&b<.5?A[2]:A[3];
+    else if(v>.1&&b<v*2.6)c=A[v>.22?3:2];
     if(c)L.px(x,y,c);
   }
 }
@@ -126,7 +124,6 @@ function sore(L,q,r){
   line(A[6],-r+1,0,0,-r+1);
 }
 const rig=plateRig({
-  skin: champion({ size:'XXL', metal:METAL.plague, cloth:W, gilt:ENV.bronze.slice(1), map:[[S,PH.plate],[M,METAL.plague],[FG.black,METAL.plague],[G,ENV.bronze]], keep:[W,A], trim:1 }),
   frame:[400,290,180,235],k:2.22,wide:3,armW:1.48,chest:1.4,pauldron:.94,farPauldron:.88,
   shN:-5,shF:5,neck:1,helm,sab,M,mail:FG.black,trim:G,pauldronTrim:G,
   stand:{ hip:[0,62],lean:12,hx:4,fn:[17,0,0],ff:[-17,0,0],anT:[14,69],both:23,w:153 },
@@ -200,14 +197,8 @@ const rig=plateRig({
     const x=12+clamp(p.chain,-8,8);
     for(let i=0;i<5;i++)line(G[i%2?5:3],12+(x-12)*i/5,2+i*3,13+(x-12)*(i+1)/5,5+i*3);
     const bell=pen(L,at(x,17));
-    // crown, shoulder, waist and a flared lip: lit down its left flank, a sound-bow band, the mouth dark under the lip
-    bell.fill(G[2],[-2,-1],[2,-1],[4,1],[4,6],[7,10],[7,11],[-7,11],[-7,10],[-4,6],[-4,1]);
-    bell.fill(G[4],[-2,-1],[0,-1],[0,11],[-7,11],[-7,10],[-4,6],[-4,1]);
-    bell.fill(G[5],[-3,1],[-2,0],[-2,8],[-5,10],[-4,6]);
-    bell.line(G[6],-2,1,-2,4);
-    bell.line(G[3],-5,7,4,7);bell.line(G[1],1,7,4,7);
-    bell.line(G[5],-6,10,-1,10);bell.line(G[3],0,10,6,10);
-    bell.line(G[1],-6,12,6,12);bell.line(G[4],0,13,0,14);
+    bell.fill(G[3],[-7,11],[-4,7],[-3,0],[2,-1],[4,6],[8,11]);
+    bell.line(G[5],-3,2,-4,8);bell.line(G[5],-7,11,7,11);bell.line(G[4],0,12,0,14);
   },
   over(L,{T,g,p}){
     if(p.heap)return;
@@ -363,7 +354,7 @@ function clips(){
 }
 
 const base=rig.air(rig.kindOf(clips),{tuck:.5,sq:.66});
-const tones=new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat(),...A,...M,...Object.values(PH).flat(),...Object.values(ENV).flat()]);
+const tones=new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat(),...A,...M]);
 const bile=new Map([...FG.oath.map((v,i)=>[v,A[i+2]]),...HERO.smear.map((v,i)=>[v,A[i+3]])]);
 export const pestwarden={
   ...base,
