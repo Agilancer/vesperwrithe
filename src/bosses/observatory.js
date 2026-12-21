@@ -12,7 +12,12 @@
 //   each, frost drifting down), everything comes quicker, the Lancet fires twice, the Orrery swings wide, and:
 //   Eclipse   he rises over the middle of the room and folds his hands; a black star grows before him, the light goes
 //             and it draws Straker in; then it bursts in two rings of shards. Run from it; the rings open up with distance.
-import { lean } from './openings.js';
+// THE ASTROLABE (his own): a moon on its round about him in the Orrery, cut by Straker's blade from outside the ring (the
+// moon between him and the Seer, he more than 64 px out, his feet on the floor), is knocked back into the Seer and
+// shatters on the star in him: the other moons wink out and he sinks to the floor, open (75 ticks, then the house's
+// window). In the Eclipse three moons hold the black star on its round; one knocked into it breaks the eclipse the same way.
+// A man in under him, or hopping at him, cannot do it.
+import { lean, struck } from './openings.js';
 const TT = 16;
 // a dither screen of the night, for the eclipse (drawn only in the browser)
 const PATS = {};
@@ -74,6 +79,12 @@ export default lean({
       case 'lance': lance(e, F, tm, quick, go); break;
       case 'orrery': orrery(e, F, tm, quick, go); break;
       case 'eclipse': eclipse(e, F, tm, go, glide); break;
+      case 'stun': {   // a moon struck back into him: the star in him gutters and he sinks to the floor, open, then gathers himself
+        if (tm === 1) { F.anim(e, 'break'); F.shake(7); F.freeze(5); F.sfx('door'); F.sfx('candle'); e.rs = 0.02; e.vx = 0; }
+        e.by += F.clamp(e.fl - 8 - e.by, -2.4, 2.4); if (tm % 9 === 0) spark(e, e.x + F.rnd(-16, 16), e.y - 100 + F.rnd(-10, 10), F.rnd(-0.6, 0.6), -F.rnd(0.4, 1.2), 24);
+        if (tm > STUN) { F.anim(e, 'release', true); e.rs = P2 ? 0.12 : 0.08; go('drift'); e.dur = 14; }
+        break;
+      }
       case 'break': {   // the star breaks in him: the outer ring snaps, and he comes on harder
         e.harmless = true; e.rs = 0.3; if (tm === 1) { F.anim(e, 'break'); F.shake(6); F.sfx('door'); }
         if (tm % 6 === 0) spark(e, e.x + F.rnd(-30, 30), e.y - 100 + F.rnd(-20, 20), F.rnd(-1.5, 1.5), F.rnd(-2, 0.5), 30);
@@ -98,6 +109,7 @@ export default lean({
     if (e.st !== 'dying' || e.tm < 26) rings(ctx, e, sx, sy, F, 1);
     if (e.glint) { const h = hand(e, F); F.drawFrame(ctx, e, 'bead' + (e.glint > 1 ? 2 : (e.t >> 2) & 1), h[0] - cx, h[1] - cy, false, null); }
     if (e.vd) F.drawFrame(ctx, e, `void${e.vd.k}_${(e.t >> 3) & 1}`, e.vd.x - cx, e.vd.y - cy, false, null);
+    if (e.ering) for (const m of e.ering) if (!m.gone) F.drawFrame(ctx, e, (m.back ? 'moon' : 'moonL') + ((e.t >> 3) & 1), m.x - cx, m.y - cy, false, null);
     for (const f of e.fx) {
       if (f.k === 'bit') { ctx.fillStyle = f.t & 4 ? '#f7d868' : '#a8721c'; ctx.fillRect(Math.round(f.x - cx), Math.round(f.y - cy), 2, 2); }
       else if (f.k === 'ring') { if (f.flat) F.drawFrame(ctx, e, 'ringFlat', f.x - cx, f.y - cy, false, null); else for (const h of 'bf') F.drawFrame(ctx, e, `ring${f.r}${h}${Math.floor(f.rt) % 12}`, f.x - cx, f.y - cy, false, null); }
@@ -117,7 +129,7 @@ export default lean({
     if (tm === 64) { F.shake(12); F.sfx('candle'); F.sfx('squelch'); for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; spark(e, e.x + Math.cos(a) * 8, e.y - 60 + Math.sin(a) * 8, Math.cos(a) * 3, Math.sin(a) * 3, 40, i & 1); } }
     if (tm > 260) F.gone(e);
   },
-}, { atk: (e) => e.st === 'starfall' || e.st === 'lance' || e.st === 'orrery' || e.st === 'eclipse' || e.st === 'break', hug: 0.1, hugN: 200, dmg: 0.13 });
+}, { atk: (e) => e.st === 'starfall' || e.st === 'lance' || e.st === 'orrery' || e.st === 'eclipse' || e.st === 'break', reel: (e) => e.st === 'stun', hug: 0.1, hugN: 200, dmg: 0.13 });
 
 // ---------------------------------------------------------------- pieces of the fight
 function head(e, F) { const an = F.an(e), i = F.frame(e), h = an && an.head ? an.head[i] : [0, -118]; return [e.x + e.face * h[0], e.y + h[1]]; }
@@ -209,6 +221,12 @@ function orrery(e, F, tm, quick, go) {
         s.x = e.x + Math.cos(ang) * R; s.y = e.y - 70 + Math.sin(ang) * R * 0.8; s.r = s.t > 30 ? (P2 ? 9 : 7) : -999; if (s.t < 30) s.frames = (s.t >> 1) & 1 ? ['mark1'] : P2 ? ['moonL0'] : ['moon0']; else if (!s.flash) s.frames = P2 ? ['moonL0', 'moonL1'] : ['moon0', 'moon1']; };
       e.moons.push(m); } }
   if (tm === 12) F.anim(e, 'spreadHold');
+  // THE ASTROLABE: a moon on its round (or flashing, about to be flung), cut by his blade from outside the ring, is knocked
+  // back into the Seer and shatters on the star in him: the rest wink out, and he sinks to the floor open
+  e.cue = null;
+  for (const m of e.moons) { if (m.free || m.dead || m.back || m.t < 30) continue; e.cue = e.cue || [m.x, m.y, Math.sign(m.x - e.x) || 1];
+    if (outside(e, F, m) && struck(e, F, [m.x - 11, m.y - 11, 22, 22], 'moon' + m.i)) { m.back = true; m.free = true; m.ghost = true; m.dmg = 0; m.r = -999; F.sfx('glint'); F.freeze(3);
+      m.think = (s, F) => { const tx = e.x, ty = e.y - 70, dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy) || 1; s.vx = (dx / d) * 6.5; s.vy = (dy / d) * 6.5; if (d < 12) { s.dead = true; shatter(e, F, s.x, s.y); } }; } }
   if (tm > 30 && tm < spin) { F.face(e); e.x += F.clamp((e.home - e.x) * 0.004, -0.4, 0.4); }
   // each in turn: it flashes, then it flies at him
   const k = Math.floor((tm - spin) / every), t = (tm - spin) % every;
@@ -216,7 +234,19 @@ function orrery(e, F, tm, quick, go) {
     if (t === 0) { m.flash = true; m.frames = ['mark3', P2 ? 'moonL0' : 'moon0']; m.dur = 3; F.sfx('tick'); }
     if (t === every - 1) { const dx = p.x - m.x, dy = p.y - 28 - m.y, d = Math.hypot(dx, dy) || 1, sp = P2 ? 3.8 : 3.2; m.free = true; m.flash = false; m.vx = (dx / d) * sp; m.vy = (dy / d) * sp; m.home = 0.025; m.life = m.t + 220; m.ghost = false; m.pierce = false; m.frames = P2 ? ['moonL0', 'moonL1'] : ['moon0', 'moon1']; m.dur = 8; m.onEnd = (s, F) => { if (s.t < s.life) burst(e, F, s.x, s.y); }; F.sfx('dash'); } }
   if (tm === spin + n * every + 4) F.anim(e, 'release', true);
-  if (tm > spin + n * every + 40) { e.moons = []; go('drift'); e.dur = 22; }
+  e.cueSafe = !!e.cue;   // (for the bots: a moon to strike)
+  if (tm > spin + n * every + 40) { e.moons = []; e.cue = e.cueSafe = null; go('drift'); e.dur = 22; }
+}
+const STUN = 75;
+// he is outside the ring, striking the moon inward: the moon stands between him and the middle of its round, and he stands
+// more than 64 px out from it, his feet on the floor (a man in under the Seer, or hopping at him, cannot knock one back)
+const outside = (e, F, m, c) => { const p = F.p, cx = c ? c.x : e.x; return p.onGround && Math.sign(m.x - cx) === Math.sign(p.x - cx) && Math.abs(p.x - cx) > Math.max(Math.abs(m.x - cx) + 8, 64); };
+// a moon home in him: the others wink out, the eclipse (if he was gathering it) dies, and he reels
+function shatter(e, F, x, y) {
+  burst(e, F, x, y); F.shake(6); F.sfx('door');
+  for (const m of e.moons || []) if (!m.dead && !m.back) { m.dead = true; spark(e, m.x, m.y, 0, -0.6, 20); }
+  e.moons = []; e.vd = null; e.ering = null; e.cue = e.cueSafe = null; e.aim = e.beam = null; e.glint = 0;
+  e.st = 'stun'; e.tm = 0;
 }
 
 // ---- Eclipse (second phase): rise over the middle, the black star, the pull, the two rings
@@ -225,7 +255,13 @@ function eclipse(e, F, tm, go, glide) {
   // he rises to one side of Straker and above him, where the camera still holds the black star
   if (tm === 1) { F.anim(e, 'drift'); F.sfx('rise'); const s = p.x > F.G.rw / 2 ? -1 : 1; e.ex = F.clamp(p.x + s * 130, 90, F.G.rw - 90); e.ey = F.clamp(p.y - 24, 200, e.fl - 50); }
   if (tm < 40) { glide(e.ex, e.ey, 2.4); F.face(e); return; }
-  if (tm === 40) { F.anim(e, 'gather', true); e.vd = { x: e.x + e.face * 26, y: e.y - 80, k: 0 }; F.sfx('rise'); }
+  if (tm === 40) { F.anim(e, 'gather', true); e.vd = { x: e.x + e.face * 26, y: e.y - 80, k: 0 }; F.sfx('rise'); e.ering = [0, 1, 2].map((i) => ({ i, x: e.vd.x, y: e.vd.y })); }
+  // three moons hold the black star on its round; one cut out of it is knocked into the star and the eclipse breaks on him
+  if (e.ering && tm > 40 && tm < 140) { e.cue = null; for (const m of e.ering) { if (m.back) continue; const a = tm * 0.04 + (m.i / 3) * Math.PI * 2, R = 40 + Math.min(1, (tm - 40) / 30) * 14; m.x = e.vd.x + Math.cos(a) * R; m.y = e.vd.y + Math.sin(a) * R * 0.8; e.cue = e.cue || [m.x, m.y, Math.sign(m.x - e.vd.x) || 1];
+      if (tm > 56 && e.vd.k >= 1 && outside(e, F, m, e.vd) && struck(e, F, [m.x - 11, m.y - 11, 22, 22], 'emoon' + m.i)) { m.back = true; F.sfx('glint'); F.freeze(3); } }
+    for (const m of e.ering) if (m.back) { const dx = e.vd.x - m.x, dy = e.vd.y - m.y, d = Math.hypot(dx, dy) || 1; m.x += (dx / d) * 6.5; m.y += (dy / d) * 6.5; if (d < 10) { shatter(e, F, m.x, m.y); return; } } }
+  if (e.ering && tm > 40) e.cueSafe = !!e.cue;
+  if (tm >= 140 && e.ering) { e.ering = null; e.cue = e.cueSafe = null; }
   if (tm < 140) { e.vd.x = e.x + e.face * 26; e.vd.y = e.y - 80; e.vd.k = Math.min(3, Math.floor((tm - 40) / 22));
     if (tm > 60 && tm < 130 && !p.dead && p.state !== 'dash') { const dx = e.vd.x - p.x, s = Math.sign(dx); if (Math.abs(dx) > 30 && !F.wallAt(p.x + s * 0.7, p.y, 6, 40)) p.x += s * 0.7; }
     if (tm % 2 === 0) { const a = Math.random() * Math.PI * 2, r = 120; spark(e, e.vd.x + Math.cos(a) * r, e.vd.y + Math.sin(a) * r, -Math.cos(a) * 3.4, -Math.sin(a) * 3.4, 34); }

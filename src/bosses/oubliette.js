@@ -12,7 +12,12 @@
 // At half his life he smashes the lantern on the flags: the oil burns where it splashed (light, and fire to keep out
 // of), his gut grate glows white, he is quicker, the flail is the bare hook on its chain, and he learns the Furnace:
 // he throws the grate open and belches fire low along the flags (jump it, or be above it on a shelf).
-import { lean } from './openings.js';
+//   the Grab       two blows running in his face while he is shut and he lifts his free hand high (a crimson tell), then
+//                  snatches at the flags before him and dashes what he catches on them. Back off, or get behind him.
+// THE SNAG (his own undoing): a fallen cage stands where it fell a while. A Hook thrown past one (stand behind it) catches
+// in its bars; he hauls, the cage holds, and the chain wrenches him off his feet onto his face before it: every blow
+// bites in full while he is down and works the hook loose (about two seconds, then the house's window).
+import { lean, own, blow } from './openings.js';
 const TT = 16, ZB = { x: 0, y: 0, face: 1 };
 const zap = (F, x, y, w, h, dmg, fromX) => { ZB.x = fromX; return F.strike(ZB, [x - fromX, y, w, h], dmg); };
 const dirIndex = (vx, vy, n) => ((Math.round((Math.atan2(vy, vx) / (Math.PI * 2)) * n) % n) + n) % n;
@@ -48,13 +53,18 @@ export default lean({
     F.anim(e, 'idle');
   },
 
-  hit(e, dmg, a, F) { if (e.st === 'smash' && e.tm < 40) return false; },
+  hit(e, dmg, a, F) {
+    if (e.st === 'smash' && e.tm < 40) return false;
+    // blows in his face while he is shut: two running (none more than a second and a half apart) and he grabs
+    if (own(a) && !(e.openT > 0) && e.st !== 'grab' && e.st !== 'snag' && Math.sign(F.p.x - e.x) === e.face) { const t = F.G.tick; e.faceN = t - (e.faceT || -999) < 90 ? (e.faceN || 0) + 1 : 1; e.faceT = t; if (e.faceN >= 2) { e.faceN = 0; e.wantGrab = true; } }
+  },
 
   think(e, F) {
     if (!F.an(e)) return;
     const p = F.p, tm = ++e.tm, P2 = e.ph === 2, sp = P2 ? 1.3 : 1, go = (s) => { e.st = s; e.tm = 0; };
     tickWorld(e, F);
     const d = Math.abs(F.dx(e));
+    if (e.wantGrab) { e.wantGrab = false; if (e.st !== 'smash' && e.st !== 'snag' && e.st !== 'grab' && !(e.ph === 1 && e.hp < e.hpMax * 0.5)) { if (e.hk) { e.hk.dead = true; e.hk = null; } e.pull = 0; e.lan.held = false; go('grab'); } }
     switch (e.st) {
       case 'wait': go('stalk'); F.sfx('groan'); e.dur = 22; break;
       case 'stalk': {   // he lumbers at Straker; at the right distance he picks a blow
@@ -74,6 +84,8 @@ export default lean({
       case 'cages': cages(e, F, tm, go, sp); break;
       case 'vent': vent(e, F, tm, go, sp); break;
       case 'smash': smash(e, F, tm, go); break;
+      case 'grab': grab(e, F, tm, go); break;
+      case 'snag': snag(e, F, tm, go); break;
     }
     swingLantern(e, F);
     e.box = [e.x - 30 + e.face * 6, e.y - (e.anim === 'slam' || e.anim === 'smash' ? 110 : 128), 60, e.anim === 'slam' || e.anim === 'smash' ? 110 : 128];
@@ -88,6 +100,7 @@ export default lean({
     F.drawAnim(ctx, e, sx, sy);
     // the chain from his fist to whatever is on the end of it
     const h = hand(e, F), L = e.lan;
+    if (e.snag) { const f = handF(e, F); drawChain(ctx, e, F, f[0], f[1], e.snag.x, e.snag.y, cx, cy); F.drawFrame(ctx, e, HOOK[dirIndex(e.snag.x - f[0], e.snag.y - f[1], 16)], e.snag.x - cx, e.snag.y - cy, false, null); }
     if (e.lanShards) F.drawFrame(ctx, e, 'shards' + (e.lanShards > 20 ? 0 : 1), e.lanShards.x - cx, e.lanShards.y - cy, false, null);
     if (L.show) { drawChain(ctx, e, F, h[0], h[1], L.x, L.y, cx, cy);
       if (L.hook) F.drawFrame(ctx, e, HOOK[dirIndex(L.x - h[0], L.y - h[1], 16)], L.x - cx, L.y - cy, false, null);
@@ -112,7 +125,7 @@ export default lean({
     lights(e, F);
     if (tm > 175) { e.glows = null; F.gone(e); }
   },
-}, { atk: (e) => e.st === 'flail' || e.st === 'hook' || e.st === 'cages' || e.st === 'vent' || e.st === 'smash', hug: 0.12, hugN: 110, dmg: 0.13 });
+}, { atk: (e) => e.st === 'flail' || e.st === 'hook' || e.st === 'cages' || e.st === 'vent' || e.st === 'smash' || e.st === 'grab', reel: (e) => e.st === 'snag' && e.tm > SNAG_PULL, hug: 0.12, hugN: 110, dmg: 0.13 });
 
 // ---------------------------------------------------------------- pieces
 const anchor = (e, F, k, d) => { const an = F.an(e), i = F.frame(e), h = an && an[k] ? an[k][i] : d; return [e.x + e.face * h[0], e.y + h[1]]; };
@@ -192,14 +205,46 @@ function hook(e, F, tm, go, sp) {
   if (tm === wind) {
     F.anim(e, 'throw', true); F.sfx('swingHeavy'); const h = handF(e, F), ty = p.y - 40, tx = p.x, d = Math.hypot(tx - h[0], ty - h[1]) || 1, v = 7.5;
     e.hk = F.shoot(e, { x: h[0], y: h[1], vx: ((tx - h[0]) / d) * v, vy: ((ty - h[1]) / d) * v, r: 6, dmg: st.atk, life: 60, ghost: false, frames: [HOOK[0]], dur: 99, glow: 16,
-      think: (s) => { s.frames[0] = HOOK[dirIndex(s.vx, s.vy, 16)]; }, draw: (ctx, s, sx, sy, F) => { const h = handF(e, F), cx = s.x - sx, cy = s.y - sy; drawChain(ctx, e, F, h[0], h[1], s.x, s.y, cx, cy); F.drawFrame(ctx, e, s.frames[0], sx, sy, false, null); },
+      think: (s) => { s.frames[0] = HOOK[dirIndex(s.vx, s.vy, 16)];
+        for (const c of e.cages) if (c.down && c.t < c.life - 40 && s.x > c.x - 20 && s.x < c.x + 20 && s.y > c.y - 68 && s.y < c.y) { s.dead = true; s.life = 0; e.snag = { x: Math.round(s.x), y: Math.round(s.y), c }; c.life = Math.max(c.life, c.t + 260); break; } }, draw: (ctx, s, sx, sy, F) => { const h = handF(e, F), cx = s.x - sx, cy = s.y - sy; drawChain(ctx, e, F, h[0], h[1], s.x, s.y, cx, cy); F.drawFrame(ctx, e, s.frames[0], sx, sy, false, null); },
       onEnd: (s, F) => { e.hkBit = s.t < s.life && F.p.inv >= 54; } });
     return;
   }
+  if (e.hk && e.hk.dead && e.snag) { e.hk = null; go('snag'); F.sfx('door'); F.shake(3); for (let i = 0; i < 6; i++) spark(e, e.snag.x, e.snag.y, F.rnd(-1.6, 1.6), -F.rnd(0.4, 2), 16); return; }
   // did it bite? (it ended on him, and he has only just been hurt)
   if (e.hk && e.hk.dead) { e.hk = null; if (e.hkBit && Math.abs(F.dx(e)) < 420) { e.pull = 30; F.sfx('squelch'); e.caught = true; } }
   if (tm < wind + 70 && !e.hk) { F.anim(e, 'haul'); if (e.caught && e.pull <= 0) { e.caught = false; go('flail'); e.tm = 0; e.quick = true; return; } }
   if (tm >= wind + 70 || (!e.hk && !e.caught && tm > wind + 40)) { F.anim(e, 'idle'); go('stalk'); e.dur = 22; }
+}
+
+// ---------------------------------------------------------------- the Grab (his answer to a man hacking at his face):
+// he lifts his free hand high (a crimson tell), then snatches down at the flags before him and dashes what he catches on
+// them. Step back out of his reach, or get round behind him
+function grab(e, F, tm, go) {
+  const p = F.p, tell = e.ph === 2 ? 22 : 28;
+  if (tm === 1) { F.anim(e, 'reach'); F.face(e); F.telegraph(e, 'heavy', tell, { hold: false }); F.sfx('groan'); }
+  if (tm < tell) return;
+  if (tm === tell) { F.anim(e, 'yank', true); F.sfx('swingHeavy');
+    const x0 = e.face > 0 ? e.x + 4 : e.x - 96;
+    if (!p.dead && p.x > x0 && p.x < x0 + 92 && p.y > e.y - 120 && p.y < e.y + 10) { blow(e, F, 0.17, e.x); F.shake(10); F.freeze(5); F.sfx('thud'); F.sfx('gore'); for (let i = 0; i < 8; i++) spark(e, p.x, p.y - 4, F.rnd(-2, 2), -F.rnd(0.5, 2.5), 20); }
+    else { F.shake(4); F.sfx('thud'); } }
+  if (tm > tell + 34) { F.anim(e, 'idle'); go('stalk'); e.dur = 20; }
+}
+
+// ---------------------------------------------------------------- the Snag (his own undoing): a hook thrown past one of his
+// fallen cages catches in its bars. He hauls on the chain, the cage holds, and the chain wrenches him off his feet onto
+// his face before it: every blow bites in full while he is down and drags himself up, and he must work the hook loose
+const SNAG_PULL = 26;
+function snag(e, F, tm, go) {
+  const S = e.snag, s = Math.sign(S.x - e.x) || e.face;
+  if (tm === 1) { F.anim(e, 'haul'); e.face = s; }
+  if (tm < SNAG_PULL) { if (tm % 6 === 0) { F.sfx('door'); e.x += (tm & 4 ? 1 : -1); } return; }
+  if (tm === SNAG_PULL) { F.anim(e, 'slam', true); F.sfx('groan'); F.shake(5); }
+  if (tm < SNAG_PULL + 10) { const nx = e.x + s * 3; if (Math.abs(S.x - nx) > 40 && !F.wallAt(nx + s * 34, e.y, 30, 60)) e.x = nx; return; }
+  if (tm === SNAG_PULL + 10) { F.shake(11); F.freeze(4); F.sfx('thud'); F.debris(e.x + s * 30, e.y - 6, 10, ['#120a0e', '#4e2a2a', '#3a4560', '#f47a18']); }
+  if (tm < SNAG_PULL + 130) { F.anim(e, 'slam'); e.at = Math.max(e.at, 999); return; }
+  if (tm === SNAG_PULL + 130) { F.anim(e, 'haul'); F.sfx('door'); for (let i = 0; i < 6; i++) spark(e, S.x, S.y, F.rnd(-1.6, 1.6), -F.rnd(0.4, 2), 16); }
+  if (tm > SNAG_PULL + 150) { e.snag = null; F.anim(e, 'idle'); go('stalk'); e.dur = 24; }
 }
 
 // ---------------------------------------------------------------- the Cages: chains yanked in the dark, marks on the flags, the cages come down

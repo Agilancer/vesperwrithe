@@ -12,6 +12,12 @@
 // At half its life it roars and the timber hoardings catch fire for the rest of the fight (no standing on them), the
 // stoop comes twice, the breath sweeps out and back, the burning lasts longer, and it learns the Rain: from the top
 // of the sky it spits fireballs that arc up and come down on glowing marks round him.
+//   the Strafe (its own) it flies to the end of the wall-walk nearer him, comes down low and hangs there drawing
+//                  breath, the fire showing in its throat and chest at a man's reach (the tell). A blow there chokes the
+//                  fire back into it: it falls on the stones and lies winded, open. Left alone it flies the length of the
+//                  wall-walk, wall to wall, setting the stones alight behind it: nowhere on them is safe but up on the
+//                  battlements (the tower tops, the hoardings while they stand, the ledges). It comes in its turn, and at
+//                  once for a man who has kept three seconds to the foot of a wall.
 const TT = 16, ZB = { x: 0, y: 0, face: 1 };
 // a world-space box that hurts him (from fromX, for the knock-back)
 const zap = (F, x, y, w, h, dmg, fromX) => { ZB.x = fromX; return F.strike(ZB, [x - fromX, y, w, h], dmg); };
@@ -20,8 +26,8 @@ const groundAt = (F, x, y0) => F.floorAt(x, y0, F.G.rh, false);
 // how high its wings reach above its feet at the top of the beat, and the beat kept low under a near sky
 const WTOP = 238, LOWBEAT = [1, 2, 3, 4, 3, 2], WN = [0, 1, 2, 3, 4, 5].map((i) => 'wingN' + i), WF = WN.map((n) => n.replace('N', 'F'));
 const FB = Array.from({ length: 16 }, (_, i) => [`fb${i}_0`, `fb${i}_1`]), PATCH = [0, 1, 2, 3].map((i) => 'patch' + i), BLAZE = PATCH.map((n) => n.replace('patch', 'blaze'));
-import { lean } from './openings.js';
-const ATTACKS = [['swoop', 'breath', 'stamp'], ['swoop', 'breath', 'stamp', 'rain']];
+import { lean, struck } from './openings.js';
+const ATTACKS = [['swoop', 'breath', 'stamp', 'strafe'], ['swoop', 'breath', 'stamp', 'rain', 'strafe']];
 
 // the wall-walk: two tower tops, two timber hoardings, and (where the sky is high enough) perches above them
 export function layout(W, F0) {
@@ -72,13 +78,17 @@ export default lean({
         steer(e, F, e.tx, e.openT > 0 ? e.y : cruiseY(e, F), 2.6 * sp); e.wing = 'beat';
         if (Math.abs(e.vx) > 1.2) { e.face = Math.sign(e.vx); F.anim(e, 'fly'); } else { F.face(e); F.anim(e, 'hover'); }
         if (e.ph === 1 && e.hp < e.hpMax * 0.5) { go('roar'); break; }
-        if (tm > (e.dur || 60) / sp) { const list = ATTACKS[e.ph - 1].filter((k) => k !== e.last), k = list[Math.floor(Math.random() * list.length)]; e.last = k; e.n = 0; go(k); }
+        // a man who keeps to the foot of a wall (out of its swoops) gets the strafe
+        e.wallT = p.onGround && Math.abs(p.y - e.fl) < 20 && (p.x < 150 || p.x > F.G.rw - 150) ? (e.wallT || 0) + 1 : 0;
+        if (tm > (e.dur || 60) / sp) { const list = ATTACKS[e.ph - 1].filter((k) => k !== e.last), k = e.wallT > 180 && e.last !== 'strafe' ? 'strafe' : list[Math.floor(Math.random() * list.length)]; e.last = k; e.n = 0; go(k); }
         break;
       }
       case 'swoop': swoop(e, F, tm, go, sp); break;
       case 'breath': breath(e, F, tm, go, sp); break;
       case 'stamp': stamp(e, F, tm, go, sp); break;
       case 'rain': rain(e, F, tm, go, sp); break;
+      case 'strafe': strafe(e, F, tm, go, sp); break;
+      case 'grounded': grounded(e, F, tm, go, sp); break;
       case 'roar':   // half its life: it rears and roars, and the hoardings go up in flames
         if (tm === 1) { e.harmless = true; F.anim(e, 'hurt', true); e.wing = roomy(e) ? 'Raise' : 'beat'; F.sfx('groan'); e.vx *= 0.3; e.vy = 0; }
         if (tm === 20) { F.anim(e, 'screech', true); F.sfx('rise'); F.shake(10); }
@@ -134,7 +144,7 @@ export default lean({
     if (t === 104) { F.shake(6); F.sfx('squelch'); }
     if (t > 150) F.gone(e);
   },
-}, { atk: (e) => e.st === 'swoop' || e.st === 'breath' || e.st === 'stamp' || e.st === 'rain' || e.st === 'roar', hug: 0.09, hugN: 150, dmg: 0.12, open: 110 });
+}, { atk: (e) => e.st === 'swoop' || e.st === 'breath' || e.st === 'stamp' || e.st === 'rain' || e.st === 'roar' || e.st === 'strafe', reel: (e) => e.st === 'grounded' && e.tm > 10, hug: 0.09, hugN: 150, dmg: 0.12, open: 85 });
 
 // ---------------------------------------------------------------- moving and the world it leaves behind
 const roomy = (e) => e.y > e.ceil + WTOP;
@@ -257,6 +267,54 @@ function stamp(e, F, tm, go, sp) {
     if (l === 40) F.anim(e, 'stand');
   }
   if (t > stay) { F.anim(e, 'crouch'); if (t > stay + 10) { e.landed = 0; e.lash = 0; e.vy = -4.4; e.wing = 'beat'; F.anim(e, 'hover'); F.sfx('jump'); go('drift'); e.dur = 30; } }
+}
+
+// ---------------------------------------------------------------- the Strafe: the whole wall-walk set alight
+// It flies to the end of the wall-walk nearer him, comes down low and hangs there drawing breath, the fire showing in its
+// throat and chest (the tell, at a man's reach). A blow in the blazing throat or chest chokes the fire back into it: it falls on
+// the stones and lies winded, open. Left alone it climbs and flies the length of the wall-walk, wall to wall, pouring
+// fire behind it on the stones: nowhere on them is safe but up on the battlements (the tower tops, the hoardings while
+// they stand, the ledges over them), where it lifts its head
+const STRAFE_TELL = 56;
+function upAt(e, x) { const c = Math.floor(x / TT), L = e.lay; for (const [a, b] of L.towers.concat(L.hoard)) if (c >= a && c <= b) return true; return false; }
+function strafe(e, F, tm, go, sp) {
+  const p = F.p, st = F.st(e), W = F.G.rw, tell = Math.round(STRAFE_TELL / sp);
+  if (tm === 1) { e.side = p.x < W / 2 ? -1 : 1; e.sx = e.side < 0 ? 96 : W - 96; e.wing = 'beat'; F.anim(e, 'hover'); e.front = null; e.tt = 0; }
+  const m0 = anchor(e, F, 'mouth'), low = e.fl - 74 - (m0[1] - e.y);   // the height at which its throat hangs at a man's reach
+  if (!e.tt) { steer(e, F, e.sx, F.clamp(low, e.ceil + 120, e.fl - 10), 5.6 * sp, 0.34); e.face = Math.abs(e.vx) > 1 ? Math.sign(e.vx) : -e.side; if ((tm >= 30 && Math.abs(e.x - e.sx) < 30) || tm > 240) { e.tt = tm; F.anim(e, 'inhale', true); F.sfx('cast'); F.sfx('groan'); e.vx *= 0.2; e.vy = 0; } return; }
+  const t0 = e.tt;
+  if (tm < t0 + tell) {
+    e.face = -e.side; e.x += F.clamp((e.sx - e.x) * 0.1, -2, 2); e.y += F.clamp((F.clamp(low, e.ceil + 120, e.fl - 10) - e.y) * 0.1, -2, 2);
+    const m = anchor(e, F, 'mouth'); if (tm % 3 === 0) spark(e, m[0] + F.rnd(-4, 4), m[1] + F.rnd(-3, 6), F.rnd(-0.5, 0.5), -F.rnd(0.3, 1), 14);
+    e.cue = [m[0], m[1] + 44, e.face]; e.cueSafe = true;
+    // (the throat and the chest below it, where the fire shows)
+    if (struck(e, F, [m[0] - 26, m[1] - 12, 52, 76], 'throat')) { e.cue = e.cueSafe = null; F.sfx('gore'); F.sfx('candle'); F.shake(10); F.freeze(6); burst(e, F, m[0], m[1], 12); e.tt = 0; go('grounded'); }
+    return;
+  }
+  e.cue = e.cueSafe = null;
+  if (tm === t0 + tell) { F.anim(e, 'breath2'); F.sfx('shot'); F.shake(4); e.vy = -2.4; e.front = e.side < 0 ? 24 : W - 24; }
+  // the run: up over the battlements' heads, and along to the far wall
+  const ty = F.clamp(e.fl - 150, e.ceil + 120, e.fl - 10), dir = -e.side;
+  e.y += F.clamp(ty - e.y, -2.6, 2.6); e.vx = dir * 5 * sp; e.x += e.vx; e.face = dir; e.wing = 'beat';
+  const reach = e.x + dir * 30;   // the fire lands a little ahead of its body
+  while (e.front !== null && (dir > 0 ? e.front < reach && e.front < W - 24 : e.front > reach && e.front > 24)) {
+    const x = e.front, g = F.floorAt(x, e.fl - 8, e.fl + 8, false);
+    if (g !== null && !F.solid(x, e.fl - 8)) { let dup = false; for (const f of e.fires) if (Math.abs(f.x - x) < 14 && f.y === g) { f.t = Math.min(f.t, 20); dup = true; } if (!dup) e.fires.push({ x, y: g, t: 0, life: e.ph === 2 ? 150 : 110, ph: e.fires.length & 3 }); }
+    if (!upAt(e, x) && (x >> 4) % 2 === 0) { const m = anchor(e, F, 'mouth'); F.shoot(e, { x: m[0], y: m[1], vx: (x - m[0]) / 14, vy: (e.fl - m[1]) / 14, r: 6, dmg: Math.ceil(st.atk * 0.8), life: 16, ghost: true, frames: ['puff0_0', 'puff1_0', 'puff2_1', 'puff2_0', 'puff1_1'], dur: 4, glow: 22, think: (s, F) => { if (F.solid(s.x, s.y - 4) || s.y > e.fl - 6) s.dead = true; } }); }
+    e.front += dir * 20;
+  }
+  if (tm % 6 === 0) F.sfx(tm % 12 ? 'swing' : 'candle');
+  if ((dir > 0 ? e.x >= W - 90 : e.x <= 90) || tm > t0 + tell + 400) { F.anim(e, 'fly'); e.vy = -2; e.tt = 0; go('drift'); e.dur = 46; }
+}
+// choked: it drops onto the stones, lies winded on its side, and rises again
+function grounded(e, F, tm, go, sp) {
+  if (tm === 1) { F.anim(e, 'fall'); e.wing = 'Drape'; e.vx *= 0.2; e.vy = 0; }
+  if (!e.gdown) { e.vy = Math.min(7, e.vy + 0.5); e.y += e.vy; const g = groundAt(F, e.x, e.y - 30);
+    if (g !== null && e.y >= g) { e.y = g; e.gdown = tm; F.anim(e, 'crash', true); e.wing = 'Spill'; F.shake(12); F.freeze(4); F.sfx('thud'); F.debris(e.x, e.y - 6, 12, ['#17152a', '#353558', '#6a7095', '#2f5a44']); for (let k = -2; k <= 2; k++) smoke(e, F, e.x + k * 26, e.y - 10, k & 1 ? 2 : 1); }
+    if (tm < 60) return; e.gdown = tm; e.y = Math.min(e.y, e.fl); }
+  const t = tm - e.gdown;
+  if (t % 10 === 0) smoke(e, F, e.x + e.face * 40, e.y - 30, 1);
+  if (t > 90) { e.gdown = 0; F.anim(e, 'stand'); e.wing = 'beat'; e.vy = -4.4; F.anim(e, 'hover'); F.sfx('jump'); go('drift'); e.dur = 30; }
 }
 
 // ---------------------------------------------------------------- the Rain (second phase): fireballs up into the night and down on marks

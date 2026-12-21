@@ -13,7 +13,14 @@
 // At half his life he reels and the tallow slides off him into a pool: what goes on is a charred frame with fire in
 // its cracks. He is quicker; he leaves burning drips where he walks; he throws five globs; his Smash sends fire
 // running along the floor both ways (jump it).
-import { lean } from './openings.js';
+//   the Spill   a man close in: the tallow on him seethes, bubbling up all over him (the tell), and boils off him onto
+//               the floor all round his feet, both ways at once. Step back out of it, or get up on a shelf.
+// THE LADLE (his own): after the Smash the ladle stays bedded in the ash a moment while he tugs it free. A blow on its
+// bowl springs it and throws the ash over his head: his flame goes out with a hiss (and the fire in his cracks), which
+// takes a sixteenth of his life, and every blow bites half as deep again while he stands dark (150 ticks, 120 in his
+// second phase); then he blazes up again with a Flare. Once it has doused him the ladle does not bed in again for ten
+// seconds (eight in his second phase).
+import { lean, struck } from './openings.js';
 import { zap, anchor, frameStart, stepBits, drawBits, burst } from './_phobos.js';
 
 const TT = 16, FIRE = ['#ffc23c', '#f47a18', '#fff3a8'], WAXC = ['#b8a48c', '#e2d6b6', '#7a6260'], SOOT = ['#141018', '#221c28', '#342c3c'], G_ = 0.3;
@@ -28,7 +35,7 @@ export default lean({
   hp: 800, atk: 7, def: 0, xp: 260, gold: [90, 160], w: 40, h: 220, armour: true, touch: 0,
   weak: ['ice'], resist: ['fire'], immune: [],
   // alight (src/flames.js): the wick in his crown, then the fire in the cracks of what is left; the remains are cold
-  flame: (e) => (e.st === 'remains' ? null : e.ph === 2 && e.st !== 'melt' ? CHARRED : CROWN),
+  flame: (e) => (e.st === 'remains' || e.st === 'doused' ? null : e.ph === 2 && e.st !== 'melt' ? CHARRED : CROWN),
 
   arena(r, A) {
     const F0 = A.floor, o = (A.W - 80) >> 1;
@@ -50,7 +57,7 @@ export default lean({
   think(e, F) {
     if (!F.an(e)) return;
     const p = F.p, tm = ++e.tm, P2 = e.ph === 2, go = (s, anim) => { e.st = s; e.tm = 0; if (anim) F.anim(e, anim, true); };
-    tickWorld(e, F);
+    tickWorld(e, F); if (e.dcd > 0) e.dcd--;
     const dx = p.x - e.x, ad = Math.abs(dx);
     switch (e.st) {
       case 'wait': go('intro', 'flare'); e.harmless = true; F.sfx('candle'); break;
@@ -59,13 +66,14 @@ export default lean({
         if (e.ph === 1 && e.hp < e.hpMax * 0.5) { go('melt', 'melt'); e.harmless = true; F.sfx('groan'); break; }
         if (--e.cd > 0) { if (e.st === 'walk') walk(e, F, P2); else { F.anim(e, 'idle'); if (tm % 30 === 0) F.face(e); } break; }
         F.face(e); e.n++;
-        let k = ad < 170 && Math.abs(p.y - e.fl) < 40 ? 'smash' : ad > 340 && Math.random() < 0.5 ? 'walk' : 'fling';
+        let k = ad < 170 && Math.abs(p.y - e.fl) < 40 ? (ad < 104 && Math.random() < 0.6 ? 'spill' : 'smash') : ad > 340 && Math.random() < 0.5 ? 'walk' : 'fling';
         if (e.n % 4 === 0 || (p.y < e.fl - 100 && Math.random() < 0.4)) k = 'flare';
-        if (k === e.last && k !== 'walk' && Math.random() < 0.5) k = k === 'fling' ? 'walk' : 'fling';
+        if (k === e.last && k !== 'walk' && k !== 'spill' && Math.random() < 0.5) k = k === 'fling' ? 'walk' : 'fling';
         e.last = k;
         if (k === 'walk') { go('walk', P2 ? 'walk2' : 'walk'); e.cd = 50 + F.irnd(0, 30); }
         else if (k === 'fling') { go('fling', 'fling'); F.sfx('creak'); }
         else if (k === 'smash') { go('smash', 'smash'); e.hitOnce = false; F.sfx('groan'); }
+        else if (k === 'spill') { go('spill', 'idle'); F.sfx('squelch'); }
         else { go('flare', 'flare'); F.sfx('candle'); }
         break;
       }
@@ -87,7 +95,43 @@ export default lean({
           if (P2) for (const d of [-1, 1]) e.fires.push({ x: b[0], d, t: 0 });
         }
         if (e.at >= t0 && e.at < t0 + 6 && !e.hitOnce) { const b = anchor(e, F, 'bowl'); if (zap(F, Math.min(e.x + e.face * 40, b[0] + 30 * e.face), e.fl - 80, Math.abs(b[0] - e.x) + 10, 80, Math.round(F.st(e).atk * 1.25), e.x)) e.hitOnce = true; }
+        // the ladle stays bedded in the ash a moment while he tugs at it (frame 10 held)
+        if (e.at === frameStart(F, e, STRIKE_FRAME + 1) && !(e.dcd > 0)) { e.st = 'tug'; e.tm = 0; }   // (not again for a while once it has doused him)
         if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 24 : 40; }
+        break;
+      }
+      // he tugs the ladle out of the floor (once it has doused him, not again for ten seconds, eight in his second phase): a blow on its bowl springs it and throws the ash it bit into over his head, and
+      // his flame goes out with a hiss (and the fire in his cracks), which takes a sixteenth of his life, and every blow bites
+      // half as deep again while he stands dark
+      case 'tug': {
+        const b = anchor(e, F, 'bowl'), tug = P2 ? 40 : 54; e.at = frameStart(F, e, STRIKE_FRAME + 1);
+        if (tm % 6 === 0) { e.x += tm & 6 ? 1 : -1; if (tm % 12 === 0) F.sfx('creak'); burst(e.bits, b[0], e.fl - 4, 2, SOOT, { sx: 2, sy: 2 }); }
+        e.cue = b; e.cueSafe = true;   // (for the bots: the thing to strike, and he is busy)
+        if (struck(e, F, [b[0] - 22, e.fl - 34, 44, 34], 'ladle')) {
+          e.cue = null; e.cueSafe = false; go('doused', 'idle'); e.dcd = P2 ? 480 : 600; F.sfx('candle'); F.sfx('slam'); F.shake(6); F.freeze(4);
+          { const d = Math.max(1, Math.min(e.hp - 1, Math.round(e.hpMax / 16))); e.hp -= d; F.number(e.x, e.box[1] - 8, d, '#ffc23c'); }   // the ash smothers the fire in him: a sixteenth of his life
+          const w = anchor(e, F, P2 ? 'skull' : 'wick'); burst(e.bits, w[0], w[1] - 10, 22, SOOT, { sx: 4, sy: 4 }); burst(e.bits, b[0], e.fl - 10, 10, SOOT, { sx: 3, sy: 5 });
+          break;
+        }
+        if (tm > tug) { e.cue = null; e.cueSafe = false; e.st = 'smash'; e.tm = 0; e.at = frameStart(F, e, STRIKE_FRAME + 1) + 1; }
+        break;
+      }
+      case 'doused': {
+        if (tm % 8 === 0) { const w = anchor(e, F, e.ph === 2 ? 'skull' : 'wick'); burst(e.bits, w[0] + F.rnd(-6, 6), w[1] - 6, 2, SOOT, { sx: 1, sy: 2, g: -0.06 }); }
+        if (tm % 10 === 0) e.x += tm & 8 ? 1 : -1;
+        if (tm > (P2 ? 120 : 150)) { go('flare', 'flare'); F.sfx('candle'); }   // and he blazes up again
+        break;
+      }
+      // the spill: a man close in, the tallow on him seethes (it bubbles up all over him, the tell) and boils off him onto the
+      // floor all round his feet, both ways at once. Step back out of it or get up on a shelf; it burns a little while
+      case 'spill': {
+        const tell = P2 ? 28 : 36;
+        if (tm < tell) { if (tm % 3 === 0) burst(e.bits, e.x + F.rnd(-30, 30), e.fl - F.rnd(40, 200), 2, P2 ? FIRE : WAXC, { sx: 1, sy: 2, g: -0.05 }); if (tm % 4 === 0) e.x += tm & 4 ? 1 : -1; if (tm % 12 === 0) F.sfx('squelch'); break; }
+        if (tm === tell) { F.shake(6); F.sfx('squelch'); F.sfx('candle');
+          zap(F, e.x - 124, e.fl - 30, 248, 30, Math.round(F.st(e).atk * 1.2), e.x);
+          for (let i = -4; i <= 4; i++) if (i) e.pools.push({ x: e.x + i * 28, t: 0, life: P2 ? 110 : 90, k: (i + 8) % 3 });
+          for (const d of [-1, 1]) burst(e.bits, e.x + d * 40, e.fl - 6, 10, P2 ? FIRE : WAXC, { sx: 3 * d, sy: 3 }); }
+        if (tm > tell + 26) { go('idle', 'idle'); e.cd = P2 ? 20 : 30; }
         break;
       }
       case 'flare':
@@ -119,7 +163,7 @@ export default lean({
     F.drawAnim(ctx, e, sx, sy);
     if (e.ph === 1 || e.st === 'melt') F.drawAnim(ctx, e, sx, sy, 'wax_' + e.anim);
     // One source anchored to the crown, then the exposed skull as the wax falls.
-    if (e.st !== 'remains' && !(e.st === 'dying' && e.tm > 90)) {
+    if (e.st !== 'remains' && e.st !== 'doused' && !(e.st === 'dying' && e.tm > 90)) {
       const big = e.st === 'flare' || e.st === 'intro' ? Math.min(3, 1 + (e.at >> 3)) : 1, w = anchor(e, F, e.ph === 2 && e.st !== 'melt' ? 'skull' : 'wick');
       F.drawFrame(ctx, e, `flame${big}_${(G.tick >> 2) & 1}`, w[0] - cx, w[1] - cy, false, null);
     }
@@ -142,7 +186,7 @@ export default lean({
     if (tm > 64 && tm < 140 && tm % 10 === 0) burst(e.bits, e.x + F.rnd(-60, 60), e.fl - F.rnd(10, 40), 2, FIRE, { sx: 1, sy: 2, g: -0.05 });
     if (tm === 200) { e.st = 'remains'; e.remains = true; }
   },
-}, { hide: 0.06, hug: 0.1, hugN: 150, atk: (e) => !/^(wait|intro|idle|walk|break|tear|melt|stride|doused|rstop|rset|dying|remains|roar)$/.test(e.st || 'idle') });
+}, { hide: 0.06, hug: 0.1, hugN: 110, reel: (e) => e.st === 'doused', bite: (e) => (e.st === 'doused' ? 1.5 : 1), atk: (e) => !/^(wait|intro|idle|walk|break|tear|melt|stride|doused|rstop|rset|dying|remains|roar)$/.test(e.st || 'idle') });
 
 function setBox(e) {
   if (e.st === 'dying' || e.st === 'remains') { e.box = [e.x - 50 + e.face * 40, e.fl - 50, 110, 50]; return; }
