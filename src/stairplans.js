@@ -121,10 +121,12 @@ export const STAIR_PLANS = {
     ["75heoe",2,"24,11,5,-1,19,4,3,;17,6,4,1,21,0,,",3,"fallback: 24,10\\5 (2 flights, 5 of 5 tried, none walks)"]],
   "chainmarket_7": [
     ["k0ztnc",7,"25,11,9,1,34,0,,",3,"fallback: 25,10/9 (1 flights, 12 of 12 tried, none walks)"]],
+  "chainmarket_8": [
+    ["c6vgol",5,"21,8,6,-1,15,0,,",1,"fallback: 21,7\\6 (1 flights, 9 of 9 tried, none walks)"]],
   "chainmarket_9": [
     ["dj9vqt",3,"33,11,3,-1,30,4,3,;28,8,6,1,34,0,,",3,"fallback: 33,10\\3 (2 flights, 8 of 8 tried, none walks)"]],
   "chainmarket_b": [
-    ["1a8211l",0,null,0]],
+    ["1us73zh",4,"28,8,6,1,34,0,,",0]],
   "chainmarket_c": [
     ["1yzv958",0,"11,8,3,-1,8,3,2,;7,5,3,1,10,0,,",1,"fallback: 11,7\\3 (2 flights, 1 of 1 tried, none walks)"]],
   "chainmarket_d": [
