@@ -1,3 +1,4 @@
+import {showSet} from './foes/procession_sets.js';
 import {alternate} from './bosses/selection.js';
 import { animateRoom, animateSurfaces } from './atmosphere.js';
 import { WAVE, flagWork } from './flags.js';
@@ -292,6 +293,7 @@ function render() {
   drawDrift(w, cx, cy);            // what hangs in the area's air: embers, dust, rime, spores (src/drift.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
+  showSet(w,G,cx,cy);
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawProps(w, cx, cy);
   drawFx(w, cx, cy, false);

@@ -235,7 +235,7 @@ export const F = {
   // marks on the floor at (o.x, o.y) before something comes out of it (o.to: a sightline to there instead)
   telegraph(e, kind = 'glint', ticks = 6, o = {}) {
     if (kind === 'rune') return F.rune(o.x ?? G.player.x, o.y ?? G.player.y, ticks, o);
-    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null };
+    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null, socket: o.socket };
     e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true;   // a hand-made tell stands in for the automatic one on this play
     if (F.seen(e, 40)) sfx(kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
   },
@@ -536,8 +536,9 @@ function star(ctx, x, y, n, core = '#fff7d6', arm = '#ffd84a') { px(ctx, x - n, 
 export function drawTells(ctx, cx, cy) {
   for (const e of G.enemies) {
     const tg = e.tg; if (!tg || e.dead) continue; const st = e.fam ? fst(e) : { w: e.hw || 8, h: e.h || 40 }, b = tg.tip;
-    const reachX = b ? Math.min(b[0] + b[2] * 0.5, st.w + 14) : st.w + 6, tx = e.x + e.face * Math.max(st.w - 2, reachX) - cx;   // on the steel, at the hand's end of the blow
-    const ty = (st.h < 34 ? e.y - st.h - 8 : clamp(b ? e.y + b[1] + b[3] / 2 : e.y - st.h * 0.6, e.y - st.h + 4, e.y - 10)) - cy;   // over a low body, where it is not lost on the floor
+    const socket = tg.socket && b;   // a tip baked on the posed weapon may be overhead or behind the body
+    const reachX = b ? Math.min(b[0] + b[2] * 0.5, st.w + 14) : st.w + 6, tx = e.x + e.face * (socket ? b[0] + b[2] / 2 : Math.max(st.w - 2, reachX)) - cx;   // on the steel, at the hand's end of the blow
+    const ty = (socket ? e.y + b[1] + b[3] / 2 : st.h < 34 ? e.y - st.h - 8 : clamp(b ? e.y + b[1] + b[3] / 2 : e.y - st.h * 0.6, e.y - st.h + 4, e.y - 10)) - cy;   // over a low body, where it is not lost on the floor
     const n = [1, 2, 3, 3, 2, 1][Math.min(5, Math.floor((tg.t / Math.max(1, tg.n)) * 6))];
     if (tg.k === 'glint') star(ctx, tx, ty, n);
     else {

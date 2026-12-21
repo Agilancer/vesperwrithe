@@ -356,6 +356,8 @@ export function zoneSlots(r) {
       }
     }
   }
+  const landing = r.spawns?.find(o=>o.kind.startsWith('procession_'));
+  if(landing)return S.filter(s=>Math.abs(s.x-landing.x)>128||Math.abs(s.y-landing.y)>96);
   return S;
 }
 // one foe, of the risen dead or of any family, standing at a point. o: what its family reads, and scen (a fight's own)
