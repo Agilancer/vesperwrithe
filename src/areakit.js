@@ -62,7 +62,7 @@ export function propLights(props, out) {
   for (const p of props) {
     const bed = propFires[p.ref.split(':').pop()]; if (!bed) continue;
     const [x0, y0] = propAt(p), [dx, dy, w, h, rise] = bed;
-    (out.hearths ||= []).push({ x: x0 + (p.flip ? p.m.w - 1 - dx : dx), y: y0 + dy, w, h, rise });
+    (out.hearths ||= []).push({ x: x0 + (p.flip ? p.m.w - 1 - dx : dx), y: y0 + dy, w, h, rise, ...(p.dim ? { dim: 1 - p.dim } : {}) });   // a piece held down toward the ink burns as dim
   }
 }
 // a piece painted on a strip of the room that starts at sx (1024 px wide)
@@ -167,8 +167,9 @@ export function composeKit(r, canvasFor) {
     if (relief) furnish(above, r, sx, 1);
     for (const q of r.poles || []) { if ((r.stairLands || []).some(([a, c, y]) => q.y0 === y * TILE + 6 && q.x >= a * TILE - 2 && q.x <= (c + 1) * TILE + 2)) continue; const pc = q.c || POLE; pc.forEach((c, k) => { above.fillStyle = c; above.fillRect(q.x + k - sx, q.y0, 1, q.y1 - q.y0); }); for (let y = q.y0 + 20; y < q.y1; y += 48) { above.fillStyle = pc[3]; above.fillRect(q.x - 1 - sx, y, pc.length + 1, 2); } }   // scaffold standards, lashed
     for (const p of props) if ((p.layer || p.m.layer || 'back') !== 'front' && p.layer !== 'mid') {
-      put(above, p, sx);
-      if (propFires[p.ref.split(':').pop()]) above = t;
+      const fire = propFires[p.ref.split(':').pop()];
+      put(fire ? b : above, p, sx);   // a piece with a live fire stays under it, even where the band fires have lifted the rest
+      if (fire) above = t;
     }
     supports(above,r,sx);
     // ---- the masonry: its body, the surface of what is walked on, the soffit of what hangs overhead

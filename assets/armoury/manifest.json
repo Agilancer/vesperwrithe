@@ -1705,20 +1705,7 @@
     "title": "Forge hearth with hood and bellows",
     "w": 168,
     "h": 150,
-    "flames": [
-     [
-      86,
-      120
-     ],
-     [
-      70,
-      124
-     ],
-     [
-      102,
-      124
-     ]
-    ],
+    "flames": [],
     "at": "floor",
     "anchor": [
      84,

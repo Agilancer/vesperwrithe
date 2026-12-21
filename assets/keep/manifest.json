@@ -1757,29 +1757,26 @@
     "strakers": 1.73
    },
    "great_hearth": {
-    "title": "Great hooded hearth with spit and cauldron",
-    "w": 177,
+    "title": "Great hooded hearth, its fire live",
+    "w": 126,
     "h": 196,
-    "flames": [
-     [
-      95,
-      170
-     ],
-     [
-      79,
-      172
-     ],
-     [
-      121,
-      174
-     ]
-    ],
     "at": "floor",
     "anchor": [
-     88,
+     58,
      196
     ],
     "strakers": 3.06
+   },
+   "great_hearth_irons": {
+    "title": "The great hearth's andirons and logs, spit and roast, crane and pot, set before its fire",
+    "w": 177,
+    "h": 48,
+    "at": "floor",
+    "anchor": [
+     88,
+     49
+    ],
+    "strakers": 0.75
    },
    "state_bed": {
     "title": "Canopied state bed with curtains and bells",

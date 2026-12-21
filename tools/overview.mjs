@@ -17,7 +17,9 @@ const url = await page.evaluate(async ([S, marks]) => {
   x.fillStyle = '#141a3a'; x.fillRect(0, 0, a.w, a.h); const N = ART.sky.woods_night || ART.sky.night, M = ART.sky.woods_moonS; if (r.fog) { x.fillStyle = r.fog; x.fillRect(0, 0, a.w, a.h); } else if (r.par && r.par.length) { for (let X = 0; X < a.w; X += N.w) x.drawImage(N.img, X, 0); if (M) x.drawImage(M.img, Math.min(a.w, 640) * 0.72 - 29, 30); }
   for (const L of r.par || []) { const im = kitPic('parallax/' + L.k, r.theme, L.dim || 0); if (!im) continue; const y = a.h - 40 - L.y - im.height; for (let X = 0; X < a.w; X += im.width) x.drawImage(im, X, y); if (L.ground) { x.fillStyle = L.ground; x.fillRect(0, y + im.height, a.w, a.h); } }
   const lay = (k) => { a.img[k].forEach((im, i) => im && x.drawImage(im, i * 1024, 0)); paintFlags(x, k); };   // (with the flags that wave out of doors: src/flags.js)
-  lay('back'); lay('tiles');
+  lay('back');
+  { const { drawFire } = await import('/src/hearths.js'), [ww, wh] = [G.ww, G.wh]; G.ww = a.w; G.wh = a.h; for (const f of a.hearths || []) drawFire(x, f, 0, 0); G.ww = ww; G.wh = wh; }   // the live fires (src/hearths.js), as they burn on the room's first tick
+  lay('tiles');
   for (const e of G.ents) { if (e.type === 'candle') { x.fillStyle = '#ffd84a'; x.fillRect(e.x - 1, e.y - 34, 3, 6); x.fillStyle = '#888'; x.fillRect(e.x, e.y - 28, 1, 28); } else if (marks) { x.strokeStyle = '#4af'; x.strokeRect(e.x - 8, e.y - 24, 16, 24); x.fillStyle = '#4af'; x.font = '8px monospace'; x.fillText(e.type + (e.kind ? ':' + e.kind : ''), e.x - 12, e.y - 27); } }
   for (const l of a.lights || []) { x.fillStyle = '#ffb35a'; x.fillRect(l.x - 1, l.y + 4, 3, 6); }
   window.__game.step(0);

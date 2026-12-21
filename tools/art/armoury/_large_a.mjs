@@ -116,7 +116,7 @@ function forgeHearth() { const w = 168, h = 150, img = new Img(w, h), flames = [
   block(img, 72, 0, 28, 32, St, 3); ashlar(img, 73, 1, 26, 30, { seed: 3, ch: 7, bw: 12, b: 3 }); block(img, 70, 0, 32, 4, St, 5);
   // the fire mouth: arched, deep red, coals
   for (let y = 98; y < 144; y++) for (let x = 56; x < 116; x++) { const u = x - 86, top = 98 + 12 - Math.sqrt(Math.max(0, 900 - u * u)) * 0.4; if (y < top) continue; let c = E.flame[0]; if (y > 132) c = E.flame[1]; else if (y > 118) c = (x + y) % 5 < 2 ? E.flame[1] : E.flame[0]; if (Math.abs(u) > 27) c = DP[0]; img.px(x, y, c); }
-  for (let i = 0; i < 14; i++) { const x = 60 + i * 4, hh = 8 + (i * 7) % 12; flame(img, x, 143, hh, FL); } flame(img, 86, 138, 22, FL); flames.push([86, 120], [70, 124], [102, 124]);
+  // (its fire burns live on the coals: src/hearths.js propFires)
   for (let x = 54; x < 118; x += 3) { img.px(x, 143, FL[3]); img.px(x + 1, 144, FL[2]); }
   block(img, 52, 94, 68, 4, St, 4); rivets(img, [[56, 96], [112, 96]]);
   // the bellows: leather and oak boards, a nozzle into the hearth, a lever
