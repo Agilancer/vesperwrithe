@@ -13,6 +13,7 @@ import { sfx } from './audio.js';
 import { VENDORS, LINES } from './vendors.js';
 import { CHATTER } from './townlines.js';
 import { SMITHY } from './town.js';
+import { nextStoryLine, PELL, pellLine } from './lore.js';
 
 const irnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), rnd = (a, b) => a + Math.random() * (b - a);
 const near = (e, d) => { const p = G.player; return p && !p.dead && Math.abs(p.x - e.x) < d && Math.abs(p.y - e.y) < 40; };
@@ -25,7 +26,9 @@ function chatter(who) {
   return d.pop() || pickLine(helloOf(who));
 }
 // he has said hello: the next thing comes a few seconds after the balloon has gone, for as long as Lord Straker stays
-const talkOn = (e) => { if (e.say || G.shop) return false; if (e.chat === undefined) e.chat = irnd(150, 260); if (--e.chat > 0) return false; e.chat = irnd(260, 420); say(e, chatter(e.who), 280); return true; };
+// What the tale has brought them to say (src/lore.js STAGE_LINES: the Barbican open, the castle climbed, the dawn) comes
+// first, each line once a journey; then the deck.
+const talkOn = (e) => { if (e.say || G.shop) return false; if (e.chat === undefined) e.chat = irnd(150, 260); if (--e.chat > 0) return false; e.chat = irnd(260, 420); say(e, (e.pell ? pellLine() : nextStoryLine(e.who)) || chatter(e.who), 280); return true; };
 const pickLine = (a) => a[Math.floor(Math.random() * a.length)];
 const helloOf = (who) => (VENDORS[who] ? VENDORS[who].say.hello : LINES[who] || ['...']);
 
@@ -65,6 +68,20 @@ function updatePerson(e) {
   }
   if (e.clip === 'idle' && --e.next <= 0) play(e, 'gesture');
   if (VENDORS[e.who] && near(e, 30) && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who; }
+}
+
+// ---------------------------------------------------------------- Master Aldric Pell
+// The librarian at his desk (an npc of src/rooms.js `library`, Pell's Reading Room): he greets Lord Straker once a visit
+// and, while he stays, goes on talking (src/lore.js PELL). Meeting him is marked on the save, and his nephew Jory, on the
+// wall at Bellmourn, has something to say about it.
+export function updatePell(e) {
+  if (e.say && ++e.say.t > e.say.life) e.say = null;
+  e.pell = true;
+  if (G.msg && G.msg.plaque) { e.say = null; return; }   // he hushes while Lord Straker reads one of the household's notes
+  if (near(e, 64)) {
+    if (!e.met) { const s = G.save, again = s && s.loreSeen && s.loreSeen.met_pell; e.met = true; e.chat = undefined; say(e, PELL.hello[again ? 1 : 0], 260); if (s) (s.loreSeen = s.loreSeen || {}).met_pell = 1; }
+    else talkOn(e);
+  } else if (!near(e, 150)) e.met = false;
 }
 
 // ---------------------------------------------------------------- Homunculus
@@ -216,7 +233,8 @@ export function drawTownBack(ctx, cx, cy) {
 }
 // in front of everything but the HUD: the steam, the sparks, the balloons
 export function drawTownFront(ctx, cx, cy) {
-  const r = G.room; if (!r || !r.town) return;
+  const r = G.room; if (!r) return;
+  if (!r.town) { for (const e of G.ents) if (e.type === 'npc' && e.say) balloon(ctx, e, cx, cy); return; }   // Master Pell, in his reading room
   if (fx.steam.length && need('folk_smith')) for (const m of fx.steam) puff(ctx, m, cx, cy);
   for (const s of fx.sparks) { const k = s.t / s.life; ctx.fillStyle = k < 0.3 ? '#fff4c0' : k < 0.6 ? '#ffd850' : '#ff9a28'; ctx.fillRect(Math.round(s.x - cx), Math.round(s.y - cy), Math.abs(s.vx) > Math.abs(s.vy) ? 2 : 1, Math.abs(s.vx) > Math.abs(s.vy) ? 1 : 2); }
   for (const e of G.ents) if (e.type === 'folk' && e.say) balloon(ctx, e, cx, cy);

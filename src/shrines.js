@@ -10,6 +10,8 @@ import { G, storeSave, rnd, irnd } from './state.js';
 import { ART, draw } from './assets.js';
 import { pressed, force } from './input.js';
 import { sfx } from './audio.js';
+// the font's blood-glass is the same blood-magic Velscour hoards: it holds his place by drawing on it, and the debt is the world's
+export const HEARTFONT_PACT = 'THE HEARTFONT IS BLOOD-GLASS, AND IT DRINKS THE SAME STOLEN MAGIC HE HOARDS. IT KEEPS YOUR PLACE. THE WORLD KEEPS THE DEBT.';
 import { roomLv, CASTLE_LV } from './castle.js';
 
 const BLOOD = ['#5e0818', '#981020', '#d42a2a', '#ff7a6a', '#ffe6c8'], ICE = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'];
@@ -110,6 +112,8 @@ export function tickRite() {
     if (t === 56) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; s.room = G.roomId; s.px = e.x; s.py = e.y; storeSave(); flare = 40; G.shake = Math.max(G.shake || 0, 3); sfx('rise'); for (let i = 0; i < 26; i++) out(hx, hy, BLOOD, rnd(0.8, 2.6)); }
     if (t > 62 && t < 112 && t % 2 === 0) to(hx + rnd(-3, 3), hy + rnd(-5, 5), chest[0] + rnd(-3, 3), chest[1] + rnd(-8, 10), [...BLOOD].reverse(), irnd(20, 30), { hit: (m) => { for (let i = 0; i < 2; i++) out(m.bx, m.by, BLOOD, 0.6, { life: 10 }); } });   // and back to him, bright
     if (t === 112) { G.banner = { text: 'THE JOURNEY IS WRITTEN', sub: 'LIFE AND MANA RESTORED.', t: 0 }; sfx('get'); }
+    // the first rest of a journey: what the font is, a slip hung over it under the notice (src/lore.js)
+    if (t === 112 && G.save && !(G.save.loreSeen && G.save.loreSeen.heartfont_0)) { (G.save.loreSeen = G.save.loreSeen || {}).heartfont_0 = 1; G.msg = { text: HEARTFONT_PACT, t: 0, x: e.x, y: e.y, life: 330 }; storeSave(); }
     if (t >= SAVE_LEN) { G.rite = null; force(null); }
     return null;
   }
