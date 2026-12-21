@@ -205,18 +205,23 @@ function lordRooms(A, R) {
 // The Gate of Phobos, seen from outside (a hand-made room, painted by tools/art/phobos/gate.mjs): the road out of the
 // woods, the moat and the drawbridge over it, the drum towers of the gatehouse and the twelve-sided wall going up out
 // of sight, then the gate passage that he walks through into the Barbican.
-export const GATE = { W: 120, H: 25, F: 21, bridge: [54, 77], moat: [50, 81], passage: [86, 119], roof: 8 };
+// The drawbridge is a leaf of oak let down from a stone pier that stands out into the moat from the gate (src/gatescene.js
+// raises and lowers it): `bridge` the tiles the leaf lies on when it is down, `pier` the stone that carries its trunnion,
+// `leaf` the leaf itself (its length and thickness, and the trunnion it turns on, in world px), `water` the moat's face.
+export const GATE = { W: 120, H: 25, F: 21, bridge: [54, 69], pier: [70, 77], moat: [50, 81], passage: [86, 119], roof: 8,
+  leaf: { L: 256, T: 16, x: 1114, y: 344 }, water: 24 };
 function phobosGate() {
   const { W, H, F } = GATE;
   const r = new Room('phobos_gate', 'The Gate of Phobos', W, H, { lv: 1, theme: 'phobos_gate', music: 'road', land: LAND, start: [4 * TILE, F * TILE], mapX: -36, mapY: 1, mapW: 3, mapH: 1, wide: true, sky: 'barbican', order: 9,
     // outside the wall: the woods behind him, the castle far off over the city, clouds; no roofs of the city yet
     skyl: [{ s: 'clouds2', p: 0.02, top: 4, drift: 0.02 }, { s: 'mountains', p: 0.04, y: 170 }, { s: 'ph_castle', p: 0.01, at: 40, y: 330 }, { s: 'firs_far', p: 0.12, y: 150 }] });
   r.solid(0, F, 49, H - 1);                     // the road from the woods, and the counterscarp
-  r.solid(GATE.bridge[0], F, GATE.bridge[1], F); // the drawbridge, let down over the moat
-  r.solid(50, F + 1, 53, H - 1); r.solid(78, F + 1, 81, H - 1);   // the moat's walls, under the bridge's ends
-  r.solid(50, F, 53, F); r.solid(78, F, W - 1, H - 1);             // the bridge's seat, and the gatehouse floor
+  r.solid(GATE.bridge[0], F, GATE.bridge[1], F); // the drawbridge's leaf, let down over the moat (taken up again while it stands raised: src/gatescene.js)
+  r.solid(GATE.pier[0], F, GATE.pier[1], H - 1); // the stone pier it is let down from
+  r.solid(50, F + 1, 53, H - 1); r.solid(78, F + 1, 81, H - 1);   // the moat's walls
+  r.solid(50, F, 53, F); r.solid(78, F, W - 1, H - 1);             // the leaf's seat on the bank, and the gatehouse floor
   r.solid(GATE.passage[0], 0, W - 1, GATE.roof - 1);   // the gatehouse over the gate passage: its winch chamber, cut open
-  r.pits = [[54 * TILE, 78 * TILE]];
+  r.pits = [[GATE.bridge[0] * TILE, (GATE.bridge[1] + 1) * TILE]];
   r.zone(6, 44, F, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 240 });   // the dead on the road, out of the fields by it
   r.ent('candle', 82, F); r.ent('candle', 117, F);
   r.ent('sign', 3, F, { text: 'THE CITY STATE OF PHOBOS' });
