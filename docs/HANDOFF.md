@@ -13,6 +13,31 @@ in a small well, the name in the display face and the one fact that matters (att
 hand, mana and power, the first gifts, the draughts carried). Where the gap is narrow the facts go first, then the name
 is set in the reading face, then on two lines of it. Relic notices (`openGot`) are unchanged.
 
+### The last four castle wings laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
+Codex painted their libraries (`docs/WING_ART_DIRECTIVE.md`, `docs/WING_ART_HANDOFF.md`); the Clockwork Tower
+(`src/areas/clock.js`), the Frozen Observatory (`observatory.js`), the Outer Ramparts (`ramparts.js`) and the Throne
+Spire (`spire.js`) are laid out the Cloister's way from them and passed by both critics; their `galleries.js` entries and
+the `watchColours` table's ramparts lines are gone. Every way in was traced standing still at 60 HP (first blow 4 s or
+later), and each debut is met alone and then again in the next room with a known kind.
+* **`tools/check_castle.mjs` models the Slide and the Briar Grapple** with the relics he holds when he first comes to an
+  area (`SPHERES`): a gap two rows high slides, and rings chain as `src/player.js` swings them. The Ramparts put both on
+  the main way (the winch house's portcullis in 84, the breach in 7z's walk with rings over it).
+* **A scenario seals a room's own floor holes** (`r.holes`, `[x0, x1]` in `src/scenario.js`) as it does its hatches, with
+  the same red bar; 7z's breach is shut while its ward runs.
+* **The Spire's worn floor band** (`sp_worn`, `tools/art/spire/_surfaces_c.mjs`) is a step darker, and its traps are the
+  library's iron truss (`spp_bridge`), not the tileset's red-striped plank.
+* **Left over, the Clockwork Tower**: 6t's deck over the lower flight's head carries him to the upper flight's foot; 77's
+  first flight reads ledge and has a step-ladder prop beside it; 75 stacks the 13/12 pair twice (with 74 and 77); 6t and
+  72 share a 25-step flight.
+* **The Frozen Observatory**: he first arrives at 7o by the Clockwork Tower's false wall (sphere 5); 7p's grotto flight
+  reads ledge; 7n's two storeys climb alike and 7m's flight stands over 7i's; 7d's ward runs about 50 s at level 1; the
+  illusionist and gazehead mix repeats in 7o, 7q and 7b.
+* **The Outer Ramparts**: 88's hoarding flight reads ledge (the walk runs on under it); the optional Wall Kick flue in 7x
+  was not built; 84's portcullis borrows the Barbican's grid (`barbican:surfaces/bb_portcullis_grid`).
+* **The Throne Spire**: 9t's two flights and the ones to and from 9q's trap read ledge (loop ways); dq and dp are two fonts
+  side by side; on a phone the dread door over 9v shows only from the dais; 9t's walked toll leaves about 130 ticks of the
+  hour.
+
 ### Six castle wings laid out by hand · 20 December 2026 (merged into `claude/tender-wozniak-ihg1oh`)
 The Thorn Conservatory (`src/areas/conservatory.js`), the Menagerie (`menagerie.js`), the Gallery of Mirrors
 (`mirrors.js`), the Foundry (`foundry.js`), the Oubliette (`oubliette.js`) and the Castle Keep (`keep.js`), each laid out the Cloister's way (`kit(r)`,
