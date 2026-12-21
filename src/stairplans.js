@@ -115,20 +115,21 @@ export const STAIR_PLANS = {
     ["h3mt7q",45,"85,21,5,-1,80,5,,t;76,16,8,-1,68,4,3,;66,8,6,1,72,0,,",3,"fallback: 85,20\\5 (3 flights, 56 of 56 tried, none walks)"],
     ["1w528iy",4,"15,8,6,1,21,0,,",0]],
   "chainmarket_4": [
-    ["1uw9rbo",1,"8,11,4,-1,4,3,2,;3,7,5,1,8,0,,",3],
-    ["1cb49oi",59,"24,23,9,-1,15,0,,",0,"fallback: 24,22\\9 (1 flights, 78 of 78 tried, none walks)"]],
+    ["1nm43fg",1,"8,11,4,-1,4,3,2,;3,7,5,1,8,0,,",3]],
   "chainmarket_5": [
-    ["75heoe",2,"24,11,5,-1,19,4,3,;17,6,4,1,21,0,,",3,"fallback: 24,10\\5 (2 flights, 5 of 5 tried, none walks)"]],
+    ["1guxtxa",1,"21,14,5,-1,16,4,3,;14,9,7,1,21,0,,",3]],
   "chainmarket_7": [
     ["k0ztnc",7,"25,11,9,1,34,0,,",3,"fallback: 25,10/9 (1 flights, 12 of 12 tried, none walks)"]],
+  "chainmarket_8": [
+    ["t9ea6x",5,"21,8,6,-1,15,0,,",1,"fallback: 21,7\\6 (1 flights, 9 of 9 tried, none walks)"]],
   "chainmarket_9": [
     ["dj9vqt",3,"33,11,3,-1,30,4,3,;28,8,6,1,34,0,,",3,"fallback: 33,10\\3 (2 flights, 8 of 8 tried, none walks)"]],
   "chainmarket_b": [
-    ["1a8211l",0,null,0]],
+    ["rdslb6",4,"28,8,6,1,34,0,,",0]],
   "chainmarket_c": [
     ["1yzv958",0,"11,8,3,-1,8,3,2,;7,5,3,1,10,0,,",1,"fallback: 11,7\\3 (2 flights, 1 of 1 tried, none walks)"]],
   "chainmarket_d": [
-    ["46gahn",3,"31,11,4,1,35,3,2,;36,7,5,-1,31,0,,",3]],
+    ["t61l0d",8,"31,11,4,1,35,3,2,;36,7,5,-1,31,0,,",3]],
   "chainmarket_k": [
     ["w939uk",0,"3,23,4,1,7,4,3,;9,19,4,-1,5,4,3,;3,15,4,1,7,4,3,;9,11,4,-1,5,4,3,;3,7,5,1,8,0,,",3]],
   "chainmarket_l": [
