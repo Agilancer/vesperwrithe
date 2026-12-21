@@ -170,7 +170,7 @@ const ROOM = {
     C(K, 'ci_iron_floor_plates', 'ci_ceil_flue_ribs', 'ci_ribbed_plate'); K.air(1, 2, 38, 22);
     K.solid(1, 17, 26, 17).solid(13, 11, 38, 12).down(27, 17, 6).solid(1, 14, 9, 16);   // an open iron flight off the lower plate's end ladder(K, 6, 14); trap(r, 20);
     back(K, 'ci_sheet_iron', 'par_hoist_chains');
-    K.prop('sc_w_iron_patch', 20, 15).prop('sc_f_tar_barrel', 34.4, 23).prop('sc_x_slag_blocks', 31.5, 23).prop('sc_w_louvre_vent', 30, 8).hang('sc_c_chain_hook', 20, 2).hang('sc_c_smoke_baffle', 30, 2).prop('extras/ex_rust_run_hasp', 26.5, 21).prop('extras/ex_soot_streak_flue', 14, 16);
+    K.prop('sc_w_iron_patch', 20, 15).prop('sc_f_tar_barrel', 34.4, 23).prop('sc_x_slag_blocks', 28.5, 23).prop('sc_w_louvre_vent', 30, 8).hang('sc_c_chain_hook', 20, 2).hang('sc_c_smoke_baffle', 30, 2).prop('extras/ex_rust_run_hasp', 26.5, 21).prop('extras/ex_soot_streak_flue', 14, 16);
     K.candles(23, 4, 12); K.candles(11, 36);
     K.ent('chest', 36, 11, { item: 'gold', id: r.id });
     K.foe('slagmane', 17, 11);
