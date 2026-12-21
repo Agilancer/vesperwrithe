@@ -141,7 +141,7 @@ export function knightAnims() {
   // at rest it holds the pendulum out before it and lets it swing, a little, ticking; the dial's hand steps on
   const rest = (i) => ({ lean: 2, hg: [26, -70], ha: [-6, 0, 6, 0][i], clock: i * 0.02, sway: [0, 0.5, 0, -0.5][i], one: 1, ft: [-4, -64] });
   A.idle = seq([0, 1, 2, 3].map((i) => [10, rest(i)]), { loop: true });
-  A.walk = seq(Array.from({ length: 4 }, (_, i) => { const t = (i / 4) * Math.PI * 2, a = Math.cos(t); return [8, { lean: 6, crouch: 0.05 + Math.abs(Math.sin(t)) * 0.06, fN: [10 + a * 12, Math.max(0, Math.sin(t)) * 7], fF: [-10 - a * 12, Math.max(0, -Math.sin(t)) * 7], hg: [28, -68], ha: -8 + a * 6, clock: 0.1, one: 1, ft: [-6 - a * 4, -64] }]; }), { loop: true });
+  A.walk = seq(Array.from({ length: 4 }, (_, i) => { const t = (i / 4) * Math.PI * 2, a = Math.cos(t); return [8, { lean: 6, crouch: 0.05 + Math.abs(Math.sin(t)) * 0.06, fN: [10 + a * 12, Math.max(0, -Math.sin(t)) * 7], fF: [-10 - a * 12, Math.max(0, Math.sin(t)) * 7], hg: [28, -68], ha: -8 + a * 6, clock: 0.1, one: 1, ft: [-6 - a * 4, -64] }]; }), { loop: true });
   // the low arc: the pendulum drawn back behind its heels (the tell, held), then swung through the floor in front
   const back = { lean: -6, crouch: 0.3, hg: [-6, -64], ha: -58, fN: [16, 0], fF: [-18, 0], clock: 0.25 };
   A.sweepWind = seq([[6, { lean: -2, crouch: 0.15, hg: [6, -68], ha: -30, clock: 0.2 }], [6, back]]);

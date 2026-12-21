@@ -210,7 +210,7 @@ const ROOM = {
     K.wall('ashlar_blue', 0, 0, 39, 74, 0.7).band('chain_pulleys', 1, 38, 72, { dim: 0.42 }).band('hoarding_gallery', 1, 38, 47, { dim: 0.45 }).band('slit_curtain', 1, 38, 22, { dim: 0.48 });
     K.prop('bgobj/siegetower', 19.5, 48, { dim: 0.15 }).prop('large/gallows_bell', 26, 73).prop('rope_coil', 33, 73).prop('extras/ex_crane_cresset', 35, 41).prop('extras/ex_crane_cresset', 4, 16);
     K.candles(73, 22, 31); K.candles(48, 3, 36); K.candles(23, 3, 36);
-    K.foe('emberskull', 20, 60).foe('emberskull', 12, 30).foe('halberdier', 4, 48).foe('halberdier', 35, 23);
+    K.foe('emberskull', 20, 60).foe('emberskull', 12, 30).foe('halberdier', 22, 48).foe('halberdier', 26, 23);   // on the hoarding and the gallery deck, clear of the doors' pockets
     r.debut = 'emberskull';
     r.calm = [[24, 66, 38, 73]];
     const bell = (x, y, ref = 'scenery/bell_pull') => ({ x: x * TILE + 8, y: y * TILE, ref }), H = (x, y) => ({ kind: 'halberdier', x: x * TILE + 8, y: y * TILE });

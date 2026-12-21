@@ -22,7 +22,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   its background (wall regions, bands, the layers behind, fog, skin, plate). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
   into `src/roomedits.js`, which is laid over each room after its code builds it. Never edit that file by hand, and
   remember an edited room's lists, grid and look come from there, not from its area file. `node tools/check_rooms.mjs`
-  opens every room in the game and the editor and must report every room clean.
+  opens every room in the game and the editor and must report every room clean (it also holds every foe a room's design
+  stands out of a doorway's safe pocket: 150 px along the floor from a door in an end wall).
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`
@@ -76,7 +77,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   piece by piece, the crescent smear, the moon rim) and is judged from `node tools/boss_sheets.mjs <out dir> <area>
   [<base revision>]`, which films the real fight and lays out the lineup, the arena, every frame with its boxes, and
   each move's playback. Bake one boss with `node tools/bake_packs.mjs boss_<area>`. Balance is measured with `node tools/lord_bots.mjs <area>`
-  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). The bull (`barbican`) is not part of it.
+  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). The bull (`barbican`) is not part of it. A lord's walk is shown by
+  the way he goes (`walkT` in `src/foes.js`: its cycle runs on his stride, read off its soles by `strideOf` in `src/assets.js`), and a
+  walk's painter lifts each foot on its way FORWARD; see whether a planted foot slides with `node tools/foot_slip.mjs lords|hero|foes`.
 - **How hard it is** is `HARD` in `src/state.js` (the owner's, 19 December 2026: a lot more foes, and they hit harder):
   what an ordinary foe's blow is multiplied by, the most one blow may take, how many more stand in a grown room's zone,
   when a third may strike at once. A lord's numbers stay his module's own. A hand-built room's design names the foes
@@ -102,7 +105,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `leadAim`, afterimages, and the hit-streak escape. A new kind gets these by using them; marked blows get their tell by
   themselves. Every walking kind has `jump` (crouch, rising, falling) and `land` clips the core plays on its hops, drops
   and vaults; the risen dead have `climb` and `fall`. `node tools/check_foe_nav.mjs [kinds|all]` sets each kind before a
-  kerb, a step, a drop, a gap and a one-way floor and says which it cannot get past (FILM=<prefix> TRACE=<course> films it). Measure a fight with `node tools/combat_telemetry.mjs "<room>@<kind>,<kind>;<room>..." [ticks]` (idle,
+  kerb, a step, a drop, a gap and a one-way floor and says which it cannot get past (FILM=<prefix> TRACE=<course> films it). Whether a kind comes at a man who stands still: `node tools/foe_pressure.mjs <kind,...>`. Measure a fight with `node tools/combat_telemetry.mjs "<room>@<kind>,<kind>;<room>..." [ticks]` (idle,
   stuck and clump shares), and set foes beside him in a shot with `spawn:<kind>@<dx>,...`.
 - **Words on the screen** (`src/font.js`, `src/ui.js`): three faces. `text` (plain capitals) is for figures, labels and
   the book's tables; `title` (the blackletter) for names; `read` (mixed case, 11 px pitch) for anything that is READ: a
@@ -137,6 +140,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   instead; never shade devices, rims or outlines. No frame may equal the one before it or hang as painted twice running:
   `node tools/check_flags.mjs` (and the bake) must pass, and the game warns in the console for a strip that breaks it. Film them with `node tools/flag_sheets.mjs <out dir> all` (or room ids;
   `pieces` for every library piece): each flag's frames at x3 and x1, its play, and its shifts frame by frame.
+- **Fire and air**: a hearth, furnace, kiln or forge mouth burns live (`propFires` and `bandFires` in `src/hearths.js`,
+  from the picture's origin): its painter paints the logs, coals and irons but no flames, and anything that stands in
+  front of the fire is a piece of its own laid after it (the keep's `great_hearth_irons`). What hangs in an area's air
+  (embers, dust, rime, spores, violet cinders) is `src/drift.js`: specks of three to five pixels, 28 rectangles a frame at
+  most, none when the system asks for less motion. A room's foes hold still and harmless for 18 ticks as he comes in
+  (`G.graceT`).
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`; kinds in its header): ambush, vigil, snuff, hunt, kindle, toll, ward, nests,
@@ -160,7 +169,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   level 50 gives him itself to wield (`oath_<id>`, never found or sold). How hard a weapon hits is `src/heft.js`: its
   attack as its kind hits (`K`), and strength weighed by how long its swing takes, so each kind stands at its `PLACE`
   against a sword in damage a second (`node tools/weapon_dps.mjs` measures them; `fit` refits `K`). `node tools/check_arms.mjs` and
-  `node tools/test_weapon_slots.mjs` must pass; look with `tools/arms_sheets.mjs`, `tools/arts_sheets.mjs` and
+  `node tools/test_weapon_slots.mjs` must pass; what each spell does for its mana and its time is `node tools/spell_dps.mjs [level] [int]`; look with `tools/arms_sheets.mjs`, `tools/arts_sheets.mjs` and
   `tools/fam_sheets.mjs`.
 - **The folk of Bellmourn** (`src/folk.js`; painted by `tools/art/folk_people.mjs` on the hero's own skeleton, look with
   `node tools/art/folk_preview.mjs <out.png> [who ...] [clip=walk|all]`): each strolls a beat before his own stall or post

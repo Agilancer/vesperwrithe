@@ -1,3 +1,5 @@
+import {companies} from './procession.js';
+import {sentries} from './vigil.js';
 // Every family of foes (one module each, the contract at the top of src/foes.js). Pure data and behaviour: the castle
 // builder reads it in node too, so a family module imports nothing and gets every helper through F at run time.
 import bones from './bones.js';
@@ -40,7 +42,7 @@ import lords from './lords.js';
 
 export const FAMILIES = {}, KINDS = {};
 for (const f of [bones, spectres, heads, gaol, glutton, knights, regents, pestilence, oathbound, servants, constructs, mimics, casters, bats, beasts, razorbacks, hellbrood, silk, carapace, moonfang, insects, plants, slimes, deep, drakes, demons, frost, sky,
-  lycans, ghouls, rogues, merfolk, wisps, cutpurses, magi, citydead, soldiery, lords, ...wakeFamilies, ...portentFamilies]) {
+  lycans, ghouls, rogues, merfolk, wisps, cutpurses, magi, citydead, soldiery, lords, ...wakeFamilies, ...portentFamilies, ...sentries,...companies]) {
   FAMILIES[f.id] = f;
   for (const [k, v] of Object.entries(f.kinds || {})) { if (KINDS[k]) throw new Error('foe kind ' + k + ' is in two families'); KINDS[k] = { ...v, family: f.id }; }
 }

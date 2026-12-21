@@ -7,13 +7,15 @@
 // slow / hold   ticks a foe it strikes is slowed / held fast;  push  knock-back;  leech  life back per blow that lands
 // time  ticks a ward or a wind lasts;  def  (ward) defence while it lasts;  thorns  (ward) what a striker takes back
 //
+// Measured with tools/spell_dps.mjs (damage a cast, a second and a point of mana, on one and on a crowd); the fire spells,
+// Vesper Light, Stormcall and the two rings were raised on 21 December 2026 to stand where their element says.
 // The ids are what a save holds (save.spells, save.eq.spell): never rename one.
 export const SPELLS = {
   // ---- fire: the most harm for the mana, and it lingers on the floor
-  ember: { name: 'Ember', el: 'fire', kind: 'bolt', mp: 4, pow: 9, text: 'A coal from the palm, thrown hard. It bursts on what it meets.' },
-  cinderrain: { name: 'Cinderfall', el: 'fire', kind: 'rain', mp: 18, pow: 26, heavy: true, text: 'The sky opens ahead of him. A burning stone the size of a cart comes down slantwise, its cinders with it.' },
-  pyre: { name: 'Pyre', el: 'fire', kind: 'pillar', mp: 15, pow: 21, heavy: true, text: 'A sigil is written under the nearest of them. Then fire stands up out of it.' },
-  coalring: { name: 'Ring of Coals', el: 'fire', kind: 'nova', mp: 16, pow: 15, push: 3, text: 'Coals wheel about him, then burst. Fire runs off along the floor both ways.' },
+  ember: { name: 'Ember', el: 'fire', kind: 'bolt', mp: 4, pow: 16, text: 'A coal from the palm, thrown hard. It bursts on what it meets.' },
+  cinderrain: { name: 'Cinderfall', el: 'fire', kind: 'rain', mp: 18, pow: 36, heavy: true, text: 'The sky opens ahead of him. A burning stone the size of a cart comes down slantwise, its cinders with it.' },
+  pyre: { name: 'Pyre', el: 'fire', kind: 'pillar', mp: 15, pow: 36, heavy: true, text: 'A sigil is written under the nearest of them. Then fire stands up out of it.' },
+  coalring: { name: 'Ring of Coals', el: 'fire', kind: 'nova', mp: 16, pow: 30, push: 3, text: 'Coals wheel about him, then burst. Fire runs off along the floor both ways.' },
   // ---- ice: less harm, but what it touches slows or stands frozen
   frostshard: { name: 'Frost Shard', el: 'ice', kind: 'bolt', mp: 4, pow: 5, slow: 90, text: 'Three splinters of ice, fanned. Each one slows.' },
   rimelance: { name: 'Rime Lance', el: 'ice', kind: 'lance', mp: 10, pow: 15, slow: 60, text: 'A spear of frost grows out of his hand, length by length, and goes through all of them.' },
@@ -22,10 +24,10 @@ export const SPELLS = {
   // ---- storm: fast, and it leaps from one to the next
   spark: { name: 'Spark', el: 'storm', kind: 'bolt', mp: 3, pow: 6, text: 'Quick and cheap. It jumps to a second one if it can.' },
   bellchain: { name: 'Chain of Bells', el: 'storm', kind: 'lance', mp: 12, pow: 13, text: 'Lightning that rings from one to the next and forks as it goes, six deep.' },
-  stormcall: { name: 'Stormcall', el: 'storm', kind: 'pillar', mp: 17, pow: 27, hold: 40, heavy: true, text: 'Clouds close over the room. The sky answers, once, on the nearest of them.' },
-  thunderring: { name: 'Thunder Ring', el: 'storm', kind: 'nova', mp: 15, pow: 14, push: 5, hold: 30, text: 'He takes the storm into himself and lets it go all at once.' },
+  stormcall: { name: 'Stormcall', el: 'storm', kind: 'pillar', mp: 17, pow: 38, hold: 40, heavy: true, text: 'Clouds close over the room. The sky answers, once, on the nearest of them.' },
+  thunderring: { name: 'Thunder Ring', el: 'storm', kind: 'nova', mp: 15, pow: 21, push: 5, hold: 30, text: 'He takes the storm into himself and lets it go all at once.' },
   // ---- holy: light that finds them, the bell of the evening office, and mending
-  vesperlight: { name: 'Vesper Light', el: 'holy', kind: 'orb', mp: 6, pow: 11, text: 'A slow light that finds the dead, and finds them again.' },
+  vesperlight: { name: 'Vesper Light', el: 'holy', kind: 'orb', mp: 6, pow: 20, text: 'A slow light that finds the dead, and finds them again.' },
   sanctus: { name: 'Sanctus', el: 'holy', kind: 'nova', mp: 22, pow: 22, heavy: true, text: 'The evening bell, struck once. Holy fire comes down on every one of them in sight.' },
   benediction: { name: 'Benediction', el: 'holy', kind: 'mend', mp: 12, pow: 26, text: 'Light comes down on him alone and closes his wounds. For a breath nothing can touch him.' },
   haloward: { name: 'Halo Ward', el: 'holy', kind: 'ward', mp: 10, pow: 6, def: 5, time: 600, text: 'Three rings of light turn about him. They turn blows aside and cut what comes close.' },

@@ -13,6 +13,9 @@
 import { TILE, T, ROOMS } from './rooms.js';
 import { KINDS } from './foes/index.js';
 
+// the places the fill stood (tools/check_rooms.mjs holds only the design's own to the doorways' safe pocket: the fill keeps
+// its own, narrowed in a small room so as to keep the owner's count)
+export const FILLED = new WeakSet();
 export const DENSITY = 2.7;          // foes to a screen (640 x 360) of room, the design's own counted in
 const POCKET = 10, POCKET_SMALL = 9, POCKET_FAST = 14, POCKET_UP = 6;     // tiles kept clear along the floor from a doorway (one a screen wide: SMALL), and rows over and under it
 const POCKET_TIGHT = 8;              // a room a screen wide too small for its count outside POCKET_SMALL keeps this much
@@ -221,7 +224,7 @@ export function garrison(r) {
   };
   // the count is what the room was first given; the wider pockets only move the foes
   const goal = fill(0, want - have).length;
-  r.spawns.push(...fill(1, goal));
+  const filled = fill(1, goal); for (const e of filled) FILLED.add(e); r.spawns.push(...filled);
   r.garrison = r.spawns.length + sentries.length - have;
   return r.garrison;
 }

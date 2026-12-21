@@ -4,7 +4,14 @@ import fs from 'node:fs';
 import {BOSSES} from '../src/bosses/index.js';
 import {respond, defend, responses, drawResponse} from '../src/bosses/responses.js';
 import {sampleWake, drawWake} from '../src/attack-art.js';
-const roster = Object.keys(BOSSES).filter(k => k !== 'barbican');
+import {caldris} from '../src/foes/vigil.js';
+import {principals} from '../src/foes/procession.js';
+// Not original lords: the Capstan Bull (barbican) has no response, and the field duels (Caldris of the Red Vigil, the
+// Black Procession's principals) are foe kinds raised to lords: they fight on their foe atlases with their own live
+// cycle (init sets e.liveCycle, which respond() skips), not from a boss_<area> pack with a responses entry.
+const duels = [caldris, ...principals].map(b => b.area);
+const roster = Object.keys(BOSSES).filter(k => k !== 'barbican' && !duels.includes(k));
+for (const k of ['barbican', ...duels]) assert(BOSSES[k] && !responses[k], k);
 assert.deepEqual(Object.keys(responses).sort(),roster.sort());
 const art=JSON.parse(fs.readFileSync('assets/art.json')).atlases;
 const ctx={

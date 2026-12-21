@@ -80,6 +80,35 @@ export function animAt(an, t) {
   let acc = 0; for (let i = 0; i < n; i++) { acc += d[i]; if (t < acc) return [i, false]; }
   if (an.loop) return animAt(an, t % acc); return [n - 1, true];
 }
+// A walk cycle's stride: how far a planted sole is carried back over one loop of the clip, read once off the soles of
+// its frames (the opaque columns of its three lowest painted rows, drawn facing right): between each frame and
+// the next, the sole that goes back the most is the one planted. 0 when the clip is no loop, or has no soles to read
+// (a flier, a roller, a coil), or its pictures are still on their way.
+const SOLE = {};
+function solesOf(atlas, name) {
+  const A = ART.atlases[atlas], f = A && A.frames[name]; if (!f) return null;
+  const c = SOLE.c || (SOLE.c = canvasOf(256, 256)), x = SOLE.x || (SOLE.x = c.getContext('2d', { willReadFrequently: true }));
+  if (c.width < f.w || c.height < f.h) { c.width = Math.max(c.width, f.w); c.height = Math.max(c.height, f.h); }
+  x.clearRect(0, 0, c.width, c.height); draw(x, atlas, name, f.ox, f.oy);
+  const top = Math.max(0, f.oy - 8), all = x.getImageData(0, top, f.w, f.h - top).data;   // its lowest painted row near the feet line
+  let low = -1; for (let r = f.h - top - 1; r >= 0 && low < 0; r--) for (let i = 0; i < f.w; i++) if (all[(r * f.w + i) * 4 + 3]) { low = r; break; }
+  if (low < 0) return [];
+  const y0 = top + Math.max(0, low - 2), y1 = top + low + 1, d = x.getImageData(0, y0, f.w, y1 - y0).data, out = []; let st = -1;
+  for (let i = 0; i <= f.w; i++) { let on = false; if (i < f.w) for (let r = 0; r < y1 - y0; r++) if (d[(r * f.w + i) * 4 + 3]) { on = true; break; }
+    if (on && st < 0) st = i; if (!on && st >= 0) { out.push((st + i - 1) / 2 - f.ox); st = -1; } }
+  return out;
+}
+export function strideOf(atlas, an) {
+  if (an.stride !== undefined) return an.stride;
+  const A = ART.atlases[atlas], n = an.frames.length; if (!A || (A.fc && !A.img)) return 0;
+  if (!an.loop || n < 2 || an.adv) return (an.stride = 0);   // a clip that carries its own way (adv) is planted already
+  const soles = an.frames.map((k) => solesOf(atlas, k)); if (soles.some((s) => !s)) return (an.stride = 0);
+  let S = 0;
+  for (let i = 0; i < n; i++) { const a = soles[i], b = soles[(i + 1) % n]; let back = 0;
+    for (const u of a) { let best = null; for (const v of b) if (best === null || Math.abs(v - u) < Math.abs(best - u)) best = v; if (best !== null && Math.abs(best - u) <= 40) back = Math.max(back, u - best); }
+    S += back; }
+  return (an.stride = S >= 8 ? S : 0);
+}
 export const animLen = (an) => (typeof an.dur === 'number' ? an.dur * an.frames.length : an.dur.reduce((s, v) => s + v, 0));
 // Two-tone hit flash for a whole atlas, stored as a named tint that draw() can be asked for: lit pixels go to
 // `light`, dark pixels and outlines to `dark`, so the drawing inside the silhouette survives the flash.

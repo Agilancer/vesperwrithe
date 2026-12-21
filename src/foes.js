@@ -43,7 +43,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //   hit streaks: three quick unblocked blows and a light foe hops clear, an armoured one sweeps round in hyper-armour
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { G, storeSave, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
-import { ART, draw, animAt, animLen, twoTone, need } from './assets.js';
+import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
 import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T as TT, deckHead } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
@@ -235,7 +235,7 @@ export const F = {
   // marks on the floor at (o.x, o.y) before something comes out of it (o.to: a sightline to there instead)
   telegraph(e, kind = 'glint', ticks = 6, o = {}) {
     if (kind === 'rune') return F.rune(o.x ?? G.player.x, o.y ?? G.player.y, ticks, o);
-    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null };
+    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null, socket: o.socket };
     e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true;   // a hand-made tell stands in for the automatic one on this play
     if (F.seen(e, 40)) sfx(kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
   },
@@ -255,7 +255,7 @@ export const F = {
   trail: (e, ticks = 12, tint = 'ghost') => { e.trail = Math.max(e.trail || 0, ticks); e.trailTint = tint; },
   drawAnim(ctx, e, sx, sy, name = e.anim, tint) { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; if (!an) return; const pose = e.counterArt && reactionPose(e,name,A.kinds[e.kind],F);
     const track = pose ? A.kinds[e.kind][pose.name] : an;
-    const [i] = animAt(track, pose ? pose.tick : e.at);
+    const [i] = animAt(track, pose ? pose.tick : walkT(e, track, name) ?? e.at);
     draw(ctx, e.atlas, track.frames[i], sx, sy, e.face < 0, tint === undefined ? flashOf(e) : tint); },
   drawFrame: (ctx, e, name, sx, sy, flip = e.face < 0, tint) => draw(ctx, e.atlas, name, sx, sy, flip, tint === undefined ? flashOf(e) : tint),
 };
@@ -305,7 +305,20 @@ const noPush = (e) => e.boss || e.hang || e.dying || NOPUSH_F[e.fam] || NOPUSH_S
 function setAnim(e, name) { if (!animOf(e, name)) return; name = keyOf(e, name); if (e.anim === name) return; e.anim = name; e.at = 0; e.fi = -1; }
 function frameOf(e) {
   const an = e.fam ? F.an(e) : animOf(e, e.state === 'death' ? e.anim : e.state); if (!an || !an.frames) return null;
-  return [e.fam ? e.atlas : e.atlas || G.zatlas || 'zombie', an.frames[animAt(an, e.at)[0]]];
+  return [e.fam ? e.atlas : e.atlas || G.zatlas || 'zombie', an.frames[animAt(an, (e.fam && walkT(e, an, e.anim)) ?? e.at)[0]]];
+}
+// A lord's walk is shown by the way he goes, not by the clock: its cycle runs on as far as his body has gone over the
+// floor, by the clip's own stride (strideOf in src/assets.js), so a planted foot keeps its place at any pace, and a lord
+// who backs off walks backwards. Only what is drawn: his moves still count e.at. null: shown by the clock (every foe that
+// is not a lord: measured with tools/foot_slip.mjs, their walks gained nothing by it; a lord's walk that carries its
+// own way, adv, is planted already).
+function walkT(e, an, name) {
+  if (!e.boss || !WALK_RE.test(name || '') || name === 'run' || fst(e).fly) return null;   // a run's feet leave the floor together: its stride is not read off its soles
+  const S = strideOf(e.atlas, an); if (!S) return null;
+  const L = animLen(an);
+  if (e.wkN !== name || e.wkT === undefined) { e.wkN = name; e.wkX = e.x; e.wkT = e.at % L; }
+  const d = e.x - e.wkX; e.wkX = e.x; if (Math.abs(d) < 48) e.wkT = (((e.wkT + d * (e.face || 1) * L / S) % L) + L) % L;
+  return Math.floor(e.wkT);
 }
 // the top of the frame a foe is drawn with this tick, world y (a crest or a plume included: frames are cut to what is
 // painted), or null while its pictures are on their way
@@ -523,8 +536,9 @@ function star(ctx, x, y, n, core = '#fff7d6', arm = '#ffd84a') { px(ctx, x - n, 
 export function drawTells(ctx, cx, cy) {
   for (const e of G.enemies) {
     const tg = e.tg; if (!tg || e.dead) continue; const st = e.fam ? fst(e) : { w: e.hw || 8, h: e.h || 40 }, b = tg.tip;
-    const reachX = b ? Math.min(b[0] + b[2] * 0.5, st.w + 14) : st.w + 6, tx = e.x + e.face * Math.max(st.w - 2, reachX) - cx;   // on the steel, at the hand's end of the blow
-    const ty = (st.h < 34 ? e.y - st.h - 8 : clamp(b ? e.y + b[1] + b[3] / 2 : e.y - st.h * 0.6, e.y - st.h + 4, e.y - 10)) - cy;   // over a low body, where it is not lost on the floor
+    const socket = tg.socket && b;   // a tip baked on the posed weapon may be overhead or behind the body
+    const reachX = b ? Math.min(b[0] + b[2] * 0.5, st.w + 14) : st.w + 6, tx = e.x + e.face * (socket ? b[0] + b[2] / 2 : Math.max(st.w - 2, reachX)) - cx;   // on the steel, at the hand's end of the blow
+    const ty = (socket ? e.y + b[1] + b[3] / 2 : st.h < 34 ? e.y - st.h - 8 : clamp(b ? e.y + b[1] + b[3] / 2 : e.y - st.h * 0.6, e.y - st.h + 4, e.y - 10)) - cy;   // over a low body, where it is not lost on the floor
     const n = [1, 2, 3, 3, 2, 1][Math.min(5, Math.floor((tg.t / Math.max(1, tg.n)) * 6))];
     if (tg.k === 'glint') star(ctx, tx, ty, n);
     else {
@@ -742,6 +756,7 @@ export function updateFoes(onDown) {
     if (!e.dying && sleeping(e, st.h / 2)) { e.at--; e.t--; continue; }   // out of the view: held as it stands
     if (e.dying) { if (fam.think && fam.dieThink) fam.dieThink(e, deathKit(F.fluid(e))); else if (F.done(e)) e.dead = true; continue; }
     if (!e.untargetable && ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
+    if (!e.boss && !e.scen && G.tick < (G.graceT || 0)) { e.at--; e.t--; continue; }   // the first moment in a room (src/world.js enterRoom): none moves or touches him yet, though he may strike
     if (afflictTick(e) || e.dead || e.dying) continue;   // burning, poisoned, frozen solid or stone (src/afflict.js)
     if (e.stun > 0) { e.stun--; continue; } if (e.slow > 0 && (e.slow--, e.boss ? G.tick % 5 === 0 : G.tick & 1)) continue;   // a lord wades a fifth slower, a foe half
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;

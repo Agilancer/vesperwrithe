@@ -77,6 +77,15 @@ export const plaquesIn = (room) => PLAQUES.filter((q) => q.room === room);
 // ---- the lords: a line as each wakes, and one as it turns (its first change of phase). Velscour has his own three:
 // on his dais, as he is Unbound, and as he falls on his own blade (src/bosses/spire.js). The Capstan Bull says nothing.
 export const BOSS_LINES = {
+  procession_17: { wake: 'WE WERE BURIED IN ONE GRAVE.', phase: 'RUN FREE, OLD FRIEND.', fall: 'I CAN HEAR HIM IN THE GRASS.' },
+  procession_18: { wake: 'COME IN. THERE IS ROOM IN THE NAVE.', phase: 'WHO BROKE THE GREAT WINDOW?', fall: 'LET THE BELL LIE STILL.' },
+  procession_19: { wake: 'MAKE WAY FOR THE LATE KING.', phase: 'HE WOULD WALK THE LAST MILE.', fall: 'SIX BEARERS. SEVEN GRAVES.' },
+  procession_20: { wake: 'A KING IS SUCH A BRIEF THING.', phase: 'LET ME TRY YOUR MEASURE.', fall: 'WHO WILL SIT HERE NOW?' },
+  procession_37: { wake: 'I WAS PROMISED THE CITY.', phase: 'I WILL TAKE IT STONE BY STONE.', fall: 'SEND MY RING BACK.' },
+  procession_38: { wake: 'I HEARD THE BELLS UNDER THE RIVER.', phase: 'SOMETHING DOWN THERE ANSWERED.', fall: 'THE ROPE WAS TOO SHORT.' },
+  procession_39: { wake: 'A FOOTSTEP. AFTER ALL THESE YEARS.', ph: { 2: 'I REMEMBER THE SUN.', 3: 'COME CLOSER. LET ME SEE YOU.' }, fall: 'WALK ON, LITTLE ONE.' },
+  procession_40: { wake: 'ONE MORE PERFORMANCE, YOUR MAJESTY.', ph: { 2: 'OH, THAT WAS ONLY THE KING.', 3: 'YOUR TURN TO BOW.' }, fall: 'LEAVE A LIGHT ON FOR ME.' },
+  caldris: { wake: 'I SWORE THIS BRIDGE WOULD NEVER FALL.', phase: 'MY SECOND VOW WAS TO DIE HERE.', fall: 'THE BRIDGE STANDS.' },
   road: { wake: 'ANOTHER ONE FOR THE CHURCHYARD. THEY ALL COME BACK UP, IN THE END.' },
   hall: { wake: 'THE GREAT DOOR IS SHUT BEHIND YOU. HE DOES NOT RECEIVE.' },
   chainmarket: { wake: 'EVERY LINK IN THIS CITY IS OWED TO THE CASTLE. YOU ARE IN ARREARS.', phase: 'THEN I WILL COLLECT IN PERSON.' },
@@ -314,6 +323,15 @@ export const LETTERS = {
   ph_gilded: { name: 'The Gilded Key', text: "DUKE ORMOLU'S KEY TO HIS REDOUBT. HE DINED AT THE CASTLE ON IT FOR YEARS, AND NEVER ASKED WHAT WAS SERVED." },
 };
 export const LORDS = {
+  procession_17: 'ODRAN ASKED FOR A GRAVE WIDE ENOUGH FOR TWO. THE HORSE ASKED FOR NOTHING.',
+  procession_18: 'THE CONGREGATION FLED THE FIRE. THE CHAPEL FOLLOWED THEM HOME.',
+  procession_19: 'WHEN THE KING WOULD NOT STAY DEAD, HIS BEARERS TOOK THE LONG WAY TO THE VAULT.',
+  procession_20: 'IT WORE OUT NINE DYNASTIES BEFORE IT LEARNED TO WALK.',
+  procession_37: 'THE GUNS ON THE WALL WERE CAST FROM THE SILVER OF HER DOWRY.',
+  procession_38: 'THREE MEN HAULED THE BELL BACK UP. THE DIVER HAD GONE IN ALONE.',
+  procession_39: 'THE ROAD TO THE CASTLE RESTS ON HIS SHOULDERS. HIS OPEN HAND IS A STEP.',
+  procession_40: 'AFTER THE LAST KING DIED, MALREC KEPT THE COURT IN ITS SEATS FOR ANOTHER WINTER.',
+  caldris: 'THE LAST KNIGHT OF THE RED VIGIL. HE KEPT BOTH HIS VOWS ON THE BANK OF THE MOAT.',
   road: 'HE DUG THE GRAVES ON THE VESPER ROAD AND SAW THAT NONE OF THEM STAYED FILLED.',
   hall: 'THE KEEPER OF THE GREAT DOOR, WHO LET IN THE GUESTS FOR THE MIDNIGHT DINNERS.',
   cloister: 'THE WARDEN OF THE MARBLE CLOISTER, WHO KEPT IT STILL WHILE THE WORLD OUTSIDE WENT ON DYING.',

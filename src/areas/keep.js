@@ -185,7 +185,7 @@ const ROOM = {
   // Seneschal's accounts, the first.
   keep_9d(r, K) {
     F(K, 'heraldic_tile', 'coffered_bosses', 'red_lacquer'); K.air(1, 2, 78, 22);
-    K.up(56, 22, 10).plat(66, 71, 13, LIP).down(61, 2, 11); lip(K, 60, 61, -1);   // up to the leads: east to a landing, back west
+    K.up(56, 22, 10).plat(66, 73, 13, LIP).down(61, 2, 11); lip(K, 60, 61, -1);   // up to the leads: east to a landing, back west (the landing runs two on past the flight's foot: he turns there)
     K.plat(28, 38, 19, 'exchequer_table');   // the counting table
     K.wall('red_lacquer', 0, 0, 79, 24, 0.7).band('office_corridor', 1, 78, 23, { dim: 0.45 });
     K.prop('bgobj/ledger_wall', 33, 19, { dim: 0.2 }).prop('bgobj/key_wheel', 12, 23, { dim: 0.2 }).prop('writing_stand', 26, 23).prop('key_hook', 50, 15).prop('charter_rack', 74, 17).prop('extras/ex_cracked_tile', 20, 23);
@@ -225,7 +225,7 @@ const ROOM = {
   // door and the well's.
   keep_99(r, K) {
     F(K, 'rush_boards', 'black_timber', 'keep_rubble', OAK); K.air(1, 2, 38, 47);
-    K.up(10, 47, 12).plat(22, 27, 36, LIP).down(15, 23, 13);   // up to the top floor: east to a landing, back west
+    K.up(10, 47, 12).plat(22, 29, 36, LIP).down(15, 23, 13);   // up to the top floor: east to a landing, back west
     deck(r, K, 1, 38, 23, 'banded_beam');
     K.wall('keep_rubble', 0, 0, 39, 49, 0.7).wall('limewash_damp', 30, 0, 35, 22, 0.62).band('hound_kennels', 1, 38, 47, { dim: 0.42 }).band('damask_hangings', 1, 38, 22, { dim: 0.46 });
     K.prop('herb_rack', 33, 17).prop('towel_horse', 6, 23).prop('warming_pan', 24, 18).prop('yoke_pails', 32, 48).prop('extras/ex_wine_stain', 18, 48).prop('wall_torch', 5, 41);
@@ -267,7 +267,7 @@ const ROOM = {
     K.plat(110, 116, 33, 'gilt_cornice');   // the cornice over the throne door
     for (const x of [70, 86, 102]) r.rings.push({ x: x * TILE + 8, y: 34 * TILE });   // the chandeliers' hoops
     K.wall('hall_ashlar', 0, 0, 119, 49, 0.7).band('screens_wall', 1, 26, 47, { dim: 0.42 }).band('minstrel_front', 1, 26, 22, { dim: 0.44 }).band('hall_arcade', 27, 118, 47, { dim: 0.42 }).band('clerestory_night', 27, 118, 22, { dim: 0.48 });
-    K.prop('bgobj/cloth_of_estate', 98, 45, { dim: 0.2 }).prop('bgobj/high_table', 98, 45, { dim: 0.12 }).prop('large/great_hearth', 70, 48).prop('bgobj/feast_table', 58, 48, { dim: 0.15 }).prop('bgobj/screens_gallery', 13, 48, { dim: 0.3 })
+    K.prop('bgobj/cloth_of_estate', 98, 45, { dim: 0.2 }).prop('bgobj/high_table', 98, 45, { dim: 0.12 }).prop('large/great_hearth', 70, 48).prop('large/great_hearth_irons', 70, 48).prop('bgobj/feast_table', 58, 48, { dim: 0.15 }).prop('bgobj/screens_gallery', 13, 48, { dim: 0.3 })
       .prop('bgobj/hound_pair', 80, 48, { dim: 0.25 }).prop('large/lg_lords_harness', 112, 48).prop('extras/ex_runner_end', 86, 48).prop('viol_stand', 8, 23).prop('lute_hook', 20, 16);
     for (const x of [70, 86, 102]) K.hang('bgobj/ring_chandelier', x, 23);
     K.candles(48, 34, 52, 78, 92, 104); K.candles(23, 10, 22); K.candles(33, 113);
@@ -313,7 +313,7 @@ const ROOM = {
     F(K, 'gold_inlay', 'coffered_bosses', 'marble_veined'); K.air(1, 2, 118, 22).air(1, 25, 118, 47).air(82, 23, 118, 24);
     K.down(5, 15, 8).plat(1, 4, 15, LIP).up(2, 14, 6); deck(r, K, 1, 19, 9, LIP); K.solid(20, 9, 20, 11);   // up to the font's gallery (its end on a corbel stone): west to the landing, back east
     K.down(12, 2, 7); lip(K, 11, 12, -1);   // from the gallery's end back west up to the hall's trap
-    K.up(84, 47, 11).plat(95, 99, 37, LIP).down(86, 23, 14);   // the guard chamber up to the gallery: east to a landing, back west up through the boards
+    K.up(84, 47, 11).plat(95, 101, 37, LIP).down(86, 23, 14);   // the guard chamber up to the gallery: east to a landing, back west up through the boards
     deck(r, K, 82, 118, 23, 'gilt_cornice');
     K.wall('marble_veined', 0, 0, 119, 24, 0.7).wall('red_lacquer', 0, 25, 119, 49, 0.7).band('oak_portraits', 1, 118, 22, { dim: 0.45 }).band('pillar_hall', 1, 80, 47, { dim: 0.44 }).band('damask_hangings', 81, 118, 47, { dim: 0.44 });
     K.prop('bgobj/shield_supporters', 58, 23, { dim: 0.25 }).prop('bgobj/black_door', 112, 23, { dim: 0.3 }).prop('large/lg_lords_harness', 42, 23).prop('extras/ex_marble_bell_column', 72, 23).prop('extras/ex_marble_bell_column', 48, 23)

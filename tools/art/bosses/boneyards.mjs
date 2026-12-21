@@ -22,7 +22,7 @@ export function poses() {
   const guard = (b, o = {}) => P(st(0, H + b, 10, [22, 0], [-22, 0]), sp([30, -104 + b], 150), { nod: 6 }, o);
   A.idle = { loop: 1, k: keys([[guard(0), 18], [guard(2), 18]]) };
   const stride = (t, o = {}) => { const s = Math.sin(t * Math.PI * 2), c = Math.cos(t * Math.PI * 2), lift = (q) => Math.max(0, q) * 12;
-    return P(st(4 + s * 2, H + Math.abs(s) * 3, 14, [8 + s * 30, -lift(-c)], [-8 - s * 30, -lift(c)]), { tab: -s * 5, cph: t * 6, nod: 8 }, o); };
+    return P(st(4 + s * 2, H + Math.abs(s) * 3, 14, [8 + s * 30, -lift(c)], [-8 - s * 30, -lift(-c)]), { tab: -s * 5, cph: t * 6, nod: 8 }, o); };
   A.walk = { loop: 1, k: [0, 1, 2, 3].map((i) => ({ p: P(stride(i / 4), sp([28, -106 + (i % 2)], 152)), d: 12 })) };
   // the chop: the spade swung up over his shoulder and down, edge first, into the earth ahead
   const cw = P(st(-8, H + 4, -10, [28, 0], [-28, 0]), sp([-8, -196], 208), { nod: -6 });

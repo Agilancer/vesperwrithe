@@ -51,7 +51,7 @@ export function poses() {
     const g0 = guard(0, X);
     A['idle' + sfx] = { loop: 1, k: keys([[g0, 20], [guard(2, X), 20]]) };
     const stride = (t) => { const s = Math.sin(t * Math.PI * 2), c = Math.cos(t * Math.PI * 2), lift = (q) => Math.max(0, q) * 12;
-      return P(st(4 + s * 2, H + Math.abs(s) * 3, 12, [8 + s * 30, -lift(-c)], [-8 - s * 30, -lift(c)]), { tab: -s * 5, cph: t * 6, nod: 6 }, X); };
+      return P(st(4 + s * 2, H + Math.abs(s) * 3, 12, [8 + s * 30, -lift(c)], [-8 - s * 30, -lift(-c)]), { tab: -s * 5, cph: t * 6, nod: 6 }, X); };
     A['walk' + sfx] = { loop: 1, k: [0, 1, 2, 3].map((i) => ({ p: P(stride(i / 4), sp([32, -114 + (i % 2)], 160), X), d: sfx ? 9 : 12 })) };
     // the chop: the bill heaved up over his shoulder and back (the tell), brought over and down edge first: it bites
     // into the cobbles ahead and stays there while he wrenches it free (the punish)
@@ -105,7 +105,7 @@ export function poses() {
     const set2 = P(set, { hip: [-14, H + 30], fn: [44, -8], g: [30, -68], hn: [30, -68], hf: add([30, -68], dir(76), -34) });
     A.rset = { k: keys([[guard(0, II), 3], [set, 10, 1, 'out', 5], [set2, 8], [set, 8], [set2, 8]]) };
     const run = (t) => { const s = Math.sin(t * Math.PI * 2), c = Math.cos(t * Math.PI * 2), lift = (q) => Math.max(0, q) * 18;
-      return P(st(10 + s * 2, H + 14 + Math.abs(s) * 4, 26, [20 + s * 40, -lift(-c)], [-4 - s * 40, -lift(c)]), sp([40, -72 + Math.abs(s) * 3], 75), { tab: -6 - s * 4, cph: t * 6, nod: 8 }, II); };
+      return P(st(10 + s * 2, H + 14 + Math.abs(s) * 4, 26, [20 + s * 40, -lift(c)], [-4 - s * 40, -lift(-c)]), sp([40, -72 + Math.abs(s) * 3], 75), { tab: -6 - s * 4, cph: t * 6, nod: 8 }, II); };
     A.rush = { loop: 1, k: [0, 1, 2, 3].map((i) => ({ p: run(i / 4), d: 5 })) };
     const stop = P(st(18, H + 22, 32, [58, 0], [-30, 0]), sp([62, -98], 62), { tab: 10, clip: 1, nod: 10 }, II);
     const free = P(stop, { hip: [10, H + 12], lean: 18, g: [48, -116], hn: [48, -116], wa: 76, hf: add([48, -116], dir(76), -34), clip: 0 });

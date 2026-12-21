@@ -125,7 +125,7 @@ function logEnd(img, cx, cy, r, k) { const burnt = k % 4 === 1;
     if (d > r - 1.1) c = idx(Wd, l > 0.2 ? 2 : 1); else if (burnt && d < 2.6) c = d < 1.4 ? FL[3] : FL[1]; else if (d > r - 2.2) c = idx(Wd, l > 0.3 ? 5 : 4); else if (d > r - 3.2) c = idx(Wd, 3); else c = idx(Wd, l > 0.3 ? 4 : 3);
     img.px(x, y, c); } }
 function greatHearth() {
-  const W0 = 192, H0 = 198, F = 194, hc = new Img(W0, H0), img = hc;
+  const W0 = 192, H0 = 198, F = 194, hc = new Img(W0, H0); let img = hc;
   const cx = 96, ox0 = 50, ox1 = 142, ty = 146;             // opening 50..142 (92 wide), top 146, floor 192: 46 tall
   // ---- the chimney breast: ashlar in 8 px courses, tapering to the flue, cap corbelled out
   const breast = [[40, 135], [152, 135], [152, 128], [118, 58], [118, 10], [74, 10], [74, 58], [40, 128]];
@@ -157,11 +157,10 @@ function greatHearth() {
   for (let y = 147; y < 192; y++) { img.px(ox0, y, HL[0]); img.px(ox1 - 1, y, HL[0]); }
   // the hearthstone: a long slab laid across the sill, lit on top
   block(img, 38, 190, 116, 5, St, 4); img.hline(38, 153, 190, St[5]); for (let x = 38; x < 154; x++) img.px(x, 194, St[1]);
-  // ---- the fire: flames first (they burn behind the irons), then logs on the andirons, spit, roast, crane and pot
-  const flames = [];
-  for (const [x, h] of [[63, 10], [70, 13], [78, 9], [86, 15], [93, 10], [101, 17], [108, 8], [116, 11], [126, 12], [133, 8]]) flame(img, x, 181, h + 4, FL);
-  flame(img, 98, 178, 24, FL); flame(img, 84, 178, 20, FL); flame(img, 122, 181, 17, FL);
-  flames.push([98, 170], [82, 172], [124, 174]);
+  // ---- the fire burns live (src/hearths.js propFires), behind the irons: the logs on the andirons, the spit and its roast,
+  // the crane and its pot, the log basket and the fire irons are a piece of their own (great_hearth_irons), set in front
+  // of the flames
+  const front = new Img(W0, H0); img = front;
   const dog = (x) => { block(img, x, 156, 5, 34, I, 3); for (const y of [158, 163, 168]) { img.px(x - 2, y, I[4]); img.px(x - 1, y, I[4]); img.px(x - 1, y + 1, I[2]); } for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const u = (i - 1.5) / 2, v = (j - 1.5) / 2; if (u * u + v * v < 1.2) img.px(x + i, 152 + j, idx(I, 4 + (i > 1 ? 1 : 0) - (j > 2 ? 1 : 0))); }
     block(img, x - 3, 188, 11, 3, I, 3); };
   dog(58); dog(100);
@@ -203,7 +202,7 @@ function greatHearth() {
     for (const [dx, c] of [[-6, 4], [-4, 3]]) img.px(sx + dx, 186, I[c]);
     rod(img, sx + 1, 160, sx + 1, 184, I, 3, 1); rod(img, sx + 3, 160, sx + 2, 184, I, 3, 1);               // tongs
     rod(img, sx + 8, 160, sx + 8, 180, I, 3, 1); block(img, sx + 6, 180, 5, 6, I, 3); }                   // shovel
-  return { img: hc, flames };
+  return { img: hc, front };
 }
 
 
@@ -501,10 +500,16 @@ function warTable() {
   return { img: done(img), flames };
 }
 
+// the hearth and its irons stand where the whole hearth stood: the foot of the two together, in each picture (each is
+// cropped to what it holds)
+const [HEARTH_AT, IRONS_AT] = (() => { const r = greatHearth(), a = done(r.img).bounds(), b = done(r.front).bounds();
+  const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x + a.w, b.x + b.w), y1 = Math.max(a.y + a.h, b.y + b.h), fx = x0 + Math.floor((x1 - x0) / 2);
+  return [[fx - a.x, y1 - a.y], [fx - b.x, y1 - b.y]]; })();
 export const A = [
   { k: 'war_table', title: 'War table with map easel, model siege and map chest', at: 'floor', paint: warTable },
   { k: 'gallery_screen', title: 'Carved oak screen under the minstrels\' gallery', at: 'floor', paint: gallerScreen },
   { k: 'refectory_table', title: 'Refectory table laid for a feast, with benches and the high chair', at: 'floor', paint: refectory },
-  { k: 'great_hearth', title: 'Great hooded hearth with spit and cauldron', at: 'floor', paint: () => { const r = greatHearth(); return { img: done(r.img), flames: r.flames }; } },
+  { k: 'great_hearth', title: 'Great hooded hearth, its fire live', at: 'floor', anchor: HEARTH_AT, paint: () => done(greatHearth().img) },
+  { k: 'great_hearth_irons', title: 'The great hearth\'s andirons and logs, spit and roast, crane and pot, set before its fire', at: 'floor', anchor: IRONS_AT, paint: () => done(greatHearth().front) },
   { k: 'state_bed', title: 'Canopied state bed with curtains and bells', at: 'floor', paint: stateBed },
 ];

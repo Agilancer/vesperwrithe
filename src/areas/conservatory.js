@@ -161,7 +161,7 @@ const ROOM = {
     K.hang('sc_pipe_loop', 9, 2);
     K.candles(23, 4, 24);
     K.ent('chest', 9, 23, { item: 'gold', id: r.id });
-    K.foe('lashtoad', 29, 23).foe('lashtoad', 31, 23);   // in the cistern
+    K.foe('lashtoad', 29, 23).foe('lashtoad', 30, 23);   // in the cistern (the east one kept out of the doorway's pocket)
     K.sentry('snapper', 9.5, 23);
     r.calm = [[1, 2, 26, 23], [34, 2, 38, 23]];   // nothing on the floor outside the cistern
   },
@@ -306,7 +306,7 @@ const ROOM = {
       .prop('sf_bromeliad_log', 15, 23).prop('extras/ex_joint_moss', 20, 23);
     K.hang('sc_fern_basket', 24, 2);
     K.candles(23, 4, 36);
-    K.foe('cat', 7, 23);   // in the ferns under the west rock, alone: the first (east door 4.7 s; the gaoled c2 door is late, 3 s)
+    K.foe('cat', 9, 23);   // in the ferns by the west rock, out of the doorway's pocket, alone: the first (east door 4.7 s; the gaoled c2 door is late, 3 s)
     K.foe('creeper', 26, 2).foe('shroom', 27, 23);   // east of the stair, clear of the hatch's way down
     r.debut = 'cat';
     r.calm = [[1, 2, 38, 23]];   // nothing else stands in the grotto
