@@ -1,4 +1,4 @@
-import {suit,DONE} from './armour.mjs';
+import {suit,DONE,REBUILT} from './armour.mjs';
 import {blend,fanOf,dir,add} from '../_plate.mjs';
 
 // Hand key [lift, lean, fist x, fist above pelvis, angle, twist].
@@ -112,7 +112,9 @@ export function knights(k){
    const p=pose({hip:[-4,hp],lean:tilt,anT:[30,5],afT:[17,5],wn:null,hn:'open',hf:'open',floorW:[x,hh,a],floorBack:1,
      fn:[-Math.min(36,5+n*8),1,67],ff:[-Math.min(39,13+n*7),1,66],wind:8-n,eye:4});
    delete p.both;delete p.wf;
-   if(n>0)p.helmOff={x:28+n*4,h:[0,46,33,17,5,10,5][n],k:n>=3?'side':'air',eye:4};
+   // a rebuilt kind's helm flies clear of the weapon, tumbles, and comes to rest upright on its rim beyond the head
+   if(n>0)p.helmOff=REBUILT.has(i)?{x:round(28+(52+length)*[0,.2,.38,.56,.75,.9,1][n]),h:[0,46,40,24,1,6,1][n],k:n===3?'side':n>3?'rest':'air',eye:4}
+     :{x:28+n*4,h:[0,46,33,17,5,10,5][n],k:n>=3?'side':'air',eye:4};
    fall.push(frame(p,n===6?24:4));
  }
  make('death',fall);
