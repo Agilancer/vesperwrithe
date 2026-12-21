@@ -12,6 +12,7 @@ import { castSpell, updateSpells, drawSpells, resetSpells, wardStruck } from './
 import { updateAfflict, drawAfflict, resetAfflict, hazard, burst } from './afflict.js';
 import { updateTechs, drawTechs, resetTechs, drawGlow, thirstOf, edgeOf, killed, echoOf } from './techs.js';
 import { AFFLICT } from './arms.js';
+import { armAtk, strPart } from './heft.js';
 import { updateFam, drawFam, resetFam, famStruck } from './familiars.js';
 
 // ---- what he is wearing adds up: the harness, the familiar, what the weapon in his hand carries besides its edge, and
@@ -117,7 +118,7 @@ export const packOf = (id) => { if (!PACK) { PACK = {}; for (const n of lazyName
 export function loose(p, a) {
   // it leaves at the height of the hand that looses it on this frame (the hero atlas' `hd`), so a ball is never seen to start below its barrel
   const H = ART.atlases.hero, an = H && H.anims[a.name], hd = an && an.hd[animAt(an, a.t)[0]];
-  const w = WEAPONS[a.id], pk = packOf(a.id), dmg = w.atk + edgeOf(a.id) + gift('atk') + Math.floor(stat('str') * (a.cls === 'shoot' ? 0.4 : 0.5)), y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
+  const w = WEAPONS[a.id], pk = packOf(a.id), dmg = armAtk(a.id) + edgeOf(a.id) + strPart(a.id, stat('str'), gift('atk')),   /* weighed by the throw's or the shot's length, as a swing is (src/heft.js) */ y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
   const sp = { el: w.el, aff: w.aff, w, slow: w.slow || (w.el === 'ice' && !w.aff ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) ? 40 : 0, push: w.knock || 0, leech: w.drain || 0, face: f, dmg };
   const fan = a.tech === 'volley' ? [-0.24, -0.12, 0, 0.12, 0.24] : a.tech === 'split' ? [-0.2, 0, 0.2] : [0];   // an art: five loosed in a fan, or one thrown that splits in three
   if (fan.length > 1) { for (const an of fan) looseOne(p, a, w, pk, { ...sp, dmg: an ? Math.round(dmg * 0.75) : dmg }, y, f, an); return; }

@@ -3,6 +3,7 @@
 // Everything here is pixel art drawn at runtime onto small cached canvases from the master palette: no image files,
 // no alpha blends (things appear and leave as ordered-dither wipes; the touch controls alone are see-through, as far
 // as the player asks), nothing scaled.
+import { atkOf } from './heft.js';
 import { ART, draw, canvasOf, screen, veil, need } from './assets.js';
 import { G, WEAPONS, DRAUGHT, xpFor, storeSave, clamp } from './state.js';
 import { text, textW, title, titleW, wrap, read, readW, sentence, titled } from './font.js';
@@ -255,7 +256,7 @@ const low = (t) => { t = String(t).toLowerCase(); return t.charAt(0).toUpperCase
 function cardFacts(id) {   // [words, colour, set close to the one before]
   const s = G.save; if (!id) return [[s.vials + ' carried', PALE]];
   const it = ITEM(id), k = kindOf(id);
-  if (k === 'weapon') { const d = it.atk - WEAPONS[s.equip].atk, o = [['Attack ' + (it.oath ? it.atk + edgeOf(id) : it.atk), PALE]]; if (id !== s.equip && d) o.push([(d > 0 ? '▲' : '▼') + Math.abs(d), d > 0 ? GREEN : RED[5], true]); return o; }
+  if (k === 'weapon') { const d = atkOf(it) - atkOf(WEAPONS[s.equip]), o = [['Attack ' + (it.oath ? atkOf(it) + edgeOf(id) : atkOf(it)), PALE]]; if (id !== s.equip && d) o.push([(d > 0 ? '▲' : '▼') + Math.abs(d), d > 0 ? GREEN : RED[5], true]); return o; }
   if (k === 'spell') return [['Mana ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['Power ' + spellPower(it), PALE]])];
   if (k === 'fam') return [[low(FAM_NOTE[it.kind]), PALE]];
   return giftWords(it).slice(0, 2).map((w) => [low(w), PALE]);
@@ -384,7 +385,7 @@ const sortsOf = (slot) => (weaponSlot(slot) ? SORTS.weapon : SORTS.other);
 const TYPE_AT = new Map(TYPE_IDS.map((t, i) => [t, i]));
 const kindKey = (it) => (it.type ? String(TYPE_AT.get(it.type)).padStart(2, '0') : it.parts ? String(it.parts.shape || it.parts.setting || it.parts.pendant || it.parts.pattern || '') : String(it.kind || it.el || ''));
 const FAM_ID = new Map(Object.entries(FAMILIARS).map(([k, v]) => [v, k])), famLvOf = (it) => famLevel((G.save.famXp || {})[FAM_ID.get(it)]);   // a familiar's power is the power of its level
-const powerOf = (it) => it.atk || (it.pow && famPow(it.pow, famLvOf(it))) || (it.def || 0) * 2 + GIFTS.reduce((n, [k]) => n + (k !== 'def' && typeof it[k] === 'number' ? Math.min(6, it[k]) : 0), 0);
+const powerOf = (it) => (it.atk && it.type ? atkOf(it) : it.atk) || (it.pow && famPow(it.pow, famLvOf(it))) || (it.def || 0) * 2 + GIFTS.reduce((n, [k]) => n + (k !== 'def' && typeof it[k] === 'number' ? Math.min(6, it[k]) : 0), 0);
 function choices(slot, mode = 0) {
   const s = G.save, S = SLOTS.find((q) => q.id === slot), own = s[S.own], m = G.menu, key = slot + '/' + mode + '/' + own.length;
   if (m && m.lc && m.lc.key === key) return m.lc.list;
@@ -593,8 +594,8 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
   text(ctx, fit(it.name, pw), px, py, it.rare ? GOLD[5] : GOLD[4]); R(ctx, it.rare ? GOLD[3] : GOLD[1], px, py + 9, pw, 1);
   if (kind === 'weapon') {
     need(packOf(id));   // its pictures are fetched while he reads about it, so the first swing after he takes it up is never an empty hand
-    const T = TYPES[it.type]; words([T ? T.label : it.cls.toUpperCase(), 'ATTACK ' + (it.oath ? it.atk + edgeOf(id) : it.atk)], PURPLE[4]);   // (a sworn blade's edge is the live one: it follows the depths he has reached)
-    if (worn && id !== worn) { const d = it.atk - WEAPONS[worn].atk, t = (d >= 0 ? '+' : '') + d; text(ctx, t, px + pw, py + 12, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
+    const T = TYPES[it.type]; words([T ? T.label : it.cls.toUpperCase(), 'ATTACK ' + (it.oath ? atkOf(it) + edgeOf(id) : atkOf(it))], PURPLE[4]);   // (a sworn blade's edge is the live one: it follows the depths he has reached)
+    if (worn && id !== worn) { const d = atkOf(it) - atkOf(WEAPONS[worn]), t = (d >= 0 ? '+' : '') + d; text(ctx, t, px + pw, py + 12, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
     words(['REACH ' + reachWord(it), 'SPEED ' + speedWord(it), it.rare ? 'RELIC' : 'DEPTH ' + (it.tier || 0)], DIM);
     const sp = specials(it); if (it.aff && sp.length) words([sp.shift()], AFF_RAMP[it.aff][3]); if (sp.length) words(sp, BLUE[4]);   // (its affliction in the affliction's own colour)
     for (const [oid, o] of [[s.equip, WEAPONS[s.equip]], [s.equip2, WEAPONS[s.equip2]], [s.eq.fam, ITEM(s.eq.fam)]]) { const m = o && oid !== id && meetOf(it.aff, o.aff); if (m) words(['WITH ' + o.name.toUpperCase() + ': ' + m], GOLD[3]); }   // what it makes with what else he bears (src/afflict.js)
@@ -641,7 +642,7 @@ const groupOf = (it) => (!it ? '' : it.type || (it.parts && (it.parts.shape || i
 // the two words at the right of a row: a weapon's kind and attack; a piece's defence or its best gift
 function rowTag(it) {
   if (!it) return ['', ''];
-  if (it.atk && it.type) return [TYPES[it.type] ? TYPES[it.type].label : '', String(it.oath ? it.atk + edgeOf('oath_' + it.oath) : it.atk)];
+  if (it.atk && it.type) return [TYPES[it.type] ? TYPES[it.type].label : '', String(it.oath ? atkOf(it) + edgeOf('oath_' + it.oath) : atkOf(it))];
   if (it.mp !== undefined) return ['MP', String(it.mp)];
   if (it.pow) return ['LV ' + famLvOf(it) + ' POW', String(famPow(it.pow, famLvOf(it)))];
   if (it.def) return ['DEF', String(it.def)];
@@ -679,7 +680,7 @@ export function drawMenu(ctx) {
       ctx.drawImage(socket(w ? 1 : 0), bx + 6, by);
       if (w) { const [at, fr] = iconOf(id); iconIn(ctx, at, fr, bx + 7, by + 1, 18, 18); }
       text(ctx, fit(w ? w.name : 'WEAPON 2 EMPTY', bw - 36), bx + 30, by + 1, w ? GOLD[4] : FAINT);
-      text(ctx, label(slot.action) + (w ? '    ATTACK +' + w.atk : '    EQUIPMENT'), bx + 30, by + 11, DIM);
+      text(ctx, label(slot.action) + (w ? '    ATTACK +' + atkOf(w) : '    EQUIPMENT'), bx + 30, by + 11, DIM);
       by += 23;
     }
     ctx.drawImage(socket(1), bx + 6, by); iconIn(ctx, 'props', 'vial', bx + 7, by + 1, 18, 18);
