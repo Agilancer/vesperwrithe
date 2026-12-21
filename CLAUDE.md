@@ -152,6 +152,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   sigils, flight. First visit and one in fifteen after; doors lock red, a notice says what to do, `src/marks.js` marks what
   is left (on screen and at the edge). Never two sealed rooms side by side, at most four an area:
   `node tools/check_scen.mjs` must report 0 faults.
+- **Whatever hangs, hangs from something**: a rod, chain or pole (`K.pole`) must meet a floor, a ledge, the ceiling, another
+  rod or the room's top at its head (or stand on a floor at its foot). `node tools/check_hung.mjs [room id prefix]` lists
+  every one that does not; it must report 0 for an area before its PR.
 - **Open stairs** (slope tiles with nothing built under them) need no button. `flightAt` in `src/rooms.js` reads each
   flight from the room: a *bridge* (the way between two places: a short way past its foot ends at a wall or a drop) is
   walked onto by itself; a *ledge* (a way runs on under it, or it leads to a door or a thing) is walked under and jumped
