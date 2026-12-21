@@ -71,6 +71,13 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   sculpting), never from flat circles, stars and polygons. The Keep (`tools/art/panels/keep.mjs`) is the worked example and
   the only one done; a panel with `panel.atelier = true` owns its plate's cells. Bake with
   `node tools/art/commissions.mjs <district>`, look with `node tools/art/panels/_sheet.mjs <district> <out dir> [old.png]`.
+- **Heraldry** (`docs/HERALDRY.md`: the rules, and the table of what is still to bear it): this is Velscour's castle and
+  his V is on it. The mark, and every shield, banner, standard, seal, relief and tabard that carries it, is painted from
+  `tools/art/heraldry.mjs` (the V set by hand at 7 to 47 px, never scaled; the left stroke the lit one; gold on blood red,
+  gold on black, blood on black for war; never gold on blue; look: `node tools/art/heraldry.mjs <out dir>`). A statue is a
+  statue knight (`statueKnight` in `tools/art/panels/_statue.mjs`: this game's horned knights in stone, iron or bronze on
+  a real plinth, the shield cut in the statue's own stuff), never a figure of flat fills. Velscour's ground only: no V in
+  Bellmourn or the Gallowswood.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). A boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons

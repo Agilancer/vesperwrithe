@@ -18,20 +18,20 @@ function shrine(img) {
   for (const s of [-1, 1]) { const x = cx + s * (w - 7);
     moulding(img, x, ys - 9, [[10, 2, 'f'], [9, 2, 'h'], [11, 3, 'r'], [8, 2, 'c']], S, 4);
     moulding(img, x, base - 12, [[8, 2, 'r'], [9, 3, 'c'], [11, 3, 'r'], [12, 4, 'f']], S, 4); }
-  // the slab: iron plates riveted in three courses, a moulded bronze frame, the V standing out of it
-  const sx = cx - 44, sy = 84, sw = 88, sh = 104;
-  const slab = sculpt(img, [[sx, sy + 6], [sx + 6, sy], [sx + sw - 6, sy], [sx + sw, sy + 6], [sx + sw, sy + sh], [sx, sy + sh]], I, { bevel: 3, base: 0.34, contrast: 0.4, fn: (x, y, v) => ((y - sy) % 35 === 34 ? v - 0.2 : (y - sy) % 35 === 0 ? v + 0.14 : v) });
-  for (let j = 0; j < 3; j++) rivets(img, [[sx + 5, sy + 8 + j * 35], [sx + sw - 7, sy + 8 + j * 35], [sx + 5, sy + 26 + j * 35], [sx + sw - 7, sy + 26 + j * 35]], I, slab);
-  for (let i = 0; i < sw; i++) for (let j = 0; j < 3; j++) { img.px(sx + i, sy + sh + j, ix(BZ, j === 0 ? 5 : j === 1 ? 3 : 1)); }
-  vee(img, cx + 0.5, sy + 20, 47, G.slice(1, 6), { crown: true, shadow: I[0], ink: I[0] });
-  shade(img, (x, y) => !slab.a(x, y) && slab.a(x + 7, y - 5), 1, [sx - 12, sy, sx + sw, sy + sh + 10]);
-  // the chains: from a ring on each jamb, through a ring under the slab, in two swags
-  for (const s of [-1, 1]) { const rx = cx + s * 86, ry = 176;
-    img.rect(rx - 3, ry - 3, 7, 7, I[1]); img.rect(rx - 2, ry - 2, 5, 5, I[3]); img.rect(rx - 1, ry - 1, 3, 3, I[0]); img.px(rx - 2, ry - 2, I[5]); img.px(rx - 1, ry - 2, I[5]);
-    chain(img, [rx, ry + 3], [cx + s * 3, sy + sh + 8], I.slice(2), { sag: 22 }); chain(img, [rx, ry + 3], [cx + s * 30, 246], I.slice(2), { sag: 12 }); }
-  seal(img, cx, sy + sh + 12, 9, { R: BZ });
+  // the tympanum: a slab of the gate's stone under a cornice, a sunk panel, his V standing out of it and gilt, thorned
+  const sx = cx - 46, sy = 78, sw = 92, sh = 110;
+  moulding(img, cx, sy - 9, [[52, 2, 'f'], [50, 3, 'r'], [47, 2, 'h'], [46, 2, 'f']], S, 5);
+  block(img, sx, sy, sw, sh, S, 5, { chips: 0.1, seed: 7, joint: 0 });
+  for (let j = 5; j < sh - 5; j++) for (let i = 6; i < sw - 6; i++) img.px(sx + i, sy + j, ix(S, j === 5 || i === 6 ? 2 : j === sh - 6 || i === sw - 7 ? 6 : j < 9 || i > sw - 12 ? 3 : 4));   // the sunk panel, its head and east side in the frame's shadow
+  vee(img, cx + 0.5, sy + 22, 47, G.slice(1, 6), { crown: true, shadow: S[1], ink: S[1] });
+  moulding(img, cx, sy + sh, [[46, 2, 'h'], [48, 3, 'r'], [44, 2, 'c']], S, 5);
+  shade(img, (x, y) => !(x >= sx - 6 && x < sx + sw + 6 && y >= sy - 9 && y < sy + sh + 7) && x + 8 >= sx - 6 && x + 8 < sx + sw + 6 && y - 6 >= sy - 9 && y - 6 < sy + sh + 7, 1, [sx - 20, sy - 9, sx + sw + 6, sy + sh + 16]);
+  // the chains: from an iron ring on each jamb to a ring under the slab, one swag a side
+  const ring = (rx, ry) => { img.rect(rx - 3, ry - 3, 7, 7, I[1]); img.rect(rx - 2, ry - 2, 5, 5, I[3]); img.rect(rx - 1, ry - 1, 3, 3, I[0]); img.rect(rx - 2, ry - 2, 3, 1, I[5]); };
+  ring(cx, sy + sh + 12);
+  for (const s of [-1, 1]) { ring(cx + s * 86, 176); chain(img, [cx + s * 86, 179], [cx + s * 3, sy + sh + 14], I.slice(2), { sag: 20 }); }
   // his standards on the jambs
-  for (const s of [-1, 1]) standard(img, { cx: cx + s * 70, top: 92, w: 26, len: 128, livery: s < 0 ? 'red' : 'war', seed: s + 4, rag: s > 0 ? 8 : 0, lean: s * 0.12, chevrons: 2 });
+  for (const s of [-1, 1]) standard(img, { cx: cx + s * 72, top: 92, w: 24, len: 120, livery: s < 0 ? 'red' : 'war', seed: s + 4, rag: s > 0 ? 8 : 0, lean: s * 0.12, chevrons: 0, size: 15 });
   steps(img, cx, 288, [[156, 8], [142, 8], [128, 8]], S, 3, { seed: 31, dull: true });
   stain(img, [[cx - 100, ys + 4, 34, 3], [cx + 96, ys + 10, 24, 2], [cx - 30, n.top + 24, 20, 2], [cx + 52, 200, 26, 2]], { seed: 13 });
   finish(img, { name: 'phobos_gate shrine', ink: S[0] });
@@ -39,15 +39,15 @@ function shrine(img) {
 
 // ================================================================ bay A: the knight of the gate
 // a head and three quarters over Straker, cut from the gate's own stone: the horned helm of the Ward under a crown, a
-// cloak, a spear, and Velscour's shield in his colours, the one painted thing on him. His plinth's die is plain between
+// cloak, a spear, and Velscour's shield cut in the same stone, the V standing out of it (colour is for cloth and hung shields). His plinth's die is plain between
 // rows 239 and 267 (the gate room leaves those rows out).
 function knight(img) {
-  const st = statueKnight({ H: 178, R: S.slice(1), helm: 'horned', crest: 'crown', stance: 'spear', side: 1, cape: true, shield: LIVERY.red, plinth: false, weather: 0.45, seed: 23 });
+  const st = statueKnight({ H: 178, R: S.slice(2), helm: 'horned', crest: 'crown', stance: 'spear', side: 1, cape: true, plinth: false, weather: 0.45, seed: 23 });
   const cx = 78, feet = 232;
   // the plinth: a cap, a tall plain die, the V cut in its foot, a spread base
-  moulding(img, cx, feet, [[44, 2, 'f'], [42, 3, 'r'], [38, 2, 'h'], [36, 35, 'f'], [40, 3, 'c'], [45, 5, 'f'], [47, 6, 'f']], S, 4);
-  for (let y = feet + 7; y < feet + 42; y++) { img.px(cx - 36, y, S[2]); img.px(cx + 35, y, S[5]); img.px(cx + 34, y, S[5]); }
-  relief(img, cx + 0.5, 268, 7, S, 4);
+  moulding(img, cx, feet, [[44, 2, 'f'], [42, 3, 'r'], [38, 2, 'h'], [36, 35, 'f'], [40, 3, 'c'], [45, 5, 'f'], [47, 6, 'f']], S, 3);
+  for (let y = feet + 7; y < feet + 42; y++) { img.px(cx - 36, y, S[1]); img.px(cx + 35, y, S[4]); img.px(cx + 34, y, S[4]); }
+  relief(img, cx + 0.5, 268, 7, S, 3);
   shade(img, (x, y) => y >= feet && y < feet + 2 && Math.abs(x - cx) < 30, 1);
   stand(img, { ...st, base: st.feet }, cx, feet, { shadow: false });
   finish(img, { name: 'phobos_gate bayA', ink: S[0], keep: () => true, outline: false });
@@ -71,16 +71,13 @@ function arms(img) {
   finish(img, { name: 'phobos_gate bayB', ink: S[0] });
 }
 
-// ================================================================ the pier: coursed stone, his V cut at a man's height
+// ================================================================ the pier: coursed stone, a ring and a length of the city's chain
 function pier(img) {
   const cx = 32, base = 288;
   moulding(img, cx, 0, [[27, 3, 'f'], [25, 3, 'r'], [22, 2, 'h'], [23, 9, 'f'], [21, 3, 'c'], [20, 2, 'r']], S, 4);
   ashlar(img, cx - 19, 22, 38, base - 22 - 22, S, { b: 3, course: 14, min: 13, max: 24, seed: 9, damp: 0.34, chips: 0.2 });
   for (let y = 22; y < base - 22; y++) { img.px(cx + 18, y, S[5]); img.px(cx + 17, y, S[4]); img.px(cx - 19, y, S[1]); img.px(cx - 18, y, S[2]); }
   moulding(img, cx, 150, [[21, 2, 'f'], [22, 3, 'r'], [21, 2, 'h']], S, 4);
-  block(img, cx - 13, 86, 26, 34, S, 4, { chips: 0.08, seed: 3 });
-  for (let j = 2; j < 32; j++) for (let i = -11; i < 11; i++) img.px(cx + i, 86 + j, ix(S, j === 2 || i === -11 ? 1 : j === 31 || i === 10 ? 5 : 2));
-  relief(img, cx + 0.5, 91, 23, S, 3, { raised: true });
   // an iron ring let into the stone, a length of the city's chain hanging from it
   img.rect(cx - 4, 176, 8, 3, I[2]); img.rect(cx - 4, 176, 8, 1, I[5]); hang(img, cx, 179, 236, I);
   moulding(img, cx, base - 22, [[21, 2, 'h'], [23, 4, 'r'], [22, 2, 'h'], [25, 4, 'r'], [27, 10, 'f']], S, 4);

@@ -24,12 +24,12 @@ import { CLOTH } from './cloth.mjs';
 export const VEE_SIZES = [7, 11, 15, 23, 31, 47];
 export const VEE = {
   7: [
-    '++#.##-',
-    '.##..-.',
-    '.##..-.',
+    '##...--',
+    '##...--',
+    '.##.--.',
+    '.##.--.',
     '..##-..',
     '..##-..',
-    '...#...',
     '...#...'],
   11: [
     '++++.####',
@@ -164,16 +164,17 @@ export const VEE = {
     '.................###+................',
     '.................##+.................'],
 };
-// the crown of thorn studs over it: how many, how far the arc rises, and the gap between the arc and the V's head
-const CROWN = { 23: [5, 2, 2], 31: [7, 3, 2], 47: [9, 4, 3] };
-// the rows of the V at a size (the nearest size not over `size`), its crown over it if asked: { rows, w, h, top: rows of crown }
+// the crown of thorns: solid spikes standing on the two serifs (the reference's grow off the head of the V), the
+// tallest at the outer ends, each a point over a foot of three so none is a lone pixel. From 15 px up; never under it.
+const CROWN = { 15: [2, 3], 23: [2, 4], 31: [3, 5], 47: [4, 6] };   // spikes a serif, the tallest's height
 export function veeGrid(size, o = {}) {
   const s = VEE_SIZES.filter((v) => v <= size).pop() || 7, body = VEE[s], w = body[0].length, cr = o.crown && CROWN[s];
   if (!cr) return { rows: body, w, h: body.length, top: 0, size: s };
-  const [n, rise, gap] = cr, ch = rise + 3 + gap, g = Array.from({ length: ch }, () => Array(w).fill('.'));
-  for (let k = 0; k < n; k++) { const t = n > 1 ? k / (n - 1) : 0.5, x = Math.round(2 + t * (w - 5)), y = Math.round(rise * (1 - Math.sin(t * Math.PI)));   // a stud: a point over a foot of three
-    g[y][x] = k < n / 2 ? '+' : '#'; for (let i = -1; i <= 1; i++) { g[y + 1][x + i] = k < n / 2 ? '#' : '-'; g[y + 2][x + i] = k < n / 2 ? '#' : '-'; } g[y + 2][x] = '-'; }
-  return { rows: [...g.map((r) => r.join('')), ...body], w, h: ch + body.length, top: ch, size: s };
+  const [n, tall] = cr, g = Array.from({ length: tall }, () => Array(w).fill('.')), sw = body[0].indexOf('.');
+  for (const side of [0, 1]) for (let q = 0; q < n; q++) { const hgt = Math.max(2, tall - q * (s >= 31 ? 1 : 2)), xo = 1 + Math.round(q * (sw - 3) / Math.max(1, n - 1 + (n === 2 ? 0 : 0))), x = side ? w - 1 - xo : xo, lit = side ? '-' : '#';
+    for (let j = 0; j < hgt; j++) g[tall - 1 - j][x] = side ? (j === hgt - 1 ? '#' : '-') : j === hgt - 1 ? '+' : '#';
+    for (const i of [-1, 1]) if (x + i >= 0 && x + i < w && g[tall - 1][x + i] === '.') g[tall - 1][x + i] = lit; }
+  return { rows: [...g.map((r) => r.join('')), ...body], w, h: tall + body.length, top: tall, size: s };
 }
 // which stroke a pixel of a V placed with its middle on cx and its head (crown and all) on row `top` belongs to:
 // '#', '+', '-' or undefined. For a dye function (cloth) or any painter that wants to weave it in.
@@ -285,7 +286,8 @@ export function seal(img, cx, cy, r, o = {}) {
   const m = sculpt(img, disc(r), R, { bevel: Math.max(2, rw - 1), base, contrast: 0.5, dome: 0.2, spec: r >= 10 });
   const inner = sculpt(img, disc(r - rw), Fd, { bevel: Math.max(1, Math.round(r / 8)), base: o.field ? 0.34 : base - 0.24, contrast: -0.3, dome: -0.1 });   // sunk: its upper lip in shade
   const fit = (r - rw) * 1.5, size = o.size ?? veeFit(fit * 0.86, fit, {});
-  inlay(img, inner, (t) => vee(t, cx + 0.5, Math.round(cy + 0.5 - VEE[veeGrid(size).size].length / 2 + (size >= 15 ? 1 : 0)), size, R, { b: Math.min(R.length - 2, Math.round((base + 0.22) * (R.length - 1))), shadow: size >= 11 ? ix(Fd, 0) : undefined }));
+  const VMt = o.metal || (o.field ? ENV.gold.slice(1, 6) : R);   // on a coloured field the V is gilt (or o.metal); of one stuff, its two brightest steps
+  inlay(img, inner, (t) => vee(t, cx + 0.5, Math.round(cy + 0.5 - VEE[veeGrid(size).size].length / 2 + (size >= 15 ? 1 : 0)), size, VMt, { b: VMt.length - 2, shadow: size >= 11 ? ix(Fd, 0) : undefined }));
   if (o.studs) { const pts = []; for (let k = 0; k < o.studs; k++) { const a = (k / o.studs) * Math.PI * 2 + Math.PI / o.studs; pts.push([cx + Math.sin(a) * (r - rw / 2) - 0.5, cy - Math.cos(a) * (r - rw / 2) - 0.5]); } rivets(img, pts, R, m); }
   return m;
 }
