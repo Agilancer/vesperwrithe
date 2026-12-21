@@ -71,9 +71,11 @@ function ruinWall(img, x, yTop, yb, w, k, win) {
   // ivy climbing the facing in three or four ropes, leaves in clumps
   for (const [ix, hh, lean] of [[6, 0.7, 1], [w * 0.4, 0.45, -1], [w - 12, 0.85, -1], [w * 0.7, 0.3, 1]]) { let px = x + Math.round(ix), py = yb; const n = Math.round((yb - yTop) * hh); for (let j = 0; j < n; j++) { py--; if (j % 5 === 4) px += lean * (mod(j, 15) === 4 ? -1 : 1); if (!img.a(px, py)) continue; img.px(px, py, E.grass[2]); if (j % 6 < 3) { img.px(px + 1, py, E.grass[j % 6 === 0 ? 4 : 3]); if (j % 12 < 3) img.px(px - 1, py, E.grass[3]); if (j % 18 === 1) { img.px(px + 2, py, E.grass[3]); img.px(px + 2, py - 1, E.grass[4]); } } } }
 }
-function ledge(img, x0, x1, y, R = S, base = 4) { // stone ledge 6 px thick with corbels
-  for (let x = x0; x < x1; x++) for (let j = 0; j < 6; j++) img.px(x, y + j, idx(R, j === 0 ? base + 3 : j === 1 ? base + 1 : j === 5 ? base - 3 : base - (j === 4 ? 1 : 0) - ((x - x0) % 16 === 15 ? 1 : 0)));
-  for (const cx of [x0 + 3, x1 - 8]) for (let j = 0; j < 7; j++) for (let i = 0; i < 5 - (j >> 1); i++) img.px(cx + i + (cx === x0 + 3 ? 0 : (j >> 1)), y + 6 + j, idx(R, base - 1 - (j > 4 ? 1 : 0) + (i === 0 ? 1 : 0)));
+function ledge(img, x0, x1, y, R = S, base = 4) { // what is left of a floor: a slab 9 px thick bedded in the wall, its edge broken underneath, on stepped corbels
+  const RAG = [0, 0, 1, 1, 0, 2, 2, 1, 0, 0, 1, 3, 3, 1, 0, 1, 2, 0, 0, 1];
+  for (let x = x0; x < x1; x++) { const e = Math.min(x - x0, x1 - 1 - x), t = 9 - RAG[((x - x0) >> 1) % RAG.length] - (e < 2 ? 3 - e : 0);
+    for (let j = 0; j < t; j++) img.px(x, y + j, idx(R, j === 0 ? base + 3 : j === 1 ? base + 1 : j === t - 1 ? base - 3 : j === t - 2 ? base - 2 : base - ((x - x0) % 16 === 15 || j === 5 ? 1 : 0))); }
+  for (const s of [1, -1]) { const ex = s > 0 ? x0 + 4 : x1 - 5; for (let j = 0; j < 12; j++) { const w = 12 - 4 * (j >> 2); for (let i = 0; i < w; i++) img.px(ex + s * i, y + 6 + j, idx(R, j % 4 === 0 && j ? base + 1 : j % 4 === 3 ? base - 3 : i === (s > 0 ? 0 : w - 1) ? base : base - 1)); } }
 }
 // The gate tower: a drum, seen from its foot. Its stones are set out by angle, so they narrow toward both edges as
 // the wall turns away; its courses are rings seen from below, so they bow: level in the middle, dropping at the edges,

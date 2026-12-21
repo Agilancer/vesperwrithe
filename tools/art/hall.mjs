@@ -193,19 +193,27 @@ export function paintHall(room) {
     // air is the ringer's stage, planks on two bearers hung from the vault by chains like the chandeliers.
     const pier = px0 < SX ? PIERS.find((c) => c >= px0 - 2 && c <= px1 + 2) : undefined;
     if (px0 < SX && ty === 14 && pier === undefined) {
-      const Wd = E.wood; for (const cx of [px0 + 7, px1 - 9]) { vchain(back, cx, 32, y - 2); for (let j = 0; j < 3; j++) for (let i = -1; i < 3; i++) back.px(cx + i, y - 3 + j, I[j === 0 ? 4 : 2]); }
-      for (let x = px0; x < px1; x++) for (let j = 0; j < 5; j++) tiles.px(x, y + j, Wd[j === 0 ? 5 : j === 1 ? 4 : j === 4 ? 1 : (x - px0) % 12 === 11 ? 1 : (x * 7 + j * 3) % 23 < 3 ? 2 : 3]);
-      for (const cx of [px0 + 4, px1 - 12]) for (let j = 0; j < 6; j++) for (let i = 0; i < 8; i++) tiles.px(cx + i, y + 5 + j, j === 5 || i === 7 ? Wd[1] : j === 0 ? Wd[2] : i === 0 ? Wd[4] : Wd[3]);
-      for (const cx of [px0 + 7, px1 - 9]) for (let j = 0; j < 12; j++) { tiles.px(cx, y - 1 + j, I[j === 0 ? 5 : 4]); tiles.px(cx + 1, y - 1 + j, I[2]); }
+      // a deck of planks 7 px deep on two cross-bearers shown end on, each bearer in an iron stirrup whose strap runs up
+      // into a chain from an eye in the vault
+      const Wd = E.wood;
+      for (const cx of [px0 + 8, px1 - 10]) { for (let yy = 32; yy < y - 14; yy++) { const m = (yy - 32) % 6; back.px(cx, yy, I[m < 4 ? 4 : 3]); back.px(cx + 1, yy, I[m < 4 ? 2 : 3]); if (m < 4) back.px(cx - 1, yy, I[m === 0 || m === 3 ? 3 : 1]); }
+        for (let j = 0; j < 4; j++) for (let i = -2; i < 4; i++) back.px(cx + i, 30 + j, I[j === 0 ? 5 : i === -2 || i === 3 || j === 3 ? 1 : 3]); }   // the eye-bolt's plate under the vault
+      for (let x = px0; x < px1; x++) for (let j = 0; j < 7; j++) tiles.px(x, y + j, Wd[j === 0 ? 5 : j === 1 ? 4 : j === 6 ? 0 : (x - px0) % 12 === 11 ? 1 : j === 5 ? 2 : (x * 7 + j * 3) % 23 < 3 ? 2 : 3]);
+      for (const cx of [px0 + 4, px1 - 14]) { for (let j = 0; j < 8; j++) for (let i = 0; i < 10; i++) tiles.px(cx + i, y + 7 + j, j === 7 || i === 9 ? Wd[0] : j === 0 || i === 0 ? Wd[4] : (i === 4 || i === 5) && (j === 3 || j === 4) ? Wd[1] : (i + j) % 4 === 0 ? Wd[2] : Wd[3]);   // end grain, its heart dark
+        for (let j = -14; j < 17; j++) for (let i = 0; i < 2; i++) { tiles.px(cx + 4 + i, y + j, I[i === 0 ? (j % 6 === 0 ? 5 : 4) : 2]); } for (let i = 2; i < 8; i++) { tiles.px(cx + i, y + 16, I[3]); tiles.px(cx + i, y + 15, I[i < 4 || i > 5 ? 0 : 3]); } for (let j = 10; j < 16; j++) { tiles.px(cx + 1, y + j, I[4]); tiles.px(cx + 8, y + j, I[2]); } }
       continue; }
     const slab = () => { for (let x = px0; x < px1; x++) for (let j = 0; j < 6; j++) tiles.px(x, y + j, idx(Hh, j === 0 ? 7 : j === 1 ? 6 : j === 5 ? 1 : 4 - ((x - px0) % 16 === 15 ? 1 : 0))); };
     if (px0 < SX && ty === 23) { slab(); const a = px0 + 3, b = px1 - 3, y0 = y + 6, y1 = AYB;
       for (let yy = y0; yy < y1; yy++) for (let x = a; x < b; x++) tiles.px(x, yy, idx(Hh, yy === y0 ? 1 : yy === y0 + 1 ? 2 : x === a ? 5 : x === b - 1 ? 2 : yy === y1 - 1 ? 2 : 4));
       const n = b - a > 60 ? 2 : 1, pw = Math.floor((b - a - 6 - (n - 1) * 4) / n); for (let k = 0; k < n; k++) panel(tiles, a + 3 + k * (pw + 4), y0 + 4, pw, y1 - y0 - 7, Hh, 3);
       continue; }
-    if (pier !== undefined && (ty === 14 || ty < 12)) { slab();
-      for (const s of [-1, 1]) { const face = pier + s * 11, L = Math.min(20, s < 0 ? face - px0 - 3 : px1 - face - 3); if (L < 6) continue;   // the shaft's flank the shelf springs from
+    if (pier !== undefined && (ty === 14 || ty < 12)) { slab(); const deep = ty < 12 ? 28 : 20;
+      for (const s of [-1, 1]) { const face = pier + s * 11, L = Math.min(deep, s < 0 ? face - px0 - 3 : px1 - face - 3); if (L < 6) continue;   // the shaft's flank the shelf springs from
         for (let j = 0; j < L; j++) { const len = L - 4 * (j >> 2), top = j % 4 === 0; for (let i = 0; i < len; i++) tiles.px(face + s * i - (s < 0 ? 1 : 0), y + 6 + j, idx(Hh, i === len - 1 ? (s > 0 ? 2 : 5) : top ? (j === 0 ? 2 : 5) : j % 4 === 3 ? 2 : i >= len - 4 ? 4 : 3)); } }
+      // the corbel's top course runs on round the shaft as a moulded band, so the shelf is seen to sit on the pier
+      for (let x = Math.max(pier - 12, px0); x < Math.min(pier + 12, px1); x++) for (let j = 0; j < 5; j++) tiles.px(x, y + 6 + j, idx(Hh, j === 0 ? 2 : j === 1 ? 6 : j === 4 ? 2 : x - pier > 6 ? 3 : x - pier < -8 ? 5 : 4));
+      // a long shelf's free end rests on a corbel of its own, off the wall
+      for (const s of [-1, 1]) { const end = s < 0 ? px0 : px1; if (Math.abs(end - pier) < 60) continue; for (let j = 0; j < 12; j++) { const w = 10 - 2 * (j >> 2) * 2; for (let i = 0; i < w; i++) tiles.px(end - s * 3 - s * i - (s > 0 ? 1 : 0), y + 6 + j, idx(Hh, j % 4 === 0 ? (j === 0 ? 2 : 5) : j % 4 === 3 ? 2 : i === (s > 0 ? w - 1 : 0) ? 5 : 3)); } }
       continue; }
     if (px0 > SX || ty === 14 || ty >= 23 || ty < 12) { for (let x = px0; x < px1; x++) for (let j = 0; j < 6; j++) tiles.px(x, y + j, idx(Hh, j === 0 ? 7 : j === 1 ? 6 : j === 5 ? 1 : 4 - ((x - px0) % 16 === 15 ? 1 : 0))); for (const cx of [px0 + 3, px1 - 9]) for (let j = 0; j < 8; j++) for (let i = 0; i < 6 - (j >> 1); i++) tiles.px(cx + i + (cx === px0 + 3 ? 0 : j >> 1), y + 6 + j, idx(Hh, 3 - (j > 5 ? 1 : 0) + (i === 0 ? 1 : 0))); continue; }
     for (const l of chandelier(back, px0, px1, y, 32)) lights.push(l); rings.push([(px0 + px1) / 2, y, px1 - px0]);

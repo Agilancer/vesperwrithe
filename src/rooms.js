@@ -74,9 +74,9 @@ function hall() {
   r.solid(1, 14, 12, 14);                       // high balcony
   r.plat(15, 18, 14); r.plat(21, 23, 14);
   r.plat(3, 7, 9);                              // the ringer's perch: too high for one jump from the balcony
-  r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard', 'rat'], max: 2, every: 240, from: 'edge' });
-  r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 300, from: 'edge' });
-  r.zone(70, 108, 18, { kinds: ['guard'], max: 1, every: 320, from: 'edge' });
+  r.zone(10, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard', 'rat'], max: 2, every: 240, from: 'edge' });
+  r.zone(97, 105, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 300, from: 'edge' });   // east of the grate's landing, between it and the relic: he lands clear and the way back up is his
+  r.zone(70, 101, 18, { kinds: ['guard'], max: 1, every: 320, from: 'edge' });
   for (const x of [10, 22, 34, 46, 54]) r.ent('candle', x, 27);
   for (const x of [72, 82, 100, 106]) r.ent('candle', x, 18);   // the last stands clear of the gallery door, which opens onto this floor
   for (const x of [78, 88, 104]) r.ent('candle', x, 27);
