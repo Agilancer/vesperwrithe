@@ -169,7 +169,7 @@ const ROOM = {
   chainmarket_b(r, K) {
     M(K, 'cm_loading_plate', 'cm_hoist_joists', 'cm_strongroom_plate'); K.air(1, 2, 38, 22);
     K.solid(1, 16, 15, 17).down(16, 16, 7).up(14, 15, 8).solid(22, 8, 29, 9); K.solid(36, 20, 38, 22);
-    K.pole(31.3, 8, 12, CHAIN).pole(33.2, 8, 12, CHAIN).plat(31, 33, 12, 'cmp_chain_weight_platform'); hung(K, 35, 37, 15, 'cmp_chain_weight_platform'); hung(K, 24, 27, 20, 'cmp_chain_weight_platform', 10);
+    K.pole(31.3, 0, 12, CHAIN).pole(33.2, 0, 12, CHAIN).plat(31, 33, 12, 'cmp_chain_weight_platform'); hung(K, 35, 37, 15, 'cmp_chain_weight_platform'); hung(K, 24, 27, 20, 'cmp_chain_weight_platform', 10);
     head(K, 31, 33); lip(K, 31); trap(r, 6);
     back(K, 'cm_oak_panelled', 'par_clock_tower');
     K.prop('sc_w_clock', 5, 10).prop('sc_chain_rack', 3, 16).prop('sc_weights_stand', 10, 16).prop('sc_f_weights_pair', 21, 23).prop('sc_f_weights_pair', 25, 8).prop('extras/dropped_weights', 32, 23).hang('sc_c_beam_pulley', 9, 2).prop('sc_rope_off', 3, 23);
