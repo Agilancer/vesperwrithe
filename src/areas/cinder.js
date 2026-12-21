@@ -22,6 +22,9 @@ const head = (K, x0, x1) => K.pole(x0 + 0.1, 2, 5, RAIL).pole(x1 + 0.4, 2, 5, RA
 function ladder(K, hx, from) { K.pole(hx + 0.75, 2, from, RAIL).pole(hx + 3.4, 2, from, RAIL); for (let y = from - 3; y >= 5; y -= 3) K.plat(hx + 1, hx + 3, y, RUNG); lip(K, hx + 1); }
 // the back wall of a roofed room: its brick, a far strip along the foot of it, the brick again over the strip's sky
 const back = (K, k, strip, dim, W = 40, H = 25, foot = H - 2) => K.wall(k, 0, 0, W - 1, H - 1, dim).band(strip, 1, W - 2, foot, { dim: 0.5 }).wall(k, 0, 0, W - 1, foot - 8, dim, 1);
+// the landmark plate's pieces in a room, set by hand, cell by cell (src/plates.js plateHand): [kind, centre column, row, hanging]
+const plate = (r, ...cells) => { r.plateHand = {}; cells.forEach((c, i) => { r.plateHand[i + ',0'] = c; }); };
+const STD = 2.625;   // the row a standard hangs from under a two-row ceiling
 const prize = (r, K, x, y) => (r.prize === 'arms' ? K.ent('chest', x, y, { item: 'arms', id: r.id }) : K.ent('vessel', x - 0.5, y, { what: r.prize, id: r.id }));
 
 // The plan, changed by hand (src/phobos.js calls it once the city has grown). Stove Lane climbs: each shop's east door
@@ -63,10 +66,10 @@ const ROOM = {
   // to the Bone Yards east and the Chandler's door west. Quiet: a font on the crest.
   cinder_3(r, K) {
     C(K, 'ci_clinker_bed', 'ci_ceil_brick_barrel', 'ci_slag_blocks'); K.air(1, 2, 38, 22);
-    K.solid(5, 20, 7, 22).solid(8, 17, 10, 22).solid(11, 14, 13, 22).solid(14, 11, 22, 22).down(23, 11, 12, 22); ladder(K, 17, 11);   // benched where the trucks tipped, a long slope where the slag ran
+    K.up(4, 22, 6, 22).solid(10, 17, 11, 22).solid(12, 14, 13, 22).solid(14, 11, 22, 22).down(23, 11, 12, 22); ladder(K, 17, 11);   // the tippers' stair up the west face to a landing, two benches where the trucks tipped, a long slope where the slag ran
     back(K, 'ci_slag_blocks', 'par_flue_bridge');
-    K.prop('sc_f_standpipe', 4.5, 23).prop('sc_f_barrels_two', 34, 23).prop('sc_w_mark_plaque', 9, 8).prop('sc_w_cage_lamp', 30, 8).prop('extras/ex_slag_spatter', 28, 16);
-    K.candles(23, 3, 37);
+    K.prop('sc_f_standpipe', 10.4, 17).prop('sc_f_barrels_two', 34, 23).prop('sc_w_mark_plaque', 4, 9).prop('sc_w_cage_lamp', 30, 8).prop('extras/ex_slag_spatter', 28, 16);
+    K.candles(23, 2, 37);
     K.ent('save', 15.5, 11, { id: r.id });
   },
   // The Stack Foot: the top of Stove Lane, under the Great Stack. The lane's floor stands six rows up here; an iron
@@ -113,10 +116,10 @@ const ROOM = {
   // chains, the furnace cold behind. Through the pit or over the pans; the first time across, the Fire Adept in the
   // pit lights the furnace again.
   cinder_8(r, K) {
-    C(K, 'ci_scorched_planks', 'ci_ceil_hoist_joists', 'ci_firebrick_lining'); K.air(1, 2, 38, 22).solid(1, 20, 9, 22).solid(30, 20, 38, 22);
+    C(K, 'ci_scorched_planks', 'ci_ceil_hoist_joists', 'ci_firebrick_lining'); K.air(1, 2, 38, 22).solid(1, 20, 9, 22).solid(30, 20, 38, 22); plate(r, []);
     hung(K, 12, 17, 17, 'cip_chain_slag_pan'); hung(K, 22, 27, 16, 'cip_chain_slag_pan'); trap(r, 24, 'cip_chain_grating');
     back(K, 'ci_firebrick_lining', 'par_casting_shed');
-    K.prop('large/lg_casting_floor', 17, 23, { dim: 0.55 }).prop('sc_f_crucible_stand', 34, 20).prop('sc_f_spoon_stand', 5, 20).prop('sc_w_furnace_mouth', 20, 9).prop('sc_x_cut_tub_ladle', 27, 23).hang('sc_c_hoist_block', 20, 2);
+    K.prop('large/lg_casting_floor', 17, 23, { dim: 0.55 }).prop('sc_f_crucible_stand', 34, 20).prop('sc_f_spoon_stand', 5, 20).prop('sc_w_furnace_mouth', 19.7, 17).prop('sc_x_cut_tub_ladle', 27, 23).hang('sc_c_hoist_block', 19.7, 2);
     K.candles(20, 3, 37);
     K.foe('emberadept', 19, 23);
     r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(12, 23), P(17, 23), P(22, 23)], max: 3, every: 90 };
@@ -125,9 +128,9 @@ const ROOM = {
   // steps up: the lane begins to climb. Two burnt walkers still at their work.
   cinder_9(r, K) {
     C(K, 'ci_coke_breeze', 'ci_ceil_charred_beams'); K.air(1, 2, 38, 22).solid(10, 22, 12, 22).solid(17, 21, 19, 22).up(23, 22, 3, 22).solid(26, 20, 38, 22);
-    hung(K, 13, 17, 18, 'cip_chain_skip'); hung(K, 21, 24, 15, 'cip_chain_hoist'); K.plat(26, 34, 12, 'cip_shed_roof');   // the smith's hoist, and by it the roof of his forge
+    hung(K, 13, 17, 18, 'cip_chain_skip'); hung(K, 21, 24, 15, 'cip_chain_hoist'); K.plat(26, 34, 12, 'cip_shed_roof'); plate(r, [['standard', 9.875, STD]]);   // the smith's hoist, and by it the roof of his forge
     back(K, 'ci_soot_fans', 'par_bellows_houses');
-    K.prop('large/lg_forge_bay', 31, 20, { dim: 0.15 }).prop('sc_f_swage_block', 11, 22).prop('sc_f_swage_block', 18, 21).prop('sc_f_grindstone', 6, 23).prop('sc_w_wall_bellows', 9, 15).prop('sc_f_foot_bellows', 33, 20).hang('sc_c_tongs_hang', 11, 2).hang('sc_c_hang_lamp', 8, 2);
+    K.prop('large/lg_forge_bay', 31, 20, { dim: 0.15 }).prop('sc_f_swage_block', 11, 22).prop('sc_f_swage_block', 18, 21).prop('sc_f_grindstone', 6, 23).prop('sc_w_wall_bellows', 9, 15).prop('sc_f_foot_bellows', 33, 20).hang('sc_c_tongs_hang', 19.2, 2).hang('sc_c_hang_lamp', 4, 2);
     K.candles(23, 3); K.candles(20, 37);
     K.ent('chest', 32, 12, { item: 'gold', id: r.id });
     K.foe('burnt', 14, 23).foe('burnt', 27, 20);
@@ -135,7 +138,7 @@ const ROOM = {
   // The Pithead: the west end of Stove Lane, the coal chute down to the ash yard. The first pitch-thrower, alone, behind
   // his coal.
   cinder_a(r, K) {
-    C(K, 'ci_coaldust_flags', 'ci_ceil_hoist_joists', 'ci_strapped_shed'); K.air(1, 2, 38, 22).solid(26, 20, 33, 22).solid(24, 22, 25, 22).solid(34, 22, 35, 22); trap(r, 17);
+    C(K, 'ci_coaldust_flags', 'ci_ceil_hoist_joists', 'ci_strapped_shed'); K.air(1, 2, 38, 22).solid(26, 20, 33, 22).solid(24, 22, 25, 22).solid(34, 22, 35, 22); trap(r, 17); plate(r, [['standard', 6, STD, 832]]);
     back(K, 'ci_strapped_shed', 'par_coal_yard');
     K.prop('bgobj/ci_pithead', 20, 23, { dim: 0.3 }).prop('sc_f_coal_heap', 29, 20).prop('sc_f_coal_sacks', 8, 23).prop('sc_x_shovel_heap', 12, 23).hang('sc_c_coal_basket', 20, 2).hang('sc_c_hoist_block', 14, 2);
     K.candles(23, 4); K.candles(22, 34.5);   // the east one on the step: the door opens onto the floor beyond it
@@ -145,9 +148,9 @@ const ROOM = {
   // The Flue Bridge: the cap of the Great Stack, the door out onto the Slag Ridge. A Fire Adept warms himself on the
   // flue run between the coal loft's trap and the door.
   cinder_b(r, K) {
-    C(K, 'ci_iron_floor_plates', 'ci_ceil_flue_ribs', 'ci_ribbed_plate'); K.air(1, 2, 38, 22).solid(1, 2, 38, 8).solid(17, 20, 25, 22).solid(15, 22, 16, 22).solid(26, 22, 27, 22).solid(30, 21, 33, 22); trap(r, 6);
+    C(K, 'ci_iron_floor_plates', 'ci_ceil_flue_ribs', 'ci_ribbed_plate'); K.air(1, 2, 38, 22).solid(1, 2, 38, 8).solid(17, 20, 25, 22).solid(15, 22, 16, 22).solid(26, 22, 27, 22).solid(30, 21, 33, 22); trap(r, 6); plate(r, [['standard', 9.875, STD], ['standard', 30.125, STD, 832]]);
     back(K, 'ci_ribbed_plate', 'par_smoke_plumes');
-    K.prop('sc_f_flue_run', 21, 20).prop('sc_f_stoker_stove', 31.5, 21).prop('sc_w_louvre_vent', 12, 15).prop('sc_x_ash_pail_scoop', 35, 23).hang('sc_c_flue_hood', 21, 9);
+    K.prop('sc_f_flue_run', 21, 20).prop('sc_f_stoker_stove', 31.5, 21).prop('sc_w_louvre_vent', 15.5, 15).prop('sc_x_ash_pail_scoop', 35, 23).hang('sc_c_flue_hood', 21, 9);
     K.candles(23, 3, 37);
     K.foe('emberadept', 21, 20);
   },
@@ -198,14 +201,14 @@ const ROOM = {
     K.ent('chest', 22, 14, { item: 'arms', id: r.id });
     K.foe('knifeman', 20, 20);
   },
-  // The Furnace Room: the foot of the Great Stack, its furnace banked against the east wall in four steps of firebrick,
-  // the skip shaft's ladder off the top of the bank.
+  // The Furnace Room: the foot of the Great Stack, its furnace banked against the east wall in firebrick: a bench, the
+  // stokers' flight up to the charging floor, the skip shaft's stair off that.
   cinder_g(r, K) {
     C(K, 'ci_brick_on_edge', 'ci_ceil_brick_barrel', 'ci_firebrick_lining'); K.air(1, 2, 38, 22);
-    [[21, 20], [24, 17], [27, 14], [30, 11]].forEach(([x, top]) => K.solid(x, top, 38, 22)); ladder(K, 30, 11); trap(r, 6);
+    K.solid(21, 20, 38, 22).up(24, 19, 6, 22).solid(30, 14, 38, 22); ladder(K, 30, 14); trap(r, 6);   // a bench, the stokers' flight, the charging floor
     back(K, 'ci_firebrick_lining', 'par_smelter_row');
-    K.prop('large/lg_smelter_furnace', 13, 23, { dim: 0.3 }).prop('sc_f_clay_bin', 5, 23).prop('sc_w_furnace_mouth', 34, 20).hang('sc_c_ladle_rail', 14, 2).prop('sc_f_tuyere_stand', 36, 11);
-    K.candles(23, 19); K.candles(20, 22); K.candles(11, 37);
+    K.prop('large/lg_smelter_furnace', 13, 23, { dim: 0.3 }).prop('sc_f_clay_bin', 5, 23).hang('sc_c_ladle_rail', 14, 2).prop('sc_f_tuyere_stand', 36.5, 14);
+    K.candles(23, 19); K.candles(20, 22); K.candles(14, 37.4);
     K.foe('slagmane', 15, 23);   // the furnace's own beast, between the hearth and the bank
   },
   // The Tenement Wayring: the top floor of the burnt tenement, the ring where its hearth stood, the trap down into the
@@ -226,7 +229,11 @@ const DRESS = {
   relic: (K, r) => { lowVault(r, K, 8); steps(r, K); back(C(K, 'ci_brick_on_edge', 'ci_ceil_flue_ribs'), 'ci_firebrick_lining', 'par_kiln_stacks', 0.55).prop('extras/ex_cast_iron_column', 16, 23).prop('extras/ex_cast_iron_column', 31, 23).prop('sc_f_ash_sacks', 34, 23).prop('extras/ex_pennyless_mark', 3, 18); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, r.gate === 'slide' ? 13 : 10); back(C(K, 'ci_clinker_bed', 'ci_ceil_charred_beams', 'ci_charred_planks'), r.gate === 'spirit' ? 'ci_sheet_iron' : 'ci_halfbrick_slits', r.gate === 'high' ? 'par_hoist_chains' : 'par_rafter_ruins').prop('extras/ex_cobweb_corner', 3, r.gate === 'high' ? 6 : 15).prop(r.gate === 'slide' ? 'sc_f_coal_sacks' : 'sc_f_rubble_heap', 34, 23); },
   vest: (K, r) => (lowVault(r, K, 9), steps(r, K), back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_arch_springers', 'par_pennyless_arch', undefined, K.W, K.H)).prop('sc_f_lamp_post', 14, K.H - 2).prop('sc_f_lamp_post', K.W - 10, K.H - 2)
-    .prop('sc_w_mark_plaque', 20, 12).prop('sc_w_ring_chain', K.W - 20, 12).prop('sc_f_tar_barrel', 18, K.H - 2).hang('sc_c_hang_lamp', 26, 10).hang('sc_c_chain_hook', K.W - 26, 10),
+    .prop('sc_w_mark_plaque', 20, 12).prop('sc_w_ring_chain', K.W - 20, 12).prop('sc_f_tar_barrel', 18, K.H - 2).hang('sc_c_hang_lamp', 26, 10).hang('sc_c_chain_hook', K.W - 26, 10)
+    .prop('large/lg_sally_corner', 49, K.H - 2, { dim: 0.2 }),
+  // the Chainmarket's side is the stove lane's own end: a stove under its flue hood, the coal wagon by the hopper, one bay of the plate
+  vest4: (K, r) => (lowVault(r, K, 9), steps(r, K), plate(r, [], [['rose', 50, K.H - 2]]), back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_soot_fans', 'par_eaves_tools', undefined, K.W, K.H))
+    .prop('large/lg_stove_lane', 23, K.H - 2, { dim: 0.2 }).prop('large/lg_coal_wagon_yard', 70, K.H - 2, { dim: 0.2 }).prop('sc_f_crate_stack', 33, K.H - 2).prop('sc_w_tally_board', 44, 12).hang('sc_c_hang_lamp', 56, 10).hang('sc_c_chain_hook', 14, 10),
   boss: (K) => back(C(K, 'ci_scorched_planks', 'ci_ceil_charred_beams').platKind('cip_charred_beam'), 'ci_charred_planks', 'par_chandlery_gable', 0.7, K.W, K.H)
     .prop('extras/ex_timber_post', 5, K.H - 2).prop('extras/ex_timber_post', K.W - 5, K.H - 2).hang('sc_c_rafter_end', 20, 2).hang('sc_c_rafter_end', K.W - 20, 2),
 };
@@ -235,5 +242,5 @@ export function buildCinder(r, inside) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   inside(r);   // the Burnt Chandler lays his own ground; the plan's rooms are only dressed
-  if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
+  const d = DRESS[r.id === 'cinder_4' ? 'vest4' : r.kind]; if (d) d(kit(r), r);
 }
