@@ -81,7 +81,7 @@ const ROOM = {
     K.candles(23, 52, 60); K.candles(48, 4, 28, 52);
     K.ent('chest', 18, 29, { item: 'gold', id: r.id, glint: true });
     K.foe('gillwretch', 53, 23).foe('gillwretch', 57, 23).foe('duskbat', 20, 31).foe('bosun', 40, 45);
-    K.foe('gillwretch', 67, 48).foe('gillwretch', 72, 48).foe('duskbat', 30, 25).foe('duskbat', 52, 25);   // the cellar's
+    K.foe('gillwretch', 67, 48).foe('gillwretch', 65, 48).foe('duskbat', 30, 25).foe('duskbat', 52, 25);   // the cellar's
     r.debut = 'bosun';
     r.calm = [[36, 2, 56, 9], [32, 17, 48, 23]];   // where he comes down out of the header tank, and the foot of the walk stair
   },
@@ -152,12 +152,12 @@ const ROOM = {
     // the falls: steps at rows 22, 21 and 20 (the basin's door is on the top one), a ramp up each riser
     K.up(23, 22, 1, 22).solid(24, 22, 38, 22).up(27, 21, 1, 22).solid(28, 21, 38, 21).up(31, 20, 1, 22).solid(32, 20, 38, 20);
     pool(r, 24, 21, 26, 21, { wade: true }); pool(r, 28, 20, 30, 20, { wade: true }); trap(r, 17);
-    K.plat(1, 6, 15, 'mossy_corbel');   // eight rows up: the Raven Step's reach from the floor
+    K.plat(1, 6, 16, 'mossy_corbel');   // seven rows up: inside the Raven Step's reach from the floor
     K.wall('lime_travertine', 0, 0, 39, 24, 0.72).band('weir_falls', 10, 38, 23, { dim: 0.45 });
     K.prop('extras/water_run', 23.5, 23).prop('extras/water_run', 27.5, 22).prop('extras/water_run', 31.5, 21).prop('extras/foam_edge', 22, 23).prop('silt_sack', 10, 23).prop('crab_pot', 7, 23).prop('mud_heap', 34, 20)
-      .prop('extras/lime_fringe', 6, 16).hang('lime_curtain', 22, 2);
+      .prop('extras/lime_fringe', 6, 17).hang('lime_curtain', 22, 2);
     K.candles(23, 6); K.candles(20, 37);
-    K.ent('chest', 3, 15, { item: 'gold', id: r.id });
+    K.ent('chest', 3, 16, { item: 'gold', id: r.id });
     K.foe('sluicecrab', 25, 22).foe('sluicecrab', 29, 21);
   },
   // The Sluice Gallery: DEVELOP. The lower sluices: the great sluice stands in its channel, sunk between the two walks,
@@ -167,13 +167,13 @@ const ROOM = {
   aqueduct_31(r, K) {
     A(K, 'channel_flags_trough', 'timber_beam_deck', 'channel_brick_stretcher'); K.air(1, 2, 78, 22);
     K.solid(1, 20, 35, 22).solid(54, 20, 78, 22);
-    pool(r, 36, 22, 50, 22, { wade: true }); K.up(51, 22, 3, 22).plat(36, 53, 20, 'sluice_head'); trap(r, 44);
+    pool(r, 36, 22, 50, 22, { wade: true }); K.up(51, 22, 3, 22).plat(40, 53, 20, 'sluice_head'); trap(r, 44);   // the beam starts short of the west walk: the channel and its grating are seen, and stepped down into, from there
     hatchUp(r, K, 17, 20, 1, 35, { keep: [[1, 14, 4, 19], [32, 14, 35, 19]] });
     K.wall('channel_brick_stretcher', 0, 0, 79, 24, 0.7).band('sluice_wall', 1, 78, 20, { dim: 0.45 });
-    K.prop('large/great_sluice', 44.5, 23).prop('hand_windlass', 30, 20).prop('sandbag_stack', 7, 20).prop('valve_wheel_wall', 60, 16).prop('plank_stack', 70, 20).prop('extras/rust_streak', 64, 14).prop('extras/tide_band', 43.5, 21)
+    K.prop('large/great_sluice', 44.5, 23).prop('hand_windlass', 30, 20).prop('sandbag_stack', 7, 20).prop('valve_wheel_wall', 60, 16).prop('plank_stack', 70, 20).prop('extras/rust_streak', 64, 14).prop('extras/tide_band', 43.5, 21).prop('extras/drain_slot', 46.5, 23)
       .hang('pulley_block', 44.5, 2).hang('hurricane_lamp', 64, 2);
     K.candles(20, 10, 57, 74);
-    K.foe('merrow', 37, 20);   // on the beam, alone: the first of them, met first from the west
+    K.foe('merrow', 41, 20);   // on the beam, alone: the first of them, met first from the west
     K.foe('gillwretch', 55, 20).foe('gillwretch', 56.5, 20).foe('gillwretch', 59.5, 20).foe('gillwretch', 61, 20).foe('duskbat', 58, 2);   // one knot on the east walk, eighteen tiles from the Lock's door
     r.debut = 'merrow';
     r.calm = [[13, 13, 34, 20]];   // the foot of the stair down from the falls
@@ -220,8 +220,8 @@ const ROOM = {
     K.candles(23, 14, 34, 82, 92); K.candles(40, 113);
     K.ent('chest', 61, 34, { item: 'arms', id: r.id, glint: true }).ent('chest', 33, 15, { item: 'gold', id: r.id });
     // three knots, open deck between them and every one twelve tiles from a way in; the lantern beam's keeper
-    K.foe('merrow', 40, 23).foe('gillwretch', 42, 23).foe('gillwretch', 46.5, 23).foe('gillwretch', 48, 23).foe('duskbat', 45, 2);
-    K.foe('gillwretch', 79, 23).foe('duskbat', 59, 2).foe('duskbat', 69, 2);
+    K.foe('merrow', 40, 23).foe('gillwretch', 42, 23).foe('gillwretch', 43.5, 23).foe('gillwretch', 45.5, 23).foe('duskbat', 45, 2);
+    K.foe('gillwretch', 91, 23).foe('duskbat', 51, 2).foe('duskbat', 80, 2);   // nothing over the stones or on their lips: a blow there is a fall
     K.foe('bosun', 82, 23).foe('merrow', 85, 23).foe('gillwretch', 87, 23).foe('merrow', 89, 23).foe('duskbat', 86, 2);
     K.foe('gillwretch', 35, 15);
     r.scen = { type: 'ambush', title: 'THE CISTERN STIRS', text: 'THE DOORS ARE SEALED. SLAY WHAT CLIMBS OUT OF THE CISTERN.', zone: [28, 18, 100, 23],
@@ -309,7 +309,7 @@ const ROOM = {
     K.foe('batswarm', 20, 60).foe('stormeel', 24, 30).foe('duskbat', 32, 2).foe('gillwretch', 8, 73);
     // the rest named too, so the fill has none to stand: a guard on each west landing and the font's deck, a swarm in the west air;
     // nothing within ten tiles of the valve house's door, no flier within fourteen
-    K.foe('gillwretch', 9, 12).foe('gillwretch', 9, 28).foe('gillwretch', 12, 48).foe('gillwretch', 28, 60).foe('batswarm', 8, 20);
+    K.foe('gillwretch', 12, 13).foe('gillwretch', 12, 31).foe('gillwretch', 12, 48).foe('gillwretch', 25, 60).foe('batswarm', 8, 20);
     r.debut = 'stormeel'; r.calm = [[24, 66, 38, 73]];   // one eel alone in the shaft's upper air, wherever he meets the first; the stair's foot kept clear
   },
   // The Eel Weir: a stake weir of withy hurdles across a cut sunk in the floor, under the shaft's grating. West, the pump
@@ -338,7 +338,7 @@ const ROOM = {
       .hang('hurricane_lamp', 26, 2).hang('guano_roost', 20, 2);
     K.candles(23, 18); K.candles(48, 20);
     K.ent('chest', 4, 23, { item: 'arms', id: r.id }).ent('chest', 7, 48, { item: 'gold', id: r.id, glint: true });
-    K.foe('barnacleknight', 24, 48).foe('tidepriest', 13, 23).foe('gillwretch', 7, 23).foe('gillwretch', 18, 23).foe('duskbat', 29, 2).foe('duskbat', 10, 25);   // (the second under the gallery, over the tank)
+    K.foe('barnacleknight', 24, 48).foe('tidepriest', 13, 23).foe('gillwretch', 7, 23).foe('gillwretch', 10, 23).foe('duskbat', 29, 2).foe('duskbat', 10, 25);   // (the second under the gallery, over the tank)
     r.debut = 'barnacleknight';
   },
   // The Mill Race: the overflow drives a waterwheel down here. He drops in from the valve house onto the miller's floor
