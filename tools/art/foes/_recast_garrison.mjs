@@ -87,12 +87,12 @@ function inks(s, far) {
   set('0123456', metal); set('abcdef', cloth); set('ghij', gold); set('mno', hide);
   return { map, ramps: [metal, cloth, ENV.gold, P.leather] };
 }
-function stamp(L, a, m, x, y, map, sway = 0) {
+export function stamp(L, a, m, x, y, map, sway = 0) {
   const x0 = r(a[0]) + x, y0 = r(a[1]) + y;
   m.forEach((row, j) => { const q = r(sway * (j / m.length) ** 2); for (let i = 0; i < row.length; i++) if (map[row[i]]) L.px(x0 + i + q, y0 + j, map[row[i]]); });
 }
 // a mask in the frame of its bone, one integer sample a pixel: no interpolation, nothing rotated as a bitmap
-function fit(L, m, a, b, map, anchor = 0.5) {
+export function fit(L, m, a, b, map, anchor = 0.5) {
   const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); if (d < 1) return;
   const u = dx / d, v = dy / d, w = widthOf(m), h = m.length;
   for (let y = Math.floor(Math.min(a[1], b[1])) - w; y <= Math.max(a[1], b[1]) + w; y++)
@@ -105,7 +105,7 @@ function fit(L, m, a, b, map, anchor = 0.5) {
 // One light, upper left: a pixel on the top edge of its part climbs a step of its own ramp; the deepest tones on an
 // under edge at the front take the cold bounce. Run on each part's own layer, so every plate keeps a lit lip. Black
 // steel (lift) takes its rim two steps up, to the moonlit tone: a dark man still shows his head and shoulders.
-function rim(L, ramps, lift = 0) {
+export function rim(L, ramps, lift = 0) {
   const where = new Map(); for (const R of ramps) R.forEach((c, i) => { if (!where.has(c)) where.set(c, [R, i]); });
   const src = new Uint32Array(L.d), w = L.w, h = L.h, A = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[y * w + x] >>> 24;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

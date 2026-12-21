@@ -3,7 +3,8 @@
 // A passing bell hangs under the axe head on a short chain: it swings on a
 // pendulum driven by the haft's real path through each clip (`toll` below).
 import { plateRig, collapse, fanOf, snapU, FG, HERO, f, add, perp, clamp } from './_plate.mjs';
-import { INK } from '../palette.mjs';
+import { INK, PHOBOS as PH, ENV } from '../palette.mjs';
+import { champion, crescent, METAL, DYE } from './_champion.mjs';
 
 const M = FG.black, S = FG.steel, B = FG.copper, G = FG.brass;
 const V = FG.witch, H = FG.hide, E = FG.ember, L = FG.linen;
@@ -52,6 +53,7 @@ function bell(layer, at, d) {
   line(S[5],13.5,0,14.5,0);
 }
 const PIVOT = 19, ROPE = 9;
+const ARC = [ENV.bronze[3],ENV.bronze[4],ENV.bronze[5],ENV.bronze[6],ENV.gold[5]];
 
 function axe(layer, hand, u, p) {
   const v = perp(u), { fill,line } = pen(layer, hand, u, v);
@@ -109,6 +111,9 @@ function horns({ fill,line }) {
 }
 
 export const rig = plateRig({
+  skin: champion({ size:'L', metal:METAL.storm, cloth:DYE.plum, gilt:ENV.bronze.slice(1), lift:5, map:[[S,PH.plate],[M,METAL.storm],[B,ENV.bronze],[G,ENV.bronze],[V,DYE.plum],[H,PH.leather],[L,PH.bone]], keep:[E], trim:1 }),
+  // the axe's light: a solid banded crescent in bell metal, drawn last and never outlined
+  glow(layer,{ T,p }) { if (p.arc) crescent(layer,p.arc,T,ARC); },
   k:1.46, wide:1.75, chest:1.25, armW:1.32, pauldron:1.34, shN:-3.4, shF:3.6,
   neck:2, helm, trim:B, pauldronTrim:B, M:S, mail:M, wlen:61, weapon:axe,
   stand:{ hip:[0,42], lean:6, fn:[12,0,0], ff:[-12,0,0], anT:[9,45], w:122, both:14 },
@@ -169,10 +174,13 @@ export const rig = plateRig({
       line(B[4],-16,y-6,-6,y+2);
       line(B[5],-6,y+2,3,y);
     }
-    fill(H[2],[-21,-4],[-10,-12],[2,-10],[9,-3],[3,-4],[-3,-1],[-8,-5],[-16,-1],[-14,-5]);
-    fill(H[4],[-20,-5],[-10,-12],[0,-10],[-4,-7],[-9,-8],[-14,-4],[-13,-7]);
-    line(L[3],-17,-7,-10,-12);
-    line(L[2],-9,-12,-2,-11);
+    // A bear's pelt over the shoulder: a lit crown, a shadowed fall, and its lower edge in tufts.
+    fill(H[2],[-22,-6],[-12,-13],[0,-12],[9,-5],[7,-1],[4,-4],[1,1],[-2,-3],[-5,1],[-8,-3],[-11,1],[-14,-3],[-17,0],[-19,-4]);
+    fill(H[3],[-21,-6],[-12,-12],[0,-11],[6,-6],[2,-6],[-3,-8],[-11,-8],[-17,-4]);
+    fill(H[4],[-19,-7],[-12,-12],[-1,-11],[-5,-9],[-12,-10]);
+    for (const x of [-15,-9,-3,3]) line(H[1],x,-3,x+1,-1);
+    line(L[3],-17,-8,-11,-12);
+    line(L[2],-10,-12,-3,-12);
     fill(B[3],[-9,1],[-4,-6],[2,1],[-4,8]);
     line(G[6],-9,1,-4,-6);
     line(G[5],-4,-6,1,0);
@@ -198,8 +206,8 @@ const { P, stepFoot, solve, tipOf } = rig;
 const clip = (...frames) => ({ loop:false, frames });
 const key = (d,p={}) => f(d,P(p));
 function swing(d,from,to,dir,hit,extra={}) {
-  const smear = fanOf(solve(to).armN.hand,tipOf(from),tipOf(to),dir,1.75,.46);
-  return f(d,{ ...to,smear },{ hit,...extra });
+  const arc = fanOf(solve(to).armN.hand,tipOf(from),tipOf(to),dir,1.75,.46);
+  return f(d,{ ...to,arc },{ hit,...extra });
 }
 function clips() {
   const idle = { loop:true, frames:[
@@ -285,7 +293,7 @@ function toll(A) {
 }
 
 const base = rig.air(rig.kindOf(clips),{ tuck:.52, sq:.72 });
-const tones = new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat()]);
+const tones = new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat(),...Object.values(PH).flat(),...Object.values(ENV).flat()]);
 export const knellwarden = {
   ...base,
   draw(p,o) {

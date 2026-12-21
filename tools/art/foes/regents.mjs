@@ -1,7 +1,8 @@
 // Twin Regent. Both hands are solved separately. The sun sword is nearest
 // the camera, the moon sword thrusts over the far shoulder.
 import { Atlas } from '../px.mjs';
-import { INK } from '../palette.mjs';
+import { INK, PHOBOS as PH, ENV } from '../palette.mjs';
+import { champion, METAL, DYE } from './_champion.mjs';
 import { bakeFamily, keepTones } from './_garrison.mjs';
 import { plateRig, collapse, FG, HERO, f, add, sub, len, unit, perp, dir, snapU, clamp, fanOf, on, bayer } from './_plate.mjs';
 
@@ -132,6 +133,7 @@ function plume(layer,root,lag,lift,depth=1) {
 }
 
 const rig = plateRig({
+  skin: champion({ size:'XL', metal:METAL.electrum, cloth:DYE.oxblood, map:[[S,PH.plate],[M,METAL.blued],[G,ENV.gold.slice(1)],[W,DYE.oxblood],[I,PH.bone]], keep:[F,E,O], trim:1 }),
   frame:[360,275,165,222], k:2, wide:2.28, armW:1.28, chest:1.2, pauldron:1.27,
   shN:-4, shF:4, neck:2, helm, sab, M, mail:S, trim:G, pauldronTrim:G,
   weapon:sword, wlen:reach,
@@ -323,7 +325,7 @@ function clips() {
 }
 
 const knight=rig.air(rig.kindOf(clips),{ tuck:.53,sq:.65 });
-const tones=new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat()]);
+const tones=new Set([0,INK,...Object.values(FG).flat(),...Object.values(HERO).flat(),...Object.values(PH).flat(),...Object.values(ENV).flat()]);
 export const twinregent={
   ...knight,
   draw(p,o) {

@@ -1,7 +1,8 @@
 // Vesperguard. A walking gate of the Iron Garrison. The far fist carries the
 // ribbed pavise, leaving the near arm free to couch the lance across its face.
 import { plateRig, collapse, FG, HERO, f, add, perp, dir, clamp, O, SM } from './_plate.mjs';
-import { INK } from '../palette.mjs';
+import { INK, PHOBOS as PH, ENV } from '../palette.mjs';
+import { champion, METAL } from './_champion.mjs';
 
 const S = FG.steel, M = FG.black, G = FG.brass, C = FG.teal, L = FG.linen;
 const helm = { at: [10, 19], shear: .16, pal: { k: INK, g: G[3], G: G[5], A: G[6] }, g: [
@@ -66,9 +67,9 @@ function lance(layer, hand, u, p) {
   // Bell guard and tapered fluted steel. Sockets flare into two hooked wings.
   for (const side of [-1,1]) {
     const y = side, lit = y < 0;
-    fill(G[lit ? 5 : 3], [6,y*9], [9,y*9], [18,y*3], [26,0], [7,0]);
+    fill(M[lit ? 4 : 2], [6,y*6], [9,y*6], [18,y*3], [26,0], [7,0]);
     fill(S[lit ? 5 : 3], [12,y*4], [23,y*3], [49,y], [16,0]);
-    line(G[lit ? 6 : 4], 7,y*8, 16,y*3);
+    line(G[lit ? 5 : 3], 7,y*6, 16,y*3);
     fill(G[lit ? 5 : 3], [55,y*7], [63,y*5], [71,0], [61,y]);
     fill(S[lit ? 5 : 3], [62,0], [69,y*5], [78,y*3], [94,0]);
     line(S[lit ? 6 : 4], 69,y*5, 93,0);
@@ -199,6 +200,7 @@ function pinions(layer, x, y) {
 }
 
 export const rig = plateRig({
+  skin: champion({ size:'L', metal:METAL.enamel, joint:METAL.iron, cloth:C, map:[[S,PH.plate],[M,METAL.blued],[G,ENV.gold.slice(1)],[L,PH.bone]], keep:[C,O], trim:1 }),
   k: 1.4, wide: 1.64, armW: 1.22, chest: 1.2, pauldron: 1.3, shN: -4, shF: 4, rim: 5,
   pauldronTrim: G, trim: G, helm, neck: 2, M, mail: S, wlen: 94, sab: SAB,
   stand: { hip:[0,41], lean:4, fn:[11,0,0], ff:[-11,0,0], anT:[-6,43], afT:[23,39], w:115 },
@@ -246,33 +248,10 @@ export const rig = plateRig({
   front(layer, ctx) {
     const { T, g, p } = ctx;
     if (p.raised) shield(layer, ctx);
-    const { fill, line } = brush(layer, T(g.shN), [1,0], [0,1]);
-    for (let i=0; i<3; i++) {
-      const y=i*3;
-      fill(M[3], [-15,y-6], [-6,y-3], [4,y], [-4,y+3], [-12,y]);
-      line(i ? G[4] : G[6], -15,y-6, -4,y+1);
-      line(G[3], -4,y+1, 4,y);
-    }
-    fill(G[5], [-4,-2], [0,-8], [4,-2], [0,5]);
-    line(O[1], 0,-6, 0,2);
-    line(O[4], 0,-5, 0,-2);
   },
   // Motion, drawn last and never outlined: hard bands in the smear ramp, no dither.
   glow(layer, ctx) {
     const { F, T, g, p } = ctx;
-    if (p.rush) {
-      // The pavise leaves its own outline behind it, twice, and a white edge where it lands.
-      // The pavise drags three hard wedges back off its crown, grip and foot, and lands with a white edge.
-      const far = p.rush === 1 ? 1 : .5;
-      behind(layer, F, t => {
-        const { fill } = shieldBrush(t, ctx);
-        for (const [y, len, h] of [[-25,30,3], [-12,22,2], [2,36,3], [15,24,2], [26,30,3]]) {
-          fill(SM[1], [-17-len*far,y], [-17,y-h], [-17,y+h]);
-          fill(SM[2], [-17-len*far*.55,y], [-17,y-h+1], [-17,y+h-1]);
-        }
-      });
-      if (p.rush === 1) { const { line } = shieldBrush(layer, ctx); line(SM[3], 15,-25, 14,22); line(SM[3], 11,-27, 15,-26); }
-    }
     if (p.lunge) {
       // The blade's shoulders drag two tapering bands back down the shaft; the edge itself goes white.
       const { fill, line } = brush(layer, T(g.armN.hand), g.wu), far = p.lunge === 1 ? 27 : 44;
@@ -348,7 +327,7 @@ function clips() {
 
 const knight = rig.air(rig.kindOf(clips), { tuck:.55 });
 // As on the Vowblade, use master ink for the rig's mixed edge shades.
-const tones = new Set([0, INK, ...Object.values(FG).flat(), ...Object.values(HERO).flat()]);
+const tones = new Set([0, INK, ...Object.values(FG).flat(), ...Object.values(HERO).flat(), ...Object.values(PH).flat(), ...Object.values(ENV).flat()]);
 export const vesperguard = {
   ...knight,
   draw(p, o) {

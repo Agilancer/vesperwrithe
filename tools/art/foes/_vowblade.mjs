@@ -1,6 +1,7 @@
 // Vowblade. A reliquary of swords with a burning oath in place of a face.
 import {plateRig, collapse, FG, f, add, perp, dir, clamp, local, litSide, ribbon, O, HERO} from './_plate.mjs';
-import {INK} from '../palette.mjs';
+import {INK, PHOBOS as PH, ENV} from '../palette.mjs';
+import {champion, METAL} from './_champion.mjs';
 import {angles} from './_garrison.mjs';
 const S=FG.steel, G=FG.burnish, C=FG.wine, P=FG.plume;
 const helm={at:[10,19],shear:.14,pal:{g:G[3],G:G[5],A:G[6],k:INK},g:[
@@ -53,6 +54,8 @@ function blade(L,h,u,o={}){
 }
 export const spinning=angles(12,(L,c,u)=>blade(L,add(c,u,-11),u),52);
 export const rig=plateRig({
+ skin:champion({size:'L',metal:METAL.silverD,cloth:PH.blood,map:[[S,METAL.silverD],[G,ENV.gold.slice(1)],[C,PH.blood],[P,PH.blood],[FG.black,METAL.blued]],keep:[O],trim:0,
+  emblem:{at:[-2,7],g:['..h..','.hih.','..h..','..h..','..i..','..h..']}}),
  k:1.36,wide:1.58,armW:1.15,chest:1.18,pauldron:1.26,shN:-4,shF:4,neck:2,
  pauldronTrim:G,trim:G,helm,M:S,mail:FG.black,wlen:LEN-1,
  stand:{hip:[0,40],lean:4,fn:[10,0,0],ff:[-10,0,0],anT:[10,42],afT:[16,48],w:128},
@@ -98,7 +101,6 @@ export const rig=plateRig({
   const c=t=>shift(a,-1+Math.round((-6+sw)*t/27),t);
   L.line(...c(8),...c(20),G[5]);
   L.line(...shift(c(10),-3,0),...shift(c(10),3,0),G[4]);
-  L.rect(c(6)[0]-1,c(6)[1]-1,2,2,G[6]);
  },
  crest(L,{head,p}){
   const a=[head.x+7,head.y+5],s=clamp(p.sway||0,-4,4)+(p.whip||0);
@@ -116,16 +118,6 @@ export const rig=plateRig({
   ribbon(L,pts,key==='air'?[4,5.5,3]:[3.5,5,2.6],v=>P[v<-.55?4:v>.3?2:3],{flat:true});
  },
  front(L,{T,g,p}){
-  const a=T(g.shN);
-  // Gilded wing on the shoulder, with a lozenge of trapped light.
-  for(let i=0;i<3;i++){
-   const b=shift(a,-6,-2+i*3),t=shift(b,-10+i*2,-8+i);
-   L.poly([t,shift(b,5,0),shift(b,3,4),shift(b,-4,2)],G[3]);
-   L.line(...t,...shift(b,4,0),G[5]);
-  }
-  L.poly([shift(a,0,-5),shift(a,4,0),shift(a,0,5),shift(a,-4,0)],G[2]);
-  L.line(...shift(a,-3,0),...shift(a,0,-4),G[6]);
-  L.line(...shift(a,0,-2),...shift(a,0,2),O[3]);
   if(p.shine){
    const t=T(add(g.armN.hand,g.wu,LEN-4));
    for(const [x,y] of [[5,0],[0,5]])L.line(...shift(t,-x,-y),...shift(t,x,y),O[3]);
@@ -178,7 +170,7 @@ function clips(){
 const knight=rig.air(rig.kindOf(clips),{tuck:.55});
 
 // Keep the plate rig's blended edge and empty-helm shadows in master ink.
-const tones = new Set([0, INK, ...Object.values(FG).flat(), ...Object.values(HERO).flat()]);
+const tones = new Set([0, INK, ...Object.values(FG).flat(), ...Object.values(HERO).flat(), ...Object.values(PH).flat(), ...Object.values(ENV).flat()]);
 export const vowblade = {
   ...knight,
   draw(p, o) {
