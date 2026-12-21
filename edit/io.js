@@ -102,7 +102,7 @@ export function checkRooms(rooms, ctx, EDIT_KEYS) {
       if (q.a != null && !(q.k === 'standard' ? [736, 832].includes(q.a) : q.a === PIECES[q.k][2] || (['window', 'rose'].includes(q.k) && [320, 480].includes(q.a)))) bad(`${what}: a must be ${q.k === 'standard' ? '736 or 832 (its two hangings)' : 'its own picture'}`); });
     (E.poles || []).forEach((q, i) => { if (!q || !isN(q.x) || !isN(q.y0) || !isN(q.y1) || q.y0 >= q.y1) bad(`pole ${i + 1}: x, y0 and y1 must be numbers, y0 above y1`); });
     (E.tiles || []).forEach((q, i) => { if (!Array.isArray(q) || q.length !== 4 || !q.every(isI)) return bad(`collision run ${i + 1}: must be [x, y, n, kind], whole numbers`);
-      const [x, y, n, t] = q; if (t < 0 || t > 4) bad(`collision run ${i + 1}: kind must be 0 (air) to 4 (stair falling)`); if (n < 1 || x < 0 || x + n > r.w || y < 0 || y >= r.h) bad(`collision run ${i + 1}: outside the room (${r.w} × ${r.h} tiles)`); });
+      const [x, y, n, t] = q; if (t < 0 || t > 5) bad(`collision run ${i + 1}: kind must be 0 (air) to 4 (stair falling), or 5 (a barrier)`); if (n < 1 || x < 0 || x + n > r.w || y < 0 || y >= r.h) bad(`collision run ${i + 1}: outside the room (${r.w} × ${r.h} tiles)`); });
     if (names(E, 'look')) { const L = E.look;
       for (const k of Object.keys(L)) if (!LOOK_KEYS.includes(k)) bad(`look: "${k}" is not part of a room's look (${LOOK_KEYS.join(', ')})`);
       if (L.fog != null && !/^#[0-9a-f]{6}$/i.test(L.fog)) bad('look: fog must be a colour like #0d0a14, or null');
@@ -115,7 +115,7 @@ export function checkRooms(rooms, ctx, EDIT_KEYS) {
       for (const k of ['backF', 'fillF']) if (L[k] != null && !(k === 'backF' && L[k] === 'none') && (typeof L[k] !== 'string' || (tf && !tf[L[k]]))) bad(`look: ${k} must be a picture of tiles_${r.theme}${k === 'backF' ? " or 'none'" : ''}`); }
     const chests = (E.ents || []).filter((e) => e && e.type === 'chest').map((e) => e.item), dupe = chests.find((c, i) => chests.indexOf(c) !== i);
     if (dupe) notes.push(`${id}: two chests of "${dupe}": they are one chest to the save (opening one opens both)`);
-    for (const d of r.doors || []) { if (!names(E, 'tiles')) break; let shut = 0; for (const [x, y, n, t] of E.tiles) if (t === 1 && y >= d.y / 16 && y < (d.y + d.h) / 16 && x < (d.x + d.w) / 16 && x + n > d.x / 16) shut++;
+    for (const d of r.doors || []) { if (!names(E, 'tiles')) break; let shut = 0; for (const [x, y, n, t] of E.tiles) if ((t === 1 || t === 5) && y >= d.y / 16 && y < (d.y + d.h) / 16 && x < (d.x + d.w) / 16 && x + n > d.x / 16) shut++;
       if (shut) notes.push(`${id}: the doorway to ${d.to} has masonry in it now: check he can still walk through it (node tools/check_castle.mjs)`); }
   }
   return { errs, notes };
