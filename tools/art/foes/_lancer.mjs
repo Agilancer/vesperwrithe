@@ -5,6 +5,8 @@
 // vamplate over the fist, a slim head and a wine pennon. He stands at the order with the lance upright and its butt by
 // his front foot, lowers it into the couch, paws the floor like a charger and runs. Timing, root motion, boxes and events
 // are the old clips' to the tick (src/foes/knights.js).
+import { armiger, TONES as AT } from './_armiger.mjs';
+import { scaleNow } from './_plate.mjs';
 import { plateRig, collapse, FG, GD, LE, O, VOID, f, add, dir, perp, lerp, clamp, ribbon, local, px, blend, litSide, unit } from './_plate.mjs';
 
 const S = FG.steel, NB = FG.nightblue, WN = FG.wine, ASH = FG.birch;
@@ -31,7 +33,8 @@ const STECH = { at: [6, 12], mt: [6, 0], shear: 0.12, g: [
 const TOT = 81, VAMP = 22, COUCH = 19.5, TIP = TOT - COUCH;
 // a shaft two pixels thick on whatever even step it is drawn at: the lit pixel toward the light (in front, or on top),
 // the under-edge behind it; tone(t, side) with t along the shaft from the fist
-function shaft(L, h, u, t0, t1, tone) {
+function shaft(L, h, u, t0, t1, tone0) {
+  const zk = scaleNow(), tone = (t, side) => tone0(t / zk, side); t0 *= zk; t1 *= zk;   // (a bigger man's shaft: its lengths grow, its tones are asked in the painter's own numbers)
   if (Math.abs(u[1]) >= Math.abs(u[0])) {
     const ya = h[1] + u[1] * t0, yb = h[1] + u[1] * t1;
     for (let y = Math.ceil(Math.min(ya, yb) - 0.5); y <= Math.floor(Math.max(ya, yb) - 0.5); y++) {
@@ -61,6 +64,12 @@ function pennon(L, A, B, D, p) {
 const FLICK = [[0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1], [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0]];
 function streamer(L, h, u, aH, p) {
   const q = add(h, u, aH), sx = Math.sign(u[0]) || 1, x0 = Math.round(q[0] - 0.5), y0 = Math.round(h[1] + u[1] * aH) + 1, off = FLICK[p.fl || 0];
+  // a wave that runs down the cloth from the head to its tail, twice a stride: still at the nail, a hand deep at the
+  // tail, the tail a forked pair of tongues (it used to flick between two fixed shapes)
+  if (p.fw !== undefined) { const n = Math.round(21 * scaleNow());
+    for (let r = 0; r < n; r++) { const t = r / (n - 1), o = Math.round(Math.sin(r * 0.5 - p.fw * Math.PI * 4) * (0.4 + t * 2.4) * Math.min(1, r / 4)), th = t > 0.78 ? 4 : 3;
+      for (let j = 0; j < th; j++) { if (t > 0.78 && (j === 1 || j === 2) && r > n - 4) continue; px(L, x0 - sx * r, y0 + o + j, j === 0 ? WN[r < 2 ? 2 : 3] : j === th - 1 ? WN[1] : WN[2]); } }
+    return; }
   off.forEach((o, r) => { for (let j = 0; j < 3; j++) { if (r > 12 && j === 1) continue; px(L, x0 - sx * r, y0 + o + j, j === 0 ? WN[r < 2 ? 2 : 3] : j === 2 ? WN[1] : WN[2]); } });
 }
 // fallen: the pennon crumpled flat on the shaft by the head
@@ -106,6 +115,26 @@ function lance(L, h0, u, p) {
   if (p.lying) crumpled(L, h, u, a1 - 10);
 }
 
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'lancer', drop: ['back', 'skirt'], Z: 1.24, M: AT.FG.steel, trim: AT.ENV.gold, cloth: AT.FG.nightblue, pauld: { s: 0.95 }, coat: { k: 'tabard', ramp: AT.FG.nightblue, device: 'pale' },
+  plume: { ramp: AT.PH.royal, n: 8, seg: 2.2, w: [3, 4.2, 3.8, 2.2], rake: 0.9 }, tabard: { ramp: AT.FG.nightblue, len: 16, w: 8, hem: AT.ENV.gold }, tail: { ramp: AT.FG.nightblue, len: 22, w: 12, hem: AT.ENV.gold },
+  helmGrid: { at: [7, 13], mt: [4, 0], g: [
+    '....2334455544.....',
+    '...233445566654....',
+    '..23344556666554...',
+    '.2233445566665544..',
+    '.223344555kkceEekk.',
+    '.2233445555kkkkk566',
+    '.12233444555566666.',
+    '.1223344455556665..',
+    '.122334445555665...',
+    '.11223344455554....',
+    '.1122334445554.....',
+    '..11223g4g4g43.....',
+    '..112233444443.....',
+    '...1122333333......'] } };
 const R = plateRig({
   shN: -1.2, shF: 1, pauldron: 0.95, farPauldron: 0.9, chest: 1.2, neck: 0.4,
   M: S, helm: STECH,
@@ -113,6 +142,9 @@ const R = plateRig({
   wlen: TIP,
   springs: { tb: ['hip', 0.08, 0.2, 1.5, 0.7] },
   weapon: lance,
+  // the pennon has weight (tools/art/foes/_drape.mjs): it hangs and swings from its hoist as the lance really moves
+  swing: [{ len: 12, drag: 0.9, anchor: (g, p, Rg) => { const d = (TOT - (p.gr ?? COUCH) - 13.5) * Rg.Z; return [g.armN.hand[0] + g.wu[0] * d, g.armN.hand[1] + g.wu[1] * d]; },
+    out: (d) => ({ pd: Math.round((Math.atan2(d[0], d[1]) * 180) / Math.PI / 4) * 4 }) }],
   // the jupon over the breastplate: deep night-blue, gilt round the near armhole; the belt over it, a steel buckle
   torso: ({ u, v, df, db, bl, p }) => {
     if (u < bl - 0.8) return 0;
@@ -159,6 +191,7 @@ const R = plateRig({
     F.part((L1) => R.stampHand(L1, hd, unit(T(g.armN.el), hd), p.hn || 'fist', true));
     F.part((L2) => vamplate(L2, h, g.wu, VAMP - (p.gr ?? COUCH)), { sep: VOID, sepAll: true });
   },
+  ...armiger(ARMS),
 });
 const { P, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
@@ -192,12 +225,14 @@ function anims() {
   // run: a heavy armoured sprint keyed to the speed he reaches (3.6 px a tick, 7.2 a frame): each foot planted four
   // frames, two in the air between; he leans from the ankles over his feet, the lance couched level along the old
   // boxes, the pennon streaming back flat and flicking
-  const SP = 7.2, X0 = 11, SW = [[-13.5, 5, 34], [-12, 11, 56], [-7, 15, 46], [0, 16.5, 22], [7, 14, 4], [12, 9.5, -8], [14, 5, -14], [13, 2, -8]];
+  // (the game drives him at 3.6 px a tick whatever his size: the stride is keyed in the px he really covers, so a
+  // grown man's planted foot stays where it was set down instead of sliding back under him)
+  const ZR = R.Z || 1, SP = 7.2 / ZR, X0 = 11 / ZR, SW = [[-13.5, 5, 34], [-12, 11, 56], [-7, 15, 46], [0, 16.5, 22], [7, 14, 4], [12, 9.5, -8], [14, 5, -14], [13, 2, -8]].map(([x, y, a]) => [x / ZR, y, a]);
   const foot = (j) => (j < 4 ? (j === 3 ? [X0 - SP * j, 2, 16] : [X0 - SP * j, 0, 0]) : SW[j - 4]);
   const hipH = [29, 27.5, 26.5, 26.5, 27.5, 29.5, 29, 27.5, 26.5, 26.5, 27.5, 29.5];
   const run = { loop: true, frames: RUNBOX.map((b, i) => {
     const y = -(b[1] + 6.5), arm = Math.sin(((i - 7) / 12) * Math.PI * 2);
-    return f(2, P({ hip: [1, hipH[i]], lean: 10, curl: 2, tw: 0.4, anT: [13, y], w: 90, gr: COUCH, af: [-10 + arm * 46, 60 + arm * 14], fn: foot((i + 11) % 12), ff: foot((i + 5) % 12), ht: 0, stream: 1, fl: Math.floor(i / 2) % 2 }), { adv: 3, hit: b });
+    return f(2, P({ hip: [1, hipH[i]], lean: 10, curl: 2, tw: 0.4, anT: [13, y], w: 90, gr: COUCH, af: [-10 + arm * 46, 60 + arm * 14], fn: foot((i + 11) % 12), ff: foot((i + 5) % 12), ht: 0, stream: 1, fw: i / 12 }), { adv: 3, hit: b });
   }) };
   // skid: both heels dug in, the lance tipping up and the pennon thrown forward as he slides; he rights himself and
   // grounds it

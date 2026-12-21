@@ -5,6 +5,7 @@
 // beak behind, langets down the haft, a rondel over the fist. He leans on it head down at your feet, heaves it high
 // behind him and brings it down on the flags so the floor carries the blow to you. Timing, boxes and events are the old
 // clips' to the tick (src/foes/knights.js reads them).
+import { armiger, TONES as AT } from './_armiger.mjs';
 import { plateRig, collapse, FG, LE, WD, SM, f, add, sub, len, lerp, unit, neg, dot2, perp, clamp, bayer, ribbon, local, bar, blend, L2 } from './_plate.mjs';
 
 const BK = FG.black, MS = FG.moss, HN = FG.porcelain, K = 1.1;
@@ -57,7 +58,8 @@ function hammer(L, h, u, p) {
   bar(L, add(h, u, 2.2), u, 0, 1, 2.4, (t, s) => BK[t > 0.5 ? 2 : s > 1.2 ? 6 : s > -0.8 ? 4 : 2]);
   // the head, in its own space: a along the haft, b across it (+ the face, - the beak)
   const lu = u[0] * L2[0] + u[1] * L2[1], ln = n[0] * L2[0] + n[1] * L2[1], q0 = add(h, u, HL);
-  local(L, q0, u, n, 15, (a, b) => {
+  local(L, q0, u, n, 23, (a, b) => {
+    a /= 1.5; b /= 1.5;   // (the maul's head half as big again: a siege-breaker's, on the same haft)
     const blk = Math.abs(a) <= 4.6 && b >= -3 && b <= 6.8;                                     // the squared block, its face flat
     const bw = lerp(2.4, 0.6, (-3 - b) / 4.6), bk = b < -3 && b > -7.6 && Math.abs(a) < bw;   // the beak, straight and short
     if (!blk && !bk) return 0;
@@ -75,6 +77,28 @@ function hammer(L, h, u, p) {
   });
 }
 
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'hammerknight', drop: ['back', 'skirt', 'front'], Z: 1.45, M: AT.FG.black, legLift: 1, trim: AT.FG.brass, cloth: AT.FG.moss, hf: 3, chest: 1.12, pauld: { k: 'haute', s: 1.12 },
+  tabard: { ramp: AT.FG.moss, len: 16, w: 8, hem: AT.FG.brass }, tail: { ramp: AT.FG.moss, len: 24, w: 14, hem: AT.FG.brass },
+  helmGrid: { at: [8, 15], mt: [6, 5], g: [
+    '.6............56..',
+    '.56..........456..',
+    '.456........3456..',
+    '..345......3455...',
+    '..2345....34554...',
+    '...23444455554....',
+    '...2334556666543..',
+    '..233445566666543.',
+    '..2334gggggghhi54.',
+    '..223kkkkkkceEek5.',
+    '..223344555666655.',
+    '..1223344k5k5k65..',
+    '..12233445555554..',
+    '..1122334k5k5k4...',
+    '...11223344443....',
+    '....112233333.....'] } };
 const R = plateRig({
   M: BK, k: K, wide: 1.3, chest: 1.06, armW: 1.04, rim: 5, helm: HELM, sab: SAB, pauldron: 0, neck: 0.4,
   shN: -0.2, shF: 2.2,
@@ -100,6 +124,7 @@ const R = plateRig({
   // the head's path under the hammer, the helm and the near arm; the great pauldron over the near arm
   crest: (L, { T, p }) => { if (p.path) drawPath(L, T, p.path); },
   front: (L, { T, g }) => pauldron(L, T, g),
+  ...armiger(ARMS),
 });
 // ---- the great pauldron (the rig's is off): one deep cop over the near shoulder, carried half by the arm and half by the
 // chest, in two planes (lit upper front, shadowed lower back), a lit rim along its front and a dark lip turned under

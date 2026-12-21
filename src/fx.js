@@ -117,7 +117,7 @@ export function prepareDeath(kind) {
 export function dismember(e, dir, fluid) {
   const atlas = ART.atlases.carnage.pages[e.kind];
   if (!atlas || e.boss || e.finish || e.hang || e.state === 'down' || !need(atlas)) return false;
-  const knight = e.fam === 'knights' || e.fam === 'sworn' || e.kind.includes('knight');
+  const knight = e.fam === 'knights' || e.fam === 'ironguard' || e.fam === 'sworn' || e.kind.includes('knight');
   if (Math.random() >= (knight ? .38 : .18)) return false;
   const y = floorAt(e.x,e.y-3,e.y+3);
   if (y === null || Math.abs(y-e.y)>3) return false;

@@ -9,7 +9,7 @@ import gaol from './gaol.js';
 import glutton from './glutton.js';
 import { wakeFamilies } from './wake.js';
 import { portentFamilies } from './portents.js';
-import knights, { sworn, regents, pestilence, oathbound } from './knights.js';
+import knights, { ironguard, sworn, regents, pestilence, oathbound } from './knights.js';
 import servants from './servants.js';
 import constructs from './constructs.js';
 import mimics from './mimics.js';
@@ -41,7 +41,7 @@ import soldiery from './soldiery.js';
 import lords from './lords.js';
 
 export const FAMILIES = {}, KINDS = {};
-for (const f of [bones, spectres, heads, gaol, glutton, knights, sworn, regents, pestilence, oathbound, servants, constructs, mimics, casters, bats, beasts, razorbacks, hellbrood, silk, carapace, moonfang, insects, plants, slimes, deep, drakes, demons, frost, sky,
+for (const f of [bones, spectres, heads, gaol, glutton, knights, ironguard, sworn, regents, pestilence, oathbound, servants, constructs, mimics, casters, bats, beasts, razorbacks, hellbrood, silk, carapace, moonfang, insects, plants, slimes, deep, drakes, demons, frost, sky,
   lycans, ghouls, rogues, merfolk, wisps, cutpurses, magi, citydead, soldiery, lords, ...wakeFamilies, ...portentFamilies, ...sentries,...companies]) {
   FAMILIES[f.id] = f;
   for (const [k, v] of Object.entries(f.kinds || {})) { if (KINDS[k]) throw new Error('foe kind ' + k + ' is in two families'); KINDS[k] = { ...v, family: f.id }; }
