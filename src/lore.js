@@ -77,6 +77,7 @@ export const plaquesIn = (room) => PLAQUES.filter((q) => q.room === room);
 // ---- the lords: a line as each wakes, and one as it turns (its first change of phase). Velscour has his own three:
 // on his dais, as he is Unbound, and as he falls on his own blade (src/bosses/spire.js). The Capstan Bull says nothing.
 export const BOSS_LINES = {
+  caldris: { wake: 'I SWORE THIS BRIDGE WOULD NEVER FALL.', phase: 'MY SECOND VOW WAS TO DIE HERE.', fall: 'THE BRIDGE STANDS.' },
   road: { wake: 'ANOTHER ONE FOR THE CHURCHYARD. THEY ALL COME BACK UP, IN THE END.' },
   hall: { wake: 'THE GREAT DOOR IS SHUT BEHIND YOU. HE DOES NOT RECEIVE.' },
   chainmarket: { wake: 'EVERY LINK IN THIS CITY IS OWED TO THE CASTLE. YOU ARE IN ARREARS.', phase: 'THEN I WILL COLLECT IN PERSON.' },
@@ -314,6 +315,7 @@ export const LETTERS = {
   ph_gilded: { name: 'The Gilded Key', text: "DUKE ORMOLU'S KEY TO HIS REDOUBT. HE DINED AT THE CASTLE ON IT FOR YEARS, AND NEVER ASKED WHAT WAS SERVED." },
 };
 export const LORDS = {
+  caldris: 'THE LAST KNIGHT OF THE RED VIGIL. HE KEPT BOTH HIS VOWS ON THE BANK OF THE MOAT.',
   road: 'HE DUG THE GRAVES ON THE VESPER ROAD AND SAW THAT NONE OF THEM STAYED FILLED.',
   hall: 'THE KEEPER OF THE GREAT DOOR, WHO LET IN THE GUESTS FOR THE MIDNIGHT DINNERS.',
   cloister: 'THE WARDEN OF THE MARBLE CLOISTER, WHO KEPT IT STILL WHILE THE WORLD OUTSIDE WENT ON DYING.',
