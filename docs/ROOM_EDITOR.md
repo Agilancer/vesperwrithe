@@ -39,7 +39,8 @@ The tabs on the left set new things down (click one, then click in the room; hol
   ramparts, the spire) borrows from the others.
 - **Scenery**: what the room's own art offers: the area's props (`deco_<area>`: sconces, banners, crates…), the
   tileset's furnishings and its column (a grown room), the set pieces of the atlases the room uses, the Gallowswood's
-  ground dressing, and a scaffold pole (a designed room). A column or a pole stands from the floor under the pointer
+  ground dressing, a scaffold pole (a designed room), and the pieces of the district's **landmark plate**: its two
+  standards (the great hanging banners), its window, its rose window, its crown niche and its pillar. A column or a pole stands from the floor under the pointer
   to the vault over it.
 - **Foes**: every kind in the game (untick "only this area's" or search). A foe placed here is a fixed place
   (`r.spawns`, see `makeSlots` in `src/enemies.js`), held still off screen like every other.
@@ -77,6 +78,14 @@ What the room already holds is selected the same way as what you set down:
   **Make them fixed places** button does it at once. A zone itself can be picked in the Room list and edited in the
   inspector (`kinds`, `max`, `every`, `from`).
 - **Ground dressing** (the woods' tufts and roots, `r.over`) and **scaffold poles** (`r.poles`).
+- **The landmark plate's pieces** (`r.plate`): the standards, windows, roses, crown niche and pillars that
+  `src/landmarks.js` hangs on the back wall from `assets/landmarks/<district>.png`, each where its bay puts it clear of
+  the stairs (`src/plates.js placed`; a grand stair's own, `grandPieces`). The first change to one (a move, a delete, a
+  new one) makes all of them the room's own list, as they hang; the rest stay where they were, and a room so set is
+  painted exactly as before until something is moved. A piece is moved by whole px (x, y its top left); a standard has two
+  hangings (`a`: 736 or 832). A room shows the plate's two wall bays once each: a third window or rose is painted as a
+  pier (a grand stair excepted). The editor warns where a stair crosses a piece. The plate as a whole is turned off in
+  Background · Look.
 
 "Click takes" filters what a click in the room picks up: pieces, scenery, foes, things. A click lands on a picture where
 it is drawn, not on its clear pixels, so a small thing before a large one is easy to take; failing that, the smallest
@@ -191,9 +200,10 @@ removes it. Edits to other rooms already in the file are kept, so several people
 | `.github/workflows/pages.yml` | Copies `edit/` into the published site along with `index.html`, `src`, `assets`. |
 
 The edit of a room is `{ base, props, feats, deco, over, poles, spawns, zones, ents, walls, bands, par, bars, rings,
-bridges, cracks, liquids, plats, tiles, look }`, each optional (see the head of `src/roomedits.js`). `bridges` and
+bridges, cracks, liquids, plats, plate, tiles, look }`, each optional (see the head of `src/roomedits.js`). `bridges` and
 `cracks` are lists of one (`r.bridge`, `r.crack`), `plats` is `[{ x, y, k }]` for `r.pl` (a run's first tile and its
-kind: a library ref, `#plain` or `#q<i>`). `sync(r)` (`src/roomedits.js`) turns those lists back into the room's
+kind: a library ref, `#plain` or `#q<i>`). `plate` is set like `deco`: once named it is the whole list (`r.plateSet`),
+read by `cellPieces` and `placed` in `src/plates.js` instead of the bays. `sync(r)` (`src/roomedits.js`) turns those lists back into the room's
 fields and its marks (`r.bm`) after an edit, and gives a barrier the code's function `needs` back (a city gate's).  `tiles` is runs `[x, y, n, t]` over the code's grid; `look` is
 `{ fog, wallDim, skin, backF, fillF, moon, plate, stairMat }`, where `null` takes a thing away and a skin's fields are laid over the
 code's one by one.
