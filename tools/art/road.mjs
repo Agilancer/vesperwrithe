@@ -59,7 +59,7 @@ function ruinWall(img, x, yTop, yb, w, k, win) {
   coursed(img, x, yTop, w, yb - yTop, S, { bh: 8, bw: 18, base: 3, seed: 20 + k, gy: yb, arris: 1, mask: (xx, yy) => inside(xx, yy) && !core(xx, yy) && !open(xx, yy), shade: (xx, yy) => (yy > yb - 24 ? -1 : 0) });
   if (win) { const [wx, wy, ww, wh] = win;
     archRing(img, wx, wy, ww, wh, 1.0, S, { t: 5, base: 4, len: 8, key: 3, quoin: 3, jh: 8, mask: inside });
-    for (let i = -ww / 2 - 7; i < ww / 2 + 7; i++) for (let j = 0; j < 3; j++) if (inside(wx + i, wy - 1)) img.px(wx + i, wy + j, idx(S, j === 0 ? 6 : j === 1 ? 4 : 2));
+    for (let i = -ww / 2 - 7; i < ww / 2 + 7; i++) for (let j = 0; j < 3; j++) if (inside(wx + i, wy - 1)) img.px(wx + i, wy + j, idx(S, j === 0 ? 4 : j === 1 ? 3 : 2));   // a sill, held under the ledges' lit edge: only what he can stand on is bright
     // plate tracery: twin lights under a pierced circle. The east light and half the head have fallen; the west half hangs on.
     const hs = wh * 0.64, qr = ww * 0.17, qy = wy - wh + ww * 0.56, JAG = [0, 1, 3, 2, 0, -1, 1];
     for (let yy = wy - wh; yy < wy; yy++) for (let xx = Math.floor(wx - ww / 2); xx < wx + ww / 2; xx++) { if (archD(xx, yy, wx, wy, ww, wh, 1.0) > 0) continue;
