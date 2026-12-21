@@ -57,18 +57,20 @@ const ROOM = {
     K.foe('duskbat', 30, 12).foe('rat', 32, 34);
   },
   // The Great Tun Shaft: four cellar floors round the hoist well, a flight down from each west floor to a landing and a
-  // flight back. The east floors are reached by the drop from the landing above, or the leap across the well.
+  // flight back. The east floors are reached by the drop from the landing above, or the leap across the well. The lowest
+  // storey is one long open stair down over the cask bay to the font's door; what is kept in the bay is under its head.
   undercroft_m(r, K) {
-    U(K, 'end_grain'); K.air(1, 2, 38, 97);
-    for (const f of [23, 48]) { const o = f === 48 ? 3 : 0; K.solid(1, f, 17, f + 1); dnS(K, 18, f, 13); K.solid(26 - o, f + 13, 38, f + 14); upS(K, 14 - o, f + 24, 12); K.solid(23, f, 38, f); }   // o: over the cask ramp the flight up starts where the ramp does (a fork: up, or on down)
-    K.solid(1, 73, 10, 97).down(11, 73, 25, 97).solid(21, 73, 38, 73);   // the lowest storey: one long cask ramp, built solid, down to the font's door (its foot three tiles short of it: the door opens onto the floor)
-    K.wall('vault_herring', 0, 0, 39, 99).band('pier_hall', 1, 38, 23, { dim: 0.5 }).band('cask_cradles', 1, 38, 48).band('vat_row', 1, 38, 73, { dim: 0.45 }).band('carved_tuns', 13, 38, 98, { dim: 0.45 });
-    K.prop('bgobj/jib_hoist', 28, 73, { dim: 0.3 }).prop('stave_barrel', 4, 23).prop('hogshead_ash', 8, 48).prop('grain_sacks', 34, 48).prop('bottle_bin', 5, 73).prop('sack_truck', 33, 73).prop('demijohn', 31, 36)
-      .prop('barrow', 30, 61).prop('cellar_torch', 3, 19).prop('cellar_torch', 36, 44).prop('cellar_torch', 3, 69).prop('cellar_torch', 36, 86).prop('extras/wine_run', 12, 60);
+    U(K, 'skid_rails'); K.air(1, 2, 38, 97);
+    for (const f of [23, 48]) { const o = f === 48 ? 9 : 0; K.solid(1, f, 17, f + 1); dnS(K, 18, f, 13); K.solid(26 - o, f + 13, 38, f + 14); upS(K, 14 - o, f + 24, 12); K.solid(23, f, 38, f); }   // o: the third floor's flight back stands well in on its landing, so the way on down runs under it
+    K.solid(1, 73, 10, 74); dnS(K, 11, 73, 25); K.solid(16, 73, 38, 73);   // the lowest storey: one long open stair down to the font's door (its foot three tiles short of it: the door opens onto the floor)
+    K.wall('vault_herring', 0, 0, 39, 99).band('pier_hall', 1, 38, 23, { dim: 0.5 }).band('cask_cradles', 1, 38, 48).band('vat_row', 1, 38, 73, { dim: 0.45 }).band('brick_arcade', 1, 38, 98, { dim: 0.5 });
+    K.prop('bgobj/jib_hoist', 28, 73, { dim: 0.3 }).prop('bgobj/cask_scaffold', 11.5, 98, { dim: 0.3 }).prop('stave_barrel', 4, 23).prop('hogshead_ash', 8, 48).prop('grain_sacks', 34, 48).prop('bottle_bin', 5, 73).prop('sack_truck', 33, 73).prop('demijohn', 31, 36)
+      .prop('barrow', 30, 61).prop('cellar_torch', 3, 19).prop('cellar_torch', 36, 44).prop('cellar_torch', 3, 69).prop('cellar_torch', 2, 94).prop('extras/wine_run', 12, 60).prop('cask_chocks', 10, 98).prop('extras/straw_scatter', 16, 98);
     K.hang('tackle_block', 21, 2);
-    K.candles(23, 12); K.candles(48, 30); K.candles(73, 8);
-    K.ent('chest', 32, 23, { item: 'gold', id: r.id });
-    K.foe('rat', 37, 36).foe('duskbat', 26, 50).foe('rat', 9, 73).foe('slime', 4, 73);
+    K.candles(23, 12); K.candles(48, 30); K.candles(73, 8); K.candles(98, 6, 28);
+    r.plateHand = { '0,3': [] };   // the bay's back wall is the scaffold's: no plate behind it
+    K.ent('chest', 32, 23, { item: 'gold', id: r.id }).ent('chest', 3, 98, { item: 'gold', id: r.id + ':bay' });
+    K.foe('rat', 37, 36).foe('duskbat', 26, 50).foe('rat', 9, 73).foe('slime', 8, 98);   // the slime keeps the bay
   },
   // The Rat Run: a long low cellar of bottle bins, the way to the wayring. The first time through the rats come out of
   // every bin, and their king after them.
@@ -90,7 +92,7 @@ const ROOM = {
     U(K, 'end_grain', 'joist_hooks'); K.air(1, 2, 78, 22); vice(K, 17, 23); trap(r, 57);
     K.up(30, 22, 3, 22).solid(33, 20, 50, 22).down(51, 20, 3, 22);
     K.wall('vault_herring', 0, 0, 79, 24).band('vat_row', 1, 78, 23, { dim: 0.5 });
-    K.prop('bgobj/beam_press', 42, 20, { dim: 0.08 }).prop('large/cheese_press', 70, 23).prop('grape_hod', 28, 23).prop('scald_tub', 8, 23).prop('funnel_rack', 66, 18).prop('ladle_rack', 10, 18).prop('extras/wine_splash', 54.5, 23).prop('bucket_mop', 76, 23)
+    K.prop('bgobj/beam_press', 42, 20, { dim: 0.08 }).prop('large/cheese_press', 70, 23).prop('grape_hod', 28, 23).prop('scald_tub', 8, 23).prop('funnel_rack', 66, 18).prop('ladle_rack', 23, 18).prop('extras/wine_splash', 54.5, 23).prop('bucket_mop', 76, 23)
       .hang('hung_lantern', 30, 2).hang('hung_lantern', 54, 2);
     K.candles(23, 12, 26, 64);
     K.foe('slime', 44, 20).foe('slime', 68, 23);
@@ -102,7 +104,7 @@ const ROOM = {
     dnS(K, 31, 23, 13); K.solid(42, 36, 62, 37); upS(K, 30, 47, 12); vice(K, 57, 36);
     K.par('vista_vaults', 0.5, 150, { dim: 0.5 }).par('pier_hall', 0.7, 0, { dim: 0.5 });
     K.wall('vault_herring', 0, 0, 79, 9).wall('vault_herring', 0, 25, 30, 49).wall('vault_herring', 66, 0, 79, 49).band('carved_tuns', 1, 30, 48, { dim: 0.42 }).band('cask_cradles', 1, 30, 23, { dim: 0.45 }).band('larder_shelves', 66, 78, 30, { dim: 0.5 }).band('bottle_bins', 66, 78, 48, { dim: 0.5 });
-    K.prop('large/great_tun', 10, 48).prop('large/great_tun', 22, 48, { flip: true }).prop('bgobj/tun_cradle', 70, 48, { dim: 0.1 }).prop('large/vat_stair', 50, 48, { dim: 0.2 }).prop('stave_barrel', 26, 23).prop('hoop_post', 6, 23)
+    K.prop('large/great_tun', 10, 48).prop('large/bottling_table', 23, 48).prop('bgobj/tun_cradle', 70, 48, { dim: 0.1 }).prop('large/vat_stair', 50, 48, { dim: 0.2 }).prop('stave_barrel', 26, 23).prop('hoop_post', 6, 23)
       .prop('tasting_table', 16, 23).prop('extras/post_oak', 36, 48, { dim: 0.2 }).prop('extras/pier_brick', 64, 48).prop('cellar_torch', 4, 19).prop('cellar_torch', 74, 44).prop('cellar_torch', 34, 44).prop('extras/wine_pool', 14, 48)
       .hang('candle_beam', 50, 2).hang('candle_beam', 20, 2);
     K.candles(48, 6, 40, 68); K.candles(23, 10, 28); K.candles(36, 46);
@@ -114,7 +116,7 @@ const ROOM = {
     U(K, 'wine_flags', 'cobweb_timber'); K.air(1, 2, 78, 22).solid(1, 19, 10, 22).solid(40, 2, 52, 9); trap(r, 17);
     K.wall('vault_herring', 0, 0, 79, 24).band('bottle_bins', 1, 38, 23).band('brick_arcade', 39, 53, 23, { dim: 0.5 }).band('demijohn_row', 54, 78, 23, { dim: 0.3 });
     K.prop('bottle_bin', 24, 23).prop('bottle_crate', 30, 23).prop('demijohn', 56, 23).prop('bottle_shelf', 62, 18).prop('tally_slate', 34, 18).prop('extras/web_sheet', 46, 14).prop('extras/web_ur', 76, 6).prop('extras/glass_glints', 44, 23)
-      .prop('bottles_lying', 66, 23).prop('lantern_crate', 70, 23).prop('extras/web_floor', 12, 23).hang('hung_lantern', 28, 2);
+      .prop('bottles_lying', 66, 23).prop('lantern_crate', 60, 23).prop('extras/web_floor', 12, 23).hang('hung_lantern', 28, 2);
     K.candles(23, 36, 60); K.candles(19, 3);
     K.ent('chest', 7, 19, { item: 'arms', id: r.id }).ent('chest', 36, 15, { item: 'gold', id: r.id + ':bins' });
     K.plat(13, 38, 15, 'prop_shelf');   // the bin-top gallery: off the west bank, across the racks under the spiders' vault
@@ -134,17 +136,19 @@ const ROOM = {
     K.foe('vaultweaver', 5.5, 14, { opt: { leash: 88 } });   // a second weaver lairs in the dead bay west of the stair-well, and keeps to it
   },
   // The Long Cellar: four bays of vats and tuns with the cooper's loft over the third. It is reached only from below and
-  // left only by the vice at its west end. Quiet: the nests below it are fight enough.
+  // left only by the vice at its west end. Quiet: the nests below it are fight enough. A cooper's staging runs along the
+  // heads of the carved tuns, a hop off the loft: the chest is at its far end.
   undercroft_s(r, K) {
-    U(K, 'end_grain'); K.air(1, 2, 158, 22); vice(K, 17, 23); trap(r, 57);
+    U(K, 'skid_rails'); K.air(1, 2, 158, 22); vice(K, 17, 23); trap(r, 57);
     for (const x of [44, 84, 136]) K.solid(x, 2, x + 3, 9);
     K.solid(100, 14, 128, 15); upS(K, 91, 22, 9); dnS(K, 129, 14, 9);
+    K.plat(62, 95, 14, 'ladder_planks'); for (const x of [62, 73, 84, 95]) K.pole(x, 15, 23, ['#2b1814', '#653c22', '#8a5a30', '#45271a', '#2b1814']);
     K.wall('vault_herring', 0, 0, 159, 24).band('vat_row', 1, 43, 23, { dim: 0.45 }).band('carved_tuns', 48, 99, 23, { dim: 0.45 }).band('cooperage_loft', 100, 135, 23, { dim: 0.45 }).band('sack_stacks', 140, 158, 23, { dim: 0.45 });
     K.prop('large/cooper_bench', 114, 14).prop('stave_bundle', 104, 14).prop('hoop_post', 124, 14).prop('shaving_horse', 108, 23).prop('burst_cask', 122, 23).prop('oak_shavings', 112, 23).prop('extras/post_oak', 102, 23, { dim: 0.15 }).prop('extras/post_oak', 126, 23, { dim: 0.15 })
       .prop('cask_stillage', 30, 23).prop('stave_barrel', 34, 23).prop('step_ladder', 70, 23).prop('tasting_table', 76, 23).prop('grain_sacks', 146, 23).prop('sack_tall', 150, 23).prop('cellar_torch', 10, 19).prop('cellar_torch', 66, 19).prop('cellar_torch', 142, 19);
     K.hang('hung_lantern', 30, 2).hang('hung_lantern', 70, 2).hang('hung_lantern', 150, 2);
     K.candles(23, 8, 38, 50, 74, 96, 140); K.candles(14, 106, 122);
-    K.ent('chest', 118, 14, { item: 'arms', id: r.id }).ent('chest', 150, 23, { item: 'gold', id: r.id });
+    K.ent('chest', 64, 14, { item: 'arms', id: r.id }).ent('chest', 150, 23, { item: 'gold', id: r.id });
     K.foe('rat', 36, 23).foe('rat', 72, 23).foe('rat', 80, 23).foe('duskbat', 94, 2).foe('duskbat', 114, 16).foe('shroom', 142, 23);
   },
   // The Buttery: the larder over the press room, a dead end worth the climb. Something keeps watch over its shelves.
@@ -152,7 +156,7 @@ const ROOM = {
     U(K, 'trap_planks', 'joist_hooks'); K.air(1, 2, 78, 22).solid(46, 21, 51, 22).solid(52, 19, 78, 22); trap(r, 17, 'trolley_deck');
     K.wall('vault_herring', 0, 0, 79, 24).band('larder_shelves', 1, 78, 23, { dim: 0.45 });
     K.prop('large/larder_wall', 66, 19).prop('large/butcher_block', 36, 23).prop('meat_safe', 74, 19).prop('butter_churn', 56, 19).prop('cheese_stack', 60, 19).prop('pickle_crock', 8, 23).prop('crock_pair', 12, 23).prop('bread_trough', 28, 23)
-      .prop('root_basket', 44, 23).prop('cheese_dome', 10, 18).prop('extras/straw_scatter', 32, 23);
+      .prop('root_basket', 44, 23).prop('cheese_dome', 20, 18).prop('extras/straw_scatter', 32, 23);
     K.hang('ham_pair', 8, 2).hang('sausage_loops', 26, 2).hang('garlic_braid', 44, 2).hang('cheese_nets', 58, 2).hang('dried_herbs', 70, 2);
     K.candles(23, 6, 30); K.candles(19, 54, 76);
     K.ent('chest', 70, 19, { item: 'arms', id: r.id });
@@ -170,14 +174,14 @@ const ROOM = {
   // The Coal Hole: a small store off the great cellar, grubs in the coal, the grate down to the ice well.
   undercroft_v(r, K) {
     U(K, 'rut_earth', 'underfloor'); K.air(1, 2, 38, 22).solid(1, 2, 12, 10).solid(1, 20, 6, 22); trap(r, 17, 'trolley_deck');
-    K.wall('vault_herring', 0, 0, 39, 24, 0.8);
-    K.prop('coal_brazier', 30, 23).prop('firing_basket', 8, 23).prop('barrow', 26, 23).prop('extras/soot_smear', 10, 16).prop('extras/soot_smear', 32, 16).prop('extras/scorch_floor', 30, 23).prop('bucket_mop', 4, 20).prop('air_grille', 24, 17);
+    K.wall('vault_herring', 0, 0, 39, 24, 0.8).band('sack_stacks', 13, 38, 23, { dim: 0.5 });
+    K.prop('extras/hatch_frame', 20, 13).prop('coal_brazier', 30, 23).prop('firing_basket', 8, 23).prop('barrow', 26, 23).prop('extras/soot_smear', 10, 16).prop('extras/soot_smear', 32, 16).prop('extras/scorch_floor', 30, 23).prop('bucket_mop', 4, 20).prop('air_grille', 24, 17);
     K.candles(23, 34);
     K.foe('grub', 14, 23).foe('grub', 25, 23);
   },
   // The Dumbwaiter: the through way runs along its floor; a flight and a half climb past the hoist to the west door.
   undercroft_w(r, K) {
-    U(K, 'end_grain', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 16, 49);
+    U(K, 'wine_flags', 'underfloor'); K.air(1, 21, 38, 72).solid(1, 48, 16, 49);
     upS(K, 15, 72, 12); K.solid(27, 61, 38, 62); dnS(K, 17, 48, 13);   // its foot three tiles along the landing from the head of the flight below, so the two never run through each other
     K.wall('vault_herring', 0, 0, 39, 74).band('pipework_wall', 1, 38, 73, { dim: 0.45 }).band('bin_doors', 1, 12, 48, { dim: 0.5 }).band('lantern_ribs', 13, 38, 34, { dim: 0.25 }).band('cobweb_beams', 1, 38, 33, { dim: 0.25 });
     K.prop('bgobj/dumbwaiter_shaft', 33, 61, { dim: 0.12 }).prop('sack_truck', 30, 73).prop('grain_sacks', 34, 73).prop('call_bell', 31, 68).prop('stave_barrel', 4, 48).prop('cellar_torch', 4, 68).prop('cellar_torch', 6, 43).prop('rope_coil', 29, 61);
@@ -256,7 +260,10 @@ const DRESS = {
   warp: (K) => U(K, 'lees_runnel', 'groin_rough').wall('saltpetre_lime', 0, 0, 39, 24, 0.82).band('cistern_arches', 1, 38, 23, { dim: 0.5 }),
   relic: (K) => U(K, 'end_grain').wall('vault_herring').band('carved_tuns', 1, 38, 23, { dim: 0.42 }).prop('extras/pillar_barrels', 8, 23).prop('extras/pillar_barrels', 31, 23),
   secret: (K) => U(K, 'rut_earth').wall('vault_herring', 0, 0, 39, 24, 0.8).band('bottle_bins', 1, 38, 23, { dim: 0.55 }).prop('extras/web_ul', 3, 6).prop('burst_cask', 30, 23),
-  vest: (K) => U(K).wall('vault_herring', 0, 0, K.W - 1, K.H - 1).band('bin_doors', 1, K.W - 2, 23, { dim: 0.45 }).prop('stave_barrel', 8, 23).prop('key_board', 20, 18).prop('cellar_torch', 30, 19).prop('cellar_torch', K.W - 30, 19),
+  vest: (K) => { const W = K.W, a = Math.round(W * 0.35), b = Math.round(W * 0.68);
+    U(K).wall('vault_herring', 0, 0, W - 1, K.H - 1).band('bin_doors', 1, a - 1, 23, { dim: 0.45 }).band('brick_arcade', a, b - 1, 23, { dim: 0.5 }).band('sack_stacks', b, W - 2, 23, { dim: 0.5 })
+      .prop('stave_barrel', 8, 23).prop('key_board', 20, 18).prop('cellar_torch', 30, 19).prop('bgobj/cellar_gate', a + 14, 23, { dim: 0.15 }).prop('wall_ring', a + 24, 18).prop('wall_ring', a + 29, 17).prop('straw_bale', a + 27, 23).prop('extras/straw_wisp', a + 31, 23)
+      .prop('pail_dipper', a + 5, 23).prop('keg_candle', b - 4, 23).prop('large/larder_cage', b + 12, 23).prop('salt_barrel', b + 20, 23).prop('grain_sacks', b + 24, 23).prop('cellar_torch', b + 6, 19).prop('cellar_torch', W - 12, 19); },
   boss: (K) => U(K, 'trap_planks', 'joist_hooks').wall('vault_herring', 0, 0, K.W - 1, K.H - 1, 0.8).band('smokehouse', 1, K.W - 2, K.H - 2, { dim: 0.45 }).platKind('stave_cradle')
     .prop('extras/pier_brick', 5, K.H - 2).prop('extras/pier_brick', K.W - 5, K.H - 2).prop('coal_brazier', 7.5, K.H - 2).prop('coal_brazier', K.W - 7.5, K.H - 2),
 };
