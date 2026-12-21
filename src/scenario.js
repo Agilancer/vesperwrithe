@@ -124,7 +124,10 @@ function place(S, o) {
   for (const dx of [0, 40, -40, 80, -80, 140, -140, 220, -220, 320, -320]) {
     const x = o.x + dx; if (x < 24 || x > G.rw - 24) continue; let y = o.y;
     if (!air) { const f = floorAt(x, o.y - 48, o.y + 48); if (f === null || wallAt(x, f, 8, h, 20)) continue; y = f; }
-    else { if (solid(x, y) || solid(x, y - 20) || solid(x, y + 8)) continue; }
+    else {   // a flier (or one that drops in from over the roofs) given a point on the floor: the open air over it
+      let ok = false; for (const up of [0, 56, 96, 140]) { y = o.y - up; if (y > 24 && !solid(x, y) && !solid(x, y - 20) && !solid(x, y + 8)) { ok = true; break; } }
+      if (!ok) continue;
+    }
     if (clear(S, x, y)) return { ...o, x, y };
   }
   return null;
@@ -180,7 +183,10 @@ function valve(S) {
   }
 }
 // a set of foes still to come out (a wave, the late): each as soon as there is a fair place for it
-function pour(S, lv, opt, every = 22) { const q = S.pour; if (!q || !q.length || S.t % every) return; const o = q.shift(), e = bring(S, { ...o, opt: { ...(o.opt || {}), ...(opt || {}) } }, lv); if (!e) q.push(o); }
+function pour(S, lv, opt, every = 22) { const q = S.pour; if (!q || !q.length || S.t % every) return; const o = q.shift(), e = bring(S, { ...o, opt: { ...(o.opt || {}), ...(opt || {}) } }, lv); if (!e) requeue(q, o); }
+// one that found no fair place goes to the back of the line; one that has found none for ~15 seconds is let go, so a
+// room is never held shut by a foe that cannot come out (the count would wait on it for ever)
+const requeue = (q, o) => { o.tries = (o.tries || 0) + 1; if (o.tries < 40) q.push(o); };
 
 // ---- what a scenario stands in the room: bells, a thing to keep, nests, ward stones, the place to reach
 // o: { k, x, y (its foot, or with top: the point it hangs from), ref (a library piece of the room's area), ... }
@@ -236,8 +242,8 @@ const KIND = {
   ambush: {
     tick(S, d, lv) {
       const left = alive(S), q = S.queue; valve(S);
-      if (q && q.length) { if (S.t % 22 === 0) { const o = q.shift(); if (!bring(S, o, lv)) q.push(o); } }
-      else if (!left && S.t > 50) { if (++S.wave >= d.waves.length) return finish(S); S.queue = d.waves[S.wave].slice(); S.t = 1; if (S.wave) sfx('rise'); }
+      if (q && q.length) { if (S.t % 22 === 0) { const o = q.shift(); if (!bring(S, o, lv)) requeue(q, o); } }
+      else if (!left && S.t > 50) { if (++S.wave >= d.waves.length) return finish(S); S.queue = d.waves[S.wave].map((o) => ({ ...o })); S.t = 1; if (S.wave) sfx('rise'); }
       G.note = { text: d.note || 'SLAY THEM ALL', tally: 'WAVE ' + Math.min(d.waves.length, Math.max(1, S.wave + 1)) + ' OF ' + d.waves.length, kill: alive(S) + (S.queue ? S.queue.length : 0) };
     },
     marks: (S) => foeMarks(S, false),
@@ -306,7 +312,7 @@ const KIND = {
       if (!left.length) { cull(S); return finish(S); }   // the last knell lays the rest
       if (S.t >= d.time) {   // the hour is struck first: what the bells kept out comes in all at once
         S.late = true; S.lateT = S.t; sfx('toll'); G.shake = Math.max(G.shake, 6); G.banner = { text: d.lateTitle || 'THE HOUR IS STRUCK', t: 0 };
-        S.pour = (d.late || []).slice(); return;
+        S.pour = (d.late || []).map((o) => ({ ...o })); return;
       }
       trickle(S, d, lv, d.points, { every: Math.round((d.every || 100) * (1 + (bells.length - left.length) * 0.4)) });
       if (d.time - S.t <= 600 && S.t % 60 === 0) sfx('tick');
@@ -320,7 +326,7 @@ const KIND = {
       const k = S.keep; if (!k) return finish(S);
       if (k.hp <= 0) { k.out = true; return lose(S, d.lost || 'IT IS LOST'); }
       valve(S); pour(S, lv, { goal: S.goal }, 26);   // never out of the door he came by, nor at his elbow: the nearest fair place, or a moment later
-      if (!S.pour || !S.pour.length) { if (!alive(S) && S.t > 60) { if (++S.wave >= d.waves.length) return finish(S); S.pour = d.waves[S.wave].slice(); S.t = 1; if (S.wave) sfx('rise'); } }
+      if (!S.pour || !S.pour.length) { if (!alive(S) && S.t > 60) { if (++S.wave >= d.waves.length) return finish(S); S.pour = d.waves[S.wave].map((o) => ({ ...o })); S.t = 1; if (S.wave) sfx('rise'); } }
       G.note = { text: d.note || 'KEEP IT WHOLE', tally: 'WAVE ' + Math.min(d.waves.length, Math.max(1, S.wave + 1)) + ' OF ' + d.waves.length, kill: alive(S) + (S.pour ? S.pour.length : 0), bar: [k.hp, k.max] };
     },
     marks: (S) => [...(S.keep && S.keep.hp > 0 ? [objMark(S.keep, true)] : []), ...foeMarks(S, false)],
@@ -375,7 +381,7 @@ const KIND = {
       if (Math.abs(p.x - g.x) < g.w / 2 && Math.abs(p.y - g.y) < 28) { cull(S); return finish(S); }
       if (S.t >= d.time) {
         S.late = true; S.lateT = S.t; sfx('toll'); G.shake = Math.max(G.shake, 6); G.banner = { text: d.lateTitle || 'THE BELL HAS GONE', t: 0 }; g.gone = true; g.door = null;
-        S.pour = (d.late || []).slice(); return;
+        S.pour = (d.late || []).map((o) => ({ ...o })); return;
       }
       // harried from ahead, between him and the place, but never in the last stretch
       const dir = Math.sign(g.x - p.x) || 1, pts = (d.points || []).filter(([x]) => Math.sign(x - p.x) === dir && Math.abs(x - p.x) > 150 && Math.abs(x - g.x) > 200);
