@@ -41,7 +41,7 @@ export function layTanners({ A, room, join }) {
   J(warp1, -19, 9, vest, -18, 9); J(hub, -16, 9, steps, -16, 10, { hx: 20 }); J(hub, -14, 9, lofts, -14, 10, { hx: 20 }); J(steps, -16, 10, lofts, -15, 10);
   J(lofts, -14, 10, gate, -14, 11, { hx: 6 }); J(warp2, -15, 11, gate, -14, 11);
   // the foot of the hill: the culvert west from the Steps' foot, the font at its end, the mill and the lime yard over it
-  J(culv, -18, 11, steps, -17, 11); J(save1, -22, 11, culv, -21, 11); J(lime, -21, 10, culv, -21, 11, { hx: 20 }); J(mill, -19, 10, culv, -19, 11, { hx: 20 }); J(lime, -21, 10, mill, -20, 10); J(mill, -19, 10, s3, -18, 10);
+  J(culv, -18, 11, steps, -17, 11); J(save1, -22, 11, culv, -21, 11); J(lime, -21, 10, culv, -21, 11, { hx: 20 }); J(mill, -19, 10, culv, -19, 11, { hx: 12 }); J(lime, -21, 10, mill, -20, 10); J(mill, -19, 10, s3, -18, 10);
   // under the culvert: the Woad Pits, the dyers' cellar, the Watch's guard room and the Provost's yard
   J(culv, -21, 11, pits, -21, 12, { hx: 30 }); J(s1, -23, 12, pits, -22, 12, { fa: 18, fb: 18 }); J(pits, -20, 12, cellar, -19, 12, { fa: 18, fb: 18 }); J(culv, -19, 11, cellar, -19, 12, { hx: 26 }); J(cellar, -18, 12, s2, -17, 12); J(cellar, -18, 12, watch, -18, 13, { hx: 20 });
   J(save2, -19, 13, watch, -18, 13); J(watch, -18, 13, arena, -17, 13); J(arena, -16, 13, relic, -15, 13);
@@ -79,20 +79,24 @@ const ROOM = {
   },
   // The Great Steps: the hillside, two storeys of it. From Skein Lane's hatch on the top terrace (the lofts' door
   // east), a flight down to the middle terrace, a second (open) down to the hill's foot and the culvert's
-  // door; under the middle terrace the tanners' store and what they left in it. A watchman keeps the top terrace, the first blood acolyte the middle one.
+  // door; under the middle terrace the tanners' store, run on under the hill on two piers to what they left at its end. A watchman keeps the top terrace, the first blood acolyte the middle one.
   tanners_4(r, K) {
     r.stairKeep = [[48, 12, 56, 24]];   // the stair up keeps off the watch post
+    r.calm = [[1, 40, 28, 48]];         // nothing waits where the second flight lands, nor inside the culvert's door: the store's fight is chosen
     yard(r, K, 'tn_step_flags', 'tn_terrace_rubble'); K.air(1, 0, 78, 47);
     K.solid(46, 23, 78, 47).solid(45, 24, 45, 47).solid(64, 0, 78, 3); ladder(K, 60, 23);   // the top terrace, Skein Lane's arch over the ladder's head
     K.up(34, 34, 12, 40).solid(19, 35, 33, 40);                     // the first flight, the middle terrace, the second flight (open: the undercroft runs under it)
-    K.air(7, 41, 44, 47).up(6, 47, 13);                                                         // the undercroft under the middle terrace: the tanners' store
+    K.air(7, 41, 70, 47).up(6, 47, 13).solid(60, 45, 70, 47).up(57, 47, 3, 47);                                                         // the undercroft under the middle terrace: the tanners' store
     night(K, 'par_sil_stairhill', 'par_sil_lanterns');
-    K.wall('tn_terrace_rubble', 0, 0, 5, 49).wall('tn_terrace_rubble', 74, 0, 79, 49).wall('tn_tanbark_stack', 7, 41, 44, 47, 0.55);
+    K.wall('tn_terrace_rubble', 0, 0, 5, 49).wall('tn_terrace_rubble', 74, 0, 79, 49).wall('tn_tanbark_stack', 7, 41, 70, 47, 0.72);
     K.prop('bgobj/tnb_watch_house', 64, 23, { dim: 0.35 }).prop('bgobj/tnb_stepped_terrace', 28, 35, { dim: 0.45 }).prop('large/lg_watch_post', 52, 23, { dim: 0.1 }).prop('sf_terrace_rail', 48, 23).prop('sf_curfew_board', 66, 23)
       .prop('sf_watch_lantern', 76, 23).prop('sf_watch_lantern', 21, 35).prop('sf_hide_horse', 30, 35).prop('sf_hide_bundles', 26, 48).prop('sf_stone_tub', 34, 48).prop('sf_leather_rolls', 20, 48).prop('sx_nosing_kerb', 5, 48).prop('sf_watch_lantern', 4.5, 48)
-      .prop('extras/ex_dye_run_madder', 56, 30).prop('extras/ex_dye_run_woad', 68, 32).prop('extras/ex_dye_run_madder', 26, 40).prop('extras/ex_lime_bloom', 40, 42);
-    K.ent('sign', 58, 23, { text: 'THE GREAT STEPS. THE DYE WORKS AND THE WATCH HOUSE ARE AT THE FOOT OF THE HILL.' }).ent('chest', 40, 48, { item: 'gold', id: r.id });
-    K.candles(48, 30);
+      .prop('extras/ex_terrace_pier', 46, 48).prop('extras/ex_terrace_pier', 55, 48).prop('extras/ex_terrace_pier', 64, 45).prop('sf_hide_bundles', 51, 48).prop('sf_liquor_crock', 61.5, 45).prop('sf_peg_bin', 40, 48).prop('extras/ex_lime_bloom', 40, 42).prop('extras/ex_liquor_tide', 69, 45);
+    // the hill's face: plain rubble shored by a buttress over each of the store's piers, the terrace's gutter and a waste spout down it
+    for (const x of [46, 55, 64, 73]) K.prop('extras/ex_buttress_col', x, 41, { layer: 'front', dim: 0.3 });
+    K.prop('extras/ex_lead_gutter', 60, 28, { layer: 'front' }).prop('sw_waste_spout', 50.5, 31, { layer: 'front' });
+    K.ent('sign', 58, 23, { text: 'THE GREAT STEPS. THE DYE WORKS AND THE WATCH HOUSE ARE AT THE FOOT OF THE HILL.' }).ent('chest', 68, 45, { item: 'gold', id: r.id });   // on the dock at the store's far end, under the hill
+    K.candles(48, 30).candles(45, 66);
     K.foe('rackwalker', 69, 23);
     K.foe('watchman', 50, 23).foe('bloodacolyte', 26, 35);
   },
@@ -101,7 +105,7 @@ const ROOM = {
   // reads by the drying lamps; put them out the first time through.
   tanners_5(r, K) {
     B(K, 'tn_salt_flags', 'tn_ceil_loft_hides', 'tn_loft_louvres'); K.air(1, 2, 78, 22); ladder(K, 60, 14); trap(r, 46);
-    K.plat(34, 44, 20, 'tnp_loft_gallery').pole(34.3, 20, 23, RAIL).pole(44.4, 20, 23, RAIL); hung(K, 47, 51, 17, 'tnp_hoist_cradle'); K.plat(54, 66, 14, 'tnp_louvre_balcony');   // Skein Lane's ladder lands on the high loft
+    K.plat(34, 44, 20, 'tnp_loft_gallery').pole(34.3, 20, 23, RAIL).pole(44.4, 20, 23, RAIL); hung(K, 47, 51, 17, 'tnp_hoist_cradle'); K.plat(54, 66, 14, 'tnp_louvre_balcony').pole(54.2, 2, 14, CHAIN);   // Skein Lane's ladder lands on the high loft, its free end slung from the roof
     back(K, 'tn_loft_louvres', 'par_loft_row', undefined, 80);
     K.prop('sf_hide_horse', 14, 23).prop('sf_hide_bundles', 26, 23).prop('sf_leather_rolls', 54, 23).prop('sf_peg_bin', 72, 23).prop('large/lg_hide_frame', 68, 23, { dim: 0.1 }).prop('sw_hides_pegs', 40, 14).prop('sw_tally_slate', 74, 17)
       .hang('sc_hide_pole', 16, 2).hang('sc_gin_wheel', 30, 2).hang('sc_hide_pole', 54, 2).hang('sc_watch_lantern', 70, 2).prop('extras/ex_salt_patch', 34, 23).prop('extras/ex_loft_post', 42, 23);
@@ -115,56 +119,59 @@ const ROOM = {
   // west end by the font, the bark mill's ladder and the cellar's flap in the middle. The first bone witch stands alone by the hide
   // frames at its east end; the plague dead get up out of the spent bark past the channel.
   tanners_6(r, K) {
-    yard(r, K, 'tn_tanbark_mulch', 'tn_waste_pipes'); K.air(1, 0, 158, 22); ladder(K, 20, 23); ladder(K, 100, 23); trap(r, 30); trap(r, 106);
-    K.solid(12, 0, 19, 3).solid(25, 0, 32, 3).solid(92, 0, 99, 3).solid(105, 0, 112, 3);   // the yards over the ladders' heads
-    K.solid(50, 17, 66, 22).up(44, 22, 6, 22).down(67, 17, 6, 22);
-    channel(r, K, 78, 96); K.plat(82, 92, 23, 'tnp_culvert_bridge'); channel(r, K, 112, 120); K.plat(115, 117, 23, 'tnp_pit_kerb');   // the bridge and the stone lie flush in the channels
+    yard(r, K, 'tn_tanbark_mulch', 'tn_waste_pipes'); K.air(1, 0, 158, 22); ladder(K, 20, 23); ladder(K, 92, 23); trap(r, 30); trap(r, 106);
+    K.solid(8, 0, 19, 1).solid(26, 0, 36, 1).solid(80, 0, 91, 1).solid(98, 0, 110, 1);   // the yards over the stairs' heads: their decks, thin enough for a flight to come up through
+    K.solid(50, 17, 66, 22).up(44, 22, 6, 22).down(67, 17, 6, 22).plat(70, 80, 15, 'tnp_terrace_coping');   // the outfall's housing; the walk along the outfall's head, from the housing to the mill stair's landing
+    K.solid(141, 21, 148, 22).up(139, 22, 2, 22).down(149, 21, 2, 22);   // the hide yard's dock: the bone witch's own ground
+    channel(r, K, 74, 88); K.plat(77, 85, 23, 'tnp_culvert_bridge'); channel(r, K, 112, 120); K.plat(115, 117, 23, 'tnp_pit_kerb');   // the bridge and the stone lie flush in the channels
     night(K, 'par_sil_stairhill', 'par_sil_steam');
     K.wall('tn_waste_pipes', 0, 0, 5, 24).wall('tn_waste_pipes', 154, 0, 159, 24);
-    for (const x of [12, 31, 92, 111]) K.wall('tn_stepped_buttress', x, 4, x + 1, 22, 0.5);   // the piers the yards overhead stand on
-    K.prop('bgobj/tnb_culvert_outfall', 87, 23, { dim: 0.6 }).prop('bgobj/tnb_lime_kiln', 22, 23, { dim: 0.38 }).prop('bgobj/tnb_bark_mill', 102, 23, { dim: 0.38 }).prop('bgobj/tnb_hide_yard', 136, 23, { dim: 0.3 }).prop('bgobj/tnb_stepped_terrace', 58, 17, { dim: 0.5 }).prop('large/lg_hide_frame', 128, 23, { dim: 0.1 })
-      .prop('sf_stone_tub', 97.5, 23).prop('sf_lime_barrow', 12, 23).prop('sf_leather_buckets', 36, 23).prop('sf_watch_lantern', 8, 23).prop('sf_watch_lantern', 150, 23).prop('sf_terrace_rail', 52, 17).prop('sf_liquor_crock', 64, 17)
-      .prop('sf_bark_cart', 144, 23).prop('sf_hide_bundles', 150, 23).prop('sx_bark_heap', 75, 23).prop('sx_bark_heap', 124, 23).prop('sx_hide_offcut', 132, 23).prop('extras/ex_hair_gutter', 98, 23).prop('extras/ex_kerb_endcap', 77, 23);
-    K.ent('sign', 153, 23, { text: 'THE DYE CULVERT. THE FONT IS AT ITS END.' }).ent('sign', 26, 23, { text: 'THE WOAD PITS ARE UNDER THIS FLAP. THE LIME YARD IS UP THE LADDER.' }).ent('sign', 98, 23, { text: 'THE BARK MILL.' }).ent('sign', 110, 23, { text: 'THE DYERS\' CELLAR IS UNDER THIS FLAP.' });
+    for (const x of [12, 31, 84, 103]) K.wall('tn_stepped_buttress', x, 2, x + 1, 22, 0.5);   // the piers the yards overhead stand on
+    K.prop('bgobj/tnb_culvert_outfall', 81, 23, { dim: 0.6 }).prop('bgobj/tnb_hide_yard', 128, 23, { dim: 0.3 }).prop('bgobj/tnb_stepped_terrace', 58, 17, { dim: 0.64 }).prop('large/lg_hide_frame', 133, 23, { dim: 0.1 })
+      .prop('sf_stone_tub', 109, 23).prop('sf_lime_barrow', 12, 23).prop('sf_leather_buckets', 36, 23).prop('sf_watch_lantern', 8, 23).prop('sf_watch_lantern', 152.5, 23).prop('sf_terrace_rail', 52, 17).prop('sf_liquor_crock', 64, 17)
+      .prop('sf_bark_cart', 143.5, 21).prop('sf_hide_bundles', 147, 21).prop('sx_bark_heap', 99, 23).prop('sx_bark_heap', 123, 23).prop('sx_hide_offcut', 137, 23).prop('extras/ex_hair_gutter', 90, 23).prop('extras/ex_kerb_endcap', 73, 23);
+    K.ent('sign', 155, 23, { text: 'THE DYE CULVERT. THE FONT IS AT ITS END.' }).ent('sign', 26, 23, { text: 'THE WOAD PITS ARE UNDER THIS FLAP. THE LIME YARD IS UP THE STAIR.' }).ent('sign', 90, 23, { text: 'THE BARK MILL.' }).ent('sign', 110, 23, { text: 'THE DYERS\' CELLAR IS UNDER THIS FLAP.' });
     K.foe('gutspool', 13, 23);
-    K.foe('bonewitch', 132, 23).foe('plaguedead', 74, 23).foe('plaguedead', 42, 23);
+    K.foe('bonewitch', 145, 21).foe('plaguedead', 99, 23).foe('plaguedead', 42, 23);
   },
   // The bark mill: over the culvert. Oak bark stacked to the roof, climbed for what the miller kept on top; the lime
   // yard west. A bone witch grinds here.
   tanners_7(r, K) {
-    B(K, 'tn_tanbark_mulch', 'tn_ceil_louvre_roof', 'tn_tanbark_stack'); K.air(1, 2, 78, 22); trap(r, 60);
+    B(K, 'tn_tanbark_mulch', 'tn_ceil_louvre_roof', 'tn_tanbark_stack'); K.air(1, 2, 78, 22); trap(r, 52);
     K.solid(14, 20, 22, 22).solid(23, 17, 32, 22).solid(33, 20, 38, 22).plat(34, 38, 14, 'tnp_loft_gallery').pole(34.3, 14, 20, RAIL).pole(38.4, 14, 20, RAIL);
-    back(K, 'tn_tanbark_stack', 'par_bark_mill', undefined, 80);
+    back(K, 'tn_terrace_rubble', 'par_bark_mill', 0.68, 80);   // the mill's stone wall: the bark is what stands before it
     K.prop('bgobj/tnb_bark_mill', 54, 23, { dim: 0.3 }).prop('sf_bark_cart', 8, 23).prop('sf_bark_quern', 70, 23).prop('sf_sumac_sack', 48, 23).prop('sx_bark_heap', 18, 20).prop('sx_bark_heap', 66, 23).prop('sf_sumac_sack', 28, 17)
       .hang('sc_bark_bundle', 10, 2).hang('sc_bark_bundle', 48, 2).hang('sc_watch_lantern', 68, 2);
     K.candles(23, 5, 74);
     K.ent('vessel', 36, 14, { what: 'life', id: r.id });
     K.foe('bonewitch', 46, 23);
   },
-  // The lime yard: over the culvert's west end. The kiln behind; the yard wall's buttress steps and the lime burners'
-  // box on top of them; the bark mill east. The plague dead lie in the slaked lime; an ironsting keeps the kiln's warm side.
+  // The lime yard: over the culvert's west end. The kiln behind, the lime pits in the yard's middle; the yard wall's flight and the lime burners'
+  // box at its head; the bark mill east. The plague dead lie in the slaked lime; an ironsting keeps the kiln's warm side.
   tanners_8(r, K) {
     yard(r, K, 'tn_trodden_clay', 'tn_stepped_buttress'); K.air(1, 0, 78, 22); trap(r, 60);
-    K.solid(1, 20, 16, 22).solid(1, 17, 10, 19).solid(1, 14, 5, 16);
+    K.solid(1, 14, 6, 22).down(7, 14, 9, 22);   // the yard wall's flight up to the lime burners' box (it was three blocks to hop)
     channel(r, K, 34, 37);
     night(K, 'par_sil_steam', 'par_sil_lofts');
     K.wall('tn_stepped_buttress', 0, 0, 5, 24).wall('tn_stepped_buttress', 74, 0, 79, 24);
-    K.prop('bgobj/tnb_lime_kiln', 30, 23, { dim: 0.58 }).prop('sf_lime_barrow', 44, 23).prop('sx_lime_lump', 22, 23).prop('sx_lime_lump', 54, 23).prop('sf_leather_buckets', 40, 23).prop('sf_stone_tub', 50, 23).prop('sf_watch_lantern', 72, 23)
-      .prop('sx_lime_lump', 13, 20).prop('extras/ex_lime_bloom', 8, 12).prop('extras/ex_buttress_col', 18, 23);
+    K.prop('bgobj/tnb_lime_kiln', 30, 23, { dim: 0.58 }).prop('large/lg_tanning_pits', 49, 23, { dim: 0.1 }).prop('sf_lime_barrow', 22, 23).prop('sx_lime_lump', 27, 23).prop('sx_lime_lump', 58, 23).prop('sf_leather_buckets', 40, 23).prop('sf_watch_lantern', 72, 23)
+      .prop('extras/ex_lime_bloom', 4, 12).prop('extras/ex_buttress_col', 18, 23);
     K.ent('chest', 3, 14, { item: 'gold', id: r.id }).ent('sign', 66, 23, { text: 'THE LIME YARD. THE BARK MILL IS EAST.' });
-    K.foe('plaguedead', 22, 23);
-    K.foe('ironsting', 48, 23);   // on the warm clay between the kiln's channel and the mill's hatch
+    K.foe('plaguedead', 48, 23);   // in the lime pits
+    K.foe('ironsting', 27, 23);   // on the kiln's warm side, west of its channel: well back from the culvert's hatch
   },
   // The Woad Pits: under the culvert. The dye pits are deep: east to the cellar over their lids and a hoist cradle; west,
   // the long pit to the old kerb, what the handlers left there and the Watch's man who keeps it. A blood acolyte
   // holds the east kerb.
   tanners_9(r, K) {
+    r.calm = [[34, 8, 61, 17], [79, 8, 99, 17]];   // nothing is stood on what hangs over the liquor
+    r.stairKeep = [[79, 2, 99, 17]];                 // the culvert's stair turns west, clear of the lids
     B(K, 'tn_pit_flags', 'tn_ceil_louvre_roof', 'tn_liquor_pit'); K.air(1, 2, 118, 17); ladder(K, 70, 18);
     pit(r, K, 34, 61, 18); pit(r, K, 79, 99, 18);
     hung(K, 82, 85, 17, 'tnp_pit_lid'); hung(K, 88, 91, 16, 'tnp_hoist_cradle'); hung(K, 94, 96, 17, 'tnp_pit_lid');
     hung(K, 54, 56, 16, 'tnp_hoist_cradle'); hung(K, 46, 48, 14, 'tnp_drying_pole_rack'); hung(K, 38, 40, 16, 'tnp_hoist_cradle');   // the long pit: five-tile leaps, cradle to cradle
     back(K, 'tn_liquor_pit', 'par_tannery_hall', undefined, 120, 25, 18);
-    K.prop('large/lg_fleshing_beam', 26, 18, { dim: 0.1 }).prop('sf_knife_rack', 63, 18).prop('sf_liquor_crock', 67, 18).prop('sf_hide_bundles', 114, 18).prop('sf_stone_tub', 12, 18).prop('sf_peg_bin', 20, 18).prop('sw_pit_tools', 30, 11)
+    K.prop('large/lg_fleshing_beam', 26, 18, { dim: 0.1 }).prop('sf_knife_rack', 63, 18).prop('sf_liquor_crock', 67, 18).prop('sf_hide_bundles', 114, 18).prop('sf_stone_tub', 12, 18).prop('sf_peg_bin', 20, 18).prop('sw_pit_tools', 15, 11)
       .prop('sw_apron_gloves', 66, 11).prop('sw_tally_slate', 106, 12).hang('sc_hide_pole', 22, 2).hang('sc_hide_pole', 110, 2).prop('extras/ex_kerb_endcap', 33, 18).prop('extras/ex_kerb_endcap', 78, 18).prop('extras/ex_liquor_tide', 8, 18).prop('extras/ex_scrape_marks', 30, 18);
     K.candles(18, 4, 66, 74, 116);
     K.ent('chest', 6, 18, { item: 'gold', id: r.id }).ent('sign', 76, 18, { text: 'THE WOAD PITS. THE LIQUOR IS DEEP. KEEP TO THE KERBS AND THE LIDS.' });
@@ -217,7 +224,7 @@ const DRESS = {
   save: (K, r) => { lowVault(r, K, 9); plain(r, K); back(B(K, 'tn_step_flags', 'tn_ceil_watch_beams', 'tn_watch_planking'), 'tn_watch_planking', r.id.endsWith('g') ? 'par_hide_frames' : 'par_watch_house', 0.6).prop('sf_hide_horse', 8, 23).prop('sw_apron_gloves', 14, 17).prop('sf_liquor_crock', 33, 23); },
   warp: (K, r) => { lowVault(r, K, 8); plain(r, K); back(B(K, 'tn_dye_setts', 'tn_ceil_skein_poles', 'tn_dye_render'), 'tn_dye_render', r.id.endsWith('f') ? 'par_skein_lane' : 'par_currier_lane', 0.6).prop('sw_watch_lantern', 13, 16).prop('sf_skein_baskets', 26, 23); },
   relic: (K, r) => { plain(r, K); back(B(K, 'tn_step_flags', 'tn_ceil_watch_beams', 'tn_watch_planking'), 'tn_watch_planking', 'par_watch_house', 0.6).prop('sf_curfew_board', 6, 23).prop('sw_green_banner', 30, 15); },
-  secret: (K, r) => { lowVault(r, K, 11); steps(r, K); back(B(K, 'tn_trodden_clay', 'tn_ceil_loft_hides', 'tn_pegged_hides'), r.gate === 'dark' ? 'tn_liquor_pit' : 'tn_pegged_hides', r.gate === 'fake' ? 'par_bark_mill' : 'par_dye_cellar', 0.6).prop('sw_hides_pegs', 8, 18).prop('sx_hide_offcut', 33, 23); },
+  secret: (K, r) => { lowVault(r, K, 11); steps(r, K); back(B(K, 'tn_trodden_clay', 'tn_ceil_loft_hides', 'tn_terrace_rubble'), r.gate === 'dark' ? 'tn_liquor_pit' : 'tn_pegged_hides', r.gate === 'fake' ? 'par_bark_mill' : 'par_dye_cellar', 0.6).prop('sw_hides_pegs', 8, 18).prop('sx_hide_offcut', 33, 23); },
   vest: (K, r) => (lowVault(r, K, r.links.some((l) => l.f < 20) ? 5 : 9), steps(r, K), plain(r, K), back(B(K, 'tn_step_flags', 'tn_ceil_watch_beams', 'tn_stepped_buttress'), 'tn_terrace_rubble', 'par_terraces', undefined, K.W, K.H).prop('sf_watch_lantern', 24, K.H - 2).prop('sf_curfew_board', K.W - 12, K.H - 2)
     .prop('sw_watch_board', 32, 16).prop('sw_waste_spout', K.W - 24, 15).prop('extras/ex_dye_run_madder', 16, 16)),
   boss: (K, r) => {
