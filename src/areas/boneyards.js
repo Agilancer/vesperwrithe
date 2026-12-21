@@ -63,7 +63,11 @@ const ROOM = {
       .prop('extras/ex_flint_pier', 66.5, 23, { dy: 4 }).prop('extras/ex_flint_pier', 96.5, 23, { dy: 4 })
       .prop('sf_bedhead_board', 26, 23).prop('sf_headboard_mound', 32, 23).prop('sf_roofed_cross', 37, 23).prop('sf_iron_cross', 44, 23).prop('sf_grave_rail', 56, 23).prop('sf_slate_lean', 106, 23).prop('sf_kerb_set', 112, 23)
       .prop('sf_mourning_bench', 72, 19).prop('sf_coffin_stools', 90, 19).prop('sw_fee_board', 77, 16).prop('sf_grave_lantern', 68, 19).prop('sf_grave_lantern', 95, 19).prop('extras/ex_grave_lantern', 22, 23).prop('extras/ex_grave_lantern', 142, 23)
-      .prop('extras/ex_kerb_corner', 119.5, 20).prop('sf_dig_tools', 54, 23).prop('sx_clods', 47, 23).prop('sx_turned_bones', 40, 23).prop('extras/ex_spade_scar', 34, 23).prop('extras/ex_clay_smears', 108, 23).prop('extras/ex_flint_moss', 3, 20);
+      .prop('extras/ex_kerb_corner', 119.5, 20).prop('sf_dig_tools', 54, 23)
+      // the bell tower's foot: quoined corners up its height, a string course over the ringers' pent, their lancets and the dead-bell by their door
+      .prop('extras/ex_flint_pier', 120.5, 23, { dy: 0 }).prop('extras/ex_flint_pier', 120.5, 16, { dy: 0 }).prop('extras/ex_flint_pier', 120.5, 9, { dy: 0 }).prop('extras/ex_flint_pier', 140.5, 23, { dy: 0 }).prop('extras/ex_flint_pier', 140.5, 16, { dy: 0 }).prop('extras/ex_flint_pier', 140.5, 9, { dy: 0 })
+      .prop('extras/ex_string_course', 124, 11).prop('extras/ex_string_course', 128.5, 11).prop('extras/ex_string_course', 133, 11).prop('extras/ex_string_course', 137, 11)
+      .prop('sw_lancet', 126, 9).prop('sw_lancet', 135, 9).prop('sw_hand_bell', 138, 21).prop('extras/ex_flint_moss', 137, 23).prop('sx_clods', 47, 23).prop('sx_turned_bones', 40, 23).prop('extras/ex_spade_scar', 34, 23).prop('extras/ex_clay_smears', 108, 23).prop('extras/ex_flint_moss', 3, 20);
     K.ent('sign', 20, 23, { text: 'LYCH ROW. THE DEAD OF PHOBOS LIE EAST OF THIS GATE. THE LANTERN WATCH KEEPS THE ROWS.' }).ent('sign', 52, 23, { text: 'THE BONE-HOLE.' }).ent('brazier', 60, 23).ent('brazier', 102, 23);
     K.ent('vessel', 130, 17, { what: 'life', id: r.id });   // on the pent roof, in sight from the row
     K.foe('pallchoir', 29, 23);
@@ -85,7 +89,8 @@ const ROOM = {
     yard(r, K, 'by_fresh_clay', 'by_flint_galleted'); K.air(1, 2, 38, 22).solid(22, 20, 27, 22); ladder(K, 8, 23);
     night(K, 'par_sil_elms', 'par_sil_lanterns');
     K.wall('by_flint_galleted', 0, 0, 39, 24, 0.62).prop('bgobj/byb_bier_house', 33, 23, { dim: 0.4 });
-    K.prop('sf_stone_coffin', 24.5, 20).prop('sf_dig_tools', 32, 23).prop('sf_clay_barrow', 17, 23).prop('sf_turf_stack', 35, 23).prop('sx_spade_cut', 30, 23).prop('extras/ex_clay_smears', 14, 23).prop('extras/ex_crook_lantern', 4, 14);
+    K.prop('sf_stone_coffin', 24.5, 20).prop('sf_dig_tools', 32, 23).prop('sf_clay_barrow', 17, 23).prop('sf_turf_stack', 35, 23).prop('sx_spade_cut', 30, 23).prop('extras/ex_clay_smears', 14, 23).prop('extras/ex_crook_lantern', 4, 14)
+      .prop('sf_headboard_mound', 19, 23).prop('sf_shoring_ladder', 28.5, 23).prop('sw_bramble', 37, 20).prop('extras/ex_flint_moss', 6, 23).prop('extras/ex_grave_lantern', 21, 23).prop('sx_clods', 26, 20);
     K.ent('vessel', 25, 20, { what: 'mana', id: r.id });
     K.foe('charnelknight', 31, 23);
   },
@@ -164,8 +169,11 @@ const ROOM = {
     K.solid(1, 48, 21, 48).down(22, 48, 13).solid(34, 61, 38, 72).solid(28, 64, 33, 72).solid(22, 67, 27, 72).solid(16, 70, 21, 72); trap(r, 8);   // one flight more, and the cut tiers of the retaining wall down to the postern yard
     K.wall('by_flint_galleted', 0, 0, 39, 74, 0.68);
     K.prop('extras/ex_flint_pier', 20, 48, { dy: 0 })
-      .prop('sw_watch_lantern', 34, 15).prop('extras/ex_flint_pier', 5, 48, { dy: 0 }).prop('extras/ex_flint_pier', 3, 43, { dy: 0 }).prop('sf_grave_lantern', 16, 48).prop('sf_dig_tools', 13, 73).prop('sf_slate_lean', 36, 61).prop('sf_iron_cross', 30, 64).prop('sf_flint_cairn', 32, 23)
-      .prop('extras/ex_flint_moss', 4, 60).prop('extras/ex_damp_stain', 34, 40).prop('sx_flint_rubble', 12, 73);
+      .prop('sw_watch_lantern', 34, 15).prop('extras/ex_flint_pier', 5, 48, { dy: 0 }).prop('extras/ex_flint_pier', 3, 43, { dy: 0 }).prop('sf_grave_lantern', 16, 48).prop('sf_dig_tools', 13, 73).prop('sf_iron_cross', 30, 64).prop('sf_flint_cairn', 32, 23)
+      .prop('extras/ex_flint_moss', 4, 60).prop('extras/ex_damp_stain', 34, 40).prop('sx_flint_rubble', 12, 73)
+      // the lane's own things: the Watch's crooks at each turn of the way, lime and moss down the retaining wall, brambles in its feet, the hearse ring by the postern
+      .prop('extras/ex_crook_lantern', 9, 31).prop('extras/ex_crook_lantern', 30, 56).prop('sw_hearse_ring', 6, 69).prop('sw_bramble', 36, 20).prop('sw_bramble', 10, 45, { flip: true }).prop('sw_bramble', 5, 70)
+      .prop('extras/ex_flint_moss', 30, 47).prop('extras/ex_flint_moss', 24, 72).prop('extras/ex_tablet_ghost', 20, 16).prop('extras/ex_rail_rust', 36, 60).prop('sf_wreath_stake', 24, 67).prop('sf_bedhead_board', 36.5, 61);
     K.candles(73, 4); K.candles(48, 3);
     K.ent('chest', 19, 70, { item: 'gold', id: r.id });
     K.foe('bonewitch', 24, 67);
@@ -180,9 +188,9 @@ const ROOM = {
     K.pole(39.2, 3, 5, RAIL).pole(47.5, 3, 5, RAIL).plat(38, 48, 4, 'byp_lych_tiebeam').pole(38.2, 4, 23, RAIL).pole(48.6, 4, 23, RAIL);   // the hoist's frame over the open grave
     night(K, 'par_sil_obelisks', 'par_sil_lanterns');
     K.wall('by_flint_coursed', 0, 0, 5, 24).wall('by_flint_coursed', 114, 0, 119, 24).prop('bgobj/byb_columbarium', 90, 23, { dim: 0.45 });
-    K.prop('bgobj/byb_mausoleum', 27, 23, { dim: 0.25 }).prop('bgobj/byb_mausoleum', 59, 23, { dim: 0.25, flip: true }).prop('bgobj/byb_pyre_house', 109, 23, { dim: 0.3 }).prop('bgobj/byb_obelisk', 78, 23, { dim: 0.3 })
-      .prop('extras/ex_mausoleum_column', 20.5, 23, { dy: 0 }).prop('extras/ex_mausoleum_column', 34, 23).prop('extras/ex_mausoleum_column', 52.5, 23).prop('extras/ex_mausoleum_column', 66, 23).prop('extras/ex_coping_ball', 27, 17)
-      .prop('sf_urn_pedestal', 10, 23).prop('sf_urn_pedestal', 74, 23).prop('sf_angel_wing', 30, 17).prop('sf_slate_scroll', 56, 17).prop('sf_mourning_bench', 96, 23).prop('sf_wreath_stake', 82, 23).prop('sf_ledger_lifted', 43, 23).prop('sf_grave_lantern', 86, 23)
+    K.prop('bgobj/byb_mausoleum', 27, 23, { dim: 0.25 }).prop('bgobj/byb_obelisk', 59, 17, { dim: 0.25 }).prop('bgobj/byb_pyre_house', 109, 23, { dim: 0.3 }).prop('large/lg_mortsafe_lair', 79, 23, { dim: 0.15 })
+      .prop('extras/ex_mausoleum_column', 20.5, 23, { dy: 0 }).prop('extras/ex_mausoleum_column', 34, 23).prop('extras/ex_flint_pier', 52.5, 23, { dy: 0 }).prop('extras/ex_flint_pier', 66, 23, { dy: 0 }).prop('extras/ex_coping_ball', 27, 17).prop('extras/ex_kerb_corner', 53, 17).prop('extras/ex_kerb_corner', 65.5, 17, { flip: true })
+      .prop('sf_urn_pedestal', 10, 23).prop('sf_grave_rail', 72, 23).prop('sf_angel_wing', 30, 17).prop('sf_slate_scroll', 56, 17).prop('sf_mourning_bench', 96, 23).prop('sf_wreath_stake', 82, 23).prop('sf_ledger_lifted', 43, 23).prop('sf_grave_lantern', 86, 23)
       .prop('extras/ex_grave_lantern', 8, 23).prop('extras/ex_grave_lantern', 100, 23).prop('sx_clods', 40, 23).prop('sx_spade_cut', 46, 23);
     K.ent('chest', 62, 17, { item: 'gold', id: r.id }).ent('sign', 12, 23, { text: 'THE TERRACE OF MAUSOLEA.' });
     K.foe('bonewitch', 58, 17).foe('skullknight', 76, 23).foe('risen', 42, 23);
@@ -239,8 +247,8 @@ const DRESS = {
   warp: (K, r) => { lowVault(r, K, 8); back(B(K, 'by_duckboards', 'by_ceil_wagon_roof', 'by_flint_galleted'), 'by_flint_galleted', r.id.endsWith('h') ? 'par_watch_row' : 'par_digger_sheds', 0.6).prop('sw_watch_lantern', 13, 16).prop('sf_coffin_stools', 26, 23); },
   relic: (K, r) => { plain(r, K); back(B(K, 'by_ledger_floor', 'by_ceil_charnel_vault', 'by_flint_coursed'), 'by_memento_frieze', 'par_watch_row', 0.6).prop('sf_dig_tools', 6, 23).prop('sw_hatchment', 12, 17).prop('sw_register_box', 30, 17).prop('sf_coffin_stack', 34, 23); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, 11); back(B(K, 'by_ledger_floor', 'by_ceil_crypt_slabs', 'by_flint_galleted'), r.gate === 'fake' ? 'by_columbarium' : 'by_ledger_tablets', r.gate === 'high' ? 'par_sil_ruined_gable' : 'par_columbarium', 0.6).prop('sw_urn_niche', 6, r.gate === 'high' ? 14 : 18).prop('sx_broken_urn', 33, 23); },
-  vest: (K, r) => (lowVault(r, K, r.links.some((l) => l.f < 20) ? 5 : 9), steps(r, K), plain(r, K), back(B(K, 'by_gravel_walk', 'by_ceil_lych_slates', 'by_lychgate_frame'), 'by_flushwork_panels', 'par_lychgate_wall', undefined, K.W, K.H).prop('large/lg_watch_box', 22, K.H - 2, { dim: 0.15 }).prop('sf_mourning_bench', K.W - 12, K.H - 2)
-    .prop('sw_fee_board', 30, 13.5).prop('sw_watch_lantern', K.W - 24, 15).prop('sw_hearse_ring', 16, 17).prop('sw_register_box', K.W - 18, 12)),
+  vest: (K, r) => (lowVault(r, K, r.links.some((l) => l.f < 20) ? 5 : 9), steps(r, K), plain(r, K), back(B(K, 'by_gravel_walk', 'by_ceil_lych_slates', 'by_lychgate_frame'), 'by_flushwork_panels', 'par_lychgate_wall', undefined, K.W, K.H).prop(r.id.endsWith('4') ? 'large/lg_hearse_cart' : 'large/lg_watch_box', 22, K.H - 2, { dim: 0.15 }).prop('sf_mourning_bench', K.W - 12, K.H - 2)
+    .prop(r.id.endsWith('4') ? 'sw_hatchment' : 'sw_fee_board', 30, 13.5).prop('sw_watch_lantern', K.W - 24, 15).prop('sw_hearse_ring', 16, 17).prop('sw_register_box', K.W - 18, 12)),
   boss: (K) => back(yardIn(K).platKind('byp_memento_cornice'), 'by_flint_coursed', 'par_grave_tiers', 0.7, K.W, K.H)
     .prop('extras/ex_flint_pier', 5, K.H - 2).prop('extras/ex_flint_pier', K.W - 5, K.H - 2).prop('extras/ex_grave_lantern', 20, K.H - 2).prop('extras/ex_grave_lantern', K.W - 20, K.H - 2),
 };
