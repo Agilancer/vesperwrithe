@@ -233,11 +233,13 @@ export function suit(k){
  const stand={hip:[0,H],lean:3+i%4,tw:0,curl:0,ht:0,hy:0,w:angle,
   fn:[10,0,0],ff:[-9,0,0],anT:[12,H+10+(i%3)*3],wind:0,
   ...(twin?{afT:[17,H+17],wf:142}:{both})};
- const rig=plateRig({M,k:K,wide,shN:-3,shF:3.1,pauldron:bo?.pad??pad,trim:D,pauldronTrim:D,armW:i===0?1.12:1,
+ const rig=plateRig({M,k:K,wide,shN:-3,shF:3.1,pauldron:bo?.pad??pad,trim:bo?.bare?null:D,pauldronTrim:D,armW:i===0?1.12:1,
    rim:nu&&RIMS[i]||5,helm:{at:[bo?bo.at:i?7:9,rows.length-1],g:rows,pal:bo?bo.pal:{g:D[2],G:D[4],k:INK,...(i?{}:{c:F[2],e:F[3],E:F[4]})}},
    wlen:length,frame:[344,236,158,213],stand,
+   // a knight kept off gilt (the V and T rule) buckles his belt in his own trim
+   ...(bo?.noGilt?{torso:({u,v,bl})=>u>bl-.8&&u<bl+.9&&v>1.4&&v<3.4?D[u>bl?4:2]:undefined}:{}),
    weapon(L,h,u,p){forge(i,L,joint(h,Math.atan2(u[0],u[1])*180/Math.PI,0),length,D,C,p)},
-   crest(L,{head,p}){const cr=bo?.crest;if(cr){const [ax,ay]=cr.at;return heraldry(L,joint([head.x+ax+lead(head.H.g,ay),head.y+ay],90),cr.style,M,cr.R??D,C,p.wind,nu)}
+   crest(L,{head,p}){const cr=bo?.crest;if(bo&&!cr)return;if(cr){const [ax,ay]=cr.at;return heraldry(L,joint([head.x+ax+lead(head.H.g,ay),head.y+ay],90),cr.style,M,cr.R??D,C,p.wind,nu)}
      i?heraldry(L,joint([head.x+7,head.y+1],90),crest,M,D,C,p.wind,nu):vowCrest(L,joint([head.x+11,head.y+1],90),D,p.wind)},
    // a rebuilt kind's crest stays on its helm when the helm is struck off: flying, and lying on its side
    ...(bo?.crest?{looseCrest(L,{at,hh,key}){const [ax,ay]=bo.crest.at,w=Math.max(...rows.map(r=>r.length));
@@ -282,7 +284,7 @@ export function suit(k){
    },
    over(L,{T,g,p}){
      const J=joint(T(g.mdl),90-p.lean);
-     for(let a=0;a<3;a++)plate(L,J,[[0,a*3-3],[11,a*3-7],[9,a*3-3],[4,a*3]],a===0?D:M);
+     for(let a=0;a<3;a++)plate(L,J,[[0,a*3-3],[11,a*3-7],[9,a*3-3],[4,a*3]],a===0&&!bo?.bare?D:M);
      if(!nu)chain(L,T(g.shN),T(g.at(13*K,8)),D,{sag:6});
    },
    front(L,{T,g,p}){
