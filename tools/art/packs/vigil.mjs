@@ -7,6 +7,7 @@ import * as palette from '../palette.mjs';
 import {vigil} from '../../../src/foes/vigil_roster.js';
 import {knights} from '../foes/vigil/knights.mjs';
 import {menagerie} from '../foes/vigil/menagerie.mjs';
+import {vowSmear} from '../foes/vigil/armour.mjs';
 
 const colors=new Set();
 function collect(v){
@@ -37,8 +38,9 @@ export function page(k){
  }
  if(!k.index)for(let i=0;i<3;i++){
    const f=new Frame(48,36,24,18),r=palette.ENV.flame.slice(1);
-   smear(f.img,arc([15,20],15,166-i*8,26,14),7,r);
-   smear(f.img,arc([13,23],11,136+i*7,34,12),4,palette.GORE.flash);
+   // the vesper's wave, hard-banded like his crescent
+   vowSmear(f.img,arc([15,20],15,166-i*8,26,14),7,r,1);
+   vowSmear(f.img,arc([13,23],11,136+i*7,34,12),4,palette.GORE.flash,1);
    f.finish({selout:false});atlas.add('wave'+i,f.img,{ox:f.ox,oy:f.oy});
  }
  if(k.index===17||k.index===20||k.index===24)for(let i=0;i<2;i++){
