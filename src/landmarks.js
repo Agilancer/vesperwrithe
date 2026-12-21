@@ -81,7 +81,7 @@ export function overlaps(r,x,y) {
   if (!commissions[r.theme] || open(r) || r.inner ) return false;
   // a bay whose pieces were moved off a stair (or left out): what it hides is what stands there now
   const ps = placed(r,Math.floor(x/640),Math.floor(y/400));
-  if (ps.some(q=>q.moved||q.gone)) return ps.some(q=>!q.gone && x>q.x-10 && x<q.x+q.w+10 && y>q.y-10 && y<q.y+q.h+24);
+  if (r.plateSet || ps.some(q=>q.moved||q.gone)) return ps.some(q=>!q.gone && x>q.x-10 && x<q.x+q.w+10 && y>q.y-10 && y<q.y+q.h+24);
   const u = x%640, m = bayOf(r,Math.floor(x/640),Math.floor(y/400));
   if(y%400<60)return (m===0||m===3)&&Math.abs(u-320)<64;
   if(m===7||m===6)return Math.abs(u-320)<130;
@@ -153,49 +153,20 @@ export function furnish(g,r,sx,opacity) {
   const one=p.oneBay, laid=new Set(), lay=b=>{const k=one?0:b;if(!laid.has(k)){laid.add(k);return b}if(one||laid.has(1-b))return -1;laid.add(1-b);return 1-b};
   for (let j=0;j<r.ch;j++) for(let i=0;i<r.cw;i++) {
     const x=640*i, y=400*j, mode=modeOf(r,i,j);
-    if(mode===9||(outside&&mode!==1))continue;
+    const bare=mode===9||(outside&&mode!==1);   // no piece stands in this cell by its bay (one set there by hand still does)
+    if(bare&&!r.plateSet)continue;
     // Leave air above roofs and on the upper floors of shafts.
     if (open(r)) {
       continue;
     }
     const bottom = y+368, center = x+320;
-    if (r.grandStair) {
-      // (src/castle.js grandStair: the flights zigzag up the near half of the bay; the far half carries a gallery on
-      // each floor over the first, row 11 of the cell. A floor's glass hangs over its gallery, its sill two rows up,
-      // where no flight crosses it, clear of the crown niche over the first flight's head; a standard opposite.)
-      const flip=r.grandStair==='W', side=(u,w)=>x+(flip?640-u-w:u);
-      if(j===0&&high){
-        strip(center-80,bottom-256,320,160,256);sill(center,bottom);
-      }else if(j===0) {
-        // Corbelled niche, three rows up off the head of the first flight. Its return dies into the wall behind the stairs.
-        const foot=bottom-48;
-        for(let n=0;n<9;n++){
-          const w=190-18*n;g.fillStyle=n%2?'#211323':'#341f33';
-          g.fillRect(center-sx-w/2,foot+n*6,w,6);
-        }
-        strip(center-160,foot-288,0,320,288);
-      }
-      else {const gx=side(high?416:464,160),gy=y+144;strip(gx,gy-256,(j+(high?0:1))%2?480:320,160,256);if(high)sill(gx+80,gy);}
-      if(!high||j===0)strip(x+60,y+30,j%2?832:736,96,202);
-      else if(j%2)strip(side(56,96),y+10,832,96,202);
-      if(j===0)strip(x+475,y+30,736,96,202);
-      if(j>0) {
-        const flight=(u,v,right)=>{
-          const a=(flip?39-u:u)*16-sx, b=v*16;
-          g.drawImage(p.im,(right!==flip)?968:936,288,16,70,a,b-42,16,70);
-        };
-        for(let n=0;n<12;n++) flight(9+n,j*25+22-n,true);
-        for(let n=0;n<13;n++) flight(23-n,j*25+10-n,false);
-      }
-      continue;
-    }
     // the plate's pieces of this bay, each where it stands clear of the stairs (src/plates.js): a window, a rose, the
     // crown niche, a standard or a pillar that a flight would cross is moved along the bay to clear wall, or to another
     // bay of the room. A wall bay is laid by lay(): never the same bay twice in a room (the other, else a pier stands)
     const pieces=()=>{
       for(const q of placed(r,i,j)){
         if(q.gone)continue;
-        if(q.k==='window'||q.k==='rose'){
+        if((q.k==='window'||q.k==='rose')&&!r.grandStair){
           const b=q.a===480?1:0,k=lay(b),at=q.x+80;
           if(k<0){if(!q.inner)strip(at-32,q.y+q.h-288,640,64,288);continue;}   // both bays are up: a pier stands in its place
           strip(q.x,q.y,k?480:320,q.w,q.h);
@@ -211,11 +182,44 @@ export function furnish(g,r,sx,opacity) {
           }
           continue;
         }
+        if(q.corbel)for(let n=0;n<9;n++){const w=190-18*n;g.fillStyle=n%2?'#211323':'#341f33';g.fillRect(q.x+160-sx-w/2,q.y+288+n*6,w,6)}   // (a grand stair's crown niche stands on a corbel)
         strip(q.x,q.y,q.a,q.w,q.h);
         if(q.sill)sill(q.x+80,q.y+256);
       }
     };
-    if ((r.inner&&!custom) || j+1<r.ch) { pieces(); continue; }
+    if (r.grandStair) {
+      // (src/castle.js grandStair: the flights zigzag up the near half of the bay; the far half carries a gallery on
+      // each floor over the first, row 11 of the cell. A floor's glass hangs over its gallery, its sill two rows up,
+      // where no flight crosses it, clear of the crown niche over the first flight's head; a standard opposite.)
+      const flip=r.grandStair==='W', side=(u,w)=>x+(flip?640-u-w:u);
+      if(r.plateSet)pieces();   // (its pieces set by hand: src/plates.js grandPieces is what this lays)
+      else if(j===0&&high){
+        strip(center-80,bottom-256,320,160,256);sill(center,bottom);
+      }else if(j===0) {
+        // Corbelled niche, three rows up off the head of the first flight. Its return dies into the wall behind the stairs.
+        const foot=bottom-48;
+        for(let n=0;n<9;n++){
+          const w=190-18*n;g.fillStyle=n%2?'#211323':'#341f33';
+          g.fillRect(center-sx-w/2,foot+n*6,w,6);
+        }
+        strip(center-160,foot-288,0,320,288);
+      }
+      else {const gx=side(high?416:464,160),gy=y+144;strip(gx,gy-256,(j+(high?0:1))%2?480:320,160,256);if(high)sill(gx+80,gy);}
+      if(r.plateSet);
+      else if(!high||j===0)strip(x+60,y+30,j%2?832:736,96,202);
+      else if(j%2)strip(side(56,96),y+10,832,96,202);
+      if(j===0&&!r.plateSet)strip(x+475,y+30,736,96,202);
+      if(j>0) {
+        const flight=(u,v,right)=>{
+          const a=(flip?39-u:u)*16-sx, b=v*16;
+          g.drawImage(p.im,(right!==flip)?968:936,288,16,70,a,b-42,16,70);
+        };
+        for(let n=0;n<12;n++) flight(9+n,j*25+22-n,true);
+        for(let n=0;n<13;n++) flight(23-n,j*25+10-n,false);
+      }
+      continue;
+    }
+    if (bare || (r.inner&&!custom) || j+1<r.ch) { pieces(); continue; }
     if(custom){
       g.globalAlpha=opacity ?? veil;
       // Low counting rooms and half-height lofts need a short opening.

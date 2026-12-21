@@ -1,6 +1,7 @@
 // The room editor's file work, shared by the page (edit/roomedit.js, its Publish button) and the command line
 // (tools/room_import.mjs): checking a save, merging it into src/roomedits.js, and writing that file back. No DOM, no fs.
 import { names, LOOK_KEYS, printOf, keepCode } from '../src/roomedits.js';
+import { PIECES } from '../src/plates.js';
 export const FORMAT = 'vesperwrithe-room-edits', VERSION = 2, EDITS_PATH = 'src/roomedits.js';
 const ZOMBIES = ['walker', 'mourner', 'guard'];
 const THINGS = ['chest', 'candle', 'brazier', 'sign', 'vessel', 'save', 'warp', 'relic', 'seal', 'foe', 'boss', 'folk', 'npc', 'canvas', 'div', 'audio'];
@@ -95,6 +96,10 @@ export function checkRooms(rooms, ctx, EDIT_KEYS) {
     (E.liquids || []).forEach((q, i) => { const what = `liquid ${i + 1}`; if (!tileBox(q, what)) return; if (!['water', 'lava'].includes(q.kind)) bad(`${what}: kind must be water or lava`); });
     (E.plats || []).forEach((q, i) => { const what = `ledge kind ${i + 1}`; if (!q || !isI(q.x) || !isI(q.y) || typeof q.k !== 'string' || !q.k) return bad(`${what}: x and y must be whole tiles and k a ledge`);
       if (q.k[0] === '#') { if (!/^#(plain|q\d+)$/.test(q.k)) bad(`${what}: "${q.k}" is not the tileset's plain ledge (#plain) nor one of its kinds (#q0, #q1…)`); } else lib('plats', q.k, what); });
+    (E.plate || []).forEach((q, i) => { const what = `plate piece ${i + 1} (${q && q.k})`; if (!q || !PIECES[q.k]) return bad(`plate piece ${i + 1}: k must be one of ${Object.keys(PIECES).join(', ')}`);
+      if (!isN(q.x) || !isN(q.y)) return bad(`${what}: x and y must be numbers (its top left, px)`);
+      const [w, h] = PIECES[q.k]; if (q.x + w <= 0 || q.y + h <= 0 || q.x >= r.w * 16 || q.y >= r.h * 16) bad(`${what} is outside the room (${r.w * 16} × ${r.h * 16} px)`);
+      if (q.a != null && !(q.k === 'standard' ? [736, 832].includes(q.a) : q.a === PIECES[q.k][2] || (['window', 'rose'].includes(q.k) && [320, 480].includes(q.a)))) bad(`${what}: a must be ${q.k === 'standard' ? '736 or 832 (its two hangings)' : 'its own picture'}`); });
     (E.poles || []).forEach((q, i) => { if (!q || !isN(q.x) || !isN(q.y0) || !isN(q.y1) || q.y0 >= q.y1) bad(`pole ${i + 1}: x, y0 and y1 must be numbers, y0 above y1`); });
     (E.tiles || []).forEach((q, i) => { if (!Array.isArray(q) || q.length !== 4 || !q.every(isI)) return bad(`collision run ${i + 1}: must be [x, y, n, kind], whole numbers`);
       const [x, y, n, t] = q; if (t < 0 || t > 4) bad(`collision run ${i + 1}: kind must be 0 (air) to 4 (stair falling)`); if (n < 1 || x < 0 || x + n > r.w || y < 0 || y >= r.h) bad(`collision run ${i + 1}: outside the room (${r.w} × ${r.h} tiles)`); });

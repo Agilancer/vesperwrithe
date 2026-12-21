@@ -21,6 +21,8 @@ import '../src/woods.js';
 import { composeRoom, drawSky, decoList, themeMeta } from '../src/world.js';
 import { kitReady, kitPic, sref } from '../src/areakit.js';
 import { prepared } from '../src/landmarks.js';
+import { placed, crossed, grandPieces, open as plateOpen, PIECES } from '../src/plates.js';
+import { commissions } from '../src/districts.js';
 import { KINDS, FAMILIES } from '../src/foes/index.js';
 import { zoneSlots } from '../src/enemies.js';   // before foes.js, as the game loads them (they import each other)
 import { atlasOf } from '../src/foes.js';
@@ -36,7 +38,7 @@ const cv = $('cv'), ctx = cv.getContext('2d');
 const PROP_GROUPS = (g) => !['surfaces', 'parallax', 'plats'].includes(g);
 const ZOMBIES = ['walker', 'mourner', 'guard'];
 const POLE = ['#30222a', '#8a6a4a', '#5c423e', '#30222a'];   // a scaffold standard's colours (src/areakit.js)
-const SCENERY = ['feats', 'deco', 'over', 'poles'];
+const SCENERY = ['feats', 'deco', 'over', 'poles', 'plate'];
 // the ways through a room and what stands in them (src/enemies.js spawnRoom): barriers, grapple rings, a floor that gives way,
 // a cracked floor the dive breaks, water and lava. Barriers, cracks and liquids are boxes of whole tiles (x0, y0, x1, y1).
 const GATE_LISTS = ['bars', 'rings', 'bridges', 'cracks', 'liquids'], BOXED = ['bars', 'cracks', 'liquids'], ONE = ['bridges', 'cracks'];
@@ -85,6 +87,7 @@ function stateOf(r) {
   const w = {};
   for (const k of keysOf(r)) {
     if (k === 'deco') { if (r.decoSet) w.deco = clone(r.deco || []); }
+    else if (k === 'plate') { if (r.plateSet) w.plate = clone(r.plate || []); }
     else if (k === 'tiles') { const t = runsOf(r); if (t.length) w.tiles = t; }
     else if (k === 'look') { const L = lookEdit(r); if (L) w.look = clone(L); }
     else if (!sameL(r[k], r.codeBase[k])) w[k] = clone(r[k] || []);
@@ -95,6 +98,7 @@ function stateOf(r) {
 function applyState(r, w) {
   for (const k of keysOf(r)) {
     if (k === 'deco') { r.decoSet = !!w.deco; r.deco = w.deco ? clone(w.deco) : null; }
+    else if (k === 'plate') { r.plateSet = !!w.plate; r.plate = w.plate ? clone(w.plate) : null; }
     else if (k === 'tiles') setTiles(r, w.tiles || []);
     else if (k === 'look') setLook(r, w.look || null);
     else if (w[k]) r[k] = clone(w[k]); else if (r.codeBase[k]) r[k] = clone(r.codeBase[k]); else delete r[k];
@@ -135,7 +139,7 @@ function openRoom(id) {
   const r = ROOMS[id]; r.at(0, 0); if (!r.codeBase) applyEdits(r);   // a room painted whole is built with the game: what its code made is kept now, then its saved edit laid on
   if (WORK[id]) applyState(r, WORK[id]); else { if (r.gen) r.props ||= []; r.spawns ||= []; r.ents ||= []; }
   stopPlace(); S.hover = null; S.stroke = null; S.drag = null; S.ldrag = null; S.bgNew = null; S.band = null;
-  S.room = r; S.sel = []; S.undo = []; S.redo = []; S.ghosts = null; S.decoV = null; S.cx = 0; S.cy = Math.max(0, r.h * TILE - viewH());
+  S.room = r; S.sel = []; S.undo = []; S.redo = []; S.ghosts = null; S.decoV = null; S.plateV = null; S.cx = 0; S.cy = Math.max(0, r.h * TILE - viewH());
   G.room = r; G.roomId = id; G.rw = r.w * TILE; G.rh = r.h * TILE; G.save = G.save || { abil: {}, opened: [], broken: {} };
   if (r.gen) { need('deco_' + r.theme); need('tiles_' + r.theme); for (const a of r.atl || []) need(a); }
   for (const a of new Set([r.theme, ...(r.props || []).map((p) => split(p.ref, r.theme)[0]), ...refAreas(r)])) lib(a).wait.then(() => { if (S.room === r) { recompose(); checkRoom(); lists(); } });
@@ -178,11 +182,21 @@ function ownGhosts() {
   if (gs.length) status(`the ${gs.length} foe${gs.length === 1 ? '' : 's'} the seed stood along this room's zones ${gs.length === 1 ? 'is a fixed place' : 'are fixed places'} now`);
   return m;
 }
+// The district's landmark plate's pieces as the room shows them (src/plates.js placed: its standards, windows, roses, crown
+// niche and pillars, each where its bay puts it clear of the stairs), or the room's own list once set by hand (r.plateSet)
+const hasPlate = (r) => !!r.gen && !!commissions[r.theme] && !plateOpen(r);
+const platePlain = (q) => { const o = { k: q.k, x: q.x, y: q.y }; if (q.a != null && q.a !== PIECES[q.k][2]) o.a = q.a; for (const f of ['sill', 'lancet', 'inner', 'corbel']) if (q[f]) o[f] = true; return o; };
+function plateView() {
+  const r = S.room; if (!hasPlate(r) || r.noPlate) return []; if (r.plateSet) return r.plate || (r.plate = []);
+  if (!S.plateV) { const out = []; try { r._placed = null; if (r.grandStair) out.push(...grandPieces(r).map(platePlain)); else for (let j = 0; j < r.ch; j++) for (let i = 0; i < r.cw; i++) for (const q of placed(r, i, j)) if (!q.gone && PIECES[q.k]) out.push(platePlain(q)); } catch (e) { console.error(e); } S.plateV = out; }
+  return S.plateV;
+}
+function ownPlate() { const r = S.room, m = new Map(); if (r.plateSet) return m; const v = plateView(); r.plate = v.map((q) => { const o = clone(q); m.set(q, o); return o; }); r.plateSet = true; S.plateV = null; return m; }
 function ownDeco() { const r = S.room, m = new Map(); if (r.decoSet) return m; const v = decoView(); r.deco = v.map((d) => { const o = decoPlain(d); m.set(d, o); return o; }); r.decoSet = true; S.decoV = null; return m; }
 function own(sel) {
-  const g = sel.some((s) => s.list === 'ghosts') ? ownGhosts() : null, d = sel.some((s) => s.list === 'deco') && !S.room.decoSet ? ownDeco() : null;
+  const g = sel.some((s) => s.list === 'ghosts') ? ownGhosts() : null, d = sel.some((s) => s.list === 'deco') && !S.room.decoSet ? ownDeco() : null, pm = sel.some((s) => s.list === 'plate') && !S.room.plateSet ? ownPlate() : null;
   const find = (m, o, ks) => m.get(o) || [...m.values()].find((q) => ks.every((k) => q[k] === o[k])) || null;
-  return sel.map((s) => (s.list === 'ghosts' && g ? { list: 'spawns', o: find(g, s.o, ['kind', 'x', 'y']) } : s.list === 'deco' && d ? { list: 'deco', o: find(d, s.o, ['k', 'x', 'y']) } : s)).filter((s) => s.o);
+  return sel.map((s) => (s.list === 'ghosts' && g ? { list: 'spawns', o: find(g, s.o, ['kind', 'x', 'y']) } : s.list === 'deco' && d ? { list: 'deco', o: find(d, s.o, ['k', 'x', 'y']) } : s.list === 'plate' && pm ? { list: 'plate', o: find(pm, s.o, ['k', 'x', 'y']) } : s)).filter((s) => s.o);
 }
 function fixZones() { const r = S.room; if (!ghosts().length && !(r.zones || []).length) return; pushUndo(); const m = ownGhosts(); S.sel = S.sel.map((s) => (s.list === 'ghosts' ? { list: 'spawns', o: m.get(s.o) } : s.list === 'zones' ? null : s)).filter((s) => s && s.o); changed(); }
 
@@ -227,6 +241,7 @@ function boxOf(s) {
     case 'props': return propBox(o); case 'spawns': case 'ghosts': return foeBox(o); case 'ents': return entBox(o);
     case 'feats': return featBox(o); case 'deco': return frameBox(decoOf(), o); case 'over': return frameBox(tilesOf(), o); case 'poles': return poleBox(o);
     case 'bands': return bandBox(o); case 'walls': return wallBox(o); case 'zones': return [o.x0, o.y - 24, Math.max(16, o.x1 - o.x0), 24];
+    case 'plate': { const P = PIECES[o.k] || [16, 16]; return [o.x, o.y, P[0], P[1]]; }
     case 'bars': case 'cracks': case 'liquids': return wallBox(o); case 'bridges': return [o.x0, o.y, o.x1 - o.x0, TILE]; case 'rings': return ringBox(o);
     default: return null;
   }
@@ -254,7 +269,7 @@ function items() {
   if (tk.pieces) out.push(...pl('mid'));
   if (tk.scenery && gen) out.push(...fl('over'), ...(r.over || []).map((o) => ({ list: 'over', o })).reverse());
   if (tk.pieces) out.push(...pl('back'));
-  if (tk.scenery && gen) out.push(...dl('back'), ...(r.poles || []).map((o) => ({ list: 'poles', o })).reverse(), ...fl('back'));
+  if (tk.scenery && gen) out.push(...dl('back'), ...(r.poles || []).map((o) => ({ list: 'poles', o })).reverse(), ...fl('back'), ...plateView().map((o) => ({ list: 'plate', o })).reverse());
   if (tk.things) out.push(...G_('cracks'), ...G_('liquids'));   // (last: a pool or a crack is large, and what stands in it comes first)
   return out;
 }
@@ -272,10 +287,15 @@ function frameAlpha(atlas, k, px, py, flip) {
 }
 // (a pixel's width either way counts: a thin chain or a sconce is easy to miss by one)
 const near = (fn, x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (fn(x + dx, y + dy)) return true; return false; };
+// the district's landmark plate (assets/landmarks/<district>.png): each piece is cut from its row 256 at column a
+const plateIms = {};
+function plateIm(theme) { let im = plateIms[theme]; if (!im) { im = plateIms[theme] = new Image(); im.onload = () => { S.dirty = true; if (S.room && S.room.theme === theme && hasPlate(S.room)) fillScenery(); }; im.src = 'assets/landmarks/' + theme + '.png'; } return im.complete && im.naturalWidth ? im : null; }
+const plateA = (o) => o.a ?? (PIECES[o.k] || [])[2] ?? 0;
 function hitItem(s, x, y) {
   const b = boxOf(s), o = s.o; if (!b || !inBox([b[0] - 1, b[1] - 1, b[2] + 2, b[3] + 2], x, y)) return false;
   if (s.list === 'props') { const im = kitPic(o.ref, S.room.theme, 0); if (!im) return inBox(b, x, y);
     return near((X, Y) => { let px = Math.floor(X - b[0]); const py = Math.floor(Y - b[1]); if (px < 0 || py < 0 || px >= b[2] || py >= b[3]) return false; if (o.flip) px = b[2] - 1 - px; return alphaAt(im, px, py) > 0; }, x, y); }
+  if (s.list === 'plate') { const im = plateIm(S.room.theme); if (!im) return inBox(b, x, y); return near((X, Y) => { const px = Math.floor(X - b[0]), py = Math.floor(Y - b[1]); return px >= 0 && py >= 0 && px < b[2] && py < b[3] && alphaAt(im, plateA(o) + px, 256 + py) > 0; }, x, y); }
   const fa = s.list === 'feats' && !isCol(o) ? featAtlas(o) : s.list === 'deco' ? decoOf() : s.list === 'over' ? tilesOf() : null;
   if (fa) return near((X, Y) => frameAlpha(fa, o.k, X - b[0], Y - b[1], o.flip), x, y);
   return inBox(b, x, y);
@@ -373,8 +393,10 @@ function drawItem(s) {
     case 'ents': drawEnt(o); break;
     case 'bars': drawBar(o); break; case 'rings': drawRing(o); break; case 'bridges': drawBridge(o); break;
     case 'cracks': drawCrack(o); break; case 'liquids': drawLiquid(o); break;
+    case 'plate': drawPlate(o); break;
   }
 }
+function drawPlate(o) { const im = plateIm(S.room.theme), [w, h] = PIECES[o.k] || [16, 16]; if (im) ctx.drawImage(im, plateA(o), 256, w, h, o.x, o.y, w, h); else { ctx.strokeStyle = VIOLET; ctx.strokeRect(o.x, o.y, w, h); } }
 // the ways through, as src/enemies.js drawBar, the rings and the bridge draw them while shut (a false wall and a crack are
 // painted with the room: only their outline here)
 const VIOLET = 'rgba(200,120,255,.9)', AMBER = 'rgba(255,170,60,.9)';
@@ -432,7 +454,7 @@ function undo() { const st = S.undo.pop(); if (!st) return; S.redo.push(snap());
 function redo() { const st = S.redo.pop(); if (!st) return; S.undo.push(snap()); restore(st); }
 function begin() { pushUndo(); S.sel = own(S.sel); }
 function changed(full = true) {
-  S.hover = null; S.ghosts = null; S.decoV = null; recompose(); persist(true); checkRoom();
+  S.hover = null; S.ghosts = null; S.decoV = null; S.plateV = null; recompose(); persist(true); checkRoom();
   if (full) { inspector(); lists(); } else inspectorValues();
   if (S.mode === 'coll') collInfo(); else if (S.mode === 'bg' && full) lookPane();
   fillRoomMark();
@@ -482,11 +504,11 @@ function paste() {
   let c; try { c = JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch (e) { c = null; } if (!c || !c.items || !c.items.length) return;
   const r = S.room, same = c.theme === r.theme;
   // a room painted whole takes foes and things only; an area's own props, furnishings and ground stay in rooms of that area
-  const its = c.items.filter((it) => (r.gen || ['spawns', 'ents'].includes(it.list)) && (same || !(it.list === 'deco' || it.list === 'over' || (it.list === 'feats' && !it.o.atlas))));
+  const its = c.items.filter((it) => (r.gen || ['spawns', 'ents'].includes(it.list)) && (same || !(it.list === 'deco' || it.list === 'over' || (it.list === 'feats' && !it.o.atlas))) && (it.list !== 'plate' || hasPlate(r)));
   if (!its.length) { status('nothing copied can stand in this room (an area\'s own props, furnishings and ground stay in that area)'); return; }
   const at = (it) => anchor(it.list, it.o), x0 = Math.min(...its.map((i) => at(i)[0])), y0 = Math.max(...its.map((i) => at(i)[1])), n = [];
   let [mx, my] = S.mouse; if (mx < S.cx || mx > S.cx + viewW() || my < S.cy || my > S.cy + viewH()) { mx = S.cx + viewW() / 2; my = S.cy + viewH() / 2; }
-  pushUndo(); if (its.some((i) => i.list === 'deco')) ownDeco();
+  pushUndo(); if (its.some((i) => i.list === 'deco')) ownDeco(); if (its.some((i) => i.list === 'plate')) ownPlate();
   for (const it of its) { const o = clone(it.o);
     if (it.list === 'props') { const [a, g, k] = split(o.ref, c.theme); o.ref = (a === r.theme ? '' : a + ':') + g + '/' + k; }   // a piece keeps its own library wherever it goes
     if (o.type === 'vessel') o.id = newVessel();
@@ -527,6 +549,7 @@ const dragPlaced = (p) => !!p && (BOXED.includes(p.list) || p.list === 'bridges'
 function ghost() {
   const p = S.place, [x, y] = S.placeAt || S.mouse, alt = S.alt;
   if (GATE_LISTS.includes(p.list)) return { list: p.list, o: S.gNew ? gateBox(p, S.gNew) : gateGhost(p, x, y) };
+  if (p.list === 'plate') { const [w, h] = PIECES[p.o.k] || [16, 16]; return { list: 'plate', o: { ...clone(p.o), x: snapV(x - w / 2, alt), y: snapV(y - h / 2, alt) } }; }
   if (p.list === 'props') { const m = p.meta || {}, o = { ref: p.ref, x: snapV(x, alt), y: snapV(y, alt) }; if (m.at === 'ceil') o.at = 'top'; return { list: 'props', o }; }
   if (p.list === 'poles' || (p.list === 'feats' && p.o.k === 'col')) { const X = snapV(x, alt), [y0, y1] = colSpan(X, y); return { list: p.list, o: p.list === 'poles' ? { x: X, y0, y1 } : { k: 'col', x: X, y0, y1 } }; }
   return { list: p.list, o: { ...clone(p.o), x: snapX({ list: p.list }, x, alt), y: snapV(y, alt) } };
@@ -534,7 +557,7 @@ function ghost() {
 function startPlace(p) { S.place = p; S.sel = []; inspector(); status(S.mode === 'bg' ? (p.list === 'walls' ? 'drag out the region of wall in the room (Shift: keep placing, Esc: stop)' : 'click where the band\'s foot stands, or drag along it (Shift: keep placing, Esc: stop)') : dragPlaced(p) ? (p.list === 'bridges' ? 'click the row its deck lies on, or drag along it (Shift: keep placing, Esc: stop)' : 'click over the floor it stands on, or drag out its box (Shift: keep placing, Esc: stop)') : 'click in the room to place it (Shift: keep placing, Esc: stop)'); $('hint').textContent = 'placing ' + (p.name || p.ref || (p.o && (p.o.kind || p.o.type || p.o.k)) || ''); S.dirty = true; }
 function stopPlace() { S.place = null; S.placeAt = null; S.bgNew = null; S.gNew = null; document.querySelectorAll('.it.on').forEach((e) => e.classList.remove('on')); $('hint').textContent = ''; S.dirty = true; }
 function placeAt(shift) {
-  const g = ghost(), r = S.room; pushUndo(); if (g.list === 'deco') ownDeco();
+  const g = ghost(), r = S.room; pushUndo(); if (g.list === 'deco') ownDeco(); if (g.list === 'plate') ownPlate();
   if (g.o.type === 'vessel') g.o.id = newVessel();
   const was = ONE.includes(g.list) && (r[g.list] || []).length; if (was) r[g.list] = [];   // a room has one bridge and one crack
   if (g.list === 'cracks') { const o = g.o; for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) paintCell(x, y, T.SOLID); setTiles(r, runsOf(r)); }   // a crack is a floor of masonry
@@ -892,8 +915,9 @@ window.addEventListener('blur', () => { S.space = false; });
 
 // ---------------------------------------------------------------- the inspector
 const FIELD_ORDER = ['ref', 'k', 'atlas', 'kind', 'look', 'needs', 'type', 'item', 'what', 'text', 'x', 'y', 'x0', 'x1', 'y0', 'y1', 'layer', 'flip', 'dim', 'z', 'at', 'dy', 'p', 'drift', 'ground', 'ridge', 'dx', 'id', 'opt', 'sp', 'lv', 'kinds', 'max', 'every', 'from', 'deck'];
-const WHAT = { bars: 'Barrier', rings: 'Grapple ring', bridges: 'Floor that gives way', cracks: 'Cracked floor', props: 'Piece', deco: 'The area\'s prop', over: 'Ground dressing', poles: 'Scaffold pole', spawns: 'Foe (its place)', ghosts: 'Foe the seed stands', walls: 'Region of the back wall', bands: 'Band on the back wall', par: 'Layer behind the room', zones: 'Foe zone' };
-function whatOf(s) { if (s.list === 'liquids') return s.o.kind === 'lava' ? 'Lava' : 'Water'; if (s.list === 'bars') { const n = BAR_NAMES[s.o.kind]; return n ? n[0] : s.o.kind === 'phobos' ? 'City grille' : 'Barrier'; } if (s.list === 'feats') return isCol(s.o) ? 'Column' : s.o.atlas ? 'Set piece' : 'Furnishing'; if (s.list === 'ents') return s.o.type === 'foe' ? 'Sentry foe' : 'Thing'; return WHAT[s.list] || s.list; }
+const PLATE_NAMES = { standard: 'Standard (a hanging banner)', window: 'Window', rose: 'Rose window', 'crown niche': 'Crown niche', pillar: 'Pillar' };
+const WHAT = { plate: 'Landmark plate', bars: 'Barrier', rings: 'Grapple ring', bridges: 'Floor that gives way', cracks: 'Cracked floor', props: 'Piece', deco: 'The area\'s prop', over: 'Ground dressing', poles: 'Scaffold pole', spawns: 'Foe (its place)', ghosts: 'Foe the seed stands', walls: 'Region of the back wall', bands: 'Band on the back wall', par: 'Layer behind the room', zones: 'Foe zone' };
+function whatOf(s) { if (s.list === 'plate') return (PLATE_NAMES[s.o.k] || s.o.k) + ' (the landmark plate)'; if (s.list === 'liquids') return s.o.kind === 'lava' ? 'Lava' : 'Water'; if (s.list === 'bars') { const n = BAR_NAMES[s.o.kind]; return n ? n[0] : s.o.kind === 'phobos' ? 'City grille' : 'Barrier'; } if (s.list === 'feats') return isCol(s.o) ? 'Column' : s.o.atlas ? 'Set piece' : 'Furnishing'; if (s.list === 'ents') return s.o.type === 'foe' ? 'Sentry foe' : 'Thing'; return WHAT[s.list] || s.list; }
 const idleHint = () => ({ obj: 'Click a piece, set piece, prop, foe or thing in the room, or drag a box round several.', coll: 'Paint the room\'s collision: choose a kind and a tool on the left.', bg: 'Click a region of the back wall or a band, or pick a layer behind the room in the list on the left.' })[S.mode];
 function inspector() {
   const el = $('insp'); S.dirty = true; if (!S.room) return;
@@ -904,9 +928,11 @@ function inspector() {
   if (layered(s) && !keys.includes('layer')) keys.push('layer');
   if (flippable(s) && !keys.includes('flip')) keys.push('flip');
   if (s.list === 'walls') for (const k of ['dim', 'z']) if (!keys.includes(k)) keys.push(k);
+  if (s.list === 'plate' && o.k === 'standard' && !keys.includes('a')) keys.splice(1, 0, 'a');
   let h = `<p><b>${whatOf(s)}</b>${s.list === 'props' ? ' <span class="muted small">' + esc((metaOf(o.ref) || {}).title || '') + '</span>' : ''}</p>`;
   if (s.list === 'ghosts') h += '<p class="muted small">Stood here by the seed along one of the room\'s zones, the same every visit. Moving it, flipping it, deleting it or changing it below makes every foe of the zones a fixed place of this room\'s own.</p>';
   if (s.list === 'deco' && !r.decoSet) h += '<p class="muted small">Stood here by the seed. Changing it makes every prop the seed stood this room\'s own list.</p>';
+  if (s.list === 'plate') h += `<p class="muted small">A piece of ${esc(r.theme)}'s landmark plate (assets/landmarks/${esc(r.theme)}.png), hung on the back wall.${r.plateSet ? '' : ' Placed by its bays: changing one makes every piece of the plate this room\'s own list, as they hang now.'} x, y are its top left in px.${(o.k === 'window' || o.k === 'rose') && !r.grandStair ? ' A room shows each of the plate\'s two wall bays once: a third window or rose shows as a pier.' : ''}</p>`;
   if (s.list === 'feats' && !featShown(o)) h += `<p class="warn small">Not painted: ${r.kit ? 'a designed room paints only set pieces of an atlas of their own' : 'it does not stand clear of the masonry, or it would sit on the landmark plate\'s murals'}.</p>`;
   if (s.list === 'par' && !r.kit && r.backF !== 'none') h += '<p class="warn small">The tileset\'s back wall hides the layers behind: set the back wall to none (Look) to see them.</p>';
   for (const k of keys) h += `<div class="field"><label title="${k}">${k}</label>${fieldInput(s, k, o[k])}</div>`;
@@ -932,6 +958,9 @@ function fieldInput(s, k, v) {
   if (k === 'k' && s.list === 'deco') { const ks = (((atlasMeta(decoOf()) || {}).props) || []).map((p) => p.k); return sel(ks.includes(v) ? ks : [v, ...ks], v); }
   if (k === 'k' && s.list === 'feats' && !isCol(o)) { const M = atlasMeta(featAtlas(o)), ks = Object.keys((M && M.frames) || {}).filter((q) => o.atlas || /^(feat|hang)\d+$/.test(q)); return sel(ks.includes(v) ? ks : [v, ...ks], v); }
   if (k === 'k' && s.list === 'over') { const ks = [...new Set([...(S.room.over || []), ...(S.room.codeBase.over || [])].map((q) => q.k))]; return sel(ks.includes(v) ? ks : [v, ...ks], v); }
+  if (k === 'k' && s.list === 'plate') return sel(Object.keys(PIECES).map((q) => [q, PLATE_NAMES[q] || q]), v);
+  if (k === 'a' && s.list === 'plate') return o.k === 'standard' ? sel([['736', 'the first hanging'], ['832', 'the second hanging']], String(v ?? 736)) : `<span class="small muted">${esc(val)}</span>`;
+  if (['sill', 'lancet', 'inner', 'corbel'].includes(k) && s.list === 'plate') return `<input type="checkbox" data-k="${k}"${v ? ' checked' : ''}>`;
   if (k === 'atlas') return `<span class="small muted">${esc(val)}</span>`;
   if (typeof v === 'function') return '<span class="small muted">(worked out by its code)</span>';
   if (k === 'kind' && s.list === 'bars') { const ks = gateKinds().filter((g) => g.list === 'bars'), cur = o.kind === 'phobos' ? o.needs : v; return sel(ks.map((g) => [g.o.kind === 'phobos' ? g.o.needs : g.o.kind, g.name]).concat(ks.some((g) => (g.o.kind === 'phobos' ? g.o.needs : g.o.kind) === cur) ? [] : [[cur, cur]]), cur); }
@@ -957,6 +986,9 @@ function setField(k, inp) {
   let v = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? (inp.value === '' ? undefined : +inp.value) : k === 'kinds' ? inp.value.split(/[\s,]+/).filter(Boolean) : TEXTK.includes(k) ? inp.value : parseVal(inp.value);
   if (['dim', 'flip', 'layer', 'z', 'deck', 'from'].includes(k) && !v) v = undefined;
   if (k === 'layer' && v) { setLayer(s, v); changed(); return; }
+  if (s.list === 'plate' && ['sill', 'lancet', 'inner', 'corbel'].includes(k) && !v) v = undefined;
+  if (s.list === 'plate' && k === 'k') { o.k = v; delete o.a; if (v !== 'window' && v !== 'rose') { delete o.sill; delete o.lancet; } if (v !== 'crown niche') delete o.corbel; changed(); return; }
+  if (s.list === 'plate' && k === 'a') { if (o.k === 'standard' && +v === 832) o.a = 832; else delete o.a; changed(); return; }
   if (k === 'kind' && s.list === 'bars') { const g = gateKinds().find((q) => q.list === 'bars' && (q.o.kind === 'phobos' ? q.o.needs : q.o.kind) === v); if (g) { for (const q of ['kind', 'look', 'needs', 'text', 'atlas']) delete o[q]; Object.assign(o, clone(g.o)); } changed(); return; }
   if (v === undefined) delete o[k]; else o[k] = v;
   if (k === 'text' && typeof v === 'string') o.text = v.toUpperCase();   // game strings stay in capitals (sentence() sets them as prose)
@@ -1026,9 +1058,18 @@ function fillScenery() {
   if (r.kit) { const g = sec('Scaffold', 'A standard from the floor under the pointer to the vault over it.'); const d = document.createElement('div'); d.className = 'it'; const [TW, TH] = thumbSize(), c = canvasOf(TW, TH), x = c.getContext('2d'), m = TW >> 1; POLE.forEach((q, i) => { x.fillStyle = q; x.fillRect(m - 2 + i, 2, 1, TH - 4); }); x.fillStyle = POLE[3]; x.fillRect(m - 3, TH / 3, 6, 2); d.appendChild(c); d.insertAdjacentHTML('beforeend', '<span>pole</span>'); d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); startPlace({ list: 'poles', o: {}, name: 'pole' }); }); g.appendChild(d); }
   for (const a of new Set([...(r.feats || []), ...(r.codeBase.feats || [])].filter((f) => f.atlas).map((f) => f.atlas))) { const M = atlasMeta(a); if (!M) continue; const g = sec(`Set pieces: ${a}`); let n = 0;
     for (const k of Object.keys(M.frames)) { item(g, a, k, k, { list: 'feats', o: { k, atlas: a }, name: k }); if (++n >= 400) break; } }
+  if (hasPlate(r)) { const g = sec('Landmark plate', `${r.theme}'s plate: its standards, windows, crown niche and pillars on the back wall.${r.plateSet ? '' : ' Those in the room hang where its bays put them: changing one makes them all this room\'s own.'}${r.noPlate ? ' The plate is off in this room (Background · Look).' : ''}`);
+    for (const [k, a, name] of [['standard', 736, 'standard'], ['standard', 832, 'standard (the other)'], ['window', 320, 'window'], ['rose', 480, 'rose window'], ['crown niche', 0, 'crown niche'], ['pillar', 640, 'pillar']]) {
+      const d = document.createElement('div'); d.className = 'it'; d.title = `${name}\nassets/landmarks/${r.theme}.png`; d.appendChild(plateThumb(k, a)); d.insertAdjacentHTML('beforeend', `<span>${esc(name)}</span>`);
+      d.addEventListener('click', () => { stopPlace(); d.classList.add('on'); startPlace({ list: 'plate', o: a !== PIECES[k][2] ? { k, a } : { k }, name }); }); g.appendChild(d); } }
   const ov = [...new Set([...(r.over || []), ...(r.codeBase.over || [])].map((o) => o.k))];
   if (ov.length && tm) { const g = sec('Ground dressing'); for (const k of ov) if (tm.frames[k]) item(g, tilesOf(), k, k, { list: 'over', o: { k }, name: k }); }
   if (!el.children.length) el.innerHTML = '<p class="muted">This area has no scenery of its own to set.</p>';
+}
+function plateThumb(k, a) {
+  const [W, H] = thumbSize(), c = canvasOf(W, H), x = c.getContext('2d'), [w, h] = PIECES[k], im = plateIm(S.room.theme); x.imageSmoothingEnabled = false;
+  if (!im) return c;   // (the palette is filled again once the plate is in: plateIm)
+  const sc = Math.min(W / w, H / h); x.drawImage(im, a, 256, w, h, (W - w * sc) / 2, (H - h * sc) / 2, w * sc, h * sc); return c;
 }
 const allFoes = () => [...ZOMBIES, ...Object.keys(KINDS).sort()];
 const icons = {}; let iconT = 0, iconTries = 0;
@@ -1108,7 +1149,7 @@ const abilities = () => [...new Set([...Object.values(GATES).map((g) => g.needs)
 const rowOf = (list, i, a, b, dim) => `<div class="it list-row${dim ? ' dim' : ''}" data-list="${list}" data-i="${i}"><span>${esc(a)}</span><small>${esc(b)}</small></div>`;
 const where = (x, y) => `tile ${Math.floor(x / 16)}, row ${Math.floor(y / 16)}`;
 const featName = (f) => (isCol(f) ? 'column' : f.atlas ? f.atlas + ' · ' + f.k : f.k);
-const arrOf = (list) => (list === 'deco' ? decoView() : list === 'ghosts' ? ghosts() : S.room[list] || []);
+const arrOf = (list) => (list === 'deco' ? decoView() : list === 'plate' ? plateView() : list === 'ghosts' ? ghosts() : S.room[list] || []);
 const sec = (title, list, arr, fn, extra = '') => `<div class="rl"><h3>${title} (${arr.length})</h3>${arr.map((o, i) => { const [a, b, dim] = fn(o); return rowOf(list, i, a, b, dim); }).join('')}${extra}</div>`;
 function wireRows(el) { el.querySelectorAll('[data-list]').forEach((d) => d.addEventListener('click', () => { const list = d.dataset.list, o = arrOf(list)[+d.dataset.i]; if (!o) return; S.sel = [{ list, o }]; if (list !== 'par') focusOn(S.sel[0]); inspector(); if (S.mode === 'bg') bgLists(); S.dirty = true; })); }
 function focusOn(s) { const b = boxOf(s); if (!b) return; S.cx = b[0] + b[2] / 2 - viewW() / 2; S.cy = b[1] + b[3] / 2 - viewH() / 2; clampCam(); }
@@ -1121,6 +1162,7 @@ function roomLists() {
     const D = decoView(); if (D.length || r.decoSet) h += sec(`${r.theme}'s props${r.decoSet ? '' : ' (stood by the seed)'}`, 'deco', D, (d) => [d.k, where(d.x, d.y) + (decoLayer(d) === 'front' ? ', in front' : '')]);
     if ((r.over || []).length) h += sec('Ground dressing', 'over', r.over, (o) => [o.k, where(o.x, o.y)]);
     if ((r.poles || []).length) h += sec('Scaffold poles', 'poles', r.poles, (q) => ['pole', where(q.x, q.y1)]);
+    const PV = plateView(); if (PV.length || r.plateSet) h += sec(`Landmark plate${r.plateSet ? '' : ' (hung by its bays)'}`, 'plate', PV, (q) => [PLATE_NAMES[q.k] || q.k, where(q.x + (PIECES[q.k] || [0])[0] / 2, q.y)]);
   }
   h += sec('Foes in their places', 'spawns', r.spawns || [], (s) => [s.kind, where(s.x, s.y)]);
   const Z = r.zones || [], gs = ghosts();
@@ -1163,6 +1205,9 @@ const inWall = (x, y) => S.room.at(Math.floor(x / TILE), Math.floor((y - 6) / TI
 function checkRoom() {
   const r = S.room, W = [], add = (msg, s, x, y) => W.push({ msg, s, x, y });
   if (!r) return;
+  if (r.plateSet && !r.noPlate) { const P = plateView(), bays = P.filter((q) => q.k === 'window' || q.k === 'rose');
+    for (const o of P) { const [w, h] = PIECES[o.k] || [0, 0]; if (crossed(r, { ...o, w, h })) add(`a stair crosses the plate's ${PLATE_NAMES[o.k] || o.k}`, { list: 'plate', o }, o.x + w / 2, o.y + h); }
+    if (bays.length > 2 && !r.grandStair) add(`${bays.length} windows and roses: a room shows the plate's two wall bays once each, the rest as piers`, { list: 'plate', o: bays[2] }, bays[2].x + 80, bays[2].y + 256); }
   const near = (o) => r.doors.find((d) => o.x > d.x - 24 && o.x < d.x + d.w + 24 && o.y > d.y && o.y <= d.y + d.h + 2);
   for (const o of r.spawns || []) { const K = KINDS[o.kind], sp = (K && K.spawn) || 'edge', s = { list: 'spawns', o };
     const free = ['air', 'wave', 'ceiling', 'place'].includes(sp) || (K && (K.fly || K.air));   // fliers, things that hang, and kinds set in place by their family (a weaver on its web)
@@ -1329,4 +1374,4 @@ const want = (location.hash.match(/room=([\w-]+)/) || [])[1] || new URLSearchPar
 const wantMode = new URLSearchParams(location.search).get('mode'); if (MODES[wantMode]) S.mode = wantMode;
 openRoom(want);
 requestAnimationFrame(frame);
-window.__roomedit = { S, ROOMS, WORK, EDITS, openRoom, recompose, items, bgItems, boxOf, pick, setMode, ghosts, decoView, stateOf, applyState, checkWork, changed, own, pushUndo, save: () => clone(WORK) };   // for tests and the console
+window.__roomedit = { S, ROOMS, WORK, EDITS, art: () => art, plateView, ownPlate, openRoom, recompose, items, bgItems, boxOf, pick, setMode, ghosts, decoView, stateOf, applyState, checkWork, changed, own, pushUndo, save: () => clone(WORK) };   // for tests and the console

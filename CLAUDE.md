@@ -16,7 +16,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.
 - Any room can be edited by hand in the room editor (`edit/`, online at https://agilancer.github.io/vesperwrithe/edit/, see
   `docs/ROOM_EDITOR.md`), on its keys 1, 2, 3 (never `/` or `'`): what stands in it (library pieces from any area, its set
-  pieces, furnishings and the area's props, the foes' places and the seed's, chests and other things, the ways through: barriers,
+  pieces, furnishings and the area's props, the foes' places and the seed's, chests and other things, the landmark plate's standards, windows, niche and
+  pillars, the ways through: barriers,
   rings, a floor that gives way, a cracked floor, water and lava), its collision (ledge kinds, stair stuff, whole flights), and
   its background (wall regions, bands, the layers behind, fog, skin, plate). Its Publish button, or `node tools/room_import.mjs <file>` for a saved .json, writes
   into `src/roomedits.js`, which is laid over each room after its code builds it. Never edit that file by hand, and

@@ -46,10 +46,36 @@ export const modeOf = (r, i, j) => (r.theme === 'barbican' ? (r.id.split('_')[1]
 // cells whose pieces furnish() draws by hand (a vent, a loft's louvre, a single-height wall bay)
 export const handBay = (r, mode) => ['chainmarket_k', 'chainmarket_m', 'cinder_m', 'cinder_o', 'rookeries_d', 'rookeries_f', 'rookeries_h'].includes(r.id) || mode === 11;
 
+// The plate's pieces by kind: their size (px) and where on the plate (a: the column; b is 256 for all) each is cut from
+// (a standard has two hangings, 736 and 832; a window's bay is 320, a rose's 480)
+export const PIECES = { standard: [96, 202, 736], window: [160, 256, 320], rose: [160, 256, 480], 'crown niche': [320, 288, 0], pillar: [64, 288, 640] };
+// A room edited by hand (src/roomedits.js plate) holds its own list of pieces, r.plate [{ k, x, y, a?, sill?, lancet?, inner? }]
+// (x, y: the top left, px); each is laid in the cell its middle stands in, as it is, never moved off a stair.
+const ownCell = (r, q, i, j) => { const [w, h] = PIECES[q.k] || [0, 0]; return Math.max(0, Math.min(r.cw - 1, Math.floor((q.x + w / 2) / 640))) === i && Math.max(0, Math.min(r.ch - 1, Math.floor((q.y + h / 2) / 400))) === j; };
+export const ownPieces = (r, i, j) => (r.plate || []).filter((q) => q && PIECES[q.k] && ownCell(r, q, i, j)).map((q) => { const [w, h, a] = PIECES[q.k]; return { ...q, w, h, a: q.a ?? a, b: 256 }; });
+// A grand stair's pieces (src/castle.js grandStair), as src/landmarks.js furnish lays them: on its first floor the crown
+// niche on its corbel (the spire: a window on a sill) and two standards; on each floor over it a window or a rose over the
+// gallery and a standard opposite (the spire: on every other floor).
+export function grandPieces(r) {
+  const out = [], high = r.theme === 'spire', flip = r.grandStair === 'W';
+  const put = (k, x, y, o) => { const [w, h, a] = PIECES[k]; out.push({ k, x, y, w, h, a, b: 256, ...o }); };
+  for (let j = 0; j < r.ch; j++) for (let i = 0; i < r.cw; i++) {
+    const x = 640 * i, y = 400 * j, bottom = y + 368, center = x + 320, side = (u, w) => x + (flip ? 640 - u - w : u);
+    if (j === 0 && high) put('window', center - 80, bottom - 256, { sill: true });
+    else if (j === 0) put('crown niche', center - 160, bottom - 48 - 288, { corbel: true });
+    else { const gx = side(high ? 416 : 464, 160), gy = y + 144, rose = (j + (high ? 0 : 1)) % 2; put(rose ? 'rose' : 'window', gx, gy - 256, high ? { sill: true } : {}); }
+    if (!high || j === 0) put('standard', x + 60, y + 30, { a: j % 2 ? 832 : 736 });
+    else if (j % 2) put('standard', side(56, 96), y + 10, { a: 832 });
+    if (j === 0) put('standard', x + 475, y + 30);
+  }
+  return out;
+}
 // The pieces the plate sets in cell (i, j), where its bay puts them: { k, x, y, w, h, a, b } (px; a, b: where on the
 // plate), lancet: a punched-through window, sill: a stone sill under it. The grand stair's bays are its own.
 export function cellPieces(r, i, j) {
-  const spec = commissions[r.theme]; if (!spec || r.grandStair || open(r)) return [];
+  const spec = commissions[r.theme]; if (!spec || open(r)) return [];
+  if (r.plateSet) return ownPieces(r, i, j);
+  if (r.grandStair) return [];   // (its bays are its own: grandPieces)
   const custom = spec[3] === 'studio', high = r.theme === 'spire', outside = exposed(r), seed = phase(r.id);
   const x = 640 * i, y = 400 * j, mode = modeOf(r, i, j);
   if (mode === 9 || (outside && mode !== 1)) return [];
@@ -114,6 +140,7 @@ const solids = (r, p) => { let n = 0; for (let x = Math.floor(p.x / TILE); x <= 
 export function placed(r, i, j) {
   if (!r._placed || r._placedG !== r.g) { r._placed = {}; r._placedG = r.g; }   // (r._plates is the painter's list of laid bays)
   const key = i + ',' + j; if (r._placed[key]) return r._placed[key];
+  if (r.plateSet) return (r._placed[key] = cellPieces(r, i, j));   // (set by hand: where it was put)
   const out = [], x0 = 640 * i, x1 = Math.min(r.w * TILE, x0 + 640);
   for (const p of cellPieces(r, i, j)) {
     if (!r.g || !crossed(r, p)) { out.push(p); continue; }
