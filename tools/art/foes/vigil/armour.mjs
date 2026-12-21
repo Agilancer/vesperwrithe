@@ -67,12 +67,13 @@ const visors=[
  ['1222G34kkkkkeEkk','122g23344Gk45566','.12g23345G56k56k6','.11223345G55k55k5','..1223234G54k54k4','..122g334G444444','...12g334G43333','....1gg34G4332','.......2gG42','.........g']
 ];
 // Caldris's own helm: a gothic sallet, its tail swept back over the nape, one burning sight, a bevor with breaths.
+// Its crown is plain red, lit in a band along its upper front edge, never a pale spot ringed in gilt (that reads as an eye).
 const VOW=[
- '..........gGGg.......',
- '.......ggG4566Gg.....',
- '.....gG34455666Gg....',
- '....g2334455666655g..',
- '...g233445556666555..',
+ '..........3344.......',
+ '.......122334455.....',
+ '.....112233445565....',
+ '....g2233344455654g..',
+ '...g233344455566555..',
  '..g2233445556665554g.',
  '.g12233445555655544G.',
  '.1122334455555554443G',
@@ -103,7 +104,7 @@ function vowCrest(L,J,D,wind){
   lay(path.slice(1).map(([a,b],n)=>[a+1,b-1.6-n*.3]),[1,1.6,1.6,1.2,1],()=>P[3]);
   lay(path.slice(1,4).map(([a,b],n)=>[a+1.4,b-2-n*.3]),[1,1.2,1],()=>P[4]);
   lay(path.slice(2).map(([a,b])=>[a+2,b+2.4]),[1,1.4,1.4,1],()=>P[0]);
-  sculpt(L,J.pts([[-5,3],[-4,-2],[0,-4],[4,-2],[6,3]]),D,{spec:true,bevel:1.5,base:.55});
+  sculpt(L,J.pts([[-8,3],[-7,0],[-3,-2],[1,0],[2,3]]),D,{bevel:1.2,base:.42});
 }
 // Caldris's cloak is bordered in gilt the whole way round its trailing edge and its top, two pixels deep: the dark side
 // of the outer row, and the inner row lit where the edge faces up into the light. Without it the violet melts into a
