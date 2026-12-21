@@ -65,11 +65,102 @@ export const SETS = {
 // the names of the harness the road began with (src/gear.js), so no new piece takes one
 const OLD_NAMES = ['Padded Jack', "Sexton's Mail", 'Wine Brigandine', 'Ossuary Hauberk', "Pilgrim's Cuirass", 'Moonsteel Harness', 'Road Scarf', 'Mourning Scarf', 'Raven Scarf', 'Ember Scarf', 'Vesper Stole', "King's Pall",
   'Worn Boots', 'Grave Treads', 'Hare Boots', "Founder's Boots", 'Featherstep', 'Iron Band', 'Ruby Signet', 'Sapphire Loop', 'Emerald Knot', 'Blood Ring', 'Moon Ring', "Miser's Ring", "Scholar's Ring"];
+// ---------------------------------------------------------------- the liveries of the sets
+// Every piece of a set that SHOWS on him (its coat, its scarf, its boots) is in the set's livery, whatever its parts
+// say, so the pieces of one set match when they are worn together:
+//   cloth   the coat's own colour                    second  the other tincture: the coat's border, cuffs and lining,
+//   metal   the braid, studs, buckles and caps               the SCARF's own dye, the boots' cuff
+//   hide    the boots' leather                       mark    the device each piece carries in its own way (on the
+//   air     what the best of the set shed: [shape,           skirt, at the scarf's ends, at the ankle)
+//           ramp] (src/coatfx.js)                    words   the colours as they are written: cloth, second, metal
+// Master ramps ('GROUP.name' of assets/art.json's palette, 'A+B' joins two short ones); nothing here invents a colour.
+// The table is shared by src/coat.js (coats and boots), the scarf's painter and the icons: change it nowhere else.
+export const LIVERY = {
+  sexton: { cloth: 'GARRISON.ash', second: 'ENV.verdigris+HERO.verdigris', metal: 'HERO.iron', hide: 'ARMS.ebony', mark: 'cross', air: ['wisp', 'ENV.verdigris+HERO.verdigris'], words: ['grave-grey', 'grave-green', 'black iron'] },
+  vigil: { cloth: 'FOLK.indigo', second: 'ARMS.ivory', metal: 'ENV.glassG', hide: 'FOLK.slate', mark: 'flame', air: ['diamond', 'ENV.glassG'], words: ['vigil-blue', 'wax-white', 'candle gold'] },
+  rookery: { cloth: 'GARRISON.tails', second: 'ARMS.teal', metal: 'ARMS.silver', hide: 'ARMS.ebony', mark: 'feather', air: ['feather', 'GARRISON.tails'], words: ['rook-black', 'sheen-green', 'silver'] },
+  founder: { cloth: 'GARRISON.apron', second: 'ARMS.ember', metal: 'GARRISON.brass', hide: 'ARMS.horn', mark: 'bell', air: ['cross', 'ENV.flame'], words: ['apron-brown', 'forge-orange', 'bell brass'] },
+  pilgrim: { cloth: 'ARMS.ash', second: 'ARMS.linen', metal: 'GARRISON.brass', hide: 'ZOMBIE.boot', mark: 'shell', air: ['puff', 'ARMS.ash'], words: ['road-dun', 'undyed linen', 'shell brass'] },
+  widow: { cloth: 'GARRISON.wine', second: 'FOLK.black', metal: 'HERO.gold', hide: 'FOLK.black', mark: 'rose', air: ['petal', 'GARRISON.rose'], words: ['widow\'s wine', 'mourning black', 'gold'] },
+  ossuary: { cloth: 'ARMS.ivory', second: 'ARMS.crimson', metal: 'HERO.iron', hide: 'ARMS.linen', mark: 'rib', air: ['flake', 'ARMS.ivory'], words: ['bone-white', 'blood-red', 'black iron'] },
+  starless: { cloth: 'ARMS.obsidian', second: 'GARRISON.star', metal: 'GARRISON.starfire', hide: 'ARMS.ebony', mark: 'eclipse', air: ['cross', 'GARRISON.starfire'], words: ['void-black', 'night-blue', 'starfire'] },
+};
+export const LIVERIED = ['armour', 'scarf', 'boots'];   // the slots a livery shows in
+const SET_OWNER = { sexton: "the sexton's", vigil: "the last vigil's", rookery: "the rookery's", founder: "the bell-founder's", pilgrim: "the pilgrim's", widow: "the widow's", ossuary: "the ossuary's", starless: 'the starless' };
+// what a liveried piece says it is made of, in place of what its parts would have said (the longest of these that leaves its second line room)
+const liveryLines = (slot, set) => { const [c, s, m] = LIVERY[set].words, o = SET_OWNER[set];
+  return slot === 'scarf' ? [`In ${o} livery: ${s}, worked in ${c} and ${m}.`, `In ${o} livery: ${s}, worked in ${c}.`, `In ${o} ${s}.`]
+    : slot === 'boots' ? [`In ${o} livery: cuffed ${s}, shod in ${m}.`, `In ${o} livery, cuffed ${s}.`, `In ${o} livery.`]
+    : [`In ${o} livery: ${c}, edged ${s}, ${m} at the seams.`, `In ${o} livery: ${c}, edged ${s}.`, `In ${o} ${c}.`]; };
 const SET_IDS = Object.keys(SETS), SET_WORD = { sexton: 'Sexton', vigil: 'Vigil', rookery: 'Rookery', founder: 'Founder', pilgrim: 'Pilgrim', widow: 'Widow', ossuary: 'Ossuary', starless: 'Starless' };
 const METAL_WORD = { steel: 'steel', iron: 'black iron', bronze: 'bronze', silver: 'silver', gold: 'gilt', rust: 'rusted iron', obsidian: 'black glass', verdigris: 'green bronze', blued: 'blued steel', copper: 'copper', linen: 'quilted linen', leather: 'boiled leather', plum: 'plum velvet', teal: 'sea-green cloth', black: 'black leather', ash: 'pale suede', horn: 'horn', ivory: 'ivory' };
 const GIFT_LINE = { int: 'The mind clears under it.', con: 'He feels harder to kill.', firm: 'He is hard to shift.', lck: 'Fortune keeps it company.', xp: 'He learns faster in it.', regen: 'Mana gathers in it.', crit: 'His blows find the gaps.', thorns: 'It bites back.',
   mend: 'Small wounds close under it.', str: 'His arm feels stronger.', atk: 'His blows land harder.', jump: 'He leaps a little higher.', speed: 'He runs a little faster.', gold: 'Coins find their way to it.', leech: 'Every death feeds the wearer.', def: 'It turns a blow.', quick: 'His swings come quicker.' };
 
+// ---------------------------------------------------------------- the second forging
+// More of a slot, made AFTER everything above so the first forging stays as it was to the letter (ids, names, parts,
+// gifts and words: node tools/check_kit.mjs holds it to that). A slot named here gets `n` more pieces from its own seed,
+// their tiers running 0 to 17 again (plain at the gate, the whole show at the end), their ids following on from the
+// slot's last. An entry may widen what the slot is made of: `parts` (lists that REPLACE the first forging's, part by
+// part), `nouns` (added to them), `gifts`, and `fix(piece, i)` for anything a piece needs done by hand (a signed name,
+// a set, a relic). A scarf's `look` is made from its parts as before.
+const FORGE2 = {
+  // (the coats' entry:  armour: { n: 60, ... },)
+  //
+  //
+  // (the scarves' entry:  scarf: { n: 60, ... },)
+  //
+  //
+  // (the boots' entry:  boots: { n: 60, ... },)
+};
+// The ladder of a set. In the first forging a set's pieces fell where they fell (a coat at tier 9, its boots at 16). The
+// second forging fills the gaps: by the end of it every set has a coat, a scarf and a pair of boots that are not relics
+// EARLY (tiers 0-5), in the MIDDLE (6-11) and LATE (12-17), so a whole set can be worn together at any depth of the road.
+// -> Map(index in the second forging -> set) for a slot, from what the first forging already gave it
+const BAND = (t) => (t < 6 ? 0 : t < 12 ? 1 : 2), SPAN = [[7, 19], [27, 39], [47, 59]];   // where in a forging of sixty a band's set pieces are made (tiers 2-5, 8-11, 14-17)
+function ladder(mine, n) {
+  const at = new Map();
+  for (let b = 0; b < 3; b++) {
+    const sets = SET_IDS.filter((set) => !mine.some((q) => q.set === set && !q.rare && BAND(q.tier) === b)), free = [];
+    for (let i = Math.round((SPAN[b][0] * n) / 60); i <= Math.min(n - 1, Math.round((SPAN[b][1] * n) / 60)); i++) if (i % 9 !== 8) free.push(i);   // (never a relic: a set is something he can put together)
+    sets.forEach((set, k) => at.set(free[Math.floor((k * free.length) / sets.length)], set));
+  }
+  return at;
+}
+
+// one piece of a slot: parts like no other of the slot, its gifts, a name nobody has and a line of its own
+function forge(slot, S, R, i, tier, made, names, texts, setOf = (k) => (k % 7 === 3 ? SET_IDS[(k + KIT_SLOTS.indexOf(slot)) % SET_IDS.length] : null)) {
+  let parts = null;
+  for (let tries = 0; tries < 300 && !parts; tries++) { const p = {}; for (const [k, o] of Object.entries(S.parts)) p[k] = pickR(R, o); if (slot === 'scarf') { if (p.texture === 'runes' && i % 3) p.texture = 'silk'; const one = p.pattern === 'plain' && !['beaded', 'runes'].includes(p.texture); if (one) p.alt = p.dye; else if (p.alt === p.dye) continue; }   // a plain scarf shows no second colour
+    if (!made.some((m) => Object.keys(p).every((k) => m[k] === p[k]) || (slot !== 'scarf' && slot !== 'ring' && slot !== 'amulet' && Object.keys(p).filter((k) => m[k] !== p[k]).length < 2))) parts = p; }
+  made.push(parts);
+  const piece = { slot, tier, parts };
+  if (S.stat) piece[S.stat] = GIFT[S.stat](tier) + (parts.shape === 'great' || parts.shape === 'harness' || parts.shape === 'sabaton' ? 1 : 0) - (parts.shape === 'robe' || parts.shape === 'hood' || parts.shape === 'circlet' || parts.shape === 'sandal' ? 1 : 0);
+  const n = 1 + (tier > 6 ? 1 : 0) + (tier > 13 && R() < 0.5 ? 1 : 0), gs = [];
+  while (gs.length < n) { const g = pickR(R, S.gifts); if (!gs.includes(g) && g !== S.stat) gs.push(g); }
+  for (const g of gs) piece[g] = GIFT[g](tier);
+  if (slot === 'scarf' && parts.texture === 'runes') piece.int = (piece.int || 0) + 1 + Math.floor(tier / 4);
+  { const st = setOf(i); if (st) piece.set = st; }
+  if (i % 9 === 8) piece.rare = true;
+  // a name nobody else has
+  const nounOf = () => pickR(R, S.nouns[slot === 'scarf' ? parts.texture : parts.shape || parts.setting || parts.pendant]);
+  for (let tries = 0; tries < 400; tries++) {
+    const noun = nounOf(), r = R(); let nm;
+    if (piece.set && r < 0.6) nm = `${SET_WORD[piece.set]} ${noun}`;
+    else if (slot === 'scarf' && r < 0.4) nm = `${DYE_WORD[parts.dye].replace(/^./, (c) => c.toUpperCase()).replace(/-(.)/, (m, c) => '-' + c)} ${noun}`;
+    else if (r < 0.3) nm = `${pickR(R, ROLES)}'s ${noun}`; else if (r < 0.52) nm = `${pickR(R, ADJ)} ${noun}`; else if (r < 0.66) nm = `${pickR(R, PLACE_ADJ)} ${noun}`;
+    else if (r < 0.82) nm = `${noun} of ${pickR(R, OF)}`; else nm = `${pickR(R, PEOPLE)}'s ${noun}`;
+    if (nm.length > 24 || names.has(nm)) continue; names.add(nm); piece.name = nm; break;
+  }
+  if (!piece.name) throw new Error('no name for a ' + slot);
+  const p = parts, mat = slot === 'scarf' ? `${[PAT_WORD[p.pattern], DYE_WORD[p.dye]].filter(Boolean).join(' ')} ${TEX_WORD[p.texture]}${p.alt === p.dye ? '' : ', worked in ' + DYE_WORD[p.alt]}.`
+    : slot === 'ring' ? `${METAL_WORD[p.metal][0].toUpperCase() + METAL_WORD[p.metal].slice(1)}${p.gem === 'none' ? ', no stone' : ' set with ' + p.gem}.`
+    : slot === 'amulet' ? `${METAL_WORD[p.metal][0].toUpperCase() + METAL_WORD[p.metal].slice(1)} on a ${p.chain === 'cord' || p.chain === 'leather' ? p.chain : METAL_WORD[p.chain] + ' chain'}${p.gem === 'none' ? '' : ', ' + p.gem + ' at the heart'}.`
+    : `${METAL_WORD[p.metal][0].toUpperCase() + METAL_WORD[p.metal].slice(1)}, ${METAL_WORD[p.trim] || p.trim} at the edges.`;
+  for (let tries = 0; tries < 300; tries++) { const t = `${mat} ${R() < 0.45 ? GIFT_LINE[gs[0]] : pickR(R, LORE)}`; if (t.length > 118 || texts.has(t)) continue; texts.add(t); piece.text = t[0].toUpperCase() + t.slice(1); break; }
+  if (slot === 'scarf') piece.look = { dye: p.dye, alt: p.alt, pattern: p.pattern, texture: p.texture };
+  return piece;
+}
 function build() {
   const out = {}, names = TAKEN, texts = new Set();
   for (const n of OLD_NAMES) names.add(n);
@@ -77,38 +168,26 @@ function build() {
     const S = SLOT[slot], R = rng(hashStr('kit:' + slot)), made = [];
     for (let i = 0; i < S.n + (S.more || 0); i++) {   // `more`: pieces added after the first were out in the world (their tiers run 13 up, and nothing made before them changes)
       const tier = i >= S.n ? Math.min(17, 13 + i - S.n) : Math.min(17, Math.floor((i * 18) / S.n)), id = slot + String(i + 1).padStart(2, '0');
-      let parts = null;
-      for (let tries = 0; tries < 300 && !parts; tries++) { const p = {}; for (const [k, o] of Object.entries(S.parts)) p[k] = pickR(R, o); if (slot === 'scarf') { if (p.texture === 'runes' && i % 3) p.texture = 'silk'; const one = p.pattern === 'plain' && !['beaded', 'runes'].includes(p.texture); if (one) p.alt = p.dye; else if (p.alt === p.dye) continue; }   // a plain scarf shows no second colour
-        if (!made.some((m) => Object.keys(p).every((k) => m[k] === p[k]) || (slot !== 'scarf' && slot !== 'ring' && slot !== 'amulet' && Object.keys(p).filter((k) => m[k] !== p[k]).length < 2))) parts = p; }
-      made.push(parts);
-      const piece = { slot, tier, parts };
-      if (S.stat) piece[S.stat] = GIFT[S.stat](tier) + (parts.shape === 'great' || parts.shape === 'harness' || parts.shape === 'sabaton' ? 1 : 0) - (parts.shape === 'robe' || parts.shape === 'hood' || parts.shape === 'circlet' || parts.shape === 'sandal' ? 1 : 0);
-      const n = 1 + (tier > 6 ? 1 : 0) + (tier > 13 && R() < 0.5 ? 1 : 0), gs = [];
-      while (gs.length < n) { const g = pickR(R, S.gifts); if (!gs.includes(g) && g !== S.stat) gs.push(g); }
-      for (const g of gs) piece[g] = GIFT[g](tier);
-      if (slot === 'scarf' && parts.texture === 'runes') piece.int = (piece.int || 0) + 1 + Math.floor(tier / 4);
-      if (i % 7 === 3) piece.set = SET_IDS[(i + KIT_SLOTS.indexOf(slot)) % SET_IDS.length];
-      if (i % 9 === 8) piece.rare = true;
-      // a name nobody else has
-      const nounOf = () => pickR(R, S.nouns[slot === 'scarf' ? parts.texture : parts.shape || parts.setting || parts.pendant]);
-      for (let tries = 0; tries < 400; tries++) {
-        const noun = nounOf(), r = R(); let nm;
-        if (piece.set && r < 0.6) nm = `${SET_WORD[piece.set]} ${noun}`;
-        else if (slot === 'scarf' && r < 0.4) nm = `${DYE_WORD[parts.dye].replace(/^./, (c) => c.toUpperCase()).replace(/-(.)/, (m, c) => '-' + c)} ${noun}`;
-        else if (r < 0.3) nm = `${pickR(R, ROLES)}'s ${noun}`; else if (r < 0.52) nm = `${pickR(R, ADJ)} ${noun}`; else if (r < 0.66) nm = `${pickR(R, PLACE_ADJ)} ${noun}`;
-        else if (r < 0.82) nm = `${noun} of ${pickR(R, OF)}`; else nm = `${pickR(R, PEOPLE)}'s ${noun}`;
-        if (nm.length > 24 || names.has(nm)) continue; names.add(nm); piece.name = nm; break;
-      }
-      if (!piece.name) throw new Error('no name for a ' + slot);
-      const p = parts, mat = slot === 'scarf' ? `${[PAT_WORD[p.pattern], DYE_WORD[p.dye]].filter(Boolean).join(' ')} ${TEX_WORD[p.texture]}${p.alt === p.dye ? '' : ', worked in ' + DYE_WORD[p.alt]}.`
-        : slot === 'ring' ? `${METAL_WORD[p.metal][0].toUpperCase() + METAL_WORD[p.metal].slice(1)}${p.gem === 'none' ? ', no stone' : ' set with ' + p.gem}.`
-        : slot === 'amulet' ? `${METAL_WORD[p.metal][0].toUpperCase() + METAL_WORD[p.metal].slice(1)} on a ${p.chain === 'cord' || p.chain === 'leather' ? p.chain : METAL_WORD[p.chain] + ' chain'}${p.gem === 'none' ? '' : ', ' + p.gem + ' at the heart'}.`
-        : `${METAL_WORD[p.metal][0].toUpperCase() + METAL_WORD[p.metal].slice(1)}, ${METAL_WORD[p.trim] || p.trim} at the edges.`;
-      for (let tries = 0; tries < 300; tries++) { const t = `${mat} ${R() < 0.45 ? GIFT_LINE[gs[0]] : pickR(R, LORE)}`; if (t.length > 118 || texts.has(t)) continue; texts.add(t); piece.text = t[0].toUpperCase() + t.slice(1); break; }
-      if (slot === 'scarf') piece.look = { dye: p.dye, alt: p.alt, pattern: p.pattern, texture: p.texture };
+      out[id] = forge(slot, S, R, i, tier, made, names, texts);
+    }
+  }
+  // the second forging: each slot by itself (its own seed, and its own copy of the lines already written, so what one
+  // slot is given never changes what another gets)
+  const first = Object.values(out);
+  for (const [slot, F] of Object.entries(FORGE2)) {
+    const S0 = SLOT[slot], S = { ...S0, ...F, parts: { ...S0.parts, ...(F.parts || {}) }, nouns: { ...S0.nouns, ...(F.nouns || {}) } }, R = rng(hashStr('kit2:' + slot));
+    const mine = first.filter((q) => q.slot === slot), made = mine.map((q) => q.parts), texts2 = new Set(texts), rung = ladder(mine, F.n);
+    for (let i = 0; i < F.n; i++) {
+      const tier = Math.min(17, Math.floor((i * 18) / F.n)), id = slot + String(mine.length + i + 1).padStart(2, '0'), piece = forge(slot, S, R, i, tier, made, names, texts2, (k) => rung.get(k) || null);
+      if (F.fix) F.fix(piece, i);
       out[id] = piece;
     }
   }
+  // a liveried piece says so: its first line (what its parts said it was made of) gives way to its set's colours
+  const said = new Set(Object.values(out).map((q) => q.text));
+  for (const piece of Object.values(out)) { if (!piece.set || !LIVERIED.includes(piece.slot) || !piece.text) continue;
+    const rest = piece.text.slice(piece.text.indexOf('. ') + 2), t = liveryLines(piece.slot, piece.set).map((l) => `${l} ${rest}`).find((l) => l.length <= 118 && !said.has(l));
+    if (t) { said.add(t); piece.text = t; } }
   return out;
 }
 export const KIT = build();
