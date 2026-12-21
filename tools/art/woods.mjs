@@ -165,14 +165,34 @@ function bankFace(kind, west, rows, seed, top, foot) {
       else { const L = Math.min(room - 2, 10 + q.a * 20), o = q.c * 3, curl = q.a > 0.5 ? -1.5 : 1.5; R2([[-1, q.y], [3 + o, q.y + 1], [5.5 + o, q.y + 5], [5 + o + curl * 0.4, q.y + L * 0.6], [4 + o + curl, q.y + L]], 3.6, 1.1, b);
         if (L > 17) R2([[5.4 + o, q.y + L * 0.4], [7.5 + o, q.y + L * 0.5], [8 + o, q.y + L * 0.5 + 5 + q.c * 5]], 1.6, 0.9, b); } }
     img.outline(RT[0], { only: (x) => x >= FX });
-  } else { const base = lit ? 3 : 2; let y = top ? 3 + Math.floor(r() * 3) : 0, k = 0, prev = 0;
-    while (y < h) { let bh = 6 + Math.floor(r() * 6); if (h - y - bh < 4) bh = h - y; const last = y + bh >= h, gap = !last && y > 4 && r() < 0.22;
-      const out = gap ? 0 : Math.round(r() * r() * 6) + (last && foot ? 3 : 0), inn = gap ? 0 : 5 + Math.floor(r() * r() * 22), jx = -3 - Math.floor(r() * (inn - 4));
-      for (let j = 0; j < bh && !gap; j++) { const o2 = out - (j === 0 && out > 1 ? 1 : 0) - (j === bh - 1 && out > 2 && !last ? 1 : 0), i2 = inn - (j === 0 || j === bh - 1 ? 2 : 0) - (hash(k, j >> 1, seed) > 0.7 ? 1 : 0);
-        for (let x = -i2; x < o2; x++) { let t = base + (j === 0 ? (x >= prev ? 2 : 1) : j === bh - 1 ? -2 : j === 1 && x < prev ? -1 : 0) + (x >= o2 - 2 && j > 0 && j < bh - 1 ? (lit ? 1 : -1) : 0);
-          if (hash((x + k * 5) >> 2, k, seed + 11) > 0.76 && j > 0) t -= 1; if (x === jx && j > 0) t = 1; img.px(FX + x, OY + y + j, idx(GROT, t)); } }
-      prev = out; y += bh; k++; }
-    if (foot) for (const [dx, rx, ry] of [[4 + r() * 3, 3.6, 2.6], [10 + r() * 2, 2.2, 1.6]]) img.ellipse(FX + prev + dx - 3, OY + h - ry + 0.5, rx, ry, (x, yy, u, v) => (yy >= OY + h ? 0 : idx(GROT, base + (v < -0.2 ? 1 : 0) - (v > 0.5 ? 1 : 0))));   // what has fallen from it
+  } else {
+    // the hill's rock breaking out of the cut in big planes, never level courses: slabs twelve to twenty-six pixels
+    // deep, each leaning its own way (one that leans out as it falls faces the sky and takes the moon, one that
+    // undercuts is in its own shadow), a split running down the deeper ones with the plane behind it turned from the
+    // light, a ledge wherever a slab stands prouder than the one over it, a dark joint under each. It stands two to
+    // eleven pixels off the cut all the way down, so a bank's edge is never a ruled line, and bites into the earth
+    // behind to a ragged edge. Tones are the fill's own (GROT 1 to 4), a step up only on the ledges.
+    const base = lit ? 3 : 2, slabs = []; let y = top ? 4 + Math.floor(r() * 3) : 0, k = 0, po = 3 + Math.floor(r() * 4), m0 = 0;
+    while (y < h) { let bh = 13 + Math.floor(r() * 16); if (h - y - bh < 10) bh = h - y; const last = y + bh >= h, m1 = last ? 0 : (r() < 0.5 ? -1 : 1) * (0.15 + r() * 0.4);   // m: how its joints slant (the last one's foot is level: the ground, or the next picture)
+      const oa = Math.max(2, Math.min(11, po + (r() < 0.5 ? -1 : 1) * (2 + Math.floor(r() * 4)))); let ob = Math.max(2, Math.min(11, oa + Math.round((r() - 0.45) * 9)));
+      if (last && foot) ob = Math.min(12, Math.max(oa, ob) + 2);
+      slabs.push({ y, bh, oa, ob, m0, m1, ia: 8 + Math.floor(r() * 12), ib: 8 + Math.floor(r() * 12), split: bh >= 16 && r() < 0.7 ? 0.3 + r() * 0.4 : 0, tilt: (r() - 0.5) * 0.6, chip: [r(), r(), r()], po, k, last }); po = ob; y += bh; m0 = m1; k++; }
+    for (const s of slabs) for (let x = -22; x < 13; x++) { const ya = Math.round(s.y + (s.k ? s.m0 * x : 0)), yb = Math.round(s.y + s.bh + s.m1 * x), bh = yb - ya; if (bh < 2) continue;
+      for (let j = 0; j < bh; j++) { const yy = ya + j; if (yy < 0 || yy >= h) continue; const u = bh > 1 ? j / (bh - 1) : 0, o = Math.round(s.oa + (s.ob - s.oa) * u), lean = s.ob - s.oa;
+        const inn = Math.round(s.ia + (s.ib - s.ia) * u) - (hash(s.k * 7 + seed, yy >> 1, 31) > 0.5 ? 2 : 0); if (x < -inn || x >= o) continue;
+        const sx = s.split ? Math.round(-inn + (inn + o) * (s.split + (u - 0.5) * s.tilt)) : -99;
+        let t = base + (lean >= 3 ? 1 : lean <= -3 ? -1 : 0);                             // the plane's own tone, whole
+        if (s.split && x < sx) t -= 1;                                                   // the plane behind the split, turned from the light
+        if (s.split && x === sx && j > 1 && j < bh - 2) t = base - 2;                    // the split
+        if (j <= 1 && x >= s.po - 2 && !(top && s.k === 0)) t = base + (j === 0 ? 2 : 1); // a ledge standing out from under the slab above: it takes the light
+        if (x >= o - 1 && j > 1 && j < bh - 1) t += lit ? 1 : -1;                        // its outer edge: lit toward the moon, lost in the shade away from it
+        if (j === bh - 1 && !s.last) t = base - 2;                                       // the joint under it
+        else if (j === bh - 2 && !s.last && x >= sx) t -= 1;
+        if (x < -inn + 3) t = Math.min(t, base - 1);                                     // going back into the earth
+        const cx = Math.round(-inn + 4 + s.chip[0] * (inn + o - 8)), cy = Math.round(3 + s.chip[1] * (bh - 9));   // one chip a slab: a small dark plane
+        if (x >= cx && x < cx + 4 && j >= cy + (x - cx) && j < cy + 4 && j > 1) t -= 1;
+        img.px(FX + x, OY + yy, idx(GROT, Math.max(1, Math.min(lit ? 5 : 4, t)))); } }
+    if (foot) for (const [dx, rx, ry] of [[4 + r() * 3, 4.2, 3], [11 + r() * 2, 2.4, 1.8]]) img.ellipse(FX + po + dx - 4, OY + h - ry + 0.5, rx, ry, (x, yy, u, v) => (yy >= OY + h ? 0 : idx(GROT, base + (v < -0.2 && u > -0.3 ? 1 : 0) - (v > 0.5 || u < -0.6 ? 1 : 0))));   // what has fallen from it
     img.outline(GROT[0], { only: (x, yy) => x >= FX && yy < OY + h });
   }
   return west ? [img.flipX(), AW, OY] : [img, FX, OY];
