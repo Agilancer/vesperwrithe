@@ -1,4 +1,5 @@
 import {harness} from './_recast.mjs';
+import * as PAL from '../palette.mjs';
 // The plate rig: the Bulwark Knight's way of drawing (tools/art/foes/_bulwark.mjs), opened up so every sworn armour of
 // the garrison can be painted on it with its own metal, build, helm, cloth and weapon. A skeleton measured off the hero
 // (torso 17, thigh 15, shin 14.5), plates drawn as contours in the space of the bone they ride on with hard banded
@@ -48,7 +49,10 @@ export function drawSmear(L, sm, T) {
     const t = (an - a0) / (a1 - a0); if (t < 0 || t > 1) continue;
     const ro = lerp(sm.ra, sm.rb, t), w = lerp(0.6, sm.w, t ** 1.3), d = ro - r; if (d < 0 || d > w) continue;
     const k = d / Math.max(1, w), fade = t * (1 - k * 0.8);
-    const c2 = d < 1.4 && t > 0.3 ? SM[t > 0.75 ? 3 : 2] : fade > 0.62 ? SM[2] : fade > 0.14 && bayer(x, y) < fade * 1.5 ? SM[fade > 0.35 ? 1 : 0] : 0;
+    const Z = sm.pal || SM;
+    const c2 = sm.hard   // hard: solid bands of the ramp (a lit rim on the point's path, one body tone), no dither
+      ? (d < 2 && t > 0.25 ? Z[t > 0.7 ? 3 : 2] : fade > 0.55 ? Z[2] : fade > 0.2 ? Z[1] : 0)
+      : d < 1.4 && t > 0.3 ? SM[t > 0.75 ? 3 : 2] : fade > 0.62 ? SM[2] : fade > 0.14 && bayer(x, y) < fade * 1.5 ? SM[fade > 0.35 ? 1 : 0] : 0;
     if (c2) L.px(x, y, c2);
   }
 }
@@ -70,6 +74,12 @@ export function drawFan(L, fn, T) {
     const t = (an - a0) / (a1 - a0); if (t < 0 || t > 1) continue;
     const k = (r - fn.r0) / (fn.r1 - fn.r0), v = t * (0.45 + 0.55 * k);          // thinner toward the fist and the tail
     let c2 = 0;
+    if (fn.hard) {   // solid: a 2 px lit rim on the point's path, a pale band against the blade, one body tone, no dither
+      if (r > fn.r1 - 2) c2 = t > 0.5 ? SM[3] : t > 0.12 ? SM[2] : 0;
+      else if (t > 0.86 && k > 0.2) c2 = SM[2];
+      else if (v > 0.22) c2 = SM[1];
+      if (c2) L.px(x, y, c2); continue;
+    }
     if (r > fn.r1 - 1.5) c2 = t > 0.55 ? SM[3] : t > 0.2 ? SM[2] : bayer(x, y) < t * 4 ? SM[1] : 0;
     else if (t > 0.86 && k > 0.2) c2 = SM[2];                                     // the pale band against the blade
     else if (v > 0.66) c2 = SM[1];
@@ -88,7 +98,7 @@ export const fanOf = (c, ta, tb, dirn = 1, sweep = 1.7, r0 = 0.34) => {
 export function drawStreak(L, st, T) {
   const tip = T(st.at), u = st.u, n = perp(u);
   for (const [off, l0, l1, c] of [[0, 2, st.len, SM[3]], [-1.5, 5, st.len * 0.8, SM[2]], [1.5, 6, st.len * 0.7, SM[2]], [-3, 9, st.len * 0.55, SM[1]], [3, 11, st.len * 0.45, SM[1]]])
-    for (let t = l0; t < l1; t += 0.5) { const q = add(add(tip, u, -t), n, off); if (t > l1 * 0.6 && bayer(Math.floor(q[0]), Math.floor(q[1])) < 0.45) continue; px(L, q[0], q[1], c); }
+    for (let t = l0; t < l1; t += 0.5) { const q = add(add(tip, u, -t), n, off); if (t > l1 * 0.6 && (st.hard ? t > l1 * 0.85 : bayer(Math.floor(q[0]), Math.floor(q[1])) < 0.45)) continue; px(L, q[0], q[1], c); }
 }
 // the oath-light leaving: a flame of it climbing out of the empty gorget, thinning as it goes
 export function drawWisp(L, q, t) {
@@ -152,7 +162,7 @@ export function plateRig(cfg) {
   // ---- the skeleton
   function solve(p) {
     const hip = [Math.round(p.hip[0]), -Math.round(p.hip[1])], u1 = dir(180 - p.lean), u2 = dir(180 - p.lean - (p.curl || 0)), f1 = perp(u1), f2 = perp(u2), tw = p.tw || 0;
-    const mdl = add(hip, u1, B.T / 2), neck = add(mdl, u2, B.T / 2);
+    const bt = p.sq ? B.T * (1 - p.sq) : B.T, mdl = add(hip, u1, bt / 2), neck = add(mdl, u2, bt / 2);
     const shN = add(add(neck, u2, -2.4 * k), f2, ((cfg.shN ?? -1.6) + tw * 1.6) * k), shF = add(add(neck, u2, -2.8 * k), f2, ((cfg.shF ?? 2.4) - tw * 0.8) * k);
     const arm = (sh, a, tgt, bend) => {
       if (tgt) { const r = ikp(sh, [tgt[0], -tgt[1]], B.UA, B.FA, bend); return { sh, el: r.mid, hand: r.end }; }
@@ -163,8 +173,8 @@ export function plateRig(cfg) {
     if (p.both !== undefined) { const q = add(armN.hand, wu, p.both); afT = [q[0], -q[1]]; }
     const armF = arm(shF, p.af || [-8, 30], afT, p.afB ?? 1);
     const leg = (root, ft) => { const r = ikp(root, [ft[0], -ft[1] - B.ANK], B.TH, B.SH, -1); return { root, knee: r.mid, ankle: r.end, pitch: ft[2] || 0 }; };
-    const at = (u, v = 0) => (u < B.T / 2 ? add(add(hip, u1, u), f1, v) : add(add(mdl, u2, u - B.T / 2), f2, v));
-    return { hip, mdl, neck, u1, u2, f1, f2, at, shN, shF, armN, armF, wu, legN: leg(add(hip, f1, 0.8 * k), p.fn || [5, 0, 0]), legF: leg(add(hip, f1, -1 * k), p.ff || [-6, 0, 0]) };
+    const at = (u, v = 0) => (u < bt / 2 ? add(add(hip, u1, u), f1, v) : add(add(mdl, u2, u - bt / 2), f2, v));
+    return { bt, hip, mdl, neck, u1, u2, f1, f2, at, shN, shF, armN, armF, wu, legN: leg(add(hip, f1, 0.8 * k), p.fn || [5, 0, 0]), legF: leg(add(hip, f1, -1 * k), p.ff || [-6, 0, 0]) };
   }
 
   // ---- plates
@@ -193,15 +203,22 @@ export function plateRig(cfg) {
     const hip = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), fr = frontOf(lg.root, lg.knee, lg.ankle, [1, 0]);
     // cuisse: full under the faulds, narrowing to the knee; its glint a short run stopping short of the poleyn
     piece(L, hip, kn, fr, (t) => [lerp(3.1, 2.4, t) * wd, (-lerp(3.5, 2.5, t) - Math.sin(t * Math.PI) * 0.5) * wd], { far, a0: -1.5, glint: (a, l) => a > l - 8 * k && a < l - 3.5,
-      extra: (a, b, t, dl, dd, l) => (a > l - 2.4 && a < l - 1.4 ? (dl < 1 ? 3 : 1) : null) });
+      extra: (a, b, t, dl, dd, l) => {
+        if (a > l - 2.4 && a < l - 1.4) return dl < 1 ? 3 : 1;
+        // cfg.fine: the cuisse in two lames over the thigh, each closing under the one above, its roll lit
+        if (cfg.fine) for (const f of [0.34, 0.62]) { const y = f * l; if (a > y && a < y + 1) return dl < 1 ? 3 : 1; if (a >= y + 1 && a < y + 2 && dl < 2.6) return dl < 1 ? RIM : 5; }
+        return null;
+      } });
     // greave: a straight shin, the calf swelling behind it, a narrow ankle; a joint line under the knee and at the ankle
     piece(L, kn, an, fr, (t) => [lerp(2.7, 1.9, t) * wd, -(lerp(2.5, 1.9, t) + Math.sin(clamp(t / 0.78) * Math.PI) * 1.6) * wd], { far, a1: 0.9, glint: (a, l) => a > 2.6 && a < l - 3,
       extra: (a, b, t, dl, dd, l) => (a < 1.2 ? (dl < 1.5 ? 3 : 1) : a > l - 0.4 ? 1 : null) });
     // poleyn: an almond cop over the knee with its own glint, a ribbed fan on its outer side
     {
       const ut = unit(hip, kn), us = unit(kn, an), ax = unit([0, 0], add(ut, us)), n0 = perp(ax), n = dot2(n0, fr) >= 0 ? n0 : neg(n0), lf = dot2(n, L2) > -0.2 ? 1 : -1;
-      local(L, add(kn, n, -1.6 * wd), ax, n, 6, (a, b) => {
-        const r = Math.hypot(a * 0.95, b * 1.2) / wd; if (r > 3 || b > 1) return 0;
+      const wr = cfg.fine ? 4.2 : 3;   // (cfg.fine: a broader fan, the wing of a knight's poleyn)
+      local(L, add(kn, n, -1.6 * wd), ax, n, 7, (a, b) => {
+        const r = Math.hypot(a * 0.95, b * 1.2) / wd; if (r > wr || b > 1) return 0;
+        if (cfg.fine && r > wr - 0.9) return st(r > wr - 0.45 ? 1 : 4, far);
         const ang = Math.atan2(a, -b), rib = r > 1.2 && Math.abs(((ang + 3.2) % 0.95) - 0.47) < 0.16;
         return st(rib ? 1 : a < -0.4 ? 3 : 2, far);
       });
@@ -225,13 +242,22 @@ export function plateRig(cfg) {
     const c0 = T(g.mdl), ext = 16 * k + 2;
     L.fill(Math.floor(c0[0] - ext), Math.floor(c0[1] - ext), Math.ceil(c0[0] + ext), Math.ceil(c0[1] + ext), (x, y) => {
       const q = sub([x + 0.5, y + 0.5], T([0, 0])), d0 = sub(q, g.hip); let u = dot2(d0, g.u1), v = dot2(d0, g.f1);
-      if (u > B.T / 2) { const d1 = sub(q, g.mdl); u = B.T / 2 + dot2(d1, g.u2); v = dot2(d1, g.f2); }
-      if (u < -0.6 || u > B.T + 0.4) return 0; u *= 18 / B.T; v /= wd * cw;
+      const bt = g.bt;
+      if (u > bt / 2) { const d1 = sub(q, g.mdl); u = bt / 2 + dot2(d1, g.u2); v = dot2(d1, g.f2); }
+      if (u < -0.6 || u > bt + 0.4) return 0; u *= 18 / bt; v /= wd * cw;
       const bk = BACK(u), fr = FRONT(u); if (v < bk || v > fr) return 0;
       const df = (fr - v) * wd * cw, db = (v - bk) * wd * cw, s = (v - (bk + fr) / 2) / ((fr - bk) / 2), bl = beltAt(v);
       if (cfg.torso) { const c = cfg.torso({ u, v, df, db, s, bl, x, y, p }); if (c !== undefined) return c; }
       // the sword belt, slung low and slanting to the front, its gilt buckle
       if (u > bl - 0.8 && u < bl + 0.9) { if (v > 1.4 && v < 3.4) return GD[u > bl ? 4 : 2]; return LE[db < 1 ? 1 : u > bl + 0.2 ? 3 : 2]; }
+      if (cfg.fine && cfg.trim) {
+        const TR = cfg.trim;
+        // a roped edge round the neck of the breastplate, twisted in two tones
+        if (u > 15.3 && u < 16.4) return TR[((x + 2 * y) & 3) < 2 ? 5 : 3];
+        // the faulds' gilt hem, and a rivet at the front of each lame
+        if (u < 0.9) return TR[df < 3 ? 4 : db < 1.5 ? 2 : 3];
+        if (u < 5.2 && df > 1.4 && df < 3.4) { const fl = ((5.2 - u) / 2.6) % 1; if (fl > 0.42 && fl < 0.78) return S[Math.min(top, RIM + 1)]; }
+      }
       // faulds: two lames, each shadowed under the one above and lit along its roll
       if (u < 5.2) { const fl = ((5.2 - u) / 2.6) % 1; if (fl < 0.34) return S[db < 1 ? 0 : 1]; if (fl > 0.7 && df < 5) return S[df < 1 ? 2 : 3]; return S[db < 1 ? 1 : 2]; }
       // gorget, in the shadow of the helm
@@ -262,10 +288,17 @@ export function plateRig(cfg) {
     const wr = add(hd, uf, -1.6);
     tube(el, wr, 4.4 * wd * aw, 3.8 * wd * aw, (aa, dl, dd, l) => (aa > l - 0.6 ? 0 : dl < 1 ? 5 : dl < 2 ? 4 : dd < 1 ? 1 : 2));
     // the gauntlet's cuff, flared over the wrist, and its dark lip
+    if (cfg.fine) {   // a long flared cuff, its lip turned and gilt
+      const n = perp(uf), lf = Math.sign(dot2(n, L2) || 1), TR = cfg.trim || S;
+      local(L, add(wr, uf, -0.6), uf, n, 6, (aa, b) => { if (aa < -2.2 || aa > 1.2 || Math.abs(b) > (2.5 + (aa + 2.2) * 0.42) * wd) return 0; if (aa < -1.4) return st(far ? 1 : 0); if (aa > 0.3) return far ? TR[2] : TR[b * lf > 0 ? 5 : 3]; return st(b * lf > 0.6 ? 5 : b * lf > -0.8 ? 4 : 2, far); });
+    } else
     { const n = perp(uf), lf = Math.sign(dot2(n, L2) || 1); local(L, wr, uf, n, 4, (aa, b) => { if (aa < -1.1 || aa > 0.9 || Math.abs(b) > (2.4 + aa * 0.5) * wd) return 0; if (aa < -0.3) return st(far ? 1 : 0); return st(b * lf > 0.6 ? 5 : b * lf > -0.8 ? 4 : 2, far); }); }
     // couter: a round cop on the point of the elbow and a one-pixel fan toward the crook
     { const ua = unit(sh, el), kk = sub(uf, ua), out = len(kk) > 0.25 ? unit([0, 0], neg(kk)) : perp(ua), c = add(el, out, 0.6);
       if (len(kk) > 0.25) on(L, add(el, unit([0, 0], kk), 1.8), st(3, far));
+      // cfg.fine: a shell-shaped wing on the outside of the couter, ribbed like the poleyn's
+      if (cfg.fine) { const o2 = len(kk) > 0.25 ? unit([0, 0], neg(kk)) : perp(ua), w0 = add(el, o2, 1.2 * wd), ax2 = perp(o2);
+        local(L, w0, o2, ax2, 6, (aa, b) => { const r = Math.hypot(aa * 1.1, b) / wd; if (r > 3.2 || aa < -0.6) return 0; if (r > 2.7) return st(1, far); const ang = Math.atan2(b, aa); return st(Math.abs(((ang + 3.2) % 0.8) - 0.4) < 0.13 ? 2 : (b * Math.sign(dot2(ax2, L2) || 1) > 0 ? 5 : 3), far); }); }
       const r = 1.5 * wd; local(L, c, [1, 0], [0, 1], 4, (aa, b) => { if (Math.abs(aa) > r || Math.abs(b) > r || (Math.abs(aa) > r - 0.5 && Math.abs(b) > r - 0.5)) return 0; const v = aa * 0.6 - b * 0.8; return st(v > 0.5 ? 6 : v > -0.3 ? 4 : 2, far); }); }
     if (o.hand !== 'none') stampHand(L, hd, uf, o.hand, far);
   }
@@ -275,6 +308,7 @@ export function plateRig(cfg) {
   function drawPauldron(L, T, a, g, far, pz = 1) {
     const z = (cfg.pauldron || 1) * wd * pz * (far ? cfg.farPauldron ?? 1 : 1), sh = T(a.sh), ua = unit(a.sh, a.el), ax = unit([0, 0], add(ua, [-g.u2[0] * 0.9, -g.u2[1] * 0.9])), n0 = perp(ax), n = dot2(n0, L2) >= 0 ? n0 : neg(n0);
     const c = add(sh, ax, -0.6), tr = cfg.pauldronTrim;
+    if (cfg.fine) return finePauldron(L, c, ax, n, z, far, tr);
     local(L, c, ax, n, 9 * z + 2, (A0, B0, X, Y) => {
       const aa = A0 / z, b = B0 / z;
       const dome = (aa / 4.2) ** 2 + (b / 5) ** 2 <= 1 && aa < 1.8;
@@ -293,6 +327,51 @@ export function plateRig(cfg) {
       if (aa > 5.6 - 1 / z) return tr ? tr[far ? 2 : s > 0.2 ? 4 : 3] : st(1, far);
       return st(s > 0.6 ? 4 : s > -0.2 ? 3 : 2, far);
     });
+  }
+
+  // cfg.fine's pauldron: the dome with a gilt rim, an upright haute-piece standing off its crown to guard the neck, and
+  // three lames under it, each closing under the one above with its roll lit and a rivet at the front
+  function finePauldron(L, c, ax, n, z, far, tr) {
+    const TR = tr || S, lt = (X, Y) => ((X + 0.5 - c[0]) * L2[0] + (Y + 0.5 - c[1]) * L2[1]) / (4.6 * z);
+    const LAMES = [[1.0, 3.0, 4.8], [2.8, 4.8, 4.3], [4.6, 6.6, 3.7]];
+    local(L, c, ax, n, 9 * z + 4, (A0, B0, X, Y) => {
+      const aa = A0 / z, b = B0 / z, e = (aa / 4.2) ** 2 + (b / 5) ** 2, s = b / 5, up = lt(X, Y);
+      // the haute-piece: an arched flange above the dome's crown
+      const de = -4.2 * Math.sqrt(Math.max(0, 1 - (b / 5) ** 2));
+      if (Math.abs(b) < 3.4 && aa < de + 0.4 && aa > -5.9 + 1.3 * (b / 3.4) ** 2) {
+        if (aa < -5.3 + 1.3 * (b / 3.4) ** 2) return far ? TR[2] : TR[s > -0.1 ? 5 : 3];
+        if (aa > de - 0.3) return st(1, far);
+        return st(s > 0.25 ? 5 : s > -0.3 ? 4 : 2, far);
+      }
+      if (e <= 1 && aa < 1.4) {
+        if (e > 0.8) return far ? TR[2] : TR[up > 0.2 ? 5 : up > -0.4 ? 4 : 2];   // the gilt rim
+        if (!far && up > 0.6) return S[Math.min(top, RIM + 1)];
+        if (!far && up > 0.34) return S[RIM];
+        const v = s * 0.8 - aa / 4.2 * 0.5; return st(v > 0.35 ? (far ? 4 : 3) : v > -0.45 ? 3 : 2, far);
+      }
+      for (let i = LAMES.length - 1; i >= 0; i--) {
+        const [a0, a1, hw] = LAMES[i];
+        if (aa < a0 || aa >= a1 || Math.abs(b) > hw - (aa - a0) * 0.18) continue;
+        if (aa < a0 + 0.55) return st(1, far);                                         // the shadow under the lame above
+        if (i === LAMES.length - 1 && aa > a1 - 0.7) return far ? TR[2] : TR[s > 0.2 ? 4 : 3];   // the gilt hem
+        if (aa > a1 - 0.7 && s > -0.1) return st(far ? 3 : 5, far);                   // its roll, lit
+        const rv = Math.abs(A0 - (a0 + 1.1) * z) < 1 && Math.abs(B0 - 2.6 * z) < 1;      // a rivet toward the light
+        if (rv && !far) return S[top];
+        return st(s > 0.55 ? 4 : s > -0.25 ? 3 : 2, far);
+      }
+      return 0;
+    });
+  }
+  // cfg.fine's tassets: a plate hung from the faulds over each thigh, two lames and a gilt hem, a rivet at its head
+  function drawTasset(L, T, lg, far) {
+    const r = T(lg.root), kn = T(lg.knee), e = [lerp(r[0], kn[0], 0.56), lerp(r[1], kn[1], 0.56)], fr = frontOf(lg.root, lg.knee, lg.ankle, [1, 0]), TR = cfg.trim || S;
+    piece(L, add(r, unit(r, kn), -2.5), e, fr, (t) => [lerp(3.9, 4.6, t) * wd, -lerp(4.2, 4.9, t) * wd], { far, a1: 0.6,
+      extra: (a, b, t, dl, dd, l) => {
+        if (a > l - 1.2) return far ? TR[2] : TR[dl < 2.5 ? 5 : dd < 1 ? 2 : 4];
+        for (const f of [0.36, 0.68]) { const y = f * l; if (a > y && a < y + 1) return dl < 1 ? 3 : 1; if (a >= y + 1 && a < y + 2 && dl < 2.6) return dl < 1 ? RIM : 5; }
+        if (!far && a > 0.8 && a < 2.6 && dl > 1.4 && dl < 3.2) return top;
+        return null;
+      } });
   }
 
   // ---- the helm, at the angles it is seen (its rows slid along), and knocked loose (in the air, and lying face up)
@@ -326,6 +405,7 @@ export function plateRig(cfg) {
     F.part((L) => skin ? skin.arm(L,g.armF,true) : ARM(L, T, g.armF, g, true, { hand: p.hf, p }), { sep: S[0] });
     F.part((L) => skin ? skin.leg(L,g.legF,true) : LEG(L, T, g, g.legF, true, p), { sep: S[0] });
     F.part((L) => skin ? skin.leg(L,g.legN,false) : LEG(L, T, g, g.legN, false, p), { sep: S[1] });
+    if (cfg.fine && cfg.tassets !== false && !skin) { F.part((L) => drawTasset(L, T, g.legF, true), { sep: S[0] }); F.part((L) => drawTasset(L, T, g.legN, false), { sep: S[1] }); }
     hook('skirt', cfg.skirtSep);
     if (!skin && cfg.pauldron !== 0) F.part((L) => drawPauldron(L, T, g.armF, g, true), { sep: S[0] });
     F.part((L) => skin ? skin.chest(L) : drawTorso(L, T, g, p), { sep: S[1] });
@@ -334,6 +414,10 @@ export function plateRig(cfg) {
     if (head) { if(!skin)hook('crest', cfg.crestSep); F.part((L) => skin ? skin.head(L,hpx) : L.blit(him, hx, hy), { sep: S[0] }); }
     if (p.armBehind) nearArm();
     if (p.floorW && cfg.weapon && !p.floorBack) F.part((L) => { const [x, h, w] = p.floorW; cfg.weapon(L, T([x, -h]), snapU(dir(w)), { ...p, w, lying: 1 }, R, ctx); }, { sep: S[1] });
+    if (p.echo && armed && !p.wBack) echo(F, T, g, p, ctx);
+    // cfg.smearUnder: the smear is laid under the weapon (and the near arm), so the blade reads whole on its own trail
+    const hs = (o) => (cfg.hardSmear ? { ...o, hard: 1 } : o);
+    if (p.smear && cfg.smearUnder) F.part((L) => (p.smear.fan ? drawFan : drawSmear)(L, hs(p.smear), T));
     if (!p.wBack) weapon();
     if (p.wf !== undefined && cfg.weapon) { F.part((L) => cfg.weapon(L, T(g.armF.hand), snapU(dir(p.wf)), { ...p, far: 1 }, R, ctx), { sep: S[0] }); F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), 'fist', true), { sep: S[0], sepAll: true }); }
     if (p.both !== undefined && armed && !p.wBack) F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), p.hf, true), { sep: S[0], sepAll: true });
@@ -341,16 +425,34 @@ export function plateRig(cfg) {
     if(p.recast?.s.id!=='hammerknight')hook('front');
     if (p.helmOff && skin?.loose) F.part((L) => skin.loose(L, T([p.helmOff.x, -p.helmOff.h]), p.helmOff.k || 'rest', p.helmOff.eye), { sep: S[0], sepAll: true }); else
     if (p.helmOff) { const { x, h, eye } = p.helmOff, hk2 = p.helmOff.k || 'rest', h0 = HELMS[hk2], hh = { ...h0, at: [Math.floor(h0.g[0].length / 2), h0.g.length - 1] }, im = helmImg(hk2, eye ?? 4), q = T([x, -h]); if (cfg.looseCrest) F.part((L) => cfg.looseCrest(L, { ...ctx, at: [Math.round(q[0] - hh.at[0]), Math.round(q[1] - hh.at[1])], hh, key: hk2 })); F.part((L) => L.blit(im, Math.round(q[0] - hh.at[0]), Math.round(q[1] - hh.at[1])), { sep: S[0], sepAll: true }); }
-    if (p.smear) F.part((L) => (p.smear.fan ? drawFan : drawSmear)(L, p.smear, T));
-    if (p.streak) F.part((L) => drawStreak(L, p.streak, T));
+    if (p.smear && !cfg.smearUnder) F.part((L) => (p.smear.fan ? drawFan : drawSmear)(L, hs(p.smear), T));
+    if (p.streak) F.part((L) => drawStreak(L, hs(p.streak), T));
     if (p.wisp) F.part((L) => drawWisp(L, T(p.wisp.at), p.wisp.t));
     if (!p.air) for (let y = F.oy; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
-    F.finish({selout:!skin});
+    const pre = cfg.selout === 'ramp' && F.img.d.slice();
+    F.finish({selout:!skin && !pre});
+    if (pre) rampSelout(F, pre);
     if (cfg.glow) { const L = F.layer(); cfg.glow(L, ctx); F.img.blit(L, 0, 0); }
     if (!p.air) for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
     if (o.dissolve) dissolve(F.img, o.dissolve, 5);
     F.g = g;
     return F;
+  }
+  // afterimages of the weapon (p.echo: the angles it passed through, oldest first), in the smear's own tones, the older
+  // broken into dither: a heavy blow reads as one sweep without a pixel resampled
+  function echo(F, T, g, p, ctx) {
+    F.part((L) => {
+      const ws = p.echo, n = ws.length;
+      ws.forEach((ew, j) => {
+        const E = F.layer(); cfg.weapon(E, T(g.armN.hand), snapU(dir(ew)), { ...p, w: ew, echo: 1 }, R, ctx);
+        for (let i = 0; i < E.d.length; i++) {
+          if (!(E.d[i] >>> 24)) continue; const x = i % F.w, y = (i / F.w) | 0;
+          if (j < n - 1 && !cfg.hardSmear && bayer(x, y) < 0.5) continue;
+          if (cfg.hardSmear && j < n - 1) break;   // solid: only the newest afterimage, one tone (an older one reads as a slab)
+          L.d[i] = SM[j < n - 1 ? 0 : 1];
+        }
+      });
+    });
   }
   // where the weapon's point is in a pose (world space, y down)
   const tipOf = (p, l = cfg.wlen ?? 26) => { const g = solve(p); return add(g.armN.hand, g.wu, l); };
@@ -407,6 +509,21 @@ export function plateRig(cfg) {
   R.limbs = { arm: drawArm, leg: drawLeg };   // the rig's own limbs, for a kind whose cfg.arm / cfg.leg paints over them
   return R;
 }
+// palette-locked sel-out (cfg.selout 'ramp'): the outline pixels on the lit side (over the top of a part, ahead of its
+// front) take the dark of the very ramp they border, so a lit plate is edged in its own blue and a lit cloth in its own
+// wine; on the shadow side the outline stays ink. Only master tones are written.
+const TONE = new Map();
+(function walk(o) { if (Array.isArray(o) && o.length > 2 && o.every((v) => typeof v === 'number')) { o.forEach((c, i) => { if (!TONE.has(c)) TONE.set(c, [o, i]); }); return; } if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o)) walk(o[k]); })(PAL);
+export function rampSelout(F, pre) {
+  const w = F.w, h = F.h, d = F.img.d, A = (x, y) => x >= 0 && y >= 0 && x < w && y < h && pre[y * w + x] >>> 24;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; if (A(x, y) || !(d[i] >>> 24) || A(x, y - 1)) continue;
+    const nb = A(x, y + 1) ? pre[i + w] : A(x - 1, y) && !A(x + 1, y) ? pre[i - 1] : 0; if (!nb) continue;
+    const at = TONE.get(nb); if (!at || at[1] < 3 || at[0].length < 5) continue;
+    d[i] = at[0][at[1] >= 5 ? 1 : 0];
+  }
+}
+export const MASTER = new Set([0, ...TONE.keys()]);
 // the oath lets go, the same for every armour: 14 frames on the garrison's clock (4 7 5 10 4 4 4 5 6 8 30 5 5 5). o:
 // reel, stagger, buckle, kneel, sink (two poses going down), heap; helm: five places the loose helm passes [x, h, k];
 // wisp: where the light leaves from [x, h]; pts: [clang, heap] as the old clip had them

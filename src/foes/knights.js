@@ -34,6 +34,8 @@ function run(e, F, B) {
   }
   if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i], dmgOf(e, F))) e.hd = true;
 }
+// the garrison's families (its great armours, the Sworn, march and rally with it)
+const GARRISON = { knights: 1, sworn: 1 };
 const dmgOf = (e, F, k = 1) => Math.round(F.st(e).atk * k * (e.rally > 0 ? 1.25 : 1));
 // the frame's start time in an animation (to hold a frame while something lasts)
 function startOf(an, i) { if (typeof an.dur === 'number') return an.dur * i; let t = 0; for (let k = 0; k < i; k++) t += an.dur[k]; return t; }
@@ -63,7 +65,7 @@ function close(e, F, want) {
 // the shield-march: a Bulwark marching in on him leads the line, and the rest of the garrison on that floor keep a pace
 // behind its shield (at its flank) until it has closed and engaged; a want for one who should hang back
 function behindShield(e, F, want) {
-  if (e.fam !== 'knights' || e.kind === 'shieldknight') return want; const s = sgn(F.dx(e)); let lead = null;
+  if (!GARRISON[e.fam] || e.kind === 'shieldknight') return want; const s = sgn(F.dx(e)); let lead = null;
   for (const o of F.G.enemies) if (o !== e && o.kind === 'shieldknight' && !o.dead && !o.dying && o.marchT > (F.G.tick || 0) - 20 && Math.abs(o.y - e.y) < 24 && sgn(F.p.x - o.x) === s && Math.abs(o.x - e.x) < 170) { if (!lead || Math.abs(F.p.x - o.x) < Math.abs(F.p.x - lead.x)) lead = o; }
   return lead ? Math.max(want, Math.abs(F.p.x - lead.x) + 26) : want;
 }
@@ -79,6 +81,12 @@ function drawAngled(ctx, s, sx, sy, F) { if (!s.stuck) s.ai = angIx(s.vx, s.vy, 
 // ---- the kits' own helpers (this module only)
 // an animation begun without the drill's gate (the token is already held, or claimed by hand)
 function force(e, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+// the tell on the frame the painter built for it (its `ev:'tell'`), held with its crimson flash or its glint, so the
+// automatic one never lands on a frame in between; an anti-air's is a short glint as it starts (n ticks)
+function tellAt(e, F, kind = 'heavy', n = kind === 'heavy' ? 20 : 10) {
+  const an = F.an(e); let h = null; if (an && an.hit) for (let i = 0; i < an.frames.length && !h; i++) h = an.hit[i] || null;
+  F.telegraph(e, kind, n, { tip: h });
+}
 // a tell that stands in for the automatic one on this frame (src/foes.js holds a marked windup by itself: not twice)
 function tell(e, F, k, n, tip) { F.telegraph(e, k, n, { tip }); e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true; }
 // a slow turn: in a recovery he answers a man behind him only after n ticks of it; true while he still has his back to him
@@ -120,80 +128,131 @@ function tollRing(s, F) {
 // ------------------------------------------------------------------------------------------ the kinds' own drill
 const B = {};
 // Step into hooking distance. Once the haft lifts, slipping inside the
-// long blade is safe. At close range the knight draws the hook back instead.
+// long blade is safe. At close range the knight draws the hook back instead. Slip behind him and the haft's iron
+// butt comes back at you without his turning; from further off he flings the rot off his blade, and it comes down on you.
+const SPORE = names('pw', 'spore', 4);
 B.pestwarden = {
   poise: 0.26, heavy: true,
-  ev(e, F, n, x, y) { if (n === 'thud') slam(F, x, y, 4); },
+  ev(e, F, n, x, y) {
+    if (n === 'tell') return tellAt(e, F);
+    if (n === 'thud') slam(F, x, y, 4);
+    if (n === 'blight') { F.sfx('swingHeavy'); for (const off of [-34, 0, 34]) lob(e, F, x, y, { g: 0.17, off, v: 3, r: 6, frames: SPORE, dur: 4, life: 150, dmg: dmgOf(e, F, 0.55), onEnd: puff }); }
+  },
   free(e, F) {
-    if (!aware(e, F) || close(e, F, 99)) return;
+    if (!aware(e, F)) return;
+    const dx = F.dx(e), adx = Math.abs(dx);
+    if (e.cd <= 0 && dx * e.face < 0 && adx < 72 && level(e, F, 36)) { if (play(e, F, 'ferrule')) { e.cd = 70; e.rotted = false; return; } }
+    // (a blight, then a blow of the blade before another)
+    if (e.cd <= 0 && !e.rotted && adx > 130 && adx < 260) { F.face(e); if (play(e, F, 'blight')) { e.cd = 160; e.rotted = true; return; } }
+    if (close(e, F, 99)) return;
     F.face(e);
     if (e.cd > 0 || !level(e, F, 36)) return;
-    const inside = Math.abs(F.dx(e)) < 78;
-    if (play(e, F, inside ? 'sickle' : 'harvest')) e.cd = inside ? 114 : 146;
+    const inside = adx < 78;
+    if (play(e, F, inside ? 'sickle' : 'harvest')) { e.cd = inside ? 114 : 146; e.rotted = false; }
   },
 };
 // The Twin Regent commits to a high and low crossing cut up close. At
-// distance he leads with the sword in the far hand and leaves the other back.
+// distance he leads with the sword in the far hand and leaves the other back. Close in he may instead walk four cuts
+// into you, sun and moon in turn; from further off he leaps and brings both blades down, and the floor breaks both ways.
+const RQUAKE = names('rg', 'quake', 6);
 B.twinregent = {
   poise: 0.28, heavy: true,
+  ev(e, F, n, x, y) {
+    if (n === 'tell') return tellAt(e, F);
+    if (n === 'cut') { e.hd = false; if (F.seen(e, 40)) F.sfx('swingHeavy'); return; }   // each cut of the flurry its own blow
+    if (n !== 'quake') return; slam(F, x, y, 6);
+    const f = F.floorAt(x, y - 20, y + 30); if (f === null) return;
+    for (const d of [-1, 1]) F.shoot(e, { x: x + d * 6, y: f, vx: d * 2.6, r: 7, frames: RQUAKE, dur: 4, flip: d < 0, think: quakeRun, ghost: true, life: 60, dmg: dmgOf(e, F, 0.6) });
+  },
   free(e, F) {
-    if (!aware(e, F) || close(e, F, 84)) return;
+    if (!aware(e, F)) return;
+    const dx = Math.abs(F.dx(e));
+    // (a leap, then a blow on his feet before another)
+    if (e.cd <= 0 && !e.leapt && dx > 100 && dx < 170 && level(e, F, 42)) { F.face(e); if (play(e, F, 'leap')) { e.cd = 150; e.leapt = true; return; } }
+    if (close(e, F, 84)) return;
     F.face(e);
     if (e.cd > 0 || !level(e, F, 42)) return;
-    const cross = Math.abs(F.dx(e)) < 64;
-    if (play(e, F, cross ? 'cleave' : 'thrust')) e.cd = cross ? 121 : 108;
+    const cross = Math.abs(F.dx(e)) < 64, anim = cross ? ((e.cuts = (e.cuts || 0) + 1) % 2 ? 'flurry' : 'cleave') : 'thrust';
+    if (play(e, F, anim)) { e.cd = anim === 'flurry' ? 132 : cross ? 121 : 108; e.leapt = false; }
   },
 };
-// Both swings commit to the facing chosen on the first wind-up frame.
+// Both swings commit to the facing chosen on the first wind-up frame. At the edge of his reach he lunges behind the
+// axe's spike; further out he stands the axe on its butt and rings the bell, and the toll runs out along the floor.
 B.knellwarden = {
-  ev(e, F, n, x, y) { if (n === 'thud') slam(F, x, y, 4); },
+  ev(e, F, n, x, y) {
+    if (n === 'tell') return tellAt(e, F);
+    if (n === 'thud') slam(F, x, y, 4);
+    if (n === 'toll') { const f = F.floorAt(x, y - 20, y + 30) ?? y; slam(F, x, f, 5); F.sfx('candle'); F.shoot(e, { x, y: f, r: -999, ghost: true, frames: STOLL, dur: 5, dmg: dmgOf(e, F, 0.8), think: tollRing, life: 30 }); }
+  },
   poise: 0.31, heavy: true,
   free(e, F) {
-    if (!aware(e, F) || close(e, F, 66)) return;
+    if (!aware(e, F)) return;
+    const dx = Math.abs(F.dx(e));
+    if (e.cd <= 0 && dx > 76 && dx < 170 && level(e, F, 36)) {
+      F.face(e); const k = dx < reach(e, F, 'lunge') + 4 && (e.knells || 0) % 2 ? 'lunge' : 'knell';
+      if (play(e, F, k)) { e.knells = (e.knells || 0) + 1; e.cd = k === 'knell' ? 140 : 112; return; }
+    }
+    if (close(e, F, 66)) return;
     F.face(e);
     if (e.cd > 0 || !level(e, F, 36)) return;
     const hook = Math.abs(F.dx(e)) < 44;
     if (play(e, F, hook ? 'sweep' : 'chop')) e.cd = hook ? 93 : 126;
   },
 };
-// He can turn a light cut on the march, but committing to either blow opens his guard.
+// He can turn a light cut on the march, but committing to either blow opens his guard. From a distance he runs the
+// pavise at you (it turns any light blow from the front: meet it with a heavy one, or be out of its line); a man over
+// his head close in is skewered. He runs at you once between blows of the lance.
 B.vesperguard = {
   poise: 0.33, heavy: true,
   guard(e, dmg, a, F) {
-    if (e.state !== 'idle' && e.state !== 'walk' && e.state !== 'block') return true;
+    const charging = e.state === 'charge' && F.frame(e) >= 2 && F.frame(e) <= 7;
+    if (!charging && e.state !== 'idle' && e.state !== 'walk' && e.state !== 'block') return true;
     if (F.dx(e) * e.face <= 0 || a.cls === 'heavy' || a.kind === 'crush' || a.el) return true;
+    if (charging) { F.sfx('tick'); return false; }
     if (e.state !== 'block') play(e, F, 'block');
     e.kb = -e.face * 0.8;
     return false;
   },
+  ev(e, F, n, x, y) { if (n === 'tell') return tellAt(e, F); if (n === 'step') { F.spawnFx('dust', x, y); if (F.seen(e, 40)) F.sfx('thud'); } },
   free(e, F) {
     if (!aware(e, F)) return;
+    const dx = Math.abs(F.dx(e)), dy = F.dy(e);
+    if (e.cd <= 0 && dx < reach(e, F, 'skewer') + 4 && dy < -34 && dy > -130 && F.claimToken(e, 1, 90)) { F.face(e); force(e, 'skewer'); tellAt(e, F, 'glint', 4); e.cd = 96; return; }
+    if (e.cd <= 0 && !e.ran && dx > 60 && dx < reach(e, F, 'charge') && level(e, F, 30)) { F.face(e); if (play(e, F, 'charge')) { e.cd = 150; e.ran = true; return; } }
     if (close(e, F, 101)) return;
     F.face(e);
     if (e.cd > 0 || !level(e, F, 32)) return;
     const bash = Math.abs(F.dx(e)) < 48;
-    if (play(e, F, bash ? 'bash' : 'thrust')) e.cd = bash ? 86 : 114;
+    if (play(e, F, bash ? 'bash' : 'thrust')) { e.cd = bash ? 86 : 114; e.ran = false; }
   },
 };
 // The Vowblade commits to his facing on the wind-up. A thrown sword flies
-// straight after release and can be knocked away by a timed countercut.
-const VOW = names('kn', 'vow', 12);
+// straight after release and can be knocked away by a timed countercut. Every third throw empties the reliquary on his
+// back: the three blades fly together, high, level and low. A man over his head close in gets the rising cut.
+const VOW = names('sw', 'vow', 12), STOLL = names('sw', 'toll', 5);
+function vowShot(e, F, x, y, vy) {
+  F.shoot(e, { x: x + e.face * 9, y, vx: e.face * 4, vy, r: 12, parry: true, life: 116,
+    frames: e.face > 0 ? VOW : VOW.map((_, i) => VOW[(18 - i) % 12]), dur: 2 });
+}
 B.vowblade = {
   poise: 0.32, heavy: true,
   free(e, F) {
     if (!aware(e, F)) return;
-    const dx = Math.abs(F.dx(e));
+    const dx = Math.abs(F.dx(e)), dy = F.dy(e);
+    if (e.cd <= 0 && dx < reach(e, F, 'rise') + 4 && dy < -30 && dy > -120 && F.claimToken(e, 1, 90)) { F.face(e); force(e, 'rise'); tellAt(e, F, 'glint', 4); e.cd = 84; return; }
     if (dx > 265 || e.cd > 0) { close(e, F, 48); return; }
     F.face(e);
     const melee = dx < 58 && level(e, F, 35);
-    if (play(e, F, melee ? 'poke' : 'throw')) e.cd = melee ? 78 : 132;
+    if (melee) { if (play(e, F, 'poke')) e.cd = 78; return; }
+    const fan = (e.vows = (e.vows || 0) + 1) % 3 === 0 && dx > 90;
+    if (play(e, F, fan ? 'fan' : 'throw')) e.cd = fan ? 168 : 132; else e.vows--;
   },
   ev(e, F, n, x, y) {
-    if (n !== 'cast') return;
-    const vx = e.face * 4, time = Math.max(12, Math.abs(F.p.x - x) / 4);
-    const vy = F.clamp((F.p.y - 30 - y) / time, -3, 3);
-    F.shoot(e, { x: x + e.face * 9, y, vx, vy, r: 12, parry: true, life: 116,
-      frames: e.face > 0 ? VOW : VOW.map((_, i) => VOW[(18 - i) % 12]), dur: 2 });
+    if (n === 'tell') return tellAt(e, F);
+    if (n !== 'cast' && n !== 'fan') return;
+    const time = Math.max(12, Math.abs(F.p.x - x) / 4), vy = F.clamp((F.p.y - 30 - y) / time, -3, 3);
+    if (n === 'cast') vowShot(e, F, x, y, vy);
+    else for (const k of [-1, 0, 1]) vowShot(e, F, x, y + k * 6, F.clamp(vy + k * 1.15, -3.2, 3.2));
     F.sfx('swingHeavy');
   },
 };
@@ -441,10 +500,10 @@ B.bannerknight = {
   flee: fleeing,
   ev(e, F, n, x, y) {
     if (n !== 'rally') return; F.sfx('cast'); F.spawnFx('spark', x, y);
-    for (const o of F.G.enemies) if (o !== e && o.fam === 'knights' && !o.dead && !o.dying && Math.abs(o.x - e.x) < 190 && Math.abs(o.y - e.y) < 80) { o.rally = 420; o.cd = Math.min(o.cd, 10); F.spawnFx('spark', o.x, o.y - F.st(o).h - 6); }
+    for (const o of F.G.enemies) if (o !== e && GARRISON[o.fam] && !o.dead && !o.dying && Math.abs(o.x - e.x) < 190 && Math.abs(o.y - e.y) < 80) { o.rally = 420; o.cd = Math.min(o.cd, 10); F.spawnFx('spark', o.x, o.y - F.st(o).h - 6); }
   },
 };
-function allies(e, F) { for (const o of F.G.enemies) if (o !== e && o.fam === 'knights' && o.kind !== 'bannerknight' && !o.dead && !o.dying && !(o.rally > 0) && Math.abs(o.x - e.x) < 190 && Math.abs(o.y - e.y) < 80) return true; return false; }
+function allies(e, F) { for (const o of F.G.enemies) if (o !== e && GARRISON[o.fam] && o.kind !== 'bannerknight' && !o.dead && !o.dying && !(o.rally > 0) && Math.abs(o.x - e.x) < 190 && Math.abs(o.y - e.y) < 80) return true; return false; }
 // Bell Warden: a bell on a maul's haft. He swings it down onto the floor and the toll swells out as a dome of sound.
 B.bellwarden = {
   poise: 0.28, firm: true, heavy: true,
@@ -545,7 +604,7 @@ B.cestusknight = {
     if (close(e, F, 44)) return;
     F.face(e);
     if (e.cd > 0 || !level(e, F, 64, 30)) return;
-    if (F.dy(e) < -26) { if (play(e, F, 'upper')) e.cd = 84; return; }
+    if (F.dy(e) < -26) { if (F.claimToken(e, 1, 90)) { force(e, 'upper'); e.cd = 84; } return; }
     e.combo = (e.combo || 0) + 1;
     const pound = e.combo % 3 === 0;
     if (play(e, F, pound ? 'pound' : 'jab')) e.cd = pound ? 128 : 58;
@@ -608,9 +667,6 @@ B.greatbow = {
 // (poise: a share of his life taken in a short while), not every blow.
 const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas, hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.25, bloodless: true, ...o });
 const kinds = {
-  knellwarden: K('Knellwarden', ['barracks'], 68, 15, 3, 42, [9, 16], 17, 85, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#8094b2', '#c4783c', '#745a90'] }),
-  vesperguard: K('Vesperguard', ['barracks'], 62, 13, 4, 38, [8, 15], 16, 83, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#30334c', '#727ea0', '#e4bc5e', '#3c8676'] }),
-  vowblade: K('Vowblade Knight', ['barracks'], 54, 12, 3, 32, [7, 13], 15, 81, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#56668a', '#b6c8dc', '#d2b88c'] }),
   axeknight: K('Axe Knight', ['armoury', 'ramparts', 'keep', 'foundry'], 24, 8, 1, 12, [2, 6], 9, 54, { weak: ['crush'] }),
   shieldknight: K('Bulwark Knight', ['cloister', 'armoury', 'keep', 'spire'], 24, 8, 2, 13, [2, 6], 10, 54, { weak: ['crush', 'storm'], resist: ['thrust'] }),
   halberdier: K('Halberdier', ['armoury', 'ramparts', 'keep'], 28, 10, 1, 14, [2, 7], 9, 56, { weak: ['crush'] }),
@@ -668,6 +724,16 @@ const knights = {
     run(e, F, B.hollowchamp);   // a helm that rings as it drops, a heap of plate
     if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + e.vy + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
     if (F.done(e)) F.gone(e);
+  },
+};
+
+// the Sworn: the garrison's three great armours, in an atlas of their own (tools/art/foes/sworn.mjs, foe_sworn)
+export const sworn = {
+  ...knights, id: 'sworn', name: 'The Sworn',
+  kinds: {
+    knellwarden: K('Knellwarden', ['barracks'], 68, 15, 3, 42, [9, 16], 17, 85, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#8094b2', '#c4783c', '#745a90'] }),
+    vesperguard: K('Vesperguard', ['barracks'], 62, 13, 4, 38, [8, 15], 16, 83, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#30334c', '#727ea0', '#e4bc5e', '#3c8676'] }),
+    vowblade: K('Vowblade Knight', ['barracks'], 54, 12, 3, 32, [7, 13], 15, 81, { spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#56668a', '#b6c8dc', '#d2b88c'] }),
   },
 };
 
