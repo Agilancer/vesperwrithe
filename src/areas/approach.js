@@ -76,7 +76,7 @@ const ROOM = {
   // out of it.
   approach_5(r, K) {
     yard(r, K, 'ap_road_setts_ribbed', 'ap_cyclopean_polygons'); K.air(1, 0, 118, 22); trap(r, 56, 'app_trestle_bridge');
-    K.solid(24, 19, 31, 22);                                                     // the guard post, built up from the road
+    K.solid(24, 19, 31, 22).up(20, 22, 4, 22).down(32, 19, 4, 22);               // the guard post, built up from the road, a flight of four at each end (the road goes over it)
     K.solid(38, 20, 49, 22);                                                     // the crane's plinth
     K.solid(70, 20, 78, 22).up(67, 22, 3, 22).down(79, 20, 3, 22);               // the toe of the crag
     K.up(84, 22, 21);                                                            // the postern stair, from the road up the barbican's face to its hatch
@@ -85,7 +85,7 @@ const ROOM = {
     night(K, 'par_sil_velscour', 'par_sil_switchbacks');
     K.wall('ap_cyclopean_polygons', 0, 0, 7, 24, 0.5).wall('ap_rusticated_gatestone', 81, 0, 119, 24, 0.5).wall('ap_cyclopean_polygons', 8, 15, 80, 24, 0.6);   // the barbican's face behind its stair
     K.prop('bgobj/apb_retaining_arches', 30, 23, { dim: 0.45 }).prop('bgobj/apb_hoist_crane', 49, 20, { dim: 0.4 }).prop('large/lg_milestone_shrine', 35, 23, { dim: 0.3 }).prop('large/lg_brazier_halberds', 16, 23, { dim: 0.3 })
-      .prop('sf_guard_stones', 28, 19).prop('sf_shield_stake', 25, 19).prop('sf_quivers', 30.5, 19).prop('sf_banner_pole', 21, 23).prop('sf_banner_pole', 64, 23).prop('sf_lamp_pillar', 52, 23).prop('sf_chain_weight', 44, 20)
+      .prop('sf_guard_stones', 28, 19).prop('sf_shield_stake', 25, 19).prop('sf_quivers', 30.5, 19).prop('sf_banner_pole', 19.5, 23).prop('sf_banner_pole', 64, 23).prop('sf_lamp_pillar', 52, 23).prop('sf_chain_weight', 44, 20)
       .prop('sf_basalt_stumps', 74, 20).prop('sf_thorn_bush', 92, 23).prop('sf_scree_heap', 99, 23).prop('sf_cairn', 108.5, 23).prop('sf_warning_post', 102, 23)
       .prop('sw_horn_shield', 110, 10).prop('sw_guard_lantern', 113, 12).prop('extras/ex_kerb_bollard', 66, 23).prop('extras/ex_cart_ruts', 44, 23).prop('extras/ex_cart_ruts', 100, 23).prop('extras/ex_flamehorn_mark', 107, 10).prop('extras/ex_lichen_streaks', 3, 8)
       .prop('sw_banner_rod', 89, 9).prop('sw_guard_lantern', 97, 16).prop('sw_gate_notice', 93, 18.5);   // the face behind the postern stair
@@ -107,17 +107,19 @@ const ROOM = {
     K.solid(56, 8, 65, 40).solid(47, 15, 55, 40).solid(36, 25, 46, 40).solid(25, 34, 35, 40);   // the benches, on the cutting's roof
     K.up(56, 7, 6).up(49, 14, 7).up(37, 24, 10).up(27, 33, 9);                    // the road's flights, bench to bench
     K.solid(1, 41, 17, 47).solid(1, 37, 4, 40);                                  // the pit's floor, a bench of its own; the walled adit's sill over it
+    K.solid(56, 47, 59, 48);                                                     // a block left uncut in the cutting: the rank breaks on it
     K.up(18, 40, 7).down(18, 41, 7);                                             // the last turn of the road: down onto the pit's bench, and back under it to the cutting
     back(K, 'ap_quarry_face', 'par_quarry_bench', 0.55, 80, 50, 48);
     K.wall('ap_basalt_columns', 19, 2, 65, 30, 0.6, 1);
     K.prop('large/lg_broken_cart', 50, 48, { dim: 0.35 }).prop('sf_scree_heap', 12, 41).prop('sf_grit_bin', 9, 41).prop('sf_cart_wheel', 30, 48).prop('sf_basalt_stumps', 70, 48)
       .prop('sf_milestone', 59, 8).prop('sf_milestone', 41, 25).prop('extras/ex_kerb_bollard', 47.5, 15).prop('extras/ex_kerb_bollard', 36.5, 25).prop('extras/ex_kerb_bollard', 26.5, 34)
       .prop('sf_chain_weight', 52, 15).prop('sf_water_cask', 30, 34).prop('sw_hoist_ring', 62, 4).hang('sc_hoist_weight', 52, 2)
-      .prop('extras/ex_drill_holes', 50, 22).prop('extras/ex_drill_holes', 8, 30).prop('extras/ex_water_stain', 70, 44).prop('extras/ex_basalt_prism', 15, 41, { dim: 0.3 }).prop('extras/ex_lichen_streaks', 20, 6).prop('extras/ex_cart_ruts', 60, 48);
+      .prop('extras/ex_drill_holes', 50, 22).prop('extras/ex_drill_holes', 8, 30).prop('extras/ex_water_stain', 70, 44).prop('extras/ex_basalt_prism', 15, 41, { dim: 0.3 }).prop('extras/ex_lichen_streaks', 20, 6).prop('extras/ex_cart_ruts', 64, 48);
     K.candles(48, 34, 52, 72); K.candles(25, 44); K.candles(48, 28); K.candles(8, 64);
     K.ent('chest', 7, 41, { item: 'gold', id: r.id }).ent('sign', 64, 8, { text: 'THE CASTLE ROAD. DOWN THE BENCHES TO THE PIT, AND OUT BY THE CUTTING TO THE TOLL POST.' })
       .ent('sign', 70, 48, { text: 'THE CUTTING. THE TOLL POST IS AT ITS END.' });
     K.foe('redhalberd', 44, 48).foe('redbow', 41, 25).foe('redspear', 11, 41);
+    r.calm = [[46, 41, 54, 48]];   // a gap in the cutting's rank, before the block
   },
   // The Toll Post: where the road comes out of the quarry's cutting at the crag's foot and the castle road proper
   // begins. The toll bar standing open on its pier, the toll box, the fallen head of an old lord in the scree; the
@@ -164,7 +166,7 @@ const ROOM = {
       .prop('sf_banner_pole', 44, 11).prop('sf_frost_boulder', 30, 11).prop('sf_helm_tree', 68, 11).prop('sf_guard_stones', 100, 11).prop('sf_banner_pole', 110, 11).prop('sf_thorn_bush', 118, 11)
       .prop('sf_fallen_block', 112, 37).prop('sf_cairn', 118, 37).prop('sf_banner_pole', 143, 24).prop('sw_gate_notice', 3.5, 20.5);
     K.ent('sign', 12, 48, { text: 'THE CASTLE ROAD. THE CART LANE, THE CUTTING, THE VIADUCT, THE BROW: AND THE BARBICAN.' }).ent('sign', 80, 48, { text: 'THE GILDED GATE\'S REDOUBT IS UNDER THIS GRATING.' })
-      .ent('chest', 24, 37, { item: 'gold', id: r.id }).ent('chest', 146, 24, { item: 'arms', id: r.id + ':tower' });
+      .ent('chest', 11, 37, { item: 'gold', id: r.id }).ent('chest', 146, 24, { item: 'arms', id: r.id + ':tower' });
     K.foe('redspear', 36, 48).foe('redhalberd', 32, 37).foe('redspear', 46, 37).foe('redbow', 30, 23).foe('redhalberd', 74, 23).foe('redbow', 60, 11).foe('redspear', 100, 11)
       .foe('redspear', 110, 37).foe('redhalberd', 120, 37).foe('redbow', 154, 24);
     r.scen = { type: 'ambush', title: 'THE ROAD IS HELD', text: 'THE CAPTAIN\'S MEN HAVE SHUT THE ROAD BELOW AND ABOVE. CUT YOUR WAY THROUGH.', zone: [68, 41, 77, 48],
@@ -193,8 +195,8 @@ const ROOM = {
     // quivers); the well over it is the tower's own stone, hung with the Gate's standard, a shield and the hoist's hook
     K.prop('large/lg_pavise_rack', 31, 48, { dim: 0.3 }).prop('sw_crossbow_pegs', 31, 40).prop('sw_banner_rod', 31, 12).prop('sf_bolt_chest', 9, 48).prop('sf_quivers', 22, 48).prop('sf_water_cask', 18.5, 48).prop('sw_hoist_ring', 10, 30).prop('sw_guard_lantern', 6, 36)
       .hang('sc_storm_lantern', 10, 2).hang('sc_ramhorn_hook', 5.5, 2).hang('sc_gate_standard', 24, 2).prop('sw_horn_shield', 33, 18).prop('extras/ex_wall_brazier', 3, 26).prop('extras/ex_paint_flaking', 24, 32).prop('extras/ex_spike_rust', 33, 30);
-    K.candles(48, 22, 32);
-    K.foe('redshield', 28, 48).foe('redbow', 22, 36);
+    K.candles(48, 22, 32); K.ent('chest', 36.5, 48, { item: 'gold', id: r.id });   // the arming floor pays for the fight under the flight
+    K.foe('redshield', 17, 48).foe('redbow', 22, 36);
     r.calm = [[1, 38, 15, 48], [28, 15, 38, 34]];   // he comes up through the floor here, and in at the gallery's door
   },
   // The Crossbow Gallery: the wall walk over the gate yard, whose bolts the Captain calls down. The windlass crossbows
@@ -213,7 +215,8 @@ const ROOM = {
       .prop('sw_crossbow_pegs', 100, 16).prop('sw_signal_horn', 112, 15).hang('sc_storm_lantern', 104, 2).hang('sc_storm_lantern', 116, 2)
       .prop('extras/ex_gallery_post', 80, 23).prop('sx_fallen_bolts', 40, 23);
     K.ent('sign', 8, 23, { text: 'THE CROSSBOW GALLERY. THE CAPTAIN\'S BOLTS ARE LOOSED FROM HERE.' }).ent('chest', 114, 23, { item: 'gold', id: r.id });
-    K.foe('redshield', 28, 23).foe('stormmagus', 60, 23).foe('redspear', 104, 23);
+    K.foe('redshield', 28, 23).foe('stormmagus', 48, 23).foe('redspear', 104, 23);
+    r.calm = [[36, 0, 56, 23]];   // the bare middle is the magus's alone
     r.debut = 'stormmagus';   // shown alone, with the wall walk to learn him on
     r.scen = { type: 'vigil', title: 'THE WALL TURNS OUT', text: 'THE GALLERY IS SHUT AT BOTH ENDS. HOLD THE HOARDING UNTIL THE BELL.', time: 1500, zone: [92, 15, 108, 23], pool: ['redbow', 'redspear', 'redshield'], points: [P(84, 23), P(100, 23), P(116, 23)], max: 3, every: 90 };
   },
@@ -234,13 +237,13 @@ const ROOM = {
       .prop('sf_basalt_stumps', 18, 73).prop('sf_frost_boulder', 56, 73).prop('sf_thorn_bush', 8, 73).prop('sf_cairn', 4, 48).prop('sf_warning_post', 10, 23).prop('sf_thorn_bush', 74, 26)
       .prop('sw_thorn_curtain', 30, 60).hang('sc_thorn_roots', 36, 37).prop('extras/ex_basalt_prism', 24.5, 73).prop('extras/ex_frost_rime', 57, 40).prop('extras/ex_storm_lantern_crook', 6.5, 23)
       .prop('sw_guard_lantern', 5, 43).prop('sw_guard_lantern', 6, 66).prop('sw_banner_rod', 8, 31).prop('sw_thorn_curtain', 22, 14).prop('extras/ex_lichen_streaks', 20, 41).prop('extras/ex_frost_rime', 4, 56).prop('extras/ex_lichen_streaks', 9, 12);   // the stair's face: a lantern at each door's shelf, the lodge's banner, thorn and lichen where the wind has it
-    K.ent('chest', 70, 26, { item: 'arms', id: r.id + ':watch', far: true }).ent('chest', 29.5, 60, { item: 'gold', id: r.id });
+    K.ent('chest', 70, 26, { item: 'arms', id: r.id + ':watch', far: true }).ent('chest', 59.5, 35, { item: 'gold', id: r.id });   // in the pinnacle's shoulder, at the bridge's far end: the bridge pays
     // the post by the trap on the floor's middle (its pavises), the landing and the bridge held, a magus on the last
     // flight: the doors' shelves and the flights that turn at them kept clear
     K.foe('redspear', 25, 73).foe('redspear', 28, 73).foe('redspear', 32, 73).foe('redhalberd', 35, 73).foe('redhalberd', 38, 73).foe('redhalberd', 41, 73)
       .foe('redspear', 28, 60).foe('redhalberd', 25, 60).foe('stormmagus', 22, 31)
-      .foe('redspear', 25, 35).foe('redhalberd', 27, 35).foe('redspear', 29, 35)                       // the bridge held in two knots, a gap between them
-      .foe('redhalberd', 36, 35).foe('redspear', 38, 35).foe('redbow', 40, 35)
+      .foe('redspear', 31, 35).foe('redhalberd', 32.5, 35).foe('redspear', 34, 35)                       // the bridge held in two knots, a gap between them
+      .foe('redhalberd', 40, 35).foe('redspear', 42, 35).foe('redbow', 44, 35)
       .sentry('stormmagus', 55, 35)                                                                     // and a magus at its far end, over the void
       .foe('stormmagus', 65, 26).foe('redhalberd', 75, 26);   // the watch's own two, by its chest: met only with wings
     r.calm = [[1, 62, 12, 73], [1, 38, 13, 48], [1, 14, 13, 23], [42, 28, 63, 73]];   // the three doors' shelves, the hatch's column
