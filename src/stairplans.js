@@ -165,12 +165,12 @@ export const STAIR_PLANS = {
     ["1lr0mmq",4,"4,8,6,1,10,0,,",0]],
   "cinder_c": [
     ["kvnkpf",7,"9,11,3,-1,6,4,3,;4,8,6,1,10,0,,",3]],
-  "cinder_d": [
-    ["1m19ls9",8,"7,14,5,1,12,4,3,;14,9,7,-1,7,0,,",3,"fallback: 7,13/5 (2 flights, 20 of 20 tried, none walks)"]],
   "cinder_e": [
-    ["1pt8iht",14,"15,11,9,1,24,0,,",3,"fallback: 15,10/9 (1 flights, 29 of 29 tried, none walks)"]],
+    ["1jxst5r",15,"15,11,9,1,24,0,,",3,"fallback: 15,10/9 (1 flights, 29 of 29 tried, none walks)"]],
+  "cinder_f": [
+    ["1uxjdnq",4,"9,11,3,-1,6,4,3,;4,8,6,1,10,0,,",3]],
   "cinder_g": [
-    ["2wf0h1",1,"34,14,5,-1,29,4,3,;27,9,7,1,34,0,,",3]],
+    ["12t853p",1,"34,14,5,-1,29,4,3,;27,9,7,1,34,0,,",3]],
   "cloister_0": [
     ["l5fxl8",10,"57,21,3,1,60,5,,t;64,18,6,1,70,0,,",1,"fallback: 57,20/3 (2 flights, 15 of 15 tried, none walks)"]],
   "cloister_1": [
