@@ -100,7 +100,7 @@ const ROOM = {
     K.ent('sign', 12, 23, { text: 'THE SLAG RIDGE' }).ent('brazier', 42, 23).ent('brazier', 128, 23);
     K.ent('chest', 153, 23, { item: 'gold', id: r.id }).ent('sign', 100, 17, { text: 'THE CHANDLER\'S ROOF IS UNDER THIS RAIL. HE HEARS WHO WALKS IT.' });
     K.foe('pitchlobber', 53, 17).foe('burnt', 90, 23).foe('emberadept', 120, 21);
-    r.scen = { type: 'ambush', title: 'THE PENNYLESS', text: 'EVERY SHED DOOR IS BARRED BEHIND THEM. CUT DOWN THE PENNYLESS.', waves: [[at('burnt', 40, 23), at('burnt', 110, 23)], [at('pitchlobber', 53, 17), at('snatcher', 66, 23), at('pitchlobber', 92, 17)], [at('emberadept', 100, 23, { elite: true }), at('burnt', 36, 23), at('roofrunner', 126, 23)]] };
+    r.scen = { type: 'ambush', title: 'THE PENNYLESS', text: 'EVERY SHED DOOR IS BARRED BEHIND THEM. CUT DOWN THE PENNYLESS.', waves: [[at('burnt', 68, 23), at('burnt', 110, 23)], [at('pitchlobber', 80, 17), at('snatcher', 66, 23), at('pitchlobber', 100, 17)], [at('emberadept', 92, 23, { elite: true }), at('burnt', 74, 23), at('roofrunner', 112, 23)]] };
   },
   // The Quench House: the lane comes in on the troughs' kerb, drops into the long trough the hot iron went into, and
   // climbs out of it up the wet steps to the stack. The burnt lie in the trough.
@@ -122,7 +122,7 @@ const ROOM = {
     K.prop('large/lg_casting_floor', 17, 23, { dim: 0.55 }).prop('sc_f_crucible_stand', 34, 20).prop('sc_f_spoon_stand', 5, 20).prop('sc_w_furnace_mouth', 19.7, 17).prop('sc_x_cut_tub_ladle', 27, 23).prop('sc_w_flue_hood', 19.7, 18).hang('sc_c_hoist_block', 25, 2);
     K.candles(20, 3, 37);
     K.foe('emberadept', 19, 23);
-    r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(12, 23), P(17, 23), P(22, 23)], max: 3, every: 90 };
+    r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(11, 23), P(15, 17), P(25, 16)], max: 3, every: 90 };
   },
   // The Smithy: two cold anvils on their stumps, and at the east end the forge on its raised hearth floor, three
   // steps up: the lane begins to climb. Two burnt walkers still at their work.
@@ -138,7 +138,7 @@ const ROOM = {
   // The Pithead: the west end of Stove Lane, the coal chute down to the ash yard. The first pitch-thrower, alone, behind
   // his coal.
   cinder_a(r, K) {
-    C(K, 'ci_coaldust_flags', 'ci_ceil_hoist_joists', 'ci_strapped_shed'); K.air(1, 2, 38, 22).solid(26, 20, 33, 22).solid(24, 22, 25, 22).solid(34, 22, 35, 22); trap(r, 17); plate(r, [['standard', 6, STD, 832]]);
+    C(K, 'ci_coaldust_flags', 'ci_ceil_hoist_joists', 'ci_strapped_shed'); K.air(1, 2, 38, 22).solid(26, 20, 33, 22).solid(24, 22, 25, 22).solid(34, 22, 35, 22); trap(r, 17); plate(r, [['standard', 6, STD, 832]]); r.calm = [[1, 19, 11, 23]];
     back(K, 'ci_strapped_shed', 'par_coal_yard');
     K.prop('bgobj/ci_pithead', 20, 23, { dim: 0.3 }).prop('sc_f_coal_heap', 29, 20).prop('sc_f_coal_sacks', 8, 23).prop('sc_x_shovel_heap', 12, 23).hang('sc_c_coal_basket', 20, 2).hang('sc_c_hoist_block', 14, 2);
     K.candles(23, 4); K.candles(22, 34.5);   // the east one on the step: the door opens onto the floor beyond it
@@ -158,7 +158,7 @@ const ROOM = {
   // loft to the ladder. On the bank, a cellar grille: the Chandler's strongroom is behind it. Quiet: the font is west.
   cinder_c(r, K) {
     C(K, 'ci_coke_breeze', 'ci_ceil_iron_purlins'); K.air(1, 2, 38, 22).up(23, 22, 9, 22).solid(32, 14, 38, 22).solid(37, 2, 37, 8);
-    hung(K, 9, 30, 11, 'cip_girder_deck'); ladder(K, 6, 11); trap(r, 6); plate(r, []);
+    hung(K, 9, 30, 11, 'cip_girder_deck'); ladder(K, 6, 11); trap(r, 6); plate(r, []); r.calm = [[25, 8, 31, 11]];   // the girder's east end is where he lands off the bank
     r.bars.push({ kind: 'phobos', look: 'gCellar', needs: 'ph_pennyless', text: 'A CELLAR GRILLE, AND THE PENNYLESS MARK CHALKED ON IT. THEY OPEN IT TO A FRIEND.', x0: 37, y0: 9, x1: 37, y1: 13 }); for (let y = 9; y <= 13; y++) r.bm[y * r.w + 37] = 1;
     back(K, 'ci_tarred_boards', 'par_coke_ovens');
     K.prop('sc_f_coal_heap', 34, 14).prop('sc_f_coke_baskets', 14, 23).prop('sc_f_coal_sacks', 18, 23).prop('sc_x_coal_scatter', 21, 23).hang('sc_c_coal_basket', 34, 2).prop('extras/ex_pennyless_mark', 35.5, 11);
@@ -168,9 +168,9 @@ const ROOM = {
   // upper from the east; round their ends is the way up. A wayring west, a bricked door east.
   cinder_d(r, K) {
     C(K, 'ci_iron_floor_plates', 'ci_ceil_flue_ribs', 'ci_ribbed_plate'); K.air(1, 2, 38, 22);
-    K.solid(1, 17, 26, 17).solid(13, 11, 38, 12).solid(28, 20, 33, 22).solid(1, 14, 9, 16); ladder(K, 6, 14); trap(r, 20);
+    K.solid(1, 17, 26, 17).solid(13, 11, 38, 12).down(27, 17, 6).solid(1, 14, 9, 16);   // an open iron flight off the lower plate's end ladder(K, 6, 14); trap(r, 20);
     back(K, 'ci_sheet_iron', 'par_hoist_chains');
-    K.prop('sc_w_iron_patch', 20, 15).prop('sc_f_tar_barrel', 34.5, 23).prop('sc_x_slag_blocks', 31, 20).prop('sc_w_louvre_vent', 30, 8).hang('sc_c_chain_hook', 20, 2).hang('sc_c_smoke_baffle', 30, 2).prop('extras/ex_rust_run_hasp', 26.5, 21).prop('extras/ex_soot_streak_flue', 14, 16);
+    K.prop('sc_w_iron_patch', 20, 15).prop('sc_f_tar_barrel', 34.4, 23).prop('sc_x_slag_blocks', 31.5, 23).prop('sc_w_louvre_vent', 30, 8).hang('sc_c_chain_hook', 20, 2).hang('sc_c_smoke_baffle', 30, 2).prop('extras/ex_rust_run_hasp', 26.5, 21).prop('extras/ex_soot_streak_flue', 14, 16);
     K.candles(23, 4, 12); K.candles(11, 36);
     K.ent('chest', 36, 11, { item: 'gold', id: r.id });
     K.foe('slagmane', 17, 11);
@@ -189,12 +189,12 @@ const ROOM = {
     K.foe('burnt', 16, 17).foe('pitchlobber', 34, 11);
     r.scen = { type: 'snuff', title: 'THE CHANDLER\'S CANDLES', text: 'A WARD BURNS ON THE LAST OF HIS CANDLES. PUT OUT EVERY ONE.', pool: ['burnt', 'snatcher'], points: [P(18, 23), P(24, 17), P(30, 11)], max: 3, every: 110 };
   },
-  // The Skip Shaft: the stack's hoist is the way up: off the ore truck onto the skip, a slag pan, a quench tray, and the
-  // last rungs of the chain ladder. A knife-thrower on the ore truck in the middle of the floor.
+  // The Skip Shaft: the stack's hoist is the way up: off the ore truck onto the skip, a slag pan, the hoist's girder deck,
+  // and the stair off that. A knife-thrower on the ore truck in the middle of the floor.
   cinder_f(r, K) {
     C(K, 'ci_iron_floor_plates', 'ci_ceil_hoist_joists', 'ci_ribbed_plate'); K.air(1, 2, 38, 22).solid(17, 20, 23, 22); trap(r, 30); plate(r, [['standard', 31.5, STD]]);
-    K.pole(6.75, 2, 9, CHAIN).pole(10, 2, 9, CHAIN); for (const y of [8, 5]) K.plat(7, 9, y, 'cip_chain_ladder'); lip(K, 7);
-    hung(K, 12, 16, 17, 'cip_chain_skip'); hung(K, 19, 23, 14, 'cip_chain_slag_pan'); hung(K, 12, 16, 11, 'cip_chain_quench_tray');   // off the ore truck: the skip, a pan, a tray, the last rungs of the chain ladder
+    hung(K, 12, 16, 17, 'cip_chain_skip'); hung(K, 19, 23, 14, 'cip_chain_slag_pan'); hung(K, 6, 16, 11, 'cip_girder_deck'); ladder(K, 6, 11);   // off the ore truck: the skip, a pan, the hoist's girder deck and the stair off it
+    r.calm = [[12, 12, 23, 17]];   // the skip and the pan are his to land on
     back(K, 'ci_ribbed_plate', 'par_derrick_skip');
     K.prop('sc_f_rail_truck', 20, 20).prop('sc_f_ore_barrow', 27, 23).prop('sc_w_ring_chain', 37, 16).hang('sc_c_hoist_block', 25.5, 2);
     K.candles(23, 3, 37);
@@ -209,7 +209,7 @@ const ROOM = {
     back(K, 'ci_firebrick_lining', 'par_smelter_row');
     K.prop('large/lg_smelter_furnace', 13, 23, { dim: 0.3 }).prop('sc_f_clay_bin', 5, 23).hang('sc_c_ladle_rail', 14, 2).prop('sc_f_tuyere_stand', 36.5, 14);
     K.candles(23, 19); K.candles(20, 22); K.candles(14, 37.4);
-    K.foe('slagmane', 15, 23);   // the furnace's own beast, between the hearth and the bank
+    K.foe('slagmane', 22, 20);   // the furnace's own beast, on the bench of the bank, off the hatch he comes up through
   },
   // The Tenement Wayring: the top floor of the burnt tenement, the ring where its hearth stood, the trap down into the
   // shell.
