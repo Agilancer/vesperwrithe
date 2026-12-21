@@ -90,10 +90,11 @@ const ROOM = {
   chapel_1a(r, K) {
     r.plateHand = { '0,0': [S(13), S(33, 2, 1)] };   // no bell among the copes and desks
     C(K, 'tumbling_block_marble', 'fan_vault_cones'); K.air(1, 2, 38, 22).solid(1, 2, 8, 8); trap(r, 17);
+    K.up(26, 22, 6).plat(32, 38, 16, 'loft_deck_angels');   // the singers' loft over the east door, and the chorister on it
     K.wall('lily_limestone', 0, 0, 39, 24).band('sacristy_presses', 1, 38, 23, { dim: 0.42 });
-    K.prop('choir_desk', 8, 23).prop('choir_desk', 12, 23).prop('music_stand', 26, 23).prop('cope_stand', 32, 23).prop('saints_diptych', 28, 18).prop('spilled_hymnals', 30, 23).hang('pendant_boss', 22, 2);
+    K.prop('choir_desk', 8, 23).prop('choir_desk', 12, 23).prop('music_stand', 22, 23).prop('cope_stand', 34, 23).prop('saints_diptych', 14, 18).prop('music_stand', 35, 16).prop('spilled_hymnals', 20, 23).hang('pendant_boss', 22, 2);
     K.candles(23, 5, 35);
-    K.foe('chorister', 28, 16);
+    K.foe('chorister', 34, 10);
   },
   // The Organ Stair: three flights down beside the great organ to the nave's west door. An eagle lectern walks its floor.
   chapel_1b(r, K) {
@@ -104,6 +105,7 @@ const ROOM = {
     K.wall('tooled_ashlar', 0, 0, 39, 49).band('organ_loft', 1, 38, 48, { dim: 0.45 }).band('lily_diaper', 20, 38, 23, { dim: 0.5 });
     K.prop('bgobj/organ_case', 28, 48, { dim: 0.14 }).prop('organ_bellows', 6, 48).prop('pipe_rack', 34, 23).prop('music_stand', 28, 23).prop('pitch_torch', 3, 30).prop('pitch_torch', 36, 18).prop('oak_steps', 4, 35);
     K.candles(48, 3); K.candles(23, 24);
+    K.ent('chest', 3, 10, { item: 'gold', id: r.id });   // the dead end west of the vice pays
     K.foe('lectern', 18, 48);
   },
   // The Charnel Shaft: the crypt's own well, and no stair in it: ossuary shelves standing out of either wall, each a
@@ -187,11 +189,11 @@ const ROOM = {
   // and wake the first time he walks among them.
   chapel_1i(r, K) {
     K.skin('tooled_ashlar', 'tumbling_block_marble', null, 2, 0.24).tone(0.7, undefined, true); K.air(1, 0, 158, 22);
-    K.up(22, 22, 5, 22).solid(27, 18, 32, 22).down(33, 18, 5, 22).up(112, 22, 6, 22).solid(118, 17, 124, 22).down(125, 17, 6, 22).solid(1, 19, 8, 22).solid(68, 19, 77, 22).solid(84, 19, 93, 22);   // the middle roof a flat parapet walk, a flying buttress to hop between its halves
+    K.up(22, 22, 5, 22).solid(27, 18, 32, 22).down(33, 18, 5, 22).up(112, 22, 6, 22).solid(118, 17, 124, 22).down(125, 17, 6, 22).solid(1, 19, 8, 22).up(64, 22, 4, 22).solid(68, 19, 77, 22).solid(84, 19, 93, 22).down(94, 19, 4, 22);   // the middle roof a flat parapet walk, a flying buttress to hop between its halves
     K.plat(78, 83, 19, 'open_arcade_gallery').plat(140, 144, 19, 'raven_cornice').plat(146, 150, 15, 'raven_cornice'); trap(r, 57, 'leaded_roof_walk'); trap(r, 97, 'leaded_roof_walk');
     K.par('pinnacle_forest', 0.06, 96, { dim: 0.1 }).par('twin_belfries', 0.14, 60, { dim: 0.1, ground: '#0d0b18' }).par('gargoyle_parapet', 0.5, 20, { dim: 0.3, ground: '#0d0b18' });
     K.wall('tooled_ashlar', 138, 8, 159, 24);
-    K.prop('bgobj/high_cross', 30, 18, { dim: 0.15 }).prop('bgobj/lantern_of_dead', 121, 17, { dim: 0.15 }).prop('raven_perch', 4, 19).prop('yard_lantern', 66, 23).prop('yard_lantern', 104, 23).prop('extras/feather', 50, 23).prop('extras/raven_drop', 90, 23)
+    K.prop('bgobj/high_cross', 30, 18, { dim: 0.15 }).prop('bgobj/lantern_of_dead', 121, 17, { dim: 0.15 }).prop('raven_perch', 4, 19).prop('yard_lantern', 61, 23).prop('yard_lantern', 104, 23).prop('extras/feather', 50, 23).prop('extras/raven_drop', 90, 23)
       .prop('fire_buckets', 136, 23).prop('extras/rail_post', 10, 23).prop('extras/rail_post', 20, 23);
     K.candles(23, 14, 44, 70, 134);
     K.ent('chest', 5, 19, { item: 'gold', id: r.id }).ent('chest', 148, 15, { item: 'arms', id: r.id });
@@ -211,7 +213,7 @@ const ROOM = {
   // The Abbess's Crypt: the end of the charnel stair, her tomb under a low vault. A ward burns on its tapers.
   chapel_1k(r, K) {
     r.plateHand = { '0,0': [], '0,1': [] };   // no bells before her tomb
-    C(K, 'effigy_slabs', 'leaking_vault', 'salt_bloom_stone'); K.air(1, 28, 38, 47).air(10, 18, 30, 27).plat(4, 8, 44, 'tomb_chest_weepers').plat(4, 8, 40, 'tomb_chest_weepers').solid(1, 36, 3, 47);
+    C(K, 'effigy_slabs', 'leaking_vault', 'salt_bloom_stone'); K.air(1, 28, 38, 47).air(10, 18, 30, 27).plat(4, 8, 42, 'tomb_chest_weepers').solid(1, 36, 3, 47);
     K.wall('salt_bloom_stone', 0, 0, 39, 49).band('tomb_recesses', 1, 38, 48, { dim: 0.45 });
     K.prop('large/abbess_tomb', 20, 48).prop('bgobj/canopied_tomb', 20, 48, { dim: 0.25 }).prop('mourner_statue', 32, 48).prop('grave_cross', 12, 48).prop('tenebrae_hearse', 28, 48).prop('extras/web_a', 12, 20).prop('extras/salt_bloom', 34, 40).hang('hung_cross', 20, 18).hang('sanctuary_lamp', 14, 18).hang('sanctuary_lamp', 26, 18);
     K.candles(48, 8, 14, 26, 31, 36);
@@ -236,7 +238,7 @@ const ROOM = {
   chapel_1m(r, K) {
     r.plateHand = { '0,0': [], '0,1': [] };   // the doom wall and the angel stand alone
     C(K, 'tumbling_block_marble', 'fan_vault_cones'); K.air(1, 2, 38, 47);
-    K.solid(1, 23, 11, 24).solid(25, 23, 38, 24).plat(16, 20, 23, 'iron_lily_gangway').down(12, 23, 13).solid(22, 36, 38, 37).up(10, 47, 12);   // the lower flight comes up three tiles short of the upper one's foot
+    K.solid(1, 23, 11, 24).solid(25, 23, 38, 24).plat(13, 24, 23, 'iron_lily_gangway').down(12, 23, 13).solid(22, 36, 38, 37).up(10, 47, 12);   // the gangway runs unbroken to her door: the quiet walk has no hops, the stair is taken by DOWN + jump   // the lower flight comes up three tiles short of the upper one's foot
     K.wall('lily_limestone', 0, 0, 39, 49).band('doom_wall', 1, 38, 23, { dim: 0.45 }).band('choir_stalls', 1, 38, 48, { dim: 0.48 });
     K.prop('bgobj/weeping_angel', 6, 23, { dim: 0.12 }).prop('lily_urn', 35, 23).prop('veiled_cross', 28, 18).prop('mourner_statue', 4, 48).prop('funeral_bier', 30, 48).prop('pitch_torch', 3, 43).prop('extras/petals_drift', 32, 23);
     K.candles(23, 28, 36); K.candles(48, 8, 34);
