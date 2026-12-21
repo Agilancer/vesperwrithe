@@ -33,6 +33,7 @@ import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 import { makePostFx } from './postfx.js';
 import { updateOrb, drawOrb, drawOrbUnder, spawnOrb } from './soulorb.js';
 import { watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js';
+import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
@@ -124,7 +125,7 @@ function goRoom(id, x, y, face) {
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   G.save.room = id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); resetMagic(); camera(true); markSeen(); armScenario();
+  spawnRoom(); spawnDoors(); gateEnter(); resetMagic(); camera(true); markSeen(); armScenario();
   arriveArea(); G.fade = 1; storeSave();
 }
 // Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and the camera keeps its place in
@@ -172,6 +173,9 @@ function update() {
   if (G.warpSel) { updateWarp(); return; }
   if (G.shop) { updateShop(); return; }
   if (G.got) { updateGot(); return; }   // the notice of a relic found, or of a machine worked: the world waits while he reads it
+  if (G.cine) {   // the scene at the Gate of Phobos (src/gatescene.js): it walks him, and the world waits on it
+    gateTick(); updatePlayer(); updateDoors(); updateFx(); if (G.cine) gateCamera(); if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0; return;
+  }
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
   if (G.cut) { walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead && !G.rite) { openMenu(); return; }
@@ -186,7 +190,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  gateWatch(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
@@ -287,6 +291,7 @@ function render() {
   drawDecals(w, G.wallDecals, cx, cy);
   animateRoom(w,cx,cy);
   drawLayer(w, 'tiles', cx, cy);
+  drawGateBridge(w, cx, cy);       // the Gate of Phobos: the leaf of its drawbridge and the chains it hangs on (src/gatescene.js)
   drawPools(w, 'tiles', cx, cy);
   drawLiquidsBack(w, cx, cy);      // the body of a river in the wood, behind everyone in it (src/enemies.js)
   animateSurfaces(w,cx,cy,lights);
@@ -296,6 +301,7 @@ function render() {
   showSet(w,G,cx,cy);
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawProps(w, cx, cy);
+  drawGateSending(w, cx, cy);      // Lord Velscour's sending over the moat, while the scene plays
   drawFx(w, cx, cy, false);
   drawDecals(w, G.decals, cx, cy);
   drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
@@ -316,14 +322,14 @@ function render() {
   post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   touchUI.live = false;              // a finger presses the touch controls only while they are drawn (drawTouch)
-  if (G.ending) drawEnding(ctx); else if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
+  if (G.ending) drawEnding(ctx); else if (G.cine) drawGateScene(ctx); else if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
 
 let last = 0, acc = 0, running = false, started = false;
 // Leaving the page (another tab, the home screen, a call, the lock button): write the save at once, let go of every
 // held input and open the book, so nothing is lost and he is not standing among the dead when the player comes back.
-function away() { if (!started || !G.save) return; clearInput(); if (!G.ending && !G.menu && !G.shop && !G.got && !G.cut && !touchUI.edit && G.player && !G.player.dead && running) openMenu(); storeSave(); }
+function away() { if (!started || !G.save) return; clearInput(); if (!G.ending && !G.cine && !G.menu && !G.shop && !G.got && !G.cut && !touchUI.edit && G.player && !G.player.dead && running) openMenu(); storeSave(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) away(); else { last = performance.now(); acc = 0; } });
 addEventListener('pagehide', away);
 // on a phone nothing but the game should answer a finger: no page scroll or pull-to-refresh, no pinch, no long-press menu

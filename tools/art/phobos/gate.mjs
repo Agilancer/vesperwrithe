@@ -81,7 +81,7 @@ function greatLeaf(img, x0, yb, w, h) {
 }
 export function paintGate(room) {
   const W = room.w * TILE, H = room.h * TILE, back = new Img(W, H), tiles = new Img(W, H), front = new Img(W, H), F = GATE.F * TILE, St = E.stone;
-  const mx0 = GATE.moat[0] * TILE, mx1 = (GATE.moat[1] + 1) * TILE, px0 = GATE.passage[0] * TILE;
+  const mx0 = GATE.moat[0] * TILE, mx1 = (GATE.moat[1] + 1) * TILE, px0 = GATE.passage[0] * TILE, WL = GATE.water, bx0 = GATE.bridge[0] * TILE;
 
   // ============ back: the far bank of the moat, the wall of the city and its towers, the passage's vault
   // the Sill: a low bank of fields at the horizon, black against the night, and a gibbet on it
@@ -93,7 +93,7 @@ export function paintGate(room) {
   // The wall of the city runs off north behind the gate: far down the Sill a lesser tower and the curtain between,
   // cooler and darker for the distance, its merlons against the clouds; then the great drum tower that flanks the gate,
   // standing in the moat and going up out of sight.
-  const far = (cx, r, top) => { for (let x = cx - r; x <= cx + r; x++) { const u = (x - (cx - r)) / (2 * r), t = u < 0.15 ? -1 : u > 0.7 ? 1 : 0; for (let y = top; y < F + 2; y++) back.px(x, y, T(St, 2 + t + ((y >> 4) % 2 && (x + (y >> 4) * 7) % 24 === 0 ? -1 : 0))); }
+  const far = (cx, r, top) => { for (let x = cx - r; x <= cx + r; x++) { const u = (x - (cx - r)) / (2 * r), t = u < 0.15 ? -1 : u > 0.7 ? 1 : 0; for (let y = top; y < F + WL + 2; y++) back.px(x, y, T(St, clamp(2 + t + ((y >> 4) % 2 && (x + (y >> 4) * 7) % 24 === 0 ? -1 : 0) - (y > F ? 1 : 0), 0, 7))); }
     for (let x = cx - r - 4; x <= cx + r + 4; x++) for (let j = 0; j < 6; j++) back.px(x, top + j, T(St, j === 0 ? 3 : 1));
     for (let j = 0; j < 46; j++) { const hw = Math.round((r + 6) * (1 - j / 46)); for (let i = -hw; i <= hw; i++) back.px(cx + i, top - j, T(E.iron, i > hw * 0.3 ? 2 : 1)); }
     for (let y = top + 30; y < F - 20; y += 60) slit(back, cx + 4, y, 14); };
@@ -104,18 +104,18 @@ export function paintGate(room) {
   // No joint leaves a block less than 3 px showing beside a tower that stands in front of the wall, the drum, or the
   // wall's west end: that sliver joins its neighbour.
   const towers = [[726, 794], [1000, 1080]], batter = (y) => (y > F - 70 ? Math.round((y - (F - 70)) * 0.25) : 0);   // far() and drum() below
-  for (let c = 0; cwTop + c * 12 < F + 2; c++) {
-    const y0 = cwTop + c * 12, eb = 1216 - batter(Math.min(F + 1, y0 + 11)), wet = clamp((y0 - 170) / (F - 170), 0, 1), J = [];
+  for (let c = 0; cwTop + c * 12 < F + WL + 2; c++) {
+    const y0 = cwTop + c * 12, eb = 1216 - batter(Math.min(F + WL + 1, y0 + 11)), wet = clamp((y0 - 170) / (F - 170), 0, 1), J = [];
     for (let bx = 700 - Math.floor(hash(c, 1, 57) * 30), i = 0; bx < 1260; i++) { J.push([bx, i]); bx += 18 + Math.floor(hash(c, i, 58) * 17); }
     const B = J.filter(([j], n) => n === 0 || !((j > 700 && j < 703) || j > eb - 3 || towers.some(([a, b]) => (j > a - 3 && j < a) || (j > b && j <= b + 3))));
     for (let n = 0; n < B.length; n++) {
       const [bx, i] = B[n], bw = (n + 1 < B.length ? B[n + 1][0] : 1260) - bx, v = hash(c, i, 59), arris = v > 0.55;
       const damp = wet > 0.5 && hash(Math.floor((bx + bw / 2) / 48), c >> 1, 61) < 0.45 * wet * wet && v < 0.7, nick = hash(c, i, 60) < 0.3;
-      for (let y = y0; y < Math.min(y0 + 12, F + 2); y++) { const ry = y - y0;
+      for (let y = y0; y < Math.min(y0 + 12, F + WL + 2); y++) { const ry = y - y0;
         for (let x = Math.max(700, bx); x < Math.min(1260, bx + bw); x++) {
           const joint = x === bx || ry === 11, shade = !joint && ry > 7 && x > bx + bw - 3 && nick;
           let t = joint ? (damp ? 0 : 1) : ry === 0 && arris && !damp && x > bx + bw * 0.4 ? 3 : damp ? 1 : 2;
-          if (y > F - 30) t -= 1; if (shade) t -= 1;
+          if (y > F - 30) t -= 1; if (y > F + 2) t -= 1; if (shade) t -= 1;
           back.px(x, y, T(St, Math.max(0, t))); } } } }
   for (let x = 700; x < 1260; x++) { const m = Math.floor((x - 700) / 10) % 2 === 0; for (let j = m ? -10 : -2; j < 0; j++) back.px(x, cwTop + j, T(St, j === (m ? -10 : -2) ? 3 : 2)); }
   far(760, 34, 70); far(1040, 40, 40);
@@ -160,8 +160,10 @@ export function paintGate(room) {
   greatLeaf(back, LX, F, LW, LH);
   for (let x = px0; x < W; x++) for (let j = 0; j < 8; j++) back.px(x, R8 + j, T(E.deep, j < 4 ? 0 : 1));
   // the moat: black water under the bridge, a thin glint along it, the far walls of the ditch
-  for (let x = mx0; x < mx1; x++) for (let y = F + 8; y < H; y++) back.px(x, y, (y - F) % 9 === 0 && hash(x >> 4, y, 3) < 0.4 ? T(E.water, 2) : T(E.water, y < F + 12 ? 1 : 0));
-  for (let x = mx0; x < mx1; x += 7) { const y = F + 12 + ((x >> 3) % 3) * 9; for (let i = 0; i < 4; i++) back.px(x + i, y, T(E.flame, 1)); }
+  for (let x = mx0; x < mx1; x++) { const weed = hash(x >> 3, 5, 66) < 0.3;
+    for (let j = 1; j <= 5; j++) if (back.a(x, F + WL - j)) back.px(x, F + WL - j, j < 3 ? T(E.deep, 0) : weed && j < 5 ? T(E.leaf, 1) : T(St, 0));   // the wet line where the water has stood higher
+    for (let y = F + WL; y < H; y++) back.px(x, y, (y - F - WL) % 9 === 4 && hash(x >> 4, y, 3) < 0.4 ? T(E.water, 2) : T(E.water, y < F + WL + 3 ? 1 : 0)); }
+  for (let x = mx0; x < mx1; x += 7) { const y = F + WL + 6 + ((x >> 3) % 3) * 9; for (let i = 0; i < 4; i++) back.px(x + i, y, T(E.flame, 1)); }
 
   // ============ tiles: the ground, the bridge, the gatehouse over the passage
   // the road: packed earth with stones, tufts at the verge
@@ -172,12 +174,25 @@ export function paintGate(room) {
   // the moat's walls, under the ends of the bridge
   dressed(tiles, mx0, F, 4 * TILE, H - F, St, { base: 3, seed: 63, shade: (x) => (x > mx0 + 4 * TILE - 3 ? 1 : 0) });
   dressed(tiles, mx1 - 4 * TILE, F, W - (mx1 - 4 * TILE), H - F, St, { base: 3, seed: 64 });
-  for (let x = mx0; x < W; x++) { tiles.px(x, F, T(St, 6)); tiles.px(x, F + 1, T(St, 5)); }
-  // the drawbridge: oak planks banded with iron, the chains up to the tower
-  const bx0 = GATE.bridge[0] * TILE, bx1 = (GATE.bridge[1] + 1) * TILE;
-  for (let x = bx0; x < bx1; x++) for (let y = F; y < F + 16; y++) { const k = Math.floor((x - bx0) / 12); tiles.px(x, y, T(E.wood, (y === F ? 4 : y > F + 12 ? 1 : 2) + ((x - bx0) % 12 === 11 ? -1 : 0) + (k % 3 === 1 ? 0 : 0))); }
-  for (const x of [bx0 + 4, bx0 + 120, bx0 + 240, bx1 - 10]) for (let y = F + 1; y < F + 15; y++) { tiles.px(x, y, T(E.iron, 2)); tiles.px(x + 1, y, T(E.iron, 3)); }
-  for (const dx of [0, 10]) chain(tiles, bx0 + 8 + dx, F + 2, px0 - 6, 5 * TILE + dx, E.iron, 12);
+  // The pier: the stone the leaf is let down from, standing out into the moat from the gate. Coursed like the moat's
+  // walls, a kerb along its top, its nose battered and dark where the leaf's heel turns; and in its flank the crown of
+  // a culvert arch, the rest of it drowned: the moat runs through under the road.
+  const pr0 = GATE.pier[0] * TILE, pr1 = (GATE.pier[1] + 1) * TILE;
+  dressed(tiles, pr0, F, pr1 - pr0, H - F, St, { base: 3, seed: 67, shade: (x) => (x < pr0 + 3 ? -2 : x < pr0 + 8 ? -1 : 0) });
+  { const ax = pr0 + 66, ay = F + 37, ar = 22;   // the culvert: voussoirs round a black mouth, its springing under water
+    for (let y = F + 4; y < H; y++) for (let x = ax - ar - 6; x <= ax + ar + 6; x++) { const d = Math.hypot(x - ax, y - ay), an = Math.atan2(y - ay, x - ax);
+      if (d < ar - 1 || y >= ay) { if (Math.abs(x - ax) < ar - 1) tiles.px(x, y, y >= F + WL ? T(E.water, 0) : T(E.deep, d > ar - 4 && y < ay ? 1 : 0)); continue; }
+      if (d < ar + 6) { const v = Math.floor((an + Math.PI) / 0.262), j = Math.abs(((an + Math.PI) / 0.262) % 1) < 0.14; tiles.px(x, y, T(St, j ? 1 : d > ar + 4.5 ? 2 : (v % 2 ? 4 : 3) + (d < ar + 1 ? 1 : 0))); } }
+    for (let j = 0; j < 7; j++) for (let i = -3 + (j > 4 ? 1 : 0); i <= 3 - (j > 4 ? 1 : 0); i++) tiles.px(ax + i, ay - ar - 6 + j, T(St, i === 3 || j === 0 ? 5 : i === -3 ? 2 : 4)); }   // its keystone, proud of the ring
+  for (const [x0, x1] of [[mx0, mx0 + 4 * TILE], [pr0, W]]) for (let x = x0; x < x1; x++) { tiles.px(x, F, T(St, 6)); tiles.px(x, F + 1, T(St, 5)); }
+  // the wet line and the weed on every wall the moat stands against (in knots, never a pixel alone)
+  for (const [x0, x1] of [[mx0, mx0 + 4 * TILE], [pr0, mx1]]) for (let x = x0; x < x1; x++) { const wd = hash(x >> 3, 6, 68) < 0.34;
+    for (let j = 1; j <= 6; j++) { const y = F + WL - j; if (!tiles.a(x, y) || tiles.get(x, y) === T(E.deep, 0)) continue; tiles.px(x, y, j < 3 ? T(St, 0) : wd && j < 6 ? T(E.leaf, j === 5 ? 2 : 1) : T(St, 1)); }
+    for (let y = F + WL; y < H; y++) if (tiles.a(x, y) && tiles.get(x, y) !== T(E.water, 0)) tiles.px(x, y, T(E.water, y < F + WL + 2 ? 2 : (y + (x >> 2)) % 7 === 0 ? 2 : 1)); }
+  // the seat of the leaf on the bank: two corbels stepped out of the moat's wall under its nose
+  { const cx0 = bx0, cy0 = F + GATE.leaf.T;
+    for (let j = 0; j < 7; j++) for (let i = 0; i < 13; i++) tiles.px(cx0 + i, cy0 + j, T(St, j === 0 ? 6 : i === 12 ? 4 : j === 6 ? 1 : 3));
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 7 - (j > 3 ? j - 3 : 0); i++) tiles.px(cx0 + i, cy0 + 7 + j, T(St, i === 6 - (j > 3 ? j - 3 : 0) ? 3 : j === 0 ? 1 : 2)); }
   // the gatehouse over the passage, cut open: the outer wall with the portcullis slot in it, the winch chamber above
   // the vault (the windlass that raises the bridge, its chains running out west through the wall), the murder holes
   // through the vault's crown, and solid masonry east of a cross wall
