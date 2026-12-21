@@ -1,4 +1,4 @@
-import {suit} from './armour.mjs';
+import {suit,DONE} from './armour.mjs';
 import {blend,fanOf,dir,add} from '../_plate.mjs';
 
 // Hand key [lift, lean, fist x, fist above pelvis, angle, twist].
@@ -15,13 +15,25 @@ const strokes={
  crush:[[-6,-4,2,32,185,0],[0,9,13,33,163,.3],[-7,22,29,7,94,1],[-15,28,23,-1,77,1]],
  cross:[[-3,0,-6,19,191,-1],[-7,8,6,20,139,-.5],[-8,21,26,10,79,1],[-4,17,20,9,61,.5]],
  riposte:[[-5,-13,-1,16,133,-1],[-8,-5,5,11,108,0],[-8,13,24,4,93,1],[-5,19,27,6,100,1]],
- vesper:[[-12,-5,-8,2,64,-1],[-14,8,8,-2,47,-.4],[-12,24,29,-1,82,1],[0,4,16,23,142,.6]]
+ vesper:[[-12,-5,-8,2,54,-1],[-14,8,8,-2,47,-.4],[-12,24,29,-1,82,1],[0,4,16,23,142,.6]]
+};
+// Caldris's own keys: the reap drawn back behind the trailing hip, the thrust chambered at the rear hip.
+const vow={
+ reap:[[-12,-2,-12,12,-100,-1],[-13,12,4,9,-60,-.4],[-14,22,26,-1,79,1],[-10,16,24,2,91,1]],
+ gouge:[[-9,-6,-16,8,95,-1],[-12,8,4,4,72,0],[-5,15,26,7,92,1],[0,0,17,24,144,.8]],
+ impale:[[-4,-14,-21,7,90,-1],[-7,2,-1,9,91,0],[-7,22,32,6,89,1],[-6,24,34,6,89,1]]
+};
+// a kind's own holds, where the shared one would look like another of its blows
+const own={
+ 1:{reap:[[-12,-2,-12,6,-82,-1],[-13,12,4,6,-60,-.4],[-14,22,26,-1,79,1],[-10,16,24,2,91,1]]},
+ 3:{rake:[[-12,-2,-12,10,-95,-1],[-13,10,4,10,-80,-.4],[-3,17,27,11,85,1],[-8,23,22,2,64,1]],
+    crush:[[-4,-10,-8,24,262,-1],[0,9,6,33,185,0],[-7,22,29,7,94,1],[-15,28,23,-1,77,1]]}
 };
 const steps={riposte:17,impale:24,vault:30,verdict:10,crush:6,reap:12,hook:5,gouge:10,cross:14,toll:9,rake:11,vesper:24};
 const warning={riposte:10,impale:18,vault:19,verdict:23,crush:21,reap:16,hook:13,gouge:14,cross:12,toll:26,rake:14,vesper:20};
 const round=Math.round;
 export function knights(k){
- const {rig:r,stand:s,H,length,twin}=suit(k),i=k.index;
+ const {rig:r,stand:s,H,length,twin}=suit(k),i=k.index,nu=DONE.has(i);
  const clips={},mix=(a,b,t)=>blend(a,b,t), pose=v=>({...s,...v});
  const frame=(p,d,adv=0,live=0,tip=false)=>({p,d,adv,live,tip});
  const make=(name,frames,loop=false)=>{clips[name]={frames,loop}};
@@ -29,13 +41,13 @@ export function knights(k){
  make('idle',cycle(10,(j,a)=>{
    const b=Math.sin(a),d=Math.sin(a-1.3);
    return frame(pose({hip:[0,H+round(.65*b)],lean:s.lean+b*1.5,hy:round(b*.57),ht:b*6,wind:d*3,
-     w:s.w+3*b,anT:[12,s.anT[1]+round(d)],eye:j===5?1:0,...(twin?{wf:s.wf-5*b}:{})}),7+i%3);
+     w:s.w+(nu?0:3*b),anT:[12,s.anT[1]+round(d)],eye:j===5?1:0,...(twin?{wf:s.wf-5*b}:{})}),7+i%3);
  }),true);
  // Root takes the exact displacement of the planted ankle at a frame boundary.
  const stride=twin||!i?4:3;
  make('march',cycle(8,(j,a)=>{
    const b=Math.sin(a),d=round(-Math.cos(2*a)),options={adv:stride,x0:2*stride,lift:[3,6,3]};
-   return frame(pose({hip:[0,H+d],lean:7+b*2,wind:5+3*b,tw:b*.7,ht:3*d,
+   return frame(pose({hip:[0,H+d],lean:7+b*2,wind:nu?4+7*b:5+3*b,tw:b*.7,ht:3*d,
      fn:r.stepFoot(j,options),ff:r.stepFoot(j+4,options),w:s.w+6*b-6,
      anT:[13+2*b,s.anT[1]+d],...(twin?{wf:s.wf-9*b,afT:[14-4*b,H+16+d]}:{})}),
      i===0?3:twin?3:4+i%2,stride);
@@ -48,7 +60,7 @@ export function knights(k){
    return base;
  }
  for(const name of k.drill){
-   const [wind,pass,hit,end]=strokes[name].map((v,n)=>set(v,[0,2,4,2][n]));
+   const [wind,pass,hit,end]=(nu&&(own[i]?.[name]||vow[name])||strokes[name]).map((v,n)=>set(v,[0,2,4,2][n]));
    const thrust=name==='impale'||name==='riposte', leap=name==='vault', pause=warning[name]+(i%3)-1;
    const dist=steps[name],push=round(dist*.45), recover=mix(end,s,.25);
    if(name==='reap'){hit.w=74;end.w=73}
@@ -101,6 +113,7 @@ export function knights(k){
  make('death',fall);
  function draw(f,prev,name){
    let p={...f.p};
+   if(nu&&p.eye===1){p.eye=0;p.blaze=1}
    // Raise low guards by the measured clearance of the edge. Keep the same
    // solved angle for artwork, the glint, the smear and every damage slice.
    if(p.wn!==null){
@@ -131,11 +144,11 @@ export function knights(k){
    };
    if(f.live){
      const delta=prev.angle-p.w;
-     if(Math.abs(delta)>10){
-       p.smear=fanOf(hand,prev.point,tip,Math.sign(delta),Math.abs(delta)*Math.PI/180+.08,.42);
-       const z=p.smear;
+     if(Math.abs(delta)>(nu&&!i?24:10)){
+       const z=fanOf(hand,prev.point,tip,Math.sign(delta),Math.abs(delta)*Math.PI/180+.08,.42);
+       p[nu?'vow':'smear']=z;if(nu&&name==='reap')z.sy=.4;
        for(let n=1;n<=2;n++)contact(add(hand,g.wu,length*.48),add(hand,[Math.cos(z.a0+(z.a1-z.a0)*n/3),Math.sin(z.a0+(z.a1-z.a0)*n/3)],length-.8),4);
-     }else if(['impale','riposte','reap','vesper'].includes(name))p.streak={at:tip,u:g.wu,len:32};
+     }else if(['impale','riposte','reap','vesper'].includes(name))p[nu?'vowStreak':'streak']={at:tip,u:g.wu,len:32};
      contact(add(hand,g.wu,4),tip,i?4:6);
      if(twin)contact(g.armF.hand,add(g.armF.hand,dir(p.wf),length),3);
      if([3,5,7,9,10,11,14].includes(i)){
