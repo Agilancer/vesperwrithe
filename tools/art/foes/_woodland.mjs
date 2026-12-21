@@ -1,85 +1,9 @@
 // Gallowswood. All measurements are in game pixels and all colours come from the game's ramps.
-import {FOES_BEASTS as B, PHOBOS as P, HERO as H, INK} from '../palette.mjs';
+import {FOES_BEASTS as B, INK} from '../palette.mjs';
 import {tube, ball, stamp, add, mid, dv} from './_wild.mjs';
-const round=Math.round, A=(q,x,y)=>[q[0]+x,q[1]+y], poly=(L,c,...pts)=>L.poly(pts,()=>c);
-const flame=B.ember, ivory=B.tusk, moss=B.leaf, wood=B.bark;
+const A=(q,x,y)=>[q[0]+x,q[1]+y], poly=(L,c,...pts)=>L.poly(pts,()=>c);
+const flame=B.ember, ivory=B.tusk;
 const face=(L,q,rows,ax,ay,R,more={})=>stamp(L,rows.join('\n'),{...R,...more},[ax,ay],q);
-function spray(L,q,r){
- const [x,y]=q;
- for(let i=0;i<5;i++){
-  const a=A(q,(i-2)*r*.46,-Math.sin(i*.86)*r*.48);
-  ball(L,a,r*.52,r*.39,moss,{bias:-.08});
-  for(let d of [-1,1])poly(L,moss[3+(i%3)],A(a,-2,-1),A(a,3,0),A(a,d*r*.45,r*.6));
- }
- tube(L,[A(q,-r,-2),A(q,-r+1,r*.7),A(q,-r-1,r+1)],[2,1.7,.7],moss);
-}
-function yew(F,p){
- const fall=p.fall||0, phase=(p.step||0)*Math.PI*2, sway=Math.sin(phase), h=fall*44+Math.abs(sway)*2;
- const C=[p.lean,-48+h],base=[-3,-25+fall*19],crown=A(C,0,-16+fall*12);
- const log=(L,a,w,d=0)=>tube(L,a.map(q=>F.P(q)),w,wood,{bias:d,pat:(s,u)=>Math.abs(s+.33+Math.floor(u/6)%2*.11)<.09?-2:0});
- function foot(s){
-  let x=s*11+3.6*(1-2*Math.acos(Math.cos(phase*s+(s<0?Math.PI:0)))/Math.PI), y=-Math.max(0,-s*sway)*6;
-  const k=[x+5,-15+fall*10+y*.4],f=[x,y-3];
-  F.part((L,T)=>{
-   log(L,[base,k,A(f,-2,-4),f],[15,13,9,12],s*.07);
-   for(let i=-1;i<=1;i++)log(L,[A(f,i*3,-3),A(f,i*7+2,-1),A(f,i*10+4,2)],[6,4,1]);
-  },{sep:INK});
- }
- function arm(s){
-  const lift=p.arms, slam=p.slam;
-  const a=A(C,15*s,0),e=slam?[s<0?19:40,-31]:A(a,s*11+lift*10,16-lift*35);
-  const b=slam?[s<0?39:62,-10]:A(e,5+lift*16,16-lift*40);
-  F.part((L,T)=>{
-   log(L,[a,e,b],[12,9,13],s>0?-.11:0);
-   log(L,[e,A(e,7*s,-6),A(e,6*s,-13)],[5,3,1]);
-   ball(L,T(b),8,8,wood);
-   for(let i=-1;i<=1;i++){
-    const dir=lift>.6&&!slam?-1:1;
-    log(L,[A(b,i*4,0),A(b,i*5+2,dir*(7-i*i)),A(b,i*5+6,dir*(11-i*i)),A(b,i*5+8,dir*8)],[5,4,2.5,1]);
-   }
-   spray(L,T(A(a,0,-4)),7);
-  },{sep:INK});
- }
- foot(1);arm(1);
- F.part((L,T)=>{
-  for(let s of [-1,1]){
-   const a=A(crown,20*s,-11),b=A(a,4*s,-14),c=A(a,15*s,-6);
-   log(L,[C,A(crown,11*s,4),a,b,A(b,5*s,-6)],[14,10,7,4,1]);
-   log(L,[a,c,A(c,4*s,-9)],[5,3,1]);
-   log(L,[b,A(b,-7*s,-2),A(b,-10*s,-10)],[4,2,1]);
-   spray(L,T(c),8);spray(L,T(A(b,2,-3)),7);
-  }
-  log(L,[base,A(C,-3,10),C,crown],[22,28,34,22]);
-  for(let i=-2;i<=2;i++)log(L,[A(base,i*4,6),A(C,i*5+1,13),A(C,i*6,5),A(crown,i*4,-3)],[3,6,5,2],i*.025);
-  const q=T(A(C,3,-2));
-  face(L,q,[
-  '...443322344555554432..',
-  '.24565543233445666554..',
-  '..1234565432345543211..',
-  '...100012343443100001..',
-  '...10aab0013310baaa01..',
-  '...120cdba0210bdcc01...',
-  '....21000a131a00012....',
-  '...43221124542112343...',
-  '..543345334653445543...',
-  '..321023223332320123...',
-  '...21000211112000123...',
-  '...321a00000000a012....',
-  '....32aba0aa0aba13.....',
-  '.....3100aba00123......',
-  '....34321101123443.....',
-  '....23455433455432.....',
-  '.....133454343321......',
-  '......23.343.32........',
-  '.......2..3..2.........'],11,8,wood,{a:flame[2],b:flame[3],c:flame[4],d:flame[5]});
-  spray(L,T(A(crown,-4,0)),10);
-  log(L,[A(crown,2,0),A(crown,0,-12),A(crown,5,-18)],[8,5,1]);
-  log(L,[A(crown,0,-9),A(crown,-7,-12),A(crown,-8,-17)],[5,3,1]);
-  for(let i of [-1,0,1])log(L,[A(C,3+i*5,7),A(C,2+i*4,14),A(C,5+i*4,20-i*i*4)],[4,3,1]);
- });
- foot(-1);arm(-1);
- if(p.dust)F.part((L,T)=>{for(let i=0;i<6;i++)log(L,[[45+i*6,-1],[41+i*8,-4-(i%3+1)*3*p.dust]],[4,1]);});
-}
 function vampire(F,p){
  const q=F.P([0,-16+p.y]),R=B.vamp;
  for(let s of [-1,1])F.part(L=>{
@@ -107,5 +31,5 @@ function vampire(F,p){
 }
 export function forest(k,id){
  if(id==='vampbat'){ k.size=[112,104,56,70]; k.clip=false; }
- k.draw={treant:yew,vampbat:vampire}[id];
+ k.draw={vampbat:vampire}[id];
 }
