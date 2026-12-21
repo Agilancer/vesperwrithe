@@ -27,6 +27,7 @@
     <label title="Show the room's collision (solid, ledges, stairs) in every mode">collision <input type="checkbox" id="cColl"></label>
     <label>sky <input type="checkbox" id="cSky" checked></label>
     <label>front <input type="checkbox" id="cFront" checked></label>
+    <label title="How big the pictures of pieces, scenery, foes and things are on the left">previews <select id="sThumb"><option value="s">small</option><option value="m">medium</option><option value="l" selected>large</option><option value="xl">huge</option></select></label>
   </span>
   <span class="grp right">
     <button id="bUndo" title="Undo (Ctrl+Z)">↶</button>
@@ -49,9 +50,9 @@
         <label><input type="checkbox" id="tFoes" checked> foes</label>
         <label><input type="checkbox" id="tThings" checked> things</label>
       </div>
-      <nav class="tabs"><button data-tab="lib" class="on">Pieces</button><button data-tab="scen">Scenery</button><button data-tab="foes">Foes</button><button data-tab="things">Things</button><button data-tab="room">Room</button></nav>
+      <nav class="tabs"><button data-tab="lib" class="on">Pieces</button><button data-tab="scen">Scenery</button><button data-tab="foes">Foes</button><button data-tab="things">Things</button><button data-tab="ways" title="Barriers, grapple rings, a floor that gives way, a cracked floor, water and lava">Ways</button><button data-tab="room">Room</button></nav>
       <section id="tab-lib" class="tab on">
-        <div class="row"><select id="sArea" title="Whose library"></select><select id="sGroup"></select></div>
+        <div class="row"><span class="stepper"><button class="stp" data-d="-1" title="The one before">◀</button><select id="sArea" title="Whose library"></select><button class="stp" data-d="1" title="The one after">▶</button></span><span class="stepper"><button class="stp" data-d="-1" title="The one before">◀</button><select id="sGroup" title="What kind of piece"></select><button class="stp" data-d="1" title="The one after">▶</button></span></div>
         <input id="qLib" type="search" placeholder="search pieces…">
         <div id="lib" class="grid"></div>
       </section>
@@ -59,9 +60,10 @@
       <section id="tab-foes" class="tab">
         <input id="qFoe" type="search" placeholder="search foes…">
         <label class="small"><input type="checkbox" id="cFoeArea" checked> only this area's</label>
-        <div id="foes" class="list"></div>
+        <div id="foes" class="grid"></div>
       </section>
-      <section id="tab-things" class="tab"><div id="things" class="list"></div></section>
+      <section id="tab-things" class="tab"><div id="things" class="grid"></div></section>
+      <section id="tab-ways" class="tab"><p class="muted small">Barriers (each shut till he has what it needs), grapple rings, a floor that gives way, a cracked floor, water and lava. Click one, then click over the floor it stands on in the room, or drag out its box.</p><div id="ways" class="grid"></div></section>
       <section id="tab-room" class="tab"><div id="roomLists" class="list"></div></section>
     </section>
     <section id="pane-coll" class="pane">
@@ -70,13 +72,17 @@
       <h3>Tool</h3>
       <div id="tTools" class="btns tools"></div>
       <label class="small">brush <select id="sBrush" title="The brush's size in cells (+ and −)"><option>1</option><option>2</option><option>3</option><option>5</option><option>9</option></select></label>
+      <div id="collStyle"></div>
+      <h3>Ways through</h3>
+      <p class="muted small">Barriers, rings, a floor that gives way, a cracked floor, water and lava: click one, then click over the floor it stands on, or drag out its box (Esc: back to painting). Move them in 1 · Things in it.</p>
+      <div id="cWays" class="grid"></div>
       <div id="collInfo" class="small"></div>
     </section>
     <section id="pane-bg" class="pane">
       <div id="bgLook"></div>
       <div id="bgLists" class="list"></div>
       <h3>Pictures</h3>
-      <div class="row"><select id="sBgArea" title="Whose library"></select><select id="sBgGroup"><option value="surfaces">walls (surfaces)</option><option value="parallax">bands and layers behind</option></select></div>
+      <div class="row"><span class="stepper"><button class="stp" data-d="-1" title="The one before">◀</button><select id="sBgArea" title="Whose library"></select><button class="stp" data-d="1" title="The one after">▶</button></span><span class="stepper"><button class="stp" data-d="-1" title="The one before">◀</button><select id="sBgGroup"><option value="surfaces">walls (surfaces)</option><option value="parallax">bands and layers behind</option></select><button class="stp" data-d="1" title="The one after">▶</button></span></div>
       <p class="muted small" id="bgPicHint"></p>
       <div id="bgPics" class="grid"></div>
     </section>

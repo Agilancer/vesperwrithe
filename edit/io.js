@@ -17,15 +17,16 @@ export function areasOf(rooms, ROOMS) {
   const s = new Set();
   for (const [id, E] of Object.entries(rooms || {})) { const r = ROOMS[id]; if (!r || !E) continue; if (r.theme) s.add(r.theme);
     for (const p of E.props || []) if (p && typeof p.ref === 'string' && p.ref.includes(':')) s.add(p.ref.split(':')[0]);
-    for (const L of ['walls', 'bands', 'par']) for (const q of E[L] || []) if (q && typeof q.k === 'string' && q.k.includes(':')) s.add(q.k.split(':')[0]);
+    for (const L of ['walls', 'bands', 'par', 'plats']) for (const q of E[L] || []) if (q && typeof q.k === 'string' && q.k[0] !== '#' && q.k.includes(':')) s.add(q.k.split(':')[0]);
     const sk = E.look && E.look.skin; if (sk && typeof sk === 'object') for (const v of Object.values(sk)) if (typeof v === 'string' && v.includes(':')) s.add(v.split(':')[0]); }
   return [...s];
 }
 // Is every room, piece, foe and thing in a save one the game knows? ctx: { ROOMS, KINDS, manifest(area) -> groups | null
-// (the manifests already loaded), frames(atlas) -> its frames | null (optional: without it set pieces are not looked up) }.
+// (the manifests already loaded), frames(atlas) -> its frames | null (optional: without it set pieces are not looked up),
+// GATES (src/castle.js, optional: without it a barrier's kind is not looked up) }.
 // Returns { errs, notes }: errors stop a save going in, notes are for a look.
 export function checkRooms(rooms, ctx, EDIT_KEYS) {
-  const { ROOMS, KINDS, manifest, frames } = ctx, errs = [], notes = [];
+  const { ROOMS, KINDS, manifest, frames, GATES } = ctx, errs = [], notes = [];
   const kindOK = (k) => !!(KINDS[k] || ZOMBIES.includes(k));
   for (const [id, E] of Object.entries(rooms || {})) {
     const r = ROOMS[id], bad = (m) => errs.push(`${id}: ${m}`);
@@ -79,6 +80,21 @@ export function checkRooms(rooms, ctx, EDIT_KEYS) {
     (E.deco || []).forEach((d, i) => { const what = `prop ${i + 1} (${d && d.k})`; if (!d || typeof d.k !== 'string') return bad(`prop ${i + 1}: no k`); inRoom(d, what);
       if (d.layer !== undefined && !['back', 'front'].includes(d.layer)) bad(`${what}: layer must be back or front`);
       if (frames && (!df || !df[d.k])) bad(`${what}: not one of ${r.theme}'s props (deco_${r.theme})`); });
+    const tileBox = (q, what) => { if (!q) return bad(`${what}: empty`) || false; if (!(isI(q.x0) && isI(q.y0) && isI(q.x1) && isI(q.y1)) || q.x0 > q.x1 || q.y0 > q.y1) return bad(`${what}: x0, y0, x1, y1 must be whole tiles, x0 ≤ x1 and y0 ≤ y1`) || false;
+      if (q.x0 < 0 || q.y0 < 0 || q.x1 >= r.w || q.y1 >= r.h) return bad(`${what} is outside the room (${r.w} × ${r.h} tiles)`) || false; return true; };
+    (E.bars || []).forEach((b, i) => { const what = `barrier ${i + 1} (${b && b.kind})`; if (!tileBox(b, what)) return;
+      if (typeof b.kind !== 'string' || (GATES && b.kind !== 'phobos' && !GATES[b.kind])) bad(`${what}: no such kind (${GATES ? Object.keys(GATES).filter((k) => !k.startsWith('ph_')).join(', ') + ', phobos' : 'a kind of src/castle.js GATES'})`);
+      if (b.kind === 'phobos' && (typeof b.look !== 'string' || (frames && frames(b.atlas || 'phobos') && !frames(b.atlas || 'phobos')[b.look]))) bad(`${what}: a city's grille needs its look, a picture of ${b.atlas || 'phobos'}`);
+      if (b.needs != null && typeof b.needs !== 'string') bad(`${what}: needs must be the name of what opens it`);
+      if (b.text != null && typeof b.text !== 'string') bad(`${what}: text must be words`); });
+    (E.rings || []).forEach((q, i) => { if (!q) return bad(`ring ${i + 1}: empty`); inRoom(q, `ring ${i + 1}`); });
+    if ((E.bridges || []).length > 1) bad('bridges: a room has one floor that gives way at most');
+    (E.bridges || []).forEach((q, i) => { if (!q || !isN(q.x0) || !isN(q.x1) || !isN(q.y) || q.x0 >= q.x1 || q.x0 % 16 || q.x1 % 16 || q.y % 16) bad(`bridge ${i + 1}: x0, x1 and y must be whole tiles in px (16 a tile), x0 < x1`); });
+    if ((E.cracks || []).length > 1) bad('cracks: a room has one cracked floor at most');
+    (E.cracks || []).forEach((q, i) => tileBox(q, `cracked floor ${i + 1}`));
+    (E.liquids || []).forEach((q, i) => { const what = `liquid ${i + 1}`; if (!tileBox(q, what)) return; if (!['water', 'lava'].includes(q.kind)) bad(`${what}: kind must be water or lava`); });
+    (E.plats || []).forEach((q, i) => { const what = `ledge kind ${i + 1}`; if (!q || !isI(q.x) || !isI(q.y) || typeof q.k !== 'string' || !q.k) return bad(`${what}: x and y must be whole tiles and k a ledge`);
+      if (q.k[0] === '#') { if (!/^#(plain|q\d+)$/.test(q.k)) bad(`${what}: "${q.k}" is not the tileset's plain ledge (#plain) nor one of its kinds (#q0, #q1…)`); } else lib('plats', q.k, what); });
     (E.poles || []).forEach((q, i) => { if (!q || !isN(q.x) || !isN(q.y0) || !isN(q.y1) || q.y0 >= q.y1) bad(`pole ${i + 1}: x, y0 and y1 must be numbers, y0 above y1`); });
     (E.tiles || []).forEach((q, i) => { if (!Array.isArray(q) || q.length !== 4 || !q.every(isI)) return bad(`collision run ${i + 1}: must be [x, y, n, kind], whole numbers`);
       const [x, y, n, t] = q; if (t < 0 || t > 4) bad(`collision run ${i + 1}: kind must be 0 (air) to 4 (stair falling)`); if (n < 1 || x < 0 || x + n > r.w || y < 0 || y >= r.h) bad(`collision run ${i + 1}: outside the room (${r.w} × ${r.h} tiles)`); });
@@ -87,6 +103,7 @@ export function checkRooms(rooms, ctx, EDIT_KEYS) {
       if (L.fog != null && !/^#[0-9a-f]{6}$/i.test(L.fog)) bad('look: fog must be a colour like #0d0a14, or null');
       if (L.wallDim != null && (!isN(L.wallDim) || L.wallDim < 0 || L.wallDim > 1)) bad('look: wallDim must be 0..1');
       if (L.plate !== undefined && typeof L.plate !== 'boolean') bad('look: plate must be true or false');
+      if (L.stairMat != null && !['stone', 'timber', 'iron'].includes(L.stairMat)) bad('look: stairMat must be stone, timber or iron, or null');
       if (L.moon != null && !(Array.isArray(L.moon) && L.moon.length === 2 && L.moon.every(isN))) bad('look: moon must be [across (0..1), down (px)]');
       if (L.skin != null) { if (typeof L.skin !== 'object' || Array.isArray(L.skin)) bad('look: skin must be an object'); else for (const [k, v] of Object.entries(L.skin)) {
         if (['fill', 'floor', 'ceil'].includes(k) && v != null) lib('surfaces', v, `look: skin ${k}`); else if (k === 'plat' && v != null) lib('plats', v, 'look: skin plat'); } }
