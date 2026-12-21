@@ -15,12 +15,12 @@ export function ring(l,j,x,r,m){
 // The knights repainted to Caldris's standard (the Red Vow is the reference: a clean sight that flares on the tell, one
 // haute-piece instead of a fan of spikes, a cloak a step under the skirt with a whole hem, a hard-banded crescent for a
 // blow); the rest keep their first painting until their turn
-export const DONE=new Set([0,1,2,3,4,5,6,7,8,9]);
+export const DONE=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12]);
 // the knights rebuilt whole after him (tools/art/foes/vigil/looks.mjs)
 export const REBUILT=new Set(Object.keys(BOLD).map(Number));
 // the light each repainted kind's blows leave (four tones, dim to white-hot)
 const FO=PHOBOS.forest;
-const TRAIL={0:[R[3],F[2],F[3],F[4]],1:[FO[3],FO[4],FO[5],GD[5]],2:HERO.smear,4:PHOBOS.spark.slice(1),5:PHOBOS.rune.slice(1),3:[GD[2],F[2],GD[4],GD[5]],6:[...I.slice(-4)],10:[R[3],F[2],F[3],F[4]],7:[R[3],F[2],F[3],F[4]],8:[G[3],G[4],G[5],G[6]],9:[T[3],T[4],S[5],S[6]]};
+const TRAIL={0:[R[3],F[2],F[3],F[4]],1:[FO[3],FO[4],FO[5],GD[5]],2:HERO.smear,4:PHOBOS.spark.slice(1),5:PHOBOS.rune.slice(1),3:[GD[2],F[2],GD[4],GD[5]],6:[...I.slice(-4)],10:[R[3],F[2],F[3],F[4]],7:[R[3],F[2],F[3],F[4]],8:[G[3],G[4],G[5],G[6]],9:[T[3],T[4],S[5],S[6]],11:[GD[2],GD[3],GD[4],GD[5]],12:PHOBOS.bone.slice(2)};
 // a visor's breaths: no checker of single holes under the sight, the plate shut and plain
 const shut=(rows)=>{const at=rows.findIndex(r=>/[eE]/.test(r));return rows.map((r,y)=>y>at?r.replace(/(\d|[gG])k(?=\d|[gG])/g,'$1$1'):r)};
 // a repainted kind's own metal where its first one read wrong (sable is near black, bronze is warm and dark)

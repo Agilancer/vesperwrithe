@@ -199,7 +199,56 @@ export const BOLD={
   '.......#@@k@k@k@@@@G..',
   '........@@@@@@@@@@....',
   '.........hggGGGGg.....'
- ],1,6),at:10}
+ ],1,6),at:10} ,
+ // Ash Mantle: a kiln for a helm, its stack on the crown, three louvres glowing across its face
+ 10:{M:PHOBOS.ash,D:PHOBOS.ember,C:FG.plume,flame:true,helm:shade([
+  '......hggGGH........',
+  '.......####.........',
+  '.......####.........',
+  '....##########......',
+  '..##############....',
+  '.################...',
+  'hgggggggggGGGGGGGH..',
+  '==================..',
+  '=======eeeeeeeeEE...',
+  '==================..',
+  '=======eeeeeeeeEE...',
+  '==================..',
+  '=======eeeeeeeeEE...',
+  '.=================..',
+  '..===============...',
+  '...hhgggGGGGGGGg....'
+ ],1,5),at:8},
+ // Chime Splitter: a bascinet with a hound's snout and an escapement slot; a gilt cog stands in its crown
+ 11:{M:FG.burnish,D:GD,C:FG.wine,flame:true,helm:shade([
+  '.....########.......',
+  '...############.....',
+  '..##############....',
+  '.################...',
+  '.#################..',
+  '######hgggkkkceEGG..',
+  '######g@@@@@@@@@@@G.',
+  '######g@@@k@k@k@@@@G',
+  '.#####g@@@k@k@k@@@G.',
+  '.#####g@@@@@@@@@@G..',
+  '..####g@@@@@@@@G....',
+  '...hhggGGGGGGg......'
+ ],1,5),at:7},
+ // Ivory Hart: a great helm drawn out into a stag's muzzle, the sight his eye, the nose dark at its tip
+ 12:{M:W,D:FG.brass,C:FG.moss,flame:true,helm:shade([
+  '...######............',
+  '.##########..........',
+  '#############........',
+  '##############.......',
+  '###############G.....',
+  '#######hggkceEk@@G...',
+  '#######@@@@@@@@@@@@G.',
+  '.######@@@@@@@@@@@@@@G',
+  '.######@@@@@@@@@@@@kkG',
+  '..#####@@@@@@@@@@@@G..',
+  '...####@@@@@@@@@G.....',
+  '....hhggGGGGGg........'
+ ],1,5),at:7}
 };
 // Thorn Reeve's bill: a pale hooked blade, its spine grown with verdigris thorns, a leaf guard in gilt
 BOLD[1].weapon=(L,J,l,p)=>{
@@ -314,6 +363,70 @@ BOLD[9].weapon=(L,J,l,p)=>{
 Object.assign(BOLD[7],{stack:true,gem:PHOBOS.blood});
 Object.assign(BOLD[8],{C:FO});
 Object.assign(BOLD[9],{cloak:36,cape:{rag:3}});
+// Ash Mantle's stack smokes: three puffs drifting back off it, each smaller and paler, a cinder in the first
+BOLD[10].crest={at:[9,0],draw(L,J,p){
+  const sw=Math.max(-3,Math.min(4,(p?.wind??0)*.35)),A2=PHOBOS.ash;
+  for(const [s,t,r,R] of [[-2,-6,3.2,[A2[2],A2[3],A2[4]]],[-9-sw*.6,-12,2.6,[A2[3],A2[4],A2[5]]],[-15-sw,-16,2.1,[A2[4],A2[4],A2[5]]]]){
+    const s0=Math.round(s);for(let ds=-3;ds<=3;ds++)for(let dt=-3;dt<=3;dt++){if(ds*ds+dt*dt>r*r)continue;const v=(ds*.6-dt*.8)/r;cell(L,J,s0+ds,t+dt,v>.3?R[2]:v<-.4?R[0]:R[1])}}
+  const c=-2;cell(L,J,c,-6,F[3]);cell(L,J,c+1,-6,p?.lit?F[5]:F[4]);cell(L,J,c,-5,F[3]);cell(L,J,c+1,-5,F[3]);
+}};
+// a toothed wheel about (s, t): a gilt disc, square teeth as wide as their gaps, a dark hub
+function cog(L,J,s0,t0,r,R,turn,n=14){
+  pommel(L,J.sub(s0,t0),0,r,R);
+  for(let k=0;k<n;k++){const a=(k/n)*Math.PI*2+turn*Math.PI/180,cs=Math.round(s0+Math.cos(a)*(r+1.3)-.5),ct=Math.round(t0+Math.sin(a)*(r+1.3)-.5),
+    lit=Math.cos(a)*.6-Math.sin(a)*.8>0?R[R.length-2]:R[2];
+    for(const [ds,dt] of [[0,0],[1,0],[0,1],[1,1]])cell(L,J,cs+ds,ct+dt,lit)}
+  pommel(L,J.sub(s0,t0),0,2.8,R);for(const [ds,dt] of [[-1,-1],[0,-1],[-1,0],[0,0]])cell(L,J,s0+ds,t0+dt,INK);
+}
+// Chime Splitter's crest: a gilt cog half sunk in a slot of his crown, turning a tooth with each beat
+BOLD[11].crest={at:[8,1],draw(L,J,p){cog(L,J,-1,-7,8,GD,Math.round((p?.wind??0)*.9)*360/14)}};
+// Ivory Hart's antlers: two beams of bone swept back and up, three tines forward off each, the far one in shadow; an ear
+const BO=PHOBOS.bone;
+BOLD[12].crest={at:[6,1],draw(L,J,p){
+  const sw=Math.max(-2,Math.min(3,(p?.wind??0)*.15));
+  for(const [d,R] of [[-3,[BO[0],BO[0],BO[1],BO[2],BO[3]]],[0,BO]]){
+    const o=(s,t)=>[s+d-sw*(t<-10?1:0),t];
+    ribbon(L,J.pts([o(0,1),o(-4,-6),o(-6,-14),o(-4,-22),o(0,-28)]),[3.4,3,2.6,2.2,1],(q)=>R[q<-.45?4:q>.45?1:2],{flat:true});
+    for(const [a,b,c] of [[o(-4,-6),o(3,-10),o(6,-15)],[o(-6,-14),o(1,-18),o(4,-23)],[o(-4,-22),o(2,-26),o(4,-30)]])
+      ribbon(L,J.pts([a,b,c]),[2.4,1.8,.8],(q)=>R[q<-.45?4:q>.45?1:2],{flat:true});
+  }
+  plate(L,J,[[-6,2],[-11,-1],[-13,-4],[-8,-3],[-3,0]],W,{bevel:1.2,base:.55});
+}};
+// Ash Mantle's sledge: a forge hammer, an iron block on an ash haft strapped in iron, its face red-hot; white on the tell
+BOLD[10].weapon=(L,J,l,p)=>{
+  const h=l-8,E=p.lit?F:PHOBOS.ember,IR=PHOBOS.grey;
+  haft(L,J,-16,h+4,2.4,WD,{bands:[-13,7,h-7,h-4],bandR:IR});grip(L,J,-12,4,2.2,LE,{wire:IR,pitch:5});pommel(L,J,-17,3.2,IR);
+  plate(L,J,[[h-6,-11],[h+6,-11],[h+7,-9],[h+7,9],[h+6,11],[h-6,11],[h-7,9],[h-7,-9]],IR,{base:.5,bevel:1.6});
+  plate(L,J,[[h-6,7],[h+6,7],[h+7,9],[h+7,13],[h-7,13],[h-7,9]],E,{base:p.lit?.7:.55,bevel:1.2});
+  plate(L,J,[[h-4,-11],[h+4,-11],[h+2,-15],[h-2,-15]],IR,{bevel:1,base:.62});
+  for(const t of [-6,0])plate(L,J,[[h-7,t],[h+7,t],[h+7,t+2],[h-7,t+2]],IR,{bevel:.8,base:.32});
+};
+// Chime Splitter's pendulum axe: a gilt bob with a dial for a face, a steel crescent hung on it, an iron rod
+BOLD[11].weapon=(L,J,l,p)=>{
+  const h=l-12,E=p.lit?F:S;
+  haft(L,J,-16,h,2.1,B,{bands:[-13,7,h-6,h-3],bandR:GD});grip(L,J,-12,4,2.1,LE,{wire:GD,pitch:5});pommel(L,J,-17,3,GD);
+  plate(L,J,[[h-2,5],[h+2,5],[h+3,12],[h-3,12]],S,{bevel:1,base:.5});
+  plate(L,J,[[h-14,4],[h-12,12],[h-7,18],[h,21],[h+7,18],[h+12,12],[h+14,4],[h+8,9.5],[h,11],[h-8,9.5]],E,{base:.7,contrast:.34});
+  plate(L,J,[[h-2,-8],[h+2,-8],[h+1,-13],[h-1,-13]],E,{bevel:1,base:.6});
+  pommel(L,J,h,7.4,GD);const [u,v]=J.at(h);L.ellipse(u,v,4.6,4.6,p.lit?F[5]:W[5]);
+  // the dial: ticks at twelve, three, six and nine; the minute hand long to twelve, the hour hand short to four
+  const U=Math.round(u),V=Math.round(v);for(const [x,y] of [[0,-4],[4,0],[0,4],[-4,0]])L.px(U+x,V+y,INK);
+  L.line(U,V,U,V-3,INK);L.line(U,V,U+2,V+1,INK);
+  blade(L,J,l-2,l+4,2,E);
+};
+// Ivory Hart's blade: a broad steel longsword, its crossguard two antler tines curling toward the point, a brass pommel
+BOLD[12].weapon=(L,J,l,p)=>{
+  grip(L,J,-12,4,2.1,LE,{wire:FG.brass,pitch:4});pommel(L,J,-14,3.4,FG.brass,{kind:'pear',gem:FG.moss});
+  blade(L,J,5,l,4.4,p.lit?F:S,{fuller:true,tip:13});
+  for(const d of [-1,1]){
+    ribbon(L,J.pts([[5,0],[4,d*5],[7,d*9],[12,d*11]]),[3,2.6,2,.8],(q)=>BO[q<-.45?4:q>.45?1:2],{flat:true});
+    ribbon(L,J.pts([[4,d*5],[0,d*7],[-1,d*10]]),[2,1.4,.6],(q)=>BO[q<-.45?4:q>.45?1:2],{flat:true});
+  }
+  plate(L,J,[[2,-3],[7,-3],[7,3],[2,3]],FG.brass,{bevel:1,base:.6});
+};
+Object.assign(BOLD[10],{stack:true,haute:true});
+BOLD[11].gem=PHOBOS.blood;
+Object.assign(BOLD[12],{cloak:46});
 for(const b of Object.values(BOLD))b.pal={...trim(b.D),k:INK,...(b.flame?{c:F[2],e:F[3],E:F[4]}:{c:FG.oath[2],e:FG.oath[3],E:FG.oath[4]})};
 // the Asp's helm trimmed in its own bright brass: the green is the serpent's and his cloth's
 Object.assign(BOLD[8].pal,{h:BR[2],g:BR[3],m:BR[4],G:BR[5],H:BR[6]});
