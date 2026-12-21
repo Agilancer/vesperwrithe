@@ -327,9 +327,9 @@ const ROOM = {
     K.up(80, 22, 8).solid(88, 15, 111, 18).solid(112, 15, 118, 17);                            // the ice house's mound, its flight, the passage under it to the door
     night(K, 'par_sil_lime_rows', 'par_lime_allee');
     K.wall('dr_vermiculated', 0, 0, 5, 24).wall('dr_vermiculated', 50, 4, 76, 14, 0.62).wall('dr_vermiculated', 55, 15, 76, 22, 0.62).wall('dr_espalier', 88, 19, 118, 22, 0.66).wall('dr_vermiculated', 114, 0, 119, 14);
-    K.prop('bgobj/drb_lime_allee', 40, 23, { dim: 0.4 }).prop('extras/ex_vermic_pier', 56, 23).prop('extras/ex_vermic_pier', 75, 23).prop('large/lg_exedra_bench', 65.5, 23).prop('sf_iron_settee', 98, 15)
+    K.prop('bgobj/drb_lime_allee', 40, 23, { dim: 0.4 }).prop('extras/ex_vermic_pier', 75, 23).prop('large/lg_exedra_bench', 69, 23).prop('sf_iron_settee', 98, 15)
       .prop('large/lg_garden_urn', 10, 23).prop('large/lg_garden_urn', 108.5, 15).prop('extras/ex_lamp_column', 16, 23).prop('extras/ex_lamp_column', 78, 23).prop('sf_parterre_edge', 40, 23).prop('sf_stone_pineapple', 103, 15)
-      .prop('extras/ex_leaf_litter', 30, 23).prop('extras/ex_leaf_litter', 92, 23).prop('extras/ex_leaf_litter', 46, 15).prop('sx_camellia_fall', 74, 23).prop('extras/ex_damp_tide', 104, 23);
+      .prop('extras/ex_leaf_litter', 30, 23).prop('extras/ex_leaf_litter', 92, 23).prop('extras/ex_leaf_litter', 51, 15).prop('sx_camellia_fall', 74, 23).prop('extras/ex_damp_tide', 104, 23);
     K.ent('sign', 8, 23, { text: 'THE LIME WALK. THE TERRACES ARE UP THE STAIR ON THE HEDGE. THE ICE HOUSE IS AT THE END.' });
     K.ent('chest', 113, 15, { item: 'arms', id: r.id });   // on the ice house's mound: what the gardeners keep from the house
     K.foe('redsword', 38, 23).foe('bravo', 70, 23);
