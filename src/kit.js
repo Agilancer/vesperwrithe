@@ -127,14 +127,14 @@ const SIGNED_COATS = {
   53: { name: 'The Weeping Soutane', parts: { shape: 'cassock', detail: 'fur', metal: 'blood', trim: 'crimson' }, sign: 'blood', text: 'Blood-red velvet that is never dry. The stains in it are older than the cloth.' },
   54: { name: 'Rimeglass Scale Coat', parts: { shape: 'scale', detail: 'collar', metal: 'frost', trim: 'silver' }, sign: 'frost', text: 'Scales of rimed steel that never thaw. Whoever wore it last is still under the lake.' },
   56: { name: "Hexwright's Dalmatic", parts: { shape: 'dalmatic', detail: 'badge', metal: 'witch', trim: 'gold' }, sign: 'hex', text: 'Violet samite with the signs of nine hexes along its hem. Eight of them are spent.' },
-  58: { name: 'Duster of the Lychgate', parts: { shape: 'duster', detail: 'cape', metal: 'leather', trim: 'brass' }, sign: 'smoke', text: 'Oiled leather that smells of the pyre. The smoke in it has never found its way out.' },
+  58: { name: 'Duster of the Lychgate', parts: { shape: 'duster', detail: 'collar', metal: 'leather', trim: 'brass' }, sign: 'pyre', wear: { M: 'ARMS.ebony', U: 'GARRISON.ember', TC: 'GARRISON.ember' }, text: 'Black oiled leather that smells of the pyre. The embers in its hem have never gone out.' },
   59: { name: 'Briarheart Doublet', parts: { shape: 'doublet', detail: 'slashes', metal: 'moss', trim: 'crimson' }, sign: 'thorn', text: 'Moss-grey wool over a skirt of thorns. The briar in it flowers when he bleeds.' },
 };
 // a piece of a set says whose it is, and nobody else's name borrows a set's word
 const SET_NAMED = /^(Sexton|Vigil|Rookery|Founder|Pilgrim|Widow|Ossuary|Starless)\b/;
 function coatFix(piece, i) {
   const S = SIGNED_COATS[i], rename = (nm) => { if (nm === piece.name || TAKEN.has(nm) || nm.length > 24) return false; TAKEN.add(nm); piece.name = nm; return true; };
-  if (S) { rename(S.name); Object.assign(piece.parts, S.parts); piece.sign = S.sign; piece.text = S.text; return; }
+  if (S) { rename(S.name); Object.assign(piece.parts, S.parts); piece.sign = S.sign; piece.text = S.text; if (S.wear) piece.wear = S.wear; return; }   // (`wear`: ramps the coat is in whatever its parts say, src/coat.js)
   const nouns = [...(SLOT.armour.nouns[piece.parts.shape] || []), ...(FORGE2.armour.nouns[piece.parts.shape] || [])];
   if (piece.set && !piece.name.startsWith(SET_WORD[piece.set] + ' ')) nouns.some((n) => rename(`${SET_WORD[piece.set]} ${n}`));
   else if (!piece.set && SET_NAMED.test(piece.name)) { const noun = piece.name.replace(/^\S+\s/, ''); ['Wayfarer', 'Gravewright', 'Bellman', 'Mourner', 'Lamplighter'].some((w) => rename(`${w}'s ${noun}`)); }

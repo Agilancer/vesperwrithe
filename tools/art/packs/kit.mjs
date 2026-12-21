@@ -7,7 +7,7 @@
 import { Img, Atlas, sheet, C, clamp } from '../px.mjs';
 import { Frame, ribbon as rb, band } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
-import { KIT, DYES, OLD_SCARF_LOOKS } from '../../../src/kit.js';
+import { KIT, DYES, OLD_SCARF_LOOKS, LIVERY } from '../../../src/kit.js';
 import { METAL, GEM, DYE, knob, bar } from '../arms_parts.mjs';
 import { setPalette, coatLookOf, rampOf as wornRamp } from '../../../src/coat.js';
 
@@ -54,44 +54,41 @@ const HELM = (L, p) => {
 };
 // ---- coats: the coat itself, in little. A small coat is cut here (trunk, two sleeves, the skirts, a corner of the far
 // skirt where its lining shows) with the same cloth map his frames carry (which piece, how far along, how far across,
-// the painter's step), and the piece's own look (src/coat.js coatLookOf) paints it: its cloth and its second colour,
-// its cut, what it carries, its livery and mark, its hem by its tier, its stone if it is a relic, its living cloth
-// caught at one moment. So an icon is always the coat he would be wearing, and no two coats share one.
-const COAT_CUT = [
-  '................',
-  '.....TTTTTT.....',
-  '..SSTTTTTTTTss..',
-  '.SSSTTToTTTTsss.',
-  '.SS.TTTTTTTT.ss.',
-  '.SS.TToTTTTT.ss.',
-  '.SS.BBbBBBBB.ss.',
-  '.SS.KKKKKKKKf.s.',
-  '.SS.KKKKKKKKf...',
-  '...kKKKKKKKKff..',
-  '...kKKKKKKKKKf..',
-  '..kkKKKKKKKKKff.',
-  '..kkKKKKKKKKKKf.',
-  '.kkkKKKKKKKKKKf.',
-  '.hhhhhhhhhhhhhh.',
-];
+// the painter's step), and the piece's own look (src/coat.js coatLookOf) paints it a step brighter than it is worn (an
+// icon is read small, on a dark page): its cloth and its second colour, its cut, what it carries, its livery and mark,
+// its hem by its tier, its living cloth caught at one moment. There is a CUT for each family of shapes, so a harness, a
+// robe and a coat are told apart by their outline: plate has square pauldrons and narrow skirts, a robe falls from the
+// shoulder in a bell with hanging sleeves, a coat is waisted with flared skirts. Three pips sit in its corners: a
+// relic's gold lozenge (top right), a set's own colours (top left), a living look's light (the foot, right).
+const COAT_CUTS = {
+  coat: ['................', '.....TTTTTT.....', '..SSTTTTTTTTss..', '.SSSTTToTTTTsss.', '.SS.TTTTTTTT.ss.', '.SS.TToTTTTT.ss.', '.SS.BBbBBBBB.ss.', '.SS.KKKKKKKKf.s.', '.SS.KKKKKKKKf...', '...kKKKKKKKKff..', '...kKKKKKKKKKf..', '..kkKKKKKKKKKff.', '..kkKKKKKKKKKKf.', '.kkkKKKKKKKKKKf.', '.hhhhhhhhhhhhh..'],
+  plate: ['................', '.....TTTTTT.....', 'SSSSTTTTTTTTssss', 'SSSSTTToTTTTssss', '.SSSTTTTTTTTsss.', '.SS.TToTTTTT.ss.', '.SS.BBbBBBBB.ss.', '.SS.KKKKKKKKf.s.', '....KKKKKKKKf...', '....KKKKKKKKf...', '...kKKKKKKKKf...', '...kKKKKKKKKff..', '...kKKKKKKKKKf..', '..kkKKKKKKKKKf..', '..hhhhhhhhhhhh..'],
+  robe: ['................', '......TTTT......', '....STTTTTTs....', '...SSTToTTTss...', '..SSSTTTTTTsss..', '..SSSToTTTTsss..', '.SSSSBBbBBBssss.', '.SSS.KKKKKKf.ss.', '.SS.KKKKKKKKf.s.', '....KKKKKKKKf...', '...kKKKKKKKKff..', '...kKKKKKKKKKf..', '..kkKKKKKKKKKff.', '.kkkKKKKKKKKKKf.', '.hhhhhhhhhhhhh..'],
+};
+const CUT_OF = { harness: 'plate', cuirass: 'plate', splint: 'plate', moon: 'plate', scale: 'plate', lamellar: 'plate', mail: 'plate', robe: 'robe', cassock: 'robe', dalmatic: 'robe', tabard: 'robe', ribs: 'robe' };
 const hexOfC = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
 const rgbC = ([r, g, b]) => (0xff000000 | (b << 16) | (g << 8) | r) >>> 0;
 let COAT_PAL = false; const COAT_ID = new Map(Object.entries(KIT).map(([id, q]) => [q.parts, id]));
 const ARMOUR = (L, p) => {
   if (!COAT_PAL) { const P = {}; for (const [g, G] of [['HERO', PAL.HERO], ['ARMS', PAL.ARMS], ['ENV', PAL.ENV], ['ZOMBIE', PAL.ZOMBIE], ['FOLK', PAL.FOLK], ['GARRISON', PAL.FOES_GARRISON]]) { P[g] = {}; for (const [k, R] of Object.entries(G)) if (Array.isArray(R)) P[g][k] = R.map(hexOfC); } setPalette(P); COAT_PAL = true; }
-  const id = COAT_ID.get(p), CL = coatLookOf(id), ph = CL.phase ? CL.phase(CL.fx && CL.fx.full ? 14 : 0) : -1, col = (s) => rgbC(wornRamp(s[0])[Math.max(0, Math.min(5, s[1]))]), trim = wornRamp(CL.trim, 5), lea = HERO.leather;
-  COAT_CUT.forEach((row, y) => { let k0 = row.search(/[Kkh]/), k1 = row.length - 1; while (k1 > 0 && !'Kkhf'.includes(row[k1])) k1--;
+  const id = COAT_ID.get(p), piece = KIT[id], CL = coatLookOf(id), ph = CL.phase ? CL.phase(CL.fx && CL.fx.full ? 14 : 0) : -1, col = (s) => rgbC(wornRamp(s[0])[Math.max(0, Math.min(5, s[1] + 1))]), trim = wornRamp(CL.trim, 5), lea = HERO.leather;
+  const run = (row, x, set) => { let a = x, b = x; while (a > 0 && set.includes(row[a - 1])) a--; while (b < row.length - 1 && set.includes(row[b + 1])) b++; return b > a ? (x - a) / (b - a) : 0.5; };   // how far along its run of cells a cell lies (0..1)
+  COAT_CUTS[CUT_OF[p.shape] || 'coat'].forEach((row, y) => { const k0 = row.search(/[Kkh]/); let k1 = row.length - 1; while (k1 > 0 && !'Kkhf'.includes(row[k1])) k1--;
     [...row].forEach((ch, x) => { if (ch === '.') return;
-      const c = { p: 0, skirt: false, sleeve: false, trunk: false, far: false, shaft: false, foot: false, t: 0, f: 0, i: 1, j: 1, ph, hot: false };
+      const c = { p: 0, skirt: false, sleeve: false, trunk: false, far: false, shaft: false, foot: false, t: 0, f: 0, i: 1, j: 1, ph, hot: false, hw: 12 };
       if (ch === 'B') { L.px(x, y, lea[x < 6 ? 2 : 3]); return; } if (ch === 'b') { L.px(x, y, rgbC(trim[3])); return; }
-      if (ch === 'T' || ch === 'o') { c.p = 4; c.trunk = true; c.t = 0.93 - (y - 1) * 0.15; c.f = -0.2 + (x - 4) * 0.107; c.i = y === 1 ? (x < 8 ? 4 : 3) : [1, 2, 4, 3, 2, 2, 2, 1][x - 4]; }
-      else if (ch === 'S') { c.p = 5; c.sleeve = true; c.t = (y - 1.5) / 7; c.f = [0.7, 0, -0.7][x - 1]; c.i = y === 2 ? 4 : [3, 1, 1][x - 1]; }
-      else if (ch === 's') { c.p = 6; c.sleeve = c.far = true; c.t = (y - 1.5) / 7; c.f = [-0.6, 0, 0.6][x - 12]; c.i = y === 2 ? 2 : x === 14 ? 0 : 1; }
+      if (ch === 'T' || ch === 'o') { const u = run(row, x, 'To'); c.p = 4; c.trunk = true; c.t = 0.93 - (y - 1) * 0.15; c.f = -0.2 + u * 0.75; c.i = y === 1 ? (u < 0.6 ? 4 : 3) : u < 0.1 ? 1 : u < 0.22 ? 2 : u < 0.36 ? 4 : u < 0.5 ? 3 : u < 0.9 ? 2 : 1; }
+      else if (ch === 'S') { const u = run(row, x, 'S'); c.p = 5; c.sleeve = true; c.t = (y - 1.5) / 7; c.f = 0.7 - u * 1.4; c.i = y === 2 ? 4 : u < 0.34 ? 3 : 1; }
+      else if (ch === 's') { const u = run(row, x, 's'); c.p = 6; c.sleeve = c.far = true; c.t = (y - 1.5) / 7; c.f = -0.6 + u * 1.2; c.i = y === 2 ? 2 : u > 0.7 ? 0 : 1; }
       else { c.skirt = true; c.t = ch === 'h' ? 0.99 : (y - 6.5) / 7; c.f = Math.max(-1, Math.min(1, -1 + (2 * (x - k0 + 0.5)) / (k1 - k0 + 1)));
-        if (ch === 'f') { c.p = 3; c.far = true; c.i = 1; c.f = 0; } else if (ch === 'k') { c.p = 1; c.i = x === k0 ? 0 : 1; } else { c.p = 2; c.i = c.f < -0.45 ? 1 : c.f < 0.15 ? 1 : c.f < 0.6 ? 2 : 3; } }
+        if (ch === 'f') { c.p = 3; c.far = true; c.i = 1; c.f = 0; c.hw = 3; } else if (ch === 'k') { c.p = 1; c.i = x === k0 ? 0 : 1; } else { c.p = 2; c.i = c.f < 0.15 ? 1 : c.f < 0.6 ? 2 : 3; } }
       c.j = c.i <= 0 ? 0 : c.i >= 3 ? 2 : 1;
       if (ch === 'o' || ch === 'h') { const g = ch === 'o' ? 2 : (x & 1 ? 3 : 2), s = CL.braid(c, g); L.px(x, y, s ? col(s) : rgbC(trim[g])); return; }
       L.px(x, y, col(CL.shade(c))); }); });
+  const dot = (x, y, R, k) => L.px(x, y, rgbC(wornRamp(R, 5)[k]));
+  if (piece.rare) { dot(14, 0, 'HERO.gold', 3); dot(15, 0, 'HERO.gold', 2); dot(14, 1, 'HERO.gold', 2); dot(15, 1, 'HERO.gold', 4); }                                                   // a relic
+  if (piece.set) { const W = LIVERY[piece.set]; dot(0, 0, W.second, 3); dot(1, 0, W.second, 2); dot(0, 1, W.cloth, 3); dot(1, 1, W.metal, 3); }                                       // of a set: its second colour, its cloth, its metal
+  if (CL.fx && CL.fx.full) { dot(14, 15, CL.fx.glow, 3); dot(15, 15, CL.fx.glow, 4); dot(15, 14, CL.fx.glow, 2); }                                                                     // a living look
 };
 // scarves: an S of cloth with the pattern and texture worked along it as the game draws the tails
 function scarfIcon(L, look) {

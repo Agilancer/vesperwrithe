@@ -5,7 +5,7 @@
 //                     Entrance's dark stone; coats_compare_lib_* a third of them again over the Library's mid-tone wood
 //   coats_new_*       the second forging's sixty, in tier order
 //   coats_motion_*    a dozen chosen coats through the movement set, and facing left beside right
-//   coats_living_*    every living look through its phases (standing, eight ticks of its cycle; then a run and a fall)
+//   coats_living_*    every living look, one a row, through EVERY phase of its cycle (standing), then a run and a fall
 //   coats_sets_*      each set's coats, in tier order
 //   coats_list.txt    which cell is which: number, id, tier, name, parts, set, relic, what its look does
 // Without an old revision the comparison shows the new alone.
@@ -72,11 +72,11 @@ export async function sheets(out, oldRoot) {
 
   // ---- the living looks, through their phases
   const living = all.filter((id) => look(id).fx && look(id).fx.full);
-  head('coats_living_<n>: every living look. Standing at eight moments of its cycle (left to right), then running and falling. Two a row.');
-  pages(living, 12).forEach((page, k) => sheet(out, `coats_living_${k}`, page, 2, 244, 80, 'hall', (img, id, x, y) => {
-    const L = look(id), span = (L.phase ? 1 : 0) && 8, per = Math.max(1, Math.round((L.fx.cycle || 96) / 8));
-    for (let q = 0; q < 8; q++) put(img, N.frame('idle_0', { CL: L, tick: q * per }), x + 12 + q * 19, y);
-    put(img, N.frame('run_3', { CL: L, tick: 3 * per }), x + 180, y); put(img, N.frame('fall_1', { CL: L, tick: 5 * per }), x + 220, y - 5); }, k * 12 + 1));
+  head('coats_living_<n>: every living look, one a row: EVERY phase of its cycle standing (left to right, in order; a look of eight phases shows eight), then running and falling. Six a sheet.');
+  pages(living, 6).forEach((page, k) => sheet(out, `coats_living_${k}`, page, 1, 488, 80, 'hall', (img, id, x, y) => {
+    const L = look(id), n = L.fx.n || 8, rate = L.fx.rate || 6, step = Math.min(22, Math.floor(380 / n));
+    for (let q = 0; q < n; q++) put(img, N.frame('idle_0', { CL: L, tick: q * rate }), x + 14 + q * step, y);
+    put(img, N.frame('run_3', { CL: L, tick: Math.floor(n / 3) * rate }), x + 420, y); put(img, N.frame('fall_1', { CL: L, tick: Math.floor((2 * n) / 3) * rate }), x + 462, y - 5); }, k * 6 + 1));
   living.forEach((id, n) => lines.push(say(n + 1, id)));
 
   // ---- the sets
