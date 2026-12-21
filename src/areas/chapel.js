@@ -6,7 +6,7 @@ import { TILE, T } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks } from '../castle.js';
 import { kit } from '../areakit.js';
 
-const TREAD = 'angel_brackets', LIP = 'lily_cable_fillet';
+const TREAD = 'angel_brackets', LIP = 'lily_cable_fillet', CHAIN = ['#3a4560', '#141828'];
 const C = (K, floor = 'tumbling_block_marble', ceil = 'lierne_star_vault', fill = 'tooled_ashlar') => K.skin(fill, floor, ceil, 2, 0.24).fog('#0c0a16').tone(0.7, undefined, true);   // no gold on the walking row: grey marble, plain stone treads
 const open = (r, K, f) => { shellOf(r); f(); cutLinks(r); };
 const P = (x, y) => [x * TILE + 8, y * TILE];
@@ -65,7 +65,7 @@ const ROOM = {
     r.plateHand = { '0,0': [], '0,1': [S(6, 26)] };   // the standard on the clear wall by the foot of the stair, off the handbell frame
     r.stairKeep = [[30, 31, 34, 37]];   // the stair up keeps off the handbell frame
     C(K, 'tumbling_block_marble', 'bell_loft_joists'); K.air(1, 2, 38, 47);
-    K.up(13, 47, 12).solid(25, 36, 38, 37).down(16, 23, 13).solid(1, 23, 15, 24).solid(27, 23, 38, 24).plat(17, 22, 23, 'iron_lily_gangway'); vice(K, 17, 22); trap(r, 17);   // the upper flight starts four tiles along the loft floor from the head of the lower one
+    K.up(13, 47, 12).solid(25, 36, 38, 37).down(16, 23, 13).solid(1, 23, 15, 24).solid(27, 23, 38, 24).plat(17, 26, 23, 'iron_lily_gangway'); vice(K, 17, 22); trap(r, 17);   // the upper flight starts four tiles along the loft floor from the head of the lower one
     K.wall('tooled_ashlar', 0, 0, 39, 49).band('bell_loft', 1, 38, 23, { dim: 0.42 }).band('pew_ends', 1, 38, 48, { dim: 0.34 });   // (the hatchments are the North Porch's wall alone)
     K.prop('handbell_frame', 32, 36).prop('bell_pull', 36, 30).prop('rope_cleat', 30, 31).prop('prayer_board', 6, 18).prop('pitch_torch', 3, 43).prop('pitch_torch', 36, 43).prop('pitch_torch', 3, 18)
       .prop('parish_chest', 34, 48).prop('sacristan_ladder', 8, 48).hang('bell_ropes', 32, 2);
@@ -226,7 +226,7 @@ const ROOM = {
   chapel_1l(r, K) {
     r.plateHand = { '0,1': [S(7.5, 27)], '0,2': [S(9, 52.5)] };   // a standard on the clear wall of each storey, none behind a bell frame
     C(K, 'tumbling_block_marble', 'bell_loft_joists'); K.air(1, 2, 38, 72);
-    K.up(10, 72, 12).solid(22, 61, 38, 62).down(12, 48, 13).solid(1, 48, 11, 49).up(9, 47, 12).solid(21, 36, 38, 37).down(11, 23, 13).solid(1, 23, 10, 24).solid(26, 23, 38, 24).plat(17, 21, 23, 'bell_beam_hung'); trap(r, 17);   // each flight starts three tiles along the floor from the head of the one under it, so no two run through each other
+    K.up(10, 72, 12).solid(22, 61, 38, 62).down(12, 48, 13).solid(1, 48, 11, 49).up(9, 47, 12).solid(21, 36, 38, 37).down(11, 23, 13).solid(1, 23, 10, 24).solid(26, 23, 38, 24).plat(17, 21, 23, 'bell_beam_hung').pole(17.1, 2, 23, CHAIN).pole(21.4, 2, 23, CHAIN); trap(r, 17);   // the beam hangs on two chains from the bell loft's joists   // each flight starts three tiles along the floor from the head of the one under it, so no two run through each other
     K.wall('tooled_ashlar', 0, 0, 39, 74).wall('bell_louvres', 14, 4, 26, 16, 0.6).band('bell_loft', 26, 38, 23, { dim: 0.48, dx: 90 }).band('bell_loft', 1, 38, 48, { dim: 0.45 }).band('vault_springing', 1, 38, 73, { dim: 0.45 }).band('bell_loft', 24, 38, 36, { dim: 0.48, dx: 200 });
     K.prop('large/bell_frame', 31, 61, { dim: 0.1 }).prop('bgobj/great_bell', 31, 36, { dim: 0.18 }).prop('bell_cast', 6, 73).prop('bell_hoist', 34, 73).prop('bell_pull', 5, 43).prop('pitch_torch', 3, 68).prop('pitch_torch', 36, 56).prop('pitch_torch', 3, 30).prop('pitch_torch', 36, 18)
       .hang('bell_ropes', 8, 2).hang('raven_cage', 32, 2);
