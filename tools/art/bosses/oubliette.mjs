@@ -29,7 +29,7 @@ function chain(L, T, a, b, sag, far) {
 
 // ------------------------------------------------------------------------------------------------ the figure
 // pose: cr (crouch px), lean (deg), hd ([x, y] head off its place), aN / aF (hand targets), oN / oF (open hands), st (stride
-// -1..1), grate (0 dim .. 1 white hot, 'open' thrown open), eyes ('lit' | 'wide' | 'dim'), keys (swing px), dis (dissolve)
+// -1..1; lf, where in the step: a foot is up while it goes forward, so a walk lifts each foot on its way forward), grate (0 dim .. 1 white hot, 'open' thrown open), eyes ('lit' | 'wide' | 'dim'), keys (swing px), dis (dissolve)
 function gaoler(p) {
   const F = new Frame(FW, FH, OX, OY), T = (q) => F.P(q), cr = p.cr || 0, st = p.st || 0;
   const hip = [0, -54 + cr], B = (v) => add(hip, rot(v, p.lean || 0));
@@ -38,7 +38,7 @@ function gaoler(p) {
   const arm = (sh, tgt, bend) => { const r = ikp(sh, tgt, 34, 32, bend); return { sh, el: r.mid, wr: r.end, u: unit(r.mid, r.end) }; };
   const aN = arm(shN, p.aN || [34, -40], p.bN ?? 1), aF = arm(shF, p.aF || [10, -36], p.bF ?? 1);
   // legs: short, bowed, iron-shod
-  const legPts = (side) => { const s = side * st, hj = add(hip, [side > 0 ? 6 : -8, 2]), foot = [s * 16 + (side > 0 ? 6 : -10), -Math.max(0, -s) * 6], r = ikp(hj, add(foot, [-2, -7]), 26, 24, -1); return { hj, kn: r.mid, an: r.end, foot }; };
+  const legPts = (side) => { const s = side * st, hj = add(hip, [side > 0 ? 6 : -8, 2]), foot = [s * 16 + (side > 0 ? 6 : -10), -Math.max(0, p.lf === undefined ? -s : side * p.lf) * 6], r = ikp(hj, add(foot, [-2, -7]), 26, 24, -1); return { hj, kn: r.mid, an: r.end, foot }; };
   const lN = legPts(1), lF = legPts(-1);
   const legDraw = (L, l, far) => { const R = far ? HIDE.slice(0, 4) : HIDE, b = far ? -0.2 : 0;
     seg(L, T(l.hj), T(l.kn), 24, 19, R, b); seg(L, T(l.kn), T(l.an), 18, 14, R, b);
@@ -145,7 +145,7 @@ const fr = (p, dur) => { const F = gaoler(p); return { F, dur, hand: F.hand, han
 export function build() {
   const P = new Pack(ID), keys = ['hand', 'handF', 'belly', 'eyes'];
   P.anim('idle', [0, 1, 2, 3].map((i) => fr(S({ cr: (i & 1) * 2, aN: [36, -46 + (i & 1) * 2], aF: [8, -40 + (i & 1)], grate: 0.3 + (i & 1) * 0.1, keys: i === 1 ? 1 : i === 3 ? -1 : 0 }), 12)), true, keys);
-  P.anim('walk', [0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2; return fr(S({ st: Math.sin(a), cr: Math.abs(Math.cos(a)) * 3, lean: 12, aN: [38 - Math.sin(a) * 6, -46], aF: [8 + Math.sin(a) * 6, -40], keys: Math.sin(a) * 2 }), 7); }), true, keys);
+  P.anim('walk', [0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * Math.PI * 2; return fr(S({ st: Math.sin(a), lf: Math.cos(a), cr: Math.abs(Math.cos(a)) * 3, lean: 12, aN: [38 - Math.sin(a) * 6, -46], aF: [8 + Math.sin(a) * 6, -40], keys: Math.sin(a) * 2 }), 7); }), true, keys);
   // the whirl: the chain hand up over his head, turning (the game swings the lantern round it)
   P.anim('whirl', [0, 1, 2, 3].map((i) => { const a = (i / 4) * Math.PI * 2; return fr(S({ lean: 2, cr: 2, aN: [16 + Math.cos(a) * 8, -134 + Math.sin(a) * 5], bN: -1, aF: [30, -50], oF: true, eyes: 'wide' }), 4); }), true, keys);
   // the slam: the hand thrown down and out before him; then hauling it back

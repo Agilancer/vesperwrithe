@@ -43,7 +43,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //   hit streaks: three quick unblocked blows and a light foe hops clear, an armoured one sweeps round in hyper-armour
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { G, storeSave, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
-import { ART, draw, animAt, animLen, twoTone, need } from './assets.js';
+import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
 import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T as TT, deckHead } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
@@ -255,7 +255,7 @@ export const F = {
   trail: (e, ticks = 12, tint = 'ghost') => { e.trail = Math.max(e.trail || 0, ticks); e.trailTint = tint; },
   drawAnim(ctx, e, sx, sy, name = e.anim, tint) { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; if (!an) return; const pose = e.counterArt && reactionPose(e,name,A.kinds[e.kind],F);
     const track = pose ? A.kinds[e.kind][pose.name] : an;
-    const [i] = animAt(track, pose ? pose.tick : e.at);
+    const [i] = animAt(track, pose ? pose.tick : walkT(e, track, name) ?? e.at);
     draw(ctx, e.atlas, track.frames[i], sx, sy, e.face < 0, tint === undefined ? flashOf(e) : tint); },
   drawFrame: (ctx, e, name, sx, sy, flip = e.face < 0, tint) => draw(ctx, e.atlas, name, sx, sy, flip, tint === undefined ? flashOf(e) : tint),
 };
@@ -305,7 +305,20 @@ const noPush = (e) => e.boss || e.hang || e.dying || NOPUSH_F[e.fam] || NOPUSH_S
 function setAnim(e, name) { if (!animOf(e, name)) return; name = keyOf(e, name); if (e.anim === name) return; e.anim = name; e.at = 0; e.fi = -1; }
 function frameOf(e) {
   const an = e.fam ? F.an(e) : animOf(e, e.state === 'death' ? e.anim : e.state); if (!an || !an.frames) return null;
-  return [e.fam ? e.atlas : e.atlas || G.zatlas || 'zombie', an.frames[animAt(an, e.at)[0]]];
+  return [e.fam ? e.atlas : e.atlas || G.zatlas || 'zombie', an.frames[animAt(an, (e.fam && walkT(e, an, e.anim)) ?? e.at)[0]]];
+}
+// A lord's walk is shown by the way he goes, not by the clock: its cycle runs on as far as his body has gone over the
+// floor, by the clip's own stride (strideOf in src/assets.js), so a planted foot keeps its place at any pace, and a lord
+// who backs off walks backwards. Only what is drawn: his moves still count e.at. null: shown by the clock (every foe that
+// is not a lord: measured with tools/foot_slip.mjs, their walks gained nothing by it; a lord's walk that carries its
+// own way, adv, is planted already).
+function walkT(e, an, name) {
+  if (!e.boss || !WALK_RE.test(name || '') || name === 'run' || fst(e).fly) return null;   // a run's feet leave the floor together: its stride is not read off its soles
+  const S = strideOf(e.atlas, an); if (!S) return null;
+  const L = animLen(an);
+  if (e.wkN !== name || e.wkT === undefined) { e.wkN = name; e.wkX = e.x; e.wkT = e.at % L; }
+  const d = e.x - e.wkX; e.wkX = e.x; if (Math.abs(d) < 48) e.wkT = (((e.wkT + d * (e.face || 1) * L / S) % L) + L) % L;
+  return Math.floor(e.wkT);
 }
 // the top of the frame a foe is drawn with this tick, world y (a crest or a plume included: frames are cut to what is
 // painted), or null while its pictures are on their way

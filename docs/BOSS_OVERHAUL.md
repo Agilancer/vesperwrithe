@@ -81,6 +81,13 @@ a hand-pixelled centrepiece of a late-90s gothic action game, even at 150 to 400
   reader (and one that cannot die); a lord marks the thing to strike for it in `e.cue`. A lord has `touch: 0` unless its design needs contact:
   contact makes the hero flinch, and a flinch gives him 55 ticks no blow can touch, so a lord that hurts by touch is
   safest to stand inside; its own blows must punish a hero standing in or under it instead.
+* **Feet that hold the floor.** A walk's painter lifts each foot while it goes FORWARD and plants it while it goes back
+  (the Approach, Boneyards, Duke's Row, Tanners, Clock, Foundry and Oubliette walks had it the other way round, a moonwalk
+  of the art itself, until 21 December 2026). The game then plays a lord's walk by the way he goes (`walkT` in
+  `src/foes.js`, his stride read off the clip's soles by `strideOf` in `src/assets.js`; a clip with `adv` carries its own
+  way and is left alone), so his pace can be tuned without his feet skating. `node tools/foot_slip.mjs lords [areas]`
+  draws him alone each tick and reports how far a planted sole slides over each frame for every metre he goes (`slip`:
+  the hero runs at 0.1 to 0.25, the Marble Warden at 0.33; over 0.5 reads as skating).
 
 ## The loop, per boss
 
