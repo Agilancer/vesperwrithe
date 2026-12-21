@@ -24,6 +24,18 @@ const steer = (list) => (s) => { s.frames = list[dirIdx(s.vx, s.vy, list.length)
 const steerAcid = steer(ACID);
 const AFTER = { mandrake: 'buried', snapper: 'idle', thornvine: 'idle', treant: 'walk', sporepod: 'idle', pitcher: 'idle', bramble: 'roll', seedspitter: 'idle', flytrap: 'idle', creeper: 'hang', shroom: 'walk', thistle: 'drift' };
 const HURT = { hurt: 1, hurtUp: 1 };
+const ROOT_BOX = [16, -23, 96, 23];   // match the tips and bases in _yew.mjs
+function rootGround(e, F) {
+  for (let d = ROOT_BOX[0]; d <= ROOT_BOX[0] + ROOT_BOX[2]; d += F.TILE) {
+    if (F.floorAt(e.x + e.face * d, e.y - 2, e.y + 2, false) !== e.y) return false;
+  }
+  return true;
+}
+function clearRootMark(e, F) {
+  if (!e.rootMark) return;
+  F.G.runes = F.G.runes.filter(r => r !== e.rootMark);
+  e.rootMark = null;
+}
 
 export default {
   id: 'plants', name: 'The Thorns',
@@ -54,7 +66,13 @@ export default {
       }
       case 'bramble': e.face = e.x < F.p.x ? 1 : -1; go(e, 'roll', F, 'idle'); break;
       case 'thistle': e.ph = F.rnd(0, 6); go(e, 'drift', F, 'idle'); break;
-      case 'treant': case 'shroom': go(e, 'walk', F, 'walk'); break;
+      case 'treant':
+        // Only the Yew at the ford gets the longer duel. The warded and elite
+        // Yews in the castle already have their own encounter rules.
+        e.ford = F.G.roomId === 'woods_8';
+        if (e.ford) e.hp = e.hpMax = Math.round(e.hpMax * 1.2);
+        go(e, 'walk', F, 'walk'); break;
+      case 'shroom': go(e, 'walk', F, 'walk'); break;
       default: go(e, 'idle', F, 'idle');
     }
   },
@@ -120,23 +138,52 @@ export default {
     }
   },
 
-  // ---- the walking yew: a squat old yew that walks on its roots. It lifts both boughs over its crown with a creak,
-  // holds them there, and brings them down together hard enough to shake the floor.
+  // ---- the walking yew. Below half life at the ford it alternates the overhead
+  // blow with a low, jumpable row of roots. Both commit to the facing at windup.
   treant(e, F, p, st, dx) {
-    const ad = Math.abs(dx);
-    if (e.state === 'walk') {
+    const ad = Math.abs(dx), fierce = e.ford && e.hp * 2 <= e.hpMax;
+    if (e.state !== 'slam' && e.state !== 'roots') {
       F.face(e);
-      if (ad > 46) { F.anim(e, 'walk'); if (!F.walk(e, spd(e, F, 0.4))) F.anim(e, 'idle'); else if (e.tm % 18 === 0) F.sfx('step'); } else F.anim(e, 'idle');
-      if (--e.cd <= 0 && ad < 70 && Math.abs(p.y - e.y) < 50) { go(e, 'slam', F, 'attack'); F.sfx('groan'); }
+      if (ad > 46) {
+        F.anim(e, 'walk');
+        if (!F.walk(e, spd(e, F, 0.4))) F.anim(e, 'idle');
+        else if (e.at % 18 === 0) F.sfx('step');
+      } else F.anim(e, 'idle');
+      if (--e.cd > 0 || Math.abs(p.y - e.y) >= 50 || ad >= 110) return;
+      // Keep the spikes on continuous ground, including when fought back to the ledge.
+      const roots = fierce && !e.lastRoots && e.ground && rootGround(e, F);
+      if (!roots && ad >= 70) return;
+      e.fired = false;
+      go(e, roots ? 'roots' : 'slam', F, roots ? 'roots' : 'attack');
+      F.sfx('groan');
+      if (roots) {
+        const clip = F.an(e), warn = clip.dur.slice(0, clip.hit).reduce((a, b) => a + b, 0);
+        F.telegraph(e, 'heavy', warn, { hold: false });
+        e.rootMark = F.rune(e.x + e.face * (ROOT_BOX[0] + ROOT_BOX[2] / 2), e.y, warn, { w: ROOT_BOX[2] });
+      }
       return;
     }
-    if (e.state === 'slam') {
-      if (on(e, F) && !e.fired) {
-        e.fired = true; F.shake(4); F.sfx('thud'); F.strike(e, [0, -80, 76, 80], st.atk);
+    const roots = e.state === 'roots';
+    // Hold the apex, leaving the last two ticks free for the downswing.
+    if (!roots && !e.tgDone && F.frame(e) === hitAt(e, F) - 2) F.telegraph(e, 'heavy', 20);
+    if (on(e, F) && !e.fired) {
+      e.fired = true; e.lastRoots = roots; F.shake(4); F.sfx('thud');
+      if (roots) {
+        clearRootMark(e, F);
+        F.strike(e, ROOT_BOX, Math.round(st.atk * 0.65));
+        F.spawnFx('dust', e.x + e.face * 94, e.y);
+      } else {
+        F.strike(e, [0, -80, 76, 80], st.atk);
         F.spawnFx('dust', e.x + e.face * 52, e.y); F.spawnFx('dust', e.x + e.face * 70, e.y);
-        if (p.onGround && Math.abs(p.y - e.y) < 6 && ad < 120 && ad >= 76) F.hurt(Math.round(st.atk * 0.5), e.x);   // the floor jumps under him
+        // A full backdash from the Yew's stopping distance clears the ford tremor.
+        if (e.ford) F.spawnFx('dust', e.x + e.face * 90, e.y);
+        const tremor = e.ford ? dx * e.face : ad;
+        if (p.onGround && Math.abs(p.y - e.y) < 6 && tremor >= 76 && tremor < (e.ford ? 96 : 120)) F.hurt(Math.round(st.atk * 0.5), e.x);
       }
-      if (F.done(e)) { e.fired = false; e.cd = F.irnd(70, 120); go(e, 'walk', F, 'walk'); }
+    }
+    if (F.done(e)) {
+      e.cd = fierce ? F.irnd(48, 68) : e.ford ? F.irnd(62, 90) : F.irnd(70, 120);
+      go(e, 'walk', F, 'walk');
     }
   },
 
@@ -278,7 +325,8 @@ export default {
     const k = e.kind, s = e.state;
     if (k === 'mandrake') { if (s === 'buried') { F.anim(e, 'hurt', true); e.cd = 0; } else if (s === 'up') F.anim(e, 'hurtUp', true); return; }
     if (k === 'shroom') { const st = F.st(e); F.shoot(e, { x: e.x, y: e.y - 40, vx: F.rnd(-0.4, 0.4), vy: -0.3, frames: SPORE, dur: 18, r: 6, life: 50, ghost: true, dmg: Math.round(st.atk * 0.5) }); }
-    if ((k === 'snapper' && s === 'bite') || (k === 'thornvine' && s === 'lash') || (k === 'treant' && s === 'slam') || (k === 'flytrap' && s !== 'idle')) return;
+    if (k === 'treant' && (s === 'slam' || s === 'roots' || e.mv?.k === 'sweep')) return;
+    if ((k === 'snapper' && s === 'bite') || (k === 'thornvine' && s === 'lash') || (k === 'flytrap' && s !== 'idle')) return;
     if ((k === 'sporepod' && s !== 'idle') || (k === 'shroom' && s === 'puff') || k === 'bramble' || (k === 'thistle' && s === 'swell') || (k === 'creeper' && s !== 'hang')) return;
     if (k === 'pitcher' && s === 'spit') return;
     F.anim(e, 'hurt', true);
@@ -287,7 +335,11 @@ export default {
     const st = F.st(e); e.harmless = true;
     if (e.kind === 'bramble') { F.debris(e.x, e.y - 10, 10, st.bits); e.box = null; F.anim(e, 'death', true); return true; }
     if (e.kind === 'sporepod' && e.state === 'idle') cloud(e, F, e.x, e.y - 12, Math.round(st.atk * 0.6), 48, 14);
-    if (e.kind === 'treant') { F.shake(3); F.sfx('thud'); }
+    if (e.kind === 'treant') {
+      e.tg = null;
+      clearRootMark(e, F);
+      F.shake(3); F.sfx('thud');
+    }
     if (e.kind === 'thistle') { e.vx = 0; e.vy = 0; }
     F.debris(e.x, e.y - Math.min(30, st.h * 0.6), 5, st.bits);
     e.box = null; F.anim(e, 'death', true); return true;

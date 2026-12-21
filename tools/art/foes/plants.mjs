@@ -1,4 +1,4 @@
-import { forest } from './_woodland.mjs';
+import { treant } from './_yew.mjs';
 import {drawThistle,drawPuff,drawBramble} from './_seedpods.mjs';
 // The Overgrowth: what grows in the castle and will not stay put. The mandrake, the snapjaw lily, the thorn lash, the
 // walking yew, the puffball, the pitcher plant, the tumble bramble, the seed gourd, the iron flytrap, the strangler
@@ -108,37 +108,6 @@ thornvine.anims = {
   attack: { loop: false, hit: 3, frames: [[6, { rear: 0.5, ph: 0 }], [6, { rear: 1, ph: 0.5 }], [3, { lash: 0.6, rear: 0.2 }], [4, { lash: 1 }], [8, { lash: 0.95 }], [6, { lash: 0.5 }], [6, { lash: 0.15 }]] },
   hurt: { loop: false, frames: [[3, { rear: 1, ph: 2 }], [6, {}]] },
   death: { loop: false, frames: [[5, { lash: 0.3, rear: 0.4, ph: 3 }], [24, { lash: 0.6, ph: 4 }], ...fadeOut({ lash: 0.6, ph: 4 })] },
-};
-
-// ------------------------------------------------------------------------------------------------ the walking yew
-// a squat old yew that walks on its roots, two great boughs for arms; it lifts them and brings them down like clubs.
-// Pose: step (gait phase), arms (0 down .. 1 overhead), slam, lean, fall (dying)
-function drawTreant(F, p) {
-  const z = 1.45, B = P.bark, lean = p.lean || 0, fall = p.fall || 0, up = dv(180 - lean - fall * 80), fw = perp(up), base = [fall * -6 * z, (-12 + fall * 6) * z], top = add(base, up, 30 * z);
-  const g = p.step ?? null;
-  const root = (s, far) => (L, T) => { const ph = g === null ? 0 : Math.sin(g * 6.28 + (s > 0 ? 0 : Math.PI)), hip = add(base, fw, s * 5 * z), ft = [(s * 9 + ph * 5 - fall * 10) * z, -Math.max(0, ph) * 4 * z]; const pts = [hip, mid(hip, ft, 0.5), ft, add(ft, [s * 5 * z, 0.5])]; tube(L, pts.map(T), [7 * z, 5 * z, 3.4 * z, 1.6 * z], B, { bias: far ? -0.25 : 0 }); };
-  const bough = (s, far) => (L, T) => { const sh = add(top, up, -8 * z), a = lerp(s > 0 ? 40 : 10, 190, p.arms || 0) + (p.slam || 0) * -150 + lean, el = along(sh, a + 10 * s, 13 * z), hand = along(el, a - 20, 12 * z); tube(L, [T(sh), T(el), T(hand)], [7 * z, 5 * z, 3.4 * z], B, { bias: far ? -0.25 : 0.02 }); for (let i = 0; i < 3; i++) { const tw = along(hand, a - 20 + (i - 1) * 35, 5 * z); tube(L, [T(hand), T(tw)], [2.4 * z, 1.2 * z], B, { bias: far ? -0.3 : 0 }); leaf(L, T, tw, a - 20 + (i - 1) * 50, 6 * z, 2.6 * z, P.leaf, far ? -0.3 : -0.05); } };
-  F.part(bough(-1, true)); F.part(root(-1, true), { sep: B[0] });
-  F.part((L, T) => {
-    tube(L, [T(base), T(mid(base, top)), T(top)], [17 * z, 15 * z, 12 * z], B, { bias: 0.02, pat: (s, u, x) => (((x + (u | 0)) % 6 === 0) ? -1 : Math.abs(s) > 0.75 ? -1 : 0) });
-    // the crown: a dark heap of yew needles over the trunk
-    for (let i = 0; i < 5; i++) ball(L, T(add(add(top, up, (4 + (i % 2) * 4) * z), fw, (i - 2) * 4.4 * z)), 7 * z, 5.6 * z, P.leaf.slice(0, 6), { bias: 0.02 - Math.abs(i - 2) * 0.05, pat: (x, y) => (hash(x >> 1, y >> 1, i) > 0.7 ? -1 : 0) });
-    // the face in the bark: two knot-hole eyes with an ember in each, a split for a mouth that gapes as it strikes
-    const fc = T(add(add(top, up, -9 * z), fw, 4 * z)), fx = Math.round(fc[0]), fy = Math.round(fc[1]);
-    L.rect(fx - 2, fy - 1, 4, 3, VOID); L.rect(fx + 5, fy - 1, 4, 3, VOID); L.rect(fx - 1, fy, 2, 1, P.ember[3]); L.rect(fx + 6, fy, 2, 1, P.ember[3]);
-    L.rect(fx - 1, fy + 6, 8, 1 + Math.round((p.slam || p.arms || 0) * 3), VOID);
-  }, { sep: B[0] });
-  F.part(root(1, false), { sep: B[0] }); F.part(bough(1, false), { sep: B[0] });
-  if (p.dust) F.part((L, T) => { for (let i = 1; i <= 3; i++) ball(L, T([(14 + i * 6 * p.dust) * z, -1.4 - i * 0.6]), 3.4, 2.4, EARTH, { bias: 0.35 }); });
-}
-const treant = { size: [180, 150, 90, 130], base: { arms: 0, slam: 0, lean: 0 }, draw: (F, p) => drawTreant(F, p) };
-treant.anims = {
-  idle: { loop: true, frames: [[16, { lean: 0 }], [12, { lean: -3, arms: 0.05 }], [16, { lean: 0 }]] },
-  walk: { loop: true, frames: cycle(6, 6, (t) => ({ step: t, lean: Math.sin(t * 12.56) * 3, arms: 0.1 })), speed: 0.4 },
-  // the boughs come up over its crown with a creak, hang there, and come down together
-  attack: { loop: false, hit: 3, frames: [[8, { arms: 0.5, lean: -6 }], [8, { arms: 0.9, lean: -10 }], [10, { arms: 1, lean: -12 }], [3, { arms: 1, slam: 1, lean: 12, dust: 0.6 }], [12, { arms: 1, slam: 1, lean: 14, dust: 1.2 }], [10, { arms: 0.3, lean: 4 }]] },
-  hurt: { loop: false, frames: [[3, { lean: -10, arms: 0.4 }], [8, {}]] },
-  death: { loop: false, frames: [[6, { lean: -10, arms: 0.6 }], [6, { fall: 0.4, arms: 0.4 }], [6, { fall: 0.8 }], [30, { fall: 1 }], ...fadeOut({ fall: 1 })] },
 };
 
 // ------------------------------------------------------------------------------------------------ the puffball
@@ -332,11 +301,9 @@ function bakeShots(atlas, meta, preview) {
   bakeShot(atlas, meta, preview, 'spore', 3, 14, (L, i, T) => { const c = T([0, 0]); L.ellipse(c[0], c[1], 2.4 + i, 2 + i, (x, y) => (veilAt(x, y, 0.8 - i * 0.2) ? P.spore[4] : 0)); }, { outline: false });
 }
 
-forest(KINDS.treant, 'treant');
-
 // the kinds drawn with the craft (_craft.mjs) keep their tones, clusters and glints as painted: the finishing pass
 // (tools/art/foes/_polish.mjs) and the relief engrave (_relief.mjs) leave them alone; each painter cleans its own specks
-export const CRAFTED = ['shroom', 'mandrake', 'pitcher', 'seedspitter'];
+export const CRAFTED = ['treant', 'shroom', 'mandrake', 'pitcher', 'seedspitter'];
 export function bake() {
   const { atlas, meta, preview } = bakeKinds(KINDS, 'v_');
   for (const id of CRAFTED) Object.assign(meta.kinds[id], { _polish: { lift: 0, glint: false, spread: false, clean: false }, _relief: false });
