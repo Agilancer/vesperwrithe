@@ -13,8 +13,8 @@ export default thief('bravo', {
   free(e, F) {
     e.rip = e.short = 0; const adx = Math.abs(F.dx(e)), r = reach(e, F, 'attack');
     if (e.ncd <= 0 && e.cd <= 0 && adx > 48 && adx < r + 12 && level(e, F, 20, 16) && F.p.onGround && clear(e, F, sgn(F.dx(e)) * 30)) { F.face(e); if (play(e, F, 'flourish')) { e.ncd = F.irnd(260, 420); e.cd = F.irnd(70, 90); return; } }
-    if (close(e, F, r - 6)) return; F.face(e);
-    if (e.cd <= 0 && level(e, F, 34) && adx < r + 4 && play(e, F, 'attack')) e.cd = F.irnd(56, 84);
+    if (close(e, F, F.p.onGround && !level(e, F, 34) ? 20 : r - 6)) return; F.face(e);   // a step above or below the blade's reach he comes on, never stands and waits
+    if (e.cd <= 0 && level(e, F, 34) && adx <= r + 4 && play(e, F, 'attack')) e.cd = F.irnd(56, 84);
   },
   turn(e, a, F) {
     if (!inFront(e, F) || !UP[e.state] || through(a) || e.cd2 > 0 || Math.random() >= 0.55) return false;
