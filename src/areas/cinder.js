@@ -43,7 +43,7 @@ const ROOM = {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.7, y: 58 }, roofs: 190 }); K.air(1, 0, 118, 47).solid(8, 0, 13, 1).solid(20, 0, 25, 1);
     flight(K, 38, 47, 12, -1); K.solid(12, 36, 26, 37); flight(K, 14, 35, 13, 1); K.solid(27, 23, 44, 24); flight(K, 36, 22, 21, -1); lip(K, 14, 15);
     K.plat(45, 55, 23).plat(60, 70, 23).plat(75, 85, 23).solid(86, 23, 118, 24);
-    K.plat(63, 68, 44).plat(64, 67, 40);                                             // the cold hearth, left standing with its stack
+    K.plat(63, 68, 44).plat(62, 69, 40);                                             // the cold hearth, left standing with its stack
     K.ent('sign', 108, 48, { text: 'THE CINDER QUARTER. STAND CLEAR OF THE ASH.' }).ent('brazier', 92, 48).ent('brazier', 48, 48).ent('candle', 24, 36).ent('candle', 41, 23).ent('candle', 104, 23);
     K.ent('chest', 65, 40, { item: 'gold', id: r.id }).ent('chest', 4, 48, { item: 'arms', id: r.id + ':cellar' });
     K.foe('burnt', 80, 48).foe('ashrisen', 56, 48).foe('pyrebrand', 72, 48).foe('burnt', 22, 48).foe('pitchlobber', 18, 36).foe('roofrunner', 65, 23).foe('pitchlobber', 96, 23);
@@ -51,6 +51,7 @@ const ROOM = {
   // Stove Lane: three trades under one saw-tooth roof. The forge by the yard's door; the casting pit between its banks, the
   // slag pans hung over it on their chains; the quench house and its pipe walk. The first time across, the furnace is lit.
   cinder_7(r, K) {
+    r.wsky = phobosSky({ moon: { fx: 0.24, y: 66 }, up: 40, roofs: 260 });   // (seen through its north lights)
     K.air(1, 2, 118, 22); flight(K, 44, 22, 3, 1); K.solid(47, 20, 53, 22).solid(74, 20, 80, 22); flight(K, 83, 22, 3, -1);
     K.plat(8, 20, 19).plat(24, 32, 15).plat(56, 61, 16).plat(66, 71, 16).plat(86, 106, 17);
     K.candles(23, 22, 40, 106); K.candles(20, 50, 77);
@@ -67,6 +68,7 @@ const ROOM = {
   // The Great Stack: the furnace that did not go out when the quarter burned, and four storeys of galleries round it. The
   // tapping floor, two rings of gallery with a grating between them before the furnace's face, and the charging floor.
   cinder_f(r, K) {
+    r.wsky = phobosSky({ moon: { fx: 0.76, y: 60 }, up: 60, near: false });
     K.air(1, 2, 78, 97);
     K.solid(1, 73, 29, 74).plat(30, 50, 73).solid(51, 73, 78, 74); well(K, 73, 65, 71); flight(K, 48, 97, 25, 1);
     K.solid(1, 48, 29, 49).plat(30, 50, 48).solid(51, 48, 78, 49); flight(K, 24, 72, 12, -1); K.solid(3, 61, 12, 62); well(K, 48, 10, 16); flight(K, 5, 60, 13, 1);
@@ -97,7 +99,7 @@ const ROOM = {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.4, y: 64 }, up: 60 }); K.air(1, 0, 158, 47);
     flight(K, 30, 47, 12, 1); K.solid(42, 36, 58, 37); flight(K, 51, 35, 8, 1); K.solid(59, 28, 108, 29); flight(K, 104, 27, 5, 1); K.solid(109, 23, 158, 24); well(K, 23, 131, 137); flight(K, 114, 47, 25, 1);
     K.plat(74, 80, 24).plat(92, 97, 24);
-    K.ent('sign', 24, 48, { text: 'THE SLAG RIDGE' }).ent('brazier', 26, 48).ent('brazier', 100, 48).ent('candle', 44, 36).ent('candle', 122, 23).ent('candle', 146, 48);
+    K.ent('sign', 6, 48, { text: 'THE SLAG RIDGE' }).ent('brazier', 28, 48).ent('brazier', 100, 48).ent('candle', 43, 36).ent('candle', 122, 23).ent('candle', 146, 48);
     K.ent('chest', 77, 24, { item: 'gold', id: r.id }).ent('sign', 88, 28, { text: 'THE CHANDLER\'S ROOF IS UNDER THIS RAIL. HE HEARS WHO WALKS IT.' });
     K.foe('burnt', 44, 48).foe('burnt', 90, 48).foe('pitchlobber', 48, 36).foe('emberadept', 94, 28).foe('roofrunner', 68, 28).foe('snatcher', 126, 23).foe('burnt', 134, 48);
     r.scen = { type: 'ambush', title: 'THE PENNYLESS', text: 'EVERY SHED DOOR IS BARRED BEHIND THEM. CUT DOWN THE PENNYLESS.', waves: [[at('burnt', 60, 48), at('burnt', 104, 48)], [at('pitchlobber', 78, 28), at('snatcher', 66, 48), at('pitchlobber', 100, 28)], [at('emberadept', 92, 48, { elite: true }), at('burnt', 70, 48), at('roofrunner', 112, 48)]] };
@@ -130,5 +132,6 @@ export function buildCinder(r, inside) {
   const f = ROOM[r.id];
   if (f && r.kind !== 'relic') { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r); if (r.kind === 'boss') return chandlersHall(r, K); r.noPlate = true;
+  if (r.id === 'cinder_4') r.wsky = phobosSky({ moon: { fx: 0.6, y: 90 }, up: 60, near: false });   // (through the loft's lights)
   if (f) return f(r, K); if (r.kind !== 'warp') lowVault(r, K, r.kind === 'secret' && r.gate !== 'high' ? 6 : r.kind === 'vest' ? 7 : 4);
 }
