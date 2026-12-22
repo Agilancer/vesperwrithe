@@ -1,7 +1,7 @@
 // The folk of Bellmourn at runtime: the traders and townsfolk (lazy atlas folk_town), each strolling before his own
 // stall or post and stopping for Lord Straker, and Homunculus at his forge
 // (folk_smith), with what moves round them: the bar's heat, sparks off the anvil, steam off the trough, the coals'
-// glow, the bellows, his pink scarf's tails, chimney smoke, and the balloons of what they say as Lord Straker passes.
+// glow, the bellows, his pink scarf's tails, and the balloons of what they say as Lord Straker passes.
 // Ents are { type: 'folk', who } (src/town.js); src/enemies.js calls updateFolk / drawFolk for each, and townTick /
 // drawTownFront once a frame.
 import { drawFire, smith } from './hearths.js';
@@ -232,7 +232,7 @@ export function townTick() {
 }
 export function townReset() { fx.sparks.length = 0; fx.steam.length = 0; }
 const puff = (ctx, m, cx, cy) => { const si = Math.min(3, Math.floor(m.s)), st = Math.min(3, Math.floor((m.t / m.life) * 4)); draw(ctx, 'folk_smith', `steam_${si}_${st}`, m.x - cx, m.y - cy); };
-// in front of everything but the HUD: the steam, the sparks, the balloons
+// in front of everyone: the smithy's steam (its sparks are in drawSmith, the balloons in drawTownTalk)
 export function drawTownFront(ctx, cx, cy) {
   const r = G.room; if (!r) return;
   if (!r.town) return;

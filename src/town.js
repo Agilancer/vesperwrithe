@@ -24,8 +24,8 @@ const town = (id, name, w, h, mx, my, mw, mh, o = {}) => {
 // The night over the town, far to near (src/world.js drawSky): the wood's own night, moon and clouds, then Bellmourn's hill of
 // roofs with the minster over them, a lying mist, the backs of the nearer houses (tools/art/town_sky.mjs). `at` stands one
 // picture in one place of the town instead of laying it end to end. Outside the walls it is the wood's first stretch already.
-const NIGHT = [{ s: 'woods_moon', moon: 1, fx: 0.8, y: 66 }, { s: 'woods_drift', p: 0.03, y: 232, drift: -0.03 }], MINSTER = { s: 'bm_minster', p: 0.14, y: 322, at: 90.4 };
-const HILL = [{ s: 'bm_hill', p: 0.14, y: 226, dx: -152 }, { s: 'woods_mist1', p: 0.2, y: 150, drift: -0.05 }, { s: 'bm_roofs', p: 0.32, y: 150 }];
+const NIGHT = [{ s: 'woods_moon', moon: 1, fx: 0.8, y: 66 }, { s: 'woods_drift', p: 0.03, y: 232, drift: -0.03 }], MINSTER = { s: 'bm_minster', p: 0.14, y: 322, at: 90.41 };
+const HILL = [{ s: 'bm_hill', p: 0.14, y: 226, dx: -151.99 }, { s: 'woods_mist1', p: 0.2, y: 150, drift: -0.05 }, { s: 'bm_roofs', p: 0.32, y: 150 }];
 const skyOf = (r) => { r.wsky = { night: 'woods_nightA', L: r.id === 'bellmourn_gate' ? [...NIGHT, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist1', p: 0.12, y: 176, drift: -0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }] : r.id === 'bellmourn_cathedral' ? [...NIGHT, ...HILL] : [...NIGHT, MINSTER, ...HILL] }; };
 // The long staging crosses the porch. At the rose, follow the eastern
 // ladders or take the shorter, steeper climb past the masons' windlass.
