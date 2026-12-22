@@ -28,7 +28,7 @@ const ROOM = {
   // The Catalogue Hall: two storeys of card drawers under one vault. A gallery at either end and an iron walk between them;
   // a stair folds down from the west gallery to the floor. The first font of the stacks is on that gallery.
   stacks_1t(r, K) {
-    K.air(1, 2, 78, 47).solid(1, 23, 24, 24).solid(50, 23, 78, 24); flight(K, 37, 35, 13, -1); K.solid(34, 36, 46, 37); flight(K, 58, 47, 12, -1); deck(r, K, 26, 49, 23); turn(K, 57, 1);
+    K.air(1, 2, 78, 47).solid(1, 23, 24, 24).solid(50, 23, 78, 24); flight(K, 37, 35, 13, -1); K.solid(34, 36, 43, 37); flight(K, 55, 47, 12, -1); deck(r, K, 26, 49, 23); turn(K, 57, 1);
     K.candles(48, 6, 22, 40, 74); K.candles(23, 16, 53, 74);
     K.ent('save', 8, 23, { id: r.id });
     K.foe('folio', 40, 14).foe('hellcoil', 18, 48);   // a Hellcoil come up from the chapel crypt lairs among the card banks, under the walk
@@ -50,14 +50,14 @@ const ROOM = {
   },
   // The Porter's Lodge: a small room between the hall, the reading court and the globe room. A candle-page keeps it.
   stacks_1w(r, K) {
-    K.air(1, 2, 38, 22); turn(K, 17, -1);
+    K.air(1, 2, 38, 22); turn(K, 17, 1);
     K.candles(23, 6, 34);
     K.foe('candlepage', 10, 23);
   },
   // The Iron Spiral: the stacks' hub, one stair two storeys tall. The wayring west of its landing, the map room east of
   // its foot; a lamplighter's ghost drifts up and down it.
   stacks_1x(r, K) {
-    K.air(1, 2, 38, 47).solid(1, 23, 19, 24).solid(29, 23, 38, 24); flight(K, 27, 47, 12, -1); K.solid(12, 36, 15, 37); flight(K, 16, 35, 13, 1); deck(r, K, 20, 27, 23); turn(K, 17, -1);
+    K.air(1, 2, 38, 47).solid(1, 23, 19, 24).solid(32, 23, 38, 24); flight(K, 30, 47, 12, -1); K.solid(14, 36, 18, 37); flight(K, 19, 35, 13, 1); deck(r, K, 20, 31, 23); turn(K, 17, -1);
     K.candles(48, 6, 34); K.candles(23, 7);
     K.ent('chest', 33, 23, { item: 'gold', id: r.id });
     K.foe('lanternghost', 32, 34);
@@ -101,7 +101,7 @@ const ROOM = {
   // walk of the great orrery between them and its stair folding down round the machine; the Reading Glass lies beyond the
   // east gallery, and it is watched.
   stacks_23(r, K) {
-    K.air(1, 2, 118, 47).solid(1, 23, 34, 24).solid(80, 23, 118, 24); flight(K, 67, 35, 13, 1); K.solid(56, 36, 70, 37); flight(K, 44, 47, 12, 1); deck(r, K, 35, 79, 23); turn(K, 17, 1);
+    K.air(1, 2, 118, 47).solid(1, 23, 34, 24).solid(80, 23, 118, 24); flight(K, 67, 35, 13, 1); K.solid(56, 36, 70, 37); flight(K, 44, 47, 12, 1); deck(r, K, 35, 79, 23); turn(K, 17, -1);
     K.candles(48, 8, 36, 84, 110); K.candles(23, 30, 86, 108);
     K.foe('inkshade', 60, 14).foe('folio', 30, 34).foe('scribe', 96, 23);
     r.scen = { type: 'sigils', title: 'THE WARDENS OF THE GLASS', text: 'THE STAR LAMPS WARD THE ASTROLOGER. BREAK THEM, THEN CUT HER DOWN.', note: 'BREAK THE STAR LAMPS', killNote: 'CUT HER DOWN', won: 'THE GLASS IS UNWATCHED',
