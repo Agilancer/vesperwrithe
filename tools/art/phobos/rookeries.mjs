@@ -4,7 +4,7 @@
 // perch.mjs.
 import { Mason, chain, pier, bay, vault, beams, Town, M, ST, OAK, IR, GD, BZ, E, F, A, Img, hash, rng, clamp, vnoise, lerp, inPoly, quad, disc, inRect, arch, ring, stand, TILE, C, loop, lancet } from '../mason.mjs';
 import * as Q from './perch.mjs';
-import { WD, SH, EL, HT, TAR, SICK, BOARD, BOARDD, BEAM, POST, SHING, FELT, BARK, HEART, LIMED, ROCK, RUB, KERB, planks, limed, framed, lining, shingles, sideRoof, gable, chim, window, door, tenement, rope, washLine, bridge, crag, flare, bole, bough, limb, conk, nest, dove, boxes, garment } from './perch.mjs';
+import { WD, SH, EL, HT, TAR, SICK, BOARD, BOARDD, BEAM, POST, SHING, FELT, BARK, HEART, LIMED, ROCK, RUB, KERB, planks, limed, framed, lining, shingles, sideRoof, gable, chim, window, door, tenement, rope, washLine, bridge, crag, flare, bole, bough, limb, conk, nest, dove, boxes, garment, pit, pits } from './perch.mjs';
 import { staple, lettering, wallTie, hung } from './market.mjs';
 import { cask, crate, sackOn, bucketOn, bucket, bench, stool, table, turn, pump, cart, wheelbarrow, barrel, wheel } from '../town_goods.mjs';
 import { lantern } from '../town_build.mjs';
@@ -18,11 +18,8 @@ const air = (B, o = {}) => ({ fires: [...B.P.lights.filter((l) => l.lamp === 2).
 const fire = (B, x, y, w, h, rise) => { B.hearths.push({ x, y, w, h, rise }); (B.hot ||= []).push([x, y - h * 0.6, 0]); };
 // a lantern hung on a bracket off a post: its arm, and the light it throws
 const hanger = (K, x, y, s = 1, o = {}) => { K.timber(x, y - 8, x + s * 16, y - 8, 4, BEAM, { sq: 1, z: 14, wob: 0 }); K.timber(x, y + 5, x + s * 11, y - 7, 3, BEAM, { sq: 1, z: 12, wob: 0 }); lantern(K, x + s * 14, y - 4, { free: 1, r: o.r ?? 96, k: o.k ?? 1.05 }); };
-// under a hatch in a room that is open to the sky: the dark of the cellar, its boarded side going down
-const pit = (K, f, ...X) => { for (const [a, b] of X) { K.glow(inRect(a, f, b - a, 32), [a, f, b, f + 31], () => WD[0], -70); planks(K, inRect(a, f, b - a, 32), [a, f, b, f + 32], { dir: 'h', w: 8, z: -60, seed: a, mt: { ...BOARDD, b: 0.9 }, gone: 0 }); } };
-// (every stair and hatch that goes on down has it, the whole width of its shaft)
-class Rook extends Mason { back() { let a = -1; const j = this.h - 1; for (let x = 0; x <= this.w; x++) { const o = x < this.w && !this.sol(x, j); if (o && a < 0) a = x; if (!o && a >= 0) { pit(this.K, (this.h - 2) * TILE, [a * TILE, x * TILE]); a = -1; } }
-  for (let x = 1, a = 0; x < this.w; x++) { if (this.sol(x, 0)) { if (x - a > 1 && x - a < 14 && this.sol(a, 0)) pit(this.K, 0, [(a + (this.sol(a, 1) ? 1 : 0)) * TILE, (x + (this.sol(x, 1) ? 0 : 1)) * TILE]); a = x; } } return super.back(); } }
+// (every stair and hatch that goes on down has the dark of the cellar and its boarded side, the whole width of its shaft: `pits` in perch.mjs)
+class Rook extends Mason { back() { pits(this); return super.back(); } }
 // the yard walls behind everything, coped with old boards: nothing of the far city shows under them
 const yards = (K, x0, x1, f, h, sd = 1) => { const top = (x) => f - h - 14 * floor(3 * vnoise(floor(x / 74), sd, 5)); K.stones((x, y) => y >= top(x), [x0, f - h - 42, x1, f], { ...RUB, b: 1.4 }, { ch: [11, 15], cl: [16, 30], z: -92, seed: sd, gone: 0, tone: 0.8 }); planks(K, (x, y) => y < top(x) + 3 && y >= top(x) - 26 + 5 * hash(floor((x - x0) / 9), sd), [x0, f - h - 76, x1, f - h + 4], { w: 9, z: -88, seed: sd + 1, mt: { ...BOARDD, b: 1.3 }, gone: 0.07 }); K.tint((x, y, z) => (z < -80 && x >= x0 && x < x1 ? -0.5 - 0.5 * clamp((y - f + h) / h) : 0)); };
 // what the birds leave: under where one sits, a splash along the perch's own edge and a few blunt runs from it, old and grey

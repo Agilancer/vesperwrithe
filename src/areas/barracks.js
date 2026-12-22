@@ -48,12 +48,12 @@ export function layBarracks({ A, room, join, relink }) {
 const ROOM = {
   // The Curfew Gate: in on the weigh house's landing, down it, under the ward's portcullis; the wayring up its own stair.
   barracks_1(r, K) {
-    K.air(1, 6, 37, 22).solid(1, 2, 37, 5).solid(1, 11, 4, 22).down(5, 11, 12, 22); K.air(42, 2, 78, 22).solid(59, 2, 78, 7); flight(K, 68, 22, 21, -1); lip(K, 46, 47);
+    for (const e of r.ents) if (e.type === 'candle' && e.x < 200) e.x = 26 * TILE; K.air(1, 6, 37, 22).solid(1, 2, 37, 5).solid(1, 11, 4, 22).down(5, 11, 12, 22); K.air(42, 2, 78, 22).solid(59, 2, 78, 7); flight(K, 68, 22, 21, -1); lip(K, 46, 47);
   },
   // The Drill Yard: the hub, between the two barrack fronts, the moon in the gap of them. A stair up into each; the rostrum
   // the curfew is read from in the middle, under his standard. The first time across, it is read to him.
   barracks_2(r, K) {
-    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.5, y: 70 }, roofs: 60 }); K.air(1, 0, 158, 22);
+    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.32, y: 70 }, roofs: 60 }); K.air(1, 0, 158, 22);
     K.solid(1, 0, 29, 1).solid(36, 0, 60, 1).solid(99, 0, 123, 1).solid(130, 0, 158, 1);
     flight(K, 52, 22, 21, -1); lip(K, 30, 31); flight(K, 107, 22, 21, 1); lip(K, 128, 129);
     K.solid(73, 21, 86, 22); flight(K, 71, 22, 2, 1); flight(K, 88, 22, 2, -1);
@@ -97,7 +97,7 @@ const ROOM = {
   barracks_7(r, K) {
     K.air(1, 2, 78, 22); flight(K, 53, 22, 21, 1); lip(K, 74, 75);
     K.solid(8, 21, 21, 22); flight(K, 6, 22, 2, 1); flight(K, 23, 22, 2, -1); flight(K, 40, 22, 7, -1); K.plat(20, 33, 16);
-    K.candles(23, 30, 62); K.candles(21, 10); K.ent('chest', 22, 16, { item: 'gold', id: r.id });
+    K.candles(21, 20); K.ent('chest', 22, 16, { item: 'gold', id: r.id });
     K.foe('standardbearer', 17, 21).foe('twinregent', 33, 23);
   },
   // The Curtain Walk: the top of the curfew wall over the barrack roofs, end to end. The bell tower in the middle of it,
@@ -107,7 +107,7 @@ const ROOM = {
     K.solid(50, 0, 63, 1).solid(70, 0, 82, 1); flight(K, 47, 22, 21, 1); lip(K, 68, 69);
     flight(K, 90, 22, 5, 1); K.solid(95, 18, 121, 22); flight(K, 126, 22, 5, -1); K.plat(102, 112, 14).plat(105, 109, 10);
     K.plat(20, 29, 19).plat(136, 145, 19);
-    K.ent('chest', 107, 10, { item: 'arms', id: r.id }); K.ent('brazier', 36, 23).ent('brazier', 98, 18).ent('brazier', 118, 18).ent('candle', 16, 23).ent('candle', 146, 23);
+    K.ent('chest', 107, 10, { item: 'arms', id: r.id }); K.ent('brazier', 36, 23).ent('brazier', 96, 18).ent('brazier', 118, 18).ent('candle', 16, 23).ent('candle', 146, 23);
     K.foe('sergeant', 34, 23).foe('redbow', 140, 19).foe('redspear', 132, 23).foe('vowblade', 112, 18).foe('redbow', 25, 19);
     r.scen = { type: 'vigil', title: 'HOLD THE WALL', text: 'THE WATCH COMES UP EVERY STAIR. HOLD THE WALL UNTIL THE BELL.', time: 1500, pool: ['redspear', 'redsword', 'redshield'], points: [P(18, 23), P(78, 23), P(108, 18), P(140, 23)], max: 3, every: 90 };
   },
@@ -115,7 +115,7 @@ const ROOM = {
   barracks_9(r, K) {
     K.air(1, 2, 38, 47); slab(K, 23); well(K, 23, 20, 26); flight(K, 3, 47, 25, 1); flight(K, 30, 22, 21, -1); lip(K, 8, 9);
     K.plat(26, 33, 44).plat(5, 12, 19);
-    K.candles(48, 18, 32); K.candles(23, 34); K.ent('chest', 31, 44, { item: 'gold', id: r.id });
+    K.candles(48, 18); K.candles(23, 37); K.ent('chest', 31, 44, { item: 'gold', id: r.id });
     K.foe('redbow', 14, 23).foe('redspear', 24, 48);
   },
   // The Stables: the stalls and the hay loft over them, the font's stair, the General's stair through a trap in the floor.
@@ -130,20 +130,20 @@ const ROOM = {
   barracks_b(r, K) {
     K.air(1, 2, 78, 22).solid(56, 2, 78, 7); flight(K, 42, 22, 21, -1); lip(K, 20, 21);
     K.plat(58, 65, 19).plat(68, 75, 19).plat(63, 70, 15).plat(5, 13, 19);
-    K.candles(23, 8, 54, 77); K.ent('chest', 67, 15, { item: 'gold', id: r.id });
+    K.candles(23, 17, 54, 77); K.ent('chest', 67, 15, { item: 'gold', id: r.id });
     K.foe('knellwarden', 26, 23).foe('knightcaptain', 62, 23);
   },
   // The Powder Cellar: between the stores and Varkoth's strongroom, a grille across it that wants his seal.
   barracks_c(r, K) {
     K.air(1, 2, 38, 22); flight(K, 28, 22, 21, -1); lip(K, 6, 7); K.solid(30, 2, 31, 17);
     grille(r, 30, { kind: 'phobos', look: 'gParade', needs: 'ph_parade', text: 'A GRILLE ACROSS THE POWDER CELLAR. IT WANTS GENERAL VARKOTH\'S SEAL.' });
-    K.plat(33, 38, 19); K.ent('chest', 36, 19, { item: 'gold', id: r.id + ':seal' }); K.candles(23, 14);
+    K.plat(33, 38, 19); K.ent('chest', 36, 19, { item: 'gold', id: r.id + ':seal' });
   },
   // The General's Stair: down from the stables, a flight each way, his oath-knight on the landing. The first time, the Iron
   // Ward rally to their colours on it: the standard-bearer must fall before the doors open.
   barracks_d(r, K) {
     K.air(1, 2, 38, 47); flight(K, 3, 22, 21, 1); lip(K, 24, 25); slab(K, 23); well(K, 23, 11, 17); flight(K, 34, 47, 25, -1);
-    K.candles(48, 4, 26); K.candles(23, 35); K.ent('chest', 37, 23, { item: 'gold', id: r.id });
+    K.candles(48, 6, 26); K.candles(23, 31); K.ent('chest', 37, 23, { item: 'gold', id: r.id });
     K.foe('redhalberd', 20, 48).foe('vowblade', 28, 23);
     r.scen = { type: 'hunt', title: 'THE COLOURS', text: 'THE IRON WARD RALLY TO THEIR COLOURS. CUT DOWN THE STANDARD-BEARER.', note: 'CUT DOWN THE STANDARD-BEARER', won: 'THE COLOURS ARE DOWN',
       mark: { kind: 'standardbearer' }, spots: [P(26, 23), P(20, 48)], guard: [{ kind: 'redsword', dx: 48 }, { kind: 'redspear', dx: -48 }], pool: ['redsword', 'redspear', 'redshield'], points: [P(4, 48), P(18, 48), P(28, 48), P(22, 23), P(34, 23)], max: 3, every: 130 };   // on the landing or at the foot, whichever is farther from where he came in
