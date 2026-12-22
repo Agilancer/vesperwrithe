@@ -36,3 +36,5 @@ export const garthSky = (o = {}) => ({ night: 'woods_nightA', up: o.up || 0, L: 
 // The Undercroft's (src/areas/undercroft.js): no sky. What is seen through its arches is more of it: the vaults going back, pier
 // behind pier, a lantern left burning down one of them (tools/art/castle/cellar_deep.mjs). o.wet: the cistern's, in black water.
 export const cellarDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: o.wet ? [{ s: 'uc_wetfar', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'uc_wetnear', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] : [{ s: 'uc_deep', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'uc_piers', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] });
+// the gaol beyond the arches of the Oubliette: tier over tier of cells, the near piers with a cage hung between them (tools/art/castle/gaol_deep.mjs)
+export const gaolDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: [{ s: 'ga_tiers', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'ga_piers', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] });
