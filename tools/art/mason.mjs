@@ -60,7 +60,7 @@ export class Mason {
   masonry() {
     const { P, S } = this, K = new Town(P, 0, 0, P.W, P.H), sol = (x, y) => this.sol(x >> 4, y >> 4), D = this.depth(), [f0, f1] = S.fade; this.T = K;
     // the body of it: coursed stone near the open, going down into the dark within
-    const raw = (x, y) => S.rockAt && S.rockAt(x >> 4, y >> 4), IN = (x, y) => sol(x, y) && !raw(x, y) && !(S.timberAt && S.timberAt(x >> 4, y >> 4)); if (S.rockAt) S.rock(K, (x, y) => sol(x, y) && raw(x, y), D);   // (what of it is living rock: rockAt a tile, rock its painter)
+    const raw = (x, y) => S.rockAt && S.rockAt(x >> 4, y >> 4), IN = (x, y) => sol(x, y) && !raw(x, y) && !(S.timberAt && S.timberAt(x >> 4, y >> 4)); if (S.rockAt) S.rock(K, (x, y) => sol(x, y) && raw(x, y), D, this);   // (what of it is living rock: rockAt a tile, rock its painter)
     if (S.body) S.body(K, IN, D); else K.stones(IN, [0, 0, P.W - 1, P.H - 1], S.near, { ch: S.ch, cl: S.cl, seed: S.seed ?? 65, z: 0, tone: S.tone ?? 0.9, jit: 1.2, roll: 1, calm: S.calm ?? 0.5, gone: 0 });
     K.tint((x, y) => { const d = D[y * P.W + x]; return -clamp((d + (vnoise(x / 19, y / 13, 91) - 0.5) * 22 - f0) / (f1 - f0)) * 2.4; });
     for (const f of this.first || []) f(K); this.sides(K); this.soffits(K); this.floors(K); for (const f of this.flights) this.flight(K, f); this.plats(K); for (const d of this.r.doors) if (!d.bare) this.doorway(K, d);

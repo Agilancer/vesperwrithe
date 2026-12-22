@@ -143,5 +143,5 @@ export { box, mod };
 // under a hatch in a room that is open to the sky: the dark of the cellar, its boarded side going down
 export const pit = (K, f, ...X) => { for (const [a, b] of X) { K.glow(inRect(a, f, b - a, 32), [a, f, b, f + 31], () => WD[0], -70); planks(K, inRect(a, f, b - a, 32), [a, f, b, f + 32], { dir: 'h', w: 8, z: -60, seed: a, mt: { ...BOARDD, b: 0.9 }, gone: 0 }); } };
 // every stair and hatch of a room (B, its mason) that goes on through the floor or the ceiling, the whole width of its shaft
-export function pits(B) { let a = -1; const j = B.h - 1; for (let x = 0; x <= B.w; x++) { const o = x < B.w && !B.sol(x, j); if (o && a < 0) a = x; if (!o && a >= 0) { pit(B.K, (B.h - 2) * TILE, [a * TILE, x * TILE]); a = -1; } }
+export function pits(B) { let a = -1; const j = B.h - 1; for (let x = 0; x <= B.w && !B.S.noPit; x++) { const o = x < B.w && !B.sol(x, j); if (o && a < 0) a = x; if (!o && a >= 0) { pit(B.K, (B.h - 2) * TILE, [a * TILE, x * TILE]); a = -1; } }
   for (let x = 1, a = 0; x < B.w; x++) { if (B.sol(x, 0)) { if (x - a > 1 && x - a < 14 && B.sol(a, 0)) pit(B.K, 0, [(a + (B.sol(a, 1) ? 1 : 0)) * TILE, (x + (B.sol(x, 1) ? 0 : 1)) * TILE]); a = x; } } }
