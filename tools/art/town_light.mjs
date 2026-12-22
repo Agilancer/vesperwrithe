@@ -20,7 +20,7 @@ const LS = E.lampstone, FS = E.firestone, WOODL = [E.wood[1], E.wood[2], E.wood[
 const LAMP = new Map([[ST, LS], [OAK, WOODL], [LIME, LIMEL], [CREAM, LIMEL], [SLATE, LS.slice(0, 7)], [IR, [IR[0], IR[1], IR[2], BZ[3], BZ[4], BZ[5]]]]);
 const FIRE = new Map([[ST, FS], [E.hall, FS], [OAK, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [LIME, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [CREAM, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [SLATE, FS.slice(0, 7)], [IR, FS.slice(0, 6)], [CLAY, FS.slice(1, 7)]]);
 const COLD = new Map([[ST, [...ST.slice(0, 3), E.pool[3], E.pool[4], E.pool[5], E.pool[6], E.pool[7]]]]);
-export const inLamp = (R) => LAMP.get(R) || R;
+export const inLamp = (R) => LAMP.get(R) || R, warms = (R, lamp, fire) => { LAMP.set(R, lamp); if (fire) FIRE.set(R, fire); return R; };   // a ramp's own steps by lamplight and by a fire
 
 // ---------------------------------------------------------------- the town's stuffs
 export const M = {
@@ -46,7 +46,7 @@ export class Town extends Work {
   // lit by the moon (o.moon its share: 1 under the sky, 0 within doors) and by the room's lamps
   shine(o = {}) { const { w, h, z, m, ox, oy, P } = this, I = new Img(w, h), sky = o.moon ?? P.moon ?? 1, at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h || !m[y * w + x] ? -1e6 : z[y * w + x]), lamps = (P.lamps || []).filter((l) => l.x + l.r > ox && l.x - l.r < ox + w && l.y + l.r > oy && l.y - l.r < oy + h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (!m[q] || this.lum.has(q)) continue; const mt = this.mats[m[q]], Z = z[q], nx = this.nx[q], ny = this.ny[q], nz = sqrt(max(0, 1 - nx * nx - ny * ny)), gr = this.t[q] + TEX[mt.tex || 'none'](x + ox, y + oy, this.u[q], this.v[q], this.s[q]);
-      let t = mt.b - (1 - sky) * 0.9 + mt.amp * sky * (nx * LX + ny * LY + nz * LZ - LZ) + gr, sh = 0; if (sky) for (let k = 1; k < 15; k++) if (at(round(x + k * 0.72), round(y - k * 0.72)) > Z + k * 0.85 + 0.9) { sh = 1; break; } if (sh) t = min(t - 1.25, mt.b + 0.2);
+      let t = mt.b - (1 - sky) * 0.9 + mt.amp * sky * (nx * LX + ny * LY + nz * LZ - LZ) + gr, sh = 0; if (sky) for (let k = 1; k < 15; k++) if (at(round(x + k * 0.72), round(y - k * 0.72)) > Z + k * 0.85 + 0.9) { sh = 1; break; } if (sh) t = min(t - 1.25, mt.b + 0.2); if (P.beam) t += P.beam(x + ox, y + oy);   // (P.beam: moonlight through a window, the dusk under a ceiling)
       const up = at(x, y - 1), rt = at(x + 1, y), dn = at(x, y + 1), lf = at(x - 1, y), out = -5e5; if (Z - up > 1.1 || Z - rt > 1.1) t += sh ? 0.2 : 0.8 * max(0.4, sky); if (Z - dn > 1.1 || Z - lf > 1.1) t -= 0.6;
       let R = mt.R, warm = 0, key = 0, wt = 0; for (const l of lamps) { const dx = l.x - ox - x, dy = l.y - oy - y, dz = (l.z ?? 14) - Z, d = hypot(dx, dy, dz); if (d >= l.r) continue; const f = (1 - d / l.r) ** 1.35, dot = (nx * dx + ny * dy + nz * dz) / (d + 0.01); let c = (l.k ?? 1) * f * (0.3 + 1.1 * max(0, dot)); if (c < 0.05) continue;
         const n = min(14, floor(hypot(dx, dy) / 2)); for (let k = 1; k <= n; k++) { const s = (k * 2) / hypot(dx, dy); if (at(round(x + dx * s), round(y + dy * s)) > Z + dz * s + 1.4) { c *= 0.3; break; } } warm += c; if (c > wt) { wt = c; key = l.key || 1; } } if (this.ground !== undefined && y > this.ground) warm *= max(0, 1 - (y - this.ground) / 4);
