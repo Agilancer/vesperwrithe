@@ -70,7 +70,7 @@ export function along(B, pts, o = {}) {
 }
 // a branch system from a point. o.lv how many more orders of branch; returns every tip
 export function branch(B, R, x, y, ang, r, len, lv, o, parent = 0, pr = 0, tips = []) {
-  const P = limb(B, R, { x, y, ang, r, r1: max(0.45, r * (lv ? 0.4 : 0.2)), len, gnarl: o.gnarl, kink: o.kink && [o.kink[0], max(6, o.kink[1] * (0.4 + 0.6 * min(1, len / (o.len0 || 100))))], pull: o.pull, parent, collar: pr * 1.05, z: (o.z ?? 0) + (R() - 0.5) * 0.8, tex: o.tex, sway: max(8, min(24, len / 3)), pw: 0.9 });
+  const P = limb(B, R, { x, y, ang, r, r1: max(0.45, r * (lv ? 0.4 : 0.2)), len, gnarl: o.gnarl, kink: o.kink && [o.kink[0], max(6, o.kink[1] * (0.4 + 0.6 * min(1, len / (o.len0 || 100))))], pull: o.pull, parent, collar: pr * 1.05, z: (o.z ?? 0) + (R() - 0.5) * 0.8, tex: o.tex, sway: max(8, min(24, len / 3)), pw: 0.9, swell: o.butt && !parent ? (s) => r * o.butt * Math.exp(-((s / (r * 2.6)) ** 1.5)) : null });
   const n = P.length; if (n < 2) return tips;
   if (lv > 0 && len > (o.minLen ?? 6)) {
     let side = R() < 0.5 ? -1 : 1; const kids = o.kids ?? 3, from = o.bare ?? 0.28;
@@ -254,6 +254,8 @@ export function lobesOf(tips, rnd, o = {}) {
 }
 
 // ---------------------------------------------------------------- tidying
+// plug: a gap in the leaves under n pixels is closed with c (sky through a pinhole reads as noise)
+export function plug(img, n, c) { const { w, h } = img, seen = new Uint8Array(w * h); for (let p = 0; p < w * h; p++) { if (seen[p] || img.d[p] >>> 24) continue; const L = [p]; seen[p] = 1; let open = false; for (let i = 0; i < L.length; i++) { const x = L[i] % w, y = (L[i] / w) | 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= w || Y >= h) { open = true; continue; } const q = Y * w + X; if (!seen[q] && !(img.d[q] >>> 24)) { seen[q] = 1; L.push(q); } } } if (!open && L.length < n) for (const q of L) img.d[q] = c; } return img; }
 // crumbs: what hangs loose of everything else and is under n pixels goes (a leaf off its spray reads as dirt on the moon)
 export function crumbs(img, n = 6, wrap = false) { const { w, h } = img, seen = new Uint8Array(w * h); for (let p = 0; p < w * h; p++) { if (seen[p] || !(img.d[p] >>> 24)) continue; const L = [p]; seen[p] = 1; for (let i = 0; i < L.length; i++) { const x = L[i] % w, y = (L[i] / w) | 0; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { let X = x + k; const Y = y + j; if (wrap) X = mod(X, w); if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const q = Y * w + X; if (!seen[q] && img.d[q] >>> 24) { seen[q] = 1; L.push(q); } } } if (L.length < n) for (const q of L) img.d[q] = 0; } return img; }
 // a lone pixel inside a picture takes the colour most of its neighbours have (edges and thin lines are left alone)

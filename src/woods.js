@@ -95,6 +95,8 @@ const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop || []).in
 // where a set piece burns: the game's own flame stands there (src/world.js), over its foot at (dx, dy)
 const FLAMES = { firering: [[0, -10]], crook: [[18, -104]], crookW: [[-18, -104]], burnhut: [[34, -55]], pier6: [[22, -76]], plamp: [[0, -27]] };
 // pictures every stretch shares (the tileset's own atlas); every other picture is in the stretch's atlas
+// how many crowns each stretch has (tools/art/woods_grove.mjs)
+const CROWNS = { 1: 4, 2: 2, 4: 5, 5: 3 };
 const COMMON = /^(rk\d|sk\d|ld[LMR]|ub|fglow|mistf|bank|cf[EW]|tf|fn|rd|ht|dg|cs|og|lr|lt|ec|es|er|bu\d)/;
 
 // A door across a seam: its far side is another land's room, which may not be built yet (the game holds him back with
@@ -188,7 +190,7 @@ function kit(r) {
       const g = o.foot ?? r.surf[x], cx = x * TILE + 8, top = o.top !== undefined ? o.top * TILE : -40, hs = hashStr(r.id + x);
       // no two boles near each other are the same length of the same bole, nor bear the same crown: each takes the one its neighbours do not
       const far = (n, own, first) => { let best = 0, bd = -1; for (let i = 0; i < n; i++) { const k = (first + i) % n, d = Math.min(1e6, ...r.stock.filter((t) => t[own] === k).map((t) => Math.abs(t.x - x))); if (d > bd) { bd = d; best = k; } } return best; };
-      const v = o.v ?? far(4, 'v', hs % 4), ck = r.st === 3 ? 1 : far(3, 'ck', (hs >>> 3) % 3); r.stock.push({ x, v, ck: crowned ? ck : -1 });
+      const v = o.v ?? far(4, 'v', hs % 4), n = CROWNS[r.st] || 1, ck = r.st === 3 ? 1 : far(n, 'ck', (hs >>> 3) % n); r.stock.push({ x, v, ck: crowned ? ck : -1 });
       r.trunks.push([x, o.top ?? 0, g, true]);   // (true: a bole of the stretch's own trunk set, which has the joints and limbs for it)
       feat('tkB' + v + (o.brow || ''), cx, g * TILE + 1, { z: 2 });   // its foot, then lengths of one long bole, each growing out of the one under it
       for (let y = g * TILE - 111, n = v * 2; y > top; y -= 64, n++) feat('tkM' + (n % 8), cx, y, { z: 2 });
@@ -200,9 +202,11 @@ function kit(r) {
     // belly stays six rows over anything he can stand on under it.
     canopy(y = 5, o = {}) { r.canopies.push([y, o]); },   // laid once the room is built (it must see the boughs)
     canopyNow(y, o) {
-      const D = [84, 104, 130]; let was = -1, dip = false;
+      // (the six masses in one order, so none comes round again inside a view; o.over [x0, x1, y]: something that must be seen
+      // stands there, and every belly over it stays above y)
+      const D = [84, 104, 130], ORDER = [0, 4, 2, 3, 1, 5]; let n = Math.floor(Rn() * 6), dip = false;
       if (r.st === 2) for (let px = o.x0 ?? -40; px < (o.x1 ?? W * TILE + 40); px += 128 + Math.floor(Rn() * 50)) {
-        let v = Math.floor(Rn() * 6); if (v % 3 === was) v = (v + 1) % 6; was = v % 3; dip = !dip; let py = y * TILE + Math.floor(Rn() * 12) + (dip ? 6 : -14), top = H; const half = [76, 95, 118][v % 3];
+        const v = ORDER[n++ % 6], half = [76, 95, 118][v % 3]; dip = !dip; let py = y * TILE + Math.floor(Rn() * 12) + (dip ? 6 : -14), top = H; if (o.over && px + half > o.over[0] && px - half < o.over[1]) py = Math.min(py, o.over[2] - D[v % 3]);
         for (let c = Math.max(0, Math.floor((px - half) / TILE)); c <= Math.min(W - 1, Math.floor((px + half) / TILE)); c++) for (let yy = Math.max(0, Math.floor(py / TILE)); yy < H; yy++) if (r.at(c, yy) !== T.AIR) { top = Math.min(top, yy); break; }
         if (py + D[v % 3] > top * TILE - 96) { if (o.lower) continue; py = top * TILE - 96 - D[v % 3]; }
         feat('cn' + v, px, py, { z: 4 });
@@ -284,8 +288,8 @@ const BUILD = {
   woods_2(k) {
     k.ground([['f', 14], ['u', 1], ['f', 8], ['u', 2], ['f', 61], ['d', 3]], 20);
     k.water(36, 84, 19, 24);
-    k.canopy(4);
-    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(28, { v: 3 }); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
+    k.canopy(4, { over: [296, 420, 142] });   // (the lost watch's bowed hood shows under it)
+    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(28, { v: 3, crownY: 1 }); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
     k.feat('rootplate', 36 * TILE, 17 * TILE, { layer: 'over' });   // at the brink, over the ground and the trunk's end: the butt of the bole runs on into it, its hollow in the bank beside it
     k.stand('fbole', 7, { layer: 'front' }); k.stand('fbole', 113, { layer: 'front' });   // a bole near the eye, at the room's ends only
     k.log(36, 49, 17, 'giant'); k.log(55, 66, 18, 'giant'); k.log(72, 84, 17, 'giant');
@@ -375,7 +379,7 @@ const BUILD = {
     for (let x = 30, i = 0; x < k.W * TILE + 80; i++) { k.feat('cnc' + ((i * 3) % 4), x, k.H * TILE + 14, { z: 7 }); x += 96 + ((i * 71) % 43); }
     // every trunk's own crown over it, its limbs met on the bole (no crown hung in the sky with nothing under it): a
     // small and a great one by turns, at heights that leave gaps between them for the moon
-    for (const [x, cy] of [[11, 3], [20, 1], [28, 3], [36, 1], [52, 2], [58, 1], [66, 3]]) k.tree(x, { foot: 26, crownY: cy });
+    for (const [x, cy] of [[11, 3], [20, 1], [28, 3], [36, 1], [52, 2], [58, 1], [66, 3]]) k.tree(x, { foot: 26, crownY: cy, crown: x !== 36 });
     k.bough(40, 55, 24); k.bough(32, 39, 21); k.bough(24, 31, 18); k.bough(15, 24, 15);
     k.planks(60, 72, 17, 'deck'); k.bough(56, 61, 21);
     k.stand('lookout', 66, { foot: 18, dx: 0, dy: 0 });
@@ -596,6 +600,7 @@ function build(r) {
     dress(k);
   }
   if (r.theme === 'woodsc') r.lipN = 6;   // the burrows' floors too, in six variants laid in no order
+  if (r.id === 'woods_crypt') r.over = [['ec1', 545, 34], ['er1', 540, 104], ['ec3', 598, 92], ['ec0', 300, 58], ['er2', 236, 112], ['ec2', 420, 352]].map(([k, x, y]) => ({ k, x, y }));   // (the barrow's earth is wider than its fill: what lies in it hides where that comes round)
   if (r.id === 'woods_crypt') r.edgeF = 's';   // flags underfoot in the barrow's chamber
   if (r.id === 'woods_0') seam(r, WEST, true, 20);
   if (r.id === 'woods_end') seam(r, EAST, false, 20);

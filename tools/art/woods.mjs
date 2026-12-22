@@ -49,7 +49,7 @@ function baseSet(a, cave) {
 export function bakeWoods() {
   const out = {};
   for (const [id, cave] of [['woods', false], ['woodsc', true]]) {
-    const a = new Atlas(1024); baseSet(a, cave); addAll(a, cave ? { ...ROOFROOTS, ...BUILT.c() } : { ...AIR, ...LAY }); checkCloth(a);
+    const a = new Atlas(1024); baseSet(a, cave); addAll(a, cave ? { ...ROOFROOTS, ...BUILT.c(), ...Object.fromEntries(['ec0', 'ec1', 'ec2', 'ec3', 'er1', 'er2'].map((k) => [k, SOIL.BURIED[k]])) } : { ...AIR, ...LAY }); checkCloth(a);
     out[id] = { atlas: a, meta: { lazy: true, outdoor: !cave, fog: hex(cave ? EA[0] : E.sky[1]), lit: hex(cave ? FLAME[3] : MN[2]), feats: 0, hangs: 0 } };
   }
   // (what waves is cut out of its picture: tools/art/cloth.mjs)
