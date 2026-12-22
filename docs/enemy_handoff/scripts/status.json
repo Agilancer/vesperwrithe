@@ -47,13 +47,10 @@
   "procession_40"
  ],
  "unfinished": [
-  "procession_03",
-  "procession_05",
-  "procession_06"
+  "blinker",
+  "emberadept"
  ],
  "again": [
-  "blinker",
-  "emberadept",
   "rimemagus",
   "stormmagus",
   "wardweaver",
@@ -94,6 +91,9 @@
  "done": [
   "procession_01",
   "procession_02",
+  "procession_03",
+  "procession_05",
+  "procession_06",
   "procession_11",
   "procession_12",
   "procession_13",
