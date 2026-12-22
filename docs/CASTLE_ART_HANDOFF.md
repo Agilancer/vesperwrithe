@@ -243,7 +243,12 @@ session gives you.
   `town_light.mjs` and `crag.mjs`; fetch `main` again when it has merged.
 - **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library, the Marble Cloister (`tools/art/castle/cloister.mjs`, its
   kit in `marble.mjs`) and the Undercroft (`tools/art/castle/undercroft.mjs`, its casks, bins, drains, ice and lanterns in `cellars.mjs`, its far
-  vaults in `cellar_deep.mjs`). Next: the Royal Chapel, then the Long Library.
+  vaults in `cellar_deep.mjs`). The Royal Chapel is done too (`tools/art/castle/chapel.mjs`,
+  its altars, screens, bells and coloured light in `church.mjs`, the church and crypt beyond in `church_far.mjs`). Next: the Long Library.
+- **Learnt in the Royal Chapel:** lay a tall room as bays (`bays(B, xs, floor, What)` in `chapel.mjs`): one line a bay, open, glass or wall, and the piers,
+  ribs and coloured light follow; a window throws its own colours down the wall (`B.wins`; `B.keep` spares the furniture under it); cloth or a
+  painted field on a wall needs the stones erased first; a far strip's top fades to the plain dark behind it, or a room three screens deep shows
+  where it ends; the `w` of a strip in `assets/art.json` must be its picture's own width, or the old night shows through the gaps.
 - **Learnt in the Undercroft, for any room:** give every front wall of a room one run of courses (`lay: [0, 0, K.w, K.h]` in `stones()`): two
   panels that each start their own have a straight seam where they meet, and lamplight stops along it. Hung lanterns must not shade the wall
   behind them (`K.zs` in `town_light.mjs`: the heights before they were hung). Flights that turn under a hatch, decks and water across a floor
