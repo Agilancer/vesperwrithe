@@ -599,11 +599,11 @@ Every non-atelier plate gets an arch, bays, pier and standards from `commissions
 | foes/soldiery.mjs:20-24 | blood, gilt, royal, forest liveries | V | done |
 | foes/soldiery.mjs:22 | bone livery | skull | own (Bone Guard); leave |
 | foes/soldiery.mjs:25 | watch livery | open eye | own (Lantern Watch); leave |
-| foes/_knightcaptain.mjs:54,81 | knight-captain | blood tabard, gilt chevron on skirt | V tabard |
+| foes/panoply/dead.mjs `knightcaptain` | knight-captain | gilt V (7 px) on his near pauldron | done |
 | foes/_standardbearer.mjs:5 | Iron Ward standard-bearer | gold standard, **iron tower** | V standard |
-| foes/_bannerknight.mjs:62,90 | Banner Knight | wine banner and tabard, gilt bell | V banner, V tabard |
-| foes/_axeknight.mjs:47 | Axe Knight | wine tabard, gilt bell | V tabard |
-| foes/_bulwark.mjs:262 | Bulwark Knight | "the castle's cracked bell on a heater" | V shield |
+| foes/panoply/ironguard.mjs `bannerknight` | Banner Knight | gold V (15 px) on his red banner, right way round from both sides | done |
+| foes/panoply/axeknight.mjs | Axe Knight | gilt V (7 px) on his near pauldron | done |
+| foes/panoply/garrison.mjs `shieldknight` | Bulwark Knight | gold V on a blood-red heater (was a bell, gold on blue) | done |
 | foes/_lancer.mjs:49 | Lancer | plain wine pennon | V pennon |
 | foes/_knellwarden.mjs:129 | Knell Warden | violet tabard, copper bell | leave: bell is his theme |
 | foes/_bellwarden.mjs | Bell Warden | bell-bronze armour | leave: theme |

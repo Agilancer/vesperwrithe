@@ -635,7 +635,7 @@ B.bannerknight = {
     if (adx < 46 * zOf(e, F) && e.cd <= 0 && !e.swept && level(e, F, 40)) { F.face(e); if (play(e, F, 'sweep')) { e.swept = true; e.cd = F.irnd(70, 100); } return; }
     if (adx < reach(e, F, 'jab') && e.cd <= 0 && level(e, F, 40)) { F.face(e); e.swept = false; if (play(e, F, 'jab')) e.again = Math.random() < 0.4; e.cd = F.irnd(50, 80); return; }
     if (adx < 70 && e.cd2 > 0 && Math.random() < 0.02) { flee(e, F, 40); return; }
-    close(e, F, e.cd2 > 0 && allies(e, F) ? 130 : reach(e, F, 'jab') - 6); if (e.state === 'idle') F.face(e);
+    close(e, F, e.cd2 > 0 && allies(e, F) ? 130 : reach(e, F, 'jab') - 12); if (e.state === 'idle') F.face(e);   // (close() lets him stand 10 px past what it is asked for: that must still be inside the jab, or he waits for ever)
   },
   flee: fleeing,
   // (the spike comes twice: two times in five a second jab follows the first with no more tell than a glint)

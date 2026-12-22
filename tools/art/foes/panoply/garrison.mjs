@@ -1,7 +1,7 @@
 // The Iron Garrison's rank and file on the new bones (atlas foe_knights): the Bulwark, the Halberdier, the Lancer, the
 // Arbalest, the Squire and the Javelineer. The Axe Knight has a file of his own (axeknight.mjs). Every clip keeps the
 // ticks, the steps and the events the garrison's drill was written for (src/foes/knights.js).
-import { PAL, V3, metal, matte, mail, step, lum, nq, clamp, lerp, blend, CAPE, TABARD, clothPaint, eyeOf, fin, trimTone, shield, cuirass, strand } from './body.mjs';
+import { PAL, V3, metal, matte, mail, step, lum, nq, clamp, lerp, blend, CAPE, TABARD, clothPaint, eyeOf, fin, trimTone, VEE, shield, cuirass, strand } from './body.mjs';
 import { haft, blade, hilt, axe, edgeOf, spike, facet } from './arms.mjs';
 import { PLUME } from './plume.mjs';
 import { knight, march, f } from './rig.mjs';
@@ -10,15 +10,13 @@ const FG = PAL.FOES_GARRISON, GD = PAL.ENV.gold, ST = FG.steel, WD = PAL.ENV.woo
 const smear = (s0, s1, from = 0.15, x = {}) => ({ sw: { s0, s1, from, ...x } });
 
 // ================================================================ the Bulwark: a wall that walks. A flat-topped great helm
-// with the gilt cross, a night-blue surcoat, the cracked bell on his heater
-const NB = FG.star;
+// with the gilt cross, a blood-red surcoat, Velscour's V in gold on his heater
+const NB = PAL.ENV.carpet, VS = { 7: VEE(7, GD, NB[0]), 11: VEE(11, GD, NB[0]), 15: VEE(15, GD, NB[0]) };
 const GREAT = { square: 0.78, rows: [[0, 4.6, 4.6, 4.4], [1.4, 5.6, 5.2, 5], [6.4, 5.8, 5.4, 5.3], [11.4, 5.1, 5, 4.9], [12.6, 4.3, 4.4, 4.2], [12.9, 0.1, 0.1, 0.1]], bump: (h, th) => (Math.abs(th) < 30 && h < 11 ? (1 - Math.abs(th) / 30) * 0.9 : 0),
   paint(c, { h, th, a, n }) { if (h > 12.5) return ST[lum(n) > 0.6 ? 5 : 4]; if (a < 7 && h > 1.6) return GD[lum(n) > 0.4 ? 4 : 3]; if (h > 8.2 && h < 9.3 && a < 84) return GD[a < 40 ? 4 : lum(n) > 0.4 ? 3 : 2]; if (h > 6.8 && h <= 8.2 && a < 72) return th > 14 && th < 38 ? eyeOf(c, 3) : VOID; if (h < 1.3) return GD[2]; if (h > 2.4 && h < 5.6 && th > 14 && th < 58 && Math.floor(th / 11) % 2 === 0 && (h % 1.7) < 1) return ST[1]; if (Math.abs(h - 6.2) < 0.4 && a > 72) return ST[1]; if (a > 94 && a < 101) return ST[1]; return metal(ST, n); } };
 const HW = (a) => (a > -2 ? 9.4 : 9.4 * Math.sqrt(Math.max(0, 1 - ((-2 - a) / 14.6) ** 1.65)));
-const heater = (c, A) => { const s = c.p.sh || {}; return shield(c, A, { top: 13, foot: -16.4, hw: HW, w: 9.4, yaw: 40, tilt: 0, out: 3, rim: ST, ...s, face(a, b, e, n) {
-  if (e < 1.9) return NB[0]; const bw = a > 8.4 ? 0 : a > 6.4 ? 1.5 : a > 0.6 ? 1.6 + (6.4 - a) * 0.6 : a > -0.9 ? 5.4 : 0;
-  if (bw && Math.abs(b) < bw) { if (a > 0.6 && a < 4.6 && Math.abs(b - 1.4 - (a - 0.6) * 0.4) < 0.55) return NB[0]; return GD[b > bw - 1.3 ? 5 : b < 1.1 - bw ? 1 : a < 0.6 ? 2 : b > 0 ? 4 : 3]; }
-  if (a < -0.9 && a > -3.2 && Math.abs(b) < 1.2) return GD[3]; if (a > 9 && a < 11 && b > 3.4 && b < 6.4) return WD[2]; return NB[lum(n) > 0.72 ? 3 : b > 2 ? 3 : 2]; } }); };
+const heater = (c, A) => { const s = c.p.sh || {}; return shield(c, A, { top: 13, foot: -16.4, hw: HW, w: 9.4, yaw: 40, tilt: 0, out: 5, rim: ST, ...s, face(a, b, e, n, at) {
+  if (e < 1.4) return NB[0]; const V = VS[at.w > 20 ? 15 : at.w > 12 ? 11 : 7](at.x, (8.4 - a) * c.k); if (V) return V; if (a > 9 && a < 11 && b > 3.4 && b < 6.4) return WD[2]; return NB[lum(n) > 0.72 ? 3 : b > 2 ? 3 : 2]; } }); };
 const armingSword = (c, h, U, p) => { const W = edgeOf(U, p.wr || 0); blade(c, h, U, W, 3, 33, 2.1, { fuller: 0.45, tip: 6 }); hilt(c, h, U, W, { grip: 3.6, guard: 4.8 }); };
 const BULWARK = knight({
   id: 'shieldknight', k: 1.15, loom: 11, M: ST, trim: GD, under: FG.black, mailArms: true, wlen: 33, helm: GREAT, helmK: 1.12, B: { SHR: 9 }, chestW: 1.05, legG: 1.05,

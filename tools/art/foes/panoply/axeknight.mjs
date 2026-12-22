@@ -1,6 +1,6 @@
 // The Axe Knight: the castle's first great armour. A close helm with a sloped snout and a wine plume, shoulders like
 // shields, a bearded war axe in the fist and its brothers slung at his back.
-import { PAL, V3, metal, step, lum, CAPE, TABARD, clothPaint, eyeOf, clamp, skull } from './body.mjs';
+import { PAL, V3, metal, step, lum, CAPE, TABARD, clothPaint, VPAULD, eyeOf, clamp, skull } from './body.mjs';
 import { haft, axe, edgeOf, spike } from './arms.mjs';
 import { PLUME, HUNG } from './plume.mjs';
 import { knight, march, collapse, f } from './rig.mjs';
@@ -13,7 +13,7 @@ const HELM = { square: 0.92, rows: [[0, 4.6, 4.4, 4.2], [2, 5.4, 5, 4.9], [4.6, 
 const S = {
   id: 'axeknight', k: 1.13, loom: 14, M, trim: GD, under: FG.black, mailArms: true, wlen: 27,
   stand: { hip: [0, 34], lean: 2, curl: 0, yaw: 34, hn: [13, 30, 10], w: 168, hf: [9, 24, -10], fn: [6.5, 0, 0], ff: [-7, 0, 0] },
-  helm: HELM, helmK: 1.14, pauld: { r: 6.4, n: 2, len: 2.8, paint: (q, M, d) => { const a = Math.atan2(q.ny + 0.2, q.nx) * 57.3; return q.q > 0.28 && q.q < 0.66 && ((a + 360) % 34) < 8 ? metal(M, [q.nx, q.ny, q.nz], -2 - d) : 0; } }, faulds: { n: 2, u1: -1.6 }, tassets: null,
+  helm: HELM, helmK: 1.14, pauld: { r: 6.4, n: 2, len: 2.8, over: VPAULD(GD, M[0]) }, faulds: { n: 2, u1: -1.6 }, tassets: null,
   weapon: waraxe,
   cloth: [CAPE({ len: 36, ramp: WN, paint: clothPaint({ ramp: WN, line: FG.plume, hem: GD, folds: 4.6 }) }), TABARD({ len: 20, arc: 74, n: 9, wide: 22, u: 2.4, wid: 7.6, dep: 6.4, paint: clothPaint({ ramp: WN, line: FG.black, hem: GD, folds: 4.5, base: 0 }) }), TABARD({ back: true, len: 20, arc: 74, n: 9, wide: 22, u: 2.4, wid: 7.6, dep: 6.2, paint: clothPaint({ ramp: WN, line: FG.black, hem: GD, folds: 4.5 }) }),
     HUNG({ id: 'sk1', len: 6, at: (g) => g.at(2.6, 4.6, 7.4, g.yawP), end: (c, q) => skull(c, [q[0], q[1] + 3, q[2]], 'sk1') }), HUNG({ id: 'sk2', len: 9, at: (g) => g.at(2.4, 0.6, 8.6, g.yawP), end: (c, q) => skull(c, [q[0], q[1] + 3, q[2]], 'sk2') }),

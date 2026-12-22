@@ -1,7 +1,7 @@
 // The knights of the other houses on the new bones: the Hell Knight (demons), the Glacier Knight (frost), the Barnacle
 // Knight (deep), the Charnel Knight (citydead), the Hollow Harness (spectres), the Chain Duke's Champion, the
 // Knight-Captain, the Black Knight and the Skull Knight (lords). Each clip gives the form its own family reads.
-import { PAL, V3, metal, matte, step, lum, nq, clamp, lerp, CAPE, TABARD, clothPaint, eyeOf, fin, cuirass, strand, shield, skull, mail, dir } from './body.mjs';
+import { PAL, V3, metal, matte, step, lum, nq, clamp, lerp, CAPE, TABARD, clothPaint, VPAULD, eyeOf, fin, cuirass, strand, shield, skull, mail, dir } from './body.mjs';
 import { haft, blade, hilt, axe, edgeOf, spike, facet } from './arms.mjs';
 import { PLUME, HUNG, horn } from './plume.mjs';
 import { knight, march, f } from './rig.mjs';
@@ -170,7 +170,7 @@ const captsword = (c, h, U, p) => { const W = edgeOf(U, p.wr || 0); blade(c, h, 
 const CAPT = knight({
   id: 'knightcaptain', k: 1.12, loom: 11, M: CAPT_M, trim: GD, under: BK, mailArms: true, wlen: 42, helm: SALLET, helmK: 1.1, frame: FRAME, oath: [RD[0], RD[1], RD[2], RD[3], FG.plume[4]],
   chest: (c, q) => { const { u, v, a, full, n } = q; if (u > 5 && u < 15.6 && a < full * 0.26) { if (a < 0.7) return GD[lum(n) > 0.5 ? 5 : 3]; const s = Math.hypot(v, u - 11); if (s < 3.2) return s < 2.4 ? GD[v > 0 ? 5 : 4] : GD[2]; return RD[clamp(step(lum(n), [0.05, 0.5, 0.86]) + 1, 0, RD.length - 1)]; } return cuirass(c, q); },
-  stand: { hip: [0, 34], lean: 3, curl: 1, yaw: 38, hn: [14, 28, 12], w: 136, both: -5, fn: [8.5, 0, 0], ff: [-8, 0, 0] }, pauld: { r: 6.4, n: 2, len: 2.8, rim: 4.4, paint: ENGR() }, pauldF: { rim: 0 }, faulds: { n: 2, u1: -1.4 }, tassets: { len: 0.46 }, weapon: captsword,
+  stand: { hip: [0, 34], lean: 3, curl: 1, yaw: 38, hn: [14, 28, 12], w: 136, both: -5, fn: [8.5, 0, 0], ff: [-8, 0, 0] }, pauld: { r: 6.4, n: 2, len: 2.8, rim: 4.4, over: VPAULD(GD, BK[0]) }, pauldF: { rim: 0 }, faulds: { n: 2, u1: -1.4 }, tassets: { len: 0.46 }, weapon: captsword,
   cloth: [CAPE({ len: 40, wid: 9, n: 10, wide: 22, pile: 1, paint: clothPaint({ ramp: RD, line: RD, hem: GD, hemW: 1.7, rag: 1, folds: 5 }) }), TABARD({ len: 22, arc: 30, n: 5, wide: 11, u: 3, paint: clothPaint({ ramp: RD, line: BK, hem: GD, rag: 1, folds: 2 }) }), PLUME({ root: [12.8, -1.6], a0: -34, curl: -120, len: 25, ramp: FG.plume, n: 3, sp: 1.4, w: [1.3, 3.2, 2.8, 0.5] })] });
 // the Black Knight: no colour in him at all but the eyes; stag-beetle horns, a double axe, a cloak like a hole
 const PIT = [BK[0], BK[1], BK[2], BK[3], BK[4], BK[5], ST[5]], BR0 = [RD[1], RD[2], RD[3], FG.plume[4], FG.plume[4]];

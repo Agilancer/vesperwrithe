@@ -2,6 +2,10 @@
 
 14 December 2026 · Gallowswood opening route
 
+> **The knights have moved** (22 December 2026). The thirty-five knights that are not lords were begun again on
+> `tools/art/foes/panoply/`; the plate-rig sets described below are history for them, and the `_axeknight.mjs` kind of
+> painter is no longer baked. See "The panoply" at the end of this file.
+
 ## Which enemies changed
 
 Use the first possible encounter with each distinct kind. Combine authored foe entities with the seeded results of `makeSlots` in `src/enemies.js`. Follow woods_0 through woods_4, sorting west to east by spawn x within each room. Check scenario overrides and skip bosses, repeats and the eight earlier studies. This is a reproducible route convention. Platform choices, vertical detours and aggro can change the order a player actually sees.
@@ -1621,3 +1625,29 @@ frame, box, event and release point as it was.
   breaks in four and the pieces fall (both kinds now `finish: { clip: false }` on 56 px tall cells).
 
 `rod()` in `_gallery.mjs` shades any turned or wrought part along a spine as a cylinder at whatever angle it lies.
+
+## The panoply · thirty-five knights · 22 December 2026
+
+**Where things are** (`tools/art/foes/panoply/`): `vol.mjs` the depth-buffered forge (tubes, balls, meshes, panels, one master
+colour a pixel); `body.mjs` the bones, the arms, the cuirass, helm, pauldron and shield, and the last pass (rim, outline, eye);
+`cloth.mjs` the verlet; `plume.mjs` plumes, horns and things on chains; `arms.mjs` blades, axes, hafts; `drill.mjs` breath,
+recoil, falls and sprints; `rig.mjs` the growth, the guards, the smears and the boxes; `techs.mjs` the marked techniques; then
+the men by house (`axeknight`, `garrison`, `ironguard`, `sworn`, `oathbound`, `dead`, `great`). The family files
+(`knights.mjs`, `lords.mjs`...) only call them.
+
+**A pose** is in a man's pixels, the floor at 0 and up positive: `hip`, `lean`, `curl`, `yaw`, `hn`/`hf` hands `[ahead, up, toward
+us]`, `w` the weapon's angle (0 down, 90 ahead, 180 up), `both` where the far hand sits along the weapon, `fn`/`ff` feet
+`[ahead, up, pitch]`, `sh` the shield. **A frame** is `f(ticks, pose, { adv, ev, pt, hit, sw })`: `hit: true` or `{ s0, from, pad }`
+takes the box from the sweep, `sw` draws the smear along the same path, so the two cannot disagree.
+
+**What the rig does by itself**: turns up a weapon that would sink in the floor (`embed` allows a bite), slides the off hand
+along the haft until it reaches, lifts a foot that would glide, lays a dropped weapon down on its lowest edges, and runs every
+cloth and plume through the clip with the root's own motion.
+
+**Lessons.** Menace is in the pose and the dark, not in spikes: head sunk under the shoulders, a black sight with one hard
+glint, hands low and forward, bulk above and a narrow waist. One focal colour. Hanging skulls on five of thirty-five; on more they
+stopped meaning anything. Seeded wear (never on the lit crown) reads as history, evenly spread wear as noise. Rim light above
+the hip only and broken; all the way round it makes a sticker. A two-handed swing goes round the trunk: the hips lead, the head
+stays behind the arms. Shields are held 3 to 5 px off the fist and turned three-quarters. A strike's box must come under 54 px.
+
+**Left as it is.** The old painters stand on disk unbaked. The lords (`tools/art/bosses/`) are not on these bones.

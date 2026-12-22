@@ -6,6 +6,7 @@ import { Img, C, clamp, lerp } from '../../px.mjs';
 import { Frame, dir, blend } from '../../rig.mjs';
 import * as PAL from '../../palette.mjs';
 import { Forge, V3, lum, eyed, step, ik3 } from './vol.mjs';
+import { veeAt } from '../../heraldry.mjs';
 import { hang, sheet, strand } from './cloth.mjs';
 
 const { add, sub, mix, unit, cross, len, dot } = V3, rad = Math.PI / 180, rnd = Math.round;
@@ -186,6 +187,11 @@ export const CAPE = (o) => ({ zone: 'up', id: o.id || 'cape', kn: 8, flare: o.fl
   pins: (g) => Array.from({ length: o.n || 9 }, (_, j) => { const N = (o.n || 9) - 1, t = (j / N) * 2 - 1, a = t * (o.arc ?? 88) * rad, u = (o.u ?? 16) - Math.abs(t) * (o.drop ?? 0.6); return { p: g.at(u, -Math.cos(a) * (o.dep ?? 6.4) - 1.6, Math.sin(a) * ((o.wid ?? 8.2) + 0.8)), out: g.way(15, -Math.cos(a) * 1.5 - 0.6, Math.sin(a) * 0.9), len: (o.len ?? 34) * g.k * (1 - (o.taper || 0) * Math.abs(t)) }; }) });
 export const TABARD = (o) => ({ zone: (o.u ?? 3.4) > 8 ? 'up' : 'low', id: o.id || (o.back ? 'tabB' : 'tabF'), kn: 6, flare: o.flare ?? 0.35, g: 0.62, su: 3, sv: 3, flip: !o.back, ...o,
   pins: (g) => Array.from({ length: o.n || 6 }, (_, j) => { const t = (j / ((o.n || 6) - 1)) * 2 - 1, a = t * (o.arc ?? 40) * rad, s = o.back ? -1 : 1; return { p: g.at(o.u ?? 3.4, s * Math.cos(a) * (o.dep ?? 5.6), Math.sin(a) * (o.wid ?? 6.8), g.yawP), out: g.way(3, s * Math.cos(a), Math.sin(a), g.yawP), len: (o.len ?? 17) * g.k }; }) });
+// Velscour's V (docs/HERALDRY.md) woven in or painted on: at(x, y) in whole pixels from its middle and its head -> its metal,
+// the dark it lies in, or 0. The grid of its size, never a scaled one
+export const VEE = (size, R, dark, o = {}) => { const g = veeAt(size, 0, 0, o); return (x, y) => { const X = Math.round(x), Y = Math.round(y), ch = g(X, Y); if (ch) return R[ch === '+' ? 5 : ch === '-' ? 2 : 4]; return dark && (g(X - 1, Y) || g(X, Y - 1) || g(X - 1, Y - 1)) ? dark : 0; }; };
+// the same V in gilt on a near pauldron (pauld.over), 7 px and set by hand, so it is there whichever way the cloth hangs
+const VMARK = {}; export const VPAULD = (R, dark) => (c, { c0, dr, far, G }) => { if (far) return; const key = R[4] + '|' + dark; if (!VMARK[key]) { const im = new Img(9, 9), v = VEE(7, R, 0); for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { const on = (i, j) => v(i - 4, j - 1), p = on(x, y); if (p) im.px(x, y, p); else if (on(x - 1, y) || on(x, y - 1) || on(x + 1, y) || on(x, y + 1)) im.px(x, y, dark); } VMARK[key] = im; } for (const v of [...R, dark]) c.keep.add(v); const p = add(c0, dr, 0.6 * c.k); c.V.sprite(VMARK[key], Math.round(p[0]) - 4, Math.round(p[1]) - 4, p[2] + 9 * c.k, c.G(G)); };
 // cloth in heavy folds: q.j across (threads), t down it 0..1. o: ramp, line (its lining), hem (trim ramp), hemW px, folds
 export const clothPaint = (o) => (c, q, m) => {
   const R = o.ramp, t = q.i / (m.rows - 1), a = q.j / (m.cols - 1), end = (1 - t) * m.len / c.k, side = Math.min(a, 1 - a) * m.wide;
@@ -313,7 +319,7 @@ export function shield(c, A, o) {
   const k = c.k, yw = (o.yaw ?? 42) * rad, t = (o.tilt || 0) * rad, up = [Math.sin(t), -Math.cos(t), 0], N = unit([Math.cos(yw) * Math.cos(t), Math.cos(yw) * Math.sin(t), Math.sin(yw)]), side = unit(cross(up, N)), sg = side[0] > 0 ? 1 : -1, W = [side[0] * sg, side[1] * sg, side[2] * sg], C0 = add(add(o.at || A.hand, N, (o.out ?? 2.4) * k), up, (o.rise || 0) * k), n = 16, m = 12, cv = o.curve ?? 2.2, wm = o.w;
   const P = (a, b, back = 0) => { const h = -cv * (b / wm) ** 2 - back; return [0, 1, 2].map((i) => C0[i] + (up[i] * a + W[i] * b + N[i] * h) * k); };
   const aOf = (i) => lerp(o.top, o.foot, i / n), rows = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => { const a = aOf(i); return P(a, lerp(-1, 1, j / m) * o.hw(a)); }));
-  const paint = (q, bk) => { const a = lerp(o.top, o.foot, q.i / n), H = o.hw(a), b = lerp(-1, 1, q.j / m) * H, e = Math.min(H - Math.abs(b), o.top - a, a - o.foot); return bk ? (Math.abs(a - 1) < 0.9 || Math.abs(a + 3.4) < 0.9 ? PAL.HERO.leather[3] : PAL.ENV.wood[clamp(1 + (Math.floor((b + 20) / 2.6) % 2), 0, 3)]) : o.face(a, b, e, nq(q)); };
+  const paint = (q, bk) => { const a = lerp(o.top, o.foot, q.i / n), H = o.hw(a), b = lerp(-1, 1, q.j / m) * H, e = Math.min(H - Math.abs(b), o.top - a, a - o.foot); return bk ? (Math.abs(a - 1) < 0.9 || Math.abs(a + 3.4) < 0.9 ? PAL.HERO.leather[3] : PAL.ENV.wood[clamp(1 + (Math.floor((b + 20) / 2.6) % 2), 0, 3)]) : o.face(a, b, e, nq(q), { x: (W[0] * b + N[0] * cv * (0.5 - (b / wm) ** 2)) * k, w: 2 * wm * Math.abs(W[0]) * k }); };
   c.V.mesh(rows, (q) => { const seenFace = N[2] >= 0; return paint(q, !seenFace); }, c.G('shield'));
   const ring = []; for (let i = 0; i <= n; i++) ring.push(P(aOf(i), o.hw(aOf(i)))); const lf = []; for (let i = n; i >= 0; i--) lf.push(P(aOf(i), -o.hw(aOf(i)))); const R = o.rim || c.M, r = (o.rimR ?? 0.95) * k;
   const rimS = (q) => R[clamp(step(lum(nq(q)), [-0.05, 0.3, 0.62, 0.86]) + 2, 0, R.length - 1)]; for (const L of [ring, lf, [ring[0], lf[lf.length - 1]]]) c.V.tube(L, L.map(() => r), rimS, c.G('shield'));
