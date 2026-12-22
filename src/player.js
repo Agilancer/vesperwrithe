@@ -13,7 +13,7 @@ import {fallenHand} from './foes/procession_sets.js';
 import { ART, draw, animAt, animLen, canvasOf, screen, need, atlasMeta } from './assets.js';
 import { EL_TOUCH } from './arms.js';
 import { lands, landing } from './landing.js';
-import { SCARF, TAIL_A, TAIL_B, SWING, kick, chain, settleScarf, scarfLookOf, drawTail, shedScarf } from './scarf.js';
+import { SCARF, TAIL_A, TAIL_B, SWING, kick, chain, airOf, turnTails, settleScarf, scarfLookOf, drawTail, shedScarf } from './scarf.js';
 import { dress } from './coat.js';
 import { shownId, coatShown, bootsShown, wearFx, drawAura, trailOf, quiet } from './coatfx.js';
 import { ITEM } from './gear.js';
@@ -92,8 +92,6 @@ const performing = (p) => p.performance && !p.atk && !p.over && !p.pose && !p.de
 const linked = (p) => p.atk && p.atk.link && animAt(ART.atlases.hero.anims[p.atk.name], p.atk.t)[0] === 0;   // on the first key of a chained blow
 export const shownName = (p) => (p.pose ? p.pose.anim : performing(p) ? p.performance[0] : p.over || (linked(p) ? p.atk.link : p.anim));
 export const shownT = (p) => (p.pose ? p.pose.t : performing(p) ? p.performance[1] : p.atk ? p.atk.t : p.over && p.over !== 'castRun' ? p.castAt : p.at);
-// he has turned round: the tails are not put behind him, they are thrown there (kick and SWING: src/scarf.js)
-const turnScarf = (p, lift = -0.3) => { p.swingT = SWING; kick(p, -p.face * 3.8, lift); };
 
 export function gainXp(n) {
   const s = G.save; s.xp += n;
@@ -221,7 +219,7 @@ export function updatePlayer() {
     if (p.atkBuf > 0 && p.atkSlot === 'weapon' && held.down && !p.onGround && s.abil.dive && !p.atk && p.state !== 'dive' && p.state !== 'grapple') { p.atkBuf = 0; p.state = 'dive'; p.vx = 0; setAnim(p, 'dive'); p.at = 0; sfx('swingHeavy'); kick(p, 0, -2.4); }
     // ---- the briar grapple: up in the air under a ring hauls him to it and flings him on
     if (pressed.up && !p.onGround && s.abil.grapple && p.state !== 'grapple' && !p.atk) { let g = null; for (const e of G.ents) if (e.type === 'ring' && Math.abs(e.x - p.x) < 120 && e.y < p.y - 30 && e.y > p.y - 190 && (!g || Math.hypot(e.x - p.x, e.y - p.y) < Math.hypot(g.x - p.x, g.y - p.y))) g = e;   // the nearest ring in reach
-      if (g) { p.gr = g; p.grT = 0; p.grAt = [p.x, p.y, 0]; p.state = 'grapple'; if (g.x !== p.x && Math.sign(g.x - p.x) !== p.face) { p.face = Math.sign(g.x - p.x); turnScarf(p); } setAnim(p, 'grapple'); p.at = 0; sfx('swing'); } }
+      if (g) { p.gr = g; p.grT = 0; p.grAt = [p.x, p.y, 0]; p.state = 'grapple'; if (g.x !== p.x && Math.sign(g.x - p.x) !== p.face) { p.face = Math.sign(g.x - p.x); turnTails(p); } setAnim(p, 'grapple'); p.at = 0; sfx('swing'); } }
     if (p.gr && p.state !== 'grapple') p.gr = null;   // a hurt or a landing ended the haul: the vine is let go
     if (p.state === 'grapple') { const g = p.gr, tx = g.x, ty = g.y + 60, dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy); mv = 0;
       // he lets go with jump, after a second, or when stone holds him short of the ring (no move for 4 ticks): never hung there for good
@@ -258,10 +256,10 @@ export function updatePlayer() {
     const steer = !(p.kickT > 0 || p.flingT > 0 || p.state === 'slide' || p.state === 'dive' || p.state === 'grapple');
     if (!p.atk && p.state !== 'dash' && steer) {
       if (p.onGround && mv === p.face && Math.abs(p.vx) > 1) p.runT = (p.runT || 0) + 1; else if (p.onGround || mv !== p.face) p.runT = 0;
-      if (p.onGround && held.down) { p.state = 'crouch'; p.vx = 0; p.skidT = 0; p.turnT = 0; if (mv && mv !== p.face) { p.face = mv; turnScarf(p, 0); } }
+      if (p.onGround && held.down) { p.state = 'crouch'; p.vx = 0; p.skidT = 0; p.turnT = 0; if (mv && mv !== p.face) { p.face = mv; turnTails(p, 0); } }
       else {
         const running = p.onGround && (p.anim === 'run' || p.anim === 'landRun'); if (!p.onGround) p.turnT = 0;
-        if (mv && mv !== p.face) { p.face = mv; turnScarf(p); if (running) { p.turnT = TURN; spawnFx('dust', p.x - mv * 8, p.y, { front: false }); } else if (p.onGround) p.pivot = true; }
+        if (mv && mv !== p.face) { p.face = mv; turnTails(p); if (running) { p.turnT = TURN; spawnFx('dust', p.x - mv * 8, p.y, { front: false }); } else if (p.onGround) p.pivot = true; }
         // a pivot at a run plants the boot for two ticks (never a step back the old way), is at half pace for three and away; from a stand he is at pace at once
         if (mv) { p.skidT = 0; p.vx = !p.onGround ? mv * RUN : p.turnT > 3 ? 0 : p.turnT > 0 ? mv * RUN * 0.5 : p.anim === 'idleTurn' ? mv * RUN * 0.75 : mv * RUN; }
         else if (p.onGround) { if (running && Math.abs(p.vx) > RUN * 0.9 && p.skidT <= 0) { p.skidT = SKID; spawnFx('dust', p.x + p.face * 10, p.y, { front: false }); } if (p.skidT > 0) { p.skidT--; p.vx *= 0.6; } else p.vx = 0; }
@@ -284,7 +282,7 @@ export function updatePlayer() {
     if (s.abil.kick && !p.onGround) { const w = wallAt(p.x + 3, p.y, HW, HT) ? 1 : wallAt(p.x - 3, p.y, HW, HT) ? -1 : 0; if (w) { p.wallDir = w; p.wallT = 7; } else if (p.wallT > 0) p.wallT--; } else p.wallT = 0;
     if (p.jumpBuf > 0 && !p.onGround && p.coyote <= 0 && s.abil.kick && p.dropT <= 0 && p.state !== 'grapple' && p.state !== 'dive') {
       const wd = p.wallT > 0 ? p.wallDir : 0;
-      if (wd) { p.wallT = 0; p.leapUp = false; p.flightMove = null; p.jumpBuf = 0; p.vy = -JUMP; p.vx = -wd * 3.2; p.kickT = 9; if (p.face === wd) { p.face = -wd; turnScarf(p); } sfx('jump'); spawnFx('dust', p.x + wd * 6, p.y - 24, { front: false }); kick(p, 0, 1.6); if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; } }
+      if (wd) { p.wallT = 0; p.leapUp = false; p.flightMove = null; p.jumpBuf = 0; p.vy = -JUMP; p.vx = -wd * 3.2; p.kickT = 9; if (p.face === wd) { p.face = -wd; turnTails(p); } sfx('jump'); spawnFx('dust', p.x + wd * 6, p.y - 24, { front: false }); kick(p, 0, 1.6); if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; } }
     }
     // the Bat Wing: once the Raven Step is spent, every jump is a wingbeat, and a held jump glides
     if (p.jumpBuf > 0 && !p.onGround && p.coyote <= 0 && s.abil.wing && (p.airJumps >= 1 || !s.abil.raven) && p.dropT <= 0 && p.state !== 'grapple' && p.state !== 'dive') {
@@ -418,7 +416,7 @@ export function updatePlayer() {
   p.kx = kt + p.kd;
   if (p.state === 'dash') { p.swingT = SWING; p.slackT = 26; } else if (p.slackT > 0) p.slackT--;   // going back, the tails are left in front of him: they may cross his shoulders for as long as he does, and are let fall behind again after
   const ax = p.x + p.kx, ay = p.y + sc[1];
-  const gust = 0.9 + 0.5 * Math.sin(G.tick * 0.013) + 0.3 * Math.sin(G.tick * 0.031 + 1), wind = [-p.face * gust - p.vx * 1.3, -p.vy * 0.5];
+  const wind = airOf(p);   // his own going through the air, and no other: indoors nothing blows
   if (p.fresh || Math.abs(p.scarf[1].x - ax) + Math.abs(p.scarf[1].y - ay) > 24) { p.kx = kt; p.kd = 0; settleScarf(p, p.x + kt, ay, sc[0]); p.fresh = false; }   // a new room, or he was put somewhere else
   chain(p.scarf, p, ax, ay, sc[0], wind, G.tick, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sc[0] - 1, wind, G.tick, 2.1);
 }
@@ -480,7 +478,7 @@ export function heroAs(ctx, name, x, y, flip, L, CL, BL, tick = G.tick) {
   }
   ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy);
 }
-const drawTails = (ctx, p, cx, cy) => { const L = scarfLook(); drawTail(ctx, p.scarf2, cx, cy, p.face, L, 1, G.tick); drawTail(ctx, p.scarf, cx, cy, p.face, L, 0, G.tick); };
+const drawTails = (ctx, p, cx, cy) => { const L = scarfLook(), still = p.onGround && Math.abs(p.vx) < 0.5; drawTail(ctx, p.scarf2, cx, cy, p.face, L, 1, G.tick, false, still); drawTail(ctx, p.scarf, cx, cy, p.face, L, 0, G.tick, false, still); };
 
 // afterimages: each is a snapshot of the figure and his weapon (not the scarf: its purple must stay his alone) flattened to
 // a two-tone silhouette: an indigo body inside one hard cyan contour, whole for the first third of its life, so the shape

@@ -167,7 +167,7 @@ export function bakeKind() {
       back: clip(K, 'back', 8, 5, key, { loop: true }),
       jump: clip(K, 'jump', 3, 4, key),
       land: clip(K, 'land', 2, [4, 5], key),
-      attack: clip(K, 'attack', 8, [3, 4, 7, 7, 3, 4, 6, 5], key, { live: [4, 5] }),
+      attack: clip(K, 'attack', 8, [3, 4, 8, 13, 3, 4, 6, 5], key, { live: [4, 5] }),
       curse: clip(K, 'curse', 12, [3, 3, 4, 9, 9, 3, 4, 4, 4, 4, 4, 4], key, { ev: { 6: 'skull' } }),
       jaw: clip(K, 'jaw', 12, [3, 3, 4, 9, 9, 3, 4, 5, 5, 4, 4, 4], key, { ev: { 6: 'bones' } }),
       cage: clip(K, 'cage', 8, [3, 3, 5, 6, 6, 5, 4, 4], key, { ev: { 2: 'up' } }),

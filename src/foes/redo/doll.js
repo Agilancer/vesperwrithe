@@ -49,11 +49,11 @@ export default {
       if (e.cd <= 0 && adx < 110 && e.cd2 <= 0) { F.face(e); go(e, F, 'turn'); e.cd2 = 200; return; }
       if (close(e, F, REACH - 4)) return; F.face(e);
       if (e.cd <= 0 && level(e, F, 40) && F.engage(e, 'lunge')) { go(e, F, 'lunge'); e.cd = F.irnd(50, 80); }
-      else if (e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8);
+      else if (e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 8, e.want + 8);
     } else if (s === 'turn') {
       if (k === 3) { const p = an.pt && an.pt[3]; F.shoot(e, { x: p ? e.x + e.face * p[0] : e.x, y: p ? e.y + p[1] : e.y - 30, r: -999, ghost: true, frames: RING, dur: 5, life: 30, dmg: dmgOf(e, F, 0.7), think: ringRun }); F.sfx('groan'); }
       if (F.done(e)) rest(e, F, 10);
-    } else if (s === 'lunge') { if (k === 2) F.telegraph(e, 'glint', 9, { hold: false }); if (F.done(e)) rest(e, F); }
+    } else if (s === 'lunge') { if (k === 2) F.telegraph(e, 'glint', 15, { hold: false, tip: [-8, -37, 0, 0], socket: true }); if (F.done(e)) rest(e, F); }
     else if (s === 'flop') { if (k === 2) F.sfx('thud'); if (k === 3) F.telegraph(e, 'glint', 19, { hold: false }); if (k === 5) F.face(e); if (F.done(e)) rest(e, F, 30); }
     else if (F.done(e)) rest(e, F);
   },

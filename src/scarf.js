@@ -14,30 +14,38 @@ export const kick = (p, vx, vy) => { for (const tail of [p.scarf, p.scarf2]) for
 // shoulders (chain() lets them through while swingT runs), and an impulse that grows towards the tips whips them over.
 export const SWING = 18;
 
-// one scarf tail: verlet nodes on a fixed-length chain, blown by the wind, kept behind the line of the spine and below the bun
+// The air that goes past him. There is no wind in a castle: it is only ever his own going through it, and at less than a walk
+// there is none at all, so his tails hang plumb down his back whenever he is still (and nothing turns about when he does).
+export const airOf = (p) => { const v = Math.abs(p.vx || 0), k = Math.min(1, Math.max(0, (v - 0.5) / 1.1)); return [-(p.vx || 0) * 1.5 * k, -(p.vy || 0) * 0.5]; };
+// he has turned round: the tails are carried behind him by the knot and swing down there. Only at a run are they thrown.
+export const turnTails = (p, lift = -0.3) => { const v = Math.min(1, Math.abs(p.vx || 0) / 2); p.swingT = SWING; kick(p, -p.face * (0.8 + 2.6 * v), lift * v); };
+
+// one scarf tail: verlet nodes on a fixed-length chain, trailed through the air he moves through, kept behind the line of the spine and below the bun
 // (no node outruns 4 px a tick: it is cloth, not a lash)
 // `run`: how fast the air goes past him; a wave runs down the tail with it, so at speed it snakes and is never a plank.
 // It hangs by its own weight: the moment he stops the tails come down, in about ten ticks. (`slackT`: a backdash is over, and
 // what is left of its throw goes out of them at once, so they fall down his back and never bunch and spring out again.)
+const DRAPE = 0.2;               // at rest the tails lie in one soft fold down his back (each its own: `phase`), never ruled straight; it does not move
 const BENDY = 0.4, FOLD = 1.3;   // the most one link may turn from the last (radians): a curve, never a kink; and while it is thrown over his shoulder, when it may fold
 export function chain(nodes, p, ax, ay, sx, wind, t, phase) {
-  const n = nodes.length, sw = p.swingT > 0 ? 40 * (p.swingT / SWING) : 0, slack = p.slackT > 0 && p.state !== 'dash' ? 1 : 0, dmp = slack ? 0.55 : p.swingT > 0 ? 0.8 : 0.85, air = slack ? 0.25 : 1, bend = BENDY + (FOLD - BENDY) * Math.min(1, (p.swingT || 0) / 9), BEND = Math.cos(bend), BENDS = Math.sin(bend), run = Math.min(8, Math.hypot(p.vx || 0, (p.vy || 0) * 0.6)); nodes[0].x = ax; nodes[0].y = ay;   // (thrown over on a turn it is heavier in the air, so it lands and stays)
-  nodes.ph = (nodes.ph ?? t * 0.07) + 0.07 + run * 0.045; const amp = 0.045 + run * 0.034, along = Math.abs(p.vy || 0) > Math.abs(p.vx || 0) * 1.4;
-  for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n, wv = nodes.ph - i * 0.42 + phase; let vx = (q.x - q.px) * dmp, vy = (q.y - q.py) * dmp; const sp = Math.hypot(vx, vy); if (sp > 4) { vx *= 4 / sp; vy *= 4 / sp; } q.px = q.x; q.py = q.y; q.x += vx + wind[0] * air * (0.09 + 0.05 * k) + Math.sin(wv) * (along ? amp : 0.045) * (0.4 + k); q.y += vy + 0.32 + slack * 0.7 + wind[1] * 0.13 + Math.cos(wv) * (along ? 0.03 : amp) * (0.4 + k); }
+  const run = Math.min(8, Math.hypot(p.vx || 0, (p.vy || 0) * 0.6)), still = p.onGround ? 1 - Math.min(1, Math.max(0, run - 0.5)) : 0;   // (still: he stands, and the cloth is heavy and dead: it swings once and hangs)
+  const n = nodes.length, sw = p.swingT > 0 ? 40 * (p.swingT / SWING) : 0, slack = p.slackT > 0 && p.state !== 'dash' ? 1 : 0, dmp = slack ? 0.55 : (p.swingT > 0 ? 0.8 : 0.85) - still * 0.2, air = slack ? 0.25 : 1, bend = BENDY + (FOLD - BENDY) * Math.min(1, (p.swingT || 0) / 9), BEND = Math.cos(bend), BENDS = Math.sin(bend); nodes[0].x = ax; nodes[0].y = ay;   // (thrown over on a turn it is heavier in the air, so it lands and stays)
+  nodes.ph = (nodes.ph ?? t * 0.07) + 0.07 + run * 0.045; const stir = 0.045 * Math.min(1, Math.max(0, run - 0.5)), amp = stir + run * 0.034, along = Math.abs(p.vy || 0) > Math.abs(p.vx || 0) * 1.4;
+  for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n, wv = nodes.ph - i * 0.42 + phase; let vx = (q.x - q.px) * dmp, vy = (q.y - q.py) * dmp; const sp = Math.hypot(vx, vy); if (sp > 4) { vx *= 4 / sp; vy *= 4 / sp; } q.px = q.x; q.py = q.y; q.x += vx + wind[0] * air * (0.09 + 0.05 * k) + Math.sin(wv) * (along ? amp : stir) * (0.4 + k) - still * p.face * DRAPE * Math.sin(i * 0.62 + phase); q.y += vy + 0.32 + still * 0.3 + slack * 0.7 + wind[1] * 0.13 + Math.cos(wv) * (along ? stir : amp) * (0.4 + k); }
   for (let it = 0; it < 4; it++) for (let i = 1; i < n; i++) {
     const a = nodes[i - 1], b = nodes[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001, f = (d - SEG) / d; b.x -= dx * f; b.y -= dy * f;
     if (i > 1) { const z = nodes[i - 2], ux = a.x - z.x, uy = a.y - z.y, l = Math.hypot(ux, uy) || 0.001, wx = b.x - a.x, wy = b.y - a.y, c = (ux * wx + uy * wy) / (l * SEG); if (c < BEND) { const g = Math.sign(ux * wy - uy * wx) || 1, mx = (a.x + ((ux * BEND - uy * BENDS * g) / l) * SEG - b.x) * 0.6, my = (a.y + ((uy * BEND + ux * BENDS * g) / l) * SEG - b.y) * 0.6; b.x += mx; b.y += my; b.px += mx * 0.8; b.py += my * 0.8; } }   // (eased, and it throws nothing: a cloth has no spring in it)
     const lx = (b.x - p.x) * p.face, lim = sx - Math.min(i, 3) * 0.7 + sw; if (lx > lim) { b.x = p.x + lim * p.face; b.px = b.x; }   // never across the face or chest (but over the shoulder as he turns)
     if (b.y < ay - 1 && (b.x - p.x) * p.face > sx - 11) b.y = ay - 1;                                                // never up over the bun
     if (p.swingT > 0 && b.y < ay - 5) b.y = ay - 5;                                                                  // and as it goes over on a turn, never higher than his ear: it crosses his shoulders, it does not stand up
-    const fl = p.onGround ? p.y - 1 : p.y + 14; if (b.y > fl) b.y = fl;
+    const fl = p.onGround ? p.y - 1 : p.y + 14; if (b.y > fl) { b.y = fl; b.px += (b.x - b.px) * 0.5; }   // (cloth on the stone lies where it fell)
   }
 }
 
 // hang both tails from the knot behind him and let them come to rest, so a room never opens on a tangle
 export function settleScarf(p, ax, ay, sx) {
   for (const [tail, o] of [[p.scarf, 0], [p.scarf2, 1]]) tail.forEach((n, i) => { n.x = n.px = ax - p.face * (o + i * 1.2); n.y = n.py = ay + o * 2 + i * 2.7; });
-  for (let k = 0; k < 70; k++) { chain(p.scarf, p, ax, ay, sx, [-p.face * 0.9, 0], k, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sx - 1, [-p.face * 0.9, 0], k, 2.1); }
+  for (let k = 0; k < 70; k++) { chain(p.scarf, p, ax, ay, sx, [0, 0], k, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sx - 1, [0, 0], k, 2.1); }
 }
 
 // ---------------------------------------------------------------- his own
@@ -307,11 +315,11 @@ const MARKS = {
 //         cloth, mote: [shape, ramp ('x' the effect's, 's' the dye's, 'a' the second colour's, or a master ramp), step lo, hi,
 //         how it flies], every: [ticks between motes when it is the whole show, when it is a touch of it], full / shed: what
 //         the Outfit page says of it }
-const FLY = {   // (face) -> [vx, vy, life lo, life hi, weight, dies on the floor]
+const FLY = {   // (the way he goes, 0 when he stands: nothing blows a mote but his own going) -> [vx, vy, life lo, life hi, weight, dies on the floor]
   rise: (f) => [-f * (Math.random() * 0.4), -0.4 - Math.random() * 0.5, 18, 32, -0.014, true], fall: () => [Math.random() * 0.3 - 0.15, Math.random() * 0.3, 24, 40, 0.03, true],
   drop: () => [Math.random() * 0.2 - 0.1, 0.2 + Math.random() * 0.4, 14, 24, 0.1, true], hang: () => [Math.random() * 0.16 - 0.08, Math.random() * 0.17 - 0.12, 26, 44, 0, true],
   drift: (f) => [Math.random() * 0.24 - 0.12 - f * 0.08, -0.2 - Math.random() * 0.25, 26, 44, -0.005, true], glint: () => [0, -0.1, 7, 11, 0, true],
-  blow: (f) => [-f * (0.1 + Math.random() * 0.4), Math.random() * 0.4 - 0.2, 34, 56, 0.012, true], snap: () => [Math.random() * 2.4 - 1.2, Math.random() * 1.8 - 1.2, 5, 9, 0, true],
+  blow: (f) => [Math.random() * 0.12 - 0.06 - f * (0.1 + Math.random() * 0.4), Math.random() * 0.4 - 0.2, 34, 56, 0.012, true], snap: () => [Math.random() * 2.4 - 1.2, Math.random() * 1.8 - 1.2, 5, 9, 0, true],
 };
 const LICK = [5, 9, 6, 11, 5, 8];
 // an end that burns: the cloth chars a row above the fire, the fire's edge licks up the tail and along it by the phase, a point stands off the tip
@@ -341,8 +349,9 @@ function shedEnd(t, ph, ramp = RX) { const r0 = Math.min(t.last(), t.rows - 7), 
   for (const r of [r0 - 1, r0]) for (let j = 0; j < w; j++) if (t.has(r, j)) t.put(r, j, tex(ramp, r === r0 ? 3 : 2));
   if (g) { t.cut(r0, c); if (w > 2) t.cut(r0, c + 1); }
   const at = [1, 2, 4][g]; if (at === undefined) return; t.put(r0 + at, c, tex(ramp, 4)); t.put(r0 + at, c + 1, tex(ramp, 3)); t.put(r0 + at + 1, c + (g === 2 ? 1 : 0), tex(ramp, 3)); if (g < 2) t.put(r0 + at + 1, c + 1, tex(ramp, 2)); }
-// the last rows carried aside and back, as a feather's end or a ribbon's does in a draught
-function flutterEnd(t, ph) { const d = [0, 1, 0, -1][ph & 3], E = t.last(); for (let e = 0; e < 7; e++) t.shift(E - e, e < 4 ? d : 0); if (ph & 1) for (let e = 0; e < 2; e++) t.shift(E - e, d); }
+// the last rows carried aside and back, as a feather's end or a ribbon's does as he goes (at rest it hangs: `hush`, L.rest)
+let hush = false;
+function flutterEnd(t, ph) { if (hush) return; const d = [0, 1, 0, -1][ph & 3], E = t.last(); for (let e = 0; e < 7; e++) t.shift(E - e, e < 4 ? d : 0); if (ph & 1) for (let e = 0; e < 2; e++) t.shift(E - e, d); }
 const FXS = {
   burn: { n: 4, rate: 5, x: ['ENV.flame', [0, 1, 2, 3, 4]], cloth: burnEnd, lite: 'flame', mote: ['diamond', 'x', 2, 3, 'rise'], every: [7, 22], full: 'ITS ENDS BURN', shed: 'ITS TIPS SMOULDER' },
   grave: { n: 4, rate: 6, x: ['GARRISON.hex', [1, 2, 3, 4, 5]], cloth: burnEnd, lite: 'flame', mote: ['wisp', 'x', 2, 3, 'drift'], every: [8, 22], full: 'GRAVE-FIRE EATS ITS ENDS', shed: 'GRAVE-LIGHT AT ITS TIPS' },
@@ -502,6 +511,7 @@ export function scarfLookOf(id, it, PAL, icon = false) {
   const ramps = [S, A, M, X, X, [INK, INK, INK, INK, INK]], n = L.runic ? glyphsOf(CUTS[L.cut].a) + 2 : F ? (full ? F.n : 4) : 1;
   L.pal = [ramps.flat(), ramps.map((R, i) => (i === 5 ? R : darker(R))).flat()]; L.rate = L.runic ? (full ? 7 : f ? 10 : 16) : F ? (full ? F.rate : 9) : 60;
   L.tabs = icon ? [Array.from({ length: n }, (_, ph) => weave(L, 2, ph))] : [0, 1].map((far) => Array.from({ length: n }, (_, ph) => weave(L, far, ph)));
+  if (F && !icon && f.kind === 'feather') { hush = true; L.rest = [0, 1].map((far) => Array.from({ length: n }, (_, ph) => weave(L, far, ph))); hush = false; }   // its end hangs still while he stands
   L.wrap = wrapOf(L); L.S2 = darker(S);
   return L;
 }
@@ -510,10 +520,10 @@ export function scarfLookOf(id, it, PAL, icon = false) {
 // One tail of the scarf worn (L from scarfLookOf; far: the shorter, darker tail behind) along its chain of nodes: an ink
 // edge under everything (bare: none, for a picture that is outlined afterwards), then the cloth, row by row from the
 // look's own table. A row past the last node hangs on from it the way the last link points. `tick` picks a living
-// look's phase and where a sheen has slid to.
-export function drawTail(ctx, nodes, cx, cy, face, L, far, tick, bare = false) {
+// look's phase and where a sheen has slid to. `still`: he stands, and an end that stirs as he goes hangs.
+export function drawTail(ctx, nodes, cx, cy, face, L, far, tick, bare = false, still = false) {
   if (L.own) { drawOwn(ctx, nodes, far ? TAIL_B : TAIL_A, cx, cy, face, far ? L.S2 : L.S); return; }
-  const tabs = L.tabs[far ? 1 : 0], T = tabs[tabs.length > 1 ? Math.floor(tick / L.rate) % tabs.length : 0], P = L.pal[far ? 1 : 0], n = nodes.length, R = T.rows, base = (n - 1) * 3, mir = face > 0;
+  const tabs = ((still && L.rest) || L.tabs)[far ? 1 : 0], T = tabs[tabs.length > 1 ? Math.floor(tick / L.rate) % tabs.length : 0], P = L.pal[far ? 1 : 0], n = nodes.length, R = T.rows, base = (n - 1) * 3, mir = face > 0;
   const sh = L.sheen ? (Math.floor(tick / L.sheen[0]) % L.sheen[1]) - 3 : -99;
   for (let pass = bare ? 1 : 0; pass < 2; pass++) for (let i = 0; i < n && i * 3 < R; i++) {
     const ext = i === n - 1, q = ext ? i - 1 : i, a = nodes[q], b = nodes[q + 1], dx = b.x - a.x, dy = b.y - a.y, len0 = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)))), steep = Math.abs(dy) > Math.abs(dx);
@@ -541,6 +551,6 @@ export function shedScarf(parts, L, near, far, face, tick, moving) {
   const F = L.fx; if (!F || !F.shape || parts.length >= 480) return;
   if (F.drips) { if (tick % L.rate || Math.floor(tick / L.rate) % L.tabs[0].length !== F.drips) return; }   // a drop falls as the one gathered at the tip lets go
   else if (!F.every || tick % (F.every * (moving ? 1 : 2))) return;
-  const tail = F.drips || Math.floor(tick / F.every) & 1 ? near : far, T = L.tabs[tail === near ? 0 : 1][0], q = tail[Math.min(tail.length - 1, Math.ceil(T.rows / 3))], f = F.fly(face);
+  const tail = F.drips || Math.floor(tick / F.every) & 1 ? near : far, T = L.tabs[tail === near ? 0 : 1][0], q = tail[Math.min(tail.length - 1, Math.ceil(T.rows / 3))], f = F.fly(moving ? face : 0);
   parts.push({ x: q.x - 1, y: q.y - 1, vx: f[0], vy: f[1], c: F.cols[Math.random() < 0.5 ? 0 : 1], s: 2, sh: F.shape, life: f[2] + Math.floor(Math.random() * (f[3] - f[2] + 1)), g: f[4], soft: f[5] });
 }

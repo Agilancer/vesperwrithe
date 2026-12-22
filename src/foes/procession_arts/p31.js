@@ -79,7 +79,7 @@ export default {
       return false;
     }
     // he is swung at from close, in front: the hand goes up
-    if (free(e) && e.t >= (e.guardAt || 0) && p.atk && !p.dead && Math.abs(p.x - e.x) < 74 && Math.abs(p.y - e.y) < 46 && before(e, p)) {
+    if (free(e) && e.t >= (e.guardAt || 0) && p.atk && !p.dead && Math.abs(p.x - e.x) < 86 && Math.abs(p.y - e.y) < 46 && before(e, p)) {
       e.guardAt = e.t + 260; e.guardHp = e.hp; e.spat = e.supped = false; e.evade = Math.max(e.evade || 0, 90); X.act(e, F, 'swallow'); F.sfx('glint'); return true;
     }
     return false;

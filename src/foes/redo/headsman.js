@@ -28,7 +28,7 @@ export default {
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       F.face(e); const adx = Math.abs(F.dx(e)), dy = F.dy(e), level = Math.abs(dy) < 50;
-      if (!e.gCd && p.atk && adx < 66 && level && (p.x - e.x) * e.face > 0) { F.releaseToken(e); go(e, F, 'guard'); e.gCd = 260; return; }   // his blade is coming: the flat of the axe
+      if (!e.gCd && p.atk && adx < 78 && level && (p.x - e.x) * e.face > 0) { F.releaseToken(e); go(e, F, 'guard'); e.gCd = 260; return; }   // his blade is coming: the flat of the axe
       if (e.cd <= 0 && adx < 58 && level) { const drag = e.turn % 3 === 2, m = drag ? 'drag' : 'chop'; if (F.engage(e, 'chop')) { go(e, F, m); e.turn++; e.cd = F.irnd(60, 100) + 40; F.sfx('groan'); } return; }
       if (adx > 38) { if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.43)) rest(e, F); } else if (s !== 'idle') go(e, F, 'idle');
     } else if (s === 'chop') {

@@ -76,7 +76,7 @@ function free(e, F) {
   const p = F.p;
   if (!F.aware(e) || p.dead) { if (e.state !== 'idle') rest(e, F); return; }
   const dx = F.dx(e), adx = Math.abs(dx);
-  const swung = p.atk && adx < 72 && Math.abs(F.dy(e)) < 44;
+  const swung = p.atk && adx < 84 && Math.abs(F.dy(e)) < 44;
   if (!e.scd && (swung || adx < NEAR - 14) && Math.abs(F.dy(e)) < 44) { F.face(e); if (screen(e, F)) return; }
   if (e.state === 'flee' || e.state === 'drift') {
     if (--e.drT <= 0 || !F.walk(e, SPEED)) { F.face(e); rest(e, F); e.drCd = F.irnd(16, 36); }

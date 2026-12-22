@@ -94,11 +94,12 @@ function poseOf(f) {
     else if (j === 3) { p = { ...slap, f: [[17, -7, -5], [9, -6, -4], [0, -4, -3], [-11, -1, 5]], bow: [-7, 4], cross: [0, -70], ca: 5 }; p.dust = 1; } else if (j === 4) p = { ...slap, bow: [-3, 2], cross: [0, -74] };
     else { p = mixP(FLATDOWN, base(), 0.5); p.C = [-6, -30]; p.f = [[10, -12, -12], [0, -10, -10], [-11, -8, -8], [-24, -4, -4]]; p.ca = -5; }
   } else if (name === 'flick') {   // a fist, drawn in, the forefinger cocked behind the thumb (held); let go
+    const n = j > 2 ? j - 1 : j;   // (keys 2 and 3 are the one held fist, squeezed tighter)
     const cock = { C: [-19, -27], A: 78, e: 1, f: [[-52, -86, -70], [-48, -86, -70], [-44, -84, -68], [8, -92, -78]], th: [-34, 22], cross: [-6, -78], ca: -8, bow: [0, 0] };
     const out = { C: [-4, -27], A: 84, e: 1, f: [[-46, -80, -70], [-42, -80, -70], [-36, -80, -68], [2, 0, 0]], th: [-52, 16], cross: [4, -78], ca: 8, bow: [2, 0] };
     const loose = [[0, -24, -20], [-7, -26, -20], [-14, -28, -20], [-20, -26, -18]];
-    if (j === 0) p = { ...mixP(base(), cock, 0.45), f: loose }; else if (j === 1) p = { ...mixP(base(), cock, 0.85), A: 72, e: 1 }; else if (j === 2) p = cock; else if (j === 3) { p = out; p.swing = 1; }
-    else if (j === 4) p = { ...out, C: [-7, -28], A: 90, f: [[-40, -76, -66], [-34, -76, -66], [-28, -76, -64], [10, 3, 2]] }; else if (j === 5) p = { ...mixP(out, base(), 0.3), e: 1 }; else p = { ...mixP(out, base(), j === 6 ? 0.6 : 0.88), f: j === 6 ? loose : base().f.map(([a, c, d]) => [a, c - 5, d - 5]) };
+    if (n === 0) p = { ...mixP(base(), cock, 0.45), f: loose }; else if (n === 1) p = { ...mixP(base(), cock, 0.85), A: 72, e: 1 }; else if (n === 2) p = j === 3 ? { ...cock, C: [-20, -26], f: [...cock.f.slice(0, 3), [14, -100, -88]], th: [-31, 25], ca: -10 } : cock; else if (n === 3) { p = out; p.swing = 1; }
+    else if (n === 4) p = { ...out, C: [-7, -28], A: 90, f: [[-40, -76, -66], [-34, -76, -66], [-28, -76, -64], [10, 3, 2]] }; else if (n === 5) p = { ...mixP(out, base(), 0.3), e: 1 }; else p = { ...mixP(out, base(), n === 6 ? 0.6 : 0.88), f: n === 6 ? loose : base().f.map(([a, c, d]) => [a, c - 5, d - 5]) };
   } else if (name === 'sweep') {
     const stand = (dx, dy, A, ps, tips, th) => ({ ...p, C: [dx, dy], A, ps, tips, th });   // up on its fingertips like a spider, the palm tipped away from us
     if (j === 0) p.f = [[24, -10, -10], [9, -6, -8], [-8, 0, -4], [-22, 8, 4]]; else if (j === 1) p = stand(2, -33, -6, 0.8, FAN, [-64, 40]);
@@ -129,7 +130,7 @@ export function bakeKind() {
       idle: clip(K, 'idle', 6, 6, key, { loop: true }),
       walk: clip(K, 'walk', 6, 5, key, { loop: true }),
       slam: clip(K, 'slam', 6, [8, 16, 3, 4, 16, 8], key, { ev: { 3: 'slap' } }),
-      flick: clip(K, 'flick', 8, [4, 5, 9, 3, 4, 5, 4, 4], key, { live: [3, 4] }),
+      flick: clip(K, 'flick', 9, [4, 6, 10, 10, 3, 4, 5, 4, 4], key, { live: [4, 5] }),
       sweep: clip(K, 'sweep', 10, [4, 4, 9, 9, 3, 3, 3, 3, 6, 6], key, { live: [4, 5, 6, 7] }),
       hurt: clip(K, 'hurt', 3, [3, 5, 5], key),
       death: clip(K, 'death', 8, [4, 5, 5, 6, 6, 7, 8, 17], key, { ev: { 3: 'thump' } }),

@@ -155,7 +155,7 @@ export default {
       return true;
     }
     e.lookT = 0;
-    if (p.atk && adx < 74 && Math.abs(F.dy(e)) < 48 && Math.sign(dx) === e.face && e.t >= (e.wardAt || 0) && F.seen(e)) {
+    if (p.atk && adx < 86 && Math.abs(F.dy(e)) < 48 && Math.sign(dx) === e.face && e.t >= (e.wardAt || 0) && F.seen(e)) {
       e.wardAt = e.t + 290; e.turns = 0; e.evade = Math.max(e.evade || 0, 80); X.act(e, F, 'ward'); F.sfx('creak'); return true;
     }
   },

@@ -75,7 +75,7 @@ export default {
     if (e.action === 'plummet' && j === 3 && e.marked !== e.turn) { e.marked = e.turn; F.rune(e.x + e.face * 58, e.y, 26, { w: 26 }); }
     // the guard: struck at from close by, it turns to stone (then it must wait before it can again)
     if (e.stoneCd > 0) e.stoneCd--;
-    if (free(e) && !e.stoneCd && p.atk && !p.dead && Math.abs(p.x - e.x) < k.w + 50 && Math.abs(p.y - e.y) < 60) {
+    if (free(e) && !e.stoneCd && p.atk && !p.dead && Math.abs(p.x - e.x) < k.w + 62 && Math.abs(p.y - e.y) < 60) {
       F.face(e); X.act(e, F, 'petrify'); e.stoneCd = 320; e.evade = Math.max(e.evade || 0, 90); F.sfx('grind'); return true;
     }
   },

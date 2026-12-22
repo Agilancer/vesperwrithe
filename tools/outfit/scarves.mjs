@@ -16,7 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { load, put, backdrop, num, save, Img, C, HERE } from './_lib.mjs';
 
 const NEW = await import(pathToFileURL(path.join(HERE, 'src/scarf.js')).href);
-const { chain, settleScarf, kick, SWING, TAIL_A, TAIL_B } = NEW;
+const { chain, settleScarf, airOf, turnTails, TAIL_A, TAIL_B } = NEW;
 const isOld = (R) => !fs.existsSync(path.join(R.root, 'src/scarf.js'));
 
 // ---------------------------------------------------------------- a target the painters can draw on
@@ -26,18 +26,17 @@ export const target = (img) => ({ fillStyle: '#000000', fillRect(x, y, w, h) { i
 // ---------------------------------------------------------------- the tails, hung by the game's chain in a pose
 // -> { a, b (the near and far tails' nodes about his feet at 0, 0), face }
 const frameAt = (an, t) => { const n = an.frames.length, d = (i) => (Array.isArray(an.dur) ? an.dur[i] : an.dur); let total = 0; for (let i = 0; i < n; i++) total += d(i); let u = an.loop === false ? Math.min(t, total - 1) : t % total; for (let i = 0; i < n; i++) { if (u < d(i)) return i; u -= d(i); } return n - 1; };
-const gust = (t) => 0.9 + 0.5 * Math.sin(t * 0.013) + 0.3 * Math.sin(t * 0.031 + 1);
 const SIMS = new Map();
 export function tails(R, pose, flip = false, tick = 40) {
   const key = R.root + '|' + pose + '|' + flip + '|' + tick; let s = SIMS.get(key); if (s) return s;
   const face = flip ? -1 : 1, A = R.anims, p = { x: 0, y: 0, vx: 0, vy: 0, face, swingT: 0, onGround: true, scarf: TAIL_A.map(() => ({ x: 0, y: 0, px: 0, py: 0 })), scarf2: TAIL_B.map(() => ({ x: 0, y: 0, px: 0, py: 0 })) };
-  const step = (sc, t) => { const ax = p.x + p.kx, ay = p.y + sc[1], wind = [-p.face * gust(t) - p.vx * 1.3, -p.vy * 0.5]; chain(p.scarf, p, ax, ay, sc[0], wind, t, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sc[0] - 1, wind, t, 2.1); if (p.swingT > 0) p.swingT--; };
+  const step = (sc, t) => { const ax = p.x + p.kx, ay = p.y + sc[1], wind = airOf(p); chain(p.scarf, p, ax, ay, sc[0], wind, t, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sc[0] - 1, wind, t, 2.1); if (p.swingT > 0) p.swingT--; };
   const hang = (sc) => { p.kx = sc[0] * p.face; settleScarf(p, p.x + p.kx, p.y + sc[1], sc[0]); };
   let turned = null;
   if (pose === 'idle' || pose.startsWith('turn')) {
     const sc = A.idle.sc[0]; hang(sc); const n = 150 + (tick % 90); for (let t = 0; t < n; t++) step(sc, t);
-    if (pose.startsWith('turn')) {   // he turns round: the tails are thrown over (src/player.js turnScarf), the knot carried behind his neck
-      const k = +pose.slice(4) || 6; p.face = -face; p.swingT = SWING; kick(p, -p.face * 3.8, -0.3);
+    if (pose.startsWith('turn')) {   // he turns round: the tails are carried over with the knot (turnTails), itself carried behind his neck
+      const k = +pose.slice(4) || 6; p.face = -face; turnTails(p);
       for (let t = 0; t < k; t++) { const kt = sc[0] * p.face; p.kx = Math.abs(kt - p.kx) <= 3 ? kt : p.kx + Math.max(-2.5, Math.min(2.5, kt - p.kx)); step(sc, n + t); }
       turned = p.face;
     }
@@ -120,7 +119,7 @@ export function wrapOf(R, id) { if (isOld(R)) { const L = oldLook(R, id); return
 export function drawTails(img, R, id, pose, x, y, flip = false, tick = 40) {
   const s = tails(R, pose, flip, tick), ctx = target(img);
   if (isOld(R)) { const L = oldLook(R, id); oldDrawScarf(ctx, s.b, TAIL_B, -x, -y, s.face, L.S2, L.A2, L, tick); oldDrawScarf(ctx, s.a, TAIL_A, -x, -y, s.face, L.S, L.A, L, tick); return; }
-  const L = lookOf(R, id); NEW.drawTail(ctx, s.b, -x, -y, s.face, L, 1, tick); NEW.drawTail(ctx, s.a, -x, -y, s.face, L, 0, tick);
+  const L = lookOf(R, id); const still = pose !== 'run' && pose !== 'fall'; NEW.drawTail(ctx, s.b, -x, -y, s.face, L, 1, tick, false, still); NEW.drawTail(ctx, s.a, -x, -y, s.face, L, 0, tick, false, still);
 }
 // him in a pose wearing scarf `id` (and, for the ensembles, a coat and boots look): tails first, the figure over them
 export function wear(img, R, id, pose, x, y, { flip = false, tick = 40, CL = null, BL = null } = {}) {
