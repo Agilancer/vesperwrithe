@@ -48,6 +48,7 @@ export const RINGS = {
 // Spells: the thirty of them live in spells.js (data) and spellfx.js (how they look and act); re-exported here so
 // every table of things he can own is still reached through this file.
 import { SPELLS } from './spells.js';
+import { CHARTS } from './charts.js';
 export { SPELLS };
 
 // Familiars. kind: strike (flies at his shoulder and dives on them), shoot (hovers and looses bolts),
@@ -103,9 +104,10 @@ export const SLOTS = [
   { id: 'fam', name: 'FAMILIAR', from: FAMILIARS, own: 'fams' },
 ];
 const TABLES = [WEAPONS, HELMS, ALL_ARMOUR, SCARVES, ALL_BOOTS, ALL_RINGS, AMULETS, SPELLS, FAMILIARS];
-export const ITEM = (id) => { for (const t of TABLES) if (t[id]) return t[id]; return null; };
-export const kindOf = (id) => (WEAPONS[id] ? 'weapon' : HELMS[id] ? 'helm' : ALL_ARMOUR[id] ? 'armour' : SCARVES[id] ? 'scarf' : ALL_BOOTS[id] ? 'boots' : ALL_RINGS[id] ? 'ring' : AMULETS[id] ? 'amulet' : SPELLS[id] ? 'spell' : FAMILIARS[id] ? 'fam' : null);
-export const ownList = (id) => (WEAPONS[id] ? 'weapons' : SPELLS[id] ? 'spells' : FAMILIARS[id] ? 'fams' : 'items');
+// (the surveyor's charts, src/charts.js, are things he can own but no table of the harness: no chest, drop or count knows them)
+export const ITEM = (id) => { for (const t of TABLES) if (t[id]) return t[id]; return CHARTS[id] || null; };
+export const kindOf = (id) => (WEAPONS[id] ? 'weapon' : HELMS[id] ? 'helm' : ALL_ARMOUR[id] ? 'armour' : SCARVES[id] ? 'scarf' : ALL_BOOTS[id] ? 'boots' : ALL_RINGS[id] ? 'ring' : AMULETS[id] ? 'amulet' : SPELLS[id] ? 'spell' : FAMILIARS[id] ? 'fam' : CHARTS[id] ? 'chart' : null);
+export const ownList = (id) => (WEAPONS[id] ? 'weapons' : SPELLS[id] ? 'spells' : FAMILIARS[id] ? 'fams' : CHARTS[id] ? 'charts' : 'items');
 export const ALL_IDS = TABLES.flatMap((t) => Object.keys(t));
 const SLOT_KIND = { helm: 'helm', armour: 'armour', scarf: 'scarf', boots: 'boots', ring1: 'ring', ring2: 'ring', amulet: 'amulet', spell: 'spell', fam: 'fam', items: null, spells: 'spell', fams: 'fam' };
 gearRules((id, where) => { const k = kindOf(id); if (!k || k === 'weapon') return false; return where === 'items' ? ['helm', 'armour', 'scarf', 'boots', 'ring', 'amulet'].includes(k) : SLOT_KIND[where] === k; });

@@ -28,6 +28,10 @@ const SFX = {
   tick: () => tone('square', 880, 0, 0.03, 0.08), glint: () => { tone('triangle', 2350, 2100, 0.07, 0.05); tone('sine', 3520, 3300, 0.05, 0.025, { at: 0.02 }); },
   tell: () => { tone('sine', 82, 74, 0.5, 0.32); tone('triangle', 164, 148, 0.4, 0.09); noise(0.18, 0.12, 260, 90, 1, 'lowpass'); }, ok: () => { tone('square', 660, 0, 0.05, 0.1); tone('square', 990, 0, 0.08, 0.1, { at: 0.05 }); }, deny: () => tone('square', 140, 100, 0.15, 0.14),
   door: () => { noise(0.5, 0.3, 200, 80, 1, 'lowpass'); tone('sine', 60, 40, 0.5, 0.3); },
+  // a Wayring (src/wayring.js): stone lifts off stone and it begins to hum; the storm winds up and shuts; and the same backwards
+  wayWake: () => { noise(0.45, 0.2, 90, 190, 1, 'lowpass'); tone('sine', 98, 147, 0.7, 0.14, { a: 0.12 }); [587, 880, 1319].forEach((f, i) => tone('triangle', f, f * 1.01, 0.5, 0.035, { a: 0.05, at: 0.1 + i * 0.09 })); },
+  wayOut: () => { noise(1.25, 0.26, 180, 5200, 2.2); tone('sine', 98, 880, 1.24, 0.14, { a: 0.3 }); tone('triangle', 147, 1760, 1.24, 0.06, { a: 0.4 }); [440, 587, 740, 988, 1319, 1760].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.05, { at: 0.3 + i * 0.15 })); noise(0.5, 0.4, 5200, 160, 0.7, 'lowpass', 1.24); tone('sine', 190, 38, 0.6, 0.4, { at: 1.24 }); tone('sine', 2640, 5280, 0.35, 0.05, { at: 1.26 }); },
+  wayIn: () => { tone('sine', 5280, 2640, 0.24, 0.05, { a: 0.1 }); noise(0.5, 0.4, 5200, 160, 0.7, 'lowpass', 0.22); tone('sine', 190, 38, 0.6, 0.4, { at: 0.22 }); noise(1, 0.2, 4200, 160, 2.2, 'bandpass', 0.26); tone('sine', 880, 98, 1.05, 0.12, { at: 0.26 }); [1760, 1319, 988, 740, 587, 440].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.045, { at: 0.34 + i * 0.13 })); },
   // an oak door: iron hinges groan as it starts to move, it knocks against its stop, it slams shut
   creak: () => { tone('sawtooth', 150, 260, 0.42, 0.05, { a: 0.05 }); tone('sawtooth', 223, 330, 0.36, 0.035, { a: 0.06, at: 0.05 }); noise(0.4, 0.08, 1100, 1700, 9, 'bandpass'); noise(0.3, 0.12, 260, 120, 1, 'lowpass', 0.12); },
   // the smith's yard: hammer on hot iron over the anvil's ring, and the quench

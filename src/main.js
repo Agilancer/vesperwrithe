@@ -11,7 +11,8 @@ import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
 import { drawTownFront, drawTownTalk } from './folk.js';
-import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
+import { openChart, updateChart, drawChart } from './waychart.js';
+import { tickRite, startWarp, arriveWarp, idleWay, drawShrineFront } from './shrines.js';
 import { drawHearths, drawPendulum } from './hearths.js';
 import { drawDrift } from './drift.js';
 import { drawWoodAir, drawWoodNear, dropGlows } from './woodair.js';
@@ -223,7 +224,7 @@ function update() {
   }
   if (touchUI.edit) { updateTouchEdit(); return; }   // the touch controls being moved (the book's Controls page): the world waits
   if (G.menu) { updateMenu(); return; }
-  if (G.warpSel) { updateWarp(); return; }
+  if (G.warpSel) { updateWarp(); if (G.warpSel) idleWay(walkUnderMap); return; }   // the world waits, but the platform goes on glowing about him
   if (G.shop) { updateShop(); return; }
   if (G.got) { updateGot(); return; }   // the notice of a relic found, or of a machine worked: the world waits while he reads it
   if (G.cine) {   // the scene at the Gate of Phobos (src/gatescene.js): it walks him, and the world waits on it
@@ -246,34 +247,23 @@ function update() {
   gateWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
-  if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
+  if (G.wantWarp) { openChart(G.wantWarp); G.wantWarp = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
   if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
   const p = G.player;
   if (p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; G.player = null; goRoom(s.room, ...saveSpot(s)); }   // he wakes where he last stood on safe ground, the same place a reload would put him
 }
 
-// ---- the warp stones: every one he has stood by is a way back to it
-const warpArea = (id) => { const r = ROOMS[id]; return AREA[r.area] || { name: r.name, order: r.order ?? 0 }; };   // a stone in a hand-made room names the room
-function openWarp(from) {
-  const ids = Object.keys(G.save.warps || {}).filter((id) => ROOMS[id]).sort((a, b) => warpArea(a).order - warpArea(b).order);
-  if (ids.length < 2) { G.msg = { text: 'THE STONE IS AWAKE. FIND ANOTHER AND IT WILL TAKE YOU THERE.', t: 0 }; return; }
-  G.warpSel = { ids, i: Math.max(0, ids.indexOf(from)), from }; sfx('tick');
-}
+// ---- the Wayrings: every one he has stood by is a way back to it. He chooses on the map (src/waychart.js), standing in the
+// platform's light the while; then the ring he stands on carries him (src/shrines.js)
 function updateWarp() {
-  const w = G.warpSel, n = w.ids.length;
-  if (pressed.left) { w.i = (w.i + n - 1) % n; sfx('tick'); } if (pressed.right) { w.i = (w.i + 1) % n; sfx('tick'); }
-  if (pressed.dash || pressed.menu) { G.warpSel = null; return; }
-  if (pressed.jump || pressed.attack || pressed.up) { const id = w.ids[w.i]; G.warpSel = null; if (id !== w.from) { const here = G.ents.find((e) => e.type === 'warp'); if (here) { prefetchRoom(id); startWarp(here, id); } else warpTo(id); } }   // the ring he stands on carries him (src/shrines.js)
+  const id = updateChart(); if (!id) return;
+  const p = G.player, here = G.ents.find((e) => e.type === 'warp' && Math.abs(e.x - p.x) < 80); if (here) { prefetchRoom(id); startWarp(here, id); } else warpTo(id);
 }
+// his own tick with nothing pressed but `dir`, while the buttons are the map's
+function walkUnderMap(dir) { const h = { ...held }, q = { ...pressed }; for (const a in held) held[a] = a === dir; for (const a in pressed) pressed[a] = false; updatePlayer(); updateFx(); Object.assign(held, h); Object.assign(pressed, q); }
 // he is set down on the far ring
 function warpTo(id) { const t = ROOMS[id]; t.at(0, 0); const st = t.ents.find((e) => e.type === 'warp'); if (st) goRoom(id, st.x, st.y); else goRoom(id); const e = G.ents.find((q) => q.type === 'warp'); if (e) arriveWarp(e); }
-function drawWarp(ctx) {
-  const w = G.warpSel, a = warpArea(w.ids[w.i]), bw = 220, x = (G.vw - bw) >> 1, y = (G.vh >> 1) - 26;
-  veil(ctx, x, y, bw, 52, '#04030c', 14); ctx.fillStyle = '#6a30a6'; ctx.fillRect(x, y, bw, 1); ctx.fillRect(x, y + 51, bw, 1);
-  text(ctx, 'WARP TO', G.vw >> 1, y + 8, '#c995ff', { align: 0.5 }); text(ctx, '< ' + a.name.toUpperCase() + ' >', G.vw >> 1, y + 22, '#f2e6c8', { align: 0.5 });
-  text(ctx, (w.i + 1) + ' / ' + w.ids.length + (w.ids[w.i] === w.from ? '   (HERE)' : ''), G.vw >> 1, y + 36, '#8f98b5', { align: 0.5 });
-}
 // a boss's life, under the head of the screen (at the foot it lay over the floor he fights on in the wide view)
 function drawBossBar(ctx) {
   const b = G.boss; if (!b || b.asleep || b.dead || b.state === 'death' || G.banner) return;   // the banner (his name as he wakes) has the head of the screen first
@@ -389,7 +379,7 @@ function paint(bare) {
   post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   touchUI.live = false;              // a finger presses the touch controls only while they are drawn (drawTouch)
-  if (G.ending) drawEnding(ctx); else if (G.cine) drawGateScene(ctx); else if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); if (G.warpSel) drawWarp(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
+  if (G.ending) drawEnding(ctx); else if (G.cine) drawGateScene(ctx); else if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else if (G.warpSel) drawChart(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); drawChart(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
 
@@ -448,7 +438,7 @@ async function boot() {
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
   music('title');   // waits for the first touch or key (unlock) and starts with it
   titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name)); last = performance.now(); requestAnimationFrame(titleLoop);
-  window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; } };
+  window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; }, go: (...a) => goRoom(...a), bare: () => render(true), carry: (id) => { const e = G.ents.find((q) => q.type === 'warp'); if (e) startWarp(e, id); } };
   try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
   // Vespers remains available from a direct ?lords=vespers link.
   if (alternate) {
