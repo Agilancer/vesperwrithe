@@ -21,5 +21,9 @@ import rimemagus from './rimemagus.js';
 import stormmagus from './stormmagus.js';
 import blinker from './blinker.js';
 import wardweaver from './wardweaver.js';
+import necromancer from './necromancer.js';
+import bonewitch from './bonewitch.js';
+import blindaugur from './blindaugur.js';
+import bloodacolyte from './bloodacolyte.js';
 
-export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver];
+export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver, necromancer, bonewitch, blindaugur, bloodacolyte];
