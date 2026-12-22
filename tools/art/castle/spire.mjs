@@ -25,8 +25,10 @@ const free = (B, of = () => true) => { for (const q of B.flights) if (of(q)) q.u
 const own = (B, k) => (B.ledges[k] = 'own'), W = (B, foot, o = {}) => jetWall(B.K, 0, B.P.W, 0, B.P.H, { foot, ...o });
 
 // ---------------------------------------------------------------- 9p  the Stair Head
+// his carpet on a deck or a landing that is no masonry
+const laidRed = (B, on) => (B.more ||= []).push((G) => { for (const [y, a, b] of B.runs((x, y) => B.r.at(x, y) === TI.PLAT)) if (on(y)) CAPS.runner(G, a * TILE, (b + 1) * TILE, y * TILE); });
 const stairHead = (r) => { const B = mk(r, { floor: 'runner' }), K = B.K, P = B.P; W(B, f - 60); dado(K, 16, 624, f, 58);
-  storm(K, 486, f - 62, 78, 196, { n: 3, vee: 1 }); storm(K, 92, f - 62, 34, 150); for (const x of [400, 572]) pier(K, x, 34, f, { w: 16 }); runner(B); B.more.push((G) => { for (const [y, a, b] of B.runs((x, y) => B.r.at(x, y) === TI.PLAT)) if (y > 3) CAPS.runner(G, a * TILE, (b + 1) * TILE, y * TILE); }); branch(K, 426, f, 96); branch(K, 572, f, 96);
+  storm(K, 486, f - 62, 78, 196, { n: 3, vee: 1 }); storm(K, 92, f - 62, 34, 150); for (const x of [400, 572]) pier(K, x, 34, f, { w: 16 }); runner(B); laidRed(B, (y) => y > 3); branch(K, 426, f, 96); branch(K, 572, f, 96);
   B.dusk(16, 624, 32, 92, 1); B.back(); return fin(B, { motes: [[340, 600, 110, 330, 6]] }); };
 
 // ---------------------------------------------------------------- a0  the Hall of Audience
@@ -137,7 +139,7 @@ const sealFloor = (r) => { const B = mk(r, { floor: 'state' }), K = B.K, P = B.P
 
 // ---------------------------------------------------------------- 9v  the antechamber, and under it the well where his line's crowns are kept
 const antechamber = (r) => { const B = mk(r, { royal: 1, floor: 'runner', floorAt: (x, y) => (y === 48 ? x < 21 : y < 50) ? 'runner' : 'state' }), K = B.K, P = B.P, Y2 = 768; free(B, (q) => q.Y !== 768); W(B, 1568 - 58); dados(B, 52);
-  storm(K, 116, f - 62, 92, 232, { n: 3, vee: 1 }); storm(K, 330, f - 62, 92, 232, { n: 3, vee: 1 }); for (const x of [222, 436]) pier(K, x, 34, f, { w: 20 }); runner(B, (q) => q.Y <= 768); niche(K, 538, f, 74, 214, { hh: 32 }); sconce(K, 436, 214, { z: 30 }); branch(K, 222, f, 96);
+  storm(K, 116, f - 62, 92, 232, { n: 3, vee: 1 }); storm(K, 330, f - 62, 92, 232, { n: 3, vee: 1 }); for (const x of [222, 436]) pier(K, x, 34, f, { w: 20 }); runner(B, (q) => q.Y <= 768); laidRed(B, (y) => y === 23); niche(K, 538, f, 74, 214, { hh: 32 }); sconce(K, 436, 214, { z: 30 }); branch(K, 222, f, 96);
   storm(K, 84, 640, 56, 190, { n: 2, r: 170 }); storm(K, 446, 706, 76, 214, { n: 3, r: 190, vee: 1 }); sconce(K, 200, 560); sconce(K, 350, 640); branch(K, 532, 480, 96);
   // the crowns of his line: tier over tier on their strings, bay by bay, wherever the stair leaves room; some are out, some never came back
   [934, 1064, 1194, 1324, 1454].forEach((y, j) => { for (let i = 0; i < 7; i++) { const x = 80 + i * 80, k = j * 7 + i; if (!clearOf(B, x - 32, y - 96, x + 32, y + 8) || (j === 4 && x > 430)) continue; if (mod(i + j * 2, 5) === 2) { sconce(K, x, y - 40, { r: 124 }); continue; } S2.crownCase(K, x, y, 48, 82, k, { grille: k % 3 === 0, empty: k % 8 === 5 }); } });
