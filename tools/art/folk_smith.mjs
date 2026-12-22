@@ -3,12 +3,11 @@
 // brown boots, and a rose-pink scarf like the hero's purple one but shorter (its wrap and knot are drawn here; the tail is
 // simulated in the game, src/folk.js). He is one of the folk (tools/art/folk/: a body in three dimensions, hung cloth, a head
 // and hands pixelled by hand), with two tools of his own: the hammer in his near (right) hand, the tongs in his far (left).
-import { clamp, lerp } from './px.mjs';
+import { C, clamp, lerp } from './px.mjs';
 import { add, sub, dir } from './rig.mjs';
 import { FOLK as F, ENV as E } from './palette.mjs';
 import { B0, G, mat, standOf, drawWrap } from './folk/body.mjs';
-import { makeHead } from './folk/heads.mjs';
-import { LOOK } from './folk/look.mjs';
+import { makeHead } from './folk_heads.mjs';
 import { bar, snap } from './folk/props.mjs';
 import { M, drape, drawPerson } from './folk_people.mjs';
 
@@ -36,13 +35,20 @@ export function tongs(V, hand, to, z, o = {}) {
   bar(V, add(riv, u, -1.1), add(riv, u, 1.1), 2.4, 2.4, z - 0.2, IR[5], g); return u;
 }
 
+// ---------------------------------------------------------------- his head
+// The one he has always had (the owner's: never redraw it), from tools/art/folk_heads.mjs, its three tilts and all; a
+// squint, a smile and a shout are added on the same grid: the eye's and the mouth's pixels alone.
+const SK = F.skinD, TEETH = C('#f2e6d0');
+const OLD = makeHead('homunculus', { skin: SK, beard: SK.slice(0, 3), brow: SK[0], eye: [SK[5], SK[0]], faces: (k) => ({ strain: { w: k[2], e: SK[0], N: SK[0], M: TEETH }, squint: { w: k[1], e: SK[0], N: k[3], M: k[0] }, smile: { w: SK[5], e: SK[0], N: SK[0], M: TEETH }, wide: { w: SK[5], e: SK[0], N: SK[0], M: C('#2a0d14') } }) });
+const HEAD = Object.fromEntries(Object.entries(OLD.tilt).map(([hold, faces]) => [hold, Object.fromEntries(Object.entries(faces).map(([f, im]) => [f, { im, px: OLD.pivot[0], py: OLD.pivot[1] }]))]));
+
 // ---------------------------------------------------------------- the man
 const ARC = [[0.02, 0.1, () => 0.9, 2], [0.22, 0.4, () => 1.6, 2], [0.53, 1, (t) => 1.6 + (t - 0.53) * 2.6, 3]];   // a blow's path: from, to (0 where it began, 1 three px behind the head), how broad, which iron
 const HIDE = mat(AP, 2);   // his apron, a step under the skin of his forearms
 const strap = (u) => lerp(3.4, 5.4, clamp((u - 13) / 4));
 export const SMITH = {
-  id: 'homunculus', B, skin: M.skinD, neck: 5, headU: -0.6, headF: 1.8, front: false,
-  head: makeHead('homunculus', LOOK.homunculus),
+  id: 'homunculus', B, skin: M.skinD, neck: 3.6, headU: 0.8, headF: 1.4, front: false,
+  head: HEAD,
   legs: { R: M.grey, boot: mat(F.apron, 1), kind: 'short' },
   arm: { S: M.olive, kind: 'rolled', skin: M.skinD, hand: F.skinD },
   cloth: { apron: { n: 11, kn: 7, a0: 102, a1: 254, u: 5, rf: 8.2, rs: 9.4, fl: 0.2, off: 0.8, stiff: 0.5, pull: 0.9, damp: 0.78, drop: () => 24, rip: 0.5, group: G.apron, bias: 0.8,
