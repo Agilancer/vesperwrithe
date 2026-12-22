@@ -359,7 +359,20 @@ function wardFlame(ctx, x, y, t) {
   if (x < -40 || y < -40 || x > G.ww + 40 || y > G.wh + 40) return; const f = calm && calm.matches ? 0 : (t >> 3) % WF[2]; halo(ctx, '#2e6c94', x, y - 4, 15 + (f & 1), 0.16); halo(ctx, '#5296b4', x, y - 2, 9, 0.16);
   ctx.drawImage(wardSheet || wardFrames(), f * WF[0], 0, WF[0], WF[1], x - 15, y - 24, WF[0], WF[1]);
 }
-const FLAMES = [null, lantern, brazier, stub, graveFlame, wardLight, wardFlame];
+// a taper (lamp: 7), the castle's own candles: a tall flame white at its heart, that leans and gutters, in a small broken ring of its
+// light. Eight pictures of it, drawn once on one small sheet
+const TF = [26, 26, 8]; let taperSheet = null;
+function taperFrames() {
+  const [w, h, n] = TF, s = taperSheet = document.createElement('canvas'); s.width = w * n; s.height = h; const g = s.getContext('2d');
+  for (let f = 0; f < n; f++) { const X = f * w + 13, low = f === 5 ? 1 : 0; for (const [R, c, a] of [[12 - low, '#c83a0c', 0.15], [8 - low, '#f47a18', 0.22]]) { g.globalAlpha = a; g.fillStyle = c; for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, y); if (d < R - 2 || (d < R && ((x + y) & 1))) g.fillRect(X + x, 15 + y, 1, 1); } } g.globalAlpha = 1;
+    const lean = [0, 0, 1, 1, 0, 0, -1, 0][f]; for (const [c, W] of [['#f47a18', [1, 1, 2, 3, 4, 4, 4, 2]], ['#ffc23c', [0, 1, 1, 2, 2, 3, 2, 2]], ['#ffffff', [0, 0, 0, 0, 1, 2, 2, 0]]]) W.forEach((q, i) => { if (q && i >= low) { g.fillStyle = c; g.fillRect(X - (q >> 1) + (i < 3 ? lean : 0), 10 + i, q, 1); } }); }
+  return s;
+}
+function taper(ctx, x, y, t) {
+  if (x < -14 || y < -14 || x > G.ww + 14 || y > G.wh + 14) return; const f = calm && calm.matches ? 0 : (t >> 3) % TF[2];
+  ctx.drawImage(taperSheet || taperFrames(), f * TF[0], 0, TF[0], TF[1], x - 13, y - 14, TF[0], TF[1]);
+}
+const FLAMES = [null, lantern, brazier, stub, graveFlame, wardLight, wardFlame, taper];
 export function drawLights(ctx, lights, cx, cy) {
   for (const l of lights) {
     if (l.draw) { l.draw(ctx, l, cx, cy); continue; }   // core: a light that draws itself (a spell's coloured light)

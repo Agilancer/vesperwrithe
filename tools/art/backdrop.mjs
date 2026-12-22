@@ -9,7 +9,7 @@ export function layerOf(A, id, k) {   // one layer of a room put back together, 
 }
 const kept = new Map(), once = (k, f) => { if (!kept.has(k)) kept.set(k, f()); return kept.get(k); };
 export function backdropOf(A, kind, w, h, floorY, ink) {
-  const [id, foot, x0] = kind === 'hall' ? ['hall', 432, 30] : ['library', 257, 60], y0 = foot - floorY, img = new Img(w, h); img.rect(0, 0, w, h, ink);
+  const [id, foot, x0] = kind === 'hall' ? ['hall', 432, 30] : ['library', 320, 420], y0 = foot - floorY, img = new Img(w, h); img.rect(0, 0, w, h, ink);
   if (kind === 'hall') { const far = once('far', () => readPng(A('sky/cs_aisle.png'))); for (let x = -x0; x < w; x += far.w) img.blit(far, x, floorY - 388); }
   for (const k of ['back', 'tiles']) img.blit(once(id + k, () => layerOf(A, id, k)).crop(x0, y0, w, h), 0, 0);
   return img;

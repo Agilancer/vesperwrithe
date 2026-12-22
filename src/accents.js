@@ -108,8 +108,5 @@ export const accents = {
   }],
   spire: ['#eeaf62', {
     spire_a3: [['rim', 960, 602, 59], ['flare', 997, 613, 53, 0, '#9c49b5'], ['dust', 901, 520, 130, 118]]
-  }],
-  library: ['#f9d983', {
-    library: [['ray', 579, 67, 187, 21, '#8dbdff'], ['rim', 147, 146, 72], ['dust', 78, 79, 142, 146]]
   }]
 };

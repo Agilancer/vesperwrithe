@@ -146,9 +146,9 @@ export function drawCitySky(g, cx, cy) { const A = airOf(); if (A && (A.rain || 
 export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke) { g.save(); chimneys(g, smokes(G.art), cx, cy); g.restore(); } }
 // over them, behind everyone
 // moonlight from a window: each light's own shaft, in three steps, painted once for all the windows of a room that are alike
-let shafts = { k: '', c: null };
-function shaftPic(w, h, n) { const k = w + ',' + h + ',' + n; if (shafts.k === k) return shafts.c; const c = shafts.c || document.createElement('canvas'), off = round(h * 0.62), p = w / n; c.width = w + off; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#8db8f0';
-  for (let y = 0; y < h; y++) { const u = y / h; g.globalAlpha = u < 0.16 ? 0.05 : u < 0.4 ? 0.09 : u < 0.8 ? 0.12 : 0.09; for (let i = 0; i < n; i++) g.fillRect(round(off - y * 0.62 + (i + 0.5) * p - p * 0.36), y, round(p * 0.72), 1); } shafts = { k, c }; return c; }
+const shafts = new Map();   // (three sizes of window at most are kept)
+function shaftPic(w, h, n) { const k = w + ',' + h + ',' + n; if (shafts.has(k)) return shafts.get(k); const old = shafts.size > 2 ? shafts.keys().next().value : null, c = shafts.get(old) || document.createElement('canvas'), off = round(h * 0.62), p = w / n; c.width = w + off; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#8db8f0';
+  for (let y = 0; y < h; y++) { const u = y / h; g.globalAlpha = u < 0.16 ? 0.05 : u < 0.4 ? 0.09 : u < 0.8 ? 0.12 : 0.09; for (let i = 0; i < n; i++) g.fillRect(round(off - y * 0.62 + (i + 0.5) * p - p * 0.36), y, round(p * 0.72), 1); } shafts.delete(old); shafts.set(k, c); return c; }
 function beams(g, [x, y0, y1, w, n], m, t, cx, cy) { const h = y1 - y0, off = round(h * 0.62), X = round(x - w / 2 - off - cx), Y = round(y0 - cy); if (X > G.ww || X + w + off < 0 || Y > G.wh || Y + h < 0) return; g.drawImage(shaftPic(w, h, n), X, Y);
   for (let i = 0; i < 7; i++) { const L = 520 + ((i * 83 + m * 31) % 240), u = frac(t / L + hash(i, m)), k = floor(t / L + hash(i, m)), b = i % n, py = u * h, px = off - py * 0.62 + (b + 0.5) * (w / n) + (hash(i, k) - 0.5) * (w / n) * 0.6 + sin(t * 0.013 + i * 2.1) * 4; g.globalAlpha = 0.75 * min(1, u * 6, (1 - u) * 6); box(g, i & 1 ? '#c2e2ff' : '#74a8e8', X + round(px), Y + round(py), 2, 1); box(g, '#74a8e8', X + round(px) + (i & 1), Y + round(py) + 1, 1, 1); } g.globalAlpha = 1; }
 export function drawCityAir(g, cx, cy) {

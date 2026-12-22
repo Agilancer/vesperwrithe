@@ -67,10 +67,10 @@ export const PLAQUES = [
   { id: 'cv_titles', room: 'keep_di', x: 9, y: 23, name: 'The Roll of Titles', text: "THE HERALDS' ROLL OF HIS TITLES RUNS TO NINE PAGES. HEALER IS NOT AMONG THEM. ON THE LAST PAGE, IN HIS OWN HAND: MERCY." },
   { id: 'cv_letter', room: 'spire_dp', x: 9, y: 23, name: 'A Letter Never Sent', text: 'A LETTER NEVER SENT: LISANDRA, NOT ONE MORE HAS GONE INTO THE DARK. NOT ONE. IS THAT NOT MERCY? IT IS NOT SIGNED.' },
   // Pell's Reading Room: the household's things
-  { id: 'pl_wynn', room: 'library', x: 23, y: 16, name: "Wynn's Map", text: "WYNN PELL'S MAP OF THE CASTLE: EVERY WING IN A NEAT HAND, THE HIGH WARDS STILL BLANK. PENCILLED AT THE TOP: ASK THE WALKER WHAT IS UP THERE." },
-  { id: 'pl_ondine', room: 'library', x: 33, y: 16, name: "Ondine's Hymnal", text: "ONDINE'S HYMNAL, TIED SHUT. SHE SANG IN THE SANCTUARY UNTIL SHE SAW WHAT WAS SERVED IN THE GREAT HALL. SHE HAS NOT SUNG SINCE." },
-  { id: 'pl_tallis', room: 'library', x: 41, y: 16, name: 'Ninety-Four Keys', text: 'A RING OF NINETY-FOUR KEYS, EACH TAGGED IN A QUARTERMASTER\'S HAND. JORY TALLIS KEPT THE ARMOURY ONCE. HE KEEPS ITS KEYS STILL, IN CASE.' },
-  { id: 'pl_pip', room: 'library', x: 52, y: 16, name: "Pip's Horn", text: "PIP CARROW'S HORN, DENTED AND POLISHED. A NOTE TIED ON: ONE BLAST IF THEY COME. TWO IF IT IS THE WALKER. NO BLASTS YET." },
+  { id: 'pl_wynn', room: 'library', x: 23, y: 20, name: "Wynn's Map", text: "WYNN PELL'S MAP OF THE CASTLE: EVERY WING IN A NEAT HAND, THE HIGH WARDS STILL BLANK. PENCILLED AT THE TOP: ASK THE WALKER WHAT IS UP THERE." },
+  { id: 'pl_ondine', room: 'library', x: 30, y: 20, name: "Ondine's Hymnal", text: "ONDINE'S HYMNAL, TIED SHUT. SHE SANG IN THE SANCTUARY UNTIL SHE SAW WHAT WAS SERVED IN THE GREAT HALL. SHE HAS NOT SUNG SINCE." },
+  { id: 'pl_tallis', room: 'library', x: 46, y: 20, name: 'Ninety-Four Keys', text: 'A RING OF NINETY-FOUR KEYS, EACH TAGGED IN A QUARTERMASTER\'S HAND. JORY TALLIS KEPT THE ARMOURY ONCE. HE KEEPS ITS KEYS STILL, IN CASE.' },
+  { id: 'pl_pip', room: 'library', x: 56, y: 20, name: "Pip's Horn", text: "PIP CARROW'S HORN, DENTED AND POLISHED. A NOTE TIED ON: ONE BLAST IF THEY COME. TWO IF IT IS THE WALKER. NO BLASTS YET." },
 ];
 export const plaquesIn = (room) => PLAQUES.filter((q) => q.room === room);
 

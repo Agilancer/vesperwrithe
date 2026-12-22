@@ -68,7 +68,7 @@ function hall() {
   r.solid(0, 0, 111, 1);                        // vault
   r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open
   r.up(58, 26, 9, 26);                          // the great stair
-  r.treads = 0;                                 // painted as 8 px treads (tools/art/hall.mjs)
+  r.treads = 0;                                 // painted as 8 px treads (tools/art/castle/hall.mjs)
   r.solid(67, 18, 111, 18); r.solid(67, 19, 72, 26); // gallery slab and the stair's mass
   r.air(91, 18, 95, 18); r.plat(91, 95, 18); r.up(88, 26, 9);   // the grating over the cloakroom stair: he drops through it, or takes the stair; it comes up flush in the gallery's floor
   r.plat(9, 13, 23); r.plat(43, 47, 23);       // stone brackets on the wall: the first step up from either end
@@ -80,39 +80,38 @@ function hall() {
   r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 300, from: 'edge' });
   r.zone(70, 108, 18, { kinds: ['guard'], max: 1, every: 320, from: 'edge' });
   for (const x of [7, 19, 34, 41, 54]) r.ent('candle', x, 27);
-  for (const x of [72, 82, 100, 106]) r.ent('candle', x, 18);   // the last stands clear of the gallery door, which opens onto this floor
-  for (const x of [82, 99, 105]) r.ent('candle', x, 27);
+  for (const x of [69, 78, 88, 100]) r.ent('candle', x, 18);   // each before a pier, out of the moon's way
+  for (const x of [82, 97, 103]) r.ent('candle', x, 27);
   r.ent('candle', 4, 14);
   r.ent('chest', 5, 9, { item: 'claymore' });    // the best blade here is the one the Raven Step is needed for
   r.ent('relic', 107, 27, { abil: 'raven' });   // on the far side of the ground floor, among the gate corpses
   r.plat(76, 80, 24);                          // the porter's counter, in the cloakroom under the gallery
   r.ent('chest', 78, 24, { item: 'rapier' });
-  r.ent('chest', 106, 18, { item: 'saber' });
+  r.ent('chest', 104, 18, { item: 'saber' });
   r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.', needs: 'sigil' });
-  r.door(0, 22, 1, 5, 'road', 164, 18, { leaf: { hinge: 38, top: 22 * TILE + 2, D: 36 } });   // the great door again, from inside (its kind is named on the road's side)
-  r.door(111, 12, 1, 6, 'library', 1, 16, { leaf: { hinge: 112 * TILE - 38, top: 12 * TILE + 2 } });       // the gallery's east door
-  r.door(111, 22, 1, 5, 'hall', 1, 27, { leaf: { hinge: 112 * TILE - 30, top: 22 * TILE + 2, frame: 'hall' } });         // the ground floor's east door, behind the seal (src/castle.js leads it on)
+  r.door(0, 22, 1, 5, 'road', 164, 18, { leaf: { hinge: 25, top: 27 * TILE - 72, D: 30 } });   // the great door again, from inside (its kind is named on the road's side)
+  r.door(111, 12, 1, 6, 'library', 1, 20, { leaf: { hinge: 112 * TILE - 25, top: 18 * TILE - 72, D: 30 } });       // the gallery's east door
+  r.door(111, 22, 1, 5, 'hall', 1, 27, { leaf: { hinge: 112 * TILE - 25, top: 27 * TILE - 72, D: 30 } });         // the ground floor's east door, behind the seal (src/castle.js leads it on)
   return r;
 }
 
 // ------------------------------------------------------------------ Pell's Reading Room (the Library)
 // One tall room of shelves off the gallery. Nothing is buried here, so nothing rises: the librarian, Master Aldric
 // Pell, keeps the desk, buys what is brought to him and sells a few books, and his household hides in the stacks round
-// it (src/lore.js: their things lie about the room to be read). A low case is the step up to the reading gallery.
+// it (src/lore.js: their things lie about the room to be read). An oak stair goes up to the reading gallery.
 function library() {
-  const r = new Room('library', "Pell's Reading Room", 64, 19, { theme: 'library', music: 'hall', start: [2 * TILE + 8, 16 * TILE], mapX: 10, mapY: 0, mapW: 3, mapH: 1 });
-  r.solid(0, 16, 63, 18);                       // floor
+  const r = new Room('library', "Pell's Reading Room", 64, 23, { theme: 'library', music: 'hall', start: [2 * TILE + 8, 20 * TILE], mapX: 10, mapY: 0, mapW: 3, mapH: 1 });
+  r.noPlate = true;                             // painted whole (tools/art/castle/library.mjs)
+  r.solid(0, 20, 63, 22);                       // floor
   r.solid(0, 0, 63, 1);                         // vault
-  r.solid(0, 2, 0, 10); r.solid(63, 2, 63, 10); // end walls: the door from the hall gallery is in the west one, the way on to the cloister in the east
-  r.plat(27, 31, 10);                          // the librarian's work gallery
-  r.plat(35, 37, 13);                           // the top of a low bookcase
-  r.plat(40, 60, 10);                           // the reading gallery
-  for (const x of [8, 28, 46, 58]) r.ent('candle', x, 16);
-  r.ent('candle', 44, 10); r.ent('candle', 56, 10);
-  r.ent('npc', 18, 16, { who: 'librarian' });   // behind his desk
-  r.ent('chest', 52, 10, { item: 'rimelance' });
-  r.door(0, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 30, top: 11 * TILE + 2 } });
-  r.door(63, 11, 1, 5, 'hall', 110, 18, { leaf: { hinge: 64 * TILE - 30, top: 11 * TILE + 2 } });   // on into the stacks (src/castle.js leads it on)
+  r.solid(0, 2, 0, 14); r.solid(63, 2, 63, 14); // end walls: the door from the hall gallery is in the west one, the way on to the cloister in the east
+  r.up(36, 19, 7); r.plat(43, 60, 13);          // the stair, and the reading gallery
+  for (const x of [12, 26, 49, 58]) r.ent('candle', x, 20);
+  r.ent('candle', 47, 13); r.ent('candle', 57, 13);
+  r.ent('npc', 18, 20, { who: 'librarian' });   // behind his desk
+  r.ent('chest', 52, 13, { item: 'rimelance' });
+  r.door(0, 15, 1, 5, 'hall', 110, 18, { leaf: { hinge: 25, top: 20 * TILE - 72, D: 30 } });
+  r.door(63, 15, 1, 5, 'hall', 110, 18, { leaf: { hinge: 64 * TILE - 25, top: 20 * TILE - 72, D: 30 } });   // on into the stacks (src/castle.js leads it on)
   return r;
 }
 
