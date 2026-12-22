@@ -35,8 +35,8 @@ const NEAR = { R: STU, b: 2.7, amp: 2.4, tex: 'cloth' }, NEARB = { R: STU, b: 2.
 const S0 = { byRing: 1, heads: 1, lift: 26, metal: GILD, wood: { oak: WAL, dark: WALD, pale: WALP }, floor: 'marble', stair: 'stone', under: 'arches', rail: 'iron', plat: 'stone', trim: TRI, near: NEAR, wall: STUD, moon: 0.34, ch: [16, 16], cl: [24, 40], uch: [15, 16], ucl: [28, 44], fade: [22, 66], caps: CAPS, body: (K, IN) => rustic(K, IN, [0, 0, K.w, K.h], { h: 16, l: 36, z: 0, mt: NEAR, tone: 0.9 }) };
 const OUT = { ...S0, moon: 1, floor: 'gravel', under: 'wall', metal: { ...M.iron, b: 1.9 } };                                                                              // gardens and the street
 const SERV = { ...S0, floor: 'flags', metal: M.iron, near: { ...NEARB }, trim: TRID, plat: 'timber', body: undefined, ch: [11, 13], cl: [20, 34], uch: undefined, ucl: undefined };                       // behind the gilt
-// (what hangs is hung last of all, so no window opened later in the wall behind it can take it away)
-const mk = (r, S) => { const B = new Mason(r, { solid: 1, ...S }), back = B.back.bind(B); B.P.whole = 1; B.K.hung = []; B.back = (...a) => { const L = B.K.hung; B.K.hung = null; for (const g of L || []) g(); return back(...a); }; return B; };
+// (what hangs is hung last of all, after the stairs' own masonry, so nothing opened or built behind it can take it away: `hung`, tools/art/mason.mjs back)
+const mk = (r, S) => { const B = new Mason(r, { solid: 1, ...S }); B.P.whole = 1; B.K.hung = []; return B; };
 const late = (fn) => (K, ...a) => (K.hung ? K.hung.push(() => fn(K, ...a)) : fn(K, ...a)), chain = late(chain0), glassLantern = late(lantern0), lustre = late(lustre0);
 const hole = (cx, foot, w, h, p = 0.5) => ({ cx, foot, w, h, p, G: arch(cx, foot, w, h, p) }), solidIn = (L) => (x, y) => !L.some((q) => q.G(x, y));
 const fin = (B, air = {}, o = {}) => { B.masonry(); return B.done({ air, ...o }); };

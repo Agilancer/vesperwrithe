@@ -144,7 +144,7 @@ export class Mason {
     if (!lo) { const cx = west ? 0 : W, cy = top - 9, R0 = 14, R1 = 22; K.field([cx - R1 - 1, cy - R1 - 1, cx + R1 + 1, cy], (x, y) => { const q = hypot(x + 0.5 - cx, y + 0.5 - cy); return y < cy && q < R1 && q >= R0; }, (x, y) => { const q = hypot(x + 0.5 - cx, y + 0.5 - cy); return 13 + min(q - R0, R1 - q, 2); }, S.trim, { t: (x, y) => { const a = (atan2(cy - y, abs(x + 0.5 - cx)) / (PI / 2)) * 4; return a % 1 < 0.1 ? -1.5 : floor(a) % 2 ? 0.2 : -0.3; } }); K.field([cx - R0, cy - R0, cx + R0, cy], (x, y) => y < cy && hypot(x + 0.5 - cx, y + 0.5 - cy) < R0, () => 4, C.deep, {}); }
   }
   // ---- done: the pictures, and what the game shows alive in them
-  back() { this.gateReveals(); for (const f of this.flights) this.under(f); this.bearers(); this.K.put('back', { moon: this.S.moon }); for (const f of this.late) f(); return this; }
+  back() { this.gateReveals(); for (const f of this.flights) this.under(f); this.bearers(); const H = this.K.hung; this.K.hung = null; for (const g of H || []) g(); this.K.put('back', { moon: this.S.moon }); for (const f of this.late) f(); return this; }
   // what each candle of the room lights, kept apart from the picture: a patch for the wall behind and one for the masonry,
   // laid over them while it burns (tools/bake_rooms.mjs, src/enemies.js drawPools)
   pools() { const R = 104, out = [], { P } = this; for (const e of this.r.ents.filter((q) => q.type === 'candle')) { const l = { in: this.storey(e.x, e.y - 30), x: e.x, y: e.y - 32, z: 26, r: 98, k: 1.25, key: 1, rake: 1 }, p = { at: [e.x, e.y] };
