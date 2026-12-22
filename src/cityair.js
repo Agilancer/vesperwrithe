@@ -79,15 +79,17 @@ function steam(g, [x0, y0, w], n, t, cx, cy) {
 }
 // a pigeon: standing, pecking, its wings up, its wings down (runs of [x, y, length, shade], facing right)
 const POSE = [['.....bb......', '....cbbb.....', '....ccbba....', 'aaccddcb.....', 'aaacdddcc....', '....cccc.....', '.....a.a.....'], ['.............', '...bbbb......', 'aaccddcb.....', 'aaacdddcb....', '....ccccbb...', '....a.a.bbb..', '.........ba..'], ['.....dd......', '....cddd.....', '.....ccd.....', 'aabccccbb....', 'aaabbccbba...', '....bbb......', '.............'], ['.............', 'aabbbbbbb....', 'aaabccccbba..', '....bccc.....', '.....cdd.....', '......dd.....', '.............']].map((P) => P.flatMap((s, y) => [...s.matchAll(/([a-d])\1*/g)].map((m) => [m.index - 6, y - 7, m[0].length, 'abcd'.indexOf(m[1])])));
-const pigeon = (g, pose, k, x, y, d) => { for (const [a, b, l, c] of POSE[pose]) box(g, PIGEON[k % 3][c], x + (d > 0 ? a : -a - l), y + b, l, 1); };
+// (each is one small picture, made the first time it is wanted: twenty-four of 14 x 7, and that is all there can be)
+const BIRD = new Map(), pigeon = (g, pose, k, x, y, d) => { const q = pose * 6 + (k % 3) * 2 + (d > 0 ? 1 : 0); let c = BIRD.get(q);
+  if (!c) { c = document.createElement('canvas'); c.width = 14; c.height = 7; const o = c.getContext('2d'); for (const [a, b, l, s] of POSE[pose]) box(o, PIGEON[k % 3][s], 7 + (d > 0 ? a : -a - l), 7 + b, l, 1); BIRD.set(q, c); } g.drawImage(c, x - 7, y - 7); };
 function doves(g, f, t, cx, cy) {
-  const p = G.player, away = Math.abs(p.x - f.x), X = f.x - cx, Y = f.y - cy, seen = X > -f.w && X < G.ww + f.w && Y > -20 && Y < G.wh + 20;
+  const p = G.player, away = Math.abs(p.x - f.x), X = f.x - cx, Y = f.y - cy, seen = X > -f.w / 2 - 14 && X < G.ww + f.w / 2 + 14 && Y > -20 && Y < G.wh + 20;
   if (f.t < 0 && away < f.w / 2 + 46 && p.y > f.y - 70 && p.y < f.y + 20 && t >= (G.graceT || 0)) { f.t = t; f.go = f.x > p.x ? 1 : -1; }
   if (f.t >= 0 && !seen && away > 260) f.t = -1;   // (they come down again behind his back)
   if (!seen && f.t < 0) return;
   for (let i = 0; i < f.n; i++) { const k = hash(i, f.x), q = hash(i + 3, f.x), L = 150 + floor(k * 90), m = floor(t / L + k), u = frac(t / L + k), at = (j) => (hash(j, i + f.x) - 0.5) * 16, st = clamp(u * 5, 0, 1), x0 = f.x + ((i + 0.5) / f.n - 0.5) * f.w + at(m - 1) + (at(m) - at(m - 1)) * st, d = at(m) > at(m - 1) ? 1 : -1;
     if (f.t < 0) { pigeon(g, u > 0.32 && u < 0.86 && ((t + i * 17) >> 3) % 5 < 3 ? 1 : 0, i + (f.x & 1), round(x0 - cx), Y - (st < 1 && ((t >> 2) & 1) ? 1 : 0), d); continue; }
-    const a = t - f.t - floor(q * 13), s = i % 4 === 3 ? -f.go : f.go; if (a < 0) { pigeon(g, 0, i + (f.x & 1), round(x0 - cx), Y, d); continue; } const x = round(x0 + s * (a * (0.7 + k * 0.7) + a * a * 0.006) - cx), y = round(Y - a * (1.1 + q * 0.6) - a * a * 0.006 + 2 * sin(a * 0.4 + i)); if (y > -10 && a < 260) pigeon(g, a >> 2 & 1 ? 3 : 2, i + (f.x & 1), x, y, s); }
+    const a = t - f.t - floor(q * 13), s = i % 4 === 3 ? -f.go : f.go; if (a < 0) { pigeon(g, 0, i + (f.x & 1), round(x0 - cx), Y, d); continue; } const x = round(x0 + s * (a * (0.7 + k * 0.7) + a * a * 0.006) - cx), y = round(Y - a * (1.1 + q * 0.6) - a * a * 0.006 + 2 * sin(a * 0.4 + i)); if (y > -10 && a < 260 && tile(x + cx, y + cy) !== T.SOLID) pigeon(g, a >> 2 & 1 ? 3 : 2, i + (f.x & 1), x, y, s); }
 }
 // a feather coming down: it slides out to one side, stalls, tips over and slides back
 function feathers(g, [x0, x1, foot = 1e9], t, cx, cy) {
