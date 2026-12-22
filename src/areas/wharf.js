@@ -57,12 +57,12 @@ const ROOM = {
   wharf_2(r, K) {
     yard(r, K, 'wh_deck_section', 'wh_fender_quay'); K.air(1, 0, 118, 22); trap(r, 52);
     K.air(66, 23, 69, 23); r.liquids.push({ kind: 'water', wade: true, x0: 66, y0: 23, x1: 69, y1: 23 });   // the gutting channel: shallow, waded or jumped
-    K.solid(82, 20, 85, 22).plat(88, 110, 17, 'whp_crane_catwalk').pole(88.3, 17, 23, RAIL).pole(99.4, 17, 23, RAIL).pole(110.3, 17, 23, RAIL); ladder(K, 100, 17);
+    K.solid(82, 20, 85, 22).plat(56, 62, 21, 'whp_fish_crates').plat(88, 110, 17, 'whp_crane_catwalk').pole(88.3, 17, 23, RAIL).pole(99.4, 17, 23, RAIL).pole(110.3, 17, 23, RAIL); ladder(K, 100, 17);
     night(K, 'par_sil_far_bank', 'par_sil_masts');
     K.wall('wh_fender_quay', 0, 0, 5, 24).wall('wh_fender_quay', 114, 0, 119, 24).wall('wh_clinker_strakes', 92, 0, 110, 16, 0.66, 1);
     K.prop('bgobj/wb_fish_hall', 30, 23, { dim: 0.3 }).prop('bgobj/wb_tread_crane', 100, 23, { dim: 0.35 }).prop('bgobj/wb_beacon', 74, 23, { dim: 0.4 })
-      .prop('large/lg_fish_stage', 46, 23, { dim: 0.4 }).prop('sf_gut_table', 24, 23).prop('sf_fish_swills', 30, 23).prop('sf_herring_barrel', 36, 23).prop('sf_herring_barrel', 83.5, 20).prop('sf_salt_sacks', 60, 23).prop('sf_iron_bitts', 64, 23).prop('sf_oak_bollard', 72, 23)
-      .prop('sf_guard_lantern', 12, 23).prop('sf_guard_lantern', 78, 23).prop('sf_crab_pots', 94, 23).prop('sf_net_horse', 106, 23).prop('sf_hawser_coil', 14, 23).prop('sx_rope_end', 40, 23).prop('sx_shells_stones', 58, 23).prop('extras/ex_tide_line_stain', 68, 23).prop('extras/ex_wet_glint', 48, 23);
+      .prop('large/lg_fish_stage', 46, 23, { dim: 0.4 }).prop('sf_gut_table', 24, 23).prop('sf_fish_swills', 30, 23).prop('sf_herring_barrel', 36, 23).prop('sf_herring_barrel', 83.5, 20).prop('sf_salt_sacks', 60, 21).prop('sf_iron_bitts', 64, 23).prop('sf_oak_bollard', 72, 23)
+      .prop('sf_guard_lantern', 12, 23).prop('sf_guard_lantern', 78, 23).prop('sf_crab_pots', 94, 23).prop('sf_net_horse', 106, 23).prop('sf_hawser_coil', 14, 23).prop('sx_rope_end', 40, 23).prop('sx_shells_stones', 54.5, 23).prop('extras/ex_tide_line_stain', 68, 23).prop('extras/ex_wet_glint', 48, 23);
     K.ent('sign', 18, 23, { text: 'THE FISH QUAY. THE RIVER HAS HAD THE LOW STREETS SINCE THE SLUICE WAS SHUT.' }).ent('sign', 50, 23, { text: 'UNDER THE QUAY.' });
     K.foe('knifeman', 27, 23);
     r.scen = { type: 'ward', title: 'THE WRECKERS', text: 'THE WRECKERS WANT THE RIVER DARK. KEEP THEM OFF THE TAR BEACON.', note: 'KEEP THE BEACON LIT', won: 'THE BEACON BURNS', lost: 'THE BEACON IS OUT',
@@ -183,7 +183,7 @@ const ROOM = {
     K.ent('chest', 8, 20, { item: 'gold', id: r.id }).ent('sign', 110, 17, { text: 'THE SUMP. NO WAY BACK UP TO THIS DOOR.' });
     K.foe('brineclaw', 58, 23);
     K.foe('rimeglaive', 42, 23);   // a Rimeglaive of the Oathbound stands the quay between the hulks
-    K.foe('bruiser', 26, 23);
+    K.foe('bruiser', 14, 20);   // on the mussel bank, by the cargo he dives for
     K.foe('ironsting', 90, 23);   // it nests in her ballast, under the low deck at the east end: the drop from the font's shelf lands short of it
   },
   // The sluice culvert: between the tower's foot and the far wayring. A leaf of the sluice shuts it; the great wheel
@@ -201,7 +201,7 @@ const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n
 const plain = (r, K) => { for (const l of r.links) if (l.dir === 'N' && !l.drop) { const x0 = l.i * 40 + l.hx; for (let y = 2; y <= K.H - 4; y++) for (let x = x0 - 3; x <= x0 + 8; x++) if (r.g[y * r.w + x] === 2) r.set(x, y, 0); ladder(K, x0, K.H - 2); } };
 const lowVault = (r, K, y = 9) => { const open = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!open.some((h) => x >= h - 1 && x <= h + 9)) K.solid(x, 2, x, y); };
 const DRESS = {
-  save: (K, r) => { lowVault(r, K, 9); plain(r, K); back(B(K, 'wh_deck_section', 'wh_ceil_sailcloth', 'wh_log_crib'), 'wh_tabby', r.id.endsWith('g') ? 'par_salt_store' : 'par_boat_shed', 0.76).prop('sf_caulk_bench', 8, 23).prop('sw_oilskins', 14, 17).prop('sf_tar_kettle', 33, 23); },
+  save: (K, r) => { lowVault(r, K, 9); plain(r, K); back(B(K, 'wh_deck_section', 'wh_ceil_sailcloth', 'wh_log_crib'), 'wh_tabby', r.id.endsWith('g') ? 'par_salt_store' : 'par_boat_shed', 0.76).prop('sf_caulk_bench', 8, 23).prop('sw_oilskins', 18, 17).prop('sf_tar_kettle', 33, 23); },
   warp: (K, r) => { lowVault(r, K, 8); plain(r, K); back(B(K, 'wh_slipway', 'wh_ceil_truss', 'wh_log_crib'), 'wh_log_crib', r.id.endsWith('f') ? 'par_ropewalk' : 'par_lock_wall', 0.6).prop('sw_ship_lantern', 13, 16).prop('sf_hawser_coil', 26, 23); },
   relic: (K, r) => { plain(r, K); back(B(K, 'wh_slipway', 'wh_ceil_truss', 'wh_sluice_frame'), 'wh_sluice_frame', 'par_sluice_house', 0.6).prop('sf_quay_pump', 6, 23).prop('sw_tide_board', 30, 17); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, 11); back(B(K, 'wh_oyster_midden', 'wh_ceil_hull', 'wh_hull_ribs'), r.gate === 'dark' ? 'wh_wrack_curtain' : 'wh_clinker_strakes', r.gate === 'high' ? 'par_gate_tower' : 'par_warehouse_hold', 0.6).prop('sw_cleat_hank', 6, r.gate === 'high' ? 14 : 18).prop('sx_crate_corner', 33, 23); },
