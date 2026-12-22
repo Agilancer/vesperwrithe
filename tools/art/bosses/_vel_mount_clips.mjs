@@ -1,0 +1,29 @@
+// The Larger Still's parts and their motions (_vel_mount.mjs). An arm is one of the right-hand three: a0 the high one (it
+// hammers), a1 the middle one (it holds his cup, and slaps), a2 the low one (it props him up, and sweeps). `at` frames are where
+// a fist can come down, by how far out. Skipped by tools/bake_packs.mjs.
+import { P } from './_vel_mount.mjs';
+const B = (o) => P({ part: 'body', ...o }), H = (o) => P({ part: 'head', ...o }), A = (s, o) => P({ part: 'arm', s, ...o });
+export const REACH = [128, 170, 212, 250];
+const T = (t, m) => [H({ turn: t, mood: 'hard', jaw: 0, ...m }), H({ turn: t, mood: 'rage', jaw: 26, hot: 1, hd: -6 })];
+export const CLIPS = {
+  body: { p: [B({}), B({ breath: 0.6 }), B({ breath: 1 }), B({ breath: 0.5 })], d: [12, 10, 14, 10], loop: 1 },
+  gape: { p: [B({ gape: 0.12, breath: 1 }), B({ gape: 0.5, breath: 1.6 }), B({ gape: 1, breath: 2 }), B({ gape: 0.92, breath: 1.7 })], d: [8, 6, 5, 5] },
+  choke: { p: [B({ gape: 0.62, choke: 1, hurt: 1, breath: 1 }), B({ gape: 0.48, choke: 1, hurt: -0.6, breath: 0 })], d: [8, 8], loop: 1 },
+  h0: { p: T(0), d: [9, 9] }, h1: { p: T(0.5), d: [9, 9] }, h2: { p: T(1), d: [9, 9] },
+  hsuck: { p: [H({ turn: 0, mood: 'glad', jaw: 4, hd: 12, drop: 5 }), H({ turn: 0, mood: 'glad', jaw: 12, hd: 8, drop: 4 })], d: [8, 8], loop: 1 },
+  hchoke: { p: [H({ turn: 0.3, mood: 'wide', jaw: 30, hd: -14, drop: -3, roll: 6 }), H({ turn: -0.3, mood: 'wide', jaw: 24, hd: -8, drop: 2, roll: -6 })], d: [7, 7], loop: 1 },
+  hhurt: { p: [H({ turn: 0.4, mood: 'hurt', jaw: 16, hd: 10, drop: 6, roll: -6 })], d: [20] },
+  // the high arm: at rest on his hip; up; held; down at each of four places; and hauled off the floor again
+  a0: { p: [A(0, { h: [176, 74, 70], c: 0.85, d: [-0.7, -0.5, 0.4], e: [1, 0.5, 0.2] }), A(0, { h: [178, 82, 70], c: 0.85, d: [-0.7, -0.5, 0.4], e: [1, 0.6, 0.2] })], d: [22, 22], loop: 1 },
+  a0up: { p: [A(0, { h: [184, 168, 60], c: 0.9, d: [0.2, 1, 0.1], e: [1, -0.4, 0.2] }), A(0, { h: [150, 238, 46], c: 1, d: [0, 1, 0.1], e: [1, 0.1, 0.2] }), A(0, { h: [206, 230, 46], c: 1, d: [0.3, 1, 0.1], e: [1, 0, 0.2] })], d: [8, 8, 8] },
+  a0at: { p: REACH.map((x) => A(0, { h: [x, 46, 74], c: 1, d: [x > 200 ? 0.35 : 0.05, -1, 0.1], e: [1, 0.9, 0.1] })), d: [8, 8, 8, 8] },
+  // the middle arm: his cup, and a drink out of it; drawn back; the slap, at the height of a man's chest; the end of it
+  a1: { p: [A(1, { h: [176, 88, 86], c: 0.35, d: [0.1, 0.9, 0.4], e: [1, -0.6, 0.2], cup: 1 }), A(1, { h: [176, 91, 86], c: 0.35, d: [0.1, 0.9, 0.4], e: [1, -0.6, 0.2], cup: 1 })], d: [20, 20], loop: 1 },
+  a1sip: { p: [A(1, { h: [104, 128, 112], c: 0.35, d: [-0.7, 0.7, 0.2], e: [1, -0.8, 0.4], cup: 1 }), A(1, { h: [70, 146, 122], c: 0.35, d: [-0.9, 0.4, 0.1], e: [1, -0.7, 0.4], cup: 1 })], d: [10, 24] },
+  a1slap: { p: [A(1, { h: [96, 96, 118], c: 0.05, d: [-0.6, 0.6, 0.4], n: [-0.2, 0, 1], e: [1, -0.2, 0.7] }), A(1, { h: [70, 82, 126], c: 0, d: [-1, 0.2, 0.2], n: [-0.1, 0, 1], e: [1, -0.2, 0.8] }), A(1, { h: [196, 58, 96], c: 0, d: [1, 0, 0.2], n: [0, 0, 1], e: [0.6, 1, 0.4] }), A(1, { h: [226, 70, 60], c: 0.15, d: [1, 0.3, -0.2], n: [0, 0.2, 1], e: [0.4, 1, 0.4] })], d: [9, 20, 6, 14] },
+  // the low arm: his weight is on it; lifted and drawn in; out along the floor
+  a2: { p: [A(2, { h: [156, 17, 92], c: 0.12, d: [0.8, -0.35, 0.5], n: [0, -1, 0], e: [1, 0.9, 0.1] }), A(2, { h: [156, 17, 92], c: 0.12, d: [0.8, -0.35, 0.5], n: [0, -1, 0], e: [1, 1.1, 0.1] })], d: [24, 24], loop: 1 },
+  a2sweep: { p: [A(2, { h: [118, 34, 118], c: 0.3, d: [-0.3, 0.2, 1], n: [1, 0, 0.3], e: [1, 0.5, 0.4] }), A(2, { h: [98, 24, 126], c: 0.05, d: [-0.5, 0.05, 0.9], n: [0.9, 0, 0.4], e: [1, 0.5, 0.5] }), A(2, { h: [216, 20, 96], c: 0.1, d: [0.9, 0, 0.5], n: [0.5, 0, -0.9], e: [0.5, 1, 0.2] }), A(2, { h: [232, 22, 60], c: 0.2, d: [1, 0.05, -0.1], n: [0, 0, -1], e: [0.4, 1, 0.2] })], d: [9, 20, 6, 14] },
+  // all of them flung out: he is choking, or he is about to be larger
+  aout: { p: [A(0, { h: [196, 206, 40], c: 0, d: [0.6, 0.9, 0.1], n: [0, 0, 1], e: [1, -0.3, 0.2] }), A(1, { h: [232, 118, 56], c: 0, d: [1, 0.35, 0.1], n: [0, 0, 1], e: [0.6, 0.9, 0.2] }), A(2, { h: [226, 44, 70], c: 0, d: [1, 0, 0.2], n: [0, 0, 1], e: [0.6, 1, 0.2] })], d: [8, 8, 8] },
+};

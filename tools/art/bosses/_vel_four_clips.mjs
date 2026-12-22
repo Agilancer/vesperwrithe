@@ -1,0 +1,7 @@
+// All Four of Him: each head's looks (n0..n3), the wheels of the necks, the heap (_vel_four.mjs). Skipped by tools/bake_packs.mjs.
+import { P } from './_vel_four.mjs';
+const H = (who, o) => P({ who, ...o }), set = (who, m) => ({ p: [H(who, { ...m }), H(who, { ...m, jaw: 13 }), H(who, { ...m, turn: 0.1 }), H(who, { ...m, ...[{ mood: 'hard', hd: 16 }, { mood: 'rage', hd: -12, jaw: 20 }, { mood: 'rage', hd: -22, jaw: 8, hot: 1 }, { mood: 'shut', hd: 14, weep: 1.4 }][who] }), H(who, { ...m, ...[{ mood: 'wide', hd: 4, jaw: 6 }, { mood: 'rage', hd: 14, jaw: 34 }, { mood: 'rage', hd: 6, jaw: 34, hot: 1, blow: 24 }, { mood: 'hurt', hd: -12, jaw: 30, weep: 2.4 }][who] }), H(who, { mood: 'wide', jaw: 28, hd: -20, roll: 6 }), H(who, { mood: 'shut', jaw: 18, hd: 24, glass: 3 })], d: [10, 10, 10, 10, 10, 10, 10] });
+export const RAD = [40, 36, 32, 29, 26];
+// n<who>: 0 at rest, 1 speaking, 2 seen from the front, 3 about to, 4 at it, 5 struck, 6 dead
+export const CLIPS = { n0: set(0, { mood: 'calm' }), n1: set(1, { mood: 'hard' }), n2: set(2, { mood: 'rage', jaw: 5, hot: 1 }), n3: set(3, { mood: 'hurt', weep: 1, jaw: 4 }),
+  neck: { p: RAD.map((r) => P({ part: 'neck', r })), d: [1, 1, 1, 1, 1] }, neckb: { p: RAD.map((r) => P({ part: 'neck', r, lit: 1 })), d: [1, 1, 1, 1, 1] }, heap: { p: [P({ part: 'heap' }), P({ part: 'heap', breath: 1 }), P({ part: 'heap', breath: 2 })], d: [12, 12, 12] } };
