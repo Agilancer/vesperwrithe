@@ -38,7 +38,8 @@ const stills = new Map(); export const still = (mt) => { if (!stills.has(mt)) st
 export const painted = (R) => { const k = 'p' + R.join(); if (!dyes.has(k)) dyes.set(k, { R, b: R.length * 0.42, amp: 2, tex: 'wood' }); return dyes.get(k); };
 const TEX = { none: () => 0, ashlar: (x, y, u, v, s) => (vnoise(x / 17, y / 12, s) - 0.5) * 0.75 + (vnoise(x / 5, y / 3.6, s + 1) - 0.5) * 0.45, stone: (x, y, u, v, s) => (vnoise(x / 13, y / 10, s) - 0.5) * 1.3 + (vnoise(x / 4.5, y / 3.2, s + 1) - 0.5) * 0.7 - (vnoise(x / 2.3, y / 1.7, s + 2) > 0.88 ? 0.9 : 0),
   wood: (x, y, u, v, s) => (vnoise(u / 17, v / 1.3, s) - 0.5) * 1.6 + (vnoise(u / 40, v / 5, s + 1) - 0.5) * 0.7 - (vnoise(u / 22, floor(v / 2.6) * 7.3, s + 2) > 0.74 && abs(((v % 2.6) + 2.6) % 2.6 - 1.2) < 0.55 ? 1.1 : 0), iron: (x, y, u, v, s) => (vnoise(x / 6, y / 6, s) - 0.5) * 0.9, straw: (x, y, u, v, s) => (vnoise(u / 9, v / 0.95, s) - 0.5) * 2.7,
-  cloth: (x, y, u, v, s) => (vnoise(x / 9, y / 7, s) - 0.5) * 0.8, daub: (x, y, u, v, s) => (vnoise(x / 26, y / 15, s) - 0.5) * 1.5 + (vnoise(x / 7, y / 5, s + 1) - 0.5) * 0.9 };
+  cloth: (x, y, u, v, s) => (vnoise(x / 9, y / 7, s) - 0.5) * 0.8, daub: (x, y, u, v, s) => (vnoise(x / 26, y / 15, s) - 0.5) * 1.5 + (vnoise(x / 7, y / 5, s + 1) - 0.5) * 0.9,
+  wash: (x, y, u, v, s) => (vnoise(x / 3.2, y / 24, s) - 0.5) * 0.62 + (vnoise(x / 52, y / 30, s + 1) - 0.5) * 0.7 };
 
 export class Town extends Work {
   constructor(P, x, y, w, h) { super(ceil(w), ceil(h)); this.P = P; this.ox = round(x); this.oy = round(y); this.sd = 1 + (abs(this.ox * 7 + this.oy * 3) % 997); this.lum = new Map(); this.after = []; }

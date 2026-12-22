@@ -21,22 +21,26 @@ const LIME = [['#b8aa5c', '#6c6630'], ['#7c8a3a', '#425424'], ['#dcb67c', '#986c
 
 // ---------------------------------------------------------------- the horse (his poll stands at (40, 22) of his picture)
 const HORSE = { room: 'bellmourn_inn', x: 345, y: 287 }, UP = ['l3', 'l2', 'l1', 'h0', 'h1', 'h2', 'h3', 'h4'], REST = 3;
-const hs = { l: REST, t: 0, act: null, at: 0, next: 120, toss: -1, seen: 0 };
 // a habit is a run of pictures [frame, ticks] at the height he is holding his head
 const HABIT = {
   l0: [[['h0e', 5], ['h0E', 9], ['h0e', 5], ['h0', 10], ['h0e', 4], ['h0E', 6], ['h0e', 4]], [['h0f', 12], ['h0', 6], ['h0f', 8]], [['h0w', 4], ['h0W', 7], ['h0w', 4]], [...Array(6)].flatMap(() => [['h0c', 10], ['h0', 6], ['h0C', 10], ['h0', 6]]), [['h0s', 10], ['h0', 5], ['h0s', 14], ['h0b', 16]], [['h0w', 20], ['l1w', 50], ['l1W', 150], ['l1w', 16], ['h0w', 10], ['h0', 6], ['h0e', 5], ['h0E', 5], ['h0e', 5]]],
   l2: [[['h2e', 14], ['h2', 8], ['h2e', 7]], [['h2f', 16]], [['h2W', 7]], [['h2s', 10], ['h2', 6], ['h2s', 12]]], l3: [[['l3s', 9], ['l3', 7], ['l3s', 9], ['l3', 7], ['l3s', 12]], [['l3W', 9]], [['l3c', 8], ['l3', 6], ['l3c', 8], ['l3', 6], ['l3c', 8]]] };
-function horse() {
+function horse(hs, X) {
   if (hs.t === G.tick) return hs.pic || 'h0'; const n = min(4, max(1, G.tick - hs.t)); hs.t = G.tick; if (motion?.matches) return (hs.pic = 'h0');
-  const p = G.player, dx = p.x - 372, near = abs(dx) < 62 && p.onGround, far = abs(dx) > 190; if (abs(dx) < 110 && p.atk && hs.toss < 0) { hs.toss = 0; hs.act = null; }
+  const p = G.player, dx = p.x - X - 27, near = abs(dx) < 62 && p.onGround, far = abs(dx) > 190; if (abs(dx) < 110 && p.atk && hs.toss < 0) { hs.toss = 0; hs.act = null; }
   if (hs.toss >= 0) { hs.toss += n; const T = hs.toss; if (T > 150) hs.toss = -1; else return (hs.pic = ['h1', 'h2', 'h3', 'h4', 'h4', 'h3', 'h2', 'h1', 'h2', 'h3', 'h4', 'h3', 'h2'][floor(T / 4)] || (T < 78 ? (floor(T / 6) & 1 ? 'h2s' : 'h2') : 'h2f')); }
-  if (hs.act) { hs.at += n; let q = hs.at; for (const [f, d] of hs.act) { if (q < d) return (hs.pic = f); q -= d; } hs.act = null; hs.next = G.tick + 50 + floor(hash(G.tick, 3) * (far ? 190 : 110)); }
+  if (hs.act) { hs.at += n; let q = hs.at; for (const [f, d] of hs.act) { if (q < d) return (hs.pic = f); q -= d; } hs.act = null; hs.next = G.tick + 50 + floor(hash(G.tick + X, 3) * (far ? 190 : 110)); }
   const want = far ? REST : near ? 0 : 5; if (hs.l !== want) { if (G.tick % 4 === 0) hs.l += sign(want - hs.l); return (hs.pic = UP[hs.l]); }
-  if (G.tick >= hs.next) { const L = HABIT[want === REST ? 'l0' : want ? 'l2' : 'l3']; hs.act = L[floor(hash(G.tick, 7) * L.length)]; hs.at = 0; hs.blow = hs.act.some(([f]) => /s$/.test(f)) ? G.tick : hs.blow; }
+  if (G.tick >= hs.next) { const L = HABIT[want === REST ? 'l0' : want ? 'l2' : 'l3']; hs.act = L[floor(hash(G.tick + X, 7) * L.length)]; hs.at = 0; hs.blow = hs.act.some(([f]) => /s$/.test(f)) ? G.tick : hs.blow; }
   return (hs.pic = UP[hs.l]); }
 // his breath on the cold: a small cloud blown from the nostril, that slows, swells, lifts and is gone
 function breath(g, x, y, u, i, hard) { const d = (1 - (1 - u) ** 2) * (hard ? 26 : 15), r = 1.6 + u * (hard ? 5 : 3.6), a = (hard ? 0.5 : 0.4) * min(1, u * 9) * (1 - u); for (const [k, w, c, p] of [[0, 1, 0, 0.55], [0.55, 0.7, 0, 0.55], [-0.4, 0.6, 1, 0.75]]) halo(g, MOON[c], round(x - d - k * r * 1.5), round(y + d * 0.34 - u * u * 7 + (k < 0 ? -r * 0.45 : k * r * 0.5) + (i & 1)), max(1, round(r * w)), a * p); }
-function drawHorse(g, cx, cy) { const x = HORSE.x - cx, y = HORSE.y - cy; if (x > G.ww || x < -72) return; const k = horse(); draw(g, A, 'horse_' + k, x, y); if (motion?.matches) return; const N = ART.atlases[A].nose?.[k]; if (!N) return;
+const stalled = (n = 0) => ({ l: REST, t: 0, act: null, at: 0, next: 120 + n * 47, toss: -1, seen: 0 }), hs = stalled();
+function drawHorse(g, cx, cy) { horseAt(g, hs, HORSE.x, HORSE.y, cx, cy); }
+const HERD = { room: null, L: [] };
+// the horses of a stable (src/cityair.js): each with its own mind; list [x, y] the left end of a stall's half door, 40 px over it
+export function horses(g, list, cx, cy) { if (HERD.room !== G.room) { HERD.room = G.room; HERD.L = list.map((_, n) => stalled(n)); } list.forEach(([x, y], n) => horseAt(g, HERD.L[n], x, y, cx, cy)); }
+function horseAt(g, hs, X, Y0, cx, cy) { const x = X - cx, y = Y0 - cy; if (x > G.ww || x < -72 || y > G.wh || y < -64) return; const k = horse(hs, X); draw(g, A, 'horse_' + k, x, y); if (motion?.matches) return; const N = ART.atlases[A].nose?.[k]; if (!N) return;
   const hard = /s$|h4/.test(k); for (let i = 0; i < 2; i++) { const L = hard ? 34 : 128, u = frac(G.tick / L + i * 0.5), on = hard || u < 0.42; if (on) breath(g, x + N[0], y + N[1], hard ? u : u / 0.42, i, hard); } }
 
 // ---------------------------------------------------------------- the smoke, the bats
