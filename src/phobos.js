@@ -16,6 +16,7 @@ import { Room, ROOMS, TILE, T } from './rooms.js';
 import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, shuffled, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { DESIGNED, PLANS, SIDES, HANDS } from './areas/index.js';
+import { NIGHT, sky, smokes } from './nightsky.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
 
 export const LAND = 'City State of Phobos';
@@ -212,9 +213,10 @@ export const GATE = { W: 120, H: 25, F: 21, bridge: [54, 69], pier: [70, 77], mo
   leaf: { L: 256, T: 16, x: 1114, y: 344 }, water: 24 };
 function phobosGate() {
   const { W, H, F } = GATE;
-  const r = new Room('phobos_gate', 'The Gate of Phobos', W, H, { lv: 1, theme: 'phobos_gate', music: 'road', land: LAND, start: [4 * TILE, F * TILE], mapX: -36, mapY: 1, mapW: 3, mapH: 1, wide: true, sky: 'barbican', order: 9,
-    // outside the wall: the woods behind him, the castle far off over the city, clouds; no roofs of the city yet
-    skyl: [{ s: 'clouds2', p: 0.02, top: 4, drift: 0.02 }, { s: 'mountains', p: 0.04, y: 170 }, { s: 'ph_castle', p: 0.01, at: 40, y: 330 }, { s: 'firs_far', p: 0.12, y: 150 }] });
+  const r = new Room('phobos_gate', 'The Gate of Phobos', W, H, { lv: 1, theme: 'phobos_gate', music: 'road', land: LAND, start: [4 * TILE, F * TILE], mapX: -36, mapY: 1, mapW: 3, mapH: 1, wide: true, sky: 'barbican', order: 9 });
+  // under the wood's last sky: the city burning over its walls, its three smokes, the moon come round behind the drum (src/world.js drawSky)
+  r.wsky = { night: NIGHT[6], L: sky(6, { moon: { fx: 0.68, y: 62 }, drop: ['woods_s6near', 'woods_s6mid'], swap: { woods_s6far: 'woods_endfar', woods_s6glow: { s: 'woods_endglow', y: 302 }, smoke: { y: 270, plumes: smokes(160, 172, 1.9) } } }) };
+  r.noPlate = true;   // painted whole: nothing of the shared landmark plates stands in it
   r.solid(0, F, 49, H - 1);                     // the road from the woods, and the counterscarp
   r.solid(GATE.bridge[0], F, GATE.bridge[1], F); // the drawbridge's leaf, let down over the moat (taken up again while it stands raised: src/gatescene.js)
   r.solid(GATE.pier[0], F, GATE.pier[1], H - 1); // the stone pier it is let down from

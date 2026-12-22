@@ -1,0 +1,20 @@
+// The skies of the Gallowswood, stretch by stretch (src/woods.js), and of the Gate of Phobos past it (src/phobos.js), which
+// stands under the last of them, so the burning city and its smoke run on from the wood to the wall. Lists only.
+// The night behind each stretch (src/world.js drawSky; pictures from tools/art/woods_sky.mjs), far to near. p: how fast a
+// layer slides, y: its top above the foot of the view (defaults to the strip height). `moon` stands the moon: fx across the view, y down it. A room may
+// take its own moon or its own list (wsky in the recipe), so the moon is never in the same place twice.
+// the city's three smokes, live (src/plumes.js): from the fires behind its roofs, which stand at (x, y) of the far strip, s times
+// the size of the first sight of it (tools/art/woods_vista.mjs phobos). They go up between its glow and its walls.
+export const smokes = (x, y, s) => [[-128, 4, 128], [22, 5, 150], [160, 3.6, 112]].map(([dx, w, h]) => ({ x: x + dx * s, y: y - 26 * s, w: w * (0.35 + 0.65 * s), h: h * (0.6 + 0.4 * s), lean: 0.6 + 0.4 * s }));
+const SKY = {
+  1: [{ s: 'woods_moon', moon: 1, fx: 0.78, y: 70 }, { s: 'woods_drift', p: 0.03, y: 300, drift: -0.03 }, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist1', p: 0.12, y: 176, drift: -0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }],
+  2: [{ s: 'woods_moon', moon: 1, fx: 0.5, y: 56 }, { s: 'woods_s2far', p: 0.06 }, { s: 'woods_mist2', p: 0.12, y: 158, drift: -0.05 }, { s: 'woods_s2mid', p: 0.18 }, { s: 'woods_mist2', p: 0.26, y: 132, dx: 420, drift: -0.08 }, { s: 'woods_s2near', p: 0.4 }],
+  3: [{ s: 'woods_moonL', moon: 1, fx: 0.5, y: 100 }, { s: 'woods_s3far', p: 0.06 }, { s: 'woods_mist3', p: 0.12, y: 148, drift: -0.05 }, { s: 'woods_s3mid', p: 0.18 }, { s: 'woods_mist3', p: 0.26, y: 124, dx: 420, drift: -0.08 }, { s: 'woods_s3near', p: 0.4 }],
+  4: [{ s: 'woods_moon', moon: 1, fx: 0.7, y: 96 }, { s: 'woods_driftV', p: 0.03, y: 330, drift: -0.09 }, { s: 'woods_s4far', p: 0.06 }, { s: 'woods_mist4', p: 0.12, y: 150, drift: -0.07 }, { s: 'woods_s4mid', p: 0.18 }, { s: 'woods_s4near', p: 0.4 }],
+  5: [{ s: 'woods_moonV', moon: 1, fx: 0.6, y: 64 }, { s: 'woods_s5far', p: 0.06 }, { s: 'woods_mist5', p: 0.12, y: 160, drift: -0.05 }, { s: 'woods_s5mid', p: 0.18 }, { s: 'woods_mist5', p: 0.26, y: 138, dx: 420, drift: -0.06 }, { s: 'woods_s5near', p: 0.4 }, { s: 'woods_mist5', p: 0.46, y: 100, dx: 256, drift: -0.1 }],
+  6: [{ s: 'woods_moonS', moon: 1, fx: 0.56, y: 45 }, { s: 'woods_driftE', p: 0.03, y: 320, drift: -0.05 }, { s: 'woods_s6glow', p: 0.06, y: 253 }, { s: 'smoke', p: 0.06, y: 270, w: 1280, plumes: smokes(1180, 146, 1) }, { s: 'woods_s6far', p: 0.06 }, { s: 'woods_mist6', p: 0.12, y: 156, drift: -0.05 }, { s: 'woods_s6mid', p: 0.18 }, { s: 'woods_s6near', p: 0.4 }],
+};
+// the night over each stretch, in its own colour (tools/art/woods_vista.mjs NIGHTS)
+export const NIGHT = { 1: 'woods_nightA', 2: 'woods_nightB', 3: 'woods_nightA', 4: 'woods_nightC', 5: 'woods_nightE', 6: 'woods_nightD' };
+export const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop || []).includes(l.s)).map((l) => (l.moon ? { ...l, ...(o.moon || {}) } : o.swap && o.swap[l.s] ? { ...l, ...(typeof o.swap[l.s] === 'string' ? { s: o.swap[l.s] } : o.swap[l.s]) } : l));
+  for (const a of o.add || []) L.splice(L.findIndex((l) => l.s === a.after) + 1, 0, a); return L; };
