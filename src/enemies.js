@@ -640,7 +640,7 @@ function drawBar(ctx, e, cx, cy) {
   else if (k === 'portc') { if (!e.open) { if (g) draw(ctx, 'gates', 'portc', x, y); else { ctx.fillStyle = '#3a4560'; ctx.fillRect(x0, y0, w, h); } } }
   else if (k === 'seal') { if (!e.open) draw(ctx, 'props', 'seal', x, y); }
   else if (k === 'gaol' || k === 'keep') { if (!e.open) { if (g) draw(ctx, 'gates', k === 'gaol' ? 'sealGaol' : 'sealKeep', x, y); else { ctx.fillStyle = '#141828'; ctx.fillRect(x0 - 8, y0 - 16, w + 16, h + 16); } } }
-  else if (k === 'dark') { if (!e.open) { veil(ctx, x0, y0, w, h, '#04030c', 16); for (let i = 0; i < 6; i++) { const yy = y0 + ((e.t * 0.6 + i * 13) % h); veil(ctx, x0 - 6, yy, w + 12, 6, '#04030c', 9); } } }
+  else if (k === 'dark') { if (!e.open) { const q = e.head ? 0 : 6; veil(ctx, x0, y0, w, h, '#04030c', 16); for (let i = 0; i < 6; i++) { const yy = y0 + ((e.t * 0.6 + i * 13) % h); veil(ctx, x0 - q, yy, w + q * 2, 6, '#04030c', 9); } } }
   else if (k === 'spirit') { const lv = e.open ? 3 : 8 + Math.round(Math.sin(e.t * 0.1) * 2); veil(ctx, x0 - 2, y0, w + 4, h, '#c995ff', lv); veil(ctx, x0 + w / 2 - 2, y0, 4, h, '#ffffff', e.open ? 3 : 10); }
   else if (k === 'fake' && e.open) { const m = themeMeta(G.room.theme); veil(ctx, x0, y0, w, h, m.lit || '#b9c4d6', 3); ctx.fillStyle = m.lit || '#b9c4d6'; for (let i = 0; i < w; i += 2) { ctx.fillRect(x0 + i, y0, 1, 1); ctx.fillRect(x0 + i, y0 + h - 1, 1, 1); } }
 }

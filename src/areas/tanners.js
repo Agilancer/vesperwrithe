@@ -88,7 +88,7 @@ const ROOM = {
   // acolyte reads by the drying lamps; put them out the first time through.
   tanners_5(r, K) {
     over(r, { fx: 0.6, y: 90 }, { up: 60 }); K.air(1, 2, 78, 22); flight(K, 68, 22, 21, -1); lip(K, 46, 47); flight(K, 38, 22, 10, -1); K.plat(6, 28, 13);
-    K.candles(23, 6, 24, 54, 74); K.candles(13, 14, 25);
+    K.candles(23, 12, 24, 54, 74); K.candles(13, 14, 18);
     K.ent('chest', 9, 13, { item: 'arms', id: r.id });
     K.foe('bloodacolyte', 20, 23);
     r.scen = { type: 'snuff', title: 'THE DRYING LAMPS', text: 'THE WATCH COUNTS THE HIDES BY THESE LAMPS. PUT OUT EVERY ONE.', pool: ['watchman'], points: [P(12, 23), P(30, 23), P(72, 23)], max: 3, every: 110 };
@@ -123,7 +123,7 @@ const ROOM = {
     r.calm = [[16, 8, 45, 17], [78, 8, 107, 17]];   // nothing is stood on what stands in the liquor
     K.air(1, 2, 118, 17); flight(K, 58, 17, 16, 1); lip(K, 74, 75);
     pit(r, K, 'woad', 16, 28, 18); pit(r, K, 'madder', 33, 45, 18); pit(r, K, 'weld', 78, 90, 18); pit(r, K, 'woad', 95, 107, 18); K.plat(21, 23, 18).plat(38, 40, 18).plat(83, 85, 18).plat(100, 102, 18);
-    K.candles(18, 4, 30, 54, 92, 115);
+    K.candles(18, 4, 32, 54, 94, 115);
     K.ent('chest', 7, 18, { item: 'gold', id: r.id }).ent('sign', 76, 18, { text: 'THE WOAD PITS. THE LIQUOR IS DEEP. KEEP TO THE KERBS AND THE LIDS.' });
     K.foe('watchman', 12, 18).foe('bloodacolyte', 109, 18);
   },
@@ -131,7 +131,7 @@ const ROOM = {
   // end. The first time through, the Watch shuts it and comes down on him.
   tanners_a(r, K) {
     K.air(1, 2, 78, 22).solid(1, 2, 24, 5).solid(40, 2, 78, 5).solid(1, 18, 4, 22).down(5, 18, 5, 22); flight(K, 48, 22, 21, -1); lip(K, 26, 27);
-    K.plat(56, 64, 19); K.candles(23, 13, 66); K.ent('vessel', 62, 19, { what: 'mana', id: r.id });
+    K.plat(56, 64, 19); K.candles(23, 15, 66); K.ent('vessel', 62, 19, { what: 'mana', id: r.id });
     K.foe('watchman', 52, 23).foe('bonewitch', 60, 23);
     r.scen = { type: 'ambush', title: 'THE CELLAR IS SHUT', text: 'THE WATCH HAS BARRED THE DYERS\' CELLAR. PUT DOWN ALL WHO COME.', waves: [[at('watchman', 14, 23), at('watchman', 52, 23)], [at('bloodacolyte', 54, 23), at('watchman', 14, 23)], [at('watchman', 16, 23, { elite: true }), at('bonewitch', 62, 23), at('watchman', 54, 23)]] };
   },
