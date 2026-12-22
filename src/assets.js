@@ -62,9 +62,13 @@ function trimLazy() {
     held -= size(k); n--; o.img = o.fc = o.tints = null; delete ART.atlases[k];
   }
 }
+// a store of small painted canvases (tints, glows, the pictures an art or a familiar is drawn with) gives its emptier here:
+// it is emptied at every room's door with the rest, and fills again as things are drawn
+const SWEPT = []; export const swept = (f) => { SWEPT.push(f); };
 // at every room's door (src/world.js enterRoom): the frames cut and tinted in the last room go (they are cut again as they
 // are drawn), and the sheets over the measure. `lost`: a browser that dropped its canvases has blanked the mirrored sheets too.
 export function trimArt(lost = false) {
+  for (const f of SWEPT) f();
   for (const [k, a] of Object.entries(ART.atlases)) { if (LAZY[k]) { a.fc = {}; a.warm = false; } else if (lost && k.includes('@')) delete ART.atlases[k]; else if (lost && a.flip && a.img) { a.flip = mirrored(a.img); a.tints = {}; } }
   trimLazy();
 }

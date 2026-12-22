@@ -19,7 +19,7 @@ const { armAtk, strPart, PLACE, K } = await import('../src/heft.js');
 const { force, poll } = await import('../src/input.js');
 const { T, TILE } = await import('../src/rooms.js');
 const { atlases } = JSON.parse(readFileSync('assets/art.json'));
-globalThis.fetch = async () => ({ json: async () => ({ atlases: Object.fromEntries(Object.entries(atlases).filter(([, a]) => a.lazy)), sky: {}, rooms: {} }) });
+globalThis.fetch = async () => ({ ok: true, json: async () => ({ atlases: Object.fromEntries(Object.entries(atlases).filter(([, a]) => a.lazy)), sky: {}, rooms: {} }) });
 await loadArt(); ART.atlases = atlases;
 G.room = { at: (x, y) => (y >= 10 ? T.SOLID : T.AIR) }; G.rw = 640; G.rh = 320;
 

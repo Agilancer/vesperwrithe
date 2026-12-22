@@ -2,7 +2,8 @@
 // that leave his hand (boomerangs, a pistol ball, the powder flash). Everything is painted here on the pixel grid:
 // icons from character grids pushed through master ramps, effects as banded fields (no alpha, no dither noise).
 import { Img, grid, clamp, lerp, hash, rad, Atlas, sheet } from './px.mjs';
-import { ribbon, band } from './rig.mjs';
+import { ribbon, band, Frame } from './rig.mjs';
+import { drawRoad, roadFly } from './arms_parts.mjs';
 import { ENV as E, HERO as P, ZOMBIE as Z, GORE, INK } from './palette.mjs';
 import { ARMOUR, CLOAKS, BOOTS, RINGS, SPELLS } from '../../src/gear.js';
 
@@ -232,11 +233,16 @@ const FX = {
   bolt: { n: 3, dur: 4, o: 'c', paint: (el, f) => field(14, 8, el, (x, y) => Math.max(
     tongue(el, x, y, [[0.5, 1.5, 0.5][f], 4 + [0, 0.7, -0.7][f]], [13.8, 4], (el.jag ? 2.6 : [3.5, 3.8, 3.3][f]), 0.72, '', 1),
     el.jag ? blob(el, x, y, 10.5, 4, 2.6, 2.6) : 0)) },
-  // a pulsing ball with a core
-  orb: { n: 3, dur: 6, o: 'c', paint: (el, f) => { const r = [4.3, 5.4, 4.8][f], k = el.norm === 1 ? 1.25 : 1; return field(11, 11, el, (x, y) => {
-    const out = blob(el, x, y, 5.5, 5.5, r * k), inn = blob(el, x, y, 5.5 - 0.5, 5.5 - 0.5, r * k * [0.95, 0.8, 1][f]);
-    let v = out <= 0 ? 0 : Math.max(0.05, Math.min(out * 2.2, inn));
-    if (f === 1 && out > 0.1 && out < 0.34 && !el.solid && ((Math.atan2(y - 5.5, x - 5.5) / Math.PI * 3 + 6) % 2) < 0.6) v = 0;   // the swell breaks its rim
+  // a turning ball of the stuff, its heart set toward the light, licked round by what it is made of: flames, facets, forks,
+  // rays; earth is a stone that tumbles. Four frames of a quarter turn from one lick to the next, so the loop never jumps
+  orb: { n: 4, dur: 4, o: 'c', paint: (el, f) => { const c = 8.5, ice = el.norm === 1, rays = el === ELS.holy, N = ice || rays ? 4 : 3, st = (Math.PI * 2) / N; return field(17, 17, el, (x, y) => {
+    const dx = x - c, dy = y - c, at = (a, r) => [c + Math.cos(a) * r, c + Math.sin(a) * r];
+    if (el.solid) { const a = (f * Math.PI) / 8 + 0.3, u = dx * Math.cos(a) + dy * Math.sin(a), w = dy * Math.cos(a) - dx * Math.sin(a); return Math.min(1 - Math.abs(u) / 5.8, 1 - Math.abs(w) / 4.9, 1.14 - (Math.abs(u) + Math.abs(w)) / 8.2); }
+    const r = [4.6, 4.9, 5.2, 4.9][f], out = 1 - Math.hypot(dx, dy) / r, inn = 1 - Math.hypot(dx - 0.8, dy + 0.8) / r; let v = out <= 0 ? 0 : Math.max(0.1, Math.min(1, inn * 1.25));
+    if (out <= 0.1) for (let i = 0; i < N; i++) { const a = i * st + (f * st) / 4;
+      if (ice || rays) v = Math.max(v, tongue(el, x, y, at(a, 3.4), at(a, 8.3), ice ? 1.7 : 1.25, 0.12, '', 1) * 0.6);
+      else if (el.jag) v = Math.max(v, tongue(el, x, y, at(a, 3.6), at(a - 0.35, 8.2), 1.5, 0.1, '', 1) * 0.7);
+      else v = Math.max(v, tongue(el, x, y, at(a, 3.7), at(a - 0.62, 7), 1.7, 0.2, '', 1) * 0.55, tongue(el, x, y, at(a - 0.5, 6), at(a - 0.98, 7.9), 1.05, 0.2, '', 1) * 0.4); }   // a lick that curls back round the ball
     return v; }); } },
   // a long thin spear
   lance: { n: 2, dur: 3, o: 'c', paint: (el, f) => field(30, 6, el, (x, y) => Math.max(
@@ -267,27 +273,21 @@ const FX = {
     v = Math.max(v, ring(57.5, 13.6, 3.6, 1.3, [10, 0, 11.5][f], [6, 6.5, 7.5][f], 0), ring([43, 30, 16][f], [12.8, 12, 10.6][f], 3, 1.1, 0, [6.5, 8, 8.8][f], 0));
     for (const [gx, gy, l] of [[3.2, 50, 7], [26.6, 44, 8], [6, 27, 6], [24.4, 22, 7], [2.6, 13, 6], [27.4, 60, 6]]) { const top = ((gy - f * 9 + 56) % 56) + 1; v = Math.max(v, tongue(el, x, y, [gx, top + l], [gx, top], el.jag ? 1.4 : 1.7, 0.7, '', 0.6)); }
     return v; }) },
-  // the hit: a knot with four spikes, then spokes with the middle gone, then a few flying bits
-  burst: { n: 3, dur: 3, o: 'c', paint: (el, f) => field(14, 14, el, (x, y) => { let v = f === 0 ? blob(el, x, y, 7, 7, 3.3) : 0;
-    const n = [4, 6, 5][f], r0 = [0.5, 2.6, 4.6][f], r1 = [6.6, 6.9, 7][f], w = [1.9, 1.7, 1.5][f];
-    for (let i = 0; i < n; i++) { const a = rad([45, 15, 40][f] + (i * 360) / n), ux = Math.cos(a), uy = Math.sin(a); v = Math.max(v, tongue(el, x, y, [7 + ux * r0, 7 + uy * r0], [7 + ux * r1, 7 + uy * r1], w, [0.25, 0.4, 0.55][f], 'tongue', 0.5)); }
+  // the hit: a hard star of light, long on the cross and short between; the star thrown open; the shards flying; the last of them going out
+  burst: { n: 5, dur: 2, o: 'c', paint: (el, f) => field(29, 29, el, (x, y) => { const c = 14.5; let v = 0;
+    const ray = (deg, r0, r1, w, tp, heat = 1, amp = 0.6) => { const a = rad(deg), ux = Math.cos(a), uy = Math.sin(a); v = Math.max(v, tongue(el, x, y, [c + ux * r0, c + uy * r0], [c + ux * r1, c + uy * r1], w, tp, 'tongue', amp) * heat); };
+    if (f === 0) { v = Math.min(1, blob(el, x, y, c, c, 5.4) * 1.5); for (let i = 0; i < 4; i++) { ray(i * 90 + 14, 0, i & 1 ? 9.5 : 12.5, 2.9, 0.2); ray(i * 90 + 59, 0, 7.4, 2.3, 0.2); } }
+    else if (f === 1) { const d = Math.hypot(x - c, y - c); if (d > 3.4) { v = Math.max(0, 1 - Math.abs(d - 6) / 2.1) * 0.8; for (let i = 0; i < 4; i++) { ray(i * 90 + 14, 3.4, i & 1 ? 11.5 : 14.2, 2.7, 0.3); ray(i * 90 + 59, 3.4, 10, 2.2, 0.3); } } }
+    else if (f === 2) for (let i = 0; i < 8; i++) ray(i * 45 + 14, i & 1 ? 6.4 : 7.6, i & 1 ? 11 : 14.2, 2, 0.62, 0.86);
+    else if (f === 3) for (let i = 0; i < 6; i++) ray(i * 60 + 28, 9.6 + (i & 1), 13.4 + (i & 1), 1.6, 0.6, 0.6);
+    else for (let i = 0; i < 4; i++) ray(i * 90 + 52, 11.4, 14.2, 1.3, 0.6, 0.42);
     return v; }) },
 };
 
 // ---- things thrown and fired
-// Crossblade: four steel edges on a brass hub. Each frame is rasterised at its own angle.
-function crossblade(R, deg, size = 16) {
-  const img = new Img(size, size), c = size / 2;
-  for (let k = 0; k < 4; k++) { const a = rad(deg + k * 90), ux = Math.cos(a), uy = Math.sin(a); ribbon(img, [[c + ux * 0.6, c + uy * 0.6], [c + ux * R * 0.5, c + uy * R * 0.5], [c + ux * R, c + uy * R]], [R * 0.36, R * 0.44, 1], band(P.steel, 2, { hi: 0.25, lo: 0.3 })); }
-  img.rect(c - 1, c - 1, 2, 2, G[3]); img.px(c - 1, c - 1, G[4]); img.px(c, c, G[2]);
-  img.outline(INK); return img;
-}
-// Raven Wing: one black blade bent at the elbow, a cold sheen along the edge that faces the light
-function ravenwing(R, deg, size = 16) {
-  const img = new Img(size, size), c = size / 2, at = (d, r) => [c + Math.cos(rad(d)) * r, c + Math.sin(rad(d)) * r], I = P.iron;
-  ribbon(img, [at(deg + 128, R), at(deg + 150, R * 0.5), at(deg, R * 0.42), at(deg - 150, R * 0.5), at(deg - 128, R)], [1.2, R * 0.46, R * 0.6, R * 0.46, 1.2], (s, u, x, y, nx, ny) => { const q = (nx * -0.7 + ny * -0.7) * s; return q > 0.42 ? GL[4] : q > 0.05 ? I[4] : q > -0.45 ? I[3] : I[2]; });
-  img.outline(INK); return img;
-}
+// The road's two thrown arms are the arms painter's (`drawRoad`, `roadFly`), rasterised fresh at every angle they fly through
+const thrown = (id, k) => { const F = new Frame(40, 40, 20, 20); F.part((L) => roadFly(L, id, [20.5, 20.5], k)); F.finish({ selout: false }); return F.img; };
+const inCell = (id) => { let k = 1, img; for (let i = 0; i < 5; i++) { const F = new Frame(60, 60, 30, 30), u = [Math.SQRT1_2, -Math.SQRT1_2]; F.part((L) => drawRoad(L, id, [30.5, 30.5], u, [u[1], -u[0]], k, k)); F.finish({ selout: false }); const b = F.img.bounds(); img = F.img.crop(b.x, b.y, b.w, b.h); if (b.w <= 16 && b.h <= 16) break; k *= (16 / Math.max(b.w, b.h)) * 0.97; } const o = new Img(16, 16); o.blit(img, (16 - img.w) >> 1, (16 - img.h) >> 1); return o; };
 // coiled whips: two turns of the thong, the stock laid across them, the fall hanging loose
 function whip(kind) {
   const img = new Img(16, 16), cx = 6.5, cy = 6.5, L = P.glove, I = E.iron, T = Z.gambeson;
@@ -332,22 +332,48 @@ const TWINBORE = [
   '554.nBn.......',
   '543...........',
   'BBn...........'];
+// The flash at a pistol's mouth (its left edge is the mouth): a tongue of white fire with a wing of flame either side; torn
+// open and yellow; then the smoke rolling up off it. And the ball it throws, with the streak it leaves.
 const MUZZLE = [[
-  '......b...',
-  '..bccb....',
-  '.bcddcbb..',
-  'bcdwwddccb',
-  'bcdwwdccb.',
-  '.bcddcb...',
-  '..bccb.bb.'], [
-  '....bb.b..',
-  '.bb..cb...',
-  'bc.bcc..bb',
-  'c..cddcb.c',
-  'c..cddccb.',
-  'bc.bccb...',
-  '.bb..cb.bb',
-  '....bb....']];
+  '......c...........',
+  '....bcc...........',
+  '..bcddc...........',
+  '.bcddcb..bb.......',
+  'cdwwdccccccb......',
+  'dwwwwwwwdddddccb..',
+  'dwwwwwwwwwwwddddcb',
+  'dwwwwwwwdddddccb..',
+  'cdwwdccccccb......',
+  '.bcddcb..bb.......',
+  '..bcddc...........',
+  '....bcc...........',
+  '......c...........'], [
+  '.......b..........',
+  '..b...bc...b......',
+  '...b.bcb..........',
+  '..bccdc...bcb.....',
+  '.bc.bcdc..........',
+  '.c...bcddcc..bccb.',
+  '......cdwwdc...bcc',
+  '.c...bcddcc..bccb.',
+  '.bc.bcdc..........',
+  '..bccdc...bcb.....',
+  '...b.bcb..........',
+  '..b...bc...b......',
+  '.......b..........'], [
+  '..........122.....',
+  '.........12332....',
+  '....122..1233321..',
+  '...12332..122321..',
+  '...1233321..11....',
+  '....122321........',
+  '.b....11..........',
+  '...b......b.......',
+  '..................',
+  '.....b............',
+  '..................',
+  '..................',
+  '..................']];
 
 // ---- spell icons: a square plate in the element's colours, a glyph for how the spell flies
 const PLATES = {
@@ -382,15 +408,14 @@ export function bakeGear(atlas = new Atlas(1024)) {
   for (const id of Object.keys(BOOTS)) ic(id, icon(BOOT_ART[id].base || BOOT, BOOT_ART[id].p, BOOT_ART[id]));
   for (const id of Object.keys(RINGS)) ic(id, ringIcon(RING_ART[id]));
   for (const id of ['lash', 'thornchain', 'scourge']) ic(id, whip(id));
-  ic('crossblade', crossblade(6.3, 22)); ic('ravenwing', ravenwing(6.6, -40));
+  ic('crossblade', inCell('crossblade')); ic('ravenwing', inCell('ravenwing'));
   ic('flintlock', icon(FLINTLOCK, GUN_P)); ic('twinbore', icon(TWINBORE, GUN_P));
   for (const [id, s] of Object.entries(SPELLS)) ic(id, spellIcon(s.el, s.kind));
   for (const [shape, d] of Object.entries(FX)) { meta.fx[shape] = { n: d.n, dur: d.dur };
     for (const name of EL_NAMES) for (let f = 0; f < d.n; f++) { const img = d.paint(ELS[name], f); atlas.add(`fx_${shape}_${name}_${f}`, img, { ox: img.w >> 1, oy: d.o === 'b' ? img.h - 1 : img.h >> 1 }); } }
-  [10, 32, 55, 78].forEach((deg, i) => atlas.add(`boom_crossblade_${i}`, crossblade(5.6, deg), { ox: 8, oy: 8 }));
-  [-25, 65, 155, 245].forEach((deg, i) => atlas.add(`boom_ravenwing_${i}`, ravenwing(6.2, deg), { ox: 8, oy: 8 }));
-  atlas.add('bullet_0', grid(['abb', 'bcc'], { a: P.steel[3], b: P.iron[4], c: P.iron[2] }), { ox: 1, oy: 1 });
-  MUZZLE.forEach((rows, i) => atlas.add(`muzzle_${i}`, grid(rows, { b: FL[1], c: FL[2], d: FL[3], w: FL[4] }), { ox: 0, oy: rows.length >> 1 }));
+  for (const id of ['crossblade', 'ravenwing']) for (let i = 0; i < 4; i++) atlas.add(`boom_${id}_${i}`, thrown(id, i), { ox: 20, oy: 20 });
+  atlas.add('bullet_0', grid(['..1112233ddc', '111222334wwd', '..1112233ddc'], { 1: E.mist[1], 2: E.mist[2], 3: P.steel[2], 4: P.steel[3], c: FL[3], d: FL[4], w: FL[5] }), { ox: 10, oy: 1 });
+  MUZZLE.forEach((rows, i) => atlas.add(`muzzle_${i}`, grid(rows, { b: FL[1], c: FL[2], d: FL[3], w: FL[5], 1: E.mist[1], 2: E.mist[2], 3: E.cloud[4] }), { ox: 0, oy: rows.length >> 1 }));
   return { atlas, meta };
 }
 

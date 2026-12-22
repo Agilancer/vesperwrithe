@@ -32,6 +32,12 @@ every engine calls otherwise and which stopped the game and the editor in Firefo
    signature blade has its own `mark` (`MARK`: a twin blade, a crest, thorns, a forked point, a crown guard, a barb, a
    hanging chain, an eye, a halo, wings), drawn by `mark()` in `tools/art/arms_parts.mjs`.
 
+   Every weapon is built as solid lit forms on the arms forge (`tools/art/arms_forge.mjs`: rods, balls, gems, ground plates and blades with
+   their own bevel, fuller, ridge or hamon, each sampled 4 x 4 to a pixel and settled by majority on ONE step of ONE master ramp, so nothing
+   is ever blended), then inked. `tools/art/arms_parts.mjs` says what each kind is made of, the road's thirteen included (`drawRoad`). It is
+   rasterised fresh at every angle; the light stays put while the arm turns. A blade under 4.6 px wide is kept to two halves, or it breaks
+   into a checkerboard on the diagonal.
+
 4. **The sworn blades in hand** (`unbind()`, `OATH_ARMS`): each of the 22 weapons that fight on their own as familiars is
    also forged as a weapon, `oath_<id>` ("Cenotaph Unbound"): its familiar's affliction, an art, and every blow
    struck again by the oath (`echo`, a third of the blow). Forged at depth 17, it is as keen as the depths he has reached,

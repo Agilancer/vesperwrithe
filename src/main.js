@@ -30,6 +30,7 @@ import { makeTitle } from './title.js';
 import { applySecret } from './secrets.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
+import { drawFamFloor, drawFamBehind } from './familiars.js';
 import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 import { makePostFx } from './postfx.js';
 import { updateOrb, drawOrb, drawOrbUnder, spawnOrb } from './soulorb.js';
@@ -310,7 +311,7 @@ function render() {
   drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
   drawGibs(w, cx, cy);
   drawDrops(w, cx, cy);
-  drawEnemies(w, cx, cy);
+  drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
   drawPlayer(w, cx, cy);
   drawMagic(w, cx, cy);
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him

@@ -14,6 +14,7 @@ import { solve, drawHero, CLOTH, STAND_H, HIP_K } from './straker/figure.mjs';
 import { FACES } from './straker/heads.mjs';
 import { buildAnims, prepAnim, dressAnim, A, RAW, ORIG, ANGLES, snapA } from './straker/moves.mjs';
 import { supplemental, decorate } from './stride.mjs';
+import { drawRoad } from './arms_parts.mjs';
 export { solve, drawHero, CLOTH, STAND_H, HIP_K, buildAnims, prepAnim, A, RAW, ORIG, ANGLES, snapA };
 export const S = 1;
 const rb = ribbon, mixv = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)], rad = (d) => (d * Math.PI) / 180;
@@ -33,53 +34,15 @@ function blade(L, h, u, n, o) {
 }
 const bar = (L, a, b, w, R, i = 2) => rb(L, [a, b], [w, w], band(R, i, { hi: 0.2, lo: 0.2 }), { flat: true });
 const knob = (L, c, r, R, i = 2) => L.ellipse(c[0], c[1], r, r, (x, y, a, b) => R[clamp(i + (a * 0.5 - b * 0.7 > 0.3 ? 1 : a * 0.5 - b * 0.7 < -0.45 ? -1 : 0), 0, R.length - 1)]);
+// how each of the road's own weapons is swung and how far it reaches; they are painted by the arms painter (`drawRoad`)
 export const WEAPONS = {
-  // plain road steel: brass cross, worn leather, a nick in the edge
-  shortsword: { cls: 'slash', reach: 33, draw: (L, h, u, n, k = 1) => {
-    bar(L, add(h, u, -2.6 * k), add(h, u, 2.4 * k), 2 * k, P.leather, 3); knob(L, add(h, u, -3.8 * k), 1.5 * k, GD, 2);
-    blade(L, h, u, n, { from: 3.2 * k, to: 33 * k, w: 3.3 * k, tip: 6 * k }); bar(L, add(add(h, u, 2.8 * k), n, -3.8 * k), add(add(h, u, 2.8 * k), n, 3.8 * k), 1.9 * k, GD, 2);
-    L.px(...add(add(h, u, 19 * k), n, -1.6 * k), STL[1]); } },
-  // the gallery sabre: a curved single edge with a dark fuller and a brass D-guard over the knuckles
-  saber: { cls: 'slash', reach: 39, draw: (L, h, u, n, k = 1) => {
-    bar(L, add(h, u, -2.6 * k), add(h, u, 2.2 * k), 2 * k, P.leather, 2);
-    blade(L, h, u, n, { from: 3 * k, to: 39 * k, w: 3 * k, tip: 8 * k, curve: 5.2 * k, single: true, fuller: 24 * k, point: 0.7 });
-    const g0 = add(add(h, u, 2.8 * k), n, 1.6 * k), g1 = add(add(h, u, 2.8 * k), n, -3.4 * k), g2 = add(add(h, u, -0.6 * k), n, -4.2 * k), g3 = add(add(h, u, -3.4 * k), n, -1.4 * k);
-    rb(L, [g0, g1, g2, g3], [1.8 * k, 1.8 * k, 1.5 * k, 1.5 * k], band(GD, 2, { hi: 0.2, lo: 0.2 }), { flat: true }); knob(L, add(h, u, -3.4 * k), 1.3 * k, GD, 3); } },
-  // the mourner's mace: black iron flanges on an oxblood haft, two cold highlights and a bloom of rust
-  mace: { cls: 'slash', anim: 'crush', reach: 34, head: 29, draw: (L, h, u, n, k = 1) => {
-    bar(L, add(h, u, -3 * k), add(h, u, 26 * k), 2 * k, P.leather, 3); knob(L, add(h, u, -3.6 * k), 1.3 * k, IR, 3); bar(L, add(h, u, 24.4 * k), add(h, u, 25.8 * k), 3 * k, IR, 3);
-    const c = add(h, u, 29 * k);
-    for (const a of [0, 60, 120, 180, 240, 300]) { const r = rad(a), d = [u[0] * Math.cos(r) - u[1] * Math.sin(r), u[1] * Math.cos(r) + u[0] * Math.sin(r)], lit = d[0] * LIGHT[0] + d[1] * LIGHT[1]; rb(L, [add(c, d, 1.5 * k), add(c, d, 4.6 * k)], [3 * k, 2 * k], () => IR[lit > 0.35 ? 3 : lit > -0.2 ? 2 : 1], { flat: true }); if (lit > 0.5) L.px(...add(c, d, 4.2 * k), IR[4]); }
-    L.ellipse(c[0], c[1], 2.7 * k, 2.7 * k, (x, y, a, b) => IR[a * 0.5 - b * 0.7 > 0.25 ? 2 : 1]); L.px(c[0] + 0.8 * k, c[1] - 1.2 * k, IR[4]); L.px(c[0] - 1.4 * k, c[1] + 1.4 * k, P.rust[1]); L.px(c[0] - 0.4 * k, c[1] + 2.2 * k, P.rust[0]);
-    bar(L, add(h, u, 33.4 * k), add(h, u, 34.6 * k), 1.6 * k, IR, 3); } },
-  // the vesper rapier: a needle of a blade behind a gilt cup, straight quillons and a knuckle bow
-  rapier: { cls: 'thrust', reach: 45, draw: (L, h, u, n, k = 1) => {
-    bar(L, add(h, u, -2.6 * k), add(h, u, 2 * k), 1.8 * k, IR, 2); knob(L, add(h, u, -3.8 * k), 1.5 * k, GD, 3);
-    blade(L, h, u, n, { from: 3.6 * k, to: 45 * k, w: 1.9 * k, tip: 13 * k, point: 0.8 });
-    bar(L, add(add(h, u, 1.9 * k), n, -4.6 * k), add(add(h, u, 1.9 * k), n, 4.6 * k), 1.2 * k, GD, 2);
-    rb(L, [add(add(h, u, 2.4 * k), n, -3.2 * k), add(add(h, u, -1 * k), n, -4 * k), add(add(h, u, -3.6 * k), n, -1.2 * k)], [1.2 * k, 1.2 * k, 1.2 * k], band(GD, 2, { hi: 0.2, lo: 0.2 }), { flat: true });
-    rb(L, [add(add(h, u, 3 * k), n, -3.4 * k), add(h, u, 4.4 * k), add(add(h, u, 3 * k), n, 3.4 * k)], [2.2 * k, 3.4 * k, 2.2 * k], (s, uu, x, y, nx, ny) => GD[s > 0.2 ? 4 : s < -0.5 ? 2 : 3], { flat: true }); } },
-  // the undercroft claymore: a long grip in oxblood leather, down-swept iron quillons, a blunt ricasso, a fuller
-  claymore: { cls: 'heavy', reach: 56, draw: (L, h, u, n, k = 1) => {
-    bar(L, add(h, u, -7 * k), add(h, u, 2.4 * k), 2.3 * k, P.leather, 3); for (let d = -5.5; d < 2; d += 2.5) L.px(...add(h, u, d * k), P.leather[1]); knob(L, add(h, u, -8.4 * k), 2 * k, IR, 3);
-    blade(L, h, u, n, { from: 3 * k, to: 9 * k, w: 3 * k, tip: 0.01, dark: 1 }); blade(L, h, u, n, { from: 8.6 * k, to: 56 * k, w: 5 * k, tip: 9 * k, fuller: 29 * k });
-    for (const s of [-1, 1]) { const e = add(add(h, u, 5.6 * k), n, s * 6 * k); rb(L, [add(add(h, u, 2.8 * k), n, s * 0.6 * k), e], [2.4 * k, 1.8 * k], band(IR, 3, { hi: 0.2, lo: 0.2 }), { flat: true }); knob(L, e, 1.3 * k, IR, 3); }
-    L.px(...add(h, u, 2.8 * k), IR[4]); } },
-  // the gravedigger's bodkin: a narrow spike on a green-bronze hilt
-  dagger: { cls: 'stab', reach: 21, draw: (L, h, u, n, k = 1) => {
-    bar(L, add(h, u, -2.4 * k), add(h, u, 1.8 * k), 1.9 * k, P.leather, 2); knob(L, add(h, u, -3.3 * k), 1.4 * k, P.verdigris, 1);
-    blade(L, h, u, n, { from: 2.6 * k, to: 21 * k, w: 2.8 * k, tip: 12 * k, point: 0.6 }); bar(L, add(add(h, u, 2.2 * k), n, -2.6 * k), add(add(h, u, 2.2 * k), n, 2.6 * k), 1.7 * k, P.verdigris, 1); } },
-  // whips: only the stock is rigid; the lash is painted per frame by the bake (see `lash`)
-  lash: { cls: 'whip', reach: 6, lash: { len: 64, R: P.leather, a: 4, b: 2 }, draw: (L, h, u) => { bar(L, add(h, u, -2.6), add(h, u, 4), 2, P.leather, 3); knob(L, add(h, u, -3.6), 1.4, GD, 2); } },
-  thornchain: { cls: 'whip', reach: 6, lash: { len: 70, R: IR, a: 4, b: 2, barb: 1 }, draw: (L, h, u) => { bar(L, add(h, u, -2.6), add(h, u, 4), 2.2, P.leather, 2); knob(L, add(h, u, -3.6), 1.5, IR, 3); } },
-  scourge: { cls: 'whip', reach: 6, lash: { len: 76, R: GD, a: 3, b: 1, bob: 1 }, draw: (L, h, u) => { bar(L, add(h, u, -2.6), add(h, u, 4.4), 2.2, P.lining, 2); knob(L, add(h, u, -3.8), 1.6, GD, 3); } },
-  // boomerangs, as they sit in the hand before the throw
-  crossblade: { cls: 'throw', reach: 7, draw: (L, h, u, n) => { const c = add(h, u, 4); bar(L, add(c, u, -5), add(c, u, 5), 2, STL, 3); bar(L, add(c, n, -5), add(c, n, 5), 2, STL, 2); knob(L, c, 1.6, GD, 2); } },
-  ravenwing: { cls: 'throw', reach: 8, draw: (L, h, u, n) => { const c = add(h, u, 3); bar(L, c, add(add(c, u, 6), n, 2), 2.4, IR, 3); bar(L, c, add(add(c, u, -3), n, 6), 2.4, IR, 2); L.px(...add(add(c, u, 6), n, 2), STL[3]); } },
-  // pistols: a short barrel on a curved stock, the lock on top
-  flintlock: { cls: 'shoot', reach: 9, draw: (L, h, u, n) => { bar(L, add(h, n, -3), add(h, u, 1), 2.4, E_WOOD, 3); bar(L, add(h, u, 1), add(h, u, 9.5), 2, IR, 3); knob(L, add(add(h, u, 2), n, 1.6), 1.1, GD, 2); } },
-  twinbore: { cls: 'shoot', reach: 10, draw: (L, h, u, n) => { bar(L, add(h, n, -3.4), add(h, u, 1), 2.6, E_WOOD, 2); bar(L, add(add(h, u, 1), n, 0.9), add(add(h, u, 10.5), n, 0.9), 1.6, STL, 2); bar(L, add(add(h, u, 1), n, -0.9), add(add(h, u, 10.5), n, -0.9), 1.6, IR, 3); knob(L, add(add(h, u, 2), n, 2), 1.1, GD, 3); } },
+  shortsword: { cls: 'slash', reach: 33 }, saber: { cls: 'slash', reach: 39 }, mace: { cls: 'slash', anim: 'crush', reach: 34, head: 29 }, rapier: { cls: 'thrust', reach: 45 },
+  claymore: { cls: 'heavy', reach: 56 }, dagger: { cls: 'stab', reach: 21 },
+  // whips: only the stock is rigid; the lash is painted per frame by the arms packs
+  lash: { cls: 'whip', reach: 6, lash: { len: 64, R: P.leather, a: 4, b: 2 } }, thornchain: { cls: 'whip', reach: 6, lash: { len: 70, R: IR, a: 4, b: 2, barb: 1 } }, scourge: { cls: 'whip', reach: 6, lash: { len: 76, R: GD, a: 3, b: 1, bob: 1 } },
+  crossblade: { cls: 'throw', reach: 7 }, ravenwing: { cls: 'throw', reach: 8 }, flintlock: { cls: 'shoot', reach: 9 }, twinbore: { cls: 'shoot', reach: 10 },
 };
+for (const [id, w] of Object.entries(WEAPONS)) w.draw = (L, h, u, n, k = 1) => drawRoad(L, id, h, u, n, k, Math.max(0.8, Math.min(1.2, k)));
 // a weapon as an image with its grip at (ox, oy). gloved = lay the knuckles of the sword hand over the grip.
 export function weaponImg(id, ai, o = {}) {
   const F = new Frame(144, 144, 72, 72), a = ANGLES[ai], u = a.u, n = [u[1], -u[0]], h = [F.ox + 0.5, F.oy + 0.5], k = o.k || 1;
@@ -179,16 +142,21 @@ function lashOn(img, h, pose, W, floorY) {
   if (W.bob) for (let j = -1; j <= 2; j++) for (let i = -1; i <= 2; i++) img.px(tx + i, ty + j, (i === -1 || i === 2) && (j === -1 || j === 2) ? 0 : i + j < 1 ? W.R[4] : W.R[2]);
   if (pose.crack) for (const [i, j, c] of [[2, 0, 3], [3, 0, 3], [4, 0, 2], [1, -2, 2], [2, -3, 1], [1, 2, 2], [2, 3, 1], [5, 0, 1], [0, 0, 3]]) img.px(tx + i, ty + j, TR[c]);
 }
-// A whip at the snap (`streak`): for those two ticks the lash is not seen, only the light it leaves: a white core its
-// whole length inside a pale edge, thickest in the middle and tapering to the stock, and a burst at the tip where it cracks.
-// Laid over the lash by the arms packs (cells = lashCells()).
+// A whip at the snap (`streak`): for those two ticks the lash is not seen, only the light it leaves. It is a dart, not a
+// bar: broken dashes at the stock, a cord of light, then a body that swells toward the tip with a white upper edge, a pale
+// middle and a cool underside that breaks up behind it; and at the tip the crack, a hard bow of air thrown ahead of the
+// lash with sparks flung back off it. Laid over the lash by the arms packs (cells = lashCells()).
 export function lashStreak(img, cells) {
   const N = cells.length - 1;
-  cells.forEach(([x, y], k) => { const t = k / N; if (t < 0.1) return; if (t < 0.24) { if ((x + y) & 1) img.px(x, y, TR[1]); return; }
-    img.px(x, y, TR[3]); img.px(x, y + 1, TR[t > 0.4 ? 3 : 2]); if (t > 0.34) { img.px(x, y - 1, TR[t > 0.6 ? 2 : 1]); img.px(x, y + 2, TR[t > 0.6 ? 2 : 1]); } });
-  const [tx, ty] = cells[N];
-  for (let k = -6; k <= 6; k++) { const c = TR[Math.abs(k) < 3 ? 3 : Math.abs(k) < 5 ? 2 : 1]; img.px(tx + k, ty, c); img.px(tx + k, ty + 1, c); if (Math.abs(k) < 5) { img.px(tx, ty + k, c); img.px(tx + 1, ty + k, c); } }
-  for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (let k = 1; k <= 3; k++) img.px(tx + (i > 0 ? 1 : 0) + i * k, ty + (j > 0 ? 1 : 0) + j * k, TR[k < 3 ? 2 : 1]);
+  cells.forEach(([x, y], k) => { const t = k / N; if (t < 0.12) return;
+    // the lash itself stays in sight: a glint runs along its top in broken strokes that close up toward the end, and only
+    // the last third, where it cuts the air, is two pixels of light
+    if (t < 0.7) { const run = t < 0.4 ? 3 : 5; if (k % 8 < run) img.px(x, y, TR[t < 0.4 ? 1 : k % 8 === run - 1 ? 3 : 2]); return; }
+    img.px(x, y, TR[3]); img.px(x, y + 1, TR[t > 0.84 ? 3 : 2]); if (t > 0.86 && t < 0.96) img.px(x, y - 1, TR[2]); });
+  const [tx, ty] = cells[N], S = (list, c) => { for (const [i, j] of list) img.px(tx + i, ty + j, TR[c]); };
+  S([[4, -4], [4, 5], [5, -3], [5, 4], [6, -2], [6, 3], [3, -4], [3, 5]], 1); S([[6, -1], [6, 2], [7, 0], [7, 1], [5, -2], [5, 3]], 2);   // the bow of air, a clear pixel ahead of the lash
+  S([[0, -3], [0, 4], [1, -3], [1, 4], [0, -4], [1, 5]], 2); S([[0, -1], [1, -1], [0, 2], [1, 2], [0, -2], [1, -2], [0, 3], [1, 3], [-1, -1], [-1, 2], [2, -1], [2, 2], [0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1]], 3); S([[4, 0], [4, 1]], 2);   // the crack: a hard star
+  S([[-2, -3], [-3, -4], [-2, 4], [-3, 5], [-5, -3], [-6, -3], [-5, 4], [-6, 4]], 2); S([[-4, -4], [-4, 5], [-7, -3], [-7, 4]], 1);   // sparks flung back
 }
 // a blow lands from his own breast outward: the arm and the shaft strike what stands against him, not the far end alone
 export const fromArm = (b, x = 14) => (b && b[0] > x ? [x, b[1], b[2] + b[0] - x, b[3]] : b);
