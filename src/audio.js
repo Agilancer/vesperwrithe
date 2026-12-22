@@ -1,5 +1,6 @@
 // Sound: synthesised effects (sword air, wet hits, candle glass, coins), the recorded score (assets/music/, below), and
 // three small synthesised pieces kept as a fallback, played by a sequencer (plucked "harpsichord", organ pad, bass, bell).
+import { LEAN } from './assets.js';
 let ac = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, timer = null, song = null, step = 0, nextT = 0;
 export const opts = { music: 0.5, sfx: 0.8 };
 export function unlock() {
@@ -148,22 +149,25 @@ const BOSS_SETS = [
 export const bossTrack = (r) => { const a = r && r.area; if (a === 'spire') return 'boss_final'; for (const [t, as] of BOSS_SETS) if (as.includes(a)) return t; return 'boss'; };
 
 const CAN_OGG = (() => { try { const a = document.createElement('audio'); return !!a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') !== ''; } catch { return false; } })();
-const bytes = new Map(), decoded = new Map();   // the files as fetched (small) and decoded (large: only the last two are kept)
+const bytes = new Map(), decoded = new Map();   // the files as fetched (small) and decoded (large: only the last one or two are kept)
 const pinned = new Set();                        // decoded tracks held ready whatever else is played (the victory cue in a boss's room)
+const FILES = 6, LOOSE = LEAN ? 1 : 2;           // files kept as fetched (3 MB each: the browser's own cache has the rest), and tracks kept decoded (30 to 70 MB each)
 let cur = null, req = 0, ended = false;          // cur: { name, src, g, t0, dur } playing now
 function fetchBytes(name) {
   if (bytes.has(name)) return bytes.get(name);
   const stem = DIR + TRACKS[name][0], get = (ext) => fetch(stem + ext).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))));
   const p = (CAN_OGG ? get('.ogg').then((b) => ['.ogg', b], () => get('.mp3').then((b) => ['.mp3', b])) : get('.mp3').then((b) => ['.mp3', b]));
-  p.catch(() => bytes.delete(name)); bytes.set(name, p); return p;
+  p.catch(() => bytes.delete(name)); bytes.set(name, p); for (const k of bytes.keys()) { if (bytes.size <= FILES) break; if (!pinned.has(k)) bytes.delete(k); } return p;
 }
-const decode = (buf) => new Promise((ok, no) => { try { const q = ac.decodeAudioData(buf.slice(0), ok, no); if (q && q.then) q.then(ok, no); } catch (e) { no(e); } });
+// (a console takes its tracks at 32 kHz: a third less to hold, and nothing the ear misses in a room with a fight in it)
+let lean = null; const decoder = () => (LEAN && window.OfflineAudioContext ? lean || (lean = new OfflineAudioContext(2, 1, 32000)) : ac);
+const decode = (buf) => new Promise((ok, no) => { try { const q = decoder().decodeAudioData(buf.slice(0), ok, no); if (q && q.then) q.then(ok, no); } catch (e) { no(e); } });
 async function load(name) {
   if (decoded.has(name)) { const b = decoded.get(name); decoded.delete(name); decoded.set(name, b); return b; }
   const [ext, buf] = await fetchBytes(name); let ab;
   try { ab = await decode(buf); } catch (e) { if (ext !== '.ogg') throw e; ab = await decode(await fetch(DIR + TRACKS[name][0] + '.mp3').then((r) => r.arrayBuffer())); }
   decoded.set(name, ab);
-  const loose = [...decoded.keys()].filter((k) => !pinned.has(k)); while (loose.length > 2) decoded.delete(loose.shift());   // the pinned are never let go
+  const loose = [...decoded.keys()].filter((k) => !pinned.has(k)); while (loose.length > LOOSE) decoded.delete(loose.shift());   // the pinned are never let go
   return ab;
 }
 function fadeOut(c, t) { if (!c) return; const now = ac.currentTime; c.g.gain.cancelScheduledValues(now); c.g.gain.setValueAtTime(Math.max(0.0001, c.g.gain.value), now); c.g.gain.exponentialRampToValueAtTime(0.0001, now + t); try { c.src.stop(now + t + 0.05); } catch { } }

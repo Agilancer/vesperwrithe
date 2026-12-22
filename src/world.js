@@ -8,13 +8,14 @@ import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt, deckHead } from './rooms.js';
 import { rng, hashStr } from './castle.js';
-import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
+import { ART, draw, need, needSky, keepSkies, atlasMeta, isLazy, trimArt } from './assets.js';
 import { G, clamp } from './state.js';
-import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed, sref } from './areakit.js';
+import { sweepKit, composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed, sref } from './areakit.js';
 import { applyEdits } from './roomedits.js';
 import { leafOf } from './doorkinds.js';
-import { waveProps, waveDeco, putFeat, drawFlags, settle } from './flags.js';
+import { dropFlags, waveProps, waveDeco, putFeat, drawFlags, settle } from './flags.js';
 import { drawMoon, roofline, moonShows } from './moon.js';
+import { drawPlumes } from './plumes.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -77,16 +78,20 @@ export function wallAt(x, y, hw, h, step = 14) {
 
 // a room he is about to be carried to (a warp, which takes its time): its tileset and props start loading now, so the
 // ground isn't bare for a frame when he arrives
-export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }
+export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
+// the far country's pictures a room of the Gallowswood is seen against (src/woods.js wsky, wfore)
+const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : []);
 
 export function enterRoom(id) {
+  sweepKit(); trimArt();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); else if (!G.room.codeBase) applyEdits(G.room);   // a room painted whole takes the room editor's changes (its things, foes, collision) the first time it is wanted
   G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   G.graceT = G.tick + 18;   // a moment as he comes in before its foes move or touch him (src/foes.js updateFoes): nothing strikes him on the frame he arrives
   // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
   for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
   for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
-  G.art = G.room.gen ? composeRoom(G.room) : ART.rooms[id];
+  keepSkies(new Set([G.room, ...G.room.doors.map((d) => ROOMS[d.to])].flatMap(skiesOf)));
+  G.art = G.room.gen ? paintRoom(G.room) : ART.rooms[id];
   if (!alternate) return;
   G.backcloth=null;
   const field=Object.keys(battlefields).find(k=>fieldSites[k][2]?.room===id);
@@ -99,17 +104,34 @@ export function enterRoom(id) {
 }
 // A room painted before its area's props had loaded is painted again once they have (main.js calls this every tick);
 // it hands back the new flames to light.
+// One still waiting is painted every second and a half with what has come, so one slow picture never keeps the rest dark.
+const LATE = 90;
 export function decoReady() {
-  const a = G.art; if (a && a.plateWait) { if (!prepared(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
-  if (a && a.kitWait) { if (!kitReady(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
-  if (!a || !a.decoWait || !need(a.decoWait)) return null;
-  G.art = composeRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
+  const a = G.art; if (!a || !(a.plateWait || a.kitWait || a.decoWait || a.failed)) return null;
+  const ready = a.failed ? false : a.plateWait ? prepared(G.room) : a.kitWait ? kitReady(G.room) : need(a.decoWait);
+  if (!ready) { if (a.paintT === undefined) a.paintT = G.tick; if (G.tick - a.paintT < LATE) return null; }
+  G.art = paintRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
 }
 
 // ---- rooms of the castle, painted when he walks in from the area's baked tileset (tools/art/tiles.mjs): the back wall
 // and its furnishings on one layer, the masonry he stands on with its lit edges on the next, in strips no wider than
 // 1024 px, on canvases that are handed back and used again so a phone never piles them up.
 const pool = [], used = [], pats = {};
+// A room painted, whatever happens: a canvas the browser has no memory for throws, and thrown out of a doorway it left him
+// in the dark for good. Everything that can be let go is, it is painted again, and failing that the room is empty for a
+// second and a half and tried once more (decoReady). The canvases the new room did not take are given back.
+function paintRoom(r) {
+  let art = null;
+  for (let k = 0; k < 2 && !art; k++) try { art = composeRoom(r); } catch (e) { console.warn('room not painted: ' + r.id, e); while (used.length) pool.push(used.pop()); drain(); sweepKit(true); trimArt(); }
+  drain(); return art || { w: r.w * TILE, h: r.h * TILE, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: [], gen: true, failed: true };
+}
+const drain = () => { while (pool.length) { const c = pool.pop(); c.width = c.height = 0; } };
+// The browser dropped its canvases (short of graphics memory, or its graphics process fell over) and has given them back
+// blank: what was painted once is painted again (src/main.js hears of it from the world's own canvas).
+export function repaintAll() {
+  for (const k of Object.keys(pats)) delete pats[k]; sweepKit(true); trimArt(true); dropFlags();
+  if (G.room && G.room.gen) G.art = paintRoom(G.room);
+}
 const canvasFor = (w, h) => { const c = pool.pop() || document.createElement('canvas'); c.width = w; c.height = h; used.push(c); return c; };
 function patternOf(atlas, name) {
   const key = atlas + ':' + name; if (pats[key]) return pats[key]; const a = ART.atlases[atlas], f = a && a.frames[name]; if (!f) return null;
@@ -194,6 +216,7 @@ export function composeRoom(r) {
     const tp = patternOf(at, r.fillF || 'fill'); t.fillStyle = tp || '#45486e';   // a room may take another earth of its tileset (src/woods.js)
     // woods: each body of earth (cells joined edge to edge, slopes with them) takes the fill at its own offset, so a
     // burrow's floor is not its roof again and a block of earth not the ground under it; within a body it is whole
+    const sod = r.lipN && has('turf_' + (r.edgeF || 'h'));
     let curOff = -1; const offAt = (x, y) => { if (!bodies || !tp || !tp.setTransform) return; const b = bodies[y * W + x]; if (b === curOff || b < 0) return; curOff = b; tp.setTransform(new DOMMatrix([1, 0, 0, 1, mixX(b, 3) % 512, mixX(b, 4) % 128])); t.fillStyle = tp; };
     const cx0 = Math.floor(sx / TILE), cx1 = Math.min(W - 1, Math.floor((sx + sw - 1) / TILE)), late = [];   // late: woods slopes, laid once every cell's earth is down (their band runs on into the cell under the foot)
     for (let y = 0; y < H; y++) for (let x = cx0; x <= cx1; x++) {
@@ -201,12 +224,13 @@ export function composeRoom(r) {
       offAt(x, y);
       if (r.bm[y * W + x] === 4 && !broken) { if (has('crack')) draw(t, at, 'crack', X, Y); else t.fillRect(X, Y, TILE, TILE); continue; }
       if (S(x, y)) {
-        t.fillRect(X, Y, TILE, TILE);
+        t.fillRect(X, Y, TILE, TILE); if (sod) continue;   // (the wood: its edges are laid over the whole of its earth, below)
         const n = !Sx(x, y - 1), s = !Sx(x, y + 1), w = !Sx(x - 1, y), e = !Sx(x + 1, y);
         if (n) draw(t, at, lipK(x, y), X, Y); if (s) draw(t, at, 'eS', X, Y); if (w) draw(t, at, 'eW', X, Y); if (e) draw(t, at, 'eE', X, Y);
         if (n && w) draw(t, at, V('cNW'), X, Y); if (n && e) draw(t, at, V('cNE'), X, Y); if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
         if (r.earth && (n || !Sx(x, y - 2)) && r.earth.some(([a0, a1]) => x >= a0 && x <= a1) && has('ea0')) draw(t, at, (n ? 'eaN' : 'ea') + (x & 3), X, Y);   // bare earth, where the dead come up (src/phobos.js)
       } else if (g === T.PLAT && !r.bm[y * W + x]) {
+        if (r.limbs && r.limbs.has(y * W + x) && !r.pl?.[x + ',' + y]) continue;   // woods: a limb painted whole stands here (src/woods.js)
         // A hand-set gallery in a grown room uses the same six frames as
         // a kit room. Draw one tile at a time across the strip boundary.
         const ledge = r.gallery?.[y * W + x] || ownLedge(r, x, y);   // (or a ledge given a library's kind in the room editor: r.pl)
@@ -219,28 +243,23 @@ export function composeRoom(r) {
             continue;
           }
         }
-        const j = r.bj && r.bj[y * W + x], l = r.at(x - 1, y) === T.PLAT || j === 'l', rr = r.at(x + 1, y) === T.PLAT || j === 'r', q = platKind(r, x, y, kinds);   // woods: a bough's end at its bole is joined (src/woods.js r.bj)
+        const l = r.at(x - 1, y) === T.PLAT, rr = r.at(x + 1, y) === T.PLAT, q = platKind(r, x, y, kinds);
         if (q) { const n = q.x1 - q.x0 + 1, i = x - q.x0, k = 'q' + q.k;
           draw(t, at, k + (n === 1 ? 's' : i === 0 ? 'l' : i === n - 1 ? 'r' : n % 2 && i === (n - 1) / 2 ? 'c' : i % 2 ? 'm' : 'a'), X, Y);
           if (q.chain && (i === 0 || i === n - 1)) for (const cx of n === 1 ? [2, 10] : [i ? 10 : 2]) for (let yy = y - 1; yy >= q.chain; yy--) draw(t, at, 'qchain', X + cx, yy * TILE); }
-        else if (r.bk && r.bk[y * W + x] && has(V(r.bk[y * W + x]))) draw(t, at, V(r.bk[y * W + x]), X, Y);   // woods: a limb grown out of its bole, deep at its root (src/woods.js r.bk)
         else if (has('pm')) { let pk = V(l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1'); if (l && rr) { const v = vAt(x, y, 2, 3); if (v && has(pk + v)) pk += v; } draw(t, at, pk, X, Y); } else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }   // a bough's middle in up to three variants (pm, pm1, pm2: the woods)
       } else if (g === T.UP || g === T.DOWN) {
-        if (r.lipN) for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }   // woods: the room's own earth under a slope, in steps, so it runs on into the ground beside it; the slope is only its lip
+        if (r.lipN) for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); } if (sod) continue;   // woods: the room's own earth under a slope, in steps, so it runs on into the ground beside it; the slope is only its lip
         if (has('up')) { if (!r.lipN) r.treads = 4; if (r.lipN) late.push([V(g === T.UP ? 'up' : 'dn'), X, Y, !S(x, y + 1)]); else draw(t, at, V(g === T.UP ? 'up' : 'dn'), X, Y); } else if (!r.lipN) for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }
       }
     }
+    if (sod) verge(t, r, sx, cx0, cx1, at, has, sod, bodies, S, Sx);
     if (tp && tp.setTransform && bodies) tp.setTransform(new DOMMatrix());   // (the pattern is shared: leave it as found)
     for (const [k, X, Y, open] of late) { if (open) { t.save(); t.beginPath(); t.rect(X, Y - 8, TILE, TILE + 8); t.clip(); } draw(t, at, k, X, Y); if (open) t.restore(); }   // (nothing under it: kept to its own cell)
     supports(b,r,sx);
     masonry(t,r,sx);
     // what a room lays over its ground once the tiles are down (src/woods.js: tufts, roots, stones, leaves along the boughs)
     for (const o of r.over || []) { const f = has(o.k); if (f && o.x + f.w >= sx && o.x - f.w <= sx + sw) draw(t, at, o.k, o.x - sx, o.y, !!o.flip); }   // woods: a piece may be mirrored (a bank's roots face the way the bank does)
-    // woods: where a bough meets its bole, the bole (and what stands in front of it on the back layer) drawn again over
-    // the bough's root, so the limb comes out of the bole's side (src/woods.js r.reback); its joint is an `over` piece
-    for (const [x, y, w, h] of r.reback || []) { if (x + w < sx || x > sx + sw) continue; t.save(); t.beginPath(); t.rect(x - sx, y, w, h); t.clip();
-      for (const f of own) { if (f.layer === 'front' || f.layer === 'over' || (f.z ?? 0) < 2 || !ownIn(f, x, w)) continue; const fr = ART.atlases[f.atlas].frames[f.k]; if (f.y - fr.oy > y + h || f.y - fr.oy + fr.h < y) continue; putFeat(t, r, out, f.atlas, f.k, f.x, f.y, !!f.flip, sx, false); }
-      t.restore(); }
     for (const f of own) if (f.layer === 'over' && ownIn(f, sx, sw)) draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // woods: set pieces that stand in front of the ground's lip
     for (const p of kp) if (propLayer(p) === 'mid') putProp(t, p, sx);   // a piece on the masonry, in front of it
     // doorways: an arch over each, at the inner face of its wall
@@ -248,6 +267,23 @@ export function composeRoom(r) {
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
   return settle(out);   // (what was painted over its waving flags: src/flags.js)
+}
+// The edges of the wood's earth (tools/art/woods_soil.mjs): long strips that join their own ends, laid by the column from the
+// room's own origin, so no tile shows. First the roofs of its hollows, then what grows along its top (sheared down its
+// slopes a column at a time), its cut sides, and the sod rolled over each corner.
+function verge(t, r, sx, cx0, cx1, at, has, sod, bodies, S, Sx) {
+  const W = r.w, H = r.h, img = ART.atlases[at].img, s = r.edgeF || 'h', k = '_' + ({ fill1: 1, fill2: 2, fillrock: 'rock', fillchar: 'char' }[r.fillF] ?? (r.edgeF ? 0 : 1)), G = sod.oy, LW = sod.w, deep = sod.h - G;
+  const roof = has('roof' + k), E = has('cutE' + k), Wf = has('cutW' + k), bE = has('browE_' + s), bW = has('browW_' + s), nE = has('nookE_' + s), nW = has('nookW_' + s), off = (x, y) => (bodies ? (mixX(bodies[y * W + x], 5) % (LW / TILE)) * TILE : 0), g = (x, y) => (r.bm[y * W + x] ? -1 : r.g[y * W + x]);
+  const solid = (x, y) => S(x, y) && r.bm[y * W + x] !== 4, under = (x, y) => { let n = 0; while (n < 4 && y + n < H && Sx(x, y + n)) n++; return n * TILE; }, a = Math.max(0, cx0 - 1), b = Math.min(W - 1, cx1 + 1);
+  if (roof) for (let y = 0; y < H - 1; y++) for (let x = a; x <= b; x++) if (solid(x, y) && !Sx(x, y + 1)) t.drawImage(img, roof.x + (x * TILE + off(x, y)) % LW, roof.y, TILE, roof.h, x * TILE - sx, (y + 1) * TILE - roof.oy, TILE, roof.h);
+  for (let y = 0; y < H; y++) for (let x = a; x <= b; x++) { const X = x * TILE - sx, Y = y * TILE, c = g(x, y);
+    if (solid(x, y) && y > 0 && !Sx(x, y - 1)) t.drawImage(img, sod.x + (x * TILE + off(x, y)) % LW, sod.y, TILE, G + Math.min(deep, under(x, y)), X, Y - G, TILE, G + Math.min(deep, under(x, y)));
+    else if (c === T.UP || c === T.DOWN) { const m = under(x, y + 1); for (let i = 0; i < TILE; i++) { const d = c === T.UP ? TILE - 1 - i : i, h = G + Math.min(deep, m + TILE - d); t.drawImage(img, sod.x + (x * TILE + off(x, y) + i) % LW, sod.y, 1, h, X + i, Y + d - G, 1, h); } } }
+  for (let y = 0; y < H; y++) for (let x = a; x <= b; x++) { if (!solid(x, y)) continue; const X = x * TILE - sx, Y = y * TILE, e = x < W - 1 && !Sx(x + 1, y), w = x > 0 && !Sx(x - 1, y); if (!e && !w) continue;
+    if (e && E) t.drawImage(img, E.x, E.y + (Y + (mixX(x, 9) & 15) * TILE) % E.h, E.w, TILE, X + TILE - E.ox, Y, E.w, TILE);
+    if (w && Wf) t.drawImage(img, Wf.x, Wf.y + (Y + (mixX(x, 11) & 15) * TILE) % Wf.h, Wf.w, TILE, X - Wf.ox, Y, Wf.w, TILE); }
+  for (let y = 1; y < H; y++) for (let x = a; x <= b; x++) { if (!solid(x, y) || Sx(x, y - 1)) continue; if (x < W - 1 && !Sx(x + 1, y) && bE) draw(t, at, 'browE_' + s, (x + 1) * TILE - sx, y * TILE); if (x > 0 && !Sx(x - 1, y) && bW) draw(t, at, 'browW_' + s, x * TILE - sx, y * TILE);
+    if (nE && x < W - 1 && solid(x + 1, y - 1)) draw(t, at, 'nookE_' + s, (x + 1) * TILE - sx, y * TILE); if (nW && x > 0 && solid(x - 1, y - 1)) draw(t, at, 'nookW_' + s, x * TILE - sx, y * TILE); }   // (the turf climbs the foot of a bank)
 }
 // a column's own number for picking among a tile's variants (a lip, a bough's middle): an integer hash, so the variants
 // fall in no order the eye can follow; salt keeps two choices at one column apart
@@ -418,14 +454,16 @@ export function drawSky(ctx, cx, cy) {
     // screens high climbs past them); `moon` stands the moon where this room has it (fx across the view, y down it), so
     // it is never in the same place twice; `right` pins a picture to the east of the view (the glow of Phobos); `slide`
     // brings one in from the east as he nears the room's end (the city itself). G.moonSX: where the moon is, for the rivers.
-    const lift = G.rh - G.wh - cy + (G.room.wsky.up || 0), gx = cx + ((G.room.mapX || 0) + 66) * 640, N = S.woods_night;   // up: a room high over the ground (the lookout)
+    const lift = G.rh - G.wh - cy + (G.room.wsky.up || 0), gx = cx + ((G.room.mapX || 0) + 66) * 640, N = S[G.room.wsky.night] || S.woods_night;   // up: a room high over the ground (the lookout); night: the stretch's own
     for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
     if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
     G.moonSX = null;
     // the roofs the moon stands behind: the far country's (the wood's own trees nearer in are seen through, the mists,
     // clouds and smoke cross it)
     let roof = Infinity; for (const L of G.room.wsky.L) { const s = S[L.s]; if (s && !L.moon && !L.right && !L.slide && /far$/.test(L.s)) roof = Math.min(roof, Math.round(G.wh - (L.y ?? s.h) + lift * (L.p || 0)) + roofline(s.img)); }
-    for (const L of G.room.wsky.L) { const s = S[L.s]; if (!s) continue; const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
+    for (const L of G.room.wsky.L) {
+      if (L.plumes) { const y = Math.round(G.wh - L.y + lift * L.p), x = Math.round(-gx * L.p); for (let sx = ((x % L.w) + L.w) % L.w - L.w * 2; sx < G.ww + 80; sx += L.w) drawPlumes(ctx, 'tiles_woods6', L.plumes, sx, y); continue; }   // the city's smoke, going up behind its roofs (src/plumes.js)
+      const s = S[L.s]; if (!s) { needSky(L.s); continue; } const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
       if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; } }
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
@@ -447,11 +485,15 @@ export function drawSky(ctx, cx, cy) {
     const n = S.nave; tileX(ctx, n, -cx * 0.6, -cy * 0.8 - 14);
   }
 }
+// down on a river's bed what grows on the bank goes down out of his way: slowly, and by the floor he last stood on, so a hop
+// does not send it up and down
+const sunk = { room: null, y: 0, to: 0 };
+function foreSunk() { const r = G.room, p = G.player; if (!r.wsunk) return 0; const to = Math.round(Math.min(52, Math.max(0, p.y - r.wsunk))); if (sunk.room !== r) { sunk.room = r; sunk.y = sunk.to = to; } if (p.onGround) sunk.to = to; sunk.y += Math.max(-1.6, Math.min(1.6, sunk.to - sunk.y)); return Math.round(sunk.y); }
 // Over everything, in the wood: dark trunks and leaves close to the eye, passing faster than the room (src/main.js)
 export function drawFore(ctx, cx, cy) {
   // woods: each stretch has its own (r.wfore: { s, p, gap }), or none where the country is open
   const o = G.room.theme === 'woods' && G.room.wfore, f = o && ART.sky[o.s]; if (!f) return;
-  const span = f.w + (o.gap || 0), x = -(((Math.round((cx + ((G.room.mapX || 0) + 66) * 640) * (o.p || 1.35)) % span) + span) % span), y = G.wh - f.h + Math.round(Math.max(0, G.rh - G.wh - cy) * 0.25);
+  const span = f.w + (o.gap || 0), x = -(((Math.round((cx + ((G.room.mapX || 0) + 66) * 640) * (o.p || 1.35)) % span) + span) % span), y = G.wh - f.h + Math.round(Math.max(0, G.rh - G.wh - cy) * 0.25) + foreSunk();
   for (let k = x; k < G.ww; k += span) ctx.drawImage(f.img, k, y);
 }
 export function drawLayer(ctx, k, cx, cy) {

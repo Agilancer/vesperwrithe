@@ -470,6 +470,8 @@ function evict() {
     for (const q of F.cloths) { q.dead = true; q.ready = false; if (q.rest) q.rest.width = 0; if (q.c) q.c.width = 0; }
   }
 }
+// every cloth let go (its canvases were blanked: src/world.js repaintAll); each is cut again as its room is painted
+export function dropFlags() { for (const F of CACHE.values()) for (const q of F.cloths) { q.dead = true; q.ready = false; } CACHE.clear(); held = 0; }
 const seedOf = (key) => [...key].reduce((v, ch) => (v * 31 + ch.charCodeAt(0)) >>> 0, 7);
 function flagOf(key, variant, specs, im, sx, sy, w, h, flip, lean) {
   const ck = key + '|' + variant + '|' + flip + '|' + lean; let F = CACHE.get(ck);
@@ -545,7 +547,7 @@ export function settle(out) {
 // tower, a camp in the wood), drawn into the strip ctx (from sx) with its anchor at (x, y), as draw() would. One that
 // carries its cloth apart (tools/art/cloth.mjs: frames[k].cloth, k~c<i> the cloth, k~u<i> what lies under it or k~b
 // the picture without it) is drawn without its cloth out of doors, and the cloth is set waving: once for the picture,
-// however many strips it crosses (snap: false where it is only drawn again over a bough's root, src/world.js reback).
+// however many strips it crosses.
 export function putFeat(ctx, r, out, at, k, x, y, flip, sx, snap = true) {
   const A = ART.atlases[at], fr = A && A.frames[k], on = !!(fr && fr.cloth && A.img && !calm() && openAir(r));
   draw(ctx, at, on && fr.bare ? k + '~b' : k, x - sx, y, flip);

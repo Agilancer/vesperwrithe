@@ -64,33 +64,43 @@ export const WOODS_SECRETS = { woods_1: 'high', woods_2: 'tide', woods_sett: 'sl
 
 // ------------------------------------------------------------------------------------------------ the six stretches
 // ST[n]: e the suffix of its lip, slopes and boughs in the tileset; fill its earth; over what grows out of its ground
-// (frames of the tileset, src/woods.js dress); leafy: leaves along its boughs; fore: what passes nearest the eye
+// (frames of the tileset, src/woods.js dress); fore: what passes nearest the eye
 // (src/world.js drawFore), or none where the country is open.
 const ST = {
-  1: { e: 'a', fill: 'fill', tufts: ['tf'], den: 0.3, roots: 1, leafy: true, tw: 34 },
-  2: { e: 'b', fill: 'fill1', tufts: ['fn', 'fn', 'tf'], den: 0.6, roots: 2, leafy: true, fore: { s: 'woods_fore', p: 1.35 }, tw: 40 },
-  3: { e: 'c', fill: 'fill2', tufts: ['tf', 'rd', 'tf'], den: 0.6, roots: 1, leafy: true, fore: { s: 'woods_fore3', p: 1.2 }, tw: 30 },
-  4: { e: 'd', fill: 'fillrock', tufts: ['og', 'ht', 'ht'], den: 0.5, roots: 0, leafy: false, tw: 36 },
-  5: { e: 'e', fill: 'fill', tufts: ['dg'], den: 0.6, roots: 1, leafy: true, tw: 40 },
-  6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, leafy: false, tw: 26 },
+  1: { e: 'a', fill: 'fill', tufts: ['tf'], den: 0.3, roots: 1, fore: { s: 'woods_fore1', p: 1.3 }, tw: 40 },
+  2: { e: 'b', fill: 'fill1', tufts: ['fn', 'fn', 'tf'], den: 0.6, roots: 2, fore: { s: 'woods_fore2', p: 1.35 }, tw: 46 },
+  3: { e: 'c', fill: 'fill2', tufts: ['tf', 'rd', 'tf'], den: 0.6, roots: 1, fore: { s: 'woods_fore3', p: 1.25 }, tw: 36 },
+  4: { e: 'd', fill: 'fillrock', tufts: ['og', 'ht', 'ht'], den: 0.5, roots: 0, fore: { s: 'woods_fore4', p: 1.3 }, tw: 42 },
+  5: { e: 'e', fill: 'fill', tufts: ['dg'], den: 0.6, roots: 1, fore: { s: 'woods_fore5', p: 1.3 }, tw: 46 },
+  6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, fore: { s: 'woods_fore6', p: 1.3 }, tw: 30 },
 };
+// the reaches a stretch's limbs are painted in, in tiles past the bole's own (tools/art/woods_grove.mjs REACH: the same table;
+// tools/check_woods.mjs holds the two together)
+export const REACH = { 1: { E: [1, 2, 3, 5, 6, 7, 8, 9, 10], W: [3, 4, 5, 6, 7] }, 2: { E: [7], W: [6] }, 3: { E: [1, 3, 6], W: [5, 6] }, 4: { E: [1, 2, 3, 4, 8], W: [2, 3, 4, 5, 12] }, 5: { E: [2, 3, 4, 6, 7, 9, 10], W: [3, 6, 7, 9, 10] }, 6: { E: [2], W: [4] } };
 // The night behind each stretch (src/world.js drawSky; pictures from tools/art/woods_sky.mjs), far to near. p: how fast a
 // layer slides, y: its top above the foot of the view (defaults to the strip height). `moon` stands the moon: fx across the view, y down it. A room may
 // take its own moon or its own list (wsky in the recipe), so the moon is never in the same place twice.
+// the city's three smokes, live (src/plumes.js): from the fires behind its roofs, which stand at (x, y) of the far strip, s times
+// the size of the first sight of it (tools/art/woods_vista.mjs phobos). They go up between its glow and its walls.
+const smokes = (x, y, s) => [[-128, 4, 128], [22, 5, 150], [160, 3.6, 112]].map(([dx, w, h]) => ({ x: x + dx * s, y: y - 26 * s, w: w * (0.35 + 0.65 * s), h: h * (0.6 + 0.4 * s), lean: 0.6 + 0.4 * s }));
 const SKY = {
-  1: [{ s: 'woods_moon', moon: 1, fx: 0.78, y: 70 }, { s: 'clouds2', p: 0.03, y: 356, drift: 0.02 }, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 120, drift: 0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }],
-  2: [{ s: 'woods_moon', moon: 1, fx: 0.5, y: 56 }, { s: 'woods_s2far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 130, drift: 0.05 }, { s: 'woods_s2mid', p: 0.18 }, { s: 'woods_mist2', p: 0.24, y: 120, drift: 0.08 }, { s: 'woods_s2near', p: 0.4 }],
-  3: [{ s: 'woods_moonL', moon: 1, fx: 0.5, y: 168 }, { s: 'woods_s3far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 112, drift: 0.05 }, { s: 'woods_s3mid', p: 0.18 }, { s: 'woods_mist2', p: 0.24, y: 120, drift: 0.08 }, { s: 'woods_s3near', p: 0.4 }],
-  4: [{ s: 'woods_moon', moon: 1, fx: 0.26, y: 96 }, { s: 'clouds2', p: 0.03, y: 356, drift: 0.05 }, { s: 'clouds', p: 0.05, y: 250, drift: 0.09 }, { s: 'woods_s4far', p: 0.06 }, { s: 'woods_s4mid', p: 0.18 }, { s: 'woods_s4near', p: 0.4 }],
-  5: [{ s: 'woods_moonV', moon: 1, fx: 0.6, y: 64 }, { s: 'woods_s5far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 130, drift: 0.05 }, { s: 'woods_s5mid', p: 0.18 }, { s: 'woods_fog', p: 0.26, y: 110, drift: 0.06 }, { s: 'woods_s5near', p: 0.4 }, { s: 'woods_fog', p: 0.46, y: 84, dx: 256, drift: 0.1 }],
-  6: [{ s: 'woods_moonS', moon: 1, fx: 0.56, y: 58 }, { s: 'woods_glow2', right: 1, y: 216 }, { s: 'woods_s6far', p: 0.06 }, { s: 'woods_smoke', p: 0.12, y: 150, drift: 0.04 }, { s: 'woods_s6mid', p: 0.18 }, { s: 'woods_s6near', p: 0.4 }],
+  1: [{ s: 'woods_moon', moon: 1, fx: 0.78, y: 70 }, { s: 'woods_drift', p: 0.03, y: 300, drift: -0.03 }, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist1', p: 0.12, y: 176, drift: -0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }],
+  2: [{ s: 'woods_moon', moon: 1, fx: 0.5, y: 56 }, { s: 'woods_s2far', p: 0.06 }, { s: 'woods_mist2', p: 0.12, y: 158, drift: -0.05 }, { s: 'woods_s2mid', p: 0.18 }, { s: 'woods_mist2', p: 0.26, y: 132, dx: 420, drift: -0.08 }, { s: 'woods_s2near', p: 0.4 }],
+  3: [{ s: 'woods_moonL', moon: 1, fx: 0.5, y: 100 }, { s: 'woods_s3far', p: 0.06 }, { s: 'woods_mist3', p: 0.12, y: 148, drift: -0.05 }, { s: 'woods_s3mid', p: 0.18 }, { s: 'woods_mist3', p: 0.26, y: 124, dx: 420, drift: -0.08 }, { s: 'woods_s3near', p: 0.4 }],
+  4: [{ s: 'woods_moon', moon: 1, fx: 0.7, y: 96 }, { s: 'woods_driftV', p: 0.03, y: 330, drift: -0.09 }, { s: 'woods_s4far', p: 0.06 }, { s: 'woods_mist4', p: 0.12, y: 150, drift: -0.07 }, { s: 'woods_s4mid', p: 0.18 }, { s: 'woods_s4near', p: 0.4 }],
+  5: [{ s: 'woods_moonV', moon: 1, fx: 0.6, y: 64 }, { s: 'woods_s5far', p: 0.06 }, { s: 'woods_mist5', p: 0.12, y: 160, drift: -0.05 }, { s: 'woods_s5mid', p: 0.18 }, { s: 'woods_mist5', p: 0.26, y: 138, dx: 420, drift: -0.06 }, { s: 'woods_s5near', p: 0.4 }, { s: 'woods_mist5', p: 0.46, y: 100, dx: 256, drift: -0.1 }],
+  6: [{ s: 'woods_moonS', moon: 1, fx: 0.56, y: 45 }, { s: 'woods_driftE', p: 0.03, y: 320, drift: -0.05 }, { s: 'woods_s6glow', p: 0.06, y: 253 }, { s: 'smoke', p: 0.06, y: 270, w: 1280, plumes: smokes(1180, 146, 1) }, { s: 'woods_s6far', p: 0.06 }, { s: 'woods_mist6', p: 0.12, y: 156, drift: -0.05 }, { s: 'woods_s6mid', p: 0.18 }, { s: 'woods_s6near', p: 0.4 }],
 };
-const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop || []).includes(l.s)).map((l) => (l.moon ? { ...l, ...(o.moon || {}) } : o.glow && /^woods_glow/.test(l.s) ? { ...l, s: 'woods_glow' + o.glow } : l));
+// the night over each stretch, in its own colour (tools/art/woods_vista.mjs NIGHTS)
+const NIGHT = { 1: 'woods_nightA', 2: 'woods_nightB', 3: 'woods_nightA', 4: 'woods_nightC', 5: 'woods_nightE', 6: 'woods_nightD' };
+const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop || []).includes(l.s)).map((l) => (l.moon ? { ...l, ...(o.moon || {}) } : o.swap && o.swap[l.s] ? { ...l, ...(typeof o.swap[l.s] === 'string' ? { s: o.swap[l.s] } : o.swap[l.s]) } : l));
   for (const a of o.add || []) L.splice(L.findIndex((l) => l.s === a.after) + 1, 0, a); return L; };
 // where a set piece burns: the game's own flame stands there (src/world.js), over its foot at (dx, dy)
 const FLAMES = { firering: [[0, -10]], crook: [[18, -104]], crookW: [[-18, -104]], burnhut: [[34, -55]], pier6: [[22, -76]], plamp: [[0, -27]] };
 // pictures every stretch shares (the tileset's own atlas); every other picture is in the stretch's atlas
-const COMMON = /^(shaft|rk\d|sk\d|cr\d|lg|lp|fg|pk|eave|ld[LMR]|ub|fglow|mistf|bank|cf\d|tf|fn|rd|ht|dg|cs|og|lr|lt|ec|es|er|bl)/;
+// how many crowns each stretch has (tools/art/woods_grove.mjs)
+const CROWNS = { 1: 4, 2: 2, 4: 5, 5: 3 };
+const COMMON = /^(rk\d|[su]k\d|ld[LMR]|ub|fglow|mistf|bank|cf[EW]|tf|fn|rd|ht|dg|cs|og|lr|lt|ec|es|er|bu\d)/;
 
 // A door across a seam: its far side is another land's room, which may not be built yet (the game holds him back with
 // "THE WAY ON IS NOT OPEN YET"). Where he comes out is read from that room's own door back here, when he walks through.
@@ -108,7 +118,7 @@ function seam(r, to, west, f) {
 // first solid row under column x; slope[x] says whether its walking surface is a slope.
 function kit(r) {
   const W = r.w, H = r.h, Rn = rng(hashStr(r.id + ':woods')), cave = r.theme === 'woodsc', own = 'tiles_woods' + (r.st || '');
-  r.bars = []; r.liquids = []; r.rings = []; r.feats = []; r.boughs = []; r.canopies = []; r.trunks = []; r.surf = new Array(W).fill(H - 2); r.slope = new Array(W).fill(0);
+  r.bars = []; r.liquids = []; r.rings = []; r.feats = []; r.boughs = []; r.canopies = []; r.trunks = []; r.stock = []; r.piers = {}; r.surf = new Array(W).fill(H - 2); r.slope = new Array(W).fill(0);
   const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
   const set = (x, y, t) => r.set(x, y, t), mark = (x, y, v) => { if (inb(x, y)) r.bm[y * W + x] = v; };
   const solid = (x0, y0, x1, y1) => r.solid(x0, y0, x1, y1), air = (x0, y0, x1, y1) => r.air(x0, y0, x1, y1);
@@ -134,6 +144,11 @@ function kit(r) {
     water(x0, x1, top, bed, o = {}) {
       for (let x = x0; x <= x1; x++) { air(x, 0, x, bed - 1); solid(x, bed, x, H - 1); r.surf[x] = bed; r.slope[x] = 0; }
       r.liquids.push({ kind: 'water', look: 'woods', x0, y0: top, x1, y1: bed - 1, ...o });   // look: drawn as the wood's rivers (src/enemies.js)
+      // its banks under water, its bed of silt and what grows on it (tools/art/woods_water.mjs): in front of the water, so it never ends in a ruled line
+      if (cave) return; const F = { layer: 'front' }, xa = x0 * TILE, xb = (x1 + 1) * TILE, by = bed * TILE, n = bed - top;
+      for (let x = xa, i = 0; x < xb; x += 32, i++) feat(xb - x < 32 ? 'wbh' : 'wb' + hashStr(r.id + 'b' + i) % 6, x, by, F);
+      if (n > 1) for (let x = xa + 30, i = 0; x < xb - 40; i++) { const h = hashStr(r.id + 'w' + i); feat('ww' + h % 4, x, by, F); x += 90 + (h >>> 4) % 150; }
+      feat('wsE' + n, xa, top * TILE, F); feat('wsW' + n, xb, top * TILE, F);
     },
     // something solid he stands on that the tileset does not paint (a boulder, a log, a woodpile): its own picture
     block(x0, x1, y0, y1, pic, o = {}) {
@@ -142,21 +157,19 @@ function kit(r) {
     },
     // a boulder of w columns standing on the ground (or the bed) with its top on row y0
     // (in a river it is a stepping stone, capped with moss, its foot under the water: sk<w>x<h>)
-    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0), wet = r.liquids.some((l) => x0 >= l.x0 && x0 + w - 1 <= l.x1); k.block(x0, x0 + w - 1, y0, f - 1, `${wet ? 'sk' : 'rk'}${w}x${h}`); for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
-    // the hill's rock standing out of the turf in ledges: w columns, h rows, its foot on the ground
-    crag(x0, w, h) { const f = Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); k.block(x0, x0 + w - 1, f - h, f - 1, `cr${w}x${h}`); },
+    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0), wet = r.liquids.some((l) => x0 >= l.x0 && x0 + w - 1 <= l.x1); const nth = (r.piers[h] = (r.piers[h] ?? -1) + 1) % 3, pic = `${w}x${h}${wet && h > 4 ? '_' + nth : ''}`; k.block(x0, x0 + w - 1, y0, f - 1, !wet ? 'rk' + pic : h > 4 ? 'sk' + pic : null); if (wet) feat('uk' + pic, x0 * TILE, f * TILE, { layer: 'front' });   // (what stands under the water is laid in front of it)
+      for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
     // a fallen trunk lying on the ground, two rows high (solid), or spanning a gap as a one-way way across; `giant`: the
     // fallen oak itself, one row to walk and forty pixels deep
     log(x0, x1, y0, span = false) {
-      const p = span === 'giant' ? 'fg' : span ? 'lp' : 'lg';
       if (span) { for (let x = x0; x <= x1; x++) { set(x, y0, T.PLAT); mark(x, y0, 5); } }
       else for (let y = y0; y <= y0 + 1; y++) for (let x = x0; x <= x1; x++) { set(x, y, T.SOLID); mark(x, y, 1); }
-      const bot = (y0 + (span ? 1 : 2)) * TILE, o = { z: 8 };
-      feat(p + 'L', x0 * TILE, bot, o); for (let x = x0 + 1; x < x1; x++) feat(p + 'M' + ((x * 7 + x0) % 3), x * TILE, bot, o); feat(p + 'R', x1 * TILE, bot, o);
+      feat('log' + (span === 'giant' ? 'g' : span ? 's' : 'l') + (x1 - x0 + 1), x0 * TILE, y0 * TILE, { z: 8 });   // each painted whole, at its own length (tools/art/woods_lay.mjs LOGS)
     },
     // a bough: a one-way ledge (the tileset paints it as a branch of this stretch's trees)
-    bough(x0, x1, y) { for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); r.boughs.push([x0, x1, y]); },
-    // a post-and-rail fence along the road from column x0 to x1 (tools/art/woods_props.mjs fencePiece): a piece a column,
+    bough(x0, x1, y, z = 3.2) {   // (z: before his tree's own leaves, so what he stands on is always seen; further forward of what else hangs there)
+      for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); r.boughs.push([x0, x1, y, z]); },
+    // a post-and-rail fence along the road from column x0 to x1 (tools/art/woods_built.mjs): a piece a column,
     // level on the flat and raked over a bank, a post at its start, every second column after, and wherever the ground
     // changes (at a bank's brow and foot), and a last post at its end. o.post0 false: its first post is another's (the
     // gate's shutting post); o.end false: it runs into something that ends it (the gate's hanging post).
@@ -169,33 +182,40 @@ function kit(r) {
     // a walk along a limb that a set piece paints in its own picture (the hanging tree's perches): collision only
     perch(x0, x1, y) { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); } },
     ledge(x0, x1, y) { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); feat(x === x0 ? 'ldL' : x === x1 ? 'ldR' : 'ldM', x * TILE, y * TILE, { z: 8 }); } },
-    // planks (the lookout's deck, the lodge's porch roof): one-way, painted by their own pictures
-    planks(x0, x1, y, pic = 'pk') { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); feat(pic + ((x * 5) % 3), x * TILE, (y + 1) * TILE, { z: 9 }); } },
+    // carpentry he walks on (the lookout's deck, the lodge's porch, the ferry's stage and raft): one-way, the whole of it
+    // one picture hung from its walk's left end (tools/art/woods_built.mjs)
+    planks(x0, x1, y, pic) { for (let x = x0; x <= x1; x++) { set(x, y, T.PLAT); mark(x, y, 5); } feat(pic, x0 * TILE, y * TILE, { z: 9 }); },
     // a tree he can climb: its trunk from the ground at column x up out of the top of the room (or to o.top, where it
-    // is broken off), a crown on it unless o.crown is false (o.crownY its row, o.crownK which of the six): a crown is only
+    // is broken off), a crown on it unless o.crown is false (o.crownY its row): a crown is only
     // ever hung on a trunk, its limbs met on the bole. Every bough must spring from one (tools/check_woods.mjs).
     tree(x, o = {}) {
       // (the bole goes on up through its crown, a tall tree's lower limbs: boughs are carried in the crowns, over its fork)
       const crowned = o.top === undefined && o.crown !== false, hang = (o.crownY ?? (H <= CH ? 2 : 4)) * TILE;
-      const g = o.foot ?? r.surf[x], cx = x * TILE + 8, v = o.v ?? (x % 3), top = o.top !== undefined ? o.top * TILE : -40;
+      const g = o.foot ?? r.surf[x], cx = x * TILE + 8, top = o.top !== undefined ? o.top * TILE : -40, hs = hashStr(r.id + x);
+      // no two boles near each other are the same length of the same bole, nor bear the same crown: each takes the one its neighbours do not
+      const far = (n, own, first) => { let best = 0, bd = -1; for (let i = 0; i < n; i++) { const k = (first + i) % n, d = Math.min(1e6, ...r.stock.filter((t) => t[own] === k).map((t) => Math.abs(t.x - x))); if (d > bd) { bd = d; best = k; } } return best; };
+      const v = o.v ?? far(4, 'v', hs % 4), n = CROWNS[r.st] || 1, ck = r.st === 3 ? 1 : far(n, 'ck', (hs >>> 3) % n); r.stock.push({ x, v, ck: crowned ? ck : -1 });
       r.trunks.push([x, o.top ?? 0, g, true]);   // (true: a bole of the stretch's own trunk set, which has the joints and limbs for it)
-      feat('tkB' + v, cx, g * TILE, { z: 2 });
-      let y = g * TILE - 44, n = 0; for (; y - 32 > top; y -= 32, n++) feat('tkM' + (hashStr(r.id + ':' + x + ':' + n) % 3), cx, y, { z: 2 });
-      if (o.top !== undefined) feat('tkT', cx, y, { z: 2 });
-      else if (crowned) feat('crown' + (o.crownK ?? hashStr(r.id + x) % 6), cx, hang, { z: 3 });
+      feat('tkB' + v + (o.brow || ''), cx, g * TILE + 1, { z: 2 });   // its foot, then lengths of one long bole, each growing out of the one under it
+      const nth = r.stock.length - 1, fk = r.st === 1 ? 5 : r.st === 2 || r.st === 5 ? 2 : -1;
+      for (let y = g * TILE - 111, n = v * 2; y > top; y -= 64, n++) { feat('tkM' + (n % 8), cx, y, { z: 2 }); if (n % 8 === fk && nth % 3 === 0) feat('fung', cx, y - (fk === 5 ? 32 : 22), { z: 2.1 }); }   // (bracket fungus on one in three)
+      // one knot to a bole, at a height of its own, and none on every third
+      const ky = g * TILE - 118 - (nth * 97 + hs % 40) % 150; if (nth % 3 !== 2 && ky > top + 60) feat('tkh' + (nth + (hs >>> 5)) % 3, cx - 5 + (hs >>> 7) % 9, ky, { z: 2.1 });
+      if (crowned) feat('crown' + ck, cx, hang - 24, { z: 3 });
     },
     // the canopy along the top of the room (the deep oakwood): leaf masses, light coming down between them. A mass's
     // belly stays six rows over anything he can stand on under it.
-    canopy(y = 5, gap = 0.5, o = {}) { r.canopies.push([y, gap, o]); },   // laid once the room is built (it must see the boughs)
-    canopyNow(y, gap, o) {
-      const D = [84, 104, 130];
-      if (r.st === 2) for (let px = o.x0 ?? -40; px < (o.x1 ?? W * TILE + 40); px += 96 + Math.floor(Rn() * 60)) {
-        const v = Math.floor(Rn() * 6); let py = y * TILE + Math.floor(Rn() * 20) - 10, top = H; const half = [76, 95, 118][v % 3];
+    canopy(y = 5, o = {}) { r.canopies.push([y, o]); },   // laid once the room is built (it must see the boughs)
+    canopyNow(y, o) {
+      // (the six masses in one order, so none comes round again inside a view; o.over [x0, x1, y]: something that must be seen
+      // stands there, and every belly over it stays above y)
+      const D = [84, 104, 130], ORDER = [0, 4, 2, 3, 1, 5]; let n = Math.floor(Rn() * 6), dip = false;
+      if (r.st === 2) for (let px = o.x0 ?? -40; px < (o.x1 ?? W * TILE + 40); px += 128 + Math.floor(Rn() * 50)) {
+        const v = ORDER[n++ % 6], half = [76, 95, 118][v % 3]; dip = !dip; let py = y * TILE + Math.floor(Rn() * 12) + (dip ? 6 : -14), top = H; if (o.over && px + half > o.over[0] && px - half < o.over[1]) py = Math.min(py, o.over[2] - D[v % 3]);
         for (let c = Math.max(0, Math.floor((px - half) / TILE)); c <= Math.min(W - 1, Math.floor((px + half) / TILE)); c++) for (let yy = Math.max(0, Math.floor(py / TILE)); yy < H; yy++) if (r.at(c, yy) !== T.AIR) { top = Math.min(top, yy); break; }
         if (py + D[v % 3] > top * TILE - 96) { if (o.lower) continue; py = top * TILE - 96 - D[v % 3]; }
         feat('cn' + v, px, py, { z: 4 });
       }
-      for (let px = (o.x0 ?? 0) + 60; px < (o.x1 ?? W * TILE); px += 200 + Math.floor(Rn() * 160)) if (Rn() < gap) feat('shaft' + Math.floor(Rn() * 2), px, (y + 1) * TILE, { z: -0.5 });
     },
     // a picture standing on the ground at column x (its foot on the surface, two pixels into the lip)
     stand(pic, x, o = {}) { return feat(pic, x * TILE + (o.dx ?? 8), (o.foot ?? r.surf[x]) * TILE + (o.dy ?? 2), { z: o.z ?? 5, ...(o.layer ? { layer: o.layer } : {}), ...(o.flip ? { flip: true } : {}) }); },
@@ -273,8 +293,8 @@ const BUILD = {
   woods_2(k) {
     k.ground([['f', 14], ['u', 1], ['f', 8], ['u', 2], ['f', 61], ['d', 3]], 20);
     k.water(36, 84, 19, 24);
-    k.canopy(4, 0.5);
-    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(28, { v: 3 }); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
+    k.canopy(4, { over: [282, 436, 116] });   // (the lost watch stands clear under it, wings and all)
+    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(28, { v: 3, crownY: -2 }); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
     k.feat('rootplate', 36 * TILE, 17 * TILE, { layer: 'over' });   // at the brink, over the ground and the trunk's end: the butt of the bole runs on into it, its hollow in the bank beside it
     k.stand('fbole', 7, { layer: 'front' }); k.stand('fbole', 113, { layer: 'front' });   // a bole near the eye, at the room's ends only
     k.log(36, 49, 17, 'giant'); k.log(55, 66, 18, 'giant'); k.log(72, 84, 17, 'giant');
@@ -290,7 +310,7 @@ const BUILD = {
   // fox's reach, hides curing, snares set, a bender for the rest of them
   woods_3(k) {
     k.ground([['f', 21], ['u', 1], ['f', 39], ['d', 1]], 20);
-    k.canopy(4, 0.8);
+    k.canopy(4);
     k.stand('oakH', 5, { z: 0 }); k.stand('oakA', 75, { z: 0 }); k.tree(63);
     k.stand('fbole', 6, { layer: 'front' }); k.stand('fbole', 74, { layer: 'front' });
     k.stand('bender', 12); k.stand('trap', 19, { z: 7 }); k.stand('chop', 24);
@@ -310,7 +330,7 @@ const BUILD = {
     // the sett's way in: two rows high, under the roots of the west bank (only the Low Road goes in)
     k.carve(0, 41, 3, 44); k.carve(4, 43, 36, 44); k.backfill(0, 41, 36, 44);
     k.stand('oakA', 2, { z: 0, foot: 20, dx: 4 }); k.stand('alderF', 25, { foot: k.top(25), z: 0, dx: 0 }); k.stand('willow0', 40, { z: 0 }); k.tree(46, { crownY: 6 });   // the oak and the alder each at the brow of its slope, a root gone down it (tools/art/woods.mjs)
-    k.stand('alder1', 59, { z: 0, foot: k.top(59) }); k.stand('pollard0', 15, { dx: 0 }); k.stand('pollard1', 34);   // each on a level of the bank
+    k.stand('alderL', 59, { z: 0, foot: k.top(59) }); k.stand('pollard0', 15, { dx: 0 }); k.stand('pollard1', 34);   // each on a level of the bank
     k.bough(46, 52, 37); k.bough(40, 45, 34); k.ent('chest', 42, 34, { item: 'gold', id: 'woods_4:gold' });   // off the east bank's shelf, over the hollow: seen on the way down, reached on the way up
     for (const [px, v] of [[78, 2], [121, 0], [171, 4], [236, 1], [262, 5], [331, 3], [392, 0], [447, 2], [476, 4], [541, 1], [583, 3]]) k.feat('rooth' + v, px, 43 * TILE, { z: -8 });   // the roots through the crawl's roof, no two spaced alike
     for (const x of [38, 43, 49]) k.stand('rush' + (x % 3), x, { z: 7 });
@@ -323,7 +343,7 @@ const BUILD = {
   woods_5(k) {
     k.ground([['f', 8], ['u', 1], ['f', 107], ['d', 1]], 20);
     k.water(22, 97, 20, 24);
-    for (let x = 70; x <= 78; x++) { k.solid(x, 19, x, 24); k.r.surf[x] = 19; }
+    for (let x = 70; x <= 78; x++) { k.solid(x, 19, x, 24); k.r.surf[x] = 19; } k.feat('isle', 70 * TILE, 20 * TILE, { layer: 'front' });   // (its foot under the water)
     k.stand('alder0', 4, { z: 0 }); k.stand('pollard0', 12); k.stand('parapet', 16, { dx: 0 }); k.feat('abut', 22 * TILE, 19 * TILE, { layer: 'over' });
     k.stand('pier', 72, { foot: 19 }); k.stand('willow0', 76, { foot: 19, z: 4, dx: 4 });
     k.feat('abutE', 98 * TILE, 19 * TILE, { layer: 'over' });
@@ -333,7 +353,7 @@ const BUILD = {
     // the stones: every one three wide, no two gaps alike in a row
     k.rock(24, 3, 19); k.rock(30, 3, 18); k.rock(37, 3, 19); k.rock(42, 3, 18); k.rock(57, 3, 18); k.log(45, 56, 18, true);
     k.rock(63, 3, 19); k.rock(82, 3, 18); k.rock(88, 3, 19); k.rock(93, 3, 18);
-    k.r.trunks.push([76, 0, 19]); k.bough(76, 79, 17); k.bough(71, 77, 14);   // the islet's willow: a low limb, and the bough the carrier's box was thrown up into
+    k.r.trunks.push([76, 0, 19]); k.bough(76, 79, 17); k.bough(71, 77, 14, 4.2);   // the islet's willow: a low limb, and the bough the carrier's box was thrown up into
     k.ent('chest', 73, 14, { item: 'gold', id: 'woods_5:gold' });
     k.foe('grindylow', 28, 24); k.foe('nix', 40.5, 24);
     k.foe('weirwarden', 61, 24); k.foe('grindylow', 86, 24);
@@ -347,9 +367,9 @@ const BUILD = {
     k.stand('thorn0', 4, { z: 0 }); k.stand('hangTree', 20, { dx: 0, z: 1 }); r(k).trunks.push([19, 0, 18], [20, 0, 18]);
     // a pack in the tree: still till he passes under, then down on him (src/foes/lycans.js perched)
     k.foe('lycan', 16, 13, { opt: { perch: { range: 56 } } }); k.foe('lycanwhelp', 13, 13, { opt: { perch: { range: 40 } } }); k.foe('lycanwhelp', 23, 10, { opt: { perch: { range: 72 } } });
-    k.perch(12, 19, 13); k.perch(20, 26, 10);   // its two perches, painted in the tree (tools/art/woods_trees.mjs hangTree)
-    k.stand('lodge', 37, { z: 3 }); k.stand('porchpost', 30, { z: 4, dx: 6 }); k.stand('porchpost', 44, { z: 4, dx: 10 });
-    k.planks(30, 44, 14, 'eave'); k.feat('fglowW', 37 * TILE + 8 + 58, 19 * TILE, { layer: 'over' });   // the lit window's share of the ground
+    k.perch(12, 19, 13); k.perch(20, 26, 10);   // its two perches, painted in the tree (tools/art/woods_grove.mjs hangTree)
+    k.stand('lodge', 37, { z: 3 });
+    k.planks(30, 44, 14, 'porch'); k.feat('fglowW', 37 * TILE + 8 + 58, 19 * TILE, { layer: 'over' });   // the lit window's share of the ground
     k.block(28, 29, 17, 18, 'barrels');
     k.tree(50, { crown: false, v: 3 });
     k.bough(45, 51, 11); k.bough(51, 58, 7); k.bough(45, 52, 3);
@@ -364,9 +384,9 @@ const BUILD = {
     for (let x = 30, i = 0; x < k.W * TILE + 80; i++) { k.feat('cnc' + ((i * 3) % 4), x, k.H * TILE + 14, { z: 7 }); x += 96 + ((i * 71) % 43); }
     // every trunk's own crown over it, its limbs met on the bole (no crown hung in the sky with nothing under it): a
     // small and a great one by turns, at heights that leave gaps between them for the moon
-    for (const [x, cy, ck] of [[11, 3, 1], [20, 1, 3], [28, 3, 2], [36, 1, 5], [52, 2, 0], [58, 1, 4], [66, 3, 2]]) k.tree(x, { foot: 26, crownY: cy, crownK: ck });
+    for (const [x, cy] of [[11, 3], [20, 1], [28, 3], [36, 1], [52, 2], [58, 1], [66, 3]]) k.tree(x, { foot: 26, crownY: cy, crown: x !== 36 });
     k.bough(40, 55, 24); k.bough(32, 39, 21); k.bough(24, 31, 18); k.bough(15, 24, 15);
-    k.planks(60, 72, 17, 'pk'); k.bough(56, 61, 21);
+    k.planks(60, 72, 17, 'deck'); k.bough(56, 61, 21);
     k.stand('lookout', 66, { foot: 18, dx: 0, dy: 0 });
     k.ent('vessel', 69.5, 17, { what: 'mana', id: 'woods_vessel_lookout' });   // the hunter's own: what the climb is for
     k.bough(8, 14, 7); k.ent('chest', 11, 7, { item: 'arms', id: 'woods_lookout:arms' }); k.stand('plamp', 14, { foot: 7, dx: 4, dy: 0 });
@@ -397,9 +417,9 @@ const BUILD = {
     // a yew grown up the ravine's side: its boughs are the way out
     k.tree(22, { foot: 45, crownY: 14 });
     for (let y = 42, i = 0; y >= 21; y -= 3, i++) i % 2 ? k.bough(19, 22, y) : k.bough(22, 26, y);   // three rows a step, the last a step off the cliff's lip
-    k.water(52, 63, 45, 46, { wade: true }); for (const x of [46, 58, 70]) k.feat('mistf', x * TILE, 45 * TILE + 8, { layer: 'front' });
+    k.water(52, 63, 45, 46, { wade: true }); for (const x of [46, 58, 70]) k.feat('mistf', x * TILE, 45 * TILE + 3, { z: 9 });
     // the high road: from the cliff's lip through the crowns of four trees, over the ford and its warden, down onto the east bank
-    k.tree(40, { foot: 45, crownY: 5 }); k.tree(65, { foot: 45, crownY: 6 }); k.tree(80, { foot: 45, crownY: 9 }); k.tree(100, { crownY: 13 });
+    k.tree(40, { foot: 45, crownY: 5 }); k.tree(65, { foot: 45, crownY: 6 }); k.tree(80, { foot: 45, crownY: 9 }); k.tree(100, { crownY: 13, v: 1, brow: 'w' });
     k.bough(23, 28, 19); k.bough(30, 50, 18); k.bough(56, 68, 18); k.bough(73, 82, 21); k.bough(80, 89, 24); k.bough(94, 107, 26);
     k.ent('chest', 61, 18, { item: 'arms', id: 'woods_8:arms' });
     for (const [x, v] of [[30, 0], [48, 1], [58, 2], [92, 2]]) k.stand('birch' + v, x, { z: 0 });
@@ -426,7 +446,8 @@ const BUILD = {
       k.solid(a, row + 1, a, k.H - 1); k.set(a, row, T.DOWN); r.surf[a] = row + 1; r.slope[a] = 'd';
       k.solid(b, row + 1, b, k.H - 1); k.set(b, row, T.UP); r.surf[b] = row + 1; r.slope[b] = 'u';
     }
-    k.planks(48, 52, 19); k.planks(56, 61, 19); k.log(64, 70, 19, true);   // the way over: the stub of the old landing stage, the raft, the fallen pine
+    k.feat('shelfE', 48 * TILE, 20 * TILE, { layer: 'front' }); k.feat('shelfW', 71 * TILE, 20 * TILE, { layer: 'front' });
+    k.planks(48, 52, 19, 'stage'); k.planks(56, 61, 19, 'raft'); k.log(64, 70, 19, true);   // the way over: the stub of the old landing stage, the raft, the fallen pine
     k.stand('cord', 1, { dx: 0 }); k.stand('burnt0', 10, { z: 0 }); k.stand('clamp', 15, { z: 2 }); k.stand('burnt3', 18, { z: 0 });
     k.stand('willowD', 38, { foot: 21, z: 0 }); k.bough(34, 40, 16); k.stand('willowD', 92, { foot: 21, z: 0 }); k.r.trunks.push([38, 0, 21]);
     k.stand('fbole', 9, { layer: 'front' }); k.stand('fbole', 116, { layer: 'front' });
@@ -487,13 +508,13 @@ const BUILD = {
 const r = (k) => k.r;
 // each room's own night (the moon in its own place; the lookout far above the ground; the city at the trek's end)
 const WSKY = {
-  woods_0: () => sky(1), woods_1: () => sky(1, { moon: { fx: 0.4, y: 96 }, drop: ['woods_s1near'], add: [{ s: 'woods_s2mid', p: 0.24, after: 'woods_s1mid' }] }),
+  woods_0: () => sky(1), woods_1: () => sky(1, { moon: { fx: 0.66, y: 40 }, drop: ['woods_s1near'], add: [{ s: 'woods_s2mid', p: 0.24, after: 'woods_s1mid' }] }),
   woods_2: () => sky(2), woods_3: () => sky(2, { drop: ['woods_moon'] }),   // the canopy closes over the camp: no moon, only its light coming down through the leaves
   woods_4: () => sky(3, { moon: { fx: 0.72, y: 120 } }), woods_5: () => sky(3),
   woods_6: () => sky(4), woods_lookout: () => sky(4, { moon: { fx: 0.5, y: 120 } }), woods_7: () => sky(4, { moon: { fx: 0.82, y: 84 } }),
-  woods_8: () => sky(5), woods_9: () => sky(6, { glow: 1, moon: { fx: 0.56, y: 58 } }), woods_rest: () => sky(6, { moon: { fx: 0.74, y: 50 } }), woods_warp: () => sky(6, { moon: { fx: 0.64, y: 60 } }),
+  woods_8: () => sky(5), woods_9: () => sky(6, { moon: { fx: 0.68, y: 45 } }), woods_rest: () => sky(6, { moon: { fx: 0.74, y: 42 } }), woods_warp: () => sky(6, { moon: { fx: 0.64, y: 45 } }),
   // the trek's end: the moon over the gate of Phobos, the dead pines standing back from the middle of the view
-  woods_end: () => sky(6, { glow: 3, moon: { fx: 0.7, y: 60 }, drop: ['woods_s6mid', 'woods_s6near'], add: [{ s: 'woods_city', slide: 0.12, y: 296, p: 0.1, after: 'woods_s6far' }, { s: 'woods_endwood', right: 1, y: 298, after: 'woods_city' }] }),
+  woods_end: () => sky(6, { moon: { fx: 0.74, y: 45 }, drop: ['woods_s6near'], swap: { woods_s6far: 'woods_endfar', woods_s6mid: 'woods_endmid', woods_s6glow: { s: 'woods_endglow', y: 302 }, smoke: { y: 270, plumes: smokes(160, 172, 1.9) } } }),
 };
 
 // ------------------------------------------------------------------------------------------------ dressing the ground
@@ -501,10 +522,11 @@ const WSKY = {
 // grows in this stretch standing over the lip (grass, fern, reed, heather, burnt stubble), stones and roots breaking it,
 // stones and roots bedded in the earth under it, and leaves along every bough where the trees still have them. Seeded
 // by the room, never in a doorway or a river, and only where the earth is whole.
-const OVER = { tf: [6, 18], fn: [6, 50], rd: [6, 24], ht: [6, 32], dg: [6, 24], cs: [6, 24], og: [6, 24], lr: [3, 20], lt: [3, 34], ec: [4, 48], er: [3, 56], bl: [4, 34], es: [6, 24] };   // variants, widest px
+const OVER = { tf: [6, 30], fn: [6, 60], rd: [6, 32], ht: [6, 44], dg: [6, 30], cs: [6, 30], og: [6, 32], lr: [3, 40], lt: [3, 70], ec: [4, 68], er: [4, 112], es: [10, 30], bu: [6, 58] };   // variants, widest px
 function dress(k) {
   const r = k.r, W = k.W, H = k.H, R = rng(hashStr(r.id + ':dress')), out = (r.over = []), S = ST[r.st], paved = r.edgeF === 'g';
-  const pick = (t) => t + Math.floor(R() * OVER[t][0]) + (r.fillF === 'fillchar' && (t === 'es' || t === 'ec') ? 'k' : ''), half = (t) => Math.ceil(OVER[t][1] / 2 / TILE);
+  // (never the picture last laid of its kind, nor the one before that: no three pebbles come round again in one view)
+  const last = {}, pick = (t) => { const n = OVER[t][0], L = (last[t] = last[t] || []); let v = Math.floor(R() * n); while (L.includes(v)) v = (v + 1) % n; L.push(v); if (L.length > Math.min(6, n - 2)) L.shift(); return t + v + tail(t); }, tail = (t) => (r.fillF === 'fillchar' && (t === 'es' || t === 'ec') ? 'k' : ''), half = (t) => Math.ceil(OVER[t][1] / 2 / TILE);
   const earth = (x, y) => x >= 0 && x < W && y >= 0 && y < H && r.at(x, y) === T.SOLID && !r.bm[y * W + x];
   const wet = (x) => r.liquids.some((l) => x >= l.x0 - 1 && x <= l.x1 + 1);
   const door = (x) => x < 3 || x > W - 4;
@@ -515,25 +537,21 @@ function dress(k) {
   // on the slopes too (a slope is a bank of the same earth: what grows on the flat grows on it), each at the height of its column
   if (!paved) for (let x = 3; x < W - 3; x++) { if (!r.slope[x] || wet(x) || R() > 0.5 || r.at(x, r.surf[x] - 2) !== T.AIR) continue; const t = S.tufts[Math.floor(R() * S.tufts.length)], dx = 3 + Math.floor(R() * 10);
     out.push({ k: (t === 'fn' || t === 'rd' ? 'tf' : t) + Math.floor(R() * 3), x: x * TILE + dx, y: r.surf[x] * TILE - (r.slope[x] === 'u' ? dx : TILE - dx) + 1 }); }
-  // where the ground steps straight up or down (a bank two rows high or more), its face is dressed whole from brow to
-  // foot: roots out of the cut earth, or the hill's rock (tools/art/woods.mjs bankFace). One picture a bank (a face over
-  // six rows in lengths of four), and no picture twice in a room while there are others
-  const NV = { tf: 3, t: 2, '': 3, f: 2 }, used = {};
+  // where the ground steps straight up or down (a bank two rows high or more), what comes out of its cut face: roots and
+  // fern, or the hill's scree (tools/art/woods_lay.mjs bank). Pictures two, three and four rows high, none twice running
+  const used = {};
   for (let x = 3; x < W - 4; x++) { const a = k.top(x), b = k.top(x + 1); if (Math.abs(a - b) < 2 || wet(x) || wet(x + 1)) continue;
     const east = a < b, hi = east ? x : x + 1, lo = east ? x + 1 : x, y0 = Math.min(a, b), y1 = Math.max(a, b); let d = 0;
     while (y0 + d < y1 && earth(hi, y0 + d) && r.at(lo, y0 + d) === T.AIR && !r.bm[(y0 + d) * W + lo]) d++;
-    if (d < 2) continue;
-    const pre = (r.fillF === 'fillrock' ? 'cf' : 'bank') + (east ? 'E' : 'W'), foot = y0 + d === y1;
-    const put = (rows, tf, y) => { const n = used[rows + tf] = (used[rows + tf] ?? -1) + 1; out.push({ k: `${pre}${rows}${tf}_${n % NV[tf]}`, x: (x + 1) * TILE, y: y * TILE }); };
-    if (d <= 6) { put(d, foot ? 'tf' : 't', y0); continue; }
-    put(4, 't', y0); let y = y0 + 4; while (y0 + d - y >= (foot ? 6 : 4)) { put(4, '', y); y += 4; } if (foot) put(y0 + d - y, 'f', y); }
+    for (let y = y0; y0 + d - y >= 2;) { const left = y0 + d - y, n = left > 6 ? 4 : left > 4 ? 3 : left, q = (used[n] = (used[n] ?? Math.floor(R() * 3)) + 1); out.push({ k: `${r.fillF === 'fillrock' ? 'cf' : 'bank'}${east ? 'E' : 'W'}${n}_${q % 3}`, x: (x + 1) * TILE, y: y * TILE }); y += n; } }
   if (!paved) for (let x = 5 + Math.floor(R() * 10); x < W - 3; x += 12 + Math.floor(R() * 18)) { const t = S.roots && R() < 0.3 * S.roots ? 'lt' : 'lr', h = half(t); if (flat(x - h, x + h)) out.push({ k: pick(t), x: x * TILE + 8, y: r.surf[x] * TILE }); }
-  for (let x = 4 + Math.floor(R() * 8); x < W - 3; x += 7 + Math.floor(R() * 12)) { const t = !S.roots || R() < 0.55 ? 'ec' : 'er', h = half(t), d = 1 + Math.floor(R() * 5), y = r.surf[x] + d;
+  for (let x = 4 + Math.floor(R() * 8); x < W - 3; x += 7 + Math.floor(R() * 12)) { const t = !S.roots || R() < 0.6 ? 'ec' : 'er', h = half(t), d = t === 'er' ? 1 : 2 + Math.floor(R() * 5), y = r.surf[x] + d;
     if (solidBox(x - h, x + h, y - 1, y + 2)) out.push({ k: pick(t), x: x * TILE + Math.floor(R() * 16), y: y * TILE + Math.floor(R() * 8) }); }
+  // now and then something somebody once put there, or was
+  for (let x = 14 + Math.floor(R() * 40); x < W - 6; x += 44 + Math.floor(R() * 40)) { const y = r.surf[x] + 2 + Math.floor(R() * 3); if (solidBox(x - 2, x + 2, y - 1, y + 3)) out.push({ k: pick('bu'), x: x * TILE, y: y * TILE }); }
   // small stones scattered through the whole depth of the earth, each at its own seeded place (never in rows)
   for (let x = 3 + Math.floor(R() * 4); x < W - 3; x += 2 + Math.floor(R() * 5)) for (let d = 1 + Math.floor(R() * 2); d < 9; d += 2 + Math.floor(R() * 4)) { const y = r.surf[x] + d;
     if (R() < 0.6 && solidBox(x - 1, x + 1, y, y + 1)) out.push({ k: pick('es'), x: x * TILE + Math.floor(R() * 16), y: y * TILE + Math.floor(R() * 12) }); }
-  if (S.leafy && r.st !== 5) for (const [a, b, y] of r.boughs) for (let px = a * TILE + 10 + Math.floor(R() * 8); px < (b + 1) * TILE - 12; px += 18 + Math.floor(R() * 14)) if (r.at(Math.floor(px / TILE), y) === T.PLAT) out.push({ k: pick('bl'), x: px, y: y * TILE });
 }
 
 // ------------------------------------------------------------------------------------------------ building a room
@@ -546,55 +564,33 @@ function build(r) {
   // Keep the climb on the branches. The stair pass would mistake staggered boughs for ladder rungs.
   r.keepLadders = true;
   // The old watch road. Stand each carving at the foot of its own bank, behind gameplay.
-  const forks = {
-    woods_0: [[88,17,1,true]], woods_1: [[20,29,0,true],[38,41,2],[38,18,1,true],[51,26,0],[60,42,1],[60,16,2]],
-    woods_2: [[112,17,0,true]], woods_3: [[63,15,2,true]], woods_4: [[46,38,1]],
-    woods_6: [[50,18,1]], woods_lookout: [[20,20,1,true],[36,22,0],[58,22,2,true]],
-    woods_8: [[22,35,1],[40,33,2,true],[65,22,0,true],[80,37,1],[100,31,2,true]]
-  };
-  for (const [x,y,v,flip] of forks[r.id] || []) k.feat('leader'+v, x*TILE+8, y*TILE, {z:0,flip});
+  r.feats = r.feats.filter((f) => !/^ww\d$/.test(f.k) || !r.ents.some((e) => e.type === 'chest' && Math.abs(e.x - f.x - 14) < 40));   // no weed over a chest on a river's bed
   const shrine = {
     woods_0: ['watch', 915], woods_2: ['lostWatch', 359], woods_4: ['riverWatch', 181, 402],
     woods_7: ['belfry', 320, 288], woods_8: ['barrowWatch', 1141],
     woods_warp: ['wayHalo', 320, 274], woods_end: ['lastWatch', 280],
-    woods_crypt: ['reliquary', 0, 320], woods_sett: ['foxden', 80, 320]
+    woods_crypt: ['reliquary', 0, 320]
   }[r.id];
   if (shrine) {
     const [name, x, y = r.surf[x >> 4] * TILE + 2] = shrine;
     k.feat(name, x, y, { z: -1, atlas: 'tiles_' + r.theme + (r.st || '') });
   }
-  // a bough that stands well clear of the ground shows the limb that carries it, from its trunk out to its underside
-  if (S && r.st !== 4 && r.st !== 6) for (const [a, b, y] of r.boughs) { const t = r.trunks.find(([x, top, g]) => x >= a - 1 && x <= b + 1 && y < g - 6 && y >= top); if (!t) continue; const cx = t[0] * TILE + 8;
-    if (b - t[0] >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9 }); if (t[0] - a >= 3) k.feat('br', cx, y * TILE + 1, { z: 1.9, flip: true }); }
-  // Every bough grows out of its bole: the bole is drawn again over the bough's root (src/world.js r.reback: the bole
-  // and whatever stands in front of it, the leaves along the bough hidden behind it), all but the limb's top two rows,
-  // which run on across the face (what he stands on there), so the limb comes out of its side; the bough's end there is
-  // joined (its tile runs on full thick to the bark, where a free end would taper: src/world.js reads r.bj); and over
-  // that the joint (tools/art/woods_trees.mjs bjX, bjE, bjE1, bjW, bjW1): the limb's swelling where it leaves the bole,
-  // no two sides alike.
-  r.bj = {}; r.reback = [];
-  if (S) for (const [a, b, y] of r.boughs) for (const [x, top, g, own] of r.trunks) { if (!own || x < a - 1 || x > b + 1 || y >= g || y < top) continue;
-    const cx = x * TILE + 8, hw = Math.round(S.tw / 2), Y = y * TILE;
-    r.reback.push([cx - hw - 1, Y + 2, hw * 2 + 2, Math.min(22, g * TILE - 10 - Y)]);   // (from the limb's third row: its top two run on across the face, his footing; never down over the ground's lip)
-    if (x <= a) r.bj[y * W + a] = 'l'; else if (x >= b) r.bj[y * W + b] = 'r';
-    k.feat(x === a ? 'bjE' : x < a ? 'bjE1' : x === b ? 'bjW' : x > b ? 'bjW1' : 'bjX', cx, Y, { layer: 'over' }); }
-  // each limb grown out of a bole is deep at its root and thins a pixel a piece toward its tip, where it splits
-  // (tools/art/woods_ground.mjs grownSet): r.bk names the piece at each column; a bough across a bole is two limbs, one
-  // out of each side (the bole drawn over where they'd cross)
-  r.bk = {};
-  if (S) for (const [a, b, y] of r.boughs) { const xs = r.trunks.filter(([x, top, g, own]) => own && x >= a - 1 && x <= b + 1 && y < g && y >= top).map(([x]) => x); if (!xs.length) continue;
-    for (let x = a; x <= b; x++) { const xt = xs.reduce((m, q) => (Math.abs(q - x) < Math.abs(m - x) ? q : m)), dir = x >= xt ? 'E' : 'W', Lr = Math.max(7, 13 - Math.max(1, Math.abs(x - xt)));
-      const free = (dir === 'E' && x === b && xt < b && !xs.some((q) => q >= b)) || (dir === 'W' && x === a && xt > a && !xs.some((q) => q <= a));
-      if (free) r.bk[y * W + x] = 'pe' + dir + Lr; else if (Lr > 7) r.bk[y * W + x] = 'pt' + dir + (Lr - 1); } }
+  // Every bough is a limb of its own bole (tools/art/woods_grove.mjs limbPic): one painted for the reach it has, east or west
+  // of the bole, or both; between two boles each sends its half. r.limbs: the tiles they cover, which the tileset leaves alone.
+  r.limbs = new Set();
+  if (S) for (const [a, b, y, z] of r.boughs) { const on = r.trunks.filter(([x, top, g]) => x >= a - 1 && x <= b + 1 && y < g && y >= top).map(([x]) => x); if (!on.length) continue;
+    const limb = (x, dir, n) => { if (n < 1) return; const has = REACH[r.st][dir], m = has.find((q) => q >= n) ?? has[has.length - 1]; k.feat('lm' + dir + m, x * TILE + 8, y * TILE, { z }); };
+    const x0 = Math.min(...on), x1 = Math.max(...on); limb(x0, 'W', x0 - a); limb(x1, 'E', b - x1); if (x1 > x0) { const h = Math.ceil((x1 - x0) / 2); limb(x0, 'E', h); limb(x1, 'W', h); }
+    for (let x = a; x <= b; x++) r.limbs.add(y * W + x); }
   // and no bole stands a bare pole between its boughs: a length of it with none takes a limb, too steep and thin to stand
   // on, rising from behind its edge (lb0, lb1), on the side away from the last; never at his head's height over the
-  // ground, nor up under its crown's fork (tools/art/woods.mjs crowns: 123 or 162 px)
+  // ground, nor up under its crown's fork (tools/art/woods_grove.mjs crown)
   if (S) for (const [x, top, g, own] of r.trunks) { if (!own) continue; const half = S.tw / 2, cr = r.feats.find((f) => /^crown\d$/.test(f.k) && f.x === x * TILE + 8);
-    const busy = r.boughs.filter(([a, b]) => x >= a - 1 && x <= b + 1).map(([, , y]) => y), hi = Math.max(top + 3, cr ? Math.ceil((cr.y + (+cr.k.slice(5) < 3 ? 123 : 162)) / TILE) + 4 : 3), lo = g > H ? H - 3 : g - 6;
+    const busy = r.boughs.filter(([a, b]) => x >= a - 1 && x <= b + 1).map(([, , y]) => y), hi = Math.max(top + 3, cr ? Math.ceil((cr.y + [168, 190, 214, 196, 176][+cr.k.slice(5)]) / TILE) + 2 : 3), lo = g > H ? H - 3 : g - 6;
     let last = 1e9, side = x & 1 ? 1 : -1;
     for (let y = lo; y >= hi; y--) { if (busy.some((by) => by >= y - 5 && by <= y + 3) || last - y < 8) continue;
-      k.feat('lb' + ((x + y) & 1), x * TILE + 8 + side * (half - 3), y * TILE, { z: 1.9, ...(side < 0 ? { flip: true } : {}) }); last = y; side = -side; } }
-  for (const [y, gap, o] of r.canopies) k.canopyNow(y, gap, o);
+      k.feat('lb' + ((x + y) & 1) + (side < 0 ? 'W' : ''), x * TILE + 8 + side * (half - 6), y * TILE, { z: 1.9 }); last = y; side = -side; } }
+  for (const [y, o] of r.canopies) k.canopyNow(y, o);
   // the doorways: at the foot of each end of the room, four rows clear over the floor; in the open wood a way on has no frame
   for (const l of r.links) {
     if (l.dir !== 'W' && l.dir !== 'E') continue;
@@ -605,12 +601,13 @@ function build(r) {
   if (S) {
     r.edgeF = r.id === 'woods_end' ? 'g' : r.id === 'woods_rest' || r.id === 'woods_warp' ? 'e' : r.id === 'woods_8' ? 'e' : S.e; r.lipN = 6;
     r.fillF = r.id === 'woods_8' ? 'fillrock' : r.id === 'woods_end' ? 'fill2' : S.fill; r.atl = ['tiles_woods' + r.st];
-    r.wsky = { L: (WSKY[r.id] || (() => sky(r.st)))(), up: r.id === 'woods_lookout' ? 420 : 0 }; r.wfore = S.fore || null;
+    r.wsky = { L: (WSKY[r.id] || (() => sky(r.st)))(), up: r.id === 'woods_lookout' ? 420 : 0, night: NIGHT[r.st] }; r.wfore = r.id === 'woods_lookout' ? null : S.fore || null; { const deep = r.liquids.filter((l) => !l.wade); r.wsunk = deep.length ? Math.min(...deep.map((l) => l.y ?? l.y0 * TILE)) + 8 : 0; }   // (up in the crowns no grass stands before him)
     r.feats.sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
     dress(k);
   }
   if (r.theme === 'woodsc') r.lipN = 6;   // the burrows' floors too, in six variants laid in no order
-  if (r.id === 'woods_crypt') { r.backF = 'backS'; r.edgeF = 's'; }   // the barrow's chamber: orthostats and corbelling behind, flags underfoot
+  if (r.id === 'woods_crypt') r.over = [['ec1', 545, 34], ['er1', 540, 104], ['ec3', 598, 92], ['ec0', 300, 58], ['er2', 236, 112], ['ec2', 420, 352]].map(([k, x, y]) => ({ k, x, y }));   // (the barrow's earth is wider than its fill: what lies in it hides where that comes round)
+  if (r.id === 'woods_crypt') r.edgeF = 's';   // flags underfoot in the barrow's chamber
   if (r.id === 'woods_0') seam(r, WEST, true, 20);
   if (r.id === 'woods_end') seam(r, EAST, false, 20);
 }

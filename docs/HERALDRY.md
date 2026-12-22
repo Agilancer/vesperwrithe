@@ -86,7 +86,7 @@ Surveyed at commit c15cba4 by name, comment, catalogue text and calls to device 
   - The **bell**: castle, Phobos gate, doors.
   - The **flame horns** (often on an iron ring): Approach, city fronts, the shared boss knight.
   - The **horned sigil / trident ring**: the Spire.
-- **Shared helpers:** many rows change if these change, but the bell helpers are also imported by `bellmourn.mjs` and `woods_props.mjs`. Add a V sibling and switch callers; do not edit these in place.
+- **Shared helpers:** many rows change if these change, but the bell helpers are also imported by `bellmourn.mjs`. Add a V sibling and switch callers; do not edit these in place.
   - Bell: `env.mjs:499 bellDevice`, `env.mjs:502 banner`, `deco/_brush.mjs:138 bellG`. Several area kits also have their own local `bell()`.
   - Horns, eight copies in approach: `_bgobj_kit:143 horns`, `_bgobj_c:50 bigHorns`, `_large_kit:135 flameHorns` (reused by `_extras_*`), `_plats_kit:45 hornsAt`, `_scenery_kit:141`, `_scenery_kit2:130`, `_surfaces_kit:158`. The parallax banners and pavises go through their own kit.
 - **Waving cloth:** pieces marked `[F]` are in `src/flags.js` SPECS (lines 55-107), which holds each cloth's box in cropped-PNG pixels. If the cloth's box moves or changes size, update its line.

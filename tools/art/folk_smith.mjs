@@ -1,79 +1,66 @@
-// Homunculus the Proud, smith of Bellmourn: bald, dark-skinned, broad as a door, a short beard of stubble; an olive shirt
-// with the sleeves rolled to the elbow, a leather apron on straps, grey trousers, brown boots, and a rose-pink scarf like
-// the hero's purple one but shorter (the wrap and knot are drawn here; the tail is simulated in the game, src/folk.js).
-// He faces right; his hammer is in his near (right) hand, the tongs in his far (left).
+// Homunculus the Proud, smith of Bellmourn: bald, dark-skinned, broad as a door and round in the shoulder, the biggest man in
+// the town; an olive shirt rolled over forearms like other men's thighs, a scorched leather apron to the knee, grey trousers,
+// brown boots, and a rose-pink scarf like the hero's purple one but shorter (its wrap and knot are drawn here; the tail is
+// simulated in the game, src/folk.js). He is one of the folk (tools/art/folk/: a body in three dimensions, hung cloth, a head
+// and hands pixelled by hand), with two tools of his own: the hammer in his near (right) hand, the tongs in his far (left).
 import { clamp, lerp } from './px.mjs';
-import { add, sub, len, dir, band } from './rig.mjs';
-import { FOLK as F, HERO as P, ENV as E } from './palette.mjs';
-import { rb, rnd, dot, bodyPt, drawLeg, drawArm, drawTorso, drawNeck, drawWrap, planes, panel, headFor as tiltFor, B0, STAND as ST0 } from './folkrig.mjs';
-import { makeHead } from './folk_heads.mjs';
+import { add, sub, dir } from './rig.mjs';
+import { FOLK as F, ENV as E } from './palette.mjs';
+import { B0, G, mat, standOf, drawWrap } from './folk/body.mjs';
+import { makeHead } from './folk/heads.mjs';
+import { LOOK } from './folk/look.mjs';
+import { bar, snap } from './folk/props.mjs';
+import { M, drape, drawPerson } from './folk_people.mjs';
 
-const SK = F.skinD, OL = F.olive, AP = F.apron, GR = F.grey, BT = F.apron, PK = F.pink, IR = E.iron, WD = E.wood;
-// The hero's skeleton, carrying more man: a trunk a pixel and a half deeper each way, limbs a fifth thicker.
-export const B = { ...B0, wd: 2.3, belly: 1.2, k: 1.32, shN: 5.6, shF: 6 };
-export const STAND = ST0;
-
-// ---------------------------------------------------------------- the head (tools/art/folk_heads.mjs), three angles
-const C2 = (h) => ((255 << 24) | (parseInt(h.slice(5, 7), 16) << 16) | (parseInt(h.slice(3, 5), 16) << 8) | parseInt(h.slice(1, 3), 16)) >>> 0;
-const HEAD = makeHead('homunculus', { skin: SK, beard: [SK[0], SK[1], SK[2]], brow: SK[0], eye: [SK[5], SK[0]], faces: (sk) => ({ strain: { w: sk[2], e: SK[0], N: SK[0], M: C2('#f2e6d0') } }) });   // strain: teeth set on the blow
-export const headFor = tiltFor;
+const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+const AP = F.apron, IR = E.iron, WD = E.wood, PK = F.pink, rnd = Math.round, R2 = (q) => q.map((v) => rnd(v));
+export const B = { ...B0, torso: 18.4, shr: 10.4, cw: 1.3, cd: 1.34, ww: 1.24, wd: 1.24, belly: 2.6, arm: 1.46, leg: 1.34, thi: 15.8, shi: 15.2, ua: 9.7, fa: 9.2, hunch: 3, shf: 1.6, foot: 1.14, hr: 3.6 };
+export const STAND = standOf(B);
 
 // ---------------------------------------------------------------- what he holds
-// The hammer ("Verdict"): an ash handle through the fist, a square iron head. a = the handle's way (deg, dir()), from the fist.
-export function hammer(L, T, hand, a, o = {}) {
-  const u = dir(a), n = [-u[1], u[0]], butt = add(hand, u, -4), head = add(hand, u, 15);
-  rb(L, [T(butt), T(add(head, u, 1))], [2, 2], band(WD, 3, { hi: 0.2, lo: 0.2 }), { flat: true });
-  // the head: square across the handle, the face on the side the blow goes (o.face = +1: along n)
-  const fs = o.face ?? 1, h0 = add(head, n, -fs * 3.2), h1 = add(head, n, fs * 4.6);
-  rb(L, [T(h0), T(h1)], [5.2, 5.6], (s, uu, x, y) => (uu > len(sub(h1, h0)) - 1.6 ? IR[5] : s * fs * (u[0] > 0 ? 1 : -1) < -0.4 ? IR[2] : IR[uu < 1.5 ? 2 : 3]), { flat: true });
+// The hammer ("Verdict"): an ash haft through the fist, a square iron head with a bright face. a: the haft's way from the
+// fist (deg, dir()), laid at the nearest angle that steps evenly. face +1: it strikes along n. -> [the head's middle, its face]
+export function hammer(V, hand, a, z, o = {}) {
+  const u = dir(snap(a)), n = [-u[1], u[0]], fs = o.face ?? 1, L = o.len ?? 14, hd = add(hand, u, L), k = n[0] * 0.5 - n[1] * 0.8 > 0 ? 1 : -1, ku = u[0] * 0.5 - u[1] * 0.8 > 0 ? 1 : -1;
+  bar(V, add(hand, u, -5), add(hd, u, 2.6), 2.2, 2.2, z - 0.5, (s, uu) => (uu > L + 6 ? WD[1] : s * k > 0 ? WD[5] : WD[3]));
+  const h0 = add(hd, n, -fs * 3.8), h1 = add(hd, n, fs * 5);
+  bar(V, h0, h1, 6, 6, z, (s, uu, l) => (uu > l - 1.5 ? IR[5] : uu > l - 2.5 ? IR[2] : s * -ku > 0.5 ? IR[4] : s * -ku < -0.55 ? IR[1] : IR[uu < 1.2 ? 2 : 3]));
+  return [hd, h1];
 }
-// The tongs: two long reins from the fist to a rivet, jaws past it that close on the bar. a = their way from the fist.
-// The bar itself is drawn by the game (it glows and cools): the anchor is the jaws' end.
-export function tongs(L, T, hand, to, o = {}) {
-  const d = sub(to, hand), l = len(d) || 1, u = [d[0] / l, d[1] / l], n = [-u[1], u[0]], riv = add(hand, u, l * 0.7), open = o.open || 0;
-  rb(L, [T(add(hand, n, 0.5)), T(add(riv, n, 0.4))], [1.2, 1.1], () => IR[3], { flat: true });
-  rb(L, [T(add(hand, n, -1)), T(add(riv, n, -0.4))], [1.2, 1.1], () => IR[1], { flat: true });
-  rb(L, [T(riv), T(add(to, n, 0.7 + open))], [1.7, 1.5], () => IR[4], { flat: true });
-  rb(L, [T(riv), T(add(to, n, -0.7 - open))], [1.7, 1.5], () => IR[2], { flat: true });
-  dot(L, T(riv), IR[5]);
-  return u;
+// The tongs: two long reins from the fist to a rivet, jaws past it that close on the bar. The bar itself is drawn by the
+// game (it glows and cools): the anchor is the jaws' end.
+export function tongs(V, hand, to, z, o = {}) {
+  const d = sub(to, hand), l = Math.hypot(d[0], d[1]) || 1, u = [d[0] / l, d[1] / l], n = [-u[1], u[0]], riv = add(hand, u, l * 0.66), q = o.open || 0, g = G.propF;
+  bar(V, add(add(hand, u, -5), n, 1.9), add(riv, n, 0.2), 1.5, 1.4, z - 0.7, IR[4], g); bar(V, add(add(hand, u, -5), n, -1.9), add(riv, n, -0.2), 1.5, 1.4, z - 0.9, IR[2], g);
+  bar(V, riv, add(to, n, 0.9 + q), 1.9, 1.6, z - 0.5, IR[2], g); bar(V, riv, add(to, n, -0.9 - q), 1.9, 1.6, z - 0.4, IR[4], g);
+  bar(V, add(riv, u, -1.1), add(riv, u, 1.1), 2.4, 2.4, z - 0.2, IR[5], g); return u;
 }
 
-// ---------------------------------------------------------------- the body
-const S = { B, skin: SK,
-  // the olive shirt, the apron's bib on the front with its strap over the far shoulder, the tie at the waist
-  torso: (c) => { const { u, v, back, front } = c, bibE = lerp(-1.8, 0.6, clamp((u - 4) / 10)), bib = u < 14 && v > bibE, strap = u >= 14 && Math.abs(v - lerp(1.6, -2.6, (u - 14) / 3.6)) < 1.1;
-    if (u > 3.4 && u < 5.2) return v < back + 1.6 ? AP[1] : v > front - 1.6 ? AP[3] : AP[2];
-    if (bib) return v > front - 1.4 ? AP[u > 10 ? 4 : 3] : v < bibE + 1.2 ? AP[1] : u > 12.8 ? AP[4] : v >= c.e ? AP[3] : AP[2];
-    if (strap) return AP[3];
-    return planes(OL, c, 2); } };
-export function drawSmith(Fr, g, p, T) {
-  const br = p.br || 0, far = { S: OL, si: 3, skin: SK, sleeve: 'rolled', cuff: OL, shape: p.handF || 'big', k: B.k }, nearA = { ...far, shape: p.handN || 'big' };
-  const legO = { R: GR, ti: 3, boot: BT, bi: 3, kind: 'short', k: B.k };
-  const holdOut = { jaw: null, hammer: null, bar: null };
-  const held = (L, side, hand, el) => { const h = side === 'N' ? p.holdN : p.holdF; if (!h) return; const fa = sub(hand, el), base = (Math.atan2(fa[0], fa[1]) * 180) / Math.PI;
-    if (h.k === 'hammer') { const ht = h.rel ? add(hand, h.rel) : h.to, a = ht ? (Math.atan2(ht[0] - hand[0], ht[1] - hand[1]) * 180) / Math.PI : h.abs ?? base + (h.a || 0); hammer(L, T, hand, a, { face: h.face }); holdOut.hammer = add(hand, dir(a), 15); }
-    if (h.k === 'tongs') { const to = h.rel ? add(hand, h.rel) : h.to || add(hand, dir(h.abs ?? base + (h.a || 0)), 14), u = tongs(L, T, hand, to, h), bu = h.barA !== undefined ? dir(h.barA) : u; holdOut.jaw = to; holdOut.bar = h.bar === false ? null : [to[0], to[1], to[0] + bu[0] * (h.barLen || 10), to[1] + bu[1] * (h.barLen || 10)]; } };
-  // far arm and what it holds (behind the body unless he brings it across)
-  const farArm = (L) => { drawArm(L, T, g.armF, true, far); held(L, 'F', g.armF.hand, g.armF.el); };
-  if (!p.farFront) Fr.part(farArm);
-  Fr.part((L) => drawLeg(L, T, g.legF, true, legO), { sep: GR[0] });
-  Fr.part((L) => drawLeg(L, T, g.legN, false, legO), { sep: GR[0] });
-  Fr.part((L) => drawNeck(L, T, g, SK, { w: 8 }));
-  Fr.part((L) => drawTorso(L, Fr, g, p, S), { sep: OL[0] });
-  // the apron's skirt: from the tie down over the thighs to the knee, broad and stiff, scuffed pale where the iron rests
-  Fr.part((L) => {
-    const hx = g.hip[0] + (p.apronSw || 0), lean = (p.lean || 0) * 0.12;
-    panel(L, T, g, [4.2, -1.8, 8 + br * 0.3], [hx + 0.4 + lean, hx + 10.4 + lean * 2, 16 + (p.apronLift || 0)], AP, { base: 2, lit: 0.74, dark: 0.16, folds: [[0.42, 0.36, 0.05, -1]] });
-    const t = T(bodyPt(g, 2.6, 6)); L.rect(rnd(t[0]) - 1, rnd(t[1]), 2, 2, AP[4]);
-  }, { sep: AP[1] });
-  // the head, and the scarf: a wrap about the thick neck, the knot behind it (the tail is the game's)
-  const hk = p.headK || headFor(p.hd || 0), him = HEAD.tilt[hk][p.face || 'n'], hb = T(add(add(g.neck, g.up, 3.3), g.fr, 0.6));
-  Fr.part((L) => L.blit(him, rnd(hb[0] - HEAD.pivot[0]), rnd(hb[1] - HEAD.pivot[1] + (p.hy || 0))), { sep: SK[0] });
-  let kn; Fr.part((L) => { kn = drawWrap(L, Fr, g, PK.slice(1)); }, { sep: PK[1] });
-  if (p.farFront) Fr.part(farArm, { sep: OL[0] });
-  Fr.part((L) => { drawArm(L, T, g.armN, false, nearA); held(L, 'N', g.armN.hand, g.armN.el); }, { sep: OL[0] });
-  const R2 = (q) => q.map((v) => rnd(v));
-  Fr.anchors = { scarf: R2(add(kn, g.fr, -1.4)), jaw: holdOut.jaw && R2(holdOut.jaw), bar: holdOut.bar && holdOut.bar.map((v) => Math.round(v * 2) / 2), hammer: holdOut.hammer && R2(holdOut.hammer), hand: R2(g.armN.hand), head: hk };
-}
-export const SMITH = { id: 'homunculus', B, draw: drawSmith };
+// ---------------------------------------------------------------- the man
+const ARC = [[0.02, 0.1, () => 0.9, 2], [0.22, 0.4, () => 1.6, 2], [0.53, 1, (t) => 1.6 + (t - 0.53) * 2.6, 3]];   // a blow's path: from, to (0 where it began, 1 three px behind the head), how broad, which iron
+const HIDE = mat(AP, 2);   // his apron, a step under the skin of his forearms
+const strap = (u) => lerp(3.4, 5.4, clamp((u - 13) / 4));
+export const SMITH = {
+  id: 'homunculus', B, skin: M.skinD, neck: 5, headU: -0.6, headF: 1.8, front: false,
+  head: makeHead('homunculus', LOOK.homunculus),
+  legs: { R: M.grey, boot: mat(F.apron, 1), kind: 'short' },
+  arm: { S: M.olive, kind: 'rolled', skin: M.skinD, hand: F.skinD },
+  cloth: { apron: { n: 11, kn: 7, a0: 102, a1: 254, u: 5, rf: 8.2, rs: 9.4, fl: 0.2, off: 0.8, stiff: 0.5, pull: 0.9, damp: 0.78, drop: () => 24, rip: 0.5, group: G.apron, bias: 0.8,
+    paint: (q) => (q.back ? AP[1] : q.edge < 0.2 || q.end < 1.1 ? AP[1] : drape(HIDE, { pl: 3.7, off: 1.6, from: 0.3 })(q)) } },
+  trunk: ({ u, s, as, v }) => { if (u > 3.6 && u < 5.6) return as < 1.8 ? IR[u > 4.6 ? 5 : 3] : M.hideD(v, u > 4.8 ? 0 : -1);
+    if (u > 5.6 && u < 13.4 && as < lerp(8.4, 5.2, clamp((u - 5.6) / 7.6))) return u > 12.3 ? AP[3] : as > lerp(7.4, 4.3, clamp((u - 5.6) / 7.6)) ? AP[1] : HIDE(v);
+    if (u >= 13.4 && Math.abs(as - strap(u)) < 1) return HIDE(v, 0); if (u > 13.6 && as < (u - 13.2) * 0.75) return M.skinD(v, -1);
+    return M.olive(v, u > 5.6 && u < 7.2 && Math.floor((s + 40) / 2.2) & 1 ? -1 : 0); },
+  collar: (V, g, p, X) => { X.anchors.scarf = R2(add(drawWrap(V, g, PK, { w: 1.4, h: 0.6, up: 0.2, fr: 0.8 }), g.fr || [1, 0], 0.4)); },
+};
+SMITH.draw = (V, g, p, X) => {
+  const S = SMITH, hold = {};
+  drawPerson(V, g, { ...p, holdN: null, holdF: null }, X, { ...S, held: (side, r) => {
+    const h = side === 'N' ? p.holdN : p.holdF; if (!h) return; const u = r.u, base = (Math.atan2(u[0], u[1]) * 180) / Math.PI, H = r.at;
+    if (h.k === 'hammer') { const t = h.rel ? add(H, h.rel) : h.to, a = h.abs ?? (t ? (Math.atan2(t[0] - H[0], t[1] - H[1]) * 180) / Math.PI : base + (h.a || 0)), q = hammer(V, H, a, r.hz, { face: h.face }); hold.hammer = h.land ? [q[1][0], q[1][1] - 2] : q[0]; }
+    if (h.k === 'tongs') { const t = h.rel ? add(g.armF.hand, h.rel) : h.to, uu = tongs(V, H, t, r.hz, h), b = h.barA !== undefined ? dir(h.barA) : uu, l = h.barLen || 10, bk = h.barBack || 0; hold.jaw = t; hold.bar = h.bar === false ? null : [t[0] - b[0] * bk, t[1] - b[1] * bk, t[0] + b[0] * l, t[1] + b[1] * l]; } } });
+  // the head's path, for the two ticks it takes: dull iron with no outline, begun clear of the head, broken up as it goes back
+  if (p.arc) X.late.push((im, Fr) => { const [a, b, c] = p.arc, at = (t) => lerp2(lerp2(a, b, t), lerp2(b, c, t), t), way = (t) => { const d = sub(lerp2(b, c, t), lerp2(a, b, t)), l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; };
+    for (const [t0, t1, w, k] of ARC) for (let t = t0; t <= t1; t += 0.01) { const q = at(t), d = way(t), n = w(t); for (let e = -n / 2; e <= n / 2; e += 0.5) { const x = Fr.ox + rnd(q[0] - d[1] * e), y = Fr.oy + rnd(q[1] + d[0] * e); if (!im.d[y * im.w + x]) im.px(x, y, IR[k]); } } });
+  const A = X.anchors, hd = p.hd || 0; A.jaw = hold.jaw && R2(hold.jaw); A.bar = hold.bar && hold.bar.map((v) => Math.round(v * 2) / 2); A.hammer = hold.hammer && R2(hold.hammer); A.hand = R2(g.armN.hand); A.head = hd > 7 ? 'down' : hd < -6 ? 'up' : 'level';
+};

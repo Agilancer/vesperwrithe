@@ -1143,7 +1143,7 @@ const keeper = (who) => VENDORS[who] || { name: 'Master Aldric Pell', title: 'Ke
 function bust(ctx, who, x, y, h) {
   const [at, fr] = VENDORS[who] ? (who === 'homunculus' ? ['folk_smith', 'homunculus_wait_0'] : ['folk_town', who + '_idle_0']) : ['npc', 'librarian_0'];
   if (!need(at)) return; const A = ART.atlases[at], f = A && A.frames[fr]; if (!f) return;
-  const top = who === 'homunculus' ? 2 : 0, hh = Math.min(f.h - top, h); ctx.drawImage(A.img, f.x, f.y + top, f.w, hh, x, y, f.w, hh);
+  const hh = Math.min(f.h, h), lx = VENDORS[who] ? Math.max(0, f.ox - 11) : 0; ctx.drawImage(A.img, f.x, f.y, f.w, hh, x - lx, y, f.w, hh);   // his face in the middle: a robe's train goes off the edge
 }
 const nameOf = (id) => (id === 'draught' ? DRAUGHT.name : ITEM(id).name);
 export function openShop(who) { G.shop = { who, tab: 0, sel: 0, top: 0, hot: [], sure: null, say: say('hello', who), t: 0 }; taps.length = 0; sfx('ok'); }

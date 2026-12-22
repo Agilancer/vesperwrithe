@@ -14,7 +14,7 @@
 import { loadArt, ART, draw, need, canvasOf, atlasMeta } from '../src/assets.js';
 import { G, clamp } from '../src/state.js';
 import { ROOMS, TILE, T } from '../src/rooms.js';
-import { AREA, GATES } from '../src/castle.js';
+import { AREA, GATES, roomLv } from '../src/castle.js';
 import '../src/town.js';
 import '../src/phobos.js';
 import '../src/woods.js';
@@ -27,6 +27,8 @@ import { KINDS, FAMILIES } from '../src/foes/index.js';
 import { zoneSlots } from '../src/enemies.js';   // before foes.js, as the game loads them (they import each other)
 import { atlasOf } from '../src/foes.js';
 import { WEAPONS } from '../src/arms.js';
+import { chestLook, LOOKS } from '../src/chests.js';
+import { tierAt } from '../src/magic.js';
 import { EDITS, EDIT_KEYS, LIVE_KEY, LOOK_KEYS, applyEdits, printOf, setTiles, setLook, runsOf, sync, runKey, BARRIER, kindAt } from '../src/roomedits.js';
 import { FORMAT, VERSION, EDITS_PATH, BAKED_KEYS, areasOf, checkRooms, readEdits, mergeEdits, writeEdits } from './io.js';
 
@@ -225,8 +227,8 @@ function foeBox(s) {
   if (!f) return [s.x - 8, y - 40, 16, 40];
   const flip = !!s.flip; return [Math.round(s.x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy, f.w, f.h];
 }
-const THING_LOOK = { candle: ['props', 'candlestand'], brazier: ['props', 'brazier'], chest: ['props', 'chest_0'], relic: ['props', 'plinth'], seal: ['props', 'seal'], save: ['gates', 'save'], warp: ['gates', 'warp_0'] };
-function thingLook(e) { if (e.type === 'vessel') return ['gates', e.what === 'mana' ? 'vesselM' : 'vesselL']; return THING_LOOK[e.type] || null; }
+const THING_LOOK = { candle: ['props', 'candlestand'], brazier: ['props', 'brazier'], relic: ['props', 'plinth'], seal: ['props', 'seal'], save: ['gates', 'save'], warp: ['gates', 'warp_0'] };
+function thingLook(e) { if (e.type === 'chest') return ['props', `chest_${chestLook(e, S.room ? S.room.id : '', S.room ? tierAt(roomLv(S.room)) / 17 : 0)}_0`]; if (e.type === 'vessel') return ['gates', e.what === 'mana' ? 'vesselM' : 'vesselL']; return THING_LOOK[e.type] || null; }
 function entBox(e) {
   if (e.type === 'foe') return foeBox(e);
   const l = thingLook(e), A = l && ART.atlases[l[0]], f = A && A.frames[l[1]];
@@ -929,6 +931,7 @@ function inspector() {
   if (s.list === 'props') for (const k of ['layer', 'flip', 'dim']) if (!keys.includes(k)) keys.push(k);
   if (layered(s) && !keys.includes('layer')) keys.push('layer');
   if (flippable(s) && !keys.includes('flip')) keys.push('flip');
+  if (s.list === 'ents' && o.type === 'chest' && !keys.includes('look')) keys.push('look');
   if (s.list === 'walls') for (const k of ['dim', 'z']) if (!keys.includes(k)) keys.push(k);
   if (s.list === 'plate' && o.k === 'standard' && !keys.includes('a')) keys.splice(1, 0, 'a');
   let h = `<p><b>${whatOf(s)}</b>${s.list === 'props' ? ' <span class="muted small">' + esc((metaOf(o.ref) || {}).title || '') + '</span>' : ''}</p>`;
@@ -973,6 +976,7 @@ function fieldInput(s, k, v) {
   if (k === 'kind' && (s.list === 'spawns' || s.list === 'ghosts' || o.type === 'foe')) return sel(allFoes().includes(v) ? allFoes() : [v, ...allFoes()], v);
   if (k === 'kinds' && s.list === 'zones') return `<input data-k="kinds" value="${esc((v || []).join(', '))}" title="the kinds of foe, a comma between">`;
   if (k === 'type' && s.list === 'ents') return sel([...new Set([...THINGS.map((t) => t.o.type), 'foe', v])], v);
+  if (k === 'look' && o.type === 'chest') return sel([['', '(by what is in it, and how deep)'], ...LOOKS], v || '');
   if (k === 'item' && o.type === 'chest') return `<input data-k="item" list="itemList" value="${esc(val)}">`;
   if (k === 'what') return sel(['life', 'mana'], v);
   if (k === 'from' && s.list === 'zones') return sel([['', '(the dead claw up out of earth)'], ['edge', 'edge (they walk in)']], v || '');

@@ -24,6 +24,11 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   remember an edited room's lists, grid and look come from there, not from its area file. `node tools/check_rooms.mjs`
   opens every room in the game and the editor and must report every room clean (it also holds every foe a room's design
   stands out of a doorway's safe pocket: 150 px along the floor from a door in an end wall).
+- **Memory is short and pictures get refused** (`docs/MEMORY.md`: the rules, do not take them out). The owner plays on an
+  Xbox in the Edge app, where an app gets 1 GB, the browser included. Ask for every picture through `askPic` (`src/assets.js`), paint rooms
+  through `paintRoom`, and give any new cache of pictures, canvases or sound a bound and a place in `enterRoom`'s sweep
+  (`sweepKit`, `trimArt`). After adding art, music or a cache run `node tools/mem_walk.mjs all 2`: what is held must level
+  off, not climb (`QUERY=lean=1` walks as a console, `FAIL=6` refuses pictures).
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`
@@ -165,6 +170,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   (embers, dust, rime, spores, violet cinders) is `src/drift.js`: specks of three to five pixels, 28 rectangles a frame at
   most, none when the system asks for less motion. A room's foes hold still and harmless for 18 ticks as he comes in
   (`G.graceT`).
+- **The Gallowswood's air** is its own (`src/woodair.js`, its header lists it stretch by stretch): leaves that settle on the ground or go off
+  down the river, fireflies and their light on the water, corpse-lights that draw off from him, crows, fish, moths, sparks and smoke, ash and
+  embers. One small pool for what falls or is kicked up, the rest read off the clock; a speck is a shape, nothing crosses the ground's cut
+  face, nothing is drawn when the system asks for less motion, and it stays under 200 rectangles a frame (a tenth of a millisecond).
+  The smoke over the burning city is live too (`src/plumes.js`: billows climbing behind its roofs, painted size by size in
+  `tools/art/smoke.mjs`); give another far fire its smoke with a `plumes` layer in a sky's list.
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`; kinds in its header): ambush, vigil, snuff, hunt, kindle, toll, ward, nests,

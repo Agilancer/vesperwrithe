@@ -14,10 +14,11 @@ import { drawTownFront } from './folk.js';
 import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
 import { drawHearths, drawPendulum } from './hearths.js';
 import { drawDrift } from './drift.js';
-import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
+import { drawWoodAir, drawWoodNear, dropGlows } from './woodair.js';
+import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
-import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools } from './enemies.js';
+import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
 import { text } from './font.js';
 import { AREA } from './castle.js';
@@ -29,6 +30,7 @@ import { makeTitle } from './title.js';
 import { applySecret } from './secrets.js';
 import { ALL_IDS } from './gear.js';
 import { updateMagic, drawMagic, resetMagic, grant, equip } from './magic.js';
+import { drawFamFloor, drawFamBehind } from './familiars.js';
 import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 import { makePostFx } from './postfx.js';
 import { updateOrb, drawOrb, drawOrbUnder, spawnOrb } from './soulorb.js';
@@ -38,6 +40,7 @@ import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSen
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
 const cv = document.getElementById('view'), ctx = cv.getContext('2d');
+for (const c of [wv, cv]) c.addEventListener('contextrestored', () => { c.getContext('2d').imageSmoothingEnabled = false; if (c === wv && G.room) { repaintAll(); dropGlows(); if (G.zatlas && G.zatlas !== 'zombie') G.zatlas = tintedZombies(G.room.area); } });   // (src/world.js; docs/MEMORY.md)
 const post = makePostFx(wv);   // an optional screen filter over the world (src/postfx.js)
 const Q = new URLSearchParams(location.search);
 // what a save may point at: a room that exists and, if it names a spot, solid floor under it
@@ -296,6 +299,7 @@ function render() {
   drawLiquidsBack(w, cx, cy);      // the body of a river in the wood, behind everyone in it (src/enemies.js)
   animateSurfaces(w,cx,cy,lights);
   drawDrift(w, cx, cy);            // what hangs in the area's air: embers, dust, rime, spores (src/drift.js)
+  drawWoodAir(w, cx, cy);          // the Gallowswood's: leaves, fireflies, corpse-lights, ash and sparks (src/woodair.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   showSet(w,G,cx,cy);
@@ -307,7 +311,7 @@ function render() {
   drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
   drawGibs(w, cx, cy);
   drawDrops(w, cx, cy);
-  drawEnemies(w, cx, cy);
+  drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
   drawPlayer(w, cx, cy);
   drawMagic(w, cx, cy);
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
@@ -315,6 +319,7 @@ function render() {
   drawFx(w, cx, cy, true);
   drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
   drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam and sparks, and what the folk say
+  drawWoodNear(w, cx, cy);         // a leaf or two close to the eye
   drawLayer(w, 'front', cx, cy);
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash

@@ -14,7 +14,8 @@ import { SWORN_IDS, armOf, armLen } from '../../../src/famkin.js';
 
 export function armFrame(id, ai, k = 1) {
   const w = armOf(id), F = new Frame(200, 200, 100, 100), u = ANGLES[ai].u, n = [u[1], -u[0]], h = [F.ox + 0.5, F.oy + 0.5], q = Math.min(1, 0.5 + k * w.k * 0.62);
-  F.part((L) => drawArm(L, w, h, u, n, k * w.k, k < 1 ? q : Math.max(1, Math.min(1.5, w.k))));   // (a blade scaled up to be seen flying is thickened with it, never left a hair's width) F.finish({ selout: false });
+  F.part((L) => drawArm(L, w, h, u, n, k * w.k, k < 1 ? q : Math.max(1, Math.min(1.5, w.k))));   // (a blade scaled up to be seen flying is thickened with it, never left a hair's width)
+  F.finish({ selout: false });
   const half = (armLen(id) * k) / 2;
   return { img: F.img, ox: Math.round(F.ox + u[0] * half), oy: Math.round(F.oy + u[1] * half) };
 }
@@ -34,7 +35,7 @@ export function bakePack() {
   return [{ name: 'famarms', atlas, meta }];
 }
 
-if (process.argv[1] && process.argv[1].endsWith('packs/famarms.mjs')) {
+if (process.argv[1] && /packs[\\/]famarms\.mjs$/.test(process.argv[1])) {
   const out = process.argv[2] || '/tmp/out/famarms.png', sc = +(process.argv[3] || 2), cells = [];
   for (const id of SWORN_IDS) { for (const ai of [0, 3, 5, 8, 10, 15, 20, 25, 30, 35]) { const f = armFrame(id, ai); cells.push({ img: f.img, ox: f.ox, oy: f.oy }); } const ic = iconImg(id); cells.push({ img: ic, ox: 8, oy: 8 }); }
   sheet(cells, { cols: 11, cell: [84, 84], origin: [42, 42], bg: ['#14173a', '#321c30'] }).save(out, sc);

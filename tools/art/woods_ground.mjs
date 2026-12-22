@@ -17,7 +17,7 @@ const LX = 0.62, LY = -0.78;
 
 // ---------------------------------------------------------------- wrapped tools
 // value noise on a lattice that wraps: nx by ny cells of cw by ch px over the whole block
-const pn = (x, y, cw, ch, nx, ny, sd) => { const fx = x / cw, fy = y / ch, i = Math.floor(fx), j = Math.floor(fy), s = (t) => t * t * (3 - 2 * t), u = s(fx - i), v = s(fy - j), h = (a, b) => hash(mod(a, nx), mod(b, ny), sd);
+export const pn = (x, y, cw, ch, nx, ny, sd) => { const fx = x / cw, fy = y / ch, i = Math.floor(fx), j = Math.floor(fy), s = (t) => t * t * (3 - 2 * t), u = s(fx - i), v = s(fy - j), h = (a, b) => hash(mod(a, nx), mod(b, ny), sd);
   return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v); };
 // a jittered grid of sites on the W x H torus; near(x, y) -> the nearest site's id, its offset to the pixel, and the
 // distances to the nearest and the next (ky stretches y: clods wider than they are tall)
@@ -31,7 +31,7 @@ function sites(W, H, nx, ny, seed, o = {}) {
   return { near, P, cw, ch };
 }
 // a canvas of ramp indices on the torus, painted in passes and turned into colours at the end
-class Field {
+export class Field {
   constructor(W, H) { this.W = W; this.H = H; this.t = new Float32Array(W * H); this.c = new Uint32Array(W * H); this.k = new Uint8Array(W * H); }
   i(x, y) { return mod(Math.round(y), this.H) * this.W + mod(Math.round(x), this.W); }
   set(x, y, c, k = 1) { const i = this.i(x, y); this.c[i] = c; this.k[i] = k; }
@@ -46,7 +46,7 @@ class Field {
 // a stone bedded in the earth: an irregular hull of n facets round (cx, cy), each facet toned by how it faces the moon,
 // a bright edge where a facet meets the light, and its shadow cast down and to the left into the soil.
 // o.R its ramp, o.b its middle step, o.round: a water-worn pebble (a smooth dome, no facets)
-function stone(F, cx, cy, rx, ry, seed, o = {}) {
+export function stone(F, cx, cy, rx, ry, seed, o = {}) {
   const r = rng(seed), n = o.n ?? 5 + Math.floor(r() * 3), rot = r() * 6.283, R = o.R || ST, b = o.b ?? 2, V = [];
   for (let k = 0; k < n; k++) { const a = rot + (k / n) * 6.283 + (r() - 0.5) * (2.6 / n), q = 0.74 + r() * 0.26; V.push([Math.cos(a) * rx * q, Math.sin(a) * ry * q]); }
   const inside = (x, y) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [xi, yi] = V[i], [xj, yj] = V[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
@@ -173,15 +173,7 @@ export function burrowFloor(k = 0) { const img = new Img(16, 16), hh = (a, b) =>
   for (let i = 0; i < n; i++) { const x = 2 + Math.floor(r() * 11), y = 3 + Math.floor(r() * 2); img.px(x, y, GROT[4]); img.px(x + 1, y, GROT[3]); img.px(x, y + 1, EA[1]); img.px(x + 1, y + 1, EA[1]); }   // grit trodden in, its shadow under it
   if (k === 4) { for (const [x, c] of [[6, RT[2]], [7, RT[3]], [8, RT[3]], [9, RT[2]], [10, RT[1]]]) img.px(x, 4, c); img.px(5, 5, RT[1]); img.px(11, 5, RT[1]); }   // a root's back come up through the floor
   return img; }
-
 // ---------------------------------------------------------------- the lips
-// A lip tile is 16 x 24: the walking line on row 8 (d = 0, where he stands: collision and paint agree), what grows on
-// it above, the sod under it and the line of shadow its edge throws on the earth below. The earth itself is the room's
-// own fill, laid first, and shows under the sod. Six variants a stretch, and the room lays them in an order of its own
-// (src/world.js), so every variant shares its two edge columns: the grass there, the depth of the sod, the colour of
-// the walking line. All that makes a tile itself (a tuft, a stone, a rut, litter, a joint with grass in it) stays
-// two pixels inside it. The slopes are the same lip run down the diagonal, the earth under them the room's fill too.
-export const LIPN = 6;
 const LS = {   // per stretch: G what grows, sb the sod's depth, hm the tallest blade, tufts per tile, stub how thick the short grass
   a: { G: GR, sb: 4, hm: 5, tufts: [1, 2], stub: 0.45 },
   b: { G: MO, sb: 4, hm: 2, tufts: [0, 0], stub: 0 },
@@ -265,106 +257,4 @@ export function lipTile(s, k) {
     if (k === 3) for (let d = 1; d < 4; d++) P(3 + (d >> 1), d, ST[2]); }
   return img;
 }
-// a slope of the stretch: the lip run down the diagonal (rise: up to the east). 16 x 24, the walking line at the top of
-// column x on row 8 + (rise ? 15 - x : x); the earth under it is the room's fill (src/world.js lays it in steps).
-// (16 x 40, drawn after every cell's earth: its band runs on below its own cell into the one under its foot, as deep
-// as the flat lip's, so the sod and its shadow never end in a vertical cut where the slope meets the flat)
-export function slopeTile(s, rise) {
-  const img = new Img(16, 40), r = rng(6150 + (rise ? 1 : 0) + s.charCodeAt(0) * 13), L = LS[s];
-  for (let x = 0; x < 16; x++) { const top = 8 + (rise ? 15 - x : x), h = s === 'g' || s === 'b' || s === 'f' ? 0 : (x === 0 || x === 15 ? 1 : r() < L.stub + 0.2 ? 1 + Math.floor(r() * Math.min(3, L.hm)) : 0);
-    if (s === 'g') { for (let d = 0; d < 6 && top + d < 40; d++) img.px(x, top + d, d === 0 ? ST[6] : d === 1 ? ST[5] : d === 5 ? ST[1] : ST[(x + (rise ? 0 : 3)) % 6 === 0 ? 2 : 4]); continue; }
-    lipCol(img, s, x, top, 7, s === 'b', h, 0); }   // (the oakwood's bank all moss, as its flat is where tiles meet: the litter would leave the slope a bare tan line)
-  for (let y = 0; y < 40; y++) for (let x = 0; x < 16; x++) { const top = 8 + (rise ? 15 - x : x); if (y > top + 12) img.px(x, y, 0); }
-  return img;
-}
-
 // ---------------------------------------------------------------- the boughs
-// A bough he stands on (16 x 24, the walk on row 0): a round limb seven pixels deep, not a plank. Its top takes the
-// moon (moss on it in the leafy stretches, the bark's own lit step on the hill, ash on the blight's), its flank steps
-// down into the core shadow under it, furrows run along it a pixel deep with their upper lips lit, and a knot or a
-// healed stub breaks one of them. A free end narrows over six pixels to a sawn or snapped end with its grain showing.
-// Leaves hang under the leafy ones in clumps lit on their upper right; nothing grows above the walk. The middle piece
-// comes in three variants (pm, pm1, pm2: src/world.js) and every piece shares its edge columns, so they join in any
-// order. kind: pl (its west end free), pr (east end free), pm (both joined), p1 (both free).
-// A limb grown out of its bole (src/woods.js r.bk) is deep at its root and thins toward its tip: o.d0 and o.d1 its depth
-// at this piece's west and east edges (pm, a pixel a piece), o.th the depth a free end (pl, pr) tapers from; the free
-// end then splits, a twig hanging off it.
-export function boughTile(kind, v, o = {}) {
-  const img = new Img(16, 24), R = o.R || BK, burnt = R === CHAR, leafy = !!o.leafy, LR = o.LR || FOL, sd = 7300 + v * 31 + kind.charCodeAt(1) * 7 + (o.d0 ?? o.th ?? 0) * 101, r = rng(sd);
-  const fl = kind === 'pl' || kind === 'p1', fr = kind === 'pr' || kind === 'p1', TH = o.th ?? 7, P = (x, y, c) => img.px(x, y, c), tap = o.d0 !== undefined, TB = tap ? (o.d0 + o.d1) / 2 : TH;
-  // The underside's line. Two middles meet at TH, so a run joins; inside, each variant has its own shape (v0 sags a
-  // little and then more, v1 swells round a knot, v2 pinches to a waist where a dead twig leaves it), and they fall in
-  // no order (world.js), so the limb is never a plank. A free end tapers to a point, the last third of it thinning fast.
-  const mid = (x) => v === 0 ? TH + (x >= 4 && x <= 11 ? 1 : 0) : v === 1 ? TH + (x >= 8 && x <= 13 ? 1 : 0) : TH - (x >= 5 && x <= 10 ? 1 : 0);
-  const th = (x) => { if (tap) return Math.round(o.d0 + (o.d1 - o.d0) * (x + 0.5) / 16); const dl = fl ? x : 99, dr = fr ? 15 - x : 99, d = Math.min(dl, dr); return d < 9 ? Math.max(2, Math.round(2 + d * (TH - 2) / 8)) : fl || fr ? TH : mid(x); };
-  // the leaves first, under the limb (it is painted over them, so its top is never hidden): sprays of unequal size,
-  // none at all under some lengths
-  // (each spray is a few small clumps lit from the moon's side, every one kept inside x0..x1, so no clump is cut where a
-  // tile meets the next)
-  const spray = (cx, cy, rx, seed, x0 = 1, x1 = 14, y0 = 3) => { const q = rng(seed), n = 2 + Math.round(rx * 0.7);
-    for (let i = 0; i < n; i++) { const ax = 1.9 + q() * 1.4, ay = 1.5 + q() * 0.9, x = clamp(cx + (q() - 0.5) * 2 * rx, x0 + ax, x1 + 1 - ax), y = cy + (q() - 0.35) * 1.4 - Math.abs(x - cx) * 0.12;
-      img.ellipse(x, y, ax, ay, (px, py, u, v) => { if (px < x0 || px > x1 || py < y0) return 0; const l = u * LX + v * LY; return idx(LR, 1 + (l > 0.4 ? 2 : l > 0 ? 1 : 0) - (v > 0.5 ? 1 : 0)); }); } };
-  // (v0 one great spray the width of the tile, v1 a lesser one where it falls, v2 none but a sprig: laid in no order and
-  // never twice running, a run of bough reads as sprays of their own sizes with gaps between)
-  if (leafy) { const sprays = fl || fr ? [] : v === 0 ? [[7.5, 5]] : v === 1 ? [[4 + r() * 7, 2.6 + r()]] : [];
-    for (const [cx, rx] of sprays) spray(cx, TB + 1.6 + r() * 0.8, rx, sd + Math.round(cx * 7), 2, 13);
-    if (v === 2 && !fl && !fr) { const x = 9 + Math.floor(r() * 3); for (let j = 0; j < 3; j++) P(x + (j > 1 ? 1 : 0), Math.round(TB) + j, idx(LR, 0)); spray(x + 1, TB + 4, 1.2, sd + 9, x - 2, x + 4); }   // a sprig hung on a thread of stalk
-    if (fl) spray(4, TH - 0.5, 3, sd + 21, 0, 8); if (fr) spray(11, TH - 0.5, 3, sd + 23, 7, 15);   // (TH: a free end's own depth)
-    for (let x = 0; x < 16; x++) for (let y = 0; y < 3; y++) img.px(x, y, 0); }
-  // a dead twig off the waist of v2 (bare and burnt limbs too): two pixels thick where it leaves, one at its end
-  if (v === 2 && !fl && !fr) { const x0 = 6 + Math.floor(r() * 3); for (let k = 0; k < 6; k++) { const x = x0 - Math.floor(k * 0.9), y = th(x0) - 1 + Math.ceil(k * 0.6); P(x, y, idx(R, k < 3 ? 2 : 1)); if (k < 3) P(x, y + 1, idx(R, 0)); } }
-  // the limb, column by column: a lit top, the round of it a step at a time, the dark belly
-  for (let x = 0; x < 16; x++) { const t = th(x), b = 3;
-    for (let j = 0; j < t; j++) { const q = j / Math.max(1, t - 1); let c = idx(R, b + (q < 0.18 ? 1 : q < 0.5 ? 0 : q < 0.8 ? -1 : -2));
-      if (j === 0) c = leafy ? MO[(x === 0 || x === 15) ? 4 : hash(x >> 1, 0, sd) > 0.4 ? 5 : 4] : burnt ? ASH[(x === 0 || x === 15) ? 3 : hash(x >> 1, 0, sd) > 0.6 ? 4 : 3] : idx(R, b + (hash(x >> 1, 0, sd) > 0.5 || x === 15 ? 3 : 2));
-      if (j === 1 && leafy && x > 0 && x < 15 && hash(x >> 1, 1, sd) > 0.62) c = MO[3];
-      P(x, j, c); }
-    P(x, t, idx(R, 0)); if (x > 0 && th(x - 1) !== t) P(x, Math.max(t, th(x - 1)) - 1, idx(R, 1)); if (x < 15 && th(x + 1) !== t) P(x, Math.max(t, th(x + 1)) - 1, idx(R, 1)); }   // (where the underside steps, its corner eased)
-  // the bark: two furrows the length of the limb, on rows 2 and 4 where a tile meets the next (so they run on from
-  // tile to tile), each wandering a row up or down inside it and broken where a plate of bark bridges it; the lip
-  // over a furrow lit where it faces the moon; here and there a crack across a plate
-  const gaps = (f) => { const g = new Set(); for (let n = 0; n < 1 + (r() < 0.5 ? 1 : 0); n++) { const x = 2 + Math.floor(r() * 11), L = 2 + Math.floor(r() * 2); for (let i = 0; i < L; i++) g.add(x + i); } return g; };
-  for (const [f, base] of [[0, 2], [1, 4], ...(Math.min(th(0), th(15)) >= 10 ? [[2, 7]] : [])]) { const G = gaps(f), a = 3 + Math.floor(r() * 4), b = a + 3 + Math.floor(r() * 5), dy = (v + f) % 3 === 1 ? -1 : 1;
-    for (let x = 0; x < 16; x++) { const row = base + (x >= a && x <= b ? dy : 0); if (G.has(x) || row < 2 || row >= th(x) - 1) continue; P(x, row, idx(R, burnt ? 0 : 1)); if (row > 1 && hash(x >> 1, f + 3, sd) > 0.45 && !G.has(x - 1)) P(x, row - 1, idx(R, burnt ? 2 : 4)); } }
-  for (let n = 0; n < 2; n++) { const x = 2 + Math.floor(r() * 12); if (th(x) < 6) continue; P(x, 3, idx(R, 1)); }   // a crack across a plate
-  if (v === 1 && !fl && !fr) knot(img, 10, 3, R, 3);   // the knot the limb swells round
-  if (leafy && v === 0 && !fl && !fr) spray(5 + r() * 5, TB - 0.5, 2, sd + 77, 3, 12, 5);   // a clump in front of the belly (off the walking line: rows 5 and down)
-  if (burnt) for (let x = 2; x < 14; x++) if (hash(x >> 2, 9, sd) > 0.55 && hash(x, 10, sd) > 0.3) P(x, 1, CHAR[5]);   // the char's glassy sheen along its upper flank
-  // a free end: the point it tapers to, sawn (its rings in the end grain) where a woodman took it, snapped where it broke
-  const end = (x, dir) => { const t = th(x); if (!burnt && hash(v, x, sd) < 0.4) { for (let j = 0; j < t; j++) P(x, j, j === 0 ? idx(R, 4) : RT[j === t - 1 ? 2 : 3]); }
-    else { if (t > 2) P(x, t - 1, 0); P(x - dir, 1, idx(R, 4)); } };
-  if (fl) end(0, -1); if (fr) end(15, 1);
-  // a grown limb's free end splits: a twig leaves its underside a little short of the end and hangs off past it
-  if (o.th !== undefined) for (const [on, x0, dir] of [[fr, 10, 1], [fl, 5, -1]]) { if (!on) continue; const y0 = th(x0) - 1;
-    for (let k = 0; k < 6; k++) { const x = x0 + dir * Math.round(k * 0.8), y = y0 + 1 + Math.round(k * 0.7); if (x < 0 || x > 15) break; P(x, y, idx(R, k < 2 ? 2 : 1)); if (k < 3) P(x, y + 1, idx(R, 0)); } }
-  return img;
-}
-// every bough frame of a stretch: { pl, pm, pm1, pm2, pr, p1 }
-export function boughSet(o = {}) { const B = {}; for (const k of ['pl', 'pr', 'p1']) B[k] = boughTile(k, 0, o); for (let v = 0; v < 3; v++) B['pm' + (v || '')] = boughTile('pm', v, o); return B; }
-// the pieces of a limb grown out of its bole (src/woods.js r.bk): ptE<d> thins from d+1 at its west edge to d at its
-// east (the bole to the west), ptW<d> the other way; peE<d> a free end to the east from depth d, peW<d> to the west
-export function grownSet(o = {}) { const B = {};
-  for (let d = 7; d <= 11; d++) { B['ptE' + d] = boughTile('pm', d % 3, { ...o, d0: d + 1, d1: d }); B['ptW' + d] = boughTile('pm', (d + 1) % 3, { ...o, d0: d, d1: d + 1 }); }
-  for (let d = 7; d <= 12; d++) { B['peE' + d] = boughTile('pr', 0, { ...o, th: d }); B['peW' + d] = boughTile('pl', 0, { ...o, th: d }); }
-  return B; }
-
-// ---------------------------------------------------------------- previews: node tools/art/woods_ground.mjs <dir>
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const out = process.argv[2] || '/tmp/ground';
-  const mixX = (x, salt) => { let h = Math.imul(x + salt * 7919, 374761393); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };   // as src/world.js lays the variants
-  const only = process.argv[3];
-  if (only !== 'lips') for (const k of [0, 1, 2, 'rock', 'char']) { const f = earth(k), g = new Img(f.w * 5, f.h * 5); g.tile(f, 0, 0, g.w, g.h); g.save(`${out}/fill_${k}_5x5.png`); f.save(`${out}/fill_${k}_x4.png`, 4); console.log(k); }
-  // the lips on their earth: each stretch's six variants in a run that shuffles them as the room does, and its slopes
-  const FOF = { a: 0, b: 1, c: 2, d: 'rock', e: 0, f: 'char', g: 2 }, E = {}; const S = Object.keys(LS), RW = 40, sheet = new Img(16 * 30, RW * S.length);
-  S.forEach((s, i) => { const f = E[FOF[s]] || (E[FOF[s]] = earth(FOF[s])), y = i * RW; sheet.tile(f, 0, y + 14, 16 * 30, RW - 14);
-    for (let c = 0; c < 22; c++) sheet.blit(lipTile(s, mixX(c + 40, 1) % LIPN), c * 16, y + 6);
-    const up = slopeTile(s, true), dn = slopeTile(s, false); for (let c = 22; c < 30; c++) for (let yy = y; yy < y + RW; yy++) for (let x = 0; x < 16; x++) sheet.px(c * 16 + x, yy, 0);
-    for (let x = 0; x < 16; x++) for (let yy = y + 6 + 8 + (15 - x); yy < y + RW; yy++) sheet.px(22 * 16 + x, yy, f.get(22 * 16 + x, yy - y - 14 + 64));
-    sheet.blit(up, 22 * 16, y + 6); for (let yy = y + 6 + 8; yy < y + RW; yy++) for (let x = 0; x < 16; x++) sheet.px(23 * 16 + x, yy, f.get(23 * 16 + x, yy - y - 14 + 64)); sheet.blit(lipTile(s, 0), 23 * 16, y + 6);
-    for (let x = 0; x < 16; x++) for (let yy = y + 6 + 8 + x; yy < y + RW; yy++) sheet.px(24 * 16 + x, yy, f.get(24 * 16 + x, yy - y - 14 + 64)); sheet.blit(dn, 24 * 16, y + 6); });
-  sheet.save(`${out}/lips_x4.png`, 4); console.log('lips');
-  // the boughs: a run of each stretch's (p1; pl pm pm1 pm2 pm pm2 pm1 pr) against the night
-  const BS = [['', { leafy: true }], ['d', { R: BK }], ['e', { leafy: true, LR: [AUT[0], AUT[1], AUT[2], AUT[3], AUT[4], AUT[5]] }], ['f', { R: CHAR }]], bsh = new Img(16 * 12, 30 * BS.length); bsh.rect(0, 0, bsh.w, bsh.h, 0xff40201c);
-  BS.forEach(([n, o], i) => { const B = boughSet(o); bsh.blit(B.p1, 0, i * 30 + 4); for (let j = 0, pv = -1; j < 9; j++) { let v = mixX(j + 41, 2) % 3; if (v === pv) v = (v + 1 + mixX(j + 41, 7) % 2) % 3; pv = v; bsh.blit(B[j === 0 ? 'pl' : j === 8 ? 'pr' : 'pm' + (v || '')], 32 + j * 16, i * 30 + 4); } });
-  bsh.save(`${out}/boughs_x4.png`, 4); console.log('boughs');
-}

@@ -6,7 +6,7 @@ import { TILE, T } from './rooms.js';
 import { AREA, roomLv, rng, hashStr, CW } from './castle.js';
 import { G, ZOMBIES, WEAPONS, HARD, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
 import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
-import { floorAt, wallAt, solid, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
+import { floorAt, wallAt, solid, tile, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt, prepareDeath } from './fx.js';
 import { held, pressed, force } from './input.js';
@@ -20,6 +20,7 @@ import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes
 import { updateFolk, drawFolk, townTick, drawTownBack, updatePell } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 import { plaquesIn, codexAdd } from './lore.js';
+import { chestLook, chestFrame, besideCandle } from './chests.js';
 
 // ---- the dead of each area: the same bodies in the area's own colours (master ramps from the bake), and harder the
 // deeper into the castle they stand. Recoloured once per area, the last few kept.
@@ -34,7 +35,8 @@ export function tintedZombies(key) {
   const d = x.getImageData(0, 0, c.width, c.height), q = d.data;
   for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const v = map.get((q[i] << 16) | (q[i + 1] << 8) | q[i + 2]); if (v !== undefined) { q[i] = v >> 16; q[i + 1] = (v >> 8) & 255; q[i + 2] = v & 255; } }
   x.putImageData(d, 0, 0); ART.atlases[id] = { ...base, img: c, flip: mirrored(c), tints: {} };
-  tintsKept.push(id); while (tintsKept.length > 3) { const old = tintsKept.shift(); if (old !== G.zatlas && old !== 'zombie@boss') delete ART.atlases[old]; else tintsKept.push(old); if (tintsKept.length > 5) break; }
+  for (const old of tintsKept.splice(0)) if (old !== id) { if (old === G.zatlas || old === 'zombie@boss') tintsKept.push(old); else delete ART.atlases[old]; }   // this area's and the last one's (15 MB each with their flashes)
+  tintsKept.push(id);
   return id;
 }
 const scaled = new Map();
@@ -65,7 +67,7 @@ export function spawnRoom() {
     if (e.type === 'relic') o.taken = !!G.save.abil[e.abil];
     if (e.type === 'relic' && MECH[e.abil]) { const done = !!G.save.abil[e.abil]; Object.assign(o, { type: 'mech', done, f: done ? MECH[e.abil].frames - 1 : 0, flip: !!(G.save.mflip && G.save.mflip[e.abil]), work: null }); }   // the winch and the sluice wheel are built where they stand
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
-    if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); reserve(e.item); }
+    if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); o.look = chestLook(e, G.roomId, tierAt(roomLv(G.room)) / 17); o.x = besideCandle(e, G.room.ents, (x) => [-12, 0, 12].every((d) => tile(x + d, e.y + 4) !== T.AIR && !solid(x + d, e.y - 6))); reserve(e.item); }
     if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - 33, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || null; }   // its light on the wall goes out with it
     if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true, ent: o });   // (a cold one throws none: a scenario's to kindle)
     G.ents.push(o);
@@ -245,9 +247,9 @@ function updateProps() {
     }
     if (e.type === 'chest' && !e.open && Math.abs(p.x - e.x) < 18 && Math.abs(p.y - e.y) < 8 && p.onGround) {
       G.prompt = { x: e.x, y: e.y - 30, text: 'UP' };
-      if (pressed.up) { e.open = true; G.save.opened.push(e.id); storeSave(); sfx('chest'); spawnFx('spark', e.x, e.y - 14); chestDrop(e); }
+      if (pressed.up) { e.open = true; e.openT = e.t; G.save.opened.push(e.id); storeSave(); sfx('chest'); spawnFx('spark', e.x, e.y - 14); chestDrop(e); }
     }
-    if (e.type === 'chest' && e.glint && !e.open && e.t % 40 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 8 - irnd(0, 12));   // a chest the room means him to see from afar (glint) catches the light
+    if (e.type === 'chest' && e.glint && !e.open && e.t % 40 === 0) spawnFx('spark', e.x + irnd(-8, 8), e.y - 8 - irnd(0, 12));   // a chest the room means him to see from afar (glint) catches the light
     if (e.type === 'relic' && !e.taken) {
       if (e.t % 34 === 0) spawnFx('spark', e.x + irnd(-7, 7), e.y - 22 - irnd(0, 16));
       if (overlap(pb, [e.x - 8, e.y - 40, 16, 40])) { e.taken = true; G.save.abil[e.abil] = true; codexAdd('letters', e.abil); (G.save.where = G.save.where || {})[e.abil] = placeName(); sfx('relic'); for (let i = 0; i < 8; i++) spawnFx('spark', e.x + rnd(-14, 14), e.y - rnd(12, 48)); spawnFx('plumes', e.x, e.y - 34); storeSave(); openGot(e.abil); }   // the notice says what it is and where the book keeps it (ui.js)
@@ -587,7 +589,7 @@ export function drawProps(ctx, cx, cy) {
     const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
     else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); if (!e.cold) draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }   // cold: a scenario's, to be kindled (src/scenario.js)
-    else if (e.type === 'chest') draw(ctx, 'props', e.open ? 'chest_1' : 'chest_0', x, y);
+    else if (e.type === 'chest') draw(ctx, 'props', `chest_${e.look}_${chestFrame(e)}`, x, y);
     else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
     else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) { const rf = 'relic_' + e.abil, at = ['relics', 'props', 'phobos'].find((a) => ART.atlases[a] && ART.atlases[a].frames[rf]); if (at) draw(ctx, at, rf, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); } }   // the castle's relics: atlas relics; the city's keys: atlas phobos

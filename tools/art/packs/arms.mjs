@@ -15,15 +15,15 @@ import { HERO, INK } from '../palette.mjs';
 import { landing, LANDS_AT } from '../../../src/landing.js';
 import { ANGLES, WEAPONS as ROAD, attackFrames, lashCells, lashStreak, boxOf, fromArm, TR, HEADED } from '../hero.mjs';
 import { WEAPONS, TYPE_IDS, iconKey } from '../../../src/arms.js';
-import { drawArm, coil, lashLine, flyFrame, flyCount, flyBox, bowShape, shotShape } from '../arms_parts.mjs';
+import { drawArm, drawRoad, coil, lashLine, flyFrame, flyCount, flyBox, bowShape, shotShape, strings, asIcon } from '../arms_parts.mjs';
 
 const STANCES = ['stand', 'crouch', 'air'];
 // the knuckles of the sword hand laid over the grip (as the hero's own weapons have them)
 function glove(L, h, u, n) { const G = HERO.glove; for (const [s, c] of [[1.3, G[3]], [0.3, G[3]], [-0.7, G[2]], [-1.7, G[1]]]) L.px(...add(add(h, n, s), u, 0.2), c); L.px(...add(add(h, n, 0.4), u, 1.2), G[2]); L.px(...add(add(h, n, 0.4), u, -0.9), G[2]); }
 export function weaponFrame(id, ai, o = {}) {
   const w = WEAPONS[id], F = new Frame(176, 176, 88, 88), u = ANGLES[ai].u, n = [u[1], -u[0]], h = [F.ox + 0.5, F.oy + 0.5], k = o.k || 1;
-  F.part((L) => { if (w.legacy && ROAD[id]) ROAD[id].draw(L, h, u, n, k); else drawArm(L, w, h, u, n, k, o.q || 1); if (o.coil && !w.legacy) coil(L, w, h, u, n, k); if (o.gloved !== false && w.type !== 'fist') glove(L, h, u, n); });
-  F.finish({ selout: false });
+  F.part((L) => { if (w.legacy) drawRoad(L, id, h, u, n, k, o.q || 1); else drawArm(L, w, h, u, n, k, o.q || 1); if (o.coil && !w.legacy) coil(L, w, h, u, n, k); if (o.gloved !== false && w.type !== 'fist') glove(L, h, u, n); });
+  F.finish({ selout: false }); strings(F.img);
   return F;
 }
 // an icon: the weapon on the diagonal, sized to the cell, the parts kept chunky
@@ -32,7 +32,7 @@ export function iconImg(id, cell = 18) {
   let k = 1, F = null;
   const coiled = w.cls === 'whip';   // a whip's icon shows its lash coiled by the handle, not the handle alone
   for (let pass = 0; pass < 5; pass++) {
-    const q = Math.min(1, 0.5 + k * 0.62); F = weaponFrame(id, ai, { k, q, gloved: false, coil: coiled }); const b = F.img.bounds();
+    const q = Math.min(1, 0.46 + k * 0.6); asIcon(true); F = weaponFrame(id, ai, { k, q, gloved: false, coil: coiled }); asIcon(false); const b = F.img.bounds();
     if (b.w <= cell && b.h <= cell) { if (pass || w.legacy || Math.max(b.w, b.h) >= cell - 5) break; k = Math.min(1.7, k * (cell - 2) / Math.max(b.w, b.h)); continue; }   // a small one (a fist, a knife) is drawn larger, to fill its cell
     k *= Math.min(cell / b.w, cell / b.h) * (pass ? 0.94 : 0.98);
   }
@@ -55,7 +55,7 @@ function weaponSprites(id, AF) {
     for (const st of STANCES) (AF[`bow_${st}`] || []).forEach((f, i) => {
       const F = new Frame(176, 176, 88, 88), u = ANGLES[f.pose.wi].u, n = [u[1], -u[0]], h = [F.ox + 0.5, F.oy + 0.5];
       const pull = f.pose.bow === 'draw' ? [F.ox + 0.5 + Math.floor(f.handF[0]) - Math.floor(f.hand[0]), F.oy + 0.5 + Math.floor(f.handF[1]) - Math.floor(f.hand[1])] : null;
-      F.part((L) => { bowShape(L, w, h, u, n, 1, pull, f.pose.bow === 'draw' || f.pose.bow === 'nock'); glove(L, h, u, n); }); F.finish({ selout: false });
+      F.part((L) => { bowShape(L, w, h, u, n, 1, pull, f.pose.bow === 'draw' || f.pose.bow === 'nock'); glove(L, h, u, n); }); F.finish({ selout: false }); strings(F.img);
       out.push([`b_${id}_${st}_${i}`, F.img, F.ox, F.oy]);
     });
   } else for (const ai of anglesFor(id, w, AF)) { const F = weaponFrame(id, ai); out.push([`w_${id}_${ai}`, F.img, F.ox, F.oy]); }
@@ -63,7 +63,8 @@ function weaponSprites(id, AF) {
     hit[id] = {};
     for (const st of STANCES) { const name = `whip_${st}`; hit[id][name] = {}; (AF[name] || []).forEach((f, i) => {
       if (!f.pose.lash) return; const img = new Img(f.F.w + 160, f.F.h + 30), q = T(f.F, [Math.floor(f.hand[0]) + 0.5, Math.floor(f.hand[1]) + 0.5]);
-      const cells = lashCells([q[0] + 80, q[1] + 30], f.pose, w.lash, f.F.oy + 30 - 2); lashLine(img, cells, w, INK, f.pose.crack, TR); if (f.pose.streak) lashStreak(img, cells);
+      const cells = lashCells([q[0] + 80, q[1] + 30], f.pose, w.lash, f.F.oy + 30 - 2); if (w.type === 'chain' && !f.pose.air) { const fl = f.F.oy + 28, N = cells.length; for (let k = Math.max(0, N - 7); k < N; k++) if (cells[k][1] > fl - 3) cells[k] = [cells[k][0], Math.min(cells[k][1], fl - Math.round((2 * (k - N + 7)) / 6))]; }   // a ball at the end lies ON the floor, not in it
+      lashLine(img, cells, w, INK, f.pose.crack, TR); if (f.pose.streak) lashStreak(img, cells);
       const o = { ox: f.F.ox + 80, oy: f.F.oy + 30 }; out.push([`t_${id}_${st}_${i}`, img, o.ox, o.oy]);
       if (f.pose.hit) hit[id][name][i] = fromArm(boxOf(img, o, 2));
     }); }
