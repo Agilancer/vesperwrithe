@@ -92,7 +92,7 @@ const ROOM = {
     K.wall('mr_ablaq', 0, 0, 79, 24, 0.62).band('par_loggia', 1, 79, 23, { dim: 0.5 }).wall('mr_ablaq', 0, 0, 79, 12, 0.62, 1).wall('mr_runic_drum', 112, 0, 119, 24);
     K.prop('extras/ex_ablaq_column', 80, 23).prop('bgobj/mrb_ward_well', 28, 23, { dim: 0.25 }).prop('large/lg_glyph_circle', 93, 21, { dim: 0.4 })
       .prop('sf_sigil_post', 19, 23).prop('sf_ward_menhir', 44, 23).prop('sf_holed_stone', 76, 23).prop('sf_brass_marker', 82, 23).prop('sf_blue_standard', 106, 23).prop('sf_herb_trough', 36, 23)
-      .prop('sx_glyph_tile', 40, 23).prop('sx_torn_colours', 104, 23).prop('extras/ex_cracked_ward_line', 72, 20).prop('sf_ward_jar', 66, 13);
+      .prop('sx_glyph_tile', 40, 23).prop('sx_torn_colours', 104, 23).prop('extras/ex_cracked_ward_line', 74, 23).prop('sf_ward_jar', 66, 13);
     lamp(r, K, 'large/lg_summoning_brazier', 109, 23); lamp(r, K, 'extras/ex_wall_brazier', 4, 21); lamp(r, K, 'sc_orb_lamp', 24, 3); lamp(r, K, 'sc_orb_lamp', 70, 3);
     K.ent('sign', 9, 23, { text: 'THE MAGES\' RISE. THE WARD COURT. THE WARDWRIGHT KEEPS ITS CROWN, AND THE RISE WATCH KEEPS HIS WARDS.' })
       .ent('sign', 17, 23, { text: 'THE CRAG IS UNDER THIS FLAP. THE WAY DOWN TO THE LOWER GATE.' }).ent('sign', 46, 23, { text: 'THE LOGGIA IS UP THE STAIR, THROUGH THE HATCH.' })
@@ -106,7 +106,7 @@ const ROOM = {
   magesrise_3(r, K) {
     B(K, 'mr_glyph_threshold', 'mr_ceil_coffers', 'mr_ablaq'); K.air(1, 2, 38, 22).solid(1, 2, 38, 6); trap(r, 17, 'mrp_chain_gate_bar');
     back(K, 'mr_chain_sealed', 'par_ward_gates', 0.62);
-    K.prop('sf_chain_pier', 14.5, 23).prop('sf_chain_pier', 25.5, 23, { flip: true }).prop('sf_halberd_rest', 8, 23).prop('sw_sigil_shield', 33, 23).prop('sw_dukes_writ', 30, 23).prop('extras/ex_chain_scuffs', 12, 17);
+    K.prop('sf_chain_pier', 14.5, 23).prop('sf_chain_pier', 25.5, 23, { flip: true }).prop('sf_halberd_rest', 8, 23).prop('sw_sigil_shield', 33, 23).prop('sw_dukes_writ', 30, 23).prop('extras/ex_chain_scuffs', 12, 23);
     lamp(r, K, 'extras/ex_ward_lamp_bracket', 6, 23); lamp(r, K, 'extras/ex_ward_lamp_bracket', 34, 23, { flip: true });
     K.ent('sign', 22, 23, { text: 'THE WARDED GATE IS UNDER THIS FLAP. IT GOES DOWN TO THE CASTLE APPROACH. ITS WARDS HOLD WHILE THE WARDWRIGHT LIVES.' });
     K.foe('risewarden', 10.5, 23).foe('risewarden', 13.5, 23).foe('risewarden', 27, 23);   // the Watch on its gate: two at the halberd rest, one beyond the flap
@@ -137,7 +137,7 @@ const ROOM = {
       .prop('sf_ward_jar', 15, 73).prop('sf_orb_stand', 37, 73).prop('extras/ex_ablaq_column', 18.5, 23, { dy: 0 });
     for (const y of [67, 55, 43, 31, 20]) course(K, 20, 3, y);   // a string course to each storey of the well
     K.prop('sw_interlace_window', 28, 68).prop('sw_interlace_window', 21, 56).prop('sw_interlace_window', 24, 43).prop('sw_crystal_niche', 26, 61).prop('sw_crystal_niche', 30, 49).prop('sw_glyph_plaque', 26, 37).prop('sw_interlace_window', 32, 12);
-    lamp(r, K, 'sw_ward_lamp', 33, 61, { flip: true }); lamp(r, K, 'sw_ward_lamp', 20.5, 49); lamp(r, K, 'sw_ward_lamp', 30, 23);
+    lamp(r, K, 'sw_ward_lamp', 37, 61, { flip: true }); lamp(r, K, 'sw_ward_lamp', 20.5, 49); lamp(r, K, 'sw_ward_lamp', 30, 23);
     lamp(r, K, 'sw_ward_lamp', 14, 98); lamp(r, K, 'sw_ward_lamp', 4, 73); lamp(r, K, 'sw_ward_lamp', 36, 49, { flip: true }); lamp(r, K, 'sc_orb_lamp', 12, 3);
     K.ent('chest', 31, 73, { item: 'arms', id: r.id });   // the Watch's arms, by the grille on its far side: had on the way down from the head
     K.ent('chest', 10.5, 73, { item: 'gold', id: r.id + ':grille' });   // the wardens' purse on the near side, under their lamp: what the climb to the grille pays before the Wardwright falls
@@ -153,7 +153,7 @@ const ROOM = {
     K.plat(26, 31, 8, 'mrp_loggia_balcony');                                    // the reading balcony, a step off its upper flight
     K.wall('mr_ablaq', 0, 0, 79, 24, 0.62).band('par_loggia', 1, 78, 23, { dim: 0.45 }).wall('mr_ablaq', 0, 0, 79, 12, 0.62, 1);
     K.prop('large/lg_staff_rack', 10, 23, { dim: 0.08 }).prop('sf_college_bench', 30, 23).prop('sf_college_bench', 74, 23).prop('sf_scroll_urn', 46, 23).prop('sf_grimoire_weight', 77, 23)
-      .prop('sw_mantle_peg', 4, 23).prop('sw_wand_case', 18, 21).prop('sx_fallen_orb', 40, 23).prop('sf_ward_jar', 29, 8);
+      .prop('sw_mantle_peg', 4, 20.5).prop('sw_wand_case', 18, 21).prop('sx_fallen_orb', 40, 23).prop('sf_ward_jar', 29, 8);
     lamp(r, K, 'sc_orb_lamp', 14, 6); lamp(r, K, 'sc_orb_lamp', 75, 6); lamp(r, K, 'extras/ex_ward_lamp_bracket', 37, 23);
     K.ent('sign', 20, 23, { text: 'THE HALL OF GLYPHS IS UP THE COLLEGE STAIR.' }).ent('sign', 67, 23, { text: 'THE COLLEGE BELL. THE CHAIN DUKE HAS PADLOCKED IT, AND IT DOES NOT RING.' })
       .ent('vessel', 27, 8, { what: 'life', id: r.id });
@@ -204,7 +204,7 @@ const ROOM = {
       .prop('sf_crystal_sledge', 20, 73).prop('sf_crystal_outcrop', 70, 48).prop('sf_geode_half', 106, 73).prop('sf_crystal_outcrop', 14, 23).prop('sw_crystal_breach', 108, 39).prop('sf_plumb_tripod', 37, 73)
       .prop('sf_glyph_crate', 88, 48).prop('sf_nail_block', 25, 23).prop('sx_crystal_shards', 46, 33).prop('sx_crystal_shards', 100, 73).prop('sf_crystal_outcrop', 4, 73).prop('sf_crystal_outcrop', 50, 68).prop('sx_crystal_shards', 66, 68);
     K.hang('sc_hung_crystal', 50.5, 9).hang('sc_hung_crystal', 72, 4); glint(r, 30, 66); glint(r, 112, 66); glint(r, 102, 42); glint(r, 59.5, 50, 36); glint(r, 50.5, 11.5); glint(r, 72, 6.5); glint(r, 80, 60, 44);
-    lamp(r, K, 'extras/ex_ward_lamp_bracket', 4, 23); lamp(r, K, 'sw_ward_lamp', 110, 41, { flip: true }); lamp(r, K, 'sw_ward_lamp', 76, 48);
+    lamp(r, K, 'extras/ex_ward_lamp_bracket', 4, 23); lamp(r, K, 'sw_ward_lamp', 110, 41, { flip: true }); lamp(r, K, 'sw_ward_lamp', 61, 48);   // on the spur's rock, not over the dark
     K.ent('sign', 22, 23, { text: 'THE CRAG. THE WARDWRIGHTS CUT THEIR STONES OUT OF IT. THE LOWER GATE IS AT ITS FOOT.' }).ent('chest', 115, 41, { item: 'arms', id: r.id }).ent('vessel', 4, 48, { what: 'mana', id: r.id });
     K.foe('wardweaver', 46, 33).foe('emberadept', 76, 48).sentry('rimemagus', 98, 48);   // the first ward-weaver alone on the bridge's west span; a rime magus kept on the walk
     r.debut = 'wardweaver'; r.calm = [[1, 2, 26, 23], [34, 24, 86, 33]];   // the top shelf, where he comes down out of the court, and the bridge: hers alone
@@ -267,8 +267,8 @@ const ROOM = {
     night(K, 'par_sil_bridges', 'par_sil_banners');
     K.wall('mr_ablaq', 0, 0, 5, 24).wall('mr_bell_wall', 108, 0, 119, 24).band('par_wardwright_court', 21, 56, 23, { dim: 0.5 });
     K.prop('bgobj/mrb_bell_frame', 36, 23, { dim: 0.35 }).prop('large/lg_mage_bench', 51, 23, { dim: 0.3 }).prop('sf_crystal_sledge', 104, 23).prop('sf_nail_block', 53, 23).prop('sf_glyph_banker', 89, 23).prop('sf_tessera_tray', 22, 23).prop('sf_slate_rack', 103, 23)
-      .prop('sf_plumb_tripod', 47, 23).prop('sf_tuning_forks', 27, 23).prop('sf_cracked_bell', 44, 23).prop('sf_seal_press', 8, 17).prop('sx_pried_inlay', 74, 14).prop('sf_ward_jar', 114, 23).prop('sf_seal_press', 69, 14);
-    lamp(r, K, 'large/lg_summoning_brazier', 18, 23); lamp(r, K, 'extras/ex_ward_lamp_bracket', 110, 23);
+      .prop('sf_plumb_tripod', 47, 23).prop('sf_tuning_forks', 27, 23).prop('sf_cracked_bell', 44, 23).prop('sf_seal_press', 5.5, 17).prop('sx_pried_inlay', 74, 14).prop('sf_ward_jar', 114, 23).prop('sf_seal_press', 69, 14);
+    lamp(r, K, 'large/lg_summoning_brazier', 10.5, 17); lamp(r, K, 'extras/ex_ward_lamp_bracket', 110, 23);
     K.ent('sign', 101, 23, { text: 'THE GREAT STAIR IS UNDER THIS FLAP.' }).ent('sign', 12, 17, { text: 'THE WARD TOWER. ITS DOOR OPENS HIGH OVER ITS FOOT.' }).ent('sign', 86, 23, { text: 'THE BELL TOWER IS EAST. WEST OVER THE BLANKS, THE WARD TOWER\'S DOOR.' })
       .ent('vessel', 72, 14, { what: 'life', id: r.id });
     K.foe('risewarden', 24, 23).foe('stormmagus', 52, 23).foe('blinker', 40, 23).foe('emberadept', 74, 14);
@@ -289,10 +289,9 @@ const ROOM = {
     K.down(27, 15, 8).solid(1, 15, 26, 16);                                            // west under the bells to the bridge's gallery (15)
     K.wall('mr_bell_wall', 0, 0, 39, 99, 0.6).band('par_bell_gallery', 1, 38, 15, { dim: 0.5 });
     for (const y of [30, 44, 60]) course(K, 2, 6, y);   // the shaft's storeys
-    K.prop('sw_interlace_window', 8, 38).prop('sw_interlace_window', 22, 56).prop('sw_interlace_window', 30, 38).prop('sw_crystal_niche', 16, 66).prop('sw_glyph_plaque', 26, 66).prop('sw_crystal_niche', 20, 28);
-    lamp(r, K, 'sw_ward_lamp', 36, 23, { flip: true });
-    K.prop('bgobj/mrb_bell_frame', 29, 86, { dim: 0.3 }).prop('large/lg_ward_bell_frame', 12, 15, { dim: 0.2 }).prop('sf_cracked_bell', 10, 86).prop('sf_tuning_forks', 8, 52).prop('sw_silenced_bell', 35, 23)
-      .prop('extras/ex_chain_scuffs', 3, 80).prop('sx_slipped_slates', 14, 86).prop('sw_interlace_window', 5, 80).prop('sw_interlace_window', 34, 44).prop('sw_interlace_window', 22, 10).prop('sw_silenced_bell', 10, 47);
+    K.prop('sw_interlace_window', 8, 38).prop('sw_interlace_window', 22, 56).prop('sw_interlace_window', 30, 38).prop('sw_crystal_niche', 16, 66).prop('sw_glyph_plaque', 35, 66).prop('sw_crystal_niche', 20, 28);
+    K.prop('bgobj/mrb_bell_frame', 29, 86, { dim: 0.3 }).prop('large/lg_ward_bell_frame', 12, 15, { dim: 0.2 }).prop('sf_cracked_bell', 10, 86).prop('sf_tuning_forks', 8, 52).prop('sw_silenced_bell', 36.5, 20)
+      .prop('extras/ex_chain_scuffs', 3, 80).prop('sx_slipped_slates', 14, 86).prop('sw_interlace_window', 5, 80).prop('sw_interlace_window', 34, 44).prop('sw_interlace_window', 22, 10).prop('sw_silenced_bell', 5.5, 40);
     K.hang('sc_ward_bell', 20, 2).hang('sc_ward_bell', 35, 2).hang('sc_ward_bell', 34, 25);
     lamp(r, K, 'sw_ward_lamp', 3, 86); lamp(r, K, 'sw_ward_lamp', 36, 73, { flip: true }); lamp(r, K, 'sw_ward_lamp', 4, 52); lamp(r, K, 'extras/ex_orb_lantern', 8, 2);
     K.ent('sign', 16, 86, { text: 'THE BELL TOWER. ITS BELLS ARE THE CHAIN DUKE\'S NOW, AND THEY DO NOT RING.' }).ent('chest', 30.5, 79, { item: 'gold', id: r.id }).ent('vessel', 29.5, 62, { what: 'mana', id: r.id });
@@ -313,7 +312,7 @@ const ROOM = {
     K.wall('mr_runic_drum', 0, 0, 3, 24, 0.55).wall('mr_bell_wall', 116, 0, 119, 24, 0.55).wall('mr_ablaq', 0, 0, 119, 7, 0.58, 1);   // the crown's retaining wall
     for (const x of [8, 22, 36, 52, 66, 80, 94, 108]) K.hang('extras/ex_glyph_corbel', x, 8);
     K.prop('bgobj/mrb_blasted_tower', 60, 24, { dim: 0.45 }).prop('sf_ward_broken', 38, 15).prop('sx_slipped_slates', 82, 15).prop('sf_brass_marker', 22, 15).prop('sf_brass_marker', 98, 15).prop('sx_glyph_tile', 9, 15).prop('sx_sunk_bollard', 40, 15).prop('sx_fallen_orb', 110, 15);
-    lamp(r, K, 'extras/ex_ward_lamp_bracket', 5, 15); lamp(r, K, 'extras/ex_ward_lamp_bracket', 114, 15, { flip: true }); glint(r, 48.5, 17, 22); glint(r, 55.5, 14, 22); glint(r, 62.5, 16, 22); glint(r, 70.5, 15, 22);
+    lamp(r, K, 'extras/ex_ward_lamp_bracket', 2.8, 15); lamp(r, K, 'extras/ex_ward_lamp_bracket', 116.2, 15, { flip: true });   // on the towers' walls, not over the sky glint(r, 48.5, 17, 22); glint(r, 55.5, 14, 22); glint(r, 62.5, 16, 22); glint(r, 70.5, 15, 22);
     K.ent('sign', 36, 15, { text: 'THE HIGH BRIDGE. THE WARDS STILL HOLD WHAT THE WARD-STRIKE BROKE. STEP FROM STONE TO STONE.' });
     K.foe('stormmagus', 96, 15).foe('blinker', 24, 15).foe('blindaugur', 108, 15);
     r.scen = { type: 'vigil', title: 'THE WARDS BITE', text: 'THE KEEPERS OF THE WARDS COME FOR HIM ON THE BRIDGE. HOLD IT UNTIL THE BELL.', time: 1400, pool: ['blinker', 'stormmagus', 'risewarden'], points: [P(12, 15), P(28, 15), P(86, 15), P(100, 15)], max: 3, every: 95 };
@@ -358,7 +357,7 @@ const ROOM = {
     r.noGarrison = true;
     B(K, 'mr_ward_circle', 'mr_ceil_coffers', 'mr_ablaq'); K.air(1, 2, 38, 22).solid(1, 2, 38, 9); trap(r, 26);
     back(K, 'mr_ward_plaster', 'par_lattice_screen', 0.6);
-    K.prop('sw_mantle_peg', 8, 23).prop('sw_mantle_peg', 12, 23).prop('sw_mantle_peg', 16, 23).prop('sw_dukes_writ', 21, 23).prop('sf_ward_jar', 35, 23).prop('extras/ex_dado_skirting', 20, 23).prop('sf_cracked_bell', 34, 23);
+    K.prop('sw_mantle_peg', 8, 20.5).prop('sw_mantle_peg', 12, 20.5).prop('sw_mantle_peg', 16, 20.5).prop('sw_dukes_writ', 21, 23).prop('sf_ward_jar', 35, 23).prop('sf_cracked_bell', 34, 23);
     lamp(r, K, 'extras/ex_ward_lamp_bracket', 23, 23);
     K.ent('sign', 24, 23, { text: 'THE RINGERS\' TRAP. IT DROPS INTO THE BELFRY.' });
   },
