@@ -149,10 +149,10 @@ function lashOn(img, h, pose, W, floorY) {
 export function lashStreak(img, cells) {
   const N = cells.length - 1;
   cells.forEach(([x, y], k) => { const t = k / N; if (t < 0.12) return;
-    if (t < 0.3) { if (k % 5 < 3) img.px(x, y, TR[k % 5 === 1 ? 2 : 1]); return; }
-    img.px(x, y, TR[t > 0.42 ? 3 : 2]); if (t > 0.38 || k % 4 < 3) img.px(x, y + 1, TR[t > 0.72 ? 3 : t > 0.5 ? 2 : 1]);
-    if (t > 0.56 && t < 0.95) img.px(x, y - 1, TR[t > 0.84 ? 3 : 2]); else if (t > 0.46 && k % 5 < 3) img.px(x, y - 1, TR[1]);
-    if (t > 0.68 && t < 0.92) img.px(x, y + 2, TR[1]); else if (t > 0.5 && k % 6 < 4) img.px(x, y + 2, TR[0]); });
+    // the lash itself stays in sight: a glint runs along its top in broken strokes that close up toward the end, and only
+    // the last third, where it cuts the air, is two pixels of light
+    if (t < 0.7) { const run = t < 0.4 ? 3 : 5; if (k % 8 < run) img.px(x, y, TR[t < 0.4 ? 1 : k % 8 === run - 1 ? 3 : 2]); return; }
+    img.px(x, y, TR[3]); img.px(x, y + 1, TR[t > 0.84 ? 3 : 2]); if (t > 0.86 && t < 0.96) img.px(x, y - 1, TR[2]); });
   const [tx, ty] = cells[N], S = (list, c) => { for (const [i, j] of list) img.px(tx + i, ty + j, TR[c]); };
   S([[4, -4], [4, 5], [5, -3], [5, 4], [6, -2], [6, 3], [3, -4], [3, 5]], 1); S([[6, -1], [6, 2], [7, 0], [7, 1], [5, -2], [5, 3]], 2);   // the bow of air, a clear pixel ahead of the lash
   S([[0, -3], [0, 4], [1, -3], [1, 4], [0, -4], [1, 5]], 2); S([[0, -1], [1, -1], [0, 2], [1, 2], [0, -2], [1, -2], [0, 3], [1, 3], [-1, -1], [-1, 2], [2, -1], [2, 2], [0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1]], 3); S([[4, 0], [4, 1]], 2);   // the crack: a hard star

@@ -23,7 +23,7 @@ export class Forge {
   constructor(L, h, u, n) {
     this.L = L; this.h = h; this.u = u; this.n = n; this.W = L.w * S; this.H = L.h * S;
     if (buf.length < this.W * this.H) buf = new Uint16Array(this.W * this.H);
-    this.x0 = this.y0 = 1e9; this.x1 = this.y1 = -1;
+    this.x0 = this.y0 = 1e9; this.x1 = this.y1 = -1; this.keep = new Set();   // pixels set singly on purpose
     // the light in the weapon's own space
     this.la = LIGHT[0] * u[0] + LIGHT[1] * u[1]; this.lb = LIGHT[0] * n[0] + LIGHT[1] * n[1]; this.lz = LIGHT[2];
     this.back = this.lb >= -0.08 ? 1 : -1;   // which side of a blade the light is on (a tie goes to its back)
@@ -105,10 +105,10 @@ export class Forge {
     if (o.shade !== 0) this.under(from, to, -m0, m1, (a, b) => { const t = (a - from) / len; if (t < 0 || t > 1) return false; const y = b - at(ce, t); return y > -at(lo, t) && y < at(hi, t); }, o.shade || 0.6);
     this.each(from, to, -m0, m1, (a, b) => {
       const t = (a - from) / len; if (t < 0 || t > 1) return 0; const y = b - at(ce, t), l = at(lo, t), h = at(hi, t); if (y < -l || y > h) return 0;
-      const s = y < 0 ? y / l : y / h, q = s * back, as = Math.abs(s);
+      const s = y < 0 ? y / l : y / h, as = Math.abs(s), q = s * back + (wide < 4.6 && o.kind !== 'single' && o.kind !== 'hamon' ? clamp((4.9 - wide) * 0.3, 0, 0.55) : 0);   // on a slim blade the lit side is the broader of the two, so no angle loses it
       let k, strong = 0;
       // the sky slides along polished steel: two slanted patches a step brighter, a dark reach between them
-      const g = t * len + b * slant, w = len * 0.13 + 1.2, p1 = Math.abs(g - len * g0), p2 = Math.abs(g - len * (g0 + 0.44)), sheen = hard && (p1 < w || p2 < w * 0.62) ? 1 : 0, dull = hard && Math.abs(g - len * (g0 + 0.23)) < w * 0.7 ? 1 : 0;
+      const g = t * len + b * slant, w = len * 0.13 + 1.2, p1 = Math.abs(g - len * g0), p2 = Math.abs(g - len * (g0 + 0.44)), sheen = hard && !o.calm && (p1 < w || p2 < w * 0.62) ? 1 : 0, dull = hard && !o.calm && Math.abs(g - len * (g0 + 0.23)) < w * 0.7 ? 1 : 0;
       if (o.kind === 'hamon') {
         const edge = -s > (o.hamon ? o.hamon(t) : 0.3); if (edge) { k = as > 0.55 || sheen ? 4 : 3; if (k === 4) strong = 8; } else if (s > 0.62) k = back > 0 ? 3 : 1; else k = 2 + (sheen && s < 0.3 ? 1 : 0) - (dull && s < 0 ? 1 : 0);
         if (eC && (t > 0.9 || as > 1.16 - t * 1.05 || edge)) return eC + (edge ? (as > 0.5 ? 12 : 3) : s > 0.4 ? 1 : 2);
@@ -116,8 +116,8 @@ export class Forge {
       }
       if (o.kind === 'single') {
         const L = back < 0, bev = o.bevel ?? 0.3;   // the ground bevel on the edge's side, the spine at the back
-        if (s < -bev) { k = as > 0.66 || L ? 4 : 3; if (dull && k === 4 && as < 0.8) k = 3; strong = k === 4 ? 8 : 0; }
-        else if (s > 0.6) k = L ? 1 : 2 + (sheen ? 1 : 0); else { k = L ? 2 : 2; if (sheen) k++; else if (dull) k--; if (o.fuller && t < o.fuller && t > 0.05 && s > 0.0 && s < 0.6) { k = o.twin && s > 0.24 && s < 0.36 ? 2 : 0; strong = fine ? 0 : 8; } }
+        if (s < -bev) { k = as > 0.66 || L ? 4 : 3; strong = k === 4 ? 8 : 0; }
+        else if (s > 0.6) k = L ? 1 : 2 + (sheen ? 1 : 0); else { k = L ? 2 : 2; if (sheen) k++; if (o.fuller && t < o.fuller && t > 0.05 && s > 0.0 && s < 0.6) { k = o.twin && s > 0.24 && s < 0.36 ? 2 : 0; strong = fine ? 0 : 8; } }
         if (eC && (t > 0.9 || s < -bev || as > 1.12 - t * 1.0)) return eC + (s < -bev ? (as > 0.62 || sheen ? 12 : 3) : s > 0.6 ? (L ? 1 : 3) : 2);
         return code + clamp(k, 0, 4) + strong;
       }
@@ -140,17 +140,32 @@ export class Forge {
   // a few loose samples: a line of px-wide detail (an inlay, a seam, a string), laid flat in one step of a ramp
   line(p, q, w, R, k, strong = 1) { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1e-3, ux = dx / l, uy = dy / l, r = w / 2, c = rid(R) + 1 + k + (strong ? 8 : 0); this.each(Math.min(p[0], q[0]) - r, Math.max(p[0], q[0]) + r, Math.min(p[1], q[1]) - r, Math.max(p[1], q[1]) + r, (a, b) => { const t = (a - p[0]) * ux + (b - p[1]) * uy; return t >= -r * 0.5 && t <= l + r * 0.5 && Math.abs((a - p[0]) * -uy + (b - p[1]) * ux) <= r ? c : 0; }); return this; }
   // one whole pixel, for a rivet or a rune: snapped to the grid, so it is always one pixel and never a smear of two
-  dot(a, b, R, k, w = 1, hh = 1) { const x = Math.floor(this.h[0] + this.u[0] * a + this.n[0] * b), y = Math.floor(this.h[1] + this.u[1] * a + this.n[1] * b), c = rid(R) + 1 + k + 8; for (let j = 0; j < hh * S; j++) for (let i = 0; i < w * S; i++) { const X = x * S + i, Y = y * S + j; if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) continue; buf[Y * this.W + X] = c; } this.x0 = Math.min(this.x0, x * S); this.x1 = Math.max(this.x1, Math.min(this.W - 1, (x + w) * S)); this.y0 = Math.min(this.y0, y * S); this.y1 = Math.max(this.y1, Math.min(this.H - 1, (y + hh) * S)); return this; }
-  // set it all down on the grid, and clear the bench
+  dot(a, b, R, k, w = 1, hh = 1) { const x = Math.floor(this.h[0] + this.u[0] * a + this.n[0] * b), y = Math.floor(this.h[1] + this.u[1] * a + this.n[1] * b), c = rid(R) + 1 + k + 8; for (let j = 0; j < hh; j++) for (let i = 0; i < w; i++) this.keep.add((y + j) * 4096 + x + i); for (let j = 0; j < hh * S; j++) for (let i = 0; i < w * S; i++) { const X = x * S + i, Y = y * S + j; if (X < 0 || Y < 0 || X >= this.W || Y >= this.H) continue; buf[Y * this.W + X] = c; } this.x0 = Math.min(this.x0, x * S); this.x1 = Math.max(this.x1, Math.min(this.W - 1, (x + w) * S)); this.y0 = Math.min(this.y0, y * S); this.y1 = Math.max(this.y1, Math.min(this.H - 1, (y + hh) * S)); return this; }
+  // set it all down on the grid, and clear the bench. A pixel left standing alone among its neighbours (a lane too thin for
+  // the angle, a corner of a facet) takes the nearest tone of its own metal beside it: only what was set down as a single
+  // pixel on purpose (dot, a ball's spark) stays one
   done() {
-    const { L, W } = this; if (this.x1 < 0) return;
-    const px0 = Math.max(0, (this.x0 / S) | 0), px1 = Math.min(L.w - 1, (this.x1 / S) | 0), py0 = Math.max(0, (this.y0 / S) | 0), py1 = Math.min(L.h - 1, (this.y1 / S) | 0);
+    const { L, W } = this; if (this.x1 < 0) { this.keep.clear(); return; }
+    const px0 = Math.max(0, (this.x0 / S) | 0), px1 = Math.min(L.w - 1, (this.x1 / S) | 0), py0 = Math.max(0, (this.y0 / S) | 0), py1 = Math.min(L.h - 1, (this.y1 / S) | 0), w = px1 - px0 + 3, h = py1 - py0 + 3;
+    let map = new Int32Array(w * h).fill(-1);
     for (let y = py0; y <= py1; y++) for (let x = px0; x <= px1; x++) {
       let tot = 0; seen.length = 0;
       for (let j = 0; j < S; j++) { let i0 = (y * S + j) * W + x * S; for (let i = 0; i < S; i++, i0++) { const v = buf[i0]; if (!v) continue; buf[i0] = 0; tot++; const base = ((v - 1) & 8) ? v - 8 : v; if (!cnt[base]) seen.push(base); cnt[base] += (v - 1) & 8 ? 3 : 2; } }
       let best = 0, bn = 0; for (const c of seen) { if (cnt[c] > bn) { bn = cnt[c]; best = c; } cnt[c] = 0; }
-      if (tot < NEED) continue; const code = best - 1; L.d[y * L.w + x] = ramps[code >> 4][code & 7];
+      if (tot >= NEED) map[(y - py0 + 1) * w + x - px0 + 1] = best - 1;
     }
-    this.x0 = this.y0 = 1e9; this.x1 = this.y1 = -1;
+    const near = [-1, 1, -w, w, -w - 1, -w + 1, w - 1, w + 1];
+    for (let pass = 0; pass < 3; pass++) {
+      const out = map.slice(); let moved = 0;
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x, c = map[i]; if (c < 0 || this.keep.has((y + py0 - 1) * 4096 + x + px0 - 1)) continue;
+        if ((x + y + pass) & 1) continue;                      // two neighbours never swap tones with each other in one pass
+        let same = 0, best = -1, bd = 1e9; for (let k = 0; k < 8; k++) { const o = map[i + near[k]]; if (o < 0) continue; if (o === c) { same = 1; break; } const d = (o >> 4 === c >> 4 ? Math.abs((o & 7) - (c & 7)) : 6) + (k > 3 ? 0.5 : 0); if (d < bd) { bd = d; best = o; } }
+        if (!same && best >= 0) { out[i] = best; moved++; }
+      }
+      map = out; if (!moved && pass) break;
+    }
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const c = map[y * w + x]; if (c >= 0) L.d[(y + py0 - 1) * L.w + x + px0 - 1] = ramps[c >> 4][c & 7]; }
+    this.keep.clear(); this.x0 = this.y0 = 1e9; this.x1 = this.y1 = -1;
   }
 }

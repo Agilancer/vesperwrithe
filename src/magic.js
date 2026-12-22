@@ -119,7 +119,8 @@ export function loose(p, a) {
   // it leaves at the height of the hand that looses it on this frame (the hero atlas' `hd`), so a ball is never seen to start below its barrel
   const H = ART.atlases.hero, an = H && H.anims[a.name], hd = an && an.hd[animAt(an, a.t)[0]];
   const w = WEAPONS[a.id], pk = packOf(a.id), dmg = armAtk(a.id) + edgeOf(a.id) + strPart(a.id, stat('str'), gift('atk')),   /* weighed by the throw's or the shot's length, as a swing is (src/heft.js) */ y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
-  const sp = { el: w.el, aff: w.aff, w, slow: w.slow || (w.el === 'ice' && !w.aff ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) ? 40 : 0, push: w.knock || 0, leech: w.drain || 0, face: f, dmg };
+  const sp = { el: w.el, aff: w.aff, w, slow: w.slow || (w.el === 'ice' && !w.aff ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) ? 40 : 0, push: w.knock || 0, leech: w.drain || 0, face: f, dmg,
+    lead: hd && (a.cls === 'throw' || w.type === 'glaive' || w.type === 'javelin' || w.type === 'flask') ? f * Math.max(0, hd[0] - 14) : 0 };   // what is thrown is SEEN to leave his open hand (its box still starts at his breast): drawMagic eases this away as it flies
   const fan = a.tech === 'volley' ? [-0.24, -0.12, 0, 0.12, 0.24] : a.tech === 'split' ? [-0.2, 0, 0.2] : [0];   // an art: five loosed in a fan, or one thrown that splits in three
   if (fan.length > 1) { for (const an of fan) looseOne(p, a, w, pk, { ...sp, dmg: an ? Math.round(dmg * 0.75) : dmg }, y, f, an); return; }
   looseOne(p, a, w, pk, sp, y, f, 0);
@@ -204,7 +205,7 @@ export function drawMagic(ctx, cx, cy) {
   const p = G.player, m = G.fam;
   drawFam(ctx, cx, cy);
   drawAfflict(ctx, cx, cy);
-  for (const sh of G.shots) { const [at, base, n, dur] = sh.art, i = sh.pick ? sh.pick(sh) : Math.floor(sh.t / dur) % n, fl = (sh.face || Math.sign(sh.vx)) < 0; if (sh.aff) drawGlow(ctx, at, base + i, sh.x - cx, sh.y - cy, fl, sh.aff); draw(ctx, at, base + i, sh.x - cx, sh.y - cy, fl); }
+  for (const sh of G.shots) { const [at, base, n, dur] = sh.art, i = sh.pick ? sh.pick(sh) : Math.floor(sh.t / dur) % n, fl = (sh.face || Math.sign(sh.vx)) < 0, x = sh.x - cx + (sh.lead && sh.t < 10 ? Math.round(sh.lead * (1 - sh.t / 10)) : 0); if (sh.aff) drawGlow(ctx, at, base + i, x, sh.y - cy, fl, sh.aff); draw(ctx, at, base + i, x, sh.y - cy, fl); }
   drawTechs(ctx, cx, cy);
   for (const f of G.mfx) { const [at, base, n, dur] = f.art, i = Math.min(n - 1, Math.floor(f.t / dur)); draw(ctx, at, base + i, f.x - cx, f.y - cy, f.flip); }
   drawSpells(ctx, cx, cy);
