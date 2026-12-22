@@ -138,8 +138,8 @@ const ROOM = {
   // The Postern Wayring: the smugglers' end of the drains, the ring at the foot of the sump stair.
   barbican_g(r, K) {
     K.air(1, 2, 38, 22); flight(K, 36, 22, 21, -1); lip(K, 14, 15);
-    K.candles(23, 3, 14);
-    K.ent('warp', 9, 23, { id: r.id });
+    K.candles(23, 3, 23);
+    K.ent('warp', 18, 23, { id: r.id });   // (on bare brick, clear of the drain's barred mouth)
   },
 };
 const lowVault = (r, K, y) => { const open = r.links.filter((l) => l.dir === 'N').map((l) => l.hx); for (let x = 1; x < K.W - 1; x++) if (!open.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };

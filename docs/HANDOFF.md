@@ -5,6 +5,26 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The Wayrings, the map they are used by, and the surveyor's charts · 22 December 2026
+The owner's order: the teleporter made cooler, only the platform he stands on and **nothing standing behind it**; a glow with
+particles while he chooses, then a storm that swirls up round him till he blinks out, and the reverse where he lands; the list
+of names replaced by a copy of the game map on which LEFT / RIGHT goes to the next ring; the room's picture in a frame; and
+maps bought and found that show unexplored rooms in another colour. How it is built is in CLAUDE.md (the Wayrings, the
+surveyor's charts). Also done for it: the hoop over the castle's platforms, the stones beside the town's and the Gallowswood's
+arch are gone, and in eight ring rooms whatever stood up behind the platform was moved aside or left out (`barbican_e`, `_g`,
+`cinder_j`, `chainmarket_g`, `dukesrow_k`, `_l`, `magesrise_g`, `_i`). Two rounds with the critics: the designer passed it,
+the art veteran's one hold (those rooms) was then met. Left over, in their order:
+- Rings of one area whose rooms look alike (eleven pairs: `aqueduct_bf` / `_dr`, `clock_cn` / `_co`, `foundry_ch` / `_ci`,
+  `observatory_cu` / `_cv`, `ramparts_d2` / `_d3` and others) have pictures that look alike: give each room a landmark of its own as
+  its area is painted whole, then bake the pictures again. `barbican_e` is a plain wall and wants one too.
+- The two new Cloister ring rooms have the garth's arcade and its great window behind the platform (another session's
+  design, merged the same day): the owner has not said whether that is too much.
+- The map: a one-cell room is hidden under its own mark; YOU can cover a ring's mark; the legend lies over the map's corner;
+  the small whole-world map shows bare bars where little has been walked.
+- The room pictures are made small by rule: the seated king in the Castle Approach and the Garret's mantel candles want a
+  touch by hand. Every chart has the same icon.
+- The book's legend does not say that a hollow ring is asleep (the ring map's does).
+
 ### Empty rooms and the crash at Velscour's door, on the Xbox · 21 December 2026
 The owner plays in the Edge app on an Xbox Series X; rooms sometimes came up empty and the throne room sometimes crashed.
 The game never let go of an area's pictures or music, and a picture or canvas refused once was lost for good. Now what is
@@ -921,7 +941,7 @@ listed below.
   point is a shard of blood-glass over a stone font: resting draws his blood into it and back (`G.rite`, saved at the
   flare). The warp is a rune-cut dais he stands ON (`daisLift` in the player's draw); it carries him in a column of
   cold light (`startWarp` / `arriveWarp`, `p.gone`). Castle rest and way rooms get an apse and a hung halo; Bellmourn
-  has its own stele and way-stones; the woods and Phobos use the plain pieces.
+  has its own stele and way-stones; the woods and Phobos use the plain pieces. (The Wayring's part of this is history: see 22 December.)
 - **Humanoid foes: begun, not done.** The owner wants every human-shaped foe redrawn on the hero's body and in his
   style, with weapon swings taken from his one-handed sword (`slash_*`) and mace (`crush_*`). The kit is ready:
   `tools/art/humanoid.mjs` `heroAnim(name)` hands his keyed frames to the folk rig (`heroIK`). The brief is
