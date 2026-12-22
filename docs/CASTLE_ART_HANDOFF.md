@@ -265,7 +265,13 @@ session gives you.
   `blind()` is a window of the same tracery that never had glass, for a bare wall, `hoop()` a band that goes round a shaft; `trap()`, `grate()`
   and `sagging()` (`keepparts.mjs`) show a floor that is not a floor. The stair rails of these rooms go up after all the masonry
   (`railLast` in `mason.mjs`), so no arch or pier takes a piece out of one. The Throne Spire's rooms within doors have since been cut from the
-  same stone (branch `spire-indoors`); its roofs and its open rooms stay blue-black. Next: the Oubliette, and on backwards.
+  same stone (branch `spire-indoors`); its roofs and its open rooms stay blue-black.
+  And the Oubliette, branch `oubliette-remake` (`tools/art/castle/oubliette.mjs`; the gaol's own pieces `gaol.mjs`: cells, cages, the
+  treadwheel, drums and headframes, the scales, living rock with its fungus, marks scratched and drawn on walls by hand, the shelves of what
+  was taken off each man; the tiers of cells seen beyond its arches `gaol_deep.mjs`). It is built on `cellars.mjs`, so that it meets the
+  Undercroft without a seam. **Its dark** is `src/gloom.js`: one sheet over the view with soft pools let into it wherever the painter lit
+  something (`air.glow`, filled by `glows()`), never quite black, so a dark room's pictures are seen; a room without `air.glow` keeps the old
+  dark. `beams` in `src/cityair.js` may lean the other way and take a colour. Next: the Outer Ramparts, and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square

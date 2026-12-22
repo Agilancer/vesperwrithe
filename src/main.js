@@ -1,3 +1,4 @@
+import { gloom } from './gloom.js';
 import {showSet} from './foes/procession_sets.js';
 import {alternate} from './bosses/selection.js';
 import { animateRoom, animateSurfaces } from './atmosphere.js';
@@ -284,21 +285,23 @@ function drawDark(ctx, px, py, R) {
 // core: lights carried into a dark room. A foe may carry pools of sight (e.glows = [[x, y, r], ...], world px) and a foe's
 // missile one (s.glow = r): the dark is cleared in each as round him, their edges dithered the same way. Spans are
 // merged row by row in reused buffers (no allocation in the frame); with no pools the plain drawDark above is used.
-const POOL = new Float32Array(96), SPO = new Float32Array(64), SPI = new Float32Array(64);
+const POOL = new Float32Array(144), SPO = new Float32Array(96), SPI = new Float32Array(96), PMAX = 141;
 const FLAME = 40, FLAME_BIG = 56;   // px: the pool a candle's or a torch's flame opens in the dark; a brazier's
 function darkPools(cx, cy) {
   let n = 0;
-  for (const e of G.enemies) if (e.glows && !e.dead && !e.asleep) for (const g of e.glows) if (n < 93 && g[2] > 0) { POOL[n++] = g[0] - cx; POOL[n++] = g[1] - cy; POOL[n++] = g[2]; }
-  for (const s of G.foeShots || []) if (s.glow && !s.dead && n < 93) { POOL[n++] = s.x - cx; POOL[n++] = s.y - cy; POOL[n++] = s.glow; }
+  for (const e of G.enemies) if (e.glows && !e.dead && !e.asleep) for (const g of e.glows) if (n < PMAX && g[2] > 0) { POOL[n++] = g[0] - cx; POOL[n++] = g[1] - cy; POOL[n++] = g[2]; }
+  for (const s of G.foeShots || []) if (s.glow && !s.dead && n < PMAX) { POOL[n++] = s.x - cx; POOL[n++] = s.y - cy; POOL[n++] = s.glow; }
   // the room's own flames: each lit candle, torch, lamp and brazier opens a little pool round its flame, so the way (its
   // doors, the feet of its stairs, the ends of its walks) reads before he carries a light. A broken, cold or snuffed one
   // opens none; only those on the screen or about it are counted.
   const VW = G.ww || G.vw, VH = G.wh || G.vh;
-  if (G.lights) for (const l of G.lights) { if (n >= 93) break;
+  if (G.lights) for (const l of G.lights) { if (n >= PMAX) break;
     const o = l.ent; if (o ? o.broken || o.cold || o.out : !l.flame) continue;
     const r = l.big ? FLAME_BIG : FLAME, x = l.x - cx, y = (l.cy ?? l.y) - cy;
     if (x < -r - 18 || x > VW + r + 18 || y < -r - 18 || y > VH + r + 18) continue;
     POOL[n++] = x; POOL[n++] = y; POOL[n++] = r; }
+  // a room painted whole says itself where its lamps are seen to reach (its painter's `air.glow`)
+  const A = G.art?.air?.glow; if (A) for (const [gx, gy, r] of A) { if (n >= PMAX) break; const x = gx - cx, y = gy - cy; if (x > -r - 18 && x < VW + r + 18 && y > -r - 18 && y < VH + r + 18) { POOL[n++] = x; POOL[n++] = y; POOL[n++] = r; } }
   return n;
 }
 // sorted, merged spans [x0, x1, x0, x1, ...] in place; returns how many numbers are left
@@ -311,7 +314,7 @@ function drawDarkPools(ctx, px, py, R, n) {
   const VW = G.ww || G.vw, VH = G.wh || G.vh; POOL[n] = px; POOL[n + 1] = py; POOL[n + 2] = R; n += 3;
   for (let y = 0; y < VH; y += 2) {
     let no = 0, ni = 0;
-    for (let k = 0; k < n; k += 3) { const r = POOL[k + 2], dy = y - POOL[k + 1], w1 = (r + 18) * (r + 18) - dy * dy; if (w1 <= 0 || no > 62) continue;
+    for (let k = 0; k < n; k += 3) { const r = POOL[k + 2], dy = y - POOL[k + 1], w1 = (r + 18) * (r + 18) - dy * dy; if (w1 <= 0 || no > 94) continue;
       const a = Math.sqrt(w1), w0 = r * r - dy * dy; SPO[no++] = POOL[k] - a; SPO[no++] = POOL[k] + a; if (w0 > 0) { const b = Math.sqrt(w0); SPI[ni++] = POOL[k] - b; SPI[ni++] = POOL[k] + b; } }
     ctx.fillStyle = '#04030c';
     if (!no) { ctx.fillRect(0, y, VW, 2); continue; }
@@ -373,7 +376,9 @@ function paint(bare) {
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
   drawTownTalk(w, cx, cy);      // what the folk of Bellmourn say
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
-  if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
+  if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { let n = darkPools(cx, cy); const light = G.save.abil.lantern, R = light ? 130 : 46;
+    if (G.art?.air?.glow) { POOL[n++] = G.player.x - cx; POOL[n++] = G.player.y - 30 - cy; POOL[n++] = R; gloom(w, G.ww, G.wh, POOL, n, light ? 0.5 : 0.8); }   // (a room painted whole: src/gloom.js)
+    else if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, R, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, R); }   // core: pools foes carry
   if (bare) return;
   if (G.slide) drawSlide(w, cx, cy);
   post.draw(cx, cy);
