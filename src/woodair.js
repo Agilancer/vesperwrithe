@@ -164,8 +164,8 @@ const CROW = { sit: ['.....kk..', '....kmmkk', '...kkmk..', '..kkkk...', '.kkkkm
 const crowPic = (g, k, x, y, d) => { const P = CROW[k], w = P[0].length; for (let j = 0; j < P.length; j++) for (let i = 0; i < w;) { const c = P[j][i]; let n = 1; while (P[j][i + n] === c) n++; if (c !== '.') box(g, c === 'k' ? '#07050a' : '#8f93a8', d > 0 ? x - (w >> 1) + i : x + (w >> 1) - i - n, y - P.length + j, n, 1); i += n; } };
 export function crow(g, c, t, cx, cy) {
   const p = G.player; if (c.t < 0 && abs(p.x - c.x) < 118 && abs(p.y - c.y) < 200 && t >= (G.graceT || 0)) { c.t = t + 2 + floor(hash(c.x, 1) * 26); c.go = c.x > p.x ? 1 : -1; }
-  if (c.t < 0 || t < c.t) { crowPic(g, 'sit', round(c.x - cx), round(c.y - cy), c.d); return; }
-  const a = t - c.t, x = round(c.x + c.go * (a * 0.5 + a * a * 0.012) - cx), y = round(c.y - a * 0.9 - a * a * 0.008 + 3 * sin(a * 0.3) - cy); if (y < -20 || a > 240) return; crowPic(g, ['up', 'mid', 'down', 'mid'][(a >> 2) & 3], x, y, c.go);
+  if (c.t < 0 || t < c.t) { if (c.x < cx - 12 || c.x > cx + G.ww + 12) return; crowPic(g, 'sit', round(c.x - cx), round(c.y - cy), c.d); return; }
+  const a = t - c.t, x = round(c.x + c.go * (a * 0.5 + a * a * 0.012) - cx), y = round(c.y - a * 0.9 - a * a * 0.008 + 3 * sin(a * 0.3) - cy); if (y < -20 || a > 240 || x < -12 || x > G.ww + 12) return; crowPic(g, ['up', 'mid', 'down', 'mid'][(a >> 2) & 3], x, y, c.go);
 }
 
 // ---------------------------------------------------------------- drawn: behind everyone, and the few that pass near the eye
