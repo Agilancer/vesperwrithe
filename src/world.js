@@ -93,7 +93,7 @@ export function enterRoom(id) {
   for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t?.town || (t && (ART.rooms[t.id]?.air || wholeOf(t.id)))) need('townair'); else if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
   for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit && !wholeOf(t.id)) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
   keepSkies(new Set([G.room, ...G.room.doors.map((d) => ROOMS[d.to])].flatMap(skiesOf)));
-  G.art = G.room.gen ? paintRoom(G.room) : ART.rooms[id];
+  G.art = G.room.gen || wholeOf(id) ? paintRoom(G.room) : ART.rooms[id];
   if (!alternate) return;
   G.backcloth=null;
   const field=Object.keys(battlefields).find(k=>fieldSites[k][2]?.room===id);
@@ -132,7 +132,7 @@ const drain = () => { while (pool.length) { const c = pool.pop(); c.width = c.he
 // blank: what was painted once is painted again (src/main.js hears of it from the world's own canvas).
 export function repaintAll() {
   for (const k of Object.keys(pats)) delete pats[k]; sweepKit(true); trimArt(true); dropFlags();
-  if (G.room && G.room.gen) G.art = paintRoom(G.room);
+  if (G.room && (G.room.gen || wholeOf(G.room.id))) G.art = paintRoom(G.room);
 }
 const canvasFor = (w, h) => { const c = pool.pop() || document.createElement('canvas'); c.width = w; c.height = h; used.push(c); return c; };
 function patternOf(atlas, name) {
