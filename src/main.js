@@ -38,6 +38,8 @@ import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 import { makePostFx } from './postfx.js';
 import { updateOrb, drawOrb, drawOrbUnder, spawnOrb } from './soulorb.js';
 import { watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js';
+import { filmTick, filmCamera, drawFilm } from './cine.js';   // a scene: who says what, and the camera on it
+import { throneWatch } from './throne.js';   // Velscour: the talk on his throne, between his bodies, and when time stops
 import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
@@ -100,9 +102,10 @@ function fitWorld() {
 // The wide view: a room marked `wide`, or a boss awake and fighting (G.boss is set as soon as a boss stands in the
 // room, asleep or not, for its life bar). The screen closes, the world steps out (or back in), and it opens again.
 const fighting = () => { const b = G.boss; return !!(b && !b.asleep && !b.dead && b.state !== 'death'); };
+// (G.close: a scene that is two men talking is seen from where they stand, src/cine.js.)
 // A fight won (G.won: bossDown in src/enemies.js), the view stays wide till he leaves the room, where the door's own closing
 // covers the step in: closing it on the spot would black the screen out in the middle of the lord's death.
-const wantWide = () => !!(G.room && (G.room.wide || fighting() || (G.wide && G.won)));
+const wantWide = () => !G.close && !!(G.room && (G.room.wide || fighting() || (G.wide && G.won)));
 function zoomCheck() {
   if (wantWide() === !!G.wide) return;
   G.fade = Math.min(1, G.fade + 0.3);
@@ -227,8 +230,9 @@ function update() {
   if (G.warpSel) { updateWarp(); if (G.warpSel) idleWay(walkUnderMap); return; }   // the world waits, but the platform goes on glowing about him
   if (G.shop) { updateShop(); return; }
   if (G.got) { updateGot(); return; }   // the notice of a relic found, or of a machine worked: the world waits while he reads it
-  if (G.cine) {   // the scene at the Gate of Phobos (src/gatescene.js): it walks him, and the world waits on it
-    gateTick(); updatePlayer(); updateDoors(); updateFx(); if (G.cine) gateCamera(); if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0; return;
+  if (G.cine) {   // a scene (src/cine.js; the first of them, at the Gate of Phobos, src/gatescene.js): it walks him, and the world waits on it
+    if (G.cine.film) { filmTick(); if (G.goto) { const C = G.cine, g = G.goto; G.goto = null; goRoom(g.id, g.x, g.y, g.face); G.cine = C; if (g.then) g.then(); } } else gateTick();
+    updatePlayer(); updateDoors(); updateFx(); if (G.cine) { if (G.cine.film) { zoomCheck(); filmCamera(); } else gateCamera(); } if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0; return;
   }
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
   if (G.cut) { if (G.slide && ++G.slide.t > G.slide.n) endSlide(); walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
@@ -244,7 +248,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  gateWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openChart(G.wantWarp); G.wantWarp = null; return; }
@@ -330,6 +334,8 @@ function paint(bare) {
   const sx = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0, sy = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0;
   const cx = Math.round(G.cam.x) + sx, cy = Math.round(G.cam.y) + sy, lights = liveLights();
   const w = wctx;   // the world, on the lower canvas
+  const film = G.cine && G.cine.film && !bare ? G.cine : null;
+  if (film && film.stage) { film.stage(w, cx, cy, film); post.draw(cx, cy); ctx.clearRect(0, 0, G.vw, G.vh); touchUI.live = false; drawFilm(ctx); if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); return; }   // a scene that is its own picture (the dawn, from the wall)
   drawSky(w, cx, cy);
   drawCitySky(w, cx, cy);          // rain seen through a roofed room's arches
   drawLayer(w, 'back', cx, cy);
@@ -355,6 +361,7 @@ function paint(bare) {
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawProps(w, cx, cy);
   drawGateSending(w, cx, cy);      // Lord Velscour's sending over the moat, while the scene plays
+  if (film && film.o.world) film.o.world(w, cx, cy, film);   // what a scene adds, behind him
   drawFx(w, cx, cy, false);
   drawDecals(w, G.decals, cx, cy);
   drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
@@ -365,6 +372,7 @@ function paint(bare) {
   if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy); drawMagic(w, cx, cy); }
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
+  if (film && film.o.top) film.o.top(w, cx, cy, film);       // and before him
   drawFx(w, cx, cy, true);
   drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
   drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam
@@ -379,7 +387,7 @@ function paint(bare) {
   post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   touchUI.live = false;              // a finger presses the touch controls only while they are drawn (drawTouch)
-  if (G.ending) drawEnding(ctx); else if (G.cine) drawGateScene(ctx); else if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else if (G.warpSel) drawChart(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); drawChart(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
+  if (G.ending) drawEnding(ctx); else if (G.cine) (G.cine.film ? drawFilm : drawGateScene)(ctx); else if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else if (G.warpSel) drawChart(ctx); else { drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); drawChart(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
 

@@ -54,7 +54,7 @@ function chains() {
 // the leaf, its chains and the cheek its trunnion sits in: over the room's stone, behind everyone (src/main.js render)
 export function drawGateBridge(ctx, cx, cy) {
   if (!B.live || !need('gatescene')) return;
-  const C = G.cine; if (C && C.rays > 0) drawRays(ctx, cx, cy, C);   // the sending's light, behind the leaf
+  const C = G.cine; if (C && !C.film && C.rays > 0) drawRays(ctx, cx, cy, C);   // the sending's light, behind the leaf
   const ch = chains(); ctx.drawImage(ch.c, ch.x - cx, ch.y - cy);
   draw(ctx, 'gatescene', 'leaf_' + clamp(Math.round(B.ang / 3), 0, 30), LEAF.x - cx, LEAF.y - cy);
   draw(ctx, 'gatescene', 'cheek', LEAF.x - cx, LEAF.y - cy);
@@ -194,7 +194,7 @@ function drawRays(ctx, cx, cy, C) {
   if (C.flare > 0) { const r = Math.round(6 + C.flare * 8); veil(ctx, sx - r, sy - 2, r * 2, 5, RED[4], 6); veil(ctx, sx - 2, sy - r, 5, r * 2, RED[4], 6); }
 }
 export function drawGateSending(ctx, cx, cy) {
-  const C = G.cine; if (!C || !need('gatescene') || (C.head <= 0 && !C.rings.length)) return;
+  const C = G.cine; if (!C || C.film || !need('gatescene') || (C.head <= 0 && !C.rings.length)) return;
   const T = G.tick;
   if (C.head > 0) {
     const im = headArt(C), bx = HEAD.x - cx - Math.round(C.lunge), by = HEAD.y - cy + Math.round(Math.sin(T / 46) * 2 + C.nod), ph = (T >> 2) % 3, show = Math.round(C.head * HEAD.h);

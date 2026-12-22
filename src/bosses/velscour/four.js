@@ -17,7 +17,7 @@ export const four = {
     e.hs = REST.map(([x, y], i) => ({ i, x: e.m + x, y: e.fl + y, vx: 0, vy: 0, hp: e.hpMax / N, st: 'idle', tm: 0, fr: 0, flip: x < 0, dead: false, spent: false })); const q = e.hpMax - (e.hp0 || 0); void q; if (e.hp < e.hpMax) { const k = e.hp / e.hpMax; for (const h of e.hs) h.hp *= k; } },
   scene(e, F) { if (!e.hs) four.enter(e, F); e.look = null; e.hs.forEach((h) => { if (!h.dead) { h.st = 'idle'; h.tm = 0; idle(e, F, h); h.fr = e.jaw > 3 && (e.t >> 4) % N === h.i ? 1 : 0; settle(h, 0.05); } }); },
   swell(e, t) { if (!e.hs) return; e.hs.forEach((h) => { h.fr = 5; h.st = 'idle'; h.tx = e.m + REST[h.i][0] * 0.5; h.ty = e.fl - 150 - 30 * h.i + sin(t * 0.7 + h.i) * 12; settle(h, 0.06); }); },
-  felled(e, t) { e.look = null; if (!e.hs) return; e.hs.forEach((h) => { h.fr = 6; h.tx = e.m + REST[h.i][0] * 1.05; h.ty = e.fl - 44; settle(h, 0.03); }); void t; },
+  felled(e, t) { e.look = null; if (!e.hs) return; e.hs.forEach((h) => { const up = h.said && e.t - h.said < 5; h.fr = h.jaw > 3 ? 1 : up ? 0 : 6; h.tx = e.m + REST[h.i][0] * 1.05; h.ty = e.fl - (up ? 96 : 62); settle(h, up ? 0.05 : 0.03); }); void t; },
   rate(e) { const h = e.hit; return h && h.spent ? 1.25 : 0.7; },
   hit(e, dmg, F) {   // the head he struck has it; when its quarter is gone it is gone
     const h = e.hit; if (!h) return; const d = min(dmg, h.hp); h.hp -= d; h.hurt = 10; if (h.hp <= 0.5 && !h.dead) { h.dead = true; h.st = 'dead'; h.tm = 0; h.hp = 0; F.sfx('groan'); F.sfx('slam'); F.shake(12); F.freeze(8); chips(e, F, h.x, h.y, 12, 6); if (e.look && e.look.h === h) e.look = null; const left = e.hs.filter((q) => !q.dead); if (left.length) { const w = left[floor(Math.random() * left.length)]; w.fr = 1; say(F, FELL[h.i], w); } }

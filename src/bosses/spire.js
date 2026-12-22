@@ -35,7 +35,7 @@ const SPILL = 0.24;                        // what he lets go of when a body of 
 
 export default {
   area: 'spire', id: 'spire', name: lord.name,
-  hp: 650, atk: 18, def: 4, xp: 1200, gold: [700, 1000], w: 28, h: 120, fly: true, armour: true, touch: 0,
+  remains: true, hp: 650, atk: 18, def: 4, xp: 1200, gold: [700, 1000], w: 28, h: 120, fly: true, armour: true, touch: 0,
   weak: ['holy'], resist: ['dark'], immune: [], bloodless: true,
 
   arena(r, A) {
@@ -51,7 +51,8 @@ export default {
     e.fl = F.floorAt(e.x - 170, e.y - 80, e.y + 60, false) ?? e.y; e.top = F.floorAt(e.x, e.y - 80, e.y + 60, false) ?? e.fl; e.m = e.x; e.y = e.top;
     e.form = -1; e.st = 'throne'; e.tm = 0; e.face = -1; e.fx = []; e.glass = []; e.nights = []; e.oy = 0; e.dim = 0; e.blaze = 0; e.throne = 1; e.jaw = 0; e.want = null; e.ph = 0; e.wait = 0;
     e.man = { c: 'sit', t: 0, x: e.m, y: e.top - SEAT, flip: true }; e.untargetable = true; e.harmless = true; e.box = [e.x - 12, e.y - 60, 24, 60]; e.anim = 'idle'; e.shares = FORMS.map((f) => f.share);
-    F.need(MAN); F.need('boss_spire');
+    F.need(MAN); F.need(A1);
+    if (F.G.save.bosses && F.G.save.bosses.spire && !F.G.practice) { e.st = 'remains'; e.throne = 2; e.man = null; e.crown = e.m - 74; }   // he has been: the wreck of the throne, and a circlet on the floor of the dais
   },
 
   // what a blow is worth on the body he wears; while its guard is up (the cloak, the hide) it is a grey number and rings
@@ -65,10 +66,12 @@ export default {
 
   think(e, F) {
     if (!clip(e, F, 'idle', A1)) { F.need(A1); return; }
+    if (e.still) { e.t--; if (e.man) e.man.t++; return; }   // time has stopped, for all of him but the man himself (src/throne.js)
     const tm = ++e.tm, f = FORMS[e.form]; tickFx(e, F); tickNights(e); if (e.blaze > 0) e.blaze--; if (e.man) e.man.t++;
     e.dim += ((e.st === 'change' ? 5 : 0) - e.dim) * 0.08;
     if (e.talk) { e.untargetable = e.harmless = true; if (e.man) face(e, F); else if (f) { if (e.st === 'felled') f.felled(e, 90 + tm); else f.scene(e, F); } }
-    else if (e.want) { if (++e.wait > 12) { const w = e.want; e.want = null; e.wait = 0; if (w === 'end') collapse(e, F); else go(e, 'change'); } }   // nobody to play the scene: on
+    else if (e.begin) { e.begin = false; begin(e, F); }
+    else if (e.want) { if (++e.wait > 12) { const w = e.want; e.want = null; e.wait = 0; if (w === 'end') collapse(e, F); else if (w === 'c5') begin(e, F); else go(e, 'change'); } }   // nobody to play the scene: on
     else switch (e.st) {
       case 'throne': if (e.lv0 === undefined) { const lv = min(F.G.save.lvl, ROAD) - LEAD; e.lv0 = e.lv || 0; if (lv > e.lv0) e.lv = lv; } e.want = 'intro'; e.wait = 0; break;
       case 'change': change(e, F, tm); break;
@@ -88,8 +91,10 @@ export default {
     const seat = e.throne === 1 ? 'throne' : e.throne === 2 && e.form < 2 ? 'throne_ruin' : null; if (seat) B.put(seat, e.m + (e.quake ? (t & 2) - 1 : 0), e.top);
     drawFx(e, B, false); if (!f || !f.over) drawGlass(e, B, t); drawNights(e, B);
     if (e.st === 'change') drawChange(e, B, F); else if (f && !e.gone && !e.man0) f.draw(e, B, F, tint);
+    if (e.crown) B.put('crown', e.crown, e.top, false, null, MAN);
+    if (e.still) { drawFx(e, B, true); ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#7f7f7f'; ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); ctx.restore(); ctx.fillStyle = screen(ctx, NIGHT, 3); ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); }   // time has stopped: the hall loses its colours, and only the two of them keep theirs
     if (e.man && !(e.st === 'change' && e.shown)) { const c = clip(e, F, e.man.c, MAN, 'velscour'); if (c) { const i = c.loop ? seq(c.dur.map((d, k) => [k, d]), (e.asleep ? t : e.man.t) % c.dur.reduce((a, d) => a + d, 0))[0] : seq(c.dur.map((d, k) => [k, d]), e.man.t)[0]; B.put(c.frames[i], e.man.x, e.man.y, e.man.flip, e.man.tint || (e.st === 'change' && e.S > 38 && (e.S & 4) ? '#fff0ff' : null), MAN); } }
-    drawFx(e, B, true);
+    if (!e.still) drawFx(e, B, true);
     if (e.st === 'change' && e.pyre) for (const x of PYRES[e.form + 1]) B.put('pyre' + min(5, floor(e.pyre / 7)), e.m0 + x, e.form + 1 >= 2 ? e.fl : e.y0, x > 0);
     if (e.blaze > 0) { ctx.fillStyle = screen(ctx, e.blaze > 4 ? '#fff0ff' : '#e09af0', e.blaze > 4 ? 12 : 6); ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); }
   },
@@ -100,15 +105,16 @@ export default {
   },
   dieThink(e, F) {
     const tm = ++e.tm; tickFx(e, F); tickNights(e); if (e.man) e.man.t++; e.dim *= 0.95; if (e.blaze > 0) e.blaze--; if (tm > 1) e.flash = 0; if (tm % 5 === 0 && tm < 70) motes(e, F, e.x, e.y - 30, 1); if (tm === 62) F.sfx('coin');
-    if (tm >= 100) { leave(e, F); F.gone(e); }
+    if (tm >= 100) { leave(e); F.gone(e); e.over = 1; }   // (e.over: Straker has a word to say over it, src/throne.js)
   },
 };
 
-// what is left of it stays: the wreck of the throne, and a circlet on the floor of the dais (also set when he comes in again: src/throne.js)
-export function leave(e, F) {
-  const m = e.m, top = e.top, x = e.man ? e.man.x : m + 40, q = F.shoot(e, { x: m, y: top + 60, r: 0, dmg: 0, life: 1e9, ghost: true });
-  q.draw = (ctx, b, X, Y, F2) => { void b; const a = e.atlas; e.atlas = A1; F2.drawFrame(ctx, e, 'throne_ruin', X, Y - 60, false, null); e.atlas = MAN; F2.drawFrame(ctx, e, 'crown', X + x - m, Y - 60, false, null); e.atlas = a; }; return q;
+// what is left of it stays: the wreck of the throne, and a circlet on the floor of the dais. The lord himself is gone; this one never wakes
+function leave(e) {
+  const q = Object.assign(Object.create(Object.getPrototypeOf(e)), e, { st: 'remains', asleep: true, dead: false, dying: false, man: null, crown: e.man ? e.man.x : e.m - 74, fx: e.fx.filter((f) => f.k === 'ruin' || (f.fall && !f.vy)).map((f) => ({ ...f, life: 1e9, t: 0 })), glass: [], nights: [], form: -1, gone: true, dim: 0, blaze: 0, untargetable: true, harmless: true, boss: true, still: false, over: 0 });
+  LEFT.push(q);
 }
+export const LEFT = [];                    // (put into the room by src/throne.js on the next tick: the list of foes is being gone through)
 function face(e, F) { const m = e.man; if (m.look !== false && abs(F.p.x - m.x) > 6 && !/^sit|hop|dust/.test(m.c)) m.flip = F.p.x < m.x; }
 const clear = (e, F) => { for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true; };
 // a man in the way of what is coming is moved out of it
@@ -153,8 +159,9 @@ function roar(e, F, tm) {
   const f = FORMS[e.form], n = SEEN > e.form ? 34 : 56; if (e.form >= 2) shove(e, F, WIDE[e.form] * 0.8); f.scene(e, F);
   if (e.form === 0) e.P = tm < 34 ? ['taunt', 0] : ['idle', (tm >> 3) & 3]; else if (e.form === 1) e.P = ['roar', tm < 10 ? 0 : 1 + ((tm >> 2) & 1)]; else if (e.form === 2) { e.bd = ['gape', tm < 34 ? 2 + ((tm >> 2) & 1) : 0]; e.hd = ['hchoke', 0]; for (const s of [-1, 1]) for (const k of [1, 2, 3]) e.arm[s * k] = ['aout', k - 1]; } else if (e.form === 3) e.hs.forEach((h) => { h.fr = tm > 6 + h.i * 6 && tm < 44 ? 4 : 0; }); else { e.fc = tm < 40 ? (tm & 4 ? 5 : 2) : 0; e.cry = 1; for (const s of [-1, 1]) e.arm[s] = tm < 40 ? ['hold', 0] : ['up', 0]; }
   if (tm % 8 === 1 && tm < 38) { F.shake(6 + e.form); if (tm % 16 === 1) F.sfx('groan'); } e.hp = max(1, round(e.hp0 * min(1, tm / (n - 8))));
-  if (tm >= n) { e.hp = e.hp0; e.untargetable = e.harmless = false; f.enter(e, F); e.jaw = 0; }
+  if (tm === n) { e.hp = e.hp0; if (e.form === 4) { e.want = 'c5'; e.wait = 0; } else begin(e, F); }   // (the last of them has something to say first)
 }
+function begin(e, F) { e.hp = e.hp0; e.untargetable = e.harmless = false; e.jaw = 0; FORMS[e.form].enter(e, F); }
 // the body as it changes, by turns: what it was, one white shape, and what it will be, a hole in the light
 function drawChange(e, B, F) {
   const to = e.form + 1, old = FORMS[e.form], next = FORMS[to], S = e.S || 0, quick = SEEN > to, sw = quick ? 26 : SWELL, fl = quick ? 28 : FLICK, late = S - sw; e.shown = false; if (e.hide) return;

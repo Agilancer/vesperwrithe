@@ -754,6 +754,9 @@ export function technique(e, st, zombie = false) {
   return true;
 }
 
+// one foe, one tick of it, while a scene plays and the rest of the world waits (src/cine.js): its own mind, and nothing that hurts
+export function filmFoe(e) { const fam = famOf(e); e.t++; e.at++; if (e.flash > 0) e.flash--; activeFoe = e; try { fam.think(e, F); } finally { activeFoe = null; } return F; }
+
 export function updateFoes(onDown) {
   const p = G.player, ab = attackBox(p), pb = hbox(p);
   for (const e of G.enemies) {
