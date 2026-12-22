@@ -432,7 +432,8 @@ export function drawSky(ctx, cx, cy) {
   // a lazy tileset is kept while its room is up (asked for every frame, so the least-used one let go is never the
   // ground he stands on: src/assets.js MAXLAZY)
   if ((t & 31) === 0 && isLazy('tiles_' + th)) { need('tiles_' + th); for (const a of G.room.atl || []) need(a); }
-  if (G.room.kit || (G.room.gen && G.room.par && G.room.par.length)) return drawKitSky(ctx, cx, cy);   // (a grown room the room editor has given layers behind it: they are its sky)
+  if (wholeOf(G.room.id) && !G.room.wsky) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); return; }   // painted whole, and no sky over it: nothing behind its walls
+  if (!G.room.wsky && (G.room.kit || (G.room.gen && G.room.par && G.room.par.length))) return drawKitSky(ctx, cx, cy);   // (a grown room the room editor has given layers behind it: they are its sky)
   if (th === 'road') {
     const lift = (G.rh - G.wh - cy); // how far above the bottom of the room the camera sits
     // In a view shorter than the road's own (a phone held flat) the night rides up with the camera's lowest place, so the

@@ -7,6 +7,7 @@
 import { TILE, T } from '../rooms.js';
 import { shellOf, cutLinks } from '../castle.js';
 import { kit } from '../areakit.js';
+import { phobosSky } from '../nightsky.js';
 
 const open = (r, f) => { shellOf(r); r.noPlate = true; f(); cutLinks(r); };
 const P = (x, y) => [x * TILE + 8, y * TILE];
@@ -45,7 +46,7 @@ const ROOM = {
   // inner gatehouse, the cistern's stair going down in the paving, and the way on through the inner gate. The first time
   // across, the ward turns out.
   barbican_1(r, K) {
-    r.outdoor = true; K.air(1, 0, 158, 47).solid(1, 0, 11, 36);
+    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.66, y: 54 } }); K.air(1, 0, 158, 47).solid(1, 0, 11, 36);
     K.plat(17, 24, 45).plat(28, 35, 43);                                             // the wagon's load, the booth's roof
     K.up(43, 47, 7).solid(50, 41, 84, 42).down(85, 41, 7);                           // the arcade and its two stairs
     flight(K, 64, 40, 9, 1); K.plat(73, 91, 32); flight(K, 89, 31, 9, 1); K.plat(68, 96, 23).plat(98, 127, 23);   // up the wall: the gallery, the hoarding
@@ -67,7 +68,7 @@ const ROOM = {
   // The Wall-Walk: open to the night on the city's wall, the stair up to the Cinder Ward's gate across the length of it,
   // the trap of the corner turret by the tower door: down, never up. A font, and the Capstan Bull through its west door.
   barbican_3(r, K) {
-    r.outdoor = true; K.air(1, 0, 38, 22).solid(13, 0, 38, 1); flight(K, 6, 22, 21, 1); lip(K, 27, 28);
+    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.4, y: 74 }, up: 420 }); K.air(1, 0, 38, 22).solid(13, 0, 38, 1); flight(K, 6, 22, 21, 1); lip(K, 27, 28);
     K.ent('save', 28, 23, { id: r.id }).ent('brazier', 4, 23);
   },
   // The Rookeries Postern: the sally port's trap in a sunk floor between two kerbs, the winch stage over it on its chains.

@@ -59,7 +59,7 @@ export class Mason {
     K.stones((x, y) => sol(x, y) && !(S.timberAt && S.timberAt(x >> 4, y >> 4)), [0, 0, P.W - 1, P.H - 1], S.near, { ch: S.ch, cl: S.cl, seed: S.seed ?? 65, z: 0, tone: 0.9, jit: 1.2, roll: 1, calm: 0.5, gone: 0 });
     K.tint((x, y) => { const d = D[y * P.W + x]; return -clamp((d + (vnoise(x / 19, y / 13, 91) - 0.5) * 22 - f0) / (f1 - f0)) * 2.4; });
     this.sides(K); this.soffits(K); this.floors(K); for (const f of this.flights) this.flight(K, f); this.plats(K); for (const d of this.r.doors) if (!d.bare) this.doorway(K, d);
-    for (const f of this.T.more || []) f(K); K.put('tiles', { moon: S.moon }); return this;
+    for (const f of this.more || []) f(K); K.put('tiles', { moon: S.moon }); return this;
   }
   runs(test, flip = false) { const out = [], A1 = flip ? this.w : this.h, B1 = flip ? this.h : this.w; for (let a = 0; a < A1; a++) for (let b = 0; b < B1; b++) { const q = (k) => k >= 0 && k < B1 && (flip ? test(a, k) : test(k, a)); if (!q(b) || q(b - 1)) continue; let e = b; while (q(e + 1)) e++; out.push([a, b, e]); } return out; }
   // the corners of walls, long and short stones
@@ -107,14 +107,14 @@ export class Mason {
   }
   // ---- ledges he can jump up through. this.ledges['x0,y'] names a run's kind; else S.plat: timber, stone, iron, chain
   plats(K) {
-    for (const [y, x0, x1] of this.runs((x, y) => this.at(x, y) === T.PLAT && !this.mask(x, y))) { const kind = this.ledges[x0 + ',' + y] || this.S.plat, X = x0 * TILE, X1 = (x1 + 1) * TILE, w = X1 - X, Y = y * TILE, wl = this.sol(x0 - 1, y), wr = this.sol(x1 + 1, y);
+    for (const [y, x0, x1] of this.runs((x, y) => this.at(x, y) === T.PLAT && !this.mask(x, y))) { const kind = this.ledges[x0 + ',' + y] || this.S.plat; if (kind === 'own') continue; const X = x0 * TILE, X1 = (x1 + 1) * TILE, w = X1 - X, Y = y * TILE, wl = this.sol(x0 - 1, y), wr = this.sol(x1 + 1, y);
       if (kind === 'stone') { for (let a = X - (wl ? 0 : 2), i = 0; a < X1 + (wr ? 0 : 2); i++) { let L = 20 + floor(hash(i, X) * 16); const e = X1 + (wr ? 0 : 2); if (e - a - L < 12) L = e - a; K.slab(quad(a, Y, L, 8), this.S.trim, { z: 14, bev: 1.6, h: 2.4, t: (hash(i, X, 3) - 0.5) * 0.8 }); a += L; } K.slab(quad(X + 1, Y + 8, w - 2, 4), this.S.trim, { z: 9, bev: 1.6, t: -0.8 }); }
       else if (kind === 'iron') { K.slab(quad(X - 1, Y, w + 2, 3), M.iron, { z: 14, bev: 1, t: 0.4 }); for (let a = X + 2; a < X1 - 2; a += 5) K.slab(quad(a, Y + 3, 2, 3), M.iron, { z: 10, bev: 0.8, t: -0.4 }); K.slab(quad(X - 1, Y + 6, w + 2, 3), M.iron, { z: 12, bev: 1, t: -0.4 }); }
       else { for (let a = X - (wl ? 0 : 2), i = 0; a < X1 + (wr ? 0 : 2); i++) { const L = min(X1 + (wr ? 0 : 2) - a, 30 + floor(hash(i, X) * 30)); K.slab(quad(a, Y, L, 5), M.pale, { z: 14, bev: 1, h: 1.4, uv: (p, q) => [p, q], t: hash(i, X, 3) - 0.6 }); a += L; } for (let a = X + 5; a < X1 - 8; a += 20) K.slab(quad(a, Y + 5, 7, 6), M.oak, { z: 11, bev: 1.4, uv: () => [0, 0], t: hash(a, 2) - 0.7 });}
       K.after.push((I) => { for (let x = max(0, X - 2); x < min(I.w, X1 + 2); x++) if (I.a(x, Y)) I.px(x, Y, kind === 'iron' ? IR[hash(x >> 1, Y) > 0.3 ? 5 : 4] : EDGE(I.get(x, Y), x, Y)); }); }
   }
   // what carries a ledge, on the wall behind: corbels, brackets, chains (a grating over a stair's well is carried by its floor)
-  bearers() { for (const [y, x0, x1] of this.runs((x, y) => this.at(x, y) === T.PLAT && !this.mask(x, y))) { const kind = this.ledges[x0 + ',' + y] || this.S.plat, X = x0 * TILE, X1 = (x1 + 1) * TILE, w = X1 - X, Y = y * TILE, K = this.K; if (this.sol(x0 - 1, y) && this.sol(x1 + 1, y) || kind === 'bare' || kind === 'boards') continue;
+  bearers() { for (const [y, x0, x1] of this.runs((x, y) => this.at(x, y) === T.PLAT && !this.mask(x, y))) { const kind = this.ledges[x0 + ',' + y] || this.S.plat, X = x0 * TILE, X1 = (x1 + 1) * TILE, w = X1 - X, Y = y * TILE, K = this.K; if (this.sol(x0 - 1, y) && this.sol(x1 + 1, y) || kind === 'bare' || kind === 'boards' || kind === 'own') continue;
       if (kind === 'stone') { const m = max(2, round(w / 44)); for (let i = 0; i < m; i++) { const c = X + (w * (i + 0.5)) / m; for (let j = 0; j < 3; j++) K.slab(quad(c - 6 + j, Y + 11 + j * 6, 12 - j * 2, 6), this.S.trim, { z: 9 - j * 3, bev: 1.6, h: 2.2, t: -0.4 - j * 0.3 }); } }
       else if (kind === 'chain' || kind === 'iron') { if (!this.runEnds(x0, x1, y)) this.chains(X, X1, Y); }
       else for (const [c, s] of w > 40 ? [[X + 8, 1], [X1 - 8, -1]] : [[X + w / 2, 1]]) { K.timber(c, Y + 4, c, Y + 36, 5, M.oak, { sq: 1, z: 1, wob: 0.2 }); K.timber(c, Y + 33, c + s * 20, Y + 6, 5, M.oak, { sq: 1, z: 4, wob: 0.2, bow: s * 2 }); } } }

@@ -15,6 +15,7 @@ import { bakeDoors } from './art/door.mjs';
 import { KINDS, GEN, leafOf, leafKey } from '../src/doorkinds.js';
 import { bakeWoods, bakeWoodsSky, skyMeta } from './art/woods.mjs';
 import { bakeTownSky } from './art/town_sky.mjs';
+import { SKIES as CITY_SKY } from './art/phobos/skyline.mjs';
 import * as V from './art/env.mjs';
 import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR, FOLK as FK, FOES_GARRISON as FG } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
@@ -99,6 +100,7 @@ sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin
 sky('nave', hallFar(), {});
 for (const [k, im] of Object.entries(bakeTownSky())) sky(k, im, { lazy: true });   // Bellmourn's hill, its minster and the nearer roofs (src/town.js names them)
 for (const [k, im] of Object.entries(bakeWoodsSky())) sky(k, im, skyMeta(k));   // the night wood, far to near, and the trunks before it
+for (const [k, paint] of Object.entries(CITY_SKY)) sky(k, paint(), { lazy: true });   // the city of Phobos over its own walls (src/nightsky.js phobosSky)
 for (const [n, img] of phobosSkies()) sky(n, img, {});   // the city's skyline: its wall, the castle over it, each district's roofs
 
 // the game's icon: Straker against the moon (browser tab, home screen, installed app)
