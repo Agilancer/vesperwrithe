@@ -1,7 +1,7 @@
 // What the Rookeries are built of (tools/art/phobos/rookeries.mjs): boards the weather has silvered, lime wash coming off
 // its laths, shingles over a ridge that has sagged, houses that lean out a little further at every floor; washing on its
 // lines, pigeons in their boxes; and the elm all of it is nailed to, dead since before the wall was built.
-import { M, ST, OAK, IR, E, F, A, Img, hash, rng, clamp, vnoise, lerp, quad, disc, inRect, arch } from '../mason.mjs';
+import { M, ST, OAK, IR, E, F, A, Img, hash, rng, clamp, vnoise, lerp, quad, disc, inRect, arch, TILE } from '../mason.mjs';
 import { warms, colds, LIME } from '../town_light.mjs';
 import { turn } from '../town_goods.mjs';
 import { PHOBOS as PH, PHOBOS_B2 as PB, BOSSES_4 as B4, FOES_BEASTS_RAW as BR } from '../palette.mjs';
@@ -139,3 +139,8 @@ export function dove(I, x, y, d = 1, k = 0) { const R = DOVE[k % 3], n = R.lengt
 // their boxes: rows of arched holes in a boarded front, a perch under every row
 export function boxes(K, x, y, cols, rows, o = {}) { const cw = 17, ch = 19, z = o.z ?? -4, sd = o.seed ?? round(x); planks(K, inRect(x, y, cols * cw + 6, rows * ch + 5), [x, y, x + cols * cw + 6, y + rows * ch + 5], { dir: 'h', w: 8, z, seed: sd, gone: 0, lap: 0.4 }); for (const a of [x, x + cols * cw + 3]) K.timber(a + 1, y - 1, a + 1, y + rows * ch + 6, 5, BEAM, { sq: 1, z: z + 3, wob: 0.1 }); for (let j = 0; j < rows; j++) { const Y = y + (j + 1) * ch; K.slab(quad(x - 2, Y, cols * cw + 10, 3), BEAM, { z: z + 7, bev: 1, h: 1.6, uv: (a, b) => [a, b] }); for (let i = 0; i < cols; i++) { const cx = x + 3 + (i + 0.5) * cw, G = arch(cx, Y, 10, 13, 0.5); K.erase(G, [cx - 6, Y - 14, cx + 6, Y]); K.glow(G, [cx - 6, Y - 14, cx + 6, Y - 1], (a, b) => WD[b > Y - 4 && hash(a >> 1, i, j) > 0.4 ? 1 : 0], z - 8); if (hash(i, j, sd) > (o.empty ?? 0.62)) K.after.push((I) => dove(I, round(cx), Y, hash(i, j, sd + 1) > 0.5 ? 1 : -1, floor(hash(i, j, sd + 2) * 3))); } } }
 export { box, mod };
+// under a hatch in a room that is open to the sky: the dark of the cellar, its boarded side going down
+export const pit = (K, f, ...X) => { for (const [a, b] of X) { K.glow(inRect(a, f, b - a, 32), [a, f, b, f + 31], () => WD[0], -70); planks(K, inRect(a, f, b - a, 32), [a, f, b, f + 32], { dir: 'h', w: 8, z: -60, seed: a, mt: { ...BOARDD, b: 0.9 }, gone: 0 }); } };
+// every stair and hatch of a room (B, its mason) that goes on through the floor or the ceiling, the whole width of its shaft
+export function pits(B) { let a = -1; const j = B.h - 1; for (let x = 0; x <= B.w; x++) { const o = x < B.w && !B.sol(x, j); if (o && a < 0) a = x; if (!o && a >= 0) { pit(B.K, (B.h - 2) * TILE, [a * TILE, x * TILE]); a = -1; } }
+  for (let x = 1, a = 0; x < B.w; x++) { if (B.sol(x, 0)) { if (x - a > 1 && x - a < 14 && B.sol(a, 0)) pit(B.K, 0, [(a + (B.sol(a, 1) ? 1 : 0)) * TILE, (x + (B.sol(x, 1) ? 0 : 1)) * TILE]); a = x; } } }

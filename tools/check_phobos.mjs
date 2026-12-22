@@ -93,6 +93,9 @@ function play(start) {
   return { seen, have, lords, order };
 }
 let pfail = 0;
+// a font's room has its font, and a wayring's its ring
+const bare = rooms.filter((r) => (r.kind === 'save' || r.kind === 'warp') && (r.at(0, 0), !r.ents.some((e) => e.type === r.kind)));
+if (bare.length) { pfail++; console.log('rooms without the font or the wayring they are named for:', bare.map((r) => r.id).join(' ')); }
 const first = play([]);
 console.log('order of play (each lord that falls opens the next):\n' + first.order.join('\n'));
 const missed = rooms.filter((r) => r.kind !== 'secret' && !first.seen.has(r.id));
