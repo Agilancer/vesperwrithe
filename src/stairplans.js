@@ -42,29 +42,6 @@ export const STAIR_PLANS = {
     ["x6xzy4",8,"43,13,11,1,54,0,,",0,"fallback: 43,12/11 (1 flights, 10 of 10 tried, none walks)"]],
   "armoury_4a": [
     ["fbmj79",12,"18,23,9,1,27,5,4,;30,14,12,-1,18,0,,",3,"fallback: 18,22/9 (2 flights, 16 of 16 tried, none walks)"]],
-  "chapel_16": [
-    ["spspjh",7,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 28 of 28 tried, none walks)"]],
-  "chapel_18": [
-    ["1g70za0",0,"19,23,9,1,28,4,3,;30,14,12,-1,18,0,,",3]],
-  "chapel_19": [
-    ["ephj4c",7,"22,22,10,-1,12,3,2,;11,12,10,1,21,0,,",3,"fallback: 22,21\\10 (2 flights, 32 of 32 tried, none walks)"]],
-  "chapel_1b": [
-    ["17f2kan",4,"13,10,8,1,21,0,,",0]],
-  "chapel_1d": [
-    ["mab0vl",4,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3]],
-  "chapel_1e": [
-    ["1t0en2f",0,"102,22,10,-1,92,3,2,;91,12,10,1,101,0,,",3],
-    ["16xwvo2",1,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",0]],
-  "chapel_1f": [
-    ["1ew60tx",8,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 28 of 28 tried, none walks)"]],
-  "chapel_1g": [
-    ["1x6k6dj",10,"28,21,12,-1,16,4,3,;14,9,7,1,21,0,,",3,"fallback: 28,20\\12 (2 flights, 17 of 17 tried, none walks)"]],
-  "chapel_1j": [
-    ["1wrsnp5",6,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 25 of 25 tried, none walks)"]],
-  "chapel_1n": [
-    ["7kzone",57,"29,48,8,-1,21,4,3,;19,40,12,1,31,0,,",3,"fallback: 29,47\\8 (2 flights, 100 of 100 tried, none walks)"]],
-  "chapel_ac": [
-    ["15uv31n",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "conservatory_4l": [
     ["1la1pyd",17,"9,48,5,-1,4,3,2,;3,43,11,1,14,3,2,;15,32,9,-1,6,0,,",3]],
   "conservatory_4p": [
@@ -175,16 +152,14 @@ export const THROUGH = {
   "chainmarket_9:0": [10,-1,21],
   "chainmarket_a:1": [50,1,21],
   "chainmarket_d:0": [14,-1,21],
-  "chapel_16:0": [21,1,11],
-  "chapel_18:0": [18,-1,12],
+  "chapel_16:0": [21,1,10],
   "chapel_19:0": [21,1,10],
-  "chapel_1b:0": [21,1,8],
-  "chapel_1d:0": [18,-1,12],
-  "chapel_1e:0": [18,-1,12],
-  "chapel_1e:2": [101,1,10],
-  "chapel_1g:0": [21,1,7],
-  "chapel_1j:0": [21,1,11],
-  "chapel_ac:0": [18,-1,12],
+  "chapel_1b:0": [21,1,10],
+  "chapel_1d:0": [21,1,10],
+  "chapel_1e:0": [21,1,10],
+  "chapel_1e:2": [98,-1,10],
+  "chapel_1g:0": [21,1,10],
+  "chapel_1j:0": [21,1,10],
   "cinder_2:0": [15,-1,21],
   "cinder_5:0": [28,1,21],
   "cinder_f:1": [51,-1,21],
