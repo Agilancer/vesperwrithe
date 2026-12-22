@@ -18,7 +18,6 @@ export default {
   drill: ['undertow', 'bubble'],
   ranged: ['undertow', 'bubble'],
   range: { undertow: 150, bubble: 215 },
-  impacts: { tress: 8 },
   stats: { bits: ['#1a4474', '#3474a4', '#c0c1d3', '#d9a633'] },
   cloth: [
     // her hair: heavy wet strands from the crown and the nape down her back, a lock over her shoulder
@@ -60,6 +59,8 @@ export default {
   },
   hit(e) { if (e.action === 'sink') { const fr = e.sinkFr || 0; if (fr >= 2 && fr <= 5) return false; } },
   tick(e, F, k, X) {
+    // the spent hair comes down on the floor a key after the last of the blow, and is felt and heard as it lands
+    if (e.action !== 'tress' || F.frame(e) < 9) e.fell = 0; else if (!e.fell) { e.fell = 1; F.shake(4); F.sfx('thud'); F.spawnFx('dust', e.x + e.face * 78, e.y - 1); }
     const p = F.p;
     if (e.sinkCd > 0) e.sinkCd--;
     if (e.action === 'sink') {

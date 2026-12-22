@@ -13,9 +13,9 @@ const TIP = ['#4e4a6e', '#786279', '#9a898f', '#c5b6a7', '#cae0e5'];    // the s
 const RAW = ['#4e1e2e', '#8a2a36', '#cc8c7a', '#ecbca0', '#f0dfbc'];    // strips of its own skin: raw under, pale outside
 const free = (e) => e.action === 'idle' || e.action === 'march';
 
-// the pelt in the air: out, a turn at him, and home to the hand
+// the pelt in the air: out over his head from where the hand held it, a turn at him, and home to the hand
 function fling(e, F, x, y, d, X) {
-  X.shoot(e, F, x, y, d * 3.2, 0, { r: 8, frames: ['pelt0', 'pelt1', 'pelt2', 'pelt3'], dur: 4, life: 140, ghost: true,
+  X.shoot(e, F, x, y, d * 2.45, 0, { r: 8, frames: ['pelt0', 'pelt1', 'pelt2', 'pelt3'], dur: 4, life: 140, ghost: true,
     think(s) {
       if (e.dead || e.dying) { s.dead = s.lost = true; return; }
       if (s.t === 21) { const [vx, vy] = F.leadAim(s.x, s.y, 3.7, 0.25, 24); s.vx = vx; s.vy = vy; }
@@ -82,7 +82,7 @@ export default {
   },
   cast(e, F, k, key, aim, x, y, X) {
     const p = F.p;
-    if (aim === 'pelt') { X.change(e, F, true); e.returnAt = e.t + 420; e.peltIn = 0; fling(e, F, x, y, Math.sign(p.x - e.x) || e.face, X); return true; }
+    if (aim === 'pelt') { X.change(e, F, true); e.returnAt = e.t + 420; e.peltIn = 0; fling(e, F, e.x + e.face * 40, e.y - 78, Math.sign(p.x - e.x) || e.face, X); return true; }
     if (aim === 'slough') {
       X.change(e, F, true); e.returnAt = e.t + 420; e.peltIn = 0;
       const fy = F.floorAt(x, e.y - 20, e.y + 20);

@@ -9,6 +9,13 @@
 import { stage, joint, sculpt, smear, angOf, ikp, add, sub, dir, len, at, mix, dim, grid, clamp, lerp, hash, R, sin, cos, abs, min, max, floor, PAL, LIGHT } from './_stage.mjs';
 import { ribbon } from '../../../rig.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first Skinwalker leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_ELEMENTS: EL, FOES_DEAD: D, BOSSES_1: B1, ZOMBIE: ZB, GORE, PHOBOS, ENV } = PAL;
 const W = Z.wolf, SV = EL.wolf, BONE = D.bone, MAR = D.marrow, EYE = Z.iris, BLOOD = GORE.blood;
 const FUR = W;                                                                             // the pelt: plum-blue hollows, a warm grey coat
@@ -536,11 +543,13 @@ export function draw(k, f, prev) {
   const sk0 = prev && prev.name === name ? solve(poseOf(prev)) : sk, back = (q) => at(q, -(f.adv || 0), 0);
   if (name === 'maul') {
     if (j === 6 || j === 7) st.part((L) => { smear(L, sweep(sk.aN.s, back(sk0.aN.tip), sk.aN.tip, j === 6).map(st.P), 9, SMEAR, { side: -1 }); });
-    st.hit(mix(sk.aN.w, sk.aF.w, 0.5), at(mix(sk.aN.tip, sk.aF.tip, 0.5), 2, j === 8 ? 4 : 0), 8);
+    st.hit(mix(mix(sk.aN.w, sk.aF.w, 0.5), sk.aN.e, f.second ? 0.95 : 0.7), at(mix(sk.aN.tip, sk.aF.tip, 0.5), 2, j === 8 ? 4 : 0), 8);
+    if (f.second) { cutTo(st, f, { near: 32 }); if (j === 6) st.hit(at(fig.hd.maw, -12, -2), at(fig.hd.maw, -5, -2), 4); }   // (close in it is the skull, over a man who ducks)
+    cutTo(st, f, { top: -62, near: f.second ? 24 : 28, far: 71 });   // (raked down from overhead, but a jump clears it: the claws bite from his brow to his knees)
     if (j < 6) st.aim(sk.aN.tip);
   } else if (name === 'bound') {
     if (j === 6 || j === 7) st.part((L) => { const q = mix(sk.aN.tip, sk.aF.tip, 0.5); smear(L, [at(q, -44, j === 6 ? 12 : -6), at(q, -30, j === 6 ? 7 : -5), at(q, -15, j === 6 ? 2 : -3), at(q, -1, 0)].map(st.P), 10, SMEAR, { side: -1 }); });
-    st.hit(at(fig.hd.maw, -4, 2), sk.aN.tip, 8);
+    st.hit(at(fig.hd.maw, -19, 2), at(sk.aN.tip, 1, 0), 8); cutTo(st, f, { top: -64, low: -10, near: 33, far: 105 });
     if (j < 6) st.aim(fig.hd.eye);
   } else if (name === 'flay') {
     const Lp = LASHES[j]; let pts = null;

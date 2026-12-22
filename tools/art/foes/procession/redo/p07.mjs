@@ -9,6 +9,13 @@
 import { stage, joint, sculpt, smear, lathe, angOf, ikp, add, sub, dir, mix, dim, key, grid, Img, R, sin, cos, abs, min, max, PI, hypot, lerp, hash, clamp, LIGHT, PAL } from './_stage.mjs';
 import { ribbon } from '../../../rig.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first Drowned Bride leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_DEAD: D, FOES_ELEMENTS: E, ENV } = PAL;
 const SK = E.drown, GOWN = D.porcelain, STAIN = E.gill, HAIR = E.raven, KELP = E.kelp, GOLD = ENV.gold, WAT = E.water, SOUL = D.soul;
 const SK_F = dim(SK, 1), HAIR_F = dim(HAIR, 1);
@@ -225,7 +232,7 @@ function pose(f) {
     p.splash = j === 6 ? 1 : 0;
   } else if (name === 'breach') {
     // she goes down into her water to the eyes, her hands on its lip; then it throws her at him
-    p.sink = T([[0, 0], [2, 28], [3, 39], [4, 41], [5, 14], [6, -15], [7, -21], [8, -9], [9, 9], [10, 5], [13, 0]]);
+    p.sink = T([[0, 0], [2, 28], [3, 39], [4, 41], [5, 14], [6, -15], [7, -21], [8, -14], [9, 9], [10, 5], [13, 0]]);
     p.lean = T([[0, 18], [2, 21], [4, 24], [5, 42], [6, 60], [7, 75], [8, 84], [9, 48], [11, 21], [13, 18]]);
     p.air = j >= 6 && j <= 8; p.head = j >= 3 && j <= 4 ? 'fwd' : j >= 6 && j <= 9 ? 'fwd' : 'fwd'; p.eye = j >= 2 && j <= 8 ? 3 : 2;
     if (j >= 2 && j <= 4) { p.na = [13, -2 - p.sink]; p.fa = [18, -4 - p.sink]; p.nk = 'claw'; p.fk = 'claw'; }
@@ -233,6 +240,7 @@ function pose(f) {
     else if (j >= 9 && j <= 11) { p.na = [[14, -16], [12, -22], [10, -26]][j - 9]; p.fa = [[19, -22], [17, -30], [15, -35]][j - 9]; p.nk = 'claw'; }
     p.pud = T([[0, 15], [3, 26], [4, 28], [5, 22], [9, 30], [13, 15]]); p.sk = T([[0, 0], [4, 0], [5, 4], [8, 8], [9, -4], [13, 0]]); p.train = T([[0, 0], [5, 0], [6, 6], [8, 8], [9, 0], [13, 0]]);
     p.surge = j === 5 ? [2, 30, 16, 14] : j === 6 ? [-6, 50, 30, 20] : j === 7 ? [-4, 52, 32, 24] : j === 8 ? [0, 38, 30, 24] : j === 9 ? [6, 9, 24, 24] : j === 10 ? [6, 4, 20, 22] : null;
+    const back = R(T([[0, 0], [4, 0], [5, 5], [6, 11], [7, 13], [8, 15], [9, 9], [11, 3], [13, 0]])); p.hip = [-3 - back, -30]; if (p.surge) p.surge[0] -= back;   // (the wave breaks as short of him as the first one's did)
     p.splash = j === 3 || j === 4 ? 1 : j === 9 ? 2 : 0; p.bubbles = j >= 2 && j <= 4 ? j : 0; p.hank = p.sk;
   } else if (name === 'tress') {
     // she bows, and all her hair goes up behind her in one great lock like a scorpion's tail; it comes over her
@@ -245,8 +253,8 @@ function pose(f) {
     p.nf = [T([[0, 3], [5, 3], [6, 9], [10, 9], [12, 4], [13, 3]]), j === 5 || j === 11 ? 3 : 0];
     p.sk = T([[0, 0], [3, -4], [5, 0], [7, 7], [9, 3], [13, 0]]); p.train = T([[0, 0], [7, 6], [10, 2], [13, 0]]); p.hank = p.sk;
     if (j >= 1 && j <= 12) p.locks = [{ root: 'nape', w: T([[1, 5], [3, 8], [8, 8], [12, 4]]), claw: j >= 6 ? 1 : -1, big: true, pts: [
-      T([[1, [-13, -50]], [2, [-22, -62]], [3, [-27, -76]], [4, [-29, -80]], [5, [-14, -94]], [6, [20, -93]], [7, [42, -66]], [8, [32, -17]], [9, [28, -10]], [10, [22, -9]], [11, [12, -12]], [12, [2, -30]]]),
-      T([[1, [-19, -46]], [2, [-29, -74]], [3, [-21, -100]], [4, [-14, -107]], [5, [14, -113]], [6, [52, -86]], [7, [68, -30]], [8, [74, -4]], [9, [66, -4]], [10, [50, -4]], [11, [30, -6]], [12, [10, -22]]])] }];
+      T([[1, [-13, -50]], [2, [-22, -62]], [3, [-27, -76]], [4, [-29, -80]], [5, [-14, -94]], [6, [30, -76]], [7, [40, -62]], [8, [40, -48]], [9, [32, -20]], [10, [24, -11]], [11, [12, -12]], [12, [2, -30]]]),
+      T([[1, [-19, -46]], [2, [-29, -74]], [3, [-21, -100]], [4, [-14, -107]], [5, [14, -113]], [6, [64, -52]], [7, [77, -38]], [8, [80, -30]], [9, [72, -5]], [10, [54, -4]], [11, [30, -6]], [12, [10, -22]]])] }];   // (it lashes out before her at the height of his chest, and only falls to the floor when it is spent)
     p.splash = 0; p.train += 0;
   } else if (name === 'undertow') {
     // she throws her arms up and wails, her hair standing as it would under water, and all the water in the room
@@ -412,13 +420,13 @@ export function draw(k, f) {
     if (j === 6 || j === 7) st.under((L) => smear(L, [[-26, -3], [-16, -14], add(chest, [-12, 8]), chest].map(F0), 11, SMEAR, { side: -1 }));
     if (p.bubbles) st.part((L) => { for (let i = 0; i < 3; i++) { const x = ox + R(hip[0]) - 8 + i * 9 + ((j + i) & 1), y = oy - 6 - ((j * 5 + i * 7) % 11); L.rect(x, y, 2, 2, WAT[3]); L.px(x, y, WAT[4]); } });
     st.hit(chest, mix(handN, handF, 0.5), 8); st.hit(mix(handN, handF, 0.5), add(mix(handN, handF, 0.5), dir(p.lean + 20), 7), 7);
-    if (p.surge) st.hit([p.surge[0] + 2, -9], [p.surge[0] + p.surge[3] - 4, -9], 9);
+    if (f.live) cutTo(st, f, { top: -72, low: -35, near: 28, far: 62 });   // (the wave under her only carries her: it is her hands that hurt)
     tip = j <= 4 ? Wd(hw(H.eye)) : mix(handN, handF, 0.5);
   } else if (name === 'tress') {
     const t0 = tips[0] ? [tips[0][0], tips[0][1] + sinkY] : chest, lk = p.locks[0], midp = lk ? [lk.pts[0][0], lk.pts[0][1] + sinkY] : chest;
     if (j >= 6 && j <= 8) { const pv = prevTips()[0], c = Wd(hw(H.nape)), r0 = hypot(pv[0] - c[0], pv[1] - c[1]), r1 = hypot(t0[0] - c[0], t0[1] - c[1]), a0 = angOf(c, pv), a1 = angOf(c, t0), path = Array.from({ length: 9 }, (_, i) => add(c, dir(lerp(a0, a1, i / 8)), lerp(r0, r1, i / 8) + sin((i / 8) * PI) * (j === 8 ? 0 : 5))); st.under((L) => smear(L, path.map(F0), j === 6 ? 13 : j === 7 ? 14 : 8, SMEAR, { side: 1 })); }
-    if (j === 8 || j === 9) st.part((L) => { spray(L, F0([t0[0] - 2, -2]), j === 8 ? 15 : 9, j * 3, j === 8 ? 9 : 5, 1.2); L.rect(R(F0(t0)[0]) - 9, oy - 2, 18, 1, WAT[3]); L.rect(R(F0(t0)[0]) - 5, oy - 3, 9, 1, WAT[4]); });
-    if (j === 6) { st.hit(mix(midp, t0, 0.15), t0, 9); st.hit(add(chest, [6, -30]), midp, 8); } else if (j === 7) { st.hit(midp, t0, 9); st.hit(add(chest, [10, -14]), midp, 8); } else { st.hit([24, -8], [t0[0] + 2, -7], 8); }
+    if (j === 9 || j === 10) st.part((L) => { spray(L, F0([t0[0] - 2, -2]), j === 9 ? 15 : 9, j * 3, j === 9 ? 9 : 5, 1.2); L.rect(R(F0(t0)[0]) - 9, oy - 2, 18, 1, WAT[3]); L.rect(R(F0(t0)[0]) - 5, oy - 3, 9, 1, WAT[4]); });
+    st.hit(midp, t0, 9); if (f.live) { st.hit(add(chest, [10, -4]), midp, 8); cutTo(st, f, { top: -62, low: -20, near: 30, far: 91 }); }
     tip = t0;
   } else if (name === 'undertow') {
     // the water running in to her along the floor, in long dashes

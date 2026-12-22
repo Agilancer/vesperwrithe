@@ -9,6 +9,13 @@
 // (src/foes/procession_arts/p23.js): draw() only says where they hang.
 import { stage, joint, sculpt, lathe, engrave, angOf, ikp, add, sub, dir, len, at, mix, dim, grid, Img, clamp, lerp, hash, smear, R, sin, cos, abs, min, max, floor, PAL, LIGHT } from './_stage.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_GARRISON: G, FOES_DEAD: D, BOSSES_1: B1, BOSSES_3: B3, PHOBOS: PH, ENV, ARMS } = PAL;
 const RED = PH.blood, BRZ = ENV.bronze, VERD = ENV.verdigris, HEMP = D.hemp, GILT = B3.brass, SKIN = D.skin, BURN = B1.meat, CHAR = PH.char, ASH = PH.ash, SMOKE = PH.grey, DUST = PAL.PACK.dun.slice(2), SMEAR = [ENV.bronze[3], ENV.bronze[5], B3.brass[5], B3.brass[6]], FIRE = ENV.flame, STEEL = ENV.iron, WOOD = ENV.wood, HAIR = B3.wool, LINEN = D.parch, ROPE = PH.rope, BONE = D.bone;
 const KEEP = new Set([...FIRE, PH.ember[4], PH.ember[5], ENV.iron[0], D.bone[4], D.bone[5]]);
@@ -509,7 +516,7 @@ export function draw(k, f, prev) {
       }, { sep: D.sack[0] });
     }
     if (j === 4) vent(st, sk, 5); if (j === 5) vent(st, sk, 10); if (j === 2 || j === 3) dust(st, -29, j - 2); if (j === 6 || j === 7) dust(st, -36, j - 6);
-    if (j >= 6 && j <= 8) { const B = blast(st, f), bo = (n) => sk.w(B.at(n, 0)); flash(st, B, j - 6, FAN); st.hit(bo([28, 36, 38][j - 6]), bo([52, 50, 48][j - 6]), 7); st.aim(bo(42)); } else if (j === 3 || j === 4) st.aim(at(sk.aF.w, 4, 2));
+    if (j >= 6 && j <= 8) { const B = blast(st, f), bo = (n) => sk.w(B.at(n, 0)); flash(st, B, j - 6, FAN); st.hit(bo([28, 36, 38][j - 6]), bo([52, 50, 48][j - 6]), 7); cutTo(st, f, { top: -60, low: -35, near: 21, far: 47 }); st.aim(bo(42)); } else if (j === 3 || j === 4) st.aim(at(sk.aF.w, 4, 2));
   } else if (name === 'recoil') {
     if (j === 4) vent(st, sk, 6); if (j === 5) vent(st, sk, 10);
     if (j >= 6 && j <= 8) {

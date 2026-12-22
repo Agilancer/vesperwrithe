@@ -8,6 +8,13 @@
 import { stage, joint, sculpt, smear, arc, angOf, ikp, add, sub, dir, len, at, mix, dim, grid, clamp, lerp, hash, R, sin, cos, abs, min, max, floor, PI, PAL, LIGHT } from './_stage.mjs';
 import { ribbon } from '../../../rig.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_ELEMENTS: EL, FOES_DEAD: D, FOES_GARRISON: GA, BOSSES_1: B1, BOSSES_2: B2, BOSSES_3: B3, GORE, PHOBOS: PH, ENV, ARMS, ZOMBIE: ZB } = PAL;
 const CL = [ARMS.plum[0], ARMS.plum[1], ARMS.plum[2], ARMS.plum[2], ARMS.plum[3], ARMS.plum[4]];   // the doublet and hose: drowned plum satin
 const CLF = dim(CL, 1);
@@ -447,8 +454,8 @@ const NK = {
   coil: [[0, -2, 11], [-1, -15, 12], [-12, -29, 12], [-25, -30, 11], [-34, -19, 10.5]],             // whip: thrown out behind him over the bow
   coil2: [[0, -2, 11], [-3, -14, 12], [-16, -26, 12], [-30, -25, 11], [-38, -12, 10.5]],
   over: [[0, -2, 11], [-3, -16, 11.5], [-6, -32, 11], [2, -45, 10.5], [14, -47, 10]],
-  lash1: [[0, -2, 11], [4, -15, 10], [17, -27, 8], [33, -31, 7], [48, -27, 9]],
-  lash2: [[0, -2, 11], [13, -10, 9], [34, -8, 7], [54, 3, 7], [69, 15, 9]],
+  lash1: [[0, -2, 11], [5, -13, 10], [19, -20, 8], [36, -19, 7], [52, -11, 9]],
+  lash2: [[0, -2, 11], [13, -11, 9], [36, -14, 7], [59, -8, 7], [77, 0, 9]],
   lash3: [[0, -2, 11], [15, -5, 9], [36, 5, 7.5], [56, 23, 7.5], [68, 33, 9]],
   slack: [[0, -2, 11], [13, -6, 10], [28, 4, 9], [42, 20, 9], [52, 32, 9.5]],
   squat: [[0, -1, 14], [-6, -4, 17], [-4, -10, 17], [5, -8, 14]],                                   // spring: pressed down into the ruff
@@ -784,8 +791,8 @@ const W2 = {
   cast: [[0, 3, 13], [-6, -10, 15.5], [-20, -20, 15], [-34, -20, 13.5], [-44, -10, 12], [-47, 3, 10.5]],
   cast2: [[0, 3, 13], [-8, -8, 15.5], [-23, -16, 15], [-38, -14, 13.5], [-48, -3, 12], [-50, 11, 10.5]],
   over: [[0, 3, 13], [-4, -14, 14.5], [-9, -32, 13.5], [-6, -48, 12], [6, -56, 11], [17, -53, 10]],
-  lash1: [[0, 3, 13], [2, -14, 12.5], [14, -28, 10], [32, -35, 8.5], [51, -33, 9.5]],
-  lash2: [[0, 3, 13], [10, -10, 11.5], [32, -14, 9], [54, -5, 8.5], [72, 9, 9.5]],
+  lash1: [[0, 3, 13], [4, -12, 12.5], [18, -21, 10], [36, -20, 8.5], [55, -12, 9.5]],
+  lash2: [[0, 3, 13], [10, -11, 11.5], [36, -18, 9], [62, -13, 8.5], [84, -5, 9.5]],
   lash3: [[0, 3, 13], [12, -6, 11.5], [34, 0, 9.5], [56, 15, 9], [73, 26, 10]],
   limp: [[0, 3, 13], [12, -4, 13], [28, 6, 12], [42, 20, 11.5], [55, 29, 10.5]],
   tuck: [[0, 3, 13], [-3, -4, 15], [1, -10, 14]],
@@ -1003,7 +1010,8 @@ export function draw(k, f, before) {
   const pup = inPuppet(f), p = pup ? puppetPose(f) : poseOf(f), fig = (g) => (pup ? puppet(st, g, p) : fencer(st, g, p));
   // the steel's streak goes under the blade that makes it
   if (name === 'fence' || (name === 'riposte' && !f.second)) p.streak = j === 6 ? 30 : j === 7 ? 15 : 0;
-  // the crack of the whip: where the mouth has been since the key before, in its own reds
+  // the crack of the whip: where the mouth has been since the key before, in its own reds (only drawn: the blow is the
+  // neck and the mouth, so that it can be jumped)
   let crack = null;
   if (name === 'whip' && (j === 6 || j === 7)) {
     const ghost = (g) => { const s2 = stage(k, { ...g, live: 0 }), r = f.second ? puppet(s2, g, puppetPose(g)) : fencer(s2, g, poseOf(g)); return r.head; }, a = ghost({ ...f, j: j - 1 }), b = ghost(f);
@@ -1013,7 +1021,7 @@ export function draw(k, f, before) {
   const r = fig(f);
   if (name === 'fence' || (name === 'riposte' && !f.second)) { if (f.live) st.hit(mix(r.arm, r.out, 0.35), add(r.tip, dir(p.blade), -5), 6); st.aim(r.tip); }
   else if (name === 'latch') { if (f.live) st.hit(pup ? at(r.col, 13, -8) : at(r.n, 10, -5), at(r.head, 8, 0), 7); st.aim(r.m ? r.m.maw : r.tip); }
-  else if (name === 'whip') { if (f.live) { const m = r.head; if (crack) st.hit(crack[j === 6 ? 7 : 4], crack[11], 4); j === 6 ? st.hit(at(m, -14, 3), at(m, 8, 2), 7) : j === 7 ? st.hit(at(m, -12, -9), at(m, 7, 4), 7) : st.hit(at(m, -16, -4), at(m, 9, 1), 6); } else st.aim(r.m ? r.m.maw : r.tip); if (f.live) st.aim(r.m.maw); }
+  else if (name === 'whip') { if (f.live) { const m = r.head, c = pup ? r.col : r.n; const q = at(m, -14, [0, -5, -9][j - 6]); st.hit(at(c, 20, [-16, -11, -6][j - 6]), q, 6); st.hit(q, at(m, 8, 1), 7); cutTo(st, f, j === 8 ? { near: 62, far: 90 } : { top: -62, low: -35, near: 39, far: 103 }); } else st.aim(r.m ? r.m.maw : r.tip); if (f.live) st.aim(r.m.maw); }
   else if (name === 'riposte') { if (f.live) { st.hit(at(r.col, 13, -10), at(r.head, -12, j === 6 ? 2 : -7), 6); st.hit(at(r.head, 5, 2), at(r.head, 7, 2), 7); } st.aim(r.m ? r.m.maw : at(r.col, 0, -4)); }
   else if (name === 'spring') { if (j < 6) st.aim(r.m ? r.m.maw : r.tip); else st.aim(pup ? [16, -54] : at(r.n, 24, -12)); }
   else st.aim(r.m ? r.m.maw : r.tip);
