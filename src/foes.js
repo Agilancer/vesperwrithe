@@ -196,7 +196,8 @@ export const F = {
     const dx = F.dx(e), adx = Math.abs(dx), s = Math.sign(dx) || e.face, sty = F.style(e);
     if (Math.abs(F.dy(e)) > 60 || adx > hi + 60 || (sty === 'ranged' && !(e.wvT > 0))) return false;   // a shooter keeps its own band (and its own escape)
     if (e.wvT > 0) {
-      e.wvT--; F.face(e);
+      e.wvT--; F.face(e); e.wvAt = G.tick;
+      if (e.wvD < 0 && animOf(e, 'back')) { if (e.anim !== 'back') setAnim(e, 'back'); e.wvB = true; }   // giving ground has a clip of its own, if it was painted
       if (e.wvD && (e.wvD < 0 || adx > lo)) { const rm = e.fam && rootMoves(e, 'walk'); if (!rm || e.wvD < 0) F.nudge(e, s * e.wvD * e.wvS); }
       if (e.wvT <= 0 || (e.wvD > 0 && adx <= lo)) { e.wvT = 0; setAnim(e, 'idle'); }
       return true;
@@ -775,6 +776,7 @@ export function updateFoes(onDown) {
     else if (fam.think && !technique(e, st)) {
       activeFoe = e;
       try { fam.think(e, F); } finally { activeFoe = null; }
+      if (e.wvB && e.wvAt !== G.tick) { e.wvB = false; if (e.anim === 'back' && (e.state || 'idle') === 'idle') setAnim(e, 'idle'); }   // its weaving broken off, it never treads backward on the spot
       if (e.boss && !e.liveCycle && e.area !== 'barbican') respond(e,F,box(e));
       if (e.boss) bossSays(e);   // his line as he wakes, and as he first turns (src/lore.js BOSS_LINES)
       autoTell(e, st);
