@@ -7,12 +7,14 @@ import apprentice from './apprentice.js';
 import astrologer from './astrologer.js';
 import augur from './augur.js';
 import ballerina from './ballerina.js';
+import batswarm from './batswarm.js';
 import blindaugur from './blindaugur.js';
 import blinker from './blinker.js';
 import bloodacolyte from './bloodacolyte.js';
 import boltwarden from './boltwarden.js';
 import bonewitch from './bonewitch.js';
 import brander from './brander.js';
+import broodmother from './broodmother.js';
 import brute from './brute.js';
 import butler from './butler.js';
 import candlepage from './candlepage.js';
@@ -41,6 +43,7 @@ import pillory from './pillory.js';
 import puppethand from './puppethand.js';
 import rimemagus from './rimemagus.js';
 import rimescholar from './rimescholar.js';
+import screecher from './screecher.js';
 import scribe from './scribe.js';
 import seamstress from './seamstress.js';
 import starveling from './starveling.js';
@@ -49,7 +52,14 @@ import stormmagus from './stormmagus.js';
 import thurifer from './thurifer.js';
 import turnkey from './turnkey.js';
 import valet from './valet.js';
+import vampbat from './vampbat.js';
 import wardweaver from './wardweaver.js';
 import witch from './witch.js';
 
-export const REDONE = [alchemist, apprentice, astrologer, augur, ballerina, blindaugur, blinker, bloodacolyte, boltwarden, bonewitch, brander, brute, butler, candlepage, convict, cultist, doll, dressform, emberadept, flagellant, footman, haemomancer, hangman, headsman, herald, hexer, illusionist, inquisitor, ironwidow, jackbox, jester, lichpriest, maid, marionette, necromancer, pillory, puppethand, rimemagus, rimescholar, scribe, seamstress, starveling, stormcaller, stormmagus, thurifer, turnkey, valet, wardweaver, witch];
+export const REDONE = [
+  alchemist, apprentice, astrologer, augur, ballerina, batswarm, blindaugur, blinker, bloodacolyte, boltwarden,
+  bonewitch, brander, broodmother, brute, butler, candlepage, convict, cultist, doll, dressform, emberadept,
+  flagellant, footman, haemomancer, hangman, headsman, herald, hexer, illusionist, inquisitor, ironwidow, jackbox,
+  jester, lichpriest, maid, marionette, necromancer, pillory, puppethand, rimemagus, rimescholar, screecher, scribe,
+  seamstress, starveling, stormcaller, stormmagus, thurifer, turnkey, valet, vampbat, wardweaver, witch,
+];
