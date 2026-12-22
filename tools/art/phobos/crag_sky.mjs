@@ -24,6 +24,9 @@ function spire(K, x, yb, w, h, m, z, o = {}) { const t = yb - h; K.slab(quad(x -
   if (w > 16) for (const s of [-1, 1]) K.slab([[x + s * (R - 4), t], [x + s * (R - 2), t - w * 0.7], [x + s * R, t]], m.roof, { z: z + 5, bev: 1.2, t: s * 0.5 }); }
 // one horn of the keep's crown: a stone horn swept up and in
 const horn = (K, x, y, h, s, m, z) => { const N = 26, P = []; for (let i = 0; i <= N; i++) { const v = i / N, cx = x - s * (h * 0.34 * sin(v * PI * 0.52) - h * 0.12 * v), w = 11 * (1 - v) ** 0.85 + 0.9; P.push([cx, y - v * h, w]); } K.slab([...P.map(([a, b, q]) => [a - q, b]), ...P.reverse().map(([a, b, q]) => [a + q, b])], m.wall, { z, bev: 3, h: 4.4, t: (a, b) => (abs((b + 300) % 13) < 1 ? -0.7 : 0) }); };
+// the smoke the castle stands in: heaped lobes along base(x), three flat tones of it going down into the dark, its moon side a step up. Nothing shows through
+function smokeFoot(I, w, h, base, r0, sd) { const L = []; for (let x = 8, i = 0; x < w - 8; i++) { const r = r0 * (0.7 + 0.9 * hash(i, sd)); L.push([x, base(x) + r * (0.3 + 0.5 * hash(i, sd, 2)), r]); x += r * 1.05; } const H = E.hall, top = (x) => { let t = 1e9, k = 0; for (const [a, b, r] of L) { const d = (x - a) / r; if (abs(d) < 1) { const y = b - r * sqrt(1 - d * d); if (y < t) { t = y; k = d; } } } return [t, k]; };
+  for (let x = 0; x < w; x++) { const [t, k] = top(x), e = min(x, w - 1 - x) / 26; if (t > h) continue; for (let y = max(0, round(t + (e < 1 ? (1 - e) * 60 : 0))); y < h; y++) { const d = y - t; I.px(x, y, d < 1.5 && k > -0.2 ? H[3] : d < 5 ? H[2] : (vnoise(x / 17, y / 9, sd) > 0.62 && d < 40) ? H[2] : H[1]); } } }
 export function velscour() { const w = 540, h = 372, P = blank(w, h), K = new Town(P, 0, 0, w, h), c = 270;
   // the far wards, thin towers standing up behind
   for (const [x, q, t] of [[92, 13, 96], [128, 10, 140], [160, 17, 168], [196, 12, 212], [344, 13, 220], [376, 18, 176], [414, 11, 150], [446, 15, 104]]) spire(K, x, 256, q, t, far, -30, { lit: 0.22, cone: q * (2.6 + hash(x, 2)) });
@@ -41,7 +44,7 @@ export function velscour() { const w = 540, h = 372, P = blank(w, h), K = new To
   for (const [x, y] of [[218, 252], [236, 262], [306, 256], [326, 268], [170, 262], [372, 266], [126, 288], [420, 290], [80, 306], [466, 308]]) lit(K, x, y, 2, 4, 14);
   // the crag under it
   columns(K, 0, w, (x) => 330 - 46 * max(0, 1 - ((x - c) / 220) ** 2) - 16 * vnoise(x / 34, 2) + 30 * max(0, abs(x - c) / 250 - 0.8) * 5, h, ROCK, 10, { w: 6, sd: 4, j: 7, r: 3, b: 11 });
-  K.put(); const J = P.back, full = (a, b) => a >= 0 && a < w && b >= 0 && J.a(a, b); for (let b = 1; b < h; b++) for (let a = 0; a < w; a++) if (J.a(a, b) && !full(a, b - 1) && !full(a + 1, b - 1) && vnoise(a / 7, 3, 3) > 0.3) J.px(a, b, ST[5]); return J; }
+  K.put(); const J = P.back, full = (a, b) => a >= 0 && a < w && b >= 0 && J.a(a, b); for (let b = 1; b < h; b++) for (let a = 0; a < w; a++) if (J.a(a, b) && !full(a, b - 1) && !full(a + 1, b - 1) && vnoise(a / 7, 3, 3) > 0.3) J.px(a, b, ST[5]); smokeFoot(J, w, h, (x) => 222 + 62 * max(0, abs(x - c) / 250 - 0.35), 13, 5); return J; }
 export function crag() { const w = 1280, h = 330, out = blank(w, h).back;
   const L = [[(x) => 196 - 50 * sin((x / w) * PI * 2 + 0.6) - 26 * sin((x / w) * PI * 4 + 2.1), stuff([ST[0], SK[3], ST[1], ST[2], ST[3], ST[4]], 1.6, 2.8), mid, 0.7, 4], [(x) => 272 - 62 * sin((x / w) * PI * 2 + 3.5) - 24 * sin((x / w) * PI * 6 + 0.4), ROCK, near, 1, 6]];
   L.forEach(([base, m, tw, s, cw], n) => { const P = blank(w, h), K = new Town(P, 0, 0, w, h), step = (x) => { const X = ((x % w) + w) % w, e = min(1, min(X, w - X) / 40); return base(X) - e * (26 * s * floor(4 * vnoise(X / (52 * s), 5 + n)) - 30 * s); };

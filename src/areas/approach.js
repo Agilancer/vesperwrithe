@@ -169,7 +169,7 @@ const ROOM = {
   // bridge of rock across to the pinnacle's shoulder, and on up to the shelf before the warded gate's lodge. Off that
   // shelf a trap down to a shut ledge, and a cleft in the face. The watch's own chest is on the pinnacle, had from a wing.
   approach_f(r, K) {
-    night(r, { fx: 0.3, y: 58 }, { up: 130, keep: 0.6 }); K.air(1, 0, 78, 72);
+    night(r, { fx: 0.53, y: 50 }, { up: 130, keep: 0.29, cdx: 70 }); K.air(1, 0, 78, 72);
     K.solid(62, 26, 78, 72).solid(39, 48, 61, 49).solid(1, 23, 5, 24).plat(6, 10, 23).solid(11, 23, 13, 24).solid(1, 48, 9, 49);
     flight(K, 14, 72, 25, 1); flight(K, 38, 47, 25, -1);
     K.ent('chest', 72, 26, { item: 'arms', id: r.id + ':watch', far: true }).ent('chest', 59, 48, { item: 'gold', id: r.id });
