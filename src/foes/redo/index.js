@@ -43,6 +43,7 @@ import inquisitor from './inquisitor.js';
 import ironwidow from './ironwidow.js';
 import jackbox from './jackbox.js';
 import jester from './jester.js';
+import kilnbadger from './kilnbadger.js';
 import knifeman from './knifeman.js';
 import lichpriest from './lichpriest.js';
 import lycan from './lycan.js';
@@ -79,6 +80,7 @@ import thistle from './thistle.js';
 import thornreeve from './thornreeve.js';
 import thurifer from './thurifer.js';
 import tick from './tick.js';
+import tithepurse from './tithepurse.js';
 import turnkey from './turnkey.js';
 import valet from './valet.js';
 import vampbat from './vampbat.js';
@@ -87,6 +89,7 @@ import wardweaver from './wardweaver.js';
 import wasp from './wasp.js';
 import watchman from './watchman.js';
 import waylayer from './waylayer.js';
+import wickeft from './wickeft.js';
 import willowisp from './willowisp.js';
 import witch from './witch.js';
 import wolf from './wolf.js';
@@ -95,9 +98,10 @@ export const REDONE = [
   alchemist, apprentice, ashrisen, astrologer, augur, ballerina, batswarm, blindaugur, blinker, bloodacolyte,
   boltwarden, bonewitch, brackenram, bramble, brander, bravo, broodmother, brute, burnt, butler, candlepage, convict,
   cultist, doll, dressform, emberadept, flagellant, footman, footpad, gallowshade, haemomancer, hangman, headsman,
-  hedgeknife, herald, hexer, illusionist, inquisitor, ironwidow, jackbox, jester, knifeman, lichpriest, lycan,
-  lycanwhelp, maid, mandrake, marionette, moth, necromancer, pillory, pitchlobber, poacher, puppethand, redbow,
-  redhalberd, redshield, redspear, redsword, rimemagus, rimescholar, roofrunner, sablepike, screecher, scribe,
-  seamstress, sergeant, snatcher, sporepod, stagreeve, starveling, stormcaller, stormmagus, thistle, thornreeve,
-  thurifer, tick, turnkey, valet, vampbat, wallarcher, wardweaver, wasp, watchman, waylayer, willowisp, witch, wolf,
+  hedgeknife, herald, hexer, illusionist, inquisitor, ironwidow, jackbox, jester, kilnbadger, knifeman, lichpriest,
+  lycan, lycanwhelp, maid, mandrake, marionette, moth, necromancer, pillory, pitchlobber, poacher, puppethand,
+  redbow, redhalberd, redshield, redspear, redsword, rimemagus, rimescholar, roofrunner, sablepike, screecher,
+  scribe, seamstress, sergeant, snatcher, sporepod, stagreeve, starveling, stormcaller, stormmagus, thistle,
+  thornreeve, thurifer, tick, tithepurse, turnkey, valet, vampbat, wallarcher, wardweaver, wasp, watchman, waylayer,
+  wickeft, willowisp, witch, wolf,
 ];
