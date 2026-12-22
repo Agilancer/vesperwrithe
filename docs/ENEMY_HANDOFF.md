@@ -148,11 +148,13 @@ python tools/serve.py 8475     # leave it running in the background
 | Painter | `tools/art/foes/redo/<group>/KK.mjs` | `tools/art/foes/procession/redo/pNN.mjs` |
 | Fight | `src/foes/redo/KK.js` | `src/foes/procession_arts/pNN.js` |
 | Listed in | `src/foes/redo/index.js` (`index_add.py KK`) | already listed |
-| Baked by | `tools/art/packs/<group>.mjs` (copy `smallbeasts.mjs`) | already set up |
+| Baked by | a new group: `tools/art/packs/<group>.mjs` (copy `smallbeasts.mjs`). `magi`, `casters`, `gaol`, `servants` (every "again" kind but the Procession's): already set up | already set up |
 | Bake it | `node tools/bake_packs.mjs foe_rd_KK` | `node tools/bake_packs.mjs foe_procession_NN` |
 | Where it stands | the area files, unchanged | `src/foes/procession_cast.js` |
 
 - A remade kind becomes a family of its own; `KINDS[KK].was` is its old one. The old family's file and art stay, because its other kinds and the measuring tools use them.
+- A bake that names nothing now stops with an error. Look for the line `foe_rd_KK ... frames`: without it nothing was baked.
+- The bake turns any color that is not in `palette.mjs` into plain ink, so soft inner lines come out harsher than in a preview. Judge the baked sheet. `tools/art/foes/redo/magi/_ramps.mjs` shows how two kinds keep their inner lines.
 - A kind whose fight leans on the engine's own `idle` or `wait` clips needs `drill: 1` in its stats.
 - The Walker and the Mourner share the sheet `zombie`. If one ever needs a repair, bake it only with `bake_dead.mjs`.
 

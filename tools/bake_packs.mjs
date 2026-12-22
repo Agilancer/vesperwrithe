@@ -17,12 +17,14 @@ import {orders} from './art/foes/_orders.mjs';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { polish } from './art/foes/_polish.mjs';
-import { applyRedo } from './art/foes/_redo.mjs';
+import { applyRedo, redoKinds } from './art/foes/_redo.mjs';
 import { DESIGN } from './art/foes/_armiger.mjs';
 
 export async function bakePacks(data, out = 'assets', filter = '') {
   fs.mkdirSync(`${out}/packs`, { recursive: true });
+  let saved = 0;
   const save = (name, atlas, meta = {}, lazy = true) => {
+    saved++;
     if (name.startsWith('boss_') && name !== 'boss_barbican') vest(name,atlas,meta);
     const b = atlas.build(); if (b.img.w > 2048 || b.img.h > 2048) throw new Error(`${name} is ${b.img.w} x ${b.img.h}: keep every image at most 2048 px on a side (split it)`);
     if (name !== 'boss_barbican' && /^(?:arts_)?foe_|^boss_/.test(name)) finishSheet(b.img,b.frames,meta.kinds);
@@ -38,7 +40,10 @@ export async function bakePacks(data, out = 'assets', filter = '') {
   for (const [dir, prefix] of [['foes', 'foe_'], ['bosses', 'boss_'], ['deco', 'deco_']]) {
     const d = new URL(`./art/${dir}/`, import.meta.url); if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort()) {
-      const name = prefix + f.slice(0, -4); if (filter && !name.includes(filter)) continue;
+      const name = prefix + f.slice(0, -4), one = dir === 'foes' && filter.startsWith('foe_rd_') ? filter.slice(7) : '';
+      // one remade kind of an old family by its own name (foe_rd_blinker): its pack alone, the family's sheet left as it is
+      if (one && redoKinds(f.slice(0, -4)).includes(one)) { for (const k of await applyRedo({ atlas: { items: [] }, meta: { kinds: {} } }, f.slice(0, -4), one, [one])) save(k.name, k.atlas, k.meta); return data; }
+      if (filter && !name.includes(filter)) continue;
       const m = await import(new URL(f, d)); if (!m.bake) continue; const r = await m.bake();
       // a kind in the armiger's harness (tools/art/foes/_armiger.mjs) is finished by its own painter: hard bands, placed
       // speculars, no texture laid over them. The family passes leave it as painted.
@@ -64,6 +69,7 @@ export async function bakePacks(data, out = 'assets', filter = '') {
       for (const k of stale) if (!made.has(k) && !owned.has(k) && data.atlases[k]) { delete data.atlases[k]; fs.rmSync(`${out}/packs/${k}.png`, { force: true }); console.log('  dropped stale', k); }
     }
   }
+  if (filter && !saved) throw new Error(`no pack is called ${filter}: nothing was baked`);
   return data;
 }
 
