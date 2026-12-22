@@ -125,9 +125,9 @@ function fire(g, f, n, t, cx, cy) {
   const x0 = f.x - cx, y0 = f.y - cy; if (x0 < -60 || x0 > G.ww + 60 || y0 < -20 || y0 > G.wh + 120) return;
   if (!f.big) { if (G.room.st === 6) return; for (let i = 0; i < 2; i++) { const a = t * (0.05 + i * 0.017) + i * 2.6 + n, x = round(x0 + cos(a) * (9 + 4 * sin(t * 0.023 + i))), y = round(y0 - 2 + sin(a * 1.7) * 7);   // moths about a lamp
     if ((t >> 2) + i & 1) { box(g, CREAM[2], x - 2, y - 1, 2, 1); box(g, CREAM[2], x + 1, y - 1, 2, 1); box(g, CREAM[0], x, y, 1, 2); } else { box(g, CREAM[1], x - 1, y - 2, 1, 2); box(g, CREAM[1], x + 1, y - 2, 1, 2); box(g, CREAM[0], x, y, 1, 2); } } return; }
-  // smoke, in billows that swell, lean off with the wind and break up: a lit shoulder on each, toward the moon
-  for (let i = 4; i >= 0; i--) { const u = frac(t / 260 + i / 5), r = round(u < 0.6 ? 2 + u * 9 : 7.4 * (1 - u) / 0.4); if (r < 1) continue; const x = round(x0 + u * u * 46 + 3 * sin(u * 8 + i * 2)), y = round(y0 - 20 - u * 96), a = round(r * 0.7), c = ASH[u < 0.35 ? 1 : 2];
-    for (const [X, Y, R] of [[x - a, y + (r >> 1), a], [x + a, y + (r >> 1), a], [x, y, r]]) { const q = round(R * 0.6); box(g, c, X - q, Y - R, q * 2 + 1, R * 2 + 1); box(g, c, X - R, Y - q, R * 2 + 1, q * 2 + 1); } if (r > 2) { const q = round(r * 0.6); box(g, ASH[u < 0.35 ? 2 : 3], x, y - r, q, 1); box(g, ASH[u < 0.35 ? 2 : 3], x + q, y - r + 1, 1, r - 1); } }
+  // its smoke: one thin ribbon that curls as it climbs, swells and pinches, goes off with the wind and comes apart
+  for (let j = 0; j < 104; j += 2) { const u = j / 104, k = j - t * 0.42, x = x0 + sin(k * 0.085) * (1 + u * 6) + sin(k * 0.19 + 2) * u * 2.4 + u * u * 40, w = round((1.4 + u * 4.6) * (0.62 + 0.55 * sin(k * 0.13 + 1)) - max(0, u - 0.72) * 9); if (w < 1) continue; const X = round(x - w / 2), Y = round(y0 - 20 - j), c = u < 0.3 ? 1 : u < 0.8 ? 2 : 1;
+    box(g, ASH[c], X, Y, w, 2); if (w > 2) box(g, ASH[c + 1], X + w - 1, Y, 1, 2); }
   for (let i = 0; i < 16; i++) { const L = 58 + (i * 29) % 56, m = floor(t / L + i * 0.37), u = frac(t / L + i * 0.37), k = hash(i, m), x = round(x0 + (k - 0.5) * 16 + sin(u * 7 + k * 9) * 6 + u * u * 26), y = round(y0 - 4 - u * (40 + k * 84)), h = clamp(4 - floor(u * 4.6), 0, 4), b = i % 3 === 0 && u < 0.5; box(g, FLAME[h], x, y, b ? 2 : 1, 2); box(g, FLAME[max(0, h - 1)], x + (i & 1 ? 1 : -1), y + 1, 1, b ? 2 : 1); }
 }
 // the river: rings where something touches it from beneath, and a fish clear of the water
