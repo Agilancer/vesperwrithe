@@ -46,7 +46,7 @@ export default {
       else if (i === 2 || (i === 3 && !e.down)) { hold(e, F, 2); const f = ground(e, F); if (f !== null) { e.y = f; e.down = true; seek(e, F, 3); F.shake(4); F.sfx('thud'); F.spawnFx('dust', e.x - 14, e.y); F.spawnFx('dust', e.x + 14, e.y, { flip: true }); } else { e.vy = Math.min(7, e.vy + 0.8); e.y += e.vy; F.strike(e, [-20, -30, 40, 30], dmgOf(e, F)); } }
       else if (i === 5) { e.vy = -1; F.move(e); }
       if (F.done(e)) { e.down = false; rest(e, F); }
-    } else if (s === 'flick') { if (k === 2) F.telegraph(e, 'glint', 9, { hold: false }); e.vx *= 0.9; e.vy *= 0.9; F.move(e); if (F.done(e)) rest(e, F); }
+    } else if (s === 'flick') { if (k === 2) F.telegraph(e, 'glint', 20, { hold: false, tip: [7, -20, 0, 0], socket: true }); e.vx *= 0.9; e.vy *= 0.9; F.move(e); if (F.done(e)) rest(e, F); }
     else if (s === 'sweep') {
       if (!e.down) { hold(e, F, 1); const f = ground(e, F); if (f !== null) { e.y = f; e.down = true; e.vy = 0; seek(e, F, 2); F.face(e); F.sfx('knock'); F.telegraph(e, 'heavy', 18, { hold: false }); F.rune(e.x + e.face * 58, e.y, 18, { w: 116 }); } else { e.vy = Math.min(5, e.vy + 0.5); e.y += e.vy; } }
       else if (k === 3) F.sfx('knock');

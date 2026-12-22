@@ -92,7 +92,7 @@ export default {
       if (!p.dead && Math.abs(F.dx(e)) < 84) { F.face(e); X.act(e, F, 'hammer'); F.claimToken(e, 1, 125, 'melee'); return true; }
     }
     // he strikes from the front and close: the cage comes up between them
-    if (free(e) && !e.wardCd && !p.dead && p.atk && Math.abs(F.dx(e)) < 74 && Math.abs(F.dy(e)) < 50 && F.seen(e)) {
+    if (free(e) && !e.wardCd && !p.dead && p.atk && Math.abs(F.dx(e)) < 86 && Math.abs(F.dy(e)) < 50 && F.seen(e)) {
       F.face(e); X.act(e, F, 'ward'); e.wardCd = 150; e.evade = Math.max(e.evade || 0, 60); e.riposte = 0; F.sfx('clank'); return true;
     }
   },

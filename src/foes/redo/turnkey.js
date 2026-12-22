@@ -31,7 +31,7 @@ function free(e, F) {
   const p = F.p;
   if (!F.aware(e) || p.dead) { if (e.state !== 'idle') rest(e, F); return; }
   const dx = F.dx(e), adx = Math.abs(dx); F.face(e);
-  if (!e.dcd && p.atk && adx < 70 && Math.abs(F.dy(e)) < 44 && play(e, F, 'dazzle')) { e.dcd = 300; return; }
+  if (!e.dcd && p.atk && adx < 82 && Math.abs(F.dy(e)) < 44 && play(e, F, 'dazzle')) { e.dcd = 300; return; }
   if (e.cd <= 0 && adx > 18 && near(e, F, 62, 40)) {
     const mv = !e.scd && adx > 30 ? 'snatch' : 'poke';
     if (play(e, F, mv)) { e.cd = F.irnd(40, 70); if (mv === 'snatch') e.scd = 260; return; }

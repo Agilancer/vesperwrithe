@@ -764,7 +764,12 @@ export function updateFoes(onDown) {
       continue;
     }
     if (!e.dying && sleeping(e, st.h / 2)) { e.at--; e.t--; continue; }   // out of the view: held as it stands
-    if (e.dying) { if (fam.think && fam.dieThink) fam.dieThink(e, deathKit(F.fluid(e))); else if (F.done(e)) e.dead = true; continue; }
+    if (e.dying) {
+      if (e.melt) { if (++e.melt > MELT) e.dead = true; continue; }   // lying dead, and going
+      if (fam.think && fam.dieThink) fam.dieThink(e, deathKit(F.fluid(e))); else if (F.done(e)) e.dead = true;
+      if (e.dead && !e.severed && WHOLE.test(e.atlas)) { e.dead = false; e.melt = 1; }
+      continue;
+    }
     if (!e.untargetable && ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
     if (!e.boss && !e.scen && G.tick < (G.graceT || 0)) { e.at--; e.t--; continue; }   // the first moment in a room (src/world.js enterRoom): none moves or touches him yet, though he may strike
     if (afflictTick(e) || e.dead || e.dying) continue;   // burning, poisoned, frozen solid or stone (src/afflict.js)
@@ -834,6 +839,25 @@ function updateShots(p, ab, pb) {
 }
 
 // ---------------------------------------------------------------- drawing
+// A body whose picture of death ends with it lying there whole (the repainted kinds: WHOLE) goes the way the older kinds'
+// painted deaths go, in three steps of five ticks, eaten away in 2 px flecks; otherwise it would vanish between one tick
+// and the next. e.melt counts the ticks (its think has ended by then), and its cloth goes with it.
+const WHOLE = /^foe_(rd|procession)_/, MELT = 15, MW = 480, MH = 320, MX = 240, MY = 250;
+const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let meltX = null; const eaten = [];
+function eat(i) {
+  if (eaten[i]) return eaten[i];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), d = [0.3, 0.55, 0.8][i];
+  for (let v = 0; v < 32; v++) for (let u = 0; u < 32; u++) { const h = Math.sin((u >> 1) * 12.99 + (v >> 1) * 78.23) * 43758.55; if (((B4[(v & 3) * 4 + (u & 3)] + 0.5) / 16) * 0.6 + (h - Math.floor(h)) * 0.4 < d) x.fillRect(u * 2, v * 2, 2, 2); }
+  return (eaten[i] = meltX.createPattern(c, 'repeat'));
+}
+// paint(to, cx, cy) draws the body; here onto a sheet of its own, which is eaten and then laid in the room
+function drawMelting(ctx, e, cx, cy, paint) {
+  if (!meltX) { const c = document.createElement('canvas'); c.width = MW; c.height = MH; meltX = c.getContext('2d'); }
+  const x0 = Math.round(e.x - cx) - MX, y0 = Math.round(e.y - cy) - MY;
+  meltX.globalCompositeOperation = 'source-over'; meltX.clearRect(0, 0, MW, MH); paint(meltX, cx + x0, cy + y0);
+  meltX.globalCompositeOperation = 'destination-out'; meltX.fillStyle = eat(Math.min(2, Math.floor((e.melt - 1) / 5))); meltX.fillRect(0, 0, MW, MH);
+  ctx.drawImage(meltX.canvas, x0, y0);
+}
 export function drawFoes(ctx, cx, cy) {
   for (const e of G.enemies) {
     if (!e.fam || e.dead || e.severed || !ART.atlases[e.atlas]) continue;
@@ -847,6 +871,15 @@ export function drawFoes(ctx, cx, cy) {
     }
     const one = (ox, oy) => { if (page && ART.atlases[page]) draw(ctx, page, e.tech.clip.frames[e.tech.frame], e.x-cx+ox, e.y+ty-cy+oy, e.face<0, flashOf(e));
       else if (fam.draw) fam.draw(ctx, e, e.x - cx + ox, e.y + ty - cy + oy, F); else F.drawAnim(ctx, e, e.x - cx + ox, e.y + ty - cy + oy); };
+    if (e.melt) {
+      const st = fst(e), sewn = e.cloth && st.cloth;
+      drawMelting(ctx, e, cx, cy, (to, X, Y) => {
+        if (sewn) drawCloth(to, e, st, X, Y - ty, 'back', null);
+        if (fam.draw) fam.draw(to, e, e.x - X, e.y + ty - Y, F); else F.drawAnim(to, e, e.x - X, e.y + ty - Y);
+        if (sewn) drawCloth(to, e, st, X, Y - ty, 'front', null);
+      });
+      continue;
+    }
     if (tellOn(e)) { e.outline = 'tellO'; one(-1, 0); one(1, 0); one(0, -1); one(0, 1); e.outline = null; }   // the heavy tell: a crimson rim, the body itself untouched
     const worn = e.cloth && fst(e).cloth, fl = worn && flashOf(e);
     if (worn) drawCloth(ctx, e, fst(e), cx, cy - ty, 'back', fl);

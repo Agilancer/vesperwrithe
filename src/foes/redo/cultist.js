@@ -69,7 +69,7 @@ function free(e, F) {
   if (!F.aware(e) || p.dead) { if (e.state !== 'idle') rest(e, F); return; }
   const dx = F.dx(e), adx = Math.abs(dx);
   // swung at from the front, or crowded: the mantle if he has it; else he gives ground
-  const swung = p.atk && adx < 72 && Math.abs(F.dy(e)) < 44;
+  const swung = p.atk && adx < 84 && Math.abs(F.dy(e)) < 44;
   if (!e.mcd && (swung || adx < NEAR - 8) && Math.abs(F.dy(e)) < 44) { F.face(e); if (mantle(e, F)) return; }
   if (e.state === 'flee' || e.state === 'drift') {
     if (--e.drT <= 0 || !F.walk(e, SPEED)) { F.face(e); rest(e, F); e.drCd = F.irnd(16, 36); }

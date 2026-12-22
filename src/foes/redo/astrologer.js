@@ -45,7 +45,7 @@ export default {
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       const adx = Math.abs(F.dx(e)), dy = F.dy(e);
-      if (!e.eclCd && p.atk && adx < 76 && Math.abs(dy) < 50) { F.releaseToken(e); F.face(e); go(e, F, 'eclipse'); e.eclCd = 340; F.sfx('hiss'); return; }   // his blade is coming: she goes dark
+      if (!e.eclCd && p.atk && adx < 88 && Math.abs(dy) < 50) { F.releaseToken(e); F.face(e); go(e, F, 'eclipse'); e.eclCd = 340; F.sfx('hiss'); return; }   // his blade is coming: she goes dark
       if (adx > 210) { F.face(e); if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.7)) rest(e, F); return; }
       if (adx < 64 && e.cd > 16) { F.face(e); if (s !== 'back') go(e, F, 'back'); if (F.step(e, -e.face * 0.7)) rest(e, F); return; }   // too near: she gives ground, facing him
       if (s !== 'idle') go(e, F, 'idle'); F.face(e);

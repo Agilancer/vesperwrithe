@@ -96,7 +96,7 @@ export default {
     }
     if ((free(e) || done) && !p.dead && adx > 8 && Math.abs(F.dy(e)) < 110 && F.seen(e, 25) && Math.sign(dx) !== e.face) { e.cdWas = free(e) ? Math.max(8, e.cd) : 22; e.turned = false; X.act(e, F, 'turn'); return true; }
     // he shuts the trellis when he is struck at
-    if (free(e) && p.atk && !p.dead && adx < 74 && Math.abs(F.dy(e)) < 60 && e.t >= e.hedgeAt) { e.hedgeAt = e.t + 400; e.evade = 60; e.pricked = 0; F.sfx('creak'); X.act(e, F, 'hedge'); return true; }
+    if (free(e) && p.atk && !p.dead && adx < 86 && Math.abs(F.dy(e)) < 60 && e.t >= e.hedgeAt) { e.hedgeAt = e.t + 400; e.evade = 60; e.pricked = 0; F.sfx('creak'); X.act(e, F, 'hedge'); return true; }
     return false;
   },
   over(ctx, e, x, y, F) {

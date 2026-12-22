@@ -73,7 +73,7 @@ export default {
       return;
     }
     e.thin = false;
-    if (!free(e) || p.dead || e.t < (e.seeAt || 0) || !p.atk || Math.abs(F.dx(e)) > 78 || Math.abs(F.dy(e)) > 50 || !F.seen(e)) return;
+    if (!free(e) || p.dead || e.t < (e.seeAt || 0) || !p.atk || Math.abs(F.dx(e)) > 90 || Math.abs(F.dy(e)) > 50 || !F.seen(e)) return;
     // he strikes: which side of him is there room on? past him first, then farther back
     const s = Math.sign(p.x - e.x) || e.face, to = [p.x + s * 62, p.x + s * 46, e.x - s * 74, e.x - s * 50].map(Math.round).find((x) => X.canMove(e, F, x - e.x));
     if (to == null) return;

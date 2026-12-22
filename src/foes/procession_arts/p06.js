@@ -129,7 +129,7 @@ export default {
     e.vanS = 0;
     if (!free(e) || p.dead || !F.seen(e)) return false;
     // he swings at the saint from the front and close: stone
-    if (!e.statCd && p.atk && adx < 62 && ady < 44 && (p.x - e.x) * e.face > 0) {
+    if (!e.statCd && p.atk && adx < 74 && ady < 44 && (p.x - e.x) * e.face > 0) {
       e.statCd = 250; e.riposte = 0; e.evade = Math.max(e.evade || 0, 80); X.act(e, F, 'statue'); F.sfx('grind'); return true;
     }
     // a way off, his turn nearly come: the incense

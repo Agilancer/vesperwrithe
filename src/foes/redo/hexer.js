@@ -46,7 +46,7 @@ export default {
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       const adx = Math.abs(F.dx(e)), dy = F.dy(e), near = adx < 66 && Math.abs(dy) < 50;
-      if (near && !e.wardCd && (p.atk || adx < 46)) { F.releaseToken(e); F.face(e); go(e, F, 'ward'); e.wardCd = 330; e.turned = 0; return; }   // crowded: the ward
+      if (Math.abs(dy) < 50 && !e.wardCd && (p.atk ? adx < 78 : adx < 46)) { F.releaseToken(e); F.face(e); go(e, F, 'ward'); e.wardCd = 330; e.turned = 0; return; }   // crowded: the ward
       if (adx > 200) { F.face(e); if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.7)) rest(e, F); return; }   // too far: he comes on
       if (adx < 80 && e.wardCd > 60 && e.cd > 20) { F.face(e); if (s !== 'back') go(e, F, 'back'); if (F.step(e, -e.face * 0.7)) rest(e, F); return; }   // too near and his ward spent: he gives ground, eyes on him
       if (s !== 'idle') go(e, F, 'idle'); F.face(e);

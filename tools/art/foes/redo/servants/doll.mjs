@@ -84,7 +84,7 @@ export function bakeKind() {
       jump: clip(K, 'jump', 3, [6, 8, 8], key),
       land: clip(K, 'land', 2, [4, 6], key),
       turn: clip(K, 'turn', 7, [4, 4, 4, 18, 4, 4, 4], key, { ev: { 3: 'shriek' } }),
-      lunge: clip(K, 'lunge', 8, [4, 5, 9, 3, 4, 8, 5, 4], key, { live: [3, 4] }),
+      lunge: clip(K, 'lunge', 8, [4, 6, 15, 3, 4, 8, 5, 4], key, { live: [3, 4] }),
       flop: clip(K, 'flop', 9, [3, 3, 4, 10, 9, 3, 5, 9, 8], key, { live: [6] }),
       hurt: clip(K, 'hurt', 3, [3, 6, 6], key),
       death: clip(K, 'death', 8, [4, 5, 4, 4, 5, 6, 7, 17], key, { ev: { 1: 'crack', 4: 'shatter' } }),

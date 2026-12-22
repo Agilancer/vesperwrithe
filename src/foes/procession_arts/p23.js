@@ -78,7 +78,7 @@ export default {
     const q = e.line;
     if (q && (q.gone ? ++q.gone > 40 : q.lit === null && e.action !== 'powder')) e.line = null;
     // the guard
-    if (free(e) && p.atk && !p.dead && (p.x - e.x) * p.face < 0 && e.t >= (e.yokeAt || 0) && Math.abs(p.x - e.x) < k.w + 46 && Math.abs(p.y - e.y) < 60) {
+    if (free(e) && p.atk && !p.dead && (p.x - e.x) * p.face < 0 && e.t >= (e.yokeAt || 0) && Math.abs(p.x - e.x) < k.w + 58 && Math.abs(p.y - e.y) < 60) {
       F.face(e); X.act(e, F, 'yoke'); e.yokeAt = e.t + 300; e.evade = Math.max(e.evade || 0, 100); F.sfx('chainrun'); return true;
     }
   },

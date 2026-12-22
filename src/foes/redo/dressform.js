@@ -50,7 +50,7 @@ export default {
       if (close(e, F, 40)) return; F.face(e);
       if (e.cd <= 0 && adx < 56 && level(e, F, 40) && F.engage(e, 'topple')) { go(e, F, 'topple'); e.cd = F.irnd(60, 90); }
       else if (e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8);
-    } else if (s === 'topple') { if (k === 1) F.telegraph(e, 'heavy', 14, { hold: false }); if (k === 3) { F.sfx('thud'); F.shake(2); F.spawnFx('dust', e.x + e.face * 20, e.y); } if (F.done(e)) rest(e, F); }
+    } else if (s === 'topple') { if (k === 1) F.telegraph(e, 'heavy', 31, { hold: false, tip: [-12, -53, 0, 0], socket: true }); if (k === 3) { F.sfx('thud'); F.shake(2); F.spawnFx('dust', e.x + e.face * 20, e.y); } if (F.done(e)) rest(e, F); }
     else if (s === 'pins') {
       if (k === 2) F.telegraph(e, 'glint', 10, { hold: false });
       if (k >= 3 && k <= 5) { const q = an.pt && an.pt[k], x = q ? e.x + e.face * q[0] : e.x, y = q ? e.y + q[1] : e.y - 48, ty = p.y - [10, 30, 52][k - 3], T = Math.max(12, Math.abs(p.x - x) / 3.4); F.shoot(e, { x, y, vx: e.face * 3.4, vy: F.clamp((ty - y) / T, -1.6, 1.6), g: 0, r: 3, life: 90, parry: true, flip: e.face < 0, frames: PIN, dur: 9 }); F.sfx('swing'); }

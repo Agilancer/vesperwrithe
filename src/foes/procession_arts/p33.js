@@ -93,7 +93,7 @@ export default {
     }
     e.rp = 0;
     // he swings at him from close: the glass comes across
-    if (free(e) && !e.wardCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 72 && Math.abs(p.y - e.y) < 46) {
+    if (free(e) && !e.wardCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 84 && Math.abs(p.y - e.y) < 46) {
       e.wardCd = 250; e.turned = 0; e.evade = Math.max(e.evade || 0, 70); F.face(e); X.act(e, F, 'ward'); F.sfx('glint'); return true;
     }
     return false;

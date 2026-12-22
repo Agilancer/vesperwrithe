@@ -56,7 +56,7 @@ export default {
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       const adx = Math.abs(F.dx(e)), dy = F.dy(e);
-      if (!e.gustCd && p.atk && adx < 72 && Math.abs(dy) < 50 && (p.x - e.x) * e.face > 0) { F.releaseToken(e); go(e, F, 'gust'); e.gustCd = 300; return; }   // his blade is coming: the gust
+      if (!e.gustCd && p.atk && adx < 84 && Math.abs(dy) < 50 && (p.x - e.x) * e.face > 0) { F.releaseToken(e); go(e, F, 'gust'); e.gustCd = 300; return; }   // his blade is coming: the gust
       if (adx > 230) { F.face(e); if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.7)) rest(e, F); return; }
       if (adx < 90 && e.cd > 16) { F.face(e); if (s !== 'back') go(e, F, 'back'); if (F.step(e, -e.face * 0.7)) rest(e, F); return; }
       if (s !== 'idle') go(e, F, 'idle'); F.face(e);

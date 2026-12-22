@@ -88,7 +88,7 @@ export default {
     // the chisel is set: the line it will split is marked on the floor
     if (e.action === 'chisel') { if (F.frame(e) === 3 && !e.chR) { e.chR = 1; for (const d of [56, 96, 136, 176]) { const x = e.x + e.face * d; if (F.floorAt(x, e.y - 10, e.y + 10) !== null) F.rune(x, e.y, 46, { w: 34 }); } F.sfx('tell'); } } else e.chR = 0;
     // he is swung at from the front, close: the wall goes up
-    if (free(e) && !e.wallCd && !w && p.atk && !p.dead && Math.abs(p.x - e.x) < 84 && Math.abs(p.y - e.y) < 44 && (p.x - e.x) * e.face > 0) {
+    if (free(e) && !e.wallCd && !w && p.atk && !p.dead && Math.abs(p.x - e.x) < 96 && Math.abs(p.y - e.y) < 44 && (p.x - e.x) * e.face > 0) {
       const x = e.x + e.face * WALL_AT, fy = F.floorAt(x, e.y - 4, e.y + 4);
       if (fy === e.y && !F.wallAt(x, fy, 13, 30)) {
         e.wallCd = 430; e.evade = Math.max(e.evade || 0, 130); e.wall = { x, y: fy, face: e.face, built: 0, lvl: 0, hp: 3, t: 0, flash: 0 };
