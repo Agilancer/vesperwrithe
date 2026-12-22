@@ -121,7 +121,7 @@ const BOOTS = (L, p) => {
   const lit = (x, y) => (y >= 11 ? (x >= toe - 2 && y < 13 ? 3 : 2) : x >= 8 ? 3 : x <= 5 ? 1 : 2), P = (x, y, R, d = 0) => { if (on(x, y)) L.px(x, y, R[clamp(lit(x, y) + d, 0, 4)]); };
   const rows = (y0, y1, R, d = 0, x0 = 0, x1 = 15) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) P(x, y, typeof R === 'function' ? R(y) : R, d); };
   const main = G ? (y) => G[y >= 9 ? 2 : y >= 5 ? 1 : 0] : M;
-  rows(1, 13, H, -1); rows(top, 13, main); for (let x = 4; x <= toe; x++) L.px(x, 14, (s === 'clog' ? W : M)[s === 'clog' ? (x >= 7 && x <= 9 ? 0 : 2) : 0]);
+  rows(1, 13, H, -1); rows(top, 13, main); for (let x = 4; x <= toe; x++) L.px(x, 14, (s === 'clog' ? W : M)[s === 'clog' ? (x >= 7 && x <= 9 ? 1 : 2) : 0]);
   switch (s) {
     case 'tall': rows(top, top + 1, main, 1); rows(top + 2, top + 2, main, -1); break;
     case 'boot': case 'shoe': rows(top, top, main, 1); break;
@@ -145,7 +145,7 @@ const BOOTS = (L, p) => {
     case 'spur': L.px(3, 12, T[3]); L.px(2, 12, T[4]); L.px(1, 11, T[4]); L.px(1, 13, T[2]); break;
     case 'cuff': if (top >= 9) rows(leg, leg, TC, 1); else { rows(top, top + 1, TC); rows(top, top, TC, 1); rows(top + 2, top + 2, TC, -2); } break;
     case 'laces': if (top >= 9) { rows(top - 1, top + 1, TC, 0, 8, 9); } else if (hard) { for (let y = top + 2; y <= 9; y += 3) { P(7, y, T, 1); P(7, y + 1, T, -1); } } else if (!laced) for (let y = top + 1; y <= 10; y++) { P(y & 1 ? 7 : 8, y, TC, 2); P(y & 1 ? 8 : 9, y, TC, 2); } break;
-    case 'studs': for (const x of [4, 5, toe - 1, toe]) L.px(x, 14, T[3]); break;
+    case 'studs': for (let x = 4; x <= toe; x++) L.px(x, 14, T[(x - 4) % 3 === 2 ? 1 : 3]); break;   // (nails the whole length of the sole, as he wears them: src/coat.js `nails`)
     case 'wing': for (const [x, y, k] of [[4, 10, 4], [3, 9, 4], [2, 8, 4], [1, 7, 4], [4, 11, 2], [3, 10, 2], [2, 9, 2], [3, 11, 4], [2, 10, 4]]) L.px(x, y, IV[k]); break;
     case 'bands': for (const y of [5, 8]) if (y > top) rows(y, y, T); break;
     case 'tassel': if (top < 9) { L.px(10, top + 1, T[4]); L.px(10, top + 2, TC[4]); L.px(10, top + 3, TC[2]); L.px(11, top + 2, TC[3]); } break;
