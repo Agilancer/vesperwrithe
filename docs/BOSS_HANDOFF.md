@@ -29,6 +29,7 @@ These outrank everything else, this file included. Newest first.
 
 | Date | Words | What it means for you |
 |---|---|---|
+| 22 Dec | "You shouldn't touch ANY of the knights. They are already done." | No knight, lord or not, is yours. If a lord turns out to be a knight, leave him and say so. |
 | 22 Dec | "They don't have to be exact replicas bro, just kinda similar vibe." | The same character at a glance; the details are yours. |
 | 21 Dec | "OH THE BULL LOOK SIIIIIIIICK" | The Bull's new look is locked. It is also your bar. |
 | 21 Dec | "I LIKED THE WAY THE OLD POACHER DUDES LOOKED. NOT EVERYTHING HAS TO BE GRUESOME." | No added gore, wounds or horror ideas the original did not have. |
@@ -49,8 +50,7 @@ The owner's first request also asked for unique attack and defence patterns, and
 - **The seven lords who are knights**: `cloister`, `hall`, `armoury`, `clock`, `keep`, `barracks`, `approach`. They belong to another session, which rebuilt them in
   [PR #628](https://github.com/Agilancer/vesperwrithe/pull/628). Leave alone their painters, modules and rooms, `tools/art/bosses/_knight.mjs`, `tools/art/bosses/_panoply.mjs` and `tools/art/foes/panoply/`.
 
-### Being done by the session that wrote this
-- **Caldris, the Red Vow** (`caldris`, room `phobos_gate`). Leave him alone. That session starts no other boss.
+- **Two more knights, by the owner's word above:** Caldris, the Red Vow (`caldris`, room `phobos_gate`) and Sir Odran, the Divided (`procession_17`, room `approach_4`). Leave both as they are in the game. The session that wrote this starts no boss at all.
 
 ### Yours: 24 lords, in this order
 Files for each: painter `tools/art/bosses/<id>.mjs`, fight `src/bosses/<id>.js`, baked picture `assets/packs/boss_<id>.png`.
@@ -83,12 +83,11 @@ The first two come first because the owner asked for the first four areas of the
 | 23 | `oubliette` | The Gaoler | `oubliette_91` |
 | 24 | `spire` | Velscour, the Dark Lord | `spire_a3` |
 
-### After those: eight lesser lords of the Black Procession
+### After those: seven lesser lords of the Black Procession
 They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and have not been redone.
 
 | id | Lord | Room |
 |---|---|---|
-| `procession_17` | Sir Odran, the Divided | `approach_4` |
 | `procession_18` | Cathedral Hound | `chapel_15` |
 | `procession_19` | The Last Procession | `ossuary_3v` |
 | `procession_20` | Throne Without a King | `spire_9n` |
@@ -97,7 +96,7 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 | `procession_39` | The Unburied Giant | `approach_6` |
 | `procession_40` | Maestro Malrec | `mirrors_5o` |
 
-Ask the owner two things before starting these: whether Sir Odran, a mounted knight, belongs to the knight session, and whether these ordinary rooms are to be repainted too.
+Ask the owner one thing before starting these: whether the ordinary rooms they stand in are to be repainted too.
 
 **Beware of the word DONE.** The roster in `docs/BOSS_OVERHAUL.md` marks nearly every lord DONE. For your 24 that means the pass before Opus 5.6. They are all still to do.
 
@@ -283,8 +282,8 @@ Get the owner's go-ahead for pushing and merging in your own conversation. The o
 - The owner likes short, plain messages, pictures more than words, and steady progress without questions. Ask only when a choice is truly theirs.
 - Say plainly what is not finished or not tested. If a new version does not beat the old one, keep the old one and say so.
 - **Other sessions were at work on 22 December:**
-  - the enemy session: ordinary enemies and Caldris;
-  - the knight session: all the knights and the seven knight lords;
+  - the enemy session: ordinary enemies;
+  - the knight session: all the knights and the seven knight lords, finished;
   - two room-art sessions, repainting the areas themselves. One goes forward from the Vesper Road, the other backward from the Throne Spire. They have been told to leave the lords' arenas alone, so those are yours. A remote branch `<area>-remake` that is not yet merged means that area is being painted right now.
 - Two of your rooms are not on their list of arenas: `road` (the Sexton's) and `menagerie_5k` (Vargan's). They may repaint those as ordinary rooms. Look at `git log` and the remote branches before you paint either.
 - Match your room to its area as it looks on the day you start. If that area is being repainted at that moment, do another boss first.
