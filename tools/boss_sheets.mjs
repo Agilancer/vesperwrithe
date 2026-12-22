@@ -102,7 +102,7 @@ async function film(port, tag) {
     const REST = /^(idle|walk|drift|hover|fly|glide|float|stand|prowl|swim|wait|pace|follow|mirror|run|guard)/i;
     const stateOf = () => String(e.dying ? 'death' : typeof e.st === 'string' ? e.st : e.state ?? e.anim ?? '?'), animOf = () => (F.an(e) ? e.anim : null);
     const caps = new Map(), order = [], arena = [], plays = {}, seenClip = {}, seenStrike = {}, slide = {};
-    let play = null, moving = false, lastState = '', stTicks = 0, rest = null, floorY = e.y, lastKey = '', lastX = e.x, lineup = null;
+    let play = null, moving = false, fell = false, lastState = '', stTicks = 0, rest = null, floorY = e.y, lastKey = '', lastX = e.x, lineup = null;
     e.asleep = false; p.x = e.x - 150; if (!spawned) p.y = e.y; floorY = p.y;
     const SCRIPT = [[-90, 0, 1], [-170, 0, 0], [-300, 0, 0], [90, 0, 1], [-120, 1, 0], [-60, 0, 1], [240, 0, 0], [-220, 0, 1]];   // where he stands (from the boss, x; overhead?; swinging?)
     const hitEvery = Math.max(60, Math.floor(TICKS / 13)); let dead = false, endT = 0, p2 = false;
@@ -141,7 +141,7 @@ async function film(port, tag) {
       // the playback of each move: every third tick from its first frame until he is at rest again
       const resting = REST.test(st) && !e.dying;
       if (resting) moving = false;
-      else if (!moving) { moving = true; const name = st + (p2 ? '_2' : ''); if (!plays[name] && Object.keys(plays).length < 40) play = plays[name] = { name, frames: [], t0: t }; }
+      else if (!moving || (e.dying && !fell)) { moving = true; fell = e.dying; const name = st + (p2 ? '_2' : ''); if (!plays[name] && Object.keys(plays).length < 40) play = plays[name] = { name, frames: [], t0: t }; }
       if (play) {
         if ((t - play.t0) % 3 === 0 && play.frames.length < 60) { const bb = FO.box(e), c = crop(380, 250); play.frames.push({ ...c, t: t - play.t0, lab: (an || st) + (an ? ' ' + fr : ''), ex: e.x, ey: e.y, box: [bb[0], bb[1], bb[2], bb[3]], boxes: strikes.map((s) => [s.x, s.y, s.w, s.h, s.own ? 1 : 0]) }); }
         if (resting || t - play.t0 > 330) play = null;
