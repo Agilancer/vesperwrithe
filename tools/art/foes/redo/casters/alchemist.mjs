@@ -20,26 +20,26 @@ const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ?
 // ---------------------------------------------------------------- hand-pixelled parts
 // the head: a-d the leather hood, s its strap, 1-4 the respirator's beak, g G the lens's brass rim, e E k the lens
 const HEAD = [
-  '....abbcc..........',
-  '..aabbccdd.........',
-  '.aabbbccdd1........',
-  '.aabbsgGGg22.......',
-  'aabbsgEEeg2333.....',
-  'aabbsgEekg233344...',
-  '.abbsgeekg22333444.',
-  '.aabbsggg1222333445',
-  '..aab1112222223334.',
-  '...aa11122222233...',
-  '....a.1112222......',
-  '.......1122........'];
+  '.....abbcc.............',
+  '...aabbccdd............',
+  '..aabbbccdd............',
+  '..aabbcgGGg34..........',
+  '.ssssgGEEeG3445........',
+  '.aabbgGEekG3445554.....',
+  '.aabbcgGkkg3t4t4t4543..',
+  '..aabbcggg223333334432.',
+  '...aabb.1222222..23332.',
+  '....aab..111......1221.',
+  '.....aa............11..',
+  '......a................',];
 const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 1, 1, 1, 0, 0, 0, -1, -1, -2, -2], up: [-2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
 const cache = new Map();
 function head(tilt, lens) {
   const id = tilt + lens; let g = cache.get(id); if (g) return g;
   const off = TILT[tilt], rows = HEAD.map((r, i) => '.'.repeat(3 + off[i]) + r + '.'.repeat(3 - off[i]));
   const L3 = [[BLK[1], BLK[2], BLK[0]], [ACID[4], ACID[6], ACID[2]], [ACID[5], WHITE, ACID[3]], [ACID[6], WHITE, ACID[5]]][lens];
-  g = grid(rows.join('\n'), { a: HIDE[1], b: HIDE[2], c: HIDE[3], d: HIDE[5], s: HIDE[0], 1: MASK[2], 2: MASK[3], 3: MASK[4], 4: MASK[5], 5: BRASS[5], g: BRASS[3], G: BRASS[5], e: L3[0], E: L3[1], k: L3[2] });
-  g.pivot = [7 + off[10], 10]; g.back = [4 + off[8], 8];
+  g = grid(rows.join('\n'), { a: HIDE[1], b: HIDE[2], c: HIDE[3], d: HIDE[5], s: HIDE[0], 1: HEMP[1], 2: HEMP[2], 3: HEMP[3], 4: HEMP[4], 5: HEMP[5], t: HEMP[1], g: BRASS[3], G: BRASS[5], e: L3[0], E: L3[1], k: L3[2] });
+  g.pivot = [9 + off[10], 10]; g.back = [5 + off[8], 8]; g.eye = [10 + off[4], 4];
   cache.set(id, g); return g;
 }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
@@ -85,10 +85,27 @@ function puffs(L, list, Rp = BILE, lo = 2) {
   for (const [x, y, r] of list) if (r > 2) L.ellipse(x - r * 0.14, y - r * 0.16, r * 0.82, r * 0.7, Rp[lo + 1]);
   for (const [x, y, r] of list) if (r > 4) L.ellipse(x - r * 0.4, y - r * 0.42, r * 0.34, r * 0.24, Rp[lo + 2]);
 }
+// one billowing mass of gas standing on (cx, cy): a few great lobes of unequal size, each lit from the upper left and laid
+// over the one before, lesser swells breaking its edge, holes torn in it as it ages, wisps leaving it
+function billow(L, cx, cy, k, age, seed) {
+  const LB = [[-16, -9, 15, 10], [22, -8, 11, 8], [5, -13, 19, 13], [-9, -27, 14, 11], [11, -33, 15, 12], [-2, -46, 11, 9], [16, -50, 7, 6]].map(([x, y, rx, ry], i) => [cx + x * k + [1, -1, 0, 1][(i + age) & 3], cy + y * k - age * (1 + i * 0.25), rx * k, ry * k]);
+  const all = [...LB], holes = [], nh = age < 1 ? 1 : age < 3 ? 2 : (age - 2) * 3 + 1;
+  for (let i = 0; i < 13; i++) { const a = hash(i, seed, 1) * Math.PI * 2, l = LB[i % 7]; all.push([l[0] + Math.cos(a) * l[2] * 0.95, l[1] + Math.sin(a) * l[3] * 0.95, (3 + hash(i, seed, 2) * 3.5) * k, (2.5 + hash(i, seed, 3) * 2.5) * k]); }
+  for (let i = 0; i < nh; i++) { const l = LB[(i + 2) % 7], a = hash(i, seed, 5) * Math.PI * 2, d = 0.4 + hash(i, seed, 6) * 0.5; holes.push([l[0] + Math.cos(a) * l[2] * d, l[1] + Math.sin(a) * l[3] * d, 2.5 + hash(i, seed, 7) * (2 + age * 0.7), 2 + hash(i, seed, 8) * (1.5 + age * 0.5)]); }
+  const inE = (e, x, y) => { const u = (x - e[0]) / e[2], v = (y - e[1]) / e[3]; return u * u + v * v; };
+  for (let y = R(cy - 62 * k - age * 2); y < cy; y++) for (let x = R(cx - 36 * k); x <= cx + 38 * k; x++) {
+    let own = null; for (const e of all) if (inE(e, x + 0.5, y + 0.5) <= 1) own = e;
+    if (!own || holes.some((h) => inE(h, x + 0.5, y + 0.5) <= 1)) continue;
+    // a lit cap on the lobe's upper left, a crescent of shade along its lower right: curved, never a straight band
+    const cap = inE([own[0] - own[2] * 0.2, own[1] - own[3] * 0.26, own[2] * 0.72, own[3] * 0.62], x + 0.5, y + 0.5), core = inE([own[0] - own[2] * 0.36, own[1] - own[3] * 0.44, own[2] * 0.34, own[3] * 0.24], x + 0.5, y + 0.5), sh = inE([own[0] - own[2] * 0.1, own[1] - own[3] * 0.14, own[2] * 0.96, own[3] * 0.94], x + 0.5, y + 0.5);
+    L.px(x, y, BILE[core <= 1 && own[2] > 12 ? 5 : cap <= 1 ? 4 : sh > 1 ? 2 : 3]);
+  }
+  for (let i = 0; i < 2 + (age > 2 ? 2 : 0); i++) { const x = R(cx + (hash(i, seed, 9) - 0.5) * 46 * k), y = R(cy - (44 + hash(i, seed, 10) * 20) * k - age * 2.5); L.rect(x, y, 4, 2, BILE[3]); L.rect(x + 1, y - 1, 3, 1, BILE[4]); L.rect(x + 3, y + 2, 2, 1, BILE[2]); }
+}
 const drops = (L, q, n, seed, r, c = ACID) => { for (let i = 0; i < n; i++) { const a = Math.PI * (1.05 + hash(i, seed, 1) * 0.9), d = r * (0.45 + hash(i, seed, 2) * 0.6), x = R(q[0] + Math.cos(a) * d), y = R(q[1] + Math.sin(a) * d * 0.9); L.rect(x, y, 2, 2, c[4]); L.px(x, y, c[6] ?? c[5]); } };
 
 // ---------------------------------------------------------------- the pose of a key
-const rest = () => ({ hip: [-2, -29], lean: 18, head: 'level', nf: [3, 0], ff: [-5, 0], nh: [13, -35], fh: [5, -27], nfl: 'g', ffl: null, fhand: 'fist', slosh: 0, ret: 0, lens: 1, flv: 0, cloud: 0, pool: 0, spray: 0 });
+const rest = () => ({ hip: [-2, -29], lean: 27, head: 'level', nf: [5, 0], ff: [-8, 0], nh: [13, -35], fh: [5, -27], nfl: 'g', ffl: null, fhand: 'fist', slosh: 0, ret: 0, lens: 1, flv: 0, cloud: 0, pool: 0, spray: 0 });
 const STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 3, 4, 2];
 const T = {
   // the flask: carried back over his shoulder, the other hand pointing where it will go, held, and thrown overarm;
@@ -149,15 +166,15 @@ const T = {
 function pose(f) {
   const p = rest(), { name, j } = f, c = T[name];
   if (c) for (const k of Object.keys(c)) { const v = c[k][j]; if (v === undefined) continue; p[k] = k === 'hip' ? add(p.hip, v) : v; }
-  p.flv = j;
+  p.flv = j; if (c && name !== 'death' && name !== 'hurt') p.lean += 9;
   if (name === 'idle') {
     // he turns the flask in the light and peers at it; the lens catches it once a cycle
-    p.hip = [-2, -29 + [0, 0, 1, 1, 1, 0, 0, 0][j]]; p.lean = [18, 18, 18, 21, 21, 21, 18, 18][j];
+    p.hip = [-2, -29 + [0, 0, 1, 1, 1, 0, 0, 0][j]]; p.lean = [27, 27, 27, 30, 30, 30, 27, 27][j];
     p.nh = [[13, -35], [14, -36], [15, -37], [15, -38], [14, -39], [13, -38], [12, -37], [12, -36]][j]; p.head = j >= 2 && j <= 5 ? 'down' : 'level';
     p.lens = [1, 1, 1, 2, 3, 2, 1, 1][j]; p.slosh = [0, 0.2, 0.3, 0.2, 0, -0.2, -0.3, -0.2][j]; p.fh = [5, -27 + [0, 0, 1, 1, 1, 0, 0, 0][j]];
   } else if (name === 'walk') {
     const q1 = j, q2 = (j + 4) % 8; p.nf = [1 + 3 * STEP[q1], LIFT[q1]]; p.ff = [-3 + 3 * STEP[q2], LIFT[q2]];
-    p.hip = [-1, -29 + [1, 0, -1, 0, 1, 0, -1, 0][j]]; p.lean = 24; p.nh = [14, -34 + [1, 0, -1, 0, 1, 0, -1, 0][j]];
+    p.hip = [-1, -29 + [1, 0, -1, 0, 1, 0, -1, 0][j]]; p.lean = 30; p.nh = [15, -34 + [1, 0, -1, 0, 1, 0, -1, 0][j]];
     p.fh = [4 + [3, 2, 0, -2, -3, -2, 0, 2][j], -26]; p.slosh = [0.4, 0.2, 0, -0.2, -0.4, -0.2, 0, 0.2][j]; p.lens = 1 + (j === 2 || j === 6 ? 1 : 0);
   }
   return p;
@@ -165,11 +182,11 @@ function pose(f) {
 
 // ---------------------------------------------------------------- the retort on his back, in the trunk's frame
 function retort(L, JT, p) {
-  const c = JT.at(11, -12.5), cx = R(c[0]), cy = R(c[1]), r = 6.2, broken = p.ret === 2;
+  const c = JT.at(11, -13.5), cx = R(c[0]), cy = R(c[1]), r = 7.2, broken = p.ret === 2;
   sculpt(L, JT.pts([[4, -8.5], [17, -8.5], [17, -5.5], [4, -5.5]]), BRASS, { bevel: 1, base: 0.5, contrast: 0.5 });   // its cradle, strapped to him
-  if (!broken) tube(L, [[cx + 1, cy - 5], JT.at(19.5, -13), JT.at(22.5, -9.5), JT.at(21.5, -6.5)], 2, GLASS, 3);     // the swan neck
+  if (!broken) tube(L, [[cx + 1, cy - 6], JT.at(19.5, -14), JT.at(22.5, -9.5), JT.at(21.5, -6.5)], 2, GLASS, 3);     // the swan neck
   const lvl = broken ? 3.5 : 0.5;
-  for (let y = cy - 7; y <= cy + 7; y++) for (let x = cx - 7; x <= cx + 7; x++) {
+  for (let y = cy - 8; y <= cy + 8; y++) for (let x = cx - 8; x <= cx + 8; x++) {
     const d = hypot(x - cx + 0.5, y - cy + 0.5); if (d > r) continue;
     if (broken && y < cy - 1 + ((x * 3 + 1) % 4 === 0 ? -2 : (x & 1 ? 0 : 1))) continue;                                 // its top gone: a jagged lip
     const surf = cy + lvl + p.slosh * (x - cx);
@@ -201,7 +218,7 @@ function paint(st, f) {
     st.limb(L, knee, an, 3.3, 2.7, B, { belly: 0.12, bevel: 2, base: far ? 0.45 : 0.6, contrast: 0.7, spec: !far });
     st.stamp(L, mk('boot' + far, BOOT, SP(B)), [2, 3], [q[0], -q[1] - 0.01]);
   };
-  const G0 = head(p.head, p.lens), hq = add(neck, dir(180 - p.lean), 3), hx = R(P(hq)[0]) - G0.pivot[0], hy = R(P(hq)[1]) - G0.pivot[1];
+  const G0 = head(p.head, p.lens), hq = add(add(neck, dir(180 - p.lean), 3), [2, 0]), hx = R(P(hq)[0]) - G0.pivot[0], hy = R(P(hq)[1]) - G0.pivot[1];
 
   // ---- behind him: the far arm, the retort and the hose from his beak into it
   st.part((L) => arm(L, shF, p.fh, 1, p.fhand, p.ffl));
@@ -246,9 +263,9 @@ function paint(st, f) {
     // the gas: it bursts at his feet, stands up over him, drifts and thins
     const s = p.cloud, c = P([p.hip[0] + 6, 0]), k = [0, 0.4, 0.75, 1, 1, 0.95, 0.8, 0.5][s], up = [0, 0, 0, 0, 2, 5, 9, 13][s];
     if (s === 1) { drops(L, [c[0] + 8, c[1] - 3], 6, 2, 11, [0, 0, 0, 0, GLASS[4], 0, GLASS[5]]); puffs(L, [[c[0] + 8, c[1] - 5, 7], [c[0] + 1, c[1] - 4, 5], [c[0] + 15, c[1] - 4, 5]]); return; }
-    const all = [[-15, -9, 12], [1, -11, 16], [18, -8, 11], [-9, -27, 14], [11, -29, 15], [-2, -45, 14], [14, -46, 9], [-15, -42, 8], [5, -59, 9], [24, -25, 8], [-22, -23, 7]];
-    const list = all.filter((_, i) => s < 6 || (i + s) % 3 !== 0).filter((_, i) => s < 7 || i % 2 === 0).map(([x, y, r], i) => [c[0] + x + [1, -1, 0][(i + s) % 3], c[1] + y * (s === 2 ? 0.7 : 1) - up, r * k]);
-    puffs(L, list);
+    billow(L, c[0], c[1], [0, 0, 0.7, 1, 1, 1, 0.95, 0.85][s], [0, 0, 0, 0, 1, 2, 3, 5][s], 11);
+    // his lens through it, as it rises and as it thins
+    if (s === 2 || s >= 6) { L.rect(hx + G0.eye[0], hy + G0.eye[1], 2, 2, ACID[5]); L.px(hx + G0.eye[0], hy + G0.eye[1], WHITE); }
   });
   if (p.pool) st.under((L) => { const c = P([p.hip[0], 0]), w = [0, 10, 18, 26, 30][p.pool]; L.rect(R(c[0] - w), R(c[1]) - 2, w * 2, 2, ACID[4]); L.rect(R(c[0] - w + 2), R(c[1]) - 2, w * 2 - 6, 1, ACID[6]); L.rect(R(c[0] - w - 2), R(c[1]) - 1, 2, 1, ACID[3]); });
   st.aim(tip);
@@ -257,7 +274,7 @@ function paint(st, f) {
 }
 // the end of him: face down in his own liquor, the coat a low heap, the retort's shards on it, the lens going dark
 function heap(st, f) {
-  const { P } = st, j = f.j, k = j - 6, h = [11, 9, 8, 8][k];
+  const { P } = st, j = f.j, k = j - 6, h = [8, 7, 6, 6][k];
   st.under((L) => { const c = P([0, 0]), w = [32, 36, 40, 42][k]; L.rect(R(c[0] - w), R(c[1]) - 2, w * 2, 2, ACID[4]); L.rect(R(c[0] - w + 3), R(c[1]) - 2, w * 2 - 9, 1, ACID[k < 3 ? 6 : 5]); L.rect(R(c[0] - w - 3), R(c[1]) - 1, 3, 1, ACID[3]); L.rect(R(c[0] + w), R(c[1]) - 1, 2, 1, ACID[3]); });
   st.part((L) => {
     const m = sculpt(L, [[-20, -1], [-18, -h * 0.5], [-11, -h], [-2, -h * 0.9], [7, -h * 0.6], [14, -4], [17, -1]].map(P), COAT, { bevel: 3, base: 0.48, contrast: 0.6, fn: (x, y, v) => ((x + y) % 5 === 0 || (x - y + 300) % 5 === 0 ? v - 0.17 : v) });
@@ -269,11 +286,10 @@ function heap(st, f) {
     // what is left of the retort: its cradle, the bowl's lower half, shards
     const c = P([-9, -h - 1]), cx = R(c[0]), cy = R(c[1]);
     L.rect(cx - 6, cy + 2, 12, 2, BRASS[3]); L.rect(cx - 6, cy + 2, 12, 1, BRASS[5]);
-    for (let x = -5; x <= 5; x++) { const top = [0, -2, 0, 1, -1, 0, 1, -3, 0, 1, 0][x + 5]; for (let y = top; y <= 1; y++) L.px(cx + x, cy + y, y === top ? GLASS[4] : x < -3 || x > 3 ? GLASS[2] : k < 2 && y > 0 ? ACID[4] : GLASS[1]); }
+    for (let y = -3; y <= 6; y++) for (let x = -7; x <= 7; x++) { const d = hypot(x + 0.5, y + 0.5), top = [0, -3, -1, 0, 1, 0, -2, 0, 1, 0, -1, -3, 0, 1, 0][x + 7]; if (d > 6.8 || y < top || (y < 0 && d < 5.4)) continue; L.px(cx + x, cy - 5 + y, d > 5.4 ? GLASS[x + y < 0 ? 5 : 3] : y >= 2 ? (y === 2 ? ACID[6] : k < 3 ? ACID[4] : ACID[3]) : GLASS[1]); }
     for (const [x, y] of [[12, -3], [-17, -2], [20, -2]]) { const q = P([x, y]); L.rect(R(q[0]), R(q[1]), 2, 1, GLASS[4]); L.px(R(q[0]), R(q[1]) - 1, GLASS[5]); }
   });
-  st.part((L) => { const G0 = head('down', k < 1 ? 2 : k < 3 ? 1 : 0), q = P([10, -1]); L.blit(G0, R(q[0]) - 8, R(q[1]) - 11); }, { sep: HIDE[0] });
-  st.part((L) => { const q = P([23, -1]); L.blit(mk('open0', OPEN, SP(BLK)), R(q[0]) - 3, R(q[1]) - 5); });
+  st.part((L) => { const G0 = head('level', k < 1 ? 2 : k < 3 ? 1 : 0), q = P([14, -1]); L.blit(G0, R(q[0]) - G0.pivot[0], R(q[1]) - 11); }, { sep: HIDE[0] });
   if (k < 3) st.part((L) => { const c = P([-4, -h - 4]); puffs(L, [[c[0] - 6, c[1] - 4 - k * 5, 4 - k], [c[0] + 5, c[1] - 9 - k * 6, 3.4 - k * 0.6], [c[0] + 14, c[1] - 2 - k * 4, 3 - k * 0.7]]); });
   return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c), anch: { apron: [12, -3], strings: [-12, -6], hose: [-14, -5] } });
 }
@@ -297,7 +313,7 @@ function splashes() {
   return out;
 }
 function gas() {
-  return [0, 1, 2].map((i) => { const im = new Img(48, 44), c = [24, 30]; puffs(im, [[-10, 4, 9], [6, 5, 10], [-3, -8, 10], [10, -10, 8], [-12, -12, 6], [2, -22, 7]].filter((_, n) => i < 2 || n % 2 === 0).map(([x, y, r], n) => [c[0] + x + [0, 1, -1][(n + i) % 3], c[1] + y - i * 2, r * [1, 0.9, 0.7][i]])); im.outline(BILE[1]); return { img: im, ox: 24, oy: 40 }; });
+  return [0, 1, 2].map((i) => { const im = new Img(72, 84); billow(im, 36, 80, [0.95, 0.9, 0.8][i], [2, 3, 5][i], 11); im.outline(BILE[1]); return { img: im, ox: 36, oy: 80 }; });
 }
 export function bakeKind() {
   const C = (name, n, dur, o) => clip(K, name, n, dur, paint, o);

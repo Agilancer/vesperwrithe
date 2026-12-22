@@ -9,7 +9,7 @@ import { ribbon, band } from '../../../rig.mjs';
 const K = { w: 8, h: 52 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
 const ROBE = G.black.slice(0, 6), STOLE = D.parch, SKIN = D.skin, HEX = G.hex, WOOD = ENV.wood, IRON = ENV.iron, BOOT = G.hide, DUSTC = [ENV.bark[3], ENV.bark[4], G.black[4]];
-const ROBE_F = dim(ROBE, 2), SKIN_F = dim(SKIN, 2), STOLE_F = dim(STOLE, 2), HAND = dim(D.skinR, 1);
+const WINE = G.wine, BONE = D.bone, OX = D.hood, GOLDC = ENV.gold, SKIRT = dim(ROBE, 1), ROBE_F = dim(ROBE, 2), SKIN_F = dim(SKIN, 2), STOLE_F = dim(STOLE, 2), HAND = dim(D.skinR, 1);
 const GLOW = new Set([HEX[3], HEX[4], HEX[5]]);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
@@ -126,7 +126,7 @@ function paint(st, f, p) {
   const JT = joint(P(p.hip), 180 - p.lean, 3), wT = (s, t) => W(JT.at(s, t)), SN = wT(20, 3), SF = wT(20.5, 5);
   if (p.ring) st.under((L) => wardRing(L, P, p.ring, j, true));
   // ---- the staff and the far arm that holds it
-  const free = p.staffFree, tip = free ? free.tip : p.tip, grip = free ? add(tip, dir(free.a), 34) : p.grip, JS = joint(P(grip), angOf(P(tip), P(grip)), 2), foot = -hypot(grip[0] - tip[0], grip[1] - tip[1]);
+  const free = p.staffFree, tip = free ? free.tip : add(p.tip, [8, 0]), grip = free ? add(tip, dir(free.a), 34) : add(p.grip, [7, -7]), JS = joint(P(grip), angOf(P(tip), P(grip)), 2), foot = -hypot(grip[0] - tip[0], grip[1] - tip[1]);
   const arm = (L, S, T, kind, far) => {
     const el = ikp(S, T, 10, 10, 1).mid, Rb = far ? ROBE_F : ROBE, Sk = far ? SKIN_F : SKIN;
     st.limb(L, el, T, 1.7, 1.4, Sk, { bevel: 1.1, base: 0.62, contrast: 0.5 });
@@ -138,16 +138,26 @@ function paint(st, f, p) {
   };
   st.part((L) => { staff(L, JS, foot, p.glow, j, p.dead); if (!free) arm(L, SF, grip, 'curl', true); }, { sep: WOOD[0] });
   // ---- the robe: a skirt in long folds to the floor, a rune band at its hem; his toes under it
-  st.part((L) => { for (const [x, up, B] of [[p.toes[2], p.toes[3], BOOT_F()], [p.toes[0], p.toes[1], BOOT]]) { const q = P([x, -up]).map(R); L.rect(q[0] - 1, q[1] - 3, 6, 3, B[2]); L.rect(q[0] + 1, q[1] - 3, 4, 1, B[4]); L.rect(q[0] - 1, q[1] - 1, 7, 1, B[0]); } });
+  const toe = (L, x, up, B) => { const q = P([x, -up]).map(R); L.rect(q[0] - 1, q[1] - 3, 6, 3, B[2]); L.rect(q[0] + 1, q[1] - 3, 4, 1, B[4]); L.rect(q[0] - 1, q[1] - 1, 7, 1, B[0]); };
+  st.part((L) => { toe(L, p.toes[2], p.toes[3], BOOT_F()); if (!p.toeFront) toe(L, p.toes[0], p.toes[1], BOOT); });
   st.part((L) => {
-    const top = [JT.at(2, -7.6), JT.at(1, -2.5), JT.at(1, 2.5), JT.at(2, 7.6)], hem = [[-13 - p.d + p.sway, -1], [-5 + p.sway * 0.6, 0], [2 + p.sway * 0.6, 0], [9 + p.d + p.sway, -2]].map(P);
-    drape(L, top, hem, ROBE, { folds: 5, depth: 0.36, base: 0.6, lean: 0.14, trim: dim(ROBE, 2), trimW: 5, phase: p.sway * 0.2 });
+    const top = [JT.at(2, -7.6), JT.at(1, -2.5), JT.at(1, 2.5), JT.at(2, 7.6)], hu = p.hemUp || 0, hem = [[-13 - p.d + p.sway, -1 - hu], [-5 + p.sway * 0.6, -hu * 0.7], [2 + p.sway * 0.6, -hu * 0.6], [9 + p.d + p.sway, -2 - hu * 0.4]].map(P);
+    drape(L, top, hem, SKIRT, { folds: 5, depth: 0.36, base: 0.5, lean: 0.14, trim: dim(WINE, 1), trimW: 5, phase: p.sway * 0.2 });
     runes(L, add(hem[0], [3, -2]), add(hem[3], [-3, -1]), 5, p.ring >= 2 || p.glow > 2, 1);
+    if (p.knee) { const q = P([p.knee[0], -17]), lit = p.knee[1]; sculpt(L, [[q[0] - 2.5, q[1] - 6], [q[0] + 2, q[1] - 5], [q[0] + 3.4, q[1] + 1], [q[0] + 1.5, q[1] + 8], [q[0] - 2, q[1] + 7]], lit ? ROBE : SKIRT, { bevel: 2, base: lit ? 0.72 : 0.66, contrast: 0.5 }); }   // a knee through the cloth
+    if (p.toeFront) toe(L, p.toes[0], p.toes[1], BOOT);
+    // the book of curses on its chain at his hip, a tooth and a phial on the belt
+    const bk = [JT.at(2, -6)[0] - (p.sway || 0), JT.at(2, -6)[1]].map(R); L.rect(bk[0], bk[1], 1, 4, IRON[4]); L.rect(bk[0] - 3, bk[1] + 4, 7, 9, OX[3]); L.rect(bk[0] - 3, bk[1] + 4, 2, 9, OX[1]); L.rect(bk[0] - 1, bk[1] + 4, 5, 1, OX[5]); L.rect(bk[0] + 3, bk[1] + 5, 1, 7, STOLE[4]); L.rect(bk[0], bk[1] + 7, 2, 2, GOLDC[4]); L.rect(bk[0] - 3, bk[1] + 12, 7, 1, OX[0]);
+    const c1 = JT.at(2.4, -1.5).map(R); L.rect(c1[0], c1[1] + 1, 1, 3, STOLE[2]); L.rect(c1[0] - 1, c1[1] + 4, 2, 3, BONE[4]); L.px(c1[0], c1[1] + 7, BONE[3]);
+    const c2 = JT.at(2.4, 1).map(R); L.rect(c2[0], c2[1] + 1, 1, 2, STOLE[2]); L.rect(c2[0] - 1, c2[1] + 3, 2, 3, HEX[3]); L.px(c2[0] - 1, c2[1] + 3, HEX[5]);
   }, { sep: ROBE[0] });
   let cowl = null;
   st.part((L) => {
     sculpt(L, JT.pts([[0, -7.6], [8, -8], [16, -7.4], [21, -5.4], [24, -1], [23, 4], [18, 6.4], [10, 7], [0, 7.6], [-1, 0]]), ROBE, { bevel: 4, base: 0.62, contrast: 0.62 });
     const b0 = JT.at(3, -7), b1 = JT.at(2.4, 7); L.line(b0[0], b0[1], b1[0], b1[1], STOLE[1]); L.line(b0[0], b0[1] + 1, b1[0], b1[1] + 1, STOLE[3]);   // a cord for a belt
+    // a short mantle of dark wine over his shoulders, its hem sewn with teeth
+    sculpt(L, JT.pts([[24, -2], [23.6, 4.6], [19, 7.8], [14.4, 8.4], [13.4, 3], [13.8, -3], [14.6, -8.8], [20, -7.4]]), WINE, { bevel: 2.4, base: 0.56, contrast: 0.6 });
+    for (const t of [-7.4, -4.6, -1.8, 1, 3.8, 6.6]) { const q = JT.at(13 + (t < -3 ? 0.9 : 0), t).map(R); L.rect(q[0], q[1], 2, 1, BONE[4]); L.px(q[0], q[1] + 1, BONE[3]); }
     // the stole down his chest, written with curses
     tube(L, [JT.at(22, 0.6), JT.at(12, 2.4), JT.at(2.4, 2.6)], 1.6, STOLE_F, 2, { flat: true });
     tube(L, [JT.at(23, 4), JT.at(13, 6), JT.at(2.4, 6)], [3, 3.4, 3.4], STOLE, 3, { flat: true });
@@ -158,7 +168,7 @@ function paint(st, f, p) {
   st.part((L) => {
     cowl = sculpt(L, JC.pts([[-5, -9], [3, -10.5], [8, -12.4], [11, -8], [12.6, -1], [10.6, 5], [5.6, 8.6], [-1, 7.6], [-6, 4.6], [-8.4, -2], [-7.4, -7]]), ROBE, { bevel: 3.6, base: 0.66, contrast: 0.7, dome: 0.1 });
     L.poly(JC.pts([[6.4, 2], [4.4, 7], [-1, 6.6], [-5, 3.6], [-3, 0.6], [2, -0.4]]), ROBE[0]);
-    const a = JC.at(10.2, 4.6), b = JC.at(5.6, 8), c = JC.at(-0.6, 7.2); L.line(a[0], a[1], b[0], b[1], ROBE[5]); L.line(b[0], b[1], c[0], c[1], ROBE[4]);   // the cowl's lip, catching the light
+    const a = JC.at(10.2, 4.6), b = JC.at(5.6, 8), c = JC.at(-0.6, 7.2); L.line(a[0], a[1], b[0], b[1], ROBE[5]); L.line(b[0], b[1], c[0], c[1], WINE[3]);   // the cowl's lip, catching the light
     st.stamp(L, FACE[p.eyes], [3, 5], add(C, [3.4, 0.4]));
     for (const [s, t] of [[9, -4], [6.4, -8.4]]) { const q = JC.at(s, t); L.px(R(q[0]), R(q[1]), ROBE[1]); }
   }, { sep: ROBE[0] });
@@ -172,7 +182,7 @@ function paint(st, f, p) {
   if (p.ring) st.part((L) => wardRing(L, P, p.ring, j, false));
   if (p.dust) st.part((L) => { puff(L, P(add(tip, [-6, -1])), 6, j, DUSTC); puff(L, P(add(tip, [7, -1])), 5, j + 3, DUSTC); });
   st.aim(p.sig || p.line || p.flash ? ft : W(JS.at(foot + 60, 0)));
-  return st.done({ keep: (c) => GLOW.has(c), anch: { stoleN: wT(2.4, 6), stoleF: wT(2.4, 2.6), sleeve: wrist, book: wT(2, -6.4), ward: [0, -26] } });
+  return st.done({ keep: (c) => GLOW.has(c), anch: { stoleN: wT(2.4, 6), stoleF: wT(2.4, 2.6), sleeve: wrist, ward: [0, -26] } });
 }
 const BOOT_F = () => dim(BOOT, 2);
 // fallen: a heap of black robe, the cowl empty on the floor before it, a hand out of it, the staff across
@@ -192,15 +202,16 @@ function heap(st, f, w, h, o) {
   }, { sep: ROBE[0] });
   if (o.soul) st.part((L) => hexFlame(L, P([x0 + w * 0.4, -h - 4 - o.soul * 9]), [0, 12, 12, 9, 5][o.soul], [0, 4, 3, 2.4, 1.6][o.soul], o.soul & 1 ? 2 : -2));
   if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 16, -1]), 6, f.j + 4, DUSTC); });
-  return st.done({ keep: (c) => GLOW.has(c), anch: { stoleN: [x0 + w * 0.36, -2], stoleF: [x0 + w * 0.3, -2], sleeve: [x0 + w * 0.6, -2], book: [x0 + 2, -3], ward: [0, -8] } });
+  return st.done({ keep: (c) => GLOW.has(c), anch: { stoleN: [x0 + w * 0.36, -2], stoleF: [x0 + w * 0.3, -2], sleeve: [x0 + w * 0.6, -2], ward: [0, -8] } });
 }
 
 const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 2, 3, 1], STRIDE = 3.5;
 function poseOf(f) {
   const p = base(), { name, j } = f;
+  if (name === 'back') { const b = poseOf({ ...f, name: 'walk', j: 7 - j }); b.lean = 7; b.nod = 10; return b; }   // the walk run backward, upright: he gives ground with his eyes on him
   if (name === 'idle') { const b = T([0, 0, 1, 1, 1, 0, 0, 0], j); p.hip = [-2, -31 + b]; p.lean = 12 + T([0, 0, 1, 2, 2, 1, 0, 0], j); p.nod = 14 + T([0, 0, 1, 2, 2, 1, 0, 0], j); p.near = [7 + T([0, 0, 0, 1, 1, 1, 0, 0], j), 13 - b]; p.nk = j === 5 || j === 6 ? 'claw' : 'curl'; p.grip = [15, -34 + b]; p.eyes = j === 7 ? 0 : 1; }
   else if (name === 'walk') {
-    const q = (j + 4) % 8, b = T([0, 1, 0, -1, 0, 1, 0, -1], j); p.hip = [-2, -31 - b]; p.lean = 16; p.nod = 18 + b; p.sway = T([1, 0, -1, -1, 0, 1, 1, 0], j);
+    const q = (j + 4) % 8, b = T([0, 1, 0, -1, 0, 1, 0, -1], j); p.hip = [-2, -31 - b]; p.lean = 16; p.nod = 18 + b; p.sway = STEP[(j + 7) % 8] * 0.9; p.toeFront = STEP[j] >= 1; p.knee = STEP[j] >= 1 ? [3 + STRIDE * STEP[j] * 0.5, 1] : STEP[q] >= 1 ? [1 + STRIDE * STEP[q] * 0.5, 0] : null;
     p.toes = [2 + STRIDE * STEP[j], LIFT[j], -3 + STRIDE * STEP[q], LIFT[q]]; p.tip = [15 + STRIDE * STEP[q], -LIFT[q] * 1.6]; p.grip = [15 + STRIDE * STEP[q] * 0.3, -35 - b - LIFT[q]]; p.near = [6 - STEP[j], 13];
   } else if (name === 'cast') {
     p.near = T([[8, 10], [12, 3], [15.5, -6], [17, -9.6], [17.4, -10], [16.4, -3], [12, 9], [11, 11], [10, 12], [8, 13], [7, 13], [7, 13]], j); p.nk = j >= 1 && j <= 5 ? 'point' : j === 6 || j === 7 ? 'claw' : 'curl';
@@ -224,6 +235,8 @@ function poseOf(f) {
     p.hip = T([[-5, -31], [-5, -30], [-2, -21], [-1, -13], [0, -9]], j); p.lean = T([-8, -4, 24, 50, 76], j); p.nod = T([-2, 6, 26, 34, 40], j); p.d = T([0, 0, 3, 6, 8], j);
     p.near = T([[5, -13], [6, 5], [12, 12], [13, 12], [12, 8]], j); if (j < 2) { p.grip = T([[11, -34], [12, -33]], j); p.tip = [18, 0]; } else p.staffFree = { tip: [20, 0], a: T([0, 0, 158, 128, 102], j) };
   }
+  if (name === 'jump') { p.hip = [-2, T([-25, -33, -31], j)]; p.lean = T([26, 4, 15], j); p.nod = T([24, 6, 18], j); p.d = T([3, -1, 3], j); p.hemUp = T([0, 3, 8], j); p.sway = T([0, -2, 0], j); p.tip = T([[16, 0], [14, -9], [15, -5]], j); p.grip = T([[15, -31], [14, -42], [14, -40]], j); p.near = T([[8, 12], [10, 6], [8, -5]], j); p.nk = j ? 'claw' : 'curl'; p.eyes = 2; }
+  else if (name === 'land') { p.hip = [-2, T([-24, -28], j)]; p.lean = T([28, 18], j); p.nod = T([26, 18], j); p.d = T([4, 2], j); p.grip = [15, T([-30, -33], j)]; p.near = T([[10, 13], [8, 13]], j); p.dust = j === 0; }
   return p;
 }
 const key = (st, f) => paint(st, f, poseOf(f));
@@ -249,6 +262,9 @@ export function bakeKind() {
     clips: {
       idle: clip(K, 'idle', 8, 7, key, { loop: true }),
       walk: clip(K, 'walk', 8, 5, key, { loop: true }),
+      back: clip(K, 'back', 8, 5, key, { loop: true }),
+      jump: clip(K, 'jump', 3, 4, key),
+      land: clip(K, 'land', 2, [4, 5], key),
       cast: clip(K, 'cast', 12, [3, 3, 4, 9, 9, 3, 4, 4, 4, 4, 4, 4], key, { ev: { 6: 'mark' } }),
       bolt: clip(K, 'bolt', 13, [3, 3, 4, 6, 6, 6, 6, 3, 4, 4, 4, 4, 4], key, { ev: { 3: 'line', 7: 'loose' } }),
       ward: clip(K, 'ward', 10, [3, 3, 5, 8, 8, 8, 8, 6, 5, 4], key),

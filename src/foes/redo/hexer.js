@@ -10,8 +10,8 @@
 const PARCH = ['#2d1730', '#5b3850', '#926d6b', '#c6a483', '#eed8aa'], BLACK = ['#0e1029', '#181a3a', '#23264f', '#333967', '#4b5486'];
 const IRON = ['#090a14', '#141828', '#232a40', '#3a4560', '#5d6c88'], OXBLOOD = ['#1b0b20', '#2e142c', '#471b34', '#65263c', '#893a40'], HEXBITS = ['#164a1a', '#2a7026', '#52a43a', '#94d65a', '#d8fca0'];
 const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_hexer_s_${s}_${i}`), SIGIL = names('sigil', 4), PILLAR = names('pillar', 5), BOLT = names('bolt', 3);
-const FREE = { idle: 1, walk: 1 };
-function go(e, F, state) { e.state = state; F.anim(e, state, state !== 'idle' && state !== 'walk'); e.fi = -1; }
+const FREE = { idle: 1, walk: 1, back: 1 };
+function go(e, F, state) { e.state = state; F.anim(e, state, !FREE[state]); e.fi = -1; }
 function rest(e, F, cd) { F.releaseToken(e); if (e.state !== 'idle') go(e, F, 'idle'); if (cd !== undefined) e.cd = cd; }
 // the mark: a sigil under him (a tracking one creeps after him a while), then it sets, its rune lit, and the column
 // comes out of it
@@ -33,11 +33,10 @@ export default {
   kind: 'hexer',
   stats: { bits: ['#181a3a', '#333967', '#c6a483', '#52a43a'] },
   cloth: [
-    // the stole's two ends, the hanging sleeve of the hand that writes, the book of curses on its chain
+    // the stole's two ends, the hanging sleeve of the hand that writes (the book at his belt is painted)
     { at: 'stoleF', w: [2, 2, 2, 2, 2, 2], seg: 3, ramp: PARCH.map((c, i) => PARCH[Math.max(0, i - 1)]), layer: 'back', g: 0.24, drag: 0.88, hold: 16 },
     { at: 'stoleN', w: [3, 3, 3, 3, 3, 3, 3], seg: 3, ramp: PARCH, alt: BLACK, bands: 5, fringe: 2, layer: 'front', g: 0.26, drag: 0.88, hold: 16 },
     { at: 'sleeve', w: [4, 4, 3, 3, 2], seg: 3, ramp: BLACK, layer: 'front', g: 0.28, drag: 0.86, hold: 16 },
-    { at: 'book', w: [1, 1, 1, 1], seg: 2, ramp: IRON, bob: { r: 3, ramp: OXBLOOD }, layer: 'back', g: 0.32, drag: 0.9, hold: 16 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = Math.round(F.irnd(24, 96) * 1.05); e.turn = 0; e.pz = 0; e.kb = 0; e.wardCd = 40; e.fi = -1; },
   think(e, F) {
@@ -49,8 +48,8 @@ export default {
       const adx = Math.abs(F.dx(e)), dy = F.dy(e), near = adx < 66 && Math.abs(dy) < 50;
       if (near && !e.wardCd && (p.atk || adx < 46)) { F.releaseToken(e); F.face(e); go(e, F, 'ward'); e.wardCd = 330; e.turned = 0; return; }   // crowded: the ward
       if (adx > 200) { F.face(e); if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.7)) rest(e, F); return; }   // too far: he comes on
-      if (adx < 80 && e.wardCd > 60 && e.cd > 20) { F.face(e); if (s !== 'walk') go(e, F, 'walk'); if (F.step(e, -e.face * 0.55)) rest(e, F); return; }   // too near and his ward spent: he gives ground, eyes on him
-      if (s === 'walk') go(e, F, 'idle'); F.face(e);
+      if (adx < 80 && e.wardCd > 60 && e.cd > 20) { F.face(e); if (s !== 'back') go(e, F, 'back'); if (F.step(e, -e.face * 0.7)) rest(e, F); return; }   // too near and his ward spent: he gives ground, eyes on him
+      if (s !== 'idle') go(e, F, 'idle'); F.face(e);
       if (e.cd > 0) return;
       if (G.tick - (G.covenAt ?? -999) < 22 && G.covenBy !== e) { e.cd = F.irnd(8, 16); return; }   // another of the coven just cast: a breath
       const bolt = (e.turn & 1) === 1 && Math.abs(dy) < 60 && adx > 50;

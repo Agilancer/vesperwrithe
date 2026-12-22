@@ -4,7 +4,7 @@
 //
 // WORKSHOP FORM (not the form that ships): each is loaded on its own so that one painter's half-written module cannot
 // stop the game for the others. The shipped file imports the finished modules statically.
-const LIST = ['witch', 'hexer', 'cultist', 'alchemist'];
+const LIST = ['witch', 'hexer', 'cultist', 'alchemist', 'astrologer', 'lichpriest', 'rimescholar', 'scribe'];
 export const REDONE = [];
 for (const k of LIST) {
   try { const m = (await import('./' + k + '.js')).default; if (m) REDONE.push(m); }   // (a stub exports null: not begun)

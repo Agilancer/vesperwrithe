@@ -43,7 +43,7 @@ export default {
   draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); },
 };
 ```
-- The kind keeps its old numbers and rooms; it becomes a family of its own on the old family's atlas (`e.atlas`).
+- The kind keeps its old numbers and rooms; it becomes a family of its own on a pack of its own, `foe_rd_KK` (`e.atlas`): the old family's missile frames are NOT in it, so paint your own `shots`.
 - Driving clips: `F.anim(e, name, restart)`, `F.frame(e)`, `F.done(e)`, `F.an(e)` (the clip: `hit`, `pt`, `ev`, `body`).
   Before a blow or a spell: `if (!F.engage(e, 'cast')) return;` (the attack token: at most two melee and two ranged
   foes strike at once), and `F.releaseToken(e)` when it ends. `F.telegraph(e, 'glint' | 'heavy', ticks, { tip })` on

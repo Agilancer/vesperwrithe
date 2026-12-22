@@ -20,13 +20,13 @@ function knuckle(L, c, r, Rp, i = 4) {
 
 // ---------------------------------------------------------------- her head, pixelled by hand (pivot: the nape)
 // 1-5 skin, h H g hair, m the dark of socket and mouth, e the hex-light in her eye, w a wart, t a tooth
-const HP = { 1: SKIN[1], 2: SKIN[2], 3: SKIN[3], 4: SKIN[4], 5: SKIN[5], h: HAIR[3], H: HAIR[4], g: HAIR[2], m: SKIN[0], e: HEX[4], w: D.skinR[2], t: HAIR[5] };
+const HP = { 1: SKIN[1], 2: SKIN[2], 3: SKIN[3], 4: SKIN[4], 5: SKIN[5], h: HAIR[3], H: HAIR[4], g: HAIR[2], m: SKIN[0], e: HEX[4], E: HEX[5], w: D.skinR[2], t: HAIR[5] };
 const HEADS = [grid(`
   .....34444443....
   ....3444444443...
   ...g344mmmm443...
-  ..Hg34mem34444...
-  ..hg3344433455...
+  ..Hg3mmEEm4444...
+  ..hg33mmm33455...
   .Hhg3334432345543
   .hgg2334432.23455
   .Hhg223m33...234.
@@ -40,8 +40,8 @@ const HEADS = [grid(`
   .....34444443....
   ....3444444443...
   ...g34mmmm4443...
-  ..Hg34mem34444...
-  ..hg3344433455...
+  ..Hg3mmEEm4444...
+  ..hg33mmm33455...
   .Hhg3334432345543
   .hgg2334432.23455
   .Hhg223m33...234.
@@ -68,7 +68,23 @@ const CROWS = [grid(`
   .cdddddddddc.
   cddc.cdc.cddc
   cc...cc....cc
-  .............`, CP)];
+  .............`, CP), grid(`
+  ddd.............ddd
+  cdddd.........ddddc
+  .cddddd.....dddddc.
+  ..ccddddd.dddddcc..
+  ....ccdddddddcc....
+  ......cddddddkyy...
+  .......cdddc.......
+  ........ckc........`, CP), grid(`
+  ...................
+  ......cddddc..yy...
+  ...cdddddddddk.....
+  .cdddddddddddddc...
+  cdddc..cddc..cdddc.
+  cdc.....cc.....cdc.
+  cc..............cc.
+  ...................`, CP)];
 // her hex: an evil eye of green fire, its lash streaming behind (it flies to the right)
 const XP = { a: HEX[2], b: HEX[3], c: HEX[4], d: HEX[5], m: HEX[1], k: HEX[0] };
 const HEXES = [`
@@ -210,7 +226,7 @@ function paint(st, f, p) {
     const g = JT.at(16.6, 2); L.rect(R(g[0] - 1), R(g[1] - 1), 2, 2, GOLD[4]);   // the clasp at her throat
   }, { sep: CLOAK[0] });
   // ---- the head and the hat
-  const crown = p.hatAt || add(hd, [2.4, -11.4]), JH = joint(P(crown), p.hatA ?? 186 + p.hat, 3);
+  const crown = p.hatAt || add(hd, [1.6, -12.6]), JH = joint(P(crown), p.hatA ?? 192 + p.hat, 3);
   st.part((L) => { tube(L, [P(wT(16, 1.6)), P(add(hd, [1, -2]))], 3, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.head], [5, 12], hd); }, { sep: SKIN[0] });
   st.part((L) => hat(L, JH), { sep: DRESS[0] });
   // ---- the near arm
@@ -227,10 +243,14 @@ function paint(st, f, p) {
 function burst(st, f, p) {
   const { P } = st, b = p.burst, c = [0, -30], SM = [DRESS[1], DRESS[2], DRESS[4]];
   st.part((L) => {
-    if (b < 3) { puff(L, P(add(c, [0, 8 - b * 3])), 14 - b * 4, 3 + b, SM); puff(L, P(add(c, [-6 + b * 2, -6 - b * 4])), 10 - b * 3, 9 + b, SM); }
+    for (let i = 0; i < 10 - b * 2; i++) {   // scraps of her gown and cloak, torn and turning
+      const a = i * 2.4 + 0.5, r = 4 + b * 5 + hash(i, 7, 1) * 6, q = P(add(c, [Math.cos(a) * r * 1.2, Math.sin(a) * r + b * 3])), s = 3 + hash(i, 7, 2) * 3, t = hash(i, 7, 3) * 6.28 + b, Rp = i % 3 ? DRESS : CLOAK;
+      L.poly([0, 2.2, 3.6, 4.6].map((d, n) => [q[0] + Math.cos(t + d) * s * (n === 2 ? 0.5 : 1), q[1] + Math.sin(t + d) * s * (n === 2 ? 0.5 : 1)]), Rp[2]); L.px(R(q[0]), R(q[1] - 1), Rp[4]);
+    }
     for (let i = 0; i < 4; i++) { const q = add(c, [sin(i * 2.1 + 0.6) * (5 + b * 2.5), 14 + b * 5 + i * 3 - (i & 1) * 9]); if (q[1] < -2) { const [x, y] = P(q).map(R); L.rect(x, y, 2, 1, CROW[3]); L.px(x + ((b + i) & 1 ? 2 : -1), y + 1, CROW[2]); L.px(x + 1, y, CROW[4]); } }
   });
-  st.part((L) => { for (let i = 0; i < 5; i++) { const a = -1.2 + i * 0.62, r = 9 + b * 8 + (i & 1) * 4, q = add(c, [Math.cos(a) * r * (i < 3 ? 1 : -1), -Math.abs(sin(a)) * r * 0.7 - b * 2 + (i - 2) * 4]); st.stamp(L, CROWS[(b + i) & 1], [6, 4], q, q[0] < 0); } });
+  if (b === 0) st.part((L) => hat(L, joint(P([4, -53]), 206, 3)), { sep: DRESS[0] });   // her hat, a moment longer than she
+  st.part((L) => { for (let i = 0; i < 8; i++) { const a = -1.3 + i * 0.44, r = 10 + b * 8 + (i % 3) * 5, q = add(c, [Math.cos(a) * r * (i & 1 ? -1 : 1), -Math.abs(sin(a)) * r * 0.7 - b * 2 + (i - 4) * 3]), big = i < 3; st.stamp(L, CROWS[(big ? 2 : 0) + ((b + i) & 1)], big ? [9, 4] : [6, 4], q, q[0] < 0); } });
   return st.done({ keep: (c2) => GLOW.has(c2), anch: { cloakN: [0, -300], cloakF: [0, -300], ribbon: [0, -300], mid: c } });
 }
 // brought down: a heap of cloak on the floor, her boots out of it, the hat come to rest on top, the besom beside
