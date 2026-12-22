@@ -24,6 +24,8 @@ export const nq = (q) => [q.nx, q.ny, q.nz];
 // every master tone's own ramp, so a line where one part passes another is that part's own dark
 const TONE = new Map(); (function walk(o) { if (Array.isArray(o)) { if (o.length > 2 && o.every((v) => typeof v === 'number')) o.forEach((c, i) => { if (!TONE.has(c)) TONE.set(c, [o, i]); }); return; } if (o && typeof o === 'object') for (const k of Object.keys(o)) walk(o[k]); })({ ...PAL });
 export const MASTER = new Set([0, ...TONE.keys()]);
+// a master tone moved along its own ramp (+ lighter), and where on it it stands
+export const shiftTone = (c, d) => { const t = TONE.get(c); return t ? t[0][clamp(t[1] + d, 0, t[0].length - 1)] : c; };
 const darkOf = (c, d = 2) => { const t = TONE.get(c); return t ? t[0][Math.max(0, t[1] - d)] : c; };
 
 // ------------------------------------------------------------------------------------------------ the skeleton
@@ -70,8 +72,10 @@ export class Ctx {
   constructor(V, g, s, p) { this.V = V; this.g = g; this.s = s; this.p = p; this.k = g.k; this.ids = new Map(); this.soft = new Set(); this.M = s.M; this.T = s.trim; this.D = s.under; this.keep = new Set((s.oath || PAL.FOES_GARRISON.oath).slice(1)); }
   G(name) { let i = this.ids.get(name); if (!i) this.ids.set(name, (i = this.ids.size + 1)); return i; }
   // a ring of rows: pts(i, j) -> [x, y, z]
-  rings(n, m, pts, shade, g, o) { this.V.mesh(Array.from({ length: n }, (_, i) => Array.from({ length: m + 1 }, (_, j) => pts(i, j))), shade, this.G(g), o); }
-  tube(a, r, shade, g, o) { this.V.tube(a, r.map((v) => v * this.k), shade, this.G(g), o); }
+  // s.grand(ctx, part, shade, radii) -> shade: a second, finer hand on a great armour's plates, in the picture's own pixels
+  // (tools/art/bosses/_panoply.mjs); a knight of a man's size has none
+  rings(n, m, pts, shade, g, o) { if (this.s.grand) shade = this.s.grand(this, g, shade, null, n); this.V.mesh(Array.from({ length: n }, (_, i) => Array.from({ length: m + 1 }, (_, j) => pts(i, j))), shade, this.G(g), o); }
+  tube(a, r, shade, g, o) { if (this.s.grand) shade = this.s.grand(this, g, shade, r); this.V.tube(a, r.map((v) => v * this.k), shade, this.G(g), o); }
 }
 // a plate round a bone, from a to b: rolled at its foot with trim, its ridge catching the light. o: d (steps darker), hem
 // (its share that is roll), trim (ramp or null), ridge (s where the crease runs), lames [q...] (the joints cut across it)
@@ -253,7 +257,7 @@ export function drawKnight(s, sk, p, o = {}) {
   if (cut !== 'head') drapes(c);
   if (up && s.after) s.after(c);
   if (p.extra) p.extra(c);
-  const R = V.resolve(s.need ?? 0.5); F.img = R.img; F.c = c;
+  const R = V.resolve(s.need ?? 0.5); F.img = R.img; F.c = c; F.grp = R.grp;
   if (!p.air) for (let y = F.oy; y < F.h; y++) for (let x = 0; x < F.w; x++) { F.img.d[y * F.w + x] = 0; }
   finishPixels(F.img, R.grp, R.dep, c);
   if (p.under) for (const fn of [].concat(p.under)) fn(F, c);
@@ -271,7 +275,7 @@ function hollow(c) { const { g } = c; c.rings(2, 18, (i, j) => { const th = (j /
 const bay = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export function dissolve(im, d) { for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) if ((bay[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] + 0.5) / 16 < d) im.px(x, y, 0); }
 // lines where one part passes in front of another, stray pixels taken into the cluster they stand in, the moon at his back
-function finishPixels(im, grp, dep, c) {
+export function finishPixels(im, grp, dep, c) {
   const w = im.w, h = im.h, src = Uint32Array.from(im.d), D4 = [1, -1, w, -w];
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (!src[i]) continue; let line = 0;
     for (const [d, lit] of [[1, 0], [-w, 0], [-1, 1], [w, 1]]) { const j = i + d; if (!src[j] || (grp[j] === grp[i] && dep[j] - dep[i] < 4) || dep[j] - dep[i] < 0.8) continue; const a = TONE.get(src[i]), b = TONE.get(src[j]); if (!lit || (a && b && a[0] === b[0] && Math.abs(a[1] - b[1]) < 2)) line = Math.max(line, lit ? 1 : 2); }
@@ -286,7 +290,7 @@ function finishPixels(im, grp, dep, c) {
 function burn(F, c, grp) { const O = c.s.oath || PAL.FOES_GARRISON.oath, w = F.w, d = F.img.d, id = [c.ids.get('helm'), c.ids.get('loose')], e = c.p.eye || 0, lit = []; if (e >= 2) return; for (let i = w; i < d.length - w; i++) if (id.includes(grp[i]) && (d[i] === O[3] || d[i] === O[4])) lit.push(i); if (!lit.length) return;
   const dim = (i) => { if (lit.includes(i) || !d[i]) return; const t = TONE.get(d[i]); if (d[i] === INK || (t && t[1] < 3)) d[i] = O[1]; }; for (const i of lit) { dim(i - 1); dim(i + 1); dim(i + w); dim(i - w); }
   if (e === 1) { d[lit[lit.length - 1]] = O[4]; const x0 = Math.min(...lit.map((i) => i % w)), y = Math.min(...lit.map((i) => Math.floor(i / w))); [[-1, -1, 3], [-2, -1, 2], [-3, -2, 2], [-4, -2, 1], [-5, -3, 1]].forEach(([a, b, t]) => { d[(y + b) * w + x0 + a] = O[t]; }); } }
-function outline(F, s) { const src = Img.from(F.img), w = F.w, h = F.h; F.img.outline(INK); if (s.selout === false) return;
+export function outline(F, s) { const src = Img.from(F.img), w = F.w, h = F.h; F.img.outline(INK); if (s.selout === false) return;
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (src.d[i] || !F.img.d[i] || src.d[i - w]) continue; const nb = src.d[i + w] || (src.d[i - 1] && !src.d[i + 1] ? src.d[i - 1] : 0), t = nb && TONE.get(nb); if (t && t[1] >= 3 && t[0].length > 4) F.img.d[i] = t[0][t[1] >= 5 ? 1 : 0]; } }
 
 // ------------------------------------------------------------------------------------------------ the smear

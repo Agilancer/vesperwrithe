@@ -1,17 +1,21 @@
 // The boss of the Castle Approach in the City State of Phobos: the Gate Captain, who holds the Castle Gate at the top
-// of the switchback road. A huge man in blackened plate under the city's blood red, a great helm with the two flame
-// horns of Velscour's mark, a tower shield and a bastard sword (art: tools/art/bosses/approach.mjs -> boss_approach;
+// of the switchback road. A huge man in blackened plate under the city's blood red, and all of him his gate: a great helm
+// with a portcullis for a face and the two flame horns, shoulders like towers, a shield as tall as a door and a bastard
+// sword (art: tools/art/bosses/approach.mjs -> boss_approach, and boss_approach_broken from the shield's breaking on;
 // his yard: tools/art/packs/phobos_arenas.mjs -> arena_approach). The hardest fight in Phobos.
 //   One: behind the shield (blows from the front ring off it while he stands guard). The cleave, from over his right
-//     shoulder into the stones ahead; the bash, the shield driven down so a quake runs along the yard; the charge
+//     shoulder into the stones ahead; the shove, the shield thrown in the face of a man too near it; the bash, its teeth
+//     driven down so a quake runs along the yard; the charge
 //     behind the shield (it smashes the pavises); the call, and a volley of crossbow bolts from the wall walk onto the
 //     marked stones (a pavise between him and the wall catches them).
-//   Two (the shield breaks under the blows): the sword in both hands, faster; the leaping cleave; the roar, and the
+//   Two (the shield breaks under the blows): the sword in both hands, faster; the reave, drawn round
+//     at the height of a man's head (get under it), and sometimes straight on into the cleave; the leaping cleave; the roar, and the
 //     gate's teeth, spiked grilles, drop from the gallery slots across the yard on their shadows; more volleys.
 // A boss module: see the contract at the top of src/bosses/index.js.
-const T = 16, AT = 'arena_approach';
+import { need } from '../assets.js';
+const T = 16, AT = 'arena_approach', A1 = 'boss_approach', A2 = 'boss_approach_broken';
 // how hard each thing hits, times his atk
-const DMG = { cleave: 1.15, land: 1.4, bash: 1.0, wave: 0.8, charge: 1.15, bolt: 0.55, teeth: 1.0 };
+const DMG = { cleave: 1.15, land: 1.4, bash: 1.0, shove: 0.7, reave: 1.05, wave: 0.8, charge: 1.15, bolt: 0.55, teeth: 1.0 };
 // the gallery slots the gate's teeth drop from (tile columns), and where the pavises stand
 const SLOTS = [15, 30, 45, 60, 75, 90, 105];
 const PAVISES = [26, 47, 74, 95];
@@ -63,7 +67,7 @@ export default lean({
 
   init(e, F) {
     e.ph = 1; e.cd = 70; e.volley = 300; e.teethCd = 200; e.leapCd = 120; e.blocked = 0; e.marks = []; e.teeth = [];
-    e.fy = e.y; e.pav = PAVISES.map((x) => ({ x: x * T + 8, hp: 1 }));
+    e.fy = e.y; e.atlas = A1; need(A2); e.pav = PAVISES.map((x) => ({ x: x * T + 8, hp: 1 }));
   },
 
   hit(e, dmg, a, F) {
@@ -76,23 +80,26 @@ export default lean({
     e.blocked = 0;
   },
 
-  die(e, F) { return true; },
+  die(e, F) { if (need(A2)) e.atlas = A2; return true; },
 
   think(e, F) {
     const p = F.p, s = F.st(e), dx = p.x - e.x, ad = Math.abs(dx), rw = F.G.rw; e.st++;
     e.box = [e.x - 34, e.y - 196, 68, 196];
+    need(A2);   // (his by the time the shield goes)
     tickHazards(e, F);
     if (e.volley > 0) e.volley--; if (e.teethCd > 0) e.teethCd--; if (e.leapCd > 0) e.leapCd--;
     // the shield gives way at a little over half his life
-    if (e.ph === 1 && e.hp <= e.hpMax * 0.55 && e.state !== 'shatter' && e.ground && (e.state === 'idle' || e.state === 'walk' || e.st > 20)) { go(e, F, 'shatter'); F.sfx('slam'); F.shake(8); F.freeze(10); }
+    if (e.ph === 1 && e.hp <= e.hpMax * 0.55 && e.state !== 'shatter' && e.ground && (e.state === 'idle' || e.state === 'walk' || e.st > 20) && need(A2)) { e.atlas = A2; go(e, F, 'shatter'); F.sfx('slam'); F.shake(8); F.freeze(10); }
     const two = e.ph === 2, idleA = two ? 'idle2' : 'idle', walkA = two ? 'walk2' : 'walk';
     switch (e.state) {
       case 'idle': case 'walk': {
         F.face(e); if (e.cd > 0) e.cd--;
         if (e.cd <= 0 && e.ground) {
-          if (e.volley <= 0 && ad > 120) { e.volley = two ? 520 : 640; return go(e, F, 'call'); }
+          if (e.volley <= 0 && ad > 120) { e.volley = two ? 520 : 640; return go(e, F, 'call', two ? 'call2' : 'call'); }
           if (two && e.teethCd <= 0) { e.teethCd = 560; return go(e, F, 'roar'); }
-          if (ad < 175) return go(e, F, two ? 'cleave2' : (Math.random() < 0.6 ? 'cleave' : 'bash'));
+          if (!two && ad < 96 && Math.sign(dx) === e.face && !e.shoved && F.rnd(0, 1) < 0.55) { e.shoved = true; return go(e, F, 'shove'); }
+          e.shoved = false;
+          if (ad < 175) return go(e, F, two ? (F.rnd(0, 1) < 0.45 ? 'reave' : 'cleave2') : (Math.random() < 0.6 ? 'cleave' : 'bash'));
           if (two && ad < 560 && e.leapCd <= 0) { e.leapCd = 260; return go(e, F, 'leap'); }
           if (!two && ad > 280 && Math.random() < 0.35) return go(e, F, 'chargeIn');
           if (!two && ad > 200 && ad < 420 && Math.random() < 0.25) return go(e, F, 'bash');
@@ -109,6 +116,20 @@ export default lean({
         if (!strike && e.wasStrike) { e.impT = e.st; const [tx] = tip(e, F); F.shake(7); F.sfx('slam'); F.spawnFx('dust', tx, e.y); F.debris(tx, e.y - 4, 8, ['#3a3a4a', '#5c5a6c', '#8a8696']); if (two) quake(e, F, tx, e.face, 3.6); }
         e.wasStrike = strike;
         if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = two ? 32 : 48; }
+        break;
+      }
+      case 'shove': {
+        const i = F.frame(e);
+        if (frameIn(e, F, 'hit')) { const q = F.an(e).pt.sc[i]; F.strike(e, [16, -124, q[0] - 4, 124], Math.round(s.atk * DMG.shove)); if (!e.wasStrike) { F.sfx('swingHeavy'); F.shake(4); F.spawnFx('dust', e.x + e.face * 60, e.y); } F.walk(e, 1); e.wasStrike = true; }
+        if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = 26; }
+        break;
+      }
+      case 'reave': {   // over a man's head if he is down, never over it if he is up
+        const strike = frameIn(e, F, 'hit');
+        if (strike) { const q = F.an(e).pt.tip[F.frame(e)]; if (!e.hitDone && F.strike(e, [14, -96, Math.max(60, q[0] - 10), 58], Math.round(s.atk * DMG.reave))) e.hitDone = true; if (!e.wasStrike) { F.sfx('swingHeavy'); F.shake(3); } }
+        e.wasStrike = strike;
+        if (!strike && e.st > 34 && ad < 190 && e.chain === undefined) e.chain = F.rnd(0, 1) < 0.5;
+        if (F.done(e) || (e.chain && e.st > 44)) { const on = e.chain; e.chain = undefined; if (on) { F.face(e); return go(e, F, 'cleave2'); } go(e, F, 'idle', idleA); e.cd = 30; }
         break;
       }
       case 'bash': {
@@ -140,7 +161,7 @@ export default lean({
       }
       case 'shatter': {
         if (e.st === 1) { e.ph = 2; F.debris(e.x + e.face * 46, e.y - 110, 26, ['#2a0410', '#7a1420', '#bc3438', '#3a3a4a', '#8a8696']); F.spawnFx('burst_big', e.x + e.face * 46, e.y - 110); }
-        if (F.done(e)) { go(e, F, 'idle2'); e.cd = 30; e.teethCd = 90; }
+        if (F.done(e)) { go(e, F, 'idle', 'idle2'); e.cd = 30; e.teethCd = 90; }
         break;
       }
       case 'hurt': case 'hurt2': {
@@ -167,7 +188,7 @@ export default lean({
       }
       case 'land': {
         if (frameIn(e, F, 'hit')) blade(e, F, Math.round(s.atk * DMG.land));
-        if (F.done(e)) { go(e, F, 'idle2'); e.cd = 36; }
+        if (F.done(e)) { go(e, F, 'idle', 'idle2'); e.cd = 36; }
         break;
       }
       default: go(e, F, 'idle', idleA);
@@ -194,7 +215,7 @@ export default lean({
     for (const t of e.teeth) { if (t.warn > 0) F.drawFrame(ctx, e, t.warn > 20 || (t.warn >> 2) & 1 ? 'ap_shadow' : 'ap_shadow2', t.x - cx, t.floor - cy, false, null); F.drawFrame(ctx, e, 'ap_grille', t.x - cx, t.y - cy, false, null); }
     F.drawAnim(ctx, e, sx, sy);
   },
-}, { atk: (e) => /^(cleave2?|bash|chargeIn|charge|call|shatter|leap|air|land)$/.test(e.state), reel: (e) => /^hurt2?$/.test(e.state), hug: 0.11, hugN: 130 });
+}, { atk: (e) => /^(cleave2?|reave|shove|bash|chargeIn|charge|call|shatter|leap|air|land)$/.test(e.state), reel: (e) => /^hurt2?$/.test(e.state), hug: 0.11, hugN: 130 });
 
 // ---------------------------------------------------------------- the yard's hazards
 function blockedBy(e, F) { const nx = e.x + e.face * 46; return e.teeth.some((t) => t.down && Math.abs(t.x - nx) < 26); }

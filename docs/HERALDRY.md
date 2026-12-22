@@ -622,13 +622,13 @@ Every non-atelier plate gets an arch, bays, pier and standards from `commissions
 | foes/_recast_court.mjs | Footman | plain livery | V button or badge, optional |
 | foes/regents.mjs:216 | Regents | sun and moon, per pale | leave: own |
 | foes/deep.mjs:245 | bell crab | cracked bronze bell | leave |
-| bosses/_knight.mjs:163,173,179 | shared knight: `standardPaint`, `markPaint`, `shieldPaint` | red banner; "an iron ring with two red flame horns" | **V (fixes the barracks general and the approach lord)** |
+| bosses/_knight.mjs:163,173,179 | shared knight: `standardPaint`, `markPaint`, `shieldPaint` | red banner; "an iron ring with two red flame horns" | **V (fixes the barracks general and the approach lord)** (both are painted elsewhere now: done in `bosses/barracks.mjs` and `bosses/approach.mjs`) |
 | bosses/_knight.mjs:335 | great helm | flame horns on crown | leave: helm form |
-| bosses/approach.mjs:114,155,157 | pavises, arms over gate, tower banners | ring and horns | V shield / relief / banner |
-| bosses/hall.mjs:154,156,252 | hall knight tabard, shield | castle's gold bell | V tabard, V shield (`MARK` frames too) |
-| bosses/keep.mjs:54,174,207,234,259,273 | heralds, Seneschal | "the castle's bell, the device every herald wears" | V throughout |
-| bosses/cloister.mjs:240 | Marble Warden | gilt bell on tabard | V tabard; shield statue pose at :484 too |
-| bosses/armoury.mjs:75 | Elder and suits | "the device: a silver pale" | V tabard |
+| bosses/approach.mjs:114,155,157 | pavises, arms over gate, tower banners | ring and horns | done: his shield (31 px, crowned), his tabard, the pavises, the arms over the gate, the tower banners |
+| bosses/hall.mjs:154,156,252 | hall knight tabard, shield | castle's gold bell | done: V tabard, V shield |
+| bosses/keep.mjs:54,174,207,234,259,273 | heralds, Seneschal | "the castle's bell, the device every herald wears" | done: the V on Gules' banner and the heralds' tabards, a V seal on the Seneschal's chain |
+| bosses/cloister.mjs:240 | Marble Warden | gilt bell on tabard | done |
+| bosses/armoury.mjs:75 | Elder and suits | "the device: a silver pale" | done: the Elder's tabard bears the V; the Younger's blue shield keeps its silver pale (no gold on blue) |
 | bosses/_spire_lord.mjs:209 | Velscour | "a trident in a ring" on tabard and over throne | **V, first priority** |
 | bosses/_spire_unbound.mjs:336 | throne back | his sigil in gilt frame | V |
 | bosses/tanners.mjs, boneyards.mjs, dukesrow.mjs | Watch bosses, Duke Ormolu | Watch / Duke's own dress | leave: own |

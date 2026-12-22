@@ -96,7 +96,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). A boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
-  piece by piece, the crescent smear, the moon rim) and is judged from `node tools/boss_sheets.mjs <out dir> <area>
+  piece by piece, the crescent smear, the moon rim), or, for the seven lords who are knights (`barracks`, `approach`, `clock`,
+  `hall`, `armoury`, `cloister`, `keep`), on the knights' own rig through `tools/art/bosses/_panoply.mjs`, and is judged from `node tools/boss_sheets.mjs <out dir> <area>
   [<base revision>]`, which films the real fight and lays out the lineup, the arena, every frame with its boxes, and
   each move's playback. Bake one boss with `node tools/bake_packs.mjs boss_<area>`. Balance is measured with `node tools/lord_bots.mjs <area>`
   (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). The bull (`barbican`) is not part of it. A lord's walk is shown by
