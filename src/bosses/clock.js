@@ -1,10 +1,12 @@
 // The boss of clock: The Pendulum Knight. Art: tools/art/bosses/clock.mjs -> atlas boss_clock.
 // A boss module: see the contract at the top of src/bosses/index.js.
 //
-// A clockwork knight in blued steel with a dial for a breastplate and a pendulum for a weapon. Everything it does keeps
-// time: its tells tick, and it moves in beats.
+// A clockwork knight in blued steel, with a doll's cracked face, a dial for a breastplate and a pendulum for a weapon, a
+// brass death's head for its bob and a blade like a new moon under it. Everything it does keeps time: its tells tick, and
+// it moves in beats.
 //   Low arc    it draws the pendulum back behind its heels and holds it, ticking: then swings it through the floor in
-//              front of it. Jump the bob.
+//              front of it. Jump the bob. And a pendulum comes back: it may hang there at the top of its arc a beat,
+//              ticking, and return the way it went. Jump it again.
 //   The drop   it lifts the pendulum over its helm and holds it there, ticking slower: then drops it on the floor before
 //              it. Be out from under it.
 //   Escapement it stands stock still a beat, then jerks a step forward with the bob thrust out before it; again, and
@@ -14,6 +16,8 @@
 // The tower's two great pendulums hang still overhead. At half life the knight winds its spring - the dial's hands race
 // - and the great pendulums let down and begin to swing, their bobs passing low through the floor of the hall: jump
 // them as they come. It is quicker in everything after.
+//   The hour   (after half life) the pendulum goes round before it like the hand of its own dial, a bell to every turn,
+//              the knight coming on behind it: give ground, and take the long rest it needs when the third has struck.
 //   A beat back a man inside the arc, it stands stock still a beat and jerks a step back off him, and the low arc comes
 //              at once: follow it in under the bob, or jump it.
 // THE DRIVING WEIGHT (its own): the clock's weight hangs on its chain from the lowest wheel. It runs down while the knight
@@ -26,7 +30,7 @@ const TELL = { sweep: 18, chop: 26, tick: 9, throw: 10 };
 
 export default lean({
   area: 'clock', id: 'clock', name: 'The Pendulum Knight',
-  hp: 385, atk: 8, def: 4, xp: 620, gold: [110, 180], w: 16, h: 118, touch: 0, armour: true,
+  hp: 385, atk: 8, def: 4, xp: 620, gold: [110, 180], w: 16, h: 126, touch: 0, armour: true,
   weak: ['storm', 'crush'], resist: ['thrust', 'slash'],
 
   // ---- the works of the tower: ledges climbing both walls in a stagger, four tiles apart, the middle left open for the
@@ -51,7 +55,7 @@ export default lean({
     e.wheels = [e.y - 444, e.y - 380, e.y - 316].map((y, i) => ({ x: mx, y: Math.round(y), dir: i % 2 ? 1 : -1, spin: 0, vx: 0, vy: 0 }));
     // the clock's driving weight on its chain from the lowest wheel: wound up into the dark
     e.wt = { x: mx, y0: Math.round(e.y - 316), L: WT_MIN, Lmax: 316 - 64, st: 'run', t: 0, sw: 0 };
-    e.box = [e.x - 16, e.y - 118, 32, 118];
+    e.box = [e.x - 16, e.y - 126, 32, 126];
   },
 
   think(e, F) {
@@ -68,19 +72,29 @@ export default lean({
         if (--e.cd > 0) break;
         const high = e.y - p.y > 48;
         if (!high && ad < 64 && Math.random() < 0.7) { go(e, F, 'backSet', 'tickSet'); e.hold = Math.round(TELL.tick * k); F.sfx('tick'); break; }   // a man inside the arc
-        const opts = high ? ['throw', 'throw', 'tick'] : ad < 120 ? ['sweep', 'chop', 'sweep', 'tick'] : ad < 260 ? ['tick', 'throw', 'chop', 'sweep'] : ['throw', 'tick', 'throw'];
+        const opts = high ? ['throw', 'throw', 'tick'] : ad < 120 ? (P2 ? ['sweep', 'chop', 'round', 'sweep', 'tick'] : ['sweep', 'chop', 'sweep', 'tick']) : ad < 260 ? (P2 ? ['tick', 'throw', 'round', 'chop', 'sweep'] : ['tick', 'throw', 'chop', 'sweep']) : ['throw', 'tick', 'throw'];
         let c = opts[F.irnd(0, opts.length - 1)]; if (e.last[0] === c && e.last[1] === c) c = opts[(opts.indexOf(c) + 1) % opts.length];
         if (e.force) { c = e.force; e.force = null; }   // a test can ask for one
         e.last.unshift(c); e.last.length = 2;
         if (c === 'sweep') go(e, F, 'sweepWind', 'sweepWind'); else if (c === 'chop') go(e, F, 'chopWind', 'chopWind');
         else if (c === 'tick') { go(e, F, 'tickSet', 'tickSet'); e.beats = P2 ? 4 : 3; e.hold = Math.round(TELL.tick * k); F.sfx('tick'); }
+        else if (c === 'round') { go(e, F, 'roundWind', 'roundWind'); F.sfx('tick'); }
         else go(e, F, 'throwWind', 'throwWind');
         break;
       }
       // the low arc: drawn back and held, ticking (the tell); then through the floor in front
       case 'sweepWind': if (F.done(e)) { go(e, F, 'sweepHold', 'sweepHold'); e.hold = Math.round(TELL.sweep * k); } break;
       case 'sweepHold': if (e.hold % 6 === 0) F.sfx('tick'); if (--e.hold <= 0) { go(e, F, 'sweep', 'sweep'); e.hitOnce = false; F.sfx('swingHeavy'); } break;
-      case 'sweep': { const i = F.frame(e); if (i >= 1 && i <= 3) bobHit(e, F, 16, 1); if (F.done(e)) recover(e, F, P2 ? 20 : 32); break; }
+      case 'sweep': { const i = F.frame(e); if (i >= 1 && i <= 3) bobHit(e, F, 16, 1); if (F.done(e)) { if (F.rnd(0, 1) < (P2 ? 0.6 : 0.35)) { go(e, F, 'ebb', 'ebb'); e.hitOnce = false; F.sfx('tick'); } else recover(e, F, P2 ? 20 : 32); } break; }
+      // the ebb: it hangs at the top of its arc a beat, ticking (the tell), and comes back the way it went
+      case 'ebb': { const i = F.frame(e); if (i === 0 && e.at % 6 === 0) F.sfx('tick'); if (i >= 1 && i <= 3) { if (!e.back) { e.back = true; F.sfx('swingHeavy'); } bobHit(e, F, 16, 1); } if (F.done(e)) { e.back = false; recover(e, F, P2 ? 24 : 36); } break; }
+      // the hour: round and round before it, a stroke of the bell to each turn, and it comes on behind it; then a long rest
+      case 'roundWind': F.face(e); if (F.done(e)) { go(e, F, 'round', 'round'); e.turns = 0; e.hitOnce = false; } break;
+      case 'round': {
+        if (e.at % 24 === 1) { e.hitOnce = false; e.turns++; F.sfx('toll'); F.sfx('swingHeavy'); F.shake(3); }
+        if (e.at < 72) { bobHit(e, F, 16, 0.9); F.walk(e, 1.3); } else recover(e, F, 46);
+        break;
+      }
       // a beat back: a man inside the arc, it stands stock still a beat and jerks a step back off him, the bob drawn
       // with it, and the low arc comes at once (follow it in under the bob, or jump it)
       case 'backSet': F.face(e); if (--e.hold <= 0) { go(e, F, 'back', 'walk'); e.hold = 10; F.sfx('dash'); } break;
@@ -89,7 +103,7 @@ export default lean({
       // the jam: a blow on the driving weight while it hangs low catches the train, and the knight seizes where it stands,
       // its dial's hands stuck and spitting sparks: every blow of his bites in full until the spring forces the train on
       case 'jam': {
-        F.anim(e, 'hurt'); if (e.hold % 14 === 0) { F.spawnFx('spark', e.x + e.face * 4, e.y - 82); F.sfx('tick'); }
+        F.anim(e, 'jam'); if (e.hold % 14 === 0) { F.spawnFx('spark', e.x + e.face * 4, e.y - 82); F.sfx('tick'); }
         if (e.hold % 4 === 0) e.x += (e.hold & 4 ? 1 : -1);
         if (--e.hold <= 0) { e.wt.st = 'wind'; F.sfx('rise'); recover(e, F, 12); }
         break;
@@ -165,14 +179,14 @@ export default lean({
     if (e.dt > 60) for (const q of e.pends) q.L = Math.max(0, q.L - 9);
     if (F.done(e) && e.dt > 120 && e.wheels.every((w) => w.broke)) F.gone(e);
   },
-}, { atk: (e) => /^(sweep|chop|tick|throw|roar|back)/.test(e.state), reel: (e) => e.state === 'jam', hug: 0.1, hugN: 110, dmg: 0.13 });
+}, { atk: (e) => /^(sweep|ebb|round|chop|tick|throw|roar|back)/.test(e.state), reel: (e) => e.state === 'jam', hug: 0.1, hugN: 110, dmg: 0.13 });
 
 // ---------------------------------------------------------------- helpers
 function go(e, F, state, anim) { e.state = state; if (anim) F.anim(e, anim, true); }
 function recover(e, F, n) { e.state = 'recover'; e.hold = n; F.anim(e, 'idle'); }
 const hb = (p) => [p.x - 6, p.y - (p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? 34 : p.state === 'slide' ? 22 : 54), 12, p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? 34 : p.state === 'slide' ? 22 : 54];
-function anchor(e, F, k) { const an = F.an(e), i = F.frame(e); return (an && an[k] && an[k][i]) || [20, -40]; }
-function setBox(e) { const h = e.state === 'chop' || e.state === 'sweep' ? 104 : 118; e.box[0] = e.x - 16; e.box[1] = e.y - h; e.box[3] = h; }
+function anchor(e, F, k) { const an = F.an(e), i = F.frame(e); return (an && an.pt && an.pt[k] && an.pt[k][i]) || [20, -40]; }
+function setBox(e) { const h = e.state === 'chop' || e.state === 'sweep' ? 110 : 126; e.box[0] = e.x - 16; e.box[1] = e.y - h; e.box[3] = h; }
 // the bob of its pendulum, where the frame has it: a round blow
 function bobHit(e, F, r, m) {
   if (e.hitOnce || F.p.dead) return; const b = anchor(e, F, 'bob'), x = e.x + b[0] * e.face, y = e.y + b[1];
@@ -206,7 +220,7 @@ const wtAt = (e) => { const w = e.wt; return [w.x + Math.round(Math.sin(w.sw) * 
 function tickWeight(e, F, P2) {
   const w = e.wt; w.sw += 0.05; e.cue = null;
   if (e.dying || e.state === 'death') return;
-  const moving = /^(sweep|chop|tick|throw|back)/.test(e.state);
+  const moving = /^(sweep|ebb|round|chop|tick|throw|back)/.test(e.state);
   if (w.st === 'run') { if (moving) { w.L = Math.min(w.Lmax, w.L + (P2 ? 1.8 : 1.4)); if (w.L >= w.Lmax) { w.st = 'low'; w.t = 0; F.sfx('tick'); } } }
   else if (w.st === 'low') { if (++w.t % 30 === 0) F.sfx('tick'); if (w.t > (P2 ? 150 : 190)) w.st = 'wind'; }
   else if (w.st === 'wind') { w.L = Math.max(WT_MIN, w.L - 3); if (w.L <= WT_MIN) w.st = 'run'; }
@@ -215,7 +229,7 @@ function tickWeight(e, F, P2) {
   if (struck(e, F, [b[0] - 16, b[1] - 16, 32, 32], 'wt')) {
     w.st = 'jam'; F.sfx('thud'); F.sfx('door'); F.shake(6); F.freeze(4); F.spawnFx('spark', b[0], b[1]); F.debris(b[0], b[1], 6, ['#6a4418', '#a07024', '#f4d470']);
     for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true;
-    go(e, F, 'jam', 'hurt'); e.hold = 110; e.hitOnce = true; e.cue = null;
+    go(e, F, 'jam', 'jam'); e.hold = 110; e.hitOnce = true; e.cue = null;
   }
 }
 
