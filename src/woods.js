@@ -288,8 +288,8 @@ const BUILD = {
   woods_2(k) {
     k.ground([['f', 14], ['u', 1], ['f', 8], ['u', 2], ['f', 61], ['d', 3]], 20);
     k.water(36, 84, 19, 24);
-    k.canopy(4, { over: [296, 420, 142] });   // (the lost watch's bowed hood shows under it)
-    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(28, { v: 3, crownY: 1 }); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
+    k.canopy(4, { over: [282, 436, 116] });   // (the lost watch stands clear under it, wings and all)
+    k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(28, { v: 3, crownY: -2 }); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
     k.feat('rootplate', 36 * TILE, 17 * TILE, { layer: 'over' });   // at the brink, over the ground and the trunk's end: the butt of the bole runs on into it, its hollow in the bank beside it
     k.stand('fbole', 7, { layer: 'front' }); k.stand('fbole', 113, { layer: 'front' });   // a bole near the eye, at the room's ends only
     k.log(36, 49, 17, 'giant'); k.log(55, 66, 18, 'giant'); k.log(72, 84, 17, 'giant');
