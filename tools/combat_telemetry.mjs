@@ -21,11 +21,11 @@ for (const spec of rooms) {
   await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 15000 }).catch(() => {});
   await page.evaluate(() => window.__game.stop());
   if (extra) await page.evaluate(async (ks) => {
-    const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need } = await import('/src/assets.js'), { KINDS } = await import('/src/foes.js'), G = window.__game.G, p = G.player;
+    const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need } = await import('/src/assets.js'), { KINDS } = await import('/src/foes.js'), { FAMILIES } = await import('/src/foes/index.js'), G = window.__game.G, p = G.player;
     window.__game.step(30);
     ks.forEach((k, i) => { const sd = i % 2 ? -1 : 1, x = Math.max(40, Math.min(G.rw - 40, p.x + sd * (110 + 40 * Math.floor(i / 2)))), y = floorAt(x, p.y - 40, p.y + 40, false) ?? p.y;
       const K = KINDS[k]; spawnAt(k, x, K && K.fly ? y - 60 : y, 2, { awake: true }); });
-    for (const k of new Set(ks)) if (KINDS[k]) need('foe_' + KINDS[k].family);
+    for (const k of new Set(ks)) if (KINDS[k]) need((FAMILIES[KINDS[k].family] || {}).atlas || 'foe_' + KINDS[k].family);
     await new Promise((r) => setTimeout(r, 1500));
   }, extra.split(','));
   await page.evaluate(() => {

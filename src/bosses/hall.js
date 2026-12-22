@@ -26,8 +26,8 @@
 //                into the back of it, twice: the shield rings, and each time a crest of cold fire runs off its foot along
 //                the carpet. Jump them; or be behind it, where there is only its back. The bell never lies down for it,
 //                so it does this wary of its bell as well
-//   the wheel    (both hands on the haft) the bell drawn back low, then taken right round it twice at the height of a
-//                man's chest while it walks him down: slide under it or jump it, ducking is not enough. It cannot stop
+//   the wheel    (both hands on the haft) the bell drawn back at its shoulder, then taken right round it twice at the height
+//                of a man's head while it walks him down: stoop under it (as the low sweep is jumped). It cannot stop
 //                it: the bell drags it back on its heels, and the plate is whole (as after the toll)
 //   at the wall  no bash at a man with no floor behind him and no shove at a man with his back to the wall: there the
 //                slam is brought down where he stands, or close in, the bell at his feet. The wall is no refuge
