@@ -41,6 +41,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //             animation marks its live frames gets the held windup by itself (heavy ones the crimson tell)
 //   leadAim(x, y, speed, lead, up)   a missile's velocity that leads his run;  afterimage(e, tint) / trail(e, ticks, tint)
 //   hit streaks: three quick unblocked blows and a light foe hops clear, an armoured one sweeps round in hyper-armour
+//     (only with a sweeping clip of its own: one without shrugs them off and brings its own next blow early)
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { G, storeSave, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
@@ -196,7 +197,8 @@ export const F = {
     const dx = F.dx(e), adx = Math.abs(dx), s = Math.sign(dx) || e.face, sty = F.style(e);
     if (Math.abs(F.dy(e)) > 60 || adx > hi + 60 || (sty === 'ranged' && !(e.wvT > 0))) return false;   // a shooter keeps its own band (and its own escape)
     if (e.wvT > 0) {
-      e.wvT--; F.face(e);
+      e.wvT--; F.face(e); e.wvAt = G.tick;
+      if (e.wvD < 0 && animOf(e, 'back')) { if (e.anim !== 'back') setAnim(e, 'back'); e.wvB = true; }   // giving ground has a clip of its own, if it was painted
       if (e.wvD && (e.wvD < 0 || adx > lo)) { const rm = e.fam && rootMoves(e, 'walk'); if (!rm || e.wvD < 0) F.nudge(e, s * e.wvD * e.wvS); }
       if (e.wvT <= 0 || (e.wvD > 0 && adx <= lo)) { e.wvT = 0; setAnim(e, 'idle'); }
       return true;
@@ -467,6 +469,8 @@ function streak(e, a, dmg) {
   e.hs = 0; e.esc = G.tick + 200;
   if (st.fly) { const s = Math.sign(e.x - G.player.x) || 1; e.vx = s * 3.2; e.vy = -2.4; e.reel = 0; F.trail(e, 14); return; }
   if (!e.ground) return;
+  // (a kind with no such blow painted never strikes unseen: it shrugs the blows off and its own next move, with its own tell, comes early)
+  if ((F.style(e) === 'heavy' || st.armour) && !pickAnim(e, SWEEP)) { e.reel = 0; e.hyper = Math.max(e.hyper || 0, 40); e.cd = Math.min(e.cd ?? 0, 10); return; }
   if (F.style(e) === 'heavy' || st.armour) { e.reel = 0; e.mv = mv(e, 'sweep'); F.telegraph(e, 'heavy', 26, { hold: false }); return; }
   e.reel = 0; if (!F.hopBack(e, 1.2)) { if (F.agile(e)) F.vault(e, G.player.x - Math.sign(e.x - G.player.x) * 40); }
   if (e.mv) { e.mv.after = (q) => { q.cd = Math.min(q.cd ?? 0, 8); }; spawnFx('dust', e.x, e.y); }
@@ -621,7 +625,7 @@ export function hitFoe(e, a, p, onDown) {
   const hx = b[0]+b[2]/2;
   impact(hx - dir * 2, hy, a.cls, dir, a.cls === 'heavy' || crit, fluid);
   if (st.bleeds !== false && !st.bloodless) blood(hx, hy, a.cls === 'heavy' ? 10 : 5, dir, 1, fluid);
-  if (!a.soft) { G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : 2); }
+  if (!a.soft) { G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : a.thump ? 3 : 2); }
   if (e.hp <= 0) { kill(e, dir, onDown, b, fluid); return; }
   sfx(a.cls === 'heavy' ? 'squelch' : 'hit');
   if (!st.armour && !e.boss && !(e.hyper > 0) && !e.mv) { e.reel = st.reel ?? 10; e.vx = dir * (a.cls === 'heavy' ? 2.6 : 1.4); }
@@ -775,6 +779,7 @@ export function updateFoes(onDown) {
     else if (fam.think && !technique(e, st)) {
       activeFoe = e;
       try { fam.think(e, F); } finally { activeFoe = null; }
+      if (e.wvB && e.wvAt !== G.tick) { e.wvB = false; if (e.anim === 'back' && (e.state || 'idle') === 'idle') setAnim(e, 'idle'); }   // its weaving broken off, it never treads backward on the spot
       if (e.boss && !e.liveCycle && e.area !== 'barbican') respond(e,F,box(e));
       if (e.boss) bossSays(e);   // his line as he wakes, and as he first turns (src/lore.js BOSS_LINES)
       autoTell(e, st);

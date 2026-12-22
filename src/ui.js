@@ -838,7 +838,7 @@ function drawOutfit(ctx, m, s, X, Y, Wc, Hc, touch) {
   const nw = 112, A = ART.atlases.hero.anims, now = Math.floor(performance.now() / 16.7), trying = inList && sel !== cur && slot !== 'fx', looks = outLooks(trying ? { [slot]: list[sel] } : null);
   // the second figure runs, then leaps and falls, and runs again
   const beat = now % 300, mv = beat < 190 ? A.run.frames[Math.floor(beat / 5) % A.run.frames.length] : beat < 215 ? A.jump.frames[Math.min(A.jump.frames.length - 1, Math.floor((beat - 190) / 8))] : beat < 240 ? A.apex.frames[0] : A.fall.frames[Math.floor((beat - 240) / 8) % A.fall.frames.length], lift = beat < 190 ? 0 : Math.round(26 * Math.sin(((beat - 190) / 110) * Math.PI));
-  ctx.drawImage(nicheArt(nw, Hc - 15), X, Y); heroAs(ctx, 'idle_0', X + 30, Y + Hc - 24, false, ...looks, now); heroAs(ctx, mv, X + 78, Y + Hc - 24 - lift, false, ...looks, now);
+  ctx.drawImage(nicheArt(nw, Hc - 15), X, Y); heroAs(ctx, 'idle_0', X + 23, Y + Hc - 24, false, ...looks, now); heroAs(ctx, mv, X + 78, Y + Hc - 24 - lift, false, ...looks, now);
   ctx.drawImage(cached('oname' + nw + trying, nw, 12, (c) => { oct(c, INK, 0, 0, nw, 12, 2); oct(c, trying ? PURPLE[3] : GOLD[1], 0, 0, nw, 12, 2, 1); oct(c, DEEP[0], 0, 0, nw, 12, 2, 2); text(c, trying ? 'TRYING IT ON' : 'AS HE IS SEEN', nw / 2, 2, trying ? PURPLE[4] : GOLD[4], { align: 0.5, shadow: null }); }), X, Y + Hc - 13);
   // the places
   const px = X + nw + 6, pw = X + Wc - px, SP = Math.floor(pw / PLACES.length);

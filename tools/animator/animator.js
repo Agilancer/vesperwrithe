@@ -301,13 +301,13 @@ function markTimeline() { [...$('timeline').children].forEach((c, i) => c.classL
 const SEL = { headK: ['', 'back', 'level', 'nod', 'tuck', 'lie'], face: ['', 'n', 'atk', 'hurt', 'dead', 'blink'], hand: ['', 'grip', 'fist', 'open', 'splay'], bend: ['', '1', '-1'], bow: ['', 'nock', 'draw', 'rest'] };
 const FIELDS = [
   ['Timing', [['d', 'num', 'ticks at 60/s; 99 = held until the game moves on']]],
-  ['Body', [['hip', 'vec', ['x', 'height']], ['lean', 'num', '° + forward'], ['tw', 'num', 'chest twist to camera'], ['open', 'num', 'chest square to camera 0..1.5'], ['sy', 'num', 'shoulder lift'], ['br', 'num', 'breath 0..1'], ['air', 'bool', 'feet may leave the floor'], ['pk', 'num', 'coat front kick']]],
+  ['Body', [['hip', 'vec', ['x', 'height']], ['lean', 'num', '° + forward'], ['yaw', 'num', 'chest turn ° (+ to the camera, - his back)'], ['yawP', 'num', 'hips turn ° (blank = follows yaw)'], ['sy', 'num', 'shoulder lift'], ['br', 'num', 'breath 0..1'], ['air', 'bool', 'feet may leave the floor']]],
   ['Head', [['headK', 'sel', SEL.headK, 'blank = from the lean'], ['hd', 'num', 'head angle added'], ['ha', 'num', 'head angle (blank = lean × 0.6 + hd)'], ['hy', 'num', 'head drop px'], ['face', 'sel', SEL.face], ['bun', 'num', 'bun bounce px']]],
   ['Sword arm (near)', [['an', 'vec', ['upper°', 'bend°'], 'FK: angles (0 = down, + = ahead)'], ['hn', 'vec', ['x', 'y'], 'IK: hand from the shoulder (wins over an)'], ['elN', 'bool', 'elbow bends the other way (IK)'], ['handN', 'sel', SEL.hand]]],
   ['Far arm', [['af', 'vec', ['upper°', 'bend°']], ['hf', 'vec', ['x', 'y']], ['elF', 'bool'], ['afFront', 'bool', 'drawn in front of the body'], ['handF', 'sel', SEL.hand]]],
   ['Legs', [['fn', 'vec', ['x', 'height', 'pitch'], 'near foot: ankle and toe pitch (+ = toes down)'], ['ff', 'vec', ['x', 'height', 'pitch'], 'far foot'], ['kn', 'sel', SEL.bend, 'near knee bend (blank = -1)'], ['kf', 'sel', SEL.bend, 'far knee bend']]],
   ['Weapon', [['w', 'num', '° 0 = level ahead, 90 = up (snapped)'], ['wo', 'vec', ['x', 'y'], 'grip offset from the fist, px'], ['grip2', 'bool', 'both hands on the grip'], ['hit', 'bool', 'deals damage this frame'], ['smear', 'json', '1, or [from°, to°]: the swing smear'], ['rem', 'bool', 'smear remnant'], ['gone', 'bool', 'thrown: not in the hand'], ['crack', 'bool', 'whip crack'], ['bow', 'sel', SEL.bow], ['lash', 'json', 'whip: [[x, y], ...] × lash length']]],
-  ['Coat', [['cw', 'num', 'sweep ° (+ streams behind)'], ['scab', 'num', 'scabbard swing (blank = auto)'], ['coatA', 'json', 'tail angles (blank = auto)'], ['panA', 'json', 'front panel angles (blank = auto)']]],
+  ['Coat', [['cw', 'num', 'sweep ° (+ streams behind)'], ['fl', 'num', 'flare px'], ['kick', 'vec', ['x', 'y']]]],
 ];
 const ALLKEYS = FIELDS.flatMap(([, fs]) => fs.map((f) => f[0]));
 let INPUTS = [];
@@ -352,8 +352,8 @@ function refreshInspectorValues(light) {
 }
 
 // ---------------------------------------------------------------- frame tools
-const UPPER = ['lean', 'tw', 'open', 'sy', 'br', 'hd', 'ha', 'headK', 'hy', 'face', 'bun', 'an', 'hn', 'af', 'hf', 'elN', 'elF', 'handN', 'handF', 'afFront', 'w', 'wo', 'grip2', 'smear', 'hit', 'rem', 'gone', 'crack', 'bow', 'lash'];
-const LOWER = ['hip', 'fn', 'ff', 'kn', 'kf', 'air', 'pk'];
+const UPPER = ['lean', 'yaw', 'yawP', 'sy', 'br', 'hd', 'ha', 'headK', 'hy', 'face', 'bun', 'an', 'hn', 'af', 'hf', 'elN', 'elF', 'handN', 'handF', 'afFront', 'afBack', 'headUp', 'w', 'wo', 'grip2', 'smear', 'hit', 'rem', 'gone', 'crack', 'bow', 'lash'];
+const LOWER = ['hip', 'fn', 'ff', 'kn', 'kf', 'air'];
 const WEAPON = ['w', 'wo', 'grip2', 'smear', 'lash', 'bow'];
 function pasteInto(dst, src) {
   const f = $('sFilter').value; if (f === 'all') return clone(src);

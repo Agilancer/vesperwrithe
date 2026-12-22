@@ -32,7 +32,7 @@ function tick(e, F, an, ADV) {
 function staggers(e, dmg, a, POISE) { e.pz += dmg; const busy = !IDLE[e.state] && e.state !== 'hurt'; return (a && a.cls === 'heavy') || e.pz >= e.hpMax * POISE * (busy ? 2 : 1); }
 function fall(e, F) { if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + Math.max(1, e.vy) + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; } }
 // footsies while it waits; when they take it back it steps back (its feet the other way under it), facing him
-const weave = (e, F, lo, hi) => { F.weave(e, lo, hi); if (e.wvT > 0 && e.wvD < 0) F.anim(e, 'back'); };
+const weave = (e, F, lo, hi) => F.weave(e, lo, hi);   // (the core plays her `back` clip while she gives ground, and stops it)
 const init0 = (e, F) => { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.cd2 = 0; e.kb = 0; e.pz = 0; e.wait = 0; e.fi = -1; e.hd = false; e.bump = 0; };
 const WINE = ['#280d28', '#4a153c', '#7a234d', '#ac3b55', '#d56c5f'], WOOD = ['#5a3a22', '#8a5a32', '#b88a52'];
 const ADV = { kick: [0, 0, 0, 4, 0, 0, 0, 0] }, POISE = 0.3, REACH = 30;

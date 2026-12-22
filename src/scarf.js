@@ -5,7 +5,7 @@ import { DYES, LIVERY } from './kit.js';
 
 export const INK = '#140d1f', SCARF = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
 // scarf: two tails from the knot, wide at the neck, tapering to a forked tip
-export const TAIL_A = [5, 5, 5, 5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3], TAIL_B = [4, 4, 4, 4, 4, 4, 3, 3, 3, 3], SEG = 3;
+export const TAIL_A = [5, 5, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 2], TAIL_B = [4, 4, 4, 4, 3, 3, 3, 3, 2, 2], SEG = 3;
 
 // ---------------------------------------------------------------- how it moves (the hero's own: moved here to the letter)
 // push the scarf tails: an impulse that grows towards the tips
@@ -16,12 +16,18 @@ export const SWING = 18;
 
 // one scarf tail: verlet nodes on a fixed-length chain, blown by the wind, kept behind the line of the spine and below the bun
 // (no node outruns 4 px a tick: it is cloth, not a lash)
+// `run`: how fast the air goes past him; a wave runs down the tail with it, so at speed it snakes and is never a plank.
+// It hangs by its own weight: the moment he stops the tails come down, in about ten ticks. (`slackT`: a backdash is over, and
+// what is left of its throw goes out of them at once, so they fall down his back and never bunch and spring out again.)
+const BENDY = 0.4, FOLD = 1.3;   // the most one link may turn from the last (radians): a curve, never a kink; and while it is thrown over his shoulder, when it may fold
 export function chain(nodes, p, ax, ay, sx, wind, t, phase) {
-  const n = nodes.length, sw = p.swingT > 0 ? 40 * (p.swingT / SWING) : 0, dmp = p.swingT > 0 ? 0.8 : 0.88; nodes[0].x = ax; nodes[0].y = ay;   // (thrown over on a turn it is heavier in the air, so it lands and stays)
-  for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n; let vx = (q.x - q.px) * dmp, vy = (q.y - q.py) * dmp; const sp = Math.hypot(vx, vy); if (sp > 4) { vx *= 4 / sp; vy *= 4 / sp; } q.px = q.x; q.py = q.y; q.x += vx + wind[0] * (0.06 + 0.03 * k) + Math.sin(t * 0.07 - i * 0.55 + phase) * 0.045 * (0.4 + k); q.y += vy + 0.17 + wind[1] * 0.08 + Math.cos(t * 0.07 - i * 0.55 + phase) * 0.03 * (0.4 + k); }
+  const n = nodes.length, sw = p.swingT > 0 ? 40 * (p.swingT / SWING) : 0, slack = p.slackT > 0 && p.state !== 'dash' ? 1 : 0, dmp = slack ? 0.55 : p.swingT > 0 ? 0.8 : 0.85, air = slack ? 0.25 : 1, bend = BENDY + (FOLD - BENDY) * Math.min(1, (p.swingT || 0) / 9), BEND = Math.cos(bend), BENDS = Math.sin(bend), run = Math.min(8, Math.hypot(p.vx || 0, (p.vy || 0) * 0.6)); nodes[0].x = ax; nodes[0].y = ay;   // (thrown over on a turn it is heavier in the air, so it lands and stays)
+  nodes.ph = (nodes.ph ?? t * 0.07) + 0.07 + run * 0.045; const amp = 0.045 + run * 0.034, along = Math.abs(p.vy || 0) > Math.abs(p.vx || 0) * 1.4;
+  for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n, wv = nodes.ph - i * 0.42 + phase; let vx = (q.x - q.px) * dmp, vy = (q.y - q.py) * dmp; const sp = Math.hypot(vx, vy); if (sp > 4) { vx *= 4 / sp; vy *= 4 / sp; } q.px = q.x; q.py = q.y; q.x += vx + wind[0] * air * (0.09 + 0.05 * k) + Math.sin(wv) * (along ? amp : 0.045) * (0.4 + k); q.y += vy + 0.32 + slack * 0.7 + wind[1] * 0.13 + Math.cos(wv) * (along ? 0.03 : amp) * (0.4 + k); }
   for (let it = 0; it < 4; it++) for (let i = 1; i < n; i++) {
     const a = nodes[i - 1], b = nodes[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001, f = (d - SEG) / d; b.x -= dx * f; b.y -= dy * f;
-    const lx = (b.x - p.x) * p.face, lim = sx - Math.min(i, 3) * 0.7 + sw; if (lx > lim) b.x = p.x + lim * p.face;   // never across the face or chest (but over the shoulder as he turns)
+    if (i > 1) { const z = nodes[i - 2], ux = a.x - z.x, uy = a.y - z.y, l = Math.hypot(ux, uy) || 0.001, wx = b.x - a.x, wy = b.y - a.y, c = (ux * wx + uy * wy) / (l * SEG); if (c < BEND) { const g = Math.sign(ux * wy - uy * wx) || 1, mx = (a.x + ((ux * BEND - uy * BENDS * g) / l) * SEG - b.x) * 0.6, my = (a.y + ((uy * BEND + ux * BENDS * g) / l) * SEG - b.y) * 0.6; b.x += mx; b.y += my; b.px += mx * 0.8; b.py += my * 0.8; } }   // (eased, and it throws nothing: a cloth has no spring in it)
+    const lx = (b.x - p.x) * p.face, lim = sx - Math.min(i, 3) * 0.7 + sw; if (lx > lim) { b.x = p.x + lim * p.face; b.px = b.x; }   // never across the face or chest (but over the shoulder as he turns)
     if (b.y < ay - 1 && (b.x - p.x) * p.face > sx - 11) b.y = ay - 1;                                                // never up over the bun
     if (p.swingT > 0 && b.y < ay - 5) b.y = ay - 5;                                                                  // and as it goes over on a turn, never higher than his ear: it crosses his shoulders, it does not stand up
     const fl = p.onGround ? p.y - 1 : p.y + 14; if (b.y > fl) b.y = fl;
