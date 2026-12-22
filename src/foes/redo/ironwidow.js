@@ -1,0 +1,67 @@
+// The Iron Widow (the Gaol), remade from scratch: painted by tools/art/foes/redo/gaol/ironwidow.mjs. She keeps what
+// she was: an iron maiden that hops after him, the case booming down at each landing; close, she throws her door wide
+// on the spikes (held) and lunges to shut him in. She adds:
+//   volley  every third turn, from a few paces off: the door wide, the light in her risen to white (held), and three
+//           spikes are shot out of the hollow at three heights. His blade knocks them down; the door stands open after
+//   shut    her defence is the casket itself: shut, every blow from the front rings off it (sparks, and she only
+//           rocks). She can be hurt while her door stands open (the clamp's hold, the volley) and always from behind
+// Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
+const IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'];
+const SPARKS = ['#5d6c88', '#93a3b8', '#ffc23c', '#fff3a8'];
+const SPIKE = ['rd_ironwidow_s_spike_0', 'rd_ironwidow_s_spike_1'];
+const FREE = { idle: 1 };
+function go(e, F, state) { e.state = state; F.anim(e, state, state !== 'idle'); e.fi = -1; e.hd = false; }
+function rest(e, F, cd) { F.releaseToken(e); if (e.state !== 'idle') go(e, F, 'idle'); if (cd !== undefined) e.cd = cd; }
+const open = (e, F) => { const i = F.frame(e); return e.state === 'hurt' || (e.state === 'clamp' && i >= 1 && i <= 5) || (e.state === 'volley' && i >= 1 && i <= 9); };
+export default {
+  kind: 'ironwidow',
+  cloth: [
+    { at: 'chA', w: [2, 2, 2, 2, 2, 2], seg: 2, ramp: IRON, alt: IRON.map((c, i) => IRON[Math.min(4, i + 1)]), bands: 2, bob: { r: 2, ramp: IRON }, layer: 'back', g: 0.34, drag: 0.9, behind: -6, hold: 12 },
+    { at: 'chB', w: [2, 2, 2, 2], seg: 2, ramp: IRON, alt: IRON.map((c, i) => IRON[Math.min(4, i + 1)]), bands: 2, bob: { r: 2, ramp: IRON }, layer: 'back', g: 0.34, drag: 0.9, behind: -5, hold: 12 },
+  ],
+  init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.turn = 0; e.hopT = 0; e.fi = -1; },
+  think(e, F) {
+    const an = F.an(e); if (!an) return; const p = F.p, i = F.frame(e), key = i !== e.fi, s = e.state; e.fi = i;
+    if (e.cd > 0) e.cd--; if (e.hopT > 0) e.hopT--;
+    if (s === 'idle') {
+      if (p.dead || !F.aware(e)) return;
+      F.face(e); const adx = Math.abs(F.dx(e)), dy = F.dy(e), level = Math.abs(dy) < 40;
+      if (e.cd <= 0 && level && e.ground !== false) {
+        if (adx < 36 && F.engage(e, 'clamp')) { go(e, F, 'clamp'); e.leapt = 0; e.cd = F.irnd(60, 100) + 40; e.turn++; F.sfx('creak'); return; }
+        if (e.turn % 3 === 2 && adx > 50 && adx < 170 && F.claimToken(e, 1, 150, 'ranged')) { go(e, F, 'volley'); e.cd = F.irnd(70, 110) + 50; e.turn++; F.sfx('creak'); return; }
+      }
+      if (adx > 24 && e.ground !== false && !e.hopT) { go(e, F, 'hop'); e.leapt = 0; e.landed = 0; e.hopT = 20; }
+    } else if (s === 'hop') {
+      if (i >= 1 && !e.leapt) { e.leapt = 1; F.jump(e, 2.6, e.face * 1.4); }
+      if (e.leapt && e.ground && i >= 2 && !e.landed) { e.landed = 1; let t = 0; for (let k = 0; k < 4; k++) t += an.dur[k]; e.at = Math.max(e.at, t); F.sfx('thud'); F.shake(2); F.spawnFx('dust', e.x, e.y); }
+      if (!e.landed && i >= 4) { let t = 0; for (let k = 0; k < 3; k++) t += an.dur[k]; e.at = t; }   // (still in the air: the landing waits for the floor)
+      if (F.done(e)) { if (e.turn % 3 === 2) e.cd = Math.min(e.cd, 10); rest(e, F, Math.max(e.cd, 8)); }
+    } else if (s === 'clamp') {
+      if (key && i === 2) F.telegraph(e, 'heavy', 18, { hold: false });
+      if (i >= 4 && !e.leapt) { e.leapt = 1; F.jump(e, 2.2, e.face * 1.6); }
+      if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i])) e.hd = true;
+      if (key && i === 6) { F.sfx('slam'); F.shake(3); }
+      if (F.done(e)) rest(e, F);
+    } else if (s === 'volley') {
+      if (key && i === 3) F.telegraph(e, 'glint', 18, { hold: false });
+      if (key && i === 5) { for (const [h, v] of [[-14, 4.2], [-26, 3.6], [-38, 4.8]]) F.shoot(e, { x: e.x + e.face * 14, y: e.y + h, vx: e.face * v, vy: 0, r: 4, parry: true, frames: SPIKE, dur: 4, life: 90, flip: e.face < 0, onEnd(q) { F.debris(q.x, q.y, 3, SPARKS); } }); F.sfx('shot'); }
+      if (F.done(e)) rest(e, F);
+    } else if (F.done(e)) rest(e, F, Math.max(e.cd, 12));   // rung, or struck
+  },
+  hit(e, dmg, a, F) {
+    const p = F.p, behind = (p.x - e.x) * e.face < 0;
+    if (!behind && !open(e, F) && !(a && (a.quiet || a.pierce))) {   // shut: it rings off her
+      F.sfx('clang'); F.debris(e.x + e.face * 12, e.y - 28, 5, SPARKS); if (e.state === 'idle') go(e, F, 'ring'); return false;
+    }
+    if (e.hp - dmg <= 0) return true;
+    if (e.state === 'idle' || e.state === 'ring') go(e, F, 'hurt');
+    return true;
+  },
+  die(e, F) { F.releaseToken(e); e.tg = null; e.box = null; F.anim(e, 'death', true); e.vx = 0; return true; },
+  dieThink(e, F) {
+    if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + Math.max(1, e.vy) + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
+    if (F.frame(e) === 5 && !e.fell) { e.fell = true; F.shake(5); F.sfx('slam'); }
+    if (F.done(e)) F.gone(e);
+  },
+  draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); },
+};

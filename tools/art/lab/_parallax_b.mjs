@@ -50,7 +50,7 @@ export function pipeForest() { const H = 192, FL = 182, T = new Tx(H);
   valve(T, 86, 70); valve(T, 270, 136); valve(T, 416, 78); gauge(T, 52, 60, 9, -0.9); gauge(T, 196, 76, 10, -1.6); gauge(T, 342, 126, 8, -0.4); gauge(T, 488, 66, 9, -2.1);
   for (const [x, y, h] of [[52, 40, 14], [158, 38, 22], [236, 104, 20], [308, 38, 26], [384, 105, 12], [118, 104, 18], [452, 38, 24]]) verd(T, x + 2, y, h, 2);
   // a manifold: a fat horizontal drum low on the wall with six branch stubs rising to the header
-  const mx = 150, mw = 150; cyl(T, mx, 130, mw, 14, Cu, 3, {}); for (let x = mx + 14; x < mx + mw - 6; x += 24) { vpipe(T, x, 108, 130, 5, Cu, 3.4); collar(T, x, 112, 5, true, Cu, 3.4); }
+  const mx = 150, mw = 150; hpipe(T, mx, mx + mw, 137, 14, Cu, 3);   // (a lying drum is lit across its girth; cyl() lit it along its length and it read as a ghost) for (let x = mx + 14; x < mx + mw - 6; x += 24) { vpipe(T, x, 108, 130, 5, Cu, 3.4); collar(T, x, 112, 5, true, Cu, 3.4); }
   T.rect(mx - 4, 128, 5, 18, at(Cu, 4)); T.rect(mx + mw - 1, 128, 5, 18, at(Cu, 4.4)); for (let j = 0; j < 3; j++) T.rect(mx - 4, 130 + j * 6, 5, 1, at(Cu, 1.4));
   skirt(T, FL, 10, { b: 2.2 }); pool(T, 260, 120, 80, 60, 2); return T; }
 

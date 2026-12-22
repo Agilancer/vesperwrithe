@@ -5,6 +5,7 @@
 // javelin in his fist, an ash shaft lit along its top and dark under, a steel leaf head. He throws overhand off the
 // back foot, draws the next from over his shoulder, and jabs at anyone who comes close. Timing, the point the javelin
 // leaves from, the jab's boxes and the events are the old clips' to the tick (src/foes/knights.js reads them).
+import { armiger, TONES as AT } from './_armiger.mjs';
 import { plateRig, collapse, FG, WD, SM, f, add, dir, perp, lerp, clamp, ribbon, local, blend, snapU, litSide, shear, quarter, px, bayer, VOID } from './_plate.mjs';
 import { haft } from './_garrison.mjs';
 import { OUTLINE } from '../rig.mjs';
@@ -109,6 +110,23 @@ function lunge(L, { T, g, p }) {
   }
 }
 
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'javelineer', drop: ['skirt'], Z: 1.14, M: AT.FG.steel, trim: AT.FG.brass, cloth: AT.FG.moss, pauld: { k: 'lames', s: 0.78 }, coat: { k: 'quilt', ramp: AT.FG.moss }, mailArm: true, softLeg: AT.PH.hose,
+  plume: { ramp: AT.FG.moss, n: 6, seg: 2.2, w: [3, 2.8, 2.2, 1.4], rake: 2.4, soft: true }, tabard: { ramp: AT.FG.moss, len: 10, w: 10 }, tail: { ramp: AT.FG.moss, len: 12, w: 10 },
+  helmGrid: { at: [7, 10], mt: [2, 7], g: [
+    '......345654......',
+    '....3445666654....',
+    '...33455666655....',
+    '..334455666655....',
+    '.2334455566665....',
+    '.233445555555566..',
+    '.22334kkkkkceE....',
+    '.1223kkkkkkkkk....',
+    '.11223kkkkkk3.....',
+    '..112233kk33......',
+    '...1122333........'] } };
 const R = plateRig({
   shN: -1.2, shF: 1, pauldron: 0.62, farPauldron: 0.85, chest: 1.0, neck: 0.8, armW: 0.92, wide: 0.96,
   M: S, helm: KETTLE,
@@ -151,6 +169,7 @@ const R = plateRig({
   over: (L, ctx) => { if (ctx.p.turned) quiver(L, ctx, 1); },
   overSep: HD[0],
   front: (L, ctx) => { if (ctx.p.inkHat) inkHat(ctx); if (ctx.p.ring) collar(L, ctx); if (ctx.p.lunge) lunge(L, ctx); for (const q of ctx.p.spill || []) if (q[1] >= 3) loose(L, ctx.T, q); },
+  ...armiger(ARMS),
 });
 const { P, solve, stepFoot } = R;
 // the hat off his head: in the air, on its brim's edge, and on its crown rocking

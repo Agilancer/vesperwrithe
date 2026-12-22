@@ -3,6 +3,7 @@
 // rivets, mail at the arms and the hips, plate from the knees down. The halberd is carried at the port, the lead hand
 // high on the shaft; he fights from the back foot and puts his whole weight down the pole. Timing, root motion and
 // the boxes his blows hurt in are the old clips' to the tick (src/foes/knights.js reads them).
+import { armiger, TONES as AT } from './_armiger.mjs';
 import { plateRig, collapse, fanOf, FG, GD, LE, WD, O, VOID, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, bar, px, blend, snapU, arcOf, litSide, unit } from './_plate.mjs';
 
 const S = FG.steel, S0 = S, MS = FG.moss;
@@ -49,6 +50,27 @@ function halberd(L, h, u, p) {
   });
 }
 
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'halberdier', drop: ['skirt'], Z: 1.24, M: AT.FG.steel, trim: AT.FG.brass, cloth: AT.FG.moss, hf: 3, pauld: { k: 'lames', s: 0.9 }, coat: { k: 'brig', ramp: AT.FG.moss }, mailArm: true,
+  tabard: { ramp: AT.FG.moss, len: 12, w: 9, hem: AT.FG.brass }, tail: { ramp: AT.FG.moss, len: 15, w: 10 },
+  helmGrid: { at: [7, 11], mt: [8, 0], g: [
+    '.......455........',
+    '.....34556654.....',
+    '....3445666654....',
+    '...334455666554...',
+    '..2334455666655...',
+    '..23344ggggghhi...',
+    '.22334kkkkkceEek5.',
+    '.2233445555666655.',
+    '.12233445k5k5k566.',
+    '.122334445555555..',
+    '..12233444555.....',
+    '..1122332233221...',
+    '.112233223322331..',
+    '.2211332211332211.',
+    '11223311223311221.'] } };
 const R = plateRig({
   shN: -1.2, shF: 1, pauldron: 0.9, farPauldron: 0.9, chest: 1.12, neck: 1.6,
   M: S, helm: BASCINET, mail: S,
@@ -81,6 +103,7 @@ const R = plateRig({
     }, { flat: true });
   },
   skirtSep: MS[0],
+  ...armiger(ARMS),
 });
 const { P, solve, tipOf, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
@@ -103,7 +126,7 @@ function anims() {
   const t5 = P({ hip: [0, 31], lean: 4, anT: [8, 35], w: 160, both: 11, fn: [6, 0, 0], ff: [-7, 0, 0] });
   const thrust = { loop: false, frames: [
     f(6, t0), f(12, t1),
-    f(2, { ...t2, streak: { at: [11 + TIP + 1, -37.5], u: [1, 0], len: 30 } }, { adv: 4, hit: [-1, -44, 59, 15] }),
+    f(2, { ...t2, streak: { at: tipOf(t2), u: [1, 0], len: 30 } }, { adv: 4, hit: [-1, -44, 59, 15] }),
     f(9, t3, { hit: [3, -46, 61, 14] }), f(8, t4), f(8, t5),
   ] };
   // the long lunge (thrustLong, the second of his two): he sits right down on the back leg, the pole drawn back past his
@@ -115,11 +138,11 @@ function anims() {
   const l2 = P({ hip: [9, 23], lean: 24, curl: 4, tw: 1.1, anT: [25, 32], w: 90, both: 5, fn: [19, 0, 0], ff: [-13, 2, 32], ht: -6 });
   const l3 = P({ hip: [8, 23], lean: 22, curl: 5, tw: 1, anT: [23, 31], w: 92, both: 6, fn: [19, 0, 0], ff: [-13, 2, 30], ht: -2 });
   const l4 = P({ hip: [3, 27], lean: 12, curl: 2, tw: 0.4, anT: [12, 34], w: 100, both: 10, fn: [12, 0, 0], ff: [-9, 1, 10] });
-  const thrustLong = { loop: false, frames: [
+  const thrustLong = { loop: false, frames: R.reroot([
     f(5, t0), f(14, l0),
-    f(2, { ...l1, streak: { at: [15 + TIP + 1, -35.5], u: [1, 0], len: 34 } }, { adv: 3, hit: [2, -42, 60, 15] }),
+    f(2, { ...l1, streak: { at: tipOf(l1), u: [1, 0], len: 34 } }, { adv: 3, hit: [2, -42, 60, 15] }),
     f(9, l2, { hit: [12, -40, 66, 14] }), f(10, l3), f(8, l4, { adv: 4 }), f(8, t5, { adv: 2 }),
-  ] };
+  ]) };
   // the sweep: he hoists the blade up and back over his helm, hangs there, and brings it over in a great arc to the
   // floor in front of him, the lead foot stamping as it falls; the blade lies spent on the flags while he drags it back
   const s0 = P({ hip: [-1, 32], lean: 0, anT: [3, 42], w: 180, both: 11, ht: -2 });

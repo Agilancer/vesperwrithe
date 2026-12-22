@@ -9,6 +9,7 @@
 //     cap       the most of its particles alive at once (14; never over 32)
 //     anchor    the name of a per-frame point in its animation ([x, y] from the feet): `at` is then measured from it
 //     smoulder  true: embers only, nothing flames
+//     wicks     the name of a per-frame list of points in its animation: each burns, in place of `at` (spread: 1)
 //   or a function (e) => such a table or null, for a body that burns differently as the fight goes (a boss's phases).
 //
 // The look is the hearths' (src/hearths.js): their ramp, hard pixels, no blending, nothing turned or scaled. The store
@@ -60,6 +61,13 @@ function put(e, k, x, y, ux, uy, n) {
   kind[i] = k; px[i] = x; py[i] = y; vx[i] = ux; vy[i] = uy; age[i] = 0; life[i] = n; seed[i] = (rand() * 256) | 0;
 }
 const specOf = (e, st) => (typeof st.flame === 'function' ? st.flame(e) : st.flame);
+// wicks: the name of a per-frame LIST of points in its animation ([[x, y], ...] from the feet, facing right): every one
+// of them burns, in place of `at` (candles borne on a rack that turns). Each clip's tables are made once and kept.
+function wicked(e, f, F) {
+  const an = F.an(e), L = an && an[f.wicks], fr = F.frame(e), pts = L && L[fr]; if (!pts || !pts.length) return null;
+  const m = f._w || (f._w = new Map()); let per = m.get(an); if (!per) m.set(an, (per = []));
+  return per[fr] || (per[fr] = { ...f, wicks: null, _w: null, at: pts.map((p) => [p[0], p[1], f.spread ?? 1]) });
+}
 // where a burning point is this tick, into (qx, qy)
 let qx = 0, qy = 0, qs = 2;
 function point(e, f, i, sink, an) {
@@ -76,7 +84,7 @@ const ember = (e, f, i, sink, an) => { point(e, f, i, sink, an); put(e, 4, qx, q
 export function burnFoe(e, st, F) {
   if (e.dying) e.flD = (e.flD || 0) + 1;
   if (e.flD > 64 || !F.seen(e, 48)) return;
-  const f = specOf(e, st); if (!f) return;
+  let f = specOf(e, st); if (f && f.wicks) f = wicked(e, f, F); if (!f) return;
   const d = e.flD || 0, cap = Math.min(CAPMAX, f.cap || CAP), n = f.at.length;
   const k = d ? (d < 8 ? 2.4 : Math.max(0, 1 - (d - 8) / 50)) : e.flash > 0 ? 2.2 : 1, sink = d ? 1 - Math.min(1, d / 40) * 0.7 : 1;
   const an = anchorOf(e, f, F);
@@ -87,7 +95,7 @@ export function burnFoe(e, st, F) {
 }
 // A burning foe that is gone at the blow (no death played out): its fire goes up in one puff.
 export function burstFoe(e, st, F) {
-  const f = specOf(e, st); if (!f || !F.seen(e, 48)) return; const n = f.at.length, an = anchorOf(e, f, F);
+  let f = specOf(e, st); if (f && f.wicks) f = wicked(e, f, F); if (!f || !F.seen(e, 48)) return; const n = f.at.length, an = anchorOf(e, f, F);
   for (let i = 0; i < 8; i++) { if (i < 5 && !f.smoulder) tongue(e, f, i % n, 1, an, true); ember(e, f, i % n, 1, an); }
 }
 

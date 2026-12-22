@@ -5,6 +5,7 @@
 // he kneels to shoot with the butt in his shoulder and his eye on the tiller, holds, looses, and spans the bow again
 // with his foot in its stirrup. Timing, the points the bolts leave from and the events are the old clips' to the tick
 // (src/foes/knights.js).
+import { armiger, TONES as AT } from './_armiger.mjs';
 import { plateRig, collapse, FG, GD, LE, WD, O, VOID, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, px, on, blend, snapU, litSide, unit } from './_plate.mjs';
 
 const S = FG.steel, HD = FG.hide, LN = FG.linen;
@@ -103,6 +104,26 @@ function lever(L, a, u, ln) {
   });
 }
 
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'crossbowman', drop: ['skirt'], Z: 1.16, M: AT.FG.steel, trim: AT.FG.brass, cloth: AT.FG.hide, pauld: { k: 'lames', s: 0.8 }, coat: { k: 'jack', ramp: AT.FG.hide, studs: AT.FG.brass }, mailArm: true, softLeg: AT.FG.hide,
+  tabard: { ramp: AT.FG.hide, len: 9, w: 10 },
+  helmGrid: { at: [8, 13], mt: [8, 0], g: [
+    '........4.........',
+    '......34564.......',
+    '.....3455665......',
+    '....344566665.....',
+    '...33445666654....',
+    '...33445566654....',
+    '5..3ghhhhhhhi4..56',
+    '45.3344555554.556.',
+    '.4433445555555665.',
+    '..3334444555555...',
+    '....12kkkceEek....',
+    '....12kkkkkkk4....',
+    '....112kkkkk44....',
+    '.....1123344......'] } };
 const R = plateRig({
   shN: -1.2, shF: 1, pauldron: 0.72, farPauldron: 0.85, chest: 1.06, neck: 1.0,
   M: S, helm: MORION, mail: S, armW: 0.94,
@@ -167,6 +188,7 @@ const R = plateRig({
     if (p.boltIn) looseBolt(L, T(g.armF.hand), snapU(dir(p.boltIn)));
     if (p.knuckle) { const h = T(g.armN.hand), d = unit(g.armN.el, g.armN.hand); on(L, add(add(h, d, 0.6), [0, -1]), S[6]); }
   },
+  ...armiger(ARMS),
 });
 const { P, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
