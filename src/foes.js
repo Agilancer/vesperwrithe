@@ -137,6 +137,7 @@ export const F = {
   // another foe of any family (a boss calling its adds): returns it
   spawn(kind, x, y, o = {}) { if (!KINDS[kind]) return null; if (activeFoe) traceStrike(activeFoe,x,y,0,0,true); const e = makeFoe(kind, x, y, o.lv ?? 0, o.zone || null, o); return e; },
   gone: (e) => { e.dead = true; },
+  need: (n) => need(n),   // an atlas a lord will want in a moment (his next body): asked for ahead
   shake: (n) => { G.shake = Math.max(G.shake, n); },
   freeze: (n) => { G.freeze = Math.max(G.freeze, n); },
   light: (x, y, o = {}) => G.lights.push({ x, y, cy: y, ...o }),
@@ -789,6 +790,7 @@ export function updateFoes(onDown) {
       try { fam.think(e, F); } finally { activeFoe = null; }
       if (e.wvB && e.wvAt !== G.tick) { e.wvB = false; if (e.anim === 'back' && (e.state || 'idle') === 'idle') setAnim(e, 'idle'); }   // its weaving broken off, it never treads backward on the spot
       if (e.boss && !e.liveCycle && e.area !== 'barbican') respond(e,F,box(e));
+      if (e.endNow && !e.dying) { e.endNow = false; const b = box(e); kill(e, 1, onDown, b, F.fluid(e)); continue; }   // a lord whose end is his own scene's to give (Velscour)
       if (e.boss) bossSays(e);   // his line as he wakes, and as he first turns (src/lore.js BOSS_LINES)
       autoTell(e, st);
     }

@@ -283,9 +283,9 @@ export function buildSpire(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); open(r, () => f(r, K)); if (AFTER[r.id]) AFTER[r.id](); return; }
   buildRoom(r); const K = kit(r);
-  // Velscour's throne room: the plate keeps its throne bay and its arches there (src/plates.js), so only the masonry he
-  // touches is the spire's (porphyry, velvet) and the arena's ledges are the gallery's boards. The fight is his own (src/bosses/spire.js).
-  if (r.kind === 'boss') { K.skin('sp_velvet', 'sp_worn', 'sp_state', 2, 0.28).fog(INK).tone(0.7, PORPHYRY).platKind('spp_bridge').platKind('spp_audience'); return; }
+  // Velscour's throne room is painted whole too (tools/art/castle/throneroom.mjs): the storm is seen through its great
+  // window. Its ledges, its dais and the fight are his own (src/bosses/spire.js); the throne is his, and live.
+  if (r.kind === 'boss') { r.noPlate = true; over(r, { up: 60, at: 0.42, near: false, moon: { fx: -2, y: 62 } }); return; }   // (no moon in it: the one he had set in the glass is in front of it)
   r.noPlate = true;
   if (r.kind === 'save' || r.kind === 'relic' || r.kind === 'warp') lowVault(r, K, 4);
   if (r.gate === 'high') over(r, { up: 90, at: 0.5 }); else if (r.kind === 'vest' || r.kind === 'save' || r.kind === 'relic' || r.kind === 'secret') over(r, { up: 40, near: false });   // the lantern of the crown: glass on every side

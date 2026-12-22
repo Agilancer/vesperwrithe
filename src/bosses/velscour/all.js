@@ -1,0 +1,67 @@
+// The fifth: VELSCOUR, ENTIRELY. He has grown through his own hall. His chin is on the dais and his crown is a ring of towers,
+// his shoulders are hills with towns on them, there are faces all over him and all of them are his; and in the pulpit of the
+// crown, no bigger than he ever was, stands the man himself, conducting. Whatever the great face does, he has just told it to.
+//   the Slam     a hand goes up like a tower and falls on one of three places: be out of its shadow. It lies there: strike it
+//   the Rake     an open hand comes down at the hall's end and is drawn in along the floor: jump it
+//   the Furnace  the eyes look to one side, and the mouth opens, and that side of the hall is on fire: be on the other, up on a
+//                ledge, or right in under his chin
+//   the Chorus   the faces speak: words of fire come at you, ME, MINE, MORE and BOW. Cut them down, or be elsewhere
+//   the Breath   he breathes in, all of him. The throat is open: run in and strike it, and be out before the teeth shut
+// Half gone: both hands together, and they no longer wait for one another.
+import { go, seq, zap, pick, low, raise, standing, crackGlass, chips, dust, fx, motes, clip, share, inside, A1, MAN } from './kit.js';
+const { abs, sign, max, min, round, floor, sin, cos, PI } = Math;
+const A = 'boss_spire_all', REACH = [230, 300, 366], TOP = 736;
+// the small faces of him, that talk: [x, y, which, flipped]
+const MINI = [[-236, -96, 0], [-168, -58, 1], [-304, -40, 2], [-122, -14, 3], [240, -104, 2, 1], [176, -62, 0, 1], [300, -34, 1, 1], [128, -12, 3, 1], [-344, -8, 1], [350, -6, 0, 1], [-196, -138, 3], [206, -146, 1, 1]];
+const WORD = ['w_me', 'w_mine', 'w_more', 'w_bow'], WW = [15, 24, 26, 20];
+
+export const all = {
+  name: 'Velscour, Entirely', atlas: A, share: 0.28, tall: 520, base: TOP,
+  enter(e, F) { e.x = e.m; e.y = TOP; e.face = 1; e.oy = 0; e.hide = false; e.last = ''; e.n5 = 0; e.arm = {}; e.lookX = 0; go(e, 'rest'); e.rest = 40; pose(e, F); },
+  scene(e, F) { e.y = TOP; e.fist = null; pose(e, F); if (e.jaw > 3) { e.fc = e.jaw > 6 ? 2 : 1; e.cry = 1; } },
+  swell(e, t) { pose(e); e.fc = 5; void t; },
+  felled(e, t) { pose(e); e.fc = t < 40 ? 6 : 7; e.cond = ['conduct_oh', min(3, floor(t / 10))]; for (const s of [-1, 1]) e.arm[s] = ['flat', 1]; },
+  rate: (e) => (e.fistOn ? 1 : e.st === 'breath' && e.throat ? 1.6 : e.st === 'furnace' ? 0.7 : 0.5),
+  think(e, F, tm) {
+    const p = F.p, dx = p.x - e.m, s = dx < 0 ? -1 : 1, hurt = low(e), rest = (n) => { go(e, 'rest'); e.rest = hurt ? n * 0.55 : n; }; pose(e, F); e.fistOn = false; e.fist = null; e.throat = false; e.cry = 0;
+    const slam = (a, k, t, u, lie, st) => {   // one hand, up and down: a the side, k where, t its own clock
+      const x = e.m + a * REACH[k]; if (t < u) { e.arm[a] = ['up', t < 14 ? 0 : 1]; if (t === u - 18) { F.rune(x, e.fl, 18, { w: 46 }); F.telegraph(e, 'heavy', 18, { hold: false }); } return false; }
+      const q = t - u; e.arm[a] = q < lie ? ['at', k] : ['up', 0]; if (q === 0) { F.sfx('slam'); F.shake(14); F.freeze(3); fx(e, 'ruin', x, e.fl, { s: 2 }); dust(e, x + 30, e.fl, false); dust(e, x - 30, e.fl); chips(e, F, x, e.fl - 4, 10, 7, 'lump'); for (const g of standing(e)) if (abs(g.x - x) < 56) crackGlass(e, F, g); }
+      if (q < 4) zap(e, F, [x - 44, e.fl - 96, 88, 96], 0.5, x - a); if (q < lie && abs(p.x - x) < 130) { e.fistOn = true; e.fist = [x - 46, e.fl - 90, 92, 90]; } if (q === lie && st) raise(e, F, x, 'a', { warn: 6, life: 480, most: 4 }); return q >= lie + 12; };
+    switch (e.st) {
+      case 'rest': if (tm > e.rest) { e.n5++; const k = e.n5 === 4 || (e.n5 > 5 && e.n5 % 5 === 4) ? 'breath' : pick(e, abs(dx) < 110 ? ['chorus', 'slam', 'rake'] : ['slam', 'rake', 'furnace', 'chorus']); e.last = k; e.sd = s; e.left = hurt ? 2 : 1; e.k0 = 0; go(e, k); } break;
+      case 'slam': { const u = hurt ? 44 : 54, near = () => { let b = 0; REACH.forEach((r, i) => { if (abs(r - abs(p.x - e.m)) < abs(REACH[b] - abs(p.x - e.m))) b = i; }); return b; }; if (tm < u - 18) e.k0 = near(); e.fc = tm > 14 && tm < u ? 3 : 0; if (tm === 2) F.sfx('swing');
+        if (slam(e.sd, e.k0, tm, u, hurt ? 46 : 60, true)) { if (e.left-- > 1) { e.sd = p.x < e.m ? -1 : 1; go(e, 'slam'); } else rest(24); } break; }
+      case 'rake': { const a = e.sd, u = 40; if (tm === 1) F.sfx('swing'); if (tm < u) { e.arm[a] = ['flat', 0]; e.fc = 3; if (tm === u - 16) { F.telegraph(e, 'glint', 16, { hold: false }); F.rune(e.m + a * 380, e.fl, 16, { w: 50 }); } }
+        else { const q = tm - u, f = q < 9 ? 1 : 2; e.arm[a] = ['flat', f]; const x = e.m + a * (f === 1 ? 322 : 214); if (q === 0 || q === 9) { F.sfx('swingHeavy'); F.shake(6); dust(e, x, e.fl); chips(e, F, x + a * 40, e.fl - 4, 5, 5, 'lump'); } if (q < 18) { zap(e, F, [x - 62, e.fl - 40, 124, 40], 0.48, x + a * 60); for (const g of standing(e)) if (abs(g.x - x) < 70) crackGlass(e, F, g); } else if (q < 58) { e.fistOn = abs(p.x - x) < 150; e.fist = [x - 60, e.fl - 60, 120, 60]; } if (q > (hurt ? 50 : 66)) { if (e.left-- > 1) { e.sd = -a; go(e, 'rake'); } else rest(22); } } break; }
+      case 'furnace': { const a = e.sd, on = 56, n = hurt ? 100 : 84; e.lookX = a; if (tm < on) { e.fc = tm < 12 ? 0 : 3; if (tm === 6) F.sfx('groan'); if (tm === on - 22) F.telegraph(e, 'heavy', 22, { hold: false }); if (tm % 5 === 0) motes(e, F, e.m + a * 40, TOP - 30, 2, 26); if (tm === 20) for (let i = 0; i < 4; i++) F.rune(e.m + a * (190 + i * 110), e.fl, on - 20, { w: 26 }); }
+        else if (tm < on + n) { e.fc = 4; const q = tm - on, L = min(520, q * 13), x0 = e.m + a * 22, y0 = TOP - 26; if (q % 9 === 0) { F.sfx('fire'); F.shake(3); }
+          if (q < n - 14) for (let i = 0; i < 4; i++) fx(e, 'puff', x0 + a * F.rnd(0, 14), y0 + F.rnd(-6, 8), { vx: a * F.rnd(9, 15), vy: F.rnd(0.4, 2.6), life: 38, n: (tm + i * 3) & 7, roll: 10 + ((tm * 5 + i * 11) % 34) }); if (q % 4 === 0 && L > 150) fx(e, 'lick', e.m + a * F.rnd(130, L), e.fl); if (L > 110) zap(e, F, a > 0 ? [e.m + 104, e.fl - 52, L - 104, 52] : [e.m - L, e.fl - 52, L - 104, 52], 0.46, e.m); }
+        else { e.fc = 1; if (tm > on + n + 26) { if (hurt && e.left-- > 1) { e.sd = -a; go(e, 'furnace'); e.tm = 14; } else rest(16); } } break; }
+      case 'chorus': { e.cry = tm > 20 && tm < 150 ? 1 : 0; e.fc = tm > 20 && tm < 150 ? 1 + ((tm >> 3) & 1) : 0; const gap = hurt ? 24 : 32; if (tm === 8) F.sfx('groan');
+        if (tm >= 34 && tm < 150 && (tm - 34) % gap === 0) { const i = ((tm - 34) / gap) | 0, side = i & 1 ? 1 : -1, m = MINI[(i * 5 + (side > 0 ? 4 : 0)) % MINI.length], w = (i + e.n5) & 3, x = e.m + m[0] * 0.98, y = TOP + m[1], a = Math.atan2(p.y - 28 - y, p.x - x), v = 2; F.sfx('cast'); fx(e, 'vpuff', x, y);
+          F.shoot(e, { x, y, vx: cos(a) * v, vy: sin(a) * v, r: 9, dmg: share(e, F, 0.3), life: 230, ghost: true, parry: true, atlas: A1, frames: [0, 1, 2, 1].map((j) => WORD[w] + j), dur: 5, home: 0.012, draw: null, onEnd: (q) => { fx(e, 'burst', q.x, q.y, { life: 14 }); motes(e, F, q.x, q.y, 4, WW[w]); } }); }
+        if (tm > 184) rest(14); break; }
+      case 'breath': {   // the throat stands open
+        const on = 30, n = hurt ? 96 : 116; if (tm < on) { e.fc = 3; if (tm === 6) F.telegraph(e, 'heavy', 24, { hold: false }); if (tm === 4) F.sfx('groan'); break; }
+        const q = tm - on; if (q < n) { e.throat = true; e.fc = 5; if (q % 12 === 0) { F.sfx('cast'); F.shake(2); } if (abs(dx) > 34 && !p.dead && p.state !== 'hurt') { const v = 0.9; if (p.onGround) F.nudge(p, -s * v); else if (!F.wallAt(p.x - s * v, p.y, 6, 40)) p.x -= s * v; }
+          if (tm % 2 === 0) { const a = F.rnd(0, PI), r = F.rnd(120, 380), x0 = e.m + cos(a) * r, y0 = e.fl - 20 - sin(a) * r * 0.5; fx(e, 'mote', x0, y0, { x0, y0, to: [e.m, TOP - 34], arc: -10, life: 26 }); } if (q > n - 30) { e.fc = (q >> 1) & 1 ? 5 : 2; if (q === n - 30) { F.telegraph(e, 'glint', 24, { hold: false }); F.rune(e.m, TOP, 30, { w: 80 }); } } }
+        else { e.fc = 0; if (q === n) { F.sfx('clang'); F.sfx('slam'); F.shake(14); chips(e, F, e.m, TOP - 30, 10, 6); } if (q < n + 5) zap(e, F, [e.m - 84, TOP - 80, 168, 80 + 32], 0.6, e.m); if (q > n + 24) rest(18); } break; }
+    }
+    // in his rage the hand that is idle does not stay idle
+    if (hurt && !p.dead && (e.st === 'chorus' || e.st === 'furnace')) { if (e.st2 === undefined || e.st2 <= 0) { e.st2 = 1; e.s2 = s; } } else if (e.st2 > 0 && e.st2 < 30) e.st2 = 0;
+    if (e.st2 > 0) { e.st2++; const u = 60; if (e.st2 < u - 18) { let b = 0; REACH.forEach((r, i) => { if (abs(r - abs(dx)) < abs(REACH[b] - abs(dx))) b = i; }); e.k2 = b; } if (slam(e.s2, e.k2 || 0, e.st2, u, 44, false)) e.st2 = 0; }
+    e.box = e.fistOn && e.fist ? e.fist : [e.m - 78, TOP - 214, 156, 214]; if (e.throat && inside(F, [e.m - 100, TOP - 90, 200, 124])) e.box = [e.m - 56, TOP - 64, 112, 64];
+  },
+  draw(e, B, F, tint) {
+    const C = (n) => clip(e, F, n, A), at = (n, i, dy = 0, flip = false) => B.pose(C(n), i, e.m, TOP + dy, flip, tint, A), br = [0, 0, 1, 1, 1, 0][(e.t >> 4) % 6], t = e.t, fy = (e.fc === 0 || e.fc === 3 ? br : 0) + (e.quake ? (t & 2) - 1 : 0);
+    at('back', 0); at('horns', 0, fy); MINI.forEach(([x, y, w, f], i) => { const open = e.cry ? ((t >> 2) + i * 3) % 5 < 3 : ((t >> 3) + i * 7) % 37 < 2; B.pose(C('m' + w), open ? 1 : 0, e.m + x, TOP + y, !!f, tint, A); });
+    for (const s of [1, -1]) { const q = e.arm[s] || ['rest', 0]; at(q[0], q[1], 0, s < 0); }
+    at('face', e.fc || 0, fy); at('crown', 0, fy);
+    if (!e.noMan) { const c = clip(e, F, e.cond[0], MAN, 'velscour'); if (c) B.put(c.frames[min(c.frames.length - 1, e.cond[1])], e.m, TOP - 244 + fy, e.condF, null, MAN); }
+  },
+  head: (e) => [e.m, TOP - 270],
+};
+// at rest: he breathes, his hands are planted, his eyes are on you, the little man beats time
+function pose(e, F) { const t = e.t; e.fc = 0; for (const s of [1, -1]) e.arm[s] = ['rest', 0]; e.cond = ['conduct', (t / 6 | 0) % 8]; if (F) { e.lookX = F.p.x < e.m ? -1 : 1; e.condF = e.lookX < 0; } }
+void seq; void sign; void round; void max;

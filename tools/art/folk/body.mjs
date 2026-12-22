@@ -22,6 +22,8 @@ export const mat = (R, b, cuts = CUT) => (v, d = 0) => ix(R, b - 1 + step(v, cut
 // The numbers of a man: Lord Straker's own (65 px, ten of them head). torso, upper arm, forearm, thigh, shin; shr how far
 // out the shoulders are and shu how far under the neck; hr the hips; arm / leg how thick the limbs; cw, cd, ww, wd the
 // chest's and the waist's width and depth against his; belly px of paunch; hunch px the neck is carried forward of the hip.
+// A woman's build has two more: hipw / hipd how wide and deep the hips are (left out, they are the waist's), bust px the chest
+// stands forward.
 export const B0 = { torso: 17.5, ua: 9.2, fa: 8.6, thi: 16.4, shi: 15.8, shr: 7.9, shu: 2.5, shf: 0, hr: 3.1, arm: 1, leg: 1, cw: 1, cd: 1, ww: 1, wd: 1, belly: 0, hunch: 0, foot: 1 };
 export const ANK = 3;
 export const standOf = (B) => B.thi + B.shi + 1.8;
@@ -33,7 +35,7 @@ export const peel = (x0, p) => { const r = p * rad; return [x0 + 7 - (7 * Math.c
 // eye), yawP (the hips' own turn), sy / syF shoulder lift, br breath 0..1, fn / ff near and far foot [x, ankle height,
 // pitch (+ = toes down)], an / af arm angles [upper, bend] or hn / hf hands at a place in the frame [x, y], elN / elF -1 to
 // bend the elbow the other way, front / back: the far arm passes before / behind him, hd head nod, face, handN / handF,
-// holdN / holdF what each hand holds, cw / fl / kick for the cloth.
+// holdN / holdF what each hand holds, cw / fl / kick for the cloth, seat [how high, how far on] what he sits on (his clothes lie on it).
 export function solve(p, B) {
   const hip = [p.hip[0], -(standOf(B) + p.hip[1])], up = dir(180 - (p.lean || 0)), fr = [-up[1], up[0]], sy = p.sy || 0, yaw = p.yaw ?? 38, yawP = p.yawP ?? yaw * 0.6, T = B.torso, hu = B.hunch + (p.hunch || 0);
   const curve = (u) => hu * Math.pow(clamp((u - 2) / (T - 2), 0, 1.2), 1.6);
@@ -51,7 +53,8 @@ export function solve(p, B) {
   const toe = (l, z) => { const c = Math.cos(l.pitch * rad), s = Math.sin(l.pitch * rad); return [L([l.ankle[0] - c * 1.4, l.ankle[1] - s * 1.4], z), L([l.ankle[0] + c * 5 - s * 1.2, l.ankle[1] + s * 5 + c * 1.2], z), 2.4]; };
   const k = B.leg, limbs = [toe(legN, zN), toe(legF, zF), [L(legN.root, legN.z), L(legN.knee, zN), 3.7 * k], [L(legN.knee, zN), L(legN.ankle, zN), 3.0 * k], [L(legF.root, legF.z), L(legF.knee, zF), 3.7 * k], [L(legF.knee, zF), L(legF.ankle, zF), 3.0 * k], [at(0.5, 0, 3, yawP), at(0.5, 0, -3, yawP), 4.5 * lerp(1, B.ww, 0.6)]];
   if (B.belly > 1) limbs.push([at(5, B.belly * 0.62, 2, yawP), at(5, B.belly * 0.62, -2, yawP), 4.2 * B.wd + B.belly * 0.5]);
-  return { hip, up, fr, neck, yaw, yawP, at, dir: dr, armN, armF, legN, legF, limbs, zN, zF, B };
+  const back = [[at(4, 0, 2.4), at(4, 0, -2.4), 4.4 * B.wd], [at(T * 0.6, 0, 3.4), at(T * 0.6, 0, -3.4), 5 * B.cd], [at(T - 3, 0, 4), at(T - 3, 0, -4), 4.6 * B.cd]];   // what a cloak lies on
+  return { hip, up, fr, neck, yaw, yawP, back, seat: p.seat, at, dir: dr, armN, armF, legN, legF, limbs, zN, zF, B };
 }
 
 // ---------------------------------------------------------------- which piece a pixel is
@@ -85,7 +88,7 @@ export function drawLeg(V, g, L, far, o) {
 
 // an arm. o: { S sleeve (mat), kind: 'full' | 'rolled' | 'wide' | 'puff', skin (mat), cuff (mat), trim (colour of a cuff's edge),
 // hand ramp, shape, under (mat of a shirt cuff), cape: { S (mat), hem (colour), l } a mantle's fall over the sleeve,
-// plate: (mat) an armoured arm }
+// plate: (mat) an armoured arm, plateOnly: the pauldron alone (plateK its size), strap: (mat) a band of hide at the wrist }
 export function drawArm(V, g, A, far, o) {
   const B = g.B, k = B.arm, z0 = A.z, d2 = sub(A.hand, A.el), dl = len(d2) || 1, u = [d2[0] / dl, d2[1] / dl], fr = !!o.front, dk = far && !fr ? -1 : 0, zb = o.z || 0;
   const zs = far ? (fr ? [z0 + 3, 7.5 + zb, 9.5 + zb] : [z0, z0 - 0.6, z0 + 1]) : [z0, z0 + 2.6 + zb * 0.5, z0 + 2.8 + zb], sh = [...A.sh, zs[0]], el = [...A.el, zs[1]], gr = far ? G.armF : G.armN, S = o.S, cut = (q) => lum(q) + (far ? -0.04 : 0.04);
@@ -111,10 +114,12 @@ export function drawArm(V, g, A, far, o) {
     V.tube([cs, ce], [w * k - 0.35, w * k], (q) => { const rag = c.rag ? (Math.floor((q.s + 2) * 2.4) & 1) * 0.12 : 0; if (rag && q.q > 0.9) return 0; return q.q > 0.84 - rag && c.hem ? c.hem[far && !fr ? 1 : cut(q) > 0.45 ? 3 : 2] : q.q > 0.72 - rag ? c.S(cut(q), dk - 1) : c.S(cut(q), dk); }, gr, { flat1: true }); }
   if (o.plate) { const P = o.plate, cu = sub(A.el, A.sh), cl = len(cu) || 1, at = (l, zz = 0) => [A.sh[0] + cu[0] / cl * l, A.sh[1] + cu[1] / cl * l, lerp(zs[0], zs[1], clamp(l / cl)) + zz], gp = far ? G.plateF : G.plateN;
     // a domed pauldron with a gilt edge and one lame under it, the cop at the elbow, the vambrace
-    V.tube([at(3.4, 0.4), at(7.2, 0.4)], [3.9 * k, 4 * k], (q) => (q.q > 0.8 ? P(-1, dk) : P(lum(q) - 0.05, dk)), gp, { flat1: true });
-    V.tube([at(-1.8, 0.6), at(4.4, 0.6)], [4.7 * k, 5.3 * k], (q) => (q.q > 0.9 ? P(-1, dk) : q.q > 0.76 && o.plateTrim ? o.plateTrim[far && !fr ? 1 : cut(q) > 0.45 ? 3 : 2] : P(lum(q) - 0.02, dk)), gp, { flat1: true });
-    V.tube([on(-0.06), on(0.1)], [3.1 * k, 3 * k], (q) => P(lum(q) + 0.1, dk), gp);
-    V.tube([on(0.22), back(1)], [2.75 * k, 2.5 * k], (q) => (q.q > 0.84 || q.q < 0.1 ? P(-1, dk) : P(lum(q), dk)), gp, { flat0: true, flat1: true }); }
+    const pk = k * (o.plateK ?? 1), pl = o.plateK ?? 1;
+    V.tube([at(3.4 * pl, 0.4), at(7.2 * pl, 0.4)], [3.9 * pk, 4 * pk], (q) => (q.q > 0.8 ? P(-1, dk) : P(lum(q) - 0.05, dk)), gp, { flat1: true });
+    V.tube([at(-1.8 * pl, 0.6), at(4.4 * pl, 0.6)], [4.7 * pk, 5.3 * pk], (q) => (q.q > 0.9 ? P(-1, dk) : q.q > 0.76 && o.plateTrim ? o.plateTrim[far && !fr ? 1 : cut(q) > 0.45 ? 3 : 2] : P(lum(q) - 0.02, dk)), gp, { flat1: true });
+    if (!o.plateOnly) V.tube([on(-0.06), on(0.1)], [3.1 * k, 3 * k], (q) => P(lum(q) + 0.1, dk), gp);
+    if (!o.plateOnly) V.tube([on(0.22), back(1)], [2.75 * k, 2.5 * k], (q) => (q.q > 0.84 || q.q < 0.1 ? P(-1, dk) : P(lum(q), dk)), gp, { flat0: true, flat1: true }); }
+  if (o.strap) V.tube([back(3.4), back(0.6)], [2.3 * k, 2.15 * k], (q) => (q.q < 0.2 ? o.strap(-1, dk) : o.strap(cut(q) + 0.1, dk)), gr, { flat0: true, flat1: true });
   const shp = o.shape || 'open', im = handImg(shp, u[0], u[1], far && !fr, o.hand), ex = /open|splay|palm|cup|point/.test(shp) ? 2 : 1.6, hc = [A.hand[0] + u[0] * ex, A.hand[1] + u[1] * ex];
   if (!o.noHand) V.sprite(im, hc[0] - im.w / 2, hc[1] - im.h / 2, hz, far ? G.handF : G.handN);
   return { hz, u, at: hc, img: im };
@@ -122,13 +127,14 @@ export function drawArm(V, g, A, far, o) {
 
 // the trunk: a barrel in the body's own space, painted by where on it a point lies.
 // S.trunk({ u (up from the hip on a trunk of 17.5), s (px round from the breastbone, + to his right), as, full (px all round), v (light), p }) -> colour
+const bustAt = (B, u) => (B.bust ? B.bust * Math.exp(-(((u - 11.4) / (u < 11.4 ? 2.5 : 3.1)) ** 2)) : 0);
 const RINGS = [[-2, 4.6, 6.3], [1, 4.7, 6.5], [3.4, 4.3, 6.1], [5.4, 4.2, 5.9], [8, 4.6, 6.5], [11, 5.1, 7.2], [13.4, 5.0, 8.1], [15.4, 4.6, 8.0], [16.7, 3.9, 6.4], [17.6, 3.1, 4.2], [18.2, 2.4, 2.8]], NC = 32;
 export function drawTrunk(V, g, p, paint) {
   const B = g.B, br = p.br || 0, rows = [], arc = [], ku = B.torso / 17.5, sw = B.shr / 7.9;
   for (const [u, a, b] of RINGS) {
     const hi = clamp((u - 6) / 7), wide = lerp(B.ww, u > 12.5 ? sw * lerp(B.cw, 1, 0.5) : B.cw, hi), deep = lerp(B.wd, B.cd, hi), bump = Math.exp(-(((u - 5.4) / 4.6) ** 2)) * B.belly;
-    const y = lerp(g.yawP, g.yaw, clamp((u - 2) / 9)), ch = u > 7 && u < 15 ? br * 0.5 : 0, row = [], s = [0];
-    for (let j = 0; j <= NC; j++) { const th = (j / NC) * 2 * Math.PI - Math.PI, ct = Math.cos(th), st = Math.sin(th), e = 0.8, f = Math.sign(ct) * Math.pow(Math.abs(ct), e) * (a * deep + ch) + (ct > 0 ? bump * Math.pow(ct, 0.6) : 0) + (u > 12 ? (B.shf || 0) * 0.5 * clamp((u - 12) / 3) : 0), r = Math.sign(st) * Math.pow(Math.abs(st), e) * (b * wide + bump * 0.4);
+    const y = lerp(g.yawP, g.yaw, clamp((u - 2) / 9)), ch = u > 7 && u < 15 ? br * 0.5 : 0, row = [], s = [0], hipK = B.hipw ? lerp(B.hipw / B.ww, 1, clamp((u - 0.6) / 3.2)) : 1, hipD = B.hipd ? lerp(B.hipd / B.wd, 1, clamp((u - 0.6) / 3.2)) : 1, bust = bustAt(B, u);
+    for (let j = 0; j <= NC; j++) { const th = (j / NC) * 2 * Math.PI - Math.PI, ct = Math.cos(th), st = Math.sin(th), e = 0.8, f = Math.sign(ct) * Math.pow(Math.abs(ct), e) * (a * deep * hipD + ch) + (ct > 0 ? bump * Math.pow(ct, 0.6) + (bust ? bust * Math.pow(ct, 0.7) : 0) : 0) + (u > 12 ? (B.shf || 0) * 0.5 * clamp((u - 12) / 3) : 0), r = Math.sign(st) * Math.pow(Math.abs(st), e) * (b * wide * hipK + bump * 0.4);
       row.push(g.at(u * ku, f, r, y)); if (j) { const q = row[j - 1], w = row[j]; s.push(s[j - 1] + Math.hypot(q[0] - w[0], q[1] - w[1], q[2] - w[2])); } }
     rows.push(row); arc.push(s.map((v) => v - s[NC / 2]));
   }
@@ -195,7 +201,7 @@ export const rimOf = (pairs) => { const m = new Map(); for (const [R, hi, lo] of
 // breastbone), out px off it
 export function surf(g, u, deg, out = 0) {
   const B = g.B, k = RINGS.findIndex((q) => q[0] >= u), i = clamp(k, 1, RINGS.length - 1), a0 = RINGS[i - 1], a1 = RINGS[i], t = clamp((u - a0[0]) / (a1[0] - a0[0])), hi = clamp((u - 6) / 7), sw = B.shr / 7.9;
-  const a = lerp(a0[1], a1[1], t) * lerp(B.wd, B.cd, hi), b = lerp(a0[2], a1[2], t) * lerp(B.ww, u > 12.5 ? sw * lerp(B.cw, 1, 0.5) : B.cw, hi), bump = Math.exp(-(((u - 5.4) / 4.6) ** 2)) * B.belly, fc = -Math.cos(deg * rad), rs = Math.sin(deg * rad), e = 0.8;
-  const f = Math.sign(fc) * Math.pow(Math.abs(fc), e) * a + (fc > 0 ? bump * Math.pow(fc, 0.6) : 0) + out * fc, r = Math.sign(rs) * Math.pow(Math.abs(rs), e) * (b + bump * 0.4) + out * rs;
+  const a = lerp(a0[1], a1[1], t) * lerp(B.wd, B.cd, hi), b = lerp(a0[2], a1[2], t) * lerp(B.ww, u > 12.5 ? sw * lerp(B.cw, 1, 0.5) : B.cw, hi), bump = Math.exp(-(((u - 5.4) / 4.6) ** 2)) * B.belly, bust = bustAt(B, u), hipK = B.hipw ? lerp(B.hipw / B.ww, 1, clamp((u - 0.6) / 3.2)) : 1, hipD = B.hipd ? lerp(B.hipd / B.wd, 1, clamp((u - 0.6) / 3.2)) : 1, fc = -Math.cos(deg * rad), rs = Math.sin(deg * rad), e = 0.8;
+  const f = Math.sign(fc) * Math.pow(Math.abs(fc), e) * a * hipD + (fc > 0 ? bump * Math.pow(fc, 0.6) + (bust ? bust * Math.pow(fc, 0.7) : 0) : 0) + out * fc, r = Math.sign(rs) * Math.pow(Math.abs(rs), e) * (b * hipK + bump * 0.4) + out * rs;
   return g.at((u * B.torso) / 17.5, f, r, lerp(g.yawP, g.yaw, clamp((u - 2) / 9)));
 }

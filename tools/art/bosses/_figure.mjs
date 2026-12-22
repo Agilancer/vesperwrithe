@@ -100,3 +100,16 @@ export class Tight {
   }
 }
 void clamp;
+
+// ---------------------------------------------------------------- a whole pack of such a figure
+// url: its painter; CLIPS: { clip: { p: [pose ...], d: [ticks ...], loop } }; ox, oy: its feet in the picture; keys: the points
+// of `at` the game reads, one a frame; most: into how many pieces a picture may be cut; prefix: before every frame's name.
+// Each clip has `more`: the other pieces of each frame, drawn with it at the same feet.
+export async function figurePack(pk, id, url, CLIPS, { ox, oy, keys = [], most = 5, prefix = '' }) {
+  const T = pk.atlas instanceof Tight ? pk.atlas : (pk.atlas = new Tight()), K = pk.kinds[id] || (pk.kinds[id] = {}), done = new Map(), R = await paintClips(url, CLIPS);
+  const cut = (img, name) => { if (done.has(img)) return done.get(img); const P = pieces(img, most).map((b, i) => { const key = prefix + name + (i ? '_' + i : ''); T.add(key, img.crop(b.x, b.y, b.w, b.h), { ox: ox - b.x, oy: oy - b.y }); return key; }); done.set(img, P); return P; };
+  for (const [name, c] of Object.entries(CLIPS)) { const m = { frames: [], more: [], dur: [...c.d], loop: !!c.loop }; for (const k of keys) m[k] = [];
+    R[name].forEach((r, i) => { const img = Object.values(r.layers)[0], P = cut(img, name + '_' + i); m.frames.push(P[0]); m.more.push(P.slice(1)); for (const k of keys) m[k].push(r.at[k] ? [Math.round(r.at[k][0]), Math.round(r.at[k][1])] : null); pk.row(name).items.push({ img, ox, oy, name: i + ':' + c.d[i] }); });
+    for (const k of keys) if (m[k].every((q) => !q)) delete m[k]; K[name] = m; }
+  return pk;
+}
