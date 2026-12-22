@@ -11,7 +11,7 @@
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_hangman_s_' + n + '_' + i);
 const NOOSE = N('noose', 2), ROPE = N('rope', 2);
-const FROCK = ['#0e1029', '#0e1029', '#181a3a', '#23264f', '#333967'], SACK = ['#3a2232', '#593a41', '#7b5b4d', '#9e815c', '#c3a674'], HEMP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'];
+const FROCK = ['#170d10', '#170d10', '#170d10', '#2b1814', '#45271a'], SACK = ['#3a2232', '#593a41', '#7b5b4d', '#9e815c', '#c3a674'], HEMP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'];
 const FREE = { idle: 1, walk: 1, back: 1 }, SPEED = 0.55, LO = 80, HI = 150;
 const sgn = (v) => (v < 0 ? -1 : 1);
 function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return false; F.anim(e, anim, true); e.state = state; e.fi = -1; e.hd = false; return true; }

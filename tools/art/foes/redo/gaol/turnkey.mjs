@@ -183,7 +183,9 @@ function paint(st, f) {
     });
     const bq = JT.at(1, 4); L.rect(R(bq[0]) - 1, R(bq[1]) - 1, 3, 3, BRASS[4]); L.px(R(bq[0]) - 1, R(bq[1]) - 1, BRASS[6]);
     // the great ring of keys at his near hip
-    { const c = JT.at(-4, 0), cx = R(c[0]), cy = R(c[1]); for (let k = 0; k < 4; k++) { const x = cx - 5 + k * 3, y = cy + 3, len = 7 + ((k * 3) & 3); L.rect(x, y, 2, len, IRON[k & 1 ? 5 : 4]); L.rect(x + 2, y + len - 3, 2, 1, IRON[6]); L.rect(x + 2, y + len - 1, 2, 1, IRON[6]); L.rect(x - 1, y - 1, 4, 2, IRON[3]); } for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; L.rect(R(cx + Math.cos(a) * 5), R(cy + Math.sin(a) * 5), 2, 2, IRON[Math.sin(a) < 0 ? 6 : 4]); } }
+    { const c = P([p.hip[0] + 10, p.hip[1] + 9]), cx = R(c[0]), cy = R(c[1]), b = JT.at(0.6, 5); L.line(R(b[0]), R(b[1]), cx, cy - 3, BLK[1]);
+      for (let k = 0; k < 3; k++) { const x = cx - 7 + k * 6, y = cy + 2 + (k & 1), len = 9 + (k === 1 ? 1 : 0); L.rect(x, y, 3, 3, IRON[4]); L.px(x + 1, y + 1, BLK[0]); L.rect(x + 1, y + 3, 1, len - 3, IRON[4]); L.rect(x + 2, y + len - 3, 1, 1, IRON[4]); L.rect(x + 2, y + len - 1, 1, 1, IRON[4]); L.px(x, y, IRON[6]); }
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; L.rect(R(cx + Math.cos(a) * 5.4 - 0.5), R(cy + Math.sin(a) * 3 - 1), 2, 2, BLK[Math.sin(a) < 0 ? 3 : 1]); } }
   }, { sep: JERK[0] });
   // ---- the head
   st.part((L) => { L.blit(G0, hx, hy); }, { sep: BLK[0] });

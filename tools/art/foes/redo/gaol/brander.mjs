@@ -69,9 +69,9 @@ function iron(L, J, heat) {
   if (heat) { const r0 = J.at(24, 0), r1 = J.at(30, 0); L.line(R(r0[0]), R(r0[1]), R(r1[0]), R(r1[1]), COAL[heat > 1 ? 3 : 2]); }
   const F0 = heat > 2 ? FIRE[5] : heat > 1 ? FIRE[4] : heat ? COAL[4] : IRON[5], F1 = heat > 1 ? FIRE[2] : heat ? COAL[3] : IRON[4], F2 = heat ? COAL[2] : IRON[3];
   L.poly(J.pts([[27, -2.4], [30, -2.4], [30, 2.4], [27, 2.4]]), IRON[2]);
-  L.poly(J.pts([[29.4, -8.6], [36.6, -8.6], [36.6, 8.6], [29.4, 8.6]]), IRON[0]);
-  L.poly(J.pts([[30, -8], [31.6, -8], [31.6, 8], [30, 8]]), IRON[2]); L.poly(J.pts([[31.6, -8], [33, -8], [33, 8], [31.6, 8]]), F2);
-  L.poly(J.pts([[33, -8], [34.4, -8], [34.4, 8], [33, 8]]), F1); L.poly(J.pts([[34.4, -8], [36, -8], [36, 8], [34.4, 8]]), F0);
+  L.poly(J.pts([[29.4, -5.8], [36.6, -5.8], [36.6, 5.8], [29.4, 5.8]]), IRON[0]);
+  L.poly(J.pts([[30, -5.3], [31.6, -5.3], [31.6, 5.3], [30, 5.3]]), IRON[2]); L.poly(J.pts([[31.6, -5.3], [33, -5.3], [33, 5.3], [31.6, 5.3]]), F2);
+  L.poly(J.pts([[33, -5.3], [34.4, -5.3], [34.4, 5.3], [33, 5.3]]), F1); L.poly(J.pts([[34.4, -5.3], [36, -5.3], [36, 5.3], [34.4, 5.3]]), F0);
 }
 // the brazier (frame px: its rim's middle): an iron basket of coals, its fire
 function brazier(L, q, fire, j, wicks, W, big) {

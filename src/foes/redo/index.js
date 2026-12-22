@@ -4,7 +4,7 @@
 //
 // WORKSHOP FORM (not the form that ships): each is loaded on its own so that one painter's half-written module cannot
 // stop the game for the others. The shipped file imports the finished modules statically.
-const LIST = ['witch', 'hexer', 'cultist', 'alchemist', 'astrologer', 'lichpriest', 'rimescholar', 'scribe', 'thurifer', 'stormcaller', 'haemomancer', 'illusionist', 'apprentice', 'augur', 'emberadept', 'rimemagus', 'stormmagus', 'blinker', 'wardweaver', 'necromancer', 'bonewitch', 'blindaugur', 'bloodacolyte', 'convict', 'headsman', 'brander', 'turnkey', 'ironwidow', 'pillory', 'hangman', 'flagellant', 'brute', 'inquisitor', 'starveling', 'boltwarden'];
+const LIST = ['witch', 'hexer', 'cultist', 'alchemist', 'astrologer', 'lichpriest', 'rimescholar', 'scribe', 'thurifer', 'stormcaller', 'haemomancer', 'illusionist', 'apprentice', 'augur', 'emberadept', 'rimemagus', 'stormmagus', 'blinker', 'wardweaver', 'necromancer', 'bonewitch', 'blindaugur', 'bloodacolyte', 'convict', 'headsman', 'brander', 'turnkey', 'ironwidow', 'pillory', 'hangman', 'flagellant', 'brute', 'inquisitor', 'starveling', 'boltwarden', 'butler', 'maid', 'jester', 'valet', 'footman', 'herald', 'seamstress', 'candlepage', 'doll', 'marionette', 'ballerina', 'dressform', 'puppethand', 'jackbox'];
 export const REDONE = [];
 for (const k of LIST) {
   try { const m = (await import('./' + k + '.js')).default; if (m) REDONE.push(m); }   // (a stub exports null: not begun)

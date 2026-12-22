@@ -27,15 +27,16 @@ const HEAD = [
   '...ssssSSSSnn',
   '...sssSSoooS',
   '....sssSooS',
-  '..t.iIiIiIiI.t',
-  '...iiIIIIIIIi',
-  '..t..iItItI..t'];
+  '.....ccCCCC',
+  '..t.iiIIIIII.t',
+  '....iiIIIIIIi',
+  '..t..iiIIII..t'];
 const TILT = { level: 0, down: 1, up: -1 };
 const cache = new Map();
 function head(tilt, eye) {
   const id = tilt + eye; let g = cache.get(id); if (g) return g;
-  const n = HEAD.length, t = TILT[tilt], off = (i) => (i >= 9 ? 0 : R((4 - i) * 0.34 * t));
-  g = grid(HEAD.map((r, i) => ('.'.repeat(3 + off(i)) + r).padEnd(20, '.')).join('\n'), { h: BLK[1], s: SKIN[1], S: SKIN[3], k: SKIN[0], W: eye ? LINEN[4] : SKIN[2], r: eye > 1 ? BLOOD[3] : eye ? LINEN[4] : SKIN[2], n: SKIN[4], o: BLOOD[0], i: IRON[1], I: IRON[2], t: IRON[6] });
+  const n = HEAD.length, t = TILT[tilt], off = (i) => (i >= 10 ? 0 : R((4 - i) * 0.34 * t));
+  g = grid(HEAD.map((r, i) => ('.'.repeat(3 + off(i)) + r).padEnd(20, '.')).join('\n'), { h: BLK[1], s: SKIN[1], S: SKIN[3], k: SKIN[0], W: eye ? LINEN[4] : SKIN[2], r: eye > 1 ? BLOOD[3] : eye ? LINEN[4] : SKIN[2], n: SKIN[4], o: BLOOD[0], i: ENV.iron[1], I: ENV.iron[3], t: ENV.iron[5], c: SKIN[1], C: SKIN[2] });
   g.pivot = [3 + 7, n - 2];
   cache.set(id, g); return g;
 }
@@ -61,8 +62,17 @@ const OPEN = `
   .abb...`;
 const flecks = (L, q, n, seed, r) => { for (let i = 0; i < n; i++) { const a = Math.PI * (1 + hash(i, seed, 1)), d = r * (0.4 + hash(i, seed, 2) * 0.6), x = R(q[0] + Math.cos(a) * d), y = R(q[1] + Math.sin(a) * d * 0.8); L.rect(x, y, 2, 2, BLOOD[2]); L.px(x, y, BLOOD[3]); } };
 
+// the scourge's cords in the stroke: thin curved strokes that fan out and taper, dark red at their tips
+function lashes(L, q0) {
+  const cx = (q0[0][0] + q0[3][0]) / 2, cy = (q0[0][1] + q0[3][1]) / 2;
+  for (let k = 0; k < 4; k++) {
+    const g = 0.82 + k * 0.12, q = q0.map((p) => [cx + (p[0] - cx) * g, cy + (p[1] - cy) * g]); let pv = null;
+    for (let i = 0; i <= 16; i++) { const t = i / 16, u = 1 - t, x = u * u * u * q[0][0] + 3 * u * u * t * q[1][0] + 3 * u * t * t * q[2][0] + t * t * t * q[3][0], y = u * u * u * q[0][1] + 3 * u * u * t * q[1][1] + 3 * u * t * t * q[2][1] + t * t * t * q[3][1]; if (pv) { L.line(R(pv[0]), R(pv[1]), R(x), R(y), t > 0.8 ? BLOOD[2] : HEMP[t > 0.4 ? 4 : 3]); if (t < 0.45) L.line(R(pv[0]), R(pv[1]) + 1, R(x), R(y) + 1, HEMP[2]); } pv = [x, y]; }
+  }
+}
+
 // ---------------------------------------------------------------- the pose of a key
-const rest = () => ({ hip: [-1, -31], lean: 18, head: 'up', nf: [5, 0], ff: [-6, 0], nh: [10, -32], ha: 120, fh: [6, -24], fhand: 'open', eye: 1, flv: 0 });
+const rest = () => ({ hip: [-1, -31], lean: 18, head: 'up', nf: [5, 0], ff: [-6, 0], nh: [10, -32], ha: 120, fh: [9, -40], fhand: 'open', eye: 1, flv: 0 });
 const STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 2, 3, 1];
 // the scourge over his own back, round and round: the hand's way, the handle's angle, the stroke's sting
 const SELF = { nh: [[10, -34], [9, -44], [5, -52], [0, -52], [-2, -47], [2, -40], [7, -34], [10, -32]], ha: [130, 170, 215, 250, 265, 230, 170, 130], sting: [0, 0, 0, 1, 2, 0, 0, 0], lean: [18, 15, 12, 15, 24, 24, 21, 18] };
@@ -84,7 +94,7 @@ const T = {
     head: ['up', 'up', 'up', 'up', 'up', 'level', 'down', 'level', 'down', 'level', 'down', 'down', 'up', 'up'],
     nh: [[6, -44], [0, -56], [-4, -60], [-5, -61], [-5, -62], [14, -52], [20, -30], [12, -48], [20, -28], [12, -50], [20, -30], [14, -26], [11, -30], [10, -32]],
     ha: [180, 215, 235, 240, 240, 140, 60, 150, 55, 150, 60, 80, 105, 120],
-    fh: [[4, -30], [8, -50], [10, -58], [11, -59], [11, -60], [-4, -36], [-8, -30], [-6, -36], [-8, -30], [-6, -36], [-8, -30], [0, -24], [5, -24], [6, -24]],
+    fh: [[4, -30], [8, -50], [10, -58], [11, -59], [11, -60], [-4, -36], [-8, -30], [-6, -36], [-8, -30], [-6, -36], [-8, -30], [0, -24], [5, -24], [9, -40]],
     eye: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1], arc: [0, 0, 0, 0, 0, 1, 2, 1, 2, 1, 2, 0, 0, 0], howl: [0, 0, 1, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     nf: [[5, 0], [5, 0], [5, 0], [5, 0], [5, 0], [8, 2], [11, 0], [7, 2], [11, 0], [7, 2], [11, 0], [9, 0], [6, 1], [5, 0]],
   },
@@ -116,7 +126,7 @@ function pose(f) {
   p.flv = j;
   if (name === 'idle' || name === 'walk') {
     p.nh = SELF.nh[j]; p.ha = SELF.ha[j]; p.sting = SELF.sting[j]; p.lean = SELF.lean[j]; p.self = 1;
-    if (name === 'idle') { p.hip = [-1, -31 + [0, 0, -1, 0, 1, 1, 0, 0][j]]; p.fh = [6, -24 + [0, 0, -1, 0, 1, 1, 0, 0][j]]; }
+    if (name === 'idle') { p.hip = [-1, -31 + [0, 0, -1, 0, 1, 1, 0, 0][j]]; p.fh = [9, -40 + [0, 0, -1, 0, 1, 1, 0, 0][j]]; }
     else { const q1 = j, q2 = (j + 4) % 8; p.nf = [1 + 2 * STEP[q1], LIFT[q1]]; p.ff = [-2 + 2 * STEP[q2], LIFT[q2]]; p.hip = [0, -31 + [1, 0, -1, 0, 1, 0, -1, 0][j]]; p.lag = [1, 2, 1, 0, 1, 2, 1, 0][j]; }
   }
   return p;
@@ -166,13 +176,15 @@ function paint(st, f) {
   // ---- the scourge's handle, the near arm
   st.part((L) => { haft(L, JH, -4, 9, 1.2, WOOD, { bands: [8], bandR: HEMP }); const q = JH.at(9, 0); L.rect(R(q[0]) - 1, R(q[1]) - 1, 3, 3, HEMP[4]); }, { sep: WOOD[0] });
   st.part((L) => arm(L, shN, p.nh, 0, 'fist'), { sep: SKIN[0] });
+  // his beads, told at the chest; the cords at rest
+  if (p.self) st.part((L) => { const q = P(p.fh); for (let i = 0; i < 5; i++) { L.rect(R(q[0]) + 1 + (i === 2 ? 1 : 0), R(q[1]) + 3 + i * 2, 2, 2, WOOD[i & 1 ? 3 : 5]); } L.rect(R(q[0]), R(q[1]) + 13, 3, 3, WOOD[4]); const t = JH.at(9, 0); for (const [dx, len] of [[-2, 6], [0, 8], [2, 7]]) { L.line(R(t[0]) + dx, R(t[1]), R(t[0]) + dx + (dx >> 1), R(t[1]) + len, HEMP[3]); L.rect(R(t[0]) + dx + (dx >> 1), R(t[1]) + len, 2, 2, HEMP[5]); } }, { sep: BLK[0] });
 
   // ---- the moves' own
   if (p.sting) st.part((L) => flecks(L, P(wT(12, -9)), 2 + p.sting * 2, j, 5 + p.sting * 3));
   if (p.howl) st.part((L) => { const q = [hx + 15, hy + 6]; for (let i = 0; i < 2 + p.howl; i++) { L.rect(q[0] + 3 + i * 4, q[1] - 2 - i * 2, 3, 1, LINEN[3]); L.rect(q[0] + 4 + i * 4, q[1] + 2 + i, 2, 1, LINEN[2]); } });
-  if (name === 'lash') { if (j === 5 || j === 6) st.under((L) => smear(L, j === 5 ? [[-4, -70], [14, -68], [30, -54], [38, -36]].map(P) : [[30, -54], [40, -38], [40, -22], [32, -10]].map(P), 4, SMEAR, { side: -1 })); if (f.live) { st.hit([16, -44], [42, -30], 9); st.hit([42, -30], [38, -10], 9); } }
-  if (name === 'riposte') { if (j === 3 || j === 4) st.under((L) => smear(L, [[2, -58], [22, -56], [38, -40], [40, -20]].map(P), 4, SMEAR, { side: -1 })); if (f.live) { st.hit([16, -44], [40, -34], 9); st.hit([40, -34], [36, -14], 8); } }
-  if (p.arc) st.under((L) => smear(L, (p.arc === 1 ? [[40, -16], [46, -34], [36, -54], [16, -60]] : [[16, -60], [38, -52], [46, -32], [38, -12]]).map(P), 4, SMEAR, { side: p.arc === 1 ? 1 : -1 }));
+  if (name === 'lash') { if (j === 5 || j === 6) st.under((L) => lashes(L, j === 5 ? [[-4, -70], [14, -68], [30, -54], [38, -36]].map(P) : [[30, -54], [40, -38], [40, -22], [32, -10]].map(P))); if (f.live) { st.hit([16, -44], [42, -30], 9); st.hit([42, -30], [38, -10], 9); } }
+  if (name === 'riposte') { if (j === 3 || j === 4) st.under((L) => lashes(L, [[2, -58], [22, -56], [38, -40], [40, -20]].map(P))); if (f.live) { st.hit([16, -44], [40, -34], 9); st.hit([40, -34], [36, -14], 8); } }
+  if (p.arc) st.under((L) => lashes(L, (p.arc === 1 ? [[40, -16], [46, -34], [36, -54], [16, -60]] : [[16, -60], [38, -52], [46, -32], [38, -12]]).map(P)));
   if (name === 'frenzy' && f.live) { if (p.arc === 1) st.hit([20, -56], [44, -36], 9); else st.hit([44, -34], [38, -12], 9); st.hit([14, -34], [40, -30], 8); }
   st.aim(tipH);
   return st.done({ body: [p.hip[0] - 6, p.low ? -42 : -52, 14, p.low ? 42 : 52], keep: (c) => GLOW.has(c), anch });

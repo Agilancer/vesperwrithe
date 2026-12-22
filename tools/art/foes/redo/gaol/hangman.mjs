@@ -8,7 +8,7 @@
 import { clip, joint, sculpt, drape, smear, inlay, haft, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, hash, min, max, hypot } from '../_kit.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
-const FROCK = G.black, SACK = D.sack, HEMP = D.hemp, SKIN = D.porcelain, WOOD = ENV.wood, IRON = G.steel, GRIN = G.motley, BLK = G.black;
+const FROCK = dim(ENV.wood, 2), SACK = D.sack, HEMP = D.hemp, SKIN = D.porcelain, WOOD = ENV.wood, IRON = G.steel, GRIN = G.motley, BLK = G.black;
 const FROCK_F = dim(FROCK, 1), SKIN_F = dim(SKIN, 1);
 const SMEAR = [HEMP[2], HEMP[3], HEMP[4], HEMP[5]];
 const K = { w: 7, h: 58, n: 7 };
@@ -17,24 +17,27 @@ const GLOW = new Set([GRIN[4], IRON[6]]);
 // ---------------------------------------------------------------- hand-pixelled parts
 // the head: h H the sack, k its eye-holes (e the eye in the near one), g the painted grin, r the cord at the neck
 const HEAD = [
-  '.....hhHHHh',
-  '...hhHHHHHHh',
-  '..hhHHHHHHHHh',
-  '..hHHHkkHHkkH',
-  '..hHHHkeHHkeH',
-  '.hhHHHHHHHHHH',
-  '.hhHHgHgHgHgH',
-  '..hHHHggggggh',
-  '..hhHHHHHHHh',
-  '...rRrRrRrR',
-  '....hhhHHh'];
+  '....hHHh',
+  '..hhHHHHHh',
+  '.hHHHfHHHHh',
+  '.hHHfHHHHHHh',
+  'hHHHfHHkkHHH',
+  'hHHHHHkkkHHkH',
+  'hHHfHHkekHkeH',
+  'hHHfHHHkHHHHH',
+  '.hHHfHHHHHHHH',
+  '.hHHHHxHxHxxH',
+  '..hHfHHxHxHH',
+  '..hrRrRrRrR',
+  '...hfHfHfH',
+  '..hHfHHfHHh'];
 const TILT = { level: 0, down: 1, up: -1 };
 const cache = new Map();
 function head(tilt, eye) {
   const id = tilt + eye; let g = cache.get(id); if (g) return g;
   const n = HEAD.length, t = TILT[tilt], off = (i) => R(((n - 1) / 2 - i) * 0.3 * t);
-  g = grid(HEAD.map((r, i) => ('.'.repeat(3 + off(i)) + r).padEnd(20, '.')).join('\n'), { h: SACK[3], H: SACK[5], k: BLK[0], e: eye > 1 ? GRIN[4] : eye ? SKIN[4] : BLK[0], g: GRIN[2], r: HEMP[2], R: HEMP[4] });
-  g.pivot = [3 + 7 + off(n - 1), n - 1]; g.tail = [3 + 1 + off(5), 6];
+  g = grid(HEAD.map((r, i) => ('.'.repeat(3 + off(i)) + r).padEnd(20, '.')).join('\n'), { h: SACK[2], H: SACK[4], f: SACK[3], k: BLK[0], e: eye > 1 ? GRIN[4] : eye ? SKIN[4] : BLK[0], x: SACK[0], r: HEMP[1], R: HEMP[4] });
+  g.pivot = [3 + 7 + off(n - 1), n - 1]; g.tail = [3 + 1 + off(8), 9];
   cache.set(id, g); return g;
 }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
@@ -173,7 +176,7 @@ function paint(st, f) {
   st.part((L) => {
     const m = sculpt(L, JT.pts([[0, -4.8], [8, -5], [15, -5.6], [20.4, -5], [22.6, -2], [22.6, 2.8], [19, 4.8], [10, 4.2], [0, 4.4], [-1.5, 0]]), FROCK, { bevel: 3.4, base: 0.26, contrast: 0.66 });
     inlay(L, m, (M) => { for (const s of [5, 9, 13, 17]) { const q = JT.at(s, 3); M.rect(R(q[0]), R(q[1]), 2, 1, IRON[4]); } M.poly(JT.pts([[-0.2, -6], [1.8, -6], [1.8, 6], [-0.2, 6]]), (x2, y2) => HEMP[JT.st(x2, y2)[0] > 1 ? 3 : 1]); });
-    const c = JT.at(13, -0.6); for (const [rx, ry, lay] of [[5.6, 9.6, 0], [4, 8, 1], [2.6, 6.4, 0]]) { const pts = []; for (let i = 0; i <= 12; i++) { const t = (i / 12) * Math.PI * 2, q = [Math.cos(t) * rx, Math.sin(t) * ry], a = (-35 * Math.PI) / 180 - ((JT.a - 180) * Math.PI) / 180; pts.push([c[0] + q[0] * Math.cos(a) - q[1] * Math.sin(a), c[1] + q[0] * Math.sin(a) + q[1] * Math.cos(a)]); } rope(L, pts, lay); }
+    for (let k = 0; k < 3; k++) { const s0 = 21.4 - k * 3.8, pts = [JT.at(s0, -5), JT.at(s0 - 6, -0.4), JT.at(s0 - 11.6, 4.6)]; rope(L, pts, k); rope(L, pts.map((q) => [q[0], q[1] + 1]), k + 1); } { const q = JT.at(20.6, -2.6); L.rect(R(q[0]), R(q[1]), 3, 1, IRON[5]); const q2 = JT.at(21.4, 1); L.rect(R(q2[0]), R(q2[1]), 2, 1, IRON[5]); }
     const bq = JT.at(-1, 3.4); L.rect(R(bq[0]), R(bq[1]), 4, 5, BLK[1]); L.rect(R(bq[0]), R(bq[1]), 4, 1, BLK[3]);   // the black cap
   }, { sep: FROCK[0] });
   // ---- the head in its sack

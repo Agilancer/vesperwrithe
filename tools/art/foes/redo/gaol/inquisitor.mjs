@@ -8,7 +8,7 @@
 import { clip, joint, sculpt, drape, smear, inlay, haft, ikp, add, dir, dim, grid, Img, R, PAL, min, max } from '../_kit.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
-const BLK = G.black, WHT = G.linen, IRON = ENV.iron, STEEL = G.steel, PARCH = D.parch, EBON = D.ebony, FIRE = ENV.flame, ASH = G.ash, SKIN = D.porcelain, HIDE = G.hide;
+const BLK = ENV.iron, WHT = G.linen, IRON = ENV.iron, STEEL = G.steel, PARCH = D.parch, EBON = D.ebony, FIRE = ENV.flame, ASH = G.ash, SKIN = D.porcelain, HIDE = G.hide;
 const SMEAR = [ASH[2], ASH[3], ASH[4], ASH[5]];
 const K = { w: 7, h: 62, n: 7 };
 const GLOW = new Set([FIRE[2], FIRE[3], FIRE[4], WHT[4], STEEL[6]]);
@@ -142,12 +142,12 @@ function paint(st, f) {
   st.part((L) => { for (const [q, far] of [[p.ff, 1], [p.nf, 0]]) st.stamp(L, mk('boot' + far, BOOT, SP(far ? dim(HIDE, 2) : dim(HIDE, 1))), [2, 2], [q[0], -q[1] - 0.01]); }, { sep: BLK[0] });
   st.part((L) => {
     drape(L, [-5, -2.4, 0, 2.4, 4.6].map((t) => JT.at(1, t)), [0, 1, 2, 3, 4].map((i) => P([xb + ((xf - xb) * i) / 4, hemY - (i === 2 ? 1 : 0)])), BLK, { folds: 4, depth: 0.3, base: 0.3, rag: 0, phase: name === 'walk' ? j * 0.25 : 0 });
-    drape(L, [1.6, 3, 4.6].map((t) => JT.at(1, t)), [0, 1, 2].map((i) => P([xf - 6 + i * 2.6, hemY - 9 - (i === 1 ? 1 : 0)])), WHT, { folds: 1, depth: 0.2, base: 0.62, rag: 0 });
+    drape(L, [-0.8, 2, 4.6].map((t) => JT.at(1, t)), [0, 1, 2].map((i) => P([xf - 9 + i * 4, hemY - 1 - (i === 1 ? 1 : 0)])), WHT, { folds: 1, depth: 0.2, base: 0.62, rag: 0 });
   }, { sep: BLK[0] });
   // ---- the trunk: narrow, upright; the scapular over it; the belt and its chain
   st.part((L) => {
     const m = sculpt(L, JT.pts([[0, -4.8], [8, -4.8], [15, -5.4], [20.4, -5], [22.4, -2], [22.4, 2.8], [19, 4.8], [10, 4.4], [0, 4.6], [-1.5, 0]]), BLK, { bevel: 3.2, base: 0.3, contrast: 0.66 });
-    inlay(L, m, (M) => { M.poly(JT.pts([[0.5, 1.4], [21, 0.6], [21, 6], [0.5, 6]]), (x2, y2) => WHT[JT.st(x2, y2)[1] > 3.4 ? 4 : JT.st(x2, y2)[1] > 2 ? 3 : 2]); M.poly(JT.pts([[-0.4, -6], [1.2, -6], [1.2, 6], [-0.4, 6]]), IRON[2]); const q = JT.at(0.4, 2.4); M.rect(R(q[0]), R(q[1]), 2, 2, STEEL[5]); });
+    inlay(L, m, (M) => { M.poly(JT.pts([[0.5, -0.8], [21, -1.4], [21, 6], [0.5, 6]]), (x2, y2) => WHT[JT.st(x2, y2)[1] > 2.6 ? 4 : JT.st(x2, y2)[1] > 0.6 ? 3 : 2]); M.poly(JT.pts([[-0.4, -6], [1.2, -6], [1.2, 6], [-0.4, 6]]), IRON[2]); const q = JT.at(0.4, 2.4); M.rect(R(q[0]), R(q[1]), 2, 2, STEEL[5]); });
   }, { sep: BLK[0] });
   // ---- the head in its hood
   st.part((L) => L.blit(G0, hx, hy), { sep: BLK[0] });
@@ -169,13 +169,13 @@ function paint(st, f) {
 function heap(st, f) {
   const { P } = st, j = f.j, s = [1, 0.92, 0.88, 0.88][j - 6];
   st.part((L) => {
-    sculpt(L, [[-22, -1], [-20, -5 * s], [-12, -8 * s], [-4, -7 * s], [2, -9 * s], [9, -8 * s], [13, -5 * s], [14, -1]].map(P), BLK, { bevel: 3, base: 0.32, contrast: 0.66 });
+    sculpt(L, [[-22, -1], [-20, -5 * s], [-12, -8 * s], [-4, -7 * s], [2, -10 * s], [7, -15 * s], [12, -13 * s], [15, -6], [15, -1]].map(P), BLK, { bevel: 3, base: 0.32, contrast: 0.66 });
     L.poly([[-2, -8 * s], [8, -8 * s], [10, -3], [0, -3]].map(P), WHT[3]); L.poly([[-2, -8 * s], [8, -8 * s], [8, -7 * s + 1], [-2, -7 * s + 1]].map(P), WHT[4]);
   }, { sep: BLK[0] });
-  st.part((L) => { const g = head('down', 0), q = P([15, -1]); L.blit(g, R(q[0]) - g.pivot[0] + 4, R(q[1]) - g.h + 3); }, { sep: BLK[0] });
+  st.part((L) => { const g = head('down', 0), q = P([15, -1]); L.blit(g, R(q[0]) - g.pivot[0] + 7, R(q[1]) - g.h + 1); }, { sep: BLK[0] });
   st.part((L) => { const J = joint(P([-6, -10 * s - 1]), 96, 3); haft(L, J, -33, 27, 1, IRON, { bands: [-2, 24] }); for (const t of [-2.6, 2.6]) { const b = J.at(29, t), c = J.at(35, t); L.line(R(b[0]), R(b[1]), R(c[0]), R(c[1]), IRON[5]); } }, { sep: IRON[0] });
   st.part((L) => censer(L, P([24, -9]), P([30, -5]), j, j < 9), { sep: IRON[0] });
-  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c), anch: { scapN: [-14, -6], scapF: [-18, -4], cord: [18, -6], ledger: [-8, -5] } });
+  return st.done({ body: [-12, -16, 24, 16], keep: (c) => GLOW.has(c), anch: { scapN: [-14, -6], scapF: [-18, -4], cord: [18, -6], ledger: [-8, -5] } });
 }
 
 // ---------------------------------------------------------------- his missiles
