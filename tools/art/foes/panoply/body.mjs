@@ -257,7 +257,7 @@ export function drawKnight(s, sk, p, o = {}) {
   if (cut !== 'head') drapes(c);
   if (up && s.after) s.after(c);
   if (p.extra) p.extra(c);
-  const R = V.resolve(s.need ?? 0.5); F.img = R.img; F.c = c;
+  const R = V.resolve(s.need ?? 0.5); F.img = R.img; F.c = c; F.grp = R.grp;
   if (!p.air) for (let y = F.oy; y < F.h; y++) for (let x = 0; x < F.w; x++) { F.img.d[y * F.w + x] = 0; }
   finishPixels(F.img, R.grp, R.dep, c);
   if (p.under) for (const fn of [].concat(p.under)) fn(F, c);
