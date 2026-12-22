@@ -190,21 +190,21 @@ export default family('deep', 'The Drowned', {
     },
   },
   barnacleknight: {
-    name: 'Barnacle Knight', areas: ['aqueduct'], hp: 46, atk: 13, def: 3, xp: 22, gold: [5, 14], w: 13, h: 70, spawn: 'edge', armour: true, weak: ['storm', 'crush'], resist: ['slash', 'stab', 'fire', 'ice'], rare: 0.4,
+    name: 'Barnacle Knight', areas: ['aqueduct'], hp: 46, atk: 13, def: 3, xp: 22, gold: [5, 14], w: 13, h: 72, spawn: 'edge', armour: true, weak: ['storm', 'crush'], resist: ['slash', 'stab', 'fire', 'ice'], rare: 0.4,
     // slow, unstoppable, the anchor carried hanging from his fists; he heaves it over his head and brings it down
     think(e, F) {
       if (e.state === 'attack') {
         blow(e, F);
-        if (once(e, F) === 0) { F.shake(7); F.sfx('squelch'); F.debris(e.x + e.face * 38, e.y - 2, 10, ['#232a40', '#3a4560', '#5d6c88', '#93a3b8']); F.spawnFx('dust', e.x + e.face * 38, e.y, { front: false }); if (e.spot) { spout(e, F, e.spot[0], e.spot[1]); e.spot = null; } }
+        if (once(e, F) === 0) { F.shake(7); F.sfx('squelch'); F.debris(e.x + e.face * 72, e.y - 2, 10, ['#232a40', '#3a4560', '#5d6c88', '#93a3b8']); F.spawnFx('dust', e.x + e.face * 72, e.y, { front: false }); if (e.spot) { spout(e, F, e.spot[0], e.spot[1]); e.spot = null; } }
         done(e, F, 70); return;
       }
-      if (e.cd <= 0 && near(e, F, 68, 44)) {   // (painted a quarter bigger than his old self, tools/art/foes/_barnacleknight.mjs: his reaches with him)
+      if (e.cd <= 0 && near(e, F, 78, 44)) {   // (painted a quarter bigger than his old self, tools/art/foes/_barnacleknight.mjs: his reaches with him)
         F.face(e);
         // the cistern answers the anchor: every other heave (every one under half his life) the water comes up through
         // the floor a stride beyond its reach, just where a man stands who has backed out of it. A rune marks the place
         // from the moment the anchor goes up: step back further, or in past him.
         e.spot = null;
-        if ((e.heaves = (e.heaves || 0) + 1) % 2 === 0 || e.hp < e.hpMax * 0.5) { const x = e.x + e.face * 108, f = F.floorAt(x, e.y - 20, e.y + 30); if (f !== null && !F.wallAt(x, f, 6, 40)) { e.spot = [x, f]; F.rune(x, f, 68, { w: 22 }); } }
+        if ((e.heaves = (e.heaves || 0) + 1) % 2 === 0 || e.hp < e.hpMax * 0.5) { const x = e.x + e.face * 118, f = F.floorAt(x, e.y - 20, e.y + 30); if (f !== null && !F.wallAt(x, f, 6, 40)) { e.spot = [x, f]; F.rune(x, f, 68, { w: 22 }); } }
         return go(e, F, 'attack');
       }
       stroll(e, F, 45);

@@ -132,7 +132,7 @@ const kinds = {
     },
   },
   glacialknight: {
-    name: 'Glacier Knight', areas: ['observatory', 'spire'], hp: 58, atk: 15, def: 4, xp: 32, gold: [5, 14], w: 13, h: 62, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, bloodless: true,
+    name: 'Glacier Knight', areas: ['observatory', 'spire'], hp: 58, atk: 15, def: 4, xp: 32, gold: [5, 14], w: 13, h: 73, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, bloodless: true,
     bits: ['#182856', '#446ea2', '#9cb6cc', '#7c5cc0'], weak: ['fire', 'crush', 'heavy'], immune: ['ice'], resist: ['slash', 'stab'],
     // its lance is long: near, it levels it and thrusts. Further off it sets its feet behind the shield, then skates at him
     // across the floor, lance down, until it is past him or meets a wall. Blows on the shield while it braces glance off

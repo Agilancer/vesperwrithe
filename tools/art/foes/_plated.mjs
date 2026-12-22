@@ -15,6 +15,7 @@ export function bakePlated(prefix, PLATE, atlas, meta) {
   for (const [id, clips] of Object.entries(r.meta.kinds)) {
     const anims = PLATE[id].anims();
     for (const [name, m] of Object.entries(clips)) {
+      if (name.startsWith('_')) continue;   // (a kind's settings for the finishing passes)
       delete m.pt; delete m.adv; if (!m.speed) delete m.speed;
       anims[name].frames.forEach((fr, i) => { if (fr.rel) (m.rel || (m.rel = {}))[i] = fr.rel; });
     }

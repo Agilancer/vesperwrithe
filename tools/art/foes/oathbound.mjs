@@ -1,18 +1,12 @@
 // The Oathbound (atlas foe_oathbound): six more sworn armours of the Iron Garrison, the big knights' own kind, each in its
-// own metal, cloth and light, painted on the plate rig one file each (_<kind>.mjs, with what they share in _oathkit.mjs);
+// own metal, cloth and light, painted in panoply/oathbound.mjs;
 // the garrison's pack is full, so they and the missiles below get an atlas of their own.
-import { ENV, FG, R, bakeFamily, angles, frames, keepTones } from './_garrison.mjs';
+import { ENV, FG, R, bakeFamily, frames, keepTones } from './_garrison.mjs';
 import { Atlas } from '../px.mjs';
-import { BOSSES_3, PHOBOS, HERO } from '../palette.mjs';
-import { perp, add } from './_plate.mjs';
-import { rimeglaive } from './_rimeglaive.mjs';
-import { pyrebrand } from './_pyrebrand.mjs';
-import { cestusknight } from './_cestusknight.mjs';
-import { censerknight } from './_censerknight.mjs';
-import { barrowknight } from './_barrowknight.mjs';
-import { greatbow } from './_greatbow.mjs';
+import { BOSSES_3, PHOBOS } from '../palette.mjs';
+import { kinds as PANOPLY, missiles } from './panoply/index.mjs';
 
-const KINDS = { rimeglaive, pyrebrand, cestusknight, censerknight, barrowknight, greatbow };
+const KINDS = {}; for (const id of ['rimeglaive', 'pyrebrand', 'cestusknight', 'censerknight', 'barrowknight', 'greatbow']) KINDS[id] = PANOPLY[id]();
 const FL = ENV.flame, MO = BOSSES_3.molten, FR = FG.frost, ST = ENV.stone;
 
 // the Pyrebrand's fire running along the flags: a wall of three tongues that rises, licks and sinks
@@ -60,15 +54,6 @@ const clod = frames(2, (L, c, i) => {
   }
   L.line(c[0] - 2 + i, c[1] - 1, c[0] + 2, c[1] + 1 - i, BN[4]);
 }, 20);
-// the Greatbow Knight's shaft: drawn afresh at every angle it can fly, never turned as a bitmap
-const WD = ENV.wood, IR = HERO.iron, GR = PHOBOS.forest;
-const arrow = angles(16, (L, c, u) => {
-  const n = perp(u), a = add(c, u, -9), b = add(c, u, 8);
-  L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), WD[4]);
-  L.poly([add(b, n, 1.8), add(b, u, 4), add(b, n, -1.8)], IR[4]);
-  for (const s of [-1, 1]) L.line(R(a[0] + n[0] * s * 1.6), R(a[1] + n[1] * s * 1.6), R(a[0] + u[0] * 4), R(a[1] + u[1] * 4), GR[5]);
-}, 32);
-
 export function bake() {
-  return keepTones(bakeFamily('ob', KINDS, new Atlas(2048), { shots: { pyre, frost, quake, coal, clod, arrow } }));
+  return keepTones(bakeFamily('ob', KINDS, new Atlas(2048), { shots: { pyre, frost, quake, coal, clod, arrow: missiles.arrow() } }));
 }
