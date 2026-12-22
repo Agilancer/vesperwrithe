@@ -20,6 +20,7 @@ const well = (K, y, x0, x1) => K.air(x0, y, x1, y + 1).plat(x0, x1, y);
 const flight = (K, x, y, n, d) => { for (let i = 0; i < n; i++) K.air(x + i * d, y - i, x + i * d, y - i); return d > 0 ? K.up(x, y, n) : K.down(x - n + 1, y - n + 1, n); };
 const lip = (K, x0, x1) => K.plat(x0, x1, 2);
 const grille = (r, x, o) => { r.bars.push({ x0: x, y0: 18, x1: x, y1: 22, ...o }); for (let y = 18; y <= 22; y++) r.bm[y * r.w + x] = 1; };
+const over = (r, moon, o) => { r.wsky = phobosSky({ moon, near: false, graves: true, ...o }); };   // the night through the openings of a room that has a roof
 const night = (r, moon, o) => { r.outdoor = true; r.wsky = phobosSky({ moon, graves: true, ...o }); };
 
 // The plan (src/phobos.js calls it in place of growing the district). Already set down: the lych gatehouse off the
@@ -52,7 +53,7 @@ export function layBoneyards({ A, room, join }) {
 const ROOM = {
   // The Lych Gatehouse: in from the Cinder Quarter under the lych roof, where the bearers set a coffin down; the watch
   // loft and its wayring up its own stair.
-  boneyards_1(r, K) { K.air(1, 2, 78, 22).solid(1, 2, 38, 4).solid(72, 2, 78, 6); flight(K, 68, 22, 21, -1); lip(K, 46, 47); },
+  boneyards_1(r, K) { over(r, { fx: 0.34, y: 132 }); K.air(1, 2, 78, 22).solid(1, 2, 38, 4).solid(72, 2, 78, 6); flight(K, 68, 22, 21, -1); lip(K, 46, 47); },
   // Lych Row: the hub. The first rows of the dead; the charnel house in the middle of it on its porch, its bays stacked to
   // the arch, the bone-hole's stair at the foot of its steps; east, the foot of the Sexton's bell tower (its trap is only
   // ever fallen out of) and the way on under the yews. The first of the risen comes up alone.
@@ -70,7 +71,7 @@ const ROOM = {
   // Sunken Way in its floor.
   boneyards_3(r, K) { K.air(1, 2, 38, 22).solid(1, 2, 38, 4); K.candles(23, 8, 23); K.ent('sign', 19, 23, { text: 'THE CHARNEL GATE. THE SUNKEN WAY GOES DOWN TO THE ASHWARDENS\' POSTERN.' }); },
   // The Ashwardens' postern: up out of the Barracks' bell tower, and out to the yard under its hearse arch.
-  boneyards_4(r, K) { K.air(1, 2, 78, 22).solid(1, 2, 78, 5); },
+  boneyards_4(r, K) { over(r, { fx: 0.5, y: 140 }); K.air(1, 2, 78, 22).solid(1, 2, 78, 5); },
   // The postern yard: the foot of the Sunken Way, a corner of the yards shut in by its walls. One of the old knights lies
   // in its clay.
   boneyards_5(r, K) {
