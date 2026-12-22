@@ -482,7 +482,7 @@ function creature(ctx, m, cx, cy) {
   draw(ctx, 'fam', name, x, y, f < 0);
 }
 // a sworn blade at the angle it stands at, its crescents and echoes behind it
-const roundBack = (m) => m.mv && m.mv.name === 'orbit' && m.y < G.player.y - 32;   // on the far half of its ring about him it goes behind him
+const roundBack = (m) => !(m.mv && m.mv.name === 'orbit' && m.y >= G.player.y - 32);   // a blade is drawn behind him and over the foes; only on the near half of its ring about him does it pass before him
 // a hammerfall lies on the floor it broke, never deeper in it than its edge (five rows), however broad the head
 function lying(m) { const v = m.mv; if (!v || !v.head || v.ph !== 3) return 0; const f = ART.atlases.famarms.frames[`a_${m.id}_${m.ai}`], up = f ? Math.max(0, f.h - f.oy - 10) : 0, t = v.t - v.t0; return t < 12 ? up : Math.max(0, Math.round(up * (1 - (t - 12) / 11))); }
 function sworn(ctx, m, cx, cy) {
