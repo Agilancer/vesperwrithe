@@ -49,7 +49,8 @@ const ROOM = {
     // the stillages: a rack to every landing, and one up the whole of the low bay
     C.stillage(K, 452, 612, 160, 2, 14); C.stillage(K, 30, 128, 352, 2, 14); C.stillage(K, 470, 616, 544, 4, 15); C.stillage(K, 24, 124, f, 6, 14); C.tun(K, 424, f - 62, 54, { z: 8, tap: 1, dev: 'grape', bilge: 8 }); C.cradle(K, 424, f - 62, 54, f, { z: 12 }); C.tun(K, 556, f - 62, 54, { z: 8, tap: 1, dev: 'moon', bilge: 8 }); C.cradle(K, 556, f - 62, 54, f, { z: 12 }); C.ladder(K, 446, 544, 460, 378, 16);
     C.barrel(K, 416, 160, 24, 31, { z: 12 }); C.barrel(K, 152, 352, 24, 31, { z: 12 }); C.barrel(K, 436, 544, 25, 32, { z: 10 }); 
-    stairs(B); for (const [a, b, y] of [[256, 624, 32], [16, 240, 32], [240, 624, 176], [16, 240, 384], [240, 624, 560]]) B.dusk(a, b, y, y + 80, 1); B.back(); more(B, (T) => { for (const [a, b, y] of [[300, 600, 160], [40, 220, 352], [400, 600, 544], [340, 610, f]]) crumbs(T, a, b, y, 9, undefined, a); }); B.masonry(); litEdges(P, r); return B.done({ air }); },
+    stairs(B); for (const [a, b, y] of [[256, 624, 32], [16, 240, 32], [240, 624, 176], [16, 240, 384]]) B.dusk(a, b, y, y + 80, 1); K.tint((x, y) => (x >= 262 && x < 624 && y >= 560 && y < 640 ? -clamp((x - 262) / 96) * (1 - (y - 560) / 80) ** 1.4 : 0));   // (under the lower landing, and out from under it by degrees)
+    B.back(); more(B, (T) => { for (const [a, b, y] of [[300, 600, 160], [40, 220, 352], [400, 600, 544], [340, 610, f]]) crumbs(T, a, b, y, 9, undefined, a); }); B.masonry(); litEdges(P, r); return B.done({ air }); },
 
   // ---------------------------------------------------------------- the Long Cellar: vats, the carved tuns, the cooper, the end of it
   undercroft_s(r) { const B = C.mason(r, { seed: 17 }), { K, P } = B, f = 368, air = { moths: [], fires: [], motes: [[60, 680, 120, 330, 12], [900, 1240, 60, 200, 10], [2240, 2520, 100, 330, 10]], steam: [] }; wells(B);
@@ -159,7 +160,7 @@ const ROOM = {
   // ================================================================ the cold stores, and the way to the Butcher
   // ---------------------------------------------------------------- the Buttery: honey, bread and cheese
   undercroft_t(r) { const B = C.mason(r, { seed: 61, tone: 0.8 }), { K, P } = B, f = 368, h = 304, air = { moths: [], motes: [[60, 700, 80, 330, 12], [830, 1240, 80, 280, 12]] }; wells(B);
-    for (const [x, y] of [[214, 196], [420, 196], [632, 196], [838, 150], [1052, 150], [1200, 160]]) { C.lamp(B, x, y); air.moths.push([x, y + 14]); }
+    for (const [x, y] of [[214, 196], [420, 196], [632, 196], [838, 150], [1052, 150], [1200, 160]]) { C.lamp(B, x, y, { free: 1 }); air.moths.push([x, y + 14]); }
     C.arcade(K, [16, 214, 420, 632, 816], f, { spring: 206, crown: 108, back: () => 'brick' }); C.arcade(K, [816, 1030, 1264], h, { spring: 168, crown: 84, x0: 816 }); beamsOf(K, 16, 1264, 34, [214, 420, 632, 838, 1030]);
     // hung from the beams: hams, links, onions; along the walls what the house eats in a week
     for (const [x, k] of [[250, 0], [272, 1], [292, 0], [500, 2], [520, 3], [540, 2], [560, 3], [700, 0], [722, 0], [744, 1], [900, 4], [918, 4], [936, 4], [1100, 0], [1122, 0]]) { const y = 62; if (k === 0) C.ham(K, x, y); else if (k === 1) C.links(K, x, y, 5); else C.string2(K, x, y, 7, ['', '', 'onion', 'garlic', 'pepper'][k]); } C.loops(K, 320, 392, 62, { sag: 12 });
