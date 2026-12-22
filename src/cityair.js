@@ -5,7 +5,8 @@
 //   moths   [x, y]            about a lamp
 //   crows   [x, y, face]      a perch: the crow on it goes up when he comes near
 //   ash, embers  [x0, x1]     where the open sky lets the burning quarter's ash down, and where sparks come off the ground
-//   water   [x0, x1, y]       a water's face: it glints under the moon and the fires, and small ripples run on it
+//   water   [x0, x1, y, d, out]  a water's face: it glints under the moon and the fires, and small ripples run on it, no lower than d px
+//                             under y; out: water seen beyond the room, so it glints behind what is painted before it
 //   mist    [x0, x1, y, a]    low mist, lying along y
 //   drips   [x, y0, y1]       water that gathers at y0, lets go, and breaks on what is under it at y1
 //   pours   [x, y0, y1, w]    iron falling white from a spout at y0 into a channel at y1: it runs, and throws sparks where it lands
@@ -51,16 +52,16 @@ function embers(g, [x0, x1, y0], t, cx, cy) {
 }
 // light broken on the water: a short bright run close in under what shines over it, then loose strokes further and further
 // apart, no two of a length, each lying where its own swell has carried it, some split, some gone dark for a while
-function glitter(g, x, y, R, w, n, t, x0, x1, sd) {
-  for (let j = 0, d = 1; j < n; j++) { const q = hash(j, sd), s = t * (0.016 + q * 0.014) + q * 40, on = sin(s) + 0.75 - j * 0.07; if (j) d += 1 + floor(hash(sd, j) * 2.4 + j * 0.32); if (on < 0) continue;
+function glitter(g, x, y, R, w, n, t, x0, x1, sd, deep = 99) {
+  for (let j = 0, d = 1; j < n; j++) { const q = hash(j, sd), s = t * (0.016 + q * 0.014) + q * 40, on = sin(s) + 0.75 - j * 0.07; if (j) d += 1 + floor(hash(sd, j) * 2.4 + j * 0.32); if (d >= deep) return; if (on < 0) continue;
     const bw = max(2, w * (j < 2 ? 1 - j * 0.2 : 0.28 + hash(j, sd + 5) * 0.62) * min(1, 0.45 + on)), bx = x - bw / 2 + (hash(j, sd + 9) - 0.5) * j * 1.9 + sin(s * 1.7) * (1 + j * 0.3), c = R[min(R.length - 1, floor((j * R.length) / n))], put = (p, l) => { const a = round(max(x0, p)), b = round(min(x1, p + l)); if (b > a) box(g, c, a, y + d, b - a, 1); };
     if (j > 1 && q > 0.55 && bw > 6) { put(bx, bw * 0.4); put(bx + bw * 0.4 + 2 + q * 2, bw * 0.45); } else put(bx, bw); }
 }
-function water(g, [x0, x1, y], fires, t, cx, cy) {
+function water(g, [x0, x1, y, deep = 99], fires, t, cx, cy) {
   const a = x0 - cx, b = x1 - cx, Y = y - cy; if (b < 0 || a > G.ww || Y > G.wh) return; g.globalAlpha = 0.8;
-  for (const [fx, , big] of fires) if (big && fx > x0 - 8 && fx < x1 + 8) glitter(g, fx - cx, Y, [FLAME[2], FLAME[1], FLAME[1], FLAME[0]], 12, 9, t + fx, a, b, fx % 97);
-  if (G.moonSX != null && G.moonSX > a - 10 && G.moonSX < b + 10) glitter(g, G.moonSX, Y, [MOON[2], MOON[1], MOON[0], DEEP[1]], 19, 11, t, a, b, 3);
-  for (let i = 0, n = max(1, round((x1 - x0) / 60)); i < n; i++) { const L = 210 + (i * 41) % 90, m = floor(t / L + i * 0.31), u = frac(t / L + i * 0.31), w = 5 + hash(i, m) * 12, x = clamp(a + hash(m, i + 4) * (x1 - x0) + u * 9, a, b - w), q = sin(u * 3.14); if (q < 0.25) continue; box(g, DEEP[q > 0.75 ? 1 : 0], round(x), Y + 1 + floor(hash(i, m + 2) * 9), round(w * q), 1); }
+  for (const [fx, , big] of fires) if (big && fx > x0 - 8 && fx < x1 + 8) glitter(g, fx - cx, Y, [FLAME[2], FLAME[1], FLAME[1], FLAME[0]], 12, 9, t + fx, a, b, fx % 97, deep);
+  if (G.moonSX != null && G.moonSX > a - 10 && G.moonSX < b + 10) glitter(g, G.moonSX, Y, [MOON[2], MOON[1], MOON[0], DEEP[1]], 19, 11, t, a, b, 3, deep);
+  for (let i = 0, n = max(1, round((x1 - x0) / 60)); i < n; i++) { const L = 210 + (i * 41) % 90, m = floor(t / L + i * 0.31), u = frac(t / L + i * 0.31), w = 5 + hash(i, m) * 12, x = clamp(a + hash(m, i + 4) * (x1 - x0) + u * 9, a, b - w), q = sin(u * 3.14); if (q < 0.25) continue; box(g, DEEP[q > 0.75 ? 1 : 0], round(x), Y + 1 + floor(hash(i, m + 2) * min(9, deep - 1)), round(w * q), 1); }
   g.globalAlpha = 1;
 }
 // (a drop breaks on the first thing under it, a stair or a ledge, whatever the painter said)
@@ -115,13 +116,13 @@ function rain(g, [x0, x1, out], t, cx, cy) {
 }
 // behind the walls and the ground (src/main.js render)
 // what lies behind the room's own walls
-export function drawCitySky(g, cx, cy) { const A = airOf(); if (A && A.rain) { g.save(); for (const s of A.rain) if (s[2]) rain(g, s, G.tick, cx, cy); g.restore(); } }
+export function drawCitySky(g, cx, cy) { const A = airOf(); if (A && (A.rain || A.water)) { g.save(); for (const s of A.rain || []) if (s[2]) rain(g, s, G.tick, cx, cy); for (const w of A.water || []) if (w[4]) water(g, w, [], G.tick, cx, cy); g.restore(); } }
 export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke) { g.save(); chimneys(g, smokes(G.art), cx, cy); g.restore(); } }
 // over them, behind everyone
 export function drawCityAir(g, cx, cy) {
   stalls(g, cx, cy);
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
-  g.save(); for (const w of A.water || []) water(g, w, A.fires || [], t, cx, cy);
+  g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
   (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });

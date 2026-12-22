@@ -42,11 +42,11 @@ export const DISTRICTS = [
 // Where each district is entered from and through what: a gatehouse of two cells with the city's gate across it. A
 // room of the district it is entered from (a stub, set down before anything grows) opens into it through a side door
 // (E, W) or up or down a hatch (N, S); the gatehouse runs on east (1) or west (-1) to the new district's first room, its
-// hub, `hub` cells wide. Laid out by hand so the city stands the way it is drawn: map x, y of the stub.
+// hub, `hub` cells wide. Laid out by hand so the city stands the way it is drawn: map x, y of the stub (and, for a hatch, the column it stands at).
 const JOINS = [
   ['barbican', 'chainmarket', 'ph_winch', [-28, 1], 'E', 1], ['barbican', 'cinder', 'ph_winch', [-30, -2], 'N', -1], ['barbican', 'rookeries', 'ph_winch', [-30, 4], 'S', -1],
   ['chainmarket', 'barracks', 'ph_curfew', [-20, 1], 'E', 1], ['cinder', 'boneyards', 'ph_pennyless', [-24, -9], 'E', 1], ['rookeries', 'wharf', 'ph_rook', [-24, 6], 'E', 1],
-  ['wharf', 'tanners', 'ph_sluice', [-18, 8], 'S', 1], ['boneyards', 'magesrise', 'ph_charnel', [-14, -9], 'E', 1], ['tanners', 'dukesrow', 'ph_quiet', [-14, 11], 'E', 1],
+  ['wharf', 'tanners', 'ph_sluice', [-18, 8], 'S', 1, { hx: 22 }], ['boneyards', 'magesrise', 'ph_charnel', [-14, -9], 'E', 1], ['tanners', 'dukesrow', 'ph_quiet', [-14, 11], 'E', 1],
   ['barracks', 'approach', 'ph_parade', [-11, 1], 'E', 1],
 ];
 // Second ways between neighbours, opened by the same keys, laid out the same way (the far end opens into a room of the
@@ -147,12 +147,12 @@ function annex(A, r, kind, ok, R) {
   link(r, cx, cy, s, nx, cy); s.side = OPP[dir]; return s;
 }
 // A gatehouse between P and C, as JOINS lays it out: the stub of P, the gatehouse, the hub of C
-function gatehouse(P, C, g, [sx, sy], dir, ext, hw, pass = false, hh = 1) {   // (hh: how many storeys the hub has, the way in on its lowest; less than nought, on its highest)
+function gatehouse(P, C, g, [sx, sy], dir, ext, hw, pass = false, hh = 1, o) {   // (hh: how many storeys the hub has, the way in on its lowest; less than nought, on its highest)
   const ex = sx + DX[dir], ey = sy + DY[dir], x0 = ext > 0 ? ex : ex - 1, far = ext > 0 ? x0 + 1 : x0, fx = far + ext, hx = ext > 0 ? fx : fx - hw + 1, hy = hh < 0 ? ey : ey - hh + 1, HH = Math.abs(hh);
   const stub = ROOMS[occ.get(K(sx, sy))] || put(P, sx, sy, 1, 1, 'room');
   if (stub.area !== P.id || !fits(x0, ey, 2, 1, () => true) || !fits(hx, hy, hw, HH, () => true)) throw new Error('the gate from ' + P.id + ' into ' + C.id + ' does not fit');
   const v = put(C, x0, ey, 2, 1, 'vest'); v.gate = 'seal'; v.ph = g; v.flip = ext < 0; v.from = P.id;
-  link(stub, sx, sy, v, ex, ey);
+  link(stub, sx, sy, v, ex, ey, o);
   const first = pass ? (ROOMS[occ.get(K(fx, ey))] || put(C, fx, ey, 1, 1, 'room')) : put(C, hx, hy, hw, HH, 'room'); if (!pass) first.hub = true; else v.pass = [P.id, C.id];
   link(v, far, ey, first, fx, ey);
   return { v, first };
@@ -249,7 +249,7 @@ function layout() {
   // the top of the Approach: the Gate Captain's arena, and the Castle Gate past it (its east side on the road)
   summit(AREA.approach);
   // every gatehouse and every district's first room, set down before anything grows; then each district grows
-  for (const [from, to, g, stub, dir, ext] of JOINS) { const C = AREA[to]; const { v } = gatehouse(AREA[from], C, g, stub, dir, ext, C.D.hub[0], false, C.D.hub[1]); C.vest = v; C.from = from; C.gate = g; }
+  for (const [from, to, g, stub, dir, ext, o] of JOINS) { const C = AREA[to]; const { v } = gatehouse(AREA[from], C, g, stub, dir, ext, C.D.hub[0], false, C.D.hub[1], o); C.vest = v; C.from = from; C.gate = g; }
   for (const [a, b, g, stub, dir, ext] of PASSES) gatehouse(AREA[a], AREA[b], g, stub, dir, ext, 1, true);
   for (const D of DISTRICTS) {
     const A = AREA[D.id], R = rng(7000 + hashStr(D.id) % 997);
