@@ -46,7 +46,7 @@ function sheetOf(at, old) {
 function kindOf(atlases, kind, old) {
   // its family's atlas first (a kind may linger in another), then the technique clips made from it (arts_<atlas>)
   const fam = Object.values(FAMILIES).find((F) => F.kinds[kind]), own = fam && atlases['foe_' + fam.id] && atlases['foe_' + fam.id].kinds && atlases['foe_' + fam.id].kinds[kind] ? 'foe_' + fam.id : null;
-  const name = own || Object.keys(atlases).find((k) => !k.startsWith('arts_') && !k.startsWith('carnage_') && atlases[k].kinds && atlases[k].kinds[kind]) || Object.keys(atlases).find((k) => atlases[k].kinds && atlases[k].kinds[kind]); if (!name) return null;
+  const name = (!old && atlases['foe_rd_' + kind] ? 'foe_rd_' + kind : null) || own || Object.keys(atlases).find((k) => !k.startsWith('arts_') && !k.startsWith('carnage_') && atlases[k].kinds && atlases[k].kinds[kind]) || Object.keys(atlases).find((k) => atlases[k].kinds && atlases[k].kinds[kind]); if (!name) return null;
   const clips = {};
   for (const src of [name, 'arts_' + name]) { if (!atlases[src] || !atlases[src].kinds || !atlases[src].kinds[kind]) continue; const at = atlases[src], sh = sheetOf(at, old);
   for (const [an0, m] of Object.entries(at.kinds[kind])) { const an = src === name ? an0 : 'move ' + an0;   // (a technique clip may share a name with one of his own)
