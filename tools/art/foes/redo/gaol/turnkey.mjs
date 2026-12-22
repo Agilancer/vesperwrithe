@@ -191,7 +191,7 @@ function paint(st, f) {
   st.part((L) => { pole(L, JS, p.open); if (p.glint) { const g = JS.at(66, 0); L.rect(R(g[0]) - 2 - p.glint, R(g[1]), 5 + p.glint * 2, 1, IRON[6]); L.rect(R(g[0]), R(g[1]) - 2 - p.glint, 1, 5 + p.glint * 2, IRON[6]); } }, { sep: WOOD[0] });
   st.part((L) => arm(L, shN, p.nh, 0), { sep: JERK[0] });
   // the lantern's warmth on his near forearm and his chin
-  if (!p.lampOff && p.glow) st.part((L) => { const el = P(ikp(shN, p.nh, 9.5, 9.5, 1).mid), h = P(p.nh); L.line(R(el[0]) + 1, R(el[1]) - 3, R(h[0]) - 1, R(h[1]) - 3, FIRE[2]); L.rect(hx + 13, hy + 8, 2, 1, FIRE[3]); L.rect(hx + 12, hy + 9, 2, 1, FIRE[2]); });
+  if (!p.lampOff && p.glow) st.part((L) => { const el = P(ikp(shN, p.nh, 9.5, 9.5, 1).mid), h = P(p.nh); const m = [(el[0] + h[0] * 2) / 3, (el[1] + h[1] * 2) / 3]; L.line(R(m[0]), R(m[1]) - 3, R(h[0]) - 2, R(h[1]) - 3, JERK[5]); L.px(hx + 14, hy + 9, SKIN[5]); L.px(hx + 13, hy + 10, SKIN[5]); });
   // the lantern, hung from the far fist out in front of everything
   if (!p.lampOff) st.part((L) => { const q = P(p.fh); st.stamp(L, mk('fistL', FIST, SP(SKIN_F)), [2, 2], p.fh); lantern(L, [q[0] + (p.sway || 0), q[1] + 2], p.glow, p.flash); }, { sep: BLK[0] });
 
