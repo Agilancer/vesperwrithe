@@ -22,9 +22,9 @@ const KIND = {
 const AREA = {
   cinder: 'embers', foundry: 'embers', armoury: 'embers', boneyards: 'embers',
   stacks: 'dust', cloister: 'dust', chapel: 'dust', mirrors: 'dust', keep: 'dust', dukesrow: 'dust', library: 'dust', hall: 'dust',
-  observatory: 'snow', conservatory: 'spores', undercroft: 'spores', aqueduct: 'spores', spire: 'violet', magesrise: 'violet',
+  observatory: 'snow', conservatory: 'spores', undercroft: 'dust', aqueduct: 'spores', spire: 'violet', magesrise: 'violet',
 };
-export const driftOf = (r) => { const k = r && (AREA[r.area] || AREA[r.theme]); return k && !(KIND[k].indoor && r.outdoor) ? k : null; };
+export const driftOf = (r) => { const k = r && (r.drift || AREA[r.area] || AREA[r.theme]); return k && !(KIND[k].indoor && r.outdoor) ? k : null; };
 
 const frac = (v) => v - Math.floor(v);
 const hash = (a, b) => frac(Math.sin(a * 127.1 + b * 311.7) * 43758.5453);
