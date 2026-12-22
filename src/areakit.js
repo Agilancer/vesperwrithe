@@ -101,7 +101,8 @@ const pattern = (ctx, im) => { let p = pats.get(im); if (!p) { p = ctx.createPat
 // in from the room's ends, src/castle.js: there the way runs on dark from the arch to the room's edge, as high as the
 // arch's own opening). A bare way (one street into the next) has none.
 export function doorArch(t, at, r, d, sx) {
-  if (d.bare) return; const A = ART.atlases[at], west = d.x <= 0, k = west ? 'doorW' : 'doorE', f = A && A.frames[k]; if (!f) return;
+  if (d.bare || r.ownArch) return;   // (ownArch: the room lays its doorways' stone itself, as pieces: the Capstan Bull's)
+  const A = ART.atlases[at], west = d.x <= 0, k = west ? 'doorW' : 'doorE', f = A && A.frames[k]; if (!f) return;
   const W = r.w, fl = d.y + d.h, inner = r.inner, wall = west ? (inner ? inner[0] * TILE : TILE) : (inner ? inner[1] * TILE : (W - 1) * TILE);
   const x0 = west ? 0 : wall + TILE, x1 = west ? wall - TILE : W * TILE, deep = ART.palette && ART.palette.ENV && ART.palette.ENV.deep;
   if (x1 > x0 && deep) { const H = GEN.H; t.fillStyle = deep[0]; t.fillRect(x0 - sx, fl - H, x1 - x0, H); t.fillStyle = deep[2]; t.fillRect(x0 - sx, fl - 4, x1 - x0, 4); }

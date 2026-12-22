@@ -49,6 +49,11 @@ export function partB() {
     slab(img, n, [4.4, 3.8, 3.2, 2.2], WD, dj);
     T((x0) => { rc(img, x0 + 4, 4, 8, 7, (i, j) => idx(WD, 2.8 + (i === 7 ? 0.8 : i === 0 ? -0.6 : 0) + (j === 0 ? 0.5 : j === 6 ? -1 : 0))); rc(img, x0 + 6, 6, 4, 3, WD[1]); rc(img, x0 + 7, 7, 2, 2, WD[3]); brace(img, x0 + 11, 4, x0 + 13, 8, 1, WD, 0.6); });
   }));
+  // 21b. the winch-house's galleries: the beam alone, eight thick. What carries it is the Bull's own iron (the `beam` frames of
+  // tools/art/bosses/barbican.mjs, laid over it as long as he is in the room, living or dead), so nothing is drawn under it here
+  K.push(mk('bbp_gallery_board', 'Gallery beam of the winch-house, its brackets drawn by the Bull\'s own pack', 8, OLW, (img, n, W) => {
+    slab(img, n, [4.4, 3.8, 3.2, 2.4], WD, dj); fillR(img, 0, W, 4, [2.6, 2.4, 1.8, 1], WD);
+  }));
   // 22. a ladder-head platform: boards on a fascia, the ladder's two rails and rungs showing under the west end, shod in iron at the foot
   K.push(mk('bbp_ladder_head', 'Platform over a ladder-head', 34, OLW, (img, n, W, T) => {
     slab(img, n, DECK, WD, dj); fillR(img, 0, W, 4, [1.6, 2.6, 2.2, 1.2], WD);
