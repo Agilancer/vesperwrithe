@@ -16,6 +16,7 @@ import { drawHearths, drawPendulum } from './hearths.js';
 import { drawDrift } from './drift.js';
 import { drawWoodAir, drawWoodNear, dropGlows } from './woodair.js';
 import { drawTownFar, drawTownAir } from './townair.js';
+import { drawCityFar, drawCityAir } from './cityair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
@@ -292,6 +293,7 @@ function render() {
   drawSky(w, cx, cy);
   drawLayer(w, 'back', cx, cy);
   drawTownFar(w, cx, cy);          // Bellmourn's: the smoke of its chimneys, the bats, the inn's horse (src/townair.js)
+  drawCityFar(w, cx, cy);          // the city's painted rooms: the smoke of their fires (src/cityair.js)
   drawHearths(w, cx, cy);
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
   drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
@@ -305,6 +307,7 @@ function render() {
   drawDrift(w, cx, cy);            // what hangs in the area's air: embers, dust, rime, spores (src/drift.js)
   drawWoodAir(w, cx, cy);          // the Gallowswood's: leaves, fireflies, corpse-lights, ash and sparks (src/woodair.js)
   drawTownAir(w, cx, cy);          // Bellmourn's: moths, leaves, mist, what comes off the stalls (src/townair.js)
+  drawCityAir(w, cx, cy);          // theirs too: sparks, ash, crows, what glints on the water (src/cityair.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   showSet(w,G,cx,cy);
