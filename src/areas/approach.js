@@ -59,7 +59,7 @@ const ROOM = {
   // seven lords of the city are dead; beyond it the causeway to Castle Velscour. One guard of the road.
   approach_2(r, K) {
     night(r, { fx: 0.3, y: 66 }, { up: 60 }); K.air(1, 0, 38, 22).air(39, 0, 39, 22);
-    K.solid(15, 4, 25, 17); for (let y = 4; y <= 17; y++) for (let x = 15; x <= 25; x++) r.bm[y * r.w + x] = 1;   // the gatehouse block over the passage: shut (the painted gatehouse is its face)
+    K.solid(15, 0, 25, 17); for (let y = 0; y <= 17; y++) for (let x = 15; x <= 25; x++) r.bm[y * r.w + x] = 1;   // the gatehouse block over the passage: shut (the painted gatehouse is its face)
     r.bars.push({ kind: 'phobos', look: 'gCastle', x0: 20, y0: 18, x1: 20, y1: 22, needs: r.lock.needs, text: r.lock.text, head: 1 }); for (let y = 18; y <= 22; y++) r.bm[y * r.w + 20] = 1;
     K.ent('sign', 10, 23, { text: 'THE CASTLE GATE' }); K.foe('vesperguard', 12, 23); r.noGarrison = true;
   },
@@ -128,15 +128,15 @@ const ROOM = {
   // city under it, over the signal post, across the gap where a span has gone (down through it, the quick way back), to the
   // last flight up into the barbican's gate passage. The first time, the road is shut on him under the arches.
   approach_c(r, K) {
-    night(r, { fx: 0.56, y: 52 }, { up: 60 }); K.air(1, 0, 158, 47).solid(1, 0, 50, 1);
+    night(r, { fx: 0.56, y: 52 }, { up: 60 }); K.air(1, 0, 158, 47).solid(1, 0, 38, 1);
     K.solid(1, 23, 71, 24).solid(76, 23, 131, 24);                                // the viaduct's top, a span of it gone
     flight(K, 156, 47, 25, -1); flight(K, 48, 22, 21, -1); lip(K, 26, 27);
     flight(K, 30, 47, 13, 1); K.plat(43, 63, 35);                                 // the masons' gallery
     K.up(66, 47, 2).solid(68, 46, 78, 47).down(79, 46, 2);                        // the fallen span
-    K.up(97, 22, 3).solid(100, 20, 112, 22).down(113, 20, 3).plat(103, 109, 16);  // the signal post
+    K.up(97, 22, 3).solid(100, 20, 112, 22).down(113, 20, 3).plat(103, 109, 15).plat(110, 112, 18);  // the signal post
     K.ent('sign', 12, 48, { text: 'THE CASTLE ROAD. IN UNDER THE VIADUCT, UP THE CRAG\'S SHOULDER, AND BACK ALONG THE TOP TO THE BARBICAN.' }).ent('sign', 98, 48, { text: 'THE GILDED GATE\'S REDOUBT IS DOWN THIS STAIR.' })
       .ent('sign', 51, 23, { text: 'THE BARBICAN IS UP THIS STAIR. THE WAYRING IS WEST.' })
-      .ent('chest', 60, 35, { item: 'gold', id: r.id }).ent('chest', 106, 16, { item: 'arms', id: r.id + ':tower' });
+      .ent('chest', 60, 35, { item: 'gold', id: r.id }).ent('chest', 107, 15, { item: 'arms', id: r.id + ':tower' });
     K.foe('redspear', 48, 48).foe('redbow', 54, 35).foe('redhalberd', 112, 48).foe('redspear', 128, 48).foe('redbow', 140, 48)
       .foe('redhalberd', 122, 23).foe('redbow', 105, 20).foe('redspear', 88, 23).foe('redhalberd', 64, 23).foe('redspear', 24, 23);
     r.scen = { type: 'ambush', title: 'THE ROAD IS HELD', text: 'THE CAPTAIN\'S MEN HAVE SHUT THE ROAD BELOW AND ABOVE. CUT YOUR WAY THROUGH.', zone: [104, 41, 116, 48],
@@ -169,7 +169,7 @@ const ROOM = {
   // bridge of rock across to the pinnacle's shoulder, and on up to the shelf before the warded gate's lodge. Off that
   // shelf a trap down to a shut ledge, and a cleft in the face. The watch's own chest is on the pinnacle, had from a wing.
   approach_f(r, K) {
-    night(r, { fx: 0.36, y: 60 }, { up: 130 }); K.air(1, 0, 78, 72);
+    night(r, { fx: 0.3, y: 58 }, { up: 130, keep: 0.6 }); K.air(1, 0, 78, 72);
     K.solid(62, 26, 78, 72).solid(39, 48, 61, 49).solid(1, 23, 5, 24).plat(6, 10, 23).solid(11, 23, 13, 24).solid(1, 48, 9, 49);
     flight(K, 14, 72, 25, 1); flight(K, 38, 47, 25, -1);
     K.ent('chest', 72, 26, { item: 'arms', id: r.id + ':watch', far: true }).ent('chest', 59, 48, { item: 'gold', id: r.id });
