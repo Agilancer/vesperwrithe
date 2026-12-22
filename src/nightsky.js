@@ -21,7 +21,7 @@ export const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop ||
 // Phobos from within: the same burning night, the city hill behind hill and the roofs across the way (tools/art/phobos/
 // skyline.mjs). o.moon where it stands; o.up how high over the streets the room is (a wall-walk: 160); o.near false: open
 // ground, no roofs close by; o.graves: the Bone Yards' hill in their place; o.river: the river, from the Drowned Wharf;
-// o.hill: the dyers' hill, from the Tanners' Steps
+// o.hill: the dyers' hill, from the Tanners' Steps; o.rise: the mages' towers, from the Mages' Rise
 export const phobosSky = (o = {}) => ({ night: NIGHT[6], up: o.up || 0, L: [{ s: 'woods_moonS', moon: 1, fx: 0.62, y: 58, ...(o.moon || {}) }, { s: 'ph_banks', p: 0.03, y: 300, drift: -0.05 },
   { s: 'smoke', p: 0.06, y: 268, w: 1280, plumes: [{ x: 244, y: 120, w: 7, h: 230, lean: 0.8, fray: 1 }, { x: 660, y: 140, w: 9, h: 270, lean: 1, fray: 1 }, { x: 1124, y: 126, w: 6, h: 200, lean: 0.7, fray: 1 }] }, { s: 'ph_city', p: 0.06, y: o.city ?? 300 }, { s: 'woods_mist6', p: 0.12, y: 150, drift: -0.05 },
-  ...(o.near === false ? [] : [{ s: o.graves ? 'ph_graves' : o.river ? 'ph_river' : o.hill ? 'ph_hill' : 'ph_across', p: 0.18, y: o.roofs ?? (o.graves ? 212 : o.river ? 254 : o.hill ? 236 : 206) }, { s: 'woods_mist6', p: 0.24, y: o.river ? 120 : 96, dx: 400, drift: -0.08 }])] });
+  ...(o.near === false ? [] : [{ s: o.graves ? 'ph_graves' : o.river ? 'ph_river' : o.hill ? 'ph_hill' : o.rise ? 'ph_rise' : 'ph_across', p: 0.18, y: o.roofs ?? (o.graves ? 212 : o.river ? 254 : o.hill ? 236 : o.rise ? 268 : 206) }, { s: 'woods_mist6', p: 0.24, y: o.river ? 120 : 96, dx: 400, drift: -0.08 }])] });

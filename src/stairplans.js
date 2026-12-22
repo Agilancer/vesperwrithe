@@ -140,12 +140,6 @@ export const STAIR_PLANS = {
     ["4e7hnd",39,"18,48,10,-1,8,4,3,;6,38,13,1,19,0,,",3,"fallback: 18,47\\10 (2 flights, 68 of 68 tried, none walks)"]],
   "lab_2t": [
     ["kpp5g8",1,"51,17,10,1,61,4,3,;63,7,5,-1,58,0,,",3,"fallback: 51,16/10 (2 flights, 6 of 6 tried, none walks)"]],
-  "magesrise_1": [
-    ["kzkzfa",6,"70,23,6,-1,64,4,3,;62,17,8,1,70,4,3,;72,9,7,-1,65,0,,",3,"fallback: 70,22\\6 (3 flights, 20 of 20 tried, none walks)"]],
-  "magesrise_4": [
-    ["nig22m",12,"24,15,6,1,30,4,3,;32,9,7,-1,25,0,,",3,"fallback: 24,14/6 (2 flights, 28 of 28 tried, none walks)"]],
-  "magesrise_7": [
-    ["kvo00a",10,"12,23,9,1,21,4,3,;23,14,12,-1,11,0,,",3,"fallback: 12,22/9 (2 flights, 29 of 29 tried, none walks)"]],
   "menagerie_55": [
     ["yc0ydo",36,"21,48,6,1,27,3,2,;28,42,10,-1,18,3,2,;17,32,9,1,26,0,,",3]],
   "menagerie_5a": [
@@ -309,11 +303,11 @@ export const THROUGH = {
   "lab_2h:1": [58,-1,12],
   "lab_2o:0": [21,1,13],
   "lab_2t:1": [58,-1,5],
-  "magesrise_1:1": [65,-1,7],
-  "magesrise_2:1": [56,-1,11],
-  "magesrise_4:0": [25,-1,7],
-  "magesrise_5:1": [47,1,4],
-  "magesrise_7:0": [11,-1,12],
+  "magesrise_1:1": [68,1,21],
+  "magesrise_2:1": [60,1,21],
+  "magesrise_4:0": [7,-1,13],
+  "magesrise_5:1": [46,1,21],
+  "magesrise_7:0": [11,-1,21],
   "magesrise_9:0": [18,1,16],
   "menagerie_54:0": [23,1,9],
   "menagerie_56:0": [23,-1,21],
