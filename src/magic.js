@@ -54,6 +54,7 @@ export function found(b) {
 export function grant(id, quiet = false) {
   const s = G.save, k = kindOf(id); if (!k || owns(id)) return false;
   s[ownList(id)].push(id);
+  if (k === 'chart') G.ink = { area: ITEM(id).area };   // its rooms ink themselves onto the corner map (src/ui.js)
   if (k === 'ring') { if (!s.eq.ring1) s.eq.ring1 = id; else if (!s.eq.ring2) s.eq.ring2 = id; }
   else if (k !== 'weapon' && k !== 'fam' && k in s.eq && !s.eq[k]) s.eq[k] = id;
   if (!quiet) { sfx('get'); found({ item: id }); storeSave(); }

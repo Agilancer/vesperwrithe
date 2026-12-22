@@ -19,7 +19,7 @@ const IC = E.ice, IR = E.iron;
 
 // the measures the game reads too (src/shrines.js): TREAD the table's top over the floor asleep, RISE how far it lifts, STEP
 // and STEP2 the seat's two steps; TABLE, SEAT, SEAT2 how far either way they reach; BAND the band's middle under the tread, RB its radius
-export const WAY = { TREAD: 16, RISE: 12, STEP: 3, STEP2: 7, TABLE: 49, SEAT: 61, SEAT2: 55, BAND: 8, RB: 43 };
+export const WAY = { TREAD: 16, RISE: 14, STEP: 3, STEP2: 7, TABLE: 49, SEAT: 61, SEAT2: 55, BAND: 8, RB: 43 };
 const { TREAD, RISE, STEP, STEP2, TABLE, SEAT, SEAT2 } = WAY;
 
 // ---------------------------------------------------------------- the signs: straight cuts, as a chisel makes them
@@ -65,9 +65,8 @@ export function seat(land, l) {
 const TH = 38, T0 = 12, G0 = T0 + 5, G1 = G0 + 7;                                                                             // the picture's height; the tread's top row in it; the groove
 export function table(land, l) {
   const L = LANDS[land], MR = L.metal.R, cx = W / 2, P = stage(W, TH, l ? [{ x: cx, y: T0 + 18, z: 12, r: 46, k: 0.3 + l * 0.25, key: 3 }] : []), K = new Town(P, 0, 0, W, TH), hb = TABLE - 5;
-  // the tread: a thick round of seven stones, its nose rolled out over the band; under the band a lip, and the drum drawn in beneath it
+  // the tread: a thick round of seven stones, its nose rolled out over the band; under the band one thin lip, so there is air to be seen between it and the seat
   round_(K, cx, TABLE, T0, 4, 7, L.top, { z: 14, sd: 5, bev: 1.5, hh: 2.4, t: 0.35, worn: L.worn * 0.6, ends: 1 });
-  round_(K, cx, TABLE - 9, G1 + 3, 2, 7, L.foot, { z: 5, sd: 8, bev: 0.9, hh: 1.3, t: -0.9 });
   round_(K, cx, TABLE - 3, G1 + 1, 2, 9, L.top, { z: 10, sd: 6, bev: 0.9, hh: 1.6, t: -0.2 });
   K.after.push((I) => {
     // the groove, and the band in it: iron bent round a drum, so the light crosses it once, high on the right
@@ -76,8 +75,8 @@ export function table(land, l) {
       const m = (d) => MR[max(1, min(MR.length - 1, round(2.4 + n * 3.2) + d))]; I.px(x, G0 - 1, m(0)); I.px(x, G1, m(-1)); }
     // a line of ice let into the tread, broken at its joints
     for (let x = cx - 38; x < cx + 38; x++) { const e = abs(x + 0.5 - cx); if (e > 12 && e < 14) continue; I.px(x, T0, IC[[e > 27 ? 2 : 3, e > 29 ? 3 : 4, e > 31 ? 4 : 5, e > 33 ? 5 : 6][l]]); if (l > 1 && e < 34) I.px(x, T0 + 1, IC[l > 2 ? 4 : 3]); }
-    // beneath, nine teeth of ice, the longest in the middle
-    for (let k = -4; k <= 4; k++) { const x = cx + round(k * 8.4), h = 8 - abs(k); for (let j = 0; j < h; j++) { const w = j < h * 0.35 ? 2 : j < h * 0.7 ? 1 : 0; for (let i = -w; i <= w; i++) I.px(x + i, G1 + 5 + j, IC[max(1, min(6, (l > 1 ? 3 : 2) + (i > 0 ? 1 : i < 0 ? -1 : 0) + (l > 1 && i === 0 ? 1 : 0) + (l > 2 ? 1 : 0)))]); } } });
+    // beneath, five teeth of ice, the longest in the middle, each whole to its point
+    for (let k = -2; k <= 2; k++) { const x = cx + k * 15, h = [7, 6, 4][abs(k)]; for (let j = 0; j < h; j++) { const w = j < h * 0.4 ? 2 : j < h * 0.75 ? 1 : 0; for (let i = -w; i <= w; i++) I.px(x + i, G1 + 3 + j, IC[max(1, min(6, (l > 1 ? 3 : 2) + (i > 0 ? 1 : i < 0 ? -1 : 0) + (l > 1 && i === 0 ? 1 : 0) + (l > 2 ? 1 : 0)))]); } } });
   K.put(); return line(P.back); }
 export function clasp(land, l) {
   const L = LANDS[land], cx = W / 2, P = stage(W, TH, l ? [{ x: cx, y: G0 + 3, z: 14, r: 22, k: 0.25 + l * 0.2, key: 3 }] : []), K = new Town(P, 0, 0, W, TH);

@@ -30,7 +30,7 @@ import { MECH, LOOK, HOW, infoOf, iconFrame, whereFound, allKept, keptBy, isCity
 import { drawMarks, markIcon } from './marks.js';
 import { PLAQUES, LETTERS, PORTENTS, WAKE, LORDS } from './lore.js';
 import { BOSSES } from './bosses/index.js';
-import { charted, CHARTS, CHART_IDS, areaOf } from './charts.js';
+import { charted, CHARTS, CHART_IDS, areaOf, chartCount } from './charts.js';
 
 // ---- colours, copied from tools/art/palette.mjs (dark -> light)
 export const INK = '#140d1f', NIGHT = '#04030c';
@@ -263,7 +263,7 @@ function cardFacts(id) {   // [words, colour, set close to the one before]
   if (k === 'weapon') { const d = atkOf(it) - atkOf(WEAPONS[s.equip]), o = [['Attack ' + (it.oath ? atkOf(it) + edgeOf(id) : atkOf(it)), PALE]]; if (id !== s.equip && d) o.push([(d > 0 ? '▲' : '▼') + Math.abs(d), d > 0 ? GREEN : RED[5], true]); return o; }
   if (k === 'spell') return [['Mana ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['Power ' + spellPower(it), PALE]])];
   if (k === 'fam') return [[low(FAM_NOTE[it.kind]), PALE]];
-  if (k === 'chart') return [['Drawn on your map', PALE]];
+  if (k === 'chart') { const c = chartCount(id); return [['+' + (c.rooms - c.walked) + ' rooms', GREEN]]; }
   return giftWords(it).slice(0, 2).map((w) => [low(w), PALE]);
 }
 const TAB_H = 24, TAB_IN = 8, TAB_OUT = 10, WELL = 5, NAME_X = 29, TAB_PAD = 9;
@@ -271,17 +271,18 @@ const tabIns = (j) => Math.round((j * 4) / (TAB_H - 1));   // its sides lean in 
 const cutRead = (t, w) => { if (readW(t) <= w) return t; while (t.length > 3 && readW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };
 // the book of the tale, for a tab that says the Codex has something new in it: a purple binding, a gold band, the page edges
 const CODEX_ICON = ['.oooooooooo.', 'o3PPPPPPPPPo', 'o3pppppppppo', 'o3pp4444pppo', 'o3pp2222pppo', 'o3pppppppppo', 'o3pppppppppo', 'o3pppppppppo', 'o3pppppppppo', 'o3kkkkkkkkko', 'o355555555so', '.oooooooooo.'];
+const WAY_ICON = ['.......w......', '...w...i..w...', '...i..w...i...', 'oo.....i....oo', 'o4o.i....i.o4o', '.o4oiiiiiio4o.', '.o3444444443o.', '..o23iwwi32o..', '...oo2ii2oo...', '....odddddo...', '..oooooooooo..'];
 function codexTab(b, room) {
-  const head = 'Codex updated:', nm = cutRead(b.codex, Math.max(40, room - NAME_X - TAB_PAD - 1 - readW(head) - 5)), w = (NAME_X + readW(head) + 5 + readW(nm) + TAB_PAD + 1) & ~1, h = TAB_H, a = canvasOf(w, h), c = a.getContext('2d');
+  const full = b.way ? titled(b.way).replace(/^The /, '') : b.codex, left = (h) => room - NAME_X - TAB_PAD - 1 - readW(h) - 5, head = !b.way ? 'Codex updated:' : readW(full) <= left('Wayring woken:') ? 'Wayring woken:' : 'Woken:', nm = cutRead(full, Math.max(40, left(head))), w = (NAME_X + readW(head) + 5 + readW(nm) + TAB_PAD + 1) & ~1, h = TAB_H, a = canvasOf(w, h), c = a.getContext('2d');
   for (let j = 0; j < h; j++) { const ins = tabIns(j); R(c, INK, ins, j, w - ins * 2, 1); if (j < h - 1) R(c, DEEP[1], ins + 1, j, w - ins * 2 - 2, 1); }
   { const ins = tabIns(h - 3), rw = w - ins * 2 - 4, t = Math.round(rw / 3); R(c, GOLD[1], ins + 2, h - 3, rw, 1); R(c, GOLD[3], ins + 2 + t, h - 3, rw - 2 * t, 1); }
   R(c, INK, WELL + 1, 1, 18, 20); R(c, INK, WELL, 2, 20, 18); R(c, DEEP[3], WELL + 1, 2, 18, 18); R(c, DEEP[2], WELL + 1, 2, 18, 1); R(c, DEEP[2], WELL + 1, 2, 1, 18);
-  grid(c, WELL + 4, 5, CODEX_ICON, { ...GP, s: STONE[6] });
+  if (b.way) grid(c, WELL + 3, 6, WAY_ICON, { ...GP, i: '#5296b4', w: '#cceeee', d: '#2e6c94' }); else grid(c, WELL + 4, 5, CODEX_ICON, { ...GP, s: STONE[6] });
   read(c, head, NAME_X, 8, DIM); read(c, nm, NAME_X + readW(head) + 5, 8, GOLD[4]);
   return { img: a, ready: true };
 }
 function tabArt(b, room) {
-  if (b.codex) return codexTab(b, room);
+  if (b.codex || b.way) return codexTab(b, room);
   const id = b.item || null, it = id ? ITEM(id) : null, k = id ? kindOf(id) : 'draught', rare = !!(it && it.rare), grand = rare || k === 'spell' || k === 'fam';
   const name = id ? it.name : DRAUGHT.name, gap = (f, i) => (i ? (f[2] ? 3 : 11) : 0), fw = (fs) => fs.reduce((n, f, i) => n + readW(f[0]) + gap(f, i), 0);
   const wOf = (nw, fs = []) => (NAME_X + nw + (fs.length ? 14 + fw(fs) : 0) + TAB_PAD + 1) & ~1, nameRoom = room - NAME_X - TAB_PAD - 1;
@@ -340,13 +341,13 @@ export const CW = 8, CH = 6;
 export const cellOf = () => { const r = G.room, p = G.player; return [r.mapX + clamp(Math.floor(p.x / ((r.w * TILE) / r.mapW)), 0, r.mapW - 1), r.mapY + clamp(Math.floor((p.y - 20) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1)]; };
 export const markSeen = () => { const [cx, cy] = cellOf(); G.save.seen[cx + ',' + cy] = 1; };
 // what a chart has laid down and he has not walked yet (src/charts.js) is in a colour of its own: `ghost`, its lit row, its walls
-export const MINI = { fill: BLUE[1], lit: BLUE[2], wall: STONE[7], seam: BLUE[0], ghost: GOLD[0], glit: GOLD[1], gwall: GOLD[2] }, CHART = { fill: HALL[5], lit: HALL[6], wall: INK, seam: HALL[4], ghost: GOLD[3], glit: GOLD[4], gwall: GOLD[1] };
+export const MINI = { fill: BLUE[1], lit: BLUE[2], wall: STONE[7], seam: BLUE[0], ghost: GOLD[0], glit: GOLD[1], gwall: GOLD[2] }, CHART = { fill: HALL[4], lit: HALL[5], wall: INK, seam: HALL[3], ghost: '#e0b858', glit: '#f8e09a', gwall: GOLD[2] };
 // view = [x0, y0, x1, y1] in cells: only rooms that cross it are drawn (the castle has over a thousand)
 // `hot`: an area drawn lit up, with K.hot, K.hlit and K.hwall in place of the rest (the Wayrings' map: src/waychart.js)
-export function drawMap(ctx, ox, oy, s, K, view = null, hot = null) {
+export function drawMap(ctx, ox, oy, s, K, view = null, hot = null, own = null) {   // hot: an area to light; own: a room to draw whether he has walked it or not
   const w = CW * s, h = CH * s, t = s >= 3 ? 2 : 1, seen = G.save.seen;   // every land lies on one grid, from Bellmourn's gate to the throne
   for (const r of Object.values(ROOMS)) { if (!r.mapW) continue; if (view && (r.mapX > view[2] || r.mapY > view[3] || r.mapX + r.mapW < view[0] || r.mapY + r.mapH < view[1])) continue;
-    const drawn = charted(r), lit = hot && areaOf(r) === hot, was = (i, j) => seen[r.mapX + i + ',' + (r.mapY + j)], has = (i, j) => i >= 0 && j >= 0 && i < r.mapW && j < r.mapH && (drawn || was(i, j)), wallOf = (i, j) => (!was(i, j) ? (lit ? K.hgwall : K.gwall) : lit ? K.hwall : K.wall);
+    const drawn = charted(r), lit = hot && areaOf(r) === hot, ink = drawn && G.ink && G.ink.t0 !== undefined && G.ink.area === areaOf(r) ? (G.tick - G.ink.t0) * 0.5 : 1e9, was = (i, j) => r.id === own || seen[r.mapX + i + ',' + (r.mapY + j)], has = (i, j) => i >= 0 && j >= 0 && i < r.mapW && j < r.mapH && (was(i, j) || (drawn && (ink > 60 || Math.abs(r.mapX + i - G.ink.x) + Math.abs(r.mapY + j - G.ink.y) * 1.4 < ink))), wallOf = (i, j) => (!was(i, j) ? (lit ? K.hgwall : K.gwall) : lit ? K.hwall : K.wall);
     for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) { if (!has(i, j)) continue; const x = ox + (r.mapX + i) * w, y = oy + (r.mapY + j) * h, g = !was(i, j);
       R(ctx, g ? K.ghost : lit ? K.hot : K.fill, x, y, w + 1, h + 1); R(ctx, g ? K.glit : lit ? K.hlit : K.lit, x + t, y + t, w - t, 1);
       if (s > 1) { if (has(i + 1, j)) for (let k = 2; k < h; k += 4) R(ctx, K.seam, x + w, y + k, 1, 2); if (has(i, j + 1)) for (let k = 2; k < w; k += 4) R(ctx, K.seam, x + k, y + h, 2, 1); }
@@ -364,7 +365,7 @@ export function drawMap(ctx, ox, oy, s, K, view = null, hot = null) {
         if (l.dir === 'W' || l.dir === 'E') { const xx = l.dir === 'W' ? x : x + w + 1 - t; R(ctx, floorOf(l.i, l.j), xx, y + (h >> 1) - s + 1, t, 2 * s - 1); }
         else { const yy = l.dir === 'N' ? y : y + h + 1 - t; R(ctx, floorOf(l.i, l.j), x + (w >> 1) - s, yy, 2 * s, t); } }
       const mk = r.kind === 'warp' ? MARK.warp : r.kind === 'save' ? MARK.save : r.kind === 'boss' ? (G.save.bosses && G.save.bosses[r.area] ? K.wall : MARK.boss) : r.kind === 'relic' ? MARK.relic : null;
-      if (mk && !(hot && mk !== MARK.save)) for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) if (was(i, j) || (has(i, j) && (mk === MARK.save || mk === MARK.warp))) pin(ctx, mk, ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s);
+      if (mk && !(hot && mk !== MARK.save)) for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) if (was(i, j) || (has(i, j) && (mk === MARK.save || mk === MARK.warp))) pin(ctx, mk, ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s, mk === MARK.warp && !(G.save.warps || {})[r.id]);
       continue;
     }
     for (const e of r.ents) if (e.type === 'npc' || (e.type === 'folk' && VENDORS[e.who]) || e.type === 'save' || (e.type === 'warp' && !hot)) { const i = clamp(Math.floor(e.x / ((r.w * TILE) / r.mapW)), 0, r.mapW - 1), j = clamp(Math.floor((e.y - 8) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (has(i, j)) pin(ctx, MARK[e.type === 'npc' || e.type === 'folk' ? 'shop' : e.type], ox + (r.mapX + i) * w + (w >> 1), oy + (r.mapY + j) * h + (h >> 1) + 1, s); }   // the librarian
@@ -375,7 +376,7 @@ export function drawMap(ctx, ox, oy, s, K, view = null, hot = null) {
 // what the map marks: places to rest, warp stones, shops (the librarian, the folk of Bellmourn), bosses not yet beaten, relics not yet taken
 const MARK = { save: '#5fb0ff', warp: '#b06ef0', shop: '#7fe08a', boss: '#d42a2a', relic: '#f7d564' };
 // a mark on the map, never smaller than three pixels and rimmed in ink so it reads on the parchment
-function pin(ctx, col, x, y, s) { const r = Math.max(2, s + 1); R(ctx, INK, x - r, y - r, 2 * r, 2 * r); R(ctx, col, x - r + 1, y - r + 1, 2 * r - 2, 2 * r - 2); }
+function pin(ctx, col, x, y, s, asleep = false) { const r = Math.max(2, s + 1) + (asleep ? 1 : 0); R(ctx, INK, x - r, y - r, 2 * r, 2 * r); R(ctx, col, x - r + 1, y - r + 1, 2 * r - 2, 2 * r - 2); if (asleep) R(ctx, INK, x - r + 2, y - r + 2, 2 * r - 4, 2 * r - 4); }   // (a Wayring he has not stood on is hollow)
 export function marker(ctx, x, y, big) {
   const on = (G.tick >> 3) & 1;
   if (!big) { R(ctx, INK, x - 2, y - 1, 5, 3); R(ctx, INK, x - 1, y - 2, 3, 5); R(ctx, on ? MOON : '#ffc23c', x - 1, y, 3, 1); R(ctx, on ? MOON : '#ffc23c', x, y - 1, 1, 3); return; }
@@ -385,6 +386,7 @@ export function marker(ctx, x, y, big) {
 function miniMap(ctx, right, top) {
   const NW = 5, NH = 3, w = NW * CW + 9, h = NH * CH + 9, x = right - w, y = top, [pcx, pcy] = cellOf(), vx = pcx - 2, vy = pcy - 1;
   ctx.drawImage(cached('mini' + w + 'x' + h, w, h, (c) => { plate(c, 0, 0, w, h, NIGHT); for (let j = 0; j < NH; j++) for (let i = 0; i < NW; i++) R(c, DEEP[3], 4 + i * CW + 4, 4 + j * CH + 3); }), x, y);
+  if (G.ink && G.ink.t0 === undefined) { G.ink.t0 = G.tick; G.ink.x = pcx; G.ink.y = pcy; } else if (G.ink && G.tick - G.ink.t0 > 130) G.ink = null;   // a chart he has just come by draws itself on, outward from where he is
   ctx.save(); ctx.beginPath(); ctx.rect(x + 3, y + 3, w - 6, h - 6); ctx.clip();
   drawMap(ctx, x + 4 - vx * CW, y + 4 - vy * CH, 1, MINI, [vx - 1, vy - 1, vx + NW + 1, vy + NH + 1]);
   ctx.restore();
@@ -596,9 +598,9 @@ const parchArt = (w, h) => cached('parch' + w + 'x' + h, w, h, (c) => {
   c.clearRect(0, 0, 2, 1); c.clearRect(0, 0, 1, 2); c.clearRect(w - 2, 0, 2, 1); c.clearRect(w - 1, 0, 1, 2); c.clearRect(0, h - 1, 2, 1); c.clearRect(0, h - 2, 1, 2); c.clearRect(w - 2, h - 1, 2, 1); c.clearRect(w - 1, h - 2, 1, 2);
 });
 // a button the book draws for touch and mouse; on a keyboard or pad the same place names the key instead
-export function action(ctx, m, s, x, y, act, live = true, W = 0, H = 15) {
+export function action(ctx, m, s, x, y, act, live = true, W = 0, H = 15, quiet = false) {   // quiet: an outline alone, for the lesser of two
   const w = Math.max(W, textW(s) + 14);
-  ctx.drawImage(cached('act' + s + live + w + 'x' + H, w, H, (c) => { oct(c, INK, 0, 0, w, H, 3); oct(c, live ? GOLD[3] : IRON[3], 0, 0, w, H, 3, 1); oct(c, live ? PURPLE[1] : IRON[1], 0, 0, w, H, 3, 2); R(c, live ? PURPLE[2] : IRON[2], 4, 2, w - 8, 1); text(c, s, w >> 1, (H >> 1) - 3, live ? MOON : FAINT, { align: 0.5 }); }), x, y);
+  ctx.drawImage(cached('act' + s + live + quiet + w + 'x' + H, w, H, (c) => { oct(c, INK, 0, 0, w, H, 3); oct(c, quiet ? GOLD[1] : live ? GOLD[3] : IRON[3], 0, 0, w, H, 3, 1); oct(c, quiet ? DEEP[1] : live ? PURPLE[1] : IRON[1], 0, 0, w, H, 3, 2); if (!quiet) R(c, live ? PURPLE[2] : IRON[2], 4, 2, w - 8, 1); text(c, s, w >> 1, (H >> 1) - 3, quiet ? DIM : live ? MOON : FAINT, { align: 0.5 }); }), x, y);
   m.hot.push({ x: x - 3, y: y - 4, w: w + 6, h: H + 8, ...act }); return w;
 }
 const row = (ctx, k, v, x, y, w, col = MOON) => { text(ctx, k, x, y, DIM); text(ctx, v, x + w, y, col, { align: 1 }); for (let dx = x + textW(k) + 4; dx < x + w - textW(v) - 4; dx += 4) R(ctx, DEEP[3], dx, y + 6); };
@@ -633,8 +635,8 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
     const sp = specials(it); if (it.aff && sp.length) words([sp.shift()], AFF_RAMP[it.aff][3]); if (sp.length) words(sp, BLUE[4]);   // (its affliction in the affliction's own colour)
     for (const [oid, o] of [[s.equip, WEAPONS[s.equip]], [s.equip2, WEAPONS[s.equip2]], [s.eq.fam, ITEM(s.eq.fam)]]) { const m = o && oid !== id && meetOf(it.aff, o.aff); if (m) words(['WITH ' + o.name.toUpperCase() + ': ' + m], GOLD[3]); }   // what it makes with what else he bears (src/afflict.js)
   } else {
-    const facts = kind === 'spell' ? [it.el + ' ' + it.kind, 'MANA ' + it.mp, ...(it.kind === 'ward' || it.kind === 'haste' ? [] : ['POWER ' + spellPower(it)])] : kind === 'fam' ? [FAM_NOTE[it.kind], ...(it.aff ? [AFFLICT[it.aff].word] : []), 'LEVEL ' + famLevel((s.famXp || {})[id]), ...(it.pow ? ['POWER ' + famPow(it.pow, famLevel((s.famXp || {})[id]))] : [])] : [SUB_NAME[kind] || '', ...(it.tier !== undefined ? [it.rare ? 'RELIC' : 'DEPTH ' + it.tier] : [])];
-    words(facts, PURPLE[4]);
+    const facts = kind === 'chart' ? [] : kind === 'spell' ? [it.el + ' ' + it.kind, 'MANA ' + it.mp, ...(it.kind === 'ward' || it.kind === 'haste' ? [] : ['POWER ' + spellPower(it)])] : kind === 'fam' ? [FAM_NOTE[it.kind], ...(it.aff ? [AFFLICT[it.aff].word] : []), 'LEVEL ' + famLevel((s.famXp || {})[id]), ...(it.pow ? ['POWER ' + famPow(it.pow, famLevel((s.famXp || {})[id]))] : [])] : [SUB_NAME[kind] || '', ...(it.tier !== undefined ? [it.rare ? 'RELIC' : 'DEPTH ' + it.tier] : [])];
+    if (kind === 'chart') { const c = chartCount(id), left = c.rooms - c.walked; words([c.rooms + ' ROOMS', c.walked ? c.walked + ' WALKED' : 'NONE WALKED'], PURPLE[4]); words([c.rings + (c.rings === 1 ? ' WAYRING' : ' WAYRINGS'), c.fonts + (c.fonts === 1 ? ' HEARTFONT' : ' HEARTFONTS'), ...(c.shops ? [c.shops + ' SHOP' + (c.shops > 1 ? 'S' : '')] : [])], BLUE[4]); if (!left) words(['NOTHING LEFT TO SHOW'], RED[5]); } else words(facts, PURPLE[4]);
     if (kind === 'fam' && it.moves) {   // what it does now, and what it learns as it grows: a move a level, by the reckoning in famkin
       const lv = famLevel((s.famXp || {})[id]), known = movesAt(it.moves, lv);
       words(known.map((m) => MOVES[m] || m.toUpperCase()), BLUE[4]);
@@ -805,7 +807,7 @@ export function drawMenu(ctx) {
     text(ctx, 'EXPLORED ' + Math.round((seen / total) * 100) + '%', X + Wc - 9, Y + Hc - 14, INK, { align: 1, shadow: null });
     grid(ctx, X + 9, Y + Hc - 17, BELL_S, { 1: HALL[4], 2: HALL[4], 3: HALL[3], 4: HALL[3], 5: HALL[4] }); marker(ctx, X + 30, Y + Hc - 11, true); text(ctx, 'YOU', X + 38, Y + Hc - 14, HALL[3], { shadow: null });
     { let lx = X + 38 + textW('YOU') + 9; if ((s.charts || []).length) { R(ctx, CHART.gwall, lx - 1, Y + Hc - 15, 8, 7); R(ctx, CHART.ghost, lx, Y + Hc - 14, 6, 5); R(ctx, CHART.glit, lx, Y + Hc - 14, 6, 1); text(ctx, 'UNEXPLORED', lx + 10, Y + Hc - 14, HALL[3], { shadow: null }); lx += 10 + textW('UNEXPLORED') + 9; }
-      for (const [k, label] of [['save', 'REST'], ['warp', 'WARP'], ['shop', 'SHOP'], ['boss', 'BOSS']]) { if (lx + 8 + textW(label) > X + Wc - 20 - textW('EXPLORED 100%')) break; R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
+      for (const [k, label] of [['save', 'REST'], ['warp', 'WAYRING'], ['shop', 'SHOP'], ['boss', 'BOSS']]) { if (lx + 8 + textW(label) > X + Wc - 20 - textW('EXPLORED 100%')) break; R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
   }
 }
 

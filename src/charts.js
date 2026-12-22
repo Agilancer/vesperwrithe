@@ -9,6 +9,7 @@
 // Pure data and rules: no drawing here (the stand: src/enemies.js; pictures: tools/art/charts.mjs, the pack `charts`).
 import { G } from './state.js';
 import { AREA } from './castle.js';
+import { ROOMS } from './rooms.js';
 
 const SHEETS = {
   woods: [['woods_3', 19, 20], 'PACED IN ONE DAY. ELEVEN HUNDRED TREES, NINE OF THEM IN USE.'],
@@ -55,6 +56,20 @@ export const chartFor = (r) => CHARTS['chart_' + areaOf(r)] || null;
 export function charted(r) { const l = G.save && G.save.charts; return !!l && l.length > 0 && r.kind !== 'secret' && l.includes('chart_' + areaOf(r)); }
 // the stand set in a room, if one is
 const AT = {}; for (const c of Object.values(CHARTS)) AT[c.at[0]] = c; export const standIn = (room) => AT[room] || null;
-// what each of the two who deal in charts has out: of the lands he keeps, down to two levels past the deepest Lord Straker has been
+// is there a Wayring in this room? (a grown room is not laid out till he comes to it: those that are not a ring's own room are named here;
+// node tools/check_ringviews.mjs finds any that is missing)
+const ALSO = new Set(['armoury_4b']);
+export const ringIn = (r) => r.kind === 'warp' || ALSO.has(r.id) || (!r.gen && !!r.ents && r.ents.some((e) => e.type === 'warp'));
+// what there is on a chart: rooms, how many of them he has walked, and what it marks in them
+export function chartCount(id) {
+  const a = CHARTS[id].area, seen = (G.save && G.save.seen) || {}, n = { rooms: 0, walked: 0, rings: 0, fonts: 0, shops: 0 };
+  for (const r of Object.values(ROOMS)) { if (!r.mapW || r.kind === 'secret' || areaOf(r) !== a) continue; n.rooms++; let w = false; for (let j = 0; j < r.mapH && !w; j++) for (let i = 0; i < r.mapW; i++) if (seen[r.mapX + i + ',' + (r.mapY + j)]) { w = true; break; } if (w) n.walked++;
+    const has = (t) => !r.gen && r.ents.some((e) => e.type === t); if (ringIn(r)) n.rings++; if (r.kind === 'save' || has('save')) n.fonts++; if (has('npc')) n.shops++; }
+  return n; }
+// what each of the two who deal in charts has out: three at most of the lands he keeps, the last
+// places Lord Straker has set foot in and has not walked the whole of, and then what comes next
 const SELLS = { malakor: (a) => a.order < 100, librarian: (a) => a.order >= 100 };
-export function chartsSold(who, deep) { const f = SELLS[who]; if (!f) return []; const l = CHART_IDS.filter((id) => f(AREA[CHARTS[id].area])).sort((a, b) => AREA[CHARTS[a].area].order - AREA[CHARTS[b].area].order); return l.filter((id, i) => i === 0 || CHARTS[id].lv <= Math.max(1, deep) + 2); }
+export function chartsSold(who, deep) {
+  const f = SELLS[who], own = (G.save && G.save.charts) || []; if (!f) return [];
+  const l = CHART_IDS.filter((id) => f(AREA[CHARTS[id].area])).sort((a, b) => AREA[CHARTS[a].area].order - AREA[CHARTS[b].area].order), open = l.filter((id, i) => i === 0 || CHARTS[id].lv <= Math.max(1, deep) + 2).filter((id) => { if (own.includes(id)) return false; const c = chartCount(id); return c.walked < c.rooms; });
+  const begun = open.filter((id) => chartCount(id).walked > 0).slice(-2), next = open.filter((id) => !chartCount(id).walked).slice(0, 3 - begun.length); return [...begun, ...next].sort((a, b) => AREA[CHARTS[a].area].order - AREA[CHARTS[b].area].order); }

@@ -20,7 +20,7 @@ import { ITEM } from './gear.js';
 import { G, WEAPONS, HARD, xpFor, raise, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed, touchActive, touchUI } from './input.js';
 import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy, ride } from './world.js';
-import { daisLift } from './wayring.js';
+import { daisLift, drawLit } from './wayring.js';
 import { T, TILE, deckHead, flightAt } from './rooms.js';
 import { roomLv } from './castle.js';
 import { spawnFx, number, blood, scatter } from './fx.js';
@@ -553,8 +553,9 @@ export function drawPlayer(ctx, cx, cy) {
   p.td = (p.td || 0) + ((p.onGround && Math.abs(p.vx) < 0.2 ? treadDy(p.x, p.y) : 0) - (p.td || 0)) * 0.25;
   const dais = daisLift(p); cy += dais - (p.onGround ? Math.round(p.td) : 0);   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its table
   drawAura(ctx, p, cx, cy + (p.onGround ? Math.round(p.td) - dais : 0));
-  if (!p.way && (shownName(p) !== 'murderStep' || shownT(p) < 3 || shownT(p) > 13)) drawTails(ctx, p, cx, cy);
-  paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : p.way || null);
+  if (p.way) { drawLit(ctx, p.x - cx, p.y - cy, p.way, (c, x, y) => { drawTails(c, p, Math.round(p.x) - x, Math.round(p.y) - y); paint(c, p, x, y); }); return; }   // taken by a Wayring: a man made of light
+  if ((shownName(p) !== 'murderStep' || shownT(p) < 3 || shownT(p) > 13)) drawTails(ctx, p, cx, cy);
+  paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : null);
   const c = p.clasp;
   if (c) draw(ctx, c.atlas, c.frame, c.x - cx, c.y - cy, c.flip);
 }

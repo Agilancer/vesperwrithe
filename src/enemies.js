@@ -83,14 +83,12 @@ export function spawnRoom() {
   // the road's and the hall's bosses wait out in the open (src/bosses/road.js, hall.js: field)
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); if (b) G.boss = b; }
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && G.save.bosses[B.area]) restoreOrb(B.area, B.field.x * TILE, B.field.y * TILE);   // a soul he left on the open ground
-  if (r.ents.some((e) => e.type === 'warp')) (G.save.warps = G.save.warps || {})[G.roomId] = 1;   // every stone he has stood by
   if (!r.gen) return;
   G.save.broken = G.save.broken || {}; G.save.warps = G.save.warps || {};
   for (const b of r.bars) { const o = { type: 'bar', ...b, x: ((b.x0 + b.x1 + 1) * TILE) / 2, y: (b.y1 + 1) * TILE, t: 0 }; setBar(o, b.kind === 'portc' || b.kind === 'spirit' ? b.kind === 'portc' : flag(b.needs)); G.ents.push(o); }
   for (const g of r.rings) G.ents.push({ type: 'ring', x: g.x, y: g.y, t: 0 });
   if (r.bridge) { G.ents.push({ type: 'bridge', ...r.bridge, t: 0, on: 0, down: 0 }); for (let x = r.bridge.x0; x < r.bridge.x1; x += TILE) r.set(x / TILE, r.bridge.y / TILE, T.SOLID); }
   if (r.crack && G.save.broken[r.id]) { const c = r.crack; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) r.set(x, y, T.AIR); }
-  if (r.kind === 'warp') G.save.warps[r.id] = 1;
   for (const e of G.ents) {
     if (e.type === 'vessel') e.taken = G.save.opened.includes(e.id);
     if (e.type === 'boss' && G.save.bosses[r.area]) restoreOrb(r.area, e.x, e.y);   // a lord's soul he has not yet taken (src/soulorb.js)

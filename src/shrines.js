@@ -9,7 +9,8 @@
 import { G, storeSave, rnd, irnd } from './state.js';
 import { stepWay, stormTo, flicker, still, drawWay, drawWayFront } from './wayring.js';
 import { ART, draw } from './assets.js';
-import { pressed, force } from './input.js';
+import { pressed, force, rawHeld, ACTIONS } from './input.js';
+import { found } from './magic.js';
 import { sfx } from './audio.js';
 // the font's blood-glass is the same blood-magic Velscour hoards: it holds his place by drawing on it, and the debt is the world's
 export const HEARTFONT_PACT = 'THE HEARTFONT IS BLOOD-GLASS, AND IT DRINKS THE SAME STOLEN MAGIC HE HOARDS. IT KEEPS YOUR PLACE. THE WORLD KEEPS THE DEBT.';
@@ -55,7 +56,9 @@ export function updateShrine(e, p) {
   if (e.type === 'warp') {
     const busy = G.rite && G.rite.e === e, on = stepWay(e, p, busy);
     if (e.t % (on ? 5 : 26) === 0) up(e.x + rnd(-44, 44), e.y - 20 - (e.up || 0), ICE, { front: Math.random() < 0.5 });
-    if (on && !G.rite && !p.atk) { G.prompt = { x: e.x, y: e.y - 116, text: 'TRAVEL' }; if (pressed.up) G.wantWarp = e.id || G.roomId; }
+    if (e.first) { found({ way: G.room.name }); if (!still()) G.shake = Math.max(G.shake || 0, 3); for (let i = 0; i < 34; i++) out(e.x + rnd(-40, 40), e.y - 26, ICE, rnd(0.8, 3), { life: irnd(20, 44) }); storeSave(); }   // it wakes for good
+    if (!on) e.quiet = 0; else if (e.quiet > 0) e.quiet--;   // (he has only now been set down on it: it does not ask him at once)
+    if (on && !G.rite && !p.atk && !e.quiet) { G.prompt = { x: e.x, y: e.y - 116, text: 'TRAVEL' }; if (pressed.up) G.wantWarp = e.id || G.roomId; }
     return;
   }
   // the font: a drop falls from the shard's point into the bowl now and then; three motes ride round it
@@ -117,22 +120,26 @@ export function tickRite() {
     return null;
   }
   if (r.kind === 'warp') {
+    const any = ['jump', 'attack', 'dash'].some(rawHeld); if (!any) r.free = true; else if (r.free && t > 6) r.fast = true; if (r.fast && r.t < GATHER - 9) r.t = Math.min(GATHER - 9, r.t + 4);   // (whoever has seen it a hundred times hurries it with any button)
     const dx = e.x - p.x; force(Math.abs(dx) > 2 ? { [dx > 0 ? 'right' : 'left']: true } : {});     // he steps to the middle of it
     if (Math.abs(dx) > 2 && t > 6 && (r.wait = (r.wait || 0) + 1) < 40) r.t = 6;                      // (it waits for him, and not for ever)
-    const c = stormAt(r.t), b = Math.max(0, (r.t - GATHER) / LINE); stormTo(e, r.t > GATHER ? 1 : c, b, 1); if (e.hot > 0) e.hot--;
+    const c = stormAt(r.t), b = Math.max(0, Math.min(1, (r.t - GATHER) / LINE)); stormTo(e, r.t > GATHER ? 1 : c, b, 1); if (e.hot > 0) e.hot--;
     p.way = r.t < GATHER ? flicker(c, r.t) : null; if (r.t > 24 && r.t < GATHER && r.t % 3 === 0) up(e.x + rnd(-46, 46), e.y - 28, ICE, { vy: rnd(-3.6, -1.8), life: irnd(18, 34), front: Math.random() < 0.5 });
     if (r.t === GATHER) { p.gone = true; p.way = null; e.hot = 7; if (!still()) G.shake = Math.max(G.shake || 0, 4); burst(e, p, 40); }
     if (r.t >= GATHER + LINE + 6) { G.rite = null; return { go: r.to }; }
     return null;
   }
-  // arriving: the same, run backwards. The line comes down, the storm opens and unwinds, and he is standing in it
+  // arriving: the same, run backwards. The line comes down, the storm opens and unwinds, and he is standing in it. A moment after the
+  // flash he has the use of his legs if he wants them, and the storm goes on sinking without him (e.back, src/wayring.js)
   force({}); if (G.fade > 0.2) { r.t = 0; if (e.c !== undefined) e.up = 4; return null; }   // (not before the room is seen)
-  { const q = LINE + GATHER * 0.8 - (t - 1), b = t <= LINE ? 1 - (t - 1) / LINE : 0, c = t <= LINE ? 1 : stormAt(GATHER * Math.max(0, 1 - (t - LINE) / (GATHER * 0.8)));
-    if (t === 1) sfx('wayIn'); stormTo(e, c, b, -1); if (e.hot > 0) e.hot--; p.way = t > LINE ? flicker(c, q) : null;
+  if (!ACTIONS.some(rawHeld)) r.free = true;
+  { const len = GATHER * 0.8, left = LINE + len - t, b = t <= LINE ? 1 - (t - 1) / LINE : 0;
+    if (t === 1) sfx('wayIn'); if (e.hot > 0) e.hot--; stormTo(e, t <= LINE ? 1 : unwind(left), b, -1); p.way = t >= LINE ? flicker(e.c, left) : null;
     if (t === LINE) { p.gone = false; e.hot = 7; if (!still()) G.shake = Math.max(G.shake || 0, 4); burst(e, p, 40); }
-    if (c <= 0.2001) { p.way = null; G.rite = null; force(null); } }
+    if (left <= 0 || (t > LINE + 6 && r.free && ACTIONS.some(rawHeld))) { p.way = null; e.back = Math.max(0, Math.round(left)); e.unwind = unwind; e.quiet = 50; e.on = true; G.rite = null; force(null); } }
   return null;
 }
+const unwind = (left) => stormAt(Math.max(0, left) / 0.8);
 // in front of him: the motes, and the near side of the Wayring's storm
 export function drawShrineFront(ctx, cx, cy) {
   for (const e of G.ents) if (e.type === 'warp') drawWayFront(ctx, e, cx, cy);
