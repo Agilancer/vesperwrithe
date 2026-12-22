@@ -21,5 +21,5 @@ export default thief('bravo', {
     play(e, F, 'parry'); e.cd2 = 50; e.cd = 0; F.sfx('clang'); return true;
   },
   parry(e, F) { if (F.done(e)) { F.face(e); play(e, F, 'attack'); e.rip = 1; e.short = 12; e.at = startOf(F.an(e), 1) + 6; e.fi = 0; } },   // the wrist has his arm drawn back already: straight to the level point, the star on it for 12 ticks
-  attack(e, F) { const bow = e.rip && e.hd; if (!F.done(e) && !(bow && e.at >= startOf(F.an(e), 5) + 4)) return; e.rip = 0; if (bow) play(e, F, 'bow'); else rest(e, F); },
+  attack(e, F) { const bow = e.rip && e.hd; if (!F.done(e) && !(bow && e.at >= startOf(F.an(e), 5) + 4)) return; e.rip = 0; if (bow) { play(e, F, 'bow'); e.cd = Math.max(e.cd, F.irnd(60, 70)); } else rest(e, F); },   // (the rest is counted from the bow's first key: it stands a moment)
 });
