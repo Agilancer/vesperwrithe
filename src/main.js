@@ -41,6 +41,7 @@ import { watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js'
 import { filmTick, filmCamera, drawFilm } from './cine.js';   // a scene: who says what, and the camera on it
 import { throneWatch } from './throne.js';   // Velscour: the talk on his throne, between his bodies, and when time stops
 import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
+import { keepEnter, keepWatch, drawKeepGate, drawKeepFront } from './keepgate.js';   // the castle's own gate: its portcullis, and the scene before it
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
@@ -139,7 +140,7 @@ function goRoom(id, x, y, face) {
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   G.save.room = id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); gateEnter(); resetMagic(); camera(true); markSeen(); armScenario();
+  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); resetMagic(); camera(true); markSeen(); armScenario();
   arriveArea(); G.fade = 1; storeSave();
 }
 // Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and his stride, and the view climbs or
@@ -171,7 +172,7 @@ function passInto(t, x, y, ox, oy, n) {
   const p = G.player, W0 = G.ww, H0 = G.wh, pic = snapWorld(), cam = { x: Math.round(G.cam.x) + ox, y: Math.round(G.cam.y) + oy };
   enterRoom(t.id); carry(p, x - p.x, y - p.y); p.x = x; p.y = y; p.flight = p.cameDown = p.ride = p.well = p.gr = null;
   G.save.room = t.id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); gateEnter(); resetMagic(); armScenario();
+  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); resetMagic(); armScenario();
   if (pic && G.ww === W0 && G.wh === H0) G.slide = { t: 0, n, x: cam.x, y: cam.y }; else { if (pic) was.width = was.height = 0; G.fade = 0.7; }
   G.swapped = true; return cam;
 }
@@ -248,7 +249,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  gateWatch(); keepWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openChart(G.wantWarp); G.wantWarp = null; return; }
@@ -360,6 +361,7 @@ function paint(bare) {
   showSet(w,G,cx,cy);
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawProps(w, cx, cy);
+  drawKeepGate(w, cx, cy);         // the castle's gate: its grate, and the ear it listens with (src/keepgate.js)
   drawGateSending(w, cx, cy);      // Lord Velscour's sending over the moat, while the scene plays
   if (film && film.o.world) film.o.world(w, cx, cy, film);   // what a scene adds, behind him
   drawFx(w, cx, cy, false);
@@ -369,7 +371,7 @@ function paint(bare) {
   drawDrops(w, cx, cy);
   const him = !G.hideHim;   // (left out of the picture the old room is kept as while the view goes to the next: snapWorld)
   if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
-  if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy); drawMagic(w, cx, cy); }
+  if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
   if (film && film.o.top) film.o.top(w, cx, cy, film);       // and before him

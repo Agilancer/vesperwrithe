@@ -11,6 +11,7 @@ import { statueKnight, stand as standStatue } from '../panels/_statue.mjs';
 import { castBell } from '../phobos/market.mjs';
 import { lantern } from '../town_build.mjs';
 import { warms } from '../town_light.mjs';
+import { sleeper, EW } from '../packs/keepgate.mjs';
 import * as Y from '../phobos/graveyard.mjs';
 import { FREE, WALLF, TRIMF, NEARF, DEEPF, OLD, TOMB } from '../phobos/graveyard.mjs';
 import * as G from '../phobos/crag.mjs';
@@ -127,7 +128,10 @@ const WAYCAP = function (K, X0, X1, Yy, B) { const cut = [X0, ...[2080, 2272].fi
 const S = { ...S0, moon: seen, floor: 'way', caps: { ...G.CAPS, way: WAYCAP, yard: Y.turf({ paths: [[0, 136]] }) }, floorAt: (x, y) => (y === 23 ? 'yard' : 'way'), timberAt: (x, y) => x > 129 && x < 142 && y === 18, rail: 'none', under: 'wall', plat: 'own', fade: [40, 150],
   rockAt: (x, y) => (x < 8 && y > 23) || (x > 45 && x < 64 && y > 22) || (x > 84 && x < 103 && y > 22) || (x > 102 && x < 130 && y > 22), rock: (K, IN) => basalt(K, IN, [0, 0, K.w - 1, K.h - 1], { seed: 21, z: 0, b: 4, w: 25, mt: { ...ROCK, b: 2.7 } }) };
 
-export function paint(r) {
+// (the grain of all that is laid after a piece is drawn from the count of the pieces before it: the tile the old grate's points
+// stood for is counted here whether the plan still has it solid or not, so the room comes out the same px for px)
+export function paint(r) { const q = 13 * r.w + 145, was = r.g[q]; r.solid(145, 13, 145, 13); try { return whole(r); } finally { r.g[q] = was; } }
+function whole(r) {
   const B = new Mason(r, { solid: 1, ...S }), K = B.K, P = B.P; P.whole = 1; K.hung = []; Object.assign(B.ledges, { '20,21': 'own', '33,21': 'own', '25,19': 'own', '36,17': 'boards', '108,15': 'own', '113,13': 'own', '122,15': 'own' });
   // ---- the lights: grave lights, his lantern, the dead's lamp, the watch fires at the bridge and the gate, the altar's candles
   const f = YARD, w = WAY, h = HILL; watchFire(B, 906, w, { h: 100, z: -12, lr: 190, collar: 'iron' }); watchFire(B, 1478, w, { h: 100, z: -12, lr: 160, collar: 'iron' }); watchFire(B, 2052, h, { h: 98, z: -12, lr: 168, k: 1, collar: 'iron' }); for (const x of [2380, 2500, 2612]) B.torch(x, h - 78, { r: 104, k: 1.2 });
@@ -148,18 +152,37 @@ export function paint(r) {
   // ---- the gatehouse: its round tower on the water, the chains, and inside, the passage
   tower(K, 2306, 118, 26, h, { z: -30, strings: [150, 232], seed: 6 }); loop(K, 2276, 170, 44, -26); for (const x of [2118, 2094]) { K.slab(quad(x - 9, h - 5, 18, 5), IRON, { z: 4, bev: 1.4, h: 2 }); K.slab((a, b) => { const d = hypot(a + 0.5 - x, b + 0.5 - h + 8); return d < 5 && d > 2.4; }, IRON, { box: box(x, h - 8, 6), z: 7, bev: 1.2, h: 2 }); } slant(K, 2119, h - 9, 2284, 124, 1); slant(K, 2095, h - 9, 2264, 112);
   wall(K, GATE, W, HEAD, h, { seed: 9 }); string(K, GATE, W, h - 26, -8); for (const x of [2336, 2440, 2556, 2660]) { K.stones(inRect(x - 10, HEAD, 20, h - HEAD), [x - 10, HEAD, x + 10, h], TRIMB, { ch: [16, 20], cl: [20, 20], z: 0, seed: x, tone: 0.7, calm: 0.6, gone: 0, jit: 0, roll: 0.4 }); K.slab(quad(x - 14, h - 13, 28, 13), TRIMB, { z: 5, bev: 2.4, h: 3 }); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) K.slab(quad(s > 0 ? x + 8 : x - 8 - (28 - i * 7), HEAD + i * 6, 28 - i * 7, 6), TRIMB, { z: 1 - i * 0.6, bev: 1.6, h: 2.2, t: -i * 0.2 }); } for (const x of [2440, 2556]) kingHead(K, x, HEAD + 20, 9, { z: 10, mt: { ...KING, b: 2.6 } });
-  K.tint((x, y, z) => (x >= GATE && x < GATE + 48 && y >= HEAD && y < HEAD + 34 ? -2 : 0));   // the dark the grate is drawn up into
+  gateway(K, h);
   // ---- everything that hangs, then what he stands on
   bucketOn(K, 266, f); B.back(); cloths(P, [[1036, 166, 44, 108], [1366, 166, 44, 108, { seed: 17, folds: 3.4, lean: -0.1, depth: 0.5, blow: 5 }]]); torn(P, 1262, 166); warden(P.back, 958, w, 'spear', 5); fallen(P.back, 1424, w, 8);
   crate(P, 116, f, 22, 20);
   (B.first ||= []).push((T) => Y.earth(T, (x, y) => x >= 128 && x < 704 && y >= f && B.sol(x >> 4, y >> 4), [128, f, 704, H], { bones: [[214, 396, 1], [250, 404, 5], [352, 398, 2], [418, 402, 6], [548, 398, 0], [598, 404, 5], [668, 396, 3]], roots: [[172, 374, 44], [182, 372, 34, -1], [566, 374, 40], [590, 372, 30, -1], [690, 374, 30, -1]], graves: [[350, 414, 0, 2], [470, 414, 5, 3], [620, 414, 1, 5]] }));
-  (B.more ||= []).push((T) => gateFace(T, B)); (B.more ||= []).push((T) => grate(T)); (B.more ||= []).push((T) => crypt(T, h)); (B.more ||= []).push((T) => { const q = (b, s) => 2 + 5 * vnoise(b / 3.4, s, 8) + (b > 344 ? 2 : 0); T.erase((a, b) => b >= w + 4 && b < 354 && ((a >= 1152 - q(b, 1) && a < 1158) || (a < 1200 + q(b, 5) && a >= 1194)), [1140, w + 4, 1212, 354]); }); B.masonry(); front(P);
+  (B.more ||= []).push((T) => gateFace(T, B)); (B.more ||= []).push((T) => gateHead(T)); (B.more ||= []).push((T) => crypt(T, h)); (B.more ||= []).push((T) => { const q = (b, s) => 2 + 5 * vnoise(b / 3.4, s, 8) + (b > 344 ? 2 : 0); T.erase((a, b) => b >= w + 4 && b < 354 && ((a >= 1152 - q(b, 1) && a < 1158) || (a < 1200 + q(b, 5) && a >= 1194)), [1140, w + 4, 1212, 354]); }); B.masonry(); front(P);
   const D = [[2360, 0], [2524, 0]]; return B.done({ air: { fires: B.hearths.map((q) => [q.x, q.y - 6, 1]), ash: [[120, 2272]], embers: [[960, 1480]], mist: [[130, 700, 360, 0.8], [1030, 1360, 404, 0.8], [2080, 2272, 384, 0.5]], wisps: [[420, 330], [650, 336]], crows: [[456, 176, 1], [634, 178, -1], [1088, w - 33, 1], [1478, w - 108, -1], [1930, 128, 1], [1290, w - 33, -1]], moths: [[198, f - 88]], water: [[2080, 2272, 389, 22]], drips: [[1120, 366, 414], [1236, 366, 414]] }, smoke: (B.smokes || []).concat([[906, w - 124], [1478, w - 124], [2052, h - 122]]) });
 }
 // the wall over the gate passage, seen from outside: strings, a blind arcade, slits with a light in them, the castle's arms
 function gateFace(T, B) { const y1 = HEAD; string(T, GATE + 2, W, 176, 8); string(T, GATE + 2, W, 84, 8); for (let x = 2340, i = 0; x < W - 20; x += 58, i++) { const g = arch(x + 14, 168, 34, 70, 0.5); T.carve(g, 5, { box: [x - 4, 96, x + 32, 169], t: -0.7 }); ring(T, x + 14, 168, 34, 70, 0.5, 0, 6, 5, 13, TRIMB); if (i % 2) loop(T, x + 14, 112, 46, 4); } machic(T, GATE + 4, W, 60, 4); quoins(T, GATE, 0, HEAD, -1, 4, { h: 18, mat: TRIMB }); }
-// the grate, drawn up into the head of the gateway: only its points come down where he could reach them
-function grate(T) { const x0 = GATE, x1 = x0 + 48, y0 = HEAD, G1 = { ...IRON, b: 2.6 }; T.erase(inRect(x0, y0, 48, 32), [x0, y0, x1, y0 + 32]); for (const X of [x0 + 1, x1 - 7]) T.slab(quad(X, y0, 6, 13), TRIMB, { z: 6, bev: 1.8, h: 2.6 }); for (const y of [y0 + 4, y0 + 15]) T.timber(x0 + 6, y, x1 - 6, y, 3.4, G1, { sq: 1, z: 8, wob: 0, rough: 0 }); for (let i = 0; i < 5; i++) { const x = x0 + 10 + i * 7, b = y0 + (i > 0 && i < 4 ? 25 : 10); T.timber(x, y0, x, b, 3.4, G1, { sq: 1, z: 10, wob: 0, rough: 0 }); T.slab([[x - 2.6, b - 1], [x + 2.6, b - 1], [x, b + 6]], G1, { z: 11, bev: 1.4, h: 2 }); } }
+// THE GATEWAY at the west end of the passage. The grate itself is a live thing and none of it is here (src/keepgate.js; painted by
+// tools/art/packs/keepgate.mjs, which has where each piece is laid): this is the stone it moves in. Its way up the far wall, seen
+// from the front: an outer rib, the groove its last bar runs in (lined with iron, dark within), an inner rib, the reveal's plain
+// stones in the dusk under the head, and the quoin where the wall ends and the passage opens out. GX its middle
+const GX = 2328, DUSK = { R: BAS, b: 1.7, amp: 1.4, tex: 'none', still: 1 };
+function gateway(K, h) { const sd = K.sd, x0 = GATE, x1 = x0 + 74, IN = (x, y) => x >= x0 && x < x1 && y >= HEAD && y < h, bx = [x0, HEAD, x1, h], q = (x, w, y, b, k, z, t = 0) => K.slab(quad(x, y, w, b - y - 0.4), TRIMB, { z, bev: 1.8, h: 2.6, t: (hash(k, x, 9) - 0.5) * 0.6 + t });
+  K.erase(IN, bx); K.stones(IN, bx, WALLB, { ch: [20, 20], cl: [34, 60], z: -14, seed: 9, tone: 0.6, jit: 0.9, roll: 0.4, calm: 0.7, gone: 0, bev: 1.4, lay: [GATE, HEAD, W, h] }); K.slab(quad(x0 + 50, h - 26, x1 - x0 - 50, 7), TRIMB, { z: -4, bev: 1.8, h: 2.8, t: (x) => (mod(round(x - x0), 58) < 1 ? -1.5 : 0) }); K.slab(quad(x0 + 50, h - 19, x1 - x0 - 50, 3), TRIMB, { z: -7, bev: 1, t: -1.3 });
+  const y0 = HEAD + 16; for (let y = h, k = 0; y > y0; y -= 19, k++) for (const [a, b] of [[x0 + 18, x0 + (k % 2 ? 24 : 32)], [x0 + (k % 2 ? 24 : 32), x0 + 44]]) K.slab(quad(a, y - 19, b - a - 0.5, 18.5), DUSK, { z: -10, bev: 1.4, h: 1.6, t: (p, r) => (hash(k, a, 6) - 0.5) * 0.5 - (r < y0 + 13 + ((p - x0 - 31) / 4.4) ** 2 ? 0.9 : 0) });
+  const JB = [[x0 - 1, 5, 4], [x0 + 10, 9, 5]]; for (const [x, w, z] of JB) for (let y = y0 + 8, k = 0; y < h - 12; k++) { const e = min(h - 12, y + [14, 17, 13, 15][k % 4]); q(x, w, y, e, k, z); y = e; }
+  for (let y = y0 + 8, k = 0; y < h - 12; k++) { const e = min(h - 12, y + 14), w = k % 2 ? 8 : 10; q(x0 + 50 - w, w, y, e, k + 20, 2); y = e; }
+  K.slab(quad(x0 - 1, h - 12, 22, 12), TRIMB, { z: 9, bev: 2.2, h: 3 }); K.slab(quad(x0 + 39, h - 12, 14, 12), TRIMB, { z: 6, bev: 2.2, h: 3 }); K.slab([[x0 - 1, y0], [x0 + 24, y0], [x0 + 19, y0 + 9], [x0 - 1, y0 + 9]], TRIMB, { z: 9, bev: 2, h: 3 }); K.slab([[x0 + 31, y0], [x0 + 55, y0], [x0 + 51, y0 + 9], [x0 + 36, y0 + 9]], TRIMB, { z: 6, bev: 2, h: 3 });
+  K.slab(quad(x0 + 48, HEAD - 6, 10, 22), TRIMB, { z: 5, bev: 2, h: 3 });
+  K.glow(inRect(x0 + 4, y0, 6, h - y0), [x0 + 4, y0, x0 + 9, h - 1], (x) => (x === x0 + 9 ? IR[2] : x === x0 + 4 ? IR[1] : BAS[0]), 3);
+K.sd = sd; }
+// and its head, on the masonry he walks under: two shoulders and the keystone between them, up through the string course, with
+// the eye asleep in it; under them the dark the grate goes up into.
+function gateHead(T) { const sd = T.sd, x0 = GATE, y0 = HEAD, cx = GX, mt = { ...TRIMB, b: 3.6 }; T.erase(inRect(x0, y0 - 2, 48, 34), [x0, y0 - 2, x0 + 48, y0 + 32]);
+  T.erase(inRect(x0, y0 - 22, 7, 20), [x0, y0 - 22, x0 + 6, y0 - 2]); for (const [a, b, k] of [[-22, -7, 0.3], [-7, 9, -0.2]]) T.slab([[x0, y0 + a], [cx - 13, y0 + a], [cx - 12, y0 + b - 0.4], [x0, y0 + b - 0.4]], mt, { z: 9, bev: 2.2, h: 3, t: k }); T.slab([[cx + 14, y0 - 6], [x0 + 50, y0 - 6], [x0 + 50, y0 + 9], [cx + 12, y0 + 9]], mt, { z: 9, bev: 2.2, h: 3 });
+  T.slab([[cx - 18, y0 - 22], [cx + 18, y0 - 22], [cx + 14, y0 + 9], [cx - 14, y0 + 9]], { ...mt, b: 4.2 }, { z: 15, bev: 2.6, h: 4 }); T.slab(quad(cx - 20, y0 - 25, 40, 5), mt, { z: 18, bev: 1.8, h: 2.6 });
+  T.glow(inRect(x0, y0 + 9, 48, 7), [x0, y0 + 9, x0 + 47, y0 + 15], (x, y) => BAS[y > y0 + 14 && x > x0 + 1 ? 1 : 0], 2);
+  T.after.push((I) => I.blit(sleeper(), cx - EW / 2, y0 - 14)); T.sd = sd + 14; }   // (14: what the old head took of the count the later pieces' grain is drawn from, so nothing after it changes)
 function front(P) { if (CLOTH.bare) return; for (const [i, x] of [2354, 2470, 2586].entries()) { const I = new Img(56, 72); vBanner(I, { w: 24, len: 58, livery: 'red', rod: null, seed: 4 + i * 5, lean: 0.1 + i * 0.05 }); P.tiles.blit(I, x - 28, 100); for (let a = -17; a < 17; a++) for (let b = 0; b < 3; b++) P.tiles.px(x + a, 103 + b, IR[b === 0 ? 5 : b === 1 ? 3 : 1]); for (const q of [-10, 0, 10]) { for (const [a, b, c] of [[-1, 2, 5], [0, 2, 6], [1, 2, 4], [-2, 3, 4], [2, 3, 3], [-2, 4, 4], [2, 4, 3], [-1, 5, 3], [0, 5, 4], [1, 5, 2]]) P.tiles.px(x + q + a, 101 + b, E.gold[max(1, c - 2)]); } } }
 // under the hill, in the cut face: places for the dead, and a light one of them still has
 function crypt(T, h) { for (const [x, kinds] of [[1682, ['lead', 'slab', 'oak']], [1812, ['slab', 'broken']], [1908, ['oak', 'slab', 'bare']]]) Y.loculi(T, x, h + 42, kinds.length, 1, { w: 34, h: 28, z: 5, seed: x, kinds }); }

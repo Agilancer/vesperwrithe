@@ -9,7 +9,7 @@
 //     hold: ticks it stays up when it has all been said; on(C): as it starts; off(C): as it ends }]
 // A step that is false or null is passed over, so a line can depend on something. A step may also be a function that gives a step.
 // CAST: { V: { name, voice, col, rule, dim, at(C) → [x, y] over his head in the room, side: 'up' | 'left' | 'right',
-// lean: how much of the slip lies to the west of him, jaw(k) } }. G.close: seen from near by, though a lord is awake.
+// lean: how much of the slip lies to the west of him, jaw(k), shout(loud) } }. G.close: seen from near by, though a lord is awake.
 // Any button hurries a line. MENU (or a finger on the word) skips to the next ['mark'], or to the end: every ['do'] between is still
 // done, so the world is left as the scene would have left it.
 import { G, clamp } from './state.js';
@@ -62,7 +62,7 @@ function tickSay(C, st, any) {
     if (any) S.f = S.n = S.full.length;
     else { S.f += pace; while (S.n < Math.min(S.full.length, Math.floor(S.f))) { const ch = S.full[S.n++].toUpperCase();
       if (/[A-Z]/.test(ch)) { S.k++; const v = VOWEL.test(ch); if (w.jaw) w.jaw((v ? 7 : 3.5) + (o.loud || 0) * 1.5 - (o.small ? 2 : 0)); if (S.k % 2 === 1) speak(o.voice || w.voice || 'S', ch, o.loud || 0, !!o.small); }
-      else if (/[.!?,:;]/.test(ch)) { S.f -= ch === ',' ? 5 : S.full[S.n] === undefined ? 0 : 10; if (w.jaw) w.jaw(0); if (ch === '!' && w.quake) G.shake = Math.max(G.shake, 2 + (o.loud || 0) * 2); }
+      else if (/[.!?,:;]/.test(ch)) { S.f -= ch === ',' ? 5 : S.full[S.n] === undefined ? 0 : 10; if (w.jaw) w.jaw(0); if (ch === '!' && w.shout) w.shout(o.loud || 0); if (ch === '!' && w.quake) G.shake = Math.max(G.shake, 2 + (o.loud || 0) * 2); }
       else if (ch === '…') { S.f -= 14; if (w.jaw) w.jaw(0); } } }
     if (S.n >= S.full.length) { if (w.jaw) w.jaw(0); if (o.cut) { hush(C); next(C); } }
     return;

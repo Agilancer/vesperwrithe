@@ -23,6 +23,7 @@ const ROOM = 'phobos_gate', LEAF = GATE.leaf, UP = 90, F = GATE.F * TILE, SEAT =
 const ANCHOR = [GATE.passage[0] * TILE + 2, 5 * TILE];           // where the chains come out of the gatehouse wall
 const LOOP = [1267, 105];                                        // the lit loop of the gate tower the sending is thrown from
 const HEAD = { x: 902, y: 42, w: 184, h: 270, mouth: [46, 198] }; // the sending: the corner of its picture in the room, and its mouth in the picture
+const SEND = HEAD, SLIT = LOOP, MOAT = WATER;
 const B = { live: false, ang: 0, vel: 0, sag: 9, sagV: 0, key: '', chains: null };
 
 // ---------------------------------------------------------------- the bridge
@@ -187,14 +188,16 @@ function headArt(C) {
 const RED = ['#2a0613', '#4d0a1c', '#7a1124', '#a81d2b', '#d2433a', '#ee7a55'];
 const rnd = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 // the light thrown from the tower's loop: a fan of it over the moat, in a screen, and the loop itself burning
-function drawRays(ctx, cx, cy, C) {
+export function drawRays(ctx, cx, cy, C, HEAD = SEND, LOOP = SLIT) {
   const sx = LOOP[0] - cx, sy = LOOP[1] - cy, hx = HEAD.x + 150 - cx, y0 = HEAD.y + 20 - cy, y1 = HEAD.y + 250 - cy, fl = (G.tick >> 2) % 3, lvl = Math.round(C.rays * (2 + (fl === 0 ? 1 : 0)) * (1 - 0.5 * C.tear * ((G.tick >> 1) & 1)));
   if (lvl > 0) for (let x = Math.round(hx); x < sx; x += 2) { const t = (x - hx) / (sx - hx), a = y0 + (sy - y0) * t, b = y1 + (sy - y1) * t; veil(ctx, x, Math.round(a), 2, Math.max(1, Math.round(b - a)), RED[2], t > 0.7 ? lvl + 1 : lvl); }
   ctx.fillStyle = RED[5]; ctx.fillRect(sx - 1, sy - 6, 3, 13); ctx.fillStyle = '#fff3a8'; ctx.fillRect(sx, sy - 4, 1, 9);
   if (C.flare > 0) { const r = Math.round(6 + C.flare * 8); veil(ctx, sx - r, sy - 2, r * 2, 5, RED[4], 6); veil(ctx, sx - 2, sy - r, 5, r * 2, RED[4], 6); }
 }
-export function drawGateSending(ctx, cx, cy) {
-  const C = G.cine; if (!C || C.film || !need('gatescene') || (C.head <= 0 && !C.rings.length)) return;
+export function drawGateSending(ctx, cx, cy) { const C = G.cine; if (C && !C.film) drawSending(ctx, cx, cy, C); }
+// (C: its head, jaw, mood, tear, shut, nod, lunge and rings; HEAD where it hangs; WATER the moat its red lies on, or null. The castle's gate has it again: src/keepgate.js)
+export function drawSending(ctx, cx, cy, C, HEAD = SEND, WATER = MOAT) {
+  if (!need('gatescene') || (C.head <= 0 && !C.rings.length)) return;
   const T = G.tick;
   if (C.head > 0) {
     const im = headArt(C), bx = HEAD.x - cx - Math.round(C.lunge), by = HEAD.y - cy + Math.round(Math.sin(T / 46) * 2 + C.nod), ph = (T >> 2) % 3, show = Math.round(C.head * HEAD.h);
@@ -216,7 +219,7 @@ export function drawGateSending(ctx, cx, cy) {
     // the bright line that draws it, on its way down
     if (show < HEAD.h) { ctx.fillStyle = RED[5]; ctx.fillRect(bx + 10, by + show, HEAD.w - 20, 1); ctx.fillStyle = '#fff3a8'; ctx.fillRect(bx + 40, by + show, HEAD.w - 90, 1); }
     // red on the moat under it: broken lines of it, never still
-    for (let i = 0; i < 9; i++) { const rx = HEAD.x - 20 + rnd(i, T >> 4) * 210, ry = WATER + 3 + ((i * 7 + (T >> 5)) % 5) * 7, rw = 5 + Math.round(rnd(i + 9, T >> 4) * 12); veil(ctx, Math.round(rx - cx), ry - cy, rw, 1, RED[i % 3 === 0 ? 4 : 3], 10); }
+    if (WATER !== null) for (let i = 0; i < 9; i++) { const rx = HEAD.x - 20 + rnd(i, T >> 4) * 210, ry = WATER + 3 + ((i * 7 + (T >> 5)) % 5) * 7, rw = 5 + Math.round(rnd(i + 9, T >> 4) * 12); veil(ctx, Math.round(rx - cx), ry - cy, rw, 1, RED[i % 3 === 0 ? 4 : 3], 10); }
   }
   // what a shout throws off: arcs of red opening from his mouth toward the bank
   const mx = HEAD.x + HEAD.mouth[0] - cx, my = HEAD.y + HEAD.mouth[1] - cy;
