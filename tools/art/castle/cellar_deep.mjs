@@ -48,4 +48,5 @@ export function wetnear() { const g = 288, P = blank(W, HT), K = new Town(P, 0, 
 // and behind all of them, nothing
 const DW = 160;
 export function dark() { const I = new Img(DW, 400); for (let y = 0; y < 400; y++) for (let x = 0; x < DW; x++) I.px(x, y, H[0]); return I; }
-export const DEEP = { uc_dark: dark, uc_deep: deep, uc_piers: piers, uc_wetfar: wetfar, uc_wetnear: wetnear };
+const seam = (I) => { for (let y = 0; y < I.h; y++) { if (I.a(1, y)) I.px(0, y, I.get(1, y)); if (I.a(I.w - 2, y)) I.px(I.w - 1, y, I.get(I.w - 2, y)); } return I; };
+export const DEEP = { uc_dark: dark, uc_deep: () => seam(deep()), uc_piers: () => seam(piers()), uc_wetfar: () => seam(wetfar()), uc_wetnear: () => seam(wetnear()) };

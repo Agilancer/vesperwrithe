@@ -118,7 +118,7 @@ const ROOM = {
   // The Leads: the church's roofs under the whole sky, the great lead slopes between their pinnacles. Stone things perch here,
   // and wake the first time he walks among them.
   chapel_1i(r, K) {
-    r.outdoor = true; r.wsky = garthSky({ roofs: 1, fx: 0.4, y: 70 }); K.air(1, 0, 158, 22);
+    r.outdoor = true; r.wsky = garthSky({ roofs: 1, fx: 0.4, y: 70, far: 255 }); K.air(1, 0, 158, 22);
     flight(K, 22, 22, 5, 1); K.solid(27, 18, 32, 22); flight(K, 37, 22, 5, -1);
     flight(K, 64, 22, 4, 1); K.solid(68, 19, 77, 22).solid(84, 19, 93, 22); flight(K, 97, 22, 4, -1); K.plat(78, 83, 19);
     flight(K, 112, 22, 6, 1); K.solid(118, 17, 124, 22); flight(K, 130, 22, 6, -1); K.plat(139, 143, 19).plat(145, 150, 15);
