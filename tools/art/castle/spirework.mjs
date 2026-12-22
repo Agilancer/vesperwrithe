@@ -5,13 +5,13 @@
 import { Mason, chain as chain0, vault, pier as pier0, Town, M, ST, IR, GD, BZ, E, F, A, Img, hash, rng, clamp, vnoise, lerp, inPoly, quad, disc, worn, inRect, arch, ring, stand, TILE, C, still } from '../mason.mjs';
 import { warms } from '../town_light.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
-import { BAS, KST, WALLB, NEARB, TRIMB, TRIMN, TRIMD, DEEPB, FRAME, IRON, BLOOD, basket, cresset, watchFire, stains, cracks, CAPS as CRAG } from '../phobos/crag.mjs';
+import { BAS, KST, WALLB, NEARB, TRIMB, TRIMN, TRIMD, DEEPB, FRAME, IRON, BLOOD, KING, kingHead, basket, cresset, watchFire, stains, cracks, CAPS as CRAG } from '../phobos/crag.mjs';
 import { veeAt, vee, relief, banner as vBanner, LIVERY } from '../heraldry.mjs';
 import { statueKnight, stand as standStatue } from '../panels/_statue.mjs';
 import { CLOTH } from '../cloth.mjs';
 import { GIL, GILD, GLT, lineBox, rounds } from '../phobos/mansion.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math;
-export { BAS, KST, WALLB, NEARB, TRIMB, TRIMN, TRIMD, DEEPB, FRAME, IRON, BLOOD, basket, cresset, watchFire, stains, cracks, CRAG, GIL, GILD, GLT, lineBox, rounds, CLOTH, statueKnight, standStatue, vee, veeAt, relief, vBanner, LIVERY, vault };
+export { BAS, KST, WALLB, NEARB, TRIMB, TRIMN, TRIMD, DEEPB, FRAME, IRON, BLOOD, KING, kingHead, basket, cresset, watchFire, stains, cracks, CRAG, GIL, GILD, GLT, lineBox, rounds, CLOTH, statueKnight, standStatue, vee, veeAt, relief, vBanner, LIVERY, vault };
 export const mod = (a, b) => ((a % b) + b) % b, box = (x, y, r) => [x - r, y - r, x + r, y + r];
 
 // ---------------------------------------------------------------- the stuffs: the crag's, every one
@@ -29,6 +29,9 @@ export function dado(K, x0, x1, foot, h = 50, o = {}) { const z = o.z ?? -9, n =
   for (let i = 0; i < n; i++) { const a = round(x0 + i * p) + 6, w = round(p) - 12; K.slab(quad(a - 2, y + 9, w + 4, h - 22), TRIMD, { z: z + 2.4, bev: 1.4, h: 1.6 }); K.slab(quad(a + 1, y + 12, w - 2, h - 28), { ...WALLB, b: 1.9 }, { z: z + 0.6, bev: 1, h: 1 }); K.tint((q, v, d) => (q >= a + 1 && q < a + w - 1 && v >= y + 12 && v < y + 15 && d < z + 3 ? -0.8 : 0)); }
   K.slab(quad(x0, foot - 9, x1 - x0, 9), TRIMB, { z: z + 5, bev: 2.2, h: 3, t: (x) => (mod(round(x - x0), 58) < 1 ? -1.4 : 0) }); course(K, x0, x1, y - 4, { z: z + 1 }); }
 
+// the face of a raised floor (y its top) from x0 to x1: a string under the slab, panels h tall sunk between stiles, a roll under them
+export const front = (G, x0, x1, y, h = 44, o = {}) => { const n = max(1, round((x1 - x0) / (o.l ?? 64))), p = (x1 - x0) / n, z = o.z ?? 12; G.slab(quad(x0, y + 15, x1 - x0, 5), TRIMB, { z: z + 4, bev: 1.6, h: 2.4 }); G.slab(quad(x0, y + 22 + h, x1 - x0, 6), TRIMB, { z: z + 4, bev: 1.8, h: 2.6 });
+  for (let i = 0; i < n; i++) { const a = round(x0 + i * p) + 6, w = round(p) - 12, g = arch(a + w / 2, y + 20 + h, w, h - 4, 0.6); G.slab((x, v) => x >= a - 5 && x < a + w + 5 && v >= y + 20 && v < y + 22 + h && !g(x, v), TRIMD, { box: [a - 6, y + 20, a + w + 6, y + 22 + h], z: z + 1, bev: 1.6, h: 2.2 }); G.tint((x, v) => (g(x, v) ? -1.1 - 0.5 * clamp(1 - (v - y - 22) / 18) : 0)); } };
 // ---------------------------------------------------------------- shafts and piers
 export const shaft = (K, cx, y0, y1, w, mt, z = 0, o = {}) => { const h = w / 2, D = o.drum ?? 60; return K.field([cx - h, y0, cx + h, y1 - 1], (x, y) => abs(x + 0.5 - cx) < h && y >= y0 && y < y1, (x) => z + h * (o.k ?? 1) * sqrt(max(0, 1 - ((x + 0.5 - cx) / h) ** 2)), mt, { t: (x, y) => { const v = mod(y1 - 1 - y, D); return (v < 1 && w > 7 ? -1.3 : 0) + (hash(floor((y1 - 1 - y) / D), round(cx), 3) - 0.5) * 0.5; } }); };
 const ringBand = (K, cx, y, w, h, mt, z) => K.field([cx - w / 2, y, cx + w / 2, y + h - 1], (a, b) => abs(a + 0.5 - cx) < w / 2 && b >= y && b < y + h, (a, b) => z + (w / 2) * 0.7 * sqrt(max(0, 1 - ((a + 0.5 - cx) / (w / 2)) ** 2)) + min(b - y, y + h - 1 - b) * 0.7, mt, {});
@@ -50,6 +53,8 @@ export const spring = (foot, w, h, p) => { const r = w * p; return foot - h + sq
 // the ring of stones round any opening, one order of voussoirs; and the sill under it
 const order = (K, cx, foot, w, h, p, z, r = 11) => { ring(K, cx, foot, w, h, p, 0, r, z + 4, 17, { ...TRIMB, rim: undefined }); if (ROYAL) { const a = arch(cx, foot, w + r * 2, h + r * 1.1, p), b = arch(cx, foot, w + r * 2 + 4, h + r * 1.1 + 2.4, p); K.slab((x, y) => b(x, y) && !a(x, y), GILD, { box: [cx - w / 2 - r - 3, foot - h - r * 1.1 - 4, cx + w / 2 + r + 3, foot], z: z + 4, bev: 0.9 }); } };
 const sill = (K, cx, foot, w, z) => { K.slab(quad(cx - w / 2 - 15, foot, w + 30, 8), TRIMB, { z: z + 9, bev: 2, h: 3 }); K.slab(quad(cx - w / 2 - 10, foot + 8, w + 20, 4), TRIMD, { z: z + 5, bev: 1.4, t: -0.6 }); };
+// a king in glass: his statue's own shape in five tones of ruby and gold, the leads drawn round him and across
+const glassKing = (l, foot, seed, i) => { const H = round(min(l.H * 0.62, (l.W - 8) * 2.05)), I = king({ H, stance: ['sword', 'rest', 'spear'][i % 3], crest: 'crown', plinth: false, cape: true, seed: 100 + seed, mat: 'glass', weather: 0 }).img, X = round(l.c - I.w / 2), Y = round(foot - l.H * 0.16 - I.h), at = (x, y) => I.a(x - X, y - Y); return (x, y) => { const f = y - Y - I.h; if (f >= 0 && f < 7 && abs(x + 0.5 - l.c) < l.W * 0.36) return f === 0 || f === 6 ? E.iron[0] : GD[x < l.c ? 2 : 1]; if (!at(x, y)) return at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1) ? E.iron[0] : undefined; return mod(y - Y, 13) === 12 ? E.iron[0] : I.get(x - X, y - Y); }; };
 // A window on the storm: plate tracery in jet, thorned roundels, leaded quarries (most of them clear: the sky, its rain and
 // its lightning are the game's), a border of ruby and violet, its hood and its horns. o.n lights, o.vee: his V in ruby glass
 const GLS = { ruby: [VEL[1], VEL[2], VEL[3], VEL[4]], vio: [E.sky[2], E.sky[3], E.sky[4], E.sky[5]] };
@@ -57,11 +62,12 @@ export function storm(K, cx, foot, w, h, o = {}) {
   const z = o.z ?? -8, p = o.p ?? 1.1, n = o.n ?? (w >= 74 ? 3 : w >= 34 ? 2 : 1), G = arch(cx, foot, w, h, p), sp = spring(foot, w, h, p), y0 = foot - h, lw = w / n, bx = [cx - w / 2 - 1, y0 - 1, cx + w / 2 + 1, foot], mt = o.mt || { ...jetT, b: 3.1 };
   K.erase(G, bx); const Ls = []; for (let i = 0; i < n; i++) { const c = cx - w / 2 + lw * (i + 0.5), up = n === 3 && i === 1 ? lw * 0.5 : 0, W = lw - (n === 1 ? 0 : 4), H = n === 1 ? h : foot - sp + lw * 0.34 - up; Ls.push({ c, W, H, G: arch(c, foot, W, H, 1), in: arch(c, foot, W - 5, H - 3.4, 1) }); }
   const rose = n > 1 ? { x: cx, y: round(n === 3 ? sp - lw * 0.86 : sp - lw * 0.6), r: n === 3 ? w * 0.2 : w * 0.21 } : null, inR = rose ? disc(rose.x, rose.y, rose.r) : () => false;
+  const bord = o.border ?? ROYAL, torn = o.torn ? (x, y) => o.torn.some(([a, b, r]) => hypot(x - cx - a, (y - foot + b) * 0.8) < r * (0.7 + 0.6 * vnoise(x / 5, y / 5, round(cx)))) : null; if (o.story) Ls.forEach((l, i) => { l.pic = glassKing(l, foot, o.story + i, i); });
   const Q0 = o.q ?? 10, quarry = (x, y, c) => { const u = x + 0.5 - c + 900 * Q0, v = y + 0.5 - foot + 900 * Q0, a = u + v, b = u - v + 900 * Q0; return [mod(a, Q0), mod(b, Q0), floor(a / Q0) - 1800, floor(b / Q0) - 900]; };
   for (const l of Ls) K.glow((x, y) => l.G(x, y) && G(x, y), bx, () => 0, z - 8);
   for (const l of Ls) for (let y = floor(y0); y < foot; y++) for (let x = floor(l.c - l.W / 2) - 1; x <= l.c + l.W / 2 + 1; x++) { if (!l.G(x, y) || !G(x, y) || x < 0 || y < 0 || x >= K.w || y >= K.h) continue; const k = y * K.w + x; let c = null;
-    if (!l.in(x, y)) c = mod(foot - 1 - y, 8) < 1 ? E.iron[0] : GLS[mod(floor((foot - 1 - y) / 8), 2) ? 'ruby' : 'vio'][x < l.c ? 1 : 2];
-    else { const [a, b, i, j] = quarry(x, y, l.c); if (a < 1 || b < 1) c = E.iron[a < 1 && b >= 1 ? 1 : 0]; else if (mod(foot - 1 - y, o.bar ?? 60) < 2) c = E.iron[1]; else if (i + j === -1 && l.W > 13) { const k = mod((i - j - 1) / 2, 4); if (!k) { const up = mod((i - j - 1) / 2, 12) === 0; c = up ? GLS.ruby[a + b < Q0 ? 3 : 2] : E.sky[a + b < Q0 ? 6 : 5]; } } }
+    if (!l.in(x, y)) c = bord ? (mod(foot - 1 - y, 24) < 1 ? E.iron[0] : GLS.ruby[y < foot - l.H + l.W * 0.9 || y > foot - 9 ? (x < l.c ? 1 : 2) : 0]) : E.iron[x < l.c ? 2 : 1];
+    else { const [a, b, i, j] = quarry(x, y, l.c); if (a < 1 || b < 1) c = E.iron[a < 1 && b >= 1 ? 1 : 0]; else if (mod(foot - 1 - y, o.bar ?? 60) < 2) c = E.iron[1]; else if (bord && i + j === -1 && l.W > 13 && mod((i - j - 1) / 2, 9) === 4) c = GLS.ruby[a + b < Q0 ? 3 : 2]; if (torn && c !== null && torn(x, y)) c = null; if (l.pic) { const k = l.pic(x, y); if (k !== undefined) c = k; } }
     if (o.vee && n === 1) { const R = min(l.W / 2 - 2, 15), Y = round(foot - l.H * 0.56), d = hypot(x + 0.5 - l.c, y + 0.5 - Y); if (d < R) { const V = veeAt(R > 12 ? 15 : R > 8 ? 11 : 7, l.c, Y - (R > 12 ? 8 : R > 8 ? 6 : 4)); c = V(x, y) ? GD[V(x, y) === '+' ? 4 : V(x, y) === '-' ? 2 : 3] : d > R - 1.2 ? E.iron[0] : d > R - 3 ? GD[1] : GLS.ruby[x < l.c - 3 ? 1 : 2]; } }
     if (c === null) { K.m[k] = 0; K.z[k] = -1e6; K.lum.delete(k); } else K.lum.set(k, c); }
   if (rose) K.glow((x, y) => inR(x, y) && G(x, y), bx, (x, y) => { const a = atan2(y + 0.5 - rose.y, x + 0.5 - rose.x), d = hypot(x + 0.5 - rose.x, y + 0.5 - rose.y) / rose.r, s = mod(a / (PI * 2) * 8 + 0.5, 1), V = o.vee && rose.r > 11 && veeAt(rose.r > 17 ? 15 : 11, rose.x, rose.y - (rose.r > 17 ? 8 : 6)), ch = V && V(x, y); if (V) return ch ? GD[ch === '+' ? 4 : ch === '-' ? 2 : 3] : d > 0.92 ? E.iron[0] : d > 0.8 ? GLS.vio[mod(floor(s * 2), 2) ? 1 : 2] : d > 0.73 ? E.iron[0] : GLS.ruby[x < rose.x - 4 ? 1 : 2]; return d < 0.3 ? GLS.ruby[3] : d < 0.4 || s < 0.1 ? E.iron[0] : d > 0.55 + 0.35 * abs(s - 0.55) * 2 ? GLS.vio[y < rose.y ? 1 : 2] : GLS.ruby[x < rose.x ? 1 : 2]; }, z - 8);
@@ -74,7 +80,7 @@ export function storm(K, cx, foot, w, h, o = {}) {
   if (o.horns) horns(K, cx, y0 - 19, max(9, w * 0.24), o.hh ?? max(24, w * 0.6), { ...porT, b: 4 }, z + 9);
   if (o.lamp !== false) K.P.lamps.push({ x: cx, y: foot - h * 0.42, z: 46, r: o.r ?? max(110, h * 0.95), k: o.k ?? 0.85, key: 3, free: 1, in: o.lin }); return G; }
 // a king of his line in a horned niche, on his plinth
-const KINGS = new Map(); export const king = (o) => { const k = JSON.stringify(o); if (!KINGS.has(k)) KINGS.set(k, statueKnight({ H: 118, helm: 'horned', crest: 'crown', weather: 0.3, stance: 'sword', cape: true, gilt: GD, ...o, R: o.mat === 'por' ? E.marble : o.mat === 'bronze' ? BZ : E.iron, plinth: o.plinth === false ? false : { h: 22, R: E.marble.slice(0, 7), vee: true, ...(o.plinth || {}) } })); return KINGS.get(k); };
+const KINGS = new Map(); export const king = (o) => { const k = JSON.stringify(o); if (!KINGS.has(k)) KINGS.set(k, statueKnight({ H: 118, helm: 'horned', crest: 'crown', weather: 0.3, stance: 'sword', cape: true, gilt: GD, ...o, R: o.mat === 'glass' ? [VEL[0], VEL[1], VEL[1], VEL[2], VEL[2], VEL[3], VEL[4]] : o.mat === 'por' ? E.marble : o.mat === 'bronze' ? BZ : E.iron, plinth: o.plinth === false ? false : { h: 22, R: BAS.slice(1), vee: true, ...(o.plinth || {}) } })); return KINGS.get(k); };
 export function niche(K, cx, foot, w, h, o = {}) { const p = o.p ?? 1.05, G = arch(cx, foot, w, h, p), z = o.z ?? -8, bx = [cx - w / 2 - 1, foot - h - 1, cx + w / 2 + 1, foot]; K.erase(G, bx); jetWall(K, ...[bx[0], bx[2], bx[1], bx[3]], { in: G, mt: o.mt || { ...DEEPB, b: o.b ? o.b - 0.8 : 1.4 }, z: z - 18, seed: round(cx) }); K.tint((x, y, q) => (q < z - 10 && G(x, y) ? -0.9 * clamp(1 - (y - foot + h) / (h * 0.6)) - (x < cx - w * 0.3 ? 0.5 : 0) : 0));
   const O = (k) => arch(cx, foot, w + k * 2, h + k * 1.25, p), rim2 = (a, b, m, zz, bev, t) => { const X = O(b), Y = O(a); K.slab((x, y) => X(x, y) && !Y(x, y), m, { box: [cx - w / 2 - b - 1, foot - h - b * 1.25 - 2, cx + w / 2 + b + 1, foot], z: zz, bev, h: bev * 1.5, t }); };
   order(K, cx, foot, w, h, p, z, 10); if (o.horns) horns(K, cx, foot - h - 16, max(8, w * 0.22), o.hh ?? max(20, w * 0.5), { ...porT, b: 4 }, z + 9); return G; }
@@ -128,11 +134,13 @@ export const cloths = (P, L) => { if (CLOTH.bare) return; for (const [cx, y, w, 
 // ---------------------------------------------------------------- the grounds he walks on
 const gilt = (K, X0, X1, Y) => K.slab(quad(X0, Y, X1 - X0, 3), GILD, { z: 11, bev: 1, t: -0.2 });
 export const CAPS = {
+  // one block to step up on, moulded all round, at a flight's foot
+  step(K, X0, X1, Y) { K.slab(quad(X0 - 1, Y, X1 - X0 + 2, 5), TRIMB, { z: 16, bev: 1.6, h: 2.4 }); K.slab(quad(X0, Y + 5, X1 - X0, 11), TRIMB, { z: 13, bev: 2, h: 3, t: -0.4 }); },
   // the castle's own floor within doors: great slabs, close laid
   state: (K, X0, X1, Y) => CRAG.hall(K, X0, X1, Y), flags: (K, X0, X1, Y) => CRAG.road(K, X0, X1, Y),
   // and the runner laid over it for a king: red wool, a gold thread along it
   runner(K, X0, X1, Y) { CRAG.hall(K, X0, X1, Y); K.slab(quad(X0, Y - 0.01, X1 - X0, 4), { ...velv, b: 3.2 }, { z: 15, bev: 1.4, h: 2 }); K.after.push((I) => { for (let x = max(0, X0); x < min(I.w, X1); x++) { if (!I.a(x, Y)) continue; I.px(x, Y, VEL[4]); I.px(x, Y + 1, VEL[3]); I.px(x, Y + 2, mod(x, 6) < 3 ? GLT[5] : GLT[4]); I.px(x, Y + 3, VEL[1]); } }); },
 };
-export const S0 = { byRing: 1, heads: 1, solid: 1, lift: 26, metal: { ...M.iron, b: 2.1 }, floor: 'state', stair: 'stone', under: 'arches', rail: 'iron', plat: 'stone', trim: TRIMB, near: NEARB, wall: WALLB, moon: 0.5, ch: [20, 20], cl: [36, 62], uch: [17, 18], ucl: [30, 50], fade: [22, 66], tone: 0.7, calm: 0.7, caps: CAPS };
+export const S0 = { byRing: 1, heads: 1, solid: 1, lift: 26, metal: { ...M.iron, b: 2.1 }, floor: 'state', stair: 'stone', under: 'arches', rail: 'iron', plat: 'stone', trim: TRIMB, near: NEARB, wall: WALLB, moon: 0.5, ch: [20, 20], cl: [36, 62], uch: [17, 18], ucl: [30, 50], fade: [80, 420], tone: 0.7, calm: 0.7, caps: CAPS };
 export const mk = (r, S = {}) => { ROYAL = S.royal ? 1 : 0; const B = new Mason(r, { ...S0, ...S }); B.P.whole = 1; B.K.hung = []; return B; };
 export { Mason, Town, M, ST, IR, GD, BZ, E, F, A, Img, hash, rng, clamp, vnoise, lerp, inPoly, quad, disc, worn, inRect, arch, ring, stand, TILE, C, late, candle, ringBand };

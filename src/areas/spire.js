@@ -86,7 +86,7 @@ const ROOM = {
   spire_9r(r, K) {
     K.air(1, 2, 78, 22);
     K.plat(30, 36, 15).plat(46, 54, 15);   // the crossbowmen's balconies
-    K.candles(23, 30, 49); K.candles(15, 25, 53);
+    K.candles(23, 30, 49); K.candles(15, 32, 53);
     K.foe('shieldknight', 31, 23).foe('shieldknight', 42, 23);   // on the floor either side of the portal
     K.foe('crossbowman', 34, 15).foe('crossbowman', 36, 15);   // on the west balcony (the east one is left empty: the seal floor's trap is under it)
     r.calm = [[1, 2, 22, 23], [46, 2, 78, 23]];   // the stair head's door and the regalia stair's trap; the seal floor's trap and the wayring's door
