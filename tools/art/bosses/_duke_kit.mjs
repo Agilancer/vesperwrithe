@@ -65,8 +65,19 @@ export function mantles(pk) {
     [T((t) => [lerp(-8, 34, t), lerp(24, 34, t), 4]), T((t, i) => [lerp(-58, 40, t), lerp(-22, -30, t) - sin(t * 7) * 6 + (i & 1) * 3, 0]), [-8, 6]],
   ];
   sets.forEach(([a, b, sag], k) => { const F = cloth(180, 150, 90, 75, a, b, { sag, r: 1.12 }); pk.put('mantle_fly' + k, crumbs(F.img, 10), F.ox, F.oy, 'mantle'); });
-  // where it came down: a low heap, the wolf on top of it at one end, the hem spread along the stones before it
-  const L = cloth(200, 64, 100, 54, T((t) => [lerp(6, 56, t), -17 - sin(t * PI) * 8 + t * 4, -4]), T((t, i) => [lerp(-74, 62, t), -3.5 - (i % 3 === 1 ? 1.6 : 0), 10 + sin(t * PI) * 12]), { sag: [-6, -3], floor: 1, r: 1.1 }); pk.put('mantle_lie', crumbs(L.img, 10), L.ox, L.oy, 'mantle');
+  // where it came down: flat on the stones, four long folds one behind another, the hem turned under at one end and the
+  // wolf lying at the other
+  const folds = [], RX = [0.14, 0.34, 0.6, 0.86, 1.05], fold = (n, pts, r, dv, hem) => { const O = []; for (let i = 0; i + 1 < pts.length; i++) O.push(cone(pts[i], pts[i + 1], r[i], r[i + 1], 1.5)); folds.push({ name: 'fold' + n, solids: O, ao: 0.6, mat: (q, nn, v) => { const e = hem ? hem(q) : 9; return e < 2 ? { R: GOLD, v: v * 0.9 - 0.04, cuts: [0.24, 0.5, 0.8, 1.1, 1.3], fix: 1 } : e < 3 ? { R: RED, v, i: 0, fix: 1 } : { R: RED, v: v * 0.9 - 0.15 + dv, cuts: RX }; } }); };
+  // (the far ones first: they stand higher, each with its own rise and fall)
+  fold(0, [[-34, -4, -10], [-18, -13, -9], [2, -8, -10], [20, -14.5, -9], [42, -8, -8]], [2.4, 3.2, 3.6, 3, 3.4], -0.06);
+  fold(1, [[-56, -3, -3], [-38, -9.5, -2], [-14, -6, -3], [8, -11, -2], [34, -6.5, -2], [48, -6, 0]], [2.2, 3.4, 3.8, 3.4, 3.6, 3.4], 0);
+  fold(2, [[-68, -2.4, 4], [-50, -5.6, 5], [-26, -3.4, 4], [-2, -7.2, 5], [22, -3.8, 5], [44, -5.4, 5]], [2, 3.2, 3.2, 3.8, 3.4, 3.2], 0.04, (q) => q[0] + 64);
+  fold(3, [[-60, -1.6, 12], [-36, -2.6, 13], [-10, -2.2, 12], [14, -3.4, 12], [36, -2.6, 11]], [1.8, 2.8, 2.2, 3, 2.4], 0.05, (q) => -q[1] - 0.2 + (q[0] > -6 ? 9 : 0));
+  const pelt = [], lock = []; for (let i = 0; i < 5; i++) pelt.push(cone([44 + i * 5, -5.4 + (i === 0 || i === 4 ? 1.4 : 0), 6], [49 + i * 5, -5.4 + (i > 2 ? 1.4 : 0), 6], 4.4, 4.4, 2));
+  for (let i = 0; i < 22; i++) { const x = 42 + (i % 11) * 2.7, up = i > 10; lock.push(cone([x, up ? -7 : -4.4, 9], [x - 4 - hash(i, 2) * 3, up ? -10.6 - hash(i, 9) * 2 : -1.6, 11], 2.5, 0.5, 0)); }
+  const L = cast(180, 40, 90, 32, [...folds,
+    { name: 'pelt', solids: pelt, mat: plain(FUR, [0.12, 0.3, 0.5, 0.68, 0.84, 0.95], -0.12), ao: 0.5 }, { name: 'locks', solids: lock, mat: plain(FUR, [0.12, 0.3, 0.5, 0.68, 0.84, 0.95], 0.02), eps: 0.5, selfSeam: 1.2, ao: 0.6 }], { after: (L) => { for (let y = 33; y < 40; y++) for (let x = 0; x < 180; x++) L.d[y * 180 + x] = 0; } });
+  pk.put('mantle_lie', crumbs(L.img, 10), L.ox, L.oy, 'mantle');
 }
 
 // ---------------------------------------------------------------- off the stones: sparks, dust; the burn of his eyes

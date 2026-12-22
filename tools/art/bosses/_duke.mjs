@@ -67,12 +67,12 @@ function legGroups(S, l, far, add) {
 }
 // a hand in an iron glove: the wrist w, the way it points D, the way the palm looks N; c: how far the fingers are shut
 function handGroup(w, D, N, c, far, add) {
-  const X = V.unit(V.cross(D, N)), at = (d, s, n) => V.add(V.add(V.add(w, D, d), X, s), N, n), k = far ? 0.94 : 1, dv = far ? -0.03 : 0.05, O = [];
+  const X = V.unit(V.cross(D, N)), at = (d, s, n) => V.add(V.add(V.add(w, D, d), X, s), N, n), k = far ? 0.94 : 1, dv = far ? -0.03 : 0.16, O = [];
   const fr = { F: D, U: X, N };
   O.push(box(at(6, 0, 0), [6 * k, 5.6 * k, 3 * k], fr, 2, 2));
   for (let i = 0; i < 4; i++) { const s = (i - 1.5) * 3 * k, L = [6.2, 7, 6.6, 5.2][i] * k, a1 = (12 + 76 * c) * rad, a2 = (22 + 165 * c) * rad, b = at(11, s, 0.4), d1 = V.add(V.mul(D, Math.cos(a1)), N, Math.sin(a1)), d2 = V.add(V.mul(D, Math.cos(a2)), N, Math.sin(a2)), m = V.add(b, d1, L), e = V.add(m, d2, L * 0.86); O.push(cone(b, m, 2.1 * k, 1.9 * k, 0)); O.push(cone(m, e, 1.9 * k, 1.4 * k, 0)); }
   { const b = at(3.5, -5, 1.4), m = V.add(V.add(b, D, 4.6), N, 3.4 + c * 1.6), e = V.add(V.add(m, D, 3.6 - c), X, 2.2 + c * 3.4); O.push(cone(b, m, 2.6 * k, 2.2 * k, 0)); O.push(cone(m, V.add(e, N, 0.8), 2.1 * k, 1.5 * k, 0)); }
-  add('hand' + (far ? 'F' : 'N'), O, iron({ dv }), { eps: 0.45, selfSeam: 1.1, ao: 0.62 });
+  const m = iron({ dv }); add('hand' + (far ? 'F' : 'N'), O, (q, n, v) => { const r = m(q, n, v); r.v = Math.min(r.v, 0.85); return r; }, { eps: 0.45, selfSeam: 1.1, ao: 0.62 });
 }
 function armGroups(S, a, far, add, c, palm) {
   const G3 = (nm2, name, at) => { const g = S.G.find((q) => q.name === name + nm2), m = g.mat; g.mat = (q, n, v) => (at(q) ? { R: GOLD, v: v - (far ? 0.14 : 0.04), cuts: [0.18, 0.4, 0.64, 0.86, 1.1], fix: 1 } : m(q, n, v)); };
@@ -86,11 +86,11 @@ function armGroups(S, a, far, add, c, palm) {
   const back = V.unit(V.sub(V.mul(d1, 1), d2)), ef = { F: back, U: V.unit(V.add(d1, d2)), N: V.unit(V.cross(back, V.unit(V.add(d1, d2)))) }, bk = V.len(V.sub(d1, d2)) < 0.12 ? V.mul(S.ch.F, -1) : back;
   add('elbow' + nm, [ell(a.el, [7.6 * k, 8 * k, 7.6 * k], ef, 0), cone(V.add(a.el, bk, 4), V.add(a.el, bk, 11.5), 4.2, 0.9, 2)], iron({ dv: dv + 0.03 }));
   // the pauldron: three lames lapping down off the shoulder, the topmost turned up at its edge
-  const ch = S.ch, sf = frameOf(a.top, S.p.yaw + S.p.twist, S.p.lean + S.p.bend), O = [];
-  const tilt = clamp(-d1[1]) * 10; void tilt;
-  O.push(ell(sf.at(0, 3, s * 1), [12.6, 10.4, 11.6], sf, 0)); add('pauld' + nm, O, iron({ dv: dv + 0.02, line: (q) => { const [f, u] = sf.inv(q); const e = u + 0.02 * f * f; return Math.abs(e - 0.5) < 0.6 ? -2 : e > 0.9 && e < 2.2 ? 1 : 0; } }), { keep: (x, y, z) => sf.inv([x, y, z])[1] > -4.5 });
-  add('pauld2' + nm, [ell(V.add(a.top, d1, 6), [11, 9, 10.6], { F: ch.F, U: V.mul(d1, -1), N: ch.N }, 0)], iron({ dv: dv - 0.01 }), { keep: (x, y, z) => { const t = V.dot(V.sub([x, y, z], a.top), d1); return t > 2 && t < 12.5; } });
-  add('pauld3' + nm, [ell(V.add(a.top, d1, 12), [9.8, 8.2, 9.4], { F: ch.F, U: V.mul(d1, -1), N: ch.N }, 0)], iron({ dv: dv - 0.03 }), { keep: (x, y, z) => { const t = V.dot(V.sub([x, y, z], a.top), d1); return t > 9 && t < 18.5; } }); G3(nm, 'pauld3', (q) => V.dot(V.sub(q, a.top), d1) > 17);
+  // (it goes half the way with the arm, so that a raised arm lifts it; each lame is a whole dome under the one above it)
+  const ch = S.ch, up = V.unit(V.add(V.mul(ch.U, 0.9), d1, -0.75)), sn = V.unit(V.cross(ch.F, up)), sfr = { F: V.unit(V.cross(up, sn)), U: up, N: sn }, sf = { ...sfr, at: (f, u, r) => V.add(V.add(V.add(a.top, sfr.F, f), up, u), sn, r), inv: (q) => { const d = V.sub(q, a.top); return [V.dot(d, sfr.F), V.dot(d, up), V.dot(d, sn)]; } }, lf = { F: V.unit(V.cross(d1, sn)), U: V.mul(d1, -1), N: V.unit(V.cross(V.unit(V.cross(d1, sn)), V.mul(d1, -1))) };
+  const cop = (name, t0, r, end, dv2, x = {}) => add(name + nm, [ell(V.add(a.top, d1, t0), r, lf, 0)], iron({ dv: dv + dv2, line: (q) => { const t = V.dot(V.sub(q, a.top), d1); return t > end - 1.2 ? -2 : t > end - 2.8 ? 1 : 0; } }), { keep: (X, Y, Z) => V.dot(V.sub([X, Y, Z], a.top), d1) < end, ...x });
+  add('pauld' + nm, [ell(sf.at(0, 2.4, 0), [12.6, 10.6, 11.8], sfr, 0)], iron({ dv: dv + 0.02, line: (q) => { const [f, u] = sf.inv(q), e = u + 0.02 * f * f; return Math.abs(e + 2.6) < 0.7 ? -2 : e > -2 && e < -0.6 ? 1 : 0; } }), { keep: (X, Y, Z) => sf.inv([X, Y, Z])[1] > -4.2 });
+  cop('pauld2', 5, [10.9, 10.6, 10.5], 11.8, -0.01); cop('pauld3', 10.5, [9.7, 10, 9.3], 17.8, -0.03); G3(nm, 'pauld3', (q) => V.dot(V.sub(q, a.top), d1) > 16.4);
   // the hand, in line with the forearm but for its own bend
   const N0 = V.unit(palm), D = V.unit(V.add(V.mul(d2, Math.cos(a.b * rad)), N0, Math.sin(a.b * rad))), N = V.unit(V.add(N0, D, -V.dot(N0, D))); a.D = D; a.N = N; a.grip = V.add(V.add(a.wr, D, 11), N, 4);
   handGroup(a.wr, D, N, c, far, add);
@@ -99,7 +99,8 @@ function trunk(S, add) {
   const { ch, pel } = S, b = S.p.breath, c = (f, u, r) => ch.at(f, u, r);
   // the cuirass: a high narrow breast with a keel down it, drawn in hard at the waist; flutes run up from the keel
   const flute = (q) => { const [f, u, r] = ch.inv(q); if (f < 2) return 0; if (Math.abs(r) < 0.8 && u > -2 && u < 42) return 1; if (r > 0.8 && r < 2 && u < 42) return -1; for (const s of [6, 11.5, 17]) { const w = s * (0.52 + clamp(u / 44) * 0.62), e = Math.abs(r) - w; if (u > 0 && u < 36 && Math.abs(e) < 0.55) return -1; if (u > 0 && u < 36 && e > 0.55 && e < 1.5) return 1; } return 0; };
-  add('breast', [ell(c(1, 30, 0), [15 + b, 21, 23.5 + b], ch, 0), ell(c(5, 27, 0), [13 + b, 16, 15], ch, 6), cone(c(0, 14, 0), c(0, 0, 0), 14, 13.5, 8), cone(c(15, 34, 0), c(13, 4, 0), 2.6, 1.8, 5)], iron({ line: flute, sp: 0.32 }), { keep: (x, y, z) => ch.inv([x, y, z])[1] > -3 });
+  const plate = iron({ line: flute, sp: 0.32 }), backL = (q) => { const [f, u, r] = ch.inv(q); void f; return Math.abs(r) < 0.9 && u > 4 && u < 46 ? 1 : [12, 21, 30].some((h) => Math.abs(u - h - Math.abs(r) * 0.25) < 0.6) ? -2 : [12, 21, 30].some((h) => Math.abs(u - h - 1.4 - Math.abs(r) * 0.25) < 0.7) ? 1 : 0; }, spine = iron({ line: backL, dv: 0.15 });
+  add('breast', [ell(c(1, 30, 0), [15 + b, 21, 23.5 + b], ch, 0), ell(c(5, 27, 0), [13 + b, 16, 15], ch, 6), cone(c(0, 14, 0), c(0, 0, 0), 14, 13.5, 8), cone(c(15, 34, 0), c(13, 4, 0), 2.6, 1.8, 5)], (q, n, v) => (ch.inv(q)[0] < -2 ? spine : plate)(q, n, v), { keep: (x, y, z) => ch.inv([x, y, z])[1] > -3 });
   // the gorget, a stand of three rings round the neck
   add('gorget', [cone(c(3, 45, 0), c(6, 57, 0), 13.5, 8.8, 0)], iron({ line: (q) => { const u = ch.inv(q)[1]; return Math.abs(u - 49.5) < 0.6 || Math.abs(u - 53.5) < 0.6 ? -2 : 0; } }), { keep: (x, y, z) => { const u = ch.inv([x, y, z])[1]; return u > 41 && u < 58.5; } });
   // the belt, and the fauld in three lames under it
@@ -108,13 +109,17 @@ function trunk(S, add) {
 }
 // the skirt of mail, to the knee, in folds that follow the thighs
 function skirt(S, add) {
-  const { pel, lN, lF } = S, O = [], N = 13, hemU = -50, F = [];
-  for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + 0.2, cf = Math.cos(a), sr = Math.sin(a), w = (sr + 1) / 2, big = i & 1 ? 1.6 : 0;
-    const top = pel.at(cf * 11, -4, sr * 13), kn = V.mix(lF.knee, lN.knee, w), hipm = V.mix(lF.top, lN.top, w), dir = V.sub(kn, hipm);
-    const bot = V.add(V.add(hipm, dir, 0.98), [pel.F[0] * cf * (11 + big) + pel.N[0] * sr * 6, 0, pel.F[2] * cf * (11 + big) + pel.N[2] * sr * 6]);
-    F.push(bot); O.push(cone(top, bot, 5.2, 4 + big, 4.5)); }
-  void hemU; const y1 = Math.max(...F.map((q) => q[1])), y0 = Math.min(...F.map((q) => q[1])); void y0;
-  add('skirt', O, (q, n, v) => { const x = Math.floor(q[0]), y = Math.floor(q[1]), k = (x + (y >> 1) * 2 + 400) % 4, row = y & 1, e = y1 - q[1]; if (e < 1.5) return { R: IRON, v: v + 0.1, cuts: CUT_IRON, fix: 1 }; return { R: IRON, v: v - 0.07, cuts: CUT_IRON, d: row ? (k < 2 ? -1 : 0) : k === 3 ? 1 : 0, fix: 1 }; }, { keep: (x, y) => y < y1 + 1.5, noShadow: true });
+  const { pel, lN, lF } = S, O = [], N = 9;
+  for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + 0.35, cf = Math.cos(a), sr = Math.sin(a), w = (sr + 1) / 2;
+    const top = pel.at(cf * 10.5, -4, sr * 12.5), kn = V.mix(lF.knee, lN.knee, w), hipm = V.mix(lF.top, lN.top, w), dir = V.sub(kn, hipm);
+    const bot = V.add(V.add(hipm, dir, 0.98), [pel.F[0] * cf * 11.5 + pel.N[0] * sr * 6.5, 0, pel.F[2] * cf * 11.5 + pel.N[2] * sr * 6.5]), d = V.sub(bot, top);
+    const c = cone(top, V.add(bot, V.unit(d), 7), 5.4, 7.2, 7); c.from = top; c.way = d; c.way2 = V.dot(d, d); O.push(c); }
+  // how far down the cloth a point is (1 the hem), between the two pleats it lies on; and how near the gap between them
+  const down = (q) => { let a = 1e9, b = 1e9, A = null, B = null; for (const c of O) { const d = dist(c, q[0], q[1], q[2]); if (d < a) { b = a; B = A; a = d; A = c; } else if (d < b) { b = d; B = c; } } const t = (c) => V.dot(V.sub(q, c.from), c.way) / c.way2, wa = 1 / (Math.max(0, a) + 1.6), wb = 1 / (Math.max(0, b) + 1.6); return [(t(A) * wa + t(B) * wb) / (wa + wb), b - a, V.len(A.way)]; };
+  add('skirt', O, (q, n, v) => { const x = Math.floor(q[0]), y = Math.floor(q[1]), k = (x + (y >> 1) * 2 + 400) % 4, row = y & 1, [t, gap, len] = down(q), e = (1 - t) * len, deep = clamp((t - 0.3) / 0.7) * (S.p.lean > 60 ? 0.35 : 1);
+    if (e < 1.5) return { R: IRON, v, i: gap < 1.4 ? 2 : 4, fix: 1 }; if (e < 2.6) return { R: IRON, v, i: 1, fix: 1 };
+    if (gap < deep * 2.6) return { R: IRON, v, i: gap < deep * 1.2 ? 0 : 1, fix: 1 };
+    return { R: IRON, v: v - 0.05 + (gap > 5 ? 0.05 : 0), cuts: CUT_IRON, d: row ? (k < 2 ? -1 : 0) : k === 3 ? 1 : 0, fix: 1 }; }, { keep: (x, y, z) => down([x, y, z])[0] < 1, noShadow: true });
 }
 // the mantle: folds hung from a line round his shoulders, falling behind him to the calves; hem [back, lift]
 const FOLDS = 13;
@@ -146,8 +151,8 @@ function head(S, add) {
   const E = (c, r, fr, k = 0) => ell(c, r.map((q) => q * HS), fr, k * HS), K = (x, y, ra, rb, k = 0) => cone(x, y, ra * HS, rb * HS, k * HS);
   add('neck', [K(a(-3, -12, 0), a(-1, 2, 0), 5.6, 5.6)], plain(SKIN, CUT_SKIN, -0.14));
   // a long skull, the brow overhanging, cheekbones over hollow cheeks, a nose with a hook in it, a long chin
-  add('face', [E(a(-1.5, 12), [11, 11, 8.6], h), E(a(4.6, 4), [6.4, 9.2, 6.4], h, 4), K(a(8.8, 9.4, -4.2), a(8.8, 9.4, 4.2), 2.2, 2.2, 1.6), K(a(6.2, 4.2, 4.9), a(0.5, 5.4, 7.4), 2.2, 1.8, 1.4), K(a(6.2, 4.2, -4.9), a(0.5, 5.4, -7.4), 2.2, 1.8, 1.4),
-    K(a(10.4, 7.8, 0), a(14.8, 4.2, 0), 1.3, 1.8, 1.2), K(a(14.8, 4.2, 0), a(14.6, 1, 0), 1.8, 1.6, 0.6), E(a(11.8, 1.4, 0), [2.4, 1.3, 2.6], h, 1), E(a(-2.4, 5.4, 8.2), [2.2, 3.8, 1.5], h, 0.6)], plain(SKIN, CUT_SKIN, 0.06), { eps: 0.5, ao: 0.6, selfSeam: 3 });
+  add('face', [E(a(-1.5, 12), [11, 11, 8.6], h), E(a(4.2, 4), [6, 9.4, 5.8], h, 4), K(a(8.8, 9.4, -4.2), a(8.8, 9.4, 4.2), 2.2, 2.2, 1.6), K(a(6.2, 4.2, 4.9), a(0.5, 5.4, 7.4), 2.2, 1.8, 1.4), K(a(6.2, 4.2, -4.9), a(0.5, 5.4, -7.4), 2.2, 1.8, 1.4),
+    K(a(9.8, 9.6, 0), a(15.2, 3.6, 0), 1.2, 1.5, 1), K(a(15.2, 3.6, 0), a(14.6, -0.6, 0), 1.5, 0.9, 0.5), K(a(13.6, 2, 1.6), a(11.4, 2.6, 2), 1.2, 1, 0.6), E(a(9.6, 0, 0), [2.2, 1.6, 2.8], h, 1), E(a(-2.4, 5.4, 8.2), [2.2, 3.8, 1.5], h, 0.6)], plain(SKIN, CUT_SKIN, 0.06), { eps: 0.5, ao: 0.6, selfSeam: 3 });
   add('jaw', [K(J(0, 0, 5.2), J(8.6, -7, 1.8), 3.2, 2.7), K(J(0, 0, -5.2), J(8.6, -7, -1.8), 3.2, 2.7, 2), E(J(7.6, -3), [3.6, 3.4, 4], jq, 2), E(J(9.2, -7.4), [3, 2.7, 3], jq, 1.5)], plain(SKIN, CUT_SKIN, 0.03), { eps: 0.5 });
   // the hair, lank and thin, from under the coronet to the shoulders: each lock by itself. The beard in two long forks,
   // the moustache drooping into it, all of it whiter than the hair
@@ -193,8 +198,8 @@ export function chainOn(L, Q, pts, o = {}) {
 }
 const GP = { '#': INK0, a: GOLD[1], b: GOLD[2], c: GOLD[3], d: GOLD[4], e: GOLD[5], k: IRON[0], i: IRON[3], j: IRON[4], l: IRON[5], m: IRON[6], n: IRON[2] };
 const LOCK = grid(['....#####....', '...#lmmlj#...', '..#mj###ji#..', '..#l#...#i#..', '..#l#...#i#..', '.###########.', '#dedddccccbb#', '#edccccccbba#', '#dccc###cbba#', '#dcc#####bba#', '#dccc###cbba#', '#dcccc#ccbba#', '#cccc###cbaa#', '#ccccccbbbaa#', '.#bbbbbbaaa#.', '..#########..'], GP);
-const KEYS = grid(['...####.....', '..#cddb#....', '.#c#..#b#...', '.#c#..#a#...', '.#bc##ba#...', '..#dbba##...', '.#dc##bcb#..', '.#ca##.#cb#.', '.#db#...#ca#', '.#ca##..#db#', '.#db#cb##ca#', '.#ca#a##db#.', '#dccb#.#caa#', '#cb#a#.#db#.', '#ca##..#cab#', '.##.....#a#.', '.........#..'], GP);
-const SEAL = grid(['.##.##..', '#rs#sr#.', '#rr#rr#.', '#sr#rs#.', '.#rr#r#.', '.#srttr#', '#ruvvts#', '#rvrrvt#', '#rvrvsr#', '#srvsrr#', '.#rrrr#.', '..####..'], { '#': INK0, r: RED[2], s: RED[3], t: RED[4], u: RED[5], v: RED[1] });
+const KEYS = grid(['..#cb#..', '..#cb#..', '.#cddb#.', '#dc##cb#', '#c#..#b#', '#c#..#a#', '#cb##ba#', '.#cbba#.', '..#cb#..', '..#db#..', '..#db#..', '..#db#..', '..#db###', '..#dbcb#', '..#db###', '..#dbcb#', '..#cbca#', '...#####'], GP);
+const SEAL = grid(['..#rs#...', '..#rs#...', '.#rrss#..', '#ttuutr#.', '#tuvvus#.', '#tuv.vrs#', '#suvvurs#', '#rssssrr#', '.#rrrrr#.', '..#s#r#..', '..#s#r#..', '..#r#r#..', '...#.#...'].map((q) => q.replace('.vrs', 'vvrs')), { '#': INK0, r: RED[2], s: RED[3], t: RED[4], u: RED[5], v: RED[1] });
 function stamp(L, G2, q, o = [0, 0]) { const x0 = Math.round(q[0] + OX + o[0]), y0 = Math.round(q[1] + OY + o[1]); L.blit(G2, x0, y0); }
 function marks(L, Q, S) {
   const { ch, pel, hd } = S, skin = (f0, u, r) => { let f = 26; for (; f > -10; f -= 0.5) { const q = ch.at(f, u, r), X = Math.floor(q[0] + OX), Y = Math.floor(q[1] + OY); void X; void Y; if (dist(S.br[0], ...q) < 0.4 || dist(S.br[1], ...q) < 0.4 || dist(S.br[2], ...q) < 0.4) return ch.at(f + 1.4, u, r); } return ch.at(f0, u, r); };
@@ -203,15 +208,19 @@ function marks(L, Q, S) {
   chainOn(L, Q, run([43, -17], [4, 14]), { slack: 10 }); chainOn(L, Q, run([43, 19], [4, -13]), { slack: 10 });
   const m = skin(8, 23, 0.5); if (Q.seen(m, 9)) stamp(L, LOCK, m, [-6, -9]);
   // the ring of keys at his belt
-  const k = pel.at(14, 10, 8), z = pel.at(17, 10, -3); if (Q.seen(k, 14)) stamp(L, KEYS, k, [-6, -1]); if (Q.seen(z, 14)) stamp(L, SEAL, z, [-2, -1]);
+  const k = pel.at(14, 10, 8), z = pel.at(17, 10, -3); if (Q.seen(k, 14)) stamp(L, KEYS, k, [-4, -2]); if (Q.seen(z, 14)) stamp(L, SEAL, z, [-2, -1]);
   // the tithe-chain wound up his arm from the fist: three turns over the vambrace, and the end that goes into his hand
   const aN = S.aN, d = aN.d, e1 = V.unit(V.cross(d, [0, 0, 1])), e2 = V.unit(V.cross(d, e1)), coil = []; for (let i = 0; i <= 44; i++) { const t = i / 44, w = S.p.coil || 0, an = t * Math.PI * (7 + 4 * w) + 0.6, r = lerp(8.4, 9.2, t) + w * 1.6; coil.push(V.add(V.add(V.add(aN.el, d, lerp(9 - 3 * w, 27 + 8 * w, t)), e1, Math.cos(an) * r), e2, Math.sin(an) * r)); }
   chainOn(L, Q, coil, { slack: 2.6, pitch: 5.4 });
   // the face: the socket under the brow, the coal in it, the nostril, the mouth
   const e = (f, u, r) => hd.at(f, u, r), dot = (q, dx, dy, c) => { const X = Math.floor(q[0] + OX) + dx, Y = Math.floor(q[1] + OY) + dy, id = Q.has(X, Y) && Q.g[Y * W + X]; if (id && /face|jaw/.test(Q.groups[id].name)) L.px(X, Y, c); };
   const near = e(9.6, 6.8, 3.9), farE = e(10.4, 6.8, -3.4);
-  for (let x = -3; x <= 2; x++) dot(near, x, -1, SKIN[0]); for (let x = -3; x <= 2; x++) dot(near, x, 0, SKIN[0]); for (let x = -2; x <= 1; x++) dot(near, x, 1, SKIN[1]); if (!S.p.shut) { dot(near, 0, 0, FL[3]); dot(near, 1, 0, FL[4]); dot(near, 0, -1, FL[1]); dot(near, -1, 0, FL[1]); }
+  // (four rows deep: the brow's shade, the coal in it, and the bruise under)
+  for (let x = -3; x <= 2; x++) { dot(near, x, -2, SKIN[1]); dot(near, x, -1, SKIN[0]); dot(near, x, 0, SKIN[0]); if (x < 2) dot(near, x, 1, SKIN[0]); if (x > -3 && x < 1) dot(near, x, 2, SKIN[1]); }
+  if (!S.p.shut) { dot(near, 0, 0, FL[3]); dot(near, 1, 0, FL[4]); dot(near, 0, -1, FL[1]); dot(near, -1, 0, FL[1]); }
   for (let x = -1; x <= 1; x++) { dot(farE, x, -1, SKIN[0]); dot(farE, x, 0, SKIN[0]); } if (!S.p.shut) { dot(farE, 0, 0, FL[3]); dot(farE, 1, 0, FL[2]); }
+  // the cheek fallen in under the bone
+  const ck = e(5.6, 0.4, 5.6); for (let y = -1; y <= 3; y++) for (let x = -2; x <= 1; x++) { if ((y === -1 && x > 0) || (y === 3 && x < 0) || (y > 1 && x === -2)) continue; dot(ck, x, y, SKIN[y < 1 && x < 1 ? 1 : 2]); }
   const mo = e(11, -2.4, 1.6); if (S.p.jaw < 6) for (let x = -3; x <= 1; x++) dot(mo, x, 0, SKIN[0]);
 }
 function settle(L, keep) { for (let t = 0; t < 4; t++) { const S = L.d.slice(); let n = 0; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x, c0 = S[k]; if (!c0 || (keep && keep.has(k))) continue; const cn = new Map(); let same = 0; for (let j = -1; j <= 1 && !same; j++) for (let i = -1; i <= 1; i++) { if (!i && !j) continue; const c = S[k + j * W + i]; if (c === c0) { same = 1; break; } if (c) cn.set(c, (cn.get(c) || 0) + 1); } if (same) continue; let b = 0, m = 0; for (const [c, q] of cn) if (q > m) { m = q; b = c; } if (b && (((x + y + t) & 1) === 0 || t > 1)) { L.d[k] = b; n++; } } if (!n) break; } return L; }
@@ -225,11 +234,16 @@ function smear(L, pts) {
   const T = new Img(W, H); for (let i = 0; i <= 500; i++) { const t = i / 500, [x, h] = at(t), r = 2.6 * t * Math.min(1, (1 - t) * 9 + 0.3), c = t > 0.72 ? IRON[6] : t > 0.4 ? IRON[5] : IRON[4]; if (r < 0.5) continue; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if (a * a + b * b <= r * r) T.px(Math.round(OX + x + a), Math.round(OY - h + b), c); }
   for (let k = 0; k < T.d.length; k++) if (T.d[k] && !L.d[k]) L.d[k] = T.d[k];
 }
+// the mantle hangs behind the arm that has the chain: whatever is under it, that arm is seen
+function outside(M, B) { for (let k = 0; k < B.g.length; k++) { const id = B.g[k]; if (!id || M.g[k] === id || !/^(upper|elbow|fore|cuff|hand)N$/.test(B.groups[id].name) || M.groups[M.g[k]].name !== 'mantle') continue; for (const c of ['z', 'g', 'nx', 'ny', 'nz']) M[c][k] = B[c][k]; } }
+// two px of light down the front of each greave, so that he stands off the iron behind him
+const TOP = new Set([IRON[IRON.length - 2], IRON[IRON.length - 1]].map((c) => (typeof c === 'number' ? c : C(c))));
+function shins(L, Q) { const S = L.d.slice(), hit = (k, n) => { let c = S[k]; for (let i = 0; i < n; i++) { const u = STEP.get(c); if (u && !TOP.has(c)) c = typeof u === 'number' ? u : C(u); } L.d[k] = c; }; for (let y = 1; y < H; y++) for (let x = 2; x < W - 1; x++) { const k = y * W + x; if (!S[k] || S[k + 1] || !Q.g[k] || !/^(shin|knee)/.test(Q.groups[Q.g[k]].name)) continue; hit(k, 2); if (S[k - 1]) hit(k - 1, 1); } }
 // one picture of him: the body bare, and (with the mantle on) what differs
 export function paint(p, o = {}) {
   const B = build(p, o), S = B.S; S.br = B.G.find((g) => g.name === 'breast').solids; const Q0 = new Pic().cast(B.G);
-  const done = (Q, marksOn) => { Q.shade().tidy(2).seams(1.6); const F = new Frame(W, H, OX, OY), L = F.img; Q.bake(L); if (marksOn) marks(L, Q, S); rim(L); clipBelow(L, OY + 1); F.finish(); settle(L); return F; };
-  const QM = B.M.length ? Q0.copy().cast(B.M) : null, body = done(Q0, true), full = QM ? done(QM, true) : null; let cape = null;
+  const done = (Q, marksOn) => { Q.shade().tidy(2).seams(1.6); const F = new Frame(W, H, OX, OY), L = F.img; Q.bake(L); if (marksOn) marks(L, Q, S); rim(L); shins(L, Q); clipBelow(L, OY + 1); F.finish(); settle(L); return F; };
+  const QM = B.M.length ? Q0.copy().cast(B.M) : null; if (QM) outside(QM, Q0); const body = done(Q0, true), full = QM ? done(QM, true) : null; let cape = null;
   if (full) { cape = new Img(W, H); for (let k = 0; k < full.img.d.length; k++) if (full.img.d[k] && full.img.d[k] !== body.img.d[k]) cape.d[k] = full.img.d[k]; }
   if (cape) { const seen = new Uint8Array(W * H), D = cape.d; for (let k = 0; k < D.length; k++) { if (!D[k] || seen[k]) continue; const c = [k]; seen[k] = 1; for (let i = 0; i < c.length; i++) for (const o2 of [1, -1, W, -W]) { const j = c[i] + o2; if (D[j] && !seen[j]) { seen[j] = 1; c.push(j); } } if (c.length < 18) for (const i of c) { D[i] = 0; full.img.d[i] = body.img.d[i]; } } }
   if (p.smear) for (const F of full ? [body, full] : [body]) smear(F.img, p.smear);

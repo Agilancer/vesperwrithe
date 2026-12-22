@@ -42,7 +42,7 @@ export const accents = {
     cloister_7: [['pour', 981, 241, 44, 3], ['pour', 1003, 241, 44, 3], ['eddy', 992, 284, 52]]
   }],
   chainmarket: ['#ffd478', {
-    chainmarket_e: [['rim', 1132, 224, 12], ['glass', 1055, 261, 20, 7]]
+    chainmarket_e: [['rim', 1132, 224, 12]]
   }],
   cinder: ['#f98842', {
     cinder_h: [['coals', 961, 338, 79], ['rim', 960, 194, 41], ['rim', 871, 273, 13], ['rim', 1050, 273, 13]],
