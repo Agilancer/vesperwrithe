@@ -20,6 +20,8 @@
 //   leap     down into a crouch, up and over: rising with the sword over his head, the grip turned over at the top,
 //            falling point-down; his shadow on the floor shows where he will come down: be somewhere else. The point goes
 //            into the flags and he is slow to haul it out
+//   stamp    a man at his feet: he lifts the foot high (held: the tell) and brings the whole of him down on it, and the marble
+//            splinters run out both ways along the floor (jump as it falls)
 //   the vow  the house's Marble vow is his vigil. He sets the point in the floor before his knee, kneels behind the sword
 //            with both hands on its pommel and is the statue again, the vow's seal over his hands. From in front a blow
 //            rings off the stone (the seal takes the first) and is answered: he comes up off the knee drawing the sword
@@ -35,12 +37,14 @@
 // its own lead at half his life, src/bosses/responses.js: from three fifths down to half, cracked, his vow's volley
 // still gets the whole lord's longer warning, 49 ticks rather than 41.) He is quicker, the sweep is followed at once by the reap (high, then low),
 // his first move cracked is the nimbus, and:
-//   nimbus   he takes the gilded nimbus from behind his head and sends it spinning flat across the cloister at chest
+//   nimbus   he takes the corona (a gilt wheel of blades, the garth's candles alight on it) from behind his head and sends it spinning flat across the cloister at chest
 //            height; it comes back to his hand. Crouch or slide under it, both ways. A blow that meets it in the air
 //            strikes it down: it lies ringing on the flags, and he, bare-headed, reels and strides to it and stoops for it,
 //            cutting down (sweep or reap) whoever stands between; a blow on it where it lies knocks it skidding further off
 //            (once). Left on the flags too long (BARE) it rises and flies back to him. Until it is back every blow bites
 //            half as deep again, and he cannot swear the vow
+//   bowl     the same reach for the nimbus, but he sinks and draws it down behind his heel, and bowls it burning along the floor
+//            and back (jump it, both ways): high or low is read in where he holds it. Everything else about it is the throw's
 //   mending  cracked, a vow left to be spent also runs gold into his seams: he takes back a twentieth of his life (shown).
 //            Break it from behind, or take his nimbus first
 // Dying: he goes down on one knee on his planted sword, the nimbus drops from behind his head and rings on the flags, and
@@ -49,18 +53,18 @@
 // four rows, a pair more for every storey's worth of height (the middle of the floor is left open for his leap).
 const T = 16, MARBLE = ['#25253e', '#393a56', '#6f758c', '#9198aa', '#b8bec8', '#dfe1dc'], GOLD = ['#a8721c', '#d9a633', '#f7d868'];
 const GUARD = { wake: 1, crack: 1 }, VIGIL = { vigilDown: 1, vigil: 1 };
-const FAST = { walk: 1, cleaveUp: 1, cleave: 1, cleaveBack: 1, sweepUp: 1, sweep: 1, reapUp: 1, reap: 1, leapCrouch: 1, leapLand: 1, haloUp: 1, haloThrow: 1, vigilDown: 1, vigilUp: 1, riposte: 1, stoop: 1 };
+const FAST = { walk: 1, cleaveUp: 1, cleave: 1, cleaveBack: 1, sweepUp: 1, sweep: 1, reapUp: 1, reap: 1, leapCrouch: 1, leapLand: 1, haloUp: 1, haloThrow: 1, bowlUp: 1, bowl: 1, stampUp: 1, stamp: 1, vigilDown: 1, vigilUp: 1, riposte: 1, stoop: 1 };
 // the vow comes back no sooner than VOW ticks after the last one ended (whatever its end), and no sooner than PRESSED when
 // three blows in quick succession bring it on; bare-headed for BARE ticks, the nimbus rises off the flags and comes back to him
 const VOW = 480, PRESSED = 360, BARE = 150, SILVER = ['#2e3650', '#7c8ca8', '#b2c0d4', '#ffffff'];
 // how long each tell is held, whole and cracked (ticks), and how long he rests after each move
-const HOLD = { cleave: [26, 14], sweep: [20, 11], reap: [20, 11], riposte: [12, 10] };   // the answer also rises for 8 first (riposteUp)
-const REST = { cleave: [24, 12], sweep: [26, 14], reap: [26, 14], leap: [30, 16], riposte: [30, 18], vow: [20, 12] };
+const HOLD = { cleave: [26, 14], sweep: [20, 11], reap: [20, 11], riposte: [12, 10], stamp: [15, 9] };   // the answer also rises for 8 first (riposteUp)
+const REST = { cleave: [24, 12], sweep: [26, 14], reap: [26, 14], leap: [30, 16], riposte: [30, 18], vow: [20, 12], stamp: [24, 12] };
 const MEND = 0.05;   // of his whole life, when a cracked vow is spent
 const CRACK = 0.6;   // the stone splits when he is down to this share of his life (so most of the fight is the cracked one)
 // he is stone: a blow bites in full only while he is off balance (OPEN, or from the frame AFTER says on in a move, or
 // bare-headed); at any other time it glances off the marble and does a fraction (GLANCE)
-const OPEN = { cleaveStuck: 1, stagger: 1, reel: 1, stoop: 1, haloWait: 1 }, AFTER = { leapLand: 1, sweep: 2, reap: 2, riposte: 2, vigilUp: 0 }, UNTIL = { cleaveBack: 1 }, GLANCE = 0.25;
+const OPEN = { cleaveStuck: 1, stagger: 1, reel: 1, stoop: 1, haloWait: 1 }, AFTER = { leapLand: 1, sweep: 2, reap: 2, riposte: 2, vigilUp: 0, stamp: 1 }, UNTIL = { cleaveBack: 1 }, GLANCE = 0.25;
 const open = (e) => e.bare || OPEN[e.state] || (AFTER[e.state] !== undefined && (e.fr ?? 0) >= AFTER[e.state]) || (UNTIL[e.state] !== undefined && (e.fr ?? 0) <= UNTIL[e.state]);
 
 const nm = (e, a) => (e.bare && (a === 'idle' || a === 'walk') ? a + 'Bare' : a);   // bare-headed while the nimbus lies on the flags
@@ -109,11 +113,13 @@ function splinters(e, F, x, d) {
   F.shoot(e, { x, y: e.y - 8, vx: d * 3.4, vy: 0, r: 8, life: 64, ghost: false, dmg: Math.round(F.st(e).atk * 0.8), frames: ['shard_0', 'shard_1', 'shard_2'], dur: 3, flip: d < 0,
     think: (s) => { if (s.t % 6 === 0) F.debris(s.x, e.y - 2, 1, MARBLE); }, draw: (ctx, s, sx, sy) => F.drawFrame(ctx, e, 'shard_' + (Math.floor(s.t / 3) % 3), sx, sy + 8, s.vx < 0, null) });
 }
-// the nimbus, thrown flat at chest height; it slows, turns and comes back to his hand
-function nimbus(e, F) {
-  const h = pt(e, F, 'hand') || [e.x + e.face * 50, e.y - 60], [lo, hi] = bounds(F);
-  return F.shoot(e, { x: h[0], y: e.y - 52, vx: e.face * 4.6, vy: 0, r: 9, life: 260, ghost: true, dmg: Math.round(F.st(e).atk * 0.9), frames: ['nimbus_0', 'nimbus_1', 'nimbus_2', 'nimbus_3'], dur: 3,
-    think: (s) => { s.vx -= e.face * 0.075; if (s.x < lo - 30 || s.x > hi + 30) s.vx = -s.vx * 0.5; if (s.t % 12 === 0) F.sfx('swing');
+// the nimbus, thrown flat at the height of a man's head and chest, or (low) bowled along the floor; it slows, turns and comes
+// back to his hand
+function nimbus(e, F, low) {
+  const h = pt(e, F, 'far') || [e.x + e.face * 50, e.y - 60], [lo, hi] = bounds(F);
+  return F.shoot(e, { x: h[0], y: e.y - (low ? 23 : 57), vx: e.face * (low ? 5.5 : 4.6), vy: 0, r: low ? 13 : 11, life: 260, ghost: true, dmg: Math.round(F.st(e).atk * 0.9), frames: ['nimbus_0', 'nimbus_1', 'nimbus_2', 'nimbus_3'], dur: 3,
+    ...(low ? { draw: (ctx, s, sx, sy) => F.drawFrame(ctx, e, 'wheel_' + ((Math.floor(s.x / 9) % 4) + 4) % 4, sx, sy, false, null) } : {}),
+    think: (s) => { if (low && s.t % 3 === 0) F.debris(s.x - Math.sign(s.vx) * 8, e.y - 3, 1, GOLD); s.vx -= e.face * 0.075; if (s.x < lo - 30 || s.x > hi + 30) s.vx = -s.vx * 0.5; if (s.t % 12 === 0) F.sfx('swing');
       // a blow that meets it in the air strikes it down
       const ab = F.atkBox(); if (ab && s.t > 4 && F.overlap(ab, [s.x - 14, s.y - 20, 28, 40])) { s.dead = true; s.fell = true; e.nd = { x: F.clamp(s.x, lo, hi), y: e.y, t: 0, kicks: 0, vx: 0 }; F.sfx('deny'); F.sfx('coin'); F.shake(4); F.freeze(4); F.debris(s.x, s.y, 8, GOLD); F.spawnFx('dust', s.x, e.y, { front: true }); return; }
       if (s.t > 30 && Math.sign(s.vx) === -e.face && Math.abs(s.x - e.x) < 24) { s.dead = true; s.caught = true; } } });
@@ -224,6 +230,14 @@ export default {
         break;
       }
       case 'leapLand': if (fr === 0) F.strike(e, [-40, -112, 80, 112], Math.round(atk * 1.3)); if (fin) go(e, F, 'idle', rest(e, 'leap')); break;
+      // ---- the stamp
+      case 'stampUp': if (fin) go(e, F, 'stampHold'); break;
+      case 'stampHold': if (e.k > HOLD.stamp[e.p2 ? 1 : 0]) { go(e, F, 'stamp'); F.sfx('swingHeavy'); } break;
+      case 'stamp':
+        if (first && fr === 0) { F.sfx('slam'); F.shake(7); dust(F, e.x + e.face * 18, e.y, 8); for (const d of [-1, 1]) splinters(e, F, e.x + d * 26, d); }
+        if (fr === 0) F.strike(e, [-30, -18, 64, 18], Math.round(atk * 0.8));
+        if (fin) go(e, F, 'idle', rest(e, 'stamp'));
+        break;
       // ---- half his life: the stone cracks
       case 'crack':
         if (first && fr === 0) { F.sfx('gore'); F.shake(6); dust(F, e.x, e.y - 60, 8); }
@@ -234,6 +248,8 @@ export default {
       // ---- the nimbus
       case 'haloUp': if (fin) go(e, F, 'haloThrow'); break;
       case 'haloThrow': if (fr >= 1 && !e.fired) { e.fired = 1; e.halo = nimbus(e, F); F.sfx('shot'); } if (fin) go(e, F, 'haloWait'); break;
+      case 'bowlUp': if (first && fr === 2) dust(F, e.x - e.face * 34, e.y, 2); if (fin) go(e, F, 'bowl'); break;
+      case 'bowl': if (fr >= 1 && !e.fired) { e.fired = 1; e.halo = nimbus(e, F, true); F.sfx('shot'); F.sfx('wheel'); } if (fin) go(e, F, 'haloWait'); break;
       case 'haloWait':
         if (e.halo && e.halo.fell) { e.halo = null; e.bare = true; e.bareT = 0; go(e, F, 'reel'); F.sfx('groan'); break; }
         if (!e.halo || e.halo.dead || e.k > 240) { e.halo = null; go(e, F, 'haloCatch'); F.sfx('coin'); } break;
@@ -342,11 +358,13 @@ function choose(e, F) {
   // (the house's response brings it on its own time besides: see sworn())
   if (!up && !e.bare && d < 150 && L[0] !== 'vigilDown' && e.struck >= 3 && e.t > e.vowEnd + PRESSED) { e.struck = 0; go(e, F, 'vigilDown'); return; }
   const low = Math.random() < (e.p2 ? 0.45 : 0.4) ? 'reapUp' : 'sweepUp';   // the same opening, high or low
+  const hal = Math.random() < 0.5 ? 'haloUp' : 'bowlUp';   // (thrown flat, or bowled along the floor)
   let pick;
-  if (up) pick = r < 0.6 ? 'leapCrouch' : 'cleaveUp';
+  if (!up && d < 66 && L[0] !== 'stampUp' && Math.random() < 0.36) pick = 'stampUp';
+  else if (up) pick = r < 0.6 ? 'leapCrouch' : 'cleaveUp';
   else if (d < 90) pick = r < 0.5 ? low : r < 0.8 ? 'cleaveUp' : 'leapCrouch';
-  else if (d < 170) pick = e.p2 && !e.bare ? (r < 0.35 ? 'haloUp' : r < 0.65 ? 'cleaveUp' : low) : (r < 0.5 ? 'cleaveUp' : low);
-  else pick = e.p2 && !e.bare ? (r < 0.4 ? 'haloUp' : r < 0.75 ? 'leapCrouch' : 'walk') : (r < 0.45 ? 'leapCrouch' : 'walk');
+  else if (d < 170) pick = e.p2 && !e.bare ? (r < 0.35 ? hal : r < 0.65 ? 'cleaveUp' : low) : (r < 0.5 ? 'cleaveUp' : low);
+  else pick = e.p2 && !e.bare ? (r < 0.4 ? hal : r < 0.75 ? 'leapCrouch' : 'walk') : (r < 0.45 ? 'leapCrouch' : 'walk');
   if (pick !== 'walk' && L[0] === pick && L[1] === pick) pick = pick === 'leapCrouch' ? 'cleaveUp' : 'leapCrouch';
   if (pick !== 'walk') { L.unshift(pick); L.length = Math.min(L.length, 2); }
   go(e, F, pick);
