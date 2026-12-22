@@ -111,7 +111,6 @@ export default {
     const an = F.an(e); if (!an) return;
     if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd--; if (e.cd2 > 0) e.cd2--; if (e.dg > 0) e.dg--; if (e.lcd > 0) e.lcd--; if (e.scd > 0) e.scd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
-    if (e.ward > 0 && --e.ward <= 0) e.wardN = 0;
     const i = F.frame(e); if (i !== e.fi) { e.fi = i; onKey(e, F, i); }
     const s = e.state;
     if (FREE[s]) { free(e, F); return; }
@@ -121,7 +120,6 @@ export default {
   hit(e, dmg, a, F) {
     const p = F.p;
     if (e.state === 'lattice' && e.up && (p.x - e.x) * e.face > 0 && !(a && a.quiet)) { F.sfx('tick'); F.debris(e.x + e.face * 30, e.y - 30, 5, SPARK); return false; }
-    if (e.wardN > 0) { e.wardN--; if (!e.wardN) e.ward = 0; F.spawnFx('burst', e.x, e.y - 30); F.sfx('tick'); return false; }   // her own ring turns two blows too
     if (e.hp - dmg <= 0) return true;
     e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt';
     if ((a && a.cls === 'heavy') || e.pz >= e.hpMax * 0.12 * (busy ? 2 : 1)) {

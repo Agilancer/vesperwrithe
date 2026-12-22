@@ -56,6 +56,8 @@ export default {
 - What it sheds when it is cut and killed is its old family's fluid; `stats: { fluid: 'void' }` names another (`blood`,
   `oath`, `soul`, `sap`, `bile`, `ichor`, `molten`, `frost`, `silver`, `void` ...: `fluids` in `src/blood.js`): an empty cloak
   should not burst in red.
+- The Ward-weaver's ward on a foe (`e.ward`, `e.wardN`) is run down and applied for every remade kind by
+  `src/foes/index.js`: do NOT handle `ward` / `wardN` in your own `think` or `hit`.
 - Keep what made the kind itself in the old module (its spells, its ranges, its cadence); repaint its missiles; add
   ONE new signature attack and ONE defensive pattern (a ward, a blink, a counter-spell) with a clear tell.
 
