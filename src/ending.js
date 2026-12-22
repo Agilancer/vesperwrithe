@@ -1,14 +1,17 @@
-// The end of the journey: what follows Velscour. When the Dark Lord is down, his soul taken and the line over his sword
-// read, and the throne room has been quiet a moment, the world closes into the title's night and four short pages follow,
+// The end of the journey: what follows Velscour. When the Dark Lord is down, his soul taken and the last word said over
+// him, and the throne room has been quiet a moment, the world closes into the title's night and this follows,
 // each in the game's own pixels on the HUD canvas (nothing blended: every fade is an ordered screen):
 //   the tale     what became of Velscour, Bellmourn and Phobos, a few lines of prose that come up out of the dark
+//   the dawn     Bellmourn by daylight, and Stevie the Stronger: a scene of its own (src/dawn.js), and the night comes back after it
 //   the ledger   the journey in figures: its time, his level, the lords slain, relics, the map, what he found, killed, lost
 //   the credits  black bars close in like a film's; each credit is a card in the fog, come up out of the dark and gone
 //                back into it: who it is for in the reading face, the name in gold blackletter over a rule drawn out
 //                from its middle, a sheen across the gold; embers rise through the light behind them
+//   the last word  somebody who has not quite gone (STING)
 //   the choice   walk on in Velscour (the castle is his to clear), or go back to the title
 // The journey is marked `cleared` (the title gives it a crown), once; the ending plays once a journey. `?ending` shows it
-// at once, for trying it (a journey that has not slain Velscour is not marked); `?ending=credits` goes straight to the cards.
+// at once, for trying it (a journey that has not slain Velscour is not marked); `?ending=credits` goes straight to the cards,
+// `?ending=dawn` to the morning.
 import { G, storeSave } from './state.js';
 import { veil, screen, canvasOf } from './assets.js';
 import { text, textW, title, titleW, read, readW, wrap, sentence } from './font.js';
@@ -16,10 +19,11 @@ import { pressed, taps, lastDevice, label } from './input.js';
 import { ROOMS } from './rooms.js';
 import { BOSSES } from './bosses/index.js';
 import { PIC } from './title.js';
-import { sfx } from './audio.js';
+import { sfx, speak } from './audio.js';
 import { keptBy, allKept } from './relics.js';
 import { ALL_IDS } from './gear.js';
 import { PORTENTS, WAKE, codexShare } from './lore.js';
+import { dawn } from './dawn.js';
 
 const NIGHT = '#04030c', INK = '#140d1f', SKY1 = '#080818', MOON = '#fffbe6', DIM = '#8f98b5', FAINT = '#5a5f82', PLATE = '#3a2c55', PURPLE = '#9a57d8';
 const GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868', '#fff6c4'];
@@ -35,14 +39,16 @@ const CARDS = [
   ['Manual Attack Animation Rigging by', 'Jamie Herrington'],
 ];
 // the tale: one paragraph a page-turn, in the game's capitals (set as prose by sentence())
-// (Dawn Over Bellmourn: the sword, then the bell, the city's gates, the Long Library's ledger, and Straker out of the mist)
+// (the crown, then the bell, the city's gates, the Long Library's ledger, and Straker out of the mist: and the scene takes it up there)
 const TALE = [
-  'THE FIRE IS OUT IN VELSCOUR. THE SWORD STANDS IN THE DAIS WHERE HE SET IT, AND NOTHING HAS COME TO TAKE IT UP.',
+  'THE FIRE IS OUT IN VELSCOUR. A VERY SMALL CROWN LIES ON THE DAIS WHERE IT ROLLED, AND NOTHING HAS COME TO PICK IT UP.',
   'AT MIDNIGHT THE BELL OF BELLMOURN DID NOT RING. IN ALL THE CASTLE NOT ONE OF THE DEAD TURNED ITS HEAD.',
   'IN PHOBOS THEY LEFT THE GATES OPEN TILL MORNING, AND THE PENNYLESS, THE QUIET WATCH AND THE ASHWARDENS WALKED OUT INTO THE FIRST LIGHT.',
   'IN THE LONG LIBRARY MASTER ALDRIC PELL WROTE ONE LAST LINE IN THE LEDGER, BLOTTED IT, AND CLOSED THE BOOK.',
   'LORD STRAKER CAME OUT OF THE MIST ON THE VESPER ROAD AT FIRST LIGHT, HIS SCARF THE ONLY COLOUR ON IT.',
 ];
+// after the last card, in the dark: nothing that was ever written can be wholly unwritten
+const STING = [['HAS EVERYBODY GONE?', 60], ['…GOOD.', 210], ['NOW, WHERE DID I PUT MY LEGS?', 330]], STING_END = 520;
 const CLOSE = 48, LINE_IN = 28, PARA = 140;
 // a card's time: the bars close first (BARS), then each card comes in, holds, goes, and the dark holds a beat between
 const BARS = 70, IN = 40, HOLD = 230, OUT = 34, GAP = 30, CARD = IN + HOLD + OUT + GAP, FIRST = 90;   // the first holds the longer
@@ -66,7 +72,11 @@ export function beginEnding(at) {
   G.ending = { st: 'close', t: 0, rows: ledger(s), ci: 0, ct: 0, motes: [], sel: 0, hot: [] };
   if (G.player) { G.player.vx = 0; G.player.atk = null; }
   if (at === 'credits') { G.ending.st = 'credits'; G.ending.t = 0; }
+  if (at === 'dawn') morning();
+  if (at === 'sting') { G.ending.st = 'sting'; G.ending.t = 0; }
 }
+// the ending steps aside for the scene, and takes up again when it is over
+function morning() { const E = G.ending; G.ending = null; dawn(() => { G.ending = E; E.st = 'ledger'; E.t = 0; }); }
 
 // ---- the ledger: the journey in figures (the same counts the book keeps)
 const clock = (t) => { const S = Math.floor(t / 60), h = Math.floor(S / 3600), m = Math.floor(S / 60) % 60, sec = S % 60; return [h, m, sec].map((v) => String(v).padStart(2, '0')).join(':'); };
@@ -101,7 +111,7 @@ export function updateEnding() {
   if (E.st === 'close') { if (E.t >= CLOSE) { E.st = 'tale'; E.t = 0; sfx('toll'); } return; }
   if (E.st === 'tale') {
     const done = TALE.length * PARA + 40;
-    if (go()) { if (E.t < done) E.t = done; else { E.st = 'ledger'; E.t = 0; sfx('tick'); } }
+    if (go()) { if (E.t < done) E.t = done; else { sfx('tick'); morning(); } }
     return;
   }
   if (E.st === 'ledger') { if (E.t > 30 && go()) { E.st = 'credits'; E.t = 0; E.ci = 0; E.ct = 0; sfx('tick'); } return; }
@@ -113,7 +123,12 @@ export function updateEnding() {
     if (go() && E.ct > IN && E.ct < len - OUT - GAP) E.ct = len - OUT - GAP;   // pressed: this card goes now
     if (pressed.menu) { E.ci = CARDS.length; E.ct = 0; }
     if (E.ct >= len) { E.ci++; E.ct = 0; }
-    if (E.ci >= CARDS.length) { E.st = 'choice'; E.t = 0; E.sel = 0; sfx('toll'); }
+    if (E.ci >= CARDS.length) { E.st = 'sting'; E.t = 0; }
+    return;
+  }
+  if (E.st === 'sting') {   // a small voice, very thinly spread
+    for (const [s, at] of STING) { const n = E.t - at; if (n > 0 && n % 5 === 0 && n / 1.6 < s.length) speak('v', s[Math.floor(n / 1.6)], 0, true); }
+    if (E.t > STING_END || (E.t > 20 && go())) { E.st = 'choice'; E.t = 0; E.sel = 0; sfx('toll'); }
     return;
   }
   if (E.st === 'choice') {
@@ -206,6 +221,11 @@ export function drawEnding(ctx) {
         ctx.fillStyle = PLATE; for (let x = px + 18 + textW(k); x < px + pw - 18 - textW(v); x += 3) ctx.fillRect(x, y + 6, 1, 1); });   // a dotted leader from the figure's name to it
     }
     if (E.t > 60 && (gt >> 5) & 1) text(ctx, hint('GO ON'), cx, vh - 13 - safe.b, DIM, { align: 0.5 });
+    return;
+  }
+  if (E.st === 'sting') {
+    ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, vw, vh); let on = null; for (const q of STING) if (E.t > q[1]) on = q; if (!on || E.t > STING_END - 30) return;
+    const s = sentence(on[0]), n = Math.floor((E.t - on[1]) / 1.6), y = Math.round(vh * 0.5); if (E.t - on[1] < 116) { read(ctx, s.slice(0, n), cx - (readW(s) >> 1), y, '#b8605a'); }
     return;
   }
   if (E.st === 'credits' || E.st === 'choice' || E.st === 'leave') { drawCredits(ctx, E, vw, vh, cx, safe, gt); if (E.st === 'leave') veil(ctx, 0, 0, vw, vh, NIGHT, Math.min(16, E.t)); }

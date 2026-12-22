@@ -143,7 +143,9 @@ person('stevie', {
     // at his side: he stands 11 px before her and looks the same way; her hand goes round his arm and her head comes down on his shoulder
     const by = { noF: true, zN: 14, yaw: 26, hn: [12.6, -36], handN: 'open' };
     const leanC = at([[b, 5, 0], [P({ ...by, hn: [8, -34], lean: 2, hip: [0, -0.2] }), 5, 0], [P({ ...by, hn: [13.4, -37], lean: 4, hip: [0.8, -0.4] }), 12, 0], [P({ ...by, lean: 7, hip: [1.4, -0.8], hold: 'level', face: 'blink' }), 6, 0], [P({ ...by, lean: 11, hip: [1.6, -1.2], hold: 'down', face: 'glad' }), 9, 0], [P({ ...by, lean: 12, hip: [1.6, -1.5], hold: 'down', face: 'glad' }), 20, 0]]);
-    return { stand, say, shy, laugh, reach, hug, lean: leanC }; },
+    // and across to him, with nothing in her hands
+    const come = stroll({ ...b }, { st: 3, t: 5, tw: 7, roll: 8, lean: 3, sw: 14, bob: 1.1, lift: 1, cw: 11 });
+    return { stand, say, shy, laugh, reach, hug, lean: leanC, come }; },
 });
 
 // Lily Belle the Veiled, enchanter: slight and straight, a night-blue robe to the ground worked with silver, a deep hood, a

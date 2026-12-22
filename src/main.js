@@ -139,7 +139,8 @@ function goRoom(id, x, y, face) {
   if (G.slide) endSlide(); enterRoom(id); const p = G.player;
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
-  G.save.room = id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
+  if (!G.room.passing) G.save.room = id;   // (a place a scene goes through is not where the journey stands: src/dawn.js)
+  G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
   spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); resetMagic(); camera(true); markSeen(); armScenario();
   arriveArea(); G.fade = 1; storeSave();
 }
@@ -233,6 +234,7 @@ function update() {
   if (G.got) { updateGot(); return; }   // the notice of a relic found, or of a machine worked: the world waits while he reads it
   if (G.cine) {   // a scene (src/cine.js; the first of them, at the Gate of Phobos, src/gatescene.js): it walks him, and the world waits on it
     if (G.cine.film) { filmTick(); if (G.goto) { const C = G.cine, g = G.goto; G.goto = null; goRoom(g.id, g.x, g.y, g.face); G.cine = C; if (g.then) g.then(); } } else gateTick();
+    { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // (a scene may go through rooms whose pictures are still coming)
     updatePlayer(); updateDoors(); updateFx(); if (G.cine) { if (G.cine.film) { zoomCheck(); filmCamera(); } else gateCamera(); } if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0; return;
   }
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn

@@ -2,7 +2,7 @@
 // castle's gate (src/keepgate.js) and the dawn over Bellmourn (src/dawn.js); the first of them all, on the bank at Phobos, has its
 // own (src/gatescene.js), and what is said here looks and sounds the same: film bars, a slip by whoever speaks, a voice each.
 //
-//   film(steps, { cast, camera, tick, world, top, hud, end, skip })     G.cine is the film while it plays (src/main.js runs it)
+//   film(steps, { cast, camera, tick, world, top, hud, over, end, skip })     G.cine is the film while it plays (src/main.js runs it)
 //
 // STEPS, played in order:  ['wait', n]  ['do', fn(C)]  ['till', fn(C, t) → done, most]  ['walk', x]  ['mark']
 //   ['say', who, text, { loud: 0 spoken, 1 raised, 2 screamed; small: under his breath; cut: the next speaker is on top of it;
@@ -45,7 +45,7 @@ export function filmTick() {
   if (s[0] === 'wait') { if (C.t >= s[1]) next(C); }
   else if (s[0] === 'do') { s[1](C); if (G.cine === C) next(C); }
   else if (s[0] === 'till') { if (s[1](C, C.t) || C.t >= (s[2] || 900)) next(C); }
-  else if (s[0] === 'walk') { const x = typeof s[1] === 'function' ? s[1](C) : s[1], d = x - p.x; if (Math.abs(d) < 4 || C.t > (s[2] || 420)) { p.vx = 0; next(C); } else force({ [d > 0 ? 'right' : 'left']: true }); }
+  else if (s[0] === 'walk') { const x = typeof s[1] === 'function' ? s[1](C) : s[1], d = x - p.x; if (Math.abs(d) < 4 || C.t > (s[2] || 420)) { p.vx = 0; next(C); } else { C.hop = Math.max(0, (C.hop || 0) - 1); if (p.onGround && C.t > 8 && !C.hop && Math.abs(p.x - (C.px ?? 1e9)) < 0.2) C.hop = 22; C.px = p.x; force({ [d > 0 ? 'right' : 'left']: true, jump: C.hop > 6 }); } }   // (something stands in his way: he goes over it)
   else if (s[0] === 'say') tickSay(C, s, any);
 }
 function skip(C) {
@@ -81,6 +81,7 @@ export function drawFilm(ctx) {
   const C = G.cine, v = G.view, safe = G.safe || { l: 0, r: 0, t: 0, b: 0 }, bar = Math.round(C.bars * BAR);
   if (C.o.hud) C.o.hud(ctx, C); if (C.dark > 0) veil(ctx, 0, 0, G.vw, G.vh, INK, Math.round(clamp(C.dark, 0, 1) * 16));
   ctx.fillStyle = INK; ctx.fillRect(0, 0, G.vw, bar); ctx.fillRect(0, G.vh - bar, G.vw, bar);
+  if (C.o.over) C.o.over(ctx, C);   // what is written on the dark itself
   if (C.bars >= 1 && !C.noSkip) { const t = (label('menu') || 'MENU') + ': SKIP', w = textW(t); C.skipAt = [G.vw - w - 26 - safe.r, G.vh - bar - 12]; text(ctx, t, G.vw - 6 - safe.r, G.vh - bar + ((bar - 7) >> 1), '#4c4f76', { align: 1 }); } else C.skipAt = null;
   const S = C.say; if (!S || !S.n) return; const w = C.cast[S.who] || STRAKER, at = w.at ? w.at(C) : null; if (!at) return;
   const wx = (x) => v.wx + (x - Math.round(G.cam.x)) * v.k, wy = (y) => v.wy + (y - Math.round(G.cam.y)) * v.k;
@@ -93,7 +94,8 @@ function slip(ctx, S, w, tx, ty, A) {
   const L = S.lines, W = Math.max(textW(name) + 4, ...L.map((l) => readW(l))) + 14, H = L.length * 11 + 19;
   let x = side === 'left' ? tx - W - 10 : side === 'right' ? tx + 10 : tx - W * (w.lean ?? 0.46), y = side === 'up' ? ty - H - 5 : ty - H * 0.5; x = Math.round(clamp(x, A.l, Math.max(A.l, A.r - W))); y = Math.round(clamp(y, A.t, Math.max(A.t, A.b - H)));
   if (loud) { y += Math.round((Math.random() - 0.5) * (loud + 1)); if (loud === 2) x += Math.round((Math.random() - 0.5) * 3); }
-  veil(ctx, x, y, W, H, INK, 14); ctx.fillStyle = rule; ctx.fillRect(x, y, W, 1); ctx.fillRect(x, y + H - 1, W, 1); ctx.fillRect(x, y + 10, textW(name) + 10, 1);
+  veil(ctx, x, y, W, H, INK, G.cine && G.cine.o.day ? 16 : 14);   // (by daylight the slip lets nothing through)
+  ctx.fillStyle = rule; ctx.fillRect(x, y, W, 1); ctx.fillRect(x, y + H - 1, W, 1); ctx.fillRect(x, y + 10, textW(name) + 10, 1);
   if (side === 'up') { const ax = clamp(Math.round(tx), x + 8, x + W - 9); if (y + H < ty + 4) { ctx.fillRect(ax - 2, y + H, 5, 1); ctx.fillRect(ax - 1, y + H + 1, 3, 1); ctx.fillRect(ax, y + H + 2, 1, 2); } }
   else { const m = clamp(Math.round(ty), y + 4, y + H - 5), d = side === 'left' ? 1 : -1, e = side === 'left' ? x + W : x - 1; for (const [r, n] of [[-1, 5], [0, 8], [1, 5]]) ctx.fillRect(d > 0 ? e : e - n + 1, m + r, n, 1); }
   text(ctx, name, x + 5, y + 2, w.dim || rule);

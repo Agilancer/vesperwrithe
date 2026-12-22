@@ -8,7 +8,7 @@ import { TILE } from '../../src/rooms.js';
 import { SMITHY } from '../../src/town.js';
 import { MODE } from './bm_mat.mjs';
 import * as SOIL from './woods_soil.mjs';
-import { Town, M, OAK } from './town_light.mjs';
+import { SUN, Town, M, OAK } from './town_light.mjs';
 import { inRect, house as house2, lantern } from './town_build.mjs';
 import { rect as quad } from './woods_works.mjs';
 import * as T from './town_street.mjs';
@@ -16,7 +16,7 @@ import * as G from './town_goods.mjs';
 import * as Y from './town_yards.mjs';
 import * as C from './town_minster.mjs';
 import { paintLodge as lodge } from './town_lodge.mjs';
-const min2 = Math.min, open = (room) => ({ room, W: room.w * TILE, H: room.h * TILE, FLY: (room.h - 2) * TILE, back: new Img(room.w * TILE, room.h * TILE), tiles: new Img(room.w * TILE, room.h * TILE), front: new Img(room.w * TILE, room.h * TILE), lamps: [], lights: [], smoke: [], moon: room.inside ? 0 : 1 }), done = (P, pools = []) => ({ back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, smoke: P.smoke, pools, ...(P.moths || P.canopy ? { air: { moths: P.moths || [], leaves: P.canopy || [] } } : {}) });
+const min2 = Math.min, open = (room) => dawned({ room, W: room.w * TILE, H: room.h * TILE, FLY: (room.h - 2) * TILE, back: new Img(room.w * TILE, room.h * TILE), tiles: new Img(room.w * TILE, room.h * TILE), front: new Img(room.w * TILE, room.h * TILE), lamps: [], lights: [], smoke: [], moon: room.inside ? 0 : 1 }), dawned = (P) => (SUN.on ? SUN.enter(P) : P), done = (P, pools = []) => ({ back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, smoke: P.smoke, pools, ...(P.moths || P.canopy ? { air: { moths: P.moths || [], leaves: P.canopy || [] } } : {}) });
 
 
 
