@@ -8,7 +8,7 @@
 import { knight, f, Lord, gothic, tread, breathing, show, lunge, swath, V3, PAL, INK, lum, step, nq, clamp, lerp, metal, cuirass, wear, eyeOf, horn, haft, blade, hilt, edgeOf, HUNG, CAPE, TABARD, VEE, clothPaint, shield, shiftTone } from './_panoply.mjs';
 import { P2, HERO, ENV, Img, C, bayer } from './_pk.mjs';
 import { sky, keep, ashlar, gallery, battlement, tone, dith, R as AR, bake as bakeAtlas } from './_arena.mjs';
-import { markPaint } from './_knight.mjs';
+import { vee, shield as arms, banner, LIVERY } from '../heraldry.mjs';
 
 const { add, unit } = V3, K = 3.1, PL = P2.plate, GD = ENV.gold, RD = P2.red, ST = PAL.FOES_GARRISON.steel, FL = ENV.flame, IR = ENV.iron, LE = HERO.leather, VOID = PL[0], WL = 47;
 const gilt = (n, d = 0) => GD[clamp(step(lum(n), [0.05, 0.45, 0.84]) + 1 + d, 0, 5)], red = (n, d = 0) => RD[clamp(step(lum(n), [0.05, 0.42, 0.8]) + 1 + d, 0, 4)], iron = (n, d = 0) => IR[clamp(step(lum(n), [0.05, 0.4, 0.75, 0.93]) + 1 + d, 0, IR.length - 1)];
@@ -155,12 +155,18 @@ function props() {
       I.poly([[cx - 5, h], [cx + 5, h], [cx + 3 + lean, h - ht], [cx - 2 + lean, h - ht + 2]], (x, y) => tone(St, (x < cx + lean ? 0.62 : 0.38) - (h - y) * -0.004)); I.line(cx - 2 + lean, h - ht + 2, cx + 3 + lean, h - ht, St[6]); }
     for (let i = 0; i < 5; i++) I.rect(4 + ((i * 11 + k * 5) % 32), 4 + ((i * 7 + k * 3) % 12), 2, 2, St[(i + k) % 2 ? 4 : 3]);
     out.push(['ap_rock' + k, I, 20, h]); }
-  // a pavise: a tall wooden shield on a prop leg, painted in the city's red with his ring and horns, iron bound
-  for (const broken of [0, 1]) { const w = 44, h = 70, I = new Img(w, h);
-    I.poly([[30, h], [36, h], [26, 20], [22, 22]], Wd[1]);
-    const top = broken ? 30 : 0; I.poly([[4, h - 2], [38, h - 2], [38, 8 + top], [21, top], [4, 8 + top]], (x, y) => (x < 7 || x > 35 || y > h - 6 ? Ir[x < 7 ? 4 : 2] : tone(red, 0.5 - (x - 4) * 0.008 + (y < 14 + top ? 0.1 : 0))));
-    if (!broken) markPaint(I, [21, 30], { plate: P2.plate, red: ENV.flame }, 1.3);
-    else for (let i = 0; i < 5; i++) I.poly([[6 + i * 7, 8 + top + (i & 1) * 4], [12 + i * 7, 4 + top + ((i + 1) & 1) * 5], [10 + i * 7, 12 + top]], Wd[4]);
+  // a pavise: a tall wooden shield on a prop leg, painted in the city's red with Velscour's V on it, iron bound
+  // boards under red leather, a raised spine down the middle of it, a rim of studded iron, and spikes to stand it in the ground
+  for (const broken of [0, 1]) { const w = 44, h = 70, I = new Img(w, h), RL = LIVERY.red.field, GL = LIVERY.red.metal, R = (i) => RL[clamp(Math.round(i), 0, RL.length - 1)];
+    I.poly([[31, h], [36, h], [27, 18], [23, 20]], Wd[1]); I.line(31, h - 1, 24, 20, Wd[3]);
+    const jag = [31, 25, 29, 21, 27, 33, 26, 30, 23], L0 = 4, R0 = 38, crown = (x) => 9 - Math.sqrt(Math.max(0, 1 - ((x - 21) / 17.5) ** 2)) * 8, top = (x) => (broken ? jag[clamp(((x - L0) / 4) | 0, 0, 8)] + ((x * 3) % 4) : Math.round(crown(x)));
+    for (let x = L0; x <= R0; x++) for (let y = top(x); y < h - 5; y++) {
+      const e = Math.min(x - L0, R0 - x), rt = !broken && y - top(x) < 3, foot = y > h - 9;
+      if (e < 3 || rt || foot) { const stud = e === 1 && y % 7 === 3 || foot && x % 6 === 3 && y === h - 7; I.px(x, y, stud ? Ir[5] : x - L0 < 1 || rt && y === top(x) ? Ir[4] : x === R0 || y === h - 6 ? Ir[1] : Ir[x < 21 ? 3 : 2]); continue; }
+      const sp = Math.abs(x - 21), v = sp < 4 ? (x < 21 ? 3.6 : 1.6) : x < 21 ? 2.6 - (sp - 4) * 0.02 : 1.9 - (sp - 4) * 0.05; I.px(x, y, R(e === 3 || sp === 4 && x > 21 ? v - 1 : v)); }
+    for (let k = 0; k < 4; k++) I.poly([[6 + k * 9, h - 5], [11 + k * 9, h - 5], [8.5 + k * 9, h]], Ir[k & 1 ? 2 : 3]);
+    if (!broken) vee(I, 21, 17, 23, GL, { crown: true, shadow: RL[0] });
+    else for (let x = L0 + 1; x < R0; x++) { const y = top(x); I.px(x, y, Wd[4]); I.px(x, y + 1, Wd[3]); I.px(x, y + 2, Wd[2]); }   // the torn ends of the boards
     out.push([broken ? 'ap_pavise_broken' : 'ap_pavise', I, 22, h]); }
   // a mark on the flags where the bolts will fall: the red of the wall walk's lanterns caught on the stones
   { const I = new Img(36, 8); I.ellipse(18, 4, 17, 3.6, (x, y) => (bayer(x, y) < 0.55 ? (Math.abs(x + 0.5 - 18) < 8 ? red[5] : red[4]) : 0)); out.push(['ap_mark', I, 18, 6]); }
@@ -196,10 +202,10 @@ export function bakeArena() {
     const ax = w - 56, ay = h - 6 * T, aw = 104;
     for (let y = ay - 40; y < h; y++) for (let x = ax - aw / 2; x < ax + aw / 2; x++) { const dx = (x - ax) / (aw / 2), r = y < ay ? Math.hypot(dx, (y - ay) / 40) : Math.abs(dx); if (r < 1) I.px(x, y, r > 0.84 ? S[r > 0.92 ? 5 : 3] : C('#06050e')); }
     for (let x = ax - aw / 2 + 10; x < ax + aw / 2 - 8; x += 12) { I.rect(x, ay - 34, 4, 22, AR.iron[2]); I.rect(x, ay - 34, 1, 22, AR.iron[4]); I.poly([[x, ay - 12], [x + 4, ay - 12], [x + 2, ay - 4]], AR.iron[3]); }
-    // the arms over the gate: Velscour's ring and horns, carved and painted
-    markPaint(I, [ax, ay - 66], { plate: S, red: P2.red }, 2.4);
+    // the arms over the gate: Velscour's V on his shield
+    arms(I, ax, ay - 96, { w: 40 });
     // banners of the city's red down the towers
-    for (const bx of [26, w - 140]) { I.rect(bx, 70, 30, 120, P2.red[2]); I.rect(bx, 70, 3, 120, P2.red[4]); I.poly([[bx, 190], [bx + 30, 190], [bx + 15, 204]], P2.red[2]); I.rect(bx - 2, 66, 34, 4, AR.iron[3]); }
+    for (const bx of [41, w - 125]) banner(I, { cx: bx, top: 66, w: 40, len: 136, bare: false });
     list.push(['gatehouse', I, w / 2, h]); }
   // the west end: the road's last bend comes in through a lower arch in the wall
   { const w = 16 * T, h = 16 * T, I = new Img(w, h), S = AR.stone;
