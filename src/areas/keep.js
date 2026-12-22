@@ -26,7 +26,7 @@ const over = (r, o = {}) => { r.wsky = stormSky({ up: 20, near: false, ...o }); 
 const open = (r, K, f) => {
   shellOf(r);
   r.trialDoors = () => r.links.filter((l) => l.dir === 'W' || l.dir === 'E').map((l) => { const y = l.j * 25 + l.f, x = l.dir === 'W' ? 0 : r.w - 1; return { x: x * TILE, y: (y - 4) * TILE, w: TILE, h: 4 * TILE, trial: true }; });
-  f(); delete r.trialDoors; cutLinks(r); if (!r.wsky) over(r);
+  f(); delete r.trialDoors; cutLinks(r);
 };
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });

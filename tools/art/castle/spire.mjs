@@ -1,13 +1,13 @@
 // The Throne Spire of Castle Velscour (src/areas/spire.js), every room but the last painted whole on the mason
 // (tools/art/mason.mjs) with its own pieces (spirework.mjs).
 import * as S2 from './spireparts.mjs';
-import { front, kingHead, KING, TRIMB, WALLB, NEARB, JET, POR, VEL, jetW, jetN, jetT, jetD, porW, porT, porD, thorn, velv, GIL, GILD, GLT, jetWall, course, dado, dados, ribs, colonnade, louvre, wheel, shaft, pier, spike, horns, storm, niche, king, chain, corona, coronaLamp, branch, brazier, sconce, drape, cloths, mk, vault, standStatue, statueKnight, lineBox, rounds, vee, relief, veeAt, CAPS, Mason, M, ST, IR, GD, BZ, E, Img, hash, rng, clamp, vnoise, lerp, quad, disc, inRect, arch, TILE, late, candle, ringBand, mod, box } from './spirework.mjs';
+import { dress, leave, front, kingHead, KING, TRIMB, WALLB, NEARB, JET, POR, VEL, jetW, jetN, jetT, jetD, porW, porT, porD, thorn, velv, GIL, GILD, GLT, jetWall, course, dado, dados, ribs, colonnade, louvre, wheel, shaft, pier, spike, horns, storm, niche, king, chain, corona, coronaLamp, branch, brazier, sconce, drape, cloths, mk, vault, standStatue, statueKnight, lineBox, rounds, vee, relief, veeAt, CAPS, Mason, M, ST, IR, GD, BZ, E, Img, hash, rng, clamp, vnoise, lerp, quad, disc, inRect, arch, TILE, late, candle, ringBand, mod, box } from './spirework.mjs';
 import { shield } from '../heraldry.mjs';
 import { armsRack } from '../phobos/barbican.mjs';
 import { tomb, effigy } from '../phobos/graveyard.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, f = 368;
 const face = (B, ...a) => (B.faces ||= []).push((G) => front(G, ...a));   // (a raised floor's front is on the layer he walks on)
-const fin = (B, air = {}, o = {}) => { if (B.faces) B.more = [...(B.more || []), ...B.faces]; B.masonry(); const T = B.P.tiles; if (T?.a) B.P.lights = B.P.lights.filter((l) => l.lamp !== 3 || !T.a(round(l.x), round(l.y) + 4)); return B.done({ air, ...o }); };
+const fin = (B, air = {}, o = {}) => { if (B.faces) B.more = [...(B.more || []), ...B.faces]; const beams = dress(B, () => B.masonry()), T = B.P.tiles; if (T?.a) B.P.lights = B.P.lights.filter((l) => l.lamp !== 3 || !T.a(round(l.x), round(l.y) + 4)); const D = B.done({ air: beams.length && !air.beams ? { ...air, beams } : air, ...o }); leave(); return D; };
 
 // the row a flight's steps are at over x, or y if none passes
 const lineOver = (B, x, y = 9999) => { for (const q of B.flights) { const u = q.d > 0 ? x - q.X : q.X - x; if (u > 0 && u < q.n * TILE) y = min(y, q.Y - u); } return y; };
