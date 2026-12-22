@@ -24,7 +24,7 @@ const HEADS = [0, 1, 2].map((v) => grid(`
   .g3324455..
   .gg32mm4...
   ..g3344....
-  ...g33.....`, { b: BONE[3], B: BONE[5], g: PELT[2], 2: SKIN[1], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], E: [SKIN[0], SOUL[3], SOUL[4]][v], W: [SKIN[2], SOUL[4], SOUL[5]][v] }));
+  ...g33.....`, { b: BONE[3], B: BONE[5], g: PELT[2], 2: SKIN[1], 3: SKIN[2], 4: SKIN[4], 5: SKIN[5], m: SKIN[0], E: [SKIN[0], SOUL[3], SOUL[4]][v], W: [SKIN[2], SOUL[4], SOUL[5]][v] }));
 const SKULLP = { 3: BONE[2], 4: BONE[3], 5: BONE[4], m: D.marrow[0], s: SOUL[4], k: ENV.iron[2], K: ENV.iron[4] };
 // the skull caged at the staff's head: v 0 dark, 1 its eyes lit
 const CAGED = [0, 1].map((v) => grid(`
@@ -52,7 +52,7 @@ const base = () => ({ hip: [-2, -16], lean: 24, nod: 0, near: [7, 6], nk: 0, gri
 function paint(st, f, p) {
   const { P } = st, ox = st.frame.ox, oy = st.frame.oy, W = (q) => [q[0] - ox, q[1] - oy], j = f.j;
   const JT = joint(P(p.hip), 180 - p.lean, 3), wT = (s, t) => W(JT.at(s, t)), SN = wT(13, 3), SF = wT(13.4, 4.6), TN = add(SN, p.near);
-  const free = p.staffFree, tip = free ? free.tip : p.tip, grip = free ? add(tip, dir(free.a), 24) : p.grip, JS = joint(P(grip), angOf(P(tip), P(grip)), 2), foot = -hypot(grip[0] - tip[0], grip[1] - tip[1]);
+  const free = p.staffFree, tip = free ? free.tip : add(p.tip, [3, 0]), grip = free ? add(tip, dir(free.a), 24) : add(p.grip, [3, 0]), JS = joint(P(grip), angOf(P(tip), P(grip)), 2), foot = -hypot(grip[0] - tip[0], grip[1] - tip[1]);
   const arm = (L, S, T, far) => {
     const el = ikp(S, T, 7, 7, 1).mid, Sk = far ? SKIN_F : SKIN, Rg = far ? RAG_F : RAG;
     st.limb(L, el, T, 1.7, 1.3, Sk, { bevel: 1, base: 0.62, contrast: 0.5 }); st.limb(L, S, mix(S, el, 1.1), 2.6, 2.6, Rg, { belly: 0.1, bevel: 1.8, base: 0.56, contrast: 0.6 });
@@ -112,8 +112,8 @@ function poseOf(f) {
   if (name === 'idle') { const b = T([0, 0, 1, 1, 1, 0, 0, 0], j); p.hip = [-2, -16 + b]; p.grip = [15, -24 + b]; p.near = [7 + T([0, 1, 1, 0, 0, -1, -1, 0], j), 6 - b]; p.nk = j >= 4 && j <= 6 ? 1 : 0; p.eyes = j === 7 ? 0 : 1; p.nod = T([0, 4, 6, 4, 0, -4, -6, -4], j); p.lit = j === 3 ? 1 : 0; }
   else if (name === 'walk') { const q = (j + 4) % 8, b = T([0, 1, 0, -1, 0, 1, 0, -1], j); p.hip = [-2 + b, -16 - Math.abs(b)]; p.lean = 28; p.sway = -STEP[(j + 7) % 8]; p.feet = [-1 + STRIDE * STEP[j], LIFT[j], -1 + STRIDE * STEP[q], LIFT[q]]; p.tip = [16 + STRIDE * STEP[q], -LIFT[q]]; p.grip = [15 + STRIDE * STEP[q] * 0.3, -24 - LIFT[q]]; p.near = [6 - STEP[j], 6]; }
   else if (name === 'attack') {   // the staff heaved up over her hump (held), and brought down cage first
-    p.tip = T([[16, 0], [8, -10], [-6, -22], [-8, -24], [14, -30], [26, -8], [24, 0], [16, 0]], j); p.grip = T([[15, -24], [10, -28], [4, -32], [3, -33], [10, -26], [12, -18], [13, -20], [15, -24]], j);
-    if (j >= 2 && j <= 5) { const g = p.grip, t = p.tip; p.tip = add(g, [-(t[0] - g[0]), -(t[1] - g[1])].map((v) => v * 0.6)); p.flip = [t[0], t[1]]; }
+    p.tip = T([[16, 0], [15, -6], [12, -14], [12, -14], [-4, -22], [2, -36], [4, -30], [16, 0]], j); p.grip = T([[15, -24], [11, -27], [6, -30], [6, -31], [8, -32], [12, -24], [13, -22], [15, -24]], j);
+    if (j === 4) p.arc = [[0, -55], [13, -60], [25, -56], [32, -49]]; if (j === 5) p.arc = [[32, -49], [37, -36], [37, -20], [32, -3]];
     p.lean = T([24, 16, 8, 6, 30, 40, 34, 24], j); p.hip = [-2 + T([0, -1, -2, -2, 2, 4, 2, 0], j), -16]; p.eyes = j >= 1 && j <= 5 ? 2 : 1; p.lit = j >= 2 && j <= 5 ? 1 : 0; p.feet = [5 + (j >= 4 && j <= 6 ? 4 : 0), 0, -7, 0]; p.dust = j === 5;
   } else if (name === 'curse') {   // the cage shaken at him, its skull's eyes lit; her free hand claws the curse out of it
     p.tip = T([[16, 0], [16, -3], [15, -6], [14, -8], [14, -8], [16, -5], [18, 0], [18, 0], [17, 0], [16, 0], [16, 0], [16, 0]], j); p.grip = T([[15, -24], [15, -27], [14, -30], [13, -32], [13, -32], [15, -29], [17, -23], [17, -23], [16, -24], [15, -24], [15, -24], [15, -24]], j);

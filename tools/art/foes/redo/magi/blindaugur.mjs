@@ -15,45 +15,41 @@ const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ?
 
 // his head (pivot: the top of the neck): shaven, the eyes bound, the third eye on his brow; v its light
 const HEADS = [0, 1, 2].map((v) => grid(`
-  ..4555544.
-  .455555554
-  .45555T554
+  ...45554..
+  ..4555555.
+  .45555T55.
   .rRRRRRRRr
-  rrRRRRRRr.
-  .345555545
+  rrRRRRRRRr
   .34555554.
-  ..3455m5..
-  ..344555..
-  ...3344...
-  ....33....`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], r: SILK[1], R: SILK[3], T: [SKIN[2], HOLY[3], HOLY[4]][v] }));
+  .3445553455
+  ..3435554.
+  ..344mmm4.
+  ...34455..
+  ....3344..`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], r: SILK[1], R: SILK[3], T: [SKIN[2], HOLY[3], HOLY[4]][v] }));
 // the great eye on the staff: v 0 its lid down, 1 open, 2 blazing
-const EYES = [0, 1, 2].map((v) => grid(v ? `
-  ...ggggg...
-  .ggwwwwwgg.
-  gwwwiiiwwwg
-  gwwiIpIiwwg
-  gwwwiiiwwwg
-  .ggwwwwwgg.
-  ...ggggg...` : `
-  ...ggggg...
-  .ggGGGGGgg.
-  gGGGGGGGGGg
-  ghhhhhhhhhg
-  gwwwwwwwwwg
-  .ggwwwwwgg.
-  ...ggggg...`, { g: GOLD[3], G: GOLD[4], h: GOLD[1], w: v > 1 ? HOLY[4] : GOWN[4], i: HOLY[v > 1 ? 3 : 2], I: HOLY[v > 1 ? 4 : 3], p: v > 1 ? HOLY[4] : GOLD[0] }));
+// (9 x 13, larger than his hand: it is the whole of him), looking back, ahead and on
+function eyeImg(v, look) {
+  const im = new Img(13, 9);
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 13; x++) {
+    const d = ((x - 6) / 6.5) ** 2 + ((y - 4) / 4.5) ** 2; if (d > 1) continue;
+    const ring = d > 0.6, ix = x - 6 - look * 2, iy = y - 4, iris = Math.abs(ix) <= 2 && Math.abs(iy) <= 2 && Math.abs(ix) + Math.abs(iy) < 4, pup = (ix === 0 || ix === -1) && (iy === 0 || iy === -1);
+    im.px(x, y, ring ? (y < 4 ? GOLD[4] : GOLD[3]) : v === 0 ? (y < 5 ? GOLD[4] : y === 5 ? GOLD[1] : GOWN[4]) : pup ? (v > 1 ? HOLY[4] : GOLD[0]) : iris ? HOLY[v > 1 ? 3 : 2] : v > 1 ? HOLY[4] : GOWN[4]);
+  }
+  return im;
+}
+const EYES = [0, 1, 2].map((v) => [-1, 0, 1].map((l) => eyeImg(v, l)));
 
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
 }
 function staff(L, J, foot, v, j) {
   const top = foot + 58; tube(L, [J.at(foot, 0), J.at(top, 0)], [2, 2.2], dim(GOLD, 1), 3); for (const s of [foot + 2, foot + 30, top - 2]) tube(L, [J.at(s, -2.2), J.at(s, 2.2)], 1.4, GOLD, 4, { flat: true });
-  const c = J.at(top + 5, 0).map(R); L.blit(EYES[v], c[0] - 5, c[1] - 3);
-  if (v > 1) for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + (j & 1) * 0.5, r0 = 8, r1 = 11 + (i & 1) * 3; L.line(R(c[0] + Math.cos(a) * r0), R(c[1] + Math.sin(a) * r0 * 0.8), R(c[0] + Math.cos(a) * r1), R(c[1] + Math.sin(a) * r1 * 0.8), i & 1 ? HOLY[3] : HOLY[4]); }
+  const c = J.at(top + 6, 0).map(R); L.blit(EYES[v][[1, 2, 2, 1, 0, 0, 1, 1][j & 7]], c[0] - 6, c[1] - 4);
+  if (v > 1) for (let i = 0; i < 6; i++) { const a = (i / 6) * 6.28 + (j & 1) * 0.5, r0 = 9, r1 = 12 + (i & 1) * 3; L.line(R(c[0] + Math.cos(a) * r0), R(c[1] + Math.sin(a) * r0 * 0.8), R(c[0] + Math.cos(a) * r1), R(c[1] + Math.sin(a) * r1 * 0.8), i & 1 ? HOLY[3] : HOLY[4]); }
   return J.at(top + 5, 0);
 }
 
-const base = () => ({ hip: [-1, -34], lean: 2, nod: 0, near: [12, 0], grip: [16, -44], tip: [17, 0], eye: 1, third: 1, sway: 0, toes: [3, 0, -4, 0], d: 0 });
+const base = () => ({ hip: [-1, -34], lean: 2, nod: 0, near: [13, 9], grip: [16, -44], tip: [17, 0], eye: 1, third: 1, sway: 0, toes: [3, 0, -4, 0], d: 0 });
 function paint(st, f, p) {
   const { P } = st, ox = st.frame.ox, oy = st.frame.oy, W = (q) => [q[0] - ox, q[1] - oy], j = f.j;
   const JT = joint(P(p.hip), 180 - p.lean, 3), wT = (s, t) => W(JT.at(s, t)), SN = wT(22, 2), SF = wT(22.4, 4), TN = add(SN, p.near);
@@ -75,7 +71,9 @@ function paint(st, f, p) {
   st.part((L) => { toe(L, p.toes[2], p.toes[3], true); if (!p.toeFront) toe(L, p.toes[0], p.toes[1], false); });
   st.part((L) => {
     const top = [JT.at(2, -6.4), JT.at(1, -2.2), JT.at(1, 2.2), JT.at(2, 6.4)], hem = [[-11 - p.d + p.sway, -2], [-5 + p.sway * 0.6, -1], [2 + p.sway * 0.6, -1], [8 + p.d + p.sway, -3]].map(P);
-    drape(L, top, hem, GOWN, { folds: 5, depth: 0.22, base: 0.6, lean: 0.1, trim: dim(GOLD, 1), trimW: 2, phase: p.sway * 0.2 });
+    const dm = drape(L, top, hem, GOWN, { folds: 3, depth: 0.3, base: 0.62, lean: 0.1, trim: dim(GOLD, 1), trimW: 2, phase: p.sway * 0.2 }), on = (x, y) => !dm || !dm.a || dm.a(x, y);
+    L.poly([JT.at(2, -6.4), JT.at(1, -3.4), add(hem[0], [5, -3]), add(hem[0], [0, -3])], (x, y) => (on(x, y) ? GOWN[2] : 0));
+    for (const [t, k, dx] of [[-1, 1, 0], [3.4, 2, 1]]) { const a = JT.at(0, t), b = add(hem[k], [dx, -3]); for (const o of [0, 1]) L.line(R(a[0]) + o, R(a[1]), R(b[0]) + o, R(b[1]), GOWN[o ? 2 : 1]); }
     if (p.knee) { const q = P([p.knee[0], -18]); sculpt(L, [[q[0] - 2.5, q[1] - 6], [q[0] + 2, q[1] - 5], [q[0] + 3.2, q[1] + 1], [q[0] + 1.5, q[1] + 8], [q[0] - 2, q[1] + 7]], GOWN, { bevel: 2, base: p.knee[1] ? 0.8 : 0.68, contrast: 0.4 }); }
     if (p.toeFront) toe(L, p.toes[0], p.toes[1], false);
   }, { sep: GOWN[0] });
@@ -114,11 +112,11 @@ const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0
 function poseOf(f) {
   const p = base(), { name, j } = f;
   if (name === 'back') { const b = poseOf({ ...f, name: 'walk', j: 7 - j }); b.lean = 0; return b; }
-  if (name === 'idle') { const b = T([0, 0, 0, 1, 1, 1, 0, 0], j); p.hip = [-1, -34 + b]; p.grip = [16, -44 + b]; p.near = [12 + T([0, 0, 1, 2, 2, 1, 0, 0], j), 0 - b + T([0, -1, -1, 0, 0, 1, 1, 0], j)]; p.third = j >= 3 && j <= 5 ? 2 : 1; p.eye = j === 7 ? 0 : 1; p.nod = T([0, 0, -2, -3, -3, -2, 0, 0], j); }
+  if (name === 'idle') { const b = T([0, 0, 0, 1, 1, 1, 0, 0], j); p.hip = [-1, -34 + b]; p.grip = [16, -44 + b]; p.near = [13 + T([0, 0, 1, 2, 2, 1, 0, 0], j), 9 - b + T([0, -1, -1, 0, 0, 1, 1, 0], j)]; p.third = j >= 3 && j <= 5 ? 2 : 1; p.eye = j === 7 ? 0 : 1; p.nod = T([0, 0, -2, -3, -3, -2, 0, 0], j); }
   else if (name === 'walk') {
     const q = (j + 4) % 8, b = T([0, 1, 0, -1, 0, 1, 0, -1], j) * 0.5; p.hip = [-1, -34 - R(b)]; p.lean = 4; p.sway = STEP[(j + 7) % 8] * 0.8; p.toeFront = STEP[j] >= 1;
     p.knee = STEP[j] >= 1 ? [3 + STRIDE * STEP[j] * 0.5, 1] : STEP[q] >= 1 ? [1 + STRIDE * STEP[q] * 0.5, 0] : null; p.toes = [2 + STRIDE * STEP[j], LIFT[j], -3 + STRIDE * STEP[q], LIFT[q]];
-    p.tip = [17 + STRIDE * STEP[q], -LIFT[q] * 1.4]; p.grip = [16 + STRIDE * STEP[q] * 0.3, -44 - LIFT[q]]; p.near = [13, -1 + T([0, 1, 0, -1], j & 3)];
+    p.tip = [17 + STRIDE * STEP[q], -LIFT[q] * 1.4]; p.grip = [16 + STRIDE * STEP[q] * 0.3, -44 - LIFT[q]]; p.near = [13, 9 + T([0, 1, 0, -1], j & 3)];
   } else if (name === 'cast') {   // the staff lifted high, its eye blazing; his open hand follows him as the mark does; then it closes
     p.tip = T([[17, 0], [16, -5], [15, -11], [14, -14], [14, -14], [15, -12], [17, -2], [17, 0], [17, 0], [17, 0], [17, 0], [17, 0]], j); p.grip = T([[16, -44], [15, -49], [14, -55], [13, -58], [13, -58], [14, -56], [16, -46], [16, -44], [16, -44], [16, -44], [16, -44], [16, -44]], j);
     p.near = T([[12, 0], [13, 2], [14, 5], [14, 7], [14, 7], [13, 6], [10, 8], [10, 6], [11, 3], [12, 1], [12, 0], [12, 0]], j); p.eye = T([1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1], j); p.third = j >= 1 && j <= 7 ? 2 : 1; p.lean = T([2, 0, -3, -5, -5, -3, 6, 6, 4, 3, 2, 2], j); p.nod = T([0, -4, -8, -10, -10, -6, 6, 6, 3, 1, 0, 0], j);

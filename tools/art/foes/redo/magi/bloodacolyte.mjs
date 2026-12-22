@@ -8,24 +8,24 @@ import { ribbon, band } from '../../../rig.mjs';
 
 const K = { w: 8, h: 54 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
-const RED = G.motley, ROBE = dim(G.motley, 1), SKIN = D.skin, RAG = D.hemp, STEEL = G.steel, BRASS = G.brass, WOOD = ENV.wood, HAIR = G.black, DUSTC = [ENV.bark[3], ENV.bark[4], D.hemp[3]];
+const RED = G.motley, ROBE = dim(G.motley, 1), SKIN = D.skin, RAG = D.hemp, STEEL = G.steel, BRASS = G.brass, WOOD = ENV.wood, HAIR = G.black, APRON = D.parch, DUSTC = [ENV.bark[3], ENV.bark[4], D.hemp[3]];
 const ROBE_F = dim(ROBE, 1), SKIN_F = dim(SKIN, 2), RED_F = dim(RED, 2);
 const GLOW = new Set([RED[4]]);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
-// his head (pivot: the top of the neck): shaven on the near side, the brow painted red, a hollow eye turned on him
+// his head (pivot: the top of the neck): shaven, a blood-soaked cloth bound over his eyes, runs of it down his cheeks
 const HEADS = [0, 1, 2].map((v) => grid(`
-  ...hhhh...
-  ..h44555..
-  .hh455555.
-  .hhrrrrrr.
-  .h4rmEWr5.
-  .h34555545
-  ..3455554.
+  ...4555...
+  ..455555..
+  .45555555.
+  .rRRRRRRRr
+  .RRRrRRrRR
+  .34R555R45
+  ..3R5554R.
   ..345mm5..
   ..3445555.
   ...3344...
-  ....33....`, { h: HAIR[1], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], r: RED[3], E: [SKIN[0], SKIN[0], RED[4]][v], W: [SKIN[2], SKIN[5], SKIN[5]][v] }));
+  ....33....`, { h: HAIR[1], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], r: RED[1], R: RED[3], E: [SKIN[0], SKIN[0], RED[4]][v], W: [SKIN[2], SKIN[5], SKIN[5]][v] }));
 
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
@@ -63,8 +63,11 @@ function paint(st, f, p) {
     for (const [u, n] of [[0.2, 4], [0.55, 3], [0.85, 5]]) { const q = mix(hem[0], hem[3], u); L.poly([[q[0] - 1.6, q[1] + 2], [q[0], q[1] - n], [q[0] + 1.6, q[1] + 2]], 0); }
     const m = sculpt(L, JT.pts([[0, -6.4], [10, -6], [19, -5], [22.6, -2], [22, 3], [18, 5.6], [10, 6.2], [0, 6.6]]), ROBE, { bevel: 3.2, base: 0.56, contrast: 0.62 });
     for (const [s, t, w, h] of [[14, 1, 3, 9], [9, 3, 2, 7], [15, -3, 2, 5]]) { const q = JT.at(s, t).map(R); for (let y = 0; y < h; y++) for (let x = 0; x < w - (y > h - 3 ? 1 : 0); x++) if (m.a(q[0] + x, q[1] + y)) L.px(q[0] + x, q[1] + y, y < 2 ? RED[3] : RED[2]); }   // where it has run
-    L.poly(JT.pts([[0.4, -6.6], [2.8, -6.4], [2.4, 6.4], [0.2, 6.8]]), (x, y) => (JT.st(x, y)[0] > 1.6 ? RED[3] : RED[1]));
-    const b = JT.at(0, 6.4); sculpt(L, [add(b, [-1, 0]), add(b, [6, 0]), add(b, [5, 4]), add(b, [3, 5.4]), add(b, [0, 4])], BRASS, { bevel: 1.4, base: 0.62, contrast: 0.6 }); L.rect(R(b[0]), R(b[1]), 5, 1, RED[2]);
+    const ap = sculpt(L, [JT.at(17.6, 2.6), JT.at(16.6, 6), JT.at(2, 6.6), hem[3], add(hem[2], [0, 0]), JT.at(2, 1.4)], APRON, { bevel: 2, base: 0.66, contrast: 0.5 });
+    for (const [s, t, w, h] of [[12, 3.4, 3, 6], [5, 4.4, 4, 4], [-5, 3, 3, 7], [-9, 5, 4, 3]]) { const q = JT.at(s, t).map(R); for (let y = 0; y < h; y++) for (let x = 0; x < w - (y > h - 3 ? 1 : 0) - (y === 0 ? 1 : 0); x++) if (ap.a(q[0] + x, q[1] + y)) L.px(q[0] + x, q[1] + y, y < 2 ? RED[3] : RED[2]); }
+    const n0 = JT.at(22, 1), n1 = JT.at(17.6, 4); L.line(R(n0[0]), R(n0[1]), R(n1[0]), R(n1[1]), APRON[2]);
+    tube(L, [JT.at(2.4, -6.6), JT.at(2, 0), JT.at(2.4, 6.6)], 1.6, RAG, 4, { flat: true }); const kn = JT.at(1.6, 4).map(R); L.rect(kn[0] - 1, kn[1], 3, 3, RAG[5]); L.rect(kn[0], kn[1] + 3, 1, 4, RAG[3]);
+    const b0 = JT.at(2, -6.2), b = [b0[0] - 3 - p.sway * 0.5, b0[1] + 7]; L.line(R(b0[0]), R(b0[1]), R(b[0] + 3), R(b[1]), RAG[4]); sculpt(L, [add(b, [-1, 0]), add(b, [6, 0]), add(b, [5, 4]), add(b, [3, 5.4]), add(b, [0, 4])], BRASS, { bevel: 1.4, base: 0.62, contrast: 0.6 }); L.rect(R(b[0]), R(b[1]), 5, 1, RED[2]);
   }, { sep: ROBE[0] });
   // ---- the head
   const N = add(wT(23.4, 2.2), [p.nod * 0.12, 0]);
