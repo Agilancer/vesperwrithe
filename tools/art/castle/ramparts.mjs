@@ -1,0 +1,241 @@
+// The Outer Ramparts (src/areas/ramparts.js), every room but the Wyvern's painted whole on the mason (tools/art/mason.mjs): the
+// castle's stone and light (spirework.mjs) with a garrison's work in it (wallworks.mjs), and the storm behind every opening.
+import * as X from './wallworks.mjs';
+import * as K2 from './keepparts.mjs';
+import * as S2 from './spireparts.mjs';
+import { face, fin, clearOf, free, own, W } from './spire.mjs';
+import { FB, within, recut, beam, kingHead, BAS, KST, KING, TRIMB, NEARB, DEEPB, WALLB, VEL, velv, thorn, GIL, GILD, jetWall, course, dado, dados, ribs, colonnade, shaft, pier, niche, king, chain, brazier, branch, cloths, mk, standStatue, stains, cracks, vee, M, E, F, A, GD, IR, Img, hash, clamp, vnoise, lerp, quad, disc, inRect, arch, ring, TILE, mod, box } from './spirework.mjs';
+import { small } from '../mason.mjs';
+import { shield } from '../heraldry.mjs';
+import { armsRack, hearth, ledgers, shot, treadwheel, ballista, pavise, strongbox } from '../phobos/barbican.mjs';
+import { cauldron, chainDrum, greatEngine, bolts, cordwood, tower, machic, crenels, string } from '../phobos/approach.mjs';
+import { scaffold, ladderOn, ropeTo, scree, basket } from '../phobos/crag.mjs';
+import { coats, helm, drum, keg, kitbag } from '../phobos/barracks.mjs';
+import { pan, ham } from '../phobos/dukes.mjs';
+import { sackOn, cask } from '../town_goods.mjs';
+const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI } = Math, f = 368;
+
+// ---------------------------------------------------------------- how a room is begun
+// out on the walls (basalt, the moon over it), or in a tower (the house's stone)
+const night = (r, S = {}) => mk(r, { moon: 1, floor: 'flags', under: 'wall', plat: 'boards', ...S }), room = (r, S = {}) => mk(r, { floor: 'flags', plat: 'stone', under: 'corbels', ...S });
+const over = (B, fn) => (B.more ||= []).push(fn), HT = () => FB.HT;
+const slope = 0.42;   // how far the rain is carried for each px it falls: this is the windward wall
+const storms = (B, o = {}) => ({ rain: [[0, B.P.W, 0, slope]], gale: [[0, B.P.W, 20, B.P.H - 60]], ...o });
+const fires = (B, o = {}) => ({ fires: [...B.hearths.filter((h) => !h.won).map((h) => [h.x, h.y - 6, 1]), ...B.P.lights.filter((l) => l.lamp === 2).map((l) => [l.x, l.y, 0])].slice(0, 9), ...o });
+// a hearth of the castle's stone, his shield over it
+const fire = (B, x, foot, w, h, o = {}) => { const n0 = B.P.lamps.length; B.late0 = []; hearth(B, x, foot, w, h, { near: { ...NEARB, b: 2.7 }, trim: TRIMB, r: 200, ...o }); for (const g of B.late0) g(); B.late0 = []; for (const l of B.P.lamps.slice(n0)) l.in ||= B.storey(x, foot - 20); (B.arms ||= []).push([x, (o.top ?? foot - h - 90) + 20, o.sh ?? 34]); };
+const arms = (B, ...L) => { for (const [x, y, w, k] of [...(B.arms || []), ...L]) shield(B.P.back, x, y, { w, livery: k || 'red' }); };
+// his war colours on a staff, out in the wind
+const colours = (B, L) => { for (const [x, y, h, w = 34, l = 92] of L) { X.staff(B.K, x, y, h); (B.flags ||= []).push([x, y - h + 10, w, l]); } };
+const flags = (B) => cloths(B.P, (B.flags || []).map(([x, y, w, l]) => [x, y, w, l, { livery: 'red' }]));
+const steps = (B, k, st, o = {}) => { for (const q of B.flights) if (`${q.x},${q.y}` === k) Object.assign(q, { st }, o); };
+const timbered = (B, of = () => true, o = {}) => { for (const q of B.flights) if (of(q)) Object.assign(q, { st: 'timber', rail: 'timber', under: 'posts' }, o); };
+
+// ---------------------------------------------------------------- 88  the Hoarding: the west curtain, its gallery hung out over the walk, the West Tower at the end of it
+const hoarding = (r) => { const B = night(r), K = B.K, P = B.P, G = f, F = 768, T = 576; timbered(B, (q) => q.x === 15, { under: 'none' });
+  // the inner curtain under the gallery, buttressed; the putlogs out of its head
+  jetWall(K, 16, 652, G + 8, F, { z: -16 }); K.slab(quad(646, G + 20, 12, F - G - 20), TRIMB, { z: -6, bev: 3, h: 4, t: (x, y) => (mod(F - y, 24) < 1 ? -1.3 : 0) }); for (const y of [G + 92, F - 118]) course(K, 16, 652, y); for (const x of [150, 330, 510]) { K.slab([[x - 17, F], [x - 13, G + 190], [x + 13, G + 190], [x + 17, F]], { ...NEARB, b: 2.7 }, { z: -4, bev: 4, h: 6, t: (a, b) => (mod(F - b, 20) < 1 ? -1.3 : 0) }); K.slab([[x - 15, G + 190], [x, G + 176], [x + 15, G + 190]], TRIMB, { z: 0, bev: 2, h: 3 }); }
+  for (const [x, y] of [[74, G + 160], [240, G + 160], [422, G + 160], [590, G + 160]]) X.embrasure(K, x, y + 30, 30, 62, { kind: 'loop', trim: TRIMB, mt: DEEPB, r: 60 }); X.putlogs(K, 56, 640, G + 12, 73); X.hoarding(K, 16, 640, G, { bay: 78, open: (i) => [2, 1, 1, 0, 1, 1, 2, 1][i % 8] });
+  dado(K, 16, 646, F, 44); armsRack(K, 122, F, 6, 0); shot(K, 560, F, 4, 7); brazier(K, 424, F, 58, { r: 190 });
+  // the open wall between, and the tower with its terrace
+  K2.parapet(K, 660, 864, F); K2.parapet(K, 864, 1064, T); tower(K, 1174, 224, 92, T, { strings: [250, 420], z: -6 }); for (const [x, y, l] of [[1120, 300, 1], [1206, 220, 0], [1150, 470, 1]]) { K.slab(quad(x - 8, y - 6, 16, 42), TRIMB, { z: 6, bev: 2, h: 3 }); K.glow(inRect(x - 2, y, 5, 30), [x - 2, y, x + 3, y + 30], (a, b) => (l ? E.flame[b < y + 4 ? 1 : a < x ? 2 : 3] : BAS[0]), 10); }
+  face(B, 864, 1264, T, 150, { l: 80 }); brazier(K, 744, F, 58, { r: 190 }); brazier(K, 930, T, 58, { r: 190 }); for (const x of [174, 410]) B.torch(x, G - 74, { r: 120 }); B.torch(74, F - 104).torch(592, F - 104); colours(B, [[1022, T, 214, 40, 118], [686, F, 214, 38, 108]]);
+  B.back(); flags(B); arms(B, [1174, 152, 52]); return fin(B, storms(B, fires(B, { crows: [[1096, 74, 1], [664, F - 62, -1]], embers: [[700, 1000]], beast: [[70, 1700]] }))); };
+
+// ---------------------------------------------------------------- 7z  the Bastion Top: the springald, and the breach the masons never closed
+const bastion = (r) => { const B = night(r), K = B.K, P = B.P, Y = 320; own(B, '47,2'); 
+  K2.parapet(K, 16, 330, f); K2.parapet(K, 330, 520, Y); K2.parapet(K, 520, 752, f); K2.parapet(K, 1040, 1264, f); for (const [x, h] of [[156, 214], [604, 226], [1216, 220]]) S2.pinnacle(K, x, f, h, 26, { z: 2 });
+  greatEngine(K, 424, Y, 1, { skids: 1 }); armsRack(K, 236, f, 6, 6); shot(K, 556, f, 4, 7); 
+  // the masons' gantry over the breach: two standards braced, the beam with the rings slung from it, their stone waiting
+  const st = { sq: 1, wob: 0, rough: 0 }; for (const [x, d] of [[760, 1], [1032, -1]]) { K.timber(x, f, x, 34, 12, M.oak, { ...st, z: 8 }); K.timber(x - d * 40, f, x, 210, 8, M.oak, { ...st, z: 5 }); K.timber(x, 120, x + d * 62, 44, 8, M.oak, { ...st, z: 10 }); for (const y of [118, 212, 300]) K.slab(quad(x - 8, y, 16, 9), X.IRON, { z: 15, bev: 1.6 }); }
+  for (const x of [840, 904, 968]) chain(K, x, 44, 214, { z: 12 }); X.pulley(K, 798, 66, 12, 14); X.stacked(K, 1080, f, [3, 2, 1], 34, 18, { mt: { ...NEARB, b: 3 } }); X.blockOn(K, 692, f, 38, 20, { z: 8, mt: { ...NEARB, tex: 'none', b: 3.1 } });
+  over(B, (G) => { K2.trap(G, 32, 128, f, f + 32); K2.trap(G, 688, 784, f, f + 32); G.slab(quad(748, 32, 292, 10), M.oak, { z: 18, bev: 2.4, h: 3.4, uv: (a, b) => [a, b] }); for (const x of [764, 840, 904, 968, 1028]) G.slab(quad(x - 6, 30, 12, 15), X.IRON, { z: 22, bev: 1.6 }); });
+  face(B, 320, 528, Y, 24, { l: 52 }); brazier(K, 296, f, 58, { r: 180 }); brazier(K, 1160, f, 58, { r: 180 }); colours(B, [[646, f, 236, 42, 122], [80, f, 206, 36, 104]]);
+  B.back(); flags(B); return fin(B, storms(B, fires(B, { crows: [[604, f - 228, 1], [1216, f - 222, -1], [900, 28, 1]], embers: [[200, 700]], beast: [[96, 1500, 1]] }))); };
+
+// ---------------------------------------------------------------- 7y  the Barbican: the outwork's yard, the great flight down its whole height on its arches, the king on horseless guard
+const barbican = (r) => { const B = night(r, { under: 'arches' }), K = B.K, P = B.P, F = 768, G = f;
+  // the bastion's inner face, that the gallery runs along; its arches over the yard
+  jetWall(K, 16, 366, 32, F, { z: -18 }); K.slab(quad(360, 32, 14, F - 32), TRIMB, { z: -8, bev: 3, h: 4, t: (x, y) => (mod(F - y, 24) < 1 ? -1.3 : 0) }); for (const y of [196, G + 60, 590]) course(K, 16, 366, y); X.putlogs(K, 60, 350, G + 12, 72); for (const [x, y] of [[250, 330], [120, 540]]) X.embrasure(K, x, y, 34, 78, { kind: 'loop', trim: TRIMB, mt: DEEPB, r: 70 });
+  K2.parapet(K, 374, 1264, F, { h: 60 }); 
+  // the outer gate's two drums at the yard's far side, and the wall between them with his head on it
+  tower(K, 1186, 150, 380, F, { strings: [500, 640], z: -10 }); tower(K, 936, 120, 420, F, { strings: [530, 650], z: -12 }); jetWall(K, 990, 1118, 470, F, { z: -20 }); crenels(K, 992, 1116, 470, { z: -14 }); kingHead(K, 1054, 600, 40, { z: -10 }); for (const [x, y] of [[936, 566], [1186, 560], [1186, 690]]) { K.slab(quad(x - 8, y - 6, 16, 38), TRIMB, { z: 4, bev: 2, h: 3 }); K.glow(inRect(x - 2, y, 5, 26), [x - 2, y, x + 3, y + 26], (a, b) => E.flame[b < y + 4 ? 1 : a < x ? 2 : 3], 8); }
+  brazier(K, 876, F, 60, { r: 200 }); brazier(K, 1130, F, 60, { r: 200 }); brazier(K, 92, F, 58, { r: 190 }); B.torch(76, G - 90, { r: 130 }).torch(310, G - 90, { r: 130 }); face(B, 672, 752, 704, 40, { l: 40 }); colours(B, [[846, F, 214, 40, 116]]); armsRack(K, 210, F, 7, 0); X.stacked(K, 420, F, [2, 1], 36, 19, { mt: { ...NEARB, b: 3 } });
+  B.back(); standStatue(P.back, king({ stance: 'sword', mat: 'iron', H: 150, seed: 5, plinth: { h: 24 } }), 712, 704, { sx: 6, sy: 4 }); flags(B); return fin(B, storms(B, fires(B, { rain: [[640, 1280, 0, slope]], crows: [[1186, 362, -1], [936, 402, 1]], embers: [[820, 1180]] }))); };
+
+// ---------------------------------------------------------------- 82  the High Walk and the Alarm Loft
+const highWalk = (r) => { const B = night(r), K = B.K, P = B.P, Y = 304; 
+  K2.parapet(K, 16, 768, f); K2.parapet(K, 832, 1072, Y); K2.parapet(K, 1136, 1264, f); for (const [x, h] of [[132, 226], [560, 240], [734, 210], [1190, 226]]) S2.pinnacle(K, x, f, h, 26, { z: 2 });
+  X.alarm(K, 360, f, 78, 112);
+  // the loft: four oak posts, braced, a steep roof of shingles over the great bell
+  const st = { sq: 1, wob: 0, rough: 0 }; for (const x of [852, 1052]) { K.timber(x, Y, x, 110, 12, M.oak, { ...st, z: 8 }); K.timber(x + (x < 952 ? 6 : -6), 176, x + (x < 952 ? 58 : -58), 118, 7, M.oak, { ...st, z: 9 }); K.slab(quad(x - 11, Y - 9, 22, 9), TRIMB, { z: 14, bev: 2, h: 3 }); } for (const x of [900, 1004]) K.timber(x, Y - 4, x, 112, 7, M.oakD, { ...st, z: -2 }); K.slab(quad(832, 104, 240, 13), M.oak, { z: 18, bev: 2.4, h: 3.4, uv: (a, b) => [a, b] });
+  K2.slates(K, 822, 1082, 106, 74, { z: 12 }); K.slab([[946, 34], [952, 2], [958, 34]], thorn, { z: 24, bev: 2 }); S2.bell(K, 952, 122, 92, 104, { z: 10, vee: 17, mt: { R: E.iron, b: 2.9, amp: 4.6, tex: 'none', rim: E.iron[5] } }); S2.rope(K, 1026, 118, Y - 30, { sally: Y - 92 }); K.timber(1026, 116, 994, 116, 4, X.IRON, { ...st, z: 22 });
+  face(B, 832, 1072, Y, 40, { l: 60 }); brazier(K, 228, f, 58, { r: 190 }); brazier(K, 640, f, 58, { r: 190 }); brazier(K, 876, Y, 54, { r: 160 }); brazier(K, 1160, f, 58, { r: 170 }); colours(B, [[470, f, 230, 42, 120]]);
+  B.back(); flags(B); return fin(B, storms(B, fires(B, { crows: [[560, f - 242, 1], [132, f - 228, -1]], embers: [[200, 700]], beast: [[84, 1600]] }))); };
+
+// ---------------------------------------------------------------- 85  the Beacon Tower: a roof with a cage of fire on it, and the stair up to it round an open well
+const beaconTower = (r) => { const B = night(r, { plat: 'boards', under: 'corbels' }), K = B.K, P = B.P, F = 768, R = f;
+  jetWall(K, 16, 624, R + 8, F, { z: -16 }); machic(K, 16, 392, R + 14, -8); for (const y of [R + 96, F - 150]) course(K, 16, 624, y); K.stones((x, y) => x >= 392 && x < 624 && y > R - 44 && y < R + 10, [392, R - 44, 624, R + 10], { ...NEARB, b: 2.6 }, { ch: [14, 14], cl: [26, 40], z: -16, seed: 9, tone: 0.7, gone: 0 }); K2.parapet(K, 16, 624, R, { z: -14 }); for (const x of [44, 602]) S2.pinnacle(K, x, R - 10, 190, 26, { z: -4 });
+  for (const [x, y] of [[104, 600], [250, 600]]) X.embrasure(K, x, y, 44, 104, { trim: TRIMB, mt: DEEPB, r: 96 }); X.beacon(B, 238, R, { r: 42 }); cordwood(K, 82, R, 62, 40); cordwood(K, 330, F, 90, 56);
+  armsRack(K, 186, F, 6, 0); B.torch(424, F - 118); B.torch(60, F - 118); dado(K, 16, 624, F, 44); colours(B, [[352, R, 200, 36, 104]]); over(B, (G) => K2.trap(G, 48, 144, F, F + 32));
+  B.back(); flags(B); return fin(B, storms(B, fires(B, { gale: [[0, 640, 20, R - 20]], crows: [[602, R - 202, -1], [44, R - 202, 1]], beast: [[90, 1400, 1]] }))); };
+
+// ================================================================ within the wall
+// the wall of a tower or a casemate; o.drum: the inside of a round one, going away into the dark at both sides
+const walls = (B, o = {}) => { W(B, 0); if (o.drum !== 0) B.K.tint((x, y, z) => { const u = abs(x + 0.5 - B.P.W / 2) / (B.P.W / 2); return z < 12 && u > 0.62 ? -1.5 * ((u - 0.62) / 0.38) ** 1.3 : 0; }); };
+const strings = (K, x0, x1, ...L) => { for (const y of L) course(K, x0, x1, y); };
+// the foot of a wall: a stone plinth, not the house's panelling
+const plinth = (K, x0, x1, y) => { K.slab(quad(x0, y - 26, x1 - x0, 5), FB.HTL, { z: -4, bev: 1.8, h: 2.6 }); K.stones(inRect(x0, y - 21, x1 - x0, 21), [x0, y - 21, x1, y], FB.HT, { ch: [21, 21], cl: [34, 58], z: -8, seed: x0 + y, tone: 0.6, gone: 0, roll: 0.6 }); };
+const beams = (K, x0, x1, y, step = 64, o = {}) => { for (let x = x0 + step / 2; x < x1; x += step) { K.slab(quad(x - 6, y, 12, 16), M.oak, { z: 8, bev: 2.4, h: 3, uv: () => [0, 0], t: -0.6 }); if (o.brace !== false) { K.timber(x, y + 14, x, y + 44, 5, M.oak, { sq: 1, wob: 0, rough: 0, z: 2, t: -0.6 }); } } K.tint((x, b, z) => (x >= x0 && x < x1 && b >= y && b < y + 54 && z < 14 ? -1.3 * (1 - (b - y) / 54) : 0)); };
+const dusk = (B, L, k = 1.3) => { for (const [y0, y1] of L) B.dusk(16, B.P.W - 16, y0, y1, k); };
+const barrels = (K, x, y, rows) => rows.forEach((n, j) => { for (let i = 0; i < n; i++) keg(K, x + (i - (n - 1) / 2) * 27, y - j * 29, 25, 29); });
+
+// ---------------------------------------------------------------- 8e  the Sally Port, and the guard's chamber off its stair
+const sallyPort = (r) => { const B = room(r, { under: 'arches' }), K = B.K, P = B.P, C = 256; walls(B, { drum: 0 }); 
+  ribs(K, 336, 624, 122, 78, { foot: C }); pier(K, 343, 122, C, { w: 14 }); pier(K, 618, 122, C, { w: 14 }); X.embrasure(K, 480, C - 58, 62, 124, { r: 120 }); plinth(K, 336, 624, C); X.embrasure(K, 70, 216, 34, 78, { kind: 'loop' });
+  armsRack(K, 380, C, 5, 0); coats(K, 540, 604, 178, 4); barrels(K, 582, C, [2, 1]); drum(K, 436, C, 12, 22); helm(K, 436, C - 23); B.torch(410, C - 98).torch(556, C - 104).torch(48, f - 116); pavise(K, 38, f, 1, 5);
+  dusk(B, [[32, 92]]); B.back(); arms(B); return fin(B, fires(B, { motes: [[350, 610, 90, 240, 6]] })); };
+
+// ---------------------------------------------------------------- 87  the West Tower: four floors of the watch's work, one stair through them
+const westTower = (r) => { const B = room(r), K = B.K, P = B.P, Y = [f, 768, 1168, 1568]; free(B); walls(B); for (const y of Y) plinth(K, 16, 624, y); for (const y of Y.slice(0, 3)) beams(K, 16, 624, y + 16, 68);
+  // the top: the lookout's three lights, the sheaves of bolts under them
+  for (const x of [126, 320, 514]) X.embrasure(K, x, f - 62, 66, 168, { r: 130 }); pier(K, 223, 60, f, { w: 16 }); pier(K, 417, 60, f, { w: 16 }); bolts(K, 296, f, 7, 66); armsRack(K, 126, f, 5, 0); branch(K, 466, f, 92); B.torch(223, 226).torch(417, 226);
+  // the first stage: the tower's water, in butts as tall as a man
+  X.embrasure(K, 112, 648, 54, 140); X.embrasure(K, 486, 560, 60, 136); barrels(K, 196, 768, [3, 2]); cask(K, 66, 768, 52, 66, { hoop: { ...M.iron, b: 2.4 } }); B.torch(270, 662); brazier(K, 420, 768, 58, { r: 180 });
+  // the second: where the watch sleeps by turns
+  X.embrasure(K, 110, 1000, 54, 140); coats(K, 470, 566, 1068, 6); for (const [x, y] of [[396, 1146], [512, 1146]]) cot(K, x, y); B.torch(446, 1064); kitbag(K, 372, 1168, '', 9); kitbag(K, 606, 1168, '', 9); branch(K, 70, 1168, 92);
+  // the foot: its arsenal, his colours the height of the wall
+  X.embrasure(K, 330, 1392, 48, 116); X.embrasure(K, 568, 1392, 48, 116); armsRack(K, 120, 1568, 7, 0); shot(K, 210, 1568, 4, 7); for (const [x, l] of [[506, 5], [540, 7]]) pavise(K, x, 1568, l > 5 ? 0 : 1, l); brazier(K, 584, 1568, 58, { r: 190 }); B.torch(120, 1470 + 6);
+  dusk(B, [[32, 100]]); B.back(); cloths(P, [[449, 1240, 64, 176]]); return fin(B, fires(B, { motes: [[60, 580, 100, 340, 6], [80, 560, 420, 740, 6], [80, 560, 1220, 1540, 6]] })); };
+// a cot: a frame of oak on short legs, a straw tick, the blanket thrown back
+function cot(K, x, y, o = {}) { const w = o.w ?? 96, z = 6; for (const s of [-1, 1]) K.timber(x + s * (w / 2 - 3), y - (s < 0 ? 26 : 16), x + s * (w / 2 - 3), y + 22, 6, M.oak, { sq: 1, wob: 0, rough: 0, z: z + 8 }); K.slab(quad(x - w / 2, y - 2, w, 8), M.oak, { z: z + 6, bev: 2, h: 3, uv: (a, b) => [a, b] }); K.slab([[x - w / 2 + 5, y - 2], [x - w / 2 + 7, y - 11], [x + w / 2 - 7, y - 11], [x + w / 2 - 5, y - 2]], { R: A.linen, b: 2, amp: 2.4, tex: 'cloth' }, { z: z + 4, bev: 3, h: 5 }); K.slab([[x - w / 2 + 8, y - 10], [x - w / 2 + 12, y - 17], [x - w / 2 + 28, y - 17], [x - w / 2 + 31, y - 10]], { R: A.linen, b: 2.8, amp: 2.4, tex: 'cloth' }, { z: z + 7, bev: 3, h: 5 }); const R = o.red ? VEL : [E.stone[1], E.stone[2], E.stone[3], E.stone[4]]; K.field([x - 14, y - 16, x + w / 2, y + 9], (a, b) => a > x - 10 + 3 * sin(b * 0.6) && a < x + w / 2 - 6 && b > y - 14 + 2 * vnoise(a / 9, x) && b < y + 3 + 4 * vnoise(a / 7, 3, x), (a, b) => z + 9 + 2 * vnoise(a / 6, b / 9, x), { R, b: 1.7, amp: 2.6, tex: 'cloth' }, {}); }
+
+// ---------------------------------------------------------------- 7w  the Postern Head, its trap over the leap shaft
+const posternHead = (r) => { const B = room(r, { under: 'wall' }), K = B.K, P = B.P; walls(B, { drum: 0 }); colonnade(K, [176, 338, 500, 662], 158, 104, f, { pier: { w: 18 } }); ribs(K, 16, 176, 158, 104, { foot: 304 }); plinth(K, 176, 624, f);
+  X.embrasure(K, 257, f - 70, 56, 140, { r: 120 }); X.embrasure(K, 562, f - 82, 56, 130, { r: 110 }); armsRack(K, 419, f, 7, 0); X.embrasure(K, 104, 228, 34, 78, { kind: 'loop' });
+  // sand and water, hung ready along the wall
+  for (let i = 0; i < 5; i++) K2.bucket(K, 384 + i * 18, 196, 8); K.slab(quad(374, 186, 92, 5), M.oak, { z: 2, bev: 1.6, uv: (a, b) => [a, b] }); B.torch(208, 236).torch(338, 220, { z: 30 }).torch(500, 220, { z: 30 }); 
+  over(B, (G) => K2.trap(G, 512, 608, f, f + 32)); dusk(B, [[32, 110]]); B.back(); return fin(B, fires(B)); };
+
+// ---------------------------------------------------------------- 7v  the leap shaft's head
+const posternFoot = (r) => { const B = room(r, { fade: [22, 90] }), K = B.K, P = B.P, Y = 240; walls(B, { drum: 0 }); colonnade(K, [16, 176, 336, 496, 656, 816], 128, 80, Y, { pier: { w: 16 } }); ribs(K, 1056, 1264, 128, 80, { foot: Y }); pier(K, 1056, 128, Y, { w: 16 }); plinth(K, 16, 912, Y); plinth(K, 1008, 1264, Y);
+  for (const x of [96, 416, 736]) X.embrasure(K, x, Y - 58, 58, 106, { r: 110 }); X.embrasure(K, 1160, Y - 58, 58, 106, { r: 110 }); armsRack(K, 256, Y, 6, 0); barrels(K, 580, Y, [3, 2]); for (const x of [176, 336, 656, 816, 1056]) B.torch(x, Y - 96, { z: 30, r: 120 });
+  dusk(B, [[32, 80]]); B.back(); return fin(B, fires(B)); };
+
+// ---------------------------------------------------------------- 7x  the Casemates: engines at their ports under the vault, pitch and iron behind them
+const casemates = (r) => { const B = room(r, { under: 'arches' }), K = B.K, P = B.P, xs = [272, 472, 672, 872, 1024]; walls(B, { drum: 0 }); colonnade(K, xs, 166, 120, f, { pier: { w: 22 } }); ribs(K, 1024, 1264, 166, 120, { foot: 304 }); pier(K, 1258, 166, 304, { w: 16 }); plinth(K, 272, 1024, f);
+  for (const x of [372, 772]) { X.embrasure(K, x, f - 62, 132, 116, { kind: 'port', r: 170, splay: 12 }); } X.embrasure(K, 572, f - 78, 60, 152, { r: 130 }); X.embrasure(K, 948, f - 78, 60, 152, { r: 130 }); X.embrasure(K, 1144, 226, 60, 130, { r: 120 });
+  ballista(K, 384, f); ballista(K, 784, f); shot(K, 316, f, 3, 7); shot(K, 850, f, 3, 7); armsRack(K, 572, f, 7, 0); barrels(K, 936, f, [3, 2]); cauldron(K, 712, f, { r: 18, up: 22 });
+  for (const x of xs.slice(0, 5)) B.torch(x, 226, { z: 32, r: 140 }); B.torch(40, 304 - 90).torch(1236, 304 - 90); X.embrasure(K, 190, 168, 36, 84, { kind: 'loop' });
+  dusk(B, [[32, 110]]); B.back(); return fin(B, fires(B, { motes: [[290, 1010, 110, 330, 10]] })); };
+
+// ---------------------------------------------------------------- 8c  the East Breach: the storm comes in where the wall was
+const eastBreach = (r) => { const B = room(r, { under: 'corbels' }), K = B.K, P = B.P; walls(B, { drum: 0 }); plinth(K, 16, 624, f); pier(K, 44, 60, f, { w: 16 });
+  X.breach(K, [[84, 176], [126, 96], [176, 98], [206, 58], [318, 66], [334, 128], [384, 168], [370, 262], [392, 330], [300, 352], [150, 352], [92, 322], [112, 250]], { r: 260, k: 1.1, seed: 4 }); cracks(K, [[370, 150, -0.5, 70], [92, 250, 2.6, 60], [300, 84, -1.2, 40], [345, 300, 0.7, 60]], 5);
+  X.rubble(K, 84, 380, f, 52, { peak: 0.6, seed: 4 }); X.shore(K, 128, f, 176, -1, 14); B.torch(470, f - 152).torch(580, 100); K.timber(150, 74, 246, 150, 9, M.oak, { sq: 1, z: -4, wob: 0.6, rough: 0.14 });
+  B.back(); return fin(B, fires(B, { rain: [[96, 372, 1, slope]], gale: [[80, 620, 90, 320]] })); };
+
+// ---------------------------------------------------------------- 8b  the East Tower: the stone stair in its wall, the guard's stage, the drop to the font
+const eastTower = (r) => { const B = room(r), K = B.K, P = B.P, F = 768; free(B, (q) => q.x === 12); walls(B); plinth(K, 16, 624, F); plinth(K, 408, 624, f); beams(K, 16, 624, f + 18, 68);
+  X.embrasure(K, 474, f - 62, 58, 156, { r: 120 }); X.embrasure(K, 574, f - 62, 46, 140, { r: 100 }); X.embrasure(K, 112, 600, 74, 156, { r: 150 }); X.embrasure(K, 268, 560, 54, 120, { r: 110 }); X.embrasure(K, 470, 690, 60, 126, { r: 130 });
+  armsRack(K, 524, f, 5, 0); barrels(K, 578, F, [3, 2, 1]); shot(K, 60, F, 3, 7); bolts(K, 118, F, 6, 62); B.torch(524, f - 120).torch(190, F - 120).torch(420, F - 100); brazier(K, 520, F, 58, { r: 170 }); 
+  over(B, (G) => K2.trap(G, 368, 464, F, F + 32)); dusk(B, [[32, 100]]); B.back(); cloths(P, [[380, 640, 0, 0]].filter((q) => q[2])); return fin(B, fires(B, { motes: [[60, 560, 430, 740, 8]] })); };
+
+// ---------------------------------------------------------------- 84  the Winch House: the great portcullis drawn up through its floor, the windlasses that hold it
+const winchHouse = (r) => { const B = room(r, { under: 'wall' }), K = B.K, P = B.P, Y = 320, C = 648; walls(B, { drum: 0 }); K2.roof(K, [170, 330, 480, 816, 966, 1126], 32); plinth(K, 16, 480, f); plinth(K, 816, 1264, f); 
+  { const G = arch(C, Y, 176, 262, 0.6), bx = [C - 89, Y - 263, C + 89, Y]; K.erase(G, bx); K.stones(G, bx, FB.HWD, { ch: [15, 17], cl: [26, 44], z: -30, seed: 3, gone: 0, tone: 0.6 }); K.tint((x, y, z) => (z < -20 && G(x, y) && y < Y && x > bx[0] && x < bx[2] ? -1 : 0)); ring(K, C, Y, 176, 262, 0.6, 0, 7, -6, 16, FB.HTD); ring(K, C, Y, 176, 262, 0.6, 7, 16, -2, 16, FB.HT); X.portcullis(K, C, 92, Y, 132, { z: -20 }); }
+  for (const s of [-1, 1]) { const cx = C + s * 104, cy = X.windlass(K, cx, Y, 74, 15, { chain: 1, z: 10 }); X.pulley(K, C + s * 52, 74, 13, 4); for (const q of [-9, 9]) chain(K, C + s * 52 + q, 78, q * s < 0 ? 108 : cy - 14, { z: q * s < 0 ? -12 : 6, big: 1 }); }
+  // the wheel two men walked, and its rope to the hoist over the west hole; the winch crew's fire
+  for (const q of [-1, 1]) { K.timber(1000 + q * 46, f, 1000 + q * 5, f - 78, 9, M.oak, { sq: 1, wob: 0, z: 2 }); K.slab(quad(1000 + q * 46 - 13, f - 7, 26, 7), M.oak, { z: 8, bev: 2, uv: (a, b) => [a, b] }); } treadwheel(K, 1000, f - 76, 62); K.slab(disc(1000, f - 76, 8), X.IRONL, { box: box(1000, f - 76, 9), z: 34, bev: 3 }); fire(B, 318, f, 92, 62, { top: 168, r: 210, sh: 36 }); K2.laid(K, 176, 248, f, 32, [['cup', 190], ['jug', 206], ['dish', 226, 2]], {}); X.embrasure(K, 206, f - 80, 52, 126, { r: 110 }); X.embrasure(K, 424, f - 80, 48, 126, { r: 110 }); X.embrasure(K, 890, f - 80, 52, 126, { r: 110 }); X.embrasure(K, 1108, f - 80, 52, 126, { r: 110 });
+  X.pulley(K, 80, 74, 13, 10); K.timber(80, 86, 80, 296, 2.4, X.ROPE, { z: 10, wob: 0, rough: 0 }); K.slab(disc(80, 300, 6), X.IRON, { box: box(80, 300, 7), z: 14, bev: 2.4 }); armsRack(K, 1106, f, 5, 0); B.torch(496, f - 160).torch(800, f - 160).torch(954, f - 200).torch(1210, f - 110); face(B, 480, 816, Y, 28, { l: 56 }); over(B, (G) => K2.trap(G, 32, 128, f, f + 32));
+  dusk(B, [[32, 84]]); B.back(); arms(B); return fin(B, fires(B, { motes: [[180, 1100, 100, 330, 10]] })); };
+
+// ---------------------------------------------------------------- 83  the Gate Passage, under the holes in its vault
+const gatePassage = (r) => { const B = room(r), K = B.K, P = B.P, V = 160; walls(B, { drum: 0 }); colonnade(K, [150, 306, 462, 618], 244, 78, f, { pier: { w: 20 } }); plinth(K, 150, 624, f);
+  // the leaves of the gate folded back into their bays, a hand thick; the teeth of the portcullis hanging out of its slot between
+  for (const [x, d] of [[228, 1], [540, -1]]) leaf(K, x, f, 112, 164, d); K.slab(quad(326, V, 116, 26), FB.HTD, { z: 2, bev: 2 }); X.portcullis(K, 384, V - 30, V + 40, 104, { z: 6 }); niche(K, 384, f, 58, 116); stains(K, [[56, 60, 250, 9], [86, 40, 300, 14], [112, 70, 240, 8]], 1.4);
+  B.torch(150, 262, { z: 32 }).torch(306, 262, { z: 32 }).torch(462, 262, { z: 32 }).torch(610, 262, { z: 32 }); dusk(B, [[V, 220]]); B.back(); standStatue(P.back, king({ stance: 'halberd', mat: 'iron', crest: 'none', H: 88, seed: 12 }), 384, f, { sx: 5, sy: 3 }); return fin(B, fires(B, { drips: [[86, 170, f]] })); };
+// one leaf of a great gate: oak three planks deep, strapped and studded
+function leaf(K, cx, y, w, h, d = 1, o = {}) { const z = o.z ?? -4, p = 0.7, G = o.arch === false ? inRect(cx - w / 2, y - h, w, h) : (a, b) => a >= cx - w / 2 && a < cx + w / 2 && b >= y - h + 34 * (d > 0 ? (cx + w / 2 - a) / w : (a - cx + w / 2) / w) ** 2 * p; K.slab(G, M.oak, { box: [cx - w / 2, y - h, cx + w / 2, y], z, bev: 2.6, h: 4, uv: (a, b) => [b, a], t: (a) => (mod(round(a - cx) + 300, 14) < 1 ? -1.6 : (hash(floor((a - cx + 300) / 14), round(cx)) - 0.5) * 0.9) }); for (const v of [0.12, 0.42, 0.74]) { const Y = y - h * v - 6; K.slab([[cx - (w / 2 - 2) * d, Y], [cx + (w / 2 - 12) * d, Y + 2], [cx + (w / 2 - 4) * d, Y + 5], [cx + (w / 2 - 12) * d, Y + 8], [cx - (w / 2 - 2) * d, Y + 10]], X.IRON, { z: z + 7, bev: 1.8, h: 2.4 }); for (let q = 10; q < w - 16; q += 14) K.slab(disc(cx - (w / 2 - q) * d, Y + 5, 2), X.IRONL, { box: box(cx - (w / 2 - q) * d, Y + 5, 3), z: z + 10, bev: 1.2 }); } }
+
+// ---------------------------------------------------------------- 8a  the Inner Gate: barred, shored and never to be opened again
+const innerGate = (r) => { const B = room(r, { under: 'none' }), K = B.K, P = B.P; walls(B, { drum: 0 }); free(B); plinth(K, 16, 560, f); X.embrasure(K, 96, 206, 60, 136, { r: 130 }); 
+  const C = 404, w = 164, h = 150, G = arch(C, f, w, h, 0.62); K.erase(G, [C - w / 2 - 1, f - h - 1, C + w / 2 + 1, f]); K.slab(G, M.oak, { box: [C - w / 2 - 1, f - h - 1, C + w / 2 + 1, f], z: -20, bev: 1, uv: (a, b) => [b, a], t: (a) => (mod(round(a - C) + 300, 14) < 1 || abs(a + 0.5 - C) < 1.5 ? -1.8 : (hash(floor((a - C + 300) / 14), 5) - 0.5) * 0.9 - 0.3) }); for (const y of [f - 26, f - 74, f - 116]) for (const s of [-1, 1]) K.slab(quad(C + (s < 0 ? -w / 2 + 2 : 8), y, w / 2 - 10, 8), X.IRON, { z: -15, bev: 1.6, h: 2 }); ring(K, C, f, w, h, 0.62, 0, 7, -4, 16, FB.HTD); ring(K, C, f, w, h, 0.62, 7, 17, 0, 16, FB.HT);
+  for (const [y, q] of [[f - 52, 12], [f - 98, 10]]) { K.slab(quad(C - w / 2 - 14, y, w + 28, q), M.oak, { z: 6, bev: 2.4, h: 4, uv: (a, b) => [a, b] }); for (const s of [-1, 1]) K.slab(quad(C + s * (w / 2 + 4) - 7, y - 5, 14, q + 10), X.IRON, { z: 12, bev: 2 }); } X.shore(K, C - 34, f, f - 96, 1, 14); X.rubble(K, C - 20, C + 104, f, 36, { seed: 9, peak: 0.7 });
+  armsRack(K, 262, f, 6, 0); X.stacked(K, 40, f, [2, 1], 34, 18, { mt: FB.HT }); B.torch(300, f - 132).torch(44, f - 118).torch(536, f - 150); dusk(B, [[32, 100]]); B.back(); cloths(P, [[190, 70, 46, 116]]); return fin(B, fires(B)); };
+
+// ---------------------------------------------------------------- 81  the Gate Tower: the weights of the great portcullis hanging its whole height
+const gateTower = (r) => { const B = room(r), K = B.K, P = B.P, F = 768; walls(B); plinth(K, 330, 624, F); plinth(K, 16, 190, f); free(B, (q) => q.x === 2);
+  X.embrasure(K, 330, 250, 56, 150, { r: 130 }); X.embrasure(K, 562, 250, 56, 150, { r: 130 }); X.embrasure(K, 446, 650, 74, 156, { r: 160 }); X.embrasure(K, 96, f - 60, 46, 130, { r: 100 }); X.embrasure(K, 90, 536, 40, 84, { kind: 'loop' });
+  // the drums on their beams under the roof, and the weights: stone, banded, each as big as a cart
+  for (const y of [96, 108]) K.slab(quad(270, y, 354, 11), M.oak, { z: y < 100 ? -2 : 4, bev: 2.4, h: 3, uv: (a, b) => [a, b] }); chainDrum(K, 446, 84, 190, 22, 10); for (const [x, y, w, h] of [[386, 508, 64, 86], [506, 344, 64, 86]]) { for (const q of [-14, 14]) chain(K, x + q, 100, y - h - 4, { big: 1 }); counter(K, x, y, w, h); }
+  B.torch(300, F - 128).torch(596, F - 128).torch(224, 214); B.torch(596, 420); armsRack(K, 540, F, 5, 0); bolts(K, 340, F, 5, 62); over(B, (G) => K2.trap(G, 416, 512, F, F + 32)); 
+  dusk(B, [[32, 90]]); B.back(); return fin(B, fires(B, { motes: [[280, 600, 130, 740, 10]] })); };
+// a counterweight: three courses of stone clamped in iron
+function counter(K, x, y, w, h) { for (let j = 0; j < 3; j++) K.slab(quad(x - w / 2, y - h + j * h / 3, w, h / 3), { ...FB.HT, b: FB.HT.b + 0.3 }, { z: 14, bev: 3, h: 5, t: (hash(j, round(x)) - 0.5) * 0.6 }); for (const s of [-1, 1]) K.slab(quad(x + s * 14 - 4, y - h - 6, 8, h + 9), X.IRON, { z: 20, bev: 1.8, h: 2.4 }); K.slab(quad(x - w / 2 - 3, y - h * 0.36, w + 6, 7), X.IRON, { z: 21, bev: 1.8, h: 2.4 }); K.slab(quad(x - w / 2 - 3, y - h * 0.72, w + 6, 7), X.IRON, { z: 21, bev: 1.8, h: 2.4 }); }
+
+// ---------------------------------------------------------------- 80  the Fallen Inner Stair
+const fallenStair = (r) => { const B = room(r, { under: 'corbels' }), K = B.K, P = B.P, F = 768; walls(B); plinth(K, 16, 624, f); plinth(K, 16, 624, F);
+  X.breach(K, [[190, 190], [214, 128], [262, 116], [280, 62], [372, 58], [388, 120], [436, 156], [412, 232], [424, 300], [330, 330], [240, 318], [232, 250]], { r: 220, seed: 31 }); X.breach(K, [[440, 486], [474, 440], [560, 428], [574, 486], [610, 530], [594, 640], [604, 716], [520, 730], [506, 640], [470, 580]], { r: 210, seed: 11 }); cracks(K, [[420, 160, -0.2, 90], [196, 200, 2.8, 80], [584, 560, 0.4, 40], [430, 452, -2, 70], [262, 296, 2, 60]], 7);
+  X.rubble(K, 204, 420, f, 36, { seed: 2 }); X.rubble(K, 520, 622, F, 74, { seed: 6, peak: 0.8 }); X.rubble(K, 180, 372, F, 34, { seed: 8 }); X.shore(K, 452, f, 150, 1, 12); X.shore(K, 60, F, 560, 1, 10); B.torch(176, F - 112).torch(284, F - 116).torch(558, f - 120).torch(126, f - 132); over(B, (G) => K2.trap(G, 160, 256, F, F + 32));
+  dusk(B, [[32, 90]]); B.back(); return fin(B, fires(B, { rain: [[190, 420, 1, slope], [400, 590, 1, slope]], gale: [[180, 620, 110, 300], [380, 620, 470, 660]] })); };
+
+// ---------------------------------------------------------------- 86  the Bolt Store
+const boltStore = (r) => { const B = room(r), K = B.K, P = B.P, D = 320; walls(B, { drum: 0 }); K2.roof(K, [130, 292, 454, 610], 32); plinth(K, 16, 352, f); plinth(K, 352, 624, D);
+  // bolts by the gross, butts out, tier over tier
+  for (const [x0, x1, y] of [[372, 604, D - 74], [372, 604, D - 116], [372, 604, D - 158]]) rack(K, x0, x1, y); bolts(K, 380, D, 6, 60); bolts(K, 452, D, 6, 60); barrels(K, 236, f, [3, 2]); X.embrasure(K, 206, f - 100, 60, 130, { r: 130 }); K2.coffer(K, 60, f, 62, 34); armsRack(K, 320, f, 5, 0);
+  B.torch(112, f - 124).torch(300, f - 128).torch(346, D - 160); face(B, 352, 624, D, 28, { l: 54 }); dusk(B, [[32, 84]]); B.back(); arms(B, [124, 130, 32]); return fin(B, fires(B, { motes: [[60, 600, 100, 320, 7]] })); };
+// a shelf of quarrels lying with their heads out, each a dark point in a pale ring
+function rack(K, x0, x1, y) { K.slab(quad(x0 - 4, y, x1 - x0 + 8, 7), M.oak, { z: 10, bev: 2, h: 3, uv: (a, b) => [a, b] }); for (const x of [x0 - 2, (x0 + x1) / 2, x1 + 2]) { K.timber(x, y - 38, x, y + 14, 5, M.oak, { sq: 1, wob: 0, rough: 0, z: 9 }); } for (let j = 0; j < 4; j++) for (let x = x0 + 5 + (j % 2) * 3.6; x < x1 - 4; x += 7.2) { if (abs(x - (x0 + x1) / 2) < 5 || hash(round(x), j, y) < 0.05 + j * 0.13) continue; K.slab(disc(x, y - 4 - j * 6.4, 3.4), M.pale, { box: box(x, y - 4 - j * 6.4, 4), z: 4 + j * 0.4, bev: 1.4, t: (hash(round(x), j) - 0.5) }); K.slab(disc(x, y - 4 - j * 6.4, 1.7), X.IRONL, { box: box(x, y - 4 - j * 6.4, 3), z: 8, bev: 1 }); } }
+
+// ---------------------------------------------------------------- 8f  the Masons' Loft: the crane with its last block still hanging
+const masonsLoft = (r) => { const B = room(r, { plat: 'boards' }), K = B.K, P = B.P, F = 768; timbered(B); walls(B); plinth(K, 16, 624, F); X.embrasure(K, 574, 590, 56, 140, { r: 110, lin: [440, 610] }); X.embrasure(K, 250, 560, 48, 110, { r: 110 }); X.embrasure(K, 90, 430, 50, 120, { r: 110 });
+  for (const x of [300, 470, 604]) { const y1 = F; K.timber(x, y1, x, f + 12, 10, M.oak, { sq: 1, z: -2, wob: 0.3 }); K.timber(x, f + 60, x + (x > 500 ? -44 : 44), f + 14, 7, M.oak, { sq: 1, z: 0, wob: 0.2 }); } K.slab(quad(232, f + 12, 392, 11), M.oak, { z: 6, bev: 2.2, h: 3, uv: (a, b) => [a, b] });
+  X.crane(K, 420, F, 300, 104, 1, { hang: 616, bw: 48, bh: 30, mt: FB.HT }); X.stacked(K, 500, F, [3, 2], 36, 20, { mt: { ...FB.HT, b: 3 } }); X.stacked(K, 330, F, [1], 36, 22, { mt: { ...FB.HT, b: 3 } });
+  // over it the drawing floor: windows, the setting-out on the wall, a finial half cut on its banker
+  X.embrasure(K, 318, f - 66, 58, 150, { r: 130 }); X.embrasure(K, 520, f - 66, 58, 150, { r: 130 }); setOut(K, 419, f - 80, 92, 108); K.slab(quad(388, f - 30, 60, 8), M.oak, { z: 12, bev: 2, h: 3, uv: (a, b) => [a, b] }); for (const s of [-1, 1]) K.timber(418 + s * 22, f - 24, 418 + s * 26, f, 7, M.oak, { sq: 1, z: 8, wob: 0 }); S2.pinnacle(K, 418, f - 30, 50, 22, { z: 14, mt: { ...FB.HT, b: 3.2 } }); 
+  B.torch(250, f - 120).torch(590, f - 124).torch(182, F - 116).torch(380, F - 190).torch(44, 560 - 96); dusk(B, [[32, 96]]); B.back(); return fin(B, fires(B, { motes: [[240, 600, 90, 340, 7], [220, 600, 440, 740, 8]] })); };
+// what they were going to build, drawn full size in lime on the plaster: a window's head, struck with compasses
+const setOut = (K, cx, yb, w, h) => { K.slab(quad(cx - w / 2, yb - h, w, h), { R: E.stone, b: 1.5, amp: 1.6, tex: 'none' }, { z: -4, bev: 1.4 }); K.after.push((I) => { const c = E.stone[5], c1 = E.stone[4], p = (x, y, k = c) => I.px(round(x), round(y), k), arc = (x, y, r, a, b, k) => { for (let t = a; t < b; t += 0.7 / r) p(x + cos(t) * r, y - sin(t) * r, k); }, q = w * 0.36, y = yb - h * 0.44; for (const s of [-1, 1]) { for (let j = y; j < yb - 5; j++) { p(cx + s * q, j); if (j % 3) p(cx + s * q * 0.06, j, c1); } arc(cx - s * q, y, q * 2, s > 0 ? 0 : PI * 2 / 3, s > 0 ? PI / 3 : PI, c); arc(cx + s * q / 2, y, q / 2 - 1, 0, PI, c1); } arc(cx, y - q * 0.86, q * 0.36, 0, PI * 2, c); for (let x = -q - 6; x < q + 6; x += 2) p(cx + x, y, c1); }); };
+
+// ---------------------------------------------------------------- 89  the Watch Tower, and what has moved into its head
+const watchTower = (r) => { const B = room(r, { under: 'corbels' }), K = B.K, P = B.P, F = 768; walls(B); plinth(K, 16, 624, F); free(B, (q) => q.x === 6); beams(K, 16, 624, f + 16, 68, { brace: false });
+  X.breach(K, [[50, 170], [84, 96], [70, 24], [440, 22], [452, 92], [490, 128], [456, 190], [382, 206], [340, 252], [262, 218], [196, 262], [120, 232]], { r: 280, k: 1.2, seed: 5 }); cracks(K, [[470, 110, 0.2, 90], [66, 160, 2.6, 40], [360, 214, 1.4, 90], [170, 224, 1.8, 60]], 3); for (const [x, y, a, b] of [[60, 74, 260, 150], [250, 60, 476, 120]]) K.timber(x, y, a, b, 10, M.oak, { sq: 1, z: -2, wob: 0.8, rough: 0.16 });
+  X.scorch(K, 330, 300, 130, 1.3); X.claws(K, 490, 190, 110, -1); X.claws(K, 380, 236, 76, 1); X.nest(K, 128, 330, f, 62, { seed: 4, spears: [[0.72, 54, -1.1]] }); for (const [x, s, k] of [[196, 1, 1], [226, 1.1, 0], [252, 0.9, 1]]) X.egg(K, x, f - 26, s, 14, k); X.ribsOf(K, 356, f, 5, 52, 1); X.lostHelm(K, 344, f); 
+  X.embrasure(K, 108, 596, 56, 140, { r: 130 }); X.embrasure(K, 520, 610, 60, 150, { r: 140 }); X.embrasure(K, 562, f - 64, 48, 140, { r: 110 }); X.claws(K, 250, 560, 96, 1); armsRack(K, 60, F, 4, 0); B.torch(126, F - 112).torch(420, F - 128).torch(508, f - 130); barrels(K, 440, F, [2, 1]); over(B, (G) => K2.trap(G, 224, 320, F, F + 32));
+  B.back(); return fin(B, fires(B, { rain: [[60, 480, 1, slope]], gale: [[40, 620, 50, 230]] })); };
+
+// ---------------------------------------------------------------- 8g  the Guard Room: the one warm room on the wall
+const guardRoom = (r) => { const B = room(r), K = B.K, P = B.P, D = 320; walls(B, { drum: 0 }); K2.roof(K, [60, 200, 344, 488, 616], 32); plinth(K, 16, 448, f); plinth(K, 448, 624, D);
+  fire(B, 372, f, 92, 62, { top: 166, r: 230, sh: 38 }); K2.laid(K, 150, 292, f, 34, [['jug', 164], ['cup', 182], ['dish', 202, 2], ['light', 222], ['cup', 238], ['dish', 258, 1], ['cup', 278]]); K2.settle(K, 84, 138, f); coats(K, 40, 118, f - 128, 5); X.embrasure(K, 222, f - 96, 54, 118, { r: 110 }); X.embrasure(K, 540, D - 104, 48, 104, { r: 100 }); 
+  cot(K, 520, D - 20, { red: 1, w: 104 }); kitbag(K, 594, D, '', 8); helm(K, 462, D); K2.coffer(K, 592, D, 40, 24); B.torch(150, f - 152).torch(470, D - 110).torch(606, D - 110); face(B, 448, 624, D, 28, { l: 58 }); 
+  dusk(B, [[32, 84]]); B.back(); arms(B); return fin(B, fires(B, { motes: [[60, 600, 100, 330, 8]] })); };
+
+// ---------------------------------------------------------------- 8d  the way up to the Wyvern: what it did to the last ones who tried
+const lastApproach = (r) => { const B = room(r, { under: 'corbels' }), K = B.K, P = B.P, F = 768, L = 576; walls(B); plinth(K, 336, 624, F); plinth(K, 16, 320, L); 
+  X.breach(K, [[244, 206], [296, 138], [320, 60], [420, 52], [456, 26], [588, 40], [616, 150], [596, 236], [622, 330], [560, 410], [506, 396], [462, 452], [380, 430], [348, 350], [284, 330], [300, 262]], { r: 330, k: 1.25, seed: 9 }); cracks(K, [[262, 214, 2.8, 90], [388, 424, 2, 90], [560, 380, 1.1, 90], [300, 116, -2.2, 50]], 13); X.scorch(K, 200, 380, 150, 1.5); X.scorch(K, 560, 620, 130, 1.2); X.claws(K, 226, 420, 118, 1); X.claws(K, 596, 470, 120, -1); X.claws(K, 130, 210, 100, 1);
+  X.rubble(K, 344, 500, F, 40, { seed: 3 }); X.ribsOf(K, 92, L, 6, 60, 1); X.lostHelm(K, 76, L); X.embrasure(K, 420, 660, 54, 130, { r: 130 }); armsRack(K, 590, F, 4, 0); B.torch(546, F - 156).torch(60, L - 110).torch(40, f - 110); 
+  B.back(); return fin(B, fires(B, { rain: [[256, 612, 1, slope]], gale: [[240, 620, 80, 420]], beast: [[150, 1100]], embers: [[330, 600]] })); };
+
+// ---------------------------------------------------------------- 8i  the Roost: what the Wyvern kept
+const roost = (r) => { const B = room(r), K = B.K, P = B.P; walls(B); X.breach(K, [[182, 170], [222, 132], [236, 62], [330, 58], [356, 36], [420, 74], [430, 140], [470, 182], [436, 256], [440, 322], [220, 326], [214, 250]], { r: 300, k: 1.3, seed: 21 }); cracks(K, [[446, 150, -0.3, 80], [196, 160, 2.9, 70], [380, 300, 0.8, 60]], 9); X.scorch(K, 92, 250, 110, 1.4); X.scorch(K, 560, 240, 110, 1.4); X.claws(K, 100, 120, 120, 1); X.claws(K, 548, 130, 110, -1);
+  X.nest(K, 178, 462, f, 50, { seed: 8 }); for (const [x, s, k] of [[236, 1.1, 1], [402, 1.2, 1], [428, 0.9, 0]]) X.egg(K, x, f - 20, s, 14, k); X.ribsOf(K, 500, f, 6, 72, 1); X.ribsOf(K, 150, f, 5, 56, -1); X.lostHelm(K, 168, f); X.lostHelm(K, 484, f, 12, -1); B.torch(40, f - 116).torch(600, f - 116);
+  B.back(); return fin(B, fires(B, { rain: [[190, 450, 1, slope]], gale: [[180, 620, 80, 300]], beast: [[120, 900, 1]] })); };
+
+// ---------------------------------------------------------------- the small rooms: the fonts, the wayrings, the strong rooms
+const chamber = (fn, o = {}) => (r) => { const B = room(r, o.S), K = B.K, P = B.P; walls(B, { drum: 0 }); if (!o.bare) { ribs(K, 16, 176, 160, 100, { foot: f }); ribs(K, 176, 464, 160, 118, { foot: f }); ribs(K, 464, 624, 160, 100, { foot: f }); for (const x of [176, 464]) pier(K, x, 160, f, { w: 20 }); plinth(K, 16, 624, f); } const D = fn(B, K, P) || {}; dusk(B, [[32, 100]]); B.back(); (B.then || []).forEach((g) => g(P)); arms(B); return fin(B, fires(B, { motes: [[60, 580, 100, 330, 6]], ...D })); };
+const lampsAt = (B, ...L) => { for (const x of L) B.torch(x, 230, { z: 32 }); };
+const watchFont = chamber((B, K) => { X.embrasure(K, 96, f - 66, 58, 150); X.embrasure(K, 544, f - 66, 58, 150); niche(K, 320, f, 92, 190); (B.then ||= []).push((P) => standStatue(P.back, king({ stance: 'rest', mat: 'iron', crest: 'none', H: 128, seed: 7 }), 320, f, { sx: 5, sy: 3 })); lampsAt(B, 176, 464); armsRack(K, 230, f, 4, 0); });
+const hoardFont = chamber((B, K) => { X.embrasure(K, 320, f - 80, 118, 190, { splay: 12, r: 200 }); X.embrasure(K, 96, f - 80, 40, 90, { kind: 'loop' }); X.embrasure(K, 544, f - 80, 40, 90, { kind: 'loop' }); lampsAt(B, 176, 464); barrels(K, 96, f, [2, 1]); });
+const eastFont = chamber((B, K) => { niche(K, 96, f, 60, 150); niche(K, 544, f, 60, 150); X.embrasure(K, 268, f - 76, 60, 160); X.embrasure(K, 372, f - 76, 60, 160); (B.then ||= []).push((P) => { standStatue(P.back, king({ stance: 'halberd', mat: 'bronze', crest: 'none', H: 104, seed: 17 }), 96, f, { sx: 5, sy: 3 }); standStatue(P.back, king({ stance: 'halberd', mat: 'bronze', crest: 'none', side: -1, H: 104, seed: 19 }), 544, f, { sx: 5, sy: 3 }); }); lampsAt(B, 176, 464); });
+const ringWest = chamber((B, K) => { X.embrasure(K, 96, f - 72, 60, 150); X.embrasure(K, 544, f - 72, 60, 150); lampsAt(B, 176, 464); armsRack(K, 44, f, 3, 0); armsRack(K, 598, f, 3, 0); });
+const ringEast = chamber((B, K) => { X.embrasure(K, 96, f - 72, 60, 150); X.embrasure(K, 544, f - 72, 60, 150); lampsAt(B, 176, 464); shot(K, 96, f, 4, 7); shot(K, 544, f, 4, 7); });
+// the paymaster's hole in the wall: the garrison's silver, and a ledge nobody looks up at
+const payChest = chamber((B, K) => { K2.coffer(K, 96, f, 70, 38); K2.coffer(K, 540, f, 62, 34); strongbox(K, 270, f, 44, 26); strongbox(K, 326, f, 36, 22); ledgers(K, 60, f - 112, 76, 1, 2); X.embrasure(K, 544, f - 110, 40, 90, { kind: 'loop' }); lampsAt(B, 176, 464); });
+const tower8 = (B, K) => { X.embrasure(K, 96, f - 96, 40, 90, { kind: 'loop' }); lampsAt(B, 176, 400); };
+const gaolHole = chamber((B, K) => { tower8(B, K); K2.coffer(K, 180, f, 66, 36); cot(K, 270, f - 22, {}); });
+const darkHole = chamber((B, K) => { tower8(B, K); X.stacked(K, 150, f, [3, 2, 1], 36, 20, { mt: { ...FB.HT, b: 3 } }); setOut(K, 320, f - 90, 92, 108); });
+
+const ROOM = { ramparts_88: hoarding, ramparts_7z: bastion, ramparts_7y: barbican, ramparts_82: highWalk, ramparts_85: beaconTower, ramparts_8e: sallyPort, ramparts_87: westTower, ramparts_7w: posternHead, ramparts_7v: posternFoot, ramparts_7x: casemates, ramparts_8c: eastBreach, ramparts_8b: eastTower, ramparts_84: winchHouse, ramparts_83: gatePassage, ramparts_8a: innerGate, ramparts_81: gateTower, ramparts_80: fallenStair, ramparts_86: boltStore, ramparts_8f: masonsLoft, ramparts_89: watchTower, ramparts_8g: guardRoom, ramparts_8d: lastApproach, ramparts_8i: roost,
+  ramparts_d2: ringWest, ramparts_d3: ringEast, ramparts_d4: watchFont, ramparts_d5: hoardFont, ramparts_d6: eastFont, ramparts_d7: payChest, ramparts_d8: gaolHole, ramparts_dark: darkHole };
+export const has = (r) => !!ROOM[r.id], paint = (r) => ROOM[r.id](r);
