@@ -221,7 +221,7 @@ function goo(L, caps, k = 5) {
 // glow: [x, y, r] lamps in it (or [x, y, r, x2, y2]: a thread of light), amber at their middle; over: what is
 // painted behind it; ghost: the same, where the apron must show through (a darker green, darkest at its edge)
 const HEART = [J[0], J[1], J[2], J[3], Z.bile[4], AMB[5], AMB[6]];
-const HIDESET = new Set(HIDE), behind = (img, x, y) => (img && HIDESET.has(img.get(x, y)) ? (HIDESET.has(img.get(x - 1, y)) && HIDESET.has(img.get(x + 1, y)) && HIDESET.has(img.get(x - 2, y)) && HIDESET.has(img.get(x + 2, y)) && HIDESET.has(img.get(x, y + 2)) ? 0.9 : 2.2) : 0);
+const HIDESET = new Set(HIDE), behind = (img, x, y) => (img && HIDESET.has(img.get(x, y)) ? (HIDESET.has(img.get(x - 1, y)) && HIDESET.has(img.get(x + 1, y)) && HIDESET.has(img.get(x - 2, y)) && HIDESET.has(img.get(x + 2, y)) && HIDESET.has(img.get(x, y + 2)) ? 0.4 : 1.2) : 0);
 function jelly(L, mask, o = {}) {
   const deep = o.deep ?? 8;
   return sculpt(L, mask, J, { fn: (x, y, v, d) => {
@@ -327,7 +327,7 @@ function poseOf(f) {
     // and swells; and the old man is heaved after it, his feet pattering to keep up. (root: how far he has gone by this
     // key; whatever stands on the floor goes back by exactly that)
     const q = j, N = [[-2, 0], [-3, 0], [-1, 4, 1], [3, 5], [5, 0], [1, 0], [-1, 0], [-2, 0]], F = [[14, 0], [13, 0], [12, 0], [9, 0], [5, 0], [7, 4, 1], [12, 5], [14, 0]];
-    const p = P({ fN: [...N[q], 0].slice(0, 3), fF: [...F[q], 0].slice(0, 3), hip: [[1, 0, 0, -2, -2, -1, 1, 2][q], -31 + [0, 0, 1, 2, 2, 1, 0, 0][q]], lean: [15, 16, 21, 31, 34, 31, 24, 18][q], hand: [[20, 20, 19, 17, 17, 18, 19, 20][q], [8, 9, 9, 7, 5, 6, 8, 8][q]], skirt: [0, 2, 2, -10, -16, -12, -2, 4][q] });
+    const p = P({ fN: [...N[q], 0].slice(0, 3), fF: [...F[q], 0].slice(0, 3), hip: [[1, 0, 0, -2, -2, -1, 1, 2][q], -31 + [0, 0, 1, 2, 2, 1, 0, 0][q]], lean: [15, 16, 21, 31, 34, 31, 24, 18][q], hand: [[20, 20, 19, 17, 17, 18, 19, 20][q], [8, 9, 8.6, 8.6, 8, 7, 8, 8][q]], skirt: [0, 2, 2, -10, -16, -12, -2, 4][q] });
     p.S = [-14, 2, [9, 9, 8.8, 8.8, 8.8, 8.6, 8.6, 8.8][q]];
     p.E = [[-21, -39, 7.8], [-15, -36, 7.4], [-3, -34, 6], [-5, -34, 5.8], [-9, -35, 5.8], [-13, -36, 6], [-15, -37, 6.6], [-18, -39, 7.4]][q];
     p.W = [[-15, -28, 8.8], [-4, -27, 8.2], [6, -23, 6.8], [3, -23, 6.6], [-2, -24, 6.8], [-7, -25, 7.2], [-9, -26, 7.8], [-12, -27, 8.4]][q];
@@ -447,7 +447,7 @@ function carboy(st, o0, o = {}) {
       // hard lights, where the light is whatever way it tips: a window on its brow, a spark under it, a thin return behind
       L.rect(X + 3, Y - 7, 3, 2, GL[5]); L.rect(X + 5, Y - 5, 3, 3, GL[5]); L.rect(X + 8, Y - 1, 1, 4, GL[4]); L.rect(X - 10, Y - 1, 1, 4, GL[3]); L.rect(X - 9, Y + 3, 1, 3, GL[3]);
       // what is left of its label
-      const e = [X - 7, Y - 1]; L.rect(e[0], e[1], 7, 8, PARCH[4]); L.rect(e[0], e[1] + 7, 5, 1, PARCH[2]); L.rect(e[0] + 5, e[1] + 6, 2, 2, CURE[4]); L.rect(e[0], e[1], 1, 7, PARCH[3]); L.rect(e[0] + 2, e[1] + 2, 4, 1, PARCH[3]); L.rect(e[0] + 2, e[1] + 4, 3, 1, PARCH[3]); L.rect(e[0], e[1], 7, 1, PARCH[5]);
+      const e = [X - 6, Y + 4]; L.rect(e[0], e[1], 7, 5, PARCH[4]); L.rect(e[0], e[1] + 4, 5, 1, PARCH[2]); L.rect(e[0], e[1], 1, 4, PARCH[3]); L.rect(e[0] + 2, e[1] + 2, 4, 1, PARCH[3]);
       // the crack, a hair, branching; and the ones that come
       const hair = (l, c) => { const q = l.map((u) => Jb.at(...u).map(R)); for (let i = 0; i + 1 < q.length; i++) L.line(...q[i], ...q[i + 1], c); };
       hair([[26, 0], [23, -1], [21, 1], [19, 0]], o.crack ? GL[5] : GL[3]); hair([[23, -1], [21, -4]], o.crack ? GL[4] : GL[2]);
@@ -456,11 +456,10 @@ function carboy(st, o0, o = {}) {
       const g = o.low > 9 ? null : [[7, 0, 0], [9, 3, 1], [12, 6, 1], [14, 6, 1], null, null, null, null][lv]; if (g) { const q = Jb.at(g[0], g[1]).map(R); if (q[1] > top + 2) { L.rect(q[0], q[1] - 1, g[2] + 2, 1, CURE[6]); L.rect(q[0] - 1, q[1], 1, 2, CURE[5]); L.rect(q[0], q[1], g[2] + 1, 2, CURE[2]); } }
     }
     // the strap that held it to him
-    // (a band round its widest, and one from the neck over the foot of it, a buckle where they cross)
+    // (one band, level whichever way the glass tips, and its buckle)
     if (!o.bare) {
-      const band = (f, a, b) => { for (let u = a; u <= b; u += 0.4) for (let n = 0; n < 2; n += 0.5) { const [s, t] = f(u, n), q = Jb.at(s, t).map(R); if (abs(t) <= wide(s) - 0.4 && q[1] < st.frame.oy) L.px(q[0], q[1], n >= 1 ? HIDE[5] : HIDE[2]); } };
-      band((u, n) => [MID - 1 + n + (1 - (u / 13) ** 2) * -3, u], -13, 13); band((u, n) => [u, 4.4 * sin(clamp((u - 2) / 25) * Math.PI) + n], 3, 27.6);
-      const q = Jb.at(MID - 3.4, 4.4).map(R); L.rect(q[0] - 1, q[1] - 1, 4, 4, BRASS[4]); L.rect(q[0] - 1, q[1] - 1, 4, 1, BRASS[6]); L.rect(q[0], q[1] + 1, 2, 1, HIDE[1]);
+for (let x = X - 14; x <= X + 14; x++) for (let n = 0; n < 2; n++) { const y = Y + n + R(2 * (1 - ((x - X) / 13) ** 2)), [u, t] = Jb.st(x + 0.5, y + 0.5); if (abs(t) <= wide(u) - 0.6 && y < st.frame.oy) L.px(x, y, n ? HIDE[2] : HIDE[5]); }
+      L.rect(X + 4, Y, 4, 4, BRASS[4]); L.rect(X + 4, Y, 4, 1, BRASS[6]); L.rect(X + 5, Y + 1, 2, 2, HIDE[1]);
     }
   }, { sep: GL[0] });
   return Jb;
@@ -535,7 +534,7 @@ function greatArm(st, sk, p) {
     // one long light of its own skin, over everything that is in it
     let run = 0; const acc = sm.map((q, i) => (run += i ? hypot(q[0] - sm[i - 1][0], q[1] - sm[i - 1][1]) : 0)), bb = M.bounds();
     for (let y = bb.y; y < bb.y + bb.h; y++) for (let x = bb.x; x < bb.x + bb.w; x++) {
-      if (!M.a(x, y)) continue; let k = 0, best = 1e9; sm.forEach((q, i) => { const e = hypot(x - q[0], y - q[1]); if (e < best) { best = e; k = i; } }); const r = sm[k][2], dp = -M.sd(x, y); if (dp < r * 0.36 || dp > r * 0.36 + 1.7 || k > 16) continue;
+      if (!M.a(x, y)) continue; let k = 0, best = 1e9; sm.forEach((q, i) => { const e = hypot(x - q[0], y - q[1]); if (e < best) { best = e; k = i; } }); const r = sm[k][2], dp = -M.sd(x, y); if (dp < r * 0.36 || dp > r * 0.36 + 1.7 || k > 16 || (p.tap !== 'shut' && k < 9)) continue;
       const gx = M.sd(x + 2, y) - M.sd(x - 2, y), gy = M.sd(x, y + 2) - M.sd(x, y - 2), nn = hypot(gx, gy) || 1; if (((gx / nn) * LIGHT[0] + (gy / nn) * LIGHT[1]) / 0.784 < 0.5 || (R(acc[k]) + 6) % 21 > 14) continue;
       L.px(x, y, dp < r * 0.36 + 0.8 ? J[5] : J[4]);
     }
@@ -664,7 +663,7 @@ export function draw(k, f, prev) {
     }
     if (j < 6) st.aim(j < 5 ? at(p.K, 2, -8) : p.K);
   } else if (name === 'haul') {
-    if (j === 6) { st.part((L) => beads(L, [[...st.P([82, -14]), 3], [...st.P([86, -7]), 2], [...st.P([58, -20]), 2]])); st.hit([14, -8], [80, -10], 8); } else if (j === 7) st.hit([18, -32], [48, -12], 9); else if (j === 8) st.hit([4, -44], [22, -14], 9);
+    if (j === 6) { st.part((L) => beads(L, [[...st.P([82, -14]), 3], [...st.P([86, -7]), 2], [...st.P([58, -20]), 2]])); st.hit([14, -4], [58, -4], 4); st.hit([64, -9], [80, -9], 8); } else if (j === 7) st.hit([18, -32], [48, -12], 9); else if (j === 8) st.hit([4, -44], [22, -14], 9);
     if (j < 6) st.aim(at(p.K, 0, -6));
   } else if (name === 'gulp') {
     const w = st.P(p.K);

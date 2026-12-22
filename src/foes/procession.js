@@ -177,7 +177,12 @@ function track(e,F,k){
     e.deck={left:-44,right:44,height:top};
     if(e.phase===3)e.box=[e.home-58,e.y-178,116,99];
   }
-  if(action==='inhale'&&j>=3&&j<10&&Math.abs(F.dx(e))<160&&!F.p.dead)F.p.vx-=.38*e.face;
+  // his breath in draws the hero to him, seven tenths of a pixel a tick (his own speed is set by his feet each tick, so
+  // it is his place that is moved): he can walk or dash out of it, never through a wall, and never onto the blade
+  if(action==='inhale'&&j>=3&&j<10&&Math.abs(F.dx(e))<240&&!F.p.dead){
+    const p=F.p,nx=p.x-.7*e.face;
+    if((p.x-e.x)*e.face>30&&!F.wallAt(nx,p.y,9,41))p.x=nx;
+  }
   if(!e.landed&&a.strikes[j])for(const box of a.strikes[j][1]){
     const hp=F.G.save.hp;
     if(F.strike(e,box)){

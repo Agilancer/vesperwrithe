@@ -41,6 +41,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //             animation marks its live frames gets the held windup by itself (heavy ones the crimson tell)
 //   leadAim(x, y, speed, lead, up)   a missile's velocity that leads his run;  afterimage(e, tint) / trail(e, ticks, tint)
 //   hit streaks: three quick unblocked blows and a light foe hops clear, an armoured one sweeps round in hyper-armour
+//     (only with a sweeping clip of its own: one without shrugs them off and brings its own next blow early)
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { G, storeSave, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
@@ -468,6 +469,8 @@ function streak(e, a, dmg) {
   e.hs = 0; e.esc = G.tick + 200;
   if (st.fly) { const s = Math.sign(e.x - G.player.x) || 1; e.vx = s * 3.2; e.vy = -2.4; e.reel = 0; F.trail(e, 14); return; }
   if (!e.ground) return;
+  // (a kind with no such blow painted never strikes unseen: it shrugs the blows off and its own next move, with its own tell, comes early)
+  if ((F.style(e) === 'heavy' || st.armour) && !pickAnim(e, SWEEP)) { e.reel = 0; e.hyper = Math.max(e.hyper || 0, 40); e.cd = Math.min(e.cd ?? 0, 10); return; }
   if (F.style(e) === 'heavy' || st.armour) { e.reel = 0; e.mv = mv(e, 'sweep'); F.telegraph(e, 'heavy', 26, { hold: false }); return; }
   e.reel = 0; if (!F.hopBack(e, 1.2)) { if (F.agile(e)) F.vault(e, G.player.x - Math.sign(e.x - G.player.x) * 40); }
   if (e.mv) { e.mv.after = (q) => { q.cd = Math.min(q.cd ?? 0, 8); }; spawnFx('dust', e.x, e.y); }
