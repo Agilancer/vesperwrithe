@@ -13,5 +13,6 @@ export const PAINTERS = {
   dukesrow: () => import('./phobos/dukes.mjs'),
   approach: () => import('./phobos/approach.mjs'),
   spire: () => import('./castle/spire.mjs'),
+  keep: () => import('./castle/keep.mjs'),
   road: () => import('./castle/road.mjs'),   // (a room that is an area of its own: src/rooms.js)
 };

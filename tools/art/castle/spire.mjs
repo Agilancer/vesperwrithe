@@ -189,3 +189,4 @@ const lantern = cell({ floor: 'state', plat: 'stone' }, (B, K, P, t) => { dado(K
 export const ROOM = { spire_9n: vest, spire_9o: processional, spire_9p: stairHead, spire_9q: bellStair, spire_9r: guardGallery, spire_9s: sealFloor, spire_9t: bellRoom, spire_9u: crownWalk, spire_9v: antechamber, spire_9w: newel, spire_9x: chapel, spire_9y: regaliaStair, spire_9z: guardsDescent, spire_a0: audience, spire_a1: crypt, spire_a2: buttress, spire_a4: relicCell, spire_dn: way(91, ['jet', 'iron']), spire_do: way(95, ['bronze', 'jet']), spire_dp: font(0), spire_dq: font(1), spire_s1: blackLibrary, spire_s2: reliquary, spire_s3: lantern };
 export const has = (r) => !!ROOM[r.id];
 export const paint = (r) => ROOM[r.id](r);
+export { face, fin, lineOver, clearOf, free, own, W, altar, stalls, votive };   // (the castle's other areas use them too)

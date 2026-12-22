@@ -412,3 +412,4 @@ const iceHouse = cell({ lamps: [[180, 196]], S: { floor: 'flags' }, air: { mist:
 
 const ROOM = { dukesrow_1: gatehouse, dukesrow_2: lowerGarden, dukesrow_3: redoubt, dukesrow_4: paradeGate, dukesrow_5: mews, dukesrow_6: theRow, dukesrow_7: servants, dukesrow_8: ballroom, dukesrow_9: kitchen, dukesrow_a: stairHall, dukesrow_b: gardenFront, dukesrow_c: terraces, dukesrow_d: orangery, dukesrow_e: limeWalk, dukesrow_f: grotto, dukesrow_g: postern, dukesrow_i: cabinet, dukesrow_j: stoveHouse, dukesrow_k: pumpHouse, dukesrow_l: lodge, dukesrow_m: stillRoom, dukesrow_n: musicRoom, dukesrow_o: cutOuts, dukesrow_p: cistern, dukesrow_q: iceHouse };
 export const has = (r) => !!ROOM[r.id], paint = (r) => ROOM[r.id](r);
+export { pan, ham, flitch, plait, supper, harp };   // (pieces the castle's rooms use too)
