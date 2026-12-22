@@ -24,43 +24,45 @@ const SH = { cross: [[1, 0], [0, 1, 3], [1, 2]], diamond: [[1, 0], [0, 1, 3], [0
   bar: [[0, 0, 4], [0, 1, 4]], puff: [[1, 0, 2], [0, 1, 4], [1, 2, 3]], drop: [[0, 0, 2], [0, 1, 2], [0, 2, 2]], wisp: [[0, 0, 2], [1, 1, 2], [1, 2, 2], [0, 3, 2]], glint: [[1, 0], [1, 1], [0, 2, 3], [1, 3], [1, 4]] };
 const mote = (sh, x, y, vx, vy, c, life, g, soft = true) => { if (G.parts.length < 480) G.parts.push({ x, y, vx, vy, c, s: 2, sh: SH[sh], life, g, soft }); };
 const col = (ramp, a, b) => hexOf(ramp, irnd(a, b), 6);
+// the way he goes, 0 while he stands: there is no wind in the castle, so a petal falls straight from him unless he is moving
+const goes = (p) => (Math.abs(p.vx) > 0.8 || !p.onGround ? p.face : 0);
 const COAT_MOTES = {
   // [every n ticks when it is the whole show, when it is a touch of it, how one is made at a point on the hem]
   sun: [9, 26, (p, x, y) => mote('glint', x, y - 6, rnd(-0.1, 0.1), rnd(-0.45, -0.2), col('ENV.gold', 4, 5), irnd(22, 36), -0.006)],
   halo: [9, 26, (p, x, y) => mote('glint', x, y - 6, rnd(-0.1, 0.1), rnd(-0.45, -0.2), col('ENV.gold', 4, 5), irnd(24, 40), -0.006)],
   stars: [10, 28, (p, x, y) => mote('cross', x, y - rnd(0, 20), rnd(-0.08, 0.08), rnd(-0.12, 0.05), col('GARRISON.starfire', 3, 4), irnd(26, 44), 0)],
-  ember: [5, 18, (p, x, y) => mote('diamond', x, y, -p.face * rnd(0, 0.4), rnd(-0.9, -0.4), col('ENV.flame', 2, 3), irnd(18, 32), -0.014)],
+  ember: [5, 18, (p, x, y) => mote('diamond', x, y, -goes(p) * rnd(0, 0.4), rnd(-0.9, -0.4), col('ENV.flame', 2, 3), irnd(18, 32), -0.014)],
   candle: [7, 20, (p, x, y) => mote('diamond', x, y, rnd(-0.1, 0.1), rnd(-0.7, -0.3), col('ENV.glassG', 3, 4), irnd(20, 34), -0.012)],
   gravefire: [5, 18, (p, x, y) => mote('diamond', x, y, rnd(-0.2, 0.2), rnd(-0.7, -0.3), col('ENV.verdigris+HERO.verdigris', 4, 5), irnd(22, 38), -0.012)],
   forge: [8, 22, (p, x, y) => mote('cross', x, y, rnd(-0.8, 0.8), rnd(-1.6, -0.6), col('ENV.flame', 3, 4), irnd(10, 18), 0.12, false)],
-  smoke: [7, 20, (p, x, y) => mote('wisp', x, y - 2, rnd(-0.1, 0.1) - p.face * 0.1, rnd(-0.45, -0.2), col('ARMS.ray', 1, 2), irnd(30, 50), -0.004)],
+  smoke: [7, 20, (p, x, y) => mote('wisp', x, y - 2, rnd(-0.1, 0.1) - goes(p) * 0.1, rnd(-0.45, -0.2), col('ARMS.ray', 1, 2), irnd(30, 50), -0.004)],
   shroud: [7, 20, (p, x, y) => mote('wisp', x, y, rnd(-0.12, 0.12), rnd(-0.45, -0.2), col('GARRISON.oath', 2, 3), irnd(24, 40), -0.006)],
   moon: [11, 30, (p, x, y) => mote('glint', x, y - rnd(0, 24), 0, 0, col('ARMS.silver', 3, 4), irnd(7, 11), 0)],
   polish: [13, 32, (p, x, y) => mote('glint', x, y - rnd(0, 30), 0, 0, col('HERO.steel', 4, 4), irnd(6, 9), 0)],
   tide: [5, 18, (p, x, y) => mote('drop', x, y, rnd(-0.2, 0.2), rnd(0, 0.5), Math.random() < 0.5 ? col('GARRISON.oath', 2, 3) : col('ARMS.teal', 3, 4), irnd(14, 24), 0.1)],
-  rose: [8, 22, (p, x, y) => mote('petal', x, y - 8, -p.face * rnd(0.1, 0.5), rnd(-0.2, 0.2), col('FOLK.pink', 3, 4), irnd(36, 60), 0.012)],
+  rose: [8, 22, (p, x, y) => mote('petal', x, y - 8, -goes(p) * rnd(0.1, 0.5), rnd(-0.2, 0.2), col('FOLK.pink', 3, 4), irnd(36, 60), 0.012)],
   storm: [6, 18, (p, x, y) => mote('cross', x, y - rnd(0, 24), rnd(-1.2, 1.2), rnd(-1.2, 1.2), col('GARRISON.storm', 3, 4), irnd(5, 9), 0)],
   flake: [8, 22, (p, x, y) => mote('flake', x, y, rnd(-0.15, 0.15), rnd(0, 0.3), col('ZOMBIE.rust', 2, 3), irnd(22, 38), 0.04)],
   bell: [14, 30, (p, x, y) => mote('glint', x, y - rnd(0, 20), 0, rnd(-0.2, 0), col('GARRISON.brass', 5, 6), irnd(8, 14), 0)],
   // ---- the second forging's
   frost: [9, 24, (p, x, y) => mote('flake', x, y - rnd(0, 26), rnd(-0.12, 0.12), rnd(0.05, 0.22), col('GARRISON.frost', 3, 5), irnd(26, 44), 0.003)],
   blood: [8, 22, (p, x, y) => mote('drop', x, y, 0, rnd(0.1, 0.4), col('ENV.blood', 2, 3), irnd(12, 20), 0.1)],
-  thorn: [9, 24, (p, x, y) => mote('petal', x, y - rnd(4, 14), -p.face * rnd(0.1, 0.4), rnd(-0.15, 0.2), Math.random() < 0.6 ? col('FOLK.pink', 3, 4) : col('ARMS.jade', 3, 4), irnd(32, 54), 0.01)],
+  thorn: [9, 24, (p, x, y) => mote('petal', x, y - rnd(4, 14), -goes(p) * rnd(0.1, 0.4), rnd(-0.15, 0.2), Math.random() < 0.6 ? col('FOLK.pink', 3, 4) : col('ARMS.jade', 3, 4), irnd(32, 54), 0.01)],
   hex: [8, 22, (p, x, y) => mote('cross', x, y - rnd(0, 22), rnd(-0.1, 0.1), rnd(-0.5, -0.2), col('GARRISON.hex', 3, 4), irnd(16, 28), -0.004)],
-  aurora: [8, 22, (p, x, y) => mote('wisp', x, y - rnd(6, 30), -p.face * rnd(0, 0.15), rnd(-0.35, -0.15), Math.random() < 0.5 ? col('ARMS.teal', 3, 4) : col('GARRISON.starfire', 2, 3), irnd(28, 46), -0.003)],
-  feather: [10, 26, (p, x, y) => mote('feather', x, y - rnd(6, 26), -p.face * rnd(0.1, 0.5), rnd(-0.1, 0.25), col('GARRISON.tails', 3, 5), irnd(34, 56), 0.008)],
+  aurora: [8, 22, (p, x, y) => mote('wisp', x, y - rnd(6, 30), -goes(p) * rnd(0, 0.15), rnd(-0.35, -0.15), Math.random() < 0.5 ? col('ARMS.teal', 3, 4) : col('GARRISON.starfire', 2, 3), irnd(28, 46), -0.003)],
+  feather: [10, 26, (p, x, y) => mote('feather', x, y - rnd(6, 26), -goes(p) * rnd(0.1, 0.5), rnd(-0.1, 0.25), col('GARRISON.tails', 3, 5), irnd(34, 56), 0.008)],
   eclipse: [10, 26, (p, x, y) => mote('cross', x, y - rnd(0, 30), 0, 0, col('GARRISON.starfire', 2, 4), irnd(8, 14), 0)],
   bone: [10, 26, (p, x, y) => mote('flake', x, y - rnd(0, 12), rnd(-0.15, 0.15), rnd(0.05, 0.3), col('ARMS.ivory', 2, 4), irnd(22, 38), 0.03)],
-  dust: [8, 22, (p, x, y) => mote('puff', x, y - rnd(0, 4), -p.face * rnd(0.1, 0.5), rnd(-0.2, -0.05), col('ARMS.ash', 2, 3), irnd(18, 30), 0.004)],
+  dust: [8, 22, (p, x, y) => mote('puff', x, y - rnd(0, 4), -goes(p) * rnd(0.1, 0.5), rnd(-0.2, -0.05), col('ARMS.ash', 2, 3), irnd(18, 30), 0.004)],
 };
 // what a set's best coat sheds is its livery's (src/kit.js LIVERY `air`: [shape, ramp]): how a thing of that shape goes
 const AIR = {
   wisp: (p, x, y, R) => mote('wisp', x, y, rnd(-0.12, 0.12), rnd(-0.45, -0.2), col(R, 3, 5), irnd(24, 40), -0.006),
   diamond: (p, x, y, R) => mote('diamond', x, y, rnd(-0.1, 0.1), rnd(-0.7, -0.3), col(R, 3, 4), irnd(20, 34), -0.012),
-  feather: (p, x, y, R) => mote('feather', x, y - rnd(6, 26), -p.face * rnd(0.1, 0.5), rnd(-0.1, 0.25), col(R, 3, 5), irnd(34, 56), 0.008),
+  feather: (p, x, y, R) => mote('feather', x, y - rnd(6, 26), -goes(p) * rnd(0.1, 0.5), rnd(-0.1, 0.25), col(R, 3, 5), irnd(34, 56), 0.008),
   cross: (p, x, y, R) => mote('cross', x, y - rnd(0, 24), rnd(-0.5, 0.5), rnd(-0.9, -0.2), col(R, 3, 4), irnd(10, 18), 0.02),
-  puff: (p, x, y, R) => mote('puff', x, y - rnd(0, 4), -p.face * rnd(0.1, 0.5), rnd(-0.2, -0.05), col(R, 2, 3), irnd(18, 30), 0.004),
-  petal: (p, x, y, R) => mote('petal', x, y - 8, -p.face * rnd(0.1, 0.5), rnd(-0.2, 0.2), col(R, 3, 4), irnd(36, 60), 0.012),
+  puff: (p, x, y, R) => mote('puff', x, y - rnd(0, 4), -goes(p) * rnd(0.1, 0.5), rnd(-0.2, -0.05), col(R, 2, 3), irnd(18, 30), 0.004),
+  petal: (p, x, y, R) => mote('petal', x, y - 8, -goes(p) * rnd(0.1, 0.5), rnd(-0.2, 0.2), col(R, 3, 4), irnd(36, 60), 0.012),
   flake: (p, x, y, R) => mote('flake', x, y - rnd(0, 12), rnd(-0.15, 0.15), rnd(0.05, 0.3), col(R, 2, 4), irnd(22, 38), 0.03),
 };
 const motesOf = (fx) => { const a = fx.air && AIR[fx.air[0]]; return a ? [7, 20, (p, x, y) => a(p, x, y, fx.air[1])] : COAT_MOTES[fx.theme]; };

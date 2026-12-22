@@ -478,7 +478,7 @@ export function heroAs(ctx, name, x, y, flip, L, CL, BL, tick = G.tick) {
   }
   ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy);
 }
-const drawTails = (ctx, p, cx, cy) => { const L = scarfLook(); drawTail(ctx, p.scarf2, cx, cy, p.face, L, 1, G.tick); drawTail(ctx, p.scarf, cx, cy, p.face, L, 0, G.tick); };
+const drawTails = (ctx, p, cx, cy) => { const L = scarfLook(), still = p.onGround && Math.abs(p.vx) < 0.5; drawTail(ctx, p.scarf2, cx, cy, p.face, L, 1, G.tick, false, still); drawTail(ctx, p.scarf, cx, cy, p.face, L, 0, G.tick, false, still); };
 
 // afterimages: each is a snapshot of the figure and his weapon (not the scarf: its purple must stay his alone) flattened to
 // a two-tone silhouette: an indigo body inside one hard cyan contour, whole for the first third of its life, so the shape

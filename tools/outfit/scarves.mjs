@@ -119,7 +119,7 @@ export function wrapOf(R, id) { if (isOld(R)) { const L = oldLook(R, id); return
 export function drawTails(img, R, id, pose, x, y, flip = false, tick = 40) {
   const s = tails(R, pose, flip, tick), ctx = target(img);
   if (isOld(R)) { const L = oldLook(R, id); oldDrawScarf(ctx, s.b, TAIL_B, -x, -y, s.face, L.S2, L.A2, L, tick); oldDrawScarf(ctx, s.a, TAIL_A, -x, -y, s.face, L.S, L.A, L, tick); return; }
-  const L = lookOf(R, id); NEW.drawTail(ctx, s.b, -x, -y, s.face, L, 1, tick); NEW.drawTail(ctx, s.a, -x, -y, s.face, L, 0, tick);
+  const L = lookOf(R, id); const still = pose !== 'run' && pose !== 'fall'; NEW.drawTail(ctx, s.b, -x, -y, s.face, L, 1, tick, false, still); NEW.drawTail(ctx, s.a, -x, -y, s.face, L, 0, tick, false, still);
 }
 // him in a pose wearing scarf `id` (and, for the ensembles, a coat and boots look): tails first, the figure over them
 export function wear(img, R, id, pose, x, y, { flip = false, tick = 40, CL = null, BL = null } = {}) {
