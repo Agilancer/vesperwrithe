@@ -19,6 +19,8 @@ const mote = (g, R, x, y, h) => { if (h > 3) { box(g, R[3], x - 1, y, 3, 1); box
 function well(g, [x, y, w, top], n, t, cx, cy) {
   const X = x - cx, y0 = max(-4, top - cy), y1 = min(G.wh + 4, y - cy), breath = sin(t * 0.021 + n) * 0.5 + 0.5; if (X < -w || X > G.ww + w || y1 <= y0) return;
   for (const [k, c, a] of [[1, W[1], 0.13], [0.62, W[2], 0.12], [0.26, W[3], 0.13]]) { const q = max(2, round((w * k + breath * 2 * k) / 2)); g.globalAlpha = a + breath * 0.03; box(g, c, X - q, y0, q * 2, y1 - y0); } g.globalAlpha = 1;
+  // threads of it, long and thin, faster than the motes
+  for (let i = 0; i < 5; i++) { const L = y - top + 60, l = 26 + hash(i, n + 9) * 34, yy = y - frac(hash(i, n + 7) + (t * (2.1 + hash(i, 4) * 1.4)) / L) * L - cy, a = max(y0, yy - l), b = min(y1, yy); if (b <= a) continue; g.globalAlpha = 0.34; box(g, W[3], round(X + (hash(i, n + 5) - 0.5) * w * 0.8), round(a), 1 + (i & 1), round(b - a)); } g.globalAlpha = 1;
   // light that goes up it: quick in the middle, slow at its edges
   for (let i = 0, N = min(16, 5 + floor((y - top) / 46)); i < N; i++) { const L = y - top, u = hash(i, n + 3) - 0.5, v = 1.5 - abs(u) * 1.7, p = frac(hash(i, n) + (t * v) / L), yy = round(y - p * L - cy); if (yy < -4 || yy > G.wh + 4) continue; mote(g, W, round(X + u * w * 0.86 + sin(t * 0.05 + i * 2) * 1.4), yy, p > 0.94 ? 1 : p < 0.05 ? 2 : i % 3 ? 3 : 4); }
 }

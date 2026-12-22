@@ -107,7 +107,7 @@ const ROOM = {
   // chained in its bay at the east end; west, the college stair climbs the whole bay to the Hall of Glyphs, a reading balcony
   // off its upper flight; the college's wayring west.
   magesrise_5(r, K) {
-    over(r, { fx: 0.66, y: 96 }, { up: 40 }); K.air(1, 2, 78, 22); flight(K, 25, 22, 21, 1); lip(K, 46, 47); K.plat(28, 33, 8);
+    over(r, { fx: 0.66, y: 78 }, { up: 40 }); K.air(1, 2, 78, 22); flight(K, 25, 22, 21, 1); lip(K, 46, 47); K.plat(28, 33, 8);
     K.ent('sign', 20, 23, { text: 'THE HALL OF GLYPHS IS UP THE COLLEGE STAIR.' }).ent('sign', 74, 23, { text: 'THE COLLEGE BELL. THE CHAIN DUKE HAS PADLOCKED IT, AND IT DOES NOT RING.' })
       .ent('vessel', 29, 8, { what: 'life', id: r.id });
     K.foe('blinker', 14, 23).foe('emberadept', 70, 23);
