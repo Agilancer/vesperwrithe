@@ -1,4 +1,5 @@
 // Props, pickups and effects: everything small that moves, burns, drops or splatters.
+import { chests } from './chests.mjs';
 import { Img, C, grid, clamp, lerp, hash, vnoise, bayer, rng, Atlas } from './px.mjs';
 import { Frame, ribbon, cyl } from './rig.mjs';
 import { ENV as E, HERO as P, ZOMBIE as Z, GORE, INK } from './palette.mjs';
@@ -170,13 +171,6 @@ const FLASK = `
   wrrrrrdw
   .wrrddw.
   ..wwww..`;
-const CHEST_P = { 1: E.wood[1], 2: E.wood[2], 3: E.wood[3], 4: E.wood[4], 5: E.wood[5], g: G[2], G: G[3], y: G[4], Y: G[5], k: E.wood[0] };
-const CHEST_BODY = ['.43Gy333333GkkG3333333Gy3.', '.43Gg333333GYkG3333333Gg3.', '.43Gg222222yGGy2222222Gg2.', '.32Gg2222222gg22222222Gg2.', '.32Gg22122222222221222Gg2.', '.32Gg22222222222222222Gg2.', '.21Gg11111111111111111Gg1.', '.gGGGGGGGGGGGGGGGGGGGGGGg.', '.11k..................k11.'];
-const CHEST = [[
-  '.....5555555555555555.....', '...55444444444444444455...', '..5444333333333333334445..', '.54Gy3333333Gy3333333Gy34.', '.43Gy3322222Gy2222233Gy33.', '.43Gg2222222Gg2222222Gg32.', '.32Gg2221222Gg2221222Gg22.',
-  'gGGGGGGGGGGyYYyGGGGGGGGGGg', 'kkkkkkkkkkkGYYGkkkkkkkkkkk', ...CHEST_BODY], [
-  '....555555555555555555....', '..542222222222222222245...', '.43gg1111111gg1111111gg34.', '.43gg1111111gg1111111gg34.', '.43gg1111111gg1111111gg34.', '.32gg1111111gg1111111gg23.', '.32gg1111111gg1111111gg23.', '.32gg1kkkkkkggkkkkkk1gg23.',
-  '.gGGGGGGGGGGGGGGGGGGGGGGg.', '.kYyGykkyYykkGyYkkyGYykkk.', 'gGGGGGGGGGGyYYyGGGGGGGGGGg', ...CHEST_BODY]];
 const BATP = { m: Z.boot[1], M: Z.boot[2], n: Z.boot[3], N: Z.boot[4], k: Z.boot[0], o: Z.eyeGlow };
 const BAT = [`
   Mn......k.k......nM
@@ -261,8 +255,8 @@ export function bakeProps(atlas = new Atlas(1024)) {
     for (let y = 1; y < 6; y++) { img.px(6, y, C('#f2e6c8')); img.px(7, y, C('#f2e6c8')); img.px(8, y, C('#b9aa86')); } img.px(6, 5, C('#f2e6c8')); img.px(5, 5, C('#d8caa4')); one('candlestand', img, 7, 30); }
   // brazier: iron basket on a tripod
   { const img = new Img(22, 30); for (let y = 0; y < 9; y++) { const hw = 10 - Math.floor(y * 0.6); for (let x = 11 - hw; x < 11 + hw; x++) img.px(x, y, y === 0 ? I[5] : (x + y) % 3 === 0 ? I[1] : idx(I, 3 + (x > 12 ? 1 : x < 6 ? -1 : 0))); } for (let y = 9; y < 30; y++) { const s = (y - 9) * 0.34; img.px(11 - 3 - s, y, I[3]); img.px(11 + 2 + s, y, I[2]); img.px(11, y, y < 22 ? I[4] : 0 || I[2]); } for (let x = 6; x < 16; x++) img.px(x, 19, I[x % 3 ? 3 : 4]); one('brazier', img, 11, 30); }
-  // chest: an arched lid strapped in brass, a lock plate, the top edge catching the light; thrown open it shows its dark lining and a glitter inside
-  CHEST.forEach((rows, open) => { const g = grid(rows, CHEST_P), img = new Img(28, g.h + 2); img.blit(g, 1, 1); img.outline(INK); one(`chest_${open}`, img, 14, g.h + 1); });
+  // the treasure chests: six colours, six frames each (tools/art/chests.mjs; which stands where: src/chests.js)
+  for (const [k, [img, ox, oy]] of Object.entries(chests())) one(k, img, ox, oy);
   // coin: six frames from face round to edge and on to the shadowed back; a healing flask with a shoulder and a cork
   A('coin', COIN.map((rows) => { const g = grid(rows, GP), img = new Img(9, 9); img.blit(g, 4 - (g.w >> 1), 1); img.outline(INK); return img; }), 4, 9, 5);
   { const g = grid(FLASK, { M: Z.boot[2], m: Z.boot[1], N: Z.boot[4], w: E.iron[5], W: C('#cfe0ee'), r: BLD[3], R: BLD[4], X: C('#ffffff'), d: BLD[2] }), img = new Img(10, 14); img.blit(g, 1, 1); img.outline(INK); one('vial', img, 5, 14); }
