@@ -14,7 +14,7 @@ import { cellarDeep } from '../nightsky.js';
 import { P, at, flight, turn, lip, deck, canal, doorsWhile, lowVault } from './stairkit.js';
 
 // the vaults beyond a room, seen through its arches: `wet` the cistern's, standing in black water
-const beyond = (r, o) => { r.wsky = cellarDeep(o); };
+const beyond = (r, o) => { r.wsky = cellarDeep(o); if (o.wet) r.drift = 'spores'; };
 const open = (r, f) => { shellOf(r); r.noPlate = true; doorsWhile(r, f); cutLinks(r); if (!r.wsky) beyond(r, {}); };
 
 const ROOM = {
@@ -152,7 +152,7 @@ const ROOM = {
   // The Salt Vault: pans and heaps of grey salt under the press room, a quiet store on the way to the font.
   undercroft_z(r, K) {
     K.air(1, 2, 78, 22).solid(1, 2, 14, 8); turn(K, 57, 1); flight(K, 20, 22, 2, 1); K.solid(22, 21, 32, 22); flight(K, 34, 22, 2, -1);
-    K.plat(37, 45, 20);
+    K.plat(37, 45, 20).plat(4, 8, 19);
     K.candles(23, 8, 35, 54);
     K.ent('chest', 43, 20, { item: 'gold', id: r.id });
     K.foe('grub', 30, 21).foe('grub', 46, 23).foe('slime', 72, 23);
