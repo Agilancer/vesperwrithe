@@ -46,35 +46,6 @@ export const STAIR_PLANS = {
     ["x6xzy4",8,"43,13,11,1,54,0,,",0,"fallback: 43,12/11 (1 flights, 10 of 10 tried, none walks)"]],
   "armoury_4a": [
     ["fbmj79",12,"18,23,9,1,27,5,4,;30,14,12,-1,18,0,,",3,"fallback: 18,22/9 (2 flights, 16 of 16 tried, none walks)"]],
-  "barracks_1": [
-    ["whsa8f",1,"54,23,9,-1,45,4,3,;43,14,7,1,50,4,3,;52,7,5,-1,47,0,,",3,"fallback: 54,22\\9 (3 flights, 16 of 16 tried, none walks)"]],
-  "barracks_2": [
-    ["1bzw4ue",12,"138,14,5,1,143,4,3,;145,9,7,-1,138,0,,",3],
-    ["9hy5n3",46,"73,14,3,1,76,4,3,;78,11,9,-1,69,0,,",0]],
-  "barracks_4": [
-    ["k2a75",13,"30,14,12,-1,18,0,,",3,"fallback: 30,13\\12 (1 flights, 35 of 35 tried, none walks)"]],
-  "barracks_5": [
-    ["1c5iin0",3,"9,14,5,1,14,4,3,;16,9,7,-1,9,0,,",3]],
-  "barracks_6": [
-    ["1b7wdfm",5,"7,14,3,-1,4,3,2,;3,11,9,1,12,0,,",3]],
-  "barracks_7": [
-    ["1x0t1lv",0,"36,17,5,-1,31,4,3,;29,12,5,1,34,4,3,;36,7,5,-1,31,0,,",3,"fallback: 36,16\\5 (3 flights, 16 of 16 tried, none walks)"]],
-  "barracks_8": [
-    ["1q0e3yi",122,"55,11,9,1,64,0,,",3,"fallback: 55,10/9 (1 flights, 158 of 158 tried, none walks)"]],
-  "barracks_9": [
-    ["wuewd8",5,"6,17,5,1,11,4,3,;13,12,10,-1,3,0,,",3,"fallback: 6,16/5 (2 flights, 27 of 27 tried, none walks)"]],
-  "barracks_a": [
-    ["axyvpo",16,"26,14,4,-1,22,4,3,;20,10,3,1,23,5,,t;27,7,5,1,32,0,,",3]],
-  "barracks_b": [
-    ["142xhfc",12,"27,14,4,1,31,4,3,;33,10,3,-1,30,5,,t;26,7,5,-1,21,0,,",3]],
-  "barracks_c": [
-    ["1d5yf3b",1,"9,14,5,-1,4,3,2,;3,9,7,1,10,0,,",3]],
-  "barracks_d": [
-    ["1mpun9s",2,"35,14,5,-1,30,3,2,;29,9,7,1,36,0,,",2]],
-  "barracks_f": [
-    ["u8hrdm",6,"29,23,8,-1,21,4,3,;19,15,13,1,32,0,,",3,"fallback: 29,22\\8 (2 flights, 28 of 28 tried, none walks)"]],
-  "barracks_j": [
-    ["2iily0",3,"25,23,10,1,35,3,2,;36,13,7,-1,29,3,2,;28,6,4,1,32,0,,",3]],
   "boneyards_1": [
     ["i0edzr",2,"54,23,7,-1,47,4,3,;45,16,7,1,52,4,3,;54,9,7,-1,47,0,,",3,"fallback: 54,22\\7 (3 flights, 16 of 16 tried, none walks)"]],
   "boneyards_5": [
@@ -157,7 +128,7 @@ export const STAIR_PLANS = {
     ["zfeeh3",7,"34,73,12,-1,22,4,3,;20,61,13,1,33,0,,",3,"fallback: 34,72\\12 (2 flights, 10 of 10 tried, none walks)"],
     ["1mpocvy",5,"24,48,5,1,29,5,4,;32,43,8,-1,24,5,4,;21,35,12,1,33,0,,",0]],
   "dukesrow_4": [
-    ["ejggm6",0,"21,23,13,1,34,4,3,;36,10,4,-1,32,4,3,;30,6,4,1,34,0,,",3,"fallback: 21,22/13 (3 flights, 16 of 16 tried, none walks)"]],
+    ["yp4has",1,"18,23,6,-1,12,4,3,;10,17,8,1,18,4,3,;20,9,7,-1,13,0,,",3,"fallback: 18,22\\6 (3 flights, 17 of 17 tried, none walks)"]],
   "dukesrow_e": [
     ["1a14xro",2,"64,23,9,-1,55,3,2,;54,14,9,1,63,3,2,;64,5,3,-1,61,0,,",3,"fallback: 64,22\\9 (3 flights, 8 of 8 tried, none walks)"]],
   "dukesrow_f": [
@@ -303,16 +274,20 @@ export const THROUGH = {
   "barbican_a:0": [28,1,21],
   "barbican_b:0": [11,-1,21],
   "barbican_g:0": [15,-1,21],
-  "barracks_1:1": [47,-1,5],
-  "barracks_4:0": [18,-1,12],
-  "barracks_5:0": [9,-1,7],
-  "barracks_6:0": [12,1,9],
-  "barracks_7:0": [31,-1,5],
-  "barracks_a:0": [32,1,5],
-  "barracks_b:0": [21,-1,5],
-  "barracks_c:0": [10,1,7],
-  "barracks_f:0": [32,1,13],
-  "barracks_j:0": [32,1,4],
+  "barracks_1:1": [47,-1,21],
+  "barracks_2:0": [31,-1,21],
+  "barracks_2:3": [128,1,21],
+  "barracks_4:0": [35,1,21],
+  "barracks_5:0": [9,-1,21],
+  "barracks_6:0": [5,-1,21],
+  "barracks_7:1": [74,1,21],
+  "barracks_8:1": [68,1,21],
+  "barracks_9:0": [9,-1,21],
+  "barracks_a:0": [32,1,21],
+  "barracks_b:0": [21,-1,21],
+  "barracks_c:0": [7,-1,21],
+  "barracks_d:0": [24,1,21],
+  "barracks_j:0": [32,1,21],
   "boneyards_1:1": [47,-1,7],
   "boneyards_7:1": [51,-1,12],
   "boneyards_8:2": [95,-1,8],
@@ -356,7 +331,7 @@ export const THROUGH = {
   "conservatory_4s:1": [45,-1,21],
   "conservatory_4t:0": [21,1,12],
   "conservatory_4z:0": [17,-1,21],
-  "dukesrow_4:0": [34,1,4],
+  "dukesrow_4:0": [13,-1,7],
   "dukesrow_9:0": [21,-1,7],
   "dukesrow_e:1": [61,-1,3],
   "dukesrow_f:1": [64,1,13],

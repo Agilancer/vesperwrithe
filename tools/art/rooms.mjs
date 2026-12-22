@@ -5,4 +5,5 @@ export const PAINTERS = {
   chainmarket: () => import('./phobos/chainmarket.mjs'),
   cinder: () => import('./phobos/cinder.mjs'),
   rookeries: () => import('./phobos/rookeries.mjs'),
+  barracks: () => import('./phobos/barracks.mjs'),
 };
