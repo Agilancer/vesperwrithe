@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import '../src/castle.js';   // before the lords: the gear's charts read the castle, and the castle the lords' arenas
 import {BOSSES} from '../src/bosses/index.js';
 import {duels} from '../src/bosses/duels.js';
 import {KINDS} from '../src/foes/index.js';

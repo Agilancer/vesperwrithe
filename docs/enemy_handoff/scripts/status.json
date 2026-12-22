@@ -46,11 +46,7 @@
   "procession_39",
   "procession_40"
  ],
- "unfinished": [
-  "chainman",
-  "bloodacolyte",
-  "bonewitch"
- ],
+ "unfinished": ["chainman"],
  "again": [
   "rimemagus",
   "stormmagus",
@@ -87,7 +83,7 @@
   "procession_09",
   "procession_10"
  ],
- "done": [
+ "done": ["bloodacolyte", "bonewitch", 
   "blinker",
   "emberadept",
   "procession_01",
