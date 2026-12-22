@@ -105,9 +105,9 @@ export function clips() {
   A.throw = seq(f(4, P({ hip: [4, 32], lean: 12, yaw: 66, hn: [8, 35, 14], hf: [25, 55, -8], handF: 'open', w: -10, fn: [14, 0, 0], ff: [-11, 1, 18], clock: 0.84, tk: 1 })), f(10, P({ hip: [6, 31], lean: 17, curl: 3, yaw: 70, hn: [6, 34.6, 14], hf: [29, 39, -8], handF: 'open', w: -16, fn: [15, 0, 0], ff: [-12, 1.4, 24], ha: -8, clock: 0.86, tk: 1.3 })), f(6, P({ hip: [2, 33], lean: 6, yaw: 56, hn: [14, 35, 13], w: -4, clock: 0.88, tk: 1.5 })));
 
   // the hour struck: the pendulum goes round before it like the hand of its own dial, once to a stroke
-  const m = (w, x = {}) => P({ hip: [1, 33 + Math.cos(w * Math.PI / 180) * -0.6], lean: 6 + Math.sin(w * Math.PI / 180) * 3, yaw: 40, hn: [17 + Math.sin(w * Math.PI / 180) * 2, 38 - Math.cos(w * Math.PI / 180) * 2.4, 15], w, hf: [-9, 40, -10], fn: [12, 0, 0], ff: [-11, 0, 0], eye: 1, clock: 1 - w / 360, key: w, tk: w / 60, ...x });
+  const m = (w, x = {}) => P({ hip: [1, 33 + Math.cos(w * Math.PI / 180) * -0.6], lean: 6 + Math.sin(w * Math.PI / 180) * 3, yaw: 40, hn: [17 + Math.sin(w * Math.PI / 180) * 2 + (1 - Math.cos(w * Math.PI / 180)) * 4.6, 38 - Math.cos(w * Math.PI / 180) * 2.4 - Math.max(0, -Math.sin(w * Math.PI / 180)) * (1 - Math.cos(w * Math.PI / 180)) * 4.6, 15], w, hf: [-9, 40, -10], fn: [12, 0, 0], ff: [-11, 0, 0], eye: 1, clock: 1 - w / 360, key: w, tk: w / 60, ...x });
   // its tell: held out before it at arm's length, never overhead, and turning already, slow and slower, once the wrong way up
-  A.roundWind = seq(f(8, m(28, { tk: 0 })), f(5, m(0)), f(5, m(-34)), f(5, m(-72)), f(5, m(-112)), f(6, m(-146)));
+  A.roundWind = seq(f(8, m(28, { tk: 0 })), f(5, m(0)), f(5, m(-34)), f(5, m(-66)), f(5, m(-96)), f(6, m(-108, { lean: 1, hip: [-1, 32.6] })));
   A.round = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(3, m(180 - i * 45), HIT({ s0: 18 }))) };
 
   // half its life: the spring is wound tight. It stands with the pendulum over its head and the hands of the dial race

@@ -76,7 +76,7 @@ export default lean({
         let c = opts[F.irnd(0, opts.length - 1)]; if (e.last[0] === c && e.last[1] === c) c = opts[(opts.indexOf(c) + 1) % opts.length];
         if (e.force) { c = e.force; e.force = null; }   // a test can ask for one
         e.last.unshift(c); e.last.length = 2;
-        e.ebbed = false; if (c === 'sweep') go(e, F, 'sweepWind', 'sweepWind'); else if (c === 'chop') go(e, F, 'chopWind', 'chopWind');
+        e.ebbed = false; e.bob = null; if (c === 'sweep') go(e, F, 'sweepWind', 'sweepWind'); else if (c === 'chop') go(e, F, 'chopWind', 'chopWind');
         else if (c === 'tick') { go(e, F, 'tickSet', 'tickSet'); e.beats = P2 ? 4 : 3; e.hold = Math.round(TELL.tick * k); F.sfx('tick'); }
         else if (c === 'round') { go(e, F, 'roundWind', 'roundWind'); F.sfx('tick'); }
         else go(e, F, 'throwWind', 'throwWind');

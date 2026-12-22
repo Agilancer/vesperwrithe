@@ -133,6 +133,7 @@ function ghost(e, F, g, atk) {
 }
 function summon(e, F, side = 1) {
   const p = F.p, who = WHO[e.called = ((e.called ?? F.irnd(0, 2)) + 1) % 3], D = { red: 190, vert: 210, sable: 78 }[who], s = (Math.sign(p.x - e.x) || 1) * side; let x = p.x + s * D; if (x < 80 || x > F.G.rw - 80) x = F.clamp(p.x - s * D, 80, F.G.rw - 80);
+  { const w = Math.sign(x - p.x) || s, shut = (q) => Math.abs(q - e.x) < 54 || e.gh.some((g) => !g.end && Math.abs(q - g.x) < 60); for (let i = 0; i < 6 && shut(x); i++) { const q = x + w * 24; if (q < 80 || q > F.G.rw - 80) break; x = q; } }   // (never in another shade, nor in his robes: further off, on the side it rises)
   const y = groundAt(F, x, p.y - 40); if (y === null) return; e.gh.push({ who, x, y, face: Math.sign(p.x - x) || -s, t: 0, at: 0 }); F.rune(x, y, 40, { w: 34 }); F.sfx('cast'); for (let i = 0; i < 8; i++) shade(e, F, x + F.rnd(-18, 18), y - F.rnd(0, 80), F.irnd(0, 1), -0.5);
 }
 const mark = (e, F, n, d) => { const an = F.an(e), i = F.frame(e), h = an && an.pt && an.pt[n] ? an.pt[n][i] : d; return [e.x + e.face * h[0], e.y + h[1]]; };

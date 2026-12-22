@@ -135,7 +135,7 @@ export default {
     if (e.pin) { const q = e.pin; q.t++; if (q.t <= q.T - MEET) q.M = F.clamp(p.x, X0, F.G.rw - X0); if (q.t > q.T + 30 || !(E.pin || Y.pin)) e.pin = null; }
     // they take him between them: the one farther from him walks round to his other side
     const sE = Math.sign(E.x - p.x), sY = Math.sign(Y.x - p.x);
-    if (sE === sY && !E.flank && !Y.flank) { const far = Math.abs(E.x - p.x) > Math.abs(Y.x - p.x) ? E : Y; far.flank = -sE; }
+    if (sE === sY && !E.flank && !Y.flank) { const far = Math.abs(E.x - p.x) > Math.abs(Y.x - p.x) ? E : Y; if (/^(idle|walk|kneel|hurt)$/.test(bro(e, far).st)) far.flank = -sE; }   // (never across his brother's stroke)
     for (const k of e.k) if (k.flank && (Math.sign(k.x - p.x) === k.flank || Math.sign(bro(e, k).x - p.x) === k.flank)) k.flank = 0;
     for (const k of e.k) { const was = k.st; step(e, k, F); if (was !== k.st && (k.st === 'idle' || k.st === 'walk') && (ATTACKS[was] || was === 'hurt')) e.replyAt = Math.max(e.replyAt || 0, e.t + SPENT); }   // (an opening is his to the end)
     // one presses him while the other waits its turn; the pincer is both at once. At half their life the brother not on
