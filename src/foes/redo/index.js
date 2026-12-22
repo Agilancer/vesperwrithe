@@ -25,9 +25,11 @@ import dressform from './dressform.js';
 import emberadept from './emberadept.js';
 import flagellant from './flagellant.js';
 import footman from './footman.js';
+import footpad from './footpad.js';
 import haemomancer from './haemomancer.js';
 import hangman from './hangman.js';
 import headsman from './headsman.js';
+import hedgeknife from './hedgeknife.js';
 import herald from './herald.js';
 import hexer from './hexer.js';
 import illusionist from './illusionist.js';
@@ -40,6 +42,7 @@ import maid from './maid.js';
 import marionette from './marionette.js';
 import necromancer from './necromancer.js';
 import pillory from './pillory.js';
+import poacher from './poacher.js';
 import puppethand from './puppethand.js';
 import rimemagus from './rimemagus.js';
 import rimescholar from './rimescholar.js';
@@ -54,12 +57,14 @@ import turnkey from './turnkey.js';
 import valet from './valet.js';
 import vampbat from './vampbat.js';
 import wardweaver from './wardweaver.js';
+import waylayer from './waylayer.js';
 import witch from './witch.js';
 
 export const REDONE = [
   alchemist, apprentice, astrologer, augur, ballerina, batswarm, blindaugur, blinker, bloodacolyte, boltwarden,
   bonewitch, brander, broodmother, brute, butler, candlepage, convict, cultist, doll, dressform, emberadept,
-  flagellant, footman, haemomancer, hangman, headsman, herald, hexer, illusionist, inquisitor, ironwidow, jackbox,
-  jester, lichpriest, maid, marionette, necromancer, pillory, puppethand, rimemagus, rimescholar, screecher, scribe,
-  seamstress, starveling, stormcaller, stormmagus, thurifer, turnkey, valet, vampbat, wardweaver, witch,
+  flagellant, footman, footpad, haemomancer, hangman, headsman, hedgeknife, herald, hexer, illusionist, inquisitor,
+  ironwidow, jackbox, jester, lichpriest, maid, marionette, necromancer, pillory, poacher, puppethand, rimemagus,
+  rimescholar, screecher, scribe, seamstress, starveling, stormcaller, stormmagus, thurifer, turnkey, valet, vampbat,
+  wardweaver, waylayer, witch,
 ];
