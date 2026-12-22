@@ -109,9 +109,6 @@ export const accents = {
   spire: ['#eeaf62', {
     spire_a3: [['rim', 960, 602, 59], ['flare', 997, 613, 53, 0, '#9c49b5'], ['dust', 901, 520, 130, 118]]
   }],
-  road: ['#afcdea', {
-    road: [['pool', 2080, 241, 160, 58], ['glass', 1005, 166, 9, 9, '#ffe1ac'], ['glass', 1075, 166, 9, 9, '#ffe1ac']]
-  }],
   hall: ['#89bfff', {
     hall: [['ray', 1125, 158, 132, 19], ['ray', 1161, 158, 132, 15], ['glass', 888, 224, 49, 26, '#ffbd5c']]
   }],

@@ -85,7 +85,7 @@ function whiff(e, F) { const ab = F.atkBox(); if (ab && F.overlap(ab, [e.x - 26,
 
 const ptOf = (e, F, name, anim) => { const a0 = e.anim; if (anim) e.anim = anim; const an = F.an(e), q = an && an.pt && an.pt[name] && an.pt[name][F.frame(e)]; e.anim = a0; return q || null; };
 const pt = (e, F, name) => { const q = ptOf(e, F, name); return q ? [e.x + e.face * q[0], e.y + q[1]] : null; };
-const zoneOf = (F) => (F.G.room.zones || []).find((z) => z.x0 === 14 * T && z.y === 16 * T);
+const zoneOf = (F) => (F.G.room.zones || []).find((z) => z.x0 === 14 * T && z.y === 23 * T);
 const slotsOf = (F) => { const z = zoneOf(F); return z ? (F.G.slots || []).filter((s) => s.zone === z) : []; };
 function go(e, F, state, cd) { e.state = state; F.anim(e, state, true); e.k = 0; e.fired = 0; e.lf = -1; if (cd !== undefined) e.cd = cd; }
 // a world box -> F.strike's [forward, up, w, h] from his feet
@@ -205,7 +205,7 @@ function cue(ctx, x, y, t, big = 0) {   // the house's glint star (foes.js star)
 export default {
   area: 'road', id: 'road', name: 'The Sexton of the Vesper Road',
   hp: 640, atk: 12, def: 0, xp: 60, gold: [4, 8], w: 15, h: 120, armour: true, touch: 0, weak: ['holy'], bits: EARTH,
-  field: { room: 'road', x0: 18, x1: 44, x: 31.5, y: 16 },
+  field: { room: 'road', x0: 18, x1: 44, x: 31.5, y: 23 },
 
   init(e, F) {
     e.state = 'grave'; e.anim = 'rise'; e.gx = e.x; e.gy = e.y; e.face = -1; e.harmless = true; e.k = 0; e.p2 = false; e.diveCd = 0; e.addCd = 0; e.last = []; e.pits = []; e.fl = 0; e.back = null; e.hold = 0; e.spring = 0;

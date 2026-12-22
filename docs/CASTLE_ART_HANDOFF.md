@@ -154,6 +154,10 @@ Do NOT run a full `node tools/bake.mjs`, or do not commit all it writes: it also
 
 ### Measurements that have been learnt the hard way
 
+- **Size everything against him** (the owner's, after a kitchen came out twice his size): he is 64 px, so 35 px are a metre. Tables
+  28 to 34 px high, chairs 38, plates 10, jars 8 to 13, books 9 to 15, hams 22, hung coats 48 to 56, long-case clocks 75 to 90. A room
+  may be grand; the things in it may not. Paste his figure into each room's picture and look before you call it done;
+  `small(K, cx, f, s)` in `tools/art/mason.mjs` paints a piece at another size without scaling a pixel.
 - Tile 16 px. The view is 640 x 360. The hero is 64 to 66 px tall. One map cell is 40 x 25 tiles, 640 x 400 px, and its floor is
   usually row 23 (y 368). A door is at least 66 high and 30 wide.
 - He jumps 4 tiles up and about 6 across. A step he needs is never more than 3 or 4 up.
@@ -238,6 +242,10 @@ session gives you.
 - **Being finished:** the Castle Approach, branch `approach-remake`, after two rounds of critics. It adds a few options to
   `town_light.mjs` and `crag.mjs`; fetch `main` again when it has merged.
 - **Started by the other Claude:** the Vesper Road, then the Grand Entrance and the Library.
+- **Done from the far end by the second Claude:** the Throne Spire, branch `spire-remake` (`tools/art/castle/spire.mjs`; its stone, trim,
+  windows, niches and lamps are `spirework.mjs`, laid on the Approach's own stuffs in `phobos/crag.mjs`; its great pieces `spireparts.mjs`).
+  Next: the Castle Keep, then on backwards. `front()` faces a raised floor with a blind arcade, `storm()` is a window with three kinds of
+  glass (plain, `border`, `story`): use them for the rest of the castle.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square

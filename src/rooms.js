@@ -23,36 +23,37 @@ export class Room {
 }
 
 // ------------------------------------------------------------------ The Vesper Road
-// Forest track, a graveyard, a broken bridge, the chapel terrace, then the drawbridge and the gate.
+// The last of the way up: out of the Castle Gate between the crag's last columns, through the churchyard where the Sexton
+// keeps his graves, over the ravine by a bridge with a span fallen out of it, up past the chapel nobody has roofed again,
+// across the drawbridge and under the gatehouse to the hall's own door. Painted whole (tools/art/castle/road.mjs); its sky is in src/phobos.js.
 function road() {
-  const r = new Room('road', 'The Vesper Road', 168, 19, { lv: 5, theme: 'road', music: 'road', start: [5 * TILE, 16 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
-  r.solid(0, 16, 43, 18);                       // forest track and graveyard
-  r.plat(36, 39, 10);                          // the broken wayside shrine
-  r.plat(25, 31, 12);                           // mausoleum roof
-  r.plat(21, 22, 14); r.plat(34, 35, 14);       // tomb lids, steps up to it
-  r.up(44, 15, 2, 18); r.solid(46, 14, 61, 18); // the rise to the bridgehead
-  r.solid(62, 14, 71, 14); r.solid(75, 14, 86, 14); // bridge deck with the span fallen in
-  r.solid(62, 15, 63, 18); r.solid(85, 15, 86, 18); // piers
-  r.solid(87, 14, 99, 18);
-  r.up(100, 13, 3, 18); r.solid(103, 11, 125, 18); // chapel terrace
-  r.treads = 0;                                 // the chapel steps are painted as 8 px treads (tools/art/road.mjs)
-  r.plat(108, 110, 8); r.plat(113, 116, 6); r.plat(119, 121, 8); // what is left of the chapel
-  r.solid(126, 11, 129, 18);                    // forecourt lip
-  r.solid(130, 11, 141, 11);                    // drawbridge
-  r.solid(142, 11, 167, 18);                    // gatehouse floor
-  r.solid(144, 0, 167, 4);                      // the gatehouse over the gate passage
-  r.solid(144, 5, 146, 5);                      // the head of the gateway: the raised portcullis hangs here
-  r.solid(145, 6, 145, 6);                      // the points of the grate hang below the head: solid iron
+  const r = new Room('road', 'The Vesper Road', 168, 26, { lv: 5, theme: 'road', music: 'road', start: [5 * TILE, 23 * TILE], mapX: 0, mapY: 1, mapW: 6, mapH: 1 });
+  r.noPlate = true;
+  r.solid(0, 23, 43, 25);                       // the crag's shoulder, and the churchyard
+  r.plat(36, 39, 17);                           // the lych-gate's loft
+  r.plat(25, 31, 19);                           // the mausoleum's roof
+  r.plat(20, 23, 21); r.plat(33, 35, 21);       // tomb lids, steps up to it
+  r.up(44, 22, 2, 25); r.solid(46, 21, 61, 25); // the rise to the bridgehead
+  r.solid(62, 21, 71, 21); r.solid(75, 21, 86, 21); // the bridge's deck with the span fallen in
+  r.solid(62, 22, 63, 25); r.solid(85, 22, 86, 25); // its abutments
+  r.solid(87, 21, 99, 25);
+  r.up(100, 20, 3, 25); r.solid(103, 18, 125, 25); // the chapel's terrace
+  r.plat(108, 110, 15); r.plat(113, 116, 13); r.plat(122, 124, 15); // what is left of the chapel's gallery
+  r.solid(126, 18, 129, 25);                    // the drawbridge's bank
+  r.solid(130, 18, 141, 18);                    // the drawbridge
+  r.solid(142, 18, 167, 25);                    // the gatehouse floor
+  r.solid(144, 0, 167, 11);                     // the gatehouse over the gate passage
+  r.solid(144, 12, 146, 12);                    // the head of the gateway: the raised portcullis hangs here
+  r.solid(145, 13, 145, 13);                    // the points of the grate hang below the head: solid iron
   r.pits = [[72 * TILE, 75 * TILE]];
-  r.zone(14, 40, 16, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 210 });
-  r.zone(88, 99, 14, { kinds: ['walker'], max: 1, every: 260 });   // bare earth beyond the bridge
-  r.zone(104, 124, 11, { kinds: ['mourner', 'walker', 'rat'], max: 2, every: 230, from: 'edge' });   // the terrace is paved
-  r.ent('candle', 9, 16); r.ent('candle', 18, 16); r.ent('candle', 38, 16); r.ent('candle', 52, 14); r.ent('candle', 66, 14); r.ent('candle', 80, 14);
-  r.ent('candle', 93, 14); r.ent('candle', 106, 11); r.ent('candle', 123, 11); r.ent('candle', 150, 11); r.ent('candle', 157, 11);
-  r.ent('chest', 28, 12, { item: 'dagger' });
-  r.ent('chest', 114.5, 6, { item: 'mace' });
-  r.ent('sign', 3, 16, { text: 'CASTLE VELSCOUR' });
-  r.door(166, 5, 2, 6, 'hall', 2, 27, { leaf: { hinge: 168 * TILE - 65, top: 92, kind: 'studded', D: 36 } });   // the hall's great door, at the end of the gate passage
+  r.zone(14, 40, 23, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 210 });
+  r.zone(88, 99, 21, { kinds: ['walker'], max: 1, every: 260 });   // bare earth beyond the bridge
+  r.zone(104, 124, 18, { kinds: ['mourner', 'walker', 'rat'], max: 2, every: 230, from: 'edge' });   // the terrace is paved
+  for (const [x, y] of [[9, 23], [17, 23], [41, 23], [52, 21], [66, 21], [80, 21], [94, 21], [107, 18], [126, 18], [149, 18], [158, 18]]) r.ent('candle', x, y);
+  r.ent('chest', 28, 19, { item: 'dagger' });
+  r.ent('chest', 114.5, 13, { item: 'mace' });
+  r.ent('sign', 3, 23, { text: 'CASTLE VELSCOUR' });
+  r.door(167, 13, 1, 5, 'hall', 2, 27, { leaf: { hinge: 168 * TILE - 25, top: 216, kind: 'studded', D: 30 } });   // the hall's great door, at the end of the gate passage
   return r;
 }
 
@@ -87,7 +88,7 @@ function hall() {
   r.ent('chest', 86, 24, { item: 'rapier' });
   r.ent('chest', 106, 18, { item: 'saber' });
   r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.', needs: 'sigil' });
-  r.door(0, 22, 1, 5, 'road', 164, 11, { leaf: { hinge: 38, top: 22 * TILE + 2, D: 36 } });   // the great door again, from inside (its kind is named on the road's side)
+  r.door(0, 22, 1, 5, 'road', 164, 18, { leaf: { hinge: 38, top: 22 * TILE + 2, D: 36 } });   // the great door again, from inside (its kind is named on the road's side)
   r.door(111, 12, 1, 6, 'library', 1, 16, { leaf: { hinge: 112 * TILE - 38, top: 12 * TILE + 2 } });       // the gallery's east door
   r.door(111, 22, 1, 5, 'hall', 1, 27, { leaf: { hinge: 112 * TILE - 30, top: 22 * TILE + 2, frame: 'hall' } });         // the ground floor's east door, behind the seal (src/castle.js leads it on)
   return r;
