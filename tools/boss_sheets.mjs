@@ -100,12 +100,13 @@ async function film(port, tag) {
     const shot = () => { const c = document.createElement('canvas'); c.width = world.width; c.height = world.height; c.getContext('2d').drawImage(world, 0, 0); return { url: c.toDataURL(), cx: Math.round(G.cam.x), cy: Math.round(G.cam.y), ex: e.x, ey: e.y, px: p.x, py: p.y }; };
     const crop = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const sx = Math.round(e.x - G.cam.x - w / 2), bb = FO.box(e), sy = Math.round(Math.min(e.y, bb[1] + bb[3]) - G.cam.y - h + 46); c.getContext('2d').drawImage(world, sx, sy, w, h, 0, 0, w, h); return { url: c.toDataURL(), wx: sx + Math.round(G.cam.x), wy: sy + Math.round(G.cam.y) }; };
     const REST = /^(idle|walk|drift|hover|fly|glide|float|stand|prowl|swim|wait|pace|follow|mirror|run|guard)/i;
-    const stateOf = () => String(e.dying ? 'death' : e.state ?? e.anim ?? '?'), animOf = () => (F.an(e) ? e.anim : null);
+    const stateOf = () => String(e.dying ? 'death' : typeof e.st === 'string' ? e.st : e.state ?? e.anim ?? '?'), animOf = () => (F.an(e) ? e.anim : null);
     const caps = new Map(), order = [], arena = [], plays = {}, seenClip = {}, seenStrike = {}, slide = {};
-    let play = null, moving = false, lastState = '', stTicks = 0, rest = null, floorY = e.y, lastKey = '', lastX = e.x, lineup = null;
+    let play = null, moving = false, fell = false, lastState = '', stTicks = 0, rest = null, floorY = e.y, lastKey = '', lastX = e.x, lineup = null;
     e.asleep = false; p.x = e.x - 150; if (!spawned) p.y = e.y; floorY = p.y;
     const SCRIPT = [[-90, 0, 1], [-170, 0, 0], [-300, 0, 0], [90, 0, 1], [-120, 1, 0], [-60, 0, 1], [240, 0, 0], [-220, 0, 1]];   // where he stands (from the boss, x; overhead?; swinging?)
     const hitEvery = Math.max(60, Math.floor(TICKS / 13)); let dead = false, endT = 0, p2 = false;
+    const open = () => { if ('openT' in e) e.openT = 60; };   // the film's own cuts land in his opening (src/bosses/openings.js): shut, he would lose a scratch and never his last point
     for (let t = 0; t < TICKS + 900; t++) {
       // the scripted hero
       p.hp = p.hpMax = 99999; p.dead = false;
@@ -115,11 +116,11 @@ async function film(port, tag) {
       // in close he fights for real: he faces the boss and swings his own sword (so guards, parries and things that a
       // blade can break are met as a player meets them); every other bout he jumps as he swings (things hung overhead)
       if (IN.force) { const sw = !e.dying && sc[2] && t % 26 < 3, jp = !e.dying && sc[2] && Math.floor(t / 170) % 2 === 1 && t % 78 < 5; IN.force({ attack: sw, jump: jp }); if (sc[2] && Math.abs(e.x - p.x) > 4) p.face = Math.sign(e.x - p.x); }
-      if (!e.dying && t > 60 && t % hitEvery === 0 && t <= TICKS) { FO.hitFoe(e, { dmg: Math.ceil(e.hpMax * 0.055), cls: 'slash', kind: 'sword', hits: new Set() }, p, () => {}); G.freeze = 0; }
-      if (t > TICKS && !e.dying && !e.dead && e.hp > 0 && (t - TICKS) % 30 === 1) { FO.hitFoe(e, { dmg: 9999999, cls: 'slash', kind: 'sword', hits: new Set() }, p, () => {}); G.freeze = 0; }
+      if (!e.dying && t > 60 && t % hitEvery === 0 && t <= TICKS) { open(); FO.hitFoe(e, { dmg: Math.ceil(e.hpMax * 0.055), cls: 'slash', kind: 'sword', hits: new Set() }, p, () => {}); G.freeze = 0; }
+      if (t > TICKS && !e.dying && !e.dead && e.hp > 0 && (t - TICKS) % 30 === 1) { open(); FO.hitFoe(e, { dmg: 9999999, cls: 'slash', kind: 'sword', hits: new Set() }, p, () => {}); G.freeze = 0; }
       strikes.length = 0; G.shake = 0;
       try { step(1); } catch (er) { return { error: 'tick ' + t + ': ' + String(er && er.stack || er).slice(0, 600) }; }
-      if (e.dead || !G.enemies.includes(e)) { dead = true; endT = t; break; }
+      if (e.dead || !G.enemies.includes(e) || (e.remains === true && e.dying) || e.st === 'remains') { dead = true; endT = t; break; }   // (some lords stay lying in their room)
       if (e.hp <= e.hpMax / 2) p2 = true;
       const st = stateOf(), an = animOf(), fr = an ? F.frame(e) : 0;
       if (st !== lastState) { lastState = st; stTicks = 0; } else stTicks++;
@@ -140,7 +141,7 @@ async function film(port, tag) {
       // the playback of each move: every third tick from its first frame until he is at rest again
       const resting = REST.test(st) && !e.dying;
       if (resting) moving = false;
-      else if (!moving) { moving = true; const name = st + (p2 ? '_2' : ''); if (!plays[name] && Object.keys(plays).length < 40) play = plays[name] = { name, frames: [], t0: t }; }
+      else if (!moving || (e.dying && !fell)) { moving = true; fell = e.dying; const name = st + (p2 ? '_2' : ''); if (!plays[name] && Object.keys(plays).length < 40) play = plays[name] = { name, frames: [], t0: t }; }
       if (play) {
         if ((t - play.t0) % 3 === 0 && play.frames.length < 60) { const bb = FO.box(e), c = crop(380, 250); play.frames.push({ ...c, t: t - play.t0, lab: (an || st) + (an ? ' ' + fr : ''), ex: e.x, ey: e.y, box: [bb[0], bb[1], bb[2], bb[3]], boxes: strikes.map((s) => [s.x, s.y, s.w, s.h, s.own ? 1 : 0]) }); }
         if (resting || t - play.t0 > 330) play = null;
