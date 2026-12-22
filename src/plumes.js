@@ -4,13 +4,13 @@
 // still when the system asks for less motion. A plume: { x, y } its fire in the strip's own px, w how thick it starts, h how
 // high it goes, s how near it is (it leans less the nearer).
 import { G } from './state.js';
-import { ART, draw } from './assets.js';
+import { ART, draw, need } from './assets.js';
 
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
 const { exp, log, floor, round, max, min } = Math, frac = (v) => v - floor(v), hash = (a, b) => frac(Math.sin(a * 127.1 + b * 311.7) * 43758.5453);
 const T = 46;   // ticks from one billow to the next
 export function drawPlumes(g, atlas, plumes, x0, y0) {
-  const F = ART.atlases[atlas]?.frames; if (!F || !F.smlo2_0) return; const t = motion?.matches ? 0 : G.tick;
+  if (!need(atlas)) return; const F = ART.atlases[atlas].frames; if (!F.smlo2_0) return; const t = motion?.matches ? 0 : G.tick;
   plumes.forEach((P, n) => { const X0 = x0 + P.x, Y0 = y0 + P.y; if (X0 > G.ww + 60 || X0 + P.h < -80) return;
     const c = (0.68 * P.w) / P.h, Q = log(3.8) / (2.1 * c), b0 = floor(t / T), f = t / T - b0;   // a billow stands 0.68 of its own radius over the one after it, so u(q) runs on an exponential
     for (let k = floor(Q); k >= 0; k--) { const q = k + f, u = (0.75 / 2.1) * (exp(2.1 * c * q) - 1); if (u > 1) continue; const id = b0 - k + n * 37, j = u * P.h;

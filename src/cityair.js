@@ -36,14 +36,17 @@ function embers(g, [x0, x1, y0], t, cx, cy) {
   for (let x = x0 + 30, i = 0; x < x1; x += 74 + floor(hash(i, 2) * 40), i++) { const L = 260 + (i * 37) % 120, m = floor(t / L + hash(i, 5)), u = frac(t / L + hash(i, 5)), X = round(x + hash(i, m) * 50 + sin(u * 9 + i) * 9 + u * 26 - cx), Y = round(y0 - 3 - u * (90 + hash(m, i) * 90) - cy); if (X < -6 || X > G.ww + 6) continue;
     const h = clamp(3 - floor(u * 4) - ((((t + i * 9) >> 3) % 5) === 0 ? 1 : 0), 0, 3); if (h > 1) halo(g, FLAME[1], X, Y, 4, 0.18); box(g, FLAME[h], X, Y, 2, 2); if (h) box(g, FLAME[h - 1], X + (sin(u * 9 + i) > 0 ? -1 : 1), Y + 2, 2, 1); }
 }
-// light broken on the water: bars under what shines over it, narrower and further apart the deeper they lie
-function glitter(g, x, y, R, w, n, t, x0, x1) {
-  for (let j = 0; j < n; j++) { const bw = max(2, w - j * (w / (n + 2)) + sin(t * 0.07 + j * 1.7) * 2), bx = x - bw / 2 + sin(t * 0.045 + j * 2.3) * (1 + j * 0.45), a = round(max(x0, bx)), b = round(min(x1, bx + bw)); if (b > a) box(g, R[min(R.length - 1, floor((j * R.length) / n))], a, y + 2 + j * 3 + (j > 4 ? j - 4 : 0), b - a, 1); }
+// light broken on the water: a short bright run close in under what shines over it, then loose strokes further and further
+// apart, no two of a length, each lying where its own swell has carried it, some split, some gone dark for a while
+function glitter(g, x, y, R, w, n, t, x0, x1, sd) {
+  for (let j = 0, d = 1; j < n; j++) { const q = hash(j, sd), s = t * (0.016 + q * 0.014) + q * 40, on = sin(s) + 0.75 - j * 0.07; if (j) d += 1 + floor(hash(sd, j) * 2.4 + j * 0.32); if (on < 0) continue;
+    const bw = max(2, w * (j < 2 ? 1 - j * 0.2 : 0.28 + hash(j, sd + 5) * 0.62) * min(1, 0.45 + on)), bx = x - bw / 2 + (hash(j, sd + 9) - 0.5) * j * 1.9 + sin(s * 1.7) * (1 + j * 0.3), c = R[min(R.length - 1, floor((j * R.length) / n))], put = (p, l) => { const a = round(max(x0, p)), b = round(min(x1, p + l)); if (b > a) box(g, c, a, y + d, b - a, 1); };
+    if (j > 1 && q > 0.55 && bw > 6) { put(bx, bw * 0.4); put(bx + bw * 0.4 + 2 + q * 2, bw * 0.45); } else put(bx, bw); }
 }
 function water(g, [x0, x1, y], fires, t, cx, cy) {
   const a = x0 - cx, b = x1 - cx, Y = y - cy; if (b < 0 || a > G.ww || Y > G.wh) return; g.globalAlpha = 0.8;
-  for (const [fx, , big] of fires) if (big && fx > x0 - 8 && fx < x1 + 8) glitter(g, fx - cx, Y, [FLAME[2], FLAME[1], FLAME[1], FLAME[0]], 11, 9, t + fx, a, b);
-  if (G.moonSX != null && G.moonSX > a - 10 && G.moonSX < b + 10) glitter(g, G.moonSX, Y, [MOON[2], MOON[1], MOON[0], DEEP[1]], 16, 11, t, a, b);
+  for (const [fx, , big] of fires) if (big && fx > x0 - 8 && fx < x1 + 8) glitter(g, fx - cx, Y, [FLAME[2], FLAME[1], FLAME[1], FLAME[0]], 12, 9, t + fx, a, b, fx % 97);
+  if (G.moonSX != null && G.moonSX > a - 10 && G.moonSX < b + 10) glitter(g, G.moonSX, Y, [MOON[2], MOON[1], MOON[0], DEEP[1]], 19, 11, t, a, b, 3);
   for (let i = 0, n = max(1, round((x1 - x0) / 60)); i < n; i++) { const L = 210 + (i * 41) % 90, m = floor(t / L + i * 0.31), u = frac(t / L + i * 0.31), w = 5 + hash(i, m) * 12, x = clamp(a + hash(m, i + 4) * (x1 - x0) + u * 9, a, b - w), q = sin(u * 3.14); if (q < 0.25) continue; box(g, DEEP[q > 0.75 ? 1 : 0], round(x), Y + 1 + floor(hash(i, m + 2) * 9), round(w * q), 1); }
   g.globalAlpha = 1;
 }
