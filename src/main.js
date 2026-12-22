@@ -95,7 +95,9 @@ function fitWorld() {
 // The wide view: a room marked `wide`, or a boss awake and fighting (G.boss is set as soon as a boss stands in the
 // room, asleep or not, for its life bar). The screen closes, the world steps out (or back in), and it opens again.
 const fighting = () => { const b = G.boss; return !!(b && !b.asleep && !b.dead && b.state !== 'death'); };
-const wantWide = () => !!(G.room && (G.room.wide || fighting()));
+// A fight won (G.won: bossDown in src/enemies.js), the view stays wide till he leaves the room, where the door's own closing
+// covers the step in: closing it on the spot would black the screen out in the middle of the lord's death.
+const wantWide = () => !!(G.room && (G.room.wide || fighting() || (G.wide && G.won)));
 function zoomCheck() {
   if (wantWide() === !!G.wide) return;
   G.fade = Math.min(1, G.fade + 0.3);
@@ -128,7 +130,7 @@ function goRoom(id, x, y, face) {
   enterRoom(id); const p = G.player;
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
-  G.save.room = id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
+  G.save.room = id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
   spawnRoom(); spawnDoors(); gateEnter(); resetMagic(); camera(true); markSeen(); armScenario();
   arriveArea(); G.fade = 1; storeSave();
 }
@@ -140,7 +142,7 @@ function crossHatch() {
   const l = r.links.find((k) => k.dir === dir && k.i === Math.floor(p.x / (CW * TILE))); if (!l) return;
   const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy };
   const cam = { x: G.cam.x + ox, y: G.cam.y + oy };
-  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
+  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); G.fade = 1; resize(); } else fitWorld();   // (the view steps in or out behind a closed screen)
   spawnRoom(); spawnDoors(); resetMagic(); armScenario();
   const f = dir === 'S' ? floorAt(p.x, Math.max(0, p.y), G.rh) : null; p.safe = [p.x, f ?? p.y];
   G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.ww)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.wh)); markSeen(); arriveArea();

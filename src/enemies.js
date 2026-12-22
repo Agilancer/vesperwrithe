@@ -474,7 +474,7 @@ export function clearFoe(e) {
 }
 function bossDown(z) {
   const r = G.room, area = z.area || r.area, A = AREA[area]; G.save.bosses[area] = 1; codexAdd('bosses', area, true); if (A && A.gives === 'keepboss') G.save.abil.keepboss = true;
-  G.banner = { text: z.name.toUpperCase() + ' FALLS', t: 0, gold: true }; G.shake = 10; G.freeze = 30; G.bossZone = null;   // the victory cue cuts in (src/main.js score)
+  G.banner = { text: z.name.toUpperCase() + ' FALLS', t: 0, gold: true }; G.shake = 10; G.freeze = 30; G.bossZone = null; G.won = true;   // the victory cue cuts in (src/main.js score)
   for (const e of G.enemies) if (e !== z && !e.dead) clearFoe(e);
   { const b = foeBox(z), side = G.player.x < z.x ? -1 : 1, clear = side < 0 ? b[0] - 34 : b[0] + b[2] + 34; spawnOrb(clamp(z.x, 40, G.rw - 40), b[1] + b[3] / 2, z.lv ?? roomLv(r), area, clamp(clear, 40, G.rw - 40)); }   // its soul leaves it and comes to rest in the open on his side (src/soulorb.js)
   storeSave();
