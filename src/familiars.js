@@ -18,7 +18,7 @@ import { sfx } from './audio.js';
 import { smite, foes, foeBox } from './enemies.js';
 import { burst, mote, arc, hazard, NCOL } from './afflict.js';
 import { drawGlow, band } from './techs.js';
-import { stat, shoot, fxArt, heal, grant, owns } from './magic.js';
+import { stat, shoot, drawShot, fxArt, heal, grant, owns } from './magic.js';
 
 const RAMP = (aff) => AFF_RAMP[aff] || PLAIN_RAMP;
 const GOLD = '#f2c94c';
@@ -98,7 +98,7 @@ const BLADE = {
       if (v.ph === 0) { const [zx, zy] = mid(z); v.s = Math.sign(m.x - zx) || -m.face; v.c = [zx + v.s * (m.len * 0.45 + 6), zy]; const a0 = -100; const px = v.c[0] + Math.cos((a0 * Math.PI) / 180) * (m.len * 0.55) * -v.s, py = v.c[1] + Math.sin((a0 * Math.PI) / 180) * (m.len * 0.55);
         m.ai = turn(m.ai, aimAt(px - v.c[0], py - v.c[1]), 2); if (fly(m, px, py, 5) < 4 || v.t > 50) { v.ph = 1; v.t0 = v.t; sfx('swing'); } return false; }
       const k = (v.t - v.t0) / 11, a = ((-100 + k * 190) * Math.PI) / 180, r = m.len * 0.55, dx = Math.cos(a) * r * -v.s, dy = Math.sin(a) * r; m.x = v.c[0] + dx; m.y = v.c[1] + dy; m.ai = aimAt(dx, dy); m.fast = 1;
-      v.tips.push(tipOf(m, 1.05)); if (v.tips.length > 7) v.tips.shift(); if (!v.sm) FX().push(v.sm = { kind: 'smear', th: Math.max(9, m.len * 0.3), x: v.c[0], y: v.c[1], aff: m.F.aff, t: 0, life: 7 }); v.sm.pts = v.tips.slice(); v.sm.c = v.c; v.sm.t = 0;
+      const tp = tipOf(m, 1.05), fy = floorAt(m.x, m.y - 24, m.y + 48); v.tips.push(fy === null ? tp : [tp[0], Math.min(tp[1], fy + 5)]); if (v.tips.length > 7) v.tips.shift(); if (!v.sm) FX().push(v.sm = { kind: 'smear', th: Math.max(9, m.len * 0.3), x: v.c[0], y: v.c[1], aff: m.F.aff, t: 0, life: 7 }); v.sm.pts = v.tips.slice(); v.sm.c = v.c; v.sm.t = 0;
       sweep(m, bladeBox(m), v.hits, { cls: 'slash' }); return k >= 1;
     } },
   whirl: {
@@ -338,7 +338,7 @@ function seen(m) {
   if (v && v.name === 'grasp' && live(v.z) && v.t >= 15) { const k = Math.min(1, (v.t - 14) / 6); m.off = v.t < 20 ? [(mid(v.z)[0] - m.x) * k, -5 * Math.sin(Math.PI * k)] : [0, 0]; }   // the hand springs the last of the way onto what it grasps
   else if (m.pose && m.pose.hold && m.sx !== undefined && Math.hypot(m.sx - m.x - lx, m.sy - m.y - ly) < 48) m.off = [m.sx - m.x - lx, m.sy - m.y - ly];
   else { const n = m.ground ? 1.5 : 3, d = Math.hypot(...m.off), k = d > n ? (d - n) / d : 0; m.off = [m.off[0] * k, m.off[1] * k]; }
-  m.sx = (at ? at[0] : m.x) + m.off[0] + lx; m.sy = (at ? at[1] : m.y) + m.off[1] + ly; const dx = m.sx - ox, sp = Math.abs(dx); m.goes = sp > 0.3;
+  m.sx = (at ? at[0] : m.x) + m.off[0] + lx; m.sy = (at ? at[1] : m.y) + m.off[1] + ly; const dx = m.sx - ox, sp = Math.abs(dx); m.goes = sp > 0.3; m.still = m.goes ? 0 : (m.still || 0) + 1;   // (it sits or coils only once it has stood a while, never in the middle of a turn)
   if (m.pose && m.pose.f) { m.sf = m.pose.f; m.turned = false; } else if (at) m.sf = at[2]; else if (m.ground && !m.air) m.sf = walkerFace(m, dx, sp, (v && (v.name === 'pounce' && v.ph ? m.face : toward(m, v.z))) || G.player.face);
   else m.sf = Math.abs(m.off[0]) > 2 && m.goes ? Math.sign(dx) : m.face;
   // its gait, in rounds: at a run (over 1.6 a tick) it takes the long strides of its run, and its feet still keep their place on the floor
@@ -359,7 +359,7 @@ function frameOf(m) {
     if (v.name === 'grasp' && !m.vx) return round(a, v.t);
     if (v.name === 'bite' && live(v.z) && Math.abs(mid(v.z)[0] - m.x) < 32) return pic(a, 0);
   }
-  if (F.stride) return m.goes || m.air ? (m.run ? `${m.id}_run_${Math.floor(m.gait * A.run.n) % A.run.n}` : `${m.id}_${Math.floor(m.gait * F.n) % F.n}`) : A.idle ? round('idle', m.t) : `${m.id}_0`;
+  if (F.stride) return m.goes || m.air || m.still < 8 || (v && v.name === 'bite') ? (m.run ? `${m.id}_run_${Math.floor(m.gait * A.run.n) % A.run.n}` : `${m.id}_${Math.floor(m.gait * F.n) % F.n}`) : A.idle ? round('idle', m.t) : `${m.id}_0`;
   return `${m.id}_${Math.floor(m.t / (m.fast ? Math.max(2, F.dur >> 1) : F.dur)) % F.n}`;
 }
 // how much a move is wanted now: by the crowd, the line they stand in, whether its mark is on the floor, and his need
@@ -485,11 +485,20 @@ function creature(ctx, m, cx, cy) {
 const roundBack = (m) => !(m.mv && m.mv.name === 'orbit' && m.y >= G.player.y - 32);   // a blade is drawn behind him and over the foes; only on the near half of its ring about him does it pass before him
 // a hammerfall lies on the floor it broke, never deeper in it than its edge (five rows), however broad the head
 function lying(m) { const v = m.mv; if (!v || !v.head || v.ph !== 3) return 0; const f = ART.atlases.famarms.frames[`a_${m.id}_${m.ai}`], up = f ? Math.max(0, f.h - f.oy - 10) : 0, t = v.t - v.t0; return t < 12 ? up : Math.max(0, Math.round(up * (1 - (t - 12) / 11))); }
+// and no other blow carries a blade deeper into the floor than those five rows: it is drawn as much higher (its blow is where it was). A turning
+// blade is measured by the furthest it reaches at any angle, or it would bob
+const REACH = {};
+function reachOf(m) { const F = ART.atlases.famarms.frames; if (!REACH[m.id]) { let r = 0; for (let i = 0; i < 40; i++) { const f = F[`a_${m.id}_${i}`]; if (f) r = Math.max(r, f.h - f.oy); } REACH[m.id] = r; } return REACH[m.id]; }
+function clearOf(m) {
+  const n = m.mv && m.mv.name; if (n === 'hammerfall' || n === 'skyfall') return 0;
+  const f = ART.atlases.famarms.frames[`a_${m.id}_${m.ai}`], fy = floorAt(m.x, m.y - 24, m.y + 48); if (!f || fy === null) return 0;
+  return Math.max(0, Math.round(m.y + (n === 'boomerang' || n === 'whirl' ? reachOf(m) : f.h - f.oy) - 5 - fy));
+}
 function sworn(ctx, m, cx, cy) {
-  if (!need('famarms')) return; const up = lying(m), Y = m.y - cy - up;
+  if (!need('famarms')) return; const up = Math.max(lying(m), clearOf(m)), Y = m.y - cy - up;
   const aff = m.F.aff || null, name = `a_${m.id}_${m.ai}`;
   const T = m.trail, mv = m.mv && m.mv.name, R = RAMP(aff || 'gust');
-  if (T.length > 2 && m.fast && (mv === 'whirl' || mv === 'boomerang')) { for (const f of [-1, 1]) sickle(ctx, R, T.map(([, , ta]) => [m.x - cx + ANG[ta].u[0] * m.len * 0.52 * f, m.y - cy + ANG[ta].u[1] * m.len * 0.52 * f]), [m.x - cx, m.y - cy], Math.max(4, m.len * 0.16)); }   // a turning blade: a crescent off either end
+  if (T.length > 2 && m.fast && (mv === 'whirl' || mv === 'boomerang')) { for (const f of [-1, 1]) sickle(ctx, R, T.map(([, , ta]) => [m.x - cx + ANG[ta].u[0] * m.len * 0.52 * f, Y + ANG[ta].u[1] * m.len * 0.52 * f]), [m.x - cx, Y], Math.max(4, m.len * 0.16)); }   // a turning blade: a crescent off either end
   else if (T.length > 2 && Math.hypot(m.x - T[0][0], m.y - T[0][1]) > (m.fast ? 10 : 16)) {
     const thrust = m.fast && (mv === 'lunge' || mv === 'rend' || mv === 'skyfall' || mv === 'flurry');
     if (thrust) { const u = ANG[m.ai].u, b = m.len * 0.3, W = T.slice(-5).map(([tx, ty]) => [tx - cx - u[0] * b, ty - cy - u[1] * b]); ribbon(ctx, R, W, (k) => k * 3.4, (k, i) => k < 0.4 && (i >> 1) % 3 === 0); }
@@ -501,9 +510,12 @@ function sworn(ctx, m, cx, cy) {
 }
 // what lies on the floor under every foot: the spider's web (src/main.js calls it before the dead are drawn)
 export function drawFamFloor(ctx, cx, cy) { for (const o of G.famfx || []) if (o.kind === 'web' && o.t >= 0) put(ctx, pieceOf('web', o.t < 4 ? 0 : o.t < o.life - 40 ? 1 : o.t < o.life - 18 ? 2 : 3, false, null), o.x - cx, o.y - cy); }
+// a bolt that a flyer casts starts at his back, so it goes behind him too (drawMagic leaves it out)
+export const behind = (sh) => !!(sh.fam && !sh.fam.ground);
 // a creature that flies goes BEHIND him and before the dead, and so does every creature's host of ghosts: nothing of it ever covers his face, and once
 // it is past him it is over whatever it strikes (src/main.js calls it just before he is drawn)
 export function drawFamBehind(ctx, cx, cy) {
+  for (const sh of G.shots) if (behind(sh)) drawShot(ctx, sh, cx, cy);
   const m = G.fam; if (m && m.blade) { if (roundBack(m)) sworn(ctx, m, cx, cy); } else if (m && !m.ground && ART.atlases.fam) creature(ctx, m, cx, cy);
   for (const o of G.famfx || []) if (o.kind === 'imp' && o.t >= 0) drawOne(ctx, o, RAMP(o.aff), o.x - cx, o.y - cy, cx, cy);
 }

@@ -13,7 +13,7 @@ import { updateAfflict, drawAfflict, resetAfflict, hazard, burst } from './affli
 import { updateTechs, drawTechs, resetTechs, drawGlow, thirstOf, edgeOf, killed, echoOf } from './techs.js';
 import { AFFLICT } from './arms.js';
 import { armAtk, strPart } from './heft.js';
-import { updateFam, drawFam, resetFam, famStruck } from './familiars.js';
+import { updateFam, drawFam, behind, resetFam, famStruck } from './familiars.js';
 
 // ---- what he is wearing adds up: the harness, the familiar, what the weapon in his hand carries besides its edge, and
 // the bonus of any set he wears two or four pieces of. Summed once when what he wears changes, not every time it is asked.
@@ -201,11 +201,13 @@ export function updateMagic() {
 export function thorns(fromX) { wardStruck(fromX); const n = gift('thorns') + (G.buffs.ward ? G.buffs.ward.thorns : 0); if (!n) return; const z = foes().filter((o) => Math.abs(o.x - fromX) < 30)[0]; if (z) smite(z, n, G.player.x, z.y - 30, { soft: true }); }
 export const onKill = () => { const l = gift('leech'); if (l) heal(l); };
 
+// one thing in the air
+export function drawShot(ctx, sh, cx, cy) { const [at, base, n, dur] = sh.art, i = sh.pick ? sh.pick(sh) : Math.floor(sh.t / dur) % n, fl = (sh.face || Math.sign(sh.vx)) < 0, x = sh.x - cx + (sh.lead && sh.t < 10 ? Math.round(sh.lead * (1 - sh.t / 10)) : 0); if (sh.aff) drawGlow(ctx, at, base + i, x, sh.y - cy, fl, sh.aff); draw(ctx, at, base + i, x, sh.y - cy, fl); }
 export function drawMagic(ctx, cx, cy) {
   const p = G.player, m = G.fam;
   drawFam(ctx, cx, cy);
   drawAfflict(ctx, cx, cy);
-  for (const sh of G.shots) { const [at, base, n, dur] = sh.art, i = sh.pick ? sh.pick(sh) : Math.floor(sh.t / dur) % n, fl = (sh.face || Math.sign(sh.vx)) < 0, x = sh.x - cx + (sh.lead && sh.t < 10 ? Math.round(sh.lead * (1 - sh.t / 10)) : 0); if (sh.aff) drawGlow(ctx, at, base + i, x, sh.y - cy, fl, sh.aff); draw(ctx, at, base + i, x, sh.y - cy, fl); }
+  for (const sh of G.shots) if (!behind(sh)) drawShot(ctx, sh, cx, cy);
   drawTechs(ctx, cx, cy);
   for (const f of G.mfx) { const [at, base, n, dur] = f.art, i = Math.min(n - 1, Math.floor(f.t / dur)); draw(ctx, at, base + i, f.x - cx, f.y - cy, f.flip); }
   drawSpells(ctx, cx, cy);
