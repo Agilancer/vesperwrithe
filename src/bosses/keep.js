@@ -231,7 +231,7 @@ function seneschal(e, F, tm) {
       if (tm > 90) { e.harmless = false; F.anim(e, 'sen_idle'); go('walk'); e.dur = 30; }
       break;
     case 'walk':
-      F.face(e); if (d > 90) { F.anim(e, 'sen_walk'); const nx = e.x + e.face * 0.9 * sp, g = groundAt(F, nx, e.y - 40); if (g !== null && Math.abs(g - e.y) < 34) { e.x = nx; e.y = g; } } else F.anim(e, 'sen_idle');
+      F.face(e); if (d > 90) { F.anim(e, 'sen_walk'); const nx = e.x + e.face * 0.9 * sp, g = groundAt(F, nx, e.y - 40); if (g !== null && Math.abs(g - e.y) < 34) { e.x = nx; e.y = g; e.at += sp - 1; } } else F.anim(e, 'sen_idle');   // (his stride at the pace he goes)
       if (e.ph === 1 && e.hp < e.hpMax * 0.25) { go('bell'); break; }
       if (tm > (e.dur || 50) / sp) { const opts = d < 150 ? ['slam', 'step', 'ward', 'edict', 'call'] : ['edict', 'step', 'call', 'slam'], o = (P2 ? [...opts, 'toll'] : opts).filter((k) => k !== e.last), k = o[Math.floor(Math.random() * Math.min(o.length, d < 150 ? o.length : 3))]; e.last = k; go(k); }
       break;

@@ -91,7 +91,9 @@ export class Lord {
         m.frames.push(hit.nm); for (const n of Object.keys(hit.pt)) (pt[n] || (pt[n] = [])).push(hit.pt[n]); this.preview.push({ img: hit.img, ox: hit.ox, oy: hit.oy, anim: (o.pre || '') + name, i, d: q.dur, hit: q.hit });
         for (const n of q.on ? [].concat(q.on === 1 ? 'hit' : q.on) : []) (m[n] || (m[n] = [])).push(i);
         if (Array.isArray(q.hit)) (m.box || (m.box = new Array(a.frames.length).fill(0)))[i] = q.hit; });
-      m.pt = pt; }
+      m.pt = pt;
+      // the way a walk goes in one cycle, as it was keyed: the game reads it off the soles (strideOf in src/assets.js) where a clip does not say
+      if (a.loop && /^walk/.test(name)) { const S = a.frames.reduce((n, q) => n + (q.adv || 0), 0); if (S > 0) m.stride = Math.round(S * 10) / 10; } }
     for (const [m, pt, i, [c, j]] of late) { const w = kind[(o.pre || '') + c]; if (o.loose && (!w || !w.frames[j])) continue; if (!w || !w.frames[j]) throw new Error(`${this.id}: no key ${j} of ${c} to share`); m.frames[i] = w.frames[j]; for (const n of Object.keys(pt)) pt[n][i] = w.pt[n][j]; }
     return this; }
   still(name, img, ox, oy) { this.atlas.add(name, img, { ox, oy }); this.preview.push({ img, ox, oy, anim: name, i: '' }); return this; }
