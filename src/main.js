@@ -1,3 +1,4 @@
+import { gloom } from './gloom.js';
 import {showSet} from './foes/procession_sets.js';
 import {alternate} from './bosses/selection.js';
 import { animateRoom, animateSurfaces } from './atmosphere.js';
@@ -375,7 +376,9 @@ function paint(bare) {
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
   drawTownTalk(w, cx, cy);      // what the folk of Bellmourn say
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
-  if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { const n = darkPools(cx, cy), soft = !!G.art?.air?.glow; if (soft) { w.globalAlpha = G.save.abil.lantern ? 0.34 : 0.5; drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 164 : 70, n); for (let k = 2; k < n; k += 3) POOL[k] = Math.max(16, POOL[k] - 30); } if (n || soft) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); w.globalAlpha = 1; }   // core: pools foes carry (a room painted whole is never quite black: its stones can be made out; its dark is laid twice, the second time closer in, so a pool has no hard rim)
+  if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { let n = darkPools(cx, cy); const light = G.save.abil.lantern, R = light ? 130 : 46;
+    if (G.art?.air?.glow) { POOL[n++] = G.player.x - cx; POOL[n++] = G.player.y - 30 - cy; POOL[n++] = R; gloom(w, G.ww, G.wh, POOL, n, light ? 0.66 : 0.86); }   // (a room painted whole: src/gloom.js)
+    else if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, R, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, R); }   // core: pools foes carry
   if (bare) return;
   if (G.slide) drawSlide(w, cx, cy);
   post.draw(cx, cy);

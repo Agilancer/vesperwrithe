@@ -221,7 +221,7 @@ const ROOM = {
   // with its stair down to the gallery, straight down the wall with a half-landing in it; the grand flight across the hall from the floor up to the gallery; the wayring's
   // door and the forgotten gaol's at the floor's ends. The headsman waits at his block, the first.
   oubliette_90(r, K) {
-    beyond(r, { dx: 160 }); K.air(1, 2, 78, 47);
+    beyond(r, { dx: 160, up: -200 }); K.air(1, 2, 78, 47);
     K.up(7, 47, 25).solid(32, 23, 78, 24);   // the grand flight; the judges' gallery
     rise(K, 58, 23, -1, 9).plat(46, 49, 14).down(35, 2, 12).plat(34, 34, 2);   // up from the gallery to the yard's trap
     K.up(44, 47, 2).solid(46, 46, 64, 47).down(65, 46, 2);   // the scaffold, two steps up to it either side
@@ -263,7 +263,7 @@ const ROOM = {
   // rotten slab over the forgotten gaol (the Grave Dive's). A veil of black stands in the guardroom's door: with a light
   // it is the short way from the gibbet yard back to the well. A tar lies in the shallows, the first.
   oubliette_8o(r, K) {
-    beyond(r, { wet: 1 }); K.air(1, 2, 78, 47);
+    beyond(r, { wet: 1, up: -200 }); K.air(1, 2, 78, 47);
     K.solid(1, 23, 46, 24).solid(1, 2, 8, 17); veil(r, 6, 18, 22);   // the walkway; the low door from the guardroom, the veil in it
     rise(K, 10, 23, 1, 11).plat(21, 24, 12).down(11, 2, 10).plat(10, 10, 2);   // up to the well's trap
     K.down(47, 23, 25);   // down to the cistern floor
