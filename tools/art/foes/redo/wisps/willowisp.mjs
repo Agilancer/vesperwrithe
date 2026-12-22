@@ -116,7 +116,7 @@ function budOf(L, c, b) {
     const g = 1 + (b.br || 0) * 0.1, Q = q.map(([x, y], i) => [c[0] + x * g + (i === 5 ? (b.sway || 0) * (n ? 1 : -1) : 0), c[1] + y]), M = new Map(), d = (x, y) => { let m = 99; for (let i = 0; i < 5; i++) { const a = Q[i], z = Q[i + 1], ux = z[0] - a[0], uy = z[1] - a[1], u = max(0, min(1, ((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy))); m = min(m, hypot(x - a[0] - ux * u, y - a[1] - uy * u) - (w[i] + (w[i + 1] - w[i]) * u) * (1 + (b.br || 0) * 0.06)); } return m; };
     const lit = n === 1 ? 1 : -1;   // which side of it the light of the next one's seam falls on
     for (let y = floor(c[1] - 16); y <= c[1] + 13; y++) for (let x = floor(c[0] - 12); x <= c[0] + 12; x++) { const e = d(x + 0.5, y + 0.5); if (e >= 0) continue; const side = d(x + 0.5 + lit, y + 0.5) >= -0.9, under = d(x + 0.5 - lit * 1.4, y + 1.6) >= -0.6; M.set(x + ',' + y, [x, y, e > (y - c[1] < -6 ? -0.4 : -1) ? 0 : side ? 3 : under ? 1 : 2]); }
-    for (const [x, y, k] of M.values()) { const h = (y - c[1] > 2 ? 1 : y - c[1] < -6 ? (n < 2 ? 1 : 0) : 0); L.px(x, y, k === 0 ? E[1] : E[max(1, min(5, t + h + (k === 3 ? 2 : k === 2 ? 0 : -1)))]); }
+    for (const [x, y, k] of M.values()) { const h = (y - c[1] > [5, 4, 2][n] ? 1 : y - c[1] < -6 ? (n < 2 ? 1 : 0) : 0); L.px(x, y, k === 0 ? E[1] : E[max(1, min(5, t + h + (k === 3 ? 2 : k === 2 ? 0 : -1)))]); }
   }
   const x = R(c[0]) + 2, y = R(c[1]) + 1; for (let i = 0; i < 6; i++) { const X = x + (i > 3 ? -1 : 0); L.px(X, y + i, i === 0 || i === 5 ? E[5] : E[6]); if (b.slit > 1) { L.px(X - 1, y + i, E[5]); L.px(X + 1, y + i, i === 0 || i === 5 ? E[4] : E[6]); } }
 }
