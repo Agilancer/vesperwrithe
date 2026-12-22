@@ -285,7 +285,7 @@ function sump(r) {   // beside the tower's footing: the counterweights' pit, and
 
 // ================================================================ the winch-house, and what is kept behind it
 function winchHouse(r) {
-  const f = 368, W = 1280, B = new Mason(r, { plat: 'boards', moon: 0.45, floor: 'setts', wall: BRICK }), K = B.K, P = B.P; B.S.plat = 'timber';
+  const f = 368, W = 1280, B = new Mason(r, { plat: 'boards', moon: 0.45, floor: 'setts', wall: BRICK }), K = B.K, P = B.P; B.S.plat = 'brackets';
   for (const x of [140, 500, 780, 1140]) B.torch(x, 196, { r: 150, k: 1.45 }); B.wall(0, 0, 79, 24, { seed: 99, mt: BRICK, tone: 0.9, calm: 0.5, ch: [7, 9], cl: [12, 20] });
   // three great bays between piers under a timber roof
   for (const [a, b] of [[140, 500], [500, 780], [780, 1140]]) { vault(K, a, b, 180, 58, 32, { z: 2, rib: 11 }); } for (const [a, b] of [[-40, 140], [1140, 1320]]) vault(K, a, b, 180, 92, 32, { z: 2, rib: 11 }); for (const x of [140, 500, 780, 1140]) pier(K, x, 178, f, 24, { z: 0 }); B.dusk(0, W, 32, 90, 0.9);

@@ -1,7 +1,7 @@
 // Bakes every sprite sheet and room layer the game loads:  node tools/bake.mjs
 // Output goes to assets/ (PNG atlases + JSON). Room layers are cut into strips no wider than 1024 px so
 // phones never have to hold one huge texture.
-import fs from 'node:fs';
+import fs from 'node:fs'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import { Img, Atlas, C } from './art/px.mjs';
 import { writeHero } from './art/hero.mjs';
 import {finishSheet} from './art/foes/_relief.mjs';
@@ -110,6 +110,8 @@ fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`
 // the Undercroft's ten full-screen backdrops (640 x 360, painted art for its rooms; tools/art/undercroft_bg.mjs)
 for (const [k, , fn] of BACKDROPS) fn().save(`${out}/backdrops/undercroft_${k}.png`);
 await bakePacks(data, out);
+// the rooms painted whole, each its own picture (tools/art/rooms.mjs names their painters)
+if (spawnSync(process.execPath, [fileURLToPath(new URL('./bake_rooms.mjs', import.meta.url))], { stdio: 'inherit' }).status) process.exit(1);
 // the master ramps, for the game's own recolours (the risen dead in each area's colours)
 const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
 const ramps = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => Array.isArray(v) && v.every((c) => typeof c === 'number')).map(([k, v]) => [k, v.map(hex)]));
