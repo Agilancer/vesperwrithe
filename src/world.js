@@ -16,6 +16,7 @@ import { leafOf } from './doorkinds.js';
 import { dropFlags, waveProps, waveDeco, putFeat, drawFlags, settle } from './flags.js';
 import { drawMoon, roofline, moonShows } from './moon.js';
 import { drawPlumes } from './plumes.js';
+import { drawBolt } from './storm.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -469,9 +470,11 @@ export function drawSky(ctx, cx, cy) {
     let roof = Infinity; for (const L of G.room.wsky.L) { const s = S[L.s]; if (s && !L.moon && !L.right && !L.slide && /far$/.test(L.s)) roof = Math.min(roof, Math.round(G.wh - (L.y ?? s.h) + lift * (L.p || 0)) + roofline(s.img)); }
     for (const L of G.room.wsky.L) {
       if (L.plumes) { const y = Math.round(G.wh - L.y + lift * L.p), x = Math.round(-gx * L.p); for (let sx = ((x % L.w) + L.w) % L.w - L.w * 2; sx < G.ww + 80; sx += L.w) drawPlumes(ctx, 'tiles_woods6', L.plumes, sx, y); continue; }   // the city's smoke, going up behind its roofs (src/plumes.js)
+      if (L.bolt) { drawBolt(ctx, Math.round(L.stand * G.ww)); continue; }   // the storm over the castle
       const s = S[L.s]; if (!s) { needSky(L.s); continue; } const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
       if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; G.moonSY = y; } }
       else if (L.at !== undefined) { const x = Math.round(L.at + Math.round(G.ww / 2) - 320 - (gx + 2560) * L.p); if (x < G.ww && x + s.w > 0) ctx.drawImage(s.img, x, y); }   // one picture, in one place
+      else if (L.stand !== undefined) ctx.drawImage(s.img, Math.round(L.stand * G.ww - s.w / 2 - (cx - (G.rw - G.ww) / 2) * L.p), y);   // the castle, standing where the room has it
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
       else tileX(ctx, s, -gx * L.p - t * (L.drift || 0) + (L.dx || 0), y); }
