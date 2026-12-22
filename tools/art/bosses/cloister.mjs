@@ -19,12 +19,12 @@ const tri = (x) => Math.abs((((x % 2) + 2) % 2) - 1) * 2 - 1, jag = (u, s) => tr
 // b the tone there, (u, v) px along and across the part. crk: how far the split has run (0 to 1)
 function stone(c, b, n, u, v, s) {
   const e = v - jag(u, s), a = c.p.crk || 0;
-  if (a) { const run = (tri(u * 0.045 + s * 3) + 1) / 2; if (run < a * 1.02) { const w = 0.62 + a * 0.35; if (Math.abs(e) < w) return IC[Math.abs(e) < 0.45 ? 4 : 3]; if (e > 0 && e < w + 1.1) return MB[1]; if (e < 0 && e > -w - 0.9) return MB[7]; }
-    for (const u0 of [9, 31, 53]) { const t = u - u0 - s * 3 % 7; if (t > 0 && t < 13 * a) { const q = v - jag(u0, s) - t * (u0 % 2 ? 0.8 : -0.8) - tri(t * 0.4) * 1.2; if (Math.abs(q) < 0.55) return IC[t < 6 ? 3 : 2]; if (q > 0 && q < 1.4) return MB[2]; } } }
-  else if (Math.abs(e) < 0.5 && tri(u * 0.05 + s) > -0.4) return shiftTone(b, -2);
-  const g = v - jag(u * 0.7 + 40, s + 3) * 1.5 + 4; if (Math.abs(g) < 0.75 && lum(n) > 0) return shiftTone(b, -1); return b;
+  if (a) { const run = (tri(u * 0.045 + s * 3) + 1) / 2; if (run < a * 1.02) { const w = 0.62 + a * 0.35; if (Math.abs(e) < w) return IC[Math.abs(e) < 0.45 ? 4 : 3]; if (e > 0 && e < w + 1.1) return MB[2]; }
+    if (s === 2.2) for (const u0 of [9, 31, 53]) { const t = u - u0 - s * 3 % 7; if (t > 0 && t < 13 * a) { const q = v - jag(u0, s) - t * (u0 % 2 ? 0.8 : -0.8) - tri(t * 0.4) * 1.2; if (Math.abs(q) < 0.55) return IC[t < 6 ? 3 : 2]; if (q > 0 && q < 1.4) return MB[2]; } } }
+  else if (Math.abs(e) < 0.46 && tri(u * 0.022 + s) > -0.1) return shiftTone(b, -1);
+  return b;
 }
-const carved = gothic({ T: GD, etch: 0, flute: 5, strap: [MB[1], MB[2], MB[3], MB[4], MB[5]] });
+const carved = gothic({ T: GD, etch: 0, flute: 5, strap: [MB[3], MB[4], MB[4], MB[5], MB[6]] });
 const grand = (c, part, shade, rk, rows) => { const s0 = carved(c, part, shade, rk, rows), s = seed(part), r = rk ? Math.max(...rk) * c.k : 6 * c.k, T = new Set(c.T || []); return (q) => { const b = s0(q); if (!b || T.has(b)) return b; return stone(c, b, nq(q), rows ? q.i * 2.2 * c.k : q.u, rows ? (q.j - 14) * 1.3 * c.k : Math.asin(clamp(q.s, -1, 1)) * r, s); }; };
 const chest = (c, q) => { const b = cuirass(c, q); if (!b || GD.includes(b)) return b; const { u, v, a, full } = q, h = full * 0.52; if (u > 8.4 && u < 16.4 && a < h && Math.abs(((a * 1.3 + (16.4 - u) * 0.25) % 2.3) - 1.1) < 0.2) return shiftTone(b, -1); return stone(c, b, q.n, u * c.k, v * c.k, 2.2); };
 
@@ -67,7 +67,7 @@ const waxed = (c, { c0, up, out, r, far, d, G }) => { const k = c.k, S = (a, b) 
 const sword = (c, h, U, p) => { const W = edgeOf(U, p.lying ? 84 : p.wr || 0), k = c.k; blade(c, h, U, W, 5, GL, 2.6, { M: ST, blood: null, tip: 8, taper: 0.2, fuller: 0.6, full: 0.72, fc: 1, notch: 0, paint: (a, b, H, n) => { if (a < 11) return Math.abs(b) > H - 0.7 ? 0 : rock(n, -1); const v = b - tri(a * 0.13) * 1.1 - tri(a * 0.37) * 0.5; if (c.p.crk) { if (Math.abs(v) < 0.34) return IC[4]; if (Math.abs(v) < 0.62) return IC[2]; } else if (Math.abs(v) < 0.2) return MB[4]; return 0; } });
   hilt(c, h, U, W, { T: GD, grip: 10, guard: 7.4, r: 1, at: 4, sweep: -1.2, pom: 2, leather: [MB[1], MB[2], MB[3], MB[4]] }); c.V.ball(add(add(h, U, 4 * k), [0, 0, 1], 1.1 * k), 1.35 * k, (q) => GR[clamp(step(lum(nq(q)), [0.1, 0.5, 0.88]) + 1, 0, 4)], c.G('gem')); for (const s of [1, -1]) c.V.ball(add(add(h, U, 2.8 * k), W, s * 7.6 * k), 1.35 * k, (q) => gilt(nq(q)), c.G('weapon')); };
 const VS = VEE(15, GD, MB[2], { crown: true }), CL = [MB[2], MB[3], MB[5], MB[6], MB[7]], skirt = clothPaint({ ramp: CL, line: CL, hem: GD, hemW: 0.9, rag: 0, folds: 5 }), split = (c, q, m, b, s) => (b && !GD.includes(b) && c.p.crk ? stone(c, b, nq(q), (q.i / (m.rows - 1)) * m.len * c.k, (q.j / (m.cols - 1) - 0.5) * m.wide * c.k, s) : b);
-const front = (c, q, m) => { const x = (q.j / (m.cols - 1) - 0.5) * m.wide * c.k, y = (q.i / (m.rows - 1)) * m.len * c.k; return (!q.back && VS(x, y - 9 * c.k)) || split(c, q, m, skirt(c, q, m), 4.4); };
+const front = (c, q, m) => { const x = (q.j / (m.cols - 1) - 0.5) * m.wide * c.k, y = (q.i / (m.rows - 1)) * m.len * c.k; return (!q.back && VS(x, y - 9 * c.k)) || split(c, q, m, skirt(c, q.back ? { ...q, back: false } : q, m), 4.4); };
 const CP = [MB[1], MB[2], MB[3], MB[5], MB[6]], mantle0 = clothPaint({ ramp: CP, hem: GD, hemW: 0.8, folds: 9, rag: 0 }), mantle = (c, q, m) => split(c, q, m, mantle0(c, q.back ? { ...q, back: false } : q, m), 6.1);
 
 export const WARDEN = knight({

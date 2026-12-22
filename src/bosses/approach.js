@@ -120,7 +120,7 @@ export default lean({
       }
       case 'shove': {
         const i = F.frame(e);
-        if (frameIn(e, F, 'hit')) { const q = F.an(e).pt.sc[i]; F.strike(e, [16, -124, q[0] + 12, 124], Math.round(s.atk * DMG.shove)); if (!e.wasStrike) { F.sfx('swingHeavy'); F.shake(4); F.spawnFx('dust', e.x + e.face * 60, e.y); } F.walk(e, 2.4); e.wasStrike = true; }
+        if (frameIn(e, F, 'hit')) { const q = F.an(e).pt.sc[i]; F.strike(e, [16, -124, q[0] - 4, 124], Math.round(s.atk * DMG.shove)); if (!e.wasStrike) { F.sfx('swingHeavy'); F.shake(4); F.spawnFx('dust', e.x + e.face * 60, e.y); } F.walk(e, 1); e.wasStrike = true; }
         if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = 26; }
         break;
       }

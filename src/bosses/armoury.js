@@ -73,7 +73,7 @@ const PINCD = [450, 480];     // ticks after a pincer before another
 const AFTER = 90;             // the house's guard waits this long after a brother rises
 const SPENT = 45;             // and this long after a blade is spent
 const ATTACKS = { raise: 1, cleave: 1, back: 1, reap: 1, whirl: 1, couch: 1, lunge: 1, heave: 1, hurl: 1, plant: 1, coil: 1, vault: 1, land: 1 };
-const HARROW = { at: 34, first: 64, step: 42, every: 6, mark: 18, up: 9, stand: 16, down: 8, n: 9 };   // the drive; the first blade from him, the stride between, ticks between; each: its mark, its cut, how long it stands
+const HARROW = { at: 34, first: 64, step: 42, every: 6, mark: 18, up: 9, stand: 11, down: 8, n: 9 };   // the drive; the first blade from him, the stride between, ticks between; each: its mark, its cut, how long it stands
 const VAULT = { T: 34, g: 0.58, reach: 60 };   // ticks in the air, and how far before him the spear comes down
 const X0 = 5 * TILE;
 const bro = (e, k) => (e.k[0] === k ? e.k[1] : e.k[0]);
@@ -269,7 +269,7 @@ function position(e, k, F) {
   if (k.who === 'e' && (o.st === 'heave' || o.st === 'hurl')) tx = k.x;   // he waits on his brother's throw where he stands
   if (Math.sign(tx - p.x) !== side && !k.flank) tx = k.x;   // against a wall: it holds where it is
   // the two never stand in one place: the one not walking round keeps a stride off his brother
-  if (!k.flank && Math.abs(o.x - tx) < 60 && Math.sign(o.x - p.x) === side) tx = o.x + Math.sign(tx - o.x || side) * 60;
+  if (!k.flank && Math.abs(o.x - tx) < 84 && Math.sign(o.x - p.x) === side) tx = o.x + Math.sign(tx - o.x || side) * 84;
   const gap = tx - k.x, v = Math.abs(gap) < 6 ? 0 : Math.sign(gap) * Math.min(Math.abs(gap), (k.flank ? 1.6 : Math.abs(gap) > 50 ? 1.2 : 0.8) * fast);
   k.x = F.clamp(k.x + v, X0, X1); const st = v ? 'walk' : 'idle'; if (k.anim !== st) { k.anim = st; k.at = 0; } else if (v) k.at += v * k.face * 0.83 - 1;   // (his feet go at the pace of the floor, and backward when he backs)
   k.st = st;
@@ -282,8 +282,9 @@ function step(e, k, F) {
   if (k.st !== 'vault' && k.y < e.floor) k.y = Math.min(e.floor, k.y + 9);
   const face = () => { if (Math.abs(p.x - k.x) > 8) k.face = Math.sign(p.x - k.x); };
   const toward = (x, lo, hi, v) => { const d = Math.abs(x - k.x); if (Math.abs(x - k.x) > 6) k.face = Math.sign(x - k.x); if (d > hi) k.x += k.face * v; else if (d < lo) k.x -= k.face * 0.8; k.x = F.clamp(k.x, X0, F.G.rw - X0); };
+  const part = (v = 1.5) => { const o = bro(e, k), d = k.x - o.x; if (Math.abs(d) < 84) k.x = F.clamp(k.x + (Math.abs(d) < 4 ? -k.face : Math.sign(d)) * v, X0, F.G.rw - X0); };   // the stroke spent, he draws back off his brother: two men again, not one heap
   switch (k.st) {
-    case 'idle': case 'walk': position(e, k, F); break;
+    case 'idle': case 'walk': position(e, k, F); if (!k.flank) part(0.5); break;
     case 'hurt': if (k.t >= (k.hold || 40)) set(k, 'idle'); break;
     case 'kneel':   // on one knee, his weight on the blade or the shield he has planted, the ash running out
       if (k.ash > 0 && k.ash-- % 3 === 0) e.fx.push({ x: k.x + F.rnd(-10, 10), y: k.y - F.rnd(50, 90), vx: F.rnd(-0.3, 0.3), vy: F.rnd(0.3, 0.9), c: (k.ash & 1 ? EMBER : DUST)[F.irnd(0, 2)], t: 0 });
@@ -292,7 +293,7 @@ function step(e, k, F) {
       if (k.t >= k.hold) { set(k, 'hurt', { hold: 16 }); e.replyAt = Math.max(e.replyAt || 0, e.t + AFTER); }
       break;
     // ---- the Elder
-    case 'raise': if (k.t < 18) { face(); k.x += k.face * 0.3; } if (k.t === 4) F.sfx('groan'); if (k.t >= 42) { set(k, 'cleave', { btw: aimed(e, k, F) }); F.sfx('swingHeavy'); } break;
+    case 'raise': part(0.6); if (k.t < 18) { face(); k.x += k.face * 0.3; } if (k.t === 4) F.sfx('groan'); if (k.t >= 42) { set(k, 'cleave', { btw: aimed(e, k, F) }); F.sfx('swingHeavy'); } break;
     case 'cleave': if (k.fi === 0) blow(F, e, k, rel(k, 10, -230, 120, 140), DMG.cleave, 'cleave', null);   // (aloft it is not yet in his brother)
        if (k.fi === 1) blow(F, e, k, rel(k, 16, -150, 116, 150), DMG.cleave, 'cleave');
       if (k.fi === 2 && k.t === 9) { F.shake(8); F.sfx('thud'); F.debris(k.x + k.face * 125, k.y - 4, 8, DUST); }
@@ -309,7 +310,7 @@ function step(e, k, F) {
         F.sfx('swingHeavy');
       }
       break; }
-    case 'reap': if (k.t <= 6) k.x = F.clamp(k.x + k.face * 2, X0, F.G.rw - X0);   // the step into the cut
+    case 'reap': if (k.t > 12) part(); if (k.t <= 6 && !k.pin) k.x = F.clamp(k.x + k.face * 2, X0, F.G.rw - X0);   // the step into the cut
       if (k.fi <= 1) blow(F, e, k, rel(k, -30, -46, 180, 46), DMG.reap, k.pin ? 'pincer' : 'reap');
       if (k.t % 4 === 0 && k.fi <= 1) F.debris(k.x + k.face * 120, k.y - 2, 1, DUST);
       if (k.t >= 32) set(k, 'idle'); break;
@@ -331,11 +332,12 @@ function step(e, k, F) {
       if (k.st === 'land' && k.t >= T2(e, 56)) set(k, 'idle'); break;
     case 'couch': {
       const T = k.pin && q ? q.T : k.bash ? 26 : T2(e, 34);
+      if (!k.pin) part(0.8);
       if (k.pin && q) toward(q.M, 110, 150, 1.6); else if (k.t < 12) face();
       if (k.t === T - 14 && !k.bash) { k.glint = 14; F.sfx('cast'); }
-      if (k.t >= T) { const pin = k.pin, bash = k.bash; set(k, 'lunge', { pin, bash, btw: pin || aimed(e, k, F) }); k.end = pin && q ? q.M + k.face * 14 : bash ? k.x + k.face * 16 : p.x + k.face * 30; F.sfx('swingHeavy'); }
+      if (k.t >= T) { const pin = k.pin, bash = k.bash; set(k, 'lunge', { pin, bash, btw: pin || aimed(e, k, F) }); k.end = pin && q ? q.M - k.face * 14 : bash ? k.x + k.face * 16 : p.x + k.face * 30; F.sfx('swingHeavy'); }
       break; }
-    case 'lunge': if (k.t < 20) k.x = F.clamp(k.x + F.clamp((k.end - k.x) * 0.24, -14, 14), X0, F.G.rw - X0);
+    case 'lunge': if (k.t < 20) k.x = F.clamp(k.x + F.clamp((k.end - k.x) * 0.24, -14, 14), X0, F.G.rw - X0); else part();
       if (k.bash) { if (k.t < 10) blow(F, e, k, rel(k, -26, -84, 72, 84), DMG.bash, 'bash'); }
       else if (k.t < (k.pin ? 14 : 18)) { const t = tip(k), x0 = k.x + k.face * 20, x1 = t[0] + k.face * 8; blow(F, e, k, [Math.min(x0, x1), t[1] - 12, Math.abs(x1 - x0), 22], DMG.lunge, k.pin ? 'pincer' : 'lunge', [t[0] - 17 - k.face * 9, t[1] - 12, 34, 24]); }   // (only its point goes into his brother)
       if (k.st === 'lunge' && k.t >= T2(e, k.bash ? 36 : 56)) set(k, 'idle'); break;

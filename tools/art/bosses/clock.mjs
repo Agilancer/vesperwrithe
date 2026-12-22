@@ -88,12 +88,12 @@ export function clips() {
   A.sweep = seq(f(3, s0, HIT()), f(3, s1, HIT()), f(3, s2, HIT({ back: 1 })), f(3, { ...s3, w: 96 }), f(9, { ...s3, w: 104, hn: [22, 40, 13] }), f(8, P({ hip: [2, 32.6], lean: 5, yaw: 44, hn: [20, 36, 13], w: 40, fn: [13, 0, 0], clock: 0.38, tk: 2 })));
   // the ebb: what a pendulum does next. It hangs there at the top of its arc, and comes back the way it went
   const e0 = P({ ...s3, w: 108, hn: [21, 41, 13], eye: 1, hip: [4, 31], clock: 0.4 });
-  A.ebb = seq(f(14, e0), f(3, { ...s2, w: 58, clock: 0.42, tk: 1.4 }, HIT({ prev: 1 })), f(3, { ...s1, hip: [2, 28], lean: 9, yaw: 44, hn: [11, 32.6, 14], w: 8, tk: 1 }, HIT()), f(3, { ...s0, w: -46, hn: [1, 33.4, 14], tk: 0.7 }, HIT({ back: 1 })), f(9, { ...b1, eye: 0, w: -80, clock: 0.44 }), f(8, b0));
+  A.ebb = seq(f(22, e0), f(3, { ...s2, w: 58, clock: 0.42, tk: 1.4 }, HIT({ prev: 1 })), f(3, { ...s1, hip: [2, 28], lean: 9, yaw: 44, hn: [11, 32.6, 14], w: 8, tk: 1 }, HIT()), f(3, { ...s0, w: -46, hn: [1, 33.4, 14], tk: 0.7 }, HIT({ back: 1 })), f(9, { ...b1, eye: 0, w: -80, clock: 0.44 }), f(8, b0));
 
   // the drop: up over its helm, held, ticking slower; and let go
   const u0 = P({ hip: [0, 34], lean: -3, yaw: 58, hn: [10, 52, 13], w: 156, hf: [16, 38, -8], clock: 0.45, tk: 0.3 }), u1 = P({ hip: [-4, 33], lean: -8, curl: -6, yaw: 66, hn: [-15, 62, 11], w: 204, pn: [-0.6, -0.4, 0.7], hf: [18, 40, -7], fn: [12, 1.6, -12], ff: [-10, 0, 0], ha: 6, clock: 0.5, tk: 0.8, key: 60, eye: 1 });
   A.chopWind = seq(f(6, u0), f(6, { ...u1, w: 210 })); A.chopHold = { loop: true, frames: [f(6, u1), f(6, { ...u1, hip: [-4, 32.6], w: 207, clock: 0.52, tk: 0.9, key: 72 })] };
-  const d0 = P({ both, hip: [2, 33], lean: 6, yaw: 42, hn: [16, 58, 12], w: 142, fn: [16, 0, 0], ff: [-11, 1, 14], clock: 0.55, tk: 1.2, eye: 1 }), d1 = P({ both, hip: [8, 26], lean: 26, curl: 6, yaw: 24, hn: [25, 26.4, 11], sy: -2, w: 52, fn: [18, 0, 0], ff: [-13, 2.6, 40], ha: -20, clock: 0.6, tk: 1.8, eye: 1, embed: 3 }), d2 = P({ ...d1, hip: [8, 24.4], lean: 29, hn: [25, 24.6, 11], w: 50, ha: -18 });
+  const d0 = P({ hip: [1, 32.4], lean: 3, yaw: 64, hyaw: 42, hn: [-7, 65, 12], w: 158, pn: [-0.6, -0.4, 0.8], hf: [18, 44, -8], fn: [16, 0, 0], ff: [-11, 1, 14], clock: 0.55, tk: 1.2, eye: 1 }), d1 = P({ both, hip: [8, 26], lean: 26, curl: 6, yaw: 24, hn: [25, 26.4, 11], sy: -2, w: 52, fn: [18, 0, 0], ff: [-13, 2.6, 40], ha: -20, clock: 0.6, tk: 1.8, eye: 1, embed: 3 }), d2 = P({ ...d1, hip: [8, 24.4], lean: 29, hn: [25, 24.6, 11], w: 50, ha: -18 });
   A.chop = seq(f(3, d0, HIT()), f(4, d1, HIT({ back: 1 })), f(11, d2), f(8, P({ both, hip: [5, 28.6], lean: 17, curl: 4, yaw: 32, hn: [22, 31, 12], w: 40, fn: [17, 0, 0], ff: [-12, 1, 18], ha: -8, clock: 0.62, tk: 2 })), f(6, P({ hip: [2, 32.6], lean: 6, yaw: 44, hn: [19, 35, 13], w: 14, fn: [12, 0, 0], clock: 0.64, tk: 2.2 })));
 
   // the escapement: stock still a beat, and then a step with the death's head thrust out before it
@@ -106,7 +106,8 @@ export function clips() {
 
   // the hour struck: the pendulum goes round before it like the hand of its own dial, once to a stroke
   const m = (w, x = {}) => P({ hip: [1, 33 + Math.cos(w * Math.PI / 180) * -0.6], lean: 6 + Math.sin(w * Math.PI / 180) * 3, yaw: 40, hn: [17 + Math.sin(w * Math.PI / 180) * 2, 38 - Math.cos(w * Math.PI / 180) * 2.4, 15], w, hf: [-9, 40, -10], fn: [12, 0, 0], ff: [-11, 0, 0], eye: 1, clock: 1 - w / 360, key: w, tk: w / 60, ...x });
-  A.roundWind = seq(f(7, u0), f(9, { ...u1, w: 210 }, { share: ['chopWind', 1] }), f(8, u1, { share: ['chopHold', 0] }));
+  // its tell: held out before it at arm's length, never overhead, and turning already, slow and slower, once the wrong way up
+  A.roundWind = seq(f(8, m(28, { tk: 0 })), f(5, m(0)), f(5, m(-34)), f(5, m(-72)), f(5, m(-112)), f(6, m(-146)));
   A.round = { loop: true, frames: Array.from({ length: 8 }, (_, i) => f(3, m(180 - i * 45), HIT({ s0: 18 }))) };
 
   // half its life: the spring is wound tight. It stands with the pendulum over its head and the hands of the dial race

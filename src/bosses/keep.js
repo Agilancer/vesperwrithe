@@ -27,6 +27,7 @@ const groundAt = (F, x, y0) => F.floorAt(x, y0, F.G.rh, false);
 import { lean } from './openings.js';
 const WHO = ['red', 'vert', 'sable'];
 const ANIM = {}; for (const w of WHO) for (const a of ['idle', 'walk', 'tell', 'blast', 'charge', 'sweep', 'hurt', 'fall', 'up', 'swing', 'low', 'lift', 'high', 'cleave']) ANIM[w + a] = w + '_' + a;
+const WARD = 22;   // ticks before the ring of glyphs is shut, and answers
 const GLYPH = [0, 1, 2, 3].map((k) => [`glyph${k}_0`, `glyph${k}_1`]), BLAST = [0, 1, 2].map((k) => [`blast${k}_0`, `blast${k}_1`]);
 const SEN = ['The Black Seneschal'], TELL = { swing: 'up', lift: 'low', cleave: 'high' };
 
@@ -62,7 +63,7 @@ export default lean({
   hit(e, dmg, a, F) {
     if (e.ph === 0) { const h = e.tgt; if (!h || h.fall) return false; const applied = Math.min(dmg, h.hp); h.hp -= dmg; e.hp += dmg - applied; h.flash = 6; if (h.hp <= 0) { F.scatter(e, [h.x-14,h.y-68,28,68]); h.fall = true; h.anim = ANIM[h.who + 'fall']; h.at = 0; F.sfx('groan'); F.shake(5); } else if (h.st === 'idle' || h.st === 'walk') { h.anim = ANIM[h.who + 'hurt']; h.at = 0; h.st = 'hurt'; h.tm = 0; } return; }
     if (e.st === 'enter' || e.st === 'step' && e.tm < 40 || e.st === 'bell' && e.tm < 30) return false;
-    if (e.st === 'ward' && e.tm > 8 && !e.warded && Math.sign(F.dx(e)) === e.face) { if (a && a.cls !== 'throw' && a.cls !== 'shoot' && !a.projectile && !a.fam && !a.quiet) e.warded = e.tm; F.sfx('clang'); F.shake(3); return false; }
+    if (e.st === 'ward' && e.tm > WARD && !e.wardHit && Math.sign(F.dx(e)) === e.face) { if (a && a.cls !== 'throw' && a.cls !== 'shoot' && !a.projectile && !a.fam && !a.quiet) e.wardHit = e.tm; F.sfx('clang'); F.shake(3); return false; }
   },
 
   think(e, F) {
@@ -82,7 +83,7 @@ export default lean({
     if (e.ph > 0 && !e.hide && !(e.st === 'enter' && e.tm < 20)) { if (e.heap) F.drawFrame(ctx, e, 'sen_heap', sx, sy, e.face < 0, null); else F.drawAnim(ctx, e, sx, sy); }
     if (e.gh.length) {   // the shades: they flicker in, and out again when they have struck
       const at = e.at, face = e.face; for (const g of e.gh) { if ((g.t < 14 || g.end && g.t > g.end - 14) && g.t & 2) continue; e.at = g.at; e.face = g.face; F.drawAnim(ctx, e, g.x - cx, g.y - cy, `g${g.who}_${g.on ? 'strike' : 'tell'}`, null); } e.at = at; e.face = face; }
-    if (e.st === 'ward' && e.tm > 4) for (let i = 0; i < 6; i++) { const a = e.tm * (e.warded ? 0.2 : 0.05) + i * Math.PI / 3; F.drawFrame(ctx, e, GLYPH[i & 3][(e.tm >> 2) & 1], e.x + e.face * 56 + Math.cos(a) * 17 - cx, e.y - 66 + Math.sin(a) * 58 - cy, false, null); }
+    if (e.st === 'ward') for (let i = 0; i < 6; i++) { if (e.tm < 2 + i * 3) break; const live = e.tm > WARD, a = e.tm * (e.wardHit ? 0.2 : 0.05) + i * Math.PI / 3; F.drawFrame(ctx, e, GLYPH[i & 3][live ? 1 : (e.tm >> 2) & 1], e.x + e.face * 56 + Math.cos(a) * 17 - cx, e.y - 66 + Math.sin(a) * 58 - cy, false, live && e.tm < WARD + 4 ? 'hit1' : null); }   // (they kindle one by one, and flash as the ring is shut)
     for (const w of e.waves) F.drawFrame(ctx, e, (w.dark ? 'vwave' : 'wave') + ((w.t >> 2) & 1), w.x - cx, w.y - cy, w.dir < 0, null);
     for (const f of e.fx) {
       if (f.k === 'ring') F.drawFrame(ctx, e, `ring${Math.min(2, f.t >> 3)}_${(f.t >> 2) & 1}`, f.x - cx, f.y - cy, false, null);
@@ -106,7 +107,7 @@ export default lean({
     if (tm === 100) { F.sfx('candle'); ring(e, F, e.x + e.face * 100, e.y - 6); }
     if (tm > 190) F.gone(e);
   },
-}, { atk: (e) => e.ph === 0 ? !!e.tgt && e.tgt.st !== 'idle' && e.tgt.st !== 'walk' && e.tgt.st !== 'hurt' : e.st === 'slam' || e.st === 'step' || e.st === 'edict' || e.st === 'toll' || e.st === 'bell' || e.st === 'enter' || e.st === 'ward' || e.st === 'shove' || e.st === 'call', hug: 0.1, hugN: 130, dmg: 0.13, open: 140 });
+}, { atk: (e) => e.ph === 0 ? !!e.tgt && e.tgt.st !== 'idle' && e.tgt.st !== 'walk' && e.tgt.st !== 'hurt' : e.st === 'slam' || e.st === 'step' || e.st === 'edict' || e.st === 'toll' || e.st === 'bell' || e.st === 'enter' || e.st === 'ward' && !e.wardBack || e.st === 'shove' || e.st === 'call', hug: 0.1, hugN: 130, dmg: 0.13, open: 140 });
 
 // ---------------------------------------------------------------- shared
 function killShots(e, F) { for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true; }
@@ -127,11 +128,11 @@ function ghost(e, F, g, atk) {
   if (t === L) { g.on = true; g.at = 0; F.sfx(g.who === 'red' ? 'rise' : g.who === 'vert' ? 'dash' : 'swingHeavy'); g.cx = F.p.x + g.face * 150; }
   if (t < L || g.end) return; const k = t - L;
   if (g.who === 'red') { if (k % 16 === 0 && k < 32) F.shoot(e, { x: g.x + g.face * 66, y: g.y - 32, vx: g.face * 3.2, vy: 0, r: 13, dmg: atk, life: 130, ghost: true, frames: BLAST[k / 16], dur: 4, flip: g.face < 0 }); if (k > 44) g.end = t + 14; }
-  else if (g.who === 'vert') { const nx = g.x + g.face * 4.8, y = groundAt(F, nx, g.y - 30); if (y === null || Math.abs(y - g.y) > 4 || nx < 70 || nx > F.G.rw - 70 || (g.face > 0 ? nx > g.cx : nx < g.cx) || k > 110) g.end = t + 14; else { g.x = nx; zap(F, g.x + (g.face > 0 ? 0 : -76), g.y - 60, 76, 60, atk, g.x); } }
+  else if (g.who === 'vert') { const nx = g.x + g.face * 4.8, y = groundAt(F, nx, g.y - 30); if (y === null || Math.abs(y - g.y) > 4 || nx < 70 || nx > F.G.rw - 70 || (g.face > 0 ? nx > g.cx : nx < g.cx) || k > 110) g.end = t + 14; else { g.x = nx; zap(F, g.x + (g.face > 0 ? 6 : -94), g.y - 46, 88, 34, atk, g.x); } }
   else { if (k > 2 && k < 12) zap(F, g.x + (g.face > 0 ? 6 : -118), g.y - 38, 112, 36, atk, g.x); if (k > 18) g.end = t + 14; }
 }
-function summon(e, F) {
-  const p = F.p, who = WHO[e.called = ((e.called ?? F.irnd(0, 2)) + 1) % 3], D = { red: 190, vert: 210, sable: 78 }[who], s = Math.sign(p.x - e.x) || 1; let x = p.x + s * D; if (x < 80 || x > F.G.rw - 80) x = F.clamp(p.x - s * D, 80, F.G.rw - 80);
+function summon(e, F, side = 1) {
+  const p = F.p, who = WHO[e.called = ((e.called ?? F.irnd(0, 2)) + 1) % 3], D = { red: 190, vert: 210, sable: 78 }[who], s = (Math.sign(p.x - e.x) || 1) * side; let x = p.x + s * D; if (x < 80 || x > F.G.rw - 80) x = F.clamp(p.x - s * D, 80, F.G.rw - 80);
   const y = groundAt(F, x, p.y - 40); if (y === null) return; e.gh.push({ who, x, y, face: Math.sign(p.x - x) || -s, t: 0, at: 0 }); F.rune(x, y, 40, { w: 34 }); F.sfx('cast'); for (let i = 0; i < 8; i++) shade(e, F, x + F.rnd(-18, 18), y - F.rnd(0, 80), F.irnd(0, 1), -0.5);
 }
 const mark = (e, F, n, d) => { const an = F.an(e), i = F.frame(e), h = an && an.pt && an.pt[n] ? an.pt[n][i] : d; return [e.x + e.face * h[0], e.y + h[1]]; };
@@ -209,7 +210,7 @@ function herald(e, F, h, st, quick) {
     if (h.tm < tell) { if (h.tm % 10 === 0) { F.sfx('step'); spark(e, h.x, h.y - 2, -h.face, -0.6, 12); } return; }
     if (h.tm === tell) { h.anim = ANIM.vertcharge; h.at = 0; F.sfx('dash'); h.cx = p.x + h.face * 180; }
     const nx = h.x + h.face * 4.4 * quick, g = groundAt(F, nx, h.y - 30), stop = g === null || Math.abs(g - h.y) > 4 || nx < 70 || nx > F.G.rw - 70 || (h.face > 0 ? nx > h.cx : nx < h.cx) || h.tm > tell + 120;
-    if (!stop) { h.x = nx; zap(F, h.x + (h.face > 0 ? 0 : -76), h.y - 60, 76, 60, st.atk, h.x); if (h.tm % 4 === 0) spark(e, h.x - h.face * 6, h.y - 2, -h.face * 1.4, -0.8, 14); }
+    if (!stop) { h.x = nx; zap(F, h.x + (h.face > 0 ? 6 : -94), h.y - 46, 88, 34, st.atk, h.x); if (h.tm % 4 === 0) spark(e, h.x - h.face * 6, h.y - 2, -h.face * 1.4, -0.8, 14); }
     else settle(e, h);
   } else {   // the halberd: walk up to him, draw it back, sweep it low
     if (h.tm < tell && Math.abs(p.x - h.x) > 64) { const nx = h.x + h.face * 1.1, g = groundAt(F, nx, h.y - 30); if (g !== null && Math.abs(g - h.y) < 4) h.x = nx; }
@@ -270,8 +271,8 @@ function seneschal(e, F, tm) {
       break;
     }
     case 'ward': {   // the law before him: a blow on it is answered
-      if (tm === 1) { F.anim(e, 'sen_ward', true); F.face(e); F.sfx('cast'); e.warded = 0; }
-      if (e.warded) { if (tm === e.warded + 1) { F.sfx('tell'); for (let i = 0; i < 6; i++) spark(e, e.x + e.face * 60, e.y - F.rnd(20, 110), e.face * F.rnd(-1, 1.6), F.rnd(-1.4, 0.4), 18); } if (tm > e.warded + Math.round(16 / sp)) go('shove'); return; }
+      if (tm === 1) { F.anim(e, 'sen_ward', true); F.face(e); F.sfx('cast'); e.wardHit = 0; } e.wardBack = Math.sign(F.dx(e)) !== e.face;   // (a man who gets round behind it has him open)
+      if (e.wardHit) { if (tm === e.wardHit + 1) { F.sfx('tell'); for (let i = 0; i < 6; i++) spark(e, e.x + e.face * 60, e.y - F.rnd(20, 110), e.face * F.rnd(-1, 1.6), F.rnd(-1.4, 0.4), 18); } if (tm > e.wardHit + Math.round(20 / sp)) go('shove'); return; }
       if (tm > (P2 ? 64 : 80)) { F.anim(e, 'sen_idle'); go('walk'); e.dur = 60; }
       break;
     }
@@ -282,7 +283,7 @@ function seneschal(e, F, tm) {
       break;
     case 'call': {   // the dead get up for him
       if (tm === 1) { F.anim(e, 'sen_call', true); F.face(e); F.sfx('toll'); F.sfx('groan'); ring(e, F, e.x, e.y - 4); }
-      if (tm === 22 || P2 && tm === 64) summon(e, F);
+      if (tm === 22) summon(e, F); else if (P2 && tm === 64) summon(e, F, -1);   // (one from either side of him)
       if (tm > (P2 ? 124 : 90)) { F.anim(e, 'sen_idle'); go('walk'); e.dur = 40; }
       break;
     }

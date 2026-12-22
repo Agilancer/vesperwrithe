@@ -75,7 +75,7 @@ export default lean({
     need(A2);   // (kept by him from the first blow: the rally does not wait for its picture)
     tickWatch(e, F);
     if (e.leapCd > 0) e.leapCd--;
-    if (e.ph === 1 && e.state !== 'rally' && e.hp <= e.hpMax * 0.5 && e.ground && (e.state === 'idle' || e.state === 'walk' || e.st > 30) ) go(e, F, 'rally');
+    if (e.ph === 1 && e.state !== 'rally' && e.hp <= e.hpMax * 0.5 && need(A2) && e.ground && (e.state === 'idle' || e.state === 'walk' || e.st > 30) ) go(e, F, 'rally');
     const two = e.ph === 2, idleA = two ? 'idle2' : 'idle', walkA = two ? 'walk2' : 'walk';
     switch (e.state) {
       case 'idle': case 'walk': {
@@ -122,7 +122,7 @@ export default lean({
         break;
       }
       case 'rally': {
-        if (e.st === 34) { e.std = { x: Math.max(4 * T, Math.min(rw - 4 * T, e.x - e.face * 70)), hp: 3, hit: null, flash: 0 }; F.sfx('thud'); F.shake(5); F.spawnFx('dust', e.std.x, e.y); }
+        if (e.st === 32) { e.std = { x: Math.max(4 * T, Math.min(rw - 4 * T, e.x - e.face * 70)), hp: 3, hit: null, flash: 0 }; F.sfx('thud'); F.shake(5); F.spawnFx('dust', e.std.x, e.y); }
         if (e.st === 40) { e.ph = 2; F.sfx('groan'); F.shake(6); for (const l of e.lamps) l.v *= 1.6; }
         if (F.done(e) && need(A2)) { e.atlas = A2; go(e, F, 'idle', 'idle2'); e.cd = 30; }
         break;

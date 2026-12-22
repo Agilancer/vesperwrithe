@@ -76,7 +76,7 @@ export default lean({
         let c = opts[F.irnd(0, opts.length - 1)]; if (e.last[0] === c && e.last[1] === c) c = opts[(opts.indexOf(c) + 1) % opts.length];
         if (e.force) { c = e.force; e.force = null; }   // a test can ask for one
         e.last.unshift(c); e.last.length = 2;
-        if (c === 'sweep') go(e, F, 'sweepWind', 'sweepWind'); else if (c === 'chop') go(e, F, 'chopWind', 'chopWind');
+        e.ebbed = false; if (c === 'sweep') go(e, F, 'sweepWind', 'sweepWind'); else if (c === 'chop') go(e, F, 'chopWind', 'chopWind');
         else if (c === 'tick') { go(e, F, 'tickSet', 'tickSet'); e.beats = P2 ? 4 : 3; e.hold = Math.round(TELL.tick * k); F.sfx('tick'); }
         else if (c === 'round') { go(e, F, 'roundWind', 'roundWind'); F.sfx('tick'); }
         else go(e, F, 'throwWind', 'throwWind');
@@ -85,7 +85,9 @@ export default lean({
       // the low arc: drawn back and held, ticking (the tell); then through the floor in front
       case 'sweepWind': if (F.done(e)) { go(e, F, 'sweepHold', 'sweepHold'); e.hold = Math.round(TELL.sweep * k); } break;
       case 'sweepHold': if (e.hold % 6 === 0) F.sfx('tick'); if (--e.hold <= 0) { go(e, F, 'sweep', 'sweep'); e.hitOnce = false; F.sfx('swingHeavy'); } break;
-      case 'sweep': { const i = F.frame(e); if (i >= 1 && i <= 3) bobHit(e, F, 16, 1); if (F.done(e)) { if (F.rnd(0, 1) < (P2 ? 0.6 : 0.35)) { go(e, F, 'ebb', 'ebb'); e.hitOnce = false; F.sfx('tick'); } else recover(e, F, P2 ? 20 : 32); } break; }
+      case 'sweep': { const i = F.frame(e); if (i >= 1 && i <= 3) bobHit(e, F, 16, 1);
+        if (i === 4 && e.at >= 19 && !e.ebbed) { e.ebbed = true; if (F.rnd(0, 1) < (P2 ? 0.6 : 0.35)) { go(e, F, 'ebb', 'ebb'); e.hitOnce = false; F.sfx('tick'); break; } }   // (chosen while the bob still hangs at the top, so it never drops and jumps back)
+        if (F.done(e)) recover(e, F, P2 ? 20 : 32); break; }
       // the ebb: it hangs at the top of its arc a beat, ticking (the tell), and comes back the way it went
       case 'ebb': { const i = F.frame(e); if (i === 0 && e.at % 6 === 0) F.sfx('tick'); if (i >= 1 && i <= 3) { if (!e.back) { e.back = true; F.sfx('swingHeavy'); } bobHit(e, F, 16, 1); } if (F.done(e)) { e.back = false; recover(e, F, P2 ? 24 : 36); } break; }
       // the hour: round and round before it, a stroke of the bell to each turn, and it comes on behind it; then a long rest
@@ -189,8 +191,10 @@ function anchor(e, F, k) { const an = F.an(e), i = F.frame(e); return (an && an.
 function setBox(e) { const h = e.state === 'chop' || e.state === 'sweep' ? 110 : 126; e.box[0] = e.x - 16; e.box[1] = e.y - h; e.box[3] = h; }
 // the bob of its pendulum, where the frame has it: a round blow
 function bobHit(e, F, r, m) {
-  if (e.hitOnce || F.p.dead) return; const b = anchor(e, F, 'bob'), x = e.x + b[0] * e.face, y = e.y + b[1];
-  if (F.overlap(hb(F.p), [x - r, y - r, r * 2, r * 2])) { F.hurt(Math.round(F.st(e).atk * m), x); e.hitOnce = true; }
+  const b = anchor(e, F, 'bob'), i = F.frame(e), P = e.bob && e.bob.s === e.state ? e.bob : { a: b, b, i, s: e.state }; if (P.i !== i) { P.a = P.b; P.b = b; P.i = i; } e.bob = P;   // the whole way it came since the last frame, not only where it is
+  if (e.hitOnce || F.p.dead) return; const me = hb(F.p);
+  for (let k = 0; k <= 4; k++) { const x = e.x + (P.a[0] + (b[0] - P.a[0]) * k / 4) * e.face, y = e.y + P.a[1] + (b[1] - P.a[1]) * k / 4;
+    if (F.overlap(me, [x - r, y - r, r * 2, r * 2])) { F.hurt(Math.round(F.st(e).atk * m), x); e.hitOnce = true; return; } }
 }
 
 // ---- the gears: lobbed at him, then rolling along the floor they land on until a wall breaks them
@@ -229,7 +233,7 @@ function tickWeight(e, F, P2) {
   if (struck(e, F, [b[0] - 16, b[1] - 16, 32, 32], 'wt')) {
     w.st = 'jam'; F.sfx('thud'); F.sfx('door'); F.shake(6); F.freeze(4); F.spawnFx('spark', b[0], b[1]); F.debris(b[0], b[1], 6, ['#6a4418', '#a07024', '#f4d470']);
     for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true;
-    go(e, F, 'jam', 'jam'); e.hold = 110; e.hitOnce = true; e.cue = null;
+    go(e, F, 'jam', 'jam'); e.back = false; e.hold = 110; e.hitOnce = true; e.cue = null;
   }
 }
 

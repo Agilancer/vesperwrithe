@@ -83,7 +83,7 @@ const GILT = ['#a8721c', '#d9a633', '#f7d868'], SOUL = ['#1e7c86', '#4cb8b0', '#
 const GUARD = { wake: 1, roar: 1, rise: 1, reel: 1 };    // nothing gets through while it stands up, howls, or the fire goes out of it and comes back
 const BLOCK = { idle: 1, walk: 1, whirlUp: 1, whirl: 1, brace: 1, charge: 1, shove: 1, shoveRun: 1, sweepUp: 1, sweepHold: 1, knock: 1 };   // the shield is up
 const A1 = 'boss_hall', A2 = 'boss_hall_bare';           // two atlases: with the shield, and without it (fetched as he wakes)
-const FAST = { wheelUp: 1, walk: 1, whirlUp: 1, whirl: 1, slam: 1, rip: 1, slamBack: 1, sweepUp: 1, sweep: 1, poundUp: 1, pound: 1, rise: 1, tollBack: 1 };
+const FAST = { walk: 1, whirlUp: 1, whirl: 1, slam: 1, rip: 1, slamBack: 1, sweepUp: 1, sweep: 1, poundUp: 1, pound: 1, rise: 1, tollBack: 1 };
 const HOLLOW = { slack: 1, hollow: 1 };                  // the suit with the fire out of it
 const DMG = { whirl: 1, slam: 1.35, sweep: 1.3, bash: 1.2, hurl: 1.2, toll: 1.35, burst: 1, dart: 1.2, wave: 0.95, wheel: 1.15 };
 
@@ -190,7 +190,7 @@ function soulThink(e, F) {
 // the belfry off its helm: up, over, and down behind it, ringing as it lands; it rolls, and lies there
 function belfry(e, F) {
   const b = e.bf; b.t++; if (b.still) return; b.vy += 0.3; b.x = F.clamp(b.x + b.vx, LO, HI); b.y += b.vy; b.r += b.vx * 0.9;
-  if (b.y >= e.y - 9) { b.y = e.y - 9; if (b.vy > 1.4) { b.vy *= -0.42; b.vx *= 0.7; F.sfx('clang'); F.debris(b.x, e.y - 4, 4, GILT); } else { b.vy = 0; b.vx *= 0.9; if (Math.abs(b.vx) < 0.08) { b.still = true; b.r = Math.round(b.r / 9) * 9; if (((Math.round(b.r / 9) % 4) + 4) % 4 === 0) b.r += 18; } } }
+  if (b.y >= e.y - 9) { b.y = e.y - 9; if (b.vy > 1.4) { b.vy *= -0.42; b.vx *= 0.7; F.sfx('clang'); F.debris(b.x, e.y - 4, 4, GILT); } else { b.vy = 0; b.vx *= 0.9; if (Math.abs(b.vx) < 0.08) { b.vx = 0; if (b.t % 4 === 0) { const i = ((Math.round(b.r / 9) % 8) + 8) % 8; if (i % 4 === 2) b.still = true; else b.r = (Math.round(b.r / 9) + (i % 4 < 2 && i % 4 !== 0 || i === 0 ? 1 : -1)) * 9; } } } }   // (it topples on to its side, and lies)
 }
 
 export default {
@@ -242,12 +242,12 @@ export default {
         if (first && (fr === 2 || fr === 5)) wave(e, F, fr === 5);
         if (fin) go(e, F, 'idle', 26);
         break;
-      // ---- the wheel: the bell right round it, twice, at a man's chest: under it, or over it
+      // ---- the wheel: the bell right round it, twice, at a man's head: stoop under it
       case 'wheelUp': if (e.k === 1) { F.sfx('candle'); const s = Math.sign(p.x - e.x); if (s) e.face = s; } if (fin) { go(e, F, 'wheel'); F.sfx('swingHeavy'); } break;
-      case 'wheel': {
+      case 'wheel': {   // (a stooping man is under it by a hand; a standing one is not)
         const nx = e.x + e.face * 1.15; if (nx > LO && nx < HI && !F.wallAt(nx, e.y, 18, 40)) e.x = nx;
         if (e.k % 24 === 12) { F.sfx('swingHeavy'); dust(F, e.x + e.face * 40, e.y, 0); }
-        const q = pt(e, F, 'fh'); if (q && Math.abs(q[0] - e.x) > 20) { const a = Math.min(e.x, q[0] - 16), b = Math.max(e.x, q[0] + 16); strikeW(e, F, [a, e.y - 64, b - a, 38], hit(e, F, 'wheel')); }
+        const q = pt(e, F, 'fh'); if (q && Math.abs(q[0] - e.x) > 20) { const a = Math.min(e.x, q[0] - 16), b = Math.max(e.x, q[0] + 16); strikeW(e, F, [a, e.y - 84, b - a, 46], hit(e, F, 'wheel')); }
         if (e.k >= 48) { go(e, F, 'tollBack'); F.sfx('step'); }
         break;
       }
