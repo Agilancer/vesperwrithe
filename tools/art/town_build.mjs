@@ -8,7 +8,7 @@ import { leaves } from './woods_forge.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, SKY = E.sky, FL = E.flame;
 export const inRect = (x0, y0, w, h) => (x, y) => x >= x0 && y >= y0 && x < x0 + w && y < y0 + h;
 // inside a pointed arch: its middle, the ground it stands on, its width and height; p how sharp
-export const arch = (cx, yb, w, h, p = 0.62) => { const r = w * p, sp = yb - h + sqrt(max(0, r * r - (r - w / 2) ** 2)); return (x, y) => { const X = abs(x + 0.5 - cx), Y = y + 0.5; return Y < yb && X < w / 2 && (Y >= sp || hypot(X + r - w / 2, Y - sp) < r); }; };
+export const arch = (cx, yb, w, h, p = 0.62) => { const r = w * p, sp = p < 0.5 ? yb - h + r : yb - h + sqrt(max(0, r * r - (r - w / 2) ** 2)); return (x, y) => { const X = abs(x + 0.5 - cx), Y = y + 0.5; return Y < yb && X < w / 2 && (Y >= sp || hypot(max(0, X + r - w / 2), Y - sp) < r); }; };   // (p under a half: a flat head, its corners rounded)
 const grow = (cx, yb, w, h, p, k) => arch(cx, yb, w + k * 2, h + k, p);
 
 // ---------------------------------------------------------------- glass

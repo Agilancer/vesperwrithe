@@ -46,22 +46,6 @@ export const STAIR_PLANS = {
     ["x6xzy4",8,"43,13,11,1,54,0,,",0,"fallback: 43,12/11 (1 flights, 10 of 10 tried, none walks)"]],
   "armoury_4a": [
     ["fbmj79",12,"18,23,9,1,27,5,4,;30,14,12,-1,18,0,,",3,"fallback: 18,22/9 (2 flights, 16 of 16 tried, none walks)"]],
-  "boneyards_1": [
-    ["i0edzr",2,"54,23,7,-1,47,4,3,;45,16,7,1,52,4,3,;54,9,7,-1,47,0,,",3,"fallback: 54,22\\7 (3 flights, 16 of 16 tried, none walks)"]],
-  "boneyards_5": [
-    ["r90yph",6,"17,23,12,-1,5,4,3,;3,11,9,1,12,0,,",3,"fallback: 17,22\\12 (2 flights, 28 of 28 tried, none walks)"]],
-  "boneyards_6": [
-    ["o8sman",16,"90,17,6,1,96,4,3,;98,11,9,-1,89,0,,",3]],
-  "boneyards_7": [
-    ["1hlaior",20,"63,14,12,-1,51,0,,",3,"fallback: 63,13\\12 (1 flights, 37 of 37 tried, none walks)"]],
-  "boneyards_8": [
-    ["bodh3i",6,"91,20,10,1,101,4,3,;103,10,8,-1,95,0,,",3,"fallback: 91,19/10 (2 flights, 27 of 27 tried, none walks)"]],
-  "boneyards_9": [
-    ["k0bssw",23,"54,23,6,1,60,4,3,;62,17,10,-1,52,4,3,;50,7,5,1,55,0,,",3,"fallback: 54,22/6 (3 flights, 52 of 52 tried, none walks)"]],
-  "boneyards_a": [
-    ["1dypumb",3,"29,23,10,-1,19,4,3,;17,13,3,1,20,5,,t;24,10,8,1,32,0,,",3]],
-  "boneyards_e": [
-    ["1dgpntt",0,"16,14,5,1,21,3,2,;22,9,7,-1,15,0,,",3]],
   "chapel_16": [
     ["spspjh",7,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 28 of 28 tried, none walks)"]],
   "chapel_18": [
@@ -288,11 +272,15 @@ export const THROUGH = {
   "barracks_c:0": [7,-1,21],
   "barracks_d:0": [24,1,21],
   "barracks_j:0": [32,1,21],
-  "boneyards_1:1": [47,-1,7],
-  "boneyards_7:1": [51,-1,12],
-  "boneyards_8:2": [95,-1,8],
-  "boneyards_a:0": [32,1,8],
-  "boneyards_e:0": [15,-1,7],
+  "boneyards_1:1": [47,-1,21],
+  "boneyards_5:0": [28,1,21],
+  "boneyards_6:2": [92,1,15],
+  "boneyards_7:1": [54,1,21],
+  "boneyards_8:2": [85,-1,21],
+  "boneyards_9:1": [56,1,21],
+  "boneyards_a:0": [32,1,21],
+  "boneyards_e:0": [9,-1,21],
+  "boneyards_h:0": [15,-1,21],
   "chainmarket_2:0": [29,1,21],
   "chainmarket_4:0": [12,-1,21],
   "chainmarket_5:0": [15,-1,21],
