@@ -98,7 +98,7 @@ const BLADE = {
       if (v.ph === 0) { const [zx, zy] = mid(z); v.s = Math.sign(m.x - zx) || -m.face; v.c = [zx + v.s * (m.len * 0.45 + 6), zy]; const a0 = -100; const px = v.c[0] + Math.cos((a0 * Math.PI) / 180) * (m.len * 0.55) * -v.s, py = v.c[1] + Math.sin((a0 * Math.PI) / 180) * (m.len * 0.55);
         m.ai = turn(m.ai, aimAt(px - v.c[0], py - v.c[1]), 2); if (fly(m, px, py, 5) < 4 || v.t > 50) { v.ph = 1; v.t0 = v.t; sfx('swing'); } return false; }
       const k = (v.t - v.t0) / 11, a = ((-100 + k * 190) * Math.PI) / 180, r = m.len * 0.55, dx = Math.cos(a) * r * -v.s, dy = Math.sin(a) * r; m.x = v.c[0] + dx; m.y = v.c[1] + dy; m.ai = aimAt(dx, dy); m.fast = 1;
-      const tp = tipOf(m, 1.05), fy = floorAt(m.x, m.y - 24, m.y + 48); v.tips.push(fy === null ? tp : [tp[0], Math.min(tp[1], fy + 5)]); if (v.tips.length > 7) v.tips.shift(); if (!v.sm) FX().push(v.sm = { kind: 'smear', th: Math.max(9, m.len * 0.3), x: v.c[0], y: v.c[1], aff: m.F.aff, t: 0, life: 7 }); v.sm.pts = v.tips.slice(); v.sm.c = v.c; v.sm.t = 0;
+      const tp = tipOf(m, 1.05), fy = blowFloor(m); v.tips.push(fy === null ? tp : [tp[0], Math.min(tp[1], fy + 5)]); if (v.tips.length > 7) v.tips.shift(); if (!v.sm) FX().push(v.sm = { kind: 'smear', th: Math.max(9, m.len * 0.3), x: v.c[0], y: v.c[1], aff: m.F.aff, t: 0, life: 7 }); v.sm.pts = v.tips.slice(); v.sm.c = v.c; v.sm.t = 0;
       sweep(m, bladeBox(m), v.hits, { cls: 'slash' }); return k >= 1;
     } },
   whirl: {
@@ -294,7 +294,7 @@ export function updateFam() {
   } else if (!m.blade && m.cd === GATHER) gather(m);
   if (m.ground) groundStep(m); else if (!m.mv) hover(m);
   if (Math.abs(p.x - m.x) > 260 || Math.abs(p.y - m.y) > 180) { m.mv = null; m.x = p.x - p.face * 18; m.y = m.ground ? p.y : p.y - 60; puffAt(m.x, m.y - 8, m.F.aff); m.off = [0, 0]; m.pose = null; }
-  if (!m.blade) seen(m);
+  if (!m.blade) seen(m); else rise(m);
   if (m.blade) { m.trail.push([m.x, m.y, m.ai]); if (m.trail.length > 6) m.trail.shift(); }
   else if (m.fast) { m.trail.push([m.sx, m.sy, m.sf, frameOf(m)]); if (m.trail.length > 13) m.trail.shift(); } else if (m.trail.length) m.trail.splice(0, 3);
 }
@@ -489,13 +489,18 @@ function lying(m) { const v = m.mv; if (!v || !v.head || v.ph !== 3) return 0; c
 // blade is measured by the furthest it reaches at any angle, or it would bob
 const REACH = {};
 function reachOf(m) { const F = ART.atlases.famarms.frames; if (!REACH[m.id]) { let r = 0; for (let i = 0; i < 40; i++) { const f = F[`a_${m.id}_${i}`]; if (f) r = Math.max(r, f.h - f.oy); } REACH[m.id] = r; } return REACH[m.id]; }
-function clearOf(m) {
-  const n = m.mv && m.mv.name; if (n === 'hammerfall' || n === 'skyfall') return 0;
-  const f = ART.atlases.famarms.frames[`a_${m.id}_${m.ai}`], fy = floorAt(m.x, m.y - 24, m.y + 48); if (!f || fy === null) return 0;
-  return Math.max(0, Math.round(m.y + (n === 'boomerang' || n === 'whirl' ? reachOf(m) : f.h - f.oy) - 5 - fy));
+// The floor it is measured by is the one its foe stands on (his own feet, when it rings him), kept a breath after the blow: a ledge or a lintel it
+// passes is no floor of its, and a foe's ledge over his head is one only while the blade is above it or in its cut. It is lifted and let down by degrees, never in a hop.
+const blowFloor = (m) => (m.fl != null && (m.y <= m.fl || G.player.y <= m.fl + 20 || (m.mv && m.mv.ph >= 1 && m.y <= m.fl + m.len * 0.6)) ? m.fl : null);
+function rise(m) {
+  const v = m.mv, n = v && v.name, z = v && v.z; let want = 0;
+  if (n === 'orbit') { m.fl = G.player.y; m.flT = 24; } else if (z) { m.fl = floorAt(z.x, z.y - 4, z.y + 48); m.flT = 24; } else if (m.flT > 0) m.flT--; else m.fl = null;
+  const fy = blowFloor(m), f = ART.atlases.famarms && ART.atlases.famarms.frames[`a_${m.id}_${m.ai}`];
+  if (f && fy !== null && n !== 'hammerfall' && n !== 'skyfall') want = Math.max(0, Math.round(m.y + (n === 'boomerang' || n === 'whirl' ? reachOf(m) : f.h - f.oy) - 5 - fy));
+  m.up = Math.max((m.up || 0) - 5, Math.min((m.up || 0) + 14, want));
 }
 function sworn(ctx, m, cx, cy) {
-  if (!need('famarms')) return; const up = Math.max(lying(m), clearOf(m)), Y = m.y - cy - up;
+  if (!need('famarms')) return; const up = Math.max(lying(m), m.up || 0), Y = m.y - cy - up;
   const aff = m.F.aff || null, name = `a_${m.id}_${m.ai}`;
   const T = m.trail, mv = m.mv && m.mv.name, R = RAMP(aff || 'gust');
   if (T.length > 2 && m.fast && (mv === 'whirl' || mv === 'boomerang')) { for (const f of [-1, 1]) sickle(ctx, R, T.map(([, , ta]) => [m.x - cx + ANG[ta].u[0] * m.len * 0.52 * f, Y + ANG[ta].u[1] * m.len * 0.52 * f]), [m.x - cx, Y], Math.max(4, m.len * 0.16)); }   // a turning blade: a crescent off either end
