@@ -4,7 +4,7 @@
 // east the weigh house and the curfew gate to the Barracks; under the square the market that pays no toll, and under the
 // weigh house the counting house, its vault, and the Chain Duke. One ring: square, undermarket, counting house, weigh
 // house; every way up a stair he walks from one room into the next. Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md.
-import { TILE, T } from '../rooms.js';
+import { TILE } from '../rooms.js';
 import { shellOf, cutLinks } from '../castle.js';
 import { kit } from '../areakit.js';
 import { phobosSky } from '../nightsky.js';
@@ -112,19 +112,11 @@ const ROOM = {
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 
-// The Chain Duke's own hall: he lays its ground himself when he wakes (src/bosses/chainmarket.js), and its decks hang on
-// chains from the roof beams, one at each end of every run of ledge. Dressed from the district's library (assets/chainmarket/).
-function dukesHall(r, K) {
-  K.skin('cm_drafted_marked', 'cm_flags_studded', 'cm_chain_eye_beams', 2, 0.26).fog('#0c0d12').tone(0.72, ['#a8a698', '#74746c', '#4a4c4e', '#2a2c32', '#16171c'], true).platKind('cmp_scaffold_plank');
-  K.wall('cm_chain_eyes_stone', 0, 0, K.W - 1, K.H - 1, 0.7).band('par_strongroom_wall', 1, K.W - 2, K.H - 2, { dim: 0.5 }).wall('cm_chain_eyes_stone', 0, 0, K.W - 1, K.H - 10, 0.7, 1);
-  K.prop('extras/chain_post', 5.5, K.H - 2).prop('extras/chain_post', K.W - 5.5, K.H - 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_festoon_scrap', K.W - 20, 2).hang('sc_c_scale_pair', K.W / 2, 2);
-  const CHAIN = ['#2a2c32', '#a8a698', '#2a2c32']; for (let y = 3; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT && r.g[y * r.w + x - 1] !== T.PLAT) { let b = x; while (r.g[y * r.w + b + 1] === T.PLAT) b++; K.pole(x + 0.1, 2, y, CHAIN).pole(b + 0.4, 2, y, CHAIN); }
-}
-
+// (The Chain Duke's own hall is laid by him, src/bosses/chainmarket.js, and painted from that: tools/art/phobos/dukeshall.mjs.)
 export function buildChainmarket(r, inside) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   if (r.id === 'chainmarket_i') { r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.5, y: 118 }, up: 40 }); }   // the open stage of the belfry: the city through its arches
-  inside(r); if (r.kind === 'boss') return dukesHall(r, kit(r)); r.noPlate = true;
+  inside(r); r.noPlate = true;
   if (r.kind === 'relic' || r.kind === 'secret' || r.kind === 'vest') lowVault(r, kit(r), r.kind === 'secret' ? 6 : 7);
 }
