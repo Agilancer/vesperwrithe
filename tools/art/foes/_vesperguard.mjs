@@ -1,10 +1,13 @@
 // Vesperguard. A walking gate of the Iron Garrison. The far fist carries the
 // ribbed pavise, leaving the near arm free to couch the lance across its face.
-import { plateRig, collapse, FG, HERO, f, add, perp, dir, clamp, O, SM, ribbon } from './_plate.mjs';
-import { INK } from '../palette.mjs';
+import { plateRig, collapse, scaled, scaleNow, FG, HERO, f, add, perp, dir, clamp, O, SM, ribbon } from './_plate.mjs';
+import { INK, PHOBOS } from '../palette.mjs';
 import { forgeHelm, profile } from './_helmforge.mjs';
+import { armiger } from './_armiger.mjs';
 
 const S = FG.steel, M = FG.black, G = FG.brass, C = FG.teal, L = FG.linen;
+// the mantle, the tabard and the crest are the order's teal (simulated: tools/art/foes/_drape.mjs)
+const CLOAK = C;
 // An armet: a tall roped comb of brass over the skull, a sparrow-beak visor thrust forward with its breaths, a gilt
 // brow band over the sight, a rondel standing off the back of the neck, the bevor closing under the chin.
 const helm = forgeHelm({ w: 23, rows: 22, at: [10, 21], shear: .16, pal: { k: INK, g: G[3], G: G[5], A: G[6], r: G[2] },
@@ -51,7 +54,8 @@ function behind(layer, F, paint) {
 // The lance pennon: an ivory swallowtail under the socket, hung from two points on
 // the shaft. p.pen is where its tail has got to (screen px from the hoist).
 function pennon(layer, at, p) {
-  const t = p.pen || (p.lying ? [-12, 3] : [-4, 18]);
+  // (p.pen is hung by the rig's `swing` below, in the pixels of the man as he is drawn; fallen, it lies along the shaft)
+  const z = scaleNow(), t = p.lying ? [-12 * z, 3 * z] : p.pen || [-4 * z, 18 * z];
   const a = at(55, 1), b = at(64, 1), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const to = (q, k, x = 0) => [q[0] + t[0] * k + x, q[1] + t[1] * k];
   // a teal swallowtail, gilt along its head and its tails, the gate of the order worked on it in brass
@@ -109,7 +113,7 @@ function lance(layer, hand, u, p) {
 // (a portcullis) in teal across the ridge, the oath-stone in a steel boss above it.
 const UP = -5;
 function shieldBrush(layer, { T, g, p }) {
-  const center = p.drop ? T([p.drop[0], -p.drop[1]]) : T(add(g.armF.hand, [6,UP], 1));
+  const z = scaleNow(), center = p.drop ? T([p.drop[0] * z, -p.drop[1] * z]) : T(add(g.armF.hand, [6,UP], 1));
   const down = dir(p.tilt || 0);
   return brush(layer, center, [down[1],-down[0]], down);
 }
@@ -194,26 +198,21 @@ const SAB = {
 // The cloak and tabard once the oath lets go: no longer worn, they slide off the harness and pool behind it.
 function pool(layer, { T, g }) {
   const { fill, line } = brush(layer, T([0,0]), [1,0], [0,1]);
-  const hx = g.hip[0], top = Math.min(-10, g.hip[1]+1);
-  fill(M[3], [-42,0], [-39,-4], [-27,-7], [hx-8,top], [hx+4,top+2], [10,-3], [14,0]);
-  fill(M[4], [-38,-4], [-27,-7], [hx-8,top], [hx-3,top+1], [-16,-4], [-30,-2]);
-  fill(M[2], [-24,0], [-14,-3], [hx-2,top+3], [4,-2], [8,0]);
-  line(M[5], -26,-7, hx-8,top);
+  const z = scaleNow(), hx = g.hip[0] / z, top = Math.min(-10, (g.hip[1]+1) / z);
+  fill(CLOAK[2], [-42,0], [-39,-4], [-27,-7], [hx-8,top], [hx+4,top+2], [10,-3], [14,0]);
+  fill(CLOAK[3], [-38,-4], [-27,-7], [hx-8,top], [hx-3,top+1], [-16,-4], [-30,-2]);
+  fill(CLOAK[1], [-24,0], [-14,-3], [hx-2,top+3], [4,-2], [8,0]);
+  line(CLOAK[4], -26,-7, hx-8,top);
   line(G[5], -41,-1, -39,-4);
   line(G[5], -39,-4, -28,-7);
   line(G[3], -41,0, -30,-2);
 }
-// The crest: a long tail of teal horsehair from the top of the comb, arched back and falling to the shoulders, lit
-// along its crown, its underside in shadow; sway lifts it.
+// The crest on a helm struck off (worn, it is the armiger's simulated plume): the same teal feather gone limp, arched
+// back off its brass holder and drooping, lit along its crown, its underside in shadow; sw lifts it.
 function plume(layer, x, y, sw = 0) {
   const at = (a, b) => [x + a, y + b + sw * a / 30];
-  const tone = (v) => v > .5 ? C[4] : v > -.05 ? C[3] : v > -.6 ? C[2] : C[1];
-  // from a brass holder it swells to its crown, arched back, then breaks into four locks falling to the shoulders,
-  // a gap of the dark between each
-  ribbon(layer, [at(1,1), at(-4,-4), at(-11,-6), at(-17,-3)], [3,5,7,7], tone, { flat: true });
-  const locks = [[-17,-5,-25,2,-27,12,3.6], [-17,-2,-22,7,-23,18,3.4], [-15,1,-17,10,-16,19,3]];
-  locks.forEach(([a0,b0,a1,b1,a2,b2,w], i) => ribbon(layer, [at(a0,b0+i), at(a1,b1+i), at(a2,b2+i)], [w,w*.8,1.6], (v) => v > .25 ? C[i % 2 ? 3 : 4] : i % 2 ? C[1] : C[2], { flat: true }));
-  layer.line(...at(-3,-4), ...at(-11,-6), C[4]);
+  ribbon(layer, [at(1,1), at(-4,-5), at(-11,-8), at(-18,-6), at(-23,0), at(-25,8)], [3,6,8,8,6,3],
+    (v) => v > .55 ? C[4] : v > .1 ? C[3] : v > -.55 ? C[2] : C[v > -.8 ? 1 : 0], { flat: true });
   const [hx, hy] = at(1,1).map(Math.round);
   layer.rect(hx-1, hy-1, 3, 3, G[4]); layer.rect(hx, hy-1, 2, 1, G[6]);
 }
@@ -225,42 +224,25 @@ export const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
   springs: { sway:['neck',.06,.24,.35,.28] },
   weapon: lance, overSep: INK,
   over(layer, ctx) { if (!ctx.p.raised) shield(layer, ctx); },
-  back(layer, ctx) {
-    const { T, g, p } = ctx;
-    if (p.drop) return pool(layer, ctx);
-    // a mantle of dark steel-blue to the calves, in three falls of cloth from the shoulders, a brass hem
-    const { fill, line } = brush(layer, T(g.neck), [1,0], [0,1]);
-    const end = -g.neck[1]-12, sw = clamp(p.sway || 0,-5,5) - (p.flare || 0), x = -24 + sw;
-    fill(M[2], [-6,-3], [-14,8], [x-6,end+2], [x+6,end+5], [x+16,end+2], [4,6]);
-    fill(M[3], [-9,4], [x-2,end+1], [x+5,end+4], [-3,14]);
-    fill(M[4], [-4,2], [x+8,end+3], [x+13,end+1], [0,10]);
-    line(M[1], -10,8, x+1,end);
-    line(M[5], -3,4, x+10,end+1);
-    line(G[4], x-6,end+2, x+6,end+5); line(G[3], x+6,end+5, x+16,end+2);
-    line(G[2], x-5,end+3, x+6,end+6);
-  },
-  skirt(layer, { T, g, p }) {
-    if (p.drop) return;
-    // the tabard to the knee: dark steel-blue in two folds, tapering to the hem, a teal pale down its middle, a band of
-    // brass at the hem carrying a row of diamonds
-    const { fill, line } = brush(layer, T(g.hip), [1,0], [0,1]);
-    const x = Math.round(p.sway || 0), k = Math.round((p.sway || 0) * .5);
-    fill(M[3], [-9,-1], [8,0], [x+7,25], [x-8+k,25]);
-    fill(M[2], [-9,-1], [-5,0], [x-4+k,25], [x-8+k,25]);
-    fill(M[4], [3,0], [8,0], [x+7,25], [x+4,25]);
-    line(M[5], 7,1, x+6,24);
-    fill(C[2], [-2,0], [2,0], [x+2,21], [x-2,21]); line(C[4], 1,1, x+1,20);
-    fill(G[3], [x-8+k,21], [x+7,21], [x+7,25], [x-8+k,25]); line(G[5], x-8+k,21, x+7,21); line(G[2], x-8+k,25, x+7,25);
-    for (const d of [-5, 0, 5]) { fill(M[1], [x+d-1,23], [x+d,22], [x+d+1,23], [x+d,24]); }
-    line(G[4], 8,0, x+7,20);
-  },
-  crest(layer, { head, p }) { plume(layer, head.x+8, head.y+2, clamp(p.sway || 0,-4,4)); },
+  // the pennon has weight (tools/art/foes/_drape.mjs): a short chain hung from its hoist under the socket and carried
+  // through every clip as the lance really moves, so it hangs at the order, streams in the charge and swings past after
+  swing: [{ len: 17, drag: 0.9, anchor: (g, p, Rg) => { const d = 59.5 * Rg.Z; return [g.armN.hand[0] + g.wu[0] * d, g.armN.hand[1] + g.wu[1] * d]; },
+    out: (d) => ({ pen: [Math.round(d[0]), Math.round(d[1])] }) }],
+  // (the mantle, the tabard and the crest are the armiger's, simulated; what is left of the old cloth is the pool it
+  // makes on the flags once the oath lets go)
+  back(layer, ctx) { if (ctx.p.drop) pool(layer, ctx); },
   // The helm keeps its wings when it is struck off: they tumble with it and lie where it lies.
   looseCrest(layer, { at, key }) { plume(layer, at[0] + (key === 'air' ? 10 : 8), at[1] + (key === 'side' ? 9 : 2), key === 'air' ? -3 : 0); },
   // (the pauldron is the rig's own, fine: lames, a haute-piece and the gilt rim)
   front(layer, ctx) { if (ctx.p.raised) shield(layer, ctx); },
   // Motion, drawn last and never outlined: hard bands in the smear ramp, no dither.
-  glow(layer, ctx) {
+  glow(layer, ctx) { scaled(ctx.R.Z, () => motion(layer, ctx)); },
+  ...armiger({ id:'vesperguard', Z:1.1, M, legLift:1, trim:G, cloth:CLOAK, chest:1.08, pauld:{ k:'haute', s:1.1 },
+    plume:{ ramp:C, n:9, seg:2.4, w:[3,5,4.6,2.6] }, cape:{ ramp:CLOAK, len:40, w:17, n:7, hem:G }, tabard:{ ramp:CLOAK, len:17, w:9, hem:G },
+    drop:[] })
+});
+// (the rig lays `glow` on after the outline pass at the size of the pixels: it is given the man's scale here)
+function motion(layer, ctx) {
     const { F, T, g, p } = ctx;
     if (p.rush) {
       // The pavise leaves its own outline behind it, twice, and a white edge where it lands.
@@ -298,14 +280,14 @@ export const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
       }
       if (p.lunge === 1) { fill(SM[3], [84,-1], [96,0], [84,1]); line(SM[2], 60,-8, 82,-8); line(SM[2], 56,8, 76,8); }
     }
-  }
-});
+}
 
 const { P, stepFoot } = rig;
 const key = (d, pose={}, more) => f(d, P(pose), more);
 const clip = (...frames) => ({ loop:false, frames });
 function thrustFrame(d, pose) {
-  const p = P(pose), [tip, y] = rig.tipOf(p);
+  // (the box is written in the clips' own numbers: the rig grows it with him)
+  const p = P(pose), [tip, y] = rig.tipOf(p).map((v) => v / rig.Z);
   return f(d, p, { hit:[10,Math.round(y)-5,Math.round(tip)-10,11] });
 }
 function clips() {
@@ -348,7 +330,7 @@ function clips() {
   // Struck: the helm snaps back, the pavise is knocked wide and the lance flies up out of line.
   const reel = P({ hip:[-5,38], lean:-17, ht:-16, anT:[-21,45], afT:[6,46], tilt:17, w:132, eye:2, flare:-7, pen:[9,15] });
   const hurt = clip(f(5,reel), key(6,{ ...lock, lean:-6, tilt:9, pen:[4,18] }), key(6,{ w:108 }));
-  const heap = P({ wn:null, hip:[0,7], lean:83, an:[-65,19], af:[70,10], fn:[-18,3,-66], ff:[-29,2,-70],
+  const heap = P({ wn:null, pz:.85, hip:[0,7], lean:83, an:[-65,19], af:[70,10], fn:[-18,3,-66], ff:[-29,2,-70],
     floorW:[7,5,90], floorBack:1, drop:[36,11], tilt:90 });
   const death = collapse({
     reel, stagger:P({ ...lock, hip:[0,33], w:95 }), buckle:P({ lean:22, hip:[0,23], afT:[26,34], tilt:21, anT:[-6,26], w:84 }),
@@ -362,7 +344,8 @@ function clips() {
   const ram = { hip:[-4,37], lean:12, ht:12, anT:[-10,38], afT:[24,44], w:112, tilt:2 };
   const run6 = i => stepFoot(i,{ n:6, pl:3, adv:12, x0:18, lift:[6,9,6] });
   // the charge's box: the pavise's, grown to hold the couched lance out to its point
-  const couched = (pose, box) => { const g = rig.solve(P(pose)), a = add(g.armN.hand, g.wu, 40), b = add(g.armN.hand, g.wu, 94);
+  const ZR = rig.Z, along = (g, t) => add(g.armN.hand, g.wu, t * ZR).map((v) => v / ZR);   // a place on the lance, in the clips' own numbers
+  const couched = (pose, box) => { const g = rig.solve(P(pose)), a = along(g, 40), b = along(g, 94);
     const x0 = Math.min(box[0], a[0], b[0]), y0 = Math.min(box[1], a[1] - 3, b[1] - 3), x1 = Math.max(box[0] + box[2], a[0], b[0]), y1 = Math.max(box[1] + box[3], a[1] + 3, b[1] + 3);
     return [Math.round(x0), Math.round(y0), Math.round(x1 - x0), Math.round(y1 - y0)]; };
   const charge = clip(
@@ -375,7 +358,7 @@ function clips() {
   );
   // The skewer: for a man in the air close in, he sinks under the lance and drives it up into him.
   const sunk = { hip:[-4,35], sq:.07, lean:-6, anT:[-14,30], afT:[18,40], w:142, ht:-6 };
-  const upFrame = (d, pose) => { const p = P(pose), g = rig.solve(p), a = add(g.armN.hand, g.wu, 20), b = add(g.armN.hand, g.wu, 90);
+  const upFrame = (d, pose) => { const p = P(pose), g = rig.solve(p), a = along(g, 20), b = along(g, 90);
     const x0 = Math.min(a[0], b[0]) - 5, y0 = Math.min(a[1], b[1]) - 5;
     return f(d, p, { hit:[Math.round(x0), Math.round(y0), Math.round(Math.abs(b[0]-a[0]) + 10), Math.round(Math.abs(b[1]-a[1]) + 10)] }); };
   const skewer = clip(
@@ -392,7 +375,7 @@ function clips() {
 
 const knight = rig.air(rig.kindOf(clips), { tuck:.55 });
 // As on the Vowblade, use master ink for the rig's mixed edge shades.
-const tones = new Set([0, INK, ...Object.values(FG).flat(), ...Object.values(HERO).flat()]);
+const tones = new Set([0, INK, ...Object.values(FG).flat(), ...Object.values(HERO).flat(), ...PHOBOS.leather]);
 export const vesperguard = {
   ...knight,
   draw(p, o) {

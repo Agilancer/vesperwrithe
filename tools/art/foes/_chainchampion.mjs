@@ -1,261 +1,183 @@
-// The Chain Duke's Champion (kind `chainchampion`, atlas foe_lords) on the plate rig (tools/art/foes/_plate.mjs), with
-// limbs of his own: no knight. The Chain Market's pit champion, a head taller than a man and twice as broad, hunched
-// over a gut; a sleeveless mail shirt to the thigh, the Duke's ochre sash knotted at his hip, his arms bare and
-// sun-browned, leather breeches and heavy boots. A plain iron kettle helm, its brim shading the eyes, a black beard
-// under it. His weapon is an iron ball on a chain, the chain's end wound round his forearm and run through his fist:
-// it hangs off his fist clear of the flags on the whole of its chain (the same length in every frame: the rest stays
-// wound round his forearm), swings as he walks, is whirled over his head and brought down over the top onto whatever is
-// in front of him, and lands on the flags in a burst of grit. He dies a man: falls on his face, his head on his arm. Timing, boxes and events are the old
-// clips' to the tick (src/foes/lords.js reads them; lords.mjs puts them in the family's form).
+// The Chain Duke's Champion (kind `chainchampion`, atlas foe_lords) on the plate rig (tools/art/foes/_plate.mjs), in
+// the armiger's harness (tools/art/foes/_armiger.mjs) with a design of his own. The Chain Market's pit champion, a head
+// and a half over a man and broad with it, armoured the way the pits armour a man: black iron with brass at its edges, a
+// studded harness of leather straps crossed over the breast, the Duke's ochre sash bound round his waist and its ends
+// hanging before and behind him, leather breeches under iron greaves, mail on the arms, and on the chain arm one huge
+// pauldron, studded, a horn standing off its crown. A pit helm shut over his face: a brass comb, a broad brim, the
+// sight a dark slit under it, a tail of ochre horsehair from the comb. The cloth and the horsehair hang by their own
+// weight (tools/art/foes/_drape.mjs). His weapon is a great iron ball on a chain, the chain's end wound round his
+// forearm and run through his fist: it hangs off his fist clear of the flags on the whole of its chain (the same length
+// in every frame), swings as he walks, is whirled over his head and brought down over the top onto whatever is in
+// front of him, and lands on the flags in a burst of grit. He dies a man: the helm goes off him, he falls on his
+// face, his head on his arm. Timing, boxes and events are the old clips' to the tick (src/foes/lords.js reads them;
+// lords.mjs puts them in the family's form); the rig's Z grows them with him.
 import { traversal } from './_plated.mjs';
-import { plateRig, ENV, HERO, SM, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, px, blend, unit, bayer, dot2, neg, L2, VOID } from './_plate.mjs';
+import { armiger } from './_armiger.mjs';
+import { plateRig, scaleNow, ENV, HERO, FG, SM, f, add, sub, len, dir, perp, lerp, clamp, local, px, blend, unit, bayer, dot2, neg, L2, VOID } from './_plate.mjs';
 import { grid } from '../px.mjs';
 import { PHOBOS as PH } from '../palette.mjs';
 
-const SK = HERO.skin, IR = ENV.iron, OC = PH.ochre, LT = PH.leather, BT = PH.black, HR = HERO.hair, K = 1.12, WIDE = 1.4;
+const SK = HERO.skin, IR = ENV.iron, OC = PH.ochre, LT = PH.leather, HR = HERO.hair, BR = FG.brass, K = 1.12, WIDE = 1.4, Z = 1.3;
 const M = [IR[0], IR[1], IR[2], IR[3], IR[4], IR[5], IR[5]];
 
-// ---- the kettle helm: a round iron crown lit from the front, a dark band, a broad brim lit along its top and dark
-// under it. Under the brim his face, the brow in its shadow, the eye a dark pixel, the nose and cheek catching the
-// light, a black beard to the throat, the hair cropped dark behind. 0-5 iron; k shadow; s S T skin; b B h the beard
-const KETTLE = { at: [9, 16], mt: [9, 0], shear: 0.14, g: [
-  '........34455.......',
-  '......2334455555....',
-  '.....122334445555...',
-  '.....112233344455...',
-  '....0111222333444...',
-  '...00011111222233...',
-  '..122333344444455555',
-  '.0111111122222223344',
-  '00.kkkkkkkkkkkkk..23',
-  '...bbkkkkkkksSSS....',
-  '...bbbsSsssSkSST....',
-  '...bbbsSssSSSSSTT...',
-  '...bbbbsssSSSSSs....',
-  '...bbbbbbbbbBBBh....',
-  '....bbbbbbbbBBh.....',
-  '.....bbbbbbbBh......',
-  '......bbbbbBb.......'] };
+// ---- the pit helm: 0-5 iron, g G j brass (dark, mid, lit), k the dark of the sight and the breaths. A round bowl
+// under a brass comb that runs over it front to back, a broad brim turned down over the brow and swept down behind to
+// guard the neck; under the brim the sight, one dark slit; the face a plate with two rows of breaths, a brass edge
+// under the chin. `mt` is the back of the comb, where the horsehair is rooted
+const PITHELM = { at: [8, 16], mt: [3, 1], shear: 0.14, g: [
+  '...gGGGGGGGj.......',
+  '..gG33445566j......',
+  '.g2334455666G......',
+  '.223344556665......',
+  '.2233445566654.....',
+  '.22334455666554....',
+  '0112GGGGGGGGGGjjjj.',
+  '.01223kkkkkkkkk4...',
+  '.1122334455666654..',
+  '.112233445k5k5k54..',
+  '.11223344555555j...',
+  '.0112233445k5k54...',
+  '..0112233445554....',
+  '..011223GGGGjj.....',
+  '...01122333........',
+  '....001122.........'] };
 
-// ---- the ball: an iron ball a hand across with a hoop riveted round it, lit from the front; drawn in two turns of
-// the hoop so it tumbles as it flies and rolls as it drags
-const BALL0 = [
-  '....2334....',
-  '..22333444..',
-  '.2233344554.',
-  '.2233344555.',
-  '122333444554',
-  '122233344444',
-  '112223333443',
-  '112222333333',
-  '.1122222333.',
-  '.1112222232.',
-  '..11112222..',
-  '....1111....'];
-const BR = 6;   // its radius: the middle of the grid
-function ballRows(turn) {
-  const g = BALL0.map((r) => [...r]), put = (x, y, up) => { if (!g[y] || g[y][x] === undefined || g[y][x] === '.') return; const t = +g[y][x]; g[y][x] = String(up ? Math.min(5, t + 1) : Math.max(0, Math.min(1, t - 1))); };
-  for (let i = 0; i < 12; i++) {
-    if (turn === 0) { const y = Math.round(6.5 - 1.8 * ((i + 0.5 - 6) / 6) ** 2); put(i, y, true); put(i, y + 1, false); }        // the hoop round its belly
-    else { const x = Math.round(5.5 + 1.6 * (1 - ((i + 0.5 - 6) / 6) ** 2)); put(x, i, true); put(x - 1, i, false); }           // turned up over it
+// ---- the ball: an iron ball two hands across with a hoop riveted round it, lit from the front, drawn at whatever
+// size he is (r its radius in pixels); in two turns of the hoop so it tumbles as it flies and rolls as it drags
+function ball(L, c, r, turn) {
+  const cx = Math.floor(c[0]) + 0.5, cy = Math.floor(c[1]) + 0.5;
+  for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) {
+    const qx = (x + 0.5 - cx) / r, qy = (y + 0.5 - cy) / r, e = qx * qx + qy * qy; if (e > 1) continue;
+    const v = qx * L2[0] + qy * L2[1];
+    let t = v > 0.62 ? 5 : v > 0.3 ? 4 : v > -0.15 ? 3 : v > -0.6 ? 2 : 1;
+    if (e > 0.8 && v < -0.45 && qy > 0.3) t = 2;                                            // the bounce off the flags
+    // the hoop: a band round its belly (or turned up over it), a lit lip and a dark one, a rivet where it faces us
+    const h = turn ? qx - 0.3 * (1 - qy * qy) + 0.08 : qy - 0.26 * (1 - qx * qx) + 0.08, hw = 0.55 / r;
+    if (Math.abs(h) < hw) t = Math.min(5, t + 1); else if (h > hw && h < hw * 3) t = Math.max(1, t - 1);
+    const rv = turn ? [0.1, -0.15] : [0.05, 0.12]; if ((qx - rv[0]) ** 2 + (qy - rv[1]) ** 2 < (1.15 / r) ** 2) t = 5;
+    L.px(x, y, IR[t]);
   }
-  return g.map((r) => r.join(''));
 }
-
-// ---- hands: bare fists pixelled as grids at eight angles (as the rig's gauntlets are), the knuckles catching the
-// light, a leather wrap at the wrist (0)
-const HANDS = {
-  fist: { r: ['03445.', '034454', '023444', '0.2332'], dr: ['03....', '0344..', '.03454', '..2344', '...22.'], d: ['0000', '3445', '2344', '2345', '.23.'] },
-  open: { r: ['0344...', '0344454', '0234443', '0.22...'], dr: ['03....', '0344..', '.03444', '..2.44', '....22'], d: ['0000', '3445', '2344', '2.3.4', '2.3.3'] },
-};
-const SKM = (far) => ({ 0: LT[far ? 1 : 2], 1: SK[0], 2: SK[far ? 0 : 0], 3: SK[far ? 0 : 1], 4: SK[far ? 1 : 2], 5: SK[far ? 2 : 3], 6: SK[far ? 2 : 3] });
-const HC = new Map();
-function handImg(shape, u, far) {
-  const a = (Math.atan2(u[1], u[0]) * 180) / Math.PI, o = ((Math.round(a / 45) % 8) + 8) % 8, key = shape + o + far;
-  if (HC.has(key)) return HC.get(key);
-  const H = HANDS[shape] || HANDS.fist, mir = (r) => r.map((s) => [...s].reverse().join('')), vf = (r) => [...r].reverse().map((s) => s.replace(/[1-6]/g, (c) => String(clamp(7 - +c, 1, 6))));
-  const rows = [H.r, H.dr, H.d, mir(H.dr), mir(H.r), mir(vf(H.dr)), vf(H.d), vf(H.dr)][o];
-  const img = grid(rows, SKM(far)), r = { img, c: [img.w / 2, img.h / 2] }; HC.set(key, r); return r;
-}
-function hand(L, hd, uf, shape, far) { if (shape === 'none') return; const im = handImg(shape || 'fist', uf, far); L.blit(im.img, Math.round(hd[0] - im.c[0]), Math.round(hd[1] - im.c[1])); }
-
 const col = (Rm, i, far) => Rm[clamp(i - (far ? 1 : 0), 0, Rm.length - 1)];
-// a limb's front: the side its middle joint stands out on
-function frontOf(a, m, b, fb) { const d = unit(a, b), off = sub(m, add(a, d, dot2(sub(m, a), d))); return len(off) < 0.4 ? fb : unit([0, 0], off); }
 
-// ---- the arms: bare, the deltoid and the biceps swelling, a forearm as thick; a cap of the mail shirt over the
-// shoulder; on the chain arm a leather bracer with two turns of the chain round it
-function arm(L, T, a, g, far, o) {
-  if (!far && o.p && o.p.armUnder && !o.under) return;                                  // drawn under his head instead (over)
-  const sh = T(a.sh), el = T(a.el), hd = T(a.hand), ua = unit(sh, el), uf = unit(el, hd), p = o.p || {};
-  const lit = (n) => (dot2(n, L2) >= 0 ? n : neg(n));
-  const tone = (dl, dd, glint) => (dl < 1 ? (glint ? 4 : 3) : dd < 1 ? 0 : dd < 2.2 ? 1 : 2);
-  // the deltoid: a round cap over the shoulder joint, lit on its upper front
-  const dc = add(sh, ua, 1.6), rd = 4.3;
-  local(L, dc, ua, perp(ua), 6, (aa, bb, X, Y) => {
-    const r = Math.hypot(aa / 1.05, bb); if (r > rd) return 0;
-    const v = ((X + 0.5 - dc[0]) * L2[0] + (Y + 0.5 - dc[1]) * L2[1]) / rd;
-    return col(SK, v > 0.72 && !far ? 4 : v > 0.4 ? 3 : v > -0.35 ? 2 : r > rd - 1 ? 0 : 1, far);
+// ---- the great pauldron on the chain arm (drawn under the rig's scale, in the pixels of a man of Straker's size): a
+// dome half as big again as a knight's, carried on the shoulder (the arm turns under it as it is raised), black iron
+// lit on its upper front, a brass rim with studs set round the dome inside it, two broad lames closing down the arm
+// under it, the last hemmed in brass; and a horn of iron standing off its crown, back and up
+function greatPauldron(L, T, g, p) {
+  const a = g.armN, sh = T(a.sh), ua = unit(a.sh, a.el), hang0 = -dot2(ua, g.u2), hang = clamp(hang0, 0.25, 1);
+  const ax = unit([0, 0], [ua[0] * hang - g.u2[0], ua[1] * hang - g.u2[1]]), n0 = perp(ax), n = dot2(n0, L2) >= 0 ? n0 : neg(n0);
+  const s = K * (p.pz || 1), c = add(add(sh, ax, 1.2 * s), n, -1.6 * s), RA = 6.3 * s, RB = 6.8 * s;
+  // the horn: off the back of the crown
+  { const d = unit([0, 0], [-ax[0] * 0.9 - n[0] * 0.75, -ax[1] * 0.9 - n[1] * 0.75]), q = add(c, d, RB - 2.2 * s), m = perp(d), lf = dot2(m, L2) >= 0 ? 1 : -1;
+    local(L, q, d, m, 9 * s, (t, w) => { if (t < -1 || t > 7.5 * s) return 0; const hw = 2.3 * s * (1 - t / (7.5 * s)) + 0.4; if (Math.abs(w) > hw) return 0; return IR[t > 5.6 * s ? 5 : w * lf > hw - 1.1 ? 5 : w * lf < 0.9 - hw ? 1 : 3]; }); }
+  local(L, c, ax, n, 16 * s, (aa, b, X, Y) => {
+    const e = (Math.min(aa, 0) / RA) ** 2 + (b / RB) ** 2;
+    if (aa < 2.2 * s) {
+      if (e > 1) return 0;
+      const v = ((X + 0.5 - c[0]) * L2[0] + (Y + 0.5 - c[1]) * L2[1]) / (RB * scaleNow());
+      if (e > 0.8) return aa > -3.2 * s || v > 0 ? BR[v > 0.3 ? 5 : v > -0.3 ? 4 : 2] : IR[1];        // the brass rim
+      const ang = Math.atan2(b, -aa), rr = Math.sqrt(e);
+      if (rr > 0.52 && rr < 0.7 && (((ang * 2.9 + 9) % 1) + 1) % 1 < 0.34) return BR[v > 0 ? 6 : 4];   // studs round the dome
+      if (v > 0.3 && (b / RB - 0.3) ** 2 + (aa / RA + 0.45) ** 2 < 0.035) return IR[5];
+      return IR[v > 0.5 ? 5 : v > 0.12 ? 4 : v > -0.4 ? 3 : e > 0.6 && v < -0.6 ? 2 : 1 + (v > -0.7 ? 1 : 0)];
+    }
+    if (hang0 > 0.2) for (const [a0, a1, hw, last] of [[2.2, 5.2, 5.6, 0], [4.8, 7.6, 4.9, 1]]) {   // (the arm raised, it turns out from under them)
+      if (aa < a0 * s || aa >= a1 * s || Math.abs(b) > (hw - (aa / s - a0) * 0.22) * s) continue;
+      if (aa < a0 * s + 0.8) return IR[1];
+      if (last && aa > a1 * s - 1.1) return BR[b > 0.5 ? 5 : 3];
+      if (aa > a1 * s - 1.2 && b > -1) return IR[5];
+      return IR[b > hw * s - 1.5 ? 4 : b > 0.4 ? 4 : b > -hw * s * 0.45 ? 3 : b < 1.2 - hw * s ? 2 : 1];
+    }
+    return 0;
   });
-  // upper arm: the deltoid narrowing to its insertion, the biceps swelling before the elbow, the triceps behind
-  R.piece(L, sh, el, lit(perp(ua)), (t) => [t < 0.45 ? lerp(4.0, 3.0, t / 0.45) : 3.0 + Math.sin(((t - 0.45) / 0.55) * Math.PI) * 0.8 - (t - 0.45) * 0.8, -(lerp(4.1, 2.9, t) + Math.sin(Math.min(1, t * 1.4) * Math.PI) * 0.6)], {
-    far, ramp: SK, a0: 0, a1: 0.8,
-    extra: (aa, b, t, dl, dd, l) => {
-      if (dl < 1) return t > 0.5 && t < 0.85 && !far ? 3 : t < 0.42 ? 2 : 3;
-      if (dd < 1) return 0;
-      if (dd < 2.4) return 1;
-      if (t > 0.38 && t < 0.5 && dl < 3) return 1;                                     // where the deltoid ends
-      return 2;
-    },
+}
+// the chain's end wound round the forearm of the arm that swings it: three turns over the vambrace
+function wound(L, T, a) {
+  const el = T(a.el), hd = T(a.hand), uf = unit(el, hd), n = perp(uf), lf = dot2(n, L2) >= 0 ? 1 : -1;
+  local(L, el, uf, n, 14, (t, w) => {
+    const l = len(sub(hd, el)) / scaleNow(); if (t < l * 0.28 || t > l * 0.74 || Math.abs(w) > 3.6) return 0;
+    const turn = (((t + w * lf * 0.5) % 2.3) + 2.3) % 2.3; if (turn > 1.25) return 0;
+    return IR[Math.abs(w) > 2.9 ? 2 : turn < 0.6 ? (w * lf > 0.6 ? 5 : 4) : 2];
   });
-  // forearm: thick under the elbow, narrowing to the wrist
-  const wr = add(hd, uf, -1.4), chained = !far && p.wn !== null;
-  R.piece(L, el, wr, lit(perp(uf)), (t) => [2.9 + Math.sin(Math.min(1, t * 1.6) * Math.PI) * 0.8 - t * 0.7, -(3.1 + Math.sin(Math.min(1, t * 1.5) * Math.PI) * 1.0 - t * 0.9)], {
-    far, ramp: SK, a0: -1, a1: 0.6,
-    extra: (aa, b, t, dl, dd, l) => {
-      if (chained && t > 0.42) {                                                        // the bracer and the chain round it
-        const w = (aa - l * 0.42) / (l * 0.58), turn = (b * 0.55 + aa) % 3.2;
-        if (w > 0.15 && w < 0.92 && turn < 1.3) return turn < 0.65 ? IR[dl < 1.5 ? 5 : 4] : IR[2];
-        return LT[dl < 1 ? 4 : dd < 1 ? 1 : 3];
-      }
-      if (!chained && t > 0.82) return col(LT, dl < 1 ? 4 : 2, far);                   // a leather wrap at the wrist
-      return tone(dl, dd, false);
-    },
-  });
-  hand(L, hd, uf, o.hand, far);
 }
 
-// ---- the legs: leather breeches full in the thigh, heavy boots to under the knee, a turned-down cuff
-const BOOT = {
-  flat: { at: [3, 1], g: ['.3443......', '.2444......', '.23443.....', '.233444455.', '1223344455.', '11122222221'] },
-  tip: { at: [3, 1], g: ['.343.....', '.2443....', '.23444...', '.123445..', '..1234455', '...112334', '.....1122'] },
-  heel: { at: [3, 1], g: ['.343....45', '.2444..455', '.234445553', '.12334441.', '.1222211..'] },
-  down: { at: [2, 2], g: ['.4442', '34443', '23443', '23342', '22332', '12331', '.122.', '..11.'] },
-};
-// the far boot a step darker, with a one-pixel lit rim along its top and toe so it holds against a dark wall
-const BOOTI = {}; const bootImg = (key, far) => BOOTI[key + far] || (BOOTI[key + far] = (() => {
-  const im = grid(BOOT[key].g, Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [String(i), BT[clamp(i - (far ? 1 : 0), 0, 5)]]))); if (!far) return im;
-  const a = (x, y) => x >= 0 && y >= 0 && x < im.w && y < im.h && im.d[y * im.w + x] >>> 24, rim = [];
-  for (let y = 0; y < im.h - 1; y++) for (let x = 0; x < im.w; x++) if (a(x, y) && (!a(x, y - 1) || (!a(x + 1, y) && y < im.h - 2))) rim.push(y * im.w + x);
-  for (const i of rim) im.d[i] = BT[4]; return im;
-})());
-function leg(L, T, g, lg, far) {
-  const hp = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), fr = frontOf(lg.root, lg.knee, lg.ankle, [1, 0]);
-  // thigh: the breeches, a seam down the front, a fold behind the knee
-  R.piece(L, hp, kn, fr, (t) => [lerp(5.0, 3.5, t), -(lerp(5.4, 3.7, t) + Math.sin(t * Math.PI) * 0.6)], {
-    far, ramp: LT, a0: -2, a1: 1.6,
-    extra: (aa, b, t, dl, dd, l) => (dl < 1 ? 5 : dd < 1 ? 1 : dd < 2.4 ? 2 : aa > l - 1.2 && dd < 3.4 ? 2 : 3),
-  });
-  // shin: the boot, its cuff turned down under the knee, the calf swelling behind it
-  R.piece(L, kn, an, fr, (t) => [lerp(3.5, 2.6, t), -(lerp(3.3, 2.4, t) + Math.sin(clamp(t / 0.75) * Math.PI) * 1.7)], {
-    far, ramp: BT, a0: -0.4, a1: 1,
-    extra: (aa, b, t, dl, dd, l) => {
-      if (aa < 3.2) return aa < 0.9 ? (dl < 1 ? 5 : 3) : aa > 2.3 ? 1 : dl < 1 ? (far ? BT[4] : 5) : dd < 1 ? 2 : 4;   // the cuff
-      return dl < 1 ? (far ? BT[4] : 4) : dd < 1 ? 1 : dd < 2.2 ? 2 : 3;          // the far boot keeps its lit edge
-    },
-  });
-  const key = lg.pitch < -60 ? 'down' : lg.pitch > 14 ? 'tip' : lg.pitch < -10 ? 'heel' : 'flat', ft = BOOT[key];
-  L.blit(bootImg(key, far ? 1 : 0), Math.round(an[0] - ft.at[0]), Math.round(an[1] - ft.at[1]));
+// ---- his design in the armiger's harness. The breast is his own (the armiger's `breast`: u up the trunk from the belt
+// 6.3 to the neck 18, v forward): the sash wound deep round the waist over the plackart, folded, its upper edge
+// catching the light; over the breastplate the harness, two leather straps crossed on it with a brass stud every
+// third pixel
+function breast({ u, v, df, db, TR }) {
+  if (u < 9.4) {
+    if (u > 8.7) return OC[df < 4 ? 5 : db < 2 ? 2 : 4];
+    if (Math.abs(u - 7.5 + v * 0.06) < 0.32) return OC[1];
+    return OC[db < 1.2 ? 1 : df < 1 ? 4 : v > 2.6 ? 4 : v > -2 ? 3 : 2];
+  }
+  if (u > 15.7) return undefined;
+  for (const d of [u - (10.6 + (v + 6) * 0.42), u - (15.3 - (v + 6) * 0.42)]) if (Math.abs(d) < 1.0) {
+    if (Math.abs(d) < 0.58 && (((v * 1.25 + 40) % 2.6) + 2.6) % 2.6 < 1.0 && db > 1.5 && df > 1.2) return TR[v > 1.5 ? 6 : 4];
+    return LT[Math.abs(d) > 0.66 ? 1 : df < 2.5 ? 4 : v > 0 ? 3 : 2];
+  }
+  return undefined;
 }
-
-// ---- the torso's outline (in the rig's units: up the spine 0-18, forward / back): a gut slung low and standing out
-// over the sash, a deep chest, the back bowed over, the shoulders sloping up into a bull neck
-const gut = (u) => (u > 4.4 && u < 11.4 ? Math.sin(((u - 4.4) / 7) * Math.PI) ** 1.4 * 1.45 : 0);   // two pixels at its fullest
-const prof = {
-  front: (u) => gut(u) + (u < 2 ? 4.7 : u < 7 ? lerp(4.7, 6.1, Math.sin(((u - 2) / 5) * Math.PI / 2)) : u < 10 ? lerp(6.1, 5.6, (u - 7) / 3) : u < 13.5 ? lerp(5.6, 5.9, (u - 10) / 3.5) : u < 16 ? lerp(5.9, 4.6, (u - 13.5) / 2.5) : lerp(4.6, 3.4, (u - 16) / 2.4)),
-  back: (u) => (u < 3 ? -4.9 : u < 7 ? lerp(-4.9, -4.5, (u - 3) / 4) : u < 14.5 ? lerp(-4.5, -6.3, (u - 7) / 7.5) : lerp(-6.3, -4.2, (u - 14.5) / 3.9)),
+const ARMIGER = armiger({ id: 'chainchampion', Z, M, trim: BR, cloth: OC, chest: 1.1, pauld: { k: 'lames', s: 0.72 }, mailArm: true, softLeg: LT, breast,
+  plume: { ramp: OC, n: 9, seg: 2.3, w: [2.6, 3.6, 3.2, 1.6], rake: 1.15, bend: 0.24 },
+  tabard: { ramp: OC, len: 14, w: 7, hem: BR }, tail: { ramp: OC, len: 16, w: 9, hem: BR } });
+// the skin: the armiger's, but with no helm on him no horsehair (the bare head: his death), and the arm his head lies on
+// laid under it
+const skin = (F, g, p, T, ctx) => {
+  const off = p.helm === 'bare' || p.helm === 'down', q = off && p.sim ? { ...p, sim: Object.fromEntries(Object.entries(p.sim).filter(([c]) => c !== 'plume')) } : p;
+  const s = ARMIGER.skin(F, g, q, T, ctx);
+  const under = p.armUnder || p.armUp;   // (armUp: the arm thrown up past his helm goes behind it, so his face is never lost)
+  return { ...s, arm: (L, a, far) => { if (!far && under) return; s.arm(L, a, far); }, chest: (L) => { s.chest(L); if (under) s.arm(L, g.armN, false); } };
 };
-// mail: rows of rings three pixels deep, each ring's lower edge a dark arc two pixels deep and four across under a
-// lit row, every row set half a ring over from the one above; the arcs only one step darker than the ring, so the
-// plane they lie on still reads (cx across, cy down)
-const mail = (t, cx, cy) => { const band = Math.floor(cy / 3), r = ((cy % 3) + 3) % 3, x = (((cx + (band & 1) * 2) % 4) + 4) % 4; return r === 0 ? t : (r === 1 ? x === 0 || x === 3 : x === 1 || x === 2) ? t - 1 : t; };
-
 const R = plateRig({
-  M, k: K, wide: WIDE, chest: 1, pauldron: 0, neck: 0.2, shN: -1.2, shF: 1.6,
+  k: K, wide: WIDE, neck: 1.2, shN: -1.2, shF: 1.6,
   B: { T: 20, UA: 10.6, FA: 10, TH: 16.4, SH: 15.8 },
-  helm: { ...KETTLE, pal: { k: VOID, s: SK[1], S: SK[2], T: SK[3], b: HR[0], B: HR[1], h: HR[2], H: HR[3] } },
-  prof, arm, leg, hand,
-  stand: { hip: [0, 33], lean: 5, curl: 5, anT: [15, 38], afT: [-9, 25], hn: 'fist', hf: 'fist', fn: [7, 0, 0], ff: [-8, 0, 0], ball: [15, 14], taut: 1 },
+  helm: { ...PITHELM, pal: { k: VOID, g: BR[2], G: BR[4], j: BR[6], s: SK[1], S: SK[2], T: SK[3], b: HR[0], B: HR[1], h: HR[2], H: HR[3] } },
+  stand: { hip: [0, 33], lean: 5, curl: 5, anT: [15, 38], afT: [-9, 25], hn: 'fist', hf: 'fist', fn: [7, 0, 0], ff: [-8, 0, 0], ball: [15, 14], taut: 1, hx: 3.5, hy: 1 },
   wlen: 10,
-  springs: { sk: ['hip', 0.1, 0.26, 0.9, 0.5], sa: ['hip', 0.08, 0.24, 1.1, 0.5] },
   weapon: (L, h, u, p, Rg, ctx) => chain(L, h, p, ctx),
-  torso: ({ u, v, df, db, s }) => {
-    const cy = Math.floor((18.4 - u) * (R.B.T / 18)), cx = Math.floor(v * WIDE + 40);
-    // the bull neck above the shirt's neckline
-    const nk = 16.2 + Math.max(0, -s) * 1.8;
-    if (u > nk + 0.7) return SK[df < 1.2 ? 3 : db < 1 ? 0 : s > -0.2 ? 2 : 1];
-    if (u > nk) return IR[1];
-    // the sash, knotted at the hip, slanting down to the front under the gut
-    const u0 = 4.2 - v * 0.16, d = u - u0;
-    if (Math.abs(d) < 1.9) {
-      if (Math.abs(d - 0.5) < 0.35 || Math.abs(d + 0.9) < 0.3) return OC[db < 1 ? 0 : 1];
-      if (d > 1.3) return OC[df < 3 ? 5 : 4];
-      return OC[db < 1 ? 1 : df < 1 ? 4 : s > -0.1 ? 3 : 2];
-    }
-    // the mail shirt: its lit front plane (the gut and the chest), the side, the back in shadow, each with its rings
-    if (db < 1) return IR[1];
-    if (df < 1) return IR[u > 6 && u < 15.5 ? 5 : 4];
-    const t = df < 4.2 && u > 5 && u < 15.5 ? 4 : db < 3.2 ? 2 : 3;
-    return IR[clamp(mail(t, cx, cy), 1, 5)];
-  },
-  // the mail shirt's skirt over the thighs, a beat behind the hips, its hem a dark line
-  skirt: (L, { T, g, p }) => {
-    const sw = clamp(p.sk || 0, -5, 7), a = g.at(1.2, -0.2 * WIDE), ln = 9.5, b = add(a, [-0.4 - sw * 0.35, ln]);
-    const a2 = add(a, [0, 0]), w0 = 13.6, w1 = 15.4;
-    ribbon(L, [T(a2), T(b)], [w0, w1], (s, uu, x, y, nx) => {
-      const fwd = s * Math.sign(nx || 1);
-      if (uu > ln - 1.1) return IR[1];
-      const t = fwd > 0.75 ? 4 : fwd < -0.6 ? 2 : 3;
-      return IR[clamp(mail(t, Math.floor((fwd + 1) * 7.4), Math.floor(uu)), 1, 5)];
-    }, { flat: true });
-  },
-  skirtSep: IR[0],
-  // over the shirt: the sash's knot at his hip and its two tails, swinging a beat behind
-  over: (L, { F, T, g, p }) => {
-    if (p.armUnder) F.part((L2) => arm(L2, T, g.armN, g, false, { hand: p.hn, p, under: 1 }), { sep: IR[1] });   // the arm his head lies on
-    const sw = clamp(p.sa || 0, -6, 8), k0 = g.at(4.0, -4.4 * WIDE);
-    for (const [dx, ln, w] of [[-1.2, 6, 2], [0.6, 4, 1.8]]) {
-      const a = add(k0, [dx * 0.4, 0]), m = add(a, [dx * 0.3 - sw * 0.4, ln * 0.5]), b = add(a, [dx * 0.6 - 1 - sw * 0.9, ln]);
-      ribbon(L, [T(a), T(m), T(b)], [w, w, w - 0.6], (s2, uu) => (uu > ln - 1 ? OC[1] : s2 > 0.4 ? OC[1] : s2 < -0.3 ? OC[3] : OC[2]), { flat: true });
-    }
-    local(L, T(k0), [1, 0], [0, 1], 3, (x, y) => { const r = Math.hypot(x * 0.9, y); return r > 1.7 ? 0 : OC[x - y > 0.6 ? 4 : r > 1.2 ? 1 : 3]; });
-  },
-  overSep: OC[0],
-  front: (L, { T, p }) => hat(L, T, p.hat),
+  // over the near arm: the chain wound round its forearm, the great pauldron; and the helm knocked off him
+  front: (L, { T, g, p }) => { if (p.wn !== null && !p.armUnder) wound(L, T, g.armN); if (!p.armUnder) greatPauldron(L, T, g, p); hat(L, T, p.hat); },
+  ...ARMIGER, skin,
 });
 const { P, solve, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
 
-// ---- the chain and the ball. p.ball [x, h]: the ball's middle (feet space). The chain let out is CL, fist to the
-// ball's middle, in every frame (the rest is wound round his forearm): the ball is never drawn further off than that,
-// and nearer, the chain sags by what is over (never under the flags). p.taut: drawn straight (flying, or hanging);
-// p.lag [x, h]: its middle pulled that way; p.spin: the ball's turn; p.trail: its smear; p.dust: grit thrown up
-// where it lands (1 the blow, 2 settling)
-const CL = 24;
-const BI = {}, ballImg = (t) => BI[t] || (BI[t] = grid(ballRows(t), Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [String(i), IR[i]]))));
+// ---- the chain and the ball. p.ball [x, h]: the ball's middle (feet space, in the clips' own numbers: a man of
+// Straker's size; chain() grows it with him, as the rig grows the fist). The chain let out is CL, fist to the ball's
+// middle, in every frame (the rest is wound round his forearm): the ball is never drawn further off than that, and
+// nearer, the chain sags by what is over (never under the flags). p.taut: drawn straight (flying, or hanging); p.lag
+// [x, h]: its middle pulled that way; p.spin: the ball's turn; p.trail: its smear; p.dust: grit thrown up where it
+// lands (1 the blow, 2 settling). BALL is the ball's radius: a great ball, a third as big again as he is grown
+const CL = 24, BALL = 6.6;
+const mv = (a, u, t) => [a[0] + u[0] * t, a[1] + u[1] * t];
 function chain(L, h, p, ctx) {
-  const T = ctx.T; let bq = T([p.ball[0], -p.ball[1]]);
-  if (len(sub(bq, h)) > CL) bq = add(h, unit(h, bq), CL);
+  const T = ctx.T, k = scaleNow(), cl = CL * k, rb = BALL * k, fy = T([0, 0])[1]; let bq = T([p.ball[0] * k, -p.ball[1] * k]);
+  if (len(sub(bq, h)) > cl) bq = mv(h, unit(h, bq), cl);
+  if (bq[1] > fy - rb) bq = [bq[0], fy - rb];                                              // it lies on the flags, never in them
   if (p.trail) bsmear(L, T, p.trail.path, p.trail.piv, p.trail.R);
-  const du = unit(h, bq), start = add(h, du, 1.4), end = add(bq, du, -BR + 0.6), c = len(sub(end, start)), ln = CL - 1.4 - (BR - 0.6);
+  const du = unit(h, bq), start = mv(h, du, 1.4 * k), end = mv(bq, du, -rb + 0.6), c = len(sub(end, start)), ln = cl - 1.4 * k - (rb - 0.6);
   // a parabola as long as the links: its depth from the chord and what is left over
-  const sag = p.taut || c > ln - 0.4 ? 0 : 2 * Math.sqrt((3 * c * (ln - c)) / 8), fy = T([0, -1])[1];
-  let m = add(add(mid(start, end), [0, sag]), p.lag ? [p.lag[0], -p.lag[1]] : [0, 0]); m = [m[0], Math.min(m[1], fy)];
-  const bz = (t) => [(1 - t) ** 2 * start[0] + 2 * t * (1 - t) * m[0] + t * t * end[0], Math.min(fy, (1 - t) ** 2 * start[1] + 2 * t * (1 - t) * m[1] + t * t * end[1])];
+  const sag = p.taut || c > ln - 0.4 ? 0 : 2 * Math.sqrt((3 * c * (ln - c)) / 8), fl = fy - 2;
+  let m = [(start[0] + end[0]) / 2 + (p.lag ? p.lag[0] * k : 0), (start[1] + end[1]) / 2 + sag - (p.lag ? p.lag[1] * k : 0)]; m = [m[0], Math.min(m[1], fl)];
+  const bz = (t) => [(1 - t) ** 2 * start[0] + 2 * t * (1 - t) * m[0] + t * t * end[0], Math.min(fl, (1 - t) ** 2 * start[1] + 2 * t * (1 - t) * m[1] + t * t * end[1])];
   let lc = 0, prev = start; for (let i = 1; i <= 30; i++) { const q = bz(i / 30); lc += len(sub(q, prev)); prev = q; }
-  const nl = Math.max(2, Math.round(lc / 2.6));
+  // the links, heavy ones: one seen flat (a ring four pixels across, lit at its top and front, dark through it), the
+  // next edge-on (a bar along the chain), each hooked through the last
+  const nl = Math.max(2, Math.round(lc / 3.4));
   for (let i = 0; i <= nl; i++) {
     const q = bz(i / nl), cd = unit(bz(Math.max(0, i / nl - 0.02)), bz(Math.min(1, i / nl + 0.02)));
     const x = Math.floor(q[0]), y = Math.floor(q[1]);
-    if (i % 2 === 0) {                                   // a link seen flat: a ring, lit at its top and front, dark through it
-      L.px(x, y - 1, IR[5]); L.px(x + 1, y, IR[4]); L.px(x - 1, y, IR[4]); L.px(x, y + 1, IR[2]); L.px(x, y, VOID);
-    } else {                                             // the next seen edge-on: a short bar along the chain
-      px(L, q[0] - cd[0] * 0.6, q[1] - cd[1] * 0.6, IR[3]); px(L, q[0] + cd[0] * 0.6, q[1] + cd[1] * 0.6, IR[3]);
+    if (i % 2 === 0) {
+      for (const [dx, dy, t] of [[0, -1, 5], [1, -1, 5], [-1, 0, 4], [2, 0, 3], [-1, 1, 3], [2, 1, 2], [0, 2, 2], [1, 2, 1]]) L.px(x + dx, y + dy, IR[t]);
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) L.px(x + dx, y + dy, VOID);
+    } else {
+      for (const t of [-1.2, -0.4, 0.4, 1.2]) { const e = mv(q, cd, t); px(L, e[0], e[1], IR[4]); px(L, e[0] + (Math.abs(cd[0]) > 0.7 ? 0 : 1), e[1] + (Math.abs(cd[0]) > 0.7 ? 1 : 0), IR[2]); }
     }
   }
-  if (p.dust) grit(L, T([p.ball[0], 0]), p.dust);
-  const im = ballImg(p.spin ? 1 : 0);
-  L.blit(im, Math.floor(bq[0]) - BR, Math.floor(bq[1]) - BR);
+  if (p.dust) grit(L, [bq[0], fy], p.dust);
+  ball(L, bq, rb, p.spin ? 1 : 0);
 }
 // grit off the flags where the ball comes down: a low burst either side of it and two chips of stone thrown up
 // (1), then the burst risen, opened and thinning, the chips falling (2). Lit on top; a, b, c the stone ramp light to dark
@@ -265,17 +187,16 @@ const GRIT = {
 };
 const GI = {}, gritImg = (k, side) => GI[k + side] || (GI[k + side] = grid(GRIT[k][side], { a: ENV.stone[6], b: ENV.stone[5], c: ENV.stone[4] }));
 function grit(L, at, k) {
-  const r = gritImg(k, 'r'), l = gritImg(k, 'l'), x = Math.floor(at[0]), y = Math.floor(at[1]);
-  L.blit(r, x + 3, y - r.h); L.blit(l, x - 3 - l.w, y - l.h);
-  for (const [dx, dy] of GRIT[k].chips) { L.px(x + dx, y + dy, ENV.stone[6]); L.px(x + dx + 1, y + dy, ENV.stone[5]); L.px(x + dx, y + dy + 1, ENV.stone[4]); L.px(x + dx + 1, y + dy + 1, ENV.stone[4]); }
+  const r = gritImg(k, 'r'), l = gritImg(k, 'l'), x = Math.floor(at[0]), y = Math.floor(at[1]), o = Math.round(BALL * scaleNow()) - 3;   // clear of the ball's own width
+  L.blit(r, x + o, y - r.h); L.blit(l, x - o - l.w, y - l.h);
+  for (const [dx, dy] of GRIT[k].chips) { const cx = x + Math.round(dx * 1.3), cy = y + Math.round(dy * 1.2); L.px(cx, cy, ENV.stone[6]); L.px(cx + 1, cy, ENV.stone[5]); L.px(cx, cy + 1, ENV.stone[4]); L.px(cx + 1, cy + 1, ENV.stone[4]); }
 }
-const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 
-// the smear a ball leaves: a band as wide as the ball along the path it came by (feet-space points, tail first, the
-// ball's middle last), tapering to nothing at the tail; its rim away from the pivot it turns about is white, the side
-// toward it the deep blue, breaking into dither as it thins. The ball is drawn over its head.
-function bsmear(L, T, path, piv, Rr = 5) {
-  const q = path.map((v) => T([v[0], -v[1]])), pv = T([piv[0], -piv[1]]), cum = [0];
+// the smear a ball leaves: a band as wide as the ball along the path it came by (feet-space points in the clips' own
+// numbers, tail first, the ball's middle last), tapering to nothing at the tail; its rim away from the pivot it turns
+// about is white, the side toward it the deep blue, breaking into dither as it thins. The ball is drawn over its head.
+function bsmear(L, T, path, piv, Rr0 = 5) {
+  const k = scaleNow(), Rr = Rr0 * k * 1.1, q = path.map((v) => T([v[0] * k, -v[1] * k])), pv = T([piv[0] * k, -piv[1] * k]), cum = [0];
   for (let i = 1; i < q.length; i++) cum.push(cum[i - 1] + len(sub(q[i], q[i - 1])));
   const tot = cum[cum.length - 1] || 1, xs = q.map((v) => v[0]), ys = q.map((v) => v[1]);
   for (let y = Math.floor(Math.min(...ys) - Rr - 1); y <= Math.ceil(Math.max(...ys) + Rr + 1); y++) for (let x = Math.floor(Math.min(...xs) - Rr - 1); x <= Math.ceil(Math.max(...xs) + Rr + 1); x++) {
@@ -283,17 +204,17 @@ function bsmear(L, T, path, piv, Rr = 5) {
     for (let i = 1; i < q.length; i++) {
       const a = q[i - 1], d = sub(q[i], a), l2 = d[0] * d[0] + d[1] * d[1] || 1, u = ((c[0] - a[0]) * d[0] + (c[1] - a[1]) * d[1]) / l2;
       if ((i === 1 && u < 0) || (i === q.length - 1 && u > 1)) continue;
-      const uu = clamp(u, 0, 1), m = add(a, d, uu), e = len(sub(c, m));
+      const uu = clamp(u, 0, 1), m = mv(a, d, uu), e = len(sub(c, m));
       if (e < best) { best = e; bt = (cum[i - 1] + uu * (cum[i] - cum[i - 1])) / tot; bq = m; }
     }
     if (bt < 0) continue;
     const hw = Rr * (0.45 + 0.55 * bt ** 0.7); if (best > hw) continue;
     const out = dot2(sub(c, bq), sub(bq, pv)) > 0, edge = best > hw - 1.25, dz = bayer(x, y);
-    let col = 0;
-    if (edge && out) col = bt > 0.72 ? SM[3] : bt > 0.4 ? SM[2] : dz < bt * 2 ? SM[1] : 0;
-    else if (edge) col = bt > 0.45 ? SM[1] : dz < bt * 1.6 ? SM[0] : 0;
-    else col = bt > 0.72 ? SM[2] : bt > 0.4 ? SM[1] : dz < bt * 2.2 ? SM[bt > 0.22 ? 1 : 0] : 0;
-    if (col) L.px(x, y, col);
+    let cl = 0;
+    if (edge && out) cl = bt > 0.72 ? SM[3] : bt > 0.4 ? SM[2] : dz < bt * 2 ? SM[1] : 0;
+    else if (edge) cl = bt > 0.45 ? SM[1] : dz < bt * 1.6 ? SM[0] : 0;
+    else cl = bt > 0.72 ? SM[2] : bt > 0.4 ? SM[1] : dz < bt * 2.2 ? SM[bt > 0.22 ? 1 : 0] : 0;
+    if (cl) L.px(x, y, cl);
   }
 }
 // the ball's path about a pivot from a to b, the short way round or as dirn says (+1 clockwise on screen), its
@@ -336,17 +257,20 @@ const DOWN = { at: [1, 4], g: [
   '..BBBsSSSs...',
   '...hhh..T....'] };
 R.HELMS.bare = BARE; R.HELMS.down = DOWN;
-// the kettle helm knocked loose: only the helm, flying (tipped up at the front) or come to rest on its brim
-const HAT = KETTLE.g.slice(0, 8);
-const HATI = {}; const hatImg = (k) => HATI[k] || (HATI[k] = grid(k === 'air' ? R.HELMS.air.g.slice(0, 8).map((r) => r.replace(/[kbBhsSTe]/g, '.')) : HAT, Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [String(i), IR[i]]))));
-function hat(L, T, h) { if (!h) return; const im = hatImg(h.k), q = T([h.x, -h.h]); L.blit(im, Math.round(q[0] - im.w / 2), Math.round(q[1] - im.h + 1)); }
+// the pit helm knocked loose: flying (tipped up at the front) or come to rest on its brim, its horsehair limp behind it
+const HATI = {}; const hatImg = (k) => HATI[k] || (HATI[k] = grid((k === 'air' ? R.HELMS.air.g : PITHELM.g).slice(0, 14), { k: VOID, g: BR[2], G: BR[4], j: BR[6], ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((i) => [String(i), M[i]])) }));
+function hat(L, T, h) {
+  if (!h) return; const k = scaleNow(), im = hatImg(h.k), q = T([h.x * k, -h.h * k]), x0 = Math.round(q[0] - im.w / 2), y0 = Math.round(q[1] - im.h + 1);
+  for (let i = 0; i < 9; i++) { const t = i / 8, x = x0 + 3 - i * 1.5, y = h.k === 'air' ? y0 + 1 - Math.sin(t * 2.2) * 5 : Math.min(y0 + 2 + i * 1.6, y0 + im.h - 3); for (let j = 0; j < 3; j++) L.px(Math.round(x), Math.round(y) + j, OC[j === 0 ? 4 : j === 1 ? 3 : 1]); }
+  L.blit(im, x0, y0);
+}
 
 function anims() {
-  const rad = (d) => (d * Math.PI) / 180, fist = (p) => { const q = solve(p).armN.hand; return [q[0], -q[1]]; };
+  const rad = (d) => (d * Math.PI) / 180, fist = (p) => { const q = solve(p).armN.hand; return [q[0] / Z, -q[1] / Z]; };   // (in the clips' own numbers, as p.ball is)
   // a pose whose ball hangs off the fist on the whole chain, a degrees forward of plumb
   const hung = (o, a = 0) => { const p = P(o), h = fist(p); return { ...p, ball: [h[0] + Math.sin(rad(a)) * CL, h[1] - Math.cos(rad(a)) * CL], taut: 1 }; };
   // a pose whose fist is set d along the chain from where the ball is, on the line to his shoulder: arm and chain one line
-  const aim = (o, ball, d = CL) => { const q = solve(P({ ...o, anT: [0, 0] })).shN, u = unit(ball, [q[0], -q[1]]); return P({ ...o, anT: add(ball, u, d), ball }); };
+  const aim = (o, ball, d = CL) => { const q = solve(P({ ...o, anT: [0, 0] })).shN, u = unit(ball, [q[0] / Z, -q[1] / Z]); return P({ ...o, anT: add(ball, u, d), ball }); };
   // idle: the ball hangs clear of the flags off his fist, held out at the belt on the bent arm; he breathes, and it
   // sways a pixel as his shoulders rise
   const idle = { loop: true, frames: [
@@ -367,15 +291,15 @@ function anims() {
   const OC0 = [4, 79], ORX = 20, ORH = 4.5, BL = 3.5;
   const orb = (d) => [OC0[0] + ORX * Math.cos(rad(d)), OC0[1] + ORH * Math.sin(rad(d)) + BL * Math.max(0, -Math.sin(rad(d)))];
   const arc = (d0, d1, n = 10) => Array.from({ length: n + 1 }, (_, i) => orb(lerp(d0, d1, i / n)));
-  const WH = { hip: [0, 31], lean: -2, curl: 0, fn: [9, 0, 0], ff: [-9, 0, 0], ht: -5, taut: 1, afT: [4, 33], hf: 'fist' };
+  const WH = { hip: [0, 31], lean: -2, curl: 0, fn: [9, 0, 0], ff: [-9, 0, 0], ht: -5, taut: 1, afT: [4, 33], hf: 'fist', armUp: 1 };
   const whirl = (d, from) => { const q = orb(d), fq = [7 + Math.cos(rad(d)) * 2.5, 66.2 + Math.sin(rad(d)) * 0.8];
     return P({ ...WH, tw: -0.4 + 0.3 * Math.cos(rad(d)), anT: fq, ball: q, wBack: Math.sin(rad(d)) < -0.1 ? 1 : 0, spin: Math.round(d / 90) & 1, lag: [-Math.sin(rad(d)) * 2, Math.cos(rad(d)) * 1.2],
       trail: from === undefined ? undefined : { path: arc(from, d), piv: OC0, R: 5 } }); };
   const a0b = [16, 24.3], a0 = P({ hip: [-1, 32], lean: -4, curl: 2, anT: [9, 47], ball: a0b, taut: 1, af: [20, 30], fn: [8, 0, 0], ff: [-8, 0, 0], ht: -3,
     trail: { path: [[15, 14], [16, 17], [16, 20], a0b], piv: [60, 20], R: 4 } });
-  const a5 = P({ hip: [-2, 31], lean: -8, curl: -3, tw: -0.8, anT: [-1, 66], ball: [-20, 80], taut: 1, afT: [4, 33], fn: [11, 2.5, -8], ff: [-9, 0, 0], ht: -6, wBack: 1,
+  const a5 = P({ hip: [-2, 31], lean: -8, curl: -3, tw: -0.8, anT: [-1, 66], ball: [-20, 80], taut: 1, afT: [4, 33], fn: [11, 2.5, -8], ff: [-9, 0, 0], ht: -6, wBack: 1, armUp: 1,
     trail: { path: arc(-120, -195, 8), piv: OC0, R: 5 } });
-  const a6b = [47, 31], a7b = [42, BR];
+  const a6b = [47, 31], a7b = [42, BALL];
   const a6 = P({ hip: [3, 29], lean: 20, curl: 6, tw: 0.8, anT: [26, 39], ball: a6b, taut: 1, af: [-30, 30], fn: [14, 0, 0], ff: [-10, 1.5, 18], ht: 6, spin: 1 });
   // down on the flags: the arm and the chain one line from his shoulder to the ball, the grit thrown up round it
   const a7 = aim({ hip: [4, 25], lean: 34, curl: 10, tw: 0.9, af: [-36, 30], fn: [15, 0, 0], ff: [-12, 2, 24], ht: 10, taut: 1, dust: 1 }, a7b, CL - 0.5);
@@ -384,7 +308,7 @@ function anims() {
   const a8 = aim({ hip: [4, 25], lean: 33, curl: 10, tw: 0.8, af: [-30, 30], fn: [15, 0, 0], ff: [-12, 2, 24], ht: 3, taut: 0, dust: 2 }, a7b, CL - 2);
   // the haul: up off the flags and swinging back toward him on the taut chain, to hang off his fist again
   const a9 = hung({ hip: [1, 31], lean: 8, curl: 4, tw: 0.2, anT: [11, 32], af: [-10, 25], fn: [10, 3, -6], ff: [-9, 2, -6], ht: 2, spin: 1 }, 36);
-  const sh = (p) => { const q = solve(p).shN; return [q[0], -q[1]]; };
+  const sh = (p) => { const q = solve(p).shN; return [q[0] / Z, -q[1] / Z]; };
   const attack = { loop: false, frames: [
     f(5, a0),
     f(5, whirl(160, 215), { ev: { tell: 1 } }),
@@ -409,14 +333,14 @@ function anims() {
   const death = { loop: false, frames: [
     f(5, hung({ hip: [-4, 33], lean: -14, curl: -6, anT: [4, 40], af: [-40, 40], fn: [6, 2.5, -16], ht: -14 }, 35)),
     f(6, hung({ hip: [1, 31], lean: 14, curl: 8, anT: [12, 31], af: [-10, 20], fn: [8, 0, 0], ff: [-6, 1.5, 18], ht: 6, hn: 'open', spin: 1 }, 30)),
-    f(7, P({ hip: [-3, 19], lean: 8, curl: 8, anT: [8, 18], af: [-4, 8], hn: 'open', fn: [7, 0, 0], ff: [-14, 0.2, 70], ht: 8, ball: [28, BR], taut: 0 })),
-    f(5, P({ hip: [-3, 15], lean: 5, curl: 10, anT: [6, 14], af: [-6, 4], hn: 'open', ...kneel, ht: 14, ball: [28, BR], taut: 0 })),
+    f(7, P({ hip: [-3, 19], lean: 8, curl: 8, anT: [8, 18], af: [-4, 8], hn: 'open', fn: [7, 0, 0], ff: [-14, 0.2, 70], ht: 8, ball: [28, BALL], taut: 0 })),
+    f(5, P({ hip: [-3, 15], lean: 5, curl: 10, anT: [6, 14], af: [-6, 4], hn: 'open', ...kneel, ht: 14, ball: [28, BALL], taut: 0 })),
     f(3, P({ hip: [-3, 13], lean: 52, curl: 12, an: [70, 20], af: [60, 20], hn: 'open', ...kneel, helm: 'bare', ht: 10, ball: [32, 8], taut: 0, spin: 1, hat: { x: 30, h: 30, k: 'air' } })),
     f(18, P({ ...prone })),
     ...[0.3, 0.55, 0.8].map((d) => f(5, P({ ...prone }), { o: { dissolve: d } })),
   ] };
   return { idle, walk, attack, hurt, death };
 }
-const prone = { hip: [-11, 5.5], lean: 86, curl: 2, an: [62, 30], af: [-84, 4], hn: 'open', hf: 'open', fn: [-40, 2, -90], ff: [-38, 1, -90], helm: 'down', hy: 4, armUnder: 1, ball: [38, BR], taut: 0, hat: { x: 54, h: 0, k: 'rest' } };
+const prone = { hip: [-11, 5.5], lean: 86, curl: 2, an: [62, 30], af: [-84, 4], hn: 'open', hf: 'open', fn: [-40, 2, -90], ff: [-38, 1, -90], helm: 'down', hy: 4, armUnder: 1, ball: [38, BALL], taut: 0, hat: { x: 54, h: 0, k: 'rest' } };
 export const kind = () => R.kindOf(traversal(anims, { k: 0.6 }));   // jump and land: tools/art/foes/_plated.mjs
 export const rig = R;

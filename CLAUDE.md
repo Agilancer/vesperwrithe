@@ -71,6 +71,13 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   sculpting), never from flat circles, stars and polygons. The Keep (`tools/art/panels/keep.mjs`) is the worked example and
   the only one done; a panel with `panel.atelier = true` owns its plate's cells. Bake with
   `node tools/art/commissions.mjs <district>`, look with `node tools/art/panels/_sheet.mjs <district> <out dir> [old.png]`.
+- **Heraldry** (`docs/HERALDRY.md`: the rules, and the table of what is still to bear it): this is Velscour's castle and
+  his V is on it. The mark, and every shield, banner, standard, seal, relief and tabard that carries it, is painted from
+  `tools/art/heraldry.mjs` (the V set by hand at 7 to 47 px, never scaled; the left stroke the lit one; gold on blood red,
+  gold on black, blood on black for war; never gold on blue; look: `node tools/art/heraldry.mjs <out dir>`). A statue is a
+  statue knight (`statueKnight` in `tools/art/panels/_statue.mjs`: this game's horned knights in stone, iron or bronze on
+  a real plinth, the shield cut in the statue's own stuff), never a figure of flat fills. Velscour's ground only: no V in
+  Bellmourn or the Gallowswood.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). A boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
@@ -126,6 +133,15 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `node tools/outfit_sheets.mjs <out dir>`, try one with `?coat=<armour id>&boots=<boots id>`. The **Outfit** page of the
   book shows another owned scarf, coat or pair of boots in place of the worn one (its look alone: `save.outfit`,
   `shownId()`), and keeps the air quiet if asked (`outfit.fx`).
+- **The wardrobe** (`docs/COATS.md`): 126 coats, 120 pairs of boots and 136 scarves. `src/kit.js` forges them: the first
+  forging never changes (ids, names, parts, gifts), a SECOND forging (`FORGE2`) adds sixty to a slot from its own seed,
+  tiers 0-17 again. Complexity is the tier: plain at the gate, bordered and fitted in the middle, living at the end. Every
+  set has a `LIVERY` (cloth, second, metal, hide, mark, air) its coat, scarf and boots all wear, and a ladder gives each
+  set a piece of each early, in the middle and late, so a set can be worn whole at any depth. A scarf's painter is
+  `src/scarf.js` (pure: its cut, pattern, cloth and living ends; never its physics, never his own purple).
+  `node tools/check_kit.mjs` must report 0 faults. Look with `node tools/outfit_sheets.mjs <out dir>
+  coats|boots|scarves|sets [<checkout of the old revision>]` (old against new over the Grand Entrance and the Library,
+  1x and 4x; `sets` shows every set worn whole).
 - **Flags out of doors wave** (`src/flags.js`; indoors they hang still): a flag piece of an area library needs a line in
   its `SPECS` (which pixels are cloth: fly, hang or string); a painter that bakes a flag or banner out of doors into a room
   or a tileset picture leaves its cloth out while `CLOTH.bare` is set (`tools/art/cloth.mjs`), and the bake cuts it out
@@ -152,6 +168,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   sigils, flight. First visit and one in fifteen after; doors lock red, a notice says what to do, `src/marks.js` marks what
   is left (on screen and at the edge). Never two sealed rooms side by side, at most four an area:
   `node tools/check_scen.mjs` must report 0 faults.
+- **Whatever hangs, hangs from something**: a rod, chain or pole (`K.pole`) must meet a floor, a ledge, the ceiling, another
+  rod or the room's top at its head (or stand on a floor at its foot). `node tools/check_hung.mjs [room id prefix]` lists
+  every one that does not; it must report 0 for an area before its PR.
 - **Open stairs** (slope tiles with nothing built under them) need no button. `flightAt` in `src/rooms.js` reads each
   flight from the room: a *bridge* (the way between two places: a short way past its foot ends at a wall or a drop) is
   walked onto by itself; a *ledge* (a way runs on under it, or it leads to a door or a thing) is walked under and jumped
@@ -188,6 +207,14 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   never the Capstan Bull's) and the book's Codex page (`save.codex`). **The V and T rule**: nothing of Tessariel's (her
   name, her blue and gold, the flame, her oaths) is written or said on Velscour's ground, Phobos or the castle; only
   Bellmourn keeps her. `node tools/test_lore.mjs` must report 0 faults.
+- **The Gate of Phobos's drawbridge** (`src/gatescene.js`; its pictures are the `gatescene` pack, `tools/art/packs/gatescene.mjs`):
+  the leaf is a thing of its own, painted at every angle (no turned bitmap), hung on two chains from the gatehouse and hinged
+  on the stone pier (`GATE.leaf`, `GATE.pier` in `src/phobos.js`). Until he has crossed it (`save.gate`) it stands on end and
+  its tiles are air. When he comes to the brink with Caldris dead or gone, the scene plays (`SCRIPT`): Velscour's sending (a
+  head in scan lines over the moat, its jaw and brow moved by what he says), the two of them at each other, the leaf slipping
+  a notch whenever he shouts, the sending torn apart and the leaf let fall. Any button hurries a line, MENU skips to the
+  fall. Each speaker has a voice (`speak` in `src/audio.js`). The camera tilts between the speakers where the view is low.
+  Nothing stands at the head of the bridge: the landmark plate's centrepiece is not set in that room.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

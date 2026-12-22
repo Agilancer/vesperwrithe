@@ -104,9 +104,6 @@ export function bellGable() { const H = 240, T = new Tx(H), PY = 224;
       if (bellH) { const hy = ys - hw2 + 8; for (let x = ax - hw2; x <= ax + hw2; x++) { T.px(x, hy, at(Wd, 3.6)); T.px(x, hy + 1, at(Wd, 3)); T.px(x, hy + 2, at(Wd, 1.8)); T.px(x, hy + 3, at(Wd, 1.2)); } T.rect(ax - 2, hy + 4, 5, 4, at(Ir, 3)); bellBig(T, ax, hy + 7, bellH, Bz, 3.2, { verd: true }); } }); };
   gable(20, 236, 24, 5, [[78, 24, 92, 46], [128, 28, 82, 62], [178, 24, 92, 46]], 3, 200);
   gable(276, 492, 44, 4, [[330, 22, 100, 40], [438, 22, 100, 36]], 2, 210);
-  // the stair turret between the gables: tiled cone, slit lights
-  { const cx = 256, hw = 20; for (let y = 90; y < PY; y++) for (let x = cx - hw; x < cx + hw; x++) { const u = (x - cx + hw) / (hw * 2), r = Math.floor(y / 8), hv = hash(r, Math.floor(u * 4), 8); T.px(x, y, at(Mb, 3.2 + (u < 0.12 ? -1.2 : u > 0.78 ? 0.9 : 0.3) + (y % 8 === 7 ? -1.2 : 0) + (hv > 0.85 ? 0.5 : 0))); }
-    for (let j = 0; j < 40; j++) { const hw2 = Math.round(hw + 3 - j * (hw + 3) / 40); for (let x = -hw2; x <= hw2; x++) T.px(cx + x, 90 - j + 0, at(Vd, 1.4 + (x > hw2 * 0.3 ? 0.9 : x < -hw2 * 0.4 ? -0.8 : 0) + (j % 4 === 0 ? -0.5 : 0))); } T.rect(cx - 1, 40, 3, 10, at(Bz, 3)); T.ellipse(cx, 38, 3, 3, (x, y, u, v) => at(Bz, 4.6)); for (const y of [110, 150, 190]) { T.rect(cx - 1, y, 3, 14, at(Dp, 0)); } }
   // a bell-rope out of a hole in the left gable, its sally (a woollen grip) near hand height
   { const rx = 186; T.rect(rx - 1, 150, 4, 4, at(Dp, 0)); for (let y = 152; y < 196; y++) T.px(rx + Math.round(Math.sin(y / 9) * 0.8), y, at(Wd, 3.2)); for (let j = 0; j < 10; j++) T.rect(rx - 1, 196 + j, 3, 1, at(j % 4 < 2 ? E.carpet : Wx, j % 4 < 2 ? 2.4 : 1.6)); }
   for (let y = PY; y < H; y++) for (let x = 0; x < W; x++) T.px(x, y, at(Mb, y === PY ? 5 : y === PY + 1 ? 3.6 : 2.4));

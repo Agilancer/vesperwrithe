@@ -118,6 +118,18 @@ function drill(B, o = {}) {
 // ==== end drill
 
 const SKULL = names('lo_skull', 4);
+// ---- the knights' own helpers (this module only)
+// an animation begun without the drill's gate (inside a string of blows, or with the token claimed by hand)
+function force(e, anim, state = anim) { e.anim = anim; e.at = 0; e.state = state; e.fi = -1; e.hd = false; e.bump = 0; }
+// on to the start of frame i (what the frames before it carry is skipped)
+function seek(e, F, i) { const an = F.an(e); if (an) { e.at = startOf(an, i); e.fi = i - 1; } }
+// a light blow from the front turned on steel: no hurt, a spark, a step back; never a heavy blow, a crushing one or a
+// spell, and not again for `wait` ticks. True when it was turned.
+function parry(e, F, a, chance, wait = 200) {
+  if (a.quiet || a.cls === 'heavy' || a.kind === 'crush' || a.el || sgn(F.p.x - e.x) !== e.face) return false;
+  if (e.t < (e.pryT || 0) || Math.random() > chance) return false;
+  e.pryT = e.t + wait; F.sfx('tick'); F.spawnFx('spark', e.x + e.face * (F.st(e).w + 6), e.y - F.st(e).h * 0.62); e.kb = -e.face * 0.9; return true;
+}
 
 // ------------------------------------------------------------------------------------------ the kinds' own drill
 const B = {};
@@ -157,8 +169,25 @@ function charging(e, F) {
   const r = pace(e, F, 1); if ((e.t & 7) === 0) F.spawnFx('dust', e.x - e.face * 8, e.y);
   if (r || --e.runT <= 0 || (F.dx(e) * e.face < -40)) { if (r === 1 && F.seen(e, 10)) F.shake(3); rest(e, F, F.irnd(30, 50)); }
 }
+// the captain's footwork: crowded inside his sword's length while he waits on his cooldown, he springs back (no oftener
+// than every four seconds) and the point comes off the landing behind a glint. Be off its line when he lands.
+const giveGround = (e, F, adx) => {
+  if (adx >= 30 || e.cd <= 0 || e.t < (e.gvT || 0) || !level(e, F)) return false;
+  e.gvT = e.t + 240; if (!F.hopBack(e, 0.95)) return false;
+  e.mv.after = (q) => { F.face(q); play(q, F, 'impale', 'counter'); if (q.anim === 'impale') { F.telegraph(q, 'glint', 10, { tip: [26, -44, 54, 9] }); q.cd = F.irnd(70, 100); } };
+  return true;
+};
 // Knight-Captain: plate, the two-handed sword brought over the top; from a distance he braces and charges.
-B.knightcaptain = { poise: 0.35, firm: true, heavy: true, free: melee([70, 100], { first: charger }), brace, charge: charging };
+B.knightcaptain = { poise: 0.35, firm: true, heavy: true, free: melee([70, 100], { first: (e, F, adx) => giveGround(e, F, adx) || charger(e, F, adx) }), brace, charge: charging,
+  // the second cut: two overhead blows in five are not let lie. As the sword comes up off the floor it is brought back
+  // across at the knees (the reap) behind a short glint: jump it.
+  attack(e, F) {
+    const i = F.frame(e); if (i < 5) { e.ch = 0; return; }
+    if (i >= 6 && !e.ch) { e.ch = 1;
+      if (Math.random() < 0.4 && level(e, F) && Math.abs(F.dx(e)) < reach(e, F, 'reap') + 12) { F.face(e); force(e, 'reap', 'second'); seek(e, F, 1); F.telegraph(e, 'glint', 8, { tip: [24, -31, 52, 22] }); e.lastForm = 'reap'; e.cd = F.irnd(70, 100); return; } }
+    if (F.done(e)) rest(e, F);
+  },
+};
 // Duellist Duke: rapier and dagger. Most blows from the front he turns aside with the dagger and answers at once.
 B.duellistduke = {
   poise: 0.3,
@@ -199,13 +228,61 @@ B.lich = {
     F.sfx('rise');
   },
 };
+// the leap: from a way off (no oftener than every seven seconds, and never while the charge is ready) the whole black
+// weight of him goes up and comes down a stride short of you with the axe already falling. A rune marks where it
+// bites and he does not turn from it: be off the rune, then get behind him.
+const leap = (e, F, adx) => {
+  if (e.cd > 0 || e.t < (e.leapT || 0) || adx < 120 || adx > 205 || !level(e, F, 40)) return false;
+  const tx = F.p.x - sgn(F.dx(e)) * 54; F.face(e); const d = e.face; if (!F.vault(e, tx)) return false;
+  e.leapT = e.t + 420; e.cd = 150; F.claimToken(e, 1, 200);
+  const f = F.floorAt(tx, e.y - 60, e.y + 80); if (f !== null) F.rune(tx + d * 54, f, 62, { w: 30 });
+  F.telegraph(e, 'heavy', 18, { hold: false });
+  e.mv.after = (q) => { q.face = d; force(q, 'attack', 'fall'); seek(q, F, 2); F.telegraph(q, 'heavy', 8, { tip: [32, -63, 45, 27] }); q.cd = F.irnd(110, 140); };
+  return true;
+};
 // Black Knight: black plate, the great axe over the top with both hands; he too braces and charges.
-B.blackknight = { poise: 0.4, firm: true, heavy: true, free: melee([80, 110], { first: charger }), brace, charge: charging };
+B.blackknight = { poise: 0.4, firm: true, heavy: true, free: melee([80, 110], { first: (e, F, adx) => charger(e, F, adx) || leap(e, F, adx) }), brace, charge: charging,
+  // the haft across his front at the rest: one light blow in three from the front is turned on it (not again for three
+  // seconds), and the axe comes the sooner. A heavy blow, a crushing one or a spell goes through; so does his back.
+  guard(e, dmg, a, F) { if (!IDLE[e.state] || !parry(e, F, a, 0.33, 200)) return true; e.cd = Math.min(e.cd, 12); return false; },
+};
 // The Chain Duke's champion: the ball whirled round his head, then brought down a long way off.
-B.chainchampion = { poise: 0.35, heavy: true, free: melee([80, 110], { slack: 10 }) };
+B.chainchampion = { poise: 0.35, heavy: true, free: melee([80, 110], { slack: 10 }),
+  // the wheel is a guard too: while the ball goes round his head, a thing thrown or shot at his front is struck out of
+  // the air (one in each half second). Throw at his back, or wait until the ball is down.
+  guard(e, dmg, a, F) {
+    if (e.anim !== 'attack' || !a.thrown || a.el || a.quiet || sgn(F.p.x - e.x) !== e.face || e.t < (e.batT || 0)) return true;
+    const i = F.frame(e); if (i < 1 || i > 4) return true;
+    e.batT = e.t + 30; F.sfx('tick'); F.spawnFx('spark', e.x + e.face * 14, e.y - F.st(e).h - 4); return false;
+  },
+  // the back-lash: the ball is not let lie. Two times in five it is hauled round once more and brought down again, on
+  // the other side of him if you have got behind (a short glint is all its tell): stay out of its length a beat longer.
+  attack(e, F) {
+    if (!F.done(e)) return;
+    if (!e.twice && Math.random() < 0.4 && level(e, F, 60) && Math.abs(F.dx(e)) < reach(e, F, 'attack') + 24) { e.twice = true; F.face(e); force(e, 'attack'); seek(e, F, 3); F.telegraph(e, 'glint', 12, { tip: [30, -41, 27, 20] }); e.cd = F.irnd(80, 110); return; }
+    e.twice = false; rest(e, F);
+  },
+};
 // Skull knight: white plate, a skull on the shield he keeps up, the sword over the shoulder.
-B.skullknight = { poise: 0.3, free: melee([55, 85]), block: (e, F) => { if (e.at > 14) rest(e, F); },
-  guard(e, dmg, a, F) { const front = sgn(F.p.x - e.x) === e.face, up = IDLE[e.state] || e.state === 'block'; if (!front || !up || a.cls === 'heavy' || a.kind === 'crush' || a.el) return true; play(e, F, 'block'); e.kb = -e.face; return false; } };
+B.skullknight = { poise: 0.3, free: melee([55, 85]),
+  // the answer off the shield: two blows rung off it in a row and the point comes straight out from behind the rim (a
+  // glint, and not again for three seconds). Do not strike the shield twice: go round him, or break it with a heavy blow.
+  block: (e, F) => {
+    if (e.at <= 14) return;
+    if (e.rung >= 2 && e.t >= (e.ripT || 0) && level(e, F) && Math.abs(F.dx(e)) < reach(e, F, 'impale')) {
+      e.rung = 0; e.ripT = e.t + 200; F.face(e); play(e, F, 'impale', 'riposte');
+      if (e.anim === 'impale') { F.telegraph(e, 'glint', 8, { tip: [26, -44, 43, 9] }); e.cd = F.irnd(55, 85); return; }
+    }
+    rest(e, F);
+  },
+  guard(e, dmg, a, F) {
+    const front = sgn(F.p.x - e.x) === e.face, up = IDLE[e.state] || e.state === 'block';
+    // a blow that breaks the guard does not find him there twice: he gives ground behind the shield (once in four
+    // seconds) and squares up again out of reach. Follow him in, or let him come.
+    if (front && up && !a.el && !a.quiet && (a.cls === 'heavy' || a.kind === 'crush') && e.t >= (e.yieldT || 0)) { e.yieldT = e.t + 240; if (F.hopBack(e, 0.8)) e.mv.after = (q) => { q.rung = 0; q.cd = Math.max(q.cd, 20); }; }
+    if (!front || !up || a.cls === 'heavy' || a.kind === 'crush' || a.el) return true;
+    play(e, F, 'block'); e.rung = e.t - (e.rungT || 0) < 90 ? (e.rung || 0) + 1 : 1; e.rungT = e.t; e.kb = -e.face; return false;
+  } };
 
 // ------------------------------------------------------------------------------------------ the kinds
 const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas, hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.25, rare: 0.35, ...o });
@@ -215,7 +292,7 @@ const kinds = {
   standardbearer: K('Iron Ward Standard-bearer', ['barracks'], 34, 9, 2, 24, [5, 12], 9, 58, { weak: ['crush', 'fire'], rare: 0.45 }),
   lich: K('Lich', ['magesrise', 'boneyards'], 40, 12, 1, 36, [8, 16], 8, 58, { weak: ['holy', 'crush'], resist: ['dark', 'ice', 'slash'], bloodless: true, rare: 0.55 }),
   blackknight: K('The Black Knight', ['approach', 'dukesrow'], 56, 15, 3, 40, [8, 18], 10, 60, { armour: true, weak: ['holy', 'crush'], resist: ['slash', 'stab', 'dark'], rare: 0.55 }),
-  chainchampion: K("Chain Duke's Champion", ['chainmarket'], 46, 13, 2, 30, [8, 16], 11, 60, { armour: true, weak: ['thrust', 'stab'], resist: ['crush'], rare: 0.45 }),
+  chainchampion: K("Chain Duke's Champion", ['chainmarket'], 46, 13, 2, 30, [8, 16], 14, 78, { armour: true, weak: ['thrust', 'stab'], resist: ['crush'], rare: 0.45 }),
   skullknight: K('Skull Knight', ['boneyards'], 36, 11, 2, 24, [5, 12], 10, 60, { weak: ['crush', 'holy'], resist: ['slash', 'dark'] }),
 };
 

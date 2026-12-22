@@ -59,6 +59,23 @@ const SFX = {
   drain: () => { noise(2.2, 0.26, 600, 140, 0.8, 'lowpass'); noise(1.6, 0.08, 2400, 900, 2, 'bandpass', 0.2); tone('sine', 55, 42, 1.6, 0.24); },
 };
 export const sfx = (name) => { if (ac && SFX[name]) SFX[name](); };
+// The music drawn down under a scene and let back up (src/gatescene.js): k of its level, over about t seconds.
+export function duck(k = 1, t = 0.6) { if (!ac) return; const now = ac.currentTime; musicGain.gain.cancelScheduledValues(now); musicGain.gain.setTargetAtTime(opts.music * 0.5 * k, now, Math.max(0.01, t / 3)); }
+// A voice for a scene: every other letter of a line is a short grunt, a reed's buzz through the two formants of that
+// letter, so a line has the rise and fall of speech and none of its words. 'V' is Lord Velscour's sending: an octave
+// down, slow, a rumble under it, hoarse when he screams. Anyone else is Straker: a low, clipped, dry voice.
+const FORM = { A: [730, 1090], E: [530, 1840], I: [390, 1990], O: [570, 840], U: [440, 1020], Y: [300, 2200] };
+export function speak(who, ch, loud = 0, small = false) {
+  if (!ac) return; const t = ac.currentTime, V = who === 'V', code = ch.charCodeAt(0);
+  const f0 = (V ? 61 : 128) * (1 + (((code * 7) % 11) - 5) * 0.02) * (1 + loud * (V ? 0.24 : 0.08)), dur = V ? (loud === 2 ? 0.1 : 0.14) : 0.075;
+  const F = FORM[ch] || [[420, 1300], [350, 1100], [500, 1500]][code % 3], o = ac.createOscillator(), g = ac.createGain(), mix = ac.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 1.05, t); o.frequency.exponentialRampToValueAtTime(f0 * (V ? 0.88 : 0.93), t + dur);
+  for (const [f, q, k] of [[F[0] * (V ? 0.8 : 1), 5, 1.6], [F[1] * (V ? 0.72 : 1), 8, V ? 0.5 : 0.9]]) { const b = ac.createBiquadFilter(), bg = ac.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; bg.gain.value = k; o.connect(b); b.connect(bg); bg.connect(mix); }
+  const lp = ac.createBiquadFilter(), lg = ac.createGain(); lp.type = 'lowpass'; lp.frequency.value = V ? 210 : 360; lg.gain.value = V ? 0.9 : 0.4; o.connect(lp); lp.connect(lg); lg.connect(mix);
+  env(g, t, 0.012, dur, (V ? 0.42 : 0.3) * (small ? 0.45 : 1) * (1 + loud * 0.3)); mix.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + dur + 0.06);
+  if (V) { const s = ac.createOscillator(), sg = ac.createGain(); s.type = 'sine'; s.frequency.setValueAtTime(f0 / 2, t); env(sg, t, 0.02, dur * 1.3, 0.26 * (small ? 0.5 : 1)); s.connect(sg); sg.connect(sfxGain); s.start(t); s.stop(t + dur * 1.3 + 0.06);
+    if (loud === 2) noise(0.06, 0.09, 900, 2600, 2); }
+}
 export const voice = { tone, noise };   // core: the two voices, for sounds made elsewhere (the spells)
 
 // ---- music. Notes are semitones from D2; 0 or '.' rests. Sixteen steps to the bar.

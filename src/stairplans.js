@@ -11,7 +11,7 @@ export const STAIR_PLANS = {
     ["1efxfzb",67,"40,23,8,-1,32,4,3,;30,15,9,1,39,0,,",3,"fallback: 40,22\\8 (2 flights, 71 of 71 tried, none walks)"],
     ["w7ctr5",8,"72,48,5,-1,67,5,4,;64,43,8,1,72,5,4,;75,35,12,-1,63,0,,",0,"fallback: 72,47\\5 (3 flights, 12 of 12 tried, none walks)"]],
   "aqueduct_31": [
-    ["cz1w76",20,"18,20,6,-1,12,5,4,;9,14,12,1,21,0,,",3,"fallback: 18,19\\6 (2 flights, 24 of 24 tried, none walks)"]],
+    ["xx3rw2",20,"18,20,6,-1,12,5,4,;9,14,12,1,21,0,,",3,"fallback: 18,19\\6 (2 flights, 24 of 24 tried, none walks)"]],
   "aqueduct_34": [
     ["195aqc5",10,"26,73,7,-1,19,4,3,;17,66,6,1,23,4,3,;25,60,12,-1,13,0,,",3,"fallback: 26,72\\7 (3 flights, 16 of 16 tried, none walks)"],
     ["adwisp",7,"23,40,9,-1,14,4,3,;12,31,9,1,21,4,3,;23,22,9,-1,14,4,3,;12,13,11,1,23,0,,",0]],
@@ -106,29 +106,30 @@ export const STAIR_PLANS = {
   "boneyards_8": [
     ["bodh3i",6,"91,20,10,1,101,4,3,;103,10,8,-1,95,0,,",3,"fallback: 91,19/10 (2 flights, 27 of 27 tried, none walks)"]],
   "boneyards_9": [
-    ["16c0mly",23,"54,23,6,1,60,4,3,;62,17,10,-1,52,4,3,;50,7,5,1,55,0,,",3,"fallback: 54,22/6 (3 flights, 52 of 52 tried, none walks)"]],
+    ["k0bssw",23,"54,23,6,1,60,4,3,;62,17,10,-1,52,4,3,;50,7,5,1,55,0,,",3,"fallback: 54,22/6 (3 flights, 52 of 52 tried, none walks)"]],
   "boneyards_a": [
-    ["oysjgg",3,"29,23,10,-1,19,4,3,;17,13,3,1,20,5,,t;24,10,8,1,32,0,,",3]],
+    ["1dypumb",3,"29,23,10,-1,19,4,3,;17,13,3,1,20,5,,t;24,10,8,1,32,0,,",3]],
   "boneyards_e": [
     ["1dgpntt",0,"16,14,5,1,21,3,2,;22,9,7,-1,15,0,,",3]],
   "chainmarket_2": [
     ["h3mt7q",45,"85,21,5,-1,80,5,,t;76,16,8,-1,68,4,3,;66,8,6,1,72,0,,",3,"fallback: 85,20\\5 (3 flights, 56 of 56 tried, none walks)"],
     ["1w528iy",4,"15,8,6,1,21,0,,",0]],
   "chainmarket_4": [
-    ["1uw9rbo",1,"8,11,4,-1,4,3,2,;3,7,5,1,8,0,,",3],
-    ["1cb49oi",59,"24,23,9,-1,15,0,,",0,"fallback: 24,22\\9 (1 flights, 78 of 78 tried, none walks)"]],
+    ["1nm43fg",1,"8,11,4,-1,4,3,2,;3,7,5,1,8,0,,",3]],
   "chainmarket_5": [
-    ["75heoe",2,"24,11,5,-1,19,4,3,;17,6,4,1,21,0,,",3,"fallback: 24,10\\5 (2 flights, 5 of 5 tried, none walks)"]],
+    ["1guxtxa",1,"21,14,5,-1,16,4,3,;14,9,7,1,21,0,,",3]],
   "chainmarket_7": [
     ["k0ztnc",7,"25,11,9,1,34,0,,",3,"fallback: 25,10/9 (1 flights, 12 of 12 tried, none walks)"]],
+  "chainmarket_8": [
+    ["t9ea6x",5,"21,8,6,-1,15,0,,",1,"fallback: 21,7\\6 (1 flights, 9 of 9 tried, none walks)"]],
   "chainmarket_9": [
     ["dj9vqt",3,"33,11,3,-1,30,4,3,;28,8,6,1,34,0,,",3,"fallback: 33,10\\3 (2 flights, 8 of 8 tried, none walks)"]],
   "chainmarket_b": [
-    ["1a8211l",0,null,0]],
+    ["rdslb6",4,"28,8,6,1,34,0,,",0]],
   "chainmarket_c": [
     ["1yzv958",0,"11,8,3,-1,8,3,2,;7,5,3,1,10,0,,",1,"fallback: 11,7\\3 (2 flights, 1 of 1 tried, none walks)"]],
   "chainmarket_d": [
-    ["46gahn",3,"31,11,4,1,35,3,2,;36,7,5,-1,31,0,,",3]],
+    ["t61l0d",8,"31,11,4,1,35,3,2,;36,7,5,-1,31,0,,",3]],
   "chainmarket_k": [
     ["w939uk",0,"3,23,4,1,7,4,3,;9,19,4,-1,5,4,3,;3,15,4,1,7,4,3,;9,11,4,-1,5,4,3,;3,7,5,1,8,0,,",3]],
   "chainmarket_l": [
@@ -160,17 +161,17 @@ export const STAIR_PLANS = {
     ["176guaq",3,"72,11,3,1,75,4,3,;77,8,6,-1,71,0,,",3],
     ["aoh0i6",4,"104,8,6,-1,98,0,,",0]],
   "cinder_3": [
-    ["1kr7z7j",1,"17,11,4,1,21,4,3,;23,7,5,-1,18,0,,",3]],
+    ["16lbj8e",1,"17,11,4,1,21,4,3,;23,7,5,-1,18,0,,",3]],
   "cinder_5": [
     ["1lr0mmq",4,"4,8,6,1,10,0,,",0]],
   "cinder_c": [
     ["kvnkpf",7,"9,11,3,-1,6,4,3,;4,8,6,1,10,0,,",3]],
-  "cinder_d": [
-    ["1m19ls9",8,"7,14,5,1,12,4,3,;14,9,7,-1,7,0,,",3,"fallback: 7,13/5 (2 flights, 20 of 20 tried, none walks)"]],
   "cinder_e": [
-    ["1pt8iht",14,"15,11,9,1,24,0,,",3,"fallback: 15,10/9 (1 flights, 29 of 29 tried, none walks)"]],
+    ["1jxst5r",15,"15,11,9,1,24,0,,",3,"fallback: 15,10/9 (1 flights, 29 of 29 tried, none walks)"]],
+  "cinder_f": [
+    ["1uxjdnq",4,"9,11,3,-1,6,4,3,;4,8,6,1,10,0,,",3]],
   "cinder_g": [
-    ["1ocrilr",5,"31,11,4,1,35,3,2,;36,7,5,-1,31,0,,",3]],
+    ["12t853p",1,"34,14,5,-1,29,4,3,;27,9,7,1,34,0,,",3]],
   "cloister_0": [
     ["l5fxl8",10,"57,21,3,1,60,5,,t;64,18,6,1,70,0,,",1,"fallback: 57,20/3 (2 flights, 15 of 15 tried, none walks)"]],
   "cloister_1": [
@@ -182,21 +183,22 @@ export const STAIR_PLANS = {
   "cloister_4": [
     ["1rd4aq5",1,"25,14,7,-1,18,4,3,;16,7,5,1,21,0,,",2]],
   "cloister_5": [
-    ["19t0fdn",1,"19,22,5,1,24,4,3,;26,17,9,-1,17,4,3,;15,8,6,1,21,0,,",3,"fallback: 19,21/5 (3 flights, 21 of 21 tried, none walks)"]],
+    ["1fog9da",1,"19,22,5,1,24,4,3,;26,17,9,-1,17,4,3,;15,8,6,1,21,0,,",3,"fallback: 19,21/5 (3 flights, 21 of 21 tried, none walks)"]],
   "cloister_6": [
     ["qoqwji",1,"21,10,3,-1,18,4,3,;16,7,5,1,21,0,,",1]],
   "cloister_7": [
     ["10qnc2j",12,"141,22,9,-1,132,4,3,;130,13,11,1,141,0,,",3,"fallback: 141,21\\9 (2 flights, 31 of 31 tried, none walks)"]],
   "cloister_8": [
-    ["1snxscl",3,"26,23,12,-1,14,4,3,;12,11,9,1,21,0,,",3,"fallback: 26,22\\12 (2 flights, 24 of 24 tried, none walks)"]],
+    ["1waa03f",3,"26,23,12,-1,14,4,3,;12,11,9,1,21,0,,",3,"fallback: 26,22\\12 (2 flights, 24 of 24 tried, none walks)"]],
   "cloister_9": [
-    ["1nc987t",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["kfvptv",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "cloister_a": [
     ["1708eor",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 28 of 28 tried, none walks)"]],
   "cloister_c": [
-    ["1aeagdz",8,"100,22,8,1,108,4,3,;110,14,12,-1,98,0,,",3,"fallback: 100,21/8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["1xkn6dv",8,"100,22,8,1,108,4,3,;110,14,12,-1,98,0,,",3,"fallback: 100,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "cloister_d": [
-    ["e67lqg",4,"5,36,12,1,17,0,,",1]],
+    ["1p1xnia",0,"60,36,10,-1,50,4,3,;48,26,4,1,52,0,,",3],
+    ["1hoyd2v",13,"2,36,5,1,7,4,,t;10,31,7,1,17,0,,",0,"fallback: 2,35/5 (2 flights, 18 of 18 tried, none walks)"]],
   "cloister_g": [
     ["9nov8h",22,"6,23,6,1,12,4,3,;14,17,6,-1,8,0,,",3,"fallback: 6,22/6 (2 flights, 34 of 34 tried, none walks)"]],
   "conservatory_4l": [
@@ -215,7 +217,7 @@ export const STAIR_PLANS = {
   "dukesrow_4": [
     ["ejggm6",0,"21,23,13,1,34,4,3,;36,10,4,-1,32,4,3,;30,6,4,1,34,0,,",3,"fallback: 21,22/13 (3 flights, 16 of 16 tried, none walks)"]],
   "dukesrow_e": [
-    ["1pf47xa",0,"53,15,10,1,63,3,2,;64,5,3,-1,61,0,,",1]],
+    ["1a14xro",2,"64,23,9,-1,55,3,2,;54,14,9,1,63,3,2,;64,5,3,-1,61,0,,",3,"fallback: 64,22\\9 (3 flights, 8 of 8 tried, none walks)"]],
   "dukesrow_f": [
     ["1098qqw",7,"61,23,8,-1,53,4,3,;51,15,13,1,64,0,,",3,"fallback: 61,22\\8 (2 flights, 29 of 29 tried, none walks)"]],
   "dukesrow_g": [
@@ -225,15 +227,14 @@ export const STAIR_PLANS = {
   "lab_2d": [
     ["1pymopm",1,"108,17,10,-1,98,4,3,;96,7,5,1,101,0,,",3,"fallback: 108,16\\10 (2 flights, 6 of 6 tried, none walks)"]],
   "lab_2e": [
-    ["1df52i1",6,"11,23,13,1,24,4,3,;26,10,8,-1,18,0,,",3,"fallback: 11,22/13 (2 flights, 26 of 26 tried, none walks)"],
-    ["1jnpnd9",0,"5,23,7,1,12,3,2,;13,16,5,-1,8,0,,",0,"fallback: 5,22/7 (2 flights, 2 of 2 tried, none walks)"]],
+    ["xzgmvj",10,"11,23,13,1,24,4,3,;26,10,8,-1,18,0,,",3,"fallback: 11,22/13 (2 flights, 28 of 28 tried, none walks)"]],
   "lab_2f": [
-    ["4eyq01",8,"25,23,3,1,28,4,3,;30,20,3,-1,27,4,3,;25,17,3,1,28,4,3,;30,14,12,-1,18,0,,",2]],
+    ["2duhed",8,"25,23,3,1,28,4,3,;30,20,3,-1,27,4,3,;25,17,3,1,28,4,3,;30,14,12,-1,18,0,,",2]],
   "lab_2h": [
-    ["1xyqtc3",10,"70,14,12,-1,58,0,,",3,"fallback: 70,13\\12 (1 flights, 24 of 24 tried, none walks)"]],
+    ["1wgzrkf",10,"70,14,12,-1,58,0,,",3,"fallback: 70,13\\12 (1 flights, 24 of 24 tried, none walks)"]],
   "lab_2i": [
-    ["159s6ok",9,"18,23,8,-1,10,4,3,;8,15,13,1,21,0,,",3,"fallback: 18,22\\8 (2 flights, 32 of 32 tried, none walks)"],
-    ["1ix2eu0",2,"108,17,10,-1,98,4,3,;96,7,5,1,101,0,,",0,"fallback: 108,16\\10 (2 flights, 6 of 6 tried, none walks)"]],
+    ["qqqc20",9,"18,23,8,-1,10,4,3,;8,15,13,1,21,0,,",3,"fallback: 18,22\\8 (2 flights, 32 of 32 tried, none walks)"],
+    ["1jreo8",2,"108,17,10,-1,98,4,3,;96,7,5,1,101,0,,",0,"fallback: 108,16\\10 (2 flights, 6 of 6 tried, none walks)"]],
   "lab_2l": [
     ["55sxns",10,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
   "lab_2o": [
@@ -241,7 +242,7 @@ export const STAIR_PLANS = {
   "lab_2p": [
     ["4e7hnd",39,"18,48,10,-1,8,4,3,;6,38,13,1,19,0,,",3,"fallback: 18,47\\10 (2 flights, 68 of 68 tried, none walks)"]],
   "lab_2t": [
-    ["gw8uiw",1,"51,17,10,1,61,4,3,;63,7,5,-1,58,0,,",3,"fallback: 51,16/10 (2 flights, 6 of 6 tried, none walks)"]],
+    ["kpp5g8",1,"51,17,10,1,61,4,3,;63,7,5,-1,58,0,,",3,"fallback: 51,16/10 (2 flights, 6 of 6 tried, none walks)"]],
   "magesrise_1": [
     ["kzkzfa",6,"70,23,6,-1,64,4,3,;62,17,8,1,70,4,3,;72,9,7,-1,65,0,,",3,"fallback: 70,22\\6 (3 flights, 20 of 20 tried, none walks)"]],
   "magesrise_4": [
@@ -269,22 +270,22 @@ export const STAIR_PLANS = {
   "ossuary_3u": [
     ["vix7s3",9,"11,22,8,1,19,4,3,;21,14,12,-1,9,0,,",3,"fallback: 11,21/8 (2 flights, 28 of 28 tried, none walks)"]],
   "ossuary_3w": [
-    ["gl7uda",8,"87,22,8,1,95,4,3,;97,14,12,-1,85,0,,",3,"fallback: 87,21/8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["5b3oja",8,"87,22,8,1,95,4,3,;97,14,12,-1,85,0,,",3,"fallback: 87,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "rookeries_1": [
     ["nn3l6",0,null,0]],
   "rookeries_4": [
-    ["1fd8om0",28,"19,11,3,-1,16,4,3,;14,8,6,1,20,0,,",3],
-    ["v4v7xt",62,"26,32,9,-1,17,0,,",0,"fallback: 26,31\\9 (1 flights, 78 of 78 tried, none walks)"]],
+    ["jrsjvr",28,"19,11,3,-1,16,4,3,;14,8,6,1,20,0,,",3],
+    ["h5msu6",62,"26,32,9,-1,17,0,,",0,"fallback: 26,31\\9 (1 flights, 78 of 78 tried, none walks)"]],
   "rookeries_5": [
-    ["11h8kep",7,"9,14,5,1,14,4,3,;16,9,7,-1,9,0,,",3,"fallback: 9,13/5 (2 flights, 21 of 21 tried, none walks)"]],
+    ["b3me19",7,"9,14,5,1,14,4,3,;16,9,7,-1,9,0,,",3,"fallback: 9,13/5 (2 flights, 21 of 21 tried, none walks)"]],
   "rookeries_6": [
     ["1p8gvds",5,"71,14,4,-1,67,4,3,;65,10,8,1,73,0,,",3],
     ["1go11cq",20,"136,23,7,1,143,0,,",0,"fallback: 136,22/7 (1 flights, 28 of 28 tried, none walks)"]],
   "rookeries_7": [
-    ["1sh3rdr",31,"24,61,9,-1,15,4,3,;13,52,5,1,18,0,,",3,"fallback: 24,60\\9 (2 flights, 62 of 62 tried, none walks)"],
-    ["1tkh6ky",25,"19,73,9,1,28,0,,",0,"fallback: 19,72/9 (1 flights, 41 of 41 tried, none walks)"]],
-  "rookeries_8": [
-    ["173h52d",39,"102,23,3,-1,99,4,3,;97,20,3,1,100,5,,t;104,17,3,1,107,0,,",3]],
+    ["1v00fr5",26,"24,61,10,-1,14,4,3,;12,51,6,1,18,0,,",3,"fallback: 24,60\\10 (2 flights, 48 of 48 tried, none walks)"],
+    ["73dhll",12,"16,37,6,-1,10,0,,",0,"fallback: 16,36\\6 (1 flights, 23 of 23 tried, none walks)"],
+    ["dt825v",5,"34,45,6,-1,28,0,,",0,"fallback: 34,44\\6 (1 flights, 9 of 9 tried, none walks)"],
+    ["ilcetp",25,"19,73,9,1,28,0,,",0,"fallback: 19,72/9 (1 flights, 41 of 41 tried, none walks)"]],
   "rookeries_c": [
     ["b07hpb",12,"14,14,5,-1,9,4,3,;7,9,7,1,14,0,,",3,"fallback: 14,13\\5 (2 flights, 27 of 27 tried, none walks)"]],
   "rookeries_d": [
@@ -313,13 +314,14 @@ export const STAIR_PLANS = {
   "tanners_3": [
     ["121a75o",5,"5,23,6,1,11,4,3,;13,17,8,-1,5,4,3,;3,9,7,1,10,0,,",3,"fallback: 5,22/6 (3 flights, 28 of 28 tried, none walks)"]],
   "tanners_4": [
-    ["6uppuk",32,"57,23,5,1,62,4,3,;64,18,7,-1,57,4,3,;55,11,9,1,64,0,,",3,"fallback: 57,22/5 (3 flights, 51 of 51 tried, none walks)"]],
+    ["1f6xznt",32,"57,23,5,1,62,4,3,;64,18,7,-1,57,4,3,;55,11,9,1,64,0,,",3,"fallback: 57,22/5 (3 flights, 51 of 51 tried, none walks)"]],
   "tanners_5": [
     ["31yak5",9,"65,14,3,1,68,4,3,;70,11,9,-1,61,0,,",3]],
   "tanners_6": [
-    ["1v1rl4x",0,null,0]],
+    ["1lz24a4",8,"93,23,8,-1,85,4,3,;83,15,13,1,96,0,,",3,"fallback: 93,22\\8 (2 flights, 32 of 32 tried, none walks)"],
+    ["xzj7om",8,"21,23,8,-1,13,4,3,;11,15,13,1,24,0,,",0,"fallback: 21,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
   "tanners_9": [
-    ["1qjml2d",2,"75,18,5,1,80,4,3,;82,13,11,-1,71,0,,",3]],
+    ["3y7nqf",6,"65,18,3,-1,62,3,2,;61,15,13,1,74,0,,",3]],
   "tanners_a": [
     ["2zsf58",0,"36,17,9,-1,27,3,2,;26,8,3,1,29,3,2,;30,5,3,-1,27,0,,",3,"fallback: 36,16\\9 (3 flights, 3 of 3 tried, none walks)"]],
   "tanners_b": [
@@ -327,7 +329,7 @@ export const STAIR_PLANS = {
   "tanners_c": [
     ["11f8dod",1,"36,25,10,-1,26,4,3,;24,15,13,1,37,0,,",2]],
   "undercroft_11": [
-    ["lttlhc",10,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
+    ["fb3fv9",5,"22,22,7,1,29,4,3,;31,15,13,-1,18,0,,",3]],
   "undercroft_12": [
     ["vexf8i",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_j": [
@@ -335,18 +337,18 @@ export const STAIR_PLANS = {
   "undercroft_l": [
     ["fs0m9d",4,"26,10,8,-1,18,0,,",0]],
   "undercroft_n": [
-    ["mcktax",9,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
+    ["17gqjt9",9,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_o": [
     ["4qye7e",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_p": [
     ["1lwa7el",1,"62,34,6,1,68,4,3,;70,28,7,-1,63,4,3,;61,21,7,1,68,4,3,;70,14,12,-1,58,0,,",3]],
   "undercroft_r": [
-    ["sjcwtm",6,"60,22,8,1,68,4,3,;70,14,12,-1,58,0,,",3,"fallback: 60,21/8 (2 flights, 28 of 28 tried, none walks)"],
-    ["xvlnoe",5,"19,22,3,1,22,4,3,;24,19,9,-1,15,4,3,;13,10,8,1,21,0,,",0,"fallback: 19,21/3 (3 flights, 28 of 28 tried, none walks)"]],
+    ["g3be6i",7,"60,22,8,1,68,4,3,;70,14,12,-1,58,0,,",3,"fallback: 60,21/8 (2 flights, 28 of 28 tried, none walks)"],
+    ["bozxte",6,"19,22,3,1,22,4,3,;24,19,9,-1,15,4,3,;13,10,8,1,21,0,,",0,"fallback: 19,21/3 (3 flights, 28 of 28 tried, none walks)"]],
   "undercroft_s": [
-    ["n5yhld",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["1psi0f7",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_z": [
-    ["19uukcf",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
+    ["1yoir",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
   "wharf_2": [
     ["1150dlq",12,"107,17,5,1,112,4,3,;114,12,10,-1,104,0,,",3]],
   "wharf_3": [

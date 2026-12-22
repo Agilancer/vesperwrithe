@@ -55,7 +55,7 @@ function paint(g,r,[,,ink,lo,mid,hi,gold]){
     rivet(x,y+28)
   };
   if(r.id==='phobos_gate'){
-    // Twin bastions. The draw chain passes above the drum of the bridge.
+    // Twin bastions. (The drawbridge's leaf and its chains are src/gatescene.js: they move.)
     for(const [x,w,top,foot] of [[727,68,77,334],[1001,79,43,260]]){
       for(let j=top+6;j<foot-16;j+=28){
         for(let s=0;s<2;s++){
@@ -72,11 +72,6 @@ function paint(g,r,[,,ink,lo,mid,hi,gold]){
     }
     for(const x of [800,1248]){
       for(let i=0;i<4;i++)course(x,337+i*16,x===800?63:112,16);
-    }
-    for(let q=0;q<384;q+=24){
-      const x=864+q;
-      f(x+2,341,1,9,'#240f11');f(x+4,338,1,8,'#a2693b85');
-      if(q%72===0){f(x+7,336,9,16,ink);f(x+8,337,6,13,mid);rivet(x+11,343)}
     }
     // Repair the gallows knee at the forest end.
     line(384,238,405,217,ink,6);line(385,238,406,217,'#54301e',3);

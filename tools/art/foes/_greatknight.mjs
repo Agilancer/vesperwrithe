@@ -3,6 +3,7 @@
 // plume, great pauldrons, a wine cloth hanging from the belt, and a sword as long as he is tall that he rests point
 // down between his feet. Every bone is the hero's grown by a sixth; the helm, the sabatons and the sword are drawn at
 // that size, not enlarged. Timing, root motion, boxes and events are the old clips' to the tick.
+import { armiger, TONES as AT } from './_armiger.mjs';
 import { plateRig, collapse, fanOf, FG, GD, LE, WD, O, VOID, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, bar, px, blend, snapU, arcOf, litSide, unit } from './_plate.mjs';
 
 const BK = FG.black, WN = FG.wine, PL = FG.plume, K = 1.16;
@@ -48,6 +49,28 @@ function greatsword(L, h, u, p) {
   });
 }
 
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'greatknight', drop: ['crest', 'skirt'], Z: 1.36, M: AT.FG.black, legLift: 1, trim: AT.ENV.gold, cloth: AT.PH.violet, hf: 3, chest: 1.08, pauld: { k: 'haute', s: 1.08 },
+  cape: { ramp: AT.PH.violet, len: 47, w: 18, n: 9 }, tabard: { ramp: AT.PH.violet, len: 16, w: 8, hem: AT.ENV.gold },
+  helmGrid: { at: [7, 15], mt: [4, 3], g: [
+    'i..............i..',
+    'hi............hi..',
+    'ghi....44....ghi..',
+    '.ghi.345554.ghh...',
+    '..gh34556665hg....',
+    '..33445566665g....',
+    '.233445566666554..',
+    '.233445ggggghhi5..',
+    '.2234kkkkkkceEek6.',
+    '.12234455556666655',
+    '.1223344k5k5k6654.',
+    '.11223344555554...',
+    '..112233ghhhii....',
+    '..11223344554.....',
+    '...112233443......',
+    '....1122333.......'] } };
 const R = plateRig({
   M: BK, k: K, wide: 1.34, rim: 5, helm: ARMET, sab: SAB, trim: GD, pauldron: 1.12, pauldronTrim: GD,
   stand: { hip: [0, 36], lean: 3, curl: 1, anT: [13, 53], w: 0, both: -6, fn: [7, 0, 0], ff: [-6, 0, 0] },
@@ -74,6 +97,7 @@ const R = plateRig({
     }, { flat: true });
   },
   skirtSep: WN[0],
+  ...armiger(ARMS),
 });
 function plume(L, T, q0, ml) {
   const sw = clamp(ml, -8, 14), n = 5, ln = 19, pts = [q0]; let q = q0;
@@ -112,7 +136,9 @@ function anims() {
   const cleave = { loop: false, frames: [
     f(8, c0), f(18, c1),
     f(3, { ...c2, smear: fan(c1, c2, 1, 1.1) }, { adv: 4, hit: [-40, -117, 69, 53] }),
-    f(3, { ...c3, smear: fan(c2, c3, 1, 1.25) }, { hit: [27, -106, 49, 60], ev: 'thud', pt: [36, -52] }),
+    // (the blow LANDS on this frame: the point is in the flags and the box runs from the top of the stroke to the
+    // floor in front of him, where a man stands; it used to stop at the level blade and pass over his head)
+    f(3, { ...c4, ht: 4, smear: fan(c2, c4, 1, 1.9) }, { hit: [12, -104, 56, 104], ev: 'thud', pt: [61, -1] }),
     f(14, c4), f(10, c5), f(10, c6),
   ] };
   // the rising cut: he turns his shoulder to you and lets the blade trail low behind him, then tears it up through

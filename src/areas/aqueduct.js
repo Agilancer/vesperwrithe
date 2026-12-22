@@ -75,13 +75,13 @@ const ROOM = {
     // the cellar: the settling sill; the outfall trough under the basin, sunk in the floor
     K.up(30, 47, 3, 47).solid(33, 45, 46, 47).down(47, 45, 3, 47); cut(r, K, 6, 25, 48); trap(r, 57);
     K.wall('weep_throughslabs', 0, 0, 79, 24, 0.7).wall('slime_film_sill', 0, 25, 79, 49, 0.72).band('fountain_spouts', 1, 78, 23, { dim: 0.45 }).band('culvert_pipes', 1, 78, 48, { dim: 0.45 });
-    K.prop('bgobj/fountain_head', 18, 23, { dim: 0.15 }).prop('bgobj/lead_pipe_stack', 40, 45, { dim: 0.2 }).prop('gauge_staff', 56, 23).prop('coiled_rope', 6, 23).prop('valve_stub', 52, 48).prop('sandbag_stack', 72, 48).prop('drowned_barrel', 24, 29, { dim: 0.2 })
-      .prop('extras/water_run', 4, 17).prop('extras/tide_band', 50, 16).prop('lead_pipe_run', 22, 40).prop('crank_gearbox', 66, 40).prop('extras/foam_edge', 18, 24);
-    K.hang('extras/lamp_chain', 12, 2).hang('extras/lamp_chain', 58, 2).hang('dangling_weed', 52, 25).hang('dripstone_cluster', 20, 31);
+    K.prop('bgobj/fountain_head', 18, 23, { dim: 0.15 }).prop('bgobj/lead_pipe_stack', 40, 45, { dim: 0.02 }).prop('gauge_staff', 56, 23).prop('coiled_rope', 6, 23).prop('valve_stub', 52, 48).prop('sandbag_stack', 72, 48).prop('drowned_barrel', 24, 29, { dim: 0.2 })
+      .prop('extras/water_run', 4, 17).prop('lead_pipe_run', 22, 40).prop('crank_gearbox', 66, 40).prop('extras/foam_edge', 18, 24);
+    K.hang('extras/lamp_chain', 12, 2).hang('extras/lamp_chain', 58, 2).hang('dangling_weed', 59, 25).hang('dripstone_cluster', 20, 31);
     K.candles(23, 52, 60); K.candles(48, 4, 28, 52);
     K.ent('chest', 18, 29, { item: 'gold', id: r.id, glint: true });
     K.foe('gillwretch', 53, 23).foe('gillwretch', 57, 23).foe('duskbat', 20, 31).foe('bosun', 40, 45);
-    K.foe('gillwretch', 67, 48).foe('gillwretch', 72, 48).foe('duskbat', 30, 25).foe('duskbat', 52, 25);   // the cellar's
+    K.foe('gillwretch', 67, 48).foe('gillwretch', 65, 48).foe('duskbat', 30, 25).foe('duskbat', 52, 25);   // the cellar's
     r.debut = 'bosun';
     r.calm = [[36, 2, 56, 9], [32, 17, 48, 23]];   // where he comes down out of the header tank, and the foot of the walk stair
   },
@@ -139,7 +139,7 @@ const ROOM = {
     fake(r, 9, 12, 9, 15); trap(r, 17); cut(r, K, 11, 14, 23);
     K.wall('barnacle_stone', 0, 0, 39, 24, 0.72).band('tunnel_mouth', 10, 38, 23, { dim: 0.45 });
     K.prop('bgobj/culvert_mouth', 20, 23, { dim: 0.15 }).prop('fallen_voussoir', 32, 23).prop('flotsam_tangle', 9, 23).prop('extras/silt_line', 12.5, 24).prop('extras/weed_fringe', 5, 18).prop('weeping_crack', 34, 16)
-      .hang('root_hang_ceil', 26, 2);
+      .hang('root_hang_ceil', 19, 2);
     K.candles(23, 30); K.candles(16, 4);
     K.ent('chest', 4, 16, { item: 'gold', id: r.id });
     K.foe('tidepriest', 28, 23).foe('duskbat', 24, 2);
@@ -152,12 +152,12 @@ const ROOM = {
     // the falls: steps at rows 22, 21 and 20 (the basin's door is on the top one), a ramp up each riser
     K.up(23, 22, 1, 22).solid(24, 22, 38, 22).up(27, 21, 1, 22).solid(28, 21, 38, 21).up(31, 20, 1, 22).solid(32, 20, 38, 20);
     pool(r, 24, 21, 26, 21, { wade: true }); pool(r, 28, 20, 30, 20, { wade: true }); trap(r, 17);
-    K.plat(1, 6, 15, 'mossy_corbel');   // eight rows up: the Raven Step's reach from the floor
+    K.plat(1, 6, 16, 'mossy_corbel');   // seven rows up: inside the Raven Step's reach from the floor
     K.wall('lime_travertine', 0, 0, 39, 24, 0.72).band('weir_falls', 10, 38, 23, { dim: 0.45 });
     K.prop('extras/water_run', 23.5, 23).prop('extras/water_run', 27.5, 22).prop('extras/water_run', 31.5, 21).prop('extras/foam_edge', 22, 23).prop('silt_sack', 10, 23).prop('crab_pot', 7, 23).prop('mud_heap', 34, 20)
-      .prop('extras/lime_fringe', 6, 16).prop('lime_flowstone', 37, 12).hang('lime_curtain', 22, 2);
+      .prop('extras/lime_fringe', 6, 17).hang('lime_curtain', 22, 2);
     K.candles(23, 6); K.candles(20, 37);
-    K.ent('chest', 3, 15, { item: 'gold', id: r.id });
+    K.ent('chest', 3, 16, { item: 'gold', id: r.id });
     K.foe('sluicecrab', 25, 22).foe('sluicecrab', 29, 21);
   },
   // The Sluice Gallery: DEVELOP. The lower sluices: the great sluice stands in its channel, sunk between the two walks,
@@ -167,14 +167,14 @@ const ROOM = {
   aqueduct_31(r, K) {
     A(K, 'channel_flags_trough', 'timber_beam_deck', 'channel_brick_stretcher'); K.air(1, 2, 78, 22);
     K.solid(1, 20, 35, 22).solid(54, 20, 78, 22);
-    pool(r, 36, 22, 50, 22, { wade: true }); K.up(51, 22, 3, 22).plat(36, 53, 20, 'sluice_head'); trap(r, 44);
+    pool(r, 36, 22, 50, 22, { wade: true }); K.up(51, 22, 3, 22).plat(40, 53, 20, 'sluice_head'); trap(r, 44);   // the beam starts short of the west walk: the channel and its grating are seen, and stepped down into, from there
     hatchUp(r, K, 17, 20, 1, 35, { keep: [[1, 14, 4, 19], [32, 14, 35, 19]] });
     K.wall('channel_brick_stretcher', 0, 0, 79, 24, 0.7).band('sluice_wall', 1, 78, 20, { dim: 0.45 });
-    K.prop('large/great_sluice', 44.5, 23).prop('hand_windlass', 30, 20).prop('sandbag_stack', 7, 20).prop('valve_wheel_wall', 60, 16).prop('plank_stack', 70, 20).prop('extras/rust_streak', 64, 14).prop('extras/tide_band', 43.5, 21)
+    K.prop('large/great_sluice', 44.5, 23).prop('hand_windlass', 30, 20).prop('sandbag_stack', 7, 20).prop('valve_wheel_wall', 60, 16).prop('plank_stack', 70, 20).prop('extras/rust_streak', 64, 14).prop('extras/tide_band', 43.5, 21).prop('extras/drain_slot', 46.5, 23)
       .hang('pulley_block', 44.5, 2).hang('hurricane_lamp', 64, 2);
     K.candles(20, 10, 57, 74);
-    K.foe('merrow', 37, 20);   // on the beam, alone: the first of them, met first from the west
-    K.foe('gillwretch', 55, 20).foe('gillwretch', 57, 20).foe('gillwretch', 59, 20).foe('gillwretch', 61, 20).foe('duskbat', 58, 2);   // one knot on the east walk, eighteen tiles from the Lock's door
+    K.foe('merrow', 41, 20);   // on the beam, alone: the first of them, met first from the west
+    K.foe('gillwretch', 55, 20).foe('gillwretch', 56.5, 20).foe('gillwretch', 59.5, 20).foe('gillwretch', 61, 20).foe('duskbat', 58, 2);   // one knot on the east walk, eighteen tiles from the Lock's door
     r.debut = 'merrow';
     r.calm = [[13, 13, 34, 20]];   // the foot of the stair down from the falls
   },
@@ -195,7 +195,7 @@ const ROOM = {
   },
   // The Great Cistern: SET PIECE, the wing's great hall, two storeys. A bridge on its piers carries the high road across
   // the cistern from the sluice gallery's grating; its middle span is down, three of its stones standing out of the water
-  // (the leap the Leviathan's piers will ask for), a barge caught on the heap below them with its cargo. The piers' feet
+  // (the leap the Leviathan's piers will ask for), a boat's ribs and a chest on the heap between them, a barge sunk in the west bay. The piers' feet
   // are cut through, so the cistern is one swim from the west wall to the sump at the quay. At the east end a trestle
   // walk to the landing (the closet of the high ledge), a stair up to the Lock's east pound and a stair down to the quay
   // of the font. Three knots of the drowned hold the bridge; the first time he stands on it, the cistern gives up more.
@@ -212,16 +212,16 @@ const ROOM = {
     hatchUp(r, K, 104, 23, 101, 117, { keep: [[114, 17, 118, 22]] });
     hung(K, 30, 36, 15, 'lantern_beam');
     K.wall('segmental_ripple', 0, 0, 119, 24, 0.7).wall('tufa_pitted', 0, 25, 119, 49, 0.7).band('double_arcade', 1, 118, 23, { dim: 0.45 }).band('cistern_hall', 1, 118, 48, { dim: 0.48 });
-    for (const x of [12, 36, 88]) K.prop('extras/col_drowned', x, 48, { dim: 0.2 });
-    K.prop('large/derelict_barge', 64, 34, { dim: 0.1 }).prop('bgobj/drowned_statue', 88, 48, { dim: 0.15 }).prop('cormorant_post', 95, 23).prop('net_heap', 28, 23).prop('extras/rope_rail', 48, 23).prop('extras/rope_rail', 80, 23, { flip: true })
+    for (const x of [12, 29, 88]) K.prop('extras/col_drowned', x, 48, { dim: 0.2 });
+    K.prop('large/derelict_barge', 38, 48, { dim: 0.1 }).prop('boat_ribs', 68, 34, { dim: 0.1 }).prop('bgobj/drowned_statue', 88, 48, { dim: 0.15 }).prop('cormorant_post', 95, 23).prop('net_heap', 28, 23).prop('extras/rope_rail', 48, 23).prop('extras/rope_rail', 80, 23, { flip: true })
       .prop('extras/tide_band', 25.5, 25).prop('extras/tide_band', 78.5, 25).prop('mooring_stub', 104, 40).prop('extras/moss_fringe', 12, 25).prop('extras/moss_fringe', 40, 25)
       .prop('extras/water_glint', 61, 26).prop('extras/water_glint', 67, 26);
     for (const x of [12, 36, 84]) K.hang('extras/lamp_chain', x, 2);
     K.candles(23, 14, 34, 82, 92); K.candles(40, 113);
     K.ent('chest', 61, 34, { item: 'arms', id: r.id, glint: true }).ent('chest', 33, 15, { item: 'gold', id: r.id });
     // three knots, open deck between them and every one twelve tiles from a way in; the lantern beam's keeper
-    K.foe('merrow', 40, 23).foe('gillwretch', 43, 23).foe('gillwretch', 46, 23).foe('gillwretch', 49, 23).foe('duskbat', 45, 2);
-    K.foe('gillwretch', 79, 23).foe('duskbat', 59, 2).foe('duskbat', 69, 2);
+    K.foe('merrow', 40, 23).foe('gillwretch', 42, 23).foe('gillwretch', 43.5, 23).foe('gillwretch', 45.5, 23).foe('duskbat', 45, 2);
+    K.foe('gillwretch', 91, 23).foe('duskbat', 51, 2).foe('duskbat', 80, 2);   // nothing over the stones or on their lips: a blow there is a fall
     K.foe('bosun', 82, 23).foe('merrow', 85, 23).foe('gillwretch', 87, 23).foe('merrow', 89, 23).foe('duskbat', 86, 2);
     K.foe('gillwretch', 35, 15);
     r.scen = { type: 'ambush', title: 'THE CISTERN STIRS', text: 'THE DOORS ARE SEALED. SLAY WHAT CLIMBS OUT OF THE CISTERN.', zone: [28, 18, 100, 23],
@@ -239,8 +239,8 @@ const ROOM = {
     K.up(16, 28, 6).plat(1, 15, 29, 'mossy_corbel').down(16, 29, 12);
     stair(r, 73, 41, 1, 27, (c, d) => d > 0 && c === 28, { flights: [2, 3], keep: [[1, 67, 4, 72]] });
     K.wall('tufa_pitted', 0, 0, 39, 74, 0.72).band('lime_vault', 1, 38, 23, { dim: 0.45 }).band('drowned_gallery', 1, 38, 48, { dim: 0.5 }).band('mossy_ashlar', 1, 38, 73, { dim: 0.5 });
-    K.prop('large/crane_over_shaft', 30, 23).prop('bgobj/root_curtain', 12, 16.5, { dim: 0.3 }).prop('silted_amphora', 14, 73, { dim: 0.2 }).prop('anchor_chain_heap', 26, 73, { dim: 0.2 }).prop('extras/water_glint', 12, 26)
-      .prop('extras/glow_weed', 33, 41).prop('extras/glow_weed', 9, 73).hang('root_hang_ceil', 10, 2).hang('dripstone_cluster', 31, 2);
+    K.prop('large/crane_over_shaft', 30, 23).prop('silted_amphora', 14, 73, { dim: 0.2 }).prop('anchor_chain_heap', 26, 73, { dim: 0.2 }).prop('extras/water_glint', 12, 26)
+      .prop('extras/glow_weed', 33, 41).prop('extras/glow_weed', 9, 73).prop('lead_pipe_run', 32, 54).prop('weeping_crack', 30, 60).prop('extras/rust_streak', 33, 58).hang('root_hang_ceil', 10, 2).hang('root_hang_ceil', 17, 2, { flip: true }).hang('dripstone_cluster', 31, 2);
     K.candles(23, 25, 33);
     K.ent('chest', 11, 29, { item: 'arms', id: r.id, glint: true });   // in sight from anywhere on the landing
     K.foe('cistocto', 14, 2).foe('duskbat', 30, 2);
@@ -257,7 +257,7 @@ const ROOM = {
     for (const x of [18.6, 21]) K.pole(x, 3, 48, CHAIN);
     K.wall('rusted_plate', 0, 0, 39, 49, 0.72).band('sluice_wall', 1, 38, 23, { dim: 0.45 }).band('iron_trusses', 1, 38, 48, { dim: 0.45 });
     K.prop('bgobj/capstan', 11.5, 10, { dim: 0.1 }).prop('crank_gearbox', 30, 48).prop('lead_pipe_run', 34, 15)
-      .prop('extras/rust_streak', 36, 40).hang('pulley_block', 19.8, 2);
+      .prop('extras/rust_streak', 36, 40).prop('lead_pipe_run', 5, 24).prop('valve_wheel_wall', 9, 30).prop('extras/rust_streak', 5, 30).hang('pulley_block', 19.8, 2);
     K.candles(48, 27, 34); K.candles(23, 33); K.candles(10, 2);
     K.ent('chest', 4, 10, { item: 'gold', id: r.id });
     K.foe('stormeel', 27, 38).foe('stormeel', 10, 18).foe('duskbat', 30, 2).foe('duskbat', 6, 12).foe('duskbat', 14, 12).foe('gillwretch', 5, 40);   // bats under the vault and under the drum floor, a wretch on the girder
@@ -272,8 +272,8 @@ const ROOM = {
     stair(r, 48, 23, 13, 26, (c, d) => (d < 0 && c === 13) || (d > 0 && c === 25), { flights: [2, 3] });
     K.plat(14, 24, 23, 'lock_beam');
     K.wall('spout_reliefs', 0, 0, 39, 24, 0.68).wall('barnacle_stone', 0, 25, 39, 49, 0.72).band('three_threads', 1, 38, 23, { dim: 0.45 }).band('drowned_gallery', 1, 38, 48, { dim: 0.5 });
-    K.prop('bgobj/drowned_statue', 7, 23, { dim: 0.4 }).prop('bgobj/tide_gauge', 20, 48, { dim: 0.2 }).prop('stone_lantern', 33, 23).prop('cormorant_post', 27, 23).prop('water_god_mask', 30, 17).prop('extras/tide_band', 20, 29)
-      .prop('extras/glow_weed', 30, 33).prop('extras/glow_weed', 34, 40).prop('extras/glow_weed', 36, 48).prop('extras/moon_shaft', 35, 48).hang('extras/lamp_chain', 20, 2);
+    K.prop('bgobj/drowned_statue', 7, 23, { dim: 0.4 }).prop('bgobj/tide_gauge', 6, 48, { dim: 0.2 }).prop('stone_lantern', 33, 23).prop('cormorant_post', 27, 23).prop('water_god_mask', 30, 17)
+      .prop('extras/glow_weed', 10, 48).prop('extras/glow_weed', 30, 48).prop('extras/glow_weed', 36, 48).prop('extras/moon_shaft', 35, 48).hang('extras/lamp_chain', 20, 2);
     K.candles(23, 11, 25);
     K.ent('save', 30, 23, { id: r.id });
   },
@@ -286,7 +286,7 @@ const ROOM = {
     K.solid(7, 18, 14, 22).air(8, 19, 13, 22).solid(5, 20, 6, 22).solid(15, 20, 16, 22); r.crack = { x0: 8, y0: 18, x1: 12, y1: 18 }; for (let x = 8; x <= 12; x++) r.bm[18 * r.w + x] = 4;
     trap(r, 17);
     K.wall('rusted_plate', 0, 0, 39, 24, 0.72).band('pump_room', 15, 38, 23, { dim: 0.45 });
-    K.prop('valve_stub', 30, 23).prop('lead_pipe_run', 22, 14).prop('extras/post_pipes', 33, 23).prop('valve_wheel_wall', 10, 12).prop('pipe_section', 26, 23).prop('extras/bolt_halo', 15, 10)
+    K.prop('valve_stub', 30, 23).prop('lead_pipe_run', 22, 14).prop('extras/post_pipes', 33, 23).prop('extras/post_pipes', 15.5, 20).prop('valve_wheel_wall', 10, 12).prop('pipe_section', 26, 23).prop('extras/bolt_halo', 15, 10)
       .hang('pulley_block', 10, 7);
     K.candles(23, 24);
     K.ent('chest', 10, 23, { item: 'arms', id: r.id, far: true });
@@ -309,19 +309,19 @@ const ROOM = {
     K.foe('batswarm', 20, 60).foe('stormeel', 24, 30).foe('duskbat', 32, 2).foe('gillwretch', 8, 73);
     // the rest named too, so the fill has none to stand: a guard on each west landing and the font's deck, a swarm in the west air;
     // nothing within ten tiles of the valve house's door, no flier within fourteen
-    K.foe('gillwretch', 9, 12).foe('gillwretch', 9, 28).foe('gillwretch', 12, 48).foe('gillwretch', 28, 60).foe('batswarm', 8, 20);
+    K.foe('gillwretch', 12, 13).foe('gillwretch', 12, 31).foe('gillwretch', 12, 48).foe('gillwretch', 25, 60).foe('batswarm', 8, 20);
     r.debut = 'stormeel'; r.calm = [[24, 66, 38, 73]];   // one eel alone in the shaft's upper air, wherever he meets the first; the stair's foot kept clear
   },
   // The Eel Weir: a stake weir of withy hurdles across a cut sunk in the floor, under the shaft's grating. West, the pump
   // cistern; down through the weir's own trap, the culvert's west end and the deep wayring. A bell hermit keeps the cut:
   // the first of them, alone.
   aqueduct_36(r, K) {
-    A(K, 'stepping_stones', 'root_pierced_vault', 'opus_incertum_lime'); K.air(1, 2, 38, 22).solid(30, 2, 38, 8);
+    A(K, 'silt_pebble_bed', 'root_pierced_vault', 'opus_incertum_lime'); K.air(1, 2, 38, 22).solid(30, 2, 38, 8);
     cut(r, K, 24, 38, 23, { wall1: true }); trap(r, 10, 'trap_lid');
     hatchUp(r, K, 17, 23, 16, 34, { keep: [[1, 17, 4, 22]], flights: [3] });
     K.wall('reed_mats', 0, 0, 39, 24, 0.72).band('weir_falls', 1, 38, 23, { dim: 0.45 });
     K.prop('large/eel_weir', 30, 24).prop('bulrush_stand', 36, 24).prop('fishing_creel', 6, 23).prop('net_on_pegs', 6, 16).prop('extras/glow_weed', 26, 24).prop('reed_blades_front', 22, 23)
-      .hang('net_hang', 10, 2);
+      .hang('net_hang', 5, 2);
     K.candles(23, 20);
     K.sentry('bellhermit', 36, 24);
     r.debut = 'bellhermit';
@@ -335,10 +335,10 @@ const ROOM = {
     stair(r, 48, 23, 16, 37, (c, d) => d < 0 && c === 20, { flights: [2, 3], keep: [[34, 42, 38, 47]] });
     K.wall('lime_travertine', 0, 0, 39, 49, 0.72).band('cistern_hall', 1, 38, 23, { dim: 0.45 }).band('pump_room', 16, 38, 48, { dim: 0.45 });
     K.prop('large/pump_engine', 27, 48).prop('bgobj/pump_beam', 10, 23, { dim: 0.25 }).prop('clay_pipe_stack', 33, 48).prop('pitch_kettle', 16, 23).prop('extras/lime_fringe', 8, 25).prop('bailiff_stool', 12, 23)
-      .hang('hurricane_lamp', 26, 2).hang('guano_roost', 31, 2);
+      .hang('hurricane_lamp', 26, 2).hang('guano_roost', 20, 2);
     K.candles(23, 18); K.candles(48, 20);
     K.ent('chest', 4, 23, { item: 'arms', id: r.id }).ent('chest', 7, 48, { item: 'gold', id: r.id, glint: true });
-    K.foe('barnacleknight', 24, 48).foe('tidepriest', 13, 23).foe('gillwretch', 7, 23).foe('gillwretch', 18, 23).foe('duskbat', 29, 2).foe('duskbat', 10, 25);   // (the second under the gallery, over the tank)
+    K.foe('barnacleknight', 24, 48).foe('tidepriest', 13, 23).foe('gillwretch', 7, 23).foe('gillwretch', 10, 23).foe('duskbat', 29, 2).foe('duskbat', 10, 25);   // (the second under the gallery, over the tank)
     r.debut = 'barnacleknight';
   },
   // The Mill Race: the overflow drives a waterwheel down here. He drops in from the valve house onto the miller's floor
@@ -351,7 +351,7 @@ const ROOM = {
     cut(r, K, 1, 25, 48, { wall0: true }); trap(r, 28);
     K.wall('channel_brick_stretcher', 0, 0, 39, 49, 0.72).band('mill_race', 1, 38, 23, { dim: 0.45 }).band('tunnel_mouth', 1, 38, 48, { dim: 0.45 });
     K.prop('bgobj/waterwheel', 13, 49, { dim: 0.2 }).prop('bgobj/millrace_chute', 12, 23, { dim: 0.4 }).prop('plank_stack', 6, 23).prop('mallet_and_wedges', 20, 23).prop('extras/plank_edge', 12, 25)
-      .hang('dangling_weed', 10, 25);
+      .hang('dangling_weed', 19, 25);
     K.candles(23, 4); K.candles(48, 36);
     K.foe('angler', 14, 49).foe('gillwretch', 6, 23);
     r.debut = 'angler';
@@ -361,7 +361,7 @@ const ROOM = {
   // under the water and along it, one air bell halfway (a lamprey on its shelf), and on east under the east landing to the
   // drowned well. One way only to one who breathes water. The mill race's landing keeps a chest for the trouble.
   aqueduct_3e(r, K) {
-    A(K, 'silt_pebble_bed', 'brick_barrel_seep', 'tufa_pitted'); K.air(1, 2, 78, 22);
+    A(K, 'silt_pebble_bed', 'brick_barrel_seep', 'channel_brick_stretcher'); K.air(1, 2, 78, 22);
     pool(r, 21, 13, 26, 22); pool(r, 27, 15, 78, 22); pool(r, 55, 10, 60, 14);
     K.solid(1, 12, 20, 22).solid(27, 2, 54, 14).solid(61, 9, 78, 14);
     K.air(37, 6, 44, 14); pool(r, 37, 12, 40, 14); K.solid(41, 11, 44, 14);   // the air bell, its shelf
@@ -378,9 +378,10 @@ const ROOM = {
 // The small rooms the plan fills itself (the inlet's grate, a font, a wayring, the Tidebreath's cell, a closet, the
 // Leviathan's channel): their own layout, in the aqueduct's stone.
 const DRESS = {
-  vest: (K) => A(K, 'rusted_grating_water', 'girder_jack_arches', 'channel_brick_stretcher').wall('sluice_planking', 0, 0, K.W - 1, K.H - 1, 0.72).band('inlet_grille', 1, K.W - 2, 23, { dim: 0.45 }),
-  save: (K) => A(K, 'sluice_wheel_medallion', 'vault_ribs_drip', 'tide_ashlar').wall('spout_reliefs', 0, 0, 39, 24, 0.7).band('fountain_spouts', 1, 38, 23, { dim: 0.45 }).prop('water_god_mask', 19.5, 15).prop('stone_lantern', 8, 23).prop('stone_lantern', 31, 23, { flip: true }),
-  warp: (K) => A(K, 'stepping_stones', 'lime_stalactite_crust', 'tufa_pitted').wall('tufa_pitted', 0, 0, 39, 24, 0.72).band('lime_vault', 1, 38, 23, { dim: 0.45 }).prop('extras/glow_weed', 9, 23).prop('extras/glow_weed', 30, 23).hang('dripstone_cluster', 20, 2),
+  vest: (K) => A(K, 'rusted_grating_water', 'girder_jack_arches', 'channel_brick_stretcher').wall('sluice_planking', 0, 0, K.W - 1, K.H - 1, 0.72).band('inlet_grille', 1, K.W - 2, 23, { dim: 0.45 })
+    .prop('sandbag_stack', 12, K.H - 2).prop('coiled_rope', 24, K.H - 2).prop('plank_stack', K.W - 7, K.H - 2).hang('hurricane_lamp', 16, 2).hang('hurricane_lamp', K.W - 34, 2),
+  save: (K) => A(K, 'sluice_wheel_medallion', 'vault_ribs_drip', 'tide_ashlar').wall('spout_reliefs', 0, 0, 39, 24, 0.7).band('fountain_spouts', 1, 38, 23, { dim: 0.45 }).prop('stone_lantern', 8, 23).prop('stone_lantern', 31, 23, { flip: true }),
+  warp: (K) => A(K, 'slime_setts', 'lime_stalactite_crust', 'tufa_pitted').wall('tufa_pitted', 0, 0, 39, 24, 0.72).band('lime_vault', 1, 38, 23, { dim: 0.45 }).prop('extras/glow_weed', 9, 23).prop('extras/glow_weed', 30, 23).hang('dripstone_cluster', 20, 2),
   relic: (K) => A(K, 'sluice_wheel_medallion', 'vault_ribs_drip', 'tide_ashlar').wall('segmental_ripple', 0, 0, 39, 24, 0.7).band('three_threads', 1, 38, 23, { dim: 0.42 })
     .prop('extras/col_barnacled', 8, 23).prop('extras/col_barnacled', 31, 23).prop('water_god_mask', 19.5, 14).hang('extras/lamp_chain', 12, 2).hang('extras/lamp_chain', 27, 2),
   secret: (K) => A(K, 'silt_pebble_bed', 'root_pierced_vault', 'opus_incertum_lime').wall('weep_throughslabs', 0, 0, 39, 24, 0.78).prop('drowned_barrel', 20, 23).prop('extras/moss_bloom', 6, 8).hang('root_hang_ceil', 14, 2),

@@ -5,6 +5,8 @@ import {harness} from './_recast.mjs';
 // bone it rides on (plates as contours with banded metal light, helm, shield, gauntlets and sabatons pixelled by hand as
 // grids), so trim never slides off its plate. The clips keep the old timing, root motion, blows and events exactly
 // (src/foes/knights.js reads them); only the drawing and the poses are new.
+import { plateRig, local as zlocal, add as zadd, bar } from './_plate.mjs';
+import { armiger, TONES as AT } from './_armiger.mjs';
 import { FG, ENV, HERO, C, clamp, lerp, hash, bayer, grid, Img, Frame, ribbon, dir, add, sub, len, ikp, blend, LIGHT, R, unit, perp, mid, dissolve, paintHead, inE, inPoly, f, airOf } from './_garrison.mjs';
 
 const S = FG.steel, NB = FG.nightblue, O = FG.oath, GD = ENV.gold, LE = HERO.leather, WN = FG.wine, WD = ENV.wood, SM = HERO.smear;
@@ -493,7 +495,7 @@ export function anims() {
   const cut = { loop: false, frames: [
     f(5, c0), f(10, c1),
     f(2, { ...c2, smear: smearOf(c1, c2, 13, 0.42) }, { adv: 3, hit: [-20, -84, 50, 35] }),
-    f(8, c3, { hit: [19, -66, 29, 29] }),
+    f(8, c3, { hit: [15, -62, 36, 34] }),   // (the blade's own height and the stroke under it: the box used to sit on top of the blade)
     f(8, c4), f(8, c5),
   ] };
   // the bash: he drops, pulls the shield flat to his chest with its top tipped at you, tucks the helm behind the rim so
@@ -556,7 +558,100 @@ export function anims() {
   for (const an of Object.values(A0)) secondary(an.frames, an.loop);
   return A0;
 }
-export const kind = () => ({ look: null, anims, draw: (p, o) => figure(p, o) });
+// ------------------------------------------------------------------------------------------------ 21 December 2026
+// The Bulwark on the shared plate rig (tools/art/foes/_plate.mjs) in the armiger's harness (_armiger.mjs): the same
+// clips, keyed above for his old rig, given over pose by pose. He is a head taller than Straker now and carries a
+// heater to match: the shield, the sword and the scabbard are drawn afresh as contours (they grow with him), the
+// mantle and the tabard hang by simulation. Timing, root motion, blows and events are the clips' own.
+// an arming sword: wheel pommel, leather grip, a gilt cross, a broad fullered blade with one lit edge
+function swordZ(L, h, u) {
+  const n = perp(u), lit = dot2(n, L2) >= 0 ? 1 : -1;
+  bar(L, h, u, -4.2, 1.6, 0.85, (t, s) => (s > 0.2 ? LE[3] : LE[2]));
+  zlocal(L, zadd(h, u, -5.2), u, n, 3, (a, b) => (a * a + b * b > 3.2 ? 0 : GD[b * lit > 0.4 ? 4 : a < -0.6 ? 1 : 3]));
+  zlocal(L, zadd(h, u, 2.4), u, n, 6, (a, b) => (Math.abs(a - Math.abs(b) * 0.14) > 0.85 || Math.abs(b) > 4.4 ? 0 : GD[b * lit > 1.4 ? 4 : b * lit > -1.6 ? 3 : 2]));
+  zlocal(L, zadd(h, u, 3.2), u, n, 30, (a, b) => {
+    if (a < 0 || a > 27) return 0; const hw = a < 21.5 ? 2 : (27 - a) * 0.37; if (Math.abs(b) > hw) return 0; const s = b * lit;
+    if (a > 25) return S[6];
+    if (s > hw - 0.9) return S[6];
+    if (Math.abs(b) < 0.5 && a > 1.2 && a < 18) return S[2];               // the fuller
+    if (s < 0.9 - hw) return S[3];
+    return S[s > 0 ? 5 : 4];
+  });
+}
+function scabbardZ(L, T, g, p) {
+  const top = g.at(2.6, -3.2), d = dir(-clamp(22 + (p.scab || 0), 0, 60)), a = T(top), n0 = perp(d), n = dot2(n0, L2) >= 0 ? n0 : neg(n0);
+  zlocal(L, a, d, n, 24, (aa, bb) => {
+    if (aa < 0 || aa > 21) return 0; const hw = lerp(1.9, 1.2, aa / 21); if (Math.abs(bb) > hw) return 0;
+    if (aa > 18.8) return GD[aa > 20 ? 2 : 3];
+    if (aa < 1.3) return LE[1];
+    const lt = bb > 0.2; if (lt && ((aa > 2.4 && aa < 5.4) || (aa > 14.4 && aa < 17.6))) return LE[4];
+    return LE[lt ? 3 : 2];
+  });
+}
+// the heater: a steel rim lit along its top and its leading edge, a night-blue field in two flat bands, the castle's
+// bell in gilt, cracked up from the lip as the great bell is, the paint gouged to the wood where blows have landed.
+// Drawn in its own space (a up it, b across to the front), so tipped it is the same shield, not its picture sheared.
+const TILT = { up: 0, fwd: 11, back: -8, lean: -18 };
+function shieldZ(L, c, st) {
+  const t = (TILT[st] || 0) * Math.PI / 180, U = [Math.sin(t), -Math.cos(t)], N = [Math.cos(t), Math.sin(t)], W = 9.6, TOP = 14, PT = -16;
+  const half = (a) => (a > -2 ? W : W * Math.sqrt(Math.max(0, 1 - ((-2 - a) / (-2 - PT)) ** 1.7)));
+  zlocal(L, c, U, N, 20, (a, b) => {
+    if (a > TOP || a < PT) return 0; const hw = half(a); if (Math.abs(b) > hw) return 0;
+    const dEdge = Math.min(hw - Math.abs(b), TOP - a, (half(a - 1.2) - Math.abs(b)) * 1.1 + 0.6);
+    if (dEdge < 1.5) return b > 0 || a > TOP - 1.5 ? S[a > TOP - 1.5 ? 5 : a > -4 ? 6 : 4] : S[a < -6 ? 1 : 2];        // the rim
+    if (dEdge < 2.4 && b < 0) return NB[0];                                                                     // its shadow inside the trailing edge
+    // the bell
+    const bw = a > 8 ? 0 : a > 6 ? 1.5 : a > 0.6 ? 1.6 + (6 - a) * 0.62 : a > -0.8 ? 5.4 : 0;
+    if (bw && Math.abs(b) < bw) { if (a > 0.6 && a < 4.4 && Math.abs(b - 1.3 - (a - 0.6) * 0.34) < 0.5) return NB[0]; return GD[b > bw - 1.2 ? 5 : b < 1 - bw ? 1 : a < 0.6 ? 2 : b > 0 ? 4 : 3]; }
+    if (a < -0.8 && a > -3 && Math.abs(b) < 1.1) return GD[3];                                                  // the clapper
+    if (a > 9.4 && a < 11.4 && b > 3.6 && b < 6.8) return WD[a > 10.4 ? 3 : 2];                                  // a gouge to the wood
+    if (a < -9 && a > -10.6 && b < -1 && b > -3.6) return WD[2];
+    return NB[b > 2.2 ? 3 : a < -8 && b < 0 ? 1 : 2];
+  });
+}
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'shieldknight', drop: [], Z: 1.24, M: AT.FG.steel, trim: AT.ENV.gold, cloth: AT.FG.nightblue, pauld: { s: 1.05 }, coat: { k: 'tabard', ramp: AT.FG.nightblue, device: 'cross' },
+  cape: { ramp: AT.FG.nightblue, len: 40, w: 16 }, tabard: { ramp: AT.FG.nightblue, len: 18, w: 9, hem: AT.ENV.gold },
+  helmGrid: { at: [6, 14], mt: [5, 0], g: [
+    '...2334445554..',
+    '..233445566654.',
+    '.2334455666654.',
+    '.23344556hi654.',
+    '.2334455ghi554.',
+    '.22kkkkkghceEk.',
+    '.2233445ghi554.',
+    '.1ghhhhhhihhhi.',
+    '.1223344ghi543.',
+    '.12233k4ghik43.',
+    '.1223344ghi543.',
+    '.11223k4ghik3..',
+    '.1122334gh443..',
+    '..112233gh33...',
+    '...11223333....'] } };
+const ZB = ARMS.Z;
+const RB = plateRig({
+  M: S, helm: HELMS.level, neck: 0.6, stand: GUARD, wlen: 29.8,
+  weapon: (L, h, u) => swordZ(L, h, u),
+  back: (L, { T, g, p }) => scabbardZ(L, T, g, p), backSep: LE[0],
+  over: (L, { T, p }) => { if (p.sd) shieldZ(L, T([Math.round(p.sd[0]), -Math.round(p.sd[1])]), p.st || 'up'); }, overSep: S[0],
+  glow: (L, { T, p }) => { if (p.sparks) drawSparks(L, T([p.sparks.at[0] * ZB, p.sparks.at[1] * ZB]), p.sparks.k || 0); },
+  ...armiger(ARMS),
+});
+// a pose keyed for the old rig, as the plate rig reads it
+function given(p) {
+  const q = { ...p }, sd = p.sd || [12, 33]; q.sd = [Math.round(sd[0]), Math.round(sd[1])]; q.afT = [q.sd[0] - 2.5, q.sd[1] - 1];
+  if (!p.an && !p.anT) q.an = [20, 80];
+  if (p.noSword) q.wn = null;
+  if (p.floorSword) q.floorW = p.floorSword;
+  if (p.helmOff) q.helmOff = { x: p.helmOff.x, h: Math.max(0, p.helmOff.h - 6), k: Math.abs(p.helmOff.d || 0) > 40 ? 'rest' : 'nod', eye: p.helmOff.eye };
+  if (p.smear) q.smear = { ...p.smear, c: [p.smear.c[0] * ZB, p.smear.c[1] * ZB], ra: p.smear.ra * ZB, rb: p.smear.rb * ZB };
+  delete q.helm; return q;
+}
+export const kind = () => RB.kindOf(() => { const A = anims(); for (const an of Object.values(A)) an.frames = an.frames.map((fr) => ({ ...fr, p: given(fr.p) })); return A; });
+export const rig = RB;
+
 
 // ------------------------------------------------------------------------------------------------ a quick look
 export async function previewRows(which) {

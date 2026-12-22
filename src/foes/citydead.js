@@ -172,8 +172,29 @@ B.hanged = {
 B.burnt = { poise: 0.2, free: shamble(0, [50, 80]) };
 B.drowned = { poise: 0.2, free: shamble() };
 // Charnel knight: rusted harness over bones, a notched sword over the shoulder, a rotten shield he keeps up.
-B.charnelknight = { poise: 0.25, ...riser, free: shamble(0, [55, 85]),
-  guard(e, dmg, a, F) { const front = sgn(F.p.x - e.x) === e.face; if (front && IDLE[e.state] && a.cls !== 'heavy' && !a.el && Math.random() < 0.4) { e.cd = Math.min(e.cd, 8); return false; } return true; } };
+// The lurch: from a few strides off (no oftener than every five seconds) the sword stays up through a long crimson
+// breath, then the whole rusted weight of him pitches forward behind the cut. Step back out of it or go over it: he
+// stands spent a moment after.
+const trudge = shamble(0, [55, 85]);
+function lurch(e, F, adx) {
+  if (e.cd > 0 || e.t < (e.lurT || 0) || adx < 78 || adx > 140 || !level(e, F, 30) || !F.claimToken(e, 1, 150)) return false;
+  F.face(e); e.anim = 'attack'; e.state = 'lurch'; e.at = startOf(F.an(e), 1); e.fi = 1; e.hd = true; e.bump = 0; e.sp = 0; e.lurT = e.t + 300; e.cd = F.irnd(80, 110);
+  F.telegraph(e, 'heavy', 24, { tip: [35, -58, 32, 10] }); return true;   // (the Charnel Knight is painted a fifth bigger than his old self: the lurch's boxes with him)
+}
+B.charnelknight = { poise: 0.25, ...riser, free(e, F) { if (aware(e, F) && lurch(e, F, Math.abs(F.dx(e)))) return; trudge(e, F); },
+  // (the cut rides the lunge: its box goes with him and hurts once; then the last of the swing, held a little)
+  lurch(e, F) {
+    if (!e.sp) { e.sp = 1; e.at = startOf(F.an(e), 2); e.fi = 2; F.sfx('dash');
+      if (F.lunge(e, 3.6, 20, { dec: 0.95, box: [22, -60, 48, 31], dmg: dmgOf(e, F) })) e.mv.after = (q) => { q.anim = 'attack'; q.state = 'lurch'; q.at = startOf(F.an(q), 6); q.fi = 6; q.hd = true; }; else e.hd = false;
+      return; }
+    if (F.done(e) && ++e.sp > 16) rest(e, F);
+  },
+  guard(e, dmg, a, F) {
+    // the dead do not feel it: nothing light stops the lurch once the sword is up, and under half his life nothing light
+    // stops any cut of his (the blow still tells, and still hurts him: it only cannot stagger him, his poise is left at
+    // nought). A heavy blow staggers him as before; otherwise be out of the way.
+    if (a.cls !== 'heavy' && (e.state === 'lurch' || (e.state === 'attack' && e.hp < e.hpMax * 0.5))) { e.pz = -dmg; return true; }
+    const front = sgn(F.p.x - e.x) === e.face; if (front && IDLE[e.state] && a.cls !== 'heavy' && !a.el && Math.random() < 0.4) { e.cd = Math.min(e.cd, 8); return false; } return true; } };
 // Grave-hound: fast, low, it springs at him from a few lengths off.
 B.gravehound = {
   poise: 0, ...riser,
@@ -199,7 +220,7 @@ const kinds = {
   hanged: K('Hanged Man', ['barracks', 'approach'], 16, 8, 0, 9, [1, 4], 7, 52, { spawn: 'ceiling' }),
   burnt: K('Burnt Walker', ['cinder'], 16, 9, 0, 9, [0, 3], 7, 50, { touch: 0.8, weak: ['ice', 'holy'], immune: ['fire'], flame: { rate: 0.4, embers: 0.07, at: [[7, -57, 3], [-3, -46, 2], [5, -40, 4], [4, -34, 4]] } }),
   drowned: K('Drowned', ['wharf', 'sewers'], 18, 8, 0, 9, [0, 4], 7, 50, { weak: ['fire', 'storm'], resist: ['ice'] }),
-  charnelknight: K('Charnel Knight', ['boneyards'], 28, 10, 2, 16, [2, 7], 9, 56, { spawn: 'earth', weak: ['crush', 'holy'], resist: ['slash', 'thrust', 'dark'], rare: 0.3, bloodless: true }),
+  charnelknight: K('Charnel Knight', ['boneyards'], 28, 10, 2, 16, [2, 7], 11, 60, { spawn: 'earth', weak: ['crush', 'holy'], resist: ['slash', 'thrust', 'dark'], rare: 0.3, bloodless: true }),
   gravehound: K('Grave-hound', ['boneyards'], 12, 7, 0, 7, [0, 2], 12, 30, { spawn: 'earth', weak: ['slash', 'holy'], touch: 0.3 }),
 };
 

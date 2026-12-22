@@ -12,7 +12,7 @@ const K = {
   shade: { name: 'Drifting Shade', areas: ['cloister', 'chapel', 'stacks', 'mirrors', 'spire'], hp: 14, atk: 8, def: 0, xp: 9, gold: [1, 5], w: 7, h: 44, ...AIR },
   banshee: { name: 'Keening Widow', areas: ['chapel', 'mirrors', 'keep', 'spire'], hp: 18, atk: 9, def: 0, xp: 13, gold: [3, 8], w: 7, h: 54, ...AIR, bits: VIOL },
   wraith: { name: 'Scythe Wraith', areas: ['spire', 'keep', 'oubliette', 'chapel'], hp: 26, atk: 12, def: 1, xp: 18, gold: [4, 12], w: 8, h: 56, ...AIR, bits: ['#09050f', '#271725', '#3c2734', '#c5b59a'] },
-  hollowplate: { name: 'Hollow Harness', areas: ['armoury', 'keep', 'mirrors'], hp: 30, atk: 11, def: 3, xp: 18, gold: [4, 12], w: 8, h: 54, spawn: 'edge', bloodless: true, bits: IRON, weak: ['crush', 'holy', 'storm'], resist: ['slash', 'thrust', 'stab', 'dark'] },
+  hollowplate: { name: 'Hollow Harness', areas: ['armoury', 'keep', 'mirrors'], hp: 30, atk: 11, def: 3, xp: 18, gold: [4, 12], w: 10, h: 65, spawn: 'edge', bloodless: true, bits: IRON, weak: ['crush', 'holy', 'storm'], resist: ['slash', 'thrust', 'stab', 'dark'] },
   lanternghost: { name: 'Lamplighter', areas: ['stacks', 'cloister', 'oubliette', 'chapel'], hp: 18, atk: 8, def: 0, xp: 12, gold: [2, 7], w: 8, h: 48, ...AIR, bits: ['#2a3338', '#4c5a5c', '#7d8c88', '#b4c2b8'] },
   headless: { name: 'Headless Courtier', areas: ['mirrors', 'keep', 'stacks'], hp: 20, atk: 9, def: 0, xp: 13, gold: [4, 10], w: 7, h: 46, ...AIR, spawn: 'edge', bits: VIOL },
   chorister: { name: 'Ghost Chorister', areas: ['chapel', 'cloister', 'spire'], hp: 12, atk: 7, def: 0, xp: 9, gold: [1, 5], w: 6, h: 38, ...AIR, bits: ['#554037', '#8c7454', '#c2a878', '#eadaac'] },
@@ -71,12 +71,17 @@ AI.wraith = {
 AI.hollowplate = (e, F) => {
   if (e.state === 'throw') {
     const q = loosed(e, F);
-    if (q) { const s = missile(e, F, 'sword', { x: q[0], y: q[1], vx: e.face * 3.8, vy: 0, r: 7, ghost: true, life: 400, parry: false, pierce: true }); s.owner = e; s.dir = e.face; s.think = swordBack; e.sword = s; F.sfx('swing'); }
+    if (q) { const s = missile(e, F, 'sword', { x: q[0], y: q[1], vx: e.face * 3.8, vy: e.low ? 2 : 0, r: 7, ghost: true, life: 400, parry: false, pierce: true }); s.owner = e; s.dir = e.face; s.think = e.low ? (m, FF) => { if (m.t < 40) m.vy *= 0.94; swordBack(m, FF); } : swordBack; e.low = false; e.sword = s; F.sfx('swing'); }
     if (F.done(e)) { e.state = 'wait'; play(e, F, 'wait'); F.releaseToken(e); } return;
   }
   if (e.state === 'wait' || e.state === 'stalk') return void unarmed(e, F);
-  if (e.state === 'brace') { if (!F.lunge(e, 3.4, 14, { box: [0, -46, 18, 44], dmg: Math.ceil(F.st(e).atk * 0.9), dec: 0.88, tint: 'ghostR' })) { e.state = 'wait'; return; } F.sfx('dash'); if (hasAnim(e, F, 'check')) { play(e, F, 'check', true); e.mv.a0 = 'check'; } e.mv.after = (q) => { q.state = 'open'; q.rt = 30; play(q, F, hasAnim(q, F, 'checkEnd') ? 'checkEnd' : 'wait'); F.releaseToken(q); }; return; }
+  if (e.state === 'brace') { if (!F.lunge(e, 3.4, 14, { box: [0, -55, 22, 53], dmg: Math.ceil(F.st(e).atk * 0.9), dec: 0.88, tint: 'ghostR' })) { e.state = 'wait'; return; } F.sfx('dash'); if (hasAnim(e, F, 'check')) { play(e, F, 'check', true); e.mv.a0 = 'check'; } e.mv.after = (q) => { q.state = 'open'; q.rt = 30; play(q, F, hasAnim(q, F, 'checkEnd') ? 'checkEnd' : 'wait'); F.releaseToken(q); }; return; }
   if (e.state === 'open') { if (--e.rt <= 0) { e.state = 'wait'; } return; }   // the recovery: his to punish
+  // the second cast: one catch in three the sword does not rest in the hand. It goes out again off the catch (a glint
+  // at the shoulder), thrown down this time to skim at the shins: jump it going out, and mind it coming home.
+  if (e.state === 'catch' && F.done(e) && (e.casts = (e.casts || 0) + 1) % 3 === 0 && Math.abs(F.dx(e)) < 170 && Math.abs(F.dy(e)) < 40 && F.seen(e, 4) && F.claimToken(e, 1, 200, 'ranged')) {
+    F.face(e); e.state = 'throw'; e.low = true; play(e, F, 'throw', true); F.telegraph(e, 'glint', 10, { tip: [-2, -70, 12, 12] }); return;
+  }
   if (e.state === 'catch') return void done(e, F, 60, 100);
   if (e.sword && !e.sword.dead) { e.state = 'wait'; return; }   // a hop or a sweep set it down with its sword still out
   F.face(e); e.cd--;
@@ -85,6 +90,14 @@ AI.hollowplate = (e, F) => {
     e.cd = F.irnd(14, 26);
   }
   pace(e, F, 60, 110, { rest: 0.1 });
+};
+// the blade in its hand is a guard: one light blow in three from the front rings off it (not again for three seconds),
+// and the cast comes at once, point-blank. Never a heavy blow, a crushing one or a spell; get behind it, or strike
+// while the sword is out.
+AI.hollowplate.hit = (e, dmg, a, F) => {
+  if ((e.state !== 'idle' && e.state !== 'pace') || (e.sword && !e.sword.dead) || a.quiet || a.cls === 'heavy' || a.kind === 'crush' || a.el) return;
+  if (Math.sign(F.p.x - e.x) !== e.face || e.t < (e.pryT || 0) || Math.random() > 0.34) return;
+  e.pryT = e.t + 180; e.cd = Math.min(e.cd, 6); F.sfx('tick'); F.spawnFx('spark', e.x + e.face * 14, e.y - 43); return false;
 };
 // the sword out: a slow march at him; close enough, a shoulder-check; when the sword is near home it stands to take it
 function unarmed(e, F) {

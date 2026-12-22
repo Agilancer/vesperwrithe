@@ -6,6 +6,7 @@
 // first time he comes apart: the light goes out and every plate drops on its own into a heap; then the light gathers
 // in it again and draws the pieces back up into him. Timing, root motion, boxes and events are the old clips' to the
 // tick (src/foes/knights.js reads them).
+import { armiger, TONES as AT } from './_armiger.mjs';
 import { plateRig, FG, HERO, GD, LE, O, VOID, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, bar, px, blend, snapU, litSide, unit, fanOf, quarter, dot2, L2 } from './_plate.mjs';
 import { Frame, dissolve, bayer } from './_garrison.mjs';
 
@@ -148,6 +149,26 @@ function cloakDraw(L, pts, o = {}) {
   }, { flat: true });
 }
 
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'hollowchamp', drop: ['back'], Z: 1.24, M: AT.FG.black, legLift: 1, trim: AT.FG.oath, cloth: AT.FG.wine, pauld: { s: 0.9 }, seams: true,
+  cape: { ramp: AT.FG.wine, len: 40, w: 15, torn: true }, tabard: { ramp: AT.FG.wine, len: 14, w: 7 },
+  helmGrid: { at: [9, 13], mt: [3, 2], g: [
+    '3.................',
+    '234...............',
+    '.2345.............',
+    '..23455.44555.....',
+    '...2345566666654..',
+    '...33445566666554.',
+    '..2334455666655544',
+    '..233445ccccccc554',
+    '..2233kkkkkceEek45',
+    '..22334455555566..',
+    '..1223344k5k5k5...',
+    '..112233445554....',
+    '...1122334443.....',
+    '....11223333......'] } };
 const R = plateRig({
   M: BK, rim: 5, wide: WD, chest: CW, armW: 1.04, pauldron: 0.8, farPauldron: 0.85, shN: -1.2, shF: 1, neck: 0.9,
   helm: WINGED,
@@ -180,6 +201,7 @@ const R = plateRig({
     const q = len(kk) > 0.3 ? add(a.el, unit([0, 0], kk), 1.3) : add(a.el, ua, 0.2);
     slit(L, F, run(T(q), perp(len(kk) > 0.3 ? unit([0, 0], kk) : ua), 2), p.eye || 0);
   },
+  ...armiger(ARMS),
 });
 const { P, solve, tipOf, stepFoot, figure } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
@@ -384,14 +406,14 @@ function anims() {
   const l4 = thrust([68, 34], { hip: [0, 22], lean: 28, curl: 4, fn: [18, 0, 0], ff: [-13, 0, 40], ht: -6 });
   const l5 = P({ hip: [4, 26], lean: 14, curl: 3, anT: [17, 37], w: 104, afT: [-1, 40], fn: [18, 0, 0], ff: [-6, 4, 14], ht: -2 });
   const l6 = P({ fn: [11, 3, -10], ff: [-7, 0, 0] });
-  const lunge = { loop: false, frames: [
+  const lunge = { loop: false, frames: R.reroot([
     f(6, l0), f(14, l1),
     f(3, { ...l2, lines: { at: tipOf(l2), len: 22 } }, { adv: 14, hit: [24, -53, 42, 22] }),
     f(3, { ...l3, lines: { at: tipOf(l3), len: 26 } }, { adv: 12, hit: [30, -40, 41, 12] }),
     f(10, l4, { hit: [30, -40, 38, 12] }),
     f(10, l5, { adv: 4 }),
     f(8, l6),
-  ] };
+  ]) };
   // leap: down into a crouch with the blade drawn back low, up off both feet, the estoc wound back over the shoulder
   // while he rises (held), brought over the top in one stroke, driven down and forward as he falls (held), and he lands
   // in a crouch with its point at the floor
@@ -451,5 +473,5 @@ function anims() {
   ] };
   return { idle, walk, back, lunge, leap, hurt, death, reform };
 }
-export const kind = () => ({ look: null, anims: () => R.finish(anims()), draw: (p, o) => (p.loose ? looseFrame(p, o) : figure(p, o)) });
+export const kind = () => ({ ...R.kindOf(anims), draw: (p, o) => (p.loose ? looseFrame(p, o) : figure(p, o)) });
 export const rig = R;
