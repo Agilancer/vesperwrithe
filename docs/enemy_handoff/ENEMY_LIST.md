@@ -6,8 +6,8 @@ Areas, easiest foes first: barbican, woods, gate, chainmarket, cinder, rookeries
 
 | State | Kinds |
 |---|---|
-| Done | 78 |
-| Half finished, on a branch | 5 |
+| Done | 80 |
+| Half finished, on a branch | 3 |
 | To repaint again, back toward the original | 38 |
 | Never remade | 264 |
 | Never remade and in full armour: ask the owner first | 18 |
@@ -17,11 +17,9 @@ Areas, easiest foes first: barbican, woods, gate, chainmarket, cinder, rookeries
 ## 1. Half finished
 | id | Name | Family file | Stands | Where |
 |---|---|---|---|---|
-| `chainback` | Chainback | razorbacks | 2 | chainmarket 1, wharf 1 |
 | `procession_03` | Hanging Legionnaire | procession_03 | 1 | barbican 1 |
 | `procession_05` | Iron Auctioneer | procession_05 | 1 | chainmarket 1 |
 | `procession_06` | Pickpocket Saint | procession_06 | 1 | chainmarket 1 |
-| `slagmane` | Slagmane | razorbacks | 1 | cinder 1 |
 
 ## 2. To repaint again
 Remade once, before Opus 5.6, and drifted from the originals. Bring the original character back; the fight stays.
@@ -486,7 +484,7 @@ If they say yes to some, take those out of `ask` in `status.json`.
 | `veilrazor` | Veil Razor | vigil_veilrazor | 1 | mirrors 1 |
 
 ## 5. Done: leave alone
-`watchman` Lantern Watchman · `bravo` Bravo · `redspear` Blood-red Spearman · `flagellant` Flagellant · `redbow` Blood-red Crossbowman · `redsword` Blood-red Swordsman · `snatcher` Cutpurse · `burnt` Burnt Walker · `knifeman` Knife-thrower · `moth` Pall Moth · `vampbat` Vampire Bat · `wasp` Spire Wasp · `pitchlobber` Pitch-thrower · `roofrunner` Roof-runner · `redhalberd` Blood-red Halberdier · `bramble` Tumble Bramble · `redshield` Blood-red Shield-bearer · `thistle` Thistledown · `wolf` Grey Wolf · `butler` Butler · `hangman` Hangman · `tick` Blood Tick · `turnkey` Turnkey · `footman` Clockwork Footman · `footpad` Gallows Footpad · `valet` Valet · `maid` Chambermaid · `candlepage` Candle Page · `batswarm` Bat Cloud · `gallowshade` Hanged Shade · `lycan` Gallowswood Lycan · `sergeant` Blood-red Sergeant · `sporepod` Puffball · `willowisp` Will-o'-Wisp · `ashrisen` Ash-risen · `poacher` Poacher · `wallarcher` Wall Archer · `brackenram` Bracken Ram · `broodmother` Brood Mother · `ironwidow` Iron Widow · `jester` Jester · `kilnbadger` Kiln Badger · `mandrake` Mandrake · `procession_01` Coffin Stag · `procession_02` Skinwalker · `procession_11` Ink Widow · `procession_12` Bellows Butcher · `procession_13` Glass Mother · `procession_14` Horticulturist · `procession_15` Thirteenth Hour · `procession_16` False Door · `procession_21` Carrion Falconer · `procession_22` Nine-Nail Jack · `procession_23` Powder Penitent · `procession_24` Rat King · `procession_25` Red Seamstress · `procession_27` Escape Artist · `procession_28` Leech Duelist · `procession_31` Apothecary's Mistake · `procession_32` Librarian’s Hands · `procession_33` Backward Man · `procession_35` Funeral Acrobat · `procession_36` Starved Astronomer · `puppethand` Puppeteer's Hand · `sablepike` Sable Pike · `screecher` Screech Bat · `stagreeve` The Horn Reeve · `thornreeve` Thorn Reeve · `tithepurse` Tithe Purse · `waylayer` Waylayer · `wickeft` Wick Eft · `hedgeknife` Hedge-Knife · `herald` Herald · `jackbox` Jack-in-the-Box · `lycanwhelp` Lycan Whelp · `marionette` Marionette · `pillory` Pilloried Wretch · `seamstress` Seamstress
+`watchman` Lantern Watchman · `bravo` Bravo · `redspear` Blood-red Spearman · `flagellant` Flagellant · `redbow` Blood-red Crossbowman · `redsword` Blood-red Swordsman · `snatcher` Cutpurse · `burnt` Burnt Walker · `knifeman` Knife-thrower · `moth` Pall Moth · `vampbat` Vampire Bat · `wasp` Spire Wasp · `pitchlobber` Pitch-thrower · `roofrunner` Roof-runner · `redhalberd` Blood-red Halberdier · `bramble` Tumble Bramble · `redshield` Blood-red Shield-bearer · `thistle` Thistledown · `wolf` Grey Wolf · `butler` Butler · `hangman` Hangman · `tick` Blood Tick · `turnkey` Turnkey · `footman` Clockwork Footman · `footpad` Gallows Footpad · `valet` Valet · `maid` Chambermaid · `candlepage` Candle Page · `batswarm` Bat Cloud · `gallowshade` Hanged Shade · `lycan` Gallowswood Lycan · `sergeant` Blood-red Sergeant · `sporepod` Puffball · `willowisp` Will-o'-Wisp · `ashrisen` Ash-risen · `chainback` Chainback · `poacher` Poacher · `wallarcher` Wall Archer · `brackenram` Bracken Ram · `broodmother` Brood Mother · `ironwidow` Iron Widow · `jester` Jester · `kilnbadger` Kiln Badger · `mandrake` Mandrake · `procession_01` Coffin Stag · `procession_02` Skinwalker · `procession_11` Ink Widow · `procession_12` Bellows Butcher · `procession_13` Glass Mother · `procession_14` Horticulturist · `procession_15` Thirteenth Hour · `procession_16` False Door · `procession_21` Carrion Falconer · `procession_22` Nine-Nail Jack · `procession_23` Powder Penitent · `procession_24` Rat King · `procession_25` Red Seamstress · `procession_27` Escape Artist · `procession_28` Leech Duelist · `procession_31` Apothecary's Mistake · `procession_32` Librarian’s Hands · `procession_33` Backward Man · `procession_35` Funeral Acrobat · `procession_36` Starved Astronomer · `puppethand` Puppeteer's Hand · `sablepike` Sable Pike · `screecher` Screech Bat · `slagmane` Slagmane · `stagreeve` The Horn Reeve · `thornreeve` Thorn Reeve · `tithepurse` Tithe Purse · `waylayer` Waylayer · `wickeft` Wick Eft · `hedgeknife` Hedge-Knife · `herald` Herald · `jackbox` Jack-in-the-Box · `lycanwhelp` Lycan Whelp · `marionette` Marionette · `pillory` Pilloried Wretch · `seamstress` Seamstress
 
 Also done: the two common risen dead, Walker and Mourner. They are not in the kinds' table: atlas `zombie`, painter `tools/art/zombie.mjs`.
 
