@@ -14,7 +14,7 @@
 // cracked floors, the Bat Wing and the Spire Leap for the crown's high pinnacle and its secret, the Grapple at the
 // crown's hoops and the hall's chandeliers, the Wall Kick up the newel's lamp flue, the mist through the crypt's
 // grate, the reading glass at the black library's false wall. Stone, iron and velvet: the dead do not claw up here.
-// Every room but Velscour's own is painted whole at the bake (tools/art/castle/spire.mjs, tools/bake_rooms.mjs): what is
+// Every room, Velscour's own with them (tools/art/castle/throneroom.mjs), is painted whole at the bake (tools/art/castle/spire.mjs, tools/bake_rooms.mjs): what is
 // here is where he walks and what waits there. Out of its windows and on its roof is the Spire's own sky (`storm`): the
 // castle's towers far under it, the city burning under those. Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md.
 import { TILE, ROOMS, T } from '../rooms.js';
@@ -22,7 +22,6 @@ import { buildRoom, shellOf, cutLinks, AREA, CastleRoom, occ, K as cell, cellsOf
 import { kit } from '../areakit.js';
 import { stormSky as storm } from '../castlesky.js';
 
-const PORPHYRY = ['#8a5a55', '#683f48', '#4a2a3c', '#321c30', '#201224'], INK = '#120a16';   // (Velscour's own room, dressed still from the old library)
 const LIP = 'spp_landing';   // (a ledge's kind: it is painted with the room)
 // the sky at the top of the castle: the storm that stands over it, its lightning; the towers of the castle under him, the
 // city's fires far down. o.up how high over the foot of the picture the room is, o.at where across the view the lightning comes

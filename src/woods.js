@@ -451,11 +451,11 @@ const BUILD = {
     k.ent('save', 19.5, 22, { id: 'woods_rest' });
     k.sign(34, 'THE HEARTFONT. THE OLD STONES KEPT THE FIRE FROM THIS GROUND. REST: PHOBOS IS A MILE ON.');
   },
-  // the Wayring, in a ring of standing stones older than the road: he stands on it between the uprights of a trilithon
+  // the Wayring, in a ring of standing stones older than the road: the stones stand well out to either side, and behind him is only the sky
   woods_warp(k) {
     k.ground([['f', 9], ['u', 3], ['f', 15], ['d', 3]], 20);   // a knoll: the ring on its crown
     k.stand('burnt1', 2, { z: 0 }); k.stand('burnt3', 37, { z: 0 });
-    k.stand('trili', 19, { dx: 16, z: 1 }); k.stand('men1', 10, { z: 2 }); k.stand('men0', 6, { z: 2 }); k.stand('men2', 29, { z: 2 }); k.stand('men3', 33, { z: 2 }); k.stand('recum', 25, { z: 0, dx: 14 });
+    k.stand('men1', 10, { z: 2 }); k.stand('men0', 6, { z: 2 }); k.stand('men2', 29, { z: 2 }); k.stand('men3', 33, { z: 2 }); k.stand('recum', 25, { z: 0, dx: 14 });
     k.ent('warp', 19.5, 17, { id: 'woods_warp' });
   },
   // the road out of the trees: paved again, boundary piers with their lamps lit, the last milestone, a toll bar left
@@ -551,7 +551,7 @@ function build(r) {
   const shrine = {
     woods_0: ['watch', 915], woods_2: ['lostWatch', 359], woods_4: ['riverWatch', 181, 402],
     woods_7: ['belfry', 320, 288], woods_8: ['barrowWatch', 1141],
-    woods_warp: ['wayHalo', 320, 274], woods_end: ['lastWatch', 280],
+    woods_end: ['lastWatch', 280],
     woods_crypt: ['reliquary', 0, 320]
   }[r.id];
   if (shrine) {

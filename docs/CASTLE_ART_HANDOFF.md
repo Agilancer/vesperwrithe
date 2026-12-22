@@ -11,7 +11,7 @@ anything. Part 7 is the owner's art directive, word for word. Part 8 is a small 
   air) one area at a time, relay the rooms wherever that makes the place cooler or clearer, then push, PR and merge each area.
 - **Your end:** you start at the LAST area of the castle, the Throne Spire, and work BACKWARDS.
 - **The other Claude's end:** it has done everything from the woods to Dukes' Row, is finishing the Castle Approach, and
-  then goes FORWARDS: the Vesper Road, the Grand Entrance, the Library, the Marble Cloister, the Undercroft and on.
+  then goes FORWARDS: the Vesper Road, the Grand Entrance, the Library, the Marble Cloister, the Undercroft, the Royal Chapel and on.
 - **You stop where you meet.** Section 2 says how to claim an area so that two of us never paint the same one.
 
 ### Your order
@@ -241,8 +241,13 @@ session gives you.
   Mages' Rise #646, Dukes' Row #648.
 - **Being finished:** the Castle Approach, branch `approach-remake`, after two rounds of critics. It adds a few options to
   `town_light.mjs` and `crag.mjs`; fetch `main` again when it has merged.
-- **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library and the Marble Cloister (`tools/art/castle/cloister.mjs`, its
-  kit in `marble.mjs`). Next: the Undercroft, then on through the Royal Chapel and the Long Library.
+- **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library, the Marble Cloister (`tools/art/castle/cloister.mjs`, its
+  kit in `marble.mjs`) and the Undercroft (`tools/art/castle/undercroft.mjs`, its casks, bins, drains, ice and lanterns in `cellars.mjs`, its far
+  vaults in `cellar_deep.mjs`). Next: the Royal Chapel, then the Long Library.
+- **Learnt in the Undercroft, for any room:** give every front wall of a room one run of courses (`lay: [0, 0, K.w, K.h]` in `stones()`): two
+  panels that each start their own have a straight seam where they meet, and lamplight stops along it. Hung lanterns must not shade the wall
+  behind them (`K.zs` in `town_light.mjs`: the heights before they were hung). Flights that turn under a hatch, decks and water across a floor
+  are laid with `src/areas/stairkit.js`. Falling water is a painted sheet that scrolls (`sheetOf` in `src/cityair.js`).
 - **Done from the far end by the second Claude:** the Throne Spire, branch `spire-remake` (`tools/art/castle/spire.mjs`; its stone, trim,
   windows, niches and lamps are `spirework.mjs`, laid on the Approach's own stuffs in `phobos/crag.mjs`; its great pieces `spireparts.mjs`).
   And the Castle Keep, branch `keep-remake` (`tools/art/castle/keep.mjs`, a great household's own pieces in `keepparts.mjs`).
@@ -250,9 +255,12 @@ session gives you.
   clustered piers, blue windows, wainscot, chandeliers and brass, unless it has the moon over it (`moon: 1`) or asks not to (`house: 0`);
   out of doors it stays the Approach's blue-black. `within(fn)` paints something indoor inside an outdoor room, `recut(I, y0)` turns a
   picture's basalt to plum below a row, `heels()` puts a lintel and corbels under any wall that stops over his head (by itself), and moonlight
-  falls under every window by itself. `front()` faces a raised floor, `trap()`, `grate()` and `sagging()` (`keepparts.mjs`) show a floor that is
-  not a floor. The Throne Spire's rooms within doors take the same stone when they are next baked: that is the next job, then the Oubliette
-  and on backwards.
+  falls under every window by itself (a window high over its floor lights only its own sill). `front()` faces a raised floor (`run`: the floor
+  it stands on, whose courses then go on beneath it; `pitch`: tall blind arches for a deep one), `runner()` lays the red carpet up a flight,
+  `blind()` is a window of the same tracery that never had glass, for a bare wall, `hoop()` a band that goes round a shaft; `trap()`, `grate()`
+  and `sagging()` (`keepparts.mjs`) show a floor that is not a floor. The stair rails of these rooms go up after all the masonry
+  (`railLast` in `mason.mjs`), so no arch or pier takes a piece out of one. The Throne Spire's rooms within doors have since been cut from the
+  same stone (branch `spire-indoors`); its roofs and its open rooms stay blue-black. Next: the Oubliette, and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square

@@ -24,6 +24,7 @@ import burnt from './burnt.js';
 import butler from './butler.js';
 import candlepage from './candlepage.js';
 import chainback from './chainback.js';
+import chainman from './chainman.js';
 import convict from './convict.js';
 import cultist from './cultist.js';
 import doll from './doll.js';
@@ -99,11 +100,11 @@ import wolf from './wolf.js';
 export const REDONE = [
   alchemist, apprentice, ashrisen, astrologer, augur, ballerina, batswarm, blindaugur, blinker, bloodacolyte,
   boltwarden, bonewitch, brackenram, bramble, brander, bravo, broodmother, brute, burnt, butler, candlepage,
-  chainback, convict, cultist, doll, dressform, emberadept, flagellant, footman, footpad, gallowshade, haemomancer,
-  hangman, headsman, hedgeknife, herald, hexer, illusionist, inquisitor, ironwidow, jackbox, jester, kilnbadger,
-  knifeman, lichpriest, lycan, lycanwhelp, maid, mandrake, marionette, moth, necromancer, pillory, pitchlobber,
-  poacher, puppethand, redbow, redhalberd, redshield, redspear, redsword, rimemagus, rimescholar, roofrunner,
-  sablepike, screecher, scribe, seamstress, sergeant, slagmane, snatcher, sporepod, stagreeve, starveling,
-  stormcaller, stormmagus, thistle, thornreeve, thurifer, tick, tithepurse, turnkey, valet, vampbat, wallarcher,
-  wardweaver, wasp, watchman, waylayer, wickeft, willowisp, witch, wolf,
+  chainback, chainman, convict, cultist, doll, dressform, emberadept, flagellant, footman, footpad, gallowshade,
+  haemomancer, hangman, headsman, hedgeknife, herald, hexer, illusionist, inquisitor, ironwidow, jackbox, jester,
+  kilnbadger, knifeman, lichpriest, lycan, lycanwhelp, maid, mandrake, marionette, moth, necromancer, pillory,
+  pitchlobber, poacher, puppethand, redbow, redhalberd, redshield, redspear, redsword, rimemagus, rimescholar,
+  roofrunner, sablepike, screecher, scribe, seamstress, sergeant, slagmane, snatcher, sporepod, stagreeve,
+  starveling, stormcaller, stormmagus, thistle, thornreeve, thurifer, tick, tithepurse, turnkey, valet, vampbat,
+  wallarcher, wardweaver, wasp, watchman, waylayer, wickeft, willowisp, witch, wolf,
 ];

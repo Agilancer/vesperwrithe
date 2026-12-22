@@ -158,7 +158,7 @@ function turret(r) {   // a round room seen from inside it: its string courses b
   // where the treads were let into the wall: a hole for each, a few still with the stub of the step snapped off in it
   for (let i = 0; i < 15; i++) { const a = -1.32 + (i * 2.5) / 14, x = cx + R * sin(a), y = 344 - i * 21, w = 5 + 13 * cos(a); if (y < 40) break; K.erase(inRect(round(x - w / 2), y, round(w), 8), [x - w, y, x + w, y + 7]); K.glow(inRect(round(x - w / 2), y, round(w), 8), [x - w, y, x + w, y + 7], (p, q) => ST[q === y + 7 ? 1 : 0], -20); if (i === 4 || i === 9) K.slab(Z.worn(inPoly(quad(x - w / 2 + 2, y + 1, w - 6, 6)), i, 1.4, 3), { ...C.shade, b: 1.9 }, { box: [x - w, y - 2, x + w, y + 9], z: -9, bev: 2, h: 3 }); }
   for (let i = 0; i < 7; i++) { const x = 500 + hash(i, 5) * 84, q = 9 + hash(i, 6) * 9; K.slab(Z.worn(inPoly(quad(x, Fl - q * 0.62 - (i > 4 ? 7 : 0), q * 1.7, q * 0.66)), i + 9, 1.3), C.near, { box: [x - 4, Fl - 26, x + q * 2, Fl + 2], z: 4 + i, bev: 2.6, h: 3.4, t: hash(i, 7) - 0.6 }); }
-  loop(K, 508, 66, 32, -8); loop(K, 330, 142, 30, -8); bay(K, 296, Fl, 96, 128, { in: 'deep', ring: 7, p: 0.5 });
+  loop(K, 508, 66, 32, -8); loop(K, 330, 142, 30, -8);
   // what the ward walled up: a man's store, his bedroll, a broken stool
   B.lamp(66, 338, { r: 70, k: 0.5 }); sackOn(K, 34, Fl, F.cream, { h: 20, hw: 9 }); crate(P, 100, Fl, 26, 22, 3);
   B.back(); B.masonry(); return B.done({ air: air(B) });

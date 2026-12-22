@@ -110,10 +110,10 @@ const ROOM = {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.3, y: 62 }, up: 60 }); K.air(1, 0, 38, 22);
     K.ent('save', 8, 23, { id: r.id }).ent('candle', 4, 23).ent('candle', 32, 23);
   },
-  // The Garret: the tenement's top floor, its roof gone but the rafters, and the ring where its hearth stood.
+  // The Garret: the tenement's top floor, its roof gone but the rafters, and the ring on its boards, clear of the cold hearth.
   cinder_j(r, K) {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.62, y: 60 }, up: 90 }); K.air(1, 0, 38, 22);
-    K.ent('warp', 29, 23, { id: r.id }).ent('candle', 23, 23);
+    K.ent('warp', 22, 23, { id: r.id }).ent('candle', 34, 23);
   },
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
