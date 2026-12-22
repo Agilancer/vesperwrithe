@@ -1250,7 +1250,7 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   (`shoot_*`) are weapon classes; the last two leave the hand through `loose()`. A ninth input action, `spell`, casts.
   The dead drop things he does not own yet (`loot()`); `?all` in the address gives everything, `?spell=`, `?fam=` and
   `?weapon=` equip one thing for a test. Gear never changes how Straker is drawn (bar the colours of his scarf).
-* The library (`library()` in `src/rooms.js`, painted by `tools/art/library.mjs`) opens off the hall gallery's east
+* The library (`library()` in `src/rooms.js`, painted by `tools/art/castle/library.mjs`) opens off the hall gallery's east
   door. Its librarian is an `npc` entity (`who: 'librarian'`, art in the `npc` atlas). Up at his desk opens the shop
   (`src/shop.js` for stock, prices and the deal; `openShop` / `updateShop` / `drawShop` in `src/ui.js`). Prices come
   from one `worth()` for the whole castle; he pays 40 %. Selling takes a second press. Sold things go on `save.shelf`.

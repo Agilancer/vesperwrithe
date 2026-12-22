@@ -77,7 +77,7 @@ function resize() {
   fitWorld(); layoutTouch(G.view);
 }
 // The world canvas fills that rectangle, unless the room is smaller than the view: then it is the room, centred, and
-// the rest is night (the HUD sits over the bands). A room much lower than the view (the road and the library are
+// the rest is night (the HUD sits over the bands). A room much lower than the view (the road is
 // 304 px) takes the world one scale finer instead, if that is still wider than the HUD: a 1440x800 laptop at DPR 2
 // sees the road at 576x304 x5, not 720x304 x4 between bands of night a quarter of the screen deep.
 // G.ww x G.wh is the world's logical screen; v.ws its scale, v.k the world-to-HUD ratio, v.wx v.wy its corner in HUD pixels.

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Img, C } from '../art/px.mjs';
 import { readPng } from '../art/arealib/png.mjs';
+import { backdropOf } from '../art/backdrop.mjs';
 
 export const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const hex3 = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -37,6 +38,7 @@ export const put = (img, s, x, y) => img.blit(s.img, x - s.ox, y - s.oy);   // h
 // sky in its arches), 'library' the Library (mid-tone wood and shelves), 'flat' two plain dark tones
 export function backdrop(kind, w, h, floorY, root = HERE) {
   const img = new Img(w, h), A = (f) => path.join(root, 'assets', f);
+  if (kind !== 'flat' && fs.existsSync(A('whole.json')) && JSON.parse(fs.readFileSync(A('whole.json'), 'utf8'))[kind]) return backdropOf(A, kind, w, h, floorY, C('#140d1f'));   // painted whole; an old checkout still has the strips below
   if (kind === 'hall') { const sky = readPng(A('sky/night.png')), back = readPng(A('rooms/hall_back_0.png')), tiles = readPng(A('rooms/hall_tiles_0.png')); for (let x = 0; x < w; x += sky.w) img.blit(sky, x, -40); const y0 = 432 - floorY; img.blit(back.crop(30, y0, w, h), 0, 0); img.blit(tiles.crop(30, y0, w, h), 0, 0); }
   else if (kind === 'library') { const back = readPng(A('rooms/library_back_0.png')), tiles = readPng(A('rooms/library_tiles_0.png')), y0 = 257 - floorY; img.rect(0, 0, w, h, C('#140d1f')); img.blit(back.crop(60, y0, w, h), 0, 0); img.blit(tiles.crop(60, y0, w, h), 0, 0); }
   else { img.rect(0, 0, w, h, C('#2b2840')); img.rect(0, floorY, w, h - floorY, C('#4a4666')); }
