@@ -105,7 +105,7 @@ function trunk(S, add) {
   add('gorget', [cone(c(3, 45, 0), c(6, 57, 0), 13.5, 8.8, 0)], iron({ line: (q) => { const u = ch.inv(q)[1]; return Math.abs(u - 49.5) < 0.6 || Math.abs(u - 53.5) < 0.6 ? -2 : 0; } }), { keep: (x, y, z) => { const u = ch.inv([x, y, z])[1]; return u > 41 && u < 58.5; } });
   // the belt, and the fauld in three lames under it
   add('belt', [ell(pel.at(0, 13.5, 0), [15.5, 8, 17], pel, 0)], (q, n, v) => { const u = pel.inv(q)[1]; return { R: u > 15.4 || u < 11 ? GOLD : HIDE, v: v + (u > 15.4 || u < 11 ? -0.08 : 0.04), cuts: [0.18, 0.4, 0.62, 0.82, 0.95], fix: 1 }; }, { keep: (x, y, z) => { const u = pel.inv([x, y, z])[1]; return u > 9.6 && u < 16.8; } });
-  for (let i = 0; i < 3; i++) add('fauld' + i, [cone(pel.at(0, 9 - i * 5, 0), pel.at(0, 2 - i * 5, 0), 15.6 + i * 1.5, 18 + i * 1.5, 0)], (q, n, v) => { const u = pel.inv(q)[1] - (3.6 - i * 5); return i === 2 && u < 1.3 ? { R: GOLD, v: v - 0.06, cuts: [0.2, 0.44, 0.7, 0.95, 1.2], fix: 1 } : iron({ dv: -0.16, line: () => (u < 1 ? -1 : 0) })(q, n, v); }, { keep: (x, y, z) => { const u = pel.inv([x, y, z])[1]; return u > 3.6 - i * 5 && u < 11 - i * 5; } });
+  for (let i = 0; i < 3; i++) add('fauld' + i, [cone(pel.at(0, 9 - i * 5, 0), pel.at(0, 2 - i * 5, 0), 15.6 + i * 1.5, 18 + i * 1.5, 0)], (q, n, v) => { const u = pel.inv(q)[1] - (3.6 - i * 5), low = S.p.lean > 20; return i === 2 && u < 1.3 && !low ? { R: GOLD, v: v - 0.06, cuts: [0.2, 0.44, 0.7, 0.95, 1.2], fix: 1 } : iron({ dv: low ? 0.1 : -0.16, line: () => (u < 1 ? -1 : low && u > 3.6 ? 1 : 0) })(q, n, v); }, { keep: (x, y, z) => { const u = pel.inv([x, y, z])[1]; return u > 3.6 - i * 5 && u < 11 - i * 5; } });
 }
 // the skirt of mail, to the knee, in folds that follow the thighs
 function skirt(S, add) {

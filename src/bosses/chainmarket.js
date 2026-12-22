@@ -52,7 +52,7 @@ export default lean({
     for (const c of e.cages) c.y = c.y0 + 10;
     e.shocks = []; e.bits = []; e.sparks = []; e.mantleObj = null; e.taut = null; e.way = []; e.press = 0; e.coilCd = 0; e.jar = 0; e.rings = 0;
     e.remains = !!(G.save && G.save.bosses && G.save.bosses[e.area]);
-    if (e.remains) { e.st = 'remains'; e.harmless = true; F.anim(e, 'death'); e.at = 9999; e.ph = 2; e.endKind = 'cage'; e.mantleObj = { x: e.x - 80, y: fl, lie: true }; for (const c of e.cages) { c.st = 'down'; c.t = -1e9; c.y = fl - 62; } e.chain.n.forEach((q, i) => { q.x = q.px = e.x + e.face * (40 - i * 11.5); q.y = q.py = i === NL - 1 ? fl - 57 : fl - 3; }); }
+    if (e.remains) { e.st = 'remains'; e.harmless = true; F.anim(e, 'death'); e.at = 9999; e.ph = 2; e.endKind = 'cage'; e.mantleObj = { x: e.x - 80, y: fl, lie: true, flip: e.face > 0 }; for (const c of e.cages) { c.st = 'down'; c.t = -1e9; c.y = fl - 62; } e.chain.n.forEach((q, i) => { q.x = q.px = e.x + e.face * (40 - i * 11.5); q.y = q.py = i === NL - 1 ? fl - 57 : fl - 3; }); }
     else F.anim(e, 'idle');
     setBox(e);
   },
@@ -109,14 +109,14 @@ export default lean({
       case 'bar': bar(e, F, tm, go, P2); break;
       case 'coil':   // up, held, and down again by its own clock, whatever has struck it
         if (tm === 12) { F.anim(e, 'guard'); F.sfx('chest'); }
-        if (tm === RAISE + HOLD) { F.anim(e, 'lower'); F.sfx('creak'); }
+        if (tm === RAISE + HOLD) { F.anim(e, 'lower'); F.sfx('creak'); for (const q of e.chain.n) q.py = q.y - 7; }
         if (tm >= RAISE + HOLD + DROP) { e.coilCd = 300; go('idle', 'idle'); e.cd = 2; }
         break;
       case 'gather': if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 2 : 6; } break;
       case 'reel': e.x -= e.face * Math.max(0, 1.6 - tm * 0.12); if (tm > 58) { go('idle', 'idle'); e.cd = 22; } break;
       case 'roar':
-        if (tm === 14) { const q = tipOf(e); F.shake(10); F.sfx('groan'); F.sfx('slam'); fling(e); e.home = { x0: q.x, y0: q.y, x1: e.x - e.face * 70, y1: e.fl - 340, up: 0, n: 15, t: 0 }; }   // the hook goes up into the dark of the vault
-        if (tm === 30) { e.endKind = 'cage'; F.sfx('chest'); home(e, F, -84, 20, 41); }   // and comes down with a cage on it
+        if (tm === 14) { const q = tipOf(e); F.shake(10); F.sfx('groan'); F.sfx('slam'); fling(e); e.home = { x0: q.x, y0: q.y, x1: e.x - e.face * 70, y1: e.fl - 340, up: 0, n: 15, t: 0, p: 1 }; }   // the hook goes up into the dark of the vault
+        if (tm === 30) { e.endKind = 'cage'; F.sfx('chest'); home(e, F, -84, 20, 41); e.home.fall = true; }   // and comes down with a cage on it
         if (F.done(e)) { e.ph = 2; e.harmless = false; go('idle', 'idle'); e.cd = 20; }
         break;
     }
@@ -132,13 +132,13 @@ export default lean({
     const armY = fl - 12 * TT;
     // the cages, their marks and their chains
     for (const c of e.cages) drawCage(ctx, e, F, c, cx, cy, armY);
-    if (e.mantleObj) { const o = e.mantleObj; if (o.lie) F.drawFrame(ctx, e, 'mantle_lie', ...at(o.x, o.y), e.face > 0, null); else F.drawFrame(ctx, e, 'mantle_fly' + ((o.t >> 3) % 3), ...at(o.x, o.y), false, null); }
+    if (e.mantleObj) { const o = e.mantleObj; if (o.lie) F.drawFrame(ctx, e, 'mantle_lie', ...at(o.x, o.y), o.flip, null); else if (o.heap) F.drawFrame(ctx, e, 'mantle_heap', ...at(o.x, o.y), o.flip, null); else F.drawFrame(ctx, e, 'mantle_fly' + (o.y > fl - 110 ? 0 : (o.t >> 3) % 3), ...at(o.x, o.y), o.flip, null); }
     const dead = e.st === 'dying' && e.tm > 60 || e.st === 'remains'; if (dead) { drawChain(ctx, F, e, chainView(e), sx, sy, 0, null); drawEnd(ctx, e, F, sx, sy); }
     // the body, the mantle and its wolf laid over it (until he tears them off), the chain from his fist, the burning eye
     F.drawAnim(ctx, e, sx, sy);
     if (e.ph === 1 && e.st !== 'dying' && !(e.st === 'roar' && e.tm >= 14)) F.drawAnim(ctx, e, sx, sy, 'mantle_' + e.anim);
     drawWay(ctx, e, cx, cy);
-    if (!dead) { drawChain(ctx, F, e, chainView(e), sx, sy, 0, null); drawEnd(ctx, e, F, sx, sy);
+    if (!dead) { drawChain(ctx, F, e, { n: fromFist(e, F) }, sx, sy, 0, null); drawEnd(ctx, e, F, sx, sy);
       const h = anchor(e, F, 'head'), hx = Math.round(h[0] - cx), hy = Math.round(h[1] - cy), f = e.face; ctx.save(); ctx.beginPath(); for (const [x0, x1, y0, y1] of HEAD) ctx.rect(hx + (f > 0 ? x0 : -x1), hy + y0, x1 - x0, y1 - y0); ctx.clip(); F.drawAnim(ctx, e, sx, sy); ctx.restore(); }   // (it goes behind his head, never over his face)
     if (e.ph === 2 && e.st !== 'dying' && e.st !== 'remains') { const h = anchor(e, F, 'head'); F.drawFrame(ctx, e, 'eyes' + ((G.tick >> 3) & 1), h[0] - cx, h[1] - cy, e.face < 0, null); }
     for (const s of e.shocks) F.drawFrame(ctx, e, 'dust' + ((s.t >> 2) % 4), s.x - cx, s.y - cy, s.d < 0, null);
@@ -173,7 +173,7 @@ function setBox(e) {
   e.box = [e.x - 28 + e.face * r, e.y - t, 56, t];
 }
 // the mantle leaves him
-function fling(e) { e.mantleObj = { x: e.x - e.face * 10, y: e.y - 150, vx: -e.face * 2.4, vy: -4.5, t: 0 }; burst(e.bits, e.x, e.y - 160, 14, ['#7a1124', '#a81d2b', '#d2433a']); }
+function fling(e) { e.mantleObj = { x: e.x - e.face * 10, y: e.y - 150, vx: -e.face * 2.4, vy: -4.5, t: 0, flip: e.face > 0 }; burst(e.bits, e.x, e.y - 160, 14, ['#7a1124', '#a81d2b', '#d2433a']); }
 // is it time to wind the chain up his arm? He is shut, the man is before him within a blade's reach (a sword's blow
 // meets him from 70 px off his box), and either swings now or has cut at him twice
 function coils(e, F, ad) {
@@ -192,7 +192,7 @@ function walk(e, F) {
 // over his shoulder before a blow, always to lie behind him.
 const tipOf = (e) => e.chain.n[e.chain.n.length - 1];
 function size(c, n, h) { const q = c.n; while (q.length < n) q.splice(1, 0, { x: h[0], y: h[1], px: h[0], py: h[1] }); while (q.length > Math.max(2, n)) q.splice(1, 1); }
-function home(e, F, x, n, up) { const q = tipOf(e), cage = e.endKind === 'cage'; e.home = { x0: q.x, y0: q.y, x1: F.clamp(e.x + e.face * x, 24, F.G.rw - 24), y1: e.fl - (cage ? 57 : 5), up, n, t: 0 }; }
+function home(e, F, x, n, up) { const q = tipOf(e), cage = e.endKind === 'cage'; e.home = { x0: q.x, y0: q.y, x1: F.clamp(e.x + e.face * x, 24, F.G.rw - 24), y1: e.fl - (cage ? 57 : 5), up, n, t: 0, p: 1, lay: e.lay }; const w = (q.x - e.x) / ((q.x - e.home.x1) || 1); if (w > 0.1 && w < 0.95) e.home.p = Math.max(0.6, Math.min(3, Math.log(0.5) / Math.log(w))); e.lay = 0; }   // (highest where it goes over his crown)
 // (before a blow: if the end lies too far forward he heaves it back, over his crown if it was out in front of him)
 function drawBack(e, F, x, past, n) { const r = (tipOf(e).x - e.x) * e.face; if (r > past) home(e, F, x, n, r > 30 ? 236 : 26); }
 // every link no more than its length from the next, from the end back to the fist and from the fist out
@@ -202,7 +202,7 @@ function tighten(n) {
 }
 function put(q, x, y) { q.px = q.x; q.py = q.y; q.x = x; q.y = y; }
 function stepWhip(e, F) {
-  const hand = anchor(e, F, 'hand'), c = e.chain, n = c.n, G = F.G, f = e.face, cage = e.endKind === 'cage', rest = e.fl - (cage ? 57 : 5); if (e.jar > 0) e.jar--;
+  const hand = anchor(e, F, 'hand'), c = e.chain, n = c.n, G = F.G, f = e.face, cage = e.endKind === 'cage', rest = e.fl - (cage ? (e.lay ? 17 : 57) : 5); if (e.jar > 0) e.jar--; if (e.hook || e.spin || e.sweep) e.lay = 0;
   e.handPos = hand;
   if (e.hook) {   // flying out or hauled back: the links run straight from the fist to the hook, sagging a little
     const h = e.hook, d = Math.hypot(h.x - hand[0], h.y - hand[1]); size(c, Math.min(NL, Math.ceil(d / SEG) + 1), hand); const L = n.length - 1;
@@ -225,16 +225,18 @@ function stepWhip(e, F) {
     size(c, Math.max(5, Math.round(Math.hypot(x - hand[0], y - hand[1]) / SEG) + 1), hand); const L = n.length - 1; for (let i = 0; i <= L; i++) { const t = i / L; put(n[i], hand[0] + (x - hand[0]) * t, hand[1] + (y - hand[1]) * t); }
     return;
   }
+  const reach = (s, k, L, end) => { let x = hand[0], y = hand[1]; for (let i = 1; i <= L; i++) { const u = Math.max(0, Math.min(1, k * 1.55 - 0.55 * i / L)), a = s.a[i] + (end - s.a[i]) * u * u * (3 - 2 * u); x += Math.cos(a) * SEG * f; y += Math.sin(a) * SEG; } return [x, Math.min(rest, y)]; };
   if (e.sweep) {   // the Lash: the turn of the arm runs out along the links from the fist, so the end comes over last and fastest
     const s = e.sweep; if (!s.a) { size(c, NL, hand); s.a = n.map((q, i) => { if (!i) return 0; const p = n[i - 1], a = Math.atan2(q.y - p.y, (q.x - p.x) * f); return a < 0.6 ? a + Math.PI * 2 : a; }).map((a) => Math.min(a, 4.4)); }
     const L = NL - 1, end = Math.PI * 2 + Math.asin(Math.max(-0.4, Math.min(0.9, (rest - hand[1]) / (L * SEG)))); let x = hand[0], y = hand[1]; put(n[0], x, y);
     for (let i = 1; i <= L; i++) { const u = Math.max(0, Math.min(1, s.k * 1.55 - 0.55 * i / L)), a = s.a[i] + (end - s.a[i]) * u * u * (3 - 2 * u); x += Math.cos(a) * SEG * f; y += Math.sin(a) * SEG; put(n[i], x, Math.min(i === L ? rest : e.fl - 3, y)); }
+    s.arc = []; for (let q = 0; q <= 14; q++) { const k = s.k - 0.36 * (1 - q / 14); if (k > 0.3) s.arc.push(reach(s, k, L, end)); }   // (where its end has just been)
     return;
   }
   const h = e.home; if (h) {   // (heaved home it is all but taut, swung over him like a hammer)
-    const u = ++h.t / h.n, w = u * u * (3 - 2 * u), x = h.x0 + (h.x1 - h.x0) * w, y = h.y0 + (h.y1 - h.y0) * w - h.up * Math.sin(Math.PI * w), d = Math.hypot(x - hand[0], y - hand[1]), need = Math.max(4, Math.round(d * 1.03 / SEG) + 1);
-    size(c, Math.max(need, n.length - 2), hand); const L = n.length - 1, sag = Math.min(70, Math.sqrt(0.375 * d * Math.max(0, L * SEG - d)));   // (what is still to be wound in hangs in it)
-    for (let i = 0; i <= L; i++) { const t = i / L; put(n[i], hand[0] + (x - hand[0]) * t, Math.min(i === L ? rest : e.fl - 3, hand[1] + (y - hand[1]) * t + sag * 4 * t * (1 - t))); }
+    const u = ++h.t / h.n, w = u * u * (3 - 2 * u), x = h.x0 + (h.x1 - h.x0) * w, y = h.y0 + (h.y1 - h.y0) * w - h.up * Math.sin(Math.PI * w ** h.p), d = Math.hypot(x - hand[0], y - hand[1]), need = Math.max(4, Math.round(d * 1.03 / SEG) + 1);
+    size(c, Math.max(need, n.length - 2), hand); const L = n.length - 1, low = h.lay && w < 0.5 ? e.fl - 17 : rest, sag = Math.min(cage && h.up > 40 ? Math.max(16, 60 - h.t * 15) : 70, Math.sqrt(0.375 * d * Math.max(0, L * SEG - d)));   // (what is still to be wound in hangs in it; a cage draws it straight)
+    for (let i = 0; i <= L; i++) { const t = i / L; put(n[i], hand[0] + (x - hand[0]) * t, Math.min(i === L ? low : e.fl - 3, hand[1] + (Math.min(y, low) - hand[1]) * t + sag * 4 * t * (1 - t))); }
     if (h.t >= h.n) { e.home = null; if (h.up > 40) { F.sfx(cage ? 'slam' : 'tick'); if (cage) { F.shake(3); burst(e.bits, h.x1, e.fl - 2, 6, STONE, { sx: 3, sy: 2 }); } } for (const q of n) { q.px = q.x; q.py = q.y; } }
     return;
   }
@@ -248,23 +250,36 @@ function stepWhip(e, F) {
   // (a cage that stands on the stones is dragged only when the chain comes up short; the slack of it moves nothing)
   if (cage && ty >= rest - 3 && Math.hypot(tx - hand[0], rest - hand[1]) < (n.length - 1) * SEG * 0.97) { q.x = q.px = tx; q.y = rest; }
   if (!dead) size(c, Math.max(n.length, Math.ceil(Math.hypot(q.x - hand[0], q.y - hand[1]) / SEG) + 1), hand);   // (his wrist pays out what the arm asks for)
+  if (e.st === 'coil' && e.tm >= RAISE + HOLD) { const top = Math.min(e.fl - 5, hand[1] + 2 + Math.max(0, e.tm - RAISE - HOLD - 3) * 17); for (let i = 1; i < n.length - 1; i++) if (n[i].y < top && Math.abs(n[i].x - hand[0]) > i * SEG * 0.5) n[i].y = top; }
+  if (e.st === 'roar' && e.tm < 14) for (let i = 1; i < Math.min(7, n.length - 1); i++) { n[i].x += (hand[0] + f * i - n[i].x) * 0.8; n[i].y += (hand[1] + i * SEG - n[i].y) * 0.8; }   // (his fist at his collar: it hangs down before him)
   tighten(n);
 }
 const chainView = (e) => ({ n: e.chain.n });
+// the links as they are drawn: the first of them in the fist of the picture shown now (a clip may have turned its page since they were laid)
+function fromFist(e, F) {
+  const n = e.chain.n, h = anchor(e, F, 'hand'), dx = h[0] - n[0].x, dy = h[1] - n[0].y; if (Math.abs(dx) + Math.abs(dy) < 2) return n;
+  const L = e.hook || e.taut || e.home || e.spin ? n.length - 1 : Math.min(n.length - 1, 9); return n.map((q, i) => (i >= L ? q : { ...q, x: q.x + dx * (1 - i / L), y: q.y + dy * (1 - i / L) }));
+}
 // the bent line P as a chain's points, a link's length apart
 function trace(P) {
   const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = D[D.length - 1], n = Math.max(3, Math.round(L / SEG) + 1), out = [];
   for (let j = 0, i = 1; j < n; j++) { const d = L * j / (n - 1); while (i < P.length - 1 && D[i] < d) i++; const t = (d - D[i - 1]) / ((D[i] - D[i - 1]) || 1); out.push({ x: P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, y: P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t }); }
   return out;
 }
-// how the cage leans from its ring: a frame of nine, 15 degrees apart (standing on its pan it is upright)
+// how the cage leans from its ring, in degrees off plumb (below 0 its pan is out to the right): it stands on its pan, lies on
+// its side, or flies out along the line of the chain
 function leanOf(e) {
-  const n = e.chain.n, a = n[n.length - 2], b = tipOf(e), up = b.y > e.fl - 60 && !e.hook && !e.taut && !e.home; if (up) return 4;
-  const ang = e.taut && e.taut.t >= OUT ? e.face * (e.taut.low ? -60 : -30) : Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI - 90; return Math.max(0, Math.min(8, Math.round((ang < -180 ? ang + 360 : ang) / 15) + 4));
+  const n = e.chain.n, a = n[n.length - 2], b = tipOf(e); if (e.lay && !e.taut) return e.lay; if (e.taut) return -90 * e.face; if ((e.home && e.home.fall) || (b.y > e.fl - 60 && !e.hook && !e.home && !e.spin)) return 0;
+  let ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI - 90; if (ang <= -180) ang += 360; if (e.sweep) return ang;
+  // (heaved up it trails out along the line from his fist, no part of it in the stones, and swings plumb as it is set down)
+  if ((e.home || e.spin) && e.handPos) { const m = e.home, w = m ? m.t / m.n : 0, up = e.fl - b.y; ang = Math.atan2(b.y - e.handPos[1], b.x - e.handPos[0]) * 180 / Math.PI - 90; if (ang <= -180) ang += 360; let t = Math.abs(ang); while (t < 90 && 57 * Math.cos(t * Math.PI / 180) + 17 * Math.sin(t * Math.PI / 180) > up + 1) t += 3; return (Math.sign(ang) || -e.face) * t * (w > 0.8 ? Math.max(0, 1 - w) / 0.2 : 1); }
+  const h = e.hook, d = h && h.back && e.handPos ? Math.hypot(h.x - e.handPos[0], h.y - e.handPos[1]) : 99, most = h ? Math.min(90, Math.max(15, d - 10)) : 60; return Math.max(-most, Math.min(most, ang));   // (hauled in or loose it hangs, the nearer his fist the plumber)
 }
+// (every fifteen degrees to sixty painted both ways; past that every thirty, painted to the right and mirrored)
+function cagePic(t) { if (Math.abs(t) < 67) return ['cage' + (Math.round(t / 15) + 4), false]; const a = Math.abs(t); return ['cage' + (a < 82 ? 9 : a < 105 ? 10 : a < 135 ? 11 : a < 165 ? 12 : 13), t > 0]; }
 function drawEnd(ctx, e, F, sx, sy) {
   const n = e.chain.n, a = n[n.length - 2], b = tipOf(e), cx = e.x - sx, cy = e.y - sy;
-  if (e.endKind === 'cage') F.drawFrame(ctx, e, 'cage' + leanOf(e), b.x - cx, b.y - cy, false, null);
+  if (e.endKind === 'cage') { const [q, flip] = cagePic(leanOf(e)); F.drawFrame(ctx, e, q, b.x - cx, b.y - cy, flip, null); }
   else if (b.y > e.fl - 14 && !e.hook && !e.taut && !e.sweep && !e.spin) F.drawFrame(ctx, e, 'hook8', b.x - cx, Math.min(b.y, e.fl - 6) - cy, b.x > a.x, null);   // laid flat on the stones, its point up
   else F.drawFrame(ctx, e, 'hook' + dirIndex(b.x - a.x, b.y - a.y, 16), b.x - cx, b.y - cy, false, null);
 }
@@ -272,27 +287,24 @@ function drawEnd(ctx, e, F, sx, sy) {
 // from its ring. During a throw the hook moves before the links are solved: its place is where stepWhip will pin the end.
 function endBox(e) {
   const b = e.hook || tipOf(e); if (e.endKind === 'hook') return [b.x - 10, b.y - 10, 20, 20];
-  const a = (leanOf(e) - 4) * Math.PI / 12, s = Math.abs(Math.sin(a)), x = b.x - Math.sin(a) * 30, y = b.y + Math.cos(a) * 30, w = 34 + s * 10, h = 56 - s * 14; return [x - w / 2, y - h / 2, w, h];
+  const a = leanOf(e) * Math.PI / 180, s = Math.abs(Math.sin(a)), x = b.x - Math.sin(a) * 30, y = b.y + Math.cos(a) * 30, w = 34 + s * 10, h = 56 - s * 14; return [x - w / 2, y - h / 2, w, h];
 }
 
-// where the end of the chain has just been, only while it flies: for the Lash a crescent along its arc, five px wide at
-// its head and one at its tail; for the rest a thin hard streak
+// where the end of the chain has just been, only while it flies: for the Lash a crescent along its arc, five px at its head
+// dying to one; for the rest a thin hard streak
 function drawWay(ctx, e, cx, cy) {
-  const w = e.way, big = !!e.sweep, fast = big && e.sweep.k > 0.42 || (e.hook && !e.hook.back) || (e.taut && !e.taut.low && e.taut.t < OUT) || (e.spin && e.spin.t > 12), b = e.hook || tipOf(e);
-  if (fast && e.st !== 'dying') { if (w.at !== e.tm) { w.at = e.tm; w.push([b.x, b.y]); if (w.length > 7) w.shift(); } } else if (w.length && w.at !== e.tm) { w.at = e.tm; w.splice(0, 2); }
-  const n = w.length;
-  for (let i = 0; i + 1 < n; i++) {
-    const p0 = w[Math.max(0, i - 1)], p1 = w[i], p2 = w[i + 1], p3 = w[Math.min(n - 1, i + 2)], d = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), g = n - 2 - i; if (d > 130) continue;
-    ctx.fillStyle = WAY[Math.min(2, g >> 1)];
-    for (let q = 0; q <= d; q += 2) { const t = q / d, a = (g + 1 - t) / 6, r = e.sweep || e.st === 'lash' ? Math.max(1, Math.round(5 - a * 4.4)) : a < 0.17 ? 3 : a < 0.5 ? 2 : 1, c = (j) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t); ctx.fillRect(Math.round(c(0) - r / 2 - cx), Math.round(c(1) - r / 2 - cy), r, r); }
-  }
+  const w = e.way, s = e.sweep, fast = (e.hook && !e.hook.back) || (e.taut && !e.taut.low && e.taut.t < OUT) || (e.spin && e.spin.t > 12), b = e.hook || tipOf(e);
+  const stroke = (P, r0) => { const D = [0]; for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const len = D[D.length - 1]; if (len < 8) return;
+    for (let q = 0, i = 1; q <= len; q += 1.5) { while (i < P.length - 1 && D[i] < q) i++; const t = (q - D[i - 1]) / ((D[i] - D[i - 1]) || 1), u = q / len, r = Math.max(1, Math.round(r0 * u)), x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, y = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t; ctx.fillStyle = WAY[u > 0.66 ? 0 : u > 0.33 ? 1 : 2]; ctx.fillRect(Math.round(x - r / 2 - cx), Math.round(y - r / 2 - cy), r, r); } };
+  if (s && s.arc && s.k < 1) { w.length = 0; if (s.arc.length > 2) stroke(s.arc, 5); return; }
+  if (fast && e.st !== 'dying') { if (w.at !== e.tm) { w.at = e.tm; w.push([b.x, b.y]); if (w.length > 6) w.shift(); } } else if (w.length && w.at !== e.tm) { w.at = e.tm; w.splice(0, 2); }
+  if (w.length > 1) stroke(w, 3);
 }
 
 function lash(e, F, tm, go, P2) {
   const t0 = frameStart(F, e, 4), t1 = frameStart(F, e, 6) + 6;
   if (tm === 1) drawBack(e, F, -96, -64, 16); if (tm === 4) F.sfx('creak');
   if (e.at >= t0 && e.at < t1) { e.sweep = e.sweep || {}; e.home = null; e.sweep.k = Math.min(1, (e.at - t0) / (t1 - t0 - 2)); } else if (e.sweep) { e.sweep = null; for (const q of e.chain.n) { q.px = q.x; q.py = q.y; } }
-  if (P2 && e.at === frameStart(F, e, 8)) home(e, F, -76, 22, 236);   // the cage is heaved home over his shoulder; the hook is only dragged
   if (e.at === t0) F.sfx('swingHeavy');
   if (F.done(e)) { e.sweep = null; go('idle', 'idle'); e.cd = P2 ? 3 : 10; }
 }
@@ -321,15 +333,16 @@ function bar(e, F, tm, go, P2) {
   if (!low && tm === 1) drawBack(e, F, e.endKind === 'cage' ? -240 : -272, -180, 18);
   if (!low && e.at === 18) F.telegraph(e, 'glint', 8, { hold: false });
   if (low && e.at === 8) { F.telegraph(e, 'heavy', 14, { hold: false }); F.sfx('creak'); }
-  if (t === 0) { const q = tipOf(e); F.sfx('swingHeavy'); e.hitOnce = false; e.home = null; e.taut = { t: -1, low, x0: q.x, y0: q.y, y1: e.fl - (P2 ? (low ? 42 : 54) : 47) }; }
-  if (e.taut) { e.taut.t++; if (t === OUT) { F.shake(low ? 6 : 4); F.sfx('hit'); } if (t > OUT + STAND) { e.taut = null; for (const q of e.chain.n) { q.px = q.x; q.py = q.y; } if (P2 && !low) { F.anim(e, 'bar2', true); return; } if (low) home(e, F, -76, 24, 236); } }
+  if (t === 0) { const q = tipOf(e); F.sfx('swingHeavy'); e.hitOnce = false; e.home = null; e.taut = { t: -1, low, x0: q.x, y0: q.y, y1: e.fl - (low ? 17 : P2 ? 56 : 50) }; }
+  if (e.taut) { e.taut.t++; if (t === OUT) { F.shake(low ? 6 : 4); F.sfx('hit'); } if (t > OUT + STAND) { e.taut = null; for (const q of e.chain.n) { q.px = q.x; q.py = q.y; } if (P2 && !low) { e.lay = -90 * e.face; F.anim(e, 'bar2', true); return; } } }   // (the cage falls on its side out there, and is dragged on it)
   if (F.done(e)) { e.taut = null; go('idle', 'idle'); e.cd = P2 ? 16 : 12; }
 }
-// what the drawn links cover, link by link, eight px to either side: standing he is struck, on one knee it goes over him
+// what the drawn links cover, link by link. The first bar is at a standing man's breast, and nothing of it strikes below 38 px: he
+// ducks it. The second lies along the stones and is hauled up to his ankles: he jumps it
 function barContact(e, F, P2) {
-  const b = e.taut; if (!b || e.hitOnce || b.t > OUT + STAND - 3) return; const n = e.chain.n, dmg = Math.round(F.st(e).atk * (P2 ? 0.95 : 0.85));
-  if (b.low && b.t < 2) return; for (let i = 1; i < n.length; i++) { const q = n[i]; if ((q.x - e.x) * e.face > 60 && zap(F, q.x - 7, Math.round(q.y) - 8, 14, 16, dmg, e.x)) { e.hitOnce = true; return; } }   // (jerked up from the stones it strikes once it is off them)
-  if (e.endKind === 'cage') { const q = endBox(e); if (zap(F, q[0], q[1], q[2], q[3], dmg, e.x)) e.hitOnce = true; }
+  const b = e.taut; if (!b || e.hitOnce || b.t > OUT + STAND - 3) return; const n = e.chain.n, dmg = Math.round(F.st(e).atk * (P2 ? 0.95 : 0.85)), strike = (x, y, w, h) => zap(F, x, y, w, b.low ? h : Math.max(4, Math.min(h, e.fl - 38 - y)), dmg, e.x);
+  if (b.low && b.t < 2) return; for (let i = 1; i < n.length; i++) { const q = n[i]; if ((q.x - e.x) * e.face > 60 && strike(q.x - 7, Math.round(q.y) - (b.low ? 6 : 8), 14, b.low ? 12 : 16)) { e.hitOnce = true; return; } }   // (jerked up from the stones it strikes once it is off them)
+  if (e.endKind === 'cage') { const q = endBox(e); if (strike(...q)) e.hitOnce = true; }
 }
 function hurl(e, F, tm, go, P2) {
   const p = F.p, hand = e.handPos || [e.x, e.y - 120];
@@ -351,9 +364,9 @@ function hurl(e, F, tm, go, P2) {
     const b = endBox(e), dmg = Math.round(F.st(e).atk * (P2 ? 1.1 : 0.85));
     if (!e.hitOnce && zap(F, b[0], b[1], b[2], b[3], dmg, e.x)) { e.hitOnce = true; h.back = true; F.sfx('hit'); }
     if (F.solid(h.x, h.y) || h.y > e.fl - 4 || d > (NL - 1) * SEG) { h.back = true; F.sfx(F.solid(h.x, h.y) || h.y > e.fl - 4 ? 'hit' : 'tick'); e.sparks.push({ x: h.x, y: h.y + 8, t: 0, flip: h.vx < 0 }); if (P2) burst(e.bits, h.x, h.y, 10, STONE); }
-    if (h.back) F.anim(e, 'haul', true);
-  } else {
-    const dx = hand[0] - h.x, dy = hand[1] - h.y, d = Math.hypot(dx, dy) || 1, sp = 9;
+    if (h.back) h.bit = 0;   // (it has bitten: he stays in his lunge, is brought up short by it, and hauls)
+  } else if (h.bit < 9) { if (++h.bit === 5) F.anim(e, 'bite', true); if (h.bit === 9) F.anim(e, 'haul', true); } else {
+    const dx = hand[0] - h.x, dy = hand[1] - h.y, d = Math.hypot(dx, dy) || 1, sp = 10;
     if (d < sp + 2) { e.hook = null; go('gather', 'gather'); return; }
     h.x += dx / d * sp; h.y += dy / d * sp;
     if (!e.hitOnce && P2) { const b = endBox(e); if (zap(F, b[0], b[1], b[2], b[3], Math.round(F.st(e).atk * 0.8), h.x)) e.hitOnce = true; }
@@ -379,7 +392,9 @@ function tickWorld(e, F) {
   stepShock(e.shocks, F, dmg, e.x, 24, F.G.rw - 24);
   for (const s of e.sparks) s.t++; e.sparks = e.sparks.filter((s) => s.t < 12);
   stepBits(e.bits, e.fl - 1);
-  const mo = e.mantleObj; if (mo && !mo.lie) { mo.t++; mo.vy += 0.22; mo.x += mo.vx; mo.y += mo.vy; mo.vx *= 0.99; if (mo.y >= e.fl) { mo.y = e.fl; mo.lie = true; F.sfx('thud'); } }
+  const mo = e.mantleObj;   // (its hem touches: it crumples there, and settles flat)
+  if (mo && mo.heap) { if (++mo.heap > 7) { mo.heap = 0; mo.lie = true; } }
+  else if (mo && !mo.lie) { mo.t++; mo.vy += 0.22; mo.x += mo.vx; mo.y += mo.vy; mo.vx *= 0.99; if (mo.y >= e.fl - 46) { mo.y = e.fl; mo.heap = 1; F.sfx('thud'); } }
   for (const c of e.cages) {
     c.t++;
     if (c.st === 'hang') c.y = c.y0 + 10;

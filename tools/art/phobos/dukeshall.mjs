@@ -91,7 +91,7 @@ function balance(K, cx, f, by, L, tip) { const GOLD = { ...M.gilt, b: 0.95, amp:
     K.field([X - w, rim - 5, X + w, rim + 15], (a, b) => el(w, 5)(a, b) || bowl(a, b), () => z + 12, GOLD, { t: -0.6 }); K.after.push((I) => { for (let x = floor(X - w); x <= X + w; x++) for (let y = rim; y < rim + 6; y++) if (el(w, 5)(x, y) && !el(w - 2.4, 3.4)(x, y)) I.px(x, y, GD[2]); else if (bowl(x, y) && !el(w, 5)(x, y) && el(w, 6.4)(x, y)) I.px(x, y, GD[0]); }); }
   // the pivot, a plain sun of brass with its pin; and the one bright thing on it all, the light down its column
   K.after.push((I) => { const { rounds, facet } = trueOf(I), c = [round(cx), round(by)], G = { R: GD, ink: GD[0] }; rounds(...c, 0, 12.5, 1, { R: GD, sh: 3 }); for (let i = 0; i < 12; i++) facet(ray(...c, ((i + 0.5) / 12) * PI * 2, 5, 10, 2), 2, { ...G, up: 0, dn: 0 }); rounds(...c, 0, 4.6, 1, { ...G, w: 1.6, sh: 1 });
-    for (let y = f - 89; y < f - 62; y++) for (const x of [cx + 1, cx + 2]) I.px(x, y, GD[3]); });
+    for (let y = f - 89; y < f - 62; y++) { const k = y - (f - 89); if (k === 17 || k === 18) continue; I.px(cx + 1, y, GD[k < 3 || k > 23 ? 1 : 2]); if (k > 4 && k < 15) I.px(cx + 2, y, GD[2]); } });   // (tapered, and broken where the shaft is turned)
 }
 
 // ---------------------------------------------------------------- what the two low ledges are

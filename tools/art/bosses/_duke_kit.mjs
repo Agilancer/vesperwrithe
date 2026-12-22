@@ -33,12 +33,12 @@ export function cageFrame(t) {
   const c = cos(t * rad), s = sin(t * rad), at = (x, y, z = 0) => [x * c - y * s, x * s + y * c, z], r = (y) => (y < 17 ? lerp(3, 15.5, sin(clamp((y - 6) / 11) * PI / 2)) : lerp(15.5, 14, (y - 17) / 40));
   const bars = [], back = []; for (let i = 0; i < 9; i++) { const a = (i / 9) * PI * 2 + 0.35, z = sin(a), q = (y) => at(cos(a) * r(y), y, z * r(y) * 0.9), L = z < -0.05 ? back : bars; let y0 = 6; for (const y1 of [9, 13, 17, 36, 56]) { L.push(cone(q(y0), q(y1), 1.5, 1.5, 0.3)); y0 = y1; } }
   const fr = { F: [c, s, 0], U: [s, -c, 0], N: [0, 0, 1] };
-  return cast(150, 92, 75, 14, [
+  return cast(150, 150, 75, 75, [
     { name: 'back', solids: back, mat: iron({ dv: -0.3, sp: 0.1 }) }, { name: 'pan', solids: [ell(at(0, 56.5), [15.6, 3.2, 14], fr, 0)], mat: iron({ dv: -0.02 }) },
     { name: 'bars', solids: bars, mat: iron({ dv: 0.06, sp: 0.34 }) }, { name: 'h0', solids: hoopOf(at, 15.6, 17, 1.5), mat: iron({ dv: 0.08, sp: 0.3 }) }, { name: 'h1', solids: hoopOf(at, 14.9, 36, 1.4), mat: iron({ dv: 0.04, sp: 0.3 }) }, { name: 'h2', solids: hoopOf(at, 14.2, 55, 1.7), mat: iron({ dv: 0.08, sp: 0.3 }) },
     { name: 'crown', solids: [ell(at(0, 7), [4.4, 3.4, 4.4], fr, 0)], mat: iron({ dv: 0.05 }) }, { name: 'ring', solids: Array.from({ length: 10 }, (_, i) => { const q = (k) => at(cos((k / 10) * PI * 2) * 3.6, sin((k / 10) * PI * 2) * 3.6, 2); return cone(q(i), q(i + 1), 1.4, 1.4, 0.4); }), mat: iron({ dv: 0.1, sp: 0.4 }) },
     { name: 'lock', solids: [box(at(3.5, 37, 15), [3.6, 3.8, 1.8], fr, 0.8)], mat: plain(GOLD, [0.16, 0.36, 0.58, 0.8, 0.96]) },
-  ], { after: (L) => { const q = at(3.5, 37), X = round(75 + q[0]), Y = round(14 + q[1]); L.rect(X - 1, Y - 1, 2, 3, INK); L.px(X - 3, Y - 3, GOLD[5]); L.px(X - 2, Y - 3, GOLD[5]); } });
+  ], { after: (L) => { const q = at(3.5, 37), X = round(75 + q[0]), Y = round(75 + q[1]); L.rect(X - 1, Y - 1, 2, 3, INK); L.px(X - 3, Y - 3, GOLD[5]); L.px(X - 2, Y - 3, GOLD[5]); } });
 }
 // burst on the stones: the pan flat, its bars sprung outward, the crown rolled off beside it
 function cageBroken() {
@@ -46,7 +46,7 @@ function cageBroken() {
   const fr = frameOf([0, 0, 0], 0, 0), q0 = (k, r, cx, cy, tl) => [cx + cos((k / 12) * PI * 2) * r, cy + sin((k / 12) * PI * 2) * r * tl, sin((k / 12) * PI * 2) * 8], hoop = (r, cx, cy, tl) => Array.from({ length: 12 }, (_, i) => cone(q0(i, r, cx, cy, tl), q0(i + 1, r, cx, cy, tl), 1.5, 1.5, 0.5));
   return cast(110, 60, 52, 54, [{ name: 'back', solids: back, mat: iron({ dv: -0.28, sp: 0.1 }) }, { name: 'pan', solids: [ell(at(-5, -3), [17, 3, 14], fr, 0)], mat: iron({}) }, { name: 'bars', solids: bars, mat: iron({ dv: 0.05, sp: 0.34 }) }, { name: 'h1', solids: hoop(12, 25, -9, 0.62).map((c) => c), mat: iron({ dv: 0.06, sp: 0.3 }) }, { name: 'h2', solids: hoop(16, -6, -11, 0.34), mat: iron({ dv: 0.02, sp: 0.3 }) }], { after: (L) => { for (let x = 0; x < L.w; x++) for (let y = 54; y < L.h; y++) L.d[y * L.w + x] = 0; } });
 }
-export function cages(pk) { for (let i = 0; i < 9; i++) { const F = cageFrame(-60 + i * 15); pk.put('cage' + i, F.img, F.ox, F.oy, 'cage'); } const B = cageBroken(); pk.put('cage_broken', B.img, B.ox, B.oy, 'cage'); }
+export function cages(pk) { for (let i = 0; i < 9; i++) { const F = cageFrame(-60 + i * 15); pk.put('cage' + i, F.img, F.ox, F.oy, 'cage'); } [-75, -90, -120, -150, -180].forEach((t, i) => { const F = cageFrame(t); pk.put('cage' + (9 + i), F.img, F.ox, F.oy, 'cage'); }); const B = cageBroken(); pk.put('cage_broken', B.img, B.ox, B.oy, 'cage'); }
 
 // ---------------------------------------------------------------- the mantle off him: folds from a collar to a hem, as it flies
 // (three pictures) and as it lies
@@ -65,6 +65,8 @@ export function mantles(pk) {
     [T((t) => [lerp(-8, 34, t), lerp(24, 34, t), 4]), T((t, i) => [lerp(-58, 40, t), lerp(-22, -30, t) - sin(t * 7) * 6 + (i & 1) * 3, 0]), [-8, 6]],
   ];
   sets.forEach(([a, b, sag], k) => { const F = cloth(180, 150, 90, 75, a, b, { sag, r: 1.12 }); pk.put('mantle_fly' + k, crumbs(F.img, 10), F.ox, F.oy, 'mantle'); });
+  // its hem on the stones and the rest still coming down over it
+  { const F = cloth(180, 150, 90, 75, T((t) => [lerp(-20, 44, t), lerp(-40, -20, t) + sin(t * 9) * 3, 2]), T((t, i) => [lerp(-62, 40, t) - (i & 1) * 2, -6 - (i & 1) * 2, 8]), [-7, -10], { r: 1.12 }), D = F.img.d; for (let y = 76; y < 150; y++) for (let x = 0; x < 180; x++) D[y * 180 + x] = 0; pk.put('mantle_heap', crumbs(F.img, 10), F.ox, F.oy, 'mantle'); }
   // where it came down: flat on the stones, four long folds one behind another, the hem turned under at one end and the
   // wolf lying at the other
   const folds = [], RX = [0.14, 0.34, 0.6, 0.86, 1.05], fold = (n, pts, r, dv, hem) => { const O = []; for (let i = 0; i + 1 < pts.length; i++) O.push(cone(pts[i], pts[i + 1], r[i], r[i + 1], 1.5)); folds.push({ name: 'fold' + n, solids: O, ao: 0.6, mat: (q, nn, v) => { const e = hem ? hem(q) : 9; return e < 2 ? { R: GOLD, v: v * 0.9 - 0.04, cuts: [0.24, 0.5, 0.8, 1.1, 1.3], fix: 1 } : e < 3 ? { R: RED, v, i: 0, fix: 1 } : { R: RED, v: v * 0.9 - 0.15 + dv, cuts: RX }; } }); };
