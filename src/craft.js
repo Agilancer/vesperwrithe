@@ -418,22 +418,7 @@ export function supports(g,r,sx){
       const u=i;while(i+1<W&&r.g[j*W+i+1]===2)i++;
       const x=u*16,y=j*16,w=(i+1-u)*16,n=mix(u,j,k);
       if(x>=sx+1024||x+w<=sx||j===H-2||j<=2||r.grandStair)continue;
-      if(mat==='root'){
-        if(!r.lipN)continue;
-        // Knotted ivy tendrils that cling to the limb, never the sky.
-        for(let b=x+11;b<x+w-5;b+=36+mix(b,j,n)%49){
-          const v=mix(b,j,k);
-          for(let t=0;t<8+v%26;t++){
-            const X=b+Math.round(2*Math.sin(t*.19)),Y=y+4+t;
-            fill(X,Y,2,1,ink);fill(X,Y,1,1,'#394933');
-            if(t>5&&t%6===2){
-              const l=X+(t%12<6?-4:1);
-              fill(l,Y,5,3,ink);fill(l+1,Y,3,2,'#536032');fill(l+1,Y+2,2,2,'#30412e')
-            }
-          }
-        }
-        continue
-      }
+      if(mat==='root')continue;   // a limb brings its own ivy (tools/art/woods_grove.mjs)
       if(!r.gen||w<38||r.longStair&&j===23&&w>192)continue;
       if(r.kit&&(r.stairLands||[]).some(([a,b,y])=>y===j&&a===u&&b===i))continue;   // a stair's landing: src/stairart.js carries it
       const kind=r.pl?.[u+','+j]||r.skin?.plat||'';

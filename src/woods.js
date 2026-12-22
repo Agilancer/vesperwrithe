@@ -67,12 +67,12 @@ export const WOODS_SECRETS = { woods_1: 'high', woods_2: 'tide', woods_sett: 'sl
 // (frames of the tileset, src/woods.js dress); leafy: leaves along its boughs; fore: what passes nearest the eye
 // (src/world.js drawFore), or none where the country is open.
 const ST = {
-  1: { e: 'a', fill: 'fill', tufts: ['tf'], den: 0.3, roots: 1, leafy: true, fore: { s: 'woods_fore1', p: 1.3 }, tw: 40 },
-  2: { e: 'b', fill: 'fill1', tufts: ['fn', 'fn', 'tf'], den: 0.6, roots: 2, leafy: true, fore: { s: 'woods_fore2', p: 1.35 }, tw: 46 },
-  3: { e: 'c', fill: 'fill2', tufts: ['tf', 'rd', 'tf'], den: 0.6, roots: 1, leafy: true, fore: { s: 'woods_fore3', p: 1.25 }, tw: 36 },
-  4: { e: 'd', fill: 'fillrock', tufts: ['og', 'ht', 'ht'], den: 0.5, roots: 0, leafy: false, fore: { s: 'woods_fore4', p: 1.3 }, tw: 42 },
-  5: { e: 'e', fill: 'fill', tufts: ['dg'], den: 0.6, roots: 1, leafy: true, fore: { s: 'woods_fore5', p: 1.3 }, tw: 46 },
-  6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, leafy: false, fore: { s: 'woods_fore6', p: 1.3 }, tw: 30 },
+  1: { e: 'a', fill: 'fill', tufts: ['tf'], den: 0.3, roots: 1, fore: { s: 'woods_fore1', p: 1.3 }, tw: 40 },
+  2: { e: 'b', fill: 'fill1', tufts: ['fn', 'fn', 'tf'], den: 0.6, roots: 2, fore: { s: 'woods_fore2', p: 1.35 }, tw: 46 },
+  3: { e: 'c', fill: 'fill2', tufts: ['tf', 'rd', 'tf'], den: 0.6, roots: 1, fore: { s: 'woods_fore3', p: 1.25 }, tw: 36 },
+  4: { e: 'd', fill: 'fillrock', tufts: ['og', 'ht', 'ht'], den: 0.5, roots: 0, fore: { s: 'woods_fore4', p: 1.3 }, tw: 42 },
+  5: { e: 'e', fill: 'fill', tufts: ['dg'], den: 0.6, roots: 1, fore: { s: 'woods_fore5', p: 1.3 }, tw: 46 },
+  6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, fore: { s: 'woods_fore6', p: 1.3 }, tw: 30 },
 };
 // the reaches a stretch's limbs are painted in, in tiles past the bole's own (tools/art/woods_grove.mjs REACH: the same table;
 // tools/check_woods.mjs holds the two together)
@@ -95,7 +95,7 @@ const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop || []).in
 // where a set piece burns: the game's own flame stands there (src/world.js), over its foot at (dx, dy)
 const FLAMES = { firering: [[0, -10]], crook: [[18, -104]], crookW: [[-18, -104]], burnhut: [[34, -55]], pier6: [[22, -76]], plamp: [[0, -27]] };
 // pictures every stretch shares (the tileset's own atlas); every other picture is in the stretch's atlas
-const COMMON = /^(shaft|rk\d|sk\d|cr\d|lg|lp|fg|pk|eave|ld[LMR]|ub|fglow|mistf|bank|cf\d|tf|fn|rd|ht|dg|cs|og|lr|lt|ec|es|er|bl)/;
+const COMMON = /^(shaft|rk\d|sk\d|pk|eave|ld[LMR]|ub|fglow|mistf|bank|cf[EW]|tf|fn|rd|ht|dg|cs|og|lr|lt|ec|es|er|bu\d)/;
 
 // A door across a seam: its far side is another land's room, which may not be built yet (the game holds him back with
 // "THE WAY ON IS NOT OPEN YET"). Where he comes out is read from that room's own door back here, when he walks through.
@@ -147,17 +147,13 @@ function kit(r) {
     },
     // a boulder of w columns standing on the ground (or the bed) with its top on row y0
     // (in a river it is a stepping stone, capped with moss, its foot under the water: sk<w>x<h>)
-    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0), wet = r.liquids.some((l) => x0 >= l.x0 && x0 + w - 1 <= l.x1); k.block(x0, x0 + w - 1, y0, f - 1, `${wet ? 'sk' : 'rk'}${w}x${h}`); for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
-    // the hill's rock standing out of the turf in ledges: w columns, h rows, its foot on the ground
-    crag(x0, w, h) { const f = Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); k.block(x0, x0 + w - 1, f - h, f - 1, `cr${w}x${h}`); },
+    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0), wet = r.liquids.some((l) => x0 >= l.x0 && x0 + w - 1 <= l.x1); k.block(x0, x0 + w - 1, y0, f - 1, `${wet ? 'sk' : 'rk'}${w}x${h}${wet && w === 3 && h > 4 ? '_' + (x0 * 5 + h) % 3 : ''}`); for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
     // a fallen trunk lying on the ground, two rows high (solid), or spanning a gap as a one-way way across; `giant`: the
     // fallen oak itself, one row to walk and forty pixels deep
     log(x0, x1, y0, span = false) {
-      const p = span === 'giant' ? 'fg' : span ? 'lp' : 'lg';
       if (span) { for (let x = x0; x <= x1; x++) { set(x, y0, T.PLAT); mark(x, y0, 5); } }
       else for (let y = y0; y <= y0 + 1; y++) for (let x = x0; x <= x1; x++) { set(x, y, T.SOLID); mark(x, y, 1); }
-      const bot = (y0 + (span ? 1 : 2)) * TILE, o = { z: 8 };
-      feat(p + 'L', x0 * TILE, bot, o); for (let x = x0 + 1; x < x1; x++) feat(p + 'M' + ((x * 7 + x0) % 3), x * TILE, bot, o); feat(p + 'R', x1 * TILE, bot, o);
+      feat('log' + (span === 'giant' ? 'g' : span ? 's' : 'l') + (x1 - x0 + 1), x0 * TILE, y0 * TILE, { z: 8 });   // each painted whole, at its own length (tools/art/woods_lay.mjs LOGS)
     },
     // a bough: a one-way ledge (the tileset paints it as a branch of this stretch's trees)
     bough(x0, x1, y) { for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); r.boughs.push([x0, x1, y]); },
@@ -505,7 +501,7 @@ const WSKY = {
 // grows in this stretch standing over the lip (grass, fern, reed, heather, burnt stubble), stones and roots breaking it,
 // stones and roots bedded in the earth under it, and leaves along every bough where the trees still have them. Seeded
 // by the room, never in a doorway or a river, and only where the earth is whole.
-const OVER = { tf: [6, 18], fn: [6, 50], rd: [6, 24], ht: [6, 32], dg: [6, 24], cs: [6, 24], og: [6, 24], lr: [3, 20], lt: [3, 34], ec: [4, 48], er: [3, 56], bl: [4, 34], es: [6, 24] };   // variants, widest px
+const OVER = { tf: [6, 30], fn: [6, 60], rd: [6, 32], ht: [6, 44], dg: [6, 30], cs: [6, 30], og: [6, 32], lr: [3, 40], lt: [3, 70], ec: [4, 68], er: [4, 112], es: [6, 26], bu: [6, 58] };   // variants, widest px
 function dress(k) {
   const r = k.r, W = k.W, H = k.H, R = rng(hashStr(r.id + ':dress')), out = (r.over = []), S = ST[r.st], paved = r.edgeF === 'g';
   const pick = (t) => t + Math.floor(R() * OVER[t][0]) + (r.fillF === 'fillchar' && (t === 'es' || t === 'ec') ? 'k' : ''), half = (t) => Math.ceil(OVER[t][1] / 2 / TILE);
@@ -519,25 +515,21 @@ function dress(k) {
   // on the slopes too (a slope is a bank of the same earth: what grows on the flat grows on it), each at the height of its column
   if (!paved) for (let x = 3; x < W - 3; x++) { if (!r.slope[x] || wet(x) || R() > 0.5 || r.at(x, r.surf[x] - 2) !== T.AIR) continue; const t = S.tufts[Math.floor(R() * S.tufts.length)], dx = 3 + Math.floor(R() * 10);
     out.push({ k: (t === 'fn' || t === 'rd' ? 'tf' : t) + Math.floor(R() * 3), x: x * TILE + dx, y: r.surf[x] * TILE - (r.slope[x] === 'u' ? dx : TILE - dx) + 1 }); }
-  // where the ground steps straight up or down (a bank two rows high or more), its face is dressed whole from brow to
-  // foot: roots out of the cut earth, or the hill's rock (tools/art/woods.mjs bankFace). One picture a bank (a face over
-  // six rows in lengths of four), and no picture twice in a room while there are others
-  const NV = { tf: 3, t: 2, '': 3, f: 2 }, used = {};
+  // where the ground steps straight up or down (a bank two rows high or more), what comes out of its cut face: roots and
+  // fern, or the hill's scree (tools/art/woods_lay.mjs bank). A picture for each six rows of it at most, none twice running
+  const used = {};
   for (let x = 3; x < W - 4; x++) { const a = k.top(x), b = k.top(x + 1); if (Math.abs(a - b) < 2 || wet(x) || wet(x + 1)) continue;
     const east = a < b, hi = east ? x : x + 1, lo = east ? x + 1 : x, y0 = Math.min(a, b), y1 = Math.max(a, b); let d = 0;
     while (y0 + d < y1 && earth(hi, y0 + d) && r.at(lo, y0 + d) === T.AIR && !r.bm[(y0 + d) * W + lo]) d++;
-    if (d < 2) continue;
-    const pre = (r.fillF === 'fillrock' ? 'cf' : 'bank') + (east ? 'E' : 'W'), foot = y0 + d === y1;
-    const put = (rows, tf, y) => { const n = used[rows + tf] = (used[rows + tf] ?? -1) + 1; out.push({ k: `${pre}${rows}${tf}_${n % NV[tf]}`, x: (x + 1) * TILE, y: y * TILE }); };
-    if (d <= 6) { put(d, foot ? 'tf' : 't', y0); continue; }
-    put(4, 't', y0); let y = y0 + 4; while (y0 + d - y >= (foot ? 6 : 4)) { put(4, '', y); y += 4; } if (foot) put(y0 + d - y, 'f', y); }
+    for (let y = y0; y0 + d - y >= 2;) { const left = y0 + d - y, n = left > 6 ? (left === 7 ? 5 : 6) : left, q = (used[n] = (used[n] ?? Math.floor(R() * 3)) + 1); out.push({ k: `${r.fillF === 'fillrock' ? 'cf' : 'bank'}${east ? 'E' : 'W'}${n}_${q % 3}`, x: (x + 1) * TILE, y: y * TILE }); y += n; } }
   if (!paved) for (let x = 5 + Math.floor(R() * 10); x < W - 3; x += 12 + Math.floor(R() * 18)) { const t = S.roots && R() < 0.3 * S.roots ? 'lt' : 'lr', h = half(t); if (flat(x - h, x + h)) out.push({ k: pick(t), x: x * TILE + 8, y: r.surf[x] * TILE }); }
-  for (let x = 4 + Math.floor(R() * 8); x < W - 3; x += 7 + Math.floor(R() * 12)) { const t = !S.roots || R() < 0.55 ? 'ec' : 'er', h = half(t), d = 1 + Math.floor(R() * 5), y = r.surf[x] + d;
+  for (let x = 4 + Math.floor(R() * 8); x < W - 3; x += 7 + Math.floor(R() * 12)) { const t = !S.roots || R() < 0.6 ? 'ec' : 'er', h = half(t), d = t === 'er' ? 1 : 2 + Math.floor(R() * 5), y = r.surf[x] + d;
     if (solidBox(x - h, x + h, y - 1, y + 2)) out.push({ k: pick(t), x: x * TILE + Math.floor(R() * 16), y: y * TILE + Math.floor(R() * 8) }); }
+  // now and then something somebody once put there, or was
+  for (let x = 14 + Math.floor(R() * 40); x < W - 6; x += 44 + Math.floor(R() * 40)) { const y = r.surf[x] + 2 + Math.floor(R() * 3); if (solidBox(x - 2, x + 2, y - 1, y + 3)) out.push({ k: pick('bu'), x: x * TILE, y: y * TILE }); }
   // small stones scattered through the whole depth of the earth, each at its own seeded place (never in rows)
   for (let x = 3 + Math.floor(R() * 4); x < W - 3; x += 2 + Math.floor(R() * 5)) for (let d = 1 + Math.floor(R() * 2); d < 9; d += 2 + Math.floor(R() * 4)) { const y = r.surf[x] + d;
     if (R() < 0.6 && solidBox(x - 1, x + 1, y, y + 1)) out.push({ k: pick('es'), x: x * TILE + Math.floor(R() * 16), y: y * TILE + Math.floor(R() * 12) }); }
-  if (S.leafy && r.st !== 5) for (const [a, b, y] of r.boughs) for (let px = a * TILE + 10 + Math.floor(R() * 8); px < (b + 1) * TILE - 12; px += 18 + Math.floor(R() * 14)) if (r.at(Math.floor(px / TILE), y) === T.PLAT) out.push({ k: pick('bl'), x: px, y: y * TILE });
 }
 
 // ------------------------------------------------------------------------------------------------ building a room

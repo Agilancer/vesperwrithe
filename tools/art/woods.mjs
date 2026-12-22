@@ -15,9 +15,10 @@ import { idx, cylTone, trunk, knot, branch, leaves, fringe, hang, boulder, dryst
   EA, GR, ST, WD, IR, BK, LF, RT, MO, CL, MN, FOL, OLV, BIR, YEW, CHAR, ASH, GRAVE, AUT, ROPE, GROT, BONE, RAG, FLAME, HEATH, OL, NW, E, Z } from './woods_kit.mjs';
 import * as T from './woods_trees.mjs';
 import { PROPS, fenceSet, woodpile } from './woods_props.mjs';
-import { earth, lipTile, slopeTile, LIPN, boughSet, grownSet, dimmed, burrowFloor } from './woods_ground.mjs';
+import { earth, lipTile, slopeTile, LIPN, dimmed, burrowFloor } from './woods_ground.mjs';
 import * as SOIL from './woods_soil.mjs';
-import { GROVE } from './woods_grove.mjs';
+import { GROVE, ledgeTiles } from './woods_grove.mjs';
+import { LAY, LOGS, ROOFROOTS } from './woods_lay.mjs';
 const TREE = /^(tk|br$|bj|lb|crown|oak|alder|willow|pollard|hangTree|thorn|birch|yew|burnt|stump|hazel|hedge|cn|rootplate|fbole)/;
 import { PACK } from './palette.mjs';
 const DUN = PACK.dun;
@@ -251,12 +252,11 @@ const verges = (a, kinds, lips) => { for (const k of kinds) { put(a, 'roof_' + k
 function baseSet(a, cave) {
   put(a, 'fill', SOIL.fill(cave ? 1 : 0)); put(a, 'back', cave ? dimmed(SOIL.fill(1), 2) : new Img(16, 16));
   const e = edges(cave); for (const k of ['eN', 'eS', 'eW', 'eE', 'cNW', 'cNE', 'cSW', 'cSE']) put(a, k, e[k], 0, k === 'eN' && !cave ? 8 : 0);   // (what the room editor sets of this tileset in another land: single tiles)
-  const b = { ...boughSet({ leafy: true }), ...grownSet({ leafy: true }) }; for (const [k, im] of Object.entries(b)) put(a, k, im);
+  for (const [st, sx] of cave ? [[3, '']] : [[1, ''], [4, 'd'], [5, 'e'], [6, 'f']]) for (const [k, im] of Object.entries(ledgeTiles(st))) put(a, k + sx, im);
   for (const rise of [true, false]) { const im = new Img(16, 16); for (let x = 0; x < 16; x++) { const top = rise ? 15 - x : x; for (let y = top; y < 16; y++) im.px(x, y, y - top < 2 ? (cave ? ST[3] : GR[4]) : EA[1]); } put(a, rise ? 'up' : 'dn', im); }
   if (cave) { put(a, 'backS', chamberBack()); verges(a, [1], ['h', 's']); return; }
   for (const k of [1, 2, 'rock', 'char']) put(a, 'fill' + k, SOIL.fill(k));
   verges(a, [0, 1, 2, 'rock', 'char'], SOIL.SUFFIX);
-  for (const [s, R, leafy, LR] of [['d', BK, false], ['f', CHAR, false], ['e', BK, true, [AUT[0], AUT[1], AUT[2], AUT[3], AUT[4], AUT[5]]]]) { const bb = boughSet({ R, leafy, LR }); for (const k of ['pl', 'pr', 'p1']) put(a, k + s, bb[k]); for (const v of ['', 1, 2]) put(a, 'pm' + s + v, bb['pm' + v]); for (const [k, im] of Object.entries(grownSet({ R, leafy, LR }))) put(a, k + s, im); }
 }
 const addAll = (a, pics) => { for (const [k, f] of Object.entries(pics)) { const r = typeof f === 'function' ? f() : f; a.add(k, r[0], { ox: r[1], oy: r[2] }); } };
 // the cave's own pictures: the sett's bones and root curtain, the barrow chamber's tomb
@@ -354,11 +354,11 @@ export function bakeWoods() {
   const out = {};
   for (const [id, cave] of [['woods', false], ['woodsc', true]]) {
     const a = new Atlas(1024); baseSet(a, cave);
-    if (!cave) addAll(a, F); else addAll(a, { ...CF, ...underwood() });
+    if (!cave) addAll(a, { ...Object.fromEntries(Object.entries(F).filter(([k]) => !/^(bank|cf|rk|sk|cr\d|bl|sf|lg|lp|fg[LRM]|er|ec|es)/.test(k))), ...LAY }); else addAll(a, { ...CF, ...underwood(), ...ROOFROOTS });
     finish(a, id); checkCloth(a);
     out[id] = { atlas: a, meta: { lazy: true, outdoor: !cave, fog: hex(cave ? EA[0] : E.sky[1]), lit: hex(cave ? FLAME[3] : MN[2]), feats: 0, hangs: 0 } };
   }
-  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); wavedAll(a, () => ({ ...Object.fromEntries(Object.entries(f()).filter(([k]) => !TREE.test(k))), ...relics(n), ...GROVE[n]() })); finish(a, n); checkCloth(a); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }   // (the relics' pennants cut out to wave: tools/art/cloth.mjs)
+  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); wavedAll(a, () => ({ ...Object.fromEntries(Object.entries(f()).filter(([k]) => !TREE.test(k))), ...relics(n), ...GROVE[n](), ...(LOGS[n] || {}), ...(n === '3' ? ROOFROOTS : {}) })); finish(a, n); checkCloth(a); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }   // (the relics' pennants cut out to wave: tools/art/cloth.mjs)
   return out;
 }
 
