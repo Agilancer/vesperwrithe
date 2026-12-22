@@ -11,6 +11,9 @@
 // sixteen angles, hung from the anchors each frame carries: yoke, collar, ring, shk).
 import { C, clamp, lerp, Img, frame, finish, ribbon, glow, link, ikp, add, rot, perp, keyed, Pack, HERO, ZOMBIE, ENV, PAL, bayer, hash } from './_phobos.mjs';
 
+import { packNew } from './barbican_new.mjs';
+
+
 const HIDE = [...PAL.PHOBOS.black, PAL.BOSSES_4.blackPlate[6]], HORN = PAL.FOES_DEAD.boneOld, HOOF = PAL.FOES_DEAD.ebony;
 const IRON = [...ENV.iron, HERO.steel[3]], WOOD = ENV.wood, LEATHER = PAL.PHOBOS.leather, BONE = PAL.PHOBOS.bone, BLOOD = PAL.PHOBOS.blood;
 const FL = ENV.flame, GUT = ZOMBIE.gut, STONE = ENV.stone, INK0 = C('#140d1f');
@@ -507,10 +510,10 @@ function props(pk) {
     i.edge([[1, 1]], []); i.bake(img, IRON); for (const x of [cx - 18, cx, cx + 18]) for (const y of [27, 57]) img.rect(x, y, 2, 2, IRON[6]);
     img.outline(INK0); pk.put('capstan', img, 85, 75, 'set'); }
   { const img = new Img(12, 32); for (let y = 2; y < 32; y += 7) { link(img, 6, y + 1, [0, 1], 8, IRON.slice(0, 5), 1, { t: 2, w: 5.4 }); link(img, 6, y + 5, [0, 1], 6, IRON.slice(0, 5), 0, { t: 2 }); } pk.put('hawser', img, 6, 0, 'set'); }
-  // a gallery beam: oak on iron brackets let into the wall, flush with the arena's ledges (64 px; tiled)
+  // a gallery beam: oak, flush with the arena's ledges (64 px; tiled), and the iron bracket that carries it, let into the wall
   { const img = new Img(66, 26), m = new Mat(66, 26); m.poly([[0, 1], [64, 1], [64, 8], [0, 8]], 3); m.tPoly([[0, 1], [64, 1], [64, 3], [0, 3]], 1); m.tPoly([[0, 6], [64, 6], [64, 8], [0, 8]], -1); for (const x of [21, 43]) m.tRib([[x, 1], [x, 8]], [1, 1], -2); m.bake(img, WOOD);
-    const i = new Mat(66, 26); for (const x of [8, 50]) { i.poly([[x, 8], [x + 4, 8], [x + 4, 24], [x, 24]], 2); i.poly([[x + 4, 9], [x + 15, 9], [x + 4, 21]], 3); i.tPoly([[x + 5, 10], [x + 11, 10], [x + 5, 17]], -2); } i.edge([[1, 1]], []); i.bake(img, IRON);
-    for (const x of [9, 51]) img.rect(x + 1, 3, 2, 2, IRON[5]); img.outline(INK0); pk.put('beam', img, 1, 1, 'set'); }
+    for (const x of [9, 51]) img.rect(x + 1, 3, 2, 2, IRON[5]); img.outline(INK0); pk.put('beam', img, 1, 1, 'set');
+    const br = new Img(20, 26), i = new Mat(20, 26); i.poly([[2, 8], [6, 8], [6, 24], [2, 24]], 2); i.poly([[6, 9], [17, 9], [6, 21]], 3); i.tPoly([[7, 10], [13, 10], [7, 17]], -2); i.edge([[1, 1]], []); i.bake(br, IRON); br.outline(INK0); pk.put('bracket', br.crop(0, 9, 20, 17), 2, -8, 'set'); }
 }
 
 export function pack() {
@@ -540,5 +543,22 @@ export function pack() {
   props(pk);
   return pk;
 }
-export const bake = () => pack().bake();
+// he has been painted again (21 December 2026): what the game reads is barbican_new.mjs's sheet, with this file's props
+// (dust, breath, fire, stones, the gallery beams). OLDBULL=1 bakes the figure above instead.
+export const packNow = () => packNew(Pack, props);
+export const bake = () => { const r = (process.env.OLDBULL ? pack() : packNow()).bake(); return { ...r, atlas: close(r.atlas) }; };
+// his sheet, packed close (shelves run past 2048 px): each picture into the free oblong it fits best, the largest first
+function close(A) {
+  return { items: A.items, build() {
+    const W = 2048, at = new Map(); let free = [[0, 0, W, 2000]], H = 0;
+    for (const it of [...A.items].sort((a, b) => b.img.w * b.img.h - a.img.w * a.img.h)) {
+      const w = it.img.w + 1, h = it.img.h + 1; let b = null, s = 1e9, l = 1e9; for (const r of free) if (r[2] >= w && r[3] >= h) { const p = Math.min(r[2] - w, r[3] - h), q = Math.max(r[2] - w, r[3] - h); if (p < s || p === s && q < l) { s = p; l = q; b = r; } }
+      if (!b) throw new Error('the Bull no longer fits one sheet of 2048 px: fewer keys, or split him'); const [x, y] = b, cut = []; at.set(it, [x, y]); H = Math.max(H, y + it.img.h);
+      for (const r of free) { const [a, c, d, e] = r; if (x >= a + d || x + w <= a || y >= c + e || y + h <= c) { cut.push(r); continue; } if (x > a) cut.push([a, c, x - a, e]); if (x + w < a + d) cut.push([x + w, c, a + d - x - w, e]); if (y > c) cut.push([a, c, d, y - c]); if (y + h < c + e) cut.push([a, y + h, d, c + e - y - h]); }
+      const holds = (o, r) => r[0] >= o[0] && r[1] >= o[1] && r[0] + r[2] <= o[0] + o[2] && r[1] + r[3] <= o[1] + o[3]; free = cut.filter((r, i) => !cut.some((o, j) => i !== j && holds(o, r) && (j < i || !holds(r, o))));
+    }
+    const img = new Img(W, H), frames = {}; for (const it of A.items) { const [x, y] = at.get(it), m = { ...it.meta }; delete m.ox; delete m.oy; img.blit(it.img, x, y); frames[it.name] = { x, y, w: it.img.w, h: it.img.h, ox: it.ox, oy: it.oy, ...m }; }
+    return { img, frames };
+  } };
+}
 export { body, mask, fury, P, solve };

@@ -205,13 +205,25 @@ const ROOM = {
   },
 };
 const lowVault = (r, K, y = 9) => { const open = r.links.filter((l) => l.dir === 'N').map((l) => l.hx); for (let x = 1; x < K.W - 1; x++) if (!open.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
+// the winch-house, back to front: each piece's middle and foot in room px (node tools/art/barbican/arena.mjs prints them)
+const MID = { layer: 'mid' }, WINCH = [
+  ['wall', 640, 368], ['gate', 412, 368], ['weight_w', 292, 170], ['weight_e', 577, 210],
+  ['house_banner', 203, 220], ['war_banner', 1061, 197], ['yoke', 62, 232],
+  ['bar_rack', 574, 368], ['capstan', 872, 368], ['haul_chain', 679, 180], ['lantern', 955, 368], ['pricket', 80, 368], ['pricket', 1200, 368],
+  ['soffit', 640, 32, MID], ['end_w', 8, 304, MID], ['end_e', 1272, 304, MID], ['floor', 640, 400, MID]];
+// its candles stand two and two on the prickets: the wick's height, and the light each iron's pair throws while one burns
+const WICK = 43, POOL = { w: { back: ['arena/pool_w_back', 36, 276], tiles: ['arena/pool_w_tiles', 48, 368] }, e: { back: ['arena/pool_e_back', 1156, 276], tiles: ['arena/pool_e_tiles', 1168, 368] } };
 const DRESS = {
   relic: (K, r) => { lowVault(r, K, 7); back(G(K, 'bb_winch_slate_trough', 'bb_beams_chain_eyes'), 'bb_winch_timber', 'par_winch_gable').prop('extras/winch_post', 8, 23).prop('extras/winch_post', 31, 23).prop('chain_spill', 26, 23).prop('wall_torch', 14, 16).prop('wall_torch', 25, 16); },
   // two cells under the yard, one over the other: the grated one, and under its floor the gaol
   secret: (K, r) => { lowVault(r, K, r.id.endsWith('h') ? 10 : 12); back(G(K, 'bb_earth_straw', 'bb_barrel_vault_ashlar', 'bb_slate_rubble'), r.id.endsWith('h') ? 'bb_slate_rubble' : 'bb_whitewash_peeling', r.id.endsWith('h') ? 'par_fog_passage' : 'par_moat_wall');
     if (r.id.endsWith('h')) K.prop('extras/cobweb_corner', 2, 13).prop('barrel', 35, 23).prop('extras/damp_patch', 20, 16); else K.prop('ring_chain', 6, 17).prop('ring_chain', 22, 17).prop('straw_heap', 20, 23).prop('bucket_mop', 36, 23); },
-  boss: (K) => G(K, 'bb_carriageway_setts', 'bb_portcullis_roof_slots').platKind('bbp_scaffold_plank') && back(K, 'bb_ashlar_rack', 'par_slot_grids', 0.7, K.W, K.H)
-    .prop('extras/winch_post', 5, K.H - 2).prop('extras/winch_post', K.W - 5, K.H - 2).prop('chain_spill', 12, K.H - 2).prop('chain_spill', K.W - 12, K.H - 2),
+  // the Capstan Bull's room, the winch-house of the city gate: its own wall and paving, painted whole (tools/art/barbican/
+  // arena.mjs, in room px; x and foot below are where each was cut out), and the engine he turned standing in its arch
+  boss: (K, r) => { r.noPlate = r.ownArch = true; G(K, 'bb_carriageway_setts', 'bb_portcullis_roof_slots').platKind('bbp_gallery_board');
+    for (const [k, x, foot, o] of WINCH) K.prop('arena/' + k, x / TILE, foot / TILE, o);
+    for (const [s, x, dx] of [['w', 0, 20], ['e', 79, 1260]]) if (r.doors.some((d) => Math.floor(d.x / TILE) === x)) K.prop(`arena/door_${s}`, dx / TILE, 23, MID); else K.prop(`arena/end_${s}_foot`, x + 0.5, 23, MID);   // (the practice arena has no doors)
+    for (const e of r.ents) if (e.type === 'candle') { const s = e.x < K.W * 8 ? 'w' : 'e'; e.fy = WICK; e.pool = { kit: POOL[s] }; } },
 };
 
 export function buildBarbican(r, inside) {
