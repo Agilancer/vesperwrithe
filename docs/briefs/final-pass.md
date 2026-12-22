@@ -95,3 +95,24 @@ VELSCOUR "V" is on stuff throughout the game ... like banners, shields on guys l
 castle and all." One session is building the shared device and the statue knights (`tools/art/heraldry.mjs`,
 `docs/HERALDRY.md`). When they are on main the lead will write to you: then merge main and carry them through your area's
 plate and library. Not before: every area must wear the same V.
+
+## Added 21 December, after the owner's first look
+
+The owner opened the first merged area and at once found a clock weight hung on two rods that began in mid-air.
+Before you report:
+
+- `node tools/check_hung.mjs <your area's room-id prefix>` must print 0 (every `K.pole` rod or chain meets a floor, a
+  ledge, the ceiling, another rod or the room's top at its head).
+- Look at EVERY room of your area enlarged x3, not only the ones you changed, for anything that hangs from nothing or
+  stands on nothing: rods, chains, lamps, banners, shelves, platforms with no hanger or post, stair ends, props in
+  mid-air, things half inside a wall. Fix it; a critic's APPROVE does not excuse one.
+
+## Phase 2 is go (22 December): Velscour's V and the statue knights
+
+The owner's order: anything like the flat crowned sentry statue is overhauled to look like the game's knights (still facing out, as a giant statue), and Velscour's V goes on banners, shields and the like throughout, because it is his castle and his city. The foundation is on main (PR #599). Start once your phase 1 (check_hung and the floating-things audit included) is pushed and reported.
+
+1. `git fetch origin main && git merge --no-edit origin/main` into your branch (I cherry-pick only your own commits). Read CLAUDE.md's heraldry bullet, docs/HERALDRY.md (the rules, then the rows for your area), tools/art/heraldry.mjs and tools/art/panels/_statue.mjs (sheets: `node tools/art/heraldry.mjs <dir>`, `node tools/art/panels/_statue.mjs <dir>`).
+2. Your landmark plate (`tools/art/panels/<area>.mjs`): repaint it WHOLE with the atelier (`panel.atelier = true`; the Keep is the worked example). No flat circles, stars or polygons left; any figure is a statueKnight or modelled sculpture; hangings are V banners; the moon-and-star and sun devices go. Bake `node tools/art/commissions.mjs <area>`, compare with `node tools/art/panels/_sheet.mjs <area> <dir> old.png`, and look at it IN its rooms.
+3. Your area library's pieces in the HERALDRY.md rows (banners, shields, hatchments, seals, statues, flat figures): repaint them with the kit, statues to the standard of the game's knights. Bake `node tools/art/arealib/bake.mjs <area>`.
+4. Rules: liveries are gold on blood red, gold on black iron, blood on black; a pale steel V on blue, never gold on blue; nothing of Tessariel's (blue and gold, sun, flame) on Velscour's ground; the V sits where heraldry belongs (banner, shield, seal, keystone, plinth), a few a screen, not wallpapered; trade signs stay trade signs. ART_BIBLE ramps, one light from the upper right, nothing hung from nothing.
+5. One critic round (art director + level designer), fix, then check_flags, check_rooms, desktop + phone shots, and report commit ids (source and baked apart) with the bake commands.

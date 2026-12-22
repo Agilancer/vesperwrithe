@@ -39,12 +39,26 @@ import magi from './magi.js';
 import citydead from './citydead.js';
 import soldiery from './soldiery.js';
 import lords from './lords.js';
+import { REDONE } from './redo/index.js';
 
 export const FAMILIES = {}, KINDS = {};
 for (const f of [bones, spectres, heads, gaol, glutton, knights, ironguard, sworn, regents, pestilence, oathbound, servants, constructs, mimics, casters, bats, beasts, razorbacks, hellbrood, silk, carapace, moonfang, insects, plants, slimes, deep, drakes, demons, frost, sky,
   lycans, ghouls, rogues, merfolk, wisps, cutpurses, magi, citydead, soldiery, lords, ...wakeFamilies, ...portentFamilies, ...sentries,...companies]) {
   FAMILIES[f.id] = f;
   for (const [k, v] of Object.entries(f.kinds || {})) { if (KINDS[k]) throw new Error('foe kind ' + k + ' is in two families'); KINDS[k] = { ...v, family: f.id }; }
+}
+// A kind remade from scratch (src/foes/redo/<kind>.js) leaves its old family and stands as a family of its own, on a
+// pack of its own (foe_rd_<kind>), with its old numbers under whatever it changes.
+for (const m of REDONE) {
+  const old = KINDS[m.kind]; if (!old) throw new Error('remade foe ' + m.kind + ' is not a kind');
+  const fam = FAMILIES[old.family], id = 'redo_' + m.kind, { family, ...stats } = old; delete fam.kinds[m.kind];
+  FAMILIES[id] = { ...m, id, name: m.name || fam.name, atlas: 'foe_rd_' + m.kind, kinds: { [m.kind]: { ...stats, was: old.family, ...(m.stats || {}), cloth: m.cloth, flame: m.flame } } };
+  KINDS[m.kind] = { ...FAMILIES[id].kinds[m.kind], family: id };
+  // What a foe is given by another (the Ward-weaver's ward: e.ward ticks, e.wardN blows turned) holds for a remade kind
+  // whatever its own module does: the ward runs down each think, and turns a blow its own hit() has let through.
+  const F0 = FAMILIES[id], think = m.think, hit = m.hit;
+  F0.think = (e, F) => { if (e.ward > 0 && --e.ward <= 0) e.wardN = 0; if (think) think(e, F); };
+  F0.hit = (e, dmg, a, F) => { const r = hit ? hit(e, dmg, a, F) : undefined; if (r === false) return false; if (e.wardN > 0) { e.wardN--; if (!e.wardN) e.ward = 0; F.spawnFx('burst', e.x, e.y - 30); F.sfx('tick'); return false; } return r; };
 }
 // the kinds that may walk an area's rooms, for the castle builder
 export const kindsFor = (area) => Object.keys(KINDS).filter((k) => (KINDS[k].areas || []).includes(area) && KINDS[k].spawn !== 'place');

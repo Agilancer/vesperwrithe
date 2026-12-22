@@ -5,7 +5,7 @@ const base = (T, PY, H) => { for (let x = 0; x < W; x++) for (let y = PY; y < H;
 
 // 31. a pierced screen: marble slabs cut with quatrefoils and roundels, the moonlit garden showing through, a plain rail above
 export function quatrefoilScreen() { const H = 216, T = new Tx(H), PY = 196, G = new Tx(H);
-  garden(G, 0, 30, W, PY, { hz: 150, seed: 3, v: 0 }); for (let k = 0; k < 4; k++) garden(G, 128 * k + 20, 30, 128 * k + 108, PY, { hz: 150, seed: 5 + k, v: [3, 1, 4, 2][k] });
+  garden(G, 0, 30, W, PY, { hz: 150, seed: 3, v: 0 }); for (let k = 0; k < 4; k++) garden(G, 128 * k + 20, 30, 128 * k + 108, PY, { hz: 150, seed: 5 + k, v: [5, 1, 4, 2][k] });
   marble(T, 0, 30, W, PY, 3.5, { seed: 300 });
   for (let r = 0; r < 3; r++) for (let c = 0; c < 16; c++) { const cx = 16 + c * 32, cy = 62 + r * 40, n = [4, 4, 6][(c + r) % 3], pr = foilP(cx, cy, 14, n, n === 4 ? Math.PI / 4 : -Math.PI / 2); paste(T, G, pr, cx - 16, cy - 16, cx + 17, cy + 17); }
   for (let r = 0; r < 3; r++) for (let c = 0; c < 16; c++) { const cx = 16 + c * 32, cy = 62 + r * 40, n = [4, 4, 6][(c + r) % 3], pr = foilP(cx, cy, 14, n, n === 4 ? Math.PI / 4 : -Math.PI / 2); for (let y = cy - 16; y < cy + 17; y++) for (let x = cx - 16; x < cx + 17; x++) if (pr(x, y) && (!pr(x + 1, y) || !pr(x, y - 1))) T.px(x, y, at(Mb, 5)); else if (pr(x, y) && (!pr(x - 1, y) || !pr(x, y + 1))) T.px(x, y, at(Mb, 1.6)); }
@@ -70,7 +70,7 @@ export function apseArcade() { const H = 232, T = new Tx(H), PY = 210;
   const nb = 8, bw = 64;
   for (let k = 0; k < nb; k++) { const cx = 32 + bw * k, hw = 18, ys = 108 + (k % 2 ? 0 : 0), open = lancet(cx, ys, hw), near = Math.abs(((cx + 224) % 512) - 256) < 100;
     fillP(T, open, cx - hw, 40, cx + hw + 1, PY - 28, (x, y) => at(E.glass, 1.2 + (hash(x >> 2, y >> 2, k) > 0.7 ? 0.5 : 0) + (x > cx + 3 ? 0.5 : 0)));
-    quarry(T, open, cx - hw, 40, cx + hw + 1, PY - 28, E.glass, 1.4 + (k % 3 === 1 ? 0.7 : 0), { seed: k + 4, p: 6, light: (x) => (x > cx + 3 ? 1 : 0), pick: (x, y) => (k === 3 && y > 150 && y < 170 ? E.glassG : k === 6 && y > 130 && y < 150 ? E.glassR : null) });
+    quarry(T, open, cx - hw, 40, cx + hw + 1, PY - 28, E.glass, 1.4 + (k % 3 === 1 ? 0.7 : 0), { seed: k + 4, p: 6, light: (x) => (x > cx + 3 ? 1 : 0) });
     for (let y = 70; y < PY - 28; y++) T.px(cx, y, at(Mb, 3.2)); ring(T, 'lancet', cx, ys, hw, 5, PY - 28, Mb, 4.2, { seed: 380 + k, n: 6 });
     for (let x = cx - hw - 5; x <= cx + hw + 5; x++) { T.px(x, PY - 28, at(Mb, 5)); T.px(x, PY - 27, at(Mb, 2)); } }
   for (let k = 0; k < nb; k++) { const px = bw * k; for (let y = 24; y < PY; y++) for (let x = px - 7; x < px + 7; x++) { const u = (x - px + 7) / 14; T.px(x, y, at(Mb, 3.5 + (u < 0.14 ? -1.1 : u > 0.8 ? 0.8 : 0.2))); } shaft(T, px, 80, PY, 10, Mb, 3.9, { cap: 8, base: 8 }); for (let x = px - 9; x < px + 9; x++) for (let j = 0; j < 3; j++) T.px(x, 24 + j, at(Mb, [5, 3, 2][j])); }

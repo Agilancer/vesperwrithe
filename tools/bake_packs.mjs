@@ -17,6 +17,7 @@ import {orders} from './art/foes/_orders.mjs';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { polish } from './art/foes/_polish.mjs';
+import { applyRedo } from './art/foes/_redo.mjs';
 import { DESIGN } from './art/foes/_armiger.mjs';
 
 export async function bakePacks(data, out = 'assets', filter = '') {
@@ -43,8 +44,12 @@ export async function bakePacks(data, out = 'assets', filter = '') {
       // speculars, no texture laid over them. The family passes leave it as painted.
       if (dir === 'foes') for (const [id, k] of Object.entries(r.meta.kinds || {})) if (DESIGN[id]) { k._polish = false; k._relief = false; }
       if (dir === 'foes' && !process.env.NOPOLISH) { const st = polish(r.atlas, r.meta); if (st.lifted.length) console.log('  lifted a step:', st.lifted.join(', ')); }   // the finishing pass (tools/art/foes/_polish.mjs)
-      if (dir === 'foes') { const ext = orders(r.atlas, r.meta); if (ext) { r.meta.orders = 'arts_' + name; save(r.meta.orders, ext.atlas, ext.meta); } }
+      // kinds remade from scratch (tools/art/foes/redo/<family>/<kind>.mjs) take their places in the sheet, and have no borrowed techniques
+      const redone = dir === 'foes' ? await applyRedo(r, f.slice(0, -4), process.env.REDO) : [];
+      if (dir === 'foes') { const ext = orders(r.atlas, r.meta); if (ext) { for (const k of redone) delete ext.meta.kinds[k.kind]; r.meta.orders = 'arts_' + name; save(r.meta.orders, ext.atlas, ext.meta); }
+        else if (data.atlases['arts_' + name]) { delete data.atlases['arts_' + name]; fs.rmSync(`${out}/packs/arts_${name}.png`, { force: true }); console.log('  dropped arts_' + name + ': no borrowed techniques are left in this family'); } }
       save(name, r.atlas, r.meta);
+      for (const k of redone) save(k.name, k.atlas, k.meta);
     }
   }
   const d = new URL('./art/packs/', import.meta.url);
@@ -63,6 +68,18 @@ export async function bakePacks(data, out = 'assets', filter = '') {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const f = 'assets/art.json', data = JSON.parse(fs.readFileSync(f, 'utf8'));
-  await bakePacks(data, 'assets', process.argv[2] || ''); fs.writeFileSync(f, JSON.stringify(data));
+  // Several painters may bake their own packs at once in one checkout: the bake works on its own reading of art.json,
+  // and only what THIS run made or dropped is laid into the file as it then stands, under a lock (a folder beside it),
+  // written whole to a new file and moved into place.
+  const f = 'assets/art.json', data = JSON.parse(fs.readFileSync(f, 'utf8')), was = new Map(Object.entries(data.atlases).map(([k, v]) => [k, JSON.stringify(v)]));
+  await bakePacks(data, 'assets', process.argv[2] || '');
+  const lock = 'assets/.art.lock', t0 = Date.now();
+  for (;;) { try { fs.mkdirSync(lock); break; } catch (e) { if (e.code !== 'EEXIST') throw e; if (Date.now() - t0 > 60000) { console.warn('bake: a stale lock, taken over'); break; } Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40 + Math.random() * 60); } }
+  try {
+    const now = JSON.parse(fs.readFileSync(f, 'utf8'));
+    for (const [k, v] of Object.entries(data.atlases)) if (was.get(k) !== JSON.stringify(v)) now.atlases[k] = v;
+    for (const k of was.keys()) if (!(k in data.atlases)) delete now.atlases[k];
+    for (const k of Object.keys(data)) if (k !== 'atlases' && JSON.stringify(data[k]) !== JSON.stringify(now[k])) now[k] = data[k];
+    fs.writeFileSync(f + '.tmp', JSON.stringify(now)); fs.renameSync(f + '.tmp', f);
+  } finally { fs.rmSync(lock, { recursive: true, force: true }); }
 }

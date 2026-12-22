@@ -92,12 +92,12 @@ const ROOM = {
     vice(K, 5, 23);
     K.plat(55, 64, 11, 'osp_sarcophagus_row');
     K.par('par_deep_galleries', 0.4, 60, { dim: 0.35 });
-    K.wall('os_tufa_pick', 0, 0, 26, 49).wall('os_tufa_pick', 53, 0, 79, 49).wall('os_arcosolium_run', 27, 30, 52, 49, 0.62).wall('os_loculi_tiers', 1, 25, 16, 44, 0.64).wall('os_loculi_tiers', 63, 25, 78, 44, 0.64)
+    K.wall('os_tufa_pick', 0, 0, 26, 49).wall('os_tufa_pick', 53, 0, 79, 49).wall('os_tufa_pick', 27, 0, 52, 7).wall('os_arcosolium_run', 27, 30, 52, 49, 0.62).wall('os_loculi_tiers', 1, 25, 16, 44, 0.64).wall('os_loculi_tiers', 63, 25, 78, 44, 0.64)
       .band('par_crossing', 1, 26, 23, { dim: 0.5 }).band('par_crossing', 53, 78, 23, { dim: 0.5, dx: 200 }).band('par_sil_arches', 27, 52, 22, { dim: 0.35 });
     K.prop('bgobj/osb_arcosolium_chapel', 39.5, 36, { dim: 0.08 }).prop('extras/ex_fresco_pier', 28, 48).prop('extras/ex_fresco_pier', 51, 48).prop('extras/ex_tufa_pillar', 22, 48, { dim: 0.25 }).prop('extras/ex_tufa_pillar', 57, 48, { dim: 0.25 })
       .prop('sf_prie_dieu', 34, 36).prop('sf_votive_table', 45, 36).prop('sf_lamp_tree', 31, 36).prop('sf_lamp_tree', 48, 36).prop('sf_pilgrim_rest', 12, 48).prop('sf_situla_stand', 68, 48).prop('sf_bone_bench', 8, 48).prop('sf_step_ladder', 24, 48, { dim: 0.2 })
-      .prop('sw_ex_votos', 14, 19).prop('sw_votive_cross', 72, 19).prop('extras/ex_tabula_ghost', 68, 14).prop('extras/ex_pilgrim_marks', 10, 40).prop('extras/ex_fresco_flake', 70, 40).prop('sx_plaster_flakes', 26, 48).prop('sx_lamp_sherds', 60, 48);
-    for (const x of [24, 54]) K.hang('sc_dove_lamp', x, 2); K.hang('sc_bone_corona', 39.5, 2);
+      .prop('sw_ex_votos', 14, 19).prop('sw_votive_cross', 74, 34).prop('extras/ex_tabula_ghost', 68, 14).prop('extras/ex_pilgrim_marks', 10, 40).prop('extras/ex_fresco_flake', 70, 40).prop('sx_plaster_flakes', 26, 48).prop('sx_lamp_sherds', 60, 48);
+    for (const x of [24, 54]) K.hang('sc_dove_lamp', x, 2); K.hang('sc_bone_corona', 39.5, 8);
     lamps(K, 48, 5, 74); arms(K, 23, 13, 66);
     K.candles(48, 14, 66); K.candles(36, 33, 46); K.candles(23, 75);
     K.ent('chest', 60, 11, { item: 'arms', id: r.id + ':shelf', far: true }).ent('chest', 39, 36, { item: 'gold', id: r.id });   // the pilgrims' offering chest before the tombs: it parts the podium, so each dog-leg is a stair of its own, walked from its foot (src/rooms.js flightAt)
@@ -115,8 +115,8 @@ const ROOM = {
     K.down(22, 27, 9).solid(31, 36, 33, 37).plat(34, 38, 36, 'osp_shoring_deck');
     K.up(19, 47, 12).solid(1, 48, 18, 49).solid(31, 48, 38, 49);
     K.down(19, 48, 13).solid(32, 61, 38, 62).up(20, 72, 12); trap(r, 8, 'osp_chain_lamp_gantry');
-    K.par('par_sil_pillars', 0.5, 40, { dim: 0.3 });
-    K.wall('os_tufa_pick', 0, 0, 12, 74).wall('os_tufa_pick', 30, 0, 39, 74).wall('os_tufa_pick_b', 13, 0, 29, 12, 0.66).wall('os_loculi_tiers', 1, 30, 12, 46, 0.64).wall('os_loculi_tiers', 30, 50, 38, 60, 0.64)
+    K.par('par_sil_pillars', 0.5, 40, { dim: 0.3 }); r.noPlate = true;   // the shaft's back is open to the far pillars: the district plate's skyline (src/landmarks.js) would stand pale in its lowest storey
+    K.wall('os_tufa_pick', 0, 0, 12, 74).wall('os_tufa_pick', 30, 0, 39, 74).wall('os_tufa_pick_b', 13, 0, 29, 12, 0.66).wall('os_loculi_tiers', 1, 30, 12, 46, 0.64).wall('os_loculi_tiers', 30, 50, 38, 60, 0.64).wall('os_tufa_pick', 13, 27, 29, 31, 0.66).wall('os_tufa_pick', 13, 48, 29, 56, 0.66)
       .band('par_sil_lucernarium', 5, 36, 27, { dim: 0.18 }).band('par_sil_lucernarium', 5, 36, 48, { dim: 0.24 }).band('par_sil_lucernarium', 5, 36, 73, { dim: 0.3 });
     K.prop('sw_hand_rope', 26, 31).prop('sw_hand_rope', 24, 42).prop('sw_hand_rope', 25, 54).prop('sw_hand_rope', 26, 67).prop('sf_drip_basin', 15, 27).prop('sf_pilgrim_rest', 5, 48).prop('sf_tufa_fall', 34, 73).prop('sf_block_rollers', 6, 73)
       .prop('extras/ex_lime_seep', 3, 12).prop('extras/ex_lime_seep', 36, 30).prop('extras/ex_salt_bloom', 8, 58).prop('extras/ex_pilgrim_marks', 34, 20).prop('extras/ex_root_crack', 37, 44, { flip: true }).hang('extras/ex_lucernarium_mouth', 20.5, 2);
@@ -138,16 +138,16 @@ const ROOM = {
     K.plat(62, 100, 12, 'osp_loculus_lip').down(101, 12, 11);
     K.solid(40, 2, 44, 8).solid(112, 2, 118, 7);
     trap(r, 125); trap(r, 84); trap(r, 32); slab(r, 50, 23);
-    K.wall('os_tufa_pick', 0, 0, 159, 24).wall('os_loculi_tiers', 15, 3, 148, 21, 0.62).wall('os_fresco_faded', 27, 9, 49, 21, 0.62);
+    K.wall('os_tufa_pick', 0, 0, 159, 24).wall('os_loculi_tiers', 15, 3, 148, 21, 0.62).wall('os_fresco_faded', 15, 9, 48, 21, 0.62);
     K.prop('large/lg_arcosolium', 68, 23, { dim: 0.08 }).prop('large/lg_arcosolium', 96, 23, { dim: 0.08, flip: true }).prop('large/lg_sarcophagus', 42, 23, { dim: 0.1 }).prop('bgobj/osb_pilgrim_shrine', 22, 23, { dim: 0.2 }).prop('bgobj/osb_fresco_apse', 133, 23, { dim: 0.25 })
-      .prop('sf_step_ladder', 120, 23).prop('sf_tile_stack', 114, 23).prop('sf_votive_table', 153, 12).prop('sf_pilgrim_rest', 6, 12).prop('sf_loculus_slabs', 80, 23).prop('sf_amphora_broken', 108, 23).prop('sf_sarc_front', 60, 23).prop('sf_painter_trestle', 28, 23)
+      .prop('sf_step_ladder', 120, 23).prop('sf_tile_stack', 114, 23).prop('sf_votive_table', 153, 12).prop('sf_pilgrim_rest', 6, 12).prop('sf_loculus_slabs', 80, 23).prop('sf_amphora_broken', 108, 23).prop('sf_sarc_front', 60, 23).prop('sf_painter_trestle', 28, 23).prop('extras/ex_fresco_pier', 49, 23)
       .prop('extras/ex_open_loculus_a', 80, 8).prop('extras/ex_open_loculus_b', 92, 7).prop('extras/ex_tabula_ghost', 70, 7).prop('sw_closing_slab', 86, 10).prop('sw_fenestella', 76, 19).prop('extras/ex_pilgrim_marks', 108, 17).prop('extras/ex_fresco_flake', 36, 12)
       .prop('sx_tile_shards', 112, 23).prop('sx_plaster_flakes', 46, 23).prop('sx_slab_broken', 57, 23);
     for (const x of [30, 58, 106, 130]) K.hang('sc_smoke_bell', x, 2);
-    lamps(K, 23, 46, 78, 110); arms(K, 12, 152, 10); arms(K, 23, 28, 60, 94, 132);
+    lamps(K, 23, 46, 78, 110); arms(K, 12, 152, 10); arms(K, 23, 34, 60, 88, 126);
     K.candles(23, 40, 66, 106, 134); K.candles(12, 72, 96);
     K.ent('chest', 64, 12, { item: 'gold', id: r.id });
-    K.foe('boneshield', 116, 23).foe('boneshield', 70, 23).foe('bonelobber', 68, 12).foe('bonelobber', 62, 23).foe('chatterskull', 44, 23).foe('chatterskull', 58, 23).foe('chatterskull', 104, 23).foe('chatterskull', 94, 12); r.debut = 'boneshield'; r.calm = [[1, 5, 14, 12]];
+    K.foe('boneshield', 116, 23).foe('boneshield', 70, 23).foe('bonelobber', 68, 12).foe('bonelobber', 62, 23).foe('chatterskull', 44, 23).foe('chatterskull', 58, 23).foe('chatterskull', 104, 23).foe('chatterskull', 73, 12); r.debut = 'boneshield'; r.calm = [[1, 5, 14, 12]];
   },
   // REWARD (the dive's). The Pit Stair: one long flight down the side of the charnel shaft, from the winders under the
   // Long Gallery to a tomb's plinth by the chapel's door. The floor at its foot is slabs over the pit, and one of them is cracked through:
@@ -159,14 +159,14 @@ const ROOM = {
     K.solid(1, 23, 12, 24); vice(K, 4, 23);
     K.down(13, 23, 21).solid(30, 44, 38, 47).solid(1, 48, 38, 49); slab(r, 10, 48);   // the flight comes down onto the plinth of a tomb, four rows over the floor: the floor does not run on under it, so it is walked (flightAt: a bridge)
     K.solid(1, 58, 16, 59).up(5, 57, 7).plat(12, 13, 51, LIP).down(17, 58, 15);
-    K.wall('os_tufa_pick', 0, 0, 39, 49).wall('os_skull_band', 0, 50, 39, 74, 0.66).wall('os_stone_ossuaries', 13, 26, 38, 44, 0.66)
+    K.wall('os_tufa_pick', 0, 0, 39, 49).wall('os_skull_band', 0, 50, 39, 74, 0.66).wall('os_loculi_tiers', 13, 3, 38, 25, 0.64).wall('os_stone_ossuaries', 13, 26, 38, 44, 0.66)
       .band('par_sil_skull_piles', 1, 38, 73, { dim: 0.3 });
     K.prop('bgobj/osb_skull_pyramid', 30, 73, { dim: 0.12 }).prop('large/lg_skull_rack', 20, 73, { dim: 0.1 }).prop('sf_bone_bin', 36, 73).prop('sf_bone_load', 10, 73).prop('sx_bone_drift', 26, 73).prop('sf_ossuary_box', 36.5, 44).prop('sf_bone_bench', 24, 48).prop('extras/ex_skull_cornice', 34, 48, { dy: -2 })
       .prop('sf_sorting_bench', 6, 23).prop('extras/ex_salt_bloom', 30, 12).prop('extras/ex_soot_licks', 36, 40).prop('sx_bone_drift', 15, 58).hang('sc_incense_burner', 26, 2).hang('sc_spoil_bucket', 34, 50);
-    lamps(K, 44, 34); lamps(K, 73, 37); arms(K, 23, 10); arms(K, 48, 5); arms(K, 58, 15);
+    lamps(K, 44, 34); lamps(K, 73, 37); arms(K, 23, 10); arms(K, 17, 30); arms(K, 48, 5); arms(K, 58, 15);
     K.candles(48, 20);
     K.ent('chest', 2, 58, { item: 'arms', id: r.id, far: true }).ent('chest', 4, 73, { item: 'gold', id: r.id + ':pit', far: true });
-    K.foe('spider', 24, 2).foe('spider', 34, 2).foe('spider', 28, 50).foe('spider', 36, 50).foe('spider', 8, 60).foe('bonecrawler', 24, 73).foe('bonecrawler', 30, 73).foe('bonecrawler', 36, 73).foe('bonecrawler', 12, 73); r.debut = 'bonecrawler';   // (the room's whole count is named: nothing is hung under the slab he falls through)
+    K.foe('spider', 24, 2).foe('spider', 34, 2).foe('spider', 28, 50).foe('spider', 36, 50).foe('spider', 8, 60).foe('bonecrawler', 21, 73).foe('bonecrawler', 24, 73).foe('bonecrawler', 36, 73).foe('bonecrawler', 12, 73); r.debut = 'bonecrawler';   // (the room's whole count is named: nothing is hung under the slab he falls through)
     r.calm = [[1, 50, 18, 58]];
   },
   // REST, SET PIECE. The Bone Chapel: the approach to the Colossus. Nothing walks in it. The loft (the Long Gallery's
@@ -177,8 +177,8 @@ const ROOM = {
     Bo(K, 'os_floor_knuckles', 'os_ceil_bone_coffers'); K.air(1, 2, 38, 72);
     K.solid(1, 23, 20, 24).down(21, 23, 13).solid(34, 36, 38, 37).up(22, 47, 12).solid(21, 48, 38, 49);
     K.up(9, 59, 12).solid(1, 60, 8, 61).down(9, 60, 13); trap(r, 12, 'osp_bone_cornice');
-    K.wall('os_bone_ends', 0, 0, 39, 74).wall('os_skull_band', 1, 25, 20, 46, 0.66).wall('os_vertebra_garland', 21, 3, 38, 20, 0.66)
-      .band('par_bone_nave', 1, 38, 73, { dim: 0.5 }).band('par_sil_chandeliers', 1, 38, 23, { dim: 0.3 });
+    K.wall('os_bone_ends', 0, 0, 39, 74).wall('os_skull_band', 1, 25, 20, 46, 0.66).wall('os_vertebra_garland', 1, 2, 38, 9, 0.66)
+      .band('par_bone_nave', 1, 38, 73, { dim: 0.5 });
     K.prop('bgobj/osb_bone_altar_wall', 28.5, 73, { dim: 0.06 }).prop('large/lg_bone_monstrance', 36.5, 73).prop('sf_prie_dieu', 24, 73).prop('sf_bone_chair', 6, 73).prop('sf_chasse_pillar', 33, 48).prop('sf_garland_stand', 28, 44).prop('sf_bell_frame', 4, 23)
       .prop('sf_register_lectern', 26, 48).prop('sf_bone_lamp', 31, 48).prop('sf_bone_lamp', 15, 23).prop('extras/ex_bone_newel', 22, 73).prop('extras/ex_bone_column', 20, 23, { dim: 0.2 }).prop('sw_bone_dial', 8, 14).prop('sw_bone_chalice', 3, 56).prop('extras/ex_skull_cornice', 6, 34).prop('extras/ex_skull_cornice', 14, 34).prop('sw_bone_dial', 10, 42).hang('sc_bone_corona', 12, 2);
     lamps(K, 73, 5); lamps(K, 60, 3); arms(K, 36, 36);
@@ -208,11 +208,11 @@ const ROOM = {
     K.solid(1, 14, 5, 22).down(6, 14, 9, 22).up(63, 22, 9, 22).solid(72, 14, 78, 22).solid(36, 2, 43, 8);
     K.plat(24, 30, 17, 'osp_skull_cornice').plat(50, 56, 17, 'osp_skull_cornice'); trap(r, 15);
     K.wall('os_tufa_pick', 0, 0, 39, 24).wall('os_bone_ends', 40, 0, 79, 24).wall('os_bone_ends_b', 36, 9, 43, 22, 0.66).band('par_bone_rows', 16, 62, 23, { dim: 0.5 });
-    K.prop('bgobj/osb_skull_pyramid', 40, 23, { dim: 0.1 }).prop('sf_bone_load', 26, 23).prop('sf_sorting_bench', 58, 23).prop('sf_bone_bin', 22, 23).prop('sf_ossuary_box', 48, 23).prop('extras/ex_skull_cornice', 22, 9).prop('extras/ex_skull_cornice', 58, 9)
-      .prop('sx_bone_drift', 34, 23).prop('sx_bone_drift', 54, 23).prop('sw_bone_dial', 66, 8).hang('sc_bone_corona', 20, 2).hang('sc_bone_corona', 58, 2);
-    lamps(K, 23, 22, 60); arms(K, 14, 4, 75);
+    K.prop('bgobj/osb_skull_pyramid', 40, 23, { dim: 0.1 }).prop('sf_bone_load', 26, 23).prop('sf_sorting_bench', 58, 23).prop('sf_bone_bin', 22, 23).prop('sf_ossuary_box', 48, 23).prop('extras/ex_skull_cornice', 22, 9)
+      .prop('sx_bone_drift', 34, 23).prop('sx_bone_drift', 54, 23).prop('sw_bone_dial', 66, 8).hang('sc_bone_corona', 20, 2).hang('sc_bone_corona', 52, 2);
+    lamps(K, 23, 18, 60); arms(K, 14, 4, 75);
     K.candles(23, 32, 48);
-    K.foe('knitbones', 30, 23).foe('knitbones', 42, 23).foe('chatterskull', 36, 23).foe('bonehound', 56, 23); r.debut = 'bonehound';   // the first Ribcage Cur, at the far end of the rows from the rest
+    K.foe('knitbones', 38, 23).foe('knitbones', 45, 23).foe('chatterskull', 41, 23).foe('bonehound', 56, 23); r.debut = 'bonehound';   // the first Ribcage Cur, at the far end of the rows from the rest
     r.scen = { type: 'ambush', title: 'THE ROWS STAND UP', text: 'THE WAYS ARE SEALED. PUT THE ROWS BACK TO REST.', zone: [18, 10, 60, 23],
       waves: [[at('knitbones', 28, 23), at('knitbones', 48, 23), at('chatterskull', 40, 23)], [at('bonehound', 24, 23), at('bonehound', 58, 23), at('bonelobber', 53, 17), at('knitbones', 36, 23, { elite: true })], [at('knitbones', 30, 23), at('bonelobber', 27, 17)]] };
   },
@@ -245,7 +245,7 @@ const ROOM = {
       .hang('sc_spoil_bucket', 26, 25).hang('sc_bone_corona', 30, 2);
     lamps(K, 48, 4); arms(K, 23, 4, 34);
     K.candles(48, 16);
-    K.foe('bonecantor', 6, 36).foe('chatterskull', 20, 48).foe('chatterskull', 24, 48).foe('duskbat', 32, 2); r.debut = 'bonecantor'; r.calm = [[1, 42, 13, 48]];
+    K.foe('bonecantor', 6, 36).foe('chatterskull', 23, 48).foe('chatterskull', 25, 48).foe('duskbat', 32, 2); r.debut = 'bonecantor'; r.calm = [[1, 42, 13, 48]];
   },
   // SET PIECE AT ITS END. The Long Store: four bays of stone ossuaries on two floors. He comes in high, on a bench of
   // the rock, and goes down its stair; an Ossuary Scorpion has the first bay to itself (the first of them). The east
@@ -256,7 +256,7 @@ const ROOM = {
     Tu(K, 'os_floor_signinum', 'os_ceil_ribbed'); K.air(1, 2, 158, 22);
     K.solid(1, 15, 22, 22).down(23, 15, 8, 22); vice(K, 84, 23);
     K.up(95, 22, 11).plat(106, 157, 12, 'osp_shoring_deck').up(146, 11, 10).plat(156, 157, 2, LIP);
-    K.solid(40, 2, 46, 9).plat(58, 64, 17, 'osp_ossuary_stack');
+    K.solid(40, 2, 46, 9).plat(58, 64, 17, 'osp_ossuary_stack').plat(149, 154, 17, 'osp_ossuary_stack');   // (the east shelf: from the strongbox up through the deck to the font's flight, not back round by the stair)
     for (const x of [106.1, 120, 134, 148]) K.pole(x, 13, 23, TIMBER);
     K.wall('os_tufa_pick', 0, 0, 159, 24).wall('os_stone_ossuaries', 47, 3, 158, 21, 0.64).band('par_ossuary_store', 1, 22, 15, { dim: 0.5 });
     K.prop('bgobj/osb_ossuary_shelves', 70, 23, { dim: 0.25 }).prop('large/lg_sarcophagus', 134, 23, { dim: 0.1 }).prop('sf_step_ladder', 150, 23).prop('sf_block_rollers', 110, 23).prop('sf_tile_stack', 101, 23).prop('sf_mortar_tub', 36, 23).prop('sf_column_drum', 52, 23)
@@ -274,7 +274,7 @@ const ROOM = {
   ossuary_3r(r, K) {
     Bo(K, 'os_floor_formae', 'os_ceil_smoke', 'os_tufa_pick'); K.air(1, 2, 38, 22).solid(28, 2, 38, 8); vice(K, 8, 23);
     K.wall('os_tufa_pick', 0, 0, 39, 24).wall('os_bone_ends_b', 22, 9, 38, 22, 0.66).band('par_sil_crypt', 1, 38, 23, { dim: 0.3 });
-    K.prop('sf_loculus_slabs', 24, 23).prop('sf_pick_basket', 30, 23).prop('sw_votive_cross', 26, 17).prop('extras/ex_root_crack', 35, 16).prop('sx_slab_broken', 19, 23).hang('sc_root_crack', 22, 2);
+    K.prop('sf_loculus_slabs', 24, 23).prop('sf_pick_basket', 30, 23).prop('sw_votive_cross', 31, 18).prop('extras/ex_root_crack', 35, 16).prop('sx_slab_broken', 19, 23).hang('sc_root_crack', 22, 2);
     lamps(K, 23, 4, 34);
     K.candles(23, 21);
     K.foe('bonecrawler', 22, 23).foe('bonecrawler', 26, 23); r.debut = 'bonecrawler'; r.calm = [[27, 17, 38, 23], [1, 15, 19, 23]];
@@ -287,19 +287,19 @@ const ROOM = {
   // pier, to the Burial Crossing's door.
   ossuary_3v(r, K) {
     Bo(K, 'os_floor_formae', 'os_ceil_bone_coffers'); K.air(1, 2, 158, 22);
-    K.solid(1, 19, 40, 22).up(73, 22, 4, 22).solid(77, 19, 158, 22);
+    K.solid(1, 19, 40, 22).down(41, 19, 4, 22).up(73, 22, 4, 22).solid(77, 19, 158, 22);   // a rock stair at either end of the crypt: no four-row wall on the short way to the font
     K.up(40, 18, 9).solid(49, 10, 97, 11).up(88, 9, 8).plat(96, 97, 2, LIP).solid(98, 2, 101, 11);
     K.solid(1, 2, 6, 6).solid(150, 2, 158, 8); trap(r, 48, 'osp_bone_cornice');
-    K.wall('os_bone_ends', 0, 0, 159, 24).wall('os_skull_band', 41, 12, 97, 22, 0.68).wall('os_vertebra_garland', 49, 2, 97, 9, 0.66)
+    K.wall('os_bone_ends', 0, 0, 159, 24).wall('os_skull_band', 41, 12, 97, 22, 0.68).wall('os_vertebra_garland', 49, 2, 97, 9, 0.66, true).wall('os_bone_ends', 41, 2, 48, 9, 0.64, true)
       .band('par_arms_wall', 1, 39, 19, { dim: 0.5 }).band('par_bone_nave', 102, 158, 19, { dim: 0.5 }).band('par_sil_crypt', 41, 97, 23, { dim: 0.3 });
     K.prop('bgobj/osb_bone_arms', 16, 19, { dim: 0.08 }).prop('bgobj/osb_bone_bellcote', 136, 19, { dim: 0.15 }).prop('extras/ex_bone_column', 110, 19, { dim: 0.15 }).prop('extras/ex_bone_column', 124, 19, { dim: 0.15 }).prop('extras/ex_bone_column', 148, 19, { dim: 0.15 })
       .prop('sf_bone_chair', 32, 19).prop('sf_chasse_pillar', 9, 19).prop('sf_bone_bench', 116, 19).prop('sf_bone_cabinet', 144, 19).prop('extras/ex_bone_newel', 86, 10).prop('sf_bone_lamp', 52, 10).prop('sf_bone_lamp', 78, 10).prop('sf_prie_dieu', 66, 10)
       .prop('sx_bone_drift', 60, 23).prop('sx_bone_drift', 128, 19).prop('sw_bone_dial', 108, 10).prop('sf_ossuary_box', 58, 23).prop('extras/ex_root_crack', 70, 16)
-      .hang('large/lg_bone_chandelier', 26, 2).hang('large/lg_bone_chandelier', 118, 2).hang('sc_bone_corona', 140, 9);
+      .hang('large/lg_bone_chandelier', 26, 2).hang('large/lg_bone_chandelier', 118, 2).hang('sc_bone_corona', 146, 9);
     lamps(K, 19, 8, 106); arms(K, 10, 58, 82); arms(K, 23, 56);
     K.candles(19, 36, 114, 142); K.candles(10, 62);
     K.ent('chest', 4, 19, { item: 'arms', id: r.id });
-    K.foe('bonegiant', 24, 19).foe('bonecrawler', 63, 23).foe('bonecrawler', 69, 23).foe('knitbones', 112, 19).foe('knitbones', 130, 19).foe('knitbones', 70, 10); r.debut = 'bonegiant'; r.calm = [[138, 10, 158, 19]];
+    K.foe('bonegiant', 24, 19).foe('bonecrawler', 63, 23).foe('bonecrawler', 69, 23).foe('knitbones', 105, 19).foe('knitbones', 124, 19).foe('knitbones', 70, 10); r.debut = 'bonegiant'; r.calm = [[138, 10, 158, 19]];
   },
   // TEST, the deepest gallery. The Deep End: the oldest rows, going down. From the Well's door the floor falls away
   // west in three broad steps of the rock, a stair cut in each, to the earth at the bottom, where the crawlers lie, the
@@ -318,7 +318,7 @@ const ROOM = {
     lamps(K, 23, 4, 46); arms(K, 19, 74); arms(K, 15, 94); arms(K, 11, 130, 152);
     K.candles(23, 30); K.candles(19, 62); K.candles(15, 104); K.candles(11, 140);
     K.ent('chest', 60, 19, { item: 'gold', id: r.id });
-    K.foe('bonecrawler', 26, 23).foe('bonecrawler', 34, 23).foe('bonecrawler', 42, 23).foe('knitbones', 72, 19).foe('knitbones', 96, 15).foe('bonecantor', 106, 15).foe('knitbones', 130, 11);
+    K.foe('bonecrawler', 33, 23).foe('bonecrawler', 36, 23).foe('bonecrawler', 42, 23).foe('knitbones', 72, 19).foe('knitbones', 96, 15).foe('bonecantor', 106, 15).foe('knitbones', 130, 11);
     r.scen = { type: 'hunt', title: 'THE CANTOR OF THE ROWS', text: 'THE DEAD STAND WHILE HE SINGS. CUT DOWN THE CANTOR.', note: 'CUT DOWN THE CANTOR', won: 'THE ROWS ARE SILENT', zone: [52, 2, 113, 19],
       mark: { kind: 'bonecantor' }, spots: [P(64, 19), P(102, 15)], guard: [{ kind: 'knitbones', dx: 48 }, { kind: 'knitbones', dx: -48 }], pool: ['knitbones', 'chatterskull', 'knitbones'], points: [P(56, 19), P(76, 19), P(90, 15), P(110, 15), P(124, 11), P(40, 23)], max: 3, every: 130 };
   },
