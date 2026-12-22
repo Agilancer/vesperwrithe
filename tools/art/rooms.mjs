@@ -7,4 +7,5 @@ export const PAINTERS = {
   rookeries: () => import('./phobos/rookeries.mjs'),
   barracks: () => import('./phobos/barracks.mjs'),
   boneyards: () => import('./phobos/boneyards.mjs'),
+  wharf: () => import('./phobos/wharf.mjs'),
 };

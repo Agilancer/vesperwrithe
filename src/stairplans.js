@@ -184,7 +184,7 @@ export const STAIR_PLANS = {
   "stacks_23": [
     ["tzxc7b",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "tanners_1": [
-    ["jog67f",3,"5,23,5,1,10,5,,t;14,18,9,1,23,4,3,;25,9,7,-1,18,0,,",3,"fallback: 5,22/5 (3 flights, 20 of 20 tried, none walks)"]],
+    ["jam5p9",3,"10,23,5,1,15,5,,t;19,18,9,1,28,4,3,;30,9,7,-1,23,0,,",3,"fallback: 10,22/5 (3 flights, 20 of 20 tried, none walks)"]],
   "tanners_3": [
     ["121a75o",5,"5,23,6,1,11,4,3,;13,17,8,-1,5,4,3,;3,9,7,1,10,0,,",3,"fallback: 5,22/6 (3 flights, 28 of 28 tried, none walks)"]],
   "tanners_4": [
@@ -223,20 +223,6 @@ export const STAIR_PLANS = {
     ["1psi0f7",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_z": [
     ["1yoir",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
-  "wharf_2": [
-    ["1150dlq",12,"107,17,5,1,112,4,3,;114,12,10,-1,104,0,,",3]],
-  "wharf_3": [
-    ["1mfs1un",5,"29,23,8,-1,21,4,3,;19,15,13,1,32,0,,",3,"fallback: 29,22\\8 (2 flights, 28 of 28 tried, none walks)"]],
-  "wharf_4": [
-    ["h5k5i",4,"23,23,6,-1,17,4,3,;15,17,8,1,23,4,3,;25,9,7,-1,18,0,,",3,"fallback: 23,22\\6 (3 flights, 20 of 20 tried, none walks)"]],
-  "wharf_6": [
-    ["xdyjq7",1,"63,17,5,-1,58,4,3,;56,12,10,1,66,0,,",3]],
-  "wharf_a": [
-    ["1vwoksn",12,"50,14,4,-1,46,4,3,;44,10,3,1,47,5,,t;51,7,5,1,56,0,,",3]],
-  "wharf_b": [
-    ["1p3yc52",3,"59,14,6,1,65,4,3,;67,8,6,-1,61,0,,",3]],
-  "wharf_h": [
-    ["1jkn97z",4,"25,23,10,1,35,3,2,;36,13,7,-1,29,3,2,;28,6,4,1,32,0,,",3]],
 };
 // 'the room under:the cell of its hatch' -> [column, direction, steps]: the flights that run on through the vault into the room over it (src/stairs.js throughHatches)
 export const THROUGH = {
@@ -394,7 +380,7 @@ export const THROUGH = {
   "stacks_1w:0": [18,-1,12],
   "stacks_1x:0": [21,1,13],
   "stacks_1y:0": [21,1,11],
-  "tanners_1:0": [18,-1,7],
+  "tanners_1:0": [23,-1,7],
   "tanners_3:0": [10,1,7],
   "tanners_5:1": [61,-1,9],
   "tanners_6:0": [24,1,13],
@@ -412,8 +398,11 @@ export const THROUGH = {
   "undercroft_r:1": [58,-1,12],
   "undercroft_s:0": [18,-1,12],
   "undercroft_z:1": [61,1,11],
-  "wharf_4:0": [18,-1,7],
-  "wharf_a:1": [56,1,5],
-  "wharf_b:1": [61,-1,6],
-  "wharf_h:0": [32,1,4],
+  "wharf_2:2": [104,1,21],
+  "wharf_3:0": [32,1,21],
+  "wharf_4:0": [18,-1,21],
+  "wharf_6:1": [65,-1,15],
+  "wharf_a:1": [56,1,21],
+  "wharf_b:1": [64,1,21],
+  "wharf_h:0": [32,1,21],
 };
