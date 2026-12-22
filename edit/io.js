@@ -4,6 +4,7 @@ import { names, LOOK_KEYS, printOf, keepCode } from '../src/roomedits.js';
 import { PIECES } from '../src/plates.js';
 export const FORMAT = 'vesperwrithe-room-edits', VERSION = 2, EDITS_PATH = 'src/roomedits.js';
 const ZOMBIES = ['walker', 'mourner', 'guard'];
+import { LOOKS } from '../src/chests.js';
 const THINGS = ['chest', 'candle', 'brazier', 'sign', 'vessel', 'save', 'warp', 'relic', 'seal', 'foe', 'boss', 'folk', 'npc', 'canvas', 'div', 'audio'];
 // what may be edited in a room painted whole (the road, the hall, the library, Bellmourn, the city gate): its picture is baked
 export const BAKED_KEYS = ['spawns', 'ents', 'zones', 'tiles'];
@@ -64,6 +65,7 @@ export function checkRooms(rooms, ctx, EDIT_KEYS) {
       const what = `thing ${i + 1} (${e && e.type})`; if (!e || !THINGS.includes(e.type)) return bad(`${what}: no such type`); inRoom(e, what);
       if (e.type === 'foe' && !kindOK(e.kind)) bad(`${what}: no such foe kind "${e.kind}"`);
       if (e.type === 'chest' && typeof e.item !== 'string') bad(`${what}: a chest needs an item`);
+      if (e.type === 'chest' && e.look && !LOOKS.includes(e.look)) bad(`${what}: no such chest "${e.look}"`);
       if (e.type === 'sign' && typeof e.text !== 'string') bad(`${what}: a sign needs text`);
     });
     const tf = frames && frames('tiles_' + r.theme);

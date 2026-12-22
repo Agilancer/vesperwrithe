@@ -1,8 +1,7 @@
-// The Gallowswood's painting kit: ramps, bark, limbs, leaf masses, stones, timber and warm light, shared by its
-// tileset (woods.mjs), its trees (woods_trees.mjs), its set pieces (woods_props.mjs) and its skies (woods_sky.mjs).
-// Rules (docs/ART_BIBLE.md): master ramps only, one light (the moon, upper right), hard bands, texture in clusters,
-// nothing rotated or scaled, no blending (dither only). Fire and lantern light is warm, close to its flame and clipped
-// to the thing it falls on (`warm`).
+// The Gallowswood's ramps, by the names its painters use (tools/art/woods.mjs lists them), and the first wood's bark, limbs,
+// leaf masses, stones and timber, which other lands still paint with (tools/art/collections). The wood's own trees and
+// stone are made in woods_forge.mjs and woods_works.mjs. Rules (docs/ART_BIBLE.md): master ramps only, one light (the moon,
+// upper right), hard bands, texture in clusters, nothing rotated or scaled.
 import { Img, hash, rng, clamp, lerp, bayer } from './px.mjs';
 import { ENV as E, FOES_BEASTS_RAW as FB, ZOMBIE as Z, PHOBOS as PH, PHOBOS_B2 as P2, FOES_DEAD_RAW as FD } from './palette.mjs';
 import { idx, cylTone, shifter } from './env.mjs';
@@ -18,25 +17,7 @@ export const OL = BK[0];
 // timber by night: the bark ramp (cool); firelight turns it to the warm wood ramp (`warm`)
 export const NW = [BK[0], BK[1], BK[2], BK[3], BK[4], BK[5]];
 export const outline = (img, c = OL) => img.outline(c);
-
 // ---------------------------------------------------------------- warm light
-// Fire and lantern light on a picture: every pixel within reach of the flame moves up its own ramp (two hard bands,
-// their edges stepped in 4 px blocks, never a compass line) and takes its warm cousin's colour. Only the picture's own
-// pixels change, so the light ends where the thing ends.
-const LAMPSTONE = [EA[0], EA[1], EA[2], EA[3], EA[4], EA[5], WD[4], WD[5]];
-const SH = shifter([ST, GR, BK, MO, EA, WD, RT, LF, OLV, IR, THATCH, RAG, BONE, GROT, ROPE, HIDE, WOLF, SACK, CHAR, ASH, GRAVE, BIR, AUT, YEW, DIRT, LAMPSTONE]);
-const WARMS = [{ from: ST, to: LAMPSTONE }, { from: GR, to: OLV }, { from: BK, to: WD }, { from: MO, to: OLV }, { from: GROT, to: [EA[1], EA[2], EA[3], EA[4], EA[5], WD[4], WD[5], THATCH[5]] }, { from: LF, to: [OLV[0], OLV[1], OLV[2], OLV[3], OLV[4], OLV[5], OLV[5], OLV[5]] }, { from: GRAVE, to: OLV }, { from: ASH, to: [EA[1], EA[2], EA[3], EA[4], EA[5], WD[5]] }];
-export function warm(img, cx, cy, r, o = {}) {
-  const sy = o.sy ?? 1, core = r * (o.core ?? 0.5);
-  for (let y = Math.max(0, Math.floor(cy - r * sy)); y < Math.min(img.h, cy + r * sy); y++) for (let x = Math.max(0, Math.floor(cx - r)); x < Math.min(img.w, cx + r); x++) {
-    const c = img.d[y * img.w + x]; if (!(c >>> 24)) continue; if (o.only && !o.only(x, y)) continue;
-    const d = Math.hypot((x >> 2) * 4 + 2 - cx, ((y >> 2) * 4 + 2 - cy) / sy); if (d > r) continue;
-    img.d[y * img.w + x] = SH(c, d <= core ? 2 : 1, WARMS);
-  }
-  return img;
-}
-// a dithered veil (transparency only): fn(x, y) -> 0..1 how dense, c the one colour
-export function veilImg(img, c, fn) { for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const d = fn(x, y); if (d > 0 && bayer(x, y) < d) img.px(x, y, c); } return img; }
 
 // ---------------------------------------------------------------- bark
 // A trunk from y0 down to y1 centred on cx: w wide at the top, wb at the foot (o.wf(v) may shape it instead), o.lean(v)
@@ -156,11 +137,6 @@ export function fringe(img, cx, cy, rx, ry, seed, o = {}) {
     if (o.top === false && sa < -0.3) continue;
     img.ellipse(x, y, s, s * 0.72, (px, py, u, v) => { const l = (u + ca * 0.6) * LIGHT[0] + (v + sa * 0.6) * LIGHT[1]; return idx(R, b + (l > 0.55 ? 2 : l > 0.05 ? 1 : l < -0.6 ? -1 : 0) - (sa > 0.6 ? 1 : 0)); }); }
 }
-// ragged tips hung under whatever is painted: in clumps three wide, the column's lowest leaf carried down
-export function hang(img, seed, R = FOL, b = 0, len = 6, ymax = 1e9) {   // ymax: nothing hangs under what ends below it (a bole's foot, its roots)
-  for (let x = 0; x < img.w; x++) { let yb = -1; for (let y = img.h - 1; y >= 0; y--) if (img.a(x, y)) { yb = y; break; } if (yb < 0 || yb > ymax) continue;
-    const h = Math.floor(hash(Math.floor(x / 3), 3, seed) * len); for (let j = 1; j <= h; j++) img.px(x, yb + j, idx(R, b - (j > h - 2 ? 1 : 0))); }
-}
 // a lobe of crown with its rim broken
 export function lobe(img, x, y, rx, ry, seed, o = {}) { mass(img, x, y, rx, ry, seed, o); fringe(img, x, y, rx, ry, seed + 31, { R: o.R, b: o.b, n: o.fr, top: o.top }); }
 // a curtain of hanging withies (a willow): strands two pixels wide from y0(x) down, their tips lit
@@ -201,11 +177,6 @@ export function boulder(img, x0, y0, w, h, seed, o = {}) {
 export function vnoise(x, y, c, seed) { const fx = x / c, fy = y / c, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, s = (q) => q * q * (3 - 2 * q), h = (a, b) => hash(a, b, seed);
   return (h(i, j) * (1 - s(u)) + h(i + 1, j) * s(u)) * (1 - s(v)) + (h(i, j + 1) * (1 - s(u)) + h(i + 1, j + 1) * s(u)) * s(v); }
 export const fbm = (x, y, c, seed) => vnoise(x, y, c, seed) * 0.55 + vnoise(x, y, c / 2, seed + 7) * 0.3 + vnoise(x, y, c / 4, seed + 13) * 0.15;
-// the moon on a rounded surface whose normal is (nx, ny, nz) (ny down): -1..1, lit from the upper right and toward the eye
-const LMx = 0.5, LMy = -0.62, LMz = 0.6, LMn = Math.hypot(LMx, LMy, LMz);
-export const moonOn = (nx, ny, nz) => (nx * LMx + ny * LMy + nz * LMz) / LMn;
-// the normal of a dome (an ellipse's upper half seen side on) at its normalised (u, v)
-export const domeN = (u, v) => { const z = Math.sqrt(Math.max(0, 1 - u * u - v * v)); return [u, v, z]; };
 // Weathered stone, a pixel of a slab whose face runs u 0..1 west to east (the moon on its east planes): planes that
 // meet at edges that wander, broad stains in the stone (no grid), pitting with the lip under each pit lit, and lichen
 // in rosettes, their rims paler. Returns a colour, or the step to add with o.step.
@@ -235,12 +206,6 @@ export function menhir(img, cx, yb, w, h, seed, o = {}) {
   // the top edge takes the moon
   for (let k = Math.round(cx - w); k < cx + w; k++) for (let y = yb - h - 4; y < yb; y++) if (m.a(k, y)) { img.px(k, y, idx(R, b + 2 + (U[y * img.w + k] > 0.5 ? 1 : 0))); if (m.a(k, y + 1)) img.px(k, y + 1, idx(R, b + 1)); break; }
 }
-// a slab laid flat (a lintel, a capstone, a kerb): from (x0, top) w wide and h deep, its top edge wandering by `wob`;
-// its upper face takes the moon, its front face in the stone's planes, its underside dark, its broken ends rough
-export function slab(img, x0, top, w, h, seed, o = {}) { const R = o.R || ST, b = o.b ?? 3, wob = o.wob ?? 2;
-  for (let x = x0; x < x0 + w; x++) { const t0 = top + Math.round((fbm(x, 0, 24, seed) - 0.5) * 2 * wob), bot = top + h - Math.round(fbm(x, 9, 12, seed + 1) * (o.rag ?? 3)), u = (x - x0) / w;
-    for (let y = t0; y < bot; y++) { const j = y - t0; let c = j === 0 ? idx(R, b + 3) : j < (o.face ?? 3) ? idx(R, b + 2) : stoneAt(x, y, 0.45 + (u - 0.5) * 0.3, seed, { R, b, LR: o.LR, lichen: o.lichen });
-      if (y >= bot - 2) c = idx(R, b - 2 + (y === bot - 2 ? 1 : 0)); img.px(x, y, c); } } }
 
 // Dry-stone walling: courses of their own heights, stones of their own lengths, no two joints over each other. Each stone
 // is lit along its top and down its east end (the moon), sits a step down along its foot, has its corners worn off into
@@ -272,21 +237,8 @@ export function logSide(img, x0, x1, yt, d, o = {}) {
 export function logEnd(img, cx, cy, r, o = {}) { img.ellipse(cx, cy, r * (o.k ?? 0.7), r, (x, y, u, v) => { const d = Math.hypot(u, v); return d > 0.82 ? idx(BK, 1 + (u > 0 ? 1 : 0)) : idx(RT, (Math.floor(d * 4) % 2 ? 2 : 3) + (u > 0.3 ? 1 : 0)); }); }
 // a squared post or beam: lit on its east and top faces
 export function post(img, x, y, w, h, o = {}) { const R = o.R || NW, b = o.b ?? 2; for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { let t = b + (k >= w - 2 ? 1 : k === 0 ? -1 : 0); if (j === 0) t = b + 2; if (hash(k >> 1, (j + k * 3) >> 4, x + y) > 0.82 && k > 0 && k < w - 2) t -= 1; img.px(x + k, y + j, idx(R, t)); } }
-export function beam(img, x, y, w, h, o = {}) { const R = o.R || NW, b = o.b ?? 2; for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { let t = b + (j === 0 ? 2 : j === 1 ? 1 : j >= h - 2 ? -1 : 0); if (hash((k + j * 5) >> 4, j >> 1, x + y) > 0.84 && j > 1 && j < h - 2) t -= 1; img.px(x + k, y + j, idx(R, t)); } }
-// a wall of boards (vertical or laid along), each board its own tone, seams dark, nail heads none (no single pixels)
-export function boards(img, x, y, w, h, o = {}) { const R = o.R || NW, b = o.b ?? 2, pw = o.pw ?? 7, vert = o.vert !== false;
-  for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) { const a = vert ? k : j, c = vert ? j : k, n = Math.floor(a / pw), e = a % pw === pw - 1; let t = b + (hash(n, 0, x + y + (o.seed || 0)) > 0.6 ? 1 : 0) - (hash(n, 1, x) > 0.8 ? 1 : 0);
-    if (e) t = b - 2; else if (hash(n, (c + n * 7) >> 4, x + 5) > 0.86) t -= 1; if (!vert && a % pw === 0) t += 1; if (o.mask && !o.mask(x + k, y + j)) continue; img.px(x + k, y + j, idx(R, t)); } }
-// log walling (a cabin): round logs laid along, their ends crossing at the corners
-export function logWall(img, x, y, w, h, o = {}) { const d = o.d ?? 12; for (let j = 0; j * d < h; j++) logSide(img, x, x + w, y + j * d, Math.min(d, h - j * d), { R: o.R || BK, b: o.b ?? 3, seed: j * 3 + (o.seed || 0) }); }
-// thatch or turf roofing between two eave lines: bundles in courses, ragged at the eave. poly: [[x,y]...]
-export function thatch(img, pts, o = {}) { const R = o.R || THATCH, b = o.b ?? 2; let y0 = 1e9; for (const p of pts) y0 = Math.min(y0, p[1]);
-  img.poly(pts, (x, y) => { const row = Math.floor((y - y0) / 6), k = (y - y0) % 6, col = Math.floor((x + row * 3) / 4); let t = b + (k === 0 ? 1 : k === 5 ? -1 : 0) + (hash(col, row, o.seed || 3) > 0.7 ? 1 : hash(col, row, o.seed || 3) < 0.2 ? -1 : 0); if (o.moss && hash(x >> 3, y >> 2, 77) > 0.8) return idx(MO, 2 + (k === 0 ? 1 : 0)); return idx(R, t); }); }
 // a rope or chain hanging straight down from (x, y0) to y1
 export function rope(img, x, y0, y1, R = ROPE, b = 2) { for (let y = y0; y < y1; y++) { img.px(x, y, idx(R, b + ((y >> 1) & 1))); img.px(x + 1, y, idx(R, b - 1)); } }
-export function chain(img, x, y0, y1, R = IR) { for (let y = y0; y < y1; y++) { const k = (y - y0) % 6; if (k < 4) { img.px(x, y, R[k === 0 ? 4 : 3]); img.px(x + 1, y, R[2]); } else { img.px(x, y, R[2]); } } }
-// a noose at the end of a rope
-export function noose(img, x, y0, y1) { rope(img, x, y0, y1); for (const [i, j, t] of [[-1, 0, 3], [2, 0, 2], [-2, 1, 3], [3, 1, 2], [-2, 2, 2], [3, 2, 1], [-2, 3, 2], [3, 3, 1], [-2, 4, 2], [3, 4, 1], [-1, 5, 2], [2, 5, 1], [0, 6, 2], [1, 6, 1], [0, -1, 3], [1, -1, 2], [0, -2, 3], [1, -2, 2]]) img.px(x + i, y1 + j, idx(ROPE, t)); }
 // a crow, perched: hand-pixelled, facing east (flip for west)
 const CROWG = ['...kk...', '..kKKy..', '..kkk...', '.kkKk...', 'kkkKKk..', '.kkkKKk.', '..kkkkkk', '...kkk.k', '...l.l..'];
 export function crow(img, x, y, flip = false) { CROWG.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[flip ? row.length - 1 - i : i]; if (ch === '.') continue; img.px(x - 4 + i, y - CROWG.length + 1 + j, ch === 'k' ? CROW[1] : ch === 'K' ? CROW[3] : ch === 'y' ? FB.beak[3] : CROW[0]); } }); }

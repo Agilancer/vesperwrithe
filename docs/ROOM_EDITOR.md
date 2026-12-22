@@ -48,7 +48,8 @@ The tabs on the left set new things down (click one, then click in the room; hol
   to the vault over it.
 - **Foes**: every kind in the game (untick "only this area's" or search). A foe placed here is a fixed place
   (`r.spawns`, see `makeSlots` in `src/enemies.js`), held still off screen like every other.
-- **Things**: chests (`item`: `gold`, `arms` or a weapon id), candles, braziers, signs (their text in capitals),
+- **Things**: chests (`item`: `gold`, `arms` or a weapon id; `look`: one of the six chests of `src/chests.js`, else its colour
+  goes by what is in it), candles, braziers, signs (their text in capitals),
   life and mana vessels, save shrines, warp stones, sentry foes.
 - **Ways** (a room that is not painted whole): what bars or opens his way.
   - **Barriers** (`r.bars`, `GATES` in `src/castle.js`): the iron grate, the portcullis, the black iron seal, a false

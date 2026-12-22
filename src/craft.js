@@ -246,13 +246,7 @@ export function masonry(g,r,sx){
         for(let q=u;q<i;q++){
           const X=q*16,m=mix(q,j,k);
           if(!mass(q,j-1)&&j>0){
-            if(grove){
-              // Clusters follow the sod overhang. No extra pixels on the route.
-              if(r.lipN&&m%5<2)for(let f=0;f<4;f++){
-                const b=X+1+3*f,h=3+(m>>>f*4)%9;
-                fill(b,y+5,1,h,ink);fill(b+1,y+4,1,h-1,lo);fill(b,y+5,1,2,gold+'a2')
-              }
-            }else{
+            if(!grove){
               fill(X,y+6,16,3,ink+'62');
               if(m%4===0){fill(X+2,y+2,6,1,hi);fill(X+9,y+3,2,2,ink)}
               if(m%7===2){fill(X+4,y+5,4,3,ink);fill(X+6,y+8,6,1,mid)}
@@ -300,45 +294,6 @@ export function masonry(g,r,sx){
       fill(966,779,68,2,mid);fill(977,777,27,1,hi);
       beam(998,776,990,785,2,ink);beam(990,785,995,795,2,ink);
       fill(958,791,22,2,ink);fill(1006,786,23,1,mid)
-    }
-    if(grove&&r.lipN&&r.edgeF!=='g'&&r.id!=='woods_crypt'){
-      // Exposed root fans. Clip even their hairline tips to the earth.
-      const char=r.fillF==='fillchar',rock=r.fillF==='fillrock';
-      const dark='#100d18',bark=rock?'#242032':char?'#2a1c25':'#311e23',light=rock?'#484054':char?'#50303a':'#573735';
-      g.save();g.beginPath();
-      for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(solid(i,j))g.rect(i*16,j*16,16,16);
-      g.clip();
-      const root=(x,y,dx,len,thick,seed)=>{
-        const s=Math.sign(dx);
-        let X=x,Y=y;
-        for(let pass=0;pass<3;pass++)for(let t=0;t<=len;t++){
-          const u=t/len,h=Math.floor(thick*(1-u)**1.4);
-          X=Math.round(x+u*dx+Math.sin(5*u)*6*s);
-          Y=Math.round(y+(len*.65)*u+Math.sin(u*9+seed)*u*6);
-          if(!pass)fill(X-h,Y-h,h*2+3,h*2+4,dark);
-          if(pass===1&&h){
-            fill(X-h+1,Y-h+1,h*2+1,h*2+1,bark);
-          }
-          if(pass===2&&h){
-            if(h>1&&(t+seed)%22<15)fill(X,Y-h+1,2,1,light);
-            if(h>3)fill(X-s,Y+1,2,1,dark)
-          }
-          if(pass===2&&t===Math.floor(len*.44)&&thick>3)root(X,Y,-s*(14+seed%14),Math.floor(len*.7),3,seed+2);
-        }
-      };
-      for(let i=3;i<W-2;i++){
-        const x=i*16;
-        if(x+120<sx||x-120>sx+1024)continue;
-        for(let j=1;j<H-1;j++){
-          if(!solid(i,j)||mass(i,j-1)||!mass(i,j+1))continue;
-          const n=mix(i,j,k),b=x+4+n%9;
-          if(n%13>1||!solid(i-1,j)||!solid(i+1,j))continue;
-          root(b,j*16+9,-(32+n%47),50+n%52,6,n%18);
-          root(b+2,j*16+10,19+n%76,48+(n>>8&31),5,n%23);
-          if(n%2)root(b+5,j*16+12,-7+(n>>12&15),41+n%28,4,n%13);
-        }
-      }
-      g.restore()
     }
     // Trace the inside corners and soffits against the collision contour.
     // Leave passage doors, hatch actuators and kick shafts untouched.
@@ -463,22 +418,7 @@ export function supports(g,r,sx){
       const u=i;while(i+1<W&&r.g[j*W+i+1]===2)i++;
       const x=u*16,y=j*16,w=(i+1-u)*16,n=mix(u,j,k);
       if(x>=sx+1024||x+w<=sx||j===H-2||j<=2||r.grandStair)continue;
-      if(mat==='root'){
-        if(!r.lipN)continue;
-        // Knotted ivy tendrils that cling to the limb, never the sky.
-        for(let b=x+11;b<x+w-5;b+=36+mix(b,j,n)%49){
-          const v=mix(b,j,k);
-          for(let t=0;t<8+v%26;t++){
-            const X=b+Math.round(2*Math.sin(t*.19)),Y=y+4+t;
-            fill(X,Y,2,1,ink);fill(X,Y,1,1,'#394933');
-            if(t>5&&t%6===2){
-              const l=X+(t%12<6?-4:1);
-              fill(l,Y,5,3,ink);fill(l+1,Y,3,2,'#536032');fill(l+1,Y+2,2,2,'#30412e')
-            }
-          }
-        }
-        continue
-      }
+      if(mat==='root')continue;   // a limb brings its own ivy (tools/art/woods_grove.mjs)
       if(!r.gen||w<38||r.longStair&&j===23&&w>192)continue;
       if(r.kit&&(r.stairLands||[]).some(([a,b,y])=>y===j&&a===u&&b===i))continue;   // a stair's landing: src/stairart.js carries it
       const kind=r.pl?.[u+','+j]||r.skin?.plat||'';

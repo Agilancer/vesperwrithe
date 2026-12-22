@@ -547,7 +547,7 @@ export function settle(out) {
 // tower, a camp in the wood), drawn into the strip ctx (from sx) with its anchor at (x, y), as draw() would. One that
 // carries its cloth apart (tools/art/cloth.mjs: frames[k].cloth, k~c<i> the cloth, k~u<i> what lies under it or k~b
 // the picture without it) is drawn without its cloth out of doors, and the cloth is set waving: once for the picture,
-// however many strips it crosses (snap: false where it is only drawn again over a bough's root, src/world.js reback).
+// however many strips it crosses.
 export function putFeat(ctx, r, out, at, k, x, y, flip, sx, snap = true) {
   const A = ART.atlases[at], fr = A && A.frames[k], on = !!(fr && fr.cloth && A.img && !calm() && openAir(r));
   draw(ctx, at, on && fr.bare ? k + '~b' : k, x - sx, y, flip);

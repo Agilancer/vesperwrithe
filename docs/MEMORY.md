@@ -48,4 +48,6 @@ once, `JSON=1` gives each room a `paint` sum to set two runs side by side.
 | the Throne Spire's arena | 485 MB | 372 MB | 292 MB |
 
 The paint sums of all 66 rooms are the same before and after, and with `FAIL=6` as without (before, 11 rooms of 13 were left
-with pieces missing). Still held from the start, if more is ever needed: the baked rooms' layers (61 MB) and the skies (45 MB).
+with pieces missing). Still held from the start, if more is ever needed: the baked rooms' layers (61 MB) and the
+other lands' skies (15 MB; the Gallowswood's are fetched by the room, `needSky` and `keepSkies` in `src/assets.js`: 30 MB less
+everywhere else).
