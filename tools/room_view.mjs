@@ -26,6 +26,7 @@ const [id, out = '/tmp/room.png', scale = '2'] = process.argv.slice(2);
 if (!id) { console.log('node tools/room_view.mjs <room id> <out.png> [scale]'); process.exit(1); }
 const root = new URL('../', import.meta.url), data = JSON.parse(fs.readFileSync(new URL('assets/art.json', root), 'utf8'));
 const { ART, draw } = await import('../src/assets.js'), { ROOMS, TILE, T } = await import('../src/rooms.js'); await import('../src/castle.js');
+const { chestLook } = await import('../src/chests.js');
 const { composeRoom, themeMeta } = await import('../src/world.js'), { G } = await import('../src/state.js');
 const r = ROOMS[id]; if (!r || !r.gen) { console.log('no generated room called', id); process.exit(1); }
 r.at(0, 0);
@@ -35,7 +36,7 @@ const art = composeRoom(r), W = r.w * TILE, H = r.h * TILE, pic = new Img(W, H),
 pic.rect(0, 0, W, H, hexc(themeMeta(r.theme).fog || '#04030c'));
 const layer = (k) => art.img[k].forEach((c, i) => { if (c) x.drawImage(c, i * 1024, 0); });
 layer('back'); layer('tiles');
-for (const e of r.ents) { if (e.type === 'candle') { draw(x, 'props', 'candlestand', e.x, e.y); draw(x, 'props', 'flame_0', e.x, e.y - 29); } else if (e.type === 'chest') draw(x, 'props', 'chest_0', e.x, e.y); }
+for (const e of r.ents) { if (e.type === 'candle') { draw(x, 'props', 'candlestand', e.x, e.y); draw(x, 'props', 'flame_0', e.x, e.y - 29); } else if (e.type === 'chest') draw(x, 'props', `chest_${chestLook(e, id)}_0`, e.x, e.y); }
 for (const l of art.lights) draw(x, 'props', 'flame_0', l.x, l.y + 8);
 // the hero, for scale
 let [hx, hy] = (process.env.HERO || '').split(',').map(Number);
