@@ -126,9 +126,6 @@ Every non-atelier plate gets an arch, bays, pier and standards from `commissions
 | panels/dukesrow.mjs:519 | stdB | grey silk, coronet over key | V banner |
 | panels/approach.mjs:8-11 | shrine | seven flat star + jewel seals, keyhole disc, cog wheels | seven V seals (iron/bronze) |
 | panels/road.mjs:16 | shrine watchers | winged posts; lamp ring with flat star; wings are flat polygons | overhaul; star → V seal |
-| panels/hall.mjs:5-6 | shrine | knight done; behind him flat 22-point star, circle, rings | V hanging or bell-bronze boss |
-| panels/hall.mjs:7 | bay A | flat red jewel in ring on a post | V seal on plinth, or statue knight |
-| panels/library.mjs | shrine | globe, jewels | leave globe; jewels → V bosses |
 | panels/keep.mjs:36-105 | shrine warden | bronze knight, "the crown and bell" on shield | V shield |
 | panels/keep.mjs:~130 | shrine plinth die | crown and bell relief | V relief |
 | panels/keep.mjs:164-191 | bay A window | bell quatrefoil, two bell shields | V in glass |
@@ -299,13 +296,6 @@ Every non-atelier plate gets an arch, bays, pier and standards from `commissions
 |---|---|---|---|
 | road.mjs:173 | two gate-passage banners | "the castle's banners": bell | V banners |
 | road.mjs (gatehouse front) | outer wall | no arms seen | add V relief over the arch |
-| hall.mjs:163 | banners on piers ×2 | red, gold bell | V banners |
-| hall.mjs:167 | gallery banners ×2 | red, gold bell | V banners |
-| hall.mjs:15-22 `lancet()` | four great windows | "the house device: an amber bell on a ruby roundel" | V in glass |
-| hall.mjs:84 `greatBell()` | the Passing Bell | bronze, runes spell VELSCOUR | leave: a real bell; V on waist optional |
-| library.mjs:142 | two end banners | bell | V banners |
-| library.mjs:172 | carved over door | bell in hall stone | V relief |
-| library.mjs:269 | librarian's desk | gilt bell | V seal |
 
 ### Keep
 | file | piece | shows now | should become |

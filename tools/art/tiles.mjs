@@ -554,7 +554,7 @@ function caskEnd(img, cx, cy, r, Wd, I) { for (let y = Math.floor(cy - r); y <= 
 // a crate: boards, a frame, a diagonal brace
 function crate(img, x, y, w, h, Wd, b = 3) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const fr = i < 2 || i >= w - 2 || j < 2 || j >= h - 2; let t = b + (fr ? 1 : 0); if (!fr && j % 5 === 4) t = b - 1; const dd = Math.abs((i - 2) - ((j - 2) * (w - 4)) / (h - 4)); if (!fr && dd < 1.5) t = b + 1;
   if (i === w - 1 || (j === 0)) t += 1; if (i === 0 || j === h - 1) t -= 1; img.px(x + i, y + j, idx(Wd, t)); } }
-// books, in sets: runs of like volumes, gaps, a leaner (after tools/art/library.mjs)
+// books, in sets: runs of like volumes, gaps, a leaner
 const BOOKS = [[E.carpet, 2, 5], [E.sky, 5, 4], [E.grass, 3, 3], [E.earth, 4, 4], [E.hall, 4, 3], [Z.shroud, 1, 2], [E.bronze, 4, 2], [E.wax, 0, 1]];
 const BOOKW = BOOKS.reduce((a, b) => a + b[2], 0);
 const pickBook = (rnd, not) => { for (let n = 0; n < 6; n++) { let r = rnd() * BOOKW; for (const b of BOOKS) { r -= b[2]; if (r < 0) { if (b !== not) return b; break; } } } return BOOKS[0]; };

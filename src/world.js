@@ -1,7 +1,6 @@
 import {alternate} from './bosses/selection.js';
 import {fields as battlefields} from './bosses/battlefields.js';
 import {scores as fieldSites} from './bosses/rites.js';
-import { detailCrossing } from './heritage.js';
 import { masonry, supports } from './craft.js';
 import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js';
 // Rooms: collision queries, the camera, and the layered draw (sky and parallax, back wall, tiles, front).
@@ -81,7 +80,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 // ground isn't bare for a frame when he arrives
 export function prefetchRoom(id) { const t = ROOMS[id]; if (!t) return; if (t.gen) t.at(0, 0); if (wholeOf(id)) { needRoom(id); need('townair'); skiesOf(t).forEach(needSky); return; } if (!t.gen) return; if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
 // the far country's pictures a room of the Gallowswood is seen against (src/woods.js wsky, wfore)
-const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : []);
+const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : ((r && r.far) || []).map((l) => l.s));
 
 export function enterRoom(id) {
   sweepKit(); trimArt();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
@@ -97,7 +96,7 @@ export function enterRoom(id) {
   if (!alternate) return;
   G.backcloth=null;
   const field=Object.keys(battlefields).find(k=>fieldSites[k][2]?.room===id);
-  const key=field||(G.room.kind==='boss'&&G.room.area);
+  const key=G.room.noPlate?null:field||(G.room.kind==='boss'&&G.room.area);
   if(battlefields[key]){
     const site=fieldSites[key][2],image=new Image();
     image.src='assets/battlefields/'+key+'.png';
@@ -433,7 +432,7 @@ export function drawSky(ctx, cx, cy) {
   // a lazy tileset is kept while its room is up (asked for every frame, so the least-used one let go is never the
   // ground he stands on: src/assets.js MAXLAZY)
   if ((t & 31) === 0 && isLazy('tiles_' + th)) { need('tiles_' + th); for (const a of G.room.atl || []) need(a); }
-  if (wholeOf(G.room.id) && !G.room.wsky) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); return; }   // painted whole, and no sky over it: nothing behind its walls
+  if (wholeOf(G.room.id) && !G.room.wsky) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); for (const L of G.room.far || []) { const s = S[L.s]; if (s) tileX(ctx, s, -cx * L.p + (L.dx || 0), Math.round(L.y - cy * L.q)); else needSky(L.s); } return; }   // painted whole, and no sky over it: nothing behind its walls but what its arches open on (r.far: a strip that runs on, slid p across and q down)
   if (!G.room.wsky && (G.room.kit || (G.room.gen && G.room.par && G.room.par.length))) return drawKitSky(ctx, cx, cy);   // (a grown room the room editor has given layers behind it: they are its sky)
   if (G.room.wsky && S.woods_night) {
     // woods: the night over each stretch of the Gallowswood (src/woods.js SKY; painted by tools/art/woods_sky.mjs), and over
@@ -473,9 +472,7 @@ export function drawSky(ctx, cx, cy) {
     const m = themeMeta(th);
     if (m.outdoor) { ctx.drawImage(S.night.img, 0, 0); for (let x = S.night.w; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0); tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4); tileX(ctx, S.mountains, -cx * 0.05, G.wh - 120); }
     else { ctx.fillStyle = m.fog || '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); }
-  } else {
-    const n = S.nave; tileX(ctx, n, -cx * 0.6, -cy * 0.8 - 14);
-  }
+  } else { ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); }   // (a room painted whole with no sky of its own: its picture covers this)
 }
 // down on a river's bed what grows on the bank goes down out of his way: slowly, and by the floor he last stood on, so a hop
 // does not send it up and down
@@ -506,19 +503,9 @@ export function drawLayer(ctx, k, cx, cy) {
     if (R) { for (const [X, Y, w, h, u, v] of R) { const x = Math.round(X - cx), y = Y + Math.round(-cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > 0) ctx.drawImage(im[i], u, v, w, h, x, y, w, h); } continue; }   // a layer kept in cells (tools/bake_rooms.mjs)
     const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
   drawFlags(ctx, k, cx, cy);   // the flags of this layer, in the wind (src/flags.js)
-  if(k==='tiles')detailCrossing(ctx,G.room,cx,cy);
   if (!alternate) return;
   const scene=G.backcloth;
   if(k==='back'&&scene?.image.complete&&scene.image.naturalWidth){
     ctx.drawImage(scene.image,Math.round(scene.x-cx),Math.round(scene.y-scene.image.height-cy))
-  }
-  // Recess the chandelier lights behind the moving gold notes.
-  if(k==='tiles'&&G.roomId==='hall'&&G.boss?.area==='hall'&&!G.boss.asleep&&!G.boss.dead){
-    ctx.save();
-    for(let i=0;i<9;i++){
-      ctx.fillStyle='rgba(14,10,34,'+(.46-i*.05)+')';
-      ctx.fillRect(Math.round(212-cx),Math.round((i?304+i*6:0)-cy),718,i?6:310)
-    }
-    ctx.restore()
   }
 }
