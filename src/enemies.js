@@ -621,7 +621,8 @@ const WOOD_W = ['#152850', '#0c1632', '#060a1c'], WOOD_S = ['#234474', '#3d6cc0'
 const woodsWater = (l, cx, cy) => ({ x0: l.x0 * TILE - cx, y0: l.y0 * TILE - cy, w: (l.x1 - l.x0 + 1) * TILE, h: (l.y1 - l.y0 + 1) * TILE });
 export function drawLiquidsBack(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids || !r.liquids.length) return;
-  for (const l of r.liquids) { if (l.look !== 'woods') continue;
+  for (const l of r.liquids) { if (l.look !== 'woods') { if (l.kind !== 'lava') { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE;   // the depth of it lies BEHIND everyone: a swimmer or a wader is never lost in his own room
+      veil(ctx, x0, y0 + 2, w, h - 2, '#152850', 10); veil(ctx, x0, y0 + 6, w, h - 6, '#060a1c', 5); } continue; }
     const { x0, y0, w, h } = woodsWater(l, cx, cy), wade = !!l.wade, b1 = wade ? 6 : Math.max(6, Math.round(h * 0.3)), b2 = wade ? 11 : Math.max(b1 + 4, Math.round(h * 0.64));
     ctx.fillStyle = WOOD_W[0]; ctx.fillRect(x0, y0 + 2, w, h - 2);
     for (let x = 0; x < w; x += 8) { const k = (l.x0 * TILE + x) >> 3, d1 = (k * 7 + (G.tick >> 5)) % 3 - 1, d2 = (k * 5 + 1 + (G.tick >> 6)) % 3 - 1;
@@ -648,7 +649,7 @@ export function drawLiquids(ctx, cx, cy) {
       continue;
     }
     const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE, lava = l.kind === 'lava';
-    veil(ctx, x0, y0 + 2, w, h - 2, lava ? '#c83a0c' : '#152850', lava ? 12 : 10); veil(ctx, x0, y0 + 6, w, h - 6, lava ? '#7a1608' : '#060a1c', lava ? 6 : 5);
+    if (lava) { veil(ctx, x0, y0 + 2, w, h - 2, '#c83a0c', 12); veil(ctx, x0, y0 + 6, w, h - 6, '#7a1608', 6); } else veil(ctx, x0, y0 + 2, w, h - 2, '#152850', 3);   // over them, water is only a thin blue
     ctx.fillStyle = lava ? '#ffc23c' : '#3d6cc0'; for (let x = 0; x < w; x += 8) { const yy = Math.round(Math.sin((x + G.tick * (lava ? 0.6 : 1.2)) * 0.09) * 1.2); ctx.fillRect(x0 + x, y0 + yy, 6, 1); }
     if (lava && G.tick % 6 === 0) spawnFx('spark', l.x0 * TILE + Math.random() * w, l.y0 * TILE + 2);
   }
