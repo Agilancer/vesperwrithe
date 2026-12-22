@@ -29,7 +29,7 @@ export const mount = {
         if (tm < u - 14) { let b = 0; REACH.forEach((r, i) => { if (abs(r - abs(dx)) < abs(REACH[b] - abs(dx))) b = i; }); e.at0 = b; }
         const fx0 = e.m + a * REACH[e.at0]; if (tm === u - 14) { F.rune(fx0, e.fl, 14, { w: 36 }); F.telegraph(e, 'heavy', 14, { hold: false }); }
         if (tm < u) e.arm[a] = ['a0up', tm < 9 ? 0 : tm < 19 ? 1 : 2];
-        else { const q = tm - u, lie = low(e) ? 40 : 54; e.arm[a] = q < lie ? ['a0at', e.at0] : ['a0up', q < lie + 6 ? 0 : 0]; if (q === 0) { F.sfx('slam'); F.shake(11); F.freeze(3); fx(e, 'ruin', fx0, e.fl, { s: 1 }); dust(e, fx0, e.fl); chips(e, F, fx0, e.fl - 4, 8, 6, 'lump'); }
+        else { const q = tm - u, lie = low(e) ? 40 : 54; e.arm[a] = q < 4 ? ['a0fall', e.at0] : q < lie ? ['a0at', e.at0] : ['a0up', q < lie + 6 ? 0 : 0]; if (q === 0) { F.sfx('slam'); F.shake(11); F.freeze(3); fx(e, 'ruin', fx0, e.fl, { s: 1 }); dust(e, fx0, e.fl); chips(e, F, fx0, e.fl - 4, 8, 6, 'lump'); }
           if (q < 4) zap(e, F, [fx0 - 36, e.fl - 76, 72, 76], 0.52, fx0 - a); if (q < lie) { e.fistOn = abs(p.x - fx0) < 96; e.fist = [fx0 - 38, e.fl - 80, 76, 80]; } else e.fist = null;
           if (q === 8 && standing(e).length < 5) { const o = fx0 + a * (e.at0 > 1 ? -84 : 84), g = o + a * 0; raise(e, F, g, 'b', { warn: 34, life: 1500, most: 6, dmg: 0.24, keep: 1 }); }
           if (q >= lie + 8) { if (--e.left > 0) { e.sd = low(e) ? -a : s; go(e, 'hammer'); } else rest(26); } } break; }

@@ -47,7 +47,7 @@ export const lord = {
         if (tm >= 42) { P('dive', 2); e.oy = min(0, e.oy + 13); zap(e, F, [e.x - 26, e.y + e.oy - 84, 66 * 1, 86], 0.5, e.x - 1); if (e.oy >= 0) { go(e, 'stuck'); F.sfx('slam'); F.shake(9); F.freeze(3); fx(e, 'ruin', e.x + e.face * 50, e.y, { s: 1 }); dust(e, e.x, e.y); chips(e, F, e.x + e.face * 48, e.y - 4, 7, 5, 'lump'); raise(e, F, e.x - 62, 'c', { warn: 16, life: 500 }); raise(e, F, e.x + 74, 'a', { warn: 16, life: 500 }); } } break; }
       case 'stuck': { const [f, q, end] = seq(LAND, tm - 1); P('dive', f); if (f === 4 && q % 18 === 9) { F.sfx('clank'); chips(e, F, e.x + e.face * 50, e.y - 4, 2, 3, 'lump'); e.sh = 4; } if (e.sh > 0) e.sh--; if (end) rest(12); break; }
     }
-    e.box = e.hide ? [e.x - 1, e.y - 900, 1, 1] : [e.x - 17 + (e.st === 'stuck' ? e.face * 16 : 0), e.y + (e.oy || 0) - (e.st === 'stuck' ? 96 : 142), 34, e.st === 'stuck' ? 96 : 142];
+    e.box = e.hide ? [e.x - 1, e.y - 900, 1, 1] : [e.x - 17 + (e.st === 'stuck' ? e.face * 16 : 0), e.y + (e.oy || 0) - (e.st === 'stuck' ? 96 : e.st === 'dive' ? 176 : 142), 34, e.st === 'stuck' ? 96 : 142];
   },
   draw(e, B, F, tint) { if (e.hide) return; B.pose(clip(e, F, e.P[0], A1), e.P[1], e.x + (e.sh > 0 && e.sh & 1 ? 2 : 0), e.y + (e.oy || 0), e.face < 0, tint, A1); },
   head: (e) => [e.x + e.face * 8, e.y + (e.oy || 0) - 150],

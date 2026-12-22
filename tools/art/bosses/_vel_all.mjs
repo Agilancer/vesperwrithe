@@ -9,7 +9,7 @@ import { clamp } from '../px.mjs';
 import { Frame, clipBelow } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
 import { V, frameOf, ik3, ell, cone, box, stage } from './_solid.mjs';
-import { crack, noise, settle, stepUp, rim } from './_figure.mjs';
+import { crack, noise, settle, stepUp, rim, smear } from './_figure.mjs';
 import { face, great, stuff, glint, glassy, curl, SKIN, CLOAK, VIO, HORN, GOLD, FL, RED, FLESH } from './_velscour.mjs';
 import { fat } from './_vel_mount.mjs';
 const { sin, cos, abs, max, min, PI, hypot, floor } = Math;
@@ -68,6 +68,6 @@ export function paint(p) {
   const G = [], add = (name, solids, mat, x = {}) => { if (solids.length) G.push({ name, solids, mat, ...x }); }, r2 = (v) => v.slice(0, 2).map(Math.round); let at = {};
   if (p.part === 'back') back(p, add); else if (p.part === 'crown') { const c = crown(add); at = { stand: r2(c.stand) }; } else if (p.part === 'horns') visage(p, add, (n) => /horn/.test(n)); else if (p.part === 'arm') { const a = arm(p, add); at = { hand: r2(a.tip), wr: r2(a.wr) }; }
   else if (p.part === 'mini') { face(add, frameOf([0, 0, 0], 90 - p.turn * 50, 0), p.k, { mood: p.mood, jaw: p.jaw, fang: 0.5, horn: 0, crown: 0, hair: 0, ears: 0, dv: -0.03 }); add('bed', [ell([0, 4, -12], [17, 21, 14], I, 6)], fat({ dv: -0.12 }), { eps: 0.9 }); } else { const F = visage(p, add); at = { mouth: r2(F.mouth), eye: r2(F.eyes[0]), eye2: r2(F.eyes[1]) }; }
-  const pic = new Pic().cast(G); pic.shade().tidy(p.part === 'mini' ? 2 : 4).seams(3); const f = new Frame(W, H, OX, OY); pic.bake(f.img); settle(f.img, new Set()); clipBelow(f.img, OY + 34); rim(f.img, STEP); f.finish(); return { layers: { [p.part]: f.img }, at };
+  const pic = new Pic().cast(G); pic.shade().tidy(p.part === 'mini' ? 2 : 4).seams(3); const f = new Frame(W, H, OX, OY); pic.bake(f.img); settle(f.img, new Set()); clipBelow(f.img, OY + 34); rim(f.img, STEP); if (p.smear) for (const [a, b, r] of p.fan || [[0, 0, 1]]) smear(f.img, p.smear.map(([x, y], i) => [x + a, y + b * i / (p.smear.length - 1)]), [VIO[1], VIO[3], VIO[5]], OX, OY, (p.smearR || 20) * r); f.finish(); return { layers: { [p.part]: f.img }, at };
 }
 void curl; void clamp; void max; void min;

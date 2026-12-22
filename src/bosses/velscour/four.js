@@ -34,10 +34,11 @@ export const four = {
   },
   draw(e, B, F, tint) {
     const C = (n) => clip(e, F, n, A), nk = C('neck'), nb = C('neckb'), hp = C('heap'), T = (h) => tint || (h.hurt === 10 ? 'hit1' : null); if (!nk || !e.hs) return;
-    B.put('shade3', e.m, e.fl); for (const k of [1, 2, 0, 3]) neck(e, B, e.hs[k], nk, nb, tint); B.pose(hp, [0, 1, 0, 1][(e.t >> 4) & 3], e.m, e.fl, false, tint, A);
+    const c = B.ctx, V = F.G, cut = () => { c.save(); c.beginPath(); c.rect(0, 0, V.ww || V.vw, e.fl + 3 - B.oy); c.clip(); };
+    B.put('shade3', e.m, e.fl); cut(); for (const k of [1, 2, 0, 3]) neck(e, B, e.hs[k], nk, nb, tint); c.restore(); B.pose(hp, [0, 1, 0, 1][(e.t >> 4) & 3], e.m, e.fl, false, tint, A);
     // (what hangs under a head that is down lies on the floor: it does not go through the face of it)
-    const c = B.ctx, V = F.G; c.save(); c.beginPath(); c.rect(0, 0, V.ww || V.vw, e.fl + 3 - B.oy); c.clip();
-    for (const h of [...e.hs].sort((a, b) => (b.dead - a.dead) || ORD[a.i] - ORD[b.i])) B.pose(C('n' + h.i), h.fr, h.x, h.y, h.flip, T(h), A); c.restore();
+    cut();
+    for (const h of [...e.hs].sort((a, b) => (b.dead - a.dead) || ((a.st === 'act') - (b.st === 'act')) || ORD[a.i] - ORD[b.i])) B.pose(C('n' + h.i), h.fr, h.x, h.y, h.flip, T(h), A); c.restore();
     if (e.look && e.look.on) { const L = e.look, h = L.h, s = h.flip ? -1 : 1; for (const o of [0, 9]) beam(B, h.x + s * (24 + o), h.y - 2 - o * 0.1, L.x, L.y, 5, [VIO[2], VIO[3], VIO[5]]); } else if (e.look) { const L = e.look, h = L.h, s = h.flip ? -1 : 1; if ((e.t >> 1) & 1) beam(B, h.x + s * 27, h.y + 8, L.x, L.y, 1, [VIO[3]]); }
   },
   head: (e) => [e.hs && e.hs.find((h) => !h.dead) ? e.hs.find((h) => !h.dead).x : e.m, e.fl - 280],
@@ -47,7 +48,8 @@ const over = (h) => h.y - 66;
 const say = (F, text, h) => { F.G.msg = { text, t: 0, x: h.x, y: over(h), life: 130, lord: true, of: h }; };
 // a head goes where it means to on a spring; k: how hard
 function settle(h, k, damp = 0.82) { h.vx = (h.vx + (h.tx - h.x) * k) * damp; h.vy = (h.vy + (h.ty - h.y) * k) * damp; h.x += h.vx; h.y += h.vy; }
-function idle(e, F, h) { const [x, y] = REST[h.i], t = e.t * 0.03 + h.i * 1.9; h.tx = e.m + x + sin(t) * 12; h.ty = e.fl + y + sin(t * 1.7) * 8; h.fr = 0; h.flip = F.p.x < h.x - 8; h.spent = false; }
+function idle(e, F, h) { const [x, y] = REST[h.i], t = e.t * 0.03 + h.i * 1.9; h.tx = e.m + x + sin(t) * 12; h.ty = e.fl + y + sin(t * 1.7) * 8; h.fr = 0; h.flip = F.p.x < h.x - 8; h.spent = false;
+  for (const o of e.hs) if (o !== h && !o.dead && o.st !== 'idle') { const d = h.x - o.x; if (abs(d) < 150 && abs(h.y - o.y) < 150) { h.tx += (d < 0 ? -1 : 1) * (150 - abs(d)) * 0.8; h.ty -= 44; } } }   // (they make room for the one whose turn it is)
 const free = (h) => { h.st = 'idle'; h.tm = 0; h.spent = false; h.lock = null; };
 // spent: it hangs where he can get at it
 const droop = (e, F, h, n, t0, fr = 0) => { const t = h.tm - t0; h.spent = true; h.fr = fr; h.tx = F.clamp(h.hx ?? h.x, e.m - 330, e.m + 330); h.ty = e.fl - 80 + sin(t * 0.12) * 4; settle(h, 0.07); if (t > n) free(h); };
@@ -64,7 +66,7 @@ const ACT = [
   // the fire
   (e, F, h, t, p) => { if (t === 1) { h.sd = p.x < e.m ? -1 : 1; F.sfx('groan'); } h.flip = h.sd < 0; const reach = () => F.clamp(p.x - h.sd * 96, e.m - 380, e.m + 380);
     if (t < 50) { h.fr = 3; h.tx = reach(); h.ty = e.fl - 168; settle(h, 0.05); if (t === 28) F.telegraph(e, 'heavy', 22, { hold: false }); if (t % 5 === 0) motes(e, F, h.x + h.sd * 40, h.y + 20, 2, 12); return; }
-    if (t < 50 + 84) { h.fr = 4; h.tx += h.sd * 0.55; h.ty = e.fl - 158; settle(h, 0.04); const x0 = h.x + h.sd * 40, y0 = h.y + 58, L = min(1, (t - 50) / 16); if (t % 9 === 5) { F.sfx('fire'); F.shake(2); } for (let i = 0; i < 2; i++) { const a = F.rnd(0.62, 1.16); fx(e, 'puff', x0, y0, { vx: h.sd * cos(a) * 6.4, vy: sin(a) * 6.4, life: 26, n: (t + i) & 7 }); } if (t % 7 === 0 && L === 1) fx(e, 'lick', h.x + h.sd * F.rnd(60, 170), e.fl);
+    if (t < 50 + 84) { h.fr = 4; h.tx += h.sd * 0.55; h.ty = e.fl - 158; settle(h, 0.04); const x0 = h.x + h.sd * 40, y0 = h.y + 58, L = min(1, (t - 50) / 16); if (t % 9 === 5) { F.sfx('fire'); F.shake(2); } for (let i = 0; i < 2; i++) { const a = F.rnd(0.62, 1.16); fx(e, 'puff', x0, y0, { vx: h.sd * cos(a) * 6.4, vy: sin(a) * 6.4, life: 26, n: (t + i) & 7, roll: 17 + ((t * 7 + i * 5) % 16) }); } if (t % 7 === 0 && L === 1) fx(e, 'lick', h.x + h.sd * F.rnd(60, 170), e.fl);
       zap(e, F, h.sd > 0 ? [h.x + 46, e.fl - 118 * L, 40, 118 * L] : [h.x - 86, e.fl - 118 * L, 40, 118 * L], 0.44, h.x); if (L === 1) zap(e, F, h.sd > 0 ? [h.x + 70, e.fl - 70, 104, 70] : [h.x - 174, e.fl - 70, 104, 70], 0.44, h.x); return; }
     if (t === 134) h.hx = h.x; droop(e, F, h, 80, 134, (t >> 3) & 1); if (h.spent && t % 20 === 0) { F.sfx('step'); fx(e, 'vpuff', h.x + h.sd * 46, h.y + 46, { vx: h.sd, vy: -0.6 }); } },
   // the tears

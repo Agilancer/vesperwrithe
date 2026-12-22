@@ -36,7 +36,7 @@ export const beast = {
       case 'breath': {
         if (tm < 50) { P('breath', tm < 18 ? 0 : 1); if (tm < 30) F.face(e); if (tm === 4) F.sfx('groan'); if (tm % 5 === 0) motes(e, F, e.x + e.face * 90, e.y - 130, 2, 26); if (tm === 26) F.telegraph(e, 'heavy', 22, { hold: false }); }
         else if (tm < 122) { P('breath', 2 + ((tm >> 2) & 1)); const L = min(300, (tm - 50) * 8), m = clip(e, F, 'breath', A), at = m && m.mouth ? m.mouth[2] : [120, -40], x0 = e.x + e.face * at[0], y0 = e.y + at[1]; if (tm === 50) F.shake(4); if (tm % 9 === 0) { F.sfx('fire'); F.shake(2); }
-          if (tm < 112) for (let i = 0; i < 2; i++) fx(e, 'puff', x0, y0, { vx: e.face * F.rnd(6.4, 8.6), vy: F.rnd(3.2, 5.4), life: 36, n: (tm + i) & 7, roll: 10 + ((tm * 7 + i * 5) % 14) });
+          if (tm < 112) for (let i = 0; i < 2; i++) fx(e, 'puff', x0, y0, { vx: e.face * F.rnd(6.4, 8.6), vy: F.rnd(3.2, 5.4), life: 36, n: (tm + i) & 7, roll: 17 + ((tm * 7 + i * 5) % 14) });
           if (tm % 6 === 0 && L > 60) fx(e, 'lick', x0 + e.face * F.rnd(50, max(60, L - 20)), e.fl, {}); if (L > 40) zap(e, F, [e.face > 0 ? x0 + 34 : x0 - L, e.fl - 44, L - 34, 44], 0.42, e.x); }
         else { P('idle', (e.t >> 3) % 4); if (tm > 150) rest(18); } break; }
       case 'bound': { const L = 34;
@@ -46,13 +46,13 @@ export const beast = {
       case 'charge':
         if (tm < 46) { P('paw', seq(PAW, tm - 1)[0]); if (tm < 40) F.face(e); if (tm % 18 === 10) { F.sfx('step'); dust(e, e.x + e.face * 40, e.y, false); } if (tm === 40) { F.sfx('groan'); } e.dir = e.face; }
         else { P('run', Math.floor((tm - 46) / 5) % 4); e.face = e.dir; const ok = step(e, F, e.dir * min(6.4, 2 + (tm - 46) * 0.3)); if (tm % 10 === 0) { F.sfx('step'); F.shake(3); dust(e, e.x - e.dir * 40, e.y); }
-          zap(e, F, fwd(e, 0, 124, -58, 0), 0.5, e.x); const nose = e.x + e.dir * 96, g = standing(e, 't').find((q) => abs(q.x - nose) < 18);
+          zap(e, F, fwd(e, 48, 172, -58, 0), 0.5, e.x); const nose = e.x + e.dir * 96, g = standing(e, 't').find((q) => abs(q.x - nose) < 18);
           if (g) { e.gl = g; g.life = g.t + 400; e.x = g.x - e.dir * 74; go(e, 'stuck'); F.sfx('clang'); F.sfx('groan'); F.shake(14); F.freeze(8); chips(e, F, g.x, g.y - 60, 14, 6); g.hot = 1; e.hp = max(2, e.hp - round(e.hpMax * 0.06)); F.number(g.x, g.y - 130, 'OW', '#e09af0', true); }
           else if (!ok) { go(e, 'wall'); F.sfx('slam'); F.shake(10); chips(e, F, e.x + e.dir * 90, e.y - 40, 6, 5, 'lump'); } } break;
       case 'wall': P('bound', tm < 14 ? 4 : 5); if (tm > 46) rest(10); break;
       case 'stuck': { P('stuck', tm < 14 ? 0 : 1 + ((tm >> 3) & 1)); if (tm % 22 === 0) { F.sfx('clank'); chips(e, F, e.gl.x, e.gl.y - 50, 2, 4); } if (tm > (low(e) ? 116 : 140)) { crackGlass(e, F, e.gl); e.gl = null; F.shake(5); rest(14); } break; }
     }
-    if (e.box) e.box = null; const air = e.oy || 0; e.box = [e.face > 0 ? e.x - 84 : e.x - 112, e.y + air - 128, 196, 128];
+    if (e.box) e.box = null; const air = (e.oy || 0) - (e.P[0] === 'bound' && (e.P[1] === 2 || e.P[1] === 3) ? 52 : 0); e.box = [e.face > 0 ? e.x - 84 : e.x - 112, e.y + air - 128, 196, 128];
   },
   draw(e, B, F, tint) { B.put('shade1', e.x + e.face * 8, ground(e, F, e.x)); B.pose(clip(e, F, e.P[0], A), e.P[1], e.x, e.y + (e.oy || 0), e.face < 0, tint, A); },
   head: (e) => [e.x + e.face * 92, e.y + (e.oy || 0) - 170],

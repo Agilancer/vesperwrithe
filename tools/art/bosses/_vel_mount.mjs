@@ -72,6 +72,6 @@ const STEP = stepUp([SKIN, FLESH, IRN, CLOAK, GOLD, HORN, RED, STONE]);
 export function paint(p) {
   const G = [], add = (name, solids, mat, x = {}) => { if (solids.length) G.push({ name, solids, mat, ...x }); }; let at = {}; const r2 = (v) => v.slice(0, 2).map(Math.round);
   if (p.part === 'body') body(p, add); else if (p.part === 'head') { const F = head(p, add); at = { mouth: r2(F.mouth), eye: r2(F.eyes[0]), top: r2(F.top) }; } else { const a = arm(p, add); at = { hand: r2(a.tip), wr: r2(a.wr) }; }
-  const pic = new Pic().cast(G); pic.shade().tidy(3).seams(3); const f = new Frame(W, H, OX, OY); pic.bake(f.img); settle(f.img, new Set()); if (p.part !== 'arm' || !p.over) clipBelow(f.img, OY + 1); rim(f.img, STEP); if (p.smear) smear(f.img, p.smear, [VIO[1], VIO[3], VIO[5]], OX, OY, p.smearR || 12); f.finish(); return { layers: { [p.part]: f.img }, at };
+  const pic = new Pic().cast(G); pic.shade().tidy(3).seams(3); const f = new Frame(W, H, OX, OY); pic.bake(f.img); settle(f.img, new Set()); if (p.part !== 'arm' || !p.over) clipBelow(f.img, OY + 1); rim(f.img, STEP); if (p.smear) for (const [a, b, r] of p.fan || [[0, 0, 1]]) smear(f.img, p.smear.map(([x, y], i) => [x + a, y + b * i / (p.smear.length - 1)]), [VIO[1], VIO[3], VIO[5]], OX, OY, (p.smearR || 12) * r); f.finish(); return { layers: { [p.part]: f.img }, at };
 }
 void clamp; void GLASS;
