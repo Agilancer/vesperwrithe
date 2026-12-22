@@ -128,7 +128,7 @@ export function blows(def, { KNEEL, peel }) {
   ];
   atk('whip_stand', WH(0), stand([
     { hip: [-5, 28.8], fn: [-8, ANK, 0], ff: [6.4, 4.2, -10] }, { hip: [-2.6, 30.4], fn: peel(-8, 12), ff: [8, 5.4, -6] }, { hip: [3.6, 28.4], fn: peel(-7.6, 22), ff: [13, ANK, -6] }, { hip: [7.4, 25.2], fn: peel(-7.6, 40), ff: [14.6, ANK, 0] }, { hip: [7.4, 25.2], fn: peel(-7.6, 40), ff: [14.6, ANK, 0] }, { hip: [5.6, 26.6], fn: peel(-7, 30), ff: [14, ANK, 0] }, { hip: [2.8, 29], fn: peel(-6, 12), ff: [10.6, 3.8, 0] }, { hip: [0, 30.8], fn: [-5.5, ANK, 0], ff: [8, ANK, 0] }]));
-  atk('whip_air', WH(0), airOf([0, 1, 2, 3, 3, 4, 5, 6]));
+  atk('whip_air', WH(0).map((k, i) => (i === 6 ? { ...k, lash: [[0.16, 0.1], [0.27, 0.36], [0.33, 0.62], [0.34, 0.84], [0.3, 0.98]] } : k)), airOf([0, 1, 2, 3, 3, 4, 5, 6]));
   atk('whip_crouch', WH(5).map((k) => ({ ...k, lean: k.lean * 0.7 })), kneel);
 
   // ---- throw: knives, glaives, javelins, flasks. Wound right back with the free hand out at the mark; it leaves the hand on

@@ -63,7 +63,7 @@ function weaponSprites(id, AF) {
     hit[id] = {};
     for (const st of STANCES) { const name = `whip_${st}`; hit[id][name] = {}; (AF[name] || []).forEach((f, i) => {
       if (!f.pose.lash) return; const img = new Img(f.F.w + 160, f.F.h + 30), q = T(f.F, [Math.floor(f.hand[0]) + 0.5, Math.floor(f.hand[1]) + 0.5]);
-      const cells = lashCells([q[0] + 80, q[1] + 30], f.pose, w.lash, f.F.oy + 30 - 2); if (w.cls === 'whip' && w.type === 'chain') { const fl = f.F.oy + 28, N = cells.length; for (let k = Math.max(0, N - 7); k < N; k++) if (cells[k][1] > fl - 3) cells[k] = [cells[k][0], Math.min(cells[k][1], fl - Math.round((2 * (k - N + 7)) / 6))]; }   // a ball at the end lies ON the floor, not in it
+      const cells = lashCells([q[0] + 80, q[1] + 30], f.pose, w.lash, f.F.oy + 30 - 2); if (w.type === 'chain' && !f.pose.air) { const fl = f.F.oy + 28, N = cells.length; for (let k = Math.max(0, N - 7); k < N; k++) if (cells[k][1] > fl - 3) cells[k] = [cells[k][0], Math.min(cells[k][1], fl - Math.round((2 * (k - N + 7)) / 6))]; }   // a ball at the end lies ON the floor, not in it
       lashLine(img, cells, w, INK, f.pose.crack, TR); if (f.pose.streak) lashStreak(img, cells);
       const o = { ox: f.F.ox + 80, oy: f.F.oy + 30 }; out.push([`t_${id}_${st}_${i}`, img, o.ox, o.oy]);
       if (f.pose.hit) hit[id][name][i] = fromArm(boxOf(img, o, 2));
