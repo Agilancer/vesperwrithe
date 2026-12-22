@@ -19,6 +19,9 @@ const air = (B, o = {}) => ({ fires: [...B.P.lights.filter((l) => l.lamp === 2).
 function redBanner(P, layer, cx, y, w, h, o = {}) { if (CLOTH.bare && o.out) return; const I = new Img(w + 12, h + 16); vBanner(I, { w, len: h, ...o }); P[layer].blit(I, round(cx - w / 2 - 6), y - 4); }
 const fire = (B, x, y, w, h, rise) => { B.hearths.push({ x, y, w, h, rise }); (B.hot ||= []).push([x, y - h * 0.6, 1]); };
 
+// the same relief with everything set dz nearer: what stands in an arch whose back has come forward
+const nearer = (K, dz) => Object.assign(Object.create(K), { field: (bx, inn, zf, mt, o) => K.field(bx, inn, (x, y) => zf(x, y) + dz, mt, o) });
+
 // ---------------------------------------------------------------- pieces of these rooms alone
 // a foundry's great light: an iron grid in an arch, half its panes gone; beyond it the city burning
 function bigLight(K, cx, yb, w, h, o = {}) { const G = seg(cx, yb, w, h, 10), z = o.z ?? -8, sd = round(cx + yb), cw = 13, ch = 15, B = [cx - w / 2 - 1, yb - h - 1, cx + w / 2 + 1, yb]; K.erase(G, B);
@@ -49,7 +52,7 @@ function ashYard(r) {
   const f = 768, U = 368, L1 = 576, W = 1920, B = new Mason(r, { ...S0, floor: 'flags', stair: 'stone', under: 'arches', rail: 'iron', plat: 'own', moon: 0.88, fade: [300, 420], calm: 0.6 }), K = B.K, P = B.P;
   for (const q of B.flights) if (q.y === 22) q.under = 'corbels'; B.torch(1888, 640, { r: 140 }).torch(1846, 250, { r: 130 });
   // the burnt tenement: three floors of lodging on the west side, its front gone, its stair of stone still up
-  const T1 = broken(60, 11, 170, { lift: (x) => (x < 150 ? -20 : 0) + max(0, (x - 520) * 0.5) }); shell(K, 16, 720, (x) => ((x >= 124 && x < 196) || (x >= 300 && x < 420) ? 28 : T1(x)), f, { z: -14, seed: 21, mt: CLINKD, tone: 0.9 });
+  const T1 = broken(60, 11, 170, { lift: (x) => (x < 150 ? -20 : 0) + max(0, (x - 520) * 0.5) }); shell(K, 16, 720, (x) => ((x >= 124 && x < 196) || (x >= 300 && x < 420) ? 12 : T1(x)), f, { z: -14, seed: 21, mt: CLINKD, tone: 0.9 });
   for (const [cx, y, w, h, q] of [[70, 330, 34, 60], [580, 330, 36, 58], [664, 336, 30, 50], [70, 540, 34, 60, 'ember'], [540, 560, 40, 74], [650, 560, 40, 74, 'ember'], [96, f, 54, 96, 'dark'], [500, f, 60, 104, 'ember']]) gap(K, cx, y, w, h, { z: -14, in: q });
   deadHearth(K, 300, U - 2); deadHearth(K, 604, f, 60, 52); stack(K, 344, 96, U, 52, -10); burnt(K, 716, 250, 716, U, 11, { z: -2 }); burnt(K, 418, 132, 590, T1(590) + 9, 10, { z: 2 }); burnt(K, 716, 256, 652, T1(652) + 10, 9, { z: 1 });
   K.stones(inRect(192, L1 + 30, 240, f - L1 - 30), [192, L1 + 30, 432, f], SLAGW, { ch: [11, 14], cl: [18, 30], z: -8, seed: 31, gone: 0, tone: 0.8 }); bay(K, 312, f, 150, 124, { in: 'deep', p: 0.5, z: -4, ring: 8, trim: S0.trim, mt: { ...CLINKD, b: 1 } });
@@ -108,7 +111,7 @@ function stackFoot(r) {
 }
 // ================================================================ the Great Stack
 function greatStack(r) {
-  const W = 1280, cx = 648, Y4 = 368, Y3 = 768, Y2 = 1168, Y1 = 1568, B = new Mason(r, { ...S0, stair: 'iron', under: 'none', rail: 'iron', plat: 'iron', moon: 0.4, fade: [28, 90], calm: 0.6 }), K = B.K, P = B.P; for (const q of B.flights) if (q.y === 97) { q.st = 'stone'; q.under = 'arches'; q.lift = 88; q.uz = 26; } else if (q.y === 72) q.lift = 26;
+  const W = 1280, cx = 648, Y4 = 368, Y3 = 768, Y2 = 1168, Y1 = 1568, B = new Mason(r, { ...S0, stair: 'iron', under: 'none', rail: 'iron', plat: 'iron', moon: 0.4, fade: [28, 90], calm: 0.6 }), K = B.K, P = B.P; for (const q of B.flights) if (q.y === 97) { q.st = 'stone'; q.under = 'arches'; q.lift = 88; q.uz = 26; } else if (q.y === 72 || q.low) q.lift = 40;
   for (const [x, y] of [[60, 1440], [1220, 1440], [180, 1070], [1200, 1100], [250, 640], [898, 634], [250, 240], [1236, 250]]) B.torch(x, y, { r: 140 });
   // the house round it: four storeys of clinker, blind arches, the light of each floor through the one above
   B.wall(0, 0, 79, 99, { seed: 91, ch: [6, 7], cl: [12, 20], tone: 0.95 }); for (const y0 of [32, 400, 800, 1200]) B.dusk(0, W, y0, y0 + 80, 1.2); const SLG = { ...SLAGW, b: 2.35 };
@@ -119,7 +122,7 @@ function greatStack(r) {
   // the stack: its drum from the tapping floor to the throat, hooped, white at every mouth
   const R = 156; drum(K, cx, 236, Y1, (v) => R * (v < 0.02 ? 1.04 : 0.86 + 0.14 * clamp((v - 0.05) / 0.35)), { ...CLINK, b: 2.2 }, { z: 4, seed: 93, ch: 8, cl: 20 }); for (let y = 262, i = 0; y < Y1 - 20; y += 66, i++) band(K, cx, y, i % 3 === 0 ? 13 : 8, R * (0.86 + 0.14 * clamp(((y - 236) / (Y1 - 236) - 0.05) / 0.35)), 4, { arc: 3 }); K.tint((x, y) => (abs(x - cx) < R + 4 && y > 236 && vnoise(x / 9, y / 60, 5) > 0.66 ? -0.7 : 0));
   // the tapping floor: the arch where the iron comes out, the channel, the moulds
-  mouth(K, cx, Y1, 96, 84, { z: 84, r: 260, k: 1.8, ring: 11 }); fire(B, cx, Y1 - 6, 58, 40, 78); for (const s of [-1, 1]) { mouth(K, cx + s * 112, Y1 - 60, 26, 30, { z: 60, r: 90 }); } K.stones(inRect(300, Y1 - 13, 294, 13), [300, Y1 - 13, 594, Y1], { ...CLINK, b: 2.3 }, { ch: [6, 7], cl: [14, 20], z: 88, seed: 97, gone: 0, roll: 0 }); runner(K, 306, 600, Y1 - 18, { from: 600, h: 8, z: 92 }); moulds(K, 60, 5, Y1, { hot: [3, 4] }); coal(K, 1036, Y1, 56, 30); ladle(K, 380, 1420, 46, 40, { top: 1200 }); K.timber(1090, Y1 - 2, 1072, Y1 - 64, 3, M.oak, { z: 24, wob: 0.1 }); anvil(K, 884, Y1, 0.9); toolRail(K, 60, 210, 1440, 5); bucketOn(K, 960, Y1, { water: 1 });
+  mouth(K, cx, Y1, 96, 84, { z: 84, r: 260, k: 1.8, ring: 11 }); fire(B, cx, Y1 - 6, 58, 40, 78); for (const s of [-1, 1]) { mouth(K, cx + s * 112, Y1 - 60, 26, 30, { z: 60, r: 90 }); } K.stones(inRect(300, Y1 - 13, 294, 13), [300, Y1 - 13, 594, Y1], { ...CLINK, b: 2.3 }, { ch: [6, 7], cl: [14, 20], z: 88, seed: 97, gone: 0, roll: 0 }); runner(K, 306, 600, Y1 - 18, { from: 600, h: 8, z: 92 }); moulds(K, 60, 5, Y1, { hot: [3, 4] }); coal(nearer(K, 26), 1036, Y1, 56, 30); ladle(K, 380, 1420, 46, 40, { top: 1200 }); anvil(nearer(K, 26), 884, Y1, 0.9); toolRail(K, 60, 210, 1440, 5); bucketOn(nearer(K, 26), 960, Y1, { water: 1 });
   // the blast floor: the ring main round the drum, its pipes into the fire, the bellows either side
   { band(K, cx, Y2 - 176, 22, R + 14, 14, { arc: 5 }); for (const a of [-0.95, -0.5, 0, 0.5, 0.95]) { const x = cx + sin(a) * (R + 4); K.timber(x, Y2 - 160, x - sin(a) * 14, Y2 - 118, 9, IRON2, { z: 96 * cos(a), wob: 0, rough: 0 }); mouth(K, x - sin(a) * 14, Y2 - 88, 20 * cos(a) + 4, 24, { z: 88 * cos(a), r: 80, k: 0.9 }); } bellows(K, 330, Y2 - 60, 1.5, 1); bellows(K, 966, Y2 - 60, 1.5, -1); for (const x of [270, 390, 906, 1026]) K.timber(x, Y2 - 60, x, Y2, 8, M.oak, { sq: 1, z: 3, wob: 0.1 }); }
   // the fire doors: two iron leaves, one standing open
