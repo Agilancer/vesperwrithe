@@ -52,7 +52,7 @@ for (const f of [bones, spectres, heads, gaol, glutton, knights, ironguard, swor
 for (const m of REDONE) {
   const old = KINDS[m.kind]; if (!old) throw new Error('remade foe ' + m.kind + ' is not a kind');
   const fam = FAMILIES[old.family], id = 'redo_' + m.kind, { family, ...stats } = old; delete fam.kinds[m.kind];
-  FAMILIES[id] = { ...m, id, name: m.name || fam.name, atlas: 'foe_rd_' + m.kind, kinds: { [m.kind]: { ...stats, ...(m.stats || {}), cloth: m.cloth, flame: m.flame } } };
+  FAMILIES[id] = { ...m, id, name: m.name || fam.name, atlas: 'foe_rd_' + m.kind, kinds: { [m.kind]: { ...stats, was: old.family, ...(m.stats || {}), cloth: m.cloth, flame: m.flame } } };
   KINDS[m.kind] = { ...FAMILIES[id].kinds[m.kind], family: id };
 }
 // the kinds that may walk an area's rooms, for the castle builder

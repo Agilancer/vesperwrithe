@@ -90,6 +90,14 @@ const SIGNS = [`
   ..ccc..`];
 const sign = (i, lit) => mk('sign' + i + lit, SIGNS[i & 3], { c: lit ? GLY[4] : GLY[3], w: lit ? GLY[5] : GLY[4] });
 
+// the same sign written large on the air with a broad pen: every stroke two px, half as large again (lit 2: white-hot, haloed)
+function bigSign(i, lit) {
+  const id = 'big' + (i & 3) + lit; let g = cache.get(id); if (g) return g;
+  const rows = SIGNS[i & 3].trim().split('\n').map((r) => r.trim()); g = new Img(14, 14);
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') g.rect(1 + R(x * 1.5), 1 + R(y * 1.5), 2, 2, lit > 1 ? GLY[5] : ch === 'w' ? GLY[5] : lit ? GLY[4] : GLY[3]); }));
+  if (lit > 1) g.outline(GLY[3]);
+  cache.set(id, g); return g;
+}
 // ---------------------------------------------------------------- ink, as broken shapes
 // a blot of ink standing on (cx, cy): an uneven edge, a violet light along its upper left, drips, spatters about it
 function blot(L, cx, cy, w, h, seed, drip = true) {
@@ -98,12 +106,16 @@ function blot(L, cx, cy, w, h, seed, drip = true) {
   m.poly(pts, INK[1]);
   if (drip) for (let i = 0; i < 4; i++) { const x = R(cx + (hash(i, seed, 2) - 0.5) * w * 1.7), l = 3 + ((hash(i, seed, 3) * 6) | 0), y0 = R(cy - h * (0.1 + hash(i, seed, 4) * 0.3)); m.rect(x, y0, 2, l, INK[1]); m.rect(x - 1, y0 + l - 1, 3, 2, INK[1]); }
   for (let i = 0; i < 6; i++) { const a = hash(i, seed, 5) * Math.PI * 2, d = 1.25 + hash(i, seed, 6) * 0.5, x = R(cx + Math.cos(a) * w * d), y = R(cy - h * 0.5 + Math.sin(a) * h * 0.5 * d); m.rect(x - 1, y, 3, 1, INK[1]); m.rect(x, y - 1, 1, 3, INK[1]); }
-  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.a(x, y)) L.px(x, y, !m.a(x - 1, y) || !m.a(x, y - 1) ? GLY[3] : !m.a(x + 1, y) || !m.a(x, y + 1) ? INK[0] : !m.a(x - 2, y - 1) || !m.a(x - 1, y - 2) ? INK[3] : (x + y * 2) % 9 === 0 && m.a(x - 3, y - 3) ? INK[2] : INK[1]);
+  inkFill(L, m);
+}
+// ink laid where the mask is: a deep violet body, a broad wet light along its upper left, a dark under-edge
+function inkFill(L, m) {
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.a(x, y)) L.px(x, y, !m.a(x - 1, y) || !m.a(x, y - 1) ? GLY[4] : !m.a(x + 1, y) || !m.a(x, y + 1) ? INK[1] : !m.a(x - 3, y - 1) || !m.a(x - 1, y - 3) || !m.a(x - 2, y - 2) ? GLY[3] : !m.a(x + 3, y + 1) || !m.a(x + 1, y + 3) ? INK[3] : GLY[1]);
 }
 const spots = (L, q, n, seed, r) => { for (let i = 0; i < n; i++) { const a = hash(i, seed, 1) * Math.PI * 2, d = r * (0.4 + hash(i, seed, 2) * 0.6), x = R(q[0] + Math.cos(a) * d), y = R(q[1] + Math.sin(a) * d * 0.8); L.rect(x - 1, y, 3, 1, INK[1]); L.rect(x, y - 1, 1, 3, INK[1]); L.px(x - 1, y - 1, GLY[2]); } };
 
 // ---------------------------------------------------------------- the pose of a key
-const rest = () => ({ hip: [-2, -27], lean: 30, head: 'down', nf: [5, 0], ff: [-7, 0], nh: [21, -37], qa: 150, fh: [11, -31], fhand: 'fist', eye: 1, flv: 0, blot: 0, word: 0, gl: 0 });
+const rest = () => ({ hip: [-2, -27], lean: 30, head: 'down', nf: [5, 0], ff: [-7, 0], nh: [23, -37], qa: 138, fh: [11, -31], fhand: 'fist', eye: 1, flv: 0, blot: 0, word: 0, gl: 0 });
 const STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 3, 4, 2];
 const T = {
   // the glyph: the quill carried up and back like a dart, a sign gathering on its nib, held; and thrown off it
@@ -159,11 +171,11 @@ function pose(f) {
   p.flv = j;
   if (name === 'idle') {
     // he writes: the nib walks along the sheet; now and then he looks up, and the eye looks with him
-    p.hip = [-2, -27 + [0, 0, 1, 1, 1, 0, 0, 0][j]]; p.nh = [[19, -37], [21, -37], [23, -37], [21, -36], [19, -36], [21, -37], [22, -38], [21, -38]][j]; p.qa = [150, 153, 150, 147, 150, 153, 156, 153][j];
+    p.hip = [-2, -27 + [0, 0, 1, 1, 1, 0, 0, 0][j]]; p.nh = [[21, -37], [23, -37], [24, -37], [23, -36], [21, -36], [23, -37], [24, -38], [23, -38]][j]; p.qa = [138, 141, 138, 135, 138, 141, 144, 141][j];
     p.head = j >= 5 && j <= 6 ? 'level' : 'down'; p.eye = [1, 1, 1, 1, 1, 2, 2, 1][j]; p.lean = [30, 30, 30, 33, 33, 27, 27, 30][j];
   } else if (name === 'walk') {
     const q1 = j, q2 = (j + 4) % 8; p.nf = [1 + 3 * STEP[q1], LIFT[q1]]; p.ff = [-3 + 3 * STEP[q2], LIFT[q2]];
-    p.hip = [-1, -27 + [1, 0, -1, 0, 1, 0, -1, 0][j]]; p.lean = 33; p.nh = [22, -40 + [1, 0, -1, 0, 1, 0, -1, 0][j]]; p.qa = [150, 150, 153, 153, 150, 150, 147, 147][j];
+    p.hip = [-1, -27 + [1, 0, -1, 0, 1, 0, -1, 0][j]]; p.lean = 33; p.nh = [24, -40 + [1, 0, -1, 0, 1, 0, -1, 0][j]]; p.qa = [138, 138, 141, 141, 138, 138, 135, 135][j];
     p.fh = [9 + [2, 1, 0, -1, -2, -1, 0, 1][j], -30]; p.lag = [2, 3, 2, 1, 2, 3, 2, 1][j]; p.head = 'level'; p.eye = 1 + (j === 3 ? 1 : 0);
   }
   return p;
@@ -184,7 +196,7 @@ function paint(st, f) {
   const neck = wT(17, 0.5), shN = wT(16.5, -1.5), shF = wT(16, 2.5);
   const G0 = head(p.head, p.eye), hq = add(add(neck, dir(180 - p.lean), 2), [2, 0]), hx = R(P(hq)[0]) - G0.pivot[0], hy = R(P(hq)[1]) - G0.pivot[1];
   const anch = { hood: W([hx + G0.tail[0], hy + G0.tail[1]]), scroll: wT(1, -9), horn: wT(0.4, 4.6) };
-  const body = [p.hip[0] - 6, p.low ? -42 : -52, 16, p.low ? 42 : 52], eyeAt = (L, q) => { L.rect(R(q[0]) - 1, R(q[1]) - 1, 4, 3, INK[0]); L.rect(R(q[0]), R(q[1]), 2, 1, GLY[5]); L.px(R(q[0]) - 1, R(q[1]), GLY[3]); L.px(R(q[0]) + 2, R(q[1]), GLY[3]); };
+  const body = [p.hip[0] - 6, p.low ? -42 : -52, 16, p.low ? 42 : 52], eyeAt = (L, q) => { L.rect(R(q[0]) - 2, R(q[1]) - 2, 7, 5, INK[0]); L.rect(R(q[0]) - 1, R(q[1]) - 1, 5, 3, GLY[5]); L.rect(R(q[0]), R(q[1]), 2, 1, QUILL[5]); L.px(R(q[0]) + 3, R(q[1]), INK[0]); };
   // ---- the keys he is only ink
   if (p.blot >= 2 && p.blot <= 6) {
     const b = p.blot, c = P([0, 0]);
@@ -193,10 +205,9 @@ function paint(st, f) {
       else if (b === 3) { blot(L, c[0], c[1], 15, 26, 5); eyeAt(L, [c[0] + 5, c[1] - 18]); }
       else if (b === 4) { blot(L, c[0], c[1] + 2, 19, 7, 6, false); eyeAt(L, [c[0] + 2, c[1] - 3]); }
       else if (b === 5) {
-        // strokes on the air: the line of his back, his hood, the board, the quill
+        // written again: the whole shape of him in wet ink, bent over where the board will be, the quill a stroke
         blot(L, c[0], c[1] + 2, 16, 6, 9, false);
-        const stroke = (pts) => { for (let i = 0; i + 1 < pts.length; i++) { const a = P(pts[i]), d = P(pts[i + 1]); L.line(R(a[0]), R(a[1]), R(d[0]), R(d[1]), INK[1]); L.line(R(a[0]), R(a[1]) - 1, R(d[0]), R(d[1]) - 1, GLY[2]); } };
-        stroke([[-8, -2], [-9, -20], [-5, -36], [3, -46], [10, -50]]); stroke([[10, -50], [16, -46], [14, -40]]); stroke([[8, -32], [24, -33]]); stroke([[16, -34], [24, -60]]); stroke([[6, -2], [8, -22]]);
+        const m = new Img(L.w, L.h); m.poly([[-9, -1], [-10, -20], [-7, -34], [-1, -44], [5, -51], [12, -52], [17, -47], [16, -41], [12, -38], [24, -36], [25, -32], [10, -31], [9, -20], [8, -1]].map(P), INK[1]); m.poly([[22, -34], [31, -60], [34, -58], [25, -33]].map(P), INK[1]); inkFill(L, m);
         eyeAt(L, P([13, -45]));
       } else { blot(L, c[0] + 1, c[1], 9, 48, 12); blot(L, c[0] + 7, c[1] - 30, 9, 22, 14, false); eyeAt(L, P([13, -45])); }
     });
@@ -259,11 +270,11 @@ function paint(st, f) {
   let tip = nib;
   if (p.gl) st.part((L) => { const q = P(add(nib, dir(p.qa), -5)), g = sign(j, p.gl > 2 ? 1 : 0); if (p.gl === 1) { L.rect(R(q[0]) - 1, R(q[1]) - 1, 3, 3, GLY[3]); L.px(R(q[0]), R(q[1]), GLY[5]); } else L.blit(g, R(q[0]) - 3, R(q[1]) - 3); });
   if (name === 'cast') { if (j === 6) st.under((L) => smear(L, [[-6, -62], [4, -66], [14, -60], [21, -48]].map(P), 7, SMEAR, { side: -1 })); tip = add(nib, dir(p.qa), -5); }
-  const WORD = [[18, -70], [29, -71], [40, -69]];
+  const WORD = [[17, -72], [31, -73], [45, -71]];
   if (p.word) st.part((L) => {
     if (p.word === 4) { for (const q of WORD) { const a = P(q); L.rect(R(a[0]) - 3, R(a[1]), 7, 1, GLY[5]); L.rect(R(a[0]), R(a[1]) - 3, 1, 7, GLY[5]); L.px(R(a[0]) - 2, R(a[1]) - 2, GLY[4]); L.px(R(a[0]) + 2, R(a[1]) + 2, GLY[4]); } return; }
-    WORD.forEach((q, i) => { if (i >= p.word) return; const a = P(q), g = sign(i + 1, i === p.word - 1 || j >= 5 ? 1 : 0); L.blit(g, R(a[0]) - 3, R(a[1]) - 3); });
-    if (j >= 5) { const a = P([WORD[0][0] - 5, WORD[0][1] + 7]), b = P([WORD[2][0] + 5, WORD[2][1] + 8]); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), GLY[3]); }
+    WORD.forEach((q, i) => { if (i >= p.word) return; const a = P(q), g = bigSign(i + 1, j >= 6 ? 2 : i === p.word - 1 || j >= 5 ? 1 : 0); L.blit(g, R(a[0]) - 6, R(a[1]) - 6); });
+    if (j >= 5) { const a = P([WORD[0][0] - 7, WORD[0][1] + 9]), b = P([WORD[2][0] + 7, WORD[2][1] + 10]); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), GLY[j >= 6 ? 5 : 3]); L.line(R(a[0]), R(a[1]) + 1, R(b[0]), R(b[1]) + 1, GLY[j >= 6 ? 4 : 2]); }
   });
   if (name === 'castWord') { tip = WORD[1]; if (j === 8) st.under((L) => smear(L, [[4, -64], [14, -62], [21, -56], [23, -46]].map(P), 8, SMEAR, { side: -1 })); }
   if (p.sm) st.under((L) => smear(L, [[20, -40], [10, -46], [2, -46], [-4, -42]].map(P), 6, [INK[1], INK[2], INK[3], GLY[2]], { side: 1 }));

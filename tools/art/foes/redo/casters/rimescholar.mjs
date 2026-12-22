@@ -19,26 +19,27 @@ const ICED = [ICE[1], ICE[2], ICE[3], ICE[4], ICE[5], ICE[6]];
 // the head: a-d the cap, I J the icicles on its brim, s S T the frost-bitten face, r the nose, k e the eye, w W the
 // beard's root (the rest of it is cloth)
 const HEAD = [
-  '......abbbcc',
-  '....aabbbbccdd',
-  '...aabbbbbcccdd',
-  '..aaabbbbccccddd',
-  '.aabbbccccccdddddd',
-  'aabbccccddddddddddd',
-  'J.I.asSkkeETT.J..I',
-  'J...asSSSSSTTrI',
-  '....awSSWWoWWr',
+  '..JJabbbbbcccdd',
+  '.Jabbbbbbccccddd',
+  '.aabbbbbbccccddd',
+  '..aabbbbcccddd',
+  '.fFFFFFFFFFFFFf',
+  '.fFfFFfFFfFFfFF',
+  'J.I.kkkkkkkk.J',
+  'J...ssSkeESTTr',
+  '....sSSSSSTTrr',
+  '....wWSSooSWW',
   '....wWWWWWWWW',
   '.....wWWWWWW',
-  '......wWWW'];
-const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 2, 1, 1, 1, 0, 0, 0, -1, -1, -2], up: [-2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
+  '......oooooo',];
+const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 2, 1, 1, 1, 1, 0, 0, 0, -1, -1, -2], up: [-2, -2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
 const cache = new Map();
 function head(tilt, eye, iced) {
   const id = tilt + eye + (iced ? 'i' : ''); let g = cache.get(id); if (g) return g;
   const off = TILT[tilt], rows = HEAD.map((r, i) => ('.'.repeat(3 + off[i]) + r).padEnd(26, '.'));
-  const pal = iced ? { a: ICE[1], b: ICE[2], c: ICE[3], d: ICE[4], I: ICE[5], J: ICE[6], s: ICE[2], S: ICE[3], T: ICE[4], r: ICE[4], k: ICE[1], e: ICE[5], E: ICE[5], w: ICE[4], W: ICE[5], o: ICE[1] }
-    : { a: WINE[0], b: WINE[1], c: WINE[2], d: WINE[3], I: FROST[4], J: FROST[5], s: SNOW[1], S: SNOW[2], T: SNOW[3], r: WINE[4], k: STOLE[0], e: eye ? FROST[3] : STOLE[0], E: eye > 1 ? FROST[5] : eye ? FROST[4] : STOLE[1], w: SNOW[3], W: SNOW[5], o: STOLE[0] };
-  g = grid(rows.join('\n'), pal); g.pivot = [10 + off[10], 10]; g.chin = [12 + off[11], 11]; g.mouth = [17 + off[8], 8];
+  const pal = iced ? { a: ICE[1], b: ICE[2], c: ICE[3], d: ICE[4], f: ICE[4], F: ICE[5], I: ICE[5], J: ICE[6], s: ICE[2], S: ICE[3], T: ICE[4], r: ICE[4], k: ICE[1], e: ICE[5], E: ICE[5], w: ICE[4], W: ICE[5], o: ICE[1] }
+    : { a: WINE[0], b: WINE[1], c: WINE[2], d: WINE[3], I: FROST[4], J: FROST[5], f: FUR[3], F: FUR[5], s: SNOW[1], S: SNOW[2], T: SNOW[3], r: WINE[4], k: STOLE[0], e: eye ? FROST[3] : STOLE[0], E: eye > 1 ? FROST[5] : eye ? FROST[4] : STOLE[1], w: SNOW[3], W: SNOW[5], o: STOLE[0] };
+  g = grid(rows.join('\n'), pal); g.pivot = [10 + off[11], 11]; g.chin = [12 + off[12], 12]; g.mouth = [17 + off[9], 9];
   cache.set(id, g); return g;
 }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
@@ -63,11 +64,13 @@ const OPEN = `
   .abb...`;
 // the cap alone (it lies on what is left of him)
 const CAP = `
-  ......abbbcc......
-  ....aabbbbccdd....
-  ..aaabbbbccccddd..
-  aabbccccdddddddddd
-  J.I..I......J..I..`;
+  ..JJabbbbbcccdd
+  .Jabbbbbbccccddd
+  .aabbbbbbccccddd
+  ..aabbbbcccddd
+  .fFFFFFFFFFFFFf
+  .fFfFFfFFfFFfFF
+  J.I..I......J`;
 
 // ---------------------------------------------------------------- ice and breath, as broken shapes
 // a shard of ice from a to b (frame px), w wide at its waist: a lit face, a dark one, a white edge
@@ -211,9 +214,9 @@ function paint(st, f) {
     return st.done({ body: [p.hip[0] - 15, -62, 34, 62], keep: (c) => GLOW.has(c), anch: { beard: [p.hip[0] + 8, -44], scarf: [p.hip[0] - 2, -46], tipN: [p.hip[0] - 4, -40], tipF: [p.hip[0] - 3, -40] } });
   }
   const arm = (L, sh, hand, far, kind) => {
-    const C = p.iced >= 2 ? ICED : far ? GOWN_F : GOWN, S = p.iced >= 2 ? ICED : far ? SNOW_F : SNOW, el = ikp(sh, hand, 9, 9.5, 1).mid, d = sub(hand, el), l = hypot(d[0], d[1]) || 1, wr = add(hand, d, -2.5 / l);
-    st.limb(L, sh, el, 3.6, 3.3, C, { belly: 0.1, bevel: 2.4, base: far ? 0.5 : 0.6, contrast: 0.56 });
-    st.limb(L, el, wr, 3.1, 4.2, C, { belly: 0, bevel: 2.4, base: far ? 0.5 : 0.6, contrast: 0.56, cap: 0 });
+    const C = p.iced >= 2 ? ICED : far ? GOWN_F : GOWN, S = p.iced >= 2 ? ICED : far ? dim(HIDE, 1) : HIDE, el = ikp(sh, hand, 9, 9.5, 1).mid, d = sub(hand, el), l = hypot(d[0], d[1]) || 1, wr = add(hand, d, -2.5 / l);
+    st.limb(L, sh, el, 3.6, 3.3, C, { belly: 0.1, bevel: 2.4, base: far ? 0.5 : 0.8, contrast: 0.5 });
+    st.limb(L, el, wr, 3.1, 4.2, C, { belly: 0, bevel: 2.4, base: far ? 0.5 : 0.8, contrast: 0.5, cap: 0 });
     const cu = joint(P(wr), angOf(P(el), P(wr)), 3); sculpt(L, cu.pts([[-2, -4.8], [1, -5], [1.4, 5], [-2, 4.8]]), p.iced >= 2 ? ICED : far ? dim(FUR, 1) : FUR, { bevel: 1.2, base: 0.66, contrast: 0.5 });   // the fur cuff
     st.stamp(L, kind === 'open' ? mk('open' + far + (p.iced >= 2), OPEN, SP(S)) : mk('fist' + far + (p.iced >= 2), FIST, SP(S)), kind === 'open' ? [2, 3] : [2, 2], hand);
   };
@@ -239,7 +242,7 @@ function paint(st, f) {
   }, { sep: GOWN[0] });
   // ---- the trunk, the stole down its front, the belt; rime on the shoulders
   st.part((L) => {
-    const m = sculpt(L, JT.pts([[0, -6], [6, -6.6], [12, -7.4], [17, -6.2], [19.5, -2], [19.5, 3], [16, 5.8], [8, 5.6], [0, 5.9], [-1.5, 0]]), ic(2, GOWN), { bevel: 4, base: 0.56, contrast: 0.58 });
+    const m = sculpt(L, JT.pts([[0, -6], [6, -6.6], [12, -7.4], [17, -6.2], [19.5, -2], [19.5, 3], [16, 5.8], [8, 5.6], [0, 5.9], [-1.5, 0]]), ic(2, GOWN), { bevel: 4, base: 0.4, contrast: 0.56 });
     if (p.iced < 2) inlay(L, m, (M) => {
       sculpt(M, JT.pts([[20, 1.6], [20, 6.5], [0, 6.8], [0, 2.4]]), STOLE, { bevel: 1.4, base: 0.56, contrast: 0.5 });
       for (const s of [4.5, 9.5, 14.5]) { const q = JT.at(s, 4.2); M.rect(R(q[0]), R(q[1]), 2, 1, BRASS[5]); }
@@ -296,7 +299,7 @@ function heap(st, f) {
     for (const [x, y] of [[-12, -1], [13, -1], [24, -1], [-30, -1]]) { const q = P([x + Math.sign(x) * sp, y]); L.rect(R(q[0]), R(q[1]) - 1, 3, 1, ICE[5]); L.px(R(q[0]) + 1, R(q[1]) - 2, FROST[5]); }
   }, { sep: ICE[0] });
   // the cap, fallen on the biggest piece; a hand of ice
-  st.part((L) => { const g = mk('cap', CAP, { a: WINE[0], b: WINE[1], c: WINE[2], d: WINE[3], I: FROST[4], J: FROST[5] }), q = P([-6, -8 + (k > 0 ? 1 : 0)]); L.blit(g, R(q[0]) - 9, R(q[1]) - 4); }, { sep: STOLE[0] });
+  st.part((L) => { const g = mk('cap', CAP, { a: WINE[0], b: WINE[1], c: WINE[2], d: WINE[3], f: FUR[3], F: FUR[5], I: FROST[4], J: FROST[5] }), q = P([-6, -9 + (k > 0 ? 1 : 0)]); L.blit(g, R(q[0]) - 9, R(q[1]) - 4); }, { sep: STOLE[0] });
   const JS = joint(P([-24 + (k < 2 ? 0 : 0), -2]), 90, 3);
   st.part((L) => staff(L, JS, { glint: [3, 2, 1, 4][k] }, false), { sep: WOOD[0] });
   if (k < 3) st.part((L) => breath(L, P([4, -12 - k * 5]), k));
