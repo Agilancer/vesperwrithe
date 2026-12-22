@@ -8,7 +8,7 @@
 //           the gavel. Strike him from behind, or bait the answer and punish it
 //   bid     (the roster's) raises the price: the first bid calls one weight down, the second two, the third three
 //   scales  (the roster's) weighs him: a hit throws him up and back
-const OCHRE = ['#52280c', '#7e4414', '#a8661e', '#cc8e34', '#ecbe62'], RED = ['#480a1c', '#76122a', '#a41f30', '#cc3c3c', '#ec7058'];
+const RED = ['#480a1c', '#76122a', '#a41f30', '#cc3c3c', '#ec7058'];
 const PARCH = ['#5e4c56', '#8a7a74', '#b6a68e', '#dcd0ae', '#f4ecd0'], INKED = ['#1f1628', '#3a2c3c', '#5e4c56', '#8a7a74', '#b6a68e'];
 const CHAIN = ['#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'], LINK = ['#232a40', '#3a4560', '#5d6c88', '#93a3b8', '#c3d1e4'];
 const BRASS = ['#3a2216', '#6a4418', '#a07024', '#d0a038', '#f4d470'];
@@ -59,7 +59,7 @@ export default {
   impacts: { sold: 6 },
   stats: { hp: 40, bits: ['#232a40', '#5d6c88', '#d0a038', '#f4d470'] },
   cloth: [
-    { at: 'sash', w: [4, 4, 4, 3, 3, 3, 2], seg: 3, ramp: OCHRE, fork: true, layer: 'front', g: 0.2 },
+    // (his ochre sash is painted with him, behind the near arm: tools/art/foes/procession/redo/p05.mjs)
     { at: 'bill', w: [5, 5, 5, 5, 5], seg: 3, ramp: PARCH, alt: INKED, device: WRIT, layer: 'front', g: 0.4, drag: 0.84, bob: { r: 2, ramp: RED } },
     { at: 'poise', w: [2, 2, 2, 2, 2, 2], seg: 3, ramp: CHAIN, alt: LINK, bands: 2, g: 0.34, drag: 0.93, bob: { r: 3, ramp: BRASS } },
     { at: 'tagF', w: [2, 2, 2, 3, 3], seg: 2, ramp: PARCH, layer: 'front', g: 0.14, bob: { r: 2, ramp: RED } },

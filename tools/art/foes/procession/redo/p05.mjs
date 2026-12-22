@@ -4,19 +4,19 @@
 // light in one, a cross red bird in the other), and a double-faced gavel the size of a maul. No armour, no visor: a face.
 // Faces right, soles on y = 0. Painted on the redo stage with the forge: every rigid part in its own snapped frame,
 // nothing turned or scaled as a bitmap. The cages hang in the sprite and swing by a pendulum run over each clip's
-// keys (swings()), and the yoke bends and rocks on a spring under them; the sash, the bill of sale, the poise, the lot tags and the gavel's cord are runtime cloth
+// keys (swings()), and the yoke bends and rocks on a spring under them; the sash is painted with him; the bill of sale, the poise and the lot tags are runtime cloth
 // (src/foes/procession_arts/p05.js) hung from the points draw() returns.
-import { stage, joint, sculpt, trim, rivets, engrave, chain, haft, smear, arc, drape, lathe, angOf, ikp, add, dir, at, mix, dim, key, grid, lerp, clamp, R, sin, cos, abs, min, max, hypot, floor, INK, PAL, tone, LIGHT } from './_stage.mjs';
+import { stage, joint, sculpt, trim, rivets, engrave, chain, haft, smear, arc, drape, lathe, angOf, ikp, add, dir, at, mix, dim, key, grid, lerp, clamp, R, sin, cos, abs, min, max, hypot, floor, PI, INK, PAL, tone, LIGHT } from './_stage.mjs';
 import { movement, lungeFoot } from '../timing.mjs';
 import { tube, limb, ball, band, light, over } from './_market.mjs';
 
-import { sameFight } from './_swing.mjs';
+import { sameFight, simulate, leans, curve } from './_swing.mjs';
 
 const { ENV, HERO, PHOBOS, BOSSES_3, ZOMBIE, FOES_DEAD, FOES_GARRISON: GA } = PAL;
 // his skin, the jerkin's leather, its straw-gold hoops, warm iron (the shoulder caps), the steel of his cap, ash wood (the yoke), the kilt, his boots
 const SK = FOES_DEAD.skin.slice(1), SKF = FOES_DEAD.skin.slice(0, 5), RUD = FOES_DEAD.skinR, COP = GA.copper.slice(1), STRAW = GA.brass.slice(1), CAPI = GA.burnish.slice(1), STEEL = ZOMBIE.helm, ASH = ZOMBIE.gambeson, VIO = GA.frock, BOOT = ZOMBIE.boot, OCH = PHOBOS.ochre;
 const BAR = [ENV.iron[1], ENV.iron[2], ENV.iron[3], ENV.iron[4], ENV.iron[5], HERO.steel[3]], BRASS = BOSSES_3.brass.slice(1), WOOD = ENV.wood, GOLD = ENV.gold, LEA = PHOBOS.leather, MOUTH = FOES_DEAD.marrow, BONE = FOES_DEAD.bone;
-const SOUL = FOES_DEAD.soul, VOID = ENV.deep[2], SM = [GA.brass[4], GA.brass[5], GA.brass[6], ENV.gold[5], ENV.gold[5]], DUST = [ZOMBIE.gambeson[2], ZOMBIE.gambeson[3], ZOMBIE.gambeson[4]], RED = PHOBOS.blood;
+const SOUL = FOES_DEAD.soul, VOID = ENV.deep[2], SM = [GA.brass[4], GA.brass[5], GA.brass[6], ENV.gold[5], ENV.gold[5]], DUST = [ENV.stone[2], ENV.stone[3], ENV.stone[4]], RED = PHOBOS.blood;
 const GLOW = new Set([SOUL[2], SOUL[3], SOUL[4], SOUL[5], ...SM, FOES_DEAD.porcelain[5]]);
 
 export const plan = {
@@ -116,6 +116,7 @@ function poseOf(f) {
     p.ga = K([[0, GA0], [1, -78], [2, -128], [3, -154], [4, -148], [5, -190], [6, -263], [7, -286], [8, -285], [10, -308], [11, -334], [13, GA0 - 360]]);
     p.bp = K([[0, 0], [3, -8], [4, -10], [5, 0], [6, 0], [7, -10], [8, -12], [11, 2], [13, 0]]); p.bs = K([[0, 0], [6, -4], [7, -10], [8, -10], [11, 0], [13, 0]]); p.nod = K([[0, 0], [4, -10], [7, 6], [8, 8], [13, 4]]); p.head = j >= 7 && j <= 9 ? 'bow' : j === 3 || j === 4 ? 'back' : 'level';
     const lf = lungeFoot(f, 1), ln = lungeFoot(f, -1); p.fF = [14 + lf[0], -lf[1]]; p.fN = [-5 + ln[0], -ln[1]];
+    if (j === 7) { p.cF = 84; p.toss = [-5, -40, -10]; } if (j === 8) { p.cF = 62; p.toss = [-5, -37, 7]; }
   } else if (name === 'bid') {
     const rest = [22, -64];
     p.nod = K([[0, 0], [2, -10], [3, -22], [4, -24], [5, -18], [6, -8], [8, -4], [10, 0]]); p.lean = K([[0, 3], [3, -10], [4, -11], [5, -8], [6, 2], [8, 6], [10, 4], [13, 3]]); p.hip = [K([[0, 0], [3, -3], [4, -3], [6, 1], [13, 0]]), -37]; p.head = j >= 3 && j <= 5 ? 'back' : 'level';
@@ -127,6 +128,7 @@ function poseOf(f) {
     p.lean = K([[0, 3], [3, -6], [4, -8], [5, 8], [6, 34], [7, 34], [8, 32], [10, 18], [13, 3]]); p.curl = K([[0, 3], [4, -2], [6, 14], [8, 14], [13, 3]]);
     p.hip = [K([[0, 0], [6, 3], [8, 3], [13, 0]]), -37 + K([[0, 3], [2, 7], [3, 12], [4, 13], [5, 3], [6, 20], [7, 20], [8, 19], [10, 9], [13, 3]])]; p.fN = [-5 - [0, 3, 7, 8, 8, 8, 8, 8, 8, 8, 8, 5, 1, 0][j], -[0, 4, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0][j]]; p.fF = [14, 0];
     p.bp = K([[0, 0], [3, -10], [4, -12], [5, 4], [6, 18], [7, 12], [8, 8], [13, 0]]); p.nod = K([[0, 0], [4, -12], [6, 22], [8, 20], [13, 0]]); p.head = j === 3 || j === 4 ? 'back' : j >= 6 && j <= 9 ? 'bow' : 'level';
+    if (j === 6) { p.cF = 84; p.toss = [-4, -37, -11]; } if (j === 7) { p.cF = 64; p.toss = [-3, -35, 6]; } if (j === 8) { p.cF = -12; p.toss = [-9, null, -3]; } if (j === 9) p.cF = -20;
   } else if (name === 'lot') {
     p.lean = K([[0, 3], [3, -8], [4, -10], [5, 6], [6, 16], [7, 18], [9, 12], [13, 8]]); p.bs = K([[0, 0], [3, -8], [4, -10], [5, 8], [6, 14], [13, 10]]); p.bp = K([[0, 0], [2, -14], [3, -21], [4, -22], [5, 2], [6, 16], [7, 14], [13, 12]]);
     p.hip = [K([[0, 0], [4, -4], [5, 0], [6, 5], [13, 3]]), -37 + K([[0, 0], [4, 2], [6, 3], [13, 2]])]; p.grip = K([[0, 24], [3, 30], [13, 38]]); p.nod = K([[0, 0], [4, -12], [6, 6], [13, 2]]);
@@ -267,13 +269,22 @@ function yoke(st, L, piv, bp, bend = 4.5) {
 // a round steel cap on a shoulder, a gilt boss on it
 function shoulder(st, L, q, far) {
   const c = st.P(q), C0 = far ? dim(STEEL, 1) : STEEL, x = R(c[0]), y = R(c[1]), r = far ? 7.5 : 9;
-  ball(L, x, y, r, r, C0, { lift: -0.12, fn: (u, w, v, d) => (d > 0.88 ? { c: C0[u - w > 0.5 ? 5 : u - w > -0.6 ? 3 : 2] } : d > 0.77 ? { c: C0[1] } : v) });
-  for (const [u, w] of [[-4, -4], [3, -5], [-5, 3]]) { L.rect(x + u, y + w, 2, 2, C0[1]); L.px(x + u + 1, y + w, C0[5]); } ball(L, x + 0.5, y + 0.5, 2.7, 2.7, GOLD, { lift: 0.05 });
+  ball(L, x, y, r, r, C0, { lift: -0.1, fn: (u, w, v, d) => { const q = (u - w) * 0.707, e = hypot(u - 0.26, w + 0.26); return d > 0.86 ? { c: C0[q > 0.6 ? 5 : q > 0.1 ? 4 : q > -0.5 ? 2 : 1] } : d > 0.75 ? { c: C0[q > 0.3 ? 2 : 0] } : e > 0.72 ? { c: C0[1] } : e > 0.56 ? { c: C0[2] } : hypot(u - 0.36, w + 0.36) < 0.2 ? { c: C0[5] } : hypot(u - 0.3, w + 0.3) < 0.36 ? { c: C0[4] } : { c: C0[3] }; } });
+  ball(L, x + 0.5, y + 0.5, 2.7, 2.7, GOLD, { lift: 0.05 });
 }
 // a coin purse hung from the belt
 function pouch(L, q, r, S = LEA) {
   const x = R(q[0]), y = R(q[1]); L.poly([[x - 3, y - r - 3], [x + 3, y - r - 3], [x + 1.6, y - r + 0.6], [x - 1.6, y - r + 0.6]], (q) => S[q > x ? 5 : 3]); ball(L, x, y, r, r + 0.4, S.slice(1), { lift: -0.05 }); L.rect(x - 2, R(y - r - 0.4), 4, 1, GOLD[2]);
   L.rect(x - 1, y - 1, 2, 2, GOLD[4]); L.px(x, y - 1, GOLD[5]);
+}
+
+// his ochre sash, tied at the hip: two tails of heavy cloth that hang from the knot and swing a little with his step (never far off plumb), behind the near arm
+const SASH = simulate(plan, (name) => (name === 'idle' ? null : { start: 'idle', end: name === 'death' ? null : 'idle' }), { sash: { key: (f) => ({ p: rig(poseOf(f)).T(3, -6.5), r: [[0, 6], [0, 12], [0, 18]] }), o: { g: 0.4, drag: 0.84, k: () => 0.03 } } });
+function sash(st, L, root, pts, floorY) {
+  let q = [0, 0]; const a = leans(pts).map((d) => clamp(d, -26, 28)), C = [q, ...a.map((d) => (q = add(q, [-sin(d * PI / 180) * 6, cos(d * PI / 180) * 6])))], tail = (dx, w, len, lo) => { const c = curve(C.slice(1), 36); for (let i = 0; i <= 36 * len; i++) { const v = i / 36, p = P0(add(add(root, c[i]), [dx * min(1, v * 3) + dx * v * 0.5, 0])), y = R(p[1]), x = R(p[0]), h = w, end = 36 * len - i; if (y > floorY) continue;
+    for (let t = 0; t < h; t++) { if (end < 5 && t === (h >> 1)) continue; if (end < 2 && t < (h >> 1)) continue; L.px(x - (h >> 1) + t, y, OCH[lo ? (t === 0 ? 1 : t === h - 1 && v < 0.6 ? 3 : 2) : t === 0 ? 2 : t === h - 1 ? 5 : t === 1 && v > 0.45 ? 3 : 4]); } } }, P0 = st.P;
+  tail(-3, 4, 0.72, 1); tail(1, 5, 1, 0);
+  const k = P0(root), x = R(k[0]), y = R(k[1]); L.rect(x - 3, y - 2, 6, 5, OCH[3]); L.rect(x - 1, y - 2, 4, 2, OCH[5]); L.rect(x - 3, y + 2, 5, 1, OCH[1]); L.rect(x - 1, y - 1, 1, 3, OCH[2]);
 }
 
 export function draw(k, f) {
@@ -289,7 +300,10 @@ export function draw(k, f) {
   st.part((L) => { anch.tagB = p.freeB ? free(p.freeB, 1)(L) : cage(st, L, hookB, cB, { who: 1 }); });
   st.part((L) => { arm(st, L, shF, aF.mid, hF, true); shoulder(st, L, shF, true); }, { sep: SK[0] });
   st.part((L) => yoke(st, L, piv, p.bp, sw.bend), { sep: ASH[0] });
-  const frontCage = (L) => { anch.tagF = p.freeF ? free(p.freeF)(L) : p.noF ? at(hookF, 0, 2) : cage(st, L, hookF, cF); };
+  // (when he drops with the blow the lit cage has not caught up: it stands in the air over the yoke's end, its chain gone slack under it; then it comes down on the floor)
+  const toss = (L) => { const q = P(hookF), down = p.toss[1] == null, c = down ? [hookF[0] + p.toss[0], -28] : at(hookF, p.toss[0], p.toss[1]), e = P(down ? c : at(c, 2, 27)), n = max(2, Math.ceil(hypot(e[0] - q[0], e[1] - q[1]) / 3.4));
+    for (let i = 1; i <= n; i++) { const t = i / n, x = R(lerp(q[0], e[0], t) + 2 * sin(t * PI)), y = R(lerp(q[1], e[1], t)); if (i & 1) { L.rect(x - 1, y - 2, 2, 5, BAR[2]); L.rect(x, y - 2, 1, 3, BAR[5]); } else { L.rect(x - 2, y - 1, 4, 3, BAR[2]); L.rect(x - 1, y - 1, 3, 1, BAR[4]); } } return cage(st, L, c, p.toss[2], { chain: 0 }); };
+  const frontCage = (L) => { anch.tagF = p.freeF ? free(p.freeF)(L) : p.noF ? at(hookF, 0, 2) : p.toss ? toss(L) : cage(st, L, hookF, cF); };
   if (!p.cz) st.part(frontCage);
   if (p.two == null) st.part((L) => { const q = P(hF), Jh = joint(q, 90 - p.bp, 3); fist(L, Jh, 0, SKF, -1); });
   // ---- near leg, the kilt, the belt, the belly
@@ -315,8 +329,9 @@ export function draw(k, f) {
     st.form(L, [T(29, -7), T(35, -5), T(36, 6), T(32, 11), T(28.6, 7), T(28, 0)], SK, { bevel: 3, base: 0.3, contrast: 0.4 });
     
   }, { sep: COP[0], dx: -1, dy: 4 });
-  anch.sash = T(4, -8).map(R); anch.bill = T(-6, 15).map(R); anch.poise = at(add(piv, bu, -27), 0, 2).map(R); anch.hookF = hookF.map(R); anch.cord = butt.map(R);
+  anch.bill = T(-6, 15).map(R); anch.poise = at(add(piv, bu, -27), 0, 2).map(R); anch.hookF = hookF.map(R); anch.cord = butt.map(R);
   over(st, (L) => { pouch(L, P(at(T(-6, -11), 0, 1)), 4); pouch(L, P(at(T(-8, -2), 0, 1)), 4.4); pouch(L, P(at(T(-9, 7), 0, 1)), 3.8); }, { sep: BOOT[0], dx: -1, dy: 2 });
+  over(st, (L) => sash(st, L, T(3, -6.5), SASH(k, f).sash, fy - 1), { sep: OCH[0], dx: -1, dy: 2 });
   // ---- the head
   over(st, (L) => st.stamp(L, HEADS[p.head], HPIV, add(add(add(neck, dir(g.headA), -4), fw2, 5), p.hOff || [0, 0])), { sep: SK[0], dx: -2, dy: 3 });
   if (p.cz) st.part(frontCage, { sep: BAR[0] });
@@ -330,15 +345,15 @@ export function draw(k, f) {
   over(st, (L) => shoulder(st, L, at(shN, -1, -1), false), { sep: STEEL[0], dx: -1, dy: 3 });
   // ---- the blows: where each lies, its smear, where its tell glints
   const cageAt = (ang, s) => add(hookF, dir(ang), s), rH = hypot(head[0] - shN[0], head[1] - shN[1]), aH = angOf(shN, head);
-  const chips = (L, list) => { for (const [dx, h, w] of list) { const x = P(at(head, dx, 0))[0], s = dx < 0 ? -1 : 1; L.poly([[x - w, fy], [x + s * (w + 3), fy - h], [x + w, fy]], (px, py) => DUST[py < fy - h * 0.55 ? 2 : 1]); } };
+  const chips = (L, list) => { for (const [dx, h, w] of list) { const x = P(at(head, dx, 0))[0], s = dx < 0 ? -1 : 1; L.poly([[x - s * w, fy], [x + s * w, fy - h], [x + s * (w + 3), fy - h + 2], [x + s * (w + 2), fy]], (px, py) => DUST[py < fy - h * 0.5 ? 2 : 1]); } };
   if (name === 'scales') {
     if (j === 6 || j === 7) st.part((L) => smear(L, arc(hookF, 21, j === 6 ? -34 : 16, cF, 24).map(P), 3, SM, { side: 1, hard: true }));
   } else if (name === 'hammer') {
-    if (j === 6 || j === 7) st.part((L) => smear(L, arc(shN, j === 6 ? rH + 4 : rH - 6, aH + (j === 6 ? 64 : 34), aH + 5, 24).map(P), 3, SM, { side: -1, hard: true }));
-    if (j === 7 || j === 8) st.part((L) => chips(L, j === 7 ? [[-20, 6, 2], [-13, 11, 3], [4, 4, 2]] : [[-24, 4, 2], [-16, 7, 3]]));
+    if (j === 6) st.part((L) => smear(L, arc(shN, rH + 4, aH + 64, aH + 5, 24).map(P), 3, SM, { side: -1, hard: true }));
+    if (j === 7 || j === 8) st.part((L) => chips(L, j === 7 ? [[-10, 5, 2], [8, 5, 2]] : [[-12, 3, 2], [9, 3, 2]]));
   } else if (name === 'sold') {
-    if (j === 5 || j === 6) st.part((L) => smear(L, arc(shN, j === 5 ? rH : rH - 6, aH + (j === 5 ? 60 : 40), aH + 5, 24).map(P), 3, SM, { side: -1, hard: true }));
-    if (j === 6 || j === 7) st.part((L) => chips(L, j === 6 ? [[-21, 6, 2], [-14, 11, 3], [4, 4, 2]] : [[-25, 4, 2], [-17, 7, 3]]));
+    if (j === 5) st.part((L) => smear(L, arc(shN, rH, aH + 60, aH + 5, 24).map(P), 3, SM, { side: -1, hard: true }));
+    if (j === 6 || j === 7) st.part((L) => chips(L, j === 6 ? [[-10, 5, 2], [8, 5, 2]] : [[-12, 3, 2], [9, 3, 2]]));
   } else if (name === 'lot') { st.aim(hookF); if (j === 5) st.part((L) => smear(L, arc(hookF, 23, -60, 60, 20).map(P), 3, SM, { side: 1, hard: true })); }
   else if (name === 'bid') {
     st.aim(p.handF === 'point' ? at(hF, 2, -7) : at(hF, 0, -3));

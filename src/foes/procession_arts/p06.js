@@ -20,7 +20,7 @@ function steal(e, F) {
   e.escape = 90; e.hoard = Math.min(9, s.gold); s.gold -= e.hoard; F.sfx('coin'); F.number(p.x, p.y - 58, '-' + e.hoard, '#f7d564');
 }
 const shown = (e) => !(e.action === 'vanish' && e.key >= 3 && e.key <= 5);
-const flesh = (e) => shown(e) && e.action !== 'statue' && e.action !== 'filch';   // (the hood's tail is stone with the rest of him)
+const flesh = (e) => shown(e) && e.action !== 'statue' && e.action !== 'filch';   // (the hood's tail and the cincture's ends are stone with the rest of him)
 
 export default {
   n: 6,
@@ -31,8 +31,8 @@ export default {
   cloth: [
     // the hood's long tail, the cincture's two knotted ends
     { at: 'tail', w: [3, 3, 3, 2, 2, 2, 2, 1], seg: 3, ramp: HOOD, layer: 'back', g: 0.2, drag: 0.88, behind: -4, hold: 8, when: flesh },
-    { at: 'rope', w: [2, 2, 2, 2, 2], seg: 3, ramp: ROPE, layer: 'front', g: 0.3, drag: 0.9, bob: { r: 2, ramp: ROPE }, hold: 14, when: shown },
-    { at: 'rope', w: [2, 2, 2], seg: 3, ramp: ROPE, layer: 'front', g: 0.34, drag: 0.86, bob: { r: 2, ramp: ROPE }, hold: 14, when: shown },
+    { at: 'rope', w: [2, 2, 2, 2, 2], seg: 3, ramp: ROPE, layer: 'front', g: 0.3, drag: 0.9, bob: { r: 2, ramp: ROPE }, hold: 14, when: flesh },
+    { at: 'rope', w: [2, 2, 2], seg: 3, ramp: ROPE, layer: 'front', g: 0.34, drag: 0.86, bob: { r: 2, ramp: ROPE }, hold: 14, when: flesh },
   ],
   init(e) { e.statCd = 40; e.vanCd = 170; e.dazT = 0; },
   pick(e, F, k, aim, adx) {

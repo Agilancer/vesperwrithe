@@ -9,7 +9,7 @@
 import { stage, joint, sculpt, rivets, engrave, drape, smear, angOf, ikp, add, sub, dir, at, mix, dim, grid, inlay, R, sin, cos, abs, min, max, hypot, PI, PAL, Img, clamp, lerp } from './_stage.mjs';
 
 import { simulate, leans, along, curve, sameFight } from './_swing.mjs';
-import { tube, limb, ball, band, light, over } from './_market.mjs';
+import { tube, limb, ball, band, light, over, wake } from './_market.mjs';
 const { PHOBOS: PH, ENV, HERO, ZOMBIE: Z, PHOBOS_B2: PB, FOES_GARRISON: GA, FOES_DEAD: FD, ARMS } = PAL;
 const ST = GA.steel, STF = dim(ST, 1), GOLD = ENV.gold, RED = [GA.wine[0], GA.wine[0], GA.wine[1], ARMS.crimson[2], GA.wine[3], GA.wine[4]], LEATH = PH.leather, ROPE = PH.rope, SMEAR = [ST[3], ST[4], ST[5], ST[6], ST[6]], FIRE = ENV.flame, D2R = PI / 180, FACE = PB.pale, GREY = ARMS.ray;
 const KEEP = new Set([...SMEAR, GREY[4], FACE[5], FIRE[3], FIRE[4]]);
@@ -55,6 +55,8 @@ const HEADPAL = { 1: ST[0], 2: ST[1], 3: ST[2], 4: ST[3], 5: ST[4], 6: ST[5], 7:
 for (const h of Object.values(HEADS)) { h.cold = grid(h.rows, HEADPAL); h.dark = grid(h.rows.map((r, i) => (i < 9 ? r.replace(/[^.]/g, '#') : r.replace(/./g, '.'))), { '#': ST[0] }); }
 // laid down, his face to the floor and his crown before him: the same head on its side, its steel lit from above again
 { const n = LEVEL.length, rows = Array.from({ length: 17 }, (_, y) => Array.from({ length: n }, (_, x) => { const c = LEVEL[n - 1 - x][y]; return /[1-7]/.test(c) ? String(max(1, 6 - (y >> 1) + (x > 11 ? 1 : 0))) : c; }).join('')); HEADS.down = { rows, pivot: [1, 8], cold: grid(rows, HEADPAL), dark: grid(rows.map((r) => r.replace(/./g, '.')), {}) }; }
+// from behind, as he comes round in the gyre: the dome, the brow band run on to its clasp, a guard of three lames down his nape
+{ const rows = ['.....34566.....', '...233456667...', '..12334556677..', '.1223344556677.', '.1223344556667.', '.1ppqqrrsssttt.', '.1pqqrrrrsssst.', '.1223344555666.', '.1122334455566.', '..122334455566.', '..11223344556..', '.111222333445..', '.1223344556667.', '.111222333444..', '12233445566677.', '1ppqqrrrsssttt.', '.111222333444..']; HEADS.away = { rows, pivot: [7, 15], cold: grid(rows, HEADPAL), dark: grid(rows.map((r) => r.replace(/./g, '.')), {}) }; }
 // the hands, in gauntlets: closed round a hilt, closed round a rope (four fingers one over another), open
 const G7 = (R7) => ({ 1: R7[0], 2: R7[1], 3: R7[2], 4: R7[3], 5: R7[4], 6: R7[5], 7: R7[6] });
 const FISTS = (R7) => ({ hilt: grid(['..4566.', '.456676', '3465656', '3354545', '2243434', '.223333', '..112..'], G7(R7)), rope: grid(['..4566.', '.345667', '.112222', '3456667', '.112222', '2345566', '.112222', '.234455', '..2333.'], G7(R7)), open: grid(['...5.6.', '.5.5.6.', '.4.4565', '5345656', '345555.', '.34445.', '..233..'], G7(R7)) });
@@ -67,14 +69,14 @@ const HN = FISTS(ST), HF = FISTS(STF), FIST = HN.hilt;
 function solve(p) {
   const up = dir(180 - p.lean), fw = [-up[1], up[0]], tw = p.tw || 0;
   let nb, hip, knot, ropeTop = null, ru = dir(p.th || 0);
-  if (p.hang) { knot = [LROPE * ru[0], -PIV + LROPE * ru[1] + (p.drop || 0)]; ropeTop = [knot[0] - ru[0] * STUB, knot[1] - ru[1] * STUB]; nb = at(knot, 3, 2); hip = add(nb, up, -TORSO); }
+  if (p.hang) { knot = [LROPE * ru[0], -PIV + LROPE * ru[1] + (p.drop || 0)]; const g = p.grip > 0.5 && !p.cut ? (p.gripAt || 27) + 8 : STUB; ropeTop = [knot[0] - ru[0] * g, knot[1] - ru[1] * g]; nb = at(knot, 3, 2); hip = add(nb, up, -TORSO); }
   else { hip = [p.hip[0], p.hip[1] * TALL]; nb = add(hip, up, TORSO); knot = add(add(nb, up, 1.2), fw, -4.5); }
-  const grips = p.hang && p.grip > 0.5 && !p.cut, shN = add(add(hip, up, TORSO - 2.5 + (p.sh || 0)), fw, -2.5 - tw * 2.5), shF = add(add(hip, up, TORSO - (grips ? -1.5 : 3)), fw, 3 + tw * 2.5);
+  const grips = p.hang && p.grip > 0.5 && !p.cut, shN = add(add(hip, up, TORSO - 2.5 + (p.sh || 0)), fw, -2.5 - tw * 2.5), shF = grips ? add(add(hip, up, TORSO + 1), fw, -7) : add(add(hip, up, TORSO - 3), fw, 3 + tw * 2.5);
   const hpN = add(hip, fw, -1.5 - tw), hpF = add(hip, fw, 2 + tw);
   const legOf = (h, ik, an) => { if (an) { const kn = add(h, dir(an[0]), TH); return { h, k: kn, a: add(kn, dir(an[0] - an[1]), SHN), pitch: an[2] ?? 58 }; } const r = ikp(h, [ik[0], ik[1]], TH, SHN, -1); return { h, k: r.mid, a: r.end, pitch: ik[2] || 0 }; };
   const armOf = (s, t, b, x = 0) => { const r = ikp(s, add(s, t), UA + x, FA + x, b ?? (t[0] < -3 && t[1] > -5 ? -1 : 1)); return { s, e: r.mid, h: r.end }; };
   const grip = grips ? add(knot, ru, -(p.gripAt || 27)) : null;
-  const aN = armOf(shN, p.hn, p.eb, (p.sh || 0) * 0.5), aF = armOf(shF, grip ? sub(grip, shF) : p.hf, grip ? 1 : undefined, grip ? 1.6 : 0);
+  const aN = armOf(shN, p.hn, p.eb, (p.sh || 0) * 0.5), aF = grip ? (() => { const r = ikp(shF, grip, 13, 17.5, -1); return { s: shF, e: r.mid, h: r.end }; })() : armOf(shF, p.hf);
   const wu = dir(p.w), wn = [-wu[1], wu[0]], tip = add(add(aN.h, wu, BLADE + 3), wn, -5.5), edge = add(add(aN.h, wu, BLADE - 2), wn, 0.6), cut = add(add(aN.h, wu, (BLADE + 3) * 0.7), wn, -2.6);
   const hp = add(add(add(nb, up, 0), fw, 1), [p.hx || 0, p.hy || 0]);
   return { up, fw, tw, nb, hip, knot, ropeTop, ru, shN, shF, hpN, hpF, lN: legOf(hpN, p.fn, p.ln), lF: legOf(hpF, p.ff, p.lf), aN, aF, tip, edge, cut, hp, grip };
@@ -130,7 +132,7 @@ function pauldron(st, c, a, far) {
 function arm(st, g, far, hand) {
   const M = far ? STF : ST, H = far ? HF : HN, body = (L) => {
     const s = st.P(g.s), e = st.P(g.e), h = st.P(g.h); limb(L, s, e, 3.6, 3.8, 3, M, { fn: (q, k, v) => X(v) }); const f = limb(L, e, h, 3, 3.9, 2.8, M, { at: 0.34, fn: (q, k, v) => (q > FA - 3.6 && q < FA - 2.2 ? { c: GOLD[far ? 3 : 4] } : X(v)) });
-    ball(L, e[0], e[1], 3.3, 3.3, M, { fn: (u, w, v, d) => (d > 0.8 ? v - 0.4 : X(v)) }); L.rect(R(e[0]) - 1, R(e[1]) - 1, 2, 2, GOLD[far ? 2 : 3]);
+    ball(L, e[0], e[1], 3.3, 3.3, M, { fn: (u, w, v, d) => (d > 0.8 ? v - 0.4 : X(v)) }); if (hand === 'rope') { L.rect(R(e[0]) - 1, R(e[1]) - 1, 3, 3, GOLD[3]); L.rect(R(e[0]), R(e[1]) - 1, 2, 1, GOLD[5]); L.rect(R(e[0]) - 1, R(e[1]) + 1, 2, 1, GOLD[2]); } else L.rect(R(e[0]) - 1, R(e[1]) - 1, 2, 2, GOLD[far ? 2 : 3]);
     if (hand) st.stamp(L, H[hand], hand === 'rope' ? [3, 4] : [3, 3], g.h); };
   if (far) st.part(body, { sep: ST[0] }); else over(st, body, { sep: ST[0], dx: -1, dy: 3 });
 }
@@ -156,7 +158,7 @@ function skirt(L, st, S, p) {
   const r = J.at(0.2, -3); L.rect(R(r[0]) - 1, R(r[1]) - 1, 2, 2, GOLD[4]);
 }
 // where the crest is set and how its hair would lie if nothing moved him: up off the crown, back in a low arch and down behind his shoulders
-const crestRoot = (S, p) => (p.head === 'down' ? at(S.hp, 14, -4) : p.head ? at(S.hp, p.head === 'bow' ? 3 : p.head === 'loll' ? -3 : 1, -14) : at(S.nb, 0, -8));
+const crestRoot = (S, p) => (p.head === 'away' ? at(S.hp, 1, -14) : p.head === 'down' ? at(S.hp, 14, -4) : p.head ? at(S.hp, p.head === 'bow' ? 3 : p.head === 'loll' ? -3 : 1, -14) : at(S.nb, 0, -8));
 function crestRest(S, p) { const a = p.head === 'down' ? 0 : (p.head === 'loll' ? -24 : p.head === 'bow' ? 12 : 0) + clamp((p.lean || 0) * 0.35, -14, 22), c = cos(a * D2R), z = sin(a * D2R); return (p.head === 'down' ? [[5, 2], [11, 6], [17.4, 8.2], [23.4, 8.4], [29.4, 8.4]] : [[-6.4, -4.4], [-13.4, -5], [-19, -0.4], [-22, 6.4], [-23, 14]]).map(([x, y]) => [x * c - y * z, x * z + y * c]); }
 // the crest: one long fall of red horsehair from the crown, back over his shoulders and down, in locks, gilt along both edges, its end frayed
 function plume(L, st, S, p) {
@@ -164,7 +166,7 @@ function plume(L, st, S, p) {
   const xs = pts.map((a) => a[0]), ys = pts.map((a) => a[1]);
   for (let y = R(min(...ys) - 8); y <= max(...ys) + 8; y++) for (let x = R(min(...xs) - 8); x <= max(...xs) + 8; x++) {
     let bd = 99, bi = 0; for (let i = 0; i <= n; i++) { const d = hypot(x + 0.5 - pts[i][0], y + 0.5 - pts[i][1]); if (d < bd) { bd = d; bi = i; } }
-    const t = bi / n, w = (1.6 + 3.5 * min(1, t * 2.4)) * (1 - 0.3 * max(0, (t - 0.72) / 0.28)); if (bd > w || (bi === n && bd > 1.2)) continue;
+    const t = bi / n, w = (p.head === 'away' ? 0.8 : 1) * (1.6 + 3.5 * min(1, t * 2.4)) * (1 - 0.3 * max(0, (t - 0.72) / 0.28)); if (bd > w || (bi === n && bd > 1.2)) continue;
     const b = pts[min(n, bi + 1)], a = pts[max(0, bi - 1)], k = (bd * Math.sign((b[0] - a[0]) * (y + 0.5 - pts[bi][1]) - (b[1] - a[1]) * (x + 0.5 - pts[bi][0]))) / w, kk = k + 0.13 * sin(t * 8.5 - 0.6);
     if (t > 0.9 && (abs(kk - 0.36) < 0.13 || abs(kk + 0.3) < 0.13)) continue; if (t > 0.95 && kk > 0.36) continue;
     L.px(x, y, k > 0.7 ? GOLD[t > 0.62 ? 3 : 4] : k < -0.76 ? GOLD[2] : kk > 0.4 ? RED[5] : kk > 0.28 ? RED[3] : kk > 0 ? RED[4] : kk > -0.18 ? RED[2] : kk > -0.5 ? RED[3] : RED[2]); }
@@ -181,9 +183,18 @@ function cape(L, st, S, p) {
       let t = f < 0.2 ? 5 : f < 0.5 ? 4 : f < 0.74 ? 3 : f < 0.9 ? 2 : 1; if (v < 0.16) t = min(t, 3); if (u > 0.72) t = max(1, t - 1);
       L.px(x, y, s > l - 2.2 ? GOLD[t >= 4 ? 4 : t >= 3 ? 3 : 2] : s > l - 3.3 ? RED[1] : u < 0.035 && v > 0.06 ? GOLD[3] : RED[t]); } }
 }
+// ... and seen from behind, square across both shoulders, six folds of it, its hem swung out the way he has come from
+const across = (S) => (x, u) => add(add(S.hip, S.fw, x), S.up, u);
+function capeAway(L, st, S) {
+  const { P } = st, T = across(S), U = 260, len = 39, n = 5.2;
+  for (let i = 0; i <= U; i++) { const u = i / U, k = 2 * u - 1, q = u * n + 0.35, f = q - Math.floor(q), l = len * (1 - 0.05 * k * k) + 1.7 * cos((f - 0.3) * 2 * PI);
+    for (let s = 0; s <= l; s += 0.4) { const v = s / len, w = P(T(k * (10.6 + 7.4 * v ** 0.8) - 9 * v ** 1.7, TORSO - 0.4 - 2.6 * k * k - s * (1 - 0.05 * v))), x = R(w[0]), y = R(w[1]);
+      let t = f < 0.2 ? 5 : f < 0.5 ? 4 : f < 0.74 ? 3 : f < 0.9 ? 2 : 1; if (k < -0.45) t = max(1, t - 1); if (v < 0.1) t = min(t, 3);
+      L.px(x, y, s > l - 2.2 ? GOLD[t >= 4 ? 4 : t >= 3 ? 3 : 2] : s > l - 3.3 ? RED[1] : (u < 0.02 || u > 0.98) && v > 0.08 ? GOLD[u < 0.5 ? 2 : 4] : RED[t]); } }
+}
 // ... and lying: it has come down over his back like a pall, its hem over his thighs
 function pall(L, st, S) {
-  const x0 = S.nb[0] + 1, x1 = S.hip[0] - 15, n = x0 - x1, top = [[0, -13], [0.16, -18.5], [0.4, -17.5], [0.62, -15.5], [0.82, -16], [1, -9]], low = [[0, -7], [0.3, -5], [0.6, -7], [1, -3]], tr = (K, t) => { for (let i = 0; i + 1 < K.length; i++) if (t <= K[i + 1][0]) return lerp(K[i][1], K[i + 1][1], (t - K[i][0]) / (K[i + 1][0] - K[i][0])); return K[K.length - 1][1]; };
+  const x0 = S.nb[0] + 1, x1 = S.hip[0] - 12.5, n = x0 - x1, top = [[0, -13], [0.16, -18.5], [0.4, -17.5], [0.62, -15.5], [0.82, -16], [1, -9]], low = [[0, -7], [0.3, -5], [0.6, -7], [1, -3]], tr = (K, t) => { for (let i = 0; i + 1 < K.length; i++) if (t <= K[i + 1][0]) return lerp(K[i][1], K[i + 1][1], (t - K[i][0]) / (K[i + 1][0] - K[i][0])); return K[K.length - 1][1]; };
   for (let i = 0; i <= n * 2; i++) { const t = i / (n * 2), a = tr(top, t), b = tr(low, t) + 1.6 * sin(t * 15); for (let y = a; y <= b; y += 0.5) { const v = (y - a) / (b - a), q = t * 3.6 + v * 0.55, f = q - Math.floor(q), p = st.P([x0 - n * t + v * -3 * t, y]); L.px(R(p[0]), R(p[1]), t > 0.955 ? GOLD[f > 0.5 ? 3 : 4] : t > 0.925 ? RED[1] : v > 0.9 ? GOLD[2] : RED[v < 0.12 ? 5 : f < 0.35 ? 4 : f < 0.7 ? 3 : 2]); } }
 }
 // its gathers over the near shoulder and round the neck, and the gilt clasp that holds it
@@ -202,7 +213,7 @@ function knot(L, st, S) {
 function figure(st, p, S) {
   const { P } = st, oy = st.frame.oy, grips = p.grip > 0.5 && p.hang && !p.cut;
   if (!p.lie) st.part((L) => cape(L, st, S, p));
-  const ropes = () => { if (p.hang && !p.cut) st.part((L) => rope(L, P(S.knot), P(S.ropeTop), oy), { sep: ROPE[0] }); if (p.hang && p.cut) st.part((L) => rope(L, P(S.knot), P(add(S.knot, S.ru, -p.cut)), oy), { sep: ROPE[0] }); if (p.hang) st.part((L) => knot(L, st, S)); };
+  const ropes = () => { if (p.hang && !p.cut) st.part((L) => rope(L, P(grips ? add(S.grip, S.ru, 7) : S.knot), P(S.ropeTop), oy), { sep: ROPE[0] }); if (p.hang && p.cut) st.part((L) => rope(L, P(S.knot), P(add(S.knot, S.ru, -p.cut)), oy), { sep: ROPE[0] }); if (p.hang) st.part((L) => knot(L, st, S)); };
   // the far arm (and the noose he whirls), the far shoulder, the far leg
   if (p.loop > 0) st.part((L) => { const h = S.aF.h, sp = R(p.spin || 0) % 3, c = p.loop < 0.9 ? at(h, 1, 5) : sp === 0 ? at(h, -10, -5) : sp === 1 ? at(h, 9, -6) : at(h, -3, -11);
     if (p.loop < 0.9) ring(L, P(c), 5, 5); else ring(L, P(c), sp === 2 ? 10 : 13, sp === 2 ? 8 : sp ? 5 : 4);
@@ -224,10 +235,26 @@ function figure(st, p, S) {
   if (p.sab) st.under((L) => sabre(L, joint(P(at(p.sab, 0, -5)), p.sabW ?? 0, 5)));                                               // let go: it stands in the floor
 }
 
+// his back to us, halfway round in the gyre: the cape square across his shoulders, the crest down the middle of it, no face
+function figureAway(st, p, S) {
+  const { P } = st, oy = st.frame.oy, T = across(S), grips = p.hang, two = (s, h, b) => { const r = ikp(s, h, UA, FA, b); return { s, e: r.mid, h: r.end }; };
+  const sw = two(T(-7, TORSO - 4), S.aN.h, -1);
+  if (!grips) arm(st, two(T(9, TORSO - 3), at(T(9, TORSO - 3), 15, 6), 1), true, 'open');
+  st.part((L) => { arm({ part: (d) => d(L), P: st.P, stamp: st.stamp }, sw, true, null); sabre(L, joint(P(sw.h), p.w, 5)); st.stamp(L, FIST, [3, 3], sw.h); });
+  st.part((L) => leg(L, st, S.lF, true), { sep: ST[0] }); st.part((L) => leg(L, st, S.lN, false), { sep: ST[0] });
+  over(st, (L) => skirt(L, st, S, p), { sep: RED[0], dx: -1, dy: 3, by: 2 });
+  over(st, (L) => capeAway(L, st, S), { sep: RED[0], dx: -1, dy: 3 });
+  if (grips) st.part((L) => rope(L, P(add(S.grip, S.ru, 7)), P(S.ropeTop), oy), { sep: ROPE[0] });
+  pauldron(st, T(-10.5, TORSO - 3), 12, true); pauldron(st, T(10.5, TORSO - 3), -12, false);
+  if (grips) arm(st, S.aF, true, 'rope');
+  over(st, (L) => head(L, st, S, { ...p, hang: false }), { sep: ST[0], dx: -1, dy: 2 });
+  over(st, (L) => plume(L, st, S, p), { sep: RED[0], dx: -1, dy: 3 });
+}
+
 // ---------------------------------------------------------------- the poses
 const HANG = { hang: true, th: 0, lean: 0, tw: 0, ln: [46, 66, 40], lf: [26, 66, 48], hn: [9, 13], hf: [-5, 18], w: 84, head: 'level', eye: 0, grip: 1 };
 const STAND = { hang: false, hip: [0, -33], lean: 6, tw: 0.1, fn: [9, -3, 0], ff: [-8, -3, 0], hn: [11, 9], hf: [-4, 14], w: 118, head: 'level', eye: 0 };
-const LIE = { hang: false, hip: [-2, -7.5], lean: 86, tw: 0, ln: [-82, -4, 165], lf: [-76, 6, 165], hn: [-13, 7], hf: [22, 8], w: 100, head: 'down', lie: 1, sab: [-24, -30], sabW: 6, coil: 0 };
+const LIE = { hang: false, hip: [-2, -7.5], lean: 86, tw: 0, ln: [-82, -4, 165], lf: [-76, 6, 165], hn: [-13, 7], hf: [22, 8], w: 100, head: 'down', lie: 1, sab: [-64, -30], sabW: 6, coil: 0 };
 const seq = (base, list, j) => ({ ...base, ...list[min(j, list.length - 1)] });
 const STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 4, 6, 3];
 // a lunge's two plants (world), given back in the pose's own space: the lead boot goes out and lands on key 7, the
@@ -253,8 +280,8 @@ const MOVES = {
     { th: -9, lean: 26, tw: -0.4, head: 'level', eye: 1, grip: 1, sh: 1, hn: [-22.5, -5], w: -115, ln: [54, 78, 40], lf: [42, 88, 45] },
     { th: -2.5, lean: 14, tw: -0.2, head: 'level', eye: 1, grip: 1, hn: [-12, 3], w: -62, ln: [12, 30, 58], lf: [-4, 36, 62] },
     // (the swing carries the blade level at the height of his chest: whoever crouches or slides has it pass over him, and it never rises past a jump)
-    { th: 5.5, lean: 4, tw: 0.3, head: 'level', eye: 1, grip: 1, hn: [15, 13], w: 68, ln: [-28, 22, 72], lf: [-38, 28, 75], sm: 13, from: 7 },
-    { th: 9.5, lean: -8, tw: 0.5, head: 'level', eye: 1, grip: 1, hn: [17, 11], w: 78, ln: [-20, 14, 70], lf: [-30, 22, 72], sm: 9 },
+    { th: 5.5, lean: 4, tw: 0.3, head: 'level', eye: 1, grip: 1, hn: [15, 13], w: 68, ln: [-11, 44, 62], lf: [-38, 28, 75], sm: 2, from: 5 },
+    { th: 9.5, lean: -8, tw: 0.5, head: 'level', eye: 1, grip: 1, hn: [17, 11], w: 78, ln: [-4, 36, 62], lf: [-30, 22, 72] },
     { th: 10.5, lean: -12, tw: 0.6, head: 'level', eye: 1, grip: 1, hn: [16, 12], w: 70, ln: [-2, 10, 62], lf: [-14, 16, 66] },
     { th: 10, lean: -18, tw: 0.4, head: 'loll', eye: 1, grip: 1, hn: [16, 3], w: 100, ln: [22, 12, 52], lf: [10, 18, 56] },
     { th: 7, lean: -12, head: 'level', grip: 1, hn: [8, 10], w: 100, ln: [26, 16, 55], lf: [14, 20, 58] },
@@ -269,9 +296,9 @@ const MOVES = {
     { th: -3, lean: -9, tw: -0.3, head: 'level', eye: 1, grip: 1, sh: 3, hn: [-17, -15], w: -148, hx: 1, ln: [60, 84, 34], lf: [40, 84, 40] },
     { th: -3.2, lean: -10, tw: -0.3, head: 'level', eye: 1, grip: 1, sh: 3, hn: [-17.5, -16], w: -151, hx: 1, ln: [62, 88, 34], lf: [42, 88, 40] },
     { th: -1, lean: -2, head: 'level', eye: 1, grip: 1, hn: [5, -17], w: -205, ln: [14, 24, 55], lf: [2, 30, 58] },
-    { th: 3, lean: 8, tw: 0.4, head: 'level', eye: 1, grip: 1, hn: [16, 1], w: -272, ln: [-6, 10, 62], lf: [-16, 16, 66], sm: 17 },
-    { th: 4.5, lean: 14, tw: 0.4, head: 'bow', eye: 1, grip: 1, hn: [15.5, 13], w: -286, ln: [-12, 8, 66], lf: [-22, 14, 70], sm: 8 },
-    { th: 4.5, lean: 14, tw: 0.4, head: 'bow', eye: 1, grip: 1, hn: [14.5, 15], w: -289, ln: [-12, 8, 66], lf: [-22, 14, 70] },   // (it stops at the height of his chest: a crouch goes under)
+    { th: 3, lean: 8, tw: 0.4, head: 'level', eye: 1, grip: 1, hn: [16, 1], w: -272, ln: [11, 32, 56], lf: [-16, 16, 66], sm: 2 },
+    { th: 4.5, lean: 14, tw: 0.4, head: 'bow', eye: 1, grip: 1, hn: [15.5, 13], w: -286, ln: [6, 30, 58], lf: [-22, 14, 70] },
+    { th: 4.5, lean: 14, tw: 0.4, head: 'bow', eye: 1, grip: 1, hn: [14.5, 15], w: -289, ln: [6, 30, 58], lf: [-22, 14, 70] },   // (it stops at the height of his chest: a crouch goes under)
     { th: 3, lean: 9, grip: 1, hn: [12, 15], w: -292 },
     { th: 0, lean: 2, hn: [7, 16], w: -288 },
     { th: -1, lean: -1, w: -280 }, { th: 0.5, w: -276 }, { w: -276 },
@@ -298,7 +325,7 @@ const MOVES = {
     { tw: -1, lean: -5, head: 'bow', eye: 1, grip: 1, hn: [-14, 6], w: -94, ln: [54, 82, 40], lf: [42, 90, 45] },
     { tw: -0.5, lean: -2, head: 'level', eye: 1, grip: 1, hn: [-10, 9], w: -80, ln: [30, 50, 50], lf: [20, 56, 54] },
     { tw: 0.8, head: 'level', eye: 1, grip: 1, hn: [17, 7], w: 88, ln: [12, 30, 55], lf: [-4, 36, 58], gy: 1 },
-    { tw: -1, head: 'bow', eye: 1, grip: 1, hn: [-17, 7], w: -88, ln: [16, 34, 55], lf: [0, 40, 58], back: 1, gy: 2 },
+    { tw: -1, head: 'away', grip: 1, hn: [-19, 7], w: -88, ln: [10, 26, 62], lf: [-6, 24, 66], back: 1, gy: 2 },
     { tw: 0.8, head: 'level', eye: 1, grip: 1, hn: [17, 8], w: 92, ln: [10, 26, 56], lf: [-4, 32, 60], gy: 3 },
     { tw: 0.4, lean: 4, head: 'loll', grip: 1, hn: [14, 12], w: 70, ln: [8, 20, 58], lf: [-6, 26, 62] },
     { th: 1, hn: [8, 16], w: 58, grip: 1 }, { th: -1, hn: [8, 14], w: 76 }, { th: 0.5 }, {},
@@ -325,8 +352,8 @@ const MOVES2 = {
     { hip: [-5, -31], lean: -5, tw: -0.5, sh: 3, hn: [-18, -13], w: 222, hf: [14, 6], head: 'level', eye: 1 },
     { hip: [-5, -31], lean: -6, tw: -0.5, sh: 3, hn: [-18.5, -13.5], w: 226, hf: [15, 6], head: 'level', eye: 1 },
     { hip: [-2, -32], lean: 2, tw: 0, sh: 3, hn: [-9, -21], w: 194, hf: [8, 10], head: 'level', eye: 1 },
-    { hip: [2, -31], lean: 14, tw: 0.5, hn: [14, -9], w: 118, hf: [-4, 12], head: 'level', eye: 1, sm: 17 },
-    { hip: [4, -30], lean: 18, tw: 0.6, hn: [18.5, 2], w: 88, hf: [-8, 10], head: 'level', eye: 1, sm: 11 },
+    { hip: [2, -31], lean: 14, tw: 0.5, hn: [14, -9], w: 118, hf: [-4, 12], head: 'level', eye: 1, sm: 2 },
+    { hip: [4, -30], lean: 18, tw: 0.6, hn: [18.5, 2], w: 88, hf: [-8, 10], head: 'level', eye: 1 },
     { hip: [4, -30], lean: 18, tw: 0.6, hn: [18.5, 2.5], w: 86, hf: [-8, 10], head: 'level', eye: 1 },
     { hip: [3, -31], lean: 14, tw: 0.4, hn: [16, 6], w: 80, hf: [-6, 12], head: 'level' },
     { hip: [1, -32], lean: 11, hn: [13, 8], w: 95 }, { lean: 9, hn: [12, 9], w: 108 }, {}, {},
@@ -338,9 +365,9 @@ const MOVES2 = {
     { hip: [-6, -26], lean: 28, tw: -0.5, hn: [-15, 8], w: -62, hf: [16, 2], head: 'level', eye: 1 },
     { hip: [-7, -26], lean: 29, tw: -0.5, hn: [-16, 7], w: -65, hf: [17, 2], head: 'level', eye: 1 },
     { hip: [-3, -27], lean: 24, tw: -0.2, hn: [-10, 14], w: -35, hf: [10, 6], head: 'level', eye: 1 },
-    { hip: [2, -28], lean: 20, tw: 0.3, hn: [7, 12], w: 52, hf: [0, 12], head: 'level', eye: 1, sm: 16, sparks: 1 },
-    { hip: [4, -30], lean: 10, tw: 0.6, hn: [17, 6], w: 100, hf: [-8, 8], head: 'level', eye: 1, sm: 14 },
-    { hip: [4, -32], lean: 2, tw: 0.6, hn: [13, -12], w: 150, hf: [-10, 10], head: 'level', eye: 1, sm: 9 },
+    { hip: [2, -28], lean: 20, tw: 0.3, hn: [7, 12], w: 52, hf: [0, 12], head: 'level', eye: 1, sm: 2, sparks: 1 },
+    { hip: [4, -30], lean: 10, tw: 0.6, hn: [17, 6], w: 100, hf: [-8, 8], head: 'level', eye: 1, sm: 1 },
+    { hip: [4, -32], lean: 2, tw: 0.6, hn: [13, -12], w: 150, hf: [-10, 10], head: 'level', eye: 1, sm: 1 },
     { hip: [3, -33], lean: 0, tw: 0.4, hn: [10, -14], w: 165, hf: [-9, 11], head: 'loll' },
     { hip: [2, -33], lean: 4, hn: [11, -4], w: 150, head: 'level' }, { lean: 6, hn: [12, 4], w: 130 }, { hn: [11, 8], w: 120 }, {},
   ],
@@ -365,7 +392,7 @@ const MOVES2 = {
     { hip: [-3, -28], lean: 15, tw: -1, hn: [-15, 5], w: -94, hf: [8, 10], head: 'bow', eye: 1 },
     { hip: [-1, -29], lean: 10, tw: -0.5, hn: [-10, 8], w: -80, hf: [6, 10], head: 'level', eye: 1 },
     { hip: [1, -31], lean: 8, tw: 0.8, hn: [17, 6], w: 88, hf: [-8, 10], head: 'level', eye: 1, gy: 1, fn: [9, -3, 0], ff: [-8, -4, 20] },
-    { hip: [0, -32], lean: 2, tw: -1, hn: [-17, 6], w: -88, hf: [9, 9], head: 'bow', eye: 1, back: 1, gy: 2, fn: [8, -4, 20], ff: [-8, -3, 0] },
+    { hip: [0, -32], lean: 2, tw: -1, hn: [-19, 6], w: -88, hf: [9, 9], head: 'away', back: 1, gy: 2, fn: [8, -4, 20], ff: [-8, -3, 0] },
     { hip: [1, -31], lean: 8, tw: 0.8, hn: [17, 7], w: 92, hf: [-8, 10], head: 'level', eye: 1, gy: 3 },
     { hip: [2, -31], lean: 12, tw: 0.4, hn: [14, 11], w: 70, head: 'loll' },
     { hip: [1, -32], lean: 10, hn: [12, 10], w: 95 }, { hn: [11, 9], w: 110 }, {}, {},
@@ -406,26 +433,26 @@ const PARRY = [
 const DEATH2 = [
   { hip: [-3, -32], lean: -16, tw: -0.4, head: 'loll', eye: 1, hn: [6, 13], w: 58, hf: [-12, 4] },
   { hip: [-6, -31], lean: -24, tw: -0.5, head: 'loll', eye: 1, hn: [-7, 13], w: -4, hf: [-13, 0], fn: [7, -3, 0], ff: [-12, -3, 0] },
-  { hip: [-7, -27], lean: -14, head: 'loll', hn: [-2, 10], hf: [-8, 12], sab: [-27, -44], sabW: 12, fn: [7, -3, 0], ff: [-12, -3, 0] },
-  { hip: [-6, -19.5], lean: -4, head: 'loll', hn: [6, 2], hf: [6, 1], sab: [-25, -31], sabW: 6, ln: [20, 110, 170], lf: [8, 98, 170], fn: null, ff: null },
-  { hip: [-6, -19.5], lean: -10, head: 'loll', hn: [5, -3], hf: [6, -3], sab: [-25, -30], sabW: 6, ln: [20, 110, 170], lf: [8, 98, 170] },
-  { hip: [-5, -19.5], lean: 22, head: 'bow', hn: [8, 4], hf: [9, 6], sab: [-25, -30], sabW: 6, ln: [20, 110, 170], lf: [8, 98, 170] },
-  { hip: [-3, -14], lean: 58, head: 'bow', hn: [13, 8], hf: [12, 8], sab: [-25, -30], sabW: 6, ln: [-40, 60, 170], lf: [-52, 50, 170] },
-  { ...LIE, hip: [-2, -9], sab: [-25, -30], sabW: 8, cord: 1 },
-  { ...LIE, sab: [-25, -30], sabW: 5, cord: 1 },
-  { ...LIE, sab: [-25, -30], cord: 1 },
+  { hip: [-7, -27], lean: -14, head: 'loll', hn: [-2, 10], hf: [-8, 12], sab: [-45, -50], sabW: 34, fn: [7, -3, 0], ff: [-12, -3, 0] },
+  { hip: [-6, -19.5], lean: -4, head: 'loll', hn: [6, 2], hf: [6, 1], sab: [-62, -35], sabW: 12, ln: [20, 110, 170], lf: [8, 98, 170], fn: null, ff: null },
+  { hip: [-6, -19.5], lean: -10, head: 'loll', hn: [5, -3], hf: [6, -3], sab: [-64, -30], sabW: 6, ln: [20, 110, 170], lf: [8, 98, 170] },
+  { hip: [-5, -19.5], lean: 22, head: 'bow', hn: [8, 4], hf: [9, 6], sab: [-64, -30], sabW: 6, ln: [20, 110, 170], lf: [8, 98, 170] },
+  { hip: [-3, -14], lean: 58, head: 'bow', hn: [13, 8], hf: [12, 8], sab: [-64, -30], sabW: 6, ln: [-40, 60, 170], lf: [-52, 50, 170] },
+  { ...LIE, hip: [-2, -9], sab: [-64, -30], sabW: 8, cord: 1 },
+  { ...LIE, sab: [-64, -30], sabW: 5, cord: 1 },
+  { ...LIE, sab: [-64, -30], cord: 1 },
 ];
 const DEATH1 = [
   { ...HANG, th: -1, lean: -10, head: 'loll', eye: 1, hn: [15, 2], w: 122, hf: [-12, -8], ln: [34, 24, 40], lf: [-22, 34, 70] },
   { ...HANG, th: 1, lean: 8, head: 'loll', eye: 1, hn: [-15, 6], w: -46, hf: [12, 2], ln: [-18, 28, 70], lf: [28, 22, 40] },
-  { ...HANG, th: 0.4, lean: -2, head: 'bow', hn: [2, 19], hf: [-3, 18.5], sab: [-26, -40], sabW: 14, ln: [6, 8, 66], lf: [-6, 10, 68] },
-  { ...HANG, th: 0, drop: 1, lean: 3, head: 'bow', hn: [3, 19], hf: [-2, 18.5], sab: [-31, -32], sabW: 4, cut: 8, cord: 1, ln: [8, 14, 50], lf: [-6, 18, 55] },
-  { ...HANG, th: 0, drop: 14, lean: 8, head: 'loll', hn: [-12, 0], hf: [14, 0], sab: [-31, -31], sabW: 4, cut: 2, cord: 1, ln: [4, 6, 30], lf: [-5, 9, 35] },
-  { ...STAND, hip: [-2, -17], lean: 34, head: 'bow', hn: [12, 10], hf: [11, 10], sab: [-31, -31], sabW: 4, ln: [10, 100, 170], lf: [-4, 92, 170], fn: null, ff: null, cord: 1 },
-  { ...LIE, hip: [-2, -9.5], sab: [-31, -31], sabW: 2, cord: 1 },
-  { ...LIE, hip: [-2, -8], sab: [-31, -31], sabW: 5, cord: 1 },
-  { ...LIE, sab: [-31, -31], sabW: 4, cord: 1 },
-  { ...LIE, sab: [-31, -31], sabW: 4, cord: 1 },
+  { ...HANG, th: 0.4, lean: -2, head: 'bow', hn: [2, 19], hf: [-3, 18.5], sab: [-44, -50], sabW: 38, ln: [6, 8, 66], lf: [-6, 10, 68] },
+  { ...HANG, th: 0, drop: 1, lean: 3, head: 'bow', hn: [3, 19], hf: [-2, 18.5], sab: [-62, -36], sabW: 14, cut: 8, cord: 1, ln: [8, 14, 50], lf: [-6, 18, 55] },
+  { ...HANG, th: 0, drop: 14, lean: 8, head: 'loll', hn: [-12, 0], hf: [14, 0], sab: [-64, -31], sabW: 4, cut: 2, cord: 1, ln: [4, 6, 30], lf: [-5, 9, 35] },
+  { ...STAND, hip: [-2, -17], lean: 34, head: 'bow', hn: [12, 10], hf: [11, 10], sab: [-64, -31], sabW: 4, ln: [10, 100, 170], lf: [-4, 92, 170], fn: null, ff: null, cord: 1 },
+  { ...LIE, hip: [-2, -9.5], sab: [-64, -31], sabW: 2, cord: 1 },
+  { ...LIE, hip: [-2, -8], sab: [-64, -31], sabW: 5, cord: 1 },
+  { ...LIE, sab: [-64, -31], sabW: 4, cord: 1 },
+  { ...LIE, sab: [-64, -31], sabW: 4, cord: 1 },
 ];
 
 function poseOf(f) {
@@ -470,13 +497,16 @@ export function draw(k, f, prev) {
   const path = (at = 'cut', n = 10) => { const out = []; for (let i = 0; i <= n; i++) { const t = i / n, m = t >= 1 ? S : solve(blendP(q, p, t)); out.push([m[at][0] - (1 - t) * adv, m[at][1]]); } return out; };
   const turn = (pts) => { let c = 0; for (let i = 1; i + 1 < pts.length; i++) c += (pts[i][0] - pts[i - 1][0]) * (pts[i + 1][1] - pts[i][1]) - (pts[i][1] - pts[i - 1][1]) * (pts[i + 1][0] - pts[i][0]); return c > 0 ? -1 : 1; };
   // the gyre's ring: the blade goes all the way round him; half of it passes on our side, half behind him
-  const ringPts = (a0, a1, n = 12) => { const c = add(S.shN, [1, 9]); return Array.from({ length: n + 1 }, (_, i) => { const t = (lerp(a0, a1, i / n)) * D2R; return [c[0] + 49 * cos(t), c[1] + 11 * sin(t)]; }); };
-  if (p.gy === 2) st.under((L) => smear(L, ringPts(-8, -172, 24).map(P), 3, SMEAR, { side: -1, hard: true }));
-  figure(st, p, S);
-  if (p.gy === 1) st.part((L) => smear(L, ringPts(178, 4, 24).map(P), 3, SMEAR, { side: -1, hard: true }));
-  if (p.gy === 3) st.part((L) => smear(L, ringPts(178, 8, 20).map(P), 2, SMEAR, { side: -1, hard: true }));
-  const swoosh = (at, w, from = 0) => { let t = path(at, 14); t = t.slice(R(from * 1.4)); st.part((L) => smear(L, t.map(P), w, SMEAR, { side: turn(t), hard: true })); return t; };
-  if (p.sm && q) { if (p.thrust) swoosh('tip', 2, p.from); else { swoosh('edge', min(3, p.sm), p.from); if (p.sm > 8) swoosh('cut', 2, 4); } st.part((L) => {
+  const ringPts = (a0, a1, ry = 11, n = 16) => { const c = add(S.shN, [1, 9]); return Array.from({ length: n + 1 }, (_, i) => { const t = (lerp(a0, a1, i / n)) * D2R; return [c[0] + 49 * cos(t), c[1] + ry * sin(t)]; }); };
+  // (round he goes with it: on the way round his cape and crest stand out behind him, then his back is to us)
+  const fly = (a, l) => { let q = [0, 0]; return a.map((d) => (q = [q[0] - sin(d * D2R) * l, q[1] + cos(d * D2R) * l])); };
+  if (p.gy === 1) p.sim = { ...p.sim, cape: fly([40, 60, 72, 78, 74], 8), crest: fly([112, 100, 92, 84, 68], 7) };
+  if (p.gy === 2) p.sim = { ...p.sim, crest: [[0.5, 7], [0.5, 14], [-1, 21], [-4, 27.5], [-8, 33.5]] };
+  if (p.gy === 3) p.sim = { ...p.sim, cape: fly([34, 54, 68, 82, 84], 8), crest: fly([116, 106, 96, 78, 58], 7) };
+  if (p.gy === 2) figureAway(st, p, S); else figure(st, p, S);
+  const late = [], swoosh = (at, w, from = 0) => { const t = path(at, 14).slice(R(from * 1.4)); st.part((L) => smear(L, t.map(P), w, SMEAR, { side: turn(t), hard: true })); };
+  if (p.gy === 1) late.push([ringPts(174, 104, 28), 2]); if (p.gy === 2) late.push([ringPts(-8, -90), 2]); if (p.gy === 3) late.push([ringPts(174, 108, 28), 1]);
+  if (p.sm && q) { if (p.thrust) swoosh('tip', 2, p.from); else late.push([path('tip', 14).slice(R((p.from || 0) * 1.4)).map(([x, y]) => [x, min(y, -2)]), p.sm]); st.part((L) => {
     if (p.sparks) for (const [x, n] of [[6, 3], [13, 2], [21, 3], [27, 2]]) { L.rect(R(P([x, 0])[0]), st.frame.oy - 2 - (n & 1), n, 1, FIRE[3]); L.rect(R(P([x, 0])[0]) + 1, st.frame.oy - 3 - (n & 1), n - 1, 1, FIRE[4]); } }); }
   // (the blow's boxes, and where the tell's glint sits, are the first repaint's: sameFight)
   if (atk) {
@@ -487,7 +517,8 @@ export function draw(k, f, prev) {
   if (p.hang && !p.cut) anch.rope = S.ropeTop;
   if (!p.hang || p.cord) anch.cord = at(S.knot, -1, 2);
   if (f.name === 'noose') anch.hand = S.aF.h;
-  return sameFight(3, f, st.done({ anch, keep: (c) => KEEP.has(c), crumbleK: p.crumble || 0, cell: 8, spread: 18 }));
+  const F = st.done({ anch, keep: (c) => KEEP.has(c), crumbleK: p.crumble || 0, cell: 8, spread: 18 }); for (const [t, w] of late) wake(F.F.img, t.map(P), [ST[5], ST[6]], w);
+  return sameFight(3, f, F);
 }
 
 // ---------------------------------------------------------------- the noose he throws: an open loop turning as it flies

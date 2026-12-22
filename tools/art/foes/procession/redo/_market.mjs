@@ -1,6 +1,6 @@
 // Rounded forms for the Chainmarket's two (p05, p06): limbs, balls and bellies shaded from their own roundness in
 // hard bands (a normal against the engine's one light), where the forge's bevel would leave a thin limb speckled.
-import { LIGHT, joint, angOf, lathe, clamp, lerp, floor, ceil, hypot, Img } from './_stage.mjs';
+import { min, max, LIGHT, joint, angOf, lathe, clamp, lerp, floor, ceil, hypot, Img } from './_stage.mjs';
 import { rampOf } from '../../../bosses/_forge.mjs';
 const [LX, LY, LZ] = LIGHT, AT = { 4: [-0.12, 0.34, 0.86], 5: [-0.34, 0.12, 0.52, 0.9], 6: [-0.4, -0.05, 0.28, 0.6, 0.92], 7: [-0.45, -0.18, 0.1, 0.36, 0.64, 0.93] };
 // which step of a ramp a light of v (-1..1) falls on
@@ -29,4 +29,25 @@ export function over(st, draw, { sep, dx = -2, dy = 3, by = 1, keep } = {}) {
   if (sep) for (let y = 1; y < m.h; y++) for (let x = 0; x < m.w - 1; x++) if (!m.a(x, y) && src.a(x, y) && (m.a(x + 1, y) || m.a(x, y - 1))) src.px(x, y, sep);
   function seen(X, Y) { const i = Y * m.w + X; mark ??= new Uint8Array(m.w * m.h); if (mark[i]) return true; mark[i] = 1; return false; }
   return st;
+}
+// the arc the point has cut, laid on the finished picture so no ink goes round it: two pixels of its two palest tones falling to one, only
+// where there is nothing, and never within `gap` pixels of what is drawn (the outline's own pixel among them)
+export function wake(img, pts, [low, high], w = 2, gap = 3) {
+  const src = Img.from(img), q = []; let k = 0; for (let i = 0; i + 1 < pts.length; i++) { const n = Math.max(1, Math.ceil(hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) * 2)); for (let t = 0; t < n; t++) { const x = Math.round(lerp(pts[i][0], pts[i + 1][0], t / n)), y = Math.round(lerp(pts[i][1], pts[i + 1][1], t / n)), l = q[q.length - 1], m = q[q.length - 2]; if (l && l[0] === x && l[1] === y) continue; if (m && Math.abs(m[0] - x) <= 1 && Math.abs(m[1] - y) <= 1) q.pop(); q.push([x, y]); } }
+  for (let i = 1; i + 1 < pts.length; i++) k += (pts[i][0] - pts[i - 1][0]) * (pts[i + 1][1] - pts[i][1]) - (pts[i][1] - pts[i - 1][1]) * (pts[i + 1][0] - pts[i][0]);
+  const free = (x, y) => { for (let b = -gap; b <= gap; b++) for (let a = -gap; a <= gap; a++) if (src.in(x + a, y + b) && src.a(x + a, y + b)) return false; return img.in(x, y); };
+  let run = []; const lay = () => { if (run.length >= 8) for (const [x, y, c] of run) img.px(x, y, c); run = []; };
+  q.forEach(([x, y], i) => { if (!free(x, y)) return lay(); const t = i / q.length, a = q[Math.max(0, i - 3)], b = q[Math.min(q.length - 1, i + 3)], dx = b[0] - a[0], dy = b[1] - a[1], s = k > 0 ? 1 : -1; run.push([x, y, t > 0.4 && w > 1 ? high : low]);
+    if (w > 1 && t > 0.4) { const X = Math.abs(dx) > Math.abs(dy) ? x : x - s * Math.sign(dy), Y = Math.abs(dx) > Math.abs(dy) ? y + s * Math.sign(dx) : y; if (free(X, Y)) run.push([X, Y, low]); } }); lay();
+}
+// smoke as one mass: lobes [x, y, rx, ry] from c (frame px, y up is minus) run into one another, holes [x, y, rx, ry] torn in it, its edge ragged;
+// three tones of Rp (dark, body, light) in big shapes, lit from the upper right
+export function cloud(L, c, lobes, Rp, { holes = [], seed = 0, rag = 1, S = 1.5 } = {}) {
+  // (its edge: small puffs set round the upper side of every lobe)
+  const all = lobes.map((l) => [...l, 1]); if (rag) lobes.forEach(([a, b, rx, ry], i) => { if (min(rx, ry) < 4.5) return; for (let n = 0; n < 6; n++) { const t = (-15 + n * 42 + ((seed * 37 + i * 53 + n * 29) % 23)) * Math.PI / 180, r = min(rx, ry) * (0.3 + 0.13 * ((seed + i + n * 2) % 3)); all.push([a + Math.cos(t) * (rx - r * 0.45), b - Math.sin(t) * (ry - r * 0.45), r, r, 1]); } });
+  const x0 = min(...all.map((l) => l[0] - l[2])) - 2, x1 = max(...all.map((l) => l[0] + l[2])) + 2, y0 = min(...all.map((l) => l[1] - l[3])) - 2, y1 = max(...all.map((l) => l[1] + l[3])) + 2, T = new Map();
+  const H = (x, y) => { let e = 0; for (const [a, b, rx, ry] of all) { const d = Math.hypot((x - a) / rx, (y - b) / ry), q = min(rx, ry); e += Math.exp((d < 1 ? q * Math.sqrt(1 - d * d) : -(d - 1) * q * 3) / S); } let h = S * Math.log(e || 1e-9); for (const [a, b, rx, ry] of holes) h = min(h, (Math.hypot((x - a) / rx, (y - b) / ry) - 1) * min(rx, ry) * 1.6); return h; };
+  for (let j = floor(y0); j <= y1; j++) for (let i = floor(x0); i <= x1; i++) { const h = H(i, j); if (h < 0.7) continue; const e = 1.2, gx = (H(i + e, j) - H(i - e, j)) / (2 * e), gy = (H(i, j + e) - H(i, j - e)) / (2 * e), n = Math.hypot(gx, gy, 1), v = (-gx * 0.6 + gy * 0.68 + 0.42) / n; T.set(j * 1000 + i, v > 0.71 ? 2 : v < 0.14 ? 0 : 1); }
+  for (let n = 0; n < 2; n++) { const O = new Map(T); for (const [k, t] of O) { const q = [0, 0, 0]; for (const d of [-1001, -1000, -999, -1, 1, 999, 1000, 1001]) { const o = O.get(k + d); if (o !== undefined) q[o]++; } for (let o = 0; o < 3; o++) if (o !== t && q[o] >= 5) T.set(k, o); } }
+  for (const [k, t] of T) { const j = Math.round(k / 1000), i = k - j * 1000; L.px(Math.round(c[0]) + i, Math.round(c[1]) + j, Rp[t]); }
 }
