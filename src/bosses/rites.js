@@ -2,7 +2,7 @@
 // Records contain only the world contract and the new phase sequences.
 export const scores={
   cinder: [260, [90,160], null, null, ["CSD","DSC","CDDSS"], 35],
-  road: [60, [4,8], {"room":"road","x0":18,"x1":44,"x":31.5,"y":16}, null, ["SCD","CDS","DSCSC"], 54],
+  road: [60, [4,8], {"room":"road","x0":18,"x1":44,"x":31.5,"y":23}, null, ["SCD","CDS","DSCSC"], 54],
   hall: [90, [6,12], {"room":"hall","x0":14,"x1":57,"x":32.5,"y":27}, null, ["SDC","CSC","CDSDC"], 44],
   alpha: [390, [85,150], {"room":"menagerie_5k","x0":1,"x1":35,"x":12,"y":23}, null, ["DSD","DCS","DSCDS"], 29],
   rookeries: [280, [90,170], null, null, ["CDS","SDC","DCDSC"], 37],
