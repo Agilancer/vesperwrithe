@@ -86,6 +86,13 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   sculpting), never from flat circles, stars and polygons. The Keep (`tools/art/panels/keep.mjs`) is the worked example and
   the only one done; a panel with `panel.atelier = true` owns its plate's cells. Bake with
   `node tools/art/commissions.mjs <district>`, look with `node tools/art/panels/_sheet.mjs <district> <out dir> [old.png]`.
+- **Rooms painted whole** (the city's districts as they are remade, the Barbican the worked example): a room in the `ROOM` map of
+  its area's painter (`tools/art/phobos/<area>.mjs`, listed in `tools/art/rooms.mjs`) is one picture a layer, laid by the mason
+  (`tools/art/mason.mjs`): he reads the grid, so floors, stairs, wells, ledges and doorways are drawn where they are stood on, and
+  the painter adds walls, vaults, furniture, lamps and what burns. No skin, props or landmark plate are laid in such a room
+  (`r.noPlate`); its candles and things stay live. Bake with `node tools/bake_rooms.mjs [area|room ...]` (`--png <dir>` for whole
+  pictures); re-bake a room whenever its grid changes, or its picture no longer meets its footing. The way under a floor's stair is
+  a `well`. The city's own sky is `phobosSky` (`src/nightsky.js`, pictures `tools/art/phobos/skyline.mjs`).
 - **Heraldry** (`docs/HERALDRY.md`: the rules, and the table of what is still to bear it): this is Velscour's castle and
   his V is on it. The mark, and every shield, banner, standard, seal, relief and tabard that carries it, is painted from
   `tools/art/heraldry.mjs` (the V set by hand at 7 to 47 px, never scaled; the left stroke the lit one; gold on blood red,

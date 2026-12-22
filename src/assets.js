@@ -91,7 +91,8 @@ export const wholeOf = (id) => { const r = ART.rooms[id]; return r && r.whole ? 
 export function needRoom(id) {
   const r = wholeOf(id); if (!r || r.ready) return true; if (r.loading || r.again > performance.now()) return false;
   r.loading = true; const got = blank(), jobs = []; let cloth = null;
-  for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((s, i) => { if (s) jobs.push(loadImg(s).then((im) => { got[k][i] = im; })); });
+  for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((s, i) => { if (s) jobs.push(loadImg(s.src || s).then((im) => { got[k][i] = im; })); });
+  if (r.poolSrc) jobs.push(loadImg(r.poolSrc).then((im) => { got.pools = im; }, () => {}));   // (without it its candles only light themselves)
   if (r.cloth) jobs.push(loadImg(r.cloth.src).then((im) => { cloth = im; }, () => {}));   // (without it its flags hang as painted)
   Promise.all(jobs).then(() => { r.loading = false; r.img = got; if (r.cloth) r.cloth.img = cloth; r.ready = true; }, () => { r.loading = false; r.again = performance.now() + 3000; }); return false;
 }

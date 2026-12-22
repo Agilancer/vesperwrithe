@@ -470,7 +470,7 @@ export function drawSky(ctx, cx, cy) {
     for (const L of G.room.wsky.L) {
       if (L.plumes) { const y = Math.round(G.wh - L.y + lift * L.p), x = Math.round(-gx * L.p); for (let sx = ((x % L.w) + L.w) % L.w - L.w * 2; sx < G.ww + 80; sx += L.w) drawPlumes(ctx, 'tiles_woods6', L.plumes, sx, y); continue; }   // the city's smoke, going up behind its roofs (src/plumes.js)
       const s = S[L.s]; if (!s) { needSky(L.s); continue; } const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
-      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; } }
+      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; G.moonSY = y; } }
       else if (L.at !== undefined) { const x = Math.round(L.at + Math.round(G.ww / 2) - 320 - (gx + 2560) * L.p); if (x < G.ww && x + s.w > 0) ctx.drawImage(s.img, x, y); }   // one picture, in one place
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
@@ -517,7 +517,9 @@ export function drawLayer(ctx, k, cx, cy) {
   // Candle pools restore small circles of the baked background between layers.
   if (k === 'tiles') thresholds(ctx,G.room,cx,cy);
   if (k === 'back') skyline(ctx,G.room,G.ww,G.wh,cx,cy);
-  const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
+  const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const R = G.art.layers[k][i].runs;
+    if (R) { for (const [X, Y, w, h, u, v] of R) { const x = Math.round(X - cx), y = Y + Math.round(-cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > 0) ctx.drawImage(im[i], u, v, w, h, x, y, w, h); } continue; }   // a layer kept in cells (tools/bake_rooms.mjs)
+    const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
   drawFlags(ctx, k, cx, cy);   // the flags of this layer, in the wind (src/flags.js)
   if(k==='tiles')detailCrossing(ctx,G.room,cx,cy);
   if (!alternate) return;

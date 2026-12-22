@@ -7,6 +7,7 @@
 //   ash, embers  [x0, x1]     where the open sky lets the burning quarter's ash down, and where sparks come off the ground
 //   water   [x0, x1, y]       a water's face: it glints under the moon and the fires, and small ripples run on it
 //   mist    [x0, x1, y, a]    low mist, lying along y
+//   drips   [x, y0, y1]       water that gathers at y0, lets go, and breaks on what is under it at y1
 // All of it is read off the simulation clock (the crows alone remember that they have flown). It is drawn behind everyone,
 // under 200 rectangles a frame, and not at all when the system asks for less motion.
 import { G } from './state.js';
@@ -50,6 +51,12 @@ function water(g, [x0, x1, y], fires, t, cx, cy) {
   for (let i = 0, n = max(1, round((x1 - x0) / 60)); i < n; i++) { const L = 210 + (i * 41) % 90, m = floor(t / L + i * 0.31), u = frac(t / L + i * 0.31), w = 5 + hash(i, m) * 12, x = clamp(a + hash(m, i + 4) * (x1 - x0) + u * 9, a, b - w), q = sin(u * 3.14); if (q < 0.25) continue; box(g, DEEP[q > 0.75 ? 1 : 0], round(x), Y + 1 + floor(hash(i, m + 2) * 9), round(w * q), 1); }
   g.globalAlpha = 1;
 }
+function drip(g, [x0, y0, y1], n, t, cx, cy) {
+  const X = x0 - cx, Y = y0 - cy, B = y1 - cy; if (X < -8 || X > G.ww + 8 || B < -8 || Y > G.wh) return; const L = 150 + (n * 47) % 110, u = (t + n * 61) % L, F0 = L * 0.45, d = u - F0, y = Y + d * d * 0.09;
+  if (d < 0) { const h = 1 + floor((u / F0) * 2.9); box(g, DEEP[1], X, Y, 2, h); if (h > 1) box(g, DEEP[2], X, Y + h - 1, 1, 1); }
+  else if (y < B - 2) { box(g, DEEP[1], X, round(y) - 3, 1, 3); box(g, DEEP[2], X, round(y), 1, 2); }
+  else { const s = d - Math.sqrt((B - 2 - Y) / 0.09); if (s > 13) return; const r = 1 + floor(s / 3), h = round(3 * sin(min(1, s / 11) * 3.14)); for (const q of [-1, 1]) box(g, DEEP[s < 7 ? 2 : 1], X + q * r * 2, B - 1 - h, 1, 1); if (s < 9) box(g, DEEP[1], X - r, B - 1, r * 2 + 1, 1); }
+}
 // behind the walls and the ground (src/main.js render)
 export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke) { g.save(); chimneys(g, smokes(G.art), cx, cy); g.restore(); } }
 // over them, behind everyone
@@ -57,6 +64,7 @@ export function drawCityAir(g, cx, cy) {
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })) };
   g.save(); for (const w of A.water || []) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
+  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
   for (const c of birds.L) crow(g, c, t, cx, cy); g.restore();

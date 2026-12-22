@@ -705,6 +705,8 @@ export const liveLights = () => G.lights.filter((l) => !(l.ent && (l.ent.broken 
 // The light a candle throws on the masonry round it is baked as a patch of lit pixels per layer (tools/art/env.mjs
 // candlePools); it is laid over the back and tiles layers only while that candle stands.
 export function drawPools(ctx, layer, cx, cy) {
-  const A = ART.atlases.pools; if (!A) return;
+  const A = ART.atlases.pools, im = G.art.img?.pools;
+  if (im) { for (const { pool: p, broken, cold, out } of G.ents) { if (!p || broken || cold || out || !p[layer]) continue; const [u, v, w, h, X, Y] = p[layer], x = Math.round(X - cx), y = Math.round(Y - cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > 0) ctx.drawImage(im, u, v, w, h, x, y, w, h); } return; }   // a room painted whole
+  if (!A) return;
   for (const e of G.ents) { const p = e.pool; if (!p || e.broken || !p[layer]) continue; const f = A.frames[p[layer]], x = p.x - cx, y = p.y - cy; if (!f || x - f.ox > G.ww || y - f.oy > G.wh || x - f.ox + f.w < 0 || y - f.oy + f.h < 0) continue; draw(ctx, 'pools', p[layer], x, y); }
 }

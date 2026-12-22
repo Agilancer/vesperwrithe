@@ -47,7 +47,7 @@ const ROOM = {
   // across, the ward turns out.
   barbican_1(r, K) {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.66, y: 54 } }); K.air(1, 0, 158, 47).solid(1, 0, 11, 36);
-    K.plat(17, 24, 45).plat(28, 35, 43);                                             // the wagon's load, the booth's roof
+    K.plat(17, 24, 44).plat(28, 35, 41);                                             // the wagon's load, the booth's roof
     K.up(43, 47, 7).solid(50, 41, 84, 42).down(85, 41, 7);                           // the arcade and its two stairs
     flight(K, 64, 40, 9, 1); K.plat(73, 91, 32); flight(K, 89, 31, 9, 1); K.plat(68, 96, 23).plat(98, 127, 23);   // up the wall: the gallery, the hoarding
     K.solid(128, 23, 158, 34).solid(138, 0, 158, 5).air(144, 0, 149, 5);             // the inner gatehouse over its passage; the turret's foot hung over its battlement
@@ -94,7 +94,7 @@ const ROOM = {
     well(K, 23, 11, 17); K.plat(18, 38, 36); flight(K, 6, 47, 12, 1); flight(K, 22, 35, 13, -1);
     K.candles(98, 3, 36); K.candles(85, 7); K.candles(73, 3, 36); K.candles(48, 24); K.candles(36, 36); K.candles(23, 3, 36);
     K.ent('chest', 34, 36, { item: 'gold', id: 'barbican_8' });
-    K.foe('vesperguard', 22, 98).foe('redhalberd', 10, 85).foe('redbow', 35, 73).foe('watchman', 21, 48).foe('redbow', 28, 36).foe('redspear', 32, 23).foe('redsword', 18, 23);
+    K.foe('vesperguard', 22, 98).foe('redhalberd', 10, 85).foe('redbow', 27, 73).foe('watchman', 21, 48).foe('redbow', 28, 36).foe('redspear', 32, 23).foe('redsword', 18, 23);
   },
   // The Postern Passage: the foot of the cistern's south stair, its length over the smugglers' stores. A knife-thrower.
   barbican_9(r, K) {
@@ -125,7 +125,7 @@ const ROOM = {
   // The Corner Turret: the wayring under its vault. By the tower door the stair is gone: a trap from the wall-walk over it,
   // a trap to the battlement under it. West, past the pier, what the ward walled up: a gap only the Low Road goes through.
   barbican_e(r, K) {
-    K.air(1, 2, 38, 22).solid(1, 2, 8, 12).solid(9, 2, 11, 20).solid(12, 2, 22, 8);
+    K.air(1, 2, 38, 22).solid(1, 2, 8, 12).solid(9, 2, 11, 20);
     K.candles(23, 14, 37);
     K.ent('warp', 18, 23, { id: r.id }).ent('chest', 4, 23, { item: 'arms', id: 'barbican_j', far: true });
   },
@@ -148,5 +148,5 @@ export function buildBarbican(r, inside) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); r.noPlate = true;   // the Bull lays its own galleries when it wakes (src/bosses/barbican.js)
-  if (r.kind === 'relic' || r.kind === 'secret') lowVault(r, kit(r), r.kind === 'relic' ? 7 : 10);
+  if (r.kind === 'relic' || r.kind === 'secret') lowVault(r, kit(r), r.kind === 'relic' ? 7 : r.id === 'barbican_h' ? 6 : 8);
 }

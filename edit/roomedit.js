@@ -336,7 +336,7 @@ function frame() {
   if ($('cSky').checked) { G.ww = viewW(); G.wh = viewH(); G.cam.x = cx; G.cam.y = cy; ctx.save(); try { drawSky(ctx, Math.max(0, Math.min(cx, W - G.ww)), Math.max(0, Math.min(cy, H - G.wh))); } catch (e) { /* a land's sky that wants the game running */ } ctx.restore(); }
   ctx.restore();
   ctx.translate(-cx, -cy);
-  const lay = (k) => ((art.img && art.img[k]) || []).forEach((im, i) => im && ctx.drawImage(im, i * 1024, 0));
+  const lay = (k) => ((art.img && art.img[k]) || []).forEach((im, i) => { if (!im) return; const R = art.layers?.[k]?.[i]?.runs; if (R) for (const [x, y, w, h, u, v] of R) ctx.drawImage(im, u, v, w, h, x, y, w, h); else ctx.drawImage(im, i * 1024, 0); });
   lay('back'); lay('tiles');
   const dragged = S.drag && S.drag.moved ? S.sel.filter((s) => s.list === 'props' || SCENERY.includes(s.list)) : [], front = (s) => layerOfS(s) === 'front';
   for (const s of dragged) if (!front(s)) drawItem(s);

@@ -315,11 +315,8 @@ export function drawFx(ctx, cx, cy, front) {
   for (const p of G.parts) { if (p.blood) drawDrop(ctx, p, cx, cy); else { ctx.fillStyle = p.c; const x = Math.round(p.x - cx), y = Math.round(p.y - cy); if (p.sh) { for (const q of p.sh) ctx.fillRect(x + q[0], y + q[1], q[2] || 1, 1); } else ctx.fillRect(x, y, p.s, p.s); } }   // sh: a mote with a shape (rows of [dx, dy, width]; src/coatfx.js)
   for (const n of G.nums) { const k = n.t / 46, y = n.y - cy - 18 * (1 - (1 - k) * (1 - k)) - (n.t < 5 ? (5 - n.t) : 0); if (n.t > 36 && n.t & 1) continue; text(ctx, n.n, n.x - cx, y, n.color, { align: 0.5, scale: n.big ? 2 : 1 }); }
 }
-// Warm halos, one disc per flame. main.js lays them on the wall and floor BEFORE any prop or actor is drawn, so a
-// glow can never sit in front of a character. No blending: each disc is built once as a small canvas of dark
-// flame-ramp pixels in an ordered checker (a hotter core, a darker skirt), so the masonry shows through and the screen
-// never leaves the palette. A disc is an odd number of pixels across with its middle pixel ON the middle of the flame
-// (l.x, l.cy), and its checker is keyed to the world grid, so neighbours mesh and it never crawls as the camera moves.
+// Warm halos, two flat discs per flame. main.js lays them on the wall and floor BEFORE any prop or actor is drawn, so a
+// glow can never sit in front of a character: thin enough that the masonry shows through, flat (never a checker).
 // Each flame gutters now and then between two sizes.
 // a flame behind glass (a light with `lamp`: Bellmourn's street lamps): its small tongue in the pane, and round it two flat
 // discs of its light, thin enough that the lantern is seen through them
@@ -334,21 +331,11 @@ function brazier(ctx, x, y, t) {
   for (const [c, w, k] of [['#c83a0c', 3, 0], ['#f47a18', 2, 2], ['#ffc23c', 1, 4], ['#fff3a8', 0, 7]]) for (let i = -1; i < 2; i++) { const h = [7, 11, 8][i + 1] + [0, 2, 3, 1, -1, 1][(f + i * 2 + 6) % 6] - k, X = x + i * 4; ctx.fillStyle = c; for (let j = 0; j < h; j++) { const q = Math.round(w * Math.sqrt(1 - j / h)), s = j > 4 ? ((f + i) & 1 ? 1 : 0) : 0; ctx.fillRect(X - q + s, y + 4 - j, q * 2 + 1, 1); } }
 }
 export function drawLights(ctx, lights, cx, cy) {
-  const cache = drawLights.cache || (drawLights.cache = new Map());
-  const disc = (R, low, par) => {
-    const key = R + (low ? 'l' : 'h') + par; let c = cache.get(key); if (c) return c;
-    const S = R * 2 + 1, r = R * (low ? 0.8 : 1); c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-      const d = Math.hypot(i - R, j - R) / r; if (d > 1 || ((i + j + par) & 1)) continue;
-      x.fillStyle = d < 0.55 ? '#f47a18' : '#c83a0c'; x.fillRect(i, j, 1, 1);
-    }
-    cache.set(key, c); return c;
-  };
   for (const l of lights) {
     if (l.draw) { l.draw(ctx, l, cx, cy); continue; }   // core: a light that draws itself (a spell's coloured light)
     if (l.lamp) { (l.lamp > 1 ? brazier : lantern)(ctx, Math.round(l.x) - cx, Math.round(l.cy) - cy, G.tick + Math.round(l.x) * 13); continue; }
-    const R = l.big ? 15 : 6, lx = Math.round(l.x), ly = Math.round(l.cy), x = lx - R, y = ly - R; if (x - cx > G.ww || y - cy > G.wh || x - cx + 2 * R < 0 || y - cy + 2 * R < 0) continue;
-    const low = ((G.tick + lx * 13) >> 4) % 7 === 0;
-    ctx.drawImage(disc(R, low, (x + y) & 1), x - cx, y - cy);
+    const R = l.big ? 19 : 9, lx = Math.round(l.x), x = lx - cx, y = Math.round(l.cy) - cy; if (x - R > G.ww || y - R > G.wh || x + R < 0 || y + R < 0) continue;
+    const low = ((G.tick + lx * 13) >> 4) % 7 === 0 ? 1 : 0;
+    halo(ctx, '#c83a0c', x, y, R - low, 0.16); halo(ctx, '#f47a18', x, y, (l.big ? 12 : 5) - low, 0.2);
   }
 }
