@@ -71,6 +71,7 @@ class Tight extends Atlas {
 const off = (F, q) => [R(q[0]), R(q[1])];
 export class Lord {
   constructor(id, W = 2048) { this.id = id; this.atlas = new Tight(W); this.meta = { kinds: { [id]: {} } }; this.seen = new Map(); this.preview = []; this.n = 0; }
+  // o.pts(F, g, p) -> { name: [x, y] in px from his feet }: more points a module wants of every key
   // clips: { name: { loop, frames: [f(dur, pose, { on: 1 | ['name', ...], share: ['clip', i], ... })] } } of one rig; on: the lists
   // of frames the module asks for (1: 'hit'); share: this key is that key of another clip of the same sheet, picture and all (the
   // way back to his guard is one way back, whichever blow it follows)
@@ -86,8 +87,8 @@ export class Lord {
         const p = q.p, key = (o.pre || '') + rig.suit.id + JSON.stringify(p, (_, v) => (typeof v === 'function' ? String(v) : typeof v === 'number' ? Math.round(v * 20) / 20 : v)); let hit = this.seen.get(key);
         if (!hit) { const F = rig.figure(p), b = F.img.bounds() || { x: 0, y: 0, w: 1, h: 1 }; if (b.x < 1 || b.y < 1 || b.x + b.w >= F.w - 1) throw new Error(`${this.id} ${name} ${i}: the figure runs off its sheet (${b.x},${b.y} ${b.w} x ${b.h} of ${F.w} x ${F.h})`);
           const img = F.img.crop(b.x, b.y, b.w, b.h), ox = F.ox - b.x, oy = F.oy - b.y, nm = `${this.id}_${this.n++}`; this.atlas.add(nm, img, { ox, oy }); const g = F.g;
-          hit = { nm, img, ox, oy, pt: { hand: off(F, g.armN.hand), tip: off(F, F.tipAt), head: off(F, F.headAt || g.neck), chest: off(F, g.at(11, 3, 0)), hip: off(F, g.hip), far: off(F, g.armF.hand) } }; this.seen.set(key, hit); }
-        m.frames.push(hit.nm); for (const n of Object.keys(pt)) pt[n].push(hit.pt[n]); this.preview.push({ img: hit.img, ox: hit.ox, oy: hit.oy, anim: (o.pre || '') + name, i, d: q.dur, hit: q.hit });
+          hit = { nm, img, ox, oy, pt: { hand: off(F, g.armN.hand), tip: off(F, F.tipAt), head: off(F, F.headAt || g.neck), chest: off(F, g.at(11, 3, 0)), hip: off(F, g.hip), far: off(F, g.armF.hand), ...(o.pts ? o.pts(F, g, p) : {}) } }; this.seen.set(key, hit); }
+        m.frames.push(hit.nm); for (const n of Object.keys(hit.pt)) (pt[n] || (pt[n] = [])).push(hit.pt[n]); this.preview.push({ img: hit.img, ox: hit.ox, oy: hit.oy, anim: (o.pre || '') + name, i, d: q.dur, hit: q.hit });
         for (const n of q.on ? [].concat(q.on === 1 ? 'hit' : q.on) : []) (m[n] || (m[n] = [])).push(i);
         if (Array.isArray(q.hit)) (m.box || (m.box = new Array(a.frames.length).fill(0)))[i] = q.hit; });
       m.pt = pt; }
@@ -107,6 +108,16 @@ export const swath = (o) => { const fn = (F, c) => { const k = c.k, R = o.R || P
 export const lunge = (L, o = {}) => { const fn = (F, c) => { const g = c.g, U = g.U, h = g.armN.hand, k = c.k, n = [-U[1], U[0]], R = o.R || PAL.HERO.smear, W = o.w ?? 5.4, at = (s, q) => [Math.round(h[0] + (U[0] * s + n[0] * q) * k) + F.ox, Math.round(h[1] + (U[1] * s + n[1] * q) * k) + F.oy];
   for (const [q, a, b, t] of [[-6, 30, 8, 1], [-4.4, 44, 18, 2], [-3, 50, 30, 3], [4.6, 40, 12, 2], [6.4, 48, 28, 1]]) { if (L - a < 0) continue; const A = at(L - a, q), B = at(L - b, q); for (const e of [0, 1]) F.img.line(A[0], A[1] + e, B[0], B[1] + e, R[t]); }
   for (let s = -40; s <= 7; s += 0.16) { const t = (s + 40) / 47, w = t < 0.72 ? W * (t / 0.72) ** 1.5 : W * ((1 - t) / 0.28) ** 0.8; if (L + s < 0) continue; for (let q = -w; q <= w; q += 0.16) { const e = Math.abs(q) / Math.max(w, 0.1); if (t < 0.6 && Math.abs(q) < 1.6) continue; const [x, y] = at(L + s, q); if (!(F.img.get(x, y) >>> 24) || t > 0.86) F.img.px(x, y, R[e > 0.74 ? 1 : e > 0.4 ? 2 : 3]); } } }; fn.toString = () => 'lunge' + L + JSON.stringify(o); return fn; };
+// ---------------------------------------------------------------- the ways every lord goes and stands
+// A great man's walk over his own stance S: eight keys, each foot down for five of them going back as fast as he comes on, the
+// shoulders turned against the hips, his arms a key late. o: adv (px of a man's a key), dur, h (his hip), x (it leans ahead),
+// x0 (how far out a foot is set), lift, lean, turn, hip (how much his hips turn), arm (how far his arms go)
+export const tread = (S, o) => { const A = o.adv, X0 = o.x0 ?? 11, L = o.lift || [4.6, 6, 2.8], bob = [-0.9, -1.4, 0, 0.8], sway = [1, 0.8, 0.3, -0.5, -1, -0.8, -0.3, 0.5], y0 = o.yaw ?? S.yaw, ar = o.arm ?? 1.2;
+  const st = (e) => { e = wrap(e, 8); if (e < 5) return e === 4 ? [X0 - A * e, 1.4, 18] : [X0 - A * e, 0, e === 0 ? -8 : 0]; const t = (e - 4) / 4; return [X0 - A * 4 + A * 4 * t, L[e - 5], [34, 8, -14][e - 5]]; };
+  return { loop: true, frames: sway.map((q, i) => { const b = bob[i % 4], late = bob[(i + 3) % 4], r = { ...S, hip: [o.x ?? 1, o.h + b], lean: o.lean ?? S.lean, fn: st(i), ff: st(i + 4), yaw: y0 - q * (o.turn ?? 8), yawP: y0 * 0.55 + q * (o.hip ?? 7) }; if (S.hn) r.hn = [S.hn[0] - q * ar, S.hn[1] + late, S.hn[2]]; if (S.hf && S.both === undefined) r.hf = [S.hf[0] + q * ar, S.hf[1] + late, S.hf[2]]; if (S.w !== undefined) r.w = S.w - q * (o.w ?? 2); return { dur: o.dur, p: r, adv: A }; }) }; };
+// standing, breathing: four keys, the last the second come back to (its picture shared). o: name (the clip's own), up (how much his
+// shoulders rise)
+export const breathing = (S, dur, o = {}) => { const u = o.up ?? 1; return { loop: true, frames: dur.map((d, i) => { const q = [0, 0.5, 1, 0.5][i], l = [0, 0.2, 1.5, 1.3][i], p = { ...S, hip: [S.hip[0], S.hip[1] - q * 0.9], curl: (S.curl || 0) + q * 2.4 * u, sy: (S.sy || 0) + q * 0.7 * u, syF: (S.syF || 0) + q * 0.7 * u, ha: (S.ha || 0) + q * 3 }; if (S.hn) p.hn = [S.hn[0] - q * 0.4, S.hn[1] - l, S.hn[2]]; if (S.hf && S.both === undefined) p.hf = [S.hf[0] - q * 0.3, S.hf[1] - l * 0.8, S.hf[2]]; if (S.w !== undefined) p.w = S.w - [0, 0.4, 1.8, 1.4][i] * (o.w ?? 1); return i === 3 ? { dur: d, p, share: [o.name || 'idle', 1] } : { dur: d, p }; }) }; };
 // a thing by itself (a planted standard, a dropped shield), wrought with the same forge and finished the same way.
 // draw(c, V): c is a context with no man in it. -> { img, ox, oy }
 export function piece(s, FR, draw, o = {}) {

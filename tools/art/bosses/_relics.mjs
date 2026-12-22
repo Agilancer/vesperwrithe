@@ -164,11 +164,6 @@ export function vest(pack,atlas,meta){
 }
 const at=k=>p=>p(k);
 const wardrobe={
- approach:{at:at('head'),paint({line,fill,jewel,plume},t){
-  for(let j=0;j<3;j++)plume(-7-j*3,-10,-21-j*6,13+j*5,6*t,j===1?gold:red);
-  for(let i=0;i<4;i++)line(i===0?gold[3]:steel[1],-14,-10+i*5,-4,-7+i*5,9,-8+i*5);
-  fill(INK,-5,-5,12,-5,10,-2,0,0);line(red[3],0,-4,10,-4);jewel(-10,-6,4,gold)
- }},
  boneyards:{at:at('head'),paint({line},t){
   line(red[1],-14,4,-16,-7,-8,-16,2,-18);
   line(red[3],-15,-7,-7,-15,3,-17);
