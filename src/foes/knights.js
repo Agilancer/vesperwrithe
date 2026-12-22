@@ -101,7 +101,7 @@ function drawWave(ctx, s, sx, sy, F) { F.drawFrame(ctx, s, WAVE[Math.floor(s.t /
 const drawNone = () => {};
 function shock(e, F, x, y, k = 0.6, life = 56) { const f = F.floorAt(x, y - 20, y + 30); if (f !== null) F.shoot(e, { x, y: f, vx: e.face * 2.4, r: 7, frames: QUAKE, dur: 4, flip: e.face < 0, think: quakeRun, ghost: true, life, dmg: dmgOf(e, F, k) }); }
 
-// ---- 21 December 2026: the armours stand taller (a kind's `z`: tools/art/foes/_armiger.mjs DESIGN). The clips' own
+// ---- 21 December 2026: the armours stand taller than a man (a kind's `z`: the k of its suit in tools/art/foes/panoply/). The clips' own
 // numbers (root motion, the blows' boxes, the events' points) grew in the bake; the lengths written here in a man's
 // pixels grow by these.
 const zOf = (e, F) => F.st(e).z || 1;
@@ -572,7 +572,7 @@ B.hollowchamp = {
     // the riposte: owed after a parry or a clean backstep; the lunge at once, with only a glint for its tell
     if (e.rip && adx < lr + 26 && level(e, F, 40) && F.claimToken(e, 1, 90)) { e.rip = false; F.face(e); force(e, 'lunge'); tellAt(e, F, 'glint', 7); e.cd = F.irnd(60, 90); return; }
     if (e.rip && adx >= lr + 26) e.rip = false;
-    if (F.p.atk && adx < 56 && e.cd2 <= 0 && Math.random() < 0.5) { F.face(e); play(e, F, 'back'); e.cd2 = 80; e.cd = Math.min(e.cd, 8); return; }
+    if (F.p.atk && adx < 68 && e.cd2 <= 0 && Math.random() < 0.5) { F.face(e); play(e, F, 'back'); e.cd2 = 80; e.cd = Math.min(e.cd, 8); return; }
     if (e.cd <= 0 && adx > 80 && adx < 170 && level(e, F, 80, 40)) { F.face(e); play(e, F, 'leap'); e.cd = F.irnd(70, 110); return; }
     if (close(e, F, lr - 6)) return; F.face(e);
     if (e.cd <= 0 && level(e, F, 40)) { play(e, F, 'lunge'); e.cd = F.irnd(50, 80); }
@@ -635,7 +635,7 @@ B.bannerknight = {
     if (adx < 46 * zOf(e, F) && e.cd <= 0 && !e.swept && level(e, F, 40)) { F.face(e); if (play(e, F, 'sweep')) { e.swept = true; e.cd = F.irnd(70, 100); } return; }
     if (adx < reach(e, F, 'jab') && e.cd <= 0 && level(e, F, 40)) { F.face(e); e.swept = false; if (play(e, F, 'jab')) e.again = Math.random() < 0.4; e.cd = F.irnd(50, 80); return; }
     if (adx < 70 && e.cd2 > 0 && Math.random() < 0.02) { flee(e, F, 40); return; }
-    close(e, F, e.cd2 > 0 && allies(e, F) ? 130 : reach(e, F, 'jab') - 6); if (e.state === 'idle') F.face(e);
+    close(e, F, e.cd2 > 0 && allies(e, F) ? 130 : reach(e, F, 'jab') - 12); if (e.state === 'idle') F.face(e);   // (close() lets him stand 10 px past what it is asked for: that must still be inside the jab, or he waits for ever)
   },
   flee: fleeing,
   // (the spike comes twice: two times in five a second jab follows the first with no more tell than a glint)
@@ -866,13 +866,13 @@ B.greatbow = {
 // an all-round sweep these kinds have no picture of)
 const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => { const z = o.z || 1, hz = o.tall || Math.round(h * z * (z > 1 ? 1.07 : 1)); return { name, areas, hp, atk, def, xp, gold, w: Math.round(w * z), h: hz, spawn: 'edge', reel: 0, touch: 0.25, bloodless: true, ...(h < 60 && hz >= 60 && !o.armour ? { style: 'line' } : null), ...o }; };
 const kinds = {
-  axeknight: K('Axe Knight', ['armoury', 'ramparts', 'keep', 'foundry'], 24, 8, 1, 12, [2, 6], 9, 54, { z: 1.24, style: 'ranged', weak: ['crush'] }),
-  shieldknight: K('Bulwark Knight', ['cloister', 'armoury', 'keep', 'spire'], 24, 8, 2, 13, [2, 6], 10, 54, { z: 1.24, weak: ['crush', 'storm'], resist: ['thrust'] }),
-  halberdier: K('Halberdier', ['armoury', 'ramparts', 'keep'], 28, 10, 1, 14, [2, 7], 9, 56, { z: 1.24, weak: ['crush'] }),
-  lancer: K('Lancer', ['ramparts', 'keep', 'armoury'], 28, 12, 1, 15, [2, 7], 9, 56, { z: 1.24, weak: ['crush', 'throw'] }),
-  crossbowman: K('Arbalest Knight', ['ramparts', 'armoury', 'keep', 'spire'], 20, 9, 1, 13, [2, 6], 9, 54, { z: 1.16, style: 'ranged', weak: ['slash', 'thrust'] }),
-  squire: K('Squire', ['cloister', 'armoury'], 12, 5, 0, 6, [1, 4], 8, 46, { z: 1.1, weak: ['slash'], touch: 0.3 }),
-  javelineer: K('Javelineer', ['ramparts', 'cloister', 'armoury'], 20, 8, 1, 12, [2, 6], 9, 54, { z: 1.14, weak: ['slash'] }),
+  axeknight: K('Axe Knight', ['armoury', 'ramparts', 'keep', 'foundry'], 24, 8, 1, 12, [2, 6], 9, 54, { z: 1.13, tall: 72, style: 'ranged', weak: ['crush'] }),
+  shieldknight: K('Bulwark Knight', ['cloister', 'armoury', 'keep', 'spire'], 24, 8, 2, 13, [2, 6], 10, 54, { z: 1.15, tall: 70, weak: ['crush', 'storm'], resist: ['thrust'] }),
+  halberdier: K('Halberdier', ['armoury', 'ramparts', 'keep'], 28, 10, 1, 14, [2, 7], 9, 56, { z: 1.11, tall: 73, weak: ['crush'] }),
+  lancer: K('Lancer', ['ramparts', 'keep', 'armoury'], 28, 12, 1, 15, [2, 7], 9, 56, { z: 1.13, tall: 71, weak: ['crush', 'throw'] }),
+  crossbowman: K('Arbalest Knight', ['ramparts', 'armoury', 'keep', 'spire'], 20, 9, 1, 13, [2, 6], 9, 54, { z: 1.07, tall: 66, style: 'ranged', weak: ['slash', 'thrust'] }),
+  squire: K('Squire', ['cloister', 'armoury'], 12, 5, 0, 6, [1, 4], 8, 46, { z: 0.9, tall: 52, weak: ['slash'], touch: 0.3 }),
+  javelineer: K('Javelineer', ['ramparts', 'cloister', 'armoury'], 20, 8, 1, 12, [2, 6], 9, 54, { z: 1.05, tall: 64, weak: ['slash'] }),
 };
 // (the garrison's other seven are the Iron Guard's kinds, below: the same drill on an atlas of their own)
 
@@ -928,13 +928,13 @@ const knights = {
 export const ironguard = {
   ...knights, id: 'ironguard', name: 'The Iron Guard',
   kinds: {
-    greatknight: K('Great Knight', ['keep', 'spire', 'armoury'], 64, 15, 3, 34, [6, 14], 13, 72, { z: 1.36, tall: 90, weak: ['crush', 'storm'], resist: ['slash', 'stab', 'thrust'], armour: true, rare: 0.3 }),
-    flailknight: K('Flail Knight', ['armoury', 'foundry', 'keep'], 34, 11, 2, 17, [3, 8], 10, 54, { z: 1.28, weak: ['thrust', 'storm'] }),
-    hollowchamp: K('Hollow Champion', ['spire', 'keep'], 52, 13, 2, 40, [8, 16], 10, 56, { z: 1.24, weak: ['holy'], resist: ['dark', 'blood'], bloodless: true, rare: 0.5 }),
-    executioner: K('Executioner Knight', ['keep', 'foundry', 'armoury'], 56, 18, 2, 30, [5, 12], 11, 60, { z: 1.42, tall: 86, weak: ['thrust', 'stab', 'fire'], armour: true, rare: 0.3 }),
-    bannerknight: K('Banner Knight', ['armoury', 'ramparts', 'spire'], 26, 7, 1, 18, [3, 8], 9, 54, { z: 1.24, weak: ['thrust', 'fire'], rare: 0.4 }),
-    bellwarden: K('Bell Warden', ['clock', 'spire', 'keep'], 44, 12, 2, 24, [4, 10], 11, 60, { z: 1.32, weak: ['storm'], resist: ['slash', 'wind'], armour: true }),
-    hammerknight: K('Hammer Knight', ['foundry', 'armoury', 'keep'], 52, 14, 3, 28, [5, 12], 12, 64, { z: 1.45, tall: 90, weak: ['storm', 'crush'], resist: ['slash', 'stab'], armour: true }),
+    greatknight: K('Great Knight', ['keep', 'spire', 'armoury'], 64, 15, 3, 34, [6, 14], 13, 72, { z: 1.33, tall: 85, weak: ['crush', 'storm'], resist: ['slash', 'stab', 'thrust'], armour: true, rare: 0.3 }),
+    flailknight: K('Flail Knight', ['armoury', 'foundry', 'keep'], 34, 11, 2, 17, [3, 8], 10, 54, { z: 1.16, tall: 70, weak: ['thrust', 'storm'] }),
+    hollowchamp: K('Hollow Champion', ['spire', 'keep'], 52, 13, 2, 40, [8, 16], 10, 56, { z: 1.12, tall: 71, weak: ['holy'], resist: ['dark', 'blood'], bloodless: true, rare: 0.5 }),
+    executioner: K('Executioner Knight', ['keep', 'foundry', 'armoury'], 56, 18, 2, 30, [5, 12], 11, 60, { z: 1.3, tall: 80, weak: ['thrust', 'stab', 'fire'], armour: true, rare: 0.3 }),
+    bannerknight: K('Banner Knight', ['armoury', 'ramparts', 'spire'], 26, 7, 1, 18, [3, 8], 9, 54, { z: 1.15, tall: 73, weak: ['thrust', 'fire'], rare: 0.4 }),
+    bellwarden: K('Bell Warden', ['clock', 'spire', 'keep'], 44, 12, 2, 24, [4, 10], 11, 60, { z: 1.24, tall: 83, weak: ['storm'], resist: ['slash', 'wind'], armour: true }),
+    hammerknight: K('Hammer Knight', ['foundry', 'armoury', 'keep'], 52, 14, 3, 28, [5, 12], 12, 64, { z: 1.34, tall: 79, weak: ['storm', 'crush'], resist: ['slash', 'stab'], armour: true }),
   },
 };
 
@@ -942,9 +942,9 @@ export const ironguard = {
 export const sworn = {
   ...knights, id: 'sworn', name: 'The Sworn',
   kinds: {
-    knellwarden: K('Knellwarden', ['barracks'], 68, 15, 3, 42, [9, 16], 17, 85, { z: 1.1, tall: 94, spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#8094b2', '#c4783c', '#745a90'] }),
-    vesperguard: K('Vesperguard', ['barracks'], 62, 13, 4, 38, [8, 15], 16, 83, { z: 1.1, tall: 91, spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#30334c', '#727ea0', '#e4bc5e', '#3c8676'] }),
-    vowblade: K('Vowblade Knight', ['barracks'], 54, 12, 3, 32, [7, 13], 15, 81, { z: 1.1, tall: 89, spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#56668a', '#b6c8dc', '#d2b88c'] }),
+    knellwarden: K('Knellwarden', ['barracks'], 68, 15, 3, 42, [9, 16], 17, 85, { z: 1.1, tall: 83, spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#8094b2', '#c4783c', '#745a90'] }),
+    vesperguard: K('Vesperguard', ['barracks'], 62, 13, 4, 38, [8, 15], 16, 83, { z: 1.1, tall: 86, spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#30334c', '#727ea0', '#e4bc5e', '#3c8676'] }),
+    vowblade: K('Vowblade Knight', ['barracks'], 54, 12, 3, 32, [7, 13], 15, 81, { z: 1.1, tall: 85, spawn: 'place', weak: ['crush', 'storm'], armour: true, bits: ['#23283f', '#56668a', '#b6c8dc', '#d2b88c'] }),
   },
 };
 
@@ -953,7 +953,7 @@ export default knights;
 export const regents = {
   ...knights, id: 'regents', name: 'The Crown Guard',
   kinds: {
-    twinregent: K('Twin Regent', ['barracks'], 88, 16, 4, 55, [12, 20], 23, 115, {
+    twinregent: K('Twin Regent', ['barracks'], 88, 16, 4, 55, [12, 20], 23, 108, {
       spawn: 'place', armour: true, weak: ['crush', 'storm'], bits: ['#333967', '#b2cadf', '#e4bb68', '#ac3b55'],
     }),
   },
@@ -962,7 +962,7 @@ export const regents = {
 export const pestilence = {
   ...knights, id: 'pestilence', name: 'The Charnel Watch',
   kinds: {
-    pestwarden: K('Pestwarden', ['barracks'], 105, 17, 4, 65, [16, 24], 28, 123, {
+    pestwarden: K('Pestwarden', ['barracks'], 105, 17, 4, 65, [16, 24], 26, 99, {
       spawn: 'place', armour: true, weak: ['crush', 'fire'], bits: ['#2a4240', '#6c8a68', '#a68a66', '#c2cc3a'],
     }),
   },
@@ -973,11 +973,11 @@ const OB = (name, areas, hp, atk, def, xp, gold, bits, o = {}) => K(name, areas,
 export const oathbound = {
   ...knights, id: 'oathbound', name: 'The Oathbound',
   kinds: {
-    rimeglaive: OB('Rimeglaive', ['wharf', 'barracks'], 58, 13, 3, 36, [7, 14], ['#122a52', '#5296b4', '#cceeee', '#38348e'], { resist: ['ice'], weak: ['crush', 'fire'] }),
-    pyrebrand: OB('Pyrebrand', ['cinder', 'barracks'], 56, 14, 3, 36, [7, 14], ['#120e1a', '#42384c', '#ec7a1a', '#a81d2b'], { resist: ['fire'], weak: ['crush', 'ice'], flame: { at: [[2, -86, 3, 1]], rate: 0.1, embers: 0.06, size: 1, cap: 8 } }),
-    cestusknight: OB('Cestus Knight', ['chainmarket', 'barracks'], 60, 12, 4, 36, [7, 14], ['#46172f', '#c27a47', '#e1a667', '#2a7a6a'], { weak: ['thrust', 'storm'] }),
-    censerknight: OB('Censer Knight', ['rookeries', 'barracks'], 52, 12, 3, 36, [7, 14], ['#393a56', '#b8bec8', '#c18b4a', '#58206c'], { weak: ['crush', 'dark'], resist: ['holy'] }),
-    barrowknight: OB('Barrow Knight', ['boneyards', 'barracks'], 64, 15, 3, 40, [8, 15], ['#101a1a', '#16504e', '#56aa8e', '#423842'], { weak: ['holy', 'crush'], resist: ['dark'] }),
-    greatbow: OB('Greatbow Knight', ['dukesrow', 'barracks'], 50, 12, 3, 36, [7, 14], ['#2b1919', '#8f662a', '#dcbf6c', '#3e7a38'], { weak: ['slash', 'storm'] }),
+    rimeglaive: OB('Rimeglaive', ['wharf', 'barracks'], 58, 13, 3, 36, [7, 14], ['#122a52', '#5296b4', '#cceeee', '#38348e'], { tall: 83, resist: ['ice'], weak: ['crush', 'fire'] }),
+    pyrebrand: OB('Pyrebrand', ['cinder', 'barracks'], 56, 14, 3, 36, [7, 14], ['#120e1a', '#42384c', '#ec7a1a', '#a81d2b'], { tall: 77, resist: ['fire'], weak: ['crush', 'ice'], flame: { at: [[9, -86, 3, 1]], rate: 0.1, embers: 0.06, size: 1, cap: 8 } }),
+    cestusknight: OB('Cestus Knight', ['chainmarket', 'barracks'], 60, 12, 4, 36, [7, 14], ['#46172f', '#c27a47', '#e1a667', '#2a7a6a'], { tall: 75, weak: ['thrust', 'storm'] }),
+    censerknight: OB('Censer Knight', ['rookeries', 'barracks'], 52, 12, 3, 36, [7, 14], ['#393a56', '#b8bec8', '#c18b4a', '#58206c'], { tall: 84, weak: ['crush', 'dark'], resist: ['holy'] }),
+    barrowknight: OB('Barrow Knight', ['boneyards', 'barracks'], 64, 15, 3, 40, [8, 15], ['#101a1a', '#16504e', '#56aa8e', '#423842'], { tall: 78, weak: ['holy', 'crush'], resist: ['dark'] }),
+    greatbow: OB('Greatbow Knight', ['dukesrow', 'barracks'], 50, 12, 3, 36, [7, 14], ['#2b1919', '#8f662a', '#dcbf6c', '#3e7a38'], { tall: 82, weak: ['slash', 'storm'] }),
   },
 };

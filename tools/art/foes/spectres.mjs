@@ -10,7 +10,7 @@ import os from 'node:os';
 import { Pack, Frame, ribbon, dir, add, clamp, lerp, hash, bayer, INK, ENV, ZOMBIE, HERO, GORE, FD, WHITE,
   tone, lit, seg, bar, ball, dot, sweep, clipFloor, dissolve, body, kf, unit, perp, rot, headings, puff, flame, LIGHT } from './_dead.mjs';
 import { bakePlatedAs } from './_plated.mjs';
-import { kind as hollowplate, swordFx } from './_hollowplate.mjs';
+import { kinds as PANOPLY, missiles } from './panoply/index.mjs';
 
 const GH = FD.ghost, GV = FD.ghostV, EC = FD.ecto, SO = FD.soul, EB = FD.ebony, PA = FD.parch, IR = ENV.iron, WD = ENV.wood, FL = ENV.flame, ST = HERO.steel, GD = ENV.gold;
 const dark = (R, k = 1) => R.map((_, i) => R[Math.max(0, i - k)]);
@@ -410,7 +410,7 @@ KINDS.corpsecandle = {
 // the spectres painted on the plate rig (see _plated.mjs): `PLATE.<id> = kind()`, each with its clips in this family's
 // own form (fire, at, blink, adv beside the frames)
 export const PLATE = {};
-PLATE.hollowplate = hollowplate();
+PLATE.hollowplate = PANOPLY.hollowplate();
 
 export function bake(only = null) {
   const pack = new Pack('foe_spectres');
@@ -425,7 +425,7 @@ export function bake(only = null) {
   // missiles: the widow's keen (a ring of sound at sixteen headings), the harness's sword turning over, the corpse
   // lights, the courtier's rolling head, the chorister's notes, ink blots and their spatter
   pack.fx('wail', headings(16, 24, (L, u, n, c) => { for (let r = 0; r < 2; r++) { const pts = [], R0 = 7 - r * 3.5; for (let i = 0; i <= 6; i++) { const a = -0.9 + (i / 6) * 1.8, q = add(add(c, u, Math.cos(a) * R0 - 2), n, Math.sin(a) * R0 * 1.3); pts.push(q); } ribbon(L, pts, [1, 2, 2.4, 2.6, 2.4, 2, 1], () => GV[r ? 3 : 5]); } }), { angles: 16 });
-  pack.fx('sword', swordFx(), { dur: 2 });
+  pack.fx('sword', missiles.harness(8), { dur: 2 });
   pack.fx('wisp', [0, 1, 2, 3].map((i) => puff(16, (L, c) => { flame(L, [c[0], c[1] + 4], 10, 6, i / 4, SO, 0); ball(L, c[0], c[1] + 1, 2.6, 2.6, [SO[3], SO[4], SO[5]]); }, { outline: 1 })), { dur: 4 });
   pack.fx('head', [0, 1, 2, 3, 4, 5, 6, 7].map((i) => puff(14, (L, c) => courtHead(L, c, i), { outline: 1 })), { dur: 3 });
   pack.fx('note', [0, 1, 2, 3].map((i) => puff(14, (L, c) => { const y = c[1] + (i === 1 ? -1 : i === 3 ? 1 : 0); L.ellipse(c[0] - 1, y + 3, 2.2, 1.6, (x, yy, u, v) => (u > 0.2 && v < 0 ? SO[5] : SO[3])); L.rect(Math.round(c[0]) + 1, Math.round(y) - 4, 1, 7, SO[4]); L.rect(Math.round(c[0]) + 2, Math.round(y) - 4, 2 + (i & 1), 1, SO[4]); L.rect(Math.round(c[0]) + 3, Math.round(y) - 3, 1, 2, SO[3]); }, { outline: 1 })), { dur: 6 });

@@ -7,15 +7,14 @@ import { GORE, HERO, ZOMBIE, ENV, INK } from '../palette.mjs';
 import { bakeProps } from '../props.mjs';
 import { costumeOf, harness } from '../foes/_recast.mjs';
 import { designOf, armigerSkin } from '../foes/_armiger.mjs';
+import { KNIGHTS } from '../foes/panoply/index.mjs';
 import '../foes/knights.mjs';   // (the Iron Garrison's painters register their harness designs as they load)
 import '../foes/ironguard.mjs';   // (and its Iron Guard's: the garrison's other seven, on an atlas of their own)
-import { rig as knellwarden } from '../foes/_knellwarden.mjs';
-import { rig as vesperguard } from '../foes/_vesperguard.mjs';
-import { rig as vowblade } from '../foes/_vowblade.mjs';
 import { KINDS } from '../../../src/foes/index.js';
 import { fluids, fluidOf } from '../../../src/blood.js';
 
-const plate = { knellwarden, vesperguard, vowblade }, SKINS = {};
+const plate = {}, SKINS = {};
+for (const id of KNIGHTS.keys()) plate[id] = KNIGHTS.get(id).rig;   // the knights die in the armour they fought in (panoply/)
 const guards = {
   redsword: 'falchion', redspear: 'spear', redhalberd: 'axe', redshield: 'tower',
   watchman: 'bill', sergeant: 'mace', ironsword: 'kite', ironhalberd: 'hammer',
@@ -108,7 +107,28 @@ const tracks = {
   waist: [[48,31,0],[5,29,0],[5,24,0],[4,19,0],[4,12,0],[3,6,0],[4,8,0],[3,5,0]],
 };
 
+// a knight on the new bones: the same keys told through his own rig, cut where the blow went through (o.cut, body.mjs), the
+// wound drawn on the plane of the cut
+function paintKnight(s, ramp, mode, key) {
+  const [,height,lean,nx,ny,fx,fy] = key, rig = plate[s.id], k = rig.k, h = height * 34 / 31, r = Math.PI / 180, T = 17.6;
+  const neck = [Math.sin(lean * r) * T, h + Math.cos(lean * r) * T], slide = Math.max(0, (25 - height) / 19), out = lean < 0 ? 1 : -1;
+  const foot = (sign) => [sign * 7 * (1 - slide) + (out * 31 + sign * 1.5) * slide, slide * 0.8, out < 0 ? slide * 72 : -slide * 66];
+  const legs = mode === 'waist', upper = mode === 'torso', head = mode === 'head', reach = (x, y, z) => [neck[0] + (x || 0), Math.max(2, neck[1] + (y || 0)), z];
+  const p = { hip: [0, h], lean, curl: 0, loom: 0, yaw: 34, eye: 4, wn: null, shield: null, handN: 'open', handF: 'open', hn: reach(nx, ny, 10), hf: reach(fx, fy, 6), fn: foot(1), ff: foot(-1), ...(upper || head ? { air: 1 } : {}) };
+  const an = head ? { frames: [{ p }] } : rig.drape({ loop: false, frames: [{ dur: 6, p }] }), F = rig.figure(an.frames[0].p, { cut: legs ? 'legs' : upper ? 'torso' : head ? 'head' : 'neck' });
+  const g = F.g, u = dir(180 - lean), side = [-u[1], u[0]], wound = legs || upper ? g.hip : g.neck;
+  if (!head) {
+    const axis = legs ? [0,-1] : u, normal = legs ? [1,0] : side, P = q => F.P(q), at = (x,y) => P(add(add(wound,normal,x*k),axis,y*k)), w = legs || upper ? 6 : 3.4, L = F.layer(), dn = upper ? -1 : 1;
+    ribbon(L,[at(-w,0),at(w,0)],[4*k,3*k],cyl(ramp));
+    for (const [x,y] of [[-w+1,4],[1,6],[w-1,3]]) ribbon(L,[at(x,0),at(x,-y*dn)],[2.4,1],cyl(ramp));
+    const q = at(-1,1); L.rect(Math.round(q[0]),Math.round(q[1]),3,2,ramp[4]); L.outline(INK);
+    if (!upper) for (let y = F.oy; y < F.h; y++) for (let x = 0; x < F.w; x++) L.px(x,y,0);
+    F.img.blit(L,0,0);
+  }
+  return {F,wound:[...wound.map(Math.round),...u.map(v=>+v.toFixed(2))]};
+}
 function paint(s, scale, ramp, mode, key, wind = 0) {
+  if (plate[s.id]) return paintKnight(s, ramp, mode, key);
   const [,height,lean,nx,ny,fx,fy] = key, rig = plate[s.id];
   const F = new Frame(192,176,96,136), T = q => F.P(q), flat = Math.abs(lean) > 64 || height <= 8;
   const p = { lean, hn:'open', recast:{ s, wind, flat, dead:true, cast:true } };

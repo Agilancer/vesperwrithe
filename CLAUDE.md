@@ -11,6 +11,13 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   Compare the baked atlases with `node tools/check_enemy_art.mjs <base-revision> <kind> ...` before review
   (`<kind>.<clip>` for one clip, `shot:<name>` for a missile in an atlas's `shots` table;
   `tools/check_enemy_art_added.mjs` when kinds gain clips: every old clip must stay pixel-identical).
+- **The knights** (all thirty-five that are not lords) are painted by `tools/art/foes/panoply/`, on bones of their own: solid
+  forms on the hero's depth-buffered rasteriser, arms in 3D, plumes, capes, tabards, banners and chains simulated through
+  each clip, and smears and hurt boxes swept from the weapon's own path. The older `_<knight>.mjs` painters and the plate rig's
+  sets in the handoff are history for them. A clip is keyed in a man's pixels (a standing hip is 34) and grown by the suit's
+  `k`; `rig.mjs` keeps weapons out of the floor, the off hand on the haft and flat feet still. Look with
+  `node tools/panoply_sheets.mjs line|clips <out.png> <kind> ...` (no bake needed); `node tools/check_panoply.mjs` must report
+  0 faults. How to build anything that belongs in this world is `docs/VESPERWRITHE_DIRECTIVE.md`.
 - The hero's animations can be re-keyed by hand in the animator (`tools/animator/`, see `docs/ANIMATOR.md`). A `.json`
   with `"format": "vesperwrithe-hero-anim"` is a save from it: apply it with `node tools/anim_import.mjs <file>`, then
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.

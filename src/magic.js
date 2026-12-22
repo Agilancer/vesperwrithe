@@ -13,7 +13,7 @@ import { updateAfflict, drawAfflict, resetAfflict, hazard, burst } from './affli
 import { updateTechs, drawTechs, resetTechs, drawGlow, thirstOf, edgeOf, killed, echoOf } from './techs.js';
 import { AFFLICT } from './arms.js';
 import { armAtk, strPart } from './heft.js';
-import { updateFam, drawFam, resetFam, famStruck } from './familiars.js';
+import { updateFam, drawFam, behind, resetFam, famStruck } from './familiars.js';
 
 // ---- what he is wearing adds up: the harness, the familiar, what the weapon in his hand carries besides its edge, and
 // the bonus of any set he wears two or four pieces of. Summed once when what he wears changes, not every time it is asked.
@@ -119,7 +119,8 @@ export function loose(p, a) {
   // it leaves at the height of the hand that looses it on this frame (the hero atlas' `hd`), so a ball is never seen to start below its barrel
   const H = ART.atlases.hero, an = H && H.anims[a.name], hd = an && an.hd[animAt(an, a.t)[0]];
   const w = WEAPONS[a.id], pk = packOf(a.id), dmg = armAtk(a.id) + edgeOf(a.id) + strPart(a.id, stat('str'), gift('atk')),   /* weighed by the throw's or the shot's length, as a swing is (src/heft.js) */ y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
-  const sp = { el: w.el, aff: w.aff, w, slow: w.slow || (w.el === 'ice' && !w.aff ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) ? 40 : 0, push: w.knock || 0, leech: w.drain || 0, face: f, dmg };
+  const sp = { el: w.el, aff: w.aff, w, slow: w.slow || (w.el === 'ice' && !w.aff ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) ? 40 : 0, push: w.knock || 0, leech: w.drain || 0, face: f, dmg,
+    lead: hd && (a.cls === 'throw' || w.type === 'glaive' || w.type === 'javelin' || w.type === 'flask') ? f * Math.max(0, hd[0] - 14) : 0 };   // what is thrown is SEEN to leave his open hand (its box still starts at his breast): drawMagic eases this away as it flies
   const fan = a.tech === 'volley' ? [-0.24, -0.12, 0, 0.12, 0.24] : a.tech === 'split' ? [-0.2, 0, 0.2] : [0];   // an art: five loosed in a fan, or one thrown that splits in three
   if (fan.length > 1) { for (const an of fan) looseOne(p, a, w, pk, { ...sp, dmg: an ? Math.round(dmg * 0.75) : dmg }, y, f, an); return; }
   looseOne(p, a, w, pk, sp, y, f, 0);
@@ -137,7 +138,7 @@ function looseOne(p, a, w, pk, sp, y, f, an) {
     sfx('swing');
   } else if (w.type === 'bow' || w.type === 'crossbow') {
     shoot({ ...sp, kind: 'ball', x: p.x + f * 20, y: y - 1, vx: f * (w.type === 'bow' ? 8 : 9.5), vy: an * 8, life: 56, cls: 'stab', art: [pk, `shot_${a.id}_`, 1, 9], once: !w.pierce }); sfx('swing');
-  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: an * 8, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 2, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
+  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: an * 8, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 3, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
 }
 export const boomOut = (id) => G.shots.some((s) => s.kind === 'boom' && s.id === id);
 export const flaskOut = (id) => G.shots.some((s) => s.burstAt && s.w === WEAPONS[id]);
@@ -200,11 +201,13 @@ export function updateMagic() {
 export function thorns(fromX) { wardStruck(fromX); const n = gift('thorns') + (G.buffs.ward ? G.buffs.ward.thorns : 0); if (!n) return; const z = foes().filter((o) => Math.abs(o.x - fromX) < 30)[0]; if (z) smite(z, n, G.player.x, z.y - 30, { soft: true }); }
 export const onKill = () => { const l = gift('leech'); if (l) heal(l); };
 
+// one thing in the air
+export function drawShot(ctx, sh, cx, cy) { const [at, base, n, dur] = sh.art, i = sh.pick ? sh.pick(sh) : Math.floor(sh.t / dur) % n, fl = (sh.face || Math.sign(sh.vx)) < 0, x = sh.x - cx + (sh.lead && sh.t < 10 ? Math.round(sh.lead * (1 - sh.t / 10)) : 0); if (sh.aff) drawGlow(ctx, at, base + i, x, sh.y - cy, fl, sh.aff); draw(ctx, at, base + i, x, sh.y - cy, fl); }
 export function drawMagic(ctx, cx, cy) {
   const p = G.player, m = G.fam;
   drawFam(ctx, cx, cy);
   drawAfflict(ctx, cx, cy);
-  for (const sh of G.shots) { const [at, base, n, dur] = sh.art, i = sh.pick ? sh.pick(sh) : Math.floor(sh.t / dur) % n, fl = (sh.face || Math.sign(sh.vx)) < 0; if (sh.aff) drawGlow(ctx, at, base + i, sh.x - cx, sh.y - cy, fl, sh.aff); draw(ctx, at, base + i, sh.x - cx, sh.y - cy, fl); }
+  for (const sh of G.shots) if (!behind(sh)) drawShot(ctx, sh, cx, cy);
   drawTechs(ctx, cx, cy);
   for (const f of G.mfx) { const [at, base, n, dur] = f.art, i = Math.min(n - 1, Math.floor(f.t / dur)); draw(ctx, at, base + i, f.x - cx, f.y - cy, f.flip); }
   drawSpells(ctx, cx, cy);

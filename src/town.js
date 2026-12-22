@@ -35,7 +35,7 @@ const F = FL;   // the floor row of a one-cell room
 // Homunculus's yard, in px from the room's west edge: where he stands at each station, and where the things are.
 // Facing: at the forge he faces left (west), everywhere else right. Shared by the painter and src/folk.js.
 export const SMITHY = {
-  forge: 26 * TILE, anvil: 26 * TILE + 40, trough: 26 * TILE + 92, rack: 26 * TILE + 142,
+  forge: 26 * TILE, anvil: 26 * TILE + 36, trough: 26 * TILE + 88, rack: 26 * TILE + 138,
   // x from the room's west edge, y up from the floor (negative)
   coals: [26 * TILE - 20, -27], bellows: [26 * TILE - 66, -18], lever: [26 * TILE - 88, -70],
   anvilTop: [26 * TILE + 58, -28], water: [26 * TILE + 110, -14], hooks: [26 * TILE + 158, -40],

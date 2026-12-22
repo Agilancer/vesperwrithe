@@ -5,6 +5,7 @@ import {garrisonBox,garrisonZ} from './_recast_garrison.mjs';
 import {marshHits} from './_recast_marsh.mjs';
 import {pitHits,pitReach} from './_recast_pit.mjs';
 import {skyHits,skyReach} from './_recast_sky.mjs';
+import {KNIGHTS} from './panoply/registry.mjs';
 // Extra fighting styles are opt-in. Garments and equipment are authored in
 // logical pixels on the native rigs. A separate lazy pack holds the new poses.
 import {Atlas,Img} from '../px.mjs';
@@ -336,6 +337,8 @@ export function orders(atlas,meta){
  const dict=new Map(atlas.items.map(it=>[it.name,it])),moves=new Atlas(2048),kinds={};
  for(const [id,clips] of Object.entries(meta.kinds||{})){
   const o=rosters[id];if(!o)continue;
+  // the knights on the new bones (panoply/) swing their techniques with their own bodies; nothing is dressed over them
+  const kn=KNIGHTS.get(id);if(kn&&kn.bake){kinds[id]={_relief:false,...kn.bake(moves,o.moves)};continue;}
   const idle=clips.idle||clips.hover||clips.walk||clips.fly||clips.move;
   if(!idle?.frames?.length)throw Error('Missing rest pose '+id);
   const initial=clips[o.source]||clips.attack||idle;

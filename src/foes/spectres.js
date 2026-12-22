@@ -12,7 +12,7 @@ const K = {
   shade: { name: 'Drifting Shade', areas: ['cloister', 'chapel', 'stacks', 'mirrors', 'spire'], hp: 14, atk: 8, def: 0, xp: 9, gold: [1, 5], w: 7, h: 44, ...AIR },
   banshee: { name: 'Keening Widow', areas: ['chapel', 'mirrors', 'keep', 'spire'], hp: 18, atk: 9, def: 0, xp: 13, gold: [3, 8], w: 7, h: 54, ...AIR, bits: VIOL },
   wraith: { name: 'Scythe Wraith', areas: ['spire', 'keep', 'oubliette', 'chapel'], hp: 26, atk: 12, def: 1, xp: 18, gold: [4, 12], w: 8, h: 56, ...AIR, bits: ['#09050f', '#271725', '#3c2734', '#c5b59a'] },
-  hollowplate: { name: 'Hollow Harness', areas: ['armoury', 'keep', 'mirrors'], hp: 30, atk: 11, def: 3, xp: 18, gold: [4, 12], w: 10, h: 65, spawn: 'edge', bloodless: true, bits: IRON, weak: ['crush', 'holy', 'storm'], resist: ['slash', 'thrust', 'stab', 'dark'] },
+  hollowplate: { name: 'Hollow Harness', areas: ['armoury', 'keep', 'mirrors'], hp: 30, atk: 11, def: 3, xp: 18, gold: [4, 12], w: 10, h: 72, spawn: 'edge', bloodless: true, bits: IRON, weak: ['crush', 'holy', 'storm'], resist: ['slash', 'thrust', 'stab', 'dark'] },
   lanternghost: { name: 'Lamplighter', areas: ['stacks', 'cloister', 'oubliette', 'chapel'], hp: 18, atk: 8, def: 0, xp: 12, gold: [2, 7], w: 8, h: 48, ...AIR, bits: ['#2a3338', '#4c5a5c', '#7d8c88', '#b4c2b8'] },
   headless: { name: 'Headless Courtier', areas: ['mirrors', 'keep', 'stacks'], hp: 20, atk: 9, def: 0, xp: 13, gold: [4, 10], w: 7, h: 46, ...AIR, spawn: 'edge', bits: VIOL },
   chorister: { name: 'Ghost Chorister', areas: ['chapel', 'cloister', 'spire'], hp: 12, atk: 7, def: 0, xp: 9, gold: [1, 5], w: 6, h: 38, ...AIR, bits: ['#554037', '#8c7454', '#c2a878', '#eadaac'] },
