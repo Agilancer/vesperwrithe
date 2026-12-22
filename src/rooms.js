@@ -5,7 +5,7 @@ export const T = { AIR: 0, SOLID: 1, PLAT: 2, UP: 3, DOWN: 4 }; // UP rises to t
 
 export class Room {
   constructor(id, name, w, h, o = {}) { Object.assign(this, { id, name, w, h, ...o }); this.g = o.lazy ? null : new Uint8Array(w * h); this.ents = []; this.doors = []; this.zones = []; }
-  at(x, y) { return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? T.AIR : this.g[y * this.w + x]; }
+  at(x, y) { return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? this.past ? this.past.get(y * 4096 + x) || T.AIR : T.AIR : this.g[y * this.w + x]; }   // past: the few tiles beyond its vault or its floor where a stair runs on into the next room (src/stairs.js throughHatches)
   set(x, y, t) { if (x >= 0 && y >= 0 && x < this.w && y < this.h) { this.g[y * this.w + x] = t; this.fl = null; } return this; }
   solid(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.SOLID); return this; }
   air(x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, T.AIR); return this; }
@@ -131,6 +131,7 @@ export const STAND_UNDER = 5;
 const KINDS = [null, 'bridge', 'landing', 'ledge'], THINGS = ['chest', 'relic', 'vessel', 'save', 'warp'];
 export function flightAt(r, x, y) {
   const t = r.at(x, y); if (t !== T.UP && t !== T.DOWN) return null;
+  if (y < 0 || y >= r.h) { const d = t === T.UP ? 1 : -1, k = y < 0 ? y : y - r.h + 1; x += d * k; y -= k; if (r.at(x, y) !== t) return 'bridge'; }   // a step of it past the room's edge: the kind it has inside
   if (!r.fl || r.flG !== r.g) { r.fl = new Uint8Array(r.w * r.h); r.flG = r.g; }   // 0 not yet known, else an index into KINDS
   const i = y * r.w + x; if (!r.fl[i]) {
     const d = t === T.UP ? 1 : -1; let fx = x, fy = y, n = 0; while (r.at(fx - d, fy + 1) === t) { fx -= d; fy++; }   // down to its foot
@@ -146,7 +147,7 @@ export function flightAt(r, x, y) {
 // as ever (src/world.js floorAt, src/player.js). tools/check_stairs.mjs lists every one.
 export function deckHead(r, x, y) {
   const t = r.at(x, y); if (t !== T.UP && t !== T.DOWN) return false;
-  const d = t === T.UP ? 1 : -1; if (r.at(x + d, y - 1) === t || r.at(x - d, y + 1) !== t) return false;   // the head, with a second step under it
+  const d = t === T.UP ? 1 : -1; if (r.at(x + d, y - 1) === t || r.at(x - d, y + 1) !== t || y < 0 || y >= r.h) return false;   // the head, with a second step under it
   flightAt(r, x, y); if (!r.dk || r.dkFl !== r.fl) { r.dk = new Map(); r.dkFl = r.fl; }
   const i = y * r.w + x; if (r.dk.has(i)) return r.dk.get(i);
   const floor = (cx) => { const u = r.at(cx, y); return (u === T.PLAT || u === T.SOLID) && [1, 2, 3].every((h) => r.at(cx, y - h) !== T.SOLID); };
