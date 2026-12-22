@@ -456,6 +456,8 @@ const band3 = (L) => L.t(Z.k === 2 ? 4 : Z.k === 1 ? 3 : 1);     // the trim's m
 const glint = (c) => c.f > 0.62 && Z.r >= 6 && Z.r <= 11;        // the moon on the shin: one pixel wide, six long
 // the stuff itself over a broad part: the moon's run down the shin, a cold dark stuff's slate rim, a cloth's seam, a snake's rows
 const body = (c, L, d = 0) => { let s = Z.b + d; if (c.shaft) { if (glint(c)) s = Z.r === 6 || Z.r === 11 ? 4 : 5; else if (c.f > 0.62 && !c.far && L.m.cold()) s = Math.max(s, 4); else if (L.kind === 'cloth' && Z.x === 2) s--; else if (L.kind === 'scale' && (Z.r & 1) && Z.k < 2) s--; } return L.m(s); };
+// hobnails run the whole length of a sole, two pixels of nail and one of its dark: lit at the heel and the toe alone, the dark between them reads as a high heel
+const nails = (c, L) => L.t(Math.floor(c.t * 9.2) % 3 === 2 ? 1 : 3);
 const foot = (c, L, m = L.m) => (Z.fr === 3 ? m(0) : Z.heel && Z.fr === 2 ? m(1) : m(Z.b + (L.kind === 'scale' && (Z.fr & 1) ? -1 : 0)));   // a dark sole that parts him from the floor, a heel under it
 const TOP = { tall: 2, cavalier: 2, greave: 2, sabaton: 2, cop: 2, fur: 2, chausse: 2, wrapped: 3, spats: 3, sandal: 3, hunter: 4, buskin: 5, boot: 6, poulaine: 9, shoe: 14, clog: 15 };   // the row a pair begins at
 const BOOTS = {
@@ -493,8 +495,8 @@ const BOOTS = {
   // a war boot: a cop on the knee and its rim, a splint down the shin, a band at the ankle and a capped toe, all in the trim's metal over hide
   cop: (c, L) => { if (c.foot) return L.tier >= 4 && Z.toe && Z.fr < 3 ? L.p(Z.b + 1) : foot(c, L);
     if (Z.r <= 2) return L.p(c.i + 1); if (Z.lip) return L.p(1); if (Z.k === 2 && Z.r <= 12) return L.p(Z.b); if (Z.strap) return L.p(Z.k === 0 ? 1 : 3); return body(c, L); },
-  // pattens: a low shoe on a wooden sole that stands on two stilts (the dark under its waist), a sock rolled at the ankle
-  clog: (c, L) => { if (c.foot) return Z.fr === 3 ? (c.t > 0.36 && c.t < 0.6 ? [L.W, 0] : [L.W, 2]) : Z.fr === 2 ? [L.W, Z.heel ? 2 : 3] : c.t > 0.3 ? L.m(Z.b) : L.h(c);
+  // pattens: a low shoe on a thick wooden sole, flat to the floor (a shade under its waist, never a gap), a sock rolled at the ankle
+  clog: (c, L) => { if (c.foot) return Z.fr === 3 ? (c.t > 0.36 && c.t < 0.6 ? [L.W, 1] : [L.W, 2]) : Z.fr === 2 ? [L.W, Z.heel ? 2 : 3] : c.t > 0.3 ? L.m(Z.b) : L.h(c);
     return Z.r < 14 ? L.h(c) : Z.r === 14 ? L.c(Z.b) : body(c, L); },
   // a winter boot: a deep fur top that hangs ragged over the hide, thongs bound round the calf
   fur: (c, L) => { if (c.foot) return foot(c, L); if (Z.r <= 3) return L.f(Z.b + 1); if (Z.r === 4) return L.f(merlon(c) ? Z.b + 1 : Z.b - 1);
@@ -521,8 +523,8 @@ const BOOT_DETAILS = {
   // laced up the shin: the thong crossing left and right, two pixels to a rung (on plate: three rivets; on a low pair: a tongue and its lace)
   laces: (c, L) => { if (!c.shaft) return null; if (L.low) return Z.k === 2 && Z.r >= 13 ? (Z.r === 15 ? L.t(3) : L.c(Z.b)) : null; if (Z.r <= L.top || Z.r > 13) return null;
     if (L.hard) { const k = pips(Math.max(L.top + 2, 5)); return k < 0 ? null : L.t(k ? 1 : 3); } return L.laced ? null : (Z.r & 1 ? Z.x === 3 || Z.x === 4 : Z.x >= 4) ? L.c(4) : null; },
-  // hobnails: two pixels of them at the toe and two at the heel, nowhere between
-  studs: (c, L) => (c.foot && Z.fr === 3 && (Z.heel || Z.tip) ? L.t(3) : L.low && c.foot && Z.toe && Z.fr < 3 ? L.t(Z.fr === 0 || c.t > 0.86 ? 3 : 2) : null),
+  // hobnails, all along the sole
+  studs: (c, L) => (c.foot && Z.fr === 3 ? nails(c, L) : L.low && c.foot && Z.toe && Z.fr < 3 ? L.t(Z.fr === 0 || c.t > 0.86 ? 3 : 2) : null),
   // a wing at the heel: two quills swept up and back from the ankle, each a stepped diagonal, lit above and shaded under
   wing: (c, L) => { if (!c.shaft || Z.x > 3) return null; const d = Z.r - Z.x; return d === 10 || (d === 12 && Z.x >= 1 && Z.x <= 2) ? [L.wing, 4 - (c.far ? 1 : 0)] : d === 11 || (d === 13 && Z.x >= 1 && Z.x <= 2) ? [L.wing, 2 - (c.far ? 1 : 0)] : null; },
   // two bands of the trim's metal round the calf (on a low pair: one, over a band of the second colour in the hose)
@@ -626,7 +628,7 @@ export function bootLookOf(id) {
     // the rows of a pair's band: its first (the cap at the knee of a tall pair, the hose above a low one), its second, and the edge under them
     const b1 = () => (L.top === 2 ? Z.r <= 2 : low ? Z.r === 11 : Z.r === L.top), b2 = () => (L.top === 2 ? Z.r === 3 : low ? Z.r === 12 : Z.r === L.top + 1), b3 = () => (L.top === 2 ? Z.ul : low ? Z.r === 13 : Z.r === L.top + 2), crest = (c) => (L.top === 2 ? Z.r <= 2 && Math.abs(c.f) > 0.66 : low ? Z.r === 11 : Z.r === L.top);
     const trims = (c) => {
-      if (c.foot) { if (Z.fr === 3) return set === 'sexton' && !lit && (Z.heel || Z.tip) ? L.t(3) : null;   // (a sexton's pair is hobnailed)
+      if (c.foot) { if (Z.fr === 3) return set === 'sexton' && !lit ? nails(c, L) : null;   // (a sexton's pair is hobnailed)
         if (set === 'ossuary' && full && Z.heel && Z.fr >= 1) return [S, 2 + ((c.ph % 3) === 0 ? 2 : 1)];     // (the ossuary's last pair: a red heel, lit)
         if (set === 'pilgrim' && tier >= 6 && !Z.toe && Z.fr <= 1) return L.c(Z.b);                           // (the pilgrim's spat over the instep)
         if (cap && Z.toe) return rich || V ? L.t(Z.fr === 0 || c.t > 0.86 ? 4 : 3) : L.m(Z.b + 1); if (counter && Z.heel && Z.fr >= 1) return full ? L.t2(Z.fr === 1 ? 3 : 1) : rich ? L.t(Z.fr === 1 ? 3 : 1) : L.m(1); if (welt && Z.fr === 2 && !Z.heel) return L.c(3); return null; }
