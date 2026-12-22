@@ -47,20 +47,20 @@ const CR = (b = 0) => ({ ...KNEEL, lean: 30 - b * 0.6, yaw: 30, hd: -16, sy: b >
 
 export function buildAnims() {
   for (const k of Object.keys(A)) delete A[k];
-  // idle: twelve frames, three seconds a breath. The breath lives in the chest and the shoulders; a draught runs along the hem.
-  def('idle', Array.from({ length: 12 }, (_, i) => { const ph = (i / 12) * PI2, b = Math.sin(ph), l = Math.sin(ph - 0.9); return { d: 15, lean: 1.4 - b * 0.8, yaw: 36 + b * 2, sy: b > 0.35 ? 1 : 0, br: (b + 1) / 2, an: [-14 - b * 1.6, 30 + b * 2.4], af: [16 + b * 1.4, 24 + b * 2], cw: 17 + l * 5, fl: 1.6 + b * 0.3, sp: -7, tie: 3 }; }), { loop: true, coat: { rip: 1.5, freq: 2, pull: 0.5 } });
+  // idle: twelve frames, three seconds a breath. The breath lives in the chest and the shoulders; the coat hangs plumb and only stirs with it.
+  def('idle', Array.from({ length: 12 }, (_, i) => { const ph = (i / 12) * PI2, b = Math.sin(ph), l = Math.sin(ph - 0.9); return { d: 15, lean: 1.4 - b * 0.8, yaw: 36 + b * 2, sy: b > 0.35 ? 1 : 0, br: (b + 1) / 2, an: [-14 - b * 1.6, 30 + b * 2.4], af: [16 + b * 1.4, 24 + b * 2], cw: 4 + l * 3.4, fl: 0, op: 6, tie: 3 }; }), { loop: true, coat: { rip: 0.5, pull: 0.9 } });
 
   // run: 16 frames, 2 ticks each. Each foot stands for 6 frames (travelling 4 px a frame, the speed he runs at) and swings for
   // 10, so two frames in every step are flight. The shoulders turn against the hips: his chest opens, then his back shows.
   const RF = [[13, ANK, -16], [9, ANK, 0], [5, ANK, 0], [1, ANK, 0], [-3, ANK, 6], [-7, 4.0, 24], [-12.4, 5.8, 54], [-14.2, 10.6, 78], [-12.4, 14.8, 90], [-7.2, 16, 82], [-1, 14.6, 62], [5, 12.6, 38], [10, 11, 14], [14, 9, -8], [16, 6.6, -20], [15, 4.6, -22]];
   const foot = (k) => RF[((k % 16) + 16) % 16];
   def('run', Array.from({ length: 16 }, (_, i) => { const t = i / 16, th = t * PI2, c = Math.cos(th), c2 = Math.cos((t + 0.07) * PI2 * 2);
-    return { d: 2, hip: [0.4, 28.4 + 2.1 * c2], lean: 19 + Math.sin(th * 2) * 1.6, hd: -7, yaw: 16 + 30 * c, yawP: 8 - 16 * c, fn: foot(i), ff: foot(i + 8), an: [-16 - 44 * c, 62 - 26 * c], af: [-10 + 44 * c, 66 + 24 * c], handN: 'fist', handF: 'fist', cw: 66 - 9 * c2, fl: 1 - c2, bun: i % 8 === 4 || i % 8 === 5 ? 1 : 0, w: -152 }; }), { loop: true, coat: { rip: 7, freq: 2, pull: 0.8 } });
+    return { d: 2, hip: [0.4, 28.4 + 2.1 * c2], lean: 19 + Math.sin(th * 2) * 1.6, hd: -7, yaw: 16 + 30 * c, yawP: 8 - 16 * c, fn: foot(i), ff: foot(i + 8), an: [-16 - 44 * c, 62 - 26 * c], af: [-10 + 44 * c, 66 + 24 * c], handN: 'fist', handF: 'fist', cw: 66 - 9 * c2, fl: 1 - c2, bun: i % 8 === 4 || i % 8 === 5 ? 1 : 0, w: -152 }; }), { loop: true, coat: { rip: 4, freq: 2, pull: 0.9 } });
   def('runStart', [
     { d: 2, hip: [2.4, 28.8], lean: 13, yaw: 10, fn: peel(-5.5, 28), ff: [7.5, ANK, 0], an: [18, 60], af: [-30, 50], handN: 'fist', handF: 'fist', cw: 12 },
     { d: 2, hip: [3.4, 28.8], lean: 19, yaw: -6, fn: [-1, 10, 46], ff: [4, ANK, 4], an: [30, 84], af: [-52, 40], handN: 'fist', handF: 'fist', cw: 44 },
   ], { coat: { pre: 6 } });
-  def('idleTurn', [{ d: 2, hip: [0, 30], lean: 2, yaw: 78, fn: [-4, ANK, 0], ff: [4, ANK, 0], an: [-24, 40], af: [30, 34], cw: -20 }], { coat: { pre: -34 } });
+  def('idleTurn', [{ d: 2, hip: [0, 30], lean: 2, yaw: 78, fn: [-4, ANK, 0], ff: [4, ANK, 0], an: [-24, 40], af: [30, 34], cw: -16 }], { coat: { pre: -24 } });
   // the pivot when he reverses at a run: the rear leg braces, the coat carries on the old way and whips round after him
   def('turn', [
     { d: 2, hip: [-1.6, 25.8], lean: 2, yaw: 72, hd: -4, fn: [-14, ANK, -12], ff: [5, ANK, 0], an: [-58, 30], af: [42, 40], handF: 'splay', cw: -52, fl: 2 },
@@ -72,8 +72,8 @@ export function buildAnims() {
     { d: 3, hip: [-3, 27], lean: -13, yaw: 48, hd: 8, fn: [-8, ANK, 0], ff: [13, ANK, -20], an: [-40, 34], af: [38, 44], handF: 'splay', cw: -34, fl: 2 },
     { d: 2, hip: [-1, 29], lean: 5, yaw: 40, fn: [-6.4, ANK, 0], ff: [10.5, ANK, 0], an: [-20, 44], af: [18, 40], cw: -30, fl: 1 },
     { d: 3, hip: [-0.6, 30.6], lean: 2, yaw: 36, fn: [-5.8, ANK, 0], ff: [8.6, ANK, 0], an: [-14, 36], af: [14, 30], cw: 4 },
-    { d: 3, cw: 8 },
-  ], { coat: { pre: 62, pull: 0.8 } });
+    { d: 3, cw: 3 },
+  ], { coat: { pre: 62, pull: 1.2, damp: 0.8 } });
 
   // jump. The coat tells it: flung open round him as he leaves the ground, dragged down long under him on the way up,
   // billowing over the top, and standing up behind his shoulders as he drops.
@@ -87,27 +87,27 @@ export function buildAnims() {
   def('apex', [
     { d: 4, air: true, hip: [0, ST + 0.8], lean: 0, yaw: 38, hd: -4, fn: [-6, 7, 60], ff: [7.6, 15.4, 16], an: [-46, 42], af: [14, 42], cw: 42, fl: 4, sp: -14, op: 22 },
     { d: 4, air: true, hip: [0, ST + 0.4], lean: 3, yaw: 36, fn: [-5, 8.6, 58], ff: [7.4, 15, 14], an: [-54, 44], af: [16, 44], cw: 60, fl: 6, sp: -18, op: 16 },
-    { d: 5, air: true, hip: [0, ST], lean: 5, yaw: 34, fn: [-4.6, 9, 56], ff: [7, 13.6, 10], an: [-62, 44], af: [22, 42], handF: 'splay', cw: 78, fl: 8, sp: -26, op: 6, armEdge: 1 },
-    { d: 5, air: true, hip: [0, ST], lean: 6, yaw: 32, hd: 2, fn: [-4.8, 8.6, 54], ff: [6.6, 11, 4], an: [-66, 42], af: [28, 40], handF: 'splay', cw: 100, fl: 8, sp: -34, armEdge: 1 },
-    { d: 99, air: true, hip: [0, ST], lean: 6, yaw: 32, hd: 4, fn: [-5.2, 8, 52], ff: [6.2, 8.4, -2], an: [-70, 40], af: [32, 38], handF: 'splay', cw: 116, fl: 6, sp: -24, armEdge: 1 },
+    { d: 5, air: true, hip: [0, ST], lean: 5, yaw: 34, fn: [-4.6, 9, 56], ff: [7, 13.6, 10], an: [-62, 44], af: [22, 42], handF: 'splay', cw: 72, fl: 4, sp: -8, op: 6, armEdge: 1 },
+    { d: 5, air: true, hip: [0, ST], lean: 6, yaw: 32, hd: 2, fn: [-4.8, 8.6, 54], ff: [6.6, 11, 4], an: [-66, 42], af: [28, 40], handF: 'splay', cw: 90, fl: 2, sp: 0, armEdge: 1 },
+    { d: 99, air: true, hip: [0, ST], lean: 6, yaw: 32, hd: 4, fn: [-5.2, 8, 52], ff: [6.2, 8.4, -2], an: [-70, 40], af: [32, 38], handF: 'splay', cw: 110, fl: 0, sp: 0, armEdge: 1 },
   ], { coat: { pre: 26, preSp: -12, rip: 5, pull: 0.72, sew: 6 } });
   def('fall', [0, 1, 2, 3, 4, 5].map((i) => { const b = Math.sin((i / 6) * PI2), c = Math.cos((i / 6) * PI2);
-    return { d: 3, air: true, hip: [0, ST + 0.4], lean: 7, yaw: 32, hd: 8, fn: [-6.4, 8.6 + b * 0.4, 50], ff: [5.8, 3 - b * 0.4, -10], an: [-78 + b * 5, 36], af: [36 - c * 5, 38], handF: 'splay', cw: 122 + b * 4, fl: 4 + c, sp: -20, armEdge: 1 }; }), { loop: true, coat: { rip: 3.4, freq: 1, pull: 0.9, sew: 6 } });
-  def('preland', [{ d: 99, air: true, hip: [0, ST], lean: 8, yaw: 34, hd: 8, fn: [-5, 3.8, 20], ff: [6.4, 2.8, -14], an: [-66, 44], af: [40, 44], handF: 'splay', cw: 126, fl: 4, sp: -20, armEdge: 1 }], { coat: { rip: 5, pull: 0.9, sew: 6 } });
+    return { d: 3, air: true, hip: [0, ST + 0.4], lean: 7, yaw: 32, hd: 8, fn: [-6.4, 8.6 + b * 0.4, 50], ff: [5.8, 3 - b * 0.4, -10], an: [-78 + b * 5, 36], af: [36 - c * 5, 38], handF: 'splay', cw: 118 + b * 4, fl: 0, sp: 1, armEdge: 1 }; }), { loop: true, coat: { rip: 2.4, freq: 1, pull: 0.9, sew: 6 } });
+  def('preland', [{ d: 99, air: true, hip: [0, ST], lean: 8, yaw: 34, hd: 8, fn: [-5, 3.8, 20], ff: [6.4, 2.8, -14], an: [-66, 44], af: [40, 44], handF: 'splay', cw: 120, fl: 0, sp: 1, armEdge: 1 }], { coat: { rip: 5, pull: 0.9, sew: 6 } });
   def('land', [
     { d: 3, hip: [-0.4, 21.6], lean: 24, yaw: 26, hd: 6, bun: 1, fn: peel(-9, 22), ff: [8.5, ANK, 0], an: [-44, 40], af: [30, 60], handF: 'splay', cw: 96, fl: 9 },
     { d: 3, hip: [-0.4, 23], lean: 20, yaw: 28, hd: 0, fn: peel(-8, 16), ff: [8.5, ANK, 0], an: [-26, 46], af: [26, 52], cw: 24, fl: 6 },
     { d: 3, hip: [-0.5, 28.4], lean: 8, yaw: 34, fn: peel(-6, 5), ff: [8, ANK, 0], an: [-16, 40], af: [18, 36], cw: -4 },
-    { d: 3, cw: 8 },
-  ], { coat: { pre: 148, pull: 0.8 } });
+    { d: 3, cw: 3 },
+  ], { coat: { pre: 122, pull: 1.3, damp: 0.8 } });
   def('landSoft', [
     { d: 3, hip: [-0.5, 27], lean: 11, yaw: 32, fn: [-6, ANK, 0], ff: [8, ANK, 0], an: [-24, 44], af: [20, 44], cw: 30, fl: 4 },
     { d: 3, hip: [-0.5, 30], lean: 4, yaw: 35, an: [-14, 36], af: [16, 30], cw: 2 },
-  ], { coat: { pre: 70, pull: 0.8 } });
+  ], { coat: { pre: 56, pull: 1.2, damp: 0.8 } });
   def('landRun', [
     { d: 2, hip: [1, 24.6], lean: 25, yaw: 34, hd: -4, fn: [11, ANK, -8], ff: [-9, 9, 66], an: [-56, 36], af: [36, 78], handN: 'fist', handF: 'fist', cw: 84, fl: 5 },
     { d: 2, hip: [0.8, 26.6], lean: 21, yaw: 20, hd: -5, fn: [5, ANK, 0], ff: [-4, 15, 78], an: [-36, 48], af: [10, 78], handN: 'fist', handF: 'fist', cw: 66 },
-  ], { coat: { pre: 130, pull: 0.8 } });
+  ], { coat: { pre: 122, pull: 1.2, damp: 0.8 } });
 
   def('crouchIn', [{ d: 2, hip: [-1.4, 24], lean: 18, yaw: 32, fn: peel(-10, 34), ff: [8, ANK, 0], an: [-10, 48], af: [22, 42], cw: 20, fl: 4 }, { d: 3, ...CR(), cw: 40, fl: 6 }], { coat: { pre: 5, pull: 0.8 } });
   def('crouch', Array.from({ length: 6 }, (_, i) => ({ d: 14, ...CR(Math.sin((i / 6) * PI2)), cw: 44 + Math.sin((i / 6 - 0.2) * PI2) * 5, fl: 3 })), { loop: true, coat: { rip: 1.6, pull: 0.62 } });
@@ -121,7 +121,7 @@ export function buildAnims() {
     { d: 3, ...DSH(0, -44) }, { d: 4, ...DSH(1, -54) }, { d: 5, ...DSH(1.6, -52) },
     { d: 4, hip: [-4.4, 22.8], lean: 4, yaw: 44, hd: 4, fn: [-12, ANK, 0], ff: [11, ANK, -14], an: [-46, 44], af: [36, 48], handF: 'splay', cw: -20, fl: 2 },
     { d: 4, hip: [-1.6, 29.4], lean: 3, yaw: 38, fn: [-6.4, ANK, 0], ff: [8, ANK, 0], an: [-18, 40], af: [20, 34], cw: 6 },
-  ], { coat: { pre: 6, rip: 3, freq: 2, pull: 1.4, damp: 0.65 } });
+  ], { coat: { k: 1, pre: 6, rip: 3, freq: 2, pull: 1.4, damp: 0.65 } });
 
   // slide: the low kick. Down onto the near hip and in boot first, the lead leg straight with the heel leading, the other
   // folded under it, one hand skimming the stone behind. Nothing of him stands over 30 px (two-tile gaps).
@@ -129,14 +129,14 @@ export function buildAnims() {
   def('slide', [
     { d: 2, hip: [-4.4, 10], lean: -46, yaw: 50, headK: 'level', fn: [5, 4.4, 40], ff: [22, 4.6, -30], an: [-50, 30], af: [70, 24], handF: 'splay', face: 'atk', cw: 70 },
     { d: 4, ...SLD(0, 92) }, { d: 4, ...SLD(2, 98) }, { d: 4, ...SLD(0.6, 94) }, { d: 4, ...SLD(2, 99) }, { d: 99, ...SLD(1, 95) },
-  ], { coat: { pre: 40, rip: 4, freq: 2, pull: 1.1 } });
+  ], { coat: { k: 1, pre: 40, rip: 4, freq: 2, pull: 1.1 } });
   // dive: the plunge. A tuck at the top, then straight down on one driven heel, the other knee drawn up under him, both arms
   // flung up and back like wings and the whole coat streaming over his head.
   const DV = (b, cw) => ({ air: true, hip: [0, ST - 0.5], lean: 10 + b, yaw: 40, hd: 12, fn: [3.6, -2.6, 58], ff: [6.4, 14.6, 44], an: [-128 + b * 4, -14], af: [36 - b * 3, 92], handN: 'splay', handF: 'fist', face: 'atk', cw, fl: 1.5 });
   def('dive', [
     { d: 3, air: true, hip: [0, ST + 1.6], lean: 22, yaw: 30, hd: 4, fn: [0, 15, 70], ff: [7, 18, 40], an: [-40, 96], af: [30, 100], handN: 'fist', handF: 'fist', face: 'atk', cw: 90, fl: 8 },
     { d: 3, ...DV(0, 156) }, { d: 3, ...DV(1, 154) }, { d: 3, ...DV(-1, 157) }, { d: 3, ...DV(1, 153) }, { d: 99, ...DV(0, 155) },
-  ], { coat: { pre: 70, rip: 6, freq: 2, pull: 1.3, sew: 4 } });
+  ], { coat: { k: 1, pre: 70, rip: 6, freq: 2, pull: 1.3, sew: 4 } });
   // grapple: hauled to the briar by the far hand, the body hung long under it and swinging through, the near arm trailing
   def('grapple', [
     { d: 3, air: true, hip: [0, ST], lean: 10, yaw: 30, hd: -16, fn: [-6, 5, 60], ff: [6, 10, 26], an: [-20, 40], hf: [9.5, -14.5], handN: 'open', handF: 'fist', cw: 30, hfOut: 1 },
@@ -168,7 +168,7 @@ export function buildAnims() {
     { d: 5, air: true, hip: [3, 15.4], lean: -65, yaw: 64, headK: 'back', face: 'hurt', fn: [16, 11.5, 0], ff: [21.5, 19, -28], an: [152, 14], af: [118, 14], handN: 'splay', handF: 'splay', cw: -40, fl: 3 },
     { d: 5, air: true, hip: [3.2, 12], lean: -77, yaw: 66, headK: 'lie', face: 'hurt', fn: [17.5, 16, -16], ff: [21, 22.5, -42], an: [140, 4], af: [130, 12], handN: 'splay', handF: 'splay', cw: -80, fl: 3 },
     { d: 99, air: true, hip: [3.6, 9.8], lean: -90, yaw: 68, headK: 'lie', face: 'hurt', fn: [17, 19.5, -26], ff: [19.5, 25, -54], an: [146, -10], af: [138, 8], handN: 'splay', handF: 'splay', cw: -112, fl: 3 },
-  ], { coat: { pre: 6, rip: 3 } });
+  ], { coat: { k: 1, pre: 6, rip: 3 } });
   const LIE = { hip: [3, 5], lean: -90, yaw: 68, headK: 'lie', face: 'hurt', handN: 'open', handF: 'open', cw: -62, fl: 1 };
   def('deathLand', [
     { d: 2, ...LIE, hip: [4, 9.5], lean: -104, fn: [15, 14, -6], ff: [20, 21, -32], an: [150, -30], af: [110, 26], handN: 'splay', cw: -128 },
@@ -178,7 +178,7 @@ export function buildAnims() {
     { d: 5, ...LIE, fn: [31.5, 3.2, -80], ff: [28.5, 3.4, -64], an: [84, 8], afFront: true, hf: [9, -3] },
     { d: 6, ...LIE, face: 'dead', hy: 1, fn: [31.5, 3.2, -80], ff: [28.5, 3.4, -64], an: [84, 8], afFront: true, hf: [9, -3] },
     { d: 99, ...LIE, face: 'dead', hy: 1, fn: [31.5, 3.2, -80], ff: [28.5, 3.4, -64], an: [84, 8], afFront: true, hf: [9, -3] },
-  ], { coat: { pre: -112, pull: 0.6, pile: 4.6 } });
+  ], { coat: { k: 1, pre: -112, pull: 0.6, pile: 4.6 } });
 
   blows(def, { KNEEL, peel, RAW });
 
@@ -197,6 +197,6 @@ export function buildAnims() {
     { d: 4, air: true, hip: [0, ST], lean: 10, hd: -4, ...CA[1], fn: [-8, 9, 66], ff: [8, 10, 4], cw: 84, fl: 10 },
     { d: 99, air: true, hip: [0, ST], lean: 9, hd: -4, ...CA[1], fn: [-8, 9, 66], ff: [8, 9.6, 4], cw: 70, fl: 8 },
   ], { coat: { pre: 40, rip: 5 } });
-  def('castRun', RAW.run.f.map((f) => ({ ...f, ...CA[1], yaw: 54, hd: -8 })), { loop: true, coat: { rip: 7, freq: 2, pull: 0.8 } });
+  def('castRun', RAW.run.f.map((f) => ({ ...f, ...CA[1], yaw: 54, hd: -8 })), { loop: true, coat: { rip: 4, freq: 2, pull: 0.9 } });
   return A;
 }
