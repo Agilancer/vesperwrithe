@@ -23,7 +23,7 @@ function flockRun(s, F) {
   else if ((s.x - s.x0) * s.dir < -50 || s.t > 260) { s.dead = true; return; }
   if (!s.hd && !p.dead) for (let k = 0; k < 5; k++) { const x = s.x - Math.sign(s.vx || s.dir) * k * 13; if (Math.abs(p.x - x) < 9 && s.y > p.y - 56 && s.y < p.y - 2) { F.hurt(s.dmg, x); s.hd = true; break; } }
 }
-function drawFlock(ctx, s, sx, sy, F) { const d = Math.sign(s.vx || s.dir); for (let k = 0; k < 5; k++) F.drawFrame(ctx, s, CROW[((s.t >> 2) + k * 3) & 3], sx - d * k * 13, sy + [0, -6, 4, -8, 5][k] + Math.round(Math.sin((s.t + k * 9) * 0.2) * 2), d < 0, null);   // three wing poses, flaps offset, heights staggered }
+function drawFlock(ctx, s, sx, sy, F) { const d = Math.sign(s.vx || s.dir); for (let k = 0; k < 5; k++) F.drawFrame(ctx, s, CROW[((s.t >> 2) + k * 3) & 3], sx - d * k * 13, sy + [0, -6, 4, -8, 5][k] + Math.round(Math.sin((s.t + k * 9) * 0.2) * 2), d < 0, null); }   // three wing poses, flaps offset, heights staggered
 function perch(e, F) { const p = F.p, G = F.G, sd = e.x < p.x ? 1 : -1; for (const d of [140, 100, -140, -100]) { const x = p.x + sd * d, f = F.floorAt(x, p.y - 40, p.y + 40); if (f !== null && x > 20 && x < G.rw - 20 && !F.wallAt(x, f, 8, 40)) return [x, f]; } return [e.x, e.y]; }
 export default {
   kind: 'augur',
