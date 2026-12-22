@@ -145,6 +145,8 @@ const ROOM = {
     K.candles(48, 13, 37); K.candles(23, 24); K.ent('vessel', 4, 23, { what: 'life', id: r.id }).ent('chest', 4, 48, { item: 'gold', id: r.id });   // the chest is seen through the grille from the stair, had from the strongroom's side
   },
   tanners_e(r, K) { K.air(1, 2, 38, 22); },
+  // the font at the culvert's end: a barred window on the hill
+  tanners_g(r, K) { over(r, { fx: 0.52, y: 74 }, { up: 50 }); lowVault(r, K, 4); },
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n = K.H - 2 - f; if (n <= 0 || n > 12) continue; if (l.dir === 'W') K.solid(1, f, 4, K.H - 3).down(5, f, n, K.H - 3); else if (l.dir === 'E') K.solid(K.W - 5, f, K.W - 2, K.H - 3).up(K.W - 5 - n, K.H - 3, n, K.H - 3); } };
@@ -163,7 +165,7 @@ function oldYard(r, K) {
 
 export function buildTanners(r, inside) {
   const f = ROOM[r.id];
-  if (f && !['relic', 'vest', 'warp'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
+  if (f && !['relic', 'vest', 'warp', 'save'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
   if (r.kind === 'boss') return oldYard(r, K);
   r.noPlate = true;

@@ -120,6 +120,8 @@ const FALL = { water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5
 function fall(g, [x0, y0, y1, w, k], n, t, cx, cy) {
   const X = round(x0 - w / 2 - cx), Y = y0 - cy, h = y1 - y0, R = FALL[k] || FALL.water; if (X < -30 || X > G.ww + 30 || Y > G.wh || Y + h < -10) return;
   box(g, R[1], X, Y, w, h); box(g, R[0], X, Y, max(1, w >> 2), h); box(g, R[2], X + w - 1, Y, 1, h); for (let i = 0, N = max(2, floor((h * w) / 190)); i < N; i++) { const v = 2.2 + hash(i, n) * 1.2, L = 6 + floor(hash(n, i) * 9), y = round((hash(i, 7) * h + t * v) % (h + L)) - L, a = max(0, y), b = min(h, y + L); if (b > a) box(g, R[i % 3 ? 2 : 3], X + floor(hash(i, n + 3) * w), Y + a, 1, b - a); }
+  // a broad fall frays: strands that leave its edges as they drop, and dark gaps running down it
+  if (w > 24) for (let i = 0; i < 9; i++) { const v = 2 + hash(i, n, 5) * 0.8, L = 12 + floor(hash(n, i, 6) * 22), y = round((hash(i, 8) * h + t * v) % (h + L)) - L, a = max(0, y), b = min(h, y + L), q = 1 + (i % 3), side = i & 1; if (b <= a) continue; if (i < 6) box(g, R[side ? 1 : 0], side ? X + w : X - q, Y + a, q, b - a); else box(g, R[0], X + floor((0.25 + hash(i, n + 9) * 0.6) * w), Y + a, 2, b - a); }
   const s = (t >> 2) % 3; box(g, R[2], X - 3 - s, Y + h - 1, w + 6 + s * 2, 1); box(g, R[3], X - 1, Y + h - 2, w + 2, 1); for (let i = 0; i < 4; i++) { const u = frac(t / 26 + i * 0.27 + n * 0.4), d = (i & 1 ? 1 : -1) * (2 + u * (5 + i * 2)); box(g, R[3 - (u > 0.6 ? 1 : 0)], round(X + w / 2 + d), round(Y + h - 2 - sin(u * 3.14) * (5 + i)), 1, 2); }
 }
 // behind the walls and the ground (src/main.js render)
