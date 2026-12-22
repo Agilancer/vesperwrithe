@@ -11,7 +11,7 @@ import { DISTRICTS, LORDS_NEEDED } from '../src/phobos.js';
 
 const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
 const passT = (t) => t !== T.SOLID;
-function check(r) {
+function check(r, from) {
   const W = r.w, H = r.h, at = (x, y) => (y >= H ? T.AIR : y < 0 ? T.AIR : r.at(x, y));
   const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
   const climbs = (x, y, d) => { const t = at(x, y); return (t === T.UP ? 1 : t === T.DOWN ? -1 : 0) === d && flightAt(r, x, y) === 'bridge'; };   // a bridge flight that climbs the way he walks (src/rooms.js)
@@ -39,6 +39,7 @@ function check(r) {
     }
     return seen;
   };
+  if (from) return reach(...from);
   const ways = [];
   for (const l of r.links) {
     const f = l.j * CH + l.f, hx = l.i * CW + l.hx;
@@ -56,6 +57,14 @@ function check(r) {
 }
 const rooms = DISTRICTS.flatMap((D) => AREA[D.id].rooms);
 let n = 0, fails = 0;
+// a shut gate stops him: with its leaf down there is no way round it or over it inside its own room, and no stair runs through it
+let gates = 0; for (const r of rooms) { r.at(0, 0); for (const b of r.bars || []) { if (b.y1 - b.y0 < 4) continue; gates++; const inB = (x, y) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1, cut = [];
+  for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (r.at(x, y) === T.UP || r.at(x, y) === T.DOWN) cut.push(x + ',' + y); if (cut.length) { fails++; console.log(r.id, 'a stair runs through its gate at', cut.join(' ')); }
+  const shut = Object.create(r); shut.at = (x, y) => (inB(x, y) ? T.SOLID : r.at(x, y)); const f = b.y1 + 1, S = check(shut, [b.x0 - 2, f]); if (S.has(b.x1 + 2 + ',' + f) || check(shut, [b.x1 + 2, f]).has(b.x0 - 2 + ',' + f)) { fails++; console.log(r.id, 'its gate', b.look || b.kind, 'can be got past while it is shut'); } } }
+console.log(gates, 'gates tried shut');
+// he can stand on every step of every stair: a ceiling lower than his head over one stops him there, whatever he could jump to
+for (const r of rooms) { const low = []; for (let y = 2; y < r.h; y++) for (let x = 0; x < r.w; x++) { const t = r.at(x, y); if (t !== T.UP && t !== T.DOWN) continue; const d = t === T.UP ? 1 : -1; if (r.at(x + d, y - 1) !== t && r.at(x - d, y + 1) !== t) continue; for (let k = 1; k <= 4 && k <= y; k++) if (r.at(x, y - k) === T.SOLID) { low.push(x + ',' + y); break; } }
+  if (low.length) { fails++; console.log(r.id, 'no headroom on its stair at', low.join(' ')); } }
 for (const r of rooms) {
   if (r.kind === 'secret' || r.kind === 'vest') continue;   // their gates are meant to stop him (a gatehouse's gate is a thing, not tiles)
   r.at(0, 0); n++; const bad = check(r);

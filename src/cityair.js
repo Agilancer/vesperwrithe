@@ -12,6 +12,7 @@
 //   pours   [x, y0, y1, w]    iron falling white from a spout at y0 into a channel at y1: it runs, and throws sparks where it lands
 //   melt    [x0, x1, y]       iron lying in a channel: slow bright streaks along it, a skin that breaks, a spit now and then
 //   steam   [x, y, w]         off a quenching trough, w across
+//   falls   [x, y0, y1, w, dye]  water, or a dyer's waste (madder, woad, weld), falling from a spout at y0 to what it breaks in at y1
 //   doves   [x, y, n, w]      n pigeons feeding on a floor or a roof at y, over w px: they go up all at once when he walks in on them
 //   feathers [x0, x1, y]      where birds roost over him: feathers coming down, down to a floor at y
 //   rain    [x0, x1, out]     thin rain, down to the first floor, stair or board under the open sky, where it breaks (out: seen through
@@ -114,6 +115,18 @@ function rain(g, [x0, x1, out], t, cx, cy) {
     const Y = round(y), foot = out ? 1e9 : wet.y[clamp(floor(wx / TILE), 0, r.w - 1)] - cy, d = Y - foot; if (far) { if (d < -30) { g.globalAlpha = 0.55; box(g, RAIN[2], X, Y, 1, 5); } continue; }
     if (d < 0) { g.globalAlpha = 0.6; box(g, RAIN[1], X + 1, Y - 5, 1, 5); g.globalAlpha = 0.8; box(g, RAIN[0], X, Y, 1, min(5, -d)); } else if (d < v * 5) { const k = floor(d / v); g.globalAlpha = k > 3 ? 0.4 : 0.75; if (k < 1) box(g, RAIN[3], X - 1, foot - 2, 3, 1); else { box(g, RAIN[0], X - 1 - k, foot - 1 - min(k, 5 - k), 2, 1); box(g, RAIN[0], X + k, foot - 1 - min(k, 5 - k), 2, 1); } } } g.globalAlpha = 1;
 }
+// a fall: out over its lip, drawing in as it drops and coming apart low down, each in its own place; what it throws up where it lands. A broad one hangs
+// painted in the room (its last word 1: sheet in tools/art/phobos/dyeworks.mjs), and only what moves in it is laid here
+const FALL = { water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'] };
+function fall(g, [x0, y0, y1, w, k, laid], n, t, cx, cy) {
+  const X = round(x0 - w / 2 - cx), Y = y0 - cy, h = y1 - y0, R = FALL[k] || FALL.water; if (X < -30 || X > G.ww + 30 || Y > G.wh || Y + h < -10) return;
+  if (laid) { for (let i = 0, N = min(22, max(4, floor((h * w) / 420))); i < N; i++) { const v = 2.4 + hash(i, n) * 1.2, L = 9 + floor(hash(n, i) * 16), y = round((hash(i, 7) * h + t * v) % (h + L)) - L, a = max(3, y), b = min(h, y + L), q = i % 4; if (b > a) box(g, R[q === 0 ? 3 : q === 3 ? 0 : 2], X + 2 + floor(hash(i, n + 3) * (w - 4)), Y + a, q === 3 ? 2 : 1, b - a); }
+    for (let i = 0; i < 6; i++) { const e = i & 1, v = 2.8 + hash(i, n, 5), y = round((hash(i, 8) * h + t * v) % h), d = round((y / h) * (1 + 3 * hash(i, n, 6))); if (y > h * 0.3) box(g, R[1 + e], e ? X + w + d - 2 : X - d, Y + y, e ? 1 : 2, min(5, h - y)); } }
+  else { const Q = 13, V = 2.5, o = (t * V) % Q, m = floor((t * V) / Q), part = h * (0.42 + 0.3 * hash(n, 3)); for (let i = -1; i * Q < h; i++) { const id = i - m, a = max(0, round(i * Q + o)), b = min(h, round((i + 1) * Q + o)); if (b <= a) continue; const u = (a + b) / 2 / h, ww = max(3, round(w * (1 - 0.34 * u + 0.26 * (hash(id, n) - 0.5) * (0.4 + u)))), x = X + ((w - ww) >> 1) + round((hash(id, n, 2) - 0.5) * 2.4 * u);
+      if (a < part) { box(g, R[1], x, Y + a, ww, b - a); box(g, R[0], x, Y + a, 1, b - a); box(g, R[2], x + ww - 2, Y + a, 1 + (id & 1), b - a); if (hash(id, n, 4) > 0.55) box(g, R[3], x + (ww >> 1), Y + a + 2, 1, min(6, b - a)); }
+      else { const l = ww >> 1, c = hash(id, n, 5) * 5; box(g, R[1], x - 1, Y + a, max(1, l - 1), max(2, b - a - floor(c))); if (b - a > 3) box(g, R[2], x + ww - 1, Y + a + 2, 2, max(1, b - a - 3 - floor(5 - c))); if (hash(id, n, 6) > 0.6) box(g, R[3], x + l, Y + a + 3, 1, min(3, b - a)); } } }
+  const s = (t >> 2) % 3; if (!laid) { box(g, R[2], X - 3 - s, Y + h - 1, w + 6 + s * 2, 1); box(g, R[3], X, Y + h - 2, w, 1); } for (let i = 0, N = laid ? 9 : 4; i < N; i++) { const u = frac(t / 26 + i * 0.27 + n * 0.4), d = laid ? (hash(i, n, 9) - 0.5) * w * 1.1 + (i & 1 ? 1 : -1) * u * 7 : (i & 1 ? 1 : -1) * (2 + u * (5 + i * 2)); box(g, R[3 - (u > 0.6 ? 1 : 0)], round(X + w / 2 + d), round(Y + h - (laid ? 5 : 2) - sin(u * 3.14) * (5 + (i % 5))), laid && u < 0.4 ? 2 : 1, 2); }
+}
 // behind the walls and the ground (src/main.js render)
 // what lies behind the room's own walls
 export function drawCitySky(g, cx, cy) { const A = airOf(); if (A && (A.rain || A.water)) { g.save(); for (const s of A.rain || []) if (s[2]) rain(g, s, G.tick, cx, cy); for (const w of A.water || []) if (w[4]) water(g, w, [], G.tick, cx, cy); g.restore(); } }
@@ -124,7 +137,7 @@ export function drawCityAir(g, cx, cy) {
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
   g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
-  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy));
+  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
   for (const s of A.feathers || []) feathers(g, s, t, cx, cy); for (const s of A.rain || []) if (!s[2]) rain(g, s, t, cx, cy); for (const w of birds.W) wisp(g, w, t, cx, cy); for (const c of birds.L) crow(g, c, t, cx, cy); for (const f of birds.D) doves(g, f, t, cx, cy); g.restore();

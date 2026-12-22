@@ -1,4 +1,5 @@
-// Every room, opened for real: node tools/check_rooms.mjs [game|editor|all]   (serve first: python tools/serve.py 8410; PORT=<n>)
+// Every room, opened for real: node tools/check_rooms.mjs [game|editor|all|<area>]   (serve first: python tools/serve.py 8410; PORT=<n>)
+// <area>: the game's sweep of that area's rooms alone (wharf, cloister ...)
 // game:   enters each room of ROOMS in one page as the game does when he walks in (enterRoom, its foes, doors and magic),
 //         runs a few frames, and reports any error, any file the room asked for that is not there, and any foe a designed
 //         room's own layout stands in a doorway's safe pocket (150 px along the floor from a door in an end wall).
@@ -9,7 +10,7 @@ import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 const req = createRequire(import.meta.url), PW = ['/opt/node-tools/node_modules/playwright', '/opt/npm-tools/node_modules/playwright'].find(existsSync) || 'playwright';
 const { chromium } = req(PW), CHROME = ['/usr/bin/google-chrome', '/opt/pw-browsers/chromium'].find(existsSync);
-const which = process.argv[2] || 'all', HOST = `http://127.0.0.1:${process.env.PORT || 8410}`;
+const arg = process.argv[2] || 'all', area = ['game', 'editor', 'all'].includes(arg) ? null : arg, which = area ? 'game' : arg, HOST = `http://127.0.0.1:${process.env.PORT || 8410}`;
 const b = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 let bad = 0;
 async function sweep(name, url, ready, ids, visit, w = 1280, h = 720) {
@@ -19,7 +20,7 @@ async function sweep(name, url, ready, ids, visit, w = 1280, h = 720) {
   page.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) miss.push(r.status() + ' ' + r.url().replace(HOST, '') + ' (' + cur + ')'); });
   await page.goto(HOST + url); await page.evaluate(() => { try { localStorage.removeItem('vesperwrithe-roomedit-v1'); localStorage.removeItem('vesperwrithe-roomedit-live'); } catch (e) { /* */ } });
   await page.waitForFunction(ready, null, { timeout: 30000 });
-  const list = await page.evaluate(ids), t0 = Date.now();
+  const list = (await page.evaluate(ids)).filter((id) => !area || id.startsWith(area + '_')), t0 = Date.now(); if (!list.length) errs.push('no rooms to open' + (area ? ': is ' + area + ' an area?' : ''));
   for (const id of list) { cur = id; const r = await page.evaluate(visit, id).catch((e) => 'evaluate: ' + e.message); if (r) errs.push(id + ': ' + r); }
   cur = 'after'; await page.waitForTimeout(3000);   // the lazy art the last rooms asked for
   const E = [...new Set(errs)], M = [...new Set(miss)];
