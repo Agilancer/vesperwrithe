@@ -40,6 +40,7 @@ import jester from './jester.js';
 import lichpriest from './lichpriest.js';
 import maid from './maid.js';
 import marionette from './marionette.js';
+import moth from './moth.js';
 import necromancer from './necromancer.js';
 import pillory from './pillory.js';
 import poacher from './poacher.js';
@@ -53,10 +54,12 @@ import starveling from './starveling.js';
 import stormcaller from './stormcaller.js';
 import stormmagus from './stormmagus.js';
 import thurifer from './thurifer.js';
+import tick from './tick.js';
 import turnkey from './turnkey.js';
 import valet from './valet.js';
 import vampbat from './vampbat.js';
 import wardweaver from './wardweaver.js';
+import wasp from './wasp.js';
 import waylayer from './waylayer.js';
 import witch from './witch.js';
 
@@ -64,7 +67,7 @@ export const REDONE = [
   alchemist, apprentice, astrologer, augur, ballerina, batswarm, blindaugur, blinker, bloodacolyte, boltwarden,
   bonewitch, brander, broodmother, brute, butler, candlepage, convict, cultist, doll, dressform, emberadept,
   flagellant, footman, footpad, haemomancer, hangman, headsman, hedgeknife, herald, hexer, illusionist, inquisitor,
-  ironwidow, jackbox, jester, lichpriest, maid, marionette, necromancer, pillory, poacher, puppethand, rimemagus,
-  rimescholar, screecher, scribe, seamstress, starveling, stormcaller, stormmagus, thurifer, turnkey, valet, vampbat,
-  wardweaver, waylayer, witch,
+  ironwidow, jackbox, jester, lichpriest, maid, marionette, moth, necromancer, pillory, poacher, puppethand,
+  rimemagus, rimescholar, screecher, scribe, seamstress, starveling, stormcaller, stormmagus, thurifer, tick,
+  turnkey, valet, vampbat, wardweaver, wasp, waylayer, witch,
 ];
