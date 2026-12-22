@@ -19,7 +19,8 @@
 //                             the arches of a room that has a roof, so it falls behind the walls and nothing of it lands)
 //   wisps   [x, y]            corpse-lights over old graves: they draw off from him, and go out if he comes up with one
 //   beams   [x, y0, y1, w, n]  the moon coming in at a window of n lights, w across, x its middle: it falls slantwise from y0 to the
-//                             floor at y1, and the dust shows as it drifts through
+//                             floor at y1, and the dust shows as it drifts through ([..., s, ink]: how far it leans for each px it falls, 0.62 to the
+//                             left; under 0 to the right; and its colour)
 //   wells, orrery, held, arcs, motes, glints   what the mages' wards do (src/wardair.js)
 //   masque  [x, y, w, h]      a tall glass on a ballroom's wall, x its middle and y its foot: couples go by in it, waltzing, who are
 //                             not in the room
@@ -164,10 +165,10 @@ export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke
 // over them, behind everyone
 // moonlight from a window: each light's own shaft, in three steps, painted once for all the windows of a room that are alike
 const shafts = new Map();   // (three sizes of window at most are kept)
-function shaftPic(w, h, n) { const k = w + ',' + h + ',' + n; if (shafts.has(k)) return shafts.get(k); const old = shafts.size > 2 ? shafts.keys().next().value : null, c = shafts.get(old) || document.createElement('canvas'), off = round(h * 0.62), p = w / n; c.width = w + off; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#8db8f0';
-  for (let y = 0; y < h; y++) { const u = y / h; g.globalAlpha = u < 0.16 ? 0.05 : u < 0.4 ? 0.09 : u < 0.8 ? 0.12 : 0.09; for (let i = 0; i < n; i++) g.fillRect(round(off - y * 0.62 + (i + 0.5) * p - p * 0.36), y, round(p * 0.72), 1); } shafts.delete(old); shafts.set(k, c); return c; }
-function beams(g, [x, y0, y1, w, n], m, t, cx, cy) { const h = y1 - y0, off = round(h * 0.62), X = round(x - w / 2 - off - cx), Y = round(y0 - cy); if (X > G.ww || X + w + off < 0 || Y > G.wh || Y + h < 0) return; g.drawImage(shaftPic(w, h, n), X, Y);
-  for (let i = 0; i < 7; i++) { const L = 520 + ((i * 83 + m * 31) % 240), u = frac(t / L + hash(i, m)), k = floor(t / L + hash(i, m)), b = i % n, py = u * h, px = off - py * 0.62 + (b + 0.5) * (w / n) + (hash(i, k) - 0.5) * (w / n) * 0.6 + sin(t * 0.013 + i * 2.1) * 4; g.globalAlpha = 0.75 * min(1, u * 6, (1 - u) * 6); box(g, i & 1 ? '#c2e2ff' : '#74a8e8', X + round(px), Y + round(py), 2, 1); box(g, '#74a8e8', X + round(px) + (i & 1), Y + round(py) + 1, 1, 1); } g.globalAlpha = 1; }
+function shaftPic(w, h, n, s = 0.62, ink = '#8db8f0') { const k = w + ',' + h + ',' + n + ',' + s + ink; if (shafts.has(k)) return shafts.get(k); const old = shafts.size > 2 ? shafts.keys().next().value : null, c = shafts.get(old) || document.createElement('canvas'), off = round(h * Math.abs(s)), p = w / n, q = s < 0 ? 0 : off; c.width = w + off; c.height = h; const g = c.getContext('2d'); g.fillStyle = ink;
+  for (let y = 0; y < h; y++) { const u = y / h; g.globalAlpha = u < 0.16 ? 0.05 : u < 0.4 ? 0.09 : u < 0.8 ? 0.12 : 0.09; for (let i = 0; i < n; i++) g.fillRect(round(q - y * s + (i + 0.5) * p - p * 0.36), y, round(p * 0.72), 1); } shafts.delete(old); shafts.set(k, c); return c; }
+function beams(g, [x, y0, y1, w, n, s = 0.62, ink], m, t, cx, cy) { const h = y1 - y0, off = round(h * Math.abs(s)), X = round(x - w / 2 - (s < 0 ? 0 : off) - cx), Y = round(y0 - cy); if (X > G.ww || X + w + off < 0 || Y > G.wh || Y + h < 0) return; g.drawImage(shaftPic(w, h, n, s, ink), X, Y);
+  for (let i = 0; i < 7; i++) { const L = 520 + ((i * 83 + m * 31) % 240), u = frac(t / L + hash(i, m)), k = floor(t / L + hash(i, m)), b = i % n, py = u * h, px = (s < 0 ? 0 : off) - py * s + (b + 0.5) * (w / n) + (hash(i, k) - 0.5) * (w / n) * 0.6 + sin(t * 0.013 + i * 2.1) * 4; g.globalAlpha = 0.75 * min(1, u * 6, (1 - u) * 6); box(g, i & 1 ? (ink ? '#ffe2b0' : '#c2e2ff') : ink || '#74a8e8', X + round(px), Y + round(py), 2, 1); box(g, ink || '#74a8e8', X + round(px) + (i & 1), Y + round(py) + 1, 1, 1); } g.globalAlpha = 1; }
 export function drawCityAir(g, cx, cy) {
   stalls(g, cx, cy);
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };

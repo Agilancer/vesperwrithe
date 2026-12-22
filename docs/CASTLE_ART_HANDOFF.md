@@ -243,7 +243,12 @@ session gives you.
   `town_light.mjs` and `crag.mjs`; fetch `main` again when it has merged.
 - **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library, the Marble Cloister (`tools/art/castle/cloister.mjs`, its
   kit in `marble.mjs`) and the Undercroft (`tools/art/castle/undercroft.mjs`, its casks, bins, drains, ice and lanterns in `cellars.mjs`, its far
-  vaults in `cellar_deep.mjs`). Next: the Royal Chapel, then the Long Library.
+  vaults in `cellar_deep.mjs`). The Royal Chapel is done too (`tools/art/castle/chapel.mjs`,
+  its altars, screens, bells and coloured light in `church.mjs`, the church and crypt beyond in `church_far.mjs`). Next: the Long Library.
+- **Learnt in the Royal Chapel:** lay a tall room as bays (`bays(B, xs, floor, What)` in `chapel.mjs`): one line a bay, open, glass or wall, and the piers,
+  ribs and coloured light follow; a window throws its own colours down the wall (`B.wins`; `B.keep` spares the furniture under it); cloth or a
+  painted field on a wall needs the stones erased first; a far strip's top fades to the plain dark behind it, or a room three screens deep shows
+  where it ends; the `w` of a strip in `assets/art.json` must be its picture's own width, or the old night shows through the gaps.
 - **Learnt in the Undercroft, for any room:** give every front wall of a room one run of courses (`lay: [0, 0, K.w, K.h]` in `stones()`): two
   panels that each start their own have a straight seam where they meet, and lamplight stops along it. Hung lanterns must not shade the wall
   behind them (`K.zs` in `town_light.mjs`: the heights before they were hung). Flights that turn under a hatch, decks and water across a floor
@@ -260,7 +265,13 @@ session gives you.
   `blind()` is a window of the same tracery that never had glass, for a bare wall, `hoop()` a band that goes round a shaft; `trap()`, `grate()`
   and `sagging()` (`keepparts.mjs`) show a floor that is not a floor. The stair rails of these rooms go up after all the masonry
   (`railLast` in `mason.mjs`), so no arch or pier takes a piece out of one. The Throne Spire's rooms within doors have since been cut from the
-  same stone (branch `spire-indoors`); its roofs and its open rooms stay blue-black. Next: the Oubliette, and on backwards.
+  same stone (branch `spire-indoors`); its roofs and its open rooms stay blue-black.
+  And the Oubliette, branch `oubliette-remake` (`tools/art/castle/oubliette.mjs`; the gaol's own pieces `gaol.mjs`: cells, cages, the
+  treadwheel, drums and headframes, the scales, living rock with its fungus, marks scratched and drawn on walls by hand, the shelves of what
+  was taken off each man; the tiers of cells seen beyond its arches `gaol_deep.mjs`). It is built on `cellars.mjs`, so that it meets the
+  Undercroft without a seam. **Its dark** is `src/gloom.js`: one sheet over the view with soft pools let into it wherever the painter lit
+  something (`air.glow`, filled by `glows()`), never quite black, so a dark room's pictures are seen; a room without `air.glow` keeps the old
+  dark. `beams` in `src/cityair.js` may lean the other way and take a colour. Next: the Outer Ramparts, and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square
