@@ -1,4 +1,5 @@
 import {paths} from './bosses/sigils.js';
+import {KINDS} from './foes/index.js';
 // World-space, fixed tick particles. No gameplay RNG, timers or canvas transforms.
 // Columns are a material pair and particle cuts for sweep, drive, cast,
 // signature, first special, reply and travel respectively.
@@ -110,6 +111,8 @@ const {cos,sin,round,PI}=Math;
 const heralds=Object.fromEntries(Object.entries(heraldry).map(([k,v])=>[k,v.split(' ')]));
 const classic=Object.fromEntries(Object.entries(original).map(([k,v])=>[k,v.split(' ')]));
 const profiles=Object.fromEntries(Object.entries(families).map(([k,v])=>[k,v.split(' ')]));
+// a kind remade from scratch (src/foes/redo/) is a family of its own: its blows are marked as its old family's were
+const profileOf=e=>profiles[e.fam]||profiles[KINDS[e.kind]?.was]||profiles.zombie;
 const forbidden=e=>e.area==='barbican'||e.kind==='barbican';
 const attack=e=>e.tech?.name||(!e.liveCycle&&e.boss&&(
  e.near?.anim||e.tgt?.anim||(e.area==='ossuary'||e.area==='aqueduct'?e.state:e.st)
@@ -132,7 +135,7 @@ function record(e,x,y,motif,paint,accent,index){
 }
 export function traceStrike(e,x,y,w,h,launch=false){
  if(forbidden(e)||e.liveCycle||!Number.isFinite(e.t+x+y+w+h))return;
- const k=attack(e),family=profiles[e.fam]||profiles.zombie;
+ const k=attack(e),family=profileOf(e);
  const herald=e.boss&&classic[e.area];
  const technique=!herald&&techniques[k];
  const i=technique?technique[0]:launch||/cast|shoot|spell|summon|howl|chant|toll|fling|signal|nova|spit|lattice|spat|seal|throw|breath|belch|sing|fan|flock|flar|repulse/i.test(k)?2:
@@ -302,7 +305,7 @@ export function sampleWake(s){
 }
 export function drawWake(ctx,s,cx,cy,e=s.from){
  if(!e||forbidden(e)||s.stuck||!(s.vx||s.vy))return;
- const profile=e.boss?(e.liveCycle?heralds:classic)[e.area]:profiles[e.fam]||profiles.zombie;
+ const profile=e.boss?(e.liveCycle?heralds:classic)[e.area]:profileOf(e);
  if(!profile)return;
  const C=colours[profile[0]],x=s.x-cx,y=s.y-cy;
  const shape=shapes[e.boss?profile[4]:profile[1]]||'spark';

@@ -51,6 +51,10 @@ import necromancer from './necromancer.js';
 import pillory from './pillory.js';
 import poacher from './poacher.js';
 import puppethand from './puppethand.js';
+import redhalberd from './redhalberd.js';
+import redshield from './redshield.js';
+import redspear from './redspear.js';
+import redsword from './redsword.js';
 import rimemagus from './rimemagus.js';
 import rimescholar from './rimescholar.js';
 import screecher from './screecher.js';
@@ -79,7 +83,7 @@ export const REDONE = [
   bonewitch, brackenram, bramble, brander, broodmother, brute, butler, candlepage, convict, cultist, doll, dressform,
   emberadept, flagellant, footman, footpad, gallowshade, haemomancer, hangman, headsman, hedgeknife, herald, hexer,
   illusionist, inquisitor, ironwidow, jackbox, jester, lichpriest, lycan, lycanwhelp, maid, mandrake, marionette,
-  moth, necromancer, pillory, poacher, puppethand, rimemagus, rimescholar, screecher, scribe, seamstress, sporepod,
-  starveling, stormcaller, stormmagus, thistle, thornreeve, thurifer, tick, turnkey, valet, vampbat, wardweaver,
-  wasp, waylayer, willowisp, witch, wolf,
+  moth, necromancer, pillory, poacher, puppethand, redhalberd, redshield, redspear, redsword, rimemagus, rimescholar,
+  screecher, scribe, seamstress, sporepod, starveling, stormcaller, stormmagus, thistle, thornreeve, thurifer, tick,
+  turnkey, valet, vampbat, wardweaver, wasp, waylayer, willowisp, witch, wolf,
 ];
