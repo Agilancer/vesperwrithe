@@ -66,8 +66,8 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 ### bones
 | id | Name | Family file | Stands | Where |
 |---|---|---|---|---|
-| `knitbones` | Knitbones | bones | 60 | oubliette 34, ossuary 22, cloister 3, keep 1 |
-| `bonearcher` | Bone Bowman | bones | 27 | cloister 27 |
+| `knitbones` | Knitbones | bones | 59 | oubliette 34, ossuary 22, cloister 2, keep 1 |
+| `bonearcher` | Bone Bowman | bones | 26 | cloister 26 |
 | `bonespear` | Pike Ossuant | bones | 18 | armoury 18 |
 | `bonecrawler` | Barrow Crawler | bones | 12 | ossuary 12 |
 | `bonesabre` | Duellist Bones | bones | 8 | armoury 3, mirrors 3, keep 2 |
@@ -115,9 +115,9 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | id | Name | Family file | Stands | Where |
 |---|---|---|---|---|
 | `duskbat` | Dusk Bat | bats | 37 | aqueduct 20, undercroft 9, ossuary 6, clock 2 |
-| `crow` | Carrion Crow | bats | 32 | cloister 17, menagerie 15, woods |
-| `cherub` | Stone Cherub | bats | 18 | cloister 9, mirrors 9, chapel |
-| `flitter` | Belfry Flitter | bats | 12 | cloister 11, chapel 1 |
+| `crow` | Carrion Crow | bats | 28 | menagerie 15, cloister 13, woods |
+| `cherub` | Stone Cherub | bats | 19 | cloister 10, mirrors 9, chapel |
+| `flitter` | Belfry Flitter | bats | 13 | cloister 12, chapel 1 |
 | `harpy` | Harpy | bats | 4 | observatory 3, menagerie 1, woods |
 | `lanternbat` | Ember Bat | bats | 1 | foundry 1 |
 | `gargoyle` | Gargoyle | bats | 0 | chapel |
