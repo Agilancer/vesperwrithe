@@ -65,7 +65,7 @@ const ROOM = {
   // down out of its floor, the loggia's climbs through its vault); then out under the night to the ward-well on its steps,
   // the light going up out of it, where the first of the Rise Watch stands alone; and the Ward Tower's door in its drum.
   magesrise_2(r, K) {
-    night(r, { fx: 0.24, y: 54 }); K.air(1, 0, 118, 22).solid(1, 0, 55, 1).solid(62, 0, 79, 1); flight(K, 39, 22, 21, 1); lip(K, 60, 61);
+    night(r, { fx: 0.66, y: 54 }); K.air(1, 0, 118, 22).solid(1, 0, 55, 1).solid(62, 0, 79, 1); flight(K, 39, 22, 21, 1); lip(K, 60, 61);
     K.solid(86, 21, 100, 22).up(84, 22, 2, 22).down(101, 21, 2, 22);          // the well's steps
     K.ent('sign', 7, 23, { text: 'THE MAGES\' RISE. THE WARD COURT. THE WARDWRIGHT KEEPS ITS CROWN, AND THE RISE WATCH KEEPS HIS WARDS.' })
       .ent('sign', 18, 23, { text: 'THE CRAG IS DOWN THIS STAIR, AND THE WAY TO THE LOWER GATE.' }).ent('sign', 37, 23, { text: 'THE LOGGIA IS UP THE STAIR.' })
@@ -92,7 +92,7 @@ const ROOM = {
     K.up(6, 97, 12).plat(18, 21, 86).down(8, 73, 13); K.solid(1, 73, 7, 74).plat(9, 17, 73);
     K.solid(32, 92, 38, 93);                                                  // the corbel under the yard's door
     // the vault over the grille's landing (the head's floor on it), and the tower's wall down to the ward-grille
-    K.solid(1, 23, 20, 24).solid(1, 25, 17, 46).solid(18, 25, 18, 67).solid(18, 73, 38, 74);
+    K.solid(1, 23, 20, 24).solid(1, 25, 17, 29).solid(18, 25, 18, 67).solid(18, 73, 38, 74);
     r.bars.push({ kind: 'phobos', look: 'gWard', needs: 'ph_wards', text: 'THE WARD-GRILLE. IT OPENS WHEN THE WARDWRIGHT FALLS.', x0: 18, y0: 68, x1: 18, y1: 72 }); for (let y = 68; y <= 72; y++) r.bm[y * r.w + 18] = 1;
     // the well over the grille: four flights to the head
     K.up(20, 72, 12).plat(32, 37, 61).down(23, 49, 12).plat(19, 22, 49).up(22, 48, 12).plat(34, 37, 37).down(21, 23, 14);
@@ -179,7 +179,7 @@ const ROOM = {
   // steps and walked over, the cutters' tools left on its head. The Great Stair's head at its east foot, the Bell Tower's door
   // beyond; the terrace by the Ward Tower's door west (it opens over the tower's foot: the short way back to the court).
   magesrise_a(r, K) {
-    night(r, { fx: 0.4, y: 52 }); K.air(1, 0, 118, 22);
+    night(r, { fx: 0.6, y: 52 }); K.air(1, 0, 118, 22);
     K.solid(1, 17, 14, 22).down(15, 17, 6, 22);                                        // the terrace by the tower door
     K.up(58, 22, 9, 22).solid(67, 14, 77, 22).down(78, 14, 9, 22);                     // the stack of ward-blanks, both its faces cut in steps
     K.ent('sign', 101, 23, { text: 'THE GREAT STAIR.' }).ent('sign', 12, 17, { text: 'THE WARD TOWER. ITS DOOR OPENS HIGH OVER ITS FOOT.' }).ent('sign', 88, 23, { text: 'THE BELL TOWER IS EAST. WEST OVER THE BLANKS, THE WARD TOWER\'S DOOR.' })

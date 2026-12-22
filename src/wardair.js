@@ -31,7 +31,7 @@ function orrery(g, [x, y, R, tilt], t, cx, cy) {
     for (let j = -r; j < r; j++) { const q = round(Math.sqrt(r * r - (j + 0.5) ** 2)); box(g, j < -r * 0.2 ? P[1] : P[0], X - q, Y + j, q * 2, 1); } box(g, P[2], X - 1, Y - r + 1, 2, 1); box(g, P[1], X, Y - 1, r - 1, 2); }
 }
 function held(g, [x, y, w], n, t, cx, cy) {
-  const X = x - cx, Y = y - cy; if (!seen(X, Y, w)) return; const b = sin(t * 0.03 + n * 1.7), r = round(w * 0.42 + b * 2); halo(g, W[1], round(X), round(Y), r + 7, 0.15); halo(g, W[2], round(X), round(Y - 2), r, 0.17);
+  const X = x - cx, Y = y - cy; if (!seen(X, Y, w)) return; const b = sin(t * 0.03 + n * 1.7), r = round(w * 0.42 + b * 2); g.globalAlpha = 0.2; for (let i = 0; i < 4; i++) { const q = r - 2 - i * 5; if (q > 2) box(g, W[1 + (i > 1)], round(X) - q, round(Y) + i * 3, q * 2, 3); } g.globalAlpha = 1;   // (it lies on its light: a shallow bowl of it, close under)
   for (let i = 0; i < 5; i++) { const L = 80 + i * 13, p = frac(t / L + hash(i, n)), k = hash(i, floor(t / L + hash(i, n)) + n); mote(g, W, round(X + (k - 0.5) * w * 0.8), round(Y + 40 - p * 44), p < 0.2 ? 1 : p > 0.85 ? 4 : 3); }
 }
 function arc(g, [x0, y0, x1, y1], n, t, cx, cy) {
