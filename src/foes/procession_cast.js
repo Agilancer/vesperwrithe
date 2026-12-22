@@ -27,7 +27,7 @@ export const cast = [
   [22,"Nine-Nail Jack","woods_3",664,304,13,79,"nail wire kick"],
   [23,"Powder Penitent","barracks_b",360,368,18,67,"cannon grape recoil"],
   [24,"Rat King","oubliette_8t",1464,368,18,68,"vermin carpet swarm"],
-  [25,"Red Seamstress","chainmarket_d",456,368,15,71,"needle stitch mend"],
+  [25,"Red Seamstress","chainmarket_d",296,368,15,71,"needle stitch mend"],
   [26,"Keelborn","wharf_1",312,368,26,68,"anchor splinters breach"],
   [27,"Escape Artist","oubliette_8y",2248,368,16,62,"butt shackle scramble"],
   [28,"Leech Duelist","aqueduct_39",424,1168,14,68,"fence latch whip"],

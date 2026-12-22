@@ -8,7 +8,7 @@ export const sites = {
   barbican_5: ['stagreeve', 392, 368],
   barracks_6: ['mousquet', 712, 368],
   boneyards_7: ['gallowibis', 1112, 368],
-  chainmarket_c: ['tithepurse', 312, 368],
+  chainmarket_9: ['tithepurse', 424, 768],
   chapel_1c: ['choirdodo', 216, 1168],
   chapel_1o: ['pinpriest', 280, 314],
   cinder_2: ['wickeft', 232, 368],

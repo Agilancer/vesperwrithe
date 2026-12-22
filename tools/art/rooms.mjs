@@ -2,4 +2,5 @@
 // room, and `paint(room)`, which hands back { back, tiles, front, lights, air?, smoke?, hearths?, cloth? }.
 export const PAINTERS = {
   barbican: () => import('./phobos/barbican.mjs'),
+  chainmarket: () => import('./phobos/chainmarket.mjs'),
 };
