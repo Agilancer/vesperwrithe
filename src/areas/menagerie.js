@@ -44,6 +44,11 @@ function hatchUp(r, K, x0, f, lo, hi, o) {
 }
 // a smooth well six wide from x0 under a hatch in the vault, its walls of caged grit down to row y: nothing to stand on
 // in it, so only the Wall Kick climbs it (he jumps into its mouth from the floor under it and kicks from wall to wall)
+// What hangs, hangs from something: a rod or rope at each end of the ledge a..b on row y, up to whatever is over it (the
+// vault, or the ledge above); a post at each end of it down to the floor of row f.
+const ROD = ['#0d0b18', '#4c4f76', '#353558', '#0d0b18'];
+const hung = (r, K, a, b, y, c = ROD) => { for (const x of a === b ? [a] : [a, b]) { let t = y - 1; while (t > 1 && r.at(x, t) === 0) t--; K.pole(x + 0.2, t + 1, y, c); } return K; };
+const posted = (K, a, b, y, f) => K.pole(a + 0.2, y + 1, f, POST).pole(b + 0.2, y + 1, f, POST);
 const well = (K, x0, y) => K.solid(x0 - 2, 2, x0 - 1, y).solid(x0 + 6, 2, x0 + 7, y).wall('mn_wall_cage_row', x0, 0, x0 + 5, y, 0.62);
 
 const ROOM = {
@@ -71,7 +76,7 @@ const ROOM = {
     K.plat(1, 30, 23, 'mnp_keeper_gallery').down(31, 23, 25, 47);   // the box gallery, and the tiers down to the ring (built solid)
     stair(r, 48, 23, 2, 29, (c) => c >= 6 && c <= 26, { well: true, keep: [[1, 40, 6, 47]], flights: [2, 3], footOk: (x, d) => d > 0 && x >= 20, tries: 500 });   // the artistes' stair, up through the gallery
     K.up(90, 47, 25).plat(115, 118, 23, 'mnp_tier_bench');   // the east stand up to the promenade
-    K.plat(64, 70, 14, 'mnp_trapeze_stand');   // the trapeze stand, high over the ring
+    K.plat(64, 70, 14, 'mnp_trapeze_stand'); hung(r, K, 64, 70, 14, POST);   // the trapeze stand, high over the ring, on its falls from the king pole's rigging
     for (const [x, y] of [[106, 12], [90, 10], [76, 10]]) r.rings.push({ x: x * TILE + 8, y: y * TILE });
     for (const x of [8, 16, 24]) K.pole(x + 0.2, 24, 48, POST);
     trap(r, 62, 'mnp_tier_bench');
@@ -83,7 +88,7 @@ const ROOM = {
     K.candles(23, 6, 26); K.candles(48, 64, 110); K.candles(23, 117);
     K.ent('chest', 116, 23, { item: 'gold', id: r.id }).ent('chest', 67, 14, { item: 'arms', id: r.id, far: true, glint: true });
     K.foe('cat', 110, 48);   // on the ring's sand, alone: the first
-    K.foe('hound', 92, 48).foe('boar', 95, 48).foe('wolf', 98, 48);
+    K.foe('boar', 94, 48).foe('hound', 96, 48).foe('wolf', 101, 48);   // the boar and its hound at the stand's foot, the wolf out on the sand
     r.debut = 'cat';
     r.calm = [[1, 2, 30, 23], [1, 25, 22, 48], [55, 25, 86, 48]];   // the gallery the gate hall opens on; the kennels' door; the slaughter yard's trap
   },
@@ -103,7 +108,7 @@ const ROOM = {
     K.hang('sc_cage_tackle', 110, 2);
     K.candles(23, 16, 52, 84, 114);
     K.ent('chest', 4, 23, { item: 'gold', id: r.id, far: true });   // in the bolt-hole: slid into
-    K.foe('hound', 30, 23).foe('hound', 34, 23).foe('hound', 37, 23).foe('rat', 40, 23).foe('rat', 43, 23);
+    K.foe('hound', 29, 23).foe('hound', 31, 23).foe('hound', 37, 23).foe('rat', 41, 23).foe('rat', 42, 23);
     K.foe('lizjavelin', 22, 23);   // the keeper of the runs, a lizard with javelins, the first of them
     r.debut = 'lizjavelin';
     r.calm = [[48, 2, 118, 23]];   // the feed store's trap, the well's foot and the door from the ring
@@ -151,7 +156,7 @@ const ROOM = {
   menagerie_58(r, K) {
     M(K, 'mn_floor_pit_gravel', 'mn_ceil_hoist_beams', 'mn_wall_stockade', OAK); K.air(1, 2, 38, 22).air(27, 0, 32, 1);
     K.solid(34, 19, 38, 22);   // the loading dock
-    K.up(10, 22, 21).plat(31, 32, 2, LIP).plat(1, 7, 9, 'mnp_perch_beam');   // up the crane's frame to the trap; the feeding beam out of the west wall
+    K.up(10, 22, 21).plat(31, 32, 2, LIP).plat(1, 7, 9, 'mnp_perch_beam'); hung(r, K, 7, 7, 9);   // up the crane's frame to the trap; the feeding beam out of the west wall, its end on a rod from the hoist beams
     K.wall('mn_wall_stockade', 0, 0, 39, 24, 0.7).band('par_cage_row', 1, 38, 23, { dim: 0.45 });
     K.prop('bgobj/mnb_feeding_crane', 22, 23, { dim: 0.28 }).prop('sf_fish_pail', 28, 23).prop('sf_beast_crate', 5, 23).prop('extras/ex_dung_heap', 18, 23);
     K.candles(23, 7, 31);
@@ -165,7 +170,7 @@ const ROOM = {
     M(K, 'mn_floor_straw_flags', 'mn_ceil_kennel_vault', 'mn_wall_cage_row'); K.air(1, 2, 38, 22);
     trap(r, 17, 'mnp_cage_roof');
     K.wall('mn_wall_cage_row', 0, 0, 39, 24, 0.7).band('par_cage_row', 1, 38, 23, { dim: 0.45 });
-    K.prop('bgobj/mnb_cage_block', 28, 23, { dim: 0.25 }).prop('sf_hutch_cage', 6, 23).prop('sf_snake_basket', 34, 23).prop('sx_bent_bars', 26, 23).prop('extras/ex_cage_post', 6, 23);
+    K.prop('bgobj/mnb_cage_block', 28, 23, { dim: 0.25 }).prop('sf_hutch_cage', 6, 23).prop('sf_snake_basket', 34, 23).prop('sx_bent_bars', 26, 23).prop('extras/ex_cage_post', 13, 23);
     K.hang('sc_bird_cage', 30, 2);
     K.candles(23, 10, 30);
     r.calm = [[1, 2, 38, 23]];   // three ways in on one floor: the cage row is kept quiet (its cockatrice is in the gaol)
@@ -178,8 +183,7 @@ const ROOM = {
     K.up(42, 22, 3, 22).solid(45, 20, 58, 22).down(59, 20, 3, 22);   // the warm bench
     trap(r, 27, 'mnp_pedestal_top');
     K.wall('mn_wall_fresco', 0, 0, 79, 24, 0.7).band('par_serpent_house', 1, 78, 23, { dim: 0.45 });
-    K.prop('bgobj/mnb_serpent_house', 52, 20, { dim: 0.25 }).prop('sf_snake_basket', 48, 20).prop('sf_salt_lick', 56, 20).prop('sw_fresco_beast', 62, 17).prop('extras/ex_fresco_border', 62, 19).prop('sf_seed_sack', 72, 23)
-      .prop('extras/ex_limewash_peel', 8, 14);
+    K.prop('bgobj/mnb_serpent_house', 52, 20, { dim: 0.25 }).prop('sf_snake_basket', 48, 20).prop('sf_salt_lick', 56, 20).prop('sw_fresco_beast', 62, 17).prop('extras/ex_fresco_border', 62, 19).prop('sf_seed_sack', 72, 23);
     K.hang('sc_ring_lantern', 52, 2);
     K.candles(23, 14, 66, 74);
     K.foe('monitor', 52, 20);   // on the warm bench, alone: the first
@@ -200,7 +204,7 @@ const ROOM = {
       .prop('sf_hoof_box', 74, 23);
     K.hang('sc_cage_tackle', 56, 2).hang('sc_cage_tackle', 66, 2);
     K.candles(19, 8); K.candles(23, 40, 76);
-    K.foe('hound', 40, 23).foe('hound', 42, 23).foe('boar', 45, 23).foe('boar', 48, 23).foe('rat', 32, 23);
+    K.foe('hound', 38, 23).foe('hound', 40, 23).foe('boar', 47, 23).foe('boar', 49, 23).foe('rat', 30, 23);   // the hounds at the flight's foot, the boars at the cart
     r.calm = [[1, 2, 19, 19], [20, 2, 28, 23], [50, 2, 79, 23]];   // the serpent house's door; under the ring's trap; the bear pit's door
   },
   // SET PIECE, two tiers. The Bear Pit, seen from the keepers' gallery: he comes in on the broad west coping, over the
@@ -269,7 +273,7 @@ const ROOM = {
     M(K, 'mn_floor_straw_flags', 'mn_ceil_hayloft', 'mn_wall_tack', OAK); K.air(1, 2, 38, 22);
     K.wall('mn_wall_tack', 0, 0, 39, 24, 0.7).wall('mn_wall_claw_grit', 4, 12, 35, 22, 0.76).band('par_tack_room', 1, 38, 23, { dim: 0.45 });
     K.prop('large/lg_muzzle_rack', 22, 23, { dim: 0.2 }).prop('sw_ibex_horns', 30, 15).prop('extras/ex_claw_gouge', 10, 14).prop('extras/ex_claw_gouge', 27, 11).prop('sx_gnawed_bone', 16, 23)
-      .prop('sx_gnawed_bone', 29, 23).prop('extras/ex_limewash_peel', 6, 16);
+      .prop('sx_gnawed_bone', 29, 23);
     K.candles(23, 7, 33);
     K.ent('chest', 32, 23, { item: 'gold', id: r.id });
     r.noGarrison = true;
@@ -336,7 +340,7 @@ const ROOM = {
   // trap and the door. The first time, a ward burns on the keepers' lamps: put them out.
   menagerie_5l(r, K) {
     M(K, 'mn_floor_midden', 'mn_ceil_aviary_dome', 'mn_wall_aviary_net'); K.air(1, 2, 78, 22);
-    K.plat(20, 27, 17, 'mnp_perch_beam');
+    K.plat(20, 27, 17, 'mnp_perch_beam'); posted(K, 20, 27, 17, 23);   // the keeper's perch on its two posts
     trap(r, 57, 'mnp_perch_beam');
     K.par('par_sil_aviary_domes', 0.16, 16, { dim: 0.2 });
     K.wall('mn_wall_aviary_net', 0, 0, 79, 24, 0.66).band('par_aviary_hall', 1, 78, 23, { dim: 0.45 });
@@ -356,7 +360,7 @@ const ROOM = {
   menagerie_5j(r, K) {
     M(K, 'mn_floor_midden', 'mn_ceil_aviary_dome', 'mn_wall_aviary_net'); K.air(1, 2, 38, 47);
     K.up(26, 47, 12).plat(38, 38, 36, 'mnp_perch_beam').down(25, 23, 13).plat(1, 24, 23, 'mnp_chain_birdcage_gallery');   // east up the end wall, back west to the gallery at the dome's door
-    K.plat(30, 36, 11, 'mnp_chain_cage_floor');   // the birdcage on its chains
+    K.plat(30, 36, 11, 'mnp_chain_cage_floor'); hung(r, K, 30, 36, 11); hung(r, K, 12, 24, 23);   // the birdcage on its rods from the dome's ring beam; the gallery's, at its middle and its end
     for (const [x, y] of [[18, 13], [26, 10]]) r.rings.push({ x: x * TILE + 8, y: y * TILE });
     K.wall('mn_wall_aviary_net', 0, 0, 39, 49, 0.66).band('par_aviary_hall', 1, 38, 47, { dim: 0.42 }).band('par_sil_aviary_domes', 7, 38, 22, { dim: 0.45 });
     K.prop('sf_nest_boxes', 8, 48).prop('sf_bird_bath', 16, 48).prop('extras/ex_feathers', 12, 48).prop('sw_perch_bracket', 4, 18);
@@ -372,18 +376,29 @@ const ROOM = {
 const DRESS = {
   vest: (K) => M(K, 'mn_floor_straw_flags', 'mn_ceil_hoist_beams', 'mn_wall_stockade', OAK).wall('mn_wall_stockade', 0, 0, K.W - 1, K.H - 1, 0.7).band('par_cage_row', 1, K.W - 2, 23, { dim: 0.45 })
     .prop('bgobj/mnb_chimera_gate', 64, 23, { dim: 0.3 }).prop('extras/ex_stockade_post', 8, 23).prop('extras/ex_stockade_post', 27, 23).prop('sf_tether_post', 54, 23),
-  save: (K) => M(K, 'mn_floor_ring_kerb', 'mn_ceil_aviary_dome', 'mn_wall_fresco').wall('mn_wall_fresco', 0, 0, 39, 24, 0.7).band('par_fresco_hall', 1, 38, 23, { dim: 0.45 })
-    .prop('extras/ex_ring_cresset', 9, 23).prop('extras/ex_ring_cresset', 30, 23),
+  save: (K, r) => M(K, 'mn_floor_ring_kerb', 'mn_ceil_aviary_dome', 'mn_wall_fresco').wall('mn_wall_fresco', 0, 0, 39, 24, 0.7).band('par_fresco_hall', 1, 38, 23, { dim: 0.45 })
+    .prop('extras/ex_ring_cresset', 9, 23).prop('extras/ex_ring_cresset', 30, 23).prop(...({ menagerie_c5: ['sf_water_yoke', 34, 23], menagerie_c6: ['sf_hay_trusses', 5, 23] }[r.id] || ['sf_kerb_post', 35, 23])),   // each font's own: the gate's water, the tower's hay, the beast house's kerb
   warp: (K) => M(K, 'mn_floor_pit_grate', 'mn_ceil_kennel_vault', 'mn_wall_cage_row').wall('mn_wall_cage_row', 0, 0, 39, 24, 0.7).band('par_cage_row', 1, 38, 23, { dim: 0.45 })
     .prop('extras/ex_cage_post', 9, 23).prop('extras/ex_cage_post', 30, 23),
   relic: (K) => M(K, 'mn_floor_ring_sand', 'mn_ceil_bigtop', 'mn_wall_trophy_studs').wall('mn_wall_trophy_studs', 0, 0, 39, 24, 0.7).band('par_keepers_gallery', 1, 38, 23, { dim: 0.42 })
     .prop('extras/ex_king_pole', 9, 23).prop('extras/ex_king_pole', 30, 23).hang('sc_ring_lantern', 20, 2),
   secret: (K, r) => {
-    M(K, 'mn_floor_midden', 'mn_ceil_kennel_vault', 'mn_wall_claw_grit').wall('mn_wall_claw_grit', 0, 0, 39, 24, 0.78).prop('sf_beast_crate', 20, 23).prop('extras/ex_claw_gouge', 6, 10);
-    if (r.id === 'menagerie_c8') { K.foe('cockatrice', 30, 23); r.debut = 'cockatrice'; }   // the cage row's gaol: the cockatrice kept in it, the first of them
+    M(K, 'mn_floor_midden', 'mn_ceil_kennel_vault', 'mn_wall_claw_grit').wall('mn_wall_claw_grit', 0, 0, 39, 24, 0.78);
+    if (r.id === 'menagerie_c8') {   // the cage row's gaol: the cockatrice kept in it, the first of them, its cage door torn off
+      K.band('par_cage_row', 13, 38, 23, { dim: 0.55 }).prop('large/lg_broken_door', 19, 23).prop('sx_bent_bars', 26, 23).prop('extras/ex_claw_rake', 24, 17).prop('sf_chain_stake', 35, 23).hang('sc_cage_tackle', 28, 2);
+      K.foe('cockatrice', 30, 23); r.debut = 'cockatrice';
+    } else if (r.id === 'menagerie_c9') {   // the bear's den behind the pit: its scratching post, what it gnawed
+      K.band('par_bear_pits', 13, 38, 23, { dim: 0.55 }).prop('sf_scratch_post', 18, 23).prop('sx_gnawed_bone', 24, 23).prop('sf_gnawed_beam', 29, 23).prop('extras/ex_claw_gouge', 22, 15).prop('extras/ex_claw_rake', 36, 17).prop('sf_beast_crate', 5, 23);
+    } else {   // the mews' high cell: the hawk kept apart, its block on two posts
+      K.band('par_aviary_hall', 1, 38, 23, { dim: 0.55 }).prop('sf_nest_boxes', 8, 23).prop('sw_perch_bracket', 30, 14).prop('extras/ex_feathers', 19, 23).prop('sf_fish_pail', 27, 23).hang('sc_bird_cage', 12, 2);
+      for (let y = 3; y < r.h - 3; y++) for (let x = 2; x < r.w - 2; x++) if (r.at(x, y) === 2 && r.at(x - 1, y) !== 2) { let b = x; while (r.at(b + 1, y) === 2) b++; posted(K, x, b, y, 23); x = b; }
+    }
   },
-  boss: (K) => M(K, 'mn_floor_ring_sand', 'mn_ceil_bigtop', 'mn_wall_bigtop').wall('mn_wall_bigtop', 0, 0, K.W - 1, K.H - 1, 0.72).band('par_ring_tiers', 1, K.W - 2, K.H - 2, { dim: 0.46 }).platKind('mnp_tier_bench')
-    .prop('extras/ex_ring_cresset', 7, K.H - 2).prop('extras/ex_ring_cresset', K.W - 8, K.H - 2).hang('sc_ring_lantern', 26, 2).hang('sc_ring_lantern', K.W - 26, 2),
+  boss: (K, r) => { M(K, 'mn_floor_ring_sand', 'mn_ceil_bigtop', 'mn_wall_bigtop').wall('mn_wall_bigtop', 0, 0, K.W - 1, K.H - 1, 0.72).band('par_ring_tiers', 1, K.W - 2, K.H - 2, { dim: 0.46 }).platKind('mnp_tier_bench')
+      .prop('extras/ex_ring_cresset', 7, K.H - 2).prop('extras/ex_ring_cresset', K.W - 8, K.H - 2).hang('sc_ring_lantern', 26, 2).hang('sc_ring_lantern', K.W - 26, 2);
+    // the flyers' stands hang on their falls from the big top's rigging, or from the stand over them (not the one before the lord's own seat)
+    for (let y = 3; y < r.h - 3; y++) for (let x = 2; x < r.w - 2; x++) if (r.at(x, y) === 2 && r.at(x - 1, y) !== 2) { let b = x; while (r.at(b + 1, y) === 2) b++; if (b < r.w / 2 - 6 || x > r.w / 2 + 5) hung(r, K, x, b, y, POST); x = b; }
+  },
 };
 
 export function buildMenagerie(r) {
