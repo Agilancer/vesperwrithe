@@ -48,7 +48,7 @@ export default {
       if (close(e, F, REACH - 6)) return; F.face(e);
       if (e.cd <= 0 && level(e, F, 40) && F.engage(e, 'kick')) { go(e, F, 'kick'); e.cd = F.irnd(40, 70); }
       else if (e.cd > 0 && e.aw && e.want) weave(e, F, e.want - 18, e.want + 8);
-    } else if (s === 'kick') { if (k === 2) F.telegraph(e, 'glint', 9, { hold: false }); if (F.done(e)) rest(e, F); }
+    } else if (s === 'kick') { if (k === 2) F.telegraph(e, 'glint', 15, { hold: false, tip: [7, -16, 0, 0], socket: true }); if (F.done(e)) rest(e, F); }
     else if (s === 'hoist') {
       if (k === 2) F.telegraph(e, 'heavy', 14, { hold: false });
       if (i >= 1 && i <= 3) { const d = F.dx(e); if (Math.abs(d) > 4) F.step(e, Math.sign(d) * 0.8); }

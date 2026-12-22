@@ -51,7 +51,7 @@ function free(e, F) {
   const p = F.p;
   if (!F.aware(e) || p.dead) { if (e.state !== 'idle') rest(e, F); return; }
   const dx = F.dx(e), adx = Math.abs(dx); F.face(e);
-  if (!e.wcd && ((p.atk && adx < 70) || adx < 22) && Math.abs(F.dy(e)) < 44 && play(e, F, 'whirl')) { e.wcd = 320; e.whd = false; F.telegraph(e, 'heavy', 7, { hold: false }); return; }
+  if (!e.wcd && ((p.atk && adx < 82) || adx < 22) && Math.abs(F.dy(e)) < 44 && play(e, F, 'whirl')) { e.wcd = 320; e.whd = false; F.telegraph(e, 'heavy', 7, { hold: false }); return; }
   if (e.cd <= 0) {
     if (near(e, F, 42, 40)) { if (play(e, F, 'jab')) { e.cd = F.irnd(40, 80); return; } }
     else if (!e.bcd && adx > 50 && adx < 180 && Math.abs(F.dy(e)) < 60) { if (play(e, F, 'castBrand')) { e.cd = F.irnd(70, 110); e.bcd = 300; return; } }

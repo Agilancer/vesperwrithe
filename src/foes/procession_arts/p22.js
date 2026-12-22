@@ -77,7 +77,7 @@ export default {
     if (!free(e) && act !== 'hurt' && act !== 'dodge') { if (j !== e.heard) { e.heard = j; if (j === 2 && act !== 'fence') F.sfx('creak'); if (j === 5 && act === 'kick') F.sfx('swingHeavy'); if (j === 1 && act.startsWith('fence')) F.sfx('creak'); } } else e.heard = -1;
     if (free(e) && !p.dead) {
       const front = (p.x - e.x) * e.face > 0;
-      if (!e.fenceCd && p.atk && front && adx < 66 && Math.abs(p.y - e.y) < 44) { e.fenceCd = 250; e.evade = Math.max(e.evade || 0, 90); X.act(e, F, 'fence' + (e.changed ? '2' : '')); return true; }
+      if (!e.fenceCd && p.atk && front && adx < 78 && Math.abs(p.y - e.y) < 44) { e.fenceCd = 250; e.evade = Math.max(e.evade || 0, 90); X.act(e, F, 'fence' + (e.changed ? '2' : '')); return true; }
       if (e.changed && e.t > e.nailAt && adx > 70 && F.seen(e) && !e.cd) { e.cd = 30; X.act(e, F, 'drive2'); return true; }   // he puts a nail back
     }
     return false;

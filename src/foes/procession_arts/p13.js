@@ -43,7 +43,7 @@ export default {
       return false;
     }
     // he swings at her from close: the bell comes up
-    if (free(e) && !e.wardCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 66 && Math.abs(p.y - e.y) < 44 && (p.x - e.x) * e.face > 0) {
+    if (free(e) && !e.wardCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 78 && Math.abs(p.y - e.y) < 44 && (p.x - e.x) * e.face > 0) {
       e.wardCd = 220; e.wardHit = 0; e.evade = Math.max(e.evade || 0, 70); X.act(e, F, 'ward'); F.sfx('glint'); return true;
     }
     return false;

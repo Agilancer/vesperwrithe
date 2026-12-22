@@ -48,6 +48,7 @@ const res = await page.evaluate(async ({ want, TICKS, TRACE, EVERY, FILM }) => {
       reset(); const [px, py, ex, ey] = make(); G.enemies.length = 0; G.slots = []; G.foeShots = [];
       const p = G.player; p.x = px * TL + 8; p.y = py * TL; p.vx = p.vy = 0; p.onGround = true;
       const e = spawnAt(k, ex * TL + 8, ey * TL, 0, { awake: true, aw: true }); if (!e) { fails.push(name + '(spawn)'); continue; }
+      if (e.atlas) { need(e.atlas); for (let i = 0; i < 100 && !(window.__game.ART.atlases[e.atlas]); i++) await new Promise((q) => setTimeout(q, 50)); }   // a remade kind has a sheet of its own
       let ok = false;
       let after = FILM ? 36 : 0;   // a film runs on past the arrival: the landing
       for (let t = 0; t < TICKS && (!ok || after-- > 0); t++) {

@@ -96,7 +96,7 @@ export default {
     }
     e.clS = 0;
     // he swings at it from close: it locks itself shut
-    if (free(e) && !e.claspCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 74 && Math.abs(p.y - e.y) < 46) {
+    if (free(e) && !e.claspCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 86 && Math.abs(p.y - e.y) < 46) {
       e.claspCd = 240; e.claspHit = 0; e.evade = Math.max(e.evade || 0, 80); F.face(e); X.act(e, F, 'clasp'); F.sfx('creak'); return true;
     }
     return false;

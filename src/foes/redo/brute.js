@@ -28,7 +28,7 @@ export default {
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       F.face(e); const dy = F.dy(e);
-      if (!e.gCd && p.atk && ad < 70 && Math.abs(dy) < 50 && (p.x - e.x) * e.face > 0) { F.releaseToken(e); go(e, F, 'guard'); e.gCd = 260; return; }   // his blade is coming: iron on iron
+      if (!e.gCd && p.atk && ad < 82 && Math.abs(dy) < 50 && (p.x - e.x) * e.face > 0) { F.releaseToken(e); go(e, F, 'guard'); e.gCd = 260; return; }   // his blade is coming: iron on iron
       if (e.cd <= 0 && Math.abs(dy) < 50 && e.turn % 3 === 2 && ad > 40 && ad < 84 && F.engage(e, 'swing')) { go(e, F, 'whip'); e.turn++; e.cd = F.irnd(50, 90) + 50; F.sfx('chainrun'); return; }
       if (e.cd <= 0 && ad < 46 && Math.abs(dy) < 50 && F.engage(e, 'slam')) { go(e, F, 'hammer'); e.turn++; e.cd = F.irnd(50, 90) + 40; F.sfx('groan'); return; }
       if (e.cd <= 0 && ad > 90 && ad < 220 && Math.abs(dy) < 24 && F.seen(e) && F.claimToken(e, 1, 200, 'melee')) { go(e, F, 'wind'); e.struck = false; F.sfx('groan'); F.telegraph(e, 'heavy', 20, { hold: false }); return; }

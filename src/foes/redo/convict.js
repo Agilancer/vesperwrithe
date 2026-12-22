@@ -28,7 +28,7 @@ export default {
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       F.face(e); const adx = Math.abs(F.dx(e)), dy = F.dy(e), level = Math.abs(dy) < 40;
-      if (!e.brCd && p.atk && adx < 60 && level && (p.x - e.x) * e.face > 0) { F.releaseToken(e); go(e, F, 'brace'); e.brCd = 220; return; }   // his blade is coming: the chain
+      if (!e.brCd && p.atk && adx < 72 && level && (p.x - e.x) * e.face > 0) { F.releaseToken(e); go(e, F, 'brace'); e.brCd = 220; return; }   // his blade is coming: the chain
       if (adx < 34 && level && e.cd2 <= 0 && F.engage(e, 'punch')) { go(e, F, 'punch'); e.cd2 = F.irnd(90, 130); return; }
       if (e.cd <= 0 && adx < 76 && level && F.claimToken(e, 1, 150, 'melee')) { go(e, F, 'swing'); e.cd = F.irnd(50, 90) + 60; return; }
       if (adx > 66) { if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.6)) rest(e, F); }   // he keeps to the end of his chain

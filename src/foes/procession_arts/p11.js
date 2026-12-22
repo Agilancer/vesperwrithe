@@ -50,7 +50,7 @@ export default {
       }
       return false;
     }
-    if (free(e) && !e.crossCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 64 && Math.abs(p.y - e.y) < 44 && (p.x - e.x) * e.face > 0) {
+    if (free(e) && !e.crossCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 76 && Math.abs(p.y - e.y) < 44 && (p.x - e.x) * e.face > 0) {
       e.crossCd = 220; e.crossHit = 0; e.evade = Math.max(e.evade || 0, 70); X.act(e, F, 'cross'); F.sfx('clank'); return true;
     }
     return false;

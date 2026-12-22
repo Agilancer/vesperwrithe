@@ -180,8 +180,9 @@ function track(e,F,k){
   // his breath in draws the hero to him, seven tenths of a pixel a tick (his own speed is set by his feet each tick, so
   // it is his place that is moved): he can walk or dash out of it, never through a wall, and never onto the blade
   if(action==='inhale'&&j>=3&&j<10&&Math.abs(F.dx(e))<240&&!F.p.dead){
-    const p=F.p,nx=p.x-.7*e.face;
-    if((p.x-e.x)*e.face>30&&!F.wallAt(nx,p.y,9,41))p.x=nx;
+    const p=F.p,nx=p.x-.7*e.face; let open=Math.abs(p.y-e.y)<46;   // air moves on his own level, and not through a wall
+    for(let q=e.x+16*e.face;open&&(p.x-q)*e.face>12;q+=8*e.face)if(F.wallAt(q,e.y,3,30))open=false;
+    if(open&&(p.x-e.x)*e.face>30&&!F.wallAt(nx,p.y,9,41))p.x=nx;
   }
   if(!e.landed&&a.strikes[j])for(const box of a.strikes[j][1]){
     const hp=F.G.save.hp;
@@ -257,11 +258,19 @@ function think(e,F){
   };
   if(e.cd>0)e.cd--;
   if(p.dead||dy>110||!F.seen(e,25)||e.maker?.dying){rest();return}
+  // led off its beat and left there, it goes back to its post (Straker well away, and it is not smarting from a blow)
+  if(!k.elite&&n!==0&&!e.maker&&Math.abs(e.x-e.home)>124&&adx>150&&e.t>(e.loose||0)&&!stationary.has(n)){
+    e.face=Math.sign(e.home-e.x);
+    if(canMove(e,F,e.face*5)){
+      if(e.anim!=='march'+suffix||e.heading!==e.face){e.action='march';play(e,F,'march'+suffix);e.key=0;e.heading=e.face}
+      track(e,F,k);return
+    }
+  }
   const fixed=n===39||stationary.has(n)&&!e.changed;
   if(n!==39||adx>44)F.face(e);
   if(n===33&&p.face===-e.face&&adx>64&&e.cd>0){rest();return}
   if(n===6&&e.hoard&&e.escape>0){e.escape--;e.face*=-1}
-  if(!fixed&&n!==0&&!e.evade&&adx<k.w+44&&p.atk&&canMove(e,F,-34*e.face)){
+  if(!fixed&&n!==0&&!e.evade&&adx<k.w+56&&p.atk&&canMove(e,F,-34*e.face)){
     e.action='dodge';play(e,F,'dodge'+suffix);e.evade=k.elite?147:190;F.spawnFx('dust',e.x,e.y-2);return;
   }
   const drills=k.elite?k.drill.slice(e.phase===1?0:3,e.phase===1?3:n>=39&&e.phase===2?5:6):k.drill;
@@ -295,7 +304,10 @@ function think(e,F){
     play(e,F,aim+(!k.elite?suffix:''));track(e,F,k);return;
   }
   if(fixed||adx<Math.min(range-6,Math.max(k.w+41,move.near+9))&&!(n===6&&e.escape>0)||dy>72||adx>310&&!k.elite||
-      !k.elite&&n!==0&&(e.x-e.home)*e.face>124||!canMove(e,F,e.face*5)){rest();return}
+      !canMove(e,F,e.face*5)){rest();return}
+  // It keeps to a beat of 124 px about its post, unless he has struck it (e.loose: three seconds off the leash, so nobody
+  // is cut down from just beyond it). At the end of the beat it tries its other blows for one that reaches him.
+  if(!k.elite&&n!==0&&(e.x-e.home)*e.face>124&&e.t>(e.loose||0)){if(!e.cd){e.turn++;e.cd=14}rest();return}
   if(e.anim!=='march'+suffix||e.heading!==e.face){
     e.action='march';play(e,F,'march'+suffix);e.key=0;e.heading=e.face;
   }
@@ -341,6 +353,7 @@ const common={
  hit(e,dmg,a,F){
    const k=F.st(e),n=k.n;
    if(ARTS[n]?.hit?.(e,dmg,a,F,X)===false)return false;
+   e.loose=e.t+180;
    if(e.action==='dodge'&&F.frame(e)>=2&&F.frame(e)<=4)return false;
    if(e.action==='fold'&&F.frame(e)>=3&&F.frame(e)<=7&&!a?.pierce)return false;
    if(n===3&&!e.changed&&dmg>0){change(e,F,true);e.turn=1}
