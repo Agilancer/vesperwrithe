@@ -125,7 +125,7 @@ export function tickRite() {
     if (Math.abs(dx) > 2 && t > 6 && (r.wait = (r.wait || 0) + 1) < 40) r.t = 6;                      // (it waits for him, and not for ever)
     const c = stormAt(r.t), b = Math.max(0, Math.min(1, (r.t - GATHER) / LINE)); stormTo(e, r.t > GATHER ? 1 : c, b, 1); if (e.hot > 0) e.hot--;
     p.way = r.t < GATHER ? flicker(c, r.t) : null; if (r.t > 24 && r.t < GATHER && r.t % 3 === 0) up(e.x + rnd(-46, 46), e.y - 28, ICE, { vy: rnd(-3.6, -1.8), life: irnd(18, 34), front: Math.random() < 0.5 });
-    if (r.t === GATHER) { p.gone = true; p.way = null; e.hot = 7; if (!still()) G.shake = Math.max(G.shake || 0, 4); burst(e, p, 40); }
+    if (r.t === GATHER) { sfx('wayGo'); p.gone = true; p.way = null; e.hot = 7; if (!still()) G.shake = Math.max(G.shake || 0, 4); burst(e, p, 40); }
     if (r.t >= GATHER + LINE + 6) { G.rite = null; return { go: r.to }; }
     return null;
   }
@@ -136,7 +136,7 @@ export function tickRite() {
   { const len = GATHER * 0.8, left = LINE + len - t, b = t <= LINE ? 1 - (t - 1) / LINE : 0;
     if (t === 1) sfx('wayIn'); if (e.hot > 0) e.hot--; stormTo(e, t <= LINE ? 1 : unwind(left), b, -1); p.way = t >= LINE ? flicker(e.c, left) : null;
     if (t === LINE) { p.gone = false; e.hot = 7; if (!still()) G.shake = Math.max(G.shake || 0, 4); burst(e, p, 40); }
-    if (left <= 0 || (t > LINE + 6 && r.free && ACTIONS.some(rawHeld))) { p.way = null; e.back = Math.max(0, Math.round(left)); e.unwind = unwind; e.quiet = 50; e.on = true; G.rite = null; force(null); } }
+    if (left <= 0 || (t > LINE + 6 && (['left', 'right'].some(rawHeld) || (r.free && ACTIONS.some(rawHeld))))) { p.way = null; e.back = Math.max(0, Math.round(left)); e.unwind = unwind; e.quiet = 50; e.on = true; G.rite = null; force(null); } }
   return null;
 }
 const unwind = (left) => stormAt(Math.max(0, left) / 0.8);

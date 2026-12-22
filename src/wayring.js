@@ -80,7 +80,7 @@ export function drawWay(ctx, e, cx, cy) {
   ctx.fillStyle = '#0d0b18'; ctx.fillRect(x - WAY.SEAT + 3, y, WAY.SEAT * 2 - 6, 1);   // it stands on the floor: one row of its own shade lies along the floor's edge
   if (e.c > 0.02 || e.beam) glowBack(ctx, e, x, top);
   // the light it rides on lies along the seat; over it there is dark air, and the points of the teeth
-  if (up > 3) { const b = lv > 2 ? 1 : 0, n = min(9, up - 3); ctx.fillStyle = '#0d0b18'; ctx.fillRect(x - 41, y - WAY.STEP2 - n, 82, n); for (const [w, h, c] of [[42, 3, 1], [33, 2, 3], [20, 1, 5]]) { if (h > n) continue; const k = min(1, up / 9); ctx.fillStyle = ICE[min(6, c + b)]; ctx.fillRect(x - round(w * k), y - WAY.STEP2 - 1 - h, round(w * k) * 2, h); } }
+  if (up > 3) { const b = lv > 2 ? 1 : 0, n = min(9, up - 3); ctx.fillStyle = '#0d0b18'; for (let j = 0; j < n; j++) { const w = 41 - min(5, abs(j - (n >> 1)) < 2 ? 5 : abs(j - (n >> 1)) < 3 ? 3 : 0); ctx.fillRect(x - w, y - WAY.STEP2 - n + j, w * 2, 1); } for (const [w, h, c] of [[42, 3, 1], [33, 2, 3], [20, 1, 5]]) { if (h > n) continue; const k = min(1, up / 9); ctx.fillStyle = ICE[min(6, c + b)]; ctx.fillRect(x - round(w * k), y - WAY.STEP2 - 1 - h, round(w * k) * 2, h); } }
   ctx.save(); ctx.beginPath(); ctx.rect(x - 70, top - 40, 140, y - top + 40); ctx.clip();   // (asleep, its teeth are down in the seat)
   draw(ctx, L, 'table_' + lv, x, top);
   for (let k = 0; k < 16; k++) { const a = e.turn + (k / 16) * PI2, c = cos(a); if (c > 0.14) draw(ctx, 'wayfx', `sign_${k % 12}_${c > 0.7 ? 5 : c > 0.36 ? 3 : 1}_${lv}`, x + round(sin(a) * WAY.RB), top + WAY.BAND); }
@@ -132,10 +132,10 @@ function beam(ctx, e, x, top) {
   // and the ring it strikes out of the stone, along the tread and off its ends
   const r = round(16 + 90 * (e.beam ** 0.6)), t = max(1, round(5 * v)); if (v <= 0.05) return; ctx.fillStyle = ICE[5]; ctx.fillRect(x - r - 9, top - 1, 9, t); ctx.fillRect(x + r, top - 1, 9, t); ctx.fillStyle = ICE[3]; ctx.fillRect(x - r - 2, top - 1, 9, 1); ctx.fillRect(x + r - 7, top - 1, 9, 1); }
 // the instant it shuts: he is one white line, the ribbons are flung out of it as broken spokes, most of them upward, and then there are only their ends
-const SPOKES = [[-0.06, 104, 0], [0.42, 58, 1], [0.8, 84, 0], [1.22, 46, 0], [1.62, 66, 1], [2.1, 30, 0], [-0.5, 78, 0], [-0.86, 52, 1], [-1.28, 72, 0], [-1.74, 40, 0], [-2.2, 26, 1]];   // [turn from straight up, how far, violet?]
+const SPOKES = [[-0.05, 112, 0, 5], [0.3, 54, 1, 3], [0.62, 92, 0, 5], [0.95, 44, 0, 3], [1.24, 70, 1, 4], [1.5, 34, 0, 2], [-0.36, 76, 0, 3], [-0.7, 58, 1, 5], [-1.02, 84, 0, 4], [-1.36, 46, 0, 3]];   // [turn from straight up, how far, violet?, how broad at the root]
 function flash(ctx, e, x, top) {
   const age = 7 - e.hot, my = top - 32, open = age < 1 ? 0.45 : age < 2 ? 0.85 : 1, gone = max(0, (age - 1) / 6);
-  for (const [a, len, v] of SPOKES) { const R = v ? VIO : ICE, L = len * open, from = len * gone, dx = sin(a), dy = -cos(a);
-    for (let r = max(6, from); r < L; r += 2) { const u = r / len, br = h1(round(r / 9), len); if (br < 0.2 && u > 0.35) continue; const w = max(1, round((1 - u) * (age < 2 ? 6 : 4))), bend = sin(u * 2.4) * 7 * (a < 0 ? -1 : 1), X = round(x + dx * r + bend * abs(dy)), Y = round(my + dy * r * (dy > 0 ? 0.6 : 1)); if (Y > top) continue; ctx.fillStyle = age < 2 && u < 0.5 ? WHITE : R[u < 0.4 ? 6 : u < 0.75 ? 5 : 4]; ctx.fillRect(X - (w >> 1), Y - (w >> 1), w, w); } }
+  for (const [a, len, v, broad] of SPOKES) { const R = v ? VIO : ICE, L = len * open, from = len * gone, dx = sin(a), dy = -cos(a);
+    for (let r = max(6, from); r < L; r += 2) { const u = r / L, br = h1(round(r / 9), len); if (br < 0.2 && u > 0.45) continue; const w = max(1, round((1 - u) ** 0.8 * (age < 2 ? broad + 1 : broad))), bend = sin(u * 2.4) * 7 * (a < 0 ? -1 : 1), X = round(x + dx * r + bend * abs(dy)), Y = round(my + dy * r * (dy > 0 ? 0.6 : 1)); if (Y > top) continue; ctx.fillStyle = age < 2 && u < (v ? 0.2 : 0.5) ? WHITE : R[u < 0.4 ? 6 : u < 0.75 ? 5 : 4]; ctx.fillRect(X - (w >> 1), Y - (w >> 1), w, w); } }
   if (age < 4) for (const [w, h, c] of [[9, 34, ICE[5]], [6, 38, ICE[6]], [3, 44, WHITE]]) { const k = age < 1 ? 0.6 : age < 2 ? 1.5 : 1 - (age - 2) * 0.35; ctx.fillStyle = c; for (let y = -h; y <= 32; y += 4) { const q = y < 0 ? 1 + y / h : 1 - (y / 32) * 0.4, n = round(w * k * q * (0.8 + 0.5 * h1(y, 9))); if (n > 0) ctx.fillRect(x - n, my + y, n * 2 + 1, 4); } }
 }

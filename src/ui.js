@@ -284,7 +284,7 @@ function codexTab(b, room) {
 function tabArt(b, room) {
   if (b.codex || b.way) return codexTab(b, room);
   const id = b.item || null, it = id ? ITEM(id) : null, k = id ? kindOf(id) : 'draught', rare = !!(it && it.rare), grand = rare || k === 'spell' || k === 'fam';
-  const name = id ? it.name : DRAUGHT.name, gap = (f, i) => (i ? (f[2] ? 3 : 11) : 0), fw = (fs) => fs.reduce((n, f, i) => n + readW(f[0]) + gap(f, i), 0);
+  const name = id ? (k === 'chart' ? it.name.replace(/ Chart$/i, '') : it.name) : DRAUGHT.name, gap = (f, i) => (i ? (f[2] ? 3 : 11) : 0), fw = (fs) => fs.reduce((n, f, i) => n + readW(f[0]) + gap(f, i), 0);
   const wOf = (nw, fs = []) => (NAME_X + nw + (fs.length ? 14 + fw(fs) : 0) + TAB_PAD + 1) & ~1, nameRoom = room - NAME_X - TAB_PAD - 1;
   const facts = cardFacts(id); while (facts.length && wOf(titleW(name), facts) > room) facts.pop();
   let lines = null;   // set in the reading face: one line, or two
