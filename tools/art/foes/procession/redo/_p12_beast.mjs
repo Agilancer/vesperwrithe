@@ -158,12 +158,12 @@ export class Pic {
   }
 }
 // the way a claw or a horn has just come: a hard sliver, wide where the point is now, gone to nothing where it was; behind whatever stands nearer
-export function swipe(L, Q, { pts, w, R, up = 1 }) {
+export function swipe(L, Q, { pts, w, R, up = 1 }, off) {   // off: a set of pixels it leaves alone
   const { W, H, OX, OY } = Q, n = pts.length - 1, S = []; let len = 0; for (let i = 1; i <= n; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (len < 6) return; for (let i = 0; i < n; i++) { const m = Math.max(1, Math.ceil(Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) * 1.8)); for (let j = 0; j < m; j++) S.push(crv(pts, i + j / m)); } S.push(pts[n]);
   const X0 = S.map((q) => q[0] + OX), Y0 = S.map((q) => q[1] + OY), m1 = S.length - 1;
   for (let Y = Math.max(0, Math.floor(Math.min(...Y0) - w)); Y <= Math.min(OY - 1, Math.max(...Y0) + w); Y++) for (let X = Math.max(0, Math.floor(Math.min(...X0) - w)); X <= Math.min(W - 1, Math.max(...X0) + w); X++) {
     let m = 1e9, b = 0; for (let i = 0; i <= m1; i++) { const d = (X + 0.5 - X0[i]) ** 2 + (Y + 0.5 - Y0[i]) ** 2; if (d < m) { m = d; b = i; } } const t = b / m1; if (t < 0.05 || Math.sqrt(m) > Math.max(t > 0.16 ? 0.72 : 0.5, (w / 2) * Math.pow(t, 0.7) * (t > 0.75 ? 1 - (t - 0.75) * 3.6 : 1) + 0.1)) continue;   // (it thins again to a pixel at the point that drew it)
-    const k = Y * W + X; if (L.d[k] && !(Q.g[k] && Q.z[k] < S[b][2] - up)) continue; L.d[k] = R[t > 0.72 ? 3 : t > 0.45 ? 2 : t > 0.22 ? 1 : 0]; }
+    const k = Y * W + X; if (off?.has(k)) continue; if (L.d[k] && !(Q.g[k] && Q.z[k] < S[b][2] - up)) continue; L.d[k] = R[t > 0.72 ? 3 : t > 0.45 ? 2 : t > 0.22 ? 1 : 0]; }
 }
 // the farther edge of a dark body against the night: one cold line down the side turned from the lamp, where it is in shadow
 export function rim(L, c, o = {}) {

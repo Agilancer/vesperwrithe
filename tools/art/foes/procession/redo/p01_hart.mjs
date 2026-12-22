@@ -11,6 +11,7 @@ import { V, clamp, lerp, hash, rad, frameOf, axes, ik3, crv, scaled, skinAt, ell
 import * as PAL from '../../../palette.mjs';
 import { grid } from '../../../px.mjs';
 const { FOES_GARRISON: GA, FOES_DEAD: DE, FOES_BEASTS: BE, HERO, ENV, ZOMBIE } = PAL;
+const ARM = [INK, ...PAL.PHOBOS.bone.slice(0, 5)];      // the arm out of the coffin: colder than the horns, or the hand is one more tine
 export const HIDE = GA.black, BONE = [INK, DE.bone[1], DE.bone[2], DE.bone[3], DE.bone[4], DE.bone[5]], HORN = [DE.boneOld[1], DE.boneOld[2], GA.burnish[4], GA.burnish[5], DE.bone[4], DE.bone[5]];
 const WOOD = GA.hide, GOLD = HERO.gold, ROPE = [DE.hemp[0], DE.hemp[2], DE.hemp[3], DE.hemp[4], DE.hemp[5], GA.burnish[6]], SOUL = DE.soul, HOOF = [DE.ebony[1], DE.ebony[2], GA.burnish[2], GA.burnish[3], GA.burnish[4], GA.burnish[5]], GEM = GA.wine, EMBER = BE.ember;
 const W = 236, H = 190, OX = 104, OY = 172, CUT = [0.02, 0.17, 0.34, 0.56, 0.78, 0.97], CB = [0, 0.14, 0.33, 0.55, 0.82], CH = [0, 0.14, 0.32, 0.54, 0.8];
@@ -127,10 +128,10 @@ export function draw(p) {
   add('head', skull(h), { R: BONE, cuts: CB, facet: h, hard: 0.5, eps: 0.4, ao: 0.4, mat: (P) => { const [a, b] = h.inv(P); return { dv: a > 9 && b < -1.6 ? -0.1 : 0.05 }; } });
   add('hornN', antler(S, 1), { R: HORN, cuts: CH, dv: 0.02, ao: 0.2, eps: 0.4 });
   const Q = new Pic(W, H, OX, OY).cast(G); castBox(Q, S, p.light);
-  { const A = []; if (p.arm) { if (typeof p.arm === 'function') S.p = { ...p, arm: p.arm(S) }; A.push({ name: 'arm', solids: armS(S), ...(S.p.arm[3] > 1 ? { dv: 0.3, cast: 0, ao: 0.25, selfSeam: 0.8 } : {}) }); } for (const g of A) Q.cast([{ R: BONE, cuts: [0.06, 0.24, 0.46, 0.7, 0.98], dv: 0, eps: 0.4, ao: 0.4, cast: 0.1, selfSeam: 0.9, ...g }]); }
+  { const A = []; if (p.arm) { if (typeof p.arm === 'function') S.p = { ...p, arm: p.arm(S) }; A.push({ name: 'arm', solids: armS(S), ...(S.p.arm[3] > 1 ? { dv: 0.3, cast: 0, ao: 0.25, selfSeam: 0.8 } : {}) }); } for (const g of A) Q.cast([{ R: ARM, cuts: [0.06, 0.24, 0.46, 0.7, 0.98], dv: 0, eps: 0.4, ao: 0.4, cast: 0.1, selfSeam: 0.9, ...g }]); }
   Q.shade().broad(1, 1).tidy(2).seams(1.5); const L = Q.bake(); Q.keep ??= new Set();
   ribs(L, Q, S); hair(L, Q, S); face(L, Q, S); bell(L, Q, S); ropes(L, Q, S);
-  moon(L, Q); rim(L, HIDE[5], { floor: OY, max: 200, keep: new Set([...Q.keep, ...[...Q.g.keys()].filter((k) => Q.g[k] > 0 && /F/.test(Q.groups[Q.g[k]].name)), ...Q.groups.find((g) => g && g.name === 'coffin').cell.keys()]) }); for (let y = OY; y < H; y++) for (let x = 0; x < W; x++) L.d[y * W + x] = 0; settle(L, Q.keep); for (const w of p.way || []) swipe(L, Q, w); ink(L); L.d.fill(0, OY * W);
+  moon(L, Q); rim(L, HIDE[5], { floor: OY, max: 200, keep: new Set([...Q.keep, ...[...Q.g.keys()].filter((k) => Q.g[k] > 0 && /F/.test(Q.groups[Q.g[k]].name)), ...Q.groups.find((g) => g && g.name === 'coffin').cell.keys()]) }); for (let y = OY; y < H; y++) for (let x = 0; x < W; x++) L.d[y * W + x] = 0; settle(L, Q.keep); { const lid = new Set(Q.groups.find((g) => g && g.name === 'coffin').cell.keys()); for (const w of p.way || []) swipe(L, Q, w, lid); } ink(L); L.d.fill(0, OY * W);      // (nothing that streams behind him is drawn across the lid)
   return { F: { img: L, ox: OX, oy: OY }, S, Q };
 }
 // his ribs, showing through the hide of a flank fallen in: a dark line and the light on the bone before it

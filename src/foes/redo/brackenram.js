@@ -37,7 +37,7 @@ function cast(e, F) {
   const a = F.an(e), k = F.st(e), j = F.frame(e), i = fresh(e, F);
   if (i >= 0) {
     let st = a.adv ? a.adv[i] : 0; const on = (F.p.x - e.x) * e.face; if (st > 0 && on > 0 && CHARGE.test(e.anim)) st = Math.min(st, Math.max(0, on - 34));   // the horns stop on his belt: he never stands in the man
-    const dx = e.face * st; if (dx && !move(e, F, dx) && e.anim === 'march') return release(e, F, 6);
+    const dx = e.face * st; if (dx && !move(e, F, dx) && e.anim === 'march') { e.stuck = e.t + 24; return release(e, F, Math.min(e.cd, 13)); }   // no way on: he stands a moment before he tries again, and his rest runs on
     if (e.anim === 'march' && (i === 1 || i === 5)) F.spawnFx('dust', e.x + e.face * 6, e.y - 1);
     const c = a.cue && a.cue[i]; if (c) F.telegraph(e, c[4] >= 18 ? 'heavy' : 'glint', c[4], { tip: c.slice(0, 4), hold: false });
     if (a.strikes && a.strikes[i] && !a.strikes[i - 1]) { F.sfx('swing'); }
@@ -73,7 +73,7 @@ export default {
     if (hears(e, F, 92, 0.5)) return guard(e, F);
     if (!e.cd && F.seen(e) && F.p.onGround && dy < 14 && d > 45 && d < 136 && !(e.stampCd > 0) && F.claimToken(e, 1, 148, 'melee')) { e.stampCd = F.irnd(300, 420); play(e, F, 'stamp'); return cast(e, F); }
     if (!e.cd && dy < 58 && d <= k.reach && F.seen(e) && F.claimToken(e, 1, 148, 'melee')) { play(e, F, k.drill[e.turn++ % k.drill.length]); return cast(e, F); }
-    if (d > 60 && dy < 66 && d < 295 && (e.x - e.home) * e.face < 122) { if (e.anim !== 'march' || e.heading !== e.face) { e.heading = e.face; play(e, F, 'march'); } return cast(e, F); }
+    if (d > 60 && !(e.stuck > e.t) && dy < 66 && d < 295 && (e.x - e.home) * e.face < 122) { if (e.anim !== 'march' || e.heading !== e.face) { e.heading = e.face; play(e, F, 'march'); } return cast(e, F); }
     if (e.anim === 'fret') { if (F.done(e)) { e.still = 0; play(e, F, 'idle'); } return cast(e, F); }
     if (e.anim !== 'idle') { e.still = 0; play(e, F, 'idle'); } else if (++e.still >= STILL && e.cd >= FRET && F.p.onGround) { e.still = 0; play(e, F, 'fret'); } cast(e, F);
   },

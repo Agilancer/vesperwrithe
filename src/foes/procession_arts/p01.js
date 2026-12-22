@@ -41,7 +41,7 @@ export default {
     if (adx > 156) return belled ? 'hearse' : 'wake';
     if (adx > 104) return melee || (aim === 'wake' && belled) ? (open && (odd || adx > 124) ? 'hearse' : adx < 124 ? 'clutch' : 'wake') : aim === 'hearse' && !open ? (belled ? 'clutch' : 'wake') : aim === 'clutch' && adx > 122 ? (open ? 'hearse' : 'wake') : aim;
     if (adx > 78) return aim === 'antler' || (aim === 'clutch' && adx > 96) || (aim === 'bier' && adx < 92) ? aim : 'antler';
-    if (adx > 46 && (aim === 'antler' || aim === 'clutch' || aim === 'hearse' && open)) return aim;   // (a man who stands his ground still meets all of it in turn)
+    if (adx > 46 && (aim === 'antler' || aim === 'clutch' || aim === 'hearse' && open && adx >= 70)) return aim;   // (a man who stands his ground still meets all of it in turn)
     return 'bier';   // under its horns: the hooves and the coffin come down on him
   },
   cast(e, F, k, key, aim, x, y, X) {
@@ -56,12 +56,14 @@ export default {
     const [x, y] = spot(e, F, 'ward');
     if (breaks(a)) { F.sfx('clang'); F.shake(4); F.debris(x, y, 10, ['#713f39', '#af8251', '#f7d564', '#56c8ac']); e.bowHit = 0; e.stagger = e.t + 55; X.act(e, F, 'hurt'); return; }   // the box is knocked aside, and the blow lands
     // turned on the coffin: a clang, sparks off its bands, and the gore is owed
-    e.bowHit = 1; F.sfx('clang'); F.shake(2); F.spawnFx('hit_stab', x, y, { flip: e.face > 0 }); F.debris(x, y, 6, ['#af8251', '#f7d564', '#b6f8e0', '#fff7c2']);
+    e.bowHit = 1; e.ring = e.t + 2; F.sfx('clang'); F.shake(2); F.debris(x, y, 6, ['#af8251', '#f7d564', '#b6f8e0', '#fff7c2']);
     return false;
   },
   tick(e, F, k, X) {
     const p = F.p, adx = Math.abs(p.x - e.x);
     if (e.bowCd > 0) e.bowCd--;
+    // the star of a turned blow is set by the core at his middle: it belongs on the lid that turned it
+    if (e.ring) { const [x, y] = spot(e, F, 'ward'); for (const f of F.G.fx) if (f.t < 2 && !f.onLid && (f.name === 'hit_stab' || f.name === 'burst') && Math.abs(f.x - e.x) < 9) { f.onLid = 1; f.x = x + (f.name === 'burst' ? e.face * 3 : 0); f.y = F.clamp(f.y, y - 12, y + 12); } if (e.t >= e.ring) e.ring = 0; }
     if (e.action === 'wake' && e.wisps > 0) { if (e.t >= e.wispAt) { wisp(e, F, X, 3 - e.wisps); e.wisps--; e.wispAt = e.t + 7; } } else e.wisps = 0;
     // the bell at his throat speaks as he makes ready
     if (k.drill.includes(e.action)) { if (F.frame(e) >= 3 && e.rang !== e.turn) { e.rang = e.turn; F.sfx('orbChime'); } }

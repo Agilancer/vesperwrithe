@@ -39,7 +39,7 @@ const BYTAIL = (dx, dy, k) => held((w) => ({ pts: [5, 4, 3, 2, 1, 0].map((i) => 
 const HANGING = BYTAIL((i) => -2 - i * 2.6 - (i > 3 ? 3 : 0), (i) => 3 + i * 8 - (i > 3 ? (i - 3) * 2 : 0), [164, 40, 0]);        // his fist up behind him, the pelt down from it by the tail, its face to the ground
 const ALOFT = BYTAIL((i) => -3 - i * 7.6, (i) => -3 - i * 3 + i * i * 0.4, [168, -10, 0]);                                         // ... coming over
 // laid out from his two fists: ends[i] = [x, y] of its back from the head to the tail he holds
-const LINE = (ends, head, o = {}) => held((w) => ({ pts: [...ends.map(([x, y]) => [x, y, 5]), [w[0] + 5, w[1] + 1, 5]], head, fl: [2, 3, 3, 3, 2], fd: [-0.5, 0.9, 0.2], pawd: [-0.8, 0.45], taild: [-0.12, 1], tdrop: 1, sw: 0.6, thick: 0.8, r: [4.4, 4.2, 4.6, 4.4, 3.8, 2.6], fine: 0.5, ...o }));
+const LINE = (ends, head, o = {}) => held((w) => ({ pts: [...ends.map(([x, y]) => [x, y, 5]), [w[0] + 5, w[1] + 1, 5]], head, fl: [2, 3, 3, 3, 2], fd: [-0.5, 0.9, 0.2], pawd: [-0.8, 0.45], taild: [-0.12, 1], tstep: (y) => Math.max(0.8, (-16 - y) / 5), sw: 0.6, thick: 0.8, r: [4.4, 4.2, 4.6, 4.4, 3.8, 2.6], fine: 0.5, ...o }));
 const TAUT = LINE([[82, -13], [73, -15], [64, -18], [56, -20.6], [48, -23]], [16, 6, 0]), HUMP = LINE([[81, -8], [73, -9.6], [65, -14.4], [57, -13], [48, -17]], [16, 8, 0]), FLAT = LINE([[78, -6.4], [70, -5.6], [62, -5], [54, -5.6], [46, -10]], [16, 4, 0]);
 const BACK = LINE([[62, -7], [55, -6], [47, -7], [39, -12], [32, -20]], [16, 8, 0], { fl: [4, 5, 5, 5, 3], fine: 0.7 });
 const THROWN = held((w, f) => ({ pts: [[f[0] + 20, f[1] - 7, 5], [f[0] + 12, f[1] - 10, 5], [f[0] + 3, f[1] - 11, 5], [f[0] - 6, f[1] - 12, 4], [f[0] - 14, f[1] - 9, 3], [f[0] - 20, f[1] - 4, 2]], head: [16, 12, 0], fl: [9, 9, 9, 8, 6], fd: [-0.8, 0.6, 0.1], pawd: [-0.6, 0.7], taild: [-0.9, 0.2], sw: 0.8, thick: 0.9 }));
@@ -137,11 +137,13 @@ const RISE = [
   { pts: [[13, -46], [5, -48], [-1, -41], [-4, -31], [-5, -20], [-7, -11]], head: [18, 48, 0], fl: [5, 4, 3, 6, 8], fr: 0.72, fd: [0.12, 1, 0.1], pawAt: [9, 3], pawd: [0.1, 1], paw2: [0.2, 1, 4.8, 12], taild: [-0.9, 0.6], r: [4, 5.8, 4, 2.8, 3.6, 4.6], slit: [[1, -41], [-5, -7], 2.5], rags: 1, sw: -0.3 },
   { pts: [[15, -18], [8, -21], [1, -17], [-4, -12], [-8, -8], [-11, -5]], head: [16, 52, 0], fl: [6, 6, 6, 5, 4], fd: [0.2, 1, 0.2], pawd: [0.5, 0.8], paw2: [0.7, 0.6, 3, 6], taild: [-1, 0.1], r: [4.4, 5.6, 4.8, 4, 4, 4], slit: [[4, -15], [-5, -3], 1.8] }];
 // nobody in it: open down the front, the dark of its inside between two lit edges, and its hem in rags just off the ground
+// inked once: the line round it is taken off and drawn again round what is there now
+function inked(F) { const L = F.img, D = L.d.slice(), w = L.w; for (let k = w; k < D.length - w; k++) if (D[k] === PAL.INK && !(D[k - 1] && D[k + 1] && D[k - w] && D[k + w])) L.d[k] = 0; L.outline(PAL.INK); L.d.fill(0, F.oy * w); return F; }
 function hollow(F, { slit: [A, B, w], rags }) {
   const L = F.img, at = (x, y) => (Math.round(y) + F.oy) * L.w + Math.round(x) + F.ox, W_ = (k, c) => { if (L.d[k]) L.d[k] = c; };
   if (rags) for (let x = -16; x < 12; x++) { const up = [2, 5, 3, 1, 4, 6, 2, 3][((x % 8) + 8) % 8]; for (let y = 1; y <= up; y++) if (x > -9 && x < 6) L.d[at(x, -y)] = 0; }
   const n = Math.abs(B[1] - A[1]) * 2; for (let i = 0; i <= n; i++) { const t = i / n, x = lerp(A[0], B[0], t) + Math.sin(t * 5) * 0.8, y = lerp(A[1], B[1], t), h = w * Math.min(1, t * 5, (1 - t) * 9 + 0.5); for (let u = -h - 1; u <= h + 1; u += 0.5) W_(at(x + u, y), Math.abs(u) > h ? (u < 0 ? BE.wolf[5] : BE.wolf[2]) : u < -h * 0.2 ? PAL.INK : BE.wolf[0]); }
-  L.outline(PAL.INK); L.d.fill(0, F.oy * L.w); return F;
+  return inked(F);
 }
 const alone = (o) => paint({ ...IDLE, man: 0, pelt: 0, loose: o }).F;
 export function props(atlas) {
@@ -149,6 +151,6 @@ export function props(atlas) {
   const air = (i) => { const o = FLY(i); return { ...o, pts: o.pts.map(([x, y]) => [x, y - 40]) }; };       // (painted clear of the floor, and hung again by its middle)
   for (let i = 0; i < 4; i++) add('pelt' + i, air(i), -40); for (let i = 0; i < 3; i++) add('shot' + i, air(i), -40);
   add('husk0', LIE(3, true), -5); for (let i = 0; i < 4; i++) add('husk' + (i + 1), LIE(i, false), -5);
-  for (const i of [0, 1]) { const F = alone({ pts: [[2, -4 - i * 2], [-1, -6 - i * 2], [-3, -6 - i * 2], [-5, -5 - i], [-7, -4], [-8, -3]], head: [16, 66, 0], fl: [3, 3, 3, 3, 2], fr: 0.7, fd: [0, 1, 0.3], pawd: [0.5, 1], taild: [0, 1], thick: 0.62, dead: 1 }); for (const [x, r] of [[-13, 4], [-7, 6], [9, 6], [14, 4], [1, 5]]) puff(F.img, F, x + (i ? 1 : 0) * Math.sign(x), r, 0, 1); F.img.outline(PAL.INK); F.img.d.fill(0, F.oy * F.img.w); atlas.add('mark' + i, F.img, { ox: F.ox, oy: F.oy }); }   // the leaves heaving over one
+  for (const i of [0, 1]) { const F = alone({ pts: [[2, -4 - i * 2], [-1, -6 - i * 2], [-3, -6 - i * 2], [-5, -5 - i], [-7, -4], [-8, -3]], head: [16, 66, 0], fl: [3, 3, 3, 3, 2], fr: 0.7, fd: [0, 1, 0.3], pawd: [0.5, 1], taild: [0, 1], thick: 0.62, dead: 1 }); for (const [x, r] of [[-13, 4], [-7, 6], [9, 6], [14, 4], [1, 5]]) puff(F.img, F, x + (i ? 1 : 0) * Math.sign(x), r, 0, 1); inked(F); atlas.add('mark' + i, F.img, { ox: F.ox, oy: F.oy }); }   // the leaves heaving over one
   RISE.forEach((o, i) => { const F = alone({ ...o, dead: 1 }); if (o.slit) hollow(F, o); for (const [x, r] of [[-12, 5], [4, 6], [13, 4]]) if (i < 4) puff(F.img, F, x, r - (i > 1 ? 2 : 0), i); atlas.add('rise' + i, F.img, { ox: F.ox, oy: F.oy }); });
 }
