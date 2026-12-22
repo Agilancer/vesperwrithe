@@ -17,19 +17,21 @@ const FL = E.flame, WA = E.water;
 // ---------------------------------------------------------------- its stuffs
 export const C = {
   wall: { R: ST, b: 1.6, amp: 2.1, tex: 'stone' }, tower: { R: ST, b: 2.4, amp: 3, tex: 'stone' }, trim: { R: ST, b: 3, amp: 2.8, tex: 'cloth', rim: ST[6] },
+  hoop: { R: ST, b: 3, amp: 2.8, tex: 'cloth' }, basket: { ...M.iron, b: 1.1, amp: 2 },
   near: { R: ST, b: 2.7, amp: 2.7, tex: 'stone' }, shade: { R: ST, b: 1.5, amp: 2, tex: 'stone' }, deep: { R: ST, b: 1.05, amp: 1.7, tex: 'stone' }, slate: { ...M.slate, b: 2.2, over: undefined },
 };
 // a room to paint: its three layers and its lamps. FLY is the row its people stand on
 export const open = (room, floorRow, moon = 1) => { const W = room.w * TILE, H = room.h * TILE, L = () => new Img(W, H); return { room, W, H, FLY: floorRow, back: L(), tiles: L(), front: L(), lamps: [], lights: [], smoke: [], moon, city: true }; };
 
 // ---------------------------------------------------------------- openings
-// an arrow loop: a slit crossed by another, a round eye at its foot, in a dressed surround. o.lit: a light behind it, flat and
-// broken by whoever stands there (2: a low one), its reveal dark to the left and its sill caught by the light
+// an arrow loop: a slit crossed by another, a round eye at its foot, in a dressed surround. o.lit: a plain slit with a light
+// behind it (2: a low one), its reveal dark to the left and its sill caught by the light
 export function loop(K, cx, y, h, z, o = {}) {
-  const S = (a, b) => (b >= y && b < y + h && abs(a + 0.5 - cx) < 1.5) || hypot(a + 0.5 - cx, b + 0.5 - y - h) < 2.6 || (o.cross !== false && abs(b + 0.5 - y - h * 0.4) < 1.5 && abs(a + 0.5 - cx) < 4.5), who = y + h * (o.lit === 2 ? 0.36 : 0.66);
+  const S = (a, b) => (b >= y && b < y + h && abs(a + 0.5 - cx) < 1.5) || (!o.lit && hypot(a + 0.5 - cx, b + 0.5 - y - h) < 2.6) || (o.cross !== false && !o.lit && abs(b + 0.5 - y - h * 0.4) < 1.5 && abs(a + 0.5 - cx) < 4.5), who = y + h * (o.lit === 2 ? 0.36 : 0.66);
   K.slab((a, b) => abs(a + 0.5 - cx) < 7.5 && b >= y - 4 && b < y + h + 6 && !S(a, b), C.trim, { box: [cx - 9, y - 5, cx + 9, y + h + 7], z: z + 1.2, bev: 1.6, h: 1.6, t: (a, b) => ((b - y + 40) % 11 === 0 ? -1.3 : 0) - 0.5 });
-  // (the light is the dull gold of a lantern a long way in: no bulb to it, and the eye at the foot stays dark)
-  K.glow(S, [cx - 6, y - 1, cx + 6, y + h + 3], (a, b) => (!o.lit || !S(a - 1, b) || b < y + 5 || b > y + h - 1 || (abs(b - who) < 3 && a >= cx - 1) ? ST[0] : GD[b > who ? 2 : 1]), z - 4);
+  // (the light is the dull gold of a lantern a long way in, the whole opening of it: no bulb, no halo, a lit sill)
+  K.glow(S, [cx - 6, y - 1, cx + 6, y + h + 3], (a, b) => (!o.lit ? ST[0] : !S(a - 1, b) || b < y + 2 ? OAK[1] : b < who ? GD[1] : GD[2]), z - 4);
+  if (o.lit) K.after.push((I) => { for (let i = -2; i < 3; i++) I.px(round(cx) + i, round(y + h), GD[abs(i) > 1 ? 2 : 3]); });
 }
 // a tall lancet with its glass: a chamber in a tower, lit or not
 export function lancet(K, cx, yb, w, h, z, o = {}) {
@@ -73,7 +75,7 @@ export function weather(K, inside, y, foot, o = {}) {
 // a run of the city's wall: deep courses, most of them calm, a battered foot under its own moulding, the parapet out on corbels
 export function curtain(K, x0, x1, top, foot, o = {}) {
   const w = x1 - x0, bat = o.batter ?? 66, sd = o.seed || 4;
-  K.stones(inRect(x0, top, w, foot - top), [x0, top, x1, foot], C.wall, { ch: [11, 14], cl: [20, 36], z: 0, seed: sd, tone: 0.9, jit: 1.3, calm: 0.62, gone: 0.006 });
+  K.stones(inRect(x0, top, w, foot - top), [x0, top, x1, foot], C.wall, { ch: [11, 14], cl: [20, 36], z: 0, seed: sd, tone: 0.9, jit: 1.3, calm: 0.62, gone: 0 });
   for (let i = 0; i < 4; i++) { const h = bat / 4, y = foot - bat + i * h; K.stones(inRect(x0, y, w, h), [x0, y, x1, y + h], C.wall, { ch: [ceil(h), ceil(h)], cl: [24, 40], z: 3 + i * 2.6, seed: sd + i * 11 + 1, roll: 0, gone: 0, tone: 0.8, calm: 0.35 }); K.slab(quad(x0, y - 1.5, w, 3), C.trim, { z: 4.4 + i * 2.6, bev: 1.3, t: -0.9 }); }
   weather(K, (x, y) => x >= x0 && x < x1 && y > top, top + 14, foot, { seed: sd, wet: 40 });
   if (o.parapet !== false) parapet(K, x0, x1, top, { ...o.parapet });
@@ -90,7 +92,7 @@ export function cylinder(K, cx, y0, y1, r, mt, o = {}) {
 }
 // a moulded hoop about it, bent as a ring is that one looks up at (its middle higher than its ends, more so the higher it is)
 export function hoop(K, cx, y, h, r, z, o = {}) { const s = o.arc ?? clamp((K.P.FLY - 56 - K.oy - y) / 70, -1, 4), Y = (a) => y - round(s * sqrt(max(0, 1 - ((a + 0.5 - cx) / r) ** 2))) + (s > 0 ? round(s * 0.6) : 0);
-  K.field([cx - r, y - 6, cx + r, y + h + 6], (a, b) => abs(a + 0.5 - cx) < r && b >= Y(a) && b < Y(a) + h, (a, b) => { const e = min(b - Y(a) + 0.5, Y(a) + h - b - 0.5); return z + r * (o.d ?? 0.62) * sqrt(max(0, 1 - ((a + 0.5 - cx) / r) ** 2)) + min(1.6, e); }, C.trim, { t: (a) => { const u = (a + 0.5 - cx) / r, g = (Math.asin(clamp(u, -1, 1)) / PI + 0.5) * (r / 9); return (o.t ?? 0) + STEPS.find(([k]) => u < k)[1] - 0.2 - (g % 1 < 0.05 ? 1.2 : 0); } }); }
+  K.field([cx - r, y - 6, cx + r, y + h + 6], (a, b) => abs(a + 0.5 - cx) < r && b >= Y(a) && b < Y(a) + h, (a, b) => { const e = min(b - Y(a) + 0.5, Y(a) + h - b - 0.5); return z + r * (o.d ?? 0.62) * sqrt(max(0, 1 - ((a + 0.5 - cx) / r) ** 2)) + min(1.6, e); }, C.hoop, { t: (a) => { const u = (a + 0.5 - cx) / r, g = (Math.asin(clamp(u, -1, 1)) / PI + 0.5) * (r / 9); return (o.t ?? 0) + STEPS.find(([k]) => u < k)[1] - 0.2 - (g % 1 < 0.05 ? 1.2 : 0); } }); }
 // a round tower. o.head: 'crown' (merlons on corbels) | 'cone' (a slated roof over them); o.strings rows of moulding; o.loops
 // [[dx, y, h, lit]]; o.flare how far its foot is battered
 export function roundTower(K, cx, r, top, foot, o = {}) {
@@ -131,7 +133,7 @@ export function cresset(K, x, y, side, z, o = {}) {
   const P = K.P; if (side) { K.timber(x - side * 15, y + 14, x, y + 13, 2.6, M.iron, { z: z + 6, wob: 0, rough: 0 }); K.timber(x - side * 15, y + 26, x - side * 3, y + 14, 2, M.iron, { z: z + 5, wob: 0, rough: 0 }); K.slab(quad(x - side * 15 - 2, y + 8, 4, 23), M.iron, { z: z + 4, bev: 1.4, t: 0.6 }); }
   else if (o.pole) { K.timber(x, y + 10, x, y + o.pole, 3.4, M.iron, { z: z + 6, wob: 0, rough: 0, t: 0.9 }); for (const s of [-1, 1]) K.timber(x + s * 8, y + o.pole + 1, x, y + o.pole - 12, 2.2, M.iron, { z: z + 7, wob: 0, rough: 0, t: 0.5 }); }
   else { K.slab(quad(x - 4, y + 10, 8, 22), M.iron, { z: z + 3, bev: 1.6, t: 0.6 }); K.timber(x, y + 29, x, y + 10, 3, M.iron, { z: z + 7, wob: 0, rough: 0, t: 0.8 }); for (const v of [14, 28]) K.slab(disc(x, y + v, 1.6), M.iron, { box: [x - 3, y + v - 3, x + 3, y + v + 3], z: z + 9, bev: 1.2, t: 0.8 }); }
-  K.slab([[x - 9, y], [x + 9, y], [x + 5, y + 11], [x - 5, y + 11]], M.void, { z: z + 7, bev: 1 }); for (const u of [-8, -3, 3, 8]) K.timber(x + u, y, x + u * 0.6, y + 11, 1.8, M.iron, { z: z + 9, wob: 0, rough: 0 }); K.timber(x - 9, y + 1, x + 9, y + 1, 2.4, M.iron, { z: z + 11, wob: 0, rough: 0 }); K.timber(x - 6, y + 11, x + 6, y + 11, 2.4, M.iron, { z: z + 11, wob: 0, rough: 0 });
+  K.slab([[x - 9, y], [x + 9, y], [x + 5, y + 11], [x - 5, y + 11]], M.void, { z: z + 7, bev: 1 }); for (const u of [-8, -3, 3, 8]) K.timber(x + u, y, x + u * 0.6, y + 11, 1.8, C.basket, { z: z + 9, wob: 0, rough: 0 }); K.timber(x - 9, y + 1, x + 9, y + 1, 2.4, C.basket, { z: z + 11, wob: 0, rough: 0 }); K.timber(x - 6, y + 11, x + 6, y + 11, 2.4, C.basket, { z: z + 11, wob: 0, rough: 0 });
   K.after.push((I) => { for (let k = -7; k < 7; k++) for (let j = 0; j < 4 - (abs(k) >> 1 > 2 ? 1 : 0); j++) { const c = I.get(x + k, y + 3 + j), on = c === ST[0] || c === ST[1]; if (on || j === 0) I.px(x + k, y + (j ? 2 + j : -1), FL[hash(k >> 1, j, 3) > 0.5 ? 3 : 2]); } });
   P.lights.push({ x: K.ox + x, y: K.oy + y - 9, lamp: 2 }); P.lamps.push({ x: K.ox + x, y: K.oy + y - 7, z: z + 17, r: o.r ?? 120, k: o.k ?? 1.45, key: o.key ?? 1, rake: 1 });
 }
@@ -164,7 +166,7 @@ export function snag(P, x, h, o = {}) {
     const on = (v) => { const q = clamp(v, 0, 0.999) * n, i = floor(q), a = pts[i], c = pts[i + 1], u = q - i; return [lerp(a[0], c[0], u), lerp(a[1], c[1], u), lerp(a[2], c[2], u)]; };
     K.field([0, pts[n][1], W, f + 3], (a, b) => { const v = (f + 3 - b) / h; if (v < 0 || v > 1) return false; const [c, , w] = on(v); return abs(a + 0.5 - c) < w * 0.42; }, () => 5, CHARD, { t: -0.6 });   // (the heart of it, behind the splits)
     // limbs first, behind and before the bole by turns: each forks once or twice and is broken off
-    for (let i = 0, m = o.limbs ?? 6; i < m; i++) { const v = lerp(0.42, 0.95, (i + r() * 0.6) / m), [a, b, w] = on(v), s = i % 2 ? 1 : -1, L = (26 + r() * 34) * (1.15 - v * 0.5), g = 0.35 + r() * 0.75, ex = a + s * L * cos(g), ey = b - L * sin(g), z = i % 3 ? 3 : 12, mx = lerp(a, ex, 0.55), my = lerp(b, ey, 0.55) + 3; const T = (k) => max(1.9, w * k); K.timber(a - s, b + 1, mx, my, T(0.42), CHARD, { z, r1: 0.72, wob: 1.6, rough: 0.25 }); K.timber(mx - s, my + 1, ex, ey, T(0.3), CHARD, { z, r1: 0.6, wob: 1.8, rough: 0.25 }); K.timber(mx, my, mx + s * L * 0.3, my - L * 0.42, T(0.2), CHARD, { z, r1: 0.7, wob: 1 }); if (r() < 0.6) K.timber(lerp(mx, ex, 0.6), lerp(my, ey, 0.6), lerp(mx, ex, 0.6) + s * L * 0.26, lerp(my, ey, 0.6) + 5, T(0.16), CHARD, { z, r1: 0.7, wob: 0.8 }); }
+    for (let i = 0, m = o.limbs ?? 6; i < m; i++) { const v = lerp(0.42, 0.95, (i + r() * 0.6) / m), [a, b, w] = on(v), s = i % 2 ? 1 : -1, L = (26 + r() * 34) * (1.15 - v * 0.5), g = 0.35 + r() * 0.75, ex = a + s * L * cos(g), ey = b - L * sin(g), z = i % 3 ? 3 : 12, mx = lerp(a, ex, 0.55), my = lerp(b, ey, 0.55) + 3; const T = (k) => max(1.9, w * k); K.timber(a - s, b + 1, mx, my, T(0.42), CHARD, { z: max(z, 8), t: 0.5, r1: 0.72, wob: 1.6, rough: 0.25 }); K.timber(mx - s, my + 1, ex, ey, T(0.3), CHARD, { z, r1: 0.6, wob: 1.8, rough: 0.25 }); K.timber(mx, my, mx + s * L * 0.3, my - L * 0.42, T(0.2), CHARD, { z, r1: 0.7, wob: 1 }); if (r() < 0.6) K.timber(lerp(mx, ex, 0.6), lerp(my, ey, 0.6), lerp(mx, ex, 0.6) + s * L * 0.26, lerp(my, ey, 0.6) + 5, T(0.16), CHARD, { z, r1: 0.7, wob: 0.8 }); }
     for (const [s, l] of [[-1, 1.5], [1, 1.35], [-0.4, 0.8], [0.55, 0.7]]) K.timber(X + s * w0 * 0.2, f - w0 * 0.95, X + s * w0 * l, f + 4, w0 * 0.5, CHARD, { z: 9 - abs(s) * 2, r1: 0.36, wob: 1.5, bow: s * 3, rough: 0.3 });
     for (let i = 0; i < n; i++) { const [a, b, w] = pts[i], [c, d, e] = pts[i + 1]; K.timber(a, b + 2, c, d - 1, w, CHARD, { z: 6, r1: e / w, wob: 1.2, rough: 0.22, seed: sd * 5 }); }
     { const [a, b, w] = pts[n]; for (const [u, l, t] of [[-0.3, 15, 0.5], [0.1, 24, 0.55], [0.36, 9, 0.4]]) K.timber(a + u * w, b + 4, a + u * w * 1.5, b - l, w * t, CHARD, { z: 6, r1: 0.12, wob: 0.8 }); }

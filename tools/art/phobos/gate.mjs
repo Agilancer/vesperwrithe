@@ -35,18 +35,18 @@ const LEAF = { x: PX0 + 58, w: 214, h: F - ROOF - 14 }, NICHE = { x: 1776, w: 12
 function farWall(P) {
   const x0 = 392, w = WALL.x0 + 40 - x0, h = 230, Q = { ...P, W: w, H: h, FLY: h, back: new W.Img(w, h), lamps: [], lights: [], city: false }, K = new Town(Q, 0, 0, w, h);
   const STAGE = [[0, 158], [62, 142], [124, 124], [186, 102], [250, 80], [312, 66]], top = (x) => STAGE.reduce((t, [a, y]) => (x >= a ? y : t), 158), foot = h - 4;
-  K.slab((x, y) => y > top(x) && y < foot, { R: ST, b: 2.3, amp: 2, tex: 'cloth' }, { box: [0, 60, w, foot], z: 0, bev: 1, t: (x, y) => { const r = floor((y + 200) / 8), s = floor((x + (r % 2) * 9) / 19), on = vnoise(x / 26, y / 13, 41) > 0.56; return on && ((y + 200) % 8 === 0 || (x + (r % 2) * 9) % 19 === 0) ? -1.3 : (hash(s, r, 5) > 0.86 ? 0.7 : 0); } });
+  K.slab((x, y) => y > top(x) && y < foot, { R: ST, b: 2.3, amp: 2, tex: 'cloth' }, { box: [0, 60, w, foot], z: 0, bev: 1, t: (x, y) => { const r = floor((y + 200) / 8), s = floor((x + (r % 2) * 9) / 19), on = vnoise(x / 26, y / 13, 41) > 0.5; return (vnoise(x / 44, y / 26, 47) > 0.62 ? 0.75 : vnoise(x / 40, y / 24, 48) > 0.66 ? -0.8 : 0) + (on && ((y + 200) % 8 === 0 || (x + (r % 2) * 9) % 19 === 0) ? -1.3 : hash(s, r, 5) > 0.86 ? 0.7 : 0); } });
   for (const [a, y] of STAGE) { const e = min(w, (STAGE.find(([q]) => q > a) || [w])[0]), s = lerp(5, 8, a / w); K.slab(quad(a, y, e - a, 3), C.trim, { z: 5, bev: 1 }); for (let x = a + 2; x < e - s; x += s * 1.75) K.slab(quad(x, y - s, s, s + 1), C.trim, { z: 4, bev: 1 }); }
   for (const [x, r, up, cone] of [[62, 12, 30, 28], [186, 16, 40, 36], [250, 21, 60, 0]]) { const y = top(x) - up; W.cylinder(K, x, y, foot, r, { ...C.tower, tex: 'cloth' }, { n: 4, ch: 9, z: 5 }); W.hoop(K, x, y - 2, 4, r + 2.4, 9, { arc: 1 }); if (cone) W.spire(K, x, y - cone, y - 1, r + 2, { z: 14, vane: false }); else for (let i = -2; i < 3; i++) K.slab(quad(x + i * 8 - 2.5, y - 9, 5, 9), C.trim, { z: 26 - abs(i) * 5, bev: 1.2 }); for (const [d, u] of [[2, 16], [-3, 44]]) K.glow(inRect(x + d, y + u, 2, 5), [x + d, y + u, x + d + 2, y + u + 5], () => FL[3], 30); }
   K.put('back', { line: false });
-  W.faraway(Q.back, [HL[0], HL[1], HL[1], HL[1], HL[2], HL[2], HL[2], HL[3]], { top: 150, lit: [FL[1], FL[2]], foot: 128 });
+  W.faraway(Q.back, [HL[0], HL[1], HL[1], HL[1], HL[2], HL[2], HL[2], HL[3]], { top: 150, lit: [FL[1], FL[2]], foot: 84 });
   P.back.blit(Q.back, x0, F + 4 - h);
 }
 // a boundary pier of the Watch, its lamp still lit
 function pier(P, x) {
   stand(P, x - 30, F, 70, 150, (K, f) => { const X = 28; K.stones(inRect(X - 13, f - 104, 26, 104), [X - 13, f - 104, X + 13, f], C.near, { ch: [11, 14], cl: [11, 17], z: 2, seed: x, tone: 1, gone: 0 });
     K.slab(worn(inPoly(quad(X - 18, f - 12, 36, 13)), x, 0.6), C.trim, { box: [X - 20, f - 14, X + 20, f + 1], z: 10, bev: 2.4, h: 3 }); K.slab(quad(X - 16, f - 20, 32, 8), C.trim, { z: 7, bev: 2.4, h: 3 }); K.slab(quad(X - 17, f - 110, 34, 6), C.trim, { z: 9, bev: 2, h: 3 }); K.slab([[X - 15, f - 110], [X - 9, f - 118], [X + 9, f - 118], [X + 15, f - 110]], C.trim, { z: 7, bev: 3, h: 4 });
-    K.slab(worn(disc(X, f - 124, 7.6), 3, 0.6), C.trim, { box: [X - 9, f - 133, X + 9, f - 115], z: 8, bev: 7, h: 7 }); K.slab(quad(X - 9, f - 74, 18, 24), C.trim, { z: 7, bev: 2, h: 2.4 }); K.carve((a, b) => { const v = b - f + 70, u = abs(a + 0.5 - X); return v >= 0 && v < 15 && abs(u - (6.4 - v * 0.42)) < 1.5; }, 1.8, { box: [X - 9, f - 72, X + 9, f - 52], t: 1.2 }); lantern(K, X + 27, f - 92, { side: -1, r: 1, k: 0 }); P.lamps.pop(); P.lamps.push({ x: x - 30 + X + 27, y: F - 88, z: 13, r: 58, k: 2.3, rake: 1 }); });
+    K.slab(worn(disc(X, f - 124, 7.6), 3, 0.6), C.trim, { box: [X - 9, f - 133, X + 9, f - 115], z: 8, bev: 7, h: 7 }); K.slab(quad(X - 9, f - 74, 18, 24), C.trim, { z: 7, bev: 2, h: 2.4 }); K.carve((a, b) => { const v = b - f + 70, u = abs(a + 0.5 - X); return v >= 0 && v < 15 && abs(u - (6.4 - v * 0.42)) < 1.5; }, 1.8, { box: [X - 9, f - 72, X + 9, f - 52], t: 1.2 }); lantern(K, X + 26, f - 92, { side: -1, r: 1, k: 0 }); P.lamps.pop(); P.lamps.push({ x: x - 30 + X + 27, y: F - 88, z: 13, r: 58, k: 2.3, rake: 1 }); });
 }
 // the gibbet: a squared post in a cairn, its arm braced out over the road, and the cage, whose door hangs open. Nobody is in it
 function gibbet(P) {
@@ -94,7 +94,7 @@ function walls(P) {
   W.curtain(K, L(732), L(WALL.x1), WALL.top, H, { seed: 41, batter: 72, parapet: { h: 15 } });
   W.string(K, L(732), L(WALL.x1), WALL.top + 84, 1); for (const [x, lit] of [[846, 1], [928, 0], [1120, 0]]) W.loop(K, L(x), WALL.top + 38, 26, 2, { lit });
   // the shadows the square tower and the drum throw along it, away from the moon
-  for (const [x, w2, top] of [[998, 30, 70], [DRUM.x - DRUM.r, 46, 0]]) K.tint((a, b) => { const d = L(x) - a - 0.5; return d > 0 && d < w2 - (vnoise(b / 13, 4, x) > 0.5 ? 3 : 0) && b > top + d ? -1.15 : 0; });
+  for (const [x, w2, top] of [[998, 30, 70], [DRUM.x - DRUM.r, 40, 0]]) K.tint((a, b) => { const d = L(x) - a - 0.5, r = floor(b / 13), near = hypot(a - L(1178), (b - WALL.top - 92) * 0.8), w = w2 - (vnoise(r, 4, x) > 0.5 ? 4 : 0) - (near < 74 ? 60 : near < 96 ? 26 : near < 118 ? 12 : 0); return d > 0 && d < w && b > top + d ? -1.15 : 0; });   // (and give way, course by course, to the fire there)
   for (const x of [884, 1148]) W.cresset(K, L(x), WALL.top - 54, 0, 16, { r: 74, k: 1.1, pole: 39 });
   W.cresset(K, L(1178), WALL.top + 92, 1, 0, { r: 128, k: 1.7 });
   // the round tower the wall turns on, under its slates
@@ -124,15 +124,15 @@ function moat(P) {
     for (let x = T, i = 0; x < w + T; i++) { let q = 24 + floor(hash(i, seed) * 14); if (w + T - x - q < 14) q = w + T - x; K.slab(quad(x, 0, q, 8), C.trim, { z: 7, bev: 1.8, h: 2.6, t: (hash(i, seed, 3) - 0.5) * 0.8 }); x += q; } if (o.more) o.more(K, w, h);
     K.tint((x, y) => -clamp((y - 14) / 34, 0, 1) * 0.9 + (o.wet ? o.wet.reduce((t, s) => { const d = s > 0 ? w + T - x : x - T; return y > GATE.water - 6 && d < 7 + vnoise(y / 5, 2, seed) * 9 ? t - 0.9 : t; }, 0) : 0)); K.put('tiles', { tidy: true }); for (let x = 0; x < w; x++) P.tiles.px(x0 + x, F, ST[hash(x >> 2, seed) > 0.9 ? 5 : 6]);
     // weed hung from its joints: clumps, their tips let down in points
-    for (const [cx, y, cw, cl] of o.weed || []) for (let i = 0; i < cw; i++) { const l = round(cl * (1 - abs(i - cw * 0.45) / (cw * 0.62)) * (0.72 + 0.5 * hash(i, cx, 4)) + 1); for (let j = 0; j < l; j++) if (P.tiles.a(cx + i, y + j)) P.tiles.px(cx + i, y + j, E.leaf[j === 0 ? 3 : j < l * 0.4 ? (hash(i >> 1, cx) > 0.5 ? 2 : 1) : j > l - 2 ? 0 : 1]); } };
+    for (const [cx, y, cw, cl] of o.weed || []) { let l = 0; for (let i = -4; i < cw + 5; i++) { const run = i < 0 || i >= cw, e = min(i + 1, cw - i) / 3; if (i % 2 === 0 || run) l = run ? (hash(i, cx, 9) > 0.35 ? 1 : 0) : max(1, round(cl * min(1, e) * (0.25 + 0.95 * hash(i, cx, 4) ** 1.4))); for (let j = 0; j < l; j++) if (P.tiles.a(cx + i, y + j)) P.tiles.px(cx + i, y + j, E.leaf[j === 0 ? (hash(i >> 1, cx, 6) > 0.4 ? 3 : 2) : j > l - 2 ? 0 : hash(i >> 1, cx) > 0.55 ? 2 : 1]); } } };   // (it runs on along the joint either side)
   const cx = PR0 + 66, cy = WL + 4, oval = (x, y, a, b) => ((x + 0.5 - cx) / a) ** 2 + (min(0, y + 0.5 - cy) / b) ** 2 < 1, G = (x, y) => oval(x, y, 27, 17);
-  wall(MX0, MX0 + 4 * TILE, 63, { tooth: 18, wet: [1], weed: [[806, F + 8, 13, 9], [842, F + 21, 17, 13], [856, F + 8, 8, 7]] });
-  wall(PR0, PR1, 67, { wet: [-1], weed: [[1121, F + 21, 12, 12], [1128, F + 8, 9, 6], [1226, F + 8, 15, 10]], more: (K, w, h) => { const X = cx - PR0, Y = cy - F, O = (a, b) => oval(a + PR0, b + F, 34, 23);
+  wall(MX0, MX0 + 4 * TILE, 63, { tooth: 18, wet: [1], weed: [[812, F + 8, 7, 5], [838, F + 22, 21, 15], [853, F + 8, 11, 6]] });
+  wall(PR0, PR1, 67, { wet: [-1], weed: [[1121, F + 22, 10, 14], [1135, F + 8, 6, 4], [1221, F + 8, 19, 9]], more: (K, w, h) => { const X = cx - PR0, Y = cy - F, O = (a, b) => oval(a + PR0, b + F, 34, 23);
     K.slab((a, b) => O(a, b) && !G(a + PR0, b + F), C.trim, { box: [X - 35, 4, X + 35, h], z: 5, bev: 1.6, h: 2.4, t: (a, b) => { const q = b > Y ? b / 9 : (atan2(Y - b, a + 0.5 - X) / PI) * 11; return q % 1 < 0.13 ? -1.6 : (hash(floor(q), 3, 6) - 0.5) * 0.9; } }); K.slab([[X - 5, Y - 25], [X + 5, Y - 25], [X + 3, Y - 15], [X - 3, Y - 15]], C.trim, { z: 9, bev: 2, h: 3 }); K.erase((a, b) => G(a + PR0, b + F), [X - 28, 0, X + 28, h]);
     // the way through it, for the water: its bars, and the water lying in it
     K.glow((a, b) => G(a + PR0, b + F), [X - 28, 0, X + 28, h - 1], (a, b) => { const y = b + F; if (y === WL) return WA[3]; if (y > WL) return WA[hash(floor((a + (y >> 1) * 13) / 21), y >> 1, 3) > 0.62 ? 2 : hash(floor((a + (y >> 1) * 13) / 21), y >> 1, 3) > 0.3 ? 1 : 0]; return a > X + 14 && b < Y - 4 ? ST[1] : ST[0]; }); for (const u of [-18, -9, 0, 9, 18]) K.timber(X + u, Y - 17 * sqrt(1 - (u / 27) ** 2), X + u, GATE.water + 5, 2.2, M.iron, { z: -3, wob: 0, rough: 0 }); } });
   // the leaf's seat on the bank: two corbels stepped out of the wall under its nose
-  stand(P, BX0 - 4, F + 34, 22, 20, (K) => { K.slab(quad(0, 2, 17, 7), C.trim, { z: 8, bev: 1.8, h: 2.6, t: -1.7 }); K.slab([[0, 9], [12, 9], [9, 16], [0, 16]], C.trim, { z: 4, bev: 1.8, h: 2.6, t: -1.4 }); }, 'tiles');
+  stand(P, BX0 - 4, F + 34, 22, 20, (K) => { K.slab(quad(0, 2, 17, 7), { ...C.trim, rim: undefined }, { z: 8, bev: 1.8, h: 2.6, t: -1.7 }); K.slab([[0, 9], [12, 9], [9, 16], [0, 16]], C.trim, { z: 4, bev: 1.8, h: 2.6, t: -1.4 }); }, 'tiles');
 }
 
 // ================================================================ the gatehouse
@@ -149,7 +149,8 @@ function winchRoom(P) {
   for (const s of [-1, 1]) { K.timber(cx + s * 24, f + 2, cx + s * 6, cy, 7, M.oak, { sq: 1, z: -8, wob: 0.2 }); K.timber(cx + s * 22, f - 8, cx - s * 22, f - 8, 5, M.oakD, { sq: 1, z: -10, wob: 0.2 }); }
   for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2 + 0.36; K.timber(cx, cy, cx + cos(a) * (r + 15), cy + sin(a) * (r + 15), 4.6, M.pale, { sq: 1, z: 0, wob: 0, r1: 0.7 }); }
   K.slab(disc(cx, cy, r), M.oak, { box: [cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1], z: 5, bev: 2.4, h: 3, uv: (a, b) => [b * 0.8, a * 0.8], t: (a) => (floor((a - cx + 60) / 9) % 2 ? -0.35 : 0.2) }); for (const v of [-9, 9]) K.slab(quad(cx - r * 0.86, cy + v - 2, r * 1.72, 4), M.iron, { z: 9, bev: 1.3 }); K.slab(disc(cx, cy, 6), M.iron, { box: [cx - 7, cy - 7, cx + 7, cy + 7], z: 13, bev: 2.6, h: 3.4 }); K.slab(quad(cx - 2, cy - 2, 4, 4), M.oakD, { z: 17, bev: 1 });
-  K.after.push((I) => { for (const [R, o] of [[r + 1, 1], [r - 3, 0]]) for (let i = 0, n = round((2 * PI * R) / 3.4); i < n; i++) { const a = (i / n) * PI * 2, x = round(cx + cos(a) * R), y = round(cy + sin(a) * R), lit = -sin(a) * 0.6 + 0.4 * cos(a) > 0 ? 1 : 0; if (i % 2) { I.px(x, y, IR[3 + lit - o]); I.px(x + 1, y, IR[1]); } else { I.px(x, y, IR[4 + lit - o]); I.px(x, y + 1, IR[2]); I.px(x + 1, y + 1, IR[1]); } } });
+  // the chain, two turns of it lying on the wood: dark links on end and side by turns, their shadow under them
+  K.after.push((I) => { const D = (x, y, c) => { if (I.a(x, y)) I.px(x, y, c); }; for (const R of [r - 1.5, r - 6]) { const n = round((2 * PI * R) / 4); for (let i = 0; i < n * 3; i++) { const a = (i / (n * 3)) * PI * 2; D(round(cx + cos(a) * R - 0.6), round(cy + sin(a) * R + 1.2), OAK[0]); } for (let i = 0; i < n; i++) { const a = (i / n) * PI * 2, x = round(cx + cos(a) * R), y = round(cy + sin(a) * R), lit = cos(a) * 0.5 - sin(a) > 0.2 ? 1 : 0; if (i % 2) { D(x, y, IR[2 + lit]); } else { const h = abs(cos(a)) > 0.7; D(x, y, IR[2 + lit]); D(x + (h ? 0 : 1), y + (h ? 1 : 0), IR[1 + lit]); D(x - (h ? 0 : 1), y - (h ? 1 : 0), IR[3 + lit]); } } } });
   K.timber(cx - r - 3, cy + 20, cx - r + 9, cy + 9, 3.4, M.iron, { z: 16, wob: 0, rough: 0, t: 0.5 });
   // the kettle on its trunnions, tipped by a long handle, over the holes in the floor; the coals under it
   { const kx = X(ROOM.x0 + 244), ky = f - 24; for (const s of [-1, 1]) K.timber(kx + s * 17, f + 1, kx + s * 14, ky - 6, 4, M.iron, { sq: 1, z: -2, wob: 0 }); K.field([kx - 14, ky - 8, kx + 14, ky + 10], (a, b) => { const u = (a + 0.5 - kx) / 13, v = (b + 0.5 - ky + 7) / 16; return v >= 0 && u * u + v * v * 0.9 < 1; }, (a, b) => 13 * sqrt(max(0, 1 - ((a + 0.5 - kx) / 13) ** 2 - ((b + 0.5 - ky + 7) / 17) ** 2)), M.iron, {}); K.timber(kx - 15, ky - 7, kx + 15, ky - 7, 3, M.iron, { z: 12, wob: 0, rough: 0 }); K.timber(kx + 12, ky - 8, kx + 32, ky - 26, 3, M.oak, { z: 8, wob: 0 }); }
@@ -184,7 +185,7 @@ function gatehouse(P) {
 // the passage under it: the tunnel's far wall in blind bays between the vault's ribs, the gate's one leaf folded back on
 // it, the knight in his niche, two torches
 function passage(P) {
-  const w = P.W - PX0, h = F - ROOF, X = (x) => x - PX0; P.lamps.push({ x: LEAF.x + LEAF.w + 22, y: ROOF + 84, z: 26, r: 168, k: 1.5, rake: 1 }, { x: 1868, y: ROOF + 84, z: 26, r: 140, k: 1.4, rake: 1 }, { x: PX0 + 6, y: ROOF + 120, z: 40, r: 70, k: 0.4 });
+  const w = P.W - PX0, h = F - ROOF, X = (x) => x - PX0; P.lamps.push({ x: LEAF.x + LEAF.w + 22, y: ROOF + 84, z: 26, r: 168, k: 1.5, rake: 1 }, { x: 1868, y: ROOF + 84, z: 26, r: 140, k: 1.4, rake: 1 });
   stand(P, PX0, F, w, h, (K, f) => {
     K.stones(inRect(0, 0, w, f), [0, 0, w, f], C.shade, { ch: [11, 13], cl: [18, 32], z: -12, seed: 62, tone: 0.9, calm: 0.55, gone: 0 });
     // the bays: an arch over the leaf, one over the knight, one to the way out
@@ -221,7 +222,8 @@ function greatLeaf(P) {
     K.slab((a, b) => IN(a - 5, b + 2) || IN(a - 2, b), M.oakD, { box: [X, 0, X + w + 8, f], z: 2, bev: 1.6, h: 2 });
     for (let i = 0; i < 12; i++) { const a = X + i * pw, L = f - h; K.slab((p, q) => p >= a && p < a + pw - 0.4 && IN(p, q), GATEOAK, { box: [a - 1, L - 2, a + pw + 1, f], z: 10, bev: 1.6, h: 2.2, uv: (p, q) => [(q + i * 57) * 0.7, (p - a) * 0.42 + i * 9], t: (p, q) => (hash(i, 3) - 0.5) * 1.1 - (q > f - 26 ? 0.7 * hash(p >> 1, 5) + 0.2 : 0) }); }
     for (const [i, u] of [[1, 86], [4, 150], [6, 52], [9, 118], [10, 172]]) { const a = X + i * pw + 9, b = f - u; if (IN(a - 4, b - 4)) K.slab(disc(a, b, 3.6, 5), M.oakD, { box: [a - 5, b - 6, a + 5, b + 6], z: 11, bev: 2, h: -1.4, uv: () => [0, 0], t: (p, q) => (hypot(p - a, (q - b) * 0.7) < 1.6 ? -1 : 0.4) }); }
-    K.slab((p, q) => IN(p, q) && !IN(p - 3, q - 5), M.iron, { box: [X - 1, 0, X + w + 1, f], z: 15, bev: 1.8, h: 2.4 }); for (let i = 0; i < 9; i++) { const a = X + 10 + i * 24, b = top(a) + 3; K.slab(disc(a, b + 0.5, 1.5), M.iron, { box: [a - 3, b - 3, a + 3, b + 4], z: 19, bev: 1.3, t: 0.7 }); }
+    K.slab((p, q) => IN(p, q) && !IN(p - 3, q - 5), { ...M.iron, rim: undefined }, { box: [X - 1, 0, X + w + 1, f], z: 15, bev: 1.8, h: 2.4 }); for (let i = 0; i < 9; i++) { const a = X + 10 + i * 24, b = top(a) + 3; K.slab(disc(a, b + 0.5, 1.5), M.iron, { box: [a - 3, b - 3, a + 3, b + 4], z: 19, bev: 1.3, t: 0.7 }); }
+    K.after.push((I) => { for (let a = X + 2; a < X + w - 2; a++) { const b = round(top(a)); if (vnoise(a / 7, 2, 12) > 0.42) for (let q = b - 1; q < b + 3; q++) if (I.a(a, q)) { I.px(a, q, IR[vnoise(a / 7, 2, 12) > 0.62 ? 4 : 3]); break; } } });
     // the studs, in ranks between the straps
     for (const u of [44, 82, 118]) for (let i = 0; i < 12; i++) { const a = X + i * pw + 9, b = f - u; if (IN(a, b - 3)) K.slab(disc(a, b, 1.9), M.iron, { box: [a - 3, b - 3, a + 3, b + 3], z: 13, bev: 1.6, h: 2 }); }
     // the straps: each tapers to a split and curled end, and turns round its pintle on the stop
@@ -238,9 +240,9 @@ function greatLeaf(P) {
 export function paintGate(room) {
   const P = W.open(room, F), b = P.back, burnt = GROVE[6](), dead = (k, x, y, layer = 'back') => { const [I, ox, oy] = burnt[k](); P[layer].blit(I, round(x - ox), round(y - oy)); };
   // ---- the road
-  farWall(P); W.snag(P, 36, 268, { seed: 4, sink: -2 }); W.snag(P, 262, 150, { seed: 9, limbs: 4, w: 15, sink: -2 }); W.snag(P, 590, 214, { seed: 14, sink: -2 }); verge(P); dead('stump1', 500, F); gibbet(P); for (const x of [150, 660]) pier(P, x);
+  farWall(P); W.snag(P, 36, 268, { seed: 4, sink: -2 }); W.snag(P, 262, 150, { seed: 9, limbs: 4, w: 15, sink: -2 }); W.snag(P, 590, 214, { seed: 14, sink: -2 }); verge(P); { const [I, ox, oy] = burnt.stump1(), HM = W.E.hall, J = new W.Img(I.w, I.h); J.blit(I, 0, 0); W.faraway(J, [HM[0], HM[0], HM[1], HM[1], HM[2], HM[2], HM[3], HM[4]], { top: 150 }); b.blit(J, round(500 - ox), round(F - oy)); } gibbet(P); for (const x of [150, 660]) pier(P, x);
   walls(P); moat(P); cart(P);
-  { const WE = SOIL.fill(2), TF = SOIL.turf('g'), ph = 256; for (let x = 0; x < MX0; x++) { for (let j = 0; j < P.H - F; j++) P.tiles.px(x, F + j, WE.get(x < ph ? ph - 1 - x : (x - ph) % WE.w, 40 + j)); for (let j = -SOIL.G; j < P.H - F && j < TF.h - SOIL.G; j++) { const c = TF.get((x + ph) % TF.w, SOIL.G + j); if (c >>> 24) (j < 0 ? b : P.tiles).px(x, F + j, c); } } }
+  { const WE = SOIL.fill(2), TF = SOIL.turf('g'), ph = 256; for (let x = 0; x < MX0; x++) { for (let j = 0; j < P.H - F; j++) if (!P.tiles.a(x, F + j)) P.tiles.px(x, F + j, WE.get((x + ph) % WE.w, 40 + j)); for (let j = -SOIL.G; j < P.H - F && j < TF.h - SOIL.G; j++) { const c = TF.get((x + ph) % TF.w, SOIL.G + j); if (c >>> 24) (j < 0 ? b : P.tiles).px(x, F + j, c); } } }
   // ---- the gate
   passage(P); winchRoom(P); gatehouse(P); W.flags(P, PR1, P.W, { seed: 21, drains: [1480, 1720] });
   // ---- before him: rushes at the water's edge, the near jamb of the way out

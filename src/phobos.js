@@ -215,7 +215,7 @@ function phobosGate() {
   const { W, H, F } = GATE;
   const r = new Room('phobos_gate', 'The Gate of Phobos', W, H, { lv: 1, theme: 'phobos_gate', music: 'road', land: LAND, start: [4 * TILE, F * TILE], mapX: -36, mapY: 1, mapW: 3, mapH: 1, wide: true, sky: 'barbican', order: 9 });
   // under the wood's last sky: the city burning over its walls, its three smokes, the moon come round behind the drum (src/world.js drawSky)
-  r.wsky = { night: NIGHT[6], L: sky(6, { moon: { fx: 0.68, y: 62 }, drop: ['woods_s6near', 'woods_s6mid'], swap: { woods_s6far: 'woods_endfar', woods_s6glow: { s: 'woods_endglow', y: 302 }, smoke: { y: 270, plumes: smokes(160, 172, 1.9) } } }) };
+  r.wsky = { night: NIGHT[6], L: sky(6, { moon: { fx: 0.68, y: 62 }, drop: ['woods_s6near', 'woods_s6mid'], swap: { woods_s6far: 'woods_endfar', woods_s6glow: { s: 'woods_endglow', y: 302 }, smoke: { y: 270, plumes: smokes(160, 172, 1.9).map((q, i) => (i ? { ...q, h: q.h * 0.56 } : q)) } } }) };   // (only the smoke well clear of the moon climbs past it)
   r.noPlate = true;   // painted whole: nothing of the shared landmark plates stands in it
   r.solid(0, F, 49, H - 1);                     // the road from the woods, and the counterscarp
   r.solid(GATE.bridge[0], F, GATE.bridge[1], F); // the drawbridge's leaf, let down over the moat (taken up again while it stands raised: src/gatescene.js)
