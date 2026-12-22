@@ -13,6 +13,7 @@ import { armAtk, strPart } from './heft.js';
 import { G, WEAPONS, rnd, irnd, clamp, overlap } from './state.js';
 import { TECHS, AFFLICT } from './arms.js';
 import { AFF_RAMP, PLAIN_RAMP } from './afframps.js';
+import * as A from './artfx.js';
 import { ART, draw, animAt, canvasOf, need, atlasMeta } from './assets.js';
 import { floorAt, wallAt, solid } from './world.js';
 import { number, spawnFx } from './fx.js';
@@ -87,14 +88,21 @@ export function drawSmear(ctx, name, x, y, flip, aff) {
   }
   ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy);
 }
-// a figure of the hero's as a spectre: his frame in two tones of a ramp (cached per frame)
+// a figure of the hero's as a spectre (cached per frame): his frame in the affliction's tones, lit along the edge he leads with.
+// st is how far gone it is: 0 whole, 1 and 2 blown to tatters, each row of it dragged back the way he came; whole or not, it is thin from the knee down
 const SPECTRE = new Map();
-function spectre(name, flip, aff) {
-  const key = name + '|' + aff + (flip ? 'f' : ''); let s = SPECTRE.get(key); if (s) return s;
+const flaw = (a, b, c) => { let h = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(c, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function spectre(name, flip, aff, st = 0) {
+  const key = name + '|' + aff + (flip ? 'f' : '') + st; let s = SPECTRE.get(key); if (s) return s;
   const H = ART.atlases.hero, f = H && H.frames[name], src = f && framePixels('hero', name); if (!src) return null;
-  const R = RAMP(aff).map(rgb), d = src.d.data, c = canvasOf(f.w, f.h), x2 = c.getContext('2d'), out = x2.createImageData(f.w, f.h), q = out.data;
-  for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) { const i = (y * f.w + x) * 4; if (!d[i + 3]) continue; const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11, col = R[l > 120 ? 3 : l > 50 ? 2 : 1], o = (y * f.w + (flip ? f.w - 1 - x : x)) * 4; q[o] = col[0]; q[o + 1] = col[1]; q[o + 2] = col[2]; q[o + 3] = 255; }
-  x2.putImageData(out, 0, 0); s = { c, ox: flip ? f.w - f.ox : f.ox, oy: f.oy }; SPECTRE.set(key, s); return s;
+  const pad = 22, W = f.w + pad, R = RAMP(aff).map(rgb), d = src.d.data, c = canvasOf(W, f.h), x2 = c.getContext('2d'), out = x2.createImageData(W, f.h), q = out.data, on = (x, y) => x >= 0 && y >= 0 && x < f.w && y < f.h && d[(y * f.w + x) * 4 + 3] > 0;
+  const set = (x, y, col) => { if (x < 0 || x >= W) return; const o = (y * W + (flip ? W - 1 - x : x)) * 4; q[o] = col[0]; q[o + 1] = col[1]; q[o + 2] = col[2]; q[o + 3] = 255; };   // x runs from his back (0) to his front
+  for (let y = 0; y < f.h; y++) {
+    const row = y >> 1, drag = Math.round(flaw(row, 3, 1) * [3, 9, 16][st]), gone = Math.max([0, 0.34, 0.66][st], (y / f.h - 0.74) * 2.4); let first = -1;
+    for (let x = 0; x < f.w; x++) { if (!on(x, y)) continue; if (first < 0) first = x; if (gone && flaw(row, (x + drag) >> 3, 7) < gone) continue; const i = (y * f.w + x) * 4, l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11, edge = !on(x + 1, y) || !on(x + 1, y - 1), top = !on(x, y - 1); set(x + pad - (st ? drag : 0), y, R[Math.max(1, (edge ? 4 : top || l > 118 ? 3 : l > 40 ? 2 : 1) - st)]); }
+    if (first >= 0 && flaw(row, 9, 2) > 0.45) for (let k = 1; k <= drag + 3; k++) set(first + pad - (st ? drag : 0) - k, y, R[k < (drag + 3) / 2 ? 2 - (st > 1 ? 1 : 0) : 1]);   // what trails off his back
+  }
+  x2.putImageData(out, 0, 0); s = { c, ox: flip ? f.w - f.ox : f.ox + pad, oy: f.oy }; if (SPECTRE.size > 160) SPECTRE.delete(SPECTRE.keys().next().value); SPECTRE.set(key, s); return s;
 }
 
 // ---------------------------------------------------------------- the swing: motes off the blade while it cuts
@@ -239,54 +247,45 @@ export function band(ctx, R, x, y, rx, ry, ph = 0, bright = true) {
     for (const [d, col] of [[0, back ? R[2] : bright ? R[4] : R[3]], [-1, back ? R[2] : R[3]]]) { const X = Math.round(x + c * (rx + d)), Y = Math.round(y + sn * (ry + d)), key = X * 4096 + Y; if (seen.has(key)) continue; seen.add(key); px(ctx, col, X, Y); } }
   const a = ph * 0.2, bx = Math.round(x + Math.cos(a) * rx), by = Math.round(y + Math.sin(a) * ry); px(ctx, R[4], bx - 1, by - 1, 3, 3); px(ctx, R[3], bx - 2, by, 5, 1);
 }
-// a front of force going out: a ring `th` deep in four hard tones, its leading edge the brightest (never a dashed line)
-export function front(ctx, R, x, y, rx, ry, th = 6) {
-  const n = Math.max(24, Math.round(Math.PI * (rx + ry) * 1.4)), seen = new Set();
-  for (let d = 0; d < th; d++) { const col = R[d < 1 ? 4 : d < th * 0.4 ? 3 : d < th * 0.75 ? 2 : 1];
-    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, X = Math.round(x + Math.cos(a) * (rx - d)), Y = Math.round(y + Math.sin(a) * (ry - d * (ry / Math.max(1, rx)))), key = X * 4096 + Y; if (rx - d < 1 || seen.has(key)) continue; seen.add(key); px(ctx, col, X, Y); } }
-}
-// a crescent bowed toward `f` at (x, y): half height h, thickness at its belly th; its leading rim lit, its trailing edge dithered
-function crescent(ctx, R, x, y, h, th, f, ph = 0) {
-  for (let dy = -h; dy <= h; dy++) { const k = 1 - (dy / h) * (dy / h), bow = k * th * 1.6, w = Math.max(1, Math.round(k * th));
-    const xf = x + f * bow; px(ctx, R[4], f > 0 ? xf : xf - 1, y + dy, 1, 1);
-    for (let i = 1; i <= w; i++) px(ctx, i === 1 ? R[3] : i < w ? R[2] : ((dy + i + ph) & 1 ? R[1] : R[2]), xf - f * i, y + dy); }
+// Every art is stamped from pictures painted once in src/artfx.js, in the stuff its affliction is made of. What is drawn is
+// where the blow is: a picture's body fills the box its blow reaches (updateTechs), and only what is spent trails outside it.
+const novaAt = (aff, t, life) => { const k = t / life; return A.front(aff, 8 + k * 92, 0.85, k < 0.3 ? 14 : 13 - k * 9, 10 + k * 16, k < 0.6 ? 0 : (k - 0.56) * 1.25, t >> 1, t < 3 ? 4 : 0); };
+// the larger pictures of the arts in his two hands are painted before he looses it: one in every four frames while nothing else is in
+// the air, so its first loosing never stalls a phone
+const row = (n, f) => Array.from({ length: n }, (_, i) => () => f(i));
+const AHEAD = { nova: (a) => row(18, (t) => novaAt(a, t + 1, 18)), pillar: (a) => row(9, (k) => A.pillar(a, k)), whirl: (a) => row(8, (k) => A.whirl(a, k)), iai: (a) => row(12, (k) => A.iai(a, k & 1 ? -1 : 1, k >> 1)), vortex: (a) => row(6, (k) => A.vortex(a, k)), drill: (a) => row(12, (k) => A.drill(a, k & 1 ? -1 : 1, k >> 1)), quake: (a) => row(10, (k) => A.upheaval(a, k & 1 ? -1 : 1, k < 6 ? k >> 1 : 0, k < 6 ? 2 : (k >> 1) - 3, false)), bloom: (a) => row(15, (k) => A.cloud(a || 'poison', 76, 44, k < 12 ? 4 : k - 11, k < 12 ? k : 0)) };
+let ahead = null, aheadOf = null;
+function prime() {
+  const s = G.save; if (!s) return; const key = s.equip + '|' + s.equip2;
+  if (key !== aheadOf) { aheadOf = key; ahead = [s.equip, s.equip2].flatMap((id) => { const w = WEAPONS[id]; return w && w.tech && AHEAD[w.tech] ? AHEAD[w.tech](w.aff) : []; }); }
+  if (ahead && ahead.length && !(G.tick & 3) && !(G.tfx && G.tfx.length)) ahead.shift()();
 }
 export function drawTechs(ctx, cx, cy) {
+  prime();
   for (const o of G.tfx || []) {
     const R = RAMP(o.aff), x = o.x - cx, y = o.y - cy;
     switch (o.kind) {
-      case 'wave': crescent(ctx, R, x, y, o.h, 5, o.f, o.t); crescent(ctx, R, x - o.f * 10, y, Math.round(o.h * 0.7), 3, o.f, o.t + 1); break;
+      case 'wave': A.put(ctx, A.wave(o.aff, o.h, o.f, o.t >> 1), x, y); break;
       case 'hurl': { if (!o.spin.length || !ART.atlases[o.pk]) { px(ctx, R[3], x - 2, y - 2, 4, 4); break; } const [ai, ang] = o.spin[Math.floor(o.t / 2) % o.spin.length], u = [Math.cos(ang), -Math.sin(ang)], gx = x - u[0] * o.reach * 0.45, gy = y - u[1] * o.reach * 0.45, name = `w_${o.id}_${ai}`;
-        drawGlow(ctx, o.pk, name, gx + cx - cx, gy, false, o.aff); need(o.pk); draw(ctx, o.pk, name, gx, gy); break; }
-      case 'cut': if (o.t >= o.at && o.t < o.at + 6) { const k = o.t - o.at, r = o.r, ca = Math.cos(o.tilt), sa = Math.sin(o.tilt);
-        for (let s = -r; s <= r; s += 1) { const bow = (1 - (s / r) * (s / r)) * 5, lx = o.f * bow, ly = s, X = x + lx * ca - ly * sa, Y = y + lx * sa + ly * ca; px(ctx, k < 3 ? R[4] : R[2], X, Y, 2, 1); if (k < 4) px(ctx, R[3], X - o.f * 2, Y, 1, 1); } } break;
-      case 'echo': if (o.t >= o.at && o.t < o.at + 7) { const k = o.t - o.at; for (let s = -10; s <= 10; s++) { px(ctx, k < 3 ? R[4] : R[2], x + s, y + s * 0.6 - 4, 2, 1); px(ctx, k < 3 ? R[3] : R[1], x - s, y + s * 0.6 - 4, 1, 1); } } break;
-      case 'ghost': if (o.t >= 0) { const s = spectre(o.frame, o.flip, o.aff); if (s && (o.t < 10 || (o.t & 1))) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); } break;
-      case 'pillar': if (o.t >= o.at) { const k = o.t - o.at, hgt = Math.min(64, k * 14) * (k > 16 ? (22 - k) / 6 : 1);
-        for (let j = 0; j < hgt; j += 2) { const wob = Math.round(Math.sin((j + o.t * 3) * 0.35) * 2), w = 5 + (j < 8 ? 2 : 0) - Math.floor(j / 22); px(ctx, R[1], x - w + wob, y - j - 2, w * 2, 2); px(ctx, R[2], x - w + 2 + wob, y - j - 2, w * 2 - 4, 2); px(ctx, R[(j >> 1) % 3 === 0 ? 4 : 3], x - 1 + wob, y - j - 2, 2, 2); }
-        if (k < 6) { px(ctx, R[3], x - 10, y - 2, 20, 2); px(ctx, R[4], x - 6, y - 3, 12, 1); } } break;
-      case 'quake': {   // the crack it leaves along the floor, then the rocks it heaves up at its head (lit from the upper left)
-        const x0 = (o.x0 ?? o.x) - cx, d = Math.sign(o.vx) || 1, JAG = [0, 1, 2, 1];
-        for (let xx = Math.round(Math.min(x0, x)); xx <= Math.max(x0, x); xx++) { const j = JAG[(xx >> 2) & 3]; px(ctx, '#140d1f', xx, y + 1 + j, 1, 2); if (o.t < o.life - 8) px(ctx, R[1], xx, y + j, 1, 1); }
-        const big = o.small ? 0.55 : 1;
-        for (let s = 0; s < 3; s++) { const hgt = Math.round((s === 0 ? 24 : s === 1 ? 15 : 9) * big * Math.min(1, (o.t + 2 - s) / 3)), sx = x - d * s * 7; if (hgt < 2) continue;
-          for (let j = 0; j < hgt; j++) { const w = Math.max(1, Math.round(((hgt - j) * 3) / 8)); px(ctx, R[2], sx - w, y - j - 1, w * 2, 1); px(ctx, j > hgt - 4 ? R[4] : R[3], sx - w, y - j - 1, 1, 1); px(ctx, R[1], sx + w - 1, y - j - 1, 1, 1); }
-          px(ctx, R[4], sx - 1, y - hgt, 2, 1); }
-        break; }
-      case 'shard': { const v = Math.hypot(o.vx, o.vy) || 1, ux = o.vx / v, uy = o.vy / v; for (let s = -4; s <= 4; s++) { const wd = s > 2 ? 0 : s < -2 ? 0 : 1; px(ctx, s > 1 ? R[4] : R[3], x + ux * s, y + uy * s); if (wd) { px(ctx, R[2], x + ux * s - uy, y + uy * s + ux); px(ctx, R[1], x + ux * s + uy, y + uy * s - ux); } } break; }
-      case 'kring': { const r = 6 + (o.t / o.life) * 58; band(ctx, R, x, y, r, r * 0.8, o.t * 2, o.t < 6); if (o.t < 8) band(ctx, R, x, y, r * 0.6, r * 0.48, -o.t * 2, false); break; }   // a kill that spreads its affliction (kindle)
-      case 'nova': { const k = o.t / o.life, r = 8 + k * 92; front(ctx, R, x, y, r, r * 0.85, k < 0.5 ? 9 : k < 0.8 ? 6 : 3); break; }   // a front of its four tones going out, thinning as it is spent
-      case 'blade': if (o.t >= o.at) { const fade = o.land > 4 && (o.t & 1); if (fade) break; px(ctx, R[1], x - 2, y - 22, 4, 16); px(ctx, R[3], x - 1, y - 22, 2, 16); px(ctx, R[4], x - 1, y - 22, 1, 14); px(ctx, R[4], x - 1, y - 6, 2, 3); px(ctx, R[2], x - 4, y - 24, 8, 2); px(ctx, R[1], x - 1, y - 30, 2, 6); px(ctx, R[3], x - 1, y - 32, 2, 2);
-        if (!o.land) for (let j = 1; j < 4; j++) if ((o.t + j) & 1) px(ctx, R[2], x - 1, y - 32 - j * 5, 2, 3); } break;
-      case 'drill': { const P = G.player, bx = P.x - cx + o.f * 18, by = P.y - 34 - cy; for (let s = 0; s < 36; s += 2) { const r = (36 - s) / 6, a = o.t * 0.9 + s * 0.5; px(ctx, s > 28 ? R[4] : R[3], bx + o.f * s, by + Math.sin(a) * r, 2, 1); px(ctx, R[1], bx + o.f * s, by - Math.sin(a) * r, 1, 1); } break; }
-      case 'vortex': for (let j = 0; j < 6; j++) { const r = 6 + j * 4, yy = y - 6 - j * 8, a = o.t * 0.4 + j; for (let k = 0; k < 10; k++) { const t2 = a + (k / 10) * Math.PI * 2, X = x + Math.cos(t2) * r, Y = yy + Math.sin(t2) * 2; px(ctx, Math.sin(t2) > 0 ? R[3] : R[1], X, Y, 2, 1); } } break;
-      case 'orbit': case 'soul': {   // a soul: a pale skull of a wisp, hollow-eyed, and three lengths of tail streaming where it came from
-        const dx = o.kind === 'orbit' ? -Math.sin(o.a) : o.vx || 0, dy = o.kind === 'orbit' ? Math.cos(o.a) * 0.45 : o.vy || 0, l = Math.hypot(dx, dy) || 1, ux = -dx / l, uy = -dy / l, wv = Math.sin(o.t * 0.5) * 1.5;
-        for (const [d, w, c] of [[11, 2, R[2]], [8, 3, R[2]], [5, 4, R[3]]]) px(ctx, c, x + ux * d - w / 2 + uy * wv * (d / 11), y + uy * d - w / 2 + ux * wv * (d / 11), w, w);
-        px(ctx, R[3], x - 4, y - 3, 8, 6); px(ctx, R[3], x - 3, y - 4, 6, 8); px(ctx, R[4], x - 3, y - 3, 5, 4); px(ctx, R[4], x - 2, y - 4, 4, 1); px(ctx, '#140d1f', x - 2, y - 1, 2, 2); px(ctx, '#140d1f', x + 1, y - 1, 2, 2); px(ctx, R[2], x - 2, y + 3, 1, 1); px(ctx, R[2], x, y + 3, 1, 1); px(ctx, R[2], x + 2, y + 3, 1, 1); break; }
-      case 'host': if (o.t >= o.at) { const H = ART.atlases.hero, run = H && H.anims.run; if (!run) break; const fr = run.frames[Math.floor(o.t / 3) % run.frames.length], s = spectre(fr, o.f < 0, o.aff || 'radiance'); if (s && (o.t < o.life - 10 || (o.t & 1))) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); } break;
-      case 'iai': { const w = Math.min(o.len, o.t * 120), x0 = o.f > 0 ? x : x - w; if (o.t < 14) { px(ctx, R[2], x0, y - 1, w, 3); px(ctx, R[4], x0, y, w, 1); } else if (o.t & 1) px(ctx, R[3], x0, y, w, 1); break; }
-      case 'whirl': { const P = G.player, X = P.x - cx, Y = P.y - 28 - cy; crescent(ctx, R, X + P.face * 30, Y - 2, 24, 8, P.face, o.t); band(ctx, R, X, P.y - cy - 2, 46, 6, o.t * 3, o.t < o.life - 6); break; }   // the blade's own heavy smear swept before him, then behind as he turns, over one ring on the floor
+        A.put(ctx, A.spin(o.aff, o.reach * 0.55, o.f, (o.t >> 1) & 3), x, y); drawGlow(ctx, o.pk, name, gx, gy, false, o.aff); need(o.pk); draw(ctx, o.pk, name, gx, gy); break; }
+      case 'cut': if (o.t >= o.at && o.t < o.at + 8) A.put(ctx, A.cut(o.aff, o.r, Math.round(o.tilt * 8), o.f, Math.min(5, o.t - o.at)), x, y); break;
+      case 'echo': if (o.t >= o.at && o.t < o.at + 9) { const k = o.t - o.at; if (k < 6) A.put(ctx, A.cut(o.aff, 16, 6, 1, k), x, y - 4); if (k > 1 && k < 8) A.put(ctx, A.cut(o.aff, 16, 6, -1, k - 2), x, y - 4); } break;   // the blow again: two cuts crossed, the second on the heels of the first
+      case 'ghost': if (o.t >= 0) { const s = spectre(o.frame, o.flip, o.aff, o.t < 6 ? 0 : o.t < 12 ? 1 : 2); if (s) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); } break;
+      case 'pillar': if (o.t >= o.at) { const k = o.t - o.at; A.put(ctx, A.pillar(o.aff, k < 2 ? 0 : k < 4 ? 1 : k < 6 ? 2 : k < 16 ? 3 + ((k >> 1) % 3) : k < 18 ? 6 : k < 20 ? 7 : 8), x, y); } break;
+      case 'quake': {   // the crack it leaves along the floor, then the floor itself thrown up at its head
+        const x0 = Math.round((o.x0 ?? o.x) - cx), x1 = Math.round(x), lo = Math.min(x0, x1), hi = Math.max(x0, x1), s = A.crack(o.aff, o.t < o.life - 8), d = Math.sign(o.vx) || 1;
+        if (s.c) for (let xx = lo; xx < hi; xx += 48) { const w = Math.min(s.c.width, hi - xx); if (w > 0) ctx.drawImage(s.c, 0, 0, w, s.c.height, xx, Math.round(y) - s.oy, w, s.c.height); }
+        A.put(ctx, A.upheaval(o.aff, d, Math.floor(Math.abs(o.x - (o.x0 ?? o.x)) / 4.67) % 3, Math.min(2, o.t >> 1), o.small), x, y); break; }
+      case 'shard': A.put(ctx, A.dart(o.aff, ((Math.round((Math.atan2(o.vy, o.vx) / (Math.PI * 2)) * 32) % 32) + 32) % 32, (o.t >> 1) & 1), x, y); break;
+      case 'kring': { const u = Math.min(11, Math.floor((o.t / o.life) * 12)); A.put(ctx, A.front(o.aff, 6 + ((u + 0.5) / 12) * 58, 0.8, 5 - u * 0.3, 11 - u * 0.5, u < 7 ? 0 : (u - 6) * 0.13, u), x, y); break; }   // a kill that spreads its affliction (kindle)
+      case 'nova': { A.put(ctx, novaAt(o.aff, o.t, o.life), x, y); if (o.t < 4) A.put(ctx, A.flash(o.aff, o.aff, 26, o.t), x, y); break; }   // its front stands where its blow has reached
+      case 'blade': if (o.t >= o.at) A.put(ctx, A.blade(o.aff, o.land ? o.land - 1 : -1 - ((o.t >> 1) % 3)), x, y); break;
+      case 'drill': { const P = G.player; A.put(ctx, A.drill(o.aff, o.f, o.t % 6), P.x - cx + o.f * 16, P.y - 32 - cy); break; }
+      case 'vortex': A.put(ctx, A.vortex(o.aff, (o.t >> 1) % 6), x, y); break;
+      case 'orbit': case 'soul': { const dx = o.kind === 'orbit' ? -Math.sin(o.a) : o.vx || 0, dy = o.kind === 'orbit' ? Math.cos(o.a) * 0.45 : o.vy || 0; A.put(ctx, A.soul(o.aff, ((Math.round((Math.atan2(-dy, -dx) / (Math.PI * 2)) * 16) % 16) + 16) % 16, (o.t >> 2) % 3), x, y); break; }
+      case 'host': if (o.t >= o.at) { const H = ART.atlases.hero, run = H && H.anims.run; if (!run) break; const fr = run.frames[Math.floor(o.t / 3) % run.frames.length], left = o.life - o.t, s = spectre(fr, o.f < 0, o.aff || 'radiance', left > 10 ? 0 : left > 5 ? 1 : 2); if (left > 8) A.put(ctx, A.spear(o.aff || 'radiance', o.f, (o.t >> 2) & 1), x + o.f * 3, y - 14 - ((o.t >> 2) & 1)); if (s) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); } break;
+      case 'iai': { if (o.t < 3) { const s = A.iai(o.aff, o.f, 0), w = Math.min(o.len, o.t * 120); if (s.c && w) { const n = Math.min(s.c.width, w), sx = o.f > 0 ? 0 : s.c.width - n; ctx.drawImage(s.c, sx, 0, n, s.c.height, Math.round(x) - s.ox + sx, Math.round(y) - s.oy, n, s.c.height); } } else A.put(ctx, A.iai(o.aff, o.f, o.t < 6 ? 1 : o.t < 9 ? 2 : o.t < 13 ? 3 : o.t < 18 ? 4 : 5), x, y); break; }
+      case 'whirl': { const P = G.player; A.put(ctx, A.whirl(o.aff, (o.t >> 1) & 7), P.x - cx, P.y - cy); break; }
     }
   }
 }

@@ -11,7 +11,7 @@
 // made once and kept).
 import { G, rnd, irnd, clamp, overlap } from './state.js';
 import { SPELLS } from './spells.js';
-import { ART, draw, need, veil, screen } from './assets.js';
+import { ART, draw, need, veil } from './assets.js';
 import { floorAt, solid } from './world.js';
 import { smite, foes, foeBox } from './enemies.js';
 import { voice } from './audio.js';
@@ -77,7 +77,8 @@ function drawParts(ctx) {
     ctx.fillStyle = r[i];
     if (q.k === 1) { const v = Math.hypot(q.vx, q.vy) || 1, ux = q.vx / v, uy = q.vy / v, l = clamp(Math.round(v * 2), 3, 10); ctx.fillRect(x, y, 2, 2); for (let j = 2; j < l; j++) ctx.fillRect(Math.round(x - ux * j), Math.round(y - uy * j), 1, 1); }
     else if (q.k === 2) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
-    else { const s = q.t > q.life * 0.7 && q.s > 2 ? q.s - 1 : q.s; ctx.fillRect(x, y, s, s); }
+    else if (q.s > 2) { const s = q.t > q.life * 0.7 ? q.s - 1 : q.s; ctx.fillRect(x, y + 1, s + 1, s - 1); ctx.fillRect(x + 1, y, s - 1, s + 1); }   // a lump: its corners knocked off
+    else { ctx.fillRect(x, y, q.s, q.s); if (!q.k && q.vx * q.vx + q.vy * q.vy > 1.4) { const v = Math.hypot(q.vx, q.vy); ctx.fillRect(Math.round(x - (q.vx / v) * 2), Math.round(y - (q.vy / v) * 2), q.s, q.s); } }   // a drop or a crumb, drawn out while it is quick
   }
 }
 
@@ -138,7 +139,7 @@ function drawFxList(ctx, under) {
 }
 // a decal on the floor: frame 0 while it is fresh, then down its dithered steps, then gone
 function decal(a, part, x, y, life = 360, flip = false) { if (DEC.length >= (phone() ? 16 : 28)) DEC.shift(); DEC.push({ a, part, x, y, t: 0, life, flip }); }
-function decalAt(a, part, x, y, reach = 60, life) { const f = floorY(x, y, reach); if (f !== null) decal(a, part, x, f, life); return f; }
+function decalAt(a, part, x, y, reach = 60, life) { for (const d of [0, -12, 12, -24, 24]) { const f = floorY(x + d, y, reach); if (f !== null && f >= y - 14) { decal(a, part, x + d, f, life); return f; } } return null; }   // at the foot of the wall it broke on, never on the wall's head
 function drawDecals(ctx) {
   for (const d of DEC) { const n = N(d.a, d.part), u = d.t / d.life, i = n === 1 ? 0 : u < 0.45 ? 0 : Math.min(n - 1, 1 + Math.floor(((u - 0.45) / 0.55) * (n - 1))); fr(ctx, d.a, d.part, i, d.x, d.y, d.flip); }
 }
@@ -202,25 +203,37 @@ function drawProj(ctx, c) {
 function nearestTo(x, y, range) { let best = null, bd = range; for (const z of FZ) { const [mx, my] = mid(z), d = Math.hypot(mx - x, my - y); if (d < bd) { bd = d; best = z; } } return best; }
 
 // ---------------------------------------------------------------- lightning, drawn on the grid
-// a jagged path from a to b by midpoint displacement; drawn as a dithered halo, a body and a white core
+// a jagged path from a to b by midpoint displacement: its strides are never shorter than nine pixels, so its corners stay sharp
 function jag(ax, ay, bx, by, rough = 0.22, depth = 5) {
   const pts = [[ax, ay], [bx, by]];
-  for (let d = 0; d < depth; d++) { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], l = Math.hypot(x1 - x0, y1 - y0), o = (Math.random() - 0.5) * l * rough * 2; out.push([(x0 + x1) / 2 + (-(y1 - y0) / (l || 1)) * o, (y0 + y1) / 2 + ((x1 - x0) / (l || 1)) * o], pts[i]); } pts.length = 0; pts.push(...out); }
+  for (let d = 0; d < depth; d++) { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], l = Math.hypot(x1 - x0, y1 - y0), o = (Math.random() - 0.5) * l * rough * 2.4, m = rnd(0.36, 0.64); if (l > 9) out.push([x0 + (x1 - x0) * m + (-(y1 - y0) / (l || 1)) * o, y0 + (y1 - y0) * m + ((x1 - x0) / (l || 1)) * o]); out.push(pts[i]); } pts.length = 0; pts.push(...out); }
   return pts;
 }
-function line(ctx, pts, w, style) {
-  ctx.fillStyle = style; const h = w >> 1;
-  for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let k = 0; k < n; k++) { const t = k / n; ctx.fillRect(Math.round(x0 + (x1 - x0) * t) - CX - h, Math.round(y0 + (y1 - y0) * t) - CY - h, w, w); } }
+// a stroke of lightning along those corners, three hard tones: a deep edge, a pale flank on its shaded side, a white core.
+// It is thick at its root and thins from `tip` (a share of its length) to its point; size 0 is a fork: flank and core alone.
+const STROKE = { storm: ['#24408c', '#8fb4ee', '#ffffff'], holy: ['#a8721c', '#f7d868', '#fffbe6'], dark: ['#581466', '#da86c8', '#fffbe6'] };
+function bolt(ctx, pts, size = 1, el = 'storm', tip = 0.5) {
+  const c = STROKE[el] || STROKE.storm, n = pts.length - 1;
+  for (let pass = size ? 0 : 1; pass < 3; pass++) { ctx.fillStyle = c[pass];
+    for (let i = 0; i < n; i++) {
+      const u = i / n, w = Math.max(1, Math.round((1 + size) * (u < tip ? 1 : 1 - 0.7 * ((u - tip) / (1 - tip))))), g = pass === 0 ? w + 2 : pass === 1 ? w + 1 : w, o = pass === 1 ? w >> 1 : g >> 1, [x0, y0] = pts[i], [x1, y1] = pts[i + 1], m = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+      for (let k = 0; k <= m; k++) { const t = k / m; ctx.fillRect(Math.round(x0 + (x1 - x0) * t) - CX - o, Math.round(y0 + (y1 - y0) * t) - CY - o, g, g); }
+    } }
 }
-function bolt(ctx, pts, size = 1, el = 'storm') {
-  const c = el === 'storm' ? ['#3d6cc0', '#8fb4ee', '#ffffff'] : el === 'holy' ? ['#d9a633', '#f7d868', '#fffbe6'] : el === 'dark' ? ['#82248a', '#da86c8', '#fffbe6'] : ['#3d6cc0', '#8fb4ee', '#ffffff'];
-  line(ctx, pts, 5 + size * 4, screen(c[0], 8)); line(ctx, pts, 1 + size * 2, c[1]); line(ctx, pts, size, c[2]);
-}
-const branch = (pts, n, len) => { const out = []; for (let k = 0; k < n; k++) { const [x, y] = pts[irnd(2, pts.length - 3)], a = rnd(0, Math.PI * 2); out.push(jag(x, y, x + Math.cos(a) * len, y + Math.sin(a) * len * 0.7, 0.3, 3)); } return out; };
+const branch = (pts, n, len) => { const out = [], e = pts[pts.length - 1], a0 = Math.atan2(e[1] - pts[0][1], e[0] - pts[0][0]); for (let k = 0; k < n; k++) { const [x, y] = pts[irnd(1, Math.max(1, pts.length - 2))], a = a0 + (Math.random() < 0.5 ? -1 : 1) * rnd(0.45, 1.2), l = len * rnd(0.6, 1.2); out.push(jag(x, y, x + Math.cos(a) * l, y + Math.sin(a) * l, 0.3, 3)); } return out; };   // forks leave it forward, never back
 // a filled disc, in rows
 function disc0(ctx, x, y, R, style) { ctx.fillStyle = style; for (let dy = -Math.floor(R); dy <= R; dy++) { const w = Math.floor(Math.sqrt(R * R - dy * dy)); ctx.fillRect(Math.round(x) - w - CX, Math.round(y) + dy - CY, w * 2, 1); } }
-// an ellipse outline, drawn in squares
-function ring(ctx, x, y, rx, ry, w, style, keep = null) { ctx.fillStyle = style; const n = Math.max(12, Math.ceil((rx + ry) * 1.6)); for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; if (keep && !keep(a)) continue; ctx.fillRect(Math.round(x + Math.cos(a) * rx) - CX - (w >> 1), Math.round(y + Math.sin(a) * ry) - CY - (w >> 1), w, w); } }
+// a turning ring of light or shadow: n arcs, each thick in its middle and pointed at both ends, lit along its upper edge.
+// o.half: only its far side (-1) or its near side (1), so a thing can stand inside it; cols: [body, lit edge]
+function sweep(ctx, x, y, rx, ry, w, cols, n = 3, fill = 0.8, turn = 0, o = {}) {
+  const per = (Math.PI * 2) / n, m = Math.max(5, Math.ceil(((rx + ry) * 1.6 * fill) / n));
+  for (let pass = 0; pass < 2; pass++) { ctx.fillStyle = cols[pass];
+    for (let k = 0; k < n; k++) for (let i = 0, px = null, py = 0; i <= m; i++) {
+      const v = i / m, a = turn + k * per + v * per * fill, sn = Math.sin(a); if (o.half && (sn >= 0 ? 1 : -1) !== o.half) { px = null; continue; }
+      const t = Math.max(1, Math.round(w * Math.sin(Math.PI * (0.06 + v * 0.88)) * (sn < 0 ? 0.7 : 1))), X = Math.round(x + Math.cos(a) * rx) - CX, Y = Math.round(y + sn * ry) - CY, x0 = px === null ? X : Math.min(X, px), y0 = px === null ? Y : Math.min(Y, py), wd = px === null ? 1 : Math.abs(X - px) + 1, up = px === null ? 0 : Math.abs(Y - py);   // each stride joins the last one: never a row of beads
+      if (!pass) ctx.fillRect(x0, y0 - (t >> 1), wd, t + up); else if (t > 1) ctx.fillRect(x0, y0 - (t >> 1), wd, 1); px = X; py = Y;
+    } }
+}
 
 // ---------------------------------------------------------------- the casts
 G.casts = G.casts || [];
@@ -277,8 +290,8 @@ export function drawSpellsUnder(ctx, cx, cy) {
   drawDecals(ctx);
   const p = G.player;
   for (const c of G.casts) {
-    // the floor glyph: written on through the wind-up, flares at the release, then fades in its dithered frame
-    const k = c.t < c.w ? Math.min(2, Math.floor((c.t / c.w) * 3.2)) : c.t < c.w + 5 ? 3 : c.t < c.w + 14 ? 4 : -1;
+    // the floor glyph: written on through the wind-up, flares at the release, then breaks up in two frames
+    const k = c.t < c.w ? Math.min(2, Math.floor((c.t / c.w) * 3.2)) : c.t < c.w + 5 ? 3 : c.t < c.w + 10 ? 4 : c.t < c.w + 15 ? 5 : -1;
     if (k >= 0) { if (c.t < c.w && p.onGround) { c.lx = p.x; c.ly = p.y; } if (c.lx !== undefined) fr(ctx, c.a, 'glyphF', k, c.lx, c.ly + 1); }
     if (S[c.id].under) S[c.id].under(c, ctx);
   }
@@ -416,7 +429,7 @@ S.hailfall = {
       proj(c, { x, y, vx: c.face * 0.6, vy: 6.5, part: 'stone', idx: () => 0, noflip: true, life: 90, r: 4, ghostly: true,
         emit: (c, q) => { if (q.t % 2 === 0) spawn(q.x, q.y - 6, q.vx * 0.5, q.vy * 0.5, 'ice', 6, { k: 1 }); if (q.y >= f) { q.y = f; end(c, q, 'floor'); } },
         onHit: (c, q, z) => hit(c, z, 1, { again: true, fx: q.x }),
-        onEnd: (c, q) => { play(c.a, 'chips', q.x, q.y, { dur: 3 }); burst(q.x, q.y - 2, 3, 'ice', { a: -Math.PI / 2, spread: 1.2, sp: 2, g: 0.2, life: 16, k: 0 }); if (Math.random() < 0.35) decal(c.a, 'frost', q.x, q.y, 400); if (q.t % 2) hear('ice', 'hit'); } }); }
+        onEnd: (c, q) => { play(c.a, 'chips', q.x, q.y, { dur: 3 }); burst(q.x, q.y - 2, 3, 'ice', { a: -Math.PI / 2, spread: 1.2, sp: 2, g: 0.2, life: 16, k: 0 }); if (q.y >= f - 1 && Math.random() < 0.35) decal(c.a, 'frost', q.x, q.y, 400); if (q.t % 2) hear('ice', 'hit'); } }); }
     if (s === 100) c.tint = null;
   },
   under(c, ctx) {},
@@ -511,8 +524,12 @@ S.thunderring = {
   },
   draw(c, ctx) {
     const s = since(c), R = c.R || 0; if (s > 28) return;
-    if (!c.pts) { c.pts = []; const n = 24; for (let k = 0; k <= n; k++) { const a = (k / n) * Math.PI * 2, r = R * rnd(0.9, 1.08); c.pts.push([c.cx + Math.cos(a) * r, c.cy + Math.sin(a) * r * 0.62]); } }
-    bolt(ctx, c.pts, s < 12 ? 2 : 1); if (s < 18) { const r2 = R * 0.7; ring(ctx, c.cx, c.cy, r2, r2 * 0.62, 2, screen('#8fb4ee', 8)); }
+    if (!c.pts) {   // struck afresh every other tick: the front, forks thrown off it, and the last of the stroke before it
+      c.pts = []; c.br = []; const n = 14 + ((R / 7) | 0); for (let k = 0; k < n; k++) { const a = ((k + rnd(-0.34, 0.34)) / n) * Math.PI * 2, r = R * (k & 1 ? 1.02 : 0.94) + (k & 1 ? rnd(1, 7) : -rnd(1, 7)); c.pts.push([c.cx + Math.cos(a) * r, c.cy + Math.sin(a) * r * 0.66]); } c.pts.push(c.pts[0]);
+      for (let k = 0; k < (phone() ? 6 : 11); k++) { const p = c.pts[irnd(0, n - 1)], a = Math.atan2(p[1] - c.cy, p[0] - c.cx) + rnd(-0.5, 0.5), l = (k % 3 ? 1 : -1) * rnd(12, 34); c.br.push(jag(p[0], p[1], p[0] + Math.cos(a) * l, p[1] + Math.sin(a) * l, 0.3, 2)); }
+    }
+    if (s > 3 && s < 20) sweep(ctx, c.cx, c.cy, R * 0.74, R * 0.49, 3, ['#24408c', '#5b63c8'], 7, 0.62, s * 0.4);
+    for (const b of c.br) bolt(ctx, b, 0); bolt(ctx, c.pts, s < 6 ? 3 : s < 14 ? 2 : s < 22 ? 1 : 0, 'storm', 2);
   },
 };
 
@@ -547,10 +564,10 @@ S.sanctus = {
   draw(c, ctx) {
     const s = since(c);
     if (s < 30) fr(ctx, c.a, 'bell', clamp(3 + (s / 5 | 0), 3, 6), c.bx, c.by);
-    if (s < 36) for (let k = 0; k < 3; k++) { const r = (s - k * 6) * 9; if (r > 0) ring(ctx, c.bx, c.fy - 8, r, r * 0.3, k ? 2 : 3, k ? screen('#f7d868', 8) : '#fff6c4'); }
+    if (s < 36) for (let k = 0; k < 3; k++) { const r = (s - k * 6) * 9; if (r > 0) sweep(ctx, c.bx, c.fy - 8, r, r * 0.3, [5, 4, 2][k] * (s > 24 ? 0.6 : 1), [['#f7d868', '#fffbe6'], ['#d9a633', '#f7d868'], ['#a8721c', '#d9a633']][k], 6 + k * 2, s < 18 ? 0.9 : 0.6, k * 0.4 + s * 0.02); }
     for (const k of c.cols) {
       const u = s - k.at; if (u < 0 || u > 40) continue; const top = G.cam.y - 8, n = N(c.a, 'col');
-      if (u < 30 || (u & 1)) { for (let y = k.y - 48 - ((u * 6) % 48); y > top - 48; y -= 48) fr(ctx, c.a, 'col', (u >> 2) % n, k.x, y); fr(ctx, c.a, 'head', (u >> 2) % 4, k.x, Math.max(top + 38, G.cam.y + 38)); }
+      if (u < 30 || (u & 1)) { for (let y = k.y - 48; y > top - 48; y -= 48) fr(ctx, c.a, 'col', (u >> 1) % n, k.x, y); fr(ctx, c.a, 'head', (u >> 2) % 4, k.x, Math.max(top + 38, G.cam.y + 38)); }
     }
   },
 };
@@ -558,16 +575,17 @@ S.benediction = {
   w: 18,
   go(c, p) { c.dur = 70; heal(c.dmg); flash('#fff6c4', 6, 2); hear('holy', 'boom'); glow(p.x, p.y - 30, 100, 'holy', 50); for (let k = 0; k < 8; k++) play(c.a, 'feather', p.x + rnd(-40, 40), G.cam.y + rnd(10, 80), { idx: k % 4, vx: rnd(-0.3, 0.3), vy: rnd(0.6, 1.1), g: 0, fy: (floorY(p.x, p.y) ?? p.y) - 4 }); },
   tick(c, p) { const s = since(c); lite(p.x, p.y - 30, 80 - s * 0.6, 'holy'); if (s % 2 === 0 && s < 50) spawn(p.x + rnd(-14, 14), p.y - rnd(0, 50), 0, -rnd(0.4, 1), 'holy', 40, { k: 2 }); },
+  // the light stands behind him, down to the floor at his heels
+  under(c, ctx) { const p = G.player, s = since(c), n = N(c.a, 'shaft'); if (s < 0 || s >= 54 || (s > 48 && (s & 1))) return; for (let y = p.y - 48; y > G.cam.y - 96; y -= 48) fr(ctx, c.a, 'shaft', (s >> 1) % n, p.x, y); },
   draw(c, ctx) {
-    const p = G.player, s = since(c), n = N(c.a, 'shaft'); if (s > 48 && (s & 1)) return;
-    if (s < 54) for (let y = p.y - 48 + ((s * 3) % 48) - 48; y > G.cam.y - 48; y -= 48) fr(ctx, c.a, 'shaft', (s >> 2) % n, p.x, y);
+    const p = G.player, s = since(c); if (s > 48 && (s & 1)) return;
     fr(ctx, c.a, 'halo', Math.min(5, s >> 2), p.x, p.y - 62);
   },
 };
 S.haloward = {
   // a shaft of light pours down on him and a great halo comes down it, breaks in three, and the three turn about him
   w: 16,
-  go(c, p) { c.dur = 40; G.buffs.ward = { t: c.sp.time, pow: c.sp.def, thorns: 0, el: 'holy', id: c.id, age: -24 }; play(c.a, 'shaft', p.x, p.y, { dur: 6, follow: () => [G.player.x, G.player.y] }); flash('#fff6c4', 3, 2); hear('holy', 'boom'); glow(p.x, p.y - 40, 90, 'holy', 30); },
+  go(c, p) { c.dur = 40; G.buffs.ward = { t: c.sp.time, pow: c.sp.def, thorns: 0, el: 'holy', id: c.id, age: -24 }; play(c.a, 'shaft', p.x, p.y, { dur: 6, under: true, follow: () => [G.player.x, G.player.y] }); flash('#fff6c4', 3, 2); hear('holy', 'boom'); glow(p.x, p.y - 40, 90, 'holy', 30); },
   tick(c, p) { const s = since(c); if (s < 24) { lite(p.x, p.y - 60, 60, 'holy'); if (s % 2 === 0) spawn(p.x + rnd(-14, 14), p.y - rnd(60, 160), 0, 1.2, 'holy', 30, { k: 2 }); } if (s === 22) { burst(p.x, p.y - 64, 14, 'holy', { sp: 2.4, k: 2 }); shake(3); } },
   draw(c, ctx) { const s = since(c), p = G.player; if (s < 24) fr(ctx, c.a, 'big', Math.min(5, s >> 2), p.x, p.y - 130 + s * 2.8); },
 };
@@ -643,15 +661,12 @@ S.umbralorb = {
   // round the black sun: a ring of stolen light turning (the far side behind it, the near side across it), and a halo
   draw(c, ctx) {
     const q = c.orb; if (!q || q.dead) return; const t = q.t, R = Math.min(30, 12 + t * 0.5);
-    disc0(ctx, q.x, q.y, R * 1.5, screen('#04030c', 10)); disc0(ctx, q.x, q.y, R * 0.9, '#04030c');
-    ring(ctx, q.x, q.y, R + 14, (R + 14) * 0.95, 1, screen('#581466', 8));
-    ring(ctx, q.x, q.y, R * 1.9, R * 0.5, 2, '#82248a', (a) => Math.sin(a) < 0 && Math.cos(a * 3 - t * 0.2) > -0.2);
-    ring(ctx, q.x, q.y, R * 1.6, R * 0.42, 1, '#da86c8', (a) => Math.sin(a) < 0 && Math.cos(a * 2 - t * 0.3) > 0.3);
+    sweep(ctx, q.x, q.y, R * 2.1, R * 0.56, 3 + R / 12, ['#350a42', '#82248a'], 3, 0.86, t * 0.16, { half: -1 }); sweep(ctx, q.x, q.y, R * 1.6, R * 0.42, 2 + R / 16, ['#82248a', '#da86c8'], 2, 0.8, t * 0.24, { half: -1 });
+    disc0(ctx, q.x, q.y, R * 0.94 + 1.5, '#581466'); disc0(ctx, q.x, q.y, R * 0.94, '#04030c');
   },
   top(c, ctx) {
     const q = c.orb; if (!q || q.dead) return; const t = q.t, R = Math.min(30, 12 + t * 0.5);
-    ring(ctx, q.x, q.y, R * 1.9, R * 0.5, 2, '#ae46a8', (a) => Math.sin(a) >= 0 && Math.cos(a * 3 - t * 0.2) > -0.2);
-    ring(ctx, q.x, q.y, R * 1.6, R * 0.42, 1, '#cceeee', (a) => Math.sin(a) >= 0 && Math.cos(a * 2 - t * 0.3) > 0.3);
+    sweep(ctx, q.x, q.y, R * 2.1, R * 0.56, 4 + R / 9, ['#82248a', '#ae46a8'], 3, 0.86, t * 0.16, { half: 1 }); sweep(ctx, q.x, q.y, R * 1.6, R * 0.42, 2 + R / 12, ['#da86c8', '#fffbe6'], 2, 0.8, t * 0.24, { half: 1 });
   },
 };
 const setTimeout0 = (c, n, fn) => (c.later = c.later || []).push({ at: since(c) + n, fn });
@@ -706,9 +721,10 @@ S.leech = {
   },
   draw(c, ctx) {
     if (c.on) { const o = c.on, pts = this.cord(c, G.player, o), n = pts.length;
-      for (const [w, col] of [[6, '#2a0410'], [4, '#981020']]) { ctx.fillStyle = col; for (const [x, y] of pts) ctx.fillRect(Math.round(x) - CX - (w >> 1), Math.round(y) - CY - (w >> 1), w, w); }
-      ctx.fillStyle = '#d42a2a'; for (const [x, y] of pts) ctx.fillRect(Math.round(x) - CX - 1, Math.round(y) - CY - 2, 2, 1);
-      for (let k = 0; k < n; k++) { const ph = ((k + o.t * 0.5) % 9); if (ph < 2) { const [x, y] = pts[n - 1 - k]; ctx.fillStyle = '#2a0410'; ctx.fillRect(Math.round(x) - CX - 4, Math.round(y) - CY - 4, 8, 8); ctx.fillStyle = '#d42a2a'; ctx.fillRect(Math.round(x) - CX - 3, Math.round(y) - CY - 3, 6, 6); ctx.fillStyle = '#ff7a6a'; ctx.fillRect(Math.round(x) - CX - 2, Math.round(y) - CY - 2, 2, 2); } }
+      // a vein: thick where it has hold of them, thin at his hand, wet along its top; what it draws goes up it in swallows
+      const th = (k) => { const u = k / n, ph = ((n - k + o.t * 0.7) % 11) / 11, g = ph < 0.36 ? Math.sin((ph / 0.36) * Math.PI) : 0; return (3.4 - 2 * u) + g * 2.6; };
+      for (const [e, col] of [[1, '#2a0410'], [0, '#981020']]) for (let k = 0; k < n; k++) { const [x, y] = pts[k], q = pts[Math.min(n - 1, k + 1)], r = th(k) + e; disc0(ctx, x, y, r, col); disc0(ctx, (x + q[0]) / 2, (y + q[1]) / 2, r, col); }
+      for (let k = 0; k < n - 1; k++) { const r = th(k), [x, y] = pts[k], q = pts[k + 1]; ctx.fillStyle = '#d42a2a'; ctx.fillRect(Math.round(x) - CX - 1, Math.round(y - r * 0.6) - CY, 3, 1); ctx.fillRect(Math.round((x + q[0]) / 2) - CX - 1, Math.round((y + q[1]) / 2 - r * 0.6) - CY, 3, 1); if (r > 4.6) { ctx.fillStyle = '#ff7a6a'; ctx.fillRect(Math.round(x) - CX - 2, Math.round(y - r * 0.6) - CY, 3, 1); } }
       lite(o.x, o.y, 30, 'blood'); fr(ctx, c.a, o.t > 45 ? 'fat' : 'latch', (o.t >> 2) % 4, o.x, o.y); }
     if (c.back) fr(ctx, c.a, c.back.fat ? 'fat' : 'orb', (c.t >> 2) % 4, c.back.x, c.back.y, c.back.f); },
 };
