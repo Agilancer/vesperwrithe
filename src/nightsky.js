@@ -36,7 +36,7 @@ export const garthSky = (o = {}) => ({ night: 'woods_nightA', up: o.up || 0, L: 
 // The Undercroft's (src/areas/undercroft.js): no sky. What is seen through its arches is more of it: the vaults going back, pier
 // behind pier, a lantern left burning down one of them (tools/art/castle/cellar_deep.mjs). o.wet: the cistern's, in black water.
 // the Long Library beyond a room: gallery over gallery of books, and nearer the ends of the cases, a green lamp on one here and there (tools/art/castle/stacks_far.mjs)
-export const stacksDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: [{ s: 'st_far', p: 0.12, y: o.y ?? 360, dx: o.dx || 0 }, { s: 'st_near', p: 0.3, y: o.y ?? 360, dx: o.dx || 0 }] });
+export const stacksDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: [{ s: 'st_far', p: 0.12, y: o.y ?? 660, dx: o.dx || 0 }, { s: 'st_near', p: 0.3, y: o.y ?? 660, dx: o.dx || 0 }] });
 export const cellarDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: o.wet ? [{ s: 'uc_wetfar', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'uc_wetnear', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] : [{ s: 'uc_deep', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'uc_piers', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] });
 // The Royal Chapel's (src/areas/chapel.js): the rest of the great church beyond its arcades, the lit glass of the east end far
 // down it, and under the floor (o.low) the crypt's vaults with their candles
