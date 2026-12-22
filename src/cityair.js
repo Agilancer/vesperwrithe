@@ -104,10 +104,10 @@ function feathers(g, [x0, x1, foot = 1e9], t, cx, cy) {
 // rain: near drops that break where they land, and fainter ones farther off that do not. What each column of the room gets wet
 // at is looked up once
 const wet = { room: null, y: null }, RAIN = ['#5d6c88', '#43567a', '#2e3c58', '#93a3b8'];
-function rain(g, [x0, x1], t, cx, cy) {
+function rain(g, [x0, x1, out], t, cx, cy) {
   const r = G.room; if (wet.room !== r) { wet.room = r; wet.y = new Int16Array(r.w); for (let i = 0; i < r.w; i++) { let j = 2; while (j < r.h && !tile(i * TILE + 8, j * TILE + 8)) j++; wet.y[i] = j * TILE; } }
   const W = G.ww + 70, H = G.wh + 60; for (let i = 0; i < 48; i++) { const far = i > 27, v = far ? 5.2 : 7 + (i % 4) * 0.6, q = (hash(i, 5) * H + t * v) / H, m = floor(q), y = frac(q) * H - 12, X = round(hash(i, m) * W - y * 0.16), wx = X + cx; if (wx < x0 || wx > x1) continue;
-    const Y = round(y), foot = wet.y[clamp(floor(wx / TILE), 0, r.w - 1)] - cy, d = Y - foot; if (far) { if (d < -30) { g.globalAlpha = 0.55; box(g, RAIN[2], X, Y, 1, 5); } continue; }
+    const Y = round(y), foot = out ? 1e9 : wet.y[clamp(floor(wx / TILE), 0, r.w - 1)] - cy, d = Y - foot; if (far) { if (d < -30) { g.globalAlpha = 0.55; box(g, RAIN[2], X, Y, 1, 5); } continue; }
     if (d < 0) { g.globalAlpha = 0.6; box(g, RAIN[1], X + 1, Y - 5, 1, 5); g.globalAlpha = 0.8; box(g, RAIN[0], X, Y, 1, min(5, -d)); } else if (d < v * 5) { const k = floor(d / v); g.globalAlpha = k > 3 ? 0.4 : 0.75; if (k < 1) box(g, RAIN[3], X - 1, foot - 2, 3, 1); else { box(g, RAIN[0], X - 1 - k, foot - 1 - min(k, 5 - k), 2, 1); box(g, RAIN[0], X + k, foot - 1 - min(k, 5 - k), 2, 1); } } } g.globalAlpha = 1;
 }
 // behind the walls and the ground (src/main.js render)
