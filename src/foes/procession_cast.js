@@ -31,7 +31,7 @@ export const cast = [
   [26,"Keelborn","wharf_1",312,368,26,68,"anchor splinters breach"],
   [27,"Escape Artist","oubliette_8y",2248,368,16,62,"butt shackle scramble"],
   [28,"Leech Duelist","aqueduct_39",424,1168,14,68,"fence latch whip"],
-  [29,"Moth Confessor","cloister_f",168,1168,18,82,"dust fold proboscis"],
+  [29,"Moth Confessor","cloister_f",344,1168,18,82,"dust fold proboscis"],
   [30,"Quench Knight","foundry_68",632,368,23,89,"slag temper smash"],
   [31,"Apothecary's Mistake","lab_2b",312,368,19,68,"drip spray jet"],
   [32,"Librarian’s Hands","stacks_26",440,1168,21,63,"flick clap sigil"],

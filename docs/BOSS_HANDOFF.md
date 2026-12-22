@@ -200,7 +200,7 @@ Redo all of it: wall, floor and its edge, ceiling, pillars, door surrounds, ledg
 - `src/roomedits.js` holds edits the owner made by hand. Never edit it, and never paint over their placement.
 
 **How the Bull's was built, as a pattern to copy.** `tools/art/barbican/arena.mjs` and its `_arena_*.mjs` parts paint the pieces, and `winchHouse()` in `src/areas/barbican.js` lays them. The city's other districts were repainted on 22 December with their boss rooms left as they were for this work: in
-`src/areas/chainmarket.js` look for `dukesHall`, in `cinder.js` for `chandlersHall`, in `dukesrow.js` for `dukesGarden`.
+`src/areas/chainmarket.js` look for `dukesHall` (done since: it is painted whole, `tools/art/phobos/dukeshall.mjs`), in `cinder.js` for `chandlersHall`, in `dukesrow.js` for `dukesGarden`.
 
 ---
 

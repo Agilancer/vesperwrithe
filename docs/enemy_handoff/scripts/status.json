@@ -47,17 +47,16 @@
   "procession_40"
  ],
  "unfinished": [
-  "blinker",
-  "emberadept"
+  "chainman",
+  "bloodacolyte",
+  "bonewitch"
  ],
  "again": [
   "rimemagus",
   "stormmagus",
   "wardweaver",
   "necromancer",
-  "bonewitch",
   "blindaugur",
-  "bloodacolyte",
   "witch",
   "cultist",
   "hexer",
@@ -89,6 +88,8 @@
   "procession_10"
  ],
  "done": [
+  "blinker",
+  "emberadept",
   "procession_01",
   "procession_02",
   "procession_03",
