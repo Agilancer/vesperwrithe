@@ -43,7 +43,7 @@ export async function loadArt(onProgress = () => {}) {
   for (const [name, a] of Object.entries(data.atlases)) { if (a.lazy) { LAZY[name] = a; continue; } jobs.push(loadImg(a.src).then((im) => { a.img = im; a.flip = mirrored(im); a.tints = {}; ART.atlases[name] = a; tick(); })); }
   for (const [id, r] of Object.entries(data.rooms)) { ART.rooms[id] = r; r.img = { back: [], tiles: [], front: [] }; for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((src, i) => { if (src) jobs.push(loadImg(src).then((im) => { r.img[k][i] = im; tick(); })); });
     if (r.cloth) jobs.push(loadImg(r.cloth.src).then((im) => { r.cloth.img = im; tick(); }, () => tick())); }   // the cloth of its flags out of doors, to wave (src/flags.js; without it they hang as painted)
-  for (const [name, s] of Object.entries(data.sky)) jobs.push(loadImg(s.src).then((im) => { s.img = im; ART.sky[name] = s; tick(); }));
+  for (const [name, s] of Object.entries(data.sky)) if (s.lazy) SKIES[name] = s; else jobs.push(loadImg(s.src).then((im) => { s.img = im; ART.sky[name] = s; tick(); }));
   await Promise.all(jobs);
   return ART;
 }
@@ -78,6 +78,14 @@ export function need(name) {
   }, () => { a.loading = false; a.again = performance.now() + 3000; });   // (it is wanted every tick: not asked for sixty times a second)
   return false;
 }
+// a far country's pictures (art.json `lazy: true`), fetched as they are wanted: the room he is in asks for its own and for
+// those of the rooms its doors lead to, and what neither names is let go (src/world.js enterRoom)
+const SKIES = {};
+export function needSky(name) {
+  const s = SKIES[name]; if (!s || ART.sky[name] || s.loading || s.again > performance.now()) return !!ART.sky[name];
+  s.loading = true; loadImg(s.src).then((im) => { s.loading = false; s.img = im; ART.sky[name] = s; }, () => { s.loading = false; s.again = performance.now() + 3000; }); return false;
+}
+export function keepSkies(names) { for (const n of Object.keys(SKIES)) if (!names.has(n) && ART.sky[n]) { ART.sky[n].img = null; delete ART.sky[n]; } for (const n of names) needSky(n); }
 export const isLazy = (name) => !!LAZY[name];
 // an atlas's frames and meta, loaded or not (a lazy atlas is described in art.json before its picture is fetched)
 export const atlasMeta = (name) => ART.atlases[name] || LAZY[name] || null;

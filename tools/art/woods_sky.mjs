@@ -4,3 +4,6 @@ import { moons } from './woods_distance.mjs';
 import { VISTA } from './woods_vista.mjs';
 export const SKIES = { ...moons, ...VISTA };
 export const bakeWoodsSky = () => Object.fromEntries(Object.entries(SKIES).map(([k, f]) => [k, f()]));
+// the moons and the common night hang over other lands too and are held from the start; the rest is fetched as he comes near
+// (src/assets.js needSky) and let go behind him: 45 MB unpacked
+export const skyMeta = (k) => (/^woods_(moon\w*|night)$/.test(k) ? {} : { lazy: true });

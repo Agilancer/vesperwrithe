@@ -18,7 +18,7 @@ import * as SOIL from './woods_soil.mjs';
 import { GROVE, ledgeTiles } from './woods_grove.mjs';
 import { LAY, LOGS, ROOFROOTS } from './woods_lay.mjs';
 import { smoke } from './smoke.mjs';
-export { bakeWoodsSky } from './woods_sky.mjs';
+export { bakeWoodsSky, skyMeta } from './woods_sky.mjs';
 
 const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
 const put = (a, name, img, ox = 0, oy = 0) => { a.items.push({ name, img, ox, oy, meta: {} }); };

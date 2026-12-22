@@ -174,6 +174,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   down the river, fireflies and their light on the water, corpse-lights that draw off from him, crows, fish, moths, sparks and smoke, ash and
   embers. One small pool for what falls or is kicked up, the rest read off the clock; a speck is a shape, nothing crosses the ground's cut
   face, nothing is drawn when the system asks for less motion, and it stays under 200 rectangles a frame (a tenth of a millisecond).
+  The smoke over the burning city is live too (`src/plumes.js`: billows climbing behind its roofs, painted size by size in
+  `tools/art/smoke.mjs`); give another far fire its smoke with a `plumes` layer in a sky's list.
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`; kinds in its header): ambush, vigil, snuff, hunt, kindle, toll, ward, nests,

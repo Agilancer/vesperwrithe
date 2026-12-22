@@ -13,7 +13,7 @@ import { bakeIcon } from './art/icon.mjs';
 import { bakeTiles, bakeGates } from './art/tiles.mjs';
 import { bakeDoors } from './art/door.mjs';
 import { KINDS, GEN, leafOf, leafKey } from '../src/doorkinds.js';
-import { bakeWoods, bakeWoodsSky } from './art/woods.mjs';
+import { bakeWoods, bakeWoodsSky, skyMeta } from './art/woods.mjs';
 import * as V from './art/env.mjs';
 import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR, FOLK as FK, FOES_GARRISON as FG } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
@@ -97,7 +97,7 @@ sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], 
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
 sky('nave', hallFar(), {});
 sky('bm_roofs', town.farRoofs(), {});
-for (const [k, im] of Object.entries(bakeWoodsSky())) sky(k, im, {});   // the night wood, far to near, and the trunks before it
+for (const [k, im] of Object.entries(bakeWoodsSky())) sky(k, im, skyMeta(k));   // the night wood, far to near, and the trunks before it
 for (const [n, img] of phobosSkies()) sky(n, img, {});   // the city's skyline: its wall, the castle over it, each district's roofs
 
 // the game's icon: Straker against the moon (browser tab, home screen, installed app)
