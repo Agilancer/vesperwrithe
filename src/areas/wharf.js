@@ -149,7 +149,7 @@ const ROOM = {
   // The wheel house: the great wheel itself, and the hand-crank it will turn for one man on.
   wharf_e(r, K) { K.air(1, 2, 38, 22); },
   // The harbour-master's: the river through the bars of his window.
-  wharf_g(r, K) { over(r, { fx: 0.4, y: 78 }, { up: 60 }); K.air(1, 2, 38, 22); },
+  wharf_g(r, K) { over(r, { fx: 0.4, y: 78 }, { up: 60 }); },
   // The far wayring, under the culvert: up its stair and the leaf is behind you.
   wharf_h(r, K) { K.air(1, 2, 38, 22); flight(K, 11, 22, 21, 1); lip(K, 32, 33); },
 };
@@ -168,7 +168,7 @@ function oldSilt(r, K) {
 
 export function buildWharf(r, inside) {
   const f = ROOM[r.id];
-  if (f && !['relic', 'vest', 'warp'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
+  if (f && !['relic', 'vest', 'warp', 'save'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
   if (r.kind === 'boss') return oldSilt(r, K);
   if (r.gate === 'dark') K.air(1, 7, 38, 17);   // (nothing hangs from the wreckers' vault)
