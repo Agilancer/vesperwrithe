@@ -18,9 +18,10 @@ const WORD = ['w_me', 'w_mine', 'w_more', 'w_bow'], WW = [15, 24, 26, 20];
 export const all = {
   name: 'Velscour, Entirely', atlas: A, share: 0.28, tall: 520, base: TOP,
   enter(e, F) { e.x = e.m; e.y = TOP; e.face = 1; e.oy = 0; e.hide = false; e.last = ''; e.n5 = 0; e.arm = {}; e.lookX = 0; go(e, 'rest'); e.rest = 40; pose(e, F); },
-  scene(e, F) { e.y = TOP; e.fist = null; pose(e, F); if (e.jaw > 3) { e.fc = e.jaw > 6 ? 2 : 1; e.cry = 1; } },
+  scene(e, F) { e.arm = e.arm || {}; e.y = TOP; e.fist = null; pose(e, F); if (e.jaw > 3) { e.fc = e.jaw > 6 ? 2 : 1; e.cry = 1; } },
   swell(e, t) { pose(e); e.fc = 5; void t; },
   felled(e, t) { pose(e); e.fc = t < 40 ? 6 : 7; e.cond = ['conduct_oh', min(3, floor(t / 10))]; for (const s of [-1, 1]) e.arm[s] = ['flat', 1]; },
+  open: (e) => (e.st === 'breath' && e.throat ? [e.m, e.fl - 30] : e.fistOn && e.fist ? [e.fist[0] + 46, e.fl - 30] : null),
   rate: (e) => (e.fistOn ? 1 : e.st === 'breath' && e.throat ? 1.6 : e.st === 'furnace' ? 0.7 : 0.5),
   think(e, F, tm) {
     const p = F.p, dx = p.x - e.m, s = dx < 0 ? -1 : 1, hurt = low(e), rest = (n) => { go(e, 'rest'); e.rest = hurt ? n * 0.55 : n; }; pose(e, F); e.fistOn = false; e.fist = null; e.throat = false; e.cry = 0;

@@ -18,6 +18,7 @@ export const four = {
   scene(e, F) { if (!e.hs) four.enter(e, F); e.look = null; e.hs.forEach((h) => { if (!h.dead) { h.st = 'idle'; h.tm = 0; idle(e, F, h); h.fr = e.jaw > 3 && (e.t >> 4) % N === h.i ? 1 : 0; settle(h, 0.05); } }); },
   swell(e, t) { if (!e.hs) return; e.hs.forEach((h) => { h.fr = 5; h.st = 'idle'; h.tx = e.m + REST[h.i][0] * 0.5; h.ty = e.fl - 150 - 30 * h.i + sin(t * 0.7 + h.i) * 12; settle(h, 0.06); }); },
   felled(e, t) { e.look = null; if (!e.hs) return; e.hs.forEach((h) => { const up = h.said && e.t - h.said < 5; h.fr = h.jaw > 3 ? 1 : up ? 0 : 6; h.tx = e.m + REST[h.i][0] * 1.05; h.ty = e.fl - (up ? 96 : 62); settle(h, up ? 0.05 : 0.03); }); void t; },
+  open: (e) => { const h = e.hs && e.hs.find((q) => q.spent && !q.dead); return h ? [h.x, h.y] : null; },
   rate(e) { const h = e.hit; return h && h.spent ? 1.25 : 0.7; },
   hit(e, dmg, F) {   // the head he struck has it; when its quarter is gone it is gone
     const h = e.hit; if (!h) return; const d = min(dmg, h.hp); h.hp -= d; h.hurt = 10; if (h.hp <= 0.5 && !h.dead) { h.dead = true; h.st = 'dead'; h.tm = 0; h.hp = 0; F.sfx('groan'); F.sfx('slam'); F.shake(12); F.freeze(8); chips(e, F, h.x, h.y, 12, 6); if (e.look && e.look.h === h) e.look = null; const left = e.hs.filter((q) => !q.dead); if (left.length) { const w = left[floor(Math.random() * left.length)]; w.fr = 1; say(F, FELL[h.i], w); } }
@@ -27,19 +28,23 @@ export const four = {
     const p = F.p, live = e.hs.filter((h) => !h.dead), busy = live.filter((h) => h.st !== 'idle'), few = live.length <= 2; void tm;
     if (--e.wait <= 0 && (busy.length === 0 || (few && busy.length === 1 && busy[0].spent))) { const o = live.filter((h) => h.st === 'idle' && h.i !== e.lastH), h = o.length ? o[floor(Math.random() * o.length)] : live.find((q) => q.st === 'idle'); if (h) { h.st = 'act'; h.tm = 0; h.spent = false; e.lastH = h.i; e.wait = few ? 26 : 40; if (++e.said % 4 === 2 && live.length > 1) say(F, QUIP[h.i], h); } }
     for (const h of e.hs) { h.tm++; if (h.hurt > 0) h.hurt--; if (h.dead) { h.fr = 6; h.tx = e.m + ROOT[h.i][0] * 1.7; h.ty = e.fl - 40; settle(h, 0.03); if (h.y > e.fl - 46 && !h.down) { h.down = 1; F.sfx('thud'); F.shake(6); dust(e, h.x, e.fl); } continue; } if (h.st === 'idle') { idle(e, F, h); settle(h, 0.045); } else ACT[h.i](e, F, h, h.tm, p); if (h.hurt > 4 && h.fr < 3) h.fr = 5; }
+    const M = F.G.msg; if (M && M.of && e.hs.includes(M.of)) { M.x = M.of.x; M.y = over(M.of); }   // (what a head says goes about with it)
     // whichever of them his blade is nearest
     let b = null, m = 1e9; for (const h of live) { const d = hypot(h.x - p.x, (h.y - (p.y - 30)) * 1.1) - (h.spent ? 30 : 0); if (d < m) { m = d; b = h; } } e.hit = b; e.box = b ? [b.x - 46, b.y - 52, 92, 108] : [e.m - 60, e.fl - 120, 120, 120]; e.x = e.m;
   },
   draw(e, B, F, tint) {
     const C = (n) => clip(e, F, n, A), nk = C('neck'), nb = C('neckb'), hp = C('heap'), T = (h) => tint || (h.hurt === 10 ? 'hit1' : null); if (!nk || !e.hs) return;
     B.put('shade3', e.m, e.fl); for (const k of [1, 2, 0, 3]) neck(e, B, e.hs[k], nk, nb, tint); B.pose(hp, [0, 1, 0, 1][(e.t >> 4) & 3], e.m, e.fl, false, tint, A);
-    if (e.look && e.look.on) { const L = e.look, h = L.h, s = h.flip ? -1 : 1; for (const o of [0, 9]) beam(B, h.x + s * (30 - o), h.y - 4 - o * 0.4, L.x, L.y, 5, [VIO[2], VIO[3], VIO[5]]); } else if (e.look) { const L = e.look, h = L.h, s = h.flip ? -1 : 1; if ((e.t >> 1) & 1) beam(B, h.x + s * 28, h.y - 4, L.x, L.y, 1, [VIO[3]]); }
-    for (const h of [...e.hs].sort((a, b) => (b.dead - a.dead) || ORD[a.i] - ORD[b.i])) B.pose(C('n' + h.i), h.fr, h.x, h.y, h.flip, T(h), A);
+    // (what hangs under a head that is down lies on the floor: it does not go through the face of it)
+    const c = B.ctx, V = F.G; c.save(); c.beginPath(); c.rect(0, 0, V.ww || V.vw, e.fl + 3 - B.oy); c.clip();
+    for (const h of [...e.hs].sort((a, b) => (b.dead - a.dead) || ORD[a.i] - ORD[b.i])) B.pose(C('n' + h.i), h.fr, h.x, h.y, h.flip, T(h), A); c.restore();
+    if (e.look && e.look.on) { const L = e.look, h = L.h, s = h.flip ? -1 : 1; for (const o of [0, 9]) beam(B, h.x + s * (24 + o), h.y - 2 - o * 0.1, L.x, L.y, 5, [VIO[2], VIO[3], VIO[5]]); } else if (e.look) { const L = e.look, h = L.h, s = h.flip ? -1 : 1; if ((e.t >> 1) & 1) beam(B, h.x + s * 27, h.y + 8, L.x, L.y, 1, [VIO[3]]); }
   },
   head: (e) => [e.hs && e.hs.find((h) => !h.dead) ? e.hs.find((h) => !h.dead).x : e.m, e.fl - 280],
 };
 const ORD = { 1: 0, 2: 1, 0: 2, 3: 3 };
-const say = (F, text, h) => { F.G.msg = { text, t: 0, x: h.x, y: h.y - 20, life: 130, lord: true }; };
+const over = (h) => h.y - 66;
+const say = (F, text, h) => { F.G.msg = { text, t: 0, x: h.x, y: over(h), life: 130, lord: true, of: h }; };
 // a head goes where it means to on a spring; k: how hard
 function settle(h, k, damp = 0.82) { h.vx = (h.vx + (h.tx - h.x) * k) * damp; h.vy = (h.vy + (h.ty - h.y) * k) * damp; h.x += h.vx; h.y += h.vy; }
 function idle(e, F, h) { const [x, y] = REST[h.i], t = e.t * 0.03 + h.i * 1.9; h.tx = e.m + x + sin(t) * 12; h.ty = e.fl + y + sin(t * 1.7) * 8; h.fr = 0; h.flip = F.p.x < h.x - 8; h.spent = false; }
@@ -59,9 +64,9 @@ const ACT = [
   // the fire
   (e, F, h, t, p) => { if (t === 1) { h.sd = p.x < e.m ? -1 : 1; F.sfx('groan'); } h.flip = h.sd < 0; const reach = () => F.clamp(p.x - h.sd * 96, e.m - 380, e.m + 380);
     if (t < 50) { h.fr = 3; h.tx = reach(); h.ty = e.fl - 168; settle(h, 0.05); if (t === 28) F.telegraph(e, 'heavy', 22, { hold: false }); if (t % 5 === 0) motes(e, F, h.x + h.sd * 40, h.y + 20, 2, 12); return; }
-    if (t < 50 + 84) { h.fr = 4; h.tx += h.sd * 0.55; h.ty = e.fl - 158; settle(h, 0.04); const x0 = h.x + h.sd * 40, y0 = h.y + 22, L = min(1, (t - 50) / 16); if (t % 9 === 5) { F.sfx('fire'); F.shake(2); } for (let i = 0; i < 2; i++) { const a = F.rnd(0.62, 1.16); fx(e, 'puff', x0, y0, { vx: h.sd * cos(a) * 6.4, vy: sin(a) * 6.4, life: 26, n: (t + i) & 7 }); } if (t % 7 === 0 && L === 1) fx(e, 'lick', h.x + h.sd * F.rnd(60, 170), e.fl);
+    if (t < 50 + 84) { h.fr = 4; h.tx += h.sd * 0.55; h.ty = e.fl - 158; settle(h, 0.04); const x0 = h.x + h.sd * 40, y0 = h.y + 58, L = min(1, (t - 50) / 16); if (t % 9 === 5) { F.sfx('fire'); F.shake(2); } for (let i = 0; i < 2; i++) { const a = F.rnd(0.62, 1.16); fx(e, 'puff', x0, y0, { vx: h.sd * cos(a) * 6.4, vy: sin(a) * 6.4, life: 26, n: (t + i) & 7 }); } if (t % 7 === 0 && L === 1) fx(e, 'lick', h.x + h.sd * F.rnd(60, 170), e.fl);
       zap(e, F, h.sd > 0 ? [h.x + 46, e.fl - 118 * L, 40, 118 * L] : [h.x - 86, e.fl - 118 * L, 40, 118 * L], 0.44, h.x); if (L === 1) zap(e, F, h.sd > 0 ? [h.x + 70, e.fl - 70, 104, 70] : [h.x - 174, e.fl - 70, 104, 70], 0.44, h.x); return; }
-    if (t === 134) h.hx = h.x; droop(e, F, h, 80, 134, (t >> 3) & 1); if (h.spent && t % 20 === 0) { F.sfx('step'); fx(e, 'vpuff', h.x + h.sd * 44, h.y + 24, { vx: h.sd, vy: -0.6 }); } },
+    if (t === 134) h.hx = h.x; droop(e, F, h, 80, 134, (t >> 3) & 1); if (h.spent && t % 20 === 0) { F.sfx('step'); fx(e, 'vpuff', h.x + h.sd * 46, h.y + 46, { vx: h.sd, vy: -0.6 }); } },
   // the tears
   (e, F, h, t, p) => { h.flip = p.x < h.x - 30 ? true : p.x > h.x + 30 ? false : h.flip; if (t < 30 + 5 * 30) { h.fr = t < 26 ? 3 : 4; h.tx = F.clamp(p.x + (h.flip ? 26 : -26), e.m - 420, e.m + 420); h.ty = e.fl - 206; h.vx = F.clamp(h.vx, -1.7, 1.7); settle(h, 0.03);
       if (t >= 30 && (t - 30) % 30 === 0) { F.sfx('glint'); const x = h.x + (h.flip ? -34 : 34); F.rune(x, e.fl, 34, { w: 22 }); F.shoot(e, { x, y: h.y + 6, vx: 0, vy: 0.6, g: 0.16, r: 6, dmg: share(e, F, 0.34), life: 200, atlas: A1, frames: ['tear0', 'tear1', 'tear2', 'tear1'], dur: 4, ghost: true, think: (s) => { if (s.y >= e.fl - 6 && !s.dead) { s.dead = true; raise(e, F, s.x, 'abc'[(s.t + t) % 3], { warn: 0, life: 620, dmg: 0.3, most: 7 }); } } }); } return; }

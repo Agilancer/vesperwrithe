@@ -15,9 +15,10 @@ const A = 'boss_spire_still', REACH = [128, 170, 212, 250], SLAP = [[0, 12], [1,
 export const mount = {
   name: 'Velscour, the Larger Still', atlas: A, share: 0.2, tall: 290,
   enter(e, F) { e.x = e.m; e.y = e.fl; e.face = 1; e.oy = 0; e.hide = false; e.last = ''; e.n3 = 0; e.arm = {}; go(e, 'rest'); e.rest = 34; e.fist = null; e.pull = 0; pose(e, F); for (const s of [-1, 1]) raise(e, F, e.m + s * 296, 'b', { warn: 20, life: 3000, most: 6 }); },
-  scene(e, F) { e.y = e.fl; e.fist = null; pose(e, F); if (e.jaw > 3) e.hd[1] = 1; },
+  scene(e, F) { e.arm = e.arm || {}; e.y = e.fl; e.fist = null; pose(e, F); if (e.jaw > 3) e.hd[1] = 1; },
   swell(e, t) { pose(e); for (const s of [-1, 1]) for (const k of [0, 1, 2]) e.arm[s * (k + 1)] = ['aout', k]; e.bd = ['choke', (t >> 2) & 1]; e.hd = ['hhurt', 0]; },
   felled(e, t) { mount.swell(e, t); },
+  open: (e) => (e.st === 'choke' ? [e.m, e.fl - 60] : e.fistOn && e.fist ? [e.fist[0] + 38, e.fl - 30] : null),
   rate: (e) => (e.st === 'choke' ? 1.6 : e.fistOn ? 1 : 0.4),
   think(e, F, tm) {
     const p = F.p, dx = p.x - e.m, s = dx < 0 ? -1 : 1, rest = (n) => { go(e, 'rest'); e.rest = low(e) ? n * 0.6 : n; }; pose(e, F); e.fistOn = false; e.onGlass = null;

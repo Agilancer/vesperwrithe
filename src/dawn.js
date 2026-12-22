@@ -120,14 +120,21 @@ function light(w, n, mid, fy, pan) {   // the picture at step n of the light
   const A = atlasMeta('dawnvista').vista, Q = A.steps[n], s = clamp(V.sun, 0, 3), k0 = A.steps[Math.floor(s)].k, k1 = A.steps[Math.min(3, Math.floor(s) + 1)].k, up = k0 + (k1 - k0) * smooth(s - Math.floor(s)), sy = fy + A.sun.from + (A.sun.to - A.sun.from) * up, D = (f, x, y) => draw(w, 'dawnvista', f, Math.round(x), Math.round(y));
   for (const L of A.layers) { const x = mid + pan * L.p + (L.x || 0), y = fy + (L.y || 0), f = !Q.lit && L.before ? L.before : L.s;
     if (L.s === 'sky') D(Q.sky, mid, fy);
-    else if (L.sun) { if (Q.sun && (L.s === 'sun' || +L.s[4] < Q.halo)) D(L.s === 'sun' ? Q.sun : L.s, mid + A.sun.x, sy); }
+    else if (L.sun) { if (Q.sun && (L.s === 'sun' || +L.s[4] > 2 - Q.halo)) D(L.s === 'sun' ? Q.sun : L.s, mid + A.sun.x, sy); }
     else if (L.s === 'birds') { if (Q.lit) D('birds' + (Math.floor(V.t / A.birds.dur) % A.birds.frames), x - 190 + (V.flock || 0) * 0.42, y - (V.flock || 0) * 0.05); }
     else if (L.s === 'banner') D(f + (Math.floor(V.t / A.banner.dur) % A.banner.frames), x, y);
     else if (L.wrap) { let q = Math.round(x + V.t * L.drift) % L.wrap; if (q > 0) q -= L.wrap; for (; q < G.ww; q += L.wrap) D(f, q, y); }
     else D(f, x, y);
     if (L.s === 'near') { SM = SM || { smoke: A.chimneys }; chimneys(w, smokes(SM), -Math.round(x), -fy); } }
 }
-function people(w, pose, X, fy) {
+// the sun down the right of them: whatever of the two has open air on that side of it, one pixel of gold
+let pair = null, rim = null;
+function people(w, pose, X, fy, lit) {
+  if (!lit) { figures(w, pose, X, fy); return; } const W = 180, H = 130; pair = pair || canvasOf(W, H); rim = rim || canvasOf(W, H); const a = pair.getContext('2d'), b = rim.getContext('2d'); a.clearRect(0, 0, W, H); figures(a, pose, W >> 1, H - 10);
+  b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, W, H); b.drawImage(pair, 0, 0); b.globalCompositeOperation = 'destination-out'; b.drawImage(pair, -1, 0); b.globalCompositeOperation = 'source-in'; b.fillStyle = '#f8e09a'; b.fillRect(0, 0, W, H);
+  w.drawImage(pair, X - (W >> 1), fy - H + 10); w.drawImage(rim, X - (W >> 1), fy - H + 10);
+}
+function figures(w, pose, X, fy) {
   const p = G.player, q = P.stevie; if (!q) return; const him = (x, up = 0) => drawPlayer(w, Math.round(p.x) - Math.round(X + x), Math.round(p.y) - fy + up);
   if (pose === 'lean') { him(6); paint(w, { ...q, clip: 'lean', face: 1, f: V.next ? 0 : Math.min(5, Math.floor(V.lt / 10)) }, X - 5, fy); return; }   // her head on his shoulder, their faces to the sun
   him(V.hx, q.clip === 'hug' ? LIFT[Math.min(q.f, 13)] : 0); paint(w, q, X + V.sx, fy);
@@ -135,7 +142,7 @@ function people(w, pose, X, fy) {
 function stage(w, cx, cy, C) {
   const fy = G.wh - FOOT(), pan = Math.round((1 - smooth(V.t / 700)) * 90), mid = Math.round(G.ww / 2), X = mid + pan; V.mx = X; V.fy = fy; if (V.sun > 2) V.flock = (V.flock || 0) + 1; if (V.pose === 'lean') V.lt = (V.lt || 0) + 1;
   w.fillStyle = '#141640'; w.fillRect(0, 0, G.ww, G.wh); if (!need('dawnvista')) return; const s = Math.min(3, V.sun), n = Math.min(3, Math.floor(s)), k = s - n, lv = Math.round((V.next ? V.d : k) * 16);
-  const all = (g, m, pose) => { light(g, m, mid, fy, pan); people(g, pose, X, fy); }; all(w, n, V.pose); if (!lv) return;
+  const all = (g, m, pose) => { light(g, m, mid, fy, pan); people(g, pose, X, fy, m > 1); }; all(w, n, V.pose); if (!lv) return;
   if (!mix || mix.width !== G.ww || mix.height !== G.wh) mix = canvasOf(G.ww, G.wh); const g = mix.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; all(g, V.next ? n : Math.min(3, n + 1), V.next || V.pose);
   g.globalCompositeOperation = 'destination-out'; g.fillStyle = screen('#000', 16 - lv); if (lv < 16) g.fillRect(0, 0, G.ww, G.wh); g.globalCompositeOperation = 'source-over'; w.drawImage(mix, 0, 0);
 }
@@ -149,5 +156,5 @@ export function dawn(done) {
     camera: () => [G.player.x - 40, F + 26, 0.06],
     world: (g, cx, cy) => { drawCat(g, cx, cy); for (const q of Object.values(P)) paint(g, q, q.x - cx, F - cy); },
     over: (g, C) => { if (C.card) { C.card.t++; const t = sentence(C.card.text), a = C.card.t; if (a > 14 && a < 96) read(g, t, (G.vw - readW(t)) >> 1, (G.vh >> 1) - 6, a < 24 || a > 86 ? '#5a5f82' : '#fffbe6'); } },
-    end: () => { clear(); P = {}; V = null; if (mix) { mix.width = mix.height = 0; mix = null; } done(); } });
+    end: () => { clear(); P = {}; V = null; if (mix) { mix.width = mix.height = 0; mix = null; } for (const c of [pair, rim]) if (c) c.width = c.height = 0; pair = rim = null; done(); } });
 }

@@ -25,7 +25,8 @@ export function screen(ctx, col, level) { const k = col + level; if (PATS[k]) re
 // ---------------------------------------------------------------- blows
 export const go = (e, st) => { e.st = st; e.tm = 0; };
 // a share of his strength; and a box in the room [x, y, w, h] that does it to the man in it (fromX: which way he is thrown)
-export const share = (e, F, k) => max(1, ceil(F.st(e).atk * k));
+const HEFT = 1.25;                         // (set against the fight he had before: tools/lord_bots.mjs)
+export const share = (e, F, k) => max(1, ceil(F.st(e).atk * k * HEFT));
 export const zap = (e, F, b, k, fromX = b[0] + b[2] / 2) => { if (e.harmless) return false; ZB.x = fromX; ZB.y = 0; return F.strike(ZB, [b[0] - fromX, b[1], b[2], b[3]], share(e, F, k)); };
 export const inside = (F, b) => { const p = F.p; return !p.dead && p.x + 6 > b[0] && p.x - 6 < b[0] + b[2] && p.y > b[1] && p.y - 50 < b[1] + b[3]; };
 export const ground = (e, F, x, y0 = e.fl - 44, y1 = e.fl + 6) => F.floorAt(x, y0, y1, true) ?? e.fl;

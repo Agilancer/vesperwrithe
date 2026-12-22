@@ -80,6 +80,7 @@ export default {
       case 'collapse': falling(e, F, tm); break;
       default: tickGlass(e, F); f.think(e, F, tm);
     }
+    e.cue = f && f.open && !e.untargetable ? f.open(e) : null; e.openT = e.cue ? 30 : 0;   // (where he can be got at now: what a bot goes by, tools/lord_bots.mjs)
     // the next body's picture is asked for while this one still stands
     if (f && e.form < 4 && e.hp < e.hpMax * 0.6) F.need(FORMS[e.form + 1].atlas);
     e.state = e.st; e.camX = e.form >= 2 || e.man ? e.m : e.hide ? null : e.x; e.tall = f ? f.tall : 200;

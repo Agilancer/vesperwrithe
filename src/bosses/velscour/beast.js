@@ -20,6 +20,7 @@ export const beast = {
   scene(e, F) { e.oy = 0; F.face(e); e.P = ['idle', (e.t >> 3) % 4]; if (e.jaw > 3) e.P = ['roar', 0]; },
   swell(e, t) { e.P = ['swell', t < 26 ? 0 : 1]; },
   felled(e, t) { e.oy = 0; e.P = ['stuck', t < 26 ? 1 : 2]; },
+  open: (e) => (e.st === 'stuck' ? [e.x, e.y - 30] : null),
   rate: (e) => (e.st === 'stuck' ? 1.6 : 0.85),
   think(e, F, tm) {
     const p = F.p, d = abs(F.dx(e)), P = (c, i) => { e.P = [c, i]; }, rest = (n) => { go(e, 'rest'); e.rest = low(e) ? n * 0.65 : n; };

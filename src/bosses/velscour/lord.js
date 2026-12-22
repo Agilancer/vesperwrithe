@@ -21,6 +21,7 @@ export const lord = {
   scene(e, F) { e.oy = 0; e.hide = false; F.face(e); e.P = ['idle', (e.t >> 3) & 3]; },
   swell(e, t) { e.P = ['swell', t < 26 ? 0 : 1]; },
   felled(e, t) { e.oy = 0; e.hide = false; e.P = ['reel', t < 24 ? 0 : 1]; },
+  open: (e) => (e.st === 'stuck' ? [e.x, e.y - 30] : null),
   rate(e) { return e.st === 'stuck' ? 1.5 : e.P[0] === 'idle' || (e.P[0] === 'flames' && e.P[1] < 2) ? 0.35 : 1; },
   think(e, F, tm) {
     const p = F.p, P = (c, i) => { e.P = [c, i]; }, rest = (n) => { go(e, 'rest'); e.rest = low(e) ? n * 0.7 : n; };

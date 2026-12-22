@@ -88,11 +88,22 @@ function glasses(pk) {
 }
 
 // ---------------------------------------------------------------- the furnace: breath that comes along the floor, and the fire he changes in
+// a billow: lobes that roll out of one another about a hot heart that leads. It is born white and round; it grows and reddens from the
+// outside in; and it comes apart into rags that curl the way they were going, never into rings, stars or beads
+function billow(W, R, k, n, r0, r1, seed) {
+  const t = k / (n - 1), c = W >> 1, r = lerp(r0, r1, t ** 0.75), N = 9, L = [[0, 0, r * 0.8]]; for (let i = 0; i < N; i++) { const a = i / N * TAU + seed + k * 0.2 + (hash(i, seed) - 0.5) * 0.6, big = r * (0.3 + 0.2 * hash(i + 9, seed)), q = r * (0.98 - 0.2 * hash(i + 3, seed)) - big * 0.55; L.push([cos(a) * q * 1.08, sin(a) * q * 0.94, big]); }
+  const hx = r * 0.2, hy = r * 0.08;
+  return heat(W, W, c, c, R, (x, y) => {
+    let b = 0; for (const l of L) { const d = 1 - hypot(x - l[0], y - l[1]) / l[2]; if (d > 0) b += (d * l[2] / r) ** 2; } if (b <= 0) return 0; b = sqrt(b);
+    const w = noise(x * 0.07 + 3, y * 0.09 + k * 0.5, seed + 2) - 0.5, roll = noise(x * 0.1 + w * 3 + seed, y * 0.16 + w * 2 - k * 0.35, 21), heart = 1 - hypot(x - hx, y - hy) / (r * 1.25);
+    if (t > 0.5 && roll + heart * 0.28 + b * 0.24 < (t - 0.5) * 1.5) return 0;
+    return max(0.05, lerp(0.82, 0.2, t ** 0.9) + min(1, b * 1.7) * lerp(0.5, 0.36, t) - 0.28 + heart * lerp(0.34, 0.2, t) + (roll - 0.5) * lerp(0.2, 0.62, t));
+  });
+}
 function breath(pk) {
-  for (let k = 0; k < 8; k++) { const t = k / 7, r = lerp(9, 25, t ** 0.8), I = heat(72, 72, 36, 36, FL, (x, y) => { const a = atan2(y, x), d = hypot(x * 0.92, y), e = r * (1 + 0.16 * sin(a * 4 + k * 1.7) + 0.24 * (noise(a * 2.2 + 11, k * 0.8, 9) - 0.5)); if (d > e) return 0; const hole = noise(x * 0.11 + 5 + k * 0.4, y * 0.11 + 30, 3); if (t > 0.55 && hole < (t - 0.45) * 0.9) return 0; return (1 - d / e) * lerp(1.45, 0.62, t) + 0.2 * (1 - t) + 0.08 + (hole - 0.5) * 0.3; });
-    pk.put('puff' + k, I, 36, 36, 'puff'); }
+  for (let k = 0; k < 8; k++) pk.put('puff' + k, billow(80, FL, k, 8, 8, 25, 1.7), 40, 40, 'puff');
   // the same in his own violet, for the last of him
-  for (let k = 0; k < 6; k++) { const t = k / 5, r = lerp(8, 21, t ** 0.8), I = heat(60, 60, 30, 30, VIO, (x, y) => { const a = atan2(y, x), d = hypot(x, y * 0.94), e = r * (1 + 0.18 * sin(a * 3 + k * 2.1) + 0.24 * (noise(a * 2.2 + 31, k * 0.8, 9) - 0.5)); if (d > e) return 0; const hole = noise(x * 0.13 + 5 + k * 0.4, y * 0.13 + 30, 3); if (t > 0.5 && hole < (t - 0.4) * 0.9) return 0; return (1 - d / e) * lerp(1.4, 0.7, t) + 0.1 + (hole - 0.5) * 0.3; }); pk.put('vpuff' + k, I, 30, 30, 'puff'); }
+  for (let k = 0; k < 6; k++) pk.put('vpuff' + k, billow(68, VIO, k, 6, 7, 21, 4.3), 34, 34, 'puff');
   // the pillar of fire he goes up in: a loop of six, broad at the foot, torn at the head
   for (let k = 0; k < 6; k++) { const I = heat(150, 236, 75, 232, VIO, (x, y) => { if (y > 0) return 0; const h = -y, t = h / 226; if (t > 1) return 0; const s = x > 0 ? 1 : -1, e = (40 + 18 * (1 - t) ** 3) * (1 - t ** 5) * (1 + 0.16 * sin(h * 0.055 - k * TAU / 6 + (s > 0 ? 1.9 : 0)) + 0.2 * (noise(h * 0.05 - k * 0.9, s * 4, 4) - 0.5)), d = abs(x) / max(1, e); if (d > 1) return 0; const strand = noise(x * 0.085 + sin(h * 0.03 - k * TAU / 6) * 0.9, h * 0.028 - k * 0.75, 15); if (t > 0.6 && strand < (t - 0.6) * 1.35) return 0; return (1 - d) * 0.62 + strand * 0.62 - 0.12 + (1 - t) * 0.16; }); pk.put('pyre' + k, I, 75, 232, 'pyre'); }
 }
