@@ -63,13 +63,12 @@ The first request also asked for unique attack and defence patterns, and for clo
 <!-- STATE: keep this table true after every merge -->
 | # | What | State on 22 December |
 |---|---|---|
-| 1 | Chainback and Slagmane, two apes of the city | Finished but for three last touches. Branch `foes-razorbacks-1`, not baked. |
-| 2 | Hanging Legionnaire, Iron Auctioneer, Pickpocket Saint (Black Procession 3, 5, 6) | Painted. Both critics answered; their list is `reference/4_EXAMPLE_CRITIQUE.md`. Branch `foes-market-1`, not baked. |
-| 3 | **Blinker and Fire Adept** (`blinker`, `emberadept`) | Not started. With them the first four areas are complete. |
+| 1 | Hanging Legionnaire, Iron Auctioneer, Pickpocket Saint (Black Procession 3, 5, 6) | Painted. Both critics answered; their list is `reference/4_EXAMPLE_CRITIQUE.md`. Branch `foes-market-1`, not baked. |
+| 2 | **Blinker and Fire Adept** (`blinker`, `emberadept`) | Not started. With them the first four areas are complete. |
 
-For 1 and 2: check `git log origin/main --oneline -20` first. They may have been merged since this was written.
+For 1: check `git log origin/main --oneline -20` first. They may have been merged since this was written.
 
-For 3: a repaint, so their fights stay. They were remade before Opus 5.6 and lost their characters. `pictures/blinker_and_fire_adept_the_originals.png` (rows 4 and 5) shows who they are: a small duellist-mage in a sweeping violet feathered hat and a pink and violet patterned coat with a dagger, and a man in a
+For 2: a repaint, so their fights stay. They were remade before Opus 5.6 and lost their characters. `pictures/blinker_and_fire_adept_the_originals.png` (rows 4 and 5) shows who they are: a small duellist-mage in a sweeping violet feathered hat and a pink and violet patterned coat with a dagger, and a man in a
 pointed copper hood with a dark cape, a red and orange robe and an orb of fire. `..._today.png` shows what the first remake made of them: a hooded purple figure and a bald man.
 
 ### Then, in this order
@@ -183,7 +182,7 @@ Run from your worktree, with `NODE_PATH` and `PORT` set and your server running.
 | The same at phone size | the same with `&touch=1` in the query and ` 844 390` at the end |
 
 - `tools/shot.mjs` must print `no console errors`. `x` and `y` in its query count tiles, not pixels.
-- `fight.mjs` prints the original and the remade one side by side. It takes the original's pictures from `../foes-base` (section 5). For a kind not yet remade, or one of the Procession, put `NEW=1` before it. Foes that exist once in the game (portents, vigil, wake, Procession) fall for good, so give `wall` a count of 1.
+- `fight.mjs` prints the original and the remade one side by side. It takes the original's pictures from `../foes-base` (section 5). For a kind not yet remade, or one of the Procession, put `NEW=1` before it.
 
 ### Traps
 - **Never run the whole `tools/bake.mjs`** for one group.
