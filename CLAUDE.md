@@ -56,7 +56,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   at the back of the crown, buzzed undercut, dark-brown hair, stubble, a man's build (square shoulders, a flat chest,
   a coat that falls straight), a slim purple scarf at the neck. Keep him that way.
   There is no wind in the castle (the owner's): standing still his coat hangs plumb and his scarf lies down his back; both trail only
-  from his own moving (`WEIGHT` in `tools/art/straker/cloth.mjs`, `airOf` and `turnTails` in `src/scarf.js`). His boots have a flat sole.
+  from his own moving (`WEIGHT` in `tools/art/straker/cloth.mjs`, `airOf` and `turnTails` in `src/scarf.js`). His boots have a flat sole. The same goes for all he wears: what a coat or a
+  scarf sheds falls straight unless he is moving, a feathered end hangs still, and hobnails run the whole sole (`nails` in `src/coat.js`).
 - **Level work follows `docs/WORLD_DIRECTIVE.md`** (the owner's standing brief: one interconnected world, loops and short
   ways back, architecture as the way through, its own two critics, three rounds at most). See an area whole with
   `node tools/areamap.mjs <area> <out dir>`. A designed district may change the plan (`PLANS`, `SIDES`, `HANDS` in
@@ -192,7 +193,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   against a sword in damage a second (`node tools/weapon_dps.mjs` measures them; `fit` refits `K`). `node tools/check_arms.mjs` and
   `node tools/test_weapon_slots.mjs` must pass; what each spell does for its mana and its time is `node tools/spell_dps.mjs [level] [int]`; look with `tools/arms_sheets.mjs`, `tools/arts_sheets.mjs` and
   `tools/fam_sheets.mjs`.
-- **The folk of Bellmourn** (`src/folk.js`; painted by `tools/art/folk_people.mjs` from the solid bodies, hung cloth, heads and hands in `tools/art/folk/`, look with
+- **The folk of Bellmourn** (`src/folk.js`; painted by `tools/art/folk_people.mjs` on the hero's own skeleton, look with
   `node tools/art/folk_preview.mjs <out.png> [who ...] [clip=walk|all]`): each strolls a beat before his own stall or post
   (`BEAT`, the baked `walk` clip) and stops for Lord Straker. A trader's greeting is `hello` in `src/vendors.js`; what
   everyone goes on to say is `CHATTER` in `src/townlines.js` (`node tools/check_town_lines.mjs` must report 0 faults).
