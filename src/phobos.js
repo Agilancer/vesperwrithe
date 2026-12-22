@@ -29,7 +29,7 @@ const STREETS = [[3, 1, 5], [4, 1, 4], [2, 1, 3], [5, 1, 1], [1, 1, 3], [1, 2, 2
 export const DISTRICTS = [
   { id: 'barbican', name: 'The Barbican', lv: 1, box: [-33, -2, 6, 7], target: 6, gives: 'ph_winch', hub: [4, 1], shapes: STREETS },
   { id: 'chainmarket', name: 'The Chainmarket', lv: 2, box: [-27, -3, 8, 8], target: 36, gives: 'ph_curfew', hub: [4, 2], shapes: STREETS },
-  { id: 'cinder', name: 'The Cinder Quarter', lv: 2, box: [-34, -13, 11, 11], target: 10, gives: 'ph_pennyless', hub: [3, 1], shapes: STREETS },
+  { id: 'cinder', name: 'The Cinder Quarter', lv: 2, box: [-34, -13, 11, 11], target: 41, gives: 'ph_pennyless', hub: [3, 2], shapes: STREETS },
   { id: 'rookeries', name: 'The Rookeries', lv: 2, box: [-34, 5, 11, 10], target: 10, gives: 'ph_rook', hub: [3, 1], shapes: [[3, 1, 4], [4, 1, 3], [2, 1, 2], [1, 2, 3], [1, 3, 3], [1, 4, 1], [2, 2, 2], [1, 1, 1]] },
   { id: 'barracks', name: 'Barracks Ward', lv: 3, box: [-19, -4, 9, 9], target: 9, gives: 'ph_parade', hub: [4, 1], shapes: STREETS },
   { id: 'boneyards', name: 'The Bone Yards', lv: 3, box: [-23, -14, 10, 10], target: 10, gives: 'ph_charnel', hub: [4, 1], shapes: [[3, 1, 5], [4, 1, 4], [5, 1, 2], [2, 1, 3], [1, 1, 3], [1, 2, 2], [2, 2, 1]] },

@@ -8,6 +8,9 @@
 //   water   [x0, x1, y]       a water's face: it glints under the moon and the fires, and small ripples run on it
 //   mist    [x0, x1, y, a]    low mist, lying along y
 //   drips   [x, y0, y1]       water that gathers at y0, lets go, and breaks on what is under it at y1
+//   pours   [x, y0, y1, w]    iron falling white from a spout at y0 into a channel at y1: it runs, and throws sparks where it lands
+//   melt    [x0, x1, y]       iron lying in a channel: slow bright streaks along it, a skin that breaks, a spit now and then
+//   steam   [x, y, w]         off a quenching trough, w across
 // All of it is read off the simulation clock (the crows alone remember that they have flown). It is drawn behind everyone,
 // under 200 rectangles a frame, and not at all when the system asks for less motion.
 import { G } from './state.js';
@@ -15,7 +18,7 @@ import { TILE, T } from './rooms.js';
 import { tile } from './world.js';
 import { need } from './assets.js';
 import { box, halo, crow, FLAME, ASH, MOON } from './woodair.js';
-import { smokes, chimneys, moths, fogs } from './townair.js';
+import { smokes, chimneys, moths, fogs, puff } from './townair.js';
 
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
 const { sin, cos, max, min, floor, round } = Math, frac = (v) => v - floor(v), hash = (a, b) => frac(sin(a * 127.1 + b * 311.7) * 43758.5453), clamp = (v, a, b) => max(a, min(b, v));
@@ -57,6 +60,20 @@ function drip(g, [x0, y0, y1], n, t, cx, cy) {
   else if (y < B - 2) { box(g, DEEP[1], X, round(y) - 3, 1, 3); box(g, DEEP[2], X, round(y), 1, 2); }
   else { const s = d - Math.sqrt((B - 2 - Y) / 0.09); if (s > 13) return; const r = 1 + floor(s / 3), h = round(3 * sin(min(1, s / 11) * 3.14)); for (const q of [-1, 1]) box(g, DEEP[s < 7 ? 2 : 1], X + q * r * 2, B - 1 - h, 1, 1); if (s < 9) box(g, DEEP[1], X - r, B - 1, r * 2 + 1, 1); }
 }
+function pour(g, [x0, y0, y1, w], n, t, cx, cy) {
+  const X = round(x0 - cx), Y = y0 - cy, B = y1 - cy; if (X < -40 || X > G.ww + 40 || B < -20 || Y > G.wh) return; halo(g, FLAME[2], X, B - 2, 22 + round(sin(t * 0.21 + n) * 2), 0.2); halo(g, FLAME[3], X, B - 2, 10, 0.24);
+  for (let i = 0, H = y1 - y0; i < 7; i++) { const v = ((t * (2.6 + (i % 3) * 0.35) + i * H * 0.143 + i * i * 5) % H), l = 5 + (i * 5) % 9, a = round(max(0, v - l)), k = ((i * 7) % max(2, w - 1)) - (w >> 1); box(g, FLAME[i % 3 ? 4 : 2], X + k, round(Y + a), 1, round(v - a)); }   // (the stream itself is painted: this is what runs down it)
+  for (let i = 0; i < 9; i++) { const L = 22 + (i * 5) % 15, m = floor((t + i * 7) / L), u = ((t + i * 7) % L) / L, s = i & 1 ? 1 : -1, k = hash(i + n * 5, m), d = u * L, x = round(X + s * (3 + d * (0.35 + k * 0.95))), y = round(B - d * (1.5 + k * 1.6) + d * d * 0.085); if (y > B + 1) continue; const c = u < 0.3 ? 4 : u < 0.55 ? 3 : u < 0.8 ? 2 : 1; box(g, FLAME[c], x, y, 2, 1); box(g, FLAME[max(0, c - 1)], x - s, y + 1, 1, 1); }
+}
+function melt(g, [x0, x1, y], n, t, cx, cy) {
+  const a = x0 - cx, b = x1 - cx, Y = y - cy, W = x1 - x0; if (b < 0 || a > G.ww || Y < -30 || Y > G.wh + 4) return;
+  for (let i = 0, N = min(14, max(3, round(W / 34))); i < N; i++) { const L = 300 + (i * 67) % 160, u = frac(t / L + i * 0.37), x = a + 2 + frac(hash(i, n + 2) + u * 0.12) * (W - 26), l = round((8 + hash(i, 5) * 14) * sin(u * 3.14)); if (l > 3) box(g, FLAME[i % 3 === 0 ? 4 : i % 3 === 1 ? 3 : 1], round(x), round(Y + 1 + ((i * 3) % 6)), l, 1); }
+  for (let i = 0; i < 2; i++) { const L = 130 + i * 53, m = floor(t / L + i * 0.5), d = t % L, k = hash(m, i + n), X = round(a + 8 + k * (W - 16)); if (d < 16) { const y1 = round(Y - 1 - 5 * sin((d / 16) * 3.14)); box(g, FLAME[4], X, y1, 2, 2); box(g, FLAME[2], X, y1 + 2, 2, 1); } }
+}
+function steam(g, [x0, y0, w], n, t, cx, cy) {
+  const X = x0 - cx, Y = y0 - cy; if (X < -w || X > G.ww + w || Y < -8 || Y > G.wh + 60) return;
+  for (let i = 0, N = 2 + round(w / 16); i < N; i++) { const L = 170 + (i * 41) % 80, q = t / L + hash(i, n + 3), m = floor(q), u = frac(q), k = hash(m, i + n * 3); g.globalAlpha = u < 0.2 ? 0.3 : u < 0.6 ? 0.36 : u < 0.8 ? 0.22 : 0.11; puff(g, round(2 + u * (4 + k * 5)), ((m % 3) + 3) % 3, round(X + (k - 0.5) * w + sin(u * 5 + k * 9) * 5), round(Y + 2 - u * (26 + k * 34))); } g.globalAlpha = 1;
+}
 // behind the walls and the ground (src/main.js render)
 export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke) { g.save(); chimneys(g, smokes(G.art), cx, cy); g.restore(); } }
 // over them, behind everyone
@@ -64,7 +81,7 @@ export function drawCityAir(g, cx, cy) {
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })) };
   g.save(); for (const w of A.water || []) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
-  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy));
+  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
   for (const c of birds.L) crow(g, c, t, cx, cy); g.restore();

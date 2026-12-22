@@ -49,7 +49,8 @@ export const useSlot = (i) => { slot = clamp(i | 0, 0, KEYS.length - 1); };
 let gearOk = () => true;                                    // gear.js supplies "is this a thing that goes in that list or slot"
 export const gearRules = (fn) => { gearOk = fn; };
 // rooms a saved journey may still stand in that have since become part of another
-const MOVED = { barbican_6: 'barbican_5', barbican_7: 'barbican_5', barbican_8: 'barbican_5', barbican_j: 'barbican_e', chainmarket_7: 'chainmarket_9', chainmarket_8: 'chainmarket_9', chainmarket_b: 'chainmarket_d', chainmarket_c: 'chainmarket_d' };
+const MOVED = { barbican_6: 'barbican_5', barbican_7: 'barbican_5', barbican_8: 'barbican_5', barbican_j: 'barbican_e', chainmarket_7: 'chainmarket_9', chainmarket_8: 'chainmarket_9', chainmarket_b: 'chainmarket_d', chainmarket_c: 'chainmarket_d',
+  cinder_8: 'cinder_7', cinder_9: 'cinder_7', cinder_a: 'cinder_2', cinder_b: 'cinder_f', cinder_d: 'cinder_f', cinder_e: 'cinder_f', cinder_g: 'cinder_5' };
 let roomOk = () => true;                                    // main.js supplies the test for "is this a room, and is that floor"
 export const saveRules = (fn) => { roomOk = fn; };
 export const saveSpot = (s) => (roomOk(s.room, s.px, s.py) ? [s.px, s.py] : []);   // where he last stood, if that is still good ground

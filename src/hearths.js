@@ -93,7 +93,7 @@ export function drawFire(c, f, cx, cy, boost = 0) {
   if (f.frame !== frame || f.boost !== boost) burn(f, frame, boost);
   c.save(); c.translate(x, y);
   const pulse = 0.47 + 0.07 * sin(tick * 0.12) + 0.045 * sin(tick * 0.31) + boost;
-  glow(c, 0, -Math.round(h * 0.32), Math.round(w * 1.65), pulse * (f.dim || 1));
+  if (f.halo !== 0) glow(c, 0, -Math.round(h * 0.32), Math.round(w * 1.65), pulse * (f.dim || 1));   // (halo 0: one of several fires in one bed, whose light is painted)
   if (f.pot) {
     const [px, py, r] = f.pot;
     c.beginPath(); c.rect(-w, -rise, w * 2, rise + 5);
