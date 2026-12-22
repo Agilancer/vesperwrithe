@@ -31,8 +31,8 @@ const breast = (L, o) => (c, q) => { const { u, v, a, full, n } = q, R = L.cloth
   if (u < 3) return M[0]; if (u < 4.9) { if (v > -2 && v < 1.4) return u > 4.4 ? GD[4] : u < 3.6 ? GD[1] : v < -1.1 || v > 0.6 ? GD[3] : GD[1]; return L.leather[u < 3.6 ? 1 : u > 4.4 ? 4 : 3]; }
   const back = a > full * 0.31, f = (x, w) => Math.abs(v - x) < w * clamp((12 - u) / 6);
   if (o.over && !back) { let i = step(lum(n), [0.06, 0.5, 0.94]) + 1; if (f(-2.9 + (u - 5) * 0.12, 0.75) || f(2.4 + (u - 5) * 0.25, 0.85)) i--; return a > full * 0.31 - 0.8 ? L.trim[2] : cl(R, i); }
-  if (u > 15.4) return M[v < 1 ? 5 : 3]; if (back) return M[a < full * 0.31 + 0.9 ? 0 : u > 9 && u < 9.9 ? 0 : lum(n) > 0.62 ? 4 : lum(n) > 0.4 ? 3 : 2];
-  const lap = 8.6 - a * 0.42, lo = u < lap; if (Math.abs(u - lap) < 0.5) return M[0]; if (u > lap && u < lap + 1.5) return M[v < 1 ? 5 : 4];
+  if (u > 15.4) return L.fit && !back ? L.fit[v < 1 ? 4 : 2] : M[v < 1 ? 5 : 3]; if (back) return M[a < full * 0.31 + 0.9 ? 0 : u > 9 && u < 9.9 ? 0 : lum(n) > 0.62 ? 4 : lum(n) > 0.4 ? 3 : 2];
+  if (L.fit && Math.abs(v) < 0.8 && u > 5.4 && u < 15) return L.fit[u < 8.6 ? 2 : 3]; const lap = 8.6 - a * 0.42, lo = u < lap; if (Math.abs(u - lap) < 0.5) return M[0]; if (u > lap && u < lap + 1.5) return M[v < 1 ? 5 : 4];
   if (Math.abs(v) < 0.75) return M[lo ? 4 : u > 10 && u < 14.4 ? 6 : 5]; if (v < 0) return M[lo ? 4 : v > -4.6 && u > 10.4 ? 5 : 4]; return M[v > 6 ? 1 : lo ? (v > 3 ? 2 : 3) : v > 4 ? 3 : u > 10.8 ? 4 : 3]; };
 
 // ---- the hood laid back: a collar before, and of its cape only what lies on the near shoulder and the nape, torn; the roll
@@ -52,7 +52,7 @@ function mantle(c, L, o) {
 export const TAILS = (L, o = {}) => { const SL = o.len ?? 14.5, a0 = o.a0 ?? -36, a1 = o.a1 ?? 30, n = o.n ?? 6, w = (a1 - a0) / 24; return { zone: 'low', id: 'tails', kn: 6, flare: 0.5, g: 0.66, su: 3, sv: 3, len: SL,
   pins: (g) => Array.from({ length: n }, (_, j) => { const a = lerp(a0, a1, j / (n - 1)) * rad; return { p: g.at(3.4, Math.cos(a) * 6.6, Math.sin(a) * 7.4, g.yawP), out: g.way(3, Math.cos(a), Math.sin(a), g.yawP), len: SL * g.k }; }),
   draw(c, N) { const W = sheet(N, 3, 3), rows = W.length, cols = W[0].length, R = L.cloth; c.soft.add(c.G('tails')); c.V.mesh(W, (q) => { const t = q.i / (rows - 1), a = q.j / (cols - 1), end = (1 - t) * SL, x = a * w + 0.3, m = Math.floor(x), e = x - m, tear = [0.3, 2.6, 0.8, 3.4, 0.2][m % 5] * (1 - Math.abs(e - 0.45) * 1.2) + (e < 0.18 ? 2 : 0); if (end < tear) return 0;
-      if (Math.abs(a - (o.cut ?? 0.42)) < (t - 0.34) * 0.17) return 0; if (end < tear + 1.05 && end < 1.7) return L.trim[lum(nq(q)) > 0.45 ? 3 : 2]; let i = step(lum(nq(q)), [0.05, 0.55, 0.95]) + 1; if (e < 0.22 && t > 0.08) i--; if (end < tear + 1) i--; return cl(R, i); }, c.G('tails'), { flip: true }); } }; };
+      if (Math.abs(a - (o.cut ?? 0.42)) < (t - 0.34) * 0.17) return 0; if (end < tear + 1.05 && end < 1.7) return L.trim[lum(nq(q)) > 0.45 ? 3 : 2]; const mk = o.mark && o.mark(a, end, t); if (mk) return mk; let i = step(lum(nq(q)), [0.05, 0.55, 0.95]) + 1; if (e < 0.22 && t > 0.08) i--; if (end < tear + 1) i--; return cl(R, i); }, c.G('tails'), { flip: true }); } }; };
 // ---- the skirt of mail under the fauld, to the middle of the thigh: rows of rings, every other one catching the light
 export const rung = (M, n, e, d = 0) => { const i = step(lum(n), [0.1, 0.45, 0.72]); return cl(M, (e < 0.36 ? 0 : i + 1) - d); };
 function hauberk(c, L) { const { g, k } = c, M = L.metal, NC = 26, ring = (Q, sh, G) => c.rings(Q.length, NC, (i, j) => { const th = (j / NC) * 2 * Math.PI - Math.PI; return g.at(Q[i][0], Math.cos(th) * Q[i][1], Math.sin(th) * Q[i][2], g.yawP); }, (q) => (q.back ? VOID : sh(q)), G, { flip: true });
@@ -66,21 +66,26 @@ export const HALFCAPE = (L, o = {}) => { const CL = o.len ?? 25; return { zone: 
   paint(c, q, m) { const R = L.line, t = q.i / (m.rows - 1), a = q.j / (m.cols - 1), end = (1 - t) * CL, x = a * 5 + 0.2, n = Math.floor(x), e = x - n, cut = Math.abs(e - 0.5) * 2 * [2.6, 4.6, 2, 5.4, 3, 4][n % 6] + [0, 1.8, 0.4, 2.6, 0.8, 1][n % 6]; if (end < cut) return 0; if (q.back) return R[0];
     let i = 1; if (e > 0.3 && e < 0.8) i = 2; if (e > 0.42 && e < 0.66 && t > 0.1) i = 3; if (lum(nq(q)) > 0.74) i++; if (e < 0.16) i = 0; if (end < cut + 1) i = Math.max(1, i); return cl(R, i); } }; };
 
+// a gilt edge, for the few who have one (L.fit)
+const rim = (L, q, far) => L.fit[clamp((lum(nq(q)) > 0.62 ? 4 : lum(nq(q)) > 0.25 ? 3 : 2) - (far ? 1 : 0), 0, 5)];
 // ---- the arm: mail to the elbow under two lames on the shoulder, a cop with one light on it, a plain vambrace, a gauntlet
-const FAR = 2;
+const FAR = 2;   // (a pose may say p.fd: his far arm so many tones down, where it stands out before the dark)
 function limb(c, A, far, L) {
-  const k = c.k, d = far ? FAR : 0, sd = far ? 'F' : 'N', u = unit(sub(A.hand, A.el)), ud = unit(sub(A.el, A.sh)), M = L.metal;
+  const k = c.k, d = far ? c.p.fd ?? FAR : 0, sd = far ? 'F' : 'N', u = unit(sub(A.hand, A.el)), ud = unit(sub(A.el, A.sh)), M = L.metal;
   c.tube([A.sh, mix(A.sh, A.el, 0.55), A.el], [3.5, 3.4, 2.9], (q) => rung(M, nq(q), (q.u / k / 2.7) % 1, far ? 1 : 0), 'uarm' + sd);
   // the shoulder: one round plate and a lame close under it; over the top of the near one lies the end of the hood, torn
   const out = c.g.way(15, 0, far ? -1 : 1), up = c.g.upAt(15), dr = unit(mix(unit(add(add([0, 0, 0], up, -0.8), out, 0.5)), ud, 0.7)), c0 = add(add(A.sh, up, 1.1 * k), out, 0.7 * k), P = (t) => add(c0, dr, t * k);
-  c.tube([P(4.6), P(9.4)], far ? [3.9, 3.5] : [4.5, 4], (q) => (q.q > 0.78 ? cl(M, 0) : limbT(M, q, dr, d)), 'lame' + sd, { flat1: true });
-  c.tube([P(-2.4), P(1), P(6)], far ? [3, 4.4, 4.3] : [3.4, 5.2, 5.1], (q) => (q.q > 0.88 ? cl(M, 0) : q.q > 0.74 ? cl(M, (lum(nq(q)) > 0.4 ? 5 : 3) - d) : domeT(M, q, d)), 'cap' + sd, { flat1: true });
+  // (o.round: one great smooth dome of a pauldron, a broad light on it and nothing else)
+  if (c.s.body0.round && !far) c.tube([P(-3), P(1.6), P(8.4)], [3.6, 6.3, 5.6], (q) => { const v = lum(nq(q)); return q.q > 0.9 ? cl(M, 0) : q.q > 0.78 ? cl(M, v > 0.45 ? 4 : 2) : cl(M, step(v, [0.08, 0.36, 0.62, 0.86]) + 1); }, 'cap' + sd, { flat1: true }); else {
+  c.tube([P(4.6), P(9.4)], far ? [3.9, 3.5] : [4.5, 4], (q) => (q.q > 0.78 ? cl(M, 0) : L.fit && q.q > 0.58 ? rim(L, q, far) : limbT(M, q, dr, d)), 'lame' + sd, { flat1: true });
+  if (c.s.body0.lames) c.tube([P(8.4), P(13)], far ? [3.8, 3.4] : [4.4, 3.8], (q) => (q.q > 0.8 ? cl(M, 0) : L.fit && q.q > 0.6 ? rim(L, q, far) : limbT(M, q, dr, d)), 'lame2' + sd, { flat1: true });
+  c.tube([P(-2.4), P(1), P(6)], far ? [3, 4.4, 4.3] : [3.4, 5.2, 5.1], (q) => (q.q > 0.88 ? cl(M, 0) : q.q > 0.74 ? L.fit ? rim(L, q, far) : cl(M, (lum(nq(q)) > 0.4 ? 5 : 3) - d) : domeT(M, q, d)), 'cap' + sd, { flat1: true }); }
   if (!far && c.s.body0.mantle !== false) c.tube([P(-3.6), P(-1), P(1.7)], [3.8, 5.3, 6], (q) => { const R = L.cloth, x = q.s * 2.6 + 3.2, e = x - Math.floor(x), h = 1 - (0.06 + 0.46 * Math.abs(e - 0.5) * 2 * [1, 0.4, 0.9, 0.5, 1, 0.6][Math.floor(x) % 6]); if (q.q > h) return 0; const i = step(lum(nq(q)), [0.1, 0.52, 0.9]) + 1; return cl(R, q.q > h - 0.14 || e < 0.12 ? i - 1 : i); }, 'drape', { flat1: true });
   c.tube([add(A.el, u, 1.4 * k), add(A.el, u, 4 * k), add(A.hand, u, -1.6 * k)], [3, 3.3, 2.3], (q) => limbT(M, q, u, d, 0.25, 0.7), 'farm' + sd, { flat0: true, flat1: true });
   c.tube([add(A.el, ud, -1.3 * k), add(A.el, u, 1.3 * k)], [3.6, 3.6], (q) => (q.q > 0.94 || q.q < 0.06 ? cl(M, 0) : domeT(M, q, d)), 'elbow' + sd);
 }
-const gaunt = (c, A, far, hand, u, G) => { const k = c.k, d = far ? FAR : 0, M = c.s.L.metal, z = [0, 0, (hand === 'behind' ? -1.4 : 1.1) * k];
-  c.tube([add(A.hand, u, -3.4 * k), add(A.hand, u, -0.7 * k)], [2.9, 1.9], (q) => (q.q < 0.4 ? cl(M, (lum(nq(q)) > 0.35 ? 5 : 3) - d) : cl(M, 1 - d)), 'cuff' + (far ? 'F' : 'N'), { flat0: true, flat1: true });
+const gaunt = (c, A, far, hand, u, G) => { const k = c.k, d = far ? c.p.fd ?? FAR : 0, M = c.s.L.metal, z = [0, 0, (hand === 'behind' ? -1.4 : 1.1) * k];
+  c.tube([add(A.hand, u, -3.4 * k), add(A.hand, u, -0.7 * k)], [2.9, 1.9], (q) => (far && c.p.fd !== undefined && c.s.L.fit && q.q < 0.34 ? c.s.L.fit[3] : q.q < 0.4 ? cl(M, (lum(nq(q)) > 0.35 ? 5 : 3) - d) : cl(M, 1 - d)), 'cuff' + (far ? 'F' : 'N'), { flat0: true, flat1: true });
   if (hand === 'open') { const n = [-u[1], u[0], 0]; c.tube([add(A.hand, u, -1 * k), add(A.hand, u, 1.4 * k)], [1.95, 1.9], (q) => cl(M, q.s < 0 ? 3 : 1), G); for (const [w, l] of [[-1.3, 4], [0, 4.6], [1.2, 4]]) c.tube([add(add(A.hand, n, w * k), u, k), add(add(A.hand, n, w * 1.35 * k), u, l * k)], [0.95, 0.6], () => cl(M, 2), G); return; }
   const h = far ? (c.p.both !== undefined ? c.g.U : c.gripF || [0, 0.4, 0.9]) : c.p.wn === null ? [0, 0.4, 0.9] : c.g.U; c.tube([add(add(A.hand, h, -2.1 * k), z), add(add(A.hand, h, 2.1 * k), z)], [2.1, 2.1], (q) => { const f = (q.u / k) % 1.5; return cl(M, (f < 0.4 ? 1 : q.ny < -0.25 ? 5 : q.ny < 0.45 ? 4 : 2) - (far ? 1 : 0)); }, G, { flat0: true, flat1: true }); };
 
@@ -95,7 +100,7 @@ function shin(c, Q, far, L) {
   c.tube([mix(Q.root, Q.knee, 0.36), mix(Q.root, Q.knee, 0.62), mix(Q.root, Q.knee, 0.94)], [5, 4.8, 4.1], (q) => { if (dn) return DOWN(M, q, far); const f = -q.s * bk; return f < -0.42 ? 0 : f < -0.26 || q.q < 0.08 ? cl(M, 0) : limbT(M, q, td, d - (far ? 0 : 1)); }, 'cuisse' + sd, { flat0: true, flat1: true });      // the plate on the front of the thigh
   c.tube([at(0.06, 0.1), at(0.34, 0.9), at(0.72, 0.25), at(0.98, 0)], [3.6, 4.2, 3.2, 3], (q) => { if (dn) return q.q > 0.94 ? cl(M, 0) : DOWN(M, q, far); const f = -q.s * bk; if (q.q > 0.94) return cl(M, 0); if (q.q > 0.84) return cl(M, (f > -0.3 ? 5 : 3) - d); if (f < -0.62) return cl(M, 0); return limbT(M, q, kd, d, 0.12, 0.46); }, 'shin' + sd, { flat0: true, flat1: true });
   const ax = unit(sub(kd, td)), KL = 0.955 * Math.sqrt(Math.max(0.12, 1 - V3.dot(LT, ax) ** 2));                                    // the one light on the cop, wherever the knee points
-  const f = unit(add(td, kd, -1)), kc = add(Q.knee, len(add(td, kd, -1)) > 0.12 ? f : [1, 0, 0], 0.7 * k); c.tube([add(kc, td, -2.1 * k), add(kc, kd, 1.9 * k)], [4.1, 4], (q) => (q.q > 0.93 || q.q < 0.05 ? cl(M, 0) : dn ? DOWN(M, q, far, 1) : !far && q.q > 0.2 && q.q < 0.62 && lum(nq(q)) > KL ? M[6] : domeT(M, q, d)), 'knee' + sd);
+  const f = unit(add(td, kd, -1)), kc = add(Q.knee, len(add(td, kd, -1)) > 0.12 ? f : [1, 0, 0], 0.7 * k); c.tube([add(kc, td, -2.1 * k), add(kc, kd, 1.9 * k)], [4.1, 4], (q) => (q.q > 0.93 || q.q < 0.05 ? cl(M, 0) : L.fit && !dn && q.q > 0.78 ? rim(L, q, far) : dn ? DOWN(M, q, far, 1) : !far && q.q > 0.2 && q.q < 0.62 && lum(nq(q)) > KL ? M[6] : domeT(M, q, d)), 'knee' + sd);
   const a = Q.pitch * rad, fa = [Math.cos(a), Math.sin(a)], fb = [-fa[1], fa[0]], X = (x, y) => [Q.ankle[0] + (fa[0] * x + fb[0] * y) * k, Q.ankle[1] + (fa[1] * x + fb[1] * y) * k];
   c.V.poly([X(-3.2, -1.6), X(2.4, -2.2), X(5, -0.5), X(8.8, 1.6), X(9.1, 2.95), X(-3.6, 2.95), X(-3.7, 0.4)], Q.z + 3.4 * k, (x, y) => { const w = [x - Q.ankle[0], y - Q.ankle[1]], lx = (w[0] * fa[0] + w[1] * fa[1]) / k, ly = (w[0] * fb[0] + w[1] * fb[1]) / k; if (ly > 2.05) return VOID; for (const j of [2.1, 4.9]) if (Math.abs(lx - j - ly * 0.35) < 0.42) return M[far ? 0 : 1]; const top = lx < 2.4 ? -2.1 : lerp(-2.1, 1.8, (lx - 2.4) / 6.4); return cl(M, (ly < top + 1.3 ? 5 : ly < top + 2.4 && lx > -0.8 ? 4 : lx < -0.8 ? 2 : 3) - d); }, c.G('foot' + sd));
 }
@@ -103,7 +108,7 @@ function shin(c, Q, far, L) {
 // ---- a man of the line. s: what is his own (helm, weapon, stand, cloth...); L: the livery
 export function soldier(s, L = LIVERY.red) {
   const o = s.body || {}, after = s.after;
-  return knight({ k: 1, loom: 0, L, body0: o, M: L.metal, trim: null, under: L.metal, wear: 0, gaunt, armG: 0.01, hose: L.pad, boot: L.boot, pauld: null, faulds: false, gorget: false, helmK: 1, neck: 2.4, chestRows: BREAST, chest: breast(L, o), B: { SHR: 8.4, SHU: 14.6, T: 17.2 }, frame: [340, 230, 150, 190], selout: true, ...s,
+  return knight({ k: 1, loom: 0, L, body0: o, M: L.metal, trim: null, under: L.metal, wear: 0, gaunt, armG: 0.01, hose: L.pad, boot: L.boot, pauld: null, faulds: false, gorget: false, helmK: 1, neck: 2.4, chestRows: o.bulk ? BREAST.map(([u, a, b]) => [u, a * o.bulk, b * o.bulk]) : BREAST, chest: breast(L, o), B: { SHR: 8.4, SHU: 14.6, T: 17.2 }, frame: [340, 230, 150, 190], selout: true, ...s,
     cloth: [...(o.tails === false ? [] : [TAILS(L, o.tails || {})]), ...(o.cape === false ? [] : [HALFCAPE(L, o.cape || {})]), ...(s.cloth || [])],
     before(c) { lain(c); if (s.before) s.before(c); },
     after(c) { const g = c.g; c.keep.add(L.metal[6]); shin(c, g.legF, true, L); shin(c, g.legN, false, L); limb(c, g.armF, true, L); limb(c, g.armN, false, L); if (o.mail !== false) hauberk(c, L); if (o.mantle !== false) mantle(c, L, o.mantle || {}); if (after) after(c, L); } });
