@@ -30,5 +30,12 @@ import headsman from './headsman.js';
 import ironwidow from './ironwidow.js';
 import pillory from './pillory.js';
 import brute from './brute.js';
+import turnkey from './turnkey.js';
+import brander from './brander.js';
+import hangman from './hangman.js';
+import flagellant from './flagellant.js';
+import inquisitor from './inquisitor.js';
+import boltwarden from './boltwarden.js';
+import starveling from './starveling.js';
 
-export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver, necromancer, bonewitch, blindaugur, bloodacolyte, convict, headsman, ironwidow, pillory, brute];
+export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver, necromancer, bonewitch, blindaugur, bloodacolyte, convict, headsman, ironwidow, pillory, brute, turnkey, brander, hangman, flagellant, inquisitor, boltwarden, starveling];
