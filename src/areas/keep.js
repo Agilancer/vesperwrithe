@@ -224,8 +224,8 @@ const ROOM = {
     deck(r, K, 1, 26, 23, 'minstrel_front');   // the minstrels' gallery
     K.solid(90, 45, 106, 47).up(87, 47, 3, 47).down(107, 45, 3, 47);   // the dais
     K.plat(110, 116, 33, 'gilt_cornice');   // the cornice over the throne door
-    for (const x of [70, 86, 102]) r.rings.push({ x: x * TILE + 8, y: 34 * TILE });   // the chandeliers' hoops
-    K.candles(48, 34, 52, 78, 92, 104); K.candles(23, 10, 22); K.candles(33, 113);
+    for (const x of [1020, 1236, 1462, 1700]) r.rings.push({ x, y: 34 * TILE });   // the chandeliers' hoops, one before each window
+    K.candles(48, 34, 52, 78); K.candles(45, 95, 101); K.candles(23, 10, 22); K.candles(33, 113);
     K.ent('chest', 113, 33, { item: 'arms', id: r.id, far: true, glint: true });   // on the cornice: swung to on the hoops
     K.foe('halberdier', 42, 48).foe('footman', 92, 45).foe('footman', 101, 45).foe('butler', 96, 45);
     r.calm = [[1, 2, 26, 23], [1, 25, 26, 48], [46, 25, 80, 48], [110, 25, 118, 48]];   // the gallery's door; the passage (the wayring, the trap); under the squint; the throne door
@@ -262,7 +262,7 @@ const ROOM = {
     K.down(12, 2, 7); lip(K, 11, 12, -1);   // from the gallery's end back west up to the hall's trap
     K.up(84, 47, 11).plat(95, 101, 37, LIP).down(86, 23, 14);   // the guard chamber up to the gallery: east to a landing, back west up through the boards
     deck(r, K, 82, 118, 23, 'gilt_cornice');
-    K.candles(23, 26, 38, 52, 66, 90, 104); K.candles(48, 12, 30, 52, 70, 102, 112);
+    K.candles(23, 26, 38, 52, 66, 90, 104); K.candles(48, 12, 30, 52, 70, 101, 112);
   },
 };
 // The rooms are painted whole (tools/art/castle/keep.mjs); only the Seneschal's presence chamber, his arena, keeps its own boards
