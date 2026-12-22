@@ -8,4 +8,5 @@ export const PAINTERS = {
   barracks: () => import('./phobos/barracks.mjs'),
   boneyards: () => import('./phobos/boneyards.mjs'),
   wharf: () => import('./phobos/wharf.mjs'),
+  tanners: () => import('./phobos/tanners.mjs'),
 };

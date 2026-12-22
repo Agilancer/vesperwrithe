@@ -183,25 +183,6 @@ export const STAIR_PLANS = {
     ["3naz5x",5,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 28 of 28 tried, none walks)"]],
   "stacks_23": [
     ["tzxc7b",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "tanners_1": [
-    ["jam5p9",3,"10,23,5,1,15,5,,t;19,18,9,1,28,4,3,;30,9,7,-1,23,0,,",3,"fallback: 10,22/5 (3 flights, 20 of 20 tried, none walks)"]],
-  "tanners_3": [
-    ["121a75o",5,"5,23,6,1,11,4,3,;13,17,8,-1,5,4,3,;3,9,7,1,10,0,,",3,"fallback: 5,22/6 (3 flights, 28 of 28 tried, none walks)"]],
-  "tanners_4": [
-    ["1f6xznt",32,"57,23,5,1,62,4,3,;64,18,7,-1,57,4,3,;55,11,9,1,64,0,,",3,"fallback: 57,22/5 (3 flights, 51 of 51 tried, none walks)"]],
-  "tanners_5": [
-    ["31yak5",9,"65,14,3,1,68,4,3,;70,11,9,-1,61,0,,",3]],
-  "tanners_6": [
-    ["1lz24a4",8,"93,23,8,-1,85,4,3,;83,15,13,1,96,0,,",3,"fallback: 93,22\\8 (2 flights, 32 of 32 tried, none walks)"],
-    ["xzj7om",8,"21,23,8,-1,13,4,3,;11,15,13,1,24,0,,",0,"fallback: 21,22\\8 (2 flights, 32 of 32 tried, none walks)"]],
-  "tanners_9": [
-    ["3y7nqf",6,"65,18,3,-1,62,3,2,;61,15,13,1,74,0,,",3]],
-  "tanners_a": [
-    ["2zsf58",0,"36,17,9,-1,27,3,2,;26,8,3,1,29,3,2,;30,5,3,-1,27,0,,",3,"fallback: 36,16\\9 (3 flights, 3 of 3 tried, none walks)"]],
-  "tanners_b": [
-    ["1jh9zj4",6,"14,23,13,1,27,4,3,;29,10,8,-1,21,0,,",3,"fallback: 14,22/13 (2 flights, 28 of 28 tried, none walks)"]],
-  "tanners_c": [
-    ["11f8dod",1,"36,25,10,-1,26,4,3,;24,15,13,1,37,0,,",2]],
   "undercroft_11": [
     ["fb3fv9",5,"22,22,7,1,29,4,3,;31,15,13,-1,18,0,,",3]],
   "undercroft_12": [
@@ -380,13 +361,16 @@ export const THROUGH = {
   "stacks_1w:0": [18,-1,12],
   "stacks_1x:0": [21,1,13],
   "stacks_1y:0": [21,1,11],
-  "tanners_1:0": [23,-1,7],
-  "tanners_3:0": [10,1,7],
-  "tanners_5:1": [61,-1,9],
-  "tanners_6:0": [24,1,13],
-  "tanners_6:2": [96,1,13],
-  "tanners_9:1": [74,1,13],
-  "tanners_a:0": [27,-1,3],
+  "tanners_1:0": [23,-1,21],
+  "tanners_3:0": [7,-1,21],
+  "tanners_4:1": [64,1,21],
+  "tanners_5:1": [47,-1,21],
+  "tanners_6:0": [21,-1,21],
+  "tanners_6:2": [96,1,21],
+  "tanners_9:1": [74,1,16],
+  "tanners_a:0": [27,-1,21],
+  "tanners_b:0": [32,1,21],
+  "tanners_c:0": [13,-1,21],
   "undercroft_11:0": [18,-1,13],
   "undercroft_12:0": [18,-1,12],
   "undercroft_j:0": [21,1,11],

@@ -12,6 +12,7 @@
 //   pours   [x, y0, y1, w]    iron falling white from a spout at y0 into a channel at y1: it runs, and throws sparks where it lands
 //   melt    [x0, x1, y]       iron lying in a channel: slow bright streaks along it, a skin that breaks, a spit now and then
 //   steam   [x, y, w]         off a quenching trough, w across
+//   falls   [x, y0, y1, w, dye]  water, or a dyer's waste (madder, woad, weld), falling from a spout at y0 to what it breaks in at y1
 //   doves   [x, y, n, w]      n pigeons feeding on a floor or a roof at y, over w px: they go up all at once when he walks in on them
 //   feathers [x0, x1, y]      where birds roost over him: feathers coming down, down to a floor at y
 //   rain    [x0, x1, out]     thin rain, down to the first floor, stair or board under the open sky, where it breaks (out: seen through
@@ -114,6 +115,13 @@ function rain(g, [x0, x1, out], t, cx, cy) {
     const Y = round(y), foot = out ? 1e9 : wet.y[clamp(floor(wx / TILE), 0, r.w - 1)] - cy, d = Y - foot; if (far) { if (d < -30) { g.globalAlpha = 0.55; box(g, RAIN[2], X, Y, 1, 5); } continue; }
     if (d < 0) { g.globalAlpha = 0.6; box(g, RAIN[1], X + 1, Y - 5, 1, 5); g.globalAlpha = 0.8; box(g, RAIN[0], X, Y, 1, min(5, -d)); } else if (d < v * 5) { const k = floor(d / v); g.globalAlpha = k > 3 ? 0.4 : 0.75; if (k < 1) box(g, RAIN[3], X - 1, foot - 2, 3, 1); else { box(g, RAIN[0], X - 1 - k, foot - 1 - min(k, 5 - k), 2, 1); box(g, RAIN[0], X + k, foot - 1 - min(k, 5 - k), 2, 1); } } } g.globalAlpha = 1;
 }
+// a fall: its body, a lit edge to it, the runs in it going down, and what it throws up where it lands
+const FALL = { water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'] };
+function fall(g, [x0, y0, y1, w, k], n, t, cx, cy) {
+  const X = round(x0 - w / 2 - cx), Y = y0 - cy, h = y1 - y0, R = FALL[k] || FALL.water; if (X < -30 || X > G.ww + 30 || Y > G.wh || Y + h < -10) return;
+  box(g, R[1], X, Y, w, h); box(g, R[0], X, Y, max(1, w >> 2), h); box(g, R[2], X + w - 1, Y, 1, h); for (let i = 0, N = max(2, floor((h * w) / 190)); i < N; i++) { const v = 2.2 + hash(i, n) * 1.2, L = 6 + floor(hash(n, i) * 9), y = round((hash(i, 7) * h + t * v) % (h + L)) - L, a = max(0, y), b = min(h, y + L); if (b > a) box(g, R[i % 3 ? 2 : 3], X + floor(hash(i, n + 3) * w), Y + a, 1, b - a); }
+  const s = (t >> 2) % 3; box(g, R[2], X - 3 - s, Y + h - 1, w + 6 + s * 2, 1); box(g, R[3], X - 1, Y + h - 2, w + 2, 1); for (let i = 0; i < 4; i++) { const u = frac(t / 26 + i * 0.27 + n * 0.4), d = (i & 1 ? 1 : -1) * (2 + u * (5 + i * 2)); box(g, R[3 - (u > 0.6 ? 1 : 0)], round(X + w / 2 + d), round(Y + h - 2 - sin(u * 3.14) * (5 + i)), 1, 2); }
+}
 // behind the walls and the ground (src/main.js render)
 // what lies behind the room's own walls
 export function drawCitySky(g, cx, cy) { const A = airOf(); if (A && (A.rain || A.water)) { g.save(); for (const s of A.rain || []) if (s[2]) rain(g, s, G.tick, cx, cy); for (const w of A.water || []) if (w[4]) water(g, w, [], G.tick, cx, cy); g.restore(); } }
@@ -124,7 +132,7 @@ export function drawCityAir(g, cx, cy) {
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
   g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
-  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy));
+  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
   for (const s of A.feathers || []) feathers(g, s, t, cx, cy); for (const s of A.rain || []) if (!s[2]) rain(g, s, t, cx, cy); for (const w of birds.W) wisp(g, w, t, cx, cy); for (const c of birds.L) crow(g, c, t, cx, cy); for (const f of birds.D) doves(g, f, t, cx, cy); g.restore();
