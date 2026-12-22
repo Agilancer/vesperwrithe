@@ -418,7 +418,7 @@ export function drawSky(ctx, cx, cy) {
     // screens high climbs past them); `moon` stands the moon where this room has it (fx across the view, y down it), so
     // it is never in the same place twice; `right` pins a picture to the east of the view (the glow of Phobos); `slide`
     // brings one in from the east as he nears the room's end (the city itself). G.moonSX: where the moon is, for the rivers.
-    const lift = G.rh - G.wh - cy + (G.room.wsky.up || 0), gx = cx + ((G.room.mapX || 0) + 66) * 640, N = S.woods_night;   // up: a room high over the ground (the lookout)
+    const lift = G.rh - G.wh - cy + (G.room.wsky.up || 0), gx = cx + ((G.room.mapX || 0) + 66) * 640, N = S[G.room.wsky.night] || S.woods_night;   // up: a room high over the ground (the lookout); night: the stretch's own
     for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
     if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
     G.moonSX = null;

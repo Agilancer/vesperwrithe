@@ -67,25 +67,27 @@ export const WOODS_SECRETS = { woods_1: 'high', woods_2: 'tide', woods_sett: 'sl
 // (frames of the tileset, src/woods.js dress); leafy: leaves along its boughs; fore: what passes nearest the eye
 // (src/world.js drawFore), or none where the country is open.
 const ST = {
-  1: { e: 'a', fill: 'fill', tufts: ['tf'], den: 0.3, roots: 1, leafy: true, tw: 34 },
-  2: { e: 'b', fill: 'fill1', tufts: ['fn', 'fn', 'tf'], den: 0.6, roots: 2, leafy: true, fore: { s: 'woods_fore', p: 1.35 }, tw: 40 },
-  3: { e: 'c', fill: 'fill2', tufts: ['tf', 'rd', 'tf'], den: 0.6, roots: 1, leafy: true, fore: { s: 'woods_fore3', p: 1.2 }, tw: 30 },
-  4: { e: 'd', fill: 'fillrock', tufts: ['og', 'ht', 'ht'], den: 0.5, roots: 0, leafy: false, tw: 36 },
-  5: { e: 'e', fill: 'fill', tufts: ['dg'], den: 0.6, roots: 1, leafy: true, tw: 40 },
-  6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, leafy: false, tw: 26 },
+  1: { e: 'a', fill: 'fill', tufts: ['tf'], den: 0.3, roots: 1, leafy: true, fore: { s: 'woods_fore1', p: 1.3 }, tw: 34 },
+  2: { e: 'b', fill: 'fill1', tufts: ['fn', 'fn', 'tf'], den: 0.6, roots: 2, leafy: true, fore: { s: 'woods_fore2', p: 1.35 }, tw: 40 },
+  3: { e: 'c', fill: 'fill2', tufts: ['tf', 'rd', 'tf'], den: 0.6, roots: 1, leafy: true, fore: { s: 'woods_fore3', p: 1.25 }, tw: 30 },
+  4: { e: 'd', fill: 'fillrock', tufts: ['og', 'ht', 'ht'], den: 0.5, roots: 0, leafy: false, fore: { s: 'woods_fore4', p: 1.3 }, tw: 36 },
+  5: { e: 'e', fill: 'fill', tufts: ['dg'], den: 0.6, roots: 1, leafy: true, fore: { s: 'woods_fore5', p: 1.3 }, tw: 40 },
+  6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, leafy: false, fore: { s: 'woods_fore6', p: 1.3 }, tw: 26 },
 };
 // The night behind each stretch (src/world.js drawSky; pictures from tools/art/woods_sky.mjs), far to near. p: how fast a
 // layer slides, y: its top above the foot of the view (defaults to the strip height). `moon` stands the moon: fx across the view, y down it. A room may
 // take its own moon or its own list (wsky in the recipe), so the moon is never in the same place twice.
 const SKY = {
-  1: [{ s: 'woods_moon', moon: 1, fx: 0.78, y: 70 }, { s: 'clouds2', p: 0.03, y: 356, drift: 0.02 }, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 120, drift: 0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }],
-  2: [{ s: 'woods_moon', moon: 1, fx: 0.5, y: 56 }, { s: 'woods_s2far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 130, drift: 0.05 }, { s: 'woods_s2mid', p: 0.18 }, { s: 'woods_mist2', p: 0.24, y: 120, drift: 0.08 }, { s: 'woods_s2near', p: 0.4 }],
-  3: [{ s: 'woods_moonL', moon: 1, fx: 0.5, y: 168 }, { s: 'woods_s3far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 112, drift: 0.05 }, { s: 'woods_s3mid', p: 0.18 }, { s: 'woods_mist2', p: 0.24, y: 120, drift: 0.08 }, { s: 'woods_s3near', p: 0.4 }],
-  4: [{ s: 'woods_moon', moon: 1, fx: 0.26, y: 96 }, { s: 'clouds2', p: 0.03, y: 356, drift: 0.05 }, { s: 'clouds', p: 0.05, y: 250, drift: 0.09 }, { s: 'woods_s4far', p: 0.06 }, { s: 'woods_s4mid', p: 0.18 }, { s: 'woods_s4near', p: 0.4 }],
-  5: [{ s: 'woods_moonV', moon: 1, fx: 0.6, y: 64 }, { s: 'woods_s5far', p: 0.06 }, { s: 'woods_mist', p: 0.1, y: 130, drift: 0.05 }, { s: 'woods_s5mid', p: 0.18 }, { s: 'woods_fog', p: 0.26, y: 110, drift: 0.06 }, { s: 'woods_s5near', p: 0.4 }, { s: 'woods_fog', p: 0.46, y: 84, dx: 256, drift: 0.1 }],
-  6: [{ s: 'woods_moonS', moon: 1, fx: 0.56, y: 58 }, { s: 'woods_glow2', right: 1, y: 216 }, { s: 'woods_s6far', p: 0.06 }, { s: 'woods_smoke', p: 0.12, y: 150, drift: 0.04 }, { s: 'woods_s6mid', p: 0.18 }, { s: 'woods_s6near', p: 0.4 }],
+  1: [{ s: 'woods_moon', moon: 1, fx: 0.78, y: 70 }, { s: 'woods_drift', p: 0.03, y: 300, drift: 0.03 }, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist1', p: 0.12, y: 176, drift: 0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }],
+  2: [{ s: 'woods_moon', moon: 1, fx: 0.5, y: 56 }, { s: 'woods_s2far', p: 0.06 }, { s: 'woods_mist2', p: 0.12, y: 158, drift: 0.05 }, { s: 'woods_s2mid', p: 0.18 }, { s: 'woods_mist2', p: 0.26, y: 132, dx: 420, drift: 0.08 }, { s: 'woods_s2near', p: 0.4 }],
+  3: [{ s: 'woods_moonL', moon: 1, fx: 0.5, y: 100 }, { s: 'woods_s3far', p: 0.06 }, { s: 'woods_mist3', p: 0.12, y: 148, drift: 0.05 }, { s: 'woods_s3mid', p: 0.18 }, { s: 'woods_mist3', p: 0.26, y: 124, dx: 420, drift: 0.08 }, { s: 'woods_s3near', p: 0.4 }],
+  4: [{ s: 'woods_moon', moon: 1, fx: 0.26, y: 96 }, { s: 'woods_driftV', p: 0.03, y: 330, drift: 0.09 }, { s: 'woods_s4far', p: 0.06 }, { s: 'woods_mist4', p: 0.12, y: 150, drift: 0.07 }, { s: 'woods_s4mid', p: 0.18 }, { s: 'woods_s4near', p: 0.4 }],
+  5: [{ s: 'woods_moonV', moon: 1, fx: 0.6, y: 64 }, { s: 'woods_s5far', p: 0.06 }, { s: 'woods_mist5', p: 0.12, y: 160, drift: 0.05 }, { s: 'woods_s5mid', p: 0.18 }, { s: 'woods_mist5', p: 0.26, y: 138, dx: 420, drift: 0.06 }, { s: 'woods_s5near', p: 0.4 }, { s: 'woods_mist5', p: 0.46, y: 100, dx: 256, drift: 0.1 }],
+  6: [{ s: 'woods_moonS', moon: 1, fx: 0.56, y: 58 }, { s: 'woods_driftE', p: 0.03, y: 320, drift: 0.05 }, { s: 'woods_s6far', p: 0.06 }, { s: 'woods_mist6', p: 0.12, y: 156, drift: 0.05 }, { s: 'woods_s6mid', p: 0.18 }, { s: 'woods_s6near', p: 0.4 }],
 };
-const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop || []).includes(l.s)).map((l) => (l.moon ? { ...l, ...(o.moon || {}) } : o.glow && /^woods_glow/.test(l.s) ? { ...l, s: 'woods_glow' + o.glow } : l));
+// the night over each stretch, in its own colour (tools/art/woods_vista.mjs NIGHTS)
+const NIGHT = { 1: 'woods_nightA', 2: 'woods_nightB', 3: 'woods_nightA', 4: 'woods_nightC', 5: 'woods_nightE', 6: 'woods_nightD' };
+const sky = (st, o = {}) => { const L = SKY[st].filter((l) => !(o.drop || []).includes(l.s)).map((l) => (l.moon ? { ...l, ...(o.moon || {}) } : o.swap && o.swap[l.s] ? { ...l, s: o.swap[l.s] } : l));
   for (const a of o.add || []) L.splice(L.findIndex((l) => l.s === a.after) + 1, 0, a); return L; };
 // where a set piece burns: the game's own flame stands there (src/world.js), over its foot at (dx, dy)
 const FLAMES = { firering: [[0, -10]], crook: [[18, -104]], crookW: [[-18, -104]], burnhut: [[34, -55]], pier6: [[22, -76]], plamp: [[0, -27]] };
@@ -491,9 +493,9 @@ const WSKY = {
   woods_2: () => sky(2), woods_3: () => sky(2, { drop: ['woods_moon'] }),   // the canopy closes over the camp: no moon, only its light coming down through the leaves
   woods_4: () => sky(3, { moon: { fx: 0.72, y: 120 } }), woods_5: () => sky(3),
   woods_6: () => sky(4), woods_lookout: () => sky(4, { moon: { fx: 0.5, y: 120 } }), woods_7: () => sky(4, { moon: { fx: 0.82, y: 84 } }),
-  woods_8: () => sky(5), woods_9: () => sky(6, { glow: 1, moon: { fx: 0.56, y: 58 } }), woods_rest: () => sky(6, { moon: { fx: 0.74, y: 50 } }), woods_warp: () => sky(6, { moon: { fx: 0.64, y: 60 } }),
+  woods_8: () => sky(5), woods_9: () => sky(6, { moon: { fx: 0.3, y: 58 } }), woods_rest: () => sky(6, { moon: { fx: 0.74, y: 50 } }), woods_warp: () => sky(6, { moon: { fx: 0.64, y: 60 } }),
   // the trek's end: the moon over the gate of Phobos, the dead pines standing back from the middle of the view
-  woods_end: () => sky(6, { glow: 3, moon: { fx: 0.7, y: 60 }, drop: ['woods_s6mid', 'woods_s6near'], add: [{ s: 'woods_city', slide: 0.12, y: 296, p: 0.1, after: 'woods_s6far' }, { s: 'woods_endwood', right: 1, y: 298, after: 'woods_city' }] }),
+  woods_end: () => sky(6, { moon: { fx: 0.74, y: 56 }, drop: ['woods_s6near'], swap: { woods_s6far: 'woods_endfar', woods_s6mid: 'woods_endmid' } }),
 };
 
 // ------------------------------------------------------------------------------------------------ dressing the ground
@@ -605,7 +607,7 @@ function build(r) {
   if (S) {
     r.edgeF = r.id === 'woods_end' ? 'g' : r.id === 'woods_rest' || r.id === 'woods_warp' ? 'e' : r.id === 'woods_8' ? 'e' : S.e; r.lipN = 6;
     r.fillF = r.id === 'woods_8' ? 'fillrock' : r.id === 'woods_end' ? 'fill2' : S.fill; r.atl = ['tiles_woods' + r.st];
-    r.wsky = { L: (WSKY[r.id] || (() => sky(r.st)))(), up: r.id === 'woods_lookout' ? 420 : 0 }; r.wfore = S.fore || null;
+    r.wsky = { L: (WSKY[r.id] || (() => sky(r.st)))(), up: r.id === 'woods_lookout' ? 420 : 0, night: NIGHT[r.st] }; r.wfore = S.fore || null;
     r.feats.sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
     dress(k);
   }
