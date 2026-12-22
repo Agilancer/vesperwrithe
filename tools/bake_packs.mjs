@@ -46,7 +46,8 @@ export async function bakePacks(data, out = 'assets', filter = '') {
       if (dir === 'foes' && !process.env.NOPOLISH) { const st = polish(r.atlas, r.meta); if (st.lifted.length) console.log('  lifted a step:', st.lifted.join(', ')); }   // the finishing pass (tools/art/foes/_polish.mjs)
       // kinds remade from scratch (tools/art/foes/redo/<family>/<kind>.mjs) take their places in the sheet, and have no borrowed techniques
       const redone = dir === 'foes' ? await applyRedo(r, f.slice(0, -4), process.env.REDO) : [];
-      if (dir === 'foes') { const ext = orders(r.atlas, r.meta); if (ext) { for (const k of redone) delete ext.meta.kinds[k.kind]; r.meta.orders = 'arts_' + name; save(r.meta.orders, ext.atlas, ext.meta); } }
+      if (dir === 'foes') { const ext = orders(r.atlas, r.meta); if (ext) { for (const k of redone) delete ext.meta.kinds[k.kind]; r.meta.orders = 'arts_' + name; save(r.meta.orders, ext.atlas, ext.meta); }
+        else if (data.atlases['arts_' + name]) { delete data.atlases['arts_' + name]; fs.rmSync(`${out}/packs/arts_${name}.png`, { force: true }); console.log('  dropped arts_' + name + ': no borrowed techniques are left in this family'); } }
       save(name, r.atlas, r.meta);
       for (const k of redone) save(k.name, k.atlas, k.meta);
     }

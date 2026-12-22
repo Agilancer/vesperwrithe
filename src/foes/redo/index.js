@@ -11,5 +11,10 @@ import lichpriest from './lichpriest.js';
 import rimescholar from './rimescholar.js';
 import scribe from './scribe.js';
 import thurifer from './thurifer.js';
+import stormcaller from './stormcaller.js';
+import apprentice from './apprentice.js';
+import augur from './augur.js';
+import haemomancer from './haemomancer.js';
+import illusionist from './illusionist.js';
 
-export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer];
+export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist];
