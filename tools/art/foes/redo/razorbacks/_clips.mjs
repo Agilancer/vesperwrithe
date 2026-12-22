@@ -35,7 +35,7 @@ export function cook(A, keys, o = {}) {
   for (let r = o.loop ? 7 : 0; r >= 0; r--) { t0 = 0; for (let i = 0; i < n; i++) { const [d, , x = {}] = keys[i], m = Math.max(1, Math.min(d - 1, x.take ?? 3)), at = !o.loop && i === n - 1 ? d - 1 : Math.floor(d * 0.55);
     for (let t = 0; t < d; t++) { const p = mixP(prev, P[i], Math.min(1, (t + 1) / m)); tick(S, p, A.geo(p), { ...o, ...(x.w || {}), t: t0 + t }); if (r === 0 && t === at) P[i] = { ...P[i], tail: P[i].tail || S.P.map((q) => [...q]), swing: Math.round(S.q), lean: S.lean, mane: S.len, ph: ((t0 + t) / (o.loop ? T0 : 38)) * Math.PI * 2 }; } t0 += d; prev = P[i]; } }
   const hit = {}, ev = {}, pt = {}; keys.forEach(([, , x = {}], i) => { if (x.hit) hit[i] = x.hit; if (x.ev) ev[i] = x.ev; if (x.pt) pt[i] = x.pt; });
-  P.forEach((p, i) => { const f = A.draw(p), x = keys[i][2] || {}; if (x.sm) { const a = A.geo(P[i - 1]), b = A.geo(p); for (const k of x.sm) sweep(f, b.sh[k], x.at || a.tips[k], b.tips[k], x.dir ?? 1, x.wide ?? 6, x.tail ?? 0.8, x.tone || A.trail); } if (x.arc) crescent(f, x.arc, A.edge); if (o.top) trim(f.img, f.oy - o.top); frames.push(f); ends.push(A.geo(p).body.map(Math.round)); });
+  P.forEach((p, i) => { const f = A.draw(p), x = keys[i][2] || {}; if (x.sm) { const a = A.geo(P[i - 1]), b = A.geo(p); for (const k of x.sm) sweep(f, b.sh[k], x.at || a.tips[k], b.tips[k], x.dir ?? 1, x.wide ?? 6, x.tail ?? 0.8, x.tone || A.trail); } if (x.tr) tracks(f, x.tr, A.edge); if (o.top) trim(f.img, f.oy - o.top); frames.push(f); ends.push(A.geo(p).body.map(Math.round)); });
   const out = { frames, dur: keys.map((k) => k[0]), body: ends, loop: !!o.loop }; if (Object.keys(hit).length) out.hit = hit; if (Object.keys(ev).length) { out.ev = ev; out.pt = pt; } Object.defineProperty(out, 'end', { value: S, enumerable: false }); for (const k of ['go', 'shut']) if (o[k + 'K']) out[k] = o[k + 'K']; return out;
 }
 // the vault's underside: what is over it is in the stone; a colour the cut leaves standing alone takes its neighbour's
@@ -49,12 +49,13 @@ export function sweep(f, c, a, b, dir, w, tail, tone = SM) {
     const t = (an - a0) / (s1 - a0); if (t < 0 || t > 1) continue; const q = tail + (1 - tail) * t, ro = ra + (rb - ra) * q, k = w * Math.pow(t, 0.7) * (t > 0.86 ? 1 - (t - 0.86) * 2 : 1), d = ro - r; if (d < 0 || d > k || k < 0.8) continue; img.d[Y * img.w + X] = tone[d < 1.3 ? (t > 0.55 ? 2 : 1) : t > 0.4 ? 1 : 0];
   }
 }
-// a stroke's track, one hard crescent: [x0, h0, x1, h1] in pixels, from where the tips were to where they are, bowed forward by `bow`; a point at both
-// ends, four pixels at its thickest, its leading edge the light one. tone: [behind, edge]
-export function crescent(f, [x0, h0, x1, h1], [low, hi], bow = 9, thick = 4) {
-  const { img, ox, oy } = f, ax = x0, ay = -h0, l = Math.hypot(x1 - x0, h1 - h0), ux = (x1 - x0) / l, uy = (h0 - h1) / l, nx = uy, ny = -ux, r = (l * l / 4 + bow * bow) / (2 * bow);
-  for (let Y = 0; Y < oy; Y++) for (let X = 0; X < img.w; X++) { if (img.d[Y * img.w + X]) continue; const dx = X + 0.5 - ox - ax, dy = Y + 0.5 - oy - ay, u = dx * ux + dy * uy, v = dx * nx + dy * ny; if (u < -0.5 || u > l + 0.5) continue;
-    const q = u - l / 2, c = r - Math.hypot(q, v - (bow - r)), k = 1.1 + (thick - 1.1) * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, u / l)))), 0.8); if (v < -1 || c < 0 || c > k) continue; img.d[Y * img.w + X] = c < 1.5 ? hi : low; }
+// a rake's tracks, one thin line to a claw: { c: [x, h] the middle of the circles they lie on, t: [[radius, height it begins at, length], ...] the top claw's first }.
+// Each runs up from beside its claw, two pixels broad and bright for its first seven, then the claws' middle tone, its tail in dashes, the last of them one pixel.
+// It keeps two pixels clear of the ape and has no ink, so that it is air and never a blade. tone: [middle, bright]
+export function tracks(f, { c: [cx, ch], t }, [mid, hi]) {
+  const { img, ox, oy } = f, { w, h } = img, was = img.d.slice(), free = (X, Y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const a = X + i, b = Y + j; if (a >= 0 && a < w && b >= 0 && b < h && was[b * w + a]) return false; } return true; };
+  const DASH = { 18: [7, 1, 5, 2, 3], 14: [7, 2, 5], 12: [7, 2, 3], 11: [6, 2, 3] };
+  for (const [r, h0, l] of t) { const a0 = Math.asin((h0 - ch) / r); let at = 0; DASH[l].forEach((n, k) => { if (k % 2 === 0) for (let q = at; q < at + n - 0.01; q += 0.25) { const a = a0 + (q + 0.5) / r, X = Math.floor(cx + Math.cos(a) * r + ox), Y = Math.floor(oy - ch - Math.sin(a) * r); for (let i = 0; i < (n > 3 ? 2 : 1); i++) if (Y < oy && Y >= 0 && X - i >= 0 && X < w && free(X - i, Y)) img.d[Y * w + X - i] = k || i ? mid : hi; } at += n; }); }
 }
 // the stone they throw, six turns of it
 export const STONE = Array.from({ length: 6 }, (_, i) => { const D = pad(1); boulder(D, [0, -40], i * 60, PAL.FOES_BEASTS.grot); const f = D.done(false); return { ...f, oy: f.oy - 40 }; });
