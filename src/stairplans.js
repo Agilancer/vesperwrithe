@@ -271,7 +271,7 @@ export const STAIR_PLANS = {
   "ossuary_3u": [
     ["vix7s3",9,"11,22,8,1,19,4,3,;21,14,12,-1,9,0,,",3,"fallback: 11,21/8 (2 flights, 28 of 28 tried, none walks)"]],
   "ossuary_3w": [
-    ["gl7uda",8,"87,22,8,1,95,4,3,;97,14,12,-1,85,0,,",3,"fallback: 87,21/8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["5b3oja",8,"87,22,8,1,95,4,3,;97,14,12,-1,85,0,,",3,"fallback: 87,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "rookeries_1": [
     ["nn3l6",0,null,0]],
   "rookeries_4": [
