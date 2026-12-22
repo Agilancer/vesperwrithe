@@ -7,7 +7,7 @@ import { writeHero } from './art/hero.mjs';
 import {finishSheet} from './art/foes/_relief.mjs';
 import { bakeZombies } from './art/zombie.mjs';
 import { bakeProps } from './art/props.mjs';
-import { paintHall, hallFar } from './art/hall.mjs';
+import { hallFar } from './art/hall.mjs';
 import { bakeIcon } from './art/icon.mjs';
 import { bakeTiles, bakeGates } from './art/tiles.mjs';
 import { bakeDoors } from './art/door.mjs';
@@ -70,7 +70,6 @@ const layers = (id, painted) => {
   } else fs.rmSync(`${out}/rooms/${id}_cloth.png`, { force: true });
   data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h, painted.cloth && painted.cloth.length ? `(${painted.cloth.length} flags in the wind)` : '');
 };
-layers('hall', paintHall(ROOMS.hall));
 layers('phobos_gate', waved(() => paintGate(ROOMS.phobos_gate)));   // the Gate of Phobos, seen from outside (its flags' cloth apart too, to wave)
 // (the pools atlas is written once every room is painted, below)
 // the library, and the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])

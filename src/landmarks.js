@@ -275,6 +275,5 @@ export function thresholds(g,r,cx,cy){
   const [,,x,foot]=detail;
   const piece=(x,y,a=0,w=320)=>g.drawImage(p.im,a,256,w,288,Math.round(x-w/2-cx),Math.round(y-288-cy),w,288);
   piece(x,foot);
-  if(r.id==='hall'){piece(1350,264,320,160);piece(1635,264,320,160)}
   if(r.id==='library')piece(887,160,320,160);
 }

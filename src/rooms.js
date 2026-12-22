@@ -62,14 +62,15 @@ function road() {
 // reached by dropping through the gallery, and the high balcony by the chandelier ledges.
 function hall() {
   const r = new Room('hall', 'The Grand Entrance', 112, 30, { lv: 5, theme: 'hall', music: 'hall', start: [2 * TILE + 8, 27 * TILE], mapX: 6, mapY: 0, mapW: 4, mapH: 2 });
+  r.noPlate = true;                             // painted whole (tools/art/castle/hall.mjs)
+  r.far = [{ s: 'cs_aisle', p: 0.6, q: 0.8, y: -30 }];   // the aisle beyond the arches (tools/art/castle/far.mjs)
   r.solid(0, 27, 111, 29);                      // floor
   r.solid(0, 0, 111, 1);                        // vault
   r.solid(0, 2, 0, 21); r.solid(111, 2, 111, 11); r.solid(111, 18, 111, 21); // end walls, doors left open
   r.up(58, 26, 9, 26);                          // the great stair
   r.treads = 0;                                 // painted as 8 px treads (tools/art/hall.mjs)
   r.solid(67, 18, 111, 18); r.solid(67, 19, 72, 26); // gallery slab and the stair's mass
-  r.air(91, 18, 96, 18); r.plat(91, 96, 18);    // the drop-through
-  r.plat(91, 93, 24); r.plat(94, 96, 21);      // the way back up: two brackets right under the grate, so no slab is ever over his head
+  r.air(91, 18, 95, 18); r.plat(91, 95, 18); r.up(88, 26, 9);   // the grating over the cloakroom stair: he drops through it, or takes the stair; it comes up flush in the gallery's floor
   r.plat(9, 13, 23); r.plat(43, 47, 23);       // stone brackets on the wall: the first step up from either end
   r.plat(17, 21, 19); r.plat(26, 30, 16); r.plat(35, 39, 19); // the chandeliers, hung well clear of anyone's head
   r.solid(1, 14, 12, 14);                       // high balcony
@@ -78,14 +79,14 @@ function hall() {
   r.zone(6, 54, 27, { kinds: ['walker', 'mourner', 'walker', 'guard', 'rat'], max: 2, every: 240, from: 'edge' });
   r.zone(76, 108, 27, { kinds: ['guard', 'guard', 'mourner'], max: 2, every: 300, from: 'edge' });
   r.zone(70, 108, 18, { kinds: ['guard'], max: 1, every: 320, from: 'edge' });
-  for (const x of [10, 22, 34, 46, 54]) r.ent('candle', x, 27);
+  for (const x of [7, 19, 34, 41, 54]) r.ent('candle', x, 27);
   for (const x of [72, 82, 100, 106]) r.ent('candle', x, 18);   // the last stands clear of the gallery door, which opens onto this floor
-  for (const x of [78, 88, 104]) r.ent('candle', x, 27);
+  for (const x of [82, 99, 105]) r.ent('candle', x, 27);
   r.ent('candle', 4, 14);
   r.ent('chest', 5, 9, { item: 'claymore' });    // the best blade here is the one the Raven Step is needed for
   r.ent('relic', 107, 27, { abil: 'raven' });   // on the far side of the ground floor, among the gate corpses
-  r.plat(84, 88, 24);                          // the sword altar under the gallery
-  r.ent('chest', 86, 24, { item: 'rapier' });
+  r.plat(76, 80, 24);                          // the porter's counter, in the cloakroom under the gallery
+  r.ent('chest', 78, 24, { item: 'rapier' });
   r.ent('chest', 106, 18, { item: 'saber' });
   r.ent('seal', 110, 27, { text: 'A SEAL OF BLACK IRON BARS THE WAY.', needs: 'sigil' });
   r.door(0, 22, 1, 5, 'road', 164, 18, { leaf: { hinge: 38, top: 22 * TILE + 2, D: 36 } });   // the great door again, from inside (its kind is named on the road's side)

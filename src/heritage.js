@@ -54,51 +54,6 @@ function paint(g,r,[,,ink,lo,mid,hi,gold]){
     line(x-3,y+26,x+22*d-3,y,ink,6);line(x-2,y+26,x+22*d-2,y,mid,3);
     rivet(x,y+28)
   };
-  if(r.id==='hall'){
-    // A sword altar below the gallery, with a pleated frontal under the
-    // table and a gilt sword worked down the centre of the cloth.
-    const x=84*16, y=24*16;
-    course(x+5,y+5,70,35);
-    for(const u of [x+6,x+59]){
-      f(u,y+7,15,36,ink);f(u+2,y+9,11,31,mid);
-      f(u+4,y+10,3,29,lo);f(u+11,y+10,2,29,hi);
-      cornice(u-3,y+39,21);crest(u+7,y+16,6)
-    }
-    for(let j=-18;j<=18;j++){
-      const h=40-Math.abs(j>>1);
-      f(x+40+j,y+3,1,h,ink);
-      f(x+40+j,y+4,1,h-3,Math.abs(j)===17?gold:Math.abs(j)>13?'#2a0613':Math.abs(j)%8<3?'#4d0a1c':'#801830');
-      f(x+40+j,y+h-1,1,1,gold)
-    }
-    cornice(x,y,80);f(x,y,80,1,hi);
-    f(x+39,y+12,3,21,gold);f(x+33,y+17,15,2,gold);f(x+40,y+21,1,14,hi);
-    rivet(x+40,y+11);
-    // The lower stair wall used to be an uninterrupted bank of blank panels.
-    // Climbing lancets, a heavier foundation and inlaid rosettes fill its rake.
-    for(let i=0;i<7;i++){
-      const x=1011+24*i,bottom=421,top=Math.max(315,396-23*i);
-      for(let z=-7;z<=7;z++){
-        const rise=Math.abs(z)*2;
-        f(x+z,top+rise,1,bottom-top-rise,ink);
-        if(Math.abs(z)<6)f(x+z,top+rise+3,1,bottom-top-rise-6,lo);
-        f(x+z,top+rise+1,1,1,hi)
-      }
-      if(i>0)crest(x,top+22,6)
-    }
-    cornice(952,422,214);
-    for(const x of [1456,1504]){
-      const y=x===1456?384:336;
-      bracket(x+8,y+4,1);f(x,y+3,48,3,ink);
-      f(x+2,y+2,44,1,hi);rivet(x+40,y+3)
-    }
-    for(let j=0;j<2;j++)course(0,448+16*j,1792,16);
-    // Gallery returns seat the first balcony on the colossal order.
-    for(let x of [40,187])bracket(x,238,x===40?1:-1);
-    for(let x of [1211,1420,1575,1729]){
-      f(x-7,303,14,9,ink);f(x-5,304,10,6,mid);
-      crest(x,314,7)
-    }
-  }
   if(r.id==='library'){
     // A folding gallery hung from the bookcase uprights, with a rack
     // of scroll tubes and the librarian's open manuscript.

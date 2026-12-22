@@ -21,6 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Img, C } from './art/px.mjs';
 import { readPng } from './art/arealib/png.mjs';
+import { backdropOf } from './art/backdrop.mjs';
 import { label } from './art/foes/_garrison.mjs';
 
 const [out, base, ...kinds] = process.argv.slice(2);
@@ -73,12 +74,7 @@ const put = (img, s, x, y, flip = false) => img.blit(s.img, flip ? x - (s.img.w 
 const RED = C('#ff3060'), GREEN = C('#40e080'), GOLD = C('#f7d564'), CYAN = C('#40e0ff'), INK = C('#140d1f'), TXT = C('#e8e0f0'), DIM = C('#8a809a');
 const rect = (img, x, y, w, h, c) => { for (let i = 0; i < w; i++) { img.px(x + i, y, c); img.px(x + i, y + h - 1, c); } for (let j = 0; j < h; j++) { img.px(x, y + j, c); img.px(x + w - 1, y + j, c); } };
 const save = (img, name, s = 1) => { const f = path.join(out, name + '.png'); img.save(f, s); console.log('wrote', f, img.w * s, 'x', img.h * s); };
-function backdrop(kind, w, h, floorY) {
-  const img = new Img(w, h);
-  if (kind === 'hall') { const sky = readPng(A('sky/night.png')), back = readPng(A('rooms/hall_back_0.png')), tiles = readPng(A('rooms/hall_tiles_0.png')); for (let x = 0; x < w; x += sky.w) img.blit(sky, x, -40); const y0 = 432 - floorY; img.blit(back.crop(30, y0, w, h), 0, 0); img.blit(tiles.crop(30, y0, w, h), 0, 0); }
-  else { const back = readPng(A('rooms/library_back_0.png')), tiles = readPng(A('rooms/library_tiles_0.png')), y0 = 257 - floorY; img.rect(0, 0, w, h, INK); img.blit(back.crop(60, y0, w, h), 0, 0); img.blit(tiles.crop(60, y0, w, h), 0, 0); }
-  return img;
-}
+const backdrop = (kind, w, h, floorY) => backdropOf(A, kind, w, h, floorY, INK);
 // the frames worth stopping on in a clip: its held wind-up (the longest frame before it first strikes or lets go) and
 // that first striking frame
 function keysOf(c) {

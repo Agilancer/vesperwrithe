@@ -18,6 +18,8 @@
 //   rain    [x0, x1, out]     thin rain, down to the first floor, stair or board under the open sky, where it breaks (out: seen through
 //                             the arches of a room that has a roof, so it falls behind the walls and nothing of it lands)
 //   wisps   [x, y]            corpse-lights over old graves: they draw off from him, and go out if he comes up with one
+//   beams   [x, y0, y1, w, n]  the moon coming in at a window of n lights, w across, x its middle: it falls slantwise from y0 to the
+//                             floor at y1, and the dust shows as it drifts through
 //   wells, orrery, held, arcs, motes, glints   what the mages' wards do (src/wardair.js)
 //   masque  [x, y, w, h]      a tall glass on a ballroom's wall, x its middle and y its foot: couples go by in it, waltzing, who are
 //                             not in the room
@@ -143,12 +145,18 @@ function fall(g, [x0, y0, y1, w, k, laid], n, t, cx, cy) {
 export function drawCitySky(g, cx, cy) { const A = airOf(); if (A && (A.rain || A.water)) { g.save(); for (const s of A.rain || []) if (s[2]) rain(g, s, G.tick, cx, cy); for (const w of A.water || []) if (w[4]) water(g, w, [], G.tick, cx, cy); g.restore(); } }
 export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke) { g.save(); chimneys(g, smokes(G.art), cx, cy); g.restore(); } }
 // over them, behind everyone
+// moonlight from a window: each light's own shaft, in three steps, painted once for all the windows of a room that are alike
+let shafts = { k: '', c: null };
+function shaftPic(w, h, n) { const k = w + ',' + h + ',' + n; if (shafts.k === k) return shafts.c; const c = shafts.c || document.createElement('canvas'), off = round(h * 0.62), p = w / n; c.width = w + off; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#8db8f0';
+  for (let y = 0; y < h; y++) { const u = y / h; g.globalAlpha = u < 0.16 ? 0.05 : u < 0.4 ? 0.09 : u < 0.8 ? 0.12 : 0.09; for (let i = 0; i < n; i++) g.fillRect(round(off - y * 0.62 + (i + 0.5) * p - p * 0.36), y, round(p * 0.72), 1); } shafts = { k, c }; return c; }
+function beams(g, [x, y0, y1, w, n], m, t, cx, cy) { const h = y1 - y0, off = round(h * 0.62), X = round(x - w / 2 - off - cx), Y = round(y0 - cy); if (X > G.ww || X + w + off < 0 || Y > G.wh || Y + h < 0) return; g.drawImage(shaftPic(w, h, n), X, Y);
+  for (let i = 0; i < 7; i++) { const L = 520 + ((i * 83 + m * 31) % 240), u = frac(t / L + hash(i, m)), k = floor(t / L + hash(i, m)), b = i % n, py = u * h, px = off - py * 0.62 + (b + 0.5) * (w / n) + (hash(i, k) - 0.5) * (w / n) * 0.6 + sin(t * 0.013 + i * 2.1) * 4; g.globalAlpha = 0.75 * min(1, u * 6, (1 - u) * 6); box(g, i & 1 ? '#c2e2ff' : '#74a8e8', X + round(px), Y + round(py), 2, 1); box(g, '#74a8e8', X + round(px) + (i & 1), Y + round(py) + 1, 1, 1); } g.globalAlpha = 1; }
 export function drawCityAir(g, cx, cy) {
   stalls(g, cx, cy);
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
   g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); const w = m[1] - m[0], e = w >= 330 ? 152 : min(80, w / 4); fogs(g, [[m[0] + e, m[1] - e, m[2], m[3]]], cx, cy); g.restore(); }   // (mist keeps to its water, and is gone before its banks)
-  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.masque || []).forEach((q, n) => masque(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
+  (A.beams || []).forEach((q, n) => beams(g, q, n, t, cx, cy)); (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.masque || []).forEach((q, n) => masque(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
   for (const s of A.feathers || []) feathers(g, s, t, cx, cy); for (const s of A.rain || []) if (!s[2]) rain(g, s, t, cx, cy); for (const w of birds.W) wisp(g, w, t, cx, cy); for (const c of birds.L) crow(g, c, t, cx, cy); for (const f of birds.D) doves(g, f, t, cx, cy); wardAir(g, A, t, cx, cy); g.restore();

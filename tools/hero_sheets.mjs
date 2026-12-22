@@ -17,6 +17,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { Img, C } from './art/px.mjs';
 import { readPng } from './art/arealib/png.mjs';
+import { backdropOf } from './art/backdrop.mjs';
 
 const [out = '/tmp/out/hero', baseRoot = null] = process.argv.slice(2);
 const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -64,12 +65,7 @@ const put = (img, s, x, y, flip = false) => img.blit(s.img, flip ? x - (s.img.w 
 
 // the rooms he is seen against: the Grand Entrance's wall and floor with the night sky in its arches, and the Library's shelves
 const A = (f) => path.join(HERE, 'assets', f);
-function backdrop(kind, w, h, floorY) {
-  const img = new Img(w, h);
-  if (kind === 'hall') { const sky = readPng(A('sky/night.png')), back = readPng(A('rooms/hall_back_0.png')), tiles = readPng(A('rooms/hall_tiles_0.png')); for (let x = 0; x < w; x += sky.w) img.blit(sky, x, -40); const y0 = 432 - floorY; img.blit(back.crop(30, y0, w, h), 0, 0); img.blit(tiles.crop(30, y0, w, h), 0, 0); }
-  else { const back = readPng(A('rooms/library_back_0.png')), tiles = readPng(A('rooms/library_tiles_0.png')), y0 = 257 - floorY; img.rect(0, 0, w, h, C('#140d1f')); img.blit(back.crop(60, y0, w, h), 0, 0); img.blit(tiles.crop(60, y0, w, h), 0, 0); }
-  return img;
-}
+const backdrop = (kind, w, h, floorY) => backdropOf(A, kind, w, h, floorY, C('#140d1f'));
 const save = (img, name) => { img.save(path.join(out, name + '.png')); console.log('wrote', name + '.png', img.w, 'x', img.h); };
 const save4 = (img, name) => { img.scale(4).save(path.join(out, name + '.png')); console.log('wrote', name + '.png', img.w * 4, 'x', img.h * 4); };
 

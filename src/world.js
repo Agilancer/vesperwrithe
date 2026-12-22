@@ -81,7 +81,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 // ground isn't bare for a frame when he arrives
 export function prefetchRoom(id) { const t = ROOMS[id]; if (!t) return; if (t.gen) t.at(0, 0); if (wholeOf(id)) { needRoom(id); need('townair'); skiesOf(t).forEach(needSky); return; } if (!t.gen) return; if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
 // the far country's pictures a room of the Gallowswood is seen against (src/woods.js wsky, wfore)
-const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : []);
+const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : ((r && r.far) || []).map((l) => l.s));
 
 export function enterRoom(id) {
   sweepKit(); trimArt();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
@@ -433,7 +433,7 @@ export function drawSky(ctx, cx, cy) {
   // a lazy tileset is kept while its room is up (asked for every frame, so the least-used one let go is never the
   // ground he stands on: src/assets.js MAXLAZY)
   if ((t & 31) === 0 && isLazy('tiles_' + th)) { need('tiles_' + th); for (const a of G.room.atl || []) need(a); }
-  if (wholeOf(G.room.id) && !G.room.wsky) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); return; }   // painted whole, and no sky over it: nothing behind its walls
+  if (wholeOf(G.room.id) && !G.room.wsky) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); for (const L of G.room.far || []) { const s = S[L.s]; if (s) tileX(ctx, s, -cx * L.p + (L.dx || 0), Math.round(L.y - cy * L.q)); else needSky(L.s); } return; }   // painted whole, and no sky over it: nothing behind its walls but what its arches open on (r.far: a strip that runs on, slid p across and q down)
   if (!G.room.wsky && (G.room.kit || (G.room.gen && G.room.par && G.room.par.length))) return drawKitSky(ctx, cx, cy);   // (a grown room the room editor has given layers behind it: they are its sky)
   if (G.room.wsky && S.woods_night) {
     // woods: the night over each stretch of the Gallowswood (src/woods.js SKY; painted by tools/art/woods_sky.mjs), and over
