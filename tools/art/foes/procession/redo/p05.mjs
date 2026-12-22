@@ -1,27 +1,23 @@
-// The Iron Auctioneer (Black Procession 5, the Chainmarket of Phobos). The market's scales, walking: a huge man cased
-// in riveted black iron and brass, a pot helm with a brass mask whose mouth is a speaking-trumpet, a steelyard beam
-// borne across his yoke with a caged lot hung from each end (something pale looks out of each), the sale candle
-// burning on its pricket behind his helm, an oxhide apron, a chain across the breast, and a gavel the size of a maul.
+// The Iron Auctioneer (Black Procession 5, the Chainmarket of Phobos). The market's scales, walking: a huge pot-bellied
+// crier in a leather jerkin hooped with straw-gold, round steel caps on his shoulders, bare forearms like hams, a flat
+// steel cap, a violet kilt and boots; an ash yoke across his shoulders that bends under a caged lot at each end (a teal
+// light in one, a cross red bird in the other), and a double-faced gavel the size of a maul. No armour, no visor: a face.
 // Faces right, soles on y = 0. Painted on the redo stage with the forge: every rigid part in its own snapped frame,
 // nothing turned or scaled as a bitmap. The cages hang in the sprite and swing by a pendulum run over each clip's
-// keys (swings()); the sash, the bill of sale, the poise, the lot tags and the gavel's cord are runtime cloth
+// keys (swings()), and the yoke bends and rocks on a spring under them; the sash is painted with him; the bill of sale, the poise and the lot tags are runtime cloth
 // (src/foes/procession_arts/p05.js) hung from the points draw() returns.
-import { stage, joint, sculpt, trim, rivets, engrave, chain, haft, smear, arc, drape, lathe, angOf, ikp, add, dir, at, mix, dim, key, grid, lerp, R, sin, cos, abs, min, max, hypot, INK, PAL, tone } from './_stage.mjs';
+import { stage, joint, sculpt, trim, rivets, engrave, chain, haft, smear, arc, drape, lathe, angOf, ikp, add, dir, at, mix, dim, key, grid, lerp, clamp, R, sin, cos, abs, min, max, hypot, floor, PI, INK, PAL, tone, LIGHT } from './_stage.mjs';
 import { movement, lungeFoot } from '../timing.mjs';
+import { tube, limb, ball, band, light, over } from './_market.mjs';
 
-// A blow's box may be less than what is painted, never more: cut to the band the answers to the first Auctioneer leave free (top, low: heights
-// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
-function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
-  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
-  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
-}
+import { sameFight, simulate, leans, curve } from './_swing.mjs';
 
-const { ENV, HERO, PHOBOS, PHOBOS_B2, BOSSES_2, BOSSES_3, ZOMBIE, FOES_DEAD } = PAL;
-// blacked iron (his harness), the bluer iron of bars and chains, brass, the oxblood hide of his apron
-const IRON = PHOBOS_B2.plate.slice(1), IRONF = dim(IRON, 1), BAR = [ENV.iron[1], ENV.iron[2], ENV.iron[3], ENV.iron[4], ENV.iron[5], HERO.steel[3]];
-const BRASS = BOSSES_3.brass.slice(1), BRASSF = dim(BRASS, 1), LEA = PHOBOS.leather, OX = BOSSES_2.oxblood, WOOD = ENV.wood, WAX = ENV.wax;
-const PALE = ZOMBIE.fleshB, SOUL = FOES_DEAD.soul, VOID = ENV.deep[2], SM = PHOBOS.smear;
-const GLOW = new Set([SOUL[3], SOUL[4], SOUL[5], ...SM]);
+const { ENV, HERO, PHOBOS, BOSSES_3, ZOMBIE, FOES_DEAD, FOES_GARRISON: GA } = PAL;
+// his skin, the jerkin's leather, its straw-gold hoops, warm iron (the shoulder caps), the steel of his cap, ash wood (the yoke), the kilt, his boots
+const SK = FOES_DEAD.skin.slice(1), SKF = FOES_DEAD.skin.slice(0, 5), RUD = FOES_DEAD.skinR, COP = GA.copper.slice(1), STRAW = GA.brass.slice(1), CAPI = GA.burnish.slice(1), STEEL = ZOMBIE.helm, ASH = ZOMBIE.gambeson, VIO = GA.frock, BOOT = ZOMBIE.boot, OCH = PHOBOS.ochre;
+const BAR = [ENV.iron[1], ENV.iron[2], ENV.iron[3], ENV.iron[4], ENV.iron[5], HERO.steel[3]], BRASS = BOSSES_3.brass.slice(1), WOOD = ENV.wood, GOLD = ENV.gold, LEA = PHOBOS.leather, MOUTH = FOES_DEAD.marrow, BONE = FOES_DEAD.bone;
+const SOUL = FOES_DEAD.soul, VOID = ENV.deep[2], SM = [GA.brass[4], GA.brass[5], GA.brass[6], ENV.gold[5], ENV.gold[5]], DUST = [ENV.stone[2], ENV.stone[3], ENV.stone[4]], RED = PHOBOS.blood;
+const GLOW = new Set([SOUL[2], SOUL[3], SOUL[4], SOUL[5], ...SM, FOES_DEAD.porcelain[5]]);
 
 export const plan = {
   classes: { sold: 'heavy', lot: 'sweep' },
@@ -33,93 +29,117 @@ export const plan = {
   },
 };
 
-// ---------------------------------------------------------------- hand-pixelled: the helm and the gauntlets
-const HP = { a: IRON[0], b: IRON[1], c: IRON[2], d: IRON[3], e: IRON[4], f: IRON[5], p: BRASS[0], q: BRASS[1], r: BRASS[2], s: BRASS[3], t: BRASS[4], u: BRASS[5], k: ENV.deep[1], Y: SOUL[4], y: SOUL[3], m: LEA[2], n: LEA[4] };
-const HELM = [
-  '......bccdddc...........',
-  '....bbccddddeec.........',
-  '...bbccdddeeeffd........',
-  '..abcccdddeeeefed.......',
-  '..abccdddddeeeeed.......',
-  '..pqqrrssssttttus.......',
-  '..abccddrkskskskt.......',
-  '..abccddrksYsYskt.....tu',
-  '..abccddrksysyskt....sku',
-  '..abcccdqrsssssst..sskku',
-  '..abcccddqrrrrrrsssstkkt',
-  '...abcccddqqqqqqrrrrskkt',
-  '...abbcccddddc.....qqkks',
-  '....abbccccccb.......qks',
-  '....mabbbbbbam........qr',
-  '....mnnmnnmnnm..........',
-  '.....mnmnnmnm...........'];
-// the same helm tilted: its rows slide over one another (the crown goes on or back) and the trumpet's bell dips or climbs
-function helm(rowOff, bellUp) {
-  const W = 32, H = HELM.length + 5, m = Array.from({ length: H }, () => Array(W).fill('.'));
-  HELM.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const ch = r[x]; if (ch === '.') continue; const X = x + 4 + rowOff(y), Y = y + 2 - (x >= 17 && y >= 7 ? bellUp(x) : 0); m[Y][X] = ch; } });
-  return grid(m.map((r) => r.join('')), HP);
-}
-const HELMS = { level: helm(() => 0, () => 0), bow: helm((y) => (y < 3 ? 2 : y < 6 ? 1 : 0), (x) => (x >= 21 ? -1 : 0)), back: helm((y) => (y < 3 ? -3 : y < 6 ? -2 : y < 9 ? -1 : 0), (x) => (x >= 22 ? 2 : x >= 19 ? 1 : 0)) }, HPIV = [12, 17];
-const GP = { a: IRON[0], b: IRON[1], c: IRON[2], d: IRON[3], e: IRON[4], f: IRON[5], s: BRASS[3] };
-const FIST = grid(['..bcddd..', '.bcdddee.', 'abcddeeef', 'abcsdsdse', 'abccdddee', '.abccddd.', '..abbcc..'], GP), POINT = grid(['.....de.', '.....de.', '.....de.', '.....dd.', '..bcdde.', '.bcddeef', 'abcsdsde', 'abccddd.', '.abbcc..'], GP), FPIV = [4, 3], PPIV = [4, 6];
-const dimG = (g) => { const o = new g.constructor(g.w, g.h); for (let i = 0; i < g.d.length; i++) { const c = g.d[i]; if (!c) continue; const n = IRON.indexOf(c), b = BRASS.indexOf(c); o.d[i] = n > 0 ? IRON[n - 1] : b > 0 ? BRASS[b - 1] : c; } return o; };
-const FISTF = dimG(FIST), POINTF = dimG(POINT);
+// ---------------------------------------------------------------- hand-pixelled: his head
+// 1-6 the steel cap, p-u its brass brim, a-e skin, x-z w his ginger whiskers, m n t the mouth, T teeth, E K the eye
+const HP = { 1: STEEL[0], 2: STEEL[1], 3: STEEL[2], 4: STEEL[3], 5: STEEL[4], 6: STEEL[5], p: GOLD[0], q: GOLD[1], r: GOLD[2], s: GOLD[3], t: GOLD[4], u: GOLD[5], a: SK[0], b: SK[1], c: SK[2], d: SK[3], e: SK[4], f: RUD[4], g: RUD[3], x: HERO.hair[1], y: HERO.hair[2], z: HERO.hair[3], w: HERO.hair[4], v: WOOD[5], m: MOUTH[1], n: MOUTH[3], T: BONE[4], E: FOES_DEAD.porcelain[5], K: MOUTH[0] };
+const HEADS = {
+  // crying the lot: the jaw well down, the moustache over it
+  level: grid([
+    '......2334444.....',
+    '....223344455566..',
+    '...22333444555566.',
+    '...22333444455556.',
+    '.pqqrrrsssstttttu.',
+    '.ppqqqrrrrsssssttu',
+    '...xyaaabbbaabbb..',
+    '...xyabxxxxbbxxx..',
+    '..bxybcaxxxxaaxxd.',
+    '.cexybccaEKabcKKe.',
+    '.ddxyzcdcaadddbdee',
+    '.bcxyzbdeeedbdfede',
+    '..bxyzbbcdddcbgfe.',
+    '...xyzzbazwwzabgf.',
+    '...xyzzyzwzzwwwwvv',
+    '...xxyzzymmmmmmmwv',
+    '....xyzzbmmTTTmmz.',
+    '....xxyabmgnnnmb..',
+    '.....xyabcmmnmcb..',
+    '.....aabbccddccb..',
+    '......aabbccddb...',
+    '........aabbb.....'], HP),
+  // thrown back, bellowing at the roof
+  back: grid([
+    '......334.........',
+    '...2233444........',
+    '..22333445555.....',
+    '.2233344445556....',
+    '.223334444555tu...',
+    '.p2333444sssttt...',
+    '.ppqrrsssssrbbd...',
+    '..pqqrrrbxxxxbxxe.',
+    '...xybbcaxxxaaxxee',
+    '..bxybcbaEKaabKfee',
+    '.cexyzccbaacbbffd.',
+    '.ddxyzzcdddzwbgw..',
+    '.bcxyzzydzwzzwwwv.',
+    '..bxyzzzwzmmmmmmwv',
+    '...xyzzyzmmTTTmmmv',
+    '...xyzzcmmmgnnnmm.',
+    '...xxyzbcmmgnnnmm.',
+    '....xyybcdmmnnnm..',
+    '....xxybccdmmmmc..',
+    '.....aabccdddddd..',
+    '.....aaabbccddd...',
+    '......aaaabbb.....'], HP) };
+HEADS.bow = HEADS.level; const HPIV = [8, 21];
 
 // ---------------------------------------------------------------- the poses
 const UA = 16, FA = 14, TH = 18, SHN = 17, HIP_UP = 1, SU = 27 / 31, BEAM = 46, HAFT = 24, CL = 22, S = 3, DRAG = 0.945, GRAV = 0.3, SWMAX = 68;
-const STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 5, 8, 4];
+const REST = [-17, -36], GA0 = -30, STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 5, 8, 4];
 function poseOf(f) {
   const { name, j, a } = f, K = (tr) => key(tr, j);
-  const p = { hip: [0, -37], lean: 3, curl: 3, nod: 0, br: 0, fN: [-9, 0], fF: [9, 0], hN: [9, -38], ga: 30, grip: 24, two: null, hF: null, bp: 0, bs: 0, cF: null, cB: null, head: 'level', handF: 'fist' };
-  if (name === 'idle') { const s1 = sin(a), s2 = sin(a - 0.9); p.br = R(s1 * 0.9); p.bp = 5 + 1.8 * sin(a + 0.7); p.hN = [9, -38 - R(s2 * 0.9)]; p.ga = 30 + 2.5 * s2; p.nod = 7 + 2.5 * s2; p.hip = [-3, -36]; p.lean = 5; p.fN = [-8, 0]; p.fF = [13, 0]; }
+  const p = { hip: [-1, -34], lean: 8, curl: 6, nod: 4, br: 0, fN: [-5, 0], fF: [14, 0], hN: REST, ga: GA0, grip: 30, two: null, hF: null, bp: 0, bs: 0, cF: null, cB: null, head: 'level', handF: 'fist' };
+  if (name === 'idle') { const s1 = sin(a), s2 = sin(a - 0.9); p.br = R(s1 * 0.9); p.bp = 7 + 1.8 * sin(a + 0.7); p.hN = [REST[0], REST[1] - R(s2 * 0.9)]; p.ga = GA0 + 2.5 * s2; p.nod = 4 + 2.5 * s2; p.hip = [-1, -34]; p.lean = 8; p.curl = 6; p.fN = [-5, 0]; p.fF = [14, 0]; }
   else if (name === 'march') {
     p.fN = [-3 + R(STEP[j] * S), -LIFT[j]]; p.fF = [3 + R(STEP[(j + 4) % 8] * S), -LIFT[(j + 4) % 8]];
-    p.hip = [0, -37 - R(f.bob * 1.6)]; p.lean = 8 + 2.5 * sin(a * 2 + 0.6); p.curl = 3 + 2 * cos(a); p.hN = [8 - R(4 * cos(a)), -42 + R(abs(sin(a)) * 1.5)]; p.ga = 40 + 11 * cos(a); p.bp = 5 * sin(a + 0.5); p.bs = 2 * cos(a); p.nod = 3 * sin(a * 2 - 0.8); p.sway = -3 * cos(a);
-  } else if (name === 'hurt') { const h = f.hurt; p.hip = [-R(3 * h), -37 + R(2 * h)]; p.lean = 3 - 17 * h; p.curl = 3 - 6 * h; p.nod = -16 * h; p.bp = -15 * h; p.hN = [8 - 7 * h, -42 + 7 * h]; p.ga = 40 - 30 * h; p.fN = [-9 - R(3 * h), 0]; p.head = h > 0.5 ? 'back' : 'level'; p.sway = 3 * h; }
-  else if (name === 'dodge') { const e = f.dodge; p.hip = [R(2 * e), -37 + R(5 * e)]; p.lean = 3 + 13 * e; p.curl = 3 + 5 * e; p.bp = 9 * e; p.nod = 8 * e; p.fN = [-9 - R(3 * e), -[0, 0, 3, 2, 0, 0, 0, 0][j]]; p.fF = [9 + R(2 * e), -[0, 2, 4, 1, 0, 0, 0, 0][j]]; p.hN = [8 + 3 * e, -42 + 3 * e]; p.ga = 40 + 30 * e; p.sway = 4 * e; }
+    p.hip = [0, -37 - R(f.bob * 1.6)]; p.lean = 8 + 2.5 * sin(a * 2 + 0.6); p.curl = 3 + 2 * cos(a); p.hN = [-14 - R(4 * cos(a)), -38 + R(abs(sin(a)) * 1.5)]; p.ga = GA0 - 9 * cos(a); p.bp = 5 * sin(a + 0.5); p.bs = 2 * cos(a); p.nod = 3 * sin(a * 2 - 0.8); p.sway = -3 * cos(a);
+  } else if (name === 'hurt') { const h = f.hurt; p.hip = [-R(3 * h), -37 + R(2 * h)]; p.lean = 3 - 17 * h; p.curl = 3 - 6 * h; p.nod = -16 * h; p.bp = -15 * h; p.hN = [-17 + 14 * h, -36 - 8 * h]; p.ga = GA0 + 74 * h; p.fN = [-5 - R(3 * h), 0]; p.head = h > 0.5 ? 'back' : 'level'; p.sway = 3 * h; }
+  else if (name === 'dodge') { const e = f.dodge; p.hip = [R(2 * e), -37 + R(5 * e)]; p.lean = 3 + 13 * e; p.curl = 3 + 5 * e; p.bp = 9 * e; p.nod = 8 * e; p.fN = [-5 - R(3 * e), -[0, 0, 3, 2, 0, 0, 0, 0][j]]; p.fF = [14 + R(2 * e), -[0, 2, 4, 1, 0, 0, 0, 0][j]]; p.hN = [-17 - 3 * e, -36]; p.ga = GA0 - 34 * e; p.sway = 4 * e; }
   else if (name === 'death') {
     p.hip = K([[0, [-2, -37]], [1, [-4, -36]], [2, [-3, -31]], [3, [-2, -25]], [4, [0, -21]], [5, [2, -19]], [6, [4, -15]], [7, [6, -11]], [9, [6, -11]]]);
     p.lean = K([[0, -10], [1, -15], [2, -5], [3, 6], [4, 15], [5, 34], [6, 62], [7, 82], [9, 82]]); p.curl = K([[0, -3], [3, 4], [4, 10], [5, 14], [9, 6]]); p.nod = K([[0, -16], [1, -20], [3, 8], [4, 22], [5, 26], [9, 10]]);
-    p.bp = K([[0, -12], [1, -22], [2, -8], [3, 12], [4, 20], [5, 8], [9, 0]]); p.hN = K([[0, [5, -36]], [1, [2, -30]], [3, [6, -20]], [4, [12, -12]], [5, [22, -8]], [9, [30, -5]]]); p.ga = K([[0, 20], [1, 8], [9, 8]]);
-    p.head = j < 2 ? 'back' : 'bow'; p.fN = [-9 - min(j, 3), 0]; p.dead = j;
-    if (j >= 2) p.freeG = K([[2, [20, -22, 60]], [3, [26, -8, 84]], [9, [26, -8, 84]]]);
-    if (j >= 4) { p.freeF = K([[4, [36, -14, 70]], [5, [36, -11, 90]], [9, [36, -11, 90]]]); p.freeB = K([[4, [-40, -16, -64]], [5, [-40, -11, -90]], [9, [-40, -11, -90]]]); }
+    p.bp = K([[0, -12], [1, -22], [2, -8], [3, 12], [4, 20], [5, 8], [9, 0]]); p.hN = K([[0, [-16, -38]], [1, [-20, -36]], [3, [6, -20]], [4, [12, -12]], [5, [22, -8]], [9, [30, -5]]]); p.ga = K([[0, GA0 + 6], [1, GA0 - 16], [9, 24]]);
+    p.head = j < 2 ? 'back' : 'bow'; p.fN = [K([[0, -8], [3, -10], [5, -14], [6, -20], [7, -25], [9, -25]]), 0]; p.fF = [K([[0, 13], [3, 12], [5, 4], [6, -6], [7, -17], [9, -17]]), 0]; p.hOff = K([[0, [0, 0]], [5, [0, 0]], [6, [6, 6]], [7, [9, 13]], [9, [9, 13]]]); p.dead = j;
+    if (j >= 2) p.freeG = K([[2, [-34, -33, -18]], [3, [-44, -32, 6]], [9, [-46, -32, 6]]]);
+    if (j >= 4) { p.freeF = K([[4, [50, -14, 70]], [5, [57, -11, 90]], [9, [57, -11, 90]]]); p.freeB = K([[4, [-60, -16, -64]], [5, [-64, -11, -90]], [9, [-64, -11, -90]]]); }
   } else if (name === 'scales') {
-    p.bs = K([[0, 0], [2, -3], [3, -8], [4, -9], [5, -5], [6, 1], [7, 2], [8, 1], [10, 0], [13, 0]]); p.bp = K([[0, 0], [3, -18], [4, -20], [5, -4], [6, 7], [7, 9], [8, 6], [13, 0]]);
+    p.bs = K([[0, 0], [2, -3], [3, -8], [4, -9], [5, -5], [6, 1], [7, 2], [8, 1], [10, 0], [13, 0]]); p.bp = K([[0, 0], [3, -15], [4, -15], [5, -4], [6, 7], [7, 9], [8, 6], [13, 0]]);
     p.curl = K([[0, 3], [3, -3], [4, -4], [6, 4], [13, 3]]); p.lean = K([[0, 3], [3, -13], [4, -15], [5, 2], [6, 9], [7, 12], [8, 11], [10, 6], [13, 3]]); p.hip = [K([[0, 0], [3, -8], [4, -9], [5, -4], [6, 0], [7, 1], [8, 1], [10, 1], [13, 0]]), -37 + K([[0, 0], [3, 6], [4, 7], [5, 3], [6, 3], [7, 4], [9, 2], [13, 0]])];
     if (j >= 2 && j <= 8) p.cF = K([[2, 24], [3, 52], [4, 58], [5, 12], [6, 42], [7, 80], [8, 52]]);
-    p.fN = [-9 - K([[0, 0], [3, 4], [4, 4], [6, 0], [13, 0]]), 0]; p.grip = K([[0, 24], [5, 26], [6, 32], [8, 32], [13, 24]]);
-    p.hN = K([[0, [9, -38]], [4, [0, -40]], [6, [2, -38]], [8, [2, -38]], [13, [9, -38]]]); p.ga = K([[0, 30], [4, 10], [7, -22], [9, -12], [13, 30]]); p.nod = K([[0, 0], [4, -6], [7, 8], [13, 0]]);
-    p.fF = [9 + K([[0, 0], [5, 0], [6, 4], [10, 4], [13, 0]]), 0];
+    p.fN = [-5, 0]; p.grip = K([[0, 24], [5, 26], [6, 32], [8, 32], [13, 24]]);
+    p.hN = K([[0, REST], [4, [-20, -38]], [6, [-16, -40]], [8, [-16, -40]], [13, REST]]); p.ga = K([[0, GA0], [4, -44], [7, -26], [9, -20], [13, GA0]]); p.nod = K([[0, 0], [4, -6], [7, 8], [13, 0]]);
+    p.fF = [14, 0];
   } else if (name === 'hammer') {
-    p.lean = K([[0, 3], [2, -6], [3, -12], [4, -14], [5, 2], [6, 24], [7, 58], [8, 58], [10, 28], [13, 3]]); p.curl = K([[0, 3], [4, 0], [7, 12], [8, 12], [13, 3]]);
-    p.hip = [K([[0, 0], [4, -4], [5, 0], [7, 4], [8, 4], [13, 0]]), -37 + K([[0, 0], [4, 1], [6, 4], [7, 18], [8, 18], [10, 8], [13, 0]])];
-    p.hN = K([[0, [9, -38]], [1, [4, -52]], [2, [-6, -70]], [3, [-12, -80]], [4, [-13, -82]], [5, [4, -90]], [6, [28, -46]], [7, [36, -10]], [8, [36, -10]], [10, [26, -32]], [13, [9, -38]]]);
-    p.ga = K([[0, 30], [1, 90], [2, 160], [3, 206], [4, 212], [5, 170], [6, 97], [7, 90], [8, 90], [10, 56], [13, 30]]);
-    p.bp = K([[0, 0], [3, -8], [4, -10], [5, 0], [6, 0], [7, -10], [8, -12], [11, 2], [13, 0]]); p.bs = K([[0, 0], [6, -4], [7, -12], [8, -12], [11, 0], [13, 0]]); if (j === 7) p.cF = -35; if (j === 8) p.cF = p.cB = -62; p.nod = K([[0, 0], [4, -10], [7, 18], [8, 18], [13, 0]]); p.head = j >= 7 && j <= 9 ? 'bow' : j === 3 || j === 4 ? 'back' : 'level';
-    const lf = lungeFoot(f, 1), ln = lungeFoot(f, -1); p.fF = [9 + lf[0], -lf[1]]; p.fN = [-9 + ln[0], -ln[1]];
+    p.lean = K([[0, 8], [2, -3], [3, -7], [4, -8], [5, 4], [6, 22], [7, 38], [8, 39], [10, 24], [12, 11], [13, 8]]); p.curl = K([[0, 6], [4, 0], [7, 10], [8, 11], [13, 6]]);
+    p.hip = [K([[0, -1], [4, -4], [5, 0], [6, 5], [7, 10], [8, 10], [10, 4], [13, -1]]), -37 + K([[0, 3], [4, 1], [6, 4], [7, 12], [8, 13], [10, 8], [13, 3]])];
+    p.hN = K([[0, REST], [1, [-24, -46]], [2, [-27, -64]], [3, [-22, -79]], [4, [-23, -81]], [5, [-2, -90]], [6, [30, -46]], [7, [33, -20]], [8, [33, -19]], [10, [22, -32]], [11, [6, -34]], [13, REST]]);
+    p.ga = K([[0, GA0], [1, -78], [2, -128], [3, -154], [4, -148], [5, -190], [6, -263], [7, -286], [8, -285], [10, -308], [11, -334], [13, GA0 - 360]]);
+    p.bp = K([[0, 0], [3, -8], [4, -10], [5, 0], [6, 0], [7, -10], [8, -12], [11, 2], [13, 0]]); p.bs = K([[0, 0], [6, -4], [7, -10], [8, -10], [11, 0], [13, 0]]); p.nod = K([[0, 0], [4, -10], [7, 6], [8, 8], [13, 4]]); p.head = j >= 7 && j <= 9 ? 'bow' : j === 3 || j === 4 ? 'back' : 'level';
+    const lf = lungeFoot(f, 1), ln = lungeFoot(f, -1); p.fF = [14 + lf[0], -lf[1]]; p.fN = [-5 + ln[0], -ln[1]];
+    if (j === 7) p.cF = 118; if (j === 8) p.cF = 106;
   } else if (name === 'bid') {
     const rest = [22, -64];
     p.nod = K([[0, 0], [2, -10], [3, -22], [4, -24], [5, -18], [6, -8], [8, -4], [10, 0]]); p.lean = K([[0, 3], [3, -10], [4, -11], [5, -8], [6, 2], [8, 6], [10, 4], [13, 3]]); p.hip = [K([[0, 0], [3, -3], [4, -3], [6, 1], [13, 0]]), -37]; p.head = j >= 3 && j <= 5 ? 'back' : 'level';
     if (j > 0 && j < 13) { p.hF = K([[0, rest], [1, [18, -70]], [2, [20, -84]], [3, [14, -93]], [4, [15, -94]], [5, [22, -86]], [6, [29, -72]], [7, [33, -58]], [8, [33, -56]], [10, [27, -60]], [12, [24, -63]], [13, rest]]); p.handF = j >= 2 && j <= 8 ? 'point' : 'fist'; }
-    p.hN = K([[0, [9, -38]], [3, [11, -40]], [8, [11, -40]], [13, [9, -38]]]); p.ga = K([[0, 30], [3, 20], [8, 18], [13, 30]]); p.bp = K([[0, 0], [3, -15], [4, -17], [5, -12], [6, 7], [8, 3], [13, 0]]); p.br = j >= 3 && j <= 4 ? 1 : 0; p.call = j >= 6 && j <= 8 ? j - 5 : 0;
+    p.hN = K([[0, REST], [3, [-18, -38]], [8, [-18, -38]], [13, REST]]); p.ga = K([[0, GA0], [3, -42], [8, -38], [13, GA0]]); p.bp = K([[0, 0], [3, -15], [4, -17], [5, -12], [6, 7], [8, 3], [13, 0]]); p.br = j >= 3 && j <= 4 ? 1 : 0; p.call = j >= 6 && j <= 8 ? j - 5 : 0;
   } else if (name === 'sold') {
-    p.two = j === 0 || j === 13 ? null : 8; p.hN = K([[0, [9, -38]], [1, [14, -52]], [2, [12, -76]], [3, [4, -88]], [4, [3, -89]], [5, [20, -70]], [6, [24, -15]], [7, [24, -15]], [8, [24, -16]], [10, [20, -30]], [13, [9, -38]]]);
-    p.ga = K([[0, 30], [1, 110], [2, 160], [3, 186], [4, 188], [5, 120], [6, 80], [7, 80], [8, 78], [10, 56], [13, 30]]);
+    p.two = j < 6 || j > 9 ? null : 8; p.hN = K([[0, REST], [1, [-24, -46]], [2, [-28, -58]], [3, [-26, -66]], [4, [-27, -66]], [5, [-5, -87]], [6, [24, -15]], [7, [24, -15]], [8, [24, -16]], [10, [20, -30]], [13, REST]]);
+    p.ga = K([[0, GA0], [1, -76], [2, -98], [3, -108], [4, -106], [5, -184], [6, -280], [7, -280], [8, -282], [10, -304], [11, -330], [13, GA0 - 360]]);
     p.lean = K([[0, 3], [3, -6], [4, -8], [5, 8], [6, 34], [7, 34], [8, 32], [10, 18], [13, 3]]); p.curl = K([[0, 3], [4, -2], [6, 14], [8, 14], [13, 3]]);
-    p.hip = [K([[0, 0], [6, 3], [8, 3], [13, 0]]), -37 + K([[0, 0], [3, -2], [4, -2], [5, 4], [6, 20], [7, 20], [8, 19], [10, 9], [13, 0]])];
+    p.hip = [K([[0, 0], [6, 3], [8, 3], [13, 0]]), -37 + K([[0, 3], [2, 7], [3, 12], [4, 13], [5, 3], [6, 20], [7, 20], [8, 19], [10, 9], [13, 3]])]; p.fN = [-5 - [0, 3, 7, 8, 8, 8, 8, 8, 8, 8, 8, 5, 1, 0][j], -[0, 4, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0][j]]; p.fF = [14, 0];
     p.bp = K([[0, 0], [3, -10], [4, -12], [5, 4], [6, 18], [7, 12], [8, 8], [13, 0]]); p.nod = K([[0, 0], [4, -12], [6, 22], [8, 20], [13, 0]]); p.head = j === 3 || j === 4 ? 'back' : j >= 6 && j <= 9 ? 'bow' : 'level';
+    if (j === 6) p.cF = 118; if (j === 7) p.cF = 104; if (j === 8) { p.cF = -12; p.toss = [-9, null, -3]; } if (j === 9) p.cF = -20;
   } else if (name === 'lot') {
-    p.lean = K([[0, 3], [3, -8], [4, -10], [5, 6], [6, 16], [7, 18], [9, 12], [13, 8]]); p.bs = K([[0, 0], [3, -8], [4, -10], [5, 8], [6, 14], [13, 10]]); p.bp = K([[0, 0], [2, -20], [3, -34], [4, -38], [5, 2], [6, 16], [7, 14], [13, 12]]);
-    p.hip = [K([[0, 0], [4, -4], [5, 0], [6, 5], [13, 3]]), -37 + K([[0, 0], [4, 2], [6, 3], [13, 2]])]; p.grip = K([[0, 24], [3, 30], [13, 30]]); p.nod = K([[0, 0], [4, -12], [6, 6], [13, 2]]);
-    p.hN = K([[0, [9, -38]], [4, [2, -40]], [6, [4, -38]], [13, [6, -40]]]); p.ga = K([[0, 30], [4, 8], [6, -16], [13, 20]]);
+    p.lean = K([[0, 3], [3, -8], [4, -10], [5, 6], [6, 16], [7, 18], [9, 12], [13, 8]]); p.bs = K([[0, 0], [3, -8], [4, -10], [5, 8], [6, 14], [13, 10]]); p.bp = K([[0, 0], [2, -14], [3, -21], [4, -22], [5, 2], [6, 16], [7, 14], [13, 12]]);
+    p.hip = [K([[0, 0], [4, -4], [5, 0], [6, 5], [13, 3]]), -37 + K([[0, 0], [4, 2], [6, 3], [13, 2]])]; p.grip = K([[0, 24], [3, 30], [13, 38]]); p.nod = K([[0, 0], [4, -12], [6, 6], [13, 2]]);
+    p.hN = K([[0, REST], [4, [-20, -38]], [6, [-16, -38]], [13, [-17, -37]]]); p.ga = K([[0, GA0], [4, -46], [6, -20], [13, GA0]]);
     if (j === 5) p.cF = 66; if (j >= 6) p.noF = true;
   } else if (name === 'ward') {
     const g = f.guard; p.hip = [-R(2 * g), -37 + R(4 * g)]; p.lean = 3 + 7 * g; p.curl = 3 + 5 * g; p.nod = 8 * g; p.head = g > 0.7 ? 'bow' : 'level'; p.bs = -12 * g; p.bp = 12 * g;
-    if (g > 0.2) { p.cF = -48 * g; p.hold = true; } p.hN = mix([9, -38], [15, -45], g); p.ga = lerp(30, 166, g); p.cz = g > 0.5; p.fN = [-9 - R(2 * g), 0];
+    if (g > 0.2) { p.cF = -48 * g; p.hold = true; } p.hN = mix(REST, [12, -40], g); p.ga = lerp(GA0, 116, g); p.cz = g > 0.5; p.fN = [-5, 0];
   } else if (name === 'reel') {
     p.lean = [14, 8, 14, 8, 13, 8, 6, 4][j]; p.bs = [10, 9, 8, 6, 5, 3, 1, 0][j]; p.bp = [12, 10, 12, 10, 10, 8, 4, 1][j]; p.hip = [[3, 2, 3, 2, 2, 1, 0, 0][j], -37 + [2, 1, 2, 1, 2, 1, 0, 0][j]];
-    p.hF = j < 6 ? (j & 1 ? [15, -52] : [27, -63]) : null; p.hN = [6, -40]; p.ga = 24; if (j < 6) p.noF = true; else p.cF = [58, 22][j - 6];
+    p.hF = j < 6 ? (j & 1 ? [15, -52] : [27, -63]) : null; p.hN = [-17, -37]; p.ga = GA0; if (j < 6) p.noF = true; else p.cF = [58, 22][j - 6];
   }
   return p;
 }
@@ -137,16 +157,25 @@ function rig(p) {
 // their own lengths (so a cage lags a start, swings through a stop and goes on swinging after a blow); a key that
 // poses its cage (cF / cB) takes it there. Each key's pose is reached at the middle of its time; the root's travel so
 // far rides with the hook (a walk goes at one speed: no pull)
+function springs(frames, Ps, loop, from) {
+  const n = frames.length, tc = [], o = []; let T = 0; for (const f of frames) { tc.push(T + f.d / 2); T += f.d; } const pv = Ps.map((p) => rig(p).piv[1]), laps = loop ? 5 : 1;
+  const at = (A, t) => { const w = loop ? ((t % T) + T) % T : t; let i = n - 1; while (i >= 0 && tc[i] > w) i--; const a = i < 0 ? (loop ? n - 1 : 0) : i, b = i + 1 >= n ? (loop ? 0 : n - 1) : i + 1, ta = i < 0 ? (loop ? tc[n - 1] - T : 0) : tc[a], tb = i + 1 >= n ? (loop ? tc[0] + T : tc[n - 1] + 1) : tc[b]; return lerp(A[a], A[b], clamp((w - ta) / (tb - ta || 1))); }, bps = Ps.map((p) => p.bp);
+  let x = loop ? bps[0] : from.bp, v = 0, d = loop ? 0 : from.bend - 4.5, w = 0, nx = 0;
+  for (let t = 0; t <= T * laps; t++) { const j = nx % n; if (nx < n * laps && t >= tc[j] + T * floor(nx / n)) { o[j] = { bp: x, bend: clamp(4.5 + d, 1.5, 8.5) }; nx++; }
+    v += (at(bps, t) - x) * 0.2 - v * 0.34; x += v; const ay = at(pv, t + 1) - 2 * at(pv, t) + at(pv, t - 1); w += -ay * 0.9 - d * 0.14 - w * 0.2; d += w; }
+  if (!loop && frames[0].name !== 'death') for (let i = 1; i <= 3; i++) { const e = o[n - i], u = [0.85, 0.55, 0.25][i - 1]; e.bp = lerp(e.bp, from.bp, u); e.bend = lerp(e.bend, from.bend, u); }
+  return o;
+}
 const SW = new Map();
 function swings(k) {
   if (SW.has(k.id)) return SW.get(k.id);
   const out = {}, clips = movement(k, plan);
   for (const [name, { frames, loop }] of Object.entries(clips)) {
-    const Ps = frames.map(poseOf), Gs = Ps.map(rig), n = frames.length, res = (out[name] = frames.map(() => ({}))), tc = [], rx = []; let T = 0, x = 0;
+    const Ps = frames.map(poseOf), n = frames.length, home = loop || name === 'death' ? null : out.idle[0], sp = springs(frames, Ps, loop, out.idle?.[0]); Ps.forEach((p, j) => { p.bp = sp[j].bp; }); const Gs = Ps.map(rig), res = (out[name] = sp), tc = [], rx = []; let T = 0, x = 0;
     for (let j = 0; j < n; j++) { tc.push(T + frames[j].d / 2); T += frames[j].d; if (!frames[j].walk) x += frames[j].adv || 0; rx.push(x); }
     for (const side of ['F', 'B']) {
       const hook = (j) => at(Gs[j]['hook' + side], rx[j], 0), want = (j) => Ps[j]['c' + side];
-      let b = want(0) != null ? add(hook(0), dir(want(0)), CL) : at(hook(0), 0, CL), pb = b.slice();
+      let b = add(hook(0), dir(want(0) ?? (loop ? 0 : out.idle[0]['c' + side])), CL), pb = b.slice();
       for (let lap = 0; lap < (loop ? 6 : 1); lap++) for (let j = 0; j < n; j++) {
         res[j]['c' + side] = angOf(hook(j), b);
         const last = j === n - 1; if (last && !loop) break;
@@ -159,150 +188,179 @@ function swings(k) {
           const an = angOf(piv, b); b = add(piv, dir(max(-SWMAX, min(SWMAX, an))), CL); if (abs(an) > SWMAX) pb = b.slice();
         }
       }
-      for (let j = 0; j < n; j++) if (want(j) != null) res[j]['c' + side] = want(j);
+      for (let j = 0; j < n; j++) if (want(j) != null) res[j]['c' + side] = want(j); else if (home && j > n - 4) res[j]['c' + side] = lerp(res[j]['c' + side], home['c' + side], [0.3, 0.6, 0.88][j - n + 3]);
     }
   }
   SW.set(k.id, out); return out;
 }
 
 // ---------------------------------------------------------------- the parts
-const PLATE = { bevel: 3, base: 0.46, contrast: 0.58, spec: true, core: true }, HIDE = { bevel: 4, base: 0.52, contrast: 0.44, dome: 0.16 };
 const ln = (L, a, b, c) => L.line(a[0], a[1], b[0], b[1], c);
-// a caged lot hung at `hook` (world), its chain along rig angle `ang`: chain, the crown ring, five bars bent in over a
-// dome and down a drum, the dark and what is in it behind them, a brass shoulder band and foot. Returns where its tag
-// hangs (world)
+const litT = (J) => (J.n[0] * LIGHT[0] + J.n[1] * LIGHT[1] > 0 ? 1 : -1), litS = (J) => (J.u[0] * LIGHT[0] + J.u[1] * LIGHT[1] > 0 ? 1 : -1);
+// the bird in the back cage: small, scarlet, and cross about it
+const BIRD = grid(['...rRRo...', '..rRRRRo..', '..RRKERyy.', '..rRRRRyq.', '.rrRRRoo..', 'rrrRRRRRo.', 'grrrRRRRo.', 'gg.rrRRo..', 'g...y.y...'], { r: RED[2], R: RED[4], o: RED[5], E: BONE[4], K: MOUTH[0], y: GOLD[4], q: GOLD[2], g: RED[1] });
+// a caged lot hung at `hook` (world), its chain along rig angle `ang`: links, a crown ring, a brass bell of a roof, seven iron bars down a drum that
+// widens to a brass tray, a hoop round their middle, the dark behind them and what is in it. Returns where its tag hangs (world)
 function cage(st, L, hook, ang, o = {}) {
-  const J = joint(st.P(hook), ang, 4), c0 = o.chain ?? 6, a = c0 + 2, s1 = a + 6, s2 = s1 + 15, HW = 9.5;
-  if (c0 > 0) chain(L, J.at(0, 0), J.at(c0, 0), BAR.slice(1), { pitch: 4, w: 2 });
-  L.poly(J.pts(lathe([[a, 1.5], [a + 2, 5.6], [a + 4, 8.2], [s1, HW], [s2, HW]])), VOID);
-  if (!o.empty && !o.who) {   // the lot: kneeling up, looking out between the bars
-    L.poly(J.pts([[s1 + 8.5, -7.5], [s1 + 6.5, -4.5], [s1 + 6.5, 4.5], [s1 + 8.5, 7.5], [s2, 8], [s2, -8]]), PALE[1]); L.poly(J.pts([[s1 + 7.5, -3.5], [s1 + 7.5, 3], [s2, 4], [s2, -4]]), PALE[2]);
-    const hd = J.at(s1 + 3.6, 0); L.ellipse(hd[0], hd[1], 3.6, 3.6, PALE[3]); L.ellipse(hd[0] - 1, hd[1] - 1, 2, 1.8, PALE[4]);
-    for (const t of [-1.8, 1.8]) { const e = J.at(s1 + 3.8, t); L.rect(R(e[0]) - 1, R(e[1]) - 1, 2, 2, VOID); }
-  } else if (!o.empty) {   // ... or slumped in the corner, one arm hung up on a bar
-    L.poly(J.pts([[s1 + 11, -8], [s1 + 8.5, -5], [s1 + 9.5, 3], [s1 + 12, 8], [s2, 8], [s2, -8]]), PALE[1]); L.poly(J.pts([[s1 + 10.5, -5], [s1 + 10.5, 0], [s2, 1], [s2, -6]]), PALE[2]);
-    const hd = J.at(s1 + 8, -3.5), e = J.at(s1 + 8.4, -4.6); L.ellipse(hd[0], hd[1], 3.4, 3.4, PALE[3]); L.ellipse(hd[0] - 1, hd[1] - 1, 1.8, 1.6, PALE[4]); L.rect(R(e[0]) - 1, R(e[1]) - 1, 2, 2, VOID);
-    L.poly(J.pts([[s1 + 10, 3], [s1 + 3, 4], [s1 + 3, 6], [s1 + 11, 5.5]]), PALE[2]);
-  }
-  for (const [t, i] of [[9, 1], [4.5, 2], [0, 3], [-4.5, 3], [-9, 4]]) { const m = J.at(a + 2.6, t * 0.66), sh = J.at(s1, t); ln(L, J.at(a + 0.5, t * 0.12), m, BAR[i]); ln(L, m, sh, BAR[i]); ln(L, sh, J.at(s2, t), BAR[i]); }
-  ln(L, J.at(s1 + 8, HW), J.at(s1 + 8, -HW), BAR[2]);
-  if (!o.empty) for (const t of o.who ? [4.5] : [-4.5, 4.5]) { const hn = J.at(s1 + (o.who ? 2.5 : 7.5), t); L.rect(R(hn[0]) - 1, R(hn[1]) - 1, 2, 3, PALE[4]); }
-  if (o.open) { const d1 = J.at(s1 + 8, -17); ln(L, J.at(s1, -HW - 1), d1, BAR[3]); ln(L, d1, J.at(s2 - 2, -HW - 1), BAR[2]); ln(L, J.at(s1 + 3, -13), J.at(s2 - 4, -13), BAR[2]); }
-  sculpt(L, J.pts([[a - 2, -2], [a + 1, -2.4], [a + 1, 2.4], [a - 2, 2]]), BRASS, { bevel: 1.2, base: 0.56, spec: true });
-  sculpt(L, J.pts([[s1 - 1, -HW - 0.8], [s1 + 1.2, -HW - 0.8], [s1 + 1.2, HW + 0.8], [s1 - 1, HW + 0.8]]), BRASS, { bevel: 1.2, base: 0.52, spec: true });
-  sculpt(L, J.pts([[s2, -HW - 1.2], [s2 + 3, -HW + 0.4], [s2 + 3, HW - 0.4], [s2, HW + 1.2]]), BRASS, { bevel: 1.6, base: 0.48, contrast: 0.5, spec: true });
+  const J = joint(st.P(hook), ang, 4), c0 = o.chain ?? 10, a = c0 + 1, s1 = a + 7, s2 = s1 + 14, side = litT(J), hw = (s) => 8 + 1.8 * clamp((s - s1) / 14), roof = (s) => (s < a + 1 ? 1.6 : s < a + 3 ? 1.6 + (s - a - 1) * 1.2 : s < s1 - 1.6 ? 4 + ((s - a - 3) / (s1 - 1.6 - a - 3)) * 4.6 : 9.6);
+  if (c0 > 0) for (let i = 0; i * 4 < c0; i++) { const q = J.at(i * 4 + 1.5, 0), x = R(q[0]), y = R(q[1]); if (i & 1) { L.rect(x - 1, y - 2, 2, 5, BAR[2]); L.rect(x, y - 2, 1, 3, BAR[5]); } else { L.rect(x - 2, y - 1, 4, 4, BAR[2]); L.rect(x - 1, y - 1, 3, 1, BAR[4]); L.rect(x - 1, y + 1, 2, 1, BAR[0]); L.rect(x + 1, y, 1, 2, BAR[3]); } }
+  L.poly(J.pts(lathe([[s1 - 1, 7.6], [s2 + 1, 9.6]])), VOID);
+  const c = J.at(s1 + 8.5, 0), cx = R(c[0]), cy = R(c[1]);
+  if (!o.empty && !o.who) {   // the light: a hard-edged flame of it, two dark eyes looking out
+    L.poly(J.pts(lathe([[s1 - 0.5, 7], [s2 + 0.5, 9]])), SOUL[1]); L.ellipse(cx, cy + 1, 6.6, 5.6, SOUL[2]); L.poly([[cx - 5, cy + 2], [cx - 3, cy - 2], [cx - 1, cy - 4], [cx + 2, cy - 9], [cx + 3, cy - 3], [cx + 5, cy + 2], [cx + 3, cy + 5], [cx - 3, cy + 5]], SOUL[3]); L.ellipse(cx + 0.5, cy + 1, 3.6, 3.6, SOUL[4]); L.ellipse(cx + 1, cy, 2, 2, SOUL[5]);
+  } else if (!o.empty) L.blit(BIRD, cx - 5, R(J.at(s2, 0)[1]) - 9);
+  for (const [t, i] of [[-0.98, 2], [-0.5, 3], [0, 3], [0.5, 4], [0.98, 5]]) ln(L, J.at(s1 - 1, t * 8 * side), J.at(s2, t * 9.8 * side), BAR[i]);
+  if (!o.empty && !o.who) for (const t of [-2, 2]) L.rect(cx + t, cy, 2, 2, VOID);
+  L.poly(J.pts([[s1 + 5.4, -hw(s1 + 6)], [s1 + 6.6, -hw(s1 + 6)], [s1 + 6.6, hw(s1 + 6)], [s1 + 5.4, hw(s1 + 6)]]), (x, y) => BAR[J.st(x, y)[1] * side > 2 ? 4 : 2]);
+  if (o.open) { const d1 = J.at(s1 + 7, -17); ln(L, J.at(s1, -10), d1, BAR[3]); ln(L, d1, J.at(s2 - 2, -10), BAR[2]); ln(L, J.at(s1 + 3, -13), J.at(s2 - 4, -13), BAR[2]); }
+  const prof = []; for (let s = a - 1; s <= s1 + 0.01; s += 0.5) prof.push([s, roof(s)]);
+  sculpt(L, J.pts(lathe(prof)), BRASS, { bevel: 3, base: 0.46, contrast: 0.5, spec: true, fn: (x, y, v) => { const [s, t] = J.st(x, y); return s > s1 - 1.8 ? v + 0.14 : v + (t * side) * 0.035 - (abs(t) > 1.6 && abs(t) < 2.6 ? 0.16 : 0); } });
+  sculpt(L, J.pts([[s2, -11], [s2 + 2.6, -11.2], [s2 + 4.4, -8.6], [s2 + 4.4, 8.6], [s2 + 2.6, 11.2], [s2, 11]]), BRASS, { bevel: 1.6, base: 0.44, contrast: 0.5, spec: true, fn: (x, y, v) => { const [s, t] = J.st(x, y); return s > s2 + 2.8 ? { c: BAR[t * side > 3 ? 2 : 1] } : v + t * side * 0.022; } });
+  const bo = J.at(s2 + 1.2, 0); L.rect(R(bo[0]) - 1, R(bo[1]) - 1, 3, 3, GOLD[4]); L.rect(R(bo[0]) - 1, R(bo[1]) + 1, 2, 1, GOLD[2]); L.px(R(bo[0]) + 1, R(bo[1]) - 1, GOLD[5]);
   const tg = J.at(s2 + 4, 0); return [tg[0] - st.frame.ox, tg[1] - st.frame.oy];
 }
-// the gavel: an ash haft shod in brass, a banded barrel of a head with iron faces
-function gavel(st, L, hN, ga) {
-  const J = joint(st.P(hN), ga, 3), cs = HAFT, hw = (t) => 5.9 - 1.2 * (t / 9.5) ** 2, N = 10, poly = [];
-  haft(L, J, -10, cs - 4, 1.8, WOOD, { bands: [-9, -5, cs - 6], bandR: BRASS, bandW: 1.3 });
-  for (let i = 0; i <= N; i++) { const t = lerp(-10, 10, i / N); poly.push([cs - hw(t), t]); } for (let i = N; i >= 0; i--) { const t = lerp(-10, 10, i / N); poly.push([cs + hw(t), t]); }
-  sculpt(L, J.pts(poly), dim(WOOD, 1), { bevel: 3.2, base: 0.44, contrast: 0.5, fn: (x, y, v) => { const t = J.st(x, y)[1], q = abs(t); if (q > 8.3) return { c: tone(BAR, t > 0 ? v + 0.3 : v + 0.02) }; if (q > 6.3 && q <= 8.3) return { c: tone(BRASS, v + 0.12) }; return v - 0.06; } });
+// a hand closed round a pole that runs along J (s0: where along it): the back of the hand, four fingers wrapped over, the thumb across them; `flip`: which side the knuckles are on
+function fist(L, J, s0, Rp, flip = 1) {
+  const lit = litS(J), up = (J.n[0] * LIGHT[0] + J.n[1] * LIGHT[1]) * flip > 0;
+  L.poly(J.pts([[-5, -2.6], [-3.6, -4.8], [3.4, -5], [5, -3], [5.2, 3], [4.2, 4.8], [-4, 4.8], [-5.2, 3.2]].map(([s, t]) => [s0 + s, t * flip])), (x, y) => {
+    const [s, t0] = J.st(x, y), t = t0 * flip, u = (s - s0 + 5.2) / 2.6, i = floor(u), q = u - i; if (t < -1) return Rp[t < -3.6 ? (up ? 1 : 4) : (up ? 2 : 3) + (s * lit > 2.4 ? 1 : 0)];
+    if (q < 0.34 && i > 0) return Rp[1]; return Rp[(t > 2.6 ? (up ? 4 : 2) : 3) - (i === (lit > 0 ? 0 : 3) ? 1 : 0)]; });
+  L.poly(J.pts([[-3, -3.2], [0, -4.2], [3, -1.4], [2, 0.6], [-1, -0.8], [-3.4, -0.6]].map(([s, t]) => [s0 + s * lit, t * flip])), Rp[4]);
 }
-function leg(st, L, hipJ, foot, Rp, far) {
-  const an = at(foot, 0, -5), kn = ikp(hipJ, an, TH, SHN, -1).mid, B = far ? BRASSF : BRASS;
-  st.limb(L, hipJ, kn, 8, 6, Rp, { belly: 0.08, spec: true, base: far ? 0.46 : 0.52, contrast: 0.56 });
-  st.limb(L, kn, an, 6.4, 4.4, Rp, { belly: 0.24, at: 0.3, spec: true, base: far ? 0.48 : 0.54, contrast: 0.58 });
-  const cop = st.form(L, [at(kn, -4, -5), at(kn, 3, -6), at(kn, 7, -1), at(kn, 6, 5), at(kn, 0, 6), at(kn, -4, 3)], Rp, { bevel: 2.2, base: 0.54, contrast: 0.56, spec: true });
-  trim(L, cop, B, { w: 1.2, base: 0.5 });
-  const sab = st.form(L, [at(an, -5, -2), at(an, 4, -3), at(foot, 8, -6), at(foot, 13, -3), at(foot, 13, 0), at(foot, -7, 0), at(foot, -7, -3)], Rp, { bevel: 2.2, base: 0.48, contrast: 0.58, spec: true });
-  engrave(L, [st.P(at(foot, 5, -6)), st.P(at(foot, 6, -1))], Rp, sab, { dark: 0, lip: false }); engrave(L, [st.P(at(foot, 9, -5)), st.P(at(foot, 10, -1))], Rp, sab, { dark: 0, lip: false });
-  sculpt(L, [at(an, -5.4, -2.6), at(an, 5, -3), at(an, 5, -0.4), at(an, -5.4, 0)].map(st.P), B, { bevel: 1.2, base: 0.52 });
+// the gavel: a dark haft bound in ochre cord, a barrel of a head with flared faces, iron-hooped, its grain running from face to face, a gilt boss
+function gavel(st, L, hN, ga) {
+  const J = joint(st.P(hN), ga, 3), cs = HAFT, side = litT(J), hb = (t) => { const q = abs(t); return q > 8.6 ? 7.9 - (q - 8.6) * 0.25 : q > 7 ? 7 : 5.9 + (q / 7) * 0.5; }, poly = [];
+  L.poly(J.pts([[-11, -1.9], [cs - 4, -1.9], [cs - 4, 1.9], [-11, 1.9]]), (x, y) => { const [s, t] = J.st(x, y), l = t * side; if (s < -8.6) return BRASS[l > 0.4 ? 4 : l < -0.8 ? 1 : 3]; if (s > 7 && (((s + t * 0.9) % 4) + 4) % 4 < 1.9) return OCH[l > 0 ? 5 : 3]; return WOOD[l > 0.5 ? 4 : l < -0.7 ? 1 : 3]; });
+  for (let i = 0; i <= 24; i++) poly.push([cs - hb(lerp(-12.5, 12.5, i / 24)), lerp(-12.5, 12.5, i / 24)]); for (let i = 24; i >= 0; i--) poly.push([cs + hb(lerp(-12.5, 12.5, i / 24)), lerp(-12.5, 12.5, i / 24)]);
+  const m = sculpt(L, J.pts(poly), OCH, { bevel: 4, base: 0.5, contrast: 0.52, fn: (x, y, v) => {
+    const [s, t] = J.st(x, y), q = abs(t), u = s - cs; if (q > 7 && q < 8.7) return { c: tone(BAR, v + 0.06) };
+    if (q >= 8.7) return { c: tone(STRAW, v + (q > 11.4 ? 0.14 : 0.02)) };
+    const g = floor(u * 0.62 + 20), run = floor((t + g * 5) / 6); return v - ((g & 1) && (run + g) % 3 ? 0.17 : 0); } });
+  const bo = J.at(cs, 0); sculpt(L, (M) => M.ellipse(bo[0], bo[1], 3, 3, 0xffffffff), GOLD, { bevel: 2, base: 0.56, contrast: 0.6, spec: true });
+  return m;
+}
+// a leg: the breeches to the knee, a tall boot with its top turned down, a strap and buckle at the ankle
+function leg(st, L, hipJ, foot, far) {
+  const an = at(foot, 0, -5), kn = ikp(hipJ, an, TH, SHN, -1).mid, V = far ? dim(VIO, 1) : VIO, B = far ? dim(BOOT, 1) : BOOT, C = far ? dim(CAPI, 1).slice(0, 5) : CAPI.slice(0, 5), F = st.P(foot), fx = R(F[0]), fy = R(F[1]);
+  limb(L, st.P(hipJ), st.P(kn), 8, 8, 7.2, V, { over: 2.5 });
+  const a = mix(kn, an, 0.16); limb(L, st.P(a), st.P(an), 6.2, 6.6, 5, B, { at: 0.3, over: 1.5, fn: (s, k, v) => (abs(s - 7 - k * 3) < 0.9 && k < 0.5 ? v - 0.4 : v) });
+  // the foot: a heel, a high instep, a blunt toe, on a thick sole
+  L.poly([[fx - 6, fy], [fx - 6.5, fy - 5], [fx - 5, fy - 8], [fx + 4.5, fy - 8], [fx + 9, fy - 6.4], [fx + 13, fy - 4.6], [fx + 14.6, fy - 2.4], [fx + 14.6, fy]], (x, y) => { const u = x - fx, h = fy - y; if (h <= 2) return B[0]; const top = u < 4.5 ? 8 : u < 9 ? 8 - (u - 4.5) * 0.36 : 6.4 - (u - 9) * 0.5; return B[u < -4 ? 1 : h > top - 1.6 && u > 3 ? 4 : h > 4 || u > 11 ? 3 : 2]; });
+  L.poly([[fx - 6.5, fy - 8.5], [fx + 5.5, fy - 9], [fx + 6.5, fy - 6.4], [fx - 6.5, fy - 5.8]], (x) => OCH[x < fx - 3 ? 1 : x < fx + 2 ? 2 : 3]); L.rect(fx, fy - 9, 4, 4, GOLD[far ? 2 : 3]); L.rect(fx + 1, fy - 8, 2, 2, B[0]); if (!far) L.rect(fx, fy - 9, 4, 1, GOLD[4]);
+  const J = joint(st.P(a), angOf(kn, an), 3); tube(L, J, [[-3.4, 7.2], [-2.4, 7.8], [1.6, 7.6], [2.8, 7]], C, { cap: 0.1, fn: (s, k, v) => (s > 1.8 ? v - 0.5 : v) });
   return kn;
 }
-function arm(st, L, sh, el, hand, Rp, far) {
-  const B = far ? BRASSF : BRASS;
-  st.limb(L, sh, el, 6.4, 5.4, Rp, { belly: 0.16, spec: true, base: 0.46 });
-  st.limb(L, el, hand, 5.6, 4.4, Rp, { belly: 0.22, spec: true, base: 0.48, contrast: 0.58 });
-  const cop = st.form(L, [at(el, -5, -3), at(el, 2, -5), at(el, 6, 0), at(el, 3, 5), at(el, -4, 4)], Rp, { bevel: 2.2, base: 0.56, spec: true });
-  trim(L, cop, B, { w: 1.2, base: 0.5 });
-  const J = joint(st.P(mix(el, hand, 0.7)), angOf(el, hand), 3); sculpt(L, J.pts([[0, -5], [3, -4.8], [3, 4.8], [0, 5]]), B, { bevel: 1.4, base: 0.54, spec: true });
+// an arm: a short violet sleeve, then bare: the upper arm, a forearm like a ham, a leather cuff with a gilt stud at the wrist
+function arm(st, L, sh, el, hand, far) {
+  const S = far ? SKF : SK, V = far ? dim(VIO, 1) : VIO, a = st.P(sh), e = st.P(el), h = st.P(hand), nu = hypot(e[0] - a[0], e[1] - a[1]) * 0.62;
+  limb(L, a, e, 6.4, 6.6, 5.2, S, { over: 2, fn: (s, k, v) => (abs(k * litT(joint(a, angOf(a, e), 3)) - 0.1) < 0.1 && s > nu ? v - 0.36 : v) });
+  limb(L, a, mix(a, e, 0.62), 7.4, 7.4, 7.8, V, { at: 0.6, over: 0.6, fn: (s, k, v) => (s > nu - 1.2 ? v + 0.4 : abs(k * 2 + s * 0.24 - 1.4) < 0.3 ? v - 0.4 : v) });
+  const Lf = hypot(h[0] - e[0], h[1] - e[1]), J0 = joint(e, angOf(e, h), 3), ls = litT(J0), fo = limb(L, e, h, 5.2, 7, 4.2, S, { at: 0.36, over: 1.6, fn: (s, k, v) => { const t = k * ls, q = s / Lf; if (q > 0.08 && q < 0.6 && abs(t - 0.02 - q * 0.5) < 0.11) return v - 0.42; if (q > 0.12 && q < 0.56 && t < -0.32 && t > -0.5 - q * 0.2) return v - 0.3; return q < 0.1 && t < 0.3 ? v - 0.2 : v + (t > 0.2 && q < 0.5 ? 0.12 : 0); } }), J = fo.J, n = fo.n, side = litT(J);
+  tube(L, J, [[n * 0.6, 5.9], [n * 0.66, 6.1], [n * 0.88, 5.2], [n * 0.92, 5]], far ? dim(OCH, 1).slice(0, 5) : OCH.slice(0, 5), { cap: 0, fn: (s, k, v) => (s < n * 0.6 + 1.1 || s > n * 0.92 - 1.1 ? v + 0.42 : v - 0.12) });
+  const q = J.at(n * 0.76, side * 1.4); L.rect(R(q[0]) - 1, R(q[1]) - 1, 2, 2, GOLD[far ? 3 : 4]);
+}
+// the yoke: one long ash pole that bends under what hangs from it, its ends shod in brass with a ring for the hook
+function yoke(st, L, piv, bp, bend = 4.5) {
+  const J = joint(st.P(piv), 90 - bp, 2), D = bend, mid = (s) => -D * (1 - (s / BEAM) ** 2), hw = (s) => lerp(3.9, 2.4, (abs(s) / BEAM) ** 1.4), poly = [];
+  for (let i = 0; i <= 30; i++) { const s = lerp(-BEAM + 2, BEAM - 2, i / 30); poly.push(J.at(s, mid(s) - hw(s))); } for (let i = 30; i >= 0; i--) { const s = lerp(-BEAM + 2, BEAM - 2, i / 30); poly.push(J.at(s, mid(s) + hw(s))); }
+  sculpt(L, poly, ASH, { bevel: 2.4, base: 0.7, contrast: 0.56, fn: (x, y, v) => { const [s, t] = J.st(x, y), u = t - mid(s), q = abs(s); if (q > BEAM - 8) return { c: tone(BRASS, v + (q < BEAM - 6.6 ? 0.2 : 0)) }; if (q > BEAM - 17 && q < BEAM - 13) return { c: OCH[(floor(q) & 1 ? 2 : 4) - (u > 1.4 ? 1 : 0)] }; const g = floor(q / 9), a0 = (g * 5) % 4; return u > -0.4 && u < 0.7 && q % 9 > a0 && q % 9 < a0 + 5.4 ? v - 0.22 : v; } });
+  for (const s of [-BEAM, BEAM]) { const h = J.at(s, 0), x = R(h[0]), y = R(h[1]); ball(L, x + 0.5, y + 0.5, 4.8, 4.8, GOLD.slice(0, 5), { lift: -0.06 }); L.rect(x - 1, y - 2, 3, 5, BAR[1]); L.rect(x - 2, y - 1, 5, 3, BAR[1]); L.rect(x - 1, y - 1, 2, 2, BAR[0]); L.rect(x, y + 1, 2, 1, BAR[4]); }
+}
+// a round steel cap on a shoulder, a gilt boss on it
+function shoulder(st, L, q, far) {
+  const c = st.P(q), C0 = far ? dim(STEEL, 1) : STEEL, x = R(c[0]), y = R(c[1]), r = far ? 7.5 : 9;
+  ball(L, x, y, r, r, C0, { lift: -0.1, fn: (u, w, v, d) => { const q = (u - w) * 0.707, e = hypot(u - 0.26, w + 0.26); return d > 0.86 ? { c: C0[q > 0.6 ? 5 : q > 0.1 ? 4 : q > -0.5 ? 2 : 1] } : d > 0.75 ? { c: C0[q > 0.3 ? 2 : 0] } : e > 0.72 ? { c: C0[1] } : e > 0.56 ? { c: C0[2] } : hypot(u - 0.36, w + 0.36) < 0.2 ? { c: C0[5] } : hypot(u - 0.3, w + 0.3) < 0.36 ? { c: C0[4] } : { c: C0[3] }; } });
+  ball(L, x + 0.5, y + 0.5, 2.7, 2.7, GOLD, { lift: 0.05 });
+}
+// a coin purse hung from the belt
+function pouch(L, q, r, S = LEA) {
+  const x = R(q[0]), y = R(q[1]); L.poly([[x - 3, y - r - 3], [x + 3, y - r - 3], [x + 1.6, y - r + 0.6], [x - 1.6, y - r + 0.6]], (q) => S[q > x ? 5 : 3]); ball(L, x, y, r, r + 0.4, S.slice(1), { lift: -0.05 }); L.rect(x - 2, R(y - r - 0.4), 4, 1, GOLD[2]);
+  L.rect(x - 1, y - 1, 2, 2, GOLD[4]); L.px(x, y - 1, GOLD[5]);
+}
+
+// his ochre sash, tied at the hip: two tails of heavy cloth that hang from the knot and swing a little with his step (never far off plumb), behind the near arm
+const SASH = simulate(plan, (name) => (name === 'idle' ? null : { start: 'idle', end: name === 'death' ? null : 'idle' }), { sash: { key: (f) => ({ p: rig(poseOf(f)).T(3, -6.5), r: [[0, 6], [0, 12], [0, 18]] }), o: { g: 0.4, drag: 0.84, k: () => 0.03 } } });
+function sash(st, L, root, pts, floorY) {
+  let q = [0, 0]; const a = leans(pts).map((d) => clamp(d, -26, 28)), C = [q, ...a.map((d) => (q = add(q, [-sin(d * PI / 180) * 6, cos(d * PI / 180) * 6])))], tail = (dx, w, len, lo) => { const c = curve(C.slice(1), 36); for (let i = 0; i <= 36 * len; i++) { const v = i / 36, p = P0(add(add(root, c[i]), [dx * min(1, v * 3) + dx * v * 0.5, 0])), y = R(p[1]), x = R(p[0]), h = w, end = 36 * len - i; if (y > floorY) continue;
+    for (let t = 0; t < h; t++) { if (end < 5 && t === (h >> 1)) continue; if (end < 2 && t < (h >> 1)) continue; L.px(x - (h >> 1) + t, y, OCH[lo ? (t === 0 ? 1 : t === h - 1 && v < 0.6 ? 3 : 2) : t === 0 ? 2 : t === h - 1 ? 5 : t === 1 && v > 0.45 ? 3 : 4]); } } }, P0 = st.P;
+  tail(-3, 4, 0.72, 1); tail(1, 5, 1, 0);
+  const k = P0(root), x = R(k[0]), y = R(k[1]); L.rect(x - 3, y - 2, 6, 5, OCH[3]); L.rect(x - 1, y - 2, 4, 2, OCH[5]); L.rect(x - 3, y + 2, 5, 1, OCH[1]); L.rect(x - 1, y - 1, 1, 3, OCH[2]);
 }
 
 export function draw(k, f) {
-  const st = stage(k, f), { P } = st, { name, j } = f, p = poseOf(f), g = rig(p), { T, hip, neck, up2, fw2, shN, shF, piv, bu, hookF, hookB, hN, head, butt } = g;
-  const sw = swings(k)[name][j], cF = p.cF ?? sw.cF ?? 0, cB = p.cB ?? sw.cB ?? 0, ringF = add(hookF, dir(cF), 7);
-  let hF = p.hF || at(add(piv, bu, p.grip - p.bs), 0, 1); if (p.hold) hF = ringF; if (p.two != null) hF = add(hN, g.gU, p.two);
+  const st = stage(k, f), { P } = st, { name, j } = f, p = poseOf(f), sw = swings(k)[name][j], g = rig(Object.assign(p, { bp: sw.bp })), { T, hip, neck, waist, up, fw, up2, fw2, shN, shF, piv, bu, hookF, hookB, hN, head, butt } = g;
+  const cF = p.cF ?? sw.cF ?? 0, cB = p.cB ?? sw.cB ?? 0, ringF = add(hookF, dir(cF), 7), W = (x, y) => [x + 0.5 - st.frame.ox, y + 0.5 - st.frame.oy];
+  const UV = (x, y) => { const q = W(x, y), dx = q[0] - waist[0], dy = q[1] - waist[1], a = dx * up2[0] + dy * up2[1]; return a >= 0 ? [a / SU + 9, (dx * fw2[0] + dy * fw2[1]) / SU] : [(dx * up[0] + dy * up[1]) / SU + 9, (dx * fw[0] + dy * fw[1]) / SU]; };
+  let hF = p.hF || at(add(piv, bu, p.grip - p.bs), 0, -1); if (p.hold) hF = ringF; if (p.two != null) hF = add(hN, g.gU, p.two);
   const aF = ikp(shF, hF, UA, FA, 1); hF = aF.end;
-  const dead = p.dead ?? -1, sway = p.sway || 0, anch = {}, fy = P([0, 0])[1], wide = name === 'march' ? 0 : 2, fN = at(p.fN, -wide, 0), fF = at(p.fF, wide, 0);
-  // ---- far leg, far arm and pauldron
-  st.part((L) => leg(st, L, add(hip, g.fw, 5), fF, IRONF, true));
-  st.part((L) => { arm(st, L, shF, aF.mid, hF, IRONF, true); const m = st.form(L, [at(shF, -7, 4), at(shF, -6, -6), at(shF, 1, -9.5), at(shF, 8, -5), at(shF, 9, 4), at(shF, 2, 7)], IRONF, { ...PLATE, bevel: 3.5, dome: 0.2 }); trim(L, m, BRASSF, { w: 1.6, only: (x, y) => y > P(shF)[1] + 2 }); }, { sep: IRON[0] });
-  // ---- the sale candle on its pricket, the beam across the yoke, the cages
-  const post = add(add(neck, up2, 20), fw2, -5), wick = at(post, 0, -9);
-  if (dead < 4) st.part((L) => {
-    const a = P(add(add(neck, up2, -2), fw2, -5)), b = P(post); L.poly([[a[0] - 1.5, a[1]], [a[0] + 1.5, a[1]], [b[0] + 1, b[1]], [b[0] - 1, b[1]]], (x) => BRASS[x < R(b[0]) ? 1 : 3]);
-    sculpt(L, [[b[0] - 4, b[1] - 1], [b[0] + 4, b[1] - 1], [b[0] + 2.5, b[1] + 2], [b[0] - 2.5, b[1] + 2]], BRASS, { bevel: 1.4, base: 0.56, spec: true });
-    const bx = R(b[0]), by = R(b[1]); L.rect(bx - 2, by - 7, 4, 6, WAX[1]); L.rect(bx, by - 7, 2, 6, WAX[2]); L.rect(bx - 2, by - 7, 1, 6, WAX[0]); L.rect(bx + 2, by - 4, 1, 4, WAX[1]);
-  });
-  const drawBeam = (L) => {
-    const J = joint(P(piv), 90 - p.bp, 2);
-    sculpt(L, J.pts(lathe([[-BEAM - 2, 1.6], [-BEAM + 3, 2.4], [-16, 3.2], [0, 3.6], [16, 3.2], [BEAM - 3, 2.4], [BEAM + 2, 1.6]])), WOOD, { bevel: 1.8, base: 0.56, contrast: 0.5, fn: (x, y, v) => { const [s, t] = J.st(x, y), q = abs(s); if (q > BEAM - 5) return { c: tone(BRASS, v + 0.1) }; if (abs(s + p.bs) < 5 || abs(q - 22) < 1.2) return { c: tone(BAR, v + 0.04) }; if (t < 0 && q > 8 && Math.floor(q) % 6 === 0) return v - 0.3; return v; } });
-    for (const s of [-BEAM + 1, BEAM - 1]) { const h = J.at(s, 3); L.rect(R(h[0]) - 1, R(h[1]) - 1, 3, 3, BAR[2]); L.px(R(h[0]) + 1, R(h[1]) - 1, BAR[4]); }
-  };
+  const dead = p.dead ?? -1, sway = p.sway || 0, anch = {}, fy = P([0, 0])[1], wide = name === 'march' ? 0 : 2, fN = at(p.fN, -wide, 0), fF = at(p.fF, wide, 0), JY = joint(P(piv), 90 - p.bp, 2);
+  // ---- far leg, the back cage, far shoulder and arm, the yoke, the front cage, the far hand on the yoke
+  st.part((L) => leg(st, L, add(hip, g.fw, 6), fF, true));
   const free = (q, who) => (L) => cage(st, L, [q[0], q[1]], q[2], { chain: 0, empty: dead >= 5, who });
   st.part((L) => { anch.tagB = p.freeB ? free(p.freeB, 1)(L) : cage(st, L, hookB, cB, { who: 1 }); });
-  st.part(drawBeam, { sep: IRON[0] });
-  const frontCage = (L) => { anch.tagF = p.freeF ? free(p.freeF)(L) : p.noF ? at(hookF, 0, 2) : cage(st, L, hookF, cF); };
+  st.part((L) => { arm(st, L, shF, aF.mid, hF, true); shoulder(st, L, shF, true); }, { sep: SK[0] });
+  st.part((L) => yoke(st, L, piv, p.bp, sw.bend), { sep: ASH[0] });
+  // (when he drops with the blow the lit cage has not caught up: it stands in the air over the yoke's end, its chain gone slack under it; then it comes down on the floor)
+  const toss = (L) => { const q = P(hookF), down = p.toss[1] == null, c = down ? [hookF[0] + p.toss[0], -28] : at(hookF, p.toss[0], p.toss[1]), e = P(down ? c : at(c, 2, 27)), n = max(2, Math.ceil(hypot(e[0] - q[0], e[1] - q[1]) / 3.4));
+    for (let i = 1; i <= n; i++) { const t = i / n, x = R(lerp(q[0], e[0], t) + 2 * sin(t * PI)), y = R(lerp(q[1], e[1], t)); if (i & 1) { L.rect(x - 1, y - 2, 2, 5, BAR[2]); L.rect(x, y - 2, 1, 3, BAR[5]); } else { L.rect(x - 2, y - 1, 4, 3, BAR[2]); L.rect(x - 1, y - 1, 3, 1, BAR[4]); } } return cage(st, L, c, p.toss[2], { chain: 0 }); };
+  const frontCage = (L) => { anch.tagF = p.freeF ? free(p.freeF)(L) : p.noF ? at(hookF, 0, 2) : p.toss ? toss(L) : cage(st, L, hookF, cF); };
   if (!p.cz) st.part(frontCage);
-  if (p.two == null) st.part((L) => st.stamp(L, p.handF === 'point' ? POINT : FISTF, p.handF === 'point' ? PPIV : FPIV, hF));
-  // ---- near leg, the skirts, the trunk
-  let knN; st.part((L) => { knN = leg(st, L, add(hip, g.fw, -4), fN, IRON, false); }, { sep: IRON[0] });
+  if (p.two == null) st.part((L) => { const q = P(hF), Jh = joint(q, 90 - p.bp, 3); fist(L, Jh, 0, SKF, -1); });
+  // ---- near leg, the kilt, the belt, the belly
+  let knN; st.part((L) => { knN = leg(st, L, add(hip, g.fw, -5), fN, false); }, { sep: VIO[0] });
   st.part((L) => {
-    const fa = st.form(L, [T(9, -14), T(9, 17), T(1, 17.5), T(-5, 14), T(-8, 0), T(-7, -14), T(1, -16)], IRON, { ...PLATE, base: 0.4 });
-    engrave(L, [P(T(4, -16)), P(T(3, 2))], IRON, fa, { dark: 0 }); engrave(L, [P(T(-1, -16)), P(T(-2, 0))], IRON, fa, { dark: 0 });
-    // the apron's skirt: oxhide from the belt to the knee, heavy enough to lag
-    const hx = hip[0] - sway, hy = min(-3, hip[1] + 17), top = [P(T(9, -1)), P(T(9, 9)), P(T(9, 18.5))], hem = [P([hx - 3, hy]), P([hx + 8, min(-2, hy + 2)]), P([max(hx + 19, knN[0] + 7), hy])];
-    drape(L, top, hem, OX, { folds: 2, depth: 0.3, base: 0.52, lean: 0.2, phase: 0.1 + sway * 0.03, trim: dim(BRASS, 1), trimW: 1.7 });
-    const cu = st.form(L, [T(8, -13.5), T(14, -16.5), T(22, -16.5), T(28, -13), T(32, -8), T(34, -3), T(34, 5), T(31, 11), T(26, 16), T(19, 19), T(12, 19.5), T(8, 17)], IRON, { ...PLATE, bevel: 6, dome: 0.22 });
-    rivets(L, [T(12, -12), T(19, -13.5), T(26, -11)].map(P), IRON, cu); engrave(L, [P(T(30, -10)), P(T(20, -6)), P(T(9, -5))], IRON, cu, { dark: 0 });
-    // ... and its bib, strapped over the breast
-    const bib = st.form(L, [T(30, 2), T(31, 10.5), T(26, 16.6), T(19, 19.6), T(12, 20.2), T(8.5, 18), T(8.5, 0)], OX, HIDE);
-    engrave(L, [P(T(29, 3.6)), P(T(20, 2.2)), P(T(9, 1.8))], OX, bib, { dark: 0, light: 3 });
-    { const s0 = P(T(32, -6)), s1 = P(T(11, 18)), Js = joint(s0, angOf(s0, s1), 3), n = hypot(s1[0] - s0[0], s1[1] - s0[1]), sm = sculpt(L, Js.pts([[0, -1.8], [n, -1.8], [n, 1.8], [0, 1.8]]), LEA, { bevel: 1.2, base: 0.36, contrast: 0.36 }); rivets(L, [0.2, 0.42, 0.64, 0.86].map((q) => Js.at(n * q, -0.6)), BRASS, sm); }
-    const pl = st.form(L, [T(26, 8), T(26.6, 14.6), T(19, 16.8), T(19, 9)], BRASS, { bevel: 1.5, base: 0.56, contrast: 0.5, spec: true }); engrave(L, [P(T(24.5, 10)), P(T(21, 12)), P(T(24.5, 14))], BRASS, pl, { dark: 0, lip: false });
-    const be = st.form(L, [T(10, -14.4), T(10, 18.8), T(6.4, 19), T(6.4, -14.8)], LEA, { bevel: 1.2, base: 0.42, contrast: 0.4 });
-    rivets(L, [T(9, -10), T(9, -4), T(9, 2)].map(P), BRASS, be); sculpt(L, [T(11, 9), T(11, 15), T(5.4, 15), T(5.4, 9)].map(P), BRASS, { bevel: 1.4, base: 0.56, spec: true });
-    const go = st.form(L, [T(29, -10), T(35, -8), T(36, 1), T(34, 7), T(29.5, 8.5), T(28, 0)], IRON, { ...PLATE, bevel: 2.4, base: 0.52 }); trim(L, go, BRASS, { w: 1.6, only: (x, y) => y > P(T(30.5, 0))[1] - 1 });
-  }, { sep: IRON[0] });
-  anch.sash = T(6, -6).map(R); anch.bill = T(6, -13).map(R); anch.poise = at(add(piv, bu, -27), 0, 4).map(R); anch.hookF = hookF.map(R); anch.cord = butt.map(R);
-  // ---- the helm
-  st.part((L) => st.stamp(L, HELMS[p.head], HPIV, add(add(neck, dir(g.headA), 1), fw2, 1)), { sep: IRON[0] });
-  if (p.cz) st.part(frontCage, { sep: IRON[0] });
-  // ---- near pauldron and arm, the gavel in its fist
+    const hx = hip[0] - sway, hy = min(-3, hip[1] + 17);
+    drape(L, [T(4, -14), T(1, -8), T(-1, 0), T(-2, 8), T(-1, 17)].map(P), [[hx - 20, hy + 2], [hx - 11, hy + 3], [hx, hy - 1], [hx + 9, hy - 5], [hx + 18, hy - 8]].map(P), VIO, { folds: 4.2, depth: 0.42, base: 0.52, lean: 0.12, phase: 0.2 + sway * 0.03, turn: -0.12, trim: STRAW, trimW: 1.7 });
+  }, { sep: VIO[0] });
+  st.part((L) => {
+    st.form(L, [T(8, -15), T(3, -15.6), T(-0.5, -14.6), T(-5, -6), T(-7, 4), T(-7, 13), T(-4, 20), T(4, 21), T(8, 10)], LEA, { bevel: 2, base: 0.54, contrast: 0.5 });
+  }, { sep: LEA[0] });
+  over(st, (L) => {
+    // the belly: one great round, straw-gold hoops about it (they dip as they come toward us), a shadow under each
+    const H = [6.4, 14.6, 22.8], sagAt = (w) => 3.6 * (1 - ((w - 5) / 21) ** 2);
+    const m = new L.constructor(L.w, L.h); m.poly([T(3, -14), T(9, -15.6), T(17, -16), T(25, -14.6), T(31, -9), T(33.5, 0), T(33, 6), T(30, 11), T(26, 14.6), T(21, 19), T(15, 23.4), T(9, 25.4), T(3, 24.6), T(-1.6, 20.5), T(-4.4, 13), T(-4.2, 4), T(-1.6, -6)].map(P), 0xffffffff);
+    const b = m.bounds(); for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) {
+      if (!m.a(x, y)) continue; const [u, w] = UV(x, y), kw = clamp((w - 4) / 22, -1, 1), ku = clamp((u - 12) / 21, -1, 1), q = u + sagAt(w);
+      const v = light((fw2[0] * kw + up2[0] * ku) * 0.95, (fw2[1] * kw + up2[1] * ku) * 0.95); let c = band(COP, v - 0.36);
+      for (const h of H) { if (q > h && q < h + 3.9) c = band(STRAW, v + 0.06 + (q > h + 2.7 ? 0.2 : q < h + 1.2 ? -0.24 : 0)); else if (q > h - 1.3 && q <= h) c = band(COP, v - 0.8); }
+      for (const h of H) if ((q > h + 3.9 && q < h + 6.2 - abs(((w + h) % 6) - 2) * 0.9 && ((((w + h) % 6) + 6) % 6) < 3.4) || (q < h - 1.3 && q > h - 3.4 && ((((w - h) % 7) + 7) % 7) < 1.3)) c = band(COP, v - 0.72);
+      if (w > -11.6 && w < -10.4) c = band(COP, v - 0.8); L.px(x, y, c); }
+    for (const h of H) { const w = 8, q = P(T(h + 2 - sagAt(w), w)), x = R(q[0]), y = R(q[1]); L.rect(x - 2, y - 2, 4, 5, GOLD[3]); L.rect(x - 1, y - 2, 3, 1, GOLD[5]); L.rect(x - 1, y - 1, 2, 3, COP[0]); L.rect(x - 2, y + 2, 4, 1, GOLD[1]); }
+    st.form(L, [T(29, -7), T(35, -5), T(36, 6), T(32, 11), T(28.6, 7), T(28, 0)], SK, { bevel: 3, base: 0.3, contrast: 0.4 });
+    
+  }, { sep: COP[0], dx: -1, dy: 4 });
+  anch.bill = T(-6, 15).map(R); anch.poise = at(add(piv, bu, -27), 0, 2).map(R); anch.hookF = hookF.map(R); anch.cord = butt.map(R);
+  over(st, (L) => { pouch(L, P(at(T(-6, -11), 0, 1)), 4); pouch(L, P(at(T(-8, -2), 0, 1)), 4.4); pouch(L, P(at(T(-9, 7), 0, 1)), 3.8); }, { sep: BOOT[0], dx: -1, dy: 2 });
+  over(st, (L) => sash(st, L, T(3, -6.5), SASH(k, f).sash, fy - 1), { sep: OCH[0], dx: -1, dy: 2 });
+  // ---- the head
+  over(st, (L) => st.stamp(L, HEADS[p.head], HPIV, add(add(add(neck, dir(g.headA), -4), fw2, 5), p.hOff || [0, 0])), { sep: SK[0], dx: -2, dy: 3 });
+  if (p.cz) st.part(frontCage, { sep: BAR[0] });
+  // ---- the near arm, the gavel in its fist
   if (p.freeG) st.part((L) => gavel(st, L, [p.freeG[0], p.freeG[1]], p.freeG[2]));
-  st.part((L) => {
-    arm(st, L, shN, g.aN.mid, hN, IRON, false);
-    const Ja = joint(P(shN), angOf(shN, g.aN.mid), 3), l2 = sculpt(L, Ja.pts([[3, -7.6], [11.5, -6.4], [11.5, 6.4], [3, 7.6]]), IRON, { bevel: 2.4, base: 0.46, contrast: 0.56, spec: true }); trim(L, l2, BRASS, { w: 1.2, only: (x, y) => Ja.st(x, y)[0] > 9.6 });
-    const pc = P(shN), m = st.form(L, [at(shN, -9.5, 1), at(shN, -9, -4), at(shN, -6, -8), at(shN, -1, -10), at(shN, 4, -9), at(shN, 8, -5.5), at(shN, 9.5, -1), at(shN, 8.5, 3.5), at(shN, 4, 6), at(shN, -5, 6), at(shN, -8.5, 4)], IRON, { bevel: 5, base: 0.54, contrast: 0.6, fn: (x, y) => { const dx = x - pc[0], dy = y - pc[1]; return dy < -3 + dx * 0.22 ? 0.8 - 0.014 * (dx + 9) : 0.5 - 0.016 * (dx + 9) - 0.012 * dy; } });
-    trim(L, m, BRASS, { w: 1.8, only: (x, y) => y > P(shN)[1] + 2 }); rivets(L, [at(shN, -6, 1), at(shN, -1, 2), at(shN, 4, 1)].map(P), IRON, m);
-  }, { sep: IRON[0] });
-  if (!p.freeG) st.part((L) => { gavel(st, L, hN, p.ga); st.stamp(L, FIST, FPIV, hN); if (p.two != null) st.stamp(L, FISTF, FPIV, hF); }, { sep: IRON[0] });
-  else st.part((L) => st.stamp(L, FIST, FPIV, hN));
+  const high = p.ga > 120;   // (the gavel carried high goes behind the arm that holds it)
+  const theGavel = (L) => { gavel(st, L, hN, p.ga); }, J0 = joint(P(hN), p.ga, 3);
+  if (!p.freeG) over(st, theGavel, { sep: WOOD[0], dx: -2, dy: 3 });
+  over(st, (L) => arm(st, L, shN, g.aN.mid, hN, false), { sep: SK[0], dx: -2, dy: 4, by: 2 });
+  st.part((L) => { fist(L, J0, 0, SK, high ? -1 : 1); if (p.two != null) fist(L, joint(P(hF), p.ga, 3), 0, SKF, 1); }, { sep: SK[0] });
+  over(st, (L) => shoulder(st, L, at(shN, -1, -1), false), { sep: STEEL[0], dx: -1, dy: 3 });
   // ---- the blows: where each lies, its smear, where its tell glints
   const cageAt = (ang, s) => add(hookF, dir(ang), s), rH = hypot(head[0] - shN[0], head[1] - shN[1]), aH = angOf(shN, head);
-  const chips = (L, list) => { for (const [dx, h, w] of list) { const x = P(at(head, dx, 0))[0], s = dx < 0 ? -1 : 1; L.poly([[x - w, fy], [x + s * (w + 3), fy - h], [x + w, fy]], (px, py) => SM[py < fy - h * 0.55 ? 2 : 1]); } };
+  const chips = (L, list) => { for (const [dx, h, w] of list) { const x = P(at(head, dx, 0))[0], s = dx < 0 ? -1 : 1; L.poly([[x - s * w, fy], [x + s * w, fy - h], [x + s * (w + 3), fy - h + 2], [x + s * (w + 2), fy]], (px, py) => DUST[py < fy - h * 0.5 ? 2 : 1]); } };
   if (name === 'scales') {
-    if (j === 6 || j === 7) st.part((L) => smear(L, arc(hookF, 21, j === 6 ? -34 : 16, cF, 12).map(P), 21, SM, { side: 1 }));
-    if (f.live) { st.hit(cageAt(cF, 10), cageAt(cF, 30), 10); if (j === 6) st.hit(cageAt(8, 23), cageAt(cF - 6, 23), 8); cutTo(st, f, { top: -60, low: -24, near: 47, far: 92 }); } else st.aim(cageAt(cF, 20));
+    if (j === 6 || j === 7) st.part((L) => smear(L, arc(hookF, 21, j === 6 ? -34 : 16, cF, 24).map(P), 3, SM, { side: 1, hard: true }));
   } else if (name === 'hammer') {
-    if (j === 6 || j === 7) st.part((L) => smear(L, arc(shN, rH, aH + (j === 6 ? 64 : 58), aH + 5, 9).map(P), 13, SM, { side: -1 }));
-    if (f.live) st.hit(mix(hN, head, j === 6 ? 0.2 : 0.1), at(head, 3, 3), j === 8 ? 8 : 10); else st.aim(head);
-    if (f.live) cutTo(st, f, { top: -60, near: 35, far: 74 });
-    if (j === 7 || j === 8) st.part((L) => chips(L, j === 7 ? [[-11, 9, 3], [10, 13, 3], [17, 7, 2]] : [[-15, 5, 2], [14, 8, 3], [22, 4, 2]]));
+    if (j === 6) st.part((L) => smear(L, arc(shN, rH + 4, aH + 64, aH + 5, 24).map(P), 3, SM, { side: -1, hard: true }));
+    if (j === 7 || j === 8) st.part((L) => chips(L, j === 7 ? [[-10, 5, 2], [8, 5, 2]] : [[-12, 3, 2], [9, 3, 2]]));
   } else if (name === 'sold') {
-    if (j === 5 || j === 6) st.part((L) => smear(L, arc(shN, rH, aH + (j === 5 ? 60 : 72), aH + 5, 9).map(P), 13, SM, { side: -1 }));
-    if (f.live) st.hit(mix(hN, head, 0.4), at(head, 2, 4), j === 6 ? 10 : 8); else st.aim(head);
-    if (j === 6 || j === 7) st.part((L) => chips(L, j === 6 ? [[-13, 9, 3], [12, 12, 3], [19, 6, 2]] : [[-17, 6, 2], [16, 8, 3], [24, 4, 2]]));
-  } else if (name === 'lot') { st.aim(hookF); if (j === 5) st.part((L) => smear(L, arc(hookF, 23, -60, 60, 8).map(P), 10, SM, { side: 1 })); }
+    if (j === 5) st.part((L) => smear(L, arc(shN, rH, aH + 60, aH + 5, 24).map(P), 3, SM, { side: -1, hard: true }));
+    if (j === 6 || j === 7) st.part((L) => chips(L, j === 6 ? [[-10, 5, 2], [8, 5, 2]] : [[-12, 3, 2], [9, 3, 2]]));
+  } else if (name === 'lot') { st.aim(hookF); if (j === 5) st.part((L) => smear(L, arc(hookF, 23, -60, 60, 20).map(P), 3, SM, { side: 1, hard: true })); }
   else if (name === 'bid') {
     st.aim(p.handF === 'point' ? at(hF, 2, -7) : at(hF, 0, -3));
     if (p.call) st.part((L) => { const m = add(add(neck, dir(g.headA), 6), fw2, 17); for (let i = 0; i < p.call; i++) { const pts = arc(m, 5 + i * 5 + (p.call - 1) * 2, 96, 158, 6).map(P); for (let q = 0; q + 1 < pts.length; q++) ln(L, pts[q], pts[q + 1], BRASS[i === p.call - 1 ? 3 : 5]); } });
   } else st.aim(at(hookF, 0, 12));
-  if (dead >= 5 && dead <= 7) st.part((L) => { for (const [x, i] of [[52, 0], [-56, 1]]) { const q = P([x + (i ? -1 : 1) * (dead - 5) * 2, -26 - (dead - 5) * 11 - i * 5]); L.poly([[q[0] - 3, q[1] + 5], [q[0], q[1] - 6], [q[0] + 3, q[1] + 2], [q[0] + 1, q[1] + 7]], SOUL[4]); L.rect(R(q[0]) - 1, R(q[1]), 2, 3, SOUL[5]); L.rect(R(q[0]) - 1, R(q[1]) + 8, 2, 3, SOUL[3]); } });
-  const x0 = min(hip[0] - 20, neck[0] - 19), x1 = max(hip[0] + 21, neck[0] + 18), top = min(-12, neck[1] - 11);
-  return st.done({ body: [x0, top, x1 - x0, -top], anch, fl: dead < 3 ? [wick.map(R)] : [], keep: (c) => GLOW.has(c), crumbleK: dead >= 7 ? [0.3, 0.68, 1][dead - 7] : 0, cell: 8, spread: 22 });
+  if (dead >= 5 && dead <= 7) st.part((L) => { for (const [x, i] of [[70, 0], [-76, 1]]) { const q = P([x + (i ? -1 : 1) * (dead - 5) * 2, -26 - (dead - 5) * 11 - i * 5]); L.poly([[q[0] - 3, q[1] + 5], [q[0], q[1] - 6], [q[0] + 3, q[1] + 2], [q[0] + 1, q[1] + 7]], SOUL[4]); L.rect(R(q[0]) - 1, R(q[1]), 2, 3, SOUL[5]); L.rect(R(q[0]) - 1, R(q[1]) + 8, 2, 3, SOUL[3]); } });
+  return sameFight(5, f, st.done({ anch, fl: [], keep: (c) => GLOW.has(c) }));
 }
 
 // ---------------------------------------------------------------- its missiles and pieces

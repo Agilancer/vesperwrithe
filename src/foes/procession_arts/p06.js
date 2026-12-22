@@ -10,7 +10,7 @@
 //   statue  his ward: he is a saint of stone, bowl held out; blows ring off it and a blow so turned is answered by the
 //           one hand still flesh, out of the stone for the purse (the `filch` clip). Leave the stone alone and it passes
 //   vanish  a pinch of incense: he is gone in the smoke and stands behind him
-const HOOD = ['#2e142c', '#471b34', '#65263c', '#893a40', '#aa5a4a'], ROPE = ['#1e140e', '#3a2818', '#5c4426', '#806238', '#a8884e'], OCHRE = ['#52280c', '#7e4414', '#a8661e', '#cc8e34', '#ecbe62'];
+const HOOD = ['#17123a', '#291c56', '#402873', '#5d378d', '#7e4ca3'], ROPE = ['#1e140e', '#3a2818', '#5c4426', '#806238', '#a8884e'], OCHRE = ['#52280c', '#7e4414', '#a8661e', '#cc8e34', '#ecbe62'];
 const COIN = ['shot0', 'shot1', 'shot2', 'shot1'], CAL = ['p06_cal0', 'p06_cal1', 'p06_cal2', 'p06_cal1'];
 const free = (e) => e.action === 'idle' || e.action === 'march';
 const smokeBits = ['#573a78', '#896ea8', '#c2b0d6', '#eee6f4'];
@@ -20,7 +20,7 @@ function steal(e, F) {
   e.escape = 90; e.hoard = Math.min(9, s.gold); s.gold -= e.hoard; F.sfx('coin'); F.number(p.x, p.y - 58, '-' + e.hoard, '#f7d564');
 }
 const shown = (e) => !(e.action === 'vanish' && e.key >= 3 && e.key <= 5);
-const flesh = (e) => shown(e) && e.action !== 'statue' && e.action !== 'filch';   // (the hood's tail is stone with the rest of him)
+const flesh = (e) => shown(e) && e.action !== 'statue' && e.action !== 'filch';   // (the hood's tail and the cincture's ends are stone with the rest of him)
 
 export default {
   n: 6,
@@ -29,11 +29,10 @@ export default {
   range: { alms: 200, bless: 104, strew: 132 },
   stats: { bits: ['#806238', '#76122a', '#e2dccc', '#d9a633'] },
   cloth: [
-    // the hood's long tail, the cincture's two knotted ends, a purse that was someone else's
+    // the hood's long tail, the cincture's two knotted ends
     { at: 'tail', w: [3, 3, 3, 2, 2, 2, 2, 1], seg: 3, ramp: HOOD, layer: 'back', g: 0.2, drag: 0.88, behind: -4, hold: 8, when: flesh },
-    { at: 'rope', w: [2, 2, 2, 2, 2], seg: 3, ramp: ROPE, layer: 'front', g: 0.3, drag: 0.9, bob: { r: 2, ramp: ROPE }, hold: 14, when: shown },
-    { at: 'rope', w: [2, 2, 2], seg: 3, ramp: ROPE, layer: 'front', g: 0.34, drag: 0.86, bob: { r: 2, ramp: ROPE }, hold: 14, when: shown },
-    { at: 'purse', w: [1, 1, 1, 1], seg: 2, ramp: ROPE, layer: 'back', g: 0.34, drag: 0.9, bob: { r: 3, ramp: OCHRE }, hold: 6, when: shown },
+    { at: 'rope', w: [2, 2, 2, 2, 2], seg: 3, ramp: ROPE, layer: 'front', g: 0.3, drag: 0.9, bob: { r: 2, ramp: ROPE }, hold: 14, when: flesh },
+    { at: 'rope', w: [2, 2, 2], seg: 3, ramp: ROPE, layer: 'front', g: 0.34, drag: 0.86, bob: { r: 2, ramp: ROPE }, hold: 14, when: flesh },
   ],
   init(e) { e.statCd = 40; e.vanCd = 170; e.dazT = 0; },
   pick(e, F, k, aim, adx) {

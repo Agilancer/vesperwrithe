@@ -63,16 +63,13 @@ The first request also asked for unique attack and defence patterns, and for clo
 <!-- STATE: keep this table true after every merge -->
 | # | What | State on 22 December |
 |---|---|---|
-| 1 | Hanging Legionnaire, Iron Auctioneer, Pickpocket Saint (Black Procession 3, 5, 6) | Painted. Both critics answered; their list is `reference/4_EXAMPLE_CRITIQUE.md`. Branch `foes-market-1`, not baked. |
-| 2 | **Blinker and Fire Adept** (`blinker`, `emberadept`) | Not started. With them the first four areas are complete. |
+| 1 | **Blinker and Fire Adept** (`blinker`, `emberadept`) | Begun: a painter has the task. What is pushed is on branch `foes-magi-1`, if that branch exists. With them the first four areas are complete. |
 
-For 1: check `git log origin/main --oneline -20` first. They may have been merged since this was written.
-
-For 2: a repaint, so their fights stay. They were remade before Opus 5.6 and lost their characters. `pictures/blinker_and_fire_adept_the_originals.png` (rows 4 and 5) shows who they are: a small duellist-mage in a sweeping violet feathered hat and a pink and violet patterned coat with a dagger, and a man in a
+This is a repaint, so their fights stay. They were remade before Opus 5.6 and lost their characters. `pictures/blinker_and_fire_adept_the_originals.png` (rows 4 and 5) shows who they are: a small duellist-mage in a sweeping violet feathered hat and a pink and violet patterned coat with a dagger, and a man in a
 pointed copper hood with a dark cape, a red and orange robe and an orb of fire. `..._today.png` shows what the first remake made of them: a hooded purple figure and a bald man.
 
 ### Then, in this order
-1. **The other 36 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
+1. **The 36 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
    - `bloodacolyte` `bonewitch` `necromancer`; then `rimemagus` `stormmagus` `wardweaver` `blindaugur`
    - `scribe` `cultist` `rimescholar`; `witch` `astrologer` `illusionist` `alchemist`; `augur` `stormcaller` `thurifer`
    - `inquisitor` `boltwarden` `headsman` `brander`; `brute` `convict` `starveling`; `doll` `ballerina`
@@ -117,14 +114,14 @@ Three disagreements, already settled:
 ```bash
 cd "/f/!   VESPERWRITHE/VesperWrithe Claude Files Redo"
 git fetch origin main
-git worktree add ".claude/worktrees/enemies" -b foes-magi-1 origin/main
+git worktree add ".claude/worktrees/enemies" -b foes-magi-2 origin/main
 cd "/f/!   VESPERWRITHE/VesperWrithe Claude Files Redo/.claude/worktrees/enemies"
 export NODE_PATH="$(npm root -g)" PORT=8475     # where Playwright is
 python tools/serve.py 8475     # leave it running in the background
 ```
 
 - **The original game** is revision `e9c2786`. On the owner's computer it is already checked out at `.claude/worktrees/foes-base`: read it, never change it. Elsewhere: `git worktree add ../foes-base e9c2786`.
-- To take over a half-finished branch: `git checkout -b foes-market-1 origin/foes-market-1`, merge `origin/main` into it, then bake.
+- To take over a half-finished branch: `git checkout -b foes-magi-1 origin/foes-magi-1`, merge `origin/main` into it, then bake.
 - For each group make a new branch `foes-<group>-<n>` from a fresh `origin/main` and push it at once, so other sessions see it is taken. Never name a branch `<area>-remake`: the room-art sessions claim areas that way.
 - Ports 8431, 8447 and 8448 belong to the session that wrote this, and other sessions hold more between 8410 and 8497. Before you trust a port, check that it serves YOUR files.
 - `cd` with the full quoted path in every command. The working folder tends to jump.
@@ -207,7 +204,7 @@ Then `node tools/check_foe_nav.mjs <kinds>`, and the slow ones in the background
 
 Then play each kind once in a room where it stands, to its death, at 960 x 540 and at 844 x 390 with `touch=1`, with no console errors.
 
-**Already failing on main on 22 December, not your doing:** `check_portents`, `check_carnage`, `check_wake`, `check_glutton`, and `check_hung` (13 rods in 7 rooms). `check_procession` failed too, for the Hanging Legionnaire's place; branch `foes-market-1` mends it.
+**Already failing on main on 22 December, not your doing:** `check_portents`, `check_carnage`, `check_wake`, `check_glutton`, and `check_hung` (13 rods in 7 rooms). 
 
 ---
 
