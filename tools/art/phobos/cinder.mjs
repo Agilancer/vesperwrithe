@@ -142,8 +142,8 @@ function dippingHouse(r) {
   B.wall(0, 0, 39, 24, { seed: 101, ch: [6, 7], cl: [12, 18] }); beams(K, 16, 624, 32, [], {}); B.dusk(0, W, 40, 130, 1.1);
   bay(K, 320, f, 170, 210, { in: 'deep', p: 0.5, z: 0, ring: 9, mt: { ...CLINKD, b: 1.2 }, trim: S0.trim });
   // the racks: laths of tapers under every ledge, and more on the wall behind, row over row up into the dark
-  for (const [a, b] of [[40, 214], [426, 600]]) { for (const x of [a + 4, b - 4]) K.timber(x, 60, x, f, 7, M.oak, { sq: 1, z: 2, wob: 0.1 }); for (const y of [70, 118, 166]) tapers(K, a + 10, b - 8, y, 34, { seed: a + y }); tapers(K, a + 32, b - 14, 279, 23, { seed: a }); lit(K, a + 28, b - 26, 272, { h: 14, dead: 0.95 }); }
-  for (const x of [244, 396]) chain(K, x, 32, 208, { big: 1 }); tapers(K, 246, 396, 220, 46, { seed: 3 }); lit(K, 246, 394, 208, { h: 16, r: 110, k: 1.1, dead: 0.95 });
+  for (const [a, b] of [[40, 214], [426, 600]]) { for (const x of [a + 4, b - 4]) K.timber(x, 60, x, f, 7, M.oak, { sq: 1, z: 2, wob: 0.1 }); for (const y of [70, 102, 134, 166]) tapers(K, a + 10, b - 8, y, 23, { seed: a + y }); tapers(K, a + 32, b - 14, 279, 18, { seed: a }); lit(K, a + 28, b - 26, 272, { h: 9, dead: 0.95 }); }
+  for (const x of [244, 396]) chain(K, x, 32, 208, { big: 1 }); tapers(K, 246, 396, 220, 28, { seed: 3 }); lit(K, 246, 394, 208, { h: 10, r: 110, k: 1.1, dead: 0.95 });
   vat(K, 320, f, 40, 44); for (const [a, b] of [[24, 100], [540, 612]]) lit(K, a, b, f, { h: 18, dead: 0.9 }); lit(K, 216, 262, f, { h: 10, dead: 0.95 }); lit(K, 380, 424, f, { h: 10, dead: 0.95 }); sackOn(K, 152, f, F.cream, { h: 24, hw: 11 }); cask(K, 470, f, 24, 32); cask(K, 500, f, 24, 32);
   B.back(); B.masonry(); return B.done({ air: air(B, { steam: [[320, f - 74, 50]], moths: [[128, 250], [320, 180], [512, 250]] }) });
 }

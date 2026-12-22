@@ -308,7 +308,7 @@ function pilaster(img, px, y0, y1) {
 function pedestal(img, cx, F, base) {
   const hw = 32, W = 2 * hw;
   for (let y = F; y < base; y++) for (let x = cx - hw; x < cx + hw; x++) { const j = y - F, i = x - (cx - hw); let t;
-    if (j < 2) t = 3; else if (j < 4) t = i >= W - 2 ? 3 : 2;   // the cap's top unlit to its end (no speck of light beside the shears' point) else if (j < 7) t = i >= W - 3 ? 4 : 3;
+    if (j < 2) t = 3; else if (j < 4) t = i >= W - 2 ? 3 : 2; else if (j < 7) t = i >= W - 3 ? 4 : 3;   // the cap's top unlit to its end (no speck of light beside the shears' point)
     else if (j >= base - F - 6) t = j === base - F - 6 ? 2 : j === base - F - 1 && i < W / 2 ? 1 : i >= W - 3 ? 3 : 2;   // its foot's west half in its own shadow
     else { const pin = i > 9 && i < W - 10 && j > 10 && j < base - F - 11; t = pin ? (i === 10 || j === 11 ? 1 : (i === W - 11 ? 3 : 2)) : (i === 0 ? 2 : i >= W - 2 ? 4 : 3); }
     img.px(x, y, DR[t]); }

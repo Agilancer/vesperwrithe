@@ -394,7 +394,7 @@ const BUILD = {
     k.ground([['f', 19], ['s', 25], ['f', 76], ['u', 4], ['f', 2], ['s', -3], ['f', 2], ['u', 3], ['f', 2], ['s', -3], ['f', 1], ['u', 3], ['f', 1], ['s', -3], ['f', 1], ['u', 3], ['s', -3]], 20);
     k.carve(0, 41, 18, 44); k.carve(16, 40, 18, 40);                  // the barrow's passage to the crypt, its mouth a row higher
     k.backfill(0, 40, 18, 44); for (const [px,pic] of [[0,'ortho'], [64,'votive'], [128,'ortho'], [192,'ossuary'], [240,'votive']]) k.feat(pic, px, 45 * TILE, { z: -8 });
-    k.stand('portal', 20, { foot: 45, dx: 8, z: 1.5 });   // (behind the yew's bole, z 2: its capstone must not jut across the trunk) k.stand('offer', 24, { foot: 45 });
+    k.stand('portal', 20, { foot: 45, dx: 8, z: 1.5 });   // (behind the yew's bole, z 2: its capstone must not jut across the trunk)
     // the stones on the barrow's crown
     k.stand('mound', 9, { z: -2 }); k.stand('men0', 2, { z: 1 }); k.stand('trili', 9, { z: 2 }); k.stand('men2', 16, { z: 1 });
     // a yew grown up the ravine's side: its boughs are the way out

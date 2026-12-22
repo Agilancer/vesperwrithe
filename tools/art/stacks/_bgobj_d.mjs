@@ -48,7 +48,7 @@ export function portraitConsole() { return mk(230, (T, cx) => { const FL = 226;
   T.rect(bx - 7, by - 22, 5, 3, at(Wx, 1.6)); T.rect(bx + 2, by - 22, 5, 3, at(Wx, 1.6)); T.rect(bx - 5, by - 22, 2, 3, at(Dp, 0.3)); T.rect(bx + 4, by - 22, 2, 3, at(Dp, 0.3));
   for (let j = 0; j < 9; j++) T.px(bx + 1, by - 22 + j, at(HP.skin, 3.8)); T.rect(bx - 1, by - 14, 4, 1, at(HP.skin, 1)); T.px(bx - 2, by - 15, at(HP.skin, 1.4));  // nose
   for (let j = 0; j < 12; j++) for (let i = 1; i < 4; i++) T.px(bx - 10 + i, by - 24 + j, at(HP.skin, 1.5));   // the shaded cheek
-  T.rect(bx - 5, by - 10, 11, 2, at(HP.skin, 1.1));   // under the lip and chin T.rect(bx - 2, by - 10, 5, 1, at(E.carpet, 2.4));
+  T.rect(bx - 5, by - 10, 11, 2, at(HP.skin, 1.1)); T.rect(bx - 2, by - 10, 5, 1, at(E.carpet, 2.4));   // under the lip and chin
   T.rect(bx - 16, by + 24, 32, 22, at(Lt, 2.6)); T.rect(bx - 16, by + 24, 32, 2, at(Lt, 3.6)); T.rect(bx - 16, by + 44, 32, 2, at(Lt, 1.4)); T.rect(bx - 16, by + 30, 32, 2, at(Gd, 2.4)); T.ellipse(bx + 20, by + 22, 5, 4, (x, y, u, v) => at(HP.skin, 2.4 + (u > 0 ? 1 : -0.4)));
   // a brass plate under the frame
   T.rect(cx - 14, fy + fh + 4, 28, 7, at(Bz, 3)); T.rect(cx - 14, fy + fh + 4, 28, 1, at(Bz, 4.6)); for (let q = 0; q < 6; q++) T.rect(cx - 10 + q * 4, fy + fh + 7, 3, 1, at(Bz, 1));
