@@ -256,7 +256,12 @@ export function updatePlayer() {
     const steer = !(p.kickT > 0 || p.flingT > 0 || p.state === 'slide' || p.state === 'dive' || p.state === 'grapple');
     if (!p.atk && p.state !== 'dash' && steer) {
       if (p.onGround && mv === p.face && Math.abs(p.vx) > 1) p.runT = (p.runT || 0) + 1; else if (p.onGround || mv !== p.face) p.runT = 0;
-      if (p.onGround && held.down) { p.state = 'crouch'; p.vx = 0; p.skidT = 0; p.turnT = 0; if (mv && mv !== p.face) { p.face = mv; turnTails(p, 0); } }
+      // DOWN at the head of a stair flush in the floor (or DOWN and the way it goes): he goes down it, for as long as it is held
+      if (p.onGround && held.down && !p.atk && (p.onDeck || (p.well && p.well === p.ride))) {
+        if (p.onDeck) { p.well = p.ride = p.deckKey; p.wellD = p.deckT === T.UP ? -1 : 1; p.onDeck = false; }
+        mv = p.wellD; if (p.face !== mv) { p.face = mv; turnTails(p, 0); } p.vx = mv * RUN * 0.8; p.skidT = p.turnT = 0; p.state = 'run';
+      }
+      else if (p.onGround && held.down) { p.state = 'crouch'; p.vx = 0; p.skidT = 0; p.turnT = 0; if (mv && mv !== p.face) { p.face = mv; turnTails(p, 0); } }
       else {
         const running = p.onGround && (p.anim === 'run' || p.anim === 'landRun'); if (!p.onGround) p.turnT = 0;
         if (mv && mv !== p.face) { p.face = mv; turnTails(p); if (running) { p.turnT = TURN; spawnFx('dust', p.x - mv * 8, p.y, { front: false }); } else if (p.onGround) p.pivot = true; }
@@ -326,7 +331,7 @@ export function updatePlayer() {
     if (p.cameDown && (p.x - p.footX) * p.footD > TILE) p.cameDown = null;   // he has walked in under it
     if (f === null) { p.onGround = false; p.vy = 0; p.flight = null; p.cameDown = null; } else p.y = f;
     const under = f === null ? null : f === all ? on : { ...floorHit };   // what he stands on now: a step of a flight is his ride (its deck head stays a step to him)
-    p.ride = under && (under.t === T.UP || under.t === T.DOWN) && under.k !== 'deck' ? flightFoot(under.tx, under.ty, under.t) : null; p.onDeck = !!(under && under.k === 'deck'); p.deckKey = p.onDeck ? flightFoot(under.tx, under.ty, under.t) : null; p.deckDrop = null;
+    p.ride = under && (under.t === T.UP || under.t === T.DOWN) && under.k !== 'deck' ? flightFoot(under.tx, under.ty, under.t) : null; p.onDeck = !!(under && under.k === 'deck'); p.deckKey = p.onDeck ? flightFoot(under.tx, under.ty, under.t) : null; if (p.onDeck) p.deckT = under.t; p.deckDrop = null;
     ride(null);
   } else {
     p.flight = null; p.cameDown = null; p.ride = null; p.onDeck = false;   // off his feet: whatever flight he was on, he is on it again only by landing on it

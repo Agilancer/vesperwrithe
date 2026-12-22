@@ -127,7 +127,7 @@ async function judge(r) {
       if (hit > (seen.get(k) || 0)) seen.set(k, hit); } }
     for (const [k, hit] of seen) if (k.endsWith('|' + name(f))) { const [a, y] = k.split('|')[0].split(',').map(Number), u = runAt(r, a, y);
       const well = u.y === f.hy && (f.d > 0 ? u.b === f.hx - 1 : u.a === f.hx + 1);
-      if (well && deckHead(r, f.hx, f.hy)) continue;   // a deck head's floor runs on over its top steps by design (listed as 'deck')
+      if (well && (deckHead(r, f.hx, f.hy) || f.hy < 0)) continue;   // a deck head's floor runs on over its top steps by design (listed as 'deck')
       add(hit === 2 && !well ? 'pierce' : well ? 'well' : 'rail', `ledge ${u.a}-${u.b},${u.y} ${hit === 2 ? 'through' : 'in the rail of'} ${name(f)}`); }
   }
   // pole: r.poles (x is its left edge, 4 wide), columns (feats col, 32 wide about x), and posts among the props
@@ -156,7 +156,7 @@ async function judge(r) {
     return { kind, sig: `${kind}:${s.length}:${s.map((f) => f.n).join('-')}:${ws.join('-')}:${s[0].d > 0 ? 'R' : 'L'}`, zig, free, at: name(s[0]), steps: s.reduce((a, f) => a + f.n, 0) };
   });
   for (const f of forms) if (f.zig) add('zigzag', `${f.sig} at ${f.at}`);
-  for (const f of fl) if (f.n > 16 && f.open) add('long', `${name(f)} with no landing`);   // (a ramp built solid is a slope of the floor)
+  for (const f of fl) if (f.n + Math.min(0, f.hy) > 16 && f.open) add('long', `${name(f)} with no landing`);   // (a ramp built solid is a slope of the floor)
   // short and step
   for (const f of fl) {
     const below = r.at(f.fx, f.fy + 1), gapBelow = [2, 3].some((k) => r.at(f.fx - f.d * k, f.fy + k) === r.at(f.fx, f.fy)), gapAbove = [2, 3].some((k) => r.at(f.hx + f.d * k, f.hy - k) === r.at(f.hx, f.hy) && [...Array(k - 1)].every((_, q) => r.at(f.hx + f.d * (q + 1), f.hy - q - 1) === T.AIR));   // a gap only where its tiles are air
@@ -167,7 +167,7 @@ async function judge(r) {
     // cut: floor at the head's level beyond it and over its second step
     const fl2 = (q) => q === T.PLAT || q === T.SOLID;
     if (deckHead(r, f.hx, f.hy)) add('deck', `${name(f)}: its head is the floor from ${f.hx - f.d} to ${nx},${f.hy}, walked across (down only by DOWN and jump)`);
-    else if (f.n >= 2 && fl2(nt) && fl2(r.at(f.hx - f.d, f.hy)) && flightAt(r, f.fx, f.fy) !== 'ledge') add('cut', `${name(f)}: floor at ${f.hx - f.d},${f.hy} over its second step and beyond its head (the floor is cut in two)`);
+    else if (f.hy >= 0 && f.n >= 2 && fl2(nt) && fl2(r.at(f.hx - f.d, f.hy)) && flightAt(r, f.fx, f.fy) !== 'ledge') add('cut', `${name(f)}: floor at ${f.hx - f.d},${f.hy} over its second step and beyond its head (the floor is cut in two)`);
     if (below === T.SOLID && r.at(f.fx - f.d, f.fy + 1) === T.AIR && r.at(f.fx - f.d, f.fy + 2) === T.SOLID && r.at(f.fx - f.d, f.fy) === T.AIR) add('step', `${name(f)} on a one-row plinth`);
     if (flightAt(r, f.fx, f.fy) === 'landing') { const bx = f.fx - f.d, u = r.at(bx, f.fy + 1);   // he climbs it only walking into its foot from the tile beyond
       if (!(u === T.SOLID || u === T.PLAT) || [0, 1, 2, 3].some((h) => r.at(bx, f.fy - h) === T.SOLID)) add('foot', `${name(f)}: no floor beyond its foot to walk onto it from`); }

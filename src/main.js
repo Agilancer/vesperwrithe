@@ -7,7 +7,7 @@ import { loadArt, ART, draw, veil } from './assets.js';
 import { armScenario, updateScenario, drawScenario } from './scenario.js';
 import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force, touchUI } from './input.js';
-import { ROOMS, TILE, T } from './rooms.js';
+import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
 import { drawTownFront, drawTownTalk } from './folk.js';
@@ -17,7 +17,7 @@ import { drawDrift } from './drift.js';
 import { drawWoodAir, drawWoodNear, dropGlows } from './woodair.js';
 import { drawTownFar, drawTownAir } from './townair.js';
 import { drawCityFar, drawCityAir } from './cityair.js';
-import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady, repaintAll } from './world.js';
+import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoot, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
@@ -128,25 +128,51 @@ function score() {
   music(next, pick === 'victory' && next !== 'gameover' ? { xfade: XF } : undefined); pick = next;
 }
 function goRoom(id, x, y, face) {
-  enterRoom(id); const p = G.player;
+  if (G.slide) endSlide(); enterRoom(id); const p = G.player;
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   G.save.room = id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
   spawnRoom(); spawnDoors(); gateEnter(); resetMagic(); camera(true); markSeen(); armScenario();
   arriveArea(); G.fade = 1; storeSave();
 }
-// Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and the camera keeps its place in
-// the castle, so the climb reads as one shaft.
+// Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and his stride, and the view climbs or
+// sinks with him from the one room into the other (slide, below), so the way reads as one stair. Where a flight runs
+// right through (src/stairs.js throughHatches) he goes over as the middle of him passes the floor between them, still
+// walking; in the air, or by a trap with no stair, as his feet do.
+const MID_UP = 26, MID_DOWN = 32;
 function crossHatch() {
   const p = G.player, r = G.room; if (!r.gen || p.dead || G.cut) return;
-  const dir = p.y < 0 && p.vy < 0 ? 'N' : p.y > G.rh ? 'S' : null; if (!dir) return;
-  const l = r.links.find((k) => k.dir === dir && k.i === Math.floor(p.x / (CW * TILE))); if (!l) return;
-  const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy };
-  const cam = { x: G.cam.x + ox, y: G.cam.y + oy };
-  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); G.fade = 1; resize(); } else fitWorld();   // (the view steps in or out behind a closed screen)
+  const near = p.y < 200 || p.y > G.rh - 60, cell = Math.floor(p.x / (CW * TILE)), at = (dir) => near && r.links.find((k) => k.dir === dir && k.i === cell);
+  let dir = null, l = null;
+  if (p.y < MID_UP) { l = at('N'); if (l && (p.onGround ? l.thru : p.vy < 0 && p.y < 0)) dir = 'N'; }
+  else if (p.y > G.rh) { l = at('S'); if (l && p.y > G.rh + (l.thru ? MID_DOWN : 0)) dir = 'S'; }
+  else if ((G.tick & 15) === 0 && near) { l = at(p.y < 200 ? 'N' : 'S'); if (l && Math.abs(p.x - (l.i * CW + l.hx + 3) * TILE) < 190) prefetchRoom(l.to); }   // what the next room is painted from is asked for as he comes to the stair
+  if (!dir) return;
+  const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy }, walked = p.onGround, rode = p.ride, down = p.well && p.well === p.ride, W0 = G.ww, H0 = G.wh;
+  G.cam.y = dir === 'N' ? 0 : Math.max(0, G.rh - G.wh); const pic = snapWorld(), cam = { x: Math.round(G.cam.x) + ox, y: Math.round(G.cam.y) + oy };
+  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
   spawnRoom(); spawnDoors(); resetMagic(); armScenario();
-  const f = dir === 'S' ? floorAt(p.x, Math.max(0, p.y), G.rh) : null; p.safe = [p.x, f ?? p.y];
-  G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.ww)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.wh)); markSeen(); arriveArea();
+  p.flight = null; p.cameDown = null; p.ride = null; p.well = null;
+  if (walked && rode) { const tx = Math.floor(p.x / TILE), ty = Math.floor((p.y - 0.01) / TILE); for (const yy of [ty, ty + 1, ty - 1]) { const q = t.at(tx, yy); if (q !== T.UP && q !== T.DOWN) continue; p.ride = flightFoot(tx, yy, q); const k = flightAt(t, tx, yy); if (k === 'ledge' || k === 'landing') p.flight = { tx, ty: yy, t: q, k }; break; } if (down) p.well = p.ride; }   // still on the stair he was on
+  const th = (t.links.find((k) => k.to === r.id && k.dir === (dir === 'N' ? 'S' : 'N') && k.i === Math.floor(p.x / (CW * TILE))) || {}).thru, f = dir === 'S' ? floorAt(p.x, Math.max(0, p.y), G.rh) : null;
+  p.safe = dir === 'N' && th ? [(th.c + 4 * th.d) * TILE + 8, (t.h - 2) * TILE] : [p.x, f ?? p.y];
+  G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.ww)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.wh)); if (pic && G.ww === W0 && G.wh === H0) G.slide = { t: 0, x: cam.x, y: cam.y };
+  markSeen(); arriveArea();
+}
+// The view going from one room into the next over or under it. The old room is kept as one picture (he, and what goes
+// about with him, left out of it), the new one is drawn live, and the two pass through the view as one place while he
+// walks on. The two canvases it takes are let go as soon as it is done.
+const SLIDE = 26; let was = null, now = null;
+function snapWorld() {
+  if (G.slide) endSlide(); const sh = G.shake; try { G.hideHim = true; G.shake = 0; render(true); G.hideHim = false; G.shake = sh; was = was || document.createElement('canvas'); was.width = wv.width; was.height = wv.height; const g = was.getContext('2d', { alpha: false }); if (!g) return false; g.drawImage(wv, 0, 0); return true; } catch (e) { G.hideHim = false; G.shake = sh; return false; }
+}
+function endSlide() { G.slide = null; for (const c of [was, now]) if (c) c.width = c.height = 0; }
+function drawSlide(w, cx, cy) {
+  const S = G.slide, u = Math.min(1, S.t / SLIDE), e = u * u * (3 - 2 * u), vx = Math.round(S.x + (cx - S.x) * e), vy = Math.round(S.y + (cy - S.y) * e);
+  now = now || document.createElement('canvas'); if (now.width !== wv.width || now.height !== wv.height) { now.width = wv.width; now.height = wv.height; }
+  const g = now.getContext('2d', { alpha: false }); if (!g || !was || !was.width) { endSlide(); return; } g.drawImage(wv, 0, 0);
+  w.fillStyle = '#04030c'; w.fillRect(0, 0, G.ww, G.wh); w.drawImage(was, S.x - vx, S.y - vy); w.drawImage(now, cx - vx, cy - vy);
+  drawFamFloor(w, vx, vy); drawFamBehind(w, vx, vy); drawPlayer(w, vx, vy); drawMagic(w, vx, vy);
 }
 // Doors are walked through, not touched: the game takes his feet, he walks on into the doorway as the screen closes,
 // and he comes out of the matching door on the other side still walking, as it opens again.
@@ -197,7 +223,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  gateWatch(); if (G.slide && ++G.slide.t > SLIDE) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
@@ -286,7 +312,7 @@ function drawDarkPools(ctx, px, py, R, n) {
       while (a < b) { while (j < ni && SPI[j + 1] <= a) j += 2; if (j >= ni || SPI[j] >= b) { veil(ctx, a, y, b - a, 2, '#04030c', 10); break; } if (SPI[j] > a) veil(ctx, a, y, SPI[j] - a, 2, '#04030c', 10); a = SPI[j + 1]; } }
   }
 }
-function render() {
+function render(bare = false) {
   const sx = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0, sy = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0;
   const cx = Math.round(G.cam.x) + sx, cy = Math.round(G.cam.y) + sy, lights = liveLights();
   const w = wctx;   // the world, on the lower canvas
@@ -319,9 +345,9 @@ function render() {
   drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
   drawGibs(w, cx, cy);
   drawDrops(w, cx, cy);
-  drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
-  drawPlayer(w, cx, cy);
-  drawMagic(w, cx, cy);
+  const him = !G.hideHim && !G.slide;   // (while the view goes from room to room he is drawn over both: drawSlide)
+  if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
+  if (him) { drawPlayer(w, cx, cy); drawMagic(w, cx, cy); }
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
@@ -333,6 +359,8 @@ function render() {
   drawTownTalk(w, cx, cy);      // what the folk of Bellmourn say
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
+  if (bare) return;
+  if (G.slide) drawSlide(w, cx, cy);
   post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   touchUI.live = false;              // a finger presses the touch controls only while they are drawn (drawTouch)

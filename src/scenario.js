@@ -105,7 +105,7 @@ function spring(S) {
 }
 // every way out through the floor or the vault: the hatches, and a room's own holes in its floor (r.holes, [x0, x1]: a
 // breach he falls through into the room below)
-const hatches = (r) => (r.links || []).filter((l) => l.dir === 'N' || l.dir === 'S').map((l) => { const x0 = l.i * CW + l.hx; return l.dir === 'N' ? { x0, x1: x0 + 5, y0: 0, y1: 1, n: true } : { x0, x1: x0 + 5, y0: r.h - 2, y1: r.h - 1 }; })
+const hatches = (r) => (r.links || []).filter((l) => l.dir === 'N' || l.dir === 'S').map((l) => { const [x0, x1] = l.open || [l.i * CW + l.hx, l.i * CW + l.hx + 5]; return l.dir === 'N' ? { x0, x1, y0: 0, y1: 1, n: true } : { x0, x1, y0: r.h - 2, y1: r.h - 1 }; })   // (l.open: a stair runs right through it, src/stairs.js)
   .concat((r.holes || []).map(([x0, x1]) => ({ x0, x1, y0: r.h - 2, y1: r.h - 1 })));
 function setLock(on) {
   const S = G.scen, r = S.room || G.room; G.lock = on;
