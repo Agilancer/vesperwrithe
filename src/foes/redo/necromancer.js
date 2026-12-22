@@ -1,22 +1,22 @@
 // The Necromancer, remade (painted by tools/art/foes/redo/magi/necromancer.mjs). He keeps a long way off and his old
 // business:
 //   summon   only where the ground he was posted on is EARTH (the house rule: the dead only claw up out of earth): the
-//            spade lifted in both hands and driven in, his boot on it, held; levered over, and two of the risen come
-//            up out of mounds either side of the hero. Never more than two of his at once
-//   cast     the lantern lifted out before him, a wisp of its light drawn up out of it, held; flung, every other one
-//            where the hero is going
+//            staff lifted in both hands and driven in, a green pool going out from its foot, held; wrenched up, and two
+//            of the risen come up out of mounds either side of the hero. Never more than two of his at once
+//   cast     the staff laid back over his shoulder, green light swelling in its skull, held; levelled, and a wisp leaves
+//            the skull, every other one where the hero is going
 // and two things of his own:
 //   toss     a jar of grave-earth off his belt, shaken till it glows (held), and lobbed to the hero's feet (a rune):
 //            where it breaks, the earth he carries lies in a heap and dead hands come up out of THAT, grasp, drag
 //            whoever is in reach to the middle, and hurt. Get off the heap before the hands are up
-//   shroud   his ward. The first blow that would land when he has it lands on a winding-sheet and on the thing out of
-//            the grave that stands up before him to take it: it is cut in two. He throws the sheet off and stumbles,
-//            open, and has no other for a good while. Spend it with one blow; then hit him
+//   shroud   his ward. The first blow that would land when he has it lands on the shade in a winding-sheet that stands
+//            up out of the ground before his raised hand: it is cut in two. He sinks on his staff, open, and has no
+//            other for a good while. Spend it with one blow; then hit him
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_necromancer_s_' + n + '_' + i);
 const WISP = N('wisp', 4), JAR = N('jar', 4), GRAVE = N('grave', 7);
-const COAT = ['#090a14', '#141828', '#232a40', '#3a4560', '#5d6c88'], CREPE = ['#120d29', '#28184d', '#44236e', '#66368d', '#885aa6'], SHROUD = ['#5b3850', '#926d6b', '#c6a483', '#eed8aa', '#fff7d2'];
-const SOULB = ['#228480', '#56c8ac', '#b6f8e0'], DIRT = ['#241720', '#35212a', '#4a2f31', '#63433a'], MIST = ['#3a5482', '#628aaa', '#9fc4d0', '#e0f4ee'];
+const BELT = ['#26141a', '#3c2020', '#583026', '#7a4630', '#9e6440'];
+const SOULB = ['#2a7a30', '#58b03c', '#9ade5a'], DIRT = ['#241720', '#35212a', '#4a2f31', '#63433a'], MIST = ['#5a5262', '#8e8692', '#bdb6b4', '#9ade5a'];
 const FREE = { idle: 1, walk: 1, drift: 1, flee: 1 }, SPEED = 0.6, NEAR = 100, FAR = 220;
 const sgn = (v) => (v < 0 ? -1 : 1);
 function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return false; F.anim(e, anim, true); e.state = state; e.fi = -1; e.hd = false; e.bump = 0; return true; }
@@ -61,9 +61,9 @@ function jar(e, F, x, y) {
 }
 function onKey(e, F, i) {
   const an = F.an(e), q = an && an.pt && an.pt[i], x = q ? e.x + e.face * q[0] : e.x, y = q ? e.y + q[1] : e.y - 30;
-  if (e.state === 'cast') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false }); else if (i === 6) wisp(e, F, x, y); }
-  else if (e.state === 'toss') { if (i === 3) F.telegraph(e, 'heavy', 18, { hold: false }); else if (i === 6) jar(e, F, x, y); }
-  else if (e.state === 'summon') { if (i === 3) { F.sfx('thud'); F.telegraph(e, 'heavy', 16, { hold: false }); } else if (i === 6) call(e, F); }
+  if (e.state === 'cast') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false, tip: [-14, -72, 0, 0], socket: true }); else if (i === 6) wisp(e, F, x, y); }
+  else if (e.state === 'toss') { if (i === 3) F.telegraph(e, 'heavy', 18, { hold: false, tip: [-12, -66, 0, 0], socket: true }); else if (i === 6) jar(e, F, x, y); }
+  else if (e.state === 'summon') { if (i === 3) { F.sfx('thud'); F.telegraph(e, 'heavy', 16, { hold: false, tip: [26, -60, 0, 0], socket: true }); } else if (i === 6) call(e, F); }
   else if (e.state === 'shroud') { if (i === 3) { F.sfx('groan'); F.debris(e.x + e.face * 24, e.y - 30, 8, MIST); } else if (i === 5) F.sfx('swing'); }
 }
 
@@ -99,13 +99,10 @@ function free(e, F) {
 
 export default {
   kind: 'necromancer',
-  stats: { fluid: 'blood', bits: ['#141828', '#3a4560', '#c6a483', '#56c8ac'] },
+  stats: { fluid: 'blood', bits: ['#183e24', '#3e7a38', '#bdb6b4', '#58b03c'] },
   cloth: [
-    // the hat's crepe down his back, the coat's two tails, a strip of shroud at his belt
-    { at: 'crepe', w: [3, 3, 3, 3, 3, 3, 2, 2], seg: 3, ramp: CREPE, fork: true, layer: 'back', g: 0.12, drag: 0.9, behind: -3, hold: 12 },
-    { at: 'tailF', w: [5, 5, 5, 4, 4], seg: 3, ramp: COAT, layer: 'back', g: 0.28, drag: 0.87, behind: -3, hold: 12 },
-    { at: 'tailN', w: [6, 6, 6, 5, 5, 4], seg: 3, ramp: COAT, alt: SHROUD, hem: 2, layer: 'back', g: 0.3, drag: 0.87, behind: -5, hold: 12 },
-    { at: 'strip', w: [3, 3, 3, 3, 2, 2], seg: 3, ramp: SHROUD, layer: 'front', g: 0.18, drag: 0.88, hold: 12, when: (e) => e.state !== 'shroud' },
+    // the cape, the skirts and the beard are painted key by key; what swings on him is the loose end of his belt
+    { at: 'strip', w: [2, 2, 2], seg: 3, ramp: BELT, layer: 'front', g: 0.3, drag: 0.86, hold: 12, when: (e) => e.state !== 'shroud' },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.cd2 = 50; e.kb = 0; e.pz = 0; e.scd = 0; e.jcd = 90; e.dg = 0; e.drCd = 0; e.minions = []; e.fi = -1; },
   think(e, F) {

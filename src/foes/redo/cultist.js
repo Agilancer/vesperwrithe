@@ -1,22 +1,20 @@
 // The Ember Cultist, remade (painted by tools/art/foes/redo/casters/cultist.mjs). He keeps his distance and his two old
 // spells, taken in turn:
-//   cast    the staff heaved up over his shoulder, held, and its butt driven into the floor: a flame crawls the floor
-//           at him (jump it)
-//   lob     a coal taken out of the brazier in his bare hand, held back over his head, and thrown in a high arc onto
+//   cast    both hands lifted over his head and fire gathering between them, held; then down on his knees with both palms
+//           on the floor, and a flame crawls out from under them at him (jump it)
+//   lob     a coal lit in his bare palm, held back over his head, and thrown in a high arc onto
 //           where he stands; its rune burns there till it lands, and the fire stays a while (step off the rune)
 // and two things of his own:
-//   breath  from the middle distance he drops to a knee, levels the brazier at the floor and fills his chest (held, a
-//           rune along the ground it will cover), then blows a low sheet of fire out along the floor: jump it, stand
+//   breath  from the middle distance he drops to a knee, his hands before the hood, and fills his chest (held, a rune along
+//           the ground it will cover), then a low sheet of fire leaves the dark of the hood along the floor: jump it, stand
 //           beyond it, or be behind him
-//   mantle  his ward. Crowded or swung at from the front, he lifts the staff level over his head and the brazier's
-//           fire comes down over him: while he burns, a blow from the front is turned and burns the striker, and to
+//   mantle  his ward. Crowded or swung at from the front, he spreads and lifts both arms and his cape
+//           catches, and the fire runs down over him: while he burns, a blow from the front is turned and burns the striker, and to
 //           stand against him scorches. A blow from behind puts him out; and when it dies of itself he stands spent
 //           and smoking, open, and cannot call it again for a while
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_cultist_s_' + n + '_' + i);
 const CRAWL = N('crawl', 4), EMBER = N('ember', 4), PYRE = N('pyre', 4);
-const HAB = ['#3a0a14', '#64121c', '#921e22', '#c03a2a', '#e86e3a'], SCAP = ['#0e1029', '#181a3a', '#23264f', '#333967', '#4b5486'];
-const HEMP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'], ASH = ['#12172c', '#1e263c', '#2e3a4b', '#415357', '#656d5d'];
 const SPARK = ['#c83a0c', '#f47a18', '#ffc23c', '#fff3a8'];
 const FREE = { idle: 1, walk: 1, drift: 1, flee: 1 }, SPEED = 0.6, NEAR = 50, FAR = 170;
 const sgn = (v) => (v < 0 ? -1 : 1);
@@ -51,10 +49,10 @@ function ember(e, F, x, y) {
 // what a key of a clip does as it comes up
 function onKey(e, F, i) {
   const an = F.an(e), q = an && an.pt && an.pt[i], x = q ? e.x + e.face * q[0] : e.x, y = q ? e.y + q[1] : e.y - 30;
-  if (e.state === 'cast') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false }); else if (i === 6) crawl(e, F, x, y); }
-  else if (e.state === 'lob') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false }); else if (i === 6) ember(e, F, x, y); }
+  if (e.state === 'cast') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false, tip: [2, -73, 0, 0], socket: true }); else if (i === 6) crawl(e, F, x, y); }
+  else if (e.state === 'lob') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false, tip: [-13, -64, 0, 0], socket: true }); else if (i === 6) ember(e, F, x, y); }
   else if (e.state === 'breath') {
-    if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false }); F.rune(e.x + e.face * 84, e.y, 24, { w: 50 }); }
+    if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false, tip: [12, -44, 0, 0], socket: true }); F.rune(e.x + e.face * 84, e.y, 24, { w: 50 }); }
     else if (i === 5) F.sfx('hiss'); else if (i === 6) { F.sfx('cast'); F.shake(2); }
   } else if (e.state === 'mantle') { if (i === 2) { F.sfx('cast'); F.shake(2); F.debris(e.x, e.y - 30, 8, SPARK); } else if (i === 7) F.sfx('hiss'); }
 }
@@ -101,14 +99,8 @@ function free(e, F) {
 
 export default {
   kind: 'cultist',
-  stats: { fluid: 'molten', bits: ['#64121c', '#c03a2a', '#232a40', '#f47a18'] },
-  cloth: [
-    // the cowl's tail down his back, the scapular's two ends below the rope, the rope's knotted end
-    { at: 'cowl', w: [4, 4, 4, 3, 3, 3, 2, 2], seg: 3, ramp: HAB, layer: 'back', g: 0.22, drag: 0.88, behind: -5, hold: 14 },
-    { at: 'scapB', w: [5, 5, 5, 5, 5, 4], seg: 3, ramp: SCAP, alt: ASH, hem: 2, layer: 'back', g: 0.3, drag: 0.86, behind: -4, hold: 14 },
-    { at: 'scapF', w: [5, 5, 5, 5, 5, 5, 4], seg: 3, ramp: SCAP, alt: ASH, hem: 2, layer: 'front', g: 0.32, drag: 0.86, hold: 14 },
-    { at: 'rope', w: [1, 1, 1, 1, 1, 1, 1], seg: 2, ramp: HEMP, bob: { r: 2, ramp: HEMP }, layer: 'front', g: 0.3, drag: 0.9, hold: 14 },
-  ],
+  stats: { fluid: 'molten', bits: ['#480a1c', '#a41f30', '#bdb6b4', '#f47a18'] },
+  cloth: [],   // the cape, the skirts and the cord are painted key by key
   flame: { wicks: 'fl', size: 1, rate: 0.55, embers: 0.05, cap: 14 },
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(24, 90); e.kb = 0; e.pz = 0; e.mcd = 0; e.bcd = 50; e.dg = 0; e.drCd = 0; e.pat = 0; e.fi = -1; },
   think(e, F) {

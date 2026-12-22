@@ -3,8 +3,10 @@
 //   rigOf(B, D)(p, P)   the joints of a pose. B: { TH, SH, UA, FA } his bones; D: { sn, sf, nk, sl, hem } near and far shoulder and
 //                       the neck in the trunk's space, how long his skirts are, how high their hem hangs
 //   -> m the trunk's space, sk the skirts' (x forward, y up from the hips, plumb), cp the cape's (x forward, y DOWN its length)
+//   sprung(rig, IDLE, S)(keys, loop, o)   the keys with the cape, the skirts and what hangs from the neck or belt on springs
 //   sleeve(L, a, M, i, o)   a wide sleeve: the arm in it, its mouth hanging from the wrist, slid down a raised arm
 import { shape, tube, bodyOf, legOf, armTo, add, sub, clamp, lerp } from '../rogues/_men.mjs';
+import { whip } from '../servants/_springs.mjs';
 export const rigOf = (B, D) => (p, P = (q) => q) => {
   const m = bodyOf(P, p), hip = P([p.hip[0], -p.hip[1]]), H = hip, tw = p.tw || 0, SN = m(D.sn[0] + tw, D.sn[1]), SF = m(D.sf[0] - tw * 0.8, D.sf[1]), sa0 = p.sa || 0, r = (sa0 * Math.PI) / 180, ca = Math.cos(r), sa = Math.sin(r), fy = H[1] + p.hip[1];
   const aN = armTo(SN, P([p.an[0], -p.an[1]]), B, p.bn ?? 1), aF = armTo(SF, P([p.af[0], -p.af[1]]), B, p.bf ?? 1), nk = m(D.nk[0] + tw * 0.3 + (p.hx || 0), D.nk[1] + (p.hy || 0)), top = m(0, 12.6);
@@ -22,7 +24,7 @@ export const rigOf = (B, D) => (p, P = (q) => q) => {
 export const same = (x, y) => [x, y];
 // o: { trim: [ramp, tone] the edge of its mouth, skin: ramp of the bared arm, in: tone of the dark inside, w: how wide it hangs }
 export function sleeve(L, a, M, i, o = {}) {
-  const w = o.w ?? 1, d = sub(a.wr, a.el), l = Math.hypot(...d) || 1, u = [d[0] / l, d[1] / l], n = [u[1], -u[0]], fl = Math.abs(u[0]), up = clamp((-u[1] - 0.45) / 0.4), end = add(a.el, u, l * (1 - 0.52 * up) - 0.6), k = 1 - up * 0.45;
+  const w = o.w ?? 1, d = sub(a.wr, a.el), l = Math.hypot(...d) || 1, u = [d[0] / l, d[1] / l], n = [u[1], -u[0]], fl = Math.abs(u[0]), up = clamp((-u[1] - 0.45) / 0.4), end = add(a.el, u, l * (1 - (o.bare ?? 0.52) * up) - 0.6), k = 1 - up * 0.45;
   if (up > 0) tube(L, a.el, a.wr, [[0, 2.5, 2.4], [0.5, 2.4, 2.2], [1, 1.7, 1.6]], o.skin, 3, { cap1: 0.4 });
   const e0 = add(a.el, u, Math.min(2, l * 0.2)), s = n[1] < 0 ? 1 : -1;   // s: which side of the arm is its upper one
   const hi = add(end, n, s * (2.8 + (1 - fl) * 0.7 * w)), lo = add(add(add(end, n, -s * (2.9 + (1 - fl) * 0.9 * w)), [0, 1], 5.2 * fl * w * k), u, -1.4 * fl);
@@ -31,3 +33,10 @@ export function sleeve(L, a, M, i, o = {}) {
   const I = (p, q, c) => { const N = Math.ceil(Math.max(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])) * 2); for (let j = 0; j <= N; j++) L.px(Math.floor(lerp(p[0], q[0], j / N)), Math.floor(lerp(p[1], q[1], j / N)), c); };
   I(add(add(hi, u, -1), n, -s * 0.8), add(add(lo, u, -0.9), n, s * 0.7), M[o.in ?? 0]); if (o.trim) I(hi, lo, o.trim[0][o.trim[1]]);
 }
+// S: { cape: the angles its four lengths rest at, g: how hard it hangs }; o.ca: what his going puts on the cape
+export const sprung = (rig, IDLE, S) => (cl, loop, o = {}) => {
+  const gs = cl.map(({ p }) => rig({ ...IDLE, ...p })), dur = cl.map((c) => c.dur), rt = (n, a) => gs.map((g, j) => ({ p: g[n], a: a(cl[j].p) })), wave = (k, w, u) => (j, i) => k * Math.sin(j * w + i * u);
+  const a = whip(rt('top', (p) => (p.ca || 0) + (o.ca || 0)), dur, { rest: S.cape, k: 0.13, g: S.g ?? 0.06, c: 0.2, l: 11, loop, wind: loop ? wave(0.006, (2 * Math.PI) / cl.length, -0.8) : null });
+  const b = whip(rt('hip', (p) => p.sx || 0), dur, { rest: [0, 0], k: 0.16, g: 0.2, c: 0.24, l: 9, loop }), h = whip(rt('nk', () => 0), dur, { rest: [0, 0], k: 0.16, g: 0.22, c: 0.22, l: 8, loop });
+  return cl.map((k, j) => ({ ...k, p: { cape: a[j], sw: b[j][1] * 0.7, cs: b[j], bd: h[j], ...k.p } }));
+};
