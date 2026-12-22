@@ -96,10 +96,10 @@ const ROOM = {
   dukesrow_6(r, K) {
     night(r, { fx: 0.55, y: 54 }, { up: 40 }); K.air(1, 0, 158, 22);
     K.up(50, 22, 3, 22).solid(53, 20, 68, 22).down(69, 20, 3, 22);              // the shut house's perron
-    K.plat(57, 64, 16);                                                          // the balcony over its door
+    K.plat(57, 64, 15).plat(54, 55, 18).plat(66, 67, 18);                         // the balcony over its door, and the pedestals it is got up to by
     K.plat(32, 38, 19).plat(120, 126, 19);                                       // the coaches' roofs
     K.ent('sign', 19, 23, { text: 'THE WEST HOUSE. ITS AREA STEPS GO DOWN TO THE SERVANTS\' STAIR.' }).ent('sign', 91, 23, { text: 'THE ORMOLU HOUSE. HIS GRACE\'S STAIR HALL IS BELOW.' }).ent('sign', 129, 23, { text: 'THE DUKES\' REDOUBT.' })
-      .ent('chest', 61, 16, { item: 'gold', id: r.id });
+      .ent('chest', 61, 15, { item: 'gold', id: r.id });
     K.foe('watchman', 44, 23).foe('bravo', 61, 20).foe('watchman', 106, 23);
     K.sentry('redshield', 134, 23).sentry('redshield', 137, 23).sentry('redshield', 146, 23);
   },

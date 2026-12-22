@@ -10,4 +10,5 @@ export const PAINTERS = {
   wharf: () => import('./phobos/wharf.mjs'),
   tanners: () => import('./phobos/tanners.mjs'),
   magesrise: () => import('./phobos/mages.mjs'),
+  dukesrow: () => import('./phobos/dukes.mjs'),
 };

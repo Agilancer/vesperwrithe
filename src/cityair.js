@@ -19,6 +19,8 @@
 //                             the arches of a room that has a roof, so it falls behind the walls and nothing of it lands)
 //   wisps   [x, y]            corpse-lights over old graves: they draw off from him, and go out if he comes up with one
 //   wells, orrery, held, arcs, motes, glints   what the mages' wards do (src/wardair.js)
+//   masque  [x, y, w, h]      a tall glass on a ballroom's wall, x its middle and y its foot: couples go by in it, waltzing, who are
+//                             not in the room
 //   horses  [x, y]            a stable's horses, looking out over their half doors (src/townair.js)
 // All of it is read off the simulation clock (only the birds and the corpse-lights remember anything). It is drawn behind everyone,
 // under 200 rectangles a frame, and not at all when the system asks for less motion.
@@ -89,6 +91,17 @@ function steam(g, [x0, y0, w], n, t, cx, cy) {
   const X = x0 - cx, Y = y0 - cy; if (X < -w || X > G.ww + w || Y < -8 || Y > G.wh + 60) return;
   for (let i = 0, N = 2 + round(w / 16); i < N; i++) { const L = 170 + (i * 41) % 80, q = t / L + hash(i, n + 3), m = floor(q), u = frac(q), k = hash(m, i + n * 3); g.globalAlpha = u < 0.2 ? 0.3 : u < 0.6 ? 0.36 : u < 0.8 ? 0.22 : 0.11; puff(g, round(2 + u * (4 + k * 5)), ((m % 3) + 3) % 3, round(X + (k - 0.5) * w + sin(u * 5 + k * 9) * 5), round(Y + 2 - u * (26 + k * 34))); } g.globalAlpha = 1;
 }
+// the dancers in the glass: they go across it turning, a slow three to the bar, and nobody stands before it
+const GOWN = [['#3a0c1c', '#5e1426', '#86222e'], ['#0b2826', '#123e3a', '#1c5a52'], ['#36123a', '#562054', '#7c3a6e'], ['#4a3e4a', '#726458', '#9c8c74']], COAT = [['#0c0a26', '#22285a', '#343e7a'], ['#25253e', '#393a56', '#525670'], ['#1c0610', '#3a0c1c', '#5e1426']];
+function masque(g, [x0, y0, w, h], n, t, cx, cy) {
+  const X = x0 - cx, Y = y0 - cy; if (X < -w || X > G.ww + w || Y < 0 || Y > G.wh + h) return; g.save(); g.beginPath(); g.rect(round(X - w / 2 + 2), round(Y - h * 0.7), w - 4, round(h * 0.7) - 3); g.clip();
+  for (const i of [1, 0]) { const L = 460 + i * 170 + n * 23, q = t / L + hash(i, n + 1), m = floor(q), u = q - m, k = hash(m, i + n * 5); if (k > 0.8) continue; const d = k > 0.4 ? 1 : -1, turn = floor(t / 13 + i * 2 + n) & 3, s = [-1, 0, 1, 0][turn] * d, R = GOWN[floor(hash(m, n + i + 3) * 4)], C = COAT[(m + i) % 3 < 0 ? 0 : (m + i) % 3];
+    const x = round(X + d * (u - 0.5) * (w + 70) + sin(t * 0.048 + i) * 3), y = round(Y - 11 - i * 6 - (turn & 1)), a = x - s * 5, b = x + s * 5;   // a: him; b: her
+    const him = () => { box(g, C[0], a - 3, y - 17, 2, 17); box(g, C[0], a + 1, y - 17, 2, 17); box(g, C[1], a - 5, y - 23, 10, 9); box(g, C[1], a - 4, y - 36, 8, 14); box(g, C[2], a + 2, y - 36, 2, 19); box(g, '#9c8e90', a - 2, y - 43, 5, 7); box(g, '#c8bcae', a - 3, y - 45, 6, 3); box(g, '#706270', a - 3, y - 42, 1, 4); };
+    const her = () => { const o = turn & 1 ? 1 : -1; box(g, R[0], b - 12 - o, y - 7, 24, 7); box(g, R[1], b - 10 - o, y - 14, 20, 9); box(g, R[1], b - 7, y - 20, 14, 7); box(g, R[2], b + 3 - o, y - 18, 3, 17); box(g, R[1], b - 3, y - 32, 7, 13); box(g, R[2], b + 1, y - 32, 3, 9); box(g, '#9c8e90', b - 2, y - 39, 5, 7); box(g, '#c8bcae', b - 3, y - 45, 7, 7); box(g, '#706270', b - 3, y - 41, 1, 4); };
+    if (turn < 2) { him(); her(); } else { her(); him(); } box(g, C[2], min(a, b), y - 32, max(4, Math.abs(a - b)), 3); if (s) box(g, '#9c8e90', x + s * 9 - (s < 0 ? 5 : 0), y - 33, 6, 2); }
+  g.restore();
+}
 // a pigeon: standing, pecking, its wings up, its wings down (runs of [x, y, length, shade], facing right)
 const POSE = [['.....bb......', '....cbbb.....', '....ccbba....', 'aaccddcb.....', 'aaacdddcc....', '....cccc.....', '.....a.a.....'], ['.............', '...bbbb......', 'aaccddcb.....', 'aaacdddcb....', '....ccccbb...', '....a.a.bbb..', '.........ba..'], ['.....dd......', '....cddd.....', '.....ccd.....', 'aabccccbb....', 'aaabbccbba...', '....bbb......', '.............'], ['.............', 'aabbbbbbb....', 'aaabccccbba..', '....bccc.....', '.....cdd.....', '......dd.....', '.............']].map((P) => P.flatMap((s, y) => [...s.matchAll(/([a-d])\1*/g)].map((m) => [m.index - 6, y - 7, m[0].length, 'abcd'.indexOf(m[1])])));
 // (each is one small picture, made the first time it is wanted: twenty-four of 14 x 7, and that is all there can be)
@@ -139,7 +152,7 @@ export function drawCityAir(g, cx, cy) {
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
   g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
-  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
+  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.masque || []).forEach((q, n) => masque(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
   for (const s of A.feathers || []) feathers(g, s, t, cx, cy); for (const s of A.rain || []) if (!s[2]) rain(g, s, t, cx, cy); for (const w of birds.W) wisp(g, w, t, cx, cy); for (const c of birds.L) crow(g, c, t, cx, cy); for (const f of birds.D) doves(g, f, t, cx, cy); wardAir(g, A, t, cx, cy); g.restore();
