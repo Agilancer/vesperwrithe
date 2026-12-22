@@ -50,3 +50,36 @@ export function puff(L, q, r, seed, Rp) {
 export function shards(L, q, n, seed, Rp, spread = 12) {
   for (let i = 0; i < n; i++) { const x = R(q[0] + (hash(i, seed, 4) * 2 - 1) * spread), y = R(q[1]), s = 1 + ((hash(i, seed, 5) * 3) | 0); L.poly([[x - s, y], [x, y - s - 1], [x + s, y]], Rp[Rp.length - 2 - (i % 2)]); L.px(x, y - s - 1, Rp[Rp.length - 1]); L.px(x + s, y, Rp[1]); }
 }
+// ---- the hung things' own (the Marionette, the Puppeteer's Hand) ----
+// strings that END on what they hold: one pixel, pale, from the cross (a) toward the joint (b), bowed by `bow` (world px
+// at the middle: slack, or left behind by a fall); each stops at the first of the figure it meets
+// (`behind`: it runs on behind the figure to its joint), so none hangs past what it holds;
+// `skip`: px from the bar in which the bar's own short arm does not stop it
+export function hung(d, st, list, col) {
+  const im = d.F.img, own = new Set();
+  for (const { a, b, bow = [0, 0], behind, skip = 0 } of list) {
+    const A = st.P(a), B = st.P(b), n = Math.max(2, Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) * 1.6)); let away = false, last = -1;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, k = 4 * t * (1 - t), x = R(A[0] + (B[0] - A[0]) * t + bow[0] * k), y = R(A[1] + (B[1] - A[1]) * t + bow[1] * k), q = y * im.w + x; if (q === last) continue; last = q;
+      if (im.a(x, y) && !own.has(q)) { if (away && !behind && Math.hypot(x - A[0], y - A[1]) > skip) break; continue; } away = true; if (y >= d.F.oy) break; im.px(x, y, col); own.add(q);
+    }
+  }
+  return d;
+}
+// the control cross: a bar three pixels deep, lit along its top, and the short bar let across it, pegged in brass; its
+// ends keep their red paint. half: the long bar's half length; -> the points its strings are tied at, t -1..1 along it
+export function cross(st, C, tilt, half, W, RED, BR) {
+  const u = [Math.cos((tilt * Math.PI) / 180), -Math.sin((tilt * Math.PI) / 180)], on = (t, dy = 0) => [C[0] + u[0] * half * t, C[1] + u[1] * half * t + dy];
+  st.part((L) => {
+    const bar = (a, b, S) => { const A = st.P(a).map(R), B = st.P(b).map(R); [S[5], S[4], S[2]].forEach((c, i) => L.line(A[0], A[1] + i - 1, B[0], B[1] + i - 1, c)); };
+    bar(add(C, [-4, 3]), add(C, [4, -3]), W); bar(on(-1), on(1), W); for (const s of [-1, 1]) bar(on(s), on(s * 0.86), [0, 0, RED[1], 0, RED[2], RED[3]]);
+    const c = st.P(C).map(R); L.rect(c[0] - 2, c[1] - 1, 4, 3, W[3]); L.rect(c[0] - 2, c[1] - 1, 4, 1, W[5]); L.rect(c[0] - 1, c[1], 2, 1, BR[5]); L.px(c[0], c[1], BR[3]);
+  });
+  return (t) => on(t, 2);
+}
+// a blow's trace (a layer) laid on the finished key: no outline, and one pixel clear of the figure, so it is never a part of it
+export function trace(d, st, L) {
+  const im = d.F.img, was = im.d.slice(), solid = (x, y) => was[y * im.w + x] >>> 24;
+  for (let y = 1; y < d.F.oy; y++) for (let x = 1; x < im.w - 1; x++) { const c = L.get(x, y); if (c && !solid(x, y) && !solid(x + 1, y) && !solid(x - 1, y) && !solid(x, y + 1) && !solid(x, y - 1)) im.px(x, y, c); }
+  return d;
+}

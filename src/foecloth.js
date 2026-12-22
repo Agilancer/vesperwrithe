@@ -96,10 +96,14 @@ function strip(ctx, c, s, cx, cy, face, flash) {
       }
     }
   }
-  if (s.bob) { const q = N[n - 1], x = Math.round(q.x - cx), y = Math.round(q.y - cy), r = s.bob.r || 2, B = s.bob.ramp || R;
-    ctx.fillStyle = flash ? flashTone(0, flash === 'hit1') : INK; ctx.fillRect(x - r - 1, y - r, 2 * r + 2, 2 * r); ctx.fillRect(x - r, y - r - 1, 2 * r, 2 * r + 2);
-    ctx.fillStyle = tone(s, B, 1, flash); ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.fillStyle = tone(s, B, 2, flash); ctx.fillRect(x - r, y - r, 2 * r - 1, 2 * r - 1);
-    ctx.fillStyle = tone(s, B, 4, flash); ctx.fillRect(x - r + (face > 0 ? 0 : r), y - r, Math.max(1, r - 1), 1); }
+  if (s.bob) { const q = N[n - 1], x = Math.round(q.x - cx), y = Math.round(q.y - cy), r = s.bob.r || 2, B = s.bob.ramp || R, lit = face > 0 ? -1 : 1;
+    // a round weight, row by row (a disc of 2r px): ink about it, its shadow side low and away from the light, a glint high
+    const half = (i) => Math.max(1, Math.round(Math.sqrt(r * r - (i - r + 0.5) * (i - r + 0.5)))), row = (dx, i, w) => ctx.fillRect(x + dx, y - r + i, w, 1);
+    ctx.fillStyle = flash ? flashTone(0, flash === 'hit1') : INK;
+    for (let i = 0; i < 2 * r; i++) row(-half(i) - 1, i, 2 * half(i) + 2); row(-half(0), -1, 2 * half(0)); row(-half(0), 2 * r, 2 * half(0));
+    ctx.fillStyle = tone(s, B, 1, flash); for (let i = 0; i < 2 * r; i++) row(-half(i), i, 2 * half(i));
+    ctx.fillStyle = tone(s, B, 2, flash); for (let i = 0; i < 2 * r - 1; i++) row(-half(i) + (lit > 0 ? 1 : 0), i, 2 * half(i) - 1);
+    ctx.fillStyle = tone(s, B, 4, flash); if (r > 1) { row(lit < 0 ? -half(0) : 0, 0, half(0)); if (r > 2) row(lit < 0 ? -half(1) + 1 : half(1) - 3, 1, 2); } else row(lit < 0 ? -1 : 0, 0, 1); }
 }
 // the strips of one layer ('back' before the body, 'front' after it)
 export function drawCloth(ctx, e, st, cx, cy, layer, flash) {

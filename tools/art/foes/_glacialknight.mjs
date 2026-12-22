@@ -114,10 +114,14 @@ const half = (a) => (a > STOP - 4.2 ? SWD * Math.sqrt(Math.max(0, 1 - ((a - STOP
 // the three slabs it breaks into: the head of it, and the foot split down its length
 const cutOf = (a, b) => (a > 0.75 - b * 0.5 ? 0 : b < -0.5 + (1 - a) * 0.1 ? 1 : 2);
 const FRACT = [[8.6, -1, -2.6, -0.5], [1, -8.6, 2.5, 0.4], [-4.5, -14, -1.5, -0.3]];   // a from, a to, b there, its slope
+const TURN = process.env.GRIP === '1' ? 1 : 0.66;
 function shieldI(L, c, st, o = {}) {
   const t = ((TILT[st] || 0) * Math.PI) / 180, U = [Math.sin(t), -Math.cos(t)], N = [Math.cos(t), Math.sin(t)];
   local(L, c, U, N, 21, (a, b) => {
-    if (a > STOP || a < SPT) return 0; const hw = half(a); if (Math.abs(b) > hw) return 0;
+    if (a > STOP || a < SPT) return 0;
+    // turned to the man he faces: the face drawn to two thirds of its width, the slab's thickness down its trailing edge
+    if (TURN < 1) { const hq = half(a) * TURN; if (b < -hq && b >= -hq - 2 && a > SPT + 6 && a < STOP - 1.5 && o.piece === undefined) return b < -hq - 1 ? IC[3] : IC[0]; b /= TURN; }
+    const hw = half(a); if (Math.abs(b) > hw) return 0;
     if (o.piece !== undefined && cutOf(a, b) !== o.piece) return 0;
     if (st === 'crack' && FRACT.some(([a0, a1, b0, sl]) => a <= a0 && a >= a1 && Math.abs(b - b0 - (a0 - a) * sl) < 0.5)) return IC[0];
     const dTop = STOP - a, dIn = Math.min(hw - Math.abs(b), dTop, (half(a - 1.3) - Math.abs(b)) * 1.1 + 0.5);
@@ -136,7 +140,7 @@ function shieldI(L, c, st, o = {}) {
   });
 }
 function drawShield(L, hand, p) {
-  const o = p.so || [0, 0], zk = scaleNow();
+  const o0 = p.so || [0, 0], o = [o0[0] + (TURN < 1 && !p.shBack ? 5 : 0), o0[1]], zk = scaleNow();   // (held out: the slab stands ahead of the fist that grips it)
   shieldI(L, [Math.round(hand[0] + o[0] * zk), Math.round(hand[1] + o[1] * zk)], p.sh);
 }
 // the shield bursting: the face split along its fractures into three slabs knocked apart, falling, then lying flat on the
@@ -468,5 +472,8 @@ function anims() {
 }
 // his plate is painted a step short of white so the whitest ice is left to his rime and his lance's glint: the
 // finishing pass (tools/art/foes/_polish.mjs) must not spread his lightest tone back up a step
-export const kind = () => ({ ...R.kindOf(anims), draw: (p, o) => RIGS[p.rig || 'ice'].figure(p, o), extra: (atlas, meta) => { meta.kinds.glacialknight._polish = { lift: 0, spread: false }; } });
+// the shield arm held out from the body: every pose that carries the shield has its far fist set that much further forward
+const held = (A, dx, on) => { for (const an of Object.values(A)) an.frames = an.frames.map((fr) => (fr.p.afT && fr.p.afT[0] > 0 && on(fr.p) ? { ...fr, p: { ...fr.p, afT: [fr.p.afT[0] + dx, fr.p.afT[1]] } } : fr)); return A; };
+const REACH = process.env.GRIP === '1' ? 0 : 7;
+export const kind = () => ({ ...R.kindOf(() => held(anims(), REACH, (p) => p.sh && !p.shBack)), draw: (p, o) => RIGS[p.rig || 'ice'].figure(p, o), extra: (atlas, meta) => { meta.kinds.glacialknight._polish = { lift: 0, spread: false }; } });
 export const rig = R;

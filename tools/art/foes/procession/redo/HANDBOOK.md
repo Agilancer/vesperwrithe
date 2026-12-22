@@ -40,7 +40,7 @@ return st.done({ body: [x, y, w, h], anch: { name: [x, y] }, fl: [[x, y]], keep:
 - `drape(L, topPts, hemPts, RAMP, { folds, depth, rag, lining, trim, trimW, phase })`: painted cloth in S folds.
 - `chain(L, a, b, RAMP, { sag })`. Weapons in a joint: `blade(L, J, s0, s1, w, RAMP, { fuller })`, `guard`, `grip`, `pommel`,
   `haft(L, J, s0, s1, w, RAMP, { bands })`.
-- `smear(L, arc(centre, radius, a0, a1, 12), width, [4 tones], { side })`: the hard-edged crescent, on the one or two keys a
+- `smear(L, arc(centre, radius, a0, a1, 12), width, [4 tones], { side, hard: true })`: the hard-edged crescent, on the one or two keys a
   weapon moves too fast to draw. Draw it WHERE THE SLICES ARE.
 - `grid(text, palette)` -> Img from rows of characters ('.' empty): hand-pixel heads, hands, skulls, masks, feet (two or
   three tilts each). `Img`: `px, rect, line, poly, ellipse, blit, get, a`.

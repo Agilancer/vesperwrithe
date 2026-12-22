@@ -41,6 +41,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //             animation marks its live frames gets the held windup by itself (heavy ones the crimson tell)
 //   leadAim(x, y, speed, lead, up)   a missile's velocity that leads his run;  afterimage(e, tint) / trail(e, ticks, tint)
 //   hit streaks: three quick unblocked blows and a light foe hops clear, an armoured one sweeps round in hyper-armour
+//     (only with a sweeping clip of its own: one without shrugs them off and brings its own next blow early)
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { G, storeSave, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
@@ -196,7 +197,8 @@ export const F = {
     const dx = F.dx(e), adx = Math.abs(dx), s = Math.sign(dx) || e.face, sty = F.style(e);
     if (Math.abs(F.dy(e)) > 60 || adx > hi + 60 || (sty === 'ranged' && !(e.wvT > 0))) return false;   // a shooter keeps its own band (and its own escape)
     if (e.wvT > 0) {
-      e.wvT--; F.face(e);
+      e.wvT--; F.face(e); e.wvAt = G.tick;
+      if (e.wvD < 0 && animOf(e, 'back')) { if (e.anim !== 'back') setAnim(e, 'back'); e.wvB = true; }   // giving ground has a clip of its own, if it was painted
       if (e.wvD && (e.wvD < 0 || adx > lo)) { const rm = e.fam && rootMoves(e, 'walk'); if (!rm || e.wvD < 0) F.nudge(e, s * e.wvD * e.wvS); }
       if (e.wvT <= 0 || (e.wvD > 0 && adx <= lo)) { e.wvT = 0; setAnim(e, 'idle'); }
       return true;
@@ -263,6 +265,7 @@ export const F = {
 function flashOf(e) {
   if(e.outline)return e.outline;
   const held=heldTint(e); if(held&&!(e.flash>3))return held;
+  if(e.turnT>0&&!e.boss&&!(e.flash>0))return 'turned';
   if(e.boss&&!e.liveCycle&&e.area!=='barbican')return e.flash===6?'hit1':null;
   return e.flash>3?'hit1':e.flash&&!e.softHit?'hit2':null;   // (a soft hit, a tick or an echo is two ticks of white and no more: a flurry never keeps it a paper cut-out)
 }
@@ -466,6 +469,8 @@ function streak(e, a, dmg) {
   e.hs = 0; e.esc = G.tick + 200;
   if (st.fly) { const s = Math.sign(e.x - G.player.x) || 1; e.vx = s * 3.2; e.vy = -2.4; e.reel = 0; F.trail(e, 14); return; }
   if (!e.ground) return;
+  // (a kind with no such blow painted never strikes unseen: it shrugs the blows off and its own next move, with its own tell, comes early)
+  if ((F.style(e) === 'heavy' || st.armour) && !pickAnim(e, SWEEP)) { e.reel = 0; e.hyper = Math.max(e.hyper || 0, 40); e.cd = Math.min(e.cd ?? 0, 10); return; }
   if (F.style(e) === 'heavy' || st.armour) { e.reel = 0; e.mv = mv(e, 'sweep'); F.telegraph(e, 'heavy', 26, { hold: false }); return; }
   e.reel = 0; if (!F.hopBack(e, 1.2)) { if (F.agile(e)) F.vault(e, G.player.x - Math.sign(e.x - G.player.x) * 40); }
   if (e.mv) { e.mv.after = (q) => { q.cd = Math.min(q.cd ?? 0, 8); }; spawnFx('dust', e.x, e.y); }
@@ -608,9 +613,12 @@ export function hitFoe(e, a, p, onDown) {
   const raw = a.echo ? Math.max(1, a.dmg) : raw0 && !a.quiet ? raw0 + struck(e, raw0, a) : raw0;   // an echo is a set number (its blow's crit, weakness, curse and armour are in it already) and never shatters   // a blow on a foe frozen solid shatters it
   const dmg = e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
+  // A blow that is TURNED (a guard, a shell, a parry, a ward) must never read as one that landed: the foe is not flashed red
+  // and does not bleed; steel rings off it, pale, for three ticks. (A lord's guards are his own module's.)
+  const f0 = e.flash, s0 = e.softHit, turned = () => { if (a.quiet) return; if (!e.boss) { e.flash = f0; e.softHit = s0; e.turnT = 3; if (e.goal) e.calm = G.tick + 200; } impact(e.x - dir * 2, hy, 'stab', dir, false, e.boss ? fluid : 'silver'); sfx('deny'); };
   if (a.hits) a.hits.add(e); if (a.soft || a.echo || a.quiet) { if (!(e.flash > 0 && !e.softHit)) { e.flash = 5; e.softHit = true; } } else { e.flash = 6; e.softHit = false; }
-  if (e.warded) { if (!a.quiet) { impact(e.x - dir * 2, hy, 'stab', dir, false, fluid); sfx('deny'); number(e.x, b[1] - 8, 'NO', '#8f98b5'); } return; }   // a scenario's warded one: nothing touches him while his stones stand (src/scenario.js)
-  if ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { if (!a.quiet) { impact(e.x - dir * 2, hy, 'stab', dir, false, fluid); sfx('deny'); } return; }   // a guard, a shell, a parry
+  if (e.warded) { if (!a.quiet) { turned(); number(e.x, b[1] - 8, 'NO', '#8f98b5'); } return; }   // a scenario's warded one: nothing touches him while his stones stand (src/scenario.js)
+  if ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { turned(); return; }   // a guard, a shell, a parry
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
   if (a.quiet) { number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown, b, fluid); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
   number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : a.col || (m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff'), crit);
@@ -747,7 +755,7 @@ export function updateFoes(onDown) {
   for (const e of G.enemies) {
     if (!e.fam || e.dead) continue;
     const fam = famOf(e); if (!fam) { e.dead = true; continue; }
-    const st = fst(e); e.t++; if (e.flash > 0) e.flash--; e.at++;
+    const st = fst(e); e.t++; if (e.flash > 0) e.flash--; if (e.turnT > 0) e.turnT--; e.at++;
     if (!ART.atlases[e.atlas]) need(e.atlas);
     if (st.flame) burnFoe(e, st, F);   // a kind that is alight (src/flames.js): cosmetic, and only in the view
     if (st.cloth) wearCloth(e, st, F);   // a kind that wears cloth on a chain (src/foecloth.js): pennons, palls, tabards; cosmetic too
@@ -771,6 +779,7 @@ export function updateFoes(onDown) {
     else if (fam.think && !technique(e, st)) {
       activeFoe = e;
       try { fam.think(e, F); } finally { activeFoe = null; }
+      if (e.wvB && e.wvAt !== G.tick) { e.wvB = false; if (e.anim === 'back' && (e.state || 'idle') === 'idle') setAnim(e, 'idle'); }   // its weaving broken off, it never treads backward on the spot
       if (e.boss && !e.liveCycle && e.area !== 'barbican') respond(e,F,box(e));
       if (e.boss) bossSays(e);   // his line as he wakes, and as he first turns (src/lore.js BOSS_LINES)
       autoTell(e, st);
@@ -828,12 +837,12 @@ function updateShots(p, ab, pb) {
 export function drawFoes(ctx, cx, cy) {
   for (const e of G.enemies) {
     if (!e.fam || e.dead || e.severed || !ART.atlases[e.atlas]) continue;
-    const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50); if (e.tg) tints(e.atlas);
+    const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50); if (e.turnT > 0) twoTone(e.atlas, 'turned', '#ffffff', '#7c8ca8', 50); if (e.tg) tints(e.atlas);
     const held = heldTint(e); if (held) { twoTone(e.atlas, held, ...HELD_TONES[held]); if (e.tech && ART.atlases[e.atlas].orders && ART.atlases[ART.atlases[e.atlas].orders]) twoTone(ART.atlases[e.atlas].orders, held, ...HELD_TONES[held]); }
     e.td = (e.td || 0) + ((e.ground && !e.boss && e.x === e.lx ? treadDy(e.x, e.y) : 0) - (e.td || 0)) * 0.25; e.lx = e.x; const ty = Math.round(e.td);   // as the hero: along the ramp while it moves, onto the tread when it stands   // on a stair, standing on the painted tread
     const page = !e.dying && e.tech && ART.atlases[e.atlas].orders;
     if (page && need(page)) {
-      twoTone(page, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(page, 'hit2', '#ff7a6a', '#981020', 50);
+      twoTone(page, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(page, 'hit2', '#ff7a6a', '#981020', 50); if (e.turnT > 0) twoTone(page, 'turned', '#ffffff', '#7c8ca8', 50);
       if (e.tg) tints(page);
     }
     const one = (ox, oy) => { if (page && ART.atlases[page]) draw(ctx, page, e.tech.clip.frames[e.tech.frame], e.x-cx+ox, e.y+ty-cy+oy, e.face<0, flashOf(e));
