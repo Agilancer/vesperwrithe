@@ -39,11 +39,13 @@ const jaw = () => {
       layer(im, (L) => bow(L, x, y, [[2, -1.6], [9, -3], [13, -10], [10, -18], [3, -23]], 2.2, 0.8)); layer(im, (L) => bow(L, x, y, [[-2, -1.6], [-10, -3], [-14, -11], [-10.6, -20], [-2, -25]], 2.2, 0.8)); }),
   ];
 };
-// the giant's ribs, roots in the floor, their points leaning together over her crown; no two of a height
-const RIBS = [[[-9, -1], [-14, -16], [-14, -38], [-5, -57], [3, -64]], [[-17, -1], [-25, -15], [-25, -36], [-17, -53], [-8, -61]], null, [[9, -1], [14, -15], [14, -36], [8, -52], [2, -59]], [[17, -1], [26, -14], [26, -34], [19, -50], [11, -58]]];
+// the giant's ribs, roots in the floor: the two behind her stand over her crown, points together, two tones down; the two before her
+// end under her chin, so that her face, her horns and the raised claw are always clear. No two of a height, left or right
+const RIBS = [[[-9, -1], [-17, -16], [-20, -38], [-13, -57], [0, -67]], [[-17, -1], [-26, -11], [-28, -25], [-22, -39]], null, [[9, -1], [17, -15], [20, -36], [15, -53], [4, -61]], [[17, -1], [26, -11], [28, -23], [23, -36]]], FAR = [0, 3], NEAR = [1, 4];
 const cage = () => {
   const W = 70, Y = 72, make = (fn) => { const im = new Img(W, Y + 4); fn(im, W / 2, Y); return { img: im, ox: W / 2, oy: Y }; }, knob = (L, x, y) => { L.rect(x - 3, y - 3, 6, 3, BONE[3]); L.rect(x - 2, y - 4, 4, 2, BONE[4]); }, cut = (pts, h) => pts.map(([x, y]) => [x * (0.8 + 0.2 * h), y * h]);
-  const ribs = (skip, h = 1, order = [1, 4, 0, 3]) => (im, x, y) => { for (const i of order) { if (skip.includes(i)) { layer(im, (L) => { const [a, b] = RIBS[i]; bow(L, x, y, [a, [(a[0] + b[0]) / 2, -9], [b[0], -15]], 2.4, 1.8); }); continue; } layer(im, (L) => bow(L, x, y, cut(RIBS[i], h), 2.6, 0.5, i === 1 || i === 4 ? [2, 3, 4] : [3, 4, 5])); } layer(im, (L) => { for (const a of [-17, -9, 9, 17]) knob(L, x + a, y + 1); }); };
-  return [make(ribs([], 0.52)), make(ribs([])), make(ribs([4])), make(ribs([4, 0])), make((im, x, y) => { layer(im, (L) => bow(L, x, y, [[-30, -2], [-20, -6], [-8, -6.6], [2, -2]], 1.6, 0.9, [2, 3, 4])); layer(im, (L) => bow(L, x, y, [[30, -2.4], [20, -7], [10, -7], [1, -3]], 1.8, 0.9)); layer(im, (L) => bow(L, x, y, [[-17, -1.6], [-9, -3.6], [4, -4], [14, -1.6]], 1.6, 0.9)); layer(im, (L) => { for (const a of [-24, -12, 9, 19]) knob(L, x + a, y + 1); }); })];
+  const ribs = (order, skip, h = 1) => (im, x, y) => { for (const i of order) { if (skip.includes(i)) { layer(im, (L) => { const [a, b] = RIBS[i]; bow(L, x, y, [a, [(a[0] + b[0]) / 2, -9], [b[0], -15]], 2.4, 1.8, order === FAR ? [1, 2, 3] : [3, 4, 5]); }); continue; } layer(im, (L) => bow(L, x, y, cut(RIBS[i], h), 2.8, 0.6, order === FAR ? [1, 2, 3] : [3, 4, 5])); } layer(im, (L) => { for (const i of order) knob(L, x + RIBS[i][0][0], y + 1); }); };
+  const set = (o) => [make(ribs(o, [], 0.52)), make(ribs(o, [])), make(ribs(o, [4])), make(ribs(o, [4, 0]))];
+  return { back: set(FAR), front: [...set(NEAR), make((im, x, y) => { layer(im, (L) => bow(L, x, y, [[-30, -2], [-20, -6], [-8, -6.6], [2, -2]], 1.6, 0.9, [2, 3, 4])); layer(im, (L) => bow(L, x, y, [[30, -2.4], [20, -7], [10, -7], [1, -3]], 1.8, 0.9)); layer(im, (L) => bow(L, x, y, [[-17, -1.6], [-9, -3.6], [4, -4], [14, -1.6]], 1.6, 0.9)); layer(im, (L) => { for (const a of [-24, -12, 9, 19]) knob(L, x + a, y + 1); }); })] };
 };
-export function bakeKind() { return ramped({ clips: bakeClips(K, paint, clips), shots: { skull: skull(), jaw: jaw(), cage: cage() } }); }
+export function bakeKind() { const c = cage(); return ramped({ clips: bakeClips(K, paint, clips), shots: { skull: skull(), jaw: jaw(), cage: c.front, cageb: c.back } }); }

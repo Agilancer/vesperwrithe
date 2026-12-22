@@ -11,7 +11,7 @@
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const HAIR = ['#2e2838', '#5a5262', '#8e8692', '#bdb6b4', '#e2dccc'], CORD = ['#2e2838', '#2e2838', '#5a5262', '#5a5262', '#8e8692'], BONE = ['#2e2838', '#8e8692', '#bdb6b4', '#e2dccc', '#fcf8ea'];
 const BONEBITS = ['#8e8692', '#bdb6b4', '#e2dccc', '#fcf8ea'];
-const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_bonewitch_s_${s}_${i}`), SKULL = names('skull', 2), JAW = names('jaw', 4), CAGE = names('cage', 5);
+const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_bonewitch_s_${s}_${i}`), SKULL = names('skull', 2), JAW = names('jaw', 4), CAGE = names('cage', 5), BEHIND = names('cageb', 4);
 const FREE = { idle: 1, walk: 1, back: 1 };
 function go(e, F, state) { e.state = state; F.anim(e, state, !FREE[state]); e.fi = -1; e.hd = false; }
 function rest(e, F, cd) { F.releaseToken(e); if (e.state !== 'idle') go(e, F, 'idle'); if (cd !== undefined) e.cd = cd; }
@@ -80,11 +80,12 @@ export default {
     if (F.done(e)) F.gone(e);
   },
   // the cage: coming up (0), whole (1), a rib gone for each blow turned (2, 3); it shakes before it goes, and lies loose a
-  // moment where it stood (4). Pictures only: what it turns is e.cage's business
+  // moment where it stood (4). Two of the ribs stand behind her (BEHIND), two before her, ending under her chin. Pictures only: what it turns is e.cage's business
   draw(ctx, e, sx, sy, F) {
     const up = e.cage > 0 && !e.dying; if (up) { e.stood = e.t; e.stoodX = e.x; e.stoodY = e.y; }
     const gone = up || e.stood === undefined ? 99 : e.t - e.stood; if (gone < 44 && !(gone > 32 && (e.t & 2))) F.drawFrame(ctx, e, CAGE[4], sx + Math.round(e.stoodX - e.x), sy + Math.round(e.stoodY - e.y), false, null);
+    const c = e.cageT > 176 ? 0 : e.cage > 2 ? 1 : e.cage > 1 ? 2 : 3, cx = sx + (e.cageT < 24 ? ((e.t >> 1) & 1) * 2 - 1 : 0); if (up) F.drawFrame(ctx, e, BEHIND[c], cx, sy, false, null);
     F.drawAnim(ctx, e, sx, sy);
-    if (up) F.drawFrame(ctx, e, CAGE[e.cageT > 176 ? 0 : e.cage > 2 ? 1 : e.cage > 1 ? 2 : 3], sx + (e.cageT < 24 ? ((e.t >> 1) & 1) * 2 - 1 : 0), sy, false, null);
+    if (up) F.drawFrame(ctx, e, CAGE[c], cx, sy, false, null);
   },
 };
