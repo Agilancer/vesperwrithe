@@ -27,10 +27,10 @@ export const open = (room, floorRow, moon = 1) => { const W = room.w * TILE, H =
 // an arrow loop: a slit crossed by another, a round eye at its foot, in a dressed surround. o.lit: a plain slit with a light
 // behind it (2: a low one), its reveal dark to the left and its sill caught by the light
 export function loop(K, cx, y, h, z, o = {}) {
-  const S = (a, b) => (b >= y && b < y + h && abs(a + 0.5 - cx) < 1.5) || ((!o.lit || o.lit === 3) && hypot(a + 0.5 - cx, b + 0.5 - y - h) < 2.6) || (o.cross !== false && (!o.lit || o.lit === 3) && abs(b + 0.5 - y - h * 0.4) < 1.5 && abs(a + 0.5 - cx) < 4.5), who = y + h * (o.lit === 2 ? 0.36 : 0.66);
+  const S = (a, b) => (b >= y && b < y + h && abs(a + 0.5 - cx) < 1.5) || (!o.lit && hypot(a + 0.5 - cx, b + 0.5 - y - h) < 2.6) || (o.cross !== false && !o.lit && abs(b + 0.5 - y - h * 0.4) < 1.5 && abs(a + 0.5 - cx) < 4.5), who = y + h * (o.lit === 2 ? 0.36 : 0.66);
   K.slab((a, b) => abs(a + 0.5 - cx) < 7.5 && b >= y - 4 && b < y + h + 6 && !S(a, b), C.trim, { box: [cx - 9, y - 5, cx + 9, y + h + 7], z: z + 1.2, bev: 1.6, h: 1.6, t: (a, b) => ((b - y + 40) % 11 === 0 ? -1.3 : 0) - 0.5 });
   // (the light is the dull gold of a lantern a long way in, the whole opening of it: no bulb, no halo, a lit sill)
-  K.glow(S, [cx - 6, y - 1, cx + 6, y + h + 3], (a, b) => (!o.lit ? ST[0] : o.lit === 3 ? (b < y + h * 0.5 ? OAK[1] : b < y + h * 0.78 ? GD[0] : GD[1]) : !S(a - 1, b) || b < y + 2 ? OAK[1] : b < who ? GD[1] : GD[2]), z - 4);
+  K.glow(S, [cx - 6, y - 1, cx + 6, y + h + 3], (a, b) => (!o.lit ? ST[0] : o.lit === 3 ? (b < y + 3 || !S(a - 1, b) ? GD[0] : GD[1]) : !S(a - 1, b) || b < y + 2 ? OAK[1] : b < who ? GD[1] : GD[2]), z - 4);
   if (o.lit) K.after.push((I) => { for (let i = -2; i < 3; i++) I.px(round(cx) + i, round(y + h), GD[abs(i) > 1 ? 2 : 3]); });
 }
 // a tall lancet with its glass: a chamber in a tower, lit or not

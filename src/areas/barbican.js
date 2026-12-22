@@ -68,7 +68,7 @@ const ROOM = {
   // The Wall-Walk: open to the night on the city's wall, the stair up to the Cinder Ward's gate across the length of it,
   // the trap of the corner turret by the tower door: down, never up. A font, and the Capstan Bull through its west door.
   barbican_3(r, K) {
-    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.4, y: 74 }, up: 420 }); K.air(1, 0, 38, 22).solid(13, 0, 38, 1); flight(K, 6, 22, 21, 1); lip(K, 27, 28);
+    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.4, y: 74 }, up: 420 }); K.air(1, 0, 38, 22).solid(1, 0, 38, 1); flight(K, 6, 22, 21, 1); lip(K, 27, 28);
     K.ent('save', 28, 23, { id: r.id }).ent('brazier', 4, 23);
   },
   // The Rookeries Postern: the sally port's trap in a sunk floor between two kerbs, the winch stage over it on its chains.
@@ -111,7 +111,7 @@ const ROOM = {
     K.air(33, 48, 66, 48).down(32, 48, 1).up(67, 48, 1); r.liquids.push({ kind: 'water', x0: 33, x1: 66, y0: 48, y1: 48, wade: true, look: 'woods' });
     K.candles(48, 4, 74); K.candles(23, 32); K.candles(35, 50);
     K.ent('chest', 60, 31, { item: 'gold', id: r.id });
-    K.foe('redsword', 28, 48).foe('snatcher', 71, 48).foe('redspear', 22, 23);
+    K.foe('redsword', 28, 48).foe('snatcher', 68, 48).foe('redspear', 22, 23);
   },
   // The Sump Stair: down from the gate passage beside the tower's own footing to the drains, two turns of it round the
   // counterweights' pit. West at its foot the cistern; on down, the wayring.
@@ -165,5 +165,5 @@ export function buildBarbican(r, inside) {
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); r.noPlate = true;   // the Bull lays its own galleries when it wakes (src/bosses/barbican.js)
   if (r.kind === 'boss') return winchHouse(r, kit(r));
-  if (r.kind === 'relic' || r.kind === 'secret') lowVault(r, kit(r), r.kind === 'relic' ? 7 : r.id === 'barbican_h' ? 6 : 8);
+  if (r.kind === 'relic' || r.kind === 'secret') { lowVault(r, kit(r), r.kind === 'relic' ? 7 : r.id === 'barbican_h' ? 6 : 8); if (r.kind === 'secret') kit(r).candles(23, 4); if (r.id === 'barbican_h') kit(r).solid(28, 18, 31, 18); }
 }

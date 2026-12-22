@@ -27,7 +27,7 @@ let WALL = C.shade, TRIM = C.trim, STEP = { ...C.trim, b: 2.9, amp: 2.4 };   // 
 export class Mason {
   constructor(room, S = {}) {
     room.at(0, 0); WALL = S.wall || C.shade; TRIM = S.trim || C.trim; STEP = { ...TRIM, amp: 2.4 }; OWN = [...new Set([TRIM.R, (S.near || NEAR).R])].filter((R) => R !== ST); for (const R of OWN) R.forEach((c, i) => { if (!UPS.has(c)) UPS.set(c, R[min(R.length - 1, i + 1)]); }); this.r = room; this.S = { floor: 'flags', ceil: 'mould', stair: 'stone', under: 'arches', rail: 'iron', plat: 'timber', near: NEAR, trim: TRIM, moon: 0.3, ch: [12, 15], cl: [20, 34], fade: [22, 52], ...S };
-    const P = open(room, (room.h - 2) * TILE, this.S.moon); this.P = P; this.w = room.w; this.h = room.h; this.K = new Town(P, 0, 0, P.W, P.H); this.hearths = []; this.air = {}; this.flights = this.findFlights(); this.ledges = {}; this.unders = {}; this.late = [];
+    const P = open(room, (room.h - 2) * TILE, this.S.moon); P.byStone = true; this.P = P; this.w = room.w; this.h = room.h; this.K = new Town(P, 0, 0, P.W, P.H); this.hearths = []; this.air = {}; this.flights = this.findFlights(); this.ledges = {}; this.unders = {}; this.late = [];
   }
   // ---- the plan
   mask(x, y) { return this.r.bm ? this.r.bm[y * this.w + x] : 0; }
@@ -154,7 +154,7 @@ export function bay(K, cx, foot, w, h, o = {}) { const p = o.p ?? 0.62, G = arch
   ring(K, cx, foot, w, h, p, 0, o.ring ?? 7, z + 3, o.vous ?? 15, o.trim || TRIM); if (o.outer !== false) ring(K, cx, foot, w, h, p, o.ring ?? 7, (o.ring ?? 7) + 4, z, o.vous ?? 15, o.trim || TRIM); return G; }
 // a vault carried between two piers: the wall over the arch, and the arch's own ring, seen from under
 export function vault(K, x0, x1, spring, crown, top, o = {}) { const c = (x0 + x1) / 2, a = (x1 - x0) / 2, h = spring - crown, r = o.rib ?? 14, roll = min(5, r * 0.36), z = o.z ?? 4, sp = o.springer ?? 24, TR = o.trim || TRIM;
-  const Y = (x) => { const u = clamp(abs(x + 0.5 - c) / a); return o.round ? spring - h * sqrt(1 - u * u) : spring - h * (1 - u ** 1.9); }, slope = (x) => { const u = clamp(abs(x + 0.5 - c) / a, 0.02, 0.985); return hypot(1, o.round ? (h / a) * (u / sqrt(1 - u * u)) : ((h * 1.9) / a) * u ** 0.9); }, d = (x, y) => (Y(x) - y - 0.5) / slope(x);   // how deep in the rib, square to its curve
+  const Y = (x) => { const u = clamp(abs(x + 0.5 - c) / a); return o.round ? spring - h * sqrt(1 - u * u) : spring - h * (1 - u ** 1.9); }, slope = (x) => { const u = clamp(abs(x + 0.5 - c) / a, 0.02, 0.985); return hypot(1, o.round ? (h / a) * (u / sqrt(1 - u * u)) : ((h * 1.9) / a) * u ** 0.9); }, d = (x, y) => { if (!o.round) return (Y(x) - y - 0.5) / slope(x); const u = (x + 0.5 - c) / a, v = (spring - y - 0.5) / h; return (u * u + v * v - 1) / (2 * hypot(u / a, v / h) + 1e-6); };   // how deep in the rib, square to its curve
   const arc = [0]; for (let x = x0; x < x1; x++) arc.push(arc[arc.length - 1] + slope(x)); const joint = (x) => { const q = arc[clamp(floor(x) - floor(x0), 0, arc.length - 1)] / 17; return [q % 1, floor(q)]; };
   K.stones((x, y) => x >= x0 && x < x1 && y >= top && d(x, y) >= r - 1, [x0, top, x1, spring], o.mt || WALL, { ch: o.ch || [11, 14], cl: o.cl || [18, 32], z: z - 6, seed: round(x0 + spring), tone: 0.6, calm: 0.7, gone: 0 });
   const bx = [x0, crown - r - 1, x1, spring], inn = (x, y) => x >= x0 && x < x1 && y < spring;

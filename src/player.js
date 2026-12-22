@@ -280,7 +280,8 @@ export function updatePlayer() {
       // DOWN by the head of a stair flush in the floor: he goes to it and down it, for as long as it is held
       let head = null;
       if (p.onGround && held.down && !p.atk && (p.onDeck || (p.well && p.well === p.ride) || (head = stairHead(p)))) {
-        if (p.onDeck) { p.well = p.ride = p.deckKey; p.wellD = p.deckT === T.UP ? -1 : 1; p.onDeck = false; }
+        if (p.onDeck) { const d = p.deckT === T.UP ? -1 : 1, in0 = (p.x % TILE + TILE) % TILE; if ((d > 0 ? in0 : TILE - in0) > 8) head = { x: p.x - d };   // come to it over the grating, from its low side: on to its top step first
+          else { p.well = p.ride = p.deckKey; p.wellD = d; p.onDeck = false; } }
         mv = head ? Math.sign(head.x - p.x) || 1 : p.wellD; if (p.face !== mv) { p.face = mv; turnTails(p, 0); } p.vx = mv * RUN * 0.8; p.skidT = p.turnT = 0; p.state = 'run';
       }
       else if (p.onGround && held.down) { p.state = 'crouch'; p.vx = 0; p.skidT = 0; p.turnT = 0; if (mv && mv !== p.face) { p.face = mv; turnTails(p, 0); } }

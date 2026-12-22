@@ -141,7 +141,7 @@ function patternOf(atlas, name) {
 }
 // a room painted whole whose pictures are still on their way: its shape alone, its walks edged, so nobody stands on nothing
 function silhouette(r, whole) {
-  const out = { w: whole.w, h: whole.h, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: whole.lights, roomWait: true };
+  const out = { w: whole.w, h: whole.h, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: whole.lights, pools: whole.pools, roomWait: true };   // (pools: spawnRoom gives each candle its patch of light now, for when the pictures come)
   for (let sx = 0; sx < whole.w; sx += 1024) { const sw = Math.min(1024, whole.w - sx), c = canvasFor(sw, whole.h), t = c.getContext('2d'); t.clearRect(0, 0, sw, whole.h);
     for (let y = 0; y < r.h; y++) for (let x = sx / TILE; x < (sx + sw) / TILE; x++) { const g = r.g[y * r.w + x], X = x * TILE - sx, Y = y * TILE; if (g === T.AIR) continue;
       if (g === T.SOLID) { t.fillStyle = '#1a1730'; t.fillRect(X, Y, TILE, TILE); if (y && r.g[(y - 1) * r.w + x] !== T.SOLID) { t.fillStyle = '#6a7095'; t.fillRect(X, Y, TILE, 1); } }
