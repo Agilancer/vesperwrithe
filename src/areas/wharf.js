@@ -20,7 +20,7 @@ const slab = (K, y, x0 = 1, x1 = K.W - 2) => K.solid(x0, y, x1, y + 1);
 const well = (K, y, x0, x1) => K.air(x0, y, x1, y + 1).plat(x0, x1, y);
 const flight = (K, x, y, n, d) => { for (let i = 0; i < n; i++) K.air(x + i * d, y - i, x + i * d, y - i); return d > 0 ? K.up(x, y, n) : K.down(x - n + 1, y - n + 1, n); };
 const lip = (K, x0, x1) => K.plat(x0, x1, 2);
-const over = (r, moon, o) => { r.wsky = phobosSky({ moon, near: false, river: true, ...o }); };   // the night through the openings of a room that has a roof
+const over = (r, moon, o) => { r.wsky = phobosSky({ moon, river: true, ...o }); };   // the night through the openings of a room that has a roof
 const night = (r, moon, o) => { r.outdoor = true; r.wsky = phobosSky({ moon, river: true, ...o }); };
 // deep water: the bed dug out between x0 and x1 from row y0 down to y1, and the water in it from row top (freeboard under a barge's gunwale)
 const water = (r, K, x0, x1, y0, y1 = r.h - 3, top = y0 + 1) => { K.air(x0, y0, x1, y1); r.liquids.push({ kind: 'water', look: 'woods', x0, y0: top, x1, y1 }); };
@@ -54,7 +54,7 @@ export function layWharf({ A, room, join }) {
 const ROOM = {
   // The Tide House: in from the Rookeries' low road, down where the boats are kept. The heights the river has come to are
   // cut in its wall, a year to each.
-  wharf_1(r, K) { over(r, { fx: 0.42, y: 120 }); K.air(1, 2, 78, 22).solid(1, 2, 78, 5); K.candles(23, 8, 70); K.ent('sign', 38, 23, { text: 'THE TIDE HOUSE. EVERY MARK ON THIS WALL IS A YEAR THE RIVER CAME IN. THE TOP ONE IS THIS YEAR.' }); },
+  wharf_1(r, K) { over(r, { fx: 0.42, y: 120 }, { up: 44 }); K.air(1, 2, 78, 22).solid(1, 2, 78, 5); K.candles(23, 8, 70); K.ent('sign', 38, 23, { text: 'THE TIDE HOUSE. EVERY MARK ON THIS WALL IS A YEAR THE RIVER CAME IN. THE TOP ONE IS THIS YEAR.' }); },
   // The Fish Quay: the hub. The fish hall along the back, the gutting channel cut across the quay, the stair down among
   // the piles; east, the tar beacon and the crane house on its legs, with its stair up into the loft. The first of the
   // wharf's knifemen works the quay alone.
@@ -123,7 +123,7 @@ const ROOM = {
   // sump's stair by it; east over the shallows, on the landing stage or through them, the Drowned Row's sunk end. The first
   // of the drowned stands in the water.
   wharf_a(r, K) {
-    K.air(1, 2, 118, 22); flight(K, 35, 22, 21, 1); lip(K, 56, 57); wade(r, K, 62, 71); wade(r, K, 78, 104); K.plat(80, 98, 20);
+    over(r, { fx: 0.3, y: 104 }); K.air(1, 2, 118, 22); flight(K, 35, 22, 21, 1); lip(K, 56, 57); wade(r, K, 62, 71); wade(r, K, 78, 104); K.plat(80, 98, 20);
     K.candles(23, 8, 32, 75, 110);
     K.ent('sign', 28, 23, { text: 'THE SILT SUMP IS UNDER THIS HATCH.' });
     K.foe('drowned', 101, 24).foe('chainback', 66, 24);   // broke its mooring chain
@@ -169,6 +169,7 @@ export function buildWharf(r, inside) {
   if (f && !['relic', 'vest', 'warp'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
   if (r.kind === 'boss') return oldSilt(r, K);
+  if (r.gate === 'dark') K.air(1, 7, 38, 17);   // (nothing hangs from the wreckers' vault)
   r.noPlate = true;
   if (f) return f(r, K);
   lowVault(r, K, r.kind === 'secret' && r.gate !== 'high' ? 6 : r.kind === 'warp' ? 6 : 4);
