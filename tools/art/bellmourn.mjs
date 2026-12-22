@@ -80,7 +80,7 @@ function paintSmithy(room) {
   // ---- the yard: its wall and gate, the grindstone, the apprentice's bench under a pent roof, a cart wheel and its tyre
   G.lowWall(P, 632, 1150, y0, 62); Y.yardGate(P, 836, 60, 78);
   Y.grindstone(P, 664); Y.bench2(P); G.stool(P, 800, y0, 17); Y.tyre(P, 924);
-  Y.store(P); G.woodpile(P, 1078, y0, 54, 4); G.woodpile(P, 62 * TILE, y0, 32, 4, 8, { layer: 'tiles' });
+  Y.store(P); G.woodpile(P, 1078, y0, 54, 4); G.woodpile(P, 62 * TILE, y0 - 1, 32, 4, 7, { layer: 'tiles' }); T.plankOn(P, 62 * TILE, 21 * TILE, 32);
   // ---- the street's end towards the cathedral
   house2(P, 1156, 150, { g: 'dw', up: ['DL'], roof: 'gable', attic: 1, hue: F.cream, shut: A.crimson, pipe: 4, chim: [[100, 40, 0]] });
   G.barrel(P, 1162, y0, { h: 30, w: 20 }); T.lamp(P, 648); T.lamp(P, 1144); G.hitch(P, 1122, y0); G.bucket(P, 612, y0, { water: 1 });

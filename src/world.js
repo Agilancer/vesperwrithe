@@ -88,7 +88,7 @@ export function enterRoom(id) {
   G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   G.graceT = G.tick + 18;   // a moment as he comes in before its foes move or touch him (src/foes.js updateFoes): nothing strikes him on the frame he arrives
   // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
-  for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
+  for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t?.town) need('townair'); else if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
   for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
   keepSkies(new Set([G.room, ...G.room.doors.map((d) => ROOMS[d.to])].flatMap(skiesOf)));
   G.art = G.room.gen ? paintRoom(G.room) : ART.rooms[id];
@@ -457,7 +457,7 @@ export function drawSky(ctx, cx, cy) {
       if (L.plumes) { const y = Math.round(G.wh - L.y + lift * L.p), x = Math.round(-gx * L.p); for (let sx = ((x % L.w) + L.w) % L.w - L.w * 2; sx < G.ww + 80; sx += L.w) drawPlumes(ctx, 'tiles_woods6', L.plumes, sx, y); continue; }   // the city's smoke, going up behind its roofs (src/plumes.js)
       const s = S[L.s]; if (!s) { needSky(L.s); continue; } const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
       if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; } }
-      else if (L.at !== undefined) { const x = Math.round(L.at + G.ww / 2 - 320 - (gx + 2560) * L.p); if (x < G.ww && x + s.w > 0) ctx.drawImage(s.img, x, y); }   // one picture, in one place
+      else if (L.at !== undefined) { const x = Math.round(L.at + Math.round(G.ww / 2) - 320 - (gx + 2560) * L.p); if (x < G.ww && x + s.w > 0) ctx.drawImage(s.img, x, y); }   // one picture, in one place
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
       else tileX(ctx, s, -gx * L.p - t * (L.drift || 0) + (L.dx || 0), y); }
@@ -488,7 +488,7 @@ const near = { room: null, L: [] };
 function drawNear(ctx, cx, cy) {
   const r = G.room, first = near.room !== r; if (first) { near.room = r; near.L = (r.feats || []).filter((f) => f.layer === 'near').map((f) => ({ f, a: 1 })); }
   for (const n of near.L) { const { f } = n, q = ART.atlases[f.atlas]?.frames[f.k]; if (!q || f.x - q.w > cx + G.ww || f.x + q.w < cx) continue;
-    const hid = (o) => o && !o.dead && Math.abs(o.x - f.x) < q.w * 0.3 + 16 && o.y > f.y - q.h && o.y < f.y + 60, to = hid(G.player) || (G.foes || []).some(hid) ? 0.3 : 1;
+    const hid = (o) => o && !o.dead && Math.abs(o.x - f.x) < q.w * 0.3 + 16 && o.y > f.y - q.h && o.y < f.y + 60, to = hid(G.player) || G.enemies.some(hid) ? 0.3 : 1;
     n.a = first ? to : n.a + Math.max(-0.07, Math.min(0.05, to - n.a)); ctx.globalAlpha = n.a; draw(ctx, f.atlas, f.k, f.x - cx, f.y - cy, !!f.flip); ctx.globalAlpha = 1; }
 }
 // Over everything, in the wood: dark trunks and leaves close to the eye, passing faster than the room (src/main.js)

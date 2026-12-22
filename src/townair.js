@@ -12,7 +12,6 @@
 import { G } from './state.js';
 import { TILE } from './rooms.js';
 import { ART, draw, need } from './assets.js';
-import { drawPlumes } from './plumes.js';
 import { box, halo, firefly, poseOf, POSE, FLAME, CREAM, MOON } from './woodair.js';
 
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
@@ -42,14 +41,19 @@ function drawHorse(g, cx, cy) { const x = HORSE.x - cx, y = HORSE.y - cy; if (x 
 
 // ---------------------------------------------------------------- the smoke, the bats
 const plumes = new WeakMap();
-function smokes(art) { let L = plumes.get(art); if (!L) { L = (art.smoke || []).map(([x, y], i) => ({ x, y: y - 1, w: 2.5 + (i % 3) * 0.5, h: 70 + ((i * 29) % 34), lean: 0.8 + (i % 2) * 0.25 })); plumes.set(art, L); } return L; }
+function smokes(art) { let L = plumes.get(art); if (!L) { L = (art.smoke || []).map(([x, y], i) => ({ x, y, n: i, T: 19 + ((i * 7) % 11), life: 330 + ((i * 53) % 140), h: 74 + ((i * 29) % 44), lean: 0.7 + ((i * 5) % 7) * 0.1, ph: i * 2.3 })); plumes.set(art, L); } return L; }
+// a house fire's smoke: loose puffs out of the pot, no two of a size, some missing; they swell, drift apart on a slow bend and
+// thin out as they climb. Every chimney has its own pace, height and bend
+function chimneys(g, L, cx, cy) { const F = ART.atlases[A].frames, t = G.tick; for (const P of L) { const X0 = P.x - cx, Y0 = P.y - cy; if (X0 < -90 || X0 > G.ww + 50 || Y0 < -20 || Y0 - P.h > G.wh) continue; const b0 = floor(t / P.T), f = t / P.T - b0;
+  for (let k = floor(P.life / P.T); k >= 0; k--) { const id = b0 - k, u = ((k + f) * P.T) / P.life; if (u >= 1 || (hash(id, P.n) < 0.24 && u > 0.06)) continue; const j = P.h * u ** 0.86, v = hash(id, P.n + 9), r = 2 + u * (5 + 6.5 * v), x = X0 + P.lean * (j * 0.14 + j * j * 0.0042) + 7 * u * sin(j * 0.05 + P.ph + t * 0.007) + (v - 0.5) * r * 1.1, y = Y0 - j + (hash(id, P.n + 4) - 0.5) * r * 0.7;
+    g.globalAlpha = u < 0.3 ? 0.62 : u < 0.55 ? 0.5 : u < 0.78 ? 0.36 : 0.2; const q = round(r), k2 = `sm${u < 0.35 || q < 4 ? 'lo' : 'hi'}${min(12, max(2, q))}_${((id % 3) + 3) % 3}`, w = u > 0.7 && id % 2 ? 'smw' + (r > 8 ? 18 : 12) : k2; if (F[w]) draw(g, A, w, round(x), round(y)); } } g.globalAlpha = 1; }
 function bat(g, x, y, i) { draw(g, A, ['bat0', 'bat1', 'bat2', 'bat1'][(floor(G.tick / 4) + i) & 3], round(x), round(y)); }
 function bats(g, cx, cy) { const t = G.tick;
   if (G.roomId === 'bellmourn_cathedral') { g.save(); g.beginPath(); g.rect(-cx, 0, 164, G.wh); g.rect(474 - cx, 0, G.ww, G.wh); g.rect(164 - cx, 0, 310, max(0, 60 - cy)); g.clip();   // (round the tower: what goes behind it is gone till it comes out)
     for (let i = 0; i < 9; i++) { const w = 0.008 + (i % 3) * 0.0022, a = t * w * (i & 1 ? 1 : -1) + i * 1.7; bat(g, 320 + cos(a) * (215 + 45 * sin(i * 2.1)) + 16 * sin(t * 0.041 + i) - cx, 130 + i * 16 + sin(a * 2) * 34 + 7 * sin(t * 0.09 + i * 2) - cy, i); } g.restore(); return; }
   for (let i = 0; i < 2; i++) { const L = 1500 + i * 420, m = floor(t / L + i * 0.4), u = frac(t / L + i * 0.4) * 3.2; if (u > 1) continue; const d = hash(m, i) < 0.5 ? 1 : -1, x = (d > 0 ? u : 1 - u) * (G.ww + 60) - 30 + 14 * sin(t * 0.05), y = 30 + hash(m, i + 5) * 60 + 16 * sin(t * 0.06 + i) + 5 * sin(t * 0.17); bat(g, x, y, i); } }
 const inTown = () => { const r = G.room; return r && r.town && need(A) ? r : null; };
-export function drawTownFar(g, cx, cy) { const r = inTown(); if (!r) return; const still = motion?.matches; if (!still && !r.inside) { drawPlumes(g, A, smokes(G.art), -cx, -cy); bats(g, cx, cy); } if (G.roomId === HORSE.room) drawHorse(g, cx, cy); }
+export function drawTownFar(g, cx, cy) { const r = inTown(); if (!r) return; const still = motion?.matches; if (!still && !r.inside) { chimneys(g, smokes(G.art), cx, cy); bats(g, cx, cy); } if (G.roomId === HORSE.room) drawHorse(g, cx, cy); }
 
 // ---------------------------------------------------------------- nearer: over the ground he walks, behind everyone on it
 const pool = { room: null, P: [], t: 0 };

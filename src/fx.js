@@ -328,6 +328,11 @@ function lantern(ctx, x, y, t) {
   halo(ctx, '#f47a18', x, y, 17 - low, 0.12); halo(ctx, '#ffc23c', x, y, 10 - low, 0.17);
   ctx.fillStyle = '#f47a18'; ctx.fillRect(x - 1, y - 2 + low, 3, 5 - low); ctx.fillStyle = '#ffc23c'; ctx.fillRect(x + lean, y - 4 + low, 1, 2); ctx.fillRect(x - 1, y - 1, 2, 3); ctx.fillStyle = '#fff3a8'; ctx.fillRect(x, y - 2 + low, 1, 4 - low);
 }
+// an open fire in a basket (lamp: 2): three tongues that take turns, and its light
+function brazier(ctx, x, y, t) {
+  if (x < -40 || y < -40 || x > G.ww + 40 || y > G.wh + 40) return; const f = t >> 2; halo(ctx, '#c83a0c', x, y - 2, 25 + ((f >> 1) & 1), 0.13); halo(ctx, '#f47a18', x, y - 2, 14 + (f & 1), 0.17);
+  for (const [c, w, k] of [['#c83a0c', 3, 0], ['#f47a18', 2, 2], ['#ffc23c', 1, 4], ['#fff3a8', 0, 7]]) for (let i = -1; i < 2; i++) { const h = [7, 11, 8][i + 1] + [0, 2, 3, 1, -1, 1][(f + i * 2 + 6) % 6] - k, X = x + i * 4; ctx.fillStyle = c; for (let j = 0; j < h; j++) { const q = Math.round(w * Math.sqrt(1 - j / h)), s = j > 4 ? ((f + i) & 1 ? 1 : 0) : 0; ctx.fillRect(X - q + s, y + 4 - j, q * 2 + 1, 1); } }
+}
 export function drawLights(ctx, lights, cx, cy) {
   const cache = drawLights.cache || (drawLights.cache = new Map());
   const disc = (R, low, par) => {
@@ -341,7 +346,7 @@ export function drawLights(ctx, lights, cx, cy) {
   };
   for (const l of lights) {
     if (l.draw) { l.draw(ctx, l, cx, cy); continue; }   // core: a light that draws itself (a spell's coloured light)
-    if (l.lamp) { lantern(ctx, Math.round(l.x) - cx, Math.round(l.cy) - cy, G.tick + Math.round(l.x) * 13); continue; }
+    if (l.lamp) { (l.lamp > 1 ? brazier : lantern)(ctx, Math.round(l.x) - cx, Math.round(l.cy) - cy, G.tick + Math.round(l.x) * 13); continue; }
     const R = l.big ? 15 : 6, lx = Math.round(l.x), ly = Math.round(l.cy), x = lx - R, y = ly - R; if (x - cx > G.ww || y - cy > G.wh || x - cx + 2 * R < 0 || y - cy + 2 * R < 0) continue;
     const low = ((G.tick + lx * 13) >> 4) % 7 === 0;
     ctx.drawImage(disc(R, low, (x + y) & 1), x - cx, y - cy);
