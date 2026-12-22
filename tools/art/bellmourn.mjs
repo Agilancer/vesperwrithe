@@ -24,7 +24,7 @@ const min2 = Math.min, open = (room) => ({ room, W: room.w * TILE, H: room.h * T
 function paintMarket(room) {
   const P = open(room), y0 = P.FLY, TEAL = F.teal, RED = A.crimson;
   const ST7 = [[13, RED, F.cream, 'blades', 'sword', 'BLADES'], [29, F.indigo, E.gold, 'armour', 'shield', 'ARMOUR'], [46, A.plum, F.cream, 'crystals', 'star', 'CHARMS'], [62, A.jade, F.cream, 'potions', 'potion', 'PHYSIC'], [81, TEAL, F.ochre, 'gems', 'gem', 'GEMS'], [97, H.leather, E.gold, 'curios', 'ring', 'CURIOS'], [111, RED, F.black, 'cards', 'dice', 'CHANCE']];
-  const LAMPS = [150, 544, 826, 1420, 1690];   // none by the way ring: its two way-stones carry their own cold lanterns
+  const LAMPS = [150, 826, 1420, 1690];   // none by the way ring: its two way-stones carry their own cold lanterns
   T.lampsAt(P, LAMPS); for (const [tx] of ST7) G.stallLamp(P, tx * TILE - 24); P.lamps.push({ x: 21 * TILE + 8, y: y0 - 30, z: 26, r: 74, k: 1, key: 3 });
   // ---- the street behind this one, seen in the gaps and over the low roofs
   T.backRow(P, 180, 250, { seed: 3, lo: 200, hi: 230 }); T.backRow(P, 620, 700, { seed: 5, lo: 190, hi: 240 }); T.backRow(P, 830, 950, { seed: 7, lo: 150, hi: 230, dark: 1 }); T.backRow(P, 1400, 1490, { seed: 9, lo: 170, hi: 240 }); T.backRow(P, 1650, 1712, { seed: 11, lo: 210, hi: 240 });
@@ -47,6 +47,7 @@ function paintMarket(room) {
   // ---- the cloth merchant's balcony (a platform): brackets, bolts of cloth over the rail
   { const x0 = 33 * TILE, x1 = 39 * TILE, by = 17 * TILE; for (const [bx, d] of [[x0 + 9, 1], [x1 - 9, -1]]) T.bracket(P, bx, by + 6, d); T.boards(P, 33, 38, 17); T.rail(P, x0, x1, by);
     const K = new Town(P, x0, by - 28, x1 - x0, 32); for (const [k, R, w, hh] of [[14, RED, 16, 22], [40, F.indigo, 16, 18], [62, A.jade, 17, 23]]) G.hung(K, k, 2, w, hh, R, { z: 20, n: 3.5, rag: 2 }); K.put('front', { tidy: false }); }
+  { const K = new Town(P, 520, y0 - 100, 40, 40); lantern(K, 20, 14, { free: 1 }); K.put('tiles', { tidy: false }); (P.moths ||= []).push([540, y0 - 78]); }   // (and the lamp hung under it)
   // crates (solid) and the cart beside them: its bed is exactly the platform, and the merchant's cloth hangs over its near side
   for (const [cx, cy] of [[560, 0], [584, 0], [560, 16], [584, 16]]) G.crate(P, cx, y0 - cy, 24, 16, cx + cy, { layer: 'tiles' });
   G.cart(P, 38 * TILE, y0, { w: 48, bed: 21 * TILE, flat: true, layer: 'tiles', drape: (K, x, bed) => { G.hung(K, x + 1, bed, 13, 19, RED, { n: 3 }); G.hung(K, x + 33, bed, 12, 16, F.indigo, { n: 3 }); } });
