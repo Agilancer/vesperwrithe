@@ -20,25 +20,26 @@ const HEAD_ROWS = `
   ..k....kbbBWWwwk..k...
   .......kgGgggGgggk....
   .......kdMMMMMMMMk....
-  .......kdMMMkkMMMk....
-  .......kdMMMMmkMMMnk..
-  .......kdSrMMMMMnnk...
-  .......kdSSrrrSSSk....
-  ........kdSSSSooSk....
-  ........kkdSSSSSok....
+  .......kdMMkkMMMMk....
+  .......kdMMMMkkMMRRk..
+  .......kdMMMMMMMMRRk..
+  ......kkdMMMMMMMMMkk..
+  ......kkkTTkTTkTTkTTk.
+  .......kkkkkkkkkkkSk..
+  ........kkdSSooSSk....
   .........kkddSSkk.....
   .......kfFfFfFfFfk....
   ......kFfFfFfFfFfFk...`;
-const HPAL = { k: DARK[0], B: BONE[4], b: BONE[2], W: WINE[3], w: WINE[1], g: BRASS[4], G: BRASS[6], M: MASK[5], m: MASK[3], r: RED[3], S: SKIN[3], d: SKIN[1], n: SKIN[4], o: SKIN[0], f: BONE[5], F: BONE[3] };
+const HPAL = { k: DARK[0], B: BONE[4], b: BONE[2], W: WINE[3], w: WINE[1], g: BRASS[4], G: BRASS[6], M: MASK[5], m: MASK[3], r: RED[4], R: RED[3], T: BONE[5], P: MASK[5], S: SKIN[3], d: SKIN[1], n: SKIN[4], o: SKIN[0], f: BONE[5], F: BONE[3] };
 const HEAD = grid(HEAD_ROWS, HPAL), HEADI = grid('\n' + HEAD_ROWS.split('\n').filter((r) => r.trim()).reverse().join('\n'), HPAL);   // (as he is when he is heels over head)
 // the little head on his bauble
 const MINI = grid(`
-  k.....k
-  BkkkkWk
-  .kBWWk.
-  .kMMMk.
-  .kMkMk.
-  ..krk..`, HPAL);
+  .kkkkk.
+  kPPPPPk
+  kkkPkkk
+  kkkPkkk
+  kPPPPPk
+  .kPkPk.`, HPAL);
 
 // a pointed slipper, its toe curled up with a bell on it
 const slipper = (ramp) => (L, q, up, far) => {
@@ -66,13 +67,13 @@ const LOOK = {
     for (const s of [3, 7.6, 12]) { const q = JT.at(s, 0.4).map(R); if (m.a(q[0], q[1])) L.rect(q[0], q[1], 2, 2, BRASS[5]); }
     const a = JT.at(0.6, -3.8).map(R), b = JT.at(0.6, 4.2).map(R); L.line(a[0], a[1], b[0], b[1], DARK[1]);
   },
-  head(L, N, c) { c.st.stamp(L, HEAD, [12, 16], add(N, [1 + (c.p.nod || 0), -3])); },
+  head(L, N, c) { c.st.stamp(L, HEAD, [12, 17], add(N, [1 + (c.p.nod || 0), -3])); },
   farHand(L, J, c) {   // a fan of knives in the far hand
     for (let k = 0; k < (c.p.knives || 0); k++) { const t = (k - 1) * 4.6; L.poly([J.at(2, t * 0.3 - 1), J.at(11, t), J.at(2, t * 0.3 + 1)], STEEL[5]); const q = J.at(10, t).map(R); L.px(q[0], q[1], STEEL[6]); const h = J.at(2, t * 0.3).map(R); L.px(h[0], h[1], STEEL[2]); }
   },
   nearHand(L, J, c) { if (c.p.ba !== undefined) bauble(L, c, c.p.ba); },
   coat: WINE, leg: BONE, shoe: WINE, arm: WINE, glove: SKIN,
-  laidFront(L, m, X, u) { L.poly([X(-27, -8.4 - u), X(-44, -8.8 - u), X(-44, -6 - u), X(-27, -5.6 - u)], (x, y) => (m.a(x, y) ? BONE[4] : 0)); },
+  laidFront(L, m, X, u) { L.poly([X(-7, -5 - u), X(-28, -5.4 - u), X(-28, 0), X(-7, 0)], (x, y, q) => (m.a(x, y) ? BONE[(q = X(0, -2.6 - u)[1]) && y > q ? 3 : 4] : 0)); },
   laidFoot(L, q, far) { slipper(far ? BONE_F : WINE)(L, add(q, [0, -3]), 0, far); },
   laidHead(L, c, u) {   // his head on the floor, face up: the mask, the nose, the cap's two horns gone slack
     sculpt(L, [add(c, [-4.6, -2]), add(c, [-2, -4.6]), add(c, [3, -4.4]), add(c, [4.6, -1]), add(c, [4.4, 3.6]), add(c, [-3.6, 4])], MASK, { bevel: 1.8, base: 0.8, contrast: 0.5 });
@@ -88,7 +89,7 @@ function paint(st, f, p) {
   if (p.arc) st.under((L) => smear(L, p.arc.map(P), p.arcW || 7, p.arcC || [WINE[1], WINE[2], BONE[3], BONE[5]], { side: p.arcSide || -1 }));
   if (f.live && c.bTip) { st.hit(c.bHand, c.bTip, 7); st.hit(c.bTip, add(c.bTip, [4, 6]), 6); }
   st.aim(p.aim || (p.knives ? c.W(c.JF.at(8, 0)) : c.bTip || add(c.N, [8, -6])));
-  return st.done({ anch: { hornA: add(c.N, [7 + (p.nod || 0), -14]), hornB: add(c.N, [-9 + (p.nod || 0), -14]) } });
+  return st.done({ anch: { hornA: add(c.N, [7 + (p.nod || 0), -15]), hornB: add(c.N, [-9 + (p.nod || 0), -15]) } });
 }
 // heels over head in the air: a tucked ball of motley
 function ball(st, f) {
@@ -107,9 +108,9 @@ function ball(st, f) {
   return st.done({ anch: { hornA: [cx - 9, cy + 19], hornB: [cx + 4, cy + 19] } });
 }
 function heap(st, f, o) {
-  laid(st, o, LOOK); const { P } = st;
-  st.part((L) => { tube(L, [P([8, -1.4]), P([26, -1.4])], 1.6, HIDE, 3); st.stamp(L, MINI, [3, 3], [29, -3]); }, { sep: HIDE[0] });
-  return st.done({ anch: { hornA: [-64, -1], hornB: [-60, -1] } });
+  laid(st, o, LOOK); const { P } = st, u = o.up || 0;
+  st.part((L) => { tube(L, [P([-31, -1.6]), P([-8, -12.6 - u])], 1.6, HIDE, 3); st.stamp(L, MINI, [3, 3], [-5, -15 - u]); }, { sep: HIDE[0] });   // the bauble fallen across him
+  return st.done({ anch: { hornA: [-42, -2], hornB: [-38, -2] } });
 }
 
 const STRIDE = 2.9;

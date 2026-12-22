@@ -1,7 +1,7 @@
 // The Household's shared body (lifted from the Butler, tools/art/foes/redo/servants/butler.mjs): a liveried servant's
 // limbs, gloves and shoes, the walk's planted feet, the stiff fall and the laid-out heap. A kind brings its own head,
 // dress, prop, stance and moves. Everything faces right, soles on y = 0.
-import { joint, sculpt, angOf, ikp, add, mix, dim, R } from '../_kit.mjs';
+import { joint, sculpt, angOf, ikp, add, mix, dim, dir, R } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
 
 export const T = (v, j) => v[j];
@@ -38,13 +38,13 @@ export function leg(st, L, h, fx, up, o) {
 }
 
 // ---- a whole servant. p (the pose): { hip, lean, near, far (hands, from their shoulders; nearT / farT: in the trunk's
-// own frame instead), bendN, bendF, feet: [near x, lift, far x, lift], flat }. C (the kind's look): { torso (its
+// own frame instead; grip: [angle, px]: the far hand on the near hand's prop), bendN, bendF, feet: [near x, lift, far x, lift], flat }. C (the kind's look): { torso (its
 // length), armN, armF, legN, legF (the options above), trunk(L, JT, c), head(L, N, c), sep, headSep, and the hooks
 // back(c), mid(c), farHand(L, J, c), nearHand(L, J, c), front(c) }. Returns c: { JT, wT, SN, SF, TN, TF, N, JN, JF }
 export function figure(st, f, p, C) {
   const { P } = st, ox = st.frame.ox, oy = st.frame.oy, W = (q) => [q[0] - ox, q[1] - oy], tl = C.torso || 20.4;
   const JT = joint(P(p.hip), 180 - p.lean, 2), wT = (s, t) => W(JT.at(s, t)), SN = wT(tl - 2.8, -1.6), SF = wT(tl - 2, 3);
-  const TN = p.nearT ? wT(p.nearT[0], p.nearT[1]) : add(SN, p.near), TF = p.farT ? wT(p.farT[0], p.farT[1]) : add(SF, p.far), N = wT(tl, 0.4);
+  const TN = p.nearT ? wT(p.nearT[0], p.nearT[1]) : add(SN, p.near), TF = p.grip ? add(TN, dir(p.grip[0]), p.grip[1]) : p.farT ? wT(p.farT[0], p.farT[1]) : add(SF, p.far), N = wT(tl, 0.4);
   const c = { st, f, p, P, JT, wT, SN, SF, TN, TF, N, W };
   if (C.back) C.back(c);
   st.part((L) => { c.JF = arm(st, L, SF, TF, { ...C.armF, bend: p.bendF ?? 1 }); if (C.farHand) C.farHand(L, c.JF, c); });
@@ -60,19 +60,24 @@ export function figure(st, f, p, C) {
   if (C.front) C.front(c);
   return c;
 }
-// ---- laid out on the floor: legs, trunk, an arm across it, the head (the kind's own hook). dir -1: on his back, his
-// head behind him; +1: fallen forward on his face. o: { up (a bounce), dir }. C: { leg, shin, shoe, coat, front, arm, glove, laidHead(L, c, u, dir) }
+// ---- crumpled on the floor, a low mound: the trunk humped, one knee drawn up, the other leg flat, an arm flung on
+// the floor before it, the head (the kind's own hook). dir -1: on his back, his head behind him; +1: fallen forward.
+// o: { up (a bounce), dir, k (scale) }. C: { leg, shin, shoe, coat, arm, glove, headSep, laidFront(L, m, X, u, d),
+// laidFoot(L, q, far, d), laidHead(L, c, u, d) }. Returns X (its own points -> frame pixels)
 export function laid(st, o, C) {
-  const { P } = st, u = o.up || 0, d = o.dir || -1, X = (x, y) => P([x * -d, y]);
+  const { P } = st, u = o.up || 0, d = o.dir || -1, k = o.k || 1, X = (x, y) => P([x * -d * k, y * k]), far = dim(C.leg, 2), w = (v) => v.map((n) => n * k);
+  const foot = (x, y, isFar) => { const q = X(x, y); if (C.laidFoot) C.laidFoot(L0, q, isFar, d); else { const S = isFar ? dim(C.shoe, 1) : C.shoe; sculpt(L0, [add(q, [-2, -4]), add(q, [1.6, -5]), add(q, [2.4, 1]), add(q, [-2.4, 1])], S, { bevel: 1.4, base: 0.5, contrast: 0.7 }); L0.rect(R(q[0] - 1), R(q[1] - 4), 2, 1, S[5] || S[4]); } };
+  let L0 = null;
+  st.part((L) => { L0 = L; tube(L, [X(-9, -3), X(2, -2.6), X(12, -2.4)], w([3.6, 3, 2.6]), C.shin ? dim(C.shin, 2) : far, 3); foot(14, -1, true); });
   st.part((L) => {
-    for (const x of [-1, 2]) { const q = P([x * -d * (d < 0 ? 1 : 1), -4]); if (C.laidFoot) C.laidFoot(L, q, x > 0, d); else { sculpt(L, [add(q, [-2, -4]), add(q, [1.6, -5]), add(q, [2.4, 4]), add(q, [-2.4, 4])], x > 0 ? dim(C.shoe, 1) : C.shoe, { bevel: 1.4, base: 0.5, contrast: 0.7 }); L.rect(R(q[0] - 1), R(q[1] - 4), 2, 1, C.shoe[5] || C.shoe[4]); } }
-    tube(L, [X(-2, -3 - u * 0.2), X(-9, -3.2 - u * 0.4), X(-15, -3.4 - u * 0.5)], [3, 3.2, 3.4], C.shin || C.leg, 3);
-    tube(L, [X(-15, -3.4 - u * 0.5), X(-21, -3.8 - u * 0.8), X(-27, -4 - u)], [3.4, 3.8, 4.4], C.leg, 3);
-    const pts = [[-26, -0.4], [-26.4, -8 - u], [-36, -9.4 - u], [-45, -8.4 - u], [-47, -4 - u], [-46, -0.4]].map((q) => X(q[0], q[1])); if (d > 0) pts.reverse();
-    const m = sculpt(L, pts, C.coat, { bevel: 2.4, base: 0.52, contrast: 0.62 });
+    L0 = L;
+    const pts = [[-7, -0.4], [-7.4, -6.4 - u], [-12, -9.6 - u], [-19, -11.4 - u], [-25, -9.4 - u], [-28, -4.4 - u], [-27, -0.4]].map((q) => X(q[0], q[1])); if (d > 0) pts.reverse();
+    const m = sculpt(L, pts, C.coat, { bevel: 2.6 * k, base: 0.56, contrast: 0.66 });
     if (C.laidFront) C.laidFront(L, m, X, u, d);
-    tube(L, [X(-42, -5 - u), X(-37, -3 - u), X(-34, -8.4 - u)], 2.8, C.arm || C.coat, 3);
-    const h = X(-35, -10.4 - u); sculpt(L, [add(h, [-3, -1.6]), add(h, [2.4, -1.8]), add(h, [3, 1.4]), add(h, [-3, 1.6])], C.glove, { bevel: 1.2, base: 0.74, contrast: 0.5 });
+    tube(L, [X(-9, -4.4 - u * 0.4), X(-3.4, -8.4 - u)], w([4, 3.4]), C.leg, 3); tube(L, [X(-3.4, -8.4 - u), X(-1, -11.6 - u), X(3.4, -4)], w([3.4, 3.2, 2.6]), C.shin || C.leg, 3); foot(5, -1, false);   // the knee drawn up
+    tube(L, [X(-23, -7 - u), X(-17, -2.2), X(-9, -1.8)], w([3.2, 2.8, 2.4]), C.arm || C.coat, 3);   // an arm flung on the floor
+    const h = X(-7, -1.8); sculpt(L, [add(h, [-2.6, -1.8]), add(h, [2.4, -1.8]), add(h, [3, 1]), add(h, [-2.6, 1])], C.glove, { bevel: 1.2, base: 0.74, contrast: 0.5 });
   }, { sep: C.coat[0] });
-  st.part((L) => C.laidHead(L, X(-52, -5 - u), u, d), { sep: C.headSep });
+  st.part((L) => C.laidHead(L, X(-32, -5 - u * 0.6), u, d), { sep: C.headSep });
+  return X;
 }

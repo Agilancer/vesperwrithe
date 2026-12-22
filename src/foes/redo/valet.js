@@ -4,7 +4,7 @@
 //           (held), then goes after its point in one long lunge. Jump it or stand off out of its reach; he is a
 //           long time getting his feet back under him
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
-const COAT = ['#0f1027', '#1a1b3a', '#28274b', '#3b395e', '#515071'], LINING = ['#280d28', '#4a153c', '#7a234d', '#ac3b55', '#d56c5f'];
+const TOWEL = ['#363a7a', '#676db2', '#9eaad4', '#ceddeb', '#f0ffff'];
 const FREE = { idle: 1, walk: 1 }, WANT = 27;
 function go(e, F, state) { e.state = state; F.anim(e, state, !FREE[state]); e.fi = -1; e.hd = false; }
 function rest(e, F, cd) { F.releaseToken(e); if (e.state !== 'idle') go(e, F, 'idle'); if (cd !== undefined) e.cd = cd; }
@@ -18,8 +18,8 @@ function close(e, F, want, sp) {
 export default {
   kind: 'valet',
   cloth: [
-    // his master's coat, folded over his arm
-    { at: 'coat', w: [6, 7, 7, 7, 6], seg: 3, ramp: COAT, alt: LINING, hem: 1, layer: 'back', g: 0.3, drag: 0.86, behind: -3, hold: 12, when: (e) => !e.dying },
+    // the towel over his arm
+    { at: 'coat', w: [6, 6, 6, 6], seg: 3, ramp: TOWEL, layer: 'back', g: 0.3, drag: 0.86, behind: -3, hold: 12, when: (e) => !e.dying },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(20, 40); e.fCd = 90; e.wait = 0; e.pz = 0; e.kb = 0; e.fi = -1; },
   think(e, F) {

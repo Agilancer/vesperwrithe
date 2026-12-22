@@ -14,33 +14,20 @@ const WINE_F = dim(WINE, 1), BRASS_F = dim(BRASS, 2), BONE_F = dim(BONE, 2), ROD
 
 // his head (pivot: the foot of the collar): the wig's rolls and its queue in a bow, the mask and its seam.
 // v: the head ticked a notch down
-const HEADS = [0, 1].map((v) => grid(v ? `
-  ....kkkkkk...
-  ..kkwWWWWWk..
-  .kwWWWWWWWWk.
-  .kwWWwwwPPPk.
-  kbkWwwPPPsPk.
-  kbbwwcPPPsPPk
-  .kbwwcPEEsPPk
-  .kkwwcPPPsPk.
-  ..kwwrrPPsmmk
-  ..kkwPPPPsk..
-  ...kkPPPsk...
-  ...kggggk....
-  ..kGGgGGk....` : `
+const HEADS = [0, 1].map((v) => grid(`
   ....kkkkkk...
   ..kkWWWWWWk..
   .kwWWWWWWWWk.
   .kwWWwwPPPPk.
-  kbkWwwPPPsPk.
-  kbbwwcPEEsPPk
-  .kbwwcPPPsPPk
+  kbkWwvvPPsPk.
+  kbbwwvvEEsPPk
+  .kbwwcPeesPPk
   .kkwwcrrPsPk.
   ..kwwPPPPsmmk
-  ..kkwPPPPsk..
+  ..kkwsssssk..
   ...kkPPPsk...
   ...kggggk....
-  ..kGGgGGk....`, { k: BLACK[0], W: LINEN[3], w: LINEN[2], c: LINEN[1], P: MASK[4], s: MASK[1], E: BLACK[0], r: ROSE[4], m: ROSE[3], b: BLACK[2], g: BRASS[3], G: BRASS[5] }));
+  ..kGGgGGk....`, { k: BLACK[0], W: LINEN[3], w: LINEN[2], c: LINEN[1], P: MASK[4], s: MASK[1], E: BLACK[0], e: G.oath[3], v: BRASS[5], r: ROSE[4], m: ROSE[3], b: BLACK[2], g: BRASS[3], G: BRASS[5] }));
 
 // a toothed wheel, seen flat: k turns it a notch
 function wheel(L, q, k, Rp = BRASS) {
@@ -85,7 +72,7 @@ const LOOK = {
   head(L, N, c) { c.st.stamp(L, HEADS[c.p.nod ? 1 : 0], [5, 12], add(N, [0, c.p.nod > 1 ? c.p.nod - 1 : 0])); },
   nearHand(L, J, c) { if (c.p.pa !== undefined) snuffer(L, c, c.p.pa, c.p.pb, c.p.pt); },
   coat: WINE, leg: BONE, shin: BRASS, shoe: BLACK, arm: BRASS, glove: BRASS,
-  laidFront(L, m, X, u, d) { const a = X(-27, -8.6 - u).map(R), b = X(-46, -9 - u).map(R); L.line(a[0], a[1] + 1, b[0], b[1] + 2, BRASS[4]); windKey(L, X(-36, -12 - u), 2); },
+  laidFront(L, m, X, u, d) { const a = X(-8, -3).map(R), b = X(-27, -3.4).map(R); L.line(a[0], a[1], b[0], b[1], BRASS[4]); windKey(L, X(-18, -13 - u), 2); },
   laidHead(L, c, u, d) {   // face down: the wig, the bow, the mask cracked across
     sculpt(L, [add(c, [-5, -1]), add(c, [-3, -5.4]), add(c, [3.4, -5]), add(c, [5, -1]), add(c, [4.6, 4]), add(c, [-4.6, 4])], LINEN, { bevel: 1.8, base: 0.72, contrast: 0.5 });
     L.rect(R(c[0] - 3), R(c[1] - 2), 6, 1, LINEN[2]); L.rect(R(c[0] - 3), R(c[1] + 1), 6, 1, LINEN[2]); L.rect(R(c[0] - d * 5) - 1, R(c[1] - 2), 3, 3, BLACK[2]);
@@ -104,11 +91,11 @@ function paint(st, f, p) {
 }
 // fallen on his face, the key stopped in his back; the snuffer beside him, a spring and two wheels let go
 function heap(st, f, o) {
-  laid(st, { ...o, dir: 1 }, LOOK); const { P } = st, k = o.k;
+  laid(st, { up: o.up, dir: 1 }, LOOK); const { P } = st, k = o.n, u = o.up || 0;
   st.part((L) => {
-    tube(L, [P([-30, -1.4]), P([24, -1.4])], 1.8, BRASS, 4);
-    wheel(L, P([-8 - k * 2, -3 - (o.up || 0) * 2]), k); wheel(L, P([-17 - k, -2]), k + 1, BRASS_F);
-    const s = P([-24 - k, -1]); for (let i = 0; i < 5; i++) L.rect(R(s[0] - i * 2), R(s[1] - 1 - (i & 1) * 2 - (o.up || 0)), 2, 2, i & 1 ? BRASS[6] : BRASS[4]);   // the mainspring
+    tube(L, [P([-12, -1.4]), P([8, -8 - u]), P([36, -13.4 - u])], 1.8, BRASS, 4);   // the snuffer fallen across him
+    wheel(L, P([-10 - k * 2, -3 - u * 2]), k); wheel(L, P([-19 - k, -2]), k + 1, BRASS_F);
+    const s = P([-26 - k, -1]); for (let i = 0; i < 5; i++) L.rect(R(s[0] - i * 2), R(s[1] - 1 - (i & 1) * 2 - u), 2, 2, i & 1 ? BRASS[6] : BRASS[4]);   // the mainspring
   }, { sep: BRASS[0] });
   return st.done({});
 }
@@ -126,8 +113,8 @@ function poseOf(f) {
     p.lean = T([2, 7, 12, 14, 0, 0], j); p.nod = T([0, 2, 4, 5, 0, 0], j); p.hip = [-1, T([-32, -31, -30, -30, -32, -32], j)]; p.key = T([1, 2, 2, 2, 3, 0], j); p.near = T([[13, 5], [13, 7], [12, 9], [12, 10], [13, 4], [13, 5]], j); p.pa = T([178, 174, 170, 169, 180, 180], j); p.pb = T([45, 42, 39, 38, 45, 45], j);
     p.far = T([[5, 10], [4, 13], [3, 16], [3, 17], [5, 9], [5, 10]], j); p.feet = [3, 0, -3 - T([0, 0, 1, 1, 0, 0], j), 0];
   } else if (name === 'ratchet') {   // wound too tight: the key spins, he shudders cocked back (held), and the pole goes out three times, a step each
-    p.pa = T([120, 93, 92, 91, 92, 91, 92, 90, 80, 180], j); p.pb = T([36, 28, 28, 28, 28, 28, 28, 28, 30, 45], j); p.pt = T([20, 28, 28, 28, 28, 28, 28, 28, 26, 16], j);
-    p.near = T([[4, 5], [-7, 6], [-8, 6], [15, 5], [-2, 5], [16, 3], [-2, 4], [17, 1], [14, 8], [13, 5]], j); p.lean = T([-2, -10, -11, 6, -2, 7, -2, 12, 16, 0], j);
+    p.pa = T([140, 128, 125, 91, 92, 91, 92, 90, 80, 180], j); p.pb = T([36, 24, 24, 28, 28, 28, 28, 28, 30, 45], j); p.pt = T([20, 28, 28, 28, 28, 28, 28, 28, 26, 16], j);
+    p.near = T([[4, 8], [-6, 11], [-7, 11], [15, 5], [-2, 5], [16, 3], [-2, 4], [17, 1], [14, 8], [13, 5]], j); p.lean = T([-4, -14, -16, 6, -2, 7, -2, 12, 16, 0], j);
     p.hip = [-1 + T([0, -3, -4, 2, 0, 2, 0, 3, 3, 0], j), -32 + T([0, 0, 0, 0, 0, 0, 0, 1, 1, 0], j)]; p.feet = [3 + T([0, 0, 0, 4, 2, 4, 2, 6, 5, 0], j), 0, -3, 0]; p.key = j * 3; p.gear = j;
     if (j === 3 || j === 5 || j === 7) { p.arc = [[8, -43], [24, -44], [40, -44], [54, -43]].map((q) => [q[0], q[1] - (j - 3)]); p.arcW = 4; }
   } else if (name === 'hurt') { p.hip = [-1 - T([1, 3, 1], j), -32]; p.lean = T([-5, -9, -3], j); p.key = j * 2 + 1; p.gear = j; p.near = T([[13, 3], [12, 2], [13, 4]], j); p.pa = T([184, 188, 182], j); p.pb = 42; p.nod = j === 1 ? 1 : 0; }
@@ -148,7 +135,7 @@ export function bakeKind() {
       wind: clip(K, 'wind', 6, [6, 6, 6, 40, 3, 7], key, { ev: { 4: 'tick' } }),
       ratchet: clip(K, 'ratchet', 10, [3, 9, 9, 2, 4, 2, 4, 3, 8, 6], key, { live: [3, 5, 7] }),
       hurt: clip(K, 'hurt', 3, [3, 6, 6], key),
-      death: clip(K, 'death', 8, [4, 4, 4, 4, 5, 6, 7, 17], (st, f) => (f.j < 4 ? key(st, f) : heap(st, f, { up: [3, 0, 1, 0][f.j - 4], k: Math.min(2, f.j - 4) }))),
+      death: clip(K, 'death', 8, [4, 4, 4, 4, 5, 6, 7, 17], (st, f) => (f.j < 4 ? key(st, f) : heap(st, f, { up: [3, 0, 1, 0][f.j - 4], n: Math.min(2, f.j - 4) }))),
     },
   };
 }

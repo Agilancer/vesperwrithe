@@ -19,13 +19,13 @@ const HEADS = [0, 1].map((v) => grid(`
   ..wWWWWWWw..
   .wWWWfWWWWw.
   .wWffWWWWWw.
-  .wfwkkkkwww.
+  .wfwwhhwwww.
   ..wkhSSSSSk.
-  ..khdSbbbSk.
-  ..khdSeeESSk
+  ..khdSSSSSk.
+  ..khdbEEbSSk
   ..khdSdSSSSk
   ...kdSdSSnk.
-  ...kdSdmmk..
+  ...kdSmmmk..
   ...kddSSSk..
   ....kdSSk...
   ....kddk....`, { k: HAIR[0], h: HAIR[2], w: LINEN[2], W: LINEN[4], f: LINEN[3], S: SKIN[4], d: SKIN[2], b: SKIN[1], e: SKIN[0], E: v ? SKIN[0] : SKIN[5], n: SKIN[3], m: SKIN[1] }));

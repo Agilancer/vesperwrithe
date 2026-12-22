@@ -16,8 +16,8 @@ export default {
   kind: 'jester',
   cloth: [
     // the cap's two tails and their bells
-    { at: 'hornA', w: [2, 2, 2, 1], seg: 2, ramp: WINE, bob: { r: 2, ramp: BELL }, layer: 'front', g: 0.3, drag: 0.9, hold: 10 },
-    { at: 'hornB', w: [2, 2, 2, 2, 1], seg: 2, ramp: BONE, bob: { r: 2, ramp: BELL }, layer: 'back', g: 0.3, drag: 0.9, hold: 10 },
+    { at: 'hornA', w: [2, 2, 2, 1], seg: 2, ramp: WINE, bob: { r: 1, ramp: BELL }, layer: 'front', g: 0.3, drag: 0.9, hold: 10 },
+    { at: 'hornB', w: [2, 2, 2, 2, 1], seg: 2, ramp: BONE, bob: { r: 1, ramp: BELL }, layer: 'back', g: 0.3, drag: 0.9, hold: 10 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 60); e.cd2 = 0; e.bCd = 60; e.pz = 0; e.kb = 0; e.fi = -1; },
   think(e, F) {

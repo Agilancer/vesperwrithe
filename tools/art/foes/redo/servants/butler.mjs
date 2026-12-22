@@ -10,7 +10,7 @@ import { tube, T, STEP, LIFT, plankHip, arm as limbArm, leg as limbLeg } from '.
 const K = { w: 8, h: 56 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
 const COAT = G.tails, TROU = dim(G.black.slice(0, 5), 1), SATIN = G.black[5], LINEN = G.linen, WINE = G.wine, SKIN = D.porcelain, HAIR = G.black, STEEL = G.steel, PORC = G.porcelain, BRASS = G.brass, SHOE = G.black;
-const COAT_F = dim(COAT, 1), TROU_F = dim(TROU, 1), LINEN_F = dim(LINEN, 1);
+const COAT_F = dim(COAT, 1), TROU_F = dim(TROU, 2), LINEN_F = dim(LINEN, 1);
 
 // his head (pivot: the foot of the collar): hair oiled flat back off a high brow, a sunk eye, a long nose, a thin
 // shut mouth, a hollow cheek, the wing collar and the black tie under it. v: 0 eyes open, 1 lowered
