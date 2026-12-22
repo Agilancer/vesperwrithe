@@ -65,35 +65,6 @@ export const STAIR_PLANS = {
     ["7kzone",57,"29,48,8,-1,21,4,3,;19,40,12,1,31,0,,",3,"fallback: 29,47\\8 (2 flights, 100 of 100 tried, none walks)"]],
   "chapel_ac": [
     ["15uv31n",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "cloister_0": [
-    ["l5fxl8",10,"57,21,3,1,60,5,,t;64,18,6,1,70,0,,",1,"fallback: 57,20/3 (2 flights, 15 of 15 tried, none walks)"]],
-  "cloister_1": [
-    ["a2tsva",5,"59,14,5,1,64,3,2,;65,9,7,-1,58,0,,",3,"fallback: 59,13/5 (2 flights, 21 of 21 tried, none walks)"]],
-  "cloister_2": [
-    ["144ch9j",3,"52,21,6,-1,46,4,3,;44,15,5,1,49,0,,",3,"fallback: 52,20\\6 (2 flights, 8 of 8 tried, none walks)"]],
-  "cloister_3": [
-    ["drnk03",17,"26,10,8,-1,18,0,,",3,"fallback: 26,9\\8 (1 flights, 34 of 34 tried, none walks)"]],
-  "cloister_4": [
-    ["1rd4aq5",1,"25,14,7,-1,18,4,3,;16,7,5,1,21,0,,",2]],
-  "cloister_5": [
-    ["1fog9da",1,"19,22,5,1,24,4,3,;26,17,9,-1,17,4,3,;15,8,6,1,21,0,,",3,"fallback: 19,21/5 (3 flights, 21 of 21 tried, none walks)"]],
-  "cloister_6": [
-    ["qoqwji",1,"21,10,3,-1,18,4,3,;16,7,5,1,21,0,,",1]],
-  "cloister_7": [
-    ["10qnc2j",12,"141,22,9,-1,132,4,3,;130,13,11,1,141,0,,",3,"fallback: 141,21\\9 (2 flights, 31 of 31 tried, none walks)"]],
-  "cloister_8": [
-    ["1waa03f",3,"26,23,12,-1,14,4,3,;12,11,9,1,21,0,,",3,"fallback: 26,22\\12 (2 flights, 24 of 24 tried, none walks)"]],
-  "cloister_9": [
-    ["kfvptv",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "cloister_a": [
-    ["1708eor",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 28 of 28 tried, none walks)"]],
-  "cloister_c": [
-    ["1xkn6dv",8,"100,22,8,1,108,4,3,;110,14,12,-1,98,0,,",3,"fallback: 100,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "cloister_d": [
-    ["1p1xnia",0,"60,36,10,-1,50,4,3,;48,26,4,1,52,0,,",3],
-    ["1hoyd2v",13,"2,36,5,1,7,4,,t;10,31,7,1,17,0,,",0,"fallback: 2,35/5 (2 flights, 18 of 18 tried, none walks)"]],
-  "cloister_g": [
-    ["9nov8h",22,"6,23,6,1,12,4,3,;14,17,6,-1,8,0,,",3,"fallback: 6,22/6 (2 flights, 34 of 34 tried, none walks)"]],
   "conservatory_4l": [
     ["1la1pyd",17,"9,48,5,-1,4,3,2,;3,43,11,1,14,3,2,;15,32,9,-1,6,0,,",3]],
   "conservatory_4p": [
@@ -259,13 +230,17 @@ export const THROUGH = {
   "clock_74:1": [64,1,12],
   "clock_77:1": [61,-1,16],
   "clock_sump:1": [45,-1,11],
-  "cloister_1:1": [58,-1,7],
-  "cloister_3:0": [18,-1,8],
-  "cloister_4:0": [21,1,5],
-  "cloister_7:3": [141,1,11],
-  "cloister_a:1": [61,1,11],
-  "cloister_c:2": [98,-1,12],
-  "cloister_e:0": [17,-1,8],
+  "cloister_1:1": [61,1,21],
+  "cloister_3:0": [18,-1,21],
+  "cloister_4:0": [18,-1,10],
+  "cloister_5:0": [21,1,10],
+  "cloister_6:0": [18,-1,10],
+  "cloister_7:3": [141,1,21],
+  "cloister_8:0": [21,1,10],
+  "cloister_9:0": [18,-1,21],
+  "cloister_a:1": [58,-1,21],
+  "cloister_c:2": [101,1,21],
+  "cloister_e:0": [18,-1,10],
   "conservatory_4j:0": [16,1,11],
   "conservatory_4p:0": [18,-1,13],
   "conservatory_4r:0": [18,-1,9],
