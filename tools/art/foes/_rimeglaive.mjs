@@ -1,116 +1,175 @@
-// Rimeglaive. A hounskull of rimed steel with a beak for a visor and a crown of icicles, an indigo cloak hemmed in white
+// Rimeglaive. A hounskull of rimed steel with a beak for a visor and a crown of ice spines, an indigo cloak hemmed in white
 // fur, and a silver glaive on an ebony staff: a long reaping sweep from behind him, or a vault over the gap
 // that comes down blade first and sets the frost running out along the flags.
-import { plateRig, collapse, f, add, perp, dir, clamp, local, litSide, bar, FG, ENV, HERO } from './_plate.mjs';
-import { ARMS, PHOBOS, BOSSES_3, BOSSES_4 } from '../palette.mjs';
-import { pen, swinger, sealed } from './_oathkit.mjs';
+// He stands in the armiger's harness (tools/art/foes/_armiger.mjs): its plate in his ice, a step down the ramp so the
+// rime on it is the palest thing he wears (crusted on the breast and hanging off it in teeth), the cloak and the belt
+// cloth simulated (tools/art/foes/_drape.mjs), the cloak's fur painted here along the hem the simulation leaves.
+import { armiger, CHAINS } from './_armiger.mjs';
+import { plateRig, collapse, arcOf, f, add, perp, neg, unit, dot2, L2, local, litSide, bar, FG, ENV, HERO } from './_plate.mjs';
+import { ARMS, PHOBOS, BOSSES_4 } from '../palette.mjs';
+import { swinger, sealed } from './_oathkit.mjs';
 
-const M = ENV.ice, S = ARMS.silver, C = BOSSES_4.seerRobe, W = PHOBOS.bone, E = ARMS.ebony, F = FG.frost;
-const LIGHT = F.slice(1);
-const helm = { at:[10,17], shear:.15, pal:{ s:S[2], S:S[3], w:S[4] }, g:[
-  '........1233..........',
-  '......123445S.........',
-  '.....12344556S........',
-  '....1234455666S.......',
-  '...123445566666S......',
-  '...1234455666666S.....',
-  '..12344556666666w.....',
-  '..12kkkkkkceeEEEkk....',
-  '..123445566666666555..',
-  '..1234455666666666655.',
-  '..12344556665555554433',
-  '..1234k5k6k5k4k44432..',
-  '...12344555544433221..',
-  '...1233444444332211...',
-  '....12333333322211....',
-  '....sSSwSSwSSwSSs.....',
-  '.....1222222222221....',
-  '......11111111111.....',
-] };
+const I = ENV.ice, S = ARMS.silver, C = BOSSES_4.seerRobe.slice(0, 6), W = PHOBOS.bone, E = ARMS.ebony, F = FG.frost;
+// the plate a step down its ramp, deep and blue, so the palest ice is kept for the rime that lies on it
+const M = [I[0], I[1], I[1], I[2], I[3], I[4], I[5]];
+const LIGHT = F.slice(1), CAPE = [40, 17];   // (the cloak: how long, how broad at the hem; the fur is cut to it)
+// ---- the hounskull: 0-6 rimed steel, r s S W the silver of its brow and collar, k the sight and the breaths, c e E the
+// light in it. The crown of ice (a b d f w, dark to white) is stamped into the same grid, so it nods and falls with him.
+const SKULL = [
+  '........2334455.............',
+  '.....122334455666...........',
+  '....12233445556666..........',
+  '...1223344555666666.........',
+  '..12233445556666666.........',
+  '..122334455666666666........',
+  '..122334rrsssssssSSSW.......',
+  '..1223344kkkkkkceEEkk.......',
+  '..12233445566666666665......',
+  '..1223344W556666666555554...',
+  '..122334425555555555544444..',
+  '..1223344555554444433332....',
+  '...122334455444333322.......',
+  '...1223334444333322.........',
+  '....rsSSWSSWSSWSSr..........',
+  '.....122222222221...........',
+];
+// each spine: where it roots [x, row], how tall, how far its point leans, how broad at the root
+const SPINES = [[3.5, 14, 6, -2.5, 3], [6.5, 12, 8, -2.5, 3.4], [10.5, 11, 11, -1.5, 4], [14.5, 11, 8, 0.5, 3.4], [17.5, 13, 6, 2, 3]];
+function crowned(skull, spines, top) {
+  const w = Math.max(...skull.map((r) => r.length)), g = [...Array.from({ length: top }, () => ''), ...skull].map((r) => [...r.padEnd(w, '.')]);
+  for (const [x0, y0, h, lean, w0] of spines) for (let i = 0; i <= h; i++) {
+    const t = i / h, y = y0 - i, hw = (w0 * (1 - t)) / 2, cx = x0 + lean * t, xa = Math.round(cx - hw), xb = Math.max(xa, Math.round(cx + hw) - 1);
+    for (let x = xa; x <= xb; x++) if (g[y] && g[y][x] === '.') g[y][x] = i >= h - 1 ? 'w' : x === xb ? 'f' : x === xa && xb - xa >= 2 ? (i < 2 ? 'a' : 'b') : 'd';
+  }
+  return g.map((r) => r.join(''));
+}
+const helm = { at:[9,24], shear:.15, pal:{ a:F[1], b:F[2], d:F[3], f:F[4], w:F[5], r:S[1], s:S[2], S:S[3], W:S[4] }, g:crowned(SKULL, SPINES, 11) };
 
 // The glaive, staff in the fist at h, blade along u: an ebony staff banded in silver with a spiked ferrule, a socket
 // collar, and a long single-edged blade whose edge bellies out toward the point (on the +n side, the side that leads an
-// overhead blow) with a hooked fluke on its back. o.rime: frost has run out along the edge (it glints).
-const LEN = 64;
+// overhead blow) with a hooked fluke on its back. o.rime: frost has run out along the edge (it glints). o.flip: he has
+// rolled the staff in his fists, so the edge leads a cut that comes from under. LEN is the clips' reach, fist to point;
+// the head is half as long again as it was and its belly a third broader, grown back down the staff from the same point.
+const LEN = 64, HEAD = 35;
 function glaive(L, h, u, o = {}) {
-  const n = perp(u), lit = litSide(n);
-  bar(L, h, u, -23, 41, 1.2, (t, s) => {
-    if (t < -20) return Math.abs(s) < 1.25 - (-20 - t) * 0.4 ? (s > 0.2 ? S[3] : S[1]) : 0;
-    if ([-12, 9, 31].some((b) => Math.abs(t - b) < 0.9)) return s > 0.2 ? S[4] : S[2];
-    return s > 0.5 ? E[3] : s > -0.5 ? E[2] : E[1];
+  const n0 = perp(u), n = o.flip || o.lying ? neg(n0) : n0, lit = litSide(n), sq = o.lying ? 0.5 : 1;
+  bar(L, h, u, -24, HEAD + 1, 1.3, (t, s) => {
+    if (t < -20.5) return Math.abs(s) < 1.4 - (-20.5 - t) * 0.38 ? (s > 0.2 ? S[3] : S[1]) : 0;
+    if ([-19.5, -12, 9, 25].some((b) => Math.abs(t - b) < 0.9)) return s > 0.2 ? S[4] : S[2];
+    return s > 0.45 ? E[4] : s > -0.5 ? E[3] : E[1];
   });
-  local(L, add(h, u, 52), u, n, 16, (a0, b) => {
-    const a = a0 + 52, s = b * lit;
-    if (a < 39.5 || a > LEN) return 0;
-    if (a < 42.5) return Math.abs(b) < 2.1 ? (a < 40.5 ? S[1] : s > 0.4 ? S[4] : s > -0.6 ? S[3] : S[2]) : 0;
-    const edge = a < 54 ? 2.6 + (a - 42.5) * 0.35 : 6.6 * Math.sqrt((LEN - a) / (LEN - 54)) - 1.6 * (a - 54) / (LEN - 54);
-    const back = a < LEN - 7 ? -2.3 : -2.3 + 0.7 * (a - LEN + 7) / 7;
+  local(L, add(h, u, 50), u, n, 21, (a0, b0) => {
+    const a = a0 + 50, b = b0 / sq, s = b0 * lit;
+    if (a < HEAD - 2.5 || a > LEN) return 0;
+    // the socket: a collar of two rolls
+    if (a < HEAD + 2) return Math.abs(b0) < 2.3 ? (Math.abs(a - HEAD + 0.3) < 0.6 ? S[1] : s > 0.5 ? S[4] : s > -0.7 ? S[3] : S[2]) : 0;
+    const t = (a - HEAD - 2) / (LEN - HEAD - 2), tip = 0.5;
+    const edge = t < 0.58 ? 2.6 + 6.3 * Math.sin((t / 0.58) * Math.PI / 2) : tip + (8.9 - tip) * Math.cos(((t - 0.58) / 0.42) * Math.PI / 2) ** 0.75;
+    const back = t < 0.66 ? -2.5 : -2.5 + (tip + 2.5) * ((t - 0.66) / 0.34) ** 1.7;
     // the fluke: a hooked spike off the back, raked toward the staff
-    const d = -b - 2.3;
-    if (d > 0 && d < 5.8 && a > 46 - d * 0.4 && a < 50 - d * 0.95) return d > 4.6 ? S[1] : s > 0 ? S[3] : (a < 47.5 - d * 0.6 ? S[1] : S[2]);
+    const d = -b - 2.5;
+    if (d > 0 && d < 7.4 && a > HEAD + 9.5 - d * 0.55 && a < HEAD + 15 - d * 1.15) return d > 6 ? S[1] : s > 0 ? S[3] : (a < HEAD + 11.4 - d * 0.75 ? S[1] : S[2]);
     if (b <= back || b >= edge) return 0;
-    if (b > edge - 1.2) return o.rime && a > 50 && a < 58 ? F[5] : s > 0 ? S[4] : S[3];
-    if (b < back + 1) return s > 0 ? S[3] : S[1];
-    if (a > 44 && a < LEN - 7 && b > -0.4 && b < 0.7) return o.rime ? F[3] : F[2];
+    if (b > edge - 1.3 / sq) return o.rime && t > 0.3 && t < 0.8 ? F[5] : S[4];              // the ground edge
+    if (b > edge - 2.7 / sq) return S[3];                                                    // its bevel
+    if (b < back + 1.1 / sq) return s > 0 ? S[3] : S[1];                                     // the spine
+    if (t > 0.08 && t < 0.72 && b > -0.5 && b < 0.9) return o.rime ? F[4] : F[3];             // the fuller, rime in it
+    if (b < 1.6 && t < 0.2 && t > 0.02) return F[4];                                         // rime crusted in the angle by the socket
     return S[2];
   });
-  if (o.rime) {
-    const t = add(add(h, u, 55), n, 6);
+  if (o.rime && !o.lying) {
+    const t = add(add(h, u, 54), n, 7.5);
     for (const [x, y] of [[4, 0], [0, 4]]) L.line(Math.round(t[0] - x), Math.round(t[1] - y), Math.round(t[0] + x), Math.round(t[1] + y), F[4]);
-    L.line(Math.round(t[0]), Math.round(t[1]), Math.round(t[0]), Math.round(t[1]), F[5]);
+    L.rect(Math.round(t[0]) - 1, Math.round(t[1]) - 1, 2, 2, F[5]);
   }
 }
 
-const icicles = (L, x, y, k = 1) => {
-  for (const [dx, dy, hgt, lean] of [[4, 4, 6, -2], [7, 1, 10, -3], [10, 0, 12, -3], [13, 2, 8, -2]]) {
-    const b = [x + dx, y + dy], t = [b[0] + lean, b[1] - hgt * k];
-    L.poly([[b[0] - 1.5, b[1] + 1], [b[0] + 1.5, b[1] + 1], t], F[2]);
-    L.line(b[0] + 1, b[1], t[0], t[1] + 1, F[4]);
-    L.line(Math.round(t[0]), Math.round(t[1]), Math.round(t[0]), Math.round(t[1]) + 1, F[5]);
-  }
-};
+// rime on the breast: a crust lying on its upper plate from the roped neckline down, hanging off it in teeth of unequal
+// length (icicles), lit where the plate faces the light and blue where it turns away
+const TEETH = [3.4, 1.5, 2.6, 4.0, 1.9, 3.0], CRUST = 14.2;
+function breast({ u, v, df, db, keel }) {
+  if (u > 15.9 || u < 9.6) return undefined;
+  const side = v < keel - 1.6, sd = side ? 1 : 0;
+  if (u >= CRUST) return db < 1.3 ? F[2] : df < 1.1 ? F[4] : u < CRUST + 0.7 ? F[3 - sd] : F[(df < 5 ? 5 : 4) - sd];
+  const cell = (v + 20) / 2.4, i = Math.floor(cell), k = cell - i - 0.5, len = TEETH[((i % 6) + 6) % 6], d = CRUST - u;
+  if (d > len || Math.abs(k) > 0.46 * (1 - d / len) + 0.04) return undefined;
+  return F[(d > len - 1 ? 4 : k > 0.1 ? 5 : k > -0.16 ? 4 : 3) - sd];
+}
 
-export const rig = plateRig({
-  k:1.4, wide:1.6, armW:1.18, chest:1.2, pauldron:1.24, shN:-4, shF:4, neck:2,
-  M, trim:S, pauldronTrim:S, mail:BOSSES_3.blued, helm, wlen:LEN,
-  stand:{ hip:[0,41], lean:5, fn:[11,0,0], ff:[-11,0,0], anT:[12,44], w:172, both:13 },
-  springs:{ sway:['neck',.06,.24,.35,.28] },
-  weapon:(L, h, u, p) => glaive(L, h, u, p),
-  torso:({ u, v }) => (Math.abs(u - 11.5) + Math.abs(v - 1.4) * 0.9 < 1.6 ? S[Math.abs(u - 11.5) < 0.6 ? 4 : 3] : undefined),
-  back(L, { T, g, p }) {
-    const a = T(g.neck), s = clamp(p.sway || 0, -5, 5), hem = -g.neck[1] - 8;
-    if (p.heap) {
-      const fl = (x, y) => T([x, -y]);
-      L.poly([fl(-46, 0), fl(-41, 5), fl(-30, 8), fl(-20, 6), fl(-10, 10), fl(0, 7), fl(4, 0)], C[2]);
-      L.poly([fl(-40, 0), fl(-32, 5), fl(-24, 2), fl(-14, 7), fl(-6, 3), fl(-2, 0)], C[1]);
-      L.line(...fl(-46, 1), ...fl(-41, 5), S[3]); L.line(...fl(-30, 8), ...fl(-20, 6), C[3]);
-      return;
+const A = armiger({ id:'rimeglaive', Z:1.1, M, trim:S, cloth:C, legLift:1, chest:1.04, pauld:{ k:'dome', s:1 },
+  cape:{ ramp:C, len:CAPE[0], w:CAPE[1], n:9, hem:W }, tabard:{ ramp:C, len:16, w:8, hem:S }, breast });
+// his arms are the harness's, with the rime that has settled on each shoulder: a cap of frost along the top of the
+// pauldron, hanging over it in teeth two pixels broad and of unequal length (the far one thinner and a step down)
+const RIME = [2, 3, 2, 4, 3, 2, 5, 3];
+const skin = (Fr, g, p, T, ctx) => {
+  const s = A.skin(Fr, g, p, T, ctx), arm0 = s.arm, z = ctx.R.k;
+  return { ...s, arm(L, a, far) {
+    arm0(L, a, far); if (!a || Math.abs(p.lean || 0) > 60) return;
+    const sh = T(a.sh), k = far ? 0.8 : 1, cx = Math.round(sh[0]), y1 = Math.round(sh[1] + 1);
+    for (let x = Math.round(sh[0] - 8.5 * z * k); x <= Math.round(sh[0] + 6.5 * z * k); x++) {
+      let y = y1 - Math.round(14 * z); while (y <= y1 && !L.a(x, y)) y++;
+      const th = RIME[((((x - cx) >> 1) % 8) + 8) % 8] - (far ? 1 : 0);
+      for (let j = 0; j < th && y + j <= y1 && L.a(x, y + j); j++) L.px(x, y + j, F[far ? (j === 0 ? 4 : 3) : j === 0 ? 5 : j < th - 1 ? 4 : 3]);
     }
-    const { fill, line } = pen(L, a), x = -22 + s - (p.flare || 0);
-    fill(C[2], [-3, -2], [-13, 4], [x - 4, hem * 0.55], [x - 8, hem - 2], [x + 2, hem], [x + 10, hem - 3], [x + 16, hem], [-2, hem - 10], [4, 6]);
-    fill(C[1], [-9, 5], [x - 3, hem * 0.6], [x - 6, hem - 3], [x + 1, hem - 1], [x + 1, hem * 0.62]);
-    fill(C[3], [-6, 6], [x + 6, hem * 0.55], [x + 11, hem - 4], [x + 9, hem * 0.5], [-2, 10]);
-    line(C[4], -5, 8, x + 9, hem * 0.5);
-    // a hem of white fur in locks
-    fill(W[2], [x - 9, hem - 5], [x - 8, hem], [x + 2, hem + 1], [x + 10, hem - 2], [x + 16, hem + 1], [x + 15, hem - 4], [x + 10, hem - 6], [x + 2, hem - 3]);
-    line(W[4], x - 9, hem - 5, x + 2, hem - 3); line(W[4], x + 2, hem - 3, x + 10, hem - 6); line(W[5], x + 10, hem - 6, x + 15, hem - 4);
-    for (const t of [-6, -1, 5, 12]) line(W[1], x + t, hem - 2, x + t + 1, hem);
+  } };
+};
+export const rig = plateRig({
+  k:1.4, wide:1.6, shN:-4, shF:4, neck:3.4, helm, wlen:LEN,
+  stand:{ hip:[0,41], lean:5, fn:[11,0,0], ff:[-11,0,0], anT:[12,44], w:172, both:13 },
+  weapon:(L, h, u, p) => glaive(L, h, u, p),
+  hand:(L, at, u) => farFist(L, at, u),
+  // behind him: the fur of his cloak (along the hem, where the simulation has left the cloth); and where
+  // he lies, the cloak fallen in a heap on the flags, the fur furthest out
+  back(L, { T, g, p, R }) {
+    const down = Math.abs(p.lean || 0) > 60;
+    if (!down && p.sim && p.sim.cape) fur(L, T, CHAINS.cape.anchor(g, R), p.sim.cape, R.k);
+    if (!p.heap || !down) return;
+    const Z = R.Z, fl = (x, y) => T([x * Z, -y * Z]);
+    L.poly([fl(-46, 0), fl(-41, 5), fl(-30, 8), fl(-20, 6), fl(-10, 10), fl(0, 7), fl(4, 0)], C[2]);
+    L.poly([fl(-40, 0), fl(-32, 5), fl(-24, 2), fl(-14, 7), fl(-6, 3), fl(-2, 0)], C[1]);
+    L.poly([fl(-30, 8), fl(-20, 6), fl(-10, 10), fl(-12, 8), fl(-20, 4.5), fl(-29, 6.5)], C[3]);
+    L.poly([fl(-48, 0), fl(-46, 3), fl(-41, 6.5), fl(-37, 5), fl(-40, 2), fl(-41, 0)], W[3]);
+    L.poly([fl(-47, 2), fl(-45.5, 4), fl(-41, 6.5), fl(-39, 5.5), fl(-43, 3)], W[4]);
   },
-  skirt(L, { T, g, p }) {
-    if (p.heap) return;
-    const a = T(g.hip), sw = Math.round(p.sway || 0), { fill, line } = pen(L, a), x = -1 + sw;
-    fill(C[2], [-6, -2], [6, 0], [x + 6, 19], [x, 23], [x - 6, 18]);
-    fill(C[3], [-3, 0], [3, 1], [x + 3, 20], [x - 2, 18]);
-    line(C[4], 5, 1, x + 5, 18);
-    line(S[3], x - 6, 18, x, 23); line(S[4], x, 23, x + 6, 19);
-    // a silver star of rime on the panel
-    line(S[4], x, 7, x, 13); line(S[3], x - 3, 10, x + 3, 10); line(S[2], x - 2, 8, x + 2, 12); line(S[2], x - 2, 12, x + 2, 8);
-  },
-  crest(L, { head }) { icicles(L, head.x, head.y); },
+  ...A, skin,
 });
+// The far fist closed round the staff: the harness's own far gauntlet (a step down, in the shade), laid again over the
+// weapon it holds. (The rig's stock grid is a man's hand; his is half as big again.)
+function farFist(L, at, u) {
+  const z = rig.k, n0 = perp(u), n = dot2(n0, L2) >= 0 ? n0 : neg(n0), hw = 3 * z, t = (i) => M[Math.max(0, i - 1)];
+  local(L, at, u, n, 5 * z, (a, s) => {
+    if (a < -z || a > 2.2 * z || Math.abs(s) > hw || (a > 2.2 * z - 1.2 && Math.abs(s) > hw - 1.2)) return 0;
+    if (a < 1 - z) return t(1);
+    if (a > 0.5 * z && a < 0.5 * z + 1.2) return t(s > 0 ? 6 : 4);
+    if (a > 0.5 * z + 1.2 && Math.abs((s + hw) % (1.5 * z) - 0.5) < 0.4) return t(1);
+    return t(s > hw - 1 ? 4 : s > 0 ? 3 : s < 1 - hw ? 1 : 2);
+  });
+}
+// The cloak's fur, where the simulation has left the cloth (A its pin at the collar, offs the chain from it): a thick
+// roll along the hem, combed in locks of unequal length. One light:
+// the top of a roll is the palest bone, its body a step down, the under side and the partings between locks grey.
+function fur(L, T, A, offs, z) {
+  const n = offs.length, a = T([A[0] + offs[n - 2][0], A[1] + offs[n - 2][1]]), b = T([A[0] + offs[n - 1][0], A[1] + offs[n - 1][1]]);
+  const u = unit(a, b), n0 = perp(u), ac = n0[0] <= 0 ? n0 : neg(n0), hw = (CAPE[1] * z) / 2, LOCK = [1.2, 0, 1.8, 0.5, 1.4];
+  local(L, b, u, ac, hw + 5, (t, s) => {
+    if (Math.abs(s) > hw) return 0;
+    const q = (s + 60) / 3.6, i = Math.floor(q), k = q - i, low = 1.6 + LOCK[i % 5] - Math.abs(k - 0.5) * 2.2;
+    if (t < -3.8 || t > low) return 0;
+    if (k < 0.16 && t > -1.2) return W[2];                                          // the parting between two locks
+    return t < -2.6 ? W[5] : t < -0.2 ? W[4] : t < low - 1 ? W[3] : W[2];
+  });
+}
 
 const { P, stepFoot } = rig;
 const swing = swinger(rig);
+// A stroke that goes round him level, as a scythe's does: from the side its point runs out from behind him, low along
+// the flags across his shins and out in front, so its smear is the near half of that flat ring (its foot 2 px clear of
+// the floor), not a wheel turned through the ground.
+function ring(from, to, w = 26, sy = 0.32) {
+  const a = rig.tipOf(from), b = rig.tipOf(to), h = Math.abs(b[0] - a[0]) / 2, yb = Math.max(a[1], b[1]), clear = Math.max(2, -2 - yb);
+  const D = Math.max(0, ((h * sy) ** 2 - clear * clear) / (2 * clear));
+  return arcOf([(a[0] + b[0]) / 2, yb - D], a, b, w, 0.3, -1, sy);
+}
 const key = (d, o = {}, more) => f(d, P(o), more);
 const clip = (...frames) => ({ loop:false, frames });
 function clips() {
@@ -122,16 +181,17 @@ function clips() {
   }, { adv:4 })) };
 
   // The reap: the glaive is drawn round behind him, low, then sweeps under and out in front at the height of a man.
-  const wind = P({ hip:[-5,37], lean:-8, tw:-1, anT:[-16,37], w:292, both:12, eye:1, rime:1 });
-  const low = P({ hip:[2,34], lean:12, anT:[5,33], w:430, both:12 });
-  const out = P({ hip:[6,36], lean:20, tw:1, anT:[19,41], w:468, both:12, flare:6 });
+  // (he rolls the staff in his fists as he draws it back, so the edge leads the cut that comes from under)
+  const wind = P({ hip:[-5,37], lean:-8, tw:-1, anT:[-16,37], w:292, both:12, eye:1, rime:1, flip:1 });
+  const low = P({ hip:[2,34], lean:12, anT:[5,33], w:430, both:12, flip:1 });
+  const out = P({ hip:[6,36], lean:20, tw:1, anT:[19,41], w:468, both:12, flip:1 });
   const reap = clip(
     key(6, { hip:[-1,40], lean:2, anT:[3,42], w:200 }),
-    key(7, { hip:[-4,38], lean:-6, tw:-1, anT:[-12,38], w:262 }),
+    key(7, { hip:[-4,38], lean:-6, tw:-1, anT:[-12,38], w:262, flip:1 }),
     f(14, wind),
-    swing(3, wind, low, -1, [-20,-40,90,40]),
+    f(3, { ...low, smear: ring(wind, low) }, { hit:[-20,-40,90,40] }),
     swing(4, low, out, -1, [10,-82,74,62]),
-    key(12, { ...out, w:498, smear:undefined, flare:3 }),
+    key(12, { ...out, w:498, smear:undefined }),
     key(9, { hip:[2,39], lean:10, anT:[12,42], w:180 }),
     key(7));
 
@@ -164,4 +224,4 @@ function clips() {
 }
 
 const kind = rig.air(rig.kindOf(clips), { tuck:.55 });
-export const rimeglaive = sealed(kind, LIGHT, [M, S, C, W, E, F, BOSSES_3.blued, HERO.smear, Object.values(FG).flat()]);
+export const rimeglaive = sealed(kind, LIGHT, [I, S, C, W, E, F, PHOBOS.leather, HERO.smear, Object.values(FG).flat()]);

@@ -3,6 +3,8 @@
 // two throwing axes in the belt behind the hip and a third in the fist. He stands side-on with the axe low and loose,
 // and throws from the feet: back onto the rear leg, then over the front one. Timing, release points and events are the
 // old clips' to the tick (src/foes/knights.js reads them).
+import { armiger, TONES as AT } from './_armiger.mjs';
+import { scaled, scaleNow } from './_plate.mjs';
 import { plateRig, collapse, FG, GD, LE, WD, O, VOID, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, bar, px, blend, snapU, arcOf, litSide, unit } from './_plate.mjs';
 
 const S = FG.steel, WN = FG.wine;
@@ -23,10 +25,11 @@ const SALLET = { at: [6, 11], mt: [3, 3], g: [
 
 // ---- the throwing axe: a short haft with a swell at the butt, a bearded head whose edge is the brightest thing on him
 function axe(L, h, u, o = {}) {
-  const n = o.flip ? [u[1], -u[0]] : perp(u), lit = litSide(n), dm = o.dim || 0, St = (i) => S[Math.max(1, i - dm)], back = o.back ?? 3, fr = o.len ?? 12;
-  bar(L, h, u, -back, fr, 0.9, (t, s) => (t < -back + 1.2 ? WD[2] : s > 0 ? WD[5] : WD[3]));
+  const n = o.flip ? [u[1], -u[0]] : perp(u), lit = litSide(n), dm = o.dim || 0, z = o.z || 1, St = (i) => S[Math.max(1, i - dm)], back = (o.back ?? 3) * z, fr = (o.len ?? 12) * z;
+  bar(L, h, u, -back, fr, 0.9 * z, (t, s) => (t < -back + 1.2 ? WD[2] : s > 0 ? WD[5] : WD[3]));
   // the head, in its own space: a along the haft from the eye, b out to the edge
-  local(L, add(h, u, fr - 1.5), u, n, 9, (a, b) => {
+  local(L, add(h, u, fr - 1.5 * z), u, n, 9 * z, (a, b) => {
+    a /= z; b /= z;
     if (b < -1.4 || b > 7) return 0;
     if (b < 1.2) return Math.abs(a) < 2 ? St(b < -0.6 ? 2 : 3) : 0;                                // the eye and its poll
     const up = 1.6 + (b - 1.2) * 0.42, dn = 1.6 + (b - 1.2) * 0.95, edge = 6.6 - (a < 0 ? (a / dn) ** 2 * 1.2 : (a / up) ** 2 * 0.8);
@@ -37,13 +40,35 @@ function axe(L, h, u, o = {}) {
   });
 }
 
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'axeknight', drop: ['back', 'skirt'], Z: 1.24, M: AT.FG.steel, trim: AT.ENV.gold, cloth: AT.FG.wine, pauld: { s: 0.95 }, coat: { k: 'tabard', ramp: AT.FG.wine, device: 'bell' },
+  plume: { ramp: AT.FG.plume, n: 9, seg: 2.2, w: [3.2, 4.6, 4.2, 2.4] }, cape: { ramp: AT.FG.wine, len: 38, w: 15 }, tabard: { ramp: AT.FG.wine, len: 17, w: 8, hem: AT.ENV.gold },
+  helmGrid: { at: [7, 14], mt: [5, 1], g: [
+    '......3445554....',
+    '....234455666543.',
+    '...23345566665543',
+    '..2233455666655443',
+    '.122334455665554432',
+    '.12233445555554432.',
+    '1122334ghhhhhhhi43.',
+    '112233kkkkkceEek4..',
+    '0112233445555543...',
+    '00112234kkkkkk.....',
+    '.001.123344554.....',
+    '.....12334455443...',
+    '.....1223344543....',
+    '......11223344.....',
+    '.......112233......'] } };
 const R = plateRig({
   shN: -1.2, shF: 1, pauldron: 0.95, farPauldron: 0.9, chest: 1.18, neck: 1.2,
   M: S, helm: SALLET,
   stand: { hip: [0, 32], lean: 3, curl: 1, anT: [8, 31], w: 150, afT: [6, 33], fn: [6, 0, 0], ff: [-6, 0, 0] },
   wlen: 17,
   springs: { tb: ['hip', 0.08, 0.2, 1.5, 0.7] },
-  weapon: (L, h, u, p) => axe(L, h, u, { flip: p.lying }),
+  // (a bearded war axe for a man his size: half as big again as the hatchet the clips were keyed with)
+  weapon: (L, h, u, p) => scaled(scaleNow() * 1.5, () => axe(L, h, u, { flip: p.lying, back: 2.4 })),
   // the tabard over the breastplate: wine in three flat bands, a fold down the side, the gilt bell and a gilt neckline
   torso: ({ u, v, df, db, bl }) => {
     if (u < bl - 0.8) return 0;                                             // its skirt hangs from the belt (the skirt hook)
@@ -82,6 +107,7 @@ const R = plateRig({
     }, { flat: true });
   },
   skirtSep: WN[0],
+  ...armiger(ARMS),
 });
 const { P, solve, tipOf, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);

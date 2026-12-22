@@ -375,4 +375,16 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
     if (!stopped && nHead !== null) newel(nHead, hy * TILE, railY(nHead) - 5);
     else { const px = end - f.d * 2, q = tileAt(f, px); if (q) newel(px, treadTop(px, q[0], q[1], f.d), railY(px) - 5); }   // a stop-newel, a step back from what stopped it
   });
+  // ---- the newel piers at the turns (r.stairPiers: a column of solid a tile wide). The room's skin made each a sliver of
+  // floor stood on end; it is a pier of the stair's own stuff: a plinth, a shaft lit from the right, a cap
+  for (const [px, y0, y1] of r.stairPiers || []) {
+    const X = px * TILE, Y0 = y0 * TILE, Y1 = (y1 + 1) * TILE; if (X + TILE < sx || X > sx + sw) continue;
+    const st = mat === 'iron' ? mason : tn;
+    t.clearRect(X - sx, Y0, TILE, Y1 - Y0);
+    F(t, X + 2, Y0 + 4, 12, Y1 - Y0 - 8, st[4]); F(t, X + 3, Y0 + 4, 10, Y1 - Y0 - 8, st[2]); F(t, X + 3, Y0 + 4, 2, Y1 - Y0 - 8, st[3]); F(t, X + 11, Y0 + 4, 2, Y1 - Y0 - 8, st[1]);
+    if (mat !== 'timber') for (let y = Y0 + 21; y < Y1 - 10; y += 16) F(t, X + 3, y, 10, 1, st[3]);   // its courses
+    F(t, X + 3, Y0 + 5, 10, 2, st[3]);                                                             // the cap's shadow on the shaft
+    F(t, X, Y0, TILE, 5, st[4]); F(t, X + 1, Y0 + 1, 14, 1, st[0]); F(t, X + 1, Y0 + 2, 14, 2, st[1]);   // the cap
+    F(t, X, Y1 - 5, TILE, 5, st[4]); F(t, X + 1, Y1 - 4, 14, 1, st[1]); F(t, X + 1, Y1 - 3, 14, 3, st[2]);   // the plinth
+  }
 }

@@ -8,6 +8,12 @@ const done = (e, F, cd, rest = 'idle') => { if (F.done(e)) { go(e, F, rest); e.c
 const level = (e, F, dy = 30) => Math.abs(F.dy(e)) < dy;
 // the serpent's body: the names of its three sizes of piece, and how far back along its path each piece lies
 const SEG = ['auroraserpent~seg0_0', 'auroraserpent~seg0_1', 'auroraserpent~seg0_2'], TRAIL = 40;
+// the Glacier Knight's shield covers the lance's draw-back: as it levels the lance to thrust, one light blow from the
+// front glances off the shield (not again for two and a half seconds). Wait for the thrust to go by, or be behind it.
+const cover = (e, a, F) => {
+  if (e.state !== 'attack' || F.frame(e) > 1 || !fromFront(e, F) || a.quiet || a.cls === 'heavy' || a.kind === 'crush' || a.el || e.t < (e.covT || 0)) return false;
+  e.covT = e.t + 150; F.sfx('tick'); F.spawnFx('spark', e.x + e.face * 18, e.y - 38); return true;
+};
 
 const kinds = {
   icewraith: {
@@ -126,7 +132,7 @@ const kinds = {
     },
   },
   glacialknight: {
-    name: 'Glacier Knight', areas: ['observatory', 'spire'], hp: 58, atk: 15, def: 4, xp: 32, gold: [5, 14], w: 10, h: 50, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, bloodless: true,
+    name: 'Glacier Knight', areas: ['observatory', 'spire'], hp: 58, atk: 15, def: 4, xp: 32, gold: [5, 14], w: 13, h: 62, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, bloodless: true,
     bits: ['#182856', '#446ea2', '#9cb6cc', '#7c5cc0'], weak: ['fire', 'crush', 'heavy'], immune: ['ice'], resist: ['slash', 'stab'],
     // its lance is long: near, it levels it and thrusts. Further off it sets its feet behind the shield, then skates at him
     // across the floor, lance down, until it is past him or meets a wall. Blows on the shield while it braces glance off
@@ -136,14 +142,18 @@ const kinds = {
       if (e.state === 'brace') { F.face(e); if (F.done(e)) { go(e, F, 'charge'); e.cx = F.p.x; F.sfx('dash'); } return; }
       if (e.state === 'charge') {
         blow(e, F); const past = (F.p.x - e.x) * e.face < -50 && (e.cx - e.x) * e.face < 0;
-        if (!F.walk(e, 3.6) || past || since(e) > 90) { go(e, F, 'idle'); e.cd = 100; F.shake(past ? 1 : 5); F.sfx('thud'); } else if (e.t % 6 === 0) F.spawnFx('dust', e.x - e.face * 10, e.y, { front: false });
+        // the return pass: every second run that goes by him does not end there. It brakes in a spray of rime, comes
+        // about behind the shield (a glint at the lance), and skates back, a shorter run. Jump it again, then strike.
+        if (past && !e.again && (e.runs = (e.runs || 0) + 1) % 2 === 0) { e.again = true; F.face(e); go(e, F, 'brace'); F.telegraph(e, 'glint', 12, { tip: [28, -50, 53, 18] }); F.spawnFx('dust', e.x, e.y, { front: false }); F.sfx('land'); return; }
+        if (!F.walk(e, 3.6) || past || since(e) > (e.again ? 56 : 90)) { e.again = false; go(e, F, 'idle'); e.cd = 100; F.shake(past ? 1 : 5); F.sfx('thud'); } else if (e.t % 6 === 0) F.spawnFx('dust', e.x - e.face * 10, e.y, { front: false });
         return;
       }
-      if (e.cd <= 0 && near(e, F, 70, 34)) { F.face(e); return go(e, F, 'attack'); }
-      if (e.cd <= 0 && dx > 110 && dx < 240 && level(e, F, 20) && F.seen(e)) { F.face(e); return go(e, F, 'brace'); }
-      stroll(e, F, 60);
+      // (painted a quarter bigger than his old self, tools/art/foes/_glacialknight.mjs: his reaches with him)
+      if (e.cd <= 0 && near(e, F, 88, 40)) { F.face(e); return go(e, F, 'attack'); }
+      if (e.cd <= 0 && dx > 126 && dx < 250 && level(e, F, 24) && F.seen(e)) { F.face(e); e.again = false; return go(e, F, 'brace'); }
+      stroll(e, F, 75);
     },
-    hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { armoured: true, busy: 'charge', guard: (q) => q.state === 'brace' && fromFront(q, F) && a.cls !== 'heavy' }),
+    hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { armoured: true, busy: 'charge', guard: (q) => (q.state === 'brace' && fromFront(q, F) && a.cls !== 'heavy') || cover(q, a, F) }),
   },
   sleetsprite: {
     name: 'Sleet Sprite', areas: ['observatory'], hp: 8, atk: 7, def: 0, xp: 6, gold: [0, 3], w: 6, h: 24, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.3, bloodless: true,

@@ -5,6 +5,7 @@
 // haft, a chain drawn link by link and a spiked ball, hand-pixelled in two turns so it tumbles as it goes round.
 // A brute's patience: the ball hangs off the haft by his boot and he lets it swing. Timing, root motion, the boxes his
 // blows hurt in and the points of their events are the old clips' to the tick (src/foes/knights.js reads them).
+import { armiger, TONES as AT } from './_armiger.mjs';
 import { plateRig, collapse, FG, LE, WD, SM, f, add, sub, len, dir, perp, lerp, clamp, ribbon, local, bar, px, blend, litSide, unit, bayer, dot2, neg } from './_plate.mjs';
 
 const BK = FG.black, WN = FG.wine;
@@ -73,6 +74,26 @@ function spike(L, q, d, l, w, far) {
   });
 }
 
+// ---- his harness (tools/art/foes/_armiger.mjs: every field is listed in the comment above armiger() there; the
+// simulated cloth is tools/art/foes/_drape.mjs). The helm is pixelled by hand: 0-6 the metal dark to light, g h i j the
+// trim, k the dark inside, c e E the oath-light, a-f cloth; `at` the top of the neck, `mt` where a crest roots.
+const ARMS = { id: 'flailknight', drop: ['back', 'skirt', 'over', 'front'], Z: 1.28, M: AT.FG.black, legLift: 1, trim: AT.FG.brass, cloth: AT.FG.wine, chest: 1.05, pauld: { k: 'spike', s: 1.08 },
+  tabard: { ramp: AT.FG.wine, len: 15, w: 8, hem: AT.FG.brass }, tail: { ramp: AT.FG.wine, len: 20, w: 12 },
+  helmGrid: { at: [7, 13], mt: [5, 0], g: [
+    '.....3445554....',
+    '...33445566654..',
+    '..3344556666554.',
+    '.233445566665544',
+    '.233445566655543',
+    '.2233kkkkkceEek4',
+    '.2233kkkkkkkkkk4',
+    '.22334455kk55543',
+    '.12233445kk5543.',
+    '.12233445kk5543.',
+    '.11223344kk443..',
+    '.11223344kk443..',
+    '..112233kk433...',
+    '..1122334433....'] } };
 const R = plateRig({
   shN: -1.4, shF: 1, pauldron: 0, chest: 1.14, neck: 1.6, armW: 1.25,
   M, helm: BARBUTE,
@@ -128,6 +149,7 @@ const R = plateRig({
   overSep: M[1],
   // over the near arm: its couter, and the pauldron on the flail shoulder
   front: (L, { T, g, p }) => { couter(L, T, g.armN, false); pauldron(L, T, g, p); },
+  ...armiger(ARMS),
 });
 const { P, solve, stepFoot } = R;
 const GUARD = R.cfg.stand, mix = (a, b, t) => blend(a, b, t);
@@ -267,13 +289,13 @@ function anims() {
   const RC = [-4.5, 69.5], rad = (k) => (k * 45 * Math.PI) / 180;
   const ringAt = (k) => [RC[0] + 1.5 * Math.cos(rad(k)), RC[1] - 0.6 * Math.sin(rad(k))];
   const cvAt = (k) => [12.5 * Math.cos(rad(k)), 11.5 - 5.1 * Math.sin(rad(k))];
-  const orbit = (k) => add(ringAt(k), cvAt(k)), PIV = [RC[0], RC[1] + 11.5];
+  const orbit = (k) => add(ringAt(k), cvAt(k)), PIV = [RC[0], RC[1] + 11.5], zq = (q) => [q[0] * R.Z, q[1] * R.Z];
   const FAST = new Set([2, 3, 6, 7]);
   const spin = (k, trail = true) => {
     const c = Math.cos(rad(k)), s = Math.sin(rad(k)), w = 140 - 6 * c, vel = [-14 * s, -5.7 * c], vl = Math.hypot(...vel);
     return P({ hip: [-c, 32], lean: 3, curl: 1, tw: -2.2 + 0.3 * s, hx: 1, anB: -1, anT: fist(ringAt(k), w), w, af: [36 - c * 10, 24], fn: [8, 0, 0], ff: [-8, 0, 0], ht: -3 - c * 2, tb: -4 * c,
       cv: cvAt(k), lag: [-vel[0] / vl * 1.6, -vel[1] / vl * 1.6], taut: 1, spin: k % 2, wBack: s < -0.2 ? 1 : 0,
-      trail: trail && FAST.has(k) ? { path: Array.from({ length: 11 }, (_, i) => orbit(k - 1.3 + (1.3 * i) / 10)), piv: PIV, R: 3.5 } : undefined });
+      trail: trail && FAST.has(k) ? { path: Array.from({ length: 11 }, (_, i) => orbit(k - 1.3 + (1.3 * i) / 10)).map(zq), piv: zq(PIV), R: 3.5 * R.Z } : undefined });
   };
   const ORDER = [7, 0, 1, 2, 3, 4, 5, 6];
   const whirl = { loop: true, frames: ORDER.map((k) => f(3, spin(k))) };

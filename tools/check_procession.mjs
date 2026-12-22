@@ -21,7 +21,10 @@ collect(palette);
 const atlases=JSON.parse(fs.readFileSync('assets/art.json')).atlases;
 assert.equal(new Set(procession.map(k=>k.id)).size,40);
 let keys=0,attacks=0,live=0;
+// node tools/check_procession.mjs [n ...]: only those companies (a painter checking its own while others bake theirs)
+const only=new Set(process.argv.slice(2).map(Number));
 for(const k of procession){
+  if(only.size&&!only.has(k.n))continue;
   const {room,id,atlas,x,y,drill}=k,r=ROOMS[room];
   r.at(0,0);
   if(!k.elite){

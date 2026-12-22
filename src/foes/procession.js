@@ -2,6 +2,7 @@
 // Geometry, hit slices and projectile sockets all share a single key index.
 import {procession} from './procession_roster.js';
 import {ART} from '../assets.js';
+import {ARTS} from './procession_arts.js';
 
 const bounds={17:[3,37],18:[42,76],19:[107,156],20:[3,37],37:[5,55],38:[3,37],39:[42,76],40:[81,117]};
 const titles={17:'TWO HEARTS DIVIDED',18:'THE BROKEN NAVE',19:'THE KING RISES',20:'AN EMPTY CROWN',37:'UNTIL DEATH',38:'THE DEEP OPENS',39:'EYE TO EYE',40:'CUT THE STRINGS'};
@@ -36,9 +37,17 @@ function add(e,F,kind,x=e.x,y=e.y){
 function shoot(e,F,x,y,vx,vy,o={}){
   return F.shoot(e,{x,y,vx,vy,flip:vx<0,parry:true,life:135,r:5,frames:['shot0','shot1','shot2'],...o});
 }
+// What a repainted kind's own module (src/foes/procession_arts/pNN.js) is handed beside F: this file's helpers.
+//   pick(e,F,k,aim,adx,dy,X) -> the move it makes instead (a drill name) | cast(e,F,k,key,aim,x,y,X) -> true: it
+//   has thrown its own | hit(e,dmg,a,F,X) -> false: the blow is turned | tick(e,F,k,X) each think | landed(e,F,k,X)
+//   | under / over(ctx,e,x,y,F) drawn behind and before the body | init / die(e,F,k,X)
+//   and data: drill (moves it adds), ranged (those cast from afar), range { move: px }, impacts { move: key } (the
+//   key of a move that lands with a shake, a thud and dust), cloth, flame, stats
+const X={play,canMove,advance,change,add,shoot,act(e,F,clip){F.releaseToken(e);e.action=clip;play(e,F,clip)}};
 function cast(e,F,k,key){
   const aim=e.action,p=F.p,a=F.an(e),[u,v]=a.muzzle[key],x=e.x+e.face*u,y=e.y+v;
   const d=Math.sign(p.x-e.x)||e.face;
+  if(ARTS[k.n]?.cast?.(e,F,k,key,aim,x,y,X))return;
   if(falling.has(aim)){
     for(let tx of e.marks)shoot(e,F,tx,e.y-154,0,2.6,{g:.08,life:58});
     return;
@@ -133,6 +142,7 @@ function landed(e,F,k){
     e.escape=90;e.hoard=Math.min(9,s.gold);s.gold-=e.hoard;F.sfx('coin');F.number(p.x,p.y-58,'-'+e.hoard,'#f7d564');
   }
   if(e.action==='latch'){e.hp=Math.min(e.hpMax,e.hp+Math.ceil(.14*e.hpMax));change(e,F,true)}
+  ARTS[k.n]?.landed?.(e,F,k,X);
   if(['grasp','clutch','tongue','strings','hose'].includes(e.action)){p.vx=-e.face*3;e.pinned=9}
   if(e.action==='palm'||e.action==='flick'){p.vx=e.face*4;p.vy=-4;p.onGround=false}
 }
@@ -156,7 +166,7 @@ function track(e,F,k){
       e.out=true;F.sfx(k.elite?'swingHeavy':'swing');
       cast(e,F,k,j);
     }
-    if(j===impacts[action]){
+    if(j===(impacts[action]??ARTS[k.n]?.impacts?.[action])){
       F.shake(4);F.sfx('thud');F.spawnFx('dust',e.x+e.face*a.muzzle[j][0],e.y-1);
     }
   }
@@ -222,6 +232,8 @@ function think(e,F){
     if(e.rewinding&&free)e.rewinding=false;
     if(!e.rewinding){e.memory??=Array(120);e.memory[e.t%120]=[e.x,e.face]}
   }
+  const art=ARTS[n];
+  if(art?.tick?.(e,F,k,X))return;
   if(e.trap)trap(e,F);
   if(e.pinned>0){e.pinned--;if(p.onGround&&p.state!=='dash')p.vx*=.15}
   if(e.evade>0)e.evade--;
@@ -264,11 +276,12 @@ function think(e,F){
     if(aim==='lash'&&adx<88)aim=adx<65?'flood':'tentacle';
     if(aim==='tentacle'&&adx<65)aim='flood';
   }
-  const shot=ranged.has(aim)&&!(aim==='lance'&&n===17)||aim==='flick'&&n===39;
+  if(art?.pick)aim=art.pick(e,F,k,aim,adx,dy,X)??aim;
+  const shot=(ranged.has(aim)||art?.ranged?.includes(aim))&&!(aim==='lance'&&n===17)||aim==='flick'&&n===39;
   const clips=ART.atlases[e.atlas].kinds[e.kind];
   const variant=k.elite?'':suffix;
   const move=spacing(clips[aim+variant]);
-  const range=shot?(n===39?520:222):move.far;
+  const range=art?.range?.[aim]??(shot?(n===39?520:222):move.far);
   if(!fixed&&!shot&&adx<move.near&&move.near>26&&!e.evade&&canMove(e,F,-34*e.face)&&clips['dodge'+suffix]){
     e.action='dodge';play(e,F,'dodge'+suffix);e.evade=96;return;
   }
@@ -285,7 +298,7 @@ function think(e,F){
 }
 function draw(ctx,e,x,y,F){
   const k=F.st(e);
-  if(k.n===3&&!e.changed){
+  if(k.n===3&&!e.changed&&!ARTS[3]?.under){
     ctx.fillStyle='#9a6417';ctx.fillRect(Math.round(x),Math.round(y)-390,1,241);
   }
   if(e.echoX!=null)F.drawFrame(ctx,e,'idle_0',x+e.echoX-e.x,y,e.face>0,'hit2');
@@ -303,13 +316,17 @@ function draw(ctx,e,x,y,F){
     ctx.fillRect(u-z.r,v-2,z.r*2,2);
     for(let i=-z.r;i<=z.r;i+=6)ctx.fillRect(u+i,v-3-((z.age+Math.abs(i))%13),2,4);
   }
+  const art=ARTS[k.n];
+  art?.under?.(ctx,e,x,y,F);
   F.drawAnim(ctx,e,x,y);
+  art?.over?.(ctx,e,x,y,F);
 }
 const common={
  init(e,F){
    const k=F.st(e);
    Object.assign(e,{action:'idle',home:e.x,turn:0,cd:25,evade:75,anchored:true,key:-1,phase:1,ph:1});
    if(k.elite){e.bounds=bounds[k.n].map(i=>i*16);e.liveCycle=true;e.camX=e.x;e.untargetable=true}
+   ARTS[k.n]?.init?.(e,F,k,X);
  },
  think(e,F){
    if(e.untargetable&&!e.asleep)e.untargetable=false;
@@ -318,6 +335,7 @@ const common={
  draw,
  hit(e,dmg,a,F){
    const k=F.st(e),n=k.n;
+   if(ARTS[n]?.hit?.(e,dmg,a,F,X)===false)return false;
    if(e.action==='dodge'&&F.frame(e)>=2&&F.frame(e)<=4)return false;
    if(e.action==='fold'&&F.frame(e)>=3&&F.frame(e)<=7&&!a?.pierce)return false;
    if(n===3&&!e.changed&&dmg>0){change(e,F,true);e.turn=1}
@@ -332,6 +350,7 @@ const common={
      F.lordFalls(e);
      for(const child of F.G.enemies)if(child.maker===e)child.dead=true;
    }
+   ARTS[k.n]?.die?.(e,F,k,X);
    if(e.hoard){F.G.save.gold+=e.hoard+12;F.number(e.x,e.y-48,'+'+(e.hoard+12),'#f7d564');F.sfx('coin')}
    if(k.n===1)add(e,F,'knitbones');
    if(k.n===13||k.n===28||k.n===24)for(let i of [-1,1])add(e,F,k.n===24?'bonecrawler':'grub',e.x+17*i);
