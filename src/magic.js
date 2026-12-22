@@ -38,7 +38,7 @@ export const stat = (k) => (G.save[k] || 0) + gift(k);
 export const defence = () => Math.floor(stat('con') / 3) + gift('def') + (G.buffs.ward ? G.buffs.ward.pow : 0);
 export const spellPower = (sp) => Math.round(sp.pow * (1 + 0.06 * ((G.save.lvl || 1) - 1))) + Math.floor(stat('int') * 0.8);   // a spell grows with him: 6% of its power for every level past the first
 // icons: the arms and the harness have their own (lazy) icon atlases; the rest are in the old ones
-export const iconOf = (id) => (SPELLS[id] ? ['spellbook', 'icon_' + id] : WEAPONS[id] ? (need('arms_icons'), ['arms_icons', 'i_' + id]) : ITEM(id) && (ITEM(id).slot || ITEM(id).look) ? (need('kit_icons'), ['kit_icons', 'k_' + id]) : FAMILIARS[id] ? (FAMILIARS[id].kind === 'blade' ? (need('famarms'), ['famarms', 'icon_' + id]) : ['fam', 'icon_' + id]) : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
+export const iconOf = (id) => (kindOf(id) === 'chart' ? (need('charts'), ['charts', 'icon']) : SPELLS[id] ? ['spellbook', 'icon_' + id] : WEAPONS[id] ? (need('arms_icons'), ['arms_icons', 'i_' + id]) : ITEM(id) && (ITEM(id).slot || ITEM(id).look) ? (need('kit_icons'), ['kit_icons', 'k_' + id]) : FAMILIARS[id] ? (FAMILIARS[id].kind === 'blade' ? (need('famarms'), ['famarms', 'icon_' + id]) : ['fam', 'icon_' + id]) : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
 export const owns = (id) => G.save[ownList(id)].includes(id);
 // Something found drops from the top edge on a slim tab (src/ui.js) in the order it was found: { item: id } or
 // { vial: true }. A second draught while the first tab still hangs only moves its tally on.
@@ -54,6 +54,7 @@ export function found(b) {
 export function grant(id, quiet = false) {
   const s = G.save, k = kindOf(id); if (!k || owns(id)) return false;
   s[ownList(id)].push(id);
+  if (k === 'chart') G.ink = { area: ITEM(id).area };   // its rooms ink themselves onto the corner map (src/ui.js)
   if (k === 'ring') { if (!s.eq.ring1) s.eq.ring1 = id; else if (!s.eq.ring2) s.eq.ring2 = id; }
   else if (k !== 'weapon' && k !== 'fam' && k in s.eq && !s.eq[k]) s.eq[k] = id;
   if (!quiet) { sfx('get'); found({ item: id }); storeSave(); }
