@@ -5,6 +5,9 @@ import { vista } from './vistas.mjs';
 import { mix, Img, rng, hash } from './px.mjs';
 import { ENV as E, PHOBOS as P } from './palette.mjs';
 import { commissions } from '../../src/districts.js';
+import { statueKnight, stand } from './panels/_statue.mjs';
+import { banner as veeBanner, seal as veeSeal, livery, LIVERY } from './heraldry.mjs';
+import { sculpt, rampOf } from './panels/_atelier.mjs';
 const {sin,cos,PI,abs,min,max,round:R,floor}=Math;
 const B=E.bronze, I=E.iron, G=E.gold, D=E.deep, W=E.wood;
 // Plates whose pier and bay caps came out brighter than the floor he walks in their districts (each cell's lit top
@@ -24,10 +27,13 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
      const d=i*i+j*j;if(d<=(r+.4)**2&&d>(r+.4-w)**2)px(x+i,y+j,c)
    }
  };
+ // a star is a boss of its metal, modelled from its own outline in the one light (it was a flat polygon)
  const star=(x,y,n,rad,inset,c,a=0)=>{
    const vertices=[];
    for(let i=0;i<2*n;i++){const t=i*PI/n+a,r=i%2?inset:rad;vertices.push(x+r*sin(t),y-r*cos(t))}
-   poly(c,...vertices)
+   const rp=rampOf(c);
+   if(!rp||rad<8)return poly(c,...vertices);
+   sculpt(N,Array.from({length:2*n},(_,j)=>[R(vertices[j*2]),R(vertices[j*2+1])]),rp.R,{bevel:rad>30?3:2,base:(rp.i+.5)/rp.R.length,contrast:.34,dome:.16})
  };
  function skyline(){
   const roof=(x,y,w,h,style)=>{
@@ -129,71 +135,29 @@ function plate(key,[stone,tint,horizon,device,sign],panel){
  function chain(x,y,h){
   for(let j=0;j<h;j++){let a=j%10;box(x-2,y+j,5,1,I[0]);px(x-1,y+j,I[a>1&&a<7?2:1]);px(x+1,y+j,I[a===2?5:3]);if(a===7||a===1)px(x,y+j,I[4])}
  }
- function emblem(x,y){
-   if(panel) {
-     star(x,y,5+seed%6,18,10,B[4],(seed%7)*PI/7);circle(x,y,9,T[1]);ring(x,y,9,B[5]);
-     if(seed%2)star(x,y,4,8,3,T[4]);else{circle(x,y,6,B[4]);circle(x-3,y-2,5,T[1])}
-   }else if(sign==='tower'){
-    box(x-10,y-9,21,19,B[4]);box(x-13,y-13,27,6,B[5]);for(let i=-12;i<=12;i+=8)box(x+i,y-17,4,5,B[5]);
-    box(x-3,y,7,11,T[0]);box(x-2,y-3,5,4,T[0]);for(let s of [-1,1])box(x+s*6,y-6,2,5,T[1]);
-    poly(B[4],x-13,y+10,x+14,y+10,x,y+16);
-   }else if(sign==='night'){
-     star(x,y,9,20,12,B[4]);circle(x,y,12,B[5]);circle(x-3,y-1,11,D[0]);circle(x-4,y,3,T[4])
-   }else if(sign==='crown'){
-     poly(B[5],x-13,y+9,x-18,y-10,x-6,y,x,y-16,x+6,y,x+18,y-10,x+13,y+9);
-     box(x-12,y+11,25,2,B[4]);circle(x,y+4,3,T[1])
-   }else{star(x,y,8,18,7,B[4]);circle(x,y,6,T[1]);circle(x,y,3,B[5])}
- }
+ // Velscour's V (tools/art/heraldry.mjs, docs/HERALDRY.md). Every device a plate bore (the moon in a star, the tower,
+ // the crown) is now his seal: a moulded boss of bell bronze, the V raised on a field of the district's colour.
+ const blue=T[2]!=null&&(T[2]>>16&255)>(T[2]&255)*1.8;   // a blue cloth never bears gold (that is Tessariel's): his V is steel on it
+ const VM=blue?E.marble.slice(3,8):G.slice(1,6), FIELD=T.slice(0,min(T.length,5));
+ function emblem(x,y,r=17){veeSeal(N,x,y,r,{R:B,field:FIELD,metal:VM,studs:r>=14?8:0})}
+ // The hangings: his banner in the district's livery, and his black war banner, torn (stdA and stdB of the plate)
  function standard(x,tail){
-   const y=267;
-   box(x-44,y-3,89,6,I[0]);box(x-43,y-2,87,2,B[3]);for(let s of [-1,1])circle(x+s*43,y-1,4,B[5]);
-   for(let i=-31;i<=31;i++){
-    let end=tail?123+R(16*sin(i*.2))+pick(6):179-R(abs(i)*.97);
-    for(let j=0;j<end;j++){
-      let t=R(1.4+sin(i*.31+j*.009)*.75+sin(i*.12)*.58);
-      let c=T[max(0,min(3,t))];
-      if(abs(i)===31||end-j===1)c=D[0];else if(abs(i)===27||end-j===5)c=B[t+1];else if(abs(i)===24||j===17)c=B[3];
-      if(j<4&&abs(i)%12<5)continue;px(x+i,y+j,c)
-    }
-   }
-   ring(x,y+62,23,B[3]);ring(x,y+62,21,B[2]);emblem(x,y+62);
-   for(let s of [-1,1])line(x+s*18,y+83,x,y+111,B[3])
+   const img=new Img(96,202);
+   const kind=seed%3, second=kind===1&&!blue?LIVERY.gold:LIVERY.war;   // the second hanging is cut, torn and coloured by district
+   veeBanner(img,tail?{cx:48,top:8,w:[60,52,56][kind],len:[176,168,150][kind],livery:second,tail:['swallow','point','square'][kind],rag:[14,0,20][kind],seed:seed%97+3,lean:kind?.14:-.16,crown:true}
+     :{cx:48,top:8,w:62,len:184,livery:livery(FIELD,VM),tail:'point',seed:seed%89+1,crown:true});
+   img.outline(tail?second.ink:FIELD[0],{only:(i,j)=>j>3});
+   N.blit(img,x-48,256)
  }
- function sentry(x,y,s){
-   const z=(u,v)=>[x+s*u,y+v],shape=(c,...a)=>poly(c,...a.flatMap(([i,j])=>z(i,j)));
-   // Greaves, divided surcoat and four plates of the hanging tassets.
-   shape(T[0],[-43,3],[-37,-138],[12,-130],[37,0]);
-   for(const d of [-1,1]){
-     const u=x+13*d;
-     box(u-8,y-66,17,66,I[0]);box(u-6,y-56,13,54,C[2]);box(u+1,y-54,4,49,C[4]);
-     box(u-11,y-6,22,6,C[3]);box(u-8,y-3,18,2,C[1]);
-     for(let i=0;i<3;i++)box(u-7,y-43+i*5,15,2,B[3])
-   }
-   shape(I[0],[-32,-145],[1,-151],[31,-134],[17,-81],[-20,-80]);
-   shape(C[3],[-31,-141],[0,-150],[25,-135],[14,-94],[0,-85],[-19,-95]);
-   shape(C[5],[0,-146],[20,-136],[11,-104],[1,-94]);
-   shape(C[2],[-24,-135],[0,-124],[2,-94],[-16,-99]);
-   for(let i=0;i<4;i++){const Y=y-87+i*7;box(x-21-i,Y,42+2*i,8,I[0]);box(x-19-i,Y+1,38+2*i,5,C[2]);box(x+i,Y+2,18,2,C[4])}
-   shape(T[1],[-8,-90],[10,-89],[8,-38],[0,-26],[-8,-41]);line(x,y-84,x,y-37,B[4]);
-   for(let d of [-1,1]){
-     const u=x+27*d;circle(u,y-132,17,C[1]);circle(u+2,y-134,15,C[3]);circle(u+5,y-138,9,C[4]);
-     for(let j=0;j<6;j++){box(u-9,y-123+j*6,19,8,I[0]);box(u-7,y-122+j*6,16,5,C[2]);box(u+2,y-121+j*6,5,3,C[4])}
-     line(u-13,y-128,u+13,y-128,B[4])
-   }
-   // The visor turns towards the stair. The spear butt stands on the dais.
-   circle(x,y-164,18,I[0]);circle(x,y-164,16,C[3]);circle(x+4,y-167,11,C[4]);
-   shape(C[2],[-13,-166],[18,-165],[15,-143],[4,-137],[-12,-144]);
-   shape(I[0],[-9,-164],[19,-167],[18,-159],[4,-156]);
-   for(let i=0;i<4;i++)line(x+s*(2+i*3),y-154,x+s*(3+i*3),y-145,C[0]);
-   shape(B[3],[-15,-168],[-22,-197],[-8,-183],[0,-203],[8,-182],[18,-194],[13,-170]);
-   line(x-13,y-169,x+15,y-169,B[5]);circle(x,y-175,4,T[3]);
-   const u=x+43*s; box(u-2,y-183,5,183,W[0]);box(u,y-183,2,182,B[3]);
-   star(u,y-190,4,20,6,C[4]);line(u,y-214,u,y-174,B[5]);
-   for(let i=0;i<4;i++){box(u-6,y-105+i*4,11,4,I[0]);box(u-4,y-105+i*4,9,2,C[4])}
-   shape(I[1],[-49,-111],[-25,-118],[-4,-111],[-6,-65],[-27,-40],[-46,-65]);
-   shape(B[4],[-47,-109],[-25,-115],[-6,-109],[-9,-66],[-27,-43],[-44,-65]);
-   shape(T[1],[-44,-106],[-25,-112],[-9,-106],[-12,-66],[-27,-48],[-41,-67]);
-   emblem(x-s*26,y-83)
+ // A statue knight of the garrison (tools/art/panels/_statue.mjs), his plinth's foot on (x, y): no two districts'
+ // the same (what he is cut or cast from, his helm, crest and stance come of the district's name); s: his weapon hand
+ const HELMS=['horned','horned','great','horned','horned'],CRESTS=['none','crown','plume','none'],STANCES=['spear','halberd','sword','rest'];
+ function sentry(x,y,s,o={}){
+   const lift=C.length>=7?C.slice(C.length-6>1?2:1):I.slice(0);   // cut from the district's stone, two steps clear of its wall
+   const mats=[[lift,null],[I,null],[B,E.verdigris]],[Rm,age]=mats[seed%3];
+   const st=statueKnight({H:166,R:Rm,age,helm:HELMS[(seed>>2)%5],crest:CRESTS[(seed>>5)%4],stance:STANCES[(seed>>7)%4],side:s,cape:(seed>>9)%2===0,
+     plinth:{h:22,R:C.length>=6?C:I},seed:seed%251,weather:.3+(seed%5)*.12,...o});
+   stand(N,st,x,y,{shadow:false});return st
  }
  function dais(){
    for(let j=0;j<3;j++){let x=65-j*9,y=514+j*10;box(x,y,320-2*x,10,C[0]);box(x+1,y,318-2*x,7,C[2]);box(x,y,320-2*x,1,C[4]);box(x+6,y+3,308-2*x,1,B[3])}
