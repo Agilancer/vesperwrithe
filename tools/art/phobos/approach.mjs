@@ -164,7 +164,7 @@ function castleGate(r) {
 
 // ================================================================ the gate passage before the Captain's yard
 function passage(r) {
-  const B = mk(r, S0), K = B.K, P = B.P; B.torch(72, 150, { r: 130 }).torch(588, 214, { r: 130 }); cresset(B, 232, 32, 150, { r: 170 }); cresset(B, 428, 32, 118, { r: 150 }); B.torch(500, 262, { r: 130 });
+  const B = mk(r, S0), K = B.K, P = B.P; B.torch(72, 150, { r: 130 }).torch(588, 214, { r: 130 }); cresset(B, 232, 32, 150, { r: 170 }); B.torch(500, 262, { r: 130 });
   wall(K, 0, 640, 32, f, { seed: 4 }); niche(K, hole(150, 236, 92, 128, 0.6), {}); bays(K, [16, 232, 428], 150, 60, 32, (x) => (x < 100 ? 256 : f)); for (const [x, y] of [[124, 66], [330, 66]]) kingHead(K, x, y, 11, { z: 16, mt: { ...KING, b: 2.9 } });
   B.dusk(16, 624, 32, 110, 1); pits(B); B.back(); cloths(P, [[304, 88, 48, 118]]); standSt(P, statue(96, 11), 150, 236); return fin(B, { embers: [] });
 }
@@ -181,7 +181,7 @@ const statue = (h, seed, o = {}) => statueKnight({ H: h, R: E.iron, helm: 'horne
 
 // ================================================================ the warded gate, and its lodge
 function wardedGate(r) {
-  const B = mk(r, S0), K = B.K, P = B.P; B.torch(900, 214).torch(1150, 214); for (const [x, y] of [[156, 128], [440, 150], [690, 176]]) wardLamp(K, x, 32, y); P.lamps.push({ x: 156, y: 250, z: 50, r: 190, k: 1.1, key: 3, free: 1 });
+  const B = mk(r, S0), K = B.K, P = B.P; B.torch(900, 214).torch(1150, 214); for (const [x, y] of [[156, 128], [548, 142], [690, 176]]) wardLamp(K, x, 32, y); P.lamps.push({ x: 156, y: 250, z: 50, r: 190, k: 1.1, key: 3, free: 1 });
   wall(K, 0, 700, 32, f, { seed: 14 }); wall(K, 700, 1280, 80, f, { seed: 19 }); bays(K, [16, 250], 176, 74, 32, f, { w: 22 }); bays(K, [420, 660], 176, 74, 32, f, { w: 22 }); string(K, 250, 420, 108, -8); niche(K, hole(156, f - 60, 60, 130, 0.6)); pylon(K, 98, f, 150); pylon(K, 214, f, 150); bays(K, [776, 1020, 1264], 190, 108, 80, f, { w: 20 }); for (const x of [898, 1142]) niche(K, hole(x, f, 92, 146, 0.6));
   B.dusk(16, 720, 32, 120, 0.9); B.dusk(768, 1264, 80, 140, 0.9); pits(B); B.back(); standSt(P, statue(108, 5, { stance: 'spear' }), 898, f); standSt(P, statue(108, 8, { stance: 'spear', side: -1 }), 1142, f); return fin(B, { motes: [[70, 250, 120, 340, 7]], arcs: [[98, f - 158, 214, f - 158]] });
 }
@@ -200,7 +200,7 @@ function gildedGate(r) {
   B.dusk(16, 640, 32, 100, 0.7); B.dusk(664, 1264, 112, 166, 0.9); pits(B); B.back(); for (const [x, y, w] of [[136, 158, 44], [328, 158, 44], [515, 158, 44]]) { const I = new Img(w + 12, w * 2); shield(I, w / 2 + 6, 4, { w, livery: 'red' }); P.back.blit(I, x - w / 2 - 6, y); } return fin(B);
 }
 function casemate(r) {
-  const B = mk(r, S0), K = B.K, P = B.P; B.torch(66, 218).torch(474, 214, { r: 110 }).torch(586, 214, { r: 120 }); cresset(B, 330, 32, 130);
+  const B = mk(r, S0), K = B.K, P = B.P; B.torch(66, 218).torch(474, 214, { r: 110 }).torch(586, 214, { r: 120 }); cresset(B, 404, 32, 130);
   wall(K, 0, 640, 32, f, { seed: 34 }); bays(K, [16, 170], 160, 78, 32, f, { w: 20 }); bays(K, [330, 480, 624], 160, 78, 32, f, { w: 20 }); string(K, 16, 624, 172, -12); for (const x of [116, 522]) slit(K, x, 204, 54, -6, 0); bolts(K, 246, f, 8); shot(K, 150, f, 3); pavise(K, 186, f, 0);
   B.dusk(16, 624, 32, 110, 1); pits(B); B.back(); return fin(B);
 }
