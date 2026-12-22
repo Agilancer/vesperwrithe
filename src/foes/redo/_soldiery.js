@@ -92,7 +92,11 @@ export const soldier = (kind, B, stats = {}) => ({
     if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd -= e.rally > 0 ? 2 : 1; if (e.rally > 0) e.rally--; if (e.ncd > 0) e.ncd--; if (e.gcd > 0) e.gcd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
     run(e, F, B); const s = e.state, near = Math.abs(F.dx(e)), an = F.an(e);
-    if (near < F.st(e).w + 11 && e.ground && level(e, F) && (FREE[s] || (an && an.hit && (F.frame(e) < 2 || (!an.hit[F.frame(e)] && near < F.st(e).w + 8))))) F.step(e, -sgn(F.dx(e)));   // as he draws back for a blow he makes himself room, and gives it up again when the men behind push him in: he never stands in a man
+    // as he draws back for a blow he makes himself room, and when the men behind push him in he gives way until he has it again
+    // (`mk`: begun, he goes on to the end of it, not a pixel to and fro): he never stands in a man
+    const live = an && an.hit && an.hit[F.frame(e)], w = F.st(e).w;
+    if (near > w + 12 || live) e.mk = 0; else if (near < w + 8 || FREE[s] || F.frame(e) < 2) e.mk = 1;
+    if (near < w + 13 && e.ground && level(e, F) && (FREE[s] || (an && an.hit && (F.frame(e) < 2 || (!live && e.mk))))) F.step(e, -sgn(F.dx(e)));
     if (FREE[s]) {
       if (s === 'walk' && e.anim !== 'walk') e.state = 'idle';   // the core's footwork stood him still: he decides again
       if (F.p.dead) { if (s !== 'idle') rest(e, F); return; }
