@@ -109,6 +109,7 @@ function startStep(e) {
   if (name === 'pump' && e.bar === 'none') { e.bar = 'coals'; e.heat = 0.2; }   // a fresh bar into the fire
   if (name === 'walk') { const to = e.x0 + SMITHY[SCRIPT[e.si][1]]; e.to = to; e.face = to < e.sx ? -1 : 1; }
   play(e, name);
+  if (name === 'walk') e.f = (((4 - Math.round(Math.abs(e.to - e.sx) / 3)) % 8) + 8) % 8;   // so his last step ends on the frame he stands on (3 px a frame)
 }
 function smithEvent(e, ev, F) {
   const p = G.player, heard = p && Math.abs(p.x - e.sx) < 300;
@@ -128,7 +129,7 @@ function updateSmith(e) {
   const name = e.clip, C = clipOf('folk_smith', 'homunculus', name); if (!C) { need('folk_smith'); return; }
   const p = G.player;
   // he stops for Lord Straker between pieces of work (never with the hammer up), and goes back to it when he leaves
-  if (e.mode === 'work' && near({ x: e.sx, y: e.y }, 44) && !e.hammer && (name === 'pump' || name === 'walk' || name === 'inspect') && e.ft === 0 && e.f === 0) {
+  if (e.mode === 'work' && near({ x: e.sx, y: e.y }, 44) && !e.hammer && (name === 'pump' || name === 'walk' || name === 'inspect') && e.ft === 0 && e.f === (name === 'walk' ? 4 : 0)) {
     e.mode = 'greet'; e.face = p.x < e.sx ? -1 : 1; play(e, 'greet'); e.x = e.sx; e.chat = undefined; say(e, pickLine(VENDORS.homunculus.say.hello), 260);
   }
   if (e.mode !== 'work' && !near({ x: e.sx, y: e.y }, 96)) { e.mode = 'work'; startStep(e); }
