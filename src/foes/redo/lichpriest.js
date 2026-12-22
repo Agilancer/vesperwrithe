@@ -36,7 +36,7 @@ function drawChain(ctx, s, sx, sy, F) {
 }
 export default {
   kind: 'lichpriest',
-  stats: { bits: ['#7a1124', '#d9a633', '#cab19f', '#56c8ac'] },
+  stats: { fluid: 'soul', bits: ['#7a1124', '#d9a633', '#cab19f', '#56c8ac'] },
   cloth: [
     // the cope's two tails, the stole's ends, the mitre's lappets
     { at: 'copeF', w: [6, 6, 5, 5, 4, 3], seg: 3, ramp: CRIMSON.map((c, i) => CRIMSON[Math.max(0, i - 1)]), layer: 'back', g: 0.26, drag: 0.87, behind: -6, hold: 14, when: (e) => !e.hidden },
