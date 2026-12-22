@@ -36,7 +36,8 @@ export function tinted(img, color) { const c = canvasOf(img.width, img.height), 
 export const mirrored = (img) => { const c = canvasOf(img.width, img.height), x = c.getContext('2d'); x.translate(img.width, 0); x.scale(-1, 1); x.drawImage(img, 0, 0); return c; };
 
 export async function loadArt(onProgress = () => {}) {
-  const data = await askJson(BASE + 'art.json');
+  const [data, whole] = await Promise.all([askJson(BASE + 'art.json'), askJson(BASE + 'whole.json')]);
+  for (const [id, r] of Object.entries(whole)) ART.rooms[id] = Object.assign(r, { whole: true, img: blank() });
   if (alternate) Object.assign(data.atlases, await (await fetch(BASE + 'encounters.json')).json());
   ART.palette = data.palette || null;
   const jobs = []; let done = 0; const tick = () => onProgress(++done / jobs.length);
@@ -82,6 +83,20 @@ export function need(name) {
   }, () => { a.loading = false; a.again = performance.now() + 3000; });   // (it is wanted every tick: not asked for sixty times a second)
   return false;
 }
+// ---- rooms of the city and the castle painted whole at the bake (tools/bake_rooms.mjs; assets/whole.json says what each is
+// made of): far too many to hold, so a room's pictures are asked for when he is in it or a door or a stair away, and let go
+// when he is further off (src/world.js enterRoom). Fetched is not unpacked: a browser unpacks a picture when it is first drawn.
+const blank = () => ({ back: [], tiles: [], front: [] });
+export const wholeOf = (id) => { const r = ART.rooms[id]; return r && r.whole ? r : null; };
+export function needRoom(id) {
+  const r = wholeOf(id); if (!r || r.ready) return true; if (r.loading || r.again > performance.now()) return false;
+  r.loading = true; const got = blank(), jobs = []; let cloth = null;
+  for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((s, i) => { if (s) jobs.push(loadImg(s.src || s).then((im) => { got[k][i] = im; })); });
+  if (r.poolSrc) jobs.push(loadImg(r.poolSrc).then((im) => { got.pools = im; }, () => {}));   // (without it its candles only light themselves)
+  if (r.cloth) jobs.push(loadImg(r.cloth.src).then((im) => { cloth = im; }, () => {}));   // (without it its flags hang as painted)
+  Promise.all(jobs).then(() => { r.loading = false; r.img = got; if (r.cloth) r.cloth.img = cloth; r.ready = true; }, () => { r.loading = false; r.again = performance.now() + 3000; }); return false;
+}
+export function keepRooms(ids) { for (const [id, r] of Object.entries(ART.rooms)) if (r.whole && r.ready && !ids.has(id)) { r.ready = false; r.img = blank(); r.flags = null; if (r.cloth) r.cloth.img = null; } for (const id of ids) needRoom(id); }
 // a far country's pictures (art.json `lazy: true`), fetched as they are wanted: the room he is in asks for its own and for
 // those of the rooms its doors lead to, and what neither names is let go (src/world.js enterRoom)
 const SKIES = {};

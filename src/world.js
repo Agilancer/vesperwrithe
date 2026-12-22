@@ -8,7 +8,7 @@ import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt, deckHead } from './rooms.js';
 import { rng, hashStr } from './castle.js';
-import { ART, draw, need, needSky, keepSkies, atlasMeta, isLazy, trimArt } from './assets.js';
+import { ART, draw, need, needSky, keepSkies, wholeOf, needRoom, keepRooms, atlasMeta, isLazy, trimArt } from './assets.js';
 import { G, clamp } from './state.js';
 import { sweepKit, composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed, sref } from './areakit.js';
 import { applyEdits } from './roomedits.js';
@@ -78,7 +78,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 
 // a room he is about to be carried to (a warp, which takes its time): its tileset and props start loading now, so the
 // ground isn't bare for a frame when he arrives
-export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
+export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (wholeOf(id)) { needRoom(id); need('townair'); skiesOf(t).forEach(needSky); return; } if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
 // the far country's pictures a room of the Gallowswood is seen against (src/woods.js wsky, wfore)
 const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : []);
 
@@ -88,8 +88,9 @@ export function enterRoom(id) {
   G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   G.graceT = G.tick + 18;   // a moment as he comes in before its foes move or touch him (src/foes.js updateFoes): nothing strikes him on the frame he arrives
   // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
-  for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t?.town || (t && ART.rooms[t.id]?.air)) need('townair'); else if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
-  for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
+  const by = new Set([id, ...G.room.doors.map((d) => d.to), ...(G.room.links || []).map((l) => l.to)]); keepRooms(by);   // the rooms painted whole: this one's pictures and its neighbours'
+  for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t?.town || (t && (ART.rooms[t.id]?.air || wholeOf(t.id)))) need('townair'); else if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
+  for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit && !wholeOf(t.id)) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
   keepSkies(new Set([G.room, ...G.room.doors.map((d) => ROOMS[d.to])].flatMap(skiesOf)));
   G.art = G.room.gen ? paintRoom(G.room) : ART.rooms[id];
   if (!alternate) return;
@@ -107,8 +108,8 @@ export function enterRoom(id) {
 // One still waiting is painted every second and a half with what has come, so one slow picture never keeps the rest dark.
 const LATE = 90;
 export function decoReady() {
-  const a = G.art; if (!a || !(a.plateWait || a.kitWait || a.decoWait || a.failed)) return null;
-  const ready = a.failed ? false : a.plateWait ? prepared(G.room) : a.kitWait ? kitReady(G.room) : need(a.decoWait);
+  const a = G.art; if (!a || !(a.plateWait || a.kitWait || a.decoWait || a.roomWait || a.failed)) return null;
+  const ready = a.failed ? false : a.roomWait ? needRoom(G.roomId) : a.plateWait ? prepared(G.room) : a.kitWait ? kitReady(G.room) : need(a.decoWait);
   if (!ready) { if (a.paintT === undefined) a.paintT = G.tick; if (G.tick - a.paintT < LATE) return null; }
   G.art = paintRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
 }
@@ -138,9 +139,20 @@ function patternOf(atlas, name) {
   const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; c.getContext('2d').drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
   return (pats[key] = c.getContext('2d').createPattern(c, 'repeat'));
 }
+// a room painted whole whose pictures are still on their way: its shape alone, its walks edged, so nobody stands on nothing
+function silhouette(r, whole) {
+  const out = { w: whole.w, h: whole.h, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: whole.lights, pools: whole.pools, roomWait: true };   // (pools: spawnRoom gives each candle its patch of light now, for when the pictures come)
+  for (let sx = 0; sx < whole.w; sx += 1024) { const sw = Math.min(1024, whole.w - sx), c = canvasFor(sw, whole.h), t = c.getContext('2d'); t.clearRect(0, 0, sw, whole.h);
+    for (let y = 0; y < r.h; y++) for (let x = sx / TILE; x < (sx + sw) / TILE; x++) { const g = r.g[y * r.w + x], X = x * TILE - sx, Y = y * TILE; if (g === T.AIR) continue;
+      if (g === T.SOLID) { t.fillStyle = '#1a1730'; t.fillRect(X, Y, TILE, TILE); if (y && r.g[(y - 1) * r.w + x] !== T.SOLID) { t.fillStyle = '#6a7095'; t.fillRect(X, Y, TILE, 1); } }
+      else if (g === T.PLAT) { t.fillStyle = '#6a7095'; t.fillRect(X, Y, TILE, 2); } else for (const k of [0, 8]) { t.fillStyle = '#6a7095'; t.fillRect(X + k, Y + ((g === T.UP) === !k ? 12 : 4), 8, 4); } }
+    out.layers.back.push(null); out.layers.tiles.push('c'); out.img.tiles.push(c); }
+  return out;
+}
 export const themeMeta = (th) => { const a = atlasMeta('tiles_' + th); return (a && a.meta) || a || {}; };
 export function composeRoom(r) {
   while (used.length) pool.push(used.pop());
+  const whole = wholeOf(r.id); if (whole) { r.treads = 4; return needRoom(r.id) ? whole : silhouette(r, whole); }   // painted whole at the bake
   if (r.kit) return settle(composeKit(r, canvasFor));   // a room laid out by hand from its area's library (src/areakit.js; settle: its flags' covers, src/flags.js)
   const W = r.w, H = r.h, pw = W * TILE, ph = H * TILE, at = 'tiles_' + r.theme, A = ART.atlases[at], save = G.save;
   const has = (n) => A && A.frames[n];
@@ -420,7 +432,8 @@ export function drawSky(ctx, cx, cy) {
   // a lazy tileset is kept while its room is up (asked for every frame, so the least-used one let go is never the
   // ground he stands on: src/assets.js MAXLAZY)
   if ((t & 31) === 0 && isLazy('tiles_' + th)) { need('tiles_' + th); for (const a of G.room.atl || []) need(a); }
-  if (G.room.kit || (G.room.gen && G.room.par && G.room.par.length)) return drawKitSky(ctx, cx, cy);   // (a grown room the room editor has given layers behind it: they are its sky)
+  if (wholeOf(G.room.id) && !G.room.wsky) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); return; }   // painted whole, and no sky over it: nothing behind its walls
+  if (!G.room.wsky && (G.room.kit || (G.room.gen && G.room.par && G.room.par.length))) return drawKitSky(ctx, cx, cy);   // (a grown room the room editor has given layers behind it: they are its sky)
   if (th === 'road') {
     const lift = (G.rh - G.wh - cy); // how far above the bottom of the room the camera sits
     // In a view shorter than the road's own (a phone held flat) the night rides up with the camera's lowest place, so the
@@ -457,7 +470,7 @@ export function drawSky(ctx, cx, cy) {
     for (const L of G.room.wsky.L) {
       if (L.plumes) { const y = Math.round(G.wh - L.y + lift * L.p), x = Math.round(-gx * L.p); for (let sx = ((x % L.w) + L.w) % L.w - L.w * 2; sx < G.ww + 80; sx += L.w) drawPlumes(ctx, 'tiles_woods6', L.plumes, sx, y); continue; }   // the city's smoke, going up behind its roofs (src/plumes.js)
       const s = S[L.s]; if (!s) { needSky(L.s); continue; } const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
-      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; } }
+      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; G.moonSY = y; } }
       else if (L.at !== undefined) { const x = Math.round(L.at + Math.round(G.ww / 2) - 320 - (gx + 2560) * L.p); if (x < G.ww && x + s.w > 0) ctx.drawImage(s.img, x, y); }   // one picture, in one place
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
@@ -504,7 +517,9 @@ export function drawLayer(ctx, k, cx, cy) {
   // Candle pools restore small circles of the baked background between layers.
   if (k === 'tiles') thresholds(ctx,G.room,cx,cy);
   if (k === 'back') skyline(ctx,G.room,G.ww,G.wh,cx,cy);
-  const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
+  const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const R = G.art.layers[k][i].runs;
+    if (R) { for (const [X, Y, w, h, u, v] of R) { const x = Math.round(X - cx), y = Y + Math.round(-cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > 0) ctx.drawImage(im[i], u, v, w, h, x, y, w, h); } continue; }   // a layer kept in cells (tools/bake_rooms.mjs)
+    const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
   drawFlags(ctx, k, cx, cy);   // the flags of this layer, in the wind (src/flags.js)
   if(k==='tiles')detailCrossing(ctx,G.room,cx,cy);
   if (!alternate) return;

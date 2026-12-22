@@ -5,7 +5,7 @@ export const cast = [
   // number, name, room, soles, half width, height, repertoire
   [1,"Coffin Stag","woods_5",1704,304,23,62,"antler bier clutch"],
   [2,"Skinwalker","woods_8",632,720,14,79,"maul pelt bound"],
-  [3,"Hanging Legionnaire","barbican_b",280,368,13,87,"pendulum saber"],
+  [3,"Hanging Legionnaire","barbican_b",376,768,13,87,"pendulum saber"],
   [4,"Gutter Bishop","rookeries_1",312,368,19,68,"spout plummet"],
   [5,"Iron Auctioneer","chainmarket_1",312,368,23,79,"scales hammer bid"],
   [6,"Pickpocket Saint","chainmarket_4",168,368,13,54,"swipe alms"],

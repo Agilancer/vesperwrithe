@@ -17,7 +17,7 @@ function check(r) {
   const climbs = (x, y, d) => { const t = at(x, y); return (t === T.UP ? 1 : t === T.DOWN ? -1 : 0) === d && flightAt(r, x, y) === 'bridge'; };   // a bridge flight that climbs the way he walks (src/rooms.js)
   const free = (x0, x1, y0, y1) => { for (let y = Math.max(0, y0); y <= y1; y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!passT(at(x, y))) return false; return true; };
   const drop = (x, y) => { for (let yy = Math.max(1, y); yy < H; yy++) if (stand(x, yy)) return yy; return -1; };
-  const wet = new Set(); for (const q of r.liquids || []) for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) wet.add(x + ',' + y);
+  const wet = new Set(); for (const q of r.liquids || []) if (!q.wade) for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) wet.add(x + ',' + y);
   const up = 4;
   const reach = (sx, sy) => {
     const seen = new Set([sx + ',' + sy]), q = [[sx, sy]];

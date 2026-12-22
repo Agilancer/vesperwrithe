@@ -116,8 +116,8 @@ for (const [i, D] of DISTRICTS.entries()) {
 const inBox = (A, x, y, m = 0) => x >= A.box[0] - m && y >= A.box[1] - m && x < A.box[0] + A.box[2] + m && y < A.box[1] + A.box[3] + m;
 const counter = {};
 // a room of district A at map (x, y), named for its district (so the names do not move when other lands are added)
-function put(A, x, y, cw, ch, kind, style) {
-  const n = (counter[A.id] = (counter[A.id] || 0) + 1), r = new CastleRoom(A.id + '_' + n.toString(36), A, x, y, cw, ch, kind);
+function put(A, x, y, cw, ch, kind, style, as) {   // as: a name of its own, where a hand-laid plan keeps the ones it had
+  const n = as ? 0 : (counter[A.id] = (counter[A.id] || 0) + 1), r = new CastleRoom(A.id + '_' + (as || n.toString(36)), A, x, y, cw, ch, kind);
   r.style = style || (kind === 'room' && ch === 1 && cw >= 2 ? 'street' : 'in');
   for (const [cx, cy] of cellsOf(r)) occ.set(K(cx, cy), r.id);
   ROOMS[r.id] = r; A.rooms.push(r); return r;
@@ -243,9 +243,9 @@ function layout() {
   for (const D of DISTRICTS) { const A = AREA[D.id]; A.rooms = []; A.D = D; }
   // The Barbican: its yard just inside the gate passage
   const B = AREA.barbican;
-  const yard = put(B, -33, 1, 4, 1, 'room'); yard.hub = true; B.vest = yard;
-  yard.links.push({ dir: 'W', i: 0, j: 0, to: gate.id, ti: 2, tj: 0, f: FL, tf: GATE.F, hx: HX, bare: true });
-  gate.door(GATE.W - 1, GATE.F - 4, 1, 4, yard.id, 2, FL);
+  const yard = put(B, -33, 0, 4, 2, 'room'); yard.hub = true; B.vest = yard;
+  yard.links.push({ dir: 'W', i: 0, j: 1, to: gate.id, ti: 2, tj: 0, f: FL, tf: GATE.F, hx: HX, bare: true });
+  gate.door(GATE.W - 1, GATE.F - 4, 1, 4, yard.id, 2, CH + FL, { leaf: false });   // the passage runs straight out into the yard: no leaf on either side
   // the top of the Approach: the Gate Captain's arena, and the Castle Gate past it (its east side on the road)
   summit(AREA.approach);
   // every gatehouse and every district's first room, set down before anything grows; then each district grows
@@ -254,7 +254,7 @@ function layout() {
   for (const D of DISTRICTS) {
     const A = AREA[D.id], R = rng(7000 + hashStr(D.id) % 997);
     // a district whose whole plan is laid by hand (src/areas/) is not grown: it sets its own rooms down, its lord's too
-    if (HANDS[D.id]) { HANDS[D.id]({ A, room: (x, y, w, h, kind = 'room', o) => Object.assign(put(A, x, y, w, h, kind), o || {}), join, relink }); A.cells = A.rooms.reduce((n, q) => n + q.cw * q.ch, 0); continue; }
+    if (HANDS[D.id]) { HANDS[D.id]({ A, room: (x, y, w, h, kind = 'room', o) => Object.assign(put(A, x, y, w, h, kind, undefined, o && o.as), o || {}), join, relink }); A.cells = A.rooms.reduce((n, q) => n + q.cw * q.ch, 0); continue; }
     grow(A, R, D.shapes); stitch(A, R); if (D.id !== 'approach') lordRooms(A, R);
   }
   // loops, places to rest, warp stones, secrets and chests
