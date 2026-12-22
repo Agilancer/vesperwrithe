@@ -287,13 +287,13 @@ B.skullknight = { poise: 0.3, free: melee([55, 85]),
 // ------------------------------------------------------------------------------------------ the kinds
 const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas, hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.25, rare: 0.35, ...o });
 const kinds = {
-  knightcaptain: K('Knight-Captain', ['barracks', 'approach'], 48, 13, 3, 30, [6, 14], 10, 60, { armour: true, weak: ['crush', 'storm'], resist: ['slash', 'stab'] }),
+  knightcaptain: K('Knight-Captain', ['barracks', 'approach'], 48, 13, 3, 30, [6, 14], 11, 69, { armour: true, weak: ['crush', 'storm'], resist: ['slash', 'stab'] }),
   duellistduke: K('Duellist Duke', ['dukesrow'], 36, 11, 1, 30, [10, 20], 8, 56, { weak: ['crush', 'heavy'], resist: ['stab', 'thrust'], rare: 0.5 }),
   standardbearer: K('Iron Ward Standard-bearer', ['barracks'], 34, 9, 2, 24, [5, 12], 9, 58, { weak: ['crush', 'fire'], rare: 0.45 }),
   lich: K('Lich', ['magesrise', 'boneyards'], 40, 12, 1, 36, [8, 16], 8, 58, { weak: ['holy', 'crush'], resist: ['dark', 'ice', 'slash'], bloodless: true, rare: 0.55 }),
-  blackknight: K('The Black Knight', ['approach', 'dukesrow'], 56, 15, 3, 40, [8, 18], 10, 60, { armour: true, weak: ['holy', 'crush'], resist: ['slash', 'stab', 'dark'], rare: 0.55 }),
-  chainchampion: K("Chain Duke's Champion", ['chainmarket'], 46, 13, 2, 30, [8, 16], 14, 78, { armour: true, weak: ['thrust', 'stab'], resist: ['crush'], rare: 0.45 }),
-  skullknight: K('Skull Knight', ['boneyards'], 36, 11, 2, 24, [5, 12], 10, 60, { weak: ['crush', 'holy'], resist: ['slash', 'dark'] }),
+  blackknight: K('The Black Knight', ['approach', 'dukesrow'], 56, 15, 3, 40, [8, 18], 11, 68, { armour: true, weak: ['holy', 'crush'], resist: ['slash', 'stab', 'dark'], rare: 0.55 }),
+  chainchampion: K("Chain Duke's Champion", ['chainmarket'], 46, 13, 2, 30, [8, 16], 14, 71, { armour: true, weak: ['thrust', 'stab'], resist: ['crush'], rare: 0.45 }),
+  skullknight: K('Skull Knight', ['boneyards'], 36, 11, 2, 24, [5, 12], 11, 68, { weak: ['crush', 'holy'], resist: ['slash', 'dark'] }),
 };
 
 export default { id: 'lords', name: 'The Great of Phobos', kinds, ...drill(B) };

@@ -2,7 +2,7 @@
 import { Pen, E, ENV, HERO, GORE, INK, WHITE, VOID, biped, solveBiped, solveQuad, chain, wing, fr, tween, cycle, walkBiped, walkQuad, fade, bakeFamily, HALF,
   add, sub, vlerp, len, unit, perp, ray, loc, dir, mid, band, lerp, clamp , leapBiped, leapQuad } from './_elements.mjs';
 import { bakePlatedAs, unplated } from './_plated.mjs';
-import { kind as barnacleknight } from './_barnacleknight.mjs';
+import { kinds as PANOPLY } from './panoply/index.mjs';
 import { kind as bosun } from './_bosun.mjs';
 import { kind as tidepriest } from './_tidepriest.mjs';
 import { lampreyDraw, eelDraw } from './_deepworms.mjs';
@@ -512,7 +512,7 @@ Object.assign(KINDS, {
 
 // kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
 export const PLATE = {};
-PLATE.barnacleknight = barnacleknight();
+PLATE.barnacleknight = PANOPLY.barnacleknight();
 PLATE.bosun = bosun();
 PLATE.tidepriest = tidepriest();
 // the kinds drawn with the craft (_craft.mjs) keep their tones and clusters as painted: the finishing pass (_polish.mjs)

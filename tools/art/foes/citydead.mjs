@@ -12,7 +12,7 @@ import * as M from './_moves.mjs';
 import { Frame, ikp, ribbon } from '../rig.mjs';
 import { Img } from '../px.mjs';
 import { bakePlated, unplated, keepTone } from './_plated.mjs';
-import { kind as charnelknight } from './_charnelknight.mjs';
+import { kinds as PANOPLY } from './panoply/index.mjs';
 
 // plague bile: the sick olive of the plague-flesh into the grave-light green
 const BILE = [PH.plague[1], PH.plague[3], PH.necro[2], PH.necro[3], PH.necro[4]];
@@ -182,7 +182,7 @@ dress(DEFS.burnt, 'burnt');
 
 // the city's dead painted on the plate rig (see _plated.mjs): `PLATE.<id> = kind()`
 export const PLATE = {};
-PLATE.charnelknight = charnelknight();
+PLATE.charnelknight = PANOPLY.charnelknight();
 
 export function bake() {
   return bakeFamily('cd', unplated(DEFS, PLATE), (atlas, meta) => {

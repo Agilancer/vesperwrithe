@@ -5,7 +5,7 @@ import { Pen, E, ENV, HERO, INK, WHITE, biped, quad, ikp, chain, wing, fr, cycle
   add, sub, vlerp, len, unit, perp, ray, loc, bez, down, bipedDeath, mid, band, lerp, clamp, bayer, S, Cc , leapBiped, leapQuad } from './_elements.mjs';
 import { bakePlatedAs, unplated } from './_plated.mjs';
 import { wispDraw, cometDraw } from './_stars.mjs';
-import { kind as glacialknight } from './_glacialknight.mjs';
+import { kinds as PANOPLY } from './panoply/index.mjs';
 import { kind as astronomer } from './_astronomer.mjs';
 import { kind as frostarcher } from './_frostarcher.mjs';
 
@@ -368,7 +368,7 @@ export const KINDS = {
 
 // kinds painted on the plate rig, their clips in this family's form (see bakePlatedAs in _plated.mjs)
 export const PLATE = {};
-PLATE.glacialknight = glacialknight();
+PLATE.glacialknight = PANOPLY.glacialknight();
 PLATE.astronomer = astronomer();
 PLATE.frostarcher = frostarcher();
 // the kinds drawn with the craft keep their tones, clusters and glints as painted: the finishing pass (_polish.mjs) and

@@ -47,7 +47,7 @@ export default family('demons', 'The Infernal', {
     hurtThink: (e) => brake(e, 0.9),
   },
   hellknight: {
-    name: 'Hell Knight', areas: ['keep', 'spire'], hp: 64, atk: 16, def: 4, xp: 36, gold: [6, 16], w: 13, h: 75, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, weak: ['holy', 'ice', 'crush'], resist: ['fire', 'dark', 'slash', 'stab'],
+    name: 'Hell Knight', areas: ['keep', 'spire'], hp: 64, atk: 16, def: 4, xp: 36, gold: [6, 16], w: 13, h: 76, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, weak: ['holy', 'ice', 'crush'], resist: ['fire', 'dark', 'slash', 'stab'],
     shots: { wave: { n: 4, dur: 3 } },
     // black plate on a body of coals; it does not flinch while it swings. The greatsword goes up behind the helm, comes
     // down in a full arc, and where it bites the floor a wave of fire runs on along it
@@ -62,7 +62,7 @@ export default family('demons', 'The Infernal', {
       }
       if (e.state === 'attack') {
         blow(e, F);
-        if (once(e, F) === 0) { e.far = 0; F.sfx('swingHeavy'); F.shake(5); const x = e.x + e.face * Math.round(44 * HK); crawl(e, F, 'wave', x, e.face * 2.6, { up: 12, r: 8, life: 90 }); F.debris(x, e.y - 4, 6, ['#1c1222', '#3a2030', '#f47a18', '#ffd84a']); }
+        if (once(e, F) === 0) { e.far = 0; F.sfx('swingHeavy'); F.shake(5); const x = e.x + e.face * Math.round(66 * HK); crawl(e, F, 'wave', x, e.face * 2.6, { up: 12, r: 8, life: 90 }); F.debris(x, e.y - 4, 6, ['#1c1222', '#3a2030', '#f47a18', '#ffd84a']); }
         done(e, F, 90); return;
       }
       if (e.cd <= 0 && dx < 64 * HK && level(e, F, 40)) { F.face(e); return go(e, F, 'attack'); }
