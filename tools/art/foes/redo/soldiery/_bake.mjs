@@ -1,9 +1,10 @@
-// The blood-red line's own packs, a sheet a man: foe_rd_redspear, foe_rd_redsword, foe_rd_redshield, foe_rd_redhalberd.
+// The blood-red line's own packs, a sheet a man: foe_rd_redspear, foe_rd_redsword, foe_rd_redshield, foe_rd_redhalberd,
+// foe_rd_redbow, foe_rd_wallarcher, foe_rd_sergeant, foe_rd_watchman.
 //   node tools/art/foes/redo/soldiery/_bake.mjs [kind ...]     bakes them, into assets/art.json as it stands, under its lock
 // bakePack() is the form tools/art/packs/*.mjs have, for a full bake.
 import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
 import { applyRedo } from '../../_redo.mjs'; import { finishSheet } from '../../_relief.mjs';
-export const LINE = ['redspear', 'redsword', 'redshield', 'redhalberd'];
+export const LINE = ['redspear', 'redsword', 'redshield', 'redhalberd', 'redbow', 'wallarcher', 'sergeant', 'watchman'];
 export const bakePack = async (some) => { const kinds = Array.isArray(some) ? some : LINE, out = (await applyRedo({ atlas: { items: [] }, meta: { kinds: {} } }, 'soldiery')).filter((d) => kinds.includes(d.kind)).map(({ name, atlas, meta }) => ({ name, atlas, meta })); if (out.length < kinds.length) throw new Error('soldiery: a man did not bake'); return out; };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const f = 'assets/art.json', lock = 'assets/.art.lock', t0 = Date.now(), made = [];
