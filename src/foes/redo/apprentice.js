@@ -25,6 +25,7 @@ export default {
     // the hat's tip with its bobble, the hem he keeps treading on, a scroll come unrolled
     { at: 'hat', w: [3, 3, 2, 2, 2], seg: 3, ramp: ROBE, bob: { r: 2, ramp: STAR }, layer: 'front', g: 0.22, drag: 0.88, hold: 20 },
     { at: 'hem', w: [5, 5, 4, 4, 3], seg: 3, ramp: ROBE, alt: STAR, hem: 1, layer: 'back', g: 0.34, drag: 0.84, behind: -6, hold: 14 },
+    { at: 'sleeve', w: [4, 4, 3, 3], seg: 3, ramp: ROBE.map((c, i) => ROBE[Math.max(0, i - 1)]), layer: 'back', g: 0.3, drag: 0.86, hold: 14 },
     { at: 'scroll', w: [3, 3, 3, 3, 3, 3], seg: 3, ramp: LINEN, alt: ROBE, bands: 3, layer: 'back', g: 0.2, drag: 0.88, behind: -3, hold: 14 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = Math.round(F.irnd(24, 96) * 0.8); e.turn = 0; e.pat = 0; e.pz = 0; e.kb = 0; e.hideCd = 30; e.dg = 0; e.fi = -1; },

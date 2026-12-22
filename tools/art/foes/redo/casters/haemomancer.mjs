@@ -24,11 +24,11 @@ const HEAD = [
   '.hhHHHsSSTT',
   'qhhHHsSSSTTT',
   'qqhHssSkkkTT',
-  '.qhhssSkeEST',
+  '.qhhssSSkeTT',
   '.qhhsSSSSSTTn',
-  '..hhsSSSSSTn',
-  '..hhssSooSS',
-  '...hsSSSSS',
+  '..hhscSSSSTn',
+  '..hhssccSSS',
+  '...hsSoooS',
   '....ssSSs',
   '.....sss'];
 const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 1, 1, 1, 0, 0, 0, -1, -1, -2, -2], up: [-2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
@@ -36,7 +36,7 @@ const cache = new Map();
 function head(tilt, eye, pale) {
   const id = tilt + eye + (pale ? 'p' : ''); let g = cache.get(id); if (g) return g;
   const off = TILT[tilt], rows = HEAD.map((r, i) => ('.'.repeat(3 + off[i]) + r).padEnd(20, '.'));
-  g = grid(rows.join('\n'), { h: BLK[1], H: BLK[3], q: COAT[4], s: SKIN[pale ? 3 : 2], S: SKIN[pale ? 4 : 3], T: SKIN[pale ? 5 : 4], k: BLK[0], e: eye ? BLOOD[2] : BLK[1], E: eye > 1 ? HOT[5] : eye ? BLOOD[3] : BLK[2], n: SKIN[5], o: COAT[1] });
+  g = grid(rows.join('\n'), { h: BLK[1], H: BLK[3], q: COAT[4], s: SKIN[pale ? 3 : 2], S: SKIN[pale ? 4 : 3], T: SKIN[pale ? 5 : 4], k: BLK[1], c: SKIN[1], e: eye > 1 ? HOT[5] : eye ? BLOOD[3] : BLK[1], n: SKIN[5], o: COAT[2] });
   g.pivot = [8 + off[10], 11]; g.throat = [10 + off[11], 11];
   cache.set(id, g); return g;
 }
@@ -223,9 +223,11 @@ function paint(st, f) {
   // ---- his blood in the air
   let tip = cq;
   if (p.rib) st.part((L) => {
-    const q = P(cq), a = (j / 8) * Math.PI * 2, o = (t, r, ry) => [q[0] + Math.cos(a + t) * r, q[1] + 2 + Math.sin(a + t) * ry];
-    strand(L, [o(0, 9, 4), o(0.7, 10, 5), o(1.4, 9, 4), o(2.1, 7, 3)]); strand(L, [o(3.2, 8, 6), o(3.9, 10, 7), o(4.5, 8, 6)]);
-    L.rect(R(q[0]), R(q[1]) - 6 - (j & 1), 2, 3, BLOOD[3]); L.px(R(q[0]), R(q[1]) - 6 - (j & 1), HOT[5]);
+    // one ribbon: out of the cup, once round, and down to a drop
+    const q = P(cq), w = [0, 1, 1, 0, -1, -1, 0, 0][j & 7], v = [0, 0, 1, 1, 0, 0, -1, -1][j & 7];
+    strand(L, [[q[0], q[1] + 1], [q[0] + 4 + w, q[1] - 5], [q[0] + 9 + w, q[1] - 9 + v], [q[0] + 8, q[1] - 15 + v], [q[0] + 2 - w, q[1] - 16], [q[0] - 2 - w, q[1] - 11], [q[0] + 3, q[1] - 8]], false);
+    const t0 = [q[0] + 3, q[1] - 8], t1 = [q[0] + 10 + w, q[1] - 7 + v], t2 = [q[0] + 14 + w, q[1] - 2 + v]; L.line(R(t0[0]), R(t0[1]), R(t1[0]), R(t1[1]), BLOOD[3]); L.line(R(t1[0]), R(t1[1]), R(t2[0]), R(t2[1]), BLOOD[2]);
+    L.rect(R(t2[0]) - 1, R(t2[1]) + 1 + (j & 1), 2, 3, BLOOD[3]); L.px(R(t2[0]) - 1, R(t2[1]) + 1 + (j & 1), HOT[5]);
   });
   if (name === 'cast') {
     const fa = add(p.fh, [-4, 3]);

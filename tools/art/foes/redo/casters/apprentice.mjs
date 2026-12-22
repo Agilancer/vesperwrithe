@@ -15,16 +15,19 @@ const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ?
 
 // his head (pivot: the top of the neck): a fringe, one wide eye turned on him, ink on his nose; v 0 shut, 1 open, 2 startled
 const HEADS = [0, 1, 2].map((v) => grid(`
-  ..hhhhhh..
-  .hH455555.
-  .h4555555.
-  .h45${['44', 'mW', 'WW'][v]}55..
-  .h45${['mm', '5m', 'mW'][v]}i55.
-  .h3455555.
-  ..345${v === 2 ? 'rr' : 'r5'}5..
-  ..34555...
-  ...344....
-  ....33....`, { h: HAIR[2], H: HAIR[4], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], W: LINEN[4], i: ROBE[0], r: SKIN[1] }));
+  ....hh.......
+  ...hHhhhh....
+  ..hH4555555..
+  ..h455555555.
+  ..h45${['555', 'WWW', 'WWW'][v]}5555.
+  .hh45${['5555', 'WmmW', 'WWmW'][v]}5nn.
+  .hh45${['mmmm', 'WmmW', 'WmWW'][v]}5nin
+  ..h45${['555', 'WWW', 'WWW'][v]}55nn.
+  ..h455555555.
+  ..34555${v === 2 ? 'rr' : 'r5'}55..
+  ...3455555...
+  ....34444....
+  .....333.....`, { n: SKIN[5], h: HAIR[2], H: HAIR[4], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], W: LINEN[4], i: ROBE[0], r: SKIN[1] }));
 
 // ---------------------------------------------------------------- parts
 function puff(L, q, r, seed, Rp) {
@@ -41,7 +44,8 @@ function hand(L, q, ang, kind, S) {
   return J;
 }
 // the floppy hat (s up the crown, t to the front): its tip is the game's cloth
-function hat(L, J) {
+function hat(L, J0) {
+  const J = { pts: (a) => J0.pts(a.map(([s, t]) => [s * 1.35, t * 1.35])), at: (s, t) => J0.at(s * 1.35, t * 1.35) };   // (a hat cut for a grown man)
   sculpt(L, J.pts([[-0.6, -8], [1.4, -7], [1.8, 0], [1.4, 7.6], [-0.6, 9.4], [-2, 0]]), ROBE, { bevel: 1.4, base: 0.66, contrast: 0.6 });
   const m = sculpt(L, J.pts([[1.2, -5.2], [1.2, 5], [6, 3.8], [10, 2], [11.4, -1.4], [9, -3.8], [5, -4.6]]), ROBE, { bevel: 2.4, base: 0.6, contrast: 0.64 });
   L.poly(J.pts([[1.6, -5.2], [1.6, 5], [3.4, 4.6], [3.4, -5]]), (x, y) => (m.a(x, y) ? STARC[3] : 0));
@@ -52,37 +56,39 @@ function hat(L, J) {
 const base = () => ({ hip: [-1, -24], lean: 8, nod: 0, near: [8, 6], far: [6, 8], fk: 'curl', wand: 100, hat: 0, hatDown: 0, spark: 0, eyes: 1, sway: 0, toes: [3, 0, -4, 0], d: 0 });
 function paint(st, f, p) {
   const { P } = st, ox = st.frame.ox, oy = st.frame.oy, W = (q) => [q[0] - ox, q[1] - oy], j = f.j;
-  const JT = joint(P(p.hip), 180 - p.lean, 3), wT = (s, t) => W(JT.at(s, t)), SN = wT(14.5, 2), SF = wT(15, 3.6), TN = add(SN, p.near), TF = add(SF, p.far);
+  const JT = joint(P([p.hip[0], p.hip[1] * 0.8]), 180 - p.lean, 3), wT = (s, t) => W(JT.at(s, t)), SN = wT(11.4, 1.6), SF = wT(11.8, 3), TN = add(SN, [p.near[0] * 0.8, p.near[1] * 0.8]), TF = add(SF, [p.far[0] * 0.8, p.far[1] * 0.8]);   // (a boy: short in the leg and the arm)
   let wF = TF, tipW = TN;
   const arm = (L, S, T, kind, far) => {
-    const el = ikp(S, T, 7.5, 7.5, 1).mid, Rb = far ? ROBE_F : ROBE, Sk = far ? SKIN_F : SKIN;
-    st.limb(L, el, T, 1.5, 1.2, Sk, { bevel: 1, base: 0.66, contrast: 0.5 });
-    st.limb(L, S, el, 2.8, 3.2, Rb, { belly: 0.1, bevel: 2, base: 0.6, contrast: 0.6 });
-    const A = P(el), Jc = joint(A, angOf(P(S), A), 3); sculpt(L, Jc.pts([[-2.4, -3.6], [1, -3.8], [1.6, 0], [1, 3.8], [-2.4, 3.6]]), far ? dim(LINEN, 2) : dim(LINEN, 1), { bevel: 1.2, base: 0.6, contrast: 0.5 });   // the sleeve rolled in a fat cuff at the elbow
-    return hand(L, P(T), angOf(A, P(T)), kind, Sk);
+    const el = ikp(S, T, 6, 6, 1).mid, Rb = far ? ROBE_F : ROBE, Sk = far ? SKIN_F : SKIN, A = P(el), B = P(T), u = [(B[0] - A[0]) / 6, (B[1] - A[1]) / 6];
+    const J = hand(L, B, angOf(A, B), kind, Sk);
+    st.limb(L, S, el, 2.6, 3, Rb, { belly: 0.1, bevel: 2, base: 0.6, contrast: 0.6 });
+    sculpt(L, [add(A, [-1, -3]), add(B, [u[0] * 2, u[1] * 2 - 3]), add(B, [u[0] * 4, u[1] * 4 - 1]), add(B, [u[0] * 3, u[1] * 3 + 6]), add(B, [u[0], u[1] + 7.4]), add(A, [-1, 3.4])], Rb, { bevel: 2, base: 0.62, contrast: 0.62 });   // the sleeve runs on past his hand and droops
+    const m0 = add(B, [u[0] * 3.4, u[1] * 3.4 - 0.6]), m1 = add(B, [u[0] * 2.6, u[1] * 2.6 + 5.4]); L.line(m0[0], m0[1], m1[0], m1[1], Rb[0]);
+    return J;
   };
   st.part((L) => { arm(L, SF, TF, p.fk, true); wF = add(mix(SF, TF, 0.5), [0, 3]); });
   // ---- the robe: too long, pooled about his boots; a knee and a boot as he walks
-  const toe = (L, x, up, far) => { const q = P([x, -up]).map(R); L.rect(q[0] - 1, q[1] - 3, 7, 3, HAIR[far ? 1 : 2]); L.rect(q[0] + 2, q[1] - 4, 4, 1, HAIR[far ? 2 : 4]); L.rect(q[0] - 1, q[1] - 1, 8, 1, HAIR[0]); };
-  st.part((L) => { toe(L, p.toes[2], p.toes[3], true); if (!p.toeFront) toe(L, p.toes[0], p.toes[1], false); });
-  const hemB = [-14 - p.d + p.sway, -2];
+  const toe = (L, x, up, far) => { const q = P([x + 3, -up]).map(R); L.rect(q[0] - 1, q[1] - 4, 9, 4, HAIR[far ? 1 : 2]); L.rect(q[0] + 3, q[1] - 5, 5, 1, HAIR[far ? 2 : 3]); L.rect(q[0] + 4, q[1] - 4, 4, 1, HAIR[far ? 2 : 4]); L.rect(q[0] - 1, q[1] - 1, 10, 1, HAIR[0]); };   // shoes he will grow into
+  st.part((L) => toe(L, p.toes[2], p.toes[3], true));
+  const hemB = [-16 - p.d + p.sway, -2];
   st.part((L) => {
-    const hu = p.hemUp || 0, top = [JT.at(2, -6), JT.at(1, -2), JT.at(1, 2), JT.at(2, 6)], hem = [[hemB[0], -1 - hu], [-6 + p.sway * 0.6, -hu * 0.7], [2 + p.sway * 0.6, -hu * 0.6], [9 + p.d + p.sway, -1 - hu * 0.4]].map(P);
+    const hu = p.hemUp || 0, top = [JT.at(2, -5.4), JT.at(1, -2), JT.at(1, 2), JT.at(2, 5.4)], hem = [[hemB[0], -1 - hu], [-6 + p.sway * 0.6, -hu * 0.7], [2 + p.sway * 0.6, -hu * 0.6], [12 + p.d + p.sway, -1 - hu * 0.4]].map(P);
     drape(L, top, hem, ROBE, { folds: 5, depth: 0.34, base: 0.52, lean: 0.14, trim: dim(STARC, 2), trimW: 2, phase: p.sway * 0.2 });
-    if (p.knee) { const q = P([p.knee[0], -12]); sculpt(L, [[q[0] - 2.5, q[1] - 5], [q[0] + 2, q[1] - 4], [q[0] + 3.2, q[1] + 1], [q[0] + 1.5, q[1] + 6], [q[0] - 2, q[1] + 5]], ROBE, { bevel: 2, base: p.knee[1] ? 0.76 : 0.64, contrast: 0.5 }); }
-    if (p.toeFront) toe(L, p.toes[0], p.toes[1], false);
+    if (p.knee) { const q = P([p.knee[0], -10]); sculpt(L, [[q[0] - 2.5, q[1] - 5], [q[0] + 2, q[1] - 4], [q[0] + 3.2, q[1] + 1], [q[0] + 1.5, q[1] + 6], [q[0] - 2, q[1] + 5]], ROBE, { bevel: 2, base: p.knee[1] ? 0.76 : 0.64, contrast: 0.5 }); }
+    if (!p.hemUp) for (const [x, w2] of [[hemB[0] + 4, 5], [11 + p.d + p.sway, 4], [-3 + p.sway, 4]]) sculpt(L, [[x - w2, 0], [x - w2 * 0.4, -3.4], [x + w2 * 0.5, -2.6], [x + w2, 0]].map(P), ROBE, { bevel: 1.4, base: 0.68, contrast: 0.5 });   // the hem bunched on the floor
+    toe(L, p.toes[0], p.toes[1], false);
   }, { sep: ROBE[0] });
   // ---- his narrow trunk in it, the satchel on its strap, scrolls sticking out
-  const bag = wT(3, -6.6);
+  const bag = wT(2.4, -6);
   st.part((L) => {
-    sculpt(L, JT.pts([[0, -6], [8, -5.6], [14, -5], [17.6, -1.5], [17, 3], [12, 5.4], [6, 5.8], [0, 6.2]]), ROBE, { bevel: 3, base: 0.6, contrast: 0.62 });
-    const a = JT.at(16.4, 3.6), b = JT.at(5, -5.4); L.line(a[0], a[1], b[0], b[1], BAG[3]); L.line(a[0] + 1, a[1], b[0] + 1, b[1], BAG[1]);
+    sculpt(L, JT.pts([[0, -5.4], [6, -5], [11, -4.2], [14, -1.2], [13.6, 2.6], [10, 4.6], [5, 5.2], [0, 5.6]]), ROBE, { bevel: 3, base: 0.6, contrast: 0.62 });
+    const a = JT.at(13, 3), b = JT.at(4, -5); L.line(a[0], a[1], b[0], b[1], BAG[3]); L.line(a[0] + 1, a[1], b[0] + 1, b[1], BAG[1]);
     const q = P(bag); for (const [dx, an, l] of [[-1, 196, 8], [2, 172, 7]]) tube(L, [add(q, [dx, 0]), add(add(q, [dx, 0]), dir(an), l)], 1.6, LINEN, 3, { flat: true });
     sculpt(L, [add(q, [-4, -1]), add(q, [4, -1.6]), add(q, [4.6, 6]), add(q, [-3.4, 6.6])], BAG, { bevel: 1.6, base: 0.62, contrast: 0.6 }); L.line(q[0] - 4, q[1] + 2, q[0] + 4, q[1] + 1.4, BAG[1]); L.rect(R(q[0]), R(q[1] + 2), 2, 2, STARC[4]);
   }, { sep: ROBE[0] });
   // ---- the head and the hat that will not stay up
-  const N = add(wT(17.8, 2.2), [p.nod * 0.12, 0]), JH = joint(P(add(N, [0.4 + p.hatDown * 0.3, -9.2 + p.hatDown])), 188 - p.hat, 3);
-  st.part((L) => { tube(L, [P(wT(16.6, 2)), P(add(N, [0, -1]))], 2, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [4, 9], N); }, { sep: SKIN[0] });
+  const N = add(wT(14.2, 2), [p.nod * 0.12, 0]), JH = joint(P(add(N, [-1.8 + p.hatDown * 0.3, -9.6 + p.hatDown])), 202 - p.hat, 3);   // (slumped back over one ear)
+  st.part((L) => { tube(L, [P(wT(13.2, 1.8)), P(add(N, [0, -1]))], 2, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [5, 12], N); }, { sep: SKIN[0] });
   st.part((L) => hat(L, JH), { sep: ROBE[0] });
   // ---- the wand arm
   st.part((L) => {
@@ -93,7 +99,7 @@ function paint(st, f, p) {
   if (p.ward) st.part((L) => { for (let a = 200; a <= 340; a += 5) if ((a / 5 + j) % 4 !== 0 || p.ward > 1) { const q = P([Math.cos((a * Math.PI) / 180) * 15 + ((a + j * 7) % 3) - 1, -2 + Math.sin((a * Math.PI) / 180) * (27 + (j & 1))]).map(R); L.rect(q[0], q[1], a % 20 === 0 ? 2 : 1, 1, p.ward > 1 ? STARC[5] : STARC[3]); } });
   if (p.dust) st.part((L) => { puff(L, P([-12, -1]), 6, j, DUSTC); puff(L, P([10, -1]), 5, j + 3, DUSTC); });
   st.aim(tipW);
-  return st.done({ keep: (c) => GLOW.has(c), anch: { hat: W(JH.at(10.6, -0.6)), hem: hemB, scroll: add(bag, [-3, 0]), sleeve: wF } });
+  return st.done({ keep: (c) => GLOW.has(c), anch: { hat: W(JH.at(14.4, -0.8)), hem: hemB, scroll: add(bag, [-3, 0]), sleeve: wF } });
 }
 // fallen: a heap of too much robe, his boots out of it, the hat come down on top; the wand and his scrolls about
 function heap(st, f, w, h, o) {
@@ -106,7 +112,7 @@ function heap(st, f, w, h, o) {
   }, { sep: ROBE[0] });
   st.part((L) => hat(L, joint(P(o.hat.at), o.hat.a, 3)), { sep: ROBE[0] });
   if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 10, -1]), 6, f.j + 4, DUSTC); });
-  const hq = joint(P(o.hat.at), o.hat.a, 3).at(10.6, -0.6);
+  const hq = joint(P(o.hat.at), o.hat.a, 3).at(14.4, -0.8);
   return st.done({ keep: (c) => GLOW.has(c), anch: { hat: [hq[0] - st.frame.ox, hq[1] - st.frame.oy], hem: [x0 - 2, -2], scroll: [x0 - 4, -2], sleeve: [x0 + w * 0.5, -2] } });
 }
 

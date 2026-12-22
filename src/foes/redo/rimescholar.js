@@ -106,7 +106,7 @@ const thawed = (e) => !e.frozen;
 
 export default {
   kind: 'rimescholar',
-  stats: { bits: ['#2c468d', '#73a1cc', '#cceeee', '#7a234d'] },
+  stats: { fluid: 'frost', bits: ['#2c468d', '#73a1cc', '#cceeee', '#7a234d'] },
   cloth: [
     // his beard, the long scarf down his back, the gown's two tippets
     { at: 'scarf', w: [3, 3, 3, 3, 3, 3, 3, 3, 3, 2], seg: 3, ramp: WINE, fringe: 2, layer: 'back', g: 0.14, drag: 0.9, behind: -4, hold: 12, when: thawed },

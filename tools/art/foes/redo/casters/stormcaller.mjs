@@ -30,8 +30,13 @@ const HEADS = [0, 1, 2].map((v) => grid(`
 // ---------------------------------------------------------------- parts
 // a crawl of lightning from a to b (frame px): a crooked line, white at its joints
 function zig(L, a, b, seed, amp = 3) {
-  const n = Math.max(2, R(hypot(b[0] - a[0], b[1] - a[1]) / 6)), d = [b[0] - a[0], b[1] - a[1]], l = hypot(d[0], d[1]) || 1, nx = -d[1] / l, ny = d[0] / l; let q = a;
-  for (let i = 1; i <= n; i++) { const o = i === n ? 0 : (hash(i, seed, 1) * 2 - 1) * amp, r = [a[0] + (d[0] * i) / n + nx * o, a[1] + (d[1] * i) / n + ny * o]; L.line(R(q[0]), R(q[1]), R(r[0]), R(r[1]), BOLT[2]); L.px(R(q[0]), R(q[1]), BOLT[3]); if (i < n && hash(i, seed, 2) < 0.3) L.px(R(r[0] + nx * 2), R(r[1] + ny * 2), BOLT[1]); q = r; }
+  // sharp kinks, a white core two px thick in a blue edge, a branch or two; another shape for every seed
+  const n = Math.max(2, R(hypot(b[0] - a[0], b[1] - a[1]) / 5)), d = [b[0] - a[0], b[1] - a[1]], l = hypot(d[0], d[1]) || 1, nx = -d[1] / l, ny = d[0] / l, pts = [a], thick = Math.abs(d[0]) > Math.abs(d[1]) ? [0, 1] : [1, 0];
+  for (let i = 1; i <= n; i++) { const o = i === n ? 0 : (i & 1 ? 1 : -1) * (0.5 + hash(i, seed, 1)) * amp; pts.push([a[0] + (d[0] * i) / n + nx * o, a[1] + (d[1] * i) / n + ny * o]); }
+  const seg = (p, q, c, w) => { for (const [ox, oy] of w) L.line(R(p[0]) + ox, R(p[1]) + oy, R(q[0]) + ox, R(q[1]) + oy, c); };
+  for (let i = 0; i < n; i++) seg(pts[i], pts[i + 1], BOLT[1], [[-1, 0], [1, 0], [0, -1], [0, 1], [thick[0] * 2, thick[1] * 2]]);
+  for (let i = 1; i < n; i++) if (hash(i, seed, 2) < 0.34) { const q = pts[i], s = i & 1 ? 1 : -1, t = [q[0] + nx * s * (3 + amp) + d[0] / l * 3, q[1] + ny * s * (3 + amp) + d[1] / l * 3]; seg(q, t, BOLT[1], [[0, 0]]); L.px(R(t[0]), R(t[1]), BOLT[2]); }
+  for (let i = 0; i < n; i++) seg(pts[i], pts[i + 1], BOLT[3], [[0, 0], thick]);
 }
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
@@ -84,6 +89,8 @@ function paint(st, f, p) {
   st.part((L) => {
     const hu = p.hemUp || 0, top = [JT.at(2, -6.8), JT.at(1, -2.2), JT.at(1, 2.2), JT.at(2, 6.8)], hem = [[-12 - p.d + p.sway, -1 - hu], [-5 + p.sway * 0.6, -hu * 0.7], [2 + p.sway * 0.6, -hu * 0.6], [9 + p.d + p.sway, -2 - hu * 0.4]].map(P);
     drape(L, top, hem, ROBE, { folds: 4, depth: 0.3, base: 0.5, lean: 0.12, trim: dim(COPPER, 1), trimW: 2, phase: p.sway * 0.2 });
+    for (const [t, k] of [[4.6, 3], [0.8, 2]]) { const a = JT.at(-2, t), b = add(hem[k], [-2, -6]); for (let i = 0; i < 10; i++) if (i % 4 !== 3) { const q = mix(a, b, i / 10), r = mix(a, b, (i + 1) / 10); L.line(R(q[0]), R(q[1]), R(r[0]), R(r[1]), ROBE[4]); } }   // the wet shine down its leading folds
+    for (const [u, n] of [[0.14, 5], [0.4, 3], [0.62, 6], [0.88, 4]]) { const q = mix(hem[0], hem[3], u); L.poly([[q[0] - 1.6, q[1] + 2], [q[0], q[1] - n], [q[0] + 1.6, q[1] + 2]], 0); }   // its hem torn
     if (p.knee) { const q = P([p.knee[0], -17]); sculpt(L, [[q[0] - 2.5, q[1] - 6], [q[0] + 2, q[1] - 5], [q[0] + 3.2, q[1] + 1], [q[0] + 1.5, q[1] + 8], [q[0] - 2, q[1] + 7]], ROBE, { bevel: 2, base: p.knee[1] ? 0.74 : 0.62, contrast: 0.5 }); }
     if (p.toeFront) toe(L, p.toes[0], p.toes[1], false);
   }, { sep: ROBE[0] });

@@ -83,7 +83,7 @@ function free(e, F) {
 
 export default {
   kind: 'illusionist',
-  stats: { bits: ['#821d43', '#26387e', '#f0ffff', '#b2cadf'] },
+  stats: { fluid: 'void', bits: ['#821d43', '#26387e', '#f0ffff', '#b2cadf'] },
   cloth: [
     // the cloak's two tails, one of each colour; the scarves out of his sleeve
     { at: 'tailF', w: [5, 5, 5, 4, 4, 3], seg: 3, ramp: MOT, layer: 'back', g: 0.24, drag: 0.87, behind: -4, hold: 10 },

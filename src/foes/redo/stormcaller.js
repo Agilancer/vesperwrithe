@@ -26,7 +26,9 @@ function stakeRun(s, F) {
   if (f !== null) { s.y = f; s.vx = s.vy = 0; s.g = 0; s.stuck = true; const e = s.from, m = muzzle(e, F, 9); F.rune(m[0], m[1], 22, { to: [s.x, s.y - 8] }); F.sfx('knock'); F.debris(s.x, s.y - 4, 3, SPARKS); }
 }
 const drawStake = (ctx, s, sx, sy, F) => F.drawFrame(ctx, s, STAKE[s.stuck ? 1 : 0], sx, sy, s.vx < 0, null);
-function drawArc(ctx, s, sx, sy, F) { const n = Math.max(1, Math.floor(s.len / 11)); for (let i = 0; i < n; i++) F.drawFrame(ctx, s, ARC[(i + (s.t >> 1)) & 1], sx + s.ux * i * 11, sy + s.uy * i * 11 + ((i + s.t) & 1 ? 2 : -2), s.ux < 0, null); }
+// the arc: one bolt drawn from the rod to the stake, kinked afresh every third tick
+function kinks(len, ux, uy) { const n = Math.max(3, Math.ceil(len / 13)), P = [[0, 0]]; for (let i = 1; i <= n; i++) { const o = i === n ? 0 : (i & 1 ? 1 : -1) * (3 + Math.random() * 6); P.push([(ux * len * i) / n - uy * o, (uy * len * i) / n + ux * o]); } return P; }
+function drawArc(ctx, s, sx, sy) { const P = s.pts; for (const [w, c] of [[4, '#7c80ea'], [2, '#ffffff']]) { ctx.fillStyle = c; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))); for (let k = 0; k <= n; k++) ctx.fillRect(Math.round(sx + a[0] + ((b[0] - a[0]) * k) / n) - (w >> 1), Math.round(sy + a[1] + ((b[1] - a[1]) * k) / n) - (w >> 1), w, w); } } }
 export default {
   kind: 'stormcaller',
   stats: { bits: ['#181f4a', '#58608c', '#c27a47', '#c0daff'] },
@@ -72,7 +74,7 @@ export default {
         if (st && st.stuck && !st.dead) {
           const [x, y] = muzzle(e, F, 9), bx = st.x, by = st.y - 8, dx = bx - x, dy2 = by - y, len = Math.hypot(dx, dy2) || 1, u = F.clamp(((p.x - x) * dx + (p.y - 26 - y) * dy2) / (len * len), 0, 1);
           if (!p.dead && Math.hypot(p.x - (x + dx * u), p.y - 26 - (y + dy2 * u)) < 15) F.hurt(F.st(e).atk, e.x);
-          F.shoot(e, { x, y, r: -999, ghost: true, life: 9, dmg: 0, len, ux: dx / len, uy: dy2 / len, draw: drawArc }); F.sfx('shot'); F.shake(3); F.debris(bx, by, 6, SPARKS); st.dead = true;
+          F.shoot(e, { x, y, r: -999, ghost: true, life: 10, dmg: 0, pts: kinks(len, dx / len, dy2 / len), think(h) { if (h.t % 3 === 0) h.pts = kinks(len, dx / len, dy2 / len); }, draw: drawArc }); F.sfx('shot'); F.shake(3); F.debris(bx, by, 6, SPARKS); st.dead = true;
         }
       }
       if (F.done(e)) rest(e, F);

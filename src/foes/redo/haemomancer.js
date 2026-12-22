@@ -96,7 +96,7 @@ const whole = (e) => !e.asBlood;
 
 export default {
   kind: 'haemomancer',
-  stats: { bits: ['#62183e', '#b13f41', '#f4e6d8', '#d42a2a'] },
+  stats: { fluid: 'blood', bits: ['#62183e', '#b13f41', '#f4e6d8', '#d42a2a'] },
   cloth: [
     // the coat's two tails, the jabot at his throat, the rosary of garnets at his hip
     { at: 'tailF', w: [5, 5, 5, 5, 4, 4, 3], seg: 3, ramp: COAT, layer: 'back', g: 0.26, drag: 0.87, behind: -3, hold: 12, when: whole },

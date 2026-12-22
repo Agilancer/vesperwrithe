@@ -55,17 +55,19 @@ const OPEN = `
   .abb...`;
 const GLOVE = [LINEN[0], LINEN[1], LINEN[2], LINEN[3], LINEN[4], LINEN[4]];
 // a card from the fingers at q (frame px) along rig angle a: white, an edge in shade, one pip
-function card(L, q, a, pip, len = 9) {
+function card(L, q, a, pip, len = 9, rear = false) {
   const J = joint(q, a, 3);
-  L.poly(J.pts([[1, -2.6], [len, -2.6], [len, 2.6], [1, 2.6]]), LINEN[4]); const e0 = J.at(1, 2.6), e1 = J.at(len, 2.6); L.line(R(e0[0]), R(e0[1]), R(e1[0]), R(e1[1]), LINEN[2]);
-  const c = J.at(len * 0.6, 0); L.rect(R(c[0]) - 1, R(c[1]) - 1, 2, 2, pip ? MOT[3] : NIGHT[4]);
+  L.poly(J.pts([[0.4, -3.4], [len + 0.8, -3.4], [len + 0.8, 3.4], [0.4, 3.4]]), BLK[0]);   // the ink between the cards
+  L.poly(J.pts([[1, -2.6], [len, -2.6], [len, 2.6], [1, 2.6]]), rear ? LINEN[3] : LINEN[4]); const e0 = J.at(1, 2.6), e1 = J.at(len, 2.6); L.line(R(e0[0]), R(e0[1]), R(e1[0]), R(e1[1]), LINEN[2]);
+  const c = J.at(len * 0.6, 0); L.rect(R(c[0]) - 1, R(c[1]) - 1, 2, 2, MOT[3]);
 }
 const flutter = (L, q, n, seed, r, up = 0) => { for (let i = 0; i < n; i++) { const a = hash(i, seed, 1) * Math.PI * 2, d = r * (0.35 + hash(i, seed, 2) * 0.65), x = q[0] + Math.cos(a) * d, y = q[1] + Math.sin(a) * d * 0.8 - up * hash(i, seed, 3); card(L, [x, y], hash(i, seed, 4) * 360, i & 1, 6); } };
 // the echo: a pale line of his outline, two px off to one side (on the frame as it stands, before the outline goes on)
 function echo(img, far) {
+  // a whole dim afterimage of him, standing a few px behind (two of them, the farther dimmer, when he is most doubled)
   const w = img.w, h = img.h, src = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) src[y * w + x] = img.a(x, y) ? 1 : 0;
-  const S = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[y * w + x], d = far ? 4 : 2;
-  for (let y = 0; y < h - 1; y++) for (let x = d + 1; x < w; x++) if (!S(x, y) && !S(x - 1, y) && S(x - d, y + 1) && !S(x - d + 1, y + 1)) img.px(x, y, GHOST[far ? 3 : 4]);
+  const S = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[y * w + x];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (S(x, y)) continue; if (S(x + 4, y)) img.px(x, y, GHOST[!S(x + 3, y) || !S(x + 4, y - 1) ? 3 : 2]); else if (far && S(x + 8, y)) img.px(x, y, GHOST[1]); }
 }
 // the two more of him, as they part from him: his own outline in a pale tone, d px to either side (on the frame as it stands)
 function twins(img, d, k) {
@@ -80,7 +82,7 @@ function ghost(L, P, x, k) {
 }
 
 // ---------------------------------------------------------------- the pose of a key
-const rest = () => ({ hip: [-1, -31], lean: 3, head: 'level', nf: [5, 0], ff: [-6, 0], nh: [17, -35], fan: 18, nc: 3, fa: 150, fh: [-7, -29], fhand: 'fist', eye: 1, flv: 0, echo: 0, hat: 1 });
+const rest = () => ({ hip: [-1, -31], lean: 3, head: 'level', nf: [5, 0], ff: [-6, 0], nh: [17, -35], fan: 34, nc: 4, fa: 150, fh: [-7, -29], fhand: 'fist', eye: 1, flv: 0, echo: 0, hat: 1 });
 const STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 4, 5, 2];
 const T = {
   // the card: drawn back across his breast, one card lifted out of the fan and lit, held; flicked
@@ -88,7 +90,7 @@ const T = {
     hip: [[0, 0], [-1, 0], [-2, 0], [-2, 0], [-2, 0], [0, 0], [3, 1], [3, 1], [2, 0], [1, 0], [0, 0], [0, 0]],
     lean: [3, 0, -6, -9, -9, 3, 18, 18, 12, 9, 6, 3],
     nh: [[12, -38], [4, -40], [-3, -42], [-5, -42], [-5, -43], [8, -44], [22, -40], [23, -37], [20, -35], [18, -35], [17, -35], [17, -35]],
-    fa: [165, 200, 225, 234, 234, 180, 105, 100, 130, 144, 150, 150], nc: [3, 3, 1, 1, 1, 1, 0, 0, 3, 3, 3, 3], lit: [0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    fa: [165, 200, 225, 234, 234, 180, 105, 100, 130, 144, 150, 150], nc: [4, 4, 1, 1, 1, 1, 0, 0, 4, 4, 4, 4], lit: [0, 0, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0],
     fh: [[-7, -29], [2, -32], [10, -38], [14, -40], [14, -41], [8, -36], [-4, -30], [-8, -28], [-7, -29], [-7, -29], [-7, -29], [-7, -29]], fhand: ['fist', 'open', 'open', 'open', 'open', 'open', 'fist', 'fist', 'fist', 'fist', 'fist', 'fist'],
     eye: [1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1],
   },
@@ -99,7 +101,7 @@ const T = {
     lean: [3, -3, -9, -12, -12, 3, 21, 24, 18, 12, 6, 3, 3],
     head: ['level', 'level', 'up', 'up', 'up', 'level', 'level', 'down', 'level', 'level', 'level', 'level', 'level'],
     nh: [[10, -42], [0, -54], [-8, -60], [-11, -61], [-11, -62], [4, -62], [22, -42], [23, -32], [20, -33], [18, -35], [17, -35], [17, -35], [17, -35]],
-    fa: [180, 215, 240, 246, 246, 190, 100, 90, 120, 140, 150, 150, 150], nc: [3, 5, 5, 5, 5, 5, 0, 0, 0, 3, 3, 3, 3], fan: [18, 24, 30, 34, 34, 30, 18, 18, 18, 18, 18, 18, 18], lit: [0, 1, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0],
+    fa: [180, 215, 240, 246, 246, 190, 100, 90, 120, 140, 150, 150, 150], nc: [4, 5, 5, 5, 5, 5, 0, 0, 0, 4, 4, 4, 4], fan: [34, 30, 30, 32, 32, 30, 34, 34, 34, 34, 34, 34, 34], lit: [0, 1, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0],
     fh: [[-2, -32], [8, -40], [14, -44], [17, -45], [17, -46], [10, -40], [-6, -30], [-9, -28], [-7, -29], [-7, -29], [-7, -29], [-7, -29], [-7, -29]], fhand: ['open', 'open', 'open', 'open', 'open', 'open', 'fist', 'fist', 'fist', 'fist', 'fist', 'fist', 'fist'],
     eye: [1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1], echo: [0, 1, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0],
   },
@@ -108,20 +110,20 @@ const T = {
   split: {
     hip: [[0, 1], [0, 4], [0, 6], [0, 6], [0, 2], [0, -1], [0, -1], [0, 0], [0, 0], [0, 0]],
     lean: [9, 18, 24, 24, 9, -6, -6, 0, 3, 3], head: ['level', 'down', 'down', 'down', 'level', 'up', 'up', 'level', 'level', 'level'],
-    nh: [[10, -36], [6, -32], [5, -30], [5, -30], [14, -42], [20, -50], [20, -50], [19, -42], [17, -36], [17, -35]], nc: [3, 0, 0, 0, 0, 0, 0, 0, 3, 3],
+    nh: [[10, -36], [6, -32], [5, -30], [5, -30], [14, -42], [20, -50], [20, -50], [19, -42], [17, -36], [17, -35]], nc: [4, 0, 0, 0, 0, 0, 0, 0, 4, 4],
     fh: [[-2, -30], [2, -30], [3, -29], [3, -29], [-10, -40], [-16, -50], [-16, -50], [-12, -40], [-8, -30], [-7, -29]], fhand: ['fist', 'fist', 'fist', 'fist', 'open', 'open', 'open', 'open', 'fist', 'fist'],
     eye: [1, 2, 2, 2, 2, 2, 2, 1, 1, 1], echo: [1, 1, 2, 2, 2, 2, 1, 1, 0, 0], twin: [0, 0, 1, 2, 3, 4, 5, 0, 0, 0],
   },
   // the bow: found out (or so he would have you think), he sweeps off his hat and bows low; he is open while he does
   bow: {
     hip: [[0, 0], [0, 2], [0, 5], [0, 5], [0, 5], [0, 3], [0, 1], [0, 0]], lean: [9, 27, 42, 45, 42, 27, 12, 3], head: ['level', 'down', 'down', 'down', 'down', 'down', 'level', 'level'],
-    nh: [[12, -48], [18, -36], [20, -20], [21, -16], [20, -18], [18, -30], [14, -46], [17, -35]], nc: [0, 0, 0, 0, 0, 0, 0, 3], hat: [1, 0, 0, 0, 0, 0, 1, 1],
+    nh: [[12, -48], [18, -36], [20, -20], [21, -16], [20, -18], [18, -30], [14, -46], [17, -35]], nc: [0, 0, 0, 0, 0, 0, 0, 4], hat: [1, 0, 0, 0, 0, 0, 1, 1],
     fh: [[-8, -32], [-12, -38], [-15, -44], [-16, -46], [-15, -44], [-12, -38], [-8, -32], [-7, -29]], fhand: ['fist', 'open', 'open', 'open', 'open', 'open', 'fist', 'fist'],
     ff: [[-6, 0], [-8, 0], [-10, 0], [-10, 0], [-10, 0], [-9, 0], [-7, 0], [-6, 0]], eye: [1, 1, 1, 1, 1, 1, 1, 1], echo: [2, 1, 1, 0, 0, 0, 0, 0],
   },
   hurt: {
     hip: [[-2, 0], [-4, 1], [-3, 1], [-1, 0]], lean: [-9, -15, -6, 0], head: ['up', 'up', 'level', 'level'],
-    nh: [[18, -42], [20, -46], [18, -40], [17, -36]], fh: [[-10, -36], [-13, -40], [-10, -34], [-8, -30]], fhand: ['open', 'open', 'open', 'fist'], eye: [2, 2, 2, 1], nc: [3, 2, 2, 3], drop: [1, 2, 0, 0], echo: [2, 1, 0, 0],
+    nh: [[18, -42], [20, -46], [18, -40], [17, -36]], fh: [[-10, -36], [-13, -40], [-10, -34], [-8, -30]], fhand: ['open', 'open', 'open', 'fist'], eye: [2, 2, 2, 1], nc: [4, 2, 2, 4], drop: [1, 2, 0, 0], echo: [2, 1, 0, 0],
     ff: [[-8, 0], [-10, 0], [-9, 0], [-7, 0]], nf: [[4, 2], [2, 0], [2, 0], [4, 0]],
   },
   // struck, the trick is over: the cards go out of his hand, he sways (the rest, the cloak falling empty, is fall())
@@ -139,7 +141,7 @@ function pose(f) {
   p.flv = j;
   if (name === 'idle') {
     // he riffles the fan open and shut; now and then there is, for a moment, more than one of him
-    p.hip = [-1, -31 + [0, 0, 1, 1, 1, 0, 0, 0][j]]; p.fan = [14, 18, 24, 28, 28, 22, 16, 12][j]; p.nh = [17, -35 + [0, 0, 1, 1, 1, 0, 0, 0][j]]; p.fa = [150, 150, 147, 147, 147, 150, 153, 153][j];
+    p.hip = [-1, -31 + [0, 0, 1, 1, 1, 0, 0, 0][j]]; p.fan = [28, 30, 34, 38, 38, 34, 30, 28][j]; p.nh = [17, -35 + [0, 0, 1, 1, 1, 0, 0, 0][j]]; p.fa = [150, 150, 147, 147, 147, 150, 153, 153][j];
     p.eye = [1, 1, 2, 2, 1, 1, 1, 0][j]; p.echo = [0, 0, 1, 1, 0, 0, 0, 0][j]; p.head = j === 6 ? 'down' : 'level';
   } else if (name === 'walk') {
     const q1 = j, q2 = (j + 4) % 8; p.nf = [1 + 3 * STEP[q1], LIFT[q1]]; p.ff = [-2 + 3 * STEP[q2], LIFT[q2]];
@@ -192,7 +194,7 @@ function paint(st, f) {
   st.part((L) => {
     arm(L, shN, p.nh, 0, 'fist');
     const q = P(add(p.nh, [1, -1]));
-    for (let i = 0; i < p.nc; i++) card(L, q, p.fa + (i - (p.nc - 1) / 2) * p.fan, i & 1, p.nc > 3 ? 10 : 9);
+    for (let i = 0; i < p.nc; i++) card(L, q, p.fa + ((p.nc - 1) / 2 - i) * p.fan, 1, p.nc > 4 ? 10 : 9, i < p.nc - 1);
     if (p.lit) { const J = joint(q, p.fa, 3), g = J.at(11, 0); L.rect(R(g[0]) - 2, R(g[1]), 5, 1, LINEN[4]); L.rect(R(g[0]), R(g[1]) - 2, 1, 5, LINEN[4]); if (p.lit > 1) { L.px(R(g[0]) - 2, R(g[1]) - 2, GHOST[5]); L.px(R(g[0]) + 2, R(g[1]) + 2, GHOST[5]); } }
     if (name === 'bow' && !p.hat) { const g = hatGrid(), h = P(add(p.nh, [3, 2])); L.blit(g, R(h[0]) - 6, R(h[1]) - 4); }
   }, { sep: MOT[0] });

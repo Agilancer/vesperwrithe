@@ -8,25 +8,27 @@ import { ribbon, band } from '../../../rig.mjs';
 
 const K = { w: 8, h: 52 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
-const BLOOD = dim(ENV.carpet, 1), BLACK = G.black.slice(0, 6), GOLD = ENV.gold, SKIN = D.skin, FIRE = ENV.flame, SMK = [G.ash[2], G.ash[3], G.ash[4], G.ash[5]], DUSTC = [ENV.bark[3], ENV.bark[4], G.ash[4]];
+const BLOOD = dim(ENV.carpet, 1), BLACK = G.black.slice(0, 6), GOLD = ENV.gold, SKIN = D.skin, FIRE = ENV.flame, SMK = [G.black[3], G.black[4], G.black[5], G.black[6]], DUSTC = [ENV.bark[3], ENV.bark[4], G.ash[4]];
 const BLACK_F = dim(BLACK, 2), SKIN_F = dim(SKIN, 2);
 const GLOW = new Set([FIRE[2], FIRE[3], FIRE[4]]);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
 // ---------------------------------------------------------------- grids
-// his head (pivot: the top of the neck): a shaved crown in a ring of hair, a heavy brow, a hollow cheek; v the eye
+// his head (pivot: the top of the neck): a tall black censing hood, a gold half-mask to the nose with the eye an ember in its slit, a starved jaw under it
 const HEADS = [0, 1, 2].map((v) => grid(`
-  ..hhhhh...
-  .h44555h..
-  hH455555..
-  hHhhh4555.
-  .H34mmm5..
-  .h34mEW55.
-  .h3345545.
-  ..3324454.
-  ..332m44..
-  ...33444..
-  ....332...`, { h: BLACK[2], H: BLACK[1], 2: SKIN[1], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], E: [SKIN[0], FIRE[2], FIRE[3]][v], W: [SKIN[2], SKIN[5], FIRE[4]][v] }));
+  ....kk....
+  ...kKKk...
+  ..kKKKKk..
+  ..kKKKKk..
+  .kKKKKKKk.
+  .kKggggGk.
+  .kKgmmmGG.
+  .kKgmEWgG.
+  .kKgggGGg.
+  ..k3324gg.
+  ..k32m44..
+  ..kk3444..
+  ...kk32...`, { k: BLACK[1], K: BLACK[3], g: GOLD[3], G: GOLD[5], h: BLACK[2], H: BLACK[1], 2: SKIN[1], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], E: [SKIN[0], FIRE[2], FIRE[3]][v], W: [SKIN[2], SKIN[5], FIRE[4]][v] }));
 const CENSER = [0, 1].map((v) => grid(`
   ....g....
   ...gGg...
@@ -41,10 +43,11 @@ const CENSER = [0, 1].map((v) => grid(`
 // ---------------------------------------------------------------- parts
 // incense: curls of smoke rising from q (frame px), k how much of it, in broken shapes
 function smoke(L, q, k, seed, big = 1) {
-  for (let i = 0; i < k; i++) {
-    const u = hash(i, seed, 1) * 2 - 1, x = q[0] + u * (3 + i * 1.6) * big, y = q[1] - (3 + i * 4.4 + hash(i, seed, 2) * 3) * big, s = (2 + hash(i, seed, 3) * 2.4) * big, t = hash(i, seed, 4) * 6.28, c = SMK[1 + ((i + seed) % 3)];
-    L.poly([0, 1.3, 2.4, 3.3, 4.6, 5.5].map((d, n) => [x + Math.cos(t + d) * s * (n & 1 ? 0.62 : 1.1), y + Math.sin(t + d) * s * (n & 1 ? 0.8 : 0.6)]), c); L.px(R(x), R(y - s * 0.4), SMK[3]);
-  }
+  // one ribbon of it, standing up off q in a slow S and tapering; then it breaks into a few short wisps
+  const n = Math.max(3, k + 1), pts = [], ws = [];
+  for (let i = 0; i <= n; i++) { pts.push([q[0] + Math.sin(i * 0.95 + seed * 0.7) * (1 + i * 0.9) * big, q[1] - i * 4.2 * big]); ws.push(Math.max(1, (3.2 - (i / n) * 2.2) * big)); }
+  tube(L, pts, ws, SMK, 2, { flat: true });
+  const e = pts[n]; for (let i = 0; i < 3; i++) { const a = [e[0] + (hash(i, seed, 1) * 2 - 1) * 4 * big, e[1] - (3 + i * 4.4) * big], b = [a[0] + (hash(i, seed, 2) * 2 - 1) * 3, a[1] - (3 + hash(i, seed, 3) * 2)]; tube(L, [a, b], [1.6, 1], SMK, 3, { flat: true }); }
 }
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
@@ -64,7 +67,7 @@ function thurible(L, h, c, v) {
 
 // ---------------------------------------------------------------- the pose of a key
 const HANG = 22;
-const base = () => ({ hip: [-1, -30], lean: 8, nod: 4, near: [9, 6], far: [8, 2], fk: 'curl', th: 0, len: HANG, eyes: 1, sway: 0, toes: [3, 0, -4, 0], d: 0, smoke: 2, big: 1 });
+const base = () => ({ hip: [-1, -30], lean: 8, nod: 4, near: [15, 5], far: [8, 2], fk: 'curl', th: 0, len: HANG, eyes: 1, sway: 0, toes: [3, 0, -4, 0], d: 0, smoke: 2, big: 1 });
 const cenOf = (p, SN) => add(add(SN, p.near), dir(p.th), p.len);
 function paint(st, f, p) {
   const { P } = st, ox = st.frame.ox, oy = st.frame.oy, W = (q) => [q[0] - ox, q[1] - oy], j = f.j;
@@ -100,12 +103,12 @@ function paint(st, f, p) {
   }, { sep: BLOOD[0] });
   // ---- the head
   const N = add(wT(24.2, 2.4), [p.nod * 0.12, 0]);
-  st.part((L) => { tube(L, [P(wT(22.6, 2)), P(add(N, [0, -1]))], 2.4, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [4, 10], N); L.poly([JT.at(24.4, -2.6), JT.at(24.2, 4.4), JT.at(22.4, 4.8), JT.at(22.6, -3)], GOLD[3]); }, { sep: SKIN[0] });
+  st.part((L) => { tube(L, [P(wT(22.6, 2)), P(add(N, [0, -1]))], 2.4, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [4, 12], N); L.poly([JT.at(24.4, -2.6), JT.at(24.2, 4.4), JT.at(22.4, 4.8), JT.at(22.6, -3)], GOLD[3]); }, { sep: SKIN[0] });
   // ---- the thurible, its smoke, the hand that swings it
   if (p.arc) st.under((L) => smear(L, p.arc.map(P), 9, [SMK[0], SMK[1], SMK[2], FIRE[3]], { side: p.arcSide || 1 }));
   st.part((L) => { thurible(L, P(TN), P(cen), j); if (p.smoke) smoke(L, P(add(cen, p.trail || [0, -5])), p.smoke, j * 3 + 1, p.big); }, { sep: GOLD[0] });
   st.part((L) => arm(L, SN, TN, 'curl', false), { sep: BLACK[0] });
-  if (p.veil) st.part((L) => { for (let i = 0; i < p.veil * 3; i++) smoke(L, P([-12 + ((i * 11) % 26), -6 - ((i * 17) % 44)]), 2, j * 2 + i, 1.5); });
+  if (p.veil) st.part((L) => { for (let i = 0; i < p.veil * 2; i++) smoke(L, P([[-14, 13, -10, 16, -16, 11][i], -3 - (i % 3) * 8]), 7, j + i * 3, 1.3); });
   if (p.dust) st.part((L) => { puff(L, P([-12, -1]), 6, j, DUSTC); puff(L, P([10, -1]), 5, j + 3, DUSTC); });
   if (f.live) { st.hit(mix(TN, cen, 0.5), cen, 8); st.hit(cen, cen, 10); } st.aim(cen);
   return st.done({ keep: (c) => GLOW.has(c), anch: { tailN: tails[0], tailF: tails[1], maniple: wF, cen } });
@@ -118,7 +121,7 @@ function heap(st, f, w, h, o) {
     drape(L, top, hem, BLACK, { folds: 4, depth: 0.34, base: 0.5 });
     const m = sculpt(L, [[x0 + w * 0.12, -h * 0.7], [x0 + w * 0.3, -h], [x0 + w * 0.56, -h * 0.84], [x0 + w * 0.74, -h * 0.5], [x0 + w * 0.7, -2], [x0 + w * 0.2, -3]].map(P), BLOOD, { bevel: 3, base: 0.56, contrast: 0.66 });
     for (const u of [0.3, 0.56]) { const a = P([x0 + w * u, -h * 0.94]), b = P([x0 + w * (u + 0.06), -3]); L.poly([add(a, [-1, 0]), add(a, [1, 0]), add(b, [1, 0]), add(b, [-1, 0])], (x, y) => (m.a(x, y) ? GOLD[3] : 0)); }
-    st.stamp(L, HEADS[0], [4, 10], [x0 + w + 2, -1]); hand(L, P([x0 + w * 0.5, -1.6]), 98, 'claw', SKIN);
+    st.stamp(L, HEADS[0], [4, 12], [x0 + w + 2, -1]); hand(L, P([x0 + w * 0.5, -1.6]), 98, 'claw', SKIN);
   }, { sep: BLACK[0] });
   st.part((L) => { const c = P(o.cen), hh = P(add(o.cen, [-14, 3])); thurible(L, hh, c, o.lit ? f.j : 0); if (o.smoke) smoke(L, add(c, [0, -5]), o.smoke, f.j * 3, 1); }, { sep: GOLD[0] });
   if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 12, -1]), 6, f.j + 4, DUSTC); });
@@ -130,7 +133,7 @@ const ring = (c, r, a0, a1, n = 8) => Array.from({ length: n + 1 }, (_, i) => ad
 function poseOf(f) {
   const p = base(), { name, j } = f; const sn = (q) => [q.hip[0] + 21 * Math.sin((q.lean * Math.PI) / 180) + 2, q.hip[1] - 20.5];   // (about where the shoulder is)
   if (name === 'back') { const b = poseOf({ ...f, name: 'walk', j: 7 - j }); b.lean = 3; return b; }
-  if (name === 'idle') { const b = T([0, 0, 1, 1, 1, 0, 0, 0], j); p.hip = [-1, -30 + b]; p.th = T([-16, -9, 2, 12, 16, 9, -2, -12], j); p.near = [9 + T([1, 0, 0, -1, -1, 0, 0, 1], j), 6 - b]; p.eyes = j === 6 ? 0 : 1; p.far = [8, 2 - b]; p.nod = 4 + T([0, 0, 1, 2, 2, 1, 0, 0], j); }
+  if (name === 'idle') { const b = T([0, 0, 1, 1, 1, 0, 0, 0], j); p.hip = [-1, -30 + b]; p.th = T([-16, -9, 2, 12, 16, 9, -2, -12], j); p.near = [15 + T([1, 0, 0, -1, -1, 0, 0, 1], j), 5 - b]; p.eyes = j === 6 ? 0 : 1; p.far = [8, 2 - b]; p.nod = 4 + T([0, 0, 1, 2, 2, 1, 0, 0], j); }
   else if (name === 'walk') {
     const q = (j + 4) % 8, b = T([0, 1, 0, -1, 0, 1, 0, -1], j); p.hip = [-1, -30 - b]; p.lean = 12; p.sway = STEP[(j + 7) % 8] * 0.9; p.toeFront = STEP[j] >= 1;
     p.knee = STEP[j] >= 1 ? [3 + STRIDE * STEP[j] * 0.5, 1] : STEP[q] >= 1 ? [1 + STRIDE * STEP[q] * 0.5, 0] : null; p.toes = [2 + STRIDE * STEP[j], LIFT[j], -3 + STRIDE * STEP[q], LIFT[q]];
@@ -164,8 +167,8 @@ const key = (st, f) => paint(st, f, poseOf(f));
 const HEAPS = [[32, 16, { dust: 1, cen: [31, -5], lit: 1, smoke: 3 }], [36, 12, { cen: [34, -5], lit: 1, smoke: 4 }], [34, 13, { cen: [35, -5], lit: 1, smoke: 3 }], [34, 13, { cen: [35, -5], smoke: 2 }], [34, 13, { cen: [35, -5], smoke: 1 }]];
 
 // ---------------------------------------------------------------- the smoke it leaves: a cloud that hangs and thins; the veil about him
-function cloud(v) { const im = new Img(44, 48); for (let i = 0; i < 5 - v; i++) smoke(im, [22 + ((i * 7) % 15) - 7, 44 - i * 3], 4 - (v > 2 ? 1 : 0), i * 5 + v, 1.7 - v * 0.15); im.outline(INK); return { img: im, ox: 22, oy: 30 }; }
-function veil(v) { const im = new Img(44, 70); for (let i = 0; i < 8; i++) smoke(im, [8 + ((i * 11 + v * 5) % 28), 66 - ((i * 17 + v * 3) % 44)], 2, i * 3 + v, 1.6); im.outline(INK); return { img: im, ox: 22, oy: 66 }; }
+function cloud(v) { const im = new Img(44, 52); for (let i = 0; i < 4 - v; i++) smoke(im, [13 + i * 6, 50 - (i & 1) * 5], 7 - v, i * 5 + v, 1.4); im.outline(INK); return { img: im, ox: 22, oy: 34 }; }
+function veil(v) { const im = new Img(50, 74); for (let i = 0; i < 6; i++) smoke(im, [[5, 12, 38, 45, 8, 42][i], 72 - (i % 3) * 9], 9, i * 3 + v * 2, 1.4); im.outline(INK); return { img: im, ox: 25, oy: 70 }; }
 export function bakeKind() {
   return {
     clips: {

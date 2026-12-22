@@ -106,7 +106,7 @@ function free(e, F) {
 
 export default {
   kind: 'alchemist',
-  stats: { bits: ['#3d4841', '#713f39', '#a8841e', '#c2cc3a'] },
+  stats: { fluid: 'bile', bits: ['#3d4841', '#713f39', '#a8841e', '#c2cc3a'] },
   cloth: [
     // the apron's tail below its hem, its strings behind, the retort's drain hose with its brass tap
     { at: 'apron', w: [6, 6, 5, 5], seg: 3, ramp: HIDE, layer: 'front', g: 0.32, drag: 0.86, hold: 14 },

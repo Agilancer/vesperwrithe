@@ -9,12 +9,12 @@
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const RAVEN = ['#0e0f2a', '#181739', '#232249', '#32335b', '#484d74'], BONE = ['#211c40', '#603d68', '#97758c', '#cab19f', '#f0dfbc'], CORD = ['#290c29', '#4d1238', '#821d43', '#bd3243', '#eb644c'], BRASS = ['#44212c', '#6d3b37', '#995f3f', '#c18b4a', '#e4bb68'];
 const FEATHERS = ['#181739', '#32335b', '#677597'];
-const CROW = ['rd_augur_s_crow_0', 'rd_augur_s_crow_1'];
+const CROW = ['rd_augur_s_crow_0', 'rd_augur_s_crow_1', 'rd_augur_s_crow_2', 'rd_augur_s_crow_1'];
 const FREE = { idle: 1, walk: 1, back: 1 };
 function go(e, F, state) { e.state = state; F.anim(e, state, !FREE[state]); e.fi = -1; }
 function rest(e, F, cd) { F.releaseToken(e); if (e.state !== 'idle') go(e, F, 'idle'); if (cd !== undefined) e.cd = cd; }
 const muzzle = (e, F, i) => { const an = F.an(e), q = (an && an.pt && an.pt[i]) || [22, -60]; return [e.x + e.face * q[0], e.y + q[1]]; };
-const drawCrow = (ctx, s, sx, sy, F) => F.drawFrame(ctx, s, CROW[(s.t >> 2) & 1], sx, sy, s.vx < 0, null);
+const drawCrow = (ctx, s, sx, sy, F) => F.drawFrame(ctx, s, CROW[(s.t >> 2) & 3], sx, sy, s.vx < 0, null);
 // the flock: out along a line at breast height, a wheel up and about, and back higher
 function flockRun(s, F) {
   const p = F.p;
@@ -23,7 +23,7 @@ function flockRun(s, F) {
   else if ((s.x - s.x0) * s.dir < -50 || s.t > 260) { s.dead = true; return; }
   if (!s.hd && !p.dead) for (let k = 0; k < 5; k++) { const x = s.x - Math.sign(s.vx || s.dir) * k * 13; if (Math.abs(p.x - x) < 9 && s.y > p.y - 56 && s.y < p.y - 2) { F.hurt(s.dmg, x); s.hd = true; break; } }
 }
-function drawFlock(ctx, s, sx, sy, F) { const d = Math.sign(s.vx || s.dir); for (let k = 0; k < 5; k++) F.drawFrame(ctx, s, CROW[((s.t >> 2) + k) & 1], sx - d * k * 13, sy + (k & 1 ? -3 : 2) + Math.round(Math.sin((s.t + k * 9) * 0.2) * 2), d < 0, null); }
+function drawFlock(ctx, s, sx, sy, F) { const d = Math.sign(s.vx || s.dir); for (let k = 0; k < 5; k++) F.drawFrame(ctx, s, CROW[((s.t >> 2) + k * 3) & 3], sx - d * k * 13, sy + [0, -6, 4, -8, 5][k] + Math.round(Math.sin((s.t + k * 9) * 0.2) * 2), d < 0, null);   // three wing poses, flaps offset, heights staggered }
 function perch(e, F) { const p = F.p, G = F.G, sd = e.x < p.x ? 1 : -1; for (const d of [140, 100, -140, -100]) { const x = p.x + sd * d, f = F.floorAt(x, p.y - 40, p.y + 40); if (f !== null && x > 20 && x < G.rw - 20 && !F.wallAt(x, f, 8, 40)) return [x, f]; } return [e.x, e.y]; }
 export default {
   kind: 'augur',

@@ -69,7 +69,7 @@ export default {
   },
   draw(ctx, e, sx, sy, F) {
     const v = e.veil > 0 && !e.dying;
-    F.drawAnim(ctx, e, sx, sy, e.anim, v && e.veil > 12 ? 'ghost' : undefined);
+    F.drawAnim(ctx, e, sx, sy);   // (he stays readable inside the veil: the ribbons stand about him, not over him)
     if (v) F.drawFrame(ctx, e, VEIL[e.veil < 20 ? 2 : (e.t >> 3) % 2], sx, sy, ((e.t >> 4) & 1) === 1, null);
   },
 };

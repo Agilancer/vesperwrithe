@@ -26,44 +26,50 @@ const MASKS = [0, 1, 2].map((v) => grid(`
   ..f555....3333...
   ..fF55..........
   ...f5...........`, { f: RAVEN[2], F: RAVEN[4], 5: BONE[4], 4: BONE[3], 3: BONE[2], m: D.marrow[0], E: [D.marrow[1], SASH[3], SASH[4]][v] }));
-const CP = { c: RAVEN[3], d: RAVEN[5], y: BEAK[4], k: RAVEN[1], e: SASH[4] };
-// a crow: sitting, its head turned, its wings up to go; then on the wing (up, down)
+const CP = { c: RAVEN[1], d: RAVEN[2], s: RAVEN[5], y: E.crow[4], k: RAVEN[0], e: SASH[4] };
+// a crow, near black with a blue sheen: sitting, its head turned, its wings up to go; then on the wing (up, level, down)
 const CROWS = [`
-  ...ccc...
-  ..cdedcy.
-  ..cdddcyy
-  .cdddc...
-  cdddddc..
-  cdddddc..
-  .ccdcc...
-  ..k.k....`, `
-  ...ccc...
-  .ycdedc..
-  yycdddc..
-  ...cdddc.
-  ..cdddddc
-  ..cdddddc
-  ...ccdcc.
-  ....k.k..`, `
-  c.......c
-  dc.ccc.cd
-  ddcdedcdy
-  .ddddddyy
-  ..ddddd..
-  ..cdddc..
-  ...k.k...
-  .........`].map((t) => grid(t, CP)), FLY = [`
+  .....ccc...
+  ....cdsecyy
+  ....cdddyyy
+  ...cdsdc...
+  ..cddsdc...
+  .cdddddc...
+  cddddcc....
+  dd..k.k....`, `
+  ...ccc.....
+  yycesdc....
+  yyydddc....
+  ...cdsdc...
+  ...cdsddc..
+  ...cdddddc.
+  ....ccddddc
+  ....k.k..dd`, `
+  c.........c
+  dc..ccc..cd
+  ddc.cdecyy.
+  .ddcdddyyy.
+  ..dddsdd...
+  ..cddddc...
+  .cdd.k.k...
+  .d.........`].map((t) => grid(t, CP)), FLY = [`
   dd.........dd
   cddd.....dddc
-  .cdddd.ddddc.
+  .cdsdd.ddsdc.
   ..ccdddddcc..
-  ....cddddeky.
-  .....cddc....`, `
+  ....cddseyy..
+  ..dddddc.....`, `
   .............
-  ....cdddc.y..
-  ..cddddddek..
+  .....ccc.....
+  cdddsdddsdddc
+  .ccdddddecyy.
+  ..ddddcc.....
+  .............`, `
+  .............
+  ....cdddc.yy.
+  ..cddsddseyy.
   .cdddddddddc.
-  cddc.cdc.cddc
+  cdsc.cdc.csdc
   cc...cc....cc`].map((t) => grid(t, CP));
 
 // ---------------------------------------------------------------- parts
@@ -132,7 +138,7 @@ function paint(st, f, p) {
   const N = add(wT(24.4, 2.4), [p.nod * 0.12, p.nod > 8 ? 1 : 0]);
   st.part((L) => { tube(L, [P(wT(22.8, 2)), P(add(N, [0, -1]))], 2.6, RAVEN, 2, { flat: true }); st.stamp(L, MASKS[p.eyes], [3, 9], N); }, { sep: RAVEN[0] });
   // ---- his crows: on the perch, on his shoulder
-  const cr = (L, v, q, flip) => { if (v < 3) st.stamp(L, CROWS[v], [4, 7], q, flip); };
+  const cr = (L, v, q, flip) => { if (v < 3) st.stamp(L, CROWS[v], [5, 7], q, flip); };
   st.part((L) => { cr(L, p.crows[0], perch, false); cr(L, p.crows[1], wT(23.6, -4.6), p.crows[1] === 1); });
   // ---- the near arm; the bones he casts
   st.part((L) => arm(L, SN, TN, p.nk, false), { sep: HABIT[0] });
@@ -146,7 +152,7 @@ function burst(st, f, b) {
   const { P } = st, c = [0, -34];
   st.part((L) => { for (let i = 0; i < 10 - b * 2; i++) { const a = i * 2.4 + 0.5, r = 5 + b * 5 + hash(i, 7, 1) * 8; feather(L, P(add(c, [Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.3 + b * 5])), hash(i, 7, 3) * 6.28 + b, 3 + hash(i, 7, 2) * 2); } });
   if (b < 2) st.part((L) => st.stamp(L, MASKS[b ? 0 : 2], [3, 9], [3, -57 + b * 3]), { sep: RAVEN[0] });
-  st.part((L) => { for (let i = 0; i < 7; i++) { const a = -1.3 + i * 0.5, r = 10 + b * 9 + (i % 3) * 5, q = add(c, [Math.cos(a) * r * (i & 1 ? -1 : 1), -Math.abs(Math.sin(a)) * r * 0.7 - b * 2 + (i - 3) * 5]); st.stamp(L, FLY[(b + i) & 1], [6, 3], q, q[0] < 0); } });
+  st.part((L) => { for (let i = 0; i < 7; i++) { const a = -1.3 + i * 0.5, r = 10 + b * 9 + (i % 3) * 5, q = add(c, [Math.cos(a) * r * (i & 1 ? -1 : 1), -Math.abs(Math.sin(a)) * r * 0.7 - b * 2 + (i - 3) * 5]); st.stamp(L, FLY[(b + i) % 3], [6, 3], q, q[0] < 0); } });
   const off = [0, -300]; return st.done({ keep: (c2) => GLOW.has(c2), anch: { mantleN: off, mantleF: off, charmA: off, charmB: off, mid: c } });
 }
 // fallen: the mantle in a heap of feathers, the crow skull come off beside it, the staff down; his crow leaves him
@@ -161,7 +167,7 @@ function heap(st, f, w, h, o) {
     hand(L, P([x0 + w * 0.5, -1.6]), 98, 'claw', SKIN);
   }, { sep: HABIT[0] });
   st.part((L) => st.stamp(L, MASKS[0], [3, 9], o.mask), { sep: RAVEN[0] });
-  if (o.fly !== undefined) st.part((L) => st.stamp(L, o.fly ? FLY[o.fly & 1] : CROWS[2], o.fly ? [6, 3] : [4, 7], [x0 + w * 0.3 - o.fly * 7, -h - 2 - o.fly * 13], true));
+  if (o.fly !== undefined) st.part((L) => st.stamp(L, o.fly ? FLY[o.fly & 1] : CROWS[2], o.fly ? [6, 3] : [5, 7], [x0 + w * 0.3 - o.fly * 7, -h - 2 - o.fly * 13], true));
   if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 16, -1]), 6, f.j + 4, DUSTC); for (let i = 0; i < 4; i++) feather(L, P([x0 + i * 11, -h - 6 - (i & 1) * 7]), i * 1.7, 3); });
   return st.done({ keep: (c) => GLOW.has(c), anch: { mantleN: [x0 + 1, -3], mantleF: [x0 + 4, -2], charmA: [30, -3], charmB: [18, -3], mid: [0, -8] } });
 }

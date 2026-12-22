@@ -104,7 +104,7 @@ const shown = (e) => !e.inked;
 
 export default {
   kind: 'scribe',
-  stats: { bits: ['#593a41', '#9e815c', '#eed8aa', '#755fcb'] },
+  stats: { fluid: 'void', bits: ['#593a41', '#9e815c', '#eed8aa', '#755fcb'] },
   cloth: [
     // the scroll unrolled from his satchel, lines of his hand across it; the hood's tail; the ink-horn on its cord
     { at: 'scroll', w: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], seg: 3, ramp: PARCH, alt: GLY, device: [[5, 1, 3], [5, 2, 3], [11, 3, 3], [12, 2, 4], [18, 1, 3], [19, 1, 3], [25, 2, 4], [25, 3, 3]], layer: 'back', g: 0.2, drag: 0.88, behind: -6, hold: 12, when: shown },
