@@ -84,9 +84,9 @@ const ROOM = {
   // The Bottle Walk: a dead end of racked bottles, spiders in its vault, a chest on the bank at its west end, and another
   // along the boards over the racks.
   undercroft_q(r, K) {
-    K.air(1, 2, 78, 22).solid(1, 20, 10, 22).solid(40, 2, 52, 9); flight(K, 13, 22, 3, -1); K.plat(14, 38, 16);
-    K.candles(23, 33, 60); K.candles(20, 3);
-    K.ent('chest', 7, 20, { item: 'arms', id: r.id }).ent('chest', 36, 16, { item: 'gold', id: r.id + ':bins' });
+    K.air(1, 2, 78, 22).solid(1, 20, 6, 22).solid(40, 2, 52, 9); flight(K, 9, 22, 3, -1); K.plat(14, 38, 16);
+    K.candles(23, 33, 60); K.candles(20, 2);
+    K.ent('chest', 5, 20, { item: 'arms', id: r.id }).ent('chest', 36, 16, { item: 'gold', id: r.id + ':bins' });
     K.foe('jawjack', 49, 23); K.foe('spider', 24, 2).foe('spider', 46, 10).foe('rat', 35, 23); K.foe('gorehide', 61, 23);
   },
   // The Sump: the lowest drain, entered by one stair and left by the other. Rot carpets on the wet banks, a glutton between.
@@ -94,7 +94,7 @@ const ROOM = {
     beyond(r, { wet: 1 }); K.air(1, 2, 78, 22).solid(33, 2, 45, 7); turn(K, 57, -1); turn(K, 17, 1); canal(r, K, 32, 46, 23);
     K.candles(23, 14, 53, 74);
     K.ent('chest', 3, 23, { item: 'gold', id: r.id });
-    K.foe('sumpglutton', 39, 24); K.sentry('mold', 28, 23).sentry('mold', 49, 23); K.foe('grub', 71, 23);
+    K.foe('sumpglutton', 39, 24); K.sentry('mold', 28, 23).sentry('mold', 49, 23); K.foe('grub', 69, 23);
     K.foe('vaultweaver', 5.5, 14, { opt: { leash: 88 } });           // a second weaver lairs in the dead bay west of the stair, and keeps to it
   },
   // The Long Cellar: four bays of vats and tuns with the cooper's loft over the third. Quiet: the nests below it are fight
