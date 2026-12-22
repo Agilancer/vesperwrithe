@@ -25,5 +25,10 @@ import necromancer from './necromancer.js';
 import bonewitch from './bonewitch.js';
 import blindaugur from './blindaugur.js';
 import bloodacolyte from './bloodacolyte.js';
+import convict from './convict.js';
+import headsman from './headsman.js';
+import ironwidow from './ironwidow.js';
+import pillory from './pillory.js';
+import brute from './brute.js';
 
-export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver, necromancer, bonewitch, blindaugur, bloodacolyte];
+export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver, necromancer, bonewitch, blindaugur, bloodacolyte, convict, headsman, ironwidow, pillory, brute];
