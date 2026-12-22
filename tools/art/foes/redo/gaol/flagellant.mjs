@@ -327,7 +327,7 @@ export function bakeKind() {
       walk: C('walk', 8, WALK_DUR, { loop: true }),
       lash: C('lash', 10, [3, 4, 7, 7, 3, 3, 4, 5, 5, 4], { live: [5, 6] }),
       frenzy: C('frenzy', 14, [3, 4, 6, 9, 9, 3, 3, 3, 3, 3, 3, 6, 7, 5], { live: [5, 6, 7, 8, 9, 10] }),
-      riposte: C('riposte', 8, [4, 5, 3, 3, 4, 6, 5, 4], { live: [3, 4] }),
+      riposte: C('riposte', 8, [5, 8, 3, 3, 4, 6, 5, 4], { live: [3, 4] }),
       hurt: C('hurt', 4, [3, 4, 5, 5]),
       death: C('death', 10, [4, 6, 6, 5, 5, 5, 5, 6, 7, 17]),
       jump: C('jump', 3, [6, 8, 8]),
