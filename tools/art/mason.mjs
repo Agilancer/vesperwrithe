@@ -28,7 +28,7 @@ let WALL = C.shade, TRIM = C.trim, STEP = { ...C.trim, b: 2.9, amp: 2.4 }, WD = 
 export class Mason {
   constructor(room, S = {}) {
     room.at(0, 0); WALL = S.wall || C.shade; TRIM = S.trim || C.trim; STEP = { ...TRIM, amp: 2.4 }; WD = { oak: M.oak, dark: M.oakD, pale: M.pale, ...S.wood }; OWN = [...new Set([TRIM.R, (S.near || NEAR).R, ...(S.wood ? [WD.oak.R, WD.pale.R] : [])])].filter((R) => R !== ST); for (const R of OWN) R.forEach((c, i) => { if (!UPS.has(c)) UPS.set(c, R[min(R.length - 1, i + 1)]); }); this.r = room; this.S = { floor: 'flags', ceil: 'mould', stair: 'stone', under: 'arches', rail: 'iron', plat: 'timber', near: NEAR, trim: TRIM, moon: 0.3, ch: [12, 15], cl: [20, 34], fade: [22, 52], ...S };
-    const P = open(room, (room.h - 2) * TILE, this.S.moon); P.byStone = true; this.P = P; this.w = room.w; this.h = room.h; this.K = new Town(P, 0, 0, P.W, P.H); this.hearths = []; this.air = {}; this.flights = this.findFlights(); this.ledges = {}; this.unders = {}; this.late = [];
+    const P = open(room, (room.h - 2) * TILE, this.S.moon); P.byStone = true; P.byRing = this.S.byRing; this.P = P; this.w = room.w; this.h = room.h; this.K = new Town(P, 0, 0, P.W, P.H); this.hearths = []; this.air = {}; this.flights = this.findFlights(); this.ledges = {}; this.unders = {}; this.late = [];
   }
   // ---- the plan
   mask(x, y) { return this.r.bm ? this.r.bm[y * this.w + x] : 0; }
