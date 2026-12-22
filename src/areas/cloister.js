@@ -209,6 +209,7 @@ export function buildCloister(r) {
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   buildRoom(r); const K = kit(r); if (r.kind === 'boss') return COURT(K);
   r.noPlate = true; lowVault(r, K, r.kind === 'secret' ? 5 : 4); over(r, { fx: 0.4 + 0.02 * (r.id.charCodeAt(r.id.length - 1) % 9), y: 66, up: 40 });
+  if (r.id === 'cloister_ad') for (const e of r.ents) if (e.type === 'candle' && e.x < 260) e.x = 33 * TILE + 8;   // (not by the fire: what a candle lights and what a hearth lights do not meet well)
 }
 // The cloister's own changes to the castle's plan: two ways only ever fallen through. The Walk's fallen vault broke its
 // floor over the Tomb Walk; the foot of the Warden's Stair drops onto the Long Gallery's balcony (the short way home).
