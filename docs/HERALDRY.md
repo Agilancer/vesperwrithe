@@ -619,8 +619,7 @@ Every non-atelier plate gets an arch, bays, pier and standards from `commissions
 | bosses/keep.mjs:54,174,207,234,259,273 | heralds, Seneschal | "the castle's bell, the device every herald wears" | done: the V on Gules' banner and the heralds' tabards, a V seal on the Seneschal's chain |
 | bosses/cloister.mjs:240 | Marble Warden | gilt bell on tabard | done |
 | bosses/armoury.mjs:75 | Elder and suits | "the device: a silver pale" | done: the Elder's tabard bears the V; the Younger's blue shield keeps its silver pale (no gold on blue) |
-| bosses/_spire_lord.mjs:209 | Velscour | "a trident in a ring" on tabard and over throne | **V, first priority** |
-| bosses/_spire_unbound.mjs:336 | throne back | his sigil in gilt frame | V |
+| bosses/_vel_*.mjs, packs/velscour_man.mjs, castle throne room | Velscour, his throne and hall | made again whole | done: the V on his dais, his hangings and his piers |
 | bosses/tanners.mjs, boneyards.mjs, dukesrow.mjs | Watch bosses, Duke Ormolu | Watch / Duke's own dress | leave: own |
 | packs/relics.mjs:49 | Black Iron Sigil | "the bell of Velscour raised on its face" | V seal (check item text) |
 

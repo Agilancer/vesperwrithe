@@ -22,17 +22,40 @@ never the butt of a joke.
    something he has been too slow to hear. (`src/dawn.js`) Then the ledger and the credits (`src/ending.js`).
 
 ## The fight: five forms, one life bar each
-| | his name on the bar | what he is | how he fights | what undoes him |
+| | his name on the bar | what he is | what he does | when he can be got at |
 |---|---|---|---|---|
-| I | Velscour, the Dark Lord | himself as he would like to be: twice a man's height, winged with his own cloak | he is gone and he is there (a column of night, then him); three flames from the open cloak; two great orbs, one high, one low; the talon dive | the cloak turns a blade; open, it does not. His own black glass, where an orb broke |
-| II | Velscour, the Larger | a beast on four limbs, wings, ram's horns, his own face too small for it | the bound; the rake, low or high; the furnace in its chest; the charge | glass in the way of the charge: it runs itself through |
-| III | Velscour, the Larger Still | a mountain of him, sat on what was his throne: a second mouth in the belly, six arms | fists; the clap; the belly breathes in | it swallows a piece of its own glass |
-| IV | Velscour, All Four of Him | four heads on four necks, each one temper of his: calm, cross, raging, hurt. They do not agree | each has one attack; each has its own life | one head's blow landing on another |
-| V | Velscour, Entirely | all of it at once and the castle with it, floor to vault, the little man on top | everything the rest had, two hands wide | the ribs open; then the last blow |
+| I | Velscour, the Dark Lord | himself as he would like to be: twice a man's height, winged with his own cloak | he is gone, and he is there (a seam of light, a column of night, then him). The Flames: three, off the open cloak. The Suns: one low, one at a man's head. The Reap: at your back, the cloak along the floor. The Dive | open, the cloak does not turn a blade; and the Dive sticks his claws in the floor |
+| II | Velscour, the Larger | a beast on four limbs, wings, ram's horns, his own face too small for it | the Rake (high: duck), the Sweep (low: jump), the Breath, the Bound, the Charge | the Charge, if a stand of his own glass is in the way: he hangs on it |
+| III | Velscour, the Larger Still | a mountain of him, sat on what was his throne: six arms, one with his cup in it, a second mouth in the belly | the Hammer (the fist lies there: strike it), the Slap (high), the Sweep (low), and the Gulp: the belly breathes in | the Gulp takes his own glass with everything else, and he chokes on it |
+| IV | Velscour, All Four of Him | four heads on four necks, one temper each, a quarter of the life each | the Calm one's look crosses the floor, burning; the Cross one bites; the Raging one breathes; the Weeping one weeps glass | each is spent when it has had its turn, and hangs in reach. A head that bites on standing glass has the worse of it. Two left, and they stop waiting for each other |
+| V | Velscour, Entirely | all of it at once and the castle with it, floor to vault, faces all over him, the little man on top of the crown, conducting | the Slam, the Rake, the Furnace (the eyes go to the side he means), the Chorus (ME, MINE, MORE and BOW, on fire: cut them down) and the Breath | the hands, while they lie there; the throat, while it is open. Be out before the teeth shut |
 
 **The black glass stands** in all of them: what he makes of it stays in the hall and is turned on him.
 Boxes are never larger than what is drawn; every blow has a way out on foot, by a jump, a crouch or a slide; nothing falls
 from the vault and no ripple runs along the floor.
+
+A man who dies and comes back finds the bodies he has already beaten with half their life, and is shown their coming in half
+the time (for as long as the game is open).
+
+## Working on him
+* The shell is `src/bosses/spire.js`; a body is a module in `src/bosses/velscour/` (`think`, `draw`, `scene`, `swell`, `felled`,
+  `open`: where he can be got at just now, `rate`: how much of a blow he feels) and shares `kit.js`. What is said is in
+  `src/throne.js`. How hard his blows are is `HEFT` in `kit.js`.
+* The figures are solids drawn by `tools/art/bosses/_velscour.mjs` (the face, the hands and the stuffs all five share) and
+  `_vel_lord`, `_vel_beast`, `_vel_mount`, `_vel_four`, `_vel_all`, each with its `_clips`; `spire.mjs` packs an atlas a body
+  (`boss_spire`, `_larger`, `_still`, `_four`, `_all`), asked for while the body before it still stands. The man himself and his
+  sending are the pack `velscour_man`; the cat is in `dawnvista`.
+* `?practice=spire` is the fight; `?film=0` leaves every scene of his out; `node tools/lord_bots.mjs spire` measures it.
+* The throne room is painted whole (`spire_a3` in `tools/art/castle/`, `node tools/bake_rooms.mjs spire_a3`), the castle gate's
+  grate is the pack `keepgate`, and `?ending=dawn`, `?ending=sting` and `?ending=credits` start the ending where they say.
+  Bellmourn by day is `node tools/bake_dawn.mjs [rooms] [skies] [pack]`; keep a view of the wall walk at 960 x 540 or under.
+
+## What has been set up, and may be used again
+* **Gribb**, who works the lens. Never seen, always heard, and always gives the wrong lens first. He is still up there.
+* **The lens.** At the bridge Velscour was three men high; at the gate, by the wrong lens, he was life-size, and denied it.
+* **Stairs**, the cat. There really was a cat. He lives on the barrel by Mother Wren's stall now.
+* **The coat.** Stevie the Stronger mended eleven holes in it and left one, so that he would have to come back.
+* **Breakfast on the wall**, at six. She brings the big loaf. He still has no answer for her.
 
 ## The physics he talks, and why it is right
 * *Nothing that was ever written can be wholly unwritten.* Quantum evolution is unitary: a closed system's information is
@@ -55,7 +78,7 @@ His own theory is made of those: to be born again is to travel in time the slow 
 * **Straker and Stevie the Stronger.** The owner wants them to fall in love over the whole journey, not only at its end, and
   it matters to him: write it warm and funny, two people good at what they do who are shy about one thing. Stevie is a
   woman, the best armourer on the coast and stronger than he is, and never a prize, a victim or the butt of the joke. What is
-  in: the dawn after Velscour falls, and what she says at her stall after it. What is wanted: lines at her stall that
+  in: the dawn after Velscour falls (the market, then the wall walk at sunrise), and what she says at her stall after it. What is wanted: lines at her stall that
   change as the story stage goes up (`src/lore.js storyStage`, `STAGE_LINES.stevie`); a few small events in Bellmourn (she
   mends his coat unasked; she walks him to the East Gate; a dance in the market; the night she shuts the stall early); a
   thing of hers he carries into the castle; what the rest of the town says about the two of them; and Straker, who has an
