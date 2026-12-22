@@ -72,7 +72,10 @@ export function fst(e) {
   st = { ...b, hp: Math.round(b.hp * (1 + hb * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * (e.boss ? 1 : HARD.atk)), xp: Math.round((b.xp || 5) * (1 + 0.7 * lv) * (e.boss ? 1 : HARD.xp)), gold: (b.gold || [0, 3]).map((g) => Math.round(g * (1 + 0.4 * lv))), w: b.w || 8, h: b.h || 40 };
   scaled.set(k, st); return st;
 }
-export const box = (e) => { const st = fst(e); return e.box || [e.x - st.w, e.y - st.h, st.w * 2, st.h]; };
+// where it can be struck (blade, spell, familiar, art): e.box, or the box of its stats. Where it hurts to touch is the same,
+// unless its kind keeps another (e.tbox: a head that leans far out is there to be struck, not to be walked into)
+export const statBox = (e) => { const st = fst(e); return [e.x - st.w, e.y - st.h, st.w * 2, st.h]; };
+export const box = (e) => e.box || statBox(e);
 
 // ---------------------------------------------------------------- the helpers a family works with
 export const F = {
@@ -791,7 +794,7 @@ export function updateFoes(onDown) {
     }
     if (!e.dead && !e.dying && !e.tech) choreo(e, st);
     if (!st.fly && !e.hang) fall(e, st);
-    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && overlap(pb, box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
+    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && overlap(pb, e.tbox || box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
     if (!e.boss && !e.placed && !e.slot && !e.scen && Math.abs(p.x - e.x) > 520) { e.dead = true; if (e.zone) e.zone.alive--; }
     // Contact bites and custom family collision paths can bypass F.strike.
     if (G.save.hp < hpBefore && e.inkHits?.at(-1)?.start !== e.t)

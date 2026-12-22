@@ -105,9 +105,9 @@ if (what === 'hero') {
   for (let i = 0; i < kinds.length; i += 6) {
     const batch = kinds.slice(i, i + 6), pg = await page(`play=new&room=${roomArg}`);
     const r = await pg.evaluate(async (batch) => {
-      const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need } = await import('/src/assets.js'), { KINDS, F } = await import('/src/foes.js'), { G, step } = window.__game;
+      const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need } = await import('/src/assets.js'), { KINDS, F } = await import('/src/foes.js'), { FAMILIES } = await import('/src/foes/index.js'), { G, step } = window.__game;
       step(20); const p = G.player;
-      for (const k of batch) if (KINDS[k]) need('foe_' + KINDS[k].family);
+      for (const k of batch) if (KINDS[k]) need((FAMILIES[KINDS[k].family] || {}).atlas || 'foe_' + KINDS[k].family);
       await new Promise((r) => setTimeout(r, 1500));
       const res = {};
       for (const k of batch) {
