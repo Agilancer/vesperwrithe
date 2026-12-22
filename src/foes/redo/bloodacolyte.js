@@ -1,15 +1,18 @@
-// The Blood Acolyte (the magi of Phobos), remade from scratch: painted by tools/art/foes/redo/magi/bloodacolyte.mjs.
-// He keeps what he was: a street cultist who holds a middle distance, cuts himself and flings three drops of his blood
-// in a fan. He adds:
-//   leap  every third spell: the blade across his palm, a low crouch, and a red line runs from him along the street
-//         (held): then he is thrown down it, knife first, as far as it goes. Step off the line's height (jump) or out
-//         of its length; he lands in a skid with his back open
-//   ward  as he is struck at he opens his own breast: a ring of his blood hangs about him and turns two blows, and it
-//         bites whoever strikes it. It costs him blood to raise (he is weaker for it), and it falls in two seconds
+// The Blood Acolyte: the neat cold cultist of the old atlas, in a crimson hood lined with blue-grey, a blue-grey mantle clasped
+// by a red rosette with a gold eye, a crimson robe laced down one side and hemmed with linen, a narrow cape behind and a
+// wavy knife in his glove (painted by tools/art/foes/redo/magi/bloodacolyte.mjs and _acolyte.mjs). He holds a middle
+// distance, lifts the knife, draws his blood up out of his other palm into a ball, and flings it as three drops in a fan.
+// He adds:
+//   leap  every third spell: down on one foot like a runner at his mark, the knife drawn up behind him, and a red line runs
+//         from him along the street (held): then he is thrown down it, knife first, as far as it goes. Step off the line's
+//         height (jump) or out of its length; he lands in a skid with his back open
+//   ward  as he is struck at he draws the knife over his palm and shows him the cut: a ring of his drops hangs about him and
+//         turns two blows (the first strikes every other drop out of it), and it bites whoever strikes it. It costs him
+//         blood to raise (he is weaker for it), and it falls in two seconds
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
-const ROBE = ['#290c29', '#290c29', '#4d1238', '#821d43', '#bd3243'], RED = ['#290c29', '#4d1238', '#821d43', '#bd3243', '#eb644c'], IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'];
+const BELT = ['#26141a', '#3c2020', '#583026', '#7a4630', '#9e6440'], LACE = ['#060509', '#100d17', '#1c1726', '#2c2438', '#443850'];
 const BLOOD = ['#4d1238', '#821d43', '#bd3243', '#eb644c'];
-const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_bloodacolyte_s_${s}_${i}`), DROP = names('drop', 2), WARD = names('ward', 2);
+const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_bloodacolyte_s_${s}_${i}`), DROP = names('drop', 2), WARD = names('ward', 4);
 const FREE = { idle: 1, walk: 1, back: 1 };
 const startOf = (an, i) => { let t = 0; for (let k = 0; k < i; k++) t += an.dur[k]; return t; };
 function go(e, F, state) { e.state = state; F.anim(e, state, !FREE[state]); e.fi = -1; e.hd = false; }
@@ -19,12 +22,9 @@ export default {
   kind: 'bloodacolyte',
   stats: { fluid: 'blood', bits: ['#4d1238', '#821d43', '#bd3243', '#cfa283'] },
   cloth: [
-    // the robe's two tails, the scourge's two barbed tails, the red sash
-    { at: 'tailF', w: [5, 5, 4, 4, 3], seg: 3, ramp: ROBE.map((c, i) => ROBE[Math.max(0, i - 1)]), layer: 'back', g: 0.3, drag: 0.85, behind: -3, hold: 14 },
-    { at: 'tailN', w: [6, 6, 5, 5, 4], seg: 3, ramp: ROBE, layer: 'back', g: 0.32, drag: 0.85, behind: -4, hold: 14 },
-    { at: 'scA', w: [1, 1, 1, 1, 1, 1], seg: 2, ramp: IRON, bob: { r: 2, ramp: IRON }, layer: 'back', g: 0.3, drag: 0.9, hold: 14 },
-    { at: 'scB', w: [1, 1, 1, 1, 1, 1, 1, 1], seg: 2, ramp: IRON, bob: { r: 2, ramp: IRON }, layer: 'back', g: 0.3, drag: 0.9, hold: 14 },
-    { at: 'sash', w: [3, 3, 3, 3, 3, 3], seg: 3, ramp: RED, fringe: 2, layer: 'back', g: 0.24, drag: 0.88, behind: -3, hold: 14 },
+    // the cape and skirts are painted key by key; what swings on him is the loose end of his belt and one black end of the lacing
+    { at: 'sash', w: [2, 2, 2], seg: 3, ramp: BELT, layer: 'front', g: 0.3, drag: 0.86, hold: 14 },
+    { at: 'scA', w: [1, 1, 1, 1], seg: 2, ramp: LACE, layer: 'front', g: 0.3, drag: 0.9, hold: 14 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.turn = 0; e.pz = 0; e.kb = 0; e.bw = 0; e.bwCd = 40; e.fi = -1; },
   think(e, F) {
@@ -45,7 +45,7 @@ export default {
       else if (e.cd <= 0) e.cd = F.irnd(12, 24);
     } else if (s === 'cast') {
       if (i < 5) F.face(e);
-      if (key && i === 3) F.telegraph(e, 'glint', 12, { hold: false });
+      if (key && i === 3) F.telegraph(e, 'glint', 12, { hold: false, tip: [-12, -66, 0, 0], socket: true });   // on the lifted knife
       if (key && i === 4) F.sfx('squelch');
       if (key && i === 6) { const [x, y] = muzzle(e, F, 6), a0 = Math.atan2(p.y - 30 - y, p.x - x), dmg = Math.max(1, Math.round(F.st(e).atk * 0.6)); for (const a of [-0.22, 0, 0.22]) F.shoot(e, { x, y, vx: Math.cos(a0 + a) * 3, vy: Math.sin(a0 + a) * 3, r: 4, frames: DROP, dur: 4, life: 120, dmg, flip: Math.cos(a0) < 0, onEnd(h) { F.debris(h.x, h.y, 3, BLOOD); } }); F.sfx('squelch'); }
       if (F.done(e)) rest(e, F);
@@ -81,5 +81,5 @@ export default {
     if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + Math.max(1, e.vy) + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
     if (F.done(e)) F.gone(e);
   },
-  draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); if (e.bw > 0 && !e.dying && !(e.bwT < 20 && (e.t & 1))) F.drawFrame(ctx, e, WARD[(e.t >> 3) & 1], sx, sy, false, null); },
+  draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); if (e.bw > 0 && !e.dying && !(e.bwT < 20 && (e.t & 1))) F.drawFrame(ctx, e, WARD[(e.bw > 1 ? 0 : 2) + ((e.t >> 3) & 1)], sx, sy, false, null); },
 };
