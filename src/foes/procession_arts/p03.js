@@ -1,13 +1,11 @@
 // The Hanging Legionnaire (Black Procession 3): what he does at run time beside the roster's `pendulum` and `saber`.
-// Painted by tools/art/foes/procession/redo/p03.mjs. Form 1 hangs by the neck from the vault and cannot leave his rope:
+// Painted by tools/art/foes/procession/redo/p03.mjs. Form 1 hangs in his harness from the vault and cannot leave his rope:
 // he picks his blow by where Straker stands (the chop under him, the stab and the long pendulum pass farther out, the
 // gyre that cuts both sides, the thrown noose that hauls a man in from across the room). The first blow that hurts
 // him parts the rope: he drops, lands and fights on foot (form 2), where his guard is the parry: a blow from the front
 // on a man standing ready is turned on the blade, and the riposte comes straight back. Pure module: imports nothing.
 const INK = '#140d1f';
 const ROPE = ['#1e140e', '#3a2818', '#5c4426', '#806238', '#a8884e'];
-const BLOOD = ['#480a1c', '#76122a', '#a41f30', '#cc3c3c', '#ec7058'], DEEP = ['#22040f', '#480a1c', '#76122a', '#a41f30', '#cc3c3c'];
-const BRONZE = ['#48291c', '#6b4421', '#8f662a', '#b58d3e', '#dcbf6c'], LEATHER = ['#26141a', '#3c2020', '#583026', '#7a4630', '#9e6440'];
 
 const free = (e) => e.action === 'idle' || e.action === 'march';
 // how high the vault is over him: the rope is made fast there
@@ -45,13 +43,9 @@ export default {
   ranged: ['noose'],
   range: { noose: 236 },
   stats: { weak: ['fire', 'crush'], bits: ['#1e4944', '#3c8d8a', '#a41f30', '#dcbf6c'] },
+  // (his cape, his crest and his belt are painted with him, key by key: tools/art/foes/procession/redo/p03.mjs)
   cloth: [
-    { at: 'lining', w: [5, 7, 8, 9, 10, 10, 10, 9, 8], seg: 4, ramp: DEEP, g: 0.24, drag: 0.9, hold: 44 },
-    { at: 'cape', w: [6, 8, 10, 12, 13, 14, 14, 14, 14, 13, 12], seg: 4, ramp: BLOOD, alt: BRONZE, hem: 2, fringe: 2, g: 0.2, drag: 0.9, hold: 44 },
-    { at: 'crest', w: [4, 4, 4, 3, 3, 3, 2, 2, 1], seg: 3, ramp: BLOOD, g: 0.12, drag: 0.87 },
     { at: 'cord', w: [3, 3, 3, 3, 3, 2], seg: 3, ramp: ROPE, alt: ROPE.map((_, i) => ROPE[Math.max(0, i - 2)]), bands: 2, fringe: 2, g: 0.2 },
-    { at: 'strapA', w: [2, 2, 2, 2, 2], seg: 3, ramp: LEATHER, alt: BRONZE, bands: 3, bob: { r: 1, ramp: BRONZE }, layer: 'front', g: 0.24 },
-    { at: 'strapB', w: [2, 2, 2, 2], seg: 3, ramp: LEATHER, alt: BRONZE, bands: 3, bob: { r: 1, ramp: BRONZE }, layer: 'front', g: 0.24 },
   ],
 
   init(e) { e.spin = 0; e.dragT = 0; e.parryCd = 0; e.nooseCd = 60; e.rip = 0; },
