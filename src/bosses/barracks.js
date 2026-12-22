@@ -1,28 +1,36 @@
 // The boss of the Barracks Ward in the City State of Phobos: General Varkoth, who keeps the curfew. A huge man in
-// blackened plate edged with gold, a general's close helm with a red plume, a halberd, and the regiment's standard
-// across his back (art: tools/art/bosses/barracks.mjs -> boss_barracks; the parade ground: arena_barracks).
+// blackened plate etched with gold, his visor wrought as a dead man's face, a red panache, a halberd, and the regiment's
+// standard on his back (art: tools/art/bosses/barracks.mjs -> boss_barracks, and boss_barracks_rallied for his second
+// phase and his end; the parade ground: arena_barracks).
 //   The watch walks the wall walk with curfew lanterns: their light sweeps the ground, and if it finds him the watch
 //     looses on the marked stones (keep out of the light or step off the marks).
-//   One: the halberd chopped overhead into the flags ahead; the spike thrust in a long lunge; the call to the watch.
+//   One: the halberd chopped overhead into the flags ahead (step out of it); the same axe reaped wide across the flags at
+//     his shins (jump it); the spike thrust in a long lunge; the call to the watch.
 //   Two (at half his life): he plants the standard behind him and comes on rallied, faster, harder to hurt while it
-//     stands (cut it down: three blows), and leaps to chop; the lanterns sweep faster.
+//     stands (cut it down: three blows), goes from the reap straight into the chop, and leaps to chop; the lanterns sweep faster.
 // A boss module: see the contract at the top of src/bosses/index.js.
 import { lean } from './openings.js';
-const T = 16, AT = 'arena_barracks';
-const DMG = { chop: 1.2, thrust: 1.0, land: 1.3, wave: 0.7, bolt: 0.5 };
+import { need } from '../assets.js';
+const T = 16, AT = 'arena_barracks', A1 = 'boss_barracks', A2 = 'boss_barracks_rallied';
+const DMG = { chop: 1.2, reap: 1.0, thrust: 1.0, land: 1.3, wave: 0.7, bolt: 0.5 };
 
 function go(e, F, state, anim = state) { e.state = state; e.st = 0; e.hitDone = false; e.impT = undefined; e.wasStrike = false; F.anim(e, anim, true); }
 // the halberd's head, from where his leading fist is to the end of the spike: boxes along it
 function haft(e, F, dmg, from = 0.45) {
   if (e.hitDone) return false; const an = F.an(e); if (!an || !an.pt || !an.pt.tip) return false;
   const i = F.frame(e), t = an.pt.tip[i], h = an.pt.hand[i]; if (!t || !h) return false;
-  // the tip point is the top of the haft; the head is its last third, the spike past it
+  // the tip point is the end of the spike; the axe is the last third
   const dx = t[0] - h[0], dy = t[1] - h[1];
-  for (let k = 0; k <= 6; k++) { const q = from + ((1.3 - from) * k) / 6, x = h[0] + dx * q, y = h[1] + dy * q; if (F.strike(e, [x - 16, y - 16, 32, 32], dmg)) { e.hitDone = true; return true; } }
+  for (let k = 0; k <= 6; k++) { const q = from + ((0.97 - from) * k) / 6, x = h[0] + dx * q, y = h[1] + dy * q; if (F.strike(e, [x - 16, y - 16, 32, 32], dmg)) { e.hitDone = true; return true; } }
   return false;
 }
 const frameIn = (e, F, name) => { const an = F.an(e); return an && an[name] && an[name].includes(F.frame(e)); };
 const head = (e, F) => { const an = F.an(e), i = F.frame(e), q = an && an.pt && an.pt.tip && an.pt.tip[i]; return q ? [e.x + e.face * q[0], e.y + q[1]] : [e.x + e.face * 140, e.y]; };
+// the reap: everything the axe goes over, from his own feet to the end of the spike, no higher than a man's knees
+function scythe(e, F, dmg) {
+  if (e.hitDone) return false; const an = F.an(e), t = an && an.pt && an.pt.tip && an.pt.tip[F.frame(e)]; if (!t) return false;
+  if (F.strike(e, [18, -30, Math.max(60, t[0] - 24), 30], dmg)) { e.hitDone = true; return true; } return false;
+}
 function quake(e, F, x, dir, sp = 3.8) {
   const y = e.fy, rw = F.G.rw;
   F.shoot(e, { x, y: y - 9, vx: dir * sp, r: 9, life: 160, ghost: true, dmg: Math.round(F.st(e).atk * DMG.wave),
@@ -50,7 +58,7 @@ export default lean({
   },
 
   init(e, F) {
-    e.ph = 1; e.cd = 70; e.leapCd = 140; e.alarm = 0; e.seen = 0; e.marks = []; e.std = null; e.fy = e.y;
+    e.ph = 1; e.cd = 70; e.leapCd = 140; e.alarm = 0; e.seen = 0; e.marks = []; e.std = null; e.fy = e.y; e.atlas = A1; e.reaps = 0; need(A2);
     // the two lanterns on the wall walk, walking their beats
     const rw = F.G.rw; e.lamps = [{ x: rw * 0.3, v: 0.9, x0: 5 * T, x1: rw * 0.55 }, { x: rw * 0.75, v: -0.9, x0: rw * 0.45, x1: rw - 5 * T }];
   },
@@ -59,21 +67,22 @@ export default lean({
     if (e.std && e.std.hp > 0) { e.hp += Math.ceil(dmg / 2); }   // rallied: the standard stands, he shrugs off half
   },
 
-  die(e, F) { return true; },
+  die(e, F) { if (need(A2)) e.atlas = A2; return true; },
 
   think(e, F) {
     const p = F.p, s = F.st(e), dx = p.x - e.x, ad = Math.abs(dx), rw = F.G.rw; e.st++;
     e.box = [e.x - 34, e.y - 196, 68, 196];
+    need(A2);   // (kept by him from the first blow: the rally does not wait for its picture)
     tickWatch(e, F);
     if (e.leapCd > 0) e.leapCd--;
-    if (e.ph === 1 && e.state !== 'rally' && e.hp <= e.hpMax * 0.5 && e.ground && (e.state === 'idle' || e.state === 'walk' || e.st > 30)) go(e, F, 'rally');
+    if (e.ph === 1 && e.state !== 'rally' && e.hp <= e.hpMax * 0.5 && need(A2) && e.ground && (e.state === 'idle' || e.state === 'walk' || e.st > 30) ) go(e, F, 'rally');
     const two = e.ph === 2, idleA = two ? 'idle2' : 'idle', walkA = two ? 'walk2' : 'walk';
     switch (e.state) {
       case 'idle': case 'walk': {
         F.face(e); if (e.cd > 0) e.cd--;
         if (e.cd <= 0 && e.ground) {
-          if (e.alarm > 0 && ad > 100) { e.alarm = 0; return go(e, F, 'call'); }
-          if (ad < 150) return go(e, F, two ? 'chop2' : 'chop');
+          if (e.alarm > 0 && ad > 100) { e.alarm = 0; return go(e, F, 'call', two ? 'call2' : 'call'); }
+          if (ad < 150) { const low = p.onGround && e.reaps < 2 && F.rnd(0, 1) < (e.reaps ? 0.25 : 0.5); e.reaps = low ? e.reaps + 1 : 0; return go(e, F, (low ? 'reap' : 'chop') + (two ? '2' : '')); }
           if (ad < 250) return go(e, F, two ? 'thrust2' : 'thrust');
           if (two && ad < 560 && e.leapCd <= 0) { e.leapCd = 280; return go(e, F, 'leap'); }
         }
@@ -90,6 +99,15 @@ export default lean({
         if (F.done(e)) { go(e, F, 'idle', idleA); e.cd = two ? 30 : 46; }
         break;
       }
+      case 'reap': case 'reap2': {
+        const strike = frameIn(e, F, 'hit');
+        if (strike) { scythe(e, F, Math.round(s.atk * DMG.reap)); if (!e.wasStrike) { F.sfx('swingHeavy'); F.shake(3); } const [hx] = head(e, F); if (e.st % 2 === 0) { F.spawnFx('dust', hx, e.fy, { front: false }); F.debris(hx - e.face * 20, e.fy - 3, 2, ['#3a3a4a', '#5c5a6c', '#8a8696']); } }
+        e.wasStrike = strike;
+        // rallied, he does not stop there: the axe comes on round and over, if the man is still within it
+        if (two && !strike && e.st > 40 && ad < 190 && e.chain === undefined) e.chain = F.rnd(0, 1) < 0.5;
+        if (F.done(e) || (e.chain && e.st > 44)) { const on = e.chain; e.chain = undefined; if (on) { F.face(e); return go(e, F, 'chop2'); } go(e, F, 'idle', idleA); e.cd = two ? 28 : 44; }
+        break;
+      }
       case 'thrust': case 'thrust2': {
         const strike = frameIn(e, F, 'hit');
         if (strike) { haft(e, F, Math.round(s.atk * DMG.thrust), 0.7); if (!e.lunged) { e.lunged = true; F.sfx('stab'); } }
@@ -104,9 +122,9 @@ export default lean({
         break;
       }
       case 'rally': {
-        if (e.st === 34) { e.std = { x: Math.max(4 * T, Math.min(rw - 4 * T, e.x - e.face * 70)), hp: 3, hit: null, flash: 0 }; F.sfx('thud'); F.shake(5); F.spawnFx('dust', e.std.x, e.y); }
+        if (e.st === 32) { e.std = { x: Math.max(4 * T, Math.min(rw - 4 * T, e.x - e.face * 70)), hp: 3, hit: null, flash: 0 }; F.sfx('thud'); F.shake(5); F.spawnFx('dust', e.std.x, e.y); }
         if (e.st === 40) { e.ph = 2; F.sfx('groan'); F.shake(6); for (const l of e.lamps) l.v *= 1.6; }
-        if (F.done(e)) { go(e, F, 'idle2'); e.cd = 30; }
+        if (F.done(e) && need(A2)) { e.atlas = A2; go(e, F, 'idle', 'idle2'); e.cd = 30; }
         break;
       }
       case 'leap': {
@@ -120,7 +138,7 @@ export default lean({
       }
       case 'land': {
         if (frameIn(e, F, 'hit')) haft(e, F, Math.round(s.atk * DMG.land));
-        if (F.done(e)) { go(e, F, 'idle2'); e.cd = 34; }
+        if (F.done(e)) { go(e, F, 'idle', 'idle2'); e.cd = 34; }
         break;
       }
       case 'reel': {
@@ -134,7 +152,7 @@ export default lean({
       const ab = F.atkBox(), sd = e.std; if (sd.flash > 0) sd.flash--;
       if (ab && F.p.atk && sd.hit !== F.p.atk && ab[0] < sd.x + 10 && ab[0] + ab[2] > sd.x - 10 && ab[1] < e.fy && ab[1] + ab[3] > e.fy - 190) {
         sd.hit = F.p.atk; sd.hp--; sd.flash = 6; F.sfx('hit'); F.spawnFx('spark', sd.x, F.p.y - 30); F.debris(sd.x, F.p.y - 30, 4, ['#3a0818', '#8e1c2c', '#653c22']);
-        if (sd.hp <= 0) { F.sfx('slam'); F.shake(8); F.freeze(8); F.debris(sd.x, e.fy - 120, 18, ['#3a0818', '#8e1c2c', '#bc3438', '#653c22']); if (e.state === 'idle' || e.state === 'walk') { go(e, F, 'reel', 'idle2'); } for (const l of e.lamps) l.v /= 1.6; }
+        if (sd.hp <= 0) { F.sfx('slam'); F.shake(8); F.freeze(8); F.debris(sd.x, e.fy - 120, 18, ['#3a0818', '#8e1c2c', '#bc3438', '#653c22']); if (e.state === 'idle' || e.state === 'walk') { go(e, F, 'reel'); } for (const l of e.lamps) l.v /= 1.6; }
       }
     }
     e.x = Math.max(3 * T + 34, Math.min(rw - 3 * T - 34, e.x));
@@ -151,14 +169,14 @@ export default lean({
 
   draw(ctx, e, sx, sy, F) {
     const cx = e.x - sx, cy = e.y - sy;
-    if (e.std) F.drawFrame(ctx, e, e.std.hp > 0 ? 'vk_standard' + ((F.G.tick >> 4) & 1) : 'vk_standard_down', e.std.x - cx, e.fy - cy, false, e.std.flash ? 'hit1' : null);
+    if (e.std) F.drawFrame(ctx, e, e.std.hp > 0 ? 'vk_standard' + ((F.G.tick >> 3) % 6) : 'vk_standard_down', e.std.x - cx, e.fy - cy, false, e.std.flash ? 'hit1' : null);
     for (const m of e.marks) if (m.t > 0 && (m.t > 24 || (m.t >> 2) & 1)) F.drawFrame(ctx, e, 'vk_mark', m.x - cx, m.y - cy, false, null);
     // the lanterns' light: the beam from the eaves behind him, its pool on the flags
     for (const l of e.lamps) F.drawFrame(ctx, e, 'vk_beam', l.x - cx, e.fy - cy - 6, false, null);
     F.drawAnim(ctx, e, sx, sy);
     for (const l of e.lamps) F.drawFrame(ctx, e, 'vk_pool', l.x - cx, e.fy - cy, false, null);
   },
-}, { atk: (e) => /^(chop2?|thrust2?|call|rally|leap|air|land)$/.test(e.state), reel: (e) => e.state === 'reel', hug: 0.11, hugN: 130 });
+}, { atk: (e) => /^(chop2?|reap2?|thrust2?|call|rally|leap|air|land)$/.test(e.state), reel: (e) => e.state === 'reel', hug: 0.11, hugN: 130 });
 
 // the watch: the lanterns walk; a man in a pool of their light for a moment raises the alarm, and the watch looses
 function tickWatch(e, F) {

@@ -26,6 +26,7 @@ import os from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { spawn, execFileSync } from 'node:child_process';
 import { Img, C } from './art/px.mjs';
 import { readPng } from './art/arealib/png.mjs';
@@ -34,7 +35,7 @@ import { label } from './art/bosses/_kit1.mjs';
 const [out, area, base] = process.argv.slice(2);
 if (!out || !area) throw new Error('node tools/boss_sheets.mjs <out dir> <area> [<base revision>]');
 fs.mkdirSync(out, { recursive: true });
-const HERE = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), TICKS = +process.env.TICKS || 3600, ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
+const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), TICKS = +process.env.TICKS || 3600, ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 const req = createRequire(import.meta.url), PW = ['/opt/node-tools/node_modules/playwright', '/opt/npm-tools/node_modules/playwright'].find(fs.existsSync) || 'playwright';
 const { chromium } = req(PW), CHROME = ['/usr/bin/google-chrome', '/opt/pw-browsers/chromium'].find(fs.existsSync);
 

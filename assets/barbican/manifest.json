@@ -717,6 +717,21 @@
     ],
     "chain": false
    },
+   "bbp_gallery_board": {
+    "title": "Gallery beam of the winch-house, its brackets drawn by the Bull's own pack",
+    "h": 8,
+    "frames": [
+     "l",
+     "m",
+     "a",
+     "c",
+     "r",
+     "s",
+     "l2",
+     "r2"
+    ],
+    "chain": false
+   },
    "bbp_ladder_head": {
     "title": "Platform over a ladder-head",
     "h": 34,
@@ -3107,6 +3122,160 @@
      42
     ],
     "strakers": 0.66
+   }
+  },
+  "arena": {
+   "wall": {
+    "title": "The winch-house: its back wall whole, block by block; the gate's mouth, the engine arch, seven piers, the weights' shafts, a blocked door, the trough, the tally, the loop on the night, and the track of the beast along its foot",
+    "w": 1248,
+    "h": 336,
+    "at": "wall"
+   },
+   "floor": {
+    "title": "The winch-house: its paving whole, dished and cupped where he has walked round the capstan",
+    "w": 1280,
+    "h": 32,
+    "at": "floor",
+    "layer": "mid"
+   },
+   "capstan": {
+    "title": "The great capstan: the drum with the gate's chain on it, its axle, head, barrel, pawl rim and bed; the yoke-bar torn out of its hole",
+    "w": 222,
+    "h": 284,
+    "at": "floor"
+   },
+   "haul_chain": {
+    "title": "The gate's chain on its way from the drum: two iron sheaves on brackets, and the throat in the gate's pier where it goes in",
+    "w": 389,
+    "h": 82,
+    "at": "wall"
+   },
+   "gate": {
+    "title": "The back of the city gate: the bridge's leaf on end in its mouth, the night over it, its two sheaves and chains, and the holes his horns have made",
+    "w": 104,
+    "h": 268,
+    "at": "wall"
+   },
+   "weight_w": {
+    "title": "A counterweight of the gate: a bound stone on its chain, in the west shaft",
+    "w": 18,
+    "h": 104,
+    "at": "wall"
+   },
+   "weight_e": {
+    "title": "A counterweight of the gate: a bound stone on its chain, in the east shaft",
+    "w": 18,
+    "h": 140,
+    "at": "wall"
+   },
+   "war_banner": {
+    "title": "The banner of the breach: gold on blood red, the V under its crown, torn and scorched, hung still from a rod between two wall irons",
+    "w": 95,
+    "h": 83,
+    "at": "wall"
+   },
+   "house_banner": {
+    "title": "The household's banner: dull gold on black iron, whole, hung still from a rod between two wall irons",
+    "w": 79,
+    "h": 97,
+    "at": "wall"
+   },
+   "yoke": {
+    "title": "The yoke of the beast before him, cracked through, on two pegs; one bow left in it",
+    "w": 68,
+    "h": 50,
+    "at": "wall"
+   },
+   "bar_rack": {
+    "title": "Spare bars for the capstan, on end in an iron stall; one place is empty",
+    "w": 61,
+    "h": 89,
+    "at": "floor"
+   },
+   "lantern": {
+    "title": "The winch crew's lantern, iron and horn, burning low on the flags",
+    "w": 14,
+    "h": 27,
+    "at": "floor"
+   },
+   "pricket": {
+    "title": "A smith's pricket: a wrought stem on three feet, two candles on a cross-bar (the flames are the room's own candles)",
+    "w": 32,
+    "h": 42,
+    "at": "floor"
+   },
+   "soffit": {
+    "title": "The winch-house: the vault's edge over it, the piers' ribs and two iron ties",
+    "w": 1280,
+    "h": 32,
+    "at": "top",
+    "layer": "mid"
+   },
+   "end_w": {
+    "title": "The west end wall over its door",
+    "w": 16,
+    "h": 272,
+    "at": "wall",
+    "layer": "mid"
+   },
+   "end_e": {
+    "title": "The east end wall over its door",
+    "w": 16,
+    "h": 272,
+    "at": "wall",
+    "layer": "mid"
+   },
+   "end_w_foot": {
+    "title": "The west end wall where it has no door",
+    "w": 16,
+    "h": 64,
+    "at": "floor",
+    "layer": "mid"
+   },
+   "end_e_foot": {
+    "title": "The east end wall where it has no door",
+    "w": 16,
+    "h": 64,
+    "at": "floor",
+    "layer": "mid"
+   },
+   "door_w": {
+    "title": "The west doorway: post, lintel and weathering in the winch-house's own granite",
+    "w": 40,
+    "h": 100,
+    "at": "floor",
+    "layer": "mid"
+   },
+   "door_e": {
+    "title": "The east doorway: post, lintel and weathering in the winch-house's own granite",
+    "w": 40,
+    "h": 100,
+    "at": "floor",
+    "layer": "mid"
+   },
+   "pool_w_back": {
+    "title": "The light of the west pricket on the wall, while a candle on it burns",
+    "w": 88,
+    "h": 92,
+    "at": "wall"
+   },
+   "pool_w_tiles": {
+    "title": "The light of the west pricket on the floor, while a candle on it burns",
+    "w": 64,
+    "h": 8,
+    "at": "wall"
+   },
+   "pool_e_back": {
+    "title": "The light of the east pricket on the wall, while a candle on it burns",
+    "w": 88,
+    "h": 92,
+    "at": "wall"
+   },
+   "pool_e_tiles": {
+    "title": "The light of the east pricket on the floor, while a candle on it burns",
+    "w": 64,
+    "h": 8,
+    "at": "wall"
    }
   }
  }

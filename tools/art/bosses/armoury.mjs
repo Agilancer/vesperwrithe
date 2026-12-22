@@ -1,179 +1,152 @@
-import {castellans} from './_relics.mjs';
-// The boss of the Armoury: THE TWIN CASTELLANS. Two knights in blued plate, the castle's last wardens, hollow now:
-// what moves in the armour is ash, and a dull ember in each visor slit. The Elder wears the oxblood surcoat and a gold
-// coronet on his great helm and swings a two-handed greatsword; the Younger wears night blue and a tall spike on his
-// helm, and fights behind a tower shield with a spear over its rim (in the second phase he throws the armoury's
-// javelins from the racks).
-//
-// Each is drawn from a skeleton (hip, spine, shoulders, two-bone arms and legs solved to the hands and feet a pose asks
-// for) with its plate, surcoat, helm and arms painted along it, facing right; the game mirrors them. The blade and the
-// spear are painted at the heading each pose holds them, never turned.
-import { Img, C, clamp, hash } from '../px.mjs';
-import { Frame, ribbon, cyl, cloth, dir, add, sub, len, ik2 } from '../rig.mjs';
-import { BOSSES_2 as B2, ENV } from '../palette.mjs';
-import { tone, lit3, ballShade, construct, Pack, sheetMain } from './stacks.mjs';
+// The boss of the Armoury: THE TWIN CASTELLANS (src/bosses/armoury.js), atlas boss_armoury. Two brothers, the castle's last
+// wardens, on Straker's own bones (_panoply.mjs) and two and a half times his height; hollow now and full of ash, and an ember
+// in each sight. Everyone who ever came for the armoury's keys left his weapon in one of them, and they have never noticed.
+//   the Elder    a great helm hammered into a weeping king's face, the tears run ember, crowned with the points of broken
+//                swords; an oxblood surcoat with Velscour's V, a torn cape, seven swords standing in his back to the hilt; the
+//                castle's keys at his belt and a greatsword as long as Straker's grave
+//   the Younger  a beaked helm split in a grin, a spike a yard long on it and a night-blue panache that swings; a night-blue
+//                surcoat, a sheaf of javelins at his back, a tower shield with a slot to look at you through, and a spear
+//   node tools/art/bosses/armoury.mjs <out.png> [clip ...]   contact sheet (e_idle, y_couch ...; props)
+import { knight, f, Lord, gothic, piece, show, swath, lunge, tread, breathing, V3, PAL, lum, step, nq, clamp, lerp, metal, cuirass, wear, eyeOf, haft, blade, hilt, spike, edgeOf, HUNG, PANACHE, CAPE, TABARD, VEE, clothPaint, shield } from './_panoply.mjs';
+import { ENV, HERO, Img } from './_pk.mjs';
+import { BOSSES_2 as B2 } from '../palette.mjs';
 
-const PL = B2.plate, AS = B2.ash, EM = B2.lens, GD = ENV.gold, WD = ENV.wood, LE = ENV.leather || B2.ash, VOID = C('#06050c');
-const PLF = [PL[0], PL[0], PL[1], PL[2], PL[3], PL[4]];                   // the far limbs: the plate a step into the dark
-const TH = 38, SH = 38, ANK = 6, TOR = 50, UA = 30, FA = 28, BLADE = 92, SPEAR = 150;
-const KN = {
-  elder: { coat: B2.oxblood, mark: GD },
-  younger: { coat: B2.nightcoat, mark: PL },
-};
-const BASE = { hx: 0, hy: 78, lean: 6, head: 0, fn: [14, 0], ff: [-12, 0], nh: [28, -94], fh: [24, -98], ne: -1, fe: -1, w: 150, blen: 1, sway: 0, sm: null, helm: true, shield: false, spear: false, sword: false };
+const { add, unit, mix } = V3, PL = B2.plate, EM = B2.lens, OX = B2.oxblood, NT = B2.nightcoat, AS = B2.ash, GD = ENV.gold, WD = ENV.wood, IR = ENV.iron, LE = HERO.leather, ST = HERO.steel, VOID = PL[0], KE = 2.36, KY = 2.24, GL = 44, SL = 44;
+const gilt = (n, d = 0) => GD[clamp(step(lum(n), [0.05, 0.45, 0.84]) + 1 + d, 0, 5)], pale = (n, d = 0) => PL[clamp(step(lum(n), [0.05, 0.45, 0.84]) + 4 + d, 0, 7)], cloth = (R, n, d = 0) => R[clamp(step(lum(n), [0.08, 0.5, 0.88]) + 1 + d, 0, 4)];
+const OATH = [EM[0], EM[0], EM[1], EM[2], EM[3]], lit = (c) => (c.p.eye ?? 0) !== 4;
 
-// the figure; returns a Frame with anchors: tip (the weapon's point), hand
-function knight(kind, pose) {
-  const k = KN[kind], p = { ...BASE, ...(kind === 'elder' ? { sword: true } : { spear: true, shield: true }), ...pose }, F = new Frame(340, 300, 160, 280), T = (q) => F.P(q);
-  const hip = [p.hx, -p.hy], u = dir(180 - p.lean), f = [-u[1], u[0]], neck = add(hip, u, TOR), waist = add(hip, u, 8);
-  const shN = add(add(neck, u, -8), f, 1), shF = add(add(neck, u, -8), f, -6);
-  const leg = (root, ft) => { const a = [ft[0], -ANK - ft[1]], r = ik2(root, a, TH, SH, 1); return { root, knee: r.mid, ank: r.end }; };
-  const arm = (sh, h, side) => { const r = ik2(sh, h, UA, FA, side); return { sh, el: r.mid, hd: r.end }; };
-  const lN = leg(add(hip, f, 3), p.fn), lF = leg(add(hip, f, -4), p.ff), aN = arm(shN, p.nh, p.ne), aF = arm(shF, p.fh, p.fe);
-  const coat = (R, b = 0) => cloth(R, { folds: 2.4, depth: 0.16, bias: b });
-  const drawLeg = (L, g, R, b) => {
-    ribbon(L, [T(g.root), T(g.knee)], [21, 16], cyl(R, { bias: b - 0.08 }));
-    ribbon(L, [T(g.knee), T(g.ank)], [16, 13], cyl(R, { bias: b - 0.12 }));
-    const kq = T(g.knee); L.ellipse(kq[0], kq[1], 10, 9, ballShade(R, { bias: b }));
-    const a = T(g.ank); ribbon(L, [[a[0] - 5, a[1] + 1], [a[0] + 4, a[1] + 4], [a[0] + 15, a[1] + 5]], [10, 9, 6], cyl(R, { bias: b }));   // the sabaton
-  };
-  const drawArm = (L, g, R, b, fist = true) => {
-    ribbon(L, [T(g.sh), T(g.el)], [17, 14], cyl(R, { bias: b - 0.08 })); ribbon(L, [T(g.el), T(g.hd)], [15, 13], cyl(R, { bias: b - 0.12 }));
-    const e = T(g.el); L.ellipse(e[0], e[1], 9, 9, ballShade(R, { bias: b }));
-    if (fist) { const h = T(g.hd); L.ellipse(h[0], h[1], 8, 7.5, ballShade(R, { bias: b + 0.04 })); }
-  };
-  const sword = (L, hd, deg, blen = 1) => {
-    const w = dir(deg), n = [-w[1], w[0]], at = (s, t = 0) => T(add(add(hd, w, s), n, t)), B = BLADE * blen;
-    ribbon(L, [at(-16), at(-4)], [6, 6], (s) => tone(LE, 0.4 + s * 0.2), { flat: true });                         // the grip
-    const pm = at(-18); L.ellipse(pm[0], pm[1], 4.5, 4.5, ballShade(GD));                                         // the pommel
-    if (B > 4) ribbon(L, [at(8), at(8 + B * 0.85), at(8 + B)], [9, 7, 1], (s, uu) => (Math.abs(s) < 0.22 && uu < B * 0.7 ? PL[3] : s < -0.5 ? PL[4] : s > 0.5 ? PL[7] : PL[6]), { flat: true });
-    ribbon(L, [at(4, -12), at(4, 12)], [6, 6], cyl(GD));                                                           // the cross
-  };
-  const spear = (L, hd, deg) => {
-    const w = dir(deg), at = (s) => T(add(hd, w, s)), n = [-w[1], w[0]];
-    ribbon(L, [at(-60), at(SPEAR - 80)], [5, 5], (s) => tone(WD, 0.45 + s * 0.25), { flat: true });
-    const b = SPEAR - 80; ribbon(L, [at(b - 4), at(b + 8), at(b + 26)], [5, 10, 1], (s) => (s < -0.3 ? PL[4] : s > 0.3 ? PL[7] : PL[6]), { flat: true });
-    const q = at(b - 2); L.rect(Math.round(q[0]) - 2, Math.round(q[1]) - 2, 5, 5, PL[3]); void n;
-  };
-  const helm = (L) => {
-    const c = add(neck, u, 15), hu = u, hf = f;
-    construct(L, T(c), 30, 0, (x, y) => {
-      const s = x * hf[0] + y * hf[1], t = -(x * hu[0] + y * hu[1]);                  // s forward, t up along the spine
-      if (t < -15 || t > 14 || Math.abs(s) > 12.5) return 0;
-      if (t > 9 && Math.abs(s) > 12.5 - (t - 9) * 1.2) return 0;                      // the rounded crown
-      const slit = t > 1 && t < 4 && s > -3; if (slit) return s > 6 ? EM[2] : s > 1 ? EM[1] : VOID;
-      if (t < -2 && t > -9 && s > 2 && (Math.floor(s) + Math.floor(t)) % 3 === 0) return PL[1];   // breaths
-      if (Math.abs(t - 0.5) < 0.7) return PL[2];                                       // the brow band
-      return tone(PL, lit3(s / 13, -t / 16, 0.75) + (s > 8 ? 0.1 : 0));
-    });
-    if (kind === 'elder') { for (let i = -2; i <= 2; i++) { const q = T(add(add(c, hu, 14 + (i % 2 === 0 ? 3 : 0)), hf, i * 5)); L.rect(Math.round(q[0]) - 1, Math.round(q[1]) - 2, 3, 4, GD[i % 2 === 0 ? 4 : 3]); } const a = T(add(c, hu, 14)); L.rect(Math.round(a[0]) - 12, Math.round(a[1]), 24, 3, GD[2]); }
-    else ribbon(L, [T(add(c, hu, 13)), T(add(add(c, hu, 34), hf, -4))], [6, 1], cyl(PL));
-  };
-  const shield = (L) => {
-    const c = add(add(aN.hd, [0, 4]), [6, 0]);
-    construct(L, T(c), 46, 0, (x, y) => { const h = 36, w = 12 - Math.max(0, y - 18) * 0.55; if (y < -h || y > 40 || Math.abs(x) > w) return 0; if (Math.abs(x) > w - 2 || y < -h + 2) return PL[5];
-      const dv = Math.abs(x) < 2 + Math.max(0, -y) * 0 && y > -24 && y < 20; if (dv) return PL[6];                          // the device: a silver pale
-      if (y > -6 && y < -2 && Math.abs(x) < w - 2) return PL[6];
-      return tone(k.coat, 0.55 - x / 30 - y / 120); });
-    const b = T(c); L.ellipse(b[0], b[1] - 4, 3.5, 3.5, ballShade(PL));
-  };
-  const SEP = PL[0];
-  // far side
-  F.part((L) => drawLeg(L, lF, PLF, -0.1));
-  if (!p.shieldOnly) F.part((L) => drawArm(L, aF, PLF, -0.1), { sep: SEP });
-  if (p.spear && p.wpn !== false) F.part((L) => spear(L, aF.hd, p.w), { sep: SEP });
-  if (p.sword && p.behind) F.part((L) => sword(L, aN.hd, p.w, p.blen), { sep: SEP });
-  F.part((L) => drawLeg(L, lN, PL, 0), { sep: SEP, sepAll: true });
-  // the surcoat's skirts, front and back, swinging
-  F.part((L) => { const kn = (lN.knee[1] + lF.knee[1]) / 2 + 4;
-    ribbon(L, [T(add(waist, f, 4)), T([hip[0] + 10 + p.sway, kn])], [20, 24], coat(k.coat), { flat: true });
-    ribbon(L, [T(add(waist, f, -6)), T([hip[0] - 10 + p.sway * 1.3, kn + 2])], [18, 22], coat(k.coat, -0.12), { flat: true }); }, { sep: k.coat[0] });
-  // the body: plate under a surcoat, a belt, the device on the breast
-  F.part((L) => {
-    ribbon(L, [T(hip), T(add(hip, u, TOR * 0.5)), T(add(neck, u, -2))], [30, 36, 32], coat(k.coat));
-    const b0 = T(add(waist, u, -2)), b1 = T(add(waist, u, 2)); ribbon(L, [b0, b1], [28, 28], (s) => tone(LE, 0.3 + s * 0.15), { flat: true });
-    const bk = T(add(add(waist, f, 6), u, 0)); L.rect(Math.round(bk[0]) - 2, Math.round(bk[1]) - 2, 4, 4, GD[4]);
-    const m = T(add(add(hip, u, TOR * 0.68), f, 6)); L.ellipse(m[0], m[1], 5, 6, (x, y, uu, vv) => (Math.abs(uu) < 0.3 || Math.abs(vv) < 0.25 ? k.mark[k.mark.length - 2] : 0));
-    const g = T(add(neck, u, -1)); L.ellipse(g[0], g[1], 8, 5, ballShade(PL));                                                // the gorget
-  }, { sep: SEP, sepAll: true });
-  if (p.helm) F.part(helm, { sep: SEP, sepAll: true });
-  if (p.sword && !p.behind) F.part((L) => sword(L, aN.hd, p.w, p.blen), { sep: SEP, sepAll: true });
-  if (p.carry) F.part((L) => spear(L, aF.hd, p.carry), { sep: SEP });
-  // the near arm, its pauldron over the shoulder
-  F.part((L) => { drawArm(L, aN, PL, 0.02); const s = T(add(shN, u, 2)); L.ellipse(s[0], s[1], 14, 12, ballShade(PL, { bias: -0.04 })); L.ellipse(s[0] - 1, s[1] + 5, 11, 3, (x, y, uu, vv) => (vv > 0 ? PL[2] : 0)); }, { sep: SEP, sepAll: true });
-  if (p.shield) F.part(shield, { sep: SEP, sepAll: true });
-  // a swing's smear: arcs of pale steel behind the blade
-  if (p.sm) F.part((L) => { const [a0, a1, r0, r1] = p.sm, hd = p.sword ? aN.hd : aF.hd, n = 7, pts = [], ws = [];
-    for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n; pts.push(T(add(hd, dir(a), (r0 + r1) / 2))); ws.push((r1 - r0) * (0.2 + (0.6 * i) / n)); }
-    ribbon(L, pts, ws, (s, uu, x, y) => { const t = uu / ((r1 + r0) * 0.5 * Math.abs((a1 - a0) * Math.PI / 180) || 1); if (t < 0.35 && hash(x >> 1, y >> 1, 7) > t * 2.6) return 0; return Math.abs(s) < 0.35 ? PL[6] : PL[5]; }, { flat: true }); });
-  if(!p.fall) castellans(F,kind,shN,hip,aN.el,aN.hd,p.lean);
-  F.finish();
-  const wpnHand = p.sword ? aN.hd : aF.hd, wdeg = p.w, wl = p.sword ? 8 + BLADE * p.blen : SPEAR - 54;
-  F.anchors = { tip: add(wpnHand, dir(wdeg), wl), hand: wpnHand };
-  return F;
-}
-// what is left when the ash goes out of it: the plate fallen in a heap, the helm on top, the surcoat under it
-function fallen(kind) {
-  const k = KN[kind], F = new Frame(150, 60, 75, 52);
-  F.part((L) => { ribbon(L, [F.P([-50, -4]), F.P([0, -10]), F.P([48, -3])], [10, 16, 8], cloth(k.coat, { folds: 3 })); });
-  F.part((L) => { for (const [x, y, rx, ry] of [[-30, -10, 14, 8], [-8, -14, 16, 10], [16, -10, 13, 8], [34, -6, 10, 6]]) { const q = F.P([x, y]); L.ellipse(q[0], q[1], rx, ry, ballShade(PL, { bias: -0.05 })); } }, { sep: PL[0], sepAll: true });
-  F.part((L) => { const q = F.P([-4, -26]); L.ellipse(q[0], q[1], 12, 12, ballShade(PL)); L.rect(q[0] - 2, q[1] - 2, 12, 3, VOID);
-    if (kind === 'elder') L.rect(q[0] - 10, q[1] - 13, 20, 3, GD[3]); }, { sep: PL[0], sepAll: true });
-  F.finish(); return F;
-}
-// a javelin in flight (16 headings) and a flake of ash
-function javelin(deg) {
-  const F = new Frame(80, 80, 40, 40), w = dir(deg), at = (s) => F.P([w[0] * s, w[1] * s]);
-  F.part((L) => { ribbon(L, [at(-30), at(18)], [3, 3], (s) => tone(WD, 0.5 + s * 0.25), { flat: true }); ribbon(L, [at(16), at(24), at(34)], [4, 7, 1], (s) => (s < -0.3 ? PL[4] : PL[6]), { flat: true }); });
-  F.finish({ selout: false }); return F;
-}
-// the rack of javelins on the armoury wall (k 0: full, 1: torn down), drawn by the game in front of the back wall
-function rack(k) {
-  const F = new Frame(90, 120, 45, 116);
-  F.part((L) => { for (const y of [-100, -30]) ribbon(L, [F.P([-40, y]), F.P([40, y])], [7, 7], cyl(WD)); for (const x of [-38, 38]) ribbon(L, [F.P([x, -112]), F.P([x, 0])], [7, 7], cyl(WD)); });
-  if (!k) F.part((L) => { for (let i = 0; i < 6; i++) { const x = -26 + i * 10.5; ribbon(L, [F.P([x, -6]), F.P([x + 1, -104])], [3, 3], (s) => tone(WD, 0.5 + s * 0.2), { flat: true }); ribbon(L, [F.P([x + 1, -102]), F.P([x + 1, -112]), F.P([x + 1, -122])], [3, 6, 1], (s) => (s < 0 ? PL[4] : PL[6]), { flat: true }); } }, { sep: PL[0] });
-  else F.part((L) => { ribbon(L, [F.P([-30, -98]), F.P([10, -70])], [4, 4], (s) => tone(WD, 0.35 + s * 0.2), { flat: true }); });
-  F.finish(); return F;
-}
+// ---------------------------------------------------------------- the two helms: one face, weeping and grinning
+const KING = { square: 0.94, rows: [[-2.6, 5.4, 5.8, 5.8], [-1.4, 6, 6, 6], [0.6, 6.5, 6.1, 6], [3.4, 6.9, 6.1, 6], [5.6, 6.6, 6.1, 6], [7.6, 6.3, 6, 5.9], [9.6, 6.2, 5.9, 5.8], [11.4, 6, 5.8, 5.6], [12.6, 5.2, 5, 4.9], [13.4, 2.4, 2.4, 2.4], [13.6, 0, 0.2, 0.1]],
+  bump: (h, th) => { const a = Math.abs(th); let b = 0; if (a < 9 && h > 3.2 && h < 7.4) b += (1 - a / 9) * 1.3 * Math.min(1, (h - 3) / 1); if (h > 7.4 && h < 8.6 && a < 58) b += 0.7; if (h > 5 && h < 7.4 && a > 9 && a < 50) b -= 0.8; return b; },
+  paint(c, { h, th, a, n }) { const E = lit(c);
+    if (h > 9.4 && h < 11.6) return h < 9.8 || h > 11.2 ? gilt(n, -1) : Math.hypot((a % 24) - 12, (h - 10.5) * 7) < 4.6 ? ((a % 48) < 24 ? OX[4] : GD[5]) : gilt(n, 0);
+    const br = 6.9 + a * 0.012 - Math.max(0, 14 - a) * 0.05; if (a > 6 && a < 52 && h > 5.2 && h < br) { if (h > 5.6 && h < br - 0.3 && a > 12 && a < 44) return Math.hypot((a - 27) / 11, (h - 6.1) / 0.62) < 1 ? eyeOf(c, 3) : E ? EM[0] : VOID; return VOID; }   // the sight, its brows drawn down and together
+    for (const [a0, l] of [[20, -0.6], [31, 1.6]]) if (h < 5.2 && h > l && Math.abs(a - a0 - Math.sin(h * 1.7) * 1.2) < 1.5) return E ? EM[h > 2.4 ? 2 : 1] : VOID;   // the tears
+    if (h > 0.2 && h < 2 - a * 0.028 + 0.7 && a < 26) { const m = 1.7 - (a / 26) ** 2 * 1.5; if (Math.abs(h - m) < 0.55) return a % 7 < 1.6 ? PL[3] : VOID; }   // the mouth, turned down
+    if (a < 52 && h > 6.9 && h < 7.6) return PL[1]; if (Math.abs(a - 58) < 1.6 && h < 9) return gilt(n, 0); if (a > 62 && a < 96 && h > 1 && h < 5) { const t = (a - 62) % 8, v = (h * 2.2) % 2; if (t < 3 && v < 1.1) return VOID; }
+    if (h < -0.8) return h < -2 ? gilt(n, -1) : metal(PL, n, -1); const w = wear(c, th * 0.12, h, 47, n); return w || metal(PL, n, a < 52 ? 1 : 0); },
+  extra(c, J) { const k = J.k; for (let i = 0; i < 11; i++) { const t = (i / 11) * 6.2832, l = [6.4, 3.6, 5.2, 2.8][i % 4], x = Math.cos(t), z = Math.sin(t), lean = 0.9; const a = J.P(11, x * 5.8, z * 5.8), b = J.P(11.2 + l * 0.6, x * (6 + lean * 0.5), z * (6 + lean * 0.5)), e = J.P(11.4 + l, x * (6 + lean), z * (6 + lean)); c.V.tube([a, b, e], [1.5 * k, 1.05 * k, 0.12 * k], (q) => (q.s > 0.35 ? GD[z > 0 ? 5 : 3] : gilt(nq(q), z > 0 ? 0 : -2)), c.G('crown' + (i & 1))); } } };
+const BEAK = { square: 0.8, rows: [[-2.4, 5.2, 5.8, 6.4], [-1, 5.6, 5.9, 6.2], [0.6, 6.8, 5.9, 6], [2.2, 8.9, 5.9, 5.9], [3.4, 9.7, 5.9, 5.9], [4.6, 8.8, 6, 5.9], [6, 7, 6, 5.9], [7.6, 6.4, 6, 5.8], [9.6, 5.8, 5.7, 5.6], [11.6, 4.7, 4.9, 4.9], [13.2, 3, 3.4, 3.4], [14.4, 1.2, 1.4, 1.4], [14.7, 0, 0.2, 0.1]],
+  paint(c, { h, th, a, n }) { const E = lit(c); const up = 6.5 + a * 0.022; if (a > 3 && a < 56 && h > 5.6 && h < up) return h > 5.8 && h < up - 0.2 && a > 10 && a < 46 ? (Math.hypot((a - 28) / 12, (h - 6.4) / 0.6) < 1 ? eyeOf(c, 3) : E ? EM[0] : VOID) : VOID;
+    const m = 1.5 + (a / 50) ** 1.5 * 2.6; if (a < 52 && Math.abs(h - m) < 1.05 - a * 0.008) { if (Math.abs(h - m) < 0.16) return VOID; const t = (a + (h > m ? 0 : 3)) % 6.4; return t < 1.5 ? VOID : PL[lum(n) > 0.3 ? 7 : 5]; } if (a < 56 && Math.abs(h - m) < 1.4 - a * 0.006) return E && h < m ? EM[1] : VOID;   // the grin, from ear to ear, and what is behind it
+    if (Math.abs(a - 62) < 1.8 && h > -0.4 && h < 9) return pale(n, 0); if (Math.hypot((a - 80) / 9, (h - 6.6) / 1.6) < 1) return Math.hypot((a - 80) / 4, (h - 6.6) / 0.7) < 1 ? PL[1] : pale(n, 1);
+    if (h < -0.6) return h < -1.7 ? pale(n, -1) : metal(PL, n, -1); if (h > 8.6 && a % 30 < 2.6) return metal(PL, n, -2); if (a < 3) return metal(PL, n, 2); const w = wear(c, th * 0.12, h, 53, n); return w || metal(PL, n, 0); },
+  extra(c, J) { const k = J.k; c.V.tube([J.P(13.4, -0.4, 0), J.P(15.4, -0.5, 0)], [2.5 * k, 1.5 * k], (q) => pale(nq(q), 0), c.G('spike')); c.V.tube([J.P(15, -0.5, 0), J.P(22, -0.8, 0), J.P(31, -1.2, 0)], [1.5 * k, 1 * k, 0.15 * k], (q) => (Math.abs(((q.u / k + q.s * 1.4) % 3.4) - 1.7) < 0.3 ? PL[2] : metal(PL, nq(q), 1)), c.G('spike')); } };
 
-// ------------------------------------------------------------------------------------------------ the animations
-const walk = (b0) => { const b = { hy: BASE.hy, ...b0 }; return [
-  [8, { ...b, fn: [22, 0], ff: [-18, 0], hy: b.hy - 1, sway: -2 }], [8, { ...b, fn: [8, 6], ff: [-6, 0], hy: b.hy + 1, sway: 0 }],
-  [8, { ...b, fn: [-16, 0], ff: [20, 0], hy: b.hy - 1, sway: 2 }], [8, { ...b, fn: [-4, 0], ff: [6, 6], hy: b.hy + 1, sway: 0 }]]; };
-const E0 = { nh: [30, -92], fh: [26, -96], w: 150 };
-export const ELDER = {
-  idle: [[24, E0], [24, { ...E0, hy: 77, nh: [30, -91], fh: [26, -95] }]],
-  walk: walk(E0),
-  raise: [[8, { lean: 0, nh: [14, -128], fh: [10, -130], w: 175 }], [30, { lean: -6, nh: [-2, -150], fh: [-6, -152], w: 205, hy: 80 }]],
-  cleave: [[3, { lean: 14, hy: 74, nh: [42, -128], fh: [38, -130], w: 105, fn: [24, 0], sm: [205, 105, 70, 104] }], [6, { lean: 26, hy: 66, nh: [48, -66], fh: [44, -70], w: 50, fn: [30, 0], ff: [-24, 0], sm: [105, 50, 70, 104] }], [26, { lean: 24, hy: 66, nh: [48, -64], fh: [44, -68], w: 50, fn: [30, 0], ff: [-24, 0] }]],
-  back: [[8, { lean: 4, hy: 70, nh: [-10, -70], fh: [-14, -74], w: 260, behind: true }], [24, { lean: -4, hy: 64, nh: [-24, -60], fh: [-28, -64], w: 250, behind: true, fn: [18, 0], ff: [-26, 0] }]],
-  reap: [[3, { lean: 20, hy: 58, nh: [20, -40], fh: [16, -44], w: 95, fn: [30, 0], ff: [-28, 0], sm: [250, 455, 70, 104] }], [6, { lean: 30, hy: 58, nh: [40, -42], fh: [36, -46], w: 100, fn: [32, 0], ff: [-28, 0], sm: [380, 460, 70, 104] }], [20, { lean: 22, hy: 62, nh: [40, -60], fh: [36, -64], w: 125, fn: [30, 0], ff: [-26, 0] }]],
-  whirl: [[4, { lean: 8, hy: 70, nh: [36, -72], fh: [32, -76], w: 95, sm: [-90, 95, 70, 104] }], [4, { lean: 8, hy: 70, nh: [26, -74], fh: [22, -78], w: 60, blen: 0.35 }], [4, { lean: 8, hy: 70, nh: [-24, -74], fh: [-28, -78], w: 265, behind: true }], [4, { lean: 8, hy: 70, nh: [-6, -76], fh: [-10, -80], w: 180, blen: 0.05, behind: true }]],
-  hurt: [[14, { lean: -12, hy: 74, nh: [20, -100], fh: [16, -104], w: 165, ff: [-22, 0] }]],
-  death: [[16, { lean: 10, hy: 52, fn: [22, 0], ff: [-26, 26], nh: [30, -100], fh: [26, -104], w: 2, head: 10 }], [30, { lean: 34, hy: 44, fn: [24, 0], ff: [-30, 30], nh: [34, -94], fh: [30, -98], w: 4, head: 20 }]],
-};
-const Y0 = { nh: [26, -80], fh: [6, -110], w: 100, fe: -1 };
-export const YOUNGER = {
-  idle: [[26, Y0], [26, { ...Y0, hy: 77, nh: [26, -79], fh: [6, -109] }]],
-  walk: walk(Y0),
-  couch: [[8, { lean: 4, hy: 68, nh: [24, -72], fh: [-10, -66], w: 84 }], [26, { lean: 2, hy: 60, nh: [22, -64], fh: [-26, -60], w: 82, fn: [22, 0], ff: [-28, 0] }]],
-  lunge: [[4, { lean: 26, hy: 58, nh: [14, -70], fh: [44, -54], w: 80, fn: [34, 0], ff: [-36, 0] }], [24, { lean: 30, hy: 56, nh: [12, -68], fh: [60, -48], w: 80, fn: [38, 0], ff: [-40, 0] }]],
-  heave: [[8, { lean: -4, nh: [22, -80], fh: [-10, -130], w: 130, spear: false, carry: 130 }], [22, { lean: -10, hy: 76, nh: [22, -78], fh: [-24, -132], w: 122, spear: false, carry: 122 }]],
-  hurl: [[4, { lean: 14, nh: [20, -82], fh: [40, -112], w: 110, spear: false }], [18, { lean: 18, hy: 74, nh: [18, -82], fh: [52, -96], w: 100, spear: false }]],
-  hurt: [[14, { lean: -12, hy: 74, nh: [16, -86], fh: [0, -112], w: 110, ff: [-22, 0] }]],
-  death: [[16, { lean: 10, hy: 52, fn: [22, 0], ff: [-26, 26], nh: [30, -40], fh: [0, -70], w: 160, head: 10, shield: false }], [30, { lean: 34, hy: 44, fn: [24, 0], ff: [-30, 30], nh: [34, -30], fh: [10, -52], w: 120, head: 20, shield: false }]],
-};
+// ---------------------------------------------------------------- what was left in them
+// a sword to half its length in his back: at (u up his spine, r to his near side), a degrees back from his spine, l of its blade
+// still to be seen, its hilt out
+const LEFT = [{ u: 16.4, r: -4, a: 10, l: 13, g: 3.4, R: GD }, { u: 15.6, r: 3.4, a: 27, l: 15, g: 4, R: IR }, { u: 14, r: -2, a: 43, l: 11, g: 3, R: ENV.bronze }, { u: 12.4, r: 4.6, a: 58, l: 14, g: 3.8, R: GD }, { u: 10, r: 0.6, a: 74, l: 10, g: 3.2, R: IR }, { u: 7.6, r: 4.4, a: 90, l: 12.4, g: 3.6, R: ENV.bronze }, { u: 5, r: 0, a: 108, l: 8, g: 3, R: IR }];
+const inHim = (c) => { const { g, k } = c; for (const [i, s] of LEFT.entries()) { const o = g.at(s.u, -4.4, s.r), up = g.upAt(s.u), bk = g.way(s.u, -1, 0), a = (s.a * Math.PI) / 180, D = unit([up[0] * Math.cos(a) + bk[0] * Math.sin(a), up[1] * Math.cos(a) + bk[1] * Math.sin(a), bk[2] * Math.sin(a) * 0.5 + s.r * 0.03]), W = unit([-D[1], D[0], 0.25]), G = 'left' + (i % 3), tip = add(o, D, s.l * k), dk = s.r < 0 ? -1 : 0;
+    c.V.panel(add(o, D, -3 * k), D, W, [[0, -1.3], [(s.l + 3), -1.3], [(s.l + 3), 1.3], [0, 1.3]].map((q) => q.map((v) => v * k)), (x, y) => { const b = y / k, u = x / k; if (Math.abs(b) < 0.36) return ST[1]; if (u < 7 && Math.sin(u * 2 + b) > 0.5) return AS[2]; return ST[clamp((b < 0 ? 3 : 2) + dk + (Math.abs(b) > 0.95 ? 1 : 0), 0, 4)]; }, c.G(G));
+    c.tube([add(tip, W, -s.g * k), add(tip, W, s.g * k)], [0.85, 0.85], (q) => s.R[clamp(step(lum(nq(q)), [0.1, 0.6]) + 2 + dk, 0, 5)], G); c.tube([tip, add(tip, D, 5 * k)], [0.8, 0.75], (q) => LE[Math.floor(q.u / k / 1.1) % 2 ? 1 : 2], G); c.V.ball(add(tip, D, 6 * k), 1.45 * k, (q) => s.R[clamp(step(lum(nq(q)), [0.1, 0.6]) + 2 + dk, 0, 5)], c.G(G)); } };
+// a javelin; the sheaf of them at the Younger's back
+const jav = (c, h, U, s0, s1, G, d = 0) => { const W = edgeOf(U, 0); haft(c, h, U, s0, s1, 0.72, { ramp: WD, base: 1 - d, g: G }); spike(c, add(h, U, (s1 - 0.6) * c.k), U, W, 7.4, 1.7, { M: d ? [PL[1], PL[2], PL[3], PL[4], PL[5], PL[5]] : PL, g: G }); c.tube([add(h, U, (s1 - 1.4) * c.k), add(h, U, (s1 + 0.6) * c.k)], [1.1, 0.95], (q) => gilt(nq(q), -d), G); };
+const sheaf = (c) => { const { g } = c; [[-3.4, 13, 28, 1], [-1.2, 20, 31, 1], [1.4, 27, 27, 0], [3.6, 34, 30, 0]].forEach(([r, a0, l, d], i) => { if (c.p.jav && i === 2) return; const o = g.at(1, -7.4, r), up = g.upAt(10), bk = g.way(10, -1, 0), a = (a0 * Math.PI) / 180, D = unit([up[0] * Math.cos(a) + bk[0] * Math.sin(a), up[1] * Math.cos(a) + bk[1] * Math.sin(a), bk[2] * 0.2]); jav(c, o, D, -4, l, 'sheaf' + (i & 1), d); }); const a = g.at(3, -8.4, 4), b = g.at(11, -8.8, -3); c.tube([g.at(-3, -7.8, 1), g.at(9, -9.6, 1)], [3.6, 4.2], (q) => (Math.abs(q.q - 0.86) < 0.07 || Math.abs(q.q - 0.2) < 0.05 ? pale(nq(q), -1) : LE[clamp(step(lum(nq(q)), [0.2, 0.7]) + 0, 0, 3)]), 'quiver', { flat1: true }); void a; void b; };
 
-export function bake() {
-  const P = new Pack('armoury');
-  for (const [who, A, kind] of [['e', ELDER, 'elder'], ['y', YOUNGER, 'younger']])
-    for (const [nm, keys] of Object.entries(A)) P.anim(`${who}_${nm}`, keys.map(([dur, pose]) => ({ dur, key: `${kind}:${JSON.stringify(pose)}`, make: () => knight(kind, kind === 'elder' ? { ...E0, ...pose } : { ...Y0, ...pose }) })), nm === 'idle' || nm === 'walk' || nm === 'whirl');
-  P.put('e_fallen', fallen('elder'), 'fallen'); P.put('y_fallen', fallen('younger'), 'fallen');
-  P.angles('jav', 16, (d) => javelin(d), 'javelin');
-  P.put('rack_0', rack(0), 'rack'); P.put('rack_1', rack(1), 'rack');
-  // where the blade's point and the spear's are in the frames the game strikes with
-  const tips = {}; for (const [who, A, kind] of [['e', ELDER, 'elder'], ['y', YOUNGER, 'younger']]) for (const [nm, keys] of Object.entries(A)) tips[`${who}_${nm}`] = keys.map(([, pose]) => knight(kind, kind === 'elder' ? { ...E0, ...pose } : { ...Y0, ...pose }).anchors.tip.map(Math.round));
-  P.info('tips', tips);
-  return P.done();
+// ---------------------------------------------------------------- their arms
+const great = (c, h, U, p) => { const W = edgeOf(U, p.lying ? 84 : p.wr || 0), k = c.k; blade(c, h, U, W, 5, GL, 2.7, { M: PL, blood: null, tip: 8, taper: 0.24, fuller: 0.62, full: 0.7, fc: 2, notch: 2, paint: (a, b, H) => { if (a < 12 && a > 10.8) return PL[1]; if (a < 10.8 && Math.abs(b) < 1.5 && Math.abs(((a * 1.4) % 2.4) - 1.2) < 0.5) return GD[2]; return 0; } });
+  hilt(c, h, U, W, { T: GD, grip: 10, guard: 7.6, r: 0.95, at: 4, sweep: 1, pom: 2 }); for (const s of [1, -1]) c.V.ball(add(add(h, U, 5 * k), W, s * 7.8 * k), 1.5 * k, (q) => gilt(nq(q)), c.G('weapon')); for (const s of [1, -1]) c.V.tube([add(add(h, U, 10 * k), W, s * 1.8 * k), add(add(h, U, 12 * k), W, s * 4.6 * k)], [1.2 * k, 0.15 * k], (q) => metal(PL, nq(q), 1), c.G('weapon')); };
+const lance = (c, h, U, p) => { const W = edgeOf(U, 0), k = c.k; if (p.jav) { if (p.jav === 1) jav(c, h, U, -20, 24, 'weapon'); const o = c.g.armF.hand, D = unit([0.1, -1, 0.02]); pike(c, add(o, [0, 0, 1], -3 * k), D, edgeOf(D, 0), 'spearB'); return; } pike(c, h, U, W, 'weapon'); void p; };
+const pike = (c, h, U, W, G) => { const k = c.k, q = (s) => add(h, U, s * k); haft(c, h, U, -24, SL - 12, 1.02, { ramp: WD, wrap: [[-3.2, 3.2, LE], [-23.8, -21.6, IR], [SL - 20, SL - 19, GD]], cap: IR, g: G }); c.tube([q(SL - 15), q(SL - 11)], [1.25, 1.6], (e) => pale(nq(e), 0), G);
+  blade(c, h, U, W, SL - 12, SL, 2.7, { M: PL, blood: null, tip: 9, taper: 0.1, point: 0.8, notch: 0, fuller: 0.45, full: 0.5, g: G }); for (const s of [1, -1]) c.V.tube([add(q(SL - 13), W, s * 0.8 * k), add(q(SL - 12), W, s * 4 * k), add(q(SL - 9.4), W, s * 4.6 * k)], [0.9 * k, 0.8 * k, 0.15 * k], (e) => metal(PL, nq(e), 1), c.G(G)); };
+// the tower shield: night blue in a steel frame, riveted; a slot cut in it to see by, and the pale of his house under it
+const TW = { top: 19, foot: -23, w: 9.4, hw: (a) => (a > 17 ? 9.4 - (a - 17) * 1.2 : a > -14 ? 9.4 : 9.4 * Math.sqrt(Math.max(0.02, 1 - ((-14 - a) / 9.4) ** 2))), curve: 2.6, yaw: 44, out: 4.6, rim: PL, rimR: 1.1,
+  face(a, b, e, n) { const B = Math.abs(b); if (e < 1.8) return e > 0.5 && ((a + B * 1.1 + 60) % 4.6) < 1.1 ? PL[7] : metal(PL, n, 0); if (e < 2.3) return NT[0]; if (a > 10.6 && a < 13 && B < 5.6) return a > 12.4 || a < 11.1 || B > 5 ? pale(n, 0) : VOID; const x = B < 1.7, y = Math.abs(a - 3) < 1.6 && B < 6.4; if (x && a < 8.6 && a > -17 || y) { if ((x && Math.abs(B - 1.7) < 0.4 && !y) || (y && !x && Math.abs(Math.abs(a - 3) - 1.6) < 0.4)) return PL[3]; return pale(n, 1); } if (Math.abs(((a * 0.9 + b * 0.35 + 60) % 6.1) - 3) < 0.16) return NT[0]; return cloth(NT, n, 0); } };
+const tower = (c, A) => { const S = shield(c, A, { ...TW, ...(c.p.sh || {}) }), k = c.k; c.V.tube([S.P(3, 0), S.P(3, 0, -4.4)], [2.2 * k, 0.3 * k], (q) => metal(PL, nq(q), 1), c.G('shield')); for (const b of [-7, 7]) c.V.tube([S.P(19, b), S.P(23, b * 1.12)], [1.1 * k, 0.15 * k], (q) => metal(PL, nq(q), 0), c.G('shield')); };
+
+// ---------------------------------------------------------------- the coats
+// the surcoat over the breast: a bib between the arms, hemmed, slit, scorched through where the ash has burned out of him
+const coat = (R, H, hole) => (c, q) => { const { u, v, a, full, n } = q, half = full * 0.56 + Math.sin(u * 1.3) * 0.3; if (u > 4.6 && a < half) { if (a > half - 0.8) return H(n, -1); if (a > half - 1.15) return R[0]; for (const [u0, v0, r] of hole) { const e = Math.hypot((u - u0) * 0.8, v - v0) + Math.sin(u * 3 + v * 2) * 0.35; if (e < r) return e < r - 0.7 && lit(c) ? EM[e < r - 1.3 ? 2 : 1] : VOID; if (e < r + 0.5) return R[0]; } const fold = Math.abs(((v * 0.9 + (u - 5) * v * 0.03 + 9) % 2.6) - 1.3); return cloth(R, n, fold < 0.22 ? -1 : fold > 1.1 ? 0 : 0); } return cuirass(c, q); };
+const spikesOf = (T, L) => (c, { c0, dr, up, out, r, far, d, G }) => { void dr; for (const [a, b, l] of L) { const o = add(add(c0, up, r * b), out, r * a), D = unit(add(add(add([0, 0, 0], up, b), out, a + 0.1), [-1, 0, 0], far ? 0 : 0.4)); c.V.tube([add(o, D, -1.5 * c.k), add(o, D, 0.5 * c.k)], [2.1 * c.k, 1.9 * c.k], (q) => T(nq(q), -d), c.G(G)); c.V.tube([o, add(o, D, l * c.k)], [1.5 * c.k, 0.2 * c.k], (q) => metal(PL, nq(q), 1 - d), c.G(G)); } };
+const VO = VEE(15, GD, OX[0], { crown: true }), oxCloth = clothPaint({ ramp: OX, line: OX, hem: GD, hemW: 0.9, rag: 1.4, folds: 4 }), oxFront = (c, q, m) => { const x = (q.j / (m.cols - 1) - 0.5) * m.wide * c.k, y = (q.i / (m.rows - 1)) * m.len * c.k; return (!q.back && VO(x, y - 8 * c.k)) || oxCloth(c, q, m); };
+const oxCape = clothPaint({ ramp: [OX[0], OX[0], OX[1], OX[2], OX[3]], hem: GD, hemW: 0.7, folds: 8, rag: 2.2 }), ntCloth = clothPaint({ ramp: NT, line: NT, hem: [PL[2], PL[3], PL[4], PL[5], PL[6], PL[6]], hemW: 0.9, rag: 1.4, folds: 4 }), dark = (P0) => (c, q, m) => P0(c, q.back ? { ...q, back: false } : q, m);
+const keys = (c, q) => { const k = c.k, o = [q[0], q[1] + 2.6 * k, q[2] + 1]; for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.2832, b = ((i + 1) / 12) * 6.2832; c.V.tube([[o[0] + Math.cos(a) * 2.5 * k, o[1] + Math.sin(a) * 2.5 * k, o[2]], [o[0] + Math.cos(b) * 2.5 * k, o[1] + Math.sin(b) * 2.5 * k, o[2]]], [0.5 * k, 0.5 * k], (e) => gilt(nq(e)), c.G('keys')); }
+  for (const [dx, l, R] of [[-2, 7, IR], [-0.4, 9.4, GD], [1, 7.8, ENV.bronze], [2.2, 6, IR]]) { const a = [o[0] + dx * 0.7 * k, o[1] + 2.2 * k, o[2] + 0.5], b = [o[0] + dx * 1.3 * k, a[1] + l * k, a[2]]; c.V.tube([a, b], [0.5 * k, 0.5 * k], (e) => R[lum(nq(e)) > 0.4 ? 4 : 2], c.G('keys')); c.V.poly([[b[0], b[1] - 2.6 * k], [b[0] + 2 * k, b[1] - 2.6 * k], [b[0] + 2 * k, b[1]], [b[0], b[1]]], b[2] + 1, R[3], c.G('keys')); } };
+
+const BLACK = PAL.FOES_GARRISON.black, SHARED = { M: PL, under: BLACK, oath: OATH, wear: 1, rust: null, mailArms: true };
+export const ELDER = knight({ ...SHARED,
+  id: 'elder', k: KE, loom: 10, trim: GD, wlen: GL, helm: KING, helmK: 1, neck: 1.7, frame: [720, 470, 340, 455], grand: gothic({ T: GD, etch: 1, flute: 5, strap: LE }),
+  B: { SHR: 10, UA: 11, FA: 10.4, T: 18.6 }, chestW: 1.18, chestD: 1.08, armG: 1.12, legG: 1.08, chest: coat(OX, gilt, [[12.4, 3.4, 1.9], [7.4, -2.6, 1.5]]),
+  stand: { hip: [0, 34], lean: 5, curl: 4, yaw: 40, hyaw: 44, hn: [14, 33, 13], w: 146, both: -7, fn: [9, 0, 0], ff: [-9, 0, 0] }, pauld: { r: 7.2, n: 3, len: 2.7, taper: 0.08, over: spikesOf(gilt, [[0.35, 0.8, 5.4], [-0.3, 0.9, 6.4]]) }, faulds: { n: 4, u1: -4 }, tassets: { len: 0.6, lames: [0.3, 0.56], r: 6.2 }, weapon: great, belt: LE,
+  gorget: { rows: [[14.4, 6, 7.4], [16.2, 5.2, 6.2], [18.2, 4.6, 5]] }, before: inHim,
+  cloth: [CAPE({ len: 40, wid: 9, n: 11, wide: 24, pile: 1.2, flare: 1.1, paint: dark(oxCape) }), TABARD({ len: 25, arc: 32, n: 8, wide: 13, u: 1.6, dep: 9.2, wid: 9.2, paint: oxFront }), HUNG({ id: 'keysc', len: 4, at: (g) => g.at(1.4, -3, 9.4, g.yawP), end: keys })] });
+export const YOUNGER = knight({ ...SHARED,
+  id: 'younger', k: KY, loom: 7, trim: [PL[1], PL[2], PL[4], PL[5], PL[6], PL[7]], wlen: SL, helm: BEAK, helmK: 1.02, neck: 1.9, frame: [720, 470, 340, 455], grand: gothic({ T: [PL[1], PL[2], PL[3], PL[4], PL[5], PL[6]], etch: 0, flute: 5, strap: LE }),
+  B: { SHR: 9.2, UA: 11.2, FA: 10.6, T: 18.6 }, chestW: 1.04, chestD: 1, armG: 1.02, legG: 1, chest: coat(NT, pale, [[11, 2.6, 1.5], [8, -1, 1.1]]),
+  stand: { hip: [0, 34], lean: 6, curl: 3, yaw: 42, hyaw: 44, hn: [2, 40, 14], w: 97, hf: [16, 35, -8], fn: [8, 0, 0], ff: [-8, 0, 0] }, pauld: { r: 6.2, n: 3, len: 2.5, taper: 0.09, over: spikesOf(pale, [[0.1, 0.9, 8]]) }, faulds: { n: 3, u1: -3.4 }, tassets: { len: 0.54, lames: [0.36, 0.62], r: 5.6 }, weapon: lance, shield: tower, belt: LE,
+  gorget: { rows: [[14.6, 5.6, 6.8], [16.4, 4.8, 5.6], [18.4, 4.2, 4.6]] }, before: sheaf,
+  cloth: [TABARD({ len: 25, arc: 32, n: 8, wide: 13, u: 1.6, dep: 8.2, wid: 8.2, paint: ntCloth }), TABARD({ back: true, len: 28, arc: 54, n: 9, wide: 17, u: 1.8, dep: 7.8, wid: 8.2, flare: 0.5, paint: dark(clothPaint({ ramp: [NT[0], NT[0], NT[1], NT[2], NT[3]], hem: [PL[1], PL[2], PL[3], PL[4]], hemW: 0.7, rag: 2.2, folds: 6 })) }), PANACHE({ root: [14, -2.4], a0: -46, curl: -132, len: 25, ramp: [NT[1], NT[2], NT[3], NT[4], PAL.ENV.glass?.[4] || NT[4]], n: 4, sp: 1.7, fan: 9, w: [0.8, 2.4, 2.7, 1.1], stiff: 0.34 })] });
+
+// ---------------------------------------------------------------- the clips
+const seq = (...fr) => ({ loop: false, frames: fr }), HIT = (o) => ({ on: 1, sw: { from: 0, ...o } });
+export function elderClips() {
+  const P = ELDER.P, A = {}, B = -7, S = P({}), up = { pn: [-0.6, -0.4, 0.8] };
+  A.idle = breathing(S, [20, 12, 20, 12]); A.walk = tread(S, { adv: 3.6, dur: 7, h: 33, x0: 9, lift: [4.4, 5.6, 2.6], lean: 8, turn: 9, hip: 7 });
+  // the cleave: the blade up over his crown and held there, and all of him under it as it falls
+  const r1 = P({ hip: [-4, 33], lean: -9, curl: -5, yaw: 70, hn: [-11, 61, 12], w: 216, ...up, fn: [10, 0, 0], ff: [-11, 0, 0], ha: 6, eye: 1 });
+  A.raise = seq(f(8, P({ hip: [-1, 33.4], lean: -1, yaw: 54, hn: [6, 48, 13], w: 170 })), f(10, { ...r1, w: 204, hip: [-3, 33.4], lean: -6 }), f(60, r1));
+  const c1 = P({ hip: [7, 26.6], lean: 24, curl: 5, yaw: 22, hyaw: 34, hn: [23, 28, 11], sy: -3, w: 57, embed: 4, fn: [18, 0, 0], ff: [-13, 2.4, 38], ha: -20, eye: 1 });
+  A.cleave = seq(f(3, P({ hip: [1, 32.4], lean: 3, yaw: 66, hyaw: 40, hn: [-7, 65, 13], w: 164, both: undefined, hf: [18, 44, -8], ...up, fn: [15, 0, 0], ff: [-11, 1, 14], ha: 2, eye: 1 }), HIT({ s0: 15 })), f(6, c1, HIT({ s0: 13 })), f(20, { ...c1, hip: [7, 25.2], lean: 27, curl: 7 }), f(11, P({ hip: [3, 30], lean: 14, yaw: 30, hn: [18, 30, 12], w: 92, fn: [14, 0, 0], ff: [-11, 1, 16], ha: -4 })));
+  // the reap: drawn back low behind him, and along the flags from behind his own heels
+  const b1 = P({ hip: [-5, 26.6], lean: 14, curl: 7, yaw: 88, hyaw: 44, hn: [-12, 25, 14], w: 262, fn: [14, 0, 0], ff: [-13, 0, 0], ha: -6, eye: 1 });
+  A.back = seq(f(8, P({ hip: [-2, 31], lean: 8, yaw: 64, hn: [0, 30, 14], w: 214 })), f(90, b1));
+  const p0 = P({ hip: [4, 25.6], lean: 20, curl: 5, yaw: 26, hn: [18, 22, 14], w: 68, fn: [18, 0, 0], ff: [-13, 1.4, 24], ha: -8, eye: 1 });
+  A.reap = seq(f(3, { ...p0, fx: [swath({ c: [2, 13], rx: 60, ry: 12, a0: 178, a1: 24 })] }, { on: 1 }), f(6, P({ hip: [7, 25], lean: 23, curl: 7, yaw: 4, hyaw: 34, hn: [22, 21, 12], sy: -2, w: 70, wz: -14, fn: [19, 0, 0], ff: [-14, 2, 34], ha: -10, eye: 1, fx: [swath({ c: [5, 13], rx: 62, ry: 12, a0: 96, a1: -4, w: 0.3 })] }), { on: 1 }), f(14, P({ hip: [5, 26.6], lean: 17, curl: 6, yaw: -12, hyaw: 34, hn: [18, 27, 10], w: 92, wz: -42, fn: [18, 0, 0], ff: [-13, 1.4, 24], ha: -4 })), f(9, P({ hip: [2, 31], lean: 10, yaw: 26, hn: [16, 31, 12], w: 124, fn: [13, 0, 0], ff: [-11, 1, 14] })));
+  // the wheel: he goes round with it, the blade level at a man's head
+  A.whirl = { loop: true, frames: Array.from({ length: 6 }, (_, i) => { const t = 60 - i * 60, q = (t * Math.PI) / 180, C = Math.cos(q), Z = Math.sin(q), arc = [[140, 58], [80, -2], [20, -62], 0, 0, [200, 118]][i]; return f(3, P({ hip: [C * 1.5, 30], lean: 5 + C * 5, curl: 3, yaw: t + 24, yawP: t + 10, hyaw: t, hn: [C * 14, 29 - Z * 4, 4 + Z * 12], w: 90 - Z * 24 * (C < -0.1 ? -1 : 1), wz: t, both: -6, fn: [9 * Math.cos(q + 0.6), i % 2 ? 1.4 : 0, 0], ff: [-9 * Math.cos(q + 0.6), i % 2 ? 0 : 1.4, 0], eye: 1, ...(arc ? { fx: [swath({ c: [0, 30], rx: 57, ry: 15, a0: arc[0], a1: arc[1], w: 0.42 })] } : {}) }), { on: 1 }); }) };
+  // the harrow: the greatsword stood on its point and driven to the cross in the flags; what the armoury has under them comes up
+  const h1 = P({ hip: [-1, 34.4], lean: -8, curl: -4, yaw: 60, hyaw: 40, hn: [20, 60, 13], w: 4, both: 6, ha: 4, eye: 1 }), h2 = P({ hip: [0, 23], lean: 13, curl: 8, yaw: 50, hyaw: 40, hn: [20, 25, 13], w: 3, both: 6, embed: 22, fn: [13, 0, 0], ff: [-13, 1, 40], ha: 2, eye: 1 });
+  A.plant = seq(f(8, P({ hip: [0, 34], lean: 0, yaw: 50, hn: [15, 48, 13], w: 40, both: 7 })), f(22, h1), f(4, h2, { on: 1, sw: { s0: 10, from: 0 } }), f(28, { ...h2, hip: [0, 22.2], lean: 15, ha: 6 }), f(8, P({ hip: [0, 31], lean: 6, yaw: 46, hn: [17, 41, 13], w: 14, both: 6 })), f(8, S, { share: ['idle', 0] }));
+  A.hurt = seq(f(6, P({ hip: [-5, 32], lean: -15, curl: -8, yaw: 60, hn: [8, 40, 13], w: 158, fn: [8, 2.4, -16], eye: 2, ha: -12 })), f(12, P({ hip: [-4, 31], lean: 6, curl: 8, yaw: 46, hn: [12, 31, 13], w: 138, eye: 2, ha: 16 })), f(60, P({ hip: [-2, 32.6], lean: 8, curl: 6, yaw: 42, hn: [13, 32, 13], w: 140, ha: 6 })));
+  // on one knee, his weight on the sword he has stood before him
+  const kn = P({ hip: [-3, 18], lean: 8, curl: 9, yaw: 50, hyaw: 40, hn: [18, 24, 12], w: 3, both: 5, embed: 23, fn: [12, 0, 0], ff: [-15, 1, 62], ha: 18, eye: 3 }), k0 = { ...kn, hip: [-3, 24], lean: 2, curl: 4, ha: 8, eye: 2, ff: [-13, 1, 40], hn: [18, 26, 12] };
+  A.kneel = seq(f(5, k0), f(70, kn), f(12, { ...kn, hip: [-2, 19.4], lean: 7, curl: 6, ha: 4, eye: 0 }), f(40, { ...kn, hip: [-1, 22], lean: 6, curl: 4, ha: -4, eye: 1, ff: [-13, 1, 46] }));
+  const gone = { wn: null, wr: 84, both: undefined, handN: 'open', handF: 'open', eye: 4 };
+  A.death = seq(f(8, P({ hip: [-4, 32], lean: -16, curl: -10, yaw: 62, hn: [8, 44, 13], w: 164, fn: [9, 2.4, -18], eye: 1, ha: -14 })), f(10, k0), f(52, kn), f(50, { ...kn, lean: 12, curl: 14, ha: 32, eye: 3 }), f(20, { ...kn, lean: 14, curl: 16, ha: 38, eye: 4 }), f(5, P({ ...gone, hip: [0, 12], lean: 58, curl: 16, yaw: 16, hn: [31, 14, 10], hf: [24, 5, -9], fn: [-4, 0, 20], ff: [-18, 1, 70], floorW: [36, 9, 100], ha: 10 })), f(99, P({ ...gone, hip: [-1, 6.6], lean: 86, curl: 5, yaw: 6, hn: [30, 2, 10], hf: [24, 2, -10], pn: [0, -1, 0.6], fn: [-30, 1, 74], ff: [-33, 1, 74], fnz: 6, floorW: [35, 1.6, 92] })));
+  return A; }
+export function youngerClips() {
+  const P = YOUNGER.P, A = {}, S = P({});
+  A.idle = breathing(S, [18, 11, 18, 11]); A.walk = tread(S, { adv: 3.8, dur: 7, h: 33, x0: 9, lift: [4.4, 5.6, 2.6], lean: 9, turn: 9, hip: 7 });
+  // the lunge: down behind the shield with the spear drawn back past his ribs, and out along the floor
+  const c1 = P({ hip: [-6, 25.6], lean: 13, curl: 8, yaw: 76, hyaw: 44, hn: [-15, 30, 14], w: 84, hf: [18, 30, -7], fn: [14, 0, 0], ff: [-14, 0, 0], ha: -4, eye: 1 });
+  A.couch = seq(f(8, P({ hip: [-3, 30], lean: 9, curl: 5, yaw: 60, hn: [-6, 34, 14], w: 90, hf: [17, 33, -8], fn: [10, 0, 0] })), f(90, c1));
+  const l1 = P({ hip: [10, 21], lean: 34, curl: 2, yaw: 10, hyaw: 34, hn: [29, 20, 11], sy: -3, w: 81, hf: [-3, 34, -9], sh: { yaw: 62 }, fn: [25, 0, 0], ff: [-18, 3, 50], ha: -30, eye: 1 });
+  A.lunge = seq(f(4, { ...l1, hip: [6, 23], lean: 28, hn: [22, 22, 11], fx: [lunge(SL - 4)] }, { on: 1 }), f(14, { ...l1, fx: [lunge(SL)] }, { on: 1 }), f(20, l1), f(12, P({ hip: [4, 28], lean: 18, curl: 4, yaw: 26, hn: [14, 28, 13], w: 86, hf: [10, 32, -8], fn: [17, 0, 0], ff: [-13, 1.4, 24], ha: -10 })), f(20, S, { share: ['idle', 0] }));
+  // the bash: the shield, and his shoulder behind it
+  const b1 = P({ hip: [8, 29], lean: 25, curl: 3, yaw: 2, hyaw: 36, hn: [-12, 30, 13], w: 104, hf: [31, 33, -5], sh: { yaw: 34, tilt: 8 }, fn: [18, 0, 0], ff: [-14, 2, 34], ha: -14, eye: 1 });
+  A.bash = seq(f(3, { ...b1, hip: [4, 30], hf: [25, 33, -6] }, { on: 1 }), f(7, b1, { on: 1 }), f(14, { ...b1, hip: [7, 28.4], lean: 27 }), f(12, P({ hip: [2, 32], lean: 11, yaw: 32, hn: [-2, 37, 14], w: 98, hf: [20, 34, -8], fn: [12, 0, 0], ff: [-10, 1, 12] })));
+  // the javelin: one plucked from the sheaf at his back, heaved over his shoulder, and thrown with all his length
+  A.heave = seq(f(8, P({ jav: 2, hip: [-1, 33.6], lean: 2, yaw: 66, hyaw: 40, hn: [-14, 60, 11], pn: [-0.6, 0.2, 0.8], w: 120 })), f(8, P({ jav: 1, hip: [-3, 33], lean: -5, curl: -2, yaw: 78, hyaw: 42, hn: [-15, 47, 14], pn: [-0.8, -0.3, 0.7], w: 93, eye: 1 })), f(60, P({ jav: 1, hip: [-6, 31.6], lean: -10, curl: -4, yaw: 90, hyaw: 42, hn: [-20, 45, 14], pn: [-0.8, -0.3, 0.7], w: 93, hf: [19, 38, -7], fn: [12, 3, -14], ff: [-11, 0, 0], ha: 4, eye: 1 })));
+  const t1 = P({ jav: 2, hip: [7, 29], lean: 24, curl: 4, yaw: 4, hyaw: 36, hn: [29, 31, 11], w: 96, handN: 'open', hf: [2, 34, -9], sh: { yaw: 60 }, fn: [18, 0, 0], ff: [-13, 3, 44], ha: -14, eye: 1 });
+  A.hurl = seq(f(4, { ...t1, hip: [4, 30.6], lean: 12, yaw: 40, hn: [13, 65, 11], pn: [-0.4, -0.4, 0.9] }), f(16, t1), f(20, P({ jav: 2, hip: [2, 32], lean: 10, yaw: 30, hn: [10, 40, 13], fn: [12, 0, 0], ff: [-10, 1, 12] })));
+  // the vault: off his haunches, over a man's head, and down behind the point
+  A.coil = seq(f(7, P({ hip: [-2, 28], lean: 16, curl: 8, yaw: 52, hn: [-4, 34, 14], w: 104, hf: [16, 28, -8], ha: -6 })), f(40, P({ hip: [-4, 20.6], lean: 28, curl: 12, yaw: 56, hyaw: 42, hn: [-8, 24, 14], w: 101, hf: [15, 20, -8], fn: [10, 0, 0], ff: [-11, 1.4, 26], ha: -20, eye: 1 })));
+  const dv = P({ air: 1, hip: [0, 36], lean: 26, curl: 14, yaw: 44, hyaw: 40, hn: [10, 47, 14], pn: [-0.6, -0.3, 0.8], w: 21, hf: [-13, 46, -9], sh: { yaw: 66, tilt: -24 }, fn: [9, 16, 40], ff: [-8, 20, 60], ha: -8, eye: 1 });
+  A.vault = seq(f(8, P({ air: 1, hip: [2, 38], lean: 8, curl: -4, yaw: 56, hn: [-4, 54, 13], pn: [-0.7, -0.3, 0.8], w: 128, hf: [12, 48, -8], fn: [7, 4, 34], ff: [-9, 1, 50], eye: 1 })), f(9, P({ air: 1, hip: [1, 38], lean: 14, curl: 6, yaw: 60, hn: [-9, 62, 13], pn: [-0.7, -0.3, 0.8], w: 60, hf: [6, 46, -9], fn: [11, 17, 20], ff: [-6, 15, 56], eye: 1 })), f(60, dv));
+  const ld = P({ hip: [2, 19], lean: 30, curl: 12, yaw: 34, hn: [15, 33, 12], w: 18, embed: 7, hf: [-10, 34, -9], sh: { yaw: 64, tilt: -10 }, fn: [14, 0, 0], ff: [-12, 1.4, 44], ha: -10, eye: 1 });
+  A.land = seq(f(3, { ...ld, hip: [2, 23], hn: [14, 40, 12], w: 20 }, { on: 1, sw: { s0: 16, from: 0 } }), f(34, ld), f(12, P({ hip: [0, 27], lean: 16, curl: 6, yaw: 40, hn: [10, 38, 13], w: 40, fn: [11, 0, 0], ff: [-10, 1, 18] })), f(8, S, { share: ['idle', 0] }));
+  A.hurt = seq(f(6, P({ hip: [-5, 32], lean: -15, curl: -8, yaw: 62, hn: [-4, 44, 14], w: 112, hf: [10, 42, -9], fn: [8, 2.4, -16], eye: 2, ha: -12 })), f(12, P({ hip: [-4, 31], lean: 7, curl: 8, yaw: 48, hn: [0, 34, 14], w: 92, hf: [15, 30, -8], eye: 2, ha: 16 })), f(60, P({ hip: [-2, 32.6], lean: 8, curl: 6, yaw: 44, hn: [2, 37, 14], w: 95, ha: 6 })));
+  const kn = P({ hip: [-3, 18], lean: 9, curl: 9, yaw: 48, hyaw: 40, hn: [22, 28, 13], w: 176, hf: [18, 21, -8], sh: { tilt: 10, yaw: 48 }, fn: [12, 0, 0], ff: [-15, 1, 62], ha: 18, eye: 3 }), k0 = { ...kn, hip: [-3, 24], lean: 2, curl: 4, ha: 8, eye: 2, ff: [-13, 1, 40], hn: [22, 33, 13], hf: [18, 27, -8] };
+  A.kneel = seq(f(5, k0), f(70, kn), f(12, { ...kn, hip: [-2, 19.4], lean: 7, curl: 6, ha: 4, eye: 0 }), f(40, { ...kn, hip: [-1, 22], lean: 6, curl: 4, ha: -4, eye: 1, ff: [-13, 1, 46] }));
+  const gone = { wn: null, wr: 84, shield: null, handN: 'open', handF: 'open', eye: 4 };
+  A.death = seq(f(8, P({ hip: [-4, 32], lean: -16, curl: -10, yaw: 62, hn: [-2, 46, 14], w: 118, hf: [8, 42, -9], fn: [9, 2.4, -18], eye: 1, ha: -14 })), f(10, k0), f(52, kn), f(50, { ...kn, lean: 12, curl: 14, ha: 32, eye: 3 }), f(20, { ...kn, lean: 14, curl: 16, ha: 38, eye: 4 }), f(5, P({ ...gone, hip: [0, 12], lean: 58, curl: 16, yaw: 16, hn: [31, 14, 10], hf: [24, 5, -9], fn: [-4, 0, 20], ff: [-18, 1, 70], floorW: [30, 9, 100], ha: 10 })), f(99, P({ ...gone, hip: [-1, 6.6], lean: 86, curl: 5, yaw: 6, hn: [30, 2, 10], hf: [24, 2, -10], pn: [0, -1, 0.6], fn: [-30, 1, 74], ff: [-33, 1, 74], fnz: 6, floorW: [24, 1.6, 91] })));
+  return A; }
+
+// ---------------------------------------------------------------- the armoury's own: javelins in the air, the racks, the blades under the flags
+function props() {
+  const out = [], s = YOUNGER.suit, put = (n, p) => out.push([n, p.img, p.ox, p.oy]), k = KY;
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * 2 * Math.PI, U = [Math.sin(a), Math.cos(a), 0]; put('jav_' + i, piece(s, [150, 150, 75, 75], (c) => jav(c, [0, 0, 0], U, -17, 11, 'weapon'), { floor: false })); }
+  const wood = (q) => WD[clamp(step(lum(nq(q)), [0.1, 0.5, 0.86]) + 1, 0, 5)];
+  for (const t of [0, 1]) put('rack_' + t, piece(s, [140, 170, 70, 160], (c) => { for (const x of [-20, 20]) { c.tube([[x * k, 0, -8], [x * k, -52 * k, -8]], [1.9, 1.7], wood, 'post', { flat0: true, flat1: true }); c.V.ball([x * k, -53.4 * k, -8], 2.2 * k, (q) => metal(IR, nq(q), 0), c.G('post')); c.tube([[x * k, -1, -8], [x * k, -4 * k, -8]], [2.6, 2.4], (q) => metal(IR, nq(q), 0), 'post'); }
+    for (const [y, dx] of t ? [[12, 0]] : [[12, 0], [44, 0]]) c.tube([[-21 * k, -y * k, -4], [21 * k + dx, -y * k, -4]], [1.7, 1.7], (q) => (Math.abs(((q.u / k) % 6) - 3) < 0.4 ? metal(IR, nq(q), 0) : wood(q)), 'rail', { flat0: true, flat1: true }); if (t) c.tube([[-21 * k, -44 * k, -4], [2 * k, -31 * k, 2], [13 * k, -20 * k, 4]], [1.7, 1.6, 0.8], wood, 'rail', { flat0: true });
+    if (!t) for (let i = 0; i < 6; i++) { const x = -14.5 + i * 5.8; jav(c, [x * k, -26 * k, 6], unit([0.02 * (i % 3 - 1), -1, 0]), -25, 27 + (i % 2) * 1.5, 'weapon'); } else { jav(c, [-3 * k, -3 * k, 8], unit([1, -0.06, 0]), -20, 20, 'weapon'); jav(c, [-11 * k, -24 * k, 6], unit([0.3, -1, 0]), -24, 22, 'weapon'); } }));
+  // a blade of the armoury's coming up through the flags: its point, risen, going down
+  for (const [i, h] of [[0, 9], [1, 21], [2, 13]]) for (const v of [0, 1]) put(`harrow_${v}_${i}`, piece({ ...s, k: 2.2 }, [70, 90, 35, 80], (c) => { const K2 = 2.2, U = unit([v ? 0.16 : -0.08, -1, 0]), o = [0, (26 - h) * K2, 0], W = edgeOf(U, 0); if (v) { spike(c, o, U, W, 26, 2.8, { M: PL }); c.V.tube([add(o, U, 6 * K2), add(o, U, 15 * K2)], [1.1 * K2, 0.5 * K2], (q) => metal(PL, nq(q), -1), c.G('weapon')); } else blade(c, o, U, W, 0, 26, 2.5, { M: PL, blood: null, tip: 7, fuller: 0.6, full: 0.6, notch: 3 });
+    for (const [x, r, z] of [[-4.6, 2, 3], [-1.6, 1.5, 6], [2.4, 1.8, 6], [5.2, 1.4, 3]]) c.V.ball([x * K2, -r * 0.35 * K2 - (i === 0 ? 1.4 : 0), z], r * K2, (q) => AS[clamp(step(lum(nq(q)), [0.1, 0.5, 0.86]), 0, 3)], c.G('rub' + (x > 0))); }));
+  return out;
 }
-sheetMain(import.meta.url, bake, 'The Twin Castellans');
+const RND = (q) => [Math.round(q[0]), Math.round(q[1])], pts = (F, g, p) => ({ eye: RND(p.helmOff || !F.c.J ? g.neck : F.c.J.P(6.2, 5, 1.6)) });
+const make = (only) => { const B = new Lord('armoury'), any = (w) => !only || only(w); for (const [w, R, C] of [['e_', ELDER, elderClips], ['y_', YOUNGER, youngerClips]]) { const cl = C(); if (Object.keys(cl).some((n) => any(w + n))) B.add(R, cl, { pre: w, only: only && ((n) => only(w + n)), loose: !!only, pts }); } if (any('props')) for (const [n, im, ox, oy] of props()) B.still(n, im, ox, oy); return B; };
+export const bake = () => make().build();
+show(import.meta.url, make);

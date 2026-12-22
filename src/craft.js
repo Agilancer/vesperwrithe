@@ -430,7 +430,7 @@ export function supports(g,r,sx){
         fill(x,y+32,w,16,ink);fill(x,y+33,w,4,mid);fill(x,y+38,w,2,lo);
         for(let b=x+4;b<x+w-6;b+=21){fill(b,y+40,7,8,lo);fill(b,y+40,1,7,mid)}
       }
-      if(/ringed_threshold|boat|barge|rope|lid|chain|cloud|crate|raft|hatch|hung|ladder|gunwale|canopy|shingle/.test(kind))continue;
+      if(/ringed_threshold|boat|barge|rope|lid|chain|cloud|crate|raft|hatch|hung|ladder|gunwale|canopy|shingle|gallery_board/.test(kind))continue;
       const studded=mat==='iron'||mat==='brass'||mat==='clinker';
       const wood=mat==='oak'||/timber|plank|joist|scaffold|board|beam/.test(kind);
       const post=r.poles?.some(q=>q.x>=x-4&&q.x<=x+w+4&&q.y1>=y-3&&q.y0<=y+3);

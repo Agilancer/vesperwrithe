@@ -143,10 +143,27 @@ const ROOM = {
   },
 };
 const lowVault = (r, K, y) => { const open = r.links.filter((l) => l.dir === 'N').map((l) => l.hx); for (let x = 1; x < K.W - 1; x++) if (!open.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
+// the winch-house, back to front: each piece's middle and foot in room px (node tools/art/barbican/arena.mjs prints them)
+const MID = { layer: 'mid' }, WINCH = [
+  ['wall', 640, 368], ['gate', 412, 368], ['weight_w', 292, 170], ['weight_e', 577, 210],
+  ['house_banner', 203, 220], ['war_banner', 1061, 197], ['yoke', 62, 232],
+  ['bar_rack', 574, 368], ['capstan', 872, 368], ['haul_chain', 679, 180], ['lantern', 955, 368], ['pricket', 80, 368], ['pricket', 1200, 368],
+  ['soffit', 640, 32, MID], ['end_w', 8, 304, MID], ['end_e', 1272, 304, MID], ['floor', 640, 400, MID]];
+// its candles stand two and two on the prickets: the wick's height, and the light each iron's pair throws while one burns
+const WICK = 43, POOL = { w: { back: ['arena/pool_w_back', 36, 276], tiles: ['arena/pool_w_tiles', 48, 368] }, e: { back: ['arena/pool_e_back', 1156, 276], tiles: ['arena/pool_e_tiles', 1168, 368] } };
+// the Capstan Bull's room, the winch-house of the city gate: its own wall and paving, painted whole (tools/art/barbican/
+// arena.mjs, in room px; x and foot below are where each was cut out), and the engine he turned standing in its arch
+function winchHouse(r, K) {
+  r.ownArch = true; K.skin('bb_ashlar_flemish', 'bb_carriageway_setts', 'bb_portcullis_roof_slots', 2, 0.26).fog('#0b0c12').tone(0.72, ['#8a8c98', '#5c5e6c', '#3a3c4a', '#22242e', '#14151c'], true).platKind('bbp_gallery_board');
+  for (const [k, x, foot, o] of WINCH) K.prop('arena/' + k, x / TILE, foot / TILE, o);
+  for (const [s, x, dx] of [['w', 0, 20], ['e', 79, 1260]]) if (r.doors.some((d) => Math.floor(d.x / TILE) === x)) K.prop(`arena/door_${s}`, dx / TILE, 23, MID); else K.prop(`arena/end_${s}_foot`, x + 0.5, 23, MID);   // (the practice arena has no doors)
+  for (const e of r.ents) if (e.type === 'candle') { const s = e.x < K.W * 8 ? 'w' : 'e'; e.fy = WICK; e.pool = { kit: POOL[s] }; }
+}
 
 export function buildBarbican(r, inside) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); r.noPlate = true;   // the Bull lays its own galleries when it wakes (src/bosses/barbican.js)
+  if (r.kind === 'boss') return winchHouse(r, kit(r));
   if (r.kind === 'relic' || r.kind === 'secret') lowVault(r, kit(r), r.kind === 'relic' ? 7 : r.id === 'barbican_h' ? 6 : 8);
 }

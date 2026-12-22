@@ -1,4 +1,4 @@
-// The Gatewarden (art: tools/art/bosses/hall.mjs, atlas boss_hall). The empty suit of gate-armour that kneels on the
+// The Gatewarden (art: tools/art/bosses/hall.mjs, atlas boss_hall, and boss_hall_bare once the shield is thrown). The empty suit of gate-armour that kneels on the
 // carpet of the Grand Entrance, between the chandeliers, the castle's bell on its tabard, on its tower shield, hung in
 // the belfry on its sallet and, in bronze, on the end of its flail. Nothing is in it but soulfire. It stands when
 // Straker walks onto the ground floor and fights him there alone: the hall's own dead keep off its ground while it
@@ -22,6 +22,13 @@
 //                wide, a staggered step. That moment the plate is whole AND the bell can be rung: cut, or ring. Close
 //                in, the same set is short and the lunge behind it half a stride (the shove, never twice running):
 //                back off at once, or slide under it; it ends the same way
+//   the knock    (while it has the shield) it stands the shield on the carpet, swings the bell back over its shoulder and
+//                into the back of it, twice: the shield rings, and each time a crest of cold fire runs off its foot along
+//                the carpet. Jump them; or be behind it, where there is only its back. The bell never lies down for it,
+//                so it does this wary of its bell as well
+//   the wheel    (both hands on the haft) the bell drawn back at its shoulder, then taken right round it twice at the height
+//                of a man's head while it walks him down: stoop under it (as the low sweep is jumped). It cannot stop
+//                it: the bell drags it back on its heels, and the plate is whole (as after the toll)
 //   at the wall  no bash at a man with no floor behind him and no shove at a man with his back to the wall: there the
 //                slam is brought down where he stands, or close in, the bell at his feet. The wall is no refuge
 //   in under its arms  its plate does not hurt to touch, but a man who stands in under it is answered: the bell at
@@ -68,14 +75,17 @@
 // one who only hits the plate dies in 14 s having dented it 1 to 2 hundredths.
 // The box is 40 wide over the wider plate.
 // Dying: the fire gutters and goes up out of the helm, the helm drops off and rolls, the plate comes down in a heap.
+import { need } from '../assets.js';
+
 const T = 16, LO = 6 * T, HI = 57 * T;                  // the ground floor, clear of the road door and the great stair
 const PLATE = ['#171a2a', '#262c42', '#3a4660', '#566886', '#8094b0'], STONE = ['#201224', '#321c30', '#4a2a3c', '#683f48'];
 const GILT = ['#a8721c', '#d9a633', '#f7d868'], SOUL = ['#1e7c86', '#4cb8b0', '#9ae8d4', '#e8fff4'];
 const GUARD = { wake: 1, roar: 1, rise: 1, reel: 1 };    // nothing gets through while it stands up, howls, or the fire goes out of it and comes back
-const BLOCK = { idle: 1, walk: 1, whirlUp: 1, whirl: 1, brace: 1, charge: 1, shove: 1, shoveRun: 1, sweepUp: 1, sweepHold: 1 };   // the shield is up
+const BLOCK = { idle: 1, walk: 1, whirlUp: 1, whirl: 1, brace: 1, charge: 1, shove: 1, shoveRun: 1, sweepUp: 1, sweepHold: 1, knock: 1 };   // the shield is up
+const A1 = 'boss_hall', A2 = 'boss_hall_bare';           // two atlases: with the shield, and without it (fetched as he wakes)
 const FAST = { walk: 1, whirlUp: 1, whirl: 1, slam: 1, rip: 1, slamBack: 1, sweepUp: 1, sweep: 1, poundUp: 1, pound: 1, rise: 1, tollBack: 1 };
 const HOLLOW = { slack: 1, hollow: 1 };                  // the suit with the fire out of it
-const DMG = { whirl: 1, slam: 1.35, sweep: 1.3, bash: 1.2, hurl: 1.2, toll: 1.35, burst: 1, dart: 1.2 };
+const DMG = { whirl: 1, slam: 1.35, sweep: 1.3, bash: 1.2, hurl: 1.2, toll: 1.35, burst: 1, dart: 1.2, wave: 0.95, wheel: 1.15 };
 
 const nm = (e, a) => (e.shield ? a : a + '2');           // every clip is keyed twice: with the shield, and without it
 const pt = (e, F, name) => { const an = F.an(e), q = an && an.pt && an.pt[name] && an.pt[name][F.frame(e)]; return q ? [e.x + e.face * q[0], e.y + q[1]] : null; };
@@ -126,6 +136,14 @@ function hurl(e, F) {
       ctx.fillStyle = '#120a16'; for (let j = 0; j < 3; j++) for (let k = -hw + j * 2; k < hw - j * 2; k++) if (((k + j) & 1) === 0) ctx.fillRect(gx + k, gy - 1 - j, 1, 1);   // where it will come down
       F.drawFrame(ctx, e, 'shieldfly_' + i, sx, sy, s.face < 0, null); } });
 }
+// the knock: a crest of cold fire off the foot of the ringing shield, along the carpet till it is spent: jump it
+function wave(e, F, i) {
+  const q = pt(e, F, 'sh') || [e.x + e.face * 44, e.y - 60], x = q[0] + e.face * 14, d = e.face;
+  F.sfx(i ? 'toll' : 'clang'); F.sfx('cast'); F.shake(4); F.spawnFx('spark', q[0] + d * 10, q[1]); dust(F, x, e.y, 3); F.debris(x, e.y - 8, 5, SOUL);
+  F.shoot(e, { x, y: e.y - 9, vx: d * 3.1, r: 9, life: 84, ghost: true, dmg: hit(e, F, 'wave'), q: 0,
+    think: (s) => { if (s.t % 6 === 1) F.debris(s.x - d * 12, e.y - 3, 1, SOUL); if (s.x < LO - 20 || s.x > HI + 20) s.dead = true; },
+    draw: (ctx, s, sx, sy) => { if (s.t < 74 || (s.t & 2)) F.drawFrame(ctx, e, 'wave_' + ((s.t >> 2) % 3), sx, sy + 9, d < 0, null); } });
+}
 // the bell rung under it: the fire is shaken out (of the bell itself, if the toll had driven it in there)
 function knell(e, F, q, inBell) {
   F.sfx('toll'); F.sfx('deny'); F.shake(inBell ? 8 : 6); F.freeze(inBell ? 8 : 6); F.debris(q[0], q[1], 8, GILT); F.spawnFx('spark', q[0], q[1] - 6);
@@ -169,13 +187,19 @@ function soulThink(e, F) {
   }
 }
 
+// the belfry off its helm: up, over, and down behind it, ringing as it lands; it rolls, and lies there
+function belfry(e, F) {
+  const b = e.bf; b.t++; if (b.still) return; b.vy += 0.3; b.x = F.clamp(b.x + b.vx, LO, HI); b.y += b.vy; b.r += b.vx * 0.9;
+  if (b.y >= e.y - 9) { b.y = e.y - 9; if (b.vy > 1.4) { b.vy *= -0.42; b.vx *= 0.7; F.sfx('clang'); F.debris(b.x, e.y - 4, 4, GILT); } else { b.vy = 0; b.vx *= 0.9; if (Math.abs(b.vx) < 0.08) { b.vx = 0; if (b.t % 4 === 0) { const i = ((Math.round(b.r / 9) % 8) + 8) % 8; if (i % 4 === 2) b.still = true; else b.r = (Math.round(b.r / 9) + (i % 4 < 2 && i % 4 !== 0 || i === 0 ? 1 : -1)) * 9; } } } }   // (it topples on to its side, and lies)
+}
+
 export default {
   area: 'hall', id: 'hall', name: 'The Gatewarden',
   hp: 520, atk: 12, def: 0, xp: 90, gold: [6, 12], w: 20, h: 140, armour: true, touch: 0, weak: ['crush', 'storm'], bloodless: true, bits: PLATE,
   field: { room: 'hall', x0: 14, x1: 57, x: 32.5, y: 27 },
 
   init(e, F) {
-    e.state = 'dormant'; e.anim = 'dormant'; e.face = -1; e.shield = true; e.harmless = true; e.k = 0; e.p2 = false; e.last = []; e.behind = 0; e.block = 0; e.soul = null; e.ring = null;
+    e.atlas = A1; need(A2); e.state = 'dormant'; e.anim = 'dormant'; e.face = -1; e.shield = true; e.harmless = true; e.k = 0; e.p2 = false; e.last = []; e.behind = 0; e.block = 0; e.soul = null; e.ring = null;
     // the hall's dead keep off its ground while it stands: the places the room gave them west of the stair are empty
     // (whoever stood there is gone before he sees the floor), and stay so until it falls
     for (const s of slotsOf(F)) { if (s.e) { s.e.dead = true; s.e = null; } s.armed = false; s.wait = -1e9; s.warden = true; }
@@ -210,6 +234,21 @@ export default {
         if (nx > LO && nx < HI) F.walk(e, sp);
         if (first && (fr === 0 || fr === 4)) { F.sfx('step'); F.shake(1); }
         if (d < (e.closeTo || 140) || e.k > 120 || nx <= LO || nx >= HI) go(e, F, 'idle', e.wantP2 ? 0 : 4);
+        break;
+      }
+      // ---- the knock: the bell into the back of the standing shield, twice, and the fire along the carpet
+      case 'knock':
+        if (first && (fr === 0 || fr === 4)) F.sfx('swing');
+        if (first && (fr === 2 || fr === 5)) wave(e, F, fr === 5);
+        if (fin) go(e, F, 'idle', 26);
+        break;
+      // ---- the wheel: the bell right round it, twice, at a man's head: stoop under it
+      case 'wheelUp': if (e.k === 1) { F.sfx('candle'); const s = Math.sign(p.x - e.x); if (s) e.face = s; } if (fin) { go(e, F, 'wheel'); F.sfx('swingHeavy'); } break;
+      case 'wheel': {   // (a stooping man is under it by a hand; a standing one is not)
+        const nx = e.x + e.face * 1.15; if (nx > LO && nx < HI && !F.wallAt(nx, e.y, 18, 40)) e.x = nx;
+        if (e.k % 24 === 12) { F.sfx('swingHeavy'); dust(F, e.x + e.face * 40, e.y, 0); }
+        const q = pt(e, F, 'fh'); if (q && Math.abs(q[0] - e.x) > 20) { const a = Math.min(e.x, q[0] - 16), b = Math.max(e.x, q[0] + 16); strikeW(e, F, [a, e.y - 84, b - a, 46], hit(e, F, 'wheel')); }
+        if (e.k >= 48) { go(e, F, 'tollBack'); F.sfx('step'); }
         break;
       }
       // ---- the whirl and the slam
@@ -274,9 +313,10 @@ export default {
       }
       // ---- half its life: the fire roars and it hurls the shield
       case 'roar':
-        if (first && fr === 1) { F.sfx('cast'); F.sfx('groan'); F.shake(6); F.freeze(4); F.debris(e.x, e.y - 150, 8, SOUL); }
+        if (first && fr === 1) { F.sfx('cast'); F.sfx('groan'); F.shake(6); F.freeze(4); F.debris(e.x, e.y - 150, 8, SOUL); need(A2); const q = pt(e, F, 'helm') || [e.x, e.y - 110]; e.bf = { x: q[0], y: q[1] - 34, vx: -e.face * 1.7, vy: -6.2, r: 0, t: 0 }; F.sfx('clang'); }   // and the belfry is blown off its crown
         if (first && fr === 3 && e.shield) { hurl(e, F); e.shield = false; F.sfx('swingHeavy'); F.shake(3); }
-        if (fin) { e.shield = false; e.p2 = true; e.wantP2 = false; go(e, F, 'idle', 8); }
+        if (fin && !need(A2)) { e.at -= 1; break; }
+        if (fin) { e.atlas = A2; e.shield = false; e.p2 = true; e.wantP2 = false; go(e, F, 'idle', 8); }
         break;
       // ---- the toll: down on the carpet, the fire down the chain into the bell, the burst, the humming bell
       case 'poundUp': if (fin) go(e, F, 'poundHold'); break;
@@ -314,6 +354,7 @@ export default {
       case 'hollow': break;
       case 'rise': if (first && fr === 2) { F.sfx('step'); F.shake(2); } if (fin) { e.harmless = false; e.wary = e.caughtOut ? 0 : WARY; e.caughtOut = false; e.tolled = false; e.overrun = false; go(e, F, 'idle', e.p2 ? 6 : 12); } break;   // wary of its bell a while (not after it was caught in the bell: it never saw the blade)
     }
+    if (e.bf) belfry(e, F);
     if (e.soul) soulThink(e, F);
     body(e, F); push(e, F);
   },
@@ -356,7 +397,7 @@ export default {
   die(e, F) {
     const knelt = HOLLOW[e.state] || !!e.soul, s = e.soul;
     if (e.shield) { e.shield = false; e.shx = F.clamp(e.x + e.face * 46, LO, HI); e.shf = e.face; }
-    e.soul = null; e.ring = null; e.inBell = null; F.anim(e, 'death2', true); e.harmless = true; e.lf = -1; F.sfx('groan'); F.shake(8);
+    if (need(A2)) e.atlas = A2; e.soul = null; e.ring = null; e.inBell = null; F.anim(e, 'death2', true); e.harmless = true; e.lf = -1; F.sfx('groan'); F.shake(8);
     if (knelt) { const an = F.an(e); if (an) { e.at = an.dur.slice(0, 4).reduce((n, d) => n + d, 0); e.lf = 3; } if (s) { F.spawnFx('burst', s.x, s.y - 18); F.debris(s.x, s.y - 18, 10, SOUL); } }   // already on its knee: the fire dies where it hangs
     for (const q of F.G.foeShots || []) if (q.from === e) { if (q.shield && !q.dead) { e.shx = F.clamp(q.x, LO, HI); e.shf = q.face; } q.dead = true; }   // a shield still in the air comes down where it is
     const z = zoneOf(F); if (z) z.timer = 240;
@@ -381,6 +422,7 @@ export default {
   draw(ctx, e, sx, sy, F) {
     const still = (n, x, y, flip = e.face < 0, tint) => F.drawFrame(ctx, e, n, x, y, flip, tint), s = e.soul, t = e.t || 0;
     if (e.shx !== undefined) still('shield_down', sx + (e.shx - e.x), sy, e.shf < 0, null);
+    if (e.bf) still('belfry_' + (((Math.floor(e.bf.r / 9) % 8) + 8) % 8), sx + Math.round(e.bf.x - e.x), sy + Math.round(e.bf.y - e.y), false, null);
     // the suit: with the fire out of it, a blow on the fire does not light the plate
     F.drawAnim(ctx, e, sx, sy, e.anim, s || HOLLOW[e.state] ? null : undefined);
     // a blow has rung off the shield: the part of the shield this frame shows flashes, and nothing else
@@ -417,6 +459,9 @@ function choose(e, F) {
   else if (d < 180) pick = e.p2 ? (r < 0.45 ? 'whirlUp' : r < 0.8 ? 'poundUp' : 'sweepUp') : (r < 0.5 ? 'whirlUp' : r < 0.8 ? 'brace' : 'sweepUp');
   else if (d < 330) pick = e.p2 ? (r < 0.35 ? 'poundUp' : 'walk') : (r < 0.45 ? 'brace' : 'walk');
   else pick = 'walk';
+  // the wheel, when he is near enough to be walked down; the knock, when he stands off before it (the bell lies down for neither)
+  if (e.p2 && !over && d < 170 && L[0] !== 'wheelUp' && Math.random() < 0.26) pick = 'wheelUp';
+  if (!e.p2 && ahead && !up && d > 80 && d < 300 && L[0] !== 'knock' && Math.random() < (wary ? 0.45 : 0.24)) pick = 'knock';
   if (!e.opened && !e.p2 && d >= 40 && pick !== 'walk') pick = 'whirlUp';   // its first blow is the slam: the bell is laid down to be rung at once
   // just rung, it is wary of its bell: for its next three blows it lays the bell on the carpet neither in the slam, the
   // toll nor the bash's end (unless he is up over it, where only the whirl reaches): it sweeps, or comes in to sweep

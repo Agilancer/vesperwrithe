@@ -6,6 +6,7 @@ import { TILE, T } from './rooms.js';
 import { AREA, roomLv, rng, hashStr, CW } from './castle.js';
 import { G, ZOMBIES, WEAPONS, HARD, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
 import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
+import { kitPic } from './areakit.js';
 import { floorAt, wallAt, solid, tile, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt, prepareDeath } from './fx.js';
@@ -68,7 +69,7 @@ export function spawnRoom() {
     if (e.type === 'relic' && MECH[e.abil]) { const done = !!G.save.abil[e.abil]; Object.assign(o, { type: 'mech', done, f: done ? MECH[e.abil].frames - 1 : 0, flip: !!(G.save.mflip && G.save.mflip[e.abil]), work: null }); }   // the winch and the sluice wheel are built where they stand
     if (e.type === 'seal' && e.needs && G.save.abil[e.needs]) continue;   // a way a relic has opened
     if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); o.look = chestLook(e, G.roomId, tierAt(roomLv(G.room)) / 17); o.x = besideCandle(e, G.room.ents, (x) => [-12, 0, 12].every((d) => tile(x + d, e.y + 4) !== T.AIR && !solid(x + d, e.y - 6))); reserve(e.item); }
-    if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - 33, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || null; }   // its light on the wall goes out with it
+    if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - (e.fy ?? 29) - 4, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || e.pool || null; }   // (fy: a wick's height, where a room's own iron carries the candle, and e.pool its light: src/areas/barbican.js)   // its light on the wall goes out with it
     if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true, ent: o });   // (a cold one throws none: a scenario's to kindle)
     G.ents.push(o);
   }
@@ -241,7 +242,7 @@ function updateProps() {
   const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = null;
   for (const e of G.ents) {
     e.t++;
-    if (e.type === 'candle' && !e.broken && ab && overlap(ab, [e.x - 6, e.y - 32, 12, 32])) {
+    if (e.type === 'candle' && !e.broken && ab && overlap(ab, [e.x - 6, e.y - (e.fy ?? 29) - 3, 12, (e.fy ?? 29) + 3])) {
       e.broken = true; sfx('candle'); spawnFx('spark', e.x, e.y - 22); debris(e.x, e.y - 20, 9, ['#5d6c88', '#232a40', '#f2e6c8', '#ffc23c']);
       const r = Math.random(); if (r < 0.14) drop('vial', e.x, e.y - 20); else { const n = r < 0.5 ? 1 : r < 0.85 ? 2 : 4; for (let i = 0; i < n; i++) drop('coin', e.x, e.y - 20, { v: irnd(1, 5) }); }
     }
@@ -615,7 +616,7 @@ export function drawProps(ctx, cx, cy) {
   const P = ART.atlases.props.anims;
   for (const e of G.ents) {
     const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
-    if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }
+    if (e.type === 'candle') { if (e.broken) continue; if (!e.fy) draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - (e.fy ?? 29)); }
     else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); if (!e.cold) draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }   // cold: a scenario's, to be kindled (src/scenario.js)
     else if (e.type === 'chest') draw(ctx, 'props', `chest_${e.look}_${chestFrame(e)}`, x, y);
     else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
@@ -707,6 +708,7 @@ export const liveLights = () => G.lights.filter((l) => !(l.ent && (l.ent.broken 
 export function drawPools(ctx, layer, cx, cy) {
   const A = ART.atlases.pools, im = G.art.img?.pools;
   if (im) { for (const { pool: p, broken, cold, out } of G.ents) { if (!p || broken || cold || out || !p[layer]) continue; const [u, v, w, h, X, Y] = p[layer], x = Math.round(X - cx), y = Math.round(Y - cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > 0) ctx.drawImage(im, u, v, w, h, x, y, w, h); } return; }   // a room painted whole
+  for (const e of G.ents) { const q = e.pool && e.pool.kit; if (!q || !q[layer] || e.broken) continue; const im = kitPic(q[layer][0], G.room.theme, 0); if (im) ctx.drawImage(im, q[layer][1] - cx, q[layer][2] - cy); }   // a hand-dressed room's own patch, from its area's library
   if (!A) return;
   for (const e of G.ents) { const p = e.pool; if (!p || e.broken || !p[layer]) continue; const f = A.frames[p[layer]], x = p.x - cx, y = p.y - cy; if (!f || x - f.ox > G.ww || y - f.oy > G.wh || x - f.ox + f.w < 0 || y - f.oy + f.h < 0) continue; draw(ctx, 'pools', p[layer], x, y); }
 }
