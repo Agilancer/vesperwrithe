@@ -121,9 +121,11 @@ function paint(st, f, p) {
     const el = ikp(S, T, 10, 10, 1).mid, Rb = far ? LINEN_F : LINEN, Sk = far ? BONE_F : BONE;
     tube(L, [P(el), P(T)], 1.6, Sk, 3, { flat: true });
     st.limb(L, S, mix(S, el, 1.05), 3, 2.8, Rb, { belly: 0.08, bevel: 2, base: 0.56, contrast: 0.6 });
-    const A = P(el), B = P(mix(el, T, 0.6)), Jv = joint(A, angOf(A, B), 3), n = hypot(B[0] - A[0], B[1] - A[1]);   // the dalmatic's wide sleeve, a gold band at its mouth
-    sculpt(L, Jv.pts([[-2, -3], [n * 0.5, -3.4], [n, -3.8], [n + 1, 0], [n, 6], [n * 0.5, 4.6], [-2, 3]]), Rb, { bevel: 2, base: 0.6, contrast: 0.6 });
-    const a = Jv.at(n - 0.8, -3.6), b = Jv.at(n - 0.8, 5.8); L.line(a[0], a[1], b[0], b[1], far ? GOLD[2] : GOLD[4]);
+    const A = P(el), B = P(mix(el, T, 0.6)), M = mix(A, B, 0.55);   // a bell sleeve: it hangs from the elbow to a drooping point, its mouth a curve with the wrist bone inside
+    sculpt(L, [add(A, [-2, -2.6]), add(B, [0, -2.8]), add(B, [1.6, 0.6]), add(B, [1, 4]), add(M, [1.6, 9]), add(M, [-1.4, 12]), add(A, [-3, 4])], Rb, { bevel: 2, base: 0.6, contrast: 0.62 });
+    L.line(M[0] - 1, M[1] + 1, M[0] - 1, M[1] + 10, Rb[1]); L.line(A[0] + 1, A[1] + 2, A[0], A[1] + 7, Rb[1]);
+    L.poly([add(B, [0.6, -1.6]), add(B, [1.8, 1]), add(B, [1.2, 4]), add(M, [2, 8]), add(B, [-0.6, 3]), add(B, [-0.8, 0])], MAR[0]); L.line(B[0] + 1, B[1] - 2, M[0] + 2, M[1] + 8, far ? GOLD[2] : GOLD[4]);
+    tube(L, [B, P(T)], 1.6, Sk, 3, { flat: true });
     return hand(L, P(T), angOf(P(el), P(T)), kind, Sk);
   };
   // ---- the crozier and the far arm
@@ -170,7 +172,8 @@ function sink(d, v) {
   const fr = d.F, im = fr.img.d ? fr.img : fr.img.img, w = im.w, h = im.h, src = im.d.slice(), cut = fr.oy - (v > 1 ? 44 : 20), at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : src[y * w + x]);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const c = at(x, y); if (!c) continue; const line = cut + (((x >> 1) * 13) % 7) - 3, edge = !at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1);
-    im.d[y * w + x] = y > line + (((x >> 1) * 5) % 9 === 0 ? 9 : 0) ? 0 : y > line - 3 ? SOUL[4] : v > 1 ? (edge ? SOUL[4] : SOUL[1]) : c;
+    const yb = cut - [1, 3, 6, 4, 2, 0, 2, 5, 8, 5, 3, 1][x % 12] - (((x / 12) | 0) & 1) * 2 + (line - cut) * 0;   // small tongues of soul-fire eating upward
+    im.d[y * w + x] = y > yb ? 0 : y > yb - 2 ? SOUL[5] : y > yb - 4 ? SOUL[4] : y > yb - 6 ? SOUL[3] : v > 1 ? (edge ? SOUL[4] : SOUL[1]) : c;
   }
   return d;
 }

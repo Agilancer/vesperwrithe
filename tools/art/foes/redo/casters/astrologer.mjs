@@ -19,14 +19,14 @@ const FACES = [0, 1, 2].map((v) => grid(`
   ..nnnnn...
   .NnnnnNn..
   .Nnggggggg
-  .Nn44554..
-  .Nn4mmE5..
+  .Nn45mm5..
+  .Nn4mEm5..
   .Nn445545.
   .Nn34554..
-  .NNn3r44..
-  ..Nn3444..
-  ..NNn33...
-  ...Nn2....`, { n: NIGHT[3], N: NIGHT[1], g: GOLD[4], 2: SKIN[2], 3: SKIN[3], 4: SKIN[4], 5: SKIN[5], m: NIGHT[0], r: SASH[3], E: [NIGHT[0], LIT[2], STAR[4]][v] }));
+  .NNg3rr4..
+  ..Ng3444..
+  ..NNggg...
+  ...Nn2....`, { n: NIGHT[3], N: NIGHT[1], g: GOLD[4], 2: SKIN[2], 3: SKIN[3], 4: SKIN[4], 5: SKIN[5], m: NIGHT[0], r: SASH[3], E: [NIGHT[0], STAR[3], STAR[4]][v] }));
 // the armillary: gold hoops about a star, at two turns of its inner hoop
 const AP = { g: GOLD[4], G: GOLD[5], h: GOLD[2], s: LIT[2], S: LIT[3], W: STAR[4] };
 const ARMS = [`
@@ -126,6 +126,7 @@ function paint(st, f, p) {
   const JT = joint(P(p.hip), 180 - p.lean, 3), wT = (s, t) => W(JT.at(s, t)), SN = wT(20.5, 2), SF = wT(21, 4), TN = add(SN, p.near), TF = add(SF, p.far);
   const arm = (L, S, T, kind, far) => {
     const el = ikp(S, T, 9, 9, 1).mid, Rb = far ? BOD_F : BOD, Sk = far ? SKIN_F : SKIN;
+    if (!far) tube(L, [add(P(S), [-1, 2]), add(P(el), [-1, 3.4])], 3.8, dim(BOD, 3), 1, { flat: true });   // the shadow her arm lays on the bodice
     st.limb(L, el, T, 1.6, 1.3, Sk, { bevel: 1.1, base: 0.66, contrast: 0.5 });
     st.limb(L, S, mix(S, el, 1.05), 2.8, 2.6, Rb, { belly: 0.08, bevel: 2, base: 0.56, contrast: 0.6 });
     const A = P(el), B = P(mix(el, T, 0.66)), Jv = joint(A, angOf(A, B), 3), n = hypot(B[0] - A[0], B[1] - A[1]);   // the sleeve's mouth, lined pale
@@ -149,7 +150,7 @@ function paint(st, f, p) {
   }, { sep: NIGHT[0] });
   // ---- the bodice, the girdle, the broad pectoral
   st.part((L) => {
-    sculpt(L, JT.pts([[0, -6.6], [8, -6], [15, -6], [20, -5], [23.4, -1.5], [22.6, 3], [18, 5.6], [13, 6.4], [7, 5], [0, 6.6]]), BOD, { bevel: 3.4, base: 0.56, contrast: 0.62 });
+    sculpt(L, JT.pts([[0, -6.6], [8, -6], [15, -6], [20, -5], [23.4, -1.5], [22.6, 3], [18, 5.6], [13, 6.4], [7, 5], [0, 6.6]]), dim(BOD, 1), { bevel: 3.4, base: 0.5, contrast: 0.62 });
     L.poly(JT.pts([[0.4, -6.8], [3, -6.6], [2.6, 6.2], [0.2, 6.8]]), (x, y) => (JT.st(x, y)[0] > 1.8 ? GOLD[4] : GOLD[2])); const c = JT.at(1.6, 5.4).map(R); L.rect(c[0] - 1, c[1] - 1, 3, 3, GOLD[5]); L.px(c[0], c[1], LIT[3]);
     const pm = sculpt(L, JT.pts([[23.6, -3], [23.2, 4], [19.4, 6.6], [16.6, 5.8], [17.8, 0], [18.2, -5.6], [20.6, -5.8]]), GOLD, { bevel: 1.6, base: 0.6, contrast: 0.6 });
     for (const [s, t, c2] of [[19.4, 4, LIT[3]], [19.6, 0.6, STAR[4]], [20, -3, LIT[3]]]) { const q = JT.at(s, t).map(R); if (pm.a(q[0], q[1])) L.rect(q[0], q[1], 1, 2, c2); }
