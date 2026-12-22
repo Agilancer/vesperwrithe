@@ -16,5 +16,10 @@ import apprentice from './apprentice.js';
 import augur from './augur.js';
 import haemomancer from './haemomancer.js';
 import illusionist from './illusionist.js';
+import emberadept from './emberadept.js';
+import rimemagus from './rimemagus.js';
+import stormmagus from './stormmagus.js';
+import blinker from './blinker.js';
+import wardweaver from './wardweaver.js';
 
-export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist];
+export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver];
