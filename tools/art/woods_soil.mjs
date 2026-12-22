@@ -10,7 +10,7 @@
 import { Img, hash, rng, clamp } from './px.mjs';
 import { mod, idx, EA, GR, ST, BK, RT, MO, OLV, CHAR, ASH, GRAVE, GROT, BONE, DIRT, HEATH, AUT, FOL, EMB } from './woods_kit.mjs';
 import { Field, stone, pn } from './woods_ground.mjs';
-import { Buf, along, limb, light, tidy, TAU } from './woods_forge.mjs';
+import { Buf, along, limb, light, tidy, vnoise, TAU } from './woods_forge.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI } = Math;
 export const TW = 512, TH = 72, G = 20, FH = 256;
 const LX = 0.62, LY = -0.78;
@@ -125,7 +125,8 @@ const TURF = {
   d(S, r) { topsoil(S, r, 19, EA, { t: 18, top: () => 3, b: 1, clods: 30 }); const crop = [[44, 40], [170, 26], [262, 52], [414, 34]];
     for (let k = 0; k < 30; k++) { const x = r() * TW, rx = 6 + r() * 12; stone(S, x, G + 12 + r() * 16, rx, 4 + r() * 3, 700 + k, { R: GROT, b: 1, max: 3, sh: EA[0], n: 7 }); }
     sod(S, r, OLV, { d: 3, dv: 4, sd: 8, b: [1, 4] });
-    for (const [x0, w] of crop) { const q = hash(x0, 1, 3), cr = floor(w * (0.3 + q * 0.4)); for (let i = -3; i < w + 3; i++) { const u = clamp(i / w), D = round((i < 3 || i > w - 4 ? 4 : 6 + floor(hash(floor(i / 9), x0, 55) * 3.4) * 3)) - (i < 0 || i >= w ? 2 : 0); for (let d = 0; d < D; d++) { const sod = d < 1 && (i < 2 || i > w - 3); let t = 3 + (d === 0 ? 3 : d === 1 ? 1 : 0) - (d > D - 3 ? 2 : 0) + (u > 0.8 ? 1 : u < 0.1 ? -1 : 0) - (pn(x0 + i, d, 16, 8, 32, 9, 57) > 0.6 && d ? 1 : 0); if (i === cr + (d >> 1) && d < D - 2) t = 1; if (d === 0 && hash(i >> 2, x0, 7) > 0.6) t -= 1; S.set(x0 + i, G + d, sod ? OLV[4] : idx(GROT, clamp(t, 0, 6)), 6); } S.set(x0 + i, G + max(1, D), EA[0], 1); } }
+    // the rock itself where it shows: a worn back, its foot lost in the soil in an uneven curve, the turf lapping its ends
+    for (const [x0, w] of crop) { const cr = floor(w * (0.3 + hash(x0, 1, 3) * 0.4)), A = 6 + w / 8, D = Array.from({ length: w }, (_, i) => round(2 + A * sqrt(max(0, 1 - ((i + 0.5) / w * 2 - 1) ** 2)) * (0.62 + 0.5 * vnoise(i / 7, x0, 3)))); for (let i = 0; i < w; i++) { const u = i / w; for (let d = 0; d < D[i]; d++) { let t = 2 + (d === 0 ? 2 : d === 1 ? 1 : 0) - (d > D[i] - 3 ? 1 : 0) + (u > 0.72 && d < 5 ? 1 : u < 0.16 ? -1 : 0) - (vnoise((x0 + i) / 6, d / 3, 57) > 0.6 ? 1 : 0); if (i === cr + (d >> 1) || (d === 5 + (i >> 4) && vnoise(i / 5, x0, 9) > 0.45)) t = d ? 1 : 3; const lap = d < 3 && min(i, w - 1 - i) < 5 - d + 3 * hash(i >> 1, x0, 4), mossy = d < 2 && vnoise(i / 5, x0, 12) > 0.6; S.set(x0 + i, G + d, lap || mossy ? idx(OLV, 4 - d) : idx(GROT, clamp(t, 0, 5)), 6); } S.set(x0 + i, G + D[i], EA[0], 1); } }
     for (let x = 5; x < TW; x += 8 + r() * 18) { if (crop.some(([a, w]) => x > a - 2 && x < a + w)) continue; const q = r(); if (q < 0.3) { const w = 7 + r() * 7, h = 4 + r() * 4; for (let k = 0; k < w * 2.4; k++) { const u = r() * 2 - 1, X = x + u * w, hh = max(2, h * (1 - u * u * 0.7) * (0.6 + r() * 0.5)); blade(S, X, G, round(hh), u * 2, 1, [OLV[1], OLV[2], HEATH[u > 0 ? 4 : 3]]); S.set(X + round(u * 2) + 1, G - round(hh), HEATH[u > -0.2 ? 5 : 4], 9); } } else tuft(S, r, x, G, q < 0.45 ? 9 : 4 + r() * 3, 7, OLV, { b: 2, wind: 2.2 }); } },
   // the barrows: grey-green turf with the frost on it, close-cropped, and long dead bents
   e(S, r) { topsoil(S, r, 29, EA, { t: 22, top: () => 5, b: 1, clods: 50 }); for (let k = 0; k < 20; k++) { const x = r() * TW, rx = 4 + r() * 9; stone(S, x, G + 14 + r() * 14, rx, rx * 0.5, 760 + k, { R: GROT, b: 1, max: 3, sh: EA[0] }); } rootsIn(S, r, 8, 7, { big: 0.2 });

@@ -21,7 +21,8 @@ export const STAND = { 1: { tex: 'oak', skin: BARK.oak, r: 20, moss: { R: MO, b:
 
 // a hole in a bole: dark within, its lower lip and far wall catching the moon, the bark rolled round it
 function hollow(img, x, y, rx, ry, R) { for (let j = -ry - 3; j <= ry + 3; j++) for (let i = -rx - 3; i <= rx + 3; i++) { const w = 1 + 0.16 * sin(j * 0.7 + rx), d = hypot(i / (rx * w), j / ry), e = hypot(i / (rx * w + 2.4), j / (ry + 2.6)), l = (i / rx) * 0.6 - (j / ry) * 0.6, X = round(x + i), Y = round(y + j); if (!img.a(X, Y)) continue; if (d < 1) img.px(X, Y, d > 0.72 && l < -0.3 ? R[2] : d > 0.86 && l < 0.1 ? R[1] : OL); else if (e < 1) img.px(X, Y, R[l > 0.35 ? min(R.length - 1, 5) : l > -0.2 ? 3 : 1]); } }
-const shelf = (img, x, y, w, s) => { for (let k = 0; k < 3; k++) { const ww = w - k * 2, yy = y + k * 5 + (k & 1), xx = x + (k & 1 ? s : 0); for (let i = 0; i < ww; i++) { const t = i / ww, th = round(3 * sqrt(1 - t * t)); for (let j = 0; j < th; j++) img.px(xx + s * i, yy + j, j === 0 ? RT[4] : j === th - 1 ? RT[1] : RT[3 - (t < 0.3 ? 1 : 0)]); } } };
+// bracket fungus: three of them, one under another, each a half dome with its flat pale-lipped underside
+const shelf = (img, x, y, w, s) => { for (const [dy, k, dx] of [[9, 0.72, -1], [4, 1, 0], [0, 0.6, -1]]) { const n = round(w * k * 0.72) + 2, h = 3 + (k === 1 ? 1 : 0); for (let i = 0; i < n; i++) { const t = max(0, (i - 1) / n), th = max(1, round(h * sqrt(1 - t * t))); for (let j = 0; j < th; j++) img.px(x + s * (i - 3 + dx), y + dy - j, RT[j === th - 1 ? (s > 0 || t < 0.5 ? 5 : 4) : j === 0 ? 2 : 3]); img.px(x + s * (i - 3 + dx), y + dy + 1, i > n - 2 ? 0 : OL); } } };
 
 // ---------------------------------------------------------------- boles
 export function boles(st) {
@@ -75,7 +76,7 @@ export function limbPic(st, dir, n) {
   if (P.moss) for (let d = hw + 10; d < len - 6; d += 11 + R() * 26) { const x = cx + s * d, y0 = floor(Y + rad(d) * 2 - 1), m = 2 + floor(R() * 4); for (let i = 0; i < m; i++) { const h = 3 + floor(R() * R() * 15); for (let j = 0; j < h; j++) img.px(x + i * 1.4, y0 + j, MO[j > h - 3 ? 1 : i > m / 2 ? 3 : 2]); } }
   tidy(img);
   // his footing: the limb's back, lit from end to end where it is level; its light in lengths, moss or bark or ash
-  const top = P.moss ? [MO[6] ?? MO[5], MO[5], MO[4]] : st === 6 ? [ASH[5], ASH[4], ASH[2]] : [BK[6] ?? GROT[5], GROT[5], GROT[3]];
+  const top = P.moss ? [MO[6] ?? MO[5], MO[5], MO[4]] : st === 6 ? [ASH[5], ASH[4], ASH[2]] : [GROT[5], GROT[4], GROT[3]];
   for (let d = -hw + 3; d <= len; d++) { const x = round(cx + s * d) - (s < 0 ? 1 : 0), on = d > hw - 3, v = hash((x + n * 9) >> 2, st, 6); if (!on && !(d > -hw * 0.3)) continue; if (!on && !img.a(x, Y + 3)) continue; const c = vnoise(x / 7, n, 12); img.px(x, Y, v > 0.3 ? top[0] : top[1]); img.px(x, Y + 1, v > 0.55 ? top[1] : top[2]); if (P.moss && on && c > 0.6) { img.px(x, Y - 1, c > 0.7 ? top[0] : top[1]); img.px(x, Y, top[1]); if (c > 0.76 && x % 3 === 0) img.px(x + s, Y - 2, L.R[4]); } }
   return trimmed({ img, ox: cx, oy: Y }); }
 // a limb by the tile, for a one-way ledge that has no bole by it (one set in the room editor): slices of one limb, 16 px
@@ -117,8 +118,6 @@ const alder = (seed, o = {}) => tree('alder', { h: 300, seed, skin: BARK.alder, 
 const willow = (seed, o = {}) => tree('willow', { h: 238, seed, girth: 0.082, skin: BARK.alder, moss: { R: MO, b: 2, cut: 0.9 }, leaf: { R: [FOL[0], OLV[0], OLV[1], OLV[2], OLV[3], OLV[4]], b: 2.2, amp: 2.6, size: 0.9 }, ...o });
 const willowD = () => tree('dead', { h: 232, seed: 63, girth: 0.085, tex: 'willow', lean: -0.2, skin: BARK.char, roots: 6 });
 const burnt = (v) => { const p = plant('burnt', { h: [280, 224, 322, 172][v], seed: 5 + v * 9, girth: [0.034, 0.042, 0.032, 0.056][v], skin: BARK.char }); if (v === 1) for (const k of [0, 2, 5]) { const b = p.bole[floor(p.bole.length * (0.05 + k * 0.05))], x = b[0] - 4 + k * 1.6; for (let j = 0; j < 5; j++) { p.img.px(x + (j >> 1 & 1), b[1] - j, EMB[j === 2 || j === 3 ? 3 : 2]); p.img.px(x + 1 + (j >> 1 & 1), b[1] - j, EMB[1]); } } return trimmed(p); };
-// what has taken root on the banks and leans out from them for the light: young, thin, no two the same way
-const leader = (st, v) => { const S = STAND[st], L = LEAF[st] || LEAF[1], q = { skin: S.skin, moss: S.moss, leaf: { ...L, holes: 0.32 }, seed: 70 + st * 13 + v * 5 }; return v === 1 ? tree('alder', { ...q, h: 196, stems: 1, lean: 0.3, girth: 0.03 }) : tree('thorn', { ...q, h: v ? 138 : 176, girth: v ? 0.055 : 0.046, wind: v ? 0.7 : 0.5, leaf: { ...q.leaf, holes: 0.34 } }); };
 const thorn = (v) => tree('thorn', { h: 128, seed: 14 + v * 6, girth: 0.07, wind: 0.95, skin: BARK.hill, leaf: { ...LEAF[4], kind: 'thorn', stray: 'thorn', holes: 0.3 } });
 // a pollard: a squat old bole, knuckled where it has been cut every ten years for two hundred, a brush of rods on it
 function pollard(v) { const W = 170, H = 168, G = H - 4, cx = W / 2, B = new Buf(W, H), R = rng(640 + v * 7), S = BARK.alder; B.clip = (x, y) => y < G; const bole = limb(B, R, { x: cx, y: G + 3, ang: UP + (v ? 0.1 : -0.12), r: 15, r1: 13, len: 60, gnarl: 0.24, kink: [0.2, 16], tex: 'willow', z: 1, swell: (s) => 6 * Math.exp(-s / 9) + 6 * Math.exp(-((s - 58) ** 2) / 70) }); rootFlare(B, R, cx, G, 18, { n: 6, parent: bole.id, tex: 'willow', reach: 1.1 }); const e = bole[bole.length - 1], tips = [];
@@ -170,7 +169,7 @@ function hangTree() { const W = 480, H = 392, G = 372, cx = 226, B = new Buf(W, 
   const img = new Img(W, H); light(B, img, { all: S }); hollow(img, cx - 2, G - 150, 8, 13, S.R); tidy(img);
   for (const [t, L, n] of [[0.38, 58, 1], [0.62, 96, 1], [0.8, 40, 0]]) { const p = hi[floor(hi.length * t)], y = floor(p[1] + p[2]) - 3; for (let k = 0; k < 4; k++) for (let i = -2; i < 4; i++) img.px(round(p[0]) + i, y - 8 + k * 3, ROPE[k & 1 ? 1 : 3]); rope(img, round(p[0]), y, y + L, n); }
   // his footing: level and lit
-  for (const [s, row, end] of [[-1, 80, 128], [1, 128, 112]]) for (let d = 18; d <= end; d++) { const x = cx + s * d - (s < 0 ? 1 : 0), v = hash(x >> 2, row, 6); img.px(x, G - 2 - row, v > 0.35 ? GROT[6] ?? GROT[5] : GROT[5]); img.px(x, G - 1 - row, GROT[v > 0.6 ? 4 : 3]); }
+  for (const [s, row, end] of [[-1, 80, 128], [1, 128, 112]]) for (let d = 18; d <= end; d++) { const x = cx + s * d - (s < 0 ? 1 : 0), v = hash(x >> 2, row, 6), w = vnoise(x / 8, row, 4); img.px(x, G - 2 - row, w > 0.62 ? BK[5] : GROT[v > 0.4 ? 5 : 4]); img.px(x, G - 1 - row, w > 0.62 ? BK[4] : GROT[v > 0.6 ? 4 : 3]); }
   for (const [x, y, f] of [[cx - 96, G - 83, 1], [cx + 62, G - 131, 0], [cx + 164, G - 274, 0]]) crow(img, x, y, f);
   return trimmed({ img, ox: cx, oy: G - 2 }); }
 export function crow(img, x, y, flip) { const A = ['....##..', '...####.', '..####bb', '.#####..', '######..', '##.##...', '....#...'], y0 = y - 6; A.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') img.px(x + (flip ? 7 - i : i), y0 + j, c === 'b' ? GROT[3] : j < 2 || (i > 3 && j < 4) ? K.E.sky[3] : OL); })); }
@@ -180,11 +179,11 @@ function wood(st, o = {}) { const F = {}; const b = o.boles === false ? {} : bol
   for (const d of ['E', 'W']) for (const n of REACH[st][d]) F['lm' + d + n] = () => limbPic(st, d, n); if (o.boles !== false) for (let v = 0; v < 2; v++) { F['lb' + v] = () => lost(st, v, 1); F['lb' + v + 'W'] = () => lost(st, v, -1); }
   for (const v of o.crowns || []) F['crown' + v] = () => crown(st, v); return F; }
 export const GROVE = {
-  1: () => ({ ...many('leader', 3, (v) => leader(1, v)), ...wood(1, { crowns: [0, 1, 2] }), ...many('hazel', 3, hazel), ...many('hedge', 3, hedge), oakA: () => oakA(1), oakB: () => oakA(1, { h: 250, seed: 29, arms: [[0.88, -0.3, 0.4, 0.4]] }) }),
-  2: () => ({ ...many('leader', 3, (v) => leader(2, v)), ...wood(2, { crowns: [0, 1, 2] }), ...many('cn', 6, canopy), oakA: () => oakA(2), oakH, rootplate, fbole: () => foreBole([OL, BK[0], BK[1], K.CL[1]], CL[2], 3), stump0: () => stump(0), stump2: () => stump(2) }),
+  1: () => ({ ...wood(1, { crowns: [0, 1, 2] }), ...many('hazel', 3, hazel), ...many('hedge', 3, hedge), oakA: () => oakA(1), oakB: () => oakA(1, { h: 250, seed: 29, arms: [[0.88, -0.3, 0.4, 0.4]] }) }),
+  2: () => ({ ...wood(2, { crowns: [0, 1, 2] }), ...many('cn', 6, canopy), oakA: () => oakA(2), oakH, rootplate, fbole: () => foreBole([OL, BK[0], BK[1], K.CL[1]], CL[2], 3), stump0: () => stump(0), stump2: () => stump(2) }),
   // (the hollow is all banks: its oak stands at the brow of the first slope and sends its roots down it, alderF the same on its ledge)
-  3: () => ({ ...many('leader', 2, (v) => leader(3, v)), ...wood(3, { crowns: [1] }), oakA: () => oakA(3, { fall: { s: 1, at: 44, run: 36 } }), alder0: () => alder(4), alder1: () => alder(12), alderF: () => alder(7, { fall: { s: 1, at: 16, run: 24 } }), willow0: () => willow(2), ...many('pollard', 2, pollard) }),
-  4: () => ({ ...many('leader', 3, (v) => leader(4, v)), ...wood(4, { crowns: [0, 1, 2] }), hangTree, ...many('thorn', 2, thorn), ...many('cnc', 4, (v) => tops(v, true)), ...many('cnd', 3, (v) => tops(v, false)) }),
-  5: () => ({ ...many('leader', 3, (v) => leader(5, v)), ...wood(5, { crowns: [0, 1, 2] }), ...many('birch', 3, birch), yew0: yew }),
+  3: () => ({ ...wood(3, { crowns: [1] }), oakA: () => oakA(3, { fall: { s: 1, at: 44, run: 36 } }), alder0: () => alder(4), alder1: () => alder(12), alderF: () => alder(7, { fall: { s: 1, at: 16, run: 24 } }), willow0: () => willow(2), ...many('pollard', 2, pollard) }),
+  4: () => ({ ...wood(4, { crowns: [0, 1, 2] }), hangTree, ...many('thorn', 2, thorn), ...many('cnc', 4, (v) => tops(v, true)), ...many('cnd', 3, (v) => tops(v, false)) }),
+  5: () => ({ ...wood(5, { crowns: [0, 1, 2] }), ...many('birch', 3, birch), yew0: yew }),
   6: () => ({ ...wood(6, { boles: false }), ...many('burnt', 4, burnt), stump0: () => stump(0), stump1: () => stump(1), willowD, fbole: () => foreBole([CHAR[0], CHAR[0], CHAR[1], ASH[1]], K.E.hall[3], 7) }),
 };

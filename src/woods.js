@@ -139,6 +139,11 @@ function kit(r) {
     water(x0, x1, top, bed, o = {}) {
       for (let x = x0; x <= x1; x++) { air(x, 0, x, bed - 1); solid(x, bed, x, H - 1); r.surf[x] = bed; r.slope[x] = 0; }
       r.liquids.push({ kind: 'water', look: 'woods', x0, y0: top, x1, y1: bed - 1, ...o });   // look: drawn as the wood's rivers (src/enemies.js)
+      // its banks under water, its bed of silt and what grows on it (tools/art/woods_water.mjs): in front of the water, so it never ends in a ruled line
+      if (cave) return; const F = { layer: 'front' }, xa = x0 * TILE, xb = (x1 + 1) * TILE, by = bed * TILE, n = bed - top;
+      for (let x = xa, i = 0; x < xb; x += 32, i++) feat(xb - x < 32 ? 'wbh' : 'wb' + hashStr(r.id + 'b' + i) % 6, x, by, F);
+      if (n > 1) for (let x = xa + 30, i = 0; x < xb - 40; i++) { const h = hashStr(r.id + 'w' + i); feat('ww' + h % 4, x, by, F); x += 90 + (h >>> 4) % 150; }
+      feat('wsE' + n, xa, top * TILE, F); feat('wsW' + n, xb, top * TILE, F);
     },
     // something solid he stands on that the tileset does not paint (a boulder, a log, a woodpile): its own picture
     block(x0, x1, y0, y1, pic, o = {}) {
@@ -543,13 +548,7 @@ function build(r) {
   // Keep the climb on the branches. The stair pass would mistake staggered boughs for ladder rungs.
   r.keepLadders = true;
   // The old watch road. Stand each carving at the foot of its own bank, behind gameplay.
-  const forks = {
-    woods_0: [[88,17,1,true]], woods_1: [[20,29,0,true],[38,41,2],[38,18,1,true],[51,26,0],[60,42,1],[60,16,2]],
-    woods_2: [[112,17,0,true]], woods_3: [[63,15,2,true]], woods_4: [[46,38,1]],
-    woods_6: [[50,18,1]], woods_lookout: [[20,20,1,true],[36,22,0],[58,22,2,true]],
-    woods_8: [[22,35,1],[40,33,2,true],[65,22,0,true],[80,37,1],[100,31,2,true]]
-  };
-  for (const [x,y,v,flip] of forks[r.id] || []) k.feat('leader'+v, x*TILE+8, y*TILE, {z:0,flip});
+  r.feats = r.feats.filter((f) => !/^ww\d$/.test(f.k) || !r.ents.some((e) => e.type === 'chest' && Math.abs(e.x - f.x - 14) < 40));   // no weed over a chest on a river's bed
   const shrine = {
     woods_0: ['watch', 915], woods_2: ['lostWatch', 359], woods_4: ['riverWatch', 181, 402],
     woods_7: ['belfry', 320, 288], woods_8: ['barrowWatch', 1141],
@@ -591,7 +590,7 @@ function build(r) {
     dress(k);
   }
   if (r.theme === 'woodsc') r.lipN = 6;   // the burrows' floors too, in six variants laid in no order
-  if (r.id === 'woods_crypt') { r.backF = 'backS'; r.edgeF = 's'; }   // the barrow's chamber: orthostats and corbelling behind, flags underfoot
+  if (r.id === 'woods_crypt') r.edgeF = 's';   // flags underfoot in the barrow's chamber
   if (r.id === 'woods_0') seam(r, WEST, true, 20);
   if (r.id === 'woods_end') seam(r, EAST, false, 20);
 }
