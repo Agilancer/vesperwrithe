@@ -61,9 +61,9 @@ function jar(e, F, x, y) {
 }
 function onKey(e, F, i) {
   const an = F.an(e), q = an && an.pt && an.pt[i], x = q ? e.x + e.face * q[0] : e.x, y = q ? e.y + q[1] : e.y - 30;
-  if (e.state === 'cast') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false, tip: [-14, -72, 0, 0], socket: true }); else if (i === 6) wisp(e, F, x, y); }
+  if (e.state === 'cast') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false, tip: [-13, -76, 0, 0], socket: true }); else if (i === 6) wisp(e, F, x, y); }
   else if (e.state === 'toss') { if (i === 3) F.telegraph(e, 'heavy', 18, { hold: false, tip: [-12, -66, 0, 0], socket: true }); else if (i === 6) jar(e, F, x, y); }
-  else if (e.state === 'summon') { if (i === 3) { F.sfx('thud'); F.telegraph(e, 'heavy', 16, { hold: false, tip: [26, -60, 0, 0], socket: true }); } else if (i === 6) call(e, F); }
+  else if (e.state === 'summon') { if (i === 3) { F.sfx('thud'); F.telegraph(e, 'heavy', 16, { hold: false, tip: [41, -57, 0, 0], socket: true }); } else if (i === 6) call(e, F); }
   else if (e.state === 'shroud') { if (i === 3) { F.sfx('groan'); F.debris(e.x + e.face * 24, e.y - 30, 8, MIST); } else if (i === 5) F.sfx('swing'); }
 }
 

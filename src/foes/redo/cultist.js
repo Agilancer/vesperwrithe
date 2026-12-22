@@ -52,7 +52,7 @@ function onKey(e, F, i) {
   if (e.state === 'cast') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false, tip: [2, -73, 0, 0], socket: true }); else if (i === 6) crawl(e, F, x, y); }
   else if (e.state === 'lob') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false, tip: [-13, -64, 0, 0], socket: true }); else if (i === 6) ember(e, F, x, y); }
   else if (e.state === 'breath') {
-    if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false, tip: [12, -44, 0, 0], socket: true }); F.rune(e.x + e.face * 84, e.y, 24, { w: 50 }); }
+    if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false, tip: [10, -40, 0, 0], socket: true }); F.rune(e.x + e.face * 84, e.y, 24, { w: 50 }); }
     else if (i === 5) F.sfx('hiss'); else if (i === 6) { F.sfx('cast'); F.shake(2); }
   } else if (e.state === 'mantle') { if (i === 2) { F.sfx('cast'); F.shake(2); F.debris(e.x, e.y - 30, 8, SPARK); } else if (i === 7) F.sfx('hiss'); }
 }
