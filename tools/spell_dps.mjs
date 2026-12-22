@@ -17,12 +17,12 @@ await pg.goto(`http://127.0.0.1:${PORT}/index.html?practice=keep`);
 await pg.waitForFunction(() => window.__game && window.__game.G.player && window.__game.G.save, null, { timeout: 20000 });
 await pg.evaluate(() => window.__game.stop());
 const rows = await pg.evaluate(async ({ lvl, int, only }) => {
-  const IN = await import('/src/input.js'), { SPELLS } = await import('/src/spells.js'), { spawnAt } = await import('/src/enemies.js'), { KINDS } = await import('/src/foes.js'), { need } = await import('/src/assets.js'), { G, step } = window.__game;
+  const IN = await import('/src/input.js'), { SPELLS } = await import('/src/spells.js'), { spawnAt } = await import('/src/enemies.js'), { KINDS } = await import('/src/foes.js'), { FAMILIES } = await import('/src/foes/index.js'), { need } = await import('/src/assets.js'), { G, step } = window.__game;
   let want = {}; IN.force(new Proxy({}, { get: (_, k) => !!want[k] }));
   const s = G.save; s.lvl = +lvl; s.stats = s.stats || {}; for (const k of ['int']) { s.stats[k] = +int; } if (s.base) s.base.int = +int;
   // a kind of the ground that nothing is weak or strong against, that has no armour
   const kind = Object.keys(KINDS).find((k) => { const K = KINDS[k]; return !K.fly && !K.boss && !(K.weak && K.weak.length) && !(K.resist && K.resist.length) && !(K.immune && K.immune.length) && !K.armour && !K.still && !K.shield && K.family; });
-  need('foe_' + KINDS[kind].family); await new Promise((r) => setTimeout(r, 1200));
+  need((FAMILIES[KINDS[kind].family] || {}).atlas || 'foe_' + KINDS[kind].family); await new Promise((r) => setTimeout(r, 1200));
   const out = [], p = G.player, X0 = G.rw * 0.25;
   for (const id of Object.keys(SPELLS)) {
     if (only && !only.split(',').includes(id)) continue;

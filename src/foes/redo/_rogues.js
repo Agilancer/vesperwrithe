@@ -64,15 +64,15 @@ export const dust = (F, x, y) => { const f = F.floorAt(x, y - 20, y + 30); if (f
 export function drawAngled(ctx, s, sx, sy, F) { if (!s.stuck) s.ai = angIx(s.vx, s.vy, s.set.length); F.drawFrame(ctx, s, s.set[s.ai], sx, sy, false, null); }
 
 // Where he can be struck and where he hurts to touch are two boxes. Struck: the one his painter laid about him in this
-// key (an.body), out to the front of his face when he leans. Touched: the narrow one he always had (his stats: null here).
-// The core reads e.box for both, the blade's before he thinks and the touch's just after, so think marks the tick
-// (e.brush) and the next reading in it is the touch's. e.low: down flat under a blow (the Waylayer), for both
+// key (an.body), out to the front of his face when he leans (e.box). Touched: the narrow one he always had, his stats' own
+// (e.tbox). e.low: down flat under a blow (the Waylayer), for both
 function bodied(e, F) {
   Object.defineProperty(e, 'box', { configurable: true, set() {}, get() {
-    if (e.low) return [e.x - 9, e.y - 30, 18, 30]; if (e.brush === F.G.tick) { e.brush = 0; return null; }
+    if (e.low) return [e.x - 9, e.y - 30, 18, 30];
     if (e.dying || e.state === 'death' || e.reel > 0 || e.raiding) return null; const an = F.an(e), b = an && an.body && an.body[F.frame(e)]; if (!b) return null;
     return [e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2], e.y + b[1], b[2], b[3]];
   } });
+  Object.defineProperty(e, 'tbox', { configurable: true, set() {}, get() { if (e.low) return [e.x - 9, e.y - 30, 18, 30]; const s = F.st(e); return [e.x - s.w, e.y - s.h, s.w * 2, s.h]; } });
 }
 function mind(e, F, B) {
   if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
@@ -91,7 +91,7 @@ export const rogue = (kind, stats, B, more = {}) => ({
   kind, stats: { agile: true, style: 'agile', ...stats },
   init(e, F) { bodied(e, F); e.own = Math.random(); rest(e, F); e.cd = F.irnd(30, 70); e.cd2 = 0; e.gcd = F.irnd(20, 90); e.ncd = F.irnd(60, 160); e.kb = 0; e.pz = 0; e.wait = 0; e.drT = 0; e.drCd = 0; e.loot = 0; e.fleeT = 0; e.away = 0; },
   think(e, F) {
-    if (!F.an(e)) return; mind(e, F, B); e.harmless = !!(B.soft && B.soft(e)); e.brush = e.harmless || e.mv || F.p.dead || e.touchT > F.G.tick ? 0 : F.G.tick;
+    if (!F.an(e)) return; mind(e, F, B); e.harmless = !!(B.soft && B.soft(e));
   },
   hit(e, dmg, a, F) {
     if (B.turn && B.turn(e, a || {}, F)) return false; if (e.hp - dmg <= 0) return true;

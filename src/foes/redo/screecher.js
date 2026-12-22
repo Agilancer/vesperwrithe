@@ -31,7 +31,7 @@ export default {
     go(e, 'hover', F, 'fly');
   },
   think(e, F) {
-    e.thought = e.t; if (!F.an(e)) return;
+    if (!F.an(e)) return;
     { const i = F.frame(e); e.hurt = (e.anim === 'attack' && i >= 3) || (e.anim === 'bite' && i >= 2 && i <= 4) ? [-7, 18] : null; }   // its jaws open, they are there to be struck
     const p = F.p, st = F.st(e); e.tm++;
     if (!e.looked) { e.looked = true; const r = (e.placed || e.slot) && !e.scen ? roostOver(e, F) : null; if (r) { e.x = r[0]; e.y = r[1] + 26; go(e, 'hang', F, 'hang'); e.at = F.irnd(0, 40); } }

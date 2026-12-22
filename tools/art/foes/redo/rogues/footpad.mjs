@@ -160,7 +160,7 @@ const spring = (cl, loop) => {
 const W = (j, x) => ({ dur: 9, p: { ...walkKey(j, 3.38, 1.6, -0.6), ...x } });
 const k = (dur, p) => ({ dur, p });
 // the butt of the club driven straight: one slim wedge of air lying along the top of the haft, and the blow along it
-const jab = (L, st, g, n) => { const a = angOf(g.aN.wr, g.butt), u = dir(a), w = [u[1], -u[0]], q = g.butt, z = (s, t) => add(add(q, u, s), w, t * Math.sign(-w[1])); L.poly([z(4, -0.6), z(4, 1.6), z(0, 5), z(-n, 2.4), z(-n, 1.6), z(0, 1.6), z(1, -0.6)], (x, y) => ((x + 0.5 - q[0]) * u[0] + (y + 0.5 - q[1]) * u[1] > -n * 0.34 ? SMEAR[0] : SMEAR[1])); const X = q[0] - st.frame.ox, Y = q[1] - st.frame.oy; st.hit([X - n * 0.7, Y], [X - 3, Y], 4); };
+const jab = (L, st, g, n) => { const a = angOf(g.aN.wr, g.butt), u = dir(a), w = [u[1], -u[0]], q = g.butt, m = Math.sign(-w[1]), z = (s, t) => add(add(q, u, s), w, t * m); L.poly([z(2, 1.2), z(1, 4.2), z(-n, 2.2), z(-n, 1.2)], (x, y) => ((x + 0.5 - q[0]) * w[0] + (y + 0.5 - q[1]) * w[1]) * m > 3.2 + ((x + 0.5 - q[0]) * u[0] + (y + 0.5 - q[1]) * u[1]) * (2 / n) - 0.3 ? SMEAR[0] : SMEAR[1]); const X = q[0] - st.frame.ox, Y = q[1] - st.frame.oy; st.hit([X - n * 0.7, Y], [X - 3, Y], 4); };
 const BK = { ag: 6, bf: 1, bn: 1 }, UP = { ag: 6, bf: -1, bn: -1 };
 export const clips = {
   // he breathes, shifts his weight, lifts the club off his shoulder and lets it fall there again: pat, pat

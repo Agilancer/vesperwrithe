@@ -25,11 +25,11 @@ export function roostOver(e, F, up = 130) {
   return null;
 }
 
-// where a blade finds it and where it touches him are two boxes: the head is well forward of the belly, and what is painted
-// there must count, but its touch stays the old one's. The core tries his blade before a foe has thought and its touch
-// after, so the box is the wide one (e.hurt: from, to, by the way it faces) until think has run, and the old one from then on.
+// where a blow finds it (e.box) and where it touches him (e.tbox) are two boxes: the head is well forward of the belly, and what
+// is painted there must count (e.hurt: from, to, by the way it faces), but its touch stays the old one's.
 export function twoBoxes(e, w, h) {
-  const b = [0, 0, 0, h]; Object.defineProperty(e, 'box', { configurable: true, enumerable: true, set() {}, get() { const [x0, x1] = e.thought === e.t || !e.hurt ? [-w, w] : e.hurt; b[0] = e.x + (e.face < 0 ? -x1 : x0); b[1] = e.y - h; b[2] = x1 - x0; return b; } });
+  const old = [-w, w], two = (name, span) => { const b = [0, 0, 0, h]; Object.defineProperty(e, name, { configurable: true, enumerable: true, set() {}, get() { const [x0, x1] = span(); b[0] = e.x + (e.face < 0 ? -x1 : x0); b[1] = e.y - h; b[2] = x1 - x0; return b; } }); };
+  two('box', () => e.hurt || old); two('tbox', () => old);
 }
 // shut, it comes down, but never into the floor
 function sink(e, F) { const f = F.floorAt(e.x, e.y - 4, e.y + 14); if (f !== null && e.y + e.vy > f - 8) e.vy = Math.min(e.vy, 0); F.move(e); }
@@ -41,7 +41,7 @@ export default {
     go(e, 'hover', F, 'fly');
   },
   think(e, F) {
-    e.thought = e.t; if (!F.an(e)) return; const p = F.p, st = F.st(e); e.tm++;
+    if (!F.an(e)) return; const p = F.p, st = F.st(e); e.tm++;
     if (!e.looked) { e.looked = true; const r = (e.placed || e.slot) && !e.scen ? roostOver(e, F) : null; if (r) { e.x = r[0]; e.y = r[1] + 26; go(e, 'hang', F, 'hang'); e.at = F.irnd(0, 40); } }
     if (e.guardCd > 0) e.guardCd--; if (e.spitCd > 0) e.spitCd--;
     if (e.anim === 'hurt' && !F.done(e)) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); return; }
