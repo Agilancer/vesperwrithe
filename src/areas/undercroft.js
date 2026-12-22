@@ -75,7 +75,7 @@ const ROOM = {
   // flights down past a landing to the floor; the stair-tower up to the cask stair stands on the landing. The vermin come for
   // him here, the first time.
   undercroft_p(r, K) {
-    beyond(r, { y: 40 }); K.air(1, 2, 78, 47).solid(1, 23, 30, 24); flight(K, 43, 35, 13, -1); K.solid(42, 36, 66, 37); flight(K, 30, 47, 12, 1);
+    beyond(r, {}); K.air(1, 2, 78, 47).solid(1, 23, 30, 24); flight(K, 43, 35, 13, -1); K.solid(42, 36, 66, 37); flight(K, 30, 47, 12, 1);
     flight(K, 56, 35, 17, 1); K.plat(73, 78, 18); flight(K, 74, 17, 16, -1); K.plat(57, 58, 2);
     K.candles(48, 6, 46, 70); K.candles(23, 10, 28); K.candles(36, 52); K.candles(18, 77);
     K.foe('slime', 18, 48).foe('rat', 46, 48).foe('rat', 66, 48).foe('hound', 14, 23).foe('duskbat', 50, 38);
