@@ -1,143 +1,150 @@
-// The Hollow Harness (kind `hollowplate`, atlas foe_spectres) on the plate rig (tools/art/foes/_plate.mjs). A harness
-// out of the armoury with no man in it: old steel gone grey and dull in the racks, and in the sight of its armet one
-// cold grave-light, dimmer than he is. Nothing joins the pieces: each hangs a pixel or two off the next, the dark
-// showing between them, the waist an empty gap the room shows through, broad pauldrons standing out past a small
-// beaked armet that rides over an open gorget. The pieces drift apart as it
-// steps and settle as each foot comes down, and fly apart when it is struck. It lays its sword back behind the armet
-// and hurls it end over end (the `sword` missile: this same blade at its eight headings, swordFx below), waits with its
-// hand out, and takes it back as it comes home. Struck down, whatever held it lets go: the pieces burst apart, each
-// falls on its own and they lie scattered on the floor, the armet rolled clear onto its back with its open neck
-// gaping (a helm, not a head), the light out. Clips are the old
-// ones' to the tick, in the spectres' own form (`meta` beside the frames: fire, at, blink, adv; src/foes/spectres.js
-// reads them).
-import { plateRig, FG, ENV, LE, VOID, f, add, sub, len, dir, perp, lerp, clamp, local, px, unit, dot2, L2, neg } from './_plate.mjs';
+// The Hollow Harness (kind `hollowplate`, atlas foe_spectres) on the plate rig (tools/art/foes/_plate.mjs), in the
+// armiger's harness (tools/art/foes/_armiger.mjs) with a design of its own. A harness out of the armoury with no man in
+// it, a head taller than one: old steel gone grey and dull in the racks, its fittings a burnish gone brown, and in the
+// sight of its helm one cold grave-light, dimmer than it is. Nothing joins the pieces: the helm, a hounskull with a
+// raven's beak of a visor, rides clear over a gorget that is open and dark inside; the breast hangs over nothing, the
+// waist an empty gap the room shows through down to the belt and the faulds; the limbs are parted at the knee, the
+// ankle and the wrist, the dark showing between the plates. A moth-eaten plume and what is left of an arming skirt,
+// grief-violet, hang on it by their own weight (tools/art/foes/_drape.mjs). The pieces drift apart as it steps and
+// settle as each foot comes down, and fly apart when it is struck. It lays its sword back behind the helm and hurls it
+// end over end (the `sword` missile: this same blade at its eight headings, swordFx below), waits with its hand out,
+// and takes it back as it comes home. Struck down, whatever held it lets go: the pieces burst apart, each falls on its
+// own and they lie scattered on the floor, the helm rolled clear onto its back with its open neck gaping (a helm, not a
+// head), the light out. Clips are the old ones' to the tick, in the spectres' own form (`meta` beside the frames: fire,
+// at, blink, adv; src/foes/spectres.js reads them), their places grown with it.
+import { armiger } from './_armiger.mjs';
+import { plateRig, scaled, scaleNow, FG, ENV, LE, VOID, f, add, sub, len, dir, perp, lerp, clamp, local, bar, unit, dot2, L2, neg, litSide } from './_plate.mjs';
 import { Frame, bayer } from './_garrison.mjs';
 import { FOES_DEAD } from '../palette.mjs';
 
 // the harness: old steel gone grey and dull in the racks (the marble's cold greys, its warm white only as a glint)
-const MB = ENV.marble, M = MB.slice(0, 7), RU = FG.burnish, SO = FOES_DEAD.soul, ST = FG.steel;
+const MB = ENV.marble, M = MB.slice(0, 7), RU = FG.burnish, SO = FOES_DEAD.soul, ST = FG.steel, GH = FOES_DEAD.ghostV;
+const Z = 1.2;   // how much taller than its clips were keyed
 
-// ---- the armet: smaller than a head would make it, an egg taller than it is wide, its crown rising toward the back
-// with one lit ridge running over it front to back; the brow over the sight (k the dark of it, e E the grave-light deep
-// inside), the visor under it pushed out to a point at the mouth (the beak), hung on a rivet at the temple, the bevor
-// closing under the chin; open beneath, where there is no neck. `at` is two rows under its last, so it rides clear of
-// the open gorget
-const ARMET = { at: [4, 13], mt: [2, 0], shear: 0.2, g: [
-  '.4556',
-  '433336',
-  '2344436',
-  '12344536',
-  '123445536',
-  '1233kkkeE',
-  '1223145556',
-  '12233344556',
-  '.122332233',
-  '..112222',
-  '...0111'] };
+// ---- the helm, a hounskull: the skull drawn up to a point toward the back, the visor a long cone thrust out before the
+// face like a beak, its upper edge catching the light; the sight a slit under a burnished brow (k the dark of it, c e E
+// the grave-light at its front), three breaths in the cone, a burnished rivet at the temple it hangs on; open beneath,
+// where there is no neck (the dark row). `at` is under its last row, so it rides clear of the open gorget; `mt` where
+// the plume is rooted, behind the point of the skull
+const HOUND = { at: [7, 16], mt: [5, 2], shear: 0.2, g: [
+  '.......3455........',
+  '.....33456654......',
+  '....3345666654.....',
+  '...23345666655.....',
+  '...233455666654....',
+  '..2233455566gGG....',
+  '..22334kkkkkceEk...',
+  '..2G33445556666655.',
+  '..12233445k5k566665',
+  '..122334455555544..',
+  '..1122334455443....',
+  '...11223344433.....',
+  '...1122333332......',
+  '....11kkkkkk1......'] };
 
-// ---- the sword: a wheel pommel and a short leather grip behind the fist, a straight burnished cross, a blade two
-// pixels thick to a sharp point, the edge the light falls on near white its whole length so it shows in flight. Fist
-// to point WLEN
-const WLEN = 24, BLADE0 = 2.6;
-// two pixels along whatever even step u is drawn at, from t0 to t1 out of h: tone(t, side), side +1 the lit one
-function line2(L, h, u, t0, t1, tone) {
-  if (Math.abs(u[1]) >= Math.abs(u[0])) {
-    const ya = h[1] + u[1] * t0, yb = h[1] + u[1] * t1;
-    for (let y = Math.ceil(Math.min(ya, yb) - 0.5); y <= Math.floor(Math.max(ya, yb) - 0.5); y++) {
-      const t = (y + 0.5 - h[1]) / u[1], x = Math.floor(h[0] + u[0] * t), a = tone(t, 1), b = tone(t, -1);
-      if (a) px(L, x, y, a); if (b) px(L, x - 1, y, b);
-    }
-  } else {
-    const xa = h[0] + u[0] * t0, xb = h[0] + u[0] * t1;
-    for (let x = Math.ceil(Math.min(xa, xb) - 0.5); x <= Math.floor(Math.max(xa, xb) - 0.5); x++) {
-      const t = (x + 0.5 - h[0]) / u[0], y = Math.floor(h[1] + u[1] * t), a = tone(t, 1), b = tone(t, -1);
-      if (a) px(L, x, y - 1, a); if (b) px(L, x, y, b);
-    }
-  }
-}
-const seg = (L, a, b, c) => L.line(Math.floor(a[0]), Math.floor(a[1]), Math.floor(b[0]), Math.floor(b[1]), c);
+// ---- the sword: a wheel pommel and a leather grip behind the fist, a straight burnished cross, a broad blade with a
+// fuller down its forte, drawn in to a sharp point, the edge the light falls on near white its whole length so it shows
+// in flight. Fist to point WLEN (in the pixels of a man of Straker's size: the rig, and swordFx, draw it at Z)
+const WLEN = 24, BLADE0 = 2.4;
 export function sword(L, h, u) {
-  const n = perp(u);
-  local(L, add(h, u, -5), u, n, 3, (a, b) => { const r = Math.hypot(a, b); if (r > 1.6) return 0; return RU[(a * L2[0] + b * L2[1]) > 0.2 ? 5 : r > 1.1 ? 2 : 4]; });   // the wheel pommel
-  seg(L, add(h, u, -3.6), add(h, u, 0.4), LE[3]);                                                          // the grip
-  seg(L, add(add(h, u, 1.4), n, -3), add(add(h, u, 1.4), n, 3), RU[5]);                                   // the cross
-  line2(L, h, u, BLADE0, WLEN, (t, side) => (side > 0 ? ST[6] : t > WLEN - 3 ? 0 : ST[4]));   // the blade: its lit edge near white, end to end
+  const n = perp(u), lit = litSide(n), BL = WLEN - BLADE0;
+  local(L, add(h, u, -5.6), u, n, 4, (a, b) => { const r = Math.hypot(a, b); if (r > 2.1) return 0; return RU[b * lit > 0.7 ? 6 : r > 1.35 ? 2 : r < 0.6 ? 3 : 4]; });   // the wheel pommel
+  bar(L, h, u, -3.8, 1, 0.8, (t, s) => LE[s > 0 ? 3 : 2]);                                                 // the grip
+  bar(L, add(h, u, 1.2), u, 0, 1.3, 4.3, (t, s) => RU[Math.abs(s) > 3.5 ? 4 : s > 0.8 ? 6 : s > -1.4 ? 5 : 3]);   // the cross
+  bar(L, add(h, u, BLADE0), u, 0, BL, 1.6, (t, s) => {                                                    // the blade
+    const hw = t < BL - 6 ? 1.55 : (1.55 * (BL - t)) / 6 + 0.3; if (Math.abs(s) > hw) return 0;
+    if (s > hw - 0.9) return ST[6];
+    if (t < BL * 0.5 && Math.abs(s) < 0.4) return ST[3];
+    if (s < 0.8 - hw && t < BL - 4) return ST[3];
+    return ST[s > 0 ? 5 : 4];
+  });
 }
-// the missile: the same sword turning end over end, one frame at each of eight headings, drawn at that heading
+// the missile: the same sword turning end over end, one frame at each of eight headings, drawn at that heading and at
+// the size it leaves the gauntlet
 export function swordFx() {
   const out = [];
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2, u = [Math.round(Math.cos(a) * 1e6) / 1e6, Math.round(Math.sin(a) * 1e6) / 1e6], l = Math.hypot(u[0], u[1]);
-    const F = new Frame(36, 36, 18, 18); F.part((L) => sword(L, add([18, 18], [u[0] / l, u[1] / l], -(WLEN - 4) / 2), [u[0] / l, u[1] / l])); F.finish({ selout: false }); out.push(F);
+    const a = (i / 8) * Math.PI * 2, u = [Math.round(Math.cos(a) * 1e6) / 1e6, Math.round(Math.sin(a) * 1e6) / 1e6], l = Math.hypot(u[0], u[1]), v = [u[0] / l, u[1] / l];
+    const F = new Frame(44, 44, 22, 22); F.part((L) => scaled(Z, () => sword(L, add([22, 22], v, -(WLEN - 4) / 2), v))); F.finish({ selout: false }); out.push(F);
   }
   return out;
 }
 
-const frontOf = (a, m, b, fb) => { const d = unit(a, b), off = sub(m, add(a, d, dot2(sub(m, a), d))); return len(off) < 0.4 ? fb : unit([0, 0], off); };
 const litN = (u) => { const n = perp(u); return dot2(n, L2) >= 0 ? n : neg(n); };
-// a plate's open ends show the dark inside it: the last pixel at each end
-const ends = (o = {}) => (aa, b, t, dl, dd, l) => (aa < (o.a ?? 0.7) || aa > l - (o.b ?? 0.7) ? (dl < 1 ? 2 : 1) : null);
-// a round cop (couter, poleyn) of radius r about c, lit toward the light, its rim dark
+const tone = (i, far) => M[clamp(i - (far ? 1 : 0), 0, 6)];
+// ---- the gaps. Nothing is in the harness, so nothing joins its plates: across a limb, every pixel of its layer whose
+// place along u from c lies in [0, w) goes, and the dark (or the room) shows there. w grows with the pose's `gap`
+// (0 shut, 1 at rest, 3 struck apart)
+const gapW = (gp) => clamp(Math.round(0.6 + gp), 0, 3);
+function gapAt(L, c, u, w, r) {
+  if (w < 1) return; const n = perp(u);
+  for (let y = Math.floor(c[1] - r - w); y <= Math.ceil(c[1] + r + w); y++) for (let x = Math.floor(c[0] - r - w); x <= Math.ceil(c[0] + r + w); x++) {
+    const dx = x + 0.5 - c[0], dy = y + 0.5 - c[1], t = dx * u[0] + dy * u[1]; if (t >= 0 && t < w && Math.abs(dx * n[0] + dy * n[1]) < r) L.px(x, y, 0);
+  }
+}
+
+// ---- loose pieces (the death): each on its own, in frame pixels, banded the way the harness's plates are
+// a length of plate (a cuisse, a greave, a vambrace) lying where it fell: its open ends show the dark inside it
+function tube(L, A, B, hw, far) {
+  const u = unit(A, B), l = len(sub(B, A)), w = 2 * hw;
+  local(L, A, u, litN(u), l + hw + 2, (t, s) => {
+    if (t < 0 || t > l || Math.abs(s) > hw) return 0;
+    if (t < 1 || t > l - 1) return Math.abs(s) > hw - 1 ? tone(3, far) : VOID;
+    const dl = hw - s, dd = s + hw;
+    return tone(dl < 1 ? 4 : dl < 1 + Math.max(1, w * 0.17) ? (t > l * 0.2 && t < l * 0.65 ? 6 : 5) : dd < 1 ? 2 : dd < 1 + Math.max(1, w * 0.24) ? 1 : dl < w * 0.5 ? 4 : 3, far);
+  });
+}
+// a cop (couter, poleyn) of radius r about c: a lit ball in hard bands, its rim dark
 function cop(L, c, r, far) {
   local(L, c, [1, 0], [0, 1], r + 1, (a, b) => {
     const d = Math.hypot(a, b); if (d > r) return 0; const v = (a * L2[0] + b * L2[1]) / r;
-    return M[clamp((d > r - 0.45 ? 1 : v > 0.4 ? 5 : v > -0.2 ? 4 : 3) - (far ? 1 : 0), 0, 6)];
+    return tone(d > r - 0.8 && v < 0.2 ? 1 : v > 0.55 ? 6 : v > 0.2 ? 5 : v > -0.25 ? 4 : 3, far);
   });
 }
-// the pauldron: a broad domed cop over the shoulder and a lame under it, hanging mostly upright whatever the arm does
-// (tipped a little its way), broad enough that the shoulders stand out past the armet before and behind
-function spaulder(L, c, ua, far) {
-  const ax = unit([0, 0], add([ua[0] * 0.35, ua[1] * 0.35], [0, 1])), m0 = perp(ax), m = dot2(m0, L2) >= 0 ? m0 : neg(m0);
-  local(L, c, ax, m, 9, (a, b) => {
-    const e = Math.hypot(Math.min(a, 0) / 2.7, b / 5.4); if (a < -2.7 || e > 1) return 0;
-    if (a > 2.3 || (a > 1.3 && Math.abs(b) > 4.6 - (a - 1.3) * 0.8)) return 0;
-    if (a > 0.7 && a <= 1.3) return M[far ? 0 : 1];                                         // the line under the dome
-    if (a > 1.3) return M[clamp((b > 2.4 ? 4 : b > -1.8 ? 3 : 2) - (far ? 1 : 0), 0, 6)];   // the lame
-    const n = add([ax[0] * (Math.min(a, 0) / 2.7), ax[1] * (Math.min(a, 0) / 2.7)], [m[0] * (b / 5.4), m[1] * (b / 5.4)]);
-    const v = dot2(n, L2) + 0.28 * Math.sqrt(Math.max(0, 1 - e * e)) - (a > 0 ? 0.12 : 0);
-    if (e > 0.86 && v < 0.2) return M[far ? 0 : 1];                                         // its dark rim, back and under
-    return M[clamp((v > 0.5 ? 5 : v > 0.24 ? 4 : v > -0.08 ? 3 : 2) - (far ? 1 : 0), 0, 6)];
+// a pauldron off its shoulder: the dome, its burnished rim, lying mouth down (or as u tips it)
+function dome(L, c, u, r, far) {
+  const n = litN(u);
+  local(L, c, u, n, r * 1.3 + 2, (a, b) => {
+    const e = (Math.min(a, 0) / r) ** 2 + (b / (r * 1.15)) ** 2; if (a < -r || a > r * 0.42 || e > 1) return 0;
+    if (a > r * 0.42 - 1.2) return far ? RU[2] : RU[b > 0 ? 5 : 3];
+    const v = (-a / r) * 0.5 + (b / (r * 1.15)) * 0.75;
+    return tone(e > 0.8 && v < 0 ? 1 : v > 0.72 ? 6 : v > 0.4 ? 5 : v > 0 ? 4 : v > -0.4 ? 3 : 2, far);
   });
 }
-
-// ---- the arm, its pieces parted by `gap` (0 shut, 1 at rest, 3 struck apart)
-function arm(L, T, a, g, far, o) {
-  const p = o.p; if (p.loose) return loose(L, T, p.loose[far ? 'armF' : 'armN'], far);
-  const gp = p.gap ?? 1, sh = T(a.sh), el = T(a.el), hd = T(a.hand), ua = unit(sh, el), uf = unit(el, hd), lf = len(sub(hd, el));
-  const ge = 1.2 + gp * 0.8, gw = 0.6 + gp * 0.6;
-  R.piece(L, add(sh, ua, 1.4 + gp * 0.3), add(el, ua, -ge), litN(ua), (t) => [lerp(2.6, 2.2, t), -lerp(2.6, 2.2, t)], { far, ramp: M, extra: ends() });   // the rerebrace
-  if (lf > 3) R.piece(L, add(el, uf, ge), add(hd, uf, -1.4 - gw), litN(uf), (t) => [lerp(2.3, 1.8, t), -lerp(2.3, 1.8, t)], { far, ramp: M, extra: ends({ a: 0.6, b: 0.8 }) });   // the vambrace
-  cop(L, add(el, unit(uf, ua), 1.4), 1.2, far);                                              // the couter, adrift off the point of the elbow
-  if (o.hand !== 'none') R.stampHand(L, add(hd, uf, gw * 0.4), uf, o.hand, far);           // the gauntlet, adrift off the wrist
-  spaulder(L, add(sh, [far ? 2.8 : -1.2, -0.4 - gp * 0.7]), ua, far);
+// a sabaton, its ankle at c, the toe toward sx: lames over the instep to a point
+function boot(L, c, sx, z, far) {
+  const H = 3 * z;
+  local(L, [Math.round(c[0]), Math.round(c[1])], [sx, 0], [0, 1], 13 * z, (a, b) => {
+    const top = a < 2.2 * z ? -1.9 * z : lerp(-1.6 * z, H - 2.2, clamp((a - 2.2 * z) / (7.4 * z)) ** 1.25), toe = 9.8 * z;
+    if (a < -2.9 * z || a > toe || b < top || b > H - 0.01) return 0;
+    if (a > toe - 2.5 && b < H - 1 - (toe - a) * 0.9) return 0;
+    if (a < 1.6 * z && a > -2 * z && b < top + 1) return VOID;                               // its open ankle
+    for (const la of [3.3, 5.6]) { const x0 = la * z + (b - top) * 0.35; if (a > x0 && a < x0 + 1 && H - b >= 1) return tone(1, far); }
+    if (H - b < 1) return tone(1, far);
+    return tone(b - top < 1 ? 5 : b - top < 2.2 && a < 7 * z ? 4 : a < -1 * z ? 1 : a > 7.6 * z ? 4 : 3, far);
+  });
 }
-// ---- the leg: cuisse, poleyn, greave and sabaton, each its own
-function leg(L, T, g, lg, far, p) {
-  if (p.loose) return loose(L, T, p.loose[far ? 'legF' : 'legN'], far);
-  const gp = p.gap ?? 1, hp = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), fr = frontOf(lg.root, lg.knee, lg.ankle, [1, 0]);
-  const gk = 1.3 + gp * 0.8, ga = 0.5 + gp * 0.6, ut = unit(hp, kn), us = unit(kn, an);
-  R.piece(L, add(hp, ut, -0.5), add(kn, ut, -gk), fr, (t) => [lerp(3, 2.4, t), -lerp(3.3, 2.5, t)], { far, ramp: M, extra: ends({ a: -1, b: 0.7 }) });   // the cuisse
-  R.piece(L, add(kn, us, gk), add(an, us, -ga), fr, (t) => [lerp(2.5, 1.9, t), -(lerp(2.4, 1.8, t) + Math.sin(clamp(t / 0.8) * Math.PI) * 1.2)], { far, ramp: M, extra: ends({ a: 0.6, b: 0.6 }) });   // the greave
-  cop(L, add(kn, fr, 1.8), 1.5, far);                                                        // the poleyn, adrift before the knee
-  const key = lg.pitch > 14 ? 'tip' : lg.pitch < -10 ? 'heel' : 'flat', sb = SAB[key];
-  L.blit(sabImg(key, far), Math.round(an[0] - sb.at[0]), Math.round(an[1] - sb.at[1]));
+// the faulds and their belt off the breast: a ring of three lames sat on the floor, its open top dark
+function ring(L, c, z) {
+  const h = 7 * z;
+  local(L, c, [1, 0], [0, 1], 9 * z, (a, b) => {
+    const up = -b; if (up < 0 || up > h) return 0; const hw = (6.6 - (up / h) * 1.3) * z; if (Math.abs(a) > hw) return 0;
+    if (up > h - 1.2) return Math.abs(a) > hw - 1.2 ? tone(4) : VOID;
+    if (up > h - 2.6) return LE[a > hw - 2 ? 3 : 2];
+    const k = (up / (h - 2.6)) * 3 % 1;
+    if (k > 0.82) return tone(a < 1.2 - hw ? 0 : 1);
+    return tone(a > hw - 1 ? 4 : a > hw - 3.4 * z && k < 0.3 ? 5 : a < 1 - hw ? 2 : a < 2.6 * z - hw ? 1 : a > 0 ? 4 : 3);
+  });
 }
-const SAB = {
-  flat: { at: [2, 1], g: ['.3443.....', '.244551...', '.2344556..', '1233445565'] },
-  tip: { at: [2, 1], g: ['.343.....', '.24451...', '.234451..', '.1234555.', '...12345.', '.....123.'] },
-  heel: { at: [2, 1], g: ['.343...56', '.244515..', '.23445...', '.1233....'] },
-  side: { at: [2, 1], g: ['..2344...', '.123456..', '1233455565'] },
-};
-const SABI = {}; const sabImg = (key, far) => SABI[key + far] || (SABI[key + far] = R.G(SAB[key].g, {}, far ? 1 : 0));
-
-// ---- loose pieces: { k: 'tube' a b w | 'cop' c r | 'hand' c u | 'sab' c key | 'spaul' c u }, in world space
-function loose(L, T, list, far) {
+// the list: { k: 'tube' a b w | 'cop' c r | 'hand' c u | 'sab' c sx | 'spaul' c u r | 'ring' c }, in world space
+function loose(L, T, list, far, z) {
   for (const q of list || []) {
-    if (q.k === 'tube') R.piece(L, T(q.a), T(q.b), litN(unit(q.a, q.b)), () => [q.w, -q.w], { far, ramp: M, extra: ends() });
+    if (q.k === 'tube') tube(L, T(q.a), T(q.b), q.w, far);
     else if (q.k === 'cop') cop(L, T(q.c), q.r, far);
     else if (q.k === 'hand') R.stampHand(L, T(q.c), q.u, 'open', far);
-    else if (q.k === 'sab') { const sb = SAB[q.key]; L.blit(sabImg(q.key, far), Math.round(T(q.c)[0] - sb.at[0]), Math.round(T(q.c)[1] - sb.at[1])); }
-    else if (q.k === 'spaul') spaulder(L, T(q.c), q.u, far);
+    else if (q.k === 'sab') boot(L, T(q.c), q.sx, z, far);
+    else if (q.k === 'spaul') dome(L, T(q.c), q.u, q.r, far);
+    else if (q.k === 'ring') ring(L, T(q.c), z);
   }
 }
 
@@ -164,60 +171,102 @@ function drawFan(L, fn, T, under) {
   }
 }
 
-// ---- the torso: the rig's cuirass with no belt (nothing to hang one on), the faulds parted from the plackart by the
-// inside showing at the empty waist
+// ---- its design in the armiger's harness: grey steel with a brown burnish for its gilt, broad domed pauldrons, and
+// two things of its own. The breast (the armiger's `breast`: u up the trunk from the belt 6.3 to the neck 18, v
+// forward): below WAIST there is nothing, the room shows through between the belt and the breast's burnished lower rim
+// (further as the pieces drift: `gap`); and the gorget is a collar open at its top, the dark inside it
+const WAIST = 9.8, CLOTH = GH.slice(0, 5);
+function breast({ u, v, df, db, p }) {
+  const top = WAIST + (p.loose ? 0 : (p.gap ?? 1) * 0.55);
+  if (u < top) return 0;
+  if (u < top + 0.85) return RU[df < 2.4 ? 5 : db < 2 ? 2 : 4];
+  if (u < top + 1.5) return M[1];
+  if (u > 17.3) return df < 1.5 || db < 1.5 ? M[u > 18.3 ? 4 : 3] : u > 18.6 ? 0 : VOID;
+  return undefined;
+}
+const ARMIGER = armiger({ id: 'hollowplate', Z, M, trim: RU, cloth: CLOTH, chest: 0.98, pauld: { k: 'dome', s: 0.92 }, breast,
+  plume: { ramp: CLOTH, n: 9, seg: 2.3, w: [2.4, 3.6, 3.2, 1.8], rake: 0.75 },
+  tail: { ramp: CLOTH, len: 19, w: 12, torn: true } });
+// the plume is rooted on the helm the rig draws: when the rig slides the helm's rows to nod it or throw it back, the
+// root goes with its crown
+const helmKey = (p) => { const d = (p.ht || 0) + 0.4 * (p.lean + (p.curl || 0)); return d > 9 ? 'nod' : d < -9 ? 'back' : 'level'; };
+const plumed = (p) => {
+  if (!p.sim || !p.sim.plume) return p; const H = R.HELMS[helmKey(p)], H0 = R.HELMS.level, dx = H.mt[0] - H.at[0] - (H0.mt[0] - H0.at[0]);
+  return dx ? { ...p, sim: { ...p.sim, plume: p.sim.plume.map((o) => [o[0] + dx, o[1]]) } } : p;
+};
+// the skin: the armiger's, with the gaps cut in its limbs, and in the death its limbs in pieces and its breast off its faulds
+const skin = (F, g, p, T, ctx) => {
+  const z = ctx.R.k, w = gapW(p.gap ?? 1), s = ARMIGER.skin(F, g, p.loose ? { ...p, sim: {} } : plumed(p), T, ctx);
+  return { ...s,
+    arm: (L, a, far) => {
+      if (p.loose) return loose(L, T, p.loose[far ? 'armF' : 'armN'], far, z);
+      s.arm(L, a, far); const el = T(a.el), hd = T(a.hand), uf = unit(el, hd);
+      gapAt(L, add(hd, uf, -(4.1 * z + w)), uf, w, 8 * z);                                   // the gauntlet, adrift off the wrist
+    },
+    leg: (L, lg, far) => {
+      if (p.loose) return loose(L, T, p.loose[far ? 'legF' : 'legN'], far, z);
+      s.leg(L, lg, far); const hp = T(lg.root), kn = T(lg.knee), an = T(lg.ankle), ut = unit(hp, kn), us = unit(kn, an);
+      gapAt(L, add(kn, ut, -(5.2 * z + w)), ut, w, 9 * z);                                   // the cuisse off the poleyn
+      gapAt(L, add(kn, us, 4.9 * z), us, w, 9 * z);                                          // the poleyn off the greave
+      gapAt(L, add(an, us, -(2.7 * z + w)), us, w, 9 * z);                                   // the greave off the sabaton
+    },
+    chest: (L) => {
+      if (!p.loose) return s.chest(L);
+      // the breast alone, off its faulds: what the harness paints above the belt; the ring of the faulds where it fell
+      const S = F.layer(); s.chest(S); const hip = T(g.hip), cut = (6.3 / 18) * g.bt;
+      for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) { const c = S.d[y * F.w + x]; if (c >>> 24 && (x + 0.5 - hip[0]) * g.u1[0] + (y + 0.5 - hip[1]) * g.u1[1] > cut) L.px(x, y, c); }
+      loose(L, T, p.loose.trunk, false, z);
+    } };
+};
 const R = plateRig({
-  M, k: 1, wide: 0.94, chest: 0.96, armW: 0.96, rim: 5, neck: 0.4, pauldron: 0, shN: -1.2, shF: 1.6,
-  helm: { ...ARMET, pal: { k: VOID, e: SO[2], E: SO[3], c: SO[1] } }, sab: SAB,
+  k: 1, wide: 0.94, neck: 0.4, shN: -1.2, shF: 1.6,
+  helm: { ...HOUND, pal: { k: VOID, e: SO[3], E: SO[4], c: SO[2], g: RU[3], G: RU[5] } },
   stand: { hip: [0, 31.5], lean: 4, curl: 1, anT: [15, 44.5], w: 102, hn: 'fist', af: [50, 80], hf: 'open', fn: [6, 0, 0], ff: [-6, 0, 0], hy: 4, gap: 1 },
   wlen: WLEN,
   weapon: (L, h, u) => sword(L, h, u),
-  arm, leg, hand: (L, at, u, shape, far) => R.stampHand(L, at, u, shape, far),
-  torso: ({ u, v, df, db, p }) => {
-    const gw = 5.8 + (p.gap ?? 1) * 0.6, w0 = 2.6;
-    if (u < w0) { const fl = ((w0 - u) / 1.3) % 1; if (fl < 0.34) return M[db < 1 ? 1 : 2]; if (fl > 0.7 && df < 5) return M[df < 1 ? 4 : 5]; return M[db < 1 ? 2 : df < 2 ? 4 : 3]; }
-    if (u < w0 + gw) return 0;                                                                     // the empty waist: nothing there
-    if (u > 17.1) return df < 1.2 || db < 1.2 ? M[2] : u > 17.7 ? 0 : VOID;                        // the gorget, open at its top
-    return undefined;
-  },
   glow: (L, { F, T, p }) => { if (p.fan) drawFan(L, p.fan, T, F.img); },
+  ...ARMIGER, skin,
 });
-const { P, solve, tipOf, stepFoot } = R;
-// the armet at each light (0 steady, 1 low, 2 out), at each angle the rig picks
-const helmKey = (p) => { const d = (p.ht || 0) + 0.4 * (p.lean + (p.curl || 0)); return d > 9 ? 'nod' : d < -9 ? 'back' : 'level'; };
-for (const key of ['level', 'nod', 'back']) [0, 1, 2].forEach((i) => { R.HELMS[key + 'L' + i] = { ...R.HELMS[key], g: R.HELMS[key].g.map((row) => row.replace(/[eE]/g, (c) => (i === 2 ? 'k' : i === 1 ? (c === 'E' ? 'e' : 'c') : c))) }; });
-// the armet fallen on its back, its sight turned up and its beak in the air, the open neck of it gaping at the end: an
+const { solve, tipOf, stepFoot } = R;
+// a pose: the stand given over, and the trunk drawn out a little as the pieces drift (`gap`), the breast rising off the belt
+const P = (o) => { const r = R.P(o); if (r.sq === undefined) r.sq = -(0.16 + 0.03 * (r.gap ?? 1)); return r; };
+// the helm at each light (0 steady, 1 low, 2 out), at each angle the rig picks
+for (const key of ['level', 'nod', 'back']) [0, 1, 2].forEach((i) => { R.HELMS[key + 'L' + i] = { ...R.HELMS[key], g: R.HELMS[key].g.map((row) => row.replace(/[eEc]/g, (c) => (i === 2 ? 'k' : i === 1 ? (c === 'E' ? 'e' : c === 'e' ? 'c' : 'k') : c))) }; });
+// the helm fallen on its back, its sight turned up and its beak in the air, the open neck of it gaping at the end: an
 // empty helm, not a head
-R.HELMS.lie = { g: [
-  '.......56...',
-  '...4566665..',
-  '.3455555544.',
-  '34444444kk43',
-  '2344443kkk43',
-  '2333333kkk32',
-  '12223332kk2.',
-  '.1222222221.',
-  '..11111111..',
-  '............'] };
+R.HELMS.lie = { mt: [1, 6], g: [
+  '...........65.......',
+  '..........566.......',
+  '.....45566666.......',
+  '...3455666k665g.....',
+  '..3445555k5k55Gk4...',
+  '.234444445555gkk543.',
+  '.2333444444554kk5443',
+  '12233334444444kk443k',
+  '.122233333334443332k',
+  '..1122222233333322..',
+  '....111111222221....'] };
 const withLight = (A) => { for (const an of Object.values(A)) for (const fr of an.frames) if (!fr.p.helm && !fr.p.helmOff) fr.p.helm = helmKey(fr.p) + 'L' + (fr.p.light ?? 0); return A; };
 
 // ---- the pieces let go: each is flung out from the middle of him (`kick`, and up) and comes down to where it lands
 // (`to`, x on the floor, or `on` px up on another piece) at time tl (the legs kicked out forward, `kick` [x, y], as the
-// top goes back), turning to lie at angle `at` (deg); t the time
-// (0..1). They fall apart, not down together: the legs spill first, the arms are flung out past them
+// top goes back), turning to lie at angle `at` (deg); t the time (0..1). They fall apart, not down together: the legs
+// spill first, the arms are flung out past them. The table is in the clips' own numbers (a man of Straker's size);
+// fallen() grows them and gives the pieces in world pixels
 const LAND = {
   //       list    to   tl   kick  at (a tube: the angle it lies at)  on
-  rereN: ['armN', -6, 0.9, 12, 180], vambN: ['armN', 29, 0.85, 16, 172], copAN: ['armN', 24, 0.8, 14], handN: ['armN', 34, 0.95, 18], spaulN: ['armN', -5, 1, 10, 0, 9],
-  rereF: ['armF', 1, 0.95, 12, 20, 3], vambF: ['armF', 27, 0.9, 16, 180], copAF: ['armF', -8, 1, 14], handF: ['armF', 21, 0.9, 18], spaulF: ['armF', -12, 0.85, 10],
+  rereN: ['armN', -6, 0.9, 12, 180], vambN: ['armN', 29, 0.85, 16, 172], copAN: ['armN', 24, 0.8, 14], handN: ['armN', 34, 0.95, 18], spaulN: ['armN', -5, 1, 10, 0, 7],
+  rereF: ['armF', 1, 0.95, 12, 20, 3], vambF: ['armF', 27, 0.9, 16, 180], copAF: ['armF', -8, 1, 14], handF: ['armF', 21, 0.9, 18], spaulF: ['armF', -17, 0.85, 10],
   cuisN: ['legN', 15, 0.6, [10, -6], -8], grevN: ['legN', 10, 0.5, [8, -4], -4], copLN: ['legN', 20, 0.65, [12, -8]], sabN: ['legN', 8, 0.4, 0],
   cuisF: ['legF', 19, 0.65, [8, -5], 8], grevF: ['legF', 5, 0.5, [5, -3], 0], copLF: ['legF', 1, 0.7, [6, -6]], sabF: ['legF', -2, 0.4, 0],
 };
 function fallen(p, t) {
-  const g = solve(p), out = { armN: [], armF: [], legN: [], legF: [] };
-  const C = add(g.mdl, [0, 2]);
+  const g = solve(p), z = R.k, out = { armN: [], armF: [], legN: [], legF: [], trunk: [] };
+  const C = add(g.mdl, [0, 2 * z]);
   // a curve from where it hung, out past where the kick sends it, to where it lands
   const at = (c0, key, rest) => {
-    const [, to, tl, kick, , on = 0] = LAND[key], s = clamp(t / tl), d = unit(C, c0), k = Array.isArray(kick) ? add(c0, kick) : [c0[0] + d[0] * kick, c0[1] + d[1] * kick * 0.5 - kick * 0.6], e = [to, -rest - on];
+    const [, to, tl, kick, , on = 0] = LAND[key], s = clamp(t / tl), d = unit(C, c0), e = [to * z, -rest - on * z];
+    const k = Array.isArray(kick) ? [c0[0] + kick[0] * z, c0[1] + kick[1] * z] : [c0[0] + d[0] * kick * z, c0[1] + d[1] * kick * z * 0.5 - kick * z * 0.6];
     return [[(1 - s) ** 2 * c0[0] + 2 * s * (1 - s) * k[0] + s * s * e[0], (1 - s) ** 2 * c0[1] + 2 * s * (1 - s) * k[1] + s * s * e[1]], s];
   };
   const tube = (key, a, b, w) => {
@@ -226,23 +275,26 @@ function fallen(p, t) {
     const an = a0 + d * s, u = [Math.cos(an), Math.sin(an)];
     out[LAND[key][0]].push({ k: 'tube', a: add(c, u, -l), b: add(c, u, l), w });
   };
-  const bit = (key, k, c0, r, x = {}) => out[LAND[key][0]].push({ k, c: at(c0, key, r + 0.5)[0], r, ...x });
-  for (const [s, A, z] of [['N', g.armN, 1], ['F', g.armF, -1]]) {
+  const bit = (key, k, c0, rest, x = {}) => { const [c, s] = at(c0, key, rest); out[LAND[key][0]].push({ k, c, s, ...x }); return s; };
+  for (const [sd, A, dx] of [['N', g.armN, 1], ['F', g.armF, -1]]) {
     const ua = unit(A.sh, A.el), uf = unit(A.el, A.hand);
-    tube('rere' + s, add(A.sh, ua, 1.6), add(A.el, ua, -1.6), 2.3);
-    tube('vamb' + s, add(A.el, uf, 1.6), add(A.hand, uf, -2.4), 2);
-    bit('copA' + s, 'cop', A.el, 1.6);
-    bit('hand' + s, 'hand', A.hand, 2.4, { u: unit([0, 0], [z, 0.6]) });
-    bit('spaul' + s, 'spaul', add(A.sh, [0.4, -2.4]), 3.6, { u: ua });
+    tube('rere' + sd, add(A.sh, ua, 3 * z), add(A.el, ua, -1.2 * z), 3 * z);
+    tube('vamb' + sd, add(A.el, uf, 1.2 * z), add(A.hand, uf, -1.6 * z), 2.7 * z);
+    bit('copA' + sd, 'cop', A.el, 2.5 * z + 0.5, { r: 2.5 * z });
+    bit('hand' + sd, 'hand', A.hand, 2.4, { u: unit([0, 0], [dx, 0.6]) });
+    // the pauldron turns over as it falls, to land mouth down
+    { const r = 5.4 * z, q = { r }, s = bit('spaul' + sd, 'spaul', add(A.sh, [0.4 * z, -2.4 * z]), 0.42 * r, q), it = out[LAND['spaul' + sd][0]].at(-1); it.u = unit([0, 0], [ua[0] * (1 - s), ua[1] * (1 - s) + s]); }
   }
-  for (const [s, G, z] of [['N', g.legN, 1], ['F', g.legF, -1]]) {
-    const ut = unit(G.root, G.knee), us = unit(G.knee, G.ankle);
-    tube('cuis' + s, G.root, add(G.knee, ut, -1.8), 2.8);
-    tube('grev' + s, add(G.knee, us, 1.8), add(G.ankle, us, -0.8), 2.2);
-    bit('copL' + s, 'cop', add(G.knee, [z, 0]), 2);
-    const sc = clamp(t / LAND['sab' + s][2]);
-    out[LAND['sab' + s][0]].push({ k: 'sab', c: [Math.round(lerp(G.ankle[0], LAND['sab' + s][1], sc)), -3], key: sc > 0.5 ? 'side' : 'flat' });
+  for (const [sd, G, dx] of [['N', g.legN, 1], ['F', g.legF, -1]]) {
+    const ut = unit(G.root, G.knee), us = unit(G.knee, G.ankle), H = 3 * z;
+    tube('cuis' + sd, add(G.root, ut, 2 * z), add(G.knee, ut, -2.4 * z), 4.1 * z);
+    tube('grev' + sd, add(G.knee, us, 2.4 * z), add(G.ankle, us, -1 * z), 3.1 * z);
+    bit('copL' + sd, 'cop', add(G.knee, [dx * z, 0]), 3.3 * z + 0.5, { r: 3.3 * z });
+    const sc = clamp(t / LAND['sab' + sd][2]);
+    out[LAND['sab' + sd][0]].push({ k: 'sab', c: [Math.round(lerp(G.ankle[0], LAND['sab' + sd][1] * z, sc)), -H], sx: 1 });
   }
+  // the faulds drop straight off the breast and sit where they land
+  { const s = clamp(t / 0.5); out.trunk.push({ k: 'ring', c: [lerp(g.hip[0], 3 * z, s), Math.min(-1, lerp(g.hip[1] + 1.5 * z, -1, s * s))] }); }
   return out;
 }
 
@@ -259,7 +311,7 @@ function anims() {
   // other swings through
   const W = { adv: 3, x0: 6, lift: [2.6, 4.4, 2.4] }, plant = (i) => stepFoot(i, W);
   const bob = [0, -1, -0.5, 0.5, 0, -1, -0.5, 0.5], gaps = [0.6, 0.3, 0.9, 1.5, 0.6, 0.3, 0.9, 1.5], hys = [3.6, 3, 4, 5, 3.6, 3, 4, 5];
-  const walk = { loop: true, meta: { adv: [3, 3, 3, 3, 3, 3, 3, 3], speed: 0.4286 }, frames: Array.from({ length: 8 }, (_, i) => {
+  const walk = { loop: true, meta: { adv: Array(8).fill(+(3 * Z).toFixed(2)), speed: +(0.4286 * Z).toFixed(4) }, frames: Array.from({ length: 8 }, (_, i) => {
     const s = Math.sin((i / 8) * Math.PI * 2);
     return f(7, P({ hip: [0, 31.5 + bob[i]], lean: 5, anT: [15, 44.5 + bob[i] * 0.5], w: 101, af: [50 + s * 6, 80], fn: plant(i), ff: plant(i + 4), gap: gaps[i], hy: hys[i] }), { adv: 3 });
   }) };
@@ -273,10 +325,10 @@ function anims() {
   const t3 = P({ hip: [2, 30.5], lean: 10, curl: 4, anT: [12, 50], wn: null, hn: 'open', af: [-10, 20], fn: [9, 0, 0], ff: [-6, 1.5, 20], gap: 1.2, hy: 4.4 });
   const t4 = P({ hip: [2, 30.5], lean: 12, curl: 3, anT: [15, 33], wn: null, hn: 'open', af: [-14, 16], fn: [8, 2.6, -8], ff: [-6, 0, 0], gap: 1.4, hy: 4.6 });
   const g2 = solve(t2), g3 = solve(t3);
-  const throwA = { loop: false, meta: { fire: 3, at: [12, -50] }, frames: [
+  const throwA = { loop: false, meta: { fire: 3, at: [Math.round(12 * Z), Math.round(-50 * Z)] }, frames: [
     f(6, t0), f(12, t1),
     f(3, { ...t2, fan: fanOf(g2.armN.hand, tipOf(t1), tipOf(t2), 1.2) }),
-    f(3, { ...t3, fan: fanOf(g3.armN.hand, add(g3.armN.hand, dir(190), WLEN), add(g3.armN.hand, dir(110), WLEN), 1.3) }),
+    f(3, { ...t3, fan: fanOf(g3.armN.hand, add(g3.armN.hand, dir(190), WLEN * Z), add(g3.armN.hand, dir(110), WLEN * Z), 1.3) }),
     f(8, t4),
   ] };
   // wait: the hand held out open for the sword, the pieces slack and drifting
@@ -300,12 +352,12 @@ function anims() {
   const burst = P({ hip: [-1, 32.5], lean: -5, curl: -4, anT: [8, 39], w: 100, hn: 'open', gap: 3.4, hy: 6.5, ht: -6, light: 2 });
   // the cuirass: knocked up a little and back, it turns over onto its back as it falls and lies there, its open gorget
   // away from the armet
-  const g0 = solve(burst), TL = 0.85, LN = 64, CX = -6, CH = 9;
+  const g0 = solve(burst), TL = 0.85, LN = 64, CX = -6, CH = 8, M0 = [g0.mdl[0] / Z, g0.mdl[1] / Z];   // (its middle, in the clip's own numbers)
   const torso = (t) => {
-    const s = clamp(t / TL), ln = -5 - (LN - 5) * s ** 1.5, cx = lerp(g0.mdl[0], CX, s), ch = Math.max(lerp(-g0.mdl[1], CH, s * s) + 3 * 4 * s * (1 - s), CH);
+    const s = clamp(t / TL), ln = -5 - (LN - 5) * s ** 1.5, cx = lerp(M0[0], CX, s), ch = Math.max(lerp(-M0[1], CH, s * s) + 3 * 4 * s * (1 - s), CH);
     return { hip: [cx - Math.sin((ln * Math.PI) / 180) * 8.5, ch - Math.cos((ln * Math.PI) / 180) * 8.5], lean: ln, curl: 0 };
   };
-  const down = (t, o) => ({ ...burst, ...torso(t), ...o, gap: 0, loose: fallen(burst, t), wn: null });
+  const down = (t, o) => ({ ...burst, ...torso(t), ...o, gap: 0, sq: 0, loose: fallen(burst, t), wn: null });
   const death = { loop: false, meta: { blink: 30 }, frames: [
     f(4, burst),
     f(5, down(0.36, { helmOff: { x: -5, h: 60, k: 'air', eye: 4 }, floorW: [11, 30, 125] })),

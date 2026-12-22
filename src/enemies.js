@@ -419,7 +419,7 @@ export function smite(z, dmg, fromX, y, o = {}) {
   // a familiar's blow fills a gauge by its own weight (three fifths, a heavy move whole), never by his attack of the moment; it only LAYS an affliction
   const AO = { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo || o.lightAff, hand: o.hand, fam: o.fam, lay: o.fam || o.lay, share: o.fam ? (o.heavy ? 1 : 0.6) : dmg / Math.max(1, atkPower()) };
   if (z.fam) {
-    hitFoe(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', ...A, projectile: o.kind === 'ball' }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 }, bossDown);
+    hitFoe(z, { cls: o.heavy ? 'heavy' : o.cls || 'stab', ...A, projectile: o.kind === 'ball', thrown: !!o.hand }, { x: fromX, y: y + 30, face: Math.sign(z.x - fromX) || 1 }, bossDown);
     if (z.dead || z.dying) { if (o.onKill) o.onKill(z); return true; }
     if (o.slow) z.slow = Math.max(z.slow || 0, z.boss ? Math.min(24, o.slow) : o.slow); if (o.stun && !z.boss) z.stun = Math.max(z.stun || 0, o.stun); if (o.push && !z.boss) z.vx = Math.sign(z.x - fromX || 1) * o.push;
     if (o.aff) afflict(z, o.aff, dmg, AO);

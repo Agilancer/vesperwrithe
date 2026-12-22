@@ -67,7 +67,7 @@ for (const [id,page] of Object.entries(pages)) {
 // must use one clock, land once and stay down, in both facings.
 for (const face of [-1,1]) for (const [i,name] of ['waist','clutch','sweep','pat'].entries()) {
   reset();
-  const e = {kind:'greatknight',fam:'knights',x:400,y:384,face};
+  const e = {kind:'greatknight',fam:'ironguard',x:400,y:384,face};
   const rolls = [0,[.1,.5,.7,.9][i]];
   Math.random = () => rolls.shift() ?? random();
   assert(dismember(e,-face,'oath'));

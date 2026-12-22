@@ -8,7 +8,7 @@ import {wardenSkin,wardenPose,wardenFinish} from './_recast_wardens.mjs';
 import { PHOBOS as P, HERO, ENV, INK } from '../palette.mjs';
 import { heads, suit } from './_harness.mjs';
 import { restlessKit } from './_recast_restless.mjs';
-import { isGarrison, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
+import { isGarrison, ownPose, garrisonSkin, garrisonPose } from './_recast_garrison.mjs';
 import { courtKit, courtPose } from './_recast_court.mjs';
 import { marshKit, marshPose, marshFinish } from './_recast_marsh.mjs';
 import { pitKit, pitPose, pitFinish } from './_recast_pit.mjs';
@@ -415,7 +415,7 @@ export function harness(F,g,p,T){
  if(s.role==='robe')return covenKit({cloth:true,back,leg,chest,head,arm,part,neck,near},{F,g,p,T,s,wind,flat,atlas,main,dim,stamp,bone}); // _recast_coven.mjs
  return {cloth:!!s.role,back,leg,chest,head,arm,part,neck,near};
 }
-export function remake(it,id,n,i,count,action=-1,rest=null){
+export function remake(it,id,n,i,count,action=-1,rest=null,dry=false,hung=null){
  const s=plans[id],rig=it.rig;
  if(!s||!rig?.g||!rig.render)return;
  const phase=2*Math.PI*i/count,p={...rig.p},city=rig.mode==='city',down=city||rig.mode==='wing';
@@ -634,11 +634,13 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  }
  wardenPose(p,rig,id,n,i,count,action,rest);
  marshPose(p,id,n,i); // _recast_marsh.mjs
- if(isGarrison(id))garrisonPose(p,rig.p,n,i,count,action);
+ if(ownPose(id))garrisonPose(p,rig.p,n,i,count,action);
  if(s.role==='court')courtPose(p,id,n,i,count,action,rig.p); // _recast_court.mjs
  pitPose(p,rig,id,n,i,count,action,rest); // _recast_pit.mjs
  if(s.role==='robe')covenPose(p,rig,id,n,i,count,action,rest); // _recast_coven.mjs
  skyPose(p,rig,id,n,i,count,action);
+ if(dry)return p;   // the pose alone (tools/art/foes/_orders.mjs carries the cloth through a move's poses first)
+ if(hung)for(const key of ['sim','sw','ph','amp','pd'])if(hung[key]!==undefined)p[key]=hung[key];
  const F=rig.render(p);
  if(!F.recast)throw Error('Missing painter: '+id);
  wardenFinish(F,id);
@@ -647,7 +649,7 @@ export function remake(it,id,n,i,count,action=-1,rest=null){
  skyFinish(F,id,palette,s);
  for(let j=0;j<F.img.d.length;j++)if(F.img.d[j])F.img.d[j]=indexed(F.img.d[j]);
  const b=F.img.bounds()||{x:0,y:0,w:1,h:1};
- return {img:F.img.crop(b.x,b.y,b.w,b.h),ox:F.ox-b.x,oy:F.oy-b.y,rig:{...rig,g:F.g,p:rig.p}};
+ return {img:F.img.crop(b.x,b.y,b.w,b.h),ox:F.ox-b.x,oy:F.oy-b.y,rig:{...rig,g:F.g,p:rig.p,tip:F.tipAt}};
 }
 export function sequence(id,index,clips,fallback){
  const s=plans[id];if(!s)return fallback;

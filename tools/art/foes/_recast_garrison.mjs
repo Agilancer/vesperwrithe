@@ -25,6 +25,7 @@
 // Shared tables (`heads`, `suit`, `plate`) are only read, never written.
 import { PHOBOS as P, ENV, INK } from '../palette.mjs';
 import { heads, suit, plate } from './_harness.mjs';
+import { DESIGN } from './_armiger.mjs';
 
 const r = Math.round, rad = Math.PI / 180;
 const pt = (a, x, y) => [a[0] + x, a[1] + y];
@@ -79,6 +80,8 @@ const METAL = {
 };
 const IDS = new Set(['axeknight', 'shieldknight', 'halberdier', 'greatknight', 'lancer', 'flailknight', 'crossbowman', 'hollowchamp', 'executioner', 'bannerknight', 'bellwarden', 'squire', 'hammerknight', 'javelineer']);
 export const isGarrison = (id) => IDS.has(id);
+// every kind in the armiger's harness, of any family: remake() leaves it the pose its own painter keyed
+export const ownPose = (id) => IDS.has(id) || !!DESIGN[id];
 
 function inks(s, far) {
   const metal = METAL[s.metal], cloth = P[s.dye], gold = ENV.gold.slice(1), hide = P.leather.slice(1);
@@ -211,7 +214,8 @@ export function garrisonSkin(F, g, p, T) {
 // The pose a clip frame is rendered in. `p` is what remake() has made of it, `own` the frame as the kind's painter
 // authored it. Outside the technique clips the kind's own pose stands: nothing is pitched forward or sunk.
 export function garrisonPose(p, own, n, i, count, action) {
-  if (action >= 0) return;
+  // a move made of another clip's poses does not keep that clip's own stroke marks (a fan, a head's path, a trail)
+  if (action >= 0) { for (const key of ['path', 'fanB', 'headGap', 'trail', 'smear', 'streak', 'echo', 'lines', 'fan']) delete p[key]; return; }
   for (const key of ['lean', 'hip', 'tw', 'ht', 'anT']) { if (own[key] === undefined) delete p[key]; else p[key] = own[key]; }
   const phase = 2 * Math.PI * i / count, walk = /^(walk|run|ready)$/.test(n);
   // cloth and plume a beat behind the body: stronger on the move, thrown forward when he is struck
@@ -237,4 +241,6 @@ const BOX = {
   hammerknight: {quake:{4:[10,-10,25,10],5:[26,-24,27,24],6:[42,-18,25,18]},lift:{4:[12,-53,61,53],5:[12,-64,55,53],6:[12,-73,63,57]},ram:{4:[12,-24,61,13],5:[12,-24,63,13],6:[12,-20,61,13]}},
   javelineer: {pin:{4:[12,-48,40,13],5:[12,-50,39,13],6:[12,-50,39,13]},hook:{4:[12,-68,37,37],5:[12,-58,30,34],6:[12,-53,35,41]},javelin:{4:[11,-49,26,4],5:[32,-49,26,4],6:[53,-31,26,4]}},
 };
-export const garrisonBox = (id, move, i) => BOX[id]?.[move]?.[i];
+// (21 December 2026: the armours stand taller, tools/art/foes/_armiger.mjs DESIGN[id].Z; a held box grows with its man)
+export const garrisonZ = (id) => DESIGN[id]?.Z || 1;
+export const garrisonBox = (id, move, i) => { const b = BOX[id]?.[move]?.[i], Z = DESIGN[id]?.Z || 1; return b && b.map((v) => Math.round(v * Z)); };

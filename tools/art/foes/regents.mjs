@@ -4,8 +4,9 @@ import { Atlas } from '../px.mjs';
 import { INK } from '../palette.mjs';
 import { bakeFamily, keepTones, frames } from './_garrison.mjs';
 import { ENV } from '../palette.mjs';
-import { plateRig, collapse, FG, HERO, f, add, sub, len, unit, perp, dir, snapU, clamp, fanOf, on, bayer } from './_plate.mjs';
+import { plateRig, collapse, FG, HERO, f, add, sub, len, lerp, unit, perp, dir, snapU, clamp, fanOf, on, bayer } from './_plate.mjs';
 import { forgeHelm, profile } from './_helmforge.mjs';
+import { drape, CHAINS } from './_drape.mjs';
 
 const M = FG.black, S = FG.steel, G = FG.brass, W = FG.wine, I = FG.linen;
 const F = FG.frost, E = FG.ember, O = FG.oath;
@@ -166,13 +167,78 @@ function plume(layer,root,lag,lift,depth=1) {
   }
 }
 
+// ---- cloth with weight (tools/art/foes/_drape.mjs). The mantle, the tabard, the sun on its bracket and the chain of
+// office keep their own painters; nothing of them is posed by hand any more. The mantle and the tabard each hang on a
+// chain of points that the simulation carries through every clip (gravity, drag, the body in the way, root motion and
+// all), and the painter's shapes ride that chain: STOOD is how each chain hangs while he stands, which is the pose the
+// shapes were drawn in, so a point of a shape is found along the standing chain by its height and laid where that
+// place on the chain is now, turned as the chain has turned there. Standing, nothing moves; in a lunge the mantle is
+// left behind, swings past and settles, and the tabard rides the thigh that pushes it out.
+const HANG = { cape: { len: 43, n: 10 }, tabard: { len: 23, n: 6 }, plume: { n: 4, seg: 3 } };
+const ROOT = { cape: 'neck', tabard: 'hip' };
+let STOOD = null;
+function stood() {
+  if (STOOD) return STOOD;
+  const an = { loop: true, frames: [f(30, rig.P({}))] }; drape(an, 'stand', rig, 'twinregent', HANG);
+  const p = an.frames[0].p, g = rig.solve(p), from = {};
+  for (const c of Object.keys(ROOT)) from[c] = sub(CHAINS[c].anchor(g, rig), g[ROOT[c]]);
+  return (STOOD = { sim: p.sim, from });
+}
+// where a point of a shape drawn for the standing chain goes now. o: the shape's origin in the frame (the neck, the
+// hip); hold [y0, y1]: the shape is fast to the body above y0 under its origin and free below y1; bones: the links at
+// which the cloth may bend (a mantle bends at every link, a stiff embroidered panel swings as two boards), each run
+// between them turned as one by as much as the chain has turned over it
+function ride(c, o, g, p, { hold, bones, most = 1.1 } = {}) {
+  const S = stood(), ref = S.sim[c], now = (p.sim && p.sim[c]) || ref, v0 = S.from[c], v1 = sub(CHAINS[c].anchor(g, rig), g[ROOT[c]]), n = ref.length;
+  const A0 = ref.map((d) => [o[0] + v0[0] + d[0], o[1] + v0[1] + d[1]]), N1 = now.map((d) => [o[0] + v1[0] + d[0], o[1] + v1[1] + d[1]]);
+  const plumb = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]), cut = bones || A0.map((_, i) => i), ds = new Array(n - 1);
+  for (let b = 0; b + 1 < cut.length; b++) { let d = plumb(N1[cut[b]], N1[cut[b + 1]]) - plumb(A0[cut[b]], A0[cut[b + 1]]); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; for (let i = cut[b]; i < cut[b + 1]; i++) ds[i] = clamp(d, -most, most); }
+  const dn = ds.map((d, i) => (i ? (ds[i - 1] + d) / 2 : 0)); dn.push(ds[n - 2]);
+  // the chain as the shape follows it: the standing chain's own links, each turned by its run
+  const A1 = [N1[0]]; for (let i = 0; i + 1 < n; i++) { const d = sub(A0[i + 1], A0[i]), cs = Math.cos(ds[i]), sn = Math.sin(ds[i]); A1.push([A1[i][0] + d[0] * cs + d[1] * sn, A1[i][1] - d[0] * sn + d[1] * cs]); }
+  const ys = A0.map((q) => q[1]); for (let i = 1; i < n; i++) ys[i] = Math.max(ys[i], ys[i - 1] + 0.5);
+  return (q) => {
+    let i = 0; while (i < n - 2 && q[1] > ys[i + 1]) i++;
+    const t = clamp((q[1] - ys[i]) / (ys[i + 1] - ys[i])), a = lerp(dn[i], dn[i + 1], t), cs = Math.cos(a), sn = Math.sin(a);
+    const dx = q[0] - lerp(A0[i][0], A0[i + 1][0], t), dy = q[1] - lerp(ys[i], ys[i + 1], t);
+    const r = [lerp(A1[i][0], A1[i + 1][0], t) + dx * cs + dy * sn, lerp(A1[i][1], A1[i + 1][1], t) - dx * sn + dy * cs];
+    if (!hold) return r; const w = clamp((q[1] - o[1] - hold[0]) / (hold[1] - hold[0])); return [lerp(q[0], r[0], w), lerp(q[1], r[1], w)];
+  };
+}
+// a pen whose shapes are bent by `map`: every edge is walked in short steps, so a straight fold follows the chain
+function bent(layer, o, map) {
+  const at = (x, y) => [o[0] + x, o[1] + y];
+  const walk = (pts, shut) => { const out = [], m = pts.length - (shut ? 0 : 1);
+    for (let i = 0; i < m; i++) { const a = pts[i], b = pts[(i + 1) % pts.length], k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (let j = 0; j < k; j++) out.push(map([lerp(a[0], b[0], j / k), lerp(a[1], b[1], j / k)])); }
+    if (!shut) out.push(map(pts[pts.length - 1])); return out; };
+  const fill = (color, ...points) => layer.poly(walk(points.map((a) => at(...a)), true), color);
+  const line = (color, x, y, a, b) => { const P = walk([at(x, y), at(a, b)], false); for (let i = 0; i + 1 < P.length; i++) layer.line(...P[i], ...P[i + 1], color); };
+  return { fill, line, at: (x, y) => map(at(x, y)) };
+}
+// the air (the hops, drops and vaults the game plays `jump` and `land` over): the body is carried up and let fall by
+// the game, not by the clip, so the cloth is run over the same poses lifted along a hop's own arc and each frame keeps
+// what the cloth was doing there: drawn down the back on the way up, filling over the shoulders on the way down, and
+// coming down after him as he lands
+const raised = (p, h) => { const q = { ...p, hip: [p.hip[0], p.hip[1] + h] }; for (const k of ['fn', 'ff', 'anT', 'afT']) if (Array.isArray(p[k])) q[k] = [p[k][0], p[k][1] + h, ...p[k].slice(2)]; return q; };
+function weigh(an, name, R, id, D, keep = []) {
+  if (name !== 'air') return drape(an, name, R, id, D);
+  const F = an.frames, jump = F.length > 2;
+  // [the pose, ticks, how high it starts]; `take`: which of these each frame of the clip keeps
+  const arc = jump ? [[0, 6, 0], [1, 6, 0], [1, 8, 17], [1, 6, 37], [2, 6, 44], [2, 8, 40], [2, 8, 22], [2, 4, 0]] : [[1, 8, 46], [1, 8, 24], [0, 4, 0], [1, 6, 0], [1, 4, 0]];
+  const take = jump ? [0, 2, 6] : [2, 3];
+  const sh = { loop: false, frames: arc.map(([i, d, h]) => f(d, raised(F[i].p, h))) }; drape(sh, name, R, id, D);
+  take.forEach((j, i) => { const s = sh.frames[j].p, q = { ...F[i].p, sim: s.sim }; for (const k of keep) if (s[k] !== undefined) q[k] = s[k]; F[i].p = q; });
+  return an;
+}
 const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
   frame:[360,275,165,222], k:2, wide:2.28, armW:1.28, chest:1.2, pauldron:1.27,
   shN:-4, shF:4, neck:2, helm, sab, M:PLATE, mail:S, trim:G, pauldronTrim:G, smearUnder:true,
   weapon:sword, wlen:reach,
   stand:{ hip:[0,58], lean:5, fn:[16,0,0], ff:[-16,0,0],
     anT:[-12,59], afT:[31,68], w:-61, wf:128 },
-  springs:{ tail:['neck',.06,.23,.37,.29] },
+  sim:(an,name,R) => weigh(an,name,R,'twinregent',HANG,['chn']),
+  // the chain of office: its jewel is a weight on a short chain from the collar
+  swing:[{ len:9, drag:.9, anchor:(g) => [g.neck[0]+5,g.neck[1]+12], out:(d) => ({ chn:+clamp(d[0]*.3,-3,3).toFixed(1) }) }],
   // Gilt on the harness: a strap under each knee and over each ankle, a
   // rondel on the poleyn, a bracelet on each vambrace.
   leg(L,T,g,lg,far) {
@@ -196,9 +262,9 @@ const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
   },
   back(layer,{T,g,p}) {
     if (p.heap) return;
-    const { fill,line } = pen(layer,T(g.neck));
-    // (p.lift: how far he is off the flags, so the cloak hangs free in a leap instead of reaching down to them)
-    const x = -47 + clamp(p.tail || 0,-7,7) - (p.bill || 0), y = -g.neck[1]-6-(p.lift||0);
+    const N = T(g.neck), { fill,line } = bent(layer,N,ride('cape',N,g,p));
+    // (drawn as it hangs while he stands, to a hand over the flags; the simulated chain carries it from there)
+    const x = -47, y = 86;
     // the mantle of state: wine, falling in three folds to the calves, its edge turned back to show a lining of ermine
     // (ivory, its tails black in threes), a gilt border on the turn
     fill(W[0],[-6,-3],[-18,6],[x,y-2],[x+26,y+2],[-2,y-8],[6,9]);
@@ -212,11 +278,11 @@ const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
   },
   skirt(layer,{T,g,p}) {
     if (p.heap) return;
-    const { fill,line } = pen(layer,T(g.hip));
+    const B = T(g.hip), { fill,line } = bent(layer,B,ride('tabard',B,g,p,{ hold:[0,9],bones:[0,3,5],most:.6 }));
     // the tabard, per pale: the near half wine with a gilt sun, the far half black with a silver moon. It is narrow at
-    // the belt and falls wider, in two folds a half, to a hem cut in points with a gilt edge; in a leap its tail only
-    // leans back, it never streams out level.
-    const t = clamp(Math.round(p.tail || 0),-3,3), h = 38;
+    // the belt and falls wider, in two folds a half, to a hem cut in points with a gilt edge. Fast under the faulds,
+    // it hangs on its own chain below them and is pushed out by whichever thigh comes forward.
+    const t = 0, h = 38;
     const hem = (x0,x1,c) => { fill(c,[x0,h-2],[x0+3,h+1],[x0+6,h-2],[x0+9,h+1],[x1,h-2],[x1,h-6],[x0,h-6]); };
     fill(M[3],[-11,-3],[-1,-1],[t-1,h-2],[t-14,h-2]);
     fill(M[2],[-11,-3],[-8,-2],[t-11,h-2],[t-14,h-2]);
@@ -227,7 +293,7 @@ const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
     line(W[3],4,0,t+5,h-4);
     fill(W[3],[7,0],[10,0],[t+13,h-2],[t+9,h-2]);
     hem(t-14,t-1,M[2]); hem(t-1,t+13,W[1]);
-    for (let x=t-14;x<t+13;x++) { const y=h-2+((x-(t-14))%6<3 ? (x-(t-14))%3 : 3-(x-(t-14))%3); layer.px(...add(T(g.hip),[x,y]),x<t-1?G[3]:G[5]); }
+    for (let k=0;k<27;k+=3) { const x=t-14+k, up=(k/3)%2===0; line(x<t-1?G[3]:G[5],x,up?h-2:h+1,x+3,up?h+1:h-2); }
     line(G[4],10,0,t+13,h-2);
     // the sun: rays straight and wavy in turn about a gilt boss
     const sx=t+5, sy=15;
@@ -238,8 +304,10 @@ const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
     line(F[5],t-9,11,t-6,11);
   },
   crest(layer,{head,p}) {
-    const lag=clamp(p.tail||0,-5,5);
-    plume(layer,[head.x+11,head.y+10],lag,(p.bill||0)/2);
+    // the bracket gives: the sun rides a stiff sprung stem (the plume's chain), a little behind the helm and back to it
+    const a=p.sim&&p.sim.plume, b=stood().sim.plume, n=b.length-1;
+    const sx=a ? Math.round(clamp((a[n][0]-b[n][0])*.5,-3,3)) : 0, sy=a ? Math.round(clamp((a[n][1]-b[n][1])*.5,-2,2)) : 0;
+    plume(layer,[head.x+11+sx,head.y+10+sy],0,0);
   },
   looseCrest(layer,{at,hh,key}) {
     const x=at[0]+hh.at[0], y=at[1]+hh.at[1];
@@ -249,14 +317,15 @@ const rig = plateRig({selout:"ramp",hardSmear:true,fine:true,
   over(layer,{T,g,p}) {
     if (p.heap) return;
     const { fill,line }=pen(layer,T(g.neck));
-    // Chain of office with alternating links.
+    // Chain of office with alternating links; its jewel swings on it (p.chn, simulated: a weight on a short chain).
+    const s=p.chn||0, j=Math.round(s);
     for(let i=-3;i<=4;i++) {
-      const x=3+i*3, y=18-Math.round(i*i*.45);
+      const x=3+i*3+Math.round(s*(1-Math.abs(i-.5)/4.5)), y=18-Math.round(i*i*.45);
       line(G[i%2 ? 5 : 4],x,y,x+2,y-Math.sign(i));
     }
-    fill(G[5],[0,21],[5,15],[10,21],[5,28]);
-    fill(W[3],[2,21],[5,17],[8,21],[5,25]);
-    line(G[6],4,19,5,18);
+    fill(G[5],[j,21],[5+j,15],[10+j,21],[5+j,28]);
+    fill(W[3],[2+j,21],[5+j,17],[8+j,21],[5+j,25]);
+    line(G[6],4+j,19,5+j,18);
   },
   front(layer,{T,g,p}) {
     if (p.moonArc) crescent(layer,p.moonArc,T,MOON);
