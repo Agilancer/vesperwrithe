@@ -163,8 +163,10 @@ function rooted(I) { const seen = new Uint8Array(TW * TH), on = (x, y) => y >= 0
 // a cut side: his side of the edge is column 20 (E: the earth lies west of it; W is the same cut in the shade). Stones stand
 // proud of it, the earth between them has weathered back
 export function face(kind, dir) { const W = 28, X0 = 20, H = FH, R = SOIL[kind], img = new Img(W, H), lit = dir === 'E', sd = 60 + (typeof kind === 'number' ? kind * 7 : kind === 'rock' ? 91 : 97) + (lit ? 0 : 400), V = (y, h, s) => pn(0, y, 8, h, 1, H / h, sd + s), b0 = kind === 'char' ? 2 : 1, r = rng(sd);
-  if (kind === 'rock') { const cuts = []; let y = 0; while (y < H) { let h = 9 + floor(r() * 21); if (H - y - h < 9) h = H - y; cuts.push([y, h, round((r() - 0.3) * 6), 8 + floor(r() * 9), r()]); y += h; }
-    for (const [y0, h, out, inn, q] of cuts) for (let j = 0; j < h; j++) for (let x = X0 - inn - (hash(j >> 1, y0, 3) > 0.5 ? 1 : 0); x < X0 + out - (j === 0 || j === h - 1 ? 2 : j < 3 ? 1 : 0); x++) { const e = X0 + out - x, ledge = j === 0 || (j === 1 && e > 2); let t = (lit ? 2 : 1) + (q > 0.6 ? 1 : 0) * (lit ? 1 : 0) + (ledge ? 2 : 0) + (lit && e < 4 && j > 1 ? 1 : 0) - (j > h - 3 ? 2 : 0) - (e > inn - 2 ? 1 : 0); if (hash((x + y0) >> 2, j >> 2, sd) > 0.8 && !ledge) t -= 1; if (j === h - 1) t = 0; img.px(x, y0 + j, idx(GROT, clamp(t, 0, lit ? 5 : 3))); }
+  if (kind === 'rock') { const cuts = []; let y = 0; while (y < H) { let h = 13 + floor(r() * 24); if (H - y - h < 13) h = H - y; cuts.push([y, h, 1 + (r() - 0.4) * 6, (r() - 0.5) * 0.3, 2 + r() * 5, 6 + r() * 9, r() < 0.5 ? 1 : -1]); y += h; }
+    // (the bedrock's own slabs broken off short: only their broken ends are painted, lit where they turn to the moon, a joint running in from between each two)
+    for (const [y0, h, out, lean, ch, run, dr] of cuts) { for (let j = 0; j < h; j++) { const cut = j < ch * 0.7 ? (ch * 0.7 - j) * 0.9 : j > h - 3 ? (j - h + 3) * 1.2 : 0, e = X0 + round(out + lean * j - cut + (hash(j >> 2, y0, 7) - 0.5) * 1.6), wd = 2 + round((lit ? 3 : 2) * vnoise(j / 5, y0, sd) * 2); for (let x = X0 - 5; x < e; x++) { const q = e - x; if (q > wd && x < X0 - 1 - (hash(j >> 1, x >> 1, 5) > 0.6 ? 1 : 0)) continue; img.px(x, y0 + j, idx(GROT, clamp((lit ? (q < 2 ? 4 : q <= wd ? 3 : 2) : q < 2 ? 1 : 1) + (j < ch ? 1 : 0) - (j > h - 4 ? 1 : 0), 0, lit ? 5 : 2))); } }
+      for (let q = 0; q < run; q++) { const yy = y0 + h - 1 + round(dr * q * 0.35 + (vnoise(q / 3, y0, 5) - 0.5) * 2); if (yy >= 0 && yy < H) { img.px(X0 + 1 - q, yy, idx(GROT, 0)); if (q < run * 0.6 && yy + 1 < H && lit) img.px(X0 - q, yy + 1, idx(GROT, 4)); } } }
     return lit ? img : img.flipX(); }
   const edge = []; for (let y = 0; y < H; y++) edge[y] = X0 + round((V(y, 32, 1) - 0.5) * 7 + (V(y, 8, 2) - 0.5) * 4);
   for (let y = 0; y < H; y++) for (let x = X0 - 7 - round(V(y, 16, 3) * 8); x < edge[y]; x++) { const e = edge[y] - x, over = edge[mod(y - 2, H)] > x + 3 && edge[mod(y - 3, H)] > edge[y] + 1, prom = edge[y] > edge[mod(y - 1, H)]; let t = b0 + (lit ? 1 : 0) + (lit && e <= 2 ? 1 : 0) + (prom && e < 5 ? 1 : 0) - (over ? 2 : 0) - (e > 9 ? 1 : 0) + (pn(x, y, 7, 8, 4, 32, sd + 5) > 0.62 ? 1 : 0); img.px(x, y, idx(R, clamp(t, 0, lit ? 4 : 2))); }
@@ -183,6 +185,14 @@ export function brow(s, dir) { const img = new Img(24, 26), S = { set: (x, y, c)
   if (s === 'f') { for (let i = 0; i < 12; i++) { const D = 3 + (i > 7 ? 2 : 0) - (i === 11 ? 2 : 0); for (let j = 0; j < D; j++) S.set(3 + i, 8 + j + (i > 9 ? i - 9 : 0), ASH[j === 0 ? 5 : j === 1 ? 3 : 2]); } return dir === 'E' ? img : img.flipX(); }
   for (let k = 0; k < 34; k++) { const q = k / 34, back = q < 0.4, x = 4 + r() * 10, len = 5 + r() * 9 * (x > 9 ? 1 : 0.5), t = (back ? 0 : 1) + lit + (r() < 0.4 ? 1 : 0); blade(S, x, 9 + r() * 2, -round(len), (x - 7) * 0.55 + 0.5, 1, [idx(R, min(4, t + 1)), idx(R, t + 1), idx(R, t)]); }
   for (let i = 0; i < 12; i++) { S.set(3 + i, 8 + (i > 9 ? i - 9 : 0), idx(R, i & 2 ? 5 : 4)); S.set(3 + i, 9 + (i > 9 ? i - 9 : 0), idx(R, 3)); } for (let k = 0; k < 4; k++) blade(S, 5 + k * 2.6, 8, 3 + floor(r() * 4), 2, 1, [idx(R, 2), idx(R, 4)]);
+  return dir === 'E' ? img : img.flipX(); }
+
+// where a bank stands up out of level ground, the inner corner (30 x 34, the corner at 15, 26): E is the foot of a wall to the
+// east. The turf climbs it, two or three stones fallen from it lie across the line
+export function nook(s, dir) { const img = new Img(30, 34), S = { set: (x, y, c) => { x = round(x); y = round(y); if (x >= 0 && x < 30 && y >= 0 && y < 34) img.px(x, y, c); }, kind: () => 0 }, R = BR[s], r = rng(71 + s.charCodeAt(0) * 3 + (dir === 'E' ? 0 : 9)), lit = dir === 'E' ? 0 : 1; if (!R) return null;
+  for (let k = 0; k < 15; k++) { const u = k / 14, x = 4 + u * 15, h = 4 + u * 12 * (0.7 + r() * 0.5) - (x > 16 ? (x - 16) * 2 : 0); blade(S, x, 27, h, (r() - 0.3) * 4, 2, [idx(R, 0), idx(R, 1), idx(R, 1 + lit)]); }
+  const st = [[17 + r() * 2, 24, 4.6 + r()], [11 + r() * 2, 26, 3 + r()], [20 + r() * 2, 17 + r() * 3, 2.4 + r() * 1.2]]; for (const [i, [x, y, q]] of st.entries()) stone(S, x, y, q, q * 0.68, 610 + s.charCodeAt(0) + i, { R: s === 'f' ? CR : GROT, b: 2 + lit, max: 4 + lit, sh: SOIL[0][0], round: i > 0 });
+  for (let k = 0; k < 13; k++) { const u = r(), x = 2 + u * 17, h = 3 + u * 8 * (0.5 + r() * 0.6); blade(S, x, 28, h, (r() - 0.4) * 4, r() < 0.6 ? 2 : 1, [idx(R, 1), idx(R, 2 + lit), idx(R, 3 + lit)]); }
   return dir === 'E' ? img : img.flipX(); }
 
 // ---------------------------------------------------------------- what lies in it

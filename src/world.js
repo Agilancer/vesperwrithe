@@ -251,7 +251,7 @@ export function composeRoom(r) {
 // slopes a column at a time), its cut sides, and the sod rolled over each corner.
 function verge(t, r, sx, cx0, cx1, at, has, sod, bodies, S, Sx) {
   const W = r.w, H = r.h, img = ART.atlases[at].img, s = r.edgeF || 'h', k = '_' + ({ fill1: 1, fill2: 2, fillrock: 'rock', fillchar: 'char' }[r.fillF] ?? (r.edgeF ? 0 : 1)), G = sod.oy, LW = sod.w, deep = sod.h - G;
-  const roof = has('roof' + k), E = has('cutE' + k), Wf = has('cutW' + k), bE = has('browE_' + s), bW = has('browW_' + s), off = (x, y) => (bodies ? (mixX(bodies[y * W + x], 5) % (LW / TILE)) * TILE : 0), g = (x, y) => (r.bm[y * W + x] ? -1 : r.g[y * W + x]);
+  const roof = has('roof' + k), E = has('cutE' + k), Wf = has('cutW' + k), bE = has('browE_' + s), bW = has('browW_' + s), nE = has('nookE_' + s), nW = has('nookW_' + s), off = (x, y) => (bodies ? (mixX(bodies[y * W + x], 5) % (LW / TILE)) * TILE : 0), g = (x, y) => (r.bm[y * W + x] ? -1 : r.g[y * W + x]);
   const solid = (x, y) => S(x, y) && r.bm[y * W + x] !== 4, under = (x, y) => { let n = 0; while (n < 4 && y + n < H && Sx(x, y + n)) n++; return n * TILE; }, a = Math.max(0, cx0 - 1), b = Math.min(W - 1, cx1 + 1);
   if (roof) for (let y = 0; y < H - 1; y++) for (let x = a; x <= b; x++) if (solid(x, y) && !Sx(x, y + 1)) t.drawImage(img, roof.x + (x * TILE + off(x, y)) % LW, roof.y, TILE, roof.h, x * TILE - sx, (y + 1) * TILE - roof.oy, TILE, roof.h);
   for (let y = 0; y < H; y++) for (let x = a; x <= b; x++) { const X = x * TILE - sx, Y = y * TILE, c = g(x, y);
@@ -260,7 +260,8 @@ function verge(t, r, sx, cx0, cx1, at, has, sod, bodies, S, Sx) {
   for (let y = 0; y < H; y++) for (let x = a; x <= b; x++) { if (!solid(x, y)) continue; const X = x * TILE - sx, Y = y * TILE, e = x < W - 1 && !Sx(x + 1, y), w = x > 0 && !Sx(x - 1, y); if (!e && !w) continue;
     if (e && E) t.drawImage(img, E.x, E.y + (Y + (mixX(x, 9) & 15) * TILE) % E.h, E.w, TILE, X + TILE - E.ox, Y, E.w, TILE);
     if (w && Wf) t.drawImage(img, Wf.x, Wf.y + (Y + (mixX(x, 11) & 15) * TILE) % Wf.h, Wf.w, TILE, X - Wf.ox, Y, Wf.w, TILE); }
-  for (let y = 1; y < H; y++) for (let x = a; x <= b; x++) { if (!solid(x, y) || Sx(x, y - 1)) continue; if (x < W - 1 && !Sx(x + 1, y) && bE) draw(t, at, 'browE_' + s, (x + 1) * TILE - sx, y * TILE); if (x > 0 && !Sx(x - 1, y) && bW) draw(t, at, 'browW_' + s, x * TILE - sx, y * TILE); }
+  for (let y = 1; y < H; y++) for (let x = a; x <= b; x++) { if (!solid(x, y) || Sx(x, y - 1)) continue; if (x < W - 1 && !Sx(x + 1, y) && bE) draw(t, at, 'browE_' + s, (x + 1) * TILE - sx, y * TILE); if (x > 0 && !Sx(x - 1, y) && bW) draw(t, at, 'browW_' + s, x * TILE - sx, y * TILE);
+    if (nE && x < W - 1 && solid(x + 1, y - 1)) draw(t, at, 'nookE_' + s, (x + 1) * TILE - sx, y * TILE); if (nW && x > 0 && solid(x - 1, y - 1)) draw(t, at, 'nookW_' + s, x * TILE - sx, y * TILE); }   // (the turf climbs the foot of a bank)
 }
 // a column's own number for picking among a tile's variants (a lip, a bough's middle): an integer hash, so the variants
 // fall in no order the eye can follow; salt keeps two choices at one column apart

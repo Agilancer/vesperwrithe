@@ -36,7 +36,7 @@ function edges(cave) {
   return { eN, eS, eW, eE, cNW, cNE, cSW, cSE };
 }
 const verges = (a, kinds, lips) => { for (const k of kinds) { put(a, 'roof_' + k, SOIL.under(k), 0, 18); for (const d of ['E', 'W']) put(a, 'cut' + d + '_' + k, SOIL.face(k, d), d === 'E' ? 20 : 8, 0); }
-  for (const s of lips) { put(a, 'turf_' + s, SOIL.turf(s), 0, SOIL.G); if (s < 'h') for (const d of ['E', 'W']) put(a, 'brow' + d + '_' + s, SOIL.brow(s, d), 12, 8); } };
+  for (const s of lips) { put(a, 'turf_' + s, SOIL.turf(s), 0, SOIL.G); if (s < 'h') for (const d of ['E', 'W']) { put(a, 'brow' + d + '_' + s, SOIL.brow(s, d), 12, 8); const n = SOIL.nook(s, d); if (n) put(a, 'nook' + d + '_' + s, n, 15, 26); } } };
 function baseSet(a, cave) {
   put(a, 'fill', SOIL.fill(cave ? 1 : 0)); put(a, 'back', cave ? dimmed(SOIL.fill(1), 2) : new Img(16, 16));
   const e = edges(cave); for (const k of ['eN', 'eS', 'eW', 'eE', 'cNW', 'cNE', 'cSW', 'cSE']) put(a, k, e[k], 0, k === 'eN' && !cave ? 8 : 0);   // (what the room editor sets of this tileset in another land: single tiles)

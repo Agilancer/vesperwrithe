@@ -57,7 +57,7 @@ export function boles(st) {
 const BROW = { 5: [[1, { at: 24, run: 44 }]] };
 
 // ---------------------------------------------------------------- limbs he walks on
-export const REACH = { 1: { E: [1, 2, 3, 5, 6, 7, 8, 9, 10], W: [3, 4, 5, 6, 7, 9] }, 2: { E: [7], W: [6] }, 3: { E: [1, 3, 6], W: [5, 6] }, 4: { E: [1, 2, 3, 4, 8], W: [2, 3, 4, 5, 12] }, 5: { E: [2, 3, 4, 6, 7, 9, 10], W: [3, 6, 7, 9, 10] }, 6: { E: [2], W: [4] } };
+export const REACH = { 1: { E: [1, 2, 3, 5, 6, 7, 8, 9, 10], W: [3, 4, 5, 6, 7] }, 2: { E: [7], W: [6] }, 3: { E: [1, 3, 6], W: [5, 6] }, 4: { E: [1, 2, 3, 4, 8], W: [2, 3, 4, 5, 12] }, 5: { E: [2, 3, 4, 6, 7, 9, 10], W: [3, 6, 7, 9, 10] }, 6: { E: [2], W: [4] } };
 export function limbPic(st, dir, n) {
   const P = STAND[st], L = LEAF[st], s = dir === 'E' ? 1 : -1, len = 8 + n * 16, hw = P.r, R = rng(8200 + st * 100 + n * 7 + (s > 0 ? 0 : 3)), W = 2 * (len + 74), up = 96, H = up + 104, cx = W / 2, B = new Buf(W, H), Y = up;
   const r0 = clamp(5.6 + len * 0.034, 6, 11), rEnd = 2.7, rad = (d) => { const t = clamp(d / len); return lerp(r0, rEnd, Math.pow(t, 0.85)) + 0.7 * sin(d / 13 + n) * (1 - t); }, pts = [];
@@ -96,7 +96,7 @@ function lost(st, v, s) { const P = STAND[st], L = LEAF[st], W = 170, H = 150, c
 // ---------------------------------------------------------------- crowns and canopy
 // the crown of a bole: its great limbs thrown out from the bole a hundred and fifty pixels down, their leaves in shelves
 // that leave sky between them; hung by its top middle
-function crown(st, v) { const P = STAND[st], L = LEAF[st], w = [250, 300, 340][v], h = [168, 190, 214][v], W = w + 220, T = 48, H = h + T + 70, cx = W / 2, B = new Buf(W, H), R = rng(9100 + st * 30 + v), tips = [], hw = P.r, q = { gnarl: 0.28, kink: [0.36, 14], len0: 90, tex: P.tex, kids: 4, bare: 0.3, minLen: 8, z: 1 };
+function crown(st, v) { const P = STAND[st], L = LEAF[st], w = [250, 300, 340][v], h = [168, 190, 214][v], W = w + 220, T = 66, H = h + T + 70, cx = W / 2, B = new Buf(W, H), R = rng(9100 + st * 30 + v), tips = [], hw = P.r, q = { gnarl: 0.28, kink: [0.36, 14], len0: 90, tex: P.tex, kids: 4, bare: 0.3, minLen: 8, z: 1 };
   // each limb comes out of the bole: its butt open and ragged inside the bark, a collar swelling under it, never a round end laid on
   const inBole = (x, y) => abs(x + 0.5 - cx) < hw * (0.44 + 0.3 * vnoise(y / 3, x < cx ? 3 : 8, v)); B.clip = (x, y) => !inBole(x, y);
   for (const [y, a, k, l] of [[0.92, 0.95, 0.42, 0.42], [0.86, -1.0, 0.42, 0.44], [0.62, 1.12, 0.36, 0.44], [0.55, -1.15, 0.36, 0.42], [0.34, 0.8, 0.3, 0.3], [0.3, -0.85, 0.3, 0.3]]) { const s = a > 0 ? 1 : -1, rr = P.r * k, Y = T + h * y, an = UP + a + (R() - 0.5) * 0.2, at = (d) => [cx + s * hw * 0.3 + cos(an) * d, Y + sin(an) * d]; along(B, [[cx + s * hw * 0.1, Y + rr * 3.4, rr * 0.9], [cx + s * hw * 0.55, Y + rr * 1.5, rr * 1.25], [at(hw + 6)[0], at(hw + 6)[1] + rr * 0.35, rr * 1.12], [at(hw + 24)[0], at(hw + 24)[1] + rr * 0.1, rr * 0.8]], { tex: P.tex, z: 0.8, seed: 5 + v + round(y * 10) }); branch(B, R, at(0)[0], at(0)[1], an, rr, w * l * (0.85 + R() * 0.25), 2, { ...q, pull: [a > 0 ? -0.3 : PI + 0.3, 0.006] }, 0, 0, tips); }
@@ -180,7 +180,7 @@ function tops(v, near) { const [w, h] = near ? [150, 62] : [122, 50], W = w + 16
 // the hanging tree: older than the road; the hill's one great oak, dead at the top, its two low limbs worn level by the
 // ropes. His perches: eighty pixels up to the west, a hundred and twenty-eight to the east
 const rope = (img, x, y0, y1, noose) => { for (let y = y0; y < y1; y++) { img.px(x, y, ROPE[(y >> 1) & 1 ? 3 : 2]); img.px(x + 1, y, ROPE[(y >> 1) & 1 ? 1 : 2]); } if (noose) { for (let k = 0; k < 5; k++) for (let i = -1; i < 3; i++) img.px(x + i, y1 + k, ROPE[k & 1 ? 1 : 3]); for (let a = 0; a < 40; a++) { const q = a / 40 * TAU; img.px(x + 0.5 + cos(q) * 4.4, y1 + 12 + sin(q) * 7, ROPE[cos(q) > 0 ? 3 : 2]); } } };
-function hangTree() { const W = 480, H = 392, G = 372, cx = 226, B = new Buf(W, H), R = rng(1313), S = BARK.hill, tex = 'oak', tips = []; B.clip = (x, y) => y < G;
+function hangTree() { const W = 480, H = 440, G = 420, cx = 226, B = new Buf(W, H), R = rng(1313), S = BARK.hill, tex = 'oak', tips = []; B.clip = (x, y) => y < G;
   const P = along(B, [[cx, G + 6, 42], [cx - 3, G - 40, 33], [cx + 4, G - 110, 30], [cx - 6, G - 180, 27], [cx + 6, G - 246, 23], [cx - 2, G - 290, 17]], { tex, z: 1, seed: 13, swell: (s) => 2.4 * sin(s / 19) }); rootFlare(B, R, cx, G, 40, { n: 9, parent: P.id, reach: 1.25 });
   // level: the walking line on `row` from the bole out to `end`, then a fork
   const level = (s, row, end, r0, seed) => { const Y = G - 2 - row, pts = [[cx + s * 6, Y + r0 * 3.2, r0 * 1.2], [cx + s * 26, Y + r0 * 1.5, r0 * 1.1]]; for (let d = 40; d <= end; d += 12) { const r = lerp(r0, 3.4, ((d - 40) / (end - 40)) ** 0.8); pts.push([cx + s * d, Y + r + 0.3, r]); } pts.push([cx + s * (end + 14), Y - 2, 2], [cx + s * (end + 30), Y - 16, 0.8]); const T = along(B, pts, { tex, z: 2, seed }); for (let d = 62, k = 0; d < end; d += 24 + R() * 16, k++) { const r = lerp(r0, 3.4, (d - 40) / (end - 40)); branch(B, R, cx + s * d, Y + r, k & 1 ? PI / 2 - s * 0.8 : UP + s * (0.55 + R() * 0.4), r * 0.42, 24 + R() * 28, 2, { gnarl: 0.34, kink: [0.6, 9], len0: 50, tex, kids: 3, bare: 0.3, minLen: 6, z: k & 1 ? 2.5 : 0.5 }, T.id, r, tips); } const e = T[T.length - 18]; branch(B, R, e[0], e[1], s > 0 ? 0.3 : PI - 0.3, 2, 30, 2, { gnarl: 0.4, kink: [0.6, 8], len0: 40, tex, kids: 3, minLen: 6, z: 1 }, 0, 0, tips); };
@@ -201,12 +201,14 @@ const many = (name, n, f) => Object.fromEntries(Array.from({ length: n }, (_, v)
 function wood(st, o = {}) { const F = {}; const b = o.boles === false ? {} : boles(st); for (const k of Object.keys(b)) F[k] = b[k];
   for (const d of ['E', 'W']) for (const n of REACH[st][d]) F['lm' + d + n] = () => limbPic(st, d, n); if (o.boles !== false) for (let v = 0; v < 2; v++) { F['lb' + v] = () => lost(st, v, 1); F['lb' + v + 'W'] = () => lost(st, v, -1); }
   for (const v of o.crowns || []) F['crown' + v] = () => crown(st, v); return F; }
+// (a spray adrift from its tree goes: against the moon it reads as dirt)
+const swept = (P) => Object.fromEntries(Object.entries(P).map(([k, f]) => [k, /^(crown|lm|lb|cn|oak|thorn|birch|yew|alder|hazel|pollard)/.test(k) ? () => { const p = f(); crumbs(p[0] || p.img, 18); return p; } : f]));
 export const GROVE = {
-  1: () => ({ ...wood(1, { crowns: [0, 1, 2] }), ...many('hazel', 3, hazel), ...many('hedge', 3, hedge), oakA: () => oakA(1), oakB: () => oakA(1, { h: 250, seed: 29, arms: [[0.88, -0.3, 0.4, 0.4]] }) }),
-  2: () => ({ ...wood(2, { crowns: [0, 1, 2] }), ...many('cn', 6, canopy), oakA: () => oakA(2), oakH, rootplate, fbole: () => foreBole([OL, BK[0], BK[1], K.CL[1]], CL[2], 3), stump0: () => stump(0), stump2: () => stump(2) }),
+  1: () => swept({ ...wood(1, { crowns: [0, 1, 2] }), ...many('hazel', 3, hazel), ...many('hedge', 3, hedge), oakA: () => oakA(1), oakB: () => oakA(1, { h: 250, seed: 29, arms: [[0.88, -0.3, 0.4, 0.4]] }) }),
+  2: () => swept({ ...wood(2, { crowns: [0, 1, 2] }), ...many('cn', 6, canopy), oakA: () => oakA(2), oakH, rootplate, fbole: () => foreBole([OL, BK[0], BK[1], K.CL[1]], CL[2], 3), stump0: () => stump(0), stump2: () => stump(2) }),
   // (the hollow is all banks: its oak stands at the brow of the first slope and sends its roots down it, alderF the same on its ledge)
-  3: () => ({ ...wood(3, { crowns: [1] }), oakA: () => oakA(3, { fall: { s: 1, at: 44, run: 36 } }), alder0: () => alder(4), alder1: () => alder(12), alderL: () => alder(21, { h: 286, lip: { s: -1, at: 24, drop: 44 } }), alderF: () => alder(7, { fall: { s: 1, at: 16, run: 24 } }), willow0: () => willow(2), ...many('pollard', 2, pollard) }),
-  4: () => ({ ...wood(4, { crowns: [0, 1, 2] }), hangTree, ...many('thorn', 2, thorn), ...many('cnc', 4, (v) => tops(v, true)), ...many('cnd', 3, (v) => tops(v, false)) }),
-  5: () => ({ ...wood(5, { crowns: [0, 1, 2] }), ...many('birch', 3, birch), yew0: yew }),
-  6: () => ({ ...wood(6, { boles: false }), ...many('burnt', 4, burnt), stump0: () => stump(0), stump1: () => stump(1), willowD, fbole: () => foreBole([CHAR[0], CHAR[0], CHAR[1], ASH[1]], K.E.hall[3], 7) }),
+  3: () => swept({ ...wood(3, { crowns: [1] }), oakA: () => oakA(3, { fall: { s: 1, at: 44, run: 36 } }), alder0: () => alder(4), alder1: () => alder(12), alderL: () => alder(21, { h: 286, lip: { s: -1, at: 24, drop: 44 } }), alderF: () => alder(7, { fall: { s: 1, at: 16, run: 24 } }), willow0: () => willow(2), ...many('pollard', 2, pollard) }),
+  4: () => swept({ ...wood(4, { crowns: [0, 1, 2] }), hangTree, ...many('thorn', 2, thorn), ...many('cnc', 4, (v) => tops(v, true)), ...many('cnd', 3, (v) => tops(v, false)) }),
+  5: () => swept({ ...wood(5, { crowns: [0, 1, 2] }), ...many('birch', 3, birch), yew0: yew }),
+  6: () => swept({ ...wood(6, { boles: false }), ...many('burnt', 4, burnt), stump0: () => stump(0), stump1: () => stump(1), willowD, fbole: () => foreBole([CHAR[0], CHAR[0], CHAR[1], ASH[1]], K.E.hall[3], 7) }),
 };

@@ -91,7 +91,8 @@ function pierStump(h, v) { const w = 48, W = w + 34, H = h * 16 + 8, I = new Img
   const s = v & 1 ? 1 : -1; for (let j = 0; j < 9; j++) for (let i = 0; i < 9 - j; i++) I.px(s > 0 ? x0 + w - 1 - i + 2 : x0 + i - 2, 12 + j + (v % 3) * 9, 0);
   const wl = (h - 4) * 16 + 2; for (let x = 0; x < W; x++) { const q = vnoise(x / 5, v, 31), a = wl - 2 + round(q * 5), n = q > 0.34 ? 2 + (q - 0.34) * 26 + hash(x, v, 8) * 5 : 0; for (let yy = a; yy < min(H, a + n); yy++) if (I.a(x, yy)) { const t = (yy - a) / n; I.px(x, yy, idx(MO, t < 0.25 ? 3 : t < 0.7 ? 2 : 1)); } }
   for (const [bx, bw, bh] of v === 0 ? [[2, 20, 13]] : v === 1 ? [[W - 25, 23, 14]] : [[0, 17, 10], [W - 19, 18, 12]]) rock(I, (x, yy) => hypot((x - bx - bw / 2) / (bw / 2), (yy - H + 2 + bh / 2) / (bh / 2 + 1)) < 1 - (vnoise(x / 4, yy / 4, 8) - 0.5) * 0.3, { box: [bx, H - bh - 4, bx + bw, H - 1], R: [OL, ST[1], ST[2], ST[3]], b: 1.5, amp: 1.4, cw: 11, ch: 9, seed: 5 + v });
-  lip(I, x0, w, 2, R, MO, 40 + v + h); for (let k = 0; k < 3; k++) { const x = x0 + 5 + r() * (w - 10); for (let i = 0; i < 6; i++) stroke(I, x + (r() - 0.5) * 7, 2, 1 + r() * 2, 1, 1, [GR[4]]); } return [tidy(I), x0, 2 + h * 16]; }
+  lip(I, x0, w, 2, R, MO, 40 + v + h); for (let k = 0; k < 3; k++) { const x = x0 + 5 + r() * (w - 10); for (let i = 0; i < 6; i++) stroke(I, x + (r() - 0.5) * 7, 2, 1 + r() * 2, 1, 1, [GR[4]]); }
+  const O = tidy(I); for (let x = x0; x < x0 + w; x++) if (!O.a(x, 2)) O.px(x, 2, idx(R, 3)); return [O, x0, 2 + h * 16]; }
 // a stone breaking the turf, moss on its shoulder
 const lrock = (v) => { const w = 18 + v * 9, h = 8 + v * 3, I = new Img(w + 6, h + 5), sd = 90 + v; rock(I, (x, y) => y < h + 2 && hypot((x - w / 2 - 3) / (w / 2), (y - h - 1) / h) < 1 - (vnoise(x / 5, y / 5, sd) - 0.5) * 0.22 && !(y > h - 1 && hash(x >> 2, 3, sd) > 0.5), { box: [0, 0, w + 5, h + 4], R: [OL, GROT[1], GROT[2], GROT[3], GROT[4], GROT[5]], b: 2.7, amp: 1.7, cw: 13, ch: 9, seed: sd, moss: MOSSY(0.62) }); return [tidy(I), (w >> 1) + 3, h - 1]; };
 // a root over the ground: up out of the turf, along, and in again
@@ -152,8 +153,8 @@ function under() { const I = new Img(64, 64); for (let y = 0; y < 64; y++) for (
 
 const many = (name, n, f) => Object.fromEntries(Array.from({ length: n }, (_, v) => [name + v, () => f(v)]));
 const plants = (k) => many(k, 6, (v) => { const I = pic(48, 52), r = rng(k.charCodeAt(0) * 31 + k.charCodeAt(1) * 7 + v); PLANT[k][v](I, r); const [im, ox, oy] = done(I), b = im.bounds(); return [im.crop(b.x, b.y, b.w, b.h), ox - b.x, oy - b.y]; });
-export const BANKS = [2, 3, 4, 5, 6];
+export const BANKS = [2, 3, 4];
 export const LAY = { ...plants('tf'), ...plants('rd'), ...plants('og'), ...plants('dg'), ...plants('cs'), ...many('fn', 6, fern), ...many('ht', 6, ling), ...many('lr', 3, lrock), ...many('lt', 3, lroot), ...BURIED,
-  ...Object.fromEntries([2, 3].flatMap((w) => [1, 2, 3].map((h) => [`rk${w}x${h}`, () => boulderPic(w, h, 50 + w * 7 + h, h > 1 ? GROT : ST)]))), sk2x3: () => boulderPic(2, 3, 21), sk3x2: () => boulderPic(3, 2, 34), ...Object.fromEntries([5, 6].flatMap((h) => [0, 1, 2].map((v) => [`sk3x${h}_${v}`, () => pierStump(h, v)]))),
+  ...Object.fromEntries([2, 3].map((w) => [`rk${w}x2`, () => boulderPic(w, 2, 52 + w * 7, GROT)])), sk2x3: () => boulderPic(2, 3, 21), sk3x2: () => boulderPic(3, 2, 34), ...Object.fromEntries([5, 6].flatMap((h) => [0, 1, 2].map((v) => [`sk3x${h}_${v}`, () => pierStump(h, v)]))),
   ...Object.fromEntries(BANKS.flatMap((n) => ['E', 'W'].flatMap((d) => [0, 1, 2].flatMap((v) => [[`bank${d}${n}_${v}`, () => bank(n, d, v, false)], [`cf${d}${n}_${v}`, () => bank(n, d, v, true)]])))), mistf: mist, ub: under };
 export const ROOFROOTS = { ...many('rooth', 6, (v) => hangRoots(v, false)), rootcurtain: () => hangRoots(1, true) };
