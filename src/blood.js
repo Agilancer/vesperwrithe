@@ -1,5 +1,6 @@
 // Five steps from dried edge to wet glint. Shared by the particle renderer
 // and the offline painters for fragments, wounds, splashes and pools.
+import { KINDS } from './foes/index.js';
 export const fluids = {
   blood: ['#2a0410', '#5e0818', '#981020', '#d42a2a', '#ff7a6a'],
   oath: ['#14304a', '#1e5e86', '#36a0c8', '#82dcf0', '#e0fcff'],
@@ -17,7 +18,7 @@ export const fluids = {
 // The Iron Garrison is hollow plate animated by an oath. The soldiers of
 // Phobos wear similar armour but are flesh and blood.
 const families = {
-  knights: 'oath', sworn: 'oath', regents: 'oath', pestilence: 'bile', oathbound: 'oath', bones: 'soul', spectres: 'soul',
+  knights: 'oath', ironguard: 'oath', sworn: 'oath', regents: 'oath', pestilence: 'bile', oathbound: 'oath', bones: 'soul', spectres: 'soul',
   wisps: 'soul', constructs: 'oil', mimics: 'void', insects: 'ichor', silk: 'ichor',
   carapace: 'ichor', plants: 'sap', slimes: 'sap', demons: 'void', hellbrood: 'void',
   frost: 'frost', merfolk: 'oath',
@@ -53,5 +54,7 @@ const vespers = {
 export function fluidOf(e, alternate = false) {
   if (e.boss) return (alternate ? vespers : bosses)[e.area] || 'blood';
   if (e.decoy) return 'void';
-  return exceptions[e.kind] || families[e.fam] || 'blood';
+  // a kind remade from scratch (src/foes/redo/) is a family of its own: it bleeds as its old family did, unless it names a fluid
+  const k = KINDS[e.kind];
+  return exceptions[e.kind] || (k && k.fluid) || families[e.fam] || (k && families[k.was]) || 'blood';
 }

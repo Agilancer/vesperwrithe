@@ -126,6 +126,15 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `node tools/outfit_sheets.mjs <out dir>`, try one with `?coat=<armour id>&boots=<boots id>`. The **Outfit** page of the
   book shows another owned scarf, coat or pair of boots in place of the worn one (its look alone: `save.outfit`,
   `shownId()`), and keeps the air quiet if asked (`outfit.fx`).
+- **The wardrobe** (`docs/COATS.md`): 126 coats, 120 pairs of boots and 136 scarves. `src/kit.js` forges them: the first
+  forging never changes (ids, names, parts, gifts), a SECOND forging (`FORGE2`) adds sixty to a slot from its own seed,
+  tiers 0-17 again. Complexity is the tier: plain at the gate, bordered and fitted in the middle, living at the end. Every
+  set has a `LIVERY` (cloth, second, metal, hide, mark, air) its coat, scarf and boots all wear, and a ladder gives each
+  set a piece of each early, in the middle and late, so a set can be worn whole at any depth. A scarf's painter is
+  `src/scarf.js` (pure: its cut, pattern, cloth and living ends; never its physics, never his own purple).
+  `node tools/check_kit.mjs` must report 0 faults. Look with `node tools/outfit_sheets.mjs <out dir>
+  coats|boots|scarves|sets [<checkout of the old revision>]` (old against new over the Grand Entrance and the Library,
+  1x and 4x; `sets` shows every set worn whole).
 - **Flags out of doors wave** (`src/flags.js`; indoors they hang still): a flag piece of an area library needs a line in
   its `SPECS` (which pixels are cloth: fly, hang or string); a painter that bakes a flag or banner out of doors into a room
   or a tileset picture leaves its cloth out while `CLOTH.bare` is set (`tools/art/cloth.mjs`), and the bake cuts it out

@@ -57,6 +57,7 @@ import { FAMILIES, KINDS } from './foes/index.js';
 import { BOSSES } from './bosses/index.js';
 import { slabCatch } from './spellfx.js';
 import { burnFoe, burstFoe, stepFlames, drawFlames } from './flames.js';
+import { wearCloth, drawCloth } from './foecloth.js';
 import { codexKill, bossSays, bossFalls } from './lore.js';
 
 export { KINDS, BOSSES };
@@ -272,7 +273,7 @@ export const tellOn = (e) => !!(e.tg && e.tg.k === 'heavy' && e.tg.t % 6 < 3);
 const AGILE = { rogues: 1, cutpurses: 1, lycans: 1, beasts: 1, ghouls: 1, heads: 1, gaol: 1, demons: 1, merfolk: 1, insects: 1 };
 const HEAVYF = { greatknight: 1, executioner: 1, hammerknight: 1, bellwarden: 1, boneshield: 1, redshield: 1, shieldknight: 1, hollowplate: 1 };
 const RANGEDK = {};
-const DRILL = { knights: 1, sworn: 1, servants: 1, constructs: 1, casters: 1, rogues: 1, cutpurses: 1, magi: 1, citydead: 1, lords: 1, soldiery: 1 };
+const DRILL = { knights: 1, ironguard: 1, sworn: 1, servants: 1, constructs: 1, casters: 1, rogues: 1, cutpurses: 1, magi: 1, citydead: 1, lords: 1, soldiery: 1 };
 const ATK_RE = /^(attack|cut|cleave|chop|slash|stab|thrust|thrustUp|sweep|bash|lash|lunge|jab|poke|pound|toll|bite|claw|rake|smash|slam|swipe|strike|leap|pounce|swing|hack|gore|maul)/;
 const RANGED_RE = /^(cast|throw|shoot|aim|lob|fire|volley|spit|hurl|loose|toss)/;
 const FREE_ST = /^(idle|walk|wait|hover|move|run|stalk|pace|perch|circle|flee|back|block)$/;
@@ -475,7 +476,7 @@ function autoTell(e, st) {
   if (e.anim !== e.tgA || e.at < (e.tgAt ?? 0)) { e.tgA = e.anim; e.tgDone = false; } e.tgAt = e.at;
   if (e.tgDone || e.tg) return; const f = firstHit(an); if (!f || f[0] < 1) return;
   if (animAt(an, e.at)[0] !== f[0] - 1) return; e.tgDone = true;
-  const heavy = st.armour || (st.h >= 60 && !F.agile(e)) || HEAVYF[e.kind] || /cleave|chop|slam|smash|pound|lash|toll|bash|overhead|crush/.test(e.anim);
+  const heavy = st.armour || F.style(e) === 'heavy' || HEAVYF[e.kind] || /cleave|chop|slam|smash|pound|lash|toll|bash|overhead|crush/.test(e.anim);
   F.telegraph(e, heavy ? 'heavy' : 'glint', heavy ? 20 : 10, { tip: f[1] });
 }
 // fliers ease apart in the air (28 px), the higher one rising: so a moth never sits on a bat
@@ -749,6 +750,7 @@ export function updateFoes(onDown) {
     const st = fst(e); e.t++; if (e.flash > 0) e.flash--; e.at++;
     if (!ART.atlases[e.atlas]) need(e.atlas);
     if (st.flame) burnFoe(e, st, F);   // a kind that is alight (src/flames.js): cosmetic, and only in the view
+    if (st.cloth) wearCloth(e, st, F);   // a kind that wears cloth on a chain (src/foecloth.js): pennons, palls, tabards; cosmetic too
     if (e.asleep) {   // a boss in the open (road, hall) wakes when he walks into its ground; an arena's wakes when the portcullis falls
       const fb = e.boss && fam.field; if (fb && p.x > fb.x0 * TILE && p.x < fb.x1 * TILE && !p.dead) { e.asleep = false; e.at = 0; G.banner = { text: e.name.toUpperCase(), t: 0 }; sfx('door'); G.shake = Math.max(G.shake, 4); }
       continue;
@@ -837,7 +839,10 @@ export function drawFoes(ctx, cx, cy) {
     const one = (ox, oy) => { if (page && ART.atlases[page]) draw(ctx, page, e.tech.clip.frames[e.tech.frame], e.x-cx+ox, e.y+ty-cy+oy, e.face<0, flashOf(e));
       else if (fam.draw) fam.draw(ctx, e, e.x - cx + ox, e.y + ty - cy + oy, F); else F.drawAnim(ctx, e, e.x - cx + ox, e.y + ty - cy + oy); };
     if (tellOn(e)) { e.outline = 'tellO'; one(-1, 0); one(1, 0); one(0, -1); one(0, 1); e.outline = null; }   // the heavy tell: a crimson rim, the body itself untouched
+    const worn = e.cloth && fst(e).cloth, fl = worn && flashOf(e);
+    if (worn) drawCloth(ctx, e, fst(e), cx, cy - ty, 'back', fl);
     one(0, 0);
+    if (worn) drawCloth(ctx, e, fst(e), cx, cy - ty, 'front', fl);
     drawTraces(ctx,e,cx,cy);
     if (e.counterArt) drawResponse(ctx,e,cx,cy);
   }

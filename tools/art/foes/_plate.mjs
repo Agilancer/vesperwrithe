@@ -7,7 +7,16 @@ import * as PAL from '../palette.mjs';
 // Nothing is rotated or scaled as a bitmap: weapons are rasterised at angles where a line steps evenly, a loose helm
 // is its grid slid row by row or turned a clean quarter. A kind gives plateRig() its look and gets back solve / figure
 // and the helpers its clips need.
-import { FG, ENV, HERO, C, clamp, lerp, bayer, grid, Frame, ribbon, dir, add, sub, len, ikp, blend, LIGHT, unit, perp, dissolve, f, withAir, airOf } from './_garrison.mjs';
+import { FG, ENV, HERO, C, clamp, lerp, bayer, grid, Frame, ribbon as ribbon0, dir, add as add0, sub, len, ikp, blend, LIGHT, unit, perp, dissolve, f, withAir, airOf } from './_garrison.mjs';
+// A kind's own painters (its weapon, what hangs on him) are written in the pixels of a man of Straker's size. While
+// the rig of a bigger man (cfg.Z) calls one, SC is that Z: every length such a painter lays off with add(), bar(),
+// local() and ribbon() grows by it, and the tones it asks for are still asked in its own numbers. The contours are
+// evaluated afresh at every pixel, so the weapon is the same weapon drawn larger, not a picture of it enlarged.
+let SC = 1;
+export const scaled = (Z, fn) => { const s0 = SC; SC = Z; try { return fn(); } finally { SC = s0; } };
+export const scaleNow = () => SC;
+const add = (a, u, t) => (t === undefined ? (SC === 1 ? add0(a, u) : [a[0] + u[0] * SC, a[1] + u[1] * SC]) : add0(a, u, t * SC));
+const ribbon = (L, pts, ws, shade, o) => (SC === 1 ? ribbon0(L, pts, ws, shade, o) : ribbon0(L, pts, ws.map((w) => w * SC), (s, u, x, y, nx, ny) => shade(s, u / SC, x, y, nx, ny), o));
 
 export { FG, ENV, HERO, C, clamp, lerp, bayer, grid, ribbon, dir, add, sub, len, blend, unit, perp, f, airOf };
 export const O = FG.oath, GD = ENV.gold, LE = HERO.leather, WD = ENV.wood, SM = HERO.smear, VOID = C('#0e0814');
@@ -18,6 +27,7 @@ export const px = (L, x, y, c) => L.px(Math.floor(x), Math.floor(y), c);
 export const on = (L, q, c) => { const x = Math.floor(q[0]), y = Math.floor(q[1]); if (L.a(x, y)) L.px(x, y, c); };
 // every pixel whose centre lies within ext of q0, in the frame (u along, n across): fn(a, b, x, y) -> colour or 0
 export function local(L, q0, u, n, ext, fn) {
+  if (SC !== 1) { const f0 = fn, k = SC; ext *= k; fn = (a, b, x, y) => f0(a / k, b / k, x, y); }
   const x0 = Math.floor(q0[0] - ext), x1 = Math.ceil(q0[0] + ext), y0 = Math.floor(q0[1] - ext), y1 = Math.ceil(q0[1] + ext);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const dx = x + 0.5 - q0[0], dy = y + 0.5 - q0[1], c = fn(dx * u[0] + dy * u[1], dx * n[0] + dy * n[1], x, y);
@@ -47,11 +57,11 @@ export function drawSmear(L, sm, T) {
     const dx = x + 0.5 - c[0], dy = (y + 0.5 - c[1]) / sy, r = Math.hypot(dx, dy); let an = Math.atan2(dy, dx);
     if (ccw) { while (an > a0) an -= Math.PI * 2; while (an < a0 - Math.PI * 2) an += Math.PI * 2; } else { while (an < a0) an += Math.PI * 2; while (an > a0 + Math.PI * 2) an -= Math.PI * 2; }
     const t = (an - a0) / (a1 - a0); if (t < 0 || t > 1) continue;
-    const ro = lerp(sm.ra, sm.rb, t), w = lerp(0.6, sm.w, t ** 1.3), d = ro - r; if (d < 0 || d > w) continue;
+    const ro = lerp(sm.ra, sm.rb, t), w = sm.hard ? 1 + (Math.min(sm.w, 10) - 1) * Math.sin(Math.PI * Math.min(1, t * 1.1)) ** 0.85 : lerp(0.6, sm.w, t ** 1.3), d = ro - r; if (d < 0 || d > w) continue;
     const k = d / Math.max(1, w), fade = t * (1 - k * 0.8);
     const Z = sm.pal || SM;
     const c2 = sm.hard   // hard: solid bands of the ramp (a lit rim on the point's path, one body tone), no dither
-      ? (d < 2 && t > 0.25 ? Z[t > 0.7 ? 3 : 2] : fade > 0.55 ? Z[2] : fade > 0.2 ? Z[1] : 0)
+      ? (d < Math.max(1, w * 0.34) ? Z[t > 0.22 ? 3 : 2] : Z[t > 0.5 ? 2 : 1])
       : d < 1.4 && t > 0.3 ? SM[t > 0.75 ? 3 : 2] : fade > 0.62 ? SM[2] : fade > 0.14 && bayer(x, y) < fade * 1.5 ? SM[fade > 0.35 ? 1 : 0] : 0;
     if (c2) L.px(x, y, c2);
   }
@@ -74,10 +84,10 @@ export function drawFan(L, fn, T) {
     const t = (an - a0) / (a1 - a0); if (t < 0 || t > 1) continue;
     const k = (r - fn.r0) / (fn.r1 - fn.r0), v = t * (0.45 + 0.55 * k);          // thinner toward the fist and the tail
     let c2 = 0;
-    if (fn.hard) {   // solid: a 2 px lit rim on the point's path, a pale band against the blade, one body tone, no dither
-      if (r > fn.r1 - 2) c2 = t > 0.5 ? SM[3] : t > 0.12 ? SM[2] : 0;
-      else if (t > 0.86 && k > 0.2) c2 = SM[2];
-      else if (v > 0.22) c2 = SM[1];
+    if (fn.hard) {   // solid, no dither: a crescent on the point's path (a lit rim, a pale band, one body tone), broad by the blade and tapering to nothing at its tail; a thin pale band lies along the blade itself
+      // (one hard two-tone crescent: about 9 px at its widest, a pixel at the tail and a pixel where it meets the blade)
+      const wid = 1 + (Math.min(9 * SC, (fn.r1 - fn.r0) * 0.5) - 1) * Math.sin(Math.PI * Math.min(1, t * 1.12)) ** 0.85, dp = fn.r1 - r;
+      if (dp < wid) c2 = dp < Math.max(1, wid * 0.34) ? (t > 0.22 ? SM[3] : SM[2]) : SM[t > 0.5 ? 2 : 1];
       if (c2) L.px(x, y, c2); continue;
     }
     if (r > fn.r1 - 1.5) c2 = t > 0.55 ? SM[3] : t > 0.2 ? SM[2] : bayer(x, y) < t * 4 ? SM[1] : 0;
@@ -114,8 +124,8 @@ export function drawWisp(L, q, t) {
 }
 // a straight bar along a snapped direction, hw px to each side: tone(t, s) -> colour (s across, + the lit side)
 export function bar(L, a, u, t0, t1, hw, tone) {
-  const n = perp(u), lit = litSide(n);
-  for (let t = t0; t <= t1; t += 0.35) for (let s = -hw; s <= hw + 0.01; s += 0.35) { const q = add(add(a, u, t), n, s), c = tone(t, s * lit); if (c) px(L, q[0], q[1], c); }
+  const n = perp(u), lit = litSide(n), k = SC;
+  for (let t = t0 * k; t <= t1 * k; t += 0.35) for (let s = -hw * k; s <= hw * k + 0.01; s += 0.35) { const q = add0(add0(a, u, t), n, s), c = tone(t / k, (s * lit) / k); if (c) px(L, q[0], q[1], c); }
 }
 
 // sabatons: lames over the instep, a pointed toe. Drawn with the ankle at `at`
@@ -143,8 +153,9 @@ const GAUNT = {
 // floorW [x, h, angle] (floorBack: under the body), pz (the near pauldron drawn smaller, tucked), fn / ff feet [x, ankle h, pitch], ht the helm's nod, hx / hy its nudge, eye (the oath-light:
 // 0 steady, 1 flared, 2 and 3 failing, 4 out), helmOff { x, h, k: 'air' | 'side', eye }, wisp { at, t }, smear, streak.
 export function plateRig(cfg) {
-  const S = cfg.M || FG.steel, k = cfg.k || 1, wd = cfg.wide || k, top = S.length - 1, RIM = cfg.rim ?? 4, cw = cfg.chest || 1, aw = cfg.armW || 1;
-  const B = { T: 17 * k, UA: 8.6 * k, FA: 7.8 * k, TH: 15 * k, SH: 14.5 * k, ANK: 3, ...(cfg.B || {}) };
+  const Z = cfg.Z || 1, grow = (p) => growPose(p, Z);
+  const S = cfg.M || FG.steel, k = (cfg.k || 1) * Z, wd = (cfg.wide || cfg.k || 1) * Z, top = S.length - 1, RIM = cfg.rim ?? 4, cw = cfg.chest || 1, aw = cfg.armW || 1;
+  const B = { T: 17 * k, UA: 8.6 * k, FA: 7.8 * k, TH: 15 * k, SH: 14.5 * k, ANK: 3 * Z, ...Object.fromEntries(Object.entries(cfg.B || {}).map(([key, v]) => [key, v * Z])) };
   const st = (i, far) => S[clamp(i - (far ? 1 : 0), 0, top)];
   const steelMap = (far = 0) => Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((i) => [String(i), S[clamp(i - far, 0, top)]]));
   const G = (rows, extra = {}, far = 0) => grid(rows, { ...steelMap(far), ...extra });
@@ -160,7 +171,9 @@ export function plateRig(cfg) {
   }
 
   // ---- the skeleton
-  function solve(p) {
+  function solve(p0) {
+    if (SC !== 1) return scaled(1, () => solve(p0));
+    const p = grow(p0);
     const hip = [Math.round(p.hip[0]), -Math.round(p.hip[1])], u1 = dir(180 - p.lean), u2 = dir(180 - p.lean - (p.curl || 0)), f1 = perp(u1), f2 = perp(u2), tw = p.tw || 0;
     const bt = p.sq ? B.T * (1 - p.sq) : B.T, mdl = add(hip, u1, bt / 2), neck = add(mdl, u2, bt / 2);
     const shN = add(add(neck, u2, -2.4 * k), f2, ((cfg.shN ?? -1.6) + tw * 1.6) * k), shF = add(add(neck, u2, -2.8 * k), f2, ((cfg.shF ?? 2.4) - tw * 0.8) * k);
@@ -173,7 +186,8 @@ export function plateRig(cfg) {
     if (p.both !== undefined) { const q = add(armN.hand, wu, p.both); afT = [q[0], -q[1]]; }
     const armF = arm(shF, p.af || [-8, 30], afT, p.afB ?? 1);
     const leg = (root, ft) => { const r = ikp(root, [ft[0], -ft[1] - B.ANK], B.TH, B.SH, -1); return { root, knee: r.mid, ankle: r.end, pitch: ft[2] || 0 }; };
-    const at = (u, v = 0) => (u < bt / 2 ? add(add(hip, u1, u), f1, v) : add(add(mdl, u2, u - bt / 2), f2, v));
+    const at = (u0, v0 = 0) => { const u = u0 * Z, v = v0 * Z; return at1(u, v); };
+    const at1 = (u, v = 0) => (u < bt / 2 ? add(add(hip, u1, u), f1, v) : add(add(mdl, u2, u - bt / 2), f2, v));
     return { bt, hip, mdl, neck, u1, u2, f1, f2, at, shN, shF, armN, armF, wu, legN: leg(add(hip, f1, 0.8 * k), p.fn || [5, 0, 0]), legF: leg(add(hip, f1, -1 * k), p.ff || [-6, 0, 0]) };
   }
 
@@ -386,19 +400,20 @@ export function plateRig(cfg) {
   // ---- the figure. A kind not in plate paints its own limbs: cfg.arm (L, T, arm, g, far, { hand, p }), cfg.leg (L, T, g,
   // leg, far, p) and cfg.hand (L, at, u, shape, far) stand in for the rig's, and cfg.prof { back, front } for its torso's outline
   const ARM = cfg.arm || drawArm, LEG = cfg.leg || drawLeg, HAND = cfg.hand || stampHand;
-  const FW = cfg.frame || [300, 230, 140, 180];
-  function figure(p, o = {}) {
-    const F = new Frame(FW[0], FW[1], FW[2], FW[3]), g = solve(p), T = (q) => F.P(q);
-    const hq = add(add(g.neck, g.u2, cfg.neck ?? 0.6), [p.hx || 0, -(p.hy || 0)]), hdeg = (p.ht || 0) + 0.4 * (p.lean + (p.curl || 0));
+  const FW = cfg.frame || (Z > 1 ? [380, 300, 180, 240] : [300, 230, 140, 180]);
+  function figure(p0, o = {}) {
+    const F = new Frame(FW[0], FW[1], FW[2], FW[3]), g = solve(p0), p = grow(p0), T = (q) => F.P(q);
+    const hq = add(add(g.neck, g.u2, (cfg.neck ?? 0.6) * Z), [p.hx || 0, -(p.hy || 0)]), hdeg = (p.ht || 0) + 0.4 * (p.lean + (p.curl || 0));
     const hk = p.helm || helmFor(hdeg), H = HELMS[hk], him = helmImg(hk, p.eye || 0), head = !p.helmOff;
     const hpx = T(hq), hx = Math.round(hpx[0] - H.at[0]), hy = Math.round(hpx[1] - H.at[1]);
     const ctx = { F, T, g, p, R, k, head: head && { x: hx, y: hy, H, mt: H.mt && [hx + H.mt[0] + 0.5 - F.ox, hy + H.mt[1] + 0.5 - F.oy] } };
-    const skin=harness(F,g,p,T);
+    const skin = cfg.skin ? cfg.skin(F, g, p, T, ctx) : harness(F,g,p,T);
     const armed = p.wn !== null && cfg.weapon;
-    const weapon = () => { if (armed) F.part((L) => cfg.weapon(L, T(g.armN.hand), g.wu, p, R, ctx), { sep: p.wSep ?? S[1] }); };
+    const WP = (L, h, u, pp) => scaled(Z, () => cfg.weapon(L, h, u, pp, R, ctx));
+    const weapon = () => { if (armed) F.part((L) => WP(L, T(g.armN.hand), g.wu, p), { sep: p.wSep ?? S[1] }); };
     const nearArm = () => F.part((L) => { if(skin)return skin.arm(L,g.armN,false); ARM(L, T, g.armN, g, false, { hand: p.hn, p }); if (cfg.pauldron !== 0) drawPauldron(L, T, g.armN, g, false, p.pz); }, { sep: S[1] });
-    const hook = (name, sep) => { if (cfg[name]) F.part((L) => cfg[name](L, ctx), sep ? { sep } : {}); };
-    if (p.floorW && cfg.weapon && p.floorBack) F.part((L) => { const [x, h, w] = p.floorW; cfg.weapon(L, T([x, -h]), snapU(dir(w)), { ...p, w, lying: 1 }, R, ctx); }, { sep: S[1] });
+    const hook = (name, sep) => { if (cfg[name] && !(skin && skin.own && (cfg.drop || []).includes(name))) F.part((L) => scaled(Z, () => cfg[name](L, ctx)), sep ? { sep } : {}); };
+    if (p.floorW && cfg.weapon && p.floorBack) F.part((L) => { const [x, h, w] = p.floorW; WP(L, T([x, -h]), snapU(dir(w)), { ...p, w, lying: 1 }); }, { sep: S[1] });
     skin?.back();
     hook('back', cfg.backSep);
     if (p.wBack) weapon();
@@ -410,16 +425,17 @@ export function plateRig(cfg) {
     if (!skin && cfg.pauldron !== 0) F.part((L) => drawPauldron(L, T, g.armF, g, true), { sep: S[0] });
     F.part((L) => skin ? skin.chest(L) : drawTorso(L, T, g, p), { sep: S[1] });
     if (!head) F.part((L) => { const q = T(add(g.neck, g.u2, 0.6)); local(L, q, g.u2, g.f2, 5, (a, b) => (Math.abs(b) < 3.4 * wd && a > -0.6 && a < 1.2 ? (a > 0.4 || Math.abs(b) < 2.4 * wd ? VOID : S[3]) : 0)); });   // the gorget, open and empty
+    if (skin && skin.skirt) skin.skirt();
     hook('over', cfg.overSep);
-    if (head) { if(!skin)hook('crest', cfg.crestSep); F.part((L) => skin ? skin.head(L,hpx) : L.blit(him, hx, hy), { sep: S[0] }); }
+    if (head) { if(!skin || skin.own)hook('crest', cfg.crestSep); F.part((L) => { if (!skin || skin.head(L, hpx) === false) L.blit(him, hx, hy); }, { sep: S[0] }); }
     if (p.armBehind) nearArm();
-    if (p.floorW && cfg.weapon && !p.floorBack) F.part((L) => { const [x, h, w] = p.floorW; cfg.weapon(L, T([x, -h]), snapU(dir(w)), { ...p, w, lying: 1 }, R, ctx); }, { sep: S[1] });
+    if (p.floorW && cfg.weapon && !p.floorBack) F.part((L) => { const [x, h, w] = p.floorW; WP(L, T([x, -h]), snapU(dir(w)), { ...p, w, lying: 1 }); }, { sep: S[1] });
     if (p.echo && armed && !p.wBack) echo(F, T, g, p, ctx);
     // cfg.smearUnder: the smear is laid under the weapon (and the near arm), so the blade reads whole on its own trail
     const hs = (o) => (cfg.hardSmear ? { ...o, hard: 1 } : o);
     if (p.smear && cfg.smearUnder) F.part((L) => (p.smear.fan ? drawFan : drawSmear)(L, hs(p.smear), T));
     if (!p.wBack) weapon();
-    if (p.wf !== undefined && cfg.weapon) { F.part((L) => cfg.weapon(L, T(g.armF.hand), snapU(dir(p.wf)), { ...p, far: 1 }, R, ctx), { sep: S[0] }); F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), 'fist', true), { sep: S[0], sepAll: true }); }
+    if (p.wf !== undefined && cfg.weapon) { F.part((L) => WP(L, T(g.armF.hand), snapU(dir(p.wf)), { ...p, far: 1 }), { sep: S[0] }); F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), 'fist', true), { sep: S[0], sepAll: true }); }
     if (p.both !== undefined && armed && !p.wBack) F.part((L) => HAND(L, T(g.armF.hand), unit(g.armF.el, g.armF.hand), p.hf, true), { sep: S[0], sepAll: true });
     if (!p.armBehind) nearArm();
     if(p.recast?.s.id!=='hammerknight')hook('front');
@@ -428,14 +444,18 @@ export function plateRig(cfg) {
     if (p.smear && !cfg.smearUnder) F.part((L) => (p.smear.fan ? drawFan : drawSmear)(L, hs(p.smear), T));
     if (p.streak) F.part((L) => drawStreak(L, hs(p.streak), T));
     if (p.wisp) F.part((L) => drawWisp(L, T(p.wisp.at), p.wisp.t));
+    if (skin && skin.after) skin.after();
     if (!p.air) for (let y = F.oy; y < F.h; y++) for (let x = 0; x < F.w; x++) F.img.px(x, y, 0);
     const pre = cfg.selout === 'ramp' && F.img.d.slice();
-    F.finish({selout:!skin && !pre});
+    F.finish({selout:(!skin || skin.own) && !pre});
     if (pre) rampSelout(F, pre);
     if (cfg.glow) { const L = F.layer(); cfg.glow(L, ctx); F.img.blit(L, 0, 0); }
     if (!p.air) for (let x = 0; x < F.w; x++) F.img.px(x, F.oy, 0);
     if (o.dissolve) dissolve(F.img, o.dissolve, 5);
-    F.g = g;
+    F.g = g; F.tipAt = add0(g.armN.hand, g.wu, (cfg.wlen ?? 26) * Z); if (cfg.sim) F.simOf = (an) => { for (const fr of an.frames) { fr.p = { ...fr.p }; delete fr.p.sim; } swingClear(an); return cfg.sim(an, 'move', R); };
+    // (rx: a frame keyed with the body a way off its root is drawn back onto it, and the clip carries that way as root
+    // motion instead: see reroot)
+    if (p0.rx) F.ox += Math.round(p0.rx * Z);
     return F;
   }
   // afterimages of the weapon (p.echo: the angles it passed through, oldest first), in the smear's own tones, the older
@@ -444,7 +464,7 @@ export function plateRig(cfg) {
     F.part((L) => {
       const ws = p.echo, n = ws.length;
       ws.forEach((ew, j) => {
-        const E = F.layer(); cfg.weapon(E, T(g.armN.hand), snapU(dir(ew)), { ...p, w: ew, echo: 1 }, R, ctx);
+        const E = F.layer(); scaled(Z, () => cfg.weapon(E, T(g.armN.hand), snapU(dir(ew)), { ...p, w: ew, echo: 1 }, R, ctx));
         for (let i = 0; i < E.d.length; i++) {
           if (!(E.d[i] >>> 24)) continue; const x = i % F.w, y = (i / F.w) | 0;
           if (j < n - 1 && !cfg.hardSmear && bayer(x, y) < 0.5) continue;
@@ -455,14 +475,14 @@ export function plateRig(cfg) {
     });
   }
   // where the weapon's point is in a pose (world space, y down)
-  const tipOf = (p, l = cfg.wlen ?? 26) => { const g = solve(p); return add(g.armN.hand, g.wu, l); };
+  const tipOf = (p, l = cfg.wlen ?? 26) => { const g = solve(p); return add(g.armN.hand, g.wu, l * Z); };
 
   // ---- secondary motion: cloth on springs driven by how the neck and the hip really move, tick by tick, through the
   // clip (root motion included), so it lags the body, overshoots and settles after it
   const SPR = cfg.springs || {};
   function secondary(frames, loop) {
     const ticks = [], n = frames.length; let x0 = 0;
-    frames.forEach((fr, i) => { const g = solve(fr.p); for (let t = 0; t < fr.dur; t++) ticks.push({ i, neck: [g.neck[0] + x0, g.neck[1]], hip: [g.hip[0] + x0, g.hip[1]] }); x0 += fr.adv || 0; });
+    frames.forEach((fr, i) => { const g = solve(fr.p); for (let t = 0; t < fr.dur; t++) { const xr = x0 - (fr.p.rx || 0) * Z; ticks.push({ i, neck: [g.neck[0] + xr, g.neck[1]], hip: [g.hip[0] + xr, g.hip[1]] }); } x0 += (fr.adv || 0) * Z; });
     for (const [field, [key, K, Cd, gx, gy]] of Object.entries(SPR)) {
       let th = 0, v = 0; const out = new Array(n).fill(0), cnt = new Array(n).fill(0), cyc = loop ? 3 : 1;
       for (let c = 0; c < cyc; c++) for (let i = 0; i < ticks.length; i++) {
@@ -475,7 +495,7 @@ export function plateRig(cfg) {
     }
     return frames;
   }
-  const finish = (A) => { for (const an of Object.values(A)) secondary(an.frames, an.loop); return A; };
+  const finish = (A) => { for (const an of Object.values(A)) secondary(an.frames, an.loop); if (cfg.sim) for (const [name, an] of Object.entries(A)) cfg.sim(an, name, R); return A; };
   const STAND = cfg.stand || {}, P = (o) => { const r = { ...STAND, ...o }; if (o.an) delete r.anT; if (o.af || o.both !== undefined) delete r.afT; if (o.anT) delete r.an; if (o.afT) delete r.af; return r; };
   // a marching foot: planted pl frames of n, carried back `adv` a frame (root motion is taken as a frame is left), then
   // swung through low; the heel peels on the last planted frame (the ankle lifts, the toe stays down)
@@ -485,10 +505,18 @@ export function plateRig(cfg) {
     const sw = n - pl, j = i - pl, t = (j + 1) / (sw + 1), lift = o.lift || [2.6, 4.4, 2.4], pit = [20, 4, -12];
     return [lerp(X0 - A * (pl - 1), X0, t), lift[Math.min(j, lift.length - 1)], pit[Math.min(j, 2)]];
   };
-  const kindOf = (anims) => ({ look: null, anims: () => finish(anims()), draw: (p, o) => figure(p, o) });
+  // a lunge keyed by sending the hips out over the front foot leaves the man a body ahead of the place the game holds
+  // him at (his own box, where a blow must land). reroot hands that way to the clip's root motion: each frame is drawn
+  // back onto its root (rx), the way it stood off is taken as the frame before it is left, and its boxes and points
+  // move with it. A wall stops the body now, as it should.
+  const reroot = (frames) => { const b = frames[0].p.hip[0]; let was = 0;
+    frames.forEach((fr, i) => { const dx = Math.round(fr.p.hip[0] - b); if (dx) { fr.p = { ...fr.p, rx: dx }; if (Array.isArray(fr.hit)) fr.hit = [fr.hit[0] - dx, ...fr.hit.slice(1)]; if (Array.isArray(fr.pt)) fr.pt = [fr.pt[0] - dx, ...fr.pt.slice(1)]; }
+      if (i > 0 && dx !== was) frames[i - 1].adv = (frames[i - 1].adv || 0) + dx - was; was = dx; });
+    return frames; };
+  const kindOf = (anims) => ({ look: null, anims: () => growClips(finish(anims()), Z), draw: (p, o) => figure(p, o) });
   // jump and land for a kind on this rig (tools/art/foes/_garrison.mjs airOf), its cloth set swinging by the springs
-  const air = (kd, o = {}) => withAir(kd, { strip: Object.keys(SPR), after: (an) => { secondary(an.frames, an.loop); return an; }, ...o });
-  const R = { cfg, S, B, k, wd, st, G, solve, figure, tipOf, secondary, finish, P, stepFoot, kindOf, air, piece, stampHand, HELMS };
+  const air = (kd, o = {}) => withAir(kd, { strip: [...Object.keys(SPR), 'sim'], after: (an) => { secondary(an.frames, an.loop); if (cfg.sim) cfg.sim(an, 'air', R); return an; }, ...o });
+  const R = { cfg, Z, S, B, k, wd, st, G, solve, figure, tipOf, secondary, finish, P, stepFoot, reroot, kindOf, air, piece, stampHand, HELMS };
   // Expose the same part painters to the detached poses, without the weapon.
   R.parts = (F, g, p, T) => ({
     part: fn => F.part(fn, { sep: S[0] }),
@@ -508,6 +536,34 @@ export function plateRig(cfg) {
   });
   R.limbs = { arm: drawArm, leg: drawLeg };   // the rig's own limbs, for a kind whose cfg.arm / cfg.leg paints over them
   return R;
+}
+const swingClear = (an) => an;
+// cfg.Z: a pose keyed for a man of the hero's size, given to a bigger one. Every length in it grows (where the hips,
+// the feet and the hands are, how far along the weapon the far hand sits, where a loose helm or a dropped weapon lies);
+// angles stay. The rig grows its bones and plates by the same number, so the pose is the same pose, drawn larger with
+// more in it (nothing is scaled as a bitmap).
+const GROWN = new WeakMap();
+export function growPose(p, Z) {
+  if (Z === 1 || !p) return p; if (GROWN.has(p)) return GROWN.get(p);
+  const q = { ...p }, v2 = (a) => a && [a[0] * Z, a[1] * Z, ...a.slice(2)];
+  for (const key of ['hip', 'fn', 'ff', 'anT', 'afT', 'floorW', 'sd']) if (Array.isArray(q[key])) q[key] = v2(q[key]);
+  for (const key of ['both', 'hx', 'hy']) if (typeof q[key] === 'number') q[key] *= Z;
+  if (q.helmOff) q.helmOff = { ...q.helmOff, x: q.helmOff.x * Z, h: q.helmOff.h * Z };
+  if (q.wisp) q.wisp = { ...q.wisp, at: [q.wisp.at[0] * Z, q.wisp.at[1] * Z] };
+  if (q.streak) q.streak = { ...q.streak, len: q.streak.len * Z };
+  if (q.lines && typeof q.lines === 'object') q.lines = { ...q.lines, len: q.lines.len * Z };                  // (its `at` is a solved point already)
+  if (Array.isArray(q.bkAt)) q.bkAt = [q.bkAt[0] * Z, q.bkAt[1] * Z, ...q.bkAt.slice(2)];                        // a buckler loose in the air
+  if (Array.isArray(q.spill)) q.spill = q.spill.map((a) => [a[0] * Z, a[1] * Z, ...a.slice(2)]);                  // javelins spilt on the floor
+  if (q.shroud) q.shroud = { ...q.shroud, top: q.shroud.top.map((a) => [a[0] * Z, a[1] * Z]), peaks: (q.shroud.peaks || []).map((a) => [a[0] * Z, a[1] * Z]) };
+  if (q.smear && !q.smear.fan) q.smear = { ...q.smear, w: q.smear.w * Z };
+  q.Z = Z; GROWN.set(p, q); return q;
+}
+// the clips' own numbers the game reads (root motion, the blows' boxes, the events' points) grow with him
+export function growClips(A, Z) {
+  if (Z === 1) return A; const box = (b) => (Array.isArray(b) ? b.map((v) => Math.round(v * Z)) : b);
+  for (const an of Object.values(A)) { if (an._grown) continue; an._grown = true; if (Array.isArray(an.box)) an.box = box(an.box);
+    an.frames = an.frames.map((fr) => { const r = { ...fr }; if (fr.adv) r.adv = +(fr.adv * Z).toFixed(3); if (Array.isArray(fr.hit)) r.hit = box(fr.hit); if (Array.isArray(fr.pt)) r.pt = box(fr.pt); return r; }); }
+  return A;
 }
 // palette-locked sel-out (cfg.selout 'ramp'): the outline pixels on the lit side (over the top of a part, ahead of its
 // front) take the dark of the very ramp they border, so a lit plate is edged in its own blue and a lit cloth in its own

@@ -66,7 +66,7 @@ const colours={
 };
 const families={
  bones:'bone marrow',spectres:'lilac veil',heads:'jade coil',gaol:'iron link',glutton:'red blood',
- knights:'iron blade',sworn:'iron blade',regents:'brass crest',pestilence:'leaf spore',oathbound:'ice moon',servants:'bronze splint',
+ knights:'iron blade',ironguard:'iron blade',sworn:'iron blade',regents:'brass crest',pestilence:'leaf spore',oathbound:'ice moon',servants:'bronze splint',
  constructs:'brass gear',mimics:'red tooth',casters:'lilac glyph',bats:'rose bat',beasts:'bone claw',
  razorbacks:'bronze horn',hellbrood:'flame coal',silk:'pearl mesh',carapace:'leaf barb',moonfang:'ice moon',
  insects:'brass wing',plants:'leaf vine',slimes:'jade bubble',deep:'sea foam',drakes:'flame flare',

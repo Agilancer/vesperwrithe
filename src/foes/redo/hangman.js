@@ -1,0 +1,103 @@
+// The Hangman, remade (painted by tools/art/foes/redo/gaol/hangman.mjs). He keeps off (80 to 150 px), without hurry:
+//   cast      the noose lifted and turned over his head, round and round; let go at the neck, the rope paying out
+//             behind it back to his hand. Cut the noose out of the air, or be elsewhere
+// and two things of his own:
+//   castTrip  he stoops and slings a weighted line out low along the floor (it lies there slack: a rune along it),
+//             gathers its end in both fists, and throws himself back on it: the line snaps taut at the shin and
+//             whoever is standing on the ground along it is thrown down. Jump as he heaves
+//   wrench    his ward. A blow at him from the front finds a turn of rope thrown over the blade: it is hauled down
+//             and aside (the blow is turned) and the hero is dragged a step past his guard. It does nothing for his
+//             back, and his hands are full for a while afterwards
+// A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
+const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_hangman_s_' + n + '_' + i);
+const NOOSE = N('noose', 2), ROPE = N('rope', 2);
+const FROCK = ['#170d10', '#170d10', '#170d10', '#2b1814', '#45271a'], SACK = ['#3a2232', '#593a41', '#7b5b4d', '#9e815c', '#c3a674'], HEMP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'];
+const FREE = { idle: 1, walk: 1, back: 1 }, SPEED = 0.55, LO = 80, HI = 150;
+const sgn = (v) => (v < 0 ? -1 : 1);
+function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return false; F.anim(e, anim, true); e.state = state; e.fi = -1; e.hd = false; return true; }
+const rest = (e, F, cd) => { F.releaseToken(e); F.anim(e, 'idle'); e.state = 'idle'; e.fi = -1; if (cd !== undefined) e.cd = cd; };
+const dmgOf = (e, F, k = 1) => Math.max(1, Math.round(F.st(e).atk * k));
+
+// ---- his rope: knots of it laid along a line (a to b on the screen), sagging by `sag`
+function lay(ctx, s, F, ax, ay, bx, by, sag) { const n = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / 5)); for (let i = 0; i <= n; i++) { const t = i / n; F.drawFrame(ctx, s, ROPE[i & 1], ax + (bx - ax) * t, ay + (by - ay) * t + Math.sin(t * Math.PI) * sag, false, null); } }
+function drawNoose(ctx, s, sx, sy, F) { const e = s.from; if (e && !e.dead && !e.dying) lay(ctx, s, F, sx + (e.x + e.face * 14 - s.x), sy + (e.y - 50 - s.y), sx, sy, 6); F.drawFrame(ctx, s, NOOSE[(s.t >> 2) & 1], sx, sy, s.vx < 0, null); }
+function noose(e, F, x, y) {
+  const p = F.p, g = 0.1, T = F.clamp(Math.abs(F.dx(e)) / 3, 20, 50);
+  F.shoot(e, { x, y, vx: F.clamp((p.x - x) / T, -4, 4), vy: (p.y - 44 - y - 0.5 * g * T * T) / T, g, r: 5, life: 80, parry: true, draw: drawNoose }); F.sfx('swing');
+}
+// the trip-line: slack on the floor, then taut at the shin for a moment
+function drawLine(ctx, s, sx, sy, F) { const e = s.from, taut = s.t >= s.at && s.t < s.at + 8; if (!e || e.dead || e.dying) return; lay(ctx, s, F, sx, sy - (taut ? 12 : 8), sx + s.dir * s.len, sy - (taut ? 9 : 1), taut ? -1 : 4); }
+function lineRun(s, F) {
+  const p = F.p, e = s.from; if (!e || e.dead || e.dying || e.state !== 'castTrip') { s.dead = true; return; }
+  if (s.t === s.at) { F.sfx('chainrun'); F.shake(2); }
+  if (s.t >= s.at && s.t < s.at + 6 && !s.hd && !p.dead && p.onGround !== false && (p.x - s.x) * s.dir > 6 && (p.x - s.x) * s.dir < s.len && Math.abs(p.y - s.y) < 10) { s.hd = true; F.hurt(s.dmg2, s.x); p.vx = -s.dir * 2.5; p.vy = -3; p.onGround = false; }
+  if (s.t > s.at + 10) s.dead = true;
+}
+function onKey(e, F, i) {
+  const an = F.an(e), q = an && an.pt && an.pt[i], x = q ? e.x + e.face * q[0] : e.x, y = q ? e.y + q[1] : e.y - 50;
+  if (e.state === 'cast') { if (i === 2) F.telegraph(e, 'glint', 18, { hold: false }); if (i >= 1 && i <= 5 && F.seen(e, 20)) F.sfx('swing'); if (i === 7) noose(e, F, x, y); }
+  else if (e.state === 'castTrip') {
+    if (i === 3) { const f = F.floorAt(e.x, e.y - 8, e.y + 8) ?? e.y; F.rune(e.x + e.face * 80, f, 28, { w: 70 }); e.line = F.shoot(e, { x: e.x + e.face * 14, y: f, r: -999, ghost: true, dir: e.face, len: 132, at: 9999, draw: drawLine, life: 90, dmg2: dmgOf(e, F, 1.1), think: lineRun }); F.sfx('swing'); }
+    else if (i === 5) F.telegraph(e, 'heavy', 10, { hold: false });
+    else if (i === 7 && e.line && !e.line.dead) e.line.at = e.line.t + 1;
+  } else if (e.state === 'wrench') { if (i === 2) F.sfx('chainrun'); }
+}
+
+function free(e, F) {
+  const p = F.p;
+  if (!F.aware(e) || p.dead) { if (e.state !== 'idle') rest(e, F); return; }
+  const dx = F.dx(e), adx = Math.abs(dx); F.face(e);
+  if (e.cd <= 0 && adx < 200 && F.seen(e, 4)) {
+    const mv = !e.tcd && adx < 140 && Math.abs(F.dy(e)) < 16 && p.onGround !== false ? 'castTrip' : 'cast';
+    if (play(e, F, mv)) { e.cd = F.irnd(80, 130); if (mv === 'castTrip') e.tcd = 300; return; }
+  }
+  const want = adx > HI ? 1 : adx < LO ? -1 : 0;
+  if (!want) { if (e.state !== 'idle') { F.anim(e, 'idle'); e.state = 'idle'; } return; }
+  if (e.state === 'idle') F.anim(e, 'walk'); e.state = want > 0 ? 'walk' : 'back';
+  if (F.step(e, e.face * want * SPEED) !== 0) { F.anim(e, 'idle'); e.state = 'idle'; }
+}
+
+export default {
+  kind: 'hangman',
+  stats: { fluid: 'blood' },
+  cloth: [
+    // the frock's two tails, the hood's tail, the short end of rope off the gibbet's ring
+    { at: 'tailF', w: [4, 4, 4, 3, 3], seg: 3, ramp: FROCK, layer: 'back', g: 0.3, drag: 0.86, behind: -3, hold: 12 },
+    { at: 'tailN', w: [5, 5, 5, 4, 4, 3], seg: 3, ramp: FROCK, layer: 'back', g: 0.32, drag: 0.86, behind: -4, hold: 12 },
+    { at: 'hood', w: [3, 3, 2, 2, 1], seg: 3, ramp: SACK, layer: 'back', g: 0.2, drag: 0.88, behind: -2, hold: 12 },
+    { at: 'end', w: [2, 2, 2, 2, 2, 2], seg: 2, ramp: HEMP, bob: { r: 2, ramp: HEMP }, layer: 'front', g: 0.3, drag: 0.9, hold: 12 },
+  ],
+  init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(40, 80); e.kb = 0; e.pz = 0; e.wcd = 0; e.tcd = 110; e.fi = -1; },
+  think(e, F) {
+    const an = F.an(e); if (!an) return;
+    if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
+    if (e.cd > 0) e.cd--; if (e.wcd > 0) e.wcd--; if (e.tcd > 0) e.tcd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
+    const i = F.frame(e); if (i !== e.fi) { e.fi = i; onKey(e, F, i); }
+    const s = e.state;
+    if (FREE[s]) { free(e, F); return; }
+    if (F.done(e)) rest(e, F, s === 'wrench' ? Math.max(e.cd, 30) : s === 'hurt' ? Math.max(e.cd, 12) : undefined);
+  },
+  hit(e, dmg, a, F) {
+    const p = F.p;
+    if (e.state === 'wrench') return F.frame(e) > 4;
+    if (!e.wcd && (FREE[e.state] || e.state === 'cast') && (p.x - e.x) * e.face > 0 && Math.abs(p.x - e.x) < 80 && !(a && a.quiet) && !e.mv) {
+      // a turn of rope over the blade: down and aside, and he is dragged a step with it
+      e.wcd = 300; F.releaseToken(e); e.tg = null; F.anim(e, 'wrench', true); e.state = 'wrench'; e.fi = -1; F.sfx('deny');
+      const d = sgn(e.x - p.x); if (!F.wallAt(p.x + d * 16, p.y, 6, 40)) p.x += d * 10; p.vx = d * 2.5;
+      return false;
+    }
+    if (e.hp - dmg <= 0) return true;
+    e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt';
+    if ((a && a.cls === 'heavy') || e.pz >= e.hpMax * 0.2 * (busy ? 2 : 1)) {
+      e.pz = 0; F.releaseToken(e); e.tg = null; F.anim(e, 'hurt', true); e.state = 'hurt'; e.fi = -1; e.kb = sgn(e.x - p.x) * 2; e.cd = Math.max(e.cd, 12);
+    }
+    return true;
+  },
+  die(e, F) { F.releaseToken(e); e.tg = null; e.box = null; e.vx = 0; F.anim(e, 'death', true); e.state = 'death'; e.fi = -1; return true; },
+  dieThink(e, F) {
+    const i = F.frame(e); if (i !== e.fi) { e.fi = i; if (i === 3) F.sfx('creak'); else if (i === 5) { F.sfx('thud'); F.sfx('knock'); F.spawnFx('dust', e.x + e.face * 8, e.y); } }
+    if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + Math.max(1, e.vy) + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
+    if (F.done(e)) F.gone(e);
+  },
+  draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); },
+};
