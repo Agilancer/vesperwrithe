@@ -75,7 +75,7 @@ const ROOM = {
   },
   // The Chandlery: the shop at the foot of the Chainmarket's stair, where a ship could be fitted from truck to keel, and
   // the heads of all the ones that came to nothing are kept on the wall.
-  wharf_4(r, K) { K.air(1, 2, 78, 22).solid(24, 2, 78, 6); crossWall(r, 42); flight(K, 39, 22, 21, -1); lip(K, 17, 18); K.candles(23, 8, 48, 70); },
+  wharf_4(r, K) { K.air(1, 2, 78, 22).solid(28, 2, 78, 6); crossWall(r, 42); flight(K, 39, 22, 21, -1); lip(K, 17, 18); K.candles(23, 8, 48, 70); },
   // The crane loft: quiet. The tread wheel that works the quay's crane, the stair up from the quay beside it.
   wharf_5(r, K) { over(r, { fx: 0.8, y: 96 }, { up: 60 }); K.air(1, 2, 38, 22); K.candles(23, 5, 35); K.ent('vessel', 32, 23, { what: 'life', id: r.id }); },
   // The Barge Basin: the quay stops at deep water. Across it on the moored barges and a mooring dolphin, along the side of

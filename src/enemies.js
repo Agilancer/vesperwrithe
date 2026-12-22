@@ -636,7 +636,7 @@ export function drawProps(ctx, cx, cy) {
 function drawBar(ctx, e, cx, cy) {
   const x0 = e.x0 * TILE - cx, y0 = e.y0 * TILE - cy, w = (e.x1 - e.x0 + 1) * TILE, h = (e.y1 - e.y0 + 1) * TILE, x = e.x - cx, y = e.y - cy, g = !!ART.atlases.gates, k = e.kind;
   if (e.look) { if (!e.open) draw(ctx, e.atlas || 'phobos', e.look, x, y); return; }   // a land's own gates (src/phobos.js), drawn whole while shut
-  if (k === 'grate') { if (g) draw(ctx, 'gates', 'grate', x, y); else for (let i = 0; i < 4; i++) { ctx.fillStyle = '#232a40'; ctx.fillRect(x0 + 1 + i * 4, y0, 2, h); } }
+  if (k === 'grate') { if (g) { if (h > 64) { ctx.save(); ctx.beginPath(); ctx.rect(x0 - 8, y0, w + 16, h - 64); ctx.clip(); draw(ctx, 'gates', 'grate', x, y - h + 64); ctx.restore(); } draw(ctx, 'gates', 'grate', x, y); } else for (let i = 0; i < 4; i++) { ctx.fillStyle = '#232a40'; ctx.fillRect(x0 + 1 + i * 4, y0, 2, h); } }
   else if (k === 'portc') { if (!e.open) { if (g) draw(ctx, 'gates', 'portc', x, y); else { ctx.fillStyle = '#3a4560'; ctx.fillRect(x0, y0, w, h); } } }
   else if (k === 'seal') { if (!e.open) draw(ctx, 'props', 'seal', x, y); }
   else if (k === 'gaol' || k === 'keep') { if (!e.open) { if (g) draw(ctx, 'gates', k === 'gaol' ? 'sealGaol' : 'sealKeep', x, y); else { ctx.fillStyle = '#141828'; ctx.fillRect(x0 - 8, y0 - 16, w + 16, h + 16); } } }

@@ -11,6 +11,7 @@
 //   return B.done()
 import { Town, M, ST, OAK, IR, GD, BZ, E, F, A, Img, hash, rng, clamp, vnoise, lerp, inPoly, quad, disc, worn, inRect, arch, ring, stand, TILE, C, open, string, quoins, loop, lancet, still } from './phobos/works.mjs';
 import { T } from '../../src/rooms.js';
+import { leafOf } from './phobos/gates.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, LS = E.lampstone, FS = E.firestone;
 
 // ---------------------------------------------------------------- a colour n steps up its own ramp
@@ -105,15 +106,18 @@ export class Mason {
       K.tint((x, y) => { if (!IN(x, y)) return 0; const e = y - line(x) - th; return e < 9 ? -0.9 * (1 - e / 9) : 0; });
     } else if (kind === 'corbels') { for (let a = 22; a < L; a += 32) { const x = d > 0 ? X + a : X - a, y = line(x) + th - 4; for (let j = 0; j < 3; j++) K.slab(quad(x - 7 + j, y + j * 6, 14 - j * 2, 6), S.trim, { z: 9 - j * 3, bev: 1.6, h: 2.2, t: -j * 0.3 }); }
     } else if (kind === 'posts') { for (let a = 40; a < L - 8; a += 74) { const x = d > 0 ? X + a : X - a, y = line(x) + th - 2, F0 = this.floorUnder(x, y + 4); if (F0 - y < 14 || F0 - y > 260 || (f.clear || []).some(([a0, a1]) => x > a0 && x < a1)) continue; K.timber(x, y, x, F0, 8, WD.oak, { sq: 1, z: 2, wob: 0.3 }); K.slab(quad(x - 6, F0 - 5, 12, 5), S.trim, { z: 5, bev: 1.6 }); if (F0 - y > 44) K.timber(x, y + 34, x + d * 26, line(x + d * 26) + th, 5, WD.dark, { sq: 1, z: 3, wob: 0.2 }); } }
-    const rail = f.rail ?? S.rail, up = f.lift || 0; if (rail === 'none') return; const hgt = 27, mt = rail === 'timber' ? WD.oak : M.iron, w = rail === 'timber' ? 3.4 : 2; for (let a = f.low ? 12 - (rail === 'timber' ? 48 : 48) : 12; a < L; a += rail === 'timber' ? 16 : 24) { const x = d > 0 ? X + a : X - a; K.timber(x, line(x) + 2, x, line(x) - hgt, w, mt, { z: 8 + up, wob: 0, rough: 0, sq: rail === 'timber' ? 1 : 0 }); }
+    const rail = f.rail ?? S.rail, up = f.lift ?? S.lift ?? 0; if (rail === 'none') return; const hgt = 27, mt = rail === 'timber' ? WD.oak : M.iron, w = rail === 'timber' ? 3.4 : 2; for (let a = f.low ? 12 - (rail === 'timber' ? 48 : 48) : 12; a < L; a += rail === 'timber' ? 16 : 24) { const x = d > 0 ? X + a : X - a; K.timber(x, line(x) + 2, x, line(x) - hgt, w, mt, { z: 8 + up, wob: 0, rough: 0, sq: rail === 'timber' ? 1 : 0 }); }
     const p = (a) => [d > 0 ? X + a : X - a, Y - a - hgt]; const a0 = f.low ? -44 : 6; K.timber(...p(a0), ...p(L - 2), rail === 'timber' ? 4.4 : 3, mt, { z: 11 + up, wob: 0, rough: 0, sq: 1, t: 0.9 }); if (rail === 'iron') K.timber(p(a0 + 2)[0], p(a0 + 2)[1] + 13, p(L - 4)[0], p(L - 4)[1] + 13, 1.8, mt, { z: 9 + up, wob: 0, rough: 0 });
     // a post at its foot and at its head: never half way, where it runs on through a floor
     for (const [a, fy] of [...(f.low ? [] : [[4, Y + 2]]), ...(f.high ? [] : [[L - 1, Y - L + 2]])]) { const [x, y] = p(a); K.timber(x, fy, x, y - 5, 6, mt, { z: 9 + up, wob: 0, rough: 0, sq: 1 }); K.slab(disc(x, y - 7, 4), rail === 'timber' ? WD.pale : M.iron, { box: [x - 5, y - 12, x + 5, y - 2], z: 12 + up, bev: 3, h: 4 }); }
   }
-  // ---- the head of a gate that stands in a cross wall (its bar's `head`: src/areakit.js crossWall): the lintel, the corbels it lies on, and the foot of the leaf hanging in its slot when it has been drawn up
+  // ---- the head of a gate that stands in a cross wall (its bar's `head`: src/areakit.js crossWall): the lintel, the foot of the leaf hanging in its slot when it has been drawn up (the leaf's own, tools/art/phobos/gates.mjs), and the shoe it comes down on
   gateHeads(K) { for (const b of this.bars || []) { if (!b.head) continue; const Y = b.y0 * TILE, tr = TRIM; let l = b.x0, r = b.x1; while (l > b.x0 - 2 && this.sol(l - 1, b.y0 - 1)) l--; while (r < b.x1 + 2 && this.sol(r + 1, b.y0 - 1)) r++; const X = l * TILE, X1 = (r + 1) * TILE, c = (b.x0 + b.x1 + 1) * TILE / 2;
     K.slab(quad(X - 3, Y - 15, X1 - X + 6, 15), tr, { z: 20, bev: 2.6, h: 4, t: (x) => ((round(x - X) + 290) % 29 < 1 ? -1.4 : 0) }); K.slab(quad(X - 5, Y - 19, X1 - X + 10, 5), tr, { z: 23, bev: 1.8, h: 2.6 }); if (b.kind === 'dark') continue;
-    K.slab(quad(c - 11, Y - 11, 22, 11), { ...M.iron, rim: undefined, b: 1.2 }, { z: 23, bev: 1.4 }); K.slab([[c - 7, Y - 8], [c + 7, Y - 8], [c + 7, Y + 3], [c + 3, Y + 9], [c, Y + 3], [c - 3, Y + 9], [c - 7, Y + 3]], M.iron, { z: 27, bev: 2, h: 3 }); } }
+    const F = (b.y1 + 1) * TILE, L = b.look && leafOf(b.look); K.slab(quad(c - 15, F, 30, 6), { ...M.iron, rim: undefined, b: 2.2 }, { z: 16, bev: 1.4 });
+    K.after.push((I) => { for (let x = c - 13; x < c + 13; x++) for (let y = Y - 10; y < Y; y++) I.px(x, y, E.deep[y < Y - 8 || x < c - 11 ? 0 : 1]); if (L) for (let j = 0; j < 14; j++) for (let i = 0; i < L.w; i++) { const p = L.get(i, L.h - 14 + j); if (p >>> 24) I.px(c - (L.w >> 1) + i, Y - 9 + j, p); } for (let x = c - 11; x < c + 11; x++) { I.px(x, F + 2, E.iron[0]); I.px(x, F + 3, E.iron[1]); } }); } }
+  // and on the wall behind, the way through it: a jamb each side, the dusk of the passage between
+  gateReveals() { for (const b of this.bars || []) { if (!b.head) continue; const K = this.K, Y = b.y0 * TILE, F = (b.y1 + 1) * TILE, c = (b.x0 + b.x1 + 1) * TILE / 2, h = max(17, (b.x1 - b.x0 + 1) * 8 + 3); K.tint((x, y, z) => (y >= Y && y < F && abs(x + 0.5 - c) < h ? -1 - (abs(x + 0.5 - c) > h - 5 ? 0.6 : 0) : 0)); for (const s of [-1, 1]) for (let y = F, k = 0; y > Y; y -= 13, k++) { const t = max(Y, y - 13), w = k % 2 ? 8 : 12; K.slab(quad(s > 0 ? c + h : c - h - w, t, w, y - t - 0.4), TRIM, { z: 14, bev: 1.8, h: 2.6, t: (hash(k, c) - 0.5) * 0.7 - 0.5 }); } } }
   // ---- ledges he can jump up through. this.ledges['x0,y'] names a run's kind; else S.plat: timber, stone, slab (stone carried by what is painted under it), iron, chain
   plats(K) {
     for (const [y, x0, x1] of this.runs((x, y) => this.at(x, y) === T.PLAT && !this.mask(x, y))) { const kind = this.ledges[x0 + ',' + y] || this.S.plat; if (kind === 'own') continue; const X = x0 * TILE, X1 = (x1 + 1) * TILE, w = X1 - X, Y = y * TILE, wl = this.sol(x0 - 1, y), wr = this.sol(x1 + 1, y);
@@ -138,7 +142,7 @@ export class Mason {
     if (!lo) { const cx = west ? 0 : W, cy = top - 9, R0 = 14, R1 = 22; K.field([cx - R1 - 1, cy - R1 - 1, cx + R1 + 1, cy], (x, y) => { const q = hypot(x + 0.5 - cx, y + 0.5 - cy); return y < cy && q < R1 && q >= R0; }, (x, y) => { const q = hypot(x + 0.5 - cx, y + 0.5 - cy); return 13 + min(q - R0, R1 - q, 2); }, S.trim, { t: (x, y) => { const a = (atan2(cy - y, abs(x + 0.5 - cx)) / (PI / 2)) * 4; return a % 1 < 0.1 ? -1.5 : floor(a) % 2 ? 0.2 : -0.3; } }); K.field([cx - R0, cy - R0, cx + R0, cy], (x, y) => y < cy && hypot(x + 0.5 - cx, y + 0.5 - cy) < R0, () => 4, C.deep, {}); }
   }
   // ---- done: the pictures, and what the game shows alive in them
-  back() { for (const f of this.flights) this.under(f); this.bearers(); this.K.put('back', { moon: this.S.moon }); for (const f of this.late) f(); return this; }
+  back() { this.gateReveals(); for (const f of this.flights) this.under(f); this.bearers(); this.K.put('back', { moon: this.S.moon }); for (const f of this.late) f(); return this; }
   // what each candle of the room lights, kept apart from the picture: a patch for the wall behind and one for the masonry,
   // laid over them while it burns (tools/bake_rooms.mjs, src/enemies.js drawPools)
   pools() { const R = 104, out = [], { P } = this; for (const e of this.r.ents.filter((q) => q.type === 'candle')) { const l = { in: this.storey(e.x, e.y - 30), x: e.x, y: e.y - 32, z: 26, r: 98, k: 1.25, key: 1, rake: 1 }, p = { at: [e.x, e.y] };

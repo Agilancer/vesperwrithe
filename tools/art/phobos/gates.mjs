@@ -3,41 +3,39 @@
 // room). One atlas, `phobos`, loaded with the game. A gate frame is drawn with its foot at the floor and its middle
 // on the barred column (16 px wide, 80 tall: five rows).
 import { Img, Atlas } from '../px.mjs';
-import { ENV as E, ARMS as AR, ZOMBIE as Z } from '../palette.mjs';
+import { ENV as E, ARMS as AR, ZOMBIE as Z, FOES_DEAD as PB } from '../palette.mjs';
+import { Town, M, A } from '../town_light.mjs';
+import { disc } from '../woods_works.mjs';
 import { idx } from '../env.mjs';
-import { Shape, render, skull, chainV } from '../tiles.mjs';
+import { Shape, render, skull } from '../tiles.mjs';
 
 const T = (R, t) => idx(R, t), OL = E.deep[0];
-const frame = (w = 20, h = 82) => new Img(w, h);
-// upright bars with pointed feet and riveted bands: the portcullis kind
-function grille(R, b, o = {}) {
-  const w = o.w || 20, h = 82, img = frame(w, h), n = o.n || 4;
-  for (let k = 0; k < n; k++) { const x = 2 + Math.round((k * (w - 6)) / (n - 1)); for (let y = 0; y < h - 4; y++) { img.px(x, y, T(R, b)); img.px(x + 1, y, T(R, b + 1)); } img.px(x, h - 4, T(R, b + 2)); img.px(x + 1, h - 4, T(R, b)); img.px(x, h - 3, T(R, b + 1)); }
-  for (const y of o.bands || [6, 36]) for (let x = 0; x < w; x++) { img.px(x, y, T(R, b + 2)); img.px(x, y + 1, T(R, b)); img.px(x, y + 2, T(R, b - 1)); if (x % 5 === 2) img.px(x, y + 1, T(R, b + 3)); }
-  return img;
-}
-// a leaf of boards: planks, iron straps, a lock plate
-function leaf(Wd, b, o = {}) {
-  const w = o.w || 18, h = 82, img = frame(w, h);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) img.px(x, y, T(Wd, b + (x % 5 === 4 ? -1 : 0) + (x === w - 1 ? 1 : x === 0 ? -1 : 0)));
-  for (const y of o.straps || [8, 40, 70]) for (let x = 0; x < w; x++) { img.px(x, y, T(o.I || E.iron, 3)); img.px(x, y + 1, T(o.I || E.iron, 2)); img.px(x, y + 2, T(o.I || E.iron, 1)); }
-  return img;
-}
+// ---- the leaves, built as everything else in the city is (one relief, tools/art/town_light.mjs). Each comes down out of its slot
+const { sin, cos, floor, ceil, round, abs, max, min, sqrt, hypot, PI } = Math, GH = 82, mod = (a, b) => ((a % b) + b) % b, rq = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+const made = (w, fn) => { const P = { W: w, H: GH, FLY: GH, back: new Img(w, GH), lamps: [], lights: [], moon: 0.8 }, K = new Town(P, 0, 0, w, GH); fn(K); K.put('back', { moon: 0.8 }); return P.back; };
+const IRN = { ...M.iron, b: 2.7, over: undefined }, DKI = { ...M.iron, b: 1.7, over: undefined, rim: undefined }, wd = (R, b = 2.5) => ({ R, b, amp: 2.7, tex: 'wood', rim: R[R.length - 1] }), flat = (R, b = 2.6) => ({ R, b, amp: 2.8, tex: 'none', rim: R[R.length - 1] });
+const bar = (K, x0, y0, x1, y1, w, mt = IRN, z = 6) => K.timber(x0, y0, x1, y1, w, mt, { z, wob: 0, rough: 0 }), stud = (K, x, y, mt = IRN, z = 16, r = 1.6) => K.slab(disc(x, y, r), mt, { box: [x - 3, y - 3, x + 3, y + 3], z, bev: 1.4, h: 1.6 });
+// upright boards between two iron stiles, a straight shoe under them, straps across with their studs
+function boards(K, w, R, o = {}) { const n = o.n || 3, q = (w - 6) / n; for (let i = 0; i < n; i++) K.slab(rq(3 + i * q, 0, q - 0.5, GH - 4), wd(R, (o.b ?? 2.4) + [0, 0.35, -0.3, 0.2][(i + (o.seed || 0)) % 4]), { z: 6, bev: 1.2, h: 1.6, uv: (x, y) => [y, x] }); for (const x of [0, w - 3]) K.slab(rq(x, 0, 3, GH), o.stile || IRN, { z: 10, bev: 1.2 }); K.slab(rq(0, GH - 5, w, 5), o.stile || IRN, { z: 13, bev: 1.4, h: 2 }); for (const y of o.straps || [12, 44]) { K.slab(rq(0, y, w, 5), o.iron || IRN, { z: 13, bev: 1.4, h: 2 }); for (let i = 0; i < n; i++) stud(K, 3 + (i + 0.5) * q, y + 2.5, o.iron || IRN); } }
+// upright bars, pointed at the foot, through flat bands
+function bars(K, w, n, mt, bands, o = {}) { const q = (w - 5) / (n - 1), t = o.t ?? 3.2; for (let i = 0; i < n; i++) { const x = 2.5 + i * q; bar(K, x, -2, x, GH - 6, t, mt, 6); K.slab([[x - t * 0.7, GH - 9], [x + t * 0.7, GH - 9], [x + t * 0.5, GH - 5], [x, GH], [x - t * 0.5, GH - 5]], mt, { z: 9, bev: 1.2 }); } for (const y of bands) { K.slab(rq(0, y, w, 5), mt, { z: 11, bev: 1.4, h: 2.2 }); for (let i = 0; i < n; i++) stud(K, 2.5 + i * q, y + 2.5, mt, 15); } }
+const LEAF = {
+  gWinch: [22, (K) => { bars(K, 22, 4, IRN, [6, 34, 60]); for (const x of [6, 16]) K.after.push((I) => { for (let y = 0; y < 6; y++) { I.px(x, y, E.iron[y % 3 ? 4 : 5]); I.px(x + 1, y, E.iron[1]); } }); }],
+  gCurfew: [20, (K) => { bars(K, 20, 4, DKI, [8, 56]); K.slab(rq(3, 22, 14, 20), IRN, { z: 14, bev: 1.8, h: 2.6 }); K.slab([[3, 22], [10, 16], [17, 22]], IRN, { z: 15, bev: 1.6 }); K.glow((x, y) => x >= 6 && x < 14 && y >= 25 && y < 39 && x !== 10 && y !== 32, [6, 25, 13, 38], (x, y) => E.flame[hypot(x - 9.5, y - 33) < 3 ? 4 : hypot(x - 9.5, y - 33) < 5.4 ? 3 : 2], 16); }],
+  gCellar: [20, (K) => { boards(K, 20, E.wood, { straps: [10, 60] }); K.slab(rq(9, 38, 9, 12), IRN, { z: 16, bev: 1.8, h: 2.6 }); K.after.push((I) => { for (const [x, y] of [[13, 42], [13, 43], [13, 44], [12, 43], [14, 43]]) I.px(x, y, E.deep[0]); }); K.slab(rq(4, 42, 6, 4), IRN, { z: 14, bev: 1.2 }); }],
+  gRook: [20, (K) => { boards(K, 20, [E.bark[0], E.bark[1], E.bark[2], E.bark[3], E.bark[4], E.iron[3]], { b: 2.8, straps: [6, 66], seed: 1 }); for (let k = 0; k < 4; k++) K.timber(0, 22 + k * 3.4, 20, 25 + k * 3.4, 2.6, flat(PB.hemp, 2.4), { z: 12, wob: 0, rough: 0 }); K.slab([[5, 44], [15, 44], [15, 54], [10, 60], [5, 54]], flat(E.bronze, 3.2), { z: 15, bev: 1.6, h: 2.4 }); K.after.push((I) => { for (const [x, y] of [[9, 48], [10, 48], [8, 49], [9, 49], [10, 49], [11, 50], [9, 50], [10, 50], [9, 51], [10, 52], [9, 53], [11, 53]]) I.px(x, y, E.bronze[0]); }); }],
+  gParade: [22, (K) => { boards(K, 22, E.wood, { straps: [4, 70], iron: flat(E.bronze, 3), stile: flat(E.bronze, 2.4) }); K.field([3, 18, 19, 62], (x, y) => x >= 3 && x < 19 && y >= 18 && y < 62, () => 9, flat(E.carpet, 2.1), { t: (x, y) => (mod(y + abs(x - 10.5), 14) < 6 ? 1.5 : -1) + (x % 5 === 4 ? -0.7 : 0) }); K.field([4, 32, 18, 46], disc(11, 39, 7), (x, y) => 12 + sqrt(max(0, 49 - (x + 0.5 - 11) ** 2 - (y + 0.5 - 39) ** 2)) * 0.6, flat(E.bronze, 3.3)); }],
+  gCharnel: [22, (K) => { bars(K, 22, 4, DKI, [6, 62]); const B = flat(PB.boneOld, 2.3); for (const [y, d] of [[26, 1], [33, -1], [40, 1], [47, -1]]) { K.timber(2, y + d * 1.5, 20, y - d * 1.5, 3.4, B, { z: 12, wob: 0.2, rough: 0.1 }); for (const [x, s] of [[2, 1], [20, -1]]) for (const e of [-1.6, 1.6]) K.slab(disc(x, y + s * d * 1.5 + e, 2.2), B, { box: [x - 4, y - 7, x + 4, y + 7], z: 15, bev: 1.6 }); } }],
+  gGarden: [22, (K) => { bars(K, 22, 4, DKI, [4, 64], { t: 2.6 }); for (const [cx, cy, d] of [[6, 24, 1], [15, 36, -1], [6, 50, 1]]) K.field([cx - 7, cy - 7, cx + 7, cy + 7], (x, y) => { const X = x + 0.5 - cx, Y = y + 0.5 - cy, r = hypot(X, Y), a = Math.atan2(Y, X * d), v = 1.5 + (mod(a, PI * 2) / (PI * 2)) * 4.6; return abs(r - v) < 1 || abs(r - v - 4.6) < 1 && r < 6.6; }, () => 11, IRN); const L = flat(E.grass, 2.6); for (const [x, y, s] of [[2, 14, 1], [5, 17, -1], [18, 27, 1], [16, 30, -1], [3, 36, 1], [7, 40, -1], [19, 46, 1], [15, 52, -1], [3, 58, 1], [18, 60, -1], [10, 72, 1]]) K.slab([[x - 3, y], [x, y - 2.6], [x + 3, y + s], [x, y + 3]], L, { z: 16, bev: 1.2, t: s * 0.4 }); for (const [x, y] of [[8, 14], [17, 43]]) { K.slab(disc(x, y, 2.8), flat(A.crimson, 2.8), { box: [x - 4, y - 4, x + 4, y + 4], z: 18, bev: 2, h: 3 }); K.slab(disc(x, y, 1.2), flat(A.crimson, 1.2), { box: [x - 2, y - 2, x + 2, y + 2], z: 19, bev: 1 }); } }],
+  gSluice: [22, (K) => { boards(K, 22, E.wood, { n: 3, straps: [8, 32, 56], seed: 2 }); K.tint((x, y, z) => (y > 58 ? -0.5 : 0) + (y > 58 && y < 60 ? -0.4 : 0)); }],
+  gWard: [22, (K) => { const B = flat(E.bronze, 3), c = E.ice; for (const x of [2, 20]) bar(K, x, -2, x, GH, 4, B, 8); for (const y of [0, 36, GH - 6]) { K.slab(rq(0, y, 22, 6), B, { z: 13, bev: 1.6, h: 2.4 }); stud(K, 11, y + 3, B, 18, 2); } K.after.push((I) => { for (const [a, b] of [[6, 36], [42, GH - 6]]) for (const [x, k] of [[7, 0], [11, 1], [15, 2]]) for (let y = a; y < b; y++) { const n = (y * 3 + k * 5) % 13; I.px(x - 1, y, c[n < 3 ? 2 : 3]); I.px(x, y, c[n < 5 ? 6 : 5]); I.px(x + 1, y, c[n > 9 ? 2 : 3]); } }); }],
+  gGilded: [22, (K) => { const G = flat(E.gold, 2.7); bars(K, 22, 5, G, [4, 62], { t: 2.6 }); for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2; K.timber(11 + cos(a) * 4, 34 + sin(a) * 4, 11 + cos(a) * 10, 34 + sin(a) * 10, k % 2 ? 1.6 : 2.6, G, { z: 13, wob: 0, rough: 0, r1: 0.4 }); } K.field([5, 28, 17, 40], disc(11, 34, 5.4), (x, y) => 16 + sqrt(max(0, 29 - (x + 0.5 - 11) ** 2 - (y + 0.5 - 34) ** 2)) * 0.7, G); }],
+  gCastle: [28, (K) => { bars(K, 28, 5, DKI, [4, 26, 48, 68], { t: 4 }); }],
+};
+const LEAVES = new Map(); export const leafOf = (k) => { if (!LEAF[k]) return null; let I = LEAVES.get(k); if (!I) LEAVES.set(k, I = made(...LEAF[k])); return I; };
 export function bakeCity() {
   const a = new Atlas(512), add = (n, img, ox, oy) => a.add(n, img, { ox: ox ?? img.w >> 1, oy: oy ?? img.h }), I = E.iron, Wd = E.wood;
-  // ---- the gates
-  { const img = grille(I, 2, { w: 22, n: 5, bands: [4, 30, 58] }); chainV(img, 3, 0, 4, I); chainV(img, 18, 0, 4, I); add('gWinch', img); }
-  { const img = grille(I, 1, { w: 20, n: 4, bands: [10, 46] }); for (let j = 0; j < 12; j++) for (let i = 0; i < 8; i++) img.px(6 + i, 18 + j, i === 0 || i === 7 || j === 0 || j === 11 ? T(I, 3) : T(E.flame, j < 6 ? 4 : 3)); add('gCurfew', img); }
-  { const img = leaf(Wd, 1, { w: 18, straps: [10, 36, 64] }); for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) img.px(10 + i, 46 + j, T(I, 2 + (i === 5 ? 1 : 0))); img.px(12, 49, T(E.deep, 0)); img.px(12, 50, T(E.deep, 0)); add('gCellar', img); }
-  { const img = leaf(E.bark, 2, { w: 18, straps: [6, 44, 74] }); for (let k = 0; k < 4; k++) for (let i = 0; i < 18; i++) img.px(i, 14 + k * 7 + Math.round(i * 0.3), T(E.bark, 3)); for (let j = 0; j < 10; j++) for (let i = 0; i < 6; i++) img.px(6 + i, 50 + j, T(E.bronze, 3 + (i === 5 ? 1 : 0))); add('gRook', img); }
-  { const img = leaf(Wd, 2, { w: 20, straps: [4, 20, 56, 74], I: E.bronze }); for (let y = 24; y < 54; y++) for (let x = 0; x < 20; x++) if (Math.floor((x + y) / 5) % 2) img.px(x, y, T(E.carpet, 2 + (x === 19 ? 1 : 0))); for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) if (Math.hypot(i - 4.5, j - 4.5) < 5) img.px(5 + i, 34 + j, T(E.bronze, 3 + (i > 5 ? 1 : 0))); add('gParade', img); }
-  { const img = grille(I, 1, { w: 20, n: 4, bands: [12, 50] }); for (let k = 0; k < 4; k++) for (let i = 0; i < 20; i++) { img.px(i, 26 + k * 6, T(Z.bone, 2)); img.px(i, 27 + k * 6, T(Z.bone, 1)); } skull(img, 6, 2, Z.bone, 2); add('gCharnel', img); }
-  { const img = frame(22, 82); for (let k = 0; k < 5; k++) for (let j = 0; j < 15; j++) for (let i = 0; i < 18; i++) img.px(2 + i, k * 16 + j + 1, T(Wd, 2 + (j === 0 ? 1 : j === 14 ? -1 : 0) + (i === 17 ? 1 : 0) - (k > 2 ? 1 : 0)));
-    for (const x of [0, 20]) for (let y = 0; y < 82; y++) { img.px(x, y, T(I, 2)); img.px(x + 1, y, T(I, 3)); } for (let k = 0; k < 7; k++) for (let j = 0; j < 3; j++) img.px(4 + k * 2 + (k % 2), 50 + k * 4 + j, T(E.water, 2 + (j === 0 ? 1 : 0))); add('gSluice', img); }
-  { const img = grille(I, 1, { w: 22, n: 5, bands: [8, 60] }); for (const [cx, cy] of [[6, 24], [15, 34], [6, 44]]) for (let t = 0; t < 14; t++) { const r = 2 + t * 0.25, ang = t * 0.7; img.px(Math.round(cx + Math.cos(ang) * r), Math.round(cy + Math.sin(ang) * r), T(I, 3)); } for (const [x, y] of [[3, 20], [17, 30], [4, 48], [16, 52]]) for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) img.px(x + i, y + j, T(E.grass, 2 + (i === 2 ? 1 : 0))); add('gGarden', img); }
-  { const img = frame(20, 82); for (let k = 0; k < 4; k++) { const x = 2 + k * 5; for (let y = 0; y < 80; y++) { img.px(x, y, T(E.ice, 4 + ((y >> 2) % 2))); img.px(x + 1, y, T(E.ice, 6)); } } for (const y of [14, 40, 66]) for (let x = 0; x < 20; x++) img.px(x, y, T(E.glassV, 4)); add('gWard', img); }
-  { const img = grille(E.gold, 2, { w: 22, n: 5, bands: [6, 34, 62] }); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) if (Math.hypot(i - 3.5, j - 3.5) < 4) img.px(7 + i, 44 + j, T(E.gold, 4 - (Math.hypot(i - 3.5, j - 3.5) > 2.5 ? 2 : 0))); add('gGilded', img); }
-  { const img = grille(I, 2, { w: 28, n: 6, bands: [2, 22, 44, 66] }); for (let x = 0; x < 28; x += 9) chainV(img, x + 2, 0, 2, I); add('gCastle', img); }
+  for (const k of Object.keys(LEAF)) add(k, leafOf(k));
   // ---- what the lords keep
   const icon = (n, paint) => { const img = new Img(18, 22); paint(img); img.outline(OL); add('relic_' + n, img); };
   icon('ph_winch', (im) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 14; i++) im.px(2 + i, 12 + j, T(Wd, 2 + (j < 2 ? 1 : 0) + (i === 13 ? 1 : 0))); for (let j = 0; j < 12; j++) { im.px(8 + Math.round(j * 0.4), 12 - j, T(I, 3)); im.px(9 + Math.round(j * 0.4), 12 - j, T(I, 4)); } for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) im.px(12 + i, 0 + j, T(E.carpet, 3)); });

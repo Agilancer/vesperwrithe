@@ -62,6 +62,9 @@ let gates = 0; for (const r of rooms) { r.at(0, 0); for (const b of r.bars || []
   for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (r.at(x, y) === T.UP || r.at(x, y) === T.DOWN) cut.push(x + ',' + y); if (cut.length) { fails++; console.log(r.id, 'a stair runs through its gate at', cut.join(' ')); }
   const shut = Object.create(r); shut.at = (x, y) => (inB(x, y) ? T.SOLID : r.at(x, y)); const f = b.y1 + 1, S = check(shut, [b.x0 - 2, f]); if (S.has(b.x1 + 2 + ',' + f) || check(shut, [b.x1 + 2, f]).has(b.x0 - 2 + ',' + f)) { fails++; console.log(r.id, 'its gate', b.look || b.kind, 'can be got past while it is shut'); } } }
 console.log(gates, 'gates tried shut');
+// he can stand on every step of every stair: a ceiling lower than his head over one stops him there, whatever he could jump to
+for (const r of rooms) { const low = []; for (let y = 2; y < r.h; y++) for (let x = 0; x < r.w; x++) { const t = r.at(x, y); if (t !== T.UP && t !== T.DOWN) continue; const d = t === T.UP ? 1 : -1; if (r.at(x + d, y - 1) !== t && r.at(x - d, y + 1) !== t) continue; for (let k = 1; k <= 4 && k <= y; k++) if (r.at(x, y - k) === T.SOLID) { low.push(x + ',' + y); break; } }
+  if (low.length) { fails++; console.log(r.id, 'no headroom on its stair at', low.join(' ')); } }
 for (const r of rooms) {
   if (r.kind === 'secret' || r.kind === 'vest') continue;   // their gates are meant to stop him (a gatehouse's gate is a thing, not tiles)
   r.at(0, 0); n++; const bad = check(r);

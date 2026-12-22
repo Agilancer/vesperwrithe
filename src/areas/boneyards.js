@@ -170,7 +170,7 @@ const ROOM = {
   // His strongroom, over the watch loft: what he kept, and the stair down behind his own grille.
   boneyards_g(r, K) { K.air(1, 2, 38, 22).solid(1, 2, 38, 5); for (const e of r.ents) if (e.type === 'relic') e.x = 28 * TILE + 8; else if (e.type === 'candle') e.x = (e.x < 320 ? 24 : 32) * TILE + 8; },
   boneyards_h(r, K) { over(r, { fx: 0.7, y: 92 }, { up: 70 });
-    K.air(1, 2, 38, 22); flight(K, 36, 22, 21, -1); lip(K, 14, 15); K.solid(12, 2, 13, 17); for (let x = 14; x < 24; x++) K.solid(x, x - 13, x, 17);   // (the stair comes down through the wall itself)
+    K.air(1, 2, 38, 22); flight(K, 36, 22, 21, -1); K.solid(12, 2, 13, 17); for (let x = 14; x < 24; x++) K.solid(x, Math.max(3, x - 13), x, 17); K.air(14, 2, 15, 2); lip(K, 14, 15);   // (the stair comes down through the wall itself)
     grille(r, 22, { head: 1, kind: 'phobos', look: 'gCharnel', needs: 'ph_charnel', text: 'A GRILLE ACROSS THE FOOT OF THE STAIR. IT WANTS THE ROW WARDEN\'S KEY.' });
   },
 };
