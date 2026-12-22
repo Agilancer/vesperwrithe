@@ -508,13 +508,4 @@ export function drawLayer(ctx, k, cx, cy) {
   if(k==='back'&&scene?.image.complete&&scene.image.naturalWidth){
     ctx.drawImage(scene.image,Math.round(scene.x-cx),Math.round(scene.y-scene.image.height-cy))
   }
-  // Recess the chandelier lights behind the moving gold notes.
-  if(k==='tiles'&&G.roomId==='hall'&&!G.room.noPlate&&G.boss?.area==='hall'&&!G.boss.asleep&&!G.boss.dead){
-    ctx.save();
-    for(let i=0;i<9;i++){
-      ctx.fillStyle='rgba(14,10,34,'+(.46-i*.05)+')';
-      ctx.fillRect(Math.round(212-cx),Math.round((i?304+i*6:0)-cy),718,i?6:310)
-    }
-    ctx.restore()
-  }
 }
