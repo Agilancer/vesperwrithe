@@ -95,3 +95,14 @@ VELSCOUR "V" is on stuff throughout the game ... like banners, shields on guys l
 castle and all." One session is building the shared device and the statue knights (`tools/art/heraldry.mjs`,
 `docs/HERALDRY.md`). When they are on main the lead will write to you: then merge main and carry them through your area's
 plate and library. Not before: every area must wear the same V.
+
+## Added 21 December, after the owner's first look
+
+The owner opened the first merged area and at once found a clock weight hung on two rods that began in mid-air.
+Before you report:
+
+- `node tools/check_hung.mjs <your area's room-id prefix>` must print 0 (every `K.pole` rod or chain meets a floor, a
+  ledge, the ceiling, another rod or the room's top at its head).
+- Look at EVERY room of your area enlarged x3, not only the ones you changed, for anything that hangs from nothing or
+  stands on nothing: rods, chains, lamps, banners, shelves, platforms with no hanger or post, stair ends, props in
+  mid-air, things half inside a wall. Fix it; a critic's APPROVE does not excuse one.
