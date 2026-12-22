@@ -259,11 +259,5 @@ const wardrobe={
   line(ivory[3],-20,-9,-12,-5,-5,-5);
   line(ivory[2],-14,-5,-10,-2,-6,-1)
  }},
- // the Seneschal's alone: the heralds wear their own plumes, rooted in their helms (tools/art/bosses/keep.mjs)
- keep:{at:(p,k,n)=>/^sen_/.test(n)?p('head'):null,paint({plume,fold,jewel},t,c,p,n){
-  const C=n.startsWith('vert')?sea:n.startsWith('red')?red:n.startsWith('sable')?steel:violet;
-  plume(-6,-8,-17,10,6*t,C);jewel(-6,-5,3,gold);
-  fold(C,5,[[-7,5],[-16,9],[-21,17+t*5],[-24-t*9,31+c*3]])
- }}
 };
 wardrobe.tanners2=wardrobe.tanners;
