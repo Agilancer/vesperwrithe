@@ -15,6 +15,7 @@ import { leafOf } from './doorkinds.js';
 import { dropFlags, waveProps, waveDeco, putFeat, drawFlags, settle } from './flags.js';
 import { drawMoon, roofline, moonShows } from './moon.js';
 import { drawPlumes } from './plumes.js';
+import { dropSheets } from './cityair.js';
 import { drawBolt } from './storm.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
@@ -83,7 +84,7 @@ export function prefetchRoom(id) { const t = ROOMS[id]; if (!t) return; if (t.ge
 const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : ((r && r.far) || []).map((l) => l.s));
 
 export function enterRoom(id) {
-  sweepKit(); trimArt();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
+  sweepKit(); trimArt(); dropSheets();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); else if (!G.room.codeBase) applyEdits(G.room);   // a room painted whole takes the room editor's changes (its things, foes, collision) the first time it is wanted
   G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   G.graceT = G.tick + 18;   // a moment as he comes in before its foes move or touch him (src/foes.js updateFoes): nothing strikes him on the frame he arrives
@@ -130,7 +131,7 @@ const drain = () => { while (pool.length) { const c = pool.pop(); c.width = c.he
 // The browser dropped its canvases (short of graphics memory, or its graphics process fell over) and has given them back
 // blank: what was painted once is painted again (src/main.js hears of it from the world's own canvas).
 export function repaintAll() {
-  for (const k of Object.keys(pats)) delete pats[k]; sweepKit(true); trimArt(true); dropFlags();
+  for (const k of Object.keys(pats)) delete pats[k]; sweepKit(true); trimArt(true); dropFlags(); dropSheets();
   if (G.room && (G.room.gen || wholeOf(G.room.id))) G.art = paintRoom(G.room);
 }
 const canvasFor = (w, h) => { const c = pool.pop() || document.createElement('canvas'); c.width = w; c.height = h; used.push(c); return c; };

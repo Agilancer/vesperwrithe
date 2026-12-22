@@ -134,7 +134,9 @@ const FALL = { water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5
 // a sheet of falling water that runs on into itself: streaks as long as it falls fast, ragged at its sides; torn: come apart, so what is behind shows
 // through it. A few small pictures, painted when they are first met, no more than a dozen kept, and none once he has left the room
 const SHEETS = new Map(); let sheetsOf = null;
-function sheetOf(k, w, n, torn) { if (sheetsOf !== G.room) { SHEETS.clear(); sheetsOf = G.room; } const id = `${k} ${w} ${n % 3} ${torn}`; let s = SHEETS.get(id); if (s) return s; if (SHEETS.size > 11) SHEETS.delete(SHEETS.keys().next().value);
+// (let go when the room changes, and when the browser has dropped what was painted: enterRoom and repaintAll in src/world.js)
+export const dropSheets = () => { SHEETS.clear(); sheetsOf = null; };
+function sheetOf(k, w, n, torn) { if (sheetsOf !== G.room) { SHEETS.clear(); sheetsOf = G.room; } const id = `${k} ${w} ${n % 3} ${torn}`; let s = SHEETS.get(id); if (s) return s; if (SHEETS.size > 15) SHEETS.delete(SHEETS.keys().next().value);
   const H = 144, W = w + (w > 12 ? 10 : 4), c = document.createElement('canvas'), g = c.getContext('2d'), R = FALL[k] || FALL.water, ease = (v) => v * v * (3 - 2 * v), sd = (n % 3) * 31 + torn * 7; c.width = W; c.height = H;
   const at = (x, y, sx, m, q) => { const a = x / sx, b = (y / H) * m, i = floor(a), j = floor(b), u = ease(a - i), v = ease(b - j), h = (p, l) => hash(p + q * 13 + sd, (l % m) + 5); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = (x + 0.5 - W / 2) / (w / 2), e = torn ? 0.86 + 0.5 * at(u < 0 ? 1 : 40, y, 9, 11, 2) : 0.8 + 0.26 * at(u < 0 ? 1 : 40, y, 9, 13, 3); if (Math.abs(u) > e || (torn && at(x, y, 2.6, 7, 4) > (w > 12 ? 0.57 : 0.74))) continue;
