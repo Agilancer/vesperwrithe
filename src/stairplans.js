@@ -134,27 +134,6 @@ export const STAIR_PLANS = {
     ["3naz5x",5,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 28 of 28 tried, none walks)"]],
   "stacks_23": [
     ["tzxc7b",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "undercroft_11": [
-    ["fb3fv9",5,"22,22,7,1,29,4,3,;31,15,13,-1,18,0,,",3]],
-  "undercroft_12": [
-    ["vexf8i",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "undercroft_j": [
-    ["p2qn7z",8,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 29 of 29 tried, none walks)"]],
-  "undercroft_l": [
-    ["fs0m9d",4,"26,10,8,-1,18,0,,",0]],
-  "undercroft_n": [
-    ["17gqjt9",9,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
-  "undercroft_o": [
-    ["4qye7e",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "undercroft_p": [
-    ["1lwa7el",1,"62,34,6,1,68,4,3,;70,28,7,-1,63,4,3,;61,21,7,1,68,4,3,;70,14,12,-1,58,0,,",3]],
-  "undercroft_r": [
-    ["g3be6i",7,"60,22,8,1,68,4,3,;70,14,12,-1,58,0,,",3,"fallback: 60,21/8 (2 flights, 28 of 28 tried, none walks)"],
-    ["bozxte",6,"19,22,3,1,22,4,3,;24,19,9,-1,15,4,3,;13,10,8,1,21,0,,",0,"fallback: 19,21/3 (3 flights, 28 of 28 tried, none walks)"]],
-  "undercroft_s": [
-    ["1psi0f7",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "undercroft_z": [
-    ["1yoir",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
 };
 // 'the room under:the cell of its hatch' -> [column, direction, steps]: the flights that run on through the vault into the room over it (src/stairs.js throughHatches)
 export const THROUGH = {
@@ -339,17 +318,17 @@ export const THROUGH = {
   "tanners_a:0": [27,-1,21],
   "tanners_b:0": [32,1,21],
   "tanners_c:0": [13,-1,21],
-  "undercroft_11:0": [18,-1,13],
-  "undercroft_12:0": [18,-1,12],
-  "undercroft_j:0": [21,1,11],
+  "undercroft_11:0": [18,-1,10],
+  "undercroft_12:0": [18,-1,10],
+  "undercroft_j:0": [21,1,10],
   "undercroft_l:0": [18,-1,8],
-  "undercroft_n:0": [21,1,11],
-  "undercroft_o:0": [18,-1,12],
-  "undercroft_p:1": [58,-1,12],
-  "undercroft_r:0": [21,1,8],
-  "undercroft_r:1": [58,-1,12],
-  "undercroft_s:0": [18,-1,12],
-  "undercroft_z:1": [61,1,11],
+  "undercroft_n:0": [21,1,10],
+  "undercroft_o:0": [18,-1,10],
+  "undercroft_p:1": [58,-1,16],
+  "undercroft_r:0": [21,1,10],
+  "undercroft_r:1": [58,-1,10],
+  "undercroft_s:0": [18,-1,10],
+  "undercroft_z:1": [61,1,10],
   "wharf_2:2": [104,1,21],
   "wharf_3:0": [32,1,21],
   "wharf_4:0": [18,-1,21],
