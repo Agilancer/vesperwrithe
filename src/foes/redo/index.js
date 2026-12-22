@@ -61,6 +61,7 @@ import starveling from './starveling.js';
 import stormcaller from './stormcaller.js';
 import stormmagus from './stormmagus.js';
 import thistle from './thistle.js';
+import thornreeve from './thornreeve.js';
 import thurifer from './thurifer.js';
 import tick from './tick.js';
 import turnkey from './turnkey.js';
@@ -71,6 +72,7 @@ import wasp from './wasp.js';
 import waylayer from './waylayer.js';
 import willowisp from './willowisp.js';
 import witch from './witch.js';
+import wolf from './wolf.js';
 
 export const REDONE = [
   alchemist, apprentice, astrologer, augur, ballerina, batswarm, blindaugur, blinker, bloodacolyte, boltwarden,
@@ -78,6 +80,6 @@ export const REDONE = [
   emberadept, flagellant, footman, footpad, gallowshade, haemomancer, hangman, headsman, hedgeknife, herald, hexer,
   illusionist, inquisitor, ironwidow, jackbox, jester, lichpriest, lycan, lycanwhelp, maid, mandrake, marionette,
   moth, necromancer, pillory, poacher, puppethand, rimemagus, rimescholar, screecher, scribe, seamstress, sporepod,
-  starveling, stormcaller, stormmagus, thistle, thurifer, tick, turnkey, valet, vampbat, wardweaver, wasp, waylayer,
-  willowisp, witch,
+  starveling, stormcaller, stormmagus, thistle, thornreeve, thurifer, tick, turnkey, valet, vampbat, wardweaver,
+  wasp, waylayer, willowisp, witch, wolf,
 ];

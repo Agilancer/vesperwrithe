@@ -22,7 +22,7 @@ function cast(e,F,k){
   if(fresh){
     e.key=j;
     const dx=e.face*a.adv[j];
-    if(dx&&!move(e,F,dx)&&e.anim==='march'){release(e,F,6);return}
+    if(dx&&!move(e,F,dx)&&e.anim==='march'){e.stuck=e.t+24;release(e,F,Math.min(e.cd,13));return}   // no way on: it stands a moment before it tries again, and its rest runs on
     if(e.anim==='dodge'&&dx)F.afterimage(e);
     if(e.anim==='march'&&(j===0||j===4)){
       F.spawnFx('dust',e.x+e.face*6,e.y-1);
@@ -107,7 +107,7 @@ const soldier={
     if(!e.cd&&dy<58&&d<=reach&&F.seen(e)&&F.claimToken(e,1,148,ranged?'ranged':'melee')){
       play(e,F,name);e.turn++;cast(e,F,k);return;
     }
-    if(d>Math.min(reach-8,60)&&dy<66&&(e.boss||d<295&&(e.x-e.home)*e.face<122)){
+    if(d>Math.min(reach-8,60)&&!(e.stuck>e.t)&&dy<66&&(e.boss||d<295&&(e.x-e.home)*e.face<122)){
       if(e.anim!=='march'||e.heading!==e.face){e.heading=e.face;play(e,F,'march');e.key=0}
       cast(e,F,k);return;
     }
