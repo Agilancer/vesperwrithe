@@ -11,11 +11,16 @@
 //              (out of the reach before him: back away, or in under him)
 //     REAP     he draws the blade back low behind him, facing him; then cuts along the floor from behind his own heels to
 //              well before him at the height of a man's knees (jump it). A man standing in him is met by it at once.
+//     HARROW   he stands the greatsword on its point over his head and drives it to the cross in the flags; what the armoury
+//              has under its floor comes up in a line from it, blade after blade, each place glowing before it opens (jump
+//              each as it comes, or stand between two of them)
 //   THE YOUNGER (night blue, a tower shield and a spear)
 //     He takes a blow on his shield while he faces it and stands at rest or coils (a clang, no harm, no flash).
 //     LUNGE    he crouches behind the shield and draws the spear back, its point glinting; then he drives in low through
 //              where he stands, the point at his knees (jump it: the Younger runs on under him)
 //     BASH     a man standing in him: a short crouch, then the shield driven into him (step out of him)
+//     VAULT    he goes down on his haunches behind the shield, leaps, and comes down behind his spear on the place marked at
+//              Straker's feet as he left the floor (walk out of it); the spear is fast in the flags a while: that is an opening
 //     A man up on a gallery: the Younger walks within 300 of him, heaves a javelin off the rack and lobs it high, to come
 //     down on him from above, then a second while he stays up there (step off the ledge).
 // THE CROSSING (their own). One life, two blades. A blade of one that meets the other, when Straker stood between them as
@@ -30,7 +35,9 @@
 //     the feet of each to where he stands, and meet at his feet half a second before the blades do. Jump: the greatsword
 //     and the spear pass under him into each other, and both go down.
 //   the lunge jumped: the Younger runs on under him and his spear goes into his brother.
-// At half their life the Elder's coronet is struck crooked and the play changes: the Younger tears the javelin racks
+//   the harrow jumped: the blades run on along the floor and come up under the Younger.
+//   the vault led: be at the Elder's side as the Younger leaves the floor, and walk away: he comes down on his brother.
+// At half their life the play changes: the Younger tears the javelin racks
 // down and stands off; he throws every other turn, spears only a man who comes close and otherwise leaves the turn to his
 // brother; the pincer comes a third as often, and the brother not on his knee fights on over the one who is. They learn
 //   JAVELINS  the Younger heaves a javelin back over his shoulder and throws it in an arc where he stands (two, one at a
@@ -42,10 +49,10 @@
 // Nothing new starts while a javelin or a token of the house's volley is in the air, or while the house's guard (Locked
 // shields) is up; the guard starts only while both stand at rest, not soon after one of them has knelt, and not soon
 // after a blade is spent (an opening is his to its end). The rest quicken by a quarter at half; the cleave's raise does not.
-// They die together, kneeling, the embers in their visors going out, and the ash runs out of the plate and the plate
-// falls in.
+// They die together, kneeling, the embers in their visors going out, and the ash runs out of the plate and they go down on
+// their faces.
 // Their numbers at the armoury (depth 13: hp 4752, atk 58) on the hero of that depth (151 life, 30 armour, a sword of 46
-// that plate resists): cleave 19, reap 18, lunge 16, bash 12, wheel 16, javelin 14, a token of the answer 16; no five of
+// that plate resists): cleave 19, reap 18, lunge 16, bash 12, wheel 16, javelin 14, harrow 14, vault 17, a token of the answer 16; no five of
 // them end him (the pincer met is two of them). His sword: 11 on standing plate, 33 on a brother on his knee; a crossing
 // 143 a brother, who kneels near two seconds (a little less at half).
 import { WEAPONS } from '../arms.js';
@@ -54,9 +61,9 @@ const DUST = ['#48404a', '#6e6668', '#9a9290'], EMBER = ['#a85a14', '#e8a028', '
 const JAV = Array.from({ length: 16 }, (_, i) => ['jav_' + i]);
 const idx = (dx, dy, n) => ((Math.round((Math.atan2(dx, dy) * n) / (Math.PI * 2)) % n) + n) % n;
 const T2 = (e, n) => Math.round(n * (e.p2 ? 0.75 : 1));
-const BLOCKS = { idle: 1, walk: 1, couch: 1, heave: 1 };
+const BLOCKS = { idle: 1, walk: 1, couch: 1, heave: 1, coil: 1 };
 // their blows, as shares of their attack
-const DMG = { cleave: 0.84, reap: 0.82, lunge: 0.8, bash: 0.72, wheel: 0.8, jav: 0.76 };
+const DMG = { cleave: 0.84, reap: 0.82, lunge: 0.8, bash: 0.72, wheel: 0.8, jav: 0.76, harrow: 0.76, vault: 0.82 };
 const WEAK = ['crush', 'heavy'], RESIST = ['slash', 'shoot'];
 const PLATE = 1 / 3;          // what of a blow standing plate takes
 const CROSS = 0.03;           // a brother's blade: this share of their one life, each brother struck
@@ -65,7 +72,9 @@ const PIN = [62, 54], MEET = 30;   // the pincer's tell (whole, at half); the em
 const PINCD = [450, 480];     // ticks after a pincer before another
 const AFTER = 90;             // the house's guard waits this long after a brother rises
 const SPENT = 45;             // and this long after a blade is spent
-const ATTACKS = { raise: 1, cleave: 1, back: 1, reap: 1, whirl: 1, couch: 1, lunge: 1, heave: 1, hurl: 1 };
+const ATTACKS = { raise: 1, cleave: 1, back: 1, reap: 1, whirl: 1, couch: 1, lunge: 1, heave: 1, hurl: 1, plant: 1, coil: 1, vault: 1, land: 1 };
+const HARROW = { at: 34, first: 64, step: 42, every: 6, mark: 18, up: 9, stand: 16, down: 8, n: 9 };   // the drive; the first blade from him, the stride between, ticks between; each: its mark, its cut, how long it stands
+const VAULT = { T: 34, g: 0.58, reach: 60 };   // ticks in the air, and how far before him the spear comes down
 const X0 = 5 * TILE;
 const bro = (e, k) => (e.k[0] === k ? e.k[1] : e.k[0]);
 const over = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
@@ -90,7 +99,6 @@ export default {
     e.k = [knight('e', e.cx - 110, e.floor, 1), knight('y', e.cx + 110, e.floor, -1)];
     e.racks = [Math.round(G.rw * 0.3), Math.round(G.rw * 0.7)]; e.torn = false; e.fx = []; e.box = [0, 0, 0, 0]; e.turn = 0; e.near = e.k[0]; e.cd = 60;
     e.pin = null; e.pinCd = 120; e.crosses = 0; e.cross = null;
-    e.tips = F.an({ atlas: e.atlas, kind: e.kind, anim: 'tips' });
     place(e, F);
   },
 
@@ -119,10 +127,8 @@ export default {
   },
 
   think(e, F) {
-    // Init can run before the lazy atlas has supplied its weapon sockets.
-    e.tips ??= F.an({ atlas:e.atlas, kind:e.kind, anim:'tips' });
     const p = F.p, [E, Y] = e.k;
-    if (!e.p2 && e.hp < e.hpMax / 2) { e.p2 = true; e.p2Shake = 60; e.pin = null; F.shake(10); F.sfx('groan'); for (const k of e.k) set(k, 'hurt', { hold: 60 }); }
+    if (!e.p2 && e.hp < e.hpMax / 2) { e.p2 = true; e.p2Shake = 60; e.pin = null; e.harrow = null; F.shake(10); F.sfx('groan'); for (const k of e.k) set(k, 'hurt', { hold: 60 }); }
     if (e.p2Shake > 0 && --e.p2Shake === 0) tearRacks(e, F);
     if (e.pinCd > 0) e.pinCd--;
     // the pincer's meeting place follows him until the embers meet at his feet
@@ -134,8 +140,9 @@ export default {
     for (const k of e.k) { const was = k.st; step(e, k, F); if (was !== k.st && (k.st === 'idle' || k.st === 'walk') && (ATTACKS[was] || was === 'hurt')) e.replyAt = Math.max(e.replyAt || 0, e.t + SPENT); }   // (an opening is his to the end)
     // one presses him while the other waits its turn; the pincer is both at once. At half their life the brother not on
     // his knee fights on over the one who is.
-    const kneel = e.k.some((k) => k.st === 'kneel'), busy = e.k.some((k) => ATTACKS[k.st]) || (kneel && !e.p2) || e.p2Shake > 0;
+    const kneel = e.k.some((k) => k.st === 'kneel'), busy = e.k.some((k) => ATTACKS[k.st]) || (kneel && !e.p2) || e.p2Shake > 0 || !!e.harrow;
     if (!busy && !guarded(e) && !flying(e, F) && --e.cd <= 0) pick(e, F);
+    harrow(e, F);
     effects(e, F);
     place(e, F);
   },
@@ -153,31 +160,36 @@ export default {
       if (u >= 1 && q.t <= q.T + 4) { const gx = Math.round(q.M - cx), on = (q.t >> 2) % 2;
         for (const d of [-1, 1]) { const fx = gx + d * 15, h = 12 + ((q.t + (d > 0 ? 2 : 0)) >> 1) % 4; ctx.fillStyle = on ? CRIMSON : EMBER[1]; ctx.fillRect(fx - 2, y - h + 2, 5, h); ctx.fillStyle = on ? EMBER[2] : CRIMSON; ctx.fillRect(fx - 1, y - h, 3, h - 3); ctx.fillStyle = EMBER[2]; ctx.fillRect(fx - 4, y - 1, 9, 2); } }
     }
+    // the harrow: each place glows and cracks before its blade is through
+    if (e.harrow && !e.dying) for (const b of e.harrow.b) { const t = e.harrow.t - b.at, H = HARROW, u = t - H.mark, x = Math.round(b.x - cx), y = Math.round(e.floor - cy); if (t < 0 || u >= H.stand + H.down) continue;
+      if (u < 0) { const w = 3 + Math.round(t * 0.5); ctx.fillStyle = CRIMSON; ctx.fillRect(x - w, y - 2, w * 2, 2); ctx.fillStyle = EMBER[(t >> 1) % 2 + 1]; ctx.fillRect(x - (w >> 1), y - 2, w, 2); if (t > 8) ctx.fillRect(x - 1 + ((t >> 1) % 2) * 2, y - 5 - (t >> 2), 2, 3); }
+      else F.drawFrame(ctx, e, `harrow_${b.v}_${u < 2 ? 0 : u < H.stand ? 1 : u < H.stand + 4 ? 2 : 0}`, b.x - cx, e.floor - cy, b.flip, null); }
+    // the vault: the place he comes down on, closing as he comes
+    const Y = e.k[1]; if (Y.st === 'vault' && !e.dying) { const u = Math.min(1, Y.t / VAULT.T), x = Math.round(Y.mx - cx), y = Math.round(e.floor - 2 - cy), w = Math.round(26 - 16 * u); for (const d of [-1, 1]) { ctx.fillStyle = CRIMSON; ctx.fillRect(x + d * w - (d > 0 ? 8 : 0), y, 8, 2); ctx.fillStyle = EMBER[(Y.t >> 2) % 2 + 1]; ctx.fillRect(x + d * w - (d > 0 ? 2 : 0), y - 5, 2, 7); } }
     // the one farther from him behind the one nearer
     const [a, b] = e.k[0] === e.near ? [e.k[1], e.k[0]] : [e.k[0], e.k[1]];
     for (const k of [a, b]) {
-      if (k.gone) { F.drawFrame(ctx, e, k.who + '_fallen', k.x - cx, k.y - cy, k.face < 0, null); continue; }
       const an = F.an({ atlas: e.atlas, kind: e.kind, anim: k.who + '_' + k.anim }); if (!an) continue;
-      const tint = k.clang > 0 ? null : e.struck === k ? undefined : null;
-      F.drawFrame(ctx, e, an.frames[frameAt(an, k.at)], k.x - cx, k.y - cy, k.face < 0, tint);
+      const fi = frameAt(an, k.at), tint = k.clang > 0 ? null : e.struck === k ? undefined : null;
+      F.drawFrame(ctx, e, an.frames[fi], k.x - cx, k.y - cy, k.face < 0, tint);
       if (k.st === 'kneel' && k.t > k.hold - RISE && !e.dying) {   // about to rise: the embers rekindle in his visor
-        const V = k.who === 'e' ? [13, 123] : [17, 113], vx = Math.round(k.x + k.face * V[0] - cx), vy = Math.round(k.y - V[1] - cy), on = (k.t >> 2) % 2;   // the visor on the first frame of each kneel
+        const V = an.pt?.eye?.[fi] || [20, -100], vx = Math.round(k.x + k.face * V[0] - cx), vy = Math.round(k.y + V[1] - cy), on = (k.t >> 2) % 2;
         ctx.fillStyle = on ? EMBER[2] : EMBER[1]; ctx.fillRect(vx - 4, vy, 9, 2); ctx.fillStyle = GLINT; ctx.fillRect(vx - 1 + (on ? -2 : 2), vy, 2, 2);
         ctx.fillStyle = EMBER[1]; ctx.fillRect(vx - 1, vy - 4 - ((k.t >> 1) % 4), 2, 2); }
-      if (k.glint > 0) { const t = tip(e, k); ctx.fillStyle = GLINT; const gx = Math.round(t[0] - cx), gy = Math.round(t[1] - cy), r = (k.glint >> 1) % 3 + 2; ctx.fillRect(gx - r, gy, 2 * r + 1, 1); ctx.fillRect(gx, gy - r, 1, 2 * r + 1); }
+      if (k.glint > 0) { const t = tip(k, an, fi); ctx.fillStyle = GLINT; const gx = Math.round(t[0] - cx), gy = Math.round(t[1] - cy), r = (k.glint >> 1) % 3 + 2; ctx.fillRect(gx - r, gy, 2 * r + 1, 1); ctx.fillRect(gx, gy - r, 1, 2 * r + 1); }
       if (k.clang > 0) { ctx.fillStyle = GLINT; const gx = Math.round(k.x + k.face * 30 - cx), gy = Math.round(k.y - 86 - cy); ctx.fillRect(gx - 1, gy - 6, 2, 12); ctx.fillRect(gx - 6, gy - 1, 12, 2); }
     }
     for (const f of e.fx) { ctx.fillStyle = f.c; ctx.fillRect(Math.round(f.x - cx), Math.round(f.y - cy), 2, 2); }
   },
 
-  die(e, F) { e.state = 'death'; e.dt = 0; e.pin = null; const bn = F.G.banner; if (bn && bn.text.endsWith(' FALLS')) bn.text = bn.text.slice(0, -1);   // two of them: they fall
+  die(e, F) { e.state = 'death'; e.dt = 0; e.pin = null; e.harrow = null; const bn = F.G.banner; if (bn && bn.text.endsWith(' FALLS')) bn.text = bn.text.slice(0, -1);   // two of them: they fall
     for (const k of e.k) if (k !== e.near) F.scatter(e, k.box);
     F.G.foeShots = (F.G.foeShots || []).filter((s) => s.from !== e); for (const k of e.k) { set(k, 'death'); k.vx = 0; } F.shake(10); F.sfx('die'); return true; },
   dieThink(e, F) {
     e.dt++;
-    for (const k of e.k) { k.at++; if (k.clang > 0) k.clang--;
+    for (const k of e.k) { k.at++; if (k.y < e.floor) k.y = Math.min(e.floor, k.y + 8); if (k.clang > 0) k.clang--;
       if (e.dt > 30 && e.dt < 130 && e.dt % 3 === 0) e.fx.push({ x: k.x + k.face * F.rnd(-14, 20), y: k.y - F.rnd(40, 110), vx: F.rnd(-0.4, 0.4), vy: F.rnd(0.2, 1), c: DUST[F.irnd(0, 2)], t: 0 });   // the ash running out of the joints
-      if (e.dt === 140) { k.gone = true; F.debris(k.x, k.y - 20, 8, DUST); F.shake(6); F.sfx('thud'); } }
+      if (e.dt === 146) { F.debris(k.x + k.face * 40, k.y - 10, 10, DUST); F.shake(7); F.sfx('thud'); } }
     effects(e, F);
     if (e.dt > 230) F.gone(e);
   },
@@ -186,9 +198,9 @@ export default {
 function knight(who, x, y, face) { return { who, x, y, face, st: 'idle', anim: 'idle', at: 0, t: 0, vx: 0, clang: 0, glint: 0, want: false, flank: 0, box: [0, 0, 0, 0] }; }
 // is he between them and before this one, as its blade begins
 const aimed = (e, k, F) => between(e, F) && Math.sign(F.p.x - k.x) === k.face;
-function set(k, st, o = {}) { k.st = st; k.t = 0; k.at = 0; k.anim = st === 'kneel' ? 'death' : st; k.wheel = !!o.wheel; k.pin = !!o.pin; k.bash = !!o.bash; k.hold = o.hold || 0; k.quick = !!o.quick; k.want = false; k.met = false; k.btw = !!o.btw; }
-function frameAt(an, t) { if (an.loop) { const L = an.dur.reduce((a, b) => a + b, 0); t %= L; } for (let i = 0; i < an.frames.length; i++) { if (t < an.dur[i]) return i; t -= an.dur[i]; } return an.frames.length - 1; }
-function tip(e, k) { const tp = e.tips?.[k.who + '_' + k.anim]; if (!tp) return [k.x, k.y - 100]; const A = tp[Math.min(tp.length - 1, k.fi || 0)]; return [k.x + A[0] * k.face, k.y + A[1]]; }
+function set(k, st, o = {}) { k.st = st; k.t = 0; k.at = 0; k.anim = st === 'lunge' && o.bash ? 'bash' : st; k.wheel = !!o.wheel; k.pin = !!o.pin; k.bash = !!o.bash; k.hold = o.hold || 0; k.quick = !!o.quick; k.want = false; k.met = false; k.btw = !!o.btw; }
+function frameAt(an, t) { if (an.loop) { const L = an.dur.reduce((a, b) => a + b, 0); t = ((t % L) + L) % L; } for (let i = 0; i < an.frames.length; i++) { if (t < an.dur[i]) return i; t -= an.dur[i]; } return an.frames.length - 1; }
+function tip(k, an = k.an, i = k.fi || 0) { const A = an?.pt?.tip?.[i]; return A ? [k.x + A[0] * k.face, k.y + A[1]] : [k.x, k.y - 100]; }
 const guarded = (e) => { const q = e.counterArt; return !!(q && !q.cancelled && q.age < q.lead + 20); };
 // is he between them, on their floor
 const between = (e, F) => { const p = F.p, [E, Y] = e.k; return Math.sign(E.x - p.x) * Math.sign(Y.x - p.x) < 0 && (p.y > e.floor - 40 || (!p.onGround && p.y > e.floor - 110)); };   // on the floor, or in a jump off it (not up on a gallery)
@@ -230,6 +242,7 @@ function pick(e, F) {
     const o = Y, wheelOk = btw || Math.sign(o.x - E.x) !== Math.sign(p.x - E.x) || Math.abs(o.x - E.x) > d + 150;   // the wheel is never sent through his brother but over Straker
     if (inside) set(E, 'back', { btw, quick: true });
     else if (e.p2 && (e.turn % 3 === 0 || high) && d < 320 && wheelOk) { set(E, 'back', { wheel: true, btw }); E.face = -Math.sign(p.x - E.x) || -E.face; }
+    else if (!high && d >= 90 && d < 330 && Math.random() < (d < 170 ? 0.3 : 0.6)) set(E, 'plant', { btw });
     else if (d < 170 && !high) set(E, Math.random() < 0.5 ? 'raise' : 'back', { btw });
     else if (d < 170) set(E, 'raise', { btw });
     else who.want = true;
@@ -238,6 +251,7 @@ function pick(e, F) {
     else if (!e.p2 && high && d >= 60 && d < 300) set(Y, 'heave', { btw });   // a man up on a gallery: a javelin off the rack (from where a phone shows him)
     else if (!e.p2 && high && d >= 300) who.want = true;   // (too far: he walks in first)
     else if (e.p2 && (high || d > 300 || e.turn % 4 === 0) && d >= 160 && d < 640) set(Y, 'heave', { btw });   // (never from close: a javelin wants its arc)
+    else if (!high && d >= 100 && d < 290 && Math.random() < (e.p2 ? 0.22 : 0.35)) set(Y, 'coil', { btw });
     else if (e.p2 && d >= 160) { e.cd = 12; return; }   // at half he stands off and throws now and then (and spears only one come close)
     else if (d < 280 && !high) set(Y, 'couch', { btw });
     else who.want = true;
@@ -257,19 +271,21 @@ function position(e, k, F) {
   // the two never stand in one place: the one not walking round keeps a stride off his brother
   if (!k.flank && Math.abs(o.x - tx) < 60 && Math.sign(o.x - p.x) === side) tx = o.x + Math.sign(tx - o.x || side) * 60;
   const gap = tx - k.x, v = Math.abs(gap) < 6 ? 0 : Math.sign(gap) * Math.min(Math.abs(gap), (k.flank ? 1.6 : Math.abs(gap) > 50 ? 1.2 : 0.8) * fast);
-  k.x = F.clamp(k.x + v, X0, X1); const st = v ? 'walk' : 'idle'; if (k.anim !== st) { k.anim = st; k.at = 0; } k.st = st;
+  k.x = F.clamp(k.x + v, X0, X1); const st = v ? 'walk' : 'idle'; if (k.anim !== st) { k.anim = st; k.at = 0; } else if (v) k.at += v * k.face * 0.83 - 1;   // (his feet go at the pace of the floor, and backward when he backs)
+  k.st = st;
   if (k.want && Math.abs(p.x - k.x) < (k.who === 'e' ? 150 : 260)) k.want = false;
 }
 
 function step(e, k, F) {
   const p = F.p, an = F.an({ atlas: e.atlas, kind: e.kind, anim: k.who + '_' + k.anim }), q = e.pin;
-  k.t++; k.at++; if (k.clang > 0) k.clang--; if (k.glint > 0) k.glint--; if (an) k.fi = frameAt(an, k.at);
+  k.t++; k.at++; if (k.clang > 0) k.clang--; if (k.glint > 0) k.glint--; if (an) { k.an = an; k.fi = frameAt(an, k.at); }
+  if (k.st !== 'vault' && k.y < e.floor) k.y = Math.min(e.floor, k.y + 9);
   const face = () => { if (Math.abs(p.x - k.x) > 8) k.face = Math.sign(p.x - k.x); };
   const toward = (x, lo, hi, v) => { const d = Math.abs(x - k.x); if (Math.abs(x - k.x) > 6) k.face = Math.sign(x - k.x); if (d > hi) k.x += k.face * v; else if (d < lo) k.x -= k.face * 0.8; k.x = F.clamp(k.x, X0, F.G.rw - X0); };
   switch (k.st) {
     case 'idle': case 'walk': position(e, k, F); break;
     case 'hurt': if (k.t >= (k.hold || 40)) set(k, 'idle'); break;
-    case 'kneel': k.at = 0;   // on one knee (the first frame of the death: the blade or the shield planted), the ash running out
+    case 'kneel':   // on one knee, his weight on the blade or the shield he has planted, the ash running out
       if (k.ash > 0 && k.ash-- % 3 === 0) e.fx.push({ x: k.x + F.rnd(-10, 10), y: k.y - F.rnd(50, 90), vx: F.rnd(-0.3, 0.3), vy: F.rnd(0.3, 0.9), c: (k.ash & 1 ? EMBER : DUST)[F.irnd(0, 2)], t: 0 });
       if (k.t === k.hold - RISE) { F.sfx('grind'); F.debris(k.x - k.face * 10, k.y - 6, 6, DUST); }   // he gathers his feet: his plate grinds, dust off the knee
       if (k.t > k.hold - RISE && k.t % 6 === 0) e.fx.push({ x: k.x - k.face * F.rnd(4, 16), y: k.y - 4, vx: -k.face * F.rnd(0.3, 0.8), vy: -F.rnd(0.2, 0.6), c: DUST[F.irnd(1, 2)], t: 0 });
@@ -300,7 +316,19 @@ function step(e, k, F) {
     case 'whirl': k.x = F.clamp(k.x + k.vx, X0, F.G.rw - X0);
       blow(F, e, k, rel(k, -110, -100, 220, 64), DMG.wheel, 'wheel', rel(k, 0, -100, 110, 64)); if (k.t % 8 === 0) F.sfx('swing'); if (k.t % 5 === 0) F.debris(k.x, k.y - 2, 1, DUST);
       if (k.st === 'whirl' && ((k.vx > 0 ? k.x >= k.end : k.x <= k.end) || k.t > 120 || k.x <= X0 || k.x >= F.G.rw - X0)) set(k, 'hurt'); break;
+    case 'plant': if (k.t < 16) face(); if (k.t === 6) F.sfx('groan'); if (k.t > 12 && k.t < HARROW.at && k.t % 6 === 0) F.debris(k.x + k.face * 48, e.floor - 2, 1, DUST);
+      if (k.t === HARROW.at) { F.shake(9); F.sfx('slam'); F.debris(k.x + k.face * 48, e.floor - 4, 10, DUST); const H = HARROW, b = []; for (let i = 0; i < H.n; i++) { const x = k.x + k.face * (H.first + i * H.step); if (x < TILE * 2 || x > F.G.rw - TILE * 2) break; b.push({ x, at: i * H.every, v: i % 2, flip: (i * 7) % 3 === 0 }); } e.harrow = { t: 0, b, btw: aimed(e, k, F), met: false }; }
+      if (k.t >= 78) set(k, 'idle'); break;
     // ---- the Younger
+    case 'coil': { const T = T2(e, 34); if (k.t < T - 6) face(); if (k.t === 6) F.sfx('groan'); if (k.t === T - 14) { k.glint = 14; F.sfx('cast'); }
+      if (k.t >= T) { set(k, 'vault', { btw: aimed(e, k, F) }); k.mx = F.clamp(p.x, X0 - 30, F.G.rw - X0 + 30); k.vx = (F.clamp(k.mx - k.face * VAULT.reach, X0, F.G.rw - X0) - k.x) / VAULT.T; k.vy = -VAULT.g * VAULT.T / 2; F.sfx('dash'); F.debris(k.x, e.floor - 2, 6, DUST); }
+      break; }
+    case 'vault': k.x += k.vx; k.vy += VAULT.g; k.y += k.vy;
+      if (k.t > 19) { const t = tip(k); blow(F, e, k, [t[0] - 14, t[1] - 30, 28, 38], DMG.vault, 'vault'); }
+      if (k.st === 'vault' && (k.y >= e.floor || k.t > 60)) { const btw = k.btw, met = k.met; k.y = e.floor; k.vx = k.vy = 0; set(k, 'land', { btw }); k.met = met; F.shake(9); F.sfx('slam'); F.debris(k.x + k.face * VAULT.reach, e.floor - 4, 10, DUST); }
+      break;
+    case 'land': if (k.t <= 3 && !k.met) blow(F, e, k, rel(k, 42, -56, 40, 56), DMG.vault, 'vault');   // his spear fast in the flags: an opening
+      if (k.st === 'land' && k.t >= T2(e, 56)) set(k, 'idle'); break;
     case 'couch': {
       const T = k.pin && q ? q.T : k.bash ? 26 : T2(e, 34);
       if (k.pin && q) toward(q.M, 110, 150, 1.6); else if (k.t < 12) face();
@@ -309,7 +337,7 @@ function step(e, k, F) {
       break; }
     case 'lunge': if (k.t < 20) k.x = F.clamp(k.x + F.clamp((k.end - k.x) * 0.24, -14, 14), X0, F.G.rw - X0);
       if (k.bash) { if (k.t < 10) blow(F, e, k, rel(k, -26, -84, 72, 84), DMG.bash, 'bash'); }
-      else if (k.t < (k.pin ? 14 : 18)) { const t = tip(e, k), x0 = k.x + k.face * 20, x1 = t[0] + k.face * 8; blow(F, e, k, [Math.min(x0, x1), t[1] - 12, Math.abs(x1 - x0), 22], DMG.lunge, k.pin ? 'pincer' : 'lunge', [t[0] - 17 - k.face * 9, t[1] - 12, 34, 24]); }   // (only its point goes into his brother)
+      else if (k.t < (k.pin ? 14 : 18)) { const t = tip(k), x0 = k.x + k.face * 20, x1 = t[0] + k.face * 8; blow(F, e, k, [Math.min(x0, x1), t[1] - 12, Math.abs(x1 - x0), 22], DMG.lunge, k.pin ? 'pincer' : 'lunge', [t[0] - 17 - k.face * 9, t[1] - 12, 34, 24]); }   // (only its point goes into his brother)
       if (k.st === 'lunge' && k.t >= T2(e, k.bash ? 36 : 56)) set(k, 'idle'); break;
     case 'heave': if (k.t < 20) face(); if (k.t === 6) F.sfx('groan'); if (k.t >= T2(e, 34)) { set(k, 'hurl'); throwJav(e, k, F); k.n = (k.n || 0) + 1; } break;
     case 'hurl': if (k.t >= T2(e, 24) && !flying(e, F)) { if ((k.n || 0) < (e.p2 || (F.p.onGround && F.p.y < e.floor - 40) ? 2 : 1)) set(k, 'heave'); else { k.n = 0; set(k, 'idle'); } } break;
@@ -328,6 +356,17 @@ function throwJav(e, k, F) {
         s.dead = true; cross(e, k, E, F, 'javelin', sb); k.n = 0; if (k.st === 'hurt') k.hold = 30;
       } } });
   F.sfx('swing');
+}
+// the harrow: one blade after another up through the flags, along the floor from the greatsword's point
+function harrow(e, F) {
+  const h = e.harrow, H = HARROW, p = F.p, o = e.k[1]; if (!h) return; h.t++; let live = false;
+  for (const b of h.b) { const u = h.t - b.at - H.mark; if (u >= H.stand + H.down) continue; live = true;
+    if (u < 0) { if (u > -H.mark && u % 6 === 0) F.debris(b.x, e.floor - 2, 1, DUST); continue; }
+    if (u === 0) { F.sfx(b.v ? 'clank' : 'clang'); F.debris(b.x, e.floor - 4, 3, DUST); }
+    if (u < H.up) { const q = [b.x - 10, e.floor - 44, 20, 44], reel = p.state === 'hurt' || p.state === 'flinch' || p.hurtT > 0;
+      if (!h.met && (absStrike(F, e, q, Math.round(F.st(e).atk * DMG.harrow)) || reel)) h.met = true;
+      else if (h.btw && !h.met && o.st !== 'kneel' && o.y >= e.floor && over(q, o.box)) { h.btw = false; cross(e, e.k[0], o, F, 'harrow', q); } } }
+  if (!live) e.harrow = null;
 }
 function tearRacks(e, F) { e.torn = true; F.shake(8); F.sfx('thud'); for (const x of e.racks) F.debris(x, e.floor - 60, 10, ['#3e1620', '#5c2226', '#844030']); }
 function effects(e) { let dead = false; for (const f of e.fx) { f.t++; f.x += f.vx; f.y += f.vy; if (f.y > e.floor - 2) { f.y = e.floor - 2; f.vy = 0; f.vx = 0; } if (f.t > 90) f.dead = dead = true; } if (dead) e.fx = e.fx.filter((f) => !f.dead); }
