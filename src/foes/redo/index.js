@@ -72,6 +72,7 @@ import wasp from './wasp.js';
 import waylayer from './waylayer.js';
 import willowisp from './willowisp.js';
 import witch from './witch.js';
+import wolf from './wolf.js';
 
 export const REDONE = [
   alchemist, apprentice, astrologer, augur, ballerina, batswarm, blindaugur, blinker, bloodacolyte, boltwarden,
@@ -80,5 +81,5 @@ export const REDONE = [
   illusionist, inquisitor, ironwidow, jackbox, jester, lichpriest, lycan, lycanwhelp, maid, mandrake, marionette,
   moth, necromancer, pillory, poacher, puppethand, rimemagus, rimescholar, screecher, scribe, seamstress, sporepod,
   starveling, stormcaller, stormmagus, thistle, thornreeve, thurifer, tick, turnkey, valet, vampbat, wardweaver,
-  wasp, waylayer, willowisp, witch,
+  wasp, waylayer, willowisp, witch, wolf,
 ];
