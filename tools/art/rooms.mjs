@@ -13,6 +13,7 @@ export const PAINTERS = {
   dukesrow: () => import('./phobos/dukes.mjs'),
   approach: () => import('./phobos/approach.mjs'),
   hall: () => import('./castle/hall.mjs'),
+  oubliette: () => import('./castle/oubliette.mjs'),
   library: () => import('./castle/library.mjs'),
   cloister: () => import('./castle/cloister.mjs'),
   undercroft: () => import('./castle/undercroft.mjs'),
