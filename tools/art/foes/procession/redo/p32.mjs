@@ -12,6 +12,13 @@ import { stage, joint, smear, arc, angOf, dir, add, sub, grid, Img, R, sin, cos,
 import { hand, between } from './p32_hands.mjs';
 import { raster } from '../../../../../src/font.js';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first Muffler leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_DEAD: D, FOES_GARRISON: G, BOSSES_1: B1, BOSSES_2: B2, BOSSES_3: B3, BOSSES_4: B4, ARMS, HERO, ENV } = PAL;
 const SKIN = D.bone, NIB = B3.shade, LACE = B1.wimple, GOWN = B4.sable, LEAF = D.parch, HIDE = ARMS.crimson, GOLD = HERO.gold, IRON = B3.brass, GLOW = G.frost, LINING = ENV.carpetPool;
 const KEEP = new Set([...SKIN, ...NIB, ...LACE, ...GOLD, ...GLOW, ...LEAF, ...HIDE, ...IRON]);
@@ -599,8 +606,8 @@ export function draw(k, f) {
   if (f.name === 'clap' && f.tip) aim = la.tips[1];
   if (f.name === 'clap' && f.live) { const m = mix(la.tips[1], ra.tips[1], 0.5); aim = m;
     if (f.j === 7) st.part((L) => { const q = st.P(at(m, 3, 0)); for (const [dx, dy] of [[1, 0], [0.8, -0.6], [0.8, 0.6], [0.3, -1], [0.3, 1]]) for (let s = 4; s < 11; s++) { const x = R(q[0] + dx * s), y = R(q[1] + dy * s); L.px(x, y, s < 8 ? SKIN[5] : NIB[7]); if (s < 7) L.px(x, y + 1, SKIN[4]); } });
-    st.hit(at(mix(lq, rq, 0.5), 8, 0), at(m, -4, 0), 9); if (f.j === 6) { trail(at(lq, -14, 2), la.tips[1], 118, 2); trail(at(rq, -14, -2), ra.tips[1], 64, 2); } }
-  if (f.name === 'sigil') { aim = f.j < 6 ? p.runeAt : [48, -55]; if (f.live) st.hit(at(lq, 2, -6), at(lq, 14, -26), 7); }
+    st.hit(at(mix(lq, rq, 0.5), -4, 0), at(m, -4, 0), 9); if (f.j === 6) { trail(at(lq, -14, 2), la.tips[1], 118, 2); trail(at(rq, -14, -2), ra.tips[1], 64, 2); } cutTo(st, f, { top: -62, near: 10 }); }   // (the upper hand's trail is painted above a jump's reach)
+  if (f.name === 'sigil') { aim = f.j < 6 ? p.runeAt : [48, -55]; if (f.live) { st.hit(at(lq, 2, -6), at(lq, 14, -26), 7); if (f.j === 6) { st.hit([37, -54], [43, -54], 8); } cutTo(st, f, { top: -62, near: 18, far: 48 }); } }   // (the wrist, and the rune while it still hangs there)
   if (f.name === 'silence' && f.live) aim = at(S, 7, 10);
   st.aim(aim.map(R));
   // no pinhole for the outline to run ink into

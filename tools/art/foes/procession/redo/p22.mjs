@@ -10,6 +10,13 @@
 // draw() only says where they hang.
 import { stage, joint, sculpt, smear, angOf, ikp, add, sub, dir, len, at, mix, dim, grid, Img, clamp, lerp, hash, R, sin, cos, abs, min, max, floor, ceil, PI, PAL, LIGHT } from './_stage.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_DEAD: D, FOES_GARRISON: G, BOSSES_1: B1, BOSSES_2: B2, ZOMBIE: ZB, HERO: H, ENV, PHOBOS: PH, ARMS } = PAL;
 const COAT = Z.root, COATF = dim(COAT, 2);                                                 // bark-brown wool, plum in its folds
 const LINE = [B2.oxblood[0], B2.oxblood[1], B2.oxblood[2], B2.oxblood[3], B2.oxblood[4]];   // its lining: old oxblood
@@ -342,7 +349,7 @@ const CLIPS = {
     lean: [16, 14, 12, -26, -30, 8, 34, 42, 40, 40, 28, 22, 17, 18], curl: [22, 20, 20, -8, -10, 10, 20, 26, 26, 26, 24, 24, 24, 24], neck: [72, 68, 66, 12, 8, 56, 76, 84, 84, 84, 78, 76, 76, 76],
     tk: [I, I, I, U, U, I, I, D_, D_, I, I, I, I, I], jaw: [0, 1, 0, 2, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0], hat: [[0, 0], [0, 0], [0, -2], [0, -3], [0, -2], [-1, -4], [-1, -5], [0, -2], [0, 0], [0, 0], [0, -1], [0, 0], [0, 0], [0, 0]],
     hn: [6, 6, 8, X, X, X, X, X, X, X, X, X, X, X], grab: [0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], held: [X, X, X, 90, 90, 90, X, X, X, X, X, X, X, X],
-    aF: [[24, -16], [7, -30], [7, -31], [21, -28], [19, -29], [26, -24], [35, -3], [30, 18], [23, 26], [23, 26], [28, 16], [31, 10], [31, 7], [31, 7]], bF: [1, 1, 1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1],
+    aF: [[24, -16], [7, -30], [7, -31], [21, -28], [19, -29], [26, -24], [35, 9], [34, 11], [33, 12], [25, 25], [28, 16], [31, 10], [31, 7], [31, 7]], bF: [1, 1, 1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1],
     aN: [[18, 29], [19, 28], [20, 27], [22, 26], [21, 27], [6, 33], [-14, 31], [-22, 25], [-20, 27], [-16, 30], [4, 33], [14, 31], [18, 29], [18, 29]], bN: [-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, -1, -1, -1], ham: [0, 0, 0, 0, 0, -15, -45, -60, -45, -30, 0, 0, 0, 0],
     fF: [F0, F0, F0, F0, F0, [16, 5, 'air'], [20, 0], [20, 0], [20, 0], [20, 0], [15, 4, 'air'], F0, F0, F0],
   },
@@ -360,7 +367,7 @@ const CLIPS = {
     lean: [20, 28, 30, 46, 49, 16, -18, -32, -30, -10, 14, 27, 23, 18], curl: [24, 22, 20, 12, 12, 10, -4, -10, -8, 6, 22, 28, 26, 24], neck: [76, 78, 80, 90, 92, 70, 40, 24, 28, 50, 72, 82, 78, 76], tk: [I, I, I, I, I, I, I, U, U, I, I, D_, I, I], jaw: [0, 0, 0, 1, 2, 2, 2, 3, 2, 1, 0, 0, 0, 0],
     aN: [[18, 28], [21, 26], [22, 25], [27, 23], [28, 21], [14, 32], [-14, 28], [-27, 18], [-26, 20], [-12, 31], [10, 33], [18, 30], [18, 29], [18, 29]], bN: [-1, -1, -1, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1], ham: [0, 0, 0, 75, 90, 0, -45, -90, -75, -30, 0, 0, 0, 0],
     aF: [[31, 7], [28, 12], [26, 14], [10, 30], [8, 31], [26, 12], [31, -14], [27, -23], [28, -21], [32, -6], [32, 4], [31, 10], [31, 8], [31, 7]],
-    fN: [N0, [FN, 1, 'toe'], [FN, 1, 'toe'], [-34, 22, 'back'], [-36, 24, 'back'], [18, 4, 'air'], [37, 22, 'kick'], [38, 38, 'kick'], [38, 36, 'kick'], [30, 14, 'air'], [4, 4, 'air'], N0, N0, N0],
+    fN: [N0, [FN, 1, 'toe'], [FN, 1, 'toe'], [-34, 22, 'back'], [-36, 24, 'back'], [18, 4, 'air'], [36, 39, 'kick'], [38, 44, 'kick'], [38, 43, 'kick'], [30, 16, 'air'], [4, 4, 'air'], N0, N0, N0],
     fF: [F0, F0, F0, F0, F0, [4, 0], [-2, 0], [-9, 0], [-15, 0], [-15, 0], [-15, 0], [-15, 0], [-1, 5, 'air'], F0],
   },
   // the hammer brought down on the nail in his own skull: every nail in him leaps out at once
@@ -812,9 +819,9 @@ export function draw(k, f, prev) {
   st.aim(name === 'march' || name === 'idle' ? fig.tip : anch.eye);
   if (name === 'nail') {
     if (j < 5) st.aim(sk.held != null ? add(sk.aF.w, dir(sk.held), 9) : hatNail(sk.nk, sk.tk, sk.hat, 8));
-    if (j === 6) { const W = sweep(sk.aF.s, was.aF.w, add(sk.aF.w, sk.aF.u, 3)).slice(4); st.part((L) => { streak(L, W.map(st.P), STEELY, -1); }); st.hit(W[1], W[W.length - 1], 5); }
-    if (j >= 5) st.aim(add(sk.aF.w, sk.aF.u, 6));
-    if (j >= 6 && j <= 8) st.hit(mix(sk.aF.e, sk.aF.w, 0.4), add(sk.aF.w, sk.aF.u, 8), 5);
+    if (j === 6) { const W = sweep(sk.aF.s, was.aF.w, add(sk.aF.w, sk.aF.u, 3)).slice(4); st.part((L) => { streak(L, W.map(st.P), STEELY, -1); }); }
+    if (j >= 5) st.aim(add(sk.aF.w, sk.aF.u, j === 5 ? 6 : 0));
+    if (j >= 6 && j <= 8) { st.hit(mix(sk.aF.e, sk.aF.w, 0.25), add(sk.aF.w, sk.aF.u, 8), 5); cutTo(st, f, { top: -62, low: -36, near: 34, far: 67 }); }   // (the arm and the claw, level with his breast; the arc behind them hurts nobody)
   } else if (name === 'wire') {
     const h = add(sk.aN.w, dir(R(sk.ham / 15) * 15), 18), w = sk.aF.w, hk = at2(sk.pales, 3, 0.86);
     if (p.wire === 'hook') st.part((L) => { wire(st, L, [hk, h], j === 1 ? 3 : 0.5, 1, 1); });
@@ -825,8 +832,8 @@ export function draw(k, f, prev) {
     st.aim(j < 5 ? at(w, 7, 8) : at(w, 8, 2)); if (j >= 6 && j <= 8) st.hit(mix(sk.aF.e, w, 0.4), j === 8 ? add(w, sk.aF.u, 5) : at(w, 5, j === 6 ? 2 : 4), 5);
   } else if (name === 'kick') {
     const sole = (s) => add(s.lN.a, dir(angOf(s.lN.k, s.lN.a)), 5), b = sole(sk), hb = back(sole(was));
-    if (j === 6 || j === 7) { const W = sweep(sk.hip, hb, at(b, 0, 2)).slice(j === 6 ? 3 : 0); st.under((L) => { streak(L, W.map(st.P), BOOTY, 1); }); st.hit(W[2], W[W.length - 1], 5); }
-    if (j >= 6 && j <= 8) st.hit(mix(sk.lN.k, sk.lN.a, 0.3), b, 6);
+    if (j === 6 || j === 7) { const W = sweep(sk.hip, hb, at(b, 0, 2)).slice(j === 6 ? 3 : 0); st.under((L) => { streak(L, W.map(st.P), BOOTY, 1); }); }
+    if (j >= 6 && j <= 8) { st.hit(mix(sk.lN.k, sk.lN.a, 0.3), b, 6); cutTo(st, f, { top: -69, low: -36, near: 36, far: 77 }); }   // (the leg is up before it can hurt: a man who crouches is under it)
     if (j < 6) st.aim(sk.lN.a); else st.aim(b);
   } else if (name === 'drive') {
     const n = p.spk;

@@ -10,6 +10,13 @@
 import { stage, joint, sculpt, drape, smear, angOf, ikp, add, sub, dir, len, at, mix, dim, grid, clamp, lerp, hash, Img, R, sin, cos, abs, min, max, floor, PAL, LIGHT } from './_stage.mjs';
 import { ribbon } from '../../../rig.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_DEAD: D, FOES_GARRISON: G, BOSSES_1: B1, BOSSES_3: B3, ARMS, PHOBOS, ZOMBIE: ZB, ENV } = PAL;
 const ROOT = PAL.BOSSES_2.ossein.slice(1, 7), ROOTF = [ROOT[0], Z.bark[2], Z.bark[3], Z.bark[4], Z.bark[5], ROOT[3]], EARTH = ENV.earth, DIRT = ZB.dirt, TWINE = D.hemp;
 const LINEN = [PHOBOS.grey[1], PHOBOS.grey[3], PHOBOS.grey[4], PHOBOS.grey[5], B1.wimple[3]], LINENF = dim(LINEN, 1), HIDE = PHOBOS.leather;
@@ -372,8 +379,8 @@ const T = {   // every move, key by key (0-2 the gather, 3-4 the held tell, 5 th
   // the shears driven into the earth for a lever, hauled on, and torn up: what they have hold of comes up under him
   uproot: {
     hx: [0, 1, 2, 2, 2, 1, -3, -5, -5, -4, -3, -2, -1, 0], hy: [-2, 1, 6, 9, 9, 7, -2, -5, -4, -2, 0, 1, 0, 0], lean: [20, 28, 38, 32, 29, 24, 10, 3, 2, 8, 14, 20, 24, 26],
-    P: [[34, -48], [35, -38], [33, -29], [32, -28], [32, -27], [32, -31], [21, -42], [15, -52], [14, -55], [18, -54], [28, -50], [34, -47], [35, -46], [35, -45]],
-    A: [84, 46, 14, 9, 8, 12, 34, 120, 138, 128, 112, 102, 98, 97], open: [12, 5, 1, 1, 1, 1, 2, 4, 7, 9, 10, 12, 14, 15], gN: [19, 19, 19, 19, 19, 19, 17, 14, 13, 14, 16, 18, 19, 19],
+    P: [[34, -48], [35, -38], [33, -29], [32, -28], [32, -27], [32, -31], [14, -47], [13, -49], [13, -50], [18, -51], [28, -50], [34, -47], [35, -46], [35, -45]],
+    A: [84, 46, 14, 9, 8, 12, 88, 98, 101, 101, 100, 100, 98, 97],   // (torn up as far as his chest and held there: over a man who crouches, under one who jumps) open: [12, 5, 1, 1, 1, 1, 2, 4, 7, 9, 10, 12, 14, 15], gN: [19, 19, 19, 19, 19, 19, 17, 14, 13, 14, 16, 18, 19, 19],
     fan: [4, 8, 12, 22, 24, 18, -8, -16, -10, 2, 6, 4, 1, 0], head: 'up level down down down down up up up level level level level level', jaw: [0, 0, 0, 1, 2, 2, 2, 2, 1, 0, 0, 0, 0, 0],
     beard: [0, -2, 1, 2, 2, 1, -4, -3, 1, 2, 1, 0, 0, 0], big: 'bigR bigR bigR big big big big bigR bigR bigR big big big big', clods: [0, 0, 1, 1, 1, 2, 3, 4, 5, 0, 0, 0, 0, 0],
   },
@@ -699,19 +706,19 @@ export function draw(k, f, prev) {
   // the way a point of the shears went since the key before (turn: how far off the axis it lies; r: how far out), for
   // the smear: it starts where the steel was, lies on its path and ends on the steel
   const way = (off0, off1, r, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, P = mix(at(p0.P, -(f.adv || 0), 0), p.P, t); return st.P(add(P, dir(lerp(p0.A + off0, p.A + off1, t)), r)); });
-  const lay = (path, r) => { for (let i = 0; i < path.length; i += 3) { const q = W(path[i]); st.hit(q, q, r); } };   // a smear is a blow: the boxes lie along it
+
   if (name === 'shear') {
     if (j === 6) for (const sd of [1, -1]) {
       // behind each blade as it shuts, a slim crescent of light off its point, along the way it came
       const bow = (r, back, n = 12) => Array.from({ length: n + 1 }, (_, i) => st.P(add(S.P, dir(p.A + (p.open + lerp(back, 0, i / n)) * sd), r))), e = bow(BL - 2, 36);
-      st.part((L) => { smear(L, e, 5, ARCS, { side: sd, hard: true }); }, { sep: STEEL[0] }); lay(e, 3);   // a step darker than the blades: they part at the points
+      st.part((L) => { smear(L, e, 5, ARCS, { side: sd, hard: true }); }, { sep: STEEL[0] });   // a step darker than the blades: they part at the points
     }
     if (j === 7) st.part((L) => { const q = st.P(add(S.P, ax, BL)).map(R); L.rect(q[0], q[1] - 5, 1, 3, SMEAR[2]); L.rect(q[0], q[1] + 3, 1, 3, SMEAR[2]); L.rect(q[0] + 2, q[1], 4, 1, SMEAR[3]); L.rect(q[0] + 1, q[1] - 3, 2, 1, SMEAR[3]); L.rect(q[0] + 1, q[1] + 3, 2, 1, SMEAR[3]); });
-    if (f.live) st.hit(add(S.P, ax, 6), add(S.P, ax, BL - 5), j === 6 ? 8 : 5); else st.aim(j < 6 ? S.tipU : add(S.P, ax, BL));
+    if (f.live) { st.hit(add(S.P, ax, j === 6 ? 1 : 6), add(S.P, ax, BL - 5), j === 6 ? 8 : 5); cutTo(st, f, { top: -62, low: -36, far: 87 }); } else st.aim(j < 6 ? S.tipU : add(S.P, ax, BL));
   } else if (name === 'uproot') {
-    if (j === 6 || j === 7) { const a = way(0, 0, BL - 4, 14); st.part((L) => smear(L, a, 5, SMEAR, { side: -1, hard: true })); lay(a, 4); }
+    if (j === 6 || j === 7) { const a = way(0, 0, BL - 4, 14); st.part((L) => smear(L, a, 5, SMEAR, { side: -1, hard: true })); }
     clods(st, [34, -3], [0, 0, 0, 0, 0, 0, 0.35, 0.75, 1.15][j] || 0);
-    if (f.live) st.hit(add(S.P, ax, 8), add(S.P, ax, BL - 4), 5); else st.aim(j < 6 ? S.P : S.tipU);
+    if (f.live) { st.hit(add(S.P, ax, 8), add(S.P, ax, BL - 4), 5); cutTo(st, f, { top: -60, low: -36, near: 27, far: 45 }); } else st.aim(j < 6 ? S.P : S.tipU);
   } else if (name === 'briar') {
     const b = pathOf(ROOTS[5], 5, p)[4];
     const fell = [[39, -31], [38, -22], [35.5, -13], [b[0] + 9, b[1] + 1]];                               // the way the toe of the boot came down

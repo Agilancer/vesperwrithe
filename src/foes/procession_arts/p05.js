@@ -109,10 +109,10 @@ export default {
     }
     if (aim === 'lot') { throwLot(e, F, x, y, X); return true; }
     if (aim === 'bid') {
-      const size = (e.bids = (e.bids || 0) % 3 + 1) - 1, r = [5, 7, 9][size], frames = ['p05_lot' + size + '_0', 'p05_lot' + size + '_1'];
+      const size = (e.bids = (e.bids || 0) % 3 + 1) - 1, r = 5, frames = ['p05_lot' + size + '_0', 'p05_lot' + size + '_1'];
       (e.marks || [F.p.x]).forEach((tx, i) => {
         let h = 154 + i * 22; while (h > 48 && F.solid(tx, e.y - h)) h -= 16;
-        X.shoot(e, F, tx, e.y - h, 0, 2.6, { g: 0.08, life: 80, r, frames, dur: 3, parry: size < 2,
+        X.shoot(e, F, tx, e.y - h, 0, 2.6, { g: 0.08, life: 80, r, frames, dur: 3, parry: true,   // (whatever its size it strikes, and is struck, as the first)
           onEnd(s) { if (Math.abs(s.y - e.y) < 16) { F.sfx('thud'); F.spawnFx('dust', s.x, e.y - 1); F.shake(2 + size); } } });
       });
       F.sfx('toll');

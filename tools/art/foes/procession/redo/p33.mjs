@@ -12,6 +12,13 @@
 import { movement } from '../timing.mjs';
 import { stage, joint, sculpt, smear, arc, angOf, ikp, add, sub, dir, len, at, mix, dim, grid, Img, R, sin, cos, abs, min, max, floor, INK, PAL } from './_stage.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { BOSSES_4: B4, FOES_GARRISON: G, HERO, ENV, ARMS, PHOBOS } = PAL;
 const COAT = [B4.obsidian[1], B4.obsidian[2], B4.obsidian[3], G.tails[3], G.tails[4], G.tails[5], B4.sable[5]], COATF = dim(COAT, 1);                 // plum-black broadcloth
 const SILK = [B4.obsidian[1], B4.obsidian[2], B4.obsidian[3], B4.obsidian[4], B4.sable[4], B4.sable[5]];   // the hat: the same black, a cold sheen
@@ -444,14 +451,14 @@ const MOVES = {
   // rolling as he goes, so that the free glove whips over from behind and catches him. There he hangs between his heels
   // and one stiff arm, his whole back to the ceiling, a long while; and puts himself back up over his heels
   lunge: {
-    hip: [[1, -33], [0, -34], [1, -35], [0, -35], [-1, -35], [3, -35], [11, -35], [19, -29], [25, -23], [25, -22], [22, -21.5], [12, -29], [3, -31], [1, -33]],
+    hip: [[1, -33], [0, -34], [1, -35], [0, -35], [-1, -35], [3, -35], [11, -35], [24, -30], [27, -23], [26, -22], [22, -21.5], [12, -29], [3, -31], [1, -33]],
     lean: [0, -3, -5, -7, -8, 14, 33, 52, 66, 67, 53, 32, 13, 3], roll: [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0],
     hM: [[26, -46], [28, -50], [29, -52], [28, -54], [27, -55], [19, -64], [-5, -60], [9, -55], [20, -48], [20, -46], [12, -52], [5, -64], [26, -47], [25, -43]], mL: [2, 2, 2, 2, 1, -1, -5, -5, -4, -4, -4, -2, 2, 2],
     mir: ['open', 'open', 'plead', 'plead', 'shout', 'shut', 'shut', 'shut', 'shut', 'open', 'open', 'open', 'open', 'open'],
-    hN: [[-16, -39], [-24, -46], [-27, -50], [-27, -52], [-28, -53], [-13, -58], [42, -54], [51, -19], [51, -5], [51, -5], [46, -5], [37, -18], [-8, -34], null], handN: ['open', 'out', 'out', 'out', 'out', 'out', 'open', 'open', 'plant', 'plant', 'plant', 'open', 'open', 'open'],
+    hN: [[-16, -39], [-24, -46], [-27, -50], [-27, -52], [-28, -53], [-13, -58], [42, -54], [71, -35], [52, -5], [51, -5], [46, -5], [37, -18], [-8, -34], null], handN: ['open', 'out', 'out', 'out', 'out', 'out', 'open', 'open', 'plant', 'plant', 'plant', 'open', 'open', 'open'],
     head: ['level', 'level', 'back', 'back', 'back', 'back', 'level', 'level', 'level', 'fore', 'level', 'level', 'level', 'level'], brow: ['stare', 'shut', 'shut', 'shut', 'shut', 'shut', 'wild', 'wild', 'wild', 'shut', 'stare', 'stare', 'stare', 'stare'], mouth: ['smile', 'smile', 'smile', 'smile', 'smile', 'smile', 'wide', 'wide', 'wide', 'smile', 'smile', 'smile', 'smile', 'smile'],
-    fN: [[FN, 0, 'flat'], [FN + 2, 2, 'toe'], [FN + 2, 0, 'flat'], [FN + 2, 0, 'strike'], [FN + 2, 0, 'strike'], [-10, 0, 'toe'], [-13, 4, 'strike'], [-10, 6, 'strike'], [FN, 0, 'strike'], [FN, 0, 'strike'], [FN, 0, 'strike'], [FN, 0, 'flat'], [FN, 0, 'flat'], [FN, 0, 'flat']],
-    fF: [[FF, 0, 'flat'], [FF, 0, 'flat'], [FF - 3, 2, 'toe'], [FF - 5, 0, 'strike'], [FF - 5, 0, 'strike'], [-3, 0, 'toe'], [-6, 4, 'strike'], [-3, 6, 'strike'], [3, 0, 'strike'], [3, 0, 'strike'], [3, 0, 'strike'], [3, 0, 'flat'], [8, 3, 'toe'], [FF, 0, 'flat']],
+    fN: [[FN, 0, 'flat'], [FN + 2, 2, 'toe'], [FN + 2, 0, 'flat'], [FN + 2, 0, 'strike'], [FN + 2, 0, 'strike'], [-10, 0, 'toe'], [-13, 4, 'strike'], [-6, 6, 'strike'], [FN, 0, 'strike'], [FN, 0, 'strike'], [FN, 0, 'strike'], [FN, 0, 'flat'], [FN, 0, 'flat'], [FN, 0, 'flat']],
+    fF: [[FF, 0, 'flat'], [FF, 0, 'flat'], [FF - 3, 2, 'toe'], [FF - 5, 0, 'strike'], [FF - 5, 0, 'strike'], [-3, 0, 'toe'], [-6, 4, 'strike'], [1, 6, 'strike'], [3, 0, 'strike'], [3, 0, 'strike'], [3, 0, 'strike'], [3, 0, 'flat'], [8, 3, 'toe'], [FF, 0, 'flat']],
     tail: [0, 1, 2, 2, 3, -3, -8, -9, 2, 0, -3, -5, -2, 0], tailB: [0, 0, 1, 2, 2, -2, -6, -8, 1, 0, -2, -4, -3, 0], hang: [0, 0, 0, 0, 0, -6, -16, -26, 0, 0, 0, -12, -5, 0], pool: [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0.8, 0, 0, 0],
   },
   // for once he turns his proper front to you
@@ -746,13 +753,14 @@ export function draw(k, f) {
       st.hit([sk.lN.k[0], sk.lN.k[1]], at(e, -5, -1), 7);
     }
   }
-  if (f.name === 'reflection' && f.live) st.hit(at(sk.aM.w, 2, -4), glass, 8);   // the light at arm's length is a blow like any other
+  if (f.name === 'reflection' && f.live) { st.hit(at(sk.aM.w, 2, -4), glass, 8); cutTo(st, f, { top: -62, near: 21, far: 41 }); }   // the light at arm's length is a blow like any other
   if (f.name === 'lunge' && f.live) {
     // what comes at you first is the white glove, flung over from behind him to catch him: its path about his shoulder
     const c = sk.aN.s, e = add(sk.aN.w, sub(sk.aN.w, sk.aN.e), 0.6), a1 = angOf(c, e), r = len(sub(e, c)), from = f.j === 6 ? 52 : 46;
     if (f.j < 8) { laid.push((L) => smear(L, arc(c, f.j === 6 ? r - 1 : r, a1 + from, a1 + (f.j === 6 ? -3 : 7), 14).map(st.P), 4, [LINEN[1], LINEN[2], LINEN[3], LINEN[4]], { hard: true })); const q = arc(c, r - 1, a1 + from * 0.7, a1 + 4, 2); st.hit(q[0], q[2], 5); }
     if (f.j === 8) st.part((L) => { for (const [x, y, w, h] of [[8, 2, 4, 2], [11, -2, 3, 2], [15, 3, 3, 2], [13, -6, 2, 2], [-8, 2, 4, 2]]) { const q = st.P(at(sk.aN.w, x, y)).map(R); L.rect(q[0], q[1], w, h, CHIP[1]); L.rect(q[0], q[1], w - 1, 1, CHIP[2]); } }, {});
-    st.hit(sk.fr(4, 0), at(sk.hq, 5, -7), 8);
+    st.hit(sk.fr(4, 0), at(sk.hq, 5, -7), 8); if (f.j === 7) st.hit(at(c, 4, 4), at(e, 0, -2), 6);
+    cutTo(st, f, { top: -62, low: -24, near: 33, far: 98 });   // (a slide goes under him, a jump over: neither the floor under his glove nor the arc over his hat is the blow)
   }
   if (f.name === 'about' && f.live) for (const [root, el, to] of REACH) { const o = sk.fr(root[0], root[1]), u = min(1, p.arms * 1.25); st.hit(at(o, el[0] * u, el[1] * u), at(o, to[0] * p.arms + 3, to[1] * p.arms), 4); }
   if (f.name === 'about') st.aim(f.live ? at(sk.fr(8, 1), 40, -2) : glass);

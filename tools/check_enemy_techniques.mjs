@@ -12,7 +12,7 @@ for (const [family, base] of Object.entries(data)) {
   for (const [id, moves] of Object.entries(base.techniques || page.kinds)) {
     assert(base.kinds[id] && !roster.has(id), id);
     roster.add(id);
-    assert.equal(Object.keys(moves).length, 3, id);
+    assert.equal(Object.keys(moves).length, id === 'walker' ? 4 : 3, id);
     for (const [name, clip] of Object.entries(moves)) {
       const tag = id + '/' + name;
       assert.equal(clip.frames.length, 9, tag);

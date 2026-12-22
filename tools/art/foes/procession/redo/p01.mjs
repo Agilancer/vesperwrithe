@@ -8,6 +8,13 @@
 import { stage, joint, sculpt, trim, rivets, engrave, drape, smear, angOf, inlay, ikp, add, sub, dir, mix, dim, grid, Img, R, sin, cos, abs, min, max, PI, hypot, lerp, hash, ON, PAL } from './_stage.mjs';
 import { ribbon, band } from '../../../rig.mjs';
 
+// a blow's box may be less than what is painted, never more: cut to the band the first Stag's answers leave free
+// (top, low: heights over the floor; near, far: px from where it set out, its own steps counted in)
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = R((f.reach || 0) * min(1, max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = max(x, near - go), y0 = max(y, top); return [x0, y0, min(x + w, far - go) - x0, min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_DEAD: D, ENV } = PAL;
 const HIDE = Z.crow, MANE = Z.wolf, BONE = D.bone, HORN = D.boneOld, WOOD = ENV.wood, IRON = ENV.iron, GOLD = ENV.gold, PALL = ENV.carpet, SOUL = D.soul, WAX = ENV.wax, FIRE = ENV.flame, MAR = D.marrow, HOOF = Z.claw;
 const HIDE_F = dim(HIDE, 1), BONE_F = dim(BONE, 1), HOOF_F = dim(HOOF, 1);
@@ -252,9 +259,9 @@ const CLIPS = {
   bier: {
     hip: [[0, 2], [-1, 5], [-2, 2], [-3, 4], [-3, 4], [-2, 3], [0, 2], [1, 1], [1, 1], [1, 1], [0, 0], [0, 0], [0, 0], [0, 0]],
     pitch: [0, -3, 21, 48, 51, 36, 15, -6, -6, -3, 0, 0, 0, 0],
-    neck: [[126, 25], [118, 24], [150, 24], [170, 24], [174, 24], [158, 25], [118, 27], [60, 27], [62, 27], [70, 26], [96, 26], [122, 25], [136, 25], [138, 25]],
+    neck: [[126, 25], [118, 24], [150, 24], [170, 24], [174, 24], [146, 25], [98, 27], [79, 27], [77, 27], [77, 26], [98, 26], [122, 25], [136, 25], [138, 25]],
     arc: [1, 0, 2, 3, 3, 2, 0, -3, -3, -3, -2, 0, 2, 2],
-    rack: [9, 15, -12, -54, -60, -30, 36, 102, 99, 90, 60, 24, -6, 0],
+    rack: [9, 15, -12, -54, -60, -30, 24, 45, 48, 48, 36, 18, -6, 0],
     nf: [[0, 0], [0, 0], { el: [5, 18], toe: 40 }, { el: [13, 9], toe: 20 }, { el: [8, 17], toe: 40 }, { el: [12, 14], toe: 50 }, { el: [9, 22], toe: 70 }, [5, 0], [2, 0], [2, 0], [2, 0], [2, 0], [1, 4, 60], [0, 0]],
     ff: [[0, 0], [0, 0], { el: [3, 20], toe: 50 }, { el: [8, 18], toe: 40 }, { el: [14, 8], toe: 20 }, { el: [11, 17], toe: 50 }, { el: [8, 23], toe: 70 }, [6, 0], [3, 0], [3, 0], [3, 0], [1, 4, 60], [0, 0], [0, 0]],
     nh: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [-3, 0], [-6, 0], [-8, 0], [-11, 0], [-11, 0], [-6, 4], [0, 0], [0, 0], [0, 0]],
@@ -266,10 +273,10 @@ const CLIPS = {
   // comes out the length of the room for him
   clutch: {
     hip: [[0, 0], [0, 0], [-1, 1], [-2, 1], [-2, 1], [-1, 1], [1, 0], [1, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]],
-    neck: [[132, 25], [124, 25], [116, 25], [112, 25], [112, 25], [113, 25], [116, 26], [116, 26], [114, 25], [114, 25], [118, 25], [126, 25], [134, 25], [138, 25]],
-    rack: [12, 27, 39, 45, 45, 45, 42, 42, 45, 45, 39, 24, 9, 0],
+    neck: [[132, 25], [124, 25], [116, 25], [112, 25], [112, 25], [110, 26], [104, 28], [102, 28], [104, 28], [110, 26], [118, 25], [126, 25], [134, 25], [138, 25]],
+    rack: [12, 27, 39, 45, 45, 42, 36, 36, 36, 39, 36, 24, 9, 0],
     lid: [0, 3, 6, 9, 9, 9, 9, 9, 9, 6, 6, 3, 0, 0],
-    arm: [0, 0, 0, 0, 0, 15, 50, 54, 47, 26, 0, 0, 0, 0],
+    arm: [0, 0, 0, 0, 0, 15, 42, 45, 40, 24, 0, 0, 0, 0],
     hand: [null, null, 'grip', 'grip', 'grip', 'open', 'open', 'shut', 'shut', 'shut', 'grip', null, null, null],
     eye: [1, 1, 2, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1], glow: [1, 1, 2, 2, 3, 3, 3, 2, 2, 1, 1, 1, 1, 1],
   },
@@ -589,7 +596,7 @@ export function draw(k, f) {
   // ---- the hand in the coffin (clutch): hooked on the lid's edge, then the long arm out and back
   let grab = null;
   if (p.hand) {
-    const tgt = [mouth[0] + 40, mouth[1] + 37], dv = sub(tgt, mouth), dl = hypot(dv[0], dv[1]), du = [dv[0] / dl, dv[1] / dl], hand = add(mouth, du, p.arm);
+    const tgt = [mouth[0] + 30, mouth[1] + 44], dv = sub(tgt, mouth), dl = hypot(dv[0], dv[1]), du = [dv[0] / dl, dv[1] / dl], hand = add(mouth, du, p.arm);
     grab = { mouth, hand, du };
     if (p.arm > 6) st.part((L) => {
       const el = ikp(mouth, hand, 28, 28, -1).mid, ang = angOf(P(el), P(hand));
@@ -622,13 +629,17 @@ export function draw(k, f) {
   } else if (name === 'bier') {
     if (j === 6 || j === 7) st.under((L) => smear(L, trail(f, 22, -24, j - 2, 10).map(P), 16, SMEAR, { side: -1 }));
     if (j === 7 || j === 8) st.part((L) => {
-      const q = P([wR(27, -42)[0] - 6, -1]); puff(L, add(q, [-12, 0]), 10, j); puff(L, add(q, [12, 0]), 9, j + 5);
-      if (j === 7) for (let i = 0; i < 7; i++) { const a = PI * (1.08 + (i / 6) * 0.84), r0 = 7, r1 = i & 1 ? 20 : 13; L.line(q[0] + cos(a) * r0, q[1] + sin(a) * r0 * 0.6, q[0] + cos(a) * r1, q[1] + sin(a) * r1 * 0.6, i & 1 ? SOUL[5] : SOUL[4]); }
+      puff(L, P([p.nf.x - 8, -1]), 8, j); puff(L, P([p.ff.x + 9, -1]), 9, j + 5);   // the forehooves come down; the coffin does not
     });
-    if (j === 6) st.hit(wR(-4, -24), wR(24, -26), 10); else { st.hit([p.nf.x - 2, -8], [p.ff.x + 4, -8], 8); st.hit(wR(-20, -24), wR(18, -24), 10); st.hit(wR(20, -16), wR(27, -40), 7); }
-    tip = j >= 7 ? [wR(27, -42)[0], -3] : wR(18, -24);
+    // brow, coffin and the wrist at its foot, at the height of his chest: whoever crouches has it go over him
+    st.hit(add(hd, [-6, 6]), add(hd, [12, 6]), 9); if (j === 6) st.hit(wR(-4, -24), wR(24, -26), 10); else { st.hit(wR(-20, -24), wR(18, -24), 10); st.hit(wR(20, -16), wR(27, -40), 7); }
+    cutTo(st, f, { top: -84, low: -36, near: 34, far: 97 });
+    // a man at the very end of its reach may jump it, as he always could: past 83 px the blow is no higher than his chest
+    { const x = 83 - Math.round((f.reach || 0) * Math.min(1, (f.j - 4) / 4)); st.boxes.splice(0, st.boxes.length, ...st.boxes.flatMap(([a, y, w, h]) => { const c = Math.min(Math.max(x - a, 0), w), t = Math.max(y, -61); return [[a, y, c, h], [a + c, t, w - c, y + h - t]].filter((q) => q[2] > 0 && q[3] > 0); })); }
+    tip = j >= 7 ? [p.ff.x + 4, -3] : wR(18, -24);
   } else if (name === 'clutch') {
-    if (grab && p.arm > 6) st.hit(mix(grab.mouth, grab.hand, 0.25), add(grab.hand, grab.du, 9), 7);
+    // the arm, and the brow it is thrown from: from under his jaw to the first Stag's reach, never lower than its knees
+    if (grab && p.arm > 6) { st.hit(add(hd, [-4, 6]), add(hd, [14, 6]), 8); st.hit(mix(grab.mouth, grab.hand, 0.25), add(grab.hand, grab.du, 9), 7); cutTo(st, f, { top: -61, low: -26, near: 45, far: 108 }); }
     tip = grab ? (p.arm > 6 ? add(grab.hand, grab.du, 6) : W(Lp(8, lowT(8)))) : mouth;
   } else if (name === 'wake') tip = spots[0];
   else if (name === 'hearse') {

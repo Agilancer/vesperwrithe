@@ -49,7 +49,7 @@ function windBack(e, F, X) {
 export default {
   n: 15,
   drill: ['shears'],
-  impacts: { minute: 8, chime: 6 },
+  impacts: { chime: 6 },
   stats: { bits: ['#23264f', '#333967', '#8394b4', '#d0a038'], fluid: 'oil' },   // bone, cloth and clock oil: nothing red is left in him
   cloth: CLOTH,
   init(e) { e.beat = 0; e.undoAt = e.t + 45; e.kept = []; e.undo = null; e.since = 0; },
@@ -73,6 +73,8 @@ export default {
     e.undo = { hp: e.hp }; e.undoAt = e.t + 600;                          // the blow lands: for now
   },
   tick(e, F, k, X) {
+    // the spent pendulum comes down on the floor a key after the last of the blow, and is felt and heard as it lands
+    if (e.action !== 'minute' || F.frame(e) < 9) e.rang = 0; else if (!e.rang) { e.rang = 1; F.shake(4); F.sfx('thud'); F.spawnFx('dust', e.x + e.face * 86, e.y - 1); }
     const j = F.frame(e), tell = drills.has(e.action) && j > 2 && j < 6, was = Math.floor(e.beat / BEAT);
     // the pendulum: on, always; backward while he is; run up to the top of its swing and held there before a blow
     if (e.action === 'rewound') e.beat -= 5; else if (back(e, F)) e.beat -= 3;

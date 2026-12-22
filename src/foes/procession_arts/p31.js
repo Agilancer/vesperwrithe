@@ -39,7 +39,6 @@ export default {
   die(e, F) { F.debris(e.x, e.y - 40, 8, BITS); },
   // the hand is slung at a man an arm's stretch off; the gush is for one close by; from further he lobs and sprays
   pick(e, F, k, aim, adx) {
-    if (aim === 'drip' && e.cd > 0) return 'spray';   // the lob's blow is all overhead and has no near side: while he waits he closes in as for the spray
     if (aim === 'haul' && adx < 40) return 'jet';
     if (aim === 'haul' && adx > 96) return e.turn & 1 ? 'drip' : 'spray';
     if (aim === 'jet' && adx > 104) return e.turn & 1 ? 'spray' : 'drip';

@@ -47,11 +47,11 @@ export default {
   cast(e, F, k, key, aim, x, y, X) {
     const p = F.p, adx = Math.abs(p.x - e.x);
     if (aim === 'alms') {
-      // three crowns: short of him, on him, past him; each skips twice
+      // three crowns: short of him (it lies where it falls), on him, past him (they skip twice)
       const T = 44, g = 0.14;
       for (let i = 0; i < 3; i++) {
-        const d = Math.max(34, Math.min(250, adx - 26 + i * 26)), vx = e.face * Math.max(0.9, Math.min(4.6, d / T));
-        X.shoot(e, F, x, y, vx, -2.2 - i * 0.25, { frames: COIN, dur: 3, g, bounce: 2, r: 4, life: 150, parry: true, onEnd(s) { F.debris(s.x, s.y, 2, ['#d9a633', '#f7d868']); } });
+        const d = Math.max(34, Math.min(250, Math.abs(p.x - x) - 26 + i * 26)), vx = e.face * Math.max(0.9, Math.min(4.6, d / T));
+        X.shoot(e, F, x, y, vx, -2.2 - i * 0.25, { frames: COIN, dur: 3, g, bounce: i ? 2 : 0, r: 4, life: 150, parry: true, onEnd(s) { F.debris(s.x, s.y, 2, ['#d9a633', '#f7d868']); } });
       }
       F.sfx('coin');
       return true;

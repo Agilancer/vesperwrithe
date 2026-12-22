@@ -292,7 +292,19 @@ function updateProps() {
 // Each kind plays its own baked animations. Walk cycles carry their own root motion (`adv`, px per frame), applied
 // as each pose gives way to the next, so a planted foot stays exactly where it was put and nobody skates.
 const zbox = (z, st) => [z.x - st.hw, z.y - st.h, st.hw * 2, st.h];
-const setState = (z, s) => { z.state = s; z.at = 0; };
+const setState = (z, s) => { z.state = s; z.at = z.kind === 'guard' ? 0 : s === 'idle' ? own(z).clk : s === 'walk' ? keyAt(ART.atlases.zombie.kinds[z.kind].walk, FEET[z.kind][own(z).own]) : 0; };
+// no two of a flock alike: the idle is five stances long, each Gravewalker and Mourner begins it in one of its own, and its
+// clock (`clk`) goes on from stop to stop; a walk begins only on a key with the feet together
+let flock = 0;
+const FEET = { walker: [0, 12, 13, 14, 0], mourner: [10, 3, 9, 10, 3] }, keyAt = (an, n) => { let t = 0; for (let i = 0; i < n; i++) t += an.dur[i]; return t; };
+const own = (z) => { if (z.own === undefined) { const an = ART.atlases.zombie.kinds[z.kind].idle; z.own = flock = (flock + 1) % 5; z.techIndex ??= z.own; z.clk = keyAt(an, Math.floor((z.own * an.dur.length) / 5)); } return z; };
+// near enough to him to stop; and, on its way again, whether there is any way to go: a body that would stop on its next tick does not start
+const tooClose = (z, st, dx) => Math.abs(G.player.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12);
+const goOn = (z, st) => { if (z.kind !== 'guard') { if (tooClose(z, st, G.player.x - z.x)) return setState(z, 'idle'); if (F.queued(z)) { setState(z, 'idle'); z.block = irnd(14, 30) + 1; return; } } setState(z, 'walk'); };
+// the Mourner drawing her veil gives ground: how much of n px there is behind her
+const behind = (z, st, n) => { let k = 0; while (k < n) { const x = z.x - z.face * (k + 4); if (wallAt(x, z.y, Math.min(8, st.hw), Math.min(40, st.h), 20) || floorAt(x - z.face * 8, z.y - 20, z.y + 20, false) === null || x < z.zone.x0 - 40 || x > z.zone.x1 + 40) break; k += 4; } return Math.min(k, n); };
+// the Mourner's veil is shut (the baked keys say when) and he is in front of her
+const shrouded = (z, dir) => { if (z.state !== 'shroud' || dir !== -z.face) return false; const an = ART.atlases.zombie.kinds[z.kind].shroud, [i] = animAt(an, z.at); return i >= an.shut[0] && i <= an.shut[1]; };
 function canStep(z, st, dx) {
   const nx = z.x + z.face * dx; if (wallAt(nx, z.y, Math.min(8, st.hw), Math.min(40, st.h), 20)) return false;   // a kerb or one step is walked up
   if (floorAt(nx + z.face * 8, z.y - 20, z.y + 36, false) === null) return false;
@@ -368,6 +380,7 @@ export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
   if (!ZOMBIES[kind]) return null;
   prepareDeath(kind);
   const st = zst({ kind, lv }), z = { kind, zone: zone || { x0: 16, x1: G.rw - 16, y, alive: 0, max: 0 }, lv, x, y, vx: 0, face: x < G.player.x ? 1 : -1, hp: st.hp, state: rise ? 'rise' : 'idle', at: 0, flash: 0, cd: irnd(20, 60), block: 0, ...o };
+  if (!rise && kind !== 'guard') setState(z, z.state);
   G.enemies.push(z); return z;
 }
 function fillSlot(s) {
@@ -437,11 +450,17 @@ function hitZombie(z, a, p) {
   let dmg; const st = zst(z), heavy = a.cls === 'heavy', crit = !a.quiet && !a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit'); dmg =   // core: + gift('crit')
     a.echo ? Math.max(1, a.dmg) : Math.max(1, Math.round(((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit ? 2 : 1) * afflictMult(z)));   // (an echo is a set number: its blow's crit, weakness and curse are in it already)
   if (!a.quiet) dmg += struck(z, dmg, a);   // a blow on one frozen solid shatters it
-  const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10);
+  const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10), lost = !heavy && shrouded(z, dir);
   if (a.quiet) { z.hp -= dmg; a.hits.add(z); number(z.x + rnd(-6, 6), z.y - st.h - 4, dmg, a.col || '#ffffff', a.big); if (z.hp > 0) return; }
   else {
   if (z.state === 'brace' && dir === -z.face && !heavy) { dmg = Math.max(1, Math.round(dmg / 2)); sfx('clang'); spawnFx('spark', z.x + z.face * 10, hy); z.brace = 0; }   // the gate corpse's guard turns half a blow, and it answers
-  z.hp -= dmg; z.flash = 6; a.hits.add(z); if (a.onHit) a.onHit(z, dmg, crit);   // core: the weapon's special (src/player.js)
+  if (lost) dmg = Math.max(1, Math.round(dmg / 2));   // half a blow is lost in the veil and she does not stir
+  else if (heavy && shrouded(z, dir)) z.recover = 50;   // a heavy one tears it off her, and she has nothing to answer with
+  z.hp -= dmg; a.hits.add(z); if (a.onHit) a.onHit(z, dmg, crit);   // core: the weapon's special (src/player.js)
+  if (lost && z.hp > 0) {   // and it looks turned: the cloth goes in where it was struck and swings back; no flash, no blood, a dull thump
+    z.driven = { clip: ART.atlases.zombie.kinds[z.kind].veiled, at: 0, high: hy < z.y - 40 ? 3 : 0 }; sfx('land'); number(z.x, z.y - st.h - 8, dmg, '#8f98b5'); if (!a.soft) G.freeze = Math.max(G.freeze, 2); return;
+  }
+  z.flash = 6;
   number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : a.col || '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
   blood(z.x, hy, heavy ? 16 : 9, dir, heavy ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(6, 20), z.y);
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, heavy ? 5 : a.thump ? 3 : 2); }
@@ -456,16 +475,19 @@ function hitZombie(z, a, p) {
   } else {
     sfx(heavy ? 'squelch' : 'hit');
     if (!heavy && !a.soft && !a.echo && !a.combo) { z.hs = G.tick - (z.hsT ?? -999) < 45 ? (z.hs || 0) + 1 : 1; z.hsT = G.tick; }   // three quick blows and it will not be held under them
-    if (z.hs >= 3 && !(z.esc > G.tick) && z.state !== 'rise') { z.hs = 0; z.esc = G.tick + 200; z.hyper = 50; F.releaseToken(z); strikeZ(z, z.kind === 'guard' ? 'slam' : 'lunge'); return; }
-    if (z.state !== 'rise' && !(z.hyper > 0)) { setState(z, 'hurt'); z.vx = dir * (heavy ? 2.6 : 1.4); }
+    const late = z.kind === 'guard' ? 0 : 5 * [...a.hits].filter((o) => o !== z && FEET[o.kind]).length;   // several of them under one swing come back five ticks apart
+    if (z.hs >= 3 && !(z.esc > G.tick) && z.state !== 'rise') { z.hs = 0; z.esc = G.tick + 200; z.hyper = 50; F.releaseToken(z); strikeZ(z, z.kind === 'guard' ? 'slam' : 'lunge'); z.late = late; return; }
+    if (z.state !== 'rise' && !(z.hyper > 0)) { setState(z, 'hurt'); z.vx = dir * (heavy ? 2.6 : 1.4); if (late) z.recover = Math.max(z.recover || 0, animLen(ART.atlases.zombie.kinds[z.kind].hurt) + late); }
   }
 }
 // ---- how the dead fight (the choreography layer of src/foes.js: tokens, tells, spacing, afterimages)
 //   walker, mourner: a shamble that bursts into a telegraphed lunge-grab when he is 45-75 px off (each at its own moment);
+//   mourner: between her blows she draws her veil over and stands behind it (`shroud`): go round her, tear it with a heavy
+//   blow, or wait for it to slide off and strike her then;
 //   guard: it braces on his approach (a blow from the front is half turned, and answered), then a cleave and an overhead
 //   slam (the crimson tell), and a long recovery to punish. Under a string of blows any of them shrugs into hyper-armour.
 const ZSPD = { walker: 1, mourner: 1.15, guard: 0.85 };
-function strikeZ(z, kind) { setState(z, 'attack'); z.lunge = kind === 'lunge'; z.combo = kind === 'combo' ? 2 : kind === 'slam' ? 1 : 0; z.told = false; z.rate = kind === 'combo' ? 1.25 : 1; z.lsp = 3.4 * (ZSPD[z.kind] || 1); sfx('groan'); }
+function strikeZ(z, kind) { setState(z, 'attack'); z.late = 0; z.lunge = kind === 'lunge'; z.combo = kind === 'combo' ? 2 : kind === 'slam' ? 1 : 0; z.told = false; z.rate = kind === 'combo' ? 1.25 : 1; z.lsp = 3.4 * (ZSPD[z.kind] || 1); sfx('groan'); }
 // the zombie's own atlas meta for its attack: the frame before the blow is live, for the tell
 const windOf = (an) => an.active[0] - 1;
 export function clearFoe(e) {
@@ -508,10 +530,11 @@ function updateZombies() {
     if (z.tg && ++z.tg.t >= z.tg.n) z.tg = null;
     if (z.tg && z.tg.hold) continue;                                                 // the windup held: its tell
     z.t = (z.t || 0) + 1;
-    if ((z.tech || (!z.recover && !away && (z.state === 'idle' || z.state === 'walk'))) && technique(z, st, true)) continue;
-    if (z.state === 'rise') { if (++z.at >= animLen(A.rise)) setState(z, 'walk'); }
-    else if (z.state === 'hurt') { z.at++; z.x += z.vx; z.vx *= 0.82; if (wallAt(z.x, z.y, st.hw, 30)) z.x -= z.vx; if (z.at >= animLen(A.hurt)) setState(z, 'walk'); }
-    else if (z.state === 'turn') { const half = animLen(A.turn) / 2; if (z.at < half && z.at + 1 >= half) z.face = -z.face; if (++z.at >= animLen(A.turn)) setState(z, 'walk'); }
+    if ((z.tech || (!z.recover && !away && (z.state === 'idle' || z.state === 'walk'))) && technique(z, st, true)) { if (z.tech.name === 'quake' && z.tech.frame === 5 && !z.tech.down) { z.tech.down = true; sfx('thud'); G.shake = Math.max(G.shake, 3); for (const d of [35, 53]) spawnFx('dust', z.x + z.face * d, z.y, { front: d > 44 }); } continue; }   // the Gravewalker's flail comes down
+    if (z.state === 'rise') { if (++z.at >= animLen(A.rise)) goOn(z, st); }
+    else if (z.state === 'hurt') { z.at++; z.x += z.vx; z.vx *= 0.82; if (wallAt(z.x, z.y, st.hw, 30)) z.x -= z.vx; if (z.at >= animLen(A.hurt)) goOn(z, st); }
+    else if (z.state === 'turn') { const half = animLen(A.turn) / 2; if (z.at < half && z.at + 1 >= half) z.face = -z.face; if (++z.at >= animLen(A.turn)) goOn(z, st); }
+    else if (z.state === 'attack' && z.late > 0) z.late--;
     else if (z.state === 'attack') {
       // telegraph, then the lunge: the damage box is live on the lunge and the hold only
       const an = A.attack, [i] = animAt(an, z.at), step = (an.adv ? an.adv[i] : 0) / an.dur[i];
@@ -533,7 +556,7 @@ function updateZombies() {
       const c = z.cl, k = ++c.t / c.n, own = !!A.climb;
       if (own) z.at = k * animLen(A.climb) * 0.999; else z.at = 10;
       const up = Math.min(1, k / 0.7), over = Math.max(0, (k - 0.55) / 0.45); z.y = c.y0 - c.h * (1 - (1 - up) * (1 - up)); z.x = c.x0 + (c.tx - c.x0) * Math.min(1, over);
-      if (k >= 1) { const f = floorAt(z.x, z.y - 6, z.y + 20, false); if (f !== null) z.y = f; setState(z, 'walk'); z.cl = null; z.block = 0; }
+      if (k >= 1) { const f = floorAt(z.x, z.y - 6, z.y + 20, false); if (f !== null) z.y = f; z.block = 0; goOn(z, st); z.cl = null; }
     }
     else if (z.state === 'fall') {   // over the edge, down to him: it lands in a crouch and comes on
       z.vy = Math.min(7, z.vy + 0.35); if (!wallAt(z.x + z.vx, z.y, Math.min(8, st.hw), 30, 4)) z.x += z.vx; z.at += 1; if (!A.fall) z.at = 6;
@@ -545,20 +568,25 @@ function updateZombies() {
       if (A.brace) z.at++; else z.at = 12; if (--z.brace <= 0 || (inReach && z.cd <= 0)) { if (inReach && F.claimToken(z, 1, 160)) strikeZ(z, 'combo'); else { setState(z, 'idle'); z.cd = Math.max(z.cd, 20); } }
       if (away) { setState(z, 'turn'); z.brace = 0; }
     }
+    else if (z.state === 'shroud') {   // drawn, shut, and slid off again: she neither turns nor strikes till it is over
+      const an = A.shroud, gap = 44 - Math.abs(dx), v = z.driven; if (z.at < an.dur[0] + an.dur[1] && gap > 0 && Math.sign(dx) === z.face) { const n = behind(z, st, Math.min(3.4, 0.5 + gap * 0.22)); if (n) moveZ(z, -n); }   // she gives ground as she draws it, so that it is seen
+      if (v) { v.frame = v.high + animAt(v.clip, v.at)[0] % 3; if (++v.at >= v.clip.dur[0] + v.clip.dur[1] + v.clip.dur[2]) z.driven = null; }
+      if (++z.at >= animLen(an)) { setState(z, 'idle'); z.driven = null; z.cd = Math.max(z.cd, 24); }
+    }
     else if (away) setState(z, 'turn');
+    else if (z.kind === 'mourner' && z.cd > 12 && Math.abs(dx) < 64 && Math.abs(p.y - z.y) < 34 && !p.dead && !(z.veilT > G.tick) && Math.abs(dx) + behind(z, st, 30) >= 30) { setState(z, 'shroud'); z.driven = null; z.veilT = G.tick + irnd(300, 460); }   // between her blows, with him close
     else if (inReach && z.cd <= 0 && !(z.recover > 0)) { if (F.claimToken(z, 1, 160)) strikeZ(z, z.kind === 'guard' ? 'combo' : 'attack'); else z.cd = irnd(16, 30); }
     else if (z.kind !== 'guard' && z.cd <= 0 && !(z.recover > 0) && Math.abs(dx) > 45 && Math.abs(dx) < 75 && Math.abs(p.y - z.y) < 34 && !p.dead && (z.lag = (z.lag ?? irnd(0, 26)) - 1) < 0) {
       if (F.claimToken(z, 1, 160)) strikeZ(z, 'lunge'); else z.cd = irnd(16, 30);   // the shamble bursts into a lunge
     }
     else if (z.kind === 'guard' && z.cd <= 0 && !(z.recover > 0) && Math.abs(dx) > 50 && Math.abs(dx) < 110 && Math.abs(p.y - z.y) < 34 && !p.dead && !(z.braceT > G.tick)) { setState(z, 'brace'); z.at = A.brace ? 0 : 12; z.brace = irnd(24, 44); z.braceT = G.tick + 200; }
     else if (z.state === 'idle') { // swaying on the spot: blocked by a wall, a ledge or the edge of its ground, or waiting to strike again
-      z.at++; if (z.block > 0) z.block--;
-      const close = Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12);
-      if (!close && z.block <= 0) { if (canStep(z, st, 3)) setState(z, 'walk'); else if (!zNav(z, st)) z.block = 24; }
+      if (z.kind === 'guard') z.at++; else z.at = z.clk = (own(z).clk + 1) % animLen(A.idle); if (z.block > 0) z.block--;
+      if (!tooClose(z, st, dx) && z.block <= 0) { if (canStep(z, st, 3)) goOn(z, st); else if (!zNav(z, st)) z.block = 24; }
     } else { // walking: the cycle plays at the kind's own pace and each new pose brings its step with it
       const an = A.walk, rate = st.speed / an.speed, [i0] = animAt(an, z.at); z.at += rate; const [i1] = animAt(an, z.at);
       if (i1 !== i0) { if (canStep(z, st, an.adv[i0])) moveZ(z, an.adv[i0]); else if (!zNav(z, st)) { setState(z, 'idle'); z.block = 30; } }
-      if (Math.abs(p.y - z.y) < 34 && Math.abs(dx) < (z.cd > 0 ? st.reach * 0.6 : st.hw + 12)) setState(z, 'idle'); // never walks through its prey
+      if (tooClose(z, st, dx)) setState(z, 'idle'); // never walks through its prey
       else if (F.queued(z)) { setState(z, 'idle'); z.block = irnd(14, 30); }   // another of the dead is in front: it waits its turn, a pace back
       if (Math.random() < 0.002) sfx('groan');
       if (Math.abs(dx) > 420 && !z.boss && !z.slot && !z.scen) { z.dead = true; z.zone.alive--; }
@@ -659,7 +687,7 @@ export function drawLiquids(ctx, cx, cy) {
 export function drawEnemies(ctx, cx, cy) {
   const K = ART.atlases.zombie.kinds; drawGhosts(ctx, cx, cy);   // afterimages behind every body
   for (const z of G.enemies) { if (z.fam) continue; const at = z.atlas || G.zatlas || 'zombie'; if (!ART.atlases[at]) z.atlas = null; const atl = ART.atlases[at] ? at : 'zombie'; twoTone(atl, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(atl, 'hit2', '#ff7a6a', '#981020', 50);
-    const turn = z.tech && z.state === z.tech.state ? z.tech : null;
+    const turn = z.tech && z.state === z.tech.state ? z.tech : z.state === 'shroud' && z.driven && z.driven.frame !== undefined ? z.driven : null;
     const an = turn ? turn.clip : zAnim(K[z.kind], z), i = turn ? turn.frame : animAt(an, z.asleep ? 0 : z.at)[0];
     if (z.tg && z.tg.k === 'heavy' && z.tg.t % 6 < 3) { twoTone(atl, 'tellO', '#ff7a6a', '#ff7a6a', 60); for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) draw(ctx, atl, an.frames[i], z.x - cx + ox, z.y - cy + oy, z.face < 0, 'tellO'); }   // the heavy tell: a crimson rim
     const held = heldTint(z); if (held) twoTone(atl, held, ...HELD_TONES[held]);

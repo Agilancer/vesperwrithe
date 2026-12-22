@@ -7,6 +7,13 @@
 // Faces right, soles on y = 0. Painted on the redo stage with the forge; nothing is turned or scaled as a bitmap.
 import { stage, joint, sculpt, rivets, engrave, drape, smear, angOf, ikp, add, sub, dir, at, mix, dim, grid, inlay, R, sin, cos, abs, min, max, hypot, PI, PAL, Img, clamp, lerp } from './_stage.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first Legionnaire leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { PHOBOS: PH, ENV, HERO, ZOMBIE: Z } = PAL;
 const VERD = [ENV.verdigris[0], ENV.bronze[2], ENV.bronze[3], ENV.bronze[4], ENV.bronze[5], ENV.bronze[6]];   // the patina, and the bare bronze on a worn edge
 const BRONZE = ENV.bronze, RUST = Z.rust, LEATH = PH.leather, ROPE = PH.rope, STEEL = HERO.steel, TUNIC = PH.blood.slice(0, 5), SMEAR = PH.smear;
@@ -19,7 +26,7 @@ const TORSO = 19, TH = 18.5, SHN = 17.5, UA = 10, FA = 9.5, PIV = 330, LROPE = 2
 
 export const plan = {
   classes: { noose: 'chant', gyre: 'heavy', riposte: 'snap' },
-  distances: { pendulum: 30, saber: 12, riposte: 24, noose: 0, gyre: 0 },
+  distances: { pendulum: 0, saber: 0, riposte: 24, noose: 0, gyre: 0 },   // (the first one swung and chopped from where he hung or stood)
   stride: 3,
   clips(make) {
     make('drop', 9, [3, 3, 3, 4, 6, 4, 4, 4, 3], () => ({}));     // cut down: the fall, the landing, the rise to guard
@@ -234,6 +241,12 @@ function lunge(f, p) {
   return { ...p, fn: [p.fn[0] + R(d * lead) - A, p.fn[1] - [0, 0, 0, 0, 0, 4, 5, 0][min(j, 7)], j === 5 || j === 6 ? -12 : 0], ff: [p.ff[0] + R(d * rear) - A, p.ff[1] - (j === 6 ? 1 : j === 7 ? 3 : j === 8 ? 4 : 0), j === 7 || j === 8 ? 25 : j === 6 ? 18 : 0] };
 }
 
+// on foot he steps into the chop and the pass and draws the foot back: the body itself is not carried (his first form hangs, and both go by one clock)
+function stepIn(f, p) {
+  const d = { saber: 9, pendulum: 11 }[f.name], j = f.j; if (!d) return lunge(f, p); const fn = p.fn || STAND.fn, up = [0, 0, 0, 0, 0, 4, 3, 0, 0, 0, 0, 3, 0, 0][j];
+  return { ...p, hip: [p.hip[0] + R(d * [0, 0, 0, 0, 0, 0.3, 0.8, 1, 1, 0.9, 0.6, 0.3, 0, 0][j]), p.hip[1]], fn: [fn[0] + R(d * [0, 0, 0, 0, 0, 0.5, 1, 1, 1, 1, 1, 0.5, 0, 0][j]), fn[1] - up, j === 5 || j === 6 ? -12 : 0] };
+}
+
 const MOVES = {
   // ------------ hanging
   pendulum: [
@@ -242,11 +255,12 @@ const MOVES = {
     { th: -7, lean: 14, head: 'level', eye: 1, grip: 1, hn: [-9, 4], w: -80, ln: [38, 50, 45], lf: [26, 58, 50] },
     { th: -8.5, lean: 25, tw: -0.4, head: 'level', eye: 1, grip: 1, hn: [-9, -10], w: -150, ln: [50, 72, 40], lf: [38, 82, 45] },
     { th: -9, lean: 26, tw: -0.4, head: 'level', eye: 1, grip: 1, hn: [-10, -11], w: -154, ln: [54, 78, 40], lf: [42, 88, 45] },
-    { th: -5.5, lean: 18, tw: -0.2, head: 'level', eye: 1, grip: 1, hn: [-12, 3], w: -62, ln: [12, 30, 58], lf: [-4, 36, 62] },
-    { th: 1.5, lean: 6, tw: 0.3, head: 'level', eye: 1, grip: 1, hn: [6, 18], w: 30, ln: [-28, 22, 72], lf: [-38, 28, 75], sm: 17 },
-    { th: 9, lean: -12, tw: 0.5, head: 'level', eye: 1, grip: 1, hn: [17, 9], w: 78, ln: [-20, 14, 70], lf: [-30, 22, 72], sm: 12 },
-    { th: 14.5, lean: -24, tw: 0.6, head: 'level', eye: 1, grip: 1, hn: [18, -4], w: 112, ln: [14, 10, 58], lf: [2, 16, 62] },
-    { th: 13, lean: -26, tw: 0.4, head: 'loll', eye: 1, grip: 1, hn: [15, -10], w: 140, ln: [30, 12, 50], lf: [18, 18, 55] },
+    { th: -2.5, lean: 14, tw: -0.2, head: 'level', eye: 1, grip: 1, hn: [-12, 3], w: -62, ln: [12, 30, 58], lf: [-4, 36, 62] },
+    // (the swing carries the blade level at the height of his chest: whoever crouches or slides has it pass over him, and it never rises past a jump)
+    { th: 5.5, lean: 4, tw: 0.3, head: 'level', eye: 1, grip: 1, hn: [15, 13], w: 68, ln: [-28, 22, 72], lf: [-38, 28, 75], sm: 13, from: 6 },
+    { th: 9.5, lean: -8, tw: 0.5, head: 'level', eye: 1, grip: 1, hn: [17, 11], w: 78, ln: [-20, 14, 70], lf: [-30, 22, 72], sm: 9 },
+    { th: 10.5, lean: -12, tw: 0.6, head: 'level', eye: 1, grip: 1, hn: [16, 12], w: 70, ln: [-2, 10, 62], lf: [-14, 16, 66] },
+    { th: 10, lean: -18, tw: 0.4, head: 'loll', eye: 1, grip: 1, hn: [16, 3], w: 100, ln: [22, 12, 52], lf: [10, 18, 56] },
     { th: 7, lean: -12, head: 'level', grip: 1, hn: [8, 10], w: 100, ln: [26, 16, 55], lf: [14, 20, 58] },
     { th: 0, lean: 4, head: 'bow', hn: [3, 18], w: 70, ln: [8, 14, 58], lf: [-4, 18, 62] },
     { th: -3.5, lean: 5, hn: [1, 19], w: 55 },
@@ -259,10 +273,10 @@ const MOVES = {
     { th: -3, lean: -9, tw: -0.3, head: 'level', eye: 1, grip: 1, hn: [-5, -17], w: -172, ln: [24, 42, 50], lf: [10, 48, 55] },
     { th: -3.2, lean: -10, tw: -0.3, head: 'level', eye: 1, grip: 1, hn: [-5, -18], w: -175, ln: [26, 46, 50], lf: [12, 52, 55] },
     { th: -1, lean: -2, head: 'level', eye: 1, grip: 1, hn: [5, -17], w: -205, ln: [14, 24, 55], lf: [2, 30, 58] },
-    { th: 1.5, lean: 8, tw: 0.4, head: 'level', eye: 1, grip: 1, hn: [15, -6], w: -268, ln: [-6, 10, 62], lf: [-16, 16, 66], sm: 17 },
-    { th: 2.5, lean: 14, tw: 0.4, head: 'bow', eye: 1, grip: 1, hn: [14, 9], w: -318, ln: [-12, 8, 66], lf: [-22, 14, 70], sm: 10 },
-    { th: 2.5, lean: 14, tw: 0.4, head: 'bow', eye: 1, grip: 1, hn: [12, 12], w: -330, ln: [-12, 8, 66], lf: [-22, 14, 70] },
-    { th: 1.5, lean: 8, grip: 1, hn: [9, 15], w: -325 },
+    { th: 3, lean: 8, tw: 0.4, head: 'level', eye: 1, grip: 1, hn: [16, 1], w: -272, ln: [-6, 10, 62], lf: [-16, 16, 66], sm: 17 },
+    { th: 4.5, lean: 14, tw: 0.4, head: 'bow', eye: 1, grip: 1, hn: [15.5, 13], w: -286, ln: [-12, 8, 66], lf: [-22, 14, 70], sm: 8 },
+    { th: 4.5, lean: 14, tw: 0.4, head: 'bow', eye: 1, grip: 1, hn: [14.5, 15], w: -289, ln: [-12, 8, 66], lf: [-22, 14, 70] },   // (it stops at the height of his chest: a crouch goes under)
+    { th: 3, lean: 9, grip: 1, hn: [12, 15], w: -306 },
     { th: 0, lean: 2, hn: [5, 18], w: -318 },
     { th: -1, lean: -1, w: -312 }, { th: 0.5, w: -312 }, { w: -312 },
   ],
@@ -432,7 +446,7 @@ function poseOf(f) {
     const k = f.walk ? 1.6 : 1, look = !f.walk && (j === 5 || j === 6);
     const sw = (d) => s(a - d); return { ...HANG, th: 2.3 * k * sw(0), lean: -8 * k * sw(0.9) + 2.3 * k * sw(0), tw: 0.3 * s(a + 1), ln: [5 + 11 * k * sw(1.7), 14 + 5 * cos(a - 1.7), 58], lf: [-7 + 11 * k * sw(2.1), 18 + 5 * cos(a - 2.1), 62], hn: [11 + 2 * sw(1.5), 12.5], w: 58 + 12 * k * sw(1.9), eye: look ? 1 : 0, hx: look ? 1 : 0 };
   }
-  if (MOVES2[name]) return lunge(f, seq(STAND, MOVES2[name], j));
+  if (MOVES2[name]) return stepIn(f, seq(STAND, MOVES2[name], j));
   if (name === 'hurt') { const u = f.hurt; return { ...STAND, hip: [-4 * u, -33 + 3 * u], lean: 8 - 30 * u, tw: -0.5 * u, head: u > 0.3 ? 'loll' : 'bow', eye: 1, hn: [11 - 13 * u, 9 - 14 * u], w: 118 + 60 * u, hf: [-4 - 8 * u, 14 - 10 * u], lag: -3 * u }; }
   if (name === 'dodge') { const air = j >= 2 && j <= 5, z = f.dodge;
     return { ...STAND, hip: [j === 1 ? 2 : air ? -2 : 0, [-30, -29, -35, -38, -37, -34, -28, -31][j]], lean: [10, 14, 2, -2, 0, 4, 16, 10][j], head: 'level', eye: 1, hn: [11 + 4 * z, 9 - 5 * z], w: 118 - 22 * z, hf: [-4 - 6 * z, 14 - 6 * z],
@@ -457,13 +471,16 @@ export function draw(k, f, prev) {
   if (p.gy === 1) st.part((L) => smear(L, ringPts(178, 4).map(P), 11, SMEAR, { side: -1 }));
   if (p.gy === 3) st.part((L) => smear(L, ringPts(178, 8, 10).map(P), 8, SMEAR, { side: -1 }));
   let trail = null;
-  if (p.sm && q) { trail = path(p.thrust ? 'tip' : 'cut'); st.part((L) => { smear(L, trail.map(P), p.sm, SMEAR, { side: turn(trail) });
+  if (p.sm && q) { trail = path(p.thrust ? 'tip' : 'cut'); if (p.from) trail = trail.slice(p.from); st.part((L) => { smear(L, trail.map(P), p.sm, SMEAR, { side: turn(trail) });
     if (p.sparks) for (const [x, n] of [[6, 3], [13, 2], [21, 3], [27, 2]]) { L.rect(R(P([x, 0])[0]), st.frame.oy - 2 - (n & 1), n, 1, FIRE[3]); L.rect(R(P([x, 0])[0]) + 1, st.frame.oy - 3 - (n & 1), n - 1, 1, FIRE[4]); } }); }
   // ---- the blow, and where the tell's glint sits
   if (atk) {
     if (f.name === 'noose') st.aim(f.j < 6 && p.loop >= 0.9 ? at(S.aF.h, 0, -6) : S.aF.h);
     else if (p.gy) { const c = add(S.shN, [1, 9]); if (p.gy !== 2) st.hit(at(c, 10, 0), at(c, 50, 0), 7); else st.hit(at(c, -10, 0), at(c, -50, 0), 7); if (p.gy === 3) st.hit(at(c, -10, 0), at(c, -44, 0), 6); if (p.gy !== 2) st.hit(S.aN.h, S.tip, 4); }
-    else { if (trail && f.live) for (let i = 4; i + 1 < trail.length; i++) st.hit(trail[i], trail[i + 1], 5); st.hit(S.aN.h, S.tip, 5); }
+    else { if (trail && f.live) for (let i = 4; i + 1 < trail.length; i++) st.hit(trail[i], trail[i + 1], 5); st.hit(S.aN.h, S.tip, 5);
+      if (!f.second && (f.name === 'saber' || f.name === 'pendulum')) cutTo(st, f, f.name === 'saber' ? { top: -78, near: f.j === 6 ? 50 : 39 } : { top: -63, near: 46 });
+      if (f.second && f.name === 'saber') cutTo(st, f, { top: -62, near: 24, far: 78 });       // (the arc is drawn higher than it bites: a jump clears it)
+      if (f.second && f.name === 'pendulum') cutTo(st, f, { top: -62, near: 20, far: 74 }); }
   }
   // ---- what the fight reads
   const lying = p.lean > 70, top = S.nb[1] - 13;

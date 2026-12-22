@@ -9,6 +9,13 @@
 import { stage, joint, sculpt, trim, rivets, engrave, chain, haft, smear, arc, drape, lathe, angOf, ikp, add, dir, at, mix, dim, key, grid, lerp, R, sin, cos, abs, min, max, hypot, INK, PAL, tone } from './_stage.mjs';
 import { movement, lungeFoot } from '../timing.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first Auctioneer leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { ENV, HERO, PHOBOS, PHOBOS_B2, BOSSES_2, BOSSES_3, ZOMBIE, FOES_DEAD } = PAL;
 // blacked iron (his harness), the bluer iron of bars and chains, brass, the oxblood hide of his apron
 const IRON = PHOBOS_B2.plate.slice(1), IRONF = dim(IRON, 1), BAR = [ENV.iron[1], ENV.iron[2], ENV.iron[3], ENV.iron[4], ENV.iron[5], HERO.steel[3]];
@@ -78,8 +85,8 @@ function poseOf(f) {
     if (j >= 2) p.freeG = K([[2, [20, -22, 60]], [3, [26, -8, 84]], [9, [26, -8, 84]]]);
     if (j >= 4) { p.freeF = K([[4, [36, -14, 70]], [5, [36, -11, 90]], [9, [36, -11, 90]]]); p.freeB = K([[4, [-40, -16, -64]], [5, [-40, -11, -90]], [9, [-40, -11, -90]]]); }
   } else if (name === 'scales') {
-    p.bs = K([[0, 0], [2, 4], [3, 7], [4, 7], [5, 6], [6, 14], [7, 15], [8, 12], [10, 4], [13, 0]]); p.bp = K([[0, 0], [3, -18], [4, -20], [5, -4], [6, 7], [7, 9], [8, 6], [13, 0]]);
-    p.curl = K([[0, 3], [3, -3], [4, -4], [6, 4], [13, 3]]); p.lean = K([[0, 3], [3, -13], [4, -15], [5, 4], [6, 14], [7, 18], [8, 16], [10, 8], [13, 3]]); p.hip = [K([[0, 0], [3, -7], [4, -8], [5, -1], [6, 5], [7, 7], [8, 7], [10, 4], [13, 0]]), -37 + K([[0, 0], [3, 6], [4, 7], [5, 3], [6, 3], [7, 4], [9, 2], [13, 0]])];
+    p.bs = K([[0, 0], [2, -3], [3, -8], [4, -9], [5, -5], [6, 1], [7, 2], [8, 1], [10, 0], [13, 0]]); p.bp = K([[0, 0], [3, -18], [4, -20], [5, -4], [6, 7], [7, 9], [8, 6], [13, 0]]);
+    p.curl = K([[0, 3], [3, -3], [4, -4], [6, 4], [13, 3]]); p.lean = K([[0, 3], [3, -13], [4, -15], [5, 2], [6, 9], [7, 12], [8, 11], [10, 6], [13, 3]]); p.hip = [K([[0, 0], [3, -8], [4, -9], [5, -4], [6, 0], [7, 1], [8, 1], [10, 1], [13, 0]]), -37 + K([[0, 0], [3, 6], [4, 7], [5, 3], [6, 3], [7, 4], [9, 2], [13, 0]])];
     if (j >= 2 && j <= 8) p.cF = K([[2, 24], [3, 52], [4, 58], [5, 12], [6, 42], [7, 80], [8, 52]]);
     p.fN = [-9 - K([[0, 0], [3, 4], [4, 4], [6, 0], [13, 0]]), 0]; p.grip = K([[0, 24], [5, 26], [6, 32], [8, 32], [13, 24]]);
     p.hN = K([[0, [9, -38]], [4, [0, -40]], [6, [2, -38]], [8, [2, -38]], [13, [9, -38]]]); p.ga = K([[0, 30], [4, 10], [7, -22], [9, -12], [13, 30]]); p.nod = K([[0, 0], [4, -6], [7, 8], [13, 0]]);
@@ -87,8 +94,8 @@ function poseOf(f) {
   } else if (name === 'hammer') {
     p.lean = K([[0, 3], [2, -6], [3, -12], [4, -14], [5, 2], [6, 24], [7, 58], [8, 58], [10, 28], [13, 3]]); p.curl = K([[0, 3], [4, 0], [7, 12], [8, 12], [13, 3]]);
     p.hip = [K([[0, 0], [4, -4], [5, 0], [7, 4], [8, 4], [13, 0]]), -37 + K([[0, 0], [4, 1], [6, 4], [7, 18], [8, 18], [10, 8], [13, 0]])];
-    p.hN = K([[0, [9, -38]], [1, [4, -52]], [2, [-6, -70]], [3, [-12, -80]], [4, [-13, -82]], [5, [4, -90]], [6, [28, -64]], [7, [36, -10]], [8, [36, -10]], [10, [26, -32]], [13, [9, -38]]]);
-    p.ga = K([[0, 30], [1, 90], [2, 160], [3, 206], [4, 212], [5, 170], [6, 112], [7, 90], [8, 90], [10, 56], [13, 30]]);
+    p.hN = K([[0, [9, -38]], [1, [4, -52]], [2, [-6, -70]], [3, [-12, -80]], [4, [-13, -82]], [5, [4, -90]], [6, [28, -46]], [7, [36, -10]], [8, [36, -10]], [10, [26, -32]], [13, [9, -38]]]);
+    p.ga = K([[0, 30], [1, 90], [2, 160], [3, 206], [4, 212], [5, 170], [6, 97], [7, 90], [8, 90], [10, 56], [13, 30]]);
     p.bp = K([[0, 0], [3, -8], [4, -10], [5, 0], [6, 0], [7, -10], [8, -12], [11, 2], [13, 0]]); p.bs = K([[0, 0], [6, -4], [7, -12], [8, -12], [11, 0], [13, 0]]); if (j === 7) p.cF = -35; if (j === 8) p.cF = p.cB = -62; p.nod = K([[0, 0], [4, -10], [7, 18], [8, 18], [13, 0]]); p.head = j >= 7 && j <= 9 ? 'bow' : j === 3 || j === 4 ? 'back' : 'level';
     const lf = lungeFoot(f, 1), ln = lungeFoot(f, -1); p.fF = [9 + lf[0], -lf[1]]; p.fN = [-9 + ln[0], -ln[1]];
   } else if (name === 'bid') {
@@ -278,10 +285,11 @@ export function draw(k, f) {
   const chips = (L, list) => { for (const [dx, h, w] of list) { const x = P(at(head, dx, 0))[0], s = dx < 0 ? -1 : 1; L.poly([[x - w, fy], [x + s * (w + 3), fy - h], [x + w, fy]], (px, py) => SM[py < fy - h * 0.55 ? 2 : 1]); } };
   if (name === 'scales') {
     if (j === 6 || j === 7) st.part((L) => smear(L, arc(hookF, 21, j === 6 ? -34 : 16, cF, 12).map(P), 21, SM, { side: 1 }));
-    if (f.live) { st.hit(cageAt(cF, 10), cageAt(cF, 30), 10); if (j === 6) st.hit(cageAt(8, 23), cageAt(cF - 6, 23), 8); } else st.aim(cageAt(cF, 20));
+    if (f.live) { st.hit(cageAt(cF, 10), cageAt(cF, 30), 10); if (j === 6) st.hit(cageAt(8, 23), cageAt(cF - 6, 23), 8); cutTo(st, f, { top: -60, low: -24, near: 47, far: 92 }); } else st.aim(cageAt(cF, 20));
   } else if (name === 'hammer') {
     if (j === 6 || j === 7) st.part((L) => smear(L, arc(shN, rH, aH + (j === 6 ? 64 : 58), aH + 5, 9).map(P), 13, SM, { side: -1 }));
-    if (j === 6) st.hit(add(shN, dir(aH + 40), rH), head, 9); else if (f.live) st.hit(mix(hN, head, 0.5), at(head, 3, 3), j === 7 ? 10 : 8); else st.aim(head);
+    if (f.live) st.hit(mix(hN, head, j === 6 ? 0.2 : 0.1), at(head, 3, 3), j === 8 ? 8 : 10); else st.aim(head);
+    if (f.live) cutTo(st, f, { top: -60, near: 35, far: 74 });
     if (j === 7 || j === 8) st.part((L) => chips(L, j === 7 ? [[-11, 9, 3], [10, 13, 3], [17, 7, 2]] : [[-15, 5, 2], [14, 8, 3], [22, 4, 2]]));
   } else if (name === 'sold') {
     if (j === 5 || j === 6) st.part((L) => smear(L, arc(shN, rH, aH + (j === 5 ? 60 : 72), aH + 5, 9).map(P), 13, SM, { side: -1 }));
