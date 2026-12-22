@@ -20,12 +20,16 @@ import { polish } from './art/foes/_polish.mjs';
 import { applyRedo } from './art/foes/_redo.mjs';
 import { DESIGN } from './art/foes/_armiger.mjs';
 
+// lords made again whole: finished by their own painters, so no costume piece of the old wardrobe (_relics.mjs) and no
+// relief is laid over them
+const REMADE = new Set(['boss_barbican', 'boss_chainmarket']);
+
 export async function bakePacks(data, out = 'assets', filter = '') {
   fs.mkdirSync(`${out}/packs`, { recursive: true });
   const save = (name, atlas, meta = {}, lazy = true) => {
-    if (name.startsWith('boss_') && name !== 'boss_barbican') vest(name,atlas,meta);
+    if (name.startsWith('boss_') && !REMADE.has(name)) vest(name,atlas,meta);
     const b = atlas.build(); if (b.img.w > 2048 || b.img.h > 2048) throw new Error(`${name} is ${b.img.w} x ${b.img.h}: keep every image at most 2048 px on a side (split it)`);
-    if (name !== 'boss_barbican' && /^(?:arts_)?foe_|^boss_/.test(name)) finishSheet(b.img,b.frames,meta.kinds);
+    if (!REMADE.has(name) && /^(?:arts_)?foe_|^boss_/.test(name)) finishSheet(b.img,b.frames,meta.kinds);
     b.img.save(`${out}/packs/${name}.png`); data.atlases[name] = { ...meta, src: `packs/${name}.png`, frames: b.frames, lazy };
     console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
   };

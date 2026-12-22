@@ -22,9 +22,9 @@ export const W = 440, H = 330, OX = 200, OY = 306;
 const Pic = stage(W, H, OX, OY), INK0 = OUTLINE;
 
 // ---------------------------------------------------------------- the ramps, all master ramps
-const IRON = [...ENV.iron, HERO.steel[3]], RED = PHOBOS.blood, GOLD = ENV.gold, SKIN = ZOMBIE.fleshB, FUR = PHOBOS_B2.fur;
+export const IRON = [...ENV.iron, HERO.steel[3]], RED = PHOBOS.blood, GOLD = ENV.gold, SKIN = ZOMBIE.fleshB, FUR = PHOBOS_B2.fur;
 const HAIR = ZOMBIE.helm.slice(0, 5), BEARD = ZOMBIE.helm.slice(1), FL = ENV.flame, HIDE = PHOBOS.leather, CLOTH = PHOBOS.black;
-const CUT_IRON = [0.15, 0.36, 0.57, 0.76, 0.89, 0.975], CUT_RED = [0.16, 0.36, 0.6, 0.83, 0.97], CUT_SKIN = [0.12, 0.3, 0.52, 0.76], CUT_FUR = [0.12, 0.3, 0.5, 0.68, 0.84, 0.95], CUT_HAIR = [0.16, 0.38, 0.62, 0.84];
+export const CUT_IRON = [0.15, 0.36, 0.57, 0.76, 0.89, 0.975], CUT_RED = [0.16, 0.36, 0.6, 0.83, 0.97], CUT_SKIN = [0.12, 0.3, 0.52, 0.76], CUT_FUR = [0.12, 0.3, 0.5, 0.68, 0.84, 0.95], CUT_HAIR = [0.16, 0.38, 0.62, 0.84];
 
 // ---------------------------------------------------------------- the pose
 // hip [x, height]; yaw: how far he is turned to the eye; lean: hips to breast forward; bend: the breast over the hips;
@@ -47,8 +47,8 @@ export function solve(p) {
 // ---------------------------------------------------------------- what each is made of
 const HV = V.unit([LIGHT[0], LIGHT[1], LIGHT[2] + 1]);
 // black iron: dull in the flat, one hard glint where it turns to the lamp
-const iron = (o = {}) => (q, n, v) => { const s = Math.max(0, V.dot(n, HV)) ** 26, m = o.line ? o.line(q, n) : 0; return { R: IRON, v: v * 0.92 + s * 0.34 + (o.dv || 0), cuts: CUT_IRON, d: m || 0, fix: !!m }; };
-const plain = (R, cuts, dv = 0) => (q, n, v) => ({ R, v: v + dv, cuts });
+export const iron = (o = {}) => (q, n, v) => { const s = Math.max(0, V.dot(n, HV)) ** 34, m = o.line ? o.line(q, n) : 0; return { R: IRON, v: v * 0.92 + s * (o.sp ?? 0.2) + (o.dv || 0), cuts: CUT_IRON, d: m || 0, fix: !!m }; };
+export const plain = (R, cuts, dv = 0) => (q, n, v) => ({ R, v: v + dv, cuts });
 const along = (a, b, q) => { const d = V.sub(b, a); return V.dot(V.sub(q, a), d) / V.dot(d, d); };
 
 // ---------------------------------------------------------------- the masses
@@ -99,7 +99,7 @@ function trunk(S, add) {
   const { ch, pel } = S, b = S.p.breath, c = (f, u, r) => ch.at(f, u, r);
   // the cuirass: a high narrow breast with a keel down it, drawn in hard at the waist; flutes run up from the keel
   const flute = (q) => { const [f, u, r] = ch.inv(q); if (f < 2) return 0; if (Math.abs(r) < 0.8 && u > -2 && u < 42) return 1; if (r > 0.8 && r < 2 && u < 42) return -1; for (const s of [6, 11.5, 17]) { const w = s * (0.52 + clamp(u / 44) * 0.62), e = Math.abs(r) - w; if (u > 0 && u < 36 && Math.abs(e) < 0.55) return -1; if (u > 0 && u < 36 && e > 0.55 && e < 1.5) return 1; } return 0; };
-  add('breast', [ell(c(1, 30, 0), [15 + b, 21, 23.5 + b], ch, 0), ell(c(5, 27, 0), [13 + b, 16, 15], ch, 6), cone(c(0, 14, 0), c(0, 0, 0), 14, 13.5, 8), cone(c(15, 34, 0), c(13, 4, 0), 2.6, 1.8, 5)], iron({ line: flute }), { keep: (x, y, z) => ch.inv([x, y, z])[1] > -3 });
+  add('breast', [ell(c(1, 30, 0), [15 + b, 21, 23.5 + b], ch, 0), ell(c(5, 27, 0), [13 + b, 16, 15], ch, 6), cone(c(0, 14, 0), c(0, 0, 0), 14, 13.5, 8), cone(c(15, 34, 0), c(13, 4, 0), 2.6, 1.8, 5)], iron({ line: flute, sp: 0.32 }), { keep: (x, y, z) => ch.inv([x, y, z])[1] > -3 });
   // the gorget, a stand of three rings round the neck
   add('gorget', [cone(c(3, 45, 0), c(6, 57, 0), 13.5, 8.8, 0)], iron({ line: (q) => { const u = ch.inv(q)[1]; return Math.abs(u - 49.5) < 0.6 || Math.abs(u - 53.5) < 0.6 ? -2 : 0; } }), { keep: (x, y, z) => { const u = ch.inv([x, y, z])[1]; return u > 41 && u < 58.5; } });
   // the belt, and the fauld in three lames under it
@@ -205,13 +205,13 @@ function marks(L, Q, S) {
   // the ring of keys at his belt
   const k = pel.at(14, 10, 8), z = pel.at(17, 10, -3); if (Q.seen(k, 14)) stamp(L, KEYS, k, [-6, -1]); if (Q.seen(z, 14)) stamp(L, SEAL, z, [-2, -1]);
   // the tithe-chain wound up his arm from the fist: three turns over the vambrace, and the end that goes into his hand
-  const aN = S.aN, d = aN.d, e1 = V.unit(V.cross(d, [0, 0, 1])), e2 = V.unit(V.cross(d, e1)), coil = []; for (let i = 0; i <= 44; i++) { const t = i / 44, an = t * Math.PI * 7 + 0.6, r = lerp(8.4, 9.2, t); coil.push(V.add(V.add(V.add(aN.el, d, lerp(9, 27, t)), e1, Math.cos(an) * r), e2, Math.sin(an) * r)); }
+  const aN = S.aN, d = aN.d, e1 = V.unit(V.cross(d, [0, 0, 1])), e2 = V.unit(V.cross(d, e1)), coil = []; for (let i = 0; i <= 44; i++) { const t = i / 44, w = S.p.coil || 0, an = t * Math.PI * (7 + 4 * w) + 0.6, r = lerp(8.4, 9.2, t) + w * 1.6; coil.push(V.add(V.add(V.add(aN.el, d, lerp(9 - 3 * w, 27 + 8 * w, t)), e1, Math.cos(an) * r), e2, Math.sin(an) * r)); }
   chainOn(L, Q, coil, { slack: 2.6, pitch: 5.4 });
   // the face: the socket under the brow, the coal in it, the nostril, the mouth
   const e = (f, u, r) => hd.at(f, u, r), dot = (q, dx, dy, c) => { const X = Math.floor(q[0] + OX) + dx, Y = Math.floor(q[1] + OY) + dy, id = Q.has(X, Y) && Q.g[Y * W + X]; if (id && /face|jaw/.test(Q.groups[id].name)) L.px(X, Y, c); };
   const near = e(9.6, 6.8, 3.9), farE = e(10.4, 6.8, -3.4);
-  for (let x = -3; x <= 2; x++) dot(near, x, -1, SKIN[0]); for (let x = -3; x <= 2; x++) dot(near, x, 0, SKIN[0]); for (let x = -2; x <= 1; x++) dot(near, x, 1, SKIN[1]); dot(near, 0, 0, FL[3]); dot(near, 1, 0, FL[4]); dot(near, 0, -1, FL[1]); dot(near, -1, 0, FL[1]);
-  for (let x = -1; x <= 1; x++) { dot(farE, x, -1, SKIN[0]); dot(farE, x, 0, SKIN[0]); } dot(farE, 0, 0, FL[3]); dot(farE, 1, 0, FL[2]);
+  for (let x = -3; x <= 2; x++) dot(near, x, -1, SKIN[0]); for (let x = -3; x <= 2; x++) dot(near, x, 0, SKIN[0]); for (let x = -2; x <= 1; x++) dot(near, x, 1, SKIN[1]); if (!S.p.shut) { dot(near, 0, 0, FL[3]); dot(near, 1, 0, FL[4]); dot(near, 0, -1, FL[1]); dot(near, -1, 0, FL[1]); }
+  for (let x = -1; x <= 1; x++) { dot(farE, x, -1, SKIN[0]); dot(farE, x, 0, SKIN[0]); } if (!S.p.shut) { dot(farE, 0, 0, FL[3]); dot(farE, 1, 0, FL[2]); }
   const mo = e(11, -2.4, 1.6); if (S.p.jaw < 6) for (let x = -3; x <= 1; x++) dot(mo, x, 0, SKIN[0]);
 }
 function settle(L, keep) { for (let t = 0; t < 4; t++) { const S = L.d.slice(); let n = 0; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x, c0 = S[k]; if (!c0 || (keep && keep.has(k))) continue; const cn = new Map(); let same = 0; for (let j = -1; j <= 1 && !same; j++) for (let i = -1; i <= 1; i++) { if (!i && !j) continue; const c = S[k + j * W + i]; if (c === c0) { same = 1; break; } if (c) cn.set(c, (cn.get(c) || 0) + 1); } if (same) continue; let b = 0, m = 0; for (const [c, q] of cn) if (q > m) { m = q; b = c; } if (b && (((x + y + t) & 1) === 0 || t > 1)) { L.d[k] = b; n++; } } if (!n) break; } return L; }
@@ -219,13 +219,21 @@ function settle(L, keep) { for (let t = 0; t < 4; t++) { const S = L.d.slice(); 
 const STEP = new Map(); for (const R of [IRON, RED, FUR, HAIR]) R.forEach((c, i) => STEP.set(typeof c === 'number' ? c : C(c), R[Math.min(R.length - 1, i + 1)]));
 function rim(L) { const S = L.d.slice(); for (let y = 2; y < H; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; if (!S[k] || S[k - W] || S[k - 2 * W]) continue; const c = STEP.get(S[k]); if (c) L.d[k] = typeof c === 'number' ? c : C(c); } }
 
+// the way a fist came: a crescent five px at its thickest, dying to nothing, three hard tones, only where he is not
+function smear(L, pts) {
+  const at = (t) => { const f = t * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), u = f - i, a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)], q = (n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * u * u * u); return [q(0), q(1)]; };
+  const T = new Img(W, H); for (let i = 0; i <= 500; i++) { const t = i / 500, [x, h] = at(t), r = 2.6 * t * Math.min(1, (1 - t) * 9 + 0.3), c = t > 0.72 ? IRON[6] : t > 0.4 ? IRON[5] : IRON[4]; if (r < 0.5) continue; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if (a * a + b * b <= r * r) T.px(Math.round(OX + x + a), Math.round(OY - h + b), c); }
+  for (let k = 0; k < T.d.length; k++) if (T.d[k] && !L.d[k]) L.d[k] = T.d[k];
+}
 // one picture of him: the body bare, and (with the mantle on) what differs
 export function paint(p, o = {}) {
   const B = build(p, o), S = B.S; S.br = B.G.find((g) => g.name === 'breast').solids; const Q0 = new Pic().cast(B.G);
   const done = (Q, marksOn) => { Q.shade().tidy(2).seams(1.6); const F = new Frame(W, H, OX, OY), L = F.img; Q.bake(L); if (marksOn) marks(L, Q, S); rim(L); clipBelow(L, OY + 1); F.finish(); settle(L); return F; };
   const QM = B.M.length ? Q0.copy().cast(B.M) : null, body = done(Q0, true), full = QM ? done(QM, true) : null; let cape = null;
   if (full) { cape = new Img(W, H); for (let k = 0; k < full.img.d.length; k++) if (full.img.d[k] && full.img.d[k] !== body.img.d[k]) cape.d[k] = full.img.d[k]; }
-  return { S, body, full: full || body, cape };
+  if (cape) { const seen = new Uint8Array(W * H), D = cape.d; for (let k = 0; k < D.length; k++) { if (!D[k] || seen[k]) continue; const c = [k]; seen[k] = 1; for (let i = 0; i < c.length; i++) for (const o2 of [1, -1, W, -W]) { const j = c[i] + o2; if (D[j] && !seen[j]) { seen[j] = 1; c.push(j); } } if (c.length < 18) for (const i of c) { D[i] = 0; full.img.d[i] = body.img.d[i]; } } }
+  if (p.smear) for (const F of full ? [body, full] : [body]) smear(F.img, p.smear);
+  return { S, body, full: full || body, cape, eye: S.hd.at(9.6, 6.8, 3.9) };
 }
 export const POSES = {
   idle: P({}),
