@@ -177,6 +177,16 @@ export const LIT = mk(`
     OkKKKKKk
     .OkKKKk.
     ..kkkk..`, JAR, [3, 5]);
+export const FULL = mk(`
+    ...ff...
+    ..gGGg..
+    .KKKBBB.
+    oKKBhHHB
+    OKKBBhHB
+    oKKKBBBK
+    OkKKKKKk
+    .OkKKKk.
+    ..kkkk..`, JAR, [3, 3]);
 const LEG = { cloth: ROBE, ci: 1, thigh: [[0, 3.6, 3.6], [1, 3, 3]], calf: [[0, 3, 3], [1, 2.4, 2.4]], boot: SHOE, bi: 3, top: 0.3, shaft: [[0, 3, 2.8], [1, 2.6, 2.5]], cuff: 2, cuffW: 0.4 };
 export const IDLE = { hip: [0, 31], lean: 0, curl: 3, head: 'level', an: [12.4, 32.6], nh: 'cup', af: [8.4, 31], fh: 'fist', fn: [5.2, 0, 0], ff: [-3.6, 0, 0], open: 0, fire: 1, pots: 2, sa: 0, cape: [0, 0, 0, 0], sw: 0 };
 export function rig(p, P = (q) => q) {
@@ -233,6 +243,7 @@ const DUST = [FG.birch[1], FG.birch[2], FG.birch[3]], S0 = [FIRE[2], FIRE[3]];
 const spit = (L, q, n, a0, a1, r) => { for (let i = 0; i < n; i++) { const a = lerp(a0, a1, n > 1 ? i / (n - 1) : 0.5), u = dir(a), d = r * (i & 1 ? 1 : 0.72), b = add(q, u, d), e = add(q, u, d + 2.4); L.line(R(b[0]), R(b[1]), R(e[0]), R(e[1]), S0[1]); L.px(R(b[0]), R(b[1]), S0[0]); } };
 // the robe on a man lying on his back, x from his hips, y up from the floor: a shoulder and one drawn-up knee stand higher
 // than the rest of him, the belly sinks between them, the stole has slid over his hip to the floor
+const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 function fallen(st, x, up) {
   const oy = st.frame.oy, F = (a, b) => [x + a, oy - b];
   lay(st, (L) => { shape(L, F, [[-17, 2, 1], [-17.6, 7], [-14.4, 12], [-10, 12.4], [-5.4, 9.6], [-1, 8.4], [3, 9.4], [7.4, 12.6 + up * 0.6], [11.4, 14.4 + up], [15, 12 + up * 0.5], [18.6, 8.4], [25.6, 6.6, 1], [27.4, 1, 1]], ROBE, 3, { planes: [
@@ -248,12 +259,12 @@ export function paint(st, f, pose) {
   if (p.fall) lay(st, (L) => { const x = g.hip[0], F = (a, b) => [x + a, oy - b]; shape(L, F, [[-4, 9], [-15, 17], [-27, 21.6], [-38, 25], [-47.6, 30, 1], [-44.6, 22], [-41, 16], [-37.6, 10, 1], [-34, 8.6], [-29, 3.6, 1], [-18, 2], [-6, 1.4]], CAPE, 2, { planes: [[3, [[-14, 17], [-27, 22.6], [-38, 26], [-48.6, 31], [-45.4, 25.6], [-36, 21.6], [-25, 17.6], [-12, 12]]], [2, [[-43, 19], [-34, 15.4], [-20, 9.4], [-4, 5], [-6, 0], [-20, 1], [-30, 2.4], [-38, 8.4]], WINE], [1, [[-41, 14], [-30, 10.4], [-16, 5.6], [-16, 3.4], [-32, 7.2], [-38, 9.4]], WINE], [3, [[-43, 19.4], [-34, 16], [-20, 10], [-20, 8.8], [-34, 14.2], [-42, 17]], WINE]], top: 0, back: 0, under: 0 });
     for (let y = 0; y < oy; y++) for (let X = 0; X < x - 27; X++) if (L.a(X, y)) { L.px(X, y, GILT[2]); L.px(X + 1, y, GILT[1]); break; } });
   // down: the cape lies spread beneath him, a dark red strip with its gold edge out past the hood
-  else if (flat) lay(st, (L) => { const x = g.hip[0], F = (a, b) => [x + a, oy - b]; shape(L, F, [[-49, 0, 1], [-48.4, 2, 1], [-34, 3], [-10, 3], [14, 2.6], [30, 1.4, 1], [31, 0, 1]], CAPE, 3, { sharp: 1, planes: [[2, [[-50, 1.4], [32, 1.4], [32, -1], [-50, -1]]]], top: 0, back: 0, under: 0 }); L.rect(R(x - 49), oy - 2, 2, 2, GILT[2]); L.hline(R(x + 24), R(x + 30), oy - 1, GILT[1]); });
+  else if (flat) lay(st, (L) => { const x = g.hip[0], F = (a, b) => [x + a, oy - b]; shape(L, F, [[-49, 0, 1], [-46.4, 3, 1], [-34, 3], [-10, 3], [14, 2.6], [30, 1.4, 1], [31, 0, 1]], CAPE, 3, { sharp: 1, planes: [[2, [[-50, 1.4], [32, 1.4], [32, -1], [-50, -1]]]], top: 0, back: 0, under: 0 }); for (let j = 0; j < 3; j++) { for (let X = R(x - 51); X < R(x - 49) + j; X++) L.px(X, oy - 1 - j, 0); L.px(R(x - 49) + j, oy - 1 - j, GILT[2]); } L.hline(R(x + 24), R(x + 30), oy - 1, GILT[1]); });
   // the far half of the cape: only its wine lining is seen, in the dark behind him
   else lay(st, (L) => shape(L, cp, [[-3, 0], [5.4, 1], [7.6, 9], [8.6 + o * 2, 20], [10 + o * 5, 33.4, 1], [4, 34.4], [-6, 33.6], [-9, 30]], WINE, 1, { planes: [[2, [[6, 2], [8.4, 9], [9.4 + o * 2, 20], [11 + o * 5, 35], [8 + o * 4, 35], [6.6, 18]]]], top: 0, back: -1, under: 0, lines: [[0, [[6, 6], [7 + o * 2, 34]]]] }));
   // an arm: a wide sleeve to the wrist, gold at its mouth, the hand
   const sleeve = (L, a, far, mouth) => { const M = far ? down(ROBE, 1) : ROBE; tube(L, a.sh, a.el, [[0, 3.4, 3.4], [1, 3, 3]], M, 3, { cap0: 2, cap1: 2.4 }); tube(L, a.el, add(a.wr, sub(a.el, a.wr), 1.6 / B.FA), [[0, 2.9, 2.8], [0.5, 3.4, 3], [1, mouth, 3.4]], M, 3, { cap0: 2.6, cap1: 0, mark: ({ s, n, p: q, k }) => (q > n - 1.4 ? [GILT, k > 0.1 ? 2 : 1, 0] : s > 0.5 && k < -0.5 ? -1 : 0) }); };
-  const potIn = (L) => { if (p.pot) { const q = add(aF.wr, p.potAt || [3, -4]); stamp(L, p.pot > 1 ? LIT : POT, q); if (p.pot > 1 && !p.potAt) spit(L, add(q, [0, -3]), 3, 120, 240, 4); } };
+  const potIn = (L) => { if (p.pot) { const q = add(aF.wr, p.potAt || [3, -4]); stamp(L, p.pot > 1 ? LIT : p.pot > 0.5 ? FULL : POT, q); if (p.pot > 1 && !p.potAt) spit(L, add(q, [0, -3]), 3, 120, 240, 4); } };
   const farArm = () => lay(st, (L) => { sleeve(L, aF, 1, 4); potIn(L); stamp(L, HAND[p.fh], aF.wr); }, { sep: INK });
   if (!p.farOver && !p.nofar) farArm();
   lay(st, (L) => leg(L, g.lF, LEG, 1), { sep: INK });
@@ -289,6 +300,7 @@ export function paint(st, f, pose) {
     for (let x = 0; x < L.w; x++) { let b = -1; for (let y = L.h - 1; y > R(g.hip[1]) + 5; y--) if (L.a(x, y)) { b = y; break; } if (b > 0) L.px(x, b, GILT[(x - R(g.hip[0]) + 40) % 6 < 3 ? 1 : 2]); }
     shape(L, cp, [[3.4, 5.4, 1], [4.6, 3.4, 1], [2.6, 9], [0.2 + e1 * 0.6, 16], [-0.6 + e1, 25], [-0.2 + e1, 35, 1], [-2 + e1, 35.2, 1], [-2.4 + e1, 25], [-1 + e1 * 0.6, 15]], WINE, 2, { planes: [[3, [[3, 6], [4.8, 3], [2.8, 9], [0.4 + e1 * 0.6, 16], [-0.4 + e1, 25], [0 + e1, 36], [-1.2 + e1, 36], [-1.2 + e1, 25], [0, 14]]]], top: 0, back: -1, under: 0 });
   }, { sep: INK });
+  if (p.slide && !flat) jar(...p.slide);
   if (!flat) near();
   if (hung) {   // the cape's edge leaves it whole enough to read as a pot, or it is not seen at all
     const I = st.frame.img, l = [], cols = new Set(); for (let i = 0; i < I.d.length; i++) if (hung.d[i] !== was.d[i] && I.d[i] === hung.d[i]) { l.push(i); if (JARS.has(I.d[i])) cols.add(i % I.w); }
@@ -305,7 +317,11 @@ export function paint(st, f, pose) {
   if (p.orb || p.fire) firelit(st.frame.img, mid, p.orb ? 9 + p.orb * 1.7 : p.fire > 1 ? 18 : 13);
   if (p.orb) lay(st, (L) => orbAt(L, mid, p.orb, p.turn || 0, p.burst ? 2 : true));
   if (p.fire === 1 && !p.orb) lay(st, (L) => flameAt(L, palm, p.fh1 ?? 10, 3.4, p.fb ?? 0.6, p.fl ?? -0.6), p.pot ? { sep: INK } : {});
-  if (p.orb && p.farOver) lay(st, (L) => tube(L, add(aF.wr, [-5.6, 3.6]), add(aF.wr, [-0.4, 0]), [[0, 1.8, 1.8], [0.5, 2.3, 2.3], [1, 2.7, 3]], down(ROBE, 1), 3, { cap0: 1, cap1: 0, mark: ({ s, k }) => (s > 0.7 ? [GILT, k > 0.1 ? 3 : 2, 0] : 0) }), { sep: INK });   // the far sleeve comes over the fire from his shoulder, a gold cuff at the wrist
+  if (p.reach) lay(st, (L) => {   // the far sleeve whole: out from his chest under the chin, over the fire's halo, a gold band across the wrist
+    const M = down(ROBE, 1), S = m(4.6, 9.4), W = add(aF.wr, [-1.2, 0.7]), E = add(lerp2(S, W, 0.55), [-0.4, -0.8]), lit = ({ k }) => (k > 0.2 ? 1 : k < -0.3 ? -1 : 0);
+    tube(L, S, E, [[0, 1.6, 1.6], [1, 1.7, 1.7]], M, 3, { cap0: 1, cap1: 1, mark: lit }); tube(L, E, W, [[0, 1.7, 1.7], [0.6, 1.9, 2], [1, 2.3, 2.6]], M, 3, { cap0: 1, cap1: 0, mark: (q) => (q.p > q.n - 2.2 ? [GILT, q.k > 0 ? 3 : 2, 0] : lit(q)) });
+  }, { sep: INK });
+  else if (p.orb && p.farOver) lay(st, (L) => tube(L, add(aF.wr, [-5.6, 3.6]), add(aF.wr, [-0.4, 0]), [[0, 1.8, 1.8], [0.5, 2.3, 2.3], [1, 2.7, 3]], down(ROBE, 1), 3, { cap0: 1, cap1: 0, mark: ({ s, k }) => (s > 0.7 ? [GILT, k > 0.1 ? 3 : 2, 0] : 0) }), { sep: INK });   // the far sleeve comes over the fire from his shoulder, a gold cuff at the wrist
   if (p.fire > 1) lay(st, (L) => { const w = aN.wr, q = add(w, [2.2, -1.6]); flameAt(L, q, p.fire > 2 ? 18 : 13, p.fire > 2 ? 4.8 : 4, p.fb ?? 0.6, p.fl ?? -1); stamp(L, HAND.cup, w); }, { sep: INK });   // the fire he keeps, grown to a torch, his palm still under it
   lay(st, (L) => { if (p.fire < 2) stamp(L, HAND[p.nh], aN.wr); if (p.farOver) { potIn(L); stamp(L, HAND[p.fh], aF.wr); } if (p.pot > 1 && p.potAt) { const q = add(aF.wr, p.potAt), x = R(q[0]) + 3, y = R(q[1]) - 5; L.rect(x - 1, y + 2, 2, 1, FD.hemp[3]); L.rect(x, y - 1, 2, 3, FIRE[3]); L.rect(x, y, 1, 2, FIRE[4]); L.px(x + 1, y - 2, FIRE[2]); L.px(x + 2, y, FIRE[2]); } if (p.spit) spit(L, p.spit[0] ? P([p.spit[0], -p.spit[1]]) : palm, ...p.spit.slice(2)); });
   if (p.spent) { lay(st, (L) => { curlAt(L, [ox - 23, oy - 10]); curlAt(L, [ox + 23.4, oy - 9], -1); }, { cast: 0 }); lay(st, (L) => embersAt(L, ox, oy - 5), { cast: 0 }); }
@@ -335,8 +351,8 @@ export const clips = {
   cast: { ev: { 6: 'ball' }, keys: spring([
     k(3, { hip: [-0.6, 30.6], lean: -1, curl: 6, an: [11.4, 32], af: [12, 39], ...GRIP, orb: 2.6 }),
     k(3, swell(4.2, { hip: [-1, 30.2], lean: -3, an: [10.4, 31.6], af: [13.6, 41], fn: [6.4, 0, 0], ff: [-5, 0, 0], open: 0.4, ca: -10 })),
-    k(4, swell(5.8, { hip: [-1.4, 29.8], lean: -5, an: [9.8, 31.4], af: [14.8, 44], open: 0.8 })), k(9, swell(7.2)), k(9, swell(7.8, { hip: [-2.2, 29], lean: -7, an: [8.8, 30], af: [15.4, 47], hy: -0.4, ca: -30 })),
-    k(3, { hip: [1, 29.6], lean: 6, curl: 8, an: [14.4, 30.2], af: [20.6, 44.4], ...GRIP, orb: 7.4, orbAt: [20, 37.6], fn: [9, 2, -10], ff: [-6.6, 0, 6], open: 0.6 }),
+    k(4, swell(5.8, { reach: 1, hip: [-1.4, 29.8], lean: -5, an: [9.8, 31.4], af: [14.8, 44], open: 0.8 })), k(9, swell(7.2, { reach: 1 })), k(9, swell(7.8, { reach: 1, hip: [-2.2, 29], lean: -7, an: [8.8, 30], af: [15.4, 47], hy: -0.4, ca: -30 })),
+    k(3, { hip: [1, 29.6], lean: 6, curl: 8, an: [14.4, 30.2], af: [20.6, 44.4], ...GRIP, reach: 1, orb: 7.4, orbAt: [20, 37.6], fn: [9, 2, -10], ff: [-6.6, 0, 6], open: 0.6 }),
     k(3, { hip: [4, 28.4], lean: 15, curl: 9, an: [23.4, 34], nh: 'push', af: [22.6, 40.4], fh: 'push', farOver: 1, fire: 0, fn: [12, 0, 0], ff: [-7, 0, 20] }),
     k(3, { hip: [4.4, 28.2], lean: 16, curl: 9, an: [23.6, 33], nh: 'push', af: [23, 39.4], fh: 'push', farOver: 1, fire: 0, fn: [12, 0, 0], ff: [-7, 0, 22] }),
     k(4, { hip: [3.6, 28.8], lean: 12, curl: 8, an: [21, 32], nh: 'open', af: [18, 35], fh: 'fist', fire: 0, fn: [11, 0, 0], ff: [-6.4, 0, 14] }),
@@ -345,14 +361,14 @@ export const clips = {
   ]) },
   // a pot off his belt, held out with its wick to the fire till it spits (held); then he stoops and bowls it along the floor
   toss: { ev: { 7: 'pot' }, keys: spring([
-    k(3, { hip: [-0.4, 30.6], curl: 6, an: [11, 36], af: [4, 26], fh: 'fist', farOver: 1 }), k(3, { hip: [-0.8, 30.6], lean: -1, curl: 4, an: [9, 38], af: [12, 29], pots: 1, pot: 1, farOver: 1 }),
+    k(3, { hip: [-0.4, 30.6], curl: 6, an: [11, 36], af: [4, 26], fh: 'fist', farOver: 1 }), k(3, { hip: [-0.8, 30.6], lean: -1, curl: 4, an: [9, 38], af: [12, 29], pots: 1, pot: 0.5, farOver: 1 }),
     k(4, { hip: [-1.2, 30.4], lean: -3, curl: 4, an: [9.4, 36.6], af: [18.6, 34], pots: 1, pot: 1, farOver: 1, fn: [6.4, 0, 0], ff: [-5, 0, 0], ca: -8 }),
     k(9, { hip: [-1.6, 30.2], lean: -4, curl: 5, an: [10.4, 36], af: [20, 35.6], pots: 1, pot: 2, farOver: 1, fn: [7, 0, 0], ff: [-5.6, 0, 0], fl: 3, fh1: 12, ca: -10 }), k(9, { hip: [-2, 30], lean: -5, curl: 6, an: [10, 36.6], af: [20.4, 36.6], pots: 1, pot: 2, farOver: 1, fn: [7, 0, 0], ff: [-5.6, 0, 0], fl: 3.4, fh1: 13, hy: -0.4, ca: -12 }),
     k(3, { hip: [-1, 28], lean: 8, curl: 10, an: [15, 32], af: [6.4, 22], pots: 1, pot: 2, farOver: 1, potAt: [1, 5], fn: [8, 0, 0], ff: [-6.4, 0, 0] }),
     k(3, { hip: [0, 25], lean: 27, curl: 13, head: 'down', an: [13, 24], nh: 'fist', fire: 0, af: [7, 14.6], pots: 1, pot: 2, farOver: 1, potAt: [-1, 5], fn: [10, 0, 0], ff: [-8, 0, 12] }),
     k(3, { ...REAR, an: [10, 18], af: [21.6, 6], fh: 'open', farOver: 1, fn: [13, 0, 0], ff: [-10, 0, 30] }), k(4, { ...REAR, hip: [2.6, 22.2], an: [10, 18], af: [24.6, 11], fh: 'open', farOver: 1, fn: [13, 0, 0], ff: [-10, 0, 32] }),
-    k(4, { hip: [2, 25], lean: 32, curl: 12, head: 'down', pots: 1, an: [12, 21], nh: 'fist', fire: 0, af: [20, 18], fh: 'open', fn: [11.6, 0, 0], ff: [-8, 0, 18] }), k(4, { hip: [1.2, 28], lean: 18, curl: 9, pots: 1, an: [14.4, 29], fire: 0, af: [13, 25], fn: [9, 0, 0], ff: [-6, 0, 6] }),
-    k(4, { hip: [0.6, 30], lean: 8, curl: 6, pots: 1, an: [13.8, 32], fh1: 5, fn: [6.8, 1, -6], ff: [-4.6, 0, 0] }), k(4, { hip: [0.2, 30.8], lean: 2, curl: 4, pots: 1, fh1: 8 }),
+    k(4, { hip: [2, 25], lean: 32, curl: 12, head: 'down', pots: 1, an: [12, 21], nh: 'fist', fire: 0, af: [20, 18], fh: 'open', fn: [11.6, 0, 0], ff: [-8, 0, 18] }), k(4, { hip: [1.2, 28], lean: 18, curl: 9, pots: 1, slide: [1.8, -5], an: [14.4, 29], fire: 0, af: [13, 25], fn: [9, 0, 0], ff: [-6, 0, 6] }),
+    k(4, { hip: [0.6, 30], lean: 8, curl: 6, pots: 2, an: [13.8, 32], fh1: 5, fn: [6.8, 1, -6], ff: [-4.6, 0, 0] }), k(4, { hip: [0.2, 30.8], lean: 2, curl: 4, pots: 2, fh1: 8 }),
   ]) },
   // the arm goes up alight from the sleeve's end and round, and the fire stands up out of the floor all about him; then it is
   // spent, and he is bent double over a dark arm

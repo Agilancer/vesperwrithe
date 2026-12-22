@@ -182,7 +182,7 @@ export function paint(st, f, pose) {
   let CM = null; if (!p.wrap) lay(st, (L) => { capeOf(st, L, add(g.pin, [1, 0]), p.cape); CM = Img.from(L); });
   if (p.cap) { lay(st, (L) => stamp(L, CAP, g.cap)); lay(st, (L) => plumeOf(st, L, g.brooch, p.plume, p.pl), { sep: INK, cast: 0 }); lay(st, (L) => pinOf(L, g.brooch), { sep: INK }); }
   // the far arm: hand at his belt, or out before him
-  lay(st, (L) => {
+  if (!p.farless) lay(st, (L) => {
     tube(L, aF.sh, aF.el, [[0, 3, 3], [0.5, 3.4, 3.2], [1, 2.4, 2.4]], ROSE, 1, { cap0: 2, cap1: 2 }); tube(L, aF.el, aF.wr, [[0, 2.2, 2.1], [0.5, 2, 1.9], [0.56, 2.7, 2.6], [1, 2.2, 2.2]], VIO, 1, { cap0: 2, mark: ({ s }) => (s > 0.52 ? [JET, 3] : 0) });
     stamp(L, HAND[p.hand], aF.wr);
   }, { sep: INK });
@@ -258,7 +258,7 @@ export function blink(st, f, pose, v, late) {
       [3, [[1, 38.6], [h[0], h[1] + 2.4], [h[0] + 2.4, 26], [h[0] - 1, 15], [7, 6], [4, 6], [6.4, 17], [7.4, 27]]], [1, [[h[0] - 2, h[1]], [6.4, 27], [4.6, 17], [2.6, 6], [0.6, 6], [2.6, 18], [4.4, 28]]], [3, [[h[0] - 3, h[1] + 1], [1.6, 30], [-1.6, 18], [-3.4, 5], [-6.6, 5.6], [-3.6, 19], [-1.4, 32]]], [1, [[-6, 36], [-3.6, 36], [-5.4, 22], [-8.4, 6.6], [-14, 8], [-10, 15], [-9.4, 26]]]], top: 0, back: -1, under: 0 });
     for (let X = 0; X < L.w; X++) for (let Y = L.h - 2; Y > g.hip[1]; Y--) if (L.a(X, Y)) { L.px(X, Y, ROSE[1]); if (L.a(X, Y - 1)) L.px(X, Y - 1, ROSE[3]); break; } }, { sep: INK }); lay(s2, (L) => stamp(L, HAND.grip, g.aN.wr), { sep: INK }); } });
   const BODY = [[0, 0.5], [0.14, 0.78], [0.36, 1], [0.62, 0.94], [0.84, 0.66], [1, 0.4]];
-  if (v === 1) return paint(st, f, { ...pose, wrap: 1, pinch: 0.6, armless: 1, ...(late ? { plume: [186, 206, 236, 272, 312, 350, 384], pl: 2.9 } : {}), over: (s2) => { lay(s2, (L) => wound(L, P([1, late ? -23.4 : -20.6]), late ? 37 : 31, 18, 2, { corner: late ? 4 : 6, prof: BODY }), { sep: INK }); } });
+  if (v === 1) return paint(st, f, { ...pose, wrap: 1, pinch: 0.6, armless: 1, ...(late ? { farless: 1, plume: [186, 206, 236, 272, 312, 350, 384], pl: 2.9 } : {}), over: (s2) => { lay(s2, (L) => wound(L, P([1, late ? -23.4 : -20.6]), late ? 37 : 31, 18, 2, { corner: late ? 4 : 6, prof: BODY }), { sep: INK }); } });
   const stars = STARS[v]; lay(st, (L) => { if (v === 2) wound(L, P([0, -26]), 38, 12, 3, { corner: 4 }); if (v === 3) wound(L, P([0, -28]), 21, 8, 2, { corner: 2.5 }); });
   if (v === 2 && !late) lay(st, (L) => plumeOf(st, L, P([2, -42]), [226, 262, 288, 316, 344]), { sep: INK, cast: 0 });
   if (stars) lay(st, (L) => { for (const [x, y, r] of stars) starAt(L, P([x, -y]), r); });
