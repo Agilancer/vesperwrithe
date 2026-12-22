@@ -17,7 +17,7 @@ export const LIME = [ST[2], E.limeH[0], A.linen[1], E.limeH[1], A.linen[2], E.li
 export const SLATE = [...F.slate, IR[4], ST[6]], CLAY = [...F.apron], MOSS = [E.grass[0], F.olive[1], F.olive[2], F.olive[3], F.olive[4]], GR = E.grass;
 const LS = E.lampstone, FS = E.firestone, WOODL = [E.wood[1], E.wood[2], E.wood[3], E.wood[4], E.wood[5], LS[6]], LIMEL = [E.creamH[0], F.cream[1], E.creamH[1], F.cream[2], E.creamH[2], E.creamH[3]];
 // each ramp by lamplight, and by a fire: step for step
-const LAMP = new Map([[ST, LS], [OAK, WOODL], [LIME, LIMEL], [CREAM, LIMEL], [SLATE, LS.slice(0, 7)], [IR, [BZ[0], BZ[1], BZ[2], BZ[3], BZ[4], BZ[5]]]]);
+const LAMP = new Map([[ST, LS], [OAK, WOODL], [LIME, LIMEL], [CREAM, LIMEL], [SLATE, LS.slice(0, 7)], [IR, [IR[0], IR[1], IR[2], BZ[3], BZ[4], BZ[5]]]]);
 const FIRE = new Map([[ST, FS], [E.hall, FS], [OAK, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [LIME, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [CREAM, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [SLATE, FS.slice(0, 7)], [IR, FS.slice(0, 6)], [CLAY, FS.slice(1, 7)]]);
 const COLD = new Map([[ST, [...ST.slice(0, 3), E.pool[3], E.pool[4], E.pool[5], E.pool[6], E.pool[7]]]]);
 export const inLamp = (R) => LAMP.get(R) || R;
@@ -49,9 +49,9 @@ export class Town extends Work {
       let t = mt.b - (1 - sky) * 0.9 + mt.amp * sky * (nx * LX + ny * LY + nz * LZ - LZ) + gr, sh = 0; if (sky) for (let k = 1; k < 15; k++) if (at(round(x + k * 0.72), round(y - k * 0.72)) > Z + k * 0.85 + 0.9) { sh = 1; break; } if (sh) t = min(t - 1.25, mt.b + 0.2);
       const up = at(x, y - 1), rt = at(x + 1, y), dn = at(x, y + 1), lf = at(x - 1, y), out = -5e5; if (Z - up > 1.1 || Z - rt > 1.1) t += sh ? 0.2 : 0.8 * max(0.4, sky); if (Z - dn > 1.1 || Z - lf > 1.1) t -= 0.6;
       let R = mt.R, warm = 0, key = 0, wt = 0; for (const l of lamps) { const dx = l.x - ox - x, dy = l.y - oy - y, dz = (l.z ?? 14) - Z, d = hypot(dx, dy, dz); if (d >= l.r) continue; const f = (1 - d / l.r) ** 1.35, dot = (nx * dx + ny * dy + nz * dz) / (d + 0.01); let c = (l.k ?? 1) * f * (0.3 + 1.1 * max(0, dot)); if (c < 0.05) continue;
-        const n = min(14, floor(hypot(dx, dy) / 2)); for (let k = 1; k <= n; k++) { const s = (k * 2) / hypot(dx, dy); if (at(round(x + dx * s), round(y + dy * s)) > Z + dz * s + 1.4) { c *= 0.3; break; } } warm += c; if (c > wt) { wt = c; key = l.key || 1; } }
+        const n = min(14, floor(hypot(dx, dy) / 2)); for (let k = 1; k <= n; k++) { const s = (k * 2) / hypot(dx, dy); if (at(round(x + dx * s), round(y + dy * s)) > Z + dz * s + 1.4) { c *= 0.3; break; } } warm += c; if (c > wt) { wt = c; key = l.key || 1; } } if (this.ground !== undefined && y > this.ground) warm *= max(0, 1 - (y - this.ground) / 4);
       for (const v of mt.over || []) { const n = vnoise((x + ox) / v.sc, (y + oy) / (v.sc * 0.8), 700) + (vnoise((x + ox) / 2.6, (y + oy) / 2.2, 701) - 0.5) * 0.3 - ny * v.up + (v.low ? max(0, 1 - (P.FLY - oy - y) / 40) * v.low * 4 : 0); if (n > v.cut) { R = v.R; t = t - mt.b + v.b + (n > v.cut + 0.12 ? 0.3 : -0.4); break; } }
-      if (warm > 0.16) { const W = (key === 2 ? FIRE : key === 3 ? COLD : LAMP).get(R); warm = min(warm, 1.15); t = lerp(t, mt.b + gr * 0.9, min(0.8, warm)) + warm * (key === 2 ? 2.8 : 2) - 0.35; if (W) R = W; }
+      if (warm > (key === 2 ? 0.3 : 0.16)) { const W = (key === 2 ? FIRE : key === 3 ? COLD : LAMP).get(R); warm = min(warm, 1.15); t = lerp(t, mt.b + gr * 0.9, min(0.8, warm)) + warm * (key === 2 ? 1.7 : 2) - 0.35; if (W) R = W; }
       let c = R[clamp(round(t), 0, R.length - 1)]; if (o.line !== false) { if ((dn < out && y < h - 1) || lf < out) c = R[0]; else if (mt.rim && !sh && sky && R === mt.R && (up < out ? hash((x + ox) >> 2, (y + oy) >> 2, 3) < 0.8 : rt < out && hash(3, floor((y + oy + ((x + ox) >> 3) * 5) / 5), 9) < 0.45)) c = mt.rim; } I.px(x, y, c); }
     const T = o.tidy === false ? I : tidy(I); for (const [q, c] of this.lum) T.d[q] = c; for (const f of this.after) f(T, ox, oy); return T; }
   put(layer = 'back', o) { const I = this.shine(o); this.P[layer].blit(I, this.ox, this.oy); return I; }
