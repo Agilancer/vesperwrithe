@@ -6,7 +6,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here,
 const opt = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv.splice(i, 2)[1]; }, flag = (k) => { const i = argv.indexOf('--' + k); if (i < 0) return false; argv.splice(i, 1); return true; };
 const jobs = +opt('jobs', Math.max(1, Math.min(6, os.cpus().length >> 1))), png = opt('png', null), dry = flag('dry');
 const { PAINTERS } = await import('./art/rooms.mjs'), { ROOMS } = await import('../src/rooms.js'); await import('../src/castle.js'); await import('../src/phobos.js');
-const areaOf = (id) => id.slice(0, id.lastIndexOf('_'));
+const areaOf = (id) => (ROOMS[id] && ROOMS[id].area) || (PAINTERS[id] ? id : id.slice(0, id.lastIndexOf('_')));   // (the road, the hall and the library are each an area of one room)
 
 // a layer that is mostly holes is kept as the 64 px cells that have anything in them, run by run ([x, y, w, h, u, v]: where
 // it goes in the room, and where it lies in the picture): half the memory for what he stands on (src/world.js drawLayer)
@@ -30,9 +30,9 @@ export async function paintWhole(id) {
 }
 if (process.send) process.on('message', async (id) => { try { const t = Date.now(), r = await paintWhole(id); process.send({ id, r, ms: Date.now() - t }); } catch (e) { process.send({ id, err: e.stack }); } });
 else {
-  const all = []; for (const a of Object.keys(PAINTERS)) { const m = await PAINTERS[a](); for (const r of Object.values(ROOMS)) if (r.area === a && m.has(r)) all.push(r.id); }
+  const all = []; for (const a of Object.keys(PAINTERS)) { const m = await PAINTERS[a](); for (const r of Object.values(ROOMS)) if (areaOf(r.id) === a && m.has(r)) all.push(r.id); }
   const ids = argv.length ? all.filter((id) => argv.some((q) => id === q || areaOf(id) === q)) : all, file = `${out}/whole.json`, whole = JSON.parse(fs.readFileSync(file, 'utf8')); let bad = 0;
-  ids.sort((a, b) => ROOMS[b].cw * ROOMS[b].ch - ROOMS[a].cw * ROOMS[a].ch); const queue = ids.slice(), t0 = Date.now();
+  ids.sort((a, b) => ROOMS[b].w * ROOMS[b].h - ROOMS[a].w * ROOMS[a].h); const queue = ids.slice(), t0 = Date.now();
   await Promise.all(Array.from({ length: Math.min(jobs, ids.length) }, () => new Promise((end) => { const c = fork(fileURLToPath(import.meta.url), process.argv.slice(2), { stdio: 'inherit' }), next = () => { const id = queue.shift(); if (id) c.send(id); else { c.kill(); end(); } };
     c.on('message', (m) => { if (m.err) { bad++; console.log('FAILED', m.id, m.err); } else { whole[m.id] = m.r; console.log('room', m.id, m.r.w, 'x', m.r.h, (m.ms / 1000).toFixed(1) + ' s'); } next(); }); next(); })));
   if (!dry) { for (const id of Object.keys(whole)) if (!all.includes(id)) { for (const k of Object.values(whole[id].layers)) for (const f of k) if (f) fs.rmSync(`${out}/${f.src || f}`, { force: true }); if (whole[id].poolSrc) fs.rmSync(`${out}/${whole[id].poolSrc}`, { force: true }); if (whole[id].cloth) fs.rmSync(`${out}/${whole[id].cloth.src}`, { force: true }); delete whole[id]; console.log('gone', id); }   // a room no painter paints any more

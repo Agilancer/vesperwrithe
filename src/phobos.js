@@ -16,7 +16,7 @@ import { Room, ROOMS, TILE, T } from './rooms.js';
 import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, shuffled, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { DESIGNED, PLANS, SIDES, HANDS } from './areas/index.js';
-import { NIGHT, sky, smokes } from './nightsky.js';
+import { NIGHT, sky, smokes, vesperSky } from './nightsky.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
 
 export const LAND = 'City State of Phobos';
@@ -289,7 +289,8 @@ function layout() {
   for (const D of DISTRICTS) if (PLANS[D.id]) PLANS[D.id]({ relink, join });   // a designed district's own changes to the plan: door heights, hatch columns, loops
   // the Vesper Road's west end walks into the Castle Gate (an open way off the road's edge, not a painted door)
   const cg = AREA.approach.castlegate, road = ROOMS.road;
-  if (road && !road.doors.some((d) => d.to === cg.id)) road.door(0, 12, 1, 4, cg.id, CW - 3, FL);
+  if (road) { road.outdoor = true; road.wsky = vesperSky(); }
+  if (road && !road.doors.some((d) => d.to === cg.id)) road.door(0, 19, 1, 4, cg.id, CW - 3, FL);
 }
 // The Castle Approach ends at the top of the hill: the Gate Captain's arena (its size is the boss's own), and past it
 // the Castle Gate itself, the last cell of the city, its east side on the road (map x 0, y 1); a room of the Approach
@@ -299,7 +300,7 @@ function summit(A) {
   const arena = put(A, ax, ay, aw, ah, 'boss'), cg = put(A, gx, gy, 1, 1, 'room', 'castlegate');
   cg.fixed = true; cg.lock = { needs: castleNeeds, text: castleText }; A.castlegate = cg; A.arena = arena;   // lock: what a hand-built gate (src/areas/approach.js) bars it with
   link(arena, gx - 1, gy, cg, gx, gy);
-  cg.links.push({ dir: 'E', i: 0, j: 0, to: 'road', ti: 0, tj: 0, f: FL, tf: 16, hx: HX, bare: true });
+  cg.links.push({ dir: 'E', i: 0, j: 0, to: 'road', ti: 0, tj: 0, f: FL, tf: 23, hx: HX, bare: true });
   const st = put(A, ax - 1, gy, 1, 1, 'room'); link(st, ax - 1, gy, arena, ax, gy); A.approach = st;
 }
 

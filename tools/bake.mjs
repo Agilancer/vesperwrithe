@@ -7,7 +7,6 @@ import { writeHero } from './art/hero.mjs';
 import {finishSheet} from './art/foes/_relief.mjs';
 import { bakeZombies } from './art/zombie.mjs';
 import { bakeProps } from './art/props.mjs';
-import { paintRoad } from './art/road.mjs';
 import { paintHall, hallFar } from './art/hall.mjs';
 import { bakeIcon } from './art/icon.mjs';
 import { bakeTiles, bakeGates } from './art/tiles.mjs';
@@ -71,7 +70,6 @@ const layers = (id, painted) => {
   } else fs.rmSync(`${out}/rooms/${id}_cloth.png`, { force: true });
   data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h, painted.cloth && painted.cloth.length ? `(${painted.cloth.length} flags in the wind)` : '');
 };
-layers('road', paintRoad(ROOMS.road));
 layers('hall', paintHall(ROOMS.hall));
 layers('phobos_gate', waved(() => paintGate(ROOMS.phobos_gate)));   // the Gate of Phobos, seen from outside (its flags' cloth apart too, to wave)
 // (the pools atlas is written once every room is painted, below)
