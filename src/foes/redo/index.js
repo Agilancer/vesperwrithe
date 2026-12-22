@@ -6,5 +6,10 @@ import witch from './witch.js';
 import hexer from './hexer.js';
 import cultist from './cultist.js';
 import alchemist from './alchemist.js';
+import astrologer from './astrologer.js';
+import lichpriest from './lichpriest.js';
+import rimescholar from './rimescholar.js';
+import scribe from './scribe.js';
+import thurifer from './thurifer.js';
 
-export const REDONE = [witch, hexer, cultist, alchemist];
+export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer];

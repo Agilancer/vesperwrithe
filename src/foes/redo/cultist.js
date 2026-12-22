@@ -101,7 +101,7 @@ function free(e, F) {
 
 export default {
   kind: 'cultist',
-  stats: { bits: ['#64121c', '#c03a2a', '#232a40', '#f47a18'] },
+  stats: { fluid: 'molten', bits: ['#64121c', '#c03a2a', '#232a40', '#f47a18'] },
   cloth: [
     // the cowl's tail down his back, the scapular's two ends below the rope, the rope's knotted end
     { at: 'cowl', w: [4, 4, 4, 3, 3, 3, 2, 2], seg: 3, ramp: HAB, layer: 'back', g: 0.22, drag: 0.88, behind: -5, hold: 14 },

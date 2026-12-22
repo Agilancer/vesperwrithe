@@ -53,6 +53,9 @@ export default {
   `F.step(e, dx)`, `F.dx(e)`, `F.dy(e)`, `F.aware(e)` (does it know he is there), `F.seen(e)`. A flier (`fly: true` in
   its stats): `F.fly(e, tx, ty, accel, max)`. Set `e.box = [x, y, w, h]` (room px) from the clip's `body` if the pose
   moves the trunk.
+- What it sheds when it is cut and killed is its old family's fluid; `stats: { fluid: 'void' }` names another (`blood`,
+  `oath`, `soul`, `sap`, `bile`, `ichor`, `molten`, `frost`, `silver`, `void` ...: `fluids` in `src/blood.js`): an empty cloak
+  should not burst in red.
 - Keep what made the kind itself in the old module (its spells, its ranges, its cadence); repaint its missiles; add
   ONE new signature attack and ONE defensive pattern (a ward, a blink, a counter-spell) with a clear tell.
 
