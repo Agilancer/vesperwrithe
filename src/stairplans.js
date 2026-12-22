@@ -111,16 +111,6 @@ export const STAIR_PLANS = {
   "conservatory_4x": [
     ["zfeeh3",7,"34,73,12,-1,22,4,3,;20,61,13,1,33,0,,",3,"fallback: 34,72\\12 (2 flights, 10 of 10 tried, none walks)"],
     ["1mpocvy",5,"24,48,5,1,29,5,4,;32,43,8,-1,24,5,4,;21,35,12,1,33,0,,",0]],
-  "dukesrow_4": [
-    ["yp4has",1,"18,23,6,-1,12,4,3,;10,17,8,1,18,4,3,;20,9,7,-1,13,0,,",3,"fallback: 18,22\\6 (3 flights, 17 of 17 tried, none walks)"]],
-  "dukesrow_e": [
-    ["1a14xro",2,"64,23,9,-1,55,3,2,;54,14,9,1,63,3,2,;64,5,3,-1,61,0,,",3,"fallback: 64,22\\9 (3 flights, 8 of 8 tried, none walks)"]],
-  "dukesrow_f": [
-    ["1098qqw",7,"61,23,8,-1,53,4,3,;51,15,13,1,64,0,,",3,"fallback: 61,22\\8 (2 flights, 29 of 29 tried, none walks)"]],
-  "dukesrow_g": [
-    ["12qajxe",10,"18,48,7,-1,11,4,3,;9,41,9,1,18,4,3,;20,32,9,-1,11,0,,",3,"fallback: 18,47\\7 (3 flights, 12 of 12 tried, none walks)"]],
-  "dukesrow_i": [
-    ["hhrfs8",2,"23,23,12,1,35,3,2,;36,11,9,-1,27,0,,",3]],
   "lab_2d": [
     ["1pymopm",1,"108,17,10,-1,98,4,3,;96,7,5,1,101,0,,",3,"fallback: 108,16\\10 (2 flights, 6 of 6 tried, none walks)"]],
   "lab_2e": [
@@ -280,11 +270,17 @@ export const THROUGH = {
   "conservatory_4s:1": [45,-1,21],
   "conservatory_4t:0": [21,1,12],
   "conservatory_4z:0": [17,-1,21],
-  "dukesrow_4:0": [13,-1,7],
-  "dukesrow_9:0": [21,-1,7],
-  "dukesrow_e:1": [61,-1,3],
-  "dukesrow_f:1": [64,1,13],
-  "dukesrow_i:0": [27,-1,9],
+  "dukesrow_2:2": [95,-1,21],
+  "dukesrow_3:0": [11,-1,21],
+  "dukesrow_4:0": [13,-1,21],
+  "dukesrow_7:0": [11,-1,21],
+  "dukesrow_9:0": [11,-1,21],
+  "dukesrow_a:1": [55,-1,21],
+  "dukesrow_b:0": [5,-1,21],
+  "dukesrow_c:2": [112,1,21],
+  "dukesrow_e:1": [52,1,21],
+  "dukesrow_f:1": [64,1,21],
+  "dukesrow_i:0": [30,1,21],
   "foundry_6a:0": [21,1,19],
   "foundry_6b:0": [22,1,14],
   "foundry_6c:0": [16,-1,17],

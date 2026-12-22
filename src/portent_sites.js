@@ -18,7 +18,7 @@ export const sites = {
   cloister_a: ['mothnun', 2808, 368],
   conservatory_4s: ['kingbolete', 504, 368],
   conservatory_4o: ['clotrose', 920, 368],
-  dukesrow_b: ['scaldpot', 424, 368],
+  dukesrow_b: ['scaldpot', 232, 368],
   dukesrow_c: ['velvetfan', 216, 368],
   dukesrow_e: ['yokewife', 216, 368],
   foundry_6f: ['emberkite', 320, 72],
