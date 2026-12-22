@@ -12,13 +12,14 @@
 //   frames_*    (working tree) every frame of a swing, standing, crouched and in the air, with its length in ticks
 //   motion_*    (working tree) the movement set frame by frame
 // It also prints the checks a reviewer would otherwise make by eye: the hilt against the fist, the blade against the floor.
+import { lands, landing } from '../src/landing.js';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { Img, C } from './art/px.mjs';
 import { readPng } from './art/arealib/png.mjs';
 
 const [out = '/tmp/out/hero', baseRoot = null] = process.argv.slice(2);
-const HERE = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STANCES = ['stand', 'crouch', 'air'];
 
 // ---- one revision of the hero: his frames, their anchors, the smears, and a painter for any weapon
@@ -34,7 +35,7 @@ async function load(root) {
     if (w.cls === 'whip') {
       if (f.pose.lash) { const img = new Img(f.F.w + 160, f.F.h + 30), q = [Math.floor(f.hand[0]) + 0.5 + f.F.ox + 80, Math.floor(f.hand[1]) + 0.5 + f.F.oy + 30];
         const lc = hero.lashCells(q, f.pose, w.lash, f.F.oy + 30 - 2); parts.lashLine(img, lc, w, pal.INK, f.pose.crack, hero.TR); if (f.pose.streak && hero.lashStreak) hero.lashStreak(img, lc); const o = { ox: f.F.ox + 80, oy: f.F.oy + 30 };
-        list.push({ img, ...o, at: [0, 0] }); if (f.pose.hit) hit = hero.boxOf(img, o, 2); }
+        list.push({ img, ...o, at: [0, 0] }); if (f.pose.hit) hit = (hero.fromArm || ((b) => b))(hero.boxOf(img, o, 2)); }
     } else { const ts = baked.tsets[w.tset], tk = ts && ts.trails[name] && ts.trails[name][i]; if (tk) list.push({ ...sprite(tk), at: [0, 0] }); hit = (ts && ts.hit[name] && ts.hit[name][i]) || null; }
     const loose = w.cls === 'throw' || w.cls === 'shoot'; if (loose) hit = null;   // a thrown or fired arm strikes nothing itself (attackBox is null): its frame only says when it leaves him
     if (w.anim === 'bow') {
@@ -42,8 +43,8 @@ async function load(root) {
       const pull = f.pose.bow === 'draw' ? [F.ox + 0.5 + Math.floor(f.handF[0]) - Math.floor(f.hand[0]), F.oy + 0.5 + Math.floor(f.handF[1]) - Math.floor(f.hand[1])] : null;
       F.part((L) => parts.bowShape(L, w, h, u, n, 1, pull, f.pose.bow === 'draw' || f.pose.bow === 'nock')); F.finish({ selout: false });
       list.push({ img: F.img, ox: F.ox, oy: F.oy, at: an.hd[i] });
-    } else { const wa = (an.wh && (w.type === 'greataxe' || w.type === 'greathammer') ? an.wh : w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i]; if (wa >= 0) { const F = pack.weaponFrame(id, wa); list.push({ img: F.img, ox: F.ox, oy: F.oy, at: an.hd[i], wa }); } }
-    return { list, hit, stance: st, loose: loose && !!f.pose.hit };
+    } else { let wa = (an.wh && (w.type === 'greataxe' || w.type === 'greathammer') ? an.wh : w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i]; if (wa >= 0 && lands(name, i)) wa = landing(an.hd[i][1], (ai) => { const F = pack.weaponFrame(id, ai), b = F.img.bounds(); return b.y + b.h - F.oy; }, wa); if (wa >= 0) { const F = pack.weaponFrame(id, wa); list.push({ img: F.img, ox: F.ox, oy: F.oy, at: an.hd[i], wa }); } }
+    return { list, hit, stance: st, loose: loose && !!f.pose.hit, behind: !!(an.wb && an.wb[i]) };
   };
   return { root, hero, arms, baked, frames, over };
 }
@@ -96,7 +97,7 @@ const weaponOf = (R, anim, type, reach) => Object.keys(R.arms.WEAPONS).find((id)
 const keysOf = (R, name) => { const fr = R.frames[name], h = Math.max(0, fr.findIndex((f) => f.pose.hit)); return [Math.max(0, h - 1), h, Math.min(fr.length - 1, h + 1), Math.max(0, fr.length - 2)]; };
 function cell(R, id, name, i, CW, CH, OX, FY, bg) {
   const img = bg.crop(0, 0, CW, CH), an = R.baked.anims[name], f = R.frames[name][i], o = R.over(id, name, i);
-  put(img, f, OX, FY); for (const s of o.list) put(img, s, OX + s.at[0], FY + s.at[1]);
+  if (!o.behind) put(img, f, OX, FY); for (const s of o.list) put(img, s, OX + s.at[0], FY + s.at[1]); if (o.behind) put(img, f, OX, FY);
   box(img, OX, FY, hbox(an, i, o.stance, false, R === cur ? 20 : 14), GREEN); box(img, OX, FY, o.hit, RED);
   text(img, `${i}${o.loose ? ' LOOSED HERE' : f.pose.smear ? ' SMEAR' : f.pose.hit ? ' HIT' : ''}`, 2, CH - 8, f.pose.hit ? C('#ffb0c0') : DIM);
   return img;

@@ -5,7 +5,7 @@ casting, and every attack in its standing, crouching and jumping versions) with 
 Drag the joints, scrub frame by frame, play on repeat, copy and paste poses, and save the result as one `.json`
 that a Claude session with this repo applies with one command.
 
-The sprite on the stage is drawn by the bake's own painter (`tools/art/hero.mjs` `drawHero`) from the same pose
+The sprite on the stage is drawn by the bake's own painter (`tools/art/straker/figure.mjs` `drawHero`) from the same pose
 fields, so what you see is what the bake will produce. Weapons are drawn by the arms pack painter
 (`tools/art/packs/arms.mjs`), snapped to the angles the game can draw, exactly as the game places them.
 
@@ -83,20 +83,21 @@ regenerated `assets/`. Do not hand-edit `hero_poses.mjs`; re-export from the ani
 
 ## Pose fields
 
-Units are pixels, feet on y = 0, facing right; angles in degrees. Fields left out take the defaults in `hero.mjs`.
+Units are pixels, feet on y = 0, facing right; angles in degrees. Fields left out take the defaults in `tools/art/straker/moves.mjs` (`base`).
 
 | field | meaning |
 |---|---|
 | `d` | ticks the frame shows for (60 a second); 99 holds it until the game moves on |
 | `hip` | `[x, height]` of the pelvis, in the figure's keying numbers: a standing hip is 31.5, and the painter lifts every height by `HIP_K` (his legs are a pixel longer than these numbers say). The animator does this for you when you drag |
 | `lean` | spine tilt, + forward |
-| `tw`, `open` | chest twist towards the camera; chest swung square to the camera (0..1.5) |
+| `yaw`, `yawP` | the turn of the chest about his spine, in degrees (0 = side-on, + = chest to the camera, - = his back to it); the hips' own turn (blank: they follow the chest part of the way) |
 | `sy`, `br` | shoulder lift; breath (0..1) |
 | `hd`, `ha`, `headK`, `hy` | head angle added to the lean-follow; head angle outright; one of the five drawn heads (`back level nod tuck lie`); head drop |
 | `face`, `bun` | expression (`n atk hurt dead blink`); the bun's bounce |
 | `an` / `af` | near / far arm by angles `[upper, bend]` (0 = straight down, + = ahead) |
 | `hn` / `hf` | near / far hand position from its shoulder (wins over `an` / `af`) |
-| `elN`, `elF`, `afFront` | flip the elbow's bend; draw the far arm in front of the body |
+| `elN`, `elF`, `afFront`, `afBack` | flip the elbow's bend; draw the far arm in front of the body, or keep it behind |
+| `headUp` | his own arm may not cross his face on this frame |
 | `handN`, `handF` | hand shape: `grip fist open splay` |
 | `fn` / `ff` | near / far foot `[x, ankle height, pitch]` (+ pitch = toes down) |
 | `kn`, `kf` | knee bend side (1 or -1, default -1) |
@@ -113,4 +114,4 @@ Units are pixels, feet on y = 0, facing right; angles in degrees. Fields left ou
 
 `castRun` is not keyed: it is the run cycle frame for frame with the casting arms laid over it, so re-keying `run`
 re-keys it too. `slide`, `dive`, `grapple`, `cast`, `castCrouch` and `castAir` are keyed like any other animation.
-| `cw`, `pk`, `scab`, `coatA`, `panA` | coat sweep (+ streams behind); coat front kick; scabbard swing; explicit coat tail / front panel angles (normally worked out from `cw`) |
+| `cw`, `fl`, `kick` | the way the coat is blown (+ streams behind, - before him; 180 = straight up); how far its skirts spread, in px; a shove `[x, y]` given to it on this frame. The cloth itself is hung and swung by the painter (`tools/art/straker/cloth.mjs`) |

@@ -78,11 +78,13 @@ are original designs.
    inside edge) and its first third is only a broken tail. **A blow lands only where its smear is whole**: the hit box
    on a smear frame is the bounds of that part and the blade, never the tail or the empty air behind him. A weapon with
    a head (mace, hammer, axe, great axe) is held 6 px clear of the floor; a shot leaves at the height of the hand.
-8. **Straker** has a small man bun riding at the back of the crown over a buzzed undercut, dark-brown hair scraped
+8. **Straker** (`tools/art/straker/`: `figure.mjs` his body, `cloth.mjs` his coat, `heads.mjs` his head and hands, `moves.mjs`
+   and `blows.mjs` his keys) is a figure turned in the round and resolved to whole pixels, one master-ramp colour each. **His head
+   is the owner's, pixel for pixel: never redraw it** (nothing of the coat covers it, and `headUp` keeps his arm off it). He has a small man bun riding at the back of the crown over a buzzed undercut, dark-brown hair scraped
    back, a heavy brow, a square stubbled jaw and a thick neck; a man's build (square shoulders, a flat chest, a coat
    buttoned to the breastbone that falls straight, no pinched waist); a long dark coat
    (deep petrol, teal only on lit crests) with a gold hem, oxblood boots and a long purple scarf.
-   He is 64 px tall (a doorway is cut four tiles high for him, and its door stands a head over him: 72 px under the lintel), with the hip at 32.5: long legs under a short square trunk. The coat
+   He is 64 px tall (a doorway is cut four tiles high for him, and its door stands a head over him: 72 px under the lintel), with the hip at 34: long legs under a short square trunk. The coat
    is closed to the belt and open below it, so the lead boot is seen to the knee, and its skirts widen all the way to a
    hem at the top of the boot. The moon is a hard rim along the top of the near shoulder, the edge of the lapel and the
    front of the near shin: clusters of the ramp's two lightest steps, never single pixels.

@@ -1,7 +1,7 @@
 // Local animation on the world canvas. All anchors use room pixels.
 // The simulation clock drives these effects, even through pause and step.
 import { ART, animAt } from './assets.js';
-import { heroAs, scarfLook } from './player.js';
+import { heroAs, scarfLook, shownName, shownT } from './player.js';
 import { coatShown, bootsShown } from './coatfx.js';
 import { G } from './state.js';
 import { accents } from './accents.js';
@@ -257,10 +257,10 @@ function receiver(g,x,y,t,cx,cy){
 function mirror(g,x,y,t,cx,cy){
   const p=G.player;
   if(p&&!p.gone&&Math.abs(p.x-cx-x)<165){
-    const a=ART.atlases.hero?.anims[p.pose?.anim||p.over||p.anim];
+    const a=ART.atlases.hero?.anims[shownName(p)];
     if(a){
       g.save();g.beginPath();g.ellipse(x,y,74,98,0,0,tau);g.clip();
-      const tick=p.pose?.t??p.atk?.t??(p.over&&p.over!=='castRun'?p.castAt:p.at);
+      const tick=shownT(p);
       g.globalAlpha=.52;
       // Flip the context, so the reflection can reuse the exact dressed
       // frame and facing that the character will draw this tick.

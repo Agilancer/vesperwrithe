@@ -354,7 +354,8 @@ export function coatLookOf(id) {
     // where it runs out under the painter's crest the moon finishes it; and nothing is lighter than the light on his face
     const fin = (c, r) => { const R = r[0], s = K[R]; let k = r[1]; if (c.i < 1) k = Math.min(k, s !== undefined ? 0 : 1);
       if (s !== undefined) { k += s; if (R === L.M) { if (navy && c.i >= 2) k++; if (k > top && c.i >= (navy ? 3 : 4)) return [MOON, 2]; } }
-      r[1] = cl(k, 0, capOf(R)); return r; };
+      r[1] = cl(k, 0, capOf(R)); if (R === 'ARMS.ivory' && c.skirt && c.i === 2 && r[1] === capOf(R)) return ['ENV.limeH', 2];   // bone is held so far under his face that its body and its light fall on one tone: the body is worn half a step down, or the pleats of a spread skirt are lost
+      return r; };
     look = { key: id, base: L.M, trim: L.T, lining: L.U, tier, keyed: null,
       phase: full ? (t) => Math.floor(t / TH.rate) % TH.n : glint ? (t) => { const n = Math.floor((t % 220) / 3); return n < 14 ? n : -1; } : null,
       shade: (c) => {

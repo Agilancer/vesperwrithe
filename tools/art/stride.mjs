@@ -1,6 +1,6 @@
-// Running strikes reuse the artist's finished keys. Neither the run nor the
-// weapon animation is resampled at the other's clock. Each cross-product frame
-// is one whole figure drawn by drawHero, including its clothing coordinates.
+// His six flourishes: the double jump, the silver toss, the bellguard, the gallows heel, the murder step and the vesper oath.
+// Each starts on an actual key of his own (tools/art/straker/moves.mjs), is keyed in straker_keys.mjs and lit by
+// straker_fx.mjs. The coat is hung on the finished clip like any other.
 import {pose, ease} from './straker_keys.mjs';
 import {magic} from './straker_fx.mjs';
 import {lerp} from './px.mjs';
@@ -13,28 +13,19 @@ const frameAt=(clip,t)=>{
 };
 const clip=(frames,extra={})=>({frames,dur:frames.map(p=>p.d),loop:false,...extra});
 
-function running(key,step,K) {
- // Move the entire striking chain by WHOLE pixels. The equipment, the
- // slash trace, whip cells and hit boxes all follow this exact translation.
- const dx=Math.round(step.hip[0]-key.hip[0]),dy=Math.round((key.hip[1]-step.hip[1])*K);
- const p={...key,hip:[key.hip[0]+dx,key.hip[1]-dy/K],d:1,shift:[dx,dy]};
- for(const k of ['fn','ff','kn','kf','coatA','panA','panFA','clen','cwid','scab','cw','air'])p[k]=step[k];
- return p;
-}
-
 function flourish(A,id,t,K,solve){
  // Start on an actual key from this character, retaining its coat rig,
  // colour indices and the near and far leg assignment of his stance.
  const air=id==='double'||id==='heel',k=pose(id,t);
  if(id==='murder')return {...frameAt(A.dash,t),d:1,effect:[id,Math.round(14+t*3.1)]};
  const source=id==='heel'?frameAt(A.jump,t-21):id==='double'?frameAt(A.apex,t-38):frameAt(A.idle,t%180);
- const p={...source,d:1,effect:[id,t]};
+ const p={...source,d:1,effect:[id,t]};delete p.cloth;delete p.yawP;delete p.kick;
  const amount=id==='catch'?ease(t,0,12)-ease(t,94,117):id==='guard'?1-ease(t,68,90):
               id==='oath'?ease(t,5,20)-ease(t,130,152):id==='heel'?ease(t,20,24)-ease(t,42,49):
               ease(t,37,41)-ease(t,59,67);
  const target=id==='double'&&t>=59?A.fall.frames[0]:source;
  p.hip=map(target.hip,[k.x||0,k.h/K],amount);
- p.lean=lerp(target.lean,k.lean,amount);p.tw=lerp(target.tw,k.tw-.35*(k.drive||0),amount);
+ p.lean=lerp(target.lean,k.lean,amount);p.yaw=lerp(target.yaw,30+(k.tw-.35*(k.drive||0))*42,amount);p.cw=lerp(target.cw||0,k.sweep||0,amount);p.fl=lerp(target.fl||0,(k.flare||0)*.4,amount);
  p.ha=lerp(target.ha,[-17,2,13,25][k.look],amount);
  p.sy=lerp(target.sy||0,k.lift||0,amount);
  p.an=map(target.an,k.a,amount);p.af=map(target.af,k.b,amount);
@@ -43,12 +34,9 @@ function flourish(A,id,t,K,solve){
  p.air=air;
  if(air){
   p.fn=map(target.fn,k.near,amount);p.ff=map(target.ff,k.far,amount);
-  // The rear skirt catches air a moment after the leading boot lifts.
-  for(const key of ['coatA','panA'])p[key]=target[key].map((a,j)=>lerp(a,k.sweep*(.67+.097*j)+(key==='coatA'?9:0)+6*Math.sin(t*.21-j*.88),amount));
  }else if(id==='oath'){
-  const low=ease(t,26,44)-ease(t,107,127),c=A.crouch.frames[0];
-  p.fn=map(source.fn,[15,3,0],low);p.ff=map(source.ff,[-16,6.5,77],low);
-  for(const key of ['coatA','panA'])p[key]=map(source[key],c[key],low);
+  const low=ease(t,26,44)-ease(t,107,127);
+  p.fn=map(source.fn,[-15,6.9,62],low);p.ff=map(source.ff,[8.5,3,0],low);
   if(k.lock){
    const g=solve(p);
    p.hn=sub(vlerp(g.armN.hand,k.nHand,k.lock),g.armN.sh);
@@ -56,24 +44,20 @@ function flourish(A,id,t,K,solve){
   }
  }else if(id==='guard'){
   const ready=ease(t,28,38)-ease(t,60,90);
-  p.fn=map(source.fn,[12,3,0],ready);p.ff=map(source.ff,[-10,3,0],ready);
-  p.coatA=map(source.coatA,A.run.frames[0].coatA,ready*.65);
+  p.fn=map(source.fn,[-10,3,0],ready);p.ff=map(source.ff,[12,3,0],ready);
+  p.cw=lerp(p.cw,60,ready*.65);
   if(t<55)p.face='atk';
  }
  return p;
 }
-export function supplemental(A,K,solve){
+export function supplemental(A,K,solve,hang){
  const extras={};
- for(const [name,attack] of Object.entries(A))if(name.endsWith('_stand')){
-  const key='run_'+name.split('_')[0];
-  const frames=attack.frames.flatMap(p=>A.run.frames.map(s=>running(p,s,K)));
-  extras[key]=clip(frames,{offset:frames.map(p=>p.shift)});
- }
  const sample=(name,id,n,time,step=()=>1)=>{
   const frames=[];for(let t=0;t<n;){
    const p=flourish(A,id,time(t),K,solve);
    p.d=Math.min(step(t),n-t);t+=p.d;frames.push(p)
   }
+  if(id!=='murder')hang(frames,false,{pre:frames[0].cw,rip:2.4,pull:.8});
   extras[name]=clip(frames)
  };
  sample('doubleJump','double',30,t=>38+t);
