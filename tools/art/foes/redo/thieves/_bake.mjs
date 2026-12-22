@@ -1,9 +1,9 @@
-// The city's thieves' own packs, a sheet a man: foe_rd_snatcher, foe_rd_knifeman, foe_rd_roofrunner, foe_rd_bravo.
+// The city's thieves' own packs, a sheet a man: foe_rd_snatcher, foe_rd_knifeman, foe_rd_roofrunner, foe_rd_bravo, foe_rd_chainman.
 //   node tools/art/foes/redo/thieves/_bake.mjs [kind ...]     bakes them, into assets/art.json as it stands, under its lock
 // bakePack() is the form tools/art/packs/*.mjs have, for a full bake.
 import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
 import { applyRedo } from '../../_redo.mjs'; import { finishSheet } from '../../_relief.mjs';
-export const BAND = ['snatcher', 'knifeman', 'roofrunner', 'bravo'];
+export const BAND = ['snatcher', 'knifeman', 'roofrunner', 'bravo', 'chainman'];
 export const bakePack = async (some) => { const kinds = Array.isArray(some) ? some : BAND, out = (await applyRedo({ atlas: { items: [] }, meta: { kinds: {} } }, 'thieves')).filter((d) => kinds.includes(d.kind)).map(({ name, atlas, meta }) => ({ name, atlas, meta })); if (out.length < kinds.length) throw new Error('thieves: a man did not bake'); return out; };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const f = 'assets/art.json', lock = 'assets/.art.lock', t0 = Date.now(), made = [];
