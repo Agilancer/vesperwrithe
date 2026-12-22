@@ -84,7 +84,7 @@ const ROOM = {
     K.solid(109, 16, 118, 22);                                                  // under the sally port: seven rows of the barbican's footing (the stair's floor ends at it)
     night(K, 'par_sil_velscour', 'par_sil_switchbacks');
     K.wall('ap_cyclopean_polygons', 0, 0, 7, 24, 0.5).wall('ap_rusticated_gatestone', 81, 0, 119, 24, 0.5).wall('ap_cyclopean_polygons', 8, 15, 80, 24, 0.6);   // the barbican's face behind its stair
-    K.prop('bgobj/apb_retaining_arches', 30, 23, { dim: 0.45 }).prop('bgobj/apb_hoist_crane', 49, 20, { dim: 0.4 }).prop('large/lg_milestone_shrine', 35, 23, { dim: 0.3 }).prop('large/lg_brazier_halberds', 16, 23, { dim: 0.3 })
+    K.prop('bgobj/apb_retaining_arches', 30, 23, { dim: 0.45 }).prop('bgobj/apb_hoist_crane', 49, 20, { dim: 0.4 }).prop('large/lg_milestone_shrine', 60.5, 23, { dim: 0.3 }).prop('large/lg_brazier_halberds', 16, 23, { dim: 0.3 })
       .prop('sf_guard_stones', 28, 19).prop('sf_shield_stake', 25, 19).prop('sf_quivers', 30.5, 19).prop('sf_banner_pole', 19.5, 23).prop('sf_banner_pole', 64, 23).prop('sf_lamp_pillar', 52, 23).prop('sf_chain_weight', 44, 20)
       .prop('sf_basalt_stumps', 74, 20).prop('sf_thorn_bush', 92, 23).prop('sf_scree_heap', 99, 23).prop('sf_cairn', 108.5, 23).prop('sf_warning_post', 102, 23)
       .prop('sw_horn_shield', 110, 10).prop('sw_guard_lantern', 113, 12).prop('extras/ex_kerb_bollard', 66, 23).prop('extras/ex_cart_ruts', 44, 23).prop('extras/ex_cart_ruts', 100, 23).prop('extras/ex_flamehorn_mark', 107, 10).prop('extras/ex_lichen_streaks', 3, 8)
@@ -157,7 +157,7 @@ const ROOM = {
     night(K, 'par_sil_velscour', 'par_sil_banner_poles');
     K.wall('ap_rusticated_gatestone', 0, 0, 40, 10, 0.45).wall('ap_basalt_columns', 0, 11, 138, 49, 0.55)
       .band('par_switchback_tiers', 1, 56, 48, { dim: 0.45 }).band('par_relieving_arches', 57, 104, 48, { dim: 0.45 }).band('par_basalt_crag', 8, 56, 37, { dim: 0.45 })
-      .wall('ap_basalt_columns', 0, 14, 138, 22, 0.55, 1).wall('ap_basalt_columns', 57, 26, 138, 36, 0.55, 1).wall('ap_basalt_columns', 0, 26, 7, 36, 0.55, 1);   // the strips' painted sky goes under the face
+      .wall('ap_basalt_columns', 0, 14, 138, 22, 0.55, 1).wall('ap_basalt_columns', 57, 23, 138, 36, 0.55, 1).wall('ap_basalt_columns', 0, 26, 7, 36, 0.55, 1);   // the strips' painted sky goes under the face
     K.prop('bgobj/apb_crossbow_tower', 150, 24.2, { dim: 0.35 }).prop('bgobj/apb_bell_shrine', 58, 11, { dim: 0.3 })
       .prop('large/lg_broken_cart', 30, 48, { dim: 0.35 }).prop('large/lg_brazier_halberds', 73, 48, { dim: 0.35 }).prop('large/lg_milestone_shrine', 36, 23, { dim: 0.35 })
       .prop('sf_milestone', 18, 48).prop('sf_lamp_pillar', 44, 48).prop('sf_scree_heap', 61, 48).prop('extras/ex_cart_ruts', 22, 48).prop('extras/ex_cart_ruts', 50, 48).prop('extras/ex_lichen_streaks', 84, 40)
