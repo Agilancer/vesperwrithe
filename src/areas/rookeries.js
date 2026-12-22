@@ -68,7 +68,7 @@ const ROOM = {
   rookeries_4(r, K) {
     K.air(1, 2, 78, 47); flight(K, 32, 22, 21, -1); lip(K, 10, 11);
     slab(K, 23); well(K, 23, 57, 63); flight(K, 40, 47, 25, 1);
-    K.plat(46, 54, 19).plat(8, 16, 44).plat(19, 28, 40).plat(66, 74, 44);
+    K.plat(46, 54, 19).plat(12, 18, 44).plat(19, 28, 40).plat(66, 74, 44);
     K.candles(23, 6, 40, 72); K.candles(48, 5, 34, 60);
     K.ent('chest', 24, 40, { item: 'gold', id: r.id }).ent('chest', 72, 44, { item: 'gold', id: r.id + ':low' });
     K.foe('bruiser', 26, 48).foe('knifeman', 44, 23).foe('censerknight', 54, 48).foe('snatcher', 70, 23);
@@ -77,7 +77,7 @@ const ROOM = {
   // The Rope Walks: out of the court by a yard, up over three roofs and two bridges to the elm's lowest bough. The trap in
   // the first yard goes down into Fever Row. The Roof King's men hold it, and a ward burns on their lamps.
   rookeries_5(r, K) {
-    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.34, y: 58 }, up: 60, roofs: 240 }); K.air(1, 0, 118, 22);
+    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.74, y: 58 }, up: 60, roofs: 240 }); K.air(1, 0, 118, 22);
     flight(K, 15, 22, 6, 1); K.solid(21, 17, 38, 22).plat(39, 59, 17).solid(60, 17, 74, 22); flight(K, 44, 22, 6, -1); flight(K, 71, 16, 4, 1); K.solid(75, 13, 84, 22).plat(85, 94, 13).solid(95, 13, 103, 14); flight(K, 113, 22, 10, -1);
     K.plat(63, 68, 13).plat(28, 33, 13);                                             // the water butt's stand; a chimney's pots
     K.candles(23, 8, 90); K.candles(17, 24, 62); K.candles(13, 80, 100);
@@ -91,7 +91,7 @@ const ROOM = {
     r.wsky = phobosSky({ moon: { fx: 0.62, y: 110 }, up: 20, roofs: 260 }); K.air(1, 2, 158, 22);   // (its sky is down the alleys)
     K.solid(1, 2, 46, 5).solid(62, 2, 83, 5).solid(99, 2, 118, 5).solid(134, 2, 158, 5); flight(K, 71, 22, 21, 1); lip(K, 92, 93);
     flight(K, 18, 22, 2, 1); K.solid(20, 21, 30, 22); flight(K, 32, 22, 2, -1);
-    K.plat(20, 29, 16).plat(36, 44, 19).plat(56, 61, 20).plat(100, 108, 19).plat(112, 120, 15).plat(124, 132, 19);
+    K.plat(20, 29, 16).plat(36, 43, 19).plat(56, 61, 20).plat(103, 108, 19).plat(112, 120, 15).plat(128, 133, 19);
     K.candles(23, 6, 48, 96, 138); K.candles(21, 25);
     K.ent('sign', 12, 23, { text: 'FEVER ROW. A CROSS ON THE DOOR MEANS KNOCK AND RUN.' }).ent('chest', 116, 15, { item: 'gold', id: r.id }).ent('chest', 23, 16, { item: 'gold', id: r.id + ':sill' });
     K.foe('watchman', 28, 21).foe('bravo', 118, 23).foe('knifeman', 66, 23).foe('snatcher', 142, 23).foe('censerknight', 104, 23);
