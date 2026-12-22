@@ -13,6 +13,7 @@ import blinker from './blinker.js';
 import bloodacolyte from './bloodacolyte.js';
 import boltwarden from './boltwarden.js';
 import bonewitch from './bonewitch.js';
+import brackenram from './brackenram.js';
 import bramble from './bramble.js';
 import brander from './brander.js';
 import broodmother from './broodmother.js';
@@ -40,6 +41,8 @@ import ironwidow from './ironwidow.js';
 import jackbox from './jackbox.js';
 import jester from './jester.js';
 import lichpriest from './lichpriest.js';
+import lycan from './lycan.js';
+import lycanwhelp from './lycanwhelp.js';
 import maid from './maid.js';
 import mandrake from './mandrake.js';
 import marionette from './marionette.js';
@@ -71,9 +74,10 @@ import witch from './witch.js';
 
 export const REDONE = [
   alchemist, apprentice, astrologer, augur, ballerina, batswarm, blindaugur, blinker, bloodacolyte, boltwarden,
-  bonewitch, bramble, brander, broodmother, brute, butler, candlepage, convict, cultist, doll, dressform, emberadept,
-  flagellant, footman, footpad, gallowshade, haemomancer, hangman, headsman, hedgeknife, herald, hexer, illusionist,
-  inquisitor, ironwidow, jackbox, jester, lichpriest, maid, mandrake, marionette, moth, necromancer, pillory,
-  poacher, puppethand, rimemagus, rimescholar, screecher, scribe, seamstress, sporepod, starveling, stormcaller,
-  stormmagus, thistle, thurifer, tick, turnkey, valet, vampbat, wardweaver, wasp, waylayer, willowisp, witch,
+  bonewitch, brackenram, bramble, brander, broodmother, brute, butler, candlepage, convict, cultist, doll, dressform,
+  emberadept, flagellant, footman, footpad, gallowshade, haemomancer, hangman, headsman, hedgeknife, herald, hexer,
+  illusionist, inquisitor, ironwidow, jackbox, jester, lichpriest, lycan, lycanwhelp, maid, mandrake, marionette,
+  moth, necromancer, pillory, poacher, puppethand, rimemagus, rimescholar, screecher, scribe, seamstress, sporepod,
+  starveling, stormcaller, stormmagus, thistle, thurifer, tick, turnkey, valet, vampbat, wardweaver, wasp, waylayer,
+  willowisp, witch,
 ];
