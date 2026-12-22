@@ -8,6 +8,7 @@ import { rect as quad, disc } from '../woods_works.mjs';
 import { house, stuff, tone, blank, loop } from '../town_sky.mjs';
 import * as Y from './graveyard.mjs';
 import { BOSSES_2 as PB2 } from '../palette.mjs';
+import { velscour, crag } from './crag_sky.mjs';
 const { sin, cos, sqrt, abs, max, min, floor, ceil, round, PI } = Math, H = E.hall, FL = E.flame;
 const SK = E.sky, C0 = tone([SK[3], ST[2], ST[2], ST[3], ST[4], ST[5]], 1.4, 2.4), C1 = tone([H[1], ST[2], H[2], H[3], H[4], ST[5]], 1.5, 2.5), C2 = tone([H[1], H[1], H[2], H[2], H[3], H[4]], 1.3, 2.5), C3 = tone([H[0], H[1], H[1], H[2], H[3], H[3]], 1.1, 2.6);
 const NEAR = { wall: stuff([ST[0], ST[0], H[1], H[1], H[2]], 1.3, 2), roof: stuff([ST[0], H[1], ST[1], ST[2], H[3], ST[3]], 2, 2.8), wood: stuff([OAK[0], OAK[0], OAK[1], OAK[2]], 0.8, 1.6), trim: stuff([H[1], ST[1], H[2], ST[2], ST[3]], 1.8, 2.8) };
@@ -157,4 +158,4 @@ export function dukes() { const w = 1280, h = 292, out = blank(w, h).back, V = P
       for (const [e0, e1] of [[a + 3 * s, X - 4 * s], [X + q + 4 * s, a + L - 3 * s]]) { if (e1 - e0 < 8 * s) continue; if (hash(i, floor(e0), 7) < 0.6) for (let c = e0 + 3 * s; c < e1; c += (7 + 5 * hash(floor(c), i)) * s) cypress(K, c, y - 2 * s, (17 + 15 * hash(floor(c), 9)) * s, m, 5, 1); else for (let c = e0 + 4 * s; c < e1 - 2 * s; c += 8 * s) { K.timber(c, y - 2 * s, c, y - 9 * s, max(1, 0.8 * s), m.yew, { z: 4, wob: 0, rough: 0 }); K.slab(disc(c, y - 11 * s, 3.4 * s), m.yew, { box: [c - 4 * s, y - 15 * s, c + 4 * s, y - 7 * s], z: 5, bev: 2, h: 2.4 }); } if (hash(i, floor(e0), 8) < 0.7) { const c = round((e0 + e1) / 2); K.glow((p, b) => p >= c && p < c + max(1, floor(s)) && b >= y - 8 * s && b < y - 6 * s, [c, y - 9 * s, c + 3, y - 5 * s], () => FL[3], 20); } } });
     K.put(); const J = P.back, full = (a, b) => J.a(((a % w) + w) % w, b), e = [ST[4], ST[4], ST[3]][n]; for (let b = h - 1; b > 0; b--) for (let a = 0; a < w; a++) if (full(a, b) && !full(a, b - 1) && !full(a + 1, b - 1) && vnoise(a / 9, n * 7, 3) > 0.42) J.px(a, b, e); out.blit(J, 0, 0); });
   return out; }
-export const SKIES = { ph_city: city, ph_across: across, ph_banks: banks, ph_graves: graves, ph_river: river, ph_hill: hill, ph_rise: rise, ph_dukes: dukes };
+export const SKIES = { ph_city: city, ph_across: across, ph_banks: banks, ph_graves: graves, ph_river: river, ph_hill: hill, ph_rise: rise, ph_dukes: dukes, ph_velscour: velscour, ph_crag: crag };

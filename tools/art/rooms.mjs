@@ -11,4 +11,5 @@ export const PAINTERS = {
   tanners: () => import('./phobos/tanners.mjs'),
   magesrise: () => import('./phobos/mages.mjs'),
   dukesrow: () => import('./phobos/dukes.mjs'),
+  approach: () => import('./phobos/approach.mjs'),
 };
