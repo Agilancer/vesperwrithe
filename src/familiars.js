@@ -11,7 +11,7 @@ import { FAMILIARS } from './gear.js';
 import { MOVES, famLevel, famPow, famRest, movesAt, armLen } from './famkin.js';
 import { AFFLICT } from './arms.js';
 import { AFF_RAMP, PLAIN_RAMP } from './afframps.js';
-import { ART, draw, need, canvasOf } from './assets.js';
+import { ART, draw, need, canvasOf, swept } from './assets.js';
 import { floorAt, wallAt, solid } from './world.js';
 import { spawnFx, number } from './fx.js';
 import { sfx } from './audio.js';
@@ -409,7 +409,7 @@ function updateFx() {
 
 // ---------------------------------------------------------------- drawing
 const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const TINT = new Map();
+const TINT = new Map(); swept(() => TINT.clear());   // (docs/MEMORY.md)
 // a frame of any atlas as a ghost in the five tones of a ramp (cached), its ink line the darkest, so a flock of them comes apart; `age` 1 and 2 are its echoes, each a tone darker and worn
 // a pixel thinner all round, so a trail fades in hard shapes and never flickers
 function ghostOf(atlas, name, flip, aff, age = 0) {

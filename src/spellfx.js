@@ -11,7 +11,7 @@
 // made once and kept).
 import { G, rnd, irnd, clamp, overlap } from './state.js';
 import { SPELLS } from './spells.js';
-import { ART, draw, need, veil } from './assets.js';
+import { ART, draw, need, veil, swept } from './assets.js';
 import { floorAt, solid } from './world.js';
 import { smite, foes, foeBox } from './enemies.js';
 import { voice } from './audio.js';
@@ -88,7 +88,7 @@ function drawParts(ctx) {
 let LQ = [], TL = [];
 const RB = [10, 14, 20, 28, 38, 50, 64, 82, 104, 130, 160];
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const DISCS = new Map();
+const DISCS = new Map(); swept(() => DISCS.clear());   // (docs/MEMORY.md)
 function disc(R, c1, c2, dark) {
   const key = R + c1 + c2; let c = DISCS.get(key); if (c) return c;
   const S = R * 2; c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), im = x.createImageData(S, S), d = im.data;

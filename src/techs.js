@@ -14,7 +14,7 @@ import { G, WEAPONS, rnd, irnd, clamp, overlap } from './state.js';
 import { TECHS, AFFLICT } from './arms.js';
 import { AFF_RAMP, PLAIN_RAMP } from './afframps.js';
 import * as A from './artfx.js';
-import { ART, draw, animAt, canvasOf, need, atlasMeta } from './assets.js';
+import { ART, draw, animAt, canvasOf, need, atlasMeta, swept } from './assets.js';
 import { floorAt, wallAt, solid } from './world.js';
 import { number, spawnFx } from './fx.js';
 import { sfx } from './audio.js';
@@ -42,7 +42,7 @@ export const edgeOf = (id) => { const w = WEAPONS[id]; if (!w) return 0; const f
   return flat + (m ? Math.round((armAtk(id) + flat + strPart(id, stat('str'), gift('atk'))) * m) : 0); };
 
 // ---------------------------------------------------------------- glows: a lazy frame ringed in its affliction's light
-const GLOW = new Map();
+const GLOW = new Map(); swept(() => { GLOW.clear(); SMEAR.clear(); SPECTRE.clear(); });   // (docs/MEMORY.md)
 function framePixels(atlas, name) {
   const a = ART.atlases[atlas], f = a && a.frames[name]; if (!a || !f || !a.img) return null;
   const c = canvasOf(f.w, f.h), x = c.getContext('2d'); x.drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h); return { f, d: x.getImageData(0, 0, f.w, f.h) };

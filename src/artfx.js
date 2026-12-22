@@ -7,7 +7,7 @@
 // stands in rays, a curse hooks, blood and bile run together, wind streams, stone breaks, venom swells, the void eats, and a
 // plain blade leaves clean steel.
 import { AFF_RAMP, PLAIN_RAMP } from './afframps.js';
-import { canvasOf } from './assets.js';
+import { canvasOf, swept } from './assets.js';
 
 const TAU = Math.PI * 2, INKH = '#140d1f';
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
@@ -119,7 +119,7 @@ function tail(m, q, k) {
 const bandOf = (T, e, L, lip = 1.7) => (e < lip ? T[4] : e < L * 0.34 ? T[3] : e < L * 0.68 ? T[2] : T[1]);
 
 // ---------------------------------------------------------------- the store
-const KEPT = new Map(); let held = 0; const LIMIT = 2400000;
+const KEPT = new Map(); let held = 0; const LIMIT = 2400000; swept(() => { KEPT.clear(); held = 0; });   // (docs/MEMORY.md)
 function stamp(key, w, h, ox, oy, paint) {
   let s = KEPT.get(key); if (s) { KEPT.delete(key); KEPT.set(key, s); return s; }
   const im = new Pic(w, h); paint(im); let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (im.d[y * w + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
