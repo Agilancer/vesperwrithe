@@ -17,6 +17,7 @@ import * as SOIL from '../woods_soil.mjs';
 import { lantern } from '../town_build.mjs';
 import { bell, plankOn } from '../town_street.mjs';
 import { sackOn } from '../town_goods.mjs';
+import { inLamp } from '../town_light.mjs';
 import * as W from './works.mjs';
 import { C, Town, M, ST, OAK, IR, BZ, E, F as FOLK, A, hash, rng, clamp, vnoise, lerp, cloth, inPoly, quad, disc, worn, inRect, arch, ring, stand, turn, wheel, TILE } from './works.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math;
@@ -96,15 +97,16 @@ function walls(P) {
   for (const x of [884, 1148]) { K.timber(L(x), WALL.top - 44, L(x), WALL.top - 12, 2.6, M.iron, { z: 6, wob: 0, rough: 0 }); W.cresset(K, L(x), WALL.top - 54, 0, 2, { r: 74, k: 1.1 }); }
   W.cresset(K, L(1178), WALL.top + 92, 1, 0, { r: 128, k: 1.5 });
   // the round tower the wall turns on, under its slates
-  W.roundTower(K, L(760), 37, 112, H, { z: 8, strings: [196], loops: [[7, 140, 22, 1], [-12, 218, 24], [12, 262, 18]], head: 'cone', rise: 34, foot: 64, flare: 6 });
-  // the square tower, the city's colours down its face
-  W.squareTower(K, L(1040), 42, 84, H, { z: 16, strings: [222], loops: [[-26, 238, 20], [26, 238, 20], [0, 296, 14]] });
+  W.roundTower(K, L(760), 37, 112, H, { z: 8, strings: [196], loops: [[-15, 252, 20], [14, 238, 20, 1]], head: 'cone', rise: 34, foot: 64, flare: 6 });
+  // the square tower: a plain face, for the sending is thrown across it (src/gatescene.js)
+  W.squareTower(K, L(1040), 42, 84, H, { z: 16, strings: [222], loops: [[0, 142, 28], [-26, 238, 20], [26, 238, 20], [0, 296, 14]] });
   W.cresset(K, L(1040), 250, 0, 20, { r: 110, k: 1.5 });
   // the great drum of the gate, going up out of sight
   W.roundTower(K, L(DRUM.x), DRUM.r, 0, H, { z: 6, n: 11, ch: 15, strings: [54, 198], flare: 13, foot: 76, loops: [[-33, 84, 26, 1], [25, 100, 26, 1], [50, 232, 22], [-46, 222, 22]] });
   K.put('back');
   shieldOn(P, DRUM.x + 4, 210);
-  vBanner(P.back, { cx: 1040, top: 99, w: 46, len: 104, livery: 'red', tail: 'point', crown: false, seed: 5, lean: 0.05 });
+  // the city's colours, where the road comes up under them
+  vBanner(P.back, { cx: 761, top: 130, w: 44, len: 100, livery: 'red', tail: 'point', crown: false, seed: 5, lean: 0.05 });
 }
 // his arms in stone on the drum's face, a hood-mould over them and the shadow they throw
 function shieldOn(P, cx, top) {
@@ -185,10 +187,16 @@ function passage(P) {
     for (let y = f, k = 0; y > 6; k++) { K.slab(quad(X(LEAF.x) - 34, y - 16, k % 2 ? 22 : 28, 16), C.trim, { z: 4, bev: 2.2, h: 3, t: (hash(k, 4) - 0.5) * 0.8 - 0.4 }); y -= 16; }
   }, 'back', { moon: 0.3 });
   greatLeaf(P);
-  { const S = statueKnight({ H: 142, R: ST, helm: 'horned', crest: 'crown', stance: 'rest', cape: true, weather: 0.35, seed: 9, plinth: { h: 34, vee: true } }); standStatue(P.back, S, NICHE.x, F, { sx: 11, sy: 4 }); }
+  { const S = statueKnight({ H: 142, R: ST, helm: 'horned', crest: 'crown', stance: 'rest', cape: true, weather: 0.35, seed: 9, plinth: { h: 34, vee: true } }); torchlit(S.img); standStatue(P.back, S, NICHE.x, F, { sx: 11, sy: 4 }); }
   // the bar of the gate, on two blocks along the wall's foot; the torches
   stand(P, 1650, F, 250, 26, (K, f) => { for (const a of [34, 202]) K.slab(quad(a, f - 7, 18, 8), C.trim, { z: 6, bev: 2 }); K.timber(14, f - 13, 236, f - 12, 12, M.oak, { sq: 1, z: 12, wob: 0.3, rough: 0.05 }); for (const a of [15, 110, 228]) K.slab(quad(a - 1, f - 20, 9, 15), M.iron, { z: 20, bev: 1.8, h: 2.4 }); }, 'back', { moon: 0.3 });
   for (const x of [LEAF.x + LEAF.w + 18, 1856]) torch(P, x, ROOF + 92);
+}
+// the two torches on a thing of stone between them: its edges warm, its face left to the moon's cold
+function torchlit(I) {
+  const src = I.crop(0, 0, I.w, I.h), WM = inLamp(ST), on = (x, y) => x >= 0 && x < I.w && src.a(x, y);
+  for (let y = 0; y < I.h; y++) for (let x = 0; x < I.w; x++) { const i = ST.indexOf(src.get(x, y)); if (!on(x, y) || i < 0) continue; let d = 9; for (const s of [-1, 1]) for (let k = 1; k < 9; k++) if (!on(x + s * k, y)) { d = min(d, k); break; }
+    if (d < 4 && i > 0 || d < 7 && i > 3) I.px(x, y, WM[clamp(i + (d < 3 ? 1 : 0), 0, WM.length - 1)]); }
 }
 // a torch in an iron sconce on a pier (its flame is the game's)
 function torch(P, x, y) { stand({ ...P, lamps: [] }, x - 12, y + 34, 24, 44, (K) => { K.slab(quad(9, 18, 7, 16), M.iron, { z: 14, bev: 1.6 }); K.timber(12, 32, 12, 10, 4.4, M.oak, { z: 20, wob: 0, r1: 1.3 }); K.slab(quad(8, 17, 9, 4), M.iron, { z: 25, bev: 1.4 }); K.slab([[7, 10], [17, 10], [15, 17], [9, 17]], M.iron, { z: 24, bev: 1.8 }); }, 'back', { moon: 0.4 }); P.lights.push({ x, y: y - 6, lamp: 2 }); }
@@ -222,9 +230,13 @@ export function paintGate(room) {
   walls(P); moat(P); cart(P);
   { const WE = SOIL.fill(2), TF = SOIL.turf('g'), ph = 256; for (let x = 0; x < MX0; x++) { for (let j = 0; j < P.H - F; j++) P.tiles.px(x, F + j, WE.get((x + ph) % WE.w, 40 + j)); for (let j = -SOIL.G; j < P.H - F && j < TF.h - SOIL.G; j++) { const c = TF.get((x + ph) % TF.w, SOIL.G + j); if (c >>> 24) (j < 0 ? b : P.tiles).px(x, F + j, c); } } }
   // ---- the gate
-  passage(P); winchRoom(P); gatehouse(P); W.flags(P, MX1, P.W, { seed: 21, drains: [1480, 1720] });
+  passage(P); winchRoom(P); gatehouse(P); W.flags(P, PR1, P.W, { seed: 21, drains: [1480, 1720] });
   // ---- before him: rushes at the water's edge, the near jamb of the way out
   for (let x = MX0 - 54, i = 0; x < MX0 - 2; x += 3 + floor(hash(i++, 2) * 4)) { const h = 9 + hash(x, 3) * 17, l = (hash(x, 4) - 0.35) * 6; for (let j = 0; j < h; j++) { const X = round(x + l * (j / h) ** 2); P.front.px(X, F + 5 - j, GR[j > h * 0.6 ? 2 : 1]); if (j < h * 0.5) P.front.px(X + 1, F + 5 - j, GR[0]); } if (h > 20) for (let j = 0; j < 5; j++) { P.front.px(round(x + l), F + 4 - round(h) - j, OAK[j > 3 ? 3 : 1]); P.front.px(round(x + l) + 1, F + 4 - round(h) - j, OAK[2]); } }
   stand(P, P.W - 30, F, 30, F - ROOF, (K, f) => { for (let y = f, k = 0; y > 0; k++) { K.slab(quad(k % 2 ? 12 : 8, y - 15, 24, 15), C.trim, { z: 6, bev: 2.2, h: 3, t: (hash(k, 3) - 0.5) - 0.5 }); y -= 15; } K.slab([[12, 0], [-6, 0], [2, 7], [12, 20]], C.trim, { z: 5, bev: 2, h: 3 }); K.slab(quad(5, f - 7, 26, 7), C.trim, { z: 12, bev: 2 }); }, 'front', { moon: 0.35 });
-  return { back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, pools: [] };
+  // what moves in it (src/cityair.js): every fire of the wall and the gate, the lamps, the crows of the gibbet, the moat
+  const fires = P.lights.filter((l) => l.lamp === 2), out = (l) => l.x < PX0;
+  return { back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, pools: [], smoke: fires.filter((l) => l.y < WALL.top).filter(out).map((l) => [l.x, l.y - 12]),
+    air: { fires: fires.map((l) => [l.x, l.y, out(l) ? 1 : 0]), moths: P.lights.filter((l) => l.lamp === 1 && out(l)).map((l) => [l.x, l.y]), crows: [[372, F - 192, -1], [394, F - 192, 1], [148, F - 131, 1], [1012, 56, -1]], ash: [[0, PX0 - 4]], embers: [[0, MX0 - 40, F]],
+      water: [[BX0, PR0, WL]], mist: [[BX0 - 20, PR0 + 10, WL + 2, 0.34]] } };
 }

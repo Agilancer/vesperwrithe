@@ -1,0 +1,60 @@
+// What moves in the air of the city's painted rooms, from the lists their painters bake beside the picture (tools/art/phobos;
+// `air` and `smoke` of assets/art.json rooms[id]). Nothing here is felt by the game:
+//   smoke   [x, y]            a fire basket's or a chimney's smoke, behind the walls that stand before it
+//   fires   [x, y, big]       sparks off a fire; a big one throws them high, and shows in the water under it
+//   moths   [x, y]            about a lamp
+//   crows   [x, y, face]      a perch: the crow on it goes up when he comes near
+//   ash, embers  [x0, x1]     where the open sky lets the burning quarter's ash down, and where sparks come off the ground
+//   water   [x0, x1, y]       a water's face: it glints under the moon and the fires, and small ripples run on it
+//   mist    [x0, x1, y, a]    low mist, lying along y
+// All of it is read off the simulation clock (the crows alone remember that they have flown). It is drawn behind everyone,
+// under 200 rectangles a frame, and not at all when the system asks for less motion.
+import { G } from './state.js';
+import { TILE, T } from './rooms.js';
+import { tile } from './world.js';
+import { need } from './assets.js';
+import { box, halo, crow, FLAME, ASH, MOON } from './woodair.js';
+import { smokes, chimneys, moths, fogs } from './townair.js';
+
+const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
+const { sin, cos, max, min, floor, round } = Math, frac = (v) => v - floor(v), hash = (a, b) => frac(sin(a * 127.1 + b * 311.7) * 43758.5453), clamp = (v, a, b) => max(a, min(b, v));
+const DEEP = ['#234474', '#3d6cc0', '#74a8e8'];
+const airOf = () => { const r = G.room; return r && !r.town && !motion?.matches && G.art?.air && need('townair') ? G.art.air : null; };
+let birds = { room: null, L: [] };
+
+// sparks off a fire at (x, y): each its own pace, throw and bend; they cool as they climb
+function sparks(g, x0, y0, big, n, t) {
+  for (let i = 0, N = big ? 7 : 2; i < N; i++) { const L = 62 + ((i * 29 + n * 13) % 47), m = floor(t / L + i * 0.37), u = frac(t / L + i * 0.37), k = hash(i + n * 7, m); if (!big && k < 0.4) continue;
+    const x = round(x0 + (k - 0.5) * 9 + sin(u * 7 + k * 9) * 4 + u * u * (big ? 20 : 5)), y = round(y0 - 6 - u * (big ? 26 + k * 48 : 10 + k * 12)), h = clamp(4 - floor(u * 4.6), 0, 4); box(g, FLAME[h], x, y, i % 3 ? 1 : 2, 2); box(g, FLAME[max(0, h - 1)], x + (i & 1 ? 1 : -1), y + 1, 1, 1); }
+}
+// ash coming down: it slides from side to side and never lands where he walks (it is far too light to see lie)
+function ash(g, [x0, x1], t, cx, cy) {
+  const W = G.ww + 60, H = G.wh + 20; for (let i = 0; i < 14; i++) { const v = 0.22 + (i % 5) * 0.035, x = round(((((hash(i, 3) * 2048 + t * 0.14 + sin(t * 0.02 + i * 2) * 14 - cx) % W) + W) % W) - 30), y = round(((((hash(i, 8) * 2048 + t * v - cy) % H) + H) % H) - 10), X = x + cx;
+    if (X < x0 || X > x1 || tile(X, y + cy) === T.SOLID) continue; const s = i & 1; g.globalAlpha = 0.85; box(g, ASH[3 + s], x - s, y, 3, 1); box(g, ASH[2], x + 1 - s * 2, y + 1, 2, 1); } g.globalAlpha = 1;
+}
+function embers(g, [x0, x1, y0], t, cx, cy) {
+  for (let x = x0 + 30, i = 0; x < x1; x += 74 + floor(hash(i, 2) * 40), i++) { const L = 260 + (i * 37) % 120, m = floor(t / L + hash(i, 5)), u = frac(t / L + hash(i, 5)), X = round(x + hash(i, m) * 50 + sin(u * 9 + i) * 9 + u * 26 - cx), Y = round(y0 - 3 - u * (90 + hash(m, i) * 90) - cy); if (X < -6 || X > G.ww + 6) continue;
+    const h = clamp(3 - floor(u * 4) - ((((t + i * 9) >> 3) % 5) === 0 ? 1 : 0), 0, 3); if (h > 1) halo(g, FLAME[1], X, Y, 4, 0.18); box(g, FLAME[h], X, Y, 2, 2); if (h) box(g, FLAME[h - 1], X + (sin(u * 9 + i) > 0 ? -1 : 1), Y + 2, 2, 1); }
+}
+// light broken on the water: bars under what shines over it, narrower and further apart the deeper they lie
+function glitter(g, x, y, R, w, n, t, x0, x1) {
+  for (let j = 0; j < n; j++) { const bw = max(2, w - j * (w / (n + 2)) + sin(t * 0.07 + j * 1.7) * 2), bx = x - bw / 2 + sin(t * 0.045 + j * 2.3) * (1 + j * 0.45), a = round(max(x0, bx)), b = round(min(x1, bx + bw)); if (b > a) box(g, R[min(R.length - 1, floor((j * R.length) / n))], a, y + 2 + j * 3 + (j > 4 ? j - 4 : 0), b - a, 1); }
+}
+function water(g, [x0, x1, y], fires, t, cx, cy) {
+  const a = x0 - cx, b = x1 - cx, Y = y - cy; if (b < 0 || a > G.ww || Y > G.wh) return; g.globalAlpha = 0.8;
+  for (const [fx, , big] of fires) if (big && fx > x0 - 8 && fx < x1 + 8) glitter(g, fx - cx, Y, [FLAME[2], FLAME[1], FLAME[1], FLAME[0]], 11, 9, t + fx, a, b);
+  if (G.moonSX != null && G.moonSX > a - 10 && G.moonSX < b + 10) glitter(g, G.moonSX, Y, [MOON[2], MOON[1], MOON[0], DEEP[1]], 16, 11, t, a, b);
+  for (let i = 0, n = max(1, round((x1 - x0) / 60)); i < n; i++) { const L = 210 + (i * 41) % 90, m = floor(t / L + i * 0.31), u = frac(t / L + i * 0.31), w = 5 + hash(i, m) * 12, x = clamp(a + hash(m, i + 4) * (x1 - x0) + u * 9, a, b - w), q = sin(u * 3.14); if (q < 0.25) continue; box(g, DEEP[q > 0.75 ? 1 : 0], round(x), Y + 1 + floor(hash(i, m + 2) * 9), round(w * q), 1); }
+  g.globalAlpha = 1;
+}
+// behind the walls and the ground (src/main.js render)
+export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke) { g.save(); chimneys(g, smokes(G.art), cx, cy); g.restore(); } }
+// over them, behind everyone
+export function drawCityAir(g, cx, cy) {
+  const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })) };
+  g.save(); for (const w of A.water || []) water(g, w, A.fires || [], t, cx, cy);
+  if (A.mist) fogs(g, A.mist, cx, cy);
+  (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
+  if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
+  for (const c of birds.L) crow(g, c, t, cx, cy); g.restore();
+}
