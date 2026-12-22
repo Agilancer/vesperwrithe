@@ -2,6 +2,7 @@
 // tumble and come to rest, the weapon-keyed kill, damage numbers, light pools.
 import { ART, draw, need, animAt, animLen } from './assets.js';
 import { G, ZOMBIES, rnd, irnd, pickOf, clamp } from './state.js';
+import { halo } from './woodair.js';
 import { floorAt, solid, tile } from './world.js';
 import { T } from './rooms.js';
 import { text } from './font.js';
@@ -320,6 +321,13 @@ export function drawFx(ctx, cx, cy, front) {
 // never leaves the palette. A disc is an odd number of pixels across with its middle pixel ON the middle of the flame
 // (l.x, l.cy), and its checker is keyed to the world grid, so neighbours mesh and it never crawls as the camera moves.
 // Each flame gutters now and then between two sizes.
+// a flame behind glass (a light with `lamp`: Bellmourn's street lamps): its small tongue in the pane, and round it two flat
+// discs of its light, thin enough that the lantern is seen through them
+function lantern(ctx, x, y, t) {
+  if (x < -24 || y < -24 || x > G.ww + 24 || y > G.wh + 24) return; const f = (t >> 3) % 7, low = f === 3 ? 1 : 0, lean = f === 1 || f === 5 ? 1 : 0;
+  halo(ctx, '#f47a18', x, y, 17 - low, 0.12); halo(ctx, '#ffc23c', x, y, 10 - low, 0.17);
+  ctx.fillStyle = '#f47a18'; ctx.fillRect(x - 1, y - 2 + low, 3, 5 - low); ctx.fillStyle = '#ffc23c'; ctx.fillRect(x + lean, y - 4 + low, 1, 2); ctx.fillRect(x - 1, y - 1, 2, 3); ctx.fillStyle = '#fff3a8'; ctx.fillRect(x, y - 2 + low, 1, 4 - low);
+}
 export function drawLights(ctx, lights, cx, cy) {
   const cache = drawLights.cache || (drawLights.cache = new Map());
   const disc = (R, low, par) => {
@@ -333,6 +341,7 @@ export function drawLights(ctx, lights, cx, cy) {
   };
   for (const l of lights) {
     if (l.draw) { l.draw(ctx, l, cx, cy); continue; }   // core: a light that draws itself (a spell's coloured light)
+    if (l.lamp) { lantern(ctx, Math.round(l.x) - cx, Math.round(l.cy) - cy, G.tick + Math.round(l.x) * 13); continue; }
     const R = l.big ? 15 : 6, lx = Math.round(l.x), ly = Math.round(l.cy), x = lx - R, y = ly - R; if (x - cx > G.ww || y - cy > G.wh || x - cx + 2 * R < 0 || y - cy + 2 * R < 0) continue;
     const low = ((G.tick + lx * 13) >> 4) % 7 === 0;
     ctx.drawImage(disc(R, low, (x + y) & 1), x - cx, y - cy);

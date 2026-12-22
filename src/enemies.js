@@ -602,7 +602,7 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'vessel') { if (!e.taken) { const b = [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]; if (ART.atlases.gates) draw(ctx, 'gates', e.what === 'life' ? 'vesselL' : 'vesselM', x, y - 4 - b); else { ctx.fillStyle = e.what === 'life' ? '#d42a2a' : '#3d6cc0'; ctx.fillRect(x - 5, y - 18 - b, 10, 12); } } }
     else if (e.type === 'save' || e.type === 'warp') drawShrine(ctx, e, cx, cy);
   }
-  for (const l of G.lights) if (l.flame) draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, G.tick + l.x)[0]], l.x - cx, l.y - cy + 8);
+  for (const l of G.lights) if (l.flame && !l.lamp) draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, G.tick + l.x)[0]], l.x - cx, l.y - cy + 8);
 }
 function drawBar(ctx, e, cx, cy) {
   const x0 = e.x0 * TILE - cx, y0 = e.y0 * TILE - cy, w = (e.x1 - e.x0 + 1) * TILE, h = (e.y1 - e.y0 + 1) * TILE, x = e.x - cx, y = e.y - cy, g = !!ART.atlases.gates, k = e.kind;
