@@ -20,7 +20,7 @@ import { ITEM } from './gear.js';
 import { G, WEAPONS, HARD, xpFor, raise, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed, touchActive, touchUI } from './input.js';
 import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy, ride } from './world.js';
-import { daisLift } from './shrines.js';
+import { daisLift, drawLit } from './wayring.js';
 import { T, TILE, deckHead, flightAt } from './rooms.js';
 import { roomLv } from './castle.js';
 import { spawnFx, number, blood, scatter } from './fx.js';
@@ -548,12 +548,13 @@ export function drawPlayer(ctx, cx, cy) {
   const b = hbox(p); if (G.ents.some((e) => e.type === 'bar' && e.kind === 'grate' && e.open && b[0] < (e.x1 + 1) * TILE + 4 && b[0] + b[2] > e.x0 * TILE - 4)) { for (let i = 0; i < 7; i++) { const a = G.tick * 0.2 + i; ctx.fillStyle = i & 1 ? '#c2e2ff' : '#74a8e8'; ctx.fillRect(Math.round(p.x - cx + Math.sin(a) * 6 - 4), Math.round(p.y - cy - 8 - i * 6), 8, 4); } return; }
   for (const t of p.trail) if (Math.abs(t.x - p.x) + Math.abs(t.y - p.y) >= CLEAR) ctx.drawImage(t.c, t.x - cx - GOX, t.y - cy - GOY);   // only once he has begun to leave it behind (it is drawn under him)
   if (p.inv > 0 && p.inv < 9000 && !p.flash && (G.tick >> 1) & 1 && p.state !== 'hurt' && p.state !== 'flinch' && p.state !== 'dash' && !(p.shadeUntil >= G.tick && p.inv <= 2)) return;   // (a Shade Step is told by its afterimages: he is not blinked out from in front of them)
-  if (p.gone) return;   // carried off by a Wayring (src/shrines.js)
+  if (p.gone || p.way === 'off') return;   // carried off by a Wayring, or flickering out in its storm (src/shrines.js)
   // on a stair he glides along the ramp while he moves and settles onto the painted tread when he stops (no bobbing from tread to tread)
   p.td = (p.td || 0) + ((p.onGround && Math.abs(p.vx) < 0.2 ? treadDy(p.x, p.y) : 0) - (p.td || 0)) * 0.25;
-  cy -= p.onGround ? Math.round(p.td) - daisLift(p.x, p.y) : 0;   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its dais
-  drawAura(ctx, p, cx, cy + (p.onGround ? Math.round(p.td) - daisLift(p.x, p.y) : 0));
-  if (shownName(p) !== 'murderStep' || shownT(p) < 3 || shownT(p) > 13) drawTails(ctx, p, cx, cy);
+  const dais = daisLift(p); cy += dais - (p.onGround ? Math.round(p.td) : 0);   // on a stair, his feet on the painted tread rather than the ramp under it; on a Wayring, on its table
+  drawAura(ctx, p, cx, cy + (p.onGround ? Math.round(p.td) - dais : 0));
+  if (p.way) { drawLit(ctx, p.x - cx, p.y - cy, p.way, (c, x, y) => { drawTails(c, p, Math.round(p.x) - x, Math.round(p.y) - y); paint(c, p, x, y); }); return; }   // taken by a Wayring: a man made of light
+  if ((shownName(p) !== 'murderStep' || shownT(p) < 3 || shownT(p) > 13)) drawTails(ctx, p, cx, cy);
   paint(ctx, p, p.x - cx, p.y - cy, p.flash ? '#ffffff' : null);
   const c = p.clasp;
   if (c) draw(ctx, c.atlas, c.frame, c.x - cx, c.y - cy, c.flip);

@@ -7,6 +7,7 @@
 //        would have let fall; good arms and harness of the depth he stands at, every spell and familiar of it; and about
 //        the level the souls and the dead on the way would have made him. But no lord has fallen: every one of them is
 //        alive and waiting, Velscour too.
+import { CHART_IDS } from './charts.js';
 import { WEAPONS, xpFor, raise } from './state.js';
 import { ROOMS } from './rooms.js';
 import { AREA, ABILITIES, roomLv } from './castle.js';
@@ -53,7 +54,7 @@ function throneRoad(s) {
   }
 
   // ---- every stone, every screen of the map, every relic and vessel (and the machines turned)
-  s.warps = {}; s.where = {}; s.mflip = {};
+  s.warps = {}; s.where = {}; s.mflip = {}; s.charts = [...CHART_IDS];
   for (const r of rooms) {
     for (let j = 0; j < (r.mapH || 0); j++) for (let i = 0; i < (r.mapW || 0); i++) s.seen[r.mapX + i + ',' + (r.mapY + j)] = 1;
     for (const e of r.ents || []) {

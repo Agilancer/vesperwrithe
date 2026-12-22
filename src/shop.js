@@ -6,6 +6,7 @@ import { owns, grant, equip, tierOf, tierAt } from './magic.js';
 import { roomLv } from './castle.js';
 import { TYPES } from './arms.js';
 import { VENDORS } from './vendors.js';
+import { chartWorth, chartsSold } from './charts.js';
 export { tierOf, tierAt };
 
 // what he always keeps: books of spells, a few quiet things, a pistol off a pilgrim who did not need it, and the draught
@@ -20,6 +21,7 @@ const SPECIAL_WORTH = (w) => (w.el ? 40 : 0) + n(w.crit) * 4 + n(w.drain) * 40 +
 export function worth(id) {
   if (id === 'draught') return 40;
   const it = ITEM(id), k = kindOf(id); if (!it) return 0;
+  if (k === 'chart') return chartWorth(id);
   if (k === 'weapon') return r5(40 + it.atk * 14 + SPECIAL_WORTH(it) + n(it.tier) * 12);
   if (k === 'spell') return r5(30 + it.mp * 6 + (it.kind === 'ward' || it.kind === 'haste' ? 60 : it.pow * 4));
   if (k === 'fam') return r5(80 + (it.pow || 8) * 10 + (it.mend || it.gold || it.regen || it.stun ? 60 : 0));
@@ -44,7 +46,7 @@ export function deepStock() { const out = [], d = Math.min(17, depthReached() + 
 export function forSale(who) {
   if (VENDORS[who]) return vendorForSale(who);
   const s = G.save, out = [];
-  for (const id of ['draught', ...deepStock(), ...STOCK, ...(s.shelf || [])]) if (!out.includes(id) && (id === 'draught' || (ITEM(id) && !owns(id)))) out.push(id);
+  for (const id of ['draught', ...chartsSold('librarian', lvReached()), ...deepStock(), ...STOCK, ...(s.shelf || [])]) if (!out.includes(id) && (id === 'draught' || (ITEM(id) && !owns(id)))) out.push(id);
   return out;
 }
 // what Lord Straker could sell him: everything he carries except the two equipped weapons
@@ -111,6 +113,7 @@ export function vendorStock(who) {
 }
 function vendorForSale(who) {
   const V = VENDORS[who], s = G.save, out = V.draught ? ['draught'] : [];
+  for (const id of chartsSold(who, lvReached())) if (!owns(id)) out.push(id);   // Malakor's charts of the wood and the city (src/charts.js)
   for (const id of vendorStock(who)) out.push(id);
   for (const id of s.shelf || []) if (!out.includes(id) && ITEM(id) && !owns(id) && V.stock.some((l) => lineHas(l, id))) out.push(id);
   return out;

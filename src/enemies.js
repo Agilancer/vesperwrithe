@@ -1,6 +1,6 @@
 import {drawTraces,traceStrike} from './attack-art.js';
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
-import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil } from './assets.js';
+import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil, need } from './assets.js';
 import { afflict, afflictHooks, afflictTick, afflictMult, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T } from './rooms.js';
 import { AREA, roomLv, rng, hashStr, CW } from './castle.js';
@@ -15,7 +15,8 @@ import { MECH } from './relics.js';
 import { openGot } from './ui.js';
 import { sfx } from './audio.js';
 import { gift, stat, grant, found, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
-import { ALL_IDS } from './gear.js';
+import { ALL_IDS, ITEM } from './gear.js';
+import { standIn, chartWorth } from './charts.js';
 import { clearFlames } from './flames.js';
 import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
 import { updateFolk, drawFolk, townTick, updatePell } from './folk.js';
@@ -75,20 +76,19 @@ export function spawnRoom() {
   }
   // the stones of the tale (src/lore.js PLAQUES): a low stone to stop at and read, set down where its room has floor for it
   for (const q of plaquesIn(G.roomId)) G.ents.push({ type: 'plaque', id: q.id, text: q.text, x: q.x * TILE + 8, y: q.y * TILE, t: irnd(0, 60) });
+  { const c = standIn(G.roomId); if (c) G.ents.push({ type: 'chart', id: c.id, x: c.at[1] * TILE + 8, y: c.at[2] * TILE, t: irnd(0, 60), taken: G.save.opened.includes('stand:' + c.id) }); }   // the surveyor's stand (src/charts.js)
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
   makeSlots();
   const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
   // the road's and the hall's bosses wait out in the open (src/bosses/road.js, hall.js: field)
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); if (b) G.boss = b; }
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && G.save.bosses[B.area]) restoreOrb(B.area, B.field.x * TILE, B.field.y * TILE);   // a soul he left on the open ground
-  if (r.ents.some((e) => e.type === 'warp')) (G.save.warps = G.save.warps || {})[G.roomId] = 1;   // every stone he has stood by
   if (!r.gen) return;
   G.save.broken = G.save.broken || {}; G.save.warps = G.save.warps || {};
   for (const b of r.bars) { const o = { type: 'bar', ...b, x: ((b.x0 + b.x1 + 1) * TILE) / 2, y: (b.y1 + 1) * TILE, t: 0 }; setBar(o, b.kind === 'portc' || b.kind === 'spirit' ? b.kind === 'portc' : flag(b.needs)); G.ents.push(o); }
   for (const g of r.rings) G.ents.push({ type: 'ring', x: g.x, y: g.y, t: 0 });
   if (r.bridge) { G.ents.push({ type: 'bridge', ...r.bridge, t: 0, on: 0, down: 0 }); for (let x = r.bridge.x0; x < r.bridge.x1; x += TILE) r.set(x / TILE, r.bridge.y / TILE, T.SOLID); }
   if (r.crack && G.save.broken[r.id]) { const c = r.crack; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) r.set(x, y, T.AIR); }
-  if (r.kind === 'warp') G.save.warps[r.id] = 1;
   for (const e of G.ents) {
     if (e.type === 'vessel') e.taken = G.save.opened.includes(e.id);
     if (e.type === 'boss' && G.save.bosses[r.area]) restoreOrb(r.area, e.x, e.y);   // a lord's soul he has not yet taken (src/soulorb.js)
@@ -260,6 +260,14 @@ function updateProps() {
     if (e.type === 'npc') updatePell(e);   // Master Aldric Pell talks while he stands by (src/folk.js)
     if (e.type === 'npc' && Math.abs(p.x - e.x) < 30 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.dead && !p.atk) {   // the librarian: walk up to his desk and press up
       G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who;
+    }
+    if (e.type === 'chart') {   // the surveyor's stand: UP takes the sheet (or, where he has bought it already, what a second one is worth) and shows what is written on it; UP again reads it once more
+      need('charts'); const c = ITEM(e.id), by = Math.abs(p.x - e.x) < 24 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.dead, open = G.msg && G.msg.plaque === e.id;
+      if (by && !p.atk) { if (!open) G.prompt = { x: e.x, y: e.y - 64, text: e.taken ? 'READ' : 'TAKE THE CHART' };
+        if (pressed.up) { if (open) { G.msg = null; sfx('tick'); } else { G.msg = { text: c.note, t: 0, x: e.x, y: e.y - 26, sign: true, near: G.tick, plaque: e.id }; sfx('tick');
+          if (!e.taken) { e.taken = true; G.save.opened.push('stand:' + e.id); for (let i = 0; i < 9; i++) spawnFx('spark', e.x + irnd(-14, 14), e.y - 24 - irnd(0, 24)); if (!grant(e.id)) { const v = Math.round(chartWorth(e.id) * 0.5); G.save.gold += v; number(e.x, e.y - 60, '+' + v + ' GOLD', '#f7d868'); sfx('coin'); } storeSave(); } } } }
+      if (by && G.msg && G.msg.plaque === e.id) G.msg.near = G.tick;
+      if (!e.taken && e.t % 40 === 0) spawnFx('spark', e.x + irnd(-12, 12), e.y - 24 - irnd(0, 20));
     }
     if (e.type === 'plaque') {   // a stone of the tale: UP by it reads it (a slip hung over it, as a sign's), UP again puts it away; once read it is in the book
       const by = Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.dead, open = G.msg && G.msg.plaque === e.id;
@@ -622,6 +630,7 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
     else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) { const rf = 'relic_' + e.abil, at = ['relics', 'props', 'phobos'].find((a) => ART.atlases[a] && ART.atlases[a].frames[rf]); if (at) draw(ctx, at, rf, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); } }   // the castle's relics: atlas relics; the city's keys: atlas phobos
+    else if (e.type === 'chart') draw(ctx, 'charts', 'stand_' + (e.taken ? 1 : 0), x, y);   // the surveyor's stand (src/charts.js)
     else if (e.type === 'plaque') draw(ctx, 'props', 'plinth', x, y);   // a stone of the tale, to be read (src/lore.js)
     else if (e.type === 'mech') drawMech(ctx, e, x, y, cy);
     else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }

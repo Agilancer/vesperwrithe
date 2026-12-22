@@ -1,17 +1,15 @@
-// The two rites of the road: the Heartfont, where the journey is written in blood (a shard of blood-glass afloat over a
-// stone font), and the Wayring, a rune-cut dais he stands ON to be carried to another. Painted here, baked into the
-// `gates` atlas by tools/art/tiles.mjs (bakeGates), drawn and animated by src/shrines.js.
+// The Heartfont, where the journey is written in blood: a shard of blood-glass afloat over a stone font. Painted here, baked
+// into the `gates` atlas by tools/art/tiles.mjs (bakeGates), drawn and animated by src/shrines.js. (The Wayring's platform is
+// painted by tools/art/wayring.mjs.)
 //   heart_0..5     the shard, one slow pulse (origin: its middle)
 //   save           the font of the castle's rest rooms          save_town   Bellmourn's: the font before a carved stele
 //   save_room      the apse behind a rest room's font (castle, woods, Phobos)
-//   warp_0..3      the dais, its runes waking (origin: middle of its foot)   warp_town   Bellmourn's: kerbed, two way-stones
-//   warp_room      the rune halo hung over a way room's dais
 // Preview: node tools/art/shrines.mjs out.png
 import { Img, C, clamp, lerp, hash } from './px.mjs';
 import { ENV as E, INK } from './palette.mjs';
-import { saveTown, warpTown } from './town_shrines.mjs';   // Bellmourn's own, in the town's stone
+import { saveTown } from './town_shrines.mjs';   // Bellmourn's own, in the town's stone
 
-const S = E.stone, I = E.iron, B = E.blood, GR = E.glassR, ICE = E.ice, G = E.gold, CP = E.carpet;
+const S = E.stone, I = E.iron, B = E.blood, GR = E.glassR, G = E.gold, CP = E.carpet;
 const ix = (R, i) => R[clamp(i, 0, R.length - 1)];
 // a block of dressed stone: lit top edge, lit east face, shadowed west and foot (the castle's light: upper right)
 function block(img, x, y, w, h, R, b) {
@@ -85,45 +83,18 @@ function saveRoom() {
   return img;
 }
 
-// ---------------------------------------------------------------- the Wayring: a dais he stands on
-// two round steps seen from the side, runes cut in the riser, a band of light let into the tread, a horn of stone at
-// either end to mark where to stand. lit 0..3: how awake the runes are.
-function dais(img, cx, y0, lit, o = {}) {
-  const c0 = ix(ICE, 1 + lit), c1 = ix(ICE, 3 + lit);
-  const bk = o.town ? blockT : block; bk(img, cx - 36, y0 - 3, 72, 3, S, 3, 6, true); bk(img, cx - 30, y0 - 7, 60, 4, S, 4, 7, true);
-  for (let x = cx - 22; x < cx + 22; x++) img.px(x, y0 - 7, lit ? c1 : ICE[2]);                    // the band of light in the tread
-  for (let k = 0; k < 7; k++) rune(img, k, cx - 26 + k * 8, y0 - 5, c0, c0);                       // three rows of the riser hold the runes
-  for (const s of [-1, 1]) for (let k = 0; k < 20; k++) {                                         // the horns: thick at the root, curling out and back in
-    const t = k / 19, w = Math.round(lerp(6, 1.4, t)), xc = cx + s * (31 + Math.sin(t * Math.PI * 0.9) * 5), y = y0 - 7 - k;
-    for (let i = 0; i < w; i++) { const x = Math.round(xc - w / 2 + i); img.px(x, y, ix(S, i === w - 1 ? 6 : i === 0 ? 2 : 4)); }
-    if (k === 6 || k === 12) rune(img, k, Math.round(xc) - 1, y - 2, c0, c1);
-  }
-  if (o.kerb) for (const s of [-1, 1]) { bk(img, cx + s * 44 - 4, y0 - 12, 8, 12, S, 3, 8 + s); bk(img, cx + s * 44 - 5, y0 - 14, 10, 2, S, 4, 10 + s); }
-}
-function warp(lit) { const img = new Img(88, 36); dais(img, 44, 36, lit); img.outline(INK); return img; }
-// over a way room's dais: an iron hoop hung flat on four chains, seen from below its rim, set with shards of ice
-function warpRoom() {
-  const img = new Img(128, 96), cx = 64, cy = 80;
-  for (const x of [cx - 44, cx - 16, cx + 16, cx + 44]) for (let y = 0; y < cy - (Math.abs(x - cx) > 30 ? 2 : 9); y++) img.px(x, y, (y >> 1) & 1 ? I[3] : I[1]);
-  for (let y = cy - 12; y < cy + 12; y++) for (let x = 0; x < 128; x++) { const a = (x + 0.5 - cx) / 56, b = (y + 0.5 - cy) / 10, d = a * a + b * b, a2 = (x + 0.5 - cx) / 48, b2 = (y + 0.5 - cy) / 6, d2 = a2 * a2 + b2 * b2; if (d > 1 || d2 < 1) continue; img.px(x, y, ix(I, b < -0.2 ? (a > 0.1 ? 5 : 4) : b > 0.55 ? 1 : a > 0.5 ? 4 : 3)); }
-  for (let k = 0; k < 9; k++) { const a = (k / 8) * Math.PI, x = Math.round(cx + Math.cos(a) * 52), y = Math.round(cy + 7 + Math.sin(a) * 3); for (let j = 0; j < 7; j++) { const w = j < 2 ? 3 : j < 5 ? 2 : 1; for (let i = 0; i < w; i++) img.px(x - 1 + i, y + j, ix(ICE, i === w - 1 ? 5 : 3)); } }
-  img.outline(INK); return img;
-}
-
 export function shrineFrames() {
   const out = [];
   for (let f = 0; f < 6; f++) out.push({ name: 'heart_' + f, img: heart(f), ox: 9, oy: 13 });
   { const im = saveCastle(); out.push({ name: 'save', img: im, ox: 32, oy: 72 }); }
   { const im = saveTown(rune); out.push({ name: 'save_town', img: im, ox: 36, oy: 104 }); }
   { const im = saveRoom(); out.push({ name: 'save_room', img: im, ox: 84, oy: 160 }); }
-  for (let l = 0; l < 4; l++) { out.push({ name: 'warp_' + l, img: warp(l), ox: 44, oy: 36 }); out.push({ name: 'warp_town_' + l, img: warpTown(l, rune), ox: 60, oy: 100 }); }
-  { const im = warpRoom(); out.push({ name: 'warp_room', img: im, ox: 64, oy: 0 }); }
   return out;
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const fr = shrineFrames(), sheet = new Img(560, 200); sheet.rect(0, 0, 560, 200, C('#24223f'));
-  let x = 6; for (const n of ['save', 'save_town', 'save_room', 'warp_0', 'warp_3', 'warp_town_2', 'warp_room']) { const f = fr.find((q) => q.name === n); sheet.blit(f.img, x, n === 'warp_room' ? 8 : 190 - f.img.h); x += f.img.w + 6; }
+  let x = 6; for (const n of ['save', 'save_town', 'save_room']) { const f = fr.find((q) => q.name === n); sheet.blit(f.img, x, 190 - f.img.h); x += f.img.w + 6; }
   fr.filter((q) => q.name.startsWith('heart')).forEach((f, i) => sheet.blit(f.img, 8 + i * 22, 8));
   sheet.save(process.argv[2] || 'shrines.png', 4); console.log('shrines', fr.length);
 }

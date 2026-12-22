@@ -255,9 +255,12 @@ session gives you.
   clustered piers, blue windows, wainscot, chandeliers and brass, unless it has the moon over it (`moon: 1`) or asks not to (`house: 0`);
   out of doors it stays the Approach's blue-black. `within(fn)` paints something indoor inside an outdoor room, `recut(I, y0)` turns a
   picture's basalt to plum below a row, `heels()` puts a lintel and corbels under any wall that stops over his head (by itself), and moonlight
-  falls under every window by itself. `front()` faces a raised floor, `trap()`, `grate()` and `sagging()` (`keepparts.mjs`) show a floor that is
-  not a floor. The Throne Spire's rooms within doors take the same stone when they are next baked: that is the next job, then the Oubliette
-  and on backwards.
+  falls under every window by itself (a window high over its floor lights only its own sill). `front()` faces a raised floor (`run`: the floor
+  it stands on, whose courses then go on beneath it; `pitch`: tall blind arches for a deep one), `runner()` lays the red carpet up a flight,
+  `blind()` is a window of the same tracery that never had glass, for a bare wall, `hoop()` a band that goes round a shaft; `trap()`, `grate()`
+  and `sagging()` (`keepparts.mjs`) show a floor that is not a floor. The stair rails of these rooms go up after all the masonry
+  (`railLast` in `mason.mjs`), so no arch or pier takes a piece out of one. The Throne Spire's rooms within doors have since been cut from the
+  same stone (branch `spire-indoors`); its roofs and its open rooms stay blue-black. Next: the Oubliette, and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square
