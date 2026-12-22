@@ -91,7 +91,7 @@ const ROOM = {
     r.wsky = phobosSky({ moon: { fx: 0.62, y: 110 }, up: 20, roofs: 260 }); K.air(1, 2, 158, 22);   // (its sky is down the alleys)
     K.solid(1, 2, 46, 5).solid(62, 2, 83, 5).solid(99, 2, 118, 5).solid(134, 2, 158, 5); flight(K, 71, 22, 21, 1); lip(K, 92, 93);
     flight(K, 18, 22, 2, 1); K.solid(20, 21, 30, 22); flight(K, 32, 22, 2, -1);
-    K.plat(20, 29, 16).plat(36, 43, 19).plat(56, 61, 20).plat(103, 108, 19).plat(112, 120, 15).plat(128, 133, 19);
+    K.plat(20, 29, 16).plat(27, 29, 19).plat(36, 43, 19).plat(56, 61, 20).plat(103, 108, 19).plat(112, 120, 15).plat(128, 133, 19);
     K.candles(23, 6, 48, 96, 138); K.candles(21, 25);
     K.ent('sign', 12, 23, { text: 'FEVER ROW. A CROSS ON THE DOOR MEANS KNOCK AND RUN.' }).ent('chest', 116, 15, { item: 'gold', id: r.id }).ent('chest', 23, 16, { item: 'gold', id: r.id + ':sill' });
     K.foe('watchman', 28, 21).foe('bravo', 118, 23).foe('knifeman', 66, 23).foe('snatcher', 142, 23).foe('censerknight', 104, 23);
