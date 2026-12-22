@@ -124,7 +124,7 @@ function dukesHall(r, K) {
 export function buildChainmarket(r, inside) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
-  if (r.id === 'chainmarket_i') { r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.5, y: 62 }, up: 40 }); }   // the open stage of the belfry: the city through its arches
+  if (r.id === 'chainmarket_i') { r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.5, y: 118 }, up: 40 }); }   // the open stage of the belfry: the city through its arches
   inside(r); if (r.kind === 'boss') return dukesHall(r, kit(r)); r.noPlate = true;
   if (r.kind === 'relic' || r.kind === 'secret' || r.kind === 'vest') lowVault(r, kit(r), r.kind === 'secret' ? 6 : 7);
 }
