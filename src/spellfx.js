@@ -266,7 +266,7 @@ export function updateSpells() {
 // the frames of a new spell are cut out a few at a time while it waits, so the first cast does not stall
 function prewarm(a) {
   const at = ART.atlases[a]; if (!at || !at.fc || at.warm) return;
-  if (!warm || warm.a !== a) warm = { a, keys: Object.keys(at.frames), i: 0, ctx: (warm && warm.ctx) || document.createElement('canvas').getContext('2d') };
+  if (!warm || warm.a !== a || warm.fc !== at.fc) warm = { a, fc: at.fc, keys: Object.keys(at.frames), i: 0, ctx: (warm && warm.ctx) || document.createElement('canvas').getContext('2d') };
   for (let k = 0; k < 4 && warm.i < warm.keys.length; k++, warm.i++) { draw(warm.ctx, a, warm.keys[warm.i], -999, -999, false); draw(warm.ctx, a, warm.keys[warm.i], -999, -999, true); }
   if (warm.i >= warm.keys.length) at.warm = true;
 }
