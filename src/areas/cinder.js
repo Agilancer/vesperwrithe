@@ -53,7 +53,7 @@ const ROOM = {
   cinder_7(r, K) {
     K.air(1, 2, 118, 22); flight(K, 44, 22, 3, 1); K.solid(47, 20, 53, 22).solid(74, 20, 80, 22); flight(K, 83, 22, 3, -1);
     K.plat(8, 20, 19).plat(24, 32, 15).plat(56, 61, 16).plat(66, 71, 16).plat(86, 106, 17);
-    K.candles(23, 6, 38, 62, 114); K.candles(20, 50, 77);
+    K.candles(23, 22, 40, 106); K.candles(20, 50, 77);
     K.ent('chest', 28, 15, { item: 'gold', id: r.id }).ent('chest', 104, 17, { item: 'gold', id: r.id + ':pipes' });
     K.foe('burnt', 22, 23).foe('burnt', 34, 23).foe('emberadept', 66, 23).foe('pitchlobber', 78, 20).foe('knifeman', 96, 17).foe('burnt', 100, 23);
     r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(58, 23), P(70, 23), P(90, 23)], max: 3, every: 90 };
@@ -62,7 +62,7 @@ const ROOM = {
   // the Chainmarket's roofs; the stokers' stair up round the drum.
   cinder_5(r, K) {
     K.air(1, 2, 38, 22); flight(K, 7, 22, 21, 1); lip(K, 28, 29);
-    K.candles(23, 14, 36); K.foe('roofrunner', 20, 23);
+    K.candles(23, 30); K.foe('roofrunner', 20, 23);
   },
   // The Great Stack: the furnace that did not go out when the quarter burned, and four storeys of galleries round it. The
   // tapping floor, two rings of gallery with a grating between them before the furnace's face, and the charging floor.
@@ -72,7 +72,7 @@ const ROOM = {
     K.solid(1, 48, 29, 49).plat(30, 50, 48).solid(51, 48, 78, 49); flight(K, 24, 72, 12, -1); K.solid(3, 61, 12, 62); well(K, 48, 10, 16); flight(K, 5, 60, 13, 1);
     slab(K, 23); K.air(35, 23, 45, 24).plat(35, 45, 23); flight(K, 55, 47, 12, 1); K.solid(67, 36, 76, 37); well(K, 23, 63, 69); flight(K, 74, 35, 13, -1);
     flight(K, 72, 22, 21, -1); lip(K, 50, 51); K.plat(6, 14, 94);
-    K.candles(98, 4, 76); K.candles(73, 20, 56); K.candles(48, 24, 54); K.candles(23, 6, 28, 75); K.candles(36, 72);
+    K.candles(98, 17, 60); K.candles(73, 27, 54); K.candles(48, 4, 67); K.candles(23, 6, 28, 57); K.candles(36, 72);
     K.ent('chest', 10, 94, { item: 'arms', id: r.id }).ent('chest', 4, 61, { item: 'gold', id: r.id + ':landing' });
     K.foe('slagmane', 24, 98).foe('burnt', 60, 98).foe('burnt', 26, 73).foe('knifeman', 40, 73).foe('pitchlobber', 26, 48).foe('burnt', 58, 48).foe('emberadept', 22, 23);
   },
@@ -97,7 +97,7 @@ const ROOM = {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.4, y: 64 }, up: 60 }); K.air(1, 0, 158, 47);
     flight(K, 30, 47, 12, 1); K.solid(42, 36, 58, 37); flight(K, 51, 35, 8, 1); K.solid(59, 28, 108, 29); flight(K, 104, 27, 5, 1); K.solid(109, 23, 158, 24); well(K, 23, 131, 137); flight(K, 114, 47, 25, 1);
     K.plat(74, 80, 24).plat(92, 97, 24);
-    K.ent('sign', 24, 48, { text: 'THE SLAG RIDGE' }).ent('brazier', 26, 48).ent('brazier', 100, 48).ent('candle', 50, 36).ent('candle', 122, 23).ent('candle', 146, 48);
+    K.ent('sign', 24, 48, { text: 'THE SLAG RIDGE' }).ent('brazier', 26, 48).ent('brazier', 100, 48).ent('candle', 44, 36).ent('candle', 122, 23).ent('candle', 146, 48);
     K.ent('chest', 77, 24, { item: 'gold', id: r.id }).ent('sign', 88, 28, { text: 'THE CHANDLER\'S ROOF IS UNDER THIS RAIL. HE HEARS WHO WALKS IT.' });
     K.foe('burnt', 44, 48).foe('burnt', 90, 48).foe('pitchlobber', 48, 36).foe('emberadept', 94, 28).foe('roofrunner', 68, 28).foe('snatcher', 126, 23).foe('burnt', 134, 48);
     r.scen = { type: 'ambush', title: 'THE PENNYLESS', text: 'EVERY SHED DOOR IS BARRED BEHIND THEM. CUT DOWN THE PENNYLESS.', waves: [[at('burnt', 60, 48), at('burnt', 104, 48)], [at('pitchlobber', 78, 28), at('snatcher', 66, 48), at('pitchlobber', 100, 28)], [at('emberadept', 92, 48, { elite: true }), at('burnt', 70, 48), at('roofrunner', 112, 48)]] };
