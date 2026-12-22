@@ -78,7 +78,7 @@ const ROOM = {
   undercroft_n(r, K) {
     U(K, 'edge_brick', 'groin_rough'); K.air(1, 2, 118, 22).solid(40, 2, 43, 9).solid(78, 2, 81, 9).solid(100, 2, 118, 6); for (const x of [40, 78]) K.wall('vault_herring', x, 10, x + 3, 22, 0.45, 1);
     K.up(52, 22, 3, 22).solid(55, 20, 68, 22).down(69, 20, 3, 22);
-    vice(K, 17, 23); K.plat(86, 90, 20, 'bottle_binn').plat(93, 97, 17, 'keg_row');
+    vice(K, 17, 23); K.plat(86, 90, 20, 'bottle_binn').plat(93, 97, 17, 'keg_row'); for (const [x, y] of [[86, 21], [90, 21], [93, 18], [97, 18]]) K.pole(x, y, 23, ['#2b1814', '#653c22', '#8a5a30', '#45271a', '#2b1814']);   // both stand on posts
     K.wall('vault_herring', 0, 0, 119, 24).band('bottle_bins', 1, 39, 23).band('crate_wall', 44, 77, 23).band('pickle_shelves', 82, 118, 23, { dim: 0.5 });
     K.prop('bottle_crate', 8, 23).prop('bottle_bin', 30, 23).prop('demijohn', 36, 23).prop('rat_trap', 48, 23).prop('grain_sacks', 60, 20).prop('sack_slump', 64, 20).prop('flour_bin', 74, 23)
       .prop('extras/gnaw_corner', 84, 23).prop('extras/straw_scatter', 100, 23).prop('straw_bale', 108, 23).prop('cheese_stack', 112, 23).prop('cellar_torch', 26, 19).prop('cellar_torch', 72, 19).prop('cellar_torch', 104, 19).prop('bottles_lying', 46, 23);
@@ -106,7 +106,7 @@ const ROOM = {
     K.par('vista_vaults', 0.5, 150, { dim: 0.5 }).par('pier_hall', 0.7, 0, { dim: 0.5 });
     K.wall('vault_herring', 0, 0, 79, 9).wall('vault_herring', 0, 25, 30, 49).wall('vault_herring', 66, 0, 79, 49).band('carved_tuns', 1, 30, 48, { dim: 0.42 }).band('cask_cradles', 1, 30, 23, { dim: 0.45 }).band('larder_shelves', 66, 78, 30, { dim: 0.5 }).band('bottle_bins', 66, 78, 48, { dim: 0.5 });
     K.prop('large/great_tun', 10, 48).prop('large/bottling_table', 23, 48).prop('bgobj/tun_cradle', 70, 48, { dim: 0.1 }).prop('large/vat_stair', 50, 48, { dim: 0.2 }).prop('stave_barrel', 26, 23).prop('hoop_post', 6, 23)
-      .prop('tasting_table', 16, 23).prop('extras/post_oak', 36, 48, { dim: 0.2 }).prop('extras/pier_brick', 64, 48).prop('cellar_torch', 4, 19).prop('cellar_torch', 74, 44).prop('cellar_torch', 34, 44).prop('extras/wine_pool', 14, 48)
+      .prop('tasting_table', 16, 23).prop('extras/post_oak', 36, 48, { dim: 0.2 }).prop('cellar_torch', 4, 19).prop('cellar_torch', 74, 44).prop('cellar_torch', 34, 44).prop('extras/wine_pool', 14, 48)
       .hang('candle_beam', 50, 2).hang('candle_beam', 20, 2);
     K.candles(48, 6, 40, 68); K.candles(23, 10, 28); K.candles(36, 46);
     K.foe('slime', 18, 48).foe('rat', 46, 48).foe('rat', 66, 48).foe('hound', 14, 23).foe('duskbat', 50, 38);
@@ -144,7 +144,7 @@ const ROOM = {
     U(K, 'skid_rails'); K.air(1, 2, 158, 22); vice(K, 17, 23); trap(r, 57);
     for (const x of [44, 78, 136]) { K.solid(x, 2, x + 3, 9); K.wall('vault_herring', x, 10, x + 3, 22, 0.45, 1); }   // each pier of the vault goes on down the back wall
     K.solid(100, 14, 128, 15); upS(K, 91, 22, 9); dnS(K, 129, 14, 9);
-    K.plat(59, 95, 14, 'ladder_planks'); for (const x of [59, 69.5, 80, 90.5]) K.pole(x, 15, 23, ['#2b1814', '#653c22', '#8a5a30', '#45271a', '#2b1814']);   // its posts stand in the gaps between the tuns
+    K.plat(59, 95, 14, 'sawhorse_planks'); for (const x of [59.2, 68.5, 77.5, 87, 95]) K.pole(x, 15, 23, ['#2b1814', '#653c22', '#8a5a30', '#45271a', '#2b1814']);   // its posts stand in the gaps between the tuns
     K.wall('vault_herring', 0, 0, 159, 24).band('vat_row', 1, 43, 23, { dim: 0.45 }).band('carved_tuns', 48, 99, 23, { dim: 0.45 }).band('cooperage_loft', 100, 135, 23, { dim: 0.45 }).band('sack_stacks', 140, 158, 23, { dim: 0.45 });
     K.prop('large/cooper_bench', 114, 14).prop('stave_bundle', 104, 14).prop('hoop_post', 124, 14).prop('shaving_horse', 108, 23).prop('burst_cask', 122, 23).prop('oak_shavings', 112, 23).prop('extras/post_oak', 102, 23, { dim: 0.15 }).prop('extras/post_oak', 126, 23, { dim: 0.15 })
       .prop('cask_stillage', 30, 23).prop('stave_barrel', 34, 23).prop('step_ladder', 70, 23).prop('tasting_table', 76, 23).prop('grain_sacks', 146, 23).prop('sack_tall', 150, 23).prop('cellar_torch', 10, 19).prop('cellar_torch', 66, 19).prop('cellar_torch', 142, 19);
@@ -232,7 +232,7 @@ const ROOM = {
     K.candles(23, 34);
     // Cross above the hounds on the salt bins, leaving the trap open.
     const oak = ['#2b1814', '#653c22', '#8a5a30', '#45271a', '#2b1814'];
-    K.pole(9, 17, 23, oak).pole(14, 17, 23, oak);
+    K.pole(9, 17, 23, oak).pole(14, 17, 23, oak).pole(24, 20, 23, oak).pole(28, 20, 23, oak);
     K.pole(17, 2, 14, ['#232a40', '#5d6c88']).pole(20, 2, 14, ['#232a40', '#5d6c88']);
     K.plat(9, 14, 17, 'grain_bin').plat(17, 20, 14, 'hoop_rack')
       .prop('bottle_crate', 11, 17).prop('sack_slump', 19, 14);
