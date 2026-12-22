@@ -79,7 +79,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 
 // a room he is about to be carried to (a warp, which takes its time): its tileset and props start loading now, so the
 // ground isn't bare for a frame when he arrives
-export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (wholeOf(id)) { needRoom(id); need('townair'); skiesOf(t).forEach(needSky); return; } if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
+export function prefetchRoom(id) { const t = ROOMS[id]; if (!t) return; if (t.gen) t.at(0, 0); if (wholeOf(id)) { needRoom(id); need('townair'); skiesOf(t).forEach(needSky); return; } if (!t.gen) return; if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
 // the far country's pictures a room of the Gallowswood is seen against (src/woods.js wsky, wfore)
 const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : []);
 
@@ -435,25 +435,7 @@ export function drawSky(ctx, cx, cy) {
   if ((t & 31) === 0 && isLazy('tiles_' + th)) { need('tiles_' + th); for (const a of G.room.atl || []) need(a); }
   if (wholeOf(G.room.id) && !G.room.wsky) { ctx.fillStyle = '#04030c'; ctx.fillRect(0, 0, G.ww, G.wh); return; }   // painted whole, and no sky over it: nothing behind its walls
   if (!G.room.wsky && (G.room.kit || (G.room.gen && G.room.par && G.room.par.length))) return drawKitSky(ctx, cx, cy);   // (a grown room the room editor has given layers behind it: they are its sky)
-  if (th === 'road') {
-    const lift = (G.rh - G.wh - cy); // how far above the bottom of the room the camera sits
-    // In a view shorter than the road's own (a phone held flat) the night rides up with the camera's lowest place, so the
-    // bridge's end piers (their caps at 128 on the road) never stand on the moon (its foot at 81 in the night): on the
-    // narrowest phones it rises out of the top of the view.
-    const sy = Math.min(0, G.wh - 277);
-    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, sy);
-    // the far layer keeps clear of the moon (streaks above it, a shelf below); the near bank sits behind the castle
-    tileX(ctx, S.clouds2, -cx * 0.03 - t * 0.02, 4 + sy + lift * 0.03);
-    tileX(ctx, S.clouds, -cx * 0.05 - t * 0.045, 118 + lift * 0.05);
-    // The castle rides with the mountains and is anchored to the moon (x 401 in the sky image), not to the screen: its
-    // towers stay WEST of the moon from the first step of the road to the gate, so the rim painted on their east
-    // edges always faces the light.
-    tileX(ctx, S.mountains, -cx * 0.05, G.wh - 150 + lift * 0.08);
-    // Seen from the road the castle is far off; by the bridge he is under its walls, so the far view of it sinks away behind the firs.
-    const sink = clamp((cx - 1500) / 520, 0, 1) * 170; if (sink < 170) ctx.drawImage(S.castle.img, Math.round(200 - cx * 0.05), Math.round(G.wh - 262 + lift * 0.1 + sink));
-    tileX(ctx, S.firs_far, -cx * 0.2, G.wh - 132 + lift * 0.2);
-    tileX(ctx, S.firs_near, -cx * 0.42, G.wh - 118 + lift * 0.42);
-  } else if (G.room.wsky && S.woods_night) {
+  if (G.room.wsky && S.woods_night) {
     // woods: the night over each stretch of the Gallowswood (src/woods.js SKY; painted by tools/art/woods_sky.mjs), and over
     // Bellmourn (src/town.js; tools/art/town_sky.mjs), whose last room runs on into it. `at` stands a picture in one place. A room
     // lists its layers far to near: { s, p, y } tiles across, slid by how far east he is in the whole wood (so the far

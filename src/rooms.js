@@ -38,7 +38,7 @@ function road() {
   r.solid(62, 22, 63, 25); r.solid(85, 22, 86, 25); // its abutments
   r.solid(87, 21, 99, 25);
   r.up(100, 20, 3, 25); r.solid(103, 18, 125, 25); // the chapel's terrace
-  r.plat(108, 110, 15); r.plat(113, 116, 13); r.plat(119, 121, 15); // what is left of the chapel's gallery
+  r.plat(108, 110, 15); r.plat(113, 116, 13); r.plat(122, 124, 15); // what is left of the chapel's gallery
   r.solid(126, 18, 129, 25);                    // the drawbridge's bank
   r.solid(130, 18, 141, 18);                    // the drawbridge
   r.solid(142, 18, 167, 25);                    // the gatehouse floor
@@ -49,7 +49,7 @@ function road() {
   r.zone(14, 40, 23, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 210 });
   r.zone(88, 99, 21, { kinds: ['walker'], max: 1, every: 260 });   // bare earth beyond the bridge
   r.zone(104, 124, 18, { kinds: ['mourner', 'walker', 'rat'], max: 2, every: 230, from: 'edge' });   // the terrace is paved
-  for (const [x, y] of [[9, 23], [17, 23], [41, 23], [52, 21], [66, 21], [80, 21], [94, 21], [107, 18], [123, 18], [149, 18], [158, 18]]) r.ent('candle', x, y);
+  for (const [x, y] of [[9, 23], [17, 23], [41, 23], [52, 21], [66, 21], [80, 21], [94, 21], [107, 18], [126, 18], [149, 18], [158, 18]]) r.ent('candle', x, y);
   r.ent('chest', 28, 19, { item: 'dagger' });
   r.ent('chest', 114.5, 13, { item: 'mace' });
   r.ent('sign', 3, 23, { text: 'CASTLE VELSCOUR' });

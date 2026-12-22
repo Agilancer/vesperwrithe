@@ -37,9 +37,7 @@ export function skyline(g,r,w,h,cx,cy) {
   if (!p?.done || !p.im) return;
   if(scene){
     if(scene[1]){
-      // The road is shorter than the normal camera. Keep the base
-        // of the skyline behind its low graveyard even in a tall view.
-        const x=Math.round(cx*.18), foot=r.id==='road'?Math.max(h, r.h*16):scene[3];
+      const x=Math.round(cx*.18), foot=scene[3];
       for(let a=-x%1024;a<w;a+=1024)skyTile(g,p.im,a,foot-256-Math.round(cy*.18));
     }
     return;
@@ -277,7 +275,6 @@ export function thresholds(g,r,cx,cy){
   const [,,x,foot]=detail;
   const piece=(x,y,a=0,w=320)=>g.drawImage(p.im,a,256,w,288,Math.round(x-w/2-cx),Math.round(y-288-cy),w,288);
   piece(x,foot);
-  if(r.id==='road'){piece(1334,224,320,160);piece(1538,224,320,160)}
   if(r.id==='hall'){piece(1350,264,320,160);piece(1635,264,320,160)}
   if(r.id==='library')piece(887,160,320,160);
 }

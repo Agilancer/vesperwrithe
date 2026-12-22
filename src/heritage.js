@@ -1,10 +1,10 @@
-// The four painted crossings use flattened strips. Cache the additional
+// The painted crossings use flattened strips. Cache the additional
 // joinery once for the current room. No new files to stream or atlas edits.
 import { finishes } from './finishes.js';
 
 let current;
 export function detailCrossing(ctx,r,cx,cy){
-  const spec=!r.gen&&finishes[r.id];
+  const spec=!r.gen&&!r.noPlate&&finishes[r.id];   // (noPlate: painted whole)
   if(!spec){current=null;return}
   if(current?.room!==r){
     const c=document.createElement('canvas');
@@ -54,62 +54,6 @@ function paint(g,r,[,,ink,lo,mid,hi,gold]){
     line(x-3,y+26,x+22*d-3,y,ink,6);line(x-2,y+26,x+22*d-2,y,mid,3);
     rivet(x,y+28)
   };
-  if(r.id==='road'){
-    // A roofless shrine above the tombs. The bearer stones have pulled
-    // apart and the lower blocks are being lifted by hawthorn roots.
-    const x=36*16, y=10*16;
-    for(const s of [0,1]){
-      const u=x+5+s*39;
-      for(let j=0;j<6;j++)course(u,y+9+j*14,15,14);
-      f(u+11,y+10,2,74,mid);f(u+1,y+13,3,71,ink);
-      cornice(u-3,y+8,21);cornice(u-3,y+86,21)
-    }
-    for(let j=0;j<23;j++){
-      const d=Math.round(12*Math.pow(j/22,.67));
-      for(const s of [-1,1]){
-        const u=x+32+s*d;
-        f(u-3,y+11+j,7,1,ink);f(u-2,y+11+j,4,1,mid);f(u+1,y+11+j,1,1,hi)
-      }
-    }
-    cornice(x,y,64);f(x,y,64,1,hi);crest(x+32,y+8,6);
-    line(x+32,y+17,x+32,y+35,mid);
-    for(let j=0;j<13;j++){
-      const w=j<3?3:j<9?5:8;
-      f(x+32-w,y+34+j,w*2,1,ink);f(x+33-w,y+34+j,w*2-2,1,lo);
-      f(x+29+w,y+34+j,2,1,gold)
-    }
-    f(x+24,y+45,16,1,hi);f(x+30,y+47,4,3,mid);
-    for(const [u,v,d] of [[4,90,1],[6,82,-1],[13,70,1],[48,92,-1],[52,83,1]]){
-      line(x+u,y+v,x+u+8*d,y+v-12,ink,2);
-      f(x+u+6*d,y+v-13,6,3,'#334432');f(x+u+7*d,y+v-14,4,2,gold)
-    }
-    // The bridge pier caps and chipped grave ledges share the old shale.
-    for(const x of [956,1092]){
-      for(let s of [-1,1])f(x+17+s*12,166,3,50,ink+'91');
-      crest(x+18,186,11)
-    }
-    for(const [x,w,drop] of [[1027,7,11],[1058,4,7],[1203,12,14],[1241,5,6]]){
-      for(let i=0;i<w;i++){
-        const z=232+i%3, h=drop-Math.floor(Math.abs(i-w/2)*1.3);
-        f(x+i,z,1,h,'#334432');f(x+i,z,1,2+(i*7)%4,gold+'a3');
-        if(i%3===1)f(x+i,z+h,1,3,'#465837')
-      }
-    }
-    for(const [x,w] of [[1728,48],[1824,64],[1920,48]]){
-      f(x,131-(w===64?32:0),w,3,ink+'ac');
-      for(const dx of [5,w-8]){
-        const y=w===64?100:132;
-        for(let j=0;j<9;j++)f(x+dx+(j>>2),y+j,7-(j>>1),1,j===0?hi:mid)
-      }
-    }
-    for(const [x,y,width,depth] of [[1657,185,31,7],[1746,183,17,13],[1761,184,12,8],[1883,186,34,6],[1930,184,23,8]]){
-      for(let a=0;a<width;a++){
-        const d=Math.floor(Math.sin(a*Math.PI/width)*depth);
-        f(x+a,y,1,d+3,ink+'c9');if(a<10)f(x+a,y+d,1,1,mid)
-      }
-    }
-    for(const x of [406,482]){crest(x+6,202,6);f(x+4,210,4,27,ink+'76')}
-  }
   if(r.id==='hall'){
     // A sword altar below the gallery, with a pleated frontal under the
     // table and a gilt sword worked down the centre of the cloth.
