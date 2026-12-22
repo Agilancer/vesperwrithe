@@ -11,6 +11,13 @@
 import { stage, joint, angOf, sculpt, drape, smear, ikp, add, sub, dir, len, at, mix, dim, grid, clamp, lerp, hash, R, sin, cos, abs, min, max, floor, ceil, PI, PAL, LIGHT } from './_stage.mjs';
 import { ribbon } from '../../../rig.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_DEAD: D, FOES_GARRISON: G, BOSSES_3: B3, ZOMBIE: ZB, BOSSES_2: B2, ARMS } = PAL, V = B2.vellum;
 const SKIN = [V[0], V[2], V[3], V[4], V[5], V[6]], BONE = D.bone, GOWN = D.hood, FACE = D.hemp, LINEN = ARMS.silver, BRASS = B3.brass, STEEL = ARMS.silver, HAIR = ZB.fleshB, GLOW = G.storm, PAPER = D.parch, HIDE = D.hemp;
 const SKINF = dim(SKIN, 1), SLOP = [HIDE[0], HIDE[1], HIDE[1], HIDE[2], HIDE[3]], HOSE = HAIR, HOSEF = dim(HOSE, 1);
@@ -597,7 +604,8 @@ export function draw(k, f, prev) {
     if (f.live) {
       const w = sk.aN.w, P = p.chart.map((q) => add(w, q)), c = sk.aN.s;
       if (j < 8) st.part((L) => { const a1 = angOf(c, at(P[1], 6, 0)), r = len(sub(at(P[1], 6, 0), c)); smear(L, Array.from({ length: 11 }, (_, i) => st.P(add(c, dir(lerp(a1 + (j === 6 ? 46 : 30), a1, i / 10)), r))), j === 6 ? 6 : 3.4, SHEET, { side: -1, hard: true }); });
-      st.hit(at(P[0], -2, 0), at(P[1], -3, 0), 5); st.hit(at(P[1], -3, 0), at(mix(P[1], P[2], 0.7), -3, 0), 5); st.aim(at(P[1], 4, 0));
+      st.hit(at(P[0], -2, 0), at(P[1], -3, 0), 5); st.hit(at(P[1], -3, 0), at(mix(P[1], P[2], 0.7), -3, 0), 5); st.hit(at(P[1], -13, -3), at(P[1], -3, -3), 5);
+      cutTo(st, f, { top: -62, low: -35, near: 11, far: 27 }); st.aim(at(P[1], 4, 0));   // (the sheet hangs to his knees; what cuts is the breadth of it at a standing man's chest)
     } else if (j < 6) st.aim(end);
   }
   if (name === 'gravity') {

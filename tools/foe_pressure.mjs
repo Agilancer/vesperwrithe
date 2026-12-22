@@ -17,8 +17,8 @@ await pg.goto(`http://127.0.0.1:${PORT}/index.html?${room ? 'play=new&abil=all&r
 await pg.waitForFunction(() => window.__game && window.__game.G.player && window.__game.G.save, null, { timeout: 20000 });
 await pg.evaluate(() => window.__game.stop());
 const rows = await pg.evaluate(async ({ kinds, ranges }) => {
-  const { spawnAt } = await import('/src/enemies.js'), { KINDS } = await import('/src/foes.js'), { need } = await import('/src/assets.js'), { floorAt } = await import('/src/world.js'), { G, step } = window.__game;
-  for (const k of kinds) if (KINDS[k]) need('foe_' + KINDS[k].family);
+  const { spawnAt } = await import('/src/enemies.js'), { KINDS } = await import('/src/foes.js'), { FAMILIES } = await import('/src/foes/index.js'), { need } = await import('/src/assets.js'), { floorAt } = await import('/src/world.js'), { G, step } = window.__game;
+  for (const k of kinds) if (KINDS[k]) { need((FAMILIES[KINDS[k].family] || {}).atlas || 'foe_' + KINDS[k].family); if (KINDS[k].was) need('foe_' + KINDS[k].was); }   // (a remade kind has a pack of its own, and may call up its old family)
   await new Promise((r) => setTimeout(r, 1500));
   const p = G.player, s = G.save, out = [], hx = Math.round(G.rw * 0.3);
   const REST = /^(idle|walk|run|move|chase|stalk|crawl|stride|go|pace|hurt|wait|hover|rest|guard|stand|turn|death|swim|drift)$/;

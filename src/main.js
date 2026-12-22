@@ -10,11 +10,13 @@ import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, fo
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
-import { drawTownFront } from './folk.js';
+import { drawTownFront, drawTownTalk } from './folk.js';
 import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
 import { drawHearths, drawPendulum } from './hearths.js';
 import { drawDrift } from './drift.js';
 import { drawWoodAir, drawWoodNear, dropGlows } from './woodair.js';
+import { drawTownFar, drawTownAir } from './townair.js';
+import { drawCityFar, drawCityAir } from './cityair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
@@ -94,7 +96,9 @@ function fitWorld() {
 // The wide view: a room marked `wide`, or a boss awake and fighting (G.boss is set as soon as a boss stands in the
 // room, asleep or not, for its life bar). The screen closes, the world steps out (or back in), and it opens again.
 const fighting = () => { const b = G.boss; return !!(b && !b.asleep && !b.dead && b.state !== 'death'); };
-const wantWide = () => !!(G.room && (G.room.wide || fighting()));
+// A fight won (G.won: bossDown in src/enemies.js), the view stays wide till he leaves the room, where the door's own closing
+// covers the step in: closing it on the spot would black the screen out in the middle of the lord's death.
+const wantWide = () => !!(G.room && (G.room.wide || fighting() || (G.wide && G.won)));
 function zoomCheck() {
   if (wantWide() === !!G.wide) return;
   G.fade = Math.min(1, G.fade + 0.3);
@@ -127,7 +131,7 @@ function goRoom(id, x, y, face) {
   enterRoom(id); const p = G.player;
   if (x === undefined) [x, y] = G.room.start;
   if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
-  G.save.room = id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
+  G.save.room = id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
   spawnRoom(); spawnDoors(); gateEnter(); resetMagic(); camera(true); markSeen(); armScenario();
   arriveArea(); G.fade = 1; storeSave();
 }
@@ -139,7 +143,7 @@ function crossHatch() {
   const l = r.links.find((k) => k.dir === dir && k.i === Math.floor(p.x / (CW * TILE))); if (!l) return;
   const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy };
   const cam = { x: G.cam.x + ox, y: G.cam.y + oy };
-  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
+  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); G.fade = 1; resize(); } else fitWorld();   // (the view steps in or out behind a closed screen)
   spawnRoom(); spawnDoors(); resetMagic(); armScenario();
   const f = dir === 'S' ? floorAt(p.x, Math.max(0, p.y), G.rh) : null; p.safe = [p.x, f ?? p.y];
   G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.ww)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.wh)); markSeen(); arriveArea();
@@ -288,6 +292,8 @@ function render() {
   const w = wctx;   // the world, on the lower canvas
   drawSky(w, cx, cy);
   drawLayer(w, 'back', cx, cy);
+  drawTownFar(w, cx, cy);          // Bellmourn's: the smoke of its chimneys, the bats, the inn's horse (src/townair.js)
+  drawCityFar(w, cx, cy);          // the city's painted rooms: the smoke of their fires (src/cityair.js)
   drawHearths(w, cx, cy);
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
   drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
@@ -300,6 +306,8 @@ function render() {
   animateSurfaces(w,cx,cy,lights);
   drawDrift(w, cx, cy);            // what hangs in the area's air: embers, dust, rime, spores (src/drift.js)
   drawWoodAir(w, cx, cy);          // the Gallowswood's: leaves, fireflies, corpse-lights, ash and sparks (src/woodair.js)
+  drawTownAir(w, cx, cy);          // Bellmourn's: moths, leaves, mist, what comes off the stalls (src/townair.js)
+  drawCityAir(w, cx, cy);          // theirs too: sparks, ash, crows, what glints on the water (src/cityair.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   showSet(w,G,cx,cy);
@@ -318,10 +326,11 @@ function render() {
   drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
   drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
-  drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam and sparks, and what the folk say
+  drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam
   drawWoodNear(w, cx, cy);         // a leaf or two close to the eye
   drawLayer(w, 'front', cx, cy);
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
+  drawTownTalk(w, cx, cy);      // what the folk of Bellmourn say
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
   post.draw(cx, cy);

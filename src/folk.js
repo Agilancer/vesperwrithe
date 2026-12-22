@@ -1,10 +1,11 @@
 // The folk of Bellmourn at runtime: the traders and townsfolk (lazy atlas folk_town), each strolling before his own
 // stall or post and stopping for Lord Straker, and Homunculus at his forge
 // (folk_smith), with what moves round them: the bar's heat, sparks off the anvil, steam off the trough, the coals'
-// glow, the bellows, his pink scarf's tails, chimney smoke, and the balloons of what they say as Lord Straker passes.
+// glow, the bellows, his pink scarf's tails, and the balloons of what they say as Lord Straker passes.
 // Ents are { type: 'folk', who } (src/town.js); src/enemies.js calls updateFolk / drawFolk for each, and townTick /
-// drawTownBack / drawTownFront once a frame.
+// drawTownFront once a frame.
 import { drawFire, smith } from './hearths.js';
+import { halo } from './woodair.js';
 import { G } from './state.js';
 import { ART, draw, need, atlasMeta } from './assets.js';
 import { pressed } from './input.js';
@@ -92,7 +93,7 @@ export function updatePell(e) {
 const SCRIPT = [['pump', 3], ['draw'], ['walk', 'anvil'], ['set'], ['strike', 4], ['turnbar'], ['strike', 3], ['rest'], ['walk', 'forge'], ['reheat'], ['pump', 2], ['draw'], ['walk', 'anvil'], ['set'], ['strike', 4], ['rest'], ['walk', 'trough'], ['quench'], ['inspect'], ['walk', 'rack'], ['rack'], ['walk', 'forge']];
 const FACE = { forge: -1, anvil: 1, trough: 1, rack: 1 };
 const heatCol = (h) => (h > 0.86 ? ['#fff4c0', '#ffd850'] : h > 0.66 ? ['#ffd850', '#ff9a28'] : h > 0.46 ? ['#ff9a28', '#e8581c'] : h > 0.26 ? ['#e8581c', '#a02a18'] : h > 0.1 ? ['#a02a18', '#5a2028'] : ['#6c6b80', '#383747']);
-const fx = { sparks: [], steam: [], smoke: [] };
+const fx = { sparks: [], steam: [] };
 
 function smithStart(e) {
   Object.assign(e, { sx: e.x, home: e.x, si: 0, rep: 0, face: -1, heat: 0.3, bar: 'coals', hammer: false, racked: 0, scarf: [], scarf2: [], mode: 'work' });
@@ -198,7 +199,7 @@ function drawSmith(ctx, e, cx, cy) {
   smith.x = cxl; smith.y = e.y + SMITHY.coals[1];
   drawFire(ctx, smith, cx, cy, pumpLow ? 0.28 : 0);
   const fl = ((G.tick >> 3) + (pumpLow ? 2 : 0)) % 5;
-  ctx.globalCompositeOperation = 'lighter'; glow(ctx, cxl - cx, e.y - 27 - cy, 12 + (pumpLow ? 3 : 0) + (fl === 0 ? 1 : 0), '#7a2a0c', '#3c1206'); ctx.globalCompositeOperation = 'source-over';
+  { const R = pumpLow ? 5 : fl === 0 ? 2 : 0; ctx.save(); ctx.beginPath(); ctx.rect(cxl - 40 - cx, e.y - 80 - cy, 80, 54); ctx.clip(); halo(ctx, '#c83a0c', cxl - cx, e.y - 34 - cy, 26 + R, 0.14); halo(ctx, '#f47a18', cxl - cx, e.y - 34 - cy, 15 + R, 0.16); ctx.restore(); }
   for (let i = 0; i < 7; i++) { const b = ((G.tick >> 2) + i * 5) % 9; ctx.fillStyle = b < 2 || pumpLow ? '#ffd850' : b < 5 ? '#ff9a28' : '#c83a0c'; ctx.fillRect(Math.round(cxl - 9 + i * 3 - cx), Math.round(e.y - 27 - (i & 1) - cy), 2, 1); }
   // the bellows breathe under his hand, and the lever he hauls on
   draw(ctx, 'folk_smith', 'bellows_' + (pumpLow ? 2 : e.clip === 'pump' ? 1 : 0), x0 + SMITHY.bellows[0] - cx, e.y + SMITHY.bellows[1] - cy);
@@ -216,34 +217,29 @@ function drawSmith(ctx, e, cx, cy) {
     if (e.lastT !== G.tick) { e.lastT = G.tick; tail(e.scarf, e, ax, ay, F.scarf[0]); tail(e.scarf2, e, ax - e.face, ay + 2, F.scarf[0] - 1); }
     drawTail(ctx, e.scarf2, TAIL_B, cx, cy, e.face); drawTail(ctx, e.scarf, TAIL_A, cx, cy, e.face); }
   draw(ctx, 'folk_smith', fname, e.sx - cx, e.y - cy, flip);
+  for (const s of fx.sparks) { const k = s.t / s.life; ctx.fillStyle = k < 0.3 ? '#fff4c0' : k < 0.6 ? '#ffd850' : '#ff9a28'; ctx.fillRect(Math.round(s.x - cx), Math.round(s.y - cy), Math.abs(s.vx) > Math.abs(s.vy) ? 2 : 1, Math.abs(s.vx) > Math.abs(s.vy) ? 1 : 2); }
   if (e.bar === 'held' && F.bar) { const b = F.bar; bar(ctx, X(b[0]) - cx, e.y + b[1] - cy, X(b[2]) - cx, e.y + b[3] - cy, e.heat, e.clip === 'quench' ? e.y + SMITHY.water[1] - cy : 1e9); if (e.heat > 0.5) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, X((b[0] + b[2]) / 2) - cx, e.y + (b[1] + b[3]) / 2 - cy, 6, '#5a2208', '#2a0c04'); ctx.globalCompositeOperation = 'source-over'; } }
 }
 
-// ---------------------------------------------------------------- the town's air: sparks, steam, chimney smoke
+// ---------------------------------------------------------------- the smithy's air: sparks and steam (the rest of the town's: src/townair.js)
 let lastRoom = null;
 export function townTick() {
   const r = G.room; if (G.roomId !== lastRoom) { lastRoom = G.roomId; townReset(); } if (!r || !r.town) return;
   for (const s of fx.sparks) { s.t++; s.x += s.vx; s.y += s.vy; s.vy += 0.16; s.vx *= 0.97; if (s.y > G.rh - 2 * 16) { s.y = G.rh - 2 * 16; s.vy *= -0.3; s.vx *= 0.5; } }
   fx.sparks = fx.sparks.filter((s) => s.t < s.life);
-  for (const m of [...fx.steam, ...fx.smoke]) { m.t++; m.x += m.vx; m.y += m.vy; m.vy *= 0.992; m.vx += 0.004; m.s += 0.022; }
-  fx.steam = fx.steam.filter((m) => m.t < m.life); fx.smoke = fx.smoke.filter((m) => m.t < m.life);
-  const sm = (G.art && G.art.smoke) || []; sm.forEach(([x, y], i) => { if ((G.tick + i * 37) % 46 === 0) fx.smoke.push({ x: x + rnd(-1, 1), y, vx: rnd(0.05, 0.25), vy: rnd(-0.45, -0.3), s: 0, t: 0, life: irnd(160, 240) }); });
+  for (const m of fx.steam) { m.t++; m.x += m.vx; m.y += m.vy; m.vy *= 0.992; m.vx += 0.004; m.s += 0.022; }
+  fx.steam = fx.steam.filter((m) => m.t < m.life);
 }
-export function townReset() { fx.sparks.length = 0; fx.steam.length = 0; fx.smoke.length = 0; }
+export function townReset() { fx.sparks.length = 0; fx.steam.length = 0; }
 const puff = (ctx, m, cx, cy) => { const si = Math.min(3, Math.floor(m.s)), st = Math.min(3, Math.floor((m.t / m.life) * 4)); draw(ctx, 'folk_smith', `steam_${si}_${st}`, m.x - cx, m.y - cy); };
-// behind the folk: chimney smoke (it rises behind the roofs' fronts, so it is drawn early and faint)
-export function drawTownBack(ctx, cx, cy) {
-  const r = G.room; if (!r || !r.town || !fx.smoke.length || !need('folk_smith')) return;
-  ctx.globalAlpha = 0.55; for (const m of fx.smoke) puff(ctx, m, cx, cy); ctx.globalAlpha = 1;
-}
-// in front of everything but the HUD: the steam, the sparks, the balloons
+// in front of everyone: the smithy's steam (its sparks are in drawSmith, the balloons in drawTownTalk)
 export function drawTownFront(ctx, cx, cy) {
   const r = G.room; if (!r) return;
-  if (!r.town) { for (const e of G.ents) if (e.type === 'npc' && e.say) balloon(ctx, e, cx, cy); return; }   // Master Pell, in his reading room
+  if (!r.town) return;
   if (fx.steam.length && need('folk_smith')) for (const m of fx.steam) puff(ctx, m, cx, cy);
-  for (const s of fx.sparks) { const k = s.t / s.life; ctx.fillStyle = k < 0.3 ? '#fff4c0' : k < 0.6 ? '#ffd850' : '#ff9a28'; ctx.fillRect(Math.round(s.x - cx), Math.round(s.y - cy), Math.abs(s.vx) > Math.abs(s.vy) ? 2 : 1, Math.abs(s.vx) > Math.abs(s.vy) ? 1 : 2); }
-  for (const e of G.ents) if (e.type === 'folk' && e.say) balloon(ctx, e, cx, cy);
 }
+// over the piers and posts in front as well
+export function drawTownTalk(ctx, cx, cy) { const k = G.room?.town ? 'folk' : 'npc'; for (const e of G.ents) if (e.type === k && e.say) balloon(ctx, e, cx, cy); }   // (npc: Master Pell, in his reading room)
 // what they say: a dark slip well over the head, a gold hairline along its top, the words in the reading face; it leaves
 // after a while. It hangs where it was said (say() keeps the place), a head and more above the TRADE prompt, and
 // nothing moves it: not the prompt, not a sign being read, not Lord Straker walking under or over it.

@@ -20,7 +20,7 @@ import { read, readW, text, textW, wrap, sentence } from './font.js';
 import { debris } from './fx.js';
 
 const ROOM = 'phobos_gate', LEAF = GATE.leaf, UP = 90, F = GATE.F * TILE, SEAT = GATE.bridge[0] * TILE, WATER = F + GATE.water;
-const ANCHOR = [GATE.passage[0] * TILE - 6, 5 * TILE];           // where the chains come out of the gatehouse wall
+const ANCHOR = [GATE.passage[0] * TILE + 2, 5 * TILE];           // where the chains come out of the gatehouse wall
 const LOOP = [1267, 105];                                        // the lit loop of the gate tower the sending is thrown from
 const HEAD = { x: 902, y: 42, w: 184, h: 270, mouth: [46, 198] }; // the sending: the corner of its picture in the room, and its mouth in the picture
 const B = { live: false, ang: 0, vel: 0, sag: 9, sagV: 0, key: '', chains: null };

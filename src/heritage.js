@@ -54,29 +54,6 @@ function paint(g,r,[,,ink,lo,mid,hi,gold]){
     line(x-3,y+26,x+22*d-3,y,ink,6);line(x-2,y+26,x+22*d-2,y,mid,3);
     rivet(x,y+28)
   };
-  if(r.id==='phobos_gate'){
-    // Twin bastions. (The drawbridge's leaf and its chains are src/gatescene.js: they move.)
-    for(const [x,w,top,foot] of [[727,68,77,334],[1001,79,43,260]]){
-      for(let j=top+6;j<foot-16;j+=28){
-        for(let s=0;s<2;s++){
-          const b=s?x+w-12:x;
-          f(b,j,12,27,ink+'ae');f(b+1,j+1,10,24,lo);f(b+1,j+1,10,1,mid)
-        }
-      }
-      cornice(x-3,top,w+6);
-      if(x===727){
-        cornice(x-3,248,w+6);
-        for(let i=0;i<4;i++)course(x,257+i*19,w,19);
-        crest(x+34,269,11)
-      }
-    }
-    for(const x of [800,1248]){
-      for(let i=0;i<4;i++)course(x,337+i*16,x===800?63:112,16);
-    }
-    // Repair the gallows knee at the forest end.
-    line(384,238,405,217,ink,6);line(385,238,406,217,'#54301e',3);
-    rivet(384,239);rivet(406,215);
-  }
   if(r.id==='road'){
     // A roofless shrine above the tombs. The bearer stones have pulled
     // apart and the lower blocks are being lifted by hawthorn roots.

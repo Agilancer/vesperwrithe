@@ -30,7 +30,7 @@ function sameBays(im) {
   } catch (e) { return false; }
 }
 export function skyline(g,r,w,h,cx,cy) {
-  if (r.noPlate) return;   // the room editor has taken this room's landmark plate away (src/roomedits.js look.plate)
+  if (r.noPlate || !commissions[r.theme]) return;   // painted whole (the Gate of Phobos), or the room editor has taken its landmark plate away (src/roomedits.js look.plate)
   const scene=commissions[r.theme]?.[10];
   if(scene)prepared(r);
   const p = plates.get(r.theme);
@@ -276,14 +276,8 @@ export function thresholds(g,r,cx,cy){
   const p=plates.get(r.theme);if(!p.im)return;
   const [,,x,foot]=detail;
   const piece=(x,y,a=0,w=320)=>g.drawImage(p.im,a,256,w,288,Math.round(x-w/2-cx),Math.round(y-288-cy),w,288);
-  if(r.id!=='phobos_gate')piece(x,foot);   // nothing stands at the head of the drawbridge: the bank is the scene's (src/gatescene.js)
+  piece(x,foot);
   if(r.id==='road'){piece(1334,224,320,160);piece(1538,224,320,160)}
-  if(r.id==='phobos_gate'){
-    // Short greaves for the statue beneath the gatehouse ceiling beam.
-    const left=Math.round(1690-cx),base=Math.round(322-cy);
-    g.drawImage(p.im,320,256,160,240,left,base-261,160,240);
-    g.drawImage(p.im,320,523,160,21,left,base-21,160,21)
-  }
   if(r.id==='hall'){piece(1350,264,320,160);piece(1635,264,320,160)}
   if(r.id==='library')piece(887,160,320,160);
 }

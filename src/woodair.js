@@ -29,7 +29,7 @@ const EDGE = 40, KICKED = 18, LEAFY = /^(crown|cn|hazel|oak|alder|willow|pollard
 let s = 0x2f6e2b1; const rnd = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }, ri = (a, b) => a + rnd() * (b - a), pick = (L) => L[floor(rnd() * L.length)];
 const frac = (v) => v - floor(v), hash = (a, b) => frac(sin(a * 127.1 + b * 311.7) * 43758.5453);
 const air = { room: null, t: 0, P: [], flies: [], wisps: [], drips: [], crows: [], fires: [], trees: [], ground: true, vy: 0 };
-const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+export const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const waterAt = (x, y) => G.room.liquids?.find((l) => l.kind !== 'lava' && x >= l.x0 * TILE && x < (l.x1 + 1) * TILE && y >= l.y0 * TILE && y < (l.y1 + 1) * TILE);
 const groundOf = (r, tx) => { const l = r.liquids?.find((q) => tx >= q.x0 && tx <= q.x1); return (l ? l.y0 : r.surf?.[tx] ?? r.h - 3) * TILE; };
 
@@ -93,7 +93,8 @@ function enter(r, cx, cy) {
 // ---------------------------------------------------------------- the pictures, each a few rectangles
 const BIG = { flat: [[-1, -1, 3, 1, 0], [-3, 0, 6, 1, 0], [-2, 1, 4, 1, 1], [3, -1, 1, 1, 1], [-4, 1, 1, 1, 1]], right: [[-3, -2, 2, 1, 0], [-2, -1, 4, 1, 0], [-1, 0, 4, 1, 1], [2, 1, 1, 1, 1], [3, 2, 1, 1, 1]], left: [[2, -2, 2, 1, 0], [-1, -1, 4, 1, 0], [-2, 0, 4, 1, 1], [-2, 1, 1, 1, 1], [-3, 2, 1, 1, 1]], edge: [[0, -3, 1, 6, 1], [1, -2, 1, 3, 0], [-1, 2, 1, 2, 1]] };
 const POSE = { flat: [[-2, 0, 5, 1, 0], [-1, 1, 3, 1, 1]], right: [[-2, -1, 3, 1, 0], [0, 0, 3, 1, 0], [1, 1, 2, 1, 1]], left: [[0, -1, 3, 1, 0], [-2, 0, 3, 1, 0], [-2, 1, 2, 1, 1]], edge: [[0, -2, 1, 4, 1], [1, -1, 1, 2, 0]] };
-const poseOf = (p) => { if (p.rest || p.float) return 'flat'; if (p.spin) return ['flat', 'right', 'edge', 'left'][floor(p.ph / (PI / 2)) & 3]; return abs(cos(p.ph)) > 0.55 ? 'flat' : sin(p.ph) > 0 ? 'left' : 'right'; };
+export { POSE, FLAME, CREAM, MOON, ASH };
+export const poseOf = (p) => { if (p.rest || p.float) return 'flat'; if (p.spin) return ['flat', 'right', 'edge', 'left'][floor(p.ph / (PI / 2)) & 3]; return abs(cos(p.ph)) > 0.55 ? 'flat' : sin(p.ph) > 0 ? 'left' : 'right'; };
 function drawSpeck(g, p, cx, cy) {
   const x = round(p.x - cx), y = round(p.y - cy); if (x < -8 || y < -8 || x > G.ww + 8 || y > G.wh + 8) return;
   const left = p.life - p.t, a = p.k === 'ember' ? 1 : min(1, p.kicked ? 1 : p.rest || p.float ? 1 : p.t / 14, left / 40); if (a <= 0) return; g.globalAlpha = a;
@@ -109,9 +110,9 @@ function drawSpeck(g, p, cx, cy) {
 const overGround = (x, y) => { const k = tile(x, y); if (k === T.SOLID) return false; const u = ((x % TILE) + TILE) % TILE, v = ((y % TILE) + TILE) % TILE; return !(k === T.UP && v > TILE - u - 3) && !(k === T.DOWN && v > u - 3); };
 // a light in the air: flat discs, one in the other, so its edge is a step and not a blur (each cut once, then laid whole)
 const DISC = new Map(), disc = (c, r) => { const k = c + r; let d = DISC.get(k); if (!d) { d = document.createElement('canvas'); d.width = d.height = r * 2 + 1; const q = d.getContext('2d'); q.fillStyle = c; for (let y = -r; y <= r; y++) { const h = floor(Math.sqrt((r + 0.4) ** 2 - y * y)); q.fillRect(r - h, r + y, h * 2 + 1, 1); } DISC.set(k, d); } return d; };
-const halo = (g, c, x, y, r, a) => { g.globalAlpha = a; g.drawImage(disc(c, r), x - r, y - r); g.globalAlpha = 1; };
+export const halo = (g, c, x, y, r, a) => { g.globalAlpha = a; g.drawImage(disc(c, r), x - r, y - r); g.globalAlpha = 1; };
 const shine = (g, c, x, y, cx, cy, reach) => { const wx = x + cx, wy = y + cy, l = G.room.liquids?.find((q) => wx >= q.x0 * TILE && wx < (q.x1 + 1) * TILE && q.y0 * TILE - wy > 0 && q.y0 * TILE - wy < reach); if (!l) return; const s0 = l.y0 * TILE - cy, d = min((l.y1 + 1 - l.y0) * TILE - 6, (s0 - y) * 0.6 + 3), k = round(sin(G.tick * 0.09 + wx)); box(g, c, x - 1 + k, round(s0 + d), 4, 1); box(g, WATER[2], x - 2 - k, round(s0 + d) + 2, 5, 1); box(g, WATER[1], x - 1 + k, round(s0 + d) + 4, 3, 1); };   // (and the same light on the water under it)
-function firefly(g, f, t, cx, cy) {
+export function firefly(g, f, t, cx, cy) {
   let x = f.x + 26 * sin(t * 0.013 + f.i) + 9 * sin(t * 0.031 + f.i * 2.3) - cx, y = f.y + 13 * sin(t * 0.019 + f.i * 3) + 3 * sin(t * 0.05 + f.i) - cy; if (!overGround(x + cx, y + cy)) return;
   if (x < -30 || x > G.ww + 30 || y < -20 || y > G.wh + 20) return;
   const p = G.player, dx = x - (p.x - cx), dy = y - (p.y - 30 - cy), d = hypot(dx, dy) || 1; if (d < 44) { x += dx / d * (44 - d) * 0.8; y += dy / d * (44 - d) * 0.8; }   // it gives him room
@@ -161,7 +162,7 @@ function drip(g, d, t, cx, cy) {
 // the crows, in the dark they are painted in (k), their moonlit edge (m) and a pale eye
 const CROW = { sit: ['.....kk..', '....kmmkk', '...kkmk..', '..kkkk...', '.kkkkm...', 'kkkkm....', 'kk.k.....'], up: ['..k....k..', '..kk..kk..', '...kkkm...', '.kkkkkmkk.', 'kk.kkk....'], mid: ['..........', '..........', 'kkkkkmmkkk', '.kkkkkmkk.', 'kk.kkk....'], down: ['..........', '..........', '...kkkmkk.', 'kkkkkkkm..', '..kk..kk..', '..k....k..'] };
 const crowPic = (g, k, x, y, d) => { const P = CROW[k], w = P[0].length; for (let j = 0; j < P.length; j++) for (let i = 0; i < w;) { const c = P[j][i]; let n = 1; while (P[j][i + n] === c) n++; if (c !== '.') box(g, c === 'k' ? '#07050a' : '#8f93a8', d > 0 ? x - (w >> 1) + i : x + (w >> 1) - i - n, y - P.length + j, n, 1); i += n; } };
-function crow(g, c, t, cx, cy) {
+export function crow(g, c, t, cx, cy) {
   const p = G.player; if (c.t < 0 && abs(p.x - c.x) < 118 && abs(p.y - c.y) < 200 && t >= (G.graceT || 0)) { c.t = t + 2 + floor(hash(c.x, 1) * 26); c.go = c.x > p.x ? 1 : -1; }
   if (c.t < 0 || t < c.t) { crowPic(g, 'sit', round(c.x - cx), round(c.y - cy), c.d); return; }
   const a = t - c.t, x = round(c.x + c.go * (a * 0.5 + a * a * 0.012) - cx), y = round(c.y - a * 0.9 - a * a * 0.008 + 3 * sin(a * 0.3) - cy); if (y < -20 || a > 240) return; crowPic(g, ['up', 'mid', 'down', 'mid'][(a >> 2) & 3], x, y, c.go);

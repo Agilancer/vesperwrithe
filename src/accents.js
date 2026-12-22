@@ -115,9 +115,6 @@ export const accents = {
   spire: ['#eeaf62', {
     spire_a3: [['rim', 960, 602, 59], ['flare', 997, 613, 53, 0, '#9c49b5'], ['dust', 901, 520, 130, 118]]
   }],
-  phobos_gate: ['#9ed1ff', {
-    phobos_gate: [['pool', 865, 361, 255, 39]]
-  }],
   road: ['#afcdea', {
     road: [['pool', 2080, 241, 160, 58], ['glass', 1005, 166, 9, 9, '#ffe1ac'], ['glass', 1075, 166, 9, 9, '#ffe1ac']]
   }],

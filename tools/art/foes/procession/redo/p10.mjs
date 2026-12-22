@@ -9,6 +9,13 @@
 // (src/foes/procession_arts/p10.js): this painter gives their hoists (anch).
 import { stage, joint, sculpt, trim, rivets, engrave, smear, angOf, add, sub, dir, mix, grid, Img, R, sin, cos, abs, min, max, PI, hypot, lerp, hash, clamp, PAL } from './_stage.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_DEAD: D, ENV, BOSSES_2: B2, BOSSES_3: B3, PHOBOS } = PAL;
 const OX = B2.oxblood, GRN = D.bookG, BLU = D.bookB, TAN = PHOBOS.leather, PG = D.parch, GOLD = ENV.gold, BRASS = B3.brass, MAW = D.marrow, LAMP = B2.lens, NK = B2.ink;
 const SMEAR = [PG[2], PG[3], PG[4], PG[5]], DUST = [PG[1], PG[2], PG[3]];
@@ -121,9 +128,10 @@ const TRACKS = {
   pages: [[0, REST], [1, { C: [96, 140, 176, 192, 172, 136], hd: 104, jaw: 40, glow: 2 }], [3, { C: [98, 142, 180, 198, 186, 150], hd: 112, jaw: 112, glow: 3, eye: 3 }], [4, { C: [98, 143, 182, 200, 188, 153], hd: 116, jaw: 120, glow: 3, eye: 3 }],
     [5, { C: [97, 139, 174, 190, 172, 134], hd: 104, jaw: 110, glow: 3, eye: 3 }], [6, { C: [96, 136, 168, 180, 158, 118], hd: 96, jaw: 98, glow: 3, eye: 2 }], [8, { C: [96, 136, 169, 182, 160, 120], hd: 97, jaw: 80, glow: 2, eye: 2 }], [10, { hd: 100, jaw: 34 }], [13, REST]],
   // coil: it stands up and back over its own tail, then the whole column comes over and down on the floor before it
-  coil: [[0, REST], [1, { C: [100, 148, 184, 198, 180, 148], hd: 124, jaw: 16 }], [3, { C: [110, 165, 200, 215, 200, 170], hd: 150, jaw: 24, glow: 2, eye: 2 }], [4, { C: [112, 167, 203, 218, 204, 174], hd: 156, jaw: 30, glow: 3, eye: 3 }],
-    [5, { C: [104, 150, 172, 170, 150, 125], hd: 110, jaw: 40, glow: 3, eye: 3 }], [6, { C: [100, 140, 150, 130, 100, 75], hd: 70, jaw: 30, glow: 2, eye: 3 }], [7, { C: [95, 120, 110, 85, 60, 40], hd: 84, jaw: 6, eye: 2 }], [8, { C: [95, 121, 112, 86, 62, 42], hd: 86, jaw: 0, eye: 2 }],
-    [10, { C: [95, 128, 140, 130, 110, 90], hd: 92, jaw: 10 }], [13, REST]],
+  // (it draws itself in as it rears, and comes down no farther out than the first one did)
+  coil: [[0, REST], [1, { C: [100, 148, 184, 198, 180, 148], hd: 124, jaw: 16, fx: FX - 3 }], [3, { C: [110, 165, 200, 215, 200, 170], hd: 150, jaw: 24, glow: 2, eye: 2, fx: FX - 9 }], [4, { C: [112, 167, 203, 218, 204, 174], hd: 156, jaw: 30, glow: 3, eye: 3, fx: FX - 10 }],
+    [5, { C: [104, 155, 182, 180, 154, 125], hd: 110, jaw: 40, glow: 3, eye: 3, fx: FX - 11 }], [6, { C: [100, 146, 166, 150, 106, 70], hd: 66, jaw: 30, glow: 2, eye: 3, fx: FX - 11 }], [7, { C: [95, 128, 132, 98, 54, 24], hd: 82, jaw: 6, eye: 2, fx: FX - 11 }], [8, { C: [95, 129, 134, 99, 56, 26], hd: 84, jaw: 0, eye: 2, fx: FX - 11 }],
+    [10, { C: [95, 132, 150, 136, 108, 84], hd: 92, jaw: 10, fx: FX - 7 }], [13, REST]],
   // devour: an S drawn back low like a snake's, the book gaping, then the strike straight through him
   devour: [[0, REST], [1, { C: [98, 144, 190, 206, 160, 104], hd: 92, jaw: 40, glow: 2 }], [3, { C: [100, 150, 215, 235, 150, 80], hd: 86, jaw: 84, glow: 3, eye: 3 }], [4, { C: [100, 152, 218, 238, 150, 78], hd: 84, jaw: 92, glow: 3, eye: 3 }],
     [5, { C: [96, 130, 165, 170, 125, 88], hd: 88, jaw: 90, glow: 3, eye: 3 }], [6, { C: [92, 112, 122, 112, 98, 90], hd: 90, jaw: 72, glow: 3, eye: 3 }], [7, { C: [92, 111, 120, 110, 97, 89], hd: 90, jaw: 6, eye: 2 }], [8, { C: [92, 110, 118, 108, 96, 88], hd: 91, jaw: 0, eye: 2 }],
@@ -304,8 +312,8 @@ export function draw(k, f) {
     // the leaves leave it: a burst at its lips as it throws them
     if (j >= 5 && j <= 8) st.part((L) => { const n = [3, 5, 4, 2][j - 5]; for (let i = 0; i < n; i++) { const an = ha + (i - (n - 1) / 2) * 17, r = 30 + (j - 5) * 9 + (i & 1) * 6; leaf(L, P(add(H, dir(an), r)), i + j); } });
   } else if (name === 'coil') {
-    if (j === 6 || j === 7) { const path = []; for (let u = 0; u <= 8; u++) path.push(tipOf(pose(f, j - 1.6 + (u / 8) * 1.6))); st.under((L) => smear(L, path.map(P), j === 6 ? 15 : 10, SMEAR, { side: 1 })); if (j === 6) st.hit(path[3], path[8], 10); }
-    if (j >= 6) { st.hit(pts[8], tipH, j === 6 ? 10 : 9); }
+    if (j === 6 || j === 7) { const path = []; for (let u = 0; u <= 8; u++) path.push(tipOf(pose(f, j - 1.6 + (u / 8) * 1.6))); st.under((L) => smear(L, path.map(P), j === 6 ? 15 : 10, SMEAR, { side: 1 })); }
+    if (f.live) { st.hit(pts[6], pts[8], 8); st.hit(pts[8], tipH, j === 6 ? 10 : 9); cutTo(st, f, { top: -62, near: -14, far: j === 7 ? 48 : 45 }); }   // (the book and the neck behind it: not the arc it came down by)
     if (j === 7 || j === 8) st.part((L) => { puff(L, P([tipH[0] - 14, -1]), 10, j); puff(L, P([tipH[0] + 6, -1]), 8, j + 4); if (j === 7) for (let i = 0; i < 4; i++) leaf(L, P([tipH[0] - 22 + i * 13, -16 - (i & 1) * 9]), i + 1); });
     tip = tipH;
   } else if (name === 'devour') {
