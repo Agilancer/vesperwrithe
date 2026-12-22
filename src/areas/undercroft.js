@@ -29,6 +29,7 @@ const ROOM = {
   },
   // The Cellar Head: where the cellars part, before the first great tun. One slime, slow, on flat ground.
   undercroft_k(r, K) {
+    beyond(r, { dx: 170 });
     K.air(1, 2, 38, 22).solid(1, 2, 7, 8).solid(32, 2, 38, 8);
     K.plat(22, 24, 20).plat(26, 34, 17);                             // the tapster's step, and the boards over the tun
     K.candles(23, 6, 21);
@@ -124,7 +125,7 @@ const ROOM = {
   // The Coal Hole: a small store off the great cellar, grubs in the coal, the stair down to the ice well.
   undercroft_v(r, K) {
     K.air(1, 2, 38, 22).solid(1, 2, 12, 10).solid(1, 20, 6, 22); flight(K, 9, 22, 3, -1);
-    K.candles(23, 34);
+    K.candles(23, 24);
     K.foe('grub', 14, 23).foe('grub', 25, 23);
   },
   // The Dumbwaiter: the through way runs along its floor; a flight and a half climb past the hoist to the west door.
