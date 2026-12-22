@@ -174,9 +174,9 @@ export const STAIR_PLANS = {
   "cloister_0": [
     ["l5fxl8",10,"57,21,3,1,60,5,,t;64,18,6,1,70,0,,",1,"fallback: 57,20/3 (2 flights, 15 of 15 tried, none walks)"]],
   "cloister_1": [
-    ["a2tsva",5,"59,14,5,1,64,3,2,;65,9,7,-1,58,0,,",3,"fallback: 59,13/5 (2 flights, 21 of 21 tried, none walks)"]],
+    ["6l1pzd",6,"59,14,5,1,64,3,2,;65,9,7,-1,58,0,,",3,"fallback: 59,13/5 (2 flights, 21 of 21 tried, none walks)"]],
   "cloister_2": [
-    ["144ch9j",3,"52,21,6,-1,46,4,3,;44,15,5,1,49,0,,",3,"fallback: 52,20\\6 (2 flights, 8 of 8 tried, none walks)"]],
+    ["34dm4z",3,"52,21,6,-1,46,4,3,;44,15,5,1,49,0,,",3,"fallback: 52,20\\6 (2 flights, 8 of 8 tried, none walks)"]],
   "cloister_3": [
     ["drnk03",17,"26,10,8,-1,18,0,,",3,"fallback: 26,9\\8 (1 flights, 34 of 34 tried, none walks)"]],
   "cloister_4": [
