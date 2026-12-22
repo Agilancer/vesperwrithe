@@ -213,29 +213,6 @@ export const STAIR_PLANS = {
     ["vix7s3",9,"11,22,8,1,19,4,3,;21,14,12,-1,9,0,,",3,"fallback: 11,21/8 (2 flights, 28 of 28 tried, none walks)"]],
   "ossuary_3w": [
     ["5b3oja",8,"87,22,8,1,95,4,3,;97,14,12,-1,85,0,,",3,"fallback: 87,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "rookeries_1": [
-    ["nn3l6",0,null,0]],
-  "rookeries_4": [
-    ["jrsjvr",28,"19,11,3,-1,16,4,3,;14,8,6,1,20,0,,",3],
-    ["h5msu6",62,"26,32,9,-1,17,0,,",0,"fallback: 26,31\\9 (1 flights, 78 of 78 tried, none walks)"]],
-  "rookeries_5": [
-    ["b3me19",7,"9,14,5,1,14,4,3,;16,9,7,-1,9,0,,",3,"fallback: 9,13/5 (2 flights, 21 of 21 tried, none walks)"]],
-  "rookeries_6": [
-    ["1p8gvds",5,"71,14,4,-1,67,4,3,;65,10,8,1,73,0,,",3],
-    ["1go11cq",20,"136,23,7,1,143,0,,",0,"fallback: 136,22/7 (1 flights, 28 of 28 tried, none walks)"]],
-  "rookeries_7": [
-    ["1v00fr5",26,"24,61,10,-1,14,4,3,;12,51,6,1,18,0,,",3,"fallback: 24,60\\10 (2 flights, 48 of 48 tried, none walks)"],
-    ["73dhll",12,"16,37,6,-1,10,0,,",0,"fallback: 16,36\\6 (1 flights, 23 of 23 tried, none walks)"],
-    ["dt825v",5,"34,45,6,-1,28,0,,",0,"fallback: 34,44\\6 (1 flights, 9 of 9 tried, none walks)"],
-    ["ilcetp",25,"19,73,9,1,28,0,,",0,"fallback: 19,72/9 (1 flights, 41 of 41 tried, none walks)"]],
-  "rookeries_c": [
-    ["b07hpb",12,"14,14,5,-1,9,4,3,;7,9,7,1,14,0,,",3,"fallback: 14,13\\5 (2 flights, 27 of 27 tried, none walks)"]],
-  "rookeries_d": [
-    ["13951vm",17,"11,14,5,1,16,4,,t;19,9,7,1,26,0,,",3,"fallback: 11,13/5 (2 flights, 37 of 37 tried, none walks)"]],
-  "rookeries_f": [
-    ["1ehgd7p",1,"16,14,6,1,22,4,3,;24,8,6,-1,18,0,,",1]],
-  "rookeries_h": [
-    ["xqstcb",16,"21,14,5,1,26,4,3,;28,9,7,-1,21,0,,",3,"fallback: 21,13/5 (2 flights, 32 of 32 tried, none walks)"]],
   "stacks_1t": [
     ["5x42ya",9,"62,22,10,-1,52,3,2,;51,12,10,1,61,0,,",3,"fallback: 62,21\\10 (2 flights, 32 of 32 tried, none walks)"],
     ["10xrvyz",87,"39,48,8,-1,31,4,3,;29,40,12,1,41,0,,",0,"fallback: 39,47\\8 (2 flights, 128 of 128 tried, none walks)"]],
@@ -436,9 +413,13 @@ export const THROUGH = {
   "ramparts_8a:0": [32,1,21],
   "ramparts_8c:0": [26,-1,11],
   "ramparts_8e:0": [8,-1,10],
-  "rookeries_c:0": [14,1,7],
-  "rookeries_d:0": [26,1,7],
-  "rookeries_f:0": [18,-1,6],
+  "rookeries_1:1": [64,1,21],
+  "rookeries_4:0": [11,-1,21],
+  "rookeries_6:2": [92,1,21],
+  "rookeries_8:2": [110,1,21],
+  "rookeries_c:0": [11,-1,21],
+  "rookeries_f:0": [34,1,21],
+  "rookeries_h:0": [9,-1,21],
   "spire_9p:0": [15,-1,9],
   "spire_9s:0": [17,1,15],
   "spire_9y:0": [15,-1,22],
