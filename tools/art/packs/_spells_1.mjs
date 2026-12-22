@@ -68,7 +68,7 @@ P.cinderrain = (add) => {
     const im = box(W, HH), hf = heat(W, HH);
     if (i === 0) {   // everything goes white: a dome of light the width of what it kills, spikes out of it
       hf.stamp((x, y) => { const dx = x - cx, dy = gy - y; if (dy < 0) return 0; const a = Math.atan2(dy, dx), sp = 1 + 0.38 * Math.pow(Math.abs(Math.sin(a * 6.5 + 0.6)), 6) + 0.16 * Math.pow(Math.abs(Math.sin(a * 11)), 4), d = Math.hypot(dx / 74, dy / 74) / sp; return d < 1 ? 1.25 - d * 1.15 : 0; }, 0, 60, W, HH);
-      im.blit(clean(hf.img([F[1], F[2], F[3], F[4], F[5]], [0.08, 0.13, 0.2, 0.3, 0.46])), 0, 0);
+      im.blit(clean(hf.img([F[1], F[2], F[3], F[4], F[5]], [0.08, 0.15, 0.27, 0.45, 0.7])), 0, 0);   // (its white heart is half of it: a round white sun hides who it falls on)
     } else {
       const u = i / 7, rise = [0, 58, 96, 118, 130, 138, 146, 152][i], cr = [0, 58, 62, 60, 56, 52, 46, 40][i], hot = [0, 1.32, 1.0, 0.8, 0.56, 0.34, 0.2, 0.1][i], die = [0, 0, 0, 0.1, 0.26, 0.5, 0.72, 0.9][i], lumps = [];
       const ramp = i >= 5 ? [R.soot[0], R.soot[1], R.soot[2], E.carpet[1], F[0], F[1], F[2]] : i === 4 ? [R.soot[0], R.soot[1], E.carpet[1], F[0], F[1], F[2], F[3]] : R.ball, cy = gy - rise;
@@ -126,7 +126,7 @@ P.pyre = (add) => {
     if (i < 7) for (let k = 0; k < 7; k++) hf.lick(cx + (k - 3) * 9, by + 2, -90 + (k - 3) * 15, 4.6, [44, 36, 30, 28, 30, 26, 18][i] * (1 - Math.abs(k - 3) * 0.1), t + k * 0.21, k + 20, { whip: 0.6 });
     if (i >= 6) hf.eat([0.34, 0.66, 0.84][i - 6], 5 + i, 9, 2.6);
     if (i >= 7) for (let k = 0; k < 5; k++) hf.lick(cx + [-17, -9, -1, 9, 15][k], by + 1, -90 + (k - 2) * 5, [2.4, 3.4, 4, 3, 2.2][k], (i === 7 ? 22 : 11) * [0.5, 0.8, 1, 0.66, 0.44][k], t + k * 0.2, k, {});
-    im.blit(fireImg(hf, i === 0 ? [0.05, 0.14, 0.26, 0.42, 0.62, 0.82] : undefined), 0, 0);
+    im.blit(fireImg(hf, i === 0 ? [0.05, 0.14, 0.32, 0.64, 1.02, 1.3] : [0.05, 0.2, 0.38, 0.6, 0.85, 1.04]), 0, 0);   // a narrow white core, gold round it
     if (i >= 1 && i < 7) for (let k = 0; k < 5; k++) burnPuff(im, cx + [-20, 21, 12, -9, 2][k] * (0.86 + i * 0.05), [27, 24, 15, 17, 12][k] + ((i + k) % 3), [7.5, 8.5, 10, 11.5, 9.5][k], [0, 1.0, 0.8, 0.72, 0.6, 0.5, 0.36][i], cx, 26, { seed: k + i, die: i > 4 ? (i - 4) * 0.25 : 0 });   // it breaks on the air and rolls over
     if (i >= 7) for (let k = 0; k < 4; k++) puff(im, cx + [-12, 9, -2, 16][k], [26, 20, 14, 34][k] - i, [8, 9, 7, 6][k], R.soot.slice(0, 4), { die: 0.3 + (i - 7) * 0.3 + k * 0.06, seed: k });
     flecks(im, i === 0 ? 0 : 9, i, (k) => [cx + (hash(k, i, 1) - 0.5) * 72, 14 + hash(k, i, 2) * 150, -Math.PI / 2, 3], [F[3], F[2], F[1]]);
@@ -247,8 +247,8 @@ P.wintersbreath = (add) => {
       strip(im, path, (u) => (1.2 + 3.6 * clamp(st / 90 + 0.35)) * Math.pow(Math.sin(Math.min(1, u * 1.04 + 0.02) * Math.PI), 0.7), (u, s) => (s > 0.34 ? (u > 0.5 ? H.steel[4] : I[6]) : s > -0.3 ? I[5] : u > 0.3 ? I[4] : I[3])); }
     // hooks where it breaks at its front
     for (let k = 0; k < 6; k++) { const lane = (k - 2.5) / 2.5, x = 138 + 12 * Math.sin(t * TAU + k * 2.1), y = cy + lane * 29, dir = lane < 0 ? -1 : 1; strip(im, [[x - 30, y - dir * 3], [x - 6, y - dir], [x + 9, y + dir * 3], [x + 8, y + dir * 9], [x - 1, y + dir * 9]], (u) => 2.7 * Math.sin(Math.min(1, u + 0.08) * Math.PI * 0.94) + 0.3, (u, s) => ((dir < 0 ? s : -s) < 0.1 ? H.steel[4] : I[5])); }
-    for (let k = 0; k < 9; k++) { const x = 24 + ((k * 37 + i * 32) % 128), y = cy + (hash(k, 6, 1) - 0.5) * 1.8 * half(x), a = rad((y - cy) * 0.7), l = 6 + 5 * hash(k, 7, 1), kn = box(W, HH); crystal(kn, x - Math.cos(a) * l, y - Math.sin(a) * l, x + Math.cos(a) * l, y + Math.sin(a) * l, 2.4, { foot: 0.2 }); im.blit(outline(kn, I[2]), 0, 0); }
-    star(im, 5, cy, 11, 6, 8, i * 11, [I[5], I[6], H.steel[4]], { sharp: 0.7 }); dropSmall(im, 3); add('gale', im, 2, cy);
+    for (let k = 0; k < 9; k++) { const x = 24 + ((k * 37 + i * 32) % 128), y = cy + (hash(k, 6, 1) - 0.5) * 1.8 * half(x), a = rad((y - cy) * 0.7), l = 6 + 5 * hash(k, 7, 1), kn = box(W, HH); crystal(kn, x - Math.cos(a) * l, y - Math.sin(a) * l, x + Math.cos(a) * l, y + Math.sin(a) * l, 2.4, { foot: 0.2 }); outline(kn, I[2]); im.blit(kn, 0, 0); if (k % 3 === 1) add('knife', kn, 2, cy); }   // one knife in three is a piece of its own as well: it flies before the dead, the gale behind them
+    const mouth = (o) => star(o, 5, cy, 11, 6, 8, i * 11, [I[5], I[6], H.steel[4]], { sharp: 0.7 }), mo = box(W, HH); mouth(im); mouth(mo); add('mouth', mo, 2, cy); dropSmall(im, 3); add('gale', im, 2, cy);
   }
   steps((() => { const im = box(52, 12); im.ellipse(26, 8, 25, 3.2, (x, y) => (y < 7 ? I[6] : y < 9 ? I[5] : I[3])); for (let k = 0; k < 7; k++) crystal(im, 6 + k * 6.6, 9, 9 + k * 6.6, 3 - (k % 3), 1.5, {}); return outline(im, I[2]); })(), 2).forEach((im) => add('frost', im, 26, 8));
   for (let i = 0; i < 3; i++) { const im = box(16, 16); for (let k = 0; k < 3; k++) splinter(im, 8 + (k - 1) * (2 + i * 2), 7 + (k & 1) * 3 + i, 3.4 - i * 0.5, k * 3 + i * 2); outline(im, I[2]); add('chip', im, 8, 8); }

@@ -47,7 +47,7 @@ function pool(w, h, rx, ry, tongues, th, t, seed, eat = 0) {
 }
 
 // ---- NIGHTTIDE: a knight of the night, five men high, stands up out of the floor and brings its sword down
-P.nighttide = (add) => {
+P.nighttide = (add, low = false) => {
   const W = 396, HH = 302, ox = 132, oy = 292, BODY = [NK, NK, INK, V[0], V[1], V[2], V[3]], HARD = [INK, V[0], V[1], V[2], V[3], V[4]];
   // a rounded mass of night with the moon along its upper left edge
   const mass = (dst, hf, ramp, k, o = {}) => { const im = clean(hf.solid(ramp, k, o.amb ?? 0.17, 0.05), 0), src = Img.from(im); for (let y = 0; y < HH; y++) for (let x = 0; x < W; x++) if (src.a(x, y)) { const l = !src.a(x - 1, y), u = !src.a(x, y - 1); if (l || u) im.px(x, y, l && u ? V[5] : o.rim || V[4]); else if (!src.a(x + 1, y) || !src.a(x, y + 1)) im.px(x, y, INK); } dst.blit(im, 0, 0); return im; };
@@ -57,7 +57,7 @@ P.nighttide = (add) => {
     const blade = () => { const a = rad(q.ang), dx = Math.cos(a), dy = Math.sin(a), sw = box(W, HH), at = (d) => [hand[0] + dx * d, hand[1] + dy * d], g = at(12), t = at(q.len); crystal(sw, g[0], g[1], t[0], t[1], 9.5, { ramp: [INK, V[0], V[1], V[2], V[3], V[5], MO], sh: 0.86, foot: 0.86, plain: true }); const n = [-dy, dx]; strip(sw, [at(20), at(q.len * 0.7)], 1.4, (u, s) => (s > 0 ? V[0] : INK)); for (let k = 0; k < 3 && q.len > 150; k++) { const p = at(26 + k * 13); star(sw, p[0], p[1], 4, 2.6, 4, 0, [V[4], MO], { sharp: 0.8 }); } outline(sw, INK, V[3]); const gd = part(); gd.brush([[g[0] - n[0] * 24 + dx * 7, g[1] - n[1] * 24 + dy * 7], [g[0], g[1]], [g[0] + n[0] * 24 + dx * 7, g[1] + n[1] * 24 + dy * 7]], (u) => 3 + 3 * Math.sin(u * Math.PI), 1, { p: 2 }); im.blit(sw, 0, 0); mass(im, gd, HARD, 8); const hl = part(), p0 = at(-16); hl.brush([[p0[0], p0[1]], [g[0], g[1]]], 3.4, 1, { p: 2 }); hl.blob(p0[0], p0[1], 6, 6, 1.1, 0.6); mass(im, hl, HARD, 8); };
     // cloak: it falls from the shoulders and never quite becomes cloth; its hem is smoke
     const ck = part(), sway = q.sway; ck.stamp((x, y) => { const v = (y - (oy - 160 + q.sink)) / 160; if (v < 0 || y > oy) return 0; const cx = T(0, y - oy - q.sink)[0] * (1 - v * 0.6) + ox * v * 0.6 - 8 * v - sway * v * v * 18, hw = (v < 0.12 ? 40 * Math.sqrt(v / 0.12) : lerp(40, 66, Math.pow((v - 0.12) / 0.88, 0.8))) + Math.sin(v * 9 + sway * 3) * 3, d = Math.abs(x - cx) / hw; if (d >= 1 || hw < 1) return 0; const fold = 0.5 + 0.5 * Math.sin((x - cx) / (5.5 + v * 5) + v * 2 + sway); return (0.55 + fold * 0.42) * (1 - Math.pow(d, 5)); }, 0, 0, W, HH);
-    if (q.sink < 60) { const m = clean(ck.solid([NK, NK, INK, V[0], V[1], V[2]], 3.6, 0.3, 0.03), 0); const src = Img.from(m); for (let y = 0; y < HH; y++) for (let x = 0; x < W; x++) if (src.a(x, y) && !src.a(x - 1, y)) m.px(x, y, V[3]); im.blit(erode(m, 0.5, 5 + Math.round(sway * 3), 9, 2.4, (x, y) => -0.9 + clamp((y - (oy - 74)) / 74) * 1.02), 0, 0); }
+    if (q.sink < 60 || q.low) { const m = clean(ck.solid([NK, NK, INK, V[0], V[1], V[2]], 3.6, 0.3, 0.03), 0); const src = Img.from(m); for (let y = 0; y < HH; y++) for (let x = 0; x < W; x++) if (src.a(x, y) && !src.a(x - 1, y)) m.px(x, y, V[3]); im.blit(erode(m, 0.5, 5 + Math.round(sway * 3), 9, 2.4, (x, y) => -0.9 + clamp((y - (oy - 74 + (q.low ? q.sink : 0))) / 74) * 1.02), 0, 0); }
     // far arm, torso, tassets
     if (q.arms !== 0) arm([26, -146], q.bend2 ?? -14, 12);
     const wst = part(); wst.brush([T(0, -96), T(0, -76), T(0, -58)], (u) => 24 + u * 8, 1, { p: 2.6 }); mass(im, wst, BODY, 13); for (let k = 2; k >= 0; k--) { const y = -78 + k * 12, w = 25 + k * 5, p = part(); p.brush(curve([T(-w, y - 4), T(-w * 0.5, y + 3), T(0, y + 7), T(w * 0.5, y + 3), T(w, y - 4)]), 8, 1, { p: 3 }); mass(im, p, HARD.slice(0, 5), 7); } { const p = part(); p.brush([T(0, -66), T(1, -34), T(0, -14)], (u) => 9 * (1 - u * 0.8), 1, { p: 3 }); mass(im, p, HARD.slice(0, 5), 6); }
@@ -80,12 +80,24 @@ P.nighttide = (add) => {
     { sink: 0, lean: -10, hand: [-14, -206], ang: -154, len: 116, sway: 1.1, bend: -20, bend2: 20 }, { sink: 0, lean: -2, hand: [26, -206], ang: -72, len: 86, sway: 0.2, bend: -16, bend2: 16, arc: [-172, -96, 98] }, { sink: 0, lean: 8, hand: [74, -172], ang: -22, len: 196, sway: -0.6, bend: -10, bend2: 8, arc: [-122, -24, 172] },
     { sink: 0, lean: 14, hand: [76, -96], ang: 25, len: 208, sway: -1.2, bend: 14, bend2: -12, arc: [-88, 29, 212] }, { sink: 2, lean: 12, hand: [74, -92], ang: 24, len: 208, sway: -0.5, bend: 14, bend2: -12 },
   ];
+  // his foot in the pool: the water's near edge bows out round him, so he is cut along a curve, never a ruled line
+  const cutPool = (im) => { [108, 100, 86, 66, 40].forEach((w, k) => { im.rect(0, oy + k, ox - w / 2, 1, 0); im.rect(ox + w / 2, oy + k, W, 1, 0); }); return cutFloor(im, oy + 5); };
+  // the floor breaks open along the cut: blades of night stand up out of it, and shards fly
+  const burstFloor = (im, i) => {
+    const hf = heat(W, HH), h = i === 6 ? 74 : 40; for (let k = 0; k < 13; k++) { const x = ox + 52 + k * 16.4; hf.lick(x, oy + 1, -78 + (hash(k, 3, 3) - 0.5) * 26, i === 6 ? 7 : 4.6, h * (0.42 + 0.8 * hash(k, i, 5)) * Math.sin(((k + 1.4) / 14.6) * Math.PI), 0.3 + k * 0.17, k, { whip: 0.3, p: 2 }); } hf.brush([[ox + 44, oy], [ox + 150, oy], [ox + 258, oy]], (u) => 7 * Math.sin((0.06 + u * 0.88) * Math.PI), 1.2, { p: 2 }); im.blit(night(hf, { rim: 0.24, in: 0.42 }), 0, 0);
+    const e = [ox + 74 + Math.cos(rad(25)) * 200, oy - 8]; if (i === 6) { star(im, e[0], e[1], 30, 14, 8, 0, [V[4], V[5], MO, MO], { sharp: 0.55, wide: 0.44, gain: 1.8 }); for (let k = 0; k < 14; k++) { const p = polar(ox + 80 + k * 13, oy - 16, -90 + (k - 7) * 5, 26 + 50 * hash(k, 7, 7)); facets(im, rockPts(p[0], p[1], 3 + 2 * hash(k, 8, 8), 4, 0.3, k, k * 40), [p[0] - 1, p[1] - 1], [INK, V[1], V[2], V[4], V[5]]); } }
+  };
+  if (low) {   // for a low screen: waist deep in the pool, the arm out flatter, the point on the very stones it strikes when he stands whole
+    const lay = (sink, hand, tip) => { const dx = tip[0] - hand[0], dy = tip[1] - hand[1]; return { sink, low: 1, hand: [hand[0], hand[1] - sink * 0.9], ang: (Math.atan2(dy, dx) * 180) / Math.PI, len: Math.hypot(dx, dy) }; };
+    const A6 = { lean: 14, sway: -1.2, bend: 14, bend2: -12, ...lay(64, [80, -54], [264, -8]) }, A7 = { lean: 12, sway: -0.5, bend: 14, bend2: -12, ...lay(66, [78, -51], [264, -6]) }, crop = (im) => { im.rect(0, 0, W, oy - 212, 0); return im; };
+    { const im = cutPool(figure(A6)), b = box(W, HH); arc(b, ox + 66, oy - 54, 68, 197, -88, 17, SM); b.blit(im, 0, 0); burstFloor(b, 6); add('giant', crop(cutFloor(b, oy + 6)), ox, oy); }
+    { const im = cutPool(figure(A7)); burstFloor(im, 7); add('giant', cutFloor(im, oy + 6), ox, oy); }
+    for (const [amt, d] of [[0.3, 0], [0.52, 5]]) { const im = cutPool(figure({ ...A7, sink: 66 + d, sway: -0.2 + d * 0.1 })); add('giant', erode(im, amt, 9, 7, 2, (x, y) => clamp((y - (oy - 136)) / 136) * 0.22 - 0.08 + clamp((x - (ox + 150 - d * 14)) / 60) * 0.9), ox, oy); }
+    return;
+  }
   K.forEach((q, i) => {
     const im = figure(q); if (q.arc) { const b = box(W, HH), px = ox + q.hand[0], py = oy + q.hand[1]; arc(b, px - (i === 4 ? 6 : 14), py + (i === 5 ? 8 : 0), q.arc[2] * 0.34, q.arc[2], q.arc[0], q.arc[1], SM); b.blit(im, 0, 0); im.d.set(b.d); }
-    if (i === 6 || i === 7) {   // the floor breaks open along the cut: blades of night stand up out of it, and shards fly
-      const hf = heat(W, HH), h = i === 6 ? 74 : 40; for (let k = 0; k < 13; k++) { const x = ox + 52 + k * 16.4; hf.lick(x, oy + 1, -78 + (hash(k, 3, 3) - 0.5) * 26, i === 6 ? 7 : 4.6, h * (0.42 + 0.8 * hash(k, i, 5)) * Math.sin(((k + 1.4) / 14.6) * Math.PI), 0.3 + k * 0.17, k, { whip: 0.3, p: 2 }); } hf.brush([[ox + 44, oy], [ox + 150, oy], [ox + 258, oy]], (u) => 7 * Math.sin((0.06 + u * 0.88) * Math.PI), 1.2, { p: 2 }); im.blit(night(hf, { rim: 0.24, in: 0.42 }), 0, 0);
-      const e = [ox + 74 + Math.cos(rad(25)) * 200, oy - 8]; if (i === 6) { star(im, e[0], e[1], 30, 14, 8, 0, [V[4], V[5], MO, MO], { sharp: 0.55, wide: 0.44, gain: 1.8 }); for (let k = 0; k < 14; k++) { const p = polar(ox + 80 + k * 13, oy - 16, -90 + (k - 7) * 5, 26 + 50 * hash(k, 7, 7)); facets(im, rockPts(p[0], p[1], 3 + 2 * hash(k, 8, 8), 4, 0.3, k, k * 40), [p[0] - 1, p[1] - 1], [INK, V[1], V[2], V[4], V[5]]); } }
-    }
+    if (i === 6 || i === 7) burstFloor(im, i);
     add('giant', cutFloor(im, i === 6 || i === 7 ? oy + 6 : oy + 2), ox, oy);
   });
   for (const [amt, d] of [[0.3, 0], [0.52, 5]]) { const im = figure({ ...K[7], sink: 2 + d, sway: -0.2 + d * 0.1 }); add('giant', cutFloor(erode(im, amt, 9, 7, 2, (x, y) => clamp((y - (oy - 200)) / 200) * 0.22 - 0.08 + clamp((x - (ox + 150 - d * 14)) / 60) * 0.9), oy + 2), ox, oy); }
@@ -176,7 +188,11 @@ P.leech = (add) => {
 // ---- SANGUINE WARD: his blood climbs him in cords and stands off him in thorns; struck, they run the striker through
 P.sanguineward = (add) => {
   const TR = [Bl[0], Bl[0], Bl[1], Bl[1], Bl[2], Bl[3], Bl[4]];
-  for (let k = 0; k < 8; k++) { const c = 18, im = box(36, 36), a = k * 45, at = (d, o) => { const p = polar(c, c, a, d); return [p[0] - Math.sin(rad(a)) * o, p[1] + Math.cos(rad(a)) * o]; }; const b0 = at(-13, 0), t = at(15, 0); for (const [d, o] of [[-4, 6.6], [-1, -6.6], [4, 4.8]]) { const p = at(d - 4, Math.sign(o) * 1.6), q = at(d + 2, o); crystal(im, p[0], p[1], q[0], q[1], 1.6, { ramp: TR, foot: 1, sh: 0.2 }); } crystal(im, b0[0], b0[1], t[0], t[1], 4.6, { ramp: TR, sh: 0.34, foot: 0.62 }); const bl = liquid(box(36, 36), [[...at(-12, 0), 3.2], [...at(-9, 2), 2]]); im.blit(bl, 0, 0); add('thorn', outline(im, Bl[0]), c, c); }
+  for (let k = 0; k < 8; k++) {   // 16 px from its wet root to its point: short, so he shows whole inside the ring of them
+    const c = 13, im = box(26, 26), a = k * 45, at = (d, o) => { const p = polar(c, c, a, d); return [p[0] - Math.sin(rad(a)) * o, p[1] + Math.cos(rad(a)) * o]; }, b0 = at(-7, 0), t = at(9, 0);
+    for (const [d, o] of [[-1, 4.6], [1, -4.6]]) { const p = at(d - 3, Math.sign(o)), q = at(d + 1.5, o); crystal(im, p[0], p[1], q[0], q[1], 1.4, { ramp: TR, foot: 1, sh: 0.2 }); }
+    crystal(im, b0[0], b0[1], t[0], t[1], 3.4, { ramp: TR, sh: 0.34, foot: 0.62 }); im.blit(liquid(box(26, 26), [[...at(-6.4, 0), 2.6]]), 0, 0); add('thorn', outline(im, Bl[0]), c, c);
+  }
   for (let i = 0; i < 5; i++) { const W = 80, HH = 56, bx = 12, cy = 28, im = box(W, HH), l = [30, 62, 58, 40, 0][i]; if (i < 4) for (const [a, k] of [[-34, 0.62], [34, 0.62], [-17, 0.84], [17, 0.84], [0, 1]]) { const p = polar(bx, cy, a, i === 3 ? 16 : 2), q = polar(bx, cy, a, l * k + (i === 3 ? 18 : 0)); crystal(im, p[0], p[1], q[0], q[1], (i === 3 ? 2.4 : 4.4) * (0.7 + 0.3 * k), { ramp: TR, sh: 0.3, foot: 0.8 }); } outline(im, Bl[0]); const b = blood(W, HH, [...(i ? crown(bx + 2, cy, 6, [0, 26, 40, 50, 54][i], 0.8, -56, 56, i + 4, [0, 1.8, 1.5, 1.2, 0.8][i]) : []), [bx, cy, 5 - i * 0.7]]); b.blit(i === 3 ? erode(im, 0.36, 4, 5) : im, 0, 0); if (i === 1) star(b, bx + 60, cy, 11, 5, 8, 0, [Bl[4], E.moon[3], E.moon[3]], { sharp: 0.55 }); add('burst', b, bx - 4, cy); }
   for (let i = 0; i < 4; i++) { const W = 68, HH = 86, cx = 34, by = 82, balls = []; for (let k = 0; k < 3; k++) { const a0 = k * 120 + i * 90, h = 58 - k * 6; for (let j = 0; j < 72; j++) { const u = j / 71, a = a0 + u * 300, s = Math.sin(rad(a)); balls.push([cx + Math.cos(rad(a)) * (21 - u * 5), by - 4 - u * h + s * 4, (s > 0 ? 2.3 : 1.3) * (1 - u * 0.6)]); } const e = a0 + 300; balls.push([cx + Math.cos(rad(e)) * 16, by - 6 - h + Math.sin(rad(e)) * 4 - 3, 2.5]); } for (let k = 0; k < 19; k++) balls.push([cx - 27 + k * 3, by, 1.6 + 1.8 * Math.sin((k / 18) * Math.PI) + 0.8 * Math.sin(k * 1.7 + i * 1.6)]); add('rise', blood(W, HH, balls, { gl: 2.4 }), cx, by - 1); }
 };

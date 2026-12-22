@@ -19,16 +19,16 @@ import { spellIcon } from './_spellicons.mjs';
 const P = { ...P1, ...P2, ...P3, ...P4 };
 
 // ---------------------------------------------------------------- the bake
-export function bakeSpell(id) {
+export function bakeSpell(id, low = false) {
   const atlas = new Atlas(1024), parts = {}, paint = P[id];
   const add = (part, img, ox, oy) => { const n = parts[part] || 0; atlas.add(`${part}_${n}`, img, { ox, oy }); parts[part] = n + 1; };
-  glyphs(add, id); if (paint) paint(add);
+  if (!low) glyphs(add, id); if (paint) paint(add, low);
   return { atlas, meta: { parts } };
 }
 export function bakeBook() { const atlas = new Atlas(256); for (const id of Object.keys(SPELLS)) atlas.add('icon_' + id, spellIcon(id), { ox: 0, oy: 0 }); return { atlas, meta: {} }; }
 export function bakePack({ filter = '' } = {}) {
   const out = [{ name: 'spellbook', ...bakeBook(), lazy: false }];
-  for (const id of Object.keys(SPELLS)) { if (filter && !('spell_' + id).includes(filter) && filter !== 'spells') continue; if (!P[id]) continue; out.push({ name: 'spell_' + id, ...bakeSpell(id) }); }
+  for (const id of Object.keys(SPELLS)) { if (filter && !('spell_' + id).includes(filter) && filter !== 'spells') continue; if (!P[id]) continue; out.push({ name: 'spell_' + id, ...bakeSpell(id) }); if (id === 'nighttide') out.push({ name: 'spell_nighttide_low', ...bakeSpell(id, true) }); }   // (the giant from the blow on, for a low screen: only a phone loads it)
   return out;
 }
 

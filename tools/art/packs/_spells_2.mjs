@@ -63,9 +63,10 @@ P.stormcall = (add) => {
   for (let i = 0; i < 4; i++) add('cloud', bank(W, HH, cx, by, 112, 34, 9, dark, i / 4, 11 + i * 4), cx, 30);
   { const im = bank(W, HH, cx, by, 112, 34, 9, litR, 0.1, 11, 0, { flash: 1 }); for (let k = 0; k < 4; k++) fork(im, 34 + k * 50, 24 + 8 * (k & 1), 62 + k * 46, 42 - 10 * (k & 1), { w: 2, w1: 1, forks: 2, seed: k + 5, amp: 6, n: 5 }); add('cloudlit', im, cx, 30); }
   const w2 = 150, h2 = 116, c = 75, gy = 110;
+  const FOOT = [[-54, 5], [-46, 26], [-27, 50], [25, 54], [48, 22], [55, 6]];   // the bolt's foot runs out over the floor in forks, as wide as it kills
   for (let i = 0; i < 8; i++) {
     const im = box(w2, h2);
-    if (i === 0) { const hf = heat(w2, h2); hf.stamp((x, y) => { const dx = x - c, dy = gy - y; if (dy < 0) return 0; const a = Math.atan2(dy, dx), sp = 1 + 0.5 * Math.pow(Math.abs(Math.sin(a * 5.5 + 0.3)), 8) + 0.26 * Math.pow(Math.abs(Math.sin(a * 9 + 1)), 5), d = Math.hypot(dx / 50, dy / 62) / sp; return d < 1 ? 1.2 - d * 1.1 : 0; }, 0, 0, w2, gy); im.blit(clean(hf.img([S[0], S[1], S[2], S[3]], [0.09, 0.16, 0.27, 0.42])), 0, 0); }
+    if (i === 0) { const hf = heat(w2, h2); hf.stamp((x, y) => { const v = (gy - y) / 92; if (v < 0 || v > 1) return 0; const w = 1 + 27 * Math.pow(1 - v, 2.7) + (vnoise(y / 5, x < c ? 2 : 9, 5) - 0.5) * 5 * (1 - v), d = Math.abs(x + 0.5 - c) / w; return d < 1 ? 1.15 - d * 1.1 : 0; }, 0, 0, w2, gy); hf.blob(c, gy, 40, 7, 1); im.blit(clean(hf.img([S[0], S[1], S[2], S[3]], [0.09, 0.16, 0.27, 0.42])), 0, 0); FOOT.forEach(([x, y], k) => fork(im, c + Math.sign(x) * 8, gy - 4, c + x, gy - y, { w: 2, w1: 0.9, forks: 2, seed: 3 + k * 7, amp: 7 })); }
     if (i === 1 || i === 2) {   // a crown of plasma thrown up off the floor, its petals curling out
       const g = [0, 0.8, 1.05][i], hf = heat(w2, h2); for (let k = 0; k < 9; k++) { const s = (k - 4) / 4, a = -90 + s * 66; hf.lick(c + s * 26, gy, a, [0, 9, 6][i], (64 - Math.abs(s) * 14) * g * (0.8 + 0.3 * hash(k, 3, 3)), 0.2, k, { whip: 0.2, curl: s * 0.9, peak: 1.1, p: 2 }); } hf.blob(c, gy, 46, 16, 1.5); if (i === 2) hf.eat(0.3, 4, 8, 1.5); im.blit(clean(hf.img([S[0], S[1], S[2], S[3]], [0.06, 0.22, 0.44, 0.7])), 0, 0);
     }
@@ -74,6 +75,15 @@ P.stormcall = (add) => {
     if (i >= 3) for (let k = 0; k < 7; k++) puff(im, c + (k - 3) * (13 + i), gy - 8 - (i - 3) * 6 - 9 * hash(k, 1, 1), 9.5 - Math.abs(k - 3), [E.sky[1], E.cloud[1], E.cloud[2], E.cloud[3]], { die: [0.1, 0.3, 0.52, 0.7, 0.84][i - 3], seed: k + 2 });
     if (i >= 1) for (let k = 0; k < 9; k++) { const a = rad(-20 - k * 17.5), r = [0, 40, 56, 66, 72, 74, 74, 72][i] * (0.7 + 0.4 * hash(k, 9, 9)), x = c + Math.cos(a) * r, y = Math.min(gy - 3, gy - 6 + Math.sin(a) * r + i * i * 1.3); if (i < 6) facets(im, rockPts(x, y, 3.2 - i * 0.2, 5, 0.25, k, i * 50), [x - 1, y - 1], [E.sky[1], E.cloud[1], E.cloud[2], E.cloud[4], S[1]]); else im.rect(Math.round(x), Math.round(y), 2, 1, S[0]); }
     add('strike', im, c, gy);
+  }
+  // the lesser strikes: a thin foot 30 px either side, what they kill and no more
+  for (let i = 0; i < 6; i++) {
+    const w3 = 72, h3 = 76, c = 36, gy = 70, im = box(w3, h3);
+    if (i < 2) { const hf = heat(w3, h3); hf.stamp((x, y) => { const dx = x - c, dy = gy - y; if (dy < 0) return 0; const v = dy / [60, 44][i]; if (v > 1) return 0; const w = 0.8 + [14, 12][i] * Math.pow(1 - v, 2.4), d = Math.abs(dx + 0.5) / w; return d < 1 ? 1.15 - d * 1.1 : 0; }, 0, 0, w3, gy); hf.blob(c, gy, [18, 22][i], 5, 1.1); im.blit(clean(hf.img([S[0], S[1], S[2], S[3]], [0.09, 0.2, 0.36, 0.56])), 0, 0); }
+    if (i < 5) for (const [k, s] of [[0, -1], [1, -0.55], [2, 0.6], [3, 1]]) fork(im, c + s * [6, 12, 16, 20, 24][i], gy - 2, c + s * [25, 27, 28, 29, 30][i], gy - [Math.abs(s) === 1 ? 7 : 34, 0][0] * [1, 1, 0.8, 0.6, 0.4][i], { w: i < 2 ? 2 : 1, w1: 0.8, forks: 1, seed: i * 11 + k, amp: 5, n: 4, cols: i < 3 ? BOLT.storm : BOLT.deep, fcols: BOLT.deep });
+    if (i > 0) wire(im, zig(c - [0, 24, 28, 30, 30, 22][i], gy - 1, c + [0, 24, 28, 30, 30, 22][i], gy - 1, 8, 2, i * 3), 1, 1, i < 4 ? BOLT.storm : BOLT.deep, 0);
+    if (i >= 2) for (let k = 0; k < 4; k++) puff(im, c + (k - 1.5) * 13, gy - 6 - (i - 2) * 5 - 6 * hash(k, 1, 1), 6.5, [E.sky[1], E.cloud[1], E.cloud[2], E.cloud[3]], { die: [0.2, 0.42, 0.62, 0.82][i - 2], seed: k + 2 });
+    add('lesser', im, c, gy);
   }
   crater(add, 'crater', 64, 10, 4, [S[2], S[1], S[0]], [E.stone[1], E.stone[2], E.stone[4], E.stone[6]]);
 };

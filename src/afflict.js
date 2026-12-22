@@ -57,7 +57,7 @@ const STYLE = {
   frost: (x, y) => mote(x, y, 'frost', { sh: 'flake', vy: rnd(-0.2, 0.4), vx: rnd(-0.4, 0.4), life: irnd(20, 34), drag: 0.95 }),
   shock: (x, y) => mote(x, y, 'shock', { sh: 'spark', vx: rnd(-2.4, 2.4), vy: rnd(-2.4, 1.2), life: irnd(6, 11), drag: 0.86 }),
   radiance: (x, y) => mote(x, y, 'radiance', { sh: 'glint', vy: rnd(-1, -0.4), vx: rnd(-0.2, 0.2), life: irnd(18, 30), c: RAMP.radiance[4], c2: RAMP.radiance[3] }),
-  curse: (x, y) => mote(x, y, 'curse', { sh: 'thorn', vy: rnd(0.2, 0.6), vx: rnd(-0.2, 0.2), life: irnd(18, 28) }),
+  curse: (x, y) => mote(x, y, 'curse', { sh: 'thorn', vy: rnd(0.2, 0.6), vx: rnd(-0.2, 0.2), life: irnd(18, 28), c: RAMP.curse[irnd(2, 3)], c3: RAMP.curse[3] }),
   bleed: (x, y) => mote(x, y, 'bleed', { sh: 'drip', vy: rnd(0.4, 1), vx: 0, g: 0.08, life: irnd(14, 22) }),
   gust: (x, y) => mote(x, y, 'gust', { sh: 'wisp', vx: rnd(-2, 2), vy: rnd(-0.8, 0.2), life: irnd(10, 18), drag: 0.92 }),
   quake: (x, y) => mote(x, y, 'quake', { sh: 'chip', vx: rnd(-1.6, 1.6), vy: rnd(-3, -1.4), g: 0.2, life: irnd(18, 28) }),
@@ -67,6 +67,8 @@ const STYLE = {
   void: (x, y) => mote(x, y, 'void', { sh: 'dot', vy: rnd(-0.6, 0.2), vx: rnd(-0.6, 0.6), life: irnd(16, 26), c: RAMP.void[4], c2: RAMP.void[2], c3: '#140d1f' }),
 };
 export const burst = (aff, x, y, n = 6, spread = 8) => { const f = STYLE[aff]; if (f) for (let i = 0; i < n; i++) f(x + rnd(-spread, spread), y + rnd(-spread, spread)); };
+// snow blown off a foe's sides as the cold takes it: off its outline and away, never white stars on its body
+const flurry = (e, n) => { const b = boxOf(e); for (let i = 0; i < n; i++) { const d = i & 1 ? 1 : -1; mote(b[0] + b[2] / 2 + d * (b[2] / 2 + rnd(5, 11)), b[1] + rnd(0, b[3] * 0.9), 'frost', { sh: 'flake', vx: d * rnd(0.2, 1), vy: rnd(-0.3, 0.4), life: irnd(20, 34), drag: 0.95 }); } };
 
 // ---------------------------------------------------------------- arcs: a jagged bolt between two points, drawn for a few ticks
 // a bolt between two points: a white core that thins toward its far end, the ramp's light along its lower side and a deeper step round
@@ -168,8 +170,8 @@ export function afflict(e, aff, pow, o = {}) {
     // (one just thawed, or just cracked free of the stone, takes that gauge half as fast for four seconds; a familiar's gust
     // draws a foe in to him, never out of his reach; a void familiar sips one mana, and what it strikes goes quiet a moment)
     case 'frost':
-      if (a.frozen) break; a.chill = Math.min(LORD(e) ? 99 : 100, (a.chill || 0) + 34 * k * ((a.thawAt || 0) > G.tick ? 0.5 : 1)); e.slow = Math.max(e.slow || 0, LORD(e) ? 24 : 50); burst('frost', mx, my, 4, 8);
-      if (a.chill >= 100) { a.frozen = 130; a.chill = 0; e.vx = 0; sfx('clang'); burst('frost', mx, my, 10, 12); }
+      if (a.frozen) break; a.chill = Math.min(LORD(e) ? 99 : 100, (a.chill || 0) + 34 * k * ((a.thawAt || 0) > G.tick ? 0.5 : 1)); e.slow = Math.max(e.slow || 0, LORD(e) ? 24 : 50); flurry(e, 4);
+      if (a.chill >= 100) { a.frozen = 130; a.chill = 0; e.vx = 0; sfx('clang'); flurry(e, 10); }
       break;
     case 'shock': {
       if (!LORD(e) && !o.light) e.stun = Math.max(e.stun || 0, 10); a.zap = 20; burst('shock', mx, my, 6, 6);
@@ -221,12 +223,12 @@ export function afflictTick(e) {
   if (a.flares) { for (const f of a.flares) if (--f.t === 0) { tick(f.dmg, RAMP.radiance[4]); for (let i = 0; i < 8; i++) mote(mx + rnd(-3, 3), b[1] + b[3], 'radiance', { sh: 'glint', vx: rnd(-0.3, 0.3), vy: rnd(-3, -1.4), life: irnd(14, 22), c: RAMP.radiance[4], c2: RAMP.radiance[3] }); (G.flares || (G.flares = [])).push({ x: mx, y: b[1] + b[3], h: b[3] + 16, t: 0 }); } a.flares = a.flares.filter((f) => f.t > 0); if (!a.flares.length) a.flares = null; }
   if (!alive(e)) return false;
   if (a.zap > 0) { a.zap--; if (onScreen && a.zap % 4 === 0) { const x0 = b[0] + rnd(2, b[2] - 2), y0 = b[1] + rnd(2, b[3] - 2); arc(x0, y0, x0 + rnd(-12, 12), y0 + rnd(-12, 12), 'shock', 4); } }
-  if (a.curse > 0) { a.curse--; if (onScreen && G.tick % 9 === 0) STYLE.curse(mx + rnd(-6, 6), b[1] - 4); }
+  if (a.curse > 0) { a.curse--; if (onScreen && G.tick % 9 === 0) STYLE.curse(mx + (irnd(0, 1) ? 1 : -1) * rnd(8, 13), b[1] - 8); }
   if (a.chill > 0) { a.chill = Math.max(0, a.chill - 0.3); if (onScreen && G.tick % 7 === 0) STYLE.frost(b[0] + rnd(0, b[2]), b[1] + rnd(0, b[3])); }
   if (a.grey > 0) a.grey = Math.max(0, a.grey - 0.25);
   if (a.blood > 0) { a.blood = Math.max(0, a.blood - 0.15); if (onScreen && a.blood > 40 && G.tick % 6 === 0) STYLE.bleed(b[0] + rnd(2, b[2] - 2), b[1] + rnd(b[3] * 0.2, b[3] * 0.7)); }
   if (a.burst > 0) a.burst--;
-  if (a.frozen > 0) { if (--a.frozen === 0) { a.thawAt = G.tick + 240; burst('frost', mx, b[1] + b[3] / 2, 10, 10); sfx('clang'); } e.vx = 0; return true; }
+  if (a.frozen > 0) { if (--a.frozen === 0) { a.thawAt = G.tick + 240; flurry(e, 10); sfx('clang'); } e.vx = 0; return true; }
   if (a.stoned > 0) { if (--a.stoned === 0) { a.crackAt = G.tick + 240; burst('stone', mx, b[1] + b[3] / 2, 10, 10); sfx('thud'); } e.vx = 0; return true; }
   return false;
 }
@@ -256,7 +258,7 @@ export function updateAfflict() {
 export const resetAfflict = () => { G.aparts = []; G.arcs = []; G.hazards = []; G.streams = []; G.flares = []; G.meets = []; };
 
 // ---------------------------------------------------------------- drawing: what lives on each foe, then everything loose
-const HELD = [[0.04, 0.34, -1, 10], [0.98, 0.3, 1, 11], [0.3, 0.06, -0.7, 9], [0.74, 0.04, 0.5, 11], [0.02, 0.7, -1, 8], [1, 0.66, 1, 8]];   // where the ice stands out of a frozen foe: across, down, its lean, its length
+const HELD = [[-0.08, 0.34, -1, 10], [1.08, 0.3, 1, 11], [-0.08, 0.7, -1, 8], [1.08, 0.66, 1, 8]];   // where the ice stands out of a frozen foe, at its sides alone (its face and body stay clear): across, down, its lean, its length
 export function drawAfflict(ctx, cx, cy) {
   for (const h of G.hazards || []) drawHazard(ctx, h, cx, cy);
   for (const e of G.enemies) {
@@ -266,7 +268,7 @@ export function drawAfflict(ctx, cx, cy) {
       const big = b[3] > 60 ? 5 : 0; for (const [u, v, l, h] of HELD) A.put(ctx, A.spike('frost', h + big, l), x0 + u * b[2], y0 + v * b[3]); A.put(ctx, A.skirt('frost', Math.min(120, b[2] + 6)), x0 + b[2] / 2, y0 + b[3]);
     }
     if (a.stoned) { for (let k = 0; k < 4; k++) A.put(ctx, A.fissure('stone', k), x0 + b[2] * [0.36, 0.62, 0.3, 0.64][k], y0 + b[3] * [0.22, 0.4, 0.6, 0.78][k]); A.put(ctx, A.skirt('stone', Math.min(120, b[2] + 4)), x0 + b[2] / 2, y0 + b[3]); }   // split where the grey has it, and rooted in its own rubble
-    if (a.curse > 0 && (a.curse > 60 || (a.curse >> 2) & 1)) A.put(ctx, A.sigil('curse', (G.tick >> 3) % 6), x0 + b[2] / 2, y0 - 13 + Math.sin(G.tick * 0.1) * 1.5);   // an eye over its head in a turning crown of thorns; it blinks
+    if (a.curse > 0 && (a.curse > 60 || (a.curse >> 2) & 1)) A.put(ctx, A.sigil('curse', (G.tick >> 3) % 6), x0 + b[2] / 2, y0 - 16 + Math.sin(G.tick * 0.1) * 1.5);   // a small eye over its head in a turning crown of thorns; it blinks
     const gauge = LORD(e) ? null : a.chill > 0 && !a.frozen ? ['frost', a.chill] : a.grey > 0 && !a.stoned ? ['stone', a.grey] : a.blood > 0 ? ['bleed', a.blood] : null;
     if (gauge && gauge[1] > 8) {   // how near it is to freezing, turning to stone or bursting: a short vial under its feet
       const R = RAMP[gauge[0]], w = 16, gx = x0 + Math.round(b[2] / 2) - 8, gy = y0 + b[3] + 3, f = Math.max(1, Math.round((w * gauge[1]) / 100));

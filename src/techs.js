@@ -260,6 +260,15 @@ function prime() {
   if (key !== aheadOf) { aheadOf = key; ahead = [s.equip, s.equip2].flatMap((id) => { const w = WEAPONS[id]; return w && w.tech && AHEAD[w.tech] ? AHEAD[w.tech](w.aff) : []; }); }
   if (ahead && ahead.length && !(G.tick & 3) && !(G.tfx && G.tfx.length)) ahead.shift()();
 }
+// the spectral host runs behind him and behind the dead it runs down (called from drawSpellsUnder in src/spellfx.js), a picture
+// for every 4 px it covers, as his own run has it, so its feet hold the floor
+export function drawTechsUnder(ctx, cx, cy) {
+  const H = ART.atlases.hero, run = H && H.anims.run; if (!run) return;
+  for (const o of G.tfx || []) {
+    if (o.kind !== 'host' || o.t < o.at) continue; const x = o.x - cx, y = o.y - cy, aff = o.aff || 'radiance', left = o.life - o.t, s = spectre(run.frames[Math.floor(o.t * 1.25) % run.frames.length], o.f < 0, aff, left > 10 ? 0 : left > 5 ? 1 : 2);
+    if (left > 8) A.put(ctx, A.spear(aff, o.f, (o.t >> 2) & 1), x + o.f * 3, y - 14 - ((o.t >> 2) & 1)); if (s) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy);
+  }
+}
 export function drawTechs(ctx, cx, cy) {
   prime();
   for (const o of G.tfx || []) {
@@ -283,7 +292,6 @@ export function drawTechs(ctx, cx, cy) {
       case 'drill': { const P = G.player; A.put(ctx, A.drill(o.aff, o.f, o.t % 6), P.x - cx + o.f * 16, P.y - 32 - cy); break; }
       case 'vortex': A.put(ctx, A.vortex(o.aff, (o.t >> 1) % 6), x, y); break;
       case 'orbit': case 'soul': { const dx = o.kind === 'orbit' ? -Math.sin(o.a) : o.vx || 0, dy = o.kind === 'orbit' ? Math.cos(o.a) * 0.45 : o.vy || 0; A.put(ctx, A.soul(o.aff, ((Math.round((Math.atan2(-dy, -dx) / (Math.PI * 2)) * 16) % 16) + 16) % 16, (o.t >> 2) % 3), x, y); break; }
-      case 'host': if (o.t >= o.at) { const H = ART.atlases.hero, run = H && H.anims.run; if (!run) break; const fr = run.frames[Math.floor(o.t / 3) % run.frames.length], left = o.life - o.t, s = spectre(fr, o.f < 0, o.aff || 'radiance', left > 10 ? 0 : left > 5 ? 1 : 2); if (left > 8) A.put(ctx, A.spear(o.aff || 'radiance', o.f, (o.t >> 2) & 1), x + o.f * 3, y - 14 - ((o.t >> 2) & 1)); if (s) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); } break;
       case 'iai': { if (o.t < 3) { const s = A.iai(o.aff, o.f, 0), w = Math.min(o.len, o.t * 120); if (s.c && w) { const n = Math.min(s.c.width, w), sx = o.f > 0 ? 0 : s.c.width - n; ctx.drawImage(s.c, sx, 0, n, s.c.height, Math.round(x) - s.ox + sx, Math.round(y) - s.oy, n, s.c.height); } } else A.put(ctx, A.iai(o.aff, o.f, o.t < 6 ? 1 : o.t < 9 ? 2 : o.t < 13 ? 3 : o.t < 18 ? 4 : 5), x, y); break; }
       case 'whirl': { const P = G.player; A.put(ctx, A.whirl(o.aff, (o.t >> 1) & 7), P.x - cx, P.y - cy); break; }
     }

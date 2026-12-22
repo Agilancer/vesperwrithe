@@ -16,6 +16,7 @@ import { floorAt, solid } from './world.js';
 import { smite, foes, foeBox } from './enemies.js';
 import { voice } from './audio.js';
 import { number } from './fx.js';
+import { drawTechsUnder } from './techs.js';   // (a cycle, but only called at run time)
 
 // ---------------------------------------------------------------- colours (master palette, as the painters use them)
 // particle ramps run bright to dark: a particle walks down its ramp as it ages
@@ -116,7 +117,7 @@ function syncLights() {
 
 // ---------------------------------------------------------------- screen moments
 let FL = null;   // a flash over the whole view, coming down in dithered steps
-const flash = (col, lv = 12, step = 2) => { const now = FL ? FL.lv - 4 * Math.floor((G.tick - FL.t0) / FL.step) : 0; if (lv >= now) FL = { col, lv: Math.min(col === '#ffffff' || col === '#fffbe6' ? 10 : col === '#fff3a8' || col === '#fff6c4' || col === '#cfeeff' ? 8 : 6, lv), step, t0: G.tick }; };   // counted in G.tick, so it fades through a hit-stop
+const flash = (col, lv = 12, step = 2) => { const now = FL ? FL.lv - 4 * Math.floor((G.tick - FL.t0) / FL.step) : 0; if (lv >= now) FL = { col, lv: Math.min(col === '#ffffff' || col === '#fffbe6' ? 8 : col === '#fff3a8' || col === '#fff6c4' || col === '#cfeeff' ? 8 : 6, lv), step, t0: G.tick }; };   // counted in G.tick, so it fades through a hit-stop
 const shake = (n) => { G.shake = Math.max(G.shake || 0, n); };
 const freeze = (n) => { G.freeze = Math.max(G.freeze || 0, n); };
 
@@ -250,7 +251,7 @@ export function resetSpells() { G.casts = []; P.length = 0; FX = []; DEC = []; T
 let warm = null;
 export function updateSpells() {
   const p = G.player, eq = G.save && G.save.eq && G.save.eq.spell; FZ = foes();
-  if (eq && SPELLS[eq]) { const a = AT(eq); if (need(a)) prewarm(a); }
+  if (eq && SPELLS[eq]) { const a = AT(eq); if (need(a)) { prewarm(a); if (eq === 'nighttide' && VH() < 240 && (ART.atlases[a] || {}).warm && need(LOW)) prewarm(LOW); } }
   for (const c of G.casts) {
     c.t++; need(c.a);
     if (c.t < c.w) { windup(c, p); continue; }
@@ -287,6 +288,7 @@ export function drawSpellsUnder(ctx, cx, cy) {
   let dk = 0, tint = null; for (const c of G.casts) { dk = Math.max(dk, c.dk || 0); if (c.tint) tint = c.tint; }
   if (dk > 0) veil(ctx, 0, 0, VW(), VH(), '#04030c', dk);   // the light drunk out of the room (behind him and the dead)
   if (tint) veil(ctx, 0, 0, VW(), VH(), tint[0], tint[1]);
+  if (FL) { const lv = FL.lv - 4 * Math.floor((G.tick - FL.t0) / FL.step); if (lv <= 0) FL = null; else veil(ctx, 0, 0, VW(), VH(), FL.col, lv); }   // the flash lights the room, never him or the dead
   drawDecals(ctx);
   const p = G.player;
   for (const c of G.casts) {
@@ -295,7 +297,7 @@ export function drawSpellsUnder(ctx, cx, cy) {
     if (k >= 0) { if (c.t < c.w && p.onGround) { c.lx = p.x; c.ly = p.y; } if (c.lx !== undefined) fr(ctx, c.a, 'glyphF', k, c.lx, c.ly + 1); }
     if (S[c.id].under) S[c.id].under(c, ctx);
   }
-  drawFxList(ctx, true); drawWardUnder(ctx);
+  drawFxList(ctx, true); drawTechsUnder(ctx, cx, cy); drawWardUnder(ctx);
 }
 export function drawSpells(ctx, cx, cy) {
   CX = cx; CY = cy;
@@ -305,12 +307,11 @@ export function drawSpells(ctx, cx, cy) {
   }
   drawFxList(ctx, false); drawParts(ctx); drawWard(ctx);
 }
-// over everything, the front layer too: the top sprites and the flash
+// over everything, the front layer too: the top sprites
 export function drawSpellsTop(ctx, cx, cy) {
   CX = cx; CY = cy;
   for (const c of G.casts) if (c.t >= c.w && S[c.id].top) S[c.id].top(c, ctx);
   for (const f of FX) if (f.top) { const n = N(f.a, f.part), i = f.loop ? Math.floor(f.t / f.dur) % n : Math.min(n - 1, Math.floor(f.t / f.dur)); fr(ctx, f.a, f.part, i, f.x, f.y, f.flip); }
-  if (FL) { const lv = FL.lv - 4 * Math.floor((G.tick - FL.t0) / FL.step); if (lv <= 0) FL = null; else veil(ctx, 0, 0, VW(), VH(), FL.col, lv); }
 }
 
 // ---------------------------------------------------------------- shared moments
@@ -446,7 +447,9 @@ S.wintersbreath = {
     for (const z of inBox(b)) { if (tickHit(c, z, 0.34, 16, { fx: hx })) { const [mx, my] = mid(z); play(c.a, 'chip', mx + rnd(-6, 6), my + rnd(-10, 10), { dur: 4 }); } }
     if (s % 8 === 0) { const x = hx + c.face * rnd(30, 140), f = floorY(x, p.y, 40); if (f !== null) decal(c.a, 'frost', x, f, 420); }
   },
-  draw(c, ctx) { const s = since(c); if (s <= 50) fr(ctx, c.a, 'gale', (s >> 2) % 4, c.hx, c.hy, c.face < 0); },
+  // the gale blows behind the dead; before them only its mouth at his palm and one knife of ice in three
+  under(c, ctx) { const s = since(c); if (s >= 0 && s <= 50) fr(ctx, c.a, 'gale', (s >> 2) % 4, c.hx, c.hy, c.face < 0); },
+  draw(c, ctx) { const s = since(c), i = (s >> 2) % 4; if (s > 50) return; for (let k = 0; k < 3; k++) fr(ctx, c.a, 'knife', i * 3 + k, c.hx, c.hy, c.face < 0); fr(ctx, c.a, 'mouth', i, c.hx, c.hy, c.face < 0); },
 };
 
 // ================================================================ STORM
@@ -503,7 +506,7 @@ S.stormcall = {
       if (s === st.at) {
         st.pts = jag(st.x + rnd(-30, 30), G.cam.y + 30, st.x, st.y, 0.16, 6); st.br = branch(st.pts, 4, 40); st.t = 0;
         if (st.big) { flash('#ffffff', 16, 1); freeze(9); shake(18); hear('storm', 'boom'); glow(st.x, st.y - 60, 160, 'white', 40); } else { flash('#cfeeff', 8, 1); shake(8); hear('storm', 'boom'); glow(st.x, st.y - 40, 90, 'storm', 24); }
-        play(c.a, 'strike', st.x, st.y, { dur: 3 }); decal(c.a, 'crater', st.x, st.y, 600);
+        play(c.a, st.big ? 'strike' : 'lesser', st.x, st.y, { dur: 3 }); decal(c.a, 'crater', st.x, st.y, 600);
         for (const z of inBox([st.x - (st.big ? 50 : 26), st.y - 90, st.big ? 100 : 52, 92])) hit(c, z, st.big ? 1 : 0.5, { heavy: !!st.big, fx: st.x });
         burst(st.x, st.y - 6, phone() ? 12 : 26, 'storm', { a: -Math.PI / 2, spread: 1.3, sp: 4.5, g: 0.18, k: 1, life: 22 });
       }
@@ -565,6 +568,10 @@ S.sanctus = {
     const s = since(c);
     if (s < 30) fr(ctx, c.a, 'bell', clamp(3 + (s / 5 | 0), 3, 6), c.bx, c.by);
     if (s < 36) for (let k = 0; k < 3; k++) { const r = (s - k * 6) * 9; if (r > 0) sweep(ctx, c.bx, c.fy - 8, r, r * 0.3, [5, 4, 2][k] * (s > 24 ? 0.6 : 1), [['#f7d868', '#fffbe6'], ['#d9a633', '#f7d868'], ['#a8721c', '#d9a633']][k], 6 + k * 2, s < 18 ? 0.9 : 0.6, k * 0.4 + s * 0.02); }
+  },
+  // the columns stand behind the dead they fall on; only the light that splashes at their feet is before them
+  under(c, ctx) {
+    const s = since(c); if (s < 0) return;
     for (const k of c.cols) {
       const u = s - k.at; if (u < 0 || u > 40) continue; const top = G.cam.y - 8, n = N(c.a, 'col');
       if (u < 30 || (u & 1)) { for (let y = k.y - 48; y > top - 48; y -= 48) fr(ctx, c.a, 'col', (u >> 1) % n, k.x, y); fr(ctx, c.a, 'head', (u >> 2) % 4, k.x, Math.max(top + 38, G.cam.y + 38)); }
@@ -586,8 +593,8 @@ S.haloward = {
   // a shaft of light pours down on him and a great halo comes down it, breaks in three, and the three turn about him
   w: 16,
   go(c, p) { c.dur = 40; G.buffs.ward = { t: c.sp.time, pow: c.sp.def, thorns: 0, el: 'holy', id: c.id, age: -24 }; play(c.a, 'shaft', p.x, p.y, { dur: 6, under: true, follow: () => [G.player.x, G.player.y] }); flash('#fff6c4', 3, 2); hear('holy', 'boom'); glow(p.x, p.y - 40, 90, 'holy', 30); },
-  tick(c, p) { const s = since(c); if (s < 24) { lite(p.x, p.y - 60, 60, 'holy'); if (s % 2 === 0) spawn(p.x + rnd(-14, 14), p.y - rnd(60, 160), 0, 1.2, 'holy', 30, { k: 2 }); } if (s === 22) { burst(p.x, p.y - 64, 14, 'holy', { sp: 2.4, k: 2 }); shake(3); } },
-  draw(c, ctx) { const s = since(c), p = G.player; if (s < 24) fr(ctx, c.a, 'big', Math.min(5, s >> 2), p.x, p.y - 130 + s * 2.8); },
+  tick(c, p) { const s = since(c); if (s < 24) { lite(p.x, p.y + HALO + 10, 60, 'holy'); if (s % 2 === 0) spawn(p.x + rnd(-14, 14), p.y - rnd(60, 160), 0, 1.2, 'holy', 30, { k: 2 }); } if (s === 22) { burst(p.x, p.y + HALO, 14, 'holy', { sp: 2.4, k: 2 }); shake(3); } },
+  draw(c, ctx) { const s = since(c), p = G.player; if (s < 24) fr(ctx, c.a, 'big', Math.min(5, s >> 2), p.x, p.y + HALO - 68 + s * 2.8); },
 };
 
 // ================================================================ DARK
@@ -603,9 +610,19 @@ S.shadebolt = {
 };
 // a giant of night stands up out of a pool behind him and brings its blade down across the room
 const GT = [6, 6, 6, 16, 3, 3, 4, 20, 8, 8];
+// on a low screen (a phone) he would stand with his head over the top of it: there he stands waist deep in his pool, SUNK
+// px down in each of his first six pictures, cut off along the water. From the blow on he has pictures of his own (the
+// atlas LOW: his arm reaches out flatter from down there), so the sword comes down on the same stones
+const LOW = 'spell_nighttide_low', SUNK = [0, 32, 64, 64, 64, 64];
+function giantLow(ctx, c) {
+  const i = c.gi, own = i > 5 && need(LOW); if (own) { fr(ctx, LOW, 'giant', i - 6, c.gx, c.gy, c.gf < 0); return; }
+  const x = Math.round(c.gx - CX), y = Math.round(c.gy - CY); ctx.save(); ctx.beginPath(); ctx.rect(x - 400, y - 400, 800, 400);
+  [108, 100, 86, 66, 40].forEach((w, k) => ctx.rect(x - w / 2, y + k, w, 1));
+  ctx.clip(); fr(ctx, c.a, 'giant', i, c.gx, c.gy + (SUNK[i] ?? 64), c.gf < 0); ctx.restore();
+}
 S.nighttide = {
   w: 24,
-  wind: (c, p, u) => { c.dk = Math.round(u * 7); c.gx = clamp(p.x - p.face * 40, G.cam.x + 56, G.cam.x + VW() - 56); c.gy = floorY(c.gx, p.y) ?? p.y; },
+  wind: (c, p, u) => { c.dk = Math.round(u * 7); c.gx = clamp(p.x - p.face * 40, G.cam.x + 56, G.cam.x + VW() - 56); c.gy = floorY(c.gx, p.y) ?? p.y; c.low = c.gy - G.cam.y < 205; if (c.low) need(LOW); },
   windDraw: (c, ctx) => fr(ctx, c.a, 'pool', Math.min(4, (c.t / 4) | 0), c.gx, c.gy),
   go(c, p) { c.dur = 90; c.gf = c.face; c.dk = 7; },
   tick(c, p) {
@@ -622,7 +639,7 @@ S.nighttide = {
     if (i >= 8) c.dk = Math.max(0, 7 - (s - acc));
     if (i >= GT.length) c.done = true;
   },
-  under(c, ctx) { if (c.t >= c.w && c.gi < GT.length) { fr(ctx, c.a, 'pool', 4, c.gx, c.gy); fr(ctx, c.a, 'giant', c.gi, c.gx, c.gy, c.gf < 0); } },
+  under(c, ctx) { if (c.t >= c.w && c.gi < GT.length) { fr(ctx, c.a, 'pool', 4, c.gx, c.gy); if (c.low) giantLow(ctx, c); else fr(ctx, c.a, 'giant', c.gi, c.gx, c.gy, c.gf < 0); } },
 };
 S.gravehands = {
   w: 16,
@@ -636,7 +653,7 @@ S.gravehands = {
       if (u < 60) lite(h.x, h.y - 10, 36, 'dark'); if (u > 14 && u < 50 && h.z && !h.z.dead) h.x += (h.z.x - h.x) * 0.2; }
   },
   under(c, ctx) { const s = since(c); if (s < 0) return; for (const h of c.spots) { const u = s - h.at; if (u < 0) continue; if (u < 50) fr(ctx, c.a, 'pool', Math.min(4, u >> 1), h.x, h.y); else if (u < 62) fr(ctx, c.a, 'poolfade', Math.min(2, (u - 50) >> 2), h.x, h.y); } },
-  draw(c, ctx) { const s = since(c); for (const h of c.spots) { const u = s - h.at - 6; if (u < 0 || u >= 50) continue; const i = u < 20 ? Math.min(4, u >> 2) : u < 38 ? 5 : Math.min(7, 6 + ((u - 38) >> 3)); fr(ctx, c.a, 'hand', i, h.x, h.y); } },
+  draw(c, ctx) { const s = since(c); for (const h of c.spots) { const u = s - h.at - 2; if (u < 0 || u >= 50) continue; const i = u < 20 ? Math.min(4, u >> 2) : u < 38 ? 5 : Math.min(7, 6 + ((u - 38) >> 3)); fr(ctx, c.a, 'hand', i, h.x, h.y); } },
 };
 // the black sun: it drifts, drinks the light, pulls them in, and falls in on itself
 S.umbralorb = {
@@ -653,13 +670,14 @@ S.umbralorb = {
       onHit: () => {},
       onEnd: (c, q) => {
         c.cx = q.x; c.cy = q.y; c.ct = 0; play(c.a, 'collapse', q.x, q.y, { dur: 3, top: true }); hear('dark', 'boom');
-        setTimeout0(c, 6, () => { flash('#fffbe6', 16, 2); freeze(9); shake(16); glow(q.x, q.y, 160, 'white', 30); for (const z of FZ) { const [mx, my] = mid(z); if (Math.hypot(mx - q.x, my - q.y) < 120) hit(c, z, 2.2, { heavy: true, fx: q.x, again: true }); } burst(q.x, q.y, phone() ? 16 : 34, 'dark', { sp: 5, k: 1, life: 26 }); decalAt(c.a, 'scar', q.x, q.y, 120, 600); });
+        setTimeout0(c, 6, () => { c.ring = c.t; flash('#fffbe6', 16, 2); freeze(9); shake(16); glow(q.x, q.y, 160, 'white', 30); for (const z of FZ) { const [mx, my] = mid(z); if (Math.hypot(mx - q.x, my - q.y) < 120) hit(c, z, 2.2, { heavy: true, fx: q.x, again: true }); } burst(q.x, q.y, phone() ? 16 : 34, 'dark', { sp: 5, k: 1, life: 26 }); decalAt(c.a, 'scar', q.x, q.y, 120, 600); });
         c.dk = 0; c.hold = false;
       } });
   },
   tick(c) { if (c.later) for (const l of c.later) if (!l.done && since(c) >= l.at) { l.done = true; l.fn(); } },
   // round the black sun: a ring of stolen light turning (the far side behind it, the near side across it), and a halo
   draw(c, ctx) {
+    if (c.ring) { const u = c.t - c.ring; if (u < 12) { const r = 120 + u * 0.6, w = [9, 8, 7, 5.4, 4, 3][u >> 1]; sweep(ctx, c.cx, c.cy, r, r, w, u < 4 ? ['#ae46a8', '#fffbe6'] : ['#82248a', '#da86c8'], 5, u < 4 ? 0.94 : 0.94 - u * 0.05, u * 0.05); } }   // its last breath goes out as far as it kills
     const q = c.orb; if (!q || q.dead) return; const t = q.t, R = Math.min(30, 12 + t * 0.5);
     sweep(ctx, q.x, q.y, R * 2.1, R * 0.56, 3 + R / 12, ['#350a42', '#82248a'], 3, 0.86, t * 0.16, { half: -1 }); sweep(ctx, q.x, q.y, R * 1.6, R * 0.42, 2 + R / 16, ['#82248a', '#da86c8'], 2, 0.8, t * 0.24, { half: -1 });
     disc0(ctx, q.x, q.y, R * 0.94 + 1.5, '#581466'); disc0(ctx, q.x, q.y, R * 0.94, '#04030c');
@@ -754,12 +772,12 @@ S.razorwind = {
   windDraw: (c, ctx) => fr(ctx, c.a, 'swirl', (c.t >> 1) % 3, c.hx, c.hy),
   go(c, p) { c.dur = 60; c.waves = 0; },
   tick(c, p) {
-    const s = since(c); if (s % 7 || c.waves >= 3) return; c.waves++; const [hx] = handOf(p), y0 = p.y;
+    const s = since(c); if (s % 7 || c.waves >= 3) return; c.waves++; const [hx] = handOf(p), y0 = p.y, wave = { cut: 0 };
     [['bladeL', -44, 7.6], ['bladeM', -22, 8.4], ['bladeS', -62, 9.2], ['bladeS', -8, 8.8]].forEach(([part, dy, v], k) => {
-      proj(c, { x: hx + p.face * k * 6, y: y0 + dy + rnd(-4, 4), vx: p.face * v, part, dur: 2, life: 70, r: part === 'bladeL' ? 12 : part === 'bladeM' ? 9 : 6, pierce: true, idx: (q) => (q.t >> 1) % 3,
-        emit: (c, q) => { if (k === 0) lite(q.x, q.y, 30, 'wind'); if (q.t % 3 === 0) spawn(q.x - p.face * 14, q.y + rnd(-6, 6), -p.face * 0.5, 0, 'wind', 12, { k: 1 }); },
-        onHit: (c, q, z) => { if (hit(c, z, 0.32, { again: true, fx: q.x - q.vx * 4 })) { const [mx, my] = mid(z); play(c.a, 'cut', mx, my + rnd(-10, 10), { dur: 2, flip: Math.random() < 0.5 }); hear('wind', 'hit'); shake(2); } },
-        onEnd: (c, q, how) => { if (how === 'wall') { decal(c.a, 'gash', q.x - q.vx, q.y, 420); burst(q.x, q.y, 6, 'wind', { sp: 2, k: 1 }); } } });
+      proj(c, { x: hx + p.face * k * 6, y: y0 + dy + rnd(-4, 4), vx: p.face * v, part, dur: 2, life: 70, r: part === 'bladeL' ? 12 : part === 'bladeM' ? 9 : 6, pierce: true, hide: k > 1, idx: (q) => (q.t >> 1) % 3,   // four strike; the two great ones are seen, so the dead are too
+        emit: (c, q) => { if (k === 0) lite(q.x, q.y, 30, 'wind'); if (k < 2 && q.t % 3 === 0) spawn(q.x - p.face * 14, q.y + rnd(-6, 6), -p.face * 0.5, 0, 'wind', 12, { k: 1 }); },
+        onHit: (c, q, z) => { if (hit(c, z, 0.32, { again: true, fx: q.x - q.vx * 4 })) { if (!wave.cut++) { const [mx, my] = mid(z); play(c.a, 'cut', mx, my + rnd(-10, 10), { dur: 2, flip: Math.random() < 0.5 }); } hear('wind', 'hit'); shake(2); } },
+        onEnd: (c, q, how) => { if (how === 'wall' && k < 2) { decal(c.a, 'gash', q.x - q.vx, q.y, 420); burst(q.x, q.y, 6, 'wind', { sp: 2, k: 1 }); } } });
     });
     hear('wind', 'cast');
   },
@@ -839,7 +857,7 @@ S.bulwark = {
   w: 14,
   wind: (c, p, u) => { if (u > 0.5) shake(2); if (c.t % 3 === 0) for (const dx of [34, -32]) spawn(p.x + dx * c.face + rnd(-14, 14), p.y - 2, 0, -rnd(1, 2), 'dust', 14, { g: 0.2, s: 2, fy: p.y }); },
   go(c, p) {
-    c.dur = 24; const f = c.face, walls = [{ dx: 34 * f, hp: 3, max: 3, t: 0 }, { dx: -32 * f, hp: 2, max: 2, t: 0, back: 1, low: 1 }];
+    c.dur = 24; const f = c.face, walls = [{ dx: 34 * f, hp: 3, max: 3, t: 0 }, { dx: -32 * f, hp: 2, max: 2, t: 0, low: 1 }];
     G.buffs.ward = { t: c.sp.time, pow: c.sp.def, thorns: 0, el: 'earth', id: c.id, slabs: walls }; shake(10); hear('earth', 'boom');
     for (const s of walls) { const x = p.x + s.dx, y = p.y; play(c.a, 'dust', x, y, { dur: 4 }); for (let k = 0; k < 3; k++) play(c.a, 'block', x + rnd(-16, 16), y - 6, { loop: 30, dur: 2 + (k % 2), vx: Math.sign(s.dx) * rnd(0.5, 2.4), vy: -rnd(3, 5.5), g: 0.3, fy: y });
       for (const z of inBox([x - 24, y - 100, 48, 100])) hit(c, z, 0.6, { heavy: true, fx: p.x, push: 4.5 }); glow(x, y - 50, 60, 'earth', 16); }
@@ -853,7 +871,8 @@ function updateWard(p) {
       if (w.t === 18) for (const s of w.slabs) if (s.hp > 0) { s.hp = 0; s.gone = 0; }
       if (!w.slabs.some((s) => s.hp > 0 || (s.gone || 0) < 16)) w.t = 1; }
     if (w.id === 'sanguineward' && w.age % 6 === 0) spawn(p.x + rnd(-14, 14), p.y - rnd(10, 50), 0, 0.5, 'blood', 20, { k: 0 });
-    if (w.id === 'haloward' && w.age % 10 === 0) spawn(p.x + rnd(-10, 10), p.y - 62, 0, 0.4, 'holy', 30, { k: 2 }); }
+    if (w.id === 'haloward' && w.age % 10 === 0) spawn(p.x + rnd(-10, 10), p.y + HALO - LIFT, 0, 0.4, 'holy', 30, { k: 2 });
+    if (w.id === 'haloward') LIFT += clamp((G.prompt ? 24 : 0) - LIFT, -2, 2); }
   if (h && h.id) { h.age = (h.age || 0) + 1; if (Math.abs(p.vx) > 1 && p.onGround && h.age % 3 === 0) spawn(p.x - p.face * 8, p.y - rnd(6, 44), -p.face * rnd(1, 3), 0, 'wind', 14, { k: 1 }); if (Math.abs(p.vx) > 1 && p.onGround && h.age % 10 === 0) play(AT('tailwind'), 'puff', p.x - p.face * 10, p.y, { dur: 3, flip: p.face < 0 }); }
 }
 // a foe's missile meeting a standing slab of the Bulwark: the slab takes it (and cracks) instead of him
@@ -876,26 +895,29 @@ export function wardStruck(fromX) {
 }
 // leaves caught in the wind about him, going up it: the ones on the far side behind him, the near ones before him
 function leaves(ctx, p, h, near) { for (let k = 0; k < 6; k++) { const a = h.age * 0.13 + k * 1.05, u = ((h.age * 1.1 + k * 17) % 96) / 96; if ((Math.sin(a) > 0) !== near) continue; fr(ctx, AT('tailwind'), 'leaf', ((h.age >> 2) + k) % 8, p.x + Math.cos(a) * (24 + u * 8), p.y - 8 - u * 92); } }
-// the three halos turning about him at his brow: face-on before and behind him, edge-on at his sides
-function halos(ctx, p, w, near) { const t = w.age || 0; if (t < 0) return; for (let k = 0; k < 3; k++) { const th = t * 0.06 + (k * Math.PI * 2) / 3; if ((Math.sin(th) > 0) !== near) continue; fr(ctx, AT('haloward'), 'halo', Math.min(3, Math.floor(Math.abs(Math.cos(th)) * 4)), p.x + Math.cos(th) * 24, p.y - 62 + Math.sin(th) * 6); } }
+// the three halos turning over his head: face-on before and behind it, edge-on at its sides. They hang clear of his face,
+// and rise out of the way of a prompt that comes up over him
+const HALO = -90; let LIFT = 0;
+function halos(ctx, p, w, near) { const t = w.age || 0; if (t < 0) return; for (let k = 0; k < 3; k++) { const th = t * 0.06 + (k * Math.PI * 2) / 3; if ((Math.sin(th) > 0) !== near) continue; fr(ctx, AT('haloward'), 'halo', Math.min(3, Math.floor(Math.abs(Math.cos(th)) * 4)), p.x + Math.cos(th) * 24, p.y + HALO - LIFT + Math.sin(th) * 4); } }
+// the six thorns standing off him: a wide ring he shows whole inside of, those over his head behind him
+function thorns(ctx, p, w, near) { const t = w.age || 0; for (let k = 0; k < 6; k++) { const th = t * 0.06 + (k * Math.PI) / 3, s = Math.sin(th); if ((s >= -0.4) !== near) continue; fr(ctx, AT('sanguineward'), 'thorn', ((Math.round(th / (Math.PI / 4)) % 8) + 8) % 8, p.x + Math.cos(th) * 34, p.y - 36 + s * 38); } }
 function drawWardUnder(ctx) {
   const p = G.player, w = G.buffs && G.buffs.ward, h = G.buffs && G.buffs.haste; if (!p || p.dead) return;
   if (h && h.id && (h.age < 60 || h.age % 120 < 36)) { fr(ctx, AT('tailwind'), 'wrapB', (h.age >> 1) % 6, p.x, p.y); leaves(ctx, p, h, false); }
-  if (w && w.id === 'bulwark') for (const s of w.slabs) if (s.back) drawSlab(ctx, s, p);
-  if (w && w.id === 'haloward' && !(w.t < 90 && (w.t & 4))) halos(ctx, p, w, false);
+  if (w && w.id === 'bulwark') for (const s of w.slabs) drawSlab(ctx, s, p);   // both walls stand behind the dead: a foe at the wall shows, and so does his tell
+  if (w && !(w.t < 90 && (w.t & 4))) { if (w.id === 'haloward') halos(ctx, p, w, false); if (w.id === 'sanguineward') thorns(ctx, p, w, false); }
 }
 function drawSlab(ctx, s, p) {
   const a = AT('bulwark'), x = p.x + s.dx, y = p.y, L = s.low ? 'low' : '';
-  if (s.hp > 0) { if (s.t < 18) fr(ctx, a, L ? 'low' : 'wall', Math.min(L ? 3 : 4, Math.floor(s.t / 4)), x, y); else if (s.hp === s.max) fr(ctx, a, L ? 'low' : 'wall', L ? 4 : 5, x, y); else fr(ctx, a, L ? 'lowcracked' : 'cracked', L ? 1 : s.hp === 2 ? 0 : 2, x, y); }
+  if (s.hp > 0) { if (s.t < 18) fr(ctx, a, L ? 'low' : 'wall', Math.min(L ? 3 : 4, Math.floor((s.t + 8) / 4)), x, y); else if (s.hp === s.max) fr(ctx, a, L ? 'low' : 'wall', L ? 4 : 5, x, y); else fr(ctx, a, L ? 'lowcracked' : 'cracked', L ? 1 : s.hp === 2 ? 0 : 2, x, y); }
   else if ((s.gone = (s.gone || 0) + 1) < 16) fr(ctx, a, L ? 'lowcrumble' : 'crumble', Math.min(L ? 1 : 3, s.gone >> (L ? 3 : 2)), x, y);
 }
 function drawWard(ctx) {
   const p = G.player, w = G.buffs && G.buffs.ward, h = G.buffs && G.buffs.haste; if (!p || p.dead) return;
   if (w && w.id) {
-    const a = AT(w.id), t = w.age || 0, fading = w.t < 90 && (w.t & 4);
+    const fading = w.t < 90 && (w.t & 4);
     if (w.id === 'haloward' && !fading) halos(ctx, p, w, true);
-    if (w.id === 'sanguineward' && !fading) for (let k = 0; k < 6; k++) { const th = t * 0.06 + (k * Math.PI) / 3, x = p.x + Math.cos(th) * 22, y = p.y - 32 + Math.sin(th) * 26; fr(ctx, a, 'thorn', ((Math.round(th / (Math.PI / 4)) % 8) + 8) % 8, x, y); }
-    if (w.id === 'bulwark') for (const s of w.slabs) if (!s.back) drawSlab(ctx, s, p);
+    if (w.id === 'sanguineward' && !fading) thorns(ctx, p, w, true);
   }
   if (h && h.id && (h.age < 60 || h.age % 120 < 36)) { fr(ctx, AT('tailwind'), 'wrapF', (h.age >> 1) % 6, p.x, p.y); leaves(ctx, p, h, true); }
 }
