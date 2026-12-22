@@ -45,6 +45,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   (`tools/art/humanoid_anims.json`), so re-keying him does not move theirs.
 - Test with `node tools/shot.mjs "<query>" <out> "<script>"` (serve first: `python tools/serve.py 8410`).
   It must report `no console errors`. Check a phone-sized run too: `... 844 390` with `touch=1`.
+- A `//` comment goes at the END of its line: set in the middle it takes the code after it along. `node tools/check_comments.mjs` must report 0 faults.
 - Nothing from the old 3D game comes back, in code, art or layout. The title screen is pixel art drawn on the game
   canvas (`src/title.js`): the owner's logo (`tools/art/title/source.png`, brought onto the master ramps by
   `tools/art/title.mjs` into `assets/title/`) alone in fog and a cold light, no castle behind it; it waits for any

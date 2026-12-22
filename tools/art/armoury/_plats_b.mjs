@@ -94,7 +94,7 @@ export function partB() {
       img.px(x, 9, I[4]); for (let y = 10; y < 13; y++) { img.px(x, y, Lt[3]); img.px(x + 1, y, Lt[4]); img.px(x - 1, y, Lt[2]); }
       for (let i = -3; i <= 3; i++) img.px(x + i, 13, idx(I, i < 0 ? 3 : 5)); img.px(x - 4, 13, I[2]); img.px(x + 4, 13, I[4]);
       for (let y = 14; y < 25; y++) { img.px(x - 1, y, Bt[1]); img.px(x, y, Bt[2]); img.px(x + 1, y, Bt[3]); img.px(x + 2, y, y < 22 ? Bt[1] : 0); }
-      for (let y = 9; y < 15; y++) { img.px(x - 3, y, Lt[2]); img.px(x - 2, y, Lt[3]); } img.px(x - 2, 14, I[5]); for (let i = -2; i <= 2; i++) img.px(x + i, 15, I[i > 0 ? 5 : 4]);   // the hanger strap and its buckle, and the scabbard's iron throat for (let y = 14; y < 16; y++) { img.px(x - 1, y, I[3]); img.px(x, y, I[4]); img.px(x + 1, y, I[5]); }
+      for (let y = 9; y < 15; y++) { img.px(x - 3, y, Lt[2]); img.px(x - 2, y, Lt[3]); } img.px(x - 2, 14, I[5]); for (let i = -2; i <= 2; i++) img.px(x + i, 15, I[i > 0 ? 5 : 4]);   // the hanger strap and its buckle, and the scabbard's iron throat
       for (let y = 23; y < 26; y++) { img.px(x - 1, y, I[2]); img.px(x, y, I[3]); img.px(x + 1, y, I[4]); }
       const h = x0 + 11;                                                                                                 // a dagger in its sheath
       img.px(h, 9, I[4]); for (let y = 10; y < 12; y++) { img.px(h, y, Lt[3]); img.px(h + 1, y, Lt[4]); } for (let i = -2; i <= 3; i++) img.px(h + i, 12, idx(I, i < 0 ? 3 : 5));

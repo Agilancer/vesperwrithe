@@ -235,7 +235,7 @@ export function chimneyBreasts() { const T = new Tx(240); ashlar(T, 0, 0, W, 240
   for (const [cx, k] of hearths) { const hw = 38, top = 190, fl = 234;
     // the firebox: dark brick, logs (their fire is live)
     T.rect(cx - hw, top, hw * 2, fl - top, at(Dp, 0)); bricks(T, cx - hw + 2, top + 4, cx + hw - 2, fl, Ir, 1, { bw: 12, bh: 6, seed: 4 + k }); for (let y = top + 6; y < fl; y++) for (let x = cx - hw + 2; x < cx + hw - 2; x++) { const d = Math.hypot((x - cx) / 34, (y - fl) / 40); if (d < 0.55) T.px(x, y, at(Fl, 1.2 + (0.55 - d) * 4)); }
-    T.rect(cx - 26, fl - 6, 52, 6, at(Wd, 1)); T.rect(cx - 22, fl - 10, 44, 4, at(Wd, 2)); T.rect(cx - 22, fl - 10, 44, 1, at(Wd, 4));   // (the fire on the logs burns live: src/hearths.js bandFires) for (const s of [-1, 1]) { T.rect(cx + s * 30 - 1, fl - 16, 3, 16, at(Ir, 3)); T.rect(cx + s * 30 - 2, fl - 18, 5, 3, at(Ir, 4)); }
+    T.rect(cx - 26, fl - 6, 52, 6, at(Wd, 1)); T.rect(cx - 22, fl - 10, 44, 4, at(Wd, 2)); T.rect(cx - 22, fl - 10, 44, 1, at(Wd, 4)); for (const s of [-1, 1]) { T.rect(cx + s * 30 - 1, fl - 16, 3, 16, at(Ir, 3)); T.rect(cx + s * 30 - 2, fl - 18, 5, 3, at(Ir, 4)); }   // (the fire on the logs burns live: src/hearths.js bandFires)
     // jambs
     for (const s of [-1, 1]) for (let y = top - 4; y < fl + 6; y++) for (let x = 0; x < 12; x++) { const xx = s < 0 ? cx - hw - 12 + x : cx + hw + x; T.px(xx, y, k === 2 ? at(Wd, 3 + (x > 8 ? 1 : x < 2 ? -1 : 0)) : at(Hl, 3 + (x > 8 ? 1 : x < 2 ? -1 : 0) - ((y - top) % 8 === 7 ? 2 : 0))); }
     T.rect(cx - hw - 18, fl + 6 - 0, hw * 2 + 36, 6 - 0, at(Hl, 4)); T.rect(cx - hw - 18, fl + 6, hw * 2 + 36, 1, at(Hl, 6));
