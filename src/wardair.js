@@ -11,7 +11,7 @@ import { G } from './state.js';
 import { box, halo } from './woodair.js';
 
 const { sin, cos, max, min, floor, round, abs } = Math, frac = (v) => v - floor(v), hash = (a, b) => frac(sin(a * 127.1 + b * 311.7) * 43758.5453);
-const W = ['#1e3c6a', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'], V = ['#2b236d', '#4b3ca2', '#755fcb', '#a896e2', '#dbdef6'];
+const W = ['#1e3c6a', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'], V = ['#2b236d', '#4b3ca2', '#755fcb', '#a896e2', '#dbdef6'], DUST = ['#5a3d32', '#7d5a3e', '#a47a48', '#c99f5e'];
 const seen = (x, y, m = 24) => x > -m && y > -m && x < G.ww + m && y < G.wh + m;
 // a mote: a plus of light, going out by steps
 const mote = (g, R, x, y, h) => { if (h > 3) { box(g, R[3], x - 1, y, 3, 1); box(g, R[4], x, y - 1, 1, 3); } else if (h > 1) box(g, R[h], x, y - 1, 1, 3); else box(g, R[h], x, y, 1, 2); };
@@ -39,12 +39,12 @@ function arc(g, [x0, y0, x1, y1], n, t, cx, cy) {
   for (let i = 1; i <= N; i++) { const u = i / N, e = sin(u * Math.PI) * 9, qx = x0 + (x1 - x0) * u, qy = y0 + (y1 - y0) * u + (hash(i + m, f) - 0.5) * 2 * e, k = max(1, round(abs(qx - px) / 2)); for (let j = 0; j < k; j += 1) { const v = j / k; box(g, a > 8 ? W[1] : f & 1 ? W[4] : W[3], round(px + (qx - px) * v - cx), round(py + (qy - py) * v - cy), 2, 1); } px = qx; py = qy; }
   if (a < 8) for (const [x, y] of [[x0, y0], [x1, y1]]) halo(g, W[3], round(x - cx), round(y - cy), 6, 0.3);
 }
-function motes(g, [x0, x1, y0, y1, n], k, t, cx, cy) {
-  for (let i = 0; i < n; i++) { const L = 420 + (i * 71) % 260, p = frac(t / L + hash(i, k)), m = floor(t / L + hash(i, k)), x = round(x0 + hash(i + m * 7, k + 1) * (x1 - x0) + sin(t * 0.011 + i * 2.3) * 11 - cx), y = round(y0 + hash(i, k + m * 3 + 2) * (y1 - y0) - p * 34 - cy); if (!seen(x, y, 4)) continue; const h = p < 0.12 || p > 0.9 ? 0 : p < 0.25 || p > 0.75 ? 2 : ((t + i * 40) >> 4) % 9 === 0 ? 4 : 3; mote(g, (i + k) % 3 ? W : V, x, y, h); }
+function motes(g, [x0, x1, y0, y1, n], k, t, cx, cy, dust) {
+  for (let i = 0; i < n; i++) { const L = 420 + (i * 71) % 260, p = frac(t / L + hash(i, k)), m = floor(t / L + hash(i, k)), x = round(x0 + hash(i + m * 7, k + 1) * (x1 - x0) + sin(t * 0.011 + i * 2.3) * 11 - cx), y = round(y0 + hash(i, k + m * 3 + 2) * (y1 - y0) - p * 34 - cy); if (!seen(x, y, 4)) continue; const h = p < 0.12 || p > 0.9 ? 0 : p < 0.25 || p > 0.75 ? 2 : ((t + i * 40) >> 4) % 9 === 0 ? 4 : 3; if (dust) { if (h) { box(g, DUST[h - 1], x, y, 2, 1); if (h > 2) box(g, DUST[h - 2], x + 1, y + 1, 2, 1); } } else mote(g, (i + k) % 3 ? W : V, x, y, h); }
 }
 function glints(g, L, t, cx, cy) {
   let n = 0; for (let i = 0; i < L.length && n < 6; i++) { const x = L[i][0] - cx, y = L[i][1] - cy; if (!seen(x, y, 4)) continue; const P = 230 + (i * 53) % 170, a = (t + floor(hash(i, 5) * P)) % P; if (a > 17) continue; n++; const r = a < 4 || a > 13 ? 1 : a < 7 || a > 10 ? 2 : 4; box(g, '#cceeee', x - r, y, r * 2 + 1, 1); box(g, '#cceeee', x, y - r, 1, r * 2 + 1); if (r > 2) box(g, '#e6f4f4', x - 1, y - 1, 3, 3); }
 }
 export function wardAir(g, A, t, cx, cy) {
-  (A.wells || []).forEach((q, n) => well(g, q, n, t, cx, cy)); for (const q of A.orrery || []) orrery(g, q, t, cx, cy); (A.held || []).forEach((q, n) => held(g, q, n, t, cx, cy)); (A.arcs || []).forEach((q, n) => arc(g, q, n, t, cx, cy)); (A.motes || []).forEach((q, n) => motes(g, q, n, t, cx, cy)); if (A.glints) glints(g, A.glints, t, cx, cy);
+  (A.wells || []).forEach((q, n) => well(g, q, n, t, cx, cy)); for (const q of A.orrery || []) orrery(g, q, t, cx, cy); (A.held || []).forEach((q, n) => held(g, q, n, t, cx, cy)); (A.arcs || []).forEach((q, n) => arc(g, q, n, t, cx, cy)); (A.motes || []).forEach((q, n) => motes(g, q, n, t, cx, cy, A.dust)); if (A.glints) glints(g, A.glints, t, cx, cy);
 }

@@ -63,20 +63,22 @@ The first request also asked for unique attack and defence patterns, and for clo
 <!-- STATE: keep this table true after every merge -->
 | # | What | State on 22 December |
 |---|---|---|
-| 1 | **Blinker and Fire Adept** (`blinker`, `emberadept`) | Begun: a painter has the task. What is pushed is on branch `foes-magi-1`, if that branch exists. With them the first four areas are complete. |
+| 1 | **The Chain Duke's Slaver** (`chainman`) | The last one left in the first four areas (six places in the Chainmarket); he was missed. Never remade, so he gets a new attack and a new guard too. He belongs to the robbers: start from `tools/art/foes/redo/thieves/`. What is pushed is on branch `foes-magi-2`, if that branch exists. |
+| 2 | **Blood Acolyte and Bone-witch** (`bloodacolyte`, `bonewitch`) | Begun: the figures passed their first look, a painter is on the clips. What is pushed is on branch `foes-magi-2`, if that branch exists. |
 
-This is a repaint, so their fights stay. They were remade before Opus 5.6 and lost their characters. `pictures/blinker_and_fire_adept_the_originals.png` (rows 4 and 5) shows who they are: a small duellist-mage in a sweeping violet feathered hat and a pink and violet patterned coat with a dagger, and a man in a
-pointed copper hood with a dark cape, a red and orange robe and an orb of fire. `..._today.png` shows what the first remake made of them: a hooded purple figure and a bald man.
+The two magi are a repaint, so their fights stay. When the Slaver is in, everyone in the first four areas who is not a knight or a lord has been done with Opus 5.6.
+**See what the first remake did to the characters** in `pictures/next_eight_originals_above_today_below.png`: a red-hooded acolyte became a bald butcher, a horned witch with a great bone became a beggar with a sack, a necromancer in green became a grave digger. `pictures/blinker_and_fire_adept_old_and_new.png` shows how it is put right: the original's character at a glance, better drawn.
+The two robed magi are a good start for other robed ones: `tools/art/foes/redo/magi/_firepriest.mjs` (hood, cape, robe, stole) and `_dandy.mjs`, both on the robbers' body `redo/rogues/_men.mjs`.
 
 ### Then, in this order
-1. **The 36 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
-   - `bloodacolyte` `bonewitch` `necromancer`; then `rimemagus` `stormmagus` `wardweaver` `blindaugur`
+1. **The 34 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
+   - `bloodacolyte` `bonewitch` (begun), `necromancer`; then `rimemagus` `stormmagus` `wardweaver` `blindaugur`
    - `scribe` `cultist` `rimescholar`; `witch` `astrologer` `illusionist` `alchemist`; `augur` `stormcaller` `thurifer`
    - `inquisitor` `boltwarden` `headsman` `brander`; `brute` `convict` `starveling`; `doll` `ballerina`
    - Black Procession 4, 7, 8, 9, 10
    - last, because nobody meets them in any room today: `apprentice` `dressform` `haemomancer` `hexer` `lichpriest`
 2. **Black Procession 26, 29, 34** (Keelborn, Moth Confessor, Thornback Basilisk). Never remade. An early try at the Keelborn turned a crowned sea-king into a boat with severed arms on it: do not look for it, start from the original.
-3. **The 261 others never remade**, family by family. My advice is to take the most met first, which is how the list is ordered: bones, heads, slimes, bats, constructs, demons, mimics, beasts, spectres, soldiery, insects, and so on. Inside a family take two to four kinds of the same build at a time, the most met first.
+3. **The 260 others never remade**, family by family. My advice is to take the most met first, which is how the list is ordered: bones, heads, slimes, bats, constructs, demons, mimics, beasts, spectres, soldiery, insects, and so on. Inside a family take two to four kinds of the same build at a time, the most met first.
    Tell the owner that this is the order, in case they would rather follow the journey.
 4. **Kinds that stand in no room today** (marked in the list) come last of all. They may be called up by others or be out of use: look before you spend anything on one.
 
@@ -114,14 +116,14 @@ Three disagreements, already settled:
 ```bash
 cd "/f/!   VESPERWRITHE/VesperWrithe Claude Files Redo"
 git fetch origin main
-git worktree add ".claude/worktrees/enemies" -b foes-magi-2 origin/main
+git worktree add ".claude/worktrees/enemies" -b foes-casters-1 origin/main
 cd "/f/!   VESPERWRITHE/VesperWrithe Claude Files Redo/.claude/worktrees/enemies"
 export NODE_PATH="$(npm root -g)" PORT=8475     # where Playwright is
 python tools/serve.py 8475     # leave it running in the background
 ```
 
 - **The original game** is revision `e9c2786`. On the owner's computer it is already checked out at `.claude/worktrees/foes-base`: read it, never change it. Elsewhere: `git worktree add ../foes-base e9c2786`.
-- To take over a half-finished branch: `git checkout -b foes-magi-1 origin/foes-magi-1`, merge `origin/main` into it, then bake.
+- To take over a half-finished branch: `git checkout -b foes-magi-2 origin/foes-magi-2`, merge `origin/main` into it, then bake.
 - For each group make a new branch `foes-<group>-<n>` from a fresh `origin/main` and push it at once, so other sessions see it is taken. Never name a branch `<area>-remake`: the room-art sessions claim areas that way.
 - Ports 8431, 8447 and 8448 belong to the session that wrote this, and other sessions hold more between 8410 and 8497. Before you trust a port, check that it serves YOUR files.
 - `cd` with the full quoted path in every command. The working folder tends to jump.
@@ -148,11 +150,13 @@ python tools/serve.py 8475     # leave it running in the background
 | Painter | `tools/art/foes/redo/<group>/KK.mjs` | `tools/art/foes/procession/redo/pNN.mjs` |
 | Fight | `src/foes/redo/KK.js` | `src/foes/procession_arts/pNN.js` |
 | Listed in | `src/foes/redo/index.js` (`index_add.py KK`) | already listed |
-| Baked by | `tools/art/packs/<group>.mjs` (copy `smallbeasts.mjs`) | already set up |
+| Baked by | a new group: `tools/art/packs/<group>.mjs` (copy `smallbeasts.mjs`). `magi`, `casters`, `gaol`, `servants` (every "again" kind but the Procession's): already set up | already set up |
 | Bake it | `node tools/bake_packs.mjs foe_rd_KK` | `node tools/bake_packs.mjs foe_procession_NN` |
 | Where it stands | the area files, unchanged | `src/foes/procession_cast.js` |
 
 - A remade kind becomes a family of its own; `KINDS[KK].was` is its old one. The old family's file and art stay, because its other kinds and the measuring tools use them.
+- A bake that names nothing now stops with an error. Look for the line `foe_rd_KK ... frames`: without it nothing was baked.
+- The bake turns any color that is not in `palette.mjs` into plain ink, so soft inner lines come out harsher than in a preview. Judge the baked sheet. `tools/art/foes/redo/magi/_ramps.mjs` shows how two kinds keep their inner lines.
 - A kind whose fight leans on the engine's own `idle` or `wait` clips needs `drill: 1` in its stats.
 - The Walker and the Mourner share the sheet `zombie`. If one ever needs a repair, bake it only with `bake_dead.mjs`.
 
