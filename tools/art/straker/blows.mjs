@@ -14,7 +14,7 @@ export function blows(def, { KNEEL, peel }) {
   const kneel = (k) => ({ ...KNEEL, hip: [KNEEL.hip[0] + (k.lean - 8) * 0.16, KNEEL.hip[1] + 1.2 - Math.max(0, k.lean - 8) * 0.05], lean: Math.max(14, k.lean + 8), hd: (k.hd || 0) - 8, cw: (k.cw || 0) * 0.5 + 24 });
   const AIRL = [[-5, 9, 58, 7, 14, 16], [-4, 11, 62, 6, 17, 22], [-8, 9, 64, 9.5, 11, 4], [-11, 9.6, 72, 11, 6.5, -10], [-10.6, 9.4, 70, 10.4, 6.6, -8], [-7.4, 8.8, 62, 8, 9.4, 4], [-6, 8.4, 58, 7, 11.6, 12]];
   const airOf = (map) => (k, i) => { const l = AIRL[map[i]]; return { air: true, hip: [0, ST], fn: [l[0], l[1], l[2]], ff: [l[3], l[4], l[5]], cw: (k.cw || 0) * 0.6 + 52, fl: (k.fl || 0) + 5, sp: -6, op: 0 }; };
-  const atk = (name, U, legs, o = {}) => def(name, U.map((k, i) => ({ handN: 'grip', ...k, ...legs(k, i), ...(k.air2 && /_air$/.test(name) ? k.air2 : {}), face: i < U.length - 2 ? 'atk' : 'n', ...(o.grip2 ? { grip2: true } : {}) })), { coat: { pre: /_air$/.test(name) ? 60 : /_crouch$/.test(name) ? 26 : 6, rip: 2, pull: 0.85, ...(o.coat || {}) } });
+  const atk = (name, U, legs, o = {}) => def(name, U.map((k, i) => ({ handN: 'grip', ...k, ...legs(k, i), ...(k.air2 && /_air$/.test(name) ? k.air2 : {}), face: i < U.length - 2 ? 'atk' : 'n', ...(o.grip2 ? { grip2: true } : {}) })), { coat: { pre: /_air$/.test(name) ? 60 : /_crouch$/.test(name) ? 26 : 6, rip: 1.2, pull: 1.15, damp: 0.78, ...(o.coat || {}) } });
 
   // ---- slash: swords, sabres, katanas. Over the shoulder and across him: the hand goes back past his ear with the chest
   // thrown open, the lead boot steps in, and the cut falls from behind his head to below his knee as the shoulders come
@@ -95,7 +95,7 @@ export function blows(def, { KNEEL, peel }) {
   const TUL = [
     { hip: [-3.4, 27.8], fn: [4, ANK, 0], ff: [-6, ANK, 0] }, { hip: [-5.4, 26], fn: [5.5, 4.4, -12], ff: [-7, ANK, 0] }, { hip: [10, 21], fn: [22.5, 4.2, -14], ff: [-7, ANK, 4] },
     { hip: [15, 18.6], fn: [26.5, ANK, 0], ff: peel(-7.4, 12) }, { hip: [15, 18.8], fn: [26.5, ANK, 0], ff: peel(-7.4, 12) }, { hip: [8, 24.6], fn: [17, 5, -10], ff: [-7, ANK, 0] }, { hip: [1.6, 29], fn: [6, 4.6, 0], ff: [-5, ANK, 0] }, { hip: [-0.2, 30.8], fn: [-4, 3.4, 4], ff: [6, 3.6, 0] }];
-  atk('thrust_stand', TU, stand(TUL));
+  atk('thrust_stand', TU, stand(TUL), { coat: { damp: 0.6, pull: 1.4 } });   // (he comes up out of the lunge and the skirts drop with him: they never swing on past)
   const TUA = [[4, 12, 20, -5, 9, 56], [5, 14, 22, -5, 9, 56], [2, 8, 40, -9, 9.6, 70], [-3, 6.4, 58, -13, 10.4, 80], [-3, 6.4, 58, -13, 10.4, 80], [0, 7.4, 44, -8, 9, 66], [3, 10, 24, -5, 8.6, 56], [-5, 9, 56, 7, 13, 14]];
   atk('thrust_air', TU, (k, i) => ({ air: true, hip: [0, ST], fn: TUA[i].slice(0, 3), ff: TUA[i].slice(3), cw: (k.cw || 0) * 0.6 + 50, fl: 3, sp: -6, op: 0 }));
   atk('thrust_crouch', TU.map((k, i) => ({ ...k, hn: [k.hn[0], k.hn[1] + (i > 1 && i < 5 ? 6.6 : 5)], lean: k.lean * 0.6 })), kneel);
@@ -178,7 +178,7 @@ export function blows(def, { KNEEL, peel }) {
 
   // ---- a blow struck straight on from the last (src/player.js, `link`): the same length as the wind-up's first key, but from out
   // over the front foot where the last one left him, so the shoulders never jump back a step in one tick.
-  const link = (name, k) => def(name, [{ handN: 'grip', face: 'atk', ...k }], { coat: { pre: 48, rip: 2, pull: 0.85 } });
+  const link = (name, k) => def(name, [{ handN: 'grip', face: 'atk', ...k }], { coat: { pre: 48, rip: 1.2, pull: 1.15, damp: 0.78 } });
   link('slash_link', { d: 2, hip: [3.4, 27], fn: peel(-7, 16), ff: [13.6, ANK, 0], hn: [8.6, 4.4], w: 66, lean: 8, yaw: 12, af: [4, 86], handF: 'fist', cw: 40 });
   link('crush_link', { d: 4, hip: [3.4, 27.4], fn: peel(-7, 18), ff: [13, ANK, 0], hn: [8.6, 3.6], w: 66, lean: 7, yaw: 18, af: [2, 40], handF: 'fist', cw: 36 });
   link('thrust_link', { d: 2, hip: [5.6, 25.6], fn: [14.6, 4.4, -8], ff: [-7, ANK, 0], hn: [0.4, 5], w: 0, lean: 5, yaw: 20, af: [6, 40], cw: 24 });

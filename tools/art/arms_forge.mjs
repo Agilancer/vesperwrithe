@@ -128,7 +128,7 @@ export class Forge {
       if (edge && q > 0 && !slim) strong = 8;
       if (o.groove && t > 0.05 && t < o.groove) { if (slim ? q < 0.12 : as < 0.42) { k = 1; strong = 8; } }
       else if (o.fuller && t < o.fuller && t > 0.03) {
-        if (slim) { if (q < 0) k = o.twin && as > 0.6 ? 2 : 1; }
+        if (slim) { if (q < 0) k = 1; }
         else if (o.twin && wide > 6) { const e = Math.abs(as - 0.44); if (e < 0.19) { k = q > 0 ? 1 : 0; strong = 8; } else if (as < 0.25) k = 3; }
         else { const f = Math.max(o.fw ?? 0.3, 1.5 / wide); if (as < f) { k = q > 0 ? 0 : 1; strong = 8; } else if (as < f + 0.2 && q < 0) k = 3; }
       } else if (o.ridge && as < 0.7 / wide * 1.4 && wide > 3.4) { k = 4; strong = 8; }

@@ -4,7 +4,9 @@
 // nodes, and neighbours are sewn together, except up the back vent. The chains are carried by his hips, thrown by his
 // steps and pushed off his legs, and pulled the way a key asks (`cw`: degrees the cloth is blown behind him; 0 hangs, 90
 // streams level, 180 stands straight up; negative is thrown ahead). The pull is a force, never a pose, so the hem is always
-// late, overshoots and settles. Nothing here is random: the same keys bake the same cloth to the pixel.
+// late, overshoots and settles. It is a HEAVY coat, and there is no wind in a castle: it hangs plumb whenever he is still, and it
+// answers a key's pull only by WEIGHT (`k` in a clip's coat options says otherwise, where he himself throws it: a dive, a slide).
+// Nothing here is random: the same keys bake the same cloth to the pixel.
 import { clamp, lerp } from '../px.mjs';
 import { v3 } from './raster.mjs';
 
@@ -12,8 +14,9 @@ export const TH = 14, KN = 8;                          // threads, nodes on each
 const MIDT = (TH - 1) / 2, SPREAD = 152;               // the last threads hang this many degrees round from the middle of his back: the coat is open in front
 export const phi = (j) => ((j - MIDT) / MIDT) * SPREAD;   // -: round the far side; +: round the near side; 0: the back vent
 const rad = Math.PI / 180;
-// how long the cloth is at each thread: long behind, cut away to the knee in front
-export const drop = (j) => { const a = Math.abs(phi(j)) / SPREAD; return lerp(31.5, 25.5, a * a); };
+// how long the cloth is at each thread: to the ankle, a finger shorter in front, so the hem hangs level
+export const drop = (j) => { const a = Math.abs(phi(j)) / SPREAD; return lerp(30.4, 28.6, a * a); };
+const WEIGHT = 0.72;                                   // how much of a pull the cloth gives way to, and (squared) how far it flares
 const BELT = 4.2, RF = 4.7, RS = 6.4;                   // where the skirts are sewn on (up the spine from the hip), and the belt's half depth and half width
 
 // the belt line in the world for a solved pose g (see figure.mjs): where each thread hangs from, and which way is out
@@ -40,11 +43,11 @@ function clear(p, a, b, r) {
 // run the cloth through a clip. frames: the keyed poses, each with its solved body `g`, its ticks `d` and its pull `cw`.
 // a key's `sp` splits the tails: degrees the near half is blown further back than the pull says, and the far half less (or the other way
 // about), so the two part at the vent and the coat never hangs as one closed bell; `op` opens the front: degrees its two edges are blown back beyond the rest, to bare the thighs. o.sew: how many nodes down the vent is sewn shut (2).
-// o.pile: how deep it lies in folds on the floor; o.pre: the pull it has been hanging in before the clip starts; o.rip: how hard the draught ripples it; o.freq: how often.
+// o.pile: how deep it lies in folds on the floor; o.k: how much of a pull it gives way to (WEIGHT); o.pre: the pull it has been hanging in before the clip starts; o.rip: how hard the draught ripples it; o.freq: how often.
 // -> for each frame the threads as [[x, y, z] ...] from the feet
 export function hang(frames, loop, o = {}) {
-  const sew = o.sew ?? 2, n = frames.length, G = frames.map((f) => f.g), rip = o.rip ?? 1.6, pull = o.pull ?? 0.62, damp = o.damp ?? 0.86, total = frames.reduce((s, f) => s + Math.min(f.d, 40), 0);
-  let N = start(G[0], o.pre ?? frames[0].cw), tick = 0; const out = [];
+  const sew = o.sew ?? 2, K = o.k ?? WEIGHT, n = frames.length, G = frames.map((f) => f.g), rip = o.rip ?? 1.6, pull = o.pull ?? 0.62, damp = o.damp ?? 0.86, total = frames.reduce((s, f) => s + Math.min(f.d, 40), 0);
+  let N = start(G[0], (o.pre ?? frames[0].cw) * K), tick = 0; const out = [];
   const step = (g0, g1, u, cw, fl, air, wind, sp = 0, op = 0) => {
     const A = belt(g0), Bb = belt(g1), ph = (tick / (loop ? total : 48)) * Math.PI * 2 * (o.freq ?? 1);
     for (let j = 0; j < TH; j++) { const f = phi(j) / SPREAD, a = -(cw * lag(j, cw) + sp * clamp(f * 2.5, -1, 1) + op * Math.max(0, Math.abs(f) - 0.35) * 1.54) * rad, gx = Math.sin(a) * pull, gy = Math.cos(a) * pull; for (let k = 1; k < KN; k++) { const c = N[j][k], t = k / (KN - 1), vx = clamp(c.p[0] - c.q[0], -5, 5) * damp, vy = clamp(c.p[1] - c.q[1], -5, 5) * damp, vz = clamp(c.p[2] - c.q[2], -4, 4) * damp, out_ = Bb[j].out, w = Math.sin(ph - t * 3.4 + j * 0.42) * rip * 0.05 * (0.25 + t);
@@ -60,11 +63,11 @@ export function hang(frames, loop, o = {}) {
     }
     tick++;
   };
-  const cwOf = (f) => f.cw ?? 0, flOf = (f) => f.fl ?? 0, spOf = (f) => f.sp ?? 0, opOf = (f) => f.op ?? 0;
+  const cwOf = (f) => (f.cw ?? 0) * K, flOf = (f) => (f.fl ?? 0) * K * K, spOf = (f) => f.sp ?? 0, opOf = (f) => f.op ?? 0;
   const run = (rec) => { for (let i = 0; i < n; i++) { const f = frames[i], pr = loop ? frames[(i + n - 1) % n] : frames[Math.max(0, i - 1)], d = Math.min(f.d, 40), ease = Math.min(d, 3), mark = f.d > 40 ? 9 : Math.max(1, Math.ceil(d / 2));
       for (let t = 1; t <= d; t++) { const u = clamp(t / ease); step(pr.g, f.g, u, lerp(cwOf(pr), cwOf(f), u), lerp(flOf(pr), flOf(f), u), f.air, t === 1 && f.kick ? f.kick : null, lerp(spOf(pr), spOf(f), u), lerp(opOf(pr), opOf(f), u)); if (rec && t === mark) { out[i] = N.map((th) => th.map((c) => c.p.slice())); out[i].sew = sew; } } } };
   if (loop) { for (let k = 0; k < Math.max(2, Math.ceil(150 / total)); k++) run(false); tick = tick % total; run(true); }
-  else { for (let t = 0; t < 46; t++) step(G[0], G[0], 1, o.pre ?? cwOf(frames[0]), o.preFl ?? flOf(frames[0]), frames[0].air, null, o.preSp ?? spOf(frames[0]), opOf(frames[0])); run(true); }
+  else { for (let t = 0; t < 46; t++) step(G[0], G[0], 1, o.pre === undefined ? cwOf(frames[0]) : o.pre * K, o.preFl ?? flOf(frames[0]), frames[0].air, null, o.preSp ?? spOf(frames[0]), opOf(frames[0])); run(true); }
   return out;
 }
 // the back vent: the cells either side of the middle thread are not sewn below its head (o.sew above)

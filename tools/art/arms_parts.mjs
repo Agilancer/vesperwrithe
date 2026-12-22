@@ -123,7 +123,7 @@ function inlay(F, kind, from, to, q, R, G, c) {
   if (kind === 'runes' && q > 1.5) {   // a giant's blade: a few signs, each three by three, set square to the grid so they stay signs at any angle
     const T = E || R, end = lerp(from, to, E ? 0.7 : 0.58), N = Math.max(3, Math.min(4, Math.round((end - from) / 8))), at0 = from + 5; for (let i = 0; i < N; i++) { const d = lerp(at0, end, i / (N - 1)), g = GLYPH[(i + Math.round(to)) % GLYPH.length], x = F.h[0] + F.u[0] * d + F.n[0] * at(d), y = F.h[1] + F.u[1] * d + F.n[1] * at(d); for (let j = 0; j < 3; j++) for (let m = 0; m < 3; m++) if (g[j][m] === '#') { const X = Math.floor(x) + m - 1 + 0.5 - F.h[0], Y = Math.floor(y) + j - 1 + 0.5 - F.h[1]; F.dot(X * F.u[0] + Y * F.u[1], X * F.n[0] + Y * F.n[1], T, j ? 3 : 4); } }
   } else if (kind === 'runes') { const T = E || R, g = 4.6 * Math.max(0.8, q); let i = 0; for (let d = from + 3 * q; d < lerp(from, to, E ? 0.76 : 0.6); d += g, i++) F.line([d, at(d)], [d + (i % 3 === 1 ? 0.6 : 1.9) * q, at(d)], 1.15 * Math.max(1, q * 0.8), T, 4); }
-  else if (kind === 'line') F.line([from + 1.5 * q, at(from + 1.5 * q)], [lerp(from, to, 0.6), at(lerp(from, to, 0.6))], 0.95, R, 3);
+  else if (kind === 'line') F.line([from + 1.5 * q, at(from + 1.5 * q)], [lerp(from, to, 0.6), at(lerp(from, to, 0.6))], 0.95 + diag(F.u) * 0.55, R, 3);
   else if (kind === 'gem') F.gem(from + 2 * q, at(from + 2 * q), 1.35 * q, G, R);
 }
 
@@ -135,7 +135,7 @@ function sword(L, w, h, u, n, k, q, o = {}) {
   const p = w.parts, M = METAL[p.metal] || METAL.steel, T = TRIM(p.trim), Wr = WRAP[p.wrap] || HERO.leather, gR = gemOf(p); let pr = o.prof || PROF[p.prof] || PROF.straight;
   const big = (p.w || o.w || 3.2) * (o.fat || 1.2), waved = pr.wave && big > 4.6;   // a broad waved blade: long slow waves as deep as it is wide, in two calm tones
   if (waved) pr = { ...pr, wave: [big * 0.2, big * 1.55 + 3.4] };
-  if (ICON) o = { ...o, gs: 1, ps: 0.86, after: null };
+  if (ICON) o = { ...o, gs: 1, ps: 0.86, after: null }; if (ICON && w.type === 'colossal' && !waved) pr = { ...PROF.straight, tip: 0.16 };
   const gl = ICON ? 4.6 * q : (p.grip || o.grip || 4.6) * k, ga = -gl * 0.55, gb = gl * 0.45, reach = w.reach * k, from = gb + 0.4 * q, hw = Math.min(((p.w || o.w || 3.2) * q * (o.fat || 1.2)) / 2, ICON ? Math.max(1.15, (reach - from) * 0.145) : 99);
   if (waved && ICON) pr = { ...pr, wave: [0.9 / q, (reach - from) / 2.1 / Math.max(0.75, q)] };
   bench(L, h, u, n, (F) => {
@@ -147,7 +147,7 @@ function sword(L, w, h, u, n, k, q, o = {}) {
     F.under(from, from + 2.2 * q, -9 * q, 9 * q, () => true, 0.01);   // the guard's shade across the root of the blade
     grip(F, ga, gb, (o.gw || 2.5) * q, Wr, T, 1.8 * q);
     pommel(F, p.pommel || 'knob', ga, q * (o.ps || 1), T, gR);
-    if (!o.noGuard) guard(F, p.guard || p.hilt || 'cross', gb + 0.2 * q, ICON ? Math.min(1.1, Math.max(q * 0.95, (hw + 2.5) / 5)) : q * (o.gs || 1), T);
+    if (!o.noGuard) guard(F, ICON && w.type === 'colossal' && p.guard === 'winged' ? 'cross' : p.guard || p.hilt || 'cross', gb + 0.2 * q, ICON ? Math.min(1.1, Math.max(q * 0.95, (hw + 2.5) / 5)) : q * (o.gs || 1), T);
     if (o.after) o.after(F, from, hw, M, T, gR);
   });
 }
@@ -243,8 +243,8 @@ function flanges(F, N, c, prof, M, q) {
   // the swing and never a square block; each flange is one tone, the lit side's the brighter
   const lit = F.lit(0, 1, 0.4) > F.lit(0, -1, 0.4) ? 1 : -1, a0 = prof[0][0], a1 = prof[prof.length - 1][0], slot = prof[0][1];
   F.rod([[c + a0, 0], [c + a1, 0]], slot * 2, M, { tone: () => 0, shade: 0 });
-  for (const s of [-lit, lit]) F.plate(prof.map(([a, r]) => [c + a, s * r]), M, { tone: () => (s === lit ? 3 : 1), bev: 0.01, shade: 0 });
-  F.rod([[c + a0 - 1.5 * q, 0], [c + a1 + 1.5 * q, 0]], 2.1 * q, M, { tone: (v, k) => (k[1] * lit > -0.2 ? 4 : 2), shade: 0 });
+  for (const s of [-lit, lit]) F.plate(prof.map(([a, r]) => [c + a, s * r]), M, { tone: () => (s === lit ? 3 : 2), bev: 0.01, shade: 0 });
+  F.rod([[c + a0 - 0.8, 0], [c + a1 + 1, 0]], 2.1 * q, M, { tone: (v, k) => (k[1] * lit > -0.2 ? 4 : 2), shade: 0 });
 }
 const spikeAt = (F, a, b, da, db, len, w, R, i = 0) => F.rod([[a, b], [a + da * len, b + db * len]], [w, 0.5], R, { tone: POLISH, i });
 D.mace = (L, w, h, u, n, k, q) => {
@@ -252,8 +252,8 @@ D.mace = (L, w, h, u, n, k, q) => {
   bench(L, h, u, n, (F) => {
     haft(F, w, k, q, hd - s * 0.6, Wd); F.rod([[hd - s * 1.9, 0], [hd - s * 1.2, 0]], 3.2 * q, T, { tone: POLISH });
     switch (p.head) {
-      case 'flange': flanges(F, p.flanges, hd, [[-1.05 * s, 0.75 * s], [-1.15 * s, 1.3 * s], [0.3 * s, 2.15 * s], [1.05 * s, 1.5 * s], [0.95 * s, 0.75 * s]], M, q); F.ball(hd + s * 1.1 + 2.2 * q, 0, 1.4 * q, T, { spark: 1 }); break;
-      case 'crown': flanges(F, p.flanges, hd, [[-1.15 * s, 0.75 * s], [-1.05 * s, 1.35 * s], [1.6 * s, 2.2 * s], [0.75 * s, 0.75 * s]], M, q); break;
+      case 'flange': { const R = 1.62 * s, nt = R - 1.15; flanges(F, p.flanges, hd, [[-1.15 * s, 0.7 * s], [-1.2 * s, R * 0.9], [-0.42 * s, R], [-0.3 * s, nt], [0.12 * s, nt], [0.24 * s, R], [1.05 * s, R * 0.94], [1.1 * s, 0.7 * s]], M, q); F.ball(hd + s * 1.1 + 1.6 * q, 0, 1.15 * q, T, { spark: 1 }); } break;
+      case 'crown': flanges(F, p.flanges, hd, [[-1.15 * s, 0.7 * s], [-1.1 * s, 1.35 * s], [1.5 * s, 1.8 * s], [0.8 * s, 0.7 * s]], M, q); break;
       case 'knobbed': F.ball(hd, 0, 1.25 * s, M, { rb: 1.2 * s }); for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + 0.3; F.ball(hd + Math.cos(a) * s * 1.2, Math.sin(a) * s * 1.2, 0.58 * s, M, { spark: 1 }); } F.ball(hd, 0, 0.6 * s, M, { spark: 1 }); break;
       case 'ribbed': F.ball(hd, 0, 1.6 * s, M, { rb: 1.45 * s }); for (const o of [-0.78, -0.28, 0.28, 0.78]) F.rod([[hd - s * 1.5, o * s * 0.5], [hd, o * s * 1.4], [hd + s * 1.5, o * s * 0.5]], 0.9 * q, M, { i: 0, tone: POLISH, shade: 0.9 }); F.ball(hd + s * 1.7, 0, 0.5 * s, T); break;
       case 'pear': F.rod([[hd - s * 1.7, 0], [hd - s * 0.2, 0], [hd + s * 0.5, 0]], [1.2 * s, 2.3 * s, 2.9 * s], M, { round: 1, tone: POLISH }); F.rod([[hd - s * 0.9, 0], [hd - s * 0.6, 0]], 2.2 * s, T, { tone: POLISH }); F.ball(hd + s * 1.9, 0, 0.42 * s, T); break;
@@ -290,13 +290,12 @@ D.hammer = (L, w, h, u, n, k, q) => {
     haft(F, w, k, q, c + 1.4 * q, Wd);
     const A = (a, b) => [c + a, b], g = q, back = { spike: () => F.plate([A(-2.1 * g, 0.6 * g), A(2.1 * g, 0.6 * g), A(1.5 * g, 2.6 * g), A(0, 6.6 * g), A(-1.5 * g, 2.6 * g)], M, { k: 0.5 }), beak: () => F.rod([A(0, 0), A(0.4 * g, 3.6 * g), A(-2.8 * g, 7 * g)], [3.2 * g, 2.7 * g, 0.5], M), hook: () => F.rod([A(0, 0), A(0.2 * g, 4 * g), A(-3.4 * g, 5.4 * g)], [2.8 * g, 2.2 * g, 0.5], M),
       flat: () => F.plate([A(-2 * g, 1 * g), A(-2.4 * g, 4.2 * g), A(2.4 * g, 4.2 * g), A(2 * g, 1 * g)], M, { k: 0.4 }), claw: () => F.plate([A(-2 * g, 0.6 * g), A(2 * g, 0.6 * g), A(1.5 * g, 3.2 * g), A(-0.6 * g, 6.2 * g), A(-2.2 * g, 6.4 * g), A(-1.7 * g, 3.2 * g)], M, { k: 0.5 }) }[p.back]; back();
-    if (p.top === 'short') spikeAt(F, c + 2.2 * g, 0, 1, 0, 3 * g, 2.2 * g, M, 1); if (p.top === 'long') spikeAt(F, c + 2.2 * g, 0, 1, 0, 5.4 * g, 2.3 * g, M, 1);
+    if (p.top === 'short') spikeAt(F, c + 2.2 * g, 0, 1, 0, 3 * g, 2.2 * g, M, 1); if (p.top === 'long') spikeAt(F, c + 2.2 * g, 0, 1, 0, (p.face === 'crown' || p.face === 'pronged' ? 3 : 5.4) * g, 2.3 * g, M, 1);
     const f = -fl, H = fh / 2, neck = H * 0.68;
     if (p.face === 'round') { F.rod([A(0, 0), A(0, f * 0.62)], [neck * 2, neck * 2], M); F.rod([A(0, f * 0.55), A(0, f)], [H * 2, H * 2.1], M, { tone: POLISH }); F.ball(c, f, H * 0.98, M, { rb: 1.2 * g }); }
     else if (p.face === 'mallet') { F.plate([A(-H, 0.8 * g), A(H, 0.8 * g), A(H * 1.05, f), A(-H * 1.05, f)], M, { k: 0.5, bev: 1.3 * g }); for (const e of [0.16, 0.8]) F.rod([A(-H * 1.06, f * e), A(H * 1.06, f * e)], 1.2 * g, T, { tone: POLISH }); }
     else if (p.face === 'crown' || p.face === 'pronged') {   // one heavy block, notched once across the face
-      const nt = 1.7 * g, nw = 0.9 * g; F.plate([A(-H, 0.4 * g), A(H, 0.4 * g), A(H, f - nt * 0.5), A(-H, f - nt * 0.5)], M, { k: 0.5, bev: 1.2 * g }); for (const o of [-1, 1]) F.plate([A(o * H, f), A(o * H * (p.face === 'crown' ? 1.16 : 1), f - nt), A(o * nw, f - nt), A(o * nw, f)], M, { k: 0.3, bev: 0.7 * g, shade: 0 });
-      F.rod([A(-H * 1.02, f * 0.42), A(H * 1.02, f * 0.42)], 1.3 * g, T, { tone: POLISH }); }
+      const nt = 1.3 * g, nw = 0.55 * g; F.plate([A(-H, 0.4 * g), A(H, 0.4 * g), A(H, f - nt * 0.5), A(-H, f - nt * 0.5)], M, { k: 0.5, bev: 1.2 * g }); for (const o of [-1, 1]) F.plate([A(o * H, f), A(o * H * (p.face === 'crown' ? 1.05 : 1), f - nt), A(o * nw, f - nt), A(o * nw, f)], M, { k: 0.3, bev: 0.7 * g, shade: 0 }); }
     else { F.plate([A(-neck, 0.6 * g), A(neck, 0.6 * g), A(neck, f * 0.5), A(H, f * 0.68), A(H, f), A(-H, f), A(-H, f * 0.68), A(-neck, f * 0.5)], M, { k: 0.45, bev: 1.1 * g });
       F.line(A(-H * 0.9, f * 0.72), A(H * 0.9, f * 0.72), 0.8, M, 1);
       if (p.face === 'fluted') for (const o of [-0.5, 0, 0.5]) F.line(A(H * o, f * 0.8), A(H * o, f), 0.8, M, 0);
@@ -493,10 +492,10 @@ function thrownShape(L, w, c, u, n, s, spin = 0) {
       case 'axe': F.rod([[-5.4 * s, 0], [4.4 * s, 0]], 2.1 * s, WOOD.wood, { tone: MATTE, i: 1 }); F.ball(-5.4 * s, 0, 1.3 * s, T, { spark: 1 }); axeHead(F, p.arms > 3 ? 'bearded' : 'hatchet', 2.6 * s, s * 0.98, M, s); F.rod([[1.2 * s, 0], [4 * s, 0]], 2.9 * s, T, { tone: POLISH }); break;
       case 'disc': { const pts = []; for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI * 2; pts.push([Math.cos(a) * 4.7 * s, Math.sin(a) * 4.7 * s]); }
         const N = spokes(p); for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, z = Math.min(0.62, 2.4 / N), q = (f, r) => [Math.cos(f) * r * s, Math.sin(f) * r * s]; F.plate([q(a - z * 0.3, 4.2), q(a + z, 4.6), q(a + z * 1.15, 8.4)], M, { i: 1, shade: 0 }); }
-        F.rod(pts, 2.6 * s, M, { tone: METALLIC }); if (p.hub !== 'open') for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; F.line([0, 0], [Math.cos(a) * 4 * s, Math.sin(a) * 4 * s], 1.4 * s, T, i ? 1 : 3); } break; }
+        F.rod(pts, 2.1 * s, M, { tone: POLISH }); if (p.hub !== 'open') F.line([-4 * s, 0], [4 * s, 0], 1.3 * s, T, 2); break; }   // a clear ring, a bar across it to hold it by
     }
   });
-  if (p.kind !== 'knife' && p.kind !== 'axe' && p.kind !== 'boomerang') bench(L, c, ru, rn, (F) => { if (p.hub === 'ring') { F.ball(0, 0, 2 * s, T, { spark: 1 }); F.dot(0, 0, INK_R, 0); } else if (p.hub !== 'open') { F.ball(0, 0, 1.9 * s, T, { spark: 1 }); } else if (p.kind !== 'disc') F.ball(0, 0, 1.5 * s, M, { spark: 1 }); });
+  if (p.kind !== 'knife' && p.kind !== 'axe' && p.kind !== 'boomerang' && p.kind !== 'disc') bench(L, c, ru, rn, (F) => { if (p.hub === 'ring') { F.ball(0, 0, 2 * s, T, { spark: 1 }); F.dot(0, 0, INK_R, 0); } else if (p.hub !== 'open') { F.ball(0, 0, 1.9 * s, T, { spark: 1 }); } else if (p.kind !== 'disc') F.ball(0, 0, 1.5 * s, M, { spark: 1 }); });
 }
 D.throw = (L, w, h, u, n, k, q) => thrownShape(L, w, P(h, u, n, 3.6 * q), u, n, q);
 // javelins: a light spear, held at the balance
@@ -664,7 +663,7 @@ function mark(L, w, h, u, n, k, q) {
   });
   if (w.mark === 'chain') { const c0 = P(h, u, n, -4.6 * k); bench(L, [c0[0], c0[1]], [0, 1], [1, 0], (F) => { for (let i = 1; i <= 4; i++) { const y = 2.3 * i * Q, x = -u[0] * 0.5 * i; if (i === 4) F.gem(y + 0.6 * Q, x, 1.5 * Q, gemOf(w.parts), T); else if (i & 1) F.rod([[y - 1.3 * Q, x], [y + 1.3 * Q, x]], 1.1 * Q, T, { tone: POLISH }); else F.ball(y, x, 1.3 * Q, T, { spark: 1 }); } }); }
 }
-export const drawArm = (L, w, h, u, n, k = 1, q = 1) => { E = w.aff && w.type !== 'flask' ? AFF[w.aff] : null; CUR = w; try { (D[w.type] || D.sword)(L, w, h, u, n, k, q); if (w.mark) mark(L, w, h, u, n, k, q); } finally { E = null; CUR = null; } };
+export const drawArm = (L, w, h, u, n, k = 1, q = 1) => { E = w.aff && w.type !== 'flask' ? AFF[w.aff] : null; CUR = w; try { (D[w.type] || D.sword)(L, w, h, u, n, k, q); if (w.mark && !(ICON && w.type === 'colossal')) mark(L, w, h, u, n, k, q); } finally { E = null; CUR = null; } };
 // the thirteen road-worn arms he can find first (LEGACY in src/arms.js): the same forge, their parts set by hand
 const ROAD = {
   // plain road steel: a brass cross, worn leather, a nick in the edge

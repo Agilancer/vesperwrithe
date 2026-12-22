@@ -2,17 +2,16 @@
 //   folk_smith: Homunculus's clips (tools/art/folk_smith_clips.mjs), each frame with its anchors (the scarf's knot,
 //     the tongs' jaws, the bar, the hammer's head), plus the yard's moving things: the hammer at rest on the anvil, the
 //     bellows in three breaths, and the steam: puffs of four sizes, each fading in four steps of a 2 x 2 block dither.
-//   folk_town: the other townsfolk (tools/art/folk_people.mjs), idle / gesture / talk.
+//   folk_town: the other townsfolk (tools/art/folk_people.mjs), idle / gesture / talk / walk.
 // Frames are <who>_<clip>_<i>; the meta lists every clip's frames, ticks, events and loop. Identical frames are kept once.
 //
 // Preview: node tools/art/packs/bellmourn.mjs out.png  (a contact sheet of every frame)
 import { Img, Atlas, C, clamp, hash } from '../px.mjs';
-import { Frame } from '../rig.mjs';
-import { frameOf } from '../folkrig.mjs';
+import { frameOf } from '../folk/body.mjs';
 import { SMITH, hammer } from '../folk_smith.mjs';
 import { CLIPS } from '../folk_smith_clips.mjs';
 import { PEOPLE } from '../folk_people.mjs';
-import { ENV as E, HERO as H, INK } from '../palette.mjs';
+import { ENV as E, HERO as H } from '../palette.mjs';
 
 function bakeWho(atlas, id, spec, clips, size) {
   const seen = new Map(), out = {};
@@ -44,9 +43,9 @@ function puff(r, stage, seed) {
 }
 
 export function bakePack() {
-  const sa = new Atlas(1024), smith = bakeWho(sa, 'homunculus', SMITH, CLIPS, [128, 128, 60, 112]);
+  const sa = new Atlas(1024), smith = bakeWho(sa, 'homunculus', SMITH, CLIPS, [144, 128, 64, 108]);
   // the hammer resting on the anvil's heel, the handle out towards him (origin = the head's centre)
-  { const Fr = new Frame(40, 20, 8, 10); Fr.part((L) => hammer(L, (q) => Fr.P(q), [12, 0.4], -90, { face: -1 })); Fr.finish({ color: INK }); sa.add('hammer_rest', Fr.img, { ox: Fr.ox - 12 + 13, oy: Fr.oy }); }
+  { const { F } = frameOf({ draw: (V) => hammer(V, [-17, 0.4], 90, 0, { face: 1 }) }, { g: {} }, [48, 24, 24, 12]); sa.add('hammer_rest', F.img, { ox: F.ox, oy: F.oy }); }
   // bellows: a leather wedge between two boards, the nozzle to the right; three breaths (origin = the nozzle's tip)
   for (let i = 0; i < 3; i++) {
     const img = new Img(28, 16), gap = [7, 5, 3][i], L = H.leather, W = E.wood;
@@ -59,7 +58,7 @@ export function bakePack() {
   const steam = [];
   [3, 5, 7, 10].forEach((r, si) => { for (let st = 0; st < 4; st++) { const n = `steam_${si}_${st}`; const im = puff(r, st, si * 4 + st); sa.add(n, im, { ox: im.w >> 1, oy: im.h >> 1 }); steam.push(n); } });
   const ta = new Atlas(1024), town = {};
-  for (const [id, S] of Object.entries(PEOPLE)) town[id] = bakeWho(ta, id, S, S.clips, [112, 112, 52, 100]);
+  for (const [id, S] of Object.entries(PEOPLE)) town[id] = bakeWho(ta, id, S, S.clips, [128, 128, 56, 108]);
   return [
     { name: 'folk_smith', atlas: sa, meta: { who: { homunculus: smith } } },
     { name: 'folk_town', atlas: ta, meta: { who: town } },
