@@ -1,4 +1,5 @@
-// What Velscour's blood-red line shares (redspear.js, redsword.js, redshield.js, redhalberd.js; painted by
+// What Velscour's blood-red line shares (redspear.js, redsword.js, redshield.js, redhalberd.js, redbow.js, wallarcher.js,
+// sergeant.js, watchman.js; painted by
 // tools/art/foes/redo/soldiery/): the drill of the old family (src/foes/soldiery.js): each man works through his own list of
 // blows, never the same twice running, answers a leap with the rising cut and a retreat with the thrust, and shoves whoever
 // is too near for his weapon. To that each has one blow more, now and then, and a guard of his own, held on its own clock.
@@ -12,11 +13,14 @@
 //                    between two shoves (1)
 //   guard: [a, b]    how long his guard lasts, gcd: how long before the next; raise(e, F, adx) -> true when he takes it up;
 //                    turned(e, F) a blow turned by it; hold(e, F) while it is up; lower(e, F) -> true when he goes on from it
+//   free(e, F, B)    his own way of deciding in place of the drill (the two with bows); each(e, F) every tick, dying too;
+//                    init(e, F);  placed: he never leaves his spot, whatever hits him
+//   frail: { clip: key }  as far as this key of it any blow that lands breaks it off
 //   first(e, F, adx) -> true when something of his own comes before the drill; want(e, F, adx, r) how near he comes
 //   slide: { clip: [px, decay, from key, no nearer than] }  what he drives on by while a blow is live;  dmg: { clip: share }
 //   <state>(e, F)    a state of his own;  ev(e, F, name, x, y) -> true when it is dealt with }
-import { FREE, play, rest, close, reach, level, inFront, dust, sgn, dmgOf } from './_rogues.js';
-export { play, rest, close, reach, level, inFront, dust, sgn };
+import { FREE, play, rest, close, reach, level, inFront, dust, sgn, dmgOf, set, drawAngled } from './_rogues.js';
+export { set, drawAngled, FREE, play, rest, close, reach, level, inFront, dust, sgn, dmgOf };
 // one clip run on into another, the token kept
 export function force(e, F, anim, state = anim) { F.anim(e, anim, true); e.state = state; e.fi = -1; e.hd = false; e.bump = 0; e.sp = 0; }
 // what goes through a guard or a shield, from in front
@@ -86,21 +90,21 @@ function bodied(e, F) {
 }
 export const soldier = (kind, B, stats = {}) => ({
   kind, stats: { drill: 1, ...stats },   // (drill: walking and getting nowhere, he stops and decides again: the core's `choreo`)
-  init(e, F) { bodied(e, F); e.own = Math.random(); rest(e, F); e.cd = F.irnd(30, 70); e.ncd = F.irnd(90, 260); e.gcd = F.irnd(40, 160); e.kb = e.pz = e.wait = e.sp = e.xh = 0; },
+  init(e, F) { bodied(e, F); e.own = Math.random(); e.cd2 = 0; if (B.init) B.init(e, F); rest(e, F); e.cd = F.irnd(30, 70); e.ncd = F.irnd(90, 260); e.gcd = F.irnd(40, 160); e.kb = e.pz = e.wait = e.sp = e.xh = 0; },
   think(e, F) {
     if (!F.an(e)) return;
-    if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
-    if (e.cd > 0) e.cd -= e.rally > 0 ? 2 : 1; if (e.rally > 0) e.rally--; if (e.ncd > 0) e.ncd--; if (e.gcd > 0) e.gcd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
-    run(e, F, B); const s = e.state, near = Math.abs(F.dx(e)), an = F.an(e);
+    if (B.placed) e.kb = 0; if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
+    if (e.cd > 0) e.cd -= e.rally > 0 ? 2 : 1; if (e.rally > 0) e.rally--; if (e.ncd > 0) e.ncd--; if (e.cd2 > 0) e.cd2--; if (e.gcd > 0) e.gcd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
+    run(e, F, B); if (B.each) B.each(e, F); const s = e.state, near = Math.abs(F.dx(e)), an = F.an(e);
     // as he draws back for a blow he makes himself room, and when the men behind push him in he gives way until he has it again
     // (`mk`: begun, he goes on to the end of it, not a pixel to and fro): he never stands in a man
     const live = an && an.hit && an.hit[F.frame(e)], w = F.st(e).w;
     if (near > w + 12 || live) e.mk = 0; else if (near < w + 8 || FREE[s] || F.frame(e) < 2) e.mk = 1;
-    if (near < w + 13 && e.ground && level(e, F) && (FREE[s] || (an && an.hit && (F.frame(e) < 2 || (!live && e.mk))))) F.step(e, -sgn(F.dx(e)));
+    if (!B.placed && near < w + 13 && e.ground && level(e, F) && (FREE[s] || (an && an.hit && (F.frame(e) < 2 || (!live && e.mk))))) F.step(e, -sgn(F.dx(e)));
     if (FREE[s]) {
       if (s === 'walk' && e.anim !== 'walk') e.state = 'idle';   // the core's footwork stood him still: he decides again
       if (F.p.dead) { if (s !== 'idle') rest(e, F); return; }
-      free(e, F, B); if (FREE[e.state] && e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8);
+      (B.free || free)(e, F, B); if (FREE[e.state] && e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8);
     } else if (s === 'guard') hold(e, F, B); else if (B[s]) B[s](e, F); else if (F.done(e)) rest(e, F);
   },
   hit(e, dmg, a = {}, F) {
@@ -111,14 +115,30 @@ export const soldier = (kind, B, stats = {}) => ({
     }
     if (e.hp - dmg <= 0) return true;
     e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt';
-    if ((a.cls === 'heavy' || (guarding(e) && front) || e.pz >= e.hpMax * B.poise * (busy ? 2 : 1)) && e.ground) { e.pz = 0; e.tg = null; F.releaseToken(e); force(e, F, 'hurt'); e.kb = sgn(e.x - F.p.x) * (a.cls === 'heavy' ? 3 : 1.8); e.cd = Math.max(e.cd, 14); }
+    const frail = B.frail && B.frail[e.anim] >= F.frame(e);
+    if ((a.cls === 'heavy' || frail || (guarding(e) && front) || e.pz >= e.hpMax * B.poise * (busy ? 2 : 1)) && e.ground) { e.pz = 0; e.tg = null; F.releaseToken(e); force(e, F, 'hurt'); e.kb = sgn(e.x - F.p.x) * (a.cls === 'heavy' ? 3 : 1.8); e.cd = Math.max(e.cd, 14); }
     return true;
   },
   die(e, F) { F.releaseToken(e); e.tg = null; e.rally = 0; force(e, F, 'death'); e.vx = 0; return true; },
   dieThink(e, F) {
-    run(e, F, B);
+    run(e, F, B); if (B.each) B.each(e, F);
     if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + e.vy + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
     if (F.done(e)) F.gone(e);
   },
   draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); },
 });
+
+// ---- the two with bows. A shot is a sixteenth-turned picture of its own (rd_<kind>_s_<shot>_<i>); it sticks where it strikes
+// the way it would go, step by step: true when nothing stands in it before it is past him (or is come to his feet: `to`)
+export function clear(F, x, y, vx, vy, g, to = null) {
+  const tx = to ? to[0] : F.p.x, d = Math.sign(tx - x) || 1; for (let t = 0; t < 220; t++) { vy += g; x += vx; y += vy; if (to ? vy > 0 && y >= to[1] - 6 : (tx - x) * d <= 8) return true; if (F.solid(x, y) || y < -180) return false; } return false;
+}
+// a shot leaves the bow's nose, unless a wall has come between it and him: then from this side of the wall
+export function nose(e, F, x, y) { const s = Math.sign(x - e.x) || e.face; let q = e.x; while ((x - q) * s > 3 && !F.solid(q + s * 4, y)) q += s * 4; return (x - q) * s > 3 ? q - s * 2 : x; }
+// more of them from beyond the edge of his sight (the sergeant's horn, the watchman's cry): at most two alive of those he called
+export function callUp(e, F, kinds) {
+  e.called = (e.called || []).filter((m) => !m.dead && !m.dying); if (e.called.length >= 2) return;
+  const G = F.G, side = Math.random() < 0.5 ? -1 : 1;
+  for (const sd of [side, -side]) { const x = sd > 0 ? G.cam.x + G.ww + 20 : G.cam.x - 20, f = F.floorAt(x, e.y - 60, e.y + 60); if (f === null || x < 20 || x > G.rw - 20 || F.wallAt(x, f, 8, 40)) continue;
+    const m = F.spawn(kinds[F.irnd(0, kinds.length - 1)], x, f, { lv: e.lv }); if (m) { m.aw = true; e.called.push(m); } return; }
+}
