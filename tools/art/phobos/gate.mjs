@@ -91,8 +91,8 @@ function verge(P) {
 function walls(P) {
   const X0 = WALL.x0 - 24, w = PX0 + 10 - X0, H = WL + 2, K = new Town(P, X0, 0, w, H), L = (x) => x - X0;
   // the fires of this side: one on the square tower, one on the drum by the bridge, and what the watch has lit along the walk
-  W.curtain(K, L(WALL.x0), L(WALL.x1), WALL.top, H, { seed: 41, batter: 72, parapet: { h: 15 } });
-  W.string(K, L(WALL.x0), L(WALL.x1), WALL.top + 84, 1); for (const [x, lit] of [[846, 1], [928, 0], [1120, 0]]) W.loop(K, L(x), WALL.top + 38, 26, 2, { lit });
+  W.curtain(K, L(732), L(WALL.x1), WALL.top, H, { seed: 41, batter: 72, parapet: { h: 15 } });
+  W.string(K, L(732), L(WALL.x1), WALL.top + 84, 1); for (const [x, lit] of [[846, 1], [928, 0], [1120, 0]]) W.loop(K, L(x), WALL.top + 38, 26, 2, { lit });
   // the shadows the square tower and the drum throw along it, away from the moon
   for (const [x, w2, top] of [[998, 30, 70], [DRUM.x - DRUM.r, 46, 0]]) K.tint((a, b) => { const d = L(x) - a - 0.5; return d > 0 && d < w2 - (vnoise(b / 13, 4, x) > 0.5 ? 3 : 0) && b > top + d ? -1.15 : 0; });
   for (const x of [884, 1148]) W.cresset(K, L(x), WALL.top - 54, 0, 16, { r: 74, k: 1.1, pole: 39 });
@@ -132,7 +132,7 @@ function moat(P) {
     // the way through it, for the water: its bars, and the water lying in it
     K.glow((a, b) => G(a + PR0, b + F), [X - 28, 0, X + 28, h - 1], (a, b) => { const y = b + F; if (y === WL) return WA[3]; if (y > WL) return WA[hash(floor((a + (y >> 1) * 13) / 21), y >> 1, 3) > 0.62 ? 2 : hash(floor((a + (y >> 1) * 13) / 21), y >> 1, 3) > 0.3 ? 1 : 0]; return a > X + 14 && b < Y - 4 ? ST[1] : ST[0]; }); for (const u of [-18, -9, 0, 9, 18]) K.timber(X + u, Y - 17 * sqrt(1 - (u / 27) ** 2), X + u, GATE.water + 5, 2.2, M.iron, { z: -3, wob: 0, rough: 0 }); } });
   // the leaf's seat on the bank: two corbels stepped out of the wall under its nose
-  stand(P, BX0 - 4, F + 34, 22, 20, (K) => { K.slab(quad(0, 2, 17, 7), C.trim, { z: 8, bev: 1.8, h: 2.6 }); K.slab([[0, 9], [12, 9], [9, 16], [0, 16]], C.trim, { z: 4, bev: 1.8, h: 2.6, t: -0.4 }); }, 'tiles');
+  stand(P, BX0 - 4, F + 34, 22, 20, (K) => { K.slab(quad(0, 2, 17, 7), C.trim, { z: 8, bev: 1.8, h: 2.6, t: -1.7 }); K.slab([[0, 9], [12, 9], [9, 16], [0, 16]], C.trim, { z: 4, bev: 1.8, h: 2.6, t: -1.4 }); }, 'tiles');
 }
 
 // ================================================================ the gatehouse
@@ -249,6 +249,6 @@ export function paintGate(room) {
   // what moves in it (src/cityair.js): every fire of the wall and the gate, the lamps, the crows of the gibbet, the moat
   const fires = P.lights.filter((l) => l.lamp === 2), out = (l) => l.x < PX0;
   return { back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, pools: [], smoke: fires.filter((l) => l.y < WALL.top).filter(out).map((l) => [l.x, l.y - 12]),
-    air: { fires: fires.map((l) => [l.x, l.y, out(l) ? 1 : 0]), moths: P.lights.filter((l) => l.lamp === 1 && out(l)).map((l) => [l.x, l.y]), crows: [[372, F - 192, -1], [394, F - 192, 1], [148, F - 131, 1], [1012, 56, -1]], ash: [[0, PX0 - 4]], embers: [[0, MX0 - 40, F]],
-      water: [[BX0, PR0, WL]], mist: [[BX0 - 20, PR0 + 10, WL + 2, 0.34]] } };
+    air: { fires: fires.map((l) => [l.x, l.y, out(l) ? 1 : 0]), moths: P.lights.filter((l) => l.lamp === 1 && out(l)).map((l) => [l.x, l.y]), crows: [[372, F - 192, -1], [394, F - 192, 1], [148, F - 131, 1], [1002, 48, -1]], ash: [[0, BX0, F], [BX0, PR0, WL], [PR0, PX0 - 4, F]], embers: [[0, MX0 - 40, F]],
+      water: [[BX0, PR0, WL]], mist: [[BX0, PR0, WL + 2, 0.34]] } };
 }

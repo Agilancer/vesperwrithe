@@ -67,7 +67,7 @@ Everything that bears the V is painted from this one module (look at it: `node t
   household banner cut by district, and `star()` is modelled from its outline. Plates changed: every one but `keep`,
   `dukesrow` and `magesrise` (their own atelier painting: no flat figure in them; the Keep bears the castle's bell, the
   other two their districts' devices: see the table).
-- `tools/art/panels/phobos_gate.mjs`: repainted whole with the atelier (the worked example of a plate bearing the V).
+- The Gate of Phobos: painted whole as a room (`tools/art/phobos/gate.mjs`); it has no plate any more. The V is on its banner, the drum's stone shield, the great leaf's knight and his plinth.
 
 ## The inventory: what is left for each area's session
 
@@ -80,7 +80,7 @@ Surveyed at commit c15cba4 by name, comment, catalogue text and calls to device 
 - **Already done (commits 936bd9e..c15cba4):**
   - `tools/art/heraldry.mjs` has the V at 6 sizes plus `shield`, `banner`, `standard`, `seal`, `relief`, `tabard`.
   - `tools/art/panels/_statue.mjs` has `statueKnight` / `stand`.
-  - In `commissions.mjs`, `sentry()`, `emblem()` and `standard()` already draw the V. `panels/phobos_gate.mjs` is repainted.
+  - In `commissions.mjs`, `sentry()`, `emblem()` and `standard()` already draw the V. The Gate of Phobos has no panel now (`tools/art/phobos/gate.mjs` paints the room).
   - No area library, room painter, tileset, deco prop or door imports heraldry.mjs yet.
 - **There are three old marks to replace:**
   - The **bell**: castle, Phobos gate, doors.
@@ -109,7 +109,7 @@ Every non-atelier plate gets an arch, bays, pier and standards from `commissions
 | commissions.mjs:217 | `device==='eclipse'` (spire) | flat sun, ring and blade throne; V seal on seat | repaint with atelier; V kept |
 | commissions.mjs:262 | eclipse bay A | flat star-sun and crescent | V in glass, or V seal |
 | commissions.mjs:241 | `device==='capstan'` (barbican) | spoked wheel, V seal on hub | done / leave wheel |
-| panels/phobos_gate.mjs | all cells | V tympanum, statue knight, hung arms, pier | done |
+| tools/art/phobos/gate.mjs (the whole room) | banner, stone shield, statue knight, cart hanging | done |
 | panels/barracks.mjs:13-15 | shrine | round shield: flat circles, bars, 4-point star, jewel; two plain flags | V shield + V banners |
 | panels/boneyards.mjs:5-18 | shrine | flat 29-point star halo, bone cross, jewel | overhaul; district's own, add V seal |
 | panels/chainmarket.mjs:4-14 | shrine | balance; flat star + jewel at foot | leave balance; star → V seal |

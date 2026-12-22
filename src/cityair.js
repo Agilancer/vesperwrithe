@@ -28,9 +28,9 @@ function sparks(g, x0, y0, big, n, t) {
     const x = round(x0 + (k - 0.5) * 9 + sin(u * 7 + k * 9) * 4 + u * u * (big ? 20 : 5)), y = round(y0 - 6 - u * (big ? 26 + k * 48 : 10 + k * 12)), h = clamp(4 - floor(u * 4.6), 0, 4); box(g, FLAME[h], x, y, i % 3 ? 1 : 2, 2); box(g, FLAME[max(0, h - 1)], x + (i & 1 ? 1 : -1), y + 1, 1, 1); }
 }
 // ash coming down: it slides from side to side and never lands where he walks (it is far too light to see lie)
-function ash(g, [x0, x1], t, cx, cy) {
+function ash(g, [x0, x1, foot = 1e9], t, cx, cy) {
   const W = G.ww + 60, H = G.wh + 20; for (let i = 0; i < 14; i++) { const v = 0.22 + (i % 5) * 0.035, x = round(((((hash(i, 3) * 2048 + t * 0.14 + sin(t * 0.02 + i * 2) * 14 - cx) % W) + W) % W) - 30), y = round(((((hash(i, 8) * 2048 + t * v - cy) % H) + H) % H) - 10), X = x + cx;
-    if (X < x0 || X > x1 || tile(X, y + cy) === T.SOLID) continue; const s = i & 1; g.globalAlpha = 0.85; box(g, ASH[3 + s], x - s, y, 3, 1); box(g, ASH[2], x + 1 - s * 2, y + 1, 2, 1); } g.globalAlpha = 1;
+    if (X < x0 || X > x1 || y + cy >= foot || tile(X, y + cy) === T.SOLID) continue; const s = i & 1; g.globalAlpha = 0.85; box(g, ASH[3 + s], x - s, y, 3, 1); box(g, ASH[2], x + 1 - s * 2, y + 1, 2, 1); } g.globalAlpha = 1;
 }
 function embers(g, [x0, x1, y0], t, cx, cy) {
   for (let x = x0 + 30, i = 0; x < x1; x += 74 + floor(hash(i, 2) * 40), i++) { const L = 260 + (i * 37) % 120, m = floor(t / L + hash(i, 5)), u = frac(t / L + hash(i, 5)), X = round(x + hash(i, m) * 50 + sin(u * 9 + i) * 9 + u * 26 - cx), Y = round(y0 - 3 - u * (90 + hash(m, i) * 90) - cy); if (X < -6 || X > G.ww + 6) continue;
@@ -56,7 +56,7 @@ export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke
 export function drawCityAir(g, cx, cy) {
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })) };
   g.save(); for (const w of A.water || []) water(g, w, A.fires || [], t, cx, cy);
-  if (A.mist) fogs(g, A.mist, cx, cy);
+  for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
   for (const c of birds.L) crow(g, c, t, cx, cy); g.restore();
