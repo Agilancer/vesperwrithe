@@ -125,7 +125,7 @@ export function firefly(g, f, t, cx, cy) {
 // a flame of its own, cold: its edge, its body and its heart, the tip leaning about
 const WISP = ['....0....', '....0....', '...00....', '...010...', '..00100..', '..01110..', '.0012100.', '.0112210.', '.0122210.', '.0012100.', '..00100..', '...000...'];
 const rowOf = (g, q, R, x, y) => { for (let i = 0; i < q.length;) { const c = q[i]; let n = 1; while (q[i + n] === c) n++; if (c !== '.') box(g, R[c], x + i, y, n, 1); i += n; } };
-function wisp(g, w, t, cx, cy) {
+export function wisp(g, w, t, cx, cy) {
   const p = G.player, bx = w.x + 14 * sin(t * 0.008 + w.i * 2), by = w.y + 6 * sin(t * 0.021 + w.i), dx = bx - p.x, near = abs(dx) < 150 && abs(by - p.y) < 120;
   if (G.tick !== w.at) { w.at = G.tick; w.off += clamp((near ? (sign(dx) || 1) * (150 - abs(dx)) * 0.7 : 0) - w.off, -0.9, 0.9); w.on = clamp(w.on + (hypot(bx + w.off - p.x, by - p.y + 30) < 46 ? -0.05 : 0.012), 0, 1); }   // it leads him on, and goes out if he comes up with it
   const x = round(bx + w.off - cx), y = round(by - cy); if (w.on < 0.15 || x < -20 || x > G.ww + 20 || tile(x + cx, y + cy) === T.SOLID) return;

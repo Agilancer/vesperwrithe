@@ -6,4 +6,5 @@ export const PAINTERS = {
   cinder: () => import('./phobos/cinder.mjs'),
   rookeries: () => import('./phobos/rookeries.mjs'),
   barracks: () => import('./phobos/barracks.mjs'),
+  boneyards: () => import('./phobos/boneyards.mjs'),
 };

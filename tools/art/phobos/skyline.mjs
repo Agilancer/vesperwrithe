@@ -6,6 +6,7 @@ import { Town, ST, OAK, SLATE, E, hash, rng, vnoise, lerp } from '../town_light.
 import { inRect } from '../town_build.mjs';
 import { rect as quad, disc } from '../woods_works.mjs';
 import { house, stuff, tone, blank, loop } from '../town_sky.mjs';
+import * as Y from './graveyard.mjs';
 const { sin, abs, max, min, floor, ceil, round, PI } = Math, H = E.hall, FL = E.flame;
 const SK = E.sky, C0 = tone([SK[3], ST[2], ST[2], ST[3], ST[4], ST[5]], 1.4, 2.4), C1 = tone([H[1], ST[2], H[2], H[3], H[4], ST[5]], 1.5, 2.5), C2 = tone([H[1], H[1], H[2], H[2], H[3], H[4]], 1.3, 2.5), C3 = tone([H[0], H[1], H[1], H[2], H[3], H[3]], 1.1, 2.6);
 const NEAR = { wall: stuff([ST[0], ST[0], H[1], H[1], H[2]], 1.3, 2), roof: stuff([ST[0], H[1], ST[1], ST[2], H[3], ST[3]], 2, 2.8), wood: stuff([OAK[0], OAK[0], OAK[1], OAK[2]], 0.8, 1.6), trim: stuff([H[1], ST[1], H[2], ST[2], ST[3]], 1.8, 2.8) };
@@ -44,4 +45,16 @@ export function banks() { const w = 1280, h = 118, P = blank(w, h), I = P.back, 
     for (let y = by - T * 2; y <= by + 4; y++) for (let x = floor(cx - L); x < cx + L; x++) { if (y > foot(x)) continue; let b = null, v = 1; for (const c of B) { const d = ((x - c[0]) / c[2]) ** 2 + ((y - c[1]) / (y > c[1] ? c[3] * 2 : c[3])) ** 2; if (d < 1 && (!b || c[1] > b[1])) { b = c; v = d; } } if (!b) continue;
       const nx = (x - b[0]) / b[2], ny = (y - b[1]) / b[3], l = nx * 0.55 - ny * 0.85 + (vnoise(x / 6, y / 4, floor(cx)) - 0.5) * 0.5, f = foot(x) - y; const fire = vnoise(x / 60, 3, floor(cx)) * 1.3; put(x, floor(y), f < 1.4 + fire * 1.6 ? (fire > 0.62 && f < 1.4 ? E.firestone[3] : fire > 0.4 ? E.firestone[2] : H[2]) : l > 0.86 && v > 0.6 ? ST[4] : l > 0.6 && v > 0.45 ? ST[3] : l > 0.2 ? H[2] : H[1]); } }
   return I; }
-export const SKIES = { ph_city: city, ph_across: across, ph_banks: banks };
+// the Bone Yards' own hill (src/nightsky.js phobosSky graves): rows and rows of them going up it, yews, the houses of the rich dead
+// on its brow, a green light here and there. The yards' own pieces, sunk into the haze: each row in fewer and paler tones the farther up
+function sunk(I, R, x0 = 0) { for (let i = 0; i < I.d.length; i++) { const c = I.d[i]; if (!(c >>> 24)) continue; const l = (c & 255) * 0.3 + (c >> 8 & 255) * 0.59 + (c >> 16 & 255) * 0.11; I.d[i] = R[l < 16 ? 0 : l < 30 ? 1 : l < 48 ? 2 : l < 74 ? 3 : l < 112 ? 4 : 5]; } return I; }
+export function graves() { const w = 1280, h = 236, out = blank(w, h).back, lit = [];
+  for (const [n, base, amp, ph, s, R] of [[0, 108, 15, 0.4, 0.62, [H[1], H[1], H[2], H[2], H[3], H[3]]], [1, 142, 11, 2.6, 0.8, [H[0], H[1], ST[1], H[2], ST[2], H[3]]], [2, 180, 8, 4.4, 1, [ST[0], H[0], H[1], ST[1], H[2], ST[2]]]]) {
+    const P = blank(w, h), crest = (x) => round(base - amp * sin((x / w) * PI * 2 + ph) - amp * 0.4 * sin((x / w) * PI * 6 + ph * 2)), r = rng(911 + n * 37), G = [ST[0], H[0], H[1], H[1], H[2], H[2]]; P.lights = [];
+    for (const [x, hh, sd] of [[[150, 86, 9], [585, 104, 4], [930, 78, 12]], [[60, 112, 12], [420, 96, 9], [1080, 124, 4]], [[300, 140, 4], [780, 118, 9]]][n]) Y.yew(P, x, crest(x) + 3, hh, sd, { tw: hh * 0.1 });
+    const K = new Town(P, 0, 0, w, h); for (const [x, q, t, k] of [[[260, 62, 84, 0], [470, 54, 72, 2], [760, 66, 66, 1], [1110, 60, 90, 3]], [[250, 74, 92, 1], [700, 66, 98, 0], [905, 64, 80, 2]], [[110, 90, 96, 3], [560, 84, 104, 2], [1010, 92, 118, 0]]][n]) Y.house(K, x, crest(x) + 2, q, t, k, { steps: 1, moss: false }); if (n === 1) Y.angel(K, 478, crest(478) + 1, 74);
+    K.field([0, 0, w - 1, h - 1], (x, y) => y >= crest(x), (x, y) => 12 + 2 * vnoise(x / 26, y / 9, n), { R: G, b: 2.2, amp: 1.8, tex: 'none' }, { t: (x, y) => (y < crest(x) + 2 ? 1.4 : 0) - (y - crest(x)) / 60 });
+    for (let j = 0; j < (n < 2 ? 2 : 1); j++) for (let x = 14 + j * 11; x < w - 14; x += (17 + r() * 15) * (0.7 + s * 0.5)) if (r() > 0.2) { const y = crest(x) + j * 13 * s + 1, k = floor(r() * 8); Y.stone(K, round(x), y, k, { s: s * (0.82 + r() * 0.25), z: 12.4 + j, cut: false, seed: floor(x) + n * 7 }); if (r() < 0.075) lit.push([round(x + 9), y - 3, n]); }
+    K.put(); out.blit(sunk(P.back, R), 0, 0); for (const [x, y, m] of lit) if (m === n) { for (const [a, b, c] of [[0, 0, 4], [0, -1, 4], [1, -1, 3], [-1, -1, 3], [0, -2, 3], [0, 1, 2]]) out.px(x + a, y + b, Y.GL[c]); } }
+  return out; }
+export const SKIES = { ph_city: city, ph_across: across, ph_banks: banks, ph_graves: graves };

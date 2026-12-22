@@ -330,10 +330,23 @@ function brazier(ctx, x, y, t) {
   if (x < -40 || y < -40 || x > G.ww + 40 || y > G.wh + 40) return; const f = t >> 2; halo(ctx, '#f47a18', x, y - 2, 13 + (f & 1), 0.16); halo(ctx, '#ffc23c', x, y, 8, 0.14);
   for (const [c, w, k] of [['#c83a0c', 3, 0], ['#f47a18', 2, 2], ['#ffc23c', 1, 4], ['#fff3a8', 0, 7]]) for (let i = -1; i < 2; i++) { const h = [7, 11, 8][i + 1] + [0, 2, 3, 1, -1, 1][(f + i * 2 + 6) % 6] - k, X = x + i * 4; ctx.fillStyle = c; for (let j = 0; j < h; j++) { const q = Math.round(w * Math.sqrt(1 - j / h)), s = j > 4 ? ((f + i) & 1 ? 1 : 0) : 0; ctx.fillRect(X - q + s, y + 4 - j, q * 2 + 1, 1); } }
 }
+// a candle's stub standing in the open (lamp: 3): one small tongue that leans about on its wick
+function stub(ctx, x, y, t) {
+  if (x < -16 || y < -16 || x > G.ww + 16 || y > G.wh + 16) return; const f = (t >> 3) % 9, low = f === 4 ? 1 : 0, lean = f === 2 || f === 6 ? 1 : f === 7 ? -1 : 0;
+  halo(ctx, '#f47a18', x, y, 9 - low, 0.12); halo(ctx, '#ffc23c', x, y, 5, 0.16);
+  ctx.fillStyle = '#f47a18'; ctx.fillRect(x - 1, y + low, 3, 3 - low); ctx.fillRect(x + lean, y - 2 + low, 1, 2); ctx.fillStyle = '#ffc23c'; ctx.fillRect(x, y - 1 + low, 1, 4 - low); ctx.fillStyle = '#fff3a8'; ctx.fillRect(x, y + 1, 1, 2);
+}
+// a grave light (lamp: 4): the flame in a green glass, slower than a lantern's and never quite out
+function graveFlame(ctx, x, y, t) {
+  if (x < -24 || y < -24 || x > G.ww + 24 || y > G.wh + 24) return; const f = (t >> 4) % 11, low = f === 5 || f === 8 ? 1 : 0, lean = f === 2 ? 1 : f === 7 ? -1 : 0;
+  halo(ctx, '#1f8d78', x, y, 14 - low, 0.11); halo(ctx, '#6fd6a8', x, y, 8 - low, 0.15);
+  ctx.fillStyle = '#6fd6a8'; ctx.fillRect(x - 1, y - 2 + low, 3, 5 - low); ctx.fillRect(x + lean, y - 4 + low, 1, 2); ctx.fillStyle = '#e8ffe0'; ctx.fillRect(x, y - 2 + low, 1, 4 - low);
+}
+const FLAMES = [null, lantern, brazier, stub, graveFlame];
 export function drawLights(ctx, lights, cx, cy) {
   for (const l of lights) {
     if (l.draw) { l.draw(ctx, l, cx, cy); continue; }   // core: a light that draws itself (a spell's coloured light)
-    if (l.lamp) { (l.lamp > 1 ? brazier : lantern)(ctx, Math.round(l.x) - cx, Math.round(l.cy) - cy, G.tick + Math.round(l.x) * 13); continue; }
+    if (l.lamp) { (FLAMES[l.lamp] || lantern)(ctx, Math.round(l.x) - cx, Math.round(l.cy) - cy, G.tick + Math.round(l.x) * 13); continue; }
     const R = l.big ? 19 : 9, lx = Math.round(l.x), x = lx - cx, y = Math.round(l.cy) - cy; if (x - R > G.ww || y - R > G.wh || x + R < 0 || y + R < 0) continue;
     const low = ((G.tick + lx * 13) >> 4) % 7 === 0 ? 1 : 0;
     halo(ctx, '#c83a0c', x, y, R - low, 0.16); halo(ctx, '#f47a18', x, y, (l.big ? 12 : 5) - low, 0.2);
