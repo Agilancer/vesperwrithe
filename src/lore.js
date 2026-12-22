@@ -115,7 +115,8 @@ export const BOSS_LINES = {
   ramparts: { wake: 'THE WYVERN TAKES THE WIND.', phase: 'IT CLIMBS INTO THE STORM.' },
   oubliette: { wake: 'EVERY CELL IS FULL. I WILL MAKE ROOM.', phase: 'DOWN YOU GO. NOBODY COMES UP.' },
   keep: { wake: 'HEAR YE: THE LORD RECEIVES NO ONE.', phase: 'THE SECOND HERALD SPEAKS FOR THE FIRST.' },
-  spire: {
+  spire: {   // (scene: what he says is said in his own scenes, src/throne.js; these are the tale's record of it)
+    scene: true,
     wake: 'TWO HUNDRED YEARS, AND NOT ONE MORE HAS DIED. YOU HAVE COME TO UNDO MY MERCY?',
     ph: { 1: 'I SAT NINE NIGHTS BY HER. THE DAWN TOOK HER ANYWAY. IT WILL TAKE NO ONE ELSE.' },
     fall: 'LISANDRA... I KEPT THEM ALL. WAS THAT NOT MERCY?',
@@ -129,7 +130,7 @@ export function sayBoss(g, text, dur = 230, at = null) {
 }
 // called every tick a lord thinks (src/foes.js): his line on waking and on his first turn, each once a journey
 export function bossSays(e) {
-  const area = e.area, L = BOSS_LINES[area], s = G.save; if (!L || area === 'barbican' || !s || alternate) return;
+  const area = e.area, L = BOSS_LINES[area], s = G.save; if (!L || L.scene || area === 'barbican' || !s || alternate) return;
   const seen = (s.loreSeen = s.loreSeen || {}), at = { x: e.x, y: e.y - Math.min(60, (e.h || 60) - 40) };
   if (e.lore0 === undefined) e.lore0 = e.ph;
   const awake = !e.asleep && e.st !== 'wait' && e.st !== 'throne' && e.st !== 'seat' && e.st !== 'remains';

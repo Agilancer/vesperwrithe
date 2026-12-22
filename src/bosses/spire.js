@@ -21,7 +21,7 @@ import { lord } from './velscour/lord.js';
 import { beast } from './velscour/beast.js';
 import { mount } from './velscour/mount.js';
 import { four } from './velscour/four.js';
-import { all } from './velscour/all.js';
+import { all, FACES } from './velscour/all.js';
 const { abs, sign, max, min, round, floor } = Math;
 export const FORMS = [lord, beast, mount, four, all];
 // HE MEASURES HIMSELF AGAINST WHOEVER STANDS BEFORE HIM, through his own depth and nothing else: a hero who comes to him over LEAD
@@ -88,11 +88,11 @@ export default {
   draw(ctx, e, sx, sy, F) {
     const G = F.G, ox = round(e.x - sx), oy = round(e.y - sy), B = brush(ctx, e, F, ox, oy), f = FORMS[e.form], t = e.t, tint = e.flash === 6 ? 'hit1' : null; if (e.outline) return;
     if (e.dim > 0.6) { ctx.fillStyle = screen(ctx, NIGHT, round(e.dim)); ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); }
-    const seat = e.throne === 1 ? 'throne' : e.throne === 2 && e.form < 2 ? 'throne_ruin' : null; if (seat) B.put(seat, e.m + (e.quake ? (t & 2) - 1 : 0), e.top);
+    const seat = e.throne === 1 ? 'throne' : e.throne === 2 && (e.form < 2 || e.gone) ? 'throne_ruin' : null; if (seat) B.put(seat, e.m + (e.quake ? (t & 2) - 1 : 0), e.top);
     drawFx(e, B, false); if (!f || !f.over) drawGlass(e, B, t); drawNights(e, B);
     if (e.st === 'change') drawChange(e, B, F); else if (f && !e.gone && !e.man0) f.draw(e, B, F, tint);
     if (e.crown) B.put('crown', e.crown, e.top, false, null, MAN);
-    if (e.still) { drawFx(e, B, true); ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#7f7f7f'; ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); ctx.restore(); ctx.fillStyle = screen(ctx, NIGHT, 3); ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); }   // time has stopped: the hall loses its colours, and only the two of them keep theirs
+    if (e.still) { drawFx(e, B, true); ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#7f7f7f'; ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#7d7a96'; ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); ctx.restore(); }   // time has stopped: the hall loses its colours, and only the two of them keep theirs
     if (e.man && !(e.st === 'change' && e.shown)) { const c = clip(e, F, e.man.c, MAN, 'velscour'); if (c) { const i = c.loop ? seq(c.dur.map((d, k) => [k, d]), (e.asleep ? t : e.man.t) % c.dur.reduce((a, d) => a + d, 0))[0] : seq(c.dur.map((d, k) => [k, d]), e.man.t)[0]; B.put(c.frames[i], e.man.x, e.man.y, e.man.flip, e.man.tint || (e.st === 'change' && e.S > 38 && (e.S & 4) ? '#fff0ff' : null), MAN); } }
     if (!e.still) drawFx(e, B, true);
     if (e.st === 'change' && e.pyre) for (const x of PYRES[e.form + 1]) B.put('pyre' + min(5, floor(e.pyre / 7)), e.m0 + x, e.form + 1 >= 2 ? e.fl : e.y0, x > 0);
@@ -177,12 +177,18 @@ function ghost(e, B, F, next, to) {
 }
 
 // ---------------------------------------------------------------- his end, when time runs again: all of it comes down behind the one small man
-export function collapse(e, F) { go(e, 'collapse'); e.untargetable = e.harmless = true; if (!e.man) e.man = { c: 'last', t: 0, x: e.m + 60, y: e.top, flip: false }; e.noMan = true; F.sfx('groan'); }
+export function collapse(e, F) { go(e, 'collapse'); e.untargetable = e.harmless = true; if (!e.man) e.man = { c: 'last', t: 0, x: e.m + 60, y: e.top, flip: false }; e.noMan = e.noBar = true; F.sfx('groan'); }
+// the end of all of him: the small faces go out one after another, the arms come down, the horns, and then the crown (it was
+// always too large for him) drops over his eyes; and he goes down into his own floor
+const HAT = 88, SINK = 132, OUT = 178;
 function falling(e, F, tm) {
-  const m = e.m, all5 = FORMS[4]; all5.felled(e, 60 + tm); e.noMan = true; e.quake = true; shove(e, F, 120);
-  if (tm % 5 === 1 && tm < 110) { const x = m + F.rnd(-330, 330), y = e.top - F.rnd(20, 300); chips(e, F, x, y, 7, 6, tm % 10 === 1 ? 'lump' : 'chip'); fx(e, 'burst', x, y, { life: 16 }); fx(e, 'vpuff', x + 12, y - 8); F.shake(5 + tm * 0.06); if (tm % 10 === 1) F.sfx(tm % 20 === 1 ? 'thud' : 'slam'); }
-  if (tm > 70 && tm % 3 === 0) for (let i = 0; i < 3; i++) fx(e, 'puff', m + F.rnd(-300, 300), e.top - F.rnd(0, 240), { vy: -1.4, life: 30 });
-  if (tm === 112) { e.blaze = 8; F.freeze(6); F.shake(18); F.sfx('slam'); F.sfx('clang'); e.gone = true; e.quake = false; for (let i = -4; i <= 4; i++) { fx(e, 'ruin', m + i * 74, e.fl, { s: 2 - (abs(i) % 3), life: 400 }); chips(e, F, m + i * 74, e.top - 60, 9, 8, 'lump'); chips(e, F, m + i * 60, e.top - 160, 8, 8); dust(e, m + i * 74, e.fl); } }
-  if (tm === 170) e.endNow = true;
+  const m = e.m, all5 = FORMS[4]; if (!e.gone) all5.felled(e, 60 + tm); e.noMan = true; e.quake = !e.gone; shove(e, F, 120);
+  const D = e.down || (e.down = { mini: 0, l: 0, r: 0, horns: 0, crown: 0, all: 0 }), drop = (k, t0, g = 0.16) => { if (tm >= t0) D[k] = max(D[k], 0.5 * g * (tm - t0) ** 2); };
+  if (!e.gone && tm > 4 && tm % 6 === 0 && D.mini < FACES.length) { const [x, y] = FACES[D.mini++]; fx(e, 'burst', m + x, e.top + y, { life: 16 }); fx(e, 'vpuff', m + x + 8, e.top + y - 6); chips(e, F, m + x, e.top + y, 6, 5, D.mini & 1 ? 'lump' : 'chip'); F.sfx(D.mini & 1 ? 'candle' : 'thud'); F.shake(4); }
+  drop('l', 34); drop('horns', 50, 0.2); drop('r', 62); for (const [t0, a] of [[34, -1], [62, 1]]) { const q = tm - t0; if (q === 2) { F.sfx('groan'); F.shake(6); } if (q > 14 && q < 58 && q % 4 === 0) { const x = m + a * F.rnd(140, 350); chips(e, F, x, e.fl - 6, 5, 6, 'lump'); dust(e, x, e.fl); dust(e, x + 20, e.fl - 6); if (q % 16 === 0) fx(e, 'puff', x, e.fl - 12, { vy: -0.9, life: 34 }); } if (q === 34) { F.sfx('slam'); F.shake(14); } }
+  if (tm >= HAT && tm < SINK) { const q = tm - HAT; D.crown = q < 22 ? min(80, 0.5 * 0.34 * q * q) : q < 27 ? 76 : 80; if (q === 22) { F.sfx('clang'); F.sfx('slam'); F.shake(18); F.freeze(5); for (let i = -3; i <= 3; i++) chips(e, F, m + i * 26, e.top - 110, 4, 7, i & 1 ? 'lump' : 'chip'); } }
+  if (tm >= SINK) { if (tm === SINK) { F.sfx('groan'); F.sfx('slam'); } drop('all', SINK, 0.24); D.crown = max(80, 80 + D.all); D.horns = max(D.horns, D.all); if (!e.gone && tm % 3 === 0) { for (let i = 0; i < 3; i++) { const x = m + F.rnd(-300, 300); if (i === 0 && tm % 6 === 0) fx(e, 'puff', x, e.fl - F.rnd(4, 30), { vx: F.rnd(-1, 1), vy: F.rnd(-2, -0.8), life: 34 }); fx(e, 'dust', x, e.fl - F.rnd(0, 26), { vx: F.rnd(-2, 2), vy: -0.5, life: 26 }); chips(e, F, x, e.fl - 6, 2, 8, 'lump'); } dust(e, m + F.rnd(-220, 220), e.fl); F.shake(8 + (tm - SINK) * 0.2); if (tm % 9 === 0) F.sfx('thud'); } }
+  if (tm === OUT) { e.blaze = 8; F.freeze(6); F.shake(18); F.sfx('slam'); F.sfx('clang'); e.gone = true; e.down = null; e.quake = false; for (let i = -4; i <= 4; i++) { if (abs(i) > 1) fx(e, 'ruin', m + i * 74, e.fl, { s: 2 - (abs(i) % 3), life: 1e9 }); chips(e, F, m + i * 74, e.top - 60, 6, 8, 'lump'); chips(e, F, m + i * 60, e.top - 160, 6, 8); dust(e, m + i * 74, e.fl); } }
+  if (tm === OUT + 70) e.endNow = true;
 }
 void sign;

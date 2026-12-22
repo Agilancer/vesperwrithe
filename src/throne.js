@@ -17,10 +17,11 @@ const heard = (k) => { const s = G.save; return !!(s.loreSeen && s.loreSeen['vel
 const pick = (k, L) => { const s = G.save, n = (s.loreSeen = s.loreSeen || {})['veln_' + k] || 0; s.loreSeen['veln_' + k] = n + 1; return L[n % L.length]; };   // the short ones go round in order
 
 // called every tick of ordinary play (src/main.js): he has asked for a scene, and the man he means it for is on his feet
+const OFF = typeof location !== 'undefined' && /[?&]film=0/.test(location.search);   // (?film=0: the fight with nobody talking, for the bots)
 let said = null;
 export function throneWatch() {
   if (LEFT.length) G.enemies.push(...LEFT.splice(0));
-  const e = G.boss, p = G.player; if (!e || e.area !== 'spire' || !p || p.dead || G.noFilm) return;
+  const e = G.boss, p = G.player; if (!e || e.area !== 'spire' || !p || p.dead || OFF || G.noFilm) return;
   if (e.dead) { if (said !== e && e.over && ++e.over > 40 && p.onGround) { said = e; after(e); } return; }
   if (e.asleep || e.dying || !e.want || G.cine) return;
   if (e.want === 'intro') G.close = true;
@@ -187,12 +188,12 @@ function end(e) {
     // the sliver runs out
     ['do', () => { sfx('glint'); voice.tone('sine', 1320, 660, 1.2, 0.07); man(e, 'last'); }], ['wait', 60], V(e, 'AH. THERE IT GOES.', { small: true, as: 'last', then: 'last', hold: 60 }), ['wait', 30],
     V(e, 'IS IT DAWN YET?', { small: true, as: 'last', then: 'last' }), S('NEARLY.'), ['wait', 30],
-    V(e, 'SHE USED TO SAY THAT IT WAS THE BEST OF THE DAY. I NEVER FORGAVE IT FOR COMING WITHOUT HER.', { small: true, as: 'last', then: 'last' }), ['wait', 50], S('YOU COULD HAVE LET THE REST OF THEM SEE ONE.', { small: true }), ['wait', 44], V(e, '…YES.', { small: true, as: 'last', then: 'last', hold: 90 }), ['wait', 40],
+    V(e, 'SHE USED TO SAY THAT IT WAS THE BEST OF THE DAY. I NEVER FORGAVE IT FOR COMING WITHOUT HER.', { small: true, as: 'last', then: 'last' }), ['wait', 50], S('YOU COULD HAVE LET THE REST OF THEM SEE ONE.', { small: true }), ['wait', 44], V(e, '…YES.', { small: true, as: 'last', then: 'last', hold: 90 }), ['do', () => { G.close = false; }], ['wait', 50],
     V(e, 'I WILL BE BACK, STRAKER. IN A YEAR, OR IN A THOUSAND. WITH OTHER HANDS. UNDER ANOTHER NAME. AND GREATER THAN ANY OF THAT.', { as: 'point', then: 'point' }), V(e, 'AND YOU WILL NEVER KNOW ME.', { as: 'point', then: 'point' }), ['wait', 20], S('I WILL LOOK DOWN.'), ['wait', 40],
     V(e, 'TALLER! I WILL COME BACK TALLER! DO YOU HEAR ME, STRAKER? TALLER THAN—', { loud: 2, as: 'stamp', then: 'last', cut: true }),
     ['mark'],
-    ['do', () => { G.close = false; e.still = false; for (const f of e.fx) if (f.life > 8000) { f.life = 60 + ((f.n * 9) | 0); f.g = 0.22; f.fall = 1; f.t = 0; f.vy = -1; } man(e, 'last'); e.man.x = spot; e.man.y = top; e.man.flip = s < 0; F = e.F || filmFoe(e); collapse(e, F); e.blaze = 6; G.shake = 14; duck(0.5, 0.2); }],
-    ['till', () => e.st === 'collapse' && e.tm > 164, 220],
+    ['do', () => { G.close = e.talk = e.still = false; for (const f of e.fx) if (f.life > 8000) { f.life = 60 + ((f.n * 9) | 0); f.g = 0.22; f.fall = 1; f.t = 0; f.vy = -1; } man(e, 'last'); e.man.x = spot; e.man.y = top; e.man.flip = s < 0; F = e.F || filmFoe(e); collapse(e, F); e.blaze = 6; G.shake = 14; duck(0.5, 0.2); }],
+    ['till', () => e.st !== 'collapse' || e.tm > 246, 320],
   ];
   start(e, steps, { duck: 0, cast: leans(s, { V: small(e, s) }), camera: () => [m + s * 60, e.fl + 26, 0.04], tick: (C) => { e.F = F || e.F; if (e.still) { G.tick--; if (C.T % 170 === 60) voice.tone('sine', 49, 47, 3.2, 0.12, { a: 1.2 }); } } });
 }

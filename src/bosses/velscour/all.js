@@ -54,14 +54,16 @@ export const all = {
     e.box = e.fistOn && e.fist ? e.fist : [e.m - 78, TOP - 214, 156, 214]; if (e.throat && inside(F, [e.m - 100, TOP - 90, 200, 124])) e.box = [e.m - 56, TOP - 64, 112, 64];
   },
   draw(e, B, F, tint) {
-    const C = (n) => clip(e, F, n, A), at = (n, i, dy = 0, flip = false) => B.pose(C(n), i, e.m, TOP + dy, flip, tint, A), br = [0, 0, 1, 1, 1, 0][(e.t >> 4) % 6], t = e.t, fy = (e.fc === 0 || e.fc === 3 ? br : 0) + (e.quake ? (t & 2) - 1 : 0);
-    at('back', 0); at('horns', 0, fy); MINI.forEach(([x, y, w, f], i) => { const open = e.cry ? ((t >> 2) + i * 3) % 5 < 3 : ((t >> 3) + i * 7) % 37 < 2; B.pose(C('m' + w), open ? 1 : 0, e.m + x, TOP + y, !!f, tint, A); });
-    for (const s of [1, -1]) { const q = e.arm[s] || ['rest', 0]; at(q[0], q[1], 0, s < 0); }
-    at('face', e.fc || 0, fy); at('crown', 0, fy);
+    const D = e.down; if (D) { const c = B.ctx; c.save(); c.beginPath(); c.rect(-8, -8, 4000, round(e.fl) - B.oy + 8); c.clip(); }   // (coming down: whatever goes under the floor's line is gone)
+    const C = (n) => clip(e, F, n, A), at = (n, i, dy = 0, flip = false) => B.pose(C(n), i, e.m, TOP + round(dy), flip, tint, A), br = [0, 0, 1, 1, 1, 0][(e.t >> 4) % 6], t = e.t, fy = (e.fc === 0 || e.fc === 3 ? br : 0) + (e.quake ? (t & 2) - 1 : 0);
+    at('back', 0, D ? D.all : 0); at('horns', 0, D ? D.horns + fy : fy); MINI.forEach(([x, y, w, f], i) => { if (D && i < D.mini) return; const open = e.cry ? ((t >> 2) + i * 3) % 5 < 3 : ((t >> 3) + i * 7) % 37 < 2; B.pose(C('m' + w), open || (D && i === D.mini) ? 1 : 0, e.m + x, TOP + y + (D ? round(D.all) : 0), !!f, tint, A); });
+    for (const s of [1, -1]) { const q = e.arm[s] || ['rest', 0]; at(q[0], q[1], D ? D[s < 0 ? 'l' : 'r'] : 0, s < 0); }
+    at('face', e.fc || 0, D ? D.all + fy : fy); at('crown', 0, D ? D.crown + fy : fy); if (D) B.ctx.restore();
     if (!e.noMan) { const c = clip(e, F, e.cond[0], MAN, 'velscour'); if (c) B.put(c.frames[min(c.frames.length - 1, e.cond[1])], e.m, TOP - 244 + fy, e.condF, null, MAN); }
   },
   head: (e) => [e.m, TOP - 270],
 };
 // at rest: he breathes, his hands are planted, his eyes are on you, the little man beats time
+export const FACES = MINI;
 function pose(e, F) { const t = e.t; e.fc = 0; for (const s of [1, -1]) e.arm[s] = ['rest', 0]; e.cond = ['conduct', (t / 6 | 0) % 8]; if (F) { e.lookX = F.p.x < e.m ? -1 : 1; e.condF = e.lookX < 0; } }
 void seq; void sign; void round; void max;

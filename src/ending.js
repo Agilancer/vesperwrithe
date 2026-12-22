@@ -55,7 +55,7 @@ export function watchEnding() {
   if (G.ending || !s || s.cleared || !r || r.area !== 'spire' || r.kind !== 'boss' || !(s.bosses && s.bosses.spire)) { W.since = W.calm = 0; return; }
   if (W.room !== G.roomId) { W.room = G.roomId; W.since = W.calm = 0; }
   W.since++;
-  const p = G.player, quiet = p && !p.dead && p.onGround && !G.msg && !G.banner && !G.note && !G.got && !G.get && !G.orb && !G.cut && !G.menu && !G.shop && !G.warpSel;
+  const p = G.player, quiet = p && !p.dead && p.onGround && !G.msg && !G.banner && !G.note && !G.got && !G.get && !G.orb && !G.cine && !G.cut && !G.menu && !G.shop && !G.warpSel;
   W.calm = quiet ? W.calm + 1 : 0;
   if (W.since > 600 && W.calm > 120) beginEnding();
 }
