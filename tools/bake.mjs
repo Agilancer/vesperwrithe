@@ -1,13 +1,13 @@
 // Bakes every sprite sheet and room layer the game loads:  node tools/bake.mjs
 // Output goes to assets/ (PNG atlases + JSON). Room layers are cut into strips no wider than 1024 px so
 // phones never have to hold one huge texture.
-import fs from 'node:fs'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+import fs from 'node:fs'; import { librarianFrames } from './art/librarian.mjs';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import { Img, Atlas, C } from './art/px.mjs';
 import { writeHero } from './art/hero.mjs';
 import {finishSheet} from './art/foes/_relief.mjs';
 import { bakeZombies } from './art/zombie.mjs';
 import { bakeProps } from './art/props.mjs';
-import { paintHall, hallFar } from './art/hall.mjs';
 import { bakeIcon } from './art/icon.mjs';
 import { bakeTiles, bakeGates } from './art/tiles.mjs';
 import { bakeDoors } from './art/door.mjs';
@@ -70,14 +70,10 @@ const layers = (id, painted) => {
   } else fs.rmSync(`${out}/rooms/${id}_cloth.png`, { force: true });
   data.rooms[id] = r; console.log('room', id, r.w, 'x', r.h, painted.cloth && painted.cloth.length ? `(${painted.cloth.length} flags in the wind)` : '');
 };
-layers('hall', paintHall(ROOMS.hall));
 layers('phobos_gate', waved(() => paintGate(ROOMS.phobos_gate)));   // the Gate of Phobos, seen from outside (its flags' cloth apart too, to wave)
 // (the pools atlas is written once every room is painted, below)
-// the library, and the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])
-if (fs.existsSync(new URL('./art/library.mjs', import.meta.url))) {
-  const m = await import('./art/library.mjs'); layers('library', m.paintLibrary(ROOMS.library));
-  if (m.librarianFrames) { const L = m.librarianFrames(), a = new Atlas(256); L.frames.forEach((im, i) => a.add('librarian_' + i, im, { ox: L.ox, oy: L.oy })); saveAtlas('npc', a, { who: { librarian: { n: L.frames.length, dur: L.dur } } }); }
-}
+// the librarian behind his desk (the npc atlas: frames <who>_<i>, timing in who[<who>])
+{ const L = librarianFrames(), a = new Atlas(256); L.frames.forEach((im, i) => a.add('librarian_' + i, im, { ox: L.ox, oy: L.oy })); saveAtlas('npc', a, { who: { librarian: { n: L.frames.length, dur: L.dur } } }); }
 
 // Bellmourn, where the journey starts (src/town.js, tools/art/bellmourn.mjs)
 const town = await import('./art/bellmourn.mjs'); for (const id of TOWN_ROOMS) layers(id, waved(() => town.paintTown(ROOMS[id])));   // (the cloth of its flags out of doors apart too, to wave)
@@ -95,7 +91,6 @@ sky('mountains', V.mountains(512, 96, 3), {});
 sky('castle', V.farCastle(), {});
 sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], E.sky[4]], base: 1, gap: 11, hMin: 18, hVar: 20, ground: 34, mist: 26 }), {});
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
-sky('nave', hallFar(), {});
 for (const [k, im] of Object.entries(bakeTownSky())) sky(k, im, { lazy: true });   // Bellmourn's hill, its minster and the nearer roofs (src/town.js names them)
 for (const [k, im] of Object.entries(bakeWoodsSky())) sky(k, im, skyMeta(k));   // the night wood, far to near, and the trunks before it
 for (const [k, paint] of Object.entries(CITY_SKY)) sky(k, paint(), { lazy: true });   // the city of Phobos over its own walls (src/nightsky.js phobosSky)
