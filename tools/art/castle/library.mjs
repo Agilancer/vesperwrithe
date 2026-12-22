@@ -5,7 +5,7 @@
 // gallery with the washing hung over them, and Pip's horn by the door.
 import { Mason, chain, E, F, A, OAK, IR, hash, clamp, lerp, quad, disc, inRect, M } from '../mason.mjs';
 import { ARMS } from '../palette.mjs';
-import { HW, HWD, HN, HT, HTD, HTL, WAX, IRO, cluster, rib, boss, stringer, wainscot, greatLight, crownLight, crownGlow, hungCoat, moonfall, carpet, litEdges, GIL, GILD, WAL, WALD, WALP, lineBox, mod, box, inBox } from './fabric.mjs';
+import { cutFrom, HW, HWD, HN, HT, HTD, HTL, WAX, IRO, cluster, rib, boss, stringer, wainscot, greatLight, crownLight, crownGlow, hungCoat, moonfall, carpet, litEdges, GIL, GILD, WAL, WALD, WALP, lineBox, mod, box, inBox } from './fabric.mjs';
 import { bookcase, caseLadder, globe, readDesk, row, pile } from './books.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI } = Math;
 export const has = (r) => r.id === 'library';
@@ -36,6 +36,7 @@ function rails(K, x0, x1, y) { const n = round((x1 - x0) / 7); for (let i = 0; i
 const gallery = (T, a, b, y) => { for (let x = a, i = 0; x < b; i++) { const L = min(b - x, 26 + floor(hash(i, 5) * 16)); T.slab(quad(x, y, L, 5), WALP, { z: 14, bev: 1.2, h: 1.8, t: (hash(i, 8) - 0.5) * 0.7 }); x += L; } T.slab(quad(a, y + 5, b - a, 9), WAL, { z: 9, bev: 1.6, h: 2.2 }); T.slab(quad(a, y + 7, b - a, 1.6), GILD, { z: 11, bev: 0.6 }); for (let x = a + 12; x < b - 6; x += 24) { T.slab([[x, y + 8.6], [x + 4, y + 10.6], [x, y + 12.8], [x - 4, y + 10.6]], GILD, { z: 11, bev: 0.9, t: -0.2 }); } T.after.push((I) => { for (let x = a; x < b; x++) I.px(x, y, WALP.R[hash(x >> 3, y) > 0.25 ? 5 : 4]); }); };
 
 export function paint(room) {
+  cutFrom('hall');
   const B = new Mason(room, { floor: 'flags', floorAt: () => 'carpet', caps: { carpet }, stair: 'timber', under: 'none', rail: 'timber', plat: 'own', moon: 0.25, near: HN, wall: HW, trim: HT, wood: { oak: WAL, dark: WALD, pale: WALP }, ch: [15, 17], cl: [26, 44], calm: 0.6, tone: 0.7, fade: [26, 60], byRing: 1, seed: 61 }), { K, P } = B, W = room.w * 16;
   for (const [a, b, y] of CROWNS) crownGlow(P, a, b, y, { r: 172, k: 1.2 }); P.lamps.push({ x: WIN - 10, y: FL - 48, z: 46, r: 92, k: 0.9, key: 3, rake: 1, in: [FL - 62, FL + 8] }, { x: 846, y: 246, z: 26, r: 84, k: 1.35, key: 1, rake: 1, in: [G + 12, FL + 8] });
   K.stones(inRect(16, 32, W - 32, FL - 32), [16, 32, W - 16, FL], HW, { ch: [12, 15], cl: [20, 34], z: -16, seed: 71, tone: 0.8, calm: 0.6, gone: 0, jit: 1, roll: 1.2 });

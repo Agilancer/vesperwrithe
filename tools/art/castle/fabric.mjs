@@ -9,9 +9,14 @@ import { mod, box, GIL, GILD, WAL, WALD, WALP, lineBox } from '../phobos/mansion
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2, asin } = Math, inBox = (x0, y0, w, h) => (x, y) => x >= x0 && x < x0 + w && y >= y0 && y < y0 + h;
 
 // ---------------------------------------------------------------- stuffs
-// the hall's stone: its own warm colours by lamplight (amber on an arris only), the fire's by a fire, and the blue of the windows where the moon comes in
-export const HST = colds(warms([...E.hall], [...E.hall.slice(0, 6), E.lampstone[5], E.hall[7]], [...E.firestone], [...E.hall]), [...E.pool], [E.hall[0], E.hall[1], E.pool[1], E.pool[2], E.pool[3], E.hall[5], E.hall[6], E.hall[7]]);
-export const HW = { R: HST, b: 1.75, amp: 2.2, tex: 'stone' }, HWD = { R: HST, b: 1.15, amp: 1.8, tex: 'stone' }, HN = { R: HST, b: 2.2, amp: 2.2, tex: 'stone' }, HT = { R: HST, b: 3.5, amp: 3, tex: 'cloth', rim: HST[6] }, HTD = { R: HST, b: 2.6, amp: 2.6, tex: 'cloth' }, HTL = { R: HST, b: 4.2, amp: 3, tex: 'cloth', rim: HST[7] };
+// What each wing is cut from. `cutFrom` (a wing's painter calls it before anything else) says which stone every piece here is made of
+// from then on: HST its ramp; HW a far wall, HWD a darker one, HN the near masonry, HT its dressings, HTD the same in shade, HTL in light.
+// The hall's keeps its own warm colours by lamplight (amber on an arris only), the fire's by a fire, and the blue of the windows where the moon comes in
+const HALLST = colds(warms([...E.hall], [...E.hall.slice(0, 6), E.lampstone[5], E.hall[7]], [...E.firestone], [...E.hall]), [...E.pool], [E.hall[0], E.hall[1], E.pool[1], E.pool[2], E.pool[3], E.hall[5], E.hall[6], E.hall[7]]);
+const cut = (R, o = {}) => ({ HST: R, HW: { R, b: 1.75, amp: 2.2, tex: 'stone', ...o.HW }, HWD: { R, b: 1.15, amp: 1.8, tex: 'stone', ...o.HWD }, HN: { R, b: 2.2, amp: 2.2, tex: 'stone', ...o.HN }, HT: { R, b: 3.5, amp: 3, tex: 'cloth', rim: R[6], ...o.HT }, HTD: { R, b: 2.6, amp: 2.6, tex: 'cloth', ...o.HTD }, HTL: { R, b: 4.2, amp: 3, tex: 'cloth', rim: R[7], ...o.HTL } });
+export let { HST, HW, HWD, HN, HT, HTD, HTL } = cut(HALLST);
+const STONES = { hall: cut(HALLST) };
+export function cutFrom(name = 'hall') { ({ HST, HW, HWD, HN, HT, HTD, HTL } = STONES[name]); return STONES[name]; }
 export const CARP = colds(warms([...E.carpet], [...E.carpet]), [...E.carpetPool]), RUN = { R: CARP, b: 2.9, amp: 2, tex: 'cloth' }, WAX = { R: [A.linen[1], A.linen[2], A.linen[3], A.linen[4]], b: 2.6, amp: 1.6, tex: 'none' }, TIN = { R: [...IR, ARMS.linen[3]], b: 4, amp: 3.6, tex: 'none' }, IRO = { ...M.iron, R: [...IR] };
 
 // ---------------------------------------------------------------- masonry
@@ -121,5 +126,5 @@ const COLD = new Map(E.hall.map((c, i) => [c, E.pool[min(7, i + 1)]])), RUGC = n
 export function moonfall(I, wins, sill, y0, y1, xa, xb, pitch = 36) { for (const c of wins) for (const k of [-1, 0, 1]) { const x0 = c + k * pitch; for (let y = y0; y < y1; y++) { const dx = -(y - sill) * 0.62; for (let x = round(x0 - pitch * 0.36 + dx); x < round(x0 + pitch * 0.36 + dx); x++) { if (x < xa || x >= xb || !I.a(x, y)) continue; const q = I.get(x, y), n = COLD.get(q) ?? RUGC.get(q); if (n !== undefined) I.px(x, y, n); } } } }
 // the top of everything he can stand on: one whole row of the stuff's palest, a step down under it (room: its one-way ledges, and
 // more: [x0, x1, y] each)
-const EDGES = [[[...E.hall, ...E.lampstone], E.hall[7], E.hall[6]], [[...WALP.R, ...WAL.R, ...WALD.R], WALP.R[WALP.R.length - 1], WALP.R[WALP.R.length - 2]], [[...IR], IR[IR.length - 1], IR[IR.length - 2]]];
+const EDGES = [[[...E.hall, ...E.lampstone], E.hall[7], E.hall[6]], [[...E.marble], E.marble[7], E.marble[6]], [[...WALP.R, ...WAL.R, ...WALD.R], WALP.R[WALP.R.length - 1], WALP.R[WALP.R.length - 2]], [[...IR], IR[IR.length - 1], IR[IR.length - 2]]];
 export function litEdges(P, room, more = []) { const L = [...more], I = P.tiles; for (let y = 0; y < room.h; y++) for (let x = 0; x < room.w; x++) if (room.at(x, y) === T.PLAT) L.push([x * 16, x * 16 + 16, y * 16]); for (const [x0, x1, y] of L) for (let x = x0; x < x1; x++) { const c = I.get(x, y); if (!c) continue; const e = EDGES.find((q) => q[0].includes(c)); if (!e) continue; I.px(x, y, e[1]); if (I.a(x, y + 1)) I.px(x, y + 1, e[2]); } }

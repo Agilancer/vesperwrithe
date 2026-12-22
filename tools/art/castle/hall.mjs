@@ -8,7 +8,7 @@ import { banner as vBanner } from '../heraldry.mjs';
 import { statueKnight, stand as standStatue } from '../panels/_statue.mjs';
 import { castBell } from '../phobos/market.mjs';
 import { ARMS, } from '../palette.mjs';
-import { HST, HW, HWD, HN, HT, HTD, HTL, RUN, CARP, WAX, TIN, IRO, shaft, capital, footing, cluster, archway, rib, boss, stringer, wainscot, balustrade, greatLight, candle, flame, crownLight, crownGlow, torchere, hungCoat, hat, luggage, settle, ashlar, moonfall, carpet, litEdges, GIL, GILD, WAL, WALD, WALP, lineBox, mod, box, inBox } from './fabric.mjs';
+import { cutFrom, HST, HW, HWD, HN, HT, HTD, HTL, RUN, CARP, WAX, TIN, IRO, shaft, capital, footing, cluster, archway, rib, boss, stringer, wainscot, balustrade, greatLight, candle, flame, crownLight, crownGlow, torchere, hungCoat, hat, luggage, settle, ashlar, moonfall, carpet, litEdges, GIL, GILD, WAL, WALD, WALP, lineBox, mod, box, inBox } from './fabric.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2, asin } = Math;
 
 const W = 1792, H = 480, FL = 432, GAL = 288, X0 = 928, SX = 1072, BASE = FL - 36, PIER = [48, 288, 528, 768, 1008], BAY = [168, 408, 648, 888], GP = [1248, 1424, 1600], WIN = [1160, 1336, 1512, 1688], UP = [1168, 1320, 1472, 1624, 1776], LOFT = 224, CROWNS = [[272, 352, 304], [416, 496, 256], [560, 640, 304]];
@@ -111,6 +111,7 @@ const relit = (I, near) => { const H1 = new Map(E.hall.map((c, i) => [c, i])); f
 const banners = (P, L) => { for (const [cx, y, w, len, o] of L) { const h = len + 14, I = new Img(w + 30, h + 16); vBanner(I, { w, len, livery: 'red', ...o }); P.back.blit(I, cx - (I.w >> 1), y); } };
 
 export function paint(room) {
+  cutFrom('hall');
   const B = new Mason(room, { floor: 'flags', floorAt: (x, y) => (y === 18 || (y === 27 && x < 60) ? 'carpet' : 'flags'), caps: { carpet }, stair: 'stone', under: 'none', rail: 'none', plat: 'own', moon: 0.3, near: HN, wall: HW, trim: HT, ch: [15, 17], cl: [26, 44], calm: 0.6, tone: 0.7, fade: [26, 60], byRing: 1, seed: 21 }), { K, P } = B;
   B.ledges = { '15,14': 'stone', '21,14': 'slab', '91,18': 'iron' };
   for (const [a, b, y] of CROWNS) crownGlow(P, a, b, y); B.flights.find((f) => f.x === 88).rail = 'iron';
