@@ -65,7 +65,7 @@ export default {
   n: 24,
   drill: ['snare'],
   range: { snare: 126, swarm: 214 },
-  impacts: { vermin: 7, snare: 8 },
+  impacts: { snare: 8 },
   stats: { bits: ['#35345a', '#65263c', '#be6c75', '#eed8aa'] },
   cloth: [
     // the trap's chain, a torn strip of the robe, a tail out of the hole in its back and another out of the cuff
@@ -99,6 +99,8 @@ export default {
     X.act(e, F, 'haul'); e.drag = 46; e.stuck = 0; e.loose = 0; e.wasX = null; F.sfx('clank');
   },
   tick(e, F, k, X) {
+    // the spent rope of rats comes down on the floor a key after the last of the blow, and is felt and heard as it lands
+    if (e.action !== 'vermin' || F.frame(e) < 9) e.fell = 0; else if (!e.fell) { e.fell = 1; F.shake(4); F.sfx('thud'); F.spawnFx('dust', e.x + e.face * 56, e.y - 1); }
     // so many red eyes: in a dark room he is a glimmer, and every tell of his is seen (the trap on its chain too)
     const act = !free(e), T = act ? 54 : 24; e.gleam = (e.gleam ?? T) + (T - (e.gleam ?? T)) * 0.16;
     e.glows = [[e.x + e.face * 4, e.y - 42, e.gleam]];

@@ -7,6 +7,13 @@
 // jelly lets it through and glows on the far side. Nothing is turned or scaled as a bitmap.
 import { stage, joint, sculpt, smear, ikp, add, sub, dir, at, mix, dim, grid, clamp, lerp, angOf, Img, R, sin, cos, abs, min, max, floor, hypot, LIGHT, ON, PAL } from './_stage.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_DEAD: D, FOES_GARRISON: G, ZOMBIE: ZB, HERO: H } = PAL;
 const A = Z.acid, AMB = Z.spore, GL = G.frost, BRASS = G.brass, BONE = D.bone, SKIN = D.skin, HIDE = G.hide, SILK = Z.silk, BEARD = Z.wolf, WINE = G.wine, PARCH = D.parch;
 const J = [A[1], A[2], A[3], A[4], A[5], A[6]];                                   // the jelly, dark to light
@@ -298,7 +305,7 @@ const TRACKS = {
   jet: [[0, P({ K: [-30, -15, 7.6], lean: 21 })], [1, P({ E: [-28, -41, 6.8], W: [-39, -32, 8.4], K: [-47, -22, 8.4], ha: -30, fs: 'fist', lean: 23, hip: [1, -30], hand: [17, 10], low: 1 })], [2, P({ E: [-27, -40, 6.8], W: [-41, -38, 7.6], K: [-54, -36, 10], ha: -55, fs: 'fist', lean: 27, hip: [3, -29], fN: [-4, 0], fF: [15, 0], hand: [16, 9], low: 3 })],
     [3, P({ S: [-14, 3, 8.8], E: [-26, -40, 6.6], W: [-40, -39, 6.8], K: [-56, -50, 12], ha: -90, fs: 'fist', lean: 32, hip: [5, -29], fN: [-6, 0], fF: [18, 0], hand: [16, 7], low: 5 })], [4, P({ S: [-14, 3, 8.8], E: [-27, -38, 6.4], W: [-41, -36, 6.4], K: [-57, -44, 13.6], ha: -78, fs: 'fist', lean: 35, hip: [6, -28], fN: [-6, 0], fF: [19, 0], hand: [16, 6], low: 8 })],
     [5, P({ S: [-10, 2, 9], E: [-12, -36, 8], W: [0, -28, 8.6], K: [15, -29, 11.4], ha: 85, fs: 'fist', lean: 28, hip: [3, -29], fN: [-6, 0], fF: [18, 1], hand: [13, 12], low: 9 })], [6, P({ S: [-8, 2, 8.6], E: [4, -40, 7.4], W: [15, -39, 8.2], K: [27, -37, 9], ha: 90, fs: 'open', lean: 33, hip: [4, -29], fN: [-6, 0], fF: [17, 0], hand: [13, 13], low: 10 })],
-    [7, P({ S: [-8, 2, 8.4], E: [2, -40, 7], W: [12, -39, 7.4], K: [24, -37, 7.8], ha: 90, fs: 'open', lean: 29, hip: [2, -29], fN: [-6, 0], fF: [17, 0], hand: [13, 13], low: 12 })], [8, P({ S: [-9, 2, 8.2], E: [1, -39, 6.4], W: [11, -36, 6.4], K: [22, -33, 6.4], ha: 74, fs: 'open', lean: 27, hip: [1, -29], fN: [-6, 0], fF: [17, 0], hand: [14, 13], low: 13 })],
+    [7, P({ S: [-8, 2, 8.4], E: [2, -40, 7], W: [12, -39, 7.4], K: [24, -37, 7.8], ha: 90, fs: 'open', lean: 29, hip: [2, -29], fN: [-6, 0], fF: [17, 0], hand: [13, 13], low: 12 })], [8, P({ S: [-9, 2, 8.2], E: [1, -39, 6.4], W: [11, -36, 6.4], K: [22, -37, 6.4], ha: 88, fs: 'open', lean: 27, hip: [1, -29], fN: [-6, 0], fF: [17, 0], hand: [14, 13], low: 13 })],
     [9, P({ S: [-10, 2, 9.4], E: [1, -36, 7.6], W: [11, -26, 7], K: [18, -14, 6.6], ha: 16, fs: 'hang', lean: 27, hip: [0, -29], fN: [-5, 0], fF: [15, 0], hand: [15, 12], low: 12 })], [10, P({ S: [-11, 2, 9], E: [-3, -35, 7.2], W: [5, -24, 7.6], K: [11, -12, 7.2], ha: 10, fs: 'flat', lean: 26, hip: [0, -29], fN: [-4, 0], fF: [13, 0], hand: [16, 11], low: 9 })],
     [11, P({ S: [-12, 2, 8.2], E: [-12, -38, 5.8], W: [-8, -27, 7.4], K: [-5, -16, 6.2], ha: -12, fs: 'hang', lean: 23, low: 6 })], [12, P({ E: [-22, -40, 6], W: [-23, -29, 8.6], K: [-22, -17, 6.4], ha: -8, fs: 'hang', low: 3 })], [13, IDLE]],
   // the slingshot: let out along the floor behind him, let go, and him after it
@@ -631,8 +638,9 @@ export function draw(k, f, prev) {
     if (j === 6) st.part((L) => { jelly(L, goo(L, [[...st.P([14, -118]), ...st.P([24, -122]), 2.4, 5.4]], 2), { deep: 4, lift: 0.8 }); beads(L, [[...st.P([10, -118]), 2], [...st.P([31, -113]), 2]]); });
     if (j === 10) st.part((L) => beads(L, [[...st.P([-62, -12]), 3], [...st.P([-66, -5]), 2], [...st.P([-14, -13]), 3], [...st.P([-9, -6]), 2], [...st.P([-54, -20]), 2], [...st.P([-20, -21]), 2]]));
     if (j === 7) st.part((L) => beads(L, [[...st.P([20, -98]), 2], [...st.P([24, -90]), 2], [...st.P([14, -106]), 2]]));
-    // the arm coming over is a blow, along the smear and the hand; the gob is a missile of its own
-    if (j === 6) { st.hit([-34, -106], [16, -112], 8); st.hit(p.W, p.K, 7); } else if (j === 7) st.hit(p.W, at(p.K, 12, 2), 7); else if (j === 8) st.hit(p.W, at(p.K, 4, 8), 7);
+    // the arm goes over his own head and touches nobody: what hurts a man close in is the spoon he jabs before him, as
+    // the first one's hand did. The gob is a missile of its own
+    if (f.live) { st.hit(mix(sk.aF.e, sk.aF.w, 0.2), at(sk.aF.w, 2, 0), 5); cutTo(st, f, { top: -60, near: 17, far: 32 }); }
     st.aim(j < 6 ? at(p.K, 0, 4) : j === 6 ? [24, -122] : at(p.K, 14, -4));
   } else if (name === 'spray') {
     if (j > 5 && j < 9) st.part((L) => {
@@ -645,21 +653,21 @@ export function draw(k, f, prev) {
       if (j < 8) { L.rect(R(m[0]), R(m[1]) - 2, 5, 5, SPRAY[2]); L.rect(R(m[0]) + 1, R(m[1]) - 1, 5, 2, SPRAY[3]); }
     });
     if (j === 9) st.part((L) => drip(L, G0.tap[0] - 1, G0.tap[1] + 4, 6));
-    st.hit(at(tap, 1, 0), at(tap, 6, 0), 5); if (j < 6) st.aim(tap);
+    if (f.live) { st.hit(at(tap, -11, -1), at(tap, 6, -1), 5); cutTo(st, f, { low: -35, near: 24, far: 42 }); } else st.aim(tap);   // (his hand on the tap and the root of the spray)
   } else if (name === 'jet') {
     if (j > 5 && j < 9) {
       // out of the palm between the fingers: a thin hard root, a swelling, and a head torn into tongues; at the last it is
       // beads falling
-      const e = [[54, -38], [61, -37], [58, -28]][j - 6], m = st.P(at(palm, -5, 0)), T = (x, y) => st.P([x, y]);
+      const e = [[54, -39], [61, -39], [58, -36]][j - 6], m = st.P(at(palm, -5, 0)), T = (x, y) => st.P([x, y]);
       st.part((L) => {
         const C = j === 6 ? [[...m, ...T(43, -38), 2.6, 4.8], [...T(43, -38), ...T(55, -39), 4.2, 1.2], [...T(42, -37), ...T(52, -45), 2.8, 0.9], [...T(43, -36), ...T(51, -31), 2.6, 0.9]]
-          : j === 7 ? [[...m, ...T(41, -38), 2.6, 4.4], [...T(41, -38), ...T(50, -38), 4.4, 5], [...T(50, -38), ...T(63, -39), 4, 0.9], [...T(47, -40), ...T(59, -47), 2.8, 0.8], [...T(48, -36), ...T(60, -31), 3.2, 0.9], [...T(45, -35), ...T(53, -27), 2.2, 0.8]]
-          : [[...m, ...T(39, -33), 2, 1.4], [...T(44, -33), ...T(48, -32), 1.2, 2.2], [...T(52, -30), ...T(56, -28), 1.2, 2.4]];
+          : j === 7 ? [[...m, ...T(41, -38), 2.6, 4.4], [...T(41, -38), ...T(50, -38), 4.4, 5], [...T(50, -38), ...T(63, -39), 4, 0.9], [...T(47, -40), ...T(59, -47), 2.8, 0.8], [...T(48, -36), ...T(60, -31), 3.2, 0.9], [...T(45, -36), ...T(53, -31), 2.2, 0.8]]
+          : [[...m, ...T(39, -38), 2, 1.4], [...T(44, -39), ...T(48, -38), 1.2, 2.2], [...T(52, -38), ...T(56, -36), 1.2, 2.4]];
         const M = goo(L, C, j === 8 ? 0.6 : 2.4);
         sculpt(L, M, J, { fn: (x, y, v, d) => { const u = M.sd(x, y), below = M.sd(x, y + 1) > u; return { c: d < 1.3 ? (below ? J[2] : J[4]) : u < -2.6 ? AMB[6] : u < -1.7 ? AMB[5] : below ? Z.bile[4] : J[5] }; } });
         const b = T(...e); beads(L, [[b[0] + 1, b[1] - 9, 2], [b[0] + 3, b[1] - 3, 2], [b[0] + 1, b[1] + 6, 2], [b[0] - 5, b[1] - 14, 2], [b[0] - 9, b[1] + 13, 2]].slice(0, j === 6 ? 3 : 5));
       });
-      st.hit(at(palm, 2, 0), at(e, -3, 0), 7);
+      st.hit(at(palm, 2, 0), at(e, -3, 0), 7); cutTo(st, f, { low: -35, near: 34, far: 70 });   // (level to its end: it goes over a crouch and a slide)
     }
     if (j < 6) st.aim(j < 5 ? at(p.K, 2, -8) : p.K);
   } else if (name === 'haul') {

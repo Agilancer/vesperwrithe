@@ -8,6 +8,13 @@
 import { stage, joint, sculpt, rivets, smear, ikp, add, dir, mix, dim, grid, Img, R, sin, cos, abs, min, max, PI, hypot, lerp, ON, PAL } from './_stage.mjs';
 import { ribbon, band } from '../../../rig.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_DEAD: D, FOES_GARRISON: G } = PAL;
 const GL = G.frost, ACID = Z.acid, BRASS = G.brass, BONE = D.bone, WINE = G.wine, MAR = D.marrow, GRUB = Z.grub, LACE = G.linen;
 const BONE_F = dim(BONE, 2), BONE_N = dim(BONE, 1), WINE_F = dim(WINE, 2), BRASS_F = dim(BRASS, 2);
@@ -175,8 +182,8 @@ const CLIPS = {
   // three gouts leave its point
   acid: {
     lean: [0, -4, -9, -12, -12, 2, 12, 14, 11, 7, 4, 2, 0, 0], head: [0, -4, -8, -10, -10, 0, 6, 8, 6, 4, 2, 0, 0, 0],
-    nh: [[-15, -45], [-14, -52], [-12, -60], [-12, -66], [-12, -67], [0, -74], [16, -66], [19, -56], [18, -52], [10, -48], [0, -46], [-9, -45], [-14, -45], [-15, -45]],
-    la: [182, 200, 228, 243, 245, 200, 132, 104, 100, 112, 140, 168, 180, 182], grip: [44, 38, 30, 24, 24, 34, 44, 44, 44, 44, 44, 44, 44, 44],
+    nh: [[-15, -45], [-14, -52], [-12, -60], [-12, -66], [-12, -67], [0, -74], [17, -56], [19, -53], [18, -52], [10, -48], [0, -46], [-9, -45], [-14, -45], [-15, -45]],
+    la: [182, 200, 228, 243, 245, 200, 106, 101, 100, 112, 140, 168, 180, 182], grip: [44, 38, 30, 24, 24, 34, 44, 44, 44, 44, 44, 44, 44, 44],
     glow: [1, 1, 2, 3, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1], bell: [0, 1, 2, 3, 3, 0, -3, -3, -3, -2, -1, 0, 0, 0], back: [0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0], elbow: [1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1, 1], jaw: [0, 0, 0, 1, 1, 2, 2, 2, 1, 0, 0, 0, 0, 0],
   },
   // the lance: levelled at her hip like a pike, drawn back, and thrust, the shaft run out through her fist to its
@@ -429,9 +436,9 @@ export function draw(k, f) {
   // ---- what the blow is, and where
   const sweep = (n = 8) => { const a = solve({ ...f, j: j - 1 }), out = []; for (let i = 0; i <= n; i++) { const u = i / n; out.push(add(mix(a.nh, p.nh, u), dir(lerp(a.la, p.la, u)), LEN - lerp(a.grip, p.grip, u))); } return out; };
   if (name === 'acid') {
-    // (the sling is a blow: it lies along the smear, and along the shaft before her fist)
-    if (j === 6 || j === 7) { const sw = sweep(); st.under((L) => smear(L, sw.map(P), j === 6 ? 7 : 5, SPLASH, { side: 1, hard: true })); st.hit(sw[0], sw[4], 5); st.hit(sw[4], sw[8], 5); }
-    st.hit(mix(p.nh, tip, 0.35), tip, 5);
+    // (the blow lies along the shaft before her fist, at the height of his chest: the arc over it is only the acid's light)
+    if (j === 6 || j === 7) { const sw = sweep(); st.under((L) => smear(L, sw.map(P), j === 6 ? 7 : 5, SPLASH, { side: 1, hard: true })); }
+    st.hit(mix(p.nh, tip, 0.35), tip, 5); if (f.live) cutTo(st, f, { top: -62, low: -36, near: 29, far: 46 });
     if (j >= 5 && j <= 7) st.part((L) => { for (let i = 0; i < 3; i++) { const q = P(add(tip, dir(100 - i * 22), 5 + (j - 5) * 4 + i * 2)); L.rect(R(q[0]) - 1, R(q[1]) - 1, 3, 3, ACID[5]); L.rect(R(q[0]) - 1, R(q[1]) - 1, 2, 1, ACID[6]); } });
     st.aim(tip);
   } else if (name === 'lance') {

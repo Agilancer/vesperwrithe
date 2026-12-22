@@ -9,6 +9,13 @@
 import { stage, joint, sculpt, engrave, drape, smear, arc, add, dir, mix, dim, grid, R, PAL } from './_stage.mjs';
 import { ribbon, band } from '../../../rig.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_DEAD: D, FOES_GARRISON: G, ENV } = PAL;
 const GOWN = G.black, VEIL = G.witch, SKIN = D.porcelain, INKV = Z.violet, QUILL = Z.quill, STEEL = G.steel, GOLD = ENV.gold, LINEN = G.linen, RED = ENV.carpet, WINE = G.wine;
 const SATIN = GOWN.map((_, i) => GOWN[Math.min(i, 5)]);
@@ -225,10 +232,11 @@ const CLIPS = {
     bead: [0, 0, 1, 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0], vl: [0, 1, 2, 3, 3, 0, -3, -4, -3, -2, -1, 0, 0, 0], ab: [0, 1, 5, 10, 11, 3, -3, -3, -2, -1, 0, 0, 0, 0],
     g: ['lv', 'lv', 'bk', 'bk', 'bk', 'lv', 'fw', 'fw', 'fw', 'lv', 'lv', 'lv', 'lv', 'lv'],
   },
-  // blot: she rears, both forelegs thrown up from high knees with a drop hung on each nib, and stabs them down
+  // blot: she rears, both forelegs thrown up from high knees with a drop hung on each nib, and stabs them at his
+  // breast; the ink goes on to the floor without them
   blot: {
-    nF1: [[34, 0], L_(143, 54), L_(137, 120), L_(133, 163), L_(132, 168), L_(170, 102), [36, 0], [36, 0], [36, 0], [36, 0], [35, 0], [34, 0], [34, 0], [34, 0]],
-    fF1: [[27, 0], L_(144, 38), L_(131, 100), L_(122, 147), L_(121, 152), L_(164, 90), [30, 0], [30, 0], [30, 0], [30, 0], [28, 0], [27, 0], [27, 0], [27, 0]],
+    nF1: [[34, 0], L_(143, 54), L_(137, 120), L_(133, 163), L_(132, 168), L_(170, 102), [32, -34], [33, -33], [32, -33], [34, -22], [35, -6], [34, 0], [34, 0], [34, 0]],
+    fF1: [[27, 0], L_(144, 38), L_(131, 100), L_(122, 147), L_(121, 152), L_(164, 90), [27, -31], [28, -30], [27, -30], [29, -20], [28, -5], [27, 0], [27, 0], [27, 0]],
     ln: [0, -2, -5, -9, -10, -3, 9, 11, 9, 6, 3, 1, 0, 0], dy: [0, 0, -3, -5, -5, -2, 3, 4, 3, 2, 1, 0, 0, 0], dx: [0, 0, -1, -2, -2, 0, 2, 2, 2, 1, 0, 0, 0, 0],
     lbead: [0, 0, 1, 2, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0], splash: [0, 0, 0, 0, 0, 0, 3, 2, 1, 0, 0, 0, 0, 0],
     hand: [[22, -46], [18, -43], [8, -40], [-2, -40], [-3, -41], [4, -41], [17, -40], [20, -38], [20, -38], [20, -39], [20, -41], [21, -46], [22, -46], [22, -46]],
@@ -448,9 +456,8 @@ export function draw(k, f) {
   }
   if (name === 'blot') {
     // the shafts come over and plunge: the crescents their nibs have cut stand over them, and the blow is down both
-    if (j === 6) st.under((L) => { for (const [id, x] of [['fF1', 36], ['nF1', 43]]) { const e = legAt[id].nib; smear(L, [[x + 1, -31], [x + 0.6, -23], [x - 1, -15], [x - 3, -8], [e[0], -1]].map(P), id === 'nF1' ? 4.4 : 3, FLASH, { side: 1, hard: true }); } });
-    if (j === 6) st.hit([37, -27], F1.nib, 5);
-    st.hit(mix(F1.knee, F1.nib, 0.35), F1.nib, 5);
+    if (j === 6) st.under((L) => { for (const [id, x] of [['fF1', 36], ['nF1', 43]]) { const e = legAt[id].nib; smear(L, [[x - 1, e[1] - 31], [x - 1.4, e[1] - 23], [x - 2, e[1] - 15], [x - 4, e[1] - 8], [e[0], e[1] - 1]].map(P), id === 'nF1' ? 4.4 : 3, FLASH, { side: 1, hard: true }); } });
+    if (f.live) { st.hit([19, -37], [28, -37], 5); st.hit(add(F1.nib, [-3, -4]), add(F1.nib, [-1, 1]), 5); cutTo(st, f, { top: -46, low: -24, near: 18, far: 36 }); }   // (the writing hand and the nibs, over the head of a man who slides)
     if (p.splash) st.part((L) => { for (const id of ['nF1', 'fF1']) { const s = p.splash - (id === 'fF1' ? 1 : 0); if (s > 0) splash(L, P([legAt[id].nib[0], 0]), s); } });
   }
   if (name === 'ink') st.hit(hand, nibT, 4);

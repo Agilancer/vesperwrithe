@@ -10,6 +10,13 @@
 // (src/foes/procession_arts/p27.js) wherever a swing does not hold them taut; P27_STILL=1 paints them at rest for a still.
 import { stage, joint, sculpt, smear, angOf, ikp, add, sub, dir, at, mix, dim, grid, clamp, lerp, R, sin, cos, abs, min, max, floor, PAL } from './_stage.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_ELEMENTS: EL, FOES_DEAD: D, FOES_GARRISON: GA, ARMS: AR, BOSSES_1: B1, PHOBOS: PH, GORE, ZOMBIE: ZB, ENV } = PAL;
 const CV = D.parch, IR = PH.plate, SK = EL.homun, LE = B1.apron, BR = GA.brass, WI = GA.wine.slice(0, 4), EYE = Z.iris, IV = AR.ivory;
 const CB = [PH.bone[0], PH.bone[1], PH.bone[2], CV[3], CV[4], CV[5]], CS = [PH.bone[0], PH.bone[1], PH.bone[2], PH.bone[2], CV[3], CV[3]];   // the jacket he is bound in: the same bone, a cooler shadow; and it in shade
@@ -607,8 +614,8 @@ const B_MOVES = {
   // the whole column drawn back like a bow, then the cage brought down through him
   butt: [
     [0, BASE], [1, { hy: -27, lean: 6, curl: 8, tilt: 10 }], [2, { lean: -20, curl: -8, tilt: -34 }], [3, { hx: 4, hy: -26, lean: -34, curl: -24, tilt: -66, aF: [9, 0, 'flat'], aN: [-4, 0, 'flat'], jump: 0 }], [4, { hx: 6, hy: -25, lean: -40, curl: -26, tilt: -74, jump: 2 }],
-    [5, { hx: 4, hy: -29, lean: -4, curl: 4, tilt: -4, aF: [13, 5, 'toe'], aN: [-4, 0, 'flat'] }], [6, { hx: 1, hy: -25, lean: 40, curl: 26, tilt: 60, aF: [16, 0, 'flat'], aN: [-5, 0, 'toe'] }], [7, { hx: 1, hy: -21, lean: 58, curl: 32, tilt: 84, aF: [16, 0, 'flat'], aN: [-6, 1, 'toe'] }], [8, { hx: 2, hy: -21, lean: 62, curl: 30, tilt: 80, jump: 5 }],
-    [9, { hy: -22, lean: 50, curl: 24, tilt: 56, jump: 0 }], [10, { hx: 3, hy: -25, lean: 28, curl: 18, tilt: 26, aN: [-4, 0, 'flat'] }], [11, { hx: 3, hy: -27, lean: 6, curl: 8, tilt: 0, aF: [12, 3, 'toe'] }], [12, { lean: -14, curl: 4, tilt: -14, aF: [8, 1, 'toe'] }], [13, BASE]],
+    [5, { hx: 4, hy: -29, lean: -4, curl: 4, tilt: -4, aF: [13, 5, 'toe'], aN: [-4, 0, 'flat'] }], [6, { hx: 1, hy: -25, lean: 40, curl: 26, tilt: 60, aF: [16, 0, 'flat'], aN: [-5, 0, 'toe'] }], [7, { hx: -1, hy: -24, lean: 46, curl: 28, tilt: 72, aF: [16, 0, 'flat'], aN: [-6, 1, 'toe'] }], [8, { hx: -1, hy: -24, lean: 48, curl: 27, tilt: 70, jump: 5 }],   // (it stops at the height of a man's belt: a slide goes under it)
+    [9, { hx: 1, hy: -23, lean: 48, curl: 24, tilt: 56, jump: 0 }], [10, { hx: 3, hy: -25, lean: 28, curl: 18, tilt: 26, aN: [-4, 0, 'flat'] }], [11, { hx: 3, hy: -27, lean: 6, curl: 8, tilt: 0, aF: [12, 3, 'toe'] }], [12, { lean: -14, curl: 4, tilt: -14, aF: [8, 1, 'toe'] }], [13, BASE]],
   // an arabesque: one leg up behind him with the lock hung over his back, then the kick that brings it round
   shackle: [
     [0, BASE], [1, { hx: 3, hy: -29, lean: 2, curl: 6, aN: [-9, 2, 'toe'], aF: [6, 0, 'flat'] }], [2, { lean: 22, aN: [-18, 9, 'toe'], lk: [-40, -14] }], [3, { hx: 5, hy: -31, lean: 38, curl: 10, tilt: 20, aN: [-25, 17, 'toe'], lk: [-46, -42] }], [4, { lean: 42, tilt: 14, aN: [-26, 19, 'toe'], lk: [-49, -50], jump: 2 }],
@@ -678,8 +685,8 @@ function bound(st, f, prev) {
   if (p.lk) anch.lk = p.lk;
   const dx = f.adv || 0;
   if (name === 'butt') {
-    if (j === 6 || j === 7) { const P0 = { ...q0 }, st0 = headPt(P0); const A = sweep([p.hx, p.hy], at(st0, -dx, 0), at(F.hd.top, -3, 0), j === 6); st.part((L) => smear(L, A.map(st.P), 6, STEEL, { side: -1, hard: true })); cut(st, A, 5); }
-    st.hit(at(F.hd.mid, name === 'butt' ? -2 : -24, 0), mix(F.hd.mid, F.hd.top, 0.45), 7); if (j < 6) st.aim(F.hd.eye);
+    if (j === 6 || j === 7) { const P0 = { ...q0 }, st0 = headPt(P0); const A = sweep([p.hx, p.hy], at(st0, -dx, 0), at(F.hd.top, -3, 0), j === 6); st.part((L) => smear(L, A.map(st.P), 6, STEEL, { side: -1, hard: true })); }
+    if (f.live) { st.hit(at(F.hd.mid, -11, 0), mix(F.hd.mid, F.hd.top, 0.45), 7); cutTo(st, f, { top: -62, low: -24, near: 11, far: 41 }); } else st.aim(F.hd.eye);   // (the cage and the neck behind it, not the arc it came down by)
   } else if (name === 'shackle') {
     if (j === 6) { const c = core(p.lk), A = [at(c, -32, 3), at(c, -22, 3), at(c, -11, 2), c]; st.under((L) => shards(L, st, A, [[0, 0.12], [0.24, 0.42], [0.52, 0.76]], 4)); cut(st, A, 4); }
     if (j === 7 || j === 8) { const A = sweep([p.hx, p.hy], core(q0.lk), core(p.lk), false, 10); st.under((L) => shards(L, st, A, [[0, 0.12], [0.3, 0.5]], 4)); cut(st, A, 5); }
@@ -711,7 +718,7 @@ const F_MOVES = {
   // up on his feet for once, the lock going round over his head; then all of it down on the floor in front of him
   shackle: [
     [0, { ...FREE }], [1, { hip: [-7, -19], lean: 34, tilt: 0, nw: [-10, -74], fw: [32, -26], fH: 'claw', back: 1, aN: [-16, 5], aF: [11, 0] }], [2, { hip: [-6, -25], lean: 16, nw: [-6, -86], lk: [-46, -56], fw: [32, -38], aN: [-14, 0], aF: [8, 5] }], [3, { aF: [6, 0], hip: [-6, -29], lean: 4, tilt: -14, nw: [-2, -94], lk: [-52, -98], fw: [32, -34] }], [4, { hip: [-7, -29], lean: 0, tilt: -20, nw: [-5, -95], lk: [-56, -112], fw: [34, -38] }],
-    [5, { hip: [-4, -28], lean: 12, tilt: -6, nw: [14, -92], lk: [6, -140], aF: [11, 5] }], [6, { hip: [0, -23], lean: 36, tilt: 10, nw: [36, -72], lk: [74, -106], via: null, fw: [10, -30], aF: [16, 0] }], [7, { hip: [4, -17], lean: 56, tilt: 26, nw: [46, -30], lk: [86, -11], fw: [-6, -26], aF: [16, 0] }], [8, { hip: [4, -16], lean: 58, tilt: 30, nw: [46, -28], lk: [87, -12] }],
+    [5, { hip: [-4, -28], lean: 12, tilt: -6, nw: [14, -92], lk: [6, -140], aF: [11, 5] }], [6, { hip: [0, -23], lean: 38, tilt: 10, nw: [42, -58], lk: [83, -44], via: null, fw: [10, -30], aF: [16, 0] }], [7, { hip: [4, -17], lean: 56, tilt: 26, nw: [46, -30], lk: [86, -11], fw: [-6, -26], aF: [16, 0] }], [8, { hip: [4, -16], lean: 58, tilt: 30, nw: [46, -28], lk: [87, -12] }],
     [9, { hip: [2, -17], lean: 50, tilt: 14, nw: [38, -40], lk: [80, -11], fw: [20, -20], back: 0, aF: [16, 0] }], [10, { hip: [-2, -18], lean: 40, tilt: 0, nw: [10, -66], lk: [48, -82], via: null, fw: [32, -12], fH: 'floor', aF: [13, 5] }], [11, { hip: [-5, -17], lean: 38, tilt: -8, nw: [-4, -76], lk: [-12, -124], fw: [34, -8], aF: [11, 0], aN: [-14, 0] }], [12, { hip: [-6, -14], lean: 48, tilt: 6, nw: [-14, -66], lk: [-50, -52], aN: [-18, 5] }], [13, { ...FREE, lk: [-36, -12] }]],
   // down flat, every limb out and bent up over his back; then across the ground at him, hands first
   scramble: [
@@ -798,8 +805,8 @@ function freed(st, f, prev) {
     if (j === 6 || j === 7) st.under((L) => { const t = F.hd.mid; streaks(L, st, at(t, 2, -10), 60, 6, STEEL, j === 6 ? 0.1 : -0.14); streaks(L, st, at(t, 2, 8), 30, 2, STEEL); });
     st.hit(at(F.hd.mid, name === 'butt' ? -2 : -24, 0), mix(F.hd.mid, F.hd.top, 0.45), 7); if (j < 6) st.aim(F.hd.eye);
   } else if (name === 'shackle') {
-    if (j === 6 || j === 7) { const A = sweep(F.sN, core(q0.lk), core(p.lk), j === 6, 18); st.part((L) => smear(L, A.map(st.P), 6, GILT, { side: -1, hard: true })); cut(st, A, 6); }
-    if (p.lk && f.live) st.hit(mix(F.nw, p.lk, 0.2), core(p.lk), 6); else st.aim(p.lk ? core(p.lk) : F.hd.eye);
+    if (j === 6 || j === 7) { const A = sweep(F.sN, core(q0.lk), core(p.lk), j === 6, 18); st.part((L) => smear(L, A.map(st.P), 6, GILT, { side: -1, hard: true })); }
+    if (p.lk && f.live) { st.hit(mix(F.nw, p.lk, 0.12), core(p.lk), 6); cutTo(st, f, { top: -62, near: 46, far: 94 }); } else st.aim(p.lk ? core(p.lk) : F.hd.eye);
   } else if (name === 'scramble') {
     const c = tipOf(F.fw, p.fH), d = tipOf(F.nw, p.nH);
     if (j === 6 || j === 7) st.under((L) => { streaks(L, st, at(d, 0, -1), 50, 4, HIDE, j === 6 ? 0 : -0.3); streaks(L, st, at(c, 0, 0), 44, 4, HIDE, j === 6 ? 0.1 : -0.15); });

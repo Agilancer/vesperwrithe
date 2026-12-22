@@ -31,7 +31,12 @@ export default {
   },
   cast(e, F, k, key, aim, x, y, X) {
     if (aim === 'hymn') {
-      for (let i = 0; i < 3; i++) { const [sx, sy] = spot(e, F, 'm' + i), [vx, vy] = F.leadAim(sx, sy, 2.75, 0.2, 28), a = (i - 1) * 0.24 * e.face, c = Math.cos(a), s = Math.sin(a); X.shoot(e, F, sx, sy, vx * c - vy * s, vx * s + vy * c, { frames: NOTE }); }
+      // each note leaves its own mouth, and by its tenth tick has joined the fan as it is sung from the middle one (that is the fan he dodges)
+      const ox = e.x + e.face * 18, oy = e.y - 60, [vx, vy] = F.leadAim(ox, oy, 2.75, 0.2, 28);
+      for (let i = 0; i < 3; i++) {
+        const [sx, sy] = spot(e, F, 'm' + i), a = (i - 1) * 0.24 * e.face, c = Math.cos(a), s = Math.sin(a), ux = vx * c - vy * s, uy = vx * s + vy * c;
+        X.shoot(e, F, sx, sy, ux + (ox - sx) / 10, uy + (oy - sy) / 10, { frames: NOTE, think(q) { if (q.t === 10) { q.vx = ux; q.vy = uy; } } });
+      }
       F.sfx('cast'); return true;
     }
     return false;

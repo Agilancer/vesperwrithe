@@ -9,6 +9,13 @@ import { stage, joint, sculpt, engrave, drape, smear, crumble, angOf, inlay, ikp
 import { ribbon, band } from '../../../rig.mjs';
 import { lungeFoot } from '../timing.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first Mason leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_DEAD: D, ENV, PHOBOS: PH, ZOMBIE: Zm, HERO } = PAL;
 const HOOD = D.hood, BONE = D.bone, OLD = D.boneOld, MAR = D.marrow, SOUL = D.soul, FLESH = Zm.fleshB, SMOCK = Zm.gambeson, APRON = PH.leather, HOSE = Zm.hose, BOOT = Zm.boot;
 const WOOD = ENV.wood, IRON = ENV.iron, STEEL = HERO.steel, BRASS = ENV.gold, RAG = D.sack, FIRE = ENV.flame;
@@ -566,6 +573,7 @@ export function draw(k, f) {
       st.part((L) => { const q = P([head[0], -1]); puff(L, add(q, [-17, 0]), 9, j, 7); puff(L, add(q, [19, 0]), 10, j + 4, 7); chips(L, add(q, [0, -4]), j === 7 ? 9 : 6, j === 7 ? 17 : 24, j * 3); if (j === 7) for (let i = 0; i < 7; i++) { const a = PI * (1.08 + (i / 6) * 0.84), r0 = 12, r1 = i & 1 ? 26 : 18; L.line(q[0] + cos(a) * r0, q[1] + sin(a) * r0 * 0.5, q[0] + cos(a) * r1, q[1] + sin(a) * r1 * 0.5, BONE[i & 1 ? 5 : 4]); } });
     }
     if (j === 9 || j === 10) st.part((L) => puff(L, P([head[0] + (j === 9 ? 16 : 20), -1]), 7, j, 4));
+    if (f.live) cutTo(st, f, { top: -62, near: 38, far: 78 });
     tip = j >= 6 ? [head[0], min(-4, head[1])] : head;
   } else if (name === 'knuckle') {
     const u = dir(nA), pt = add(nh, u, 22);
@@ -581,7 +589,7 @@ export function draw(k, f) {
       if (p.set === 2) { L.rect(q[0] - 9, q[1] - 1, 18, 2, SOUL[3]); L.rect(q[0] - 5, q[1] - 2, 10, 1, SOUL[4]); for (const dx of [-12, -4, 5, 11]) L.rect(q[0] + dx, q[1] - 7 - (abs(dx) % 5), 2, 4, SOUL[dx & 1 ? 2 : 3]); puff(L, add(q, [-12, 0]), 6, 3, 4); puff(L, add(q, [12, 0]), 6, 8, 4); }
       if (p.set === 3) { L.rect(q[0] - 6, q[1] - 1, 12, 1, SOUL[2]); for (const dx of [-9, 2, 9]) L.rect(q[0] + dx, q[1] - 12 - (abs(dx) % 4), 2, 3, SOUL[2]); puff(L, add(q, [-13, 0]), 5, 5, 3); puff(L, add(q, [13, 0]), 5, 9, 3); }
     });
-    if (j >= 6 && j <= 8) st.hit([27, -7], [39, -7], 6);
+    if (j >= 6 && j <= 8) st.hit([20, -42], [23, -42], 5);   // (his brow and shoulder, where the first one's push was: the skull he sets in the floor only shines)
   } else if (name === 'chisel') {
     tip = [36, -4];
     if (j === 6) { const path = sweep(prevHead(1), head, fh); st.under((L) => smear(L, path.map(P), 12, SMEAR, { side: 1 })); st.hit(path[4], path[8], 9); }

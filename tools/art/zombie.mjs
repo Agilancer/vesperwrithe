@@ -1,13 +1,14 @@
 import {harness} from './foes/_recast.mjs';
 import { deadKit, headSprite, headAt, GK } from './zombie_kit.mjs';
 import {orders, register} from './foes/_orders.mjs';
+import { DEAD, bakeDead } from './foes/redo/dead/_bake.mjs';
 // The risen dead of Castle Velscour. Three different bodies, not one:
 //   Gravewalker  bent low, long arms dragging, burial rags gone to mould, the grave-bell still corded to its wrist
 //   Mourner      upright and narrow in an ash-violet winding sheet, cowled, hair over the face, the jaw bound shut
 //   Gate Corpse  tall and broad in a rusted kettle helm and gambeson, arrows in the back, a broken halberd haft in hand
-// The Mourner is painted by zombie_kit.mjs (the 18 December redesign, through the art directive on 19 December: see its
-// header); outside the technique clips she and the Gravewalker keep the poses keyed in this file. The Gate Corpse is
-// painted by the recast's harness, exactly as on 18 December.
+// The Gravewalker and the Mourner are painted, clip by clip, in foes/redo/dead/ (walker.mjs, mourner.mjs; _bake.mjs lays
+// them into this sheet): what is still keyed for them in this file and in zombie_kit.mjs is the old painter's, and nothing
+// of it reaches the sheet. The Gate Corpse is painted here by the recast's harness, exactly as on 18 December.
 // Each has its own skeleton, walk, attack and wounds. Heads, hands and feet are pixelled by hand as character
 // grids (several angles each, picked by the pose); limbs and cloth are rasterised at the angle each frame needs.
 import { Img, C, grid, clamp, lerp, Atlas, sheet, hash, bayer } from './px.mjs';
@@ -1155,8 +1156,9 @@ export function bakeGibs(atlas, meta, kind, preview) {
 
 // ------------------------------------------------------------------------------------------------ bake
 export function bakeZombies(atlas = new Atlas(1024)) {
-  const meta = {}, preview = [];
+  const meta = {}, preview = [], techniques = {};
   for (const kind of Object.keys(KINDS)) {
+    if (DEAD[kind]) { bakeDead(atlas, meta, techniques, preview, kind, CHUNKS); continue; }
     const A = zombieAnims(kind), k = KINDS[kind], seen = new Map(); meta[kind] = {}; let n = 0;
     for (const [name, an] of Object.entries(A)) {
       const m = (meta[kind][name] = { frames: [], dur: an.frames.map((fr) => fr.dur), loop: an.loop });
@@ -1176,10 +1178,10 @@ export function bakeZombies(atlas = new Atlas(1024)) {
     bakeGibs(atlas, meta, kind, preview);
   }
   // The room tint is applied to one image, including all three new attacks.
-  const extra = orders(atlas, {kinds:meta});
+  const extra = orders(atlas, {kinds:{guard:meta.guard}});
   atlas.items.push(...extra.atlas.items);
   atlas.maxW = 1024;
-  return { atlas, meta, preview, techniques:extra.meta.kinds };
+  return { atlas, meta, preview, techniques:{ ...techniques, ...extra.meta.kinds } };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('zombie.mjs')) {

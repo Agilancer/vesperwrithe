@@ -7,6 +7,13 @@
 import { stage, joint, sculpt, chain, smear, arc, angOf, add, dir, at, mix, dim, grid, clamp, lerp, hash, R, sin, abs, min, max, floor, PI, PAL, Img, ON } from './_stage.mjs';
 import { ribbon } from '../../../rig.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_BEASTS: Z, FOES_DEAD: D, FOES_GARRISON: GA, ENV, GORE } = PAL;
 const POR = D.porcelain, PINK = Z.pink, MAR = D.marrow, BLOOD = GORE.blood, BR = GA.brass, IRON = ENV.iron, PAR = D.parch;
 const SKIN = [D.skin[0], D.skin[1], PINK[2], PINK[3], PINK[4], PINK[5]], SKF = dim(SKIN, 1), SACK = D.sack, W = Z.wolf, RT = Z.rat, ROBE = D.hood;
@@ -399,13 +406,13 @@ export const plan = {
 // every move, key by key (14 keys: 0-2 the gather, 3-4 the held tell, 5 the release, 6-8 the blow, 9-13 the recovery)
 const MOVES = {
   // the pile draws itself up on its tails, the sleeve thrown up over the crown; then the whole of it comes down on him,
-  // and the sleeve cracks a rope of rats along the floor
+  // and the sleeve cracks a rope of rats out at his chest
   vermin: {
     T: [0, 0, 9, 18, 19, 20, 9, 0, 0, 0, 0, 0, 0, 0], S: [5, 11, 3, 0, 0, 0, 5, 15, 16, 14, 11, 7, 3, 0], lean: [-1, -3, -4, -5, -6, 1, 13, 17, 16, 13, 9, 5, 2, 0],
     head: ['level', 'level', 'up', 'up', 'up', 'level', 'down', 'down', 'down', 'level', 'level', 'level', 'level', 'level'], tilt: [0, 0, 'back', 'back', 'back', 0, 'fore', 'fore', 'fore', 0, 0, 0, 0, 0],
     cr: [[0, 1], [0, 2], [0, -1], [0, 0], [0, 0], [-1, -4], [-1, -6], [0, -3], [0, 1], [0, 2], [0, 1], [0, 0], [0, 0], [0, 0]],
-    cuff: [0, [-26, -44], [-24, -78], [-17, -95], [-18, -96], [-2, -100], [24, -44], [25, -25], [24, -20], [22, -19], [15, -20], 0, 0, 0],
-    rope: [0, 0, [[-37, -88], [-50, -78]], [[-29, -107], [-46, -106]], [[-31, -108], [-48, -109]], [[9, -113], [26, -113]], [[41, -42], [58, -33]], [[41, -16], [58, -9]], [[40, -10], [58, -8]], [[37, -9], [53, -7]], [[28, -9], [42, -7]], 0, 0, 0],
+    cuff: [0, [-26, -44], [-24, -78], [-17, -95], [-18, -96], [-2, -100], [24, -44], [25, -39], [24, -36], [22, -21], [15, -20], 0, 0, 0],
+    rope: [0, 0, [[-37, -88], [-50, -78]], [[-29, -107], [-46, -106]], [[-31, -108], [-48, -109]], [[9, -113], [26, -113]], [[40, -42], [56, -41]], [[40, -41], [55, -40]], [[39, -40], [54, -39]], [[37, -11], [53, -7]], [[28, -9], [42, -7]], 0, 0, 0],
   },
   // he goes down flat, crown and all, and the robe rolls out over the floor with the rats running under it
   carpet: {
@@ -820,8 +827,8 @@ export function draw(k, f) {
   st.aim(sk(H.maw));
   if (f.name === 'vermin') {
     if (p.rope) st.aim(p.rope[p.rope.length - 1]);
-    if (lv) st.hit(at(p.cuff, 6, lv > 6 ? 5 : 0), p.rope[1], 8);
-  } else if (f.name === 'swarm') { if (lv) st.hit([26 + p.lean, -40], [50, -41], 8); }
+    if (lv) { st.hit(at(p.cuff, 6, 0), at(p.rope[1], 2, 0), 5); cutTo(st, f, { low: -35 }); st.hit([13, -41], at(p.cuff, 6, 0), 7); cutTo(st, f, { top: -60, low: -24, far: 63 }); }   // (sleeve and rats, at the height of his chest: they fall to the floor when it is spent)
+  } else if (f.name === 'swarm') { if (lv) { st.hit([26 + p.lean, -41], [52, -41], 6); cutTo(st, f, { near: 36 }); } }
   else if (f.name === 'carpet') { const x = 14 + p.roll * 30; if (lv) st.hit([14, -9], [x - 1, -10], 8); else st.aim(at(sk(H.maw), 0, 0)); }
   else if (f.name === 'snare') {
     if (lv === 6) { swish(st, [24, -38], 66, 146, 78, 7, STEEL); st.hit(at(s1, -3, -3), at(s1, 3, -3), 8); }

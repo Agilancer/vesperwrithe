@@ -10,6 +10,13 @@
 // crape is cloth: src/foes/procession_arts/p35.js.
 import { stage, joint, sculpt, smear, angOf, ikp, add, sub, dir, at, mix, dim, grid, clamp, lerp, R, sin, cos, abs, min, max, floor, ceil, PI, PAL } from './_stage.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_DEAD: D, FOES_GARRISON: GR, BOSSES_1: B1, BOSSES_2: B2, ENV, ARMS, PHOBOS } = PAL;
 const SAT = GR.black, SATF = dim(SAT, 2);                                                            // the leotard: black satin with a blue sheen
 const SIL = ARMS.silver, SILF = [SIL[0], SIL[0], SIL[1], SIL[2], SIL[3]];                            // the skeleton on it
@@ -907,9 +914,9 @@ export function draw(k, f) {
   else if (nm === 'bowl') st.aim(f.second ? (j < 6 ? at(L1[2] || p.hN, 0, -4) : [16, -6]) : j < 6 ? eye : [12, -11]);
   else if (nm === 'trapeze' && f.live) {
     // the lantern in his near hand draws an arc of fire after it, before his body and up to the lantern itself
-    const a = L1[2], b = L1[1];
+    const a = L1[2];
     if (j === 6) { const q0 = at(L0[2], -dx0, -2), P = path([p.bar[0], p.bar[1] + 14], q0, at(a, -2, -3), 16).slice(5), z = P.length - 1; st.part((L) => smear(L, P.map(st.P), 5, FIRESMEAR, { side: 1, hard: true })); st.hit(P[1], P[z], 4); }
-    st.hit(mix(sk.aN.e, sk.aN.w, 0.6), at(a, 0, -4), 5); st.hit(at(b, 0, -4), at(b, 0, -4), 5);
+    st.hit(mix(sk.aN.e, sk.aN.w, 0.6), at(a, 0, -4), 5); cutTo(st, f, { top: -62, near: 12, far: 51 });   // (the near hand's lantern; the other hangs higher than a jump may be caught)
     st.aim(at(a, 0, -4));
   } else if (nm === 'trapeze') st.aim(j < 6 && L1[2] ? at(L1[2], 0, -4) : eye);
   else if (nm === 'cortege' && f.live) {

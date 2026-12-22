@@ -13,6 +13,13 @@
 // weights are hand-pixelled grids; nothing is turned or scaled as a bitmap.
 import { stage, joint, sculpt, smear, lathe, angOf, ikp, add, sub, dir, len, at, mix, dim, grid, inlay, clamp, lerp, hash, LIGHT, Img, R, sin, cos, abs, min, max, floor, ceil, PAL } from './_stage.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { ENV, FOES_GARRISON: G, FOES_DEAD: D, BOSSES_3: B3, BOSSES_4: B4, PHOBOS, HERO } = PAL;
 const COAT = G.black, LIN = PHOBOS.violet, HAZE = G.frock;                 // the coat: blue-black, slate, a cold lit edge; its violet lining; the dial's fog
 const SIL = HERO.steel, IRON = [G.black[0], ...HERO.steel];                // the cold metals: bezel, chains, weights, keys
@@ -248,8 +255,8 @@ const MOVES = {
     sh: [[-1, -21], [-2, -21], [-3, -22], [-3, -23], [-4, -23], [1, -22], [6, -19], [8, -17], [9, -16], [9, -16], [7, -19], [4, -20], [1, -21], [0, -21]],
     hd: [[11, -8], [10, -9], [9, -10], [8, -11], [7, -11], [10, -9], [13, -5], [13, -2], [13, -1], [13, -2], [13, -4], [13, -5], [12, -6], [12, -7]],
     tilt: [L_, L_, L_, L_, L_, L_, L_, D_, D_, D_, L_, L_, L_, L_], jaw: [0, 0, 1, 1, 2, 3, 3, 2, 1, 1, 0, 0, 0, 0],
-    aL: [[18, 17], [18, 7], [15, -14], [10, -27], [9, -28], [18, -20], [19, -7], [16, 10], [12, 24], [13, 22], [15, 20], [18, 18], [19, 18], [19, 19]],
-    wL: [84, 120, 156, 180, 183, 162, 114, 84, 66, 72, 66, 69, 72, 72],
+    aL: [[18, 17], [18, 7], [15, -14], [10, -27], [9, -28], [18, -20], [20, 6], [17, 6], [18, 3], [12, 25], [15, 20], [18, 18], [19, 18], [19, 19]],
+    wL: [84, 120, 156, 180, 183, 162, 95, 89, 87, 65, 66, 69, 72, 72],   // (it is stopped at the height of his breast, over a crouch and a slide, and falls to the floor when it is spent)
     aR: [[2, 23], [1, 23], [-1, 24], [-2, 25], [-2, 25], [-2, 24], [-6, 21], [-8, 19], [-7, 20], [-6, 21], [-3, 22], [0, 23], [2, 23], [2, 23]],
     sw: [0, 1, 1, 0, -1, -3, -6, -6, -2, 3, 2, 0, -1, 0], fl: [0, 0, -1, -2, -2, 0, 1, 2, 2, 1, 0, 0, 0, 0], op: [0, 0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0], lit: [0, 0, 1, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0],
     fN: [[FN, 0, F_], [FN, 0, F_], [FN + 3, 2, A_], [FN + 5, 0, F_], [FN + 5, 0, F_], [FN - 1, 0, F_], [FN - 6, 0, T_], [FN - 5, 4, A_], [FN - 4, 0, F_], [FN - 4, 0, F_], [FN - 4, 0, F_], [FN - 2, 2, A_], [FN, 0, F_], [FN, 0, F_]],
@@ -627,8 +634,8 @@ export function draw(k, f) {
   const J = f.j, tip = w(JL.at(MINUTE.tip, 0)); st.aim(tip);
   if (f.live && f.name === 'minute') {
     const a = pointAt('minute', J - 1), b = pointAt('minute', J), go = [0, 6, 5, 6, 5][J - 4] || 0;
-    if (J < 8) { const pts = swept(st, b.c, at(a.q, -go), a.a, b.q, b.a, 6, -1); for (const i of [6, 9]) st.hit(low(pts[i], -4), low(pts[i + 2], -4), 4); }
-    st.hit(w(JL.at(12, 0)), low(w(JL.at(MINUTE.tip - 4, 0)), -4), 4); st.aim(tip);
+    if (J < 8) swept(st, b.c, at(a.q, -go), a.a, b.q, b.a, 6, -1);
+    st.hit(w(JL.at(J === 6 ? -1 : 12, 0)), low(w(JL.at(MINUTE.tip - 4, 0)), -4), 5); cutTo(st, f, { top: -62, low: -36, far: 104 }); st.aim(tip);
   } else if (f.live && f.name === 'shears') {
     const a = pointAt('shears', J - 1), b = pointAt('shears', J);
     if (J === 6) { const u = swept(st, b.c, at(a.q, -4), a.a, b.q, b.a, 6, -1), v = swept(st, b.nc, at(a.n, -4), a.na, b.n, b.na, 5, 1); for (const q of [u, v]) st.hit(low(q[6], -4), low(q[11], -4), 4); }

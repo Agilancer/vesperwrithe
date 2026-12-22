@@ -11,6 +11,13 @@
 import { stage, joint, Img, sculpt, rivets, engrave, trim, drape, haft, smear, angOf, ikp, add, sub, dir, at, mix, dim, grid, clamp, lerp, hash, LIGHT, R, sin, cos, abs, min, max, floor, ceil, PI, PAL, INK } from './_stage.mjs';
 import { lungeFoot } from '../timing.mjs';
 
+// A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
+// over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
+function cutTo(st, f, { top = -999, low = 0, near = -999, far = 999 }) {
+  const go = Math.round((f.reach || 0) * Math.min(1, Math.max(0, (f.j - 4) / 4)));
+  st.boxes.splice(0, st.boxes.length, ...st.boxes.map(([x, y, w, h]) => { const x0 = Math.max(x, near - go), y0 = Math.max(y, top); return [x0, y0, Math.min(x + w, far - go) - x0, Math.min(y + h, low) - y0]; }).filter((b) => b[2] > 0 && b[3] > 0));
+}
+
 const { FOES_GARRISON: G, ENV, BOSSES_1: B1, FOES_DEAD: D, ZOMBIE: Z, FOES_BEASTS: BE } = PAL;
 const FL = [D.skinR[0], D.skinR[1], D.skinR[2], B1.meat[3], B1.meat[4], B1.meat[5]];          // scalded flesh: plum, wine, raw, blush, pale
 const FLF = dim(FL, 1), HIDE = G.hide, CHAR = B1.apron, OAK = ENV.lampstone, IRON = B1.plate, BRONZE = ENV.bronze, BRASS = G.brass;
@@ -756,9 +763,9 @@ export function draw(k, f) {
   // three streaks off the molten edge, from its heel, its middle and its corner: each longer than the last
   const streaks = (way) => { let out1; for (const [s, w, u0] of [[13, 3, 0.62], [23, 4, 0.48], [BL - 4, 5, 0.34]]) trails.push([out1 = from(s, 12, way, u0), w, -way]); return out1; };
   if (name === 'cleave') {
-    if (j === 6 || j === 7) { const path = streaks(-1); if (f.live) for (let i = 4; i < path.length - 1; i += 2) st.hit(path[i], path[i + 1], 3); }
+    if (j === 6 || j === 7) { streaks(-1); }
     if (j === 7 || j === 8) st.part((L) => { const q = P([bl(BL - 6, 12)[0], 0]), n = j === 7 ? 13 : 8; for (const [a, m] of [[226, 1], [200, 1.3], [172, 1.2], [140, 0.9]]) gout(L, [q[0], q[1] - 1], a, n * m, 2.6, a + j); });   // the floor answers
-    st.hit(bl(9, 4), bl(BL - 5, 5), 7);
+    st.hit(bl(j === 6 ? -5 : 9, 4), bl(BL - 2, 5), 7); if (f.live) cutTo(st, f, { top: -62, near: 43, far: 94 });   // (the streaks off the edge only burn the eye)
   } else if (name === 'brand') {
     if (j === 6 || j === 7) { const path = streaks(1); for (let i = 3; i < path.length - 1; i += 2) st.hit(path[i], path[i + 1], 3); }
     st.hit(bl(9, 4), bl(BL - 5, 5), 7);
