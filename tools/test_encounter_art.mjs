@@ -1,6 +1,7 @@
 globalThis.location={search:'?lords=vespers'};
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+await import('../src/castle.js');   // before the lords: the gear's charts read the castle, and the castle the lords' arenas
 const {BOSSES}=await import('../src/bosses/index.js');
 const {roster}=await import('../src/bosses/covenant.js');
 import {tracks,stride} from './art/encounters/_choreography.mjs';
