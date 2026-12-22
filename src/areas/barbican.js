@@ -9,7 +9,7 @@ import { shellOf, cutLinks } from '../castle.js';
 import { kit } from '../areakit.js';
 import { phobosSky } from '../nightsky.js';
 
-const open = (r, f) => { shellOf(r); r.noPlate = true; f(); cutLinks(r); };
+const open = (r, f) => { shellOf(r); r.noPlate = true; f(); cutLinks(r); for (const l of r.links) if (l.bare) { const d = r.doors.find((q) => q.to === l.to); if (d) d.bare = true; } };   // the gate passage runs into the yard with no leaf in it
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
 // a floor two tiles thick, and the well in it a stair comes up through: an iron grating over the flight, walked across
@@ -127,7 +127,7 @@ const ROOM = {
   barbican_e(r, K) {
     K.air(1, 2, 38, 22).solid(1, 2, 8, 12).solid(9, 2, 11, 20).solid(12, 2, 22, 8);
     K.candles(23, 14, 37);
-    K.ent('warp', 18, 23, { id: r.id }).ent('chest', 4, 23, { item: 'arms', id: 'barbican_j' });
+    K.ent('warp', 18, 23, { id: r.id }).ent('chest', 4, 23, { item: 'arms', id: 'barbican_j', far: true });
   },
   // The Keepers' Font: the gate keepers' own chapel, between the murder room and the toll house.
   barbican_f(r, K) {

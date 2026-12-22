@@ -245,7 +245,7 @@ function layout() {
   const B = AREA.barbican;
   const yard = put(B, -33, 0, 4, 2, 'room'); yard.hub = true; B.vest = yard;
   yard.links.push({ dir: 'W', i: 0, j: 1, to: gate.id, ti: 2, tj: 0, f: FL, tf: GATE.F, hx: HX, bare: true });
-  gate.door(GATE.W - 1, GATE.F - 4, 1, 4, yard.id, 2, CH + FL);
+  gate.door(GATE.W - 1, GATE.F - 4, 1, 4, yard.id, 2, CH + FL, { leaf: false });   // the passage runs straight out into the yard: no leaf on either side
   // the top of the Approach: the Gate Captain's arena, and the Castle Gate past it (its east side on the road)
   summit(AREA.approach);
   // every gatehouse and every district's first room, set down before anything grows; then each district grows

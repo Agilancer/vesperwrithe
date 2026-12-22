@@ -32,4 +32,12 @@ export function city() { const w = 1280, h = 286, P = blank(w, h), crest = (x) =
 // the roofs across the way: tall narrow houses of the city, crow-stepped, jettied, one in five gone to the fire
 export function across() { const w = 1280, h = 214, P = blank(w, h), K = new Town(P, 0, 0, w, h), r = rng(733), L = []; let x = -8; while (x < w - 44) { const q = 46 + floor(r() * 40); L.push([x, q, h - 92 + floor(r() * 46), 28 + r() * 16]); x += q + (r() < 0.3 ? 10 + r() * 26 : -3); }
   L.forEach(([a, q, yb, rh], i) => loop(w, (d) => { if (a + d < -140 || a + d > w + 140) return; if (hash(i, 41) < 0.22) burnt(K, a + d, yb, q, 40, rh, NEAR, (i % 2) * 5, { s: 2 }); else { house(K, a + d, yb, q, 40, rh, NEAR, (i % 2) * 5, { s: 2, lit: 0.16, gable: i % 3 !== 1 }); if (i % 3 !== 1 && hash(i, 6) < 0.5) for (let k = 0; k < 5; k++) for (const s of [-1, 1]) K.slab(quad(a + d + q / 2 + s * (q / 2 - k * q * 0.1) - 3, yb - 40 - 5 - k * (q * 0.1 + rh * 0.1) - 4, 6, 7), NEAR.trim, { z: (i % 2) * 5 + 6, bev: 1 }); } })); K.put(); return P.back; }
-export const SKIES = { ph_city: city, ph_across: across };
+// the cloud over the city: long shelves of it, heads piled on a flat foot, each head round by itself and lit by the moon on
+// its right shoulder, the foot reddened by what burns under it. No streaks: a thin line across the moon reads as a fault.
+export function banks() { const w = 1280, h = 118, P = blank(w, h), I = P.back, r = rng(4177), put = (x, y, c) => { if (y >= 0 && y < h) I.px(((x % w) + w) % w, y, c); };
+  for (const [cx, by, L, T] of [[150, 52, 150, 17], [420, 104, 210, 24], [690, 40, 110, 12], [905, 88, 190, 26], [1130, 58, 130, 15], [1268, 108, 120, 13]]) { const B = []; for (let x = -L; x < L;) { const u = x / L, q = max(4, T * (1 - u * u) ** 0.8 * (0.55 + r() * 0.75)); B.push([cx + x + q * 0.6, by - q * (0.25 + r() * 0.3), q * 1.5, q]); x += q * (0.9 + r() * 0.7); }
+    const foot = (x) => by + 1.6 * sin(x / 17 + cx) + 1.2 * sin(x / 7.3) - 7 * ((x - cx) / L) ** 4;
+    for (let y = by - T * 2; y <= by + 4; y++) for (let x = floor(cx - L * 0.93); x < cx + L * 0.93; x++) { if (y > foot(x)) continue; let b = null, v = 1; for (const c of B) { const d = ((x - c[0]) / c[2]) ** 2 + ((y - c[1]) / (y > c[1] ? c[3] * 2 : c[3])) ** 2; if (d < 1 && (!b || c[1] > b[1])) { b = c; v = d; } } if (!b) continue;
+      const nx = (x - b[0]) / b[2], ny = (y - b[1]) / b[3], l = nx * 0.55 - ny * 0.85 + (vnoise(x / 6, y / 4, floor(cx)) - 0.5) * 0.5, f = foot(x) - y; put(x, floor(y), f < 1.4 ? H[3] : l > 0.78 && v > 0.55 ? H[3] : l > 0.28 ? H[2] : H[1]); } }
+  return I; }
+export const SKIES = { ph_city: city, ph_across: across, ph_banks: banks };
