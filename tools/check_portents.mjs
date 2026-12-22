@@ -35,7 +35,7 @@ for(const [g,fam] of portentFamilies.entries()){
   for(const [j,[id,k]] of Object.entries(fam.kinds).entries()){
     const {room,x,y}=locations.get(id),r=ROOMS[room];
     r.at(0,0);
-    assert.ok(r.kind==='room'&&!r.scen&&r.area===k.areas[0]&&KINDS[id].family===fam.id,room);
+    assert.ok(r.kind==='room'&&!r.scen&&r.area===k.areas[0]&&(KINDS[id].was||KINDS[id].family)===fam.id,room);
     // Also avoid rooms eligible for the automatic ambush in scenario.js.
     assert.ok(r.kit||r.cw<2||r.ch!==1||rng(hashStr(r.id+':scen'))()>.15,room);
     assert.equal(r.spawns.filter(v=>v.kind===id&&v.x===x&&v.y===y).length,1,id);
