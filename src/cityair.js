@@ -11,7 +11,9 @@
 //   pours   [x, y0, y1, w]    iron falling white from a spout at y0 into a channel at y1: it runs, and throws sparks where it lands
 //   melt    [x0, x1, y]       iron lying in a channel: slow bright streaks along it, a skin that breaks, a spit now and then
 //   steam   [x, y, w]         off a quenching trough, w across
-// All of it is read off the simulation clock (the crows alone remember that they have flown). It is drawn behind everyone,
+//   doves   [x, y, n, w]      n pigeons feeding on a floor or a roof at y, over w px: they go up all at once when he walks in on them
+//   feathers [x0, x1, y]      where birds roost over him: feathers coming down, down to a floor at y
+// All of it is read off the simulation clock (only the birds remember that they have flown). It is drawn behind everyone,
 // under 200 rectangles a frame, and not at all when the system asks for less motion.
 import { G } from './state.js';
 import { TILE, T } from './rooms.js';
@@ -20,11 +22,12 @@ import { need } from './assets.js';
 import { box, halo, crow, FLAME, ASH, MOON } from './woodair.js';
 import { smokes, chimneys, moths, fogs, puff } from './townair.js';
 
+const PIGEON = [['#0a0c16', '#202a40', '#2e3c58', '#43567a'], ['#2e2632', '#8c7e78', '#bcae9c', '#e6dcc4'], ['#141a2a', '#2e3c58', '#43567a', '#bcae9c']];
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
 const { sin, cos, max, min, floor, round } = Math, frac = (v) => v - floor(v), hash = (a, b) => frac(sin(a * 127.1 + b * 311.7) * 43758.5453), clamp = (v, a, b) => max(a, min(b, v));
 const DEEP = ['#234474', '#3d6cc0', '#74a8e8'];
 const airOf = () => { const r = G.room; return r && !r.town && !motion?.matches && G.art?.air && need('townair') ? G.art.air : null; };
-let birds = { room: null, L: [] };
+let birds = { room: null, L: [], D: [] };
 
 // sparks off a fire at (x, y): each its own pace, throw and bend; they cool as they climb
 function sparks(g, x0, y0, big, n, t) {
@@ -74,15 +77,34 @@ function steam(g, [x0, y0, w], n, t, cx, cy) {
   const X = x0 - cx, Y = y0 - cy; if (X < -w || X > G.ww + w || Y < -8 || Y > G.wh + 60) return;
   for (let i = 0, N = 2 + round(w / 16); i < N; i++) { const L = 170 + (i * 41) % 80, q = t / L + hash(i, n + 3), m = floor(q), u = frac(q), k = hash(m, i + n * 3); g.globalAlpha = u < 0.2 ? 0.3 : u < 0.6 ? 0.36 : u < 0.8 ? 0.22 : 0.11; puff(g, round(2 + u * (4 + k * 5)), ((m % 3) + 3) % 3, round(X + (k - 0.5) * w + sin(u * 5 + k * 9) * 5), round(Y + 2 - u * (26 + k * 34))); } g.globalAlpha = 1;
 }
+// a pigeon: standing, pecking, its wings up, its wings down (runs of [x, y, length, shade], facing right)
+const POSE = [['.....bb......', '....cbbb.....', '....ccbba....', 'aaccddcb.....', 'aaacdddcc....', '....cccc.....', '.....a.a.....'], ['.............', '...bbbb......', 'aaccddcb.....', 'aaacdddcb....', '....ccccbb...', '....a.a.bbb..', '.........ba..'], ['.....dd......', '....cddd.....', '.....ccd.....', 'aabccccbb....', 'aaabbccbba...', '....bbb......', '.............'], ['.............', 'aabbbbbbb....', 'aaabccccbba..', '....bccc.....', '.....cdd.....', '......dd.....', '.............']].map((P) => P.flatMap((s, y) => [...s.matchAll(/([a-d])\1*/g)].map((m) => [m.index - 6, y - 7, m[0].length, 'abcd'.indexOf(m[1])])));
+// (each is one small picture, made the first time it is wanted: twenty-four of 14 x 7, and that is all there can be)
+const BIRD = new Map(), pigeon = (g, pose, k, x, y, d) => { const q = pose * 6 + (k % 3) * 2 + (d > 0 ? 1 : 0); let c = BIRD.get(q);
+  if (!c) { c = document.createElement('canvas'); c.width = 14; c.height = 7; const o = c.getContext('2d'); for (const [a, b, l, s] of POSE[pose]) box(o, PIGEON[k % 3][s], 7 + (d > 0 ? a : -a - l), 7 + b, l, 1); BIRD.set(q, c); } g.drawImage(c, x - 7, y - 7); };
+function doves(g, f, t, cx, cy) {
+  const p = G.player, away = Math.abs(p.x - f.x), X = f.x - cx, Y = f.y - cy, seen = X > -f.w / 2 - 14 && X < G.ww + f.w / 2 + 14 && Y > -20 && Y < G.wh + 20;
+  if (f.t < 0 && away < f.w / 2 + 46 && p.y > f.y - 70 && p.y < f.y + 20 && t >= (G.graceT || 0)) { f.t = t; f.go = f.x > p.x ? 1 : -1; }
+  if (f.t >= 0 && !seen && away > 260) f.t = -1;   // (they come down again behind his back)
+  if (!seen && f.t < 0) return;
+  for (let i = 0; i < f.n; i++) { const k = hash(i, f.x), q = hash(i + 3, f.x), L = 150 + floor(k * 90), m = floor(t / L + k), u = frac(t / L + k), at = (j) => (hash(j, i + f.x) - 0.5) * 16, st = clamp(u * 5, 0, 1), x0 = f.x + ((i + 0.5) / f.n - 0.5) * f.w + at(m - 1) + (at(m) - at(m - 1)) * st, d = at(m) > at(m - 1) ? 1 : -1;
+    if (f.t < 0) { pigeon(g, u > 0.32 && u < 0.86 && ((t + i * 17) >> 3) % 5 < 3 ? 1 : 0, i + (f.x & 1), round(x0 - cx), Y - (st < 1 && ((t >> 2) & 1) ? 1 : 0), d); continue; }
+    const a = t - f.t - floor(q * 13), s = i % 4 === 3 ? -f.go : f.go; if (a < 0) { pigeon(g, 0, i + (f.x & 1), round(x0 - cx), Y, d); continue; } const x = round(x0 + s * (a * (0.7 + k * 0.7) + a * a * 0.006) - cx), y = round(Y - a * (1.1 + q * 0.6) - a * a * 0.006 + 2 * sin(a * 0.4 + i)); if (y > -10 && a < 260 && tile(x + cx, y + cy) !== T.SOLID) pigeon(g, a >> 2 & 1 ? 3 : 2, i + (f.x & 1), x, y, s); }
+}
+// a feather coming down: it slides out to one side, stalls, tips over and slides back
+function feathers(g, [x0, x1, foot = 1e9], t, cx, cy) {
+  const W = G.ww + 60, H = G.wh + 20; for (let i = 0; i < 7; i++) { const a = t * (0.021 + (i % 3) * 0.003) + i * 2.1, v = 0.24 + (i % 4) * 0.04, X = round(((((hash(i, 13) * 2048 + sin(a) * 17 - cx) % W) + W) % W) - 30), Y = round(((((hash(i, 18) * 2048 + t * v - Math.abs(cos(a)) * 5 - cy) % H) + H) % H) - 10), wx = X + cx;
+    if (wx < x0 || wx > x1 || Y + cy >= foot - 3 || tile(wx, Y + cy) === T.SOLID) continue; const s = cos(a) > 0 ? 1 : -1, P = PIGEON[i % 3 === 1 ? 0 : 1], flat = Math.abs(cos(a)) < 0.35; box(g, P[3], X - 2, Y, flat ? 5 : 3, 1); if (!flat) box(g, P[2], X + (s > 0 ? 1 : -4), Y + 1, 2, 1); box(g, P[1], X + (s > 0 ? -3 : 2), Y + (flat ? 0 : -1), 1, 1); }
+}
 // behind the walls and the ground (src/main.js render)
 export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke) { g.save(); chimneys(g, smokes(G.art), cx, cy); g.restore(); } }
 // over them, behind everyone
 export function drawCityAir(g, cx, cy) {
-  const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })) };
+  const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })) };
   g.save(); for (const w of A.water || []) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
   (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
-  for (const c of birds.L) crow(g, c, t, cx, cy); g.restore();
+  for (const s of A.feathers || []) feathers(g, s, t, cx, cy); for (const c of birds.L) crow(g, c, t, cx, cy); for (const f of birds.D) doves(g, f, t, cx, cy); g.restore();
 }
