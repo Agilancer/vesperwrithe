@@ -431,10 +431,13 @@ function details(it,sd,st){
  if(k==='plinth')for(let x of [11,40,80,120,149])rosette(im,x,7,6,ST);
  
 }
+// what the new painters made (woods_soil, woods_grove, woods_lay) is finished as it comes
+const FRESH=/^(fill|back|roof_|cut[EW]_|turf_|brow[EW]_|up|dn|tk|lm|lb|crown|oak|alder|willow|pollard|hangTree|thorn|birch|yew|burnt|stump|hazel|hedge|cn|rootplate|fbole)/;
 export function finish(a,area){
  const st=Number(area)||0,later=[];
  for(let it of a.items){
   const {img:im,name:k}=it,{w,h}=im;
+  if(FRESH.test(k)&&!(area==='woodsc'&&k==='back'))continue;
   if(/^(watch|lostWatch|riverWatch|lastWatch|barrowWatch|wayHalo|belfry|cross|reliquary|foxden)$/.test(k)||k.includes('~'))continue;   // (a relic's waving parts are as approved too: ./cloth.mjs)
   let sd=[...k].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,st*13+111);
   if(k==='fill'&&area==='woodsc'){

@@ -194,6 +194,7 @@ export function composeRoom(r) {
     const tp = patternOf(at, r.fillF || 'fill'); t.fillStyle = tp || '#45486e';   // a room may take another earth of its tileset (src/woods.js)
     // woods: each body of earth (cells joined edge to edge, slopes with them) takes the fill at its own offset, so a
     // burrow's floor is not its roof again and a block of earth not the ground under it; within a body it is whole
+    const sod = r.lipN && has('turf_' + (r.edgeF || 'h'));
     let curOff = -1; const offAt = (x, y) => { if (!bodies || !tp || !tp.setTransform) return; const b = bodies[y * W + x]; if (b === curOff || b < 0) return; curOff = b; tp.setTransform(new DOMMatrix([1, 0, 0, 1, mixX(b, 3) % 512, mixX(b, 4) % 128])); t.fillStyle = tp; };
     const cx0 = Math.floor(sx / TILE), cx1 = Math.min(W - 1, Math.floor((sx + sw - 1) / TILE)), late = [];   // late: woods slopes, laid once every cell's earth is down (their band runs on into the cell under the foot)
     for (let y = 0; y < H; y++) for (let x = cx0; x <= cx1; x++) {
@@ -201,12 +202,13 @@ export function composeRoom(r) {
       offAt(x, y);
       if (r.bm[y * W + x] === 4 && !broken) { if (has('crack')) draw(t, at, 'crack', X, Y); else t.fillRect(X, Y, TILE, TILE); continue; }
       if (S(x, y)) {
-        t.fillRect(X, Y, TILE, TILE);
+        t.fillRect(X, Y, TILE, TILE); if (sod) continue;   // (the wood: its edges are laid over the whole of its earth, below)
         const n = !Sx(x, y - 1), s = !Sx(x, y + 1), w = !Sx(x - 1, y), e = !Sx(x + 1, y);
         if (n) draw(t, at, lipK(x, y), X, Y); if (s) draw(t, at, 'eS', X, Y); if (w) draw(t, at, 'eW', X, Y); if (e) draw(t, at, 'eE', X, Y);
         if (n && w) draw(t, at, V('cNW'), X, Y); if (n && e) draw(t, at, V('cNE'), X, Y); if (s && w) draw(t, at, 'cSW', X, Y); if (s && e) draw(t, at, 'cSE', X, Y);
         if (r.earth && (n || !Sx(x, y - 2)) && r.earth.some(([a0, a1]) => x >= a0 && x <= a1) && has('ea0')) draw(t, at, (n ? 'eaN' : 'ea') + (x & 3), X, Y);   // bare earth, where the dead come up (src/phobos.js)
       } else if (g === T.PLAT && !r.bm[y * W + x]) {
+        if (r.limbs && r.limbs.has(y * W + x) && !r.pl?.[x + ',' + y]) continue;   // woods: a limb painted whole stands here (src/woods.js)
         // A hand-set gallery in a grown room uses the same six frames as
         // a kit room. Draw one tile at a time across the strip boundary.
         const ledge = r.gallery?.[y * W + x] || ownLedge(r, x, y);   // (or a ledge given a library's kind in the room editor: r.pl)
@@ -219,28 +221,23 @@ export function composeRoom(r) {
             continue;
           }
         }
-        const j = r.bj && r.bj[y * W + x], l = r.at(x - 1, y) === T.PLAT || j === 'l', rr = r.at(x + 1, y) === T.PLAT || j === 'r', q = platKind(r, x, y, kinds);   // woods: a bough's end at its bole is joined (src/woods.js r.bj)
+        const l = r.at(x - 1, y) === T.PLAT, rr = r.at(x + 1, y) === T.PLAT, q = platKind(r, x, y, kinds);
         if (q) { const n = q.x1 - q.x0 + 1, i = x - q.x0, k = 'q' + q.k;
           draw(t, at, k + (n === 1 ? 's' : i === 0 ? 'l' : i === n - 1 ? 'r' : n % 2 && i === (n - 1) / 2 ? 'c' : i % 2 ? 'm' : 'a'), X, Y);
           if (q.chain && (i === 0 || i === n - 1)) for (const cx of n === 1 ? [2, 10] : [i ? 10 : 2]) for (let yy = y - 1; yy >= q.chain; yy--) draw(t, at, 'qchain', X + cx, yy * TILE); }
-        else if (r.bk && r.bk[y * W + x] && has(V(r.bk[y * W + x]))) draw(t, at, V(r.bk[y * W + x]), X, Y);   // woods: a limb grown out of its bole, deep at its root (src/woods.js r.bk)
         else if (has('pm')) { let pk = V(l && rr ? 'pm' : l ? 'pr' : rr ? 'pl' : 'p1'); if (l && rr) { const v = vAt(x, y, 2, 3); if (v && has(pk + v)) pk += v; } draw(t, at, pk, X, Y); } else { t.fillStyle = '#8f98b5'; t.fillRect(X, Y, TILE, 3); t.fillStyle = tp || '#45486e'; }   // a bough's middle in up to three variants (pm, pm1, pm2: the woods)
       } else if (g === T.UP || g === T.DOWN) {
-        if (r.lipN) for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }   // woods: the room's own earth under a slope, in steps, so it runs on into the ground beside it; the slope is only its lip
+        if (r.lipN) for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); } if (sod) continue;   // woods: the room's own earth under a slope, in steps, so it runs on into the ground beside it; the slope is only its lip
         if (has('up')) { if (!r.lipN) r.treads = 4; if (r.lipN) late.push([V(g === T.UP ? 'up' : 'dn'), X, Y, !S(x, y + 1)]); else draw(t, at, V(g === T.UP ? 'up' : 'dn'), X, Y); } else if (!r.lipN) for (let i = 0; i < TILE; i++) { const h = g === T.UP ? i + 1 : TILE - i; t.fillRect(X + i, Y + TILE - h, 1, h); }
       }
     }
+    if (sod) verge(t, r, sx, cx0, cx1, at, has, sod, bodies, S, Sx);
     if (tp && tp.setTransform && bodies) tp.setTransform(new DOMMatrix());   // (the pattern is shared: leave it as found)
     for (const [k, X, Y, open] of late) { if (open) { t.save(); t.beginPath(); t.rect(X, Y - 8, TILE, TILE + 8); t.clip(); } draw(t, at, k, X, Y); if (open) t.restore(); }   // (nothing under it: kept to its own cell)
     supports(b,r,sx);
     masonry(t,r,sx);
     // what a room lays over its ground once the tiles are down (src/woods.js: tufts, roots, stones, leaves along the boughs)
     for (const o of r.over || []) { const f = has(o.k); if (f && o.x + f.w >= sx && o.x - f.w <= sx + sw) draw(t, at, o.k, o.x - sx, o.y, !!o.flip); }   // woods: a piece may be mirrored (a bank's roots face the way the bank does)
-    // woods: where a bough meets its bole, the bole (and what stands in front of it on the back layer) drawn again over
-    // the bough's root, so the limb comes out of the bole's side (src/woods.js r.reback); its joint is an `over` piece
-    for (const [x, y, w, h] of r.reback || []) { if (x + w < sx || x > sx + sw) continue; t.save(); t.beginPath(); t.rect(x - sx, y, w, h); t.clip();
-      for (const f of own) { if (f.layer === 'front' || f.layer === 'over' || (f.z ?? 0) < 2 || !ownIn(f, x, w)) continue; const fr = ART.atlases[f.atlas].frames[f.k]; if (f.y - fr.oy > y + h || f.y - fr.oy + fr.h < y) continue; putFeat(t, r, out, f.atlas, f.k, f.x, f.y, !!f.flip, sx, false); }
-      t.restore(); }
     for (const f of own) if (f.layer === 'over' && ownIn(f, sx, sw)) draw(t, f.atlas, f.k, f.x - sx, f.y, !!f.flip);   // woods: set pieces that stand in front of the ground's lip
     for (const p of kp) if (propLayer(p) === 'mid') putProp(t, p, sx);   // a piece on the masonry, in front of it
     // doorways: an arch over each, at the inner face of its wall
@@ -248,6 +245,22 @@ export function composeRoom(r) {
     out.layers.back.push('c'); out.layers.tiles.push('c'); out.img.back.push(bc); out.img.tiles.push(tc);
   }
   return settle(out);   // (what was painted over its waving flags: src/flags.js)
+}
+// The edges of the wood's earth (tools/art/woods_soil.mjs): long strips that join their own ends, laid by the column from the
+// room's own origin, so no tile shows. First the roofs of its hollows, then what grows along its top (sheared down its
+// slopes a column at a time), its cut sides, and the sod rolled over each corner.
+function verge(t, r, sx, cx0, cx1, at, has, sod, bodies, S, Sx) {
+  const W = r.w, H = r.h, img = ART.atlases[at].img, s = r.edgeF || 'h', k = '_' + ({ fill1: 1, fill2: 2, fillrock: 'rock', fillchar: 'char' }[r.fillF] ?? (r.edgeF ? 0 : 1)), G = sod.oy, LW = sod.w, deep = sod.h - G;
+  const roof = has('roof' + k), E = has('cutE' + k), Wf = has('cutW' + k), bE = has('browE_' + s), bW = has('browW_' + s), off = (x, y) => (bodies ? mixX(bodies[y * W + x], 5) % LW : 0), g = (x, y) => (r.bm[y * W + x] ? -1 : r.g[y * W + x]);
+  const solid = (x, y) => S(x, y) && r.bm[y * W + x] !== 4, under = (x, y) => { let n = 0; while (n < 4 && y + n < H && Sx(x, y + n)) n++; return n * TILE; }, a = Math.max(0, cx0 - 1), b = Math.min(W - 1, cx1 + 1);
+  if (roof) for (let y = 0; y < H - 1; y++) for (let x = a; x <= b; x++) if (solid(x, y) && !Sx(x, y + 1)) t.drawImage(img, roof.x + (x * TILE + off(x, y)) % LW, roof.y, TILE, roof.h, x * TILE - sx, (y + 1) * TILE - roof.oy, TILE, roof.h);
+  for (let y = 0; y < H; y++) for (let x = a; x <= b; x++) { const X = x * TILE - sx, Y = y * TILE, c = g(x, y);
+    if (solid(x, y) && y > 0 && !Sx(x, y - 1)) t.drawImage(img, sod.x + (x * TILE + off(x, y)) % LW, sod.y, TILE, G + Math.min(deep, under(x, y)), X, Y - G, TILE, G + Math.min(deep, under(x, y)));
+    else if (c === T.UP || c === T.DOWN) { const m = under(x, y + 1); for (let i = 0; i < TILE; i++) { const d = c === T.UP ? TILE - 1 - i : i, h = G + Math.min(deep, m + TILE - d); t.drawImage(img, sod.x + (x * TILE + off(x, y) + i) % LW, sod.y, 1, h, X + i, Y + d - G, 1, h); } } }
+  for (let y = 0; y < H; y++) for (let x = a; x <= b; x++) { if (!solid(x, y)) continue; const X = x * TILE - sx, Y = y * TILE, e = x < W - 1 && !Sx(x + 1, y), w = x > 0 && !Sx(x - 1, y); if (!e && !w) continue;
+    if (e && E) t.drawImage(img, E.x, E.y + (Y + (mixX(x, 9) & 15) * TILE) % E.h, E.w, TILE, X + TILE - E.ox, Y, E.w, TILE);
+    if (w && Wf) t.drawImage(img, Wf.x, Wf.y + (Y + (mixX(x, 11) & 15) * TILE) % Wf.h, Wf.w, TILE, X - Wf.ox, Y, Wf.w, TILE); }
+  for (let y = 1; y < H; y++) for (let x = a; x <= b; x++) { if (!solid(x, y) || Sx(x, y - 1)) continue; if (x < W - 1 && !Sx(x + 1, y) && bE) draw(t, at, 'browE_' + s, (x + 1) * TILE - sx, y * TILE); if (x > 0 && !Sx(x - 1, y) && bW) draw(t, at, 'browW_' + s, x * TILE - sx, y * TILE); }
 }
 // a column's own number for picking among a tile's variants (a lip, a bough's middle): an integer hash, so the variants
 // fall in no order the eye can follow; salt keeps two choices at one column apart

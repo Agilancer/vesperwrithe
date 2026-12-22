@@ -16,6 +16,9 @@ import { idx, cylTone, trunk, knot, branch, leaves, fringe, hang, boulder, dryst
 import * as T from './woods_trees.mjs';
 import { PROPS, fenceSet, woodpile } from './woods_props.mjs';
 import { earth, lipTile, slopeTile, LIPN, boughSet, grownSet, dimmed, burrowFloor } from './woods_ground.mjs';
+import * as SOIL from './woods_soil.mjs';
+import { GROVE } from './woods_grove.mjs';
+const TREE = /^(tk|br$|bj|lb|crown|oak|alder|willow|pollard|hangTree|thorn|birch|yew|burnt|stump|hazel|hedge|cn|rootplate|fbole)/;
 import { PACK } from './palette.mjs';
 const DUN = PACK.dun;
 export { bakeWoodsSky } from './woods_sky.mjs';
@@ -242,20 +245,17 @@ F.fglowW = () => { const W = 56, img = new Img(W, 6); for (let x = 0; x < W; x++
 const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
 const put = (a, name, img, ox = 0, oy = 0) => { a.items.push({ name, img, ox, oy, meta: {} }); };
 const blank = () => new Img(1, 1);
+// the ground (woods_soil.mjs): the earths, and for each what its edges wear. src/world.js lays the strips
+const verges = (a, kinds, lips) => { for (const k of kinds) { put(a, 'roof_' + k, SOIL.under(k), 0, 18); for (const d of ['E', 'W']) put(a, 'cut' + d + '_' + k, SOIL.face(k, d), d === 'E' ? 20 : 8, 0); }
+  for (const s of lips) { put(a, 'turf_' + s, SOIL.turf(s), 0, SOIL.G); if (s < 'h') for (const d of ['E', 'W']) put(a, 'brow' + d + '_' + s, SOIL.brow(s, d), 12, 8); } };
 function baseSet(a, cave) {
-  const fi = cave ? caveFill() : earth(0); put(a, 'fill', fi); put(a, 'back', cave ? caveBack() : new Img(16, 16));
-  const e = edges(cave); for (const k of ['eN', 'eS', 'eW', 'eE', 'cNW', 'cNE', 'cSW', 'cSE']) put(a, k, e[k], 0, k === 'eN' && !cave ? 8 : 0);
-  const b = { ...boughSet({ leafy: true }), ...grownSet({ leafy: true }) }; for (const [k, im] of Object.entries(b)) put(a, k, im);   // the boughs (woods_ground.mjs): pm in three variants
-  if (cave) { put(a, 'backS', chamberBack()); put(a, 'eNs', lipTile('g', 0), 0, 8);
-    for (let k = 0; k < LIPN; k++) { put(a, 'eN' + k, burrowFloor(k)); put(a, 'eNs' + k, lipTile('g', k), 0, 8); }   // the floors in variants (world.js lays them in no order)
-    const mk = (rise) => { const img = new Img(16, 16); for (let x = 0; x < 16; x++) { const top = rise ? 15 - x : x; for (let y = top; y < 16; y++) img.px(x, y, y - top < 2 ? ST[3] : fi.get(x, y)); } return img; }; put(a, 'up', mk(true)); put(a, 'dn', mk(false)); return; }
-  // each stretch's earth, lip (LIPN variants: src/woods.js r.lipN), slopes (the earth under them is the room's fill,
-  // laid by src/world.js) and boughs
-  for (const k of [1, 2, 'rock', 'char']) put(a, 'fill' + k, earth(k));
-  put(a, 'up', slopeTile('c', true), 0, 8); put(a, 'dn', slopeTile('c', false), 0, 8);
-  for (const s of STRETCHES) {
-    for (let n = 0; n < LIPN; n++) put(a, 'eN' + s + n, lipTile(s, n), 0, 8); put(a, 'eN' + s, lipTile(s, 0), 0, 8);
-    put(a, 'up' + s, slopeTile(s, true), 0, 8); put(a, 'dn' + s, slopeTile(s, false), 0, 8); put(a, 'cNW' + s, blank()); put(a, 'cNE' + s, blank()); }
+  put(a, 'fill', SOIL.fill(cave ? 1 : 0)); put(a, 'back', cave ? dimmed(SOIL.fill(1), 2) : new Img(16, 16));
+  const e = edges(cave); for (const k of ['eN', 'eS', 'eW', 'eE', 'cNW', 'cNE', 'cSW', 'cSE']) put(a, k, e[k], 0, k === 'eN' && !cave ? 8 : 0);   // (what the room editor sets of this tileset in another land: single tiles)
+  const b = { ...boughSet({ leafy: true }), ...grownSet({ leafy: true }) }; for (const [k, im] of Object.entries(b)) put(a, k, im);
+  for (const rise of [true, false]) { const im = new Img(16, 16); for (let x = 0; x < 16; x++) { const top = rise ? 15 - x : x; for (let y = top; y < 16; y++) im.px(x, y, y - top < 2 ? (cave ? ST[3] : GR[4]) : EA[1]); } put(a, rise ? 'up' : 'dn', im); }
+  if (cave) { put(a, 'backS', chamberBack()); verges(a, [1], ['h', 's']); return; }
+  for (const k of [1, 2, 'rock', 'char']) put(a, 'fill' + k, SOIL.fill(k));
+  verges(a, [0, 1, 2, 'rock', 'char'], SOIL.SUFFIX);
   for (const [s, R, leafy, LR] of [['d', BK, false], ['f', CHAR, false], ['e', BK, true, [AUT[0], AUT[1], AUT[2], AUT[3], AUT[4], AUT[5]]]]) { const bb = boughSet({ R, leafy, LR }); for (const k of ['pl', 'pr', 'p1']) put(a, k + s, bb[k]); for (const v of ['', 1, 2]) put(a, 'pm' + s + v, bb['pm' + v]); for (const [k, im] of Object.entries(grownSet({ R, leafy, LR }))) put(a, k + s, im); }
 }
 const addAll = (a, pics) => { for (const [k, f] of Object.entries(pics)) { const r = typeof f === 'function' ? f() : f; a.add(k, r[0], { ox: r[1], oy: r[2] }); } };
@@ -358,7 +358,7 @@ export function bakeWoods() {
     finish(a, id); checkCloth(a);
     out[id] = { atlas: a, meta: { lazy: true, outdoor: !cave, fog: hex(cave ? EA[0] : E.sky[1]), lit: hex(cave ? FLAME[3] : MN[2]), feats: 0, hangs: 0 } };
   }
-  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); wavedAll(a, () => ({ ...f(), ...relics(n) })); finish(a, n); checkCloth(a); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }   // (the relics' pennants cut out to wave: tools/art/cloth.mjs)
+  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); wavedAll(a, () => ({ ...Object.fromEntries(Object.entries(f()).filter(([k]) => !TREE.test(k))), ...relics(n), ...GROVE[n]() })); finish(a, n); checkCloth(a); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }   // (the relics' pennants cut out to wave: tools/art/cloth.mjs)
   return out;
 }
 

@@ -61,7 +61,7 @@ export function limb(B, R, o) {
 }
 // a limb laid along points set by hand: [[x, y, r], ...], a smooth curve through them
 export function along(B, pts, o = {}) {
-  const id = B.limb(o), P = [], p = (i) => pts[clamp(i, 0, pts.length - 1)]; let s = 0; o.seed = o.seed ?? 7;
+  const id = B.limb(o), P = [], p = (i) => pts[clamp(i, 0, pts.length - 1)]; let s = o.s0 || 0; o.seed = o.seed ?? 7;
   for (let i = 0; i < pts.length - 1; i++) {
     const a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2), n = max(1, ceil(hypot(c[0] - b[0], c[1] - b[1]) * 1.15)), cr = (k, t) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
     for (let k = 0; k < n; k++) { const t = k / n, x = cr(0, t), y = cr(1, t), dx = cr(0, t + 0.02) - x, dy = cr(1, t + 0.02) - y, m = hypot(dx, dy) || 1, r = max(0.4, lerp(b[2], c[2], t)) + (o.swell ? o.swell(s) : 0); P.push([x, y, r, Math.atan2(dy, dx), s]); B.bead(x, y, r, dx / m, dy / m, s, id, (o.z ?? 0) + (o.zt ?? 0) * s, o.parent || 0, o.collar || 0); s += P.length > 1 ? hypot(x - P[P.length - 2][0], y - P[P.length - 2][1]) : 0; }
@@ -113,20 +113,20 @@ export function bark(kind, s, a, r, seed) {
 // ---------------------------------------------------------------- lighting the buffer
 // skins: { tex: { R: ramp, b: base step, amp } }; o.rim: the moon's edge colour by step; o.moss: { R, amt } on upper faces
 export function light(B, img, skins, o = {}) {
-  const { w, h } = B, lx = o.lx ?? LX, ly = o.ly ?? LY, lz = o.lz ?? LZ;
+  const { w, h } = B, [ofx, ofy] = o.off || [0, 0], lx = o.lx ?? LX, ly = o.ly ?? LY, lz = o.lz ?? LZ;
   const on = (x, y) => { const q = B.at(x, y); return q >= 0 && B.id[q] > 0; };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const q = y * w + x, id = B.id[q]; if (!id) continue; const L = B.limbs[id], S = skins[L.tex] || skins.all, r = B.r[q], a = B.a[q], N = S.R.length - 1;
     const l = B.nx[q] * lx + B.ny[q] * ly + B.nz[q] * lz; let t = S.b + (l - 0.3) * (S.amp ?? 2.6);
-    if (r >= 2.6 && !S.flat) t += bark(L.tex, B.s[q], a, r, (L.seed ?? id) % 997) * (S.bark ?? 1) + (vnoise(x / 15, y / 21, 77) - 0.5) * 0.9;
+    if (r >= 2.6 && !S.flat) t += bark(L.tex, B.s[q], a, r, (L.seed ?? id) % 997) * (S.bark ?? 1) + (vnoise((x + ofx) / 15, (y + ofy) / 21, 77) - 0.5) * 0.9;
     // what stands nearer the moon throws its shade down on what is behind it
     if (o.cast !== false) for (let k = 2; k <= 5; k++) { const p = B.at(x + k, y - k - 1); if (p >= 0 && B.id[p] && B.id[p] !== id && B.z[p] > B.z[q] + 0.35 && B.r[p] > 1.5) { t -= 1.2; break; } }
     if (o.fade) t += o.fade(x, y);
     let c = S.R[clamp(round(t), 0, N)];
-    if (o.moss && r >= 2 && L.tex !== 'char') { const up = -B.ny[q] + 0.25 * B.nx[q], m = vnoise(x / 9, y / 7, 313) + up * 0.42 - (o.moss.cut ?? 0.86); if (m > 0) c = o.moss.R[clamp(round((o.moss.b ?? 2) + (l - 0.3) * 2.4 + (hash(x >> 1, y, 9) < 0.25 ? -1 : 0)), 0, o.moss.R.length - 1)]; }
+    if (o.moss && r >= 2 && L.tex !== 'char') { const up = -B.ny[q] + 0.25 * B.nx[q], m = vnoise((x + ofx) / 9, (y + ofy) / 7, 313) + up * 0.42 - (o.moss.cut ?? 0.86); if (m > 0) c = o.moss.R[clamp(round((o.moss.b ?? 2) + (l - 0.3) * 2.4 + (hash(x >> 1, y, 9) < 0.25 ? -1 : 0)), 0, o.moss.R.length - 1)]; }
     // the limb's own edges: dark away from the moon, a thin lit rim toward it
     const E = !on(x + 1, y) || !on(x, y - 1), D = !on(x - 1, y) || !on(x, y + 1);
-    if (r > 1.6 && o.edge !== false) { if (E && l > 0.35 && S.rim && !(D && l < 0.5)) c = S.rim; else if (D && l < 0.25) c = S.R[0]; }
+    if (r > 1.6 && o.edge !== false && !(o.bare && o.bare(x, y))) { if (E && l > 0.35 && S.rim && !(D && l < 0.5)) c = S.rim; else if (D && l < 0.25) c = S.R[0]; }
     if (r <= 1.6) c = S.R[clamp(round(S.b - 1 + (l > 0.5 ? 1 : 0) + (o.fade ? o.fade(x, y) : 0)), 0, N)];
     // where a limb passes in front of another: a dark seam on the one behind
     if (o.seam !== false && r > 2) for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = B.at(x + i, y + j); if (p >= 0 && B.id[p] && B.id[p] !== id && B.z[p] > B.z[q] + 0.5 && B.s[p] > (B.limbs[B.id[p]].collar || 0)) { c = S.R[0]; break; } }

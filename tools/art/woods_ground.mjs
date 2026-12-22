@@ -17,7 +17,7 @@ const LX = 0.62, LY = -0.78;
 
 // ---------------------------------------------------------------- wrapped tools
 // value noise on a lattice that wraps: nx by ny cells of cw by ch px over the whole block
-const pn = (x, y, cw, ch, nx, ny, sd) => { const fx = x / cw, fy = y / ch, i = Math.floor(fx), j = Math.floor(fy), s = (t) => t * t * (3 - 2 * t), u = s(fx - i), v = s(fy - j), h = (a, b) => hash(mod(a, nx), mod(b, ny), sd);
+export const pn = (x, y, cw, ch, nx, ny, sd) => { const fx = x / cw, fy = y / ch, i = Math.floor(fx), j = Math.floor(fy), s = (t) => t * t * (3 - 2 * t), u = s(fx - i), v = s(fy - j), h = (a, b) => hash(mod(a, nx), mod(b, ny), sd);
   return lerp(lerp(h(i, j), h(i + 1, j), u), lerp(h(i, j + 1), h(i + 1, j + 1), u), v); };
 // a jittered grid of sites on the W x H torus; near(x, y) -> the nearest site's id, its offset to the pixel, and the
 // distances to the nearest and the next (ky stretches y: clods wider than they are tall)
@@ -31,7 +31,7 @@ function sites(W, H, nx, ny, seed, o = {}) {
   return { near, P, cw, ch };
 }
 // a canvas of ramp indices on the torus, painted in passes and turned into colours at the end
-class Field {
+export class Field {
   constructor(W, H) { this.W = W; this.H = H; this.t = new Float32Array(W * H); this.c = new Uint32Array(W * H); this.k = new Uint8Array(W * H); }
   i(x, y) { return mod(Math.round(y), this.H) * this.W + mod(Math.round(x), this.W); }
   set(x, y, c, k = 1) { const i = this.i(x, y); this.c[i] = c; this.k[i] = k; }
@@ -46,7 +46,7 @@ class Field {
 // a stone bedded in the earth: an irregular hull of n facets round (cx, cy), each facet toned by how it faces the moon,
 // a bright edge where a facet meets the light, and its shadow cast down and to the left into the soil.
 // o.R its ramp, o.b its middle step, o.round: a water-worn pebble (a smooth dome, no facets)
-function stone(F, cx, cy, rx, ry, seed, o = {}) {
+export function stone(F, cx, cy, rx, ry, seed, o = {}) {
   const r = rng(seed), n = o.n ?? 5 + Math.floor(r() * 3), rot = r() * 6.283, R = o.R || ST, b = o.b ?? 2, V = [];
   for (let k = 0; k < n; k++) { const a = rot + (k / n) * 6.283 + (r() - 0.5) * (2.6 / n), q = 0.74 + r() * 0.26; V.push([Math.cos(a) * rx * q, Math.sin(a) * ry * q]); }
   const inside = (x, y) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [xi, yi] = V[i], [xj, yj] = V[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
