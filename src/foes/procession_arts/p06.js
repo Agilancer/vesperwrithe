@@ -110,7 +110,7 @@ export default {
     if (e.action === 'statue') {
       if (e.riposte && F.frame(e) >= 3) {
         e.riposte = 0;
-        if (!p.dead && adx < 60 && ady < 40 && (p.x - e.x) * e.face > 0) { X.act(e, F, 'filch'); F.claimToken(e, 1, 125, 'melee'); F.sfx('tell'); return true; }
+        if (!p.dead && adx < 50 && ady < 40 && (p.x - e.x) * e.face > 0) { X.act(e, F, 'filch'); F.claimToken(e, 1, 125, 'melee'); F.sfx('tell'); return true; }
       }
       return false;
     }

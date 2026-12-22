@@ -134,11 +134,11 @@ function curve(pts, n = 7) {
 // a lock of wet hair through points (frame px), w0 wide at its root: a lit edge, a dark belly, dashes of wet sheen
 // along it, and a hook of three tines at its end (`claw`: +1 / -1, the side they curl to)
 function lock(L, pts, w0, o = {}) {
-  const Rp = o.far ? HAIR_F : HAIR, C = curve(pts, 7), n = C.length - 1, W = C.map((_, i) => max(o.tip ?? 1.6, w0 * 1.4 * (1 - 0.7 * (i / n) ** 1.7)));
-  ribbon(L, C, W, (s, u, x, y, nx, ny) => { const lit = s * (nx * LIGHT[0] + ny * LIGHT[1]); return lit > 0.12 && (u + (o.ph || 0)) % 15 < 6 ? Rp[5] : lit > 0.38 ? Rp[4] : lit < -0.5 ? Rp[1] : lit < -0.05 ? Rp[2] : Rp[3]; });
+  const Rp = o.far ? HAIR_F : HAIR, C = curve(pts, 7), n = C.length - 1, W = C.map((_, i) => max(o.tip ?? 1.6, w0 * 1.4 * (1 - 0.7 * (i / n) ** 1.7) * min(1, 0.45 + (i / n) * 5)));
+  ribbon(L, C, W, (s, u, x, y, nx, ny) => { const up = -s * ny * 0.85 + s * nx * 0.35; return up > 0.62 ? ((u + (o.ph || 0)) % 17 < 5 ? SK[4] : Rp[5]) : up > 0.3 ? Rp[5] : up < -0.55 ? Rp[1] : up < -0.1 ? Rp[2] : Rp[3]; });
   if (!o.claw) return C[n];
   const tip = C[n], a0 = angOf(C[n - 3], tip);
-  for (const [da, l1, l2] of [[-34, 4, 4.4], [2, 5, 4.6], [36, 4, 4]]) { const k1 = add(tip, dir(a0 + da), l1), k2 = add(k1, dir(a0 + da - o.claw * 62), l2); ribbon(L, [tip, k1, k2], [3, 2.4, 1.4], (s) => (s * o.claw < -0.2 ? Rp[5] : Rp[3])); }
+  for (const [da, l1, l2] of [[-34, 4, 4.4], [2, 5, 4.6], [36, 4, 4]]) { const k1 = add(tip, dir(a0 + da), l1), k2 = add(k1, dir(a0 + da - o.claw * 62), l2); ribbon(L, [tip, k1, k2], [3.4, 2.6, 1.6], (s) => (s * o.claw < -0.2 ? SK[5] : SK[4])); } const pm = add(tip, dir(a0), 1); L.rect(R(pm[0]) - 2, R(pm[1]) - 2, 4, 4, SK[3]); L.rect(R(pm[0]) - 1, R(pm[1]) - 2, 2, 2, SK[4]);
   return tip;
 }
 // her hand at the end of an arm (frame px, the arm's rig angle): a narrow palm, four fingers a joint too long, a thumb
@@ -178,14 +178,14 @@ function surge(st, L, cx, h, wb, wf, seed) {
 }
 
 // ---------------------------------------------------------------- the pose of a key
-const REST = { na: [8, -27], fa: [13, -37] };
+const REST = { na: [13, -28], fa: [15, -37] };
 const mv = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 3, 5, 2];
 function pose(f) {
   const { name, j } = f, T = (keys) => key(keys, j);
-  const p = { hip: [-3, -30], lean: 12, head: 'fwd', hd: [0, 0], br: 0, na: REST.na, nk: 'hang', fa: REST.fa, fk: 'curl', nf: [3, 0], ff: [-6, 0], sk: 0, train: 0, sink: 0, eye: 1, pud: 15, ph: j, splash: 0, locks: [], air: false, hank: 0, drip: -1, reach: null, under: false };
+  const p = { hip: [-3, -30], lean: 18, head: 'fwd', hd: [1, 1], br: 0, na: REST.na, nk: 'hang', fa: REST.fa, fk: 'curl', nf: [3, 0], ff: [-6, 0], sk: 0, train: 0, sink: 0, eye: 1, pud: 15, ph: j, splash: 0, locks: [], air: false, hank: 0, drip: -1, reach: null, under: false };
   if (name === 'idle') {
-    p.br = [0, 0, 1, 1, 1, 0, 0, 0][j]; p.fa = [[13, -37], [13, -37], [14, -38], [15, -39], [15, -39], [14, -38], [13, -37], [13, -37]][j];
+    p.br = [0, 0, 1, 1, 1, 0, 0, 0][j]; p.lean = 21; p.hd = [2, 2]; p.fa = [[13, -37], [13, -37], [14, -38], [15, -39], [15, -39], [14, -38], [13, -37], [13, -37]][j];
     p.fk = ['curl', 'curl', 'cup', 'claw', 'claw', 'cup', 'curl', 'curl'][j]; p.eye = [1, 1, 2, 2, 1, 1, 2, 1][j]; p.hank = [0, 0, 0, 1, 1, 1, 0, 0][j]; p.drip = j; p.sk = [0, 0, 0, 1, 1, 1, 0, 0][j];
   } else if (f.walk) {
     const qn = j, qf = (j + 4) % 8, b = R(f.bob);
@@ -194,11 +194,11 @@ function pose(f) {
     p.sk = 3 + [1, 0, -1, 0, 1, 0, -1, 0][j]; p.train = 4; p.hank = 2 + [0, 1, 1, 0, 0, 1, 1, 0][j]; p.eye = 1 + (j & 1); p.pud = 17; p.wake = 1;
   } else if (name === 'hurt') {
     const h = f.hurt;
-    p.hip = [-3 - R(5 * h), -30 + R(2 * h)]; p.lean = 12 - R(30 * h); p.head = h > 0.5 ? 'back' : 'fwd'; p.na = mv(REST.na, [12, -54], h); p.nk = 'claw'; p.fa = mv(REST.fa, [2, -62], h); p.fk = 'claw';
+    p.hip = [-3 - R(5 * h), -30 + R(2 * h)]; p.lean = 18 - R(30 * h); p.head = h > 0.5 ? 'back' : 'fwd'; p.na = mv(REST.na, [12, -54], h); p.nk = 'claw'; p.fa = mv(REST.fa, [2, -62], h); p.fk = 'claw';
     p.sk = -5 * h; p.eye = 3; p.splash = h > 0.5 ? 2 : 1; p.hank = -3 * h; p.ff = [-6 - R(4 * h), h > 0.8 ? 2 : 0];
   } else if (name === 'dodge') {
     const d = f.dodge;
-    p.sink = R(22 * d); p.lean = 12 - R(24 * d); p.na = mv(REST.na, [-6, -38], d); p.nk = 'claw'; p.fa = mv(REST.fa, [17, -46], d); p.fk = 'open'; p.sk = -6 * d; p.pud = 15 + R(10 * d); p.splash = d > 0.3 ? 1 : 0; p.wake = -1; p.eye = 2; p.hank = -2 * d;
+    p.sink = R(22 * d); p.lean = 18 - R(24 * d); p.na = mv(REST.na, [-6, -38], d); p.nk = 'claw'; p.fa = mv(REST.fa, [17, -46], d); p.fk = 'open'; p.sk = -6 * d; p.pud = 15 + R(10 * d); p.splash = d > 0.3 ? 1 : 0; p.wake = -1; p.eye = 2; p.hank = -2 * d;
   } else if (name === 'death') {
     // struck, she arches and claws at the air; the water she stands in takes her back, the hand last
     p.sink = [0, 0, 5, 14, 26, 40, 54, 66, 76, 84][j]; p.lean = [-12, -18, -18, -14, -9, -6, -3, 0, 0, 0][j]; p.head = j < 7 ? 'back' : 'down';
@@ -208,13 +208,13 @@ function pose(f) {
     p.pud = [17, 20, 24, 28, 31, 33, 33, 30, 27, 23][j]; p.splash = [2, 1, 1, 2, 2, 1, 1, 0, 0, 0][j]; p.eye = [3, 3, 2, 2, 2, 1, 1, 0, 0, 0][j]; p.sk = [-4, -6, -3, 0, 0, 0, 0, 0, 0, 0][j]; p.hank = -2; p.gone = j >= 8 ? j - 7 : 0;
   } else if (name === 'sink') {
     const s = f.sinks, rise = j >= 5;
-    p.sink = R(78 * s); p.lean = 12 - R(8 * s); p.head = s > 0.3 && !rise ? 'down' : 'fwd'; p.na = mv(REST.na, [7, -41], min(1, s * 2)); p.nk = 'shut'; p.fa = mv(REST.fa, [5, -45], min(1, s * 2)); p.fk = 'shut';
+    p.sink = R(78 * s); p.lean = 18 - R(8 * s); p.head = s > 0.3 && !rise ? 'down' : 'fwd'; p.na = mv(REST.na, [7, -41], min(1, s * 2)); p.nk = 'shut'; p.fa = mv(REST.fa, [5, -45], min(1, s * 2)); p.fk = 'shut';
     p.pud = 15 + R(12 * sin(s * PI * 0.5)); p.splash = j === 2 || j === 5 ? 2 : j === 1 || j === 6 ? 1 : 0; p.eye = rise ? 3 : 1; p.under = s >= 1; p.slick = j === 3 ? 2 : j === 4 ? 1 : 0; p.sk = rise ? 3 : -3;
   } else if (name === 'grasp') {
     // she rears, her hands cocked at her shoulders and two locks standing over her like snakes; then all of it goes
     // out at him at once, the locks closing on him like a pincer
     p.hip = [T([[0, -3], [3, -7], [4, -8], [6, 4], [8, 5], [10, 2], [13, -3]]), T([[0, -30], [4, -30], [6, -28], [8, -28], [13, -30]])];
-    p.lean = T([[0, 12], [2, -3], [4, -9], [5, 15], [6, 39], [8, 42], [10, 27], [13, 12]]);
+    p.lean = T([[0, 18], [2, -3], [4, -9], [5, 15], [6, 39], [8, 42], [10, 27], [13, 18]]);
     p.nf = [T([[0, 3], [4, 3], [6, 12], [9, 12], [12, 4], [13, 3]]), j === 5 ? 3 : j === 11 ? 2 : 0]; p.ff = [T([[0, -6], [9, -6], [11, -3], [13, -6]]), j === 10 ? 2 : 0];
     p.na = T([[0, REST.na], [2, [-3, -45]], [4, [-7, -50]], [5, [12, -44]], [6, [31, -33]], [8, [34, -32]], [10, [22, -29]], [13, REST.na]]); p.nk = j < 1 || j > 11 ? 'hang' : j >= 8 && j <= 9 ? 'shut' : 'claw';
     p.fa = T([[0, REST.fa], [2, [3, -55]], [4, [0, -60]], [5, [16, -50]], [6, [34, -40]], [8, [36, -38]], [10, [24, -36]], [13, REST.fa]]); p.fk = j < 1 || j > 11 ? 'curl' : j >= 8 && j <= 9 ? 'shut' : 'claw';
@@ -226,19 +226,19 @@ function pose(f) {
   } else if (name === 'breach') {
     // she goes down into her water to the eyes, her hands on its lip; then it throws her at him
     p.sink = T([[0, 0], [2, 28], [3, 39], [4, 41], [5, 14], [6, -15], [7, -21], [8, -9], [9, 9], [10, 5], [13, 0]]);
-    p.lean = T([[0, 12], [2, 21], [4, 24], [5, 42], [6, 60], [7, 75], [8, 84], [9, 48], [11, 21], [13, 12]]);
+    p.lean = T([[0, 18], [2, 21], [4, 24], [5, 42], [6, 60], [7, 75], [8, 84], [9, 48], [11, 21], [13, 18]]);
     p.air = j >= 6 && j <= 8; p.head = j >= 3 && j <= 4 ? 'fwd' : j >= 6 && j <= 9 ? 'fwd' : 'fwd'; p.eye = j >= 2 && j <= 8 ? 3 : 2;
     if (j >= 2 && j <= 4) { p.na = [13, -2 - p.sink]; p.fa = [18, -4 - p.sink]; p.nk = 'claw'; p.fk = 'claw'; }
     else if (j >= 5 && j <= 8) { p.reach = [p.lean + [30, 18, 4, -8][j - 5], p.lean + [48, 36, 24, 10][j - 5]]; p.nk = 'claw'; p.fk = 'claw'; }
     else if (j >= 9 && j <= 11) { p.na = [[14, -16], [12, -22], [10, -26]][j - 9]; p.fa = [[19, -22], [17, -30], [15, -35]][j - 9]; p.nk = 'claw'; }
     p.pud = T([[0, 15], [3, 26], [4, 28], [5, 22], [9, 30], [13, 15]]); p.sk = T([[0, 0], [4, 0], [5, 4], [8, 8], [9, -4], [13, 0]]); p.train = T([[0, 0], [5, 0], [6, 6], [8, 8], [9, 0], [13, 0]]);
-    p.surge = j === 5 ? [2, 30, 16, 14] : j === 6 ? [-4, 40, 28, 20] : j === 7 ? [-2, 38, 30, 24] : j === 8 ? [2, 26, 28, 24] : j === 9 ? [6, 9, 24, 24] : j === 10 ? [6, 4, 20, 22] : null;
+    p.surge = j === 5 ? [2, 30, 16, 14] : j === 6 ? [-6, 50, 30, 20] : j === 7 ? [-4, 52, 32, 24] : j === 8 ? [0, 38, 30, 24] : j === 9 ? [6, 9, 24, 24] : j === 10 ? [6, 4, 20, 22] : null;
     p.splash = j === 3 || j === 4 ? 1 : j === 9 ? 2 : 0; p.bubbles = j >= 2 && j <= 4 ? j : 0; p.hank = p.sk;
   } else if (name === 'tress') {
     // she bows, and all her hair goes up behind her in one great lock like a scorpion's tail; it comes over her
     // head and down the length of the floor before her
     p.hip = [T([[0, -3], [2, -6], [4, -8], [6, 0], [8, 3], [11, 0], [13, -3]]), T([[0, -30], [4, -28], [6, -29], [8, -26], [10, -27], [13, -30]])];
-    p.lean = T([[0, 12], [1, 24], [2, 6], [4, -12], [5, 6], [6, 27], [7, 39], [8, 45], [10, 33], [13, 12]]);
+    p.lean = T([[0, 18], [1, 24], [2, 6], [4, -12], [5, 6], [6, 27], [7, 39], [8, 45], [10, 33], [13, 18]]);
     p.head = j === 1 ? 'down' : j >= 2 && j <= 5 ? 'back' : j >= 7 && j <= 10 ? 'down' : 'fwd'; p.eye = j >= 2 && j <= 8 ? 3 : 2;
     p.na = T([[0, REST.na], [2, [-6, -24]], [4, [-10, -22]], [6, [10, -18]], [8, [16, -12]], [10, [14, -16]], [13, REST.na]]); p.nk = j >= 2 && j <= 10 ? 'claw' : 'hang';
     p.fa = T([[0, REST.fa], [2, [14, -32]], [4, [15, -30]], [6, [20, -24]], [8, [22, -16]], [10, [18, -24]], [13, REST.fa]]); p.fk = j >= 2 && j <= 10 ? 'claw' : 'curl';
@@ -252,7 +252,7 @@ function pose(f) {
     // she throws her arms up and wails, her hair standing as it would under water, and all the water in the room
     // leans toward her; then she hauls it in hand over hand, and hands of hair come up out of it about her feet
     p.hip = [-3, T([[0, -30], [2, -27], [4, -31], [6, -26], [8, -26], [13, -30]])];
-    p.lean = T([[0, 12], [2, 18], [3, -6], [4, -9], [5, 9], [6, 27], [8, 27], [10, 18], [13, 12]]);
+    p.lean = T([[0, 18], [2, 18], [3, -6], [4, -9], [5, 9], [6, 27], [8, 27], [10, 18], [13, 18]]);
     p.nf = [T([[0, 3], [2, 7], [11, 7], [13, 3]]), j === 1 || j === 12 ? 2 : 0]; p.ff = [T([[0, -6], [2, -9], [11, -9], [13, -6]]), 0];
     p.head = j >= 3 && j <= 5 ? 'back' : j >= 6 && j <= 9 ? 'down' : 'fwd'; p.eye = j >= 2 && j <= 9 ? 3 : 2;
     p.na = T([[0, REST.na], [2, [15, -15]], [3, [11, -70]], [4, [10, -72]], [5, [17, -50]], [6, [11, -31]], [7, [5, -37]], [8, [11, -30]], [10, [9, -28]], [13, REST.na]]); p.nk = j === 2 ? 'cup' : j === 3 || j === 4 ? 'claw' : j >= 5 && j <= 9 ? 'shut' : 'hang';
@@ -263,7 +263,7 @@ function pose(f) {
     p.claws = [0, 0, 0, 0, 0, 5, 15, 27, 23, 13, 5, 0, 0, 0][j]; p.sk = T([[0, 0], [3, -3], [6, 3], [13, 0]]); p.splash = j === 6 ? 1 : 0;
   } else if (name === 'bubble') {
     // she draws breath, cups her long hands before her mouth and blows the water in them into a bubble
-    p.lean = T([[0, 12], [2, 0], [4, -3], [5, 12], [6, 24], [8, 27], [10, 18], [13, 12]]); p.hip = [T([[0, -3], [3, -5], [6, -1], [13, -3]]), -30];
+    p.lean = T([[0, 18], [2, 0], [4, -3], [5, 12], [6, 24], [8, 27], [10, 18], [13, 18]]); p.hip = [T([[0, -3], [3, -5], [6, -1], [13, -3]]), -30];
     p.head = j >= 1 && j <= 2 ? 'back' : j >= 3 && j <= 5 ? 'down' : 'fwd'; p.eye = j >= 3 && j <= 7 ? 3 : 2;
     p.na = T([[0, REST.na], [2, [9, -40]], [3, [12, -43]], [4, [12, -43]], [5, [15, -41]], [6, [21, -33]], [8, [22, -32]], [10, [15, -29]], [13, REST.na]]); p.nk = j >= 2 && j <= 5 ? 'cup' : j >= 6 && j <= 9 ? 'open' : 'hang';
     p.fa = T([[0, REST.fa], [2, [11, -50]], [3, [13, -55]], [4, [13, -56]], [5, [17, -54]], [6, [23, -45]], [8, [24, -44]], [10, [17, -40]], [13, REST.fa]]); p.fk = j >= 2 && j <= 5 ? 'cup' : j >= 6 && j <= 9 ? 'open' : 'curl';
@@ -304,7 +304,7 @@ export function draw(k, f) {
   // ---- behind her: the far arm, the hank of hair down her back
   st.part((L) => arm(L, AF, p.fk, true));
   const napeW = B(hw(H.nape));
-  st.part((L) => lock(L, [hw(H.nape), P(add(napeW, [-3 - p.hank * 0.5, 7])), P(add(napeW, [-4 - p.hank, 15])), P(add(napeW, [-3 - p.hank * 1.6, 22]))], 6, { tip: 2.4, ph: 4 }), { sep: HAIR[0] });
+  st.part((L) => { lock(L, [add(hw(H.nape), [0, -4]), P(add(napeW, [-6 - p.hank * 0.5, 6])), P(add(napeW, [-10 - p.hank, 18])), P(add(napeW, [-8 - p.hank * 1.6, 29])), P(add(napeW, [-13 - p.hank * 2.2, 38]))], 8, { tip: 2.6, ph: 4 }); lock(L, [hw(H.nape), P(add(napeW, [-2 - p.hank * 0.4, 9])), P(add(napeW, [-4 - p.hank, 20])), P(add(napeW, [-2 - p.hank * 1.4, 30]))], 6, { tip: 2.4, ph: 9 }); }, { sep: HAIR[0] });
 
   // ---- her legs: bare shins under the torn front of the gown, long narrow feet
   function leg(L, hj, kn, an, far) {
@@ -360,6 +360,7 @@ export function draw(k, f) {
     if (p.eye >= 3) { L.rect(ex - 1, ey, 4, 1, SOUL[5]); L.rect(ex, ey - 1, 2, 3, SOUL[4]); L.px(ex + 2, ey - 2, SOUL[4]); L.px(ex + 3, ey - 3, SOUL[3]); L.px(ex + 3, ey - 4, SOUL[3]); }
   }, { sep: HAIR[0] });
 
+  st.part((L) => { const q = B(hw(H.lock)); lock(L, [hw(H.lock), P(add(q, [1 - p.hank * 0.3, 7])), P(add(q, [0 - p.hank * 0.6, 15])), P(add(q, [2 - p.hank, 22]))], 3.4, { tip: 1.6, ph: 2 }); }, { sep: HAIR[0] });
   // ---- the near arm over all of it, a rag of sleeve at its shoulder
   st.part((L) => {
     arm(L, AN, p.nk, false);
@@ -369,8 +370,8 @@ export function draw(k, f) {
   }, { sep: SK[0] });
 
   // ---- the locks she strikes with
-  const roots = { crown: hw(H.crown), nape: hw(H.nape) }, tips = [];
-  for (const lk of p.locks) st.part((L) => { const r = roots[lk.root], pts = [r, ...lk.pts.map(P)]; tips.push(B(lock(L, pts, lk.w, { claw: lk.claw, ph: j * 3, tip: lk.big ? 2.4 : 1.6 }))); }, { sep: HAIR[0] });
+  const roots = { crown: hw(H.crown), nape: hw(H.nape), back: add(hw(H.nape), [-3, -7]) }, tips = [];
+  for (const lk of p.locks) { const go = (L) => { const r = roots[lk.big ? 'back' : lk.root], pts = [r, ...lk.pts.map(P)]; tips.push(B(lock(L, pts, lk.w, { claw: lk.claw, ph: j * 3, tip: lk.big ? 2.4 : 1.6 }))); }; if (lk.big) st.under(go); else st.part(go, { sep: HAIR[0] }); }
 
   // ---- the water she stands in (the floor's own: it does not sink with her)
   const F0 = (q) => st.P(q), pw = p.pud, pc = hip[0] + 2 + (p.wake ? p.wake * 2 : 0);

@@ -371,14 +371,14 @@ function pose(f) {
   } else if (name === 'death') {
     // struck: he reels and lets the mallet go; his knees give; the hod tips its skulls over his head as he goes
     // down on his face; and what is left of him is dust and loose bone
-    p.hip = add(HIP, [[-3, 0], [-5, 1], [-4, 6], [-2, 13], [0, 17], [2, 21], [4, 24], [4, 24], [4, 24], [4, 24]][j]);
-    p.tA = [174, 183, 171, 156, 138, 114, 99, 99, 99, 99][j]; p.tilt = j < 2 ? 'up' : j < 4 ? 'level' : 'down'; p.eye = [3, 3, 2, 2, 1, 0, -1, -1, -1, -1][j];
+    p.hip = add(HIP, [[-3, 0], [-5, 1], [-4, 6], [-2, 12], [-1, 16], [1, 19], [3, 22], [4, 24], [4, 24], [4, 24]][j]);
+    p.tA = [174, 183, 171, 159, 144, 129, 111, 99, 99, 99][j]; p.tilt = j < 2 ? 'up' : j < 4 ? 'level' : 'down'; p.eye = [3, 3, 2, 2, 1, 0, -1, -1, -1, -1][j];
     p.nh = j < 2 ? [[-10, -44], [-15, -50]][j] : null; p.tr = j < 2 ? 'hand' : 'gone'; p.trA = 110;
     p.mal = M('none', [[25, -38], [26, -38], [28, -37], [32, -33], [37, -24], [41, -13], [42, -11], [42, -11], [42, -11], [42, -11]][j], [0, 6, 15, 33, 60, 84, 90, 90, 90, 90][j]);
     p.nf = [{ x: NF, up: 0, toe: 90 }, { x: NF + 1, up: 0, toe: 90 }, { x: NF, up: 0, toe: 90 }, { x: NF - 2, up: 0, toe: 110 }, { x: NF - 6, up: 0, toe: 140 }, { x: NF - 12, up: 0, toe: 165 }, { x: NF - 16, up: -1, toe: 174 }, { x: NF - 16, up: -1, toe: 174 }, { x: NF - 16, up: -1, toe: 174 }, { x: NF - 16, up: -1, toe: 174 }][j];
     p.ff = [{ x: FF, up: 0, toe: 90 }, { x: FF - 2, up: 0, toe: 90 }, { x: FF - 2, up: 0, toe: 100 }, { x: FF - 4, up: 0, toe: 120 }, { x: FF - 7, up: 0, toe: 150 }, { x: FF - 10, up: -1, toe: 170 }, { x: FF - 12, up: -1, toe: 174 }, { x: FF - 12, up: -1, toe: 174 }, { x: FF - 12, up: -1, toe: 174 }, { x: FF - 12, up: -1, toe: 174 }][j];
     p.hod = [[-1, -2], [-2, -3], [0, -1], [2, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]][j]; p.hem = [2, 3, 1, 0, -2, -3, 0, 0, 0, 0][j];
-    p.spill = [0, 0, 0, 1, 2, 3, 4, 4, 4, 4][j]; p.dead = j; p.glow = j < 5 ? 1 : 0;
+    p.spill = [0, 0, 0, 1, 1, 2, 3, 4, 4, 4][j]; p.dead = j; p.glow = j < 5 ? 1 : 0;
   } else if (c) {
     const q = c[j] || {};
     for (const kk of Object.keys(q)) { if (kk === 'hip') p.hip = add(HIP, q.hip); else p[kk] = q[kk]; }
@@ -446,19 +446,14 @@ export function draw(k, f) {
     for (const s of [14, 16.4, 18.8]) { const a = J.at(s, -1.9), b = J.at(s + 1, 1.9); L.line(a[0], a[1], b[0], b[1], APRON[2]); }                 // a thong bound under the head
     const hm = sculpt(L, J.pts([[22.5, -8], [24, -9.6], [34.2, -9.6], [35.8, -8], [35.8, 8], [34.2, 9.6], [24, 9.6], [22.5, 8]]), OLD, { bevel: 2.4, base: 0.6, contrast: 0.56 });
     inlay(L, hm, (I) => {
-      const a = J.at(23, 0), b = J.at(35.6, 0); I.line(a[0], a[1], b[0], b[1], OLD[1]);
-      for (const c of [-1, 1]) {
-        const t0 = c * 4.9, q = (pts, col) => I.poly(J.pts(pts.map(([s2, t2]) => [s2, t0 + t2])), col), dot = (s2, t2, col) => { const z = J.at(s2, t0 + t2); I.px(R(z[0] - 0.5), R(z[1] - 0.5), col); };
-        q([[23.2, -3.6], [24.6, -4.2], [26.4, -4.2], [26.4, 4.2], [24.6, 4.2], [23.2, 3.6]], OLD[c < 0 ? 4 : 3]);                         // the dome of each skull
-        q([[23.2, -2.6], [24.4, -3.2], [24.4, 1], [23.2, 0.6]], OLD[5]);
-        q([[27, -3.7], [29.2, -3.9], [30.2, -2.8], [29.8, -0.9], [27.4, -0.7]], MAR[0]); q([[27, 3.7], [29.2, 3.9], [30.2, 2.8], [29.8, 0.9], [27.4, 0.7]], MAR[0]);   // the sockets
-        q([[30.6, -0.9], [32.6, -1.3], [32.6, 1.3], [30.6, 0.9]], MAR[1]);                                                                // the nose
-        q([[31.4, -4.9], [36, -4.9], [36, -3.5], [33, -3.3]], OLD[1]); q([[31.4, 4.9], [36, 4.9], [36, 3.5], [33, 3.3]], OLD[2]);           // the jaw narrower than the brow
-        q([[33.4, -3.3], [35.9, -3.3], [35.9, 3.3], [33.4, 3.3]], OLD[1]);
-        for (let tt = -2.6; tt <= 2.7; tt += 1.75) if (!(c > 0 && tt > 2)) { dot(34, tt, OLD[5]); dot(35, tt, OLD[3]); }                 // the teeth (one gone)
-        if (p.glow && p.eye >= 2) { dot(28.6, -2.3, SOUL[p.eye >= 3 ? 5 : 4]); dot(28.6, 2.3, SOUL[p.eye >= 3 ? 5 : 4]); if (p.eye >= 2) { dot(27.6, -2.3, SOUL[3]); dot(27.6, 2.3, SOUL[3]); } }
-        if (c > 0) { const k0 = J.at(23.4, t0 + 1.6), k1 = J.at(25.4, t0 + 0.4), k2 = J.at(26.6, t0 + 1.8); I.line(k0[0], k0[1], k1[0], k1[1], OLD[1]); I.line(k1[0], k1[1], k2[0], k2[1], OLD[1]); }   // a crack in the second
-      }
+      const q = (pts, col) => I.poly(J.pts(pts), col);
+      q([[22.5, -9.6], [25.6, -9.6], [25.6, 9.6], [22.5, 9.6]], OLD[5]);                                                                   // the top of the block, one lit plane
+      q([[25.6, -9.6], [26.6, -9.6], [26.6, 9.6], [25.6, 9.6]], OLD[2]);
+      q([[27.6, -7.4], [31.4, -7.8], [32.6, -5.6], [32, -1.6], [28.2, -1.2]], MAR[0]); q([[27.6, 7.4], [31.4, 7.8], [32.6, 5.6], [32, 1.6], [28.2, 1.2]], MAR[0]);   // two great sockets
+      q([[31.4, -1.3], [33.6, -1.8], [33.6, 1.8], [31.4, 1.3]], MAR[1]);                                                                    // the nose
+      q([[34.4, -6.4], [35.8, -6.4], [35.8, 6.4], [34.4, 6.4]], OLD[1]);
+      for (const tt of [-4.8, -1.6, 1.6, 4.8]) q([[34.4, tt - 1.1], [35.8, tt - 1.1], [35.8, tt + 1.1], [34.4, tt + 1.1]], OLD[5]);             // four teeth
+      if (p.glow) for (const tt of [-4.4, 4.4]) { const z = J.at(30, tt); I.rect(R(z[0] - 1), R(z[1] - 1), 2, 2, SOUL[p.eye >= 2 ? 4 : 3]); if (p.eye >= 3) I.px(R(z[0] - 1), R(z[1] - 1), SOUL[5]); }
     });
     sculpt(L, J.pts([[20.4, -3.2], [23, -3.8], [23, 3.8], [20.4, 3.2]]), IRON, { bevel: 1.1, base: 0.62, contrast: 0.6, spec: true });         // the iron collar
     for (const t of [-9.6, 8.6]) { const a = J.at(28.6, t), b = J.at(31, t); L.line(a[0], a[1], b[0], b[1], IRON[4]); const c2 = J.at(28.6, t + 1), d2 = J.at(31, t + 1); L.line(c2[0], c2[1], d2[0], d2[1], IRON[2]); }   // the strap's ends
@@ -498,7 +493,7 @@ export function draw(k, f) {
   }, { sep: WOOD[0] });
   // the skulls it spills as he goes down: over his head, onto the floor before him, where they roll and lie
   if (spill >= 2) st.part((L) => {
-    const at = [[[14, -62], [22, -58], [8, -66]], [[26, -34], [37, -30], [18, -44]], [[30, -5], [50, -5], [25, -15]], [[31, -5], [54, -5], [22, -5]], [[31, -5], [56, -5], [21, -5]]][min(4, spill - 2 + max(0, dead - 5))];
+    const at = [[[14, -62], [22, -58], [8, -66]], [[26, -34], [37, -30], [18, -44]], [[30, -5], [50, -5], [25, -15]], [[31, -5], [54, -5], [22, -5]], [[31, -5], [56, -5], [21, -5]]][min(4, spill - 2 + max(0, dead - 6))];
     skullAt(L, at[0], false, true); skullAt(L, at[1], false, false, true); skullAt(L, at[2], dead < 6, dead > 5);
   });
 
@@ -521,7 +516,7 @@ export function draw(k, f) {
   }, { sep: SMOCK_F[0] });
   // the apron's skirt: over the near thigh to the knee, its hem a beat behind him
   const knN = ikp(hipN, [p.nf.x, -4 - (p.nf.up || 0)], 17, 16, -1).mid, hemF = [max(knN[0] + 5, p.hip[0] + 9) + p.hem, min(-12, knN[1] + 5)], hemB = [max(knN[0] - 2.5, p.hip[0] + 3) + p.hem * 0.6, min(-11, knN[1] + 6)];
-  if (dead < 6) st.part((L) => {
+  if (dead < 7) st.part((L) => {
     drape(L, [JT.at(2, 2.6), JT.at(2, 6.4), JT.at(1.6, 10)], [P(hemB), P(mix(hemB, hemF, 0.5)), P(hemF)], APRON, { folds: 2, depth: 0.42, base: 0.5, lean: 0.1 });
     const a = P(hemB), b = P(hemF); L.line(a[0] + 1, a[1] - 1, b[0] - 1, b[1] - 1, BONE[2]);                                                        // the hem white with dust
   }, { sep: APRON[0] });
@@ -557,7 +552,7 @@ export function draw(k, f) {
     if (p.ch === 'floor' || p.ch === 'sunk') chisel(L, [34, p.ch === 'sunk' ? -10 : -13], 0, p.ch === 'sunk' ? 9 : 12);
     nA = arm(L, SN, nh, false, name === 'dice' && j >= 6 && j <= 9);
     if (p.item === 'skull' || p.item === 'skull+') { const q = add(nh, u, 7); skullAt(L, q, p.item === 'skull+'); }
-    if (p.item === 'bones') { const q = P(add(nh, u, 3)); for (const [dx, dy] of [[-3, -4], [2, -5], [4, 1]]) { L.rect(R(q[0]) + dx, R(q[1]) + dy, 3, 2, BONE[4]); L.px(R(q[0]) + dx, R(q[1]) + dy + 1, BONE[2]); } }
+    if (p.item === 'bones') { const q = add(nh, u, 4), k0 = made('kb0', KB[0], SP), k1 = made('kb1', KB[1], SP); L.rect(R(P(q)[0]) - 5, R(P(q)[1]) - 6, 11, 11, PAL.INK); st.stamp(L, k1, [3, 3], add(q, [-2, -3])); st.stamp(L, k0, [3, 3], add(q, [2, 1])); }
   }, { sep: SMOCK_F[0] });
 
   // ---- what each move throws up, and where its blow lies
@@ -602,7 +597,7 @@ export function draw(k, f) {
     if (j === 7 || j === 8) { st.hit(add(head, [-8, 2]), add(head, [8, 2]), 9); st.hit([30, -7], [j === 7 ? 54 : 70, -7], 7); }
   } else if (name === 'dice') {
     tip = add(nh, [5, 0]);
-    if (j === 6) { const a = solve(pose({ ...f, j: 5 }), P, W).nh; st.under((L) => smear(L, sweep(a, add(nh, [4, 2]), SN).map(P), 8, SMEAR, { side: 1 })); st.part((L) => { for (const [dx, dy] of [[10, 1], [15, -3], [19, 3]]) { const q = P(add(nh, [dx, dy])); L.rect(R(q[0]), R(q[1]), 3, 3, BONE[4]); L.px(R(q[0]), R(q[1]) + 2, BONE[2]); } }); }
+    if (j === 6) { const a = solve(pose({ ...f, j: 5 }), P, W).nh; st.under((L) => smear(L, sweep(a, add(nh, [4, 2]), SN).map(P), 8, SMEAR, { side: 1 })); st.part((L) => { [[11, 2], [19, -5], [27, 3]].forEach(([dx, dy], i) => st.stamp(L, i & 1 ? made('kb1', KB[1], SP) : made('kb0', KB[0], SP), [3, 3], add(nh, [dx, dy]))); }); }
     if (j >= 6 && j <= 8) st.hit(add(nh, [-4, 0]), add(nh, [10, 1]), 6);
     if (j === 3 || j === 4) st.part((L) => { const q = P(add(nh, [j === 3 ? -6 : 5, -8])); L.rect(R(q[0]), R(q[1]), 2, 2, BONE[5]); L.rect(R(q[0]) + (j === 3 ? -3 : 3), R(q[1]) + 4, 2, 1, BONE[3]); });   // they rattle
   } else if (name === 'wall') {
@@ -618,8 +613,8 @@ export function draw(k, f) {
   // ---- the body's box: the trunk and the hooded head, down to the floor
   const tw = TR.map(([s, t]) => T(s, t)); let x0 = min(...tw.map((q) => q[0])), x1 = max(...tw.map((q) => q[0])), y0 = min(min(...tw.map((q) => q[1])), W([0, gy + 2])[1]);
   x1 = max(x1, W([gx + 12, 0])[0]); x0 = max(x0, -24);
-  const body = dead >= 5 ? [R(x0), -22, R(x1 - x0), 22] : [R(x0) + 1, R(y0), R(x1 - x0) - 1, -R(y0)];
+  const body = dead >= 6 ? [R(x0), -22, R(x1 - x0), 22] : [R(x0) + 1, R(y0), R(x1 - x0) - 1, -R(y0)];
   const keep = (c) => c === SOUL[3] || c === SOUL[4] || c === SOUL[5] || c === FIRE[3] || c === FIRE[4] || c === FIRE[5];
   const anch = { hood: W([gx + HG.tail[0], gy + HG.tail[1]]), str: T(3, -9.6), tail: [hemF[0] - 2, hemF[1] - 1], plumb: T(2, 6.4) };
-  return st.done({ body, keep, anch, crumbleK: dead >= 6 ? [0.22, 0.5, 0.8, 1][dead - 6] : 0, cell: 7, spread: 16, seed: 909 });
+  return st.done({ body, keep, anch, crumbleK: dead >= 7 ? [0.3, 0.7, 1][dead - 7] : 0, cell: 7, spread: 16, seed: 909 });
 }

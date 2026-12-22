@@ -2,8 +2,6 @@
 // column brought over and down on the floor (coil) and the strike (devour). It adds:
 //   papercut  it stands straight as a pillar, the grimoire open to the ceiling, and spins: leaves wind out round it
 //             and cut whoever stands beside it, then fly on a little way. Step back out of the ring, or stay away
-//   spit      chin tucked, a swelling climbs its throat and ink runs between its teeth; then a gout of ink is lobbed
-//             at him. Where it lands it leaves a slick that mires his feet for a while (his blade knocks the gout down)
 //   burrow    it goes over and down into the floor of books; a rune stands where it will come up, and it comes up
 //             there, jaws first. Step off the rune: it stands tall and open for a long moment after
 //   clasp     its ward: as he swings at it from close it coils tight and locks itself shut, the grimoire hung before
@@ -11,8 +9,8 @@
 //             (and if a blow was turned and he still stands before it, it strikes at once)
 // Pure data and behaviour (nothing here imports the engine): F is the core's helpers, X the family's.
 const SILK = ['#2a0613', '#4d0a1c', '#7a1124', '#a81d2b', '#d2433a'], GILT = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868'], MOSS = ['#07151a', '#0d2b2b', '#19493b', '#2b6b4b', '#4b9357'];
-const PARCH = ['#554037', '#8c7454', '#c2a878', '#eadaac', '#fff5da'], INK = ['#06061a', '#0d1030', '#182252', '#26387a', '#3d58a6'];
-const PAGE = ['page0', 'page1', 'page2', 'page3', 'page2', 'page1'], GOUT = ['ink0', 'ink1', 'ink2'];
+const PARCH = ['#554037', '#8c7454', '#c2a878', '#eadaac', '#fff5da'];
+const PAGE = ['page0', 'page1', 'page2', 'page3', 'page2', 'page1'];
 const free = (e) => e.action === 'idle' || e.action === 'march';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 // a point the bake wrote for the key that is showing (its feet's space -> the room)
@@ -25,9 +23,8 @@ function page(e, F, X, x, y, vx, vy, i, o = {}) {
 }
 export default {
   n: 10,
-  drill: ['papercut', 'spit', 'burrow'],
-  ranged: ['spit'],
-  range: { spit: 214, burrow: 196 },
+  drill: ['papercut', 'burrow'],
+  range: { burrow: 196 },
   impacts: { coil: 7 },
   cloth: [
     // the long ribbon of its tongue, two bookmarks out of the books of its column, one off the tip of its tail
@@ -36,13 +33,12 @@ export default {
     { at: 'r2', w: [3, 3, 3, 3, 3, 3, 3, 3], seg: 3, ramp: SILK, alt: GILT, hem: 2, fork: true, layer: 'front', g: 0.22, drag: 0.88, hold: 12, when: (e) => e.bwS !== 1 },
     { at: 'tail', w: [2, 2, 2, 2, 2, 2, 2, 3], seg: 3, ramp: MOSS, fork: true, layer: 'back', g: 0.16, drag: 0.88, behind: -30, hold: 12, when: (e) => e.bwS !== 1 },
   ],
-  init(e) { e.claspCd = 40; e.bwCd = 120; e.bwS = 0; e.slicks = []; },
-  // what suits the ground between them: leaves, ink or the burrow from afar, the strike in the middle, the column or
+  init(e) { e.claspCd = 40; e.bwCd = 120; e.bwS = 0; },
+  // what suits the ground between them: leaves or the burrow from afar, the strike in the middle, the column or
   // the whirl up close
   pick(e, F, k, aim, adx) {
     const t = e.turn % 3, odd = e.turn & 1, dig = !e.bwCd;
-    if (adx > 150) return t === 0 ? 'spit' : t === 1 ? 'pages' : dig ? 'burrow' : 'pages';
-    if (adx > 96) return t === 0 ? (dig ? 'burrow' : 'spit') : t === 1 ? 'pages' : 'spit';
+    if (adx > 96) return dig && t !== 1 ? 'burrow' : 'pages';
     if (adx > 56) return odd ? 'devour' : 'coil';
     return odd ? 'papercut' : aim === 'devour' ? 'devour' : 'coil';
   },
@@ -60,18 +56,6 @@ export default {
         page(e, F, X, cx + c * 34, cy + s * 14, c * 1.9, s * 0.5 - 0.3, i, { set: { life: 46 }, think(q) { const vx = q.vx, vy = q.vy; q.vx = vx * 0.995 - vy * 0.05; q.vy = vy * 0.995 + vx * 0.03; q.flip = q.vx < 0; } }); }
       return true;
     }
-    if (aim === 'spit') {
-      // lobbed to fall where he stands; where it lands, a slick
-      const p = F.p, dx = clamp(p.x + p.vx * 10 - x, -230, 230), T = clamp(Math.abs(dx) / 2.5, 26, 80), g = 0.09;
-      X.shoot(e, F, x, y, dx / T, (p.y - 6 - y) / T - 0.5 * g * T, { frames: GOUT, dur: 3, r: 6, g, life: 170, parry: true,
-        think(s) { s.flip = s.vx < 0; if (s.t % 5 === 0) F.debris(s.x, s.y, 1, [INK[2], INK[3]]); },
-        onEnd(s) {
-          F.debris(s.x, s.y, 7, [INK[1], INK[2], INK[3], INK[4]]); F.sfx('hiss');
-          const fy = F.floorAt(s.x, s.y - 20, s.y + 28); if (fy === null || fy === undefined || e.dead || e.dying) return;
-          e.slicks.push({ x: Math.round(s.x), y: fy, t: 0, life: 330, r: 27 }); if (e.slicks.length > 2) e.slicks.shift();
-        } });
-      F.sfx('cast'); return true;
-    }
     return false;
   },
   hit(e, dmg, a, F) {
@@ -88,11 +72,6 @@ export default {
     const p = F.p;
     if (e.claspCd > 0) e.claspCd--;
     if (e.bwCd > 0) e.bwCd--;
-    // the slicks: his feet drag in them
-    if (e.slicks.length) {
-      for (const s of e.slicks) { s.t++; if (!p.dead && p.onGround && s.t > 6 && s.t < s.life - 20 && Math.abs(p.x - s.x) < s.r && Math.abs(p.y - s.y) < 8) { p.vx *= 0.7; if (s.t % 10 === 0) F.debris(p.x, p.y - 2, 1, [INK[2], INK[3]]); } }
-      if (e.slicks[0].t >= e.slicks[0].life) e.slicks.shift();
-    }
     if (e.action === 'burrow') {
       const fr = F.frame(e), an = F.an(e);
       if (fr === 1 && !e.bwG) { e.bwG = 1; F.sfx('grind'); }
@@ -107,7 +86,6 @@ export default {
     } else { e.bwS = 0; e.bwG = 0; }
     if (e.action === 'papercut') { const fr = F.frame(e); if (fr >= 5 && fr <= 8 && e.t % 3 === 0) { F.afterimage(e, 'ghost', 8); if (fr === 5 && !e.pcS) { e.pcS = 1; F.sfx('swingHeavy'); } } } else e.pcS = 0;
     if (e.action === 'devour') { const fr = F.frame(e); if (fr >= 5 && fr <= 7) F.afterimage(e, 'ghost', 8); if (fr === 7 && !e.dvS) { e.dvS = 1; F.sfx('clank'); } } else e.dvS = 0;
-    if (e.action === 'spit') { const fr = F.frame(e); if (fr === 3 && !e.spS) { e.spS = 1; F.sfx('groan'); } } else e.spS = 0;
     if (e.action === 'clasp') {
       const fr = F.frame(e);
       if (fr === 2 && !e.clS) { e.clS = 1; F.sfx('clank'); }
@@ -124,19 +102,5 @@ export default {
     return false;
   },
   landed(e, F) { if (e.action === 'devour') F.shake(3); else if (e.action === 'burrow') F.shake(4); },
-  // the ink it has spat, lying on the floor: hard pixels, a wet light along its near edge
-  under(ctx, e, x, y) {
-    if (!e.slicks || !e.slicks.length) return;
-    for (const s of e.slicks) {
-      const k = Math.min(1, s.t / 10, (s.life - s.t) / 24), r = Math.round(s.r * k); if (r < 3) continue;
-      const u = Math.round(x + s.x - e.x), v = Math.round(y + s.y - e.y);
-      ctx.fillStyle = INK[0]; ctx.fillRect(u - r, v - 1, r * 2, 2); ctx.fillRect(u - r + 3, v - 2, r * 2 - 7, 1);
-      ctx.fillStyle = INK[2]; ctx.fillRect(u - r + 4, v - 2, r - 2, 1); ctx.fillRect(u + 3, v - 1, Math.max(2, r - 8), 1);
-      ctx.fillStyle = INK[4]; ctx.fillRect(u - r + 6, v - 2, 4, 1); ctx.fillRect(u + 5, v - 1, 3, 1);
-      ctx.fillStyle = INK[1]; ctx.fillRect(u - r - 4, v - 1, 2, 1); ctx.fillRect(u + r + 2, v - 1, 3, 1);
-      // a bubble that swells and goes
-      const b = (s.t >> 3) % 6; if (b < 3 && k >= 1) { const bx = u - r + 8 + ((s.t >> 3) * 13) % Math.max(4, r * 2 - 16); ctx.fillStyle = INK[3]; ctx.fillRect(bx, v - 3 - (b > 0 ? 1 : 0), 2, 1 + (b > 0 ? 1 : 0)); ctx.fillStyle = PARCH[4]; ctx.fillRect(bx, v - 3 - (b > 0 ? 1 : 0), 1, 1); }
-    }
-  },
-  die(e, F) { e.slicks = []; e.bwS = 0; shed(F, e.x, e.y - 44, 12); },
+  die(e, F) { e.bwS = 0; shed(F, e.x, e.y - 44, 12); },
 };

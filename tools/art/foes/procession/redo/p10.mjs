@@ -17,11 +17,11 @@ const LEN = [7, 8, 9, 8, 10, 9, 10, 8, 10, 8], WID = [4.5, 6.5, 8.5, 11, 10, 12,
 const ARC = LEN.reduce((a, l) => [...a, a[a.length - 1] + l], [0]);   // how far along the worm each book begins
 const HEADL = 30, BASEY = -12, FX = -18;
 
-// what the clips are made of beside the roster's three: the paper-cut whirl, the ink spit, the burrow, and the clasp
+// what the clips are made of beside the roster's three: the paper-cut whirl, the burrow, and the clasp
 // (its ward: it coils tight and locks itself shut)
 export const plan = {
-  classes: { papercut: 'chant', spit: 'chant', burrow: 'heavy' },
-  distances: { papercut: 0, spit: 0, burrow: 0 },
+  classes: { papercut: 'chant', burrow: 'heavy' },
+  distances: { papercut: 0, burrow: 0 },
   stride: 2,
   clips(make) { make('clasp', 9, [3, 3, 4, 6, 6, 6, 3, 3, 4], (j) => ({ guard: [0.5, 0.9, 1, 1, 1, 1, 0.5, 0.2, 0][j] })); },
 };
@@ -90,31 +90,9 @@ const LEAVES = [`
   .345kk555554
   ..3455555543
   ...34455433.`];
-// a gout of ink: a blue-black drop with a wet light on it, a tail of beads behind
-const IPAL = { a: NK[1], b: NK[2], c: NK[3], d: NK[4], w: PG[5] };
-const INKS = [`
-  ......bccb..
-  .a..bccddcb.
-  a.abcddwwdcb
-  .abbcddwddcb
-  a.abccdddccb
-  ...a.bcccb..`, `
-  ......bccb..
-  a...bccddcb.
-  .aabcddwwdcb
-  a.bbcddwddcb
-  ..abccdddccb
-  .a...bcccb..`, `
-  ......bccb..
-  ..a.bccddcb.
-  aaabcddwwdcb
-  ..bbcddwddcb
-  .aabccdddccb
-  a....bcccb..`];
 const sprite = (px, pal) => { const g = grid(px, pal), im = new Img(g.w + 2, g.h + 2); im.blit(g, 1, 1); im.outline(PAL.INK); return im; };
 export function props(atlas) {
   LEAVES.forEach((px, i) => { const im = sprite(px, LPAL); atlas.add('page' + i, im, { ox: 7, oy: 5 }); if (i < 3) atlas.add('shot' + i, im, { ox: 7, oy: 5 }); });
-  INKS.forEach((px, i) => atlas.add('ink' + i, sprite(px, IPAL), { ox: 8, oy: 4 }));
 }
 
 // ---------------------------------------------------------------- poses
@@ -150,9 +128,6 @@ const TRACKS = {
   devour: [[0, REST], [1, { C: [98, 144, 190, 206, 160, 104], hd: 92, jaw: 40, glow: 2 }], [3, { C: [100, 150, 215, 235, 150, 80], hd: 86, jaw: 84, glow: 3, eye: 3 }], [4, { C: [100, 152, 218, 238, 150, 78], hd: 84, jaw: 92, glow: 3, eye: 3 }],
     [5, { C: [96, 130, 165, 170, 125, 88], hd: 88, jaw: 90, glow: 3, eye: 3 }], [6, { C: [92, 112, 122, 112, 98, 90], hd: 90, jaw: 72, glow: 3, eye: 3 }], [7, { C: [92, 111, 120, 110, 97, 89], hd: 90, jaw: 6, eye: 2 }], [8, { C: [92, 110, 118, 108, 96, 88], hd: 91, jaw: 0, eye: 2 }],
     [10, { C: [94, 125, 150, 150, 130, 105], hd: 95, jaw: 14 }], [13, REST]],
-  // spit: chin tucked to its chest, a swelling climbs its throat, ink runs between its teeth; then it hawks it at him
-  spit: [[0, REST], [1, { C: [96, 139, 178, 196, 172, 116], hd: 76, jaw: 4, bulge: 6 }], [2, { C: [96, 140, 180, 200, 176, 108], hd: 58, jaw: 0, bulge: 7 }], [3, { C: [96, 140, 182, 204, 178, 104], hd: 48, jaw: 0, bulge: 8, glow: 0, eye: 2, drool: 1 }], [4, { C: [96, 141, 184, 206, 180, 100], hd: 42, jaw: 0, bulge: 9, glow: 0, eye: 3, drool: 2 }],
-    [5, { C: [96, 136, 170, 180, 150, 112], hd: 112, jaw: 40, eye: 3, drool: 3 }], [6, { C: [95, 134, 164, 168, 140, 104], hd: 100, jaw: 62, eye: 3, drool: 4 }], [8, { C: [95, 134, 166, 172, 144, 108], hd: 99, jaw: 44, eye: 2 }], [10, { hd: 98, jaw: 20 }], [13, REST]],
   // papercut: it stands straight as a pillar, the book open to the ceiling, and spins: leaves wind out round it
   papercut: [[0, REST], [1, { C: [98, 146, 178, 186, 172, 150], hd: 140, jaw: 30, glow: 2 }], [3, { C: [100, 150, 180, 180, 180, 180], hd: 180, jaw: 64, glow: 3, eye: 3, fx: -14 }], [4, { C: [100, 150, 183, 177, 183, 177], hd: 180, jaw: 76, glow: 3, eye: 3, fx: -14 }],
     [5, { C: [100, 150, 174, 186, 174, 186], hd: 162, jaw: 56, glow: 3, eye: 3, fx: -14 }], [6, { C: [100, 150, 186, 174, 186, 174], hd: 198, jaw: 56, glow: 3, eye: 3, fx: -14 }], [7, { C: [100, 150, 174, 186, 174, 186], hd: 162, jaw: 56, glow: 3, eye: 3, fx: -14 }], [8, { C: [100, 150, 186, 174, 186, 174], hd: 198, jaw: 50, glow: 2, eye: 2, fx: -14 }],
@@ -192,8 +167,9 @@ function pose(f, jj = f.j) {
     p = full(REST); p.C = REST_C.map((v, i) => v + 3.4 * sin(a - i * 0.7)); p.T = REST_T.map((v, i) => v + (i ? 0 : 9 * sin(a + 1)));
     p.hd = 97 + 3.2 * sin(a - 3.9); p.jaw = [10, 10, 12, 14, 12, 10, 18, 13][j]; p.glow = [1, 1, 2, 2, 2, 1, 2, 1][j]; p.eye = [1, 1, 1, 2, 1, 1, 1, 0][j]; p.strap = [0, 1, 1, 0, -1, -1, 0, 0][j];
   } else if (f.walk) {
-    p = full(REST); p.C = REST_C.map((v, i) => v - [0, 5, 8, 9, 7, 3][i] + 4 * sin(2 * a - i * 0.9)); p.T = REST_T.map((v, i) => v + (i ? 5 : 10) * sin(2 * a + 2.4 - i * 1.2));
-    p.hd = 94 + 4 * sin(2 * a - 5.2); p.jaw = [12, 16, 12, 8, 12, 16, 12, 8][j]; p.lift = [0, 1, 1, 0, 0, 1, 1, 0][j]; p.strap = [2, 1, -1, -2, 2, 1, -1, -2][j]; p.eye = 1 + (j & 1);
+    const u = 0.5 + 0.5 * sin(2 * a + 2.4), v = 0.5 + 0.5 * sin(2 * a + 0.6);   // the hump up; the column thrown forward (a little after)
+    p = full(REST); p.T = [REST_T[0] + 14 * u, REST_T[1] + 24 * u, REST_T[2] - 6 * u, REST_T[3] - 24 * u];
+    p.C = REST_C.map((c, i) => c - [0, 4, 9, 14, 14, 8][i] * (0.25 + v) + (i ? 0 : -4 * u)); p.hd = 99 - 16 * v; p.jaw = [8, 12, 18, 12, 8, 12, 18, 12][j]; p.strap = [3, 1, -2, -3, 3, 1, -2, -3][j]; p.eye = 1 + (j & 1);
   } else if (name === 'hurt') { p = blend(REST, HURT, f.hurt); p.fx = FX - R(4 * f.hurt); p.strap = [-4, -6, 2, 4, 0][j]; p.shed = j < 3 ? j + 1 : 0; }
   else if (name === 'dodge') { p = blend(REST, { C: [102, 152, 204, 222, 176, 112], hd: 84, jaw: 22, eye: 2 }, f.dodge); p.lift = [0, 0, 3, 6, 5, 1, 0, 0][j]; p.T = REST_T.map((v, i) => v + f.dodge * [30, 8, -4, 0][i]); p.strap = [0, -2, -4, -3, 2, 4, 1, 0][j]; }
   else if (name === 'death') { p = track(TRACKS.death, min(j, 3)); p.eye = [3, 3, 3, 2, 2, 1, 0, 0, 0, 0][j]; p.glow = [3, 3, 3, 2, 2, 1, 1, 0, 0, 0][j]; p.fall = clamp((j - 3) / 4.4); p.strap = [-4, 3, 6, 4, 2, 0, 0, 0, 0, 0][j]; }
@@ -283,8 +259,6 @@ export function draw(k, f) {
         const ray = (an, l, c) => { const J = joint(h0, an, 3); L.poly(J.pts([[3, -0.4], [l - 3, -1.5], [l, 0], [l - 2, 1.5], [3, 1]]), c); };
         for (let i = 0; i < nU; i++) ray(ha + jaw * 0.62 - 8 - i * 10, 25 - i * 2 + (i & 1), PG[i & 1 ? 3 : 4]);
         for (let i = 0; i < nD; i++) ray(ha - jaw * 0.38 + 7 + i * 10, 24 - i * 2, PG[i & 1 ? 2 : 3]); }
-      // ink in its mouth (the spit)
-      if (p.drool >= 3) L.poly([h0, JU.at(14, 2), JU.at(24, 1.5), JL.at(23, -1.5), JL.at(14, -2)], NK[1]);
     });
     // the lower board: in the shade of the upper, its leaves and its teeth standing up
     st.part((L) => {
@@ -340,13 +314,6 @@ export function draw(k, f) {
     if (j === 7) st.part((L) => { for (let i = 0; i < 3; i++) leaf(L, P(add(tipH, [4 + i * 5, -12 + i * 11])), i); });   // leaves bitten out as it shuts
     if (j === 5 || j === 9) st.part((L) => puff(L, P([pts[2][0], -1]), 7, j));
     tip = tipH;
-  } else if (name === 'spit') {
-    // ink runs out between its teeth while it holds it; then the gout
-    if (p.drool) st.part((L) => {
-      if (p.drool <= 2) for (const [s, l] of [[10, 3], [17, 5], [23, 2 + p.drool * 2]]) { const q = JL.at(s, 9); L.rect(R(q[0]), R(q[1]), 2, l, NK[2]); L.px(R(q[0]), R(q[1]) + l - 1, NK[3]); if (p.drool > 1) L.rect(R(q[0]), R(q[1]) + l + 3, 2, 2, NK[3]); }
-      else { const q = P(add(H, dir(ha), p.drool === 3 ? 26 : 40)), g = made('ink0', INKS[0], IPAL); if (p.drool === 3) L.blit(g, R(q[0]) - 7, R(q[1]) - 3); for (let i = 0; i < 4; i++) { const b = P(add(H, dir(ha + (i - 1.5) * 16), 30 + i * 3 + (p.drool - 3) * 10)); L.rect(R(b[0]), R(b[1]), 2, 2, NK[i & 1 ? 3 : 2]); } }
-    });
-    tip = add(H, dir(ha), 30);
   } else if (name === 'papercut') {
     // the whirl: leaves winding out and up round the pillar, the half of the turn that is behind it drawn behind
     if (j >= 4 && j <= 9) {
@@ -368,8 +335,9 @@ export function draw(k, f) {
       const q = P([hole, 0]); tome(L, add(q, [-15, 0]), 6, BLU, -6); tome(L, add(q, [13, 0]), 7, GRN, 9); if (j >= 3) { tome(L, add(q, [-3, 0]), 6, TAN, 3); tome(L, add(q, [1, -5]), 5, OX, -9); }
       if (j < 5) { puff(L, add(q, [-9, -1]), 9, j); puff(L, add(q, [9, -1]), 8, j + 3); for (let i = 0; i < 3; i++) leaf(L, add(q, [-16 + i * 15, -16 - ((i + j) % 3) * 8]), i + j); }
     });
-    if (j >= 6 && j <= 9) st.part((L) => {
-      const q = P([0, 0]); tome(L, add(q, [-20, j > 6 ? 0 : -3]), 6, GRN, j === 6 ? -24 : -6); tome(L, add(q, [20, j > 6 ? 0 : -4]), 7, BLU, j === 6 ? 27 : 9);
+    if (j >= 6 && j <= 12) st.part((L) => {
+      const q = P([0, 0]);
+      if (j >= 9) { tome(L, add(q, [-9, 0]), 7, TAN, 4); tome(L, add(q, [8, 0]), 6, OX, -5); tome(L, add(q, [-2, -5]), 6, BLU, j === 12 ? 0 : 8); for (let i = 0; i < 3; i++) leaf(L, add(q, [-24 + i * 22, -4 - (j < 11 ? (i & 1) * 3 : 0)]), i + 1); if (j < 12) puff(L, add(q, [j & 1 ? -12 : 12, -1]), 7, j); } tome(L, add(q, [-20, j > 6 ? 0 : -3]), 6, GRN, j === 6 ? -24 : -6); tome(L, add(q, [20, j > 6 ? 0 : -4]), 7, BLU, j === 6 ? 27 : 9);
       if (j < 9) { puff(L, add(q, [-15, -1]), 11, j); puff(L, add(q, [15, -1]), 10, j + 2); for (let i = 0; i < 5; i++) leaf(L, add(q, [-30 + i * 15, -14 - ((i * 3 + j) % 4) * 9 - (j - 6) * 5]), i + j); }
       if (j === 6 || j === 7) for (const sg of [-1, 1]) smear(L, [[sg * 13, -2], [sg * 14, -18], [sg * 12, -36], [sg * 9, j === 6 ? -50 : -78]].map(P), 5, SMEAR, { side: sg });
     });

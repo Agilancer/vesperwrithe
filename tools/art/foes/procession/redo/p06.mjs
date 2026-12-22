@@ -25,7 +25,7 @@ export const plan = {
   clips(make) {
     // the saint's statue (his ward), the hand out of the stone (its answer), the incense (gone, and behind him)
     make('statue', 9, [3, 3, 4, 7, 7, 7, 4, 3, 3], (j) => ({ guard: [0.4, 0.8, 1, 1, 1, 1, 0.8, 0.45, 0.1][j], stone: [0.3, 0.7, 1, 1, 1, 1, 0.66, 0.33, 0][j] }));
-    make('filch', 9, [3, 3, 7, 7, 2, 3, 3, 4, 4], (j) => ({ filch: j, adv: [0, 0, 0, 0, 6, 8, 0, 0, 0][j], live: j === 5 || j === 6 ? 1 : 0, tip: j === 2, stone: [1, 1, 1, 1, 1, 1, 0.66, 0.33, 0][j] }));
+    make('filch', 9, [3, 3, 7, 7, 2, 3, 3, 4, 4], (j) => ({ filch: j, live: j === 5 || j === 6 ? 1 : 0, tip: j === 2, stone: [1, 1, 1, 1, 1, 1, 0.66, 0.33, 0][j] }));
     make('vanish', 10, [3, 3, 3, 3, 5, 4, 3, 3, 3, 3], (j) => ({ van: j }));
   },
 };
@@ -105,17 +105,17 @@ function poseOf(f) {
   if (name === 'idle') {
     const s1 = sin(a), s2 = sin(a - 0.9);
     p.br = R(s1 * 0.8); p.hOff = [0, -R(s2 * 0.8)];
-    p.aN = [[13, -19], [13, -19], [13, -20], [13, -20], [13, -19], [16, -19], [19, -20], [15, -19]][j]; p.hN = j === 5 || j === 6 ? 'open' : 'pinch'; p.coin = [1, 2, 1, 0, 1, 0, 0, 2][j];
+    p.aN = [[15, -13], [15, -13], [15, -14], [15, -14], [15, -13], [18, -14], [21, -15], [17, -14]][j]; p.hN = j === 5 || j === 6 ? 'open' : 'pinch'; p.coin = [1, 2, 1, 0, 1, 0, 0, 2][j];
     p.head = j === 5 || j === 6 ? 'bow' : 'level';
   } else if (f.walk) {
     const qn = j, qf = (j + 4) % 8, s = f.stride;
     p.fN = [-1 + R(STEP[qn] * s), -LIFT[qn]]; p.fF = [2 + R(STEP[qf] * s), -LIFT[qf]];
     p.hip = [-1, -19 - R(f.bob)]; p.lean = 35 + 3 * sin(a * 2 + 0.6); p.curl = 12; p.sway = 3; p.hOff = [-1, R(f.bob * 0.8)];
-    p.box = R(f.bob * 0.8);
+    p.aN = [14 - R(2 * cos(a)), -13 + R(abs(sin(a)))]; p.hN = 'fist'; p.box = R(f.bob * 0.8);
   } else if (name === 'hurt') {
     const h = f.hurt;
     p.hip = [-2 - R(3 * h), -20 + R(h)]; p.lean = 26 - 36 * h; p.curl = 14 - 10 * h; p.head = h > 0.5 ? 'up' : 'level';
-    p.aN = mix([10, -15], [15, -37], h); p.hN = 'open'; p.aF = mix([12, -16], [20, -28], h); p.fF = [5 + R(2 * h), -R(3 * h)];
+    p.aN = mix([15, -13], [15, -37], h); p.hN = 'open'; p.aF = mix([12, -16], [20, -28], h); p.fF = [5 + R(2 * h), -R(3 * h)];
     p.hOff = [-R(3 * h), -R(2 * h)]; p.sway = -3 * h; p.spill = h > 0.5 ? j : 0;
   } else if (name === 'dodge') {
     const e = f.dodge;
@@ -128,8 +128,8 @@ function poseOf(f) {
     p.fN = K([[0, [-6, 0]], [3, [-6, 0]], [5, [-12, 0]], [6, [-14, 0]], [9, [-14, 0]]]); p.fF = K([[0, [5, 0]], [2, [3, 0]], [3, [0, 0]], [5, [-8, 0]], [6, [-10, 0]], [9, [-10, 0]]]);
     p.aN = K([[0, [14, -34]], [1, [10, -40]], [2, [14, -24]], [3, [18, -14]], [4, [22, -6]], [5, [27, -2]], [9, [27, -2]]]); p.hN = 'open';
     p.aF = K([[0, [18, -30]], [1, [16, -38]], [2, [18, -22]], [3, [20, -12]], [4, [24, -5]], [5, [30, -3]], [9, [30, -3]]]);
-    if (j >= 1) p.freeHalo = K([[1, [6, -58]], [2, [15, -62]], [3, [25, -52]], [4, [33, -36]], [5, [39, -17]], [6, [42, -9]], [7, [44, -13]], [8, [46, -9]], [9, [47, -3]]]);
-    if (j >= 2) p.freeBox = K([[2, [-13, -27, -12]], [3, [-16, -17, -42]], [4, [-18, -8, -75]], [5, [-19, -5, -90]], [9, [-19, -5, -90]]]);
+    if (j >= 1) p.freeHalo = K([[1, [6, -58]], [2, [15, -62]], [3, [25, -52]], [4, [33, -36]], [5, [39, -17]], [6, [42, -10]], [7, [44, -14]], [8, [46, -10]], [9, [46, -10]]]);
+    if (j >= 2) p.freeBox = K([[2, [-14, -27, -12]], [3, [-19, -17, -42]], [4, [-24, -8, -75]], [5, [-27, -5, -90]], [9, [-27, -5, -90]]]);
     if (j >= 3) p.freeBowl = K([[3, [20, -15]], [4, [27, -7]], [5, [32, 0]], [9, [33, 0]]]);
     p.lid = j >= 4 ? 1 : 0; p.dead = j; p.sway = [-3, -4, -2, 2, 3, 2, 0, 0, 0, 0][j];
   } else if (name === 'swipe') {
@@ -137,7 +137,7 @@ function poseOf(f) {
     p.hip = [K([[0, -2], [3, -6], [4, -7], [5, -3], [6, 2], [7, 4], [8, 4], [10, 1], [13, -2]]), K([[0, -20], [3, -15], [4, -14.5], [5, -16], [6, -17], [8, -17], [10, -19], [13, -20]])];
     p.lean = K([[0, 26], [3, 44], [4, 47], [5, 40], [6, 50], [7, 54], [8, 50], [10, 36], [13, 26]]); p.curl = K([[0, 14], [4, 5], [6, 4], [8, 6], [13, 14]]);
     p.head = j >= 2 && j <= 9 ? 'up' : 'level';
-    p.aN = K([[0, [10, -15]], [1, [2, -13]], [2, [-10, -11]], [3, [-17, -12]], [4, [-18, -13]], [5, [2, -23]], [6, [30, -27]], [7, [33, -27]], [8, [24, -25]], [10, [12, -20]], [13, [10, -15]]]);
+    p.aN = K([[0, [15, -13]], [1, [4, -12]], [2, [-10, -11]], [3, [-17, -12]], [4, [-18, -13]], [5, [4, -20]], [6, [30, -21]], [7, [33, -21]], [8, [25, -20]], [10, [16, -15]], [13, [15, -13]]]);
     p.hN = j <= 6 ? 'open' : j === 7 ? 'grab' : 'fist';
     if (j >= 2 && j <= 5) p.aF = K([[2, [15, -17]], [3, [22, -19]], [4, [23, -19]], [5, [15, -17]]]);
     const lf = lungeFoot(f, 1), ln = lungeFoot(f, -1); p.fF = [5 + lf[0], -lf[1]]; p.fN = [-6 + ln[0], -ln[1]];
@@ -146,7 +146,7 @@ function poseOf(f) {
     // the alms: he leans right back on one leg, a fan of coins behind his ear, and pitches them
     p.hip = [K([[0, -2], [3, -5], [4, -6], [5, -3], [6, 1], [8, 2], [13, -2]]), K([[0, -20], [3, -21], [4, -21], [6, -19], [13, -20]])];
     p.back = j >= 2 && j <= 5; p.lean = K([[0, 26], [2, 4], [3, -15], [4, -17], [5, 2], [6, 34], [7, 40], [8, 38], [10, 30], [13, 26]]); p.curl = K([[0, 14], [3, 4], [4, 2], [6, 16], [13, 14]]);
-    p.aN = K([[0, [10, -15]], [1, [17, -29]], [2, [4, -44]], [3, [-12, -50]], [4, [-13, -51]], [5, [2, -55]], [6, [24, -44]], [7, [27, -30]], [8, [24, -24]], [10, [14, -18]], [13, [10, -15]]]);
+    p.aN = K([[0, [15, -13]], [1, [17, -29]], [2, [4, -44]], [3, [-12, -50]], [4, [-13, -51]], [5, [2, -55]], [6, [24, -44]], [7, [27, -30]], [8, [24, -24]], [10, [14, -18]], [13, [15, -13]]]);
     p.hN = j === 1 ? 'fist' : j >= 2 && j <= 5 ? 'coins' : j <= 8 ? 'open' : 'pinch';
     p.fF = K([[0, [5, 0]], [2, [6, -3]], [3, [8, -7]], [4, [8, -7]], [5, [9, -3]], [6, [10, 0]], [9, [10, 0]], [10, [8, -2]], [11, [5, 0]], [13, [5, 0]]]);
     p.head = j === 3 || j === 4 ? 'up' : 'level'; p.sway = [0, 1, 2, 3, 3, 0, -3, -3, -2, -1, 0, 0, 0, 0][j]; p.hOff = [[0, 1, 2, 2, 2, 0, -2, -2, -1, 0, 0, 0, 0, 0][j], 0];
@@ -156,7 +156,7 @@ function poseOf(f) {
     p.lean = K([[0, 26], [2, 8], [3, 1], [8, 1], [10, 14], [13, 26]]); p.curl = K([[0, 14], [3, 1], [8, 1], [13, 14]]);
     p.head = j >= 3 && j <= 9 ? 'up' : 'level';
     if (j >= 1 && j <= 11) { p.aF = K([[1, [14, -28]], [2, [16, -40]], [3, [17, -50]], [4, [17, -51]], [8, [17, -51]], [9, [16, -42]], [11, [13, -24]]]); p.hF = j >= 2 && j <= 9 ? 'bless' : 'open'; }
-    p.aN = K([[0, [10, -15]], [2, [14, -19]], [3, [19, -22]], [8, [19, -22]], [10, [13, -17]], [13, [10, -15]]]); p.hN = j >= 2 && j <= 9 ? 'open' : 'pinch';
+    p.aN = K([[0, [15, -13]], [2, [14, -19]], [3, [19, -22]], [8, [19, -22]], [10, [13, -17]], [13, [15, -13]]]); p.hN = j >= 2 && j <= 9 ? 'open' : 'pinch';
     p.halo = [0, 0, 1, 1, 2, 2, 3, 3, 3, 2, 1, 0, 0, 0][j]; p.hOff = [0, j >= 3 && j <= 8 ? -1 : 0];
     p.fN = [K([[0, -6], [1, -6], [2, -4], [10, -4], [11, -6], [13, -6]]), -[0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0][j]];
   } else if (name === 'strew') {
@@ -164,7 +164,7 @@ function poseOf(f) {
     p.hip = K([[0, [-2, -20]], [3, [-1, -17]], [4, [-1, -17]], [6, [2, -17]], [8, [2, -18]], [13, [-2, -20]]]);
     p.lean = K([[0, 26], [2, 46], [3, 58], [4, 60], [5, 50], [6, 44], [7, 48], [8, 46], [10, 34], [13, 26]]); p.curl = K([[0, 14], [3, 24], [4, 26], [5, 16], [6, 10], [13, 14]]);
     p.head = j >= 2 && j <= 5 ? 'bow' : j <= 8 && j >= 6 ? 'up' : 'level'; p.lid = [0, 0.4, 0.8, 1, 1, 1, 0.6, 0.3, 0, 0, 0, 0, 0, 0][j];
-    p.aN = K([[0, [10, -15]], [1, [14, -24]], [5, [14, -36]], [6, [26, -14]], [7, [28, -8]], [8, [26, -8]], [10, [14, -14]], [13, [10, -15]]]);
+    p.aN = K([[0, [15, -13]], [1, [14, -24]], [5, [14, -36]], [6, [26, -14]], [7, [28, -8]], [8, [26, -8]], [10, [14, -14]], [13, [15, -13]]]);
     if (j >= 1 && j <= 11) p.aF = K([[1, [16, -22]], [5, [17, -38]], [6, [30, -18]], [7, [31, -10]], [8, [28, -9]], [11, [14, -15]]]);
     p.reach = [0, 0.45, 0.9, 1, 1, 0.3, 0, 0, 0, 0, 0, 0, 0, 0][j]; p.hN = j >= 2 && j <= 5 ? 'irons' : j <= 8 && j >= 6 ? 'open' : 'pinch'; p.hF = j >= 2 && j <= 5 ? 'irons' : 'open';
     p.sway = [0, 1, 2, 2, 2, 0, -2, -2, -1, 0, 0, 0, 0, 0][j];
@@ -173,7 +173,7 @@ function poseOf(f) {
     p.hip = mix([-2, -20], [-1, -21.5], g); p.lean = lerp(26, 2, g); p.curl = lerp(14, 2, g); p.head = g > 0.7 ? 'bow' : 'level'; p.sheen = name === 'statue' && (j === 2 || j === 3) ? j - 2 : -1;
     if (name === 'filch') { p.aN = K([[0, [7, -25]], [1, [3, -29]], [2, [-2, -32]], [3, [-3, -33]], [4, [9, -30]], [5, [28, -28]], [6, [30, -28]], [7, [18, -25]], [8, [10, -18]]]); p.hN = j <= 5 ? 'open' : j === 6 ? 'grab' : 'fist'; }
   } else if (name === 'vanish') {
-    p.aN = [[12, -18], [14, -8], [10, -14], null, null, null, null, [10, -15], [10, -15], [10, -15]][j]; p.hN = j < 2 ? 'fist' : 'pinch';
+    p.aN = [[12, -18], [14, -8], [10, -14], null, null, null, null, [15, -13], [15, -13], [15, -13]][j]; p.hN = j < 2 ? 'fist' : 'pinch';
     p.lean = [30, 38, 30, 26, 26, 26, 26, 30, 28, 26][j]; p.hip = [-2, [-20, -18, -19, -20, -20, -20, -20, -18, -19, -20][j]];
   }
   return p;
@@ -209,11 +209,12 @@ function hand(L, q, ang, kind, far) {
   if (kind === 'pinch' || kind === 'coins') { const n = kind === 'coins' ? 3 : 1; for (let i = 0; i < n; i++) { const t = add(J.at(4.6, 0), dir(J.a + (i - (n - 1) / 2) * 62 + 90), (i - (n - 1) / 2) * 3.4); L.rect(R(t[0]) - 1, R(t[1]) - 1, 2, 2, GOLD[4]); L.px(R(t[0]), R(t[1]) - 1, GOLD[5]); L.px(R(t[0]) - 1, R(t[1]), GOLD[2]); } }
   if (kind === 'irons') for (const [s, t] of [[4, -2], [4.6, 1.6]]) { const u = J.at(s, t); L.rect(R(u[0]) - 1, R(u[1]), 3, 1, IRON[4]); L.rect(R(u[0]), R(u[1]) - 1, 1, 3, IRON[4]); L.px(R(u[0]), R(u[1]) - 1, IRON[5]); }
 }
-function arm(st, L, root, tgt, kind, far, ha, bend = 1) {
+function arm(st, L, root, tgt, kind, far, ha, bend = 1, sl = far ? SACK_F : SACK) {
   const Fp = far ? FLESH_F : FLESH, k = ikp(root, tgt, UA, FA, bend), el = k.mid, h = k.end;
   st.limb(L, root, el, 1.5, 1.3, Fp, { belly: 0.2, base: 0.5, contrast: 0.6 });
   st.limb(L, el, h, 1.3, 1.1, Fp, { belly: 0.26, at: 0.25, base: 0.56, contrast: 0.6 });
   const q = st.P(el); L.rect(R(q[0]) - 1, R(q[1]) - 1, 2, 2, Fp[3]); L.px(R(q[0]) - 1, R(q[1]), Fp[1]);   // the elbow's knob
+  if (sl) { const c = mix(root, el, 0.72), m = st.limb(L, root, c, 2.9, 3.2, sl, { belly: 0.1, base: far ? 0.5 : 0.74, contrast: 0.5 }); engrave(L, [m.J.at(m.n - 0.5, -3.4), m.J.at(m.n - 0.5, 3.4)], sl, m.mask, { dark: 1, lip: false }); }
   hand(L, st.P(h), ha ?? angOf(st.P(el), st.P(h)), kind, far);
   return { el, h };
 }
@@ -272,7 +273,7 @@ function petrify(img, frac, oy, sheen) {
 export function draw(k, f) {
   const st = stage(k, f), { P } = st, { name, j } = f, p = poseOf(f), g = rig(p), { T, hip, neck } = g, oy = st.frame.oy, ox = st.frame.ox, W = (q) => [q[0] - ox, q[1] - oy];
   const dead = p.dead ?? -1, van = p.van, gone = van >= 3 && van <= 5, anch = {};
-  const hipN = at(hip, -1.5, 0), hipF = at(hip, 2.5, 0), rootN = T(9, 4.5), rootF = T(10, 5.5);
+  const hipN = at(hip, -1.5, 0), hipF = at(hip, 2.5, 0), rootN = T(12, 0.5), rootF = T(12.5, 2.5);
   // the casket's frame on his back (or where it has fallen)
   const JB = p.freeBox ? joint(P([p.freeBox[0], p.freeBox[1]]), 180 + p.freeBox[2], 3) : joint(P(at(T(7, -8.5), 0, -p.box)), 180 - (p.lean + p.curl * 0.5) * 0.62, 3), boxAt = (s, t) => W(JB.at(s, t));
   let aN = p.aN, aF = p.aF;
@@ -293,13 +294,13 @@ export function draw(k, f) {
         const b = add(hip, g.fw1, v); let x = hip[0] + (b[0] - hip[0]) * 1.1 - p.sway * (0.5 + abs(v) * 0.06); if (!kq) x = v > 5 ? max(x, kx1) : v < -6 ? min(x, kx0) : x;
         return mix([x, -10 - zig], add(b, back, 9 + zig), kq);
       });
-      robeM = st.form(L, [T(22, -3), T(23, 2.5), T(20, 6), T(14, 7.2), T(8, 7.5), T(3, 7.5), ...hem, T(3, -6.5), T(8, -7.6), T(14, -9.6), T(19, -8)], SACK, { bevel: 4.5, base: 0.57, contrast: 0.6, dome: 0.16 });
-      for (const [i, v] of [[1, 4.5], [3, 0], [5, -5]]) engrave(L, [P(T(6, v)), P(mix(T(6, v), hem[i], 0.55)), P(at(hem[i], 0, -1.5))], SACK, robeM, { dark: 1, light: 4 });   // the folds of the skirt
+      robeM = st.form(L, [T(22, -3), T(23, 2.5), T(20, 6), T(14, 7.2), T(8, 7.5), T(3, 7.5), ...hem, T(3, -6.5), T(8, -7.6), T(14, -9.6), T(19, -8)], SACK, { bevel: 4.5, base: 0.55, contrast: 0.6, dome: 0.16, fn: (x, y, v) => { const q = W([x, y]), dx = q[0] - g.waist[0], dy = q[1] - g.waist[1], du = dx * g.up2[0] + dy * g.up2[1], dv = dx * g.fw2[0] + dy * g.fw2[1]; return v + (du > -1 && dv < 1 ? 0.18 : dv > 3.5 ? -0.12 : 0); } });
+      for (const [i, v, dk] of [[0, 6.4, 0], [1, 4.5, 0], [2, 2.2, 0], [3, 0, 1], [5, -5, 1]]) engrave(L, [P(T(6, v)), P(mix(T(6, v), hem[i], 0.55)), P(at(hem[i], 0, -1.5))], SACK, robeM, { dark: dk, light: dk ? 4 : 2, lip: dk > 0 });   // the folds of the skirt
       inlay(L, robeM, (Tm) => { Tm.poly([T(4.6, -7), T(4.6, -2.6), T(1, -2.2), T(1, -6.6)].map(P), SACK[1]); const q = P(T(4.6, -4.8)); Tm.rect(R(q[0]) - 1, R(q[1]), 3, 1, LINEN[3]); });   // a patch, and its stitch
       // the cincture: three turns of rope, knotted at the front
       inlay(L, robeM, (Tm) => Tm.poly([T(9, -9.5), T(9, 8), T(6.6, 8), T(6.6, -9.5)].map(P), (x, y) => ROPE[((x + y) >> 1) & 1 ? 4 : 2]));
       const kn = P(T(7.6, 7)); L.rect(R(kn[0]) - 1, R(kn[1]) - 1, 3, 3, ROPE[3]); L.rect(R(kn[0]), R(kn[1]) - 1, 2, 1, ROPE[4]);
-      if (aN || !dead) { const s0 = P(T(10.5, 4.5)), s1 = P(T(7.6, 4.5)); ln(L, s0, s1, MAR[0]); }   // the slit his arm comes by
+
     }, { sep: SACK[0] });
     // ---- the cowl's cape over the shoulders, the casket's strap across it
     st.part((L) => {
@@ -309,8 +310,8 @@ export function draw(k, f) {
     }, { sep: HOOD[0] });
     // ---- the near sleeve and the bowl in its wooden hands
     if (dead < 4) st.part((L) => {
-      st.limb(L, T(19.5, 1.5), T(12.5, 2.5), 3.2, 3.7, SACK, { belly: 0.12, base: 0.6, contrast: 0.5 });
-      const fa = st.limb(L, T(12.5, 2.5), T(12, 9.5), 3.7, 4.3, SACK, { belly: 0.08, base: 0.62, contrast: 0.5 });
+      st.limb(L, T(19.5, 1.5), T(12.5, 2.5), 3.2, 3.7, SACK_F, { belly: 0.12, base: 0.4, contrast: 0.44 });
+      const fa = st.limb(L, T(12.5, 2.5), T(12, 9.5), 3.7, 4.3, SACK_F, { belly: 0.08, base: 0.42, contrast: 0.44 });
       engrave(L, [fa.J.at(fa.n - 1.4, -4), fa.J.at(fa.n - 1.4, 4)], SACK, fa.mask, { dark: 1, lip: false });
       if (!p.freeBowl) st.stamp(L, BOWL, BPIV, T(12, 10.5));
     }, { sep: SACK[0] });
@@ -320,14 +321,14 @@ export function draw(k, f) {
     st.part((L) => { if (p.head === 'fallen') st.stamp(L, FALLEN, [3, 6], [neck[0] + 1, 0]); else st.stamp(L, HEADS[p.head], HPIV, headAt); }, { sep: HOOD[0] });
   }
   // ---- the halo behind it all (or off and rolling)
-  if (!gone || van === 5) st.under((L) => halo(L, P(van === 5 ? at(haloC, 0, 2) : haloC), p.halo, dead >= 9, dead > 0 ? dead * 48 : 0));
+  if (!gone || van === 5) st.under((L) => halo(L, P(van === 5 ? at(haloC, 0, 2) : haloC), p.halo, false, dead > 0 ? min(dead, 8) * 48 : 0));
   if (!gone && !p.freeHalo && dead < 0) st.under((L) => { const a = P(at(hc, -6, -3)), b = P(at(haloC, -6, -5)); ln(L, a, b, GOLD[1]); });
   // ---- what has come off him as he falls
   if (p.freeBox) st.part((L) => { casket(L, JB, p.lid, { burst: true }); if (dead >= 5) for (const [dx, i] of [[-13, 0], [-9, 1], [-16, 2], [-6, 3]]) { if (i > dead - 5) continue; const q = P([p.freeBox[0] + dx - 6, -1]); L.rect(R(q[0]), R(q[1]) - 1, 3, 1, GOLD[3]); L.rect(R(q[0]), R(q[1]) - 2, 2, 1, GOLD[(dead + i) & 1 ? 5 : 4]); } }, { sep: WOOD[0] });
   if (p.freeBowl) st.part((L) => { const q = P(p.freeBowl); L.blit(BOWL_DOWN, R(q[0]) - 6, R(q[1]) - 4); if (dead >= 5) for (const [dx, i] of [[9, 0], [13, 1], [-9, 2]]) { const c = P([p.freeBowl[0] + dx, -1]); L.rect(R(c[0]), R(c[1]) - 1, 2, 1, GOLD[(dead + i) & 1 ? 5 : 3]); L.rect(R(c[0]) - 1, R(c[1]), 3, 1, GOLD[2]); } });
   // ---- stone, then the hand that is still flesh
   if (p.stone > 0) petrify(st.frame.img, p.stone, oy, p.sheen ?? -1);
-  if (aN && !gone && !p.back) st.part((L) => { handN = arm(st, L, rootN, aN, p.hN, false); if (p.coin && p.hN === 'pinch') { const q = P(at(handN.h, 1, -3 - p.coin * 2)); L.rect(R(q[0]), R(q[1]), 2, 2, GOLD[4]); L.px(R(q[0]) + 1, R(q[1]), GOLD[5]); } }, { sep: FLESH[0] });
+  if (aN && !gone && !p.back) st.part((L) => { handN = arm(st, L, rootN, aN, p.hN, false, undefined, 1, p.stone >= 1 ? STONE.slice(1) : p.stone > 0 ? null : SACK); if (p.coin && p.hN === 'pinch') { const q = P(at(handN.h, 1, -3 - p.coin * 2)); L.rect(R(q[0]), R(q[1]), 2, 2, GOLD[4]); L.px(R(q[0]) + 1, R(q[1]), GOLD[5]); } }, { sep: FLESH[0] });
   else if (!gone && dead < 0 && !p.back) st.part((L) => { const q = P(T(8.6, 5.4)); L.rect(R(q[0]), R(q[1]), 2, 3, FLESH[3]); L.px(R(q[0]) + 1, R(q[1]), FLESH[4]); });   // tucked away: the fingertips at the slit
 
   // ---- the blows and their looks
@@ -335,9 +336,9 @@ export function draw(k, f) {
   let tip = at(hc, 8, 0);
   if (name === 'swipe' || name === 'filch') {
     const liveK = name === 'swipe' ? 6 : 5, h = handN ? handN.h : at(hc, 8, 0), el = handN ? handN.el : h;
-    if (j === liveK) st.part((L) => streak(L, at(h, -24, 3), at(h, 6, 0), 9, SM));
-    if (j === liveK + 1) st.part((L) => streak(L, at(h, -11, 2), at(h, 5, 0), 5, SM));
-    if (f.live) st.hit(mix(el, h, 0.3), at(h, 5, 0), 6);
+    if (j === liveK) st.part((L) => streak(L, at(h, -3, 4), at(h, 12, 3), 7, SM));
+    if (j === liveK + 1) st.part((L) => streak(L, at(h, 1, 4), at(h, 10, 3), 4, SM));
+    if (f.live) st.hit(mix(el, h, 0.3), at(h, 9, 2), 6);
     tip = at(h, 4, 0);
   } else if (name === 'alms') { tip = handN ? at(handN.h, 3, -2) : tip; if (j === 6 && handN) st.part((L) => smear(L, [at(handN.h, -14, -10), at(handN.h, -8, -8), at(handN.h, -3, -4), at(handN.h, 3, 1)].map(P), 4, [GOLD[2], GOLD[3], GOLD[4], GOLD[5]], { side: -1 })); }
   else if (name === 'bless') tip = aF ? at(aF, 0, -8) : tip;

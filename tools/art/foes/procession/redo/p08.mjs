@@ -15,11 +15,11 @@ const PORC = D.porcelain, GOLD = ENV.gold, TIN = GA.steel, LINEN = GA.linen, CAS
 const ROBE = PAL.ARMS.linen, TIN_F = dim(TIN, 1), PORC_F = dim(PORC, 1), GOLD_F = dim(GOLD, 1), LINEN_F = dim(LINEN, 1);
 const SMEAR = [KEEN[2], KEEN[3], KEEN[4], KEEN[5]];
 
-// what it has beside the roster's three songs: the held NOTE (a ring of sound along the floor), the BITE (three heads
+// what it has beside the roster's three songs: the BITE (three heads
 // thrown out on their necks) and the REST (its ward: the pipes shut over it like a visor, then a gasp for breath)
 export const plan = {
-  classes: { note: 'heavy', bite: 'snap' },
-  distances: { note: 0, bite: 14 },
+  classes: { bite: 'snap' },
+  distances: { bite: 14 },
   clips(make) { make('rest', 11, [3, 3, 7, 7, 7, 7, 7, 7, 4, 9, 9], (j) => ({ guard: [0.4, 1, 1, 1, 1, 1, 1, 1, 0.5, 0, 0][j], gasp: j >= 8 ? 1 : 0 })); },
 };
 
@@ -37,12 +37,12 @@ const HEADS = {
     'ghi3445555',
     'gh34224522',
     'gh34mn55nm',
-    '.g34r45455',
+    '.g34rm545m',
     '.g23rr4kqD',
     '..2BkqqqDD',
     '..ABtmttmt'], jaw: [
-    'Attmtmt',
-    'ABtCCD.',
+    'Attmttt',
+    'AttCtD.',
     '.BBCC..'] },
   lg: { piv: [3, 12], mouth: [12, 13], jawAt: [3, 13], up: [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4], jawUp: 4, px: [
     '....hiijj....',
@@ -52,18 +52,18 @@ const HEADS = {
     'ghhi344555555',
     'ghi3422455225',
     'ghi34mmn55nm5',
-    'gh3345m455555',
+    'gh334mm4554m5',
     '.g33445545455',
     '.g234rr454554',
     '.g23rrr4kqD4.',
     '..2BBkqqqqD4.',
     '..ABttmtmtt..'], jaw: [
-    'Atmttmttm',
-    'ABtCCtDD.',
+    'Attmttmtt',
+    'ABttCttD.',
     '.BBCCCD..',
     '..BBCC...'] },
 };
-const facePal = (P, G, low, crackC, eye) => ({ 1: P[1], 2: P[2], 3: P[3], 4: P[4], 5: P[5], g: G[1], h: G[2], i: G[3], j: G[4], m: MAR[0], n: eye, r: ROSY[3], q: P === PORC || P === PORC_F ? ROSY[2] : GUT[1], t: BONE[5], A: low[0], B: low[1], C: low[2], D: low[3], k: crackC });
+const facePal = (P, G, low, crackC, eye) => ({ 1: P[1], 2: P[2], 3: P[3], 4: P[4], 5: P[5], g: G[1], h: G[2], i: G[3], j: G[4], m: MAR[0], n: eye, r: P[2], q: P === PORC || P === PORC_F ? P[1] : GUT[1], t: BONE[5], A: low[0], B: low[1], C: low[2], D: low[3], k: crackC });
 const PALS0 = {
   whole: facePal(PORC, GOLD, [PORC[2], PORC[3], PORC[4], PORC[5]], PORC[3], MAR[1]),
   far: facePal(PORC_F, GOLD_F, [PORC_F[2], PORC_F[3], PORC_F[4], PORC_F[5]], PORC_F[3], MAR[1]),
@@ -136,20 +136,8 @@ const NOTES = [[
   '.....hg...', '.....hgg..', '.....h.g..', '.....h.g..', '.....h....', '.....h....', '.....h....', '.ttt.h....', 'ttttth....', 'tttsth....', 'stsust....', '.s..us....', '..u.u.....'], [
   '.....hgg..', '.....h.gg.', '.....h..gg', '.....h....', '.....h....', '.....h....', '.....h....', '.ttt.h....', 'ttttth....', 'tttsth....', 'stsust....', '.s..us....', '.u...u....'], [
   '.....hg...', '.....hgg..', '.....h.gg.', '.....h..g.', '.....h....', '.....h....', '.....h....', '.ttt.h....', 'ttttth....', 'tttsth....', 'stsust....', 'ss..uss...', 'u.....u...']];
-// the held note: a standing crescent of sound that runs along the floor, toothed on its inner edge, staves behind it
-function ring(i) {
-  const im = new Img(22, 24), H = 20;
-  for (let y = 0; y < H; y++) {
-    const v = (y - (H - 1) / 2) / (H / 2), xf = 12 + R(Math.sqrt(max(0, 1 - v * v)) * 7), w = R(1.5 + (1 - v * v) * 3.5);
-    for (let u = 0; u < w + 2; u++) im.px(xf - u, y + 2, u === 0 ? KEEN[5] : u <= w * 0.45 ? KEEN[4] : u < w ? KEEN[3] : KEEN[2]);
-    if ((y + i) % 4 === 1 && abs(v) < 0.8) { im.rect(xf - w - 4, y + 2, 3, 2, KEEN[4]); im.px(xf - w - 5, y + 2, KEEN[5]); }   // its teeth
-  }
-  for (const [y, l] of [[6, 5], [11, 7], [16, 5]]) im.rect(2 + ((i * 2 + y) % 4), y + 2, l - (i & 1), 1, KEEN[3]);                // the staves it trails
-  im.outline(PAL.INK); return im;
-}
 export function props(atlas) {
   NOTES.forEach((px, i) => { const g = grid(px, NP), im = new Img(g.w + 2, g.h + 2); im.blit(g, 1, 1); im.outline(PAL.INK); atlas.add('note' + i, im, { ox: 5, oy: 8 }); if (i < 3) atlas.add('shot' + i, im, { ox: 5, oy: 8 }); });
-  for (let i = 0; i < 4; i++) atlas.add('ring' + i, ring(i), { ox: 13, oy: 12 });
 }
 
 // ---------------------------------------------------------------- the pose of a key
@@ -191,18 +179,6 @@ const CLIPS = {
     jaw: [1, 2, 4, 5, 5, 5, 5, 5, 4, 3, 2, 1, 0, 0], glow: [0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], sing: [0, 0, 0, 0, 0, 1, 2, 3, 0, 0, 0, 0, 0, 0],
     book: [B0, [9, 24], [4, 22], [-1, 20], [-1, 20], [0, 21], [4, 23], [5, 23], [8, 24], [10, 25], [12, 25], B0, B0, B0], bk: [0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0],
     sway: [0, 1, 3, 4, 4, 2, -3, -4, -2, -1, 0, 0, 0, 0], flare: [0, 0, 0.1, 0.15, 0.15, 0.1, 0.25, 0.2, 0.1, 0, 0, 0, 0, 0],
-  },
-  // the note: it sinks to the floor and bows, the low head laid along the stones, and draws the air out of the room
-  // (its robe sucked in); then the breath goes out of it along the floor
-  note: {
-    dy: [0, 2, 5, 8, 9, 9, 7, 5, 3, 2, 1, 0, 0, 0], dx: [0, 0, -1, -2, -2, -2, -4, -5, -4, -3, -2, -1, 0, 0],
-    pitch: [0, -6, -12, -18, -21, -21, -3, 6, 6, 3, 3, 3, 3, 3], rake: [12, 15, 18, 21, 21, 21, 6, 9, 12, 12, 12, 12, 12, 12],
-    n2: [[80, 8], [70, 11], [60, 14], [50, 17], [48, 18], [50, 18], [66, 14], [80, 10], [85, 8], N2, N2, N2, N2, N2],
-    n0: [[180, 12], [176, 11], [170, 10], [166, 9], [166, 9], [168, 9], [186, 12], [190, 13], [186, 13], [182, 12], [180, 12], [180, 12], [180, 12], [180, 12]],
-    j2: [1, 3, 5, 5, 5, 5, 5, 4, 3, 2, 1, 0, 0, 0], j0: 0, j1: 0, g2: [0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
-    pinch: [0, 0.1, 0.2, 0.3, 0.36, 0.36, 0, 0, 0, 0, 0, 0, 0, 0], flare: [0, 0, 0, 0, 0, 0, 0.3, 0.2, 0.1, 0, 0, 0, 0, 0],
-    book: [B0, [11, 23], [8, 20], [5, 18], [5, 18], [5, 18], [9, 22], [12, 24], B0, B0, B0, B0, B0, B0], bk: [0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0],
-    inhale: [0, 1, 2, 3, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0], blast: [0, 0, 0, 0, 0, 0, 1, 2, 3, 0, 0, 0, 0, 0], sway: [0, 0, 0, 0, 0, 0, -4, -5, -3, -1, 0, 0, 0, 0],
   },
   // the bite: all three necks drawn back like snakes, the mouths hung open; then thrown the length of themselves
   bite: {
