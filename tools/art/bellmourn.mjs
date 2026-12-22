@@ -72,7 +72,7 @@ function paintSmithy(room) {
   const P = open(room), y0 = P.FLY, S0 = SMITHY, OLV = F.olive;
   T.lampsAt(P, [648, 1144]); P.lamps.push({ x: 606, y: y0 - 74, z: 16, r: 90, k: 1.1 });
   // ---- what stands behind the yard: the next street's houses, a lime over the wall
-  T.backRow(P, 640, 1150, { seed: 21, lo: 120, hi: 210 }); G.tree(P, 912, { h: 215, ring: false });
+  T.backRow(P, 640, 1150, { seed: 21, lo: 120, hi: 210, sink: 14 }); G.tree(P, 912, { h: 215, ring: false });
   house2(P, 20, 212, { g: 'ldw.', up: ['L.DB'], roof: 'eave', dorm: [[40, 0], [150, 1]], chim: [[14, 30, 1]], shut: OLV, cat: 1, lantern: 1 });
   G.hangSign(P, 236, y0 - 152, 'anvil');
   // ---- the workshop: its back wall in its own shade, what stands in it, then its posts, roof and stack before all of that
@@ -144,7 +144,7 @@ function paintCathedral(room) {
 // ================================================================ outside the walls: the gate behind him, the ditch, the road east
 function paintGate(room) {
   const P = open(room), y0 = P.FLY, gx = 6 * TILE, pt = 16 * TILE, bx0 = 104, bx1 = 252, b = P.back, PIERS = [108, 248];
-  for (const x of PIERS) P.lamps.push({ x, y: y0 - 98, z: 26, r: 112, k: 1.05 }, { x, y: y0 - 26, z: 30, r: 60, k: 0.35 }); P.lamps.push({ x: 356, y: y0 - 66, z: 14, r: 64, k: 1.1 });
+  for (const x of PIERS) P.lamps.push({ x, y: y0 - 98, z: 26, r: 116, k: 1.4, rake: 1 }, { x, y: y0 - 26, z: 30, r: 60, k: 0.35 }); P.lamps.push({ x: 356, y: y0 - 66, z: 14, r: 64, k: 1.1 });
   // ---- the town wall beyond the ditch: far off and blue (its square tower, then the breach where it goes down into the
   // meadow), then the near run and the drum tower that ends it; the ditch along their feet with the moon lying in it
   Y.farWall(P, 214, 400); Y.nearWall(P, gx, 214); Y.ditch(P, gx, 400, bx1);

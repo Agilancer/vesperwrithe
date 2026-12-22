@@ -325,12 +325,12 @@ export function drawFx(ctx, cx, cy, front) {
 // discs of its light, thin enough that the lantern is seen through them
 function lantern(ctx, x, y, t) {
   if (x < -24 || y < -24 || x > G.ww + 24 || y > G.wh + 24) return; const f = (t >> 3) % 7, low = f === 3 ? 1 : 0, lean = f === 1 || f === 5 ? 1 : 0;
-  halo(ctx, '#f47a18', x, y, 17 - low, 0.12); halo(ctx, '#ffc23c', x, y, 10 - low, 0.17);
+  halo(ctx, '#f47a18', x, y, 13 - low, 0.1); halo(ctx, '#ffc23c', x, y, 8 - low, 0.17);
   ctx.fillStyle = '#f47a18'; ctx.fillRect(x - 1, y - 2 + low, 3, 5 - low); ctx.fillStyle = '#ffc23c'; ctx.fillRect(x + lean, y - 4 + low, 1, 2); ctx.fillRect(x - 1, y - 1, 2, 3); ctx.fillStyle = '#fff3a8'; ctx.fillRect(x, y - 2 + low, 1, 4 - low);
 }
 // an open fire in a basket (lamp: 2): three tongues that take turns, and its light
 function brazier(ctx, x, y, t) {
-  if (x < -40 || y < -40 || x > G.ww + 40 || y > G.wh + 40) return; const f = t >> 2; halo(ctx, '#c83a0c', x, y - 2, 25 + ((f >> 1) & 1), 0.13); halo(ctx, '#f47a18', x, y - 2, 14 + (f & 1), 0.17);
+  if (x < -40 || y < -40 || x > G.ww + 40 || y > G.wh + 40) return; const f = t >> 2; halo(ctx, '#f47a18', x, y - 2, 13 + (f & 1), 0.16); halo(ctx, '#ffc23c', x, y, 8, 0.14);
   for (const [c, w, k] of [['#c83a0c', 3, 0], ['#f47a18', 2, 2], ['#ffc23c', 1, 4], ['#fff3a8', 0, 7]]) for (let i = -1; i < 2; i++) { const h = [7, 11, 8][i + 1] + [0, 2, 3, 1, -1, 1][(f + i * 2 + 6) % 6] - k, X = x + i * 4; ctx.fillStyle = c; for (let j = 0; j < h; j++) { const q = Math.round(w * Math.sqrt(1 - j / h)), s = j > 4 ? ((f + i) & 1 ? 1 : 0) : 0; ctx.fillRect(X - q + s, y + 4 - j, q * 2 + 1, 1); } }
 }
 export function drawLights(ctx, lights, cx, cy) {
