@@ -104,7 +104,7 @@ const ROOM = {
   },
   // The Cistern: the garrison's water under the yard, two storeys of columns standing in it. In by the well stair onto the
   // drawers' gallery; the great stair from there out over the water, a broken pier off its landing; under the gallery the
-  // dry end, where the south stair goes on down. A ward burns on the watch lights.
+  // dry end, where the south stair goes on down.
   barbican_a(r, K) {
     K.air(1, 2, 78, 47); flight(K, 7, 22, 21, 1); lip(K, 28, 29); K.solid(1, 23, 34, 24);
     K.down(35, 23, 12).solid(47, 35, 54, 36).down(55, 35, 13).solid(59, 31, 62, 32);
@@ -112,7 +112,6 @@ const ROOM = {
     K.candles(48, 4, 74); K.candles(23, 32); K.candles(35, 50);
     K.ent('chest', 60, 31, { item: 'gold', id: r.id });
     K.foe('redsword', 28, 48).foe('snatcher', 71, 48).foe('redspear', 22, 23);
-    r.scen = { type: 'snuff', title: 'THE WATCH LIGHTS', text: 'A WARD BURNS ON THE WATCH LIGHTS. PUT OUT EVERY ONE.', pool: ['redspear', 'snatcher'], points: [P(8, 48), P(30, 48), P(71, 48)], max: 3, every: 110 };
   },
   // The Sump Stair: down from the gate passage beside the tower's own footing to the drains, two turns of it round the
   // counterweights' pit. West at its foot the cistern; on down, the wayring.
@@ -121,6 +120,7 @@ const ROOM = {
     flight(K, 30, 47, 12, -1); K.solid(5, 36, 18, 37); flight(K, 17, 35, 13, 1);
     K.candles(23, 36); K.candles(36, 7); K.candles(48, 34);
     K.foe('snatcher', 12, 36).foe('knifeman', 34, 48);
+    r.scen = { type: 'snuff', title: 'THE WATCH LIGHTS', text: 'A WARD BURNS ON THE WATCH LIGHTS. PUT OUT EVERY ONE.', pool: ['redspear', 'snatcher'], points: [P(10, 36), P(20, 48), P(34, 23)], max: 3, every: 110 };
   },
   // The Corner Turret: the wayring under its vault. By the tower door the stair is gone: a trap from the wall-walk over it,
   // a trap to the battlement under it. West, past the pier, what the ward walled up: a gap only the Low Road goes through.
