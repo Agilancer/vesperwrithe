@@ -14,10 +14,10 @@ import { drawTownFront } from './folk.js';
 import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
 import { drawHearths, drawPendulum } from './hearths.js';
 import { drawDrift } from './drift.js';
-import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
+import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
-import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools } from './enemies.js';
+import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
 import { text } from './font.js';
 import { AREA } from './castle.js';
@@ -38,6 +38,7 @@ import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSen
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
 const cv = document.getElementById('view'), ctx = cv.getContext('2d');
+for (const c of [wv, cv]) c.addEventListener('contextrestored', () => { c.getContext('2d').imageSmoothingEnabled = false; if (c === wv && G.room) { repaintAll(); if (G.zatlas && G.zatlas !== 'zombie') G.zatlas = tintedZombies(G.room.area); } });   // (src/world.js; docs/MEMORY.md)
 const post = makePostFx(wv);   // an optional screen filter over the world (src/postfx.js)
 const Q = new URLSearchParams(location.search);
 // what a save may point at: a room that exists and, if it names a spot, solid floor under it
