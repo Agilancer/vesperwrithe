@@ -63,11 +63,10 @@ The first request also asked for unique attack and defence patterns, and for clo
 <!-- STATE: keep this table true after every merge -->
 | # | What | State on 22 December |
 |---|---|---|
-| 1 | **The Chain Duke's Slaver** (`chainman`) | The last one left in the first four areas (six places in the Chainmarket). Never remade, so he gets a new attack and a new guard too. Everything is painted and his fight is written; two critics have judged him and a painter is on their list. All of it is on branch `foes-chainman`, if that branch exists: the painter as `tools/art/foes/redo/thieves/_chainman_wip.mjs`, the fight, the task and the critics' list as `docs/enemy_handoff/reference/in_progress_*`. Those files stay off main. |
+| 1 | **Nothing is half finished.** Take the next of the "again" list below: `necromancer` | **Every enemy of the first four areas who is not a knight or a boss has been done with Opus 5.6.** If a branch whose name begins with `foes-` is newer than this page, look at it first: it is a painter's unfinished work. |
 
-When the Slaver is in, everyone in the first four areas who is not a knight or a lord has been done with Opus 5.6.
 **See what the first remake did to the characters** in `pictures/next_eight_originals_above_today_below.png`: a red-hooded acolyte became a bald butcher, a horned witch with a great bone became a beggar with a sack, a necromancer in green became a grave digger. `pictures/blinker_and_fire_adept_old_and_new.png` shows how it is put right: the original's character at a glance, better drawn.
-The two robed magi are a good start for other robed ones: `tools/art/foes/redo/magi/_firepriest.mjs` (hood, cape, robe, stole) and `_dandy.mjs`, both on the robbers' body `redo/rogues/_men.mjs`.
+The four robed magi are a good start for other robed ones: `_firepriest.mjs` (hood, cape, robe, stole), `_dandy.mjs`, `_acolyte.mjs` (hood, coif, cape, robe, boots) and `_bonewitch.mjs` (old woman, long gown) in `tools/art/foes/redo/magi/`, all on the robbers' body `redo/rogues/_men.mjs`.
 
 ### Then, in this order
 1. **The 34 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
@@ -122,7 +121,7 @@ python tools/serve.py 8475     # leave it running in the background
 ```
 
 - **The original game** is revision `e9c2786`. On the owner's computer it is already checked out at `.claude/worktrees/foes-base`: read it, never change it. Elsewhere: `git worktree add ../foes-base e9c2786`.
-- To take over a half-finished branch: `git checkout -b foes-chainman origin/foes-chainman`, merge `origin/main` into it, then bake.
+- To take over a half-finished branch: `git checkout -b <branch> origin/<branch>`, merge `origin/main` into it, then bake.
 - For each group make a new branch `foes-<group>-<n>` from a fresh `origin/main` and push it at once, so other sessions see it is taken. Never name a branch `<area>-remake`: the room-art sessions claim areas that way.
 - Ports 8431, 8447 and 8448 belong to the session that wrote this, and other sessions hold more between 8410 and 8497. Before you trust a port, check that it serves YOUR files.
 - `cd` with the full quoted path in every command. The working folder tends to jump.
