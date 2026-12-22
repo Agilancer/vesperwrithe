@@ -152,7 +152,7 @@ export function guard(id){
   // Slide the support hand along the haft only as far as the elbow can follow.
   let slide=staff?9:-5;
   while(second&&Math.abs(slide)>0&&Math.hypot(edge(slide)[0]-back[0],edge(slide)[1]-back[1])>17.49)slide-=Math.sign(slide);
-  const front=second?edge(slide):pt(back,shield?(p.bash?19:11):watch?13:p.call?6:5,flat?0:(shield?10:8)-(p.call||0));
+  const front=second?edge(slide):pt(back,shield?(p.bash?19:skull?16:11):watch?13:p.call?6:5,flat?0:(shield?10:8)-(p.call||0));
   const distance=Math.hypot(front[0]-back[0],front[1]-back[1]);
   const farRoot=second&&distance>17.49?mix(back,front,1-17.49/distance):back;
   const farArm=ikp(farRoot,front,9,8.5,-1);
@@ -303,7 +303,7 @@ export function guard(id){
    if(flat)fit(field,pt(hip,-20,-4),pt(hip,9,-3));
    else {
     const shieldInk=skull?{...pal,1:P.black[1],2:P.black[2]}:iron?{...pal,2:P.grey[1],3:P.grey[2]}:pal;
-    stamp(field,offN,-6,-(tower?16:8),shieldInk,p.guard?-3:2);
+    stamp(field,offN,skull?-3:-6,-(tower?16:8),shieldInk,p.guard?-3:2);
     if(p.bash)for(const [dy,n] of [[-12,4],[-3,6],[7,4]])for(let i=0;i<n;i++){L.px(r(offN[0])+10+i,r(offN[1])+dy,steel[i<n-2?6:4]);L.px(r(offN[0])+10+i,r(offN[1])+dy+1,steel[4]);}
    }
   }

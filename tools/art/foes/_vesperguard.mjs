@@ -111,11 +111,12 @@ function lance(layer, hand, u, p) {
 // The pavise: a tall flat-topped board of dark planks bound in iron, a notch cut in its crown for the lance to rest in,
 // a raised ridge down its middle, its foot squared and shod with two short spikes to bite the floor; the order's gate
 // (a portcullis) in teal across the ridge, the oath-stone in a steel boss above it.
-const UP = -5;
+const UP = -5, TURN = process.env.GRIP === '1' ? 1 : 0.74;
 function shieldBrush(layer, { T, g, p }) {
-  const z = scaleNow(), center = p.drop ? T([p.drop[0] * z, -p.drop[1] * z]) : T(add(g.armF.hand, [6,UP], 1));
+  const z = scaleNow(), center = p.drop ? T([p.drop[0] * z, -p.drop[1] * z]) : T(add(g.armF.hand, [TURN < 1 ? 11 : 6,UP], 1));
   const down = dir(p.tilt || 0);
-  return brush(layer, center, [down[1],-down[0]], down);
+  // turned to the man he faces: the board drawn to three quarters of its width, held out ahead of the fist
+  return brush(layer, center, [down[1] * TURN,-down[0] * TURN], down);
 }
 function shield(layer, ctx) {
   const { p } = ctx, { fill, line } = shieldBrush(layer, ctx);
@@ -323,8 +324,8 @@ function clips() {
   const bash = clip(
     key(7,{ ...lock, w:125 }), key(14,{ ...cock, eye:1, glint:2 }),
     key(3,{ ...cock, hip:[-3,39], lean:12, afT:[24,42], tilt:0 }),
-    key(5,{ hip:[5,38], lean:24, afT:[37,40], anT:[-3,42], w:135, wBack:1, flare:9, rush:1, eye:1 },{ hit:[20,-72,37,59] }),
-    key(5,{ lean:19, afT:[32,39], w:133, wBack:1, flare:5, rush:2 },{ hit:[20,-71,32,58] }),
+    key(5,{ hip:[5,38], lean:24, afT:[37,40], anT:[-3,42], w:135, wBack:1, flare:9, rush:1, eye:1 },{ hit:[20+REACH,-72,37,59] }),
+    key(5,{ lean:19, afT:[32,39], w:133, wBack:1, flare:5, rush:2 },{ hit:[20+REACH,-71,32,58] }),
     key(12,{ lean:9, afT:[26,39], w:124 })
   );
   // Struck: the helm snaps back, the pavise is knocked wide and the lance flies up out of line.
@@ -373,7 +374,10 @@ function clips() {
   return { idle, walk, thrust, bash, block, charge, skewer, hurt, death };
 }
 
-const knight = rig.air(rig.kindOf(clips), { tuck:.55 });
+// the shield arm held out from the body: every pose that carries the shield has its far fist set that much further forward
+const held = (A, dx, on) => { for (const an of Object.values(A)) an.frames = an.frames.map((fr) => (fr.p.afT && fr.p.afT[0] > 0 && on(fr.p) ? { ...fr, p: { ...fr.p, afT: [fr.p.afT[0] + dx, fr.p.afT[1]] } } : fr)); return A; };
+const REACH = process.env.GRIP === '1' ? 0 : 5;
+const knight = rig.air(rig.kindOf(() => held(clips(), REACH, (p) => !p.drop)), { tuck:.55 });
 // As on the Vowblade, use master ink for the rig's mixed edge shades.
 const tones = new Set([0, INK, ...Object.values(FG).flat(), ...Object.values(HERO).flat(), ...PHOBOS.leather]);
 export const vesperguard = {
