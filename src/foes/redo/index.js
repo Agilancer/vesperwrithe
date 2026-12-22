@@ -27,6 +27,7 @@ import emberadept from './emberadept.js';
 import flagellant from './flagellant.js';
 import footman from './footman.js';
 import footpad from './footpad.js';
+import gallowshade from './gallowshade.js';
 import haemomancer from './haemomancer.js';
 import hangman from './hangman.js';
 import headsman from './headsman.js';
@@ -65,13 +66,14 @@ import vampbat from './vampbat.js';
 import wardweaver from './wardweaver.js';
 import wasp from './wasp.js';
 import waylayer from './waylayer.js';
+import willowisp from './willowisp.js';
 import witch from './witch.js';
 
 export const REDONE = [
   alchemist, apprentice, astrologer, augur, ballerina, batswarm, blindaugur, blinker, bloodacolyte, boltwarden,
   bonewitch, bramble, brander, broodmother, brute, butler, candlepage, convict, cultist, doll, dressform, emberadept,
-  flagellant, footman, footpad, haemomancer, hangman, headsman, hedgeknife, herald, hexer, illusionist, inquisitor,
-  ironwidow, jackbox, jester, lichpriest, maid, mandrake, marionette, moth, necromancer, pillory, poacher,
-  puppethand, rimemagus, rimescholar, screecher, scribe, seamstress, sporepod, starveling, stormcaller, stormmagus,
-  thistle, thurifer, tick, turnkey, valet, vampbat, wardweaver, wasp, waylayer, witch,
+  flagellant, footman, footpad, gallowshade, haemomancer, hangman, headsman, hedgeknife, herald, hexer, illusionist,
+  inquisitor, ironwidow, jackbox, jester, lichpriest, maid, mandrake, marionette, moth, necromancer, pillory,
+  poacher, puppethand, rimemagus, rimescholar, screecher, scribe, seamstress, sporepod, starveling, stormcaller,
+  stormmagus, thistle, thurifer, tick, turnkey, valet, vampbat, wardweaver, wasp, waylayer, willowisp, witch,
 ];
