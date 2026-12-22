@@ -6,7 +6,7 @@
 //   guard   seldom, at the sound of his swing: it draws everything in and is a clod of moss. A light blow only pushes it
 //           along; a heavy one that does not kill it turns it on its back, legs going
 import { go, twoBoxes, hears, breaks, drop } from './_insects.js';
-const HURT = [-10, -20, 13, 0], TCH = [-5, -12, 5, 0], HOLD = [-14, -20, 9, 2], FAT = [-12, -21, 14, 0], FTCH = [-5, -20, 5, 0];
+const HURT = [-10, -20, 13, 0], TCH = [-5, -12, 5, 0], HOLD = [-14, -20, 16, 2], FAT = [-12, -21, 14, 0], FTCH = [-5, -20, 5, 0];
 // is (x, y) within rx, ry of him (his body is a column 12 wide and about 50 tall above his feet)
 const touches = (p, x, y, rx, ry) => !p.dead && Math.abs(p.x - x) < 6 + rx && y > p.y - 50 - ry && y < p.y + ry;
 const creep = (e, F, cd) => { F.releaseToken(e); e.harmless = false; e.hurt = HURT; e.tch = TCH; if (cd !== undefined) e.cd = cd; go(e, 'walk', F, 'walk'); };
