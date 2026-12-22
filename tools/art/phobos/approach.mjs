@@ -283,3 +283,4 @@ function eyrie(r) { const B = mk(r, { ...S0, floor: 'crag', plat: 'boards' }), K
 
 const ROOM = { approach_2: castleGate, approach_3: passage, approach_4: barracksGate, approach_5: roadsFoot, approach_6: wardedGate, approach_7: lodge, approach_8: gildedGate, approach_9: casemate, approach_a: quarry, approach_b: tollPost, approach_c: switchbacks, approach_d: windlass, approach_e: gallery, approach_f: pinnacle, approach_g: gateLoft, approach_h: masonsLodge, approach_i: adit, approach_j: crysalWell, approach_k: eyrie, approach_l: postern, approach_m: coveredWay };
 export const has = (r) => !!ROOM[r.id], paint = (r) => ROOM[r.id](r);
+export { cauldron, chainDrum, greatEngine, bolts, cordwood };   // (pieces the castle's rooms use too)
