@@ -21,7 +21,7 @@ import { G, WEAPONS, HARD, xpFor, raise, clamp, rnd, irnd, storeSave } from './s
 import { held, pressed, touchActive, touchUI } from './input.js';
 import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy, ride } from './world.js';
 import { daisLift } from './shrines.js';
-import { T, TILE } from './rooms.js';
+import { T, TILE, deckHead } from './rooms.js';
 import { roomLv } from './castle.js';
 import { spawnFx, number, blood, scatter } from './fx.js';
 import { sfx } from './audio.js';
@@ -51,6 +51,17 @@ export function makePlayer(x, y) {
 }
 // his hurt box; in a lunge (a thrust or a heavy blow that carries the shoulders out past the feet) it goes forward with
 // the body, so what is drawn is what can be struck
+// The head of a stair flush in the floor he stands on (src/rooms.js deckHead), under him or within two tiles of him: where
+// it is, and the way down it. DOWN takes him to it and down it (below); a small mark in the floor shows it (drawStairMark).
+export function stairHead(p) {
+  if (!p.onGround || p.ride) return null; const r = G.room, tx = Math.floor(p.x / TILE), ty = Math.floor((p.y + 1) / TILE);
+  for (const k of [0, -1, 1, -2, 2]) { const t = r.at(tx + k, ty); if ((t === T.UP || t === T.DOWN) && deckHead(r, tx + k, ty)) return { x: (tx + k) * TILE + 8, y: ty * TILE, d: t === T.UP ? -1 : 1 }; }
+  return null;
+}
+export function drawStairMark(ctx, cx, cy) {
+  const p = G.player, h = p && !p.dead && !G.cut && !p.atk && stairHead(p); if (!h) return; const x = Math.round(h.x - cx), y = Math.round(h.y - cy) + 4 + (G.tick % 50 < 25 ? 0 : 1);
+  for (const [c, o] of [['#1a1020', 1], ['#e8b84a', 0]]) { ctx.fillStyle = c; for (let i = 0; i < 4; i++) { ctx.fillRect(x - 4 + i, y + i + o, 2, 2); ctx.fillRect(x + 3 - i, y + i + o, 2, 2); } }
+}
 export const hbox = (p) => {
   const h = p.state === 'slide' ? HT_SLIDE : p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT;
   let dx = 0; const an = p.atk && ART.atlases.hero && ART.atlases.hero.anims[linked(p) ? p.atk.link : p.atk.name];
@@ -256,10 +267,11 @@ export function updatePlayer() {
     const steer = !(p.kickT > 0 || p.flingT > 0 || p.state === 'slide' || p.state === 'dive' || p.state === 'grapple');
     if (!p.atk && p.state !== 'dash' && steer) {
       if (p.onGround && mv === p.face && Math.abs(p.vx) > 1) p.runT = (p.runT || 0) + 1; else if (p.onGround || mv !== p.face) p.runT = 0;
-      // DOWN at the head of a stair flush in the floor (or DOWN and the way it goes): he goes down it, for as long as it is held
-      if (p.onGround && held.down && !p.atk && (p.onDeck || (p.well && p.well === p.ride))) {
+      // DOWN by the head of a stair flush in the floor: he goes to it and down it, for as long as it is held
+      let head = null;
+      if (p.onGround && held.down && !p.atk && (p.onDeck || (p.well && p.well === p.ride) || (head = stairHead(p)))) {
         if (p.onDeck) { p.well = p.ride = p.deckKey; p.wellD = p.deckT === T.UP ? -1 : 1; p.onDeck = false; }
-        mv = p.wellD; if (p.face !== mv) { p.face = mv; turnTails(p, 0); } p.vx = mv * RUN * 0.8; p.skidT = p.turnT = 0; p.state = 'run';
+        mv = head ? Math.sign(head.x - p.x) || 1 : p.wellD; if (p.face !== mv) { p.face = mv; turnTails(p, 0); } p.vx = mv * RUN * 0.8; p.skidT = p.turnT = 0; p.state = 'run';
       }
       else if (p.onGround && held.down) { p.state = 'crouch'; p.vx = 0; p.skidT = 0; p.turnT = 0; if (mv && mv !== p.face) { p.face = mv; turnTails(p, 0); } }
       else {
