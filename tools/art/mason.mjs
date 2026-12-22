@@ -98,9 +98,10 @@ export class Mason {
       K.after.push((I) => { for (let x = nose[0]; x < nose[0] + nose[1]; x++) if (I.a(x, y)) I.px(x, y, st === 'iron' ? IR[hash(x, k) > 0.3 ? 5 : 4] : EDGE(I.get(x, y), x, y)); }); }
   }
   // what carries it, and its rail, on the wall behind him
-  under(f) {
+  // (S.railLast: the rails go up after all the masonry, so no other flight's arches take one away)
+  under(f, only) {
     const { d, X, Y, n } = f, st = f.st || this.S.stair, L = n * TILE, th = st === 'stone' ? 15 : 11, s = (x) => (d > 0 ? x + 0.5 - X : X - x - 0.5), line = (x) => Y - s(x), K = this.K, S = this.S, kind = this.unders[f.x + ',' + f.y] ?? f.under ?? S.under, x0 = d > 0 ? X : X - L, x1 = d > 0 ? X + L : X;
-    if (kind === 'arches' || kind === 'wall') {
+    if (only) { /* its rail alone */ } else if (kind === 'arches' || kind === 'wall') {
       const fy = new Float32Array(this.P.W); for (let x = max(0, x0); x < min(this.P.W, x1); x++) fy[x] = this.footUnder(x, line(x) + th); const holes = [], uz = f.uz || 0;   // (uz: this flight's masonry stands so far out before the wall's own arcade, with a back of its own in its arches)
       if (kind === 'arches') { const mod = 76; for (let a = 10; a + 40 < L; a += mod) { const w = min(mod - 16, L - a - 6), lo = d > 0 ? X + a : X - a - w, cx = lo + w / 2, F0 = this.footUnder(cx, line(cx) + th + 2), h = F0 - (d > 0 ? line(lo) : line(lo + w)) - th - 10; if (h > 26 && w > 30) holes.push({ cx, F0, w, h, G: arch(cx, F0, w, h, 0.7) }); } } for (const [cx, w, h, p = 0.5] of f.holes || []) { const F0 = this.footUnder(cx, line(cx) + th + 2); holes.push({ cx, F0, w, h, G: arch(cx, F0, w, h, p), p }); }
       const IN = (x, y) => x >= x0 && x < x1 && s(x) < L && y >= line(x) + th - 4 && y < fy[x] && !holes.some((q) => q.G(x, y));
@@ -108,7 +109,7 @@ export class Mason {
       K.tint((x, y) => { if (!IN(x, y)) return 0; const e = y - line(x) - th; return e < 9 ? -0.9 * (1 - e / 9) : 0; });
     } else if (kind === 'corbels') { for (let a = 22; a < L; a += 32) { const x = d > 0 ? X + a : X - a, y = line(x) + th - 4; for (let j = 0; j < 3; j++) K.slab(quad(x - 7 + j, y + j * 6, 14 - j * 2, 6), S.trim, { z: 9 - j * 3, bev: 1.6, h: 2.2, t: -j * 0.3 }); }
     } else if (kind === 'posts') { for (let a = 40; a < L - 8; a += 74) { const x = d > 0 ? X + a : X - a, y = line(x) + th - 2, F0 = this.floorUnder(x, y + 4); if (F0 - y < 14 || F0 - y > 260 || (f.clear || []).some(([a0, a1]) => x > a0 && x < a1)) continue; K.timber(x, y, x, F0, 8, WD.oak, { sq: 1, z: 2, wob: 0.3 }); K.slab(quad(x - 6, F0 - 5, 12, 5), S.trim, { z: 5, bev: 1.6 }); if (F0 - y > 44) K.timber(x, y + 34, x + d * 26, line(x + d * 26) + th, 5, WD.dark, { sq: 1, z: 3, wob: 0.2 }); } }
-    const rail = f.rail ?? S.rail, up = f.lift ?? S.lift ?? 0; if (rail === 'none') return; const hgt = 27, mt = rail === 'timber' ? WD.oak : S.metal || M.iron, w = rail === 'timber' ? 3.4 : 2; for (let a = f.low ? 12 - (rail === 'timber' ? 48 : 48) : 12; a < L; a += rail === 'timber' ? 16 : 24) { const x = d > 0 ? X + a : X - a; K.timber(x, line(x) + 2, x, line(x) - hgt, w, mt, { z: 8 + up, wob: 0, rough: 0, sq: rail === 'timber' ? 1 : 0 }); }
+    const rail = f.rail ?? S.rail, up = f.lift ?? S.lift ?? 0; if (rail === 'none' || (S.railLast && !only)) return; const hgt = 27, mt = rail === 'timber' ? WD.oak : S.metal || M.iron, w = rail === 'timber' ? 3.4 : 2; for (let a = f.low ? 12 - (rail === 'timber' ? 48 : 48) : 12; a < L; a += rail === 'timber' ? 16 : 24) { const x = d > 0 ? X + a : X - a; K.timber(x, line(x) + 2, x, line(x) - hgt, w, mt, { z: 8 + up, wob: 0, rough: 0, sq: rail === 'timber' ? 1 : 0 }); }
     const p = (a) => [d > 0 ? X + a : X - a, Y - a - hgt]; const a0 = f.low ? -44 : 6; K.timber(...p(a0), ...p(L - 2), rail === 'timber' ? 4.4 : 3, mt, { z: 11 + up, wob: 0, rough: 0, sq: 1, t: 0.9 }); if (rail === 'iron') K.timber(p(a0 + 2)[0], p(a0 + 2)[1] + 13, p(L - 4)[0], p(L - 4)[1] + 13, 1.8, mt, { z: 9 + up, wob: 0, rough: 0 });
     // a post at its foot and at its head: never half way, where it runs on through a floor
     for (const [a, fy] of [...(f.low ? [] : [[4, Y + 2]]), ...(f.high ? [] : [[L - 1, Y - L + 2]])]) { const [x, y] = p(a); K.timber(x, fy, x, y - 5, 6, mt, { z: 9 + up, wob: 0, rough: 0, sq: 1 }); K.slab(disc(x, y - 7, 4), rail === 'timber' ? WD.pale : mt, { box: [x - 5, y - 12, x + 5, y - 2], z: 12 + up, bev: 3, h: 4 }); }
@@ -144,7 +145,7 @@ export class Mason {
     if (!lo) { const cx = west ? 0 : W, cy = top - 9, R0 = 14, R1 = 22; K.field([cx - R1 - 1, cy - R1 - 1, cx + R1 + 1, cy], (x, y) => { const q = hypot(x + 0.5 - cx, y + 0.5 - cy); return y < cy && q < R1 && q >= R0; }, (x, y) => { const q = hypot(x + 0.5 - cx, y + 0.5 - cy); return 13 + min(q - R0, R1 - q, 2); }, S.trim, { t: (x, y) => { const a = (atan2(cy - y, abs(x + 0.5 - cx)) / (PI / 2)) * 4; return a % 1 < 0.1 ? -1.5 : floor(a) % 2 ? 0.2 : -0.3; } }); K.field([cx - R0, cy - R0, cx + R0, cy], (x, y) => y < cy && hypot(x + 0.5 - cx, y + 0.5 - cy) < R0, () => 4, C.deep, {}); }
   }
   // ---- done: the pictures, and what the game shows alive in them
-  back() { this.gateReveals(); for (const f of this.flights) this.under(f); this.bearers(); const H = this.K.hung; this.K.hung = null; for (const g of H || []) g(); this.K.put('back', { moon: this.S.moon }); for (const f of this.late) f(); return this; }
+  back() { this.gateReveals(); for (const f of this.flights) this.under(f); if (this.S.railLast) for (const f of this.flights) this.under(f, 1); this.bearers(); const H = this.K.hung; this.K.hung = null; for (const g of H || []) g(); this.K.put('back', { moon: this.S.moon }); for (const f of this.late) f(); return this; }
   // what each candle of the room lights, kept apart from the picture: a patch for the wall behind and one for the masonry,
   // laid over them while it burns (tools/bake_rooms.mjs, src/enemies.js drawPools)
   pools() { const R = 104, out = [], { P } = this; for (const e of this.r.ents.filter((q) => q.type === 'candle')) { const l = { in: this.storey(e.x, e.y - 30), x: e.x, y: e.y - 32, z: 26, r: 98, k: 1.25, key: 1, rake: 1 }, p = { at: [e.x, e.y] };
