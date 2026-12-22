@@ -19,13 +19,15 @@
 //                             the arches of a room that has a roof, so it falls behind the walls and nothing of it lands)
 //   wisps   [x, y]            corpse-lights over old graves: they draw off from him, and go out if he comes up with one
 //   wells, orrery, held, arcs, motes, glints   what the mages' wards do (src/wardair.js)
+//   masque  [x, y, w, h]      a tall glass on a ballroom's wall, x its middle and y its foot: couples go by in it, waltzing, who are
+//                             not in the room
 //   horses  [x, y]            a stable's horses, looking out over their half doors (src/townair.js)
 // All of it is read off the simulation clock (only the birds and the corpse-lights remember anything). It is drawn behind everyone,
 // under 200 rectangles a frame, and not at all when the system asks for less motion.
 import { G } from './state.js';
 import { TILE, T } from './rooms.js';
 import { tile } from './world.js';
-import { need } from './assets.js';
+import { need, draw } from './assets.js';
 import { box, halo, crow, wisp, FLAME, ASH, MOON } from './woodair.js';
 import { smokes, chimneys, moths, fogs, puff, horses } from './townair.js';
 import { wardAir } from './wardair.js';
@@ -89,6 +91,13 @@ function steam(g, [x0, y0, w], n, t, cx, cy) {
   const X = x0 - cx, Y = y0 - cy; if (X < -w || X > G.ww + w || Y < -8 || Y > G.wh + 60) return;
   for (let i = 0, N = 2 + round(w / 16); i < N; i++) { const L = 170 + (i * 41) % 80, q = t / L + hash(i, n + 3), m = floor(q), u = frac(q), k = hash(m, i + n * 3); g.globalAlpha = u < 0.2 ? 0.3 : u < 0.6 ? 0.36 : u < 0.8 ? 0.22 : 0.11; puff(g, round(2 + u * (4 + k * 5)), ((m % 3) + 3) % 3, round(X + (k - 0.5) * w + sin(u * 5 + k * 9) * 5), round(Y + 2 - u * (26 + k * 34))); } g.globalAlpha = 1;
 }
+// the dancers in the glass: they go across it turning, a slow three to the bar, and nobody stands before it
+function masque(g, [x0, y0, w, h], n, t, cx, cy) {   // (tools/art/waltz.mjs: three couples, each at the eight points of a turn)
+  const X = x0 - cx, Y = y0 - cy; if (X < -w || X > G.ww + w || Y < 0 || Y > G.wh + h) return; g.save(); g.beginPath(); g.rect(round(X - w / 2 + 2), round(Y - h * 0.7), w - 4, round(h * 0.7) - 3); g.clip();
+  for (const i of [1, 0]) { const L = 460 + i * 170 + n * 23, q = t / L + hash(i, n + 1), m = floor(q), u = q - m, k = hash(m, i + n * 5); if (k > 0.8) continue; const d = k > 0.4 ? 1 : -1, turn = floor(t / 9 + i * 3 + n) & 7;
+    draw(g, 'townair', `waltz_${floor(hash(m, n + i + 3) * 3)}_${d > 0 ? turn : 7 - turn}`, round(X + d * (u - 0.5) * (w + 84)), round(Y - 5 - i * 7 - (turn & 1))); }
+  g.restore();
+}
 // a pigeon: standing, pecking, its wings up, its wings down (runs of [x, y, length, shade], facing right)
 const POSE = [['.....bb......', '....cbbb.....', '....ccbba....', 'aaccddcb.....', 'aaacdddcc....', '....cccc.....', '.....a.a.....'], ['.............', '...bbbb......', 'aaccddcb.....', 'aaacdddcb....', '....ccccbb...', '....a.a.bbb..', '.........ba..'], ['.....dd......', '....cddd.....', '.....ccd.....', 'aabccccbb....', 'aaabbccbba...', '....bbb......', '.............'], ['.............', 'aabbbbbbb....', 'aaabccccbba..', '....bccc.....', '.....cdd.....', '......dd.....', '.............']].map((P) => P.flatMap((s, y) => [...s.matchAll(/([a-d])\1*/g)].map((m) => [m.index - 6, y - 7, m[0].length, 'abcd'.indexOf(m[1])])));
 // (each is one small picture, made the first time it is wanted: twenty-four of 14 x 7, and that is all there can be)
@@ -119,7 +128,7 @@ function rain(g, [x0, x1, out], t, cx, cy) {
 }
 // a fall: out over its lip, drawing in as it drops and coming apart low down, each in its own place; what it throws up where it lands. A broad one hangs
 // painted in the room (its last word 1: sheet in tools/art/phobos/dyeworks.mjs), and only what moves in it is laid here
-const FALL = { water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'] };
+const FALL = { water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'], slate: ['#1c224e', '#38467c', '#4f6094', '#b9c4d6'] };
 function fall(g, [x0, y0, y1, w, k, laid], n, t, cx, cy) {
   const X = round(x0 - w / 2 - cx), Y = y0 - cy, h = y1 - y0, R = FALL[k] || FALL.water; if (X < -30 || X > G.ww + 30 || Y > G.wh || Y + h < -10) return;
   if (laid) { for (let i = 0, N = min(22, max(4, floor((h * w) / 420))); i < N; i++) { const v = 2.4 + hash(i, n) * 1.2, L = 9 + floor(hash(n, i) * 16), y = round((hash(i, 7) * h + t * v) % (h + L)) - L, a = max(3, y), b = min(h, y + L), q = i % 4; if (b > a) box(g, R[q === 0 ? 3 : q === 3 ? 0 : 2], X + 2 + floor(hash(i, n + 3) * (w - 4)), Y + a, q === 3 ? 2 : 1, b - a); }
@@ -139,7 +148,7 @@ export function drawCityAir(g, cx, cy) {
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
   g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
-  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
+  (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.masque || []).forEach((q, n) => masque(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
   for (const s of A.feathers || []) feathers(g, s, t, cx, cy); for (const s of A.rain || []) if (!s[2]) rain(g, s, t, cx, cy); for (const w of birds.W) wisp(g, w, t, cx, cy); for (const c of birds.L) crow(g, c, t, cx, cy); for (const f of birds.D) doves(g, f, t, cx, cy); wardAir(g, A, t, cx, cy); g.restore();
