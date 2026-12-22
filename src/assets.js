@@ -1,10 +1,24 @@
 import {alternate} from './bosses/selection.js';
 // Loads the baked art (assets/art.json + PNG atlases and room strips) and draws frames from it.
-// Everything is small pixel art: the whole game is well under a megabyte, so phones have nothing to fear.
+// The files are small, but unpacked they are not: what is held is bounded (docs/MEMORY.md).
 export const ART = { atlases: {}, rooms: {}, sky: {} };
 const BASE = 'assets/';
 
-const loadImg = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('missing ' + src)); im.src = BASE + src; });
+// A page short of memory (a console gives an app 1 GB, the browser and all: docs/MEMORY.md) or a dropped connection refuses
+// a picture that is there: every picture is asked for again, three times over about four seconds, before it is given up.
+const AGAIN = [250, 900, 2800];
+export function askPic(url, ok, no, k = 0) {
+  const im = new Image(); im.onload = () => ok(im);
+  im.onerror = () => { if (k < AGAIN.length) setTimeout(() => askPic(url, ok, no, k + 1), AGAIN[k]); else no(); };
+  im.src = url;
+}
+export async function askJson(url, k = 0) {
+  try { const r = await fetch(url); if (!r.ok) throw new Error(r.status + ' ' + url); return await r.json(); }
+  catch (e) { if (k >= AGAIN.length) throw e; await new Promise((r) => setTimeout(r, AGAIN[k])); return askJson(url, k + 1); }
+}
+// a console's browser: it holds less still (?lean=1 tries it anywhere)
+export const LEAN = typeof location !== 'undefined' && (/Xbox|PlayStation|Nintendo/i.test(navigator.userAgent) || /[?&]lean=1/.test(location.search));
+const loadImg = (src) => new Promise((res, rej) => askPic(BASE + src, res, () => rej(new Error('missing ' + src))));
 export const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 // ---- ordered dither, the only kind of transparency the game uses: every pixel is a palette colour or it is not drawn
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -22,7 +36,7 @@ export function tinted(img, color) { const c = canvasOf(img.width, img.height), 
 export const mirrored = (img) => { const c = canvasOf(img.width, img.height), x = c.getContext('2d'); x.translate(img.width, 0); x.scale(-1, 1); x.drawImage(img, 0, 0); return c; };
 
 export async function loadArt(onProgress = () => {}) {
-  const data = await (await fetch(BASE + 'art.json')).json();
+  const data = await askJson(BASE + 'art.json');
   if (alternate) Object.assign(data.atlases, await (await fetch(BASE + 'encounters.json')).json());
   ART.palette = data.palette || null;
   const jobs = []; let done = 0; const tick = () => onProgress(++done / jobs.length);
@@ -36,16 +50,32 @@ export async function loadArt(onProgress = () => {}) {
 
 // ---- atlases loaded only when wanted (foes, bosses, arms, spell effects): `need(name)` is true once it is ready and
 // starts the load if it is not. Lazy atlases are flipped and tinted a frame at a time, and the least lately drawn are
-// let go past a dozen, so a phone never holds every foe in the castle at once.
-const LAZY = {}, MAXLAZY = 12;
+// let go past a dozen, or past ROOM bytes of them (one lord's sheet is 16 MB), so a phone or a console never holds every
+// foe in the castle at once. One drawn or asked for in the last KEEP ms stays whatever it weighs.
+const LAZY = {}, MAXLAZY = 12, ROOM = (LEAN ? 64 : 128) << 20, KEEP = 4000;
+function trimLazy() {
+  const now = performance.now(), live = Object.keys(ART.atlases).filter((k) => LAZY[k]).sort((x, y) => ART.atlases[x].used - ART.atlases[y].used);
+  const size = (k) => { const im = ART.atlases[k].img; return im.width * im.height * 4; };
+  let n = live.length, held = live.reduce((s, k) => s + size(k), 0);
+  for (const k of live) {
+    if (n <= MAXLAZY && held <= ROOM) break; const o = ART.atlases[k]; if (n <= MAXLAZY && now - o.used < KEEP) break;
+    held -= size(k); n--; o.img = o.fc = o.tints = null; delete ART.atlases[k];
+  }
+}
+// at every room's door (src/world.js enterRoom): the frames cut and tinted in the last room go (they are cut again as they
+// are drawn), and the sheets over the measure. `lost`: a browser that dropped its canvases has blanked the mirrored sheets too.
+export function trimArt(lost = false) {
+  for (const [k, a] of Object.entries(ART.atlases)) { if (LAZY[k]) { a.fc = {}; a.warm = false; } else if (lost && k.includes('@')) delete ART.atlases[k]; else if (lost && a.flip && a.img) { a.flip = mirrored(a.img); a.tints = {}; } }
+  trimLazy();
+}
 export function need(name) {
   if (ART.atlases[name]) { ART.atlases[name].used = performance.now(); return true; }
-  const a = LAZY[name]; if (!a || a.loading) return false;
+  const a = LAZY[name]; if (!a || a.loading || a.again > performance.now()) return false;
   a.loading = true;
   loadImg(a.src).then((im) => {
     a.loading = false; a.img = im; a.flip = null; a.tints = {}; a.fc = {}; a.used = performance.now(); ART.atlases[name] = a;
-    const live = Object.keys(ART.atlases).filter((k) => LAZY[k]); if (live.length > MAXLAZY) { live.sort((x, y) => ART.atlases[x].used - ART.atlases[y].used); for (const k of live.slice(0, live.length - MAXLAZY)) { const o = ART.atlases[k]; o.img = o.fc = o.tints = null; delete ART.atlases[k]; } }
-  }, () => { a.loading = false; });
+    trimLazy();
+  }, () => { a.loading = false; a.again = performance.now() + 3000; });   // (it is wanted every tick: not asked for sixty times a second)
   return false;
 }
 export const isLazy = (name) => !!LAZY[name];

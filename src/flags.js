@@ -470,6 +470,8 @@ function evict() {
     for (const q of F.cloths) { q.dead = true; q.ready = false; if (q.rest) q.rest.width = 0; if (q.c) q.c.width = 0; }
   }
 }
+// every cloth let go (its canvases were blanked: src/world.js repaintAll); each is cut again as its room is painted
+export function dropFlags() { for (const F of CACHE.values()) for (const q of F.cloths) { q.dead = true; q.ready = false; } CACHE.clear(); held = 0; }
 const seedOf = (key) => [...key].reduce((v, ch) => (v * 31 + ch.charCodeAt(0)) >>> 0, 7);
 function flagOf(key, variant, specs, im, sx, sy, w, h, flip, lean) {
   const ck = key + '|' + variant + '|' + flip + '|' + lean; let F = CACHE.get(ck);

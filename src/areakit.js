@@ -10,9 +10,9 @@ import { prepared, furnish, skylineRoof } from './landmarks.js';
 //   r.props  [{ ref, x, y, layer, flip, dim }]   pieces at a point (px): ref = 'group/key' or 'area:group/key'
 //   r.pl     { 'x,y': kind }                which of the library's ledges a run of T.PLAT is
 // Back layers are held down toward the ink ("two or three steps darker than anything you can touch"). Pieces load one by
-// one as rooms want them, so a phone holds only what is near.
+// one as rooms want them, and those no room has wanted for two doors are let go (sweepKit), so a phone holds only what is near.
 import { propFires, bandFires } from './hearths.js';
-import { ART, draw, canvasOf, need, atlasMeta } from './assets.js';
+import { ART, draw, canvasOf, need, atlasMeta, askPic, askJson } from './assets.js';
 import { TILE, T } from './rooms.js';
 import { G } from './state.js';
 import { drawMoon, roofline, moonShows } from './moon.js';
@@ -23,7 +23,7 @@ const LIBS = {}, INK = '#140d1f';
 function libOf(area) {
   let L = LIBS[area]; if (L) return L;
   L = LIBS[area] = { man: null, img: {}, dim: {} };
-  fetch(`assets/${area}/manifest.json`).then((r) => r.json()).then((m) => { L.man = m.groups; }).catch(() => { L.man = {}; });
+  askJson(`assets/${area}/manifest.json`).then((m) => { L.man = m.groups; }).catch(() => { L.man = {}; L.lost = true; });
   return L;
 }
 const split = (ref, area) => { const i = ref.indexOf(':'), a = i < 0 ? area : ref.slice(0, i), [g, k] = (i < 0 ? ref : ref.slice(i + 1)).split('/'); return [a, g, k]; };
@@ -35,15 +35,26 @@ export const handDressed = (r) => !r.kit && !!(r.walls?.length || r.bands?.lengt
 // the picture of a piece, or null while it loads; meta(ref) its manifest entry
 function pic(ref, area) {
   const [a, g, k] = split(ref, area), L = libOf(a), key = g + '/' + k; let e = L.img[key];
-  if (!e) { e = L.img[key] = { im: null }; const im = new Image(); im.onload = () => { e.im = im; }; im.onerror = () => { e.im = canvasOf(1, 1); }; im.src = `assets/${a}/${g}/${k}.png`; }
-  return e.im;
+  if (!e) { e = L.img[key] = { im: null, at: visit }; askPic(`assets/${a}/${g}/${k}.png`, (im) => { e.im = im; }, () => { e.im = canvasOf(1, 1); e.lost = true; }); }
+  e.at = visit; return e.im;
+}
+// At every room's door (src/world.js enterRoom): a piece not asked for in this visit or the two before goes, its dimmed
+// copies one visit sooner, and one that could not be had is forgotten, to be asked for afresh. `all`: every dimmed copy (a
+// browser that dropped its canvases has blanked them).
+let visit = 0;
+export function sweepKit(all = false) {
+  if (!all) visit++;
+  for (const a of Object.keys(LIBS)) { const L = LIBS[a];
+    for (const [k, c] of Object.entries(L.dim)) if (all || c.at < visit - 1) { delete L.dim[k]; c.width = c.height = 0; }
+    for (const [k, e] of Object.entries(L.img)) if (e.lost || (e.im && e.at < visit - 2)) delete L.img[k];
+    if (L.lost) delete LIBS[a]; }
 }
 const meta = (ref, area) => { const [a, g, k] = split(ref, area), L = libOf(a); return L.man && L.man[g] ? L.man[g][k] || null : null; };
 function dimmed(ref, area, t) {
   const im = pic(ref, area); if (!im || !t) return im;
-  const [a, g, k] = split(ref, area), L = libOf(a), key = g + '/' + k + '|' + t; let c = L.dim[key]; if (c) return c;
+  const [a, g, k] = split(ref, area), L = libOf(a), key = g + '/' + k + '|' + t; let c = L.dim[key]; if (c) { c.at = visit; return c; }
   c = canvasOf(im.width, im.height); const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = t; x.fillStyle = INK; x.fillRect(0, 0, c.width, c.height);
-  return (L.dim[key] = c);
+  c.at = visit; return (L.dim[key] = c);
 }
 export const kitPic = dimmed;
 export const kitMeta = meta;    // a piece's manifest entry (its size and anchor), for what a scenario stands in a room (src/scenario.js)

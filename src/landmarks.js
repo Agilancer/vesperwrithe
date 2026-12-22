@@ -7,17 +7,15 @@ import { commissions } from './districts.js';
 import { open, phase, exposed, bayOf, modeOf, handBay, placed } from './plates.js';   // where the plate's pieces hang, clear of the stairs
 import { skyTile } from './flags.js';   // the pennants on the far towers wave (src/flags.js)
 export { exposed };   // (src/flags.js asks it here)
+import { askPic } from './assets.js';
 const plates = new Map();
 export function prepared(r) {
   const k = r.theme;
   if (!Object.hasOwn(commissions, k)) return true;
   let p = plates.get(k);
   if (p) { plates.delete(k); plates.set(k, p); return p.done; }
-  const im = new Image();
-  p = { im, done: false }; plates.set(k, p);
-  im.onload = () => { p.done = true; p.oneBay = sameBays(im); };
-  im.onerror = () => { p.im = null; p.done = true; };
-  im.src = 'assets/landmarks/' + k + '.png';
+  const q = p = { im: null, done: false }; plates.set(k, p);
+  askPic('assets/landmarks/' + k + '.png', (im) => { q.im = im; q.done = true; q.oneBay = sameBays(im); }, () => { q.done = true; if (plates.get(k) === q) setTimeout(() => plates.delete(k), 5000); });   // (given up: asked for afresh in a later room)
   if (plates.size > 3) plates.delete(plates.keys().next().value);
   return false;
 }
