@@ -33,7 +33,7 @@ export default {
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       const adx = Math.abs(F.dx(e)), dy = F.dy(e), level = dy > -40 && dy < 24;
-      if (!e.veil && !e.veilCd && p.atk && adx < 70 && level) { F.releaseToken(e); F.face(e); go(e, F, 'cense'); e.veilCd = 360; return; }   // his blade is coming: the veil
+      if (!e.veil && !e.veilCd && p.atk && adx < 82 && level) { F.releaseToken(e); F.face(e); go(e, F, 'cense'); e.veilCd = 360; return; }   // his blade is coming: the veil
       if (e.veil > 0) { F.face(e); if (adx < 60) { if (s !== 'back') go(e, F, 'back'); if (F.step(e, -e.face * 0.5)) rest(e, F); } else if (s !== 'idle') go(e, F, 'idle'); return; }   // inside it he only gives ground
       if (adx > 40) { F.face(e); if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.5)) rest(e, F); return; }
       if (s !== 'idle') go(e, F, 'idle'); F.face(e);

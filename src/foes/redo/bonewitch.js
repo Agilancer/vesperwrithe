@@ -35,7 +35,7 @@ export default {
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       const adx = Math.abs(F.dx(e)), dy = F.dy(e);
-      if (!e.cage && !e.cageCd && p.atk && adx < 66 && Math.abs(dy) < 50) { F.releaseToken(e); F.face(e); go(e, F, 'cage'); e.cage = 3; e.cageT = 180; e.cageCd = 300; F.sfx('clank'); return; }   // his blade is coming: the cage
+      if (!e.cage && !e.cageCd && p.atk && adx < 78 && Math.abs(dy) < 50) { F.releaseToken(e); F.face(e); go(e, F, 'cage'); e.cage = 3; e.cageT = 180; e.cageCd = 300; F.sfx('clank'); return; }   // his blade is coming: the cage
       if (adx < 36 && dy > -34 && dy < 24) { F.face(e); if (s !== 'idle') go(e, F, 'idle'); if (e.cd <= 0 && F.engage(e, 'attack')) { go(e, F, 'attack'); e.cd = F.irnd(50, 80); } return; }
       if (e.cage > 0) { F.face(e); if (s !== 'idle') go(e, F, 'idle'); }
       else if (adx > 180) { F.face(e); if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.5)) rest(e, F); return; }
@@ -45,7 +45,7 @@ export default {
       const jaw = (e.turn & 1) === 1 && Math.abs(dy) < 30;
       if (jaw ? F.claimToken(e, 1, 150, 'ranged') : F.claimToken(e, 1, 150, 'ranged')) { go(e, F, jaw ? 'jaw' : 'curse'); e.turn++; e.cd2 = F.irnd(130, 180); } else e.cd2 = F.irnd(12, 24);
     } else if (s === 'attack') {
-      if (key && i === 2) F.telegraph(e, 'glint', 12, { hold: false });
+      if (key && i === 2) F.telegraph(e, 'glint', 21, { hold: false, tip: [0, -55, 0, 0], socket: true });
       if (key && i === 4) { F.sfx('swing'); F.step(e, e.face * 5); }
       if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i])) e.hd = true;
       if (F.done(e)) rest(e, F);

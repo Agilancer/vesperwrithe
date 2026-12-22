@@ -78,7 +78,7 @@ export function bakeKind() {
       walk: clip(K, 'walk', 6, [5, 4, 4, 4, 4, 5], key, { loop: true }),
       jump: clip(K, 'jump', 3, [6, 8, 8], key),
       land: clip(K, 'land', 2, [4, 6], key),
-      topple: clip(K, 'topple', 7, [8, 14, 3, 3, 30, 6, 8], key, { live: [2, 3], ev: { 3: 'thump' } }),
+      topple: clip(K, 'topple', 7, [10, 31, 3, 3, 30, 6, 8], key, { live: [2, 3], ev: { 3: 'thump' } }),
       pins: clip(K, 'pins', 9, [4, 5, 10, 3, 3, 3, 5, 5, 4], key, { ev: { 3: 'pin', 4: 'pin', 5: 'pin' } }),
       hurt: clip(K, 'hurt', 3, [3, 6, 6], key),
       death: clip(K, 'death', 8, [4, 5, 4, 4, 6, 6, 7, 17], key, { ev: { 4: 'thump' } }),

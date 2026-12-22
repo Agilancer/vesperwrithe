@@ -124,7 +124,7 @@ export function bakeKind() {
       back: clip(K, 'back', 8, 4, key, { loop: true }),
       jump: clip(K, 'jump', 3, [6, 8, 8], key),
       land: clip(K, 'land', 2, [4, 6], key),
-      kick: clip(K, 'kick', 8, [4, 5, 9, 3, 5, 5, 5, 4], key, { live: [3, 4] }),
+      kick: clip(K, 'kick', 8, [4, 6, 15, 3, 5, 5, 5, 4], key, { live: [3, 4] }),
       hoist: clip(K, 'hoist', 9, [3, 4, 5, 9, 3, 5, 6, 6, 5], key, { live: [5, 6] }),
       drop: clip(K, 'drop', 7, [3, 3, 4, 13, 3, 5, 15], key, { ev: { 2: 'clatter' } }),
       up: clip(K, 'up', 4, [4, 4, 6, 8], key),

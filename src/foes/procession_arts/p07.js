@@ -84,7 +84,7 @@ export default {
       if (fr === 6 && e.utS === 1) { e.utS = 2; F.sfx('rise'); F.shake(2); }
     } else e.utS = 0;
     // he swings at her from close: she goes under
-    if (free(e) && !e.sinkCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 66 && Math.abs(p.y - e.y) < 44) {
+    if (free(e) && !e.sinkCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 78 && Math.abs(p.y - e.y) < 44) {
       e.sinkCd = 260; e.evade = Math.max(e.evade || 0, 110); X.act(e, F, 'sink'); F.sfx('hiss'); F.debris(e.x, e.y - 4, 6, [WAT[2], WAT[3], WAT[4]]); return true;
     }
     return false;

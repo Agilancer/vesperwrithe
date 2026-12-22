@@ -83,7 +83,7 @@ function free(e, F) {
   const p = F.p;
   if (!F.aware(e) || p.dead) { if (e.state !== 'idle') rest(e, F); return; }
   const dx = F.dx(e), adx = Math.abs(dx);
-  const swung = p.atk && adx < 76 && Math.abs(F.dy(e)) < 44;
+  const swung = p.atk && adx < 88 && Math.abs(F.dy(e)) < 44;
   if (!e.wcd && (swung || adx < 46) && Math.abs(F.dy(e)) < 44) { F.face(e); if (wall(e, F)) return; }
   if (e.state === 'flee' || e.state === 'drift') {
     if (--e.drT <= 0 || !F.walk(e, SPEED)) { F.face(e); rest(e, F); e.drCd = F.irnd(24, 48); }

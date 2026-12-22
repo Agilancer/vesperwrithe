@@ -72,7 +72,7 @@ export default {
       return false;
     }
     // he swings at its face from close: the ward comes down
-    if (free(e) && !e.bowCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 72 && Math.abs(p.y - e.y) < 44 && (p.x - e.x) * e.face > 0) {
+    if (free(e) && !e.bowCd && p.atk && !p.dead && Math.abs(p.x - e.x) < 84 && Math.abs(p.y - e.y) < 44 && (p.x - e.x) * e.face > 0) {
       e.bowCd = 220; e.bowHit = 0; e.evade = Math.max(e.evade || 0, 70); X.act(e, F, 'bow'); F.sfx('creak'); return true;
     }
     return false;
