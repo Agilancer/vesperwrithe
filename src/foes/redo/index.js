@@ -1,0 +1,12 @@
+// The kinds of the old families that have been remade from scratch: one module each (src/foes/redo/<kind>.js: kind,
+// stats it changes, cloth, flame, and its own init / think / hit / die / draw), painted by
+// tools/art/foes/redo/<family>/<kind>.mjs. Pure modules: nothing here imports the engine.
+//
+// WORKSHOP FORM (not the form that ships): each is loaded on its own so that one painter's half-written module cannot
+// stop the game for the others. The shipped file imports the finished modules statically.
+const LIST = ['witch', 'hexer', 'cultist', 'alchemist'];
+export const REDONE = [];
+for (const k of LIST) {
+  try { const m = (await import('./' + k + '.js')).default; if (m) REDONE.push(m); }   // (a stub exports null: not begun)
+  catch (e) { console.warn('remade foe ' + k + ' did not load: ' + e.message); }
+}
