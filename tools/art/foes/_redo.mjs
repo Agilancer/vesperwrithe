@@ -11,9 +11,11 @@ import { Atlas } from '../px.mjs';
 
 const colors = new Set(); (function add(o) { if (typeof o === 'number') colors.add(o); else if (o && typeof o === 'object') Object.values(o).forEach(add); })(palette);
 export const redoKinds = (family) => { const d = new URL(`./redo/${family}/`, import.meta.url); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).map((f) => f.slice(0, -4)) : []; };
-export async function applyRedo(r, family, only) {
+// `pick`: the kinds to paint, when not the whole family
+export async function applyRedo(r, family, only, pick) {
   const done = [];
   for (const kind of redoKinds(family)) {
+    if (pick && !pick.includes(kind)) continue;
     let out; try { out = await (await import(new URL(`./redo/${family}/${kind}.mjs`, import.meta.url))).bakeKind(); }
     catch (e) { if (only === kind) throw e; console.warn(`  redo ${kind} did not bake (${e.message.split('\n')[0]}): the family's own art stands for it`); continue; }
     // what only this kind used of the family's sheet goes
