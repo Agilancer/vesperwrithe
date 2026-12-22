@@ -1,0 +1,36 @@
+# B10 round 1: the critics' joint list (clips, keys, times, events, boxes, shots stay as in table_before.json). Life-size px; keys count from 0
+Both critics: both figures BEAT the originals.
+## Blood Acolyte, ART (all must)
+KEEP: standing hood and face, rosette, lacing, hem, the cast 3 and cast 6 silhouettes, leap 6-8 silhouette, the spacing of the ring of drops, the clean orb.
+1. Bowed hood (cast 8-9, leap 10-11, ward 1 and 6, hurt 2-3, death 1-2) swells to an onion and the face becomes a mole's snout. The same hood, tipped: a 3 px point at the back of the crown, 2 px of coif round the face, 2-3 px of beard under the nose.
+2. Raised near arm (cast 1-3, 5, ward 3-5, hurt 1; cast 6-7): the grey mantle drops 7 px and becomes a scrap at the belt. A grey cap 4-5 px deep stays on the near shoulder over the top of the red sleeve, the rest falls behind the arm. Hurt 1: the white blade stands flat against the hood as if stuck in his head: turn it out behind him, 3 px clear.
+3. The dead (death 5-9): four lumps in a row. Near knee 6-7 px above the hip, boot flat under it; hem slanting down off that knee; cape one dark-red sheet 3 px deep, 10-12 px out past the shoulder to a ragged end.
+4. Cape lost in the recoveries (cast 8-10, leap 9-11): keeps its standing length, folded on the floor behind him, joined at the shoulder. Delete four strays: red chip at the heel (cast 10), grey hook behind the mantle (leap 9), pale thread past the rear hem and red lozenge under the robe (leap 10).
+5. Hands at rest (idle 0-7, and the last keys of most clips): a 3-4 px patch between far cuff and dagger fist changes colour from key to key, and the two gloves read as one claw. Fixed far cuff in plain dark red, no pale pixels, far glove a step or two darker, a 2 px dark gap between the hands.
+Optional: cast 4 blade/fist/orb/ring tangle (drop the ring's lower arc or lower the blade 3 px); leap 5-8 white only on the bottom hem; 2-3 px of the clasp at rest; a 1 px lit edge on each ward drop.
+## Bone-witch, ART (all must)
+KEEP: the open-mouthed standing face, horns, circlet, the attack 2-3 silhouette, the thin arc in attack 4, the fist's place on the bone, the green light with the skull, pouch, belt stone, trailing gown.
+1. Bowed face (attack 5-7, curse 8-9, jaw 0-1, 8-9, cage 0, hurt 2-4): nose and chin close into a snout; with the horns she is a bull in black. The hooked nose stays 3 px past the chin with an open notch of 2-3 px between them at every head angle.
+2. Cage: the second rib covers her eye and cheek and cuts a horn. Near and far: that rib BEHIND her, two steps darker; if it must stay one layer, bow it 7-8 px forward past the nose.
+3. Bone against ribs: the mantle's ribs are as bright as the club (a striped jersey), and the bone sinks into them (jaw 0-1). Ribs one or two steps greyer, only the top one lit; uneven gaps; front ends curve down 2-3 px into a short breastbone. Butt knob one step darker, and 3 px below the chin in curse 8-9 and hurt 3 (now a white ball in her mouth).
+4. The dead (death 5-9): one smooth hump, the bone touches the shoe (a bare leg bone), nose and chin a crab's claw. 4 px of clear floor between shoe and bone; one knee up with a hard fold lit along its top; hem spread 8 px flat; head rolled a little toward us, chin toward the chest, a 3 px shut-eye line.
+5. Far-hand scraps (reddish chips behind her back: attack 4-6, curse 6-7, cage 1; skin on the gown's front edge: curse 8-9): 3-4 px of dark sleeve with the blue cuff leading to the hand, or the hand hidden.
+Optional, do the first: walk: the knee pushes the gown out 3-4 px on the stepping keys and the train lags a key. Gown one step more light on the front fold. Jaw 5: raised hand 2-3 px forward off her brow.
+## Blood Acolyte, ANIMATION (all must; px from the origin, facing right, y up = negative)
+KEEP: leap crouch 2-4, cast 3, the fling at cast 6-7, the ward's cut and shown palm with its cape lag (3-7), the ring's full and half counts, planted feet.
+6. Leap 8 to 9: the body is thrown backward (rosette +23,-25 then +7,-29, then +11,-23). Key 9: chest about (+18,-25), hood over the front knee, front boot braking in the dust, rear leg dragging. Key 10 deepest: chest about (+14,-21), knife point on the floor, head bowed. Key 11 rises through about (+9,-31) as now. The knife no longer held out in 9-10: that is his opening.
+7. The cape's length (goes with ART 4): leap 9 it carries on over his shoulder and hood, 10 falls across his back, 11 hangs at about -16. Cast 8, 9, 10: in through about -20, -16, -14, never less than a 4 px strip from mantle to hem. `back`, all keys: a constant 4-5 px strip. Jump 0-1: there, in 1 dragged straight down below the hem.
+8. Hurt 1 reads as an attack and the knife teleports 45 px: keep the thrown-back chest (-8,-37) and flung palm; the knife arm trails LOW in front, blade near (+18,-24) pointing down. (This settles ART 2's note on hurt 1.)
+9. Death 3-4: a glove with no arm sticks up behind the hood: 4-5 px of red sleeve to the shoulder, or that hand on the floor behind him breaking the fall. Cape one piece, folding under him.
+Optional: cast 4 a clean 9-10 px blade flat across the palm, clear of the ring; walk: the hood dips 1 px at 1 and 5, a key behind the chest.
+## Bone-witch, ANIMATION (all must)
+KEEP: attack 2-3, the floor blow 5, the slump on the bone (curse 8-9), the hang at jaw 7-9, jaw 2-6, cage 0-2, hurt 0-3's motion, the fallen ribs, the jaw's four pictures.
+6. Walk and back: no walk above the hem (horns on one pixel for 7 keys). A hobble: body down 2 px at 0 and 4, up at 2 and 6; head a key late and nodding 2 px forward; bone end dips 3 px at 1 and 5; rib mantle tilts 1 px against the hips; pouch swings 2 px; knee pushes the gown out 3-4 px at 3 and 7; train bunches to about -18 on contact, drags to -24 in passing. `back`: the same, leaning 2 px away, train pushed under. Feet still planted.
+7. Curse 1-4: in black the warning is her idle. Hunch the head 4-5 px down toward the light, the free claw high beyond or over it, fingers spread, about (+34,-62): two arms up round a ball. The glint's fixed point (+25,-45) stays.
+8. Attack 7 and hurt 4 pop into idle: last key within 2 px of idle height, bone end about (+33,-37); attack 6 takes a little of the rise.
+9. Attack 4: the arc is a dotted 1-2 px line touching nothing. See below.
+Optional: idle: she mutters (mouth open on 2 keys), pouch sways 1 px. Curse 6: head and shoulder 3-4 px forward, bone end on its point. Death 3: some train left on the floor behind her.
+## Where they pull against each other
+- Attack 4's arc: NOT the fat joined crescent the animation critic asks for: the house rule stands. One SOLID hard arc, no dots, 2 px falling to 1, starting 2 px clear of the bone's head and running back over the horns to about (-8,-74). Key 5 at most a short thin tail, same rule.
+- The cage's second rib: behind her and two steps darker (draw the far ribs before her and the near ribs after her in `draw()`; pictures only), and no near rib may cross her face; near front rib ends under her chin or passes ahead of the nose. The jaw's claw must show when she gives that warning from inside. Feet of the ribs and the count per blow stay.
+- The dead: the art critic's cures (raised knee, hem, spread cape or gown, clear floor by the bone), and her mouth closed to 1-2 px.
