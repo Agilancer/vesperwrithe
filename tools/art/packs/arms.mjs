@@ -15,14 +15,14 @@ import { HERO, INK } from '../palette.mjs';
 import { landing, LANDS_AT } from '../../../src/landing.js';
 import { ANGLES, WEAPONS as ROAD, attackFrames, lashCells, lashStreak, boxOf, fromArm, TR, HEADED } from '../hero.mjs';
 import { WEAPONS, TYPE_IDS, iconKey } from '../../../src/arms.js';
-import { drawArm, coil, lashLine, flyFrame, flyCount, flyBox, bowShape, shotShape } from '../arms_parts.mjs';
+import { drawArm, drawRoad, coil, lashLine, flyFrame, flyCount, flyBox, bowShape, shotShape } from '../arms_parts.mjs';
 
 const STANCES = ['stand', 'crouch', 'air'];
 // the knuckles of the sword hand laid over the grip (as the hero's own weapons have them)
 function glove(L, h, u, n) { const G = HERO.glove; for (const [s, c] of [[1.3, G[3]], [0.3, G[3]], [-0.7, G[2]], [-1.7, G[1]]]) L.px(...add(add(h, n, s), u, 0.2), c); L.px(...add(add(h, n, 0.4), u, 1.2), G[2]); L.px(...add(add(h, n, 0.4), u, -0.9), G[2]); }
 export function weaponFrame(id, ai, o = {}) {
   const w = WEAPONS[id], F = new Frame(176, 176, 88, 88), u = ANGLES[ai].u, n = [u[1], -u[0]], h = [F.ox + 0.5, F.oy + 0.5], k = o.k || 1;
-  F.part((L) => { if (w.legacy && ROAD[id]) ROAD[id].draw(L, h, u, n, k); else drawArm(L, w, h, u, n, k, o.q || 1); if (o.coil && !w.legacy) coil(L, w, h, u, n, k); if (o.gloved !== false && w.type !== 'fist') glove(L, h, u, n); });
+  F.part((L) => { if (w.legacy) drawRoad(L, id, h, u, n, k, o.q || 1); else drawArm(L, w, h, u, n, k, o.q || 1); if (o.coil && !w.legacy) coil(L, w, h, u, n, k); if (o.gloved !== false && w.type !== 'fist') glove(L, h, u, n); });
   F.finish({ selout: false });
   return F;
 }

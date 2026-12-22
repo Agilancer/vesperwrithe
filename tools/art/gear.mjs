@@ -2,7 +2,8 @@
 // that leave his hand (boomerangs, a pistol ball, the powder flash). Everything is painted here on the pixel grid:
 // icons from character grids pushed through master ramps, effects as banded fields (no alpha, no dither noise).
 import { Img, grid, clamp, lerp, hash, rad, Atlas, sheet } from './px.mjs';
-import { ribbon, band } from './rig.mjs';
+import { ribbon, band, Frame } from './rig.mjs';
+import { drawRoad, roadFly } from './arms_parts.mjs';
 import { ENV as E, HERO as P, ZOMBIE as Z, GORE, INK } from './palette.mjs';
 import { ARMOUR, CLOAKS, BOOTS, RINGS, SPELLS } from '../../src/gear.js';
 
@@ -275,19 +276,9 @@ const FX = {
 };
 
 // ---- things thrown and fired
-// Crossblade: four steel edges on a brass hub. Each frame is rasterised at its own angle.
-function crossblade(R, deg, size = 16) {
-  const img = new Img(size, size), c = size / 2;
-  for (let k = 0; k < 4; k++) { const a = rad(deg + k * 90), ux = Math.cos(a), uy = Math.sin(a); ribbon(img, [[c + ux * 0.6, c + uy * 0.6], [c + ux * R * 0.5, c + uy * R * 0.5], [c + ux * R, c + uy * R]], [R * 0.36, R * 0.44, 1], band(P.steel, 2, { hi: 0.25, lo: 0.3 })); }
-  img.rect(c - 1, c - 1, 2, 2, G[3]); img.px(c - 1, c - 1, G[4]); img.px(c, c, G[2]);
-  img.outline(INK); return img;
-}
-// Raven Wing: one black blade bent at the elbow, a cold sheen along the edge that faces the light
-function ravenwing(R, deg, size = 16) {
-  const img = new Img(size, size), c = size / 2, at = (d, r) => [c + Math.cos(rad(d)) * r, c + Math.sin(rad(d)) * r], I = P.iron;
-  ribbon(img, [at(deg + 128, R), at(deg + 150, R * 0.5), at(deg, R * 0.42), at(deg - 150, R * 0.5), at(deg - 128, R)], [1.2, R * 0.46, R * 0.6, R * 0.46, 1.2], (s, u, x, y, nx, ny) => { const q = (nx * -0.7 + ny * -0.7) * s; return q > 0.42 ? GL[4] : q > 0.05 ? I[4] : q > -0.45 ? I[3] : I[2]; });
-  img.outline(INK); return img;
-}
+// The road's two thrown arms are the arms painter's (`drawRoad`, `roadFly`), rasterised fresh at every angle they fly through
+const thrown = (id, k) => { const F = new Frame(40, 40, 20, 20); F.part((L) => roadFly(L, id, [20.5, 20.5], k)); F.finish({ selout: false }); return F.img; };
+const inCell = (id) => { let k = 1, img; for (let i = 0; i < 5; i++) { const F = new Frame(60, 60, 30, 30), u = [Math.SQRT1_2, -Math.SQRT1_2]; F.part((L) => drawRoad(L, id, [30.5, 30.5], u, [u[1], -u[0]], k, k)); F.finish({ selout: false }); const b = F.img.bounds(); img = F.img.crop(b.x, b.y, b.w, b.h); if (b.w <= 16 && b.h <= 16) break; k *= (16 / Math.max(b.w, b.h)) * 0.97; } const o = new Img(16, 16); o.blit(img, (16 - img.w) >> 1, (16 - img.h) >> 1); return o; };
 // coiled whips: two turns of the thong, the stock laid across them, the fall hanging loose
 function whip(kind) {
   const img = new Img(16, 16), cx = 6.5, cy = 6.5, L = P.glove, I = E.iron, T = Z.gambeson;
@@ -382,13 +373,12 @@ export function bakeGear(atlas = new Atlas(1024)) {
   for (const id of Object.keys(BOOTS)) ic(id, icon(BOOT_ART[id].base || BOOT, BOOT_ART[id].p, BOOT_ART[id]));
   for (const id of Object.keys(RINGS)) ic(id, ringIcon(RING_ART[id]));
   for (const id of ['lash', 'thornchain', 'scourge']) ic(id, whip(id));
-  ic('crossblade', crossblade(6.3, 22)); ic('ravenwing', ravenwing(6.6, -40));
+  ic('crossblade', inCell('crossblade')); ic('ravenwing', inCell('ravenwing'));
   ic('flintlock', icon(FLINTLOCK, GUN_P)); ic('twinbore', icon(TWINBORE, GUN_P));
   for (const [id, s] of Object.entries(SPELLS)) ic(id, spellIcon(s.el, s.kind));
   for (const [shape, d] of Object.entries(FX)) { meta.fx[shape] = { n: d.n, dur: d.dur };
     for (const name of EL_NAMES) for (let f = 0; f < d.n; f++) { const img = d.paint(ELS[name], f); atlas.add(`fx_${shape}_${name}_${f}`, img, { ox: img.w >> 1, oy: d.o === 'b' ? img.h - 1 : img.h >> 1 }); } }
-  [10, 32, 55, 78].forEach((deg, i) => atlas.add(`boom_crossblade_${i}`, crossblade(5.6, deg), { ox: 8, oy: 8 }));
-  [-25, 65, 155, 245].forEach((deg, i) => atlas.add(`boom_ravenwing_${i}`, ravenwing(6.2, deg), { ox: 8, oy: 8 }));
+  for (const id of ['crossblade', 'ravenwing']) for (let i = 0; i < 4; i++) atlas.add(`boom_${id}_${i}`, thrown(id, i), { ox: 20, oy: 20 });
   atlas.add('bullet_0', grid(['abb', 'bcc'], { a: P.steel[3], b: P.iron[4], c: P.iron[2] }), { ox: 1, oy: 1 });
   MUZZLE.forEach((rows, i) => atlas.add(`muzzle_${i}`, grid(rows, { b: FL[1], c: FL[2], d: FL[3], w: FL[4] }), { ox: 0, oy: rows.length >> 1 }));
   return { atlas, meta };
