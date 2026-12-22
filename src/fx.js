@@ -342,7 +342,24 @@ function graveFlame(ctx, x, y, t) {
   halo(ctx, '#1f8d78', x, y, 14 - low, 0.11); halo(ctx, '#6fd6a8', x, y, 8 - low, 0.15);
   ctx.fillStyle = '#6fd6a8'; ctx.fillRect(x - 1, y - 2 + low, 3, 5 - low); ctx.fillRect(x + lean, y - 4 + low, 1, 2); ctx.fillStyle = '#e8ffe0'; ctx.fillRect(x, y - 2 + low, 1, 4 - low);
 }
-const FLAMES = [null, lantern, brazier, stub, graveFlame];
+// a ward-lamp (lamp: 5): no flame, a light: it swells and sinks, slowly, and never gutters (its globe is painted round the light's own y, 4 px over cy)
+const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
+function wardLight(ctx, x, y, t) {
+  y -= 4; if (x < -28 || y < -28 || x > G.ww + 28 || y > G.wh + 28) return; if (calm && calm.matches) t = 0; const b = Math.round(Math.sin(t * 0.035) * 1.4);
+  halo(ctx, '#2e6c94', x, y, 17 + b, 0.13); halo(ctx, '#5296b4', x, y, 10 + b, 0.16); if (b > 0) { ctx.fillStyle = '#e6f4f4'; ctx.fillRect(x - 1, y - 1, 2, 2); }
+}
+// a cold flame in a bowl (lamp: 6): a brazier's three tongues, taller and slower, with no smoke in them. Twelve pictures of it, drawn once on one small sheet
+const WF = [30, 32, 12]; let wardSheet = null;
+function wardFrames() {
+  const [w, h, n] = WF, s = wardSheet = document.createElement('canvas'); s.width = w * n; s.height = h; const g = s.getContext('2d');
+  for (let f = 0; f < n; f++) for (const [c, W, k] of [['#1e3c6a', 4, 0], ['#2e6c94', 3, 2], ['#5296b4', 2, 5], ['#cceeee', 0, 9]]) for (let i = -1; i < 2; i++) { const H = [9, 16, 11][i + 1] + [0, 2, 3, 1, -1, 1][(f + i * 2 + 6) % 6] - k, X = f * w + 15 + i * 5; g.fillStyle = c; for (let j = 0; j < H; j++) { const q = Math.round(W * Math.sqrt(1 - j / H)), z = j > 5 ? Math.round(Math.sin((f / n) * Math.PI * 4 + j * 0.5 + i) * 0.9) : 0; g.fillRect(X - q + z, 28 - j, q * 2 + 1, 1); } }
+  return s;
+}
+function wardFlame(ctx, x, y, t) {
+  if (x < -40 || y < -40 || x > G.ww + 40 || y > G.wh + 40) return; const f = calm && calm.matches ? 0 : (t >> 3) % WF[2]; halo(ctx, '#2e6c94', x, y - 4, 15 + (f & 1), 0.16); halo(ctx, '#5296b4', x, y - 2, 9, 0.16);
+  ctx.drawImage(wardSheet || wardFrames(), f * WF[0], 0, WF[0], WF[1], x - 15, y - 24, WF[0], WF[1]);
+}
+const FLAMES = [null, lantern, brazier, stub, graveFlame, wardLight, wardFlame];
 export function drawLights(ctx, lights, cx, cy) {
   for (const l of lights) {
     if (l.draw) { l.draw(ctx, l, cx, cy); continue; }   // core: a light that draws itself (a spell's coloured light)
