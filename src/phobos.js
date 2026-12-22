@@ -30,7 +30,7 @@ export const DISTRICTS = [
   { id: 'barbican', name: 'The Barbican', lv: 1, box: [-33, -2, 6, 7], target: 6, gives: 'ph_winch', hub: [4, 1], shapes: STREETS },
   { id: 'chainmarket', name: 'The Chainmarket', lv: 2, box: [-27, -3, 8, 8], target: 36, gives: 'ph_curfew', hub: [4, 2], shapes: STREETS },
   { id: 'cinder', name: 'The Cinder Quarter', lv: 2, box: [-34, -13, 11, 11], target: 41, gives: 'ph_pennyless', hub: [3, 2], shapes: STREETS },
-  { id: 'rookeries', name: 'The Rookeries', lv: 2, box: [-34, 5, 11, 10], target: 10, gives: 'ph_rook', hub: [3, 1], shapes: [[3, 1, 4], [4, 1, 3], [2, 1, 2], [1, 2, 3], [1, 3, 3], [1, 4, 1], [2, 2, 2], [1, 1, 1]] },
+  { id: 'rookeries', name: 'The Rookeries', lv: 2, box: [-34, 5, 11, 10], target: 36, gives: 'ph_rook', hub: [3, -2], shapes: [[3, 1, 4], [4, 1, 3], [2, 1, 2], [1, 2, 3], [1, 3, 3], [1, 4, 1], [2, 2, 2], [1, 1, 1]] },
   { id: 'barracks', name: 'Barracks Ward', lv: 3, box: [-19, -4, 9, 9], target: 9, gives: 'ph_parade', hub: [4, 1], shapes: STREETS },
   { id: 'boneyards', name: 'The Bone Yards', lv: 3, box: [-23, -14, 10, 10], target: 10, gives: 'ph_charnel', hub: [4, 1], shapes: [[3, 1, 5], [4, 1, 4], [5, 1, 2], [2, 1, 3], [1, 1, 3], [1, 2, 2], [2, 2, 1]] },
   { id: 'wharf', name: 'The Drowned Wharf', lv: 3, box: [-23, 5, 10, 4], target: 6, gives: 'ph_sluice', hub: [3, 1], shapes: [[3, 1, 5], [4, 1, 3], [2, 1, 3], [5, 1, 1], [1, 1, 2], [1, 2, 1]] },
@@ -147,13 +147,13 @@ function annex(A, r, kind, ok, R) {
   link(r, cx, cy, s, nx, cy); s.side = OPP[dir]; return s;
 }
 // A gatehouse between P and C, as JOINS lays it out: the stub of P, the gatehouse, the hub of C
-function gatehouse(P, C, g, [sx, sy], dir, ext, hw, pass = false, hh = 1) {   // (hh: how many storeys the hub has, the way in on its lowest)
-  const ex = sx + DX[dir], ey = sy + DY[dir], x0 = ext > 0 ? ex : ex - 1, far = ext > 0 ? x0 + 1 : x0, fx = far + ext, hx = ext > 0 ? fx : fx - hw + 1;
+function gatehouse(P, C, g, [sx, sy], dir, ext, hw, pass = false, hh = 1) {   // (hh: how many storeys the hub has, the way in on its lowest; less than nought, on its highest)
+  const ex = sx + DX[dir], ey = sy + DY[dir], x0 = ext > 0 ? ex : ex - 1, far = ext > 0 ? x0 + 1 : x0, fx = far + ext, hx = ext > 0 ? fx : fx - hw + 1, hy = hh < 0 ? ey : ey - hh + 1, HH = Math.abs(hh);
   const stub = ROOMS[occ.get(K(sx, sy))] || put(P, sx, sy, 1, 1, 'room');
-  if (stub.area !== P.id || !fits(x0, ey, 2, 1, () => true) || !fits(hx, ey - hh + 1, hw, hh, () => true)) throw new Error('the gate from ' + P.id + ' into ' + C.id + ' does not fit');
+  if (stub.area !== P.id || !fits(x0, ey, 2, 1, () => true) || !fits(hx, hy, hw, HH, () => true)) throw new Error('the gate from ' + P.id + ' into ' + C.id + ' does not fit');
   const v = put(C, x0, ey, 2, 1, 'vest'); v.gate = 'seal'; v.ph = g; v.flip = ext < 0; v.from = P.id;
   link(stub, sx, sy, v, ex, ey);
-  const first = pass ? (ROOMS[occ.get(K(fx, ey))] || put(C, fx, ey, 1, 1, 'room')) : put(C, hx, ey - hh + 1, hw, hh, 'room'); if (!pass) first.hub = true; else v.pass = [P.id, C.id];
+  const first = pass ? (ROOMS[occ.get(K(fx, ey))] || put(C, fx, ey, 1, 1, 'room')) : put(C, hx, hy, hw, HH, 'room'); if (!pass) first.hub = true; else v.pass = [P.id, C.id];
   link(v, far, ey, first, fx, ey);
   return { v, first };
 }

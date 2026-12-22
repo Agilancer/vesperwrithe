@@ -21,7 +21,7 @@ const LAMP = new Map([[ST, LS], [OAK, WOODL], [LIME, LIMEL], [CREAM, LIMEL], [SL
 const FIRE = new Map([[ST, FS], [E.hall, FS], [OAK, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [LIME, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [CREAM, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [SLATE, FS.slice(0, 7)], [IR, FS.slice(0, 6)], [CLAY, FS.slice(1, 7)]]);
 const DIM = new Map([[ST, [ST[0], E.hall[1], E.hall[2], E.hall[3], ST[4], ST[5], ST[6], ST[7]]]]);   // stone at the far edge of a fire's light: neither the night's blue nor the lamp's brown
 const COLD = new Map([[ST, [...ST.slice(0, 3), E.pool[3], E.pool[4], E.pool[5], E.pool[6], E.pool[7]]]]);
-export const inLamp = (R) => LAMP.get(R) || R, warms = (R, lamp, fire, dim) => { LAMP.set(R, lamp); if (fire) FIRE.set(R, fire); if (dim) DIM.set(R, dim); return R; };   // a ramp's own steps by lamplight and by a fire
+export const inLamp = (R) => LAMP.get(R) || R, warms = (R, lamp, fire, dim) => { LAMP.set(R, lamp); if (fire) FIRE.set(R, fire); if (dim) DIM.set(R, dim); return R; }, colds = (R, cold) => { COLD.set(R, cold); return R; };   // a ramp's own steps by lamplight and by a fire
 
 // ---------------------------------------------------------------- the town's stuffs
 export const M = {
@@ -60,7 +60,7 @@ export class Town extends Work {
       if (P.city && warm && (mt.tex === 'stone' || mt.tex === 'ashlar')) { const id = this.t[q]; warm += id <= -0.9 ? -0.24 : (hash(floor(id * 997), 3, 8) - 0.5) * 0.3 * min(1, 0.35 + warm * 2); if (warm > 0.09 && warm < 0.36) { if (warm > 0.2) R = DIM.get(R) || R; t += warm > 0.2 ? 0.75 : 0.5; } warm = warm < 0.36 ? 0 : warm < 0.54 ? 0.3 : warm < 0.8 ? 0.55 : 1; }   // (the city's stones take a fire one by one, and keep their joints cold: at the edge of its light a stone is only paler, then dusky, then warm in three steps)
       else if (P.city && warm && mt.tex !== 'none' && mt.tex !== 'iron') warm += (vnoise((x + ox) / (mt.tex === 'wood' ? 5 : 15), (y + oy) / (mt.tex === 'wood' ? 21 : 11), 733) - 0.5) * 0.3 * min(1, warm * 4);   // (boards and plaster: the edge of the light breaks along the grain, never a ruled ring)
       if (warm > (key === 2 ? 0.3 : 0.16)) { const W = (key === 2 ? FIRE : key === 3 ? COLD : LAMP).get(R); warm = min(warm, 1.15); t = lerp(t, mt.b + gr * 0.9, min(0.8, warm)) + warm * (key === 2 ? 1.7 : 2) - 0.35; if (W) R = W; }
-      let c = R[clamp(round(t), 0, R.length - 1)]; if (o.line !== false) { if ((dn < out && y < h - 1) || lf < out) c = R[0]; else if (mt.rim && !sh && sky && R === mt.R && (up < out ? hash((x + ox) >> 2, (y + oy) >> 2, 3) < 0.8 : rt < out && hash(3, floor((y + oy + ((x + ox) >> 3) * 5) / 5), 9) < 0.45)) c = mt.rim; } I.px(x - bx0, y - by0, c); }
+      let c = R[clamp(round(t), 0, R.length - 1)]; if (o.line !== false) { if ((dn < out && y < h - 1) || lf < out) c = R[0]; else if (mt.rim && !sh && sky && R === mt.R && (up < out ? y + oy > 0 && hash((x + ox) >> 2, (y + oy) >> 2, 3) < 0.8 : rt < out && hash(3, floor((y + oy + ((x + ox) >> 3) * 5) / 5), 9) < 0.45)) c = mt.rim; } I.px(x - bx0, y - by0, c); }
     if (o.box) return tidy(I);
     const T = o.tidy === false ? I : tidy(I); for (const [q, c] of this.lum) T.d[q] = c; for (const f of this.after) f(T, ox, oy); return T; }
   put(layer = 'back', o) { const I = this.shine(o); this.P[layer].blit(I, this.ox, this.oy); return I; }

@@ -74,7 +74,7 @@ const ROOM = {
   // The Rookeries Postern: the sally port's trap in a sunk floor between two kerbs, the winch stage over it on its chains.
   // The first shield-bearer, alone.
   barbican_4(r, K) {
-    K.air(1, 2, 38, 22).solid(1, 21, 9, 22).solid(30, 21, 38, 22); flight(K, 11, 22, 2, -1); flight(K, 28, 22, 2, 1);
+    K.air(1, 2, 38, 22).solid(1, 21, 9, 22).solid(33, 21, 38, 22); flight(K, 11, 22, 2, -1); flight(K, 31, 22, 2, 1);
     K.candles(21, 4, 35);
     K.ent('sign', 7, 21, { text: 'THE ROOKERIES POSTERN. SEALED BY ORDER OF THE WARD UNTIL THE WINCH IS MANNED.' });
     K.foe('redshield', 27, 23);

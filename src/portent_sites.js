@@ -32,7 +32,7 @@ export const sites = {
   observatory_7g: ['gibbetmoon', 696, 314],
   oubliette_8x: ['squidcrown', 488, 314],
   ramparts_7y: ['glacierabbot', 760, 768],
-  rookeries_2: ['shiverbun', 632, 368],
+  rookeries_2: ['shiverbun', 1208, 768],
   spire_9u: ['dirgeorgan', 584, 368],
   stacks_1t: ['inkray', 424, 714],
   stacks_20: ['adderquill', 936, 368],
