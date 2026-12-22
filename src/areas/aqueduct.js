@@ -52,7 +52,7 @@ const ROOM = {
     A(K, 'drain_slot_slabs', 'brick_barrel_seep', 'tide_ashlar'); K.air(1, 2, 38, 22).solid(1, 2, 10, 9);
     cut(r, K, 25, 32, 23); trap(r, 2);
     K.wall('tide_ashlar', 0, 0, 39, 24, 0.7).band('inlet_grille', 11, 38, 23, { dim: 0.45 });
-    K.prop('large/cistern_ladder', 29, 23, { dim: 0.4 }).prop('water_god_mask', 17.5, 16).prop('stone_lantern', 13, 23).prop('stone_lantern', 22, 23, { flip: true }).prop('extras/wet_prints', 35, 23).prop('silt_fan', 9, 23)
+    K.prop('large/cistern_ladder', 29, 24, { dim: 0.4 }).prop('water_god_mask', 17.5, 16).prop('stone_lantern', 13, 23).prop('stone_lantern', 22, 23, { flip: true }).prop('extras/wet_prints', 35, 23).prop('silt_fan', 9, 23)
       .prop('extras/moss_bloom', 4, 12).prop('extras/foam_edge', 28.5, 24).hang('vault_leak', 30, 2).hang('dripstone_cluster', 6, 10);
     K.candles(23, 15, 20);
     K.ent('save', 17.5, 23, { id: r.id });
@@ -94,7 +94,7 @@ const ROOM = {
     cut(r, K, 19, 37, 23); cut(r, K, 57, 67, 23); trap(r, 71); trap(r, 10, 'rusted_girder');
     K.up(41, 22, 6).plat(47, 56, 17, 'windlass_deck').pole(47.2, 18, 23, OAK).pole(55.6, 18, 23, OAK);
     K.wall('sluice_planking', 0, 0, 79, 24, 0.72).band('sluice_wall', 1, 78, 23, { dim: 0.45 });
-    K.prop('bgobj/windlass_chain', 24, 23, { dim: 0.2 }).prop('plank_stack', 34, 23).prop('sluice_board', 16, 23).prop('hand_windlass', 51, 17).prop('extras/weed_fringe', 28, 24).prop('iron_ring_staple', 62, 15)
+    K.prop('bgobj/windlass_chain', 24, 24, { dim: 0.2 }).prop('plank_stack', 51, 23).prop('sluice_board', 16, 23).prop('hand_windlass', 51, 17).prop('extras/weed_fringe', 28, 24).prop('iron_ring_staple', 62, 15)
       .prop('extras/drain_slot', 12.5, 23).hang('hurricane_lamp', 22, 2).hang('pulley_block', 34, 2);
     K.candles(23, 6, 78);
     K.ent('chest', 52, 17, { item: 'arms', id: r.id });
@@ -121,10 +121,10 @@ const ROOM = {
     K.air(17, 0, 22, 1).up(8, 14, 8).down(17, 2, 5).plat(16, 110, 7, 'pier_cap').down(111, 7, 9);
     K.wall('tide_ashlar', 0, 0, 159, 16, 0.7).wall('voussoir_rings', 0, 17, 159, 24, 0.62).wall('rusted_grating_water', 51, 17, 70, 24, 0.66).band('arcade_channel', 1, 158, 15, { dim: 0.45 });
     for (const x of [11, 25, 39, 81, 95, 109, 123, 137, 151]) K.prop('extras/col_drowned', x, 23, { dim: 0.25 });
-    for (const x of [20, 47.5, 76, 88, 106]) K.prop('extras/pier_tide', x, 15, { dim: 0.2 });
+    for (const x of [20, 47.5, 76, 88, 106]) K.prop('extras/pier_tide', x, x === 106 ? 16 : 15, { dim: 0.2 });   // the last stands in the reach's bed
     K.prop('cormorant_post', 100, 7).prop('gauge_staff', 146, 15).prop('mooring_stub', 78, 15).prop('net_heap', 148, 15).prop('cork_buoy', 46, 15).prop('extras/lip_wet', 49, 15).prop('extras/lip_wet', 73, 15, { flip: true })
       .prop('drowned_barrel', 26, 23, { dim: 0.2 }).prop('boat_ribs', 135, 23, { dim: 0.2 }).prop('extras/drain_slot', 61.5, 23).prop('extras/moss_fringe', 26, 17).prop('extras/moss_fringe', 112, 17).prop('extras/water_run', 140, 15);
-    for (const x of [130, 150]) K.hang('hurricane_lamp', x, 2);
+    for (const x of [122, 150]) K.hang('hurricane_lamp', x, 2);
     K.candles(15, 12, 84, 150); K.candles(7, 30, 66, 104);
     K.ent('chest', 98, 23, { item: 'gold', id: r.id, glint: true }).ent('chest', 107, 7, { item: 'arms', id: r.id });   // the tier's own, at its east end over the weir
     K.foe('merrow', 48, 15).foe('merrow', 86, 15).foe('gillwretch', 60, 7).foe('duskbat', 90, 2).foe('duskbat', 112, 2);
@@ -254,7 +254,7 @@ const ROOM = {
     A(K, 'rusted_grating_water', 'girder_jack_arches', 'channel_brick_stretcher'); K.air(1, 2, 38, 47).solid(32, 23, 38, 24).solid(1, 10, 18, 11);
     trap(r, 17);
     K.down(8, 40, 8).plat(3, 7, 40, 'rusted_girder').up(8, 39, 9).plat(17, 23, 31, 'truss_grating').up(24, 30, 8).down(19, 10, 13);   // west, across, east, back across
-    for (const x of [18.6, 21]) K.pole(x, 3, 48, CHAIN);
+    for (const x of [18.6, 21]) K.pole(x, 2, 48, CHAIN);   // from the vault itself, behind the pulley
     K.wall('rusted_plate', 0, 0, 39, 49, 0.72).band('sluice_wall', 1, 38, 23, { dim: 0.45 }).band('iron_trusses', 1, 38, 48, { dim: 0.45 });
     K.prop('bgobj/capstan', 11.5, 10, { dim: 0.1 }).prop('crank_gearbox', 30, 48).prop('lead_pipe_run', 34, 15)
       .prop('extras/rust_streak', 36, 40).prop('lead_pipe_run', 5, 24).prop('valve_wheel_wall', 9, 30).prop('extras/rust_streak', 5, 30).hang('pulley_block', 19.8, 2);
@@ -304,7 +304,7 @@ const ROOM = {
     trap(r, 17);
     K.wall('weep_throughslabs', 0, 0, 39, 74, 0.7).band('mossy_ashlar', 1, 38, 23, { dim: 0.45 }).band('culvert_pipes', 1, 38, 48, { dim: 0.45 }).band('weir_falls', 1, 38, 73, { dim: 0.45 });
     K.prop('bgobj/standpipe_tower', 31, 73, { dim: 0.25 }).prop('extras/water_run', 20, 10).prop('extras/water_run', 22, 34).prop('scupper', 4, 40).prop('sandbag_stack', 8, 48).prop('extras/foam_edge', 28, 73)
-      .hang('vault_leak', 21, 2);
+      .hang('vault_leak', 28, 2);
     K.candles(48, 6); K.candles(40, 30); K.candles(73, 4, 34);
     K.foe('batswarm', 20, 60).foe('stormeel', 24, 30).foe('duskbat', 32, 2).foe('gillwretch', 8, 73);
     // the rest named too, so the fill has none to stand: a guard on each west landing and the font's deck, a swarm in the west air;
@@ -368,7 +368,7 @@ const ROOM = {
     K.solid(21, 17, 23, 22).solid(55, 19, 57, 22).solid(58, 14, 60, 14);   // the silt banks at either end of the barrel, under water
     hatchUp(r, K, 10, 12, 1, 20, { keep: [[1, 6, 4, 11]], flights: [1, 2], nmin: 3 }); hatchUp(r, K, 68, 9, 61, 78, { flights: [1, 2], nmin: 3 });
     K.wall('tufa_pitted', 0, 0, 79, 24, 0.72).band('culvert_pipes', 1, 78, 23, { dim: 0.45 });
-    K.prop('bgobj/culvert_mouth', 40, 23, { dim: 0.25 }).prop('extras/glow_weed', 23, 23).prop('extras/glow_weed', 58, 23).prop('extras/glow_weed', 42, 11).prop('weed_stone', 30, 23, { dim: 0.2 }).prop('flotsam_tangle', 66, 9).prop('extras/lip_wet', 18, 12)
+    K.prop('bgobj/culvert_mouth', 40, 23, { dim: 0.25 }).prop('extras/glow_weed', 25, 23).prop('extras/glow_weed', 59, 23).prop('extras/glow_weed', 42, 11).prop('weed_stone', 30, 23, { dim: 0.2 }).prop('flotsam_tangle', 66, 9).prop('extras/lip_wet', 18, 12)
       .hang('root_hang_ceil', 57, 2).hang('dangling_weed', 23, 2);
     K.candles(12, 5); K.candles(9, 68);
     K.ent('chest', 63, 9, { item: 'arms', id: r.id });
