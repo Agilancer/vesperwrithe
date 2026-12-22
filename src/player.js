@@ -21,7 +21,7 @@ import { G, WEAPONS, HARD, xpFor, raise, clamp, rnd, irnd, storeSave } from './s
 import { held, pressed, touchActive, touchUI } from './input.js';
 import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy, ride } from './world.js';
 import { daisLift } from './shrines.js';
-import { T, TILE, deckHead } from './rooms.js';
+import { T, TILE, deckHead, flightAt } from './rooms.js';
 import { roomLv } from './castle.js';
 import { spawnFx, number, blood, scatter } from './fx.js';
 import { sfx } from './audio.js';
@@ -58,9 +58,17 @@ export function stairHead(p) {
   for (const k of [0, -1, 1, -2, 2]) { const t = r.at(tx + k, ty); if ((t === T.UP || t === T.DOWN) && deckHead(r, tx + k, ty)) return { x: (tx + k) * TILE + 8, y: ty * TILE, d: t === T.UP ? -1 : 1 }; }
   return null;
 }
+// The foot of a stair a way runs on under, within two tiles: { x, y, d } the middle of its first step and the way up it. He
+// walks on past it; with UP held he walks to it and up it (no jump onto its steps is asked of him)
+export function stairFoot(p) {
+  if (!p.onGround || p.ride || p.flight) return null; const r = G.room, tx = Math.floor(p.x / TILE), ty = Math.floor((p.y + 1) / TILE) - 1;
+  for (const k of [0, -1, 1, -2, 2]) { const t = r.at(tx + k, ty), d = t === T.UP ? 1 : -1; if ((t === T.UP || t === T.DOWN) && r.at(tx + k - d, ty + 1) !== t && flightAt(r, tx + k, ty) === 'ledge' && k * d >= 0) return { x: (tx + k) * TILE + 8, y: ty * TILE, d }; }
+  return null;
+}
 export function drawStairMark(ctx, cx, cy) {
-  const p = G.player, h = p && !p.dead && !G.cut && !p.atk && stairHead(p); if (!h) return; const x = Math.round(h.x - cx), y = Math.round(h.y - cy) + 4 + (G.tick % 50 < 25 ? 0 : 1);
-  for (const [c, o] of [['#1a1020', 1], ['#e8b84a', 0]]) { ctx.fillStyle = c; for (let i = 0; i < 4; i++) { ctx.fillRect(x - 4 + i, y + i + o, 2, 2); ctx.fillRect(x + 3 - i, y + i + o, 2, 2); } }
+  const p = G.player; if (!p || p.dead || G.cut || p.atk) return; const h = stairHead(p), f = h ? null : stairFoot(p); if (!h && !f) return;
+  const q = h || f, x = Math.round(q.x - cx), bob = G.tick % 50 < 25 ? 0 : 1, y = Math.round(q.y - cy) + (h ? 4 + bob : -6 - bob);   // DOWN at a stair's head, UP at its foot
+  for (const [c, o] of [['#1a1020', 1], ['#e8b84a', 0]]) { ctx.fillStyle = c; for (let i = 0; i < 4; i++) { const j = h ? i : 3 - i; ctx.fillRect(x - 4 + i, y + j + o, 2, 2); ctx.fillRect(x + 3 - i, y + j + o, 2, 2); } }
 }
 export const hbox = (p) => {
   const h = p.state === 'slide' ? HT_SLIDE : p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT;
@@ -265,7 +273,9 @@ export function updatePlayer() {
     if (p.state === 'dash') { p.dashT++; p.vx *= p.dashT > 14 ? 0.66 : 0.93; mv = 0; if (p.dashT === 14) { spawnFx('dust', p.x - p.face * 9, p.y, { front: false }); sfx('step'); } if (p.dashT >= 22 || !p.onGround) p.state = 'idle'; else if (p.dashT >= DASH_TAIL && held.down && !p.atk) { p.state = 'crouch'; p.vx = 0; } }   // down in the skid: straight into the crouch
     // ---- running, the skid, crouching, turning
     const steer = !(p.kickT > 0 || p.flingT > 0 || p.state === 'slide' || p.state === 'dive' || p.state === 'grapple');
+    let foot = null; p.upT = held.up && !held.down && !p.atk ? (p.upT || 0) + 1 : 0; if (!p.upT) p.upD = 0;   // UP held at the foot of a stair he could walk under: he goes to it and up it
     if (!p.atk && p.state !== 'dash' && steer) {
+      if (!mv && p.upT > 6 && p.onGround && (p.ride ? p.upD && p.upRide === p.ride : (foot = stairFoot(p)))) { if (foot) { p.upD = foot.d; p.upRide = null; } mv = p.upD; }
       if (p.onGround && mv === p.face && Math.abs(p.vx) > 1) p.runT = (p.runT || 0) + 1; else if (p.onGround || mv !== p.face) p.runT = 0;
       // DOWN by the head of a stair flush in the floor: he goes to it and down it, for as long as it is held
       let head = null;
@@ -333,7 +343,7 @@ export function updatePlayer() {
     const d = on && on.t === T.UP ? 1 : -1; let f = all, onIt = on && (on.k === 'ledge' || on.k === 'landing');
     if (onIt && !p.flight) {
       const flat = floorAt(p.x, p.y - 14, p.y + 10, pl, true);
-      const climb = on.k === 'landing' && Math.sign(p.vx) === d && all >= p.y - Math.abs(p.vx) - 2;   // walking into its foot
+      const climb = (on.k === 'landing' || held.up) && Math.sign(p.vx) === d && all >= p.y - (on.k === 'ledge' ? 15 : Math.abs(p.vx) + 2);   // walking into its foot (a ledge's, which a way runs on under, with UP held)
       if (!climb && flat !== null) { f = flat; onIt = false; } else if (!climb && all < p.y - 1.5) f = null;   // on past its foot, under it; or off an edge
     }
     if (f === null) f = backAt(p);
@@ -343,7 +353,7 @@ export function updatePlayer() {
     if (p.cameDown && (p.x - p.footX) * p.footD > TILE) p.cameDown = null;   // he has walked in under it
     if (f === null) { p.onGround = false; p.vy = 0; p.flight = null; p.cameDown = null; } else p.y = f;
     const under = f === null ? null : f === all ? on : { ...floorHit };   // what he stands on now: a step of a flight is his ride (its deck head stays a step to him)
-    p.ride = under && (under.t === T.UP || under.t === T.DOWN) && under.k !== 'deck' ? flightFoot(under.tx, under.ty, under.t) : null; p.onDeck = !!(under && under.k === 'deck'); p.deckKey = p.onDeck ? flightFoot(under.tx, under.ty, under.t) : null; if (p.onDeck) p.deckT = under.t; p.deckDrop = null;
+    p.ride = under && (under.t === T.UP || under.t === T.DOWN) && under.k !== 'deck' ? flightFoot(under.tx, under.ty, under.t) : null; p.onDeck = !!(under && under.k === 'deck'); p.deckKey = p.onDeck ? flightFoot(under.tx, under.ty, under.t) : null; if (p.onDeck) p.deckT = under.t; p.deckDrop = null; if (p.upT > 6 && p.upD && p.ride && p.upRide === null) p.upRide = p.ride;
     ride(null);
   } else {
     p.flight = null; p.cameDown = null; p.ride = null; p.onDeck = false;   // off his feet: whatever flight he was on, he is on it again only by landing on it

@@ -1,0 +1,5 @@
+// Who paints which area's rooms whole (tools/bake_rooms.mjs). A painter module has `has(room)`, whether it paints that
+// room, and `paint(room)`, which hands back { back, tiles, front, lights, air?, smoke?, hearths?, cloth? }.
+export const PAINTERS = {
+  barbican: () => import('./phobos/barbican.mjs'),
+};

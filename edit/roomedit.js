@@ -11,7 +11,7 @@
 // write into src/roomedits.js, which the game lays over each room once its code has built it. A room painted whole (the
 // road, the hall, the library, Bellmourn, the city's gate) keeps its baked picture: its foes, things and collision can be
 // edited. The doorways and the plan are never touched.
-import { loadArt, ART, draw, need, canvasOf, atlasMeta } from '../src/assets.js';
+import { loadArt, ART, draw, need, needRoom, canvasOf, atlasMeta } from '../src/assets.js';
 import { G, clamp } from '../src/state.js';
 import { ROOMS, TILE, T } from '../src/rooms.js';
 import { AREA, GATES, roomLv } from '../src/castle.js';
@@ -158,7 +158,7 @@ function recompose() {
   if (hide) for (const k of ['props', ...SCENERY]) if (r[k] && r[k].some((o) => hide.has(o))) { kept[k] = r[k]; r[k] = r[k].filter((o) => !hide.has(o)); }
   try { sync(r); art = composeRoom(r); } catch (e) { console.error(e); status('the room could not be painted: ' + e.message); art = art || { img: {} }; }
   finally { Object.assign(r, kept); }
-  artWait = !!(art.kitWait || art.decoWait || art.plateWait); G.art = art; S.dirty = true;
+  artWait = !!(art.kitWait || art.decoWait || art.plateWait || art.roomWait); G.art = art; S.dirty = true;
 }
 
 // ---------------------------------------------------------------- the seed's foes and props, as the game stands them
@@ -323,7 +323,7 @@ const dashed = (on) => ctx.setLineDash(on ? [4 / S.zoom, 3 / S.zoom] : []);
 function frame() {
   requestAnimationFrame(frame); G.tick++;
   const r = S.room;
-  if (artWait && r && art) { if (art.plateWait ? prepared(r) : art.kitWait ? kitReady(r) : art.decoWait ? need(art.decoWait) : true) recompose(); }
+  if (artWait && r && art) { if (art.roomWait ? needRoom(r.id) : art.plateWait ? prepared(r) : art.kitWait ? kitReady(r) : art.decoWait ? need(art.decoWait) : true) recompose(); }
   if ((G.tick & 15) === 0) thumbsLater();
   if (!S.dirty && !S.anim) return; S.dirty = false; S.anim = false;   // S.anim: a picture is still loading, so look again next frame
   if (!r || !art) return;

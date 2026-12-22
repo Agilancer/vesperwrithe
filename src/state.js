@@ -48,6 +48,8 @@ let slot = 0;
 export const useSlot = (i) => { slot = clamp(i | 0, 0, KEYS.length - 1); };
 let gearOk = () => true;                                    // gear.js supplies "is this a thing that goes in that list or slot"
 export const gearRules = (fn) => { gearOk = fn; };
+// rooms a saved journey may still stand in that have since become part of another
+const MOVED = { barbican_6: 'barbican_5', barbican_7: 'barbican_5', barbican_8: 'barbican_5', barbican_j: 'barbican_e' };
 let roomOk = () => true;                                    // main.js supplies the test for "is this a room, and is that floor"
 export const saveRules = (fn) => { roomOk = fn; };
 export const saveSpot = (s) => (roomOk(s.room, s.px, s.py) ? [s.px, s.py] : []);   // where he last stood, if that is still good ground
@@ -75,6 +77,7 @@ export function loadSave(i = slot) {
     s.name = (typeof raw.name === 'string' ? raw.name.toUpperCase().replace(/[^A-Z0-9 '.-]/g, '').trim().slice(0, 10) : '') || 'STRAKER';
     s.lvl = Math.max(1, s.lvl); s.hpMax = Math.max(1, s.hpMax); s.hp = Math.min(s.hp, s.hpMax); s.mp = Math.min(s.mp, s.mpMax);
     if (s.hp <= 0) { s.hp = s.hpMax; s.mp = s.mpMax; delete s.px; delete s.py; }   // the page was closed on the death screen: he wakes at the door
+    if (MOVED[s.room]) { s.room = MOVED[s.room]; delete s.px; delete s.py; }
     if (!roomOk(s.room)) { s.room = d.room; delete s.px; delete s.py; } else if (!roomOk(s.room, s.px, s.py)) { delete s.px; delete s.py; }
     return s;
   } catch (e) { return null; }

@@ -46,26 +46,6 @@ export const STAIR_PLANS = {
     ["x6xzy4",8,"43,13,11,1,54,0,,",0,"fallback: 43,12/11 (1 flights, 10 of 10 tried, none walks)"]],
   "armoury_4a": [
     ["fbmj79",12,"18,23,9,1,27,5,4,;30,14,12,-1,18,0,,",3,"fallback: 18,22/9 (2 flights, 16 of 16 tried, none walks)"]],
-  "barbican_1": [
-    ["1y9wgwr",36,"151,8,6,-1,145,0,,",1,"fallback: 151,7\\6 (1 flights, 55 of 55 tried, none walks)"]],
-  "barbican_2": [
-    ["157zqe8",5,"31,11,4,1,35,3,2,;36,7,5,-1,31,0,,",3]],
-  "barbican_3": [
-    ["x2mvvi",14,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "barbican_5": [
-    ["12toa35",6,"13,8,6,-1,7,0,,",1,"fallback: 13,7\\6 (1 flights, 11 of 11 tried, none walks)"]],
-  "barbican_7": [
-    ["10e7sro",3,"5,14,6,1,11,4,3,;13,8,6,-1,7,0,,",3]],
-  "barbican_8": [
-    ["1efitji",10,"26,14,4,-1,22,4,3,;20,10,3,1,23,5,,t;27,7,5,1,32,0,,",3]],
-  "barbican_9": [
-    ["tpmv5u",4,"31,8,6,1,37,0,,",0]],
-  "barbican_a": [
-    ["vsdi1s",9,"2,11,6,1,8,4,3,;10,5,3,-1,7,0,,",3,"fallback: 2,10/6 (2 flights, 18 of 18 tried, none walks)"]],
-  "barbican_b": [
-    ["1m277s5",4,"24,8,6,-1,18,0,,",0]],
-  "barbican_i": [
-    ["h03r09",0,null,0]],
   "barracks_1": [
     ["whsa8f",1,"54,23,9,-1,45,4,3,;43,14,7,1,50,4,3,;52,7,5,-1,47,0,,",3,"fallback: 54,22\\9 (3 flights, 16 of 16 tried, none walks)"]],
   "barracks_2": [
@@ -378,13 +358,12 @@ export const THROUGH = {
   "armoury_43:4": [178,-1,12],
   "armoury_48:1": [54,1,11],
   "armoury_4a:0": [18,-1,12],
-  "barbican_2:0": [31,-1,5],
-  "barbican_3:0": [18,-1,13],
-  "barbican_5:0": [7,-1,6],
-  "barbican_7:0": [7,-1,6],
-  "barbican_8:0": [32,1,5],
-  "barbican_a:0": [7,-1,3],
-  "barbican_b:0": [18,-1,6],
+  "barbican_2:0": [24,-1,11],
+  "barbican_3:0": [27,1,21],
+  "barbican_9:0": [24,1,21],
+  "barbican_a:0": [28,1,21],
+  "barbican_b:0": [11,-1,21],
+  "barbican_g:0": [15,-1,21],
   "barracks_1:1": [47,-1,5],
   "barracks_4:0": [18,-1,12],
   "barracks_5:0": [9,-1,7],

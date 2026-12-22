@@ -8,7 +8,7 @@ import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt, deckHead } from './rooms.js';
 import { rng, hashStr } from './castle.js';
-import { ART, draw, need, needSky, keepSkies, atlasMeta, isLazy, trimArt } from './assets.js';
+import { ART, draw, need, needSky, keepSkies, wholeOf, needRoom, keepRooms, atlasMeta, isLazy, trimArt } from './assets.js';
 import { G, clamp } from './state.js';
 import { sweepKit, composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed, sref } from './areakit.js';
 import { applyEdits } from './roomedits.js';
@@ -78,7 +78,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 
 // a room he is about to be carried to (a warp, which takes its time): its tileset and props start loading now, so the
 // ground isn't bare for a frame when he arrives
-export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
+export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (wholeOf(id)) { needRoom(id); need('townair'); skiesOf(t).forEach(needSky); return; } if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
 // the far country's pictures a room of the Gallowswood is seen against (src/woods.js wsky, wfore)
 const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : []);
 
@@ -88,8 +88,9 @@ export function enterRoom(id) {
   G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   G.graceT = G.tick + 18;   // a moment as he comes in before its foes move or touch him (src/foes.js updateFoes): nothing strikes him on the frame he arrives
   // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
-  for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t?.town || (t && ART.rooms[t.id]?.air)) need('townair'); else if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
-  for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
+  const by = new Set([id, ...G.room.doors.map((d) => d.to), ...(G.room.links || []).map((l) => l.to)]); keepRooms(by);   // the rooms painted whole: this one's pictures and its neighbours'
+  for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t?.town || (t && (ART.rooms[t.id]?.air || wholeOf(t.id)))) need('townair'); else if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
+  for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit && !wholeOf(t.id)) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
   keepSkies(new Set([G.room, ...G.room.doors.map((d) => ROOMS[d.to])].flatMap(skiesOf)));
   G.art = G.room.gen ? paintRoom(G.room) : ART.rooms[id];
   if (!alternate) return;
@@ -107,8 +108,8 @@ export function enterRoom(id) {
 // One still waiting is painted every second and a half with what has come, so one slow picture never keeps the rest dark.
 const LATE = 90;
 export function decoReady() {
-  const a = G.art; if (!a || !(a.plateWait || a.kitWait || a.decoWait || a.failed)) return null;
-  const ready = a.failed ? false : a.plateWait ? prepared(G.room) : a.kitWait ? kitReady(G.room) : need(a.decoWait);
+  const a = G.art; if (!a || !(a.plateWait || a.kitWait || a.decoWait || a.roomWait || a.failed)) return null;
+  const ready = a.failed ? false : a.roomWait ? needRoom(G.roomId) : a.plateWait ? prepared(G.room) : a.kitWait ? kitReady(G.room) : need(a.decoWait);
   if (!ready) { if (a.paintT === undefined) a.paintT = G.tick; if (G.tick - a.paintT < LATE) return null; }
   G.art = paintRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
 }
@@ -138,9 +139,20 @@ function patternOf(atlas, name) {
   const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; c.getContext('2d').drawImage(a.img, f.x, f.y, f.w, f.h, 0, 0, f.w, f.h);
   return (pats[key] = c.getContext('2d').createPattern(c, 'repeat'));
 }
+// a room painted whole whose pictures are still on their way: its shape alone, its walks edged, so nobody stands on nothing
+function silhouette(r, whole) {
+  const out = { w: whole.w, h: whole.h, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: whole.lights, roomWait: true };
+  for (let sx = 0; sx < whole.w; sx += 1024) { const sw = Math.min(1024, whole.w - sx), c = canvasFor(sw, whole.h), t = c.getContext('2d'); t.clearRect(0, 0, sw, whole.h);
+    for (let y = 0; y < r.h; y++) for (let x = sx / TILE; x < (sx + sw) / TILE; x++) { const g = r.g[y * r.w + x], X = x * TILE - sx, Y = y * TILE; if (g === T.AIR) continue;
+      if (g === T.SOLID) { t.fillStyle = '#1a1730'; t.fillRect(X, Y, TILE, TILE); if (y && r.g[(y - 1) * r.w + x] !== T.SOLID) { t.fillStyle = '#6a7095'; t.fillRect(X, Y, TILE, 1); } }
+      else if (g === T.PLAT) { t.fillStyle = '#6a7095'; t.fillRect(X, Y, TILE, 2); } else for (const k of [0, 8]) { t.fillStyle = '#6a7095'; t.fillRect(X + k, Y + ((g === T.UP) === !k ? 12 : 4), 8, 4); } }
+    out.layers.back.push(null); out.layers.tiles.push('c'); out.img.tiles.push(c); }
+  return out;
+}
 export const themeMeta = (th) => { const a = atlasMeta('tiles_' + th); return (a && a.meta) || a || {}; };
 export function composeRoom(r) {
   while (used.length) pool.push(used.pop());
+  const whole = wholeOf(r.id); if (whole) { r.treads = 4; return needRoom(r.id) ? whole : silhouette(r, whole); }   // painted whole at the bake
   if (r.kit) return settle(composeKit(r, canvasFor));   // a room laid out by hand from its area's library (src/areakit.js; settle: its flags' covers, src/flags.js)
   const W = r.w, H = r.h, pw = W * TILE, ph = H * TILE, at = 'tiles_' + r.theme, A = ART.atlases[at], save = G.save;
   const has = (n) => A && A.frames[n];
