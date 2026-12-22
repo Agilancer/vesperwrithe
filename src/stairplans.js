@@ -348,6 +348,7 @@ export const THROUGH = {
   "spire_9z:0": [24,1,22],
   "spire_a0:1": [74,-1,22],
   "spire_a1:1": [54,1,21],
+  "spire_a2:0": [25,1,23],
   "stacks_1u:2": [101,1,7],
   "stacks_1v:0": [21,1,11],
   "stacks_1w:0": [18,-1,12],

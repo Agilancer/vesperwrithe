@@ -1,13 +1,15 @@
 // The Throne Spire of Castle Velscour (src/areas/spire.js), every room but the last painted whole on the mason
 // (tools/art/mason.mjs) with its own pieces (spirework.mjs).
 import * as S2 from './spireparts.mjs';
-import { JET, POR, VEL, jetW, jetN, jetT, jetD, porW, porT, porD, thorn, velv, GIL, GILD, GLT, jetWall, course, dado, dados, ribs, colonnade, louvre, wheel, shaft, pier, spike, horns, storm, niche, king, chain, corona, coronaLamp, branch, brazier, sconce, drape, cloths, mk, vault, standStatue, statueKnight, lineBox, rounds, vee, relief, veeAt, CAPS, Mason, M, ST, IR, GD, BZ, E, Img, hash, rng, clamp, vnoise, lerp, quad, disc, inRect, arch, TILE, late, candle, ringBand, mod, box } from './spirework.mjs';
+import { TRIMB, WALLB, NEARB, JET, POR, VEL, jetW, jetN, jetT, jetD, porW, porT, porD, thorn, velv, GIL, GILD, GLT, jetWall, course, dado, dados, ribs, colonnade, louvre, wheel, shaft, pier, spike, horns, storm, niche, king, chain, corona, coronaLamp, branch, brazier, sconce, drape, cloths, mk, vault, standStatue, statueKnight, lineBox, rounds, vee, relief, veeAt, CAPS, Mason, M, ST, IR, GD, BZ, E, Img, hash, rng, clamp, vnoise, lerp, quad, disc, inRect, arch, TILE, late, candle, ringBand, mod, box } from './spirework.mjs';
 import { shield } from '../heraldry.mjs';
 import { armsRack } from '../phobos/barbican.mjs';
 import { tomb, effigy } from '../phobos/graveyard.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, f = 368;
 const fin = (B, air = {}, o = {}) => { B.masonry(); return B.done({ air, ...o }); };
 
+// a long flight hung free, as the crag's are: nothing built under it (of: which flights)
+const free = (B, of = () => true) => { for (const q of B.flights) if (of(q)) q.under = 'none'; };
 const own = (B, k) => (B.ledges[k] = 'own'), W = (B, foot, o = {}) => jetWall(B.K, 0, B.P.W, 0, B.P.H, { foot, ...o });
 
 // ---------------------------------------------------------------- 9p  the Stair Head
@@ -16,7 +18,7 @@ const stairHead = (r) => { const B = mk(r), K = B.K, P = B.P; W(B, f - 60); dado
   B.dusk(16, 624, 32, 92, 1); B.back(); return fin(B, { rain: [[0, 640, 1]] }); };
 
 // ---------------------------------------------------------------- a0  the Hall of Audience
-const audience = (r) => { const B = mk(r, { royal: 1, floor: 'runner' }), K = B.K, P = B.P, F = 768, D = 672, T = 368, TX = 1744; own(B, '56,11'); W(B, F - 58);
+const audience = (r) => { const B = mk(r, { royal: 1, floor: 'runner' }), K = B.K, P = B.P, F = 768, D = 672, T = 368, TX = 1744; own(B, '56,11'); free(B); W(B, F - 58);
   dados(B, 56);
   const xs = [352, 556, 760, 952, 1144, 1348, 1552]; for (let i = 0; i < 6; i++) { const c = (xs[i] + xs[i + 1]) / 2; storm(K, c, 566, 100, 316, { n: 3, vee: 1, r: 270, k: 0.75 }); niche(K, c, F, 58, 134, { horns: false, b: 2.2 }); }
   colonnade(K, xs, 172, 112, F, { pier: { w: 24, s: 8, rings: [0.24, 0.5, 0.76] } });
@@ -26,14 +28,14 @@ const audience = (r) => { const B = mk(r, { royal: 1, floor: 'runner' }), K = B.
   brazier(K, 1612, D, 60, { r: 190 }); brazier(K, 1876, D, 60, { r: 190 });
   // the crown of candles one can stand on, and its two sisters
   corona(K, 952, 184, 58, 32, { n: 9, big: 1 }); P.lamps.push({ x: 952, y: 186, z: 50, r: 260, k: 1.2, key: 1, free: 1 });
-  for (const x of [658, 1246]) { corona(K, x, 384, 48, 32, { n: 7, big: 1 }); P.lamps.push({ x, y: 380, z: 50, r: 230, k: 1.15, key: 1, free: 1 }); } branch(K, 232, T, 80); branch(K, 1452, F, 80); branch(K, 1048 + 0, F, 80); branch(K, 560 + 96, F, 80);
+  for (const x of [658, 1246]) { corona(K, x, 384, 48, 32, { n: 7, big: 1 }); P.lamps.push({ x, y: 380, z: 50, r: 230, k: 1.15, key: 1, free: 1 }); } branch(K, 232, T, 80); branch(K, 1396, F, 80); branch(K, 1096, F, 80); branch(K, 808, F, 80); branch(K, 508, F, 80);
   B.more = [(G) => { G.slab(quad(896, 176, 112, 4), { ...thorn, b: 3 }, { z: 16, bev: 1.2 }); G.slab(quad(898, 180, 108, 3), GILD, { z: 14, bev: 1 }); }];
   B.dusk(16, 1904, 32, 150, 1.4); B.back(); for (let i = 0; i < 6; i++) standStatue(P.back, king({ mat: i % 2 ? 'iron' : 'jet', stance: ['sword', 'spear', 'rest'][i % 3], crest: 'crown', side: i % 2 ? 1 : -1, seed: 3 + i, H: 104 }), (xs[i] + xs[i + 1]) / 2, F, { sx: 5, sy: 3 }); for (const [i, x] of [84, 284].entries()) standStatue(P.back, king({ mat: 'bronze', stance: 'halberd', side: i ? 1 : -1, crest: 'none', cape: false, seed: 21 + i, H: 104 }), x, T, { sx: 5, sy: 3 });
   cloths(P, [[1598, 216, 40, 190], [1890, 216, 34, 190]]); return fin(B, { rain: [[0, 1920, 1]], motes: [[700, 1300, 200, 700, 10], [1600, 1890, 300, 660, 7]] }); };
 
 // ---------------------------------------------------------------- 9t  the Black Bell's chamber: the bell hangs in its frame against the one great opening, the storm behind it; its lesser sisters in a row overhead
 const bellRoom = (r) => { const B = mk(r, { floor: 'flags', under: 'corbels' }), K = B.K, P = B.P, F = 768, G = 368, L = 544, C0 = 712; own(B, '36,26'); W(B, F - 58);
-  for (const x of [120, 1096, 1330, 1564, 1798]) louvre(K, x, 330, 96, 214, { r: 250, hh: 34 }); for (const x of [1200, 1440, 1680]) storm(K, x, 676, 64, 200, { n: 2, r: 180, vee: 1 });
+  for (const x of [120, 1096, 1330, 1564, 1798]) louvre(K, x, 330, 96, 214, { r: 250, hh: 34 }); for (const x of [1330, 1564, 1800]) storm(K, x, 676, 64, 200, { n: 2, r: 180, vee: 1 });
   dado(K, 16, 1904, F, 56); louvre(K, C0, 706, 268, 430, { gap: 9999, p: 0.8, r: 420, k: 1, hh: 70 }); shaft(K, C0 + 1, 300, 420, 9, { ...jetT, b: 3 }, -10);
   for (const x of [232, 480, 944, 1213, 1447, 1681]) pier(K, x, 78, x > 1328 ? G : F, { w: 22, s: 8, rings: x > 1328 ? [0.5] : [0.24, 0.5, 0.76] });
   // the frame: two raked oak legs a side, iron shod, the great beam over them
@@ -42,7 +44,7 @@ const bellRoom = (r) => { const B = mk(r, { floor: 'flags', under: 'corbels' }),
   // the lesser peal, on a beam between two piers
   K.timber(246, 104, 466, 104, 13, M.oak, { sq: 1, z: 6, wob: 0.2 }); [[272, 34, 40], [318, 42, 48], [370, 50, 58], [428, 60, 70]].forEach(([x, w, h], i) => { S2.bell(K, x, 126, w, h, { vee: i > 1 ? 11 : 7, z: 6 }); S2.rope(K, x, 126 + h + 6, 690 - (3 - i) * 0, { sally: 612 }); });
   P.lamps.push({ x: C0 + 120, y: 500, z: 90, r: 250, k: 0.8, key: 3, free: 1 });
-  brazier(K, 548, F, 58, { r: 230, k: 1.5 }); brazier(K, 876, F, 58, { r: 230, k: 1.5 }); branch(K, 1564, G, 76); branch(K, 60, L, 74); branch(K, 1320, F, 76); branch(K, 1800, F, 76); branch(K, 170, F, 76);
+  brazier(K, 510, F, 58, { r: 200, k: 1.1, soft: 1 }); brazier(K, 914, F, 58, { r: 200, k: 1.1, soft: 1 }); branch(K, 1564, G, 76); branch(K, 60, L, 74); branch(K, 1250, F, 76); branch(K, 1682, F, 76); B.torch(1447, 224).torch(1681, 224).torch(1447, 560).torch(944, 224).torch(480, 224); branch(K, 170, F, 76);
   B.more = [(Q) => { Q.timber(570, 425, 854, 425, 18, M.oak, { sq: 1, z: 16, wob: 0.2 }); for (const x of [584, 660, 764, 840]) Q.slab(quad(x - 6, 415, 12, 22), thorn, { z: 20, bev: 2.4 }); Q.after.push((I) => { for (let x = 571; x < 853; x++) if (I.a(x, 416)) I.px(x, 416, E.wood[hash(x >> 3, 2) > 0.3 ? 5 : 4]); }); }];
   B.dusk(16, 1904, 32, 90, 1.2); B.back(); return fin(B, { rain: [[0, 1920, 1]], motes: [[560, 900, 440, 740, 8]] }); };
 
@@ -54,7 +56,7 @@ const processional = (r) => { const B = mk(r, { royal: 1, under: 'corbels', floo
   pier(K, 452, 396, 1168, { w: 20, rings: [0.2, 0.4, 0.6, 0.8] }); pier(K, 196, 796, 1360, { w: 20, rings: [0.25, 0.5, 0.75] }); for (const q of B.flights) if (q.Y === 1968) q.under = 'arches'; 
   brazier(K, 284, 1776, 58, { r: 200 }); brazier(K, 356, 1776, 58, { r: 200 }); branch(K, 150, 768, 76); branch(K, 440, 1168, 76); branch(K, 170, 1360, 76); branch(K, 600 - 60, 368, 76); branch(K, 470, 1968, 76);
   B.dusk(16, 624, 32, 110, 1.3); B.back(); [[92, 768, 'sword', 'iron'], [500, 1168, 'spear', 'jet'], [570, 1168, 'rest', 'bronze'], [84, 1360, 'halberd', 'jet'], [250, 1360, 'sword', 'bronze']].forEach(([x, y, stance, mat], i) => standStatue(P.back, king({ mat, stance, side: i % 2 ? 1 : -1, seed: 5 + i, H: 104 }), x, y, { sx: 5, sy: 3 }));
-  cloths(P, [[540, 470, 84, 250], [100, 960, 84, 250], [320, 1530, 62, 180]]); return fin(B, { rain: [[0, 640, 1]], motes: [[200, 460, 1500, 1900, 7], [60, 400, 200, 700, 6]] }); };
+  cloths(P, [[540, 470, 72, 200], [92, 930, 72, 210], [320, 1510, 60, 160]]); return fin(B, { rain: [[0, 640, 1]], motes: [[200, 460, 1500, 1900, 7], [60, 400, 200, 700, 6]] }); };
 
 // ---------------------------------------------------------------- 9x  the Chapel of the Lord
 const chapel = (r) => { const B = mk(r, { royal: 1 }), K = B.K, P = B.P, D = 320; W(B, f - 58); dados(B, 54); const xs = [208, 576, 784, 992, 1240, 1488, 1696, 1904];
@@ -118,32 +120,35 @@ const sealFloor = (r) => { const B = mk(r, { floor: 'state' }), K = B.K, P = B.P
   B.dusk(16, 624, 32, 100, 1.2); B.back(); return fin(B, { motes: [[340, 560, 80, 340, 8]] }); };
 
 // ---------------------------------------------------------------- 9v  the antechamber, and under it the well where his line's crowns are kept
-const antechamber = (r) => { const B = mk(r, { royal: 1, floor: 'runner', floorAt: (x, y) => (y > 47 ? 'state' : 'runner') }), K = B.K, P = B.P, Y2 = 768; W(B, 1568 - 58); dados(B, 52);
+const antechamber = (r) => { const B = mk(r, { royal: 1, floor: 'runner', floorAt: (x, y) => (y > 47 ? 'state' : 'runner') }), K = B.K, P = B.P, Y2 = 768; free(B, (q) => q.Y !== 768); W(B, 1568 - 58); dados(B, 52);
   storm(K, 116, f - 62, 92, 232, { n: 3, vee: 1 }); storm(K, 330, f - 62, 92, 232, { n: 3, vee: 1 }); for (const x of [222, 436]) pier(K, x, 76, f, { w: 20 }); niche(K, 538, f, 74, 214, { hh: 32 }); brazier(K, 474, f, 58); brazier(K, 598, f, 58); corona(K, 222, 176, 46, 32, { n: 7 }); coronaLamp(P, 222, 176, 46); branch(K, 60, f, 78);
   storm(K, 84, 640, 56, 190, { n: 2, r: 170 }); storm(K, 330, 706, 70, 230 - 40, { n: 3, r: 180, vee: 1 }); storm(K, 450, 706, 70, 230 - 20, { n: 3, r: 180 }); pier(K, 556, 520, 768, { w: 20 }); sconce(K, 200, 560); branch(K, 210, 704, 74); branch(K, 600, 480, 72); sconce(K, 556 + 44, 640);
   let k = 0; for (const [x, y] of [[74, 930], [150, 930], [226, 930], [74, 1040], [150, 1040], [400, 1010], [480, 1010], [560, 1010], [320, 1130], [400, 1130], [480, 1130], [560, 1130], [320, 1250], [400, 1250], [480, 1250], [560, 1250], [480, 1370], [560, 1370], [74, 1420], [150, 1500], [74, 1530 - 0], [230, 1530]]) S2.crownCase(K, x, y, 46, 78, k++, { grille: k % 3 === 0 });
   for (const [x, y] of [[300, 900], [520, 900], [112, 1130 - 40], [440, 1180 - 0], [260, 1240 - 60], [600, 1310], [112, 1330], [300, 1500], [190, 1420]]) sconce(K, x, y, { r: 110 });
-  B.dusk(16, 624, 32, 100, 1.2); B.dusk(16, 624, 800, 900, 1); B.back(); standStatue(P.back, king({ stance: 'sword', mat: 'jet', crest: 'crown', seed: 61, H: 168, plinth: { h: 26 } }), 538, f, { sx: 6, sy: 4 }); cloths(P, [[556, 548, 0 + 60, 170]]); return fin(B, { rain: [[0, 640, 1]], motes: [[80, 600, 860, 1540, 14], [60, 600, 90, 340, 5]] }); };
+  niche(K, 556, 1568, 62, 158); branch(K, 498, 1568, 76);
+  B.dusk(16, 624, 32, 100, 1.2); B.dusk(16, 624, 800, 900, 1); B.back(); standStatue(P.back, king({ stance: 'rest', mat: 'bronze', crest: 'crown', side: -1, seed: 64, H: 108 }), 556, 1568, { sx: 5, sy: 3 }); standStatue(P.back, king({ stance: 'sword', mat: 'jet', crest: 'crown', seed: 61, H: 168, plinth: { h: 26 } }), 538, f, { sx: 6, sy: 4 }); cloths(P, [[556, 548, 0 + 60, 170]]); return fin(B, { rain: [[0, 640, 1]], motes: [[80, 600, 860, 1540, 14], [60, 600, 90, 340, 5]] }); };
 
 // ---------------------------------------------------------------- 9w  the Newel: one shaft of porphyry carries the whole head of the spire
-const newel = (r) => { const B = mk(r, { floor: 'state' }), K = B.K, P = B.P, F = 1168, cx = 322, w = 74; W(B, F - 58); dados(B, 52);
+const newel = (r) => { const B = mk(r, { floor: 'state' }), K = B.K, P = B.P, F = 1168, cx = 322, w = 74; free(B); W(B, F - 58); dados(B, 52);
   storm(K, 530, 300, 84, 230, { n: 3, vee: 1 }); storm(K, 100, 600 - 20, 52, 170, { n: 2, r: 160 }); storm(K, 470, 640, 60, 230, { n: 2, vee: 1 }); storm(K, 566, 740, 60, 230, { n: 2, vee: 1 }); storm(K, 92, F - 62, 0 + 60, 230, { n: 2 }); storm(K, 200, F - 62, 60, 230, { n: 2, vee: 1 }); ribs(K, 440, 624, F - 170, 90, { foot: F }); pier(K, 446, F - 170, F, { w: 16 }); pier(K, 614, F - 170, F, { w: 16 }); storm(K, 532, F - 62, 0 + 54, 150, { n: 2, r: 130 });
+  // the two pendants the perch is slung between: each comes down out of the vault to a moulded boss and a point
+  B.more = [(G) => { for (const x of [112, 240]) { G.slab(quad(x - 20, 216, 40, 8), TRIMB, { z: 14, bev: 2, h: 3 }); G.slab([[x - 16, 224], [x + 16, 224], [x + 9, 238], [x - 9, 238]], TRIMB, { z: 10, bev: 2.4, h: 3 }); ringBand(G, x, 238, 20, 5, GILD, 12); G.slab([[x - 8, 243], [x + 8, 243], [x, 262]], TRIMB, { z: 9, bev: 2.6, h: 3.4 }); } }];
   // the shaft: eight rolls wound about it, banded in gilt at every storey
   K.field([cx - w / 2, 32, cx + w / 2, F - 30], (x, y) => abs(x + 0.5 - cx) < w / 2 && y < F - 30, (x, y) => { const u = (x + 0.5 - cx) / (w / 2), a = Math.asin(clamp(u, -1, 1)), s = mod((a + y / 46) * 1.9, 1); return 14 + 26 * sqrt(max(0, 1 - u * u)) + 4.2 * sin(s * PI); }, { ...porT, b: 3.2, amp: 3.8 }, { t: (x, y) => { const u = (x + 0.5 - cx) / (w / 2), a = Math.asin(clamp(u, -1, 1)), s = mod((a + y / 46) * 1.9, 1); return s < 0.13 ? -1.9 : 0; } });
   for (const y of [120, 420, 640, 860, 1040]) { ringBand(K, cx, y, w + 10, 5, jetT, 28); ringBand(K, cx, y + 5, w + 14, 8, GIL, 30); ringBand(K, cx, y + 13, w + 10, 5, jetT, 28); } for (let i = -3; i <= 3; i++) { spike(K, cx + i * 13, 70, 42 - abs(i) * 3, i * 7, 14, i % 2 ? GIL : { ...GILD, b: 2.4 }, 44 + (i % 2 ? 2 : 0)); } ringBand(K, cx, 68, w + 14, 8, GIL, 46); K.slab(quad(cx - w / 2 - 16, F - 14, w + 32, 14), { ...jetT, b: 3 }, { z: 40, bev: 3, h: 4 }); ringBand(K, cx, F - 24, w + 18, 10, porT, 34); ringBand(K, cx, F - 30, w + 12, 6, GIL, 32);
-  branch(K, 60, 768, 76); branch(K, 230, f, 76); branch(K, 420, F, 74); branch(K, 262 - 6, F, 74); sconce(K, 200, 690 - 100); sconce(K, 540, 440, { r: 140 }); sconce(K, 150, 860); brazier(K, 470 + 8, F, 54, { r: 130 }); 
+  B.torch(560, 420).torch(66, 480).torch(150, 1010).torch(560, 900); branch(K, 60, 768, 76); branch(K, 230, f, 76); branch(K, 420, F, 74); branch(K, 262 - 6, F, 74); sconce(K, 200, 690 - 100); sconce(K, 540, 440, { r: 140 }); sconce(K, 150, 860); brazier(K, 470 + 8, F, 54, { r: 130 }); 
   B.dusk(16, 624, 32, 90, 1.1); B.back(); return fin(B, { rain: [[0, 640, 1]], motes: [[120, 560, 300, 1100, 12]] }); };
 
 // ---------------------------------------------------------------- 9y  the Regalia Stair: what he is dressed in
-const regaliaStair = (r) => { const B = mk(r, { floor: 'state' }), K = B.K, P = B.P, F = 768; W(B, F - 58); dados(B, 52); storm(K, 92, 420, 72, 270, { n: 3, vee: 1 }); storm(K, 236, 506, 72, 270, { n: 3, vee: 1 }); storm(K, 540, 250, 64, 180, { n: 2, vee: 1, r: 170 }); pier(K, 164, 90, F, { w: 20 });
+const regaliaStair = (r) => { const B = mk(r, { floor: 'state' }), K = B.K, P = B.P, F = 768; free(B); W(B, F - 58); dados(B, 52); storm(K, 92, 420, 72, 270, { n: 3, vee: 1 }); storm(K, 236, 506, 72, 270, { n: 3, vee: 1 }); storm(K, 540, 250, 64, 180, { n: 2, vee: 1, r: 170 }); pier(K, 164, 90, F, { w: 20 });
   S2.press(K, 32, F, 74, 150); S2.robe(K, 226, F, velv, { crown: 1 }); S2.robe(K, 276, F, { R: JET, b: 2.6, amp: 3, tex: 'none' }); S2.press(K, 404, F, 80, 150); S2.robe(K, 516, F, { R: E.glassV, b: 1.6, amp: 2.6, tex: 'none' }, { crown: 3 }); S2.robe(K, 566, F, velv); S2.press(K, 0 + 590, F, 0 + 40, 0 + 0 || 130);
   for (const [i, [x, y]] of [[400, 0 + 560], [470, 560], [540, 560], [336, 640 - 10]].entries()) if (i < 3) S2.crownCase(K, x + 40, y, 46, 78, i + 1); branch(K, 318, F, 78); branch(K, 130, F, 78); sconce(K, 340, 330); sconce(K, 420, 440); sconce(K, 590, 640 - 30);
   B.dusk(16, 624, 32, 100, 1.2); B.back(); return fin(B, { rain: [[0, 640, 1]], motes: [[60, 600, 400, 740, 7]] }); };
 
 // ---------------------------------------------------------------- 9z  the Guards' Descent: jet and iron, nothing gilt for the men who hold it
-const guardsDescent = (r) => { const B = mk(r, { floor: 'flags', plat: 'stone' }), K = B.K, P = B.P, F = 768; W(B, F - 58); dados(B, 46); for (const [x, y, h] of [[60, 210, 120], [130, 150 + 20, 120], [560, 160, 110]]) storm(K, x, y, 26, h, { r: 120, horns: x > 500 ? false : undefined }); storm(K, 470, 440, 60, 200, { n: 2, vee: 1 }); storm(K, 572, 440, 60, 200, { n: 2, vee: 1 }); pier(K, 522, 228, F, { w: 18 }); pier(K, 200, 560, F, { w: 18 }); storm(K, 90, 640 - 10, 40, 140, { r: 120 });
-  armsRack(K, 36, F, 8, 0); armsRack(K, 236, F, 8, 0); for (const [x, y] of [[330, 300], [250, 640], [420, 520], [600, 620]]) B.torch(x, y - 40); branch(K, 560, F, 74); branch(K, 150, F, 74); niche(K, 448, F, 56, 148, { hh: 22 });
-  B.dusk(16, 624, 32, 100, 1.2); B.back(); for (const [i, [x, y]] of [[440, 474], [492 + 60, 474], [604, 474]].entries()) if (i !== 9) shield(P.back, x + (i ? 0 : 8), y + 26, { w: 40, livery: i === 1 ? 'gold' : 'red' }); standStatue(P.back, king({ stance: 'spear', mat: 'iron', crest: 'none', cape: false, side: 1, seed: 71, H: 104 }), 448, F, { sx: 4, sy: 3 }); return fin(B, { rain: [[0, 640, 1]] }); };
+const guardsDescent = (r) => { const B = mk(r, { floor: 'flags', plat: 'stone' }), K = B.K, P = B.P, F = 768; free(B, (q) => q.Y < F); W(B, F - 58); dados(B, 46); for (const [x, y, h] of [[60, 210, 120], [130, 150 + 20, 120], [560, 160, 110]]) storm(K, x, y, 26, h, { r: 120, horns: x > 500 ? false : undefined }); storm(K, 470, 440, 60, 200, { n: 2, vee: 1 }); storm(K, 572, 440, 60, 200, { n: 2, vee: 1 }); pier(K, 522, 228, F, { w: 18 }); pier(K, 200, 560, F, { w: 18 }); storm(K, 90, 640 - 10, 40, 140, { r: 120 });
+  armsRack(K, 36, F, 8, 0); armsRack(K, 236, F, 8, 0); for (const [x, y] of [[330, 300], [250, 640], [420, 520], [596, 560]]) B.torch(x, y - 40); branch(K, 490, F, 74); branch(K, 150, F, 74); niche(K, 572, F, 56, 148);
+  B.dusk(16, 624, 32, 100, 1.2); B.back(); for (const [i, [x, y]] of [[404, 474], [496, 474], [548, 474]].entries()) if (i !== 9) shield(P.back, x + (i ? 0 : 8), y + 26, { w: 40, livery: 'red' }); standStatue(P.back, king({ stance: 'spear', mat: 'iron', crest: 'none', cape: false, side: 1, seed: 71, H: 104 }), 572, F, { sx: 4, sy: 3 }); cloths(P, [[344, 176, 76, 200, { livery: 'war' }]]); return fin(B, { rain: [[0, 640, 1]] }); };
 
 // ---------------------------------------------------------------- a1  the Crypt of the Lords
 const crypt = (r) => { const B = mk(r, { floor: 'flags', under: 'corbels' }), K = B.K, P = B.P, D = 304; W(B, f - 10, { mt: { ...jetW, b: 2.3 }, pmt: { ...porW, b: 2.1 } }); const xs = [22, 208, 394, 580, 766, 912, 1104, 1258]; colonnade(K, xs, 190, 104, (x) => (x > 910 && x < 1105 ? D : f), { deep: 0.9, pier: { w: 24, s: 7 } });
@@ -165,7 +170,7 @@ const parapetLow = (K, x0, x1, foot) => parapet(K, x0, x1, foot, { h: 30, z: -2 
 const cell = (S, fn, air = {}) => (r) => { const B = mk(r, S), K = B.K, P = B.P, t = B.ceilOver(320, 300); W(B, f - 58); fn(B, K, P, t); B.dusk(16, 624, t, t + 60, 1.1); B.back(); if (B.last) B.last(P); return fin(B, air); };
 const kings = (P, L) => L.forEach(([x, stance, mat, seed, side = 1], i) => standStatue(P.back, king({ stance, mat, crest: 'crown', side, seed, H: 104 }), x, f, { sx: 5, sy: 3 }));
 const way = (seed, mats) => cell({ floor: 'state' }, (B, K, P, t) => { dado(K, 16, 624, f, 54); colonnade(K, [22, 200, 440, 618], 182, 96, f, { pier: { w: 20 } }); niche(K, 111, f, 62, 150, { hh: 24 }); niche(K, 529, f, 62, 150, { hh: 24 }); drape(K, 226, 274, 172, f - 4, { tie: -1, z: 0 }); drape(K, 366, 414, 172, f - 4, { tie: 1, z: 0 }); K.slab(quad(250, f - 5, 140, 5), { ...porT, b: 3.6 }, { z: 6, bev: 2 }); branch(K, 200, f, 78); branch(K, 440, f, 78); B.last = (Q) => kings(Q, [[111, 'sword', mats[0], seed, -1], [529, 'rest', mats[1], seed + 1]]); }, { motes: [[220, 420, 130, 340, 8]] });
-const font = (n) => cell({ floor: 'state' }, (B, K, P, t) => { dado(K, 16, 624, f, 54); colonnade(K, [22, 172, 468, 618], 178, 92, f, { pier: { w: 20 } }); storm(K, 320, f - 62, 110, 176, { n: 3, vee: 1, horns: false }); if (n) { S2.crownCase(K, 97, f - 58, 52, 88, 1); S2.crownCase(K, 543, f - 58, 52, 88, 2); } else { niche(K, 97, f, 60, 148, { hh: 22 }); niche(K, 543, f, 60, 148, { hh: 22 }); B.last = (Q) => kings(Q, [[97, 'rest', 'bronze', 83, -1], [543, 'sword', 'iron', 84]]); } branch(K, 234, f, 78); branch(K, 406, f, 78); }, { rain: [[0, 640, 1]], motes: [[240, 400, 120, 330, 6]] });
+const font = (n) => cell({ floor: 'state' }, (B, K, P, t) => { dado(K, 16, 624, f, 54); colonnade(K, [22, 172, 468, 618], 178, 92, f, { pier: { w: 20 } }); B.last = (Q) => shield(Q.back, 320, 112, { w: 40, livery: 'red' }); if (n) { for (const x of [97, 543]) storm(K, x, f - 62, 74, 186, { n: 3 }); } else { niche(K, 97, f, 60, 148, { hh: 22 }); niche(K, 543, f, 60, 148, { hh: 22 }); B.last = (Q) => { shield(Q.back, 320, 112, { w: 40, livery: 'red' }); kings(Q, [[97, 'rest', 'bronze', 83, -1], [543, 'sword', 'iron', 84]]); }; } branch(K, 234, f, 78); branch(K, 406, f, 78); }, { rain: [[0, 640, 1]], motes: [[240, 400, 120, 330, 6]] });
 const relicCell = cell({ floor: 'runner' }, (B, K, P, t) => { dado(K, 16, 624, f, 54); colonnade(K, [22, 190, 450, 618], 178, 94, f, { pier: { w: 22 } }); wheel(K, 320, 208, 62, { n: 10, vee: 23, r: 220, k: 1 }); drape(K, 40, 100, 160, f - 4, { tie: -1 }); drape(K, 540, 600, 160, f - 4, { tie: 1 }); S2.crownCase(K, 140, f - 58, 46, 84, 3); S2.crownCase(K, 500, f - 58, 46, 84, 1); K.slab(quad(270, f - 6, 100, 6), { ...porT, b: 3.8 }, { z: 6, bev: 2 }); }, { motes: [[240, 400, 120, 340, 10]] });
 const blackLibrary = cell({ floor: 'state' }, (B, K, P, t) => { for (const [x, w] of [[232, 100], [348, 100], [464, 100]]) S2.books(K, x, f, w, 236, x); S2.books(K, 24, f, 84, 236, 3); pier(K, 214, 60, f, { w: 18 }); pier(K, 600, 60, f, { w: 18 }); // a reading desk, its book chained
   K.slab(quad(270, f - 38, 12, 38), M.oak, { z: 20, bev: 2 }); K.slab([[252, f - 40], [302, f - 52], [304, f - 46], [254, f - 34]], M.oak, { z: 26, bev: 2 }); K.slab([[258, f - 43], [278, f - 49], [297, f - 53], [298, f - 50], [278, f - 45], [259, f - 39]], { R: E.creamH, b: 2.6, amp: 2, tex: 'none' }, { z: 30, bev: 1.2 }); K.slab(quad(262, f - 6, 28, 6), M.oak, { z: 22, bev: 2 }); branch(K, 330 + 10, f, 80, { z: 30 }); branch(K, 452, f, 80, { z: 30 }); sconce(K, 214, 210, { z: 26 }); }, { motes: [[240, 580, 90, 340, 12]] });
