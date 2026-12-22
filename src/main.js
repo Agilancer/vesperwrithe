@@ -10,11 +10,12 @@ import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, fo
 import { ROOMS, TILE, T } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
-import { drawTownFront } from './folk.js';
+import { drawTownFront, drawTownTalk } from './folk.js';
 import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
 import { drawHearths, drawPendulum } from './hearths.js';
 import { drawDrift } from './drift.js';
 import { drawWoodAir, drawWoodNear, dropGlows } from './woodair.js';
+import { drawTownFar, drawTownAir } from './townair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
@@ -288,6 +289,7 @@ function render() {
   const w = wctx;   // the world, on the lower canvas
   drawSky(w, cx, cy);
   drawLayer(w, 'back', cx, cy);
+  drawTownFar(w, cx, cy);          // Bellmourn's: the smoke of its chimneys, the bats, the inn's horse (src/townair.js)
   drawHearths(w, cx, cy);
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
   drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
@@ -300,6 +302,7 @@ function render() {
   animateSurfaces(w,cx,cy,lights);
   drawDrift(w, cx, cy);            // what hangs in the area's air: embers, dust, rime, spores (src/drift.js)
   drawWoodAir(w, cx, cy);          // the Gallowswood's: leaves, fireflies, corpse-lights, ash and sparks (src/woodair.js)
+  drawTownAir(w, cx, cy);          // Bellmourn's: moths, leaves, mist, what comes off the stalls (src/townair.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   showSet(w,G,cx,cy);
@@ -318,10 +321,11 @@ function render() {
   drawLiquids(w, cx, cy);
   drawFx(w, cx, cy, true);
   drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
-  drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam and sparks, and what the folk say
+  drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam
   drawWoodNear(w, cx, cy);         // a leaf or two close to the eye
   drawLayer(w, 'front', cx, cy);
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
+  drawTownTalk(w, cx, cy);      // what the folk of Bellmourn say
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { const n = darkPools(cx, cy); if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, G.save.abil.lantern ? 130 : 46); }   // core: pools foes carry
   post.draw(cx, cy);

@@ -296,7 +296,7 @@ const BUILD = {
     k.canopy(4, { over: [282, 436, 116] });   // (the lost watch stands clear under it, wings and all)
     k.stand('oakH', 9, { z: 0 }); k.stand('oakA', 100, { z: 0 }); k.tree(28, { v: 3, crownY: -2 }); k.tree(112); k.stand('stump2', 20); k.stand('stump0', 92);
     k.feat('rootplate', 36 * TILE, 17 * TILE, { layer: 'over' });   // at the brink, over the ground and the trunk's end: the butt of the bole runs on into it, its hollow in the bank beside it
-    k.stand('fbole', 7, { layer: 'front' }); k.stand('fbole', 113, { layer: 'front' });   // a bole near the eye, at the room's ends only
+    k.stand('fbole', 7, { layer: 'near' }); k.stand('fbole', 113, { layer: 'near' });   // a bole near the eye, at the room's ends only (it thins while anyone stands behind it: drawFore in src/world.js)
     k.log(36, 49, 17, 'giant'); k.log(55, 66, 18, 'giant'); k.log(72, 84, 17, 'giant');
     k.rock(76, 2, 21, 24); k.rock(44, 3, 22, 24);
     k.ent('chest', 61, 24, { item: 'arms', id: 'woods_2:arms' });
@@ -312,7 +312,7 @@ const BUILD = {
     k.ground([['f', 21], ['u', 1], ['f', 39], ['d', 1]], 20);
     k.canopy(4);
     k.stand('oakH', 5, { z: 0 }); k.stand('oakA', 75, { z: 0 }); k.tree(63);
-    k.stand('fbole', 6, { layer: 'front' }); k.stand('fbole', 74, { layer: 'front' });
+    k.stand('fbole', 6, { layer: 'near' }); k.stand('fbole', 74, { layer: 'near' });
     k.stand('bender', 12); k.stand('trap', 19, { z: 7 }); k.stand('chop', 24);
     k.stand('leanto', 35); k.stand('firering', 39, { dx: 8 }); k.feat('fglow', 39 * TILE + 8, 19 * TILE, { layer: 'over' });
     k.stand('gamepole', 47);
@@ -450,7 +450,7 @@ const BUILD = {
     k.planks(48, 52, 19, 'stage'); k.planks(56, 61, 19, 'raft'); k.log(64, 70, 19, true);   // the way over: the stub of the old landing stage, the raft, the fallen pine
     k.stand('cord', 1, { dx: 0 }); k.stand('burnt0', 10, { z: 0 }); k.stand('clamp', 15, { z: 2 }); k.stand('burnt3', 18, { z: 0 });
     k.stand('willowD', 38, { foot: 21, z: 0 }); k.bough(34, 40, 16); k.stand('willowD', 92, { foot: 21, z: 0 }); k.r.trunks.push([38, 0, 21]);
-    k.stand('fbole', 9, { layer: 'front' }); k.stand('fbole', 116, { layer: 'front' });
+    k.stand('fbole', 9, { layer: 'near' }); k.stand('fbole', 116, { layer: 'near' });
     k.stand('ferrypost', 46, { foot: 20 }); k.stand('ferrypost', 76, { foot: 20 });
     k.stand('burnt1', 30, { foot: 21, z: 0 }); k.stand('burnt2', 84, { foot: 21, z: 0 });
     k.stand('burnhut', 105); k.stand('sacks', 108); k.stand('burnt2', 102, { z: 0 }); k.stand('burnt0', 116, { z: 0 }); k.stand('stump1', 110); k.stand('stump1', 4);

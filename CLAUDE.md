@@ -183,6 +183,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   face, nothing is drawn when the system asks for less motion, and it stays under 200 rectangles a frame (a tenth of a millisecond).
   The smoke over the burning city is live too (`src/plumes.js`: billows climbing behind its roofs, painted size by size in
   `tools/art/smoke.mjs`); give another far fire its smoke with a `plumes` layer in a sky's list.
+- **Bellmourn** is painted as one relief a room (`tools/art/bellmourn.mjs` lays the six rooms out; `town_build`, `town_street`,
+  `town_goods`, `town_yards`, `town_minster`, `town_lodge` and `town_shrines` hold the pieces; `town_light.mjs` lights them by the moon
+  and by `P.lamps`): stones, timbers and slates are laid as surfaces with a height, never shaded by hand. A lamp is a `P.lamps`
+  entry for the light on the walls and a `P.lights` one for its flame (`lamp: 1` a lantern's, behind its glass; `2` a brazier's). Its
+  sky is `r.wsky` in `src/town.js` (pictures: `town_sky.mjs`), and what lives in it (smoke, bats, moths, leaves, stall wares, mist and
+  the inn's horse, `HABIT`) is `src/townair.js`, off when the system asks for less motion. `node tools/check_town_palette.mjs` must pass.
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`; kinds in its header): ambush, vigil, snuff, hunt, kindle, toll, ward, nests,
