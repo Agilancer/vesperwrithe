@@ -15,14 +15,15 @@
 //   feathers [x0, x1, y]      where birds roost over him: feathers coming down, down to a floor at y
 //   rain    [x0, x1, out]     thin rain, down to the first floor, stair or board under the open sky, where it breaks (out: seen through
 //                             the arches of a room that has a roof, so it falls behind the walls and nothing of it lands)
+//   wisps   [x, y]            corpse-lights over old graves: they draw off from him, and go out if he comes up with one
 //   horses  [x, y]            a stable's horses, looking out over their half doors (src/townair.js)
-// All of it is read off the simulation clock (only the birds remember that they have flown). It is drawn behind everyone,
+// All of it is read off the simulation clock (only the birds and the corpse-lights remember anything). It is drawn behind everyone,
 // under 200 rectangles a frame, and not at all when the system asks for less motion.
 import { G } from './state.js';
 import { TILE, T } from './rooms.js';
 import { tile } from './world.js';
 import { need } from './assets.js';
-import { box, halo, crow, FLAME, ASH, MOON } from './woodair.js';
+import { box, halo, crow, wisp, FLAME, ASH, MOON } from './woodair.js';
 import { smokes, chimneys, moths, fogs, puff, horses } from './townair.js';
 
 const PIGEON = [['#0a0c16', '#202a40', '#2e3c58', '#43567a'], ['#2e2632', '#8c7e78', '#bcae9c', '#e6dcc4'], ['#141a2a', '#2e3c58', '#43567a', '#bcae9c']];
@@ -32,7 +33,7 @@ const DEEP = ['#234474', '#3d6cc0', '#74a8e8'];
 const airOf = () => { const r = G.room; return r && !r.town && !motion?.matches && G.art?.air && need('townair') ? G.art.air : null; };
 // (the horses stand in their stalls for everyone: they only hold still when the system asks for less motion)
 const stalls = (g, cx, cy) => { const r = G.room; if (r && !r.town && G.art?.air?.horses && need('townair')) horses(g, G.art.air.horses, cx, cy); };
-let birds = { room: null, L: [], D: [] };
+let birds = { room: null, L: [], D: [], W: [] };
 
 // sparks off a fire at (x, y): each its own pace, throw and bend; they cool as they climb
 function sparks(g, x0, y0, big, n, t) {
@@ -117,11 +118,11 @@ export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke
 // over them, behind everyone
 export function drawCityAir(g, cx, cy) {
   stalls(g, cx, cy);
-  const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })) };
+  const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
   g.save(); for (const w of A.water || []) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); fogs(g, [m], cx, cy); g.restore(); }   // (mist keeps to its water)
   (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
-  for (const s of A.feathers || []) feathers(g, s, t, cx, cy); for (const s of A.rain || []) if (!s[2]) rain(g, s, t, cx, cy); for (const c of birds.L) crow(g, c, t, cx, cy); for (const f of birds.D) doves(g, f, t, cx, cy); g.restore();
+  for (const s of A.feathers || []) feathers(g, s, t, cx, cy); for (const s of A.rain || []) if (!s[2]) rain(g, s, t, cx, cy); for (const w of birds.W) wisp(g, w, t, cx, cy); for (const c of birds.L) crow(g, c, t, cx, cy); for (const f of birds.D) doves(g, f, t, cx, cy); g.restore();
 }
