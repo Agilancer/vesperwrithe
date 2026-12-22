@@ -1,0 +1,248 @@
+# Vesperwrithe: hand-off for repainting the ordinary enemies
+
+Written 22 December 2026 by the Claude session that has been doing this work, for a Claude (Opus 5.6) on any account that takes it over. You have none of our conversation. Everything you need is here, in
+`docs/enemy_handoff/` beside this file, or elsewhere in the repository.
+
+**The job.** Give every ordinary enemy new art and animation that clearly beats what is there, plus one new attack and one new guard where it has not had them. Work in small groups, each group its own pull request.
+
+**First steps**
+1. Read this file to the end.
+2. Read the owner's directive, `docs/boss_handoff/reference/1_OWNERS_MONSTER_ART_DIRECTIVE.md`. Follow it to the letter.
+3. Look at the pictures in `docs/enemy_handoff/pictures/`. They are the bar and the taste.
+4. Set up your own worktree (section 5). In it, read `CLAUDE.md`.
+5. Check section 3 against the open branches, then start on the first thing there that is not finished.
+
+---
+
+## 1. The game and the owner
+
+Vesperwrithe is a 2D pixel-art action RPG in plain browser JavaScript, with no build step. It must keep running on phones, with Bluetooth controllers, and in the Edge app on an Xbox, where memory is short. The hero is Straker. All art is painted by Node scripts
+("painters") under `tools/art/` and baked into `assets/`. Nobody edits a picture by hand.
+
+- Repository: https://github.com/Agilancer/vesperwrithe (public), main branch `main`
+- On the owner's computer: `F:\!   VESPERWRITHE\VesperWrithe Claude Files Redo` (three spaces after the `!`: always quote the path)
+
+### What the owner has said, in their own words
+These outrank everything else, this file included. Newest first.
+
+| Date | Words | What it means for you |
+|---|---|---|
+| 22 Dec | "No, redo him." | Asked whether the Hanging Legionnaire counts as a knight. He alone among men in armour is ours. |
+| 22 Dec | "You shouldn't touch ANY of the knights. They are already done." | No knight at all. When in doubt whether something is a knight, ask first. |
+| 22 Dec | "They don't have to be exact replicas bro, just kinda similar vibe." | The same creature at a glance; the details are yours. |
+| 21 Dec | "I LIKED THE WAY THE OLD POACHER DUDES LOOKED. NOT EVERYTHING HAS TO BE GRUESOME." | No added gore, wounds or horror. The first remake of those robbers was thrown away for this. |
+| 21 Dec | "Remake all these. Make them more like the originals, but significantly updated with the 5.6 style and using the directive." | The taste to work to. `pictures/robbers_old_above_new_below.png` is what it led to. |
+| 21 Dec | "When you have a chance, please go over all the enemies in the first 4 areas of the game, and make sure they are re-done using opus 5.6 and following all directives." | The first four areas come first. Nearly done: section 3. |
+| 21 Dec | "Go through all of the old enemies now too. [...] Tone back on the number of agents." | The old families count too. Few helpers. |
+| 21 Dec | "I want you to go over everything again with opus 5.6, lol" | What was remade before Opus 5.6 is done again. |
+| 21 Dec | "Don't forget to follow the DIrective to a T AND CRITIQUE AND ITERATE!!!" | The two critics are not optional. |
+| earlier | "Be sure to show me before and after before you merge, but don't pause, keep going." | Send the picture, then carry on without waiting. |
+| earlier | "Push PR and merge every 5 enemies." | Small pull requests, often. |
+
+The first request also asked for unique attack and defence patterns, and for cloth that moves with physics.
+
+---
+
+## 2. Who does what
+
+| Work | Whose |
+|---|---|
+| Ordinary enemies | **Yours** |
+| All 36 knights, lords or not (listed at the foot of `ENEMY_LIST.md`), `tools/art/foes/panoply/` | Finished, by the knight session. Off limits |
+| Every boss, their rooms, and the seven lords of the Black Procession | Another account, from `docs/BOSS_HANDOFF.md`. Off limits |
+| The Capstan Bull | Finished, and locked by the owner |
+| Rooms and scenery | Room-art sessions. A remote branch `<area>-remake` that is not merged means that area is being painted now |
+
+---
+
+## 3. Where it stands
+
+**The full list is [`docs/enemy_handoff/ENEMY_LIST.md`](enemy_handoff/ENEMY_LIST.md)**: every enemy, its state, how many of it stand in the game, and where. A script writes it from the game itself (section 7), so it can be brought up to date after each merge.
+
+### Do this first
+<!-- STATE: keep this table true after every merge -->
+| # | What | State on 22 December |
+|---|---|---|
+| 1 | **Blinker and Fire Adept** (`blinker`, `emberadept`) | Begun: a painter has the task. What is pushed is on branch `foes-magi-1`, if that branch exists. With them the first four areas are complete. |
+
+This is a repaint, so their fights stay. They were remade before Opus 5.6 and lost their characters. `pictures/blinker_and_fire_adept_the_originals.png` (rows 4 and 5) shows who they are: a small duellist-mage in a sweeping violet feathered hat and a pink and violet patterned coat with a dagger, and a man in a
+pointed copper hood with a dark cape, a red and orange robe and an orb of fire. `..._today.png` shows what the first remake made of them: a hooded purple figure and a bald man.
+
+### Then, in this order
+1. **The 36 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
+   - `bloodacolyte` `bonewitch` `necromancer`; then `rimemagus` `stormmagus` `wardweaver` `blindaugur`
+   - `scribe` `cultist` `rimescholar`; `witch` `astrologer` `illusionist` `alchemist`; `augur` `stormcaller` `thurifer`
+   - `inquisitor` `boltwarden` `headsman` `brander`; `brute` `convict` `starveling`; `doll` `ballerina`
+   - Black Procession 4, 7, 8, 9, 10
+   - last, because nobody meets them in any room today: `apprentice` `dressform` `haemomancer` `hexer` `lichpriest`
+2. **Black Procession 26, 29, 34** (Keelborn, Moth Confessor, Thornback Basilisk). Never remade. An early try at the Keelborn turned a crowned sea-king into a boat with severed arms on it: do not look for it, start from the original.
+3. **The 261 others never remade**, family by family. My advice is to take the most met first, which is how the list is ordered: bones, heads, slimes, bats, constructs, demons, mimics, beasts, spectres, soldiery, insects, and so on. Inside a family take two to four kinds of the same build at a time, the most met first.
+   Tell the owner that this is the order, in case they would rather follow the journey.
+4. **Kinds that stand in no room today** (marked in the list) come last of all. They may be called up by others or be out of use: look before you spend anything on one.
+
+### Ask the owner first
+**Eighteen enemies in full armour** (section 4 of the list, `pictures/in_armour_ask_the_owner_first.png`): the owner has forbidden all work on knights, and these look like knights. Show the picture and ask which, if any, are yours.
+
+### Things learned about the old families
+- **Their art is better than it looks in a list.** Do not assume a repaint wins. A first try at eight beasts (rat, hound, boar, bear, cat, mastiff, quillhog and a wolf) lost to the old ones and was thrown away, because the old ones have rich fur and the new had flat bodies. The wolf that did win is `tools/art/foes/redo/wolves/`: start from how it does fur.
+- **No shared skeleton for a whole family.** Every kind that won was drawn for itself, on bones shared by at most two or three of the same build.
+- If it does not plainly beat the old one after two tries at the gate, leave the old one in and say so.
+
+---
+
+## 4. What to read, and what wins when two rules disagree
+
+1. The owner's own words (section 1), and whatever they tell you from now on
+2. `docs/boss_handoff/reference/1_OWNERS_MONSTER_ART_DIRECTIVE.md`
+3. This file, and `docs/enemy_handoff/reference/`: the painter's brief (1), an example task (2), the critics' brief (3), an example critique (4)
+4. `docs/boss_handoff/reference/2_STRAKER_MEASURED.md` and `3_LESSONS_FROM_THE_ENEMIES.md`
+5. `CLAUDE.md` in the repository (the house rules, long and binding)
+6. `tools/art/foes/redo/REMAKE.md` and `tools/art/foes/procession/redo/HANDBOOK.md` (how the painting kit works)
+7. `docs/ENEMY_ART_HANDOFF.md`, only before touching a painter that several kinds share
+
+Three disagreements, already settled:
+- **Light.** The directive and the handbook say upper left. The engine's light comes from above on the side the figure FACES (`LIGHT` in `tools/art/rig.mjs`). Follow the engine.
+- **"Preserve existing gameplay."** The owner asked for new attacks and guards, so adding them is right. The old moves stay about as dangerous as they were.
+- **"Exact" anything** in the lessons was loosened by the owner on 22 December: similar in feeling, not a replica.
+
+---
+
+## 5. Setting up
+
+**Never work in the main folder.** Several Claude sessions share it. Make a worktree of your own (Git Bash):
+
+```bash
+cd "/f/!   VESPERWRITHE/VesperWrithe Claude Files Redo"
+git fetch origin main
+git worktree add ".claude/worktrees/enemies" -b foes-magi-2 origin/main
+cd "/f/!   VESPERWRITHE/VesperWrithe Claude Files Redo/.claude/worktrees/enemies"
+export NODE_PATH="$(npm root -g)" PORT=8475     # where Playwright is
+python tools/serve.py 8475     # leave it running in the background
+```
+
+- **The original game** is revision `e9c2786`. On the owner's computer it is already checked out at `.claude/worktrees/foes-base`: read it, never change it. Elsewhere: `git worktree add ../foes-base e9c2786`.
+- To take over a half-finished branch: `git checkout -b foes-magi-1 origin/foes-magi-1`, merge `origin/main` into it, then bake.
+- For each group make a new branch `foes-<group>-<n>` from a fresh `origin/main` and push it at once, so other sessions see it is taken. Never name a branch `<area>-remake`: the room-art sessions claim areas that way.
+- Ports 8431, 8447 and 8448 belong to the session that wrote this, and other sessions hold more between 8410 and 8497. Before you trust a port, check that it serves YOUR files.
+- `cd` with the full quoted path in every command. The working folder tends to jump.
+- On another computer: a full `git clone` (not a shallow one), Node, Python 3 with Pillow, the GitHub CLI signed in, and Playwright with Chromium.
+- Put your own pictures and notes in `shots/` inside your worktree. Git ignores that folder.
+- `.claude/worktrees/foes-overhaul` is the old workshop of the session that wrote this. It holds shelved art that must never be merged. Do not copy anything from it.
+
+---
+
+## 6. How to do one group
+
+1. **Know the originals.** Read their part of `src/foes/<family>.js` and their painter. Make a picture: `python docs/enemy_handoff/scripts/kinds_row.py ../foes-base shots/<group>_orig.png <kind> <kind>`. For a kind of the "again" list make today's as well (`.` in place of `../foes-base`).
+2. **Measure them**: `fight.mjs cost`, `idle`, `bite` (section 7). For a kind not yet remade, write the numbers down now.
+3. **Write the task** as in `reference/2_EXAMPLE_TASK.md`: what is good and stays, what exactly is weak, two or three ideas for the new attack and guard, the files.
+4. **The gate.** Two painted keys each: standing, and the main attack's held warning. Original, new and Straker on one line at 4x and 1x, in the room, and in black. It must plainly beat the original at 1x. If not, paint it again. Send the picture to the owner and go on.
+5. **Everything else**: all clips, the fight, live cloth. Bake, film, look, fix. Judge pictures, never code.
+6. **The two critics**, each a separate fresh agent (`reference/3_THE_TWO_CRITICS.md`). Merge both lists into one, fix, and send back only what changed. Up to three rounds.
+7. **Checks** (section 8), **before and after to the owner**, **pull request**, **merge** (section 9).
+8. **Bring this hand-off up to date** in the same pull request: the table in section 3, `status.json`, and the list.
+
+### Where the files of a remade enemy live
+| | An ordinary kind `KK` of family `FF` | Number `NN` of the Black Procession |
+|---|---|---|
+| Painter | `tools/art/foes/redo/<group>/KK.mjs` | `tools/art/foes/procession/redo/pNN.mjs` |
+| Fight | `src/foes/redo/KK.js` | `src/foes/procession_arts/pNN.js` |
+| Listed in | `src/foes/redo/index.js` (`index_add.py KK`) | already listed |
+| Baked by | `tools/art/packs/<group>.mjs` (copy `smallbeasts.mjs`) | already set up |
+| Bake it | `node tools/bake_packs.mjs foe_rd_KK` | `node tools/bake_packs.mjs foe_procession_NN` |
+| Where it stands | the area files, unchanged | `src/foes/procession_cast.js` |
+
+- A remade kind becomes a family of its own; `KINDS[KK].was` is its old one. The old family's file and art stay, because its other kinds and the measuring tools use them.
+- A kind whose fight leans on the engine's own `idle` or `wait` clips needs `drill: 1` in its stats.
+- The Walker and the Mourner share the sheet `zombie`. If one ever needs a repair, bake it only with `bake_dead.mjs`.
+
+---
+
+## 7. Commands
+
+Run from your worktree, with `NODE_PATH` and `PORT` set and your server running. `S` stands for `docs/enemy_handoff/scripts`.
+
+| What | Command |
+|---|---|
+| The list of all enemies, brought up to date (about 10 seconds) | `node S/census.mjs` |
+| A row of keys of any kinds, original or today's | `python S/kinds_row.py <checkout> <out.png> <kind> ...` |
+| A quick look while painting, nothing baked | `node tools/art/foes/redo/_look.mjs <group> <kind> shots/a.png idle,walk 4` |
+| The review sheets, new beside original | `node tools/foe_sheets.mjs shots/sheets/<kind> e9c2786 <kind>` |
+| How much it hurts, original and now | `node S/fight.mjs cost <kind>,<kind>` |
+| Does it ever stop fighting | `node S/fight.mjs idle <kind>` |
+| Does any blow bite sooner than the original's | `node S/fight.mjs bite <kind>` |
+| Can a clumsy man still beat it with his back to a wall | `node S/fight.mjs wall <kind>` |
+| Procession only: is every way out of a blow still there | `node S/answers.mjs . NN` |
+| Procession only: reach, height and time of each blow | `node S/reach.mjs NN` |
+| Can it get about: kerb, step, drop, gap | `node tools/check_foe_nav.mjs <kind>` |
+| A fight on film (no spaces inside a step) | `node tools/shot.mjs "room=library&x=20&y=20" shots/f "wait:20 spawn:<kind>@110 wait:60 shot wait:80 shot"` |
+| The same at phone size | the same with `&touch=1` in the query and ` 844 390` at the end |
+
+- `tools/shot.mjs` must print `no console errors`. `x` and `y` in its query count tiles, not pixels.
+- `fight.mjs` prints the original and the remade one side by side. It takes the original's pictures from `../foes-base` (section 5). For a kind not yet remade, or one of the Procession, put `NEW=1` before it.
+
+### Traps
+- **Never run the whole `tools/bake.mjs`** for one group.
+- `foe_sheets.mjs` stops half way, with an error about a size, for some one-of-a-kind foes (the Kiln Badger is one). For those, judge the clips from `_look.mjs` and from film.
+- `OLD=1` in `_look.mjs` shows nothing for a kind that was already remade: its old picture is only in the original checkout. Use `kinds_row.py ../foes-base`.
+- `assets/art.json` is a single long line, so git cannot merge it. Get the three versions with `git show :1:assets/art.json`, `:2:` and `:3:` into files, then run
+  `python docs/boss_handoff/scripts/_merge_art.py base.json yours.json main.json assets/art.json`. Where both changed one entry it takes main's and says so: bake yours again afterwards.
+- Line endings differ between worktrees. Compare with `diff --strip-trailing-cr`.
+- Do not edit a painter or kit that other kinds are baked from.
+- An enemy of the Procession hangs or stands at one set point. When an area is repainted a stair may end up on it: `check_procession.mjs` tells you.
+
+---
+
+## 8. Checks before every merge
+
+Run these four at a time, not one after another.
+
+`check_woods` `check_sallowrun` `check_castle` `check_phobos` `check_scen` `bake_stairs` `check_doors` `check_kit` `test_lore` `check_materials` `check_vigil` `check_enemy_techniques` `test_attack_art` `test_encounter_art` `test_encounter_pixels` `test_encounter_rigs` `check_comments`
+(each is `node tools/<name>.mjs`; `bake_stairs` without `--write` only reports). For the Procession also `check_procession`.
+
+Then `node tools/check_foe_nav.mjs <kinds>`, and the slow ones in the background: `node tools/check_rooms.mjs all` (every room clean) and `node tools/mem_walk.mjs all 2` (memory must level off).
+
+Then play each kind once in a room where it stands, to its death, at 960 x 540 and at 844 x 390 with `touch=1`, with no console errors.
+
+**Already failing on main on 22 December, not your doing:** `check_portents`, `check_carnage`, `check_wake`, `check_glutton`, and `check_hung` (13 rods in 7 rooms). 
+
+---
+
+## 9. Pull request and merge
+
+1. Send the owner one before-and-after picture of the group, at exact pixels, never shrunk. Do not wait unless they object.
+2. Say in plain words what changed, what was checked, and **what was not tested** (a real phone, a controller, the Xbox, sound by ear).
+3. Fetch main again just before merging. If it moved, merge it in, bake again and rerun the checks it touches.
+4. Merge with `gh pr merge <number> --squash`. Do not turn on auto-merge.
+
+Get the owner's go-ahead for pushing and merging in your own conversation. The opening message in section 12 gives it.
+
+---
+
+## 10. Rules that must not be broken
+
+- **Never use a paid generator** (Tripo, Meshy, Blender's `generate_3d`, or any other) without the owner's yes to that exact call. Give the tool, its main options and the estimated credits first. All the art so far is painted by our own scripts.
+- **No knight, no boss, no room art.**
+- Never put the owner's name, email or other private details into anything sent outside. The repository is public.
+- Never delete or overwrite files you did not make. Never use a bare `git stash`: all the worktrees share one stash.
+- Stop only programs you started.
+- Never edit `src/roomedits.js`: it holds the owner's own edits.
+- Colours come only from the master ramps in `tools/art/palette.mjs`. No rotated or scaled bitmaps, no soft edges, no single-pixel noise.
+- Do not thin out foes or their numbers. Life, damage and pace stay about as they are.
+- The dead claw up only out of earth. No wind indoors. Whatever hangs, hangs from something.
+- Velscour's V belongs in the city and the castle, never in Bellmourn or the Gallowswood. Nothing of Tessariel's belongs on his ground.
+
+## 11. Working with the owner, and the allowance
+
+- The owner likes short, plain messages, pictures more than words, and steady progress without questions. Ask only when a choice is truly theirs.
+- Say plainly what is not finished or not tested.
+- **Keep it lean.** One group at a time, or two at most. One painter for a group, then the two critics. Give each a brief that names the files, so it need not search. Send the same painter its fix list rather than starting a new one: it already knows the figures.
+- A repaint of the "again" kind costs far less than a remake with new moves.
+- Push the branch whenever a stage is finished, even if it is not ready. If your allowance runs out, whoever comes next can only see what was pushed.
+
+---
+
+## 12. Opening message for the owner to paste
+
+> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/ENEMY_HANDOFF.md` to the end and follow it. Carry on repainting the ordinary enemies from where it says things stand, in its order. Never touch a knight or a boss. Follow my directive to a T, critique and iterate. Show me before and after
+> pictures of everything you finish, and don't pause for an answer. You may push, open a pull request and merge each group once its checks pass. Never use a paid generator without asking me first.
