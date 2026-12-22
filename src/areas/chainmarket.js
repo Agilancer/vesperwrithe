@@ -16,9 +16,8 @@ const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
 const trap = (r, x0, kind = 'cmp_hatch_shelf') => { r.pl[x0 + ',' + (r.h - 2)] = kind; };
 const hung = (K, x0, x1, y, kind, top = 2) => K.pole(x0 + 0.1, top, y, CHAIN).pole(x1 + 0.4, top, y, CHAIN).plat(x0, x1, y, kind);
 const lip = (K, hx) => K.plat(hx, hx + 1, 2, RUNG);
-// a wall ladder under a hatch (six wide from hx): two oak stiles from the joists, a plank rung every three rows
+// the way up under a hatch (six wide from hx): a plank every three rows, which the stair pass builds as flights
 function ladder(K, hx, from) {
-  K.pole(hx + 0.75, 2, from, RAIL).pole(hx + 3.4, 2, from, RAIL);
   for (let y = from - 3; y >= 5; y -= 3) K.plat(hx + 1, hx + 3, y, RUNG);
   lip(K, hx + 1);
 }
@@ -59,7 +58,7 @@ const ROOM = {
     K.plat(116, 129, 16, 'cmp_arcade_coping').plat(132, 138, 16, 'cmp_hoist_beam');
     K.up(139, 22, 3, 22).solid(142, 20, 158, 22).plat(143, 146, 17, 'cmp_shutter_pent').plat(147, 148, 14, 'cmp_signboard_top').plat(149, 158, 12, 'cmp_arcade_coping');
     night(K); K.par('par_stall_fringe', 0.45, 20, { dim: 0.42, ground: '#0c0d12' });
-    K.wall('cm_crowstep_stone', 12, 0, 30, 24, 0.7).wall('cm_crowstep_stone', 66, 0, 76, 8, 0.7).wall('cm_drafted_marked', 0, 0, 5, 24).wall('cm_drafted_marked', 156, 0, 159, 24);
+    K.wall('cm_crowstep_stone', 12, 0, 30, 24, 0.7).wall('cm_crowstep_stone', 63, 0, 76, 8, 0.7).wall('cm_drafted_marked', 0, 0, 5, 24).wall('cm_drafted_marked', 156, 0, 159, 24);
     K.prop('bgobj/cm_moneychanger', 41, 23, { dim: 0.25, dy: 5 }).prop('bgobj/cm_pawnbroker', 56.5, 23, { dim: 0.25, dy: 7 }).prop('bgobj/cm_guildhall', 71, 23, { dim: 0.3 }).prop('bgobj/cm_weigh_house', 126, 23, { dim: 0.25 }).prop('bgobj/cm_arcade_shops', 151.5, 20, { dim: 0.2 })
       .prop('sc_crate_stack', 88.5, 20, { dy: 16 }).prop('sc_crate_stack', 107.5, 20, { dy: 16 }).prop('sc_stall_cloth', 86, 21).prop('sc_stall_spice', 110.5, 21).prop('large/lg_well_fountain', 98, 21).prop('large/lg_weigh_crane', 135, 23, { dim: 0.1 })
       .prop('sc_lamp_standard', 49, 23).prop('sc_lamp_standard', 104.5, 23).prop('sc_notice_board', 63, 23).prop('sc_barrels_two', 81, 23).prop('sc_sack_heap', 118, 23).prop('sc_hitching_rail', 122, 23).prop('sc_hand_cart', 114.5, 23).prop('sc_guild_standard', 144, 20)
@@ -77,7 +76,7 @@ const ROOM = {
     // the great scale, out of true: the loaded pan low, the empty one high, the beam they hang from; bales to step up by
     K.solid(12, 6, 23, 6).pole(13.4, 2, 6, CHAIN).pole(21.6, 2, 6, CHAIN).pole(12.1, 7, 17, CHAIN).pole(16.1, 7, 17, CHAIN).pole(19.1, 7, 14, CHAIN).pole(23.1, 7, 14, CHAIN).plat(12, 16, 17, 'cmp_chain_bale_scale_pan').plat(19, 23, 14, 'cmp_chain_bale_scale_pan');
     back(K, 'cm_standard_rule_wall', 'par_s_scales');
-    K.prop('sc_cloth_bale', 8, 20).prop('sc_weights_stand', 5, 23).prop('sc_sack_heap', 26, 23).prop('sc_f_weights_pair', 13.5, 17).prop('sc_f_weights_pair', 36, 11).prop('sc_barrel', 37, 23).prop('sc_counting_table', 33, 11).prop('sc_herb_basket', 31, 11).prop('extras/dropped_weights', 15, 23).prop('extras/chain_post', 25.5, 23).prop('sc_w_scales_sign', 34, 8).prop('sc_w_weights_rack', 4, 16);
+    K.prop('sc_cloth_bale', 8, 20).prop('sc_weights_stand', 5, 23).prop('sc_sack_heap', 26, 23).prop('sc_f_weights_pair', 13.5, 17).prop('sc_f_weights_pair', 36, 11).prop('sc_barrel', 37, 23).prop('sc_counting_table', 33, 11).prop('sc_herb_basket', 31, 11).prop('extras/dropped_weights', 15, 23).prop('extras/chain_post', 25.5, 23).prop('sc_w_scales_sign', 28.5, 8).prop('sc_w_weights_rack', 4, 16);
     K.candles(23, 2, 22); K.candles(11, 37);
     K.foe('chainback', 28, 11);
     K.foe('blinker', 20, 23);
@@ -89,7 +88,7 @@ const ROOM = {
     K.down(15, 11, 12);
     r.bars.push({ kind: 'phobos', look: 'gCurfew', needs: 'ph_curfew', text: 'A CURFEW GRILLE ACROSS THE HOIST DECK. IT WANTS THE CHAIN DUKE\'S PASS.', x0: 12, y0: 6, x1: 12, y1: 10 }); for (let y = 6; y <= 10; y++) r.bm[y * r.w + 12] = 1;
     back(K, 'cm_chain_eyes_stone', 'par_duke_gable');
-    K.prop('large/lg_duke_gate', 6, 23, { dim: 0.1 }).prop('sc_guild_standard', 14, 23).prop('sc_chain_rack', 24, 23).prop('extras/iron_cresset', 28, 23).prop('bgobj/cm_gibbet_lite', 34, 23, { dim: 0.2 }).prop('sc_w_guild_sign', 8, 8).prop('sc_w_plaque', 24, 16).hang('sc_c_chain_hook', 28, 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_birdcage', 34, 2);
+    K.prop('large/lg_duke_gate', 6, 23, { dim: 0.1 }).prop('sc_guild_standard', 14, 23).prop('sc_chain_rack', 24, 23).prop('extras/iron_cresset', 28, 23).prop('sc_w_guild_sign', 19, 7).prop('sc_w_plaque', 24, 16).hang('sc_c_chain_hook', 28, 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_birdcage', 34, 2);
     K.candles(23, 24, 37);
     K.foe('twinregent', 24, 23);   // one of the Crown Guard stands before the Duke's gate, under his colours
   },
@@ -110,7 +109,7 @@ const ROOM = {
   chainmarket_6(r, K) {
     M(K, 'cm_flags_studded', 'cm_arcade_soffit', 'cm_arcade_pinned'); K.air(1, 2, 38, 22).solid(1, 10, 10, 11).down(11, 10, 13).solid(11, 21, 15, 22); trap(r, 4);   // the counting gallery's stair comes down clear of the shutter shop
     back(K, 'cm_shutter_barred', 'par_arcade_lane');
-    K.prop('large/lg_shutter_shop', 31, 23, { dim: 0.15 }).prop('sc_scale_trestle', 13, 21).prop('sc_strongboxes_stacked', 4.5, 10).prop('sc_w_price_board', 9, 17).prop('sc_lamp_post', 35, 23).prop('sc_f_crate_corner', 33, 23).hang('sc_c_awning_fringe', 31, 2).hang('sc_c_lantern', 34, 2).prop('sc_w_hood_lamp', 6, 7);
+    K.prop('large/lg_shutter_shop', 31, 23, { dim: 0.15 }).prop('sc_scale_trestle', 13, 21).prop('sc_strongboxes_stacked', 4.5, 10).prop('sc_w_price_board', 9, 17).prop('sc_lamp_post', 35, 23).prop('sc_f_crate_corner', 33, 23).hang('sc_c_lantern', 34, 2).prop('sc_w_hood_lamp', 6, 7);
     K.candles(23, 18); K.candles(10, 9);
     K.ent('chest', 6, 10, { item: 'arms', id: r.id });
     K.foe('bravo', 25, 23);
@@ -168,7 +167,7 @@ const ROOM = {
   // A crossbow on the weight box at the far wall, facing the climb.
   chainmarket_b(r, K) {
     M(K, 'cm_loading_plate', 'cm_hoist_joists', 'cm_strongroom_plate'); K.air(1, 2, 38, 22);
-    K.solid(1, 16, 15, 17).down(16, 16, 7).up(14, 15, 8).solid(22, 8, 29, 9); K.solid(36, 20, 38, 22);
+    K.solid(1, 16, 15, 17).down(16, 16, 7).up(14, 15, 8).solid(22, 8, 29, 9).pole(22.1, 10, 23, RAIL).pole(29.3, 10, 23, RAIL); K.solid(36, 20, 38, 22);
     K.pole(31.3, 0, 12, CHAIN).pole(33.2, 0, 12, CHAIN).plat(31, 33, 12, 'cmp_chain_weight_platform'); hung(K, 35, 37, 15, 'cmp_chain_weight_platform'); hung(K, 24, 27, 20, 'cmp_chain_weight_platform', 10);
     head(K, 31, 33); lip(K, 31); trap(r, 6);
     back(K, 'cm_oak_panelled', 'par_clock_tower');
@@ -183,7 +182,7 @@ const ROOM = {
     // the ringers' gallery over the chamber, a flight down its open end, the ringers' boxes stepped to the hatch
     K.solid(1, 14, 18, 15).down(19, 14, 9).solid(13, 11, 18, 13).solid(7, 8, 12, 13); head(K, 7, 9); lip(K, 7); trap(r, 30);
     back(K, 'cm_vendor_boards', 'par_s_loft');
-    K.prop('sc_rope_off', 6, 23).prop('sc_f_hay_bundle', 24, 23).prop('sc_f_sack_pair', 12, 23).prop('sc_w_bell', 22, 11).hang('sc_c_beam_pulley', 32, 2).hang('sc_c_chain_hook', 24, 2);
+    K.prop('sc_rope_off', 6, 23).prop('sc_f_hay_bundle', 24, 23).prop('sc_f_sack_pair', 12, 23).prop('sc_w_bell', 28.5, 15).hang('sc_c_beam_pulley', 32, 2).hang('sc_c_chain_hook', 37, 2);
     K.candles(23, 3, 26); K.candles(14, 3);
     K.foe('roofrunner', 8, 23);
   },
@@ -192,14 +191,14 @@ const ROOM = {
   chainmarket_d(r, K) {
     M(K, 'cm_flags_studded', 'cm_counting_beams'); K.air(1, 2, 38, 22).solid(1, 17, 12, 18).solid(13, 20, 16, 22).up(13, 16, 6).solid(19, 11, 38, 12); ladder(K, 30, 11); trap(r, 17);   // the ringers' stair from the west gallery to the east
     back(K, 'cm_oak_panelled', 'par_guild_row');
-    K.prop('sc_w_guild_board', 8, 14).prop('sc_water_butt', 5, 23).prop('sc_f_cask', 28, 23).prop('sc_w_lantern', 34, 17).prop('sc_cloth_bale', 14.5, 20).prop('sc_crate_stack', 36, 11).prop('sc_cloth_bale', 31, 23).prop('sc_sack_heap', 27, 11).prop('sc_rope_off', 6, 17).prop('extras/chain_post', 26.5, 23).prop('extras/arcade_pier', 12, 23, { dy: 22 }).hang('sc_c_lantern', 6, 2);
+    K.prop('sc_w_guild_board', 10.5, 14).prop('sc_water_butt', 5, 23).prop('sc_f_cask', 28, 23).prop('sc_w_lantern', 34, 17).prop('sc_cloth_bale', 14.5, 20).prop('sc_crate_stack', 36, 11).prop('sc_cloth_bale', 31, 23).prop('sc_sack_heap', 27, 11).prop('sc_rope_off', 6, 17).prop('extras/chain_post', 26.5, 23).prop('extras/arcade_pier', 12, 23, { dy: 22 }).hang('sc_c_lantern', 3.5, 2);
     K.candles(23, 2, 37);
   },
   // The Guild Font: the guildhall's own, over its gable. A trap and a ladder down onto the roofs of the square.
   chainmarket_h(r, K) {
     M(K, 'cm_guild_floorcloth'); K.air(1, 2, 38, 22).solid(1, 2, 38, 10).solid(8, 22, 18, 22); trap(r, 29);
     back(K, 'cm_oak_panelled', 'par_guild_row');
-    K.prop('sc_clerk_desk', 24, 23).prop('sc_w_guild_board', 22, 17).prop('sc_w_lantern', 4, 17).prop('sc_guild_standard', 37, 23).prop('sc_w_shutters', 32, 17);
+    K.prop('sc_clerk_desk', 24, 23).prop('sc_w_guild_board', 23.5, 17).prop('sc_w_lantern', 4, 17).prop('sc_guild_standard', 37, 23).prop('sc_w_shutters', 19, 17);
     K.candles(23, 6, 20);
     K.ent('save', 12.5, 22, { id: r.id });
   },
@@ -209,7 +208,7 @@ const ROOM = {
     M(K, 'cm_straw_trodden', 'cm_cellar_vault_ribs', 'cm_plinth_damp'); K.air(1, 2, 38, 22).solid(13, 2, 38, 9); well(r, K);
     K.solid(28, 10, 31, 17); r.bars.push({ kind: 'grate', x0: 29, y0: 18, x1: 29, y1: 22, ...GATES.grate }); for (let y = 18; y <= 22; y++) r.bm[y * r.w + 29] = 1;
     back(K, 'cm_plinth_damp', 'par_bonded_wall');
-    K.prop('extras/cobweb_corner', 14, 12).prop('sc_f_crate_corner', 34, 23).prop('sc_strongbox', 22, 23).prop('sc_w_ring_chain', 24, 17);
+    K.prop('extras/cobweb_corner', 14, 12).prop('sc_f_crate_corner', 34, 23).prop('sc_strongbox', 22, 23).prop('sc_w_ring_chain', 34.5, 17);
     K.candles(23, 15);
     prize(r, K, 18, 23);
   },
@@ -217,7 +216,7 @@ const ROOM = {
     M(K, 'cm_loading_plate', 'cm_chain_eye_beams', 'cm_strongroom_plate'); K.air(1, 2, 38, 22).solid(13, 2, 38, 12); well(r, K);
     K.solid(28, 13, 31, 20);
     back(K, 'cm_strongroom_plate', 'par_strongroom_wall', 0.7);
-    K.prop('sc_padlock_stand', 23, 23).prop('sc_chain_heap', 35, 23).prop('sc_w_hasp', 20, 17).prop('extras/rust_chain_run', 26, 18);
+    K.prop('sc_padlock_stand', 23, 23).prop('sc_chain_heap', 35, 23).prop('sc_w_hasp', 20, 17);
     K.candles(23, 14);
     K.ent('chest', 1.5, 23, { item: 'gold', id: r.id + ':well' });   // what the hoist dropped, at the foot of the well: the early way down pays (on the floor, the well's stair has its beams)
     prize(r, K, 18, 23);
@@ -225,14 +224,14 @@ const ROOM = {
 };
 const lowVault = (r, K, y = 9) => { const open = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!open.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 const DRESS = {
-  save: (K, r) => { lowVault(r, K, 8); back(M(K, 'cm_straw_trodden', 'cm_cellar_vault_ribs', 'cm_plinth_damp'), 'cm_plinth_damp', 'par_bonded_wall').prop('sc_barrel_tap', 8, 23).prop('sc_w_lantern', 30, 17).prop('sc_mounting_block', 32, 23).prop('sc_f_sack_pair', 5, 23); },
+  save: (K, r) => { lowVault(r, K, 8); back(M(K, 'cm_straw_trodden', 'cm_cellar_vault_ribs', 'cm_plinth_damp'), 'cm_plinth_damp', 'par_bonded_wall').prop('sc_barrel_tap', 8, 23).prop('sc_w_lantern', 21.5, 17).prop('sc_mounting_block', 23.5, 23).prop('sc_f_sack_pair', 5, 23); },
   // the ringers' ring west of the bell house, under a low vault; the roofs' ring in the open belfry stage, tall
   warp: (K, r) => { const g = r.id.endsWith('g'); if (g) lowVault(r, K, 11); back(M(K, g ? 'cm_flags_studded' : 'cm_loading_plate', g ? 'cm_cellar_vault_ribs' : 'cm_hoist_joists'), g ? 'cm_chain_eyes_stone' : 'cm_crowstep_stone', g ? 'par_fog_belfries' : 'par_bell_tower');
     if (g) K.prop('sc_w_bell', 8, 17).prop('sc_rope_off', 32, 23).prop('sc_w_lantern', 28, 17); else K.hang('sc_c_beam_pulley', 10, 2).hang('sc_c_birdcage', 30, 2).prop('sc_f_bucket', 6, 23).prop('extras/bird_lime', 30, 23); },
-  relic: (K, r) => { lowVault(r, K, 7); back(M(K, 'cm_guild_floorcloth', 'cm_chain_eye_beams'), 'cm_strongroom_plate', 'par_strongroom_wall', 0.7).prop('extras/chain_post', 8, 23).prop('extras/chain_post', 31, 23).prop('sc_strongboxes_stacked', 4, 23).prop('sc_padlock_chest', 35, 23); },
-  secret: (K, r) => { lowVault(r, K, 12); back(M(K, 'cm_counting_planks', 'cm_hoist_joists', 'cm_crowstep_stone'), 'cm_barred_slits', 'par_s_cages').prop('extras/cobweb_corner', 3, 15).prop('sc_w_ring_chain', 20, 17).prop('sc_birdcage_post', 34, 23); },
+  relic: (K, r) => { lowVault(r, K, 7); back(M(K, 'cm_guild_floorcloth', 'cm_chain_eye_beams'), 'cm_strongroom_plate', 'par_strongroom_wall', 0.7).prop('extras/chain_post', 16.5, 23).prop('extras/chain_post', 23.5, 23).prop('sc_strongboxes_stacked', 4, 23).prop('sc_padlock_chest', 35, 23); },
+  secret: (K, r) => { lowVault(r, K, 12); back(M(K, 'cm_counting_planks', 'cm_hoist_joists', 'cm_crowstep_stone'), 'cm_barred_slits', 'par_s_cages').prop('extras/cobweb_corner', 3, 15).prop('sc_w_ring_chain', 10, 17).prop('sc_birdcage_post', 34, 23); },
   vest: (K, r) => (lowVault(r, K, 9), back(M(K, 'cm_setts_stretcher', 'cm_arcade_soffit'), 'cm_chain_eyes_stone', 'par_gated_lane', undefined, K.W, K.H).prop('large/lg_chain_gate', K.W / 2, K.H - 2, { dim: 0.1 }).prop('sc_guild_standard', 10, K.H - 2).prop('sc_kiosk', K.W - 14, K.H - 2)
-    .prop('sc_chain_rack', 18, K.H - 2).prop('sc_w_ring_chain', 26, 16).prop('sc_notice_board', K.W - 24, K.H - 2).hang('sc_c_strung_lanterns', 14, 10).hang('sc_c_strung_lanterns', K.W - 14, 10).hang('sc_c_chain_hook', 24, 10).prop('sc_w_guild_sign', 32, 16).prop('sc_lamp_standard', K.W - 6, K.H - 2).prop('sc_barrels_two', 5, K.H - 2)),
+    .prop('sc_chain_rack', 15, K.H - 2).prop('sc_w_ring_chain', 26, 16).prop('sc_notice_board', K.W - 27, K.H - 2).hang('sc_c_strung_lanterns', 14, 10).hang('sc_c_strung_lanterns', K.W - 14, 10).hang('sc_c_chain_hook', 24, 10).prop('sc_w_guild_sign', 13.5, 16).prop('sc_lamp_standard', K.W - 6, K.H - 2).prop('sc_barrels_two', 5, K.H - 2)),
   boss: (K) => back(M(K, 'cm_flags_studded', 'cm_chain_eye_beams').platKind('cmp_scaffold_plank'), 'cm_chain_eyes_stone', 'par_strongroom_wall', 0.7, K.W, K.H)
     .prop('extras/chain_post', 5.5, K.H - 2).prop('extras/chain_post', K.W - 5.5, K.H - 2).hang('sc_c_festoon_scrap', 20, 2).hang('sc_c_festoon_scrap', K.W - 20, 2).hang('sc_c_scale_pair', K.W / 2, 2),
 };
