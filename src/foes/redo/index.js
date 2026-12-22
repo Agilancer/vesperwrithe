@@ -43,5 +43,13 @@ import marionette from './marionette.js';
 import dressform from './dressform.js';
 import puppethand from './puppethand.js';
 import jackbox from './jackbox.js';
+import butler from './butler.js';
+import maid from './maid.js';
+import jester from './jester.js';
+import valet from './valet.js';
+import footman from './footman.js';
+import herald from './herald.js';
+import seamstress from './seamstress.js';
+import candlepage from './candlepage.js';
 
-export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver, necromancer, bonewitch, blindaugur, bloodacolyte, convict, headsman, ironwidow, pillory, brute, turnkey, brander, hangman, flagellant, inquisitor, boltwarden, starveling, doll, ballerina, marionette, dressform, puppethand, jackbox];
+export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver, necromancer, bonewitch, blindaugur, bloodacolyte, convict, headsman, ironwidow, pillory, brute, turnkey, brander, hangman, flagellant, inquisitor, boltwarden, starveling, doll, ballerina, marionette, dressform, puppethand, jackbox, butler, maid, jester, valet, footman, herald, seamstress, candlepage];
