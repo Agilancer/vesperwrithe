@@ -301,7 +301,7 @@ function draw(ctx,e,x,y,F){
   if(k.n===3&&!e.changed&&!ARTS[3]?.under){
     ctx.fillStyle='#9a6417';ctx.fillRect(Math.round(x),Math.round(y)-390,1,241);
   }
-  if(e.echoX!=null)F.drawFrame(ctx,e,'idle_0',x+e.echoX-e.x,y,e.face>0,'hit2');
+  if(e.echoX!=null&&!ARTS[k.n]?.echo)F.drawFrame(ctx,e,'idle_0',x+e.echoX-e.x,y,e.face>0,'hit2');   // (echo: true in its own module: it draws its double itself, in under())
   if(e.bounds&&!e.asleep&&!e.dying)for(let i of e.bounds){
     const u=Math.round(x+i-e.x);
     for(let j=0;j<13;j++){
