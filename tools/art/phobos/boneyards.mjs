@@ -58,16 +58,16 @@ const pull = (K, x, y0, y1) => K.after.push((I) => { for (let y = round(y0); y <
 // ================================================================ the Lych Gatehouse
 function lychGate(r) {
   const f = 368, B = new Mason(r, { ...S0 }), K = B.K, P = B.P, H = [hole(208, 300, 116, 178, 0.5), hole(452, 300, 116, 178, 0.5)];
-  Y.graveLight(K, 330, 80, 190, { r: 120, k: 1.2 }); amber(K, 690, 32, 190); amber(K, 1180, 112, 214);
+  Y.graveLight(K, 330, 80, 190, { r: 120, k: 1.2 }); amber(K, 730, 32, 190); amber(K, 1180, 112, 214);
   Y.yardWall(K, 0, 0, 1280, f, { in: solidIn(H), gap: 64 }); for (const h of H) frame(K, h, { lights: 2 });
   // the lych roof's own timbers, on posts worn by a great many shoulders
   beams(K, 16, 624, 80, [98, 562], { foot: f }); B.dusk(16, 624, 98, 150, 1); B.dusk(640, 1152, 32, 100, 1.1);
   // the coffin stone, where the bearers set down and wait for the watch to open; on it, somebody nobody has come out for
   Y.tomb(K, 262, 398, f, 34, { n: 4, face: 'flint' }); K.slab(quad(270, f - 42, 120, 8), M.oak, { z: 17, bev: 1.6 }); Y.coffinOn(K, 276, f - 42, 104, 23, 0, { z: 16 });
   K.field([318, f - 68, 356, f - 24], (a, b) => b < f - 30 + 3 * sin(a / 4), (a, b) => 24 + 1.5 * sin(a * 0.55 + b / 9), PALL, { t: (a, b) => (b < f - 64 ? 1.2 : 0) + (abs(a - 337) < 2 || abs(b - f + 48) < 2 ? 2.4 : 0) });
-  bench2(K, 130, f, 70); spade(K, 548, f, -6); spade(K, 530, f, 5); Y.pilF(K, 632, 80, f, 18);
+  bench2(K, 130, f, 70); spade(K, 548, f, -6); spade(K, 530, f, 5);
   // within: the watch's side of it, the board of what it costs, and their lamps
-  Y.pilF(K, 1146, 112, f, 18); lampShelf(K, 1160, 1258, 290, 6); lampShelf(K, 1160, 1258, 256, 6, { gap: 0.3 }); tablet(K, 1000, 138, 112, 40, { word: ['KEEP THE ROWS', 'KEEP A LIGHT'], top: 16 }); crate(P, 660, f, 26, 24, 2); 
+  Y.pilF(K, 1146, 112, f, 18); lampShelf(K, 1160, 1258, 290, 6); lampShelf(K, 1160, 1258, 256, 6, { gap: 0.3 }); tablet(K, 1000, 138, 112, 40, { word: ['KEEP THE ROWS', 'KEEP A LIGHT'], top: 16 }); crate(P, 700, f, 26, 24, 2); 
   B.back(); B.masonry(); return B.done({ air: air(B, { mist: [[60, 600, 356, 0.5]] }) });
 }
 const bench2 = (K, x, f, w) => { K.slab(quad(x, f - 20, w, 5), TRIMF, { z: 14, bev: 1.8, h: 2.4 }); for (const a of [x + 6, x + w - 14]) K.slab(quad(a, f - 15, 9, 15), TRIMF, { z: 9, bev: 1.8, h: 2.6, t: -0.4 }); };
@@ -89,9 +89,9 @@ function hearse(K, x, f) { const w = 168, y = f - 44; for (const [cx, R] of [[x 
   K.slab(quad(x + 2, y - 70, w - 2, 9), BLK, { z: 20, bev: 2.2, h: 3, t: 0.6 }); K.slab([[x + 8, y - 70], [x + 26, y - 88], [x + w - 26, y - 88], [x + w - 8, y - 70]], BLK, { z: 16, bev: 3.4, h: 4 }); for (const X of [x + 10, x + w / 2, x + w - 12]) { turn(K, X, y - 84 - (X === x + w / 2 ? 18 : 0), y - 68 - (X === x + w / 2 ? 18 : 0), (v) => (v < 0.2 ? 1 + v * 6 : v < 0.7 ? 4.6 * sin(0.6 + v * 2.2) : 2.2), M.gilt, { z: 22 }); } K.after.push((I) => { for (let i = 0; i < 9; i++) for (const d of [0, 1]) I.px(x + 14 + i * 17 + d, y - 5, GD[d ? 2 : 4]); }); }
 function hearseArch(r) {
   const f = 368, B = new Mason(r, { ...S0 }), K = B.K, P = B.P, H = [hole(944, 318, 142, 158, 0.5), hole(1124, 318, 110, 154, 0.5)];
-  amber(K, 250, 96, 200, { r: 150, k: 1.3 }); amber(K, 700, 96, 200, { r: 140 }); Y.graveLight(K, 1036, 96, 214, { r: 120, k: 1.2 });
-  Y.yardWall(K, 0, 0, 1280, f, { in: solidIn(H), gap: 66 }); beams(K, 16, 780, 96, [150, 400, 640], { foot: f }); vault(K, 796, 1264, 236, 116, 96, { mt: WALLF, trim: TRIMF }); Y.pilF(K, 788, 96, f, 18); for (const h of H) frame(K, h, { lights: h.w > 130 ? 3 : 2 }); B.dusk(16, 780, 114, 170, 1);
-  hearse(K, 176, f); for (const [x, k] of [[432, 0], [446, 1]]) Y.coffinOn(K, x, f - 1 - k * 23, 118, 22, 0, { z: 8 + k * 2, t: k ? 0.2 : -0.2 }); for (let i = 0; i < 4; i++) spade(K, 660 + i * 17, f, 5 - (i % 2) * 9); toolsOn(K, 60, 280, 5, 4); sackOn(K, 48, f, F.cream, { h: 24, hw: 10 }); tablet(K, 720, 256, 74, 32, { word: ['ASH IN', 'ASH OUT'] });
+  amber(K, 250, 96, 200, { r: 150, k: 1.3 }); amber(K, 716, 96, 200, { r: 140 }); Y.graveLight(K, 1036, 96, 214, { r: 120, k: 1.2 });
+  Y.yardWall(K, 0, 0, 1280, f, { in: solidIn(H), gap: 66 }); beams(K, 16, 780, 96, [150, 400], { foot: f }); vault(K, 796, 1264, 236, 116, 96, { mt: WALLF, trim: TRIMF }); Y.pilF(K, 788, 96, f, 18); for (const h of H) frame(K, h, { lights: h.w > 130 ? 3 : 2 }); B.dusk(16, 780, 114, 170, 1);
+  hearse(K, 176, f); for (const [x, k] of [[432, 0], [446, 1]]) Y.coffinOn(K, x, f - 1 - k * 23, 118, 22, 0, { z: 8 + k * 2, t: k ? 0.2 : -0.2 }); for (let i = 0; i < 4; i++) spade(K, 690 + i * 15, f, 5 - (i % 2) * 9); toolsOn(K, 60, 280, 5, 4); sackOn(K, 48, f, F.cream, { h: 24, hw: 10 }); tablet(K, 720, 256, 74, 32, { word: ['ASH IN', 'ASH OUT'] });
   pits(B); B.back(); crate(P, 74, f, 26, 24, 3); B.masonry(); return B.done({ air: air(B, { mist: [[860, 1240, 356, 0.4]] }) });
 }
 

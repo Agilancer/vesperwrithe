@@ -8,7 +8,7 @@
 // has a stair that runs through it. Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md.
 import { TILE } from '../rooms.js';
 import { shellOf, cutLinks } from '../castle.js';
-import { kit } from '../areakit.js';
+import { kit, crossWall } from '../areakit.js';
 import { phobosSky } from '../nightsky.js';
 
 const RAIL = ['#1c1d2a', '#4a382c', '#7a6048', '#4a382c', '#2a2024', '#1c1d2a'], TIMBER = ['#a8acb4', '#7c808c', '#54586a', '#34374a', '#1c1d2a'];
@@ -54,7 +54,7 @@ export function layWharf({ A, room, join }) {
 const ROOM = {
   // The Tide House: in from the Rookeries' low road, down where the boats are kept. The heights the river has come to are
   // cut in its wall, a year to each.
-  wharf_1(r, K) { over(r, { fx: 0.42, y: 120 }, { up: 44 }); K.air(1, 2, 78, 22).solid(1, 2, 78, 5); K.candles(23, 8, 70); K.ent('sign', 38, 23, { text: 'THE TIDE HOUSE. EVERY MARK ON THIS WALL IS A YEAR THE RIVER CAME IN. THE TOP ONE IS THIS YEAR.' }); },
+  wharf_1(r, K) { over(r, { fx: 0.42, y: 120 }, { up: 44 }); K.air(1, 2, 78, 22).solid(1, 2, 78, 5); crossWall(r, 44); K.candles(23, 8, 70); K.ent('sign', 38, 23, { text: 'THE TIDE HOUSE. EVERY MARK ON THIS WALL IS A YEAR THE RIVER CAME IN. THE TOP ONE IS THIS YEAR.' }); },
   // The Fish Quay: the hub. The fish hall along the back, the gutting channel cut across the quay, the stair down among
   // the piles; east, the tar beacon and the crane house on its legs, with its stair up into the loft. The first of the
   // wharf's knifemen works the quay alone.
@@ -75,7 +75,7 @@ const ROOM = {
   },
   // The Chandlery: the shop at the foot of the Chainmarket's stair, where a ship could be fitted from truck to keel, and
   // the heads of all the ones that came to nothing are kept on the wall.
-  wharf_4(r, K) { K.air(1, 2, 78, 22).solid(24, 2, 78, 6); flight(K, 39, 22, 21, -1); lip(K, 17, 18); K.candles(23, 8, 48, 70); },
+  wharf_4(r, K) { K.air(1, 2, 78, 22).solid(24, 2, 78, 6); crossWall(r, 42); flight(K, 39, 22, 21, -1); lip(K, 17, 18); K.candles(23, 8, 48, 70); },
   // The crane loft: quiet. The tread wheel that works the quay's crane, the stair up from the quay beside it.
   wharf_5(r, K) { over(r, { fx: 0.8, y: 96 }, { up: 60 }); K.air(1, 2, 38, 22); K.candles(23, 5, 35); K.ent('vessel', 32, 23, { what: 'life', id: r.id }); },
   // The Barge Basin: the quay stops at deep water. Across it on the moored barges and a mooring dolphin, along the side of
@@ -171,7 +171,7 @@ export function buildWharf(r, inside) {
   if (f && !['relic', 'vest', 'warp', 'save'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
   if (r.kind === 'boss') return oldSilt(r, K);
-  if (r.gate === 'dark') K.air(1, 7, 38, 17);   // (nothing hangs from the wreckers' vault)
+  if (r.gate === 'dark') { K.air(1, 7, 38, 17); crossWall(r, null, 0); }   // (nothing hangs from the wreckers' vault but the wall over their gate)
   r.noPlate = true;
   if (f) return f(r, K);
   lowVault(r, K, r.kind === 'secret' && r.gate !== 'high' ? 6 : r.kind === 'warp' ? 6 : 4);

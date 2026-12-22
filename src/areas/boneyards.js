@@ -8,7 +8,7 @@
 // Barracks. Every hatch has a stair that runs through it. Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md.
 import { TILE } from '../rooms.js';
 import { shellOf, cutLinks } from '../castle.js';
-import { kit } from '../areakit.js';
+import { kit, crossWall } from '../areakit.js';
 import { phobosSky } from '../nightsky.js';
 
 const open = (r, f) => { shellOf(r); r.noPlate = true; f(); cutLinks(r); };
@@ -53,7 +53,7 @@ export function layBoneyards({ A, room, join }) {
 const ROOM = {
   // The Lych Gatehouse: in from the Cinder Quarter under the lych roof, where the bearers set a coffin down; the watch
   // loft and its wayring up its own stair.
-  boneyards_1(r, K) { over(r, { fx: 0.34, y: 132 }); K.air(1, 2, 78, 22).solid(1, 2, 38, 4).solid(72, 2, 78, 6); flight(K, 68, 22, 21, -1); lip(K, 46, 47); },
+  boneyards_1(r, K) { over(r, { fx: 0.34, y: 132 }); K.air(1, 2, 78, 22).solid(1, 2, 38, 4).solid(72, 2, 78, 6); crossWall(r); flight(K, 68, 22, 21, -1); lip(K, 46, 47); },
   // Lych Row: the hub. The first rows of the dead; the charnel house in the middle of it on its porch, its bays stacked to
   // the arch, the bone-hole's stair at the foot of its steps; east, the foot of the Sexton's bell tower (its trap is only
   // ever fallen out of) and the way on under the yews. The first of the risen comes up alone.
@@ -71,7 +71,7 @@ const ROOM = {
   // Sunken Way in its floor.
   boneyards_3(r, K) { K.air(1, 2, 38, 22).solid(1, 2, 38, 4); K.candles(23, 8, 23); K.ent('sign', 19, 23, { text: 'THE CHARNEL GATE. THE SUNKEN WAY GOES DOWN TO THE ASHWARDENS\' POSTERN.' }); },
   // The Ashwardens' postern: up out of the Barracks' bell tower, and out to the yard under its hearse arch.
-  boneyards_4(r, K) { over(r, { fx: 0.5, y: 140 }); K.air(1, 2, 78, 22).solid(1, 2, 78, 5); },
+  boneyards_4(r, K) { over(r, { fx: 0.5, y: 140 }); K.air(1, 2, 78, 22).solid(1, 2, 78, 5); crossWall(r); },
   // The postern yard: the foot of the Sunken Way, a corner of the yards shut in by its walls. One of the old knights lies
   // in its clay.
   boneyards_5(r, K) {
@@ -170,8 +170,8 @@ const ROOM = {
   // His strongroom, over the watch loft: what he kept, and the stair down behind his own grille.
   boneyards_g(r, K) { K.air(1, 2, 38, 22).solid(1, 2, 38, 5); for (const e of r.ents) if (e.type === 'relic') e.x = 28 * TILE + 8; else if (e.type === 'candle') e.x = (e.x < 320 ? 24 : 32) * TILE + 8; },
   boneyards_h(r, K) { over(r, { fx: 0.7, y: 92 }, { up: 70 });
-    K.air(1, 2, 38, 22); flight(K, 36, 22, 21, -1); lip(K, 14, 15); K.solid(22, 10, 23, 17);
-    grille(r, 22, { kind: 'phobos', look: 'gCharnel', needs: 'ph_charnel', text: 'A GRILLE ACROSS THE FOOT OF THE STAIR. IT WANTS THE ROW WARDEN\'S KEY.' });
+    K.air(1, 2, 38, 22); flight(K, 36, 22, 21, -1); lip(K, 14, 15); K.solid(12, 2, 13, 17); for (let x = 14; x < 24; x++) K.solid(x, x - 13, x, 17);   // (the stair comes down through the wall itself)
+    grille(r, 22, { head: 1, kind: 'phobos', look: 'gCharnel', needs: 'ph_charnel', text: 'A GRILLE ACROSS THE FOOT OF THE STAIR. IT WANTS THE ROW WARDEN\'S KEY.' });
   },
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };

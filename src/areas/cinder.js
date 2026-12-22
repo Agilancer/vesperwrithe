@@ -88,9 +88,9 @@ const ROOM = {
   // What the Chandler kept: his mark's own strongroom, the Pennyless's grille across it (it opens to the mark he takes up
   // here), and behind the grille the stair up to the Bone Yards' gate.
   cinder_i(r, K) {
-    K.air(1, 2, 38, 22).solid(1, 2, 13, 8); flight(K, 36, 22, 21, -1); lip(K, 14, 15); for (let x = 20; x < 24; x++) K.solid(x, x - 13, x, 17);   // (the wall under the stair, down to the grille's head)
+    K.air(1, 2, 38, 22).solid(1, 2, 13, 8); flight(K, 36, 22, 21, -1); lip(K, 14, 15); for (let x = 14; x < 24; x++) K.solid(x, x - 13, x, 17);   // (the stair comes down through the wall itself, to the grille's head: nobody drops off it on the strongroom's side)
     for (const e of r.ents) if (e.type === 'relic') e.x = 9 * TILE + 8; else if (e.type === 'candle') e.x = (e.x < 320 ? 4 : 14) * TILE + 8;
-    r.bars.push({ kind: 'phobos', look: 'gCellar', needs: 'ph_pennyless', text: 'THE PENNYLESS MARK IS CHALKED ON THE GRILLE. THEY OPEN IT TO A FRIEND.', x0: 21, y0: 18, x1: 21, y1: 22 }); for (let y = 18; y <= 22; y++) r.bm[y * r.w + 21] = 1;
+    r.bars.push({ kind: 'phobos', look: 'gCellar', needs: 'ph_pennyless', text: 'THE PENNYLESS MARK IS CHALKED ON THE GRILLE. THEY OPEN IT TO A FRIEND.', head: 1, x0: 21, y0: 18, x1: 21, y1: 22 }); for (let y = 18; y <= 22; y++) r.bm[y * r.w + 21] = 1;
   },
   // The Slag Ridge: the quarter's roofs and yards from its cap. The low road runs between the bottle kilns and through the
   // arches of the tip rail; the high road climbs a kiln's charging deck to the rail itself, and comes down by the gate.

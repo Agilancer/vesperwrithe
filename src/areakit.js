@@ -78,6 +78,13 @@ export function propLights(props, out) {
 }
 // a piece painted on a strip of the room that starts at sx (1024 px wide)
 export function putProp(c, p, sx) { const [x0, y0] = propAt(p); if (x0 + p.m.w < sx || x0 > sx + 1024) return; if (p.flip) { c.save(); c.translate(x0 - sx + p.m.w, y0); c.scale(-1, 1); c.drawImage(p.im, 0, 0); c.restore(); } else c.drawImage(p.im, x0 - sx, y0); if (p.wave) p.wave(c, sx); }   // (a flag out of doors: src/flags.js)
+// A shut gate across a room's floor stands in a cross wall that goes up to the vault: nobody goes over it, from the floor or off a
+// stair. x: the column its leaf is moved to (null: where it is); w: how far the wall runs on past it each side.
+// tools/check_phobos.mjs walks every such room with its gate shut. head: the mason gives it its lintel (tools/art/mason.mjs)
+export function crossWall(r, x = null, w = 1) {
+  for (const b of r.bars || []) { if (b.y1 - b.y0 < 4) continue; const set = (v) => { for (let j = b.y0; j <= b.y1; j++) for (let i = b.x0; i <= b.x1; i++) r.bm[j * r.w + i] = v; }, v = r.bm[b.y0 * r.w + b.x0], d = x == null ? 0 : x - b.x0;
+    set(0); b.x0 += d; b.x1 += d; set(v); let y = b.y0 - 1; while (y > 1 && !(r.at(b.x0, y) === T.SOLID && y < b.y0 - 5)) y--; r.solid(b.x0 - w, y, b.x1 + w, b.y0 - 1); b.head = 1; }
+}
 // every piece a room is painted from
 function refsOf(r) {
   const s = r.skin || {}, o = [];

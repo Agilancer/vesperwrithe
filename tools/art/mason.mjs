@@ -28,7 +28,7 @@ let WALL = C.shade, TRIM = C.trim, STEP = { ...C.trim, b: 2.9, amp: 2.4 }, WD = 
 export class Mason {
   constructor(room, S = {}) {
     room.at(0, 0); WALL = S.wall || C.shade; TRIM = S.trim || C.trim; STEP = { ...TRIM, amp: 2.4 }; WD = { oak: M.oak, dark: M.oakD, pale: M.pale, ...S.wood }; OWN = [...new Set([TRIM.R, (S.near || NEAR).R, ...(S.wood ? [WD.oak.R, WD.pale.R] : [])])].filter((R) => R !== ST); for (const R of OWN) R.forEach((c, i) => { if (!UPS.has(c)) UPS.set(c, R[min(R.length - 1, i + 1)]); }); this.r = room; this.S = { floor: 'flags', ceil: 'mould', stair: 'stone', under: 'arches', rail: 'iron', plat: 'timber', near: NEAR, trim: TRIM, moon: 0.3, ch: [12, 15], cl: [20, 34], fade: [22, 52], ...S };
-    const P = open(room, (room.h - 2) * TILE, this.S.moon); P.byStone = true; P.byRing = this.S.byRing; this.P = P; this.w = room.w; this.h = room.h; this.K = new Town(P, 0, 0, P.W, P.H); this.hearths = []; this.air = {}; this.flights = this.findFlights(); this.ledges = {}; this.unders = {}; this.late = [];
+    const P = open(room, (room.h - 2) * TILE, this.S.moon); P.byStone = true; P.byRing = this.S.byRing; this.P = P; this.w = room.w; this.h = room.h; this.bars = room.bars; this.K = new Town(P, 0, 0, P.W, P.H); this.hearths = []; this.air = {}; this.flights = this.findFlights(); this.ledges = {}; this.unders = {}; this.late = [];
   }
   // ---- the plan
   mask(x, y) { return this.r.bm ? this.r.bm[y * this.w + x] : 0; }
@@ -62,7 +62,7 @@ export class Mason {
     K.stones((x, y) => sol(x, y) && !(S.timberAt && S.timberAt(x >> 4, y >> 4)), [0, 0, P.W - 1, P.H - 1], S.near, { ch: S.ch, cl: S.cl, seed: S.seed ?? 65, z: 0, tone: S.tone ?? 0.9, jit: 1.2, roll: 1, calm: S.calm ?? 0.5, gone: 0 });
     K.tint((x, y) => { const d = D[y * P.W + x]; return -clamp((d + (vnoise(x / 19, y / 13, 91) - 0.5) * 22 - f0) / (f1 - f0)) * 2.4; });
     for (const f of this.first || []) f(K); this.sides(K); this.soffits(K); this.floors(K); for (const f of this.flights) this.flight(K, f); this.plats(K); for (const d of this.r.doors) if (!d.bare) this.doorway(K, d);
-    for (const f of this.more || []) f(K); K.put('tiles', { moon: S.moon }); return this;
+    this.gateHeads(K); for (const f of this.more || []) f(K); K.put('tiles', { moon: S.moon }); return this;
   }
   runs(test, flip = false) { const out = [], A1 = flip ? this.w : this.h, B1 = flip ? this.h : this.w; for (let a = 0; a < A1; a++) for (let b = 0; b < B1; b++) { const q = (k) => k >= 0 && k < B1 && (flip ? test(a, k) : test(k, a)); if (!q(b) || q(b - 1)) continue; let e = b; while (q(e + 1)) e++; out.push([a, b, e]); } return out; }
   // the corners of walls, long and short stones
@@ -110,6 +110,10 @@ export class Mason {
     // a post at its foot and at its head: never half way, where it runs on through a floor
     for (const [a, fy] of [...(f.low ? [] : [[4, Y + 2]]), ...(f.high ? [] : [[L - 1, Y - L + 2]])]) { const [x, y] = p(a); K.timber(x, fy, x, y - 5, 6, mt, { z: 9 + up, wob: 0, rough: 0, sq: 1 }); K.slab(disc(x, y - 7, 4), rail === 'timber' ? WD.pale : M.iron, { box: [x - 5, y - 12, x + 5, y - 2], z: 12 + up, bev: 3, h: 4 }); }
   }
+  // ---- the head of a gate that stands in a cross wall (its bar's `head`: src/areakit.js crossWall): the lintel, the corbels it lies on, and the foot of the leaf hanging in its slot when it has been drawn up
+  gateHeads(K) { for (const b of this.bars || []) { if (!b.head) continue; const Y = b.y0 * TILE, tr = TRIM; let l = b.x0, r = b.x1; while (l > b.x0 - 2 && this.sol(l - 1, b.y0 - 1)) l--; while (r < b.x1 + 2 && this.sol(r + 1, b.y0 - 1)) r++; const X = l * TILE, X1 = (r + 1) * TILE, c = (b.x0 + b.x1 + 1) * TILE / 2;
+    K.slab(quad(X - 3, Y - 15, X1 - X + 6, 15), tr, { z: 20, bev: 2.6, h: 4, t: (x) => ((round(x - X) + 290) % 29 < 1 ? -1.4 : 0) }); K.slab(quad(X - 5, Y - 19, X1 - X + 10, 5), tr, { z: 23, bev: 1.8, h: 2.6 }); if (b.kind === 'dark') continue;
+    K.slab(quad(c - 11, Y - 11, 22, 11), { ...M.iron, rim: undefined, b: 1.2 }, { z: 23, bev: 1.4 }); K.slab([[c - 7, Y - 8], [c + 7, Y - 8], [c + 7, Y + 3], [c + 3, Y + 9], [c, Y + 3], [c - 3, Y + 9], [c - 7, Y + 3]], M.iron, { z: 27, bev: 2, h: 3 }); } }
   // ---- ledges he can jump up through. this.ledges['x0,y'] names a run's kind; else S.plat: timber, stone, slab (stone carried by what is painted under it), iron, chain
   plats(K) {
     for (const [y, x0, x1] of this.runs((x, y) => this.at(x, y) === T.PLAT && !this.mask(x, y))) { const kind = this.ledges[x0 + ',' + y] || this.S.plat; if (kind === 'own') continue; const X = x0 * TILE, X1 = (x1 + 1) * TILE, w = X1 - X, Y = y * TILE, wl = this.sol(x0 - 1, y), wr = this.sol(x1 + 1, y);

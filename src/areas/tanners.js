@@ -7,7 +7,7 @@
 // Dukes' gate. Every hatch has a stair that runs through it. Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md.
 import { TILE, T } from '../rooms.js';
 import { shellOf, cutLinks } from '../castle.js';
-import { kit } from '../areakit.js';
+import { kit, crossWall } from '../areakit.js';
 import { phobosSky } from '../nightsky.js';
 
 const STONE = ['#a8acb4', '#7c808c', '#54586a', '#34374a', '#1c1d2a'];
@@ -51,7 +51,7 @@ export function layTanners({ A, room, join }) {
 const ROOM = {
   // The wash-house under the lock: what leaks out of the Wharf's lock is led down the wall into stone troughs, and the hides
   // are washed in it before anything else is done to them.
-  tanners_1(r, K) { K.air(1, 2, 78, 22).solid(50, 2, 78, 5); flight(K, 44, 22, 21, -1); lip(K, 22, 23); K.candles(23, 6, 66); },
+  tanners_1(r, K) { K.air(1, 2, 78, 22).solid(50, 2, 78, 5); crossWall(r, 49); flight(K, 44, 22, 21, -1); lip(K, 22, 23); K.candles(23, 6, 66); },
   // Skein Lane: the hub, the head of the hill. The lane climbs over a dye-house terrace under lengths of cloth hung to dry
   // from house to house, and falls again; the Great Steps' stair west, the lofts' stair east, a dyer's gallery past that with
   // what they left on it. The first of the Lantern Watch walks the terrace alone.
@@ -81,7 +81,7 @@ const ROOM = {
     K.air(28, 38, 70, 47).solid(60, 45, 70, 47).up(57, 47, 3, 47);
     K.ent('sign', 48, 23, { text: 'THE GREAT STEPS. THE DYE WORKS AND THE WATCH HOUSE ARE AT THE FOOT OF THE HILL.' }).ent('chest', 68, 45, { item: 'gold', id: r.id });   // on the dock at the store's far end, under the hill
     K.candles(48, 34, 50).candles(45, 65);
-    K.foe('rackwalker', 71, 23).foe('watchman', 54, 23).foe('bloodacolyte', 8, 35);
+    K.foe('rackwalker', 67, 23).foe('watchman', 54, 23).foe('bloodacolyte', 8, 35);
   },
   // The drying lofts: beside the Steps' head, under Skein Lane. Hides over the poles; Skein Lane's stair down through the
   // racks, a second up to the drying gallery and what was hidden there; the stair on down to the Dukes' gate. A blood
@@ -125,7 +125,7 @@ const ROOM = {
     pit(r, K, 'woad', 16, 28, 18); pit(r, K, 'madder', 33, 45, 18); pit(r, K, 'weld', 78, 90, 18); pit(r, K, 'woad', 95, 107, 18); K.plat(21, 23, 18).plat(38, 40, 18).plat(83, 85, 18).plat(100, 102, 18);
     K.candles(18, 4, 30, 54, 92, 115);
     K.ent('chest', 7, 18, { item: 'gold', id: r.id }).ent('sign', 76, 18, { text: 'THE WOAD PITS. THE LIQUOR IS DEEP. KEEP TO THE KERBS AND THE LIDS.' });
-    K.foe('watchman', 12, 18).foe('bloodacolyte', 112, 18);
+    K.foe('watchman', 12, 18).foe('bloodacolyte', 109, 18);
   },
   // The dyers' cellar: the great coppers under their vault, the pits' door up five steps; the guard room's stair at its east
   // end. The first time through, the Watch shuts it and comes down on him.
@@ -170,6 +170,6 @@ export function buildTanners(r, inside) {
   if (r.kind === 'boss') return oldYard(r, K);
   r.noPlate = true;
   if (f) return f(r, K);
-  if (r.gate === 'dark') K.air(1, 7, 38, 17);
+  if (r.gate === 'dark') { K.air(1, 7, 38, 17); crossWall(r, 24, 0); }
   lowVault(r, K, r.kind === 'save' ? 4 : 6); steps(r, K);
 }
