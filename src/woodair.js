@@ -105,12 +105,14 @@ function drawSpeck(g, p, cx, cy) {
   else { g.globalAlpha = 0.75 * sin(PI * clamp(p.t / p.life, 0, 1)); box(g, CREAM[2 + (p.i & 1)], x, y, 2, 1); box(g, CREAM[1], x + 1, y + 1, 2, 1); }
   g.globalAlpha = 1;
 }
+// clear of the ground, slopes and all (nothing that flies crosses its cut face)
+const overGround = (x, y) => { const k = tile(x, y); if (k === T.SOLID) return false; const u = ((x % TILE) + TILE) % TILE, v = ((y % TILE) + TILE) % TILE; return !(k === T.UP && v > TILE - u - 3) && !(k === T.DOWN && v > u - 3); };
 // a light in the air: flat discs, one in the other, so its edge is a step and not a blur (each cut once, then laid whole)
 const DISC = new Map(), disc = (c, r) => { const k = c + r; let d = DISC.get(k); if (!d) { d = document.createElement('canvas'); d.width = d.height = r * 2 + 1; const q = d.getContext('2d'); q.fillStyle = c; for (let y = -r; y <= r; y++) { const h = floor(Math.sqrt((r + 0.4) ** 2 - y * y)); q.fillRect(r - h, r + y, h * 2 + 1, 1); } DISC.set(k, d); } return d; };
 const halo = (g, c, x, y, r, a) => { g.globalAlpha = a; g.drawImage(disc(c, r), x - r, y - r); g.globalAlpha = 1; };
 const shine = (g, c, x, y, cx, cy, reach) => { const wx = x + cx, wy = y + cy, l = G.room.liquids?.find((q) => wx >= q.x0 * TILE && wx < (q.x1 + 1) * TILE && q.y0 * TILE - wy > 0 && q.y0 * TILE - wy < reach); if (!l) return; const s0 = l.y0 * TILE - cy, d = min((l.y1 + 1 - l.y0) * TILE - 6, (s0 - y) * 0.6 + 3), k = round(sin(G.tick * 0.09 + wx)); box(g, c, x - 1 + k, round(s0 + d), 4, 1); box(g, WATER[2], x - 2 - k, round(s0 + d) + 2, 5, 1); box(g, WATER[1], x - 1 + k, round(s0 + d) + 4, 3, 1); };   // (and the same light on the water under it)
 function firefly(g, f, t, cx, cy) {
-  let x = f.x + 26 * sin(t * 0.013 + f.i) + 9 * sin(t * 0.031 + f.i * 2.3) - cx, y = f.y + 13 * sin(t * 0.019 + f.i * 3) + 3 * sin(t * 0.05 + f.i) - cy;
+  let x = f.x + 26 * sin(t * 0.013 + f.i) + 9 * sin(t * 0.031 + f.i * 2.3) - cx, y = f.y + 13 * sin(t * 0.019 + f.i * 3) + 3 * sin(t * 0.05 + f.i) - cy; if (!overGround(x + cx, y + cy)) return;
   if (x < -30 || x > G.ww + 30 || y < -20 || y > G.wh + 20) return;
   const p = G.player, dx = x - (p.x - cx), dy = y - (p.y - 30 - cy), d = hypot(dx, dy) || 1; if (d < 44) { x += dx / d * (44 - d) * 0.8; y += dy / d * (44 - d) * 0.8; }   // it gives him room
   const T0 = 190 + (f.i * 37) % 90, u = frac(t / T0 + hash(f.i, 1)), lv = u < 0.05 || u > 0.62 && u < 0.68 ? 1 : u < 0.1 || u > 0.55 && u < 0.63 ? 2 : u < 0.6 ? 3 : 0; if (!lv) return; x = round(x); y = round(y);

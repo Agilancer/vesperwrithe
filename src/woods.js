@@ -343,7 +343,7 @@ const BUILD = {
   woods_5(k) {
     k.ground([['f', 8], ['u', 1], ['f', 107], ['d', 1]], 20);
     k.water(22, 97, 20, 24);
-    for (let x = 70; x <= 78; x++) { k.solid(x, 19, x, 24); k.r.surf[x] = 19; }
+    for (let x = 70; x <= 78; x++) { k.solid(x, 19, x, 24); k.r.surf[x] = 19; } k.feat('isle', 70 * TILE, 20 * TILE, { layer: 'front' });   // (its foot under the water)
     k.stand('alder0', 4, { z: 0 }); k.stand('pollard0', 12); k.stand('parapet', 16, { dx: 0 }); k.feat('abut', 22 * TILE, 19 * TILE, { layer: 'over' });
     k.stand('pier', 72, { foot: 19 }); k.stand('willow0', 76, { foot: 19, z: 4, dx: 4 });
     k.feat('abutE', 98 * TILE, 19 * TILE, { layer: 'over' });
@@ -446,6 +446,7 @@ const BUILD = {
       k.solid(a, row + 1, a, k.H - 1); k.set(a, row, T.DOWN); r.surf[a] = row + 1; r.slope[a] = 'd';
       k.solid(b, row + 1, b, k.H - 1); k.set(b, row, T.UP); r.surf[b] = row + 1; r.slope[b] = 'u';
     }
+    k.feat('shelfE', 48 * TILE, 20 * TILE, { layer: 'front' }); k.feat('shelfW', 71 * TILE, 20 * TILE, { layer: 'front' });
     k.planks(48, 52, 19, 'stage'); k.planks(56, 61, 19, 'raft'); k.log(64, 70, 19, true);   // the way over: the stub of the old landing stage, the raft, the fallen pine
     k.stand('cord', 1, { dx: 0 }); k.stand('burnt0', 10, { z: 0 }); k.stand('clamp', 15, { z: 2 }); k.stand('burnt3', 18, { z: 0 });
     k.stand('willowD', 38, { foot: 21, z: 0 }); k.bough(34, 40, 16); k.stand('willowD', 92, { foot: 21, z: 0 }); k.r.trunks.push([38, 0, 21]);

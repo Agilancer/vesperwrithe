@@ -1,6 +1,6 @@
 // The smoke of a far city, going up: each plume is a file of billows (tools/art/smoke.mjs, a picture for every size) that
 // leave its fire one after another, swell as they climb, lean off east with the wind and roll to this side and that; the
-// oldest shrink away and part into flat wisps. All of it is read off the simulation clock, so a pause holds it, and it stands
+// oldest shrink away and part into flat wisps. All of it is read off the simulation clock, and it stands
 // still when the system asks for less motion. A plume: { x, y } its fire in the strip's own px, w how thick it starts, h how
 // high it goes, s how near it is (it leans less the nearer).
 import { G } from './state.js';
