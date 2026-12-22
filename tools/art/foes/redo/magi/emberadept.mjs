@@ -8,7 +8,7 @@
 import { clip, joint, sculpt, smear, inlay, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, hash, min, max, hypot } from '../_kit.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, FOES_BEASTS: Z, ENV } = PAL;
-const COAT = G.apron, BOOTR = G.hide, BLK = G.black, SKIN = D.skin, BRASS = G.brass, HEMP = D.hemp, ASH = G.ash, FIRE = ENV.flame, COAL = Z.ember, GLASS = ENV.glass, WAX = ENV.blood, SCARF = G.mustard;
+const AP = G.apron, COAT = [AP[0], AP[0], AP[1], AP[2], AP[3]], BOOTR = G.hide, BLK = G.black, SKIN = D.skin, BRASS = G.brass, HEMP = D.hemp, ASH = G.ash, FIRE = ENV.flame, COAL = Z.ember, GLASS = ENV.glass, WAX = ENV.blood, SCARF = G.mustard;
 const COAT_F = dim(COAT, 2), SKIN_F = dim(SKIN, 1), BLK_F = dim(BLK, 1);
 const SMEAR = [FIRE[1], FIRE[2], FIRE[3], FIRE[4]];
 const K = { w: 8, h: 54, n: 7 };
@@ -18,24 +18,26 @@ const GLOW = new Set([FIRE[1], FIRE[2], FIRE[3], FIRE[4], FIRE[5], COAL[3], COAL
 // the head: s S the shaved scalp and the face, x soot, g G the goggles' rims pushed up on his brow, l L their glass,
 // k the brow, e E the eye, n the nose's edge, o the mouth
 const HEAD = [
-  '...ssSSSs',
-  '..ssSSSSSS',
-  '.sgGGgSgGGg',
-  '.sglLgggLlg',
-  '.xsSSSSSSSS',
-  '.ssSSkkkkSS',
-  '.xsSSSeESSn',
-  '..sSxSSSSSn',
-  '..ssSSxooS',
-  '...ssSSSS',
-  '....sssS'];
-const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 1, 1, 1, 0, 0, 0, -1, -1, -2], up: [-2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1] };
+  '......tT',
+  '.....ttxxSSs',
+  '...xxxxxSSSSS',
+  '..xxxxgGGgSgGGg',
+  '..xxxsglLgggLlg',
+  '..xxsSSSSSSSSS',
+  '..xssSSkkkkSS',
+  '..xsSSSSeESSn',
+  '...sSSSSSSSSn',
+  '...sbbSSSooSf',
+  '...bbbbSSSSf',
+  '....bbbbbSS',
+  '.....bbbb'];
+const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 2, 1, 1, 1, 0, 0, 0, -1, -1, -2, -2], up: [-2, -2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
 const cache = new Map();
 function head(tilt, eye) {
   const id = tilt + eye; let g = cache.get(id); if (g) return g;
   const off = TILT[tilt], rows = HEAD.map((r, i) => ('.'.repeat(3 + off[i]) + r).padEnd(18, '.'));
-  g = grid(rows.join('\n'), { s: SKIN[2], S: SKIN[3], x: ASH[1], g: BRASS[3], G: BRASS[5], l: GLASS[3], L: GLASS[5], k: BLK[0], e: BLK[1], E: eye > 1 ? FIRE[5] : eye ? FIRE[4] : SKIN[1], n: SKIN[4], o: BLK[1] });
-  g.pivot = [8 + off[9], 10]; g.nape = [4 + off[8], 8];
+  g = grid(rows.join('\n'), { s: SKIN[2], S: SKIN[3], x: ASH[0], t: ASH[1], T: COAL[3], b: BLK[1], f: COAL[4], g: BRASS[3], G: BRASS[5], l: GLASS[3], L: GLASS[5], k: BLK[0], e: BLK[1], E: eye > 1 ? FIRE[5] : eye ? FIRE[4] : SKIN[1], n: COAL[4], o: BLK[0] });
+  g.pivot = [9 + off[11], 12]; g.nape = [5 + off[9], 9];
   cache.set(id, g); return g;
 }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
@@ -179,10 +181,12 @@ function paint(st, f) {
   st.part((L) => { leg(L, wT(-1, 2), p.ff, 1); leg(L, wT(-1, -1.5), p.nf, 0); }, { sep: BLK[0] });
   // ---- the coat: body and short skirt, scorched at its edges; buckles; the bandolier and its pots
   st.part((L) => {
-    const m = sculpt(L, JT.pts([[-10, -7.4], [0, -6.2], [7, -6], [13, -7], [18, -6.4], [20.5, -2.5], [20.5, 3], [17, 6], [9, 5.4], [1, 5.6], [-7, 5], [-10, -1]]), COAT, { bevel: 4, base: 0.62, contrast: 0.6 });
+    const m = sculpt(L, JT.pts([[-10, -7.4], [0, -6.2], [7, -6], [13, -7], [18, -6.4], [20.5, -2.5], [20.5, 3], [17, 6], [9, 5.4], [1, 5.6], [-7, 5], [-10, -1]]), COAT, { bevel: 4, base: 0.56, contrast: 0.6 });
     inlay(L, m, (M) => {
       for (const [s, t] of [[-9, -6], [-8, -2], [-9, 2], [-6, 4]]) { const q = JT.at(s, t); M.rect(R(q[0]), R(q[1]), 3, 2, ASH[1]); M.px(R(q[0]) + 1, R(q[1]) - 1, ASH[2]); }   // the scorched hem
       M.poly(JT.pts([[0, -7], [2, -7], [2, 7], [0, 7]]), (x2, y2) => BLK[JT.st(x2, y2)[0] > 1 ? 3 : 1]); const bq = JT.at(1, 3.4); M.rect(R(bq[0]), R(bq[1]) - 1, 3, 3, BRASS[4]); M.px(R(bq[0]), R(bq[1]) - 1, BRASS[6]);
+      M.poly(JT.pts([[-9, 3.4], [-7, 5.4], [1, 5.8], [1, 4.2]]), COAL[2]); M.poly(JT.pts([[-8.4, 4.4], [-7, 5.4], [0, 5.8], [0, 5]]), COAL[3]);   // the ember lining where the coat falls open
+      M.poly(JT.pts([[2, 5.2], [18, 5.6], [18, 6.6], [2, 6.4]]), COAL[3]); M.poly(JT.pts([[8, 5.8], [16, 6], [16, 6.8], [8, 6.6]]), COAL[4]);   // his own fire on his chest
       M.poly(JT.pts([[19, -4], [20, -1.5], [4, 6.4], [2.6, 4.4]]), BLK[1]);   // the bandolier's strap
       for (const s of [7, 13]) { const q = JT.at(s, 4.6); M.rect(R(q[0]), R(q[1]), 2, 2, BRASS[4]); }
     });
@@ -196,6 +200,7 @@ function paint(st, f) {
     const d = sub(p.nh, elN), l = hypot(d[0], d[1]) || 1, wr = add(p.nh, d, -2 / l);
     L.poly(joint(P(shN), angOf(P(shN), P(elN)), 3).pts([[-2, -4.2], [3, -4.6], [4.4, -1], [3, 4.4], [-2, 4]]), COAT[1]);   // the charred stump of the sleeve
     st.limb(L, add(shN, sub(elN, shN), 0.3), elN, 3, 2.8, SKIN, { belly: 0.16, bevel: 2, base: 0.56, contrast: 0.56 });
+    if (p.burn) { const a0 = P(add(shN, sub(elN, shN), 0.35)), a1 = P(elN); L.line(R(a0[0]), R(a0[1]) - 3, R(a1[0]), R(a1[1]) - 3, COAL[4]); L.line(R(a0[0]) + 1, R(a0[1]) - 4, R(a1[0]) - 1, R(a1[1]) - 4, COAL[3]); }   // firelight along the arm
     const fa = st.limb(L, elN, wr, 3, 2.6, HEMP, { belly: 0.1, bevel: 1.8, base: p.burn ? 0.62 : 0.4, contrast: 0.5 });
     for (let s = 1.5; s < fa.n; s += 2.6) { const a = fa.J.at(s, -2.8), b = fa.J.at(s + 1.4, 2.8); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), HEMP[1]); }   // the turns of the bandage
     if (p.burn) for (const s of [fa.n * 0.3, fa.n * 0.7]) { const q = fa.J.at(s, 0.6); L.rect(R(q[0]), R(q[1]), 2, 1, COAL[p.burn > 1 ? 5 : 3]); }

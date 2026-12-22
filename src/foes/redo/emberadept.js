@@ -11,7 +11,7 @@
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_emberadept_s_' + n + '_' + i);
 const BALL = N('ball', 4), POT = N('pot', 4), WALL = N('wall', 4);
-const COAT = ['#1a0c19', '#331c28', '#4c3031', '#6a4c38', '#8b6a47'], SCARF = ['#4e360c', '#7c5a14', '#a8841e', '#d4b23a', '#f4dc70'], WRAP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'], ASH = ['#12172c', '#1e263c', '#2e3a4b', '#415357', '#656d5d'];
+const COAT = ['#1a0c19', '#1a0c19', '#331c28', '#4c3031', '#6a4c38'], LINING = ['#7a1e0c', '#c04412', '#f08a22', '#ffc84e', '#fff0a6'], SCARF = ['#4e360c', '#7c5a14', '#a8841e', '#d4b23a', '#f4dc70'], WRAP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'], ASH = ['#12172c', '#1e263c', '#2e3a4b', '#415357', '#656d5d'];
 const SPARK = ['#c83a0c', '#f47a18', '#ffc23c', '#fff3a8'];
 const FREE = { idle: 1, walk: 1, drift: 1, flee: 1 }, SPEED = 0.6, NEAR = 80, FAR = 200;
 const sgn = (v) => (v < 0 ? -1 : 1);
@@ -94,7 +94,7 @@ export default {
   cloth: [
     // the coat's two tails, the scarf's end down his back, the bandage's loose end off the burning arm
     { at: 'tailF', w: [5, 5, 5, 4, 4, 3], seg: 3, ramp: COAT, alt: ASH, hem: 2, layer: 'back', g: 0.26, drag: 0.87, behind: -3, hold: 12 },
-    { at: 'tailN', w: [6, 6, 5, 5, 5, 4, 3], seg: 3, ramp: COAT, alt: ASH, hem: 2, layer: 'back', g: 0.28, drag: 0.87, behind: -4, hold: 12 },
+    { at: 'tailN', w: [6, 6, 5, 5, 5, 4, 3], seg: 3, ramp: COAT, alt: LINING, hem: 2, layer: 'back', g: 0.28, drag: 0.87, behind: -4, hold: 12 },
     { at: 'scarf', w: [4, 4, 3, 3, 3, 3, 2], seg: 3, ramp: SCARF, fringe: 2, layer: 'back', g: 0.14, drag: 0.9, behind: -3, hold: 12 },
     { at: 'wrap', w: [2, 2, 2, 2, 1, 1], seg: 2, ramp: WRAP, layer: 'front', g: 0.16, drag: 0.88, hold: 12 },
   ],

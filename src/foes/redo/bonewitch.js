@@ -35,7 +35,7 @@ export default {
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       const adx = Math.abs(F.dx(e)), dy = F.dy(e);
-      if (!e.cage && !e.cageCd && p.atk && adx < 66 && Math.abs(dy) < 50) { F.releaseToken(e); F.face(e); go(e, F, 'cage'); return; }   // his blade is coming: the cage
+      if (!e.cage && !e.cageCd && p.atk && adx < 66 && Math.abs(dy) < 50) { F.releaseToken(e); F.face(e); go(e, F, 'cage'); e.cage = 3; e.cageT = 180; e.cageCd = 300; F.sfx('clank'); return; }   // his blade is coming: the cage
       if (adx < 36 && dy > -34 && dy < 24) { F.face(e); if (s !== 'idle') go(e, F, 'idle'); if (e.cd <= 0 && F.engage(e, 'attack')) { go(e, F, 'attack'); e.cd = F.irnd(50, 80); } return; }
       if (e.cage > 0) { F.face(e); if (s !== 'idle') go(e, F, 'idle'); }
       else if (adx > 180) { F.face(e); if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.5)) rest(e, F); return; }
@@ -60,7 +60,7 @@ export default {
       if (key && i === 6) { const f = F.floorAt(p.x, p.y - 30, p.y + 80); if (f !== null) { F.shoot(e, { x: p.x, y: f, r: -999, ghost: true, life: 56, dmg: Math.round(F.st(e).atk * 1.2), draw: drawJaw, think: jawRun }); F.rune(p.x, f, 44, { w: 16 }); } F.sfx('knock'); }
       if (F.done(e)) rest(e, F);
     } else if (s === 'cage') {
-      if (key && i === 2) { e.cage = 3; e.cageT = 180; e.cageCd = 300; F.sfx('clank'); F.spawnFx('dust', e.x, e.y); }
+      if (key && i === 2) F.spawnFx('dust', e.x, e.y);
       if (F.done(e)) rest(e, F);
     } else if (F.done(e)) rest(e, F, Math.max(e.cd, 14));   // struck
   },

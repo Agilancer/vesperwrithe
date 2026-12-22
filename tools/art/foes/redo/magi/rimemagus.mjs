@@ -8,7 +8,7 @@
 import { clip, joint, sculpt, drape, smear, inlay, haft, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, hash, min, max, hypot } from '../_kit.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, FOES_ELEMENTS: E, ENV } = PAL;
-const COAT = G.nightblue, FUR = E.wolf, OIL = G.mustard, SKIN = D.skin, SNOW = E.snow, ICE = ENV.ice, FROST = G.frost, WOOD = ENV.wood, HEMP = D.hemp, BLK = G.black, BRASS = G.brass, SALT = G.linen, WOOL = G.moss;
+const COAT = D.sack, FUR = E.wolf, OIL = G.mustard, SKIN = D.skin, SNOW = E.snow, ICE = ENV.ice, FROST = G.frost, WOOD = ENV.wood, HEMP = D.hemp, BLK = G.black, BRASS = G.brass, SALT = G.linen, WOOL = G.moss;
 const COAT_F = dim(COAT, 1), BLK_F = dim(BLK, 1);
 const SMEAR = [FROST[2], FROST[3], FROST[4], FROST[5]];
 const K = { w: 8, h: 54, n: 7 };
@@ -18,25 +18,26 @@ const GLOW = new Set([FROST[4], FROST[5], ICE[6], SNOW[5], SALT[4]]);
 // the head: y Y the sou'wester (its long brim down the back of his neck), k the shade under it, w W brows and beard,
 // s S the weathered face, e E the eye, n the nose, o the mouth
 const HEAD = [
-  '.......yyYYy',
-  '.....yyYYYYYy',
-  '....yyYYYYYYYy',
-  '...yyyYYYYYYYYy',
-  'yyyyyyYYYYYYYYYYy',
-  'yyy.kkkkkkkkkk',
-  '....sswwSwwSn',
-  '....ssSSkeESnn',
-  '....wWSSSSSWW',
-  '....wWWWooWWW',
-  '.....wWWWWWW',
-  '......wWWWW'];
-const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 2, 1, 1, 1, 0, 0, 0, -1, -1, -2], up: [-2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
+  '.........yYYy',
+  '.......yyYYYYy',
+  '......yyYYYYYYy',
+  '.....yyyYYYYYYy',
+  '.....yyYYYYYYYYy',
+  '...yyyyYYYYYYYYYYy',
+  '.yyyyy.kkkkkkkkk',
+  'yyYy...sswwSwwSn',
+  'yyy....ssSSkeESnn',
+  '.y.....wWSSSSSWW',
+  '.......wWWWooWWW',
+  '........wWWWWWW',
+  '.........wWWWW'];
+const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 2, 1, 1, 1, 1, 0, 0, 0, -1, -1, -2], up: [-2, -2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
 const cache = new Map();
 function head(tilt, eye) {
   const id = tilt + eye; let g = cache.get(id); if (g) return g;
-  const off = TILT[tilt], rows = HEAD.map((r, i) => ('.'.repeat(3 + off[i]) + r).padEnd(24, '.'));
+  const off = TILT[tilt], rows = HEAD.map((r, i) => ('.'.repeat(3 + off[i]) + r).padEnd(26, '.'));
   g = grid(rows.join('\n'), { y: OIL[2], Y: OIL[4], k: BLK[0], w: SNOW[4], W: SNOW[5], s: SKIN[2], S: SKIN[3], e: BLK[0], E: eye > 1 ? FROST[5] : eye ? FROST[4] : SKIN[1], n: SKIN[4], o: BLK[1] });
-  g.pivot = [10 + off[10], 10]; g.mouth = [16 + off[9], 9]; g.nape = [5 + off[6], 6];
+  g.pivot = [13 + off[11], 11]; g.mouth = [19 + off[10], 10]; g.nape = [6 + off[8], 9];
   cache.set(id, g); return g;
 }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
@@ -54,11 +55,13 @@ const FIST = `
   .abb.`;
 // the sou'wester alone (it lies by what is left of him)
 const HAT = `
-  .......yyYYy.....
-  .....yyYYYYYy....
-  ...yyyYYYYYYYYy..
-  yyyyyyYYYYYYYYYYy
-  yyy.kkkkkkkkkk...`;
+  .........yYYy.....
+  .......yyYYYYy....
+  ......yyYYYYYYy...
+  .....yyyYYYYYYy...
+  ...yyyyYYYYYYYYYYy
+  .yyyyy.kkkkkkkkk..
+  yyYy..............`;
 
 // ---------------------------------------------------------------- ice and breath, as broken shapes
 function shard(L, a, b, w, glint) {
@@ -147,7 +150,7 @@ function harpoon(L, J, glint) {
   L.poly(J.pts([[0.5, -1.4], [-3, 0], [0.5, 1.4]]), BRASS[3]); const r = J.at(3, 0); L.rect(R(r[0]) - 1, R(r[1]) - 1, 3, 3, HEMP[3]);   // the butt's ring, the rope's hitch
   sculpt(L, J.pts([[48, -2.4], [52, -3], [53, 3], [48, 2.4]]), BRASS, { bevel: 1, base: 0.6, contrast: 0.5 });
   shard(L, J.at(51, 0), J.at(70, 0), 6.4, glint || 0);
-  shard(L, J.at(62, -1), J.at(53, -6.4), 3.6, 0); shard(L, J.at(62, 1), J.at(54, 6), 3.2, 0);   // its two barbs
+  shard(L, J.at(64, -1.5), J.at(51, -9.5), 4.6, 0); shard(L, J.at(64, 1.5), J.at(51, 9.5), 4.6, 0);   // its two barbs, swept well back
 }
 // the wall of sea-ice before him (world x from his feet; key w: 1 rising, 2-3 whole, 4 chipped, 5 cracked through)
 function iceWall(st, L, x0, w, j) {
@@ -196,16 +199,14 @@ function paint(st, f) {
   }, { sep: COAT[0] });
   // ---- the trunk: a double row of buttons, the belt; the rope's coil and a scrap of net at the hip; salt on the shoulders
   st.part((L) => {
-    const m = sculpt(L, JT.pts([[0, -6.6], [7, -7], [13, -8], [18.5, -7], [21.5, -2.5], [21.5, 3.4], [17, 6.4], [9, 6], [0, 6.2], [-1.5, 0]]), COAT, { bevel: 4, base: 0.44, contrast: 0.58 });
+    const m = sculpt(L, JT.pts([[0, -6.6], [7, -7], [13, -8], [18.5, -7], [21.5, -2.5], [21.5, 3.4], [17, 6.4], [9, 6], [0, 6.2], [-1.5, 0]]), COAT, { bevel: 4, base: 0.5, contrast: 0.58 });
     inlay(L, m, (M) => {
       for (const s of [5, 9.5, 14]) for (const t of [2.4, 5]) { const q = JT.at(s, t); M.rect(R(q[0]), R(q[1]), 2, 2, BRASS[4]); M.px(R(q[0]), R(q[1]), BRASS[6]); }
-      M.poly(JT.pts([[-0.2, -7], [2, -7], [2, 7], [-0.2, 7]]), (x2, y2) => BLK[JT.st(x2, y2)[0] > 1.1 ? 3 : 1]);
+      M.poly(JT.pts([[-0.2, -7], [2.4, -7], [2.4, 7], [-0.2, 7]]), (x2, y2) => HEMP[(R(JT.st(x2, y2)[1]) & 1) ? 5 : JT.st(x2, y2)[0] > 1.2 ? 4 : 2]);   // a rope for a belt
       for (const [s, t, w] of [[19.6, -5.4, 3], [17, -7.4, 2], [13.4, -8.2, 3]]) { const q = JT.at(s, t); M.rect(R(q[0]), R(q[1]), w, 2, SALT[4]); M.rect(R(q[0]) + 1, R(q[1]) + 2, w - 1, 1, SALT[2]); }
     });
-    // the coil: three turns of rope, hung at the hip; the net under it
-    const c = JT.at(-2.5, 0.5), cx = R(c[0]), cy = R(c[1]);
-    for (let y = 0; y < 7; y += 2) for (let x = -5; x < 4; x += 2) L.px(cx + x + (y & 2 ? 1 : 0), cy + 4 + y, HEMP[2]);
-    for (const [rx, ry, tn] of [[5, 4, 2], [4, 3, 4], [2.4, 1.8, 3]]) for (let a = 0; a < 20; a++) { const t = (a / 20) * Math.PI * 2; L.px(R(cx + Math.cos(t) * rx), R(cy + Math.sin(t) * ry), HEMP[t > 3.4 && t < 5.6 ? Math.min(5, tn + 1) : tn]); }
+    // a scrap of net at the hip
+    const c = JT.at(-2.5, 0.5), cx = R(c[0]), cy = R(c[1]); for (let y = 0; y < 7; y += 2) for (let x = -5; x < 4; x += 2) L.px(cx + x + (y & 2 ? 1 : 0), cy + 4 + y, HEMP[2]);
   }, { sep: COAT[0] });
   // ---- the fur collar, the scarf under it; the head over it
   st.part((L) => {
@@ -214,6 +215,8 @@ function paint(st, f) {
     for (const [s, t] of [[17, -9.6], [21.4, -10.2], [24.4, -5], [24, 3.4], [20.4, 8.4], [16.8, 6.4], [18.6, -6]]) { const q = JT.at(s, t); L.rect(R(q[0]), R(q[1]), 2, 2, FUR[5]); L.px(R(q[0]) + 1, R(q[1]) + 2, FUR[2]); }
   }, { sep: FUR[0] });
   st.part((L) => { L.blit(G0, hx, hy); }, { sep: BLK[0] });
+  // the harpoon's line, coiled over his near shoulder (it is on the iron when he throws)
+  if (p.harp && !p.fhS) st.part((L) => { const c = JT.at(15, -5), cx = R(c[0]), cy = R(c[1]); for (const [rx, ry, tn] of [[5.5, 7, 2], [4, 5.4, 4], [2.6, 3.8, 3]]) for (let a = 0; a < 26; a++) { const t = (a / 26) * Math.PI * 2, x = R(cx + Math.cos(t) * rx), y = R(cy + Math.sin(t) * ry); L.rect(x, y, 2, 1, HEMP[t > 3.2 && t < 5.4 ? Math.min(5, tn + 1) : tn]); } }, { sep: HEMP[0] });
   if (p.puff) st.part((L) => breath(L, [hx + G0.mouth[0], hy + G0.mouth[1]], p.puff));
   // ---- the harpoon, the near arm over it
   if (p.harp) st.part((L) => harpoon(L, JS, p.glint), { sep: WOOD[0] });

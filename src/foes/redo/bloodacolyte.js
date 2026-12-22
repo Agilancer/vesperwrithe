@@ -26,18 +26,18 @@ export default {
     { at: 'scB', w: [1, 1, 1, 1, 1, 1, 1, 1], seg: 2, ramp: IRON, bob: { r: 2, ramp: IRON }, layer: 'back', g: 0.3, drag: 0.9, hold: 14 },
     { at: 'sash', w: [3, 3, 3, 3, 3, 3], seg: 3, ramp: RED, fringe: 2, layer: 'back', g: 0.24, drag: 0.88, behind: -3, hold: 14 },
   ],
-  init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.turn = 0; e.pz = 0; e.kb = 0; e.ward = 0; e.wardCd = 40; e.fi = -1; },
+  init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.turn = 0; e.pz = 0; e.kb = 0; e.bw = 0; e.bwCd = 40; e.fi = -1; },
   think(e, F) {
     const an = F.an(e); if (!an) return; const p = F.p, i = F.frame(e), key = i !== e.fi, s = e.state; e.fi = i;
     if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
-    if (e.cd > 0) e.cd--; if (e.wardCd > 0) e.wardCd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
-    if (e.ward > 0 && --e.wardT <= 0) { e.ward = 0; F.debris(e.x, e.y - 28, 6, BLOOD); }
+    if (e.cd > 0) e.cd--; if (e.bwCd > 0) e.bwCd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
+    if (e.bw > 0 && --e.bwT <= 0) { e.bw = 0; F.debris(e.x, e.y - 28, 6, BLOOD); }
     if (FREE[s]) {
       if (p.dead || !F.aware(e)) { rest(e, F); return; }
       const adx = Math.abs(F.dx(e)), dy = F.dy(e);
-      if (!e.ward && !e.wardCd && p.atk && adx < 66 && Math.abs(dy) < 50 && e.hp > 3) { F.releaseToken(e); F.face(e); go(e, F, 'ward'); e.wardCd = 320; return; }   // his blade is coming: the ward
+      if (!e.bw && !e.bwCd && p.atk && adx < 66 && Math.abs(dy) < 50 && e.hp > 3) { F.releaseToken(e); F.face(e); go(e, F, 'ward'); e.bwCd = 320; e.bw = 2; e.bwT = 140; e.hp = Math.max(1, e.hp - 2); return; }   // his blade is coming: the ward
       if (adx > 180) { F.face(e); if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.7)) rest(e, F); return; }
-      if (adx < 70 && e.cd > 16 && !e.ward) { F.face(e); if (s !== 'back') go(e, F, 'back'); if (F.step(e, -e.face * 0.7)) rest(e, F); return; }
+      if (adx < 70 && e.cd > 16 && !e.bw) { F.face(e); if (s !== 'back') go(e, F, 'back'); if (F.step(e, -e.face * 0.7)) rest(e, F); return; }
       if (s !== 'idle') go(e, F, 'idle'); F.face(e);
       if (e.cd > 0 || dy < -90 || dy > 60) return;
       const leap = e.turn % 3 === 2 && Math.abs(dy) < 20 && adx > 60;
@@ -61,25 +61,25 @@ export default {
       if (F.done(e)) rest(e, F, Math.max(e.cd, 40));
     } else if (s === 'ward') {
       if (key && i === 1) F.sfx('squelch');
-      if (key && i === 3) { e.ward = 2; e.wardT = 130; e.hp = Math.max(1, e.hp - 2); F.debris(e.x, e.y - 30, 6, BLOOD); F.sfx('tell'); }
+      if (key && i === 3) { F.debris(e.x, e.y - 30, 6, BLOOD); F.sfx('tell'); }
       if (F.done(e)) rest(e, F);
     } else if (F.done(e)) rest(e, F, Math.max(e.cd, 14));   // struck
   },
   hit(e, dmg, a, F) {
     const p = F.p;
-    if (e.ward > 0 && !(a && (a.quiet || a.pierce))) {   // turned on his blood, and it bites
+    if (e.bw > 0 && !(a && (a.quiet || a.pierce))) {   // turned on his blood, and it bites
       F.sfx('deny'); F.debris(e.x + Math.sign(p.x - e.x || 1) * 12, e.y - 28, 5, BLOOD); if (!p.dead && Math.abs(p.x - e.x) < 90) F.hurt(Math.max(1, Math.round(F.st(e).atk * 0.4)), e.x);
-      if (--e.ward <= 0) e.wardT = 0; return false;
+      if (--e.bw <= 0) e.bwT = 0; return false;
     }
     if (e.hp - dmg <= 0) return true;
     e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt', skid = e.state === 'leap' && F.frame(e) >= 9;
     if (skid || (a && a.cls === 'heavy') || e.pz >= e.hpMax * 0.1 * (busy ? 2 : 1)) { e.pz = 0; F.releaseToken(e); e.tg = null; go(e, F, 'hurt'); e.kb = Math.sign(e.x - p.x || 1) * 1.8; e.cd = Math.max(e.cd, 14); }
     return true;
   },
-  die(e, F) { F.releaseToken(e); e.tg = null; e.box = null; e.ward = 0; F.anim(e, 'death', true); e.vx = 0; return true; },
+  die(e, F) { F.releaseToken(e); e.tg = null; e.box = null; e.bw = 0; F.anim(e, 'death', true); e.vx = 0; return true; },
   dieThink(e, F) {
     if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + Math.max(1, e.vy) + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
     if (F.done(e)) F.gone(e);
   },
-  draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); if (e.ward > 0 && !e.dying && !(e.wardT < 20 && (e.t & 1))) F.drawFrame(ctx, e, WARD[(e.t >> 3) & 1], sx, sy, false, null); },
+  draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); if (e.bw > 0 && !e.dying && !(e.bwT < 20 && (e.t & 1))) F.drawFrame(ctx, e, WARD[(e.t >> 3) & 1], sx, sy, false, null); },
 };

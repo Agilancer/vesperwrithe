@@ -13,7 +13,7 @@
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_rimemagus_s_' + n + '_' + i);
 const MARK = N('mark', 2), ICE = N('ice', 5), HARP = N('harp', 1);
-const COAT = ['#0d102b', '#181f4a', '#25326b', '#374d8c', '#5773a6'], SALT = ['#363a7a', '#676db2', '#9eaad4', '#ceddeb', '#f0ffff'], HEMP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'], WOOL = ['#11182a', '#1f303f', '#3d4841', '#576f49', '#829857'];
+const COAT = ['#3a2232', '#593a41', '#7b5b4d', '#9e815c', '#c3a674'], SALT = ['#363a7a', '#676db2', '#9eaad4', '#ceddeb', '#f0ffff'], HEMP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'], WOOL = ['#11182a', '#1f303f', '#3d4841', '#576f49', '#829857'];
 const CHIP = ['#2e6c94', '#8cc4d2', '#cceeee', '#f4ffff'];
 const FREE = { idle: 1, walk: 1, drift: 1, flee: 1 }, SPEED = 0.6, NEAR = 90, FAR = 220;
 const sgn = (v) => (v < 0 ? -1 : 1);
@@ -38,7 +38,10 @@ function lay(e, F) { const p = F.p, f = F.floorAt(p.x, p.y - 30, p.y + 60) ?? p.
 // the harpoon on its rope: out flat, a moment fast where it stops (and the ice there), then hauled home
 function drawHarp(ctx, s, sx, sy, F) {
   const e = s.from, hx = sx + (e.x + e.face * 16 - s.x), hy = sy + (e.y - 38 - s.y), n = Math.max(1, Math.round(Math.abs(sx - hx) / 3));
-  ctx.fillStyle = '#8b644d'; for (let i = 0; i <= n; i++) { const u = i / n; ctx.fillRect(Math.round(hx + (sx - s.dir * 56 - hx) * u), Math.round(hy + (sy - hy) * u + Math.sin(u * Math.PI) * (s.ph === 2 ? 5 : 2)), 2, 1); }
+  // the line: laid as a rope is painted (an ink edge, two tones turning along its lay), sagging more as it is hauled
+  const pt = (i) => { const u = i / n; return [Math.round(hx + (sx - s.dir * 56 - hx) * u), Math.round(hy + (sy - hy) * u + Math.sin(u * Math.PI) * (s.ph === 2 ? 6 : 2))]; };
+  ctx.fillStyle = '#140d1f'; for (let i = 0; i <= n; i++) { const [x, y] = pt(i); ctx.fillRect(x - 1, y - 1, 5, 4); }
+  for (let i = 0; i <= n; i++) { const [x, y] = pt(i); ctx.fillStyle = i & 1 ? '#d7b87d' : '#8b644d'; ctx.fillRect(x, y, 3, 1); ctx.fillStyle = i & 1 ? '#8b644d' : '#644040'; ctx.fillRect(x, y + 1, 3, 1); }
   F.drawFrame(ctx, s, HARP[0], sx, sy, s.dir < 0, null);
 }
 function harpRun(s, F) {
@@ -108,7 +111,7 @@ function free(e, F) {
 
 export default {
   kind: 'rimemagus',
-  stats: { fluid: 'blood', bits: ['#25326b', '#5773a6', '#cceeee', '#d4b23a'] },
+  stats: { fluid: 'blood', bits: ['#593a41', '#9e815c', '#cceeee', '#d4b23a'] },
   cloth: [
     // the greatcoat's two tails, salt on their hems; the rope's loose end; his scarf
     { at: 'tailF', w: [5, 5, 5, 4, 4], seg: 3, ramp: COAT, alt: SALT, hem: 2, layer: 'back', g: 0.3, drag: 0.86, behind: -3, hold: 12 },
