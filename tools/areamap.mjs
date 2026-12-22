@@ -6,13 +6,14 @@
 import { createRequire } from 'node:module';
 import { existsSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
 import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { ROOMS } from '../src/rooms.js';
 import '../src/castle.js'; import '../src/phobos.js'; import '../src/woods.js'; import '../src/town.js';
 const [what, dir = '/tmp/areamap', scale = '0.25', fresh = '1'] = process.argv.slice(2), S = +scale;
 const rooms = what.includes(',') || ROOMS[what] ? what.split(',').map((id) => ROOMS[id]) : Object.values(ROOMS).filter((r) => (r.area || r.theme) === what || (what === 'woods' && /^woods_/.test(r.id)) || (what === 'bellmourn' && /^bellmourn_/.test(r.id)));
 if (!rooms.length || rooms.some((r) => !r)) { console.log('no such area or room'); process.exit(1); }
 mkdirSync(dir, { recursive: true });
-const run = (r) => new Promise((res) => execFile('node', [new URL('./overview.mjs', import.meta.url).pathname, r.id, `${dir}/${r.id}.png`], { env: process.env }, (e, so) => res(so.trim())));
+const run = (r) => new Promise((res) => execFile('node', [fileURLToPath(new URL('./overview.mjs', import.meta.url)), r.id, `${dir}/${r.id}.png`], { env: process.env }, (e, so) => res(so.trim())));
 if (+fresh) for (let i = 0; i < rooms.length; i += 4) { const out = await Promise.all(rooms.slice(i, i + 4).map(run)); out.forEach((o, k) => { if (o !== 'no console errors') console.log(rooms[i + k].id, o); }); }
 const cell = (r) => [r.mapX ?? 0, r.mapY ?? 0, r.cw || r.mapW || Math.max(1, Math.round(r.w / 40)), r.ch || r.mapH || Math.max(1, Math.round(r.h / 25))];
 const x0 = Math.min(...rooms.map((r) => cell(r)[0])), y0 = Math.min(...rooms.map((r) => cell(r)[1])), x1 = Math.max(...rooms.map((r) => cell(r)[0] + cell(r)[2])), y1 = Math.max(...rooms.map((r) => cell(r)[1] + cell(r)[3]));

@@ -1,7 +1,7 @@
 // Bakes every sprite sheet and room layer the game loads:  node tools/bake.mjs
 // Output goes to assets/ (PNG atlases + JSON). Room layers are cut into strips no wider than 1024 px so
 // phones never have to hold one huge texture.
-import fs from 'node:fs';
+import fs from 'node:fs'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 import { Img, Atlas, C } from './art/px.mjs';
 import { writeHero } from './art/hero.mjs';
 import {finishSheet} from './art/foes/_relief.mjs';
@@ -15,6 +15,7 @@ import { bakeDoors } from './art/door.mjs';
 import { KINDS, GEN, leafOf, leafKey } from '../src/doorkinds.js';
 import { bakeWoods, bakeWoodsSky, skyMeta } from './art/woods.mjs';
 import { bakeTownSky } from './art/town_sky.mjs';
+import { SKIES as CITY_SKY } from './art/phobos/skyline.mjs';
 import * as V from './art/env.mjs';
 import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR, FOLK as FK, FOES_GARRISON as FG } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
@@ -99,6 +100,7 @@ sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin
 sky('nave', hallFar(), {});
 for (const [k, im] of Object.entries(bakeTownSky())) sky(k, im, { lazy: true });   // Bellmourn's hill, its minster and the nearer roofs (src/town.js names them)
 for (const [k, im] of Object.entries(bakeWoodsSky())) sky(k, im, skyMeta(k));   // the night wood, far to near, and the trunks before it
+for (const [k, paint] of Object.entries(CITY_SKY)) sky(k, paint(), { lazy: true });   // the city of Phobos over its own walls (src/nightsky.js phobosSky)
 for (const [n, img] of phobosSkies()) sky(n, img, {});   // the city's skyline: its wall, the castle over it, each district's roofs
 
 // the game's icon: Straker against the moon (browser tab, home screen, installed app)
@@ -108,6 +110,8 @@ fs.mkdirSync(`${out}/icon`, { recursive: true }); console.log('icon', bakeIcon(`
 // the Undercroft's ten full-screen backdrops (640 x 360, painted art for its rooms; tools/art/undercroft_bg.mjs)
 for (const [k, , fn] of BACKDROPS) fn().save(`${out}/backdrops/undercroft_${k}.png`);
 await bakePacks(data, out);
+// the rooms painted whole, each its own picture (tools/art/rooms.mjs names their painters)
+if (spawnSync(process.execPath, [fileURLToPath(new URL('./bake_rooms.mjs', import.meta.url))], { stdio: 'inherit' }).status) process.exit(1);
 // the master ramps, for the game's own recolours (the risen dead in each area's colours)
 const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
 const ramps = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => Array.isArray(v) && v.every((c) => typeof c === 'number')).map(([k, v]) => [k, v.map(hex)]));

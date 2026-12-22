@@ -4,7 +4,7 @@ const roll = [
   // name, room, x, y, half-width, height, life, power, reach, rest, drill
   ['caldris','Caldris, the Red Vow','phobos_gate',752,336,19,92,146,9,127,38,'verdict reap impale vesper'],
   ['thornreeve','Thorn Reeve','woods_9',1400,336,14,77,29,7,92,42,'gouge reap rake'],
-  ['sablepike','Sable Pike','barbican_1',2360,368,14,81,32,8,109,40,'impale hook vault'],
+  ['sablepike','Sable Pike','barbican_1',2120,368,14,81,32,8,109,40,'impale hook vault'],
   ['oxbell','Ox of the Bell','barracks_a',536,368,18,83,38,9,91,55,'toll crush rake'],
   ['vesperwing','Vesperwing','rookeries_6',568,368,13,78,28,8,82,34,'cross vault riposte'],
   ['gibbetkey','Gibbet Key','oubliette_8u',696,336,16,86,32,10,102,46,'hook impale toll'],
