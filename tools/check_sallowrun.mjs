@@ -18,7 +18,7 @@ const { makeFoe, updateFoes, F } = await import('../src/foes.js');
 await import('../src/enemies.js');
 const root = new URL('../assets/',import.meta.url);
 const {atlases} = JSON.parse(fs.readFileSync(new URL('art.json',root)));
-for (const a of ['hero','props','gear','arms_sword1','foe_lycans','foe_merfolk','arts_foe_merfolk']) ART.atlases[a]=atlases[a];
+for (const a of ['hero','props','gear','arms_sword1','foe_lycans','foe_rd_lycan','foe_rd_lycanwhelp','foe_merfolk','arts_foe_merfolk']) ART.atlases[a]=atlases[a];
 const tiles=atlases.tiles_woods, img=readPng(new URL(tiles.src,root));
 Math.random=rng(97);
 function enter(id,x,y) {

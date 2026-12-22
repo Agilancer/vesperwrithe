@@ -39,9 +39,10 @@ function sighted(e, F) {
   if (Math.abs(F.dx(e)) < 90) return false; F.face(e); go(e, F, 'howl'); return true;
 }
 function howling(e, F, cd) { e.at++; if (once(e, F) === 0) { F.sfx('groan'); rally(e, F); } done(e, F, cd); }   // played at twice its pace
+const KIN = /^(lycans|beasts)$/, kin = (o, F) => !!o.fam && (KIN.test(o.fam) || KIN.test(F.st(o).was || ''));   // the wolves, the hounds and the lycans, whichever family they now stand in
 function rally(e, F) {
   for (const o of F.G.enemies) {
-    if (o === e || o.dead || o.dying || (o.fam !== 'lycans' && o.fam !== 'beasts') || Math.abs(o.x - e.x) > 220 || Math.abs(o.y - e.y) > 80) continue;
+    if (o === e || o.dead || o.dying || !kin(o, F) || Math.abs(o.x - e.x) > 220 || Math.abs(o.y - e.y) > 80) continue;
     o.cd = Math.min(o.cd || 0, 8); o.rally = F.G.tick + 300; if (o.pack) o.pack.t = Math.min(o.pack.t, 6);
   }
   e.rally = F.G.tick + 300;
