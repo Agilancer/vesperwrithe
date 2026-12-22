@@ -2,7 +2,7 @@
 // castle's stone and light (spirework.mjs) with a household in it (keepparts.mjs): oak roofs, woven hunts, hounds, casks, hearths.
 import * as K2 from './keepparts.mjs';
 import * as S2 from './spireparts.mjs';
-import { face, fin as fin0, clearOf, free, own, W, altar, stalls, votive } from './spire.mjs';
+import { face, fin, clearOf, free, own, W, altar, stalls, votive } from './spire.mjs';
 import { FB, within, recut, beam, kingHead, BAS, KING, TRIMB, NEARB, DEEPB, WALLB, VEL, velv, thorn, GIL, GILD, jetWall, course, dado, dados, ribs, colonnade, wheel, shaft, pier, storm, niche, king, chain, corona, coronaLamp, branch, brazier, sconce, drape, cloths, mk, standStatue, stains, lineBox, vee, M, E, F, A, GD, BZ, IR, Img, hash, clamp, vnoise, lerp, quad, disc, inRect, arch, TILE, candle, mod, box } from './spirework.mjs';
 import { small } from '../mason.mjs';
 import { shield } from '../heraldry.mjs';
@@ -13,11 +13,9 @@ import { pan, ham, flitch, plait, harp } from '../phobos/dukes.mjs';
 import { coats, helm, drum } from '../phobos/barracks.mjs';
 import { sackOn, cask } from '../town_goods.mjs';
 import { bookcase, caseLadder, globe, readDesk, readingLamp, pile } from './books.mjs';
-const fin = (B, a) => { strung(B); return fin0(B, a); };
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI } = Math, f = 368;
 // a hearth of the castle's own stone, his shield over it; its logs and irons here, its flames the game's
 const fire = (B, x, foot, w, h, o = {}) => { const n0 = B.P.lamps.length; B.late0 = []; hearth(B, x, foot, w, h, { near: { ...NEARB, b: 2.7 }, trim: TRIMB, r: 200, ...o }); for (const g of B.late0) g(); B.late0 = []; for (const l of B.P.lamps.slice(n0)) l.in ||= B.storey(x, foot - 20); if (o.arms !== false) (B.arms ||= []).push([x, (o.top ?? foot - h - 90) + 20, o.sh ?? 34]); };
-const strung = (B) => { if (process.env.STRUNG) for (const l of B.P.lights) if (!clearOf(B, l.x - 8, l.y - 8, l.x + 8, l.y + (l.lamp === 2 ? 24 : 6), 6)) console.log('  a light on a flight', B.r?.id || '', l.x, l.y, l.lamp); };
 const arms = (B, ...L) => { for (const [x, y, w, k] of [...(B.arms || []), ...L]) shield(B.P.back, x, y, { w, livery: k || 'red' }); };
 const flames = (B) => ({ embers: undefined, fires: B.hearths.map((h) => [h.x, h.y - 6, 1]) });
 // what is laid on the layer he walks on: a carpet from wall to wall, the floors that are no floors
