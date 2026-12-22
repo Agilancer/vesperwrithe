@@ -42,10 +42,10 @@ const ROOM = {
   // and in the middle of the floor the great spiral, the one way between the two.
   stacks_1t(r, K) {
     L(K); K.air(1, 2, 78, 47);
-    K.solid(1, 23, 30, 24).solid(50, 23, 78, 24).plat(31, 49, 23, 'iron_truss_walk'); vice(K, 57, 23); trap(r, 57);
-    for (const [y, rt] of [[44, 1], [40, 0], [36, 1], [32, 0], [28, 1]]) K.plat(rt ? 40 : 37, rt ? 42 : 39, y, TREAD);
+    K.solid(1, 23, 30, 24).solid(50, 23, 78, 24).plat(36, 49, 23, 'iron_truss_walk'); vice(K, 57, 23); trap(r, 57);
+    K.up(27, 47, 12).solid(39, 36, 45, 37).down(31, 23, 13);   // the great stair: a flight east to its landing, a flight back west up through the well at the walk's end (it runs all the way to the gallery)
     K.wall('silk_bays_pilasters', 0, 0, 79, 49).band('bay_ranks', 1, 78, 48, { dim: 0.45 }).band('card_wall', 1, 30, 23, { dim: 0.48 }).band('card_wall', 50, 78, 23, { dim: 0.48, dx: 90 });
-    K.prop('large/card_catalogue_bank', 6, 48).prop('large/card_catalogue_bank', 66, 48, { flip: true }).prop('bgobj/desk_bank', 19, 48, { dim: 0.2 }).prop('step_ladder', 50, 48).prop('reading_bench', 54, 48).prop('bookcase_glazed', 72, 23)
+    K.prop('large/card_catalogue_bank', 5, 48).prop('large/card_catalogue_bank', 66, 48, { flip: true }).prop('bgobj/desk_bank', 18, 48, { dim: 0.2 }).prop('step_ladder', 50, 48).prop('reading_bench', 54, 48).prop('bookcase_glazed', 72, 23)
       .prop('extras/gallery_post', 30, 23).prop('extras/gallery_post', 50, 23).prop('lamp_standard', 46, 48).prop('lamp_standard', 76, 48, { flip: true }).prop('book_heap_low', 43, 48).prop('extras/page_drift', 32, 48);
     for (const x of [14, 40, 66]) K.hang('candle_beam', x, 2);
     K.candles(48, 18, 34, 72); K.candles(23, 16, 54, 74);
@@ -89,7 +89,7 @@ const ROOM = {
     r.stairKeep = [[31, 34, 33, 41]];   // the stair up keeps off the wall clock
     L(K, 'gallery_slot_plate', 'skylight_iron_glass'); r.skin.depth = 4;   // (the stair's newel piers are four rows of masonry: iron plate all the way down, never the skylight's glass)
     K.air(1, 2, 38, 47).solid(1, 23, 14, 24);
-    spiral(K, 16, 2, 48); for (let y = 6, rt = 1; y < 47; y += 4, rt ^= 1) K.plat(rt ? 20 : 17, rt ? 22 : 19, y, TREAD); K.plat(17, 18, 2, LIP); trap(r, 17); K.solid(27, 23, 38, 24);   // the east balcony off the spiral: seen from its foot, and the door through to the Celestial Stacks
+    spiral(K, 16, 2, 48); for (let y = 6, rt = 1; y < 47; y += 4, rt ^= 1) K.plat(rt ? 20 : 17, rt ? 22 : 19, y, TREAD); K.plat(17, 18, 2, LIP); trap(r, 17); K.solid(25, 23, 38, 24);   // the east balcony off the spiral: seen from its foot, and the door through to the Celestial Stacks
     K.wall('brick_alcoves', 0, 0, 39, 49).band('rolling_ladders', 1, 38, 48, { dim: 0.5 });
     K.prop('map_bin', 30, 48).prop('lamp_standard', 34, 48).prop('notice_board', 8, 17).prop('bookcase_narrow', 4, 23).prop('wall_clock', 32, 40).prop('extras/web_corner', 37, 5);
     K.candles(48, 6, 34); K.candles(23, 10);
@@ -130,11 +130,11 @@ const ROOM = {
   // open middle, flights down to the tables. The first time he stands in it, every book in it wakes.
   stacks_21(r, K) {
     L(K, 'parquet_reading', 'skylight_iron_glass'); K.air(1, 2, 118, 47).solid(1, 23, 34, 24).solid(80, 23, 118, 24);
-    K.plat(40, 45, 23, 'lamp_beam').plat(51, 56, 21, 'lamp_beam').plat(60, 62, 25, 'lamp_beam').plat(69, 74, 22, 'lamp_beam');
-    for (const [a, b, y] of [[40, 45, 23], [51, 56, 21], [60, 62, 25], [69, 74, 22]]) hungBy(K, a, b, y);   // four beams at four heights, the third a short one
+    K.plat(40, 45, 23, 'lamp_beam').plat(51, 56, 21, 'lamp_beam').plat(59, 62, 25, 'lamp_beam').plat(69, 74, 24, 'lamp_beam');
+    for (const [a, b, y] of [[40, 45, 23], [51, 56, 21], [59, 62, 25], [69, 74, 24]]) hungBy(K, a, b, y);   // four beams at four heights, the third a short one
     K.down(35, 23, 13).solid(47, 36, 58, 37).down(59, 36, 12);   // the landing runs under the upper flight's foot
     K.wall('silk_bays_pilasters', 0, 0, 119, 49).band('gallery_tiers', 1, 118, 48, { dim: 0.42 }).band('clerestory', 1, 34, 23, { dim: 0.48 }).band('clerestory', 80, 118, 23, { dim: 0.48, dx: 70 }).band('clerestory', 35, 79, 19, { dim: 0.55, dx: 30 });
-    K.prop('large/orrery', 79, 48).prop('large/chained_reading_desk', 14, 48).prop('large/chained_reading_desk', 100, 48, { flip: true }).prop('bgobj/sorting_table', 30, 48, { dim: 0.2 }).prop('reading_bench', 24, 48).prop('reading_bench', 110, 48)
+    K.prop('large/orrery', 79, 48).prop('large/chained_reading_desk', 14, 48).prop('large/chained_reading_desk', 106, 48, { flip: true }).prop('bgobj/sorting_table', 30, 48, { dim: 0.2 }).prop('reading_bench', 24, 48).prop('reading_bench', 113, 48)
       .prop('lectern_oak', 6, 23).prop('bookcase_glazed', 112, 23).prop('globe_floor', 92, 23).prop('lamp_standard', 44, 48).prop('lamp_standard', 91, 48, { flip: true }).prop('open_book_floor', 66, 48).prop('spectacles_floor', 20, 48).prop('extras/newel', 71, 48);
     K.candles(48, 8, 40, 92, 114); K.candles(23, 12, 28, 90, 108); K.candles(36, 52); trap(r, 97);
     K.foe('folio', 44, 9).foe('folio', 76, 9).foe('scribe', 104, 23).foe('inkblot', 30, 48);
@@ -144,12 +144,12 @@ const ROOM = {
   stacks_22(r, K) {
     L(K, 'boards_pages', 'plaster_strapwork'); K.air(1, 2, 118, 22);
     K.solid(24, 20, 34, 22).solid(20, 22, 23, 22).solid(54, 19, 66, 22).up(50, 22, 4, 22).down(67, 19, 4, 22).solid(90, 20, 100, 22).solid(101, 22, 104, 22);
-    K.plat(56, 64, 14, 'hung_drawers').plat(58, 62, 8, 'hung_drawers').plat(57, 58, 2, LIP).pole(56, 2, 14).pole(64, 2, 14).pole(58, 2, 8).pole(62, 2, 8);   // the drawers hung out over the cabinets: the way up into the Reading Room's floor
+    vice(K, 57, 19);   // an iron stair off the cabinet tops: the way up into the Reading Room's floor
     K.wall('silk_bays_pilasters', 0, 0, 119, 24).band('card_wall', 1, 118, 23, { dim: 0.45 });
     K.prop('large/card_catalogue_bank', 12, 23).prop('large/periodical_rack', 110, 23).prop('pigeonhole_cabinet', 29, 20).prop('standing_desk', 60, 19).prop('step_ladder', 46, 23).prop('waste_basket', 72, 23).prop('extras/page_drift', 44, 23).prop('extras/page_scrap', 86, 23).prop('display_case', 95, 20);
     for (const x of [14, 60, 106]) K.hang('hang_lamp_brass', x, 2);
     K.candles(23, 8, 44, 74, 114);
-    K.ent('chest', 60, 14, { item: 'arms', id: r.id });
+    K.ent('chest', 65, 19, { item: 'arms', id: r.id });
     K.foe('candlepage', 30, 20).foe('inkblot', 74, 23).foe('folio', 100, 12);
     r.scen = { type: 'ambush', title: 'THE INDEX', text: 'THE DOORS ARE SEALED. EVERY DRAWER HOLDS ONE.', waves: [[at('folio', 20, 12), at('folio', 60, 10), at('folio', 100, 12)], [at('candlepage', 12, 23), at('scribe', 60, 19), at('candlepage', 108, 23)], [at('armoire', 30, 20, { elite: true }), at('folio', 80, 12)]] };
   },
@@ -161,9 +161,9 @@ const ROOM = {
     K.plat(46, 51, 22, 'orrery_beam').plat(57, 62, 20, 'orrery_beam').plat(68, 73, 24, 'orrery_beam');
     hungBy(K, 49.5, 51, 22, BRASS); hungBy(K, 57, 62, 20, BRASS); hungBy(K, 68, 69.5, 24, BRASS);   // the outer arms' rods keep clear of the standards on the wall behind
     K.pole(71, 44, 48, BRASS).pole(75, 44, 48, BRASS).pole(66, 40, 48, BRASS).pole(70, 40, 48, BRASS);   // the globe racks stand on their own legs, side by side   // the orrery's arms, each at its own height
-    K.down(41, 23, 13).solid(53, 36, 64, 37).plat(71, 75, 44, 'globe_rack').plat(66, 70, 40, 'globe_rack');   // one flight to the machine's landing; its rings are the way on down
+    K.down(41, 23, 13).solid(53, 36, 64, 37).up(41, 47, 12).plat(71, 75, 44, 'globe_rack').plat(66, 70, 40, 'globe_rack');   // one flight to the machine's landing; its rings are the way on down
     K.wall('spines_folios', 0, 0, 119, 49, 0.78).band('celestial_wall', 1, 118, 48, { dim: 0.42 }).band('skylight_iron', 1, 40, 23, { dim: 0.5 }).band('skylight_iron', 79, 118, 23, { dim: 0.5, dx: 60 });
-    K.prop('bgobj/giant_globe', 100, 48, { dim: 0.12 }).prop('bgobj/armillary', 26, 48, { dim: 0.12 }).prop('large/orrery', 60, 36).prop('globe_celestial', 8, 48).prop('atlas_stand', 44, 48).prop('hourglass_frame', 90, 23).prop('stone_owl', 114, 23).prop('telescope_tripod', 32, 23)
+    K.prop('bgobj/giant_globe', 100, 48, { dim: 0.12 }).prop('bgobj/armillary', 26, 48, { dim: 0.12 }).prop('large/orrery', 60, 36).prop('globe_celestial', 8, 48).prop('atlas_stand', 37, 48).prop('hourglass_frame', 90, 23).prop('stone_owl', 114, 23).prop('telescope_tripod', 32, 23)
       .prop('lamp_standard', 112, 48).hang('star_mobile', 30, 2).hang('star_mobile', 96, 2);
     K.candles(48, 12, 36, 84, 110); K.candles(23, 30, 84, 108);
     K.foe('inkshade', 60, 14).foe('folio', 30, 36).foe('scribe', 96, 23);
@@ -201,10 +201,10 @@ const ROOM = {
     K.up(8, 72, 11).plat(19, 38, 62, D);                                     // a rolling ladder's flight to the first deck
     K.up(29, 61, 6).plat(35, 38, 56).down(32, 50, 6).plat(1, 31, 50, D); r.stairLands = [[35, 38, 56]];   // up the open east bay to the second: two flights turning on a landing against the east wall
     K.down(10, 38, 12).plat(1, 9, 38, D);                                    // a flight back west to the third, a short one
-    K.plat(11, 17, 32, 'shelf_books').plat(13, 18, 27, 'lying_folios').plat(1, 8, 23, D);   // the top deck's west end: the door through to the Celestial Stacks' floor      // and case-tops to the floor where the font is
+    K.up(5, 37, 15).plat(1, 14, 23, D);   // a last flight east to the floor where the font is; the top deck runs out over it toward that floor   // the top deck's west end: the door through to the Celestial Stacks' floor      // and case-tops to the floor where the font is
     K.wall('brick_alcoves', 0, 0, 39, 74).band('iron_tiers', 1, 38, 73, { dim: 0.45 }).band('iron_tiers', 1, 38, 50, { dim: 0.48, dx: 100 }).band('iron_tiers', 1, 38, 31, { dim: 0.5, dx: 200 });
     for (const x of [20, 36]) K.prop('extras/col_iron_stack', x, 73);   // one under each end of the first deck
-    K.prop('step_ladder', 30, 73).prop('book_stack_strapped', 24, 62).prop('lamp_standard', 34, 23).prop('bookcase_narrow', 26, 23).prop('step_stool', 5, 38).prop('book_heap_low', 14, 50);
+    K.prop('step_ladder', 30, 73).prop('book_stack_strapped', 24, 62).prop('lamp_standard', 34, 23).prop('bookcase_narrow', 26, 23).prop('step_stool', 2, 38).prop('book_heap_low', 14, 50);
     K.candles(73, 6, 34); K.candles(23, 30);
     K.ent('chest', 4, 50, { item: 'gold', id: r.id });
     K.foe('folio', 28, 67).foe('folio', 16, 56).foe('lanternghost', 22, 44);
