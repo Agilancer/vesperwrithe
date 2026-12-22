@@ -67,7 +67,7 @@ const ROOM = {
   },
   // The Roofs: the leads over the bell, open to the night, and the stair up the party wall to the Cinder Quarter's gate.
   chainmarket_5(r, K) {
-    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.6, y: 60 }, up: 420 }); K.air(1, 0, 38, 22).solid(8, 0, 13, 1).solid(20, 0, 25, 1); flight(K, 36, 22, 21, -1); lip(K, 14, 15);
+    r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.6, y: 60 }, up: 420 }); K.air(1, 0, 38, 22).solid(1, 0, 13, 1).solid(20, 0, 38, 1); flight(K, 36, 22, 21, -1); lip(K, 14, 15);   // (the floor of the gate over it runs wall to wall)
     K.ent('chest', 21, 23, { item: 'arms', id: r.id }).ent('brazier', 7, 23);
     K.foe('redsword', 27, 23);
   },
@@ -124,6 +124,7 @@ function dukesHall(r, K) {
 export function buildChainmarket(r, inside) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
+  if (r.id === 'chainmarket_i') { r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.5, y: 62 }, up: 40 }); }   // the open stage of the belfry: the city through its arches
   inside(r); if (r.kind === 'boss') return dukesHall(r, kit(r)); r.noPlate = true;
   if (r.kind === 'relic' || r.kind === 'secret' || r.kind === 'vest') lowVault(r, kit(r), r.kind === 'secret' ? 6 : 7);
 }
