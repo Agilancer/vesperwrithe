@@ -5,8 +5,10 @@
 //           spikes are shot out of the hollow at three heights. His blade knocks them down; the door stands open after
 //   shut    her defence is the casket itself: shut, every blow from the front rings off it (sparks, and she only
 //           rocks). She can be hurt while her door stands open (the clamp's hold, the volley) and always from behind
+// Every key keeps the casket the same size; the dust and the shake of her landings are the game's own.
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'];
+const LINK = ['#232a40', '#3a4560', '#5d6c88', '#93a3b8', '#93a3b8'];   // chain: small bright links, not a cord
 const SPARKS = ['#5d6c88', '#93a3b8', '#ffc23c', '#fff3a8'];
 const SPIKE = ['rd_ironwidow_s_spike_0', 'rd_ironwidow_s_spike_1'];
 const FREE = { idle: 1 };
@@ -16,8 +18,9 @@ const open = (e, F) => { const i = F.frame(e); return e.state === 'hurt' || (e.s
 export default {
   kind: 'ironwidow',
   cloth: [
-    { at: 'chA', w: [2, 2, 2, 2, 2, 2], seg: 2, ramp: IRON, alt: IRON.map((c, i) => IRON[Math.min(4, i + 1)]), bands: 2, bob: { r: 2, ramp: IRON }, layer: 'back', g: 0.34, drag: 0.9, behind: -6, hold: 12 },
-    { at: 'chB', w: [2, 2, 2, 2], seg: 2, ramp: IRON, alt: IRON.map((c, i) => IRON[Math.min(4, i + 1)]), bands: 2, bob: { r: 2, ramp: IRON }, layer: 'back', g: 0.34, drag: 0.9, behind: -5, hold: 12 },
+    // a broken chain off the lug on her lower strap, its weight clear of the case; another down her side plate
+    { at: 'chA', w: [2, 1, 3, 1], seg: 2, ramp: LINK, alt: LINK, bob: { r: 2, ramp: IRON }, layer: 'back', g: 0.6, drag: 0.8, windK: 0.4, behind: -9, hold: 12 },
+    { at: 'chB', w: [2, 1, 3, 1, 3], seg: 2, ramp: LINK, alt: LINK, bob: { r: 1, ramp: LINK }, layer: 'front', g: 0.6, drag: 0.8, windK: 0.4, behind: -4, hold: 12 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.turn = 0; e.hopT = 0; e.fi = -1; },
   think(e, F) {
@@ -33,14 +36,14 @@ export default {
       if (adx > 24 && e.ground !== false && !e.hopT) { go(e, F, 'hop'); e.leapt = 0; e.landed = 0; e.hopT = 20; }
     } else if (s === 'hop') {
       if (i >= 1 && !e.leapt) { e.leapt = 1; F.jump(e, 2.6, e.face * 1.4); }
-      if (e.leapt && e.ground && i >= 2 && !e.landed) { e.landed = 1; let t = 0; for (let k = 0; k < 4; k++) t += an.dur[k]; e.at = Math.max(e.at, t); F.sfx('thud'); F.shake(2); F.spawnFx('dust', e.x, e.y); }
+      if (e.leapt && e.ground && i >= 2 && !e.landed) { e.landed = 1; let t = 0; for (let k = 0; k < 4; k++) t += an.dur[k]; e.at = Math.max(e.at, t); F.sfx('thud'); F.shake(2); F.spawnFx('dust', e.x - 9, e.y); F.spawnFx('dust', e.x + 9, e.y); }
       if (!e.landed && i >= 4) { let t = 0; for (let k = 0; k < 3; k++) t += an.dur[k]; e.at = t; }   // (still in the air: the landing waits for the floor)
       if (F.done(e)) { if (e.turn % 3 === 2) e.cd = Math.min(e.cd, 10); rest(e, F, Math.max(e.cd, 8)); }
     } else if (s === 'clamp') {
       if (key && i === 2) F.telegraph(e, 'heavy', 18, { hold: false });
       if (i >= 4 && !e.leapt) { e.leapt = 1; F.jump(e, 2.2, e.face * 1.6); }
       if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i])) e.hd = true;
-      if (key && i === 6) { F.sfx('slam'); F.shake(3); }
+      if (key && i === 6) { F.sfx('slam'); F.shake(3); F.spawnFx('dust', e.x - 10, e.y); F.spawnFx('dust', e.x + 12, e.y); }
       if (F.done(e)) rest(e, F);
     } else if (s === 'volley') {
       if (key && i === 3) F.telegraph(e, 'glint', 18, { hold: false });
@@ -60,7 +63,7 @@ export default {
   die(e, F) { F.releaseToken(e); e.tg = null; e.box = null; F.anim(e, 'death', true); e.vx = 0; return true; },
   dieThink(e, F) {
     if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + Math.max(1, e.vy) + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; }
-    if (F.frame(e) === 5 && !e.fell) { e.fell = true; F.shake(5); F.sfx('slam'); }
+    if (F.frame(e) === 5 && !e.fell) { e.fell = true; F.shake(5); F.sfx('slam'); for (const d of [2, 26, 52]) F.spawnFx('dust', e.x + e.face * d, e.y); F.debris(e.x + e.face * 44, e.y - 4, 5, SPARKS); }
     if (F.done(e)) F.gone(e);
   },
   draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); },

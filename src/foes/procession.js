@@ -353,7 +353,7 @@ const common={
    ARTS[k.n]?.die?.(e,F,k,X);
    if(e.hoard){F.G.save.gold+=e.hoard+12;F.number(e.x,e.y-48,'+'+(e.hoard+12),'#f7d564');F.sfx('coin')}
    if(k.n===1)add(e,F,'knitbones');
-   if(k.n===13||k.n===28||k.n===24)for(let i of [-1,1])add(e,F,k.n===24?'bonecrawler':'grub',e.x+17*i);
+   if(k.n===13||k.n===28||k.n===24)for(let i of [-1,1])add(e,F,k.n===24?'rat':'grub',e.x+17*i);
    play(e,F,'death'+(!k.elite&&e.changed?'2':''));return true;
  },
  dieThink(e,F){

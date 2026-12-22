@@ -25,15 +25,11 @@ function tick(e, F, an, ADV) {
 function staggers(e, dmg, a, POISE) { e.pz += dmg; const busy = !IDLE[e.state] && e.state !== 'hurt'; return (a && a.cls === 'heavy') || e.pz >= e.hpMax * POISE * (busy ? 2 : 1); }
 function fall(e, F) { if (e.vy >= 0) { const f = F.floorAt(e.x, e.y - 2, e.y + Math.max(1, e.vy) + 1); if (f !== null) { e.y = f; e.vy = 0; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; } } else { e.vy += 0.25; e.y += e.vy; } }
 const init0 = (e, F) => { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.cd2 = 0; e.kb = 0; e.pz = 0; e.wait = 0; e.fi = -1; e.hd = false; e.bump = 0; };
-const STR = ['#2d1730', '#5b3850', '#926d6b', '#c6a483', '#eed8aa'], WOOD = ['#5a3a22', '#8a5a32', '#b88a52', '#7a234d'];
+const WOOD = ['#65373c', '#8d5a47', '#b68659', '#dbb47a', '#8b203a'];
 const POISE = 0.3, NONE = {};
 const ground = (e, F) => F.floorAt(e.x, e.y - 4, e.y + 8);
 export default {
   kind: 'puppethand',
-  cloth: [
-    { at: 'sa', w: [1, 1, 1, 1, 1, 1, 1, 1], seg: 2, ramp: STR, layer: 'back', g: 0.2, drag: 0.9, hold: 8 },
-    { at: 'sb', w: [1, 1, 1, 1, 1], seg: 2, ramp: STR, layer: 'back', g: 0.24, drag: 0.88, hold: 8 },
-  ],
   init(e, F) { init0(e, F); e.down = false; },
   think(e, F) {
     const an = F.an(e); if (!an) return; const k = tick(e, F, an, NONE), s = e.state, i = e.fi, p = F.p;
