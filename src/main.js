@@ -81,11 +81,14 @@ function resize() {
 // 304 px) takes the world one scale finer instead, if that is still wider than the HUD: a 1440x800 laptop at DPR 2
 // sees the road at 576x304 x5, not 720x304 x4 between bands of night a quarter of the screen deep.
 // G.ww x G.wh is the world's logical screen; v.ws its scale, v.k the world-to-HUD ratio, v.wx v.wy its corner in HUD pixels.
+function fitOf(room) {   // how a room is seen: the world's scale, and how much of it the view takes in
+  const v = G.view, low = (s) => room && v.RH / s > room.h * TILE * 1.1; let s = v.sw; if (low(s) && s + 1 < v.sc) s++;
+  return [s, Math.min(Math.floor(v.RW / s) & ~1, room ? room.w * TILE : Infinity), Math.min(Math.floor(v.RH / s), room ? room.h * TILE : Infinity)];
+}
+const sameView = (t) => { if (!G.view || !G.room) return false; const a = fitOf(G.room), b = fitOf(t); return a[0] === b[0] && a[1] === b[1] && a[2] === b[2]; };
 function fitWorld() {
   const v = G.view; if (!v) return;
-  const room = G.room, low = (s) => room && v.RH / s > room.h * TILE * 1.1;
-  let s = v.sw; if (low(s) && s + 1 < v.sc) s++;
-  const w = Math.min(Math.floor(v.RW / s) & ~1, room ? G.rw : Infinity), h = Math.min(Math.floor(v.RH / s), room ? G.rh : Infinity);
+  const [s, w, h] = fitOf(G.room);
   const ox = Math.floor((v.RW - w * s) / 2), oy = Math.floor((v.RH - h * s) / 2);
   G.ww = w; G.wh = h; v.ws = s; v.k = s / v.sc; v.wx = ox / v.sc; v.wy = oy / v.sc;
   if (wv.width !== w || wv.height !== h) { wv.width = w; wv.height = h; }
@@ -148,45 +151,62 @@ function crossHatch() {
   else if (p.y > G.rh) { l = at('S'); if (l && p.y > G.rh + (l.thru ? MID_DOWN : 0)) dir = 'S'; }
   else if ((G.tick & 15) === 0 && near) { l = at(p.y < 200 ? 'N' : 'S'); if (l && Math.abs(p.x - (l.i * CW + l.hx + 3) * TILE) < 190) prefetchRoom(l.to); }   // what the next room is painted from is asked for as he comes to the stair
   if (!dir) return;
-  const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy }, walked = p.onGround, rode = p.ride, down = p.well && p.well === p.ride, W0 = G.ww, H0 = G.wh;
-  G.cam.y = dir === 'N' ? 0 : Math.max(0, G.rh - G.wh); const pic = snapWorld(), cam = { x: Math.round(G.cam.x) + ox, y: Math.round(G.cam.y) + oy };
-  enterRoom(t.id); Object.assign(p, keep); G.save.room = t.id; G.boss = null; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); resetMagic(); armScenario();
-  p.flight = null; p.cameDown = null; p.ride = null; p.well = null;
+  const t = ROOMS[l.to], ox = (r.mapX - t.mapX) * CW * TILE, oy = (r.mapY - t.mapY) * CH * TILE, keep = { x: p.x + ox, y: p.y + oy, vx: p.vx, vy: p.vy }, walked = p.onGround, rode = p.ride, down = p.well && p.well === p.ride;
+  G.cam.y = dir === 'N' ? 0 : Math.max(0, G.rh - G.wh); const cam = passInto(t, keep.x, keep.y, ox, oy, SLIDE); p.vx = keep.vx; p.vy = keep.vy;
   if (walked && rode) { const tx = Math.floor(p.x / TILE), ty = Math.floor((p.y - 0.01) / TILE); for (const yy of [ty, ty + 1, ty - 1]) { const q = t.at(tx, yy); if (q !== T.UP && q !== T.DOWN) continue; p.ride = flightFoot(tx, yy, q); const k = flightAt(t, tx, yy); if (k === 'ledge' || k === 'landing') p.flight = { tx, ty: yy, t: q, k }; break; } if (down) p.well = p.ride; }   // still on the stair he was on
   const th = (t.links.find((k) => k.to === r.id && k.dir === (dir === 'N' ? 'S' : 'N') && k.i === Math.floor(p.x / (CW * TILE))) || {}).thru, f = dir === 'S' ? floorAt(p.x, Math.max(0, p.y), G.rh) : null;
   p.safe = dir === 'N' && th ? [(th.c + 4 * th.d) * TILE + 8, (t.h - 2) * TILE] : [p.x, f ?? p.y];
-  G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.ww)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.wh)); if (pic && G.ww === W0 && G.wh === H0) G.slide = { t: 0, x: cam.x, y: cam.y };
+  G.cam.x = Math.max(0, Math.min(cam.x, G.rw - G.ww)); G.cam.y = Math.max(0, Math.min(cam.y, G.rh - G.wh));
   markSeen(); arriveArea();
 }
-// The view going from one room into the next over or under it. The old room is kept as one picture (he, and what goes
-// about with him, left out of it), the new one is drawn live, and the two pass through the view as one place while he
-// walks on. The two canvases it takes are let go as soon as it is done.
-const SLIDE = 26; let was = null, now = null;
+// He goes over into room t, to (x, y) in it, on his own two feet: the man is the same man (his scarf, his echoes, his
+// stride), only counted from the new room's corner (ox, oy: the old room's, seen from there). The old room's picture is
+// kept first, for the view to go by. Hands back where the view stood, in the new room's numbers.
+const carry = (p, dx, dy) => { for (const a of [p.scarf, p.scarf2]) for (const n of a) { n.x += dx; n.px += dx; n.y += dy; n.py += dy; } for (const t of p.trail) { t.x += dx; t.y += dy; } };
+function passInto(t, x, y, ox, oy, n) {
+  const p = G.player, W0 = G.ww, H0 = G.wh, pic = snapWorld(), cam = { x: Math.round(G.cam.x) + ox, y: Math.round(G.cam.y) + oy };
+  enterRoom(t.id); carry(p, x - p.x, y - p.y); p.x = x; p.y = y; p.flight = p.cameDown = p.ride = p.well = p.gr = null;
+  G.save.room = t.id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
+  spawnRoom(); spawnDoors(); gateEnter(); resetMagic(); armScenario();
+  if (pic && G.ww === W0 && G.wh === H0) G.slide = { t: 0, n, x: cam.x, y: cam.y }; else { if (pic) was.width = was.height = 0; G.fade = 0.7; }
+  G.swapped = true; return cam;
+}
+// The view going from one room into the next: over it, under it (crossHatch) or beside it (walkThrough). The old room is
+// kept as one picture (he, and what goes about with him, left out of it), the new one is drawn live, and the two pass
+// through the view as one place while he walks on. The two canvases it takes are let go as soon as it is done.
+const SLIDE = 26, SLIDE_DOOR = 32; let was = null, now = null;
 function snapWorld() {
   if (G.slide) endSlide(); const sh = G.shake; try { G.hideHim = true; G.shake = 0; render(true); G.hideHim = false; G.shake = sh; was = was || document.createElement('canvas'); was.width = wv.width; was.height = wv.height; const g = was.getContext('2d', { alpha: false }); if (!g) return false; g.drawImage(wv, 0, 0); return true; } catch (e) { G.hideHim = false; G.shake = sh; return false; }
 }
 function endSlide() { G.slide = null; for (const c of [was, now]) if (c) c.width = c.height = 0; }
 function drawSlide(w, cx, cy) {
-  const S = G.slide, u = Math.min(1, S.t / SLIDE), e = u * u * (3 - 2 * u), vx = Math.round(S.x + (cx - S.x) * e), vy = Math.round(S.y + (cy - S.y) * e);
+  const S = G.slide, u = Math.min(1, S.t / S.n), e = u * u * (3 - 2 * u), vx = Math.round(S.x + (cx - S.x) * e), vy = Math.round(S.y + (cy - S.y) * e);
   now = now || document.createElement('canvas'); if (now.width !== wv.width || now.height !== wv.height) { now.width = wv.width; now.height = wv.height; }
   const g = now.getContext('2d', { alpha: false }); if (!g || !was || !was.width) { endSlide(); return; } g.drawImage(wv, 0, 0);
-  w.fillStyle = '#04030c'; w.fillRect(0, 0, G.ww, G.wh); w.drawImage(was, S.x - vx, S.y - vy); w.drawImage(now, cx - vx, cy - vy);
-  drawFamFloor(w, vx, vy); drawFamBehind(w, vx, vy); drawPlayer(w, vx, vy); drawMagic(w, vx, vy);
+  w.fillStyle = '#04030c'; w.fillRect(0, 0, G.ww, G.wh); w.drawImage(was, S.x - vx, S.y - vy);
+  drawFamFloor(w, vx, vy); drawFamBehind(w, vx, vy); drawPlayer(w, vx, vy); drawMagic(w, vx, vy);   // (what of him is still in the old room: in the new one's picture he stands in his own place, behind what hangs before him)
+  w.drawImage(now, cx - vx, cy - vy);
 }
-// Doors are walked through, not touched: the game takes his feet, he walks on into the doorway as the screen closes,
-// and he comes out of the matching door on the other side still walking, as it opens again.
-const WALK_OUT = 20, WALK_IN = 24;
+// Doors are walked through, not touched: the game takes his feet, he walks on into the doorway, and the view goes through
+// the wall beside him into the next room (slide, above), where he comes out of the matching door still walking. Only
+// where the two rooms are not seen at one size (a narrow room on a wide phone, a lord's arena seen wide) does the screen
+// close and open again instead.
+const WALK_OUT = 20, WALK_ON = 5, WALK_IN = 24;
 function checkDoors() {
   const p = G.player, b = hbox(p); if (p.dead || G.cut) return;
   for (const d of G.room.doors) if (b[0] < d.x + d.w && b[0] + b[2] > d.x && b[1] < d.y + d.h && b[1] + b[3] > d.y) {
     if (G.lock) { const s = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; p.x = s > 0 ? d.x - 7 : d.x + d.w + 7; p.vx = 0; return; }   // a scenario holds every way shut (src/scenario.js)
     if (!ROOMS[d.to]) { const s = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; p.x = s > 0 ? d.x - 7 : d.x + d.w + 7; p.vx = 0; G.msg = { text: 'THE WAY ON IS NOT OPEN YET.', t: 0 }; return; }   // a way into a land not yet built
-    const dir = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; G.cut = { out: true, t: 0, dir, d }; p.atk = null; if (p.state === 'dash' || p.state === 'crouch') p.state = 'idle'; if (p.face !== dir) p.face = dir;
+    const dir = d.x + d.w / 2 > G.rw / 2 ? 1 : -1; G.cut = { out: true, t: 0, dir, d, slide: (dir > 0) === (d.tx < ROOMS[d.to].w * TILE / 2) && sameView(ROOMS[d.to]) }; p.atk = null; if (p.state === 'dash' || p.state === 'crouch') p.state = 'idle'; if (p.face !== dir) p.face = dir;
     force({ [dir > 0 ? 'right' : 'left']: true }); if (!G.leaves || !G.leaves.some((l) => l.d === d)) sfx('door'); return; }   // a door with a leaf has already creaked open
 }
 function walkThrough() {
   const c = G.cut, p = G.player; c.t++;
+  if (c.out && c.slide) {   // the view goes with him
+    if (c.t < WALK_ON) return; const d = c.d, t = ROOMS[d.to], into = c.dir, ox = into > 0 ? -G.rw : t.w * TILE, x0 = p.x + ox, x = into > 0 ? 9 : t.w * TILE - 9;
+    passInto(t, x, d.ty, ox, d.ty - (d.y + d.h), SLIDE_DOOR); if (G.slide) G.slide.off = Math.round(x0 - x);   // (the thickness of a wall he is still to cross: he is drawn that far back, and makes it up as he walks)
+    p.vy = 0; p.onGround = true; p.anim = p.state = 'run'; p.face = into; p.safe = [x, d.ty]; camera(true); markSeen(); arriveArea();
+    G.cut = { out: false, t: 0, dir: into }; arrive(p.x, p.y); force({ [into > 0 ? 'right' : 'left']: true }); return; }
   if (c.out) { G.fade = Math.min(1, c.t / (WALK_OUT - 4)); if (c.t < WALK_OUT) return;
     const d = c.d, into = d.tx < ROOMS[d.to].w * TILE / 2 ? 1 : -1; goRoom(d.to, into > 0 ? 9 : ROOMS[d.to].w * TILE - 9, d.ty, into);
     G.player.anim = 'run'; G.player.state = 'run'; G.cut = { out: false, t: 0, dir: into }; arrive(G.player.x, G.player.y); force({ [into > 0 ? 'right' : 'left']: true }); return; }
@@ -210,7 +230,7 @@ function update() {
     gateTick(); updatePlayer(); updateDoors(); updateFx(); if (G.cine) gateCamera(); if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0; return;
   }
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
-  if (G.cut) { walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
+  if (G.cut) { if (G.slide && ++G.slide.t > G.slide.n) endSlide(); walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead && !G.rite) { openMenu(); return; }
   if (pressed.potion && !G.player.dead && !G.rite) quaff();   // a draught is drunk on his feet, in the thick of it: never from the book
   G.save.time++;
@@ -223,7 +243,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); if (G.slide && ++G.slide.t > SLIDE) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
+  gateWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); if (G.tick % 20 === 0) markSeen();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openWarp(G.wantWarp); G.wantWarp = null; return; }
@@ -313,6 +333,10 @@ function drawDarkPools(ctx, px, py, R, n) {
   }
 }
 function render(bare = false) {
+  const S = G.slide, off = !bare && S && S.off && S.t < 16 ? Math.round(S.off * (1 - S.t / 16)) : 0, p = G.player; if (!off) { paint(bare); return; }
+  p.x += off; carry(p, off, 0); paint(bare); carry(p, -off, 0); p.x -= off;
+}
+function paint(bare) {
   const sx = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0, sy = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0;
   const cx = Math.round(G.cam.x) + sx, cy = Math.round(G.cam.y) + sy, lights = liveLights();
   const w = wctx;   // the world, on the lower canvas
@@ -345,7 +369,7 @@ function render(bare = false) {
   drawSpellsUnder(w, cx, cy);   // spells: floor glyphs, scorch and frost, things that stand behind the dead
   drawGibs(w, cx, cy);
   drawDrops(w, cx, cy);
-  const him = !G.hideHim && !G.slide;   // (while the view goes from room to room he is drawn over both: drawSlide)
+  const him = !G.hideHim;   // (left out of the picture the old room is kept as while the view goes to the next: snapWorld)
   if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
   if (him) { drawPlayer(w, cx, cy); drawMagic(w, cx, cy); }
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
@@ -384,7 +408,7 @@ function loop(now) {
   // whole number of steps, it IS that number: one step a frame at 60 Hz, one every other frame at 120 Hz.
   const STEP = 1000 / 60; acc += Math.min(100, now - last); last = now; let n = 0;
   const whole = Math.round(acc / STEP); if (Math.abs(acc - whole * STEP) < STEP * 0.25) acc = whole * STEP;
-  while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; }
+  while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; if (G.swapped) { G.swapped = false; acc = 0; last = performance.now(); break; } }   // (a room is built on the tick he comes into it: that time is not owed, or the view would leap through the wall instead of going)
   if (n >= 5 || acc < 0) acc = 0; if (n) { render(); flagWork(); }   // (flags' frames built after a frame where the browser has no idle time to give)
 }
 function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it is kept in, new or taken up again, and its name
