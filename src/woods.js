@@ -162,7 +162,7 @@ function kit(r) {
     },
     // a bough: a one-way ledge (the tileset paints it as a branch of this stretch's trees)
     bough(x0, x1, y) { for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); r.boughs.push([x0, x1, y]); },
-    // a post-and-rail fence along the road from column x0 to x1 (tools/art/woods_props.mjs fencePiece): a piece a column,
+    // a post-and-rail fence along the road from column x0 to x1 (tools/art/woods_built.mjs): a piece a column,
     // level on the flat and raked over a bank, a post at its start, every second column after, and wherever the ground
     // changes (at a bank's brow and foot), and a last post at its end. o.post0 false: its first post is another's (the
     // gate's shutting post); o.end false: it runs into something that ends it (the gate's hanging post).
@@ -353,7 +353,7 @@ const BUILD = {
     k.stand('thorn0', 4, { z: 0 }); k.stand('hangTree', 20, { dx: 0, z: 1 }); r(k).trunks.push([19, 0, 18], [20, 0, 18]);
     // a pack in the tree: still till he passes under, then down on him (src/foes/lycans.js perched)
     k.foe('lycan', 16, 13, { opt: { perch: { range: 56 } } }); k.foe('lycanwhelp', 13, 13, { opt: { perch: { range: 40 } } }); k.foe('lycanwhelp', 23, 10, { opt: { perch: { range: 72 } } });
-    k.perch(12, 19, 13); k.perch(20, 26, 10);   // its two perches, painted in the tree (tools/art/woods_trees.mjs hangTree)
+    k.perch(12, 19, 13); k.perch(20, 26, 10);   // its two perches, painted in the tree (tools/art/woods_grove.mjs hangTree)
     k.stand('lodge', 37, { z: 3 });
     k.planks(30, 44, 14, 'porch'); k.feat('fglowW', 37 * TILE + 8 + 58, 19 * TILE, { layer: 'over' });   // the lit window's share of the ground
     k.block(28, 29, 17, 18, 'barrels');
@@ -568,7 +568,7 @@ function build(r) {
     for (let x = a; x <= b; x++) r.limbs.add(y * W + x); }
   // and no bole stands a bare pole between its boughs: a length of it with none takes a limb, too steep and thin to stand
   // on, rising from behind its edge (lb0, lb1), on the side away from the last; never at his head's height over the
-  // ground, nor up under its crown's fork (tools/art/woods.mjs crowns: 123 or 162 px)
+  // ground, nor up under its crown's fork (tools/art/woods_grove.mjs crown)
   if (S) for (const [x, top, g, own] of r.trunks) { if (!own) continue; const half = S.tw / 2, cr = r.feats.find((f) => /^crown\d$/.test(f.k) && f.x === x * TILE + 8);
     const busy = r.boughs.filter(([a, b]) => x >= a - 1 && x <= b + 1).map(([, , y]) => y), hi = Math.max(top + 3, cr ? Math.ceil((cr.y + [168, 190, 214][+cr.k.slice(5)]) / TILE) + 2 : 3), lo = g > H ? H - 3 : g - 6;
     let last = 1e9, side = x & 1 ? 1 : -1;
