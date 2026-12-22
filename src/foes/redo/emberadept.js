@@ -1,17 +1,19 @@
-// The Fire Adept, remade (painted by tools/art/foes/redo/magi/emberadept.mjs). He keeps his distance and his old trick:
-//   cast   both hands drawn in to his belt, a ball of fire swelling between them, held; thrust out, straight at the
+// The Fire Adept: the tall still fire-priest of the old atlas, in a pointed copper hood rimmed with gold, two eyes alight in
+// the dark of it, a dark red cape over his red robe and stole, a flame kept in his palm (painted by
+// tools/art/foes/redo/magi/emberadept.mjs and _firepriest.mjs). He keeps his distance and his old trick:
+//   cast   the fire drawn up between his two hands till it is as big as his head, held; thrust out, straight at the
 //          hero (every other one where he is going). Jump it or step off its line
 // and two things of his own:
-//   toss   a pitch pot off his bandolier, its wick held to the burning arm till it spits (held); he stoops and bowls
+//   toss   a pitch pot off his belt, its wick held to the flame in his palm till it spits (held); he stoops and bowls
 //          it along the floor. Where it reaches him, or runs out of floor or time, it bursts into a wall of flame that
 //          stands a while: jump the pot as it rolls and keep going, or stay back from where it will stop
-//   ring   his ward. Crowded or swung at, he whips the burning arm clean round himself: for a moment fire stands in a
+//   ring   his ward. Crowded or swung at, his arm goes up alight from the sleeve and round him: for a moment fire stands in a
 //          ring about him, blows are turned and whoever is in the ring is scorched. Then the arm gutters and he is
 //          bent double, gasping: open, the arm dark, and no ring again for a while. Step out, step back in
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_emberadept_s_' + n + '_' + i);
 const BALL = N('ball', 4), POT = N('pot', 4), WALL = N('wall', 4);
-const COAT = ['#1a0c19', '#1a0c19', '#331c28', '#4c3031', '#6a4c38'], LINING = ['#7a1e0c', '#c04412', '#f08a22', '#ffc84e', '#fff0a6'], SCARF = ['#4e360c', '#7c5a14', '#a8841e', '#d4b23a', '#f4dc70'], WRAP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'], ASH = ['#12172c', '#1e263c', '#2e3a4b', '#415357', '#656d5d'];
+const CAPE = ['#14080e', '#26101a', '#3e1620', '#5c2226', '#844030'], WINE = ['#2a0410', '#5e0818', '#981020', '#981020', '#d42a2a'], GOLD = ['#5a3510', '#9a6417', '#d69d2e', '#f7d564', '#fff7c2'];
 const SPARK = ['#c83a0c', '#f47a18', '#ffc23c', '#fff3a8'];
 const FREE = { idle: 1, walk: 1, drift: 1, flee: 1 }, SPEED = 0.6, NEAR = 80, FAR = 200;
 const sgn = (v) => (v < 0 ? -1 : 1);
@@ -92,11 +94,12 @@ export default {
   kind: 'emberadept',
   stats: { fluid: 'blood', bits: ['#4c3031', '#8b6a47', '#f47a18', '#d4b23a'] },
   cloth: [
-    // the coat's two tails, the scarf's end down his back, the bandage's loose end off the burning arm
-    { at: 'tailF', w: [5, 5, 5, 4, 4, 3], seg: 3, ramp: COAT, alt: ASH, hem: 2, layer: 'back', g: 0.26, drag: 0.87, behind: -3, hold: 12 },
-    { at: 'tailN', w: [6, 6, 5, 5, 5, 4, 3], seg: 3, ramp: COAT, alt: LINING, hem: 2, layer: 'back', g: 0.28, drag: 0.87, behind: -4, hold: 12 },
-    { at: 'scarf', w: [4, 4, 3, 3, 3, 3, 2], seg: 3, ramp: SCARF, fringe: 2, layer: 'back', g: 0.14, drag: 0.9, behind: -3, hold: 12 },
-    { at: 'wrap', w: [2, 2, 2, 2, 1, 1], seg: 2, ramp: WRAP, layer: 'front', g: 0.16, drag: 0.88, hold: 12 },
+    // only the loose ends live: a torn corner of the cape's hem, the end of his girdle behind, the cowl's tie down his back
+    // and the cord at his sleeve's mouth (the cape and the robe are painted into his keys)
+    { at: 'tailF', w: [2, 2, 2, 2, 2, 1], seg: 2, ramp: WINE, layer: 'back', g: 0.26, drag: 0.87, behind: -2, hold: 12 },
+    { at: 'tailN', w: [3, 3, 2, 2, 1], seg: 2, ramp: CAPE, layer: 'back', g: 0.28, drag: 0.87, behind: -3, hold: 12 },
+    { at: 'scarf', w: [2, 2, 1], seg: 2, ramp: CAPE, layer: 'back', g: 0.3, drag: 0.86, behind: -2, hold: 12 },
+    { at: 'wrap', w: [1, 1, 1, 1], seg: 2, ramp: GOLD, layer: 'front', g: 0.2, drag: 0.88, hold: 12 },
   ],
   flame: { wicks: 'fl', size: 1, rate: 0.6, embers: 0.06, cap: 14 },
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.kb = 0; e.pz = 0; e.rcd = 0; e.pcd = 90; e.dg = 0; e.drCd = 0; e.fi = -1; },

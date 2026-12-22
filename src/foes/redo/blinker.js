@@ -1,13 +1,15 @@
-// The Blinker (the magi of Phobos), remade from scratch: painted by tools/art/foes/redo/magi/blinker.mjs. He keeps
-// what he was: the teleporting pest: he scuttles in with a knife, and folds away to stand behind him and stab. He is
+// The Blinker (the magi of Phobos): the sly dandy of the old atlas, small and quick, a violet cap with one great plume,
+// rose sleeves, a chequered coat hemmed with gold and a short rose cape (painted by tools/art/foes/redo/magi/blinker.mjs
+// and _dandy.mjs, plume and cape and all). He keeps what he was: the teleporting pest: he scuttles in with a dagger, and
+// sweeps the cape round himself and is gone from inside it, to open behind him and stab. He is
 // away between places, and waits in the pocket of a way in (his first blink waits until he is well past it). He adds:
-//   blink-strike  every other blink: the knife tossed and caught point-down, a deep crouch (held): then he folds,
-//                 opens behind him, stabs, and folds away again to the far side of the street. Turn as the seam opens
-//                 (his hood comes last) and strike him in it, or step out from in front of the stab
+//   blink-strike  every other blink: the dagger tossed and caught point-down, a deep crouch (held): then he folds,
+//                 opens behind him, stabs, and folds away again to the far side of the street. Turn as the cape opens
+//                 (his cap comes last) and strike him in it, or step out from in front of the stab
 //   decoy         struck, he blinks at once and leaves an afterimage standing where he was: it pops when it is cut
 //                 (or by itself), and stings whoever is beside it. The blow still lands; he cannot do it again soon
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
-const VIOLET = ['#120d29', '#28184d', '#44236e', '#66368d', '#885aa6'], GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868'], CORD = ['#1a0c19', '#331c28', '#4c3031', '#6a4c38', '#8b6a47'];
+const VIOLET = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'], ROSE = ['#3a0e4a', '#7a2a8a', '#c25ac4', '#f0a6ee', '#fff0fc'], GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868'];
 const BITS = ['#44236e', '#885aa6', '#b4b4f8', '#ecf0ff'];
 const POP = [0, 1, 2].map((i) => 'rd_blinker_s_pop_' + i);
 const FREE = { idle: 1, walk: 1, back: 1 };
@@ -38,11 +40,12 @@ export default {
   kind: 'blinker',
   stats: { fluid: 'blood', bits: ['#28184d', '#66368d', '#a8841e', '#ffc23c'] },
   cloth: [
-    // the cloak's two tails, the hood's long tail, a string of stolen charms from his free hand
-    { at: 'tailF', w: [4, 4, 3, 3], seg: 3, ramp: VIOLET.map((c, i) => VIOLET[Math.max(0, i - 1)]), layer: 'back', g: 0.26, drag: 0.86, behind: -3, hold: 12, when: (e) => !e.hidden },
-    { at: 'tailN', w: [5, 5, 4, 4, 3], seg: 3, ramp: VIOLET, fringe: 2, layer: 'back', g: 0.28, drag: 0.86, behind: -4, hold: 12, when: (e) => !e.hidden },
-    { at: 'hood', w: [3, 3, 2, 2, 2, 1, 1], seg: 3, ramp: VIOLET, layer: 'back', g: 0.16, drag: 0.88, behind: -2, hold: 12, when: (e) => !e.hidden },
-    { at: 'charms', w: [1, 1, 1, 1, 1], seg: 2, ramp: CORD, alt: GOLD, bands: 2, bob: { r: 2, ramp: GOLD }, layer: 'front', g: 0.3, drag: 0.9, hold: 12, when: (e) => !e.hidden },
+    // only the loose ends live: his sash's end behind the belt, a ribbon off the cape's pin, the tie of his hair, and the
+    // gold tassel of his purse before him (the plume and the cape are painted into his keys)
+    { at: 'tailF', w: [2, 2, 2, 2, 1], seg: 2, ramp: VIOLET, layer: 'back', g: 0.26, drag: 0.86, behind: -2, hold: 12, when: (e) => !e.hidden },
+    { at: 'tailN', w: [2, 2, 1, 1], seg: 2, ramp: ROSE, layer: 'back', g: 0.24, drag: 0.86, behind: -3, hold: 12, when: (e) => !e.hidden },
+    { at: 'hood', w: [2, 2, 1, 1], seg: 2, ramp: ROSE, layer: 'back', g: 0.18, drag: 0.88, behind: -2, hold: 12, when: (e) => !e.hidden },
+    { at: 'charms', w: [1, 1, 1], seg: 2, ramp: GOLD, bob: { r: 1, ramp: GOLD }, layer: 'front', g: 0.3, drag: 0.9, hold: 12, when: (e) => !e.hidden },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.cd2 = 0; e.blinks = 0; e.pz = 0; e.kb = 0; e.decoyCd = 0; e.inBy = wayIn(F); e.fi = -1; },
   think(e, F) {
@@ -62,7 +65,7 @@ export default {
     } else if (s === 'feint') { if (F.done(e)) foldTo(e, F, spot(F, -p.face, 34), 'stab'); }
     else if (s === 'out') { e.hidden = i >= 1; if (F.done(e)) { if (e.to) { e.x = e.to[0]; e.y = e.to[1]; } e.state = 'away'; e.awayT = 14; e.untargetable = true; } }
     else if (s === 'away') { if (--e.awayT > 0) return; F.face(e); go(e, F, 'in'); e.untargetable = false; F.sfx('cast'); F.debris(e.x, e.y - 24, 3, BITS); }
-    else if (s === 'in') {   // he opens out of the seam, hood last: he can be struck in it
+    else if (s === 'in') {   // he opens out of the cape, cap last: he can be struck in it
       e.hidden = i < 5;
       if (F.done(e)) { e.hidden = false; e.harmless = false; F.face(e); if (e.then === 'stab' && Math.abs(F.dx(e)) < 60) { go(e, F, 'attack'); e.cd = F.irnd(50, 80); } else { e.strike = false; rest(e, F, Math.max(e.cd, 30)); } }
     } else if (s === 'attack') {
