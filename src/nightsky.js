@@ -31,5 +31,5 @@ export const phobosSky = (o = {}) => ({ night: NIGHT[6], up: o.up || 0, L: [{ s:
 // The Marble Cloister's (src/areas/cloister.js): a still blue night, the castle's towers standing over the house, and across the
 // garth its own far range, the campanile over it, with the garden before it (tools/art/castle/garth_sky.mjs). o.fx, o.y the moon;
 // o.up how high over the grass the room is; o.roofs: up on the leads, the castle's roofs below instead of the garden
-export const garthSky = (o = {}) => ({ night: 'woods_nightA', up: o.up || 0, L: [{ s: 'woods_moon', moon: 1, fx: o.fx ?? 0.5, y: o.y ?? 66 }, { s: 'woods_drift', p: 0.03, y: 330, drift: -0.03 }, { s: 'cs_wards', p: 0.06, y: o.far ?? 330, dx: 300 }, { s: 'woods_mist1', p: 0.12, y: 168, drift: -0.05 },
+export const garthSky = (o = {}) => ({ night: 'woods_nightA', up: o.up || 0, L: [{ s: 'woods_moon', moon: 1, fx: o.fx ?? 0.5, y: o.y ?? 66 }, { s: 'cg_drift', p: 0.03, y: 330, drift: -0.03 }, { s: 'cs_wards', p: 0.06, y: o.far ?? 330, dx: 300 }, { s: 'woods_mist1', p: 0.12, y: 168, drift: -0.05 },
   ...(o.roofs ? [{ s: 'cs_roofs', p: 0.18, y: 236 }] : [{ s: 'cg_range', p: 0.18, y: o.range ?? 300 }, { s: 'woods_mist1', p: 0.26, y: 112, dx: 420, drift: -0.08 }, { s: 'cg_garth', p: 0.4, y: o.near ?? 150 }])] });

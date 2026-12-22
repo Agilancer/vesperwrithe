@@ -6,6 +6,7 @@ import { inRect } from '../town_build.mjs';
 import { rect as quad } from '../woods_works.mjs';
 import { arch } from '../mason.mjs';
 import { tone, blank, loop } from '../town_sky.mjs';
+import { Img } from '../px.mjs';
 import { clipped, hedgeRow, topiary, leafBall } from '../phobos/mansion.mjs';
 import { BOSSES_2 as B2 } from '../palette.mjs';
 const { sin, cos, abs, max, min, floor, round, sqrt, hypot, PI } = Math, MB = E.marble, SK = E.sky, FL = E.flame, mod = (a, b) => ((a % b) + b) % b, bx = (x, y, r) => [x - r, y - r, x + r, y + r];
@@ -46,3 +47,12 @@ export function garth() { const w = 1280, h = 140, g = 84, P = blank(w, h), K = 
   K.put(); const I = P.back; for (let i = 0; i < 70; i++) { const x = floor(hash(i, 3) * w), y = g - 2 - floor(hash(i, 4) * 15); if (!I.a(x, y) || !YEW.R.includes(I.get(x, y))) continue; for (const [a, b, c] of [[0, 0, 3], [1, 0, 4], [0, 1, 2], [1, 1, 3]]) I.px(mod(x + a, w), y + b, hash(i, 5) > 0.4 ? E.carpet[c - 1] : MB[c + 1]); }
   rim(I, w, h, E.grass[4], 0.62); return I; }
 const bx2 = (x, y, r) => (a, b) => hypot(a + 0.5 - x, b + 0.5 - y) < r;
+
+// the cloud that goes over the moon: long banks with torn undersides, no two hems alike, and streamers combed out before and behind
+// them that thin away row by row (never one round belly beside another, which saws the moon's face into teeth)
+export function drift() { const w = 1100, h = 64, I = new Img(w, h), CL = E.cloud, C = [CL[1], CL[2], CL[3]], put = (x, y, c) => { if (y >= 0 && y < h) I.px(mod(floor(x), w), floor(y), c); };
+  for (const [cx, by, L, T, sd] of [[170, 40, 190, 15, 3], [420, 33, 120, 9, 7], [640, 44, 210, 17, 11], [930, 37, 150, 12, 17]]) { const a = cx - L * 0.62, b = cx + L * 0.62, env = (x) => { const u = (x - cx) / (L * 0.62); return max(0, 1 - u * u); };
+    const up = (x) => by - T * env(x) ** 0.6 * (0.45 + 0.75 * vnoise(x / 27, sd) + 0.35 * vnoise(x / 9, sd, 2)) - 1, lo = (x) => by + env(x) ** 0.5 * (-1 + 6 * vnoise(x / 43, sd, 4) ** 1.5 + 3 * vnoise(x / 13, sd, 5) + 1.6 * vnoise(x / 4.4, sd, 6) - 2.4);
+    for (let x = floor(a); x < b; x++) { const y0 = floor(up(x)), y1 = floor(lo(x)); for (let y = y0; y <= y1; y++) { const v = (y - y0) / max(1, y1 - y0); put(x, y, y === y0 && vnoise(x / 11, sd, 8) > 0.3 ? C[2] : y < y0 + 2 + 3 * vnoise(x / 8, y / 3, sd) ? C[1] : v > 0.8 && vnoise(x / 12, sd, 9) > 0.62 ? C[1] : C[0]); } }
+    for (let i = 0; i < 9; i++) { const s = hash(i, sd) > 0.5 ? 1 : -1, l = L * (0.12 + 0.4 * hash(i, sd, 2)), x0 = cx + s * L * (0.3 + 0.3 * hash(i, sd, 3)), y = by - T * 0.6 + (T * 0.6 + 7) * hash(i, sd, 4), th = 1 + floor(hash(i, sd, 5) * 2.4); for (let q = 0; q < th; q++) { const n = l * (1 - q * 0.34), m = q * (5 + 7 * hash(i, q, sd)); for (let k = 0; k < n; k++) { put(x0 + s * (k + m), y + q, C[0]); } } } }
+  return I; }
