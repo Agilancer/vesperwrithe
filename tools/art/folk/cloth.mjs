@@ -6,7 +6,8 @@
 // side, 180 his front, 255 his far side) or ring (all the way round), u (up the spine from the hip), rf, rs (half depth and
 // half width there), f0 (set forward), drop(a) -> px, fl (flare), off (how far it stands off his legs), vent (the thread
 // after which it is slit) and sew (how many nodes down it is sewn shut) }.
-// Frames give g (a solved body, body.mjs), d (ticks), cw (degrees the cloth is blown behind him), fl, kick.
+// Frames give g (a solved body, body.mjs), d (ticks), cw (degrees the cloth trails behind him as he goes), fl, kick.
+// There is no wind in Bellmourn: a pose with no cw hangs plumb, and stirs only as the body under it moves.
 // Nothing here is random: the same keys bake the same cloth to the pixel.
 import { clamp, lerp } from '../px.mjs';
 
@@ -23,13 +24,13 @@ export function hang(frames, loop, C) {
   const seg = Array.from({ length: TH }, (_, j) => C.drop(wrap(angOf(C, j))) / (KN - 1)), arc = ((C.ring ? 360 / TH : (C.a1 - C.a0) / (TH - 1)) * rad) * ((C.rf + C.rs) / 2);
   const span = (k) => arc * (1 + (k / (KN - 1)) * (C.fl ?? 0.9)), side = (j) => { const w = wrap(angOf(C, j)); return w / 180; };
   const lag = (j, cw) => { if (C.ring || C.a0 > 60) return 1; const f = side(j); return cw >= 0 ? (f > 0 ? 1 - 0.34 * f : 1 - 0.05 * -f) : 0.72 + 0.28 * Math.abs(f); };
-  const cwOf = (f) => (f.cw ?? 6) * (C.wind ?? 1), flOf = (f) => (f.fl ?? 0) + (C.open || 0);
+  const cwOf = (f) => (f.cw || 0) * (C.wind ?? 1), flOf = (f) => (f.fl ?? 0) + (C.open || 0);
   const S0 = seat(frames[0].g, C), N = S0.map((b, j) => Array.from({ length: KN }, (_, k) => { const d = k * seg[j], t = k / (KN - 1), a = -cwOf(frames[0]) * lag(j, 1) * rad * (0.6 + 0.4 * t), p = [b.p[0] + Math.sin(a) * d + b.out[0] * t * 2.4, b.p[1] + Math.cos(a) * d * 0.98, b.p[2] + b.out[2] * t * 2.4]; return { p, q: p.slice() }; }));
   const nb = TH - (C.ring ? 0 : 1), out = []; let tick = 0;
   const step = (g0, g1, u, cw, fl, kick) => {
     const A = seat(g0, C), B = seat(g1, C), ph = (tick / (loop ? total : 52)) * Math.PI * 2 * (C.freq ?? 1);
-    for (let j = 0; j < TH; j++) { const a = -cw * lag(j, cw) * rad, gx = Math.sin(a) * pull, gy = Math.cos(a) * pull;
-      for (let k = 1; k < KN; k++) { const c = N[j][k], t = k / (KN - 1), vx = clamp(c.p[0] - c.q[0], -5, 5) * damp, vy = clamp(c.p[1] - c.q[1], -5, 5) * damp, vz = clamp(c.p[2] - c.q[2], -4, 4) * damp, w = Math.sin(ph - t * 3.2 + j * 0.42) * rip * 0.05 * (0.25 + t), o = B[j].out;
+    for (let j = 0; j < TH; j++) { const air = Math.min(1, Math.abs(cw) / 8), a = -cw * lag(j, cw) * rad, gx = Math.sin(a) * pull, gy = Math.cos(a) * pull;
+      for (let k = 1; k < KN; k++) { const c = N[j][k], t = k / (KN - 1), vx = clamp(c.p[0] - c.q[0], -5, 5) * damp, vy = clamp(c.p[1] - c.q[1], -5, 5) * damp, vz = clamp(c.p[2] - c.q[2], -4, 4) * damp, w = Math.sin(ph - t * 3.2 + j * 0.42) * rip * air * 0.05 * (0.25 + t), o = B[j].out;
         c.q[0] = c.p[0]; c.q[1] = c.p[1]; c.q[2] = c.p[2];
         c.p[0] += vx + gx + o[0] * fl * 0.06 * (0.4 + t) + w * Math.cos(a) + (kick ? kick[0] * t : 0); c.p[1] += vy + gy + w * Math.sin(-a) + (kick ? kick[1] * t : 0); c.p[2] += vz + o[2] * fl * 0.06 * (0.4 + t) + w * 0.5 * Math.sign(side(j) || 1); } }
     const limbs = g1.limbs;

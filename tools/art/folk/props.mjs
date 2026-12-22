@@ -43,7 +43,7 @@ const steel = (n) => { const k = up(n); return (s) => (Math.abs(s) < 0.2 ? SILV[
 
 export const IT = {
   // a sword; a = the blade's way from the fist (dir(): 0 down, 90 ahead, 180 up)
-  sword(V, h, z, o) { const u = way(o.a ?? 0), n = [-u[1], u[0]], k = up(n), gd = add(h, u, 2.8), tip = add(h, u, 31), sh = add(h, u, 26.5);
+  sword(V, h0, z, o) { const h = R2(h0), u = way(o.a ?? 0), n = [-u[1], u[0]], k = up(n), gd = add(h, u, 2.8), tip = add(h, u, 31), sh = add(h, u, 26.5);
     bar(V, add(h, u, -4.6), gd, 1.9, 1.9, z - 0.4, (s, uu) => (Math.floor(uu / 1.6) & 1 ? H.leather[2] : H.leather[4]));
     const col = steel(n); V.poly([add(gd, n, 2.1), add(sh, n, 1.7), tip, add(sh, n, -1.7), add(gd, n, -2.1)], z - 0.2, (x, y) => { const q = sub([x, y], gd), uu = q[0] * u[0] + q[1] * u[1], s = (q[0] * n[0] + q[1] * n[1]) / 2; return uu > 24.2 ? SILV[4] : uu < 13 && Math.abs(s) < 0.26 ? SILV[1] : col(s); }, G.prop);
     bar(V, add(gd, n, -5.2), add(gd, n, 5.2), 2, 2, z, (s, uu) => (s * up([-n[1], n[0]]) > 0 ? GOLD[4] : uu < 1.6 || uu > 8.8 ? GOLD[3] : GOLD[2]));
@@ -69,7 +69,7 @@ export const IT = {
   // a besom: a haft through both fists, the birch bound under it; drag bends the twigs back
   broom(V, h, z, o) { const u = way(o.a ?? 20), n = [-u[1], u[0]], base = add(h, u, 23), k = up(n), dr = o.drag || 0;
     bar(V, add(h, u, -(o.butt ?? 9)), add(base, u, 2), 1.9, 1.9, z - 0.6, (s) => A.ash[s * k > 0 ? 4 : 2]);
-    const tw = [-6, -4, -2, 0, 2, 4, 6]; V.poly([add(base, n, -2), add(base, n, 2), add(add(base, u, 5), n, 4), ...tw.map((q, i) => { const e = add(add(base, u, 11 - (i & 1) * 2), n, -q * 0.92); return [e[0] + dr, Math.min(-0.6, e[1])]; }), add(add(base, u, 5), n, -4)], z - 0.2, (x, y) => { const q = sub([x, y], base), s = q[0] * n[0] + q[1] * n[1], uu = q[0] * u[0] + q[1] * u[1], f = s / (2 + uu * 0.36); return ((f * 2.4 + 6) % 1) < 0.32 ? E.grass[1] : f * k > 0.25 ? E.grass[4] : f * k > -0.5 ? E.grass[3] : E.grass[2]; }, G.prop);
+    const tw = [-6, -4, -2, 0, 2, 4, 6]; V.poly([add(base, n, -2), add(base, n, 2), add(add(base, u, 5), n, 4), ...tw.map((q, i) => { const e = add(add(base, u, 11 - (i & 1) * 2), n, -q * 0.92); return [e[0] + dr, Math.min(-0.2, e[1])]; }), add(add(base, u, 5), n, -4)], z - 0.2, (x, y) => { const q = sub([x, y], base), s = q[0] * n[0] + q[1] * n[1], uu = q[0] * u[0] + q[1] * u[1], f = s / (2 + uu * 0.36); return ((f * 2.4 + 6) % 1) < 0.32 ? E.grass[1] : f * k > 0.25 ? E.grass[4] : f * k > -0.5 ? E.grass[3] : E.grass[2]; }, G.prop);
     bar(V, add(add(base, u, 0.4), n, -2.4), add(add(base, u, 0.4), n, 2.4), 2, 2, z + 0.2, (s) => H.leather[s > 0 ? 3 : 4]); return base; },
   // the wanderer's staff: blackthorn with a knop of plum glass in its fork
   staff(V, h, z, o) { const a = snap(180 - (o.a ?? 0)), u = dir(a), L = o.len ?? 26, tp = add(h, u, L), k = -(h[1] + 1.4) / u[1], bt = [h[0] + u[0] * k, -1.4]; const g = o.g ?? G.prop;

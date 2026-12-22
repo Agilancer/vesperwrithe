@@ -37,17 +37,19 @@ export function tongs(V, hand, to, z, o = {}) {
 }
 
 // ---------------------------------------------------------------- the man
+const ARC = [[0.02, 0.1, () => 0.9, 2], [0.22, 0.4, () => 1.6, 2], [0.53, 1, (t) => 1.6 + (t - 0.53) * 2.6, 3]];   // a blow's path: from, to (0 where it began, 1 three px behind the head), how broad, which iron
+const HIDE = mat(AP, 2);   // his apron, a step under the skin of his forearms
 const strap = (u) => lerp(3.4, 5.4, clamp((u - 13) / 4));
 export const SMITH = {
   id: 'homunculus', B, skin: M.skinD, neck: 5, headU: -0.6, headF: 1.8, front: false,
   head: makeHead('homunculus', LOOK.homunculus),
-  legs: { R: M.grey, boot: mat(F.apron, 2), kind: 'short' },
+  legs: { R: M.grey, boot: mat(F.apron, 1), kind: 'short' },
   arm: { S: M.olive, kind: 'rolled', skin: M.skinD, hand: F.skinD },
-  cloth: { apron: { n: 11, kn: 7, a0: 102, a1: 254, u: 5, rf: 8.2, rs: 9.4, fl: 0.3, off: 1.1, stiff: 0.5, drop: () => 24, rip: 0.5, group: G.apron, bias: 0.8,
-    paint: (q) => (q.back ? AP[1] : q.edge < 0.2 || q.end < 1.1 ? AP[1] : drape(M.rust, { pl: 3.7, off: 1.6, from: 0.3 })(q)) } },
+  cloth: { apron: { n: 11, kn: 7, a0: 102, a1: 254, u: 5, rf: 8.2, rs: 9.4, fl: 0.2, off: 0.8, stiff: 0.5, pull: 0.9, damp: 0.78, drop: () => 24, rip: 0.5, group: G.apron, bias: 0.8,
+    paint: (q) => (q.back ? AP[1] : q.edge < 0.2 || q.end < 1.1 ? AP[1] : drape(HIDE, { pl: 3.7, off: 1.6, from: 0.3 })(q)) } },
   trunk: ({ u, s, as, v }) => { if (u > 3.6 && u < 5.6) return as < 1.8 ? IR[u > 4.6 ? 5 : 3] : M.hideD(v, u > 4.8 ? 0 : -1);
-    if (u > 5.6 && u < 13.4 && as < lerp(8.4, 5.2, clamp((u - 5.6) / 7.6))) return u > 12.3 ? AP[4] : as > lerp(7.4, 4.3, clamp((u - 5.6) / 7.6)) ? AP[2] : M.rust(v);
-    if (u >= 13.4 && Math.abs(as - strap(u)) < 1) return M.rust(v, 0); if (u > 13.6 && as < (u - 13.2) * 0.75) return M.skinD(v, -1);
+    if (u > 5.6 && u < 13.4 && as < lerp(8.4, 5.2, clamp((u - 5.6) / 7.6))) return u > 12.3 ? AP[3] : as > lerp(7.4, 4.3, clamp((u - 5.6) / 7.6)) ? AP[1] : HIDE(v);
+    if (u >= 13.4 && Math.abs(as - strap(u)) < 1) return HIDE(v, 0); if (u > 13.6 && as < (u - 13.2) * 0.75) return M.skinD(v, -1);
     return M.olive(v, u > 5.6 && u < 7.2 && Math.floor((s + 40) / 2.2) & 1 ? -1 : 0); },
   collar: (V, g, p, X) => { X.anchors.scarf = R2(add(drawWrap(V, g, PK, { w: 1.4, h: 0.6, up: 0.2, fr: 0.8 }), g.fr || [1, 0], 0.4)); },
 };
@@ -56,8 +58,9 @@ SMITH.draw = (V, g, p, X) => {
   drawPerson(V, g, { ...p, holdN: null, holdF: null }, X, { ...S, held: (side, r) => {
     const h = side === 'N' ? p.holdN : p.holdF; if (!h) return; const u = r.u, base = (Math.atan2(u[0], u[1]) * 180) / Math.PI, H = r.at;
     if (h.k === 'hammer') { const t = h.rel ? add(H, h.rel) : h.to, a = h.abs ?? (t ? (Math.atan2(t[0] - H[0], t[1] - H[1]) * 180) / Math.PI : base + (h.a || 0)), q = hammer(V, H, a, r.hz, { face: h.face }); hold.hammer = h.land ? [q[1][0], q[1][1] - 2] : q[0]; }
-    if (h.k === 'tongs') { const t = h.rel ? add(g.armF.hand, h.rel) : h.to, uu = tongs(V, H, t, r.hz, h), b = h.barA !== undefined ? dir(h.barA) : uu, l = h.barLen || 10; hold.jaw = t; hold.bar = h.bar === false ? null : [t[0], t[1], t[0] + b[0] * l, t[1] + b[1] * l]; } } });
-  if (p.arc) { const [a, b, c] = p.arc, up = [], lo = []; for (let i = 0; i <= 8; i++) { const t = i / 8, q = [lerp(lerp(a[0], b[0], t), lerp(b[0], c[0], t), t), lerp(lerp(a[1], b[1], t), lerp(b[1], c[1], t), t)], d = sub(lerp2(b, c, t), lerp2(a, b, t)), l = Math.hypot(d[0], d[1]) || 1, w = 0.4 + 4.4 * t * t; up.push([q[0] + d[1] / l * w * 0.35, q[1] - d[0] / l * w * 0.35]); lo.unshift([q[0] - d[1] / l * w * 0.65, q[1] + d[0] / l * w * 0.65]); }
-    V.poly([...up, ...lo], -9, (x, y) => IR[Math.hypot(x - c[0], y - c[1]) < 9 ? 5 : 4], G.small); }   // the head's path, for the two ticks it takes
+    if (h.k === 'tongs') { const t = h.rel ? add(g.armF.hand, h.rel) : h.to, uu = tongs(V, H, t, r.hz, h), b = h.barA !== undefined ? dir(h.barA) : uu, l = h.barLen || 10, bk = h.barBack || 0; hold.jaw = t; hold.bar = h.bar === false ? null : [t[0] - b[0] * bk, t[1] - b[1] * bk, t[0] + b[0] * l, t[1] + b[1] * l]; } } });
+  // the head's path, for the two ticks it takes: dull iron with no outline, begun clear of the head, broken up as it goes back
+  if (p.arc) X.late.push((im, Fr) => { const [a, b, c] = p.arc, at = (t) => lerp2(lerp2(a, b, t), lerp2(b, c, t), t), way = (t) => { const d = sub(lerp2(b, c, t), lerp2(a, b, t)), l = Math.hypot(d[0], d[1]) || 1; return [d[0] / l, d[1] / l]; };
+    for (const [t0, t1, w, k] of ARC) for (let t = t0; t <= t1; t += 0.01) { const q = at(t), d = way(t), n = w(t); for (let e = -n / 2; e <= n / 2; e += 0.5) { const x = Fr.ox + rnd(q[0] - d[1] * e), y = Fr.oy + rnd(q[1] + d[0] * e); if (!im.d[y * im.w + x]) im.px(x, y, IR[k]); } } });
   const A = X.anchors, hd = p.hd || 0; A.jaw = hold.jaw && R2(hold.jaw); A.bar = hold.bar && hold.bar.map((v) => Math.round(v * 2) / 2); A.hammer = hold.hammer && R2(hold.hammer); A.hand = R2(g.armN.hand); A.head = hd > 7 ? 'down' : hd < -6 ? 'up' : 'level';
 };

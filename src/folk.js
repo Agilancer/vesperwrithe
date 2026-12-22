@@ -53,18 +53,20 @@ function updatePerson(e) {
   if (!e.clip) { play(e, 'idle'); e.f = irnd(0, C.frames.length - 1); e.next = irnd(120, 400); e.face = e.face || (e.x > G.rw / 2 ? -1 : 1); e.home = e.x; e.roam = irnd(60, 420); }
   const p = G.player, close = near(e, 90), walking = e.clip === 'walk';
   if (close && !p.dead && !walking) e.face = p.x < e.x ? -1 : 1;   // they turn to whoever comes up to them
-  if (near(e, 64)) { if (!e.met) { e.met = true; e.chat = undefined; say(e, pickLine(helloOf(e.who)), VENDORS[e.who] ? 260 : 220); play(e, 'talk'); } else if (!walking && talkOn(e)) play(e, 'talk'); }
+  if (!walking && near(e, 64)) { if (!e.met) { e.met = true; e.chat = undefined; say(e, pickLine(helloOf(e.who)), VENDORS[e.who] ? 260 : 220); play(e, 'talk'); } else if (talkOn(e)) play(e, 'talk'); }
   else if (!near(e, 150)) e.met = false;
   if (e.clip === 'walk') {
-    // a turn up and down before the stall; he stops where he is when Lord Straker comes up
-    const d = e.to - e.x, v = C.move || 0.5;
-    if (near(e, 70) || Math.abs(d) <= v) { if (Math.abs(d) <= v) e.x = e.to; play(e, 'idle'); e.next = irnd(90, 300); e.roam = irnd(200, 560); return; }
-    e.face = d < 0 ? -1 : 1; e.x += e.face * v; step(e, C); return;
+    // a turn up and down before the stall, in whole strides: he sets off and stops on the frame he stands on (near foot behind),
+    // and when Lord Straker comes up he ends the stride he is in and stops there
+    e.x += e.face * (C.move || 0.5); step(e, C);
+    if (e.f === C.frames.length >> 1 && !e.ft && (--e.strides <= 0 || near(e, 70))) { e.x = Math.round(e.x); play(e, 'idle'); e.next = irnd(90, 300); e.roam = irnd(200, 560); }
+    return;
   }
   if (step(e, C) === 'end') { play(e, 'idle'); e.next = irnd(240, 520); }
   if (e.clip === 'idle' && --e.roam <= 0 && !close && !e.say) {
-    const R = BEAT[e.who] ?? BEAT0; let to = e.home + rnd(-R, R); if (Math.abs(to - e.x) < 14) to = e.home + (e.x > e.home ? -R : R) * rnd(0.5, 1);
-    e.to = Math.round(to); play(e, 'walk'); return;
+    const R = BEAT[e.who] ?? BEAT0, W = clipOf('folk_town', e.who, 'walk'), L = (W.move || 0.5) * W.dur.reduce((s, d) => s + d, 0), room = (s) => Math.floor((R - s * (e.x - e.home)) / L + 0.01);   // whole strides to that end of his beat
+    let to = Math.random() < 0.5 ? -1 : 1; if (room(to) < 1) to = -to; if (room(to) < 1) { e.roam = irnd(200, 560); return; }
+    e.face = to; e.strides = irnd(1, room(to)); play(e, 'walk'); e.f = W.frames.length >> 1; return;
   }
   if (e.clip === 'idle' && --e.next <= 0) play(e, 'gesture');
   if (VENDORS[e.who] && near(e, 30) && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 30, text: 'TRADE' }; if (pressed.up) G.wantShop = e.who; }
@@ -115,6 +117,7 @@ function smithEvent(e, ev, F) {
     const n = e.heat > 0.5 ? 12 : 6; for (let i = 0; i < n; i++) fx.sparks.push({ x: hx + rnd(-2, 2), y: hy, vx: rnd(-2.4, 2.4) + e.face * 0.6, vy: rnd(-3.4, -0.8), t: 0, life: irnd(14, 34) });
     e.heat = Math.max(0, e.heat - 0.035); if (heard) sfx('anvil');
   }
+  if (ev === 'held' || ev === 'coals') e.bar = ev;   // his tongs shut on the bar, or leave it in the fire
   if (ev === 'take') e.hammer = true;
   if (ev === 'drop') e.hammer = false;
   if (ev === 'hiss') { e.heat = 0; e.hissT = 60; if (heard) sfx('hiss'); }
@@ -137,7 +140,7 @@ function updateSmith(e) {
     if (Math.abs(e.to - e.sx) < 0.01) { e.sx = e.to; e.face = FACE[SCRIPT[e.si][1]]; nextStep(e); }
   } else if (ev === 'end' || (ev === 'wrap' && e.mode === 'work')) {
     if (e.mode === 'greet') play(e, 'idleProud');
-    else { if (name === 'draw') e.bar = 'held'; if (name === 'reheat') e.bar = 'coals'; nextStep(e); }
+    else nextStep(e);
   }
   // the iron: it takes the heat in the coals (faster under the bellows) and loses it in the air
   if (e.bar === 'coals') e.heat = Math.min(1, e.heat + (name === 'pump' ? 0.006 : 0.002)); else if (e.bar === 'held') e.heat = Math.max(0, e.heat - 0.0011);
@@ -146,11 +149,12 @@ function updateSmith(e) {
   if (near(e, 30) && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 36, text: 'TRADE' }; if (pressed.up) G.wantShop = 'homunculus'; }
 }
 
-// his scarf's two short tails, simulated like the hero's (src/player.js): verlet chains from the knot, behind his back
+// his scarf's two short tails, simulated like the hero's (src/player.js): verlet chains from the knot, behind his back. There
+// is no wind: they are as heavy as the hero's, hang plumb while he stands, and trail only from his own going
 const TAIL_A = [5, 5, 4, 4, 3, 3], TAIL_B = [4, 4, 3, 3], SEG = 3, PINK = ['#5a1844', '#8c2a66', '#bd4a8c', '#e27ab2', '#f8b4d4'], INK = '#140d1f';
-function tail(nodes, e, ax, ay, sx, t, phase) {
+function tail(nodes, e, ax, ay, sx) {
   const n = nodes.length; nodes[0].x = ax; nodes[0].y = ay;
-  for (let i = 1; i < n; i++) { const q = nodes[i], k = i / n, vx = (q.x - q.px) * 0.86, vy = (q.y - q.py) * 0.86; q.px = q.x; q.py = q.y; q.x += vx - e.face * 0.05 * (0.5 + k) + Math.sin(t * 0.06 - i * 0.6 + phase) * 0.04 * (0.4 + k); q.y += vy + 0.13 + Math.cos(t * 0.06 - i * 0.6 + phase) * 0.03 * (0.4 + k); }
+  for (let i = 1; i < n; i++) { const q = nodes[i], vx = (q.x - q.px) * 0.76, vy = (q.y - q.py) * 0.76; q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + 0.34; }
   for (let it = 0; it < 4; it++) for (let i = 1; i < n; i++) {
     const a = nodes[i - 1], b = nodes[i], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.001, f = (d - SEG) / d; b.x -= dx * f; b.y -= dy * f;
     const lx = (b.x - e.sx) * e.face, lim = sx - Math.min(i, 3) * 0.7; if (lx > lim) b.x = e.sx + lim * e.face;   // never across his chest
@@ -204,11 +208,11 @@ function drawSmith(ctx, e, cx, cy) {
   // the bar in the coals, the finished pieces on the rack, the hammer at rest on the anvil
   if (e.bar === 'coals') bar(ctx, cxl - 6 - cx, e.y - 28 - cy, cxl + 6 - cx, e.y - 28 - cy, e.heat);
   for (let i = 0; i < e.racked; i++) { const hx = x0 + SMITHY.hooks[0] - 6 + i * 5 - cx, hy = e.y + SMITHY.hooks[1] - cy; ctx.fillStyle = INK; ctx.fillRect(hx - 1, hy, 3, 14); ctx.fillStyle = '#6c6b80'; ctx.fillRect(hx, hy + 1, 1, 12); }
-  if (!e.hammer) draw(ctx, 'folk_smith', 'hammer_rest', x0 + SMITHY.anvilTop[0] + 2 - cx, e.y + SMITHY.anvilTop[1] - 2 - cy);
+  if (!e.hammer && !F.hammer) draw(ctx, 'folk_smith', 'hammer_rest', x0 + SMITHY.anvilTop[0] + 2 - cx, e.y + SMITHY.anvilTop[1] - 2 - cy);
   // the scarf's tails behind him, then him, then the iron in his tongs
   if (F.scarf) { const ax = X(F.scarf[0]), ay = e.y + F.scarf[1];
     if (!e.scarf.length || Math.abs(e.scarf[0].x - ax) > 20) { e.scarf = TAIL_A.map((_, i) => ({ x: ax - e.face * i, y: ay + i * 2.6, px: ax - e.face * i, py: ay + i * 2.6 })); e.scarf2 = TAIL_B.map((_, i) => ({ x: ax - e.face * (i + 1), y: ay + 2 + i * 2.6, px: ax - e.face * (i + 1), py: ay + 2 + i * 2.6 })); }
-    if (e.lastT !== G.tick) { e.lastT = G.tick; tail(e.scarf, e, ax, ay, F.scarf[0], G.tick, 0); tail(e.scarf2, e, ax - e.face, ay + 2, F.scarf[0] - 1, G.tick, 2.1); }
+    if (e.lastT !== G.tick) { e.lastT = G.tick; tail(e.scarf, e, ax, ay, F.scarf[0]); tail(e.scarf2, e, ax - e.face, ay + 2, F.scarf[0] - 1); }
     drawTail(ctx, e.scarf2, TAIL_B, cx, cy, e.face); drawTail(ctx, e.scarf, TAIL_A, cx, cy, e.face); }
   draw(ctx, 'folk_smith', fname, e.sx - cx, e.y - cy, flip);
   if (e.bar === 'held' && F.bar) { const b = F.bar; bar(ctx, X(b[0]) - cx, e.y + b[1] - cy, X(b[2]) - cx, e.y + b[3] - cy, e.heat, e.clip === 'quench' ? e.y + SMITHY.water[1] - cy : 1e9); if (e.heat > 0.5) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, X((b[0] + b[2]) / 2) - cx, e.y + (b[1] + b[3]) / 2 - cy, 6, '#5a2208', '#2a0c04'); ctx.globalCompositeOperation = 'source-over'; } }

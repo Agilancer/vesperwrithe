@@ -44,8 +44,8 @@ function puff(r, stage, seed) {
 
 export function bakePack() {
   const sa = new Atlas(1024), smith = bakeWho(sa, 'homunculus', SMITH, CLIPS, [144, 128, 64, 108]);
-  // the hammer resting on the anvil's heel, the handle out towards him (origin = the head's centre)
-  { const { F } = frameOf({ draw: (V) => hammer(V, [-17, 0.4], 90, 0, { face: 1 }) }, { g: {} }, [48, 24, 24, 12]); sa.add('hammer_rest', F.img, { ox: F.ox, oy: F.oy }); }
+  // the hammer resting on the anvil's heel, the handle out towards him (origin = under the head)
+  { const { F } = frameOf({ draw: (V) => hammer(V, [-17, -5.4], 90, 0, { face: 1 }) }, { g: {} }, [48, 24, 24, 12]); sa.add('hammer_rest', F.img, { ox: F.ox, oy: F.oy }); }
   // bellows: a leather wedge between two boards, the nozzle to the right; three breaths (origin = the nozzle's tip)
   for (let i = 0; i < 3; i++) {
     const img = new Img(28, 16), gap = [7, 5, 3][i], L = H.leather, W = E.wood;

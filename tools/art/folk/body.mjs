@@ -161,9 +161,10 @@ const KEEP = new Set([...E.gold.slice(2), ...H.gold.slice(1), A.silver[4], A.cop
 
 // S: a person (people.mjs). S.draw(V, g, p, X) lays the forms; X collects anchors and what is pixelled by hand afterwards.
 export function frameOf(S, p, size = [128, 128, 56, 108]) {
-  const Fr = new Frame(...size), g = p.g || solve(p, S.B), V = vol(...size), X = { after: [], anchors: {} };
+  const Fr = new Frame(...size), g = p.g || solve(p, S.B), V = vol(...size), X = { after: [], late: [], anchors: {} };
   S.draw(V, g, p, X);
   const R = V.resolve(); Fr.img = R.img; finishPixels(R.img, R.grp, R.dep, Fr, S); for (const f of X.after) f(Fr.img, Fr); Fr.finish({ color: INK });
+  for (const f of X.late) f(Fr.img, Fr);   // what has no outline: a blow's path, laid behind him
   Fr.anchors = X.anchors; return { F: Fr, g };
 }
 export const cloths = (V, p, S, name, paint, group, o) => { const C = S.cloth[name]; drawCloth(V, p.cloth[name], C, paint, group, lum, o); };

@@ -52,7 +52,7 @@ export function stroll(base, w) {
 // standing about: three seconds and a bit under two of them on the way out of a breath, a blink, his weight going from one leg to the other
 export function idle(base, w = {}) {
   const D = [15, 14, 14, 13, 5, 14, 14, 14], n = 8;
-  return { loop: true, move: 0, total: 103, frames: D.map((t, i) => { const ph = (i / n) * PI2, b = (1 - Math.cos(ph)) / 2, s = Math.sin(ph - 0.5), k = w.shift ?? 1, o = { ...base, br: b, sy: (base.sy || 0) + (b > 0.6 ? (w.rise ?? 1) : 0), hip: [base.hip[0] + s * 0.5 * k, base.hip[1] - Math.abs(s) * 0.25 * k], lean: (base.lean || 0) - b * (w.sway ?? 1), yaw: (base.yaw ?? 38) + s * 2 * k, face: i === 4 ? 'blink' : base.face || 'n', hy: 0, cw: (base.cw ?? 5) + s * (w.air ?? 3) };
+  return { loop: true, move: 0, total: 103, frames: D.map((t, i) => { const ph = (i / n) * PI2, b = (1 - Math.cos(ph)) / 2, s = Math.sin(ph - 0.5), k = w.shift ?? 1, o = { ...base, br: b, sy: (base.sy || 0) + (b > 0.6 ? (w.rise ?? 1) : 0), hip: [base.hip[0] + s * 0.5 * k, base.hip[1] - Math.abs(s) * 0.25 * k], lean: (base.lean || 0) - b * (w.sway ?? 1), yaw: (base.yaw ?? 38) + s * 2 * k, face: i === 4 ? 'blink' : base.face || 'n', hy: 0 };
     if (base.hn) o.hn = [base.hn[0], base.hn[1] - (b > 0.55 ? 1 : 0) * (w.hand ?? 1)]; else o.an = [base.an[0] - b * 2.4, base.an[1] + b * 3];
     if (base.hf) o.hf = [base.hf[0], base.hf[1] - (b > 0.7 ? 1 : 0) * (w.handF ?? w.hand ?? 1)]; else o.af = [base.af[0] + b * 2, base.af[1] + b * 2.4];
     if (w.hold) w.hold(o, i, b, s); return { t, pose: o }; }) };
