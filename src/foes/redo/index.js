@@ -37,5 +37,11 @@ import flagellant from './flagellant.js';
 import inquisitor from './inquisitor.js';
 import boltwarden from './boltwarden.js';
 import starveling from './starveling.js';
+import doll from './doll.js';
+import ballerina from './ballerina.js';
+import marionette from './marionette.js';
+import dressform from './dressform.js';
+import puppethand from './puppethand.js';
+import jackbox from './jackbox.js';
 
-export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver, necromancer, bonewitch, blindaugur, bloodacolyte, convict, headsman, ironwidow, pillory, brute, turnkey, brander, hangman, flagellant, inquisitor, boltwarden, starveling];
+export const REDONE = [witch, hexer, cultist, alchemist, astrologer, lichpriest, rimescholar, scribe, thurifer, stormcaller, apprentice, augur, haemomancer, illusionist, emberadept, rimemagus, stormmagus, blinker, wardweaver, necromancer, bonewitch, blindaugur, bloodacolyte, convict, headsman, ironwidow, pillory, brute, turnkey, brander, hangman, flagellant, inquisitor, boltwarden, starveling, doll, ballerina, marionette, dressform, puppethand, jackbox];
