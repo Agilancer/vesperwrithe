@@ -8,7 +8,7 @@ import { ribbon, band } from '../../../rig.mjs';
 
 const K = { w: 8, h: 54 };
 const { FOES_GARRISON: G, FOES_ELEMENTS: E, FOES_DEAD: D, ENV } = PAL;
-const COAT = G.hide, HOSE = G.black.slice(0, 6), LEATHER = G.birch, BRASS = G.brass, GLASS = ENV.glass, BOLT = E.bolt, SKIN = D.skin, PAPER = G.linen, DUSTC = [ENV.bark[3], ENV.bark[4], G.hide[3]];
+const COAT = dim(G.hide, 1), PALE = G.birch, COPPER = G.copper, RIBBON = G.motley, HOSE = G.black.slice(0, 6), LEATHER = G.birch, BRASS = G.brass, GLASS = ENV.glass, BOLT = E.bolt, SKIN = D.skin, PAPER = G.linen, DUSTC = [ENV.bark[3], ENV.bark[4], G.hide[3]];
 const COAT_F = dim(COAT, 2), HOSE_F = dim(HOSE, 2), LEATHER_F = dim(LEATHER, 2);
 const GLOW = new Set([BOLT[1], BOLT[2], BOLT[3]]);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
@@ -51,10 +51,10 @@ function lantern(L, J, foot, lit, j) {
 }
 // the paper kite on his back (frame px, a rig angle): a diamond on two spars
 function kite(L, q, a, far) {
-  const J = joint(q, a, 3), m = sculpt(L, J.pts([[-7, 0], [2, -6.4], [13, 0], [2, 6.4]]), far ? dim(PAPER, 1) : PAPER, { bevel: 2, base: 0.6, contrast: 0.5 });
-  const a0 = J.at(-7, 0), a1 = J.at(13, 0), b0 = J.at(2, -6.4), b1 = J.at(2, 6.4); L.line(R(a0[0]), R(a0[1]), R(a1[0]), R(a1[1]), LEATHER[2]); L.line(R(b0[0]), R(b0[1]), R(b1[0]), R(b1[1]), LEATHER[2]);
-  const c = J.at(6, 0).map(R); if (m.a(c[0], c[1])) { L.rect(c[0] - 1, c[1], 3, 1, BOLT[1]); L.rect(c[0], c[1] - 1, 1, 3, BOLT[1]); }
-  return J.at(-7, 0);
+  const J = joint(q, a, 3), m = sculpt(L, J.pts([[-9, 0], [3, -8.6], [18, 0], [3, 8.6]]), far ? dim(PAPER, 1) : PAPER, { bevel: 2, base: 0.6, contrast: 0.5 });
+  const a0 = J.at(-9, 0), a1 = J.at(18, 0), b0 = J.at(3, -8.6), b1 = J.at(3, 8.6); L.line(R(a0[0]), R(a0[1]), R(a1[0]), R(a1[1]), LEATHER[0]); L.line(R(b0[0]), R(b0[1]), R(b1[0]), R(b1[1]), LEATHER[0]); L.rect(R(a0[0]) - 1, R(a0[1]) - 1, 3, 3, RIBBON[3]);   // crossed spars, the ribbon knotted on at its foot
+  const c = J.at(9, 0).map(R); if (m.a(c[0], c[1])) { L.rect(c[0] - 1, c[1], 3, 1, BOLT[1]); L.rect(c[0], c[1] - 1, 1, 3, BOLT[1]); }
+  return J.at(-9, 0);
 }
 
 // ---------------------------------------------------------------- the pose of a key
@@ -67,12 +67,12 @@ function paint(st, f, p) {
     const el = ikp(S, T, 9.5, 9.5, 1).mid, Rb = far ? COAT_F : COAT;
     const up = st.limb(L, S, el, 3, 2.6, Rb, { belly: 0.1, bevel: 2, base: 0.58, contrast: 0.6 }), fo = st.limb(L, el, T, 2.6, 2.2, Rb, { belly: 0.08, bevel: 1.8, base: 0.6, contrast: 0.6 });
     if (!far) for (let s = 2; s < fo.n + up.n - 2; s += 3) { const J = s < up.n ? up.J : fo.J, q = J.at(s < up.n ? s : s - up.n, ((s / 3) & 1) * 3 - 1.5).map(R); L.rect(q[0], q[1], 2, 1, BRASS[4]); }   // the wire wound up his arm
-    const Jh = joint(P(T), angOf(P(el), P(T)), 5); sculpt(L, Jh.pts([[-2, -2.6], [3, -2.8], [5, -1], [5, 1.4], [3, 2.8], [-2, 2.6]]), far ? LEATHER_F : BRASS, { bevel: 1.2, base: 0.62, contrast: 0.6 });   // the gauntlet
+    const Jh = joint(P(T), angOf(P(el), P(T)), 5); sculpt(L, Jh.pts([[-2, -2.6], [3, -2.8], [5, -1], [5, 1.4], [3, 2.8], [-2, 2.6]]), far ? dim(PALE, 1) : BRASS, { bevel: 1.2, base: 0.62, contrast: 0.6 });   // the gauntlet; a rubbed hide glove on the other
     return Jh;
   };
   // ---- the kite on his back, the pole and its lantern, the far arm
   let kt = wT(10, -8), lamp = tip;
-  if (p.kite) st.part((L) => { kt = W(kite(L, P(wT(12, -8)), p.kiteA, false)); }, { sep: PAPER[0] });
+  if (p.kite) st.part((L) => { kt = W(kite(L, P(wT(17, -9)), p.kiteA + 46, false)); }, { sep: PAPER[0] });   // (high on his back, its point over his shoulder)
   st.part((L) => { lamp = W(lantern(L, JS, foot, p.lit, j)); if (!free) arm(L, SF, grip, true); }, { sep: LEATHER[0] });
   // ---- his legs: dark trousers into tall boots
   const leg = (L, h, fx, up, far) => {
@@ -91,6 +91,9 @@ function paint(st, f, p) {
     L.poly(JT.pts([[0.4, -7.2], [3, -7], [2.6, 7], [0.2, 7.4]]), (x, y) => (JT.st(x, y)[0] > 1.8 ? LEATHER[3] : LEATHER[1])); const c = JT.at(1.6, 5.4).map(R); L.rect(c[0] - 1, c[1] - 1, 3, 3, BRASS[5]);
     for (const s of [7, 12, 17]) { const q = JT.at(s, 4.6).map(R); if (m.a(q[0], q[1])) L.rect(q[0], q[1], 2, 2, BRASS[5]); }
     L.poly([JT.at(23.4, 3), JT.at(17, 6.4), JT.at(18.6, 2.4)], COAT[4]); L.poly([JT.at(24.2, -1), JT.at(22, -3.4), JT.at(20.6, -5.8), JT.at(23, -4)], COAT[1]);   // a lapel, a collar turned up behind
+    sculpt(L, [JT.at(1, 1.6), JT.at(1, 7.2), P([6 + p.sway * 0.4 + (p.open || 0), -15]), P([1 + p.sway * 0.5, -14])], PALE, { bevel: 1.6, base: 0.7, contrast: 0.5 });   // a rubbed hide apron
+    for (const [s, t] of [[1.6, -3], [1.6, 0.6], [21, 4.6]]) { const q = JT.at(s, t).map(R); L.rect(q[0], q[1] - 1, 2, 3, COPPER[4]); L.px(q[0], q[1] - 1, COPPER[5]); }   // copper buckles
+    for (let s = 6; s < 22; s++) { const q = JT.at(s, 6.4 - (s > 18 ? (s - 18) * 0.8 : 0)).map(R); if (m.a(q[0], q[1]) && s % 4 !== 3) L.px(q[0], q[1], GLASS[p.lit > 1 ? 5 : 4]); }   // the lamp's blue on his front
   }, { sep: COAT[0] });
   // ---- the head
   const N = add(wT(24.2, 2.4), [p.nod * 0.12, 0]);
@@ -98,7 +101,15 @@ function paint(st, f, p) {
   // ---- the wired arm; arcs to its fingers; the gust
   st.part((L) => { const Jh = arm(L, SN, TN, false); if (p.nk === 'open') for (const a0 of [-40, -10, 22]) { const b = Jh.at(5, a0 / 24), t = add(b, dir(Jh.a + a0), 4); L.line(R(b[0]), R(b[1]), R(t[0]), R(t[1]), BRASS[5]); } }, { sep: COAT[0] });
   if (p.arcs) st.part((L) => { for (let i = 0; i < p.arcs; i++) zig(L, P(add(TN, [3, -1])), P(add(TN, [[9, -9], [12, 2], [4, -13]][i])), j * 3 + i, 2); });
-  if (p.gust) st.part((L) => { for (let i = 0; i < 6; i++) { const y = -8 - i * 8, x0 = 12 + ((i * 7 + j * 5) % 9), n = 10 + ((i * 5 + j * 3) % 12) + p.gust * 4, q = P([x0, y]).map(R); L.rect(q[0], q[1], n, 1, PAPER[3]); L.rect(q[0] + n + 2, q[1], 3, 1, PAPER[2]); L.rect(q[0] + 2, q[1] + 1, R(n * 0.4), 1, PAPER[1]); } });
+  if (p.gust) st.part((L) => {   // the wind off him: curling streams of different lengths, tapering, dust and scraps carried in them
+    for (const [y0, len, curl, ph] of [[-44, 30, -1, 0], [-31, 44, 1, 2], [-20, 26, -1, 4], [-9, 38, 1, 1]]) {
+      const n = len * (0.5 + p.gust * 0.2), pts = [], ws = [], x0 = 12 + ((ph * 5 + j * 4) % 7);
+      for (let t = 0; t <= 6; t++) { pts.push(P([x0 + (n * t) / 6, y0 + Math.sin(t * 0.9 + ph + j) * 2.4])); ws.push(2.2 - t * 0.16); }
+      for (let k = 1; k <= 5; k++) { const a = k * 1.1 * curl, r = 5 - k * 0.8; pts.push(P([x0 + n + Math.sin(Math.abs(a)) * r, y0 + (1 - Math.cos(a)) * r * curl])); ws.push(1.2 - k * 0.04); }
+      tube(L, pts, ws, PAPER, 3, { flat: true });
+      const s = P([x0 + n * (0.3 + ((ph + j) % 3) * 0.2), y0 - 3 + (ph & 1) * 6]); L.poly([s, add(s, [3, -1]), add(s, [2, 2])], ph & 1 ? COAT[3] : PAPER[2]); const d = P([x0 + n * 0.7, y0 + 4 - (ph & 2) * 3]).map(R); L.rect(d[0], d[1], 2, 1, DUSTC[2]); L.px(d[0] + 4, d[1] - 2, DUSTC[1]);
+    }
+  });
   if (p.dust) st.part((L) => { puff(L, P([-12, -1]), 6, j, DUSTC); puff(L, P([12, -1]), 5, j + 3, DUSTC); });
   st.aim(f.name === 'kite' ? add(SN, [-4, -22]) : lamp);
   return st.done({ keep: (c) => GLOW.has(c), anch: { tailN: tails[0], tailF: tails[1], flap: add(N, [-3.4, -3]), ktail: kt } });

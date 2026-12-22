@@ -7,7 +7,7 @@
 //   gust  as he is struck at from the front he throws his coat open and sweeps his arm: the blow is turned, and the
 //         wind off it lifts him off his feet and throws him back. From behind he is open; he cannot do it again soon
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
-const COAT = ['#241024', '#391a2e', '#532a34', '#713f39', '#915e3e'], LEATHER = ['#40202f', '#65373c', '#8d5a47', '#b68659', '#dbb47a'], PAPER = ['#363a7a', '#676db2', '#9eaad4', '#ceddeb', '#f0ffff'];
+const COAT = ['#241024', '#241024', '#391a2e', '#532a34', '#713f39'], RIBBON = ['#290c29', '#4d1238', '#821d43', '#bd3243', '#eb644c'], LEATHER = ['#40202f', '#65373c', '#8d5a47', '#b68659', '#dbb47a'], PAPER = ['#363a7a', '#676db2', '#9eaad4', '#ceddeb', '#f0ffff'];
 const SPARKS = ['#3e2c96', '#7c80ea', '#c0daff', '#ffffff'];
 const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_stormmagus_s_${s}_${i}`), MARK = names('mark', 2), BOLT = names('bolt', 3), KITE = names('kite', 2);
 const FREE = { idle: 1, walk: 1, back: 1 };
@@ -45,7 +45,7 @@ export default {
     { at: 'tailF', w: [5, 5, 4, 4, 3], seg: 3, ramp: COAT.map((c, i) => COAT[Math.max(0, i - 1)]), layer: 'back', g: 0.26, drag: 0.87, behind: -3, hold: 14 },
     { at: 'tailN', w: [6, 6, 5, 5, 4, 4], seg: 3, ramp: COAT, layer: 'back', g: 0.28, drag: 0.87, behind: -5, hold: 14 },
     { at: 'flap', w: [3, 3, 2, 2], seg: 2, ramp: LEATHER, layer: 'back', g: 0.22, drag: 0.88, behind: -1, hold: 14 },
-    { at: 'ktail', w: [1, 3, 1, 3, 1, 3, 1], seg: 3, ramp: PAPER, layer: 'back', g: 0.1, lift: 0.04, drag: 0.9, behind: -6, hold: 14 },
+    { at: 'ktail', w: [1, 3, 1, 3, 1, 3, 1, 3], seg: 3, ramp: RIBBON, layer: 'back', g: 0.1, lift: 0.04, drag: 0.9, behind: -6, hold: 14 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.turn = 0; e.pz = 0; e.kb = 0; e.gustCd = 40; e.boltAt = 0; e.fi = -1; },
   think(e, F) {

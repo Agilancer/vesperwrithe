@@ -18,11 +18,11 @@ const GLOW = new Set([SOUL[3], SOUL[4], SOUL[5], GHOST[5]]);
 // the head: k K the tall hat (it leans), c C its crepe, s S the brow, e E the eyes' light in their hollows h, v V the
 // veil over nose and mouth
 const HEAD = [
-  '..kkKKKKk',
-  '..kkKKKKk',
-  '..kkKKKKKk',
-  '...kkKKKKk',
-  '...kkKKKKk',
+  'kkKKKk',
+  '.kkKKKKk',
+  '.kkKKKKKk',
+  '..kkkkKKKk',
+  '...kkKkkKk',
   '...kkKKKKk',
   '...kkKKKKKk',
   '...kkKKKKKk',
@@ -99,11 +99,16 @@ function hand(L, x, by, h, ln) {
 }
 // the bearer: a shape of grave-mist with a cowled head and braced arms, standing on (cx, by); torn in two when it is cut
 function bearer(L, cx, by, k, torn) {
-  const C = GHOST, sh = torn ? 4 : 0, body = (dx, x0, x1) => { const pts = [[cx + x0 + dx, by - 4], [cx + x0 - 1 + dx, by - 26 * k], [cx + x0 + 2 + dx, by - 40 * k], [cx - 2 + dx, by - 50 * k], [cx + 3 + dx, by - 52 * k], [cx + x1 - 1 + dx, by - 40 * k], [cx + x1 + 1 + dx, by - 24 * k], [cx + x1 + dx, by - 6], [cx + x1 - 3 + dx, by - 1], [cx + 1 + dx, by - 7], [cx + x0 + 3 + dx, by]]; L.poly(pts, C[3]); L.poly(pts.map(([x, y]) => [x - 1.5 + (x > cx + dx ? -2 : 1), y + 2]), C[4]); };
-  body(-sh, -8, 7); if (torn) { L.poly([[cx - 2, by - 54 * k], [cx + 3, by - 30 * k], [cx - 1, by - 4], [cx + 6, by - 30 * k], [cx + 3, by - 54 * k]], 0); }
-  const hx = cx - sh, hy = by - 47 * k; L.poly([[hx - 3, hy + 7], [hx - 3, hy + 1], [hx, hy - 1], [hx + 4, hy + 1], [hx + 4, hy + 7], [hx + 1, hy + 9]], C[1]); L.poly([[hx - 1, hy + 6], [hx - 1, hy + 2], [hx + 3, hy + 2], [hx + 3, hy + 6]], C[0]); L.px(R(hx) + 2, R(hy) + 4, SOUL[3]);
-  L.poly([[cx - 6 - sh, by - 36 * k], [cx - 14 - sh, by - 44 * k], [cx - 13 - sh, by - 47 * k], [cx - 4 - sh, by - 40 * k]], C[4]); L.poly([[cx + 5 + sh, by - 36 * k], [cx + 12 + sh, by - 46 * k], [cx + 14 + sh, by - 44 * k], [cx + 7 + sh, by - 33 * k]], C[3]);
-  for (let i = 0; i < 6; i++) { const x = R(cx - 10 + i * 4 + (torn ? (i < 3 ? -5 : 5) : 0)), l = 3 + ((i * 5) % 6); L.rect(x, by - l, 2, l, C[2 + (i & 1)]); L.rect(x, by - l - 2, 1, 2, C[4]); L.rect(x + 1, by - 1, 2, 1, C[1]); }
+  const C = GHOST, m = new Img(L.w, L.h), sh = torn ? 5 : 0;
+  const half = (dx, x0, x1) => m.poly([[cx + x0 + dx, by - 10], [cx + x0 - 1 + dx, by - 28 * k], [cx + x0 + 2 + dx, by - 42 * k], [cx + x0 + 5 + dx, by - 51 * k], [cx + x1 - 4 + dx, by - 53 * k], [cx + x1 - 1 + dx, by - 42 * k], [cx + x1 + 1 + dx, by - 26 * k], [cx + x1 + dx, by - 10]], C[3]);
+  if (torn) { half(-sh, -9, 0); half(sh, 0, 8); } else half(0, -9, 8);
+  // its arms, braced before it
+  m.poly([[cx - 6 - sh, by - 37 * k], [cx - 15 - sh, by - 45 * k], [cx - 14 - sh, by - 48 * k], [cx - 4 - sh, by - 41 * k]], C[3]); m.poly([[cx + 5 + sh, by - 37 * k], [cx + 13 + sh, by - 47 * k], [cx + 15 + sh, by - 45 * k], [cx + 7 + sh, by - 34 * k]], C[3]);
+  // the hem: rags of unequal length that thin out toward the floor
+  for (let i = 0; i < 9; i++) { const x = R(cx - 10 + i * 2.3 + (torn ? (i < 5 ? -sh : sh) : 0)), l = 3 + ((hash(i, 3, 1) * 9) | 0); m.rect(x, by - 11, 2, l, C[3]); if (l > 6) m.rect(x, by - 11 + l, 1, 2, C[3]); }
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.a(x, y)) { const low = y > by - 12, fold = (x - cx + 60) % 5 === 0 && y > by - 40 * k && y < by - 8; L.px(x, y, low ? C[y > by - 6 ? 1 : 2] : !m.a(x - 1, y) || !m.a(x, y - 1) ? C[5] : !m.a(x + 1, y) ? C[2] : fold ? C[2] : (x - cx + 60) % 5 === 1 && y > by - 40 * k ? C[4] : C[3]); }
+  // the cowl's dark, two hollows in it
+  const hx = cx - (torn ? sh : 0) - 1, hy = by - 48 * k; L.poly([[hx - 3, hy + 8], [hx - 3, hy + 2], [hx, hy], [hx + 4, hy + 2], [hx + 4, hy + 8], [hx + 1, hy + 10]], C[1]); L.rect(R(hx) - 1, R(hy) + 3, 2, 3, C[0]); L.rect(R(hx) + 2, R(hy) + 3, 2, 3, C[0]); L.rect(R(hx), R(hy) + 7, 2, 1, C[0]);
 }
 
 // ---------------------------------------------------------------- the pose of a key
@@ -205,8 +210,8 @@ function paint(st, f) {
   const anch = { crepe: W([hx + G0.band[0], hy + G0.band[1]]), tailN: [p.hip[0] - 9 - lag, p.hip[1] + 20], tailF: [p.hip[0] - 4 - lag, p.hip[1] + 20], strip: wT(0.4, 4.4) };
   const arm = (L, sh, hand, far, kind) => {
     const C = far ? COAT_F : COAT, el = ikp(sh, hand, 10, 10, 1).mid, d = sub(hand, el), l = hypot(d[0], d[1]) || 1, wr = add(hand, d, -2 / l);
-    st.limb(L, sh, el, 3.2, 2.8, C, { belly: 0.08, bevel: 2, base: far ? 0.42 : 0.66, contrast: 0.56 });
-    st.limb(L, el, wr, 2.6, 2.4, C, { belly: 0.06, bevel: 1.8, base: far ? 0.42 : 0.66, contrast: 0.56 });
+    st.limb(L, sh, el, 3.2, 2.8, C, { belly: 0.08, bevel: 2, base: far ? 0.42 : 0.86, contrast: 0.5 });
+    st.limb(L, el, wr, 2.6, 2.4, C, { belly: 0.06, bevel: 1.8, base: far ? 0.42 : 0.86, contrast: 0.5 });
     const cu = joint(P(wr), angOf(P(el), P(wr)), 3); L.poly(cu.pts([[-1.4, -3], [0.6, -3], [0.6, 3], [-1.4, 3]]), far ? SHROUD[2] : SHROUD[4]);
     st.stamp(L, kind === 'open' ? mk('open' + far, OPEN, SP(far ? dim(SKIN, 1) : SKIN)) : mk('fist' + far, FIST, SP(far ? dim(SKIN, 1) : SKIN)), kind === 'open' ? [2, 3] : [2, 2], hand);
   };
@@ -235,6 +240,7 @@ function paint(st, f) {
     const m = sculpt(L, JT.pts([[0, -5.6], [7, -5.8], [13, -6.4], [18.5, -5.8], [21, -2.4], [21, 3], [17, 5.4], [9, 4.8], [0, 5], [-1.5, 0]]), COAT, { bevel: 3.6, base: 0.5, contrast: 0.6 });
     inlay(L, m, (M) => {
       for (const s of [5, 9, 13, 17]) { const q = JT.at(s, 3.6); M.rect(R(q[0]), R(q[1]), 2, 1, COAT[5]); }
+      M.poly(JT.pts([[17, -6], [21, -3.4], [21, -1], [18, -1.6], [16, -4]]), COAT[4]); M.poly(JT.pts([[19.6, -4.4], [21, -3.4], [21, -2], [19.6, -2.6]]), COAT[5]);   // the light on his near shoulder
       const q = JT.at(15.5, -4.6); M.rect(R(q[0]), R(q[1]), 5, 4, SHROUD[3]); M.rect(R(q[0]), R(q[1]), 5, 1, SHROUD[5]); M.px(R(q[0]) + 2, R(q[1]) + 2, COAT[0]);
       M.poly(JT.pts([[-0.2, -7], [1.8, -7], [1.8, 7], [-0.2, 7]]), (x2, y2) => G.hide[JT.st(x2, y2)[0] > 1 ? 3 : 1]);
     });

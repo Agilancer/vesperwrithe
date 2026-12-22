@@ -31,7 +31,7 @@ function drawGaze(ctx, s, sx, sy) {
   ctx.fillStyle = '#f0d87a'; ctx.fillRect(Math.round(sx + s.ex) - 6, Math.round(sy + s.ey) - 1, 12, 2);
 }
 // the image he leaves: himself as he stood, paling out
-const drawImage = (ctx, s, sx, sy, F) => { if (s.t > 4 && (s.t & 1)) return; F.drawFrame(ctx, s, 'rd_blindaugur_idle_0', sx, sy, s.flip, null); };
+const drawImage = (ctx, s, sx, sy, F) => { if (s.t > 4 && (s.t & 1)) return; F.drawFrame(ctx, s, 'rd_blindaugur_image_0', sx, sy, s.flip, null); };
 export default {
   kind: 'blindaugur',
   stats: { fluid: 'blood', bits: ['#676db2', '#ceddeb', '#d9a633', '#bd3243'] },

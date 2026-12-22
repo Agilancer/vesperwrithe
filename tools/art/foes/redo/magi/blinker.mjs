@@ -15,16 +15,16 @@ const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ?
 
 // his hood (pivot: the top of the neck): deep, dark inside, two wide eyes; v 0 shut, 1 open, 2 startled wide
 const HOODS = [0, 1, 2].map((v) => grid(`
-  ...vvvv...
-  ..vVVVVv..
-  .vVVVVVVv.
-  .vVkkkkkV.
-  vVkkkkkkkv
+  ...LLLL...
+  ..LVVVVv..
+  .LVVVVVVv.
+  .LVkkkkkV.
+  LVkkkkkkkv
   vVk${['kkkkkk', 'EEkEEk', 'EEkEEk'][v]}v
   vVk${['EEkEEk', 'EWkEWk', 'WWkWWk'][v]}v
   .vVkkkkk3.
   .vvVk334..
-  ..vvv33...`, { v: CLOAK[1], V: CLOAK[3], k: CLOAK[0], 3: SKIN[3], 4: SKIN[4], E: EYE[3], W: EYE[4] }));
+  ..vvv33...`, { L: CLOAK[4], v: CLOAK[1], V: CLOAK[3], k: CLOAK[0], 3: SKIN[3], 4: SKIN[4], E: EYE[3], W: EYE[4] }));
 
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
@@ -58,6 +58,7 @@ function paint(st, f, p) {
     put(9, 0.4, 4, 4, PATCH); put(3, 2.4, 4, 5, BAGC); put(4, -4.6, 4, 4, G.linen); put(-3, -1.6, 4, 4, BAGC);   // pockets, every one a different cloth
     for (let i = 0; i < 9; i++) { const q = mix(JT.at(14, 3.2), P([p.hip[0] + 6 + p.sway * 0.5, p.hip[1] + 7]), i / 8).map(R); if (m.a(q[0], q[1]) && i % 3 !== 1) L.px(q[0], q[1], i % 3 ? LIT[2] : LIT[4]); }
     for (let i = 0; i < 6; i++) { const q = mix(P(tails[0]), P([p.hip[0] + 6 + p.sway * 0.5, p.hip[1] + 8]), i / 5).map(R); L.px(q[0], q[1] - 1, i & 1 ? LIT[2] : LIT[3]); }
+    for (const [a, b] of [[P(tails[0]), JT.at(0, -6.6)], [JT.at(0, -6.6), JT.at(8, -6.4)], [JT.at(8, -6.4), JT.at(13, -5)]]) { const n = Math.ceil(hypot(b[0] - a[0], b[1] - a[1])); for (let k = 0; k <= n; k++) { const q = mix(a, b, k / n).map(R); if (m.a(q[0], q[1])) L.px(q[0], q[1], CLOAK[4]); else if (m.a(q[0] + 1, q[1])) L.px(q[0] + 1, q[1], CLOAK[4]); } }   // a lighter edge down his back, for dark rooms
   }, { sep: CLOAK[0] });
   // ---- the hood
   const N = add(wT(14.6, 2.2), [p.nod * 0.12, 0]);
@@ -79,7 +80,8 @@ function fold(d, v, hood) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x; if (!im.d[i]) continue; const up = y < hy, keepHood = up && hood === 'last', gone = up && hood === 'late';
     const lim = keepHood ? [99, 99, 9, 4][v] : hw, dx = Math.abs(x - cx);
-    if (gone || dx > lim) im.d[i] = 0; else if (dx >= lim - 1) im.d[i] = LIT[4]; else if (dx >= lim - 2 && v > 1) im.d[i] = LIT[3];
+    const c = im.d[i], eye = c === EYE[3] || c === EYE[4];   // strips of his coat and an eye stay in the folds: it is he who folds
+    if (gone || (dx > lim && !(eye && dx <= lim + 2))) im.d[i] = 0; else if (dx === lim && !eye) im.d[i] = LIT[4]; else if (v > 1 && !eye && dx % 3 === 2) im.d[i] = LIT[2];
   }
   for (let y = fr.oy - 44; y < fr.oy - 2; y++) if (v > 1 || (y & 3) !== 3) { im.d[y * w + cx] = LIT[4]; if (v > 2) im.d[y * w + cx + 1] = LIT[3]; }
   return d;
@@ -132,6 +134,8 @@ const key = (st, f) => paint(st, f, poseOf(f));
 const folded = (st, f, k, hood) => (k === 0 ? key(st, { ...f, name: 'fold' }) : k < 4 ? fold(key(st, { ...f, name: 'fold' }), k, hood) : seam(st, f, k - 4));
 const HEAPS = [[26, 11, { dust: 1, hood: [16, -6] }], [30, 8, { hood: [18, -1] }], [28, 9, { hood: [18, 0] }], [28, 9, { hood: [18, 0] }], [28, 9, { hood: [18, 0] }]];
 
+// a dim copy of a key: every colour brought onto three pale tones by its lightness, the outline kept
+function pale(d, T) { const im = d.F.img.d ? d.F.img : d.F.img.img; for (let i = 0; i < im.d.length; i++) { const c = im.d[i]; if (!c || c === INK) continue; const l = ((c & 255) * 3 + ((c >> 8) & 255) * 6 + ((c >> 16) & 255)) / 10; im.d[i] = T[l < 70 ? 0 : l < 135 ? 1 : 2]; } return d; }
 // the pop his decoy goes with: a burst of loose stitches
 function pop(v) { const im = new Img(40, 40); for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.28 + v * 0.4, r0 = 3 + v * 5, r1 = r0 + 4 + (i & 1) * 3; im.line(R(20 + Math.cos(a) * r0), R(20 + Math.sin(a) * r0), R(20 + Math.cos(a) * r1), R(20 + Math.sin(a) * r1), i & 1 ? LIT[3] : LIT[4]); if (v < 2) im.px(R(20 + Math.cos(a + 0.3) * (r1 + 3)), R(20 + Math.sin(a + 0.3) * (r1 + 3)), CLOAK[3]); } im.outline(INK); return { img: im, ox: 20, oy: 20 }; }
 export function bakeKind() {
@@ -146,6 +150,7 @@ export function bakeKind() {
       feint: clip(K, 'feint', 5, [3, 4, 7, 7, 4], key),
       out: clip(K, 'out', 6, [3, 3, 3, 3, 3, 3], (st, f) => folded(st, f, f.j, 'last')),
       in: clip(K, 'in', 6, [3, 3, 3, 3, 3, 4], (st, f) => folded(st, f, 5 - f.j, 'late')),
+      decoy: clip(K, 'decoy', 1, 8, (st, f) => pale(key(st, { ...f, name: 'idle', j: 0 }), [CLOAK[1], CLOAK[2], CLOAK[4]])),
       hurt: clip(K, 'hurt', 5, 4, key),
       death: clip(K, 'death', 10, [4, 4, 5, 5, 5, 5, 5, 6, 7, 17], (st, f) => (f.j < 5 ? key(st, f) : heap(st, f, ...HEAPS[f.j - 5]))),
     },

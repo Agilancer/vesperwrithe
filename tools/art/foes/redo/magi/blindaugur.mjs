@@ -139,6 +139,8 @@ function poseOf(f) {
 const key = (st, f) => paint(st, f, poseOf(f));
 const HEAPS = [[34, 16, { dust: 1, head: [26, -6] }], [40, 11, { head: [28, -1] }], [38, 12, { head: [28, 0] }], [38, 12, { head: [28, 0] }], [38, 12, { head: [28, 0] }]];
 
+// a dim copy of a key: every colour brought onto three pale tones by its lightness, the outline kept
+function pale(d, T) { const im = d.F.img.d ? d.F.img : d.F.img.img; for (let i = 0; i < im.d.length; i++) { const c = im.d[i]; if (!c || c === INK) continue; const l = ((c & 255) * 3 + ((c >> 8) & 255) * 6 + ((c >> 16) & 255)) / 10; im.d[i] = T[l < 70 ? 0 : l < 135 ? 1 : 2]; } return d; }
 // ---------------------------------------------------------------- his sight: the eye on the floor, the light that comes down on it
 function mark(v) { const im = new Img(30, 12); for (let x = -12; x <= 12; x++) { const yb = R(Math.sqrt(1 - (x / 12) ** 2) * 3); if ((x + v * 3 + 24) % 5 !== 4) { im.px(15 + x, 6 - yb, HOLY[2]); im.px(15 + x, 6 + yb, HOLY[3]); } } im.rect(12, 5, 6, 3, HOLY[v ? 4 : 3]); im.rect(14, 5, 2, 3, GOLD[1]); for (const x of [3, 26]) im.rect(x, 6, 2, 1, HOLY[4]); im.outline(INK); return { img: im, ox: 15, oy: 9 }; }
 function beam(v) {   // v 0 a thread, 1 the shaft, 2 the shaft at its widest, 3 breaking up
@@ -158,6 +160,7 @@ export function bakeKind() {
       cast: clip(K, 'cast', 12, [3, 5, 6, 9, 9, 3, 4, 4, 4, 4, 4, 4], key, { ev: { 1: 'mark', 6: 'beam' } }),
       gaze: clip(K, 'gaze', 13, [3, 4, 6, 10, 14, 14, 14, 14, 14, 5, 5, 4, 4], key, { ev: { 3: 'tell', 4: 'sweep' } }),
       step: clip(K, 'step', 6, [2, 3, 4, 4, 3, 3], key),
+      image: clip(K, 'image', 1, 8, (st, f) => pale(key(st, { ...f, name: 'idle', j: 0 }), [GOWN[1], GOWN[2], GOWN[3]])),
       hurt: clip(K, 'hurt', 5, 4, key),
       death: clip(K, 'death', 10, [4, 4, 5, 5, 5, 5, 5, 6, 7, 17], (st, f) => (f.j < 5 ? key(st, f) : heap(st, f, ...HEAPS[f.j - 5]))),
     },

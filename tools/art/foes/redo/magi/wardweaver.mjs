@@ -18,27 +18,25 @@ const GLOW = new Set([LIGHT[2], LIGHT[3], LIGHT[4], SILVER[6], GOLD[5]]);
 // the head: c C the tall white cap, g G its gold band, h her hair drawn back in a knot, s S the face, l L the lens over
 // her eye in its brass rim b, k the brow and the strap, n the nose, o the mouth
 const HEAD = [
-  '....cCCCCc',
-  '....cCCCCCc',
-  '....cCCCCCc',
-  '....cCCCCCc',
-  '...ccCCCCCc',
-  '...gGGGGGGg',
-  '..hhcCCCCCCc',
-  'hhhhssSSSSSS',
-  'hhhkkkkbbbbS',
-  '.hh.ssSblLbSn',
-  '....ssSbbbbSn',
-  '....ssSSSSSS',
-  '.....sSSooS',
-  '......sSSS'];
+  '......cCCCCc',
+  '....ccCCcCCCCc',
+  '...cCCCcCCCcCCc',
+  '...cCcCCCCcCCCc',
+  '...gGGGGGGGGGGg',
+  '..ccssSSSSSS',
+  '.cCc.kkkkbbbbS',
+  'cCc..ssSblLbSn',
+  'cc...ssSbbbbSn',
+  '.c...ssSSSSSS',
+  '......sSSooS',
+  '.......sSSS'];
 const TILT = { level: 0, down: 1, up: -1 };
 const cache = new Map();
 function head(tilt, eye) {
   const id = tilt + eye; let g = cache.get(id); if (g) return g;
   const n = HEAD.length, t = TILT[tilt], off = (i) => R(((n - 1) / 2 - i) * 0.26 * t);
   g = grid(HEAD.map((r, i) => ('.'.repeat(4 + off(i)) + r).padEnd(22, '.')).join('\n'), { c: SUR[2], C: SUR[4], g: GOLD[2], G: GOLD[4], h: BLK[1], s: SKIN[2], S: SKIN[4], k: BLK[0], b: BRASS[4], l: eye ? LIGHT[3] : BLK[2], L: eye > 1 ? LIGHT[4] : eye ? SILVER[6] : BLK[3], n: SKIN[5], o: SASH[2] });
-  g.pivot = [4 + 7 + off(n - 1), n - 1]; g.knot = [4 + 1 + off(8), 8];
+  g.pivot = [4 + 8 + off(n - 1), n - 1]; g.knot = [4 + 1 + off(8), 8];
   cache.set(id, g); return g;
 }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
@@ -62,11 +60,11 @@ const OPEN = `
   abccc..
   .abb...`;
 const CAP = `
-  .cCCCCc.
-  .cCCCCCc
-  .cCCCCCc
-  ccCCCCCc
-  gGGGGGGg`;
+  ...cCCCCc...
+  .ccCCcCCCCc.
+  cCCCcCCCcCCc
+  cCcCCCCcCCCc
+  gGGGGGGGGGGg`;
 
 // ---------------------------------------------------------------- light, as strung thread
 // a thread of light from a to b (frame px): a gold line with bright knots along it
@@ -81,10 +79,13 @@ function hoop(L, c, r, lit, turn = 0) {
 }
 // a lattice of light standing before her (frame px: its foot's middle, its width and height); k: how far woven
 function lattice(L, q, w, h, k, hot) {
-  const n = 5, x0 = q[0] - w / 2, y1 = q[1], y0 = q[1] - h * k;
-  for (let i = 0; i <= n; i++) { const u = i / n; thread(L, [x0 + w * u, y1], [x0 + w * Math.min(1, u + 0.45), y0 + (1 - Math.min(1, u + 0.45)) * 0], hot); thread(L, [x0 + w * u, y1], [x0 + w * Math.max(0, u - 0.45), y0], hot); }
-  L.line(R(x0), R(y1), R(x0 - 1), R(y0), LIGHT[3]); L.line(R(x0 + w), R(y1), R(x0 + w + 1), R(y0), LIGHT[3]); L.line(R(x0 - 1), R(y0), R(x0 + w + 1), R(y0), LIGHT[hot ? 4 : 3]);
-  for (let i = 0; i < 4; i++) { const x = R(x0 + w * (0.15 + i * 0.24)), y = R(y0 + (y1 - y0) * (0.2 + ((i * 3) % 4) * 0.2)); L.rect(x - 1, y, 3, 1, LIGHT[4]); L.rect(x, y - 1, 1, 3, LIGHT[4]); }
+  // a web: spokes of unequal length from a bright middle, three turns of thread sagging between them, a knot at every
+  // crossing; it stands on the floor and its outer edge is uneven
+  const c = [q[0], q[1] - h * 0.52], n = 11, sp = [];
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + 0.3, r = (0.78 + hash(i, 7, 1) * 0.36) * k, e = [c[0] + Math.cos(a) * w * 0.86 * r, Math.min(q[1], c[1] + Math.sin(a) * h * 0.56 * r)]; sp.push(e); thread(L, c, e, hot); }
+  for (const u of [0.36, 0.66, 0.94]) for (let i = 0; i < n; i++) { const a = sp[i], b = sp[(i + 1) % n], p0 = [c[0] + (a[0] - c[0]) * u, c[1] + (a[1] - c[1]) * u], p1 = [c[0] + (b[0] - c[0]) * u, c[1] + (b[1] - c[1]) * u], m = [(p0[0] + p1[0]) / 2 + (c[0] - (p0[0] + p1[0]) / 2) * 0.16, (p0[1] + p1[1]) / 2 + (c[1] - (p0[1] + p1[1]) / 2) * 0.16];
+    L.line(R(p0[0]), R(p0[1]), R(m[0]), R(m[1]), LIGHT[u < 0.5 ? 3 : 2]); L.line(R(m[0]), R(m[1]), R(p1[0]), R(p1[1]), LIGHT[u < 0.5 ? 3 : 2]); L.rect(R(p0[0]), R(p0[1]), 2, 2, LIGHT[hot || u < 0.5 ? 4 : 3]); }
+  L.rect(R(c[0]) - 2, R(c[1]) - 2, 5, 5, LIGHT[3]); L.rect(R(c[0]) - 1, R(c[1]) - 1, 3, 3, LIGHT[4]); L.rect(R(c[0]) - 4, R(c[1]), 9, 1, LIGHT[4]); L.rect(R(c[0]), R(c[1]) - 4, 1, 9, LIGHT[4]);
 }
 const motes = (L, q, n, seed, r) => { for (let i = 0; i < n; i++) { const a = hash(i, seed, 1) * Math.PI * 2, d = r * (0.4 + hash(i, seed, 2) * 0.6), x = R(q[0] + Math.cos(a) * d), y = R(q[1] + Math.sin(a) * d); L.rect(x - 1, y, 3, 1, LIGHT[3]); L.rect(x, y - 1, 1, 3, LIGHT[3]); L.px(x, y, LIGHT[4]); } };
 
@@ -229,24 +230,28 @@ function paint(st, f) {
   if (p.web) st.part((L) => { const a = P(add(p.nh, [0, -4])), b = P(add(p.fh, [0, -3])), n = 2 + p.web; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, m = [a[0] + (b[0] - a[0]) * u, Math.min(a[1], b[1]) - 6 - Math.sin(u * Math.PI) * (5 + p.web * 2)]; thread(L, a, m, p.web > 2); thread(L, m, b, p.web > 2); } if (p.web > 2) motes(L, [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 12], 4, j, 12); });
   if (name === 'castSnare') { tip = [p.hip[0] + 8, -66]; if (j === 6) st.under((L) => smear(L, [[-10, -62], [2, -68], [14, -60], [22, -46]].map(P), 8, SMEAR, { side: -1 })); }
   if (p.flare) st.part((L) => { motes(L, hc, 3 + p.flare * 2, j, 9 + p.flare * 4); if (p.flare > 2) { const c = P([p.hip[0] + 1, 0]); for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + j, x = c[0] + Math.cos(a) * 17, y = c[1] - 3 + Math.sin(a) * 3; L.rect(R(x) - 1, R(y), 3, 1, LIGHT[3]); L.rect(R(x), R(y) - 2, 1, 4, LIGHT[4]); } } });
-  if (p.lat) st.part((L) => { const q = P([p.hip[0] + 30, 0]); if (p.lat === 4) { for (let i = 0; i < 6; i++) thread(L, [q[0] - 8 + i * 4, q[1] - 6 - ((i * 13) % 40)], [q[0] - 12 + i * 5 + ((i & 1) ? 6 : -5), q[1] - 14 - ((i * 13) % 40)], false); motes(L, [q[0], q[1] - 30], 5, 3, 20); } else lattice(L, q, 20, 58, [0, 0.5, 0.85, 1][p.lat], p.lat === 3 && (j & 1)); });
+  if (p.lat) st.part((L) => { const q = P([p.hip[0] + 30, 0]); if (p.lat === 4) { for (let i = 0; i < 6; i++) thread(L, [q[0] - 8 + i * 4, q[1] - 6 - ((i * 13) % 40)], [q[0] - 12 + i * 5 + ((i & 1) ? 6 : -5), q[1] - 14 - ((i * 13) % 40)], false); motes(L, [q[0], q[1] - 30], 5, 3, 20); } else lattice(L, q, 20, 60, [0, 0.45, 0.8, 1][p.lat], p.lat === 3 && (j & 1)); });
   if (p.snap) st.part((L) => { const b = P(fh); for (let i = 0; i < 2 + p.snap; i++) { const a = [b[0] + ((i * 7) % 9) - 4, b[1] + 3 + i * 3]; thread(L, a, [a[0] + (i & 1 ? 5 : -4), a[1] + 5], false); } motes(L, hc, 2 + p.snap, j, 8); });
   st.aim(tip);
   return st.done({ body: [p.hip[0] - 7, p.low ? -44 : -54, 16, p.low ? 44 : 54], keep: (c) => GLOW.has(c), anch });
 }
 // the end of her: the white surcoat a low heap, her tall cap fallen by it, the staff lying across with the loom dark
 function heap(st, f) {
-  const { P } = st, j = f.j, k = j - 6, h = [10, 9, 8, 8][k];
+  const { P } = st, j = f.j, k = j - 6, s = [1, 0.92, 0.88, 0.88][k];
   st.part((L) => {
-    const m = sculpt(L, [[-20, -1], [-18, -h * 0.5], [-11, -h], [-2, -h * 0.9], [6, -h * 0.55], [12, -3], [15, -1]].map(P), SUR, { bevel: 3, base: 0.58, contrast: 0.6, fn: (x, y, v) => ((x + y) % 5 === 0 || (x - y + 600) % 5 === 0 ? v - 0.16 : v) });
-    inlay(L, m, (M) => { M.poly([[-18, -2.4], [13, -3.4], [15, -1], [-20, -1]].map(P), GOLD[3]); M.poly([[-6, -h * 0.9], [-2, -h * 0.9], [3, -3], [-1, -3]].map(P), SASH[2]); });
-    const b = P([-24, -1]); L.blit(mk('boot0', BOOT, SP(HIDE)), R(b[0]) - 6, R(b[1]) - 3, { flip: true });
+    // boots and leathers out behind; the hip, the waist's dip, the shoulder
+    const b = P([-25, -1]); L.blit(mk('boot0', BOOT, SP(HIDE)), R(b[0]) - 6, R(b[1]) - 3, { flip: true }); st.limb(L, [-22, -3], [-12, -5], 2.8, 3.2, HIDE, { belly: 0.1, bevel: 2, base: 0.54, contrast: 0.56 });
+    const m = sculpt(L, [[-15, -1], [-14, -7 * s], [-9, -11 * s], [-3, -9 * s], [1, -6 * s], [5, -8 * s], [9, -10 * s], [13, -7 * s], [14, -1]].map(P), SUR, { bevel: 3, base: 0.62, contrast: 0.6, fn: (x, y, v) => ((x + y) % 5 === 0 || (x - y + 600) % 5 === 0 ? v - 0.16 : v) });
+    inlay(L, m, (M) => { M.poly([[-15, -2.6], [14, -2.6], [14, -1], [-15, -1]].map(P), GOLD[3]); M.poly([[-1, -8 * s], [2, -6 * s], [3, -1], [0, -1]].map(P), SASH[2]); });
+    st.limb(L, [8, -8 * s], [17, -3], 3.4, 2.6, SUR, { belly: 0.1, bevel: 2.2, base: 0.72, contrast: 0.5 }); st.limb(L, [17, -3], [24, -2], 2.4, 2.2, HIDE, { belly: 0.1, bevel: 1.8, base: 0.56, contrast: 0.56 });   // her arm, flung out toward the staff
+    st.stamp(L, mk('open0', OPEN, { ...SP(SKIN), t: LIGHT[k < 2 ? 3 : 1] }), [2, 3], [26, -2.5]);
   }, { sep: SUR[0] });
-  st.part((L) => { const g = mk('cap', CAP, { c: SUR[2], C: SUR[4], g: GOLD[2], G: GOLD[4] }), q = P([20, -1]); L.blit(g, R(q[0]) - 4, R(q[1]) - 4); }, { sep: SUR[0] });
-  const JS = joint(P([-34, -3]), 93, 3);
-  st.part((L) => { staff(L, JS); const c = JS.at(...CROOK), hc = [c[0] + 2, c[1] - 4]; hoop(L, hc, 6.5, k < 1 ? 1 : 0, 0); }, { sep: SILVER[0] });
-  if (k < 2) st.part((L) => motes(L, P([26, -14 - k * 6]), 3 - k, j, 10));
-  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c), anch: { tailN: [-16, -4], tailF: [-10, -5], sash: [-2, -6], thread: [8, -3], loom: [26, -6] } });
+  // her head, on its side in its wrap
+  st.part((L) => { const g = head('down', 0), q = P([13, -1]); L.blit(g, R(q[0]) - g.pivot[0] + 2, R(q[1]) - g.h + 3); }, { sep: BLK[0] });
+  const JS = joint(P([-30, -13 * s - 2]), 96, 3);
+  st.part((L) => { staff(L, JS); const c = JS.at(...CROOK), hc = [c[0] + 3, Math.min(P([0, -8])[1], c[1] + 6)]; hoop(L, hc, 6.5, k < 1 ? 1 : 0, 0); }, { sep: SILVER[0] });
+  if (k < 2) st.part((L) => motes(L, P([30, -16 - k * 6]), 3 - k, j, 10));
+  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c), anch: { tailN: [-16, -4], tailF: [-10, -5], sash: [-2, -6], thread: [26, -3], loom: [30, -6] } });
 }
 
 // ---------------------------------------------------------------- her missiles

@@ -33,7 +33,7 @@ function decoyRun(s, F) {
   if (!p.dead && Math.abs(p.x - s.x) < 24 && Math.abs(p.y - s.y) < 40) F.hurt(s.dmg, s.x);
   F.shoot(s.from, { x: s.x, y: s.y - 24, r: -999, ghost: true, frames: POP, dur: 3, draw: drawHold, life: 9, dmg: 0 }); F.debris(s.x, s.y - 24, 7, BITS); F.sfx('tick'); s.dead = true;
 }
-const drawDecoy = (ctx, s, sx, sy, F) => { if (s.t > 30 && (s.t & 2)) return; F.drawFrame(ctx, s, 'rd_blinker_idle_' + ((s.t >> 3) & 1), sx, sy, s.flip, 'ghost'); };
+const drawDecoy = (ctx, s, sx, sy, F) => { if (s.t > 30 && (s.t & 2)) return; F.drawFrame(ctx, s, 'rd_blinker_decoy_0', sx, sy, s.flip, null); };
 export default {
   kind: 'blinker',
   stats: { fluid: 'blood', bits: ['#28184d', '#66368d', '#a8841e', '#ffc23c'] },
