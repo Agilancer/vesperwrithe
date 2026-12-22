@@ -169,10 +169,6 @@ const wardrobe={
   for(let i=0;i<4;i++)line(i===0?gold[3]:steel[1],-14,-10+i*5,-4,-7+i*5,9,-8+i*5);
   fill(INK,-5,-5,12,-5,10,-2,0,0);line(red[3],0,-4,10,-4);jewel(-10,-6,4,gold)
  }},
- barracks:{at:at('chest'),paint({fold,line,knot},t,c){
-  for(let i=0;i<2;i++)fold(i?red:night,10,[[-16,0],[-33,5+i*8],[-42-t*9,16+i*13],[-60-t*10,21+c*6+i*15]]);
-  knot(-12,1,10,gold);line(gold[3],-3,2,5,8,16,6)
- }},
  boneyards:{at:at('head'),paint({line},t){
   line(red[1],-14,4,-16,-7,-8,-16,2,-18);
   line(red[3],-15,-7,-7,-15,3,-17);
