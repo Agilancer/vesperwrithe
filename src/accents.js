@@ -46,7 +46,6 @@ export const accents = {
   }],
   cinder: ['#f98842', {
     cinder_h: [['coals', 961, 338, 79], ['rim', 960, 194, 41], ['rim', 871, 273, 13], ['rim', 1050, 273, 13]],
-    cinder_g: [['smoke', 200, 220, 106, 0, '#9e899b'], ['coals', 200, 351, 44]]
   }],
   tanners: ['#df9566', {
     tanners_a: [['steam', 823, 314, 58, 0, '#edcda6'], ['smoke', 854, 208, 83, 0, '#a09199'], ['flare', 829, 345, 39]],

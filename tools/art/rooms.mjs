@@ -3,4 +3,5 @@
 export const PAINTERS = {
   barbican: () => import('./phobos/barbican.mjs'),
   chainmarket: () => import('./phobos/chainmarket.mjs'),
+  cinder: () => import('./phobos/cinder.mjs'),
 };
