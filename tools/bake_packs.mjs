@@ -17,6 +17,7 @@ import {orders} from './art/foes/_orders.mjs';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { polish } from './art/foes/_polish.mjs';
+import { applyRedo } from './art/foes/_redo.mjs';
 import { DESIGN } from './art/foes/_armiger.mjs';
 
 export async function bakePacks(data, out = 'assets', filter = '') {
@@ -43,8 +44,11 @@ export async function bakePacks(data, out = 'assets', filter = '') {
       // speculars, no texture laid over them. The family passes leave it as painted.
       if (dir === 'foes') for (const [id, k] of Object.entries(r.meta.kinds || {})) if (DESIGN[id]) { k._polish = false; k._relief = false; }
       if (dir === 'foes' && !process.env.NOPOLISH) { const st = polish(r.atlas, r.meta); if (st.lifted.length) console.log('  lifted a step:', st.lifted.join(', ')); }   // the finishing pass (tools/art/foes/_polish.mjs)
-      if (dir === 'foes') { const ext = orders(r.atlas, r.meta); if (ext) { r.meta.orders = 'arts_' + name; save(r.meta.orders, ext.atlas, ext.meta); } }
+      // kinds remade from scratch (tools/art/foes/redo/<family>/<kind>.mjs) take their places in the sheet, and have no borrowed techniques
+      const redone = dir === 'foes' ? await applyRedo(r, f.slice(0, -4), process.env.REDO) : [];
+      if (dir === 'foes') { const ext = orders(r.atlas, r.meta); if (ext) { for (const k of redone) delete ext.meta.kinds[k.kind]; r.meta.orders = 'arts_' + name; save(r.meta.orders, ext.atlas, ext.meta); } }
       save(name, r.atlas, r.meta);
+      for (const k of redone) save(k.name, k.atlas, k.meta);
     }
   }
   const d = new URL('./art/packs/', import.meta.url);
