@@ -517,7 +517,7 @@ function choreo(e, st) {
   h.push(e.x); if (h.length < 19) return; h.shift(); if (Math.abs(h[17] - h[0]) >= 1) return; h.length = 0;
   if (F.navStep(e, e.face * 2) === 0 && e.mv) return;
   const s = Math.sign(F.dx(e)) || e.face; if (s !== e.face && !F.step(e, s * 2)) { e.face = s; return; }
-  if (DRILL[e.fam] && e.state === 'walk') { e.state = 'idle'; setAnim(e, 'idle'); e.wait = 12; }   // a drill decides again from idle
+  if ((DRILL[e.fam] || st.drill) && e.state === 'walk') { e.state = 'idle'; setAnim(e, 'idle'); e.wait = 12; }   // a drill decides again from idle
   else if (!F.hopBack(e)) e.face = -e.face;   // any other family keeps its own state: a hop back, or it turns about
 }
 function flank() {
