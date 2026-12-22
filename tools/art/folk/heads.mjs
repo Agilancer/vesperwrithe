@@ -210,22 +210,7 @@ export const HEADS = {
     .......asmmmjmL..
     ........assmml...
     ........asmms....` },
-  // Homunculus the Proud: a great bald dome, a brow like an anvil's edge, a stubbled jaw on a bull's neck
-  homunculus: { rise: 1, px: `
-    .......mmmll.....
-    .....smmmlLLLl...
-    ....smmmmlLLLLl..
-    ....smmmmmlLLLL..
-    ....ssmmmmmllLLL.
-    ....assmmmmrrrrr.
-    ....aslLsmmmweLL.
-    ....aaslssmmlLLLl
-    ....aaassmmmlllll
-    .....aaUuummNMMu.
-    .....aUUuuuuujuv.
-    ......aUUuuuuuv..
-    .....aasmmmmmU...
-    .....aasmmmms....` },
+  // (Homunculus keeps the head he always had: tools/art/folk_heads.mjs, set on his neck by tools/art/folk_smith.mjs)
 };
 
 const rowsOf = (px) => { const r = px.split('\n').map((s) => s.trim()).filter(Boolean), w = Math.max(...r.map((s) => s.length)) + 5; return r.map((s) => ('..' + s).padEnd(w, '.')); };

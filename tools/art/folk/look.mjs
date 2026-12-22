@@ -18,5 +18,4 @@ export const LOOK = {
   jory: { skin: H.skin, hair: H.hair, beard: [...H.stubble, H.stubble[2]], hat: F.slate, brow: H.hair[1], lip: H.stubble[1] },
   silas: { skin: A.ivory, hair: RAVEN, hat: [F.black[1], F.black[2], F.black[3], F.black[4], F.grey[4]], trim: [A.plum[3], A.plum[2]], brow: F.black[1] },
   dusty: { skin: H.skin, hair: F.blonde.slice(1), brow: F.blonde[2] },
-  homunculus: { skin: F.skinD, beard: [F.skinD[0], F.skinD[1], F.skinD[2], F.skinD[3]], brow: F.skinD[0], eye: [A.ivory[3], F.skinD[0]], lip: F.skinD[1], lipM: F.skinD[0] },
 };
