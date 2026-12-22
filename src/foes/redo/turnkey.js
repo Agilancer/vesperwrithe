@@ -10,7 +10,7 @@
 //           every blow from the front goes wide. Then he is blinking too, the lantern lowered: open, and he cannot do
 //           it again for a while. It does nothing for his back
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
-const HIDE = ['#391a2e', '#532a34', '#713f39', '#915e3e', '#af8251'], BRASS = ['#44212c', '#6d3b37', '#995f3f', '#c18b4a', '#e4bb68'], RAG = ['#3a2232', '#593a41', '#7b5b4d', '#9e815c', '#c3a674'], IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'];
+const HIDE = ['#391a2e', '#532a34', '#713f39', '#915e3e', '#af8251'], RAG = ['#3a2232', '#593a41', '#7b5b4d', '#9e815c', '#c3a674'];
 const SPARK = ['#ffc23c', '#fff3a8', '#ffffff'];
 const FREE = { idle: 1, walk: 1, back: 1 }, SPEED = 0.6, LO = 36, HI = 54;
 const sgn = (v) => (v < 0 ? -1 : 1);
@@ -24,7 +24,7 @@ function glow(e, F, x, y) { let l = e.glow; if (!l) { l = e.glow = { x, y, a: 0.
 function onKey(e, F, i) {
   if (e.state === 'poke') { if (i === 2) F.telegraph(e, 'glint', 14, { hold: false }); else if (i === 5) F.sfx('stab'); }
   else if (e.state === 'snatch') { if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false }); F.sfx('chainrun'); } else if (i === 6) F.sfx('swingHeavy'); }
-  else if (e.state === 'dazzle') { if (i === 1) { F.sfx('clank'); F.debris(e.x + e.face * 22, e.y - 38, 6, SPARK); } else if (i === 6) F.sfx('creak'); }
+  else if (e.state === 'dazzle') { if (i === 1) { F.sfx('clank'); F.debris(e.x + e.face * 33, e.y - 33, 6, SPARK); } else if (i === 6) F.sfx('creak'); }
 }
 
 function free(e, F) {
@@ -39,7 +39,7 @@ function free(e, F) {
   // the end of the pole is where he wants him
   const want = adx > HI ? 1 : adx < LO ? -1 : 0;
   if (!want) { if (e.state !== 'idle') { F.anim(e, 'idle'); e.state = 'idle'; } return; }
-  if (e.state === 'idle') F.anim(e, 'walk'); e.state = want > 0 ? 'walk' : 'back';
+  e.state = want > 0 ? 'walk' : 'back'; F.anim(e, e.state);
   if (F.step(e, e.face * want * SPEED) !== 0) { F.anim(e, 'idle'); e.state = 'idle'; }
   else if ((e.t & 63) === 0 && F.seen(e, 20)) F.sfx('chainrun');   // his keys
 }
@@ -48,15 +48,14 @@ export default {
   kind: 'turnkey',
   stats: { fluid: 'blood' },
   cloth: [
-    // the great ring of keys at his belt, a rag beside it, the cap's strap
-    { at: 'keys', w: [1, 1, 1, 1, 1], seg: 2, ramp: IRON, bob: { r: 3, ramp: BRASS }, layer: 'front', g: 0.34, drag: 0.9, hold: 12 },
-    { at: 'rag', w: [4, 4, 4, 3, 3, 2], seg: 3, ramp: RAG, layer: 'back', g: 0.2, drag: 0.88, behind: -4, hold: 12 },
-    { at: 'strap', w: [2, 2, 2, 1], seg: 2, ramp: HIDE, layer: 'back', g: 0.2, drag: 0.88, behind: -2, hold: 12 },
+    // a rag at his belt, the cap's strap (his keys and his lantern are painted, and swing in his clips)
+    { at: 'rag', w: [4, 4, 4, 3, 3, 2], seg: 3, ramp: RAG, layer: 'back', g: 0.2, drag: 0.88, hold: 999 },
+    { at: 'strap', w: [2, 2, 2, 1], seg: 2, ramp: HIDE, layer: 'back', g: 0.2, drag: 0.88, hold: 999 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 60); e.kb = 0; e.pz = 0; e.dcd = 0; e.scd = 120; e.fi = -1; },
   think(e, F) {
     const an = F.an(e); if (!an) return; const p = F.p;
-    glow(e, F, e.x + e.face * 16, e.y - 30);
+    const L = an.cl && an.cl.lamp && an.cl.lamp[Math.min(F.frame(e), an.cl.lamp.length - 1)]; glow(e, F, e.x + e.face * (L ? L[0] : 22), e.y + (L ? L[1] : -30));   // the light goes where the lantern goes
     if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd--; if (e.dcd > 0) e.dcd--; if (e.scd > 0) e.scd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
     const i = F.frame(e); if (i !== e.fi) { e.fi = i; onKey(e, F, i); }

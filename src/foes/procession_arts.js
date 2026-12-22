@@ -12,5 +12,7 @@ import p07 from './procession_arts/p07.js';
 import p08 from './procession_arts/p08.js';
 import p09 from './procession_arts/p09.js';
 import p10 from './procession_arts/p10.js';
+import p13 from './procession_arts/p13.js';
+import p24 from './procession_arts/p24.js';
 
-export const ARTS = Object.fromEntries([p01, p02, p03, p04, p05, p06, p07, p08, p09, p10].map((a) => [a.n, a]));
+export const ARTS = Object.fromEntries([p01, p02, p03, p04, p05, p06, p07, p08, p09, p10, p13, p24].map((a) => [a.n, a]));

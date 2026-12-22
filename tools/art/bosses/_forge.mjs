@@ -221,13 +221,14 @@ export function haft(L, J, s0, s1, w, R, o = {}) {
 // `w` px wide at its fullest. Four hard tones: the body R[0], a pale band R[1], a paler one R[2] and the white rim
 // R[3] on the outer side (`side` +1 / -1: which side of the path is the outside of the arc); the first third is only
 // a broken tail in clusters. R: PHOBOS.smear (a foe's warm light) or GORE.flash.
+// o.hard: no dither at all, solid from its thin tail to the tip (the foes' smears: 4 to 7 px wide, in the colours of what moves)
 export function smear(L, pts, w, R, o = {}) {
   const side = o.side ?? 1, n = pts.length - 1; let tot = 0; const acc = [0]; for (let i = 0; i < n; i++) { tot += len(sub(pts[i + 1], pts[i])); acc.push(tot); }
   const wAt = (t) => Math.max(0.8, w * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.5 + 0.0) ** 0.8 * (t > 0.93 ? (1 - t) / 0.07 * 0.6 + 0.4 : 1));
   for (const [off, k, ci] of [[0, 1, 0], [0.24, 0.66, 1], [0.36, 0.34, 2], [0.47, 0.12, 3]]) {
     const P = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], u = unit(a, b), nn = [-u[1] * side, u[0] * side], t = acc[i] / tot; return add(p, nn, off * wAt(t)); });
     const W = pts.map((_, i) => Math.max(ci === 3 ? 1 : 0.8, wAt(acc[i] / tot) * k));
-    ribbon(L, P, W, (s, u, x, y) => { const t = u / tot; if (t < 0.34) return ci < 2 && bayer(x >> 1, y >> 1) < t * 2.6 - 0.1 ? R[ci] : 0; if (ci === 0 && s * side < -0.55 && bayer(x, y) < 0.5) return 0; return R[ci]; }, { flat: true });
+    ribbon(L, P, W, (s, u, x, y) => { const t = u / tot; if (o.hard) return t < 0.06 && ci ? 0 : R[ci]; if (t < 0.34) return ci < 2 && bayer(x >> 1, y >> 1) < t * 2.6 - 0.1 ? R[ci] : 0; if (ci === 0 && s * side < -0.55 && bayer(x, y) < 0.5) return 0; return R[ci]; }, { flat: true });
   }
 }
 // the arc a point at radius r about c sweeps from rig angle a0 to a1, as smear path points
