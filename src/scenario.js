@@ -66,7 +66,7 @@ const SMOTHER = 80;          // a foe this near a brazier smothers the tinder
 const STUCK = 600;           // ticks a foe may stay out of the fight before the valve takes it
 
 // a seeded ambush for a generated room that has none: two waves of the area's own walkers and fliers, at places along its floor
-function autoScen(r) {
+export function scenOf(r) {
   if (r.scen !== undefined) return r.scen;
   r.scen = null;
   if (!r.gen || r.kind !== 'room' || r.cw < 2 || r.ch !== 1 || r.kit || !AREA[r.area] || !AREA[r.area].k) return null;
@@ -82,7 +82,7 @@ function autoScen(r) {
 // called when he has come into a room (src/main.js): is something sprung on him this time
 export function armScenario() {
   dropScenario(); G.sobj = null;
-  const r = G.room, def = autoScen(r), p = G.player; G.scenIn = p ? { x: p.x, y: p.y } : null;   // where he came in: nothing comes out near it
+  const r = G.room, def = scenOf(r), p = G.player; G.scenIn = p ? { x: p.x, y: p.y } : null;   // where he came in: nothing comes out near it
   if (!def) return;
   const s = G.save; s.scen = s.scen || {}; const rec = s.scen[r.id], won = rec === 1 || rec === true;
   const live = !G.boss && (!rec || (won && Math.random() < SCEN_ODDS) || !!G.forceScen);

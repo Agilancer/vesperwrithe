@@ -3,6 +3,7 @@
 // its look alone), the glow a living coat throws on the wall behind him, what it sheds (embers, frost, petals, sparks),
 // what his boots strike from the floor, and the colours of the afterimages such a coat leaves.
 import { G, rnd, irnd } from './state.js';
+import { daisLift } from './wayring.js';
 import { ART, canvasOf } from './assets.js';
 import { setPalette, coatLookOf, bootLookOf, hexOf } from './coat.js';
 
@@ -134,7 +135,7 @@ const POOLS = new Map();
 const pool = (a, b) => { const key = a + b; let c = POOLS.get(key); if (c) return c; c = canvasOf(22, 3); const x = c.getContext('2d'); x.fillStyle = b; x.fillRect(2, 0, 18, 1); x.fillRect(0, 1, 22, 1); x.fillRect(2, 2, 18, 1); x.fillStyle = a; x.fillRect(5, 1, 12, 1); POOLS.set(key, c); return c; };
 export function drawAura(ctx, p, cx, cy) {
   const CL = coatShown(); if (!CL || !CL.fx || !CL.fx.full || p.dead || p.gone || quiet() || p.tell) return;
-  const x = Math.round(p.x - cx), y = Math.round(p.y - cy), g = CL.fx.glow;
+  const x = Math.round(p.x - cx), y = Math.round(p.y - cy) - daisLift(p), g = CL.fx.glow;
   if (p.onGround && Math.abs(p.vx) < 0.2) ctx.drawImage(pool(hexOf(g, 2), hexOf(g, 1)), x - 11, y - 1);   // only while he stands still: narrower than his stance, a light and not a puddle
   if (CL.fx.theme === 'bell') { const t = G.tick % 150; if (t < 40) { const r = 8 + t * 1.4, yc = y - 30; ctx.fillStyle = hexOf('GARRISON.brass', t < 20 ? 5 : 3, 7);
     for (let a = 0; a < 40; a++) { if (t > 20 && a % 2) continue; const ang = (a / 40) * 6.2832; ctx.fillRect(Math.round(x + Math.cos(ang) * r) - 1, Math.round(yc + Math.sin(ang) * r * 0.8), 3, 2); } } }
