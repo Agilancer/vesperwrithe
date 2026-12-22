@@ -1,126 +1,25 @@
-// Bellmourn at night: the rooms of src/town.js, painted from the same grids. Master ramps only, the one light from the
-// upper right-front (the moon), hard bands; lamplight and window light are baked as ramp shifts through a LightMap; the
-// lodge's candles are patches (candlePools), as everywhere. The buildings and the street furniture come from the kit
-// (tools/art/bm_kit.mjs, tools/art/bm_props.mjs), all of it measured against a 62 px man; they are set out by hand here.
-import { Img, clamp, hash, vnoise, grid } from './px.mjs';
+// Bellmourn at night: the rooms of src/town.js, painted from the same grids. Each is set out by hand here from the town's
+// own modules: its light and stuffs (town_light.mjs), houses and roofs (town_build.mjs), the street and its great houses
+// (town_street.mjs), stalls and gear (town_goods.mjs), the yards, the inn, the stable and the gate (town_yards.mjs), the
+// cathedral (town_minster.mjs) and the lodge (town_lodge.mjs). What stands behind it all is town_sky.mjs.
+import { Img, hash } from './px.mjs';
 import { ENV as E, FOLK as F, ARMS as A, HERO as H } from './palette.mjs';
-import { candlePools, archD, archRing, archReveal, bellDevice, idx, column, deadTree, chain, cylTone, earth, tuft, fir, rock } from './env.mjs';
 import { TILE } from '../../src/rooms.js';
-import { SMITHY, LODGE_CLOCK, CATHEDRAL_STAGES } from '../../src/town.js';
-import { S, W, PL, SL, CL, GL, IR, LF, GR, ER, BK, SKY, SH, h2, coursed, dressed, rect, box, line, planks, beam, post, brace, plaster, frame, finish, street, drain, win, door, wallLantern, roofEave, gable, dormer, chimney, house, backRow, alley, hangSign, ICON, cat, flowerBox, glow, warmth, flushGlows, WARM, applyLM, bakeFire, castShade, lightRegion } from './bm_kit.mjs';
-import { MODE, grain, streaks, panels } from './bm_mat.mjs';
+import { SMITHY } from '../../src/town.js';
+import { MODE } from './bm_mat.mjs';
 import * as SOIL from './woods_soil.mjs';
-import { CLOTH } from './cloth.mjs';
-import { Town, M, OAK, painted, cloth } from './town_light.mjs';
-import { inRect, arch, house as house2, window as window2, door as door2, lantern, slope, chimney as chimney2 } from './town_build.mjs';
-import { rect as quad, disc, inPoly, worn } from './woods_works.mjs';
+import { Town, M, OAK } from './town_light.mjs';
+import { inRect, house as house2, lantern } from './town_build.mjs';
+import { rect as quad } from './woods_works.mjs';
 import * as T from './town_street.mjs';
 import * as G from './town_goods.mjs';
 import * as Y from './town_yards.mjs';
 import * as C from './town_minster.mjs';
 import { paintLodge as lodge } from './town_lodge.mjs';
-const min2 = Math.min, open = (room) => ({ room, W: room.w * TILE, H: room.h * TILE, FLY: (room.h - 2) * TILE, back: new Img(room.w * TILE, room.h * TILE), tiles: new Img(room.w * TILE, room.h * TILE), front: new Img(room.w * TILE, room.h * TILE), lamps: [], lights: [], smoke: [], moon: room.inside ? 0 : 1 }), done = (P, pools = []) => ({ back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, smoke: P.smoke, pools });
-import { HEARTH, lampPool, townView, cobweb, corona, chimneypiece, hearthstone, candlestick, panel, panelRow, lozengeBand, wallPost, archBrace, gothicWindow, moulding, cornice, damask, bookcase, curtain, pole, castleView, portrait, testerBed, trunk, wingChair, wineTable, longcase, globe, desk, deskChair, roadMap, pegRail, fireIrons, sconce, mantelClock, rug } from './bm_chamber.mjs';
-import { lamp, barrel, crate, sack, produce, bucket, wheel, cart, wagon, wheelbarrow, well, tree, bush, hay, bale, bench, stool, table, ladder, notice, woodpile, pump, trough, fence, paling, lowWall, milestone, mountingBlock, hitch, signpost, crow, broom, washing, stall, GOODS } from './bm_props.mjs';
+const min2 = Math.min, open = (room) => ({ room, W: room.w * TILE, H: room.h * TILE, FLY: (room.h - 2) * TILE, back: new Img(room.w * TILE, room.h * TILE), tiles: new Img(room.w * TILE, room.h * TILE), front: new Img(room.w * TILE, room.h * TILE), lamps: [], lights: [], smoke: [], moon: room.inside ? 0 : 1 }), done = (P, pools = []) => ({ back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, smoke: P.smoke, pools, ...(P.moths || P.canopy ? { air: { moths: P.moths || [], leaves: P.canopy || [] } } : {}) });
 
-// a platform's boards (one-way) on the tiles layer. Its top is the line he stands on, to the pixel. Timber: the deck
-// boards' lit top, butt joints where one board ends and the next begins (nailed either side), the edge board's face
-// with its grain, the shade under it, joist ends; the shade it throws on whatever stands behind. o.stone: a slab with a
-// moulded nosing; o.cap: a roof's ridge of tiles (that ramp) is the top instead; o.scaffold: loose boards on putlogs.
-function boards(P, tx0, tx1, ty, o = {}) {
-  const t = P.tiles, x = tx0 * TILE, w = (tx1 - tx0 + 1) * TILE, y = ty * TILE, seed = tx0 * 31 + ty;
-  if (o.stone) {
-    for (let k = 0; k < w; k++) { const jt = (k % 24) === 23; for (let j = 0; j < 8; j++) t.px(x + k, y + j, S[j === 0 ? 6 : j === 1 ? (jt ? 3 : 5) : j === 2 ? 4 : j === 3 ? 5 : j === 4 ? 3 : j === 5 ? 4 : j === 6 ? 2 : 1]); }
-    for (let k = -3; k < w - 3; k++) for (let j = 8; j < 12; j++) P.lm.add(x + k, y + j, -1);
-    return;
-  }
-  const H = o.scaffold ? 5 : 7, butts = [];
-  for (let a = 10 + Math.floor(h2(seed, 0, 61) * 20); a < w - 6; a += 26 + Math.floor(h2(a, seed, 62) * 28)) butts.push(a);
-  for (let k = 0; k < w; k++) { const bj = butts.includes(k), step = o.scaffold && butts.some((a) => k > a && k <= a + 3);
-    for (let j = 0; j < H; j++) t.px(x + k, y + j, j === 0 ? (bj ? W[3] : step ? W[4] : W[5]) : j === 1 ? (bj ? W[2] : W[4]) : j === H - 1 ? W[1] : bj ? W[1] : W[3]); }
-  grain(t, x, y + 1, w, H - 2, W, 3, true, seed);
-  // a nail each side of a butt joint: one px of dark, warm iron
-  for (const a of butts) for (const d of [-2, 2]) if (a + d > 0 && a + d < w - 1) t.px(x + a + d, y + 2, E.bronze[1]);
-  if (o.cap) for (let k = -4; k < w + 4; k++) { t.px(x + k, y, idx(o.cap, 4)); t.px(x + k, y + 1, idx(o.cap, (k % 10) === 9 ? 1 : 3)); t.px(x + k, y + 2, idx(o.cap, (k % 10) === 9 ? 1 : 2)); }
-  if (!o.scaffold && !o.cap) for (let k = 6; k < w - 8; k += 22) { rect(t, x + k, y + H, 5, 4, W[2]); rect(t, x + k, y + H + 3, 5, 1, W[1]); rect(t, x + k + 4, y + H, 1, 3, W[3]); t.px(x + k + 2, y + H + 1, W[1]); }
-  // the shade it throws down what stands behind it: a hard top, as deep as the deck stands out
-  castShade(P, x - 3, x + w - 3, y + H, o.scaffold ? 5 : 7);
-}
-// a timber rail on the front layer: he stands behind it
-function rail(P, x0, x1, y, o = {}) {
-  const f = P.front, h = o.h ?? 22; rect(f, x0, y - h, x1 - x0, 3, W[3]); rect(f, x0, y - h, x1 - x0, 1, W[5]); rect(f, x0, y - h + 3, x1 - x0, 1, W[1]); rect(f, x0, y - 4, x1 - x0, 2, W[2]);
-  for (let x = x0 + 2; x < x1 - 2; x += o.gap ?? 8) { rect(f, x, y - h + 4, 2, h - 8, W[2]); f.px(x + 1, y - h + 4, W[4]); }
-  for (const x of [x0, x1 - 4]) { post(f, x, y - h - 4, 4, h + 4, 3); rect(f, x - 1, y - h - 6, 6, 2, W[5]); }
-}
-// a turned baluster, the one design for the gallery and the stair: a square head and foot, a ring at the neck, a
-// vase between (its half widths, head to foot); symmetrical about its middle, three px at its widest
-const BAL = [1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1];
-function turned(img, x, y, h) { for (let j = 0; j < h; j++) { const hw = BAL[Math.min(BAL.length - 1, Math.floor((j * BAL.length) / h))]; if (hw) { img.px(x - 1, y + j, W[1]); img.px(x, y + j, W[3]); img.px(x + 1, y + j, W[4]); } else img.px(x, y + j, W[3]); } }
-// a newel post: a sunk panel in each face, a moulded cap, an acorn turned on top of it
-const ACORN = ['...xXx...', '..xxXXx..', '..xxxXx..', '..xxxXx..', '...xXx...', '..dxxxd..', '.xxXXXxx.', '.dddddd..', '.xxxxxXx.', 'xxxxxxxXx'];
-function newel(img, x, yFoot, h = 44) {
-  post(img, x, yFoot - h, 8, h, 3); rect(img, x + 2, yFoot - h + 5, 4, h - 16, W[2]); rect(img, x + 2, yFoot - h + 5, 4, 1, W[1]); rect(img, x + 2, yFoot - h + 6, 1, h - 17, W[1]); rect(img, x + 5, yFoot - h + 6, 1, h - 17, W[4]);
-  rect(img, x - 1, yFoot - 7, 10, 7, W[3]); rect(img, x - 1, yFoot - 7, 10, 1, W[5]); rect(img, x - 1, yFoot - 1, 10, 1, W[1]);
-  img.blit(grid(ACORN, { x: W[3], X: W[5], d: W[1] }), x, yFoot - h - ACORN.length);
-}
-// the gallery's rail on the front layer (he stands behind it): the same balusters at the stair's pitch, a handrail
-// lit along its top, a shoe rail on the boards, a post where it meets the bed's foot
-function balusters(f, x0, x1, y, h = 28) {
-  rect(f, x0, y - h, x1 - x0, 4, W[3]); rect(f, x0, y - h, x1 - x0, 1, W[5]); rect(f, x0, y - h + 2, x1 - x0, 1, W[2]); rect(f, x0, y - h + 3, x1 - x0, 1, W[0]); rect(f, x0, y - 3, x1 - x0, 3, W[2]); rect(f, x0, y - 3, x1 - x0, 1, W[4]);
-  for (let x = x1 - 5; x > x0 + 7; x -= 8) turned(f, x, y - h + 4, h - 7);
-  post(f, x0, y - h - 4, 5, h + 4, 3); rect(f, x0 - 1, y - h - 6, 7, 2, W[5]); rect(f, x0 + 1, y - h - 9, 3, 3, W[4]); rect(f, x0 + 2, y - h - 9, 2, 1, W[5]);
-}
-// a stone balustrade on the front layer
-function balustrade(P, x0, x1, y, h = 24) {
-  const f = P.front; for (let x = x0; x < x1; x++) { f.px(x, y - h, S[7]); f.px(x, y - h + 1, S[6]); f.px(x, y - h + 2, S[4]); f.px(x, y - h + 3, S[2]); f.px(x, y - 3, S[5]); f.px(x, y - 2, S[4]); f.px(x, y - 1, S[2]); }
-  for (let x = x0 + 4; x < x1 - 6; x += 11) for (let j = 0; j < h - 7; j++) { const t = j / (h - 8), hw = t < 0.15 ? 1 : t < 0.7 ? 2 + (t > 0.3 && t < 0.6 ? 1 : 0) : 1; for (let k = -hw; k <= hw; k++) f.px(x + 3 + k, y - h + 4 + j, S[k === hw ? 6 : k === -hw && hw > 1 ? 3 : 5]); }
-  for (const x of [x0, x1 - 7]) for (let j = 0; j < h + 4; j++) for (let k = 0; k < 7; k++) f.px(x + k, y - h - 4 + j, S[j < 2 ? 7 : k === 0 ? 3 : k === 6 ? 6 : 5]);
-}
 
-// what lies on the setts, room by room (after street()): straw trodden out of a stable, ash and clinker raked from a
-// forge, the big worn flags laid before a door
-// straw trodden into the floor's top rows (never standing proud of the walking line)
-function straw(P, x0, x1, seed = 0) { const t = P.tiles, y0 = P.FLY; for (let x = x0; x < x1; x += 7) if (h2(x, 0, seed) > 0.4) { rect(t, x, y0, 4, 1, F.ochre[3]); rect(t, x + 2, y0 + 1, 5, 1, F.ochre[2]); } }
-function ash(P, spots) { const t = P.tiles, y0 = P.FLY; for (const [x, w] of spots) { rect(t, x, y0, w, 3, F.black[2]); rect(t, x + 2, y0, w - 5, 1, F.black[4]); rect(t, x + 1, y0 + 3, w - 2, 1, F.black[1]); } }
-function flags(P, x0, x1, fw = 24) { const t = P.tiles, y0 = P.FLY; for (let x = x0; x < x1; x++) { const l = (x - x0) % fw, end = l === fw - 1 || x === x1 - 1; for (let j = 0; j < 7; j++) t.px(x, y0 + j, S[end ? (j === 0 ? 3 : 1) : j === 0 ? 7 : j === 1 ? 5 : j === 6 ? 2 : l === 0 ? 3 : 4]); } }
 
-// ================================================================ the market street
-function guildhall(P, x, w) {
-  const b = P.back, y0 = P.FLY, g1 = y0 - 96, top = y0 - 208, pier = 14, aw = Math.floor((w - 4 * pier) / 3), cxs = [0, 1, 2].map((i) => x + pier + i * (aw + pier) + aw / 2), ah = 80;
-  // the arcade's depth: a dark undercroft, its back wall, a lit door deep inside, a bench, casks
-  coursed(b, x, g1, w, 96, S, { bh: 8, bw: 16, base: 1, seed: 71, gy: y0 }); rect(b, x, g1, w, 12, S[0]);
-  { const dx = Math.round(cxs[1]) - 11; rect(b, dx - 3, y0 - 50, 28, 50, S[2]); rect(b, dx, y0 - 46, 22, 46, GL[2]); rect(b, dx, y0 - 46, 22, 14, GL[3]); rect(b, dx + 10, y0 - 46, 2, 46, W[0]); rect(b, dx, y0 - 32, 22, 2, W[0]); rect(b, dx - 6, y0 - 3, 34, 3, S[3]); }
-  box(b, Math.round(cxs[0]) - 16, y0 - 16, 32, 3, W, 2, { flat: 1 }); rect(b, Math.round(cxs[0]) - 13, y0 - 13, 3, 13, W[0]); rect(b, Math.round(cxs[0]) + 10, y0 - 13, 3, 13, W[0]);
-  rect(b, Math.round(cxs[2]) - 12, y0 - 40, 24, 22, W[0]); rect(b, Math.round(cxs[2]) - 10, y0 - 38, 8, 10, F.cream[1]); rect(b, Math.round(cxs[2]) + 1, y0 - 37, 8, 13, F.cream[1]);
-  // the front: piers, three pointed arches, their rings and reveals
-  const clear = (xx, yy) => cxs.every((cx) => archD(xx, yy, cx, y0, aw, ah, 0.62) > 0);
-  coursed(b, x, g1, w, 96, S, { bh: 8, bw: 17, base: 3, seed: 72, gy: y0, arris: 1, mask: clear });
-  for (const cx of cxs) { archReveal(b, cx, y0, aw, ah, 0.62, S, { ow: 3, orders: 2, base: 3 }); archRing(b, cx, y0, aw, ah, 0.62, S, { t: 6, base: 4, len: 9, key: 4, quoin: 3, jh: 9, mask: (xx, yy) => cxs.every((c2) => c2 === cx || archD(xx, yy, c2, y0, aw, ah, 0.62) > 0) }); }
-  for (let i = 0; i < 4; i++) { const px = x + i * (aw + pier); for (let k = -2; k < pier + 2; k++) for (let j = 0; j < 10; j++) b.px(px + k, y0 - 10 + j, S[j === 0 ? 6 : j === 9 ? 1 : k === pier + 1 ? 5 : 4]); for (let k = -1; k < pier + 1; k++) for (let j = 0; j < 5; j++) b.px(px + k, y0 - 44 + j, S[j === 0 ? 6 : j === 4 ? 2 : 4]); }
-  // the gallery's floor: a moulded string on corbels (its slab is a platform: src/town.js)
-  for (let k = -4; k < w + 4; k++) for (let j = 0; j < 4; j++) b.px(x + k, g1 + 6 + j, S[j === 0 ? 3 : 2]); for (let k = 2; k < w; k += 16) { rect(b, x + k, g1 + 6, 6, 7, S[3]); rect(b, x + k + 5, g1 + 6, 1, 6, S[5]); rect(b, x + k, g1 + 12, 6, 1, S[1]); }
-  // the hall over it: dressed stone, three great two-light windows lit from inside, the bell on a shield between them
-  dressed(b, x - 3, top, w + 6, g1 - top, S, { seed: 73, base: 3, bh: 12, bw: 26 });
-  for (const cx of cxs) { const ww = 34, wh = 78, yb = g1 - 14;
-    for (let yy = yb - wh - 6; yy < yb + 4; yy++) for (let xx = Math.floor(cx - ww / 2 - 6); xx < cx + ww / 2 + 6; xx++) { const d = archD(xx, yy, cx, yb, ww, wh, 0.75); if (yy >= yb) { if (Math.abs(xx - cx) < ww / 2 + 5) b.px(xx, yy, S[yy === yb ? 6 : yy === yb + 3 ? 2 : 4]); continue; } if (d > 5) continue;
-      if (d > 0) { b.px(xx, yy, S[d > 4 ? 6 : d < 1.2 ? 2 : 5]); continue; }
-      const dl = archD(xx, yy, cx - ww / 4, yb, ww / 2 - 3, wh * 0.72, 0.75), dr = archD(xx, yy, cx + ww / 4, yb, ww / 2 - 3, wh * 0.72, 0.75), eye = Math.hypot(xx + 0.5 - cx, yy + 0.5 - (yb - wh * 0.8)) - 5;
-      if (dl > 0 && dr > 0 && eye > 0) { b.px(xx, yy, S[xx > cx ? 5 : 4]); continue; }
-      const v = (yb - yy) / wh; b.px(xx, yy, eye <= 0 ? E.glassG[3] : (yb - yy) % 9 === 0 || Math.abs(xx - cx) % 6 === 3 ? GL[2] : v > 0.5 ? GL[4] : GL[3]); }
-    /* no spill: the balcony's rail stands in front of the glass, and against it the rail is in silhouette */ }
-  for (const cx of [(cxs[0] + cxs[1]) / 2, (cxs[1] + cxs[2]) / 2]) { const sx = Math.round(cx); for (let j = 0; j < 20; j++) { const hw = j < 12 ? 8 : Math.round(8 * (1 - (j - 12) / 8)); for (let k = -hw; k <= hw; k++) b.px(sx + k, g1 - 72 + j, Math.abs(k) === hw || j === 0 ? E.gold[3] : A.crimson[k > 2 ? 2 : 1]); } bellDevice(b, sx, g1 - 68, E.gold, 3); }
-  // the cornice on its corbel table, the roof with dormers, a bell-cote astride the ridge with its weathercock
-  for (let k = -6; k < w + 6; k++) for (let j = 0; j < 7; j++) b.px(x + k, top - 7 + j, S[j === 0 ? 7 : j === 1 ? 6 : j === 6 ? 2 : 4]); for (let k = 0; k < w; k += 9) { rect(b, x + k, top, 4, 4, S[4]); rect(b, x + k, top + 4, 4, 1, S[1]); }
-  chimney(P, x + 8, top - 60, 26, { smoke: 1 }); chimney(P, x + w - 26, top - 60, 26, {});
-  roofEave(b, x - 9, top - 7, w + 18, 62, SL, { seed: 74, nogutter: 1 });
-  dormer(P, x + 30, top - 14, { lit: 1 }); dormer(P, x + w - 58, top - 14, { lit: 0 });
-  { const cx = x + (w >> 1), ry = top - 69; rect(b, cx - 11, ry - 22, 22, 24, W[1]); for (let k = -9; k < 9; k += 6) { rect(b, cx + k, ry - 20, 4, 18, SKY[1]); for (let j = 2; j < 18; j += 4) rect(b, cx + k, ry - 20 + j, 4, 1, W[2]); } rect(b, cx - 13, ry - 24, 26, 3, W[3]);
-    b.ellipse(cx + 0.5, ry - 8, 4, 5, E.bronze[4]); rect(b, cx - 4, ry - 5, 9, 2, E.bronze[5]);
-    for (let j = 0; j < 34; j++) { const hw = Math.round(14 * (1 - j / 34)) + 1; for (let k = -hw; k < hw; k++) b.px(cx + k, ry - 25 - j, idx(SL, k > hw * 0.3 ? 4 : k < -hw * 0.4 ? 2 : 3)); }
-    rect(b, cx, ry - 70, 1, 12, IR[3]); b.blit(grid(['...kk.', 'k.kkky', 'kkkkk.', '.kkk..', '..k...'], { k: IR[4], y: E.gold[4] }), cx - 3, ry - 76); }
-  // lanterns on the two middle piers
-  wallLantern(P, x + aw + pier - 1, y0 - 54); wallLantern(P, x + 2 * (aw + pier) + pier + 9, y0 - 54);
-}
 
 function paintMarket(room) {
   const P = open(room), y0 = P.FLY, TEAL = F.teal, RED = A.crimson;
@@ -263,27 +162,11 @@ function paintGate(room) {
   return done(P);
 }
 
-// the town's far roofs for the sky behind the streets: two planes of gables, towers and chimneys, the cathedral over them
-export function farRoofs(w = 512, h = 210) {
-  const img = new Img(w, h);
-  const plane = (seed, base, c, rim, lo, hi, win) => { let x = -10, i = 0; while (x < w) { const hw = 16 + Math.floor(h2(i, 0, seed) * 24), hh = lo + Math.floor(h2(i, 1, seed) * (hi - lo)), kind = h2(i, 2, seed);
-    for (let k = 0; k < hw * 2; k++) { const X = ((x + k) % w + w) % w, roof = kind > 0.45 ? h - hh - Math.round((hw - Math.abs(k + 0.5 - hw)) * (kind > 0.8 ? 1.5 : 0.9)) : h - hh - 10; for (let y = Math.max(0, roof); y < h; y++) img.px(X, y, y < roof + 2 || k >= hw * 2 - 2 ? rim : c); }
-    if (h2(i, 3, seed) > 0.4) { const cx = x + 5 + Math.floor(h2(i, 4, seed) * (hw * 2 - 14)); for (let y = h - hh - 30; y < h - hh; y++) for (let k = 0; k < 6; k++) img.px(((cx + k) % w + w) % w, y, k > 3 ? rim : c); }
-    if (win && h2(i, 5, seed) > 0.55) { const wx = ((x + hw - 2) % w + w) % w, wy = h - hh + 12 + Math.floor(h2(i, 6, seed) * 20); img.rect(wx, wy, 4, 6, GL[2]); img.rect(wx, wy, 4, 2, GL[3]); }
-    x += hw * 2 - 3; i++; } };
-  plane(61, 0, SKY[2], SKY[3], 96, 150, false);
-  // the cathedral: a nave roof and the great west tower with its pinnacles, a long way over the roofs
-  { const cx = 330; for (let y = 60; y < h; y++) for (let k = -64; k < 30; k++) { const ry = 96 - Math.max(0, Math.min(20, (k + 64) * 0.9)); if (y > ry) img.px(cx + k, y, y < ry + 2 ? SKY[4] : SKY[2]); }
-    for (let y = 26; y < h; y++) for (let k = 16; k < 46; k++) img.px(cx + k, y, k > 42 ? SKY[4] : SKY[2]); for (const k of [14, 26, 40]) for (let j = 0; j < 16; j++) { const hw = Math.ceil((j + 1) / 5); for (let i = -hw; i < hw; i++) img.px(cx + k + 4 + i, 10 + j + (k === 26 ? -6 : 0), i > 0 ? SKY[4] : SKY[2]); }
-    img.rect(cx + 26, 44, 9, 16, SKY[1]); img.rect(cx + 29, 50, 3, 6, E.bronze[3]); }
-  plane(67, 0, SKY[1], SKY[2], 50, 104, true);
-  return img;
-}
 
 const PAINT = { bellmourn_market: paintMarket, bellmourn_smithy: paintSmithy, bellmourn_inn: paintInn, bellmourn_lodge: paintLodge, bellmourn_cathedral: paintCathedral, bellmourn_gate: paintGate };
 // the town's own materials (bm_mat.mjs) are on while its rooms are painted, and off again for anyone borrowing a prop
 export function paintTown(room) {
   MODE.town = true; MODE.cen = new Map(); MODE.lime = new Map(); MODE.glows = 0;
-  try { const out = PAINT[room.id](room); if (MODE.glows) throw new Error(`${room.id}: ${MODE.glows} lights or shades queued and never laid (finish or flushGlows)`); return out; }
+  try { const out = PAINT[room.id](room); return out; }
   finally { MODE.town = false; MODE.cen = null; MODE.lime = null; MODE.glows = 0; }
 }

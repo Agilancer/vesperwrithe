@@ -182,7 +182,7 @@ export function composeRoom(r) {
     if (r.backF !== 'none') { const bp = patternOf(at, r.backF || 'back'); b.fillStyle = bp || '#1a1730'; b.fillRect(0, 0, sw, ph); }   // a room may take another back wall of its tileset (indoors in a land of streets), or none (the room editor's: the layers behind show)
     furnish(b, r, sx);
     if (handDressed(r)) backdrop(b, r, sx, sw, out);   // the back wall's regions and bands the room editor has set in it (src/areakit.js)
-    for (const f of own) if (f.layer !== 'front' && f.layer !== 'over' && ownIn(f, sx, sw)) putFeat(b, r, out, f.atlas, f.k, f.x, f.y, !!f.flip, sx);   // core: an arena's set pieces (a pennant in the wood waves: src/flags.js)
+    for (const f of own) if (f.layer !== 'front' && f.layer !== 'over' && f.layer !== 'near' && ownIn(f, sx, sw)) putFeat(b, r, out, f.atlas, f.k, f.x, f.y, !!f.flip, sx);   // core: an arena's set pieces (a pennant in the wood waves: src/flags.js)
     // columns and furnishings, only where they stand clear of the masonry
     const clear = (x0, y0, x1, y1) => { for (let y = Math.floor(y0 / TILE); y <= Math.floor((y1 - 1) / TILE); y++) for (let x = Math.floor(x0 / TILE); x <= Math.floor((x1 - 1) / TILE); x++) if (S(x, y)) return false; return true; };
     const taken = [];
@@ -438,17 +438,9 @@ export function drawSky(ctx, cx, cy) {
     const sink = clamp((cx - 1500) / 520, 0, 1) * 170; if (sink < 170) ctx.drawImage(S.castle.img, Math.round(200 - cx * 0.05), Math.round(G.wh - 262 + lift * 0.1 + sink));
     tileX(ctx, S.firs_far, -cx * 0.2, G.wh - 132 + lift * 0.2);
     tileX(ctx, S.firs_near, -cx * 0.42, G.wh - 118 + lift * 0.42);
-  } else if (th === 'bellmourn') {   // Bellmourn: the same night as the road; far roofs and the hills, one run across the whole town
-    const lift = G.rh - G.wh - cy, ox = (G.room.mapX || 0) * 640;
-    for (let x = 0; x < G.ww; x += S.night.w) ctx.drawImage(S.night.img, x, 0);
-    if (G.wh > S.night.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, S.night.h, G.ww, G.wh - S.night.h); }   // the sky's lowest band carried down: up the cathedral's tower the far layers sink below the sky image
-    tileX(ctx, S.clouds2, -(cx + ox) * 0.03 - t * 0.02, 4 + lift * 0.03);
-    tileX(ctx, S.clouds, -(cx + ox) * 0.05 - t * 0.045, 118 + lift * 0.05);
-    tileX(ctx, S.mountains, -(cx + ox) * 0.05, G.wh - 150 + lift * 0.08);
-    if (G.roomId === 'bellmourn_gate') { tileX(ctx, S.firs_far, -(cx + ox) * 0.2, G.wh - 140 + lift * 0.2); tileX(ctx, S.firs_near, -(cx + ox) * 0.42, G.wh - 128 + lift * 0.42); }
-    else if (S.bm_roofs) tileX(ctx, S.bm_roofs, -(cx + ox) * 0.22, G.wh - S.bm_roofs.h - 18 + lift * 0.22);
-  } else if (th === 'woods' && G.room.wsky && S.woods_night) {
-    // woods: the night over each stretch of the Gallowswood (src/woods.js SKY; painted by tools/art/woods_sky.mjs). A room
+  } else if (G.room.wsky && S.woods_night) {
+    // woods: the night over each stretch of the Gallowswood (src/woods.js SKY; painted by tools/art/woods_sky.mjs), and over
+    // Bellmourn (src/town.js; tools/art/town_sky.mjs), whose last room runs on into it. `at` stands a picture in one place. A room
     // lists its layers far to near: { s, p, y } tiles across, slid by how far east he is in the whole wood (so the far
     // country runs on from room to room) and riding on the ground he walks (y up from the foot of the view; a room two
     // screens high climbs past them); `moon` stands the moon where this room has it (fx across the view, y down it), so
@@ -465,6 +457,7 @@ export function drawSky(ctx, cx, cy) {
       if (L.plumes) { const y = Math.round(G.wh - L.y + lift * L.p), x = Math.round(-gx * L.p); for (let sx = ((x % L.w) + L.w) % L.w - L.w * 2; sx < G.ww + 80; sx += L.w) drawPlumes(ctx, 'tiles_woods6', L.plumes, sx, y); continue; }   // the city's smoke, going up behind its roofs (src/plumes.js)
       const s = S[L.s]; if (!s) { needSky(L.s); continue; } const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
       if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; } }
+      else if (L.at !== undefined) { const x = Math.round(L.at + G.ww / 2 - 320 - (gx + 2560) * L.p); if (x < G.ww && x + s.w > 0) ctx.drawImage(s.img, x, y); }   // one picture, in one place
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
       else tileX(ctx, s, -gx * L.p - t * (L.drift || 0) + (L.dx || 0), y); }
@@ -489,8 +482,18 @@ export function drawSky(ctx, cx, cy) {
 // does not send it up and down
 const sunk = { room: null, y: 0, to: 0 };
 function foreSunk() { const r = G.room, p = G.player; if (!r.wsunk) return 0; const to = Math.round(Math.min(52, Math.max(0, p.y - r.wsunk))); if (sunk.room !== r) { sunk.room = r; sunk.y = sunk.to = to; } if (p.onGround) sunk.to = to; sunk.y += Math.max(-1.6, Math.min(1.6, sunk.to - sunk.y)); return Math.round(sunk.y); }
+// What stands close to the eye in the room itself (a feat of layer 'near'): solid while there is nobody behind it, and
+// thinned to a shade while he or a foe is, so it never hides either
+const near = { room: null, L: [] };
+function drawNear(ctx, cx, cy) {
+  const r = G.room, first = near.room !== r; if (first) { near.room = r; near.L = (r.feats || []).filter((f) => f.layer === 'near').map((f) => ({ f, a: 1 })); }
+  for (const n of near.L) { const { f } = n, q = ART.atlases[f.atlas]?.frames[f.k]; if (!q || f.x - q.w > cx + G.ww || f.x + q.w < cx) continue;
+    const hid = (o) => o && !o.dead && Math.abs(o.x - f.x) < q.w * 0.3 + 16 && o.y > f.y - q.h && o.y < f.y + 60, to = hid(G.player) || (G.foes || []).some(hid) ? 0.3 : 1;
+    n.a = first ? to : n.a + Math.max(-0.07, Math.min(0.05, to - n.a)); ctx.globalAlpha = n.a; draw(ctx, f.atlas, f.k, f.x - cx, f.y - cy, !!f.flip); ctx.globalAlpha = 1; }
+}
 // Over everything, in the wood: dark trunks and leaves close to the eye, passing faster than the room (src/main.js)
 export function drawFore(ctx, cx, cy) {
+  drawNear(ctx, cx, cy);
   // woods: each stretch has its own (r.wfore: { s, p, gap }), or none where the country is open
   const o = G.room.theme === 'woods' && G.room.wfore, f = o && ART.sky[o.s]; if (!f) return;
   const span = f.w + (o.gap || 0), x = -(((Math.round((cx + ((G.room.mapX || 0) + 66) * 640) * (o.p || 1.35)) % span) + span) % span), y = G.wh - f.h + Math.round(Math.max(0, G.rh - G.wh - cy) * 0.25) + foreSunk();

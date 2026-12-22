@@ -7,7 +7,7 @@ import { TILE } from '../../src/rooms.js';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, SKY = E.sky, FL = E.flame, ER = E.earth;
 
 // ---------------------------------------------------------------- lamplight, told to the room before anything is painted, so every wall knows it
-export function lampsAt(P, xs, h = 104) { for (const x of xs) P.lamps.push({ x, y: P.FLY - h + 10, z: 26, r: 112, k: 1.05 }, { x, y: P.FLY - 8, z: 30, r: 70, k: 0.4 }); }
+export function lampsAt(P, xs, h = 104) { for (const x of xs) (P.moths ||= []).push([x, P.FLY - h + 10]) && P.lamps.push({ x, y: P.FLY - h + 10, z: 26, r: 112, k: 1.05 }, { x, y: P.FLY - 8, z: 30, r: 70, k: 0.4 }); }
 const HEAD = ['........y........', '........i........', '.......iIi.......', '......iiIIi......', '.....iiiIIIi.....', '....iiiiIIIIi....', '...iiiiiIIIIIi...', '..kkkkkkkIIIIII..', '...kwwwkgWWWkI...', '...kwggkgYWWkI...', '...kwgYkYYYWkI...', '....kgYkYYYWk....', '....kgYkYYYWk....', '....kgYkYYgWk....', '....kwgkgYgWk....', '.....kwkgggk.....', '.....kwkwggk.....', '.....iiiIIIi.....', '......iiIIi......', '.......iIi.......', '....i..iIi..i....', '....ii.iIi.iI....', '.....iiiIiiI.....', '.......iIi.......'];
 export function lamp(P, x, o = {}) { const h = o.h ?? 104, y0 = o.y0 ?? P.FLY, K = new Town({ ...P, lamps: [] }, x - 24, y0 - h - 14, 48, h + 14), X = 24, f = h + 14, top = 14;
   K.slab(quad(X - 8, f - 5, 17, 5), M.dressed, { z: 14, bev: 1.6 }); K.slab([[X - 6, f - 5], [X + 6, f - 5], [X + 4, f - 17], [X - 4, f - 17]], M.iron, { z: 15, bev: 2, h: 2.4 }); K.slab(quad(X - 5, f - 19, 11, 3), M.iron, { z: 17, bev: 1.2 });

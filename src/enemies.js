@@ -17,7 +17,7 @@ import { gift, stat, grant, found, loot, onKill, reserve, iconOf, owns, pickTier
 import { ALL_IDS } from './gear.js';
 import { clearFlames } from './flames.js';
 import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
-import { updateFolk, drawFolk, townTick, drawTownBack, updatePell } from './folk.js';
+import { updateFolk, drawFolk, townTick, updatePell } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 import { plaquesIn, codexAdd } from './lore.js';
 import { chestLook, chestFrame, besideCandle } from './chests.js';
@@ -584,7 +584,7 @@ export function updateEnemies() {
 }
 
 export function drawProps(ctx, cx, cy) {
-  const P = ART.atlases.props.anims; drawTownBack(ctx, cx, cy);
+  const P = ART.atlases.props.anims;
   for (const e of G.ents) {
     const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
     if (e.type === 'candle') { if (e.broken) continue; draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - 29); }

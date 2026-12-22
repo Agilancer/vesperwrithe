@@ -14,6 +14,7 @@ import { bakeTiles, bakeGates } from './art/tiles.mjs';
 import { bakeDoors } from './art/door.mjs';
 import { KINDS, GEN, leafOf, leafKey } from '../src/doorkinds.js';
 import { bakeWoods, bakeWoodsSky, skyMeta } from './art/woods.mjs';
+import { bakeTownSky } from './art/town_sky.mjs';
 import * as V from './art/env.mjs';
 import { ENV as E, ZOMBIE as ZR, HERO as HR, ARMS as AR, FOLK as FK, FOES_GARRISON as FG } from './art/palette.mjs';
 import { bakePacks } from './bake_packs.mjs';
@@ -53,7 +54,7 @@ for (const [th, t] of Object.entries(bakeWoods())) saveAtlas('tiles_' + th, t.at
 // frames <room>_<n>_<layer> in the `pools` atlas, and rooms[id].pools = [{ at: [candle x, y], x, y, back, tiles }].
 const pools = new Atlas(1024), poolMeta = {};
 const layers = (id, painted) => {
-  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [], pools: [], ...(painted.smoke ? { smoke: painted.smoke } : {}) };
+  const r = { w: painted.back.w, h: painted.back.h, layers: {}, lights: painted.lights || [], pools: [], ...(painted.smoke ? { smoke: painted.smoke } : {}), ...(painted.air ? { air: painted.air } : {}) };
   const candles = ROOMS[id].ents.filter((e) => e.type === 'candle');
   (painted.pools || []).forEach((p, n) => { const o = { at: [candles[n].x, candles[n].y], x: p.x, y: p.y };
     for (const [k, im] of Object.entries(p.layers)) { o[k] = `${id}_${n}_${k}`; pools.add(o[k], im, { ox: 0, oy: 0 }); }
@@ -96,7 +97,7 @@ sky('castle', V.farCastle(), {});
 sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], E.sky[4]], base: 1, gap: 11, hMin: 18, hVar: 20, ground: 34, mist: 26 }), {});
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
 sky('nave', hallFar(), {});
-sky('bm_roofs', town.farRoofs(), {});
+for (const [k, im] of Object.entries(bakeTownSky())) sky(k, im, { lazy: true });   // Bellmourn's hill, its minster and the nearer roofs (src/town.js names them)
 for (const [k, im] of Object.entries(bakeWoodsSky())) sky(k, im, skyMeta(k));   // the night wood, far to near, and the trunks before it
 for (const [n, img] of phobosSkies()) sky(n, img, {});   // the city's skyline: its wall, the castle over it, each district's roofs
 

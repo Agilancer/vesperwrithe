@@ -3,7 +3,7 @@
 // (folk_smith), with what moves round them: the bar's heat, sparks off the anvil, steam off the trough, the coals'
 // glow, the bellows, his pink scarf's tails, chimney smoke, and the balloons of what they say as Lord Straker passes.
 // Ents are { type: 'folk', who } (src/town.js); src/enemies.js calls updateFolk / drawFolk for each, and townTick /
-// drawTownBack / drawTownFront once a frame.
+// drawTownFront once a frame.
 import { drawFire, smith } from './hearths.js';
 import { G } from './state.js';
 import { ART, draw, need, atlasMeta } from './assets.js';
@@ -92,7 +92,7 @@ export function updatePell(e) {
 const SCRIPT = [['pump', 3], ['draw'], ['walk', 'anvil'], ['set'], ['strike', 4], ['turnbar'], ['strike', 3], ['rest'], ['walk', 'forge'], ['reheat'], ['pump', 2], ['draw'], ['walk', 'anvil'], ['set'], ['strike', 4], ['rest'], ['walk', 'trough'], ['quench'], ['inspect'], ['walk', 'rack'], ['rack'], ['walk', 'forge']];
 const FACE = { forge: -1, anvil: 1, trough: 1, rack: 1 };
 const heatCol = (h) => (h > 0.86 ? ['#fff4c0', '#ffd850'] : h > 0.66 ? ['#ffd850', '#ff9a28'] : h > 0.46 ? ['#ff9a28', '#e8581c'] : h > 0.26 ? ['#e8581c', '#a02a18'] : h > 0.1 ? ['#a02a18', '#5a2028'] : ['#6c6b80', '#383747']);
-const fx = { sparks: [], steam: [], smoke: [] };
+const fx = { sparks: [], steam: [] };
 
 function smithStart(e) {
   Object.assign(e, { sx: e.x, home: e.x, si: 0, rep: 0, face: -1, heat: 0.3, bar: 'coals', hammer: false, racked: 0, scarf: [], scarf2: [], mode: 'work' });
@@ -219,23 +219,17 @@ function drawSmith(ctx, e, cx, cy) {
   if (e.bar === 'held' && F.bar) { const b = F.bar; bar(ctx, X(b[0]) - cx, e.y + b[1] - cy, X(b[2]) - cx, e.y + b[3] - cy, e.heat, e.clip === 'quench' ? e.y + SMITHY.water[1] - cy : 1e9); if (e.heat > 0.5) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, X((b[0] + b[2]) / 2) - cx, e.y + (b[1] + b[3]) / 2 - cy, 6, '#5a2208', '#2a0c04'); ctx.globalCompositeOperation = 'source-over'; } }
 }
 
-// ---------------------------------------------------------------- the town's air: sparks, steam, chimney smoke
+// ---------------------------------------------------------------- the smithy's air: sparks and steam (the rest of the town's: src/townair.js)
 let lastRoom = null;
 export function townTick() {
   const r = G.room; if (G.roomId !== lastRoom) { lastRoom = G.roomId; townReset(); } if (!r || !r.town) return;
   for (const s of fx.sparks) { s.t++; s.x += s.vx; s.y += s.vy; s.vy += 0.16; s.vx *= 0.97; if (s.y > G.rh - 2 * 16) { s.y = G.rh - 2 * 16; s.vy *= -0.3; s.vx *= 0.5; } }
   fx.sparks = fx.sparks.filter((s) => s.t < s.life);
-  for (const m of [...fx.steam, ...fx.smoke]) { m.t++; m.x += m.vx; m.y += m.vy; m.vy *= 0.992; m.vx += 0.004; m.s += 0.022; }
-  fx.steam = fx.steam.filter((m) => m.t < m.life); fx.smoke = fx.smoke.filter((m) => m.t < m.life);
-  const sm = (G.art && G.art.smoke) || []; sm.forEach(([x, y], i) => { if ((G.tick + i * 37) % 46 === 0) fx.smoke.push({ x: x + rnd(-1, 1), y, vx: rnd(0.05, 0.25), vy: rnd(-0.45, -0.3), s: 0, t: 0, life: irnd(160, 240) }); });
+  for (const m of fx.steam) { m.t++; m.x += m.vx; m.y += m.vy; m.vy *= 0.992; m.vx += 0.004; m.s += 0.022; }
+  fx.steam = fx.steam.filter((m) => m.t < m.life);
 }
-export function townReset() { fx.sparks.length = 0; fx.steam.length = 0; fx.smoke.length = 0; }
+export function townReset() { fx.sparks.length = 0; fx.steam.length = 0; }
 const puff = (ctx, m, cx, cy) => { const si = Math.min(3, Math.floor(m.s)), st = Math.min(3, Math.floor((m.t / m.life) * 4)); draw(ctx, 'folk_smith', `steam_${si}_${st}`, m.x - cx, m.y - cy); };
-// behind the folk: chimney smoke (it rises behind the roofs' fronts, so it is drawn early and faint)
-export function drawTownBack(ctx, cx, cy) {
-  const r = G.room; if (!r || !r.town || !fx.smoke.length || !need('folk_smith')) return;
-  ctx.globalAlpha = 0.55; for (const m of fx.smoke) puff(ctx, m, cx, cy); ctx.globalAlpha = 1;
-}
 // in front of everything but the HUD: the steam, the sparks, the balloons
 export function drawTownFront(ctx, cx, cy) {
   const r = G.room; if (!r) return;

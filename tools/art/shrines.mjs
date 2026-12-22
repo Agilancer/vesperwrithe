@@ -9,6 +9,7 @@
 // Preview: node tools/art/shrines.mjs out.png
 import { Img, C, clamp, lerp, hash } from './px.mjs';
 import { ENV as E, INK } from './palette.mjs';
+import { saveTown, warpTown } from './town_shrines.mjs';   // Bellmourn's own, in the town's stone
 
 const S = E.stone, I = E.iron, B = E.blood, GR = E.glassR, ICE = E.ice, G = E.gold, CP = E.carpet;
 const ix = (R, i) => R[clamp(i, 0, R.length - 1)];
@@ -66,25 +67,6 @@ function font(img, cx, y0, o = {}) {
   for (const s of [-1, 1]) { let px = cx + s * 17, py = y0 - 34; for (let k = 0; k < 30; k++) { const t = k / 29, x = Math.round(cx + s * (17 + Math.sin(t * Math.PI) * 5 - t * 9)), y = y0 - 34 - k; img.px(x, y, ix(I, s > 0 ? 4 : 3)); img.px(x - s, y, ix(I, s > 0 ? 3 : 2)); if (k % 9 === 5) { img.px(x + s, y, I[3]); img.px(x + s * 2, y - 1, I[4]); } px = x; py = y; } img.px(px - s, py - 1, I[5]); img.px(px - s, py - 2, I[4]); }
 }
 function saveCastle() { const img = new Img(64, 72); font(img, 32, 72); img.outline(INK); return img; }
-// Bellmourn's: the font stands before a stele of the town's grey stone, gabled, with a hollow cut for the shard
-function saveTown() {
-  const img = new Img(72, 104), cx = 36, y0 = 104;
-  blockT(img, cx - 30, y0 - 4, 60, 4, S, 3, 4, true); blockT(img, cx - 26, y0 - 8, 52, 4, S, 4, 5, true);
-  // the stele in courses of 12, two stones to a course or three, alternately: each stone's top arris lit (the west half
-  // only where the moon is behind it), a worn corner, and pairs of pits on the lowest courses
-  for (let y = 8; y < y0 - 8; y++) for (let x = cx - 16; x < cx + 16; x++) {
-    if (y < 24 && Math.abs(x + 0.5 - cx) > (y - 6) * 0.9) continue;                          // the gable
-    const hollow = Math.abs(x + 0.5 - cx) < 9 && y > 30 && y < 66 && (y > 39 || Math.hypot(x + 0.5 - cx, y - 39) < 9), i = x - (cx - 16);
-    const course = Math.floor(y / 12), ly = y % 12, J = course & 1 ? [10, 21] : [16], n = J.filter((q) => q <= i).length, s0 = n ? J[n - 1] + 1 : 0;
-    const joint = ly === 0 || J.includes(i), worn = ly === 1 && i === s0 && hash(n, course, 41) > 0.5, pit = course >= 6 && ly > 2 && ly < 10 && hash(x >> 1, y, 42) < 0.05;
-    img.px(x, y, hollow ? ix(S, Math.abs(x + 0.5 - cx) > 7 || y < 33 ? 0 : 1) : ix(S, i > 29 ? 6 : i < 2 ? 2 : joint || worn || pit ? 3 : ly === 1 && (i > 12 || hash(n, course, 43) > 0.5) ? 5 : 4));
-  }
-  for (let x = cx - 18; x < cx + 18; x++) { img.px(x, 68, S[6]); img.px(x, 69, S[3]); }                       // the sill under the hollow
-  for (let k = 0; k < 16; k++) { img.px(cx - 1 - k, 8 + Math.round(k / 0.9), S[6]); img.px(cx + k, 8 + Math.round(k / 0.9), S[7]); }   // the gable's lit rake
-  rune(img, 2, cx - 1, 17, B[2], B[3]); rune(img, 4, cx - 11, 74, S[2], S[3]); rune(img, 5, cx + 8, 74, S[2], S[3]);
-  font(img, cx, y0 - 8, { town: 1 });
-  img.outline(INK); return img;
-}
 // the apse behind a rest room's font: a pointed recess with a moulded frame, oxblood hangings looped back either side
 function saveRoom() {
   const img = new Img(168, 160), cx = 84, y0 = 160, R0 = 58;
@@ -119,15 +101,6 @@ function dais(img, cx, y0, lit, o = {}) {
   if (o.kerb) for (const s of [-1, 1]) { bk(img, cx + s * 44 - 4, y0 - 12, 8, 12, S, 3, 8 + s); bk(img, cx + s * 44 - 5, y0 - 14, 10, 2, S, 4, 10 + s); }
 }
 function warp(lit) { const img = new Img(88, 36); dais(img, 44, 36, lit); img.outline(INK); return img; }
-// Bellmourn's: kerb stones at the ends and two tall way-stones behind, a lantern of cold light on each
-function warpTown(lit) {
-  const img = new Img(120, 100), cx = 60, y0 = 100;
-  for (const s of [-1, 1]) { const x0 = cx + s * 50 - 5; for (let y = 18; y < y0; y++) { const w = y < 26 ? 4 + ((y - 18) >> 1) : 9; for (let i = 0; i < w; i++) { const x = x0 + ((9 - w) >> 1) + i; img.px(x, y, ix(S, i === w - 1 ? (y > 30 && hash(y >> 2, s, 44) > 0.8 ? 4 : 5) : i === 0 ? 1 : (y % 14 === 3 ? 2 : y > 66 && i < w - 2 && hash((x - i + (i >> 1)) >> 0, y, 45 + s) < 0.06 ? 2 : 3))); } }
-    rune(img, s > 0 ? 1 : 3, x0 + 3, 40, ICE[2 + lit], ICE[3 + lit]); rune(img, s > 0 ? 5 : 0, x0 + 3, 56, ICE[1 + lit], ICE[2 + lit]);
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 5; i++) img.px(x0 + 2 + i, 8 + j, j === 0 || j === 6 ? I[3] : i === 0 || i === 4 ? I[2] : ix(ICE, 4 + (lit > 1 ? 1 : 0) + (i === 2 && j === 3 ? 1 : 0))); img.px(x0 + 4, 6, I[4]); img.px(x0 + 4, 7, I[3]); for (let y = 15; y < 18; y++) img.px(x0 + 4, y, I[3]); }
-  dais(img, cx, y0, lit, { kerb: true, town: 1 });
-  img.outline(INK); return img;
-}
 // over a way room's dais: an iron hoop hung flat on four chains, seen from below its rim, set with shards of ice
 function warpRoom() {
   const img = new Img(128, 96), cx = 64, cy = 80;
@@ -141,9 +114,9 @@ export function shrineFrames() {
   const out = [];
   for (let f = 0; f < 6; f++) out.push({ name: 'heart_' + f, img: heart(f), ox: 9, oy: 13 });
   { const im = saveCastle(); out.push({ name: 'save', img: im, ox: 32, oy: 72 }); }
-  { const im = saveTown(); out.push({ name: 'save_town', img: im, ox: 36, oy: 104 }); }
+  { const im = saveTown(rune); out.push({ name: 'save_town', img: im, ox: 36, oy: 104 }); }
   { const im = saveRoom(); out.push({ name: 'save_room', img: im, ox: 84, oy: 160 }); }
-  for (let l = 0; l < 4; l++) { out.push({ name: 'warp_' + l, img: warp(l), ox: 44, oy: 36 }); out.push({ name: 'warp_town_' + l, img: warpTown(l), ox: 60, oy: 100 }); }
+  for (let l = 0; l < 4; l++) { out.push({ name: 'warp_' + l, img: warp(l), ox: 44, oy: 36 }); out.push({ name: 'warp_town_' + l, img: warpTown(l, rune), ox: 60, oy: 100 }); }
   { const im = warpRoom(); out.push({ name: 'warp_room', img: im, ox: 64, oy: 0 }); }
   return out;
 }
