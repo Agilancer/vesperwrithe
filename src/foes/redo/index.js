@@ -61,12 +61,14 @@ import redsword from './redsword.js';
 import rimemagus from './rimemagus.js';
 import rimescholar from './rimescholar.js';
 import roofrunner from './roofrunner.js';
+import sablepike from './sablepike.js';
 import screecher from './screecher.js';
 import scribe from './scribe.js';
 import seamstress from './seamstress.js';
 import sergeant from './sergeant.js';
 import snatcher from './snatcher.js';
 import sporepod from './sporepod.js';
+import stagreeve from './stagreeve.js';
 import starveling from './starveling.js';
 import stormcaller from './stormcaller.js';
 import stormmagus from './stormmagus.js';
@@ -92,7 +94,7 @@ export const REDONE = [
   dressform, emberadept, flagellant, footman, footpad, gallowshade, haemomancer, hangman, headsman, hedgeknife,
   herald, hexer, illusionist, inquisitor, ironwidow, jackbox, jester, knifeman, lichpriest, lycan, lycanwhelp, maid,
   mandrake, marionette, moth, necromancer, pillory, poacher, puppethand, redbow, redhalberd, redshield, redspear,
-  redsword, rimemagus, rimescholar, roofrunner, screecher, scribe, seamstress, sergeant, snatcher, sporepod,
-  starveling, stormcaller, stormmagus, thistle, thornreeve, thurifer, tick, turnkey, valet, vampbat, wallarcher,
-  wardweaver, wasp, watchman, waylayer, willowisp, witch, wolf,
+  redsword, rimemagus, rimescholar, roofrunner, sablepike, screecher, scribe, seamstress, sergeant, snatcher,
+  sporepod, stagreeve, starveling, stormcaller, stormmagus, thistle, thornreeve, thurifer, tick, turnkey, valet,
+  vampbat, wallarcher, wardweaver, wasp, watchman, waylayer, willowisp, witch, wolf,
 ];
