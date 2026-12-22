@@ -16,7 +16,7 @@ warms(WD, [E.wood[0], E.wood[1], E.wood[2], E.wood[3], E.wood[4], E.wood[5], LS[
 colds(WD, [WD[0], WD[1], SICK[1], SICK[2], SICK[3], SICK[4], SICK[5]]);   // (lime wash and boards by the lamp a sickroom burns: its green, and nobody else's)
 export const BOARD = { R: WD, b: 2.5, amp: 2.4, tex: 'wood', rim: WD[5] }, BOARDD = { R: WD, b: 1.5, amp: 1.9, tex: 'wood' }, BEAM = { R: WD, b: 3.1, amp: 2.6, tex: 'wood', rim: WD[6] }, POST = { R: OAK, b: 1.5, amp: 2, tex: 'wood' };
 export const SHING = { R: SH, b: 2.35, amp: 2.8, tex: 'wood', rim: SH[5] }, FELT = { R: TAR, b: 2.7, amp: 2.4, tex: 'cloth', rim: TAR[5] };
-export const BARK = { R: EL, b: 2.4, amp: 3.1, tex: 'none', rim: EL[5] }, HEART = { R: HT, b: 2.3, amp: 2.8, tex: 'wood' }, LW = colds(warms([...LIME], LS.slice(1, 7), FS.slice(1, 7)), [E.creamH[0], F.cream[1], SICK[3], F.cream[2], SICK[4], SICK[5]]), LIMED = { ...M.lime, R: LW, b: 1.75 }, ROCK = { R: GRT, b: 1.7, amp: 2.8, tex: 'stone' }, RUB = { R: GRT, b: 1.9, amp: 2.4, tex: 'stone' }, KERB = { R: GRT, b: 2.75, amp: 2.5, tex: 'cloth' };
+export const BARK = { R: EL, b: 2.4, amp: 3.1, tex: 'none', rim: EL[5] }, HEART = { R: HT, b: 2.3, amp: 2.8, tex: 'wood' }, LW = colds(warms([...LIME], LS.slice(2, 8), FS.slice(2, 8)), [E.creamH[0], F.cream[1], SICK[3], F.cream[2], SICK[4], SICK[5]]), LIMED = { ...M.lime, R: LW, b: 1.75 }, ROCK = { R: GRT, b: 1.7, amp: 2.8, tex: 'stone' }, RUB = { R: GRT, b: 1.9, amp: 2.4, tex: 'stone' }, KERB = { R: GRT, b: 2.75, amp: 2.5, tex: 'cloth' };
 const DARK = { R: [WD[0], WD[0], WD[1]], b: 0.4, amp: 0.8, tex: 'none' };
 
 // ---------------------------------------------------------------- walls
