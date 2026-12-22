@@ -227,15 +227,14 @@ export const STAIR_PLANS = {
   "lab_2d": [
     ["1pymopm",1,"108,17,10,-1,98,4,3,;96,7,5,1,101,0,,",3,"fallback: 108,16\\10 (2 flights, 6 of 6 tried, none walks)"]],
   "lab_2e": [
-    ["1df52i1",6,"11,23,13,1,24,4,3,;26,10,8,-1,18,0,,",3,"fallback: 11,22/13 (2 flights, 26 of 26 tried, none walks)"],
-    ["1jnpnd9",0,"5,23,7,1,12,3,2,;13,16,5,-1,8,0,,",0,"fallback: 5,22/7 (2 flights, 2 of 2 tried, none walks)"]],
+    ["xzgmvj",10,"11,23,13,1,24,4,3,;26,10,8,-1,18,0,,",3,"fallback: 11,22/13 (2 flights, 28 of 28 tried, none walks)"]],
   "lab_2f": [
-    ["4eyq01",8,"25,23,3,1,28,4,3,;30,20,3,-1,27,4,3,;25,17,3,1,28,4,3,;30,14,12,-1,18,0,,",2]],
+    ["2duhed",8,"25,23,3,1,28,4,3,;30,20,3,-1,27,4,3,;25,17,3,1,28,4,3,;30,14,12,-1,18,0,,",2]],
   "lab_2h": [
-    ["1xyqtc3",10,"70,14,12,-1,58,0,,",3,"fallback: 70,13\\12 (1 flights, 24 of 24 tried, none walks)"]],
+    ["1wgzrkf",10,"70,14,12,-1,58,0,,",3,"fallback: 70,13\\12 (1 flights, 24 of 24 tried, none walks)"]],
   "lab_2i": [
-    ["159s6ok",9,"18,23,8,-1,10,4,3,;8,15,13,1,21,0,,",3,"fallback: 18,22\\8 (2 flights, 32 of 32 tried, none walks)"],
-    ["1ix2eu0",2,"108,17,10,-1,98,4,3,;96,7,5,1,101,0,,",0,"fallback: 108,16\\10 (2 flights, 6 of 6 tried, none walks)"]],
+    ["qqqc20",9,"18,23,8,-1,10,4,3,;8,15,13,1,21,0,,",3,"fallback: 18,22\\8 (2 flights, 32 of 32 tried, none walks)"],
+    ["1jreo8",2,"108,17,10,-1,98,4,3,;96,7,5,1,101,0,,",0,"fallback: 108,16\\10 (2 flights, 6 of 6 tried, none walks)"]],
   "lab_2l": [
     ["55sxns",10,"21,23,8,1,29,4,3,;31,15,13,-1,18,0,,",3,"fallback: 21,22/8 (2 flights, 32 of 32 tried, none walks)"]],
   "lab_2o": [
@@ -243,7 +242,7 @@ export const STAIR_PLANS = {
   "lab_2p": [
     ["4e7hnd",39,"18,48,10,-1,8,4,3,;6,38,13,1,19,0,,",3,"fallback: 18,47\\10 (2 flights, 68 of 68 tried, none walks)"]],
   "lab_2t": [
-    ["gw8uiw",1,"51,17,10,1,61,4,3,;63,7,5,-1,58,0,,",3,"fallback: 51,16/10 (2 flights, 6 of 6 tried, none walks)"]],
+    ["kpp5g8",1,"51,17,10,1,61,4,3,;63,7,5,-1,58,0,,",3,"fallback: 51,16/10 (2 flights, 6 of 6 tried, none walks)"]],
   "magesrise_1": [
     ["kzkzfa",6,"70,23,6,-1,64,4,3,;62,17,8,1,70,4,3,;72,9,7,-1,65,0,,",3,"fallback: 70,22\\6 (3 flights, 20 of 20 tried, none walks)"]],
   "magesrise_4": [
