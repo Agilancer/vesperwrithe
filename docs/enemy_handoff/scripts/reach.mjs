@@ -1,0 +1,7 @@
+// how far each old drill's blow reaches, old art against new: node docs/enemy_handoff/scripts/reach.mjs NN ...
+// NN is a number of the Black Procession. ORIG=<checkout of e9c2786>, default ../foes-base
+import fs from 'node:fs';
+const N = JSON.parse(fs.readFileSync('assets/art.json', 'utf8')).atlases, O = JSON.parse(fs.readFileSync((process.env.ORIG || '../foes-base') + '/assets/art.json', 'utf8')).atlases;
+const get = (A, id) => Object.values(A).find((a) => a.kinds && a.kinds[id])?.kinds[id];
+const sum = (c) => { if (!c) return '-'; let far = -999, lo = 999, hi = -999, t = 0, w = 0; const ks = Object.keys(c.strikes || {}).map(Number); const st = ks.length ? Math.min(...ks) : 0; for (let j = 0; j < st; j++) w += c.dur[j]; for (const [j, [, seg]] of Object.entries(c.strikes || {})) { t += c.dur[j]; for (const [x, y, ww, h] of seg) { far = Math.max(far, x + ww); lo = Math.min(lo, y); hi = Math.max(hi, y + h); } } const go = (c.adv || []).slice(0, (ks[ks.length - 1] || 0) + 1).reduce((a, v) => a + (+v || 0), 0); return ks.length ? `steps ${go.toFixed(0)}, reach ${far} y ${lo}..${hi} live ${ks.join(',')} (${t} ticks) after ${w}` : 'no blow box'; };
+for (const a of process.argv.slice(2)) { const id = 'procession_' + a, n = get(N, id), o = get(O, id); console.log(id); for (const c of Object.keys(n)) if (!['idle', 'march', 'hurt', 'dodge', 'death'].includes(c)) console.log('  ' + c.padEnd(10), 'OLD', sum(o[c]), ' | NEW', sum(n[c])); }
