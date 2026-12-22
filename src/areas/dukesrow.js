@@ -194,7 +194,7 @@ const ROOM = {
   dukesrow_g(r, K) {
     over(r, { fx: 0.3, y: 70 }, { up: 60 }); K.air(1, 2, 38, 47).solid(1, 23, 5, 24).plat(7, 14, 23).solid(15, 23, 38, 24); K.up(4, 47, 12).plat(16, 19, 36).down(6, 23, 13);
     r.bars.push({ kind: 'phobos', look: 'gGilded', needs: 'ph_gilded', text: 'THE DUKE\'S POSTERN. ITS GRILLE OPENS TO HIS GILDED KEY.', x0: 22, y0: 43, x1: 22, y1: 47 }); for (let y = 43; y <= 47; y++) r.bm[y * r.w + 22] = 1; crossWall(r);
-    K.ent('sign', 19, 48, { text: 'THE DUKE\'S CABINET IS DOWN THE STAIR BEYOND THE GRILLE.' }).ent('chest', 34, 23, { item: 'gold', id: r.id });
+    K.ent('sign', 19, 48, { text: 'THE DUKE\'S CABINET IS DOWN THE STAIR BEYOND THE GRILLE.' }).ent('chest', 19, 23, { item: 'gold', id: r.id });
   },
   // The duke's cabinet: his clocks, every one of them stopped at the hour he dines. The Gilded Key; his private stair up.
   dukesrow_i(r, K) { K.air(1, 2, 38, 22); flight(K, 9, 22, 21, 1); lip(K, 30, 31); r.ent('relic', 28, 23, { abil: r.gives }); K.candles(23, 35); },

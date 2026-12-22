@@ -27,7 +27,7 @@
 import { G } from './state.js';
 import { TILE, T } from './rooms.js';
 import { tile } from './world.js';
-import { need } from './assets.js';
+import { need, draw } from './assets.js';
 import { box, halo, crow, wisp, FLAME, ASH, MOON } from './woodair.js';
 import { smokes, chimneys, moths, fogs, puff, horses } from './townair.js';
 import { wardAir } from './wardair.js';
@@ -92,14 +92,10 @@ function steam(g, [x0, y0, w], n, t, cx, cy) {
   for (let i = 0, N = 2 + round(w / 16); i < N; i++) { const L = 170 + (i * 41) % 80, q = t / L + hash(i, n + 3), m = floor(q), u = frac(q), k = hash(m, i + n * 3); g.globalAlpha = u < 0.2 ? 0.3 : u < 0.6 ? 0.36 : u < 0.8 ? 0.22 : 0.11; puff(g, round(2 + u * (4 + k * 5)), ((m % 3) + 3) % 3, round(X + (k - 0.5) * w + sin(u * 5 + k * 9) * 5), round(Y + 2 - u * (26 + k * 34))); } g.globalAlpha = 1;
 }
 // the dancers in the glass: they go across it turning, a slow three to the bar, and nobody stands before it
-const GOWN = [['#3a0c1c', '#5e1426', '#86222e'], ['#0b2826', '#123e3a', '#1c5a52'], ['#36123a', '#562054', '#7c3a6e'], ['#4a3e4a', '#726458', '#9c8c74']], COAT = [['#0c0a26', '#22285a', '#343e7a'], ['#25253e', '#393a56', '#525670'], ['#1c0610', '#3a0c1c', '#5e1426']];
-function masque(g, [x0, y0, w, h], n, t, cx, cy) {
+function masque(g, [x0, y0, w, h], n, t, cx, cy) {   // (tools/art/waltz.mjs: three couples, each at the eight points of a turn)
   const X = x0 - cx, Y = y0 - cy; if (X < -w || X > G.ww + w || Y < 0 || Y > G.wh + h) return; g.save(); g.beginPath(); g.rect(round(X - w / 2 + 2), round(Y - h * 0.7), w - 4, round(h * 0.7) - 3); g.clip();
-  for (const i of [1, 0]) { const L = 460 + i * 170 + n * 23, q = t / L + hash(i, n + 1), m = floor(q), u = q - m, k = hash(m, i + n * 5); if (k > 0.8) continue; const d = k > 0.4 ? 1 : -1, turn = floor(t / 13 + i * 2 + n) & 3, s = [-1, 0, 1, 0][turn] * d, R = GOWN[floor(hash(m, n + i + 3) * 4)], C = COAT[(m + i) % 3 < 0 ? 0 : (m + i) % 3];
-    const x = round(X + d * (u - 0.5) * (w + 70) + sin(t * 0.048 + i) * 3), y = round(Y - 11 - i * 6 - (turn & 1)), a = x - s * 5, b = x + s * 5;   // a: him; b: her
-    const him = () => { box(g, C[0], a - 3, y - 17, 2, 17); box(g, C[0], a + 1, y - 17, 2, 17); box(g, C[1], a - 5, y - 23, 10, 9); box(g, C[1], a - 4, y - 36, 8, 14); box(g, C[2], a + 2, y - 36, 2, 19); box(g, '#706270', a - 2, y - 43, 5, 7); box(g, '#9c8e90', a - 3, y - 45, 6, 3); box(g, '#463a48', a - 3, y - 42, 1, 4); };
-    const her = () => { const o = turn & 1 ? 1 : -1; box(g, R[0], b - 12 - o, y - 7, 24, 7); box(g, R[1], b - 10 - o, y - 14, 20, 9); box(g, R[1], b - 7, y - 20, 14, 7); box(g, R[2], b + 3 - o, y - 18, 3, 17); box(g, R[1], b - 3, y - 32, 7, 13); box(g, R[2], b + 1, y - 32, 3, 9); box(g, '#706270', b - 2, y - 39, 5, 7); box(g, '#9c8e90', b - 3, y - 45, 7, 7); box(g, '#463a48', b - 3, y - 41, 1, 4); };
-    if (turn < 2) { him(); her(); } else { her(); him(); } box(g, C[2], min(a, b), y - 32, max(4, Math.abs(a - b)), 3); if (s) box(g, '#9c8e90', x + s * 9 - (s < 0 ? 5 : 0), y - 33, 6, 2); }
+  for (const i of [1, 0]) { const L = 460 + i * 170 + n * 23, q = t / L + hash(i, n + 1), m = floor(q), u = q - m, k = hash(m, i + n * 5); if (k > 0.8) continue; const d = k > 0.4 ? 1 : -1, turn = floor(t / 9 + i * 3 + n) & 7;
+    draw(g, 'townair', `waltz_${floor(hash(m, n + i + 3) * 3)}_${d > 0 ? turn : 7 - turn}`, round(X + d * (u - 0.5) * (w + 84)), round(Y - 5 - i * 7 - (turn & 1))); }
   g.restore();
 }
 // a pigeon: standing, pecking, its wings up, its wings down (runs of [x, y, length, shade], facing right)
@@ -132,7 +128,7 @@ function rain(g, [x0, x1, out], t, cx, cy) {
 }
 // a fall: out over its lip, drawing in as it drops and coming apart low down, each in its own place; what it throws up where it lands. A broad one hangs
 // painted in the room (its last word 1: sheet in tools/art/phobos/dyeworks.mjs), and only what moves in it is laid here
-const FALL = { water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'] };
+const FALL = { water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'], slate: ['#1c224e', '#38467c', '#4f6094', '#b9c4d6'] };
 function fall(g, [x0, y0, y1, w, k, laid], n, t, cx, cy) {
   const X = round(x0 - w / 2 - cx), Y = y0 - cy, h = y1 - y0, R = FALL[k] || FALL.water; if (X < -30 || X > G.ww + 30 || Y > G.wh || Y + h < -10) return;
   if (laid) { for (let i = 0, N = min(22, max(4, floor((h * w) / 420))); i < N; i++) { const v = 2.4 + hash(i, n) * 1.2, L = 9 + floor(hash(n, i) * 16), y = round((hash(i, 7) * h + t * v) % (h + L)) - L, a = max(3, y), b = min(h, y + L), q = i % 4; if (b > a) box(g, R[q === 0 ? 3 : q === 3 ? 0 : 2], X + 2 + floor(hash(i, n + 3) * (w - 4)), Y + a, q === 3 ? 2 : 1, b - a); }

@@ -4,6 +4,7 @@ import { Img, Atlas } from '../px.mjs';
 import { ENV as E, FOLK as F } from '../palette.mjs';
 import { horseHead } from '../town_yards.mjs';
 import { smoke } from '../smoke.mjs';
+import { waltz } from '../waltz.mjs';
 import { vnoise } from '../px.mjs';
 const { sin, cos, abs, PI, round } = Math;
 // his poses: h0 at rest over the half door; h1..h4 rising to a toss of the head, l1..l3 going down to whoever is there;
@@ -18,4 +19,5 @@ const fog = (n) => { const w = 150, h = 20, I = new Img(w, h); for (let x = 0; x
 export function bakePack() { const A = new Atlas(512), nose = {}, SM = smoke([E.cloud[1], E.cloud[2], E.cloud[3], E.cloud[4], E.cloud[4]], true); for (const [k, f] of Object.entries(SM)) { const m = /^sm(?:lo|hi)(\d+)_/.exec(k); if (m && +m[1] > 12) continue; const [img, ox, oy] = f(); A.add(k, img, { ox, oy }); }
   for (const [k, p] of Object.entries(POSES)) { const P = { lamps: [{ x: 15, y: 17, z: 20, r: 78, k: 1 }], moon: 0.75, FLY: 400 }, I = horseHead(P, 0, 0, 72, 64, { door: 40, ...p }), J = I.crop(0, 0, 59, 64); for (let y = 0; y < 64; y++) J.px(58, y, J.get(57, y) >>> 24 ? E.wood[1] : 0); A.add('horse_' + k, J, { ox: 0, oy: 0 }); const a = ((p.a ?? 54) * PI) / 180; nose[k] = [round(40 + (p.dx || 0) - cos(a) * 38), round(22 + (p.dy || 0) + sin(a) * 38)]; }
   for (const [k, g] of Object.entries(BATS)) { const I = new Img(17, 6); g.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.') I.px(i, j, BC[c]); })); A.add(k, I, { ox: 7, oy: 3 }); } for (const n of [0, 1, 2]) A.add('fog' + n, fog(n), { ox: 75, oy: 18 });
+  waltz(A);
   return [{ name: 'townair', atlas: A, meta: { nose }, lazy: true }]; }
