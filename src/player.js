@@ -1,9 +1,9 @@
 import {fallenHand} from './foes/procession_sets.js';
 // The hero: movement in the old castle manner (held jumps, a backdash hop, attacks that plant the feet on the ground and
 // ride the jump in the air), the simulated scarf, dithered afterimages, and the RPG sheet.
-// Art contract (assets/art.json, hero atlas): anims[name] = { frames, dur, loop, sc (scarf knot), sh (near shoulder),
+// Art contract (assets/art.json, hero atlas): anims[name] = { frames, dur, loop, sc (scarf knot), sh (how far his body has gone forward, at the height of his shoulder),
 // hd (striking-hand pixel), wa / wm / wl (weapon angle index for short, medium and long blades, -1 = hidden behind a smear; the heavy swings also carry
-// wh, the angles a great axe or great hammer is held at so its head clears the floor), ey (eye pixel for the blink, or null) } and
+// wh, the angles a great axe or great hammer is held at so its head clears the floor, and wb = { frame: 1 } marks the frames it is behind his back), ey (eye pixel for the blink, or null) } and
 // tsets[set] = { trails[anim][frame], hit[anim][frame] = [x, y, w, h] from the feet } (the smears shared by every weapon swung
 // alike, src/arms.js tsetOf); the weapons themselves are in the arms packs (frames w_<id>_<angle>, see packOf below).
 // His hands are empty until he strikes: the weapon is drawn only for the length of an attack.
@@ -12,6 +12,7 @@ import {fallenHand} from './foes/procession_sets.js';
 // castRun: the run cycle frame for frame, with the casting arms).
 import { ART, draw, animAt, animLen, canvasOf, screen, need, atlasMeta } from './assets.js';
 import { EL_TOUCH } from './arms.js';
+import { lands, landing } from './landing.js';
 import { SCARF, TAIL_A, TAIL_B, SWING, kick, chain, settleScarf, scarfLookOf, drawTail, shedScarf } from './scarf.js';
 import { dress } from './coat.js';
 import { shownId, coatShown, bootsShown, wearFx, drawAura, trailOf, quiet } from './coatfx.js';
@@ -52,7 +53,7 @@ export function makePlayer(x, y) {
 // the body, so what is drawn is what can be struck
 export const hbox = (p) => {
   const h = p.state === 'slide' ? HT_SLIDE : p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? HT_CROUCH : HT;
-  let dx = 0; const an = p.atk && ART.atlases.hero && ART.atlases.hero.anims[p.atk.name];
+  let dx = 0; const an = p.atk && ART.atlases.hero && ART.atlases.hero.anims[linked(p) ? p.atk.link : p.atk.name];
   if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 : 0; dx = clamp(lean - 7, 0, 20) * p.face; }   // (eased in from a shoulder 2 px out, so a turned shoulder never hops the box)
   return [p.x - HW + dx, p.y - h, HW * 2, h];
 };
@@ -88,8 +89,9 @@ function flourish(p) {
   return null;
 }
 const performing = (p) => p.performance && !p.atk && !p.over && !p.pose && !p.dead && p.state !== 'hurt' && p.state !== 'flinch';
-const shownName = (p) => (p.pose ? p.pose.anim : performing(p) ? p.performance[0] : p.over || p.anim);
-const shownT = (p) => (p.pose ? p.pose.t : performing(p) ? p.performance[1] : p.atk ? p.atk.t : p.over && p.over !== 'castRun' ? p.castAt : p.at);
+const linked = (p) => p.atk && p.atk.link && animAt(ART.atlases.hero.anims[p.atk.name], p.atk.t)[0] === 0;   // on the first key of a chained blow
+export const shownName = (p) => (p.pose ? p.pose.anim : performing(p) ? p.performance[0] : p.over || (linked(p) ? p.atk.link : p.anim));
+export const shownT = (p) => (p.pose ? p.pose.t : performing(p) ? p.performance[1] : p.atk ? p.atk.t : p.over && p.over !== 'castRun' ? p.castAt : p.at);
 // he has turned round: the tails are not put behind him, they are thrown there (kick and SWING: src/scarf.js)
 const turnScarf = (p, lift = -0.3) => { p.swingT = SWING; kick(p, -p.face * 3.8, lift); };
 
@@ -131,14 +133,17 @@ function weaponHit(e, dmg, crit) {
   if (!e.boss && knock) e.vx = Math.sign(e.x - p.x || p.face) * knock;
   blowLanded(e, dmg, w, p);   // its affliction, its echoes, and what a kill feeds (src/techs.js)
 }
-function startAttack(p, id) {
+// the tick from which a blow may give way to the next one
+const endOf = (a) => TYPE_CANCEL[WEAPONS[a.id].type] || CANCEL[a.name.split('_')[0]] || CANCEL[a.cls];
+function startAttack(p, id, on = false) {   // on: struck straight on from the last blow of it
   // A dodge or landing can end the pose early. The other weapon still has to wait.
   if (p.attackClock && p.attackClock.id !== id) return;
   p.atkBuf = 0;
   if (!id || (WEAPONS[id].cls === 'throw' && boomOut(id)) || (WEAPONS[id].type === 'flask' && flaskOut(id))) return;   // (one flask of a kind in the air at a time)
-  const w = WEAPONS[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand';
+  const w = WEAPONS[id], stance = !p.onGround ? 'air' : held.down ? 'crouch' : 'stand', was = p.atk && p.atk.stance;
   need(packOf(id));
-  p.atk = { id, cls: w.cls, kind: w.kind, stance, name: `${w.anim}_${stance}`, t: 0, sp: (w.speed || 1) * (1 + gift('quick') / 100), hits: new Set(), swung: false, el: w.el, pierce: w.pierce, onHit: weaponHit, tech: wantsTech(p, p.atkUp, id) };   // UP + STRIKE: its art (src/techs.js)
+  p.atk = { id, cls: w.cls, kind: w.kind, stance, name: `${w.anim}_${stance}`, t: 0, sp: (w.speed || 1) * (1 + gift('quick') / 100), hits: new Set(), swung: false, el: w.el, pierce: w.pierce, onHit: weaponHit, thump: w.anim === 'crush', tech: wantsTech(p, p.atkUp, id) };   // UP + STRIKE: its art (src/techs.js)
+  if (on && stance === 'stand' && was === stance && ART.atlases.hero.anims[w.anim + '_link']) p.atk.link = w.anim + '_link';   // his first key is then one that starts from where the last blow left him
   p.attackClock = p.atk;
   p.state = 'attack'; setAnim(p, p.atk.name); p.at = 0; p.turnT = 0; p.skidT = 0;
   if (p.onGround) { p.vx = 0; p.runT = 0; }
@@ -230,16 +235,16 @@ export function updatePlayer() {
       const a = p.atk, [i] = animAt(A[a.name], a.t);
       const hb = !a.swung && hitOf(a, i);
       if (hb && (a.cls === 'throw' || a.cls === 'shoot')) { a.swung = true; loose(p, a); if (a.tech) loosenTech(p, a, atkPower()); }
-      if (!a.swung && hb) { a.swung = true; a.hitI = i; sfx(a.cls === 'heavy' ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); if (a.tech) loosenTech(p, a, atkPower()); }
+      if (!a.swung && hb) { a.swung = true; a.hitI = i; sfx(a.cls === 'heavy' || a.thump ? 'swingHeavy' : a.cls === 'slash' ? 'swing' : 'stab'); kick(p, -p.face * (a.cls === 'heavy' ? 2.4 : 1.4), a.cls === 'heavy' || a.cls === 'slash' ? -2 : -0.6); if (a.tech) loosenTech(p, a, atkPower()); }
       if (a.cls !== 'throw' && a.cls !== 'shoot' && hitOf(a, i)) swingFx(p, a, attackBox(p));   // motes of its affliction off the blade while it cuts
       // a great weapon comes down on the stone on the frame after its smear: the dust, the thud and a small shake are there, at its point
-      if (a.cls === 'heavy' && a.stance !== 'air' && a.swung && !a.thud && i > a.hitI) { a.thud = true; const w = WEAPONS[a.id]; for (const k of [0.55, 0.95]) spawnFx('dust', p.x + p.face * (10 + w.reach * k), p.y, { front: false }); sfx('land'); G.shake = Math.max(G.shake, 3);
+      if ((a.cls === 'heavy' || a.thump) && a.stance !== 'air' && a.swung && !a.thud && i > a.hitI) { a.thud = true; const w = WEAPONS[a.id], h = hitOf(a, i), tip = h ? h[0] + h[2] - 5 : 10 + w.reach; for (const k of a.thump ? [0] : [22, 0]) spawnFx('dust', p.x + p.face * (tip - k), p.y, { front: false }); sfx('land'); G.shake = Math.max(G.shake, a.thump ? 2 : 3);
         if (w.type === 'colossal') colossalThud(p, w, atkPower()); }   // a colossal sword breaks the floor where it falls: a shock runs on along the stone
       if (a.stance !== 'air') { p.vx *= 0.8; mv = 0; }
       if (!p.attackClock || (a.stance === 'air' && p.onGround)) {
         if (a.parried && a.stance === 'stand' && p.onGround) p.bellAt = G.tick;
         p.atk = null; p.state = p.onGround ? (held.down ? 'crouch' : 'idle') : 'fall';
-      } else if (p.atkBuf > 0 && weapon === a.id && a.t >= (TYPE_CANCEL[WEAPONS[a.id].type] || CANCEL[a.name.split('_')[0]] || CANCEL[a.cls])) startAttack(p, weapon);
+      } else if (p.atkBuf > 0 && weapon === a.id && a.t >= endOf(a)) startAttack(p, weapon, true);
     }
     if (p.atkBuf > 0 && !p.atk && p.state !== 'dive' && p.state !== 'grapple' && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && (p.state !== 'slide' || !lowCeiling(p))) startAttack(p, weapon);   // (out of a slide too, where he has room to stand)
     if (p.spellBuf > 0 && !p.atk && p.state !== 'dash' && p.state !== 'slide' && cast(p)) { p.spellBuf = 0; p.castAt = 0; }
@@ -401,18 +406,20 @@ export function updatePlayer() {
   // ---- afterimages and scarf
   const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && p.vy > 3.4) || (p.atk && p.atk.stance === 'air') || (G.buffs && G.buffs.haste && G.buffs.haste.id && p.onGround && Math.abs(p.vx) > 1));   // core: a wind spell (Tailwind) leaves his afterimages as he runs
   // a living coat (src/coat.js) leaves its own in place of the blue: in its colours and drawn in lines, whenever he runs or is in the air, three at most and well apart
-  const reel = p.state === 'hurt' || p.state === 'flinch', TR = reel ? null : trailOf(), go = fast || (TR && !p.dead && (Math.abs(p.vx) > 1.1 || !p.onGround)), gap = TR ? (p.onGround ? 30 : 22) : GAP, most = TR ? 3 : GHOSTS, fade = TR ? [8, 14] : FADE;
+  const reel = p.state === 'hurt' || p.state === 'flinch', TR = reel ? null : trailOf(), go = fast || (TR && !p.dead && (Math.abs(p.vx) > 1.1 || !p.onGround)), gap = TR ? (p.onGround ? 30 : 22) : GAP, most = TR ? 3 : GHOSTS, life = (t) => (t.pal.lines ? [8, 14] : FADE);
   const lastG = p.trail[p.trail.length - 1]; if (go && shownName(p) !== 'murderStep' && (!lastG || Math.abs(lastG.x - p.x) + Math.abs(lastG.y - p.y) * 0.45 >= gap)) { ghost(p, TR || GHOST); if (p.trail.length > most) pool.push(p.trail.shift().c); }   // one for every stretch he has actually covered, never more than four (six)
-  for (const t of p.trail) { t.t++; if (t.t === fade[0]) tone(t.c, 1, t.pal); }
-  while (p.trail.length && p.trail[0].t >= fade[1]) pool.push(p.trail.shift().c);
+  for (const t of p.trail) { if (!t.pal.lines && !t.seen && !(t.seen = Math.abs(t.x - p.x) + Math.abs(t.y - p.y) >= CLEAR) && ++t.wait < 12) continue; t.t++; const k = life(t).indexOf(t.t); if (k >= 0 && k < t.pal.length - 1) tone(t.c, k + 1, t.pal); }
+  while (p.trail.length && p.trail[0].t >= life(p.trail[0]).at(-1)) pool.push(p.trail.shift().c);
   wearFx(p);
   if (!p.fresh && !p.dead && !p.gone && !quiet() && !p.tell && p.state !== 'hurt' && p.state !== 'flinch') shedScarf(G.parts, scarfLook(), p.scarf, p.scarf2, p.face, G.tick, Math.abs(p.vx) > 0.8 || !p.onGround);
   // the knot is painted on the back of his neck; when he turns it does not jump the 14 px to the other side, it is carried round behind his neck in six ticks
-  const an = A[shownName(p)], [fi] = animAt(an, shownT(p)), sc = an.sc[fi], kt = sc[0] * p.face; p.kx = p.kx === undefined || Math.abs(kt - p.kx) <= 3 ? kt : p.kx + clamp(kt - p.kx, -2.5, 2.5);
-  if (p.state === 'dash') p.swingT = SWING;   // going back, the tails are left in front of him: they may cross his shoulders for as long as he does, and are let fall behind again after
+  const an = A[shownName(p)], [fi] = animAt(an, shownT(p)), sc = an.sc[fi], kt = sc[0] * p.face;
+  if (p.kface !== p.face) { p.kd = p.kx === undefined ? 0 : p.kx - kt; p.kface = p.face; } else p.kd -= clamp(p.kd, -2.5, 2.5);   // only the turn is carried: within a clip the knot goes where his neck goes, a lunge and all
+  p.kx = kt + p.kd;
+  if (p.state === 'dash') { p.swingT = SWING; p.slackT = 26; } else if (p.slackT > 0) p.slackT--;   // going back, the tails are left in front of him: they may cross his shoulders for as long as he does, and are let fall behind again after
   const ax = p.x + p.kx, ay = p.y + sc[1];
   const gust = 0.9 + 0.5 * Math.sin(G.tick * 0.013) + 0.3 * Math.sin(G.tick * 0.031 + 1), wind = [-p.face * gust - p.vx * 1.3, -p.vy * 0.5];
-  if (p.fresh || Math.abs(p.scarf[1].x - ax) + Math.abs(p.scarf[1].y - ay) > 24) { p.kx = kt; settleScarf(p, p.x + kt, ay, sc[0]); p.fresh = false; }   // a new room, or he was put somewhere else
+  if (p.fresh || Math.abs(p.scarf[1].x - ax) + Math.abs(p.scarf[1].y - ay) > 24) { p.kx = kt; p.kd = 0; settleScarf(p, p.x + kt, ay, sc[0]); p.fresh = false; }   // a new room, or he was put somewhere else
   chain(p.scarf, p, ax, ay, sc[0], wind, G.tick, 0); chain(p.scarf2, p, ax - p.face, ay + 2, sc[0] - 1, wind, G.tick, 2.1);
 }
 
@@ -421,15 +428,20 @@ const shown = (p) => ART.atlases.hero.anims[shownName(p)];
 const curIndex = (p) => animAt(shown(p), shownT(p))[0];
 // the body, and while he strikes the smear and the weapon, with the feet at (x, y)
 function paint(ctx, p, x, y, tint = null, bare = false) {
-  const H = ART.atlases.hero, i = curIndex(p), an = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook();
+  const i = curIndex(p), an = shown(p), flip = p.face < 0, a = p.atk, L = scarfLook();
+  if (a && an.wb && an.wb[i]) wield(ctx, p, x, y, tint, bare, i, an, flip);   // hauled round behind his back: it goes down before he does
   if (!tint && !bare) heroAs(ctx, an.frames[i], x, y, flip, L, coatShown(), bootsShown()); else draw(ctx, an.pack || 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
-  if (!a) return;
-  const w = WEAPONS[a.id], pk = packOf(a.id); need(pk);
+  if (a && !(an.wb && an.wb[i])) wield(ctx, p, x, y, tint, bare, i, an, flip);
+}
+// the smear and the weapon in his fist on frame i of a blow
+function wield(ctx, p, x, y, tint, bare, i, an, flip) {
+  const H = ART.atlases.hero, a = p.atk, w = WEAPONS[a.id], pk = packOf(a.id); need(pk);
   const aff = !tint && !bare ? w.aff : null;   // an afflicted weapon glows in its affliction's ramp and its smear takes it on (src/techs.js)
   if (!bare) { if (w.cls === 'whip') { drawGlow(ctx, pk, `t_${a.id}_${a.stance}_${i}`, x, y, flip, aff); draw(ctx, pk, `t_${a.id}_${a.stance}_${i}`, x, y, flip); } else { const ts = H.tsets[w.tset], tk = ts && ts.trails[a.name] && ts.trails[a.name][i]; if (tk) drawSmear(ctx, tk, x, y, flip, aff); } }
   if (w.anim === 'bow') { drawGlow(ctx, pk, `b_${a.id}_${a.stance}_${i}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, aff); draw(ctx, pk, `b_${a.id}_${a.stance}_${i}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint); return; }
-  const wa = (an.wh && (w.type === 'greataxe' || w.type === 'greathammer') ? an.wh : w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i];   // longer blades, and heads, are held at angles that keep them off the floor
+  let wa = (an.wh && (w.type === 'greataxe' || w.type === 'greathammer') ? an.wh : w.reach > 45 ? an.wl : w.reach > 34 ? an.wm : an.wa)[i];   // longer blades, and heads, are held at angles that keep them off the floor
+  if (wa >= 0 && lands(a.name, i)) { const F = ART.atlases[pk]; if (F && F.frames) wa = landing(an.hd[i][1], (ai) => { const f = F.frames[`w_${a.id}_${ai}`]; return f && f.h - f.oy; }, wa); }   // and a smith's blow comes to rest on the stone
   if (wa >= 0) { drawGlow(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, aff); draw(ctx, pk, `w_${a.id}_${wa}`, x + an.hd[i][0] * p.face, y + an.hd[i][1], flip, tint); }
 }
 // ---- the scarf he wears (src/kit.js): its look is made by src/scarf.js (its cut, pattern, cloth and what its tier makes
@@ -471,31 +483,32 @@ export function heroAs(ctx, name, x, y, flip, L, CL, BL, tick = G.tick) {
 const drawTails = (ctx, p, cx, cy) => { const L = scarfLook(); drawTail(ctx, p.scarf2, cx, cy, p.face, L, 1, G.tick); drawTail(ctx, p.scarf, cx, cy, p.face, L, 0, G.tick); };
 
 // afterimages: each is a snapshot of the figure and his weapon (not the scarf: its purple must stay his alone) flattened to
-// a two-tone silhouette that reads against dark stone: a moonlit rim along its upper-left edge over an indigo body. It
-// is never whole (a solid one is a blue twin standing on him): half its pixels from the first, by dither and never by
-// transparency, then the same half gone cold and dark, then nothing.
+// a two-tone silhouette: an indigo body inside one hard cyan contour, whole for the first third of its life, so the shape
+// of him reads on any wall; then the inside goes by dither, never by transparency, and the contour is left; then half of that, cold and dark.
+// (Its life is counted from when he has left it behind and it is first seen.)
 // There are never more than four, one is dropped for every GAP pixels he covers, and none is shown until he has begun to leave it.
-const GW = 200, GH = 150, GOX = 100, GOY = 116, GAP = 22, GHOSTS = 4, FADE = [9, 14], CLEAR = 12, pool = []; let mask = null;
-// [rim, body, how many of sixteen pixels are cut away]: the glass ramp's blues. The body is an indigo darker than he is (a
-// shadow of him, not a second hero), the rim two steps up it so the shape is read on dark stone; then half of it, then gone.
-const GHOST = [['#74a8e8', '#24408c', 8], ['#24408c', '#16215a', 8]];
+const GW = 200, GH = 150, GOX = 100, GOY = 116, GAP = 22, GHOSTS = 4, FADE = [5, 10, 15], CLEAR = 12, pool = []; let mask = null;
+// [contour, body, how many of sixteen of the body's pixels are cut away, and of the contour's]: the glass ramp's blues
+const GHOST = [['#74a8e8', '#16215a', 0, 0], ['#74a8e8', '#24408c', 8, 0], ['#24408c', '#16215a', 12, 8]];
 const ROWS = new Map();
 const rowsOf = (col, n) => { const k = col + n; let p = ROWS.get(k); if (!p) { const c = canvasOf(1, n), x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 1, 1); p = x.createPattern(c, 'repeat'); ROWS.set(k, p); } return p; };
 function tone(c, stage, pal = GHOST) {
-  const x = c.getContext('2d'), m = mask.getContext('2d'), [rim, body, cut] = pal[stage];
+  const x = c.getContext('2d'), m = mask.getContext('2d'), [rim, body, cut, cutR] = pal[stage];
   if (pal.lines) {   // a living coat's echo: his whole pose, flat, in the dark step, with the light step ruled across it (one row in `cut`)
     x.globalCompositeOperation = 'source-in'; x.fillStyle = body; x.fillRect(0, 0, GW, GH);
     x.globalCompositeOperation = 'source-atop'; x.fillStyle = rowsOf(rim, cut); x.fillRect(0, 0, GW, GH); x.globalCompositeOperation = 'source-over'; return; }
-  m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, GW, GH); m.drawImage(c, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = body; m.fillRect(0, 0, GW, GH);
-  x.globalCompositeOperation = 'source-in'; x.fillStyle = rim; x.fillRect(0, 0, GW, GH);                             // the rim tone everywhere,
-  x.globalCompositeOperation = 'source-atop'; x.drawImage(mask, 1, 1);                                                // the body tone over all but the upper-left edge
-  if (cut) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = screen('#000000', cut); x.fillRect(0, 0, GW, GH); }
-  x.globalCompositeOperation = 'source-over';
+  // the first time, the contour is found: whatever has open air on any of its four sides. (c.in keeps the inside for the later stages.)
+  if (!stage) { const q = c.in || (c.in = canvasOf(GW, GH)), z = q.getContext('2d'); z.globalCompositeOperation = 'source-over'; z.clearRect(0, 0, GW, GH); z.drawImage(c, 0, 0); z.globalCompositeOperation = 'destination-in'; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) z.drawImage(c, i, j); }
+  m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, GW, GH); m.drawImage(c.in, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = body; m.fillRect(0, 0, GW, GH);
+  if (cut) { m.globalCompositeOperation = 'destination-out'; m.fillStyle = screen('#000000', cut); m.fillRect(0, 0, GW, GH); }
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = rim; x.fillRect(0, 0, GW, GH);
+  x.globalCompositeOperation = 'destination-out'; x.drawImage(c.in, 0, 0); if (cutR) { x.fillStyle = screen('#000000', cutR); x.fillRect(0, 0, GW, GH); }
+  x.globalCompositeOperation = 'source-over'; x.drawImage(mask, 0, 0);
 }
 function ghost(p, pal = GHOST) {
   mask = mask || canvasOf(GW, GH); const c = pool.pop() || canvasOf(GW, GH), x = c.getContext('2d');
   x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, GW, GH); paint(x, p, GOX, GOY, null, true);
-  tone(c, 0, pal); p.trail.push({ c, pal, x: Math.round(p.x / 4) * 4, y: Math.round(p.y / 4) * 4, t: 0 });   // on a 4 px lattice, so two that overlap are dithered on the same pixels and never thicken into a veil
+  tone(c, 0, pal); p.trail.push({ c, pal, x: Math.round(p.x / 4) * 4, y: Math.round(p.y / 4) * 4, t: 0, wait: 0 });   // on a 4 px lattice, so two that overlap are dithered on the same pixels and never thicken into a veil
 }
 
 // is there masonry over him where a standing man's head and shoulders would be? (a slide cannot end under it)

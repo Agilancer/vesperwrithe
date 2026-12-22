@@ -442,7 +442,7 @@ function hitZombie(z, a, p) {
   z.hp -= dmg; z.flash = 6; a.hits.add(z); if (a.onHit) a.onHit(z, dmg, crit);   // core: the weapon's special (src/player.js)
   number(z.x, z.y - st.h - 8, dmg, crit ? '#ffd84a' : a.col || '#ffffff', crit); impact(z.x - dir * 2, hy, a.cls, dir, heavy || crit);
   blood(z.x, hy, heavy ? 16 : 9, dir, heavy ? 1.4 : 1); if (Math.random() < 0.5) stain(z.x + dir * rnd(6, 20), z.y);
-  if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : 3); G.shake = Math.max(G.shake, heavy ? 5 : 2); }
+  if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, heavy ? 5 : a.thump ? 3 : 2); }
   }
   if (z.hp <= 0) {
     if (z.boss) bossDown(z);

@@ -12,7 +12,8 @@
 import { Img, Atlas, sheet, C } from '../px.mjs';
 import { Frame, add } from '../rig.mjs';
 import { HERO, INK } from '../palette.mjs';
-import { ANGLES, WEAPONS as ROAD, attackFrames, lashCells, lashStreak, boxOf, TR, HEADED } from '../hero.mjs';
+import { landing, LANDS_AT } from '../../../src/landing.js';
+import { ANGLES, WEAPONS as ROAD, attackFrames, lashCells, lashStreak, boxOf, fromArm, TR, HEADED } from '../hero.mjs';
 import { WEAPONS, TYPE_IDS, iconKey } from '../../../src/arms.js';
 import { drawArm, coil, lashLine, flyFrame, flyCount, flyBox, bowShape, shotShape } from '../arms_parts.mjs';
 
@@ -39,9 +40,11 @@ export function iconImg(id, cell = 18) {
   return img;
 }
 // which angles each weapon is held at: the hero's attack frames for its animation and length of reach
-function anglesFor(w, AF) {
+const lowest = (id, ai) => { const F = weaponFrame(id, ai), b = F.img.bounds(); return b.y + b.h - F.oy; };
+function anglesFor(id, w, AF) {
   const b = w.reach > 45 ? 2 : w.reach > 34 ? 1 : 0, set = new Set(), of = (f) => (HEADED.has(w.type) && f.angH !== undefined ? f.angH : f.ang[b]);   // a great axe or hammer is held clear of the floor by its head
-  for (const st of STANCES) for (const f of AF[`${w.anim}_${st}`] || []) if (of(f) >= 0) set.add(of(f));
+  for (const st of [...STANCES, 'link']) for (const f of AF[`${w.anim}_${st}`] || []) if (of(f) >= 0) set.add(of(f));
+  if (w.anim === 'crush') for (const name of ['crush_stand', 'crush_crouch']) { const f = AF[name][LANDS_AT]; set.add(landing(Math.floor(f.hand[1]), (ai) => lowest(id, ai), of(f))); }   // where it comes to rest on the stone
   if (w.tech === 'hurl') for (let ai = 0; ai < 40; ai += 5) set.add(ai);   // the Gyre art throws it end over end: eight angles evenly round, so the turn never hitches
   return [...set].sort((a, b) => a - b);
 }
@@ -55,14 +58,14 @@ function weaponSprites(id, AF) {
       F.part((L) => { bowShape(L, w, h, u, n, 1, pull, f.pose.bow === 'draw' || f.pose.bow === 'nock'); glove(L, h, u, n); }); F.finish({ selout: false });
       out.push([`b_${id}_${st}_${i}`, F.img, F.ox, F.oy]);
     });
-  } else for (const ai of anglesFor(w, AF)) { const F = weaponFrame(id, ai); out.push([`w_${id}_${ai}`, F.img, F.ox, F.oy]); }
+  } else for (const ai of anglesFor(id, w, AF)) { const F = weaponFrame(id, ai); out.push([`w_${id}_${ai}`, F.img, F.ox, F.oy]); }
   if (w.cls === 'whip') {
     hit[id] = {};
     for (const st of STANCES) { const name = `whip_${st}`; hit[id][name] = {}; (AF[name] || []).forEach((f, i) => {
       if (!f.pose.lash) return; const img = new Img(f.F.w + 160, f.F.h + 30), q = T(f.F, [Math.floor(f.hand[0]) + 0.5, Math.floor(f.hand[1]) + 0.5]);
       const cells = lashCells([q[0] + 80, q[1] + 30], f.pose, w.lash, f.F.oy + 30 - 2); lashLine(img, cells, w, INK, f.pose.crack, TR); if (f.pose.streak) lashStreak(img, cells);
       const o = { ox: f.F.ox + 80, oy: f.F.oy + 30 }; out.push([`t_${id}_${st}_${i}`, img, o.ox, o.oy]);
-      if (f.pose.hit) hit[id][name][i] = boxOf(img, o, 2);
+      if (f.pose.hit) hit[id][name][i] = fromArm(boxOf(img, o, 2));
     }); }
   }
   let fly = 0;
@@ -76,9 +79,12 @@ function weaponSprites(id, AF) {
 }
 const area = (img) => { const b = img.bounds(); return b ? (b.w + 1) * (b.h + 1) : 0; };
 
-export function bakePack() {
+// filter 'arms_<type>': that kind's sheets alone (no icons)
+export function bakePack({ filter = '' } = {}) {
+  const one = /^arms_/.test(filter) && filter !== 'arms_icons' ? filter.slice(5) : null;
   const AF = attackFrames(), packs = [], icons = new Atlas(1024), seen = new Map(), shapes = new Map(), keys = new Set();
   for (const type of TYPE_IDS) {
+    if (one && type !== one) continue;
     const ids = Object.keys(WEAPONS).filter((id) => WEAPONS[id].type === type), chunks = []; let cur = null;
     for (const id of ids) {
       const s = weaponSprites(id, AF), a = s.out.reduce((t, [, img]) => t + area(img), 0);
@@ -91,6 +97,7 @@ export function bakePack() {
       packs.push({ name: `arms_${type}${chunks.length > 1 ? ci + 1 : ''}`, atlas, meta });
     });
   }
+  if (one) return packs;
   // icons, and the proof that no two weapons look alike: every picture differs, and every outline differs within a kind
   const clash = [];
   for (const id of Object.keys(WEAPONS)) {
