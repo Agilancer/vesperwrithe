@@ -105,7 +105,7 @@ export class Forge {
     if (o.shade !== 0) this.under(from, to, -m0, m1, (a, b) => { const t = (a - from) / len; if (t < 0 || t > 1) return false; const y = b - at(ce, t); return y > -at(lo, t) && y < at(hi, t); }, o.shade || 0.6);
     this.each(from, to, -m0, m1, (a, b) => {
       const t = (a - from) / len; if (t < 0 || t > 1) return 0; const y = b - at(ce, t), l = at(lo, t), h = at(hi, t); if (y < -l || y > h) return 0;
-      const s = y < 0 ? y / l : y / h, as = Math.abs(s), q = s * back + (wide < 4.6 && o.kind !== 'single' && o.kind !== 'hamon' ? clamp((4.9 - wide) * 0.3, 0, 0.55) + (wide < 3.4 && Math.abs(Math.abs(this.u[0]) - Math.abs(this.u[1])) < 0.03 ? 0.15 : 0) : 0);   // on a slim blade the lit side is the broader of the two, so no angle loses it
+      const s = y < 0 ? y / l : y / h, as = Math.abs(s), q = s * back + (wide < 4.6 && o.kind !== 'single' && o.kind !== 'hamon' ? clamp((4.9 - wide) * 0.3, 0, 0.55) + (wide < 3.4 && Math.abs(Math.abs(this.u[0]) - Math.abs(this.u[1])) < 0.03 ? 0.1 : 0) : 0);   // on a slim blade the lit side is the broader of the two, so no angle loses it
       let k, strong = 0;
       // the sky slides along polished steel: two slanted patches a step brighter, a dark reach between them
       const g = t * len + b * slant, w = len * 0.13 + 1.2, p1 = Math.abs(g - len * g0), p2 = Math.abs(g - len * (g0 + 0.44)), sheen = hard && !o.calm && (p1 < w || p2 < w * 0.62) ? 1 : 0, dull = hard && !o.calm && Math.abs(g - len * (g0 + 0.23)) < w * 0.7 ? 1 : 0;
