@@ -5,7 +5,7 @@
 // Pure data, like the rooms: node reads it too.
 import { TILE, T, ROOMS, flightAt } from './rooms.js';
 import { plateKeeps } from './plates.js';   // the windows and niches of a room's bays, which a stair keeps off
-import { STAIR_PLANS } from './stairplans.js';   // every room's chosen stairs, baked by tools/bake_stairs.mjs (see baked below)
+import { STAIR_PLANS, THROUGH } from './stairplans.js';   // every room's chosen stairs, baked by tools/bake_stairs.mjs (see baked below)
 
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -327,4 +327,39 @@ export function unladder(r) {
   }
   if (made) { r.fl = null; r.unladdered = made; }
   return made;
+}
+
+// ---- A stair runs right through to the next room. (The owner's: "I hate that there's stairs that end and then I have to
+// jump to get to the next screen.") The flight that comes up to a hatch does not stop at a lip under it: it climbs on
+// through the vault, two steps in this room and two in the floor of the room over it, and its head is flush in that
+// floor (src/rooms.js deckHead: walked straight across; DOWN at its head and he goes down it). Which hatches, and where
+// their flights come up, is baked (THROUGH in src/stairplans.js, by tools/bake_stairs.mjs), so neither room has to build
+// the other to know: 'the room under:the cell of its hatch' -> [column, direction, steps], the column of the first step
+// over the old lip. `past` holds the few tiles of the next room his feet and head may be in before the view goes with him.
+const CWT = 40;
+export const throughOf = (id, i) => (globalThis.__stairThrough || THROUGH)[id + ':' + i];
+export function throughHatches(r) {
+  r.past = null; const H = r.h, put = (x, y, t) => { (r.past = r.past || new Map()).set(y * 4096 + x, t); };
+  for (const l of r.links || []) {
+    if (l.dir !== 'N' && l.dir !== 'S') continue; l.thru = null;
+    const up = l.dir === 'N', o = up ? r : ROOMS[l.to]; if (!o || !o.links) continue;
+    const dx = up ? 0 : (o.mapX - r.mapX) * CWT, m = up ? l : o.links.find((k) => k.dir === 'N' && k.to === r.id && k.i * CWT + k.hx + dx === l.i * CWT + l.hx), t = m && throughOf(o.id, m.i); if (!t) continue;
+    const c = t[0] + dx, d = t[1], n = t[2], x0 = l.i * CWT + l.hx, k = d > 0 ? T.UP : T.DOWN, span = (a, b) => [Math.min(a, b), Math.max(a, b)];
+    l.thru = { c, d, n }; const [a, b] = span(c - 4 * d, c + 3 * d), step = (i) => [c + i * d, 1 - i];   // step 0 the first over the lip, in this room's row 1 (the room under's)
+    const lay = (x, y, v) => { if (y >= 0 && y < H) { r.set(x, y, v); if (r.bm) r.bm[y * r.w + x] = 0; } else put(x, y, v); }, off = up ? 0 : H;   // off: the row the room under's row 0 is in this one's rows
+    // the vault of the room under it, and the floor of the room over it, opened no more than he needs
+    const [u0, u1] = span(c - 2 * d, c + 3 * d); l.open = up ? [a, b] : [u0, u1];
+    const cell = (x, y, open, v) => { if (y >= 0 && y < H && !open && (x < x0 || x > x0 + 5)) return; lay(x, y, open ? v : T.SOLID); };   // (inside the room only the old mouth is closed again: what else its vault has is its own)
+    for (let x = Math.max(1, Math.min(a, x0) - 4); x <= Math.min(r.w - 2, Math.max(b, x0 + 5) + 4); x++) {
+      const q = (x - c) * d;   // tiles on from the first step, the way it climbs
+      cell(x, off + 1, q >= -4 && q <= 3, T.AIR); cell(x, off, q >= -3 && q <= 3, T.AIR); cell(x, off - 1, x >= u0 && x <= u1, T.AIR); cell(x, off - 2, x >= u0 && x <= u1, T.PLAT);
+    }
+    if (up) { for (let x = x0 - 2; x <= x0 + 7; x++) if (r.at(x, 2) === T.PLAT) { r.set(x, 2, T.AIR); if (r.pl) delete r.pl[x + ',2']; } }   // the lip it used to end on
+    for (let i = up ? 0 : -n; i < 4; i++) { const [x, y] = step(i); lay(x, off + y, k); }
+    if (!up) { const [x, y] = step(-n - 1); for (let j = -1; j < 4; j++) put(x - d * j, off + y, T.PLAT); }   // and the landing its last flight stands on
+  }
+  // what stood on the floor where a stair now comes up is moved along to whole floor beside it
+  for (const l of r.links || []) if (l.dir === 'S' && l.thru) for (const e of r.ents || []) { const y = Math.round(e.y / TILE); let x = Math.floor(e.x / TILE); if (y !== H - 2 || e.type === 'foe' || x < l.open[0] || x > l.open[1]) continue;
+    for (let k = 1; k < 14; k++) { const q = [l.open[0] - k, l.open[1] + k].find((v) => v > 2 && v < r.w - 3 && r.at(v, H - 2) === T.SOLID && r.at(v, H - 3) === T.AIR && r.at(v, H - 4) === T.AIR && !r.ents.some((o) => o !== e && Math.round(o.y / TILE) === y && Math.abs(Math.floor(o.x / TILE) - v) < 2) && !(r.doors || []).some((d) => Math.abs(d.x / TILE - v) < 4 && Math.round((d.y + d.h) / TILE) === y)); if (q !== undefined) { e.x += (q - x) * TILE; break; } } }
+  if (r.past) r.fl = null;
 }

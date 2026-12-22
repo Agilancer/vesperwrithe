@@ -203,9 +203,14 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   walked onto by itself; a *ledge* (a way runs on under it, or it leads to a door or a thing) is walked under and jumped
   onto like a one-way platform (DOWN + jump drops through); a *landing* (switchback flights) is climbed from its foot,
   and the flight he just came down is walked under to the next one. A *deck* head (`deckHead`: flush in a floor that runs
-  on past it and back over its second step) is walked straight across along that floor; he goes down it by DOWN + jump
-  and up it from its foot as ever. Never stop a flight short of its floor or stand
+  on past it and back over its second step) is walked straight across along that floor; he goes down it by holding DOWN
+  within two tiles of its head (a small gold mark shows it) and up it from its foot as ever. Never stop a flight short of its floor or stand
   a step at its foot.
+- **Rooms run into one another**: the flight under a hatch goes on through the vault and comes up flush in the floor of the
+  room over it (`throughHatches` in `src/stairs.js`; which hatches is `THROUGH` in `src/stairplans.js`, baked by
+  `tools/bake_stairs.mjs --write`; `--hatches` lists those that still cannot and why: something built over the head, or
+  no whole floor beside it), and the view scrolls with him through hatches and doors alike (`passInto`, `drawSlide` in
+  `src/main.js`), never a black screen. A new way up is laid so its flight can run through.
 - **Arms and familiars** (`docs/ARMS.md`): 1122 weapons built by the grammar in `src/arms.js` (the first forging stays
   byte-identical; `build2` the second; `upgrade` gives every one an affliction and most an art; `NAMED` the 57 signature
   arms, `GIFT` their gifts; `unbind` the 22 sworn blades as weapons), twelve afflictions (`src/afflict.js`) that MEET (a
