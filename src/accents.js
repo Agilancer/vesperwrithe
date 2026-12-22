@@ -42,7 +42,6 @@ export const accents = {
     cloister_7: [['pour', 981, 241, 44, 3], ['pour', 1003, 241, 44, 3], ['eddy', 992, 284, 52]]
   }],
   chainmarket: ['#ffd478', {
-    chainmarket_2: [['pour', 1619, 273, 25, 2, '#b2dffb'], ['pour', 1631, 273, 25, 2, '#b2dffb'], ['pour', 1602, 303, 22, 2, '#b2dffb'], ['pour', 1645, 303, 22, 2, '#b2dffb']],
     chainmarket_e: [['rim', 960, 186, 32], ['glass', 1041, 285, 19, 8]]
   }],
   cinder: ['#f98842', {

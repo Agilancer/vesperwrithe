@@ -7,7 +7,7 @@ import { ROOMS } from '../src/rooms.js';
 import '../src/castle.js';   // (the castle's rooms)
 import '../src/phobos.js';   // (and the city's)
 
-const KNOWN = ['stacks_21|stacks_22', 'lab_2g|lab_2m', 'chainmarket_8|chainmarket_9', 'rookeries_4|rookeries_6', 'boneyards_8|boneyards_9'];
+const KNOWN = ['stacks_21|stacks_22', 'lab_2g|lab_2m', 'rookeries_4|rookeries_6', 'boneyards_8|boneyards_9'];
 const NONE = [], MAX = 4;
 
 const ids = Object.keys(ROOMS);

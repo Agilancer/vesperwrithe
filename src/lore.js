@@ -45,7 +45,7 @@ export const PLAQUES = [
   { id: 'wd_font', room: 'woods_rest', x: 27, y: 22, name: 'The Blood-Glass', text: 'CUT IN THE HEARTFONT\'S BLOOD-GLASS: WHAT RESTS YOU HERE WAS DRAWN OUT OF THE WORLD, AS HIS WAS. TAKE IT, AND OWE IT BACK.' },
   // the City State of Phobos
   { id: 'ph_toll', room: 'barbican_f', x: 32, y: 23, name: 'The Toll Board', text: 'A TOLL BOARD BY THE WINCH HOUSE: INTO PHOBOS, ONE COPPER. OUT OF PHOBOS, NO PRICE IS GIVEN.' },
-  { id: 'ph_tariff', room: 'chainmarket_h', x: 26, y: 23, name: "The Duke's Tariff", text: "THE CHAIN DUKE'S TARIFF: ALL TRADE IN THE CITY PAYS ITS TITHE TO THE CASTLE. A DEBT UNPAID IS PAID IN LINKS, AND THE LINKS ARE WORN." },
+  { id: 'ph_tariff', room: 'chainmarket_h', x: 21, y: 23, name: "The Duke's Tariff", text: "THE CHAIN DUKE'S TARIFF: ALL TRADE IN THE CITY PAYS ITS TITHE TO THE CASTLE. A DEBT UNPAID IS PAID IN LINKS, AND THE LINKS ARE WORN." },
   { id: 'ph_copper', room: 'cinder_l', x: 9, y: 23, name: 'The Pennyless Ledger', text: 'UNDER A LOOSE HEARTHSTONE, A LEDGER OF NAMES, A BITTEN COPPER PRESSED BY EACH: HIDDEN, FED, MOVED ON. THE PENNYLESS ARE STILL WRITING IT.' },
   { id: 'ph_order', room: 'barracks_h', x: 9, y: 23, name: "Varkoth's Order", text: "GENERAL VARKOTH'S STANDING ORDER: THE CURFEW IS THE LORD'S MERCY. ANY FOUND ABROAD AFTER THE BELL ARE TO BE GIVEN TO IT." },
   { id: 'ph_ash', room: 'boneyards_i', x: 9, y: 23, name: 'Chalk on a Charnel Door', text: 'CHALKED INSIDE A CHARNEL DOOR: THE ASHWARDENS BURN WHAT THEY CAN. ASH DOES NOT GET UP. LEAVE YOUR DEAD BY THE GREEN LAMP.' },
