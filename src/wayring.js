@@ -8,7 +8,7 @@
 // One number tells the storm, `e.c` (0 still, 0.2 he stands on it, 1 it shuts on him); `e.phi` is how far round it has gone and
 // `e.ris` how far up, so running it backwards is only turning those back. src/shrines.js holds the rites' clock (`stormTo`).
 import { G } from './state.js';
-import { ART, canvasOf, draw, need, swept, veil } from './assets.js';
+import { ART, canvasOf, draw, need, swept } from './assets.js';
 import { sfx } from './audio.js';
 import { needViews } from './ringviews.js';
 
@@ -77,7 +77,7 @@ export function drawWay(ctx, e, cx, cy) {
   fresh(e); const x = round(e.x - cx), y = round(e.y - cy), L = land();
   if (!ART.atlases[L] || !ART.atlases.wayfx) { ctx.fillStyle = '#4c4f76'; ctx.fillRect(x - 49, y - 16, 98, 4); ctx.fillStyle = '#2a2a44'; ctx.fillRect(x - 55, y - 7, 110, 7); return; }
   const up = round(e.up), top = y - WAY.TREAD - up, lv = max(0, min(3, round(e.lv))), t = e.t || 0, busy = e.c > 0.25;
-  veil(ctx, x - WAY.SEAT + 1, y, WAY.SEAT * 2 - 2, 1, '#0d0b18', 12); veil(ctx, x - WAY.SEAT + 5, y + 1, WAY.SEAT * 2 - 10, 1, '#0d0b18', 7);   // it stands on the floor: its own shade lies along the floor's edge
+  ctx.fillStyle = '#0d0b18'; ctx.fillRect(x - WAY.SEAT + 3, y, WAY.SEAT * 2 - 6, 1);   // it stands on the floor: one row of its own shade lies along the floor's edge
   if (e.c > 0.02 || e.beam) glowBack(ctx, e, x, top);
   // the light it rides on lies along the seat; over it there is dark air, and the points of the teeth
   if (up > 3) { const b = lv > 2 ? 1 : 0, n = min(9, up - 3); ctx.fillStyle = '#0d0b18'; ctx.fillRect(x - 41, y - WAY.STEP2 - n, 82, n); for (const [w, h, c] of [[42, 3, 1], [33, 2, 3], [20, 1, 5]]) { if (h > n) continue; const k = min(1, up / 9); ctx.fillStyle = ICE[min(6, c + b)]; ctx.fillRect(x - round(w * k), y - WAY.STEP2 - 1 - h, round(w * k) * 2, h); } }

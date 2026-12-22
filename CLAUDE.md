@@ -238,6 +238,18 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   everyone goes on to say is `CHATTER` in `src/townlines.js` (`node tools/check_town_lines.mjs` must report 0 faults).
   A balloon hangs where it was said, over the TRADE prompt, and nothing moves it. The town's way ring stands in the
   market and is awake from the first morning (`newSave`). A stall's name board is `name` in its `stall(...)`.
+- **The Wayrings** are a platform he stands ON and nothing else (the owner's: no ring, arch, hoop or veil behind him; keep
+  what stands behind one in a room clear of him too). Painted by `tools/art/wayring.mjs` (packs `wayring`, `_town`, `_woods`,
+  `wayfx`), drawn by `src/wayring.js`: it rises under him and glows while he chooses, the storm swirls up round him and he
+  blinks out, and it all runs backwards where he lands (the rites are `startWarp` / `arriveWarp` in `src/shrines.js`; any
+  button hurries the first, and walks him off out of the second). A ring is awake (`save.warps`) once he has STOOD on it, not
+  when he enters its room. The map he chooses on is `src/waychart.js` over the book's own `drawMap`: LEFT / RIGHT the next
+  ring that way (either alone comes to them all: `go`, `AGAIN`), UP / DOWN the nearest, and beside it a picture of the ring's
+  room (`assets/ringviews.png`). Those pictures are baked: after changing a room with a ring in it run
+  `node tools/bake_ringviews.mjs` (serve first); `node tools/check_ringviews.mjs` must report 0 faults.
+- **The surveyor's charts** (`src/charts.js`): one an area, sold by Malakor and Master Aldric Pell (three at a time) and one
+  each on Ansgar Pike's easel in thirty rooms (`node tools/chart_spots.mjs` checks where they stand). A chart draws its area's
+  rooms on every map in gold until he has walked them (`charted`, `CHART` and `SKY` colours); secret rooms are left off.
 - **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room
   has been quiet two seconds, the world closes into the title's night: the tale (a few lines of prose), the ledger (the
   journey in figures), the credits (the owner's words, `CARDS`: cards that come up out of the dark and go back into it

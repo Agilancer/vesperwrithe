@@ -46,7 +46,7 @@ const pick = (m, i) => { if (i === m.i || i < 0 || i >= m.list.length) { sfx('de
 // that way it comes round from the other side. Up and down: the nearest, and there it stops
 const AGAIN = 20, OPP = { left: 'right', right: 'left', up: 'down', down: 'up' };
 function go(m, dir) {
-  const me = m.list[m.i], last = m.back[m.back.length - 1]; if (last && OPP[last[1]] === dir) { m.back.pop(); m.looked[m.i] = Math.max(1, (m.looked[m.i] || 1) - 1); pick(m, last[0]); return; }
+  const me = m.list[m.i], last = m.back[m.back.length - 1]; if (last && OPP[last[1]] === dir) { m.back.pop(); m.looked[m.i] = Math.max(0, (m.looked[m.i] || 1) - 1); if (pick(m, last[0])) m.looked[last[0]]--; return; }   // (as though it had not been pressed: the same button again goes where it went before)
   const wide = dir === 'left' || dir === 'right', d = dir === 'right' || dir === 'down' ? 1 : -1; let best = -1, bq = 1e9;
   m.list.forEach((q, i) => { const dx = (q.x - me.x) * d, dy = (q.y - me.y) * d, k = wide ? (dx < 0.6 ? 1e9 : dx + Math.abs(dy) * 1.5 + (m.looked[i] || 0) * AGAIN) : dy < 0.6 ? 1e9 : dy + Math.abs(dx) * 1.6; if (k < bq) { bq = k; best = i; } });
   if (best < 0 && wide) m.list.forEach((q, i) => { const k = q.x * d + Math.abs(q.y - me.y) * 0.3 + (m.looked[i] || 0) * AGAIN; if (i !== m.i && k < bq) { bq = k; best = i; } });
