@@ -62,7 +62,7 @@ export const basaltCrag = strip(240, { top: 0.4, bot: 3.8, stars: 14, starsY: 30
       { x0: 40, x1: 200, top: (x) => ty(x) + 2, step: 10, tiers: [140] }], roadY, { seed: 11, w: [10, 16], jmin: 12, jmax: 34 });
     // the road ledge: cut face above it in shadow, the parapet of the road wall, the wall below to the foot
     for (let x = 0; x < W; x++) for (let y = roadY - 30; y < roadY; y++) if (B.a(x, y)) B.px(x, y, P.lit(B.get(x, y), -1));
-    basalt(B, 0, roadY - 2, W, H, { period: W, seed: 21, wmin: 12, wmax: 19, jmin: 14, jmax: 34, t: -0.4, top: () => roadY - 2 });   // the road cut across the heads of the prisms P.parapet(B, 0, W, roadY + 2, 18, { seed: 22, period: W });
+    basalt(B, 0, roadY - 2, W, H, { period: W, seed: 21, wmin: 12, wmax: 19, jmin: 14, jmax: 34, t: -0.4, top: () => roadY - 2 }); P.parapet(B, 0, W, roadY + 2, 18, { seed: 22, period: W });   // the road cut across the heads of the prisms
     for (const [px, tail, sw] of [[70, 'swallow', 2], [250, 'point', 3], [430, 'swallow', 1]]) { pole(B, px, roadY - 120, roadY - 14, { w: 4 }); banner(B, px + 6, roadY - 112, 18, 58, { tail, dull: 1, sway: -sw, seed: px }); B.hline(px + 4, px + 26, roadY - 113, Ir[2]); }
     for (const [x, y, l, w, sd] of [[150, 136, 14, 3, 2], [356, 104, 18, 3, 5], [486, 160, 12, 2, 7], [212, 120, 10, 2, 9]]) P.thorn(B, x, y, { len: l, w, seed: sd, depth: 2, limbs: 3 }); });
   mist(T, H - 30, H, { k: 0.6, seed: 3 }); });

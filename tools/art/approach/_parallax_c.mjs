@@ -26,7 +26,7 @@ export function nicheShrine(B, ax, f) { const aw = 54, at0 = f - 78; P.rockface(
 export const shrineTerrace = strip(200, { top: 0.5, bot: 3.9, stars: 12, starsY: 22 }, (ctx, H, T) => {
   P.stormHead(T, 220, 84, 66, 70, { seed: 21, base: 0.3, shear: -24 });   ctx.layer(0.5, (B) => P.cragMasses(B, [{ x0: 0, x1: 512, top: (x) => 82 + Math.round(18 * pn(x, 64, 7)), step: 10, cleft: false, t: -0.5, tiers: [120] }, { x0: 300, x1: 420, top: (x) => 60 + Math.round(16 * Math.abs(wrapd(x, 352)) / 50), step: 14, tiers: [104] }], H, { seed: 41, w: [8, 13], jmin: 6, jmax: 16 }));
   const yb = H - 6, ter = yb - 40;
-  ctx.layer(0.26, (B) => { cyclo(B, 0, ter, W, yb, { sz: 16, szy: 11, seed: 51, period: W, base: 2.2 });   // polygonal work at the small scale (the switchback's is the large) P.coping(B, -2, W + 2, ter - 5, 5, { R: CY, seed: 52, bw: 28 });
+  ctx.layer(0.26, (B) => { cyclo(B, 0, ter, W, yb, { sz: 16, szy: 11, seed: 51, period: W, base: 2.2 }); P.coping(B, -2, W + 2, ter - 5, 5, { R: CY, seed: 52, bw: 28 });   // polygonal work at the small scale (the switchback's is the large)
     // stair up to the terrace: blocks stepping, each a tread of 8 over a rise of 8
     for (let i = 0; i < 5; i++) P.mono(B, 132 + i * 9, yb - 8 * (i + 1), 190, yb - 8 * i, { R: CY, t: 2.4 + i * 0.15, seed: 60 + i });
     // A: the gabled niche shrine (54 x 80), its bell cote on the gable

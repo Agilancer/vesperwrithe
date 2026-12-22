@@ -79,7 +79,7 @@ export const gateCurtain = strip(240, { top: 0.4, bot: 3.8, stars: 10, starsY: 2
   ctx.layer(0.36, (B) => { P.rockface(B, 0, gal, W, walk - 4, { seed: 9, bw: 34, t: 2.1, period: W }); for (let x = 0; x < W; x++) B.px(x, gal, St[4]);
     P.coping(B, -2, W + 2, gal - 6, 6, { R: CY, bw: 30, seed: 4 }); P.spikes(B, 0, W, gal - 6, { pitch: 7, h: 8 });
     for (let x = 18, i = 0; x < W - 20; x += 46 + (i % 3) * 9, i++) { B.rect(x, gal + 12, 16, 24, Dp[0]); B.rect(x + 1, gal + 14, 14, 22, Dp[1]); P.mono(B, x - 4, gal + 6, x + 20, gal + 12, { R: CY, t: 2.7, seed: x }); P.mono(B, x - 2, gal + 36, x + 18, gal + 39, { R: CY, t: 2.5, seed: x + 1 }); if (i % 4 === 1) B.L.push((T) => { T.rect(x + 2, gal + 18, 12, 14, Wd[1]); T.rect(x + 4, gal + 20, 3, 6, Wd[2]); }); } });
-  ctx.layer(0.26, (B) => { P.rockcut(B, walk, yb, { seed: 13, t: 2.2, tool: false });   // the curtain's foot is the crag itself, dressed by the pick P.coping(B, -2, W + 2, walk - 6, 7, { R: CY, bw: 36, seed: 6 });
+  ctx.layer(0.26, (B) => { P.rockcut(B, walk, yb, { seed: 13, t: 2.2, tool: false }); P.coping(B, -2, W + 2, walk - 6, 7, { R: CY, bw: 36, seed: 6 });   // the curtain's foot is the crag itself, dressed by the pick
     [30, 62, 176, 208, 300, 400, 432, 464].forEach((cx, i) => pavise(B, cx, walk - 6, { h: 46, w: 26, dull: 0.8, worn: i % 3 === 2, seed: i, prop: true }));
     for (const [bx, w, h, sd] of [[60, 22, 70, 1], [244, 26, 86, 2], [418, 22, 64, 3]]) { B.rect(bx - 3, walk + 2, 3, 3, Ir[2]); B.rect(bx + w, walk + 2, 3, 3, Ir[3]); banner(B, bx, walk + 6, w, h, { tail: sd === 2 ? 'fringe' : 'swallow', dull: 0.8, seed: sd, devY: 0.16 }); }
     P.voussoir(B, 330, yb, { w: 40, h: 68, t: 2.3 }); steps(B, 330 - 20 - 9, 330 + 20 + 9, yb, 2, 7);
@@ -91,7 +91,7 @@ export const gateCurtain = strip(240, { top: 0.4, bot: 3.8, stars: 10, starsY: 2
 // faces; the spiked curtain running off both ways with braziers; the castle's spire and bell tower over it
 export const outerBarbican = strip(256, { top: 0.4, bot: 3.8, stars: 12, starsY: 30 }, (ctx, H, T) => {
   P.stormHead(T, 120, 110, 100, 90, { seed: 17, base: 0.3, shear: -30 });   const yb = H - 6, gx = 256;
-  ctx.layer(0.32, (B) => { P.rockface(B, 0, 140, W, yb - 48, { seed: 41, bw: 52, t: 2.0, ref: yb - 48, period: W }); cyclo(B, 0, yb - 48, W, yb, { sz: 34, szy: 22, seed: 43, period: W, base: 2.0, ref: yb });   // the curtain in black rock-faced gate-stone P.coping(B, -2, W + 2, 134, 6, { R: CY, seed: 42, bw: 26 }); P.spikes(B, 0, W, 134, { pitch: 7, h: 7 });
+  ctx.layer(0.32, (B) => { P.rockface(B, 0, 140, W, yb - 48, { seed: 41, bw: 52, t: 2.0, ref: yb - 48, period: W }); cyclo(B, 0, yb - 48, W, yb, { sz: 34, szy: 22, seed: 43, period: W, base: 2.0, ref: yb }); P.coping(B, -2, W + 2, 134, 6, { R: CY, seed: 42, bw: 26 }); P.spikes(B, 0, W, 134, { pitch: 7, h: 7 });   // the curtain in black rock-faced gate-stone
     for (const bx of [40, 470]) { P.tripod(B, bx, 134, 26); B.L.push((T) => coals(T, bx, 105)); } });
   ctx.layer(0.22, (B) => {
     // the gate block and its gate
@@ -104,7 +104,7 @@ export const outerBarbican = strip(256, { top: 0.4, bot: 3.8, stars: 12, starsY:
 // a mullioned window with a dim pane, a chimney, a notice board), the counterweighted TOLL BAR across the road at 36 on its stone post, a milestone, a lamp at 90
 export const tollTerrace = strip(192, { top: 0.5, bot: 3.9, stars: 10, starsY: 20 }, (ctx, H, T) => {
   P.shelf(T, 230, 470, 30, 8, { seed: 8, base: 0.3 });   ctx.layer(0.52, (B) => { cyclo(B, 0, 84, W, H, { sz: 26, szy: 18, seed: 33, period: W, base: 1.9, ref: H }); P.parapet(B, 0, W, 86, 11, { seed: 34, period: W, sz: 12 });   // the terrace wall behind: cyclopean
-    const ra = (x) => 86 + (x - 300) * 0.32; P.rockface(B, 300, 84, 470, H, { seed: 35, bw: 26, t: 2.0, ref: H, mask: (x, y) => x >= 300 && x < 470 && y >= ra(x) - 6 });   // the ramp face: the house's rock-faced bosses for (let x = 300; x < 470; x++) { const y = Math.round(ra(x)) - 7; B.px(x, y, St[4]); B.px(x, y + 1, at(CY, 3.2)); B.px(x, y + 2, at(CY, 2.6)); B.px(x, y + 3, Dp[0]); }
+    const ra = (x) => 86 + (x - 300) * 0.32; P.rockface(B, 300, 84, 470, H, { seed: 35, bw: 26, t: 2.0, ref: H, mask: (x, y) => x >= 300 && x < 470 && y >= ra(x) - 6 }); for (let x = 300; x < 470; x++) { const y = Math.round(ra(x)) - 7; B.px(x, y, St[4]); B.px(x, y + 1, at(CY, 3.2)); B.px(x, y + 2, at(CY, 2.6)); B.px(x, y + 3, Dp[0]); }   // the ramp face: the house's rock-faced bosses
     for (const [px, sd] of [[40, 1], [190, 2]]) { pole(B, px, 30, 76, { w: 3, band: 16 }); banner(B, px + 4, 35, 12, 30, { tail: 'swallow', dull: 1.3, seed: sd, sway: -2 }); } });
   const yb = H - 6, ter = yb - 14, hx0 = 96, hx1 = 262, eave = ter - 112;
   ctx.layer(0.26, (B) => { cyclo(B, 0, ter, W, yb, { sz: 22, szy: 12, seed: 81, period: W, base: 2.2, ref: yb });   // the terrace face: low cyclopean work

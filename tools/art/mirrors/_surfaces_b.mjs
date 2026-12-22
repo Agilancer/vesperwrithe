@@ -78,7 +78,7 @@ export const ITEMS = [
     for (let y = 0; y < H; y++) for (let x = 0; x < S; x++) { const z = zone(x, y), a = across(x), d = down(y), pn = m(x - OX, 128) >> 6;
       if (z === 'joint') { cv.set(x, y, LQ, a === 62 ? 0 : 1); continue; }
       if (z === 'rope' || z === 'hrope') { const along = z === 'rope' ? y : x, acr = z === 'rope' ? a : d; cv.set(x, y, HIR, m(along + acr, 4) < 2 ? 2.4 : 1); continue; }   // a twisted glass rope
-      if (z === 'plate') { let t = 1.7; const u = x + y - 100; if (pn === 0 && y < 120 && u >= 0 && u < 12) t += u === 0 || u === 11 ? 0.5 : 0.9;   // the window's glare, on one plate only const g = a - 13 - (pn ? 22 : 9); if (g >= 0 && g < 6) t -= g === 0 ? 0.9 : 0.6;
+      if (z === 'plate') { let t = 1.7; const u = x + y - 100; if (pn === 0 && y < 120 && u >= 0 && u < 12) t += u === 0 || u === 11 ? 0.5 : 0.9;   // the window's glare, on one plate only
         if (a === 13 || d === 13) t -= 0.7; if (a === 48) t += 0.6; cv.set(x, y, PL, t); continue; }
       cv.set(x, y, STN, 1.3 + (z === 'cross' ? 0.3 : 0)); }                                      // border glass, greyer than the plate
     // the etched scroll along each border (frosted, a step or two paler than its glass): the stem a wave, a leaf at each crest, flowers
