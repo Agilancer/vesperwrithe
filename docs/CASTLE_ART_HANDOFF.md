@@ -11,7 +11,7 @@ anything. Part 7 is the owner's art directive, word for word. Part 8 is a small 
   air) one area at a time, relay the rooms wherever that makes the place cooler or clearer, then push, PR and merge each area.
 - **Your end:** you start at the LAST area of the castle, the Throne Spire, and work BACKWARDS.
 - **The other Claude's end:** it has done everything from the woods to Dukes' Row, is finishing the Castle Approach, and
-  then goes FORWARDS: the Vesper Road, the Grand Entrance, the Library, the Marble Cloister, the Undercroft and on.
+  then goes FORWARDS: the Vesper Road, the Grand Entrance, the Library, the Marble Cloister, the Undercroft, the Royal Chapel and on.
 - **You stop where you meet.** Section 2 says how to claim an area so that two of us never paint the same one.
 
 ### Your order
@@ -241,8 +241,13 @@ session gives you.
   Mages' Rise #646, Dukes' Row #648.
 - **Being finished:** the Castle Approach, branch `approach-remake`, after two rounds of critics. It adds a few options to
   `town_light.mjs` and `crag.mjs`; fetch `main` again when it has merged.
-- **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library and the Marble Cloister (`tools/art/castle/cloister.mjs`, its
-  kit in `marble.mjs`). Next: the Undercroft, then on through the Royal Chapel and the Long Library.
+- **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library, the Marble Cloister (`tools/art/castle/cloister.mjs`, its
+  kit in `marble.mjs`) and the Undercroft (`tools/art/castle/undercroft.mjs`, its casks, bins, drains, ice and lanterns in `cellars.mjs`, its far
+  vaults in `cellar_deep.mjs`). Next: the Royal Chapel, then the Long Library.
+- **Learnt in the Undercroft, for any room:** give every front wall of a room one run of courses (`lay: [0, 0, K.w, K.h]` in `stones()`): two
+  panels that each start their own have a straight seam where they meet, and lamplight stops along it. Hung lanterns must not shade the wall
+  behind them (`K.zs` in `town_light.mjs`: the heights before they were hung). Flights that turn under a hatch, decks and water across a floor
+  are laid with `src/areas/stairkit.js`. Falling water is a painted sheet that scrolls (`sheetOf` in `src/cityair.js`).
 - **Done from the far end by the second Claude:** the Throne Spire, branch `spire-remake` (`tools/art/castle/spire.mjs`; its stone, trim,
   windows, niches and lamps are `spirework.mjs`, laid on the Approach's own stuffs in `phobos/crag.mjs`; its great pieces `spireparts.mjs`).
   And the Castle Keep, branch `keep-remake` (`tools/art/castle/keep.mjs`, a great household's own pieces in `keepparts.mjs`).

@@ -85,7 +85,7 @@ const ROOM = {
   // The Bottle Walk: a dead end of racked bottles, spiders in its vault, a chest on the bank at its west end, and another
   // along the boards over the racks.
   undercroft_q(r, K) {
-    K.air(1, 2, 78, 22).solid(1, 20, 6, 22).solid(40, 2, 52, 9); flight(K, 9, 22, 3, -1); K.plat(14, 38, 16);
+    K.air(1, 2, 78, 22).solid(1, 20, 6, 22).solid(40, 2, 52, 9); flight(K, 9, 22, 3, -1); K.plat(14, 38, 16).plat(11, 13, 19);   // (the cases stacked at the rack's end are the way up onto it)
     K.candles(23, 33, 60); K.candles(20, 2);
     K.ent('chest', 5, 20, { item: 'arms', id: r.id }).ent('chest', 36, 16, { item: 'gold', id: r.id + ':bins' });
     K.foe('jawjack', 49, 23); K.foe('spider', 24, 2).foe('spider', 46, 10).foe('rat', 35, 23); K.foe('gorehide', 61, 23);

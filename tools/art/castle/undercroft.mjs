@@ -112,11 +112,11 @@ const ROOM = {
     more(B, (T) => { for (const [a, b, y] of [[40, 480, 368], [700, 1060, 576], [40, 1240, f]]) crumbs(T, a, b, y, 14, undefined, a); }); B.masonry(); litEdges(P, r); return B.done({ air }); },
 
   // ---------------------------------------------------------------- the Bottle Walk
-  undercroft_q(r) { const B = C.mason(r, { seed: 37 }), { K, P } = B, f = 368, air = { moths: [], motes: [[60, 600, 60, 240, 12], [860, 1240, 100, 330, 12]] }; wells(B); B.ledges['14,16'] = 'own';
+  undercroft_q(r) { const B = C.mason(r, { seed: 37 }), { K, P } = B, f = 368, air = { moths: [], motes: [[60, 600, 60, 240, 12], [860, 1240, 100, 330, 12]] }; wells(B); B.ledges['14,16'] = B.ledges['11,19'] = 'own';
     for (const [x, y, o] of [[146, 170, { r: 180, k: 2.1 }], [480, 150, { r: 180, k: 2.1 }], [736, 226, { r: 170 }], [958, 190], [1150, 190]]) { C.lamp(B, x, y, o || {}); air.moths.push([x, y + 14]); }
     C.arcade(K, [16, 224, 428, 640], f, { spring: 180, crown: 82, back: () => 'brick' }); C.arcade(K, [640, 736, 832], f, { top: 160, spring: 250, crown: 190, x0: 640, x1: 832, deep: 14, pw: 30 }); C.arcade(K, [832, 1046, 1264], f, { spring: 206, crown: 104, back: (i) => (i ? 'open' : 'brick') });
     // the great rack: ten bins across and three high, its slab the way along over them; the oldest wine behind a grate of its own
-    C.bins(K, 224, 624, 264, f, { cols: 10, rows: 3, z: 16, seed: 33 }); C.bins(K, 660, 720, 296, f, { cols: 2, rows: 2, seed: 3 }); C.bins(K, 752, 812, 296, f, { cols: 2, rows: 2, seed: 6 });
+    C.bins(K, 224, 624, 264, f, { cols: 10, rows: 3, z: 16, seed: 33 }); wineCases(K, 176, f, 4); C.bins(K, 660, 720, 296, f, { cols: 2, rows: 2, seed: 3 }); C.bins(K, 752, 812, 296, f, { cols: 2, rows: 2, seed: 6 });
     for (const x of [890, 938, 986]) riddle(K, x, f); for (const [x, k, g] of [[1076, 'demi', 'glass'], [1102, 'demi', 'glass'], [1128, 'demi', 'glass']]) C.crock(K, x, f, k, 25, 33, g, { z: 12 }); const T0 = C.board(K, 1146, 1216, f, 30); for (const [x, k] of [[1156, 0], [1164, 2], [1206, 1]]) C.bottle(K, x, T0, 1, { k, z: 20 }); C.bottled(K, 1184, T0, 22); C.stack(K, 24, 98, 320, 2, 12, { gone: ['1,0'] });
     webs(K, [[232, 36, 1], [620, 36, -1], [838, 36, 1], [1260, 36, -1], [646, 164, 1]]); B.dusk(16, 1264, 32, 110, 1.1); B.dusk(640, 832, 160, 210, 0.8); B.back(); more(B, (T) => { crumbs(T, 120, 1240, f, 26, [F.ochre[2], F.ochre[3], OAK[3]], 5); }); B.masonry(); litEdges(P, r); return B.done({ air }); },
 
@@ -398,4 +398,9 @@ function cooper(K, B, air, x, f) { // the raised cask: staves splayed at the foo
 
 export const has = (r) => !!ROOM[r.id];
 export function paint(r) { cutFrom(WET.has(r.id) ? 'cistern' : CUT[r.id] || 'cellar'); return ROOM[r.id](r); }
+// a case for a dozen, seen from its side (w 30) or its end (w 18): slats with the dark between them, straw at the gaps, a brand burnt on the end
+const wineCase = (K, x, f, w, sd) => { const h = 16, y = f - h, k = hash(sd, 7), mt = [M.plank, M.oak ?? M.plank, M.oakD][floor(k * 3)], end = w < 24, dx = round((hash(sd, 9) - 0.5) * 1.6); K.slab(quad(x, y, w, h), M.oakD, { z: 10, bev: 1, t: -3 }); for (let j = 0; j < 3; j++) K.slab(quad(x + 1 + (j < 1 ? 0 : dx * 0.5), y + 0.6 + j * 5.1, w - 2, 4.1), mt, { z: 16, bev: 1, h: 1.4, t: (hash(sd, j) - 0.5) * 1.1 + (j ? 0.1 : 0.9) }); if (!end) K.slab(quad(x + w / 2 - 2, y + 1, 4, h - 2), mt, { z: 18, bev: 1.1, h: 2, t: 0.4, uv: (p, q) => [q, p] });
+  K.after.push((I) => { const D = OAK[0], c = floor(x + w / 2); if (end) for (const [a, b] of [[-3, 0], [-2, 1], [-1, 2], [0, 3], [1, 2], [2, 1], [3, 0], [-2, 0], [2, 0]]) I.px(c + a, y + 6 + b, D); else for (let i = 3; i < w - 3; i++) if (hash(i, sd, 3) > 0.62) { I.px(x + i, y + 5, F.ochre[2]); if (hash(i, sd, 4) > 0.5) I.px(x + i, y + 6, F.ochre[3]); } }); };
+// a stack of them w wide, bonded so that it stands: long sides and ends turn about, row by row, the top one flush
+const wineCases = (K, x, f, rows) => { for (let j = 0; j < rows; j++) { const L = j % 2 ? [18, 30] : [30, 18]; let a = x + (j === rows - 1 ? 0 : [2, -3, 1][j % 3]); L.forEach((w, i) => { wineCase(K, a, f - j * 16, w, j * 2 + i + 3); a += w; }); } };
 const WET = new Set(['undercroft_j', 'undercroft_r', 'undercroft_y', 'undercroft_aq', 'undercroft_ar', 'undercroft_u']), CUT = { undercroft_t: 'larder', undercroft_z: 'salt', undercroft_11: 'salt', undercroft_q: 'dusty', undercroft_12: 'soot' };
