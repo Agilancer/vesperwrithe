@@ -39,7 +39,7 @@ const AFTER = { rat: 'run', ratking: 'walk', hound: 'run', wolf: 'circle', boar:
 function rankOf(e, F, p, side = Math.sign(e.x - p.x) || 1) {
   const d0 = Math.abs(e.x - p.x); let n = 0, ahead = null, ad = 1e9, same = 1, other = 0;
   for (const o of F.G.enemies) {
-    if (o === e || o.dead || o.dying || !((o.fam === 'beasts' && (o.kind === 'wolf' || o.kind === 'hound')) || o.fam === 'lycans' || (o.fam && F.st(o).was === 'lycans')) || Math.abs(o.y - p.y) > 60 || Math.abs(o.x - p.x) > 260) continue;   // a lycan at his side counts: a wolf takes the ring outside it
+    if (o === e || o.dead || o.dying || !(o.kind === 'wolf' || o.kind === 'hound' || o.fam === 'lycans' || (o.fam && F.st(o).was === 'lycans')) || Math.abs(o.y - p.y) > 60 || Math.abs(o.x - p.x) > 260) continue;   // a lycan at his side counts: a wolf takes the ring outside it
     const s = Math.sign(o.x - p.x) || 1, d = Math.abs(o.x - p.x); if (s !== side) { other++; continue; } same++;
     if (d < d0 || (d === d0 && o.t > e.t)) { n++; if (d0 - d < ad) { ad = d0 - d; ahead = o; } }
   }
