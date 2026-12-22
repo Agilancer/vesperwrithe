@@ -1,13 +1,13 @@
-// The Storm Magus (the magi of Phobos), remade from scratch: painted by tools/art/foes/redo/magi/stormmagus.mjs. He
-// keeps what he was: a weather-warden who holds well off and lays a storm mark on the floor: it follows him while the
-// lantern is lifted, holds still a moment, and the bolt comes down on it. He adds:
-//   kite  every third spell: the kite goes up off his back on its line (held, his wired fist paying it out), then it
-//         runs out along the street dragging a standing arc of lightning under it, man-high. Outrun it (it dies in
-//         ten paces), or clear it with a jump
-//   gust  as he is struck at from the front he throws his coat open and sweeps his arm: the blow is turned, and the
+// The Storm Magus, the gold-masked weather-lord (painted by tools/art/foes/redo/magi/stormmagus.mjs). He
+// keeps what he was: he holds well off and lays a storm mark on the floor: it follows him while the staff is lifted and the
+// lightning gathers in the claw of it, holds still a moment, and the bolt comes down on it. He adds:
+//   kite  every third spell: a thunderhead comes together over his lifted hand (held, the lightning going from the hand to
+//         the staff), then it runs out along the street dragging a standing arc of lightning under it, man-high. Outrun it
+//         (it dies in ten paces), or clear it with a jump
+//   gust  as he is struck at from the front he sweeps his arm and his cape flies out: the blow is turned, and the
 //         wind off it lifts him off his feet and throws him back. From behind he is open; he cannot do it again soon
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
-const COAT = ['#241024', '#241024', '#391a2e', '#532a34', '#713f39'], RIBBON = ['#290c29', '#4d1238', '#821d43', '#bd3243', '#eb644c'], LEATHER = ['#40202f', '#65373c', '#8d5a47', '#b68659', '#dbb47a'], PAPER = ['#363a7a', '#676db2', '#9eaad4', '#ceddeb', '#f0ffff'];
+const SCARF = ['#0e1f2c', '#143543', '#1c4e58', '#2a7076', '#48a096'], CLOUD = ['#22285a', '#343e7a', '#505e9c', '#7c8cc0'], AIR = ['#628690', '#9cc0bc', '#dcf0e6'];
 const SPARKS = ['#3e2c96', '#7c80ea', '#c0daff', '#ffffff'];
 const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_stormmagus_s_${s}_${i}`), MARK = names('mark', 2), BOLT = names('bolt', 3), KITE = names('kite', 2);
 const FREE = { idle: 1, walk: 1, back: 1 };
@@ -21,31 +21,28 @@ function markRun(s, F) {
   if (s.track) { s.x += F.clamp(F.p.x - s.x, -1.6, 1.6); const f = F.floorAt(s.x, s.y - 20, s.y + 40); if (f !== null) s.y = f; }
 }
 function boltRun(s, F) { const p = F.p; if (!s.hd && s.t < 8 && !p.dead && Math.abs(p.x - s.x) < 12 && p.y > s.y - 150 && p.y - 54 < s.y) { F.hurt(s.dmg, s.x); s.hd = true; } }
-// the kite: up on its line, then away along the street, a standing arc under it
+// the thunderhead: up over him, then away along the street, a standing arc under it
 const kinks = (h) => { const P = [[0, 0]], n = 5; for (let i = 1; i <= n; i++) P.push([i === n ? 0 : (i & 1 ? 1 : -1) * (2 + Math.random() * 5), (-h * i) / n]); return P; };
 function kiteRun(s, F) {
   const p = F.p, e = s.from;
   if (!s.live) { s.vx = (s.hx - s.x) * 0.12; s.vy = (s.hy - s.y) * 0.12; if (!e || e.dead || e.dying || e.state !== 'kite') s.dead = true; return; }
   s.vx = s.dir * 2.5; s.vy = Math.sin(s.t * 0.3) * 0.3; const f = F.floorAt(s.x, s.hy, s.hy + 160); s.fy = f;
-  if (f === null || Math.abs(s.x - s.x0) > 200 || F.wallAt(s.x + s.vx * 2, f, 3, 20)) { s.dead = true; F.debris(s.x, s.y, 4, PAPER); return; }
+  if (f === null || Math.abs(s.x - s.x0) > 200 || F.wallAt(s.x + s.vx * 2, f, 3, 20)) { s.dead = true; F.debris(s.x, s.y, 4, CLOUD); return; }
   if (s.t % 3 === 0) s.pts = kinks(36); if (s.t % 6 === 0) F.debris(s.x, f - 2, 1, SPARKS);
   if (s.cool > 0) s.cool--; else if (!p.dead && Math.abs(p.x - s.x) < 9 && p.y > f - 34 && p.y - 54 < f) { F.hurt(s.dmg, s.x - s.dir * 10); s.cool = 30; }
 }
 function drawKite(ctx, s, sx, sy, F) {
   F.drawFrame(ctx, s, KITE[(s.t >> 3) & 1], sx, sy, s.dir < 0, null);
   if (!s.live || s.fy == null || !s.pts) return; const by = sy + (s.fy - s.y);
-  ctx.fillStyle = '#9eaad4'; for (let y = sy + 8; y < by - 38; y += 3) ctx.fillRect(Math.round(sx), Math.round(y), 1, 2);   // its line
+  ctx.fillStyle = '#6a7ee0'; for (let y = sy + 8; y < by - 38; y += 3) ctx.fillRect(Math.round(sx), Math.round(y), 1, 2);   // the leader the arc runs down
   for (const [w, c] of [[4, '#7c80ea'], [2, '#ffffff']]) { ctx.fillStyle = c; for (let i = 0; i + 1 < s.pts.length; i++) { const a = s.pts[i], b = s.pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]))); for (let k = 0; k <= n; k++) ctx.fillRect(Math.round(sx + a[0] + ((b[0] - a[0]) * k) / n) - (w >> 1), Math.round(by + a[1] + ((b[1] - a[1]) * k) / n) - (w >> 1), w, w); } }
 }
 export default {
   kind: 'stormmagus',
-  stats: { fluid: 'blood', bits: ['#532a34', '#915e3e', '#c18b4a', '#c0daff'] },
+  stats: { fluid: 'blood', bits: ['#1e2e88', '#2c4cb6', '#d9a633', '#c0daff'] },
   cloth: [
-    // the coat's two tails, the cap's loose ear-flap, the kite's tail of rag bows
-    { at: 'tailF', w: [5, 5, 4, 4, 3], seg: 3, ramp: COAT.map((c, i) => COAT[Math.max(0, i - 1)]), layer: 'back', g: 0.26, drag: 0.87, behind: -3, hold: 14 },
-    { at: 'tailN', w: [6, 6, 5, 5, 4, 4], seg: 3, ramp: COAT, layer: 'back', g: 0.28, drag: 0.87, behind: -5, hold: 14 },
-    { at: 'flap', w: [3, 3, 2, 2], seg: 2, ramp: LEATHER, layer: 'back', g: 0.22, drag: 0.88, behind: -1, hold: 14 },
-    { at: 'ktail', w: [1, 3, 1, 3, 1, 3, 1, 3], seg: 3, ramp: RIBBON, layer: 'back', g: 0.1, lift: 0.04, drag: 0.9, behind: -6, hold: 14 },
+    // the end of his teal scarf, down his back (his cape and his skirts are painted, on springs of their own)
+    { at: 'flap', w: [3, 3, 3, 3, 2], seg: 3, ramp: SCARF, fringe: 2, layer: 'back', g: 0.16, drag: 0.9, behind: -4, hold: 14 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.turn = 0; e.pz = 0; e.kb = 0; e.gustCd = 40; e.boltAt = 0; e.fi = -1; },
   think(e, F) {
@@ -83,7 +80,7 @@ export default {
   },
   hit(e, dmg, a, F) {
     const p = F.p;
-    if (e.state === 'gust' && !(a && (a.quiet || a.pierce))) { const fr = F.frame(e); if (fr >= 1 && fr <= 4 && (p.x - e.x) * e.face > 0) { F.sfx('deny'); F.debris(e.x + e.face * 14, e.y - 30, 4, PAPER); return false; } }   // lost in the wind
+    if (e.state === 'gust' && !(a && (a.quiet || a.pierce))) { const fr = F.frame(e); if (fr >= 1 && fr <= 4 && (p.x - e.x) * e.face > 0) { F.sfx('deny'); F.debris(e.x + e.face * 14, e.y - 30, 4, AIR); return false; } }   // lost in the wind
     if (e.hp - dmg <= 0) return true;
     e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt';
     if ((a && a.cls === 'heavy') || e.pz >= e.hpMax * 0.12 * (busy ? 2 : 1)) { e.pz = 0; F.releaseToken(e); e.tg = null; if (e.kt) { e.kt.dead = true; e.kt = null; } go(e, F, 'hurt'); e.kb = Math.sign(e.x - p.x || 1) * 2; e.cd = Math.max(e.cd, 14); }

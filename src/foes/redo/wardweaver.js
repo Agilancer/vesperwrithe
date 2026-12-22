@@ -1,21 +1,21 @@
-// The Ward-weaver, remade (painted by tools/art/foes/redo/magi/wardweaver.mjs). She keeps her distance and her old
-// craft:
-//   ward       the staff lifted high, the loom blazing, held; struck down, and a ring of runes stands about her and
-//              every foe near her: each ring turns two blows (kill her first, or spend the rings)
-//   cast       a thread plucked out of the loom and drawn back like a bowstring, held; a rune let go that bends a
+// The Ward-weaver, the blindfolded warden (painted by tools/art/foes/redo/magi/wardweaver.mjs). She keeps her distance and
+// her old craft, all of it done with the thread of violet light between her hands:
+//   ward       her hands go up and an oval of runes stands about her, held; let down, and a ring of runes stands about her
+//              and every foe near her: each ring turns two blows (kill her first, or spend the rings)
+//   cast       the thread bent into a bow and drawn to her ear with a rune knotted on it, held; let go, it bends a
 //              little after the hero: slow, and a blade puts it out
 // and two things of her own:
-//   castSnare  both hands thrown wide, a web drawn out over her head, held; cast down where the hero stands (a rune
+//   castSnare  both arms flung wide, a net drawn out over her head, held; cast down where the hero stands (a rune
 //              under him): it falls as a loose cage of threads that draws him to its middle as it tightens, and then
 //              cuts. Walk out of it before it closes
-//   lattice    her ward. Crowded or swung at, she swings the loom down and weaves a wall of thread before her: no blow
+//   lattice    her ward. Crowded or swung at, she draws a wall of woven light up off the floor before her: no blow
 //              from the front passes it while it stands, and nothing breaks it. It does nothing for her back; and
 //              when it frays she is left bent and catching her breath, open, with no other for a while
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_wardweaver_s_' + n + '_' + i);
 const RUNE = N('rune', 4), RING = N('ring', 4), SNARE = N('snare', 5);
-const SUR = ['#676db2', '#9eaad4', '#ceddeb', '#f0ffff', '#f0ffff'], GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868'], SASH = ['#280d28', '#4a153c', '#7a234d', '#ac3b55', '#d56c5f'], LIGHT = ['#4a2e0e', '#8a6420', '#c8a038', '#f0d87a', '#fffadc'];
-const SPARK = ['#c8a038', '#f0d87a', '#fffadc'];
+const LIGHT = ['#3a0e4a', '#7a2a8a', '#c25ac4', '#f0a6ee', '#fff0fc'];
+const SPARK = ['#c25ac4', '#f0a6ee', '#fff0fc'];
 const FREE = { idle: 1, walk: 1, drift: 1, flee: 1 }, SPEED = 0.6, NEAR = 90, FAR = 200;
 const sgn = (v) => (v < 0 ? -1 : 1);
 function play(e, F, anim, state = anim) { if (!F.engage(e, anim)) return false; F.anim(e, anim, true); e.state = state; e.fi = -1; e.hd = false; e.bump = 0; return true; }
@@ -97,14 +97,10 @@ function free(e, F) {
 
 export default {
   kind: 'wardweaver',
-  stats: { fluid: 'blood', bits: ['#9eaad4', '#f0ffff', '#d9a633', '#7a234d'] },
+  stats: { fluid: 'blood', bits: ['#1c4e58', '#2a7076', '#c25ac4', '#e2dccc'] },
   cloth: [
-    // the surcoat's two tails, gold at their hems; her sash; the loose threads off her fingers and the loom
-    { at: 'tailF', w: [5, 5, 5, 4, 4], seg: 3, ramp: SUR, alt: GOLD, hem: 2, layer: 'back', g: 0.26, drag: 0.87, behind: -3, hold: 12 },
-    { at: 'tailN', w: [6, 6, 6, 5, 5, 4], seg: 3, ramp: SUR, alt: GOLD, hem: 2, layer: 'back', g: 0.28, drag: 0.87, behind: -5, hold: 12 },
-    { at: 'sash', w: [3, 3, 3, 3, 3, 2], seg: 3, ramp: SASH, fringe: 2, layer: 'back', g: 0.2, drag: 0.88, behind: -5, hold: 12 },
-    { at: 'thread', w: [1, 1, 1, 1, 1, 1, 1], seg: 2, ramp: LIGHT, layer: 'front', g: 0.08, drag: 0.92, hold: 6 },
-    { at: 'loom', w: [1, 1, 1, 1, 1, 1], seg: 2, ramp: LIGHT, layer: 'front', g: 0.08, drag: 0.92, hold: 6 },
+    // the loose end of the thread off her near hand, a bead on it (her cape and her gown are painted, on springs of their own)
+    { at: 'thread', w: [1, 1, 1, 1, 1], seg: 2, ramp: LIGHT, bob: { r: 1, ramp: LIGHT }, layer: 'front', g: 0.14, drag: 0.92, hold: 6 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.cd2 = 40; e.kb = 0; e.pz = 0; e.lcd = 0; e.scd = 90; e.dg = 0; e.drCd = 0; e.up = false; e.fi = -1; },
   think(e, F) {

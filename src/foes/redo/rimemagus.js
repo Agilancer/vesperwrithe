@@ -1,19 +1,19 @@
-// The Rime Magus, remade (painted by tools/art/foes/redo/magi/rimemagus.mjs). He keeps a long way off and his old
+// The Rime Magus, the old ice wizard (painted by tools/art/foes/redo/magi/rimemagus.mjs). He keeps a long way off and his old
 // working:
-//   cast    the harpoon lifted over his head, point down, while a ring of frost finds the hero's feet and follows
-//           them; the ring stops (held a moment more), the harpoon is driven into the floor, and ice stands up where
-//           the ring lay. Step off the ring once it has stopped
+//   cast    the staff lifted over his head and a star of frost opening on it, while a ring of frost finds the hero's feet
+//           and follows them; the ring stops (held a moment more), the staff is driven into the floor, and ice stands up
+//           where the ring lay. Step off the ring once it has stopped
 // and two things of his own:
-//   throw   the harpoon couched back over his shoulder like a whaler's iron, a sightline to the hero (held); thrown
-//           flat on its rope. Where it stops (a wall, or the rope's end) it freezes: ice stands up under it; then he
-//           hauls it home hand over hand. Jump the iron; and while it is out his hands are empty: go in
-//   wall    his ward. Crowded or swung at, he strikes the butt on the floor and a slab of sea-ice stands up before
+//   throw   the staff itself couched back over his shoulder, its spear of ice toward the hero (held); thrown flat on a
+//           cord of frost. Where it stops (a wall, or the cord's end) it freezes: ice stands up under it; then he
+//           hauls it home hand over hand. Jump the ice; and while it is out his hands are empty: go in
+//   wall    his ward. Crowded or swung at, he strikes the staff's foot on the floor and a stand of sea-ice comes up before
 //           him: blows from the front only chip it (three break it, and he reels when it goes); it does nothing for
 //           his back. Left alone it comes down by itself, and he has no other for a while
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_rimemagus_s_' + n + '_' + i);
 const MARK = N('mark', 2), ICE = N('ice', 5), HARP = N('harp', 1);
-const COAT = ['#3a2232', '#593a41', '#7b5b4d', '#9e815c', '#c3a674'], SALT = ['#363a7a', '#676db2', '#9eaad4', '#ceddeb', '#f0ffff'], HEMP = ['#402531', '#644040', '#8b644d', '#b38f5f', '#d7b87d'], WOOL = ['#11182a', '#1f303f', '#3d4841', '#576f49', '#829857'];
+const SILVER = ['#323a54', '#525e7c', '#7e8ca8', '#b4c2d4', '#eaf2fa'], ICE = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'];
 const CHIP = ['#2e6c94', '#8cc4d2', '#cceeee', '#f4ffff'];
 const FREE = { idle: 1, walk: 1, drift: 1, flee: 1 }, SPEED = 0.6, NEAR = 90, FAR = 220;
 const sgn = (v) => (v < 0 ? -1 : 1);
@@ -35,13 +35,13 @@ function markThink(s, F) {
   if (s.track) { s.x += F.clamp(F.p.x - s.x, -1.6, 1.6); const f = F.floorAt(s.x, s.y - 20, s.y + 40); if (f !== null) s.y = f; }
 }
 function lay(e, F) { const p = F.p, f = F.floorAt(p.x, p.y - 30, p.y + 60) ?? p.y; if (e.mark) e.mark.dead = true; e.mark = F.shoot(e, { x: p.x, y: f, r: -999, ghost: true, set: MARK, dur: 8, draw: drawLoop, life: 200, think: markThink, track: true }); F.sfx('tick'); }
-// the harpoon on its rope: out flat, a moment fast where it stops (and the ice there), then hauled home
+// the staff on its cord of frost: out flat, a moment fast where it stops (and the ice there), then hauled home
 function drawHarp(ctx, s, sx, sy, F) {
   const e = s.from, hx = sx + (e.x + e.face * 16 - s.x), hy = sy + (e.y - 38 - s.y), n = Math.max(1, Math.round(Math.abs(sx - hx) / 3));
-  // the line: laid as a rope is painted (an ink edge, two tones turning along its lay), sagging more as it is hauled
+  // the cord: an ink edge, two tones of ice turning along it, sagging more as it is hauled
   const pt = (i) => { const u = i / n; return [Math.round(hx + (sx - s.dir * 56 - hx) * u), Math.round(hy + (sy - hy) * u + Math.sin(u * Math.PI) * (s.ph === 2 ? 6 : 2))]; };
   ctx.fillStyle = '#140d1f'; for (let i = 0; i <= n; i++) { const [x, y] = pt(i); ctx.fillRect(x - 1, y - 1, 5, 4); }
-  for (let i = 0; i <= n; i++) { const [x, y] = pt(i); ctx.fillStyle = i & 1 ? '#d7b87d' : '#8b644d'; ctx.fillRect(x, y, 3, 1); ctx.fillStyle = i & 1 ? '#8b644d' : '#644040'; ctx.fillRect(x, y + 1, 3, 1); }
+  for (let i = 0; i <= n; i++) { const [x, y] = pt(i); ctx.fillStyle = i & 1 ? '#cceeee' : '#5296b4'; ctx.fillRect(x, y, 3, 1); ctx.fillStyle = i & 1 ? '#5296b4' : '#2e6c94'; ctx.fillRect(x, y + 1, 3, 1); }
   F.drawFrame(ctx, s, HARP[0], sx, sy, s.dir < 0, null);
 }
 function harpRun(s, F) {
@@ -111,13 +111,10 @@ function free(e, F) {
 
 export default {
   kind: 'rimemagus',
-  stats: { fluid: 'blood', bits: ['#593a41', '#9e815c', '#cceeee', '#d4b23a'] },
+  stats: { fluid: 'blood', bits: ['#1e3c6a', '#30608e', '#cceeee', '#b4c2d4'] },
   cloth: [
-    // the greatcoat's two tails, salt on their hems; the rope's loose end; his scarf
-    { at: 'tailF', w: [5, 5, 5, 4, 4], seg: 3, ramp: COAT, alt: SALT, hem: 2, layer: 'back', g: 0.3, drag: 0.86, behind: -3, hold: 12 },
-    { at: 'tailN', w: [6, 6, 6, 5, 5, 4], seg: 3, ramp: COAT, alt: SALT, hem: 2, layer: 'back', g: 0.32, drag: 0.86, behind: -5, hold: 12 },
-    { at: 'rope', w: [1, 1, 1, 1, 1, 1, 1, 1], seg: 2, ramp: HEMP, bob: { r: 2, ramp: HEMP }, layer: 'front', g: 0.3, drag: 0.9, hold: 12 },
-    { at: 'scarf', w: [3, 3, 3, 3, 3, 3, 2], seg: 3, ramp: WOOL, fringe: 2, layer: 'back', g: 0.14, drag: 0.9, behind: -4, hold: 12 },
+    // the silver cord at his belt with a drop of ice on it (his cape and his skirts are painted, on springs of their own)
+    { at: 'rope', w: [1, 1, 1, 1, 1, 1], seg: 2, ramp: SILVER, bob: { r: 2, ramp: ICE }, layer: 'front', g: 0.3, drag: 0.9, hold: 12 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.kb = 0; e.pz = 0; e.wcd = 0; e.hcd = 90; e.dg = 0; e.drCd = 0; e.fi = -1; },
   think(e, F) {
