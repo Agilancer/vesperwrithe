@@ -10,7 +10,7 @@ const { sin, abs, max, min, floor, round, sqrt, PI } = Math, WA = ENV.water;
 // under water everything goes to the river's own dark: a tone t of a thing d px down
 const DEEP = [WA[0], WA[0], WA[1], WA[1], WA[2], WA[3]];
 const SOIL = { 2: EA, 3: [EA[0], EA[1], EA[2], RT[1], EA[4], RT[2]], 5: GROT, 6: [CHAR[0], CHAR[1], ASH[0], ASH[1], ASH[2], ASH[3]] }, SEDGE = { 2: MO, 3: GR, 5: GRAVE, 6: null };
-const drowned = (R, t, d) => (d < 5 + (t & 1) * 3 ? idx(R, clamp(t, 0, 3)) : d < 22 ? (t > 2 ? WA[2] : t > 1 ? idx(R, 1) : t > 0 ? WA[1] : idx(R, 0)) : DEEP[clamp(t + (t > 1 ? 1 : 0), 0, 5)]);
+export const drowned = (R, t, d) => (d < 5 + (t & 1) * 3 ? idx(R, clamp(t, 0, 3)) : d < 22 ? (t > 2 ? WA[2] : t > 1 ? idx(R, 1) : t > 0 ? WA[1] : idx(R, 0)) : DEEP[clamp(t + (t > 1 ? 1 : 0), 0, 5)]);
 function bank(st, h, dir) { const H = h * 16, up = 7, W = 48, LD = 14, I = new Img(W, H + up + 6), LAND = [], R = SOIL[st], lit = dir === 'E' ? 1 : 0, sd = st * 31 + h * 7 + lit * 3, r = rng(900 + sd), D = (y) => { const t = y / H, sl = h === 1 ? 3 + 7 * t : 3 + 4 * t + 13 * max(0, t - 0.62) / 0.38; return round(sl + (vnoise(y / 9, sd, 3) - 0.5) * (h === 1 ? 3 : 7) + (vnoise(y / 3, sd, 4) - 0.5) * 2.4); };
   for (let y = 0; y < H + 4; y++) for (let x = 0; x < D(min(y, H)); x++) { const e = D(min(y, H)) - x, n = vnoise(x / 5, y / 4, sd), led = D(max(0, y - 2)) < x; I.px(x, up + y, x < 1.5 + vnoise(y / 7, sd, 15) * 7 && e > 2 ? idx(R, n > 0.55 ? 1 : 0) : drowned(R, 1 + (n > 0.62 ? 1 : n < 0.36 ? -1 : 0) + (led ? 2 : 0) + (lit && e < 3 ? 1 : 0), y)); }
   const F = { set: (x, y, c) => { if (y < H + up + 4 && x >= 0) I.px(round(x), round(y), c); }, kind: () => 0 };

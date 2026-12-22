@@ -187,11 +187,12 @@ export function brow(s, dir) { const img = new Img(24, 26), S = { set: (x, y, c)
   for (let i = 0; i < 12; i++) { S.set(3 + i, 8 + (i > 9 ? i - 9 : 0), idx(R, i & 2 ? 5 : 4)); S.set(3 + i, 9 + (i > 9 ? i - 9 : 0), idx(R, 3)); } for (let k = 0; k < 4; k++) blade(S, 5 + k * 2.6, 8, 3 + floor(r() * 4), 2, 1, [idx(R, 2), idx(R, 4)]);
   return dir === 'E' ? img : img.flipX(); }
 
-// where a bank stands up out of level ground, the inner corner (30 x 34, the corner at 15, 26): E is the foot of a wall to the
+// where a bank stands up out of level ground, the inner corner (30 x 58, the corner at 15, 26): E is the foot of a wall to the
 // east. The turf climbs it, two or three stones fallen from it lie across the line
-export function nook(s, dir) { const img = new Img(30, 34), S = { set: (x, y, c) => { x = round(x); y = round(y); if (x >= 0 && x < 30 && y >= 0 && y < 34) img.px(x, y, c); }, kind: () => 0 }, R = BR[s], r = rng(71 + s.charCodeAt(0) * 3 + (dir === 'E' ? 0 : 9)), lit = dir === 'E' ? 0 : 1; if (!R) return null;
+export function nook(s, dir) { const img = new Img(30, 58), S = { set: (x, y, c) => { x = round(x); y = round(y); if (x >= 0 && x < 30 && y >= 0 && y < 58) img.px(x, y, c); }, kind: () => 0 }, R = BR[s], r = rng(71 + s.charCodeAt(0) * 3 + (dir === 'E' ? 0 : 9)), lit = dir === 'E' ? 0 : 1; if (!R) return null;
   for (let k = 0; k < 15; k++) { const u = k / 14, x = 4 + u * 15, h = 4 + u * 12 * (0.7 + r() * 0.5) - (x > 16 ? (x - 16) * 2 : 0); blade(S, x, 27, h, (r() - 0.3) * 4, 2, [idx(R, 0), idx(R, 1), idx(R, 1 + lit)]); }
-  const st = [[17 + r() * 2, 24, 4.6 + r()], [11 + r() * 2, 26, 3 + r()], [20 + r() * 2, 17 + r() * 3, 2.4 + r() * 1.2]]; for (const [i, [x, y, q]] of st.entries()) stone(S, x, y, q, q * 0.68, 610 + s.charCodeAt(0) + i, { R: s === 'f' ? CR : GROT, b: 2 + lit, max: 4 + lit, sh: SOIL[0][0], round: i > 0 });
+  const st = [[17 + r() * 2, 24, 4.6 + r()], [11 + r() * 2, 26, 3 + r()], [20 + r() * 2, 17 + r() * 3, 2.4 + r() * 1.2], [14 + r() * 3, 36, 3.6 + r() * 1.6], [15 + r() * 3, 43 + r() * 2, 2.4 + r()], [13 + r() * 3, 51, 3 + r() * 1.4]];   // (the last three bedded under it, across the line where one earth leaves off)
+  for (const [i, [x, y, q]] of st.entries()) stone(S, x, y, q, q * 0.68, 610 + s.charCodeAt(0) + i, { R: s === 'f' ? CR : GROT, b: 2 + lit, max: 4 + lit, sh: SOIL[0][0], round: i > 0 });
   for (let k = 0; k < 13; k++) { const u = r(), x = 2 + u * 17, h = 3 + u * 8 * (0.5 + r() * 0.6); blade(S, x, 28, h, (r() - 0.4) * 4, r() < 0.6 ? 2 : 1, [idx(R, 1), idx(R, 2 + lit), idx(R, 3 + lit)]); }
   return dir === 'E' ? img : img.flipX(); }
 

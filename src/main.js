@@ -14,6 +14,7 @@ import { drawTownFront } from './folk.js';
 import { tickRite, startWarp, arriveWarp, drawShrineFront } from './shrines.js';
 import { drawHearths, drawPendulum } from './hearths.js';
 import { drawDrift } from './drift.js';
+import { drawWoodAir, drawWoodNear } from './woodair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, drawFore, decoReady } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, hbox } from './player.js';
@@ -296,6 +297,7 @@ function render() {
   drawLiquidsBack(w, cx, cy);      // the body of a river in the wood, behind everyone in it (src/enemies.js)
   animateSurfaces(w,cx,cy,lights);
   drawDrift(w, cx, cy);            // what hangs in the area's air: embers, dust, rime, spores (src/drift.js)
+  drawWoodAir(w, cx, cy);          // the Gallowswood's: leaves, fireflies, corpse-lights, ash and sparks (src/woodair.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   showSet(w,G,cx,cy);
@@ -315,6 +317,7 @@ function render() {
   drawFx(w, cx, cy, true);
   drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
   drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam and sparks, and what the folk say
+  drawWoodNear(w, cx, cy);         // a leaf or two close to the eye
   drawLayer(w, 'front', cx, cy);
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash

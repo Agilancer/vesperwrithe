@@ -5,6 +5,7 @@ import { Img, hash, rng, clamp } from './px.mjs';
 import { idx, EA, GR, ST, BK, RT, MO, OLV, CL, CHAR, ASH, GRAVE, GROT, BONE, HEATH, AUT, FOL, EMB, OL, DIRT, IR } from './woods_kit.mjs';
 import { Buf, along, limb, branch, rock, light, leaves, tidy, vnoise, lerp, TAU } from './woods_forge.mjs';
 import { BURIED } from './woods_soil.mjs';
+import { drowned } from './woods_water.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI } = Math, UP = -PI / 2;
 const GORSE = [OLV[0], OLV[1], OLV[2], OLV[3], AUT[4], AUT[5]];
 const px = (I, x, y, c) => I.px(round(x), round(y), c);
@@ -93,6 +94,10 @@ function pierStump(h, v) { const w = 48, W = w + 34, H = h * 16 + 8, I = new Img
   for (const [bx, bw, bh] of v === 0 ? [[2, 20, 13]] : v === 1 ? [[W - 25, 23, 14]] : [[0, 17, 10], [W - 19, 18, 12]]) rock(I, (x, yy) => hypot((x - bx - bw / 2) / (bw / 2), (yy - H + 2 + bh / 2) / (bh / 2 + 1)) < 1 - (vnoise(x / 4, yy / 4, 8) - 0.5) * 0.3, { box: [bx, H - bh - 4, bx + bw, H - 1], R: [OL, ST[1], ST[2], ST[3]], b: 1.5, amp: 1.4, cw: 11, ch: 9, seed: 5 + v });
   lip(I, x0, w, 2, R, MO, 40 + v + h); for (let k = 0; k < 3; k++) { const x = x0 + 5 + r() * (w - 10); for (let i = 0; i < 6; i++) stroke(I, x + (r() - 0.5) * 7, 2, 1 + r() * 2, 1, 1, [GR[4]]); }
   const O = tidy(I); for (let x = x0; x < x0 + w; x++) if (!O.a(x, 2)) O.px(x, 2, idx(R, 3)); return [O, x0, 2 + h * 16]; }
+// the part of a stone that stands under water, in the water's own tones (it is laid in front of the river, whose body is painted
+// over the ground's pictures), `from` the row its surface is on; and the part that stands out of it
+const sunk = (f, from) => () => { const [I, ox, oy] = f(), O = new Img(I.w, I.h - from); for (let y = from; y < I.h; y++) for (let x = 0; x < I.w; x++) { const c = I.get(x, y); if (!(c >>> 24)) continue; const l = (c & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + ((c >> 16) & 255) * 0.11, up = !I.a(x, y - 1); O.px(x, y - from, drowned(ST, clamp(floor(l / 20) + 1 + (up ? 2 : 0), 0, 4), y - from + (from > 2 ? 3 : 22))); } return [O, ox, oy - from]; };
+const dry = (f, to) => () => { const [I, ox, oy] = f(); return [I.crop(0, 0, I.w, to), ox, oy]; };
 // a stone breaking the turf, moss on its shoulder
 const lrock = (v) => { const w = 18 + v * 9, h = 8 + v * 3, I = new Img(w + 6, h + 5), sd = 90 + v; rock(I, (x, y) => y < h + 2 && hypot((x - w / 2 - 3) / (w / 2), (y - h - 1) / h) < 1 - (vnoise(x / 5, y / 5, sd) - 0.5) * 0.22 && !(y > h - 1 && hash(x >> 2, 3, sd) > 0.5), { box: [0, 0, w + 5, h + 4], R: [OL, GROT[1], GROT[2], GROT[3], GROT[4], GROT[5]], b: 2.7, amp: 1.7, cw: 13, ch: 9, seed: sd, moss: MOSSY(0.62) }); return [tidy(I), (w >> 1) + 3, h - 1]; };
 // a root over the ground: up out of the turf, along, and in again
@@ -155,6 +160,6 @@ const many = (name, n, f) => Object.fromEntries(Array.from({ length: n }, (_, v)
 const plants = (k) => many(k, 6, (v) => { const I = pic(48, 52), r = rng(k.charCodeAt(0) * 31 + k.charCodeAt(1) * 7 + v); PLANT[k][v](I, r); const [im, ox, oy] = done(I), b = im.bounds(); return [im.crop(b.x, b.y, b.w, b.h), ox - b.x, oy - b.y]; });
 export const BANKS = [2, 3, 4];
 export const LAY = { ...plants('tf'), ...plants('rd'), ...plants('og'), ...plants('dg'), ...plants('cs'), ...many('fn', 6, fern), ...many('ht', 6, ling), ...many('lr', 3, lrock), ...many('lt', 3, lroot), ...BURIED,
-  ...Object.fromEntries([2, 3].map((w) => [`rk${w}x2`, () => boulderPic(w, 2, 52 + w * 7, GROT)])), sk2x3: () => boulderPic(2, 3, 21), sk3x2: () => boulderPic(3, 2, 34), ...Object.fromEntries([5, 6].flatMap((h) => [0, 1, 2].map((v) => [`sk3x${h}_${v}`, () => pierStump(h, v)]))),
+  ...Object.fromEntries([2, 3].map((w) => [`rk${w}x2`, () => boulderPic(w, 2, 52 + w * 7, GROT)])), uk2x3: sunk(() => boulderPic(2, 3, 21), 0), uk3x2: sunk(() => boulderPic(3, 2, 34), 0), ...Object.fromEntries([5, 6].flatMap((h) => [0, 1, 2].flatMap((v) => [[`sk3x${h}_${v}`, dry(() => pierStump(h, v), (h - 4) * 16 + 8)], [`uk3x${h}_${v}`, sunk(() => pierStump(h, v), (h - 4) * 16 + 2)]]))),
   ...Object.fromEntries(BANKS.flatMap((n) => ['E', 'W'].flatMap((d) => [0, 1, 2].flatMap((v) => [[`bank${d}${n}_${v}`, () => bank(n, d, v, false)], [`cf${d}${n}_${v}`, () => bank(n, d, v, true)]])))), mistf: mist, ub: under };
 export const ROOFROOTS = { ...many('rooth', 6, (v) => hangRoots(v, false)), rootcurtain: () => hangRoots(1, true) };

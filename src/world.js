@@ -461,11 +461,15 @@ export function drawSky(ctx, cx, cy) {
     const n = S.nave; tileX(ctx, n, -cx * 0.6, -cy * 0.8 - 14);
   }
 }
+// down on a river's bed what grows on the bank goes down out of his way: slowly, and by the floor he last stood on, so a hop
+// does not send it up and down
+const sunk = { room: null, y: 0, to: 0 };
+function foreSunk() { const r = G.room, p = G.player; if (!r.wsunk) return 0; const to = Math.round(Math.min(52, Math.max(0, p.y - r.wsunk))); if (sunk.room !== r) { sunk.room = r; sunk.y = sunk.to = to; } if (p.onGround) sunk.to = to; sunk.y += Math.max(-1.6, Math.min(1.6, sunk.to - sunk.y)); return Math.round(sunk.y); }
 // Over everything, in the wood: dark trunks and leaves close to the eye, passing faster than the room (src/main.js)
 export function drawFore(ctx, cx, cy) {
   // woods: each stretch has its own (r.wfore: { s, p, gap }), or none where the country is open
   const o = G.room.theme === 'woods' && G.room.wfore, f = o && ART.sky[o.s]; if (!f) return;
-  const span = f.w + (o.gap || 0), x = -(((Math.round((cx + ((G.room.mapX || 0) + 66) * 640) * (o.p || 1.35)) % span) + span) % span), y = G.wh - f.h + Math.round(Math.max(0, G.rh - G.wh - cy) * 0.25) + (G.room.wsunk ? Math.round(Math.min(52, Math.max(0, G.player.y - G.room.wsunk))) : 0);   // (down on a river's bed what grows on the bank goes down out of his way)
+  const span = f.w + (o.gap || 0), x = -(((Math.round((cx + ((G.room.mapX || 0) + 66) * 640) * (o.p || 1.35)) % span) + span) % span), y = G.wh - f.h + Math.round(Math.max(0, G.rh - G.wh - cy) * 0.25) + foreSunk();
   for (let k = x; k < G.ww; k += span) ctx.drawImage(f.img, k, y);
 }
 export function drawLayer(ctx, k, cx, cy) {

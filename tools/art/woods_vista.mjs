@@ -129,7 +129,7 @@ function drift(w, h, seed, C, n) { const im = new Img(w, h), r = rng(seed), px =
   for (let k = 0; k < n; k++) { const cx = (k + 0.3 + r() * 0.4) * (w / n), by = h * (0.52 + r() * 0.26), L = (w / n) * (0.5 + r() * 0.36), T = h * (0.16 + r() * 0.12), m = 9, B = []; for (let i = 0; i < m; i++) { const u = ((i + 0.5) / m) * 2 - 1, q = pow(1 - u * u, 0.7) * T * (0.6 + r() * 0.7); B.push([cx + u * L * 0.5, by - q * 0.3, L / m * 1.5 + q * 0.3, 3 + q * 0.8]); }
     const f = (x, y) => { let v = 0; for (const c of B) { const d = ((x - c[0]) / c[2]) ** 2 + ((y - c[1]) / c[3]) ** 2; if (d < 1) v += (1 - d) * (1 - d); } return v; };
     // (its underside in slow uneven lobes, never a ruled line across the moon)
-    for (let y = 0; y <= by + 9; y++) for (let x = floor(cx - L * 0.8); x < cx + L * 0.8; x++) { const v = f(x, y); if (v < 0.14 || y > by - 2 + (vnoise(x / 13, k, seed) * 0.75 + vnoise(x / 5, k, seed + 1) * 0.25) * 11) continue; const u = f(x + 1, y - 2); px(x, y, u < 0.14 ? C[2] : v < 0.42 && u < v ? C[1] : C[0]); }
+    for (let y = 0; y <= by + 16; y++) for (let x = floor(cx - L * 0.8); x < cx + L * 0.8; x++) { const v = f(x, y); if (v < 0.14 || y > by - 9 + (vnoise(x / 17, k, seed) * 0.72 + vnoise(x / 6, k, seed + 1) * 0.28) * 25) continue; const u = f(x + 1, y - 2); px(x, y, u < 0.14 ? C[2] : v < 0.42 && u < v ? C[1] : C[0]); }
     for (let j = 0; j < 9; j++) { const l = L * (0.16 + r() * 0.5), x0 = cx - L * 0.75 + r() * L * 1.1, y = by - (0.15 + r() * 0.6) * T, th = 1 + floor(r() * 3); for (let q = 0; q < th; q++) for (let i = q * 7; i < l - q * 9; i++) px(x0 + i, y + q, C[0]); } }
   return im; }
 

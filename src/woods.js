@@ -81,12 +81,12 @@ export const REACH = { 1: { E: [1, 2, 3, 5, 6, 7, 8, 9, 10], W: [3, 4, 5, 6, 7] 
 // layer slides, y: its top above the foot of the view (defaults to the strip height). `moon` stands the moon: fx across the view, y down it. A room may
 // take its own moon or its own list (wsky in the recipe), so the moon is never in the same place twice.
 const SKY = {
-  1: [{ s: 'woods_moon', moon: 1, fx: 0.78, y: 70 }, { s: 'woods_drift', p: 0.03, y: 300, drift: 0.03 }, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist1', p: 0.12, y: 176, drift: 0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }],
-  2: [{ s: 'woods_moon', moon: 1, fx: 0.5, y: 56 }, { s: 'woods_s2far', p: 0.06 }, { s: 'woods_mist2', p: 0.12, y: 158, drift: 0.05 }, { s: 'woods_s2mid', p: 0.18 }, { s: 'woods_mist2', p: 0.26, y: 132, dx: 420, drift: 0.08 }, { s: 'woods_s2near', p: 0.4 }],
-  3: [{ s: 'woods_moonL', moon: 1, fx: 0.5, y: 100 }, { s: 'woods_s3far', p: 0.06 }, { s: 'woods_mist3', p: 0.12, y: 148, drift: 0.05 }, { s: 'woods_s3mid', p: 0.18 }, { s: 'woods_mist3', p: 0.26, y: 124, dx: 420, drift: 0.08 }, { s: 'woods_s3near', p: 0.4 }],
-  4: [{ s: 'woods_moon', moon: 1, fx: 0.7, y: 96 }, { s: 'woods_driftV', p: 0.03, y: 330, drift: 0.09 }, { s: 'woods_s4far', p: 0.06 }, { s: 'woods_mist4', p: 0.12, y: 150, drift: 0.07 }, { s: 'woods_s4mid', p: 0.18 }, { s: 'woods_s4near', p: 0.4 }],
-  5: [{ s: 'woods_moonV', moon: 1, fx: 0.6, y: 64 }, { s: 'woods_s5far', p: 0.06 }, { s: 'woods_mist5', p: 0.12, y: 160, drift: 0.05 }, { s: 'woods_s5mid', p: 0.18 }, { s: 'woods_mist5', p: 0.26, y: 138, dx: 420, drift: 0.06 }, { s: 'woods_s5near', p: 0.4 }, { s: 'woods_mist5', p: 0.46, y: 100, dx: 256, drift: 0.1 }],
-  6: [{ s: 'woods_moonS', moon: 1, fx: 0.56, y: 58 }, { s: 'woods_driftE', p: 0.03, y: 320, drift: 0.05 }, { s: 'woods_s6far', p: 0.06 }, { s: 'woods_mist6', p: 0.12, y: 156, drift: 0.05 }, { s: 'woods_s6mid', p: 0.18 }, { s: 'woods_s6near', p: 0.4 }],
+  1: [{ s: 'woods_moon', moon: 1, fx: 0.78, y: 70 }, { s: 'woods_drift', p: 0.03, y: 300, drift: -0.03 }, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist1', p: 0.12, y: 176, drift: -0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }],
+  2: [{ s: 'woods_moon', moon: 1, fx: 0.5, y: 56 }, { s: 'woods_s2far', p: 0.06 }, { s: 'woods_mist2', p: 0.12, y: 158, drift: -0.05 }, { s: 'woods_s2mid', p: 0.18 }, { s: 'woods_mist2', p: 0.26, y: 132, dx: 420, drift: -0.08 }, { s: 'woods_s2near', p: 0.4 }],
+  3: [{ s: 'woods_moonL', moon: 1, fx: 0.5, y: 100 }, { s: 'woods_s3far', p: 0.06 }, { s: 'woods_mist3', p: 0.12, y: 148, drift: -0.05 }, { s: 'woods_s3mid', p: 0.18 }, { s: 'woods_mist3', p: 0.26, y: 124, dx: 420, drift: -0.08 }, { s: 'woods_s3near', p: 0.4 }],
+  4: [{ s: 'woods_moon', moon: 1, fx: 0.7, y: 96 }, { s: 'woods_driftV', p: 0.03, y: 330, drift: -0.09 }, { s: 'woods_s4far', p: 0.06 }, { s: 'woods_mist4', p: 0.12, y: 150, drift: -0.07 }, { s: 'woods_s4mid', p: 0.18 }, { s: 'woods_s4near', p: 0.4 }],
+  5: [{ s: 'woods_moonV', moon: 1, fx: 0.6, y: 64 }, { s: 'woods_s5far', p: 0.06 }, { s: 'woods_mist5', p: 0.12, y: 160, drift: -0.05 }, { s: 'woods_s5mid', p: 0.18 }, { s: 'woods_mist5', p: 0.26, y: 138, dx: 420, drift: -0.06 }, { s: 'woods_s5near', p: 0.4 }, { s: 'woods_mist5', p: 0.46, y: 100, dx: 256, drift: -0.1 }],
+  6: [{ s: 'woods_moonS', moon: 1, fx: 0.56, y: 58 }, { s: 'woods_driftE', p: 0.03, y: 320, drift: -0.05 }, { s: 'woods_s6far', p: 0.06 }, { s: 'woods_mist6', p: 0.12, y: 156, drift: -0.05 }, { s: 'woods_s6mid', p: 0.18 }, { s: 'woods_s6near', p: 0.4 }],
 };
 // the night over each stretch, in its own colour (tools/art/woods_vista.mjs NIGHTS)
 const NIGHT = { 1: 'woods_nightA', 2: 'woods_nightB', 3: 'woods_nightA', 4: 'woods_nightC', 5: 'woods_nightE', 6: 'woods_nightD' };
@@ -97,7 +97,7 @@ const FLAMES = { firering: [[0, -10]], crook: [[18, -104]], crookW: [[-18, -104]
 // pictures every stretch shares (the tileset's own atlas); every other picture is in the stretch's atlas
 // how many crowns each stretch has (tools/art/woods_grove.mjs)
 const CROWNS = { 1: 4, 2: 2, 4: 5, 5: 3 };
-const COMMON = /^(rk\d|sk\d|ld[LMR]|ub|fglow|mistf|bank|cf[EW]|tf|fn|rd|ht|dg|cs|og|lr|lt|ec|es|er|bu\d)/;
+const COMMON = /^(rk\d|[su]k\d|ld[LMR]|ub|fglow|mistf|bank|cf[EW]|tf|fn|rd|ht|dg|cs|og|lr|lt|ec|es|er|bu\d)/;
 
 // A door across a seam: its far side is another land's room, which may not be built yet (the game holds him back with
 // "THE WAY ON IS NOT OPEN YET"). Where he comes out is read from that room's own door back here, when he walks through.
@@ -115,7 +115,7 @@ function seam(r, to, west, f) {
 // first solid row under column x; slope[x] says whether its walking surface is a slope.
 function kit(r) {
   const W = r.w, H = r.h, Rn = rng(hashStr(r.id + ':woods')), cave = r.theme === 'woodsc', own = 'tiles_woods' + (r.st || '');
-  r.bars = []; r.liquids = []; r.rings = []; r.feats = []; r.boughs = []; r.canopies = []; r.trunks = []; r.stock = []; r.surf = new Array(W).fill(H - 2); r.slope = new Array(W).fill(0);
+  r.bars = []; r.liquids = []; r.rings = []; r.feats = []; r.boughs = []; r.canopies = []; r.trunks = []; r.stock = []; r.piers = {}; r.surf = new Array(W).fill(H - 2); r.slope = new Array(W).fill(0);
   const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
   const set = (x, y, t) => r.set(x, y, t), mark = (x, y, v) => { if (inb(x, y)) r.bm[y * W + x] = v; };
   const solid = (x0, y0, x1, y1) => r.solid(x0, y0, x1, y1), air = (x0, y0, x1, y1) => r.air(x0, y0, x1, y1);
@@ -154,7 +154,8 @@ function kit(r) {
     },
     // a boulder of w columns standing on the ground (or the bed) with its top on row y0
     // (in a river it is a stepping stone, capped with moss, its foot under the water: sk<w>x<h>)
-    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0), wet = r.liquids.some((l) => x0 >= l.x0 && x0 + w - 1 <= l.x1); k.block(x0, x0 + w - 1, y0, f - 1, `${wet ? 'sk' : 'rk'}${w}x${h}${wet && w === 3 && h > 4 ? '_' + (x0 * 5 + h) % 3 : ''}`); for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
+    rock(x0, w, y0, foot) { const f = foot ?? Math.max(...Array.from({ length: w }, (_, i) => r.surf[x0 + i])); const h = Math.min(6, f - y0), wet = r.liquids.some((l) => x0 >= l.x0 && x0 + w - 1 <= l.x1); const nth = (r.piers[h] = (r.piers[h] ?? -1) + 1) % 3, pic = `${w}x${h}${wet && h > 4 ? '_' + nth : ''}`; k.block(x0, x0 + w - 1, y0, f - 1, !wet ? 'rk' + pic : h > 4 ? 'sk' + pic : null); if (wet) feat('uk' + pic, x0 * TILE, f * TILE, { layer: 'front' });   // (what stands under the water is laid in front of it)
+      for (let x = x0; x < x0 + w; x++) if (f - y0 > 6) solid(x, y0 + 6, x, f - 1); },
     // a fallen trunk lying on the ground, two rows high (solid), or spanning a gap as a one-way way across; `giant`: the
     // fallen oak itself, one row to walk and forty pixels deep
     log(x0, x1, y0, span = false) {
@@ -163,7 +164,7 @@ function kit(r) {
       feat('log' + (span === 'giant' ? 'g' : span ? 's' : 'l') + (x1 - x0 + 1), x0 * TILE, y0 * TILE, { z: 8 });   // each painted whole, at its own length (tools/art/woods_lay.mjs LOGS)
     },
     // a bough: a one-way ledge (the tileset paints it as a branch of this stretch's trees)
-    bough(x0, x1, y, z = 2.5) {   // (z: brought forward of what hangs before it)
+    bough(x0, x1, y, z = 3.2) {   // (z: before his tree's own leaves, so what he stands on is always seen; further forward of what else hangs there)
       for (let x = x0; x <= x1; x++) if (r.at(x, y) === T.AIR) set(x, y, T.PLAT); r.boughs.push([x0, x1, y, z]); },
     // a post-and-rail fence along the road from column x0 to x1 (tools/art/woods_built.mjs): a piece a column,
     // level on the flat and raked over a bank, a post at its start, every second column after, and wherever the ground
@@ -193,9 +194,10 @@ function kit(r) {
       const v = o.v ?? far(4, 'v', hs % 4), n = CROWNS[r.st] || 1, ck = r.st === 3 ? 1 : far(n, 'ck', (hs >>> 3) % n); r.stock.push({ x, v, ck: crowned ? ck : -1 });
       r.trunks.push([x, o.top ?? 0, g, true]);   // (true: a bole of the stretch's own trunk set, which has the joints and limbs for it)
       feat('tkB' + v + (o.brow || ''), cx, g * TILE + 1, { z: 2 });   // its foot, then lengths of one long bole, each growing out of the one under it
-      for (let y = g * TILE - 111, n = v * 2; y > top; y -= 64, n++) feat('tkM' + (n % 8), cx, y, { z: 2 });
+      const nth = r.stock.length - 1, fk = r.st === 1 ? 5 : r.st === 2 || r.st === 5 ? 2 : -1;
+      for (let y = g * TILE - 111, n = v * 2; y > top; y -= 64, n++) { feat('tkM' + (n % 8), cx, y, { z: 2 }); if (n % 8 === fk && nth % 3 === 0) feat('fung', cx, y - (fk === 5 ? 32 : 22), { z: 2.1 }); }   // (bracket fungus on one in three)
       // one knot to a bole, at a height of its own, and none on every third
-      const nth = r.stock.length - 1, ky = g * TILE - 118 - (nth * 97 + hs % 40) % 150; if (nth % 3 !== 2 && ky > top + 60) feat('tkh' + (nth + (hs >>> 5)) % 3, cx - 5 + (hs >>> 7) % 9, ky, { z: 2.1 });
+      const ky = g * TILE - 118 - (nth * 97 + hs % 40) % 150; if (nth % 3 !== 2 && ky > top + 60) feat('tkh' + (nth + (hs >>> 5)) % 3, cx - 5 + (hs >>> 7) % 9, ky, { z: 2.1 });
       if (crowned) feat('crown' + ck, cx, hang - 24, { z: 3 });
     },
     // the canopy along the top of the room (the deep oakwood): leaf masses, light coming down between them. A mass's
@@ -502,7 +504,7 @@ const BUILD = {
 const r = (k) => k.r;
 // each room's own night (the moon in its own place; the lookout far above the ground; the city at the trek's end)
 const WSKY = {
-  woods_0: () => sky(1), woods_1: () => sky(1, { moon: { fx: 0.66, y: 96 }, drop: ['woods_s1near'], add: [{ s: 'woods_s2mid', p: 0.24, after: 'woods_s1mid' }] }),
+  woods_0: () => sky(1), woods_1: () => sky(1, { moon: { fx: 0.66, y: 40 }, drop: ['woods_s1near'], add: [{ s: 'woods_s2mid', p: 0.24, after: 'woods_s1mid' }] }),
   woods_2: () => sky(2), woods_3: () => sky(2, { drop: ['woods_moon'] }),   // the canopy closes over the camp: no moon, only its light coming down through the leaves
   woods_4: () => sky(3, { moon: { fx: 0.72, y: 120 } }), woods_5: () => sky(3),
   woods_6: () => sky(4), woods_lookout: () => sky(4, { moon: { fx: 0.5, y: 120 } }), woods_7: () => sky(4, { moon: { fx: 0.82, y: 84 } }),
@@ -580,7 +582,7 @@ function build(r) {
   // on, rising from behind its edge (lb0, lb1), on the side away from the last; never at his head's height over the
   // ground, nor up under its crown's fork (tools/art/woods_grove.mjs crown)
   if (S) for (const [x, top, g, own] of r.trunks) { if (!own) continue; const half = S.tw / 2, cr = r.feats.find((f) => /^crown\d$/.test(f.k) && f.x === x * TILE + 8);
-    const busy = r.boughs.filter(([a, b]) => x >= a - 1 && x <= b + 1).map(([, , y]) => y), hi = Math.max(top + 3, cr ? Math.ceil((cr.y + [168, 190, 214][+cr.k.slice(5)]) / TILE) + 2 : 3), lo = g > H ? H - 3 : g - 6;
+    const busy = r.boughs.filter(([a, b]) => x >= a - 1 && x <= b + 1).map(([, , y]) => y), hi = Math.max(top + 3, cr ? Math.ceil((cr.y + [168, 190, 214, 196, 176][+cr.k.slice(5)]) / TILE) + 2 : 3), lo = g > H ? H - 3 : g - 6;
     let last = 1e9, side = x & 1 ? 1 : -1;
     for (let y = lo; y >= hi; y--) { if (busy.some((by) => by >= y - 5 && by <= y + 3) || last - y < 8) continue;
       k.feat('lb' + ((x + y) & 1) + (side < 0 ? 'W' : ''), x * TILE + 8 + side * (half - 6), y * TILE, { z: 1.9 }); last = y; side = -side; } }

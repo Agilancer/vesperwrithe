@@ -36,8 +36,8 @@ export function boles(st) {
   const stubs = [[172, 1], [212, -1], [318, 1], [404, -1], [466, 1]];   // (none within forty rows under 128, 256, 384 or 512, where a foot leaves off: its tip would hang in the air)
   for (const [s, d] of stubs) { const rr = 3 + R() * 2.6, L = 7 + R() * 13, a = UP + d * (0.9 + R() * 0.5), S = limb(B, R, { x: cx + X(s) + d * (rad(s) - 5), y: yOf(s), ang: a, r: rr, r1: rr * 0.6, len: L + 5, gnarl: 0.3, tex: P.tex, parent: T.id, collar: 7, z: 1.5, swell: (k) => 2.4 * Math.exp(-k / 3) }); if (st !== 6 && R() < 0.7) { const e = S[floor(S.length * 0.72)]; limb(B, R, { x: e[0], y: e[1], ang: a - d * 0.7, r: 1.5, r1: 0.6, len: 13 + R() * 10, gnarl: 0.4, tex: P.tex, parent: S.id, collar: 3, z: 1.6 }); } }
   const img = new Img(W, B.h); light(B, img, { all: P.skin }, { moss: P.moss && { ...P.moss, cut: (P.moss.cut || 1) + 0.24 } });
-  if (st === 2 || st === 5) shelf(img, cx + X(150) + rad(150) - 4, yOf(150), 11, 1);
-  if (st === 1) shelf(img, cx + X(352) - rad(352) + 4, yOf(352), 9, -1);
+  // bracket fungus, a piece of its own for the one length whose edge it fits (src/woods.js tree: on one bole in three)
+  const fung = st === 1 ? [352, -1, 9] : st === 2 || st === 5 ? [150, 1, 11] : null; if (fung) { const [s, d, w] = fung, I = new Img(48, 32); shelf(I, 24, 12, w, d); F.fung = trimmed({ img: I, ox: 24 - round(X(s) + d * (rad(s) - 4)), oy: 12 }); }
   // ivy up one side of it, in a stem and its leaves, thick low and thinning
   if (P.ivy) { const lob = []; for (let s = 8; s < 238; s += 7 + R() * 5) { const v = s / 238, d = -1 + 1.5 * sin(s / 60 + st); lob.push({ x: cx + X(s) + clamp(d, -1, 0.7) * (rad(s) - 3), y: yOf(s), rx: 9 * (1 - v * 0.6) + R() * 3, ry: 7 * (1 - v * 0.5) + R() * 2, z: R(), t: (R() - 0.5) * 0.6 }); } leaves(img, R, lob, { kind: 'ivy', stray: 'ivy', R: P.ivy, b: 1.8, amp: 2.8, holes: 0.38 }); }
   tidy(img);
@@ -199,17 +199,18 @@ function hangTree() { const W = 480, H = 440, G = 420, cx = 226, B = new Buf(W, 
 export function crow(img, x, y, flip) { const A = ['....##..', '...####.', '..####bb', '.#####..', '######..', '##.##...', '....#...'], y0 = y - 6; A.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') img.px(x + (flip ? 7 - i : i), y0 + j, c === 'b' ? GROT[3] : j < 2 || (i > 3 && j < 4) ? K.E.sky[3] : OL); })); }
 
 const many = (name, n, f) => Object.fromEntries(Array.from({ length: n }, (_, v) => [name + v, () => f(v)]));
-function wood(st, o = {}) { const F = {}; const b = o.boles === false ? {} : boles(st); for (const k of Object.keys(b)) F[k] = b[k];
+// (o.feet: the feet the stretch's trees stand on, where it has too few trees for all four)
+function wood(st, o = {}) { const F = {}; const b = o.boles === false ? {} : boles(st); for (const k of Object.keys(b)) if (!o.feet || !/^tkB\d/.test(k) || o.feet.includes(+k[3])) F[k] = b[k];
   for (const d of ['E', 'W']) for (const n of REACH[st][d]) F['lm' + d + n] = () => limbPic(st, d, n); if (o.boles !== false) for (let v = 0; v < 2; v++) { F['lb' + v] = () => lost(st, v, 1); F['lb' + v + 'W'] = () => lost(st, v, -1); }
   for (const v of o.crowns || []) F['crown' + v] = () => crown(st, v); return F; }
 // (a spray adrift from its tree goes: against the moon it reads as dirt)
-const swept = (P) => Object.fromEntries(Object.entries(P).map(([k, f]) => [k, /^(crown|lm|lb|cn|oak|thorn|birch|yew|alder|hazel|pollard)/.test(k) ? () => { const p = f(); const I = p[0] || p.img; crumbs(I, 18); if (/^cn/.test(k)) plug(I, 12, LEAF[2].R[0]); return p; } : f]));
+const swept = (P, st) => Object.fromEntries(Object.entries(P).map(([k, f]) => [k, /^(crown|lm|lb|cn|oak|thorn|birch|yew|alder|hazel|pollard)/.test(k) ? () => { const p = f(); const I = p[0] || p.img; crumbs(I, 18); if (/^cn/.test(k)) plug(I, 12, LEAF[2].R[0]); else if (/^crown/.test(k)) plug(I, 14, LEAF[st].R[0]); return p; } : f]));
 export const GROVE = {
-  1: () => swept({ ...wood(1, { crowns: [0, 1, 2, 3] }), ...many('hazel', 3, hazel), ...many('hedge', 3, hedge), oakA: () => oakA(1), oakB: () => oakA(1, { h: 250, seed: 29, arms: [[0.88, -0.3, 0.4, 0.4]] }) }),
-  2: () => swept({ ...wood(2, { crowns: [0, 1] }), ...many('cn', 6, canopy), oakA: () => oakA(2), oakH, rootplate, fbole: () => foreBole([OL, BK[0], BK[1], K.CL[1]], CL[2], 3), stump0: () => stump(0), stump2: () => stump(2) }),
+  1: () => swept({ ...wood(1, { crowns: [0, 1, 2, 3] }), ...many('hazel', 3, hazel), ...many('hedge', 3, hedge), oakA: () => oakA(1), oakB: () => oakA(1, { h: 250, seed: 29, arms: [[0.88, -0.3, 0.4, 0.4]] }) }, 1),
+  2: () => swept({ ...wood(2, { crowns: [0, 1], feet: [0, 3] }), ...many('cn', 6, canopy), oakA: () => oakA(2), oakH, rootplate, fbole: () => foreBole([OL, BK[0], BK[1], K.CL[1]], CL[2], 3), stump0: () => stump(0), stump2: () => stump(2) }, 2),
   // (the hollow is all banks: its oak stands at the brow of the first slope and sends its roots down it, alderF the same on its ledge)
-  3: () => swept({ ...wood(3, { crowns: [1] }), oakA: () => oakA(3, { fall: { s: 1, at: 44, run: 36 } }), alder0: () => alder(4), alder1: () => alder(12), alderL: () => alder(21, { h: 286, lip: { s: -1, at: 24, drop: 44 } }), alderF: () => alder(7, { fall: { s: 1, at: 16, run: 24 } }), willow0: () => willow(2), ...many('pollard', 2, pollard) }),
-  4: () => swept({ ...wood(4, { crowns: [0, 1, 2, 3, 4] }), hangTree, ...many('thorn', 2, thorn), ...many('cnc', 4, (v) => tops(v, true)), ...many('cnd', 3, (v) => tops(v, false)) }),
-  5: () => swept({ ...wood(5, { crowns: [0, 1, 2] }), ...many('birch', 3, birch), yew0: yew }),
-  6: () => swept({ ...wood(6, { boles: false }), ...many('burnt', 4, burnt), stump0: () => stump(0), stump1: () => stump(1), willowD, fbole: () => foreBole([CHAR[0], CHAR[0], CHAR[1], ASH[1]], K.E.hall[3], 7) }),
+  3: () => swept({ ...wood(3, { crowns: [1] }), oakA: () => oakA(3, { fall: { s: 1, at: 44, run: 36 } }), alder0: () => alder(4), alder1: () => alder(12), alderL: () => alder(21, { h: 286, lip: { s: -1, at: 24, drop: 44 } }), alderF: () => alder(7, { fall: { s: 1, at: 16, run: 24 } }), willow0: () => willow(2), ...many('pollard', 2, pollard) }, 3),
+  4: () => swept({ ...wood(4, { crowns: [0, 1, 2, 3, 4] }), hangTree, ...many('thorn', 2, thorn), ...many('cnc', 4, (v) => tops(v, true)), ...many('cnd', 3, (v) => tops(v, false)) }, 4),
+  5: () => swept({ ...wood(5, { crowns: [0, 1, 2] }), ...many('birch', 3, birch), yew0: yew }, 5),
+  6: () => swept({ ...wood(6, { boles: false }), ...many('burnt', 4, burnt), stump0: () => stump(0), stump1: () => stump(1), willowD, fbole: () => foreBole([CHAR[0], CHAR[0], CHAR[1], ASH[1]], K.E.hall[3], 7) }, 6),
 };
