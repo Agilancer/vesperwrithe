@@ -82,7 +82,7 @@ export class Mason {
 
   // ---- a flight of open stairs (its treads are where src/world.js treadDy sets his feet: 4 and 12 px down each tile)
   flight(K, f) {
-    const { S } = this, { d, X, Y, n } = f, st = f.st || S.stair, L = n * TILE, s = (x) => (d > 0 ? x + 0.5 - X : X - x - 0.5), th = st === 'stone' ? 15 : 11, line = (x) => Y - s(x), top = (x) => Y - 4 - 8 * floor(s(x) / 8), B = d > 0 ? [X - 2, Y - L - 4, X + L + 2, Y + 20] : [X - L - 2, Y - L - 4, X + 2, Y + 20], free = (x, y) => !this.sol(x >> 4, y >> 4), lowEnd = f.low ? -40 : 0;
+    const { S } = this, { d, X, Y, n } = f, st = f.st || S.stair, L = n * TILE, s = (x) => (d > 0 ? x + 0.5 - X : X - x - 0.5), th = st === 'stone' ? 15 : 11, line = (x) => Y - s(x), top = (x) => Y - 4 - 8 * floor(s(x) / 8), B = d > 0 ? [X - 2, Y - L - 4, X + L + 2, Y + 20] : [X - L - 2, Y - L - 4, X + 2, Y + 20], free = (x, y) => !this.sol(x >> 4, y >> 4) || (f.before && f.before(x, y)), lowEnd = f.low ? -40 : 0;
     if (st === 'stone') {
       K.field(B, (x, y) => s(x) > lowEnd && s(x) < L && y >= top(x) && y < line(x) + th && free(x, y), (x, y) => 12 + (y < line(x) + 4 ? 1 : 0), STEP, { t: (x, y) => { const e = line(x) + 4, k = floor(s(x) / 8); return y < e ? (floor(s(x)) % 8 === 7 ? -1.6 : 0.1) + (y < top(x) + 5 ? -0.5 : 0) + (hash(k, X, 6) - 0.5) * 0.5 : y < e + 1 ? -1.6 : ((s(x) + 400) % 31 < 1 ? -1.5 : 0) + (hash(floor((s(x) + 400) / 31), X, 4) - 0.5) * 0.7 - 0.15; } });
       K.field(B, (x, y) => s(x) > lowEnd && s(x) < L + 3 && y >= line(x) + th - 5 && y < line(x) + th && free(x, y), (x, y) => 15 - abs(y + 0.5 - line(x) - th + 2.5) * 0.9, STEP, { t: 0.2 });
