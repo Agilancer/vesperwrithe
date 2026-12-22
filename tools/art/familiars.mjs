@@ -5,7 +5,8 @@
 // crawlers.mjs (skeleton, spider, serpent, hand); fx.mjs holds what their moves leave behind. No frame is a bitmap turned or scaled.
 //   a creature is { frames (its loop), dur (ticks a frame), acts: { <name>: { frames, dur } }, stride?, icon }
 //   `stride` is how far a walker goes in one round of its loop: src/familiars.js runs the loop on the ground it has covered
-//   acts are the poses of its moves (dive, bite, cry, cast, pounce, spit, web, grasp, hammerfall) and, for a walker, `idle`
+//   acts are the poses of its moves (dive, bite, cry, cast, pounce, spit, web, grasp, hammerfall) and, for a walker, `idle`, the
+//   `crouch` it gathers itself and lands in, and its `run`, a gait of longer strides (its own `stride`) for speeds over 1.6 a tick
 import { Img, Atlas, sheet } from './px.mjs';
 import { FAMS } from './fams/index.mjs';
 import { FXS, REF } from './fams/fx.mjs';
@@ -20,7 +21,7 @@ export function bakeFamiliars() {
   for (const id of ORDER) { const d = FAMS[id], ground = !!d.stride, o = { ox: OX, oy: ground ? GY : OY }; let w = 0, h = 0;
     const add = (name, img, i) => { atlas.add(name, img, o); preview.push({ id, i, img, ...o }); };
     d.frames.forEach((img, i) => { const b = img.bounds(); w = Math.max(w, b.w); h = Math.max(h, b.h); add(`${id}_${i}`, img, i); });
-    const acts = {}; for (const [a, v] of Object.entries(d.acts || {})) { acts[a] = { n: v.frames.length, dur: v.dur }; v.frames.forEach((img, i) => add(`${id}_${a}_${i}`, img, a + i)); }
+    const acts = {}; for (const [a, v] of Object.entries(d.acts || {})) { acts[a] = { n: v.frames.length, dur: v.dur, ...(v.stride ? { stride: v.stride } : {}) }; v.frames.forEach((img, i) => add(`${id}_${a}_${i}`, img, a + i)); }
     atlas.add(`icon_${id}`, d.icon, { ox: 0, oy: 0 }); preview.push({ id, i: 'icon', img: d.icon, ox: 0, oy: 0 });
     meta.fams[id] = { n: d.frames.length, dur: d.dur, w, h, ground, ...(ground ? { stride: d.stride } : {}), acts }; }
   for (const [k, L] of Object.entries(FXS)) { meta.fx.n[k] = L.length; L.forEach((img, i) => atlas.add(`fx_${k}_${i}`, img, { ox: OX, oy: GY })); }

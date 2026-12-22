@@ -28,12 +28,14 @@ const Bo = D.bone, ANG = [[1, 0], [2, 1], [1, 1], [1, 2], [0, 1], [-1, 2], [-1, 
 const BONE = ANG.map(([a, b]) => { const l = Math.hypot(a, b), u = [a / l, -b / l], n = [-u[1], u[0]], img = cel(), c = [OX + 0.5, GY + 0.5], P = (d, s = 0) => [c[0] + u[0] * d + n[0] * s, c[1] + u[1] * d + n[1] * s];
   limb(img, [[...P(-4.6), 1.3], [...P(0), 1], [...P(4.6), 1.3]], Bo.slice(1)); for (const e of [-1, 1]) for (const s of [-1, 1]) blob(img, ...P(e * 5.4, s * 1.5), 1.6, 1.6, Bo.slice(2)); return ink(img); });
 
-// a web flat on the stones, seen as low as the floor is: spokes run out to it, three sagging rounds, its near edge the brighter
+// a web flat on the stones, seen as low as the floor is: eight rows deep, two rounds and the six threads that hold them. The
+// round nearest the eye is two pixels thick and bright, just clear of the pool that lies along the floor's edge; the far one is a
+// grey hair; it frays before it goes
+const WEB = [[-25, 0], [-11, -4], [10, -4], [25, 0], [13, 3], [-12, 3]];
 function web(k) {
-  const S = B.silk, img = cel(), f = [0.5, 1, 1, 1][k], y0 = GY - 8, E8 = [[-25, -2], [-14, -7], [4, -8], [20, -5], [25, 2], [14, 7], [-4, 8], [-20, 5]], N = 8, at = (i, r) => { const e = E8[((i % N) + N) % N]; return [OX + Math.round(e[0] * r * f), y0 + Math.round(e[1] * r * f)]; };
-  const gone = (i, r) => (k === 2 ? (i * 3 + r * 5) % 8 < 2 : k === 3 ? (i * 3 + r * 5) % 8 < 5 : false);
-  for (const [r, q] of [[1, 0.42], [2, 0.86]]) for (let i = 0; i < N; i++) { if (gone(i, r)) continue; const p = at(i, q), n = at(i + 1, q), m = [Math.round(((p[0] + n[0]) / 2 - OX) * 0.84 + OX), Math.round(((p[1] + n[1]) / 2 - y0) * 0.72 + y0)]; ln(img, [p, m, n], S[(p[1] + n[1]) / 2 > y0 ? 2 : 1]); }
-  for (let i = 0; i < N; i++) { if (k === 3 && i % 3 === 1) continue; const p = at(i, 1); ln(img, [[OX, y0], p], S[p[1] < y0 ? 1 : 2]); img.rect(p[0] - 1, p[1], 3, 1, S[p[1] < y0 ? 2 : 3]); }
+  const S = B.silk, img = cel(), f = k ? 1 : 0.5, y0 = GY - 6, N = 6, at = (i, r) => { const e = WEB[((i % N) + N) % N]; return [OX + Math.round(e[0] * r * f), y0 + Math.round(e[1] * r * f)]; }, gone = (i, r) => (k === 2 ? (i * 3 + r * 5) % 8 < 2 : k === 3 ? (i * 3 + r * 5) % 8 < 5 : false);
+  for (let i = 0; i < N; i++) { if (k === 3 && i % 3 === 1) continue; ln(img, [[OX, y0], at(i, 1)], S[1]); }
+  for (const [r, q] of [[1, 0.5], [2, 1]]) for (let i = 0; i < N; i++) { if (gone(i, r)) continue; const p = at(i, q), n = at(i + 1, q), near = p[1] + n[1] > y0 * 2; ln(img, [p, n], near ? S[r === 2 ? 3 : 2] : S[r === 2 ? 2 : 1]); if (near && r === 2) ln(img, [[p[0], p[1] + 1], [n[0], n[1] + 1]], S[3]); }
   return img;
 }
 export const FXS = { wave: WAVE, surge: SURGE, bone: BONE, web: [0, 1, 2, 3].map(web) };

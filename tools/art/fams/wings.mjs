@@ -72,7 +72,7 @@ const IMP = {
 };
 
 // ---------------------------------------------------------------- Gutter Gargoyle: the chapel's rainwater went out of its mouth for two hundred years
-const S = [X.gargo[0], ...E.limeH], garP = pal('abcdef', S, 'n', X.gargo[4], 'm', X.gargo[2], 'y', E.flame[3], 'Y', E.flame[4], 'w', Z.bone[3], 'k', INK, 'g', B.lichen[2], 'G', B.lichen[3], 'r', E.carpet[3]);
+const S = X.gargo, garP = pal('abcdef', S, 'n', E.limeH[2], 'm', E.limeH[1], 'y', E.flame[3], 'Y', E.flame[4], 'w', Z.bone[3], 'k', INK, 'g', B.lichen[2], 'G', B.lichen[3], 'r', E.carpet[3]);
 const GAR_HEAD = R(`
   ..nn...........
   .nmm..nn.......
@@ -87,41 +87,57 @@ const GAR_HEAD = R(`
   ..bcccdkkkkkkb.
   ...bccwdddcwb..
   ....bbccccb....`);
-const GAR_ROAR = [...GAR_HEAD.slice(0, 9), ...R(`
-  ..ccddcwkwkwkc.
-  ..bcccrkkkkkk..
-  ...bcrrrkkk....
-  ...bccdwkkw....
-  ....bccdddd....
-  .....bbbcc.....`)];
+// the head he carries, small enough for him (the icon keeps the big one)
+const GAR_H = R(`
+  .nn..n......
+  nmm.nm......
+  nm.edcdd....
+  .meeeeed....
+  .deeedddde..
+  ddedkkkkdef.
+  ccedYykYydef
+  .cddddddddke
+  ..cddcwcwcw.
+  ...ccckkkkb.
+  ....bbcccb..`);
+const GAR_R = [...GAR_H.slice(0, 8), ...R(`
+  ..cddcwkwkw.
+  ..bcckkkkkk.
+  ...bcrrrkk..
+  ...bccwkkw..
+  ....bcdddd..
+  .....bbcc...`)];
+const GS = 0.73;   // every joint of him is laid out at his old size and drawn in to this
 const GARW = [
   [[-3, -7], [-6, -13], [[-17, -13], [-17, -4], [-10, 2]]], [[-5, -6], [-9, -10], [[-19, -8], [-18, 0], [-10, 4]]], [[-6, -2], [-11, -4], [[-20, -5], [-18, 4], [-10, 6]]], [[-5, 1], [-10, 2], [[-18, 3], [-15, 10], [-8, 8]]],
   [[-5, 1], [-8, 4], [[-13, 10], [-10, 12], [-5, 9]], 0.12], [[-5, -3], [-8, -1], [[-13, 6], [-10, 10], [-5, 8]], 0.12], [[-5, -6], [-9, -6], [[-15, 1], [-12, 7], [-6, 7]], 0.18], [[-4, -7], [-8, -10], [[-17, -6], [-14, 3], [-8, 5]], 0.22]];
-const garWing = (img, k, y, far) => { const [e, w, t, sag = 0.28] = k, f = (q) => (far ? at(3 - q[0] * 0.7, q[1] + y - 3) : at(q[0] - 2, q[1] + y - 2));
+const garWing = (img, k, y, far) => { const [e, w, t, sag = 0.28] = k, f = (q) => (far ? at(2 - q[0] * 0.62 * GS, q[1] * GS + y - 2.5) : at(q[0] * GS - 1.5, q[1] * GS + y - 1.5));
   return lay(img, part((q) => { skinWing(q, { S: f([0, 0]), E: f(e), K: f(w), tips: t.map(f), root: f([0, 6]), skin: far ? [S[0], S[1], S[1]] : [S[1], S[2], S[3]], bone: far ? [S[1], S[2], S[3]] : [S[2], S[4], S[5]], sag, claw: [0, -2] }); }), S[0]); };
 function gargoyle(i, k, y, o = {}) {
   const img = cel(), s = Math.sin((i / 8) * Math.PI * 2);
   garWing(img, k, y, true);
-  lay(img, part((q) => { const t = o.tail || [[-7, 4], [-11, 6], [-14, 3 + s], [-13 - s, -1 + s]]; limb(q, t.map(([a, b], j) => [OX + a, OY + y + b, [1.5, 1.2, 1, 0.8][j]]), S.slice(1, 5)); const e = t[3]; stamp(q, `.e.
+  lay(img, part((q) => { const t = o.tail || [[-7, 4], [-11, 6], [-14, 3 + s], [-13 - s, -1 + s]]; limb(q, t.map(([a, b], j) => [OX + a * GS, OY + y + b * GS, [1.3, 1.1, 0.9, 0.7][j]]), S.slice(1, 5)); const e = t[3].map((v) => v * GS); stamp(q, `.e.
     eed
     .dc`, garP, Math.round(OX + e[0]) - 1, Math.round(OY + y + e[1]) - 3); }), S[0]);
-  const f = o.curl ? [[5, 5], [8, 7], [5, 9]] : [[5, 5], [8, 8], [7, 12]], h = o.curl ? [[-4, 6], [0, 10], [-3, 11]] : [[-4, 6], [0, 10 + (s > 0 ? 1 : 0)], [-4, 13 + (s > 0 ? 1 : 0)]];
-  const claw = (q, x, yy, c) => { for (const d of [-1, 1]) q.px(OX + x + d, OY + y + yy + 1, B.grot[c]); ln(q, [at(x - 1, y + yy), at(x + 2, y + yy)], S[c > 5 ? 4 : 3]); q.px(OX + x + 3, OY + y + yy + 1, B.grot[c]); };
-  lay(img, part((q) => { limb(q, [[OX + f[0][0] + 1, OY + y + f[0][1] - 1, 1.9], [OX + f[1][0] + 1, OY + y + f[1][1] - 1, 1.5], [OX + f[2][0] + 1, OY + y + f[2][1] - 1, 1.2]], S.slice(1, 4)); claw(q, f[2][0] + 1, f[2][1] - 1, 4); }), S[0]);
-  lay(img, part((q) => { limb(q, [[OX - 5, OY + y + 5, 3.4], [OX, OY + y + 2, 4.4], [OX + 3, OY + y + 1, 4.8]], S.slice(1), { b: 0.12 }); stamp(q, `.GG.
+  const Q = ([a, b]) => [a * GS, b * GS], f = (o.flat ? [[6, 5], [10, 6], [9, 9.6]] : o.curl ? [[5, 5], [8, 7], [5, 9]] : [[5, 5], [8, 8], [7, 12]]).map(Q), h = (o.flat ? [[-5, 5], [-1, 8], [-6, 9.6]] : o.curl ? [[-4, 6], [0, 10], [-3, 11]] : [[-4, 6], [0, 10 + (s > 0 ? 1.2 : 0)], [-4, 13 + (s > 0 ? 1.2 : 0)]]).map(Q);
+  const claw = (q, x, yy, c) => { ln(q, [at(x - 1, y + yy), at(x + 1, y + yy)], S[c > 5 ? 4 : 3]); for (const d of [-1, 1]) q.px(OX + x + d, OY + y + yy + 1, B.grot[c]); q.px(OX + x + 2, OY + y + yy + 1, B.grot[c]); };
+  lay(img, part((q) => { limb(q, [[OX + f[0][0] + 1, OY + y + f[0][1] - 1, 1.5], [OX + f[1][0] + 1, OY + y + f[1][1] - 1, 1.2], [OX + f[2][0] + 1, OY + y + f[2][1] - 1, 1]], S.slice(1, 4)); claw(q, f[2][0] + 1, f[2][1] - 1, 4); }), S[0]);
+  lay(img, part((q) => { limb(q, [[OX - 4, OY + y + 4, 2.7], [OX, OY + y + 1.6, 3.5], [OX + 2.4, OY + y + 0.8, 3.7]], S.slice(1), { b: 0.12 }); stamp(q, `.GG.
     gGg.
-    .g..`, garP, OX - 5, OY + y + 1); ln(q, [at(1, y + 5), at(2, y + 3), at(4, y + 3)], S[1]); }), S[0]);
-  lay(img, part((q) => { limb(q, h.map(([a, b], j) => [OX + a, OY + y + b, [2.9, 1.7, 1.3][j]]), S.slice(1, 6)); claw(q, h[2][0], h[2][1] + 1, 6); }), S[0]);
-  lay(img, part((q) => { limb(q, f.map(([a, b], j) => [OX + a - 2, OY + y + b, [2.4, 1.7, 1.3][j]]), S.slice(1, 6)); claw(q, f[2][0] - 2, f[2][1] + 1, 6); }), S[0]);
+    .g..`, garP, OX - 4, OY + y + 1); ln(q, [at(1, y + 4), at(2, y + 2), at(3, y + 2)], S[1]); }), S[0]);
+  lay(img, part((q) => { limb(q, h.map(([a, b], j) => [OX + a, OY + y + b, [2.3, 1.4, 1.1][j]]), S.slice(1, 6)); claw(q, h[2][0], h[2][1] + 1, 6); }), S[0]);
+  lay(img, part((q) => { limb(q, f.map(([a, b], j) => [OX + a - 1.6, OY + y + b, [1.9, 1.4, 1.1][j]]), S.slice(1, 6)); claw(q, f[2][0] - 1.6, f[2][1] + 1, 6); }), S[0]);
   garWing(img, k, y, false);
-  lay(img, part((q) => stamp(q, o.head || GAR_HEAD, garP, OX - 1 + (o.hx || 0), OY + y - 11 + (o.hy || 0))), S[0]);
+  lay(img, part((q) => stamp(q, o.head || GAR_H, garP, OX + (o.hx || 0), OY + y - 9 + (o.hy || 0))), S[0]);
   return ink(img);
 }
 const GARGOYLE = {
   dur: 6, frames: GARW.map((k, i) => gargoyle(i, k, BOB[i], { hy: [0, 0, 1, 1, 0, 0, 0, 0][i] })),
   acts: {
-    dive: { dur: 4, frames: [gargoyle(1, [[-6, -4], [-10, -8], [[-19, -12], [-18, -4], [-9, 3]]], 1, { head: GAR_ROAR, hx: 1, hy: 1 }), gargoyle(2, [[-6, -3], [-10, -7], [[-20, -10], [-18, -2], [-9, 4]]], 1, { head: GAR_ROAR, hx: 1, hy: 2 })] },
-    hammerfall: { dur: 4, frames: [gargoyle(1, [[-2, -7], [-3, -13], [[-8, -21], [-11, -13], [-7, -3]], 0.2], 1, { head: GAR_HEAD, curl: 1, hy: 2, tail: [[-6, 3], [-9, 0], [-10, -5], [-8, -9]] }), gargoyle(2, [[-3, -7], [-4, -12], [[-10, -20], [-12, -12], [-7, -2]], 0.2], 1, { head: GAR_HEAD, curl: 1, hy: 2, tail: [[-6, 3], [-9, -1], [-9, -6], [-10, -10]] })] },
+    dive: { dur: 4, frames: [gargoyle(1, [[-6, -4], [-10, -8], [[-19, -12], [-18, -4], [-9, 3]]], 1, { head: GAR_R, hx: 1, hy: 1 }), gargoyle(2, [[-6, -3], [-10, -7], [[-20, -10], [-18, -2], [-9, 4]]], 1, { head: GAR_R, hx: 1, hy: 2 })] },
+    hammerfall: { dur: 4, frames: [gargoyle(1, [[-2, -7], [-3, -13], [[-8, -21], [-11, -13], [-7, -3]], 0.2], 1, { head: GAR_H, curl: 1, hy: 2, tail: [[-6, 3], [-9, 0], [-10, -5], [-8, -9]] }), gargoyle(2, [[-3, -7], [-4, -12], [[-10, -20], [-12, -12], [-7, -2]], 0.2], 1, { head: GAR_H, curl: 1, hy: 2, tail: [[-6, 3], [-9, -1], [-9, -6], [-10, -10]] }),
+      // down: squashed on its haunches where it struck, its wings slammed flat either side; its claws stand on the floor (eight under it)
+      gargoyle(2, [[-7, 1], [-11, 3], [[-20, 11], [-15, 12.4], [-8, 10]], 0.12], -2, { head: GAR_R, flat: 1, hx: 1, hy: 3, tail: [[-6, 4], [-10, 4], [-13, 1], [-12, -3]] })] },
   },
   icon: icon((q) => stamp(q, GAR_HEAD, garP, 0, 2)),
 };

@@ -28,7 +28,7 @@ const RATIOS = [[1, 0], [4, 1], [3, 1], [2, 1], [3, 2], [1, 1], [2, 3], [1, 2], 
 const ANG = []; for (let q = 0; q < 4; q++) for (const [x, y] of RATIOS) { const v = [[x, y], [-y, x], [-x, -y], [y, -x]][q], l = Math.hypot(v[0], v[1]); ANG.push({ deg: (Math.atan2(v[1], v[0]) * 180) / Math.PI, u: [v[0] / l, -v[1] / l] }); }
 const snap = (deg) => { let b = 0, bd = 999; for (let i = 0; i < ANG.length; i++) { const d = Math.abs(((deg - ANG[i].deg + 540) % 360) - 180); if (d < bd) { bd = d; b = i; } } return b; };
 const aimAt = (dx, dy) => snap((Math.atan2(-dy, dx) * 180) / Math.PI);
-const UP = snap(90), DOWN = snap(270), FLAT_R = snap(0), FLAT_L = snap(180);
+const UP = snap(90), DOWN = snap(270), FLAT_R = snap(0);
 // one step of a turn toward an angle (the short way round)
 const turn = (ai, to, n = 1) => { for (let k = 0; k < n && ai !== to; k++) { const d = (to - ai + 40) % 40; ai = (ai + (d <= 20 ? 1 : 39)) % 40; } return ai; };
 
@@ -160,7 +160,7 @@ const BLADE = {
 // skyfall and hammerfall: up over it point (or head) down, a hang, the drop, the floor
 function fall(m, v) {
   const z = v.z;
-  const pose = v.head ? (m.face < 0 ? FLAT_L : FLAT_R) : DOWN, half = v.head ? 6 : m.len / 2;   // hammerfall falls flat, the whole blade a hammer
+  const pose = v.head ? FLAT_R : DOWN, half = v.head ? 6 : m.len / 2;   // hammerfall falls flat, the whole blade a hammer, its edge always to the floor
   if (v.ph === 0) { if (!live(z)) return true; const [zx] = mid(z), b = foeBox(z); m.ai = turn(m.ai, pose, 2); if (fly(m, zx, Math.max(G.cam.y + half + 10, b[1] - half - 40), 6) < 4 || v.t > 60) { v.ph = 1; v.t0 = v.t; } return false; }
   if (v.ph === 1) { m.ai = pose; m.x += (v.t & 2 ? 0.5 : -0.5); if (live(z)) m.x += clamp(mid(z)[0] - m.x, -1.5, 1.5); if (v.t - v.t0 === 2) { mote(m.x, m.y + half, m.F.aff || 'radiance', { sh: 'flake', vx: 0, vy: 0, life: 9 }); sfx('tick'); }
     if (v.t - v.t0 >= 10) { v.ph = 2; v.t0 = v.t; v.vy = 2; } return false; }
@@ -190,8 +190,11 @@ const BEAST = {
       m.fast = 1;
       if (v.ph === 1) { const k = (v.t - v.t0) / 20; m.x -= v.s * 7; m.y = v.y0 - 26 + Math.sin(Math.PI * k) * 26; m.face = -v.s; sweep(m, [m.x - 9, m.y - 9, 18, 18], v.hits, { cls: 'slash' });
         if (k >= 1 || wallAt(m.x - v.s * 8, m.y, 4, 4)) { v.ph = 2; v.t0 = v.t; v.c = [m.x, m.y - 24]; } return false; }
-      if (v.ph === 2) { const k = (v.t - v.t0) / 16, a = Math.PI / 2 + k * Math.PI * 2 * -v.s; m.x = v.c[0] + Math.cos(a) * 24 * -v.s; m.y = v.c[1] + Math.sin(a) * 24; m.face = Math.cos(a + Math.PI / 2) * -v.s > 0 ? 1 : -1;   // the loop over
-        if (k >= 1) { v.ph = 3; v.t0 = v.t; v.hits.clear(); } return false; }
+      if (v.ph === 2) { const k = (v.t - v.t0) / 16, a = Math.PI / 2 + k * Math.PI * 2 * -v.s; m.x = v.c[0] + Math.cos(a) * 24 * -v.s; m.y = v.c[1] + Math.sin(a) * 24; m.face = Math.cos(a + Math.PI / 2) * -v.s > 0 ? 1 : -1;
+        // the loop as it is SEEN (`seen`): on at the speed it came by at, up and over, and back down facing the way it returns. It strikes nothing here, and
+        // the ring above stays its reckoned place (the call home is measured from it), so every hit falls when and where it always did
+        const F = -v.s, sn = Math.sin(Math.PI * k); v.at = [v.c[0] + F * 36 * sn, v.c[1] + 24 - 21 * sn - 14 * sn * Math.sin(2 * Math.PI * k), k < 0.5 ? F : -F];
+        if (k >= 1) { v.ph = 3; v.t0 = v.t; v.at = null; v.hits.clear(); } return false; }
       const k = (v.t - v.t0) / 20; m.x += v.s * 7; m.y = v.y0 - 26 + Math.sin(Math.PI * k) * 26; m.face = v.s; sweep(m, [m.x - 9, m.y - 9, 18, 18], v.hits, { cls: 'slash' }); if (v.t % 2 === 0) burst(m.F.aff || 'gust', m.x - v.s * 8, m.y, 1, 2);   // and the rake back
       return k >= 1 || wallAt(m.x + v.s * 8, m.y, 4, 4);
     } },
@@ -206,7 +209,7 @@ const BEAST = {
   cry: {
     start: () => ({}),
     tick(m, v) {
-      if (v.t === 4) { const r = 120, list = foes().filter((z) => Math.hypot(mid(z)[0] - m.x, mid(z)[1] - m.y) < r); FX().push({ kind: 'ring', x: m.x, y: m.y - (m.ground ? 16 : 0), r, aff: m.F.aff || (m.id === 'bell' ? 'radiance' : 'gust'), t: 0, life: 18 }); sfx(m.id === 'bell' ? 'level' : 'tick');
+      if (v.t === 4) { const r = 120, list = foes().filter((z) => Math.hypot(mid(z)[0] - m.x, mid(z)[1] - m.y) < r); FX().push({ kind: 'ring', x: m.sx ?? m.x, y: (m.sy ?? m.y) - (m.ground ? 16 : 0), r, aff: m.F.aff || (m.id === 'bell' ? 'radiance' : 'gust'), t: 0, life: 18 }); sfx(m.id === 'bell' ? 'level' : 'tick');
         for (const z of list) { if (!z.boss && !((z.deaf || 0) > G.tick)) { z.stun = Math.max(z.stun || 0, 28 + Math.floor(m.lv / 5)); z.deaf = G.tick + 240; gain(m, 1); } if (m.id !== 'bell' || m.lv >= 15) strike(m, z, { k: 0.4, aff: m.id === 'bell' ? 'radiance' : null }); } if (!list.length) return true; }
       return v.t > 14;
     } },
@@ -214,7 +217,7 @@ const BEAST = {
     start: () => ({}),
     tick(m, v) {
       if (v.t === 4) { const n = m.lv >= 20 ? 4 : 3, list = nearFoes(m.x, m.y, 200, n); if (!list.length) return true;
-        for (let k = 0; k < n; k++) FX().push({ kind: 'imp', id: m.id, x: m.x + rnd(-10, 10), y: m.y + rnd(-8, 8), z: list[k % list.length], aff: m.F.aff || 'curse', t: -k * 4, life: 60, face: m.face, m, wing: k }); sfx('cast'); }
+        for (let k = 0; k < n; k++) { const jx = rnd(-10, 10), jy = rnd(-8, 8); FX().push({ kind: 'imp', id: m.id, x: m.x + jx, y: m.y + jy, jx, jy, ground: m.ground, z: list[k % list.length], aff: m.F.aff || 'curse', t: -k * 4, life: 60, face: m.face, m, wing: k }); } sfx('cast'); }
       return v.t > 12;
     } },
   bolt: { start: (m, z) => ({ z }), tick(m, v) { if (v.t === 3 && live(v.z)) loose(m, v.z, 0); return v.t > 6; } },
@@ -285,10 +288,10 @@ export function updateFam() {
       let pick = kit.filter((k) => k !== m.last); if (!pick.length) pick = kit;
       let w = pick.map((k) => want(m, k, z)), sum = w.reduce((a, b) => a + b, 0);
       if (!sum) { pick = kit; w = pick.map((k) => want(m, k, z)); sum = w.reduce((a, b) => a + b, 0); }   // nothing but the move it just made is of use: it makes that one again, never stands idle
-      if (sum > 0) { let r = Math.random() * sum, i = 0; while (i < w.length - 1 && (r -= w[i]) > 0) i++; const name = pick[i], table = m.blade ? BLADE : BEAST; if (table[name]) { m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; if (!m.blade) strikePose(m, name); } else m.cd = 20; }
+      if (sum > 0) { let r = Math.random() * sum, i = 0; while (i < w.length - 1 && (r -= w[i]) > 0) i++; const name = pick[i], table = m.blade ? BLADE : BEAST; if (table[name]) { m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; if (!m.blade) strikePose(m, name, z); } else m.cd = 20; }
       else m.cd = 30;
     }
-  }
+  } else if (!m.blade && m.cd === GATHER) gather(m);
   if (m.ground) groundStep(m); else if (!m.mv) hover(m);
   if (Math.abs(p.x - m.x) > 260 || Math.abs(p.y - m.y) > 180) { m.mv = null; m.x = p.x - p.face * 18; m.y = m.ground ? p.y : p.y - 60; puffAt(m.x, m.y - 8, m.F.aff); m.off = [0, 0]; m.pose = null; }
   if (!m.blade) seen(m);
@@ -302,33 +305,61 @@ const ACT = { dive: ['dive'], swoop: ['dive'], peck: ['bite', 'dive'], bite: ['b
 const LETS = { cry: 4, host: 4, bolt: 3, spread: 3, beam: 8, pool: 6, mend: 2, bless: 2, ward: 2, spit: 5, web: 5 };
 const famMeta = (m) => (ART.atlases.fam ? ART.atlases.fam.fams[m.id] : null);
 const actOf = (m, name) => { const F = famMeta(m), A = F && F.acts; return A ? (ACT[name] || []).find((a) => A[a]) || null : null; };
-function strikePose(m, name) { const a = LETS[name] && actOf(m, name); m.pose = a ? { a, t: famMeta(m).acts[a].dur - LETS[name], hold: m.ground } : null; }
-// a dive or a bite is over on the tick it lands: its jaws are seen to close there
-function landed(m, v) { if (!v.hit) return; const F = famMeta(m), A = (F && F.acts) || {}, a = A.bite ? 'bite' : A.dive ? 'dive' : null; if (a) m.pose = { a, t: A[a].dur, stay: 4, hold: true, f: m.face }; }
-// where it is seen: where it is, but for a planted strike, which stays where it was struck; then it makes up the ground
+function strikePose(m, name, z) { const a = LETS[name] && actOf(m, name); m.pose = a ? { a, t: famMeta(m).acts[a].dur - LETS[name], hold: m.ground, f: toward(m, z) } : null; }
+const toward = (m, z) => (live(z) ? Math.sign(mid(z)[0] - m.x) || m.face : 0);
+// it is seen to gather itself: with a foe in reach, the last six ticks of its rest are a walker's crouch, or the wind-up of one that throws bolts
+const GATHER = 6;
+function gather(m) {
+  const A = (famMeta(m) || {}).acts || {}, a = A.crouch ? 'crouch' : A.cast && m.kit.includes('bolt') ? 'cast' : null; if (!a || m.pose || m.air) return;
+  const z = nearestFoe(m.x, m.y + (m.ground ? -12 : 20), m.ground ? 120 : 170); if (z && Math.abs(z.y - G.player.y) < 120) m.pose = { a, i: 0, t: 0, len: GATHER + 1, hold: m.ground, f: toward(m, z) };
+}
+// a dive or a bite is over on the tick it lands: its jaws are seen to close there; a pounce comes down in the crouch it left from
+function landed(m, v) { const F = famMeta(m), A = (F && F.acts) || {}; if (v.name === 'pounce' && A.crouch && !m.air) { m.pose = { a: 'crouch', i: 0, t: 0, len: GATHER + 1, hold: true, f: m.face }; return; } if (!v.hit) return; const a = A.bite ? 'bite' : A.dive ? 'dive' : null; if (a) m.pose = { a, t: A[a].dur, stay: 4, hold: true, f: m.face }; }
+// at rest a flyer is SEEN further out and higher than it is reckoned to be (22 behind him, 66 up): 22 to 32 behind, 66 to 72 up,
+// by its own width, so its wings never cross his head. A move that flies from it or is loosed at a foe brings it in to where it
+// truly is within four ticks, before the first bolt leaves; so a bolt starts, and a dive lands, exactly where it always did.
+const STAYS = new Set(['cry', 'host', 'pool', 'mend', 'bless', 'ward']);
+function lean(m) {
+  const F = famMeta(m), v = m.mv, L = m.lean || (m.lean = [0, 0]); if (m.ground || !F) return L;
+  const out = clamp(Math.ceil(F.w / 2) + 13, 22, 32) - 22, come = v && !STAYS.has(v.name), to = come ? [0, 0] : [-G.player.face * out, -out * 0.6], n = come ? 3 : 1;
+  for (const k of [0, 1]) L[k] += clamp(to[k] - L[k], -n, n); return L;
+}
+// where it is seen: where it is, but for that, and for a planted strike, which stays where it was struck; then it makes up the ground
+// a walker at rest looks where he looks, and in a fight at its foe. A step or two back into its place (under 24 px, at a walk) it takes backward,
+// never showing the foe its back; for a longer way it turns round, and stays turned until it is there
+function walkerFace(m, dx, sp, to) {
+  if (m.mv || !m.goes) { m.turned = false; return to; } const dir = Math.sign(dx), p = G.player;
+  if (dir !== to && !m.turned && sp <= 1.6 && Math.abs(p.x - p.face * 20 - m.sx) < 24) return to;
+  m.turned = dir !== to; return dir;
+}
 function seen(m) {
-  const P = m.pose, ox = m.sx ?? m.x; m.off = m.off || [0, 0];
-  if (P) { const q = famMeta(m).acts[P.a]; if (++P.t >= q.n * q.dur + (P.stay || 0)) m.pose = null; }
-  if (m.pose && m.pose.hold && m.sx !== undefined && Math.hypot(m.sx - m.x, m.sy - m.y) < 48) m.off = [m.sx - m.x, m.sy - m.y];
-  else { const d = Math.hypot(...m.off), k = d > 3 ? (d - 3) / d : 0; m.off = [m.off[0] * k, m.off[1] * k]; }
-  m.sx = m.x + m.off[0]; m.sy = m.y + m.off[1]; const dx = m.sx - ox; m.goes = Math.abs(dx) > 0.3;
-  if (m.pose && m.pose.hold) m.sf = m.pose.f || m.face; else m.sf = Math.abs(m.off[0]) > 2 && m.goes ? Math.sign(dx) : m.face;
-  m.gait = (m.gait || 0) + dx * m.sf;
+  const P = m.pose, v = m.mv, ox = m.sx ?? m.x, [lx, ly] = lean(m), at = v && v.at; m.off = m.off || [0, 0];
+  if (P) { const q = famMeta(m).acts[P.a]; if (++P.t >= (P.len || q.n * q.dur + (P.stay || 0))) m.pose = null; }
+  if (v && v.name === 'grasp' && live(v.z) && v.t >= 15) { const k = Math.min(1, (v.t - 14) / 6); m.off = v.t < 20 ? [(mid(v.z)[0] - m.x) * k, -5 * Math.sin(Math.PI * k)] : [0, 0]; }   // the hand springs the last of the way onto what it grasps
+  else if (m.pose && m.pose.hold && m.sx !== undefined && Math.hypot(m.sx - m.x - lx, m.sy - m.y - ly) < 48) m.off = [m.sx - m.x - lx, m.sy - m.y - ly];
+  else { const n = m.ground ? 1.5 : 3, d = Math.hypot(...m.off), k = d > n ? (d - n) / d : 0; m.off = [m.off[0] * k, m.off[1] * k]; }
+  m.sx = (at ? at[0] : m.x) + m.off[0] + lx; m.sy = (at ? at[1] : m.y) + m.off[1] + ly; const dx = m.sx - ox, sp = Math.abs(dx); m.goes = sp > 0.3;
+  if (m.pose && m.pose.f) { m.sf = m.pose.f; m.turned = false; } else if (at) m.sf = at[2]; else if (m.ground && !m.air) m.sf = walkerFace(m, dx, sp, (v && (v.name === 'pounce' && v.ph ? m.face : toward(m, v.z))) || G.player.face);
+  else m.sf = Math.abs(m.off[0]) > 2 && m.goes ? Math.sign(dx) : m.face;
+  // its gait, in rounds: at a run (over 1.6 a tick) it takes the long strides of its run, and its feet still keep their place on the floor
+  const F = famMeta(m); if (F && F.stride) { m.run = !!F.acts.run && sp > (m.run ? 1.3 : 1.6); m.gait = ((((m.gait || 0) + (dx * m.sf) / (m.run ? F.acts.run.stride : F.stride)) % 1) + 1) % 1; }
 }
 // the picture that is up
 function frameOf(m) {
   const F = famMeta(m); if (!F) return null; const A = F.acts || {}, v = m.mv, pic = (a, i) => `${m.id}_${a}_${Math.max(0, Math.min(A[a].n - 1, i))}`, round = (a, t) => pic(a, Math.floor(t / A[a].dur) % A[a].n);
-  if (m.pose && A[m.pose.a]) return pic(m.pose.a, Math.floor(m.pose.t / A[m.pose.a].dur));
+  if (m.pose && A[m.pose.a]) return pic(m.pose.a, m.pose.i ?? Math.floor(m.pose.t / A[m.pose.a].dur));
   if (m.air && A.pounce) return pic('pounce', m.vy < 0 ? 0 : 1);
+  if (v && v.name === 'pounce' && A.crouch) return pic('crouch', 0);   // the tick it leaves the floor on, and the one it comes down on
   const a = v && actOf(m, v.name);
   if (a) {
     if (v.name === 'dive' || (v.name === 'swoop' && v.ph > 0)) return round(a, v.t);
     if (v.name === 'peck' && v.ph) { const k = (v.t - v.t0) % 6; return pic(a, k > 1 && k < 5 ? 1 : 0); }
     if (v.name === 'hammerfall' && v.ph) return pic(a, v.ph - 1);
+    if (v.name === 'grasp' && v.t >= 15 && v.t < 20 && A.pounce) return pic('pounce', 1);
     if (v.name === 'grasp' && !m.vx) return round(a, v.t);
     if (v.name === 'bite' && live(v.z) && Math.abs(mid(v.z)[0] - m.x) < 32) return pic(a, 0);
   }
-  if (F.stride) return m.goes || m.air ? `${m.id}_${((Math.floor((m.gait / F.stride) * F.n) % F.n) + F.n) % F.n}` : A.idle ? round('idle', m.t) : `${m.id}_0`;
+  if (F.stride) return m.goes || m.air ? (m.run ? `${m.id}_run_${Math.floor(m.gait * A.run.n) % A.run.n}` : `${m.id}_${Math.floor(m.gait * F.n) % F.n}`) : A.idle ? round('idle', m.t) : `${m.id}_0`;
   return `${m.id}_${Math.floor(m.t / (m.fast ? Math.max(2, F.dur >> 1) : F.dur)) % F.n}`;
 }
 // how much a move is wanted now: by the crowd, the line they stand in, whether its mark is on the floor, and his need
@@ -430,9 +461,9 @@ function sickle(ctx, R, P, C, th, gone = 0) {
       for (let e = 0; e <= d; e++) { if (k < 0.55 && e % 4 === 3) continue; if (k < 0.34 && e % 4 > 1) continue; if (k < 0.16 && e % 4) continue; px(ctx, R[e === 0 ? (k > 0.4 ? 4 : 3) : e <= d * 0.35 ? (k > 0.3 ? 3 : 2) : e <= d * 0.7 ? 2 : 1], x + (vx / l) * e, y + (vy / l) * e); } } }
 }
 // a front of sound or light going out: its leading edge the brightest, three darker tones behind it, and as `k` nears 1 it thins
-// and comes apart in arcs. Laid a row at a time.
-function pulse(ctx, R, x, y, rx, ry, th, k) {
-  const X = Math.round(x), Y = Math.round(y), w = (r, h, dy) => (Math.abs(dy) >= h ? -1 : Math.round(r * Math.sqrt(1 - (dy / h) * (dy / h)))), L = [[4, 0, 1], [3, 1, Math.max(2, th * 0.4)], [2, Math.max(2, th * 0.4), Math.max(2, th * 0.75)], [1, Math.max(2, th * 0.75), th]], eat = k > 0.55 ? Math.floor((k - 0.55) * 14) : 0;
+// and comes apart in arcs; `spent`, it has lost its two bright tones. Laid a row at a time.
+function pulse(ctx, R, x, y, rx, ry, th, k, spent = false) {
+  const X = Math.round(x), Y = Math.round(y), w = (r, h, dy) => (Math.abs(dy) >= h ? -1 : Math.round(r * Math.sqrt(1 - (dy / h) * (dy / h)))), L = spent ? [[2, 0, 1], [1, 1, th]] : [[4, 0, 1], [3, 1, Math.max(2, th * 0.4)], [2, Math.max(2, th * 0.4), Math.max(2, th * 0.75)], [1, Math.max(2, th * 0.75), th]], eat = k > 0.55 ? Math.floor((k - 0.55) * 14) : 0;
   for (const [ci, a, b] of L) { if (b <= a) continue; ctx.fillStyle = R[ci]; const s = ry / rx, h = Math.round(ry - a * s);
     for (let dy = Math.max(-h, -Y); dy <= Math.min(h, ctx.canvas.height - Y); dy++) { const o = w(rx - a, ry - a * s + 0.5, dy), q = w(rx - b, ry - b * s + 0.5, dy); if (o < 0) continue; const from = q < 0 ? 0 : q + 1, n = o - from + 1; if (n < 1) continue;
       for (const f of [-1, 1]) { if (eat) { const g = Math.floor((Math.atan2(dy / ry, (f * o) / rx) / Math.PI + 1) * 11); if ((g * 5 + 3) % 7 < eat) continue; } ctx.fillRect(f > 0 ? X + from : X - o, Y + dy, n, 1); } } }
@@ -440,6 +471,42 @@ function pulse(ctx, R, x, y, rx, ry, th, k) {
 // a hard little star: a lozenge with four spikes
 function star(ctx, R, x, y, r) { const X = Math.round(x), Y = Math.round(y); for (const [ci, q] of [[2, r], [3, r - 1], [4, r - 3]]) { if (q < 1) continue; ctx.fillStyle = R[ci]; for (let d = -q; d <= q; d++) { const w = Math.max(0, Math.round((q - Math.abs(d)) * 0.55)); ctx.fillRect(X - w, Y + d, w * 2 + 1, 1); } ctx.fillRect(X - q - 1, Y, q * 2 + 3, 1); } }
 
+// a creature in the pose it is seen in, its wake and its echo behind it
+function creature(ctx, m, cx, cy) {
+  const name = frameOf(m), x = (m.sx ?? m.x) - cx, y = (m.sy ?? m.y) - cy, f = m.sf ?? m.face, T = m.trail, up = m.ground ? 9 : 0, aff = m.F.aff || 'gust';
+  if (T.length > 2) {   // behind a dive: a wake that tapers off to slivers, and an echo of the beast itself
+    const Q = RAMP(aff); ribbon(ctx, m.F.aff ? Q : [Q[0], Q[0], Q[0], Q[1], Q[2]], [...T.map(([tx, ty]) => [tx - cx, ty - cy - up]), [x, y - up]], (k) => k * 3, (k, i) => k < 0.4 && (i >> 1) % 3 === 0);
+    if (T.length > 4 && m.fast) { const [tx, ty, tf, tn] = T[T.length - 4]; put(ctx, ghostOf('fam', tn, tf < 0, aff, 1), tx - cx, ty - cy); }
+  }
+  if (m.F.aff && m.mv) drawGlow(ctx, 'fam', name, x, y, f < 0, m.F.aff);
+  draw(ctx, 'fam', name, x, y, f < 0);
+}
+// a sworn blade at the angle it stands at, its crescents and echoes behind it
+const roundBack = (m) => m.mv && m.mv.name === 'orbit' && m.y < G.player.y - 32;   // on the far half of its ring about him it goes behind him
+// a hammerfall lies on the floor it broke, never deeper in it than its edge (five rows), however broad the head
+function lying(m) { const v = m.mv; if (!v || !v.head || v.ph !== 3) return 0; const f = ART.atlases.famarms.frames[`a_${m.id}_${m.ai}`], up = f ? Math.max(0, f.h - f.oy - 10) : 0, t = v.t - v.t0; return t < 12 ? up : Math.max(0, Math.round(up * (1 - (t - 12) / 11))); }
+function sworn(ctx, m, cx, cy) {
+  if (!need('famarms')) return; const up = lying(m), Y = m.y - cy - up;
+  const aff = m.F.aff || null, name = `a_${m.id}_${m.ai}`;
+  const T = m.trail, mv = m.mv && m.mv.name, R = RAMP(aff || 'gust');
+  if (T.length > 2 && m.fast && (mv === 'whirl' || mv === 'boomerang')) { for (const f of [-1, 1]) sickle(ctx, R, T.map(([, , ta]) => [m.x - cx + ANG[ta].u[0] * m.len * 0.52 * f, m.y - cy + ANG[ta].u[1] * m.len * 0.52 * f]), [m.x - cx, m.y - cy], Math.max(4, m.len * 0.16)); }   // a turning blade: a crescent off either end
+  else if (T.length > 2 && Math.hypot(m.x - T[0][0], m.y - T[0][1]) > (m.fast ? 10 : 16)) {
+    const thrust = m.fast && (mv === 'lunge' || mv === 'rend' || mv === 'skyfall' || mv === 'flurry');
+    if (thrust) { const u = ANG[m.ai].u, b = m.len * 0.3, W = T.slice(-5).map(([tx, ty]) => [tx - cx - u[0] * b, ty - cy - u[1] * b]); ribbon(ctx, R, W, (k) => k * 3.4, (k, i) => k < 0.4 && (i >> 1) % 3 === 0); }
+    for (const [k, age] of [[T.length - 6, 2], [T.length - 4, 2], [T.length - 2, 1]]) { if (k < 0 || mv === 'slash' || (age > 1 && (thrust || !m.fast))) continue; const [tx, ty, ta] = T[k], q = (m.ai - ta + 40) % 40; if (q > 1 && q < 39) continue;   // (a blade turning on its way leaves none: they would open like a fan)
+      put(ctx, ghostOf('famarms', `a_${m.id}_${ta}`, false, aff || 'gust', age), tx - cx, up ? Math.min(ty - cy, Y) : ty - cy); }
+  }
+  if (aff) drawGlow(ctx, 'famarms', name, m.x - cx, Y, false, aff);
+  draw(ctx, 'famarms', name, m.x - cx, Y, false); put(ctx, rimOf('famarms', name, false), m.x - cx, Y);   // the moon's rim over all, or the stone swallows a dark blade
+}
+// what lies on the floor under every foot: the spider's web (src/main.js calls it before the dead are drawn)
+export function drawFamFloor(ctx, cx, cy) { for (const o of G.famfx || []) if (o.kind === 'web' && o.t >= 0) put(ctx, pieceOf('web', o.t < 4 ? 0 : o.t < o.life - 40 ? 1 : o.t < o.life - 18 ? 2 : 3, false, null), o.x - cx, o.y - cy); }
+// a creature that flies goes BEHIND him and before the dead, and so does every creature's host of ghosts: nothing of it ever covers his face, and once
+// it is past him it is over whatever it strikes (src/main.js calls it just before he is drawn)
+export function drawFamBehind(ctx, cx, cy) {
+  const m = G.fam; if (m && m.blade) { if (roundBack(m)) sworn(ctx, m, cx, cy); } else if (m && !m.ground && ART.atlases.fam) creature(ctx, m, cx, cy);
+  for (const o of G.famfx || []) if (o.kind === 'imp' && o.t >= 0) drawOne(ctx, o, RAMP(o.aff), o.x - cx, o.y - cy, cx, cy);
+}
 export function drawFam(ctx, cx, cy) {
   const m = G.fam;
   drawFx(ctx, cx, cy, true);
@@ -447,28 +514,8 @@ export function drawFam(ctx, cx, cy) {
   { const w = G.buffs && G.buffs.ward, p = G.player; if (w && w.id === 'fam' && p && !p.dead && !(w.t < 90 && (w.t & 4))) { const R = RAMP('radiance'); band(ctx, R, p.x - cx, p.y - cy - 2, 15, 3, G.tick / 3, true); for (const k of [1, 2]) { const an = (G.tick / 3) * 0.2 + k * 2.094, bx = Math.round(p.x - cx + Math.cos(an) * 15), by = Math.round(p.y - cy - 2 + Math.sin(an) * 3); ctx.fillStyle = R[4]; ctx.fillRect(bx - 1, by - 1, 3, 3); } } }   // one clean ring, three beads going round it
   if (m) {
     if (m.blade) {
-      if (need('famarms')) {
-        const aff = m.F.aff || null, name = `a_${m.id}_${m.ai}`;
-        const T = m.trail, mv = m.mv && m.mv.name, R = RAMP(aff || 'gust');
-        if (T.length > 2 && m.fast && (mv === 'whirl' || mv === 'boomerang')) { for (const f of [-1, 1]) sickle(ctx, R, T.map(([, , ta]) => [m.x - cx + ANG[ta].u[0] * m.len * 0.52 * f, m.y - cy + ANG[ta].u[1] * m.len * 0.52 * f]), [m.x - cx, m.y - cy], Math.max(4, m.len * 0.16)); }   // a turning blade: a crescent off either end
-        else if (T.length > 2 && Math.hypot(m.x - T[0][0], m.y - T[0][1]) > (m.fast ? 10 : 16)) {
-          const thrust = m.fast && (mv === 'lunge' || mv === 'rend' || mv === 'skyfall' || mv === 'flurry');
-          if (thrust) { const u = ANG[m.ai].u, b = m.len * 0.3, W = T.slice(-5).map(([tx, ty]) => [tx - cx - u[0] * b, ty - cy - u[1] * b]); ribbon(ctx, R, W, (k) => k * 3.4, (k, i) => k < 0.4 && (i >> 1) % 3 === 0); }
-          for (const [k, age] of [[T.length - 6, 2], [T.length - 4, 2], [T.length - 2, 1]]) { if (k < 0 || mv === 'slash' || (age > 1 && (thrust || !m.fast))) continue; const [tx, ty, ta] = T[k], q = (m.ai - ta + 40) % 40; if (q > 1 && q < 39) continue;   // (a blade turning on its way leaves none: they would open like a fan)
-            put(ctx, ghostOf('famarms', `a_${m.id}_${ta}`, false, aff || 'gust', age), tx - cx, ty - cy); }
-        }
-        if (aff) drawGlow(ctx, 'famarms', name, m.x - cx, m.y - cy, false, aff);
-        draw(ctx, 'famarms', name, m.x - cx, m.y - cy, false); put(ctx, rimOf('famarms', name, false), m.x - cx, m.y - cy);   // the moon's rim over all, or the stone swallows a dark blade
-      }
-    } else if (ART.atlases.fam) {
-      const name = frameOf(m), x = (m.sx ?? m.x) - cx, y = (m.sy ?? m.y) - cy, f = m.sf ?? m.face, T = m.trail, up = m.ground ? 9 : 0, aff = m.F.aff || 'gust';
-      if (T.length > 2) {   // behind a dive: a wake that tapers off to slivers, and an echo of the beast itself
-        const Q = RAMP(aff); ribbon(ctx, m.F.aff ? Q : [Q[0], Q[0], Q[0], Q[1], Q[2]], [...T.map(([tx, ty]) => [tx - cx, ty - cy - up]), [x, y - up]], (k) => k * 3, (k, i) => k < 0.4 && (i >> 1) % 3 === 0);
-        if (T.length > 4 && m.fast) { const [tx, ty, tf, tn] = T[T.length - 4]; put(ctx, ghostOf('fam', tn, tf < 0, aff, 1), tx - cx, ty - cy); }
-      }
-      if (m.F.aff && m.mv) drawGlow(ctx, 'fam', name, x, y, f < 0, m.F.aff);
-      draw(ctx, 'fam', name, x, y, f < 0);
-    }
+      if (!roundBack(m)) sworn(ctx, m, cx, cy);
+    } else if (m.ground && ART.atlases.fam) creature(ctx, m, cx, cy);
   }
   drawFx(ctx, cx, cy, false);
 }
@@ -476,29 +523,32 @@ function drawFx(ctx, cx, cy, under) {
   for (const o of G.famfx || []) {
     if (o.t < 0) continue; const R = RAMP(o.aff), x = o.x - cx, y = o.y - cy;
     if (under) {
-      if (o.kind === 'web') put(ctx, pieceOf('web', o.t < 4 ? 0 : o.t < o.life - 40 ? 1 : o.t < o.life - 18 ? 2 : 3, false, null), x, y);
-      else if (o.kind === 'slam') { const k = o.t / o.life; pulse(ctx, R, x, y, 8 + o.r * (1 - (1 - k) * (1 - k)), 3 + k * 4, Math.max(2, 5 - Math.floor(k * 4)), k); }   // the floor's answer to a blade come down
+      if (o.kind === 'slam') { const k = o.t / o.life; pulse(ctx, R, x, y, 8 + o.r * (1 - (1 - k) * (1 - k)), 3 + k * 4, Math.max(2, 5 - Math.floor(k * 4)), k); }   // the floor's answer to a blade come down
       continue;
     }
-    switch (o.kind) {
-      case 'ghost': { if (!need('famarms')) break; const n = `a_${o.id}_${o.ai}`, T = o.tr || []; for (const [k, age] of [[T.length - 5, 2], [T.length - 3, 1]]) if (k >= 0 && o.t < o.life - 6) put(ctx, ghostOf('famarms', n, false, o.aff, age), T[k][0] - cx, T[k][1] - cy); put(ctx, ghostOf('famarms', n, false, o.aff, o.t < o.life - 6 ? 0 : o.t < o.life - 3 ? 1 : 2), x, y); break; }
-      case 'imp': { const F = ART.atlases.fam && ART.atlases.fam.fams[o.id]; if (!F) break; const D = (F.acts || {}).dive, i = Math.floor(o.t / 3), n = D ? `${o.id}_dive_${i % D.n}` : F.stride && F.acts.pounce ? `${o.id}_pounce_${(i >> 1) % 2}` : `${o.id}_${i % F.n}`;   // its host: the beast itself in the ramp of its curse, each on a line of its own that closes as it comes down
-        const z = o.z, near = z ? clamp((Math.hypot(mid(z)[0] - o.x, mid(z)[1] - o.y) - 12) / 60, 0, 1) : 0, off = ((o.wing || 0) % 2 ? 1 : -1) * (8 + (o.wing || 0) * 5) * near * Math.min(1, o.t / 8), tr = (o.tr || [])[Math.max(0, (o.tr || []).length - 5)];
-        if (tr && o.t > 5) { const Q = [[tr[0] - cx, tr[1] - cy + off], [x, y + off]]; ribbon(ctx, [R[0], R[0], R[1], R[2], R[3]], Q, (k) => k * 2, (k, j) => k < 0.4 && (j >> 1) % 3 === 0); }
-        put(ctx, ghostOf('fam', n, o.face < 0, o.aff, o.t < o.life - 8 ? 0 : o.t < o.life - 4 ? 1 : 2), x, y + off); break; }
-      case 'bone': put(ctx, pieceOf('bone', Math.floor(o.t / 2), o.vx < 0, null), x, y); break;
-      case 'wave': put(ctx, pieceOf(o.big ? 'surge' : 'wave', o.t >> 2, o.vx < 0, o.aff), x, y); break;
-      case 'ring': { const k = o.t / o.life, e = 1 - (1 - k) * (1 - k), r = 12 + e * (o.r - 6), Q = o.aff === 'void' || o.aff === 'curse' ? RAMP('gust') : R; pulse(ctx, Q, x, y, r, r * 0.8, Math.max(2, Math.round(Math.min(9, o.r / 8) * (1 - k * 0.7))), k); if (o.r > 60 && o.t > 3) pulse(ctx, Q, x, y, r * 0.66, r * 0.53, 3, Math.min(1, k + 0.15)); break; }   // (a dark ramp's is drawn in the pale of the moon, so a blessing can be seen)
-      case 'beam': { const x1 = o.x1 - cx, y1 = o.y1 - cy, t = o.t, w = t < 2 ? 1.5 : t < 6 ? 3.5 : t < 9 ? 2.5 : 1.5;
-        ribbon(ctx, R, [[x, y], [x1, y1]], (k) => Math.min(w, 0.5 + k * 40), t > 7 ? (k, i) => ((i >> 2) + (t >> 1)) % (13 - t) === 0 : null);
-        if (t < 9) { const L = Math.hypot(x1 - x, y1 - y) || 1, ux = (x1 - x) / L, uy = (y1 - y) / L; for (let s = (t * 9) % 28; s < L - 8; s += 28) ribbon(ctx, [R[2], R[2], R[3], R[4], R[4]], [[x + ux * s, y + uy * s], [x + ux * (s + 9), y + uy * (s + 9)]], (k) => (1 - Math.abs(k * 2 - 1)) * (w + 1.2)); star(ctx, R, x, y, t < 5 ? 6 : 4); star(ctx, R, x1, y1, t < 5 ? 8 : 5); } break; }   // knots of light run down it, a star at either end
-      case 'smear': sickle(ctx, RAMP(o.aff), o.pts.map(([a, b]) => [a - cx, b - cy]), [o.c[0] - cx, o.c[1] - cy], o.th, o.t > 1 ? Math.round((o.t - 1) * o.th * 0.17) : 0); break;
-    }
+    if (o.kind === 'imp') continue;   // (its host goes behind him: drawFamBehind)
+    drawOne(ctx, o, R, x, y, cx, cy);
+  }
+}
+function drawOne(ctx, o, R, x, y, cx, cy) {
+  switch (o.kind) {
+    case 'ghost': { if (!need('famarms')) break; const n = `a_${o.id}_${o.ai}`, T = o.tr || []; for (const [k, age] of [[T.length - 5, 2], [T.length - 3, 1]]) if (k >= 0 && o.t < o.life - 6) put(ctx, ghostOf('famarms', n, false, o.aff, age), T[k][0] - cx, T[k][1] - cy); put(ctx, ghostOf('famarms', n, false, o.aff, o.t < o.life - 6 ? 0 : o.t < o.life - 3 ? 1 : 2), x, y); break; }
+    case 'imp': { const F = ART.atlases.fam && ART.atlases.fam.fams[o.id]; if (!F) break; const D = (F.acts || {}).dive, i = Math.floor(o.t / 3), n = D ? `${o.id}_dive_${i % D.n}` : F.stride && F.acts.pounce ? `${o.id}_pounce_${(i >> 1) % 2}` : `${o.id}_${i % F.n}`;   // its host: the beast itself in the ramp of its curse, each on a line of its own twelve pixels from the next and a length behind it, that closes only as it lands
+      const z = o.z, near = z ? clamp((Math.hypot(mid(z)[0] - o.x, mid(z)[1] - o.y) - 10) / 26, 0, 1) : 0, w = o.wing || 0, off = (o.ground ? [0, -12, -24, -12] : [0, -12, 12, -24])[w % 4] * near - (o.jy || 0) * near, ofx = -((o.jx || 0) + o.face * w * (o.ground ? 13 : 9)) * near, tr = (o.tr || [])[Math.max(0, (o.tr || []).length - 5)];
+      if (tr && o.t > 5) { const Q = [[tr[0] - cx + ofx, tr[1] - cy + off], [x + ofx, y + off]]; ribbon(ctx, [R[0], R[0], R[1], R[2], R[3]], Q, (k) => k * 2, (k, j) => k < 0.4 && (j >> 1) % 3 === 0); }
+      put(ctx, ghostOf('fam', n, o.face < 0, o.aff, o.t < o.life - 8 ? 0 : o.t < o.life - 4 ? 1 : 2), x + ofx, y + off); break; }
+    case 'bone': put(ctx, pieceOf('bone', Math.floor(o.t / 2), o.vx < 0, null), x, y); break;
+    case 'wave': put(ctx, pieceOf(o.big ? 'surge' : 'wave', o.t >> 2, o.vx < 0, o.aff), x, y); break;
+    case 'ring': { const k = o.t / o.life, e = 1 - (1 - k) * (1 - k), r = 12 + e * (o.r - 6), Q = o.aff === 'void' || o.aff === 'curse' ? RAMP('gust') : R; pulse(ctx, Q, x, y, r, r * 0.8, k < 0.6 ? 3 : 2, k, o.r > 60 && o.t > 4); break; }   // (a dark ramp's is drawn in the pale of the moon, so a blessing can be seen)
+    case 'beam': { const x1 = o.x1 - cx, y1 = o.y1 - cy, t = o.t, w = t < 2 ? 1.5 : t < 6 ? 3.5 : t < 9 ? 2.5 : 1.5;
+      ribbon(ctx, R, [[x, y], [x1, y1]], (k) => Math.min(w, 0.5 + k * 40), t > 7 ? (k, i) => ((i >> 2) + (t >> 1)) % (13 - t) === 0 : null);
+      if (t < 9) { const L = Math.hypot(x1 - x, y1 - y) || 1, ux = (x1 - x) / L, uy = (y1 - y) / L; for (let s = (t * 9) % 28; s < L - 8; s += 28) ribbon(ctx, [R[2], R[2], R[3], R[4], R[4]], [[x + ux * s, y + uy * s], [x + ux * (s + 9), y + uy * (s + 9)]], (k) => (1 - Math.abs(k * 2 - 1)) * (w + 1.2)); star(ctx, R, x, y, t < 5 ? 6 : 4); star(ctx, R, x1, y1, t < 5 ? 8 : 5); } break; }   // knots of light run down it, a star at either end
+    case 'smear': sickle(ctx, RAMP(o.aff), o.pts.map(([a, b]) => [a - cx, b - cy]), [o.c[0] - cx, o.c[1] - cy], o.th, o.t > 1 ? Math.round((o.t - 1) * o.th * 0.17) : 0); break;
   }
 }
 // for the review sheets (tools/fam_sheets.mjs): play a move now on the nearest foe, whatever its level or rest
 export function famForce(name) {
   const m = G.fam; if (!m) return false; const table = m.blade ? BLADE : BEAST; if (!table[name]) return false;
   const z = nearestFoe(m.x, m.y + 20, 400); if (!z && !['cry', 'mend', 'bless', 'ward', 'orbit', 'fan', 'host'].includes(name)) return false;
-  m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; if (!m.blade) strikePose(m, name); return true;
+  m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; if (!m.blade) strikePose(m, name, z); return true;
 }
