@@ -21,7 +21,7 @@ const { poll, force, pressed, label } = await import('../src/input.js');
 const { T, TILE } = await import('../src/rooms.js');
 const { atlases } = JSON.parse(readFileSync('assets/art.json'));
 const lazy = Object.fromEntries(Object.entries(atlases).filter(([, a]) => a.lazy));
-globalThis.fetch = async () => ({ json: async () => ({ atlases: lazy, sky: {}, rooms: {} }) });
+globalThis.fetch = async () => ({ ok: true, json: async () => ({ atlases: lazy, sky: {}, rooms: {} }) });
 await loadArt();
 ART.atlases = atlases;
 G.room = { at: (x, y) => y >= 10 ? T.SOLID : T.AIR };
