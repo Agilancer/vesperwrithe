@@ -56,7 +56,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   at the back of the crown, buzzed undercut, dark-brown hair, stubble, a man's build (square shoulders, a flat chest,
   a coat that falls straight), a slim purple scarf at the neck. Keep him that way.
   There is no wind in the castle (the owner's): standing still his coat hangs plumb and his scarf lies down his back; both trail only
-  from his own moving (`WEIGHT` in `tools/art/straker/cloth.mjs`, `airOf` and `turnTails` in `src/scarf.js`). His boots have a flat sole.
+  from his own moving (`WEIGHT` in `tools/art/straker/cloth.mjs`, `airOf` and `turnTails` in `src/scarf.js`). His boots have a flat sole. The same goes for all he wears: what a coat or a
+  scarf sheds falls straight unless he is moving, a feathered end hangs still, and hobnails run the whole sole (`nails` in `src/coat.js`).
 - **Level work follows `docs/WORLD_DIRECTIVE.md`** (the owner's standing brief: one interconnected world, loops and short
   ways back, architecture as the way through, its own two critics, three rounds at most). See an area whole with
   `node tools/areamap.mjs <area> <out dir>`. A designed district may change the plan (`PLANS`, `SIDES`, `HANDS` in
