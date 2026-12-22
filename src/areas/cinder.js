@@ -79,7 +79,7 @@ const ROOM = {
     C(K, 'ci_iron_floor_plates', 'ci_ceil_flue_ribs'); K.air(1, 2, 38, 16);
     K.solid(1, 8, 12, 9).down(13, 8, 9); ladder(K, 6, 8);
     back(K, 'ci_chimney_breast', 'par_stack_bases', undefined, 40, 25, 17);
-    K.prop('large/lg_stack_foot', 28, 17, { dim: 0.15 }).prop('sc_f_coke_baskets', 24, 17).prop('sc_f_tool_lean', 34.5, 17).hang('sc_c_smoke_baffle', 30, 2).prop('sc_w_cage_lamp', 3, 5);
+    K.prop('extras/ex_cast_iron_column', 4, 17).prop('extras/ex_cast_iron_column', 11.6, 17).prop('large/lg_stack_foot', 28, 17, { dim: 0.15 }).prop('sc_f_coke_baskets', 24, 17).prop('sc_f_tool_lean', 34.5, 17).hang('sc_c_smoke_baffle', 30, 2).prop('sc_w_cage_lamp', 3, 5);
     K.candles(17, 20, 36);
     K.foe('roofrunner', 26, 17);
   },
@@ -105,7 +105,7 @@ const ROOM = {
   // The Quench House: the lane comes in on the troughs' kerb, drops into the long trough the hot iron went into, and
   // climbs out of it up the wet steps to the stack. The burnt lie in the trough.
   cinder_7(r, K) {
-    C(K, 'ci_brick_on_edge', 'ci_ceil_iron_purlins', 'ci_quench_wet'); K.air(1, 2, 38, 22).solid(1, 20, 11, 22).up(23, 22, 6, 22).solid(29, 17, 38, 22).plat(10, 25, 14, 'cip_rib_walkway').pole(10.2, 2, 14, RAIL).pole(25.3, 2, 14, RAIL); plate(r, [['window', 33.5, 17]]);   // the pipe walk over the troughs: seen from the west door, reached from the east bank
+    C(K, 'ci_brick_on_edge', 'ci_ceil_iron_purlins', 'ci_quench_wet'); K.air(1, 2, 38, 22).solid(1, 20, 11, 22).up(23, 22, 6, 22).solid(29, 17, 38, 22).plat(10, 25, 14, 'cip_rib_walkway').pole(10.2, 2, 14, RAIL).pole(25.3, 2, 14, RAIL); plate(r, [['window', 34, 17]]);   // the pipe walk over the troughs: seen from the west door, reached from the east bank
     back(K, 'ci_quench_wet', 'par_tank_pipes');
     K.prop('large/lg_trough_set', 17, 23, { dim: 0.4 }).prop('sc_f_quench_tub', 34, 17).prop('sc_f_hand_pump', 8, 20).prop('sc_x_bucket_tongs', 21, 23).prop('sc_w_drain_spout', 12, 14).hang('sc_c_tongs_hang', 16.5, 2).hang('sc_c_ladle_rail', 8, 2).prop('extras/ex_quench_puddle', 19, 23);
     K.candles(20, 3); K.candles(17, 36);
@@ -119,7 +119,7 @@ const ROOM = {
     C(K, 'ci_scorched_planks', 'ci_ceil_hoist_joists', 'ci_firebrick_lining'); K.air(1, 2, 38, 22).solid(1, 20, 9, 22).solid(30, 20, 38, 22); plate(r, []);
     hung(K, 12, 17, 17, 'cip_chain_slag_pan'); hung(K, 22, 27, 16, 'cip_chain_slag_pan'); trap(r, 24, 'cip_chain_grating');
     back(K, 'ci_firebrick_lining', 'par_casting_shed');
-    K.prop('large/lg_casting_floor', 17, 23, { dim: 0.55 }).prop('sc_f_crucible_stand', 34, 20).prop('sc_f_spoon_stand', 5, 20).prop('sc_w_furnace_mouth', 19.7, 17).prop('sc_x_cut_tub_ladle', 27, 23).prop('sc_w_flue_hood', 19.7, 18).hang('sc_c_hoist_block', 25, 2);
+    K.prop('large/lg_casting_floor', 17, 23, { dim: 0.55 }).prop('sc_f_crucible_stand', 34, 20).prop('sc_f_spoon_stand', 5, 20).prop('sc_w_furnace_mouth', 19.7, 17).prop('sc_x_cut_tub_ladle', 27, 23).prop('sc_w_flue_hood', 19.7, 18).pole(20.05, 2, 12.6, RAIL).hang('sc_c_hoist_block', 25, 2);
     K.candles(20, 3, 37);
     K.foe('emberadept', 19, 23);
     r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(11, 23), P(15, 17), P(25, 16)], max: 3, every: 90 };
@@ -216,7 +216,7 @@ const ROOM = {
   cinder_j(r, K) {
     C(K, 'ci_scorched_planks', 'ci_ceil_charred_beams', 'ci_charred_planks'); K.air(1, 2, 38, 22).solid(1, 2, 38, 10).solid(6, 22, 16, 22); trap(r, 30);
     back(K, 'ci_spalled_render', 'par_rafter_ruins');
-    K.prop('sc_f_burnt_chair_table', 22, 23).prop('sc_w_window_bricked', 26, 17).prop('extras/ex_cobweb_corner', 2, 12).prop('sc_f_barrel', 36, 23);
+    K.prop('sc_f_burnt_chair_table', 22, 23).prop('sc_w_window_bricked', 20, 17).prop('extras/ex_cobweb_corner', 2, 12).prop('sc_f_barrel', 36, 23);
     K.ent('warp', 10.5, 22, { id: r.id });
   },
 };
@@ -226,7 +226,7 @@ const lowVault = (r, K, y = 9) => { const open = r.links.filter((l) => l.dir ===
 const DRESS = {
   save: (K, r) => { lowVault(r, K, 9); back(C(K, 'ci_brick_on_edge', 'ci_ceil_brick_barrel'), 'ci_rubble_quoins', 'par_lane_leantos').prop('sc_f_standpipe', 6, 23).prop('sc_f_burnt_chair_table', 25, 23).hang('sc_c_hang_lamp', 22, 10); },
   warp: (K, r) => { lowVault(r, K, 7); back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_slag_blocks', 'par_stack_stumps', 0.55).prop('sc_w_louvre_vent', 8, 15).prop('sc_f_tar_barrel', 25, 23); },
-  relic: (K, r) => { lowVault(r, K, 8); steps(r, K); back(C(K, 'ci_brick_on_edge', 'ci_ceil_flue_ribs'), 'ci_firebrick_lining', 'par_kiln_stacks', 0.55).prop('extras/ex_cast_iron_column', 16, 23).prop('extras/ex_cast_iron_column', 31, 23).prop('sc_f_ash_sacks', 34, 23).prop('extras/ex_pennyless_mark', 3, 18); },
+  relic: (K, r) => { lowVault(r, K, 8); steps(r, K); back(C(K, 'ci_brick_on_edge', 'ci_ceil_flue_ribs'), 'ci_firebrick_lining', 'par_kiln_stacks', 0.55).prop('sc_f_tar_barrel', 16, 23).prop('sc_f_coke_baskets', 30, 23).prop('sc_f_ash_sacks', 34, 23).prop('extras/ex_pennyless_mark', 3, 18); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, r.gate === 'slide' ? 13 : 10); back(C(K, 'ci_clinker_bed', 'ci_ceil_charred_beams', 'ci_charred_planks'), r.gate === 'spirit' ? 'ci_sheet_iron' : 'ci_halfbrick_slits', r.gate === 'high' ? 'par_hoist_chains' : 'par_rafter_ruins').prop('extras/ex_cobweb_corner', 3, r.gate === 'high' ? 6 : 15).prop(r.gate === 'slide' ? 'sc_f_coal_sacks' : 'sc_f_rubble_heap', 34, 23); },
   vest: (K, r) => (lowVault(r, K, 9), steps(r, K), plate(r, [['window', 10, K.H - 2], ['rose', 29.8, K.H - 2]], []), back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_arch_springers', 'par_pennyless_arch', undefined, K.W, K.H)).prop('sc_f_lamp_post', 14, K.H - 2).prop('sc_f_lamp_post', K.W - 10, K.H - 2)
     .prop('sc_w_mark_plaque', 20, 12).prop('sc_w_ring_chain', K.W - 20, 12).prop('sc_f_tar_barrel', 18, K.H - 2).hang('sc_c_hang_lamp', 26, 10).hang('sc_c_chain_hook', K.W - 26, 10)
@@ -235,7 +235,7 @@ const DRESS = {
   vest4: (K, r) => (lowVault(r, K, 9), steps(r, K), plate(r, [], [['rose', 50, K.H - 2]]), back(C(K, 'ci_slag_setts', 'ci_ceil_brick_barrel'), 'ci_soot_fans', 'par_eaves_tools', undefined, K.W, K.H))
     .prop('large/lg_stove_lane', 23, K.H - 2, { dim: 0.2 }).prop('large/lg_coal_wagon_yard', 70, K.H - 2, { dim: 0.2 }).prop('sc_f_crate_stack', 33, K.H - 2).prop('sc_w_tally_board', 44, 12).hang('sc_c_hang_lamp', 56, 10).hang('sc_c_chain_hook', 14, 10),
   boss: (K, r) => (r.plateHand = { '0,0': [['standard', 5, STD], ['standard', 29, STD, 832]] }, back)(C(K, 'ci_scorched_planks', 'ci_ceil_charred_beams').platKind('cip_charred_beam'), 'ci_charred_planks', 'par_chandlery_gable', 0.7, K.W, K.H)
-    .prop('extras/ex_timber_post', 5, K.H - 2).prop('extras/ex_timber_post', K.W - 5, K.H - 2).hang('sc_c_rafter_end', 20, 2).hang('sc_c_rafter_end', K.W - 20, 2),
+    .hang('sc_c_rafter_end', 20, 2).hang('sc_c_rafter_end', K.W - 20, 2),
 };
 
 export function buildCinder(r, inside) {
