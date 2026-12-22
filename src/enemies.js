@@ -35,7 +35,8 @@ export function tintedZombies(key) {
   const d = x.getImageData(0, 0, c.width, c.height), q = d.data;
   for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const v = map.get((q[i] << 16) | (q[i + 1] << 8) | q[i + 2]); if (v !== undefined) { q[i] = v >> 16; q[i + 1] = (v >> 8) & 255; q[i + 2] = v & 255; } }
   x.putImageData(d, 0, 0); ART.atlases[id] = { ...base, img: c, flip: mirrored(c), tints: {} };
-  tintsKept.push(id); while (tintsKept.length > 3) { const old = tintsKept.shift(); if (old !== G.zatlas && old !== 'zombie@boss') delete ART.atlases[old]; else tintsKept.push(old); if (tintsKept.length > 5) break; }
+  for (const old of tintsKept.splice(0)) if (old !== id) { if (old === G.zatlas || old === 'zombie@boss') tintsKept.push(old); else delete ART.atlases[old]; }   // this area's and the last one's (15 MB each with their flashes)
+  tintsKept.push(id);
   return id;
 }
 const scaled = new Map();

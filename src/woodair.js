@@ -39,6 +39,7 @@ function born(k, cx, cy, anywhere) {
   const x = cx + ri(-EDGE, G.ww + EDGE), st = G.room.st;
   if (k === 'ember') { const y = groundOf(G.room, clamp(floor(x / TILE), 0, G.room.w - 1)) - 2, p = speck(k, x, y, { vy: -ri(0.28, 0.62), life: ri(170, 330) }); if (anywhere) { p.t = rnd() * p.life; p.y += p.vy * p.t; } return p; }
   if (k === 'mote') return speck(k, x, cy + rnd() * G.wh, { vx: 0.08, vy: 0.03, life: ri(260, 420), t: anywhere ? ri(0, 200) : 0 });
+  if (k === 'leaf' && !air.trees.length && G.tick - air.asked > 40) findTrees(G.room);
   if (k === 'leaf' && st !== 2) {   // (out of the oakwood a leaf comes off a tree that is there, never out of the bare sky)
     const near = air.trees.filter((f) => f.x1 > cx - EDGE && f.x0 < cx + G.ww + EDGE); if (!near.length) return null; const f = pick(near), y = ri(f.y0, f.y1) + (anywhere ? rnd() * 120 : 0);
     return y < cy - 80 || y > cy + G.wh ? null : speck(k, ri(f.x0, f.x1), y, { vx: 0.16, vy: ri(0.3, 0.44), spin: rnd() < 0.3, c: pick(LEAF[st] || LEAF[2]) }); }
@@ -80,7 +81,7 @@ function kick(n, x, y, dir, pow) {
 function enter(r, cx, cy) {
   air.room = r; air.t = G.tick; air.P = []; air.flies = []; air.wisps = []; air.drips = []; air.crows = []; air.ground = true;
   const cave = r.theme === 'woodsc', set = AIR[cave ? 'c' : r.st] || {};
-  air.trees = (r.feats || []).filter((f) => LEAFY.test(f.k)).flatMap((f) => { const q = ART.atlases[f.atlas]?.frames[f.k]; return q ? [{ x0: f.x - q.ox + q.w * 0.15, x1: f.x - q.ox + q.w * 0.85, y0: f.y - q.oy + q.h * 0.2, y1: f.y - q.oy + min(q.h * 0.55, 150) }] : []; });
+  findTrees(r);
   for (const k in set) for (let i = 0; i < set[k]; i++) { const p = born(k, cx, cy, true); if (p && tile(p.x, p.y) !== T.SOLID && !waterAt(p.x, p.y)) air.P.push(p); }
   air.fires = (r.feats || []).filter((f) => f.flame).map((f) => ({ x: f.x + f.flame[0][0], y: f.y + f.flame[0][1], big: /firering|burnhut/.test(f.k) }));
   if (cave) { for (let tx = 2, n = 0; tx < r.w - 2 && n < 14; tx += 3 + floor(hash(tx, 3) * 5)) for (let ty = 1; ty < r.h - 6; ty++) if (r.at(tx, ty) === T.SOLID && r.at(tx, ty + 1) === T.AIR && r.at(tx, ty + 5) === T.AIR) { const y = (ty + 1) * TILE, f = floorAt(tx * TILE + 8, y + 40, r.h * TILE); if (f !== null) { air.drips.push({ x: tx * TILE + 8, y, f, i: n++ }); } break; } return; }
@@ -166,6 +167,10 @@ function crow(g, c, t, cx, cy) {
 
 // ---------------------------------------------------------------- drawn: behind everyone, and the few that pass near the eye
 const here = () => { const r = G.room; return r && (r.theme === 'woods' || r.theme === 'woodsc') && !motion?.matches ? r : null; };
+// the crowns a leaf may come off: read when the room is entered, and again until the trees' pictures are in
+function findTrees(r) { air.asked = G.tick; air.trees = (r.feats || []).filter((f) => LEAFY.test(f.k)).flatMap((f) => { const q = ART.atlases[f.atlas]?.frames[f.k]; return q ? [{ x0: f.x - q.ox + q.w * 0.15, x1: f.x - q.ox + q.w * 0.85, y0: f.y - q.oy + q.h * 0.2, y1: f.y - q.oy + min(q.h * 0.55, 150) }] : []; }); }
+// the browser blanked its canvases (src/main.js): the glows are cut again
+export const dropGlows = () => DISC.clear();
 export function drawWoodAir(g, cx, cy) {
   const r = here(); if (!r) { air.room = null; return; } if (air.room !== r) enter(r, cx, cy);
   const p = G.player, cave = r.theme === 'woodsc', set = AIR[cave ? 'c' : r.st] || {};

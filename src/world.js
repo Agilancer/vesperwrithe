@@ -8,12 +8,12 @@ import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt, deckHead } from './rooms.js';
 import { rng, hashStr } from './castle.js';
-import { ART, draw, need, atlasMeta, isLazy } from './assets.js';
+import { ART, draw, need, atlasMeta, isLazy, trimArt } from './assets.js';
 import { G, clamp } from './state.js';
-import { composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed, sref } from './areakit.js';
+import { sweepKit, composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed, sref } from './areakit.js';
 import { applyEdits } from './roomedits.js';
 import { leafOf } from './doorkinds.js';
-import { waveProps, waveDeco, putFeat, drawFlags, settle } from './flags.js';
+import { dropFlags, waveProps, waveDeco, putFeat, drawFlags, settle } from './flags.js';
 import { drawMoon, roofline, moonShows } from './moon.js';
 import { drawPlumes } from './plumes.js';
 
@@ -81,13 +81,14 @@ export function wallAt(x, y, hw, h, step = 14) {
 export function prefetchRoom(id) { const t = ROOMS[id]; if (!t || !t.gen) return; t.at(0, 0); if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }
 
 export function enterRoom(id) {
+  sweepKit(); trimArt();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); else if (!G.room.codeBase) applyEdits(G.room);   // a room painted whole takes the room editor's changes (its things, foes, collision) the first time it is wanted
   G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   G.graceT = G.tick + 18;   // a moment as he comes in before its foes move or touch him (src/foes.js updateFoes): nothing strikes him on the frame he arrives
   // the props of this room's area and of every area a door here leads to start loading now, so they are in when he walks in
   for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
   for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
-  G.art = G.room.gen ? composeRoom(G.room) : ART.rooms[id];
+  G.art = G.room.gen ? paintRoom(G.room) : ART.rooms[id];
   if (!alternate) return;
   G.backcloth=null;
   const field=Object.keys(battlefields).find(k=>fieldSites[k][2]?.room===id);
@@ -100,17 +101,34 @@ export function enterRoom(id) {
 }
 // A room painted before its area's props had loaded is painted again once they have (main.js calls this every tick);
 // it hands back the new flames to light.
+// One still waiting is painted every second and a half with what has come, so one slow picture never keeps the rest dark.
+const LATE = 90;
 export function decoReady() {
-  const a = G.art; if (a && a.plateWait) { if (!prepared(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
-  if (a && a.kitWait) { if (!kitReady(G.room)) return null; G.art = composeRoom(G.room); return G.art.lights; }
-  if (!a || !a.decoWait || !need(a.decoWait)) return null;
-  G.art = composeRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
+  const a = G.art; if (!a || !(a.plateWait || a.kitWait || a.decoWait || a.failed)) return null;
+  const ready = a.failed ? false : a.plateWait ? prepared(G.room) : a.kitWait ? kitReady(G.room) : need(a.decoWait);
+  if (!ready) { if (a.paintT === undefined) a.paintT = G.tick; if (G.tick - a.paintT < LATE) return null; }
+  G.art = paintRoom(G.room); return G.art.lights.filter((l) => !a.lights.some((o) => o.x === l.x && o.y === l.y));   // core: only the flames that are new
 }
 
 // ---- rooms of the castle, painted when he walks in from the area's baked tileset (tools/art/tiles.mjs): the back wall
 // and its furnishings on one layer, the masonry he stands on with its lit edges on the next, in strips no wider than
 // 1024 px, on canvases that are handed back and used again so a phone never piles them up.
 const pool = [], used = [], pats = {};
+// A room painted, whatever happens: a canvas the browser has no memory for throws, and thrown out of a doorway it left him
+// in the dark for good. Everything that can be let go is, it is painted again, and failing that the room is empty for a
+// second and a half and tried once more (decoReady). The canvases the new room did not take are given back.
+function paintRoom(r) {
+  let art = null;
+  for (let k = 0; k < 2 && !art; k++) try { art = composeRoom(r); } catch (e) { console.warn('room not painted: ' + r.id, e); while (used.length) pool.push(used.pop()); drain(); sweepKit(true); trimArt(); }
+  drain(); return art || { w: r.w * TILE, h: r.h * TILE, layers: { back: [], tiles: [], front: [] }, img: { back: [], tiles: [], front: [] }, lights: [], gen: true, failed: true };
+}
+const drain = () => { while (pool.length) { const c = pool.pop(); c.width = c.height = 0; } };
+// The browser dropped its canvases (short of graphics memory, or its graphics process fell over) and has given them back
+// blank: what was painted once is painted again (src/main.js hears of it from the world's own canvas).
+export function repaintAll() {
+  for (const k of Object.keys(pats)) delete pats[k]; sweepKit(true); trimArt(true); dropFlags();
+  if (G.room && G.room.gen) G.art = paintRoom(G.room);
+}
 const canvasFor = (w, h) => { const c = pool.pop() || document.createElement('canvas'); c.width = w; c.height = h; used.push(c); return c; };
 function patternOf(atlas, name) {
   const key = atlas + ':' + name; if (pats[key]) return pats[key]; const a = ART.atlases[atlas], f = a && a.frames[name]; if (!f) return null;

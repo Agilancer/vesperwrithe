@@ -5,6 +5,13 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### Empty rooms and the crash at Velscour's door, on the Xbox · 21 December 2026
+The owner plays in the Edge app on an Xbox Series X; rooms sometimes came up empty and the throne room sometimes crashed.
+The game never let go of an area's pictures or music, and a picture or canvas refused once was lost for good. Now what is
+behind him is let go at every door, refused art is asked for again, a room that could not be painted is tried again, and
+canvases the browser drops are repainted. The rules, the figures and `tools/mem_walk.mjs` are in `docs/MEMORY.md`: keep to
+them in anything that loads or caches. **Not yet confirmed on the console itself**: the owner's next session there will tell.
+
 ### Pickups on a slim tab at the top edge · 20 December 2026
 The owner's: a weapon, harness, spell or familiar picked up is no longer a 48 px card across the room. `found()` queues
 it on `G.get` (its own channel, so it never waits behind a room name or LEVEL UP in `G.banner`), and `drawFound` in
