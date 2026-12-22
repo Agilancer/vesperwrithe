@@ -99,7 +99,7 @@ const leads = (r) => { const B = mk(r, { moon: 1, floor: 'flags', under: 'wall' 
 // ---------------------------------------------------------------- 97  the great chamber: his bed under the gallery, his private stair
 const greatChamber = (r) => { const B = mk(r, { royal: 1, floor: 'boards', plat: 'timber' }), K = B.K, P = B.P, G = 208; free(B); W(B, f - 10); K2.panels(K, 208, 624, f, 96); K2.panels(K, 16, 400, G, 60); K2.joists(K, 208, 400, G + 16);
   K2.bed(K, 294, f, 134, 126); K2.tapestry(K, 546, 56, 132, 136, 2); storm(K, 116, G - 66, 72, 108, { n: 2 }); sconce(K, 52, 110, { r: 110 }); sconce(K, 180, 110, { r: 110 }); branch(K, 392, f, 92); K2.chair(K, 446, f, 66, { gilt: 1 }); K2.coffer(K, 560, f, 54, 32);
-  face(B, 16, 208, G, 132, { l: 60 }); B.dusk(16, 624, 32, 80, 1); B.back(); return fin(B, { motes: [[220, 600, 120, 330, 7]] }); };
+  face(B, 16, 208, G, 132, { l: 60, run: f }); B.dusk(16, 624, 32, 80, 1); B.back(); return fin(B, { motes: [[220, 600, 120, 330, 7]] }); };
 
 // ---------------------------------------------------------------- 9a  the chapel and its loft
 const chapelLoft = (r) => { const B = mk(r, { royal: 1, plat: 'stone', floorAt: (x, y) => (y > 40 ? 'runner' : 'state') }), K = B.K, P = B.P, Y = 768; W(B, Y - 58); dados(B, 50); dado(K, 16, 624, f, 50); free(B);
@@ -167,7 +167,7 @@ const greatHall = (r) => { const B = mk(r, { royal: 1, floorAt: (x, y) => (y ===
   // the high table under the cloth of estate
   drape(K, 1526, 1626, 526, D - 6, { z: -2 }); K.slab(quad(1517, 512, 118, 12), GIL, { z: 16, bev: 2.6, h: 4 }); K.field([1521, 524, 1630, 552], (a, b) => b < 538 + 8 * abs(sin((a - 1521) / 22 * PI / 2 * 1.0)), (a) => 14 + sin(a * 0.4), { ...velv, b: 2.7 }, { t: (a) => 0.5 * sin(a * 0.4 + 0.8) }); K.after.push((I) => vee(I, 1576, 566, 31, GD, { ink: VEL[0] })); K2.chair(K, 1576, D, 108, { gilt: 1, w: 34, vee: 0, z: 4 }); for (const x of [1520, 1632]) K2.chair(K, x, D, 78, { w: 26, z: 3 });
   K2.laid(K, 1474, 1678, D, 36, [['cup', 1486], ['dish', 1504, 0], ['light', 1526, 3], ['dish', 1546, 1], ['cup', 1562], ['cup', 1590], ['dish', 1606, 2], ['light', 1628, 3], ['jug', 1646], ['cup', 1664]]);
-  face(B, 1440, 1712, D, 20, { l: 54 }); branch(K, 1456, D, 94); branch(K, 1698, D, 94);
+  face(B, 1440, 1712, D, 20, { l: 54, run: 768 }); branch(K, 1456, D, 94); branch(K, 1698, D, 94);
   // the cornice over the throne door, on its king's head; a knight of the house under it
   K.slab(quad(1756, 528, 120, 7), TRIMB, { z: 16, bev: 2.4, h: 3 }); K.slab(quad(1760, 535, 112, 4), GILD, { z: 14, bev: 1.2 }); for (let i = 0; i < 3; i++) K.slab(quad(1766 + i * 9, 539 + i * 7, 100 - i * 18, 7), TRIMB, { z: 12 - i * 3, bev: 2, h: 3 }); kingHead(K, 1816, 588, 22, { z: 6 }); niche(K, 1816, Y, 54, 116);
   // the screens under the minstrels' gallery: walnut, and two hatches through to the kitchens, the next course standing ready on them
