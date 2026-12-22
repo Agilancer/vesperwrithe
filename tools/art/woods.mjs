@@ -17,6 +17,7 @@ import { lipTile, dimmed, burrowFloor } from './woods_ground.mjs';
 import * as SOIL from './woods_soil.mjs';
 import { GROVE, ledgeTiles } from './woods_grove.mjs';
 import { LAY, LOGS, ROOFROOTS } from './woods_lay.mjs';
+import { smoke } from './smoke.mjs';
 export { bakeWoodsSky } from './woods_sky.mjs';
 
 const hex = (c) => '#' + [c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
@@ -53,6 +54,6 @@ export function bakeWoods() {
     out[id] = { atlas: a, meta: { lazy: true, outdoor: !cave, fog: hex(cave ? EA[0] : E.sky[1]), lit: hex(cave ? FLAME[3] : MN[2]), feats: 0, hangs: 0 } };
   }
   // (what waves is cut out of its picture: tools/art/cloth.mjs)
-  for (const n of ['1', '2', '3', '4', '5', '6']) { const a = new Atlas(1024); wavedAll(a, () => ({ ...BUILT[n](), ...GROVE[n](), ...(WATER[n] || {}), ...(LOGS[n] || {}), ...(n === '3' ? ROOFROOTS : {}) })); checkCloth(a); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }
+  for (const n of ['1', '2', '3', '4', '5', '6']) { const a = new Atlas(1024); wavedAll(a, () => ({ ...BUILT[n](), ...GROVE[n](), ...(WATER[n] || {}), ...(LOGS[n] || {}), ...(n === '3' ? ROOFROOTS : {}), ...(n === '6' ? smoke(E.hall) : {}) })); checkCloth(a); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }
   return out;
 }

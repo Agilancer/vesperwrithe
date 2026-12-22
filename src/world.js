@@ -15,6 +15,7 @@ import { applyEdits } from './roomedits.js';
 import { leafOf } from './doorkinds.js';
 import { waveProps, waveDeco, putFeat, drawFlags, settle } from './flags.js';
 import { drawMoon, roofline, moonShows } from './moon.js';
+import { drawPlumes } from './plumes.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
 export const solid = (px, py) => tile(px, py) === T.SOLID;
@@ -439,7 +440,9 @@ export function drawSky(ctx, cx, cy) {
     // the roofs the moon stands behind: the far country's (the wood's own trees nearer in are seen through, the mists,
     // clouds and smoke cross it)
     let roof = Infinity; for (const L of G.room.wsky.L) { const s = S[L.s]; if (s && !L.moon && !L.right && !L.slide && /far$/.test(L.s)) roof = Math.min(roof, Math.round(G.wh - (L.y ?? s.h) + lift * (L.p || 0)) + roofline(s.img)); }
-    for (const L of G.room.wsky.L) { const s = S[L.s]; if (!s) continue; const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
+    for (const L of G.room.wsky.L) {
+      if (L.plumes) { const y = Math.round(G.wh - L.y + lift * L.p), x = Math.round(-gx * L.p); for (let sx = ((x % L.w) + L.w) % L.w - L.w * 2; sx < G.ww + 80; sx += L.w) drawPlumes(ctx, 'tiles_woods6', L.plumes, sx, y); continue; }   // the city's smoke, going up behind its roofs (src/plumes.js)
+      const s = S[L.s]; if (!s) continue; const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
       if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; } }
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
