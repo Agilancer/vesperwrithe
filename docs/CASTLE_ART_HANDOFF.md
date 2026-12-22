@@ -242,6 +242,10 @@ session gives you.
 - **Being finished:** the Castle Approach, branch `approach-remake`, after two rounds of critics. It adds a few options to
   `town_light.mjs` and `crag.mjs`; fetch `main` again when it has merged.
 - **Started by the other Claude:** the Vesper Road, then the Grand Entrance and the Library.
+- **Done from the far end by the second Claude:** the Throne Spire, branch `spire-remake` (`tools/art/castle/spire.mjs`; its stone, trim,
+  windows, niches and lamps are `spirework.mjs`, laid on the Approach's own stuffs in `phobos/crag.mjs`; its great pieces `spireparts.mjs`).
+  Next: the Castle Keep, then on backwards. `front()` faces a raised floor with a blind arcade, `storm()` is a window with three kinds of
+  glass (plain, `border`, `story`): use them for the rest of the castle.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square
