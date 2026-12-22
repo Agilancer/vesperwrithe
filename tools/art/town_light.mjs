@@ -1,0 +1,58 @@
+// Bellmourn's light. Everything in the town is built as a relief (tools/art/woods_works.mjs: stones, timbers, slates and
+// folds laid as surfaces with a height and a slope) and lit here by two lights at once: the one moon, cold, from the upper
+// right; and every lamp, lit window and fire near it, warm, from where it hangs, so lamplight rakes over a wall's stones and
+// leaves the side of each that is turned away to the night. All in hard steps on the master ramps.
+//
+//   const K = new Town(P, x, y, w, h);   a piece of the room P whose corner is (x, y); K's own px from here on
+//   K.stones(...); K.timber(...); K.glass(...); K.put();   lit and laid on P.back (or put('tiles'), put('front'))
+import { ENV as E, FOLK as F, ARMS as A } from './palette.mjs';
+import { Work, Img, hash, rng, clamp, vnoise, lerp, tidy, moss } from './woods_works.mjs';
+import { LX, LY, LZ } from './woods_forge.mjs';
+export { Img, hash, rng, clamp, vnoise, lerp, E, F, A, moss };
+const { max, min, floor, ceil, round, sqrt, hypot, abs } = Math;
+
+// ---------------------------------------------------------------- ramps, dark to light, the moon's end last
+export const ST = E.stone, OAK = [...E.wood], IR = E.iron, BZ = E.bronze, GD = E.gold;
+export const LIME = [ST[2], E.limeH[0], A.linen[1], E.limeH[1], A.linen[2], E.limeH[2]], CREAM = [F.cream[0], E.creamH[0], F.cream[1], E.creamH[1], F.cream[2], E.creamH[2]];
+export const SLATE = [...F.slate, IR[4], ST[6]], CLAY = [...F.apron], MOSS = [E.grass[0], F.olive[1], F.olive[2], F.olive[3], F.olive[4]], GR = E.grass;
+const LS = E.lampstone, FS = E.firestone, WOODL = [E.wood[1], E.wood[2], E.wood[3], E.wood[4], E.wood[5], LS[6]], LIMEL = [E.creamH[0], F.cream[1], E.creamH[1], F.cream[2], E.creamH[2], E.creamH[3]];
+// each ramp by lamplight, and by a fire: step for step
+const LAMP = new Map([[ST, LS], [OAK, WOODL], [LIME, LIMEL], [CREAM, LIMEL], [SLATE, LS.slice(0, 7)], [IR, [BZ[0], BZ[1], BZ[2], BZ[3], BZ[4], BZ[5]]]]);
+const FIRE = new Map([[ST, FS], [E.hall, FS], [OAK, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [LIME, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [CREAM, [FS[1], FS[2], FS[3], FS[4], FS[5], FS[6]]], [SLATE, FS.slice(0, 7)], [IR, FS.slice(0, 6)], [CLAY, FS.slice(1, 7)]]);
+const COLD = new Map([[ST, [...ST.slice(0, 3), E.pool[3], E.pool[4], E.pool[5], E.pool[6], E.pool[7]]]]);
+export const inLamp = (R) => LAMP.get(R) || R;
+
+// ---------------------------------------------------------------- the town's stuffs
+export const M = {
+  stone: { R: ST, b: 2.6, amp: 2.7, tex: 'stone' }, dressed: { R: ST, b: 3.1, amp: 2.8, tex: 'cloth', rim: ST[6] }, dark: { R: ST, b: 1.5, amp: 2, tex: 'stone' },
+  mossy: { R: ST, b: 2.6, amp: 2.7, tex: 'stone', over: [{ R: MOSS, b: 1.9, cut: 1.2, up: 0.62, sc: 11, low: 0.1 }] },
+  oak: { R: OAK, b: 1.9, amp: 2, tex: 'wood', rim: OAK[4] }, oakD: { R: OAK, b: 1.3, amp: 1.7, tex: 'wood' }, plank: { R: OAK, b: 2.3, amp: 2.1, tex: 'wood' }, pale: { R: OAK, b: 2.9, amp: 2.2, tex: 'wood', rim: OAK[5] },
+  lime: { R: LIME, b: 2.05, amp: 2.2, tex: 'daub' }, cream: { R: CREAM, b: 1.9, amp: 2.2, tex: 'daub' },
+  slate: { R: SLATE, b: 2.7, amp: 2.8, tex: 'cloth', rim: SLATE[6], over: [{ R: MOSS, b: 1.8, cut: 1.16, up: 0.55, sc: 12 }] }, clay: { R: CLAY, b: 2.2, amp: 2.6, tex: 'cloth', rim: CLAY[5], over: [{ R: MOSS, b: 1.7, cut: 1.2, up: 0.5, sc: 11 }] },
+  iron: { R: IR, b: 2.2, amp: 3, tex: 'iron', rim: IR[5] }, bronze: { R: BZ, b: 2.8, amp: 3.4, tex: 'iron', rim: BZ[6] }, gilt: { R: GD, b: 2, amp: 2.4, tex: 'none', rim: GD[4] },
+  pot: { R: CLAY, b: 2.5, amp: 3, tex: 'iron', rim: CLAY[5] }, brick: { R: E.hall, b: 1.9, amp: 2.4, tex: 'stone' }, void: { R: [ST[0], ST[0], ST[1]], b: 0.2, amp: 0.5, tex: 'none' }, sack: { R: [A.linen[0], A.ash[1], A.ash[2], A.ash[3], A.ash[4]], b: 1.7, amp: 2.6, tex: 'cloth' },
+};
+const dyes = new Map(); export const cloth = (R, o = {}) => { const k = R; if (!dyes.has(k)) dyes.set(k, { R, b: o.b ?? R.length * 0.45, amp: o.amp ?? 2.4, tex: 'cloth' }); return dyes.get(k); };
+export const painted = (R) => { const k = 'p' + R.join(); if (!dyes.has(k)) dyes.set(k, { R, b: R.length * 0.42, amp: 2, tex: 'wood' }); return dyes.get(k); };
+const TEX = { none: () => 0, stone: (x, y, u, v, s) => (vnoise(x / 13, y / 10, s) - 0.5) * 1.3 + (vnoise(x / 4.5, y / 3.2, s + 1) - 0.5) * 0.7 - (vnoise(x / 2.3, y / 1.7, s + 2) > 0.88 ? 0.9 : 0),
+  wood: (x, y, u, v, s) => (vnoise(u / 17, v / 1.3, s) - 0.5) * 1.6 + (vnoise(u / 40, v / 5, s + 1) - 0.5) * 0.7 - (vnoise(u / 22, floor(v / 2.6) * 7.3, s + 2) > 0.74 && abs(((v % 2.6) + 2.6) % 2.6 - 1.2) < 0.55 ? 1.1 : 0), iron: (x, y, u, v, s) => (vnoise(x / 6, y / 6, s) - 0.5) * 0.9, straw: (x, y, u, v, s) => (vnoise(u / 9, v / 0.95, s) - 0.5) * 2.7,
+  cloth: (x, y, u, v, s) => (vnoise(x / 9, y / 7, s) - 0.5) * 0.8, daub: (x, y, u, v, s) => (vnoise(x / 26, y / 15, s) - 0.5) * 1.5 + (vnoise(x / 7, y / 5, s + 1) - 0.5) * 0.9 };
+
+export class Town extends Work {
+  constructor(P, x, y, w, h) { super(ceil(w), ceil(h)); this.P = P; this.ox = round(x); this.oy = round(y); this.sd = 1 + (abs(this.ox * 7 + this.oy * 3) % 997); this.lum = new Map(); this.after = []; }
+  // what shines or shows through and is not lit from without: glass, a flame, the dark beyond an arch. c(x, y) its colour
+  glow(inside, [x0, y0, x1, y1], c, z = -5) { for (let y = max(0, floor(y0)); y <= min(this.h - 1, y1); y++) for (let x = max(0, floor(x0)); x <= min(this.w - 1, x1); x++) { if (!inside(x, y)) continue; const q = y * this.w + x; this.z[q] = z; this.nx[q] = this.ny[q] = 0; this.m[q] = this.mat(M.void); this.lum.set(q, c(x, y)); } return this; }
+  field(b, inside, zf, mt, o) { const w = this.w, l = this.lum; if (!l.size) return super.field(b, inside, zf, mt, o); super.field(b, inside, zf, mt, o); const v = this.mats.indexOf(M.void); for (let y = max(0, floor(b[1])); y <= min(this.h - 1, ceil(b[3])); y++) for (let x = max(0, floor(b[0])); x <= min(w - 1, ceil(b[2])); x++) { const q = y * w + x; if (l.has(q) && this.m[q] !== v) l.delete(q); } return this; }
+  // lit by the moon (o.moon its share: 1 under the sky, 0 within doors) and by the room's lamps
+  shine(o = {}) { const { w, h, z, m, ox, oy, P } = this, I = new Img(w, h), sky = o.moon ?? P.moon ?? 1, at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h || !m[y * w + x] ? -1e6 : z[y * w + x]), lamps = (P.lamps || []).filter((l) => l.x + l.r > ox && l.x - l.r < ox + w && l.y + l.r > oy && l.y - l.r < oy + h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (!m[q] || this.lum.has(q)) continue; const mt = this.mats[m[q]], Z = z[q], nx = this.nx[q], ny = this.ny[q], nz = sqrt(max(0, 1 - nx * nx - ny * ny)), gr = this.t[q] + TEX[mt.tex || 'none'](x + ox, y + oy, this.u[q], this.v[q], this.s[q]);
+      let t = mt.b - (1 - sky) * 0.9 + mt.amp * sky * (nx * LX + ny * LY + nz * LZ - LZ) + gr, sh = 0; if (sky) for (let k = 1; k < 15; k++) if (at(round(x + k * 0.72), round(y - k * 0.72)) > Z + k * 0.85 + 0.9) { sh = 1; break; } if (sh) t = min(t - 1.25, mt.b + 0.2);
+      const up = at(x, y - 1), rt = at(x + 1, y), dn = at(x, y + 1), lf = at(x - 1, y), out = -5e5; if (Z - up > 1.1 || Z - rt > 1.1) t += sh ? 0.2 : 0.8 * max(0.4, sky); if (Z - dn > 1.1 || Z - lf > 1.1) t -= 0.6;
+      let R = mt.R, warm = 0, key = 0, wt = 0; for (const l of lamps) { const dx = l.x - ox - x, dy = l.y - oy - y, dz = (l.z ?? 14) - Z, d = hypot(dx, dy, dz); if (d >= l.r) continue; const f = (1 - d / l.r) ** 1.35, dot = (nx * dx + ny * dy + nz * dz) / (d + 0.01); let c = (l.k ?? 1) * f * (0.3 + 1.1 * max(0, dot)); if (c < 0.05) continue;
+        const n = min(14, floor(hypot(dx, dy) / 2)); for (let k = 1; k <= n; k++) { const s = (k * 2) / hypot(dx, dy); if (at(round(x + dx * s), round(y + dy * s)) > Z + dz * s + 1.4) { c *= 0.3; break; } } warm += c; if (c > wt) { wt = c; key = l.key || 1; } }
+      for (const v of mt.over || []) { const n = vnoise((x + ox) / v.sc, (y + oy) / (v.sc * 0.8), 700) + (vnoise((x + ox) / 2.6, (y + oy) / 2.2, 701) - 0.5) * 0.3 - ny * v.up + (v.low ? max(0, 1 - (P.FLY - oy - y) / 40) * v.low * 4 : 0); if (n > v.cut) { R = v.R; t = t - mt.b + v.b + (n > v.cut + 0.12 ? 0.3 : -0.4); break; } }
+      if (warm > 0.16) { const W = (key === 2 ? FIRE : key === 3 ? COLD : LAMP).get(R); warm = min(warm, 1.15); t = lerp(t, mt.b + gr * 0.9, min(0.8, warm)) + warm * (key === 2 ? 2.8 : 2) - 0.35; if (W) R = W; }
+      let c = R[clamp(round(t), 0, R.length - 1)]; if (o.line !== false) { if ((dn < out && y < h - 1) || lf < out) c = R[0]; else if (mt.rim && !sh && sky && R === mt.R && (up < out ? hash((x + ox) >> 2, (y + oy) >> 2, 3) < 0.8 : rt < out && hash(3, floor((y + oy + ((x + ox) >> 3) * 5) / 5), 9) < 0.45)) c = mt.rim; } I.px(x, y, c); }
+    const T = o.tidy === false ? I : tidy(I); for (const [q, c] of this.lum) T.d[q] = c; for (const f of this.after) f(T, ox, oy); return T; }
+  put(layer = 'back', o) { const I = this.shine(o); this.P[layer].blit(I, this.ox, this.oy); return I; }
+}
