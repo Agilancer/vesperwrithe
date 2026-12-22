@@ -31,11 +31,12 @@ heads.bone=[
  '....345554','..34556655443','.3455655544332','23455444333322','23444555443332','23432455554455','1232kkk4555kk4','123kkkkkk54kk3',
  '123k*kkkk43k32','1234kkkk3kk32','113455543k43','.1112234444432','.11122k5k5k5k5','..1122k4k4k4k4','..112333444432','...1122333322'];
 // skull knight's shield: a black kite, a lit bone rim, the death's head large on it with the same grave-light
+// (turned three-quarters to the man he faces, held out before him: the face to three fifths of its width, the bone rim's
+// thickness down the edge he holds it by)
 arms.bone=[
- '.....45554....','..4554222344..','55322222222234','53222344432213','53223455554213','53234555554313','53234554444313',
- '5323kk443kk313','5323k*k43k*313','53234kk4k43313','53223444443213','43222344432213','43222k3k3k2213','43222233322212',
- '.3222222222212','.4322222222212','..32222222221','..43222222212','...3222222212','...432222221','....32222212',
- '....4322221','.....322212','.....43221','......321','......32'];
+ '...4554..','.45222234','352222224','352454213','354555413','355k5k413','355k5*413','3545k5413','352434213','352222213',
+ '342222213','342222212','342222212','.42222212','.3422221.','..422221.','..342221.','...42221.','...34221','....4221',
+ '....3421','.....421','.....32'];
 
 // ---- the cloak. Rows fall from the shoulder seam; folds radiate from it, each lit on its upper-left flank; the part
 // behind the body shows the lining. The hem trails the wind a beat late (the quartic term) and may be gilt or torn.

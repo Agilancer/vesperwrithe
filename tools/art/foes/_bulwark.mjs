@@ -505,7 +505,7 @@ export function anims() {
   const b1 = P({ ...COCK, hip: [3, 26], lean: 16, curl: 3, tw: -0.8, drive: 2, sd: [19, 31], st: 'fwd', ht: 8, fn: [8, 1, 0], ff: [-10, 2, 22] });
   const b2 = P({ ...COCK, hip: [0, 26], lean: 14, curl: 3, tw: -0.6, drive: 1.6, sd: [15, 31], st: 'fwd', ht: 6, fn: [4, 0, 0], ff: [-14, 2, 22] });
   const b3 = { ...mix(b2, GUARD, 0.65), st: 'up', wBack: 0, w: 125, fn: [4, 0, 0], ff: [-6, 2, 16] };
-  const bash = { loop: false, frames: [f(7, b0), f(3, b1, { adv: 4, hit: [8, -46, 16, 36] }), f(10, b2), f(8, b3)] };
+  const bash = { loop: false, frames: [f(7, b0), f(3, b1, { adv: 4, hit: [8 + BASH, -46, 16, 36] }), f(10, b2), f(8, b3)] };
   // the guard-break (bashBreak, his answer after two blows rung off the shield): he sinks and turns his shield shoulder
   // in, the helm tucked down behind the rim and the sword cocked well back, the weight all on the back leg (the drill
   // holds this under the crimson tell); then he drives off it, the whole shoulder behind the shield's face, the front
@@ -515,7 +515,7 @@ export function anims() {
   const g2 = P({ ...COCK, hip: [5, 23], lean: 26, curl: 6, tw: -1.1, drive: 3, sd: [21, 27], st: 'fwd', ht: 10, fn: [12, 0, 0], ff: [-15, 1.4, 28], eye: 1 });
   const g3 = { ...mix(g2, GUARD, 0.45), st: 'fwd', wBack: 1, w: 200, fn: [9, 0, 0], ff: [-10, 1, 16] };
   const g4 = { ...mix(g2, GUARD, 0.8), st: 'up', wBack: 0, w: 140, fn: [6, 0, 0], ff: [-6, 0, 0] };
-  const bashBreak = { loop: false, frames: [f(12, g0), f(3, g1, { adv: 6, hit: [10, -48, 18, 40] }), f(4, g1, { adv: 2, hit: [12, -48, 16, 40] }), f(12, g2), f(9, g3), f(8, g4)] };
+  const bashBreak = { loop: false, frames: [f(12, g0), f(3, g1, { adv: 6, hit: [10 + BASH, -48, 18, 40] }), f(4, g1, { adv: 2, hit: [12 + BASH, -48, 16, 40] }), f(12, g2), f(9, g3), f(8, g4)] };
   // the block: the blow rings off the shield, which is knocked back to him with its top tipped back; the helm follows a
   // beat late; he braces on a straight back leg for the slide the blow gives him
   const BL = { an: [20, 120], w: 175 };
@@ -592,11 +592,17 @@ function scabbardZ(L, T, g, p) {
 // bell in gilt, cracked up from the lip as the great bell is, the paint gouged to the wood where blows have landed.
 // Drawn in its own space (a up it, b across to the front), so tipped it is the same shield, not its picture sheared.
 const TILT = { up: 0, fwd: 11, back: -8, lean: -18 };
+const BASH = process.env.GRIP === '1' ? 0 : 5;   // the bash's box goes out with the shield
+const GRIP = process.env.GRIP ? +process.env.GRIP : 0.6, OUT = process.env.OUT ? +process.env.OUT : 10;
 function shieldZ(L, c, st) {
   const t = (TILT[st] || 0) * Math.PI / 180, U = [Math.sin(t), -Math.cos(t)], N = [Math.cos(t), Math.sin(t)], W = 9.6, TOP = 14, PT = -16;
   const half = (a) => (a > -2 ? W : W * Math.sqrt(Math.max(0, 1 - ((-2 - a) / (-2 - PT)) ** 1.7)));
   zlocal(L, c, U, N, 20, (a, b) => {
-    if (a > TOP || a < PT) return 0; const hw = half(a); if (Math.abs(b) > hw) return 0;
+    if (a > TOP || a < PT) return 0;
+    // (GRIP, a trial: the shield turned to the man he faces, seen three-quarters on: its face drawn to three fifths of
+    // its width, and behind its trailing edge the thickness of its boards and the inside he holds it by)
+    if (GRIP < 1) { const hq = half(a) * GRIP; if (b < -hq && b >= -hq - 2.2 && a > PT + 4) return a > TOP - 1.5 ? S[3] : b < -hq - 1.1 ? WD[1] : WD[3]; b /= GRIP; }
+    const hw = half(a); if (Math.abs(b) > hw) return 0;
     const dEdge = Math.min(hw - Math.abs(b), TOP - a, (half(a - 1.2) - Math.abs(b)) * 1.1 + 0.6);
     if (dEdge < 1.5) return b > 0 || a > TOP - 1.5 ? S[a > TOP - 1.5 ? 5 : a > -4 ? 6 : 4] : S[a < -6 ? 1 : 2];        // the rim
     if (dEdge < 2.4 && b < 0) return NB[0];                                                                     // its shadow inside the trailing edge
@@ -641,7 +647,7 @@ const RB = plateRig({
 });
 // a pose keyed for the old rig, as the plate rig reads it
 function given(p) {
-  const q = { ...p }, sd = p.sd || [12, 33]; q.sd = [Math.round(sd[0]), Math.round(sd[1])]; q.afT = [q.sd[0] - 2.5, q.sd[1] - 1];
+  const q = { ...p }, sd = p.sd || [12, 33]; q.sd = [Math.round(sd[0]) + OUT, Math.round(sd[1])]; q.afT = [q.sd[0] - 2.5, q.sd[1] - 1];
   if (!p.an && !p.anT) q.an = [20, 80];
   if (p.noSword) q.wn = null;
   if (p.floorSword) q.floorW = p.floorSword;

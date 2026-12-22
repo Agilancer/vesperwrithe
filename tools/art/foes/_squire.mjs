@@ -235,5 +235,8 @@ function anims() {
   ] };
   return { idle, walk, stab, hop, hurt, death };
 }
-export const kind = () => R.kindOf(anims);
+// the shield arm held out from the body: every pose that carries the shield has its far fist set that much further forward
+const held = (A, dx, on) => { for (const an of Object.values(A)) an.frames = an.frames.map((fr) => (fr.p.afT && fr.p.afT[0] > 0 && on(fr.p) ? { ...fr, p: { ...fr.p, afT: [fr.p.afT[0] + dx, fr.p.afT[1]] } } : fr)); return A; };
+const REACH = process.env.GRIP === '1' ? 0 : 4;
+export const kind = () => R.kindOf(() => held(anims(), REACH, (p) => p.bk && !p.bkAt));
 export { solve, tipOf };
