@@ -241,7 +241,8 @@ session gives you.
   Mages' Rise #646, Dukes' Row #648.
 - **Being finished:** the Castle Approach, branch `approach-remake`, after two rounds of critics. It adds a few options to
   `town_light.mjs` and `crag.mjs`; fetch `main` again when it has merged.
-- **Started by the other Claude:** the Vesper Road, then the Grand Entrance and the Library.
+- **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library and the Marble Cloister (`tools/art/castle/cloister.mjs`, its
+  kit in `marble.mjs`). Next: the Undercroft, then on through the Royal Chapel and the Long Library.
 - **Done from the far end by the second Claude:** the Throne Spire, branch `spire-remake` (`tools/art/castle/spire.mjs`; its stone, trim,
   windows, niches and lamps are `spirework.mjs`, laid on the Approach's own stuffs in `phobos/crag.mjs`; its great pieces `spireparts.mjs`).
   Next: the Castle Keep, then on backwards. `front()` faces a raised floor with a blind arcade, `storm()` is a window with three kinds of
