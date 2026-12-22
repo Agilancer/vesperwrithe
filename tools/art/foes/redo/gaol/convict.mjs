@@ -18,14 +18,14 @@ const HEADS = [0, 1, 2].map((v) => grid(`
   ..4555555.
   .4455b555.
   .445bbb55.
-  .34mmmm55.
+  .3mmmmmm5.
   .34m${['mm', 'W5', 'WW'][v]}455.
   .3345554555
-  ..334555s5.
-  ..3345mmm..
-  ..33445554.
-  ...334455..
-  ....3344...`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], b: RUST[2], s: SKIN[1], W: SKIN[5] }));
+  ..3h4555s5.
+  ..hHh5mmmh.
+  ..hhHhhhHh.
+  ...hhhHhh..
+  ....hhhh...`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], b: RUST[2], s: SKIN[1], W: SKIN[5], h: PAL.FOES_GARRISON.black[1], H: PAL.FOES_GARRISON.black[3] }));
 // the ball: iron, pitted, a rust bloom on its shadow side, the staple its chain is on
 function ballImg() {
   const im = new Img(17, 18), c = [8, 9.5], r = 8.2;
@@ -46,16 +46,17 @@ function chain(L, a, b, sag = 0) {
   for (let i = 0; i <= n; i++) { const t = i / n, x = R(a[0] + (b[0] - a[0]) * t), y = R(a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * sag); if (i & 1) { L.rect(x - 1, y - 1, 3, 2, IRON[2]); L.px(x - 1, y - 1, IRON[4]); } else { L.rect(x, y - 1, 1, 3, IRON[3]); L.px(x, y - 1, IRON[5]); } }
 }
 
-const base = () => ({ hip: [-1, -25], lean: 16, nod: 0, near: [8, 9], far: [5, 10], ball: [-14, -5], sag: 6, eyes: 1, sway: 0, feet: [5, 0, -6, 0] });
+const base = () => ({ hip: [-1, -25], lean: 30, nod: 0, near: [5, 13], far: [5, 10], ball: [-16, -5], sag: 1, eyes: 1, sway: 0, feet: [5, 0, -6, 0] });
 function paint(st, f, p) {
   const { P } = st, ox = st.frame.ox, oy = st.frame.oy, W = (q) => [q[0] - ox, q[1] - oy], j = f.j;
   p.ball = [p.ball[0], p.ball[1] - 4];
   const JT = joint(P(p.hip), 180 - p.lean, 3), wT = (s, t) => W(JT.at(s, t)), SN = wT(18, 2), SF = wT(18.4, 4), TN = add(SN, p.near), TF = add(SF, p.far);
   const arm = (L, S, T, far) => {
     const el = ikp(S, T, 9.5, 9.5, 1).mid, Sk = far ? SKIN_F : SKIN;
-    st.limb(L, S, el, 2.4, 1.9, Sk, { belly: 0.3, at: 0.3, bevel: 1.6, base: 0.6, contrast: 0.6 }); st.limb(L, el, T, 2, 1.5, Sk, { belly: 0.26, at: 0.24, bevel: 1.4, base: 0.6, contrast: 0.6 });
+    st.limb(L, S, el, 3.2, 2.4, Sk, { belly: 0.34, at: 0.3, bevel: 2, base: 0.6, contrast: 0.66 }); st.limb(L, el, T, 2.9, 1.9, Sk, { belly: 0.44, at: 0.24, bevel: 1.8, base: 0.6, contrast: 0.66 });
+    { const c = P(S); sculpt(L, [add(c, [-3.6, -2]), add(c, [0, -4.4]), add(c, [3.8, -2.4]), add(c, [4, 2.4]), add(c, [0, 4]), add(c, [-3.6, 2])], Sk, { bevel: 2, base: 0.66, contrast: 0.6 }); }
     const J = joint(P(T), angOf(P(el), P(T)), 5); L.poly(J.pts([[-3.4, -2.4], [-1, -2.6], [-1, 2.6], [-3.4, 2.4]]), (x, y) => (J.st(x, y)[1] < 0 ? IRON[4] : IRON[2]));   // the manacle
-    sculpt(L, J.pts([[-1, -1.8], [2.6, -2.2], [3.8, 0], [2.6, 2.2], [-1, 1.8]]), Sk, { bevel: 1, base: 0.66, contrast: 0.5 }); for (const t of [-1.2, 0.2, 1.6]) { const q = J.at(3, t).map(R); L.px(q[0], q[1], Sk[5]); }
+    sculpt(L, J.pts([[-1, -2.4], [3.4, -2.9], [5, 0], [3.4, 2.9], [-1, 2.4]]), Sk, { bevel: 1, base: 0.66, contrast: 0.5 }); for (const t of [-1.2, 0.2, 1.6]) { const q = J.at(3, t).map(R); L.px(q[0], q[1], Sk[5]); }
     return J;
   };
   let wristF = TF;
@@ -78,7 +79,7 @@ function paint(st, f, p) {
   st.part((L) => { sculpt(L, [JT.at(3, -5.4), JT.at(3, 5.4), P([p.hip[0] + 6, p.hip[1] + 7]), P(tails[1]), P([p.hip[0], p.hip[1] + 6]), P(tails[0]), P([p.hip[0] - 6, p.hip[1] + 5])], RAGC, { bevel: 2, base: 0.56, contrast: 0.6 }); const a = JT.at(2.4, -5.4), b = JT.at(2.4, 5.4); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), RAGC[1]); }, { sep: RAGC[0] });
   // ---- the trunk: the ribs counted, the belly fallen in, old stripes across the back
   st.part((L) => {
-    const m = sculpt(L, JT.pts([[2, -5], [8, -4.4], [14, -5.6], [18.6, -4.6], [20.4, -1], [19.6, 3.4], [15, 5.8], [9, 4.2], [2, 4.6]]), SKIN, { bevel: 3, base: 0.56, contrast: 0.66 });
+    const m = sculpt(L, JT.pts([[2, -4], [8, -4.8], [13, -7.6], [18.6, -7.4], [21.4, -3], [21, 3.2], [17, 6.6], [12.4, 5.6], [8, 2.2], [2, 3.6]]), SKIN, { bevel: 3, base: 0.56, contrast: 0.66 });
     for (const s of [9.6, 11.8, 14, 16]) { const a = JT.at(s, 5 - (16 - s) * 0.16).map(R), b = JT.at(s - 1.2, 0.6).map(R); for (let k = 0; k <= 5; k++) { const x = R(a[0] + ((b[0] - a[0]) * k) / 5), y = R(a[1] + ((b[1] - a[1]) * k) / 5); if (m.a(x, y)) { L.px(x, y, SKIN[1]); if (m.a(x, y - 1)) L.px(x, y - 1, SKIN[4]); } } }
     for (const s of [12, 15.4]) { const a = JT.at(s, -5).map(R), b = JT.at(s + 1.6, -1.6).map(R); L.line(a[0], a[1], b[0], b[1], RUST[1]); }
     const c0 = JT.at(19, 4), c1 = JT.at(16.6, 4.8); L.line(R(c0[0]), R(c0[1]), R(c1[0]), R(c1[1]), SKIN[1]);
@@ -117,8 +118,8 @@ const orbit = (c, a, r) => add(c, [Math.sin((a * Math.PI) / 180) * r, -Math.cos(
 function poseOf(f) {
   const p = base(), { name, j } = f;
   if (name === 'back') { const b = poseOf({ ...f, name: 'walk', j: 7 - j }); b.lean = 8; b.ball = [12 - b.feet[0] * 0.4, -5]; b.sag = 4; return b; }
-  if (name === 'idle') { const b = T([0, 0, 1, 1, 1, 0, 0, 0], j); p.hip = [-1 + T([0, 1, 1, 0, 0, -1, -1, 0], j), -25 + b]; p.near = [8, 9 - b]; p.far = [5 + T([0, 0, 1, 1, 0, 0, -1, -1], j), 10]; p.eyes = j === 7 ? 0 : 1; p.nod = T([0, 4, 6, 4, 0, -4, -6, -4], j); }
-  else if (name === 'walk') { const q = (j + 4) % 8, b = T([0, 1, 0, -1, 0, 1, 0, -1], j); p.hip = [-1, -25 - b]; p.lean = 22; p.sway = -STEP[(j + 7) % 8]; p.feet = [STRIDE * STEP[j], LIFT[j], STRIDE * STEP[q], LIFT[q]]; p.near = [5, 10]; p.far = [6 + STEP[j] * 2, 9]; p.ball = [-16 + STRIDE * STEP[(j + 6) % 8] * 0.6, -5]; p.sag = 3 + (j & 1); }
+  if (name === 'idle') { const b = T([0, 0, 1, 1, 1, 0, 0, 0], j); p.hip = [-1 + T([0, 1, 1, 0, 0, -1, -1, 0], j), -25 + b]; p.near = [5, 13 - b]; p.far = [5 + T([0, 0, 1, 1, 0, 0, -1, -1], j), 10]; p.eyes = j === 7 ? 0 : 1; p.nod = T([0, 4, 6, 4, 0, -4, -6, -4], j); }
+  else if (name === 'walk') { const q = (j + 4) % 8, b = T([0, 1, 0, -1, 0, 1, 0, -1], j); p.hip = [-1, -25 - b]; p.lean = 38; p.sway = -STEP[(j + 7) % 8]; p.feet = [STRIDE * STEP[j], LIFT[j], STRIDE * STEP[q], LIFT[q]]; p.near = [5, 10]; p.far = [6 + STEP[j] * 2, 9]; p.ball = [T([-15, -17, -19, -21, -23, -24, -19, -16], j), -5]; p.sag = j >= 6 ? 3 : 0; p.near = [4, 14]; }
   else if (name === 'swing') {   // heaved up off the floor, round and round over his head, and flung out along it
     const c = [2, -68], A = T([0, 0, 0, 250, 340, 70, 160, 250, 340, 70], j);
     p.near = T([[6, 10], [4, 2], [2, -8], [1, -12], [3, -13], [4, -12], [2, -12], [1, -12], [3, -13], [8, -10], [16, -2], [16, 4], [12, 8], [8, 9]], j);

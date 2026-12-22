@@ -143,8 +143,8 @@ function paint(st, f) {
   const beam = JT.at(39, 2), anch = { tailN: [p.hip[0] - 7 - lag, p.hip[1] + 20], tailF: [p.hip[0] - 3 - lag, p.hip[1] + 20], hood: W([hx + G0.tail[0], hy + G0.tail[1]]), end: W([beam[0], beam[1] + 3]) };
   const arm = (L, sh, hand, far, kind) => {
     const C = far ? FROCK_F : FROCK, el = ikp(sh, hand, 11, 11, 1).mid, d = sub(hand, el), l = hypot(d[0], d[1]) || 1, wr = add(hand, d, -2.5 / l);
-    st.limb(L, sh, el, 2.8, 2.4, C, { belly: 0.06, bevel: 1.8, base: far ? 0.36 : 0.62, contrast: 0.56 });
-    st.limb(L, el, wr, 2.3, 2, C, { belly: 0.04, bevel: 1.6, base: far ? 0.36 : 0.62, contrast: 0.56 });
+    st.limb(L, sh, el, 2.8, 2.4, C, { belly: 0.06, bevel: 1.8, base: far ? 0.2 : 0.4, contrast: 0.6 });
+    st.limb(L, el, wr, 2.3, 2, C, { belly: 0.04, bevel: 1.6, base: far ? 0.2 : 0.4, contrast: 0.6 });
     st.stamp(L, kind === 'open' ? mk('open' + far, OPEN, SP(far ? SKIN_F : SKIN)) : mk('fist' + far, FIST, SP(far ? SKIN_F : SKIN)), kind === 'open' ? [2, 3] : [2, 2], hand);
   };
   const leg = (L, hj, q, far) => {
@@ -166,12 +166,12 @@ function paint(st, f) {
   st.part((L) => { leg(L, wT(-1, 1.6), p.ff, 1); leg(L, wT(-1, -1.2), p.nf, 0); }, { sep: BLK[0] });
   const xb = min(p.nf[0], p.ff[0]) - 5 - lag, xf = max(p.nf[0], p.ff[0]) - 0 - lag * 0.5, hemY = min(-11, p.hip[1] + 22) - max(p.nf[1], p.ff[1]) * 0.4;
   st.part((L) => {
-    const m = drape(L, [-4.8, -2.4, 0, 2, 3.8].map((t) => JT.at(1, t)), [0, 1, 2, 3, 4].map((i) => P([xb + ((xf - xb) * i) / 4, hemY - (i === 1 || i === 3 ? 1 : 0)])), FROCK, { folds: 3, depth: 0.34, base: 0.44, rag: 2, phase: name === 'walk' ? j * 0.25 : 0 });
+    const m = drape(L, [-4.8, -2.4, 0, 2, 3.8].map((t) => JT.at(1, t)), [0, 1, 2, 3, 4].map((i) => P([xb + ((xf - xb) * i) / 4, hemY - (i === 1 || i === 3 ? 1 : 0)])), FROCK, { folds: 3, depth: 0.34, base: 0.28, rag: 2, phase: name === 'walk' ? j * 0.25 : 0 });
     inlay(L, m, (M) => { for (let x = 0; x < M.w; x += 3) for (let y = 0; y < M.h; y += 5) if (m.a(x, y) && hash(x, y, 3) < 0.12) M.rect(x, y, 2, 1, IRON[4]); });   // the shine of tar
   }, { sep: FROCK[0] });
   // ---- the narrow trunk; the coils of rope over his shoulder and across his chest; the belt and the black cap in it
   st.part((L) => {
-    const m = sculpt(L, JT.pts([[0, -4.8], [8, -5], [15, -5.6], [20.4, -5], [22.6, -2], [22.6, 2.8], [19, 4.8], [10, 4.2], [0, 4.4], [-1.5, 0]]), FROCK, { bevel: 3.4, base: 0.4, contrast: 0.6 });
+    const m = sculpt(L, JT.pts([[0, -4.8], [8, -5], [15, -5.6], [20.4, -5], [22.6, -2], [22.6, 2.8], [19, 4.8], [10, 4.2], [0, 4.4], [-1.5, 0]]), FROCK, { bevel: 3.4, base: 0.26, contrast: 0.66 });
     inlay(L, m, (M) => { for (const s of [5, 9, 13, 17]) { const q = JT.at(s, 3); M.rect(R(q[0]), R(q[1]), 2, 1, IRON[4]); } M.poly(JT.pts([[-0.2, -6], [1.8, -6], [1.8, 6], [-0.2, 6]]), (x2, y2) => HEMP[JT.st(x2, y2)[0] > 1 ? 3 : 1]); });
     const c = JT.at(13, -0.6); for (const [rx, ry, lay] of [[5.6, 9.6, 0], [4, 8, 1], [2.6, 6.4, 0]]) { const pts = []; for (let i = 0; i <= 12; i++) { const t = (i / 12) * Math.PI * 2, q = [Math.cos(t) * rx, Math.sin(t) * ry], a = (-35 * Math.PI) / 180 - ((JT.a - 180) * Math.PI) / 180; pts.push([c[0] + q[0] * Math.cos(a) - q[1] * Math.sin(a), c[1] + q[0] * Math.sin(a) + q[1] * Math.cos(a)]); } rope(L, pts, lay); }
     const bq = JT.at(-1, 3.4); L.rect(R(bq[0]), R(bq[1]), 4, 5, BLK[1]); L.rect(R(bq[0]), R(bq[1]), 4, 1, BLK[3]);   // the black cap

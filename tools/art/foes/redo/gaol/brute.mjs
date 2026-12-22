@@ -15,19 +15,22 @@ const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ?
 // his head (pivot: the top of the neck): a shaven skull low between the shoulders, a heavy brow, a small eye under it,
 // an iron bit strapped across a jaw like an anvil; v the eye
 const HEADS = [0, 1, 2].map((v) => grid(`
-  ...445554....
-  ..44555555...
-  .3445555555..
-  .34mmmmmm55..
-  .34m${['mm', 'mW', 'WW'][v]}mm555..
-  .3345555455..
-  kkKKKKKKKKKK.
-  .KiIiIiIiIiK.
-  kkKKKKKKKKKK.
-  .33445555554.
-  ..3344555554.
-  ...33445555..
-  ....334444...`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], W: D.skin[5], k: IRON[1], K: IRON[3], i: IRON[0], I: IRON[5] }));
+  ....44555544....
+  ...4455555554...
+  ..344555555555..
+  ..344555555555..
+  .3mmmmmmmmm555..
+  .33mm${['mm', 'mW', 'WW'][v]}mm5555.
+  .334455555s555..
+  .3345555s55555..
+  kkKKKKKKKKKKKKk.
+  .KiIiIiIiIiIiK..
+  .KiIiIiIiIiIiK..
+  kkKKKKKKKKKKKKk.
+  .3344555555554..
+  ..334455555554..
+  ...3344555555...
+  ....33444444....`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], W: D.skin[5], s: SKIN[1], k: IRON[1], K: IRON[3], i: IRON[0], I: IRON[5] }));
 
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
@@ -72,7 +75,7 @@ function paint(st, f, p) {
   }, { sep: SKIN[0] });
   // ---- the head, sunk between the shoulders
   const N = add(wT(31, 5), [p.nod * 0.14, p.nod * 0.1]);
-  st.part((L) => { tube(L, [P(wT(29, 3)), P(add(N, [0, -1]))], 5, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [5, 12], N); }, { sep: SKIN[0] });
+  st.part((L) => { tube(L, [P(wT(29, 3)), P(add(N, [0, -1]))], 5, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [6, 15], N); }, { sep: SKIN[0] });
   st.part((L) => { wN = arm(L, SN, TN, false); }, { sep: SKIN[0] });
   if (p.arc) st.under((L) => smear(L, p.arc.map(P), 12, [SKIN[1], SKIN[2], IRON[3], IRON[5]], { side: p.arcSide || -1 }));
   if (p.slab) st.part((L) => { const q = P(p.slab); sculpt(L, [add(q, [-8, -3]), add(q, [-5, -6]), add(q, [6, -6.6]), add(q, [9, -2]), add(q, [7, 4]), add(q, [-6, 4.4])], ENV.stone, { bevel: 2, base: 0.5, contrast: 0.6 }); });
@@ -90,7 +93,7 @@ function heap(st, f, o) {
     const m = sculpt(L, [[-10, -1], [-10, -14 - u], [2, -19 - u], [16, -17 - u], [24, -10], [26, -1]].map(P), SKIN, { bevel: 6, base: 0.56, contrast: 0.7 }); for (const [x0, x1] of [[-4, 4], [8, 16]]) { const a = P([x0, -16 - u]).map(R), b = P([x1, -11 - u]).map(R); if (m.a(a[0], a[1]) && m.a(b[0], b[1])) L.line(a[0], a[1], b[0], b[1], SKIN[1]); }
     st.limb(L, [20, -9], [32, -4], 5, 3.6, SKIN, { belly: 0.3, bevel: 2.6, base: 0.58, contrast: 0.66 }); const q = P([33, -4]); L.poly([add(q, [-3, -4]), add(q, [1, -4]), add(q, [1, 4]), add(q, [-3, 4])], IRON[3]); sculpt(L, [add(q, [1, -3]), add(q, [7, -3]), add(q, [8, 3]), add(q, [1, 3])], SKIN, { bevel: 1.4, base: 0.62, contrast: 0.5 });
   }, { sep: SKIN[0] });
-  st.part((L) => st.stamp(L, HEADS[0], [5, 12], [26, -2 - u]), { sep: SKIN[0] });
+  st.part((L) => st.stamp(L, HEADS[0], [6, 15], [26, -2 - u]), { sep: SKIN[0] });
   if (o.dust) st.part((L) => { puff(L, P([-46, -1]), 9, f.j, DUSTC); puff(L, P([40, -1]), 8, f.j + 4, DUSTC); });
   return st.done({ anch: { chN: [34, -3], chF: [30, -2], sackN: [-8, -3], sackF: [-18, -3], ward: [0, -10] } });
 }
