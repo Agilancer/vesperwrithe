@@ -117,6 +117,8 @@ const alder = (seed, o = {}) => tree('alder', { h: 300, seed, skin: BARK.alder, 
 const willow = (seed, o = {}) => tree('willow', { h: 238, seed, girth: 0.082, skin: BARK.alder, moss: { R: MO, b: 2, cut: 0.9 }, leaf: { R: [FOL[0], OLV[0], OLV[1], OLV[2], OLV[3], OLV[4]], b: 2.2, amp: 2.6, size: 0.9 }, ...o });
 const willowD = () => tree('dead', { h: 232, seed: 63, girth: 0.085, tex: 'willow', lean: -0.2, skin: BARK.char, roots: 6 });
 const burnt = (v) => { const p = plant('burnt', { h: [280, 224, 322, 172][v], seed: 5 + v * 9, girth: [0.034, 0.042, 0.032, 0.056][v], skin: BARK.char }); if (v === 1) for (const k of [0, 2, 5]) { const b = p.bole[floor(p.bole.length * (0.05 + k * 0.05))], x = b[0] - 4 + k * 1.6; for (let j = 0; j < 5; j++) { p.img.px(x + (j >> 1 & 1), b[1] - j, EMB[j === 2 || j === 3 ? 3 : 2]); p.img.px(x + 1 + (j >> 1 & 1), b[1] - j, EMB[1]); } } return trimmed(p); };
+// what has taken root on the banks and leans out from them for the light: young, thin, no two the same way
+const leader = (st, v) => { const S = STAND[st], L = LEAF[st] || LEAF[1], q = { skin: S.skin, moss: S.moss, leaf: { ...L, holes: 0.32 }, seed: 70 + st * 13 + v * 5 }; return v === 1 ? tree('alder', { ...q, h: 196, stems: 1, lean: 0.3, girth: 0.03 }) : tree('thorn', { ...q, h: v ? 138 : 176, girth: v ? 0.055 : 0.046, wind: v ? 0.7 : 0.5, leaf: { ...q.leaf, holes: 0.34 } }); };
 const thorn = (v) => tree('thorn', { h: 128, seed: 14 + v * 6, girth: 0.07, wind: 0.95, skin: BARK.hill, leaf: { ...LEAF[4], kind: 'thorn', stray: 'thorn', holes: 0.3 } });
 // a pollard: a squat old bole, knuckled where it has been cut every ten years for two hundred, a brush of rods on it
 function pollard(v) { const W = 170, H = 168, G = H - 4, cx = W / 2, B = new Buf(W, H), R = rng(640 + v * 7), S = BARK.alder; B.clip = (x, y) => y < G; const bole = limb(B, R, { x: cx, y: G + 3, ang: UP + (v ? 0.1 : -0.12), r: 15, r1: 13, len: 60, gnarl: 0.24, kink: [0.2, 16], tex: 'willow', z: 1, swell: (s) => 6 * Math.exp(-s / 9) + 6 * Math.exp(-((s - 58) ** 2) / 70) }); rootFlare(B, R, cx, G, 18, { n: 6, parent: bole.id, tex: 'willow', reach: 1.1 }); const e = bole[bole.length - 1], tips = [];
@@ -178,11 +180,11 @@ function wood(st, o = {}) { const F = {}; const b = o.boles === false ? {} : bol
   for (const d of ['E', 'W']) for (const n of REACH[st][d]) F['lm' + d + n] = () => limbPic(st, d, n); if (o.boles !== false) for (let v = 0; v < 2; v++) { F['lb' + v] = () => lost(st, v, 1); F['lb' + v + 'W'] = () => lost(st, v, -1); }
   for (const v of o.crowns || []) F['crown' + v] = () => crown(st, v); return F; }
 export const GROVE = {
-  1: () => ({ ...wood(1, { crowns: [0, 1, 2] }), ...many('hazel', 3, hazel), ...many('hedge', 3, hedge), oakA: () => oakA(1), oakB: () => oakA(1, { h: 250, seed: 29, arms: [[0.88, -0.3, 0.4, 0.4]] }) }),
-  2: () => ({ ...wood(2, { crowns: [0, 1, 2] }), ...many('cn', 6, canopy), oakA: () => oakA(2), oakH, rootplate, fbole: () => foreBole([OL, BK[0], BK[1], K.CL[1]], CL[2], 3), stump0: () => stump(0), stump2: () => stump(2) }),
+  1: () => ({ ...many('leader', 3, (v) => leader(1, v)), ...wood(1, { crowns: [0, 1, 2] }), ...many('hazel', 3, hazel), ...many('hedge', 3, hedge), oakA: () => oakA(1), oakB: () => oakA(1, { h: 250, seed: 29, arms: [[0.88, -0.3, 0.4, 0.4]] }) }),
+  2: () => ({ ...many('leader', 3, (v) => leader(2, v)), ...wood(2, { crowns: [0, 1, 2] }), ...many('cn', 6, canopy), oakA: () => oakA(2), oakH, rootplate, fbole: () => foreBole([OL, BK[0], BK[1], K.CL[1]], CL[2], 3), stump0: () => stump(0), stump2: () => stump(2) }),
   // (the hollow is all banks: its oak stands at the brow of the first slope and sends its roots down it, alderF the same on its ledge)
-  3: () => ({ ...wood(3, { crowns: [1] }), oakA: () => oakA(3, { fall: { s: 1, at: 44, run: 36 } }), alder0: () => alder(4), alder1: () => alder(12), alderF: () => alder(7, { fall: { s: 1, at: 16, run: 24 } }), willow0: () => willow(2), ...many('pollard', 2, pollard) }),
-  4: () => ({ ...wood(4, { crowns: [0, 1, 2] }), hangTree, ...many('thorn', 2, thorn), ...many('cnc', 4, (v) => tops(v, true)), ...many('cnd', 3, (v) => tops(v, false)) }),
-  5: () => ({ ...wood(5, { crowns: [0, 1, 2] }), ...many('birch', 3, birch), yew0: yew }),
+  3: () => ({ ...many('leader', 2, (v) => leader(3, v)), ...wood(3, { crowns: [1] }), oakA: () => oakA(3, { fall: { s: 1, at: 44, run: 36 } }), alder0: () => alder(4), alder1: () => alder(12), alderF: () => alder(7, { fall: { s: 1, at: 16, run: 24 } }), willow0: () => willow(2), ...many('pollard', 2, pollard) }),
+  4: () => ({ ...many('leader', 3, (v) => leader(4, v)), ...wood(4, { crowns: [0, 1, 2] }), hangTree, ...many('thorn', 2, thorn), ...many('cnc', 4, (v) => tops(v, true)), ...many('cnd', 3, (v) => tops(v, false)) }),
+  5: () => ({ ...many('leader', 3, (v) => leader(5, v)), ...wood(5, { crowns: [0, 1, 2] }), ...many('birch', 3, birch), yew0: yew }),
   6: () => ({ ...wood(6, { boles: false }), ...many('burnt', 4, burnt), stump0: () => stump(0), stump1: () => stump(1), willowD, fbole: () => foreBole([CHAR[0], CHAR[0], CHAR[1], ASH[1]], K.E.hall[3], 7) }),
 };

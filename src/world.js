@@ -251,7 +251,7 @@ export function composeRoom(r) {
 // slopes a column at a time), its cut sides, and the sod rolled over each corner.
 function verge(t, r, sx, cx0, cx1, at, has, sod, bodies, S, Sx) {
   const W = r.w, H = r.h, img = ART.atlases[at].img, s = r.edgeF || 'h', k = '_' + ({ fill1: 1, fill2: 2, fillrock: 'rock', fillchar: 'char' }[r.fillF] ?? (r.edgeF ? 0 : 1)), G = sod.oy, LW = sod.w, deep = sod.h - G;
-  const roof = has('roof' + k), E = has('cutE' + k), Wf = has('cutW' + k), bE = has('browE_' + s), bW = has('browW_' + s), off = (x, y) => (bodies ? mixX(bodies[y * W + x], 5) % LW : 0), g = (x, y) => (r.bm[y * W + x] ? -1 : r.g[y * W + x]);
+  const roof = has('roof' + k), E = has('cutE' + k), Wf = has('cutW' + k), bE = has('browE_' + s), bW = has('browW_' + s), off = (x, y) => (bodies ? (mixX(bodies[y * W + x], 5) % (LW / TILE)) * TILE : 0), g = (x, y) => (r.bm[y * W + x] ? -1 : r.g[y * W + x]);
   const solid = (x, y) => S(x, y) && r.bm[y * W + x] !== 4, under = (x, y) => { let n = 0; while (n < 4 && y + n < H && Sx(x, y + n)) n++; return n * TILE; }, a = Math.max(0, cx0 - 1), b = Math.min(W - 1, cx1 + 1);
   if (roof) for (let y = 0; y < H - 1; y++) for (let x = a; x <= b; x++) if (solid(x, y) && !Sx(x, y + 1)) t.drawImage(img, roof.x + (x * TILE + off(x, y)) % LW, roof.y, TILE, roof.h, x * TILE - sx, (y + 1) * TILE - roof.oy, TILE, roof.h);
   for (let y = 0; y < H; y++) for (let x = a; x <= b; x++) { const X = x * TILE - sx, Y = y * TILE, c = g(x, y);

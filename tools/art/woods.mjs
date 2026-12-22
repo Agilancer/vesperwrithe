@@ -1,5 +1,6 @@
 import { relics, underwood, finish } from './woods_relics.mjs';
 import { wavedAll, checkCloth } from './cloth.mjs';
+import { BUILT } from './woods_built.mjs';
 // The Gallowswood (src/woods.js), painted. The trek has six stretches and each has its own ground, trees and set pieces:
 //   tiles_woods     the ground of every stretch (earth fills, a lip and slopes and boughs per stretch: frames named
 //                   with the stretch's suffix a..g), what breaks the ground up, boulders, fallen trunks, planks
@@ -354,11 +355,11 @@ export function bakeWoods() {
   const out = {};
   for (const [id, cave] of [['woods', false], ['woodsc', true]]) {
     const a = new Atlas(1024); baseSet(a, cave);
-    if (!cave) addAll(a, { ...Object.fromEntries(Object.entries(F).filter(([k]) => !/^(bank|cf|rk|sk|cr\d|bl|sf|lg|lp|fg[LRM]|er|ec|es)/.test(k))), ...LAY }); else addAll(a, { ...CF, ...underwood(), ...ROOFROOTS });
+    if (!cave) addAll(a, { ...Object.fromEntries(Object.entries(F).filter(([k]) => !/^(bank|cf|rk|sk|cr\d|bl|sf|lg|lp|fg[LRM]|er|ec|es)/.test(k))), ...LAY }); else addAll(a, { ...ROOFROOTS, ...BUILT.c() });
     finish(a, id); checkCloth(a);
     out[id] = { atlas: a, meta: { lazy: true, outdoor: !cave, fog: hex(cave ? EA[0] : E.sky[1]), lit: hex(cave ? FLAME[3] : MN[2]), feats: 0, hangs: 0 } };
   }
-  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); wavedAll(a, () => ({ ...Object.fromEntries(Object.entries(f()).filter(([k]) => !TREE.test(k))), ...relics(n), ...GROVE[n](), ...(LOGS[n] || {}), ...(n === '3' ? ROOFROOTS : {}) })); finish(a, n); checkCloth(a); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }   // (the relics' pennants cut out to wave: tools/art/cloth.mjs)
+  for (const [n, f] of Object.entries(STRETCH)) { const a = new Atlas(1024); wavedAll(a, () => ({ ...BUILT[n](), ...GROVE[n](), ...(LOGS[n] || {}), ...(n === '3' ? ROOFROOTS : {}) })); finish(a, n); checkCloth(a); out['woods' + n] = { atlas: a, meta: { lazy: true } }; }   // (the relics' pennants cut out to wave: tools/art/cloth.mjs)
   return out;
 }
 

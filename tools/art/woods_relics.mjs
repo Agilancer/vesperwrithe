@@ -432,7 +432,7 @@ function details(it,sd,st){
  
 }
 // what the new painters made (woods_soil, woods_grove, woods_lay) is finished as it comes
-const FRESH=/^(fill|back|roof_|cut[EW]_|turf_|brow[EW]_|up|dn|p[lrm1]|tk|lm|lb|crown|oak|alder|willow|pollard|hangTree|thorn|birch|yew|burnt|stump|hazel|hedge|cn|rootplate|fbole|tf|rd|og|dg|cs\d|fn|ht|lr|lt|root|ec|es|er|bu\d|sk\d|rk\d|bank|cf[EW]|mistf|ub$|log)/;
+const FRESH=/^(?!shaft|fglow|ld)/;
 export function finish(a,area){
  const st=Number(area)||0,later=[];
  for(let it of a.items){
