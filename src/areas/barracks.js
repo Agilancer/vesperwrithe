@@ -122,7 +122,7 @@ const ROOM = {
   // The first halberd of the Iron Ward keeps the horses.
   barracks_a(r, K) {
     K.air(1, 2, 78, 22); flight(K, 11, 22, 21, 1); lip(K, 32, 33); flight(K, 38, 22, 7, 1); K.solid(45, 16, 73, 17);
-    K.candles(23, 7, 74); K.candles(16, 47); K.ent('chest', 70, 16, { item: 'gold', id: r.id });
+    K.candles(23, 7, 74); K.ent('chest', 70, 16, { item: 'gold', id: r.id });
     K.foe('vesperguard', 60, 16).foe('ironhalberd', 54, 23);
   },
   // The Quartermaster's Stores: under the yard's flap, his racks to the vault, the powder cellar's stair at the foot of
@@ -130,7 +130,7 @@ const ROOM = {
   barracks_b(r, K) {
     K.air(1, 2, 78, 22).solid(56, 2, 78, 7); flight(K, 42, 22, 21, -1); lip(K, 20, 21);
     K.plat(58, 65, 19).plat(68, 75, 19).plat(63, 70, 15).plat(5, 13, 19);
-    K.candles(23, 17, 54, 77); K.ent('chest', 67, 15, { item: 'gold', id: r.id });
+    K.candles(23, 17, 44, 77); K.ent('chest', 67, 15, { item: 'gold', id: r.id });
     K.foe('knellwarden', 26, 23).foe('knightcaptain', 62, 23);
   },
   // The Powder Cellar: between the stores and Varkoth's strongroom, a grille across it that wants his seal.
@@ -150,11 +150,11 @@ const ROOM = {
   },
   // Varkoth's strongroom: what he kept, and behind it the stair to the powder cellar.
   barracks_f(r, K) {
-    K.air(1, 2, 38, 22); flight(K, 15, 22, 21, 1); lip(K, 36, 37);
+    K.air(1, 2, 38, 22).air(39, 19, 39, 22); flight(K, 15, 22, 21, 1); lip(K, 36, 37);
     for (const e of r.ents) if (e.type === 'relic') e.x = 8 * TILE + 8; else if (e.type === 'candle') e.x = (e.x < 320 ? 4 : 12) * TILE + 8;
   },
   // The font by the General's door, under his wayring.
-  barracks_j(r, K) { K.air(1, 2, 38, 22); flight(K, 11, 22, 21, 1); lip(K, 32, 33); },
+  barracks_j(r, K) { K.air(1, 2, 38, 22); flight(K, 11, 22, 21, 1); lip(K, 32, 33); K.ent('save', 30.75, 23); K.candles(23, 26, 35.5); },
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 

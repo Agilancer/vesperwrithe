@@ -16,7 +16,7 @@ import { drawHearths, drawPendulum } from './hearths.js';
 import { drawDrift } from './drift.js';
 import { drawWoodAir, drawWoodNear, dropGlows } from './woodair.js';
 import { drawTownFar, drawTownAir } from './townair.js';
-import { drawCityFar, drawCityAir } from './cityair.js';
+import { drawCitySky, drawCityFar, drawCityAir } from './cityair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoot, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, drawStairMark, hbox } from './player.js';
@@ -341,6 +341,7 @@ function paint(bare) {
   const cx = Math.round(G.cam.x) + sx, cy = Math.round(G.cam.y) + sy, lights = liveLights();
   const w = wctx;   // the world, on the lower canvas
   drawSky(w, cx, cy);
+  drawCitySky(w, cx, cy);          // rain seen through a roofed room's arches
   drawLayer(w, 'back', cx, cy);
   drawTownFar(w, cx, cy);          // Bellmourn's: the smoke of its chimneys, the bats, the inn's horse (src/townair.js)
   drawCityFar(w, cx, cy);          // the city's painted rooms: the smoke of their fires (src/cityair.js)
