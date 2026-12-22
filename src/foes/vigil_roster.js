@@ -6,7 +6,7 @@ const roll = [
   ['thornreeve','Thorn Reeve','woods_9',1400,336,14,77,29,7,92,42,'gouge reap rake'],
   ['sablepike','Sable Pike','barbican_1',2120,368,14,81,32,8,109,40,'impale hook vault'],
   ['oxbell','Ox of the Bell','barracks_a',536,368,18,83,38,9,91,55,'toll crush rake'],
-  ['vesperwing','Vesperwing','rookeries_6',568,368,13,78,28,8,82,34,'cross vault riposte'],
+  ['vesperwing','Vesperwing','rookeries_6',1992,368,13,78,28,8,82,34,'cross vault riposte'],
   ['gibbetkey','Gibbet Key','oubliette_8u',696,336,16,86,32,10,102,46,'hook impale toll'],
   ['frostprior','Rime Prior','ramparts_7x',680,368,15,85,34,10,111,42,'vault gouge verdict'],
   ['candlemass','Candlemas','chapel_1e',760,768,17,82,36,9,94,50,'crush toll hook'],
