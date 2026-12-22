@@ -137,7 +137,7 @@ function looseOne(p, a, w, pk, sp, y, f, an) {
     sfx('swing');
   } else if (w.type === 'bow' || w.type === 'crossbow') {
     shoot({ ...sp, kind: 'ball', x: p.x + f * 20, y: y - 1, vx: f * (w.type === 'bow' ? 8 : 9.5), vy: an * 8, life: 56, cls: 'stab', art: [pk, `shot_${a.id}_`, 1, 9], once: !w.pierce }); sfx('swing');
-  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: an * 8, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 2, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
+  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: an * 8, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 3, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
 }
 export const boomOut = (id) => G.shots.some((s) => s.kind === 'boom' && s.id === id);
 export const flaskOut = (id) => G.shots.some((s) => s.burstAt && s.w === WEAPONS[id]);

@@ -233,11 +233,16 @@ const FX = {
   bolt: { n: 3, dur: 4, o: 'c', paint: (el, f) => field(14, 8, el, (x, y) => Math.max(
     tongue(el, x, y, [[0.5, 1.5, 0.5][f], 4 + [0, 0.7, -0.7][f]], [13.8, 4], (el.jag ? 2.6 : [3.5, 3.8, 3.3][f]), 0.72, '', 1),
     el.jag ? blob(el, x, y, 10.5, 4, 2.6, 2.6) : 0)) },
-  // a pulsing ball with a core
-  orb: { n: 3, dur: 6, o: 'c', paint: (el, f) => { const r = [4.3, 5.4, 4.8][f], k = el.norm === 1 ? 1.25 : 1; return field(11, 11, el, (x, y) => {
-    const out = blob(el, x, y, 5.5, 5.5, r * k), inn = blob(el, x, y, 5.5 - 0.5, 5.5 - 0.5, r * k * [0.95, 0.8, 1][f]);
-    let v = out <= 0 ? 0 : Math.max(0.05, Math.min(out * 2.2, inn));
-    if (f === 1 && out > 0.1 && out < 0.34 && !el.solid && ((Math.atan2(y - 5.5, x - 5.5) / Math.PI * 3 + 6) % 2) < 0.6) v = 0;   // the swell breaks its rim
+  // a turning ball of the stuff, its heart set toward the light, licked round by what it is made of: flames, facets, forks,
+  // rays; earth is a stone that tumbles. Four frames of a quarter turn from one lick to the next, so the loop never jumps
+  orb: { n: 4, dur: 4, o: 'c', paint: (el, f) => { const c = 8.5, ice = el.norm === 1, rays = el === ELS.holy, N = ice || rays ? 4 : 3, st = (Math.PI * 2) / N; return field(17, 17, el, (x, y) => {
+    const dx = x - c, dy = y - c, at = (a, r) => [c + Math.cos(a) * r, c + Math.sin(a) * r];
+    if (el.solid) { const a = (f * Math.PI) / 8 + 0.3, u = dx * Math.cos(a) + dy * Math.sin(a), w = dy * Math.cos(a) - dx * Math.sin(a); return Math.min(1 - Math.abs(u) / 5.8, 1 - Math.abs(w) / 4.9, 1.14 - (Math.abs(u) + Math.abs(w)) / 8.2); }
+    const r = [4.6, 4.9, 5.2, 4.9][f], out = 1 - Math.hypot(dx, dy) / r, inn = 1 - Math.hypot(dx - 0.8, dy + 0.8) / r; let v = out <= 0 ? 0 : Math.max(0.1, Math.min(1, inn * 1.25));
+    if (out <= 0.1) for (let i = 0; i < N; i++) { const a = i * st + (f * st) / 4;
+      if (ice || rays) v = Math.max(v, tongue(el, x, y, at(a, 3.4), at(a, 8.3), ice ? 1.7 : 1.25, 0.12, '', 1) * 0.6);
+      else if (el.jag) v = Math.max(v, tongue(el, x, y, at(a, 3.6), at(a - 0.35, 8.2), 1.5, 0.1, '', 1) * 0.7);
+      else v = Math.max(v, tongue(el, x, y, at(a, 3.7), at(a - 0.62, 7), 1.7, 0.2, '', 1) * 0.55, tongue(el, x, y, at(a - 0.5, 6), at(a - 0.98, 7.9), 1.05, 0.2, '', 1) * 0.4); }   // a lick that curls back round the ball
     return v; }); } },
   // a long thin spear
   lance: { n: 2, dur: 3, o: 'c', paint: (el, f) => field(30, 6, el, (x, y) => Math.max(
@@ -268,10 +273,14 @@ const FX = {
     v = Math.max(v, ring(57.5, 13.6, 3.6, 1.3, [10, 0, 11.5][f], [6, 6.5, 7.5][f], 0), ring([43, 30, 16][f], [12.8, 12, 10.6][f], 3, 1.1, 0, [6.5, 8, 8.8][f], 0));
     for (const [gx, gy, l] of [[3.2, 50, 7], [26.6, 44, 8], [6, 27, 6], [24.4, 22, 7], [2.6, 13, 6], [27.4, 60, 6]]) { const top = ((gy - f * 9 + 56) % 56) + 1; v = Math.max(v, tongue(el, x, y, [gx, top + l], [gx, top], el.jag ? 1.4 : 1.7, 0.7, '', 0.6)); }
     return v; }) },
-  // the hit: a knot with four spikes, then spokes with the middle gone, then a few flying bits
-  burst: { n: 3, dur: 3, o: 'c', paint: (el, f) => field(14, 14, el, (x, y) => { let v = f === 0 ? blob(el, x, y, 7, 7, 3.3) : 0;
-    const n = [4, 6, 5][f], r0 = [0.5, 2.6, 4.6][f], r1 = [6.6, 6.9, 7][f], w = [1.9, 1.7, 1.5][f];
-    for (let i = 0; i < n; i++) { const a = rad([45, 15, 40][f] + (i * 360) / n), ux = Math.cos(a), uy = Math.sin(a); v = Math.max(v, tongue(el, x, y, [7 + ux * r0, 7 + uy * r0], [7 + ux * r1, 7 + uy * r1], w, [0.25, 0.4, 0.55][f], 'tongue', 0.5)); }
+  // the hit: a hard star of light, long on the cross and short between; the star thrown open; the shards flying; the last of them going out
+  burst: { n: 5, dur: 2, o: 'c', paint: (el, f) => field(29, 29, el, (x, y) => { const c = 14.5; let v = 0;
+    const ray = (deg, r0, r1, w, tp, heat = 1, amp = 0.6) => { const a = rad(deg), ux = Math.cos(a), uy = Math.sin(a); v = Math.max(v, tongue(el, x, y, [c + ux * r0, c + uy * r0], [c + ux * r1, c + uy * r1], w, tp, 'tongue', amp) * heat); };
+    if (f === 0) { v = Math.min(1, blob(el, x, y, c, c, 5.4) * 1.5); for (let i = 0; i < 4; i++) { ray(i * 90 + 14, 0, i & 1 ? 9.5 : 12.5, 2.9, 0.2); ray(i * 90 + 59, 0, 7.4, 2.3, 0.2); } }
+    else if (f === 1) { const d = Math.hypot(x - c, y - c); if (d > 3.4) { v = Math.max(0, 1 - Math.abs(d - 6) / 2.1) * 0.8; for (let i = 0; i < 4; i++) { ray(i * 90 + 14, 3.4, i & 1 ? 11.5 : 14.2, 2.7, 0.3); ray(i * 90 + 59, 3.4, 10, 2.2, 0.3); } } }
+    else if (f === 2) for (let i = 0; i < 8; i++) ray(i * 45 + 14, i & 1 ? 6.4 : 7.6, i & 1 ? 11 : 14.2, 2, 0.62, 0.86);
+    else if (f === 3) for (let i = 0; i < 6; i++) ray(i * 60 + 28, 9.6 + (i & 1), 13.4 + (i & 1), 1.6, 0.6, 0.6);
+    else for (let i = 0; i < 4; i++) ray(i * 90 + 52, 11.4, 14.2, 1.3, 0.6, 0.42);
     return v; }) },
 };
 
@@ -323,22 +332,48 @@ const TWINBORE = [
   '554.nBn.......',
   '543...........',
   'BBn...........'];
+// The flash at a pistol's mouth (its left edge is the mouth): a tongue of white fire with a wing of flame either side; torn
+// open and yellow; then the smoke rolling up off it. And the ball it throws, with the streak it leaves.
 const MUZZLE = [[
-  '......b...',
-  '..bccb....',
-  '.bcddcbb..',
-  'bcdwwddccb',
-  'bcdwwdccb.',
-  '.bcddcb...',
-  '..bccb.bb.'], [
-  '....bb.b..',
-  '.bb..cb...',
-  'bc.bcc..bb',
-  'c..cddcb.c',
-  'c..cddccb.',
-  'bc.bccb...',
-  '.bb..cb.bb',
-  '....bb....']];
+  '......c...........',
+  '....bcc...........',
+  '..bcddc...........',
+  '.bcddcb..bb.......',
+  'cdwwdccccccb......',
+  'dwwwwwwwdddddccb..',
+  'dwwwwwwwwwwwddddcb',
+  'dwwwwwwwdddddccb..',
+  'cdwwdccccccb......',
+  '.bcddcb..bb.......',
+  '..bcddc...........',
+  '....bcc...........',
+  '......c...........'], [
+  '.......b..........',
+  '..b...bc...b......',
+  '...b.bcb..........',
+  '..bccdc...bcb.....',
+  '.bc.bcdc..........',
+  '.c...bcddcc..bccb.',
+  '......cdwwdc...bcc',
+  '.c...bcddcc..bccb.',
+  '.bc.bcdc..........',
+  '..bccdc...bcb.....',
+  '...b.bcb..........',
+  '..b...bc...b......',
+  '.......b..........'], [
+  '..........122.....',
+  '.........12332....',
+  '....122..1233321..',
+  '...12332..122321..',
+  '...1233321..11....',
+  '....122321........',
+  '.b....11..........',
+  '...b......b.......',
+  '..................',
+  '.....b............',
+  '..................',
+  '..................',
+  '..................']];
 
 // ---- spell icons: a square plate in the element's colours, a glyph for how the spell flies
 const PLATES = {
@@ -379,8 +414,8 @@ export function bakeGear(atlas = new Atlas(1024)) {
   for (const [shape, d] of Object.entries(FX)) { meta.fx[shape] = { n: d.n, dur: d.dur };
     for (const name of EL_NAMES) for (let f = 0; f < d.n; f++) { const img = d.paint(ELS[name], f); atlas.add(`fx_${shape}_${name}_${f}`, img, { ox: img.w >> 1, oy: d.o === 'b' ? img.h - 1 : img.h >> 1 }); } }
   for (const id of ['crossblade', 'ravenwing']) for (let i = 0; i < 4; i++) atlas.add(`boom_${id}_${i}`, thrown(id, i), { ox: 20, oy: 20 });
-  atlas.add('bullet_0', grid(['abb', 'bcc'], { a: P.steel[3], b: P.iron[4], c: P.iron[2] }), { ox: 1, oy: 1 });
-  MUZZLE.forEach((rows, i) => atlas.add(`muzzle_${i}`, grid(rows, { b: FL[1], c: FL[2], d: FL[3], w: FL[4] }), { ox: 0, oy: rows.length >> 1 }));
+  atlas.add('bullet_0', grid(['..1112233ddc', '111222334wwd', '..1112233ddc'], { 1: E.mist[1], 2: E.mist[2], 3: P.steel[2], 4: P.steel[3], c: FL[3], d: FL[4], w: FL[5] }), { ox: 10, oy: 1 });
+  MUZZLE.forEach((rows, i) => atlas.add(`muzzle_${i}`, grid(rows, { b: FL[1], c: FL[2], d: FL[3], w: FL[5], 1: E.mist[1], 2: E.mist[2], 3: E.cloud[4] }), { ox: 0, oy: rows.length >> 1 }));
   return { atlas, meta };
 }
 
