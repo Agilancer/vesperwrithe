@@ -33,7 +33,7 @@ const night = (r, o) => { r.outdoor = true; r.wsky = storm(o); };   // out on th
 const open = (r, f) => {
   shellOf(r); r.noPlate = true;
   r.trialDoors = () => r.links.filter((l) => l.dir === 'W' || l.dir === 'E').map((l) => { const y = l.j * 25 + l.f, x = l.dir === 'W' ? 0 : r.w - 1; return { x: x * TILE, y: (y - 4) * TILE, w: TILE, h: 4 * TILE, trial: true }; });
-  f(); delete r.trialDoors; cutLinks(r);
+  f(); delete r.trialDoors; cutLinks(r); if (!r.wsky) over(r, { up: 40, near: false });
 };
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
@@ -289,7 +289,7 @@ export function buildSpire(r) {
   if (r.kind === 'boss') { K.skin('sp_velvet', 'sp_worn', 'sp_state', 2, 0.28).fog(INK).tone(0.7, PORPHYRY).platKind('spp_bridge').platKind('spp_audience'); return; }
   r.noPlate = true;
   if (r.kind === 'save' || r.kind === 'relic' || r.kind === 'warp') lowVault(r, K, 4);
-  if (r.gate === 'high') over(r, { up: 90, at: 0.5 });   // the lantern of the crown: glass on every side
+  if (r.gate === 'high') over(r, { up: 90, at: 0.5 }); else if (r.kind === 'save' || r.kind === 'relic' || r.kind === 'secret') over(r, { up: 40, near: false });   // the lantern of the crown: glass on every side
 }
 
 // a room of the plan's own, set down with its own name (not the castle's running count, so no other room's name moves)

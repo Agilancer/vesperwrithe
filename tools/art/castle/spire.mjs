@@ -16,7 +16,7 @@ const stairHead = (r) => { const B = mk(r), K = B.K, P = B.P; W(B, f - 60); dado
   B.dusk(16, 624, 32, 92, 1); B.back(); return fin(B, { rain: [[0, 640, 1]] }); };
 
 // ---------------------------------------------------------------- a0  the Hall of Audience
-const audience = (r) => { const B = mk(r, { floor: 'runner' }), K = B.K, P = B.P, F = 768, D = 672, T = 368, TX = 1744; own(B, '56,11'); W(B, F - 58);
+const audience = (r) => { const B = mk(r, { royal: 1, floor: 'runner' }), K = B.K, P = B.P, F = 768, D = 672, T = 368, TX = 1744; own(B, '56,11'); W(B, F - 58);
   dados(B, 56);
   const xs = [352, 556, 760, 952, 1144, 1348, 1552]; for (let i = 0; i < 6; i++) { const c = (xs[i] + xs[i + 1]) / 2; storm(K, c, 566, 100, 316, { n: 3, vee: 1, r: 270, k: 0.75 }); niche(K, c, F, 58, 134, { horns: false, b: 2.2 }); }
   colonnade(K, xs, 172, 112, F, { pier: { w: 24, s: 8, rings: [0.24, 0.5, 0.76] } });
@@ -47,7 +47,7 @@ const bellRoom = (r) => { const B = mk(r, { floor: 'flags', under: 'corbels' }),
   B.dusk(16, 1904, 32, 90, 1.2); B.back(); return fin(B, { rain: [[0, 1920, 1]], motes: [[560, 900, 440, 740, 8]] }); };
 
 // ---------------------------------------------------------------- 9o  the Processional Stair
-const processional = (r) => { const B = mk(r, { under: 'corbels', floor: 'runner', fade: [30, 110] }), K = B.K, P = B.P; W(B, 1968 - 58); dados(B, 52);
+const processional = (r) => { const B = mk(r, { royal: 1, under: 'corbels', floor: 'runner', fade: [30, 110] }), K = B.K, P = B.P; W(B, 1968 - 58); dados(B, 52);
   for (const [x, y, w, h] of [[76, 590, 44, 250], [184, 486, 54, 300], [306, 366, 62, 270]]) storm(K, x, y, w, h, { n: w > 50 ? 2 : 1, vee: w > 50, r: h * 0.95 });
   storm(K, 560, 306, 60, 190, { n: 2 }); storm(K, 470, 1690, 84, 300, { n: 3, vee: 1 }); storm(K, 120, 1660, 84, 250, { n: 3, vee: 1 }); storm(K, 330, 1124 + 0, 66, 220, { n: 2, r: 200 });
   for (const [x, y] of [[92, 768], [500, 1168], [570, 1168], [84, 1360], [250, 1360]]) niche(K, x, y, 60, 146, { hh: 26 });
@@ -57,7 +57,7 @@ const processional = (r) => { const B = mk(r, { under: 'corbels', floor: 'runner
   cloths(P, [[540, 470, 84, 250], [100, 960, 84, 250], [320, 1530, 62, 180]]); return fin(B, { rain: [[0, 640, 1]], motes: [[200, 460, 1500, 1900, 7], [60, 400, 200, 700, 6]] }); };
 
 // ---------------------------------------------------------------- 9x  the Chapel of the Lord
-const chapel = (r) => { const B = mk(r), K = B.K, P = B.P, D = 320; W(B, f - 58); dados(B, 54); const xs = [208, 576, 784, 992, 1240, 1488, 1696, 1904];
+const chapel = (r) => { const B = mk(r, { royal: 1 }), K = B.K, P = B.P, D = 320; W(B, f - 58); dados(B, 54); const xs = [208, 576, 784, 992, 1240, 1488, 1696, 1904];
   storm(K, 392, D - 62, 128, 206, { n: 3, vee: 1, r: 240 }); for (const x of [680, 888, 1592]) storm(K, x, f - 62, 76, 186, { n: 3 }); storm(K, 112, f - 62, 60, 176, { n: 2 }); storm(K, 1800, f - 62, 60, 176, { n: 2 });
   colonnade(K, xs, 132, 96, f, { skip: [1240, 208, 576, 1904], pier: { w: 18 } }); for (const x of [214, 570]) pier(K, x, 132, x < 300 ? f : f, { w: 18 }); ribs(K, 16, 208, 132, 92, { foot: f }); pier(K, 22, 132, f, { w: 18 }); pier(K, 1898, 132, f, { w: 18 });
   altar(K, 392, D); S2.organ(K, 1096, 1384, 240, 196); stalls(K, 1010, 1230, f); stalls(K, 1250, 1470, f);
@@ -90,7 +90,7 @@ const crownWalk = (r) => { const B = mk(r, { moon: 1, floor: 'flags', under: 'wa
   B.back(); cloths(P, [[1560, Y - 150, 34, 110], [1720, Y - 150, 34, 110]]); return fin(B, { rain: [[0, 2560]], crows: [[902, f - 252, 1], [560, f - 232, -1], [1556, Y - 172, 1], [2131, f - 252, -1]], embers: [[1400, 1880]] }); };
 
 // ---------------------------------------------------------------- 9n  the throne door
-const vest = (r) => { const B = mk(r, { floor: 'runner' }), K = B.K, P = B.P; W(B, f - 58); dado(K, 16, 1264, f, 56);
+const vest = (r) => { const B = mk(r, { royal: 1, floor: 'runner' }), K = B.K, P = B.P; W(B, f - 58); dado(K, 16, 1264, f, 56);
   for (const xs of [[22, 178, 334, 490, 616], [664, 790, 946, 1102, 1258]]) colonnade(K, xs, 134, 88, f, { pier: { w: 18 } });
   for (const x of [256, 1024]) storm(K, x, f - 62, 84, 178, { n: 3, vee: 1 }); for (const x of [100, 412, 868, 1180]) niche(K, x, f, 60, 150, { hh: 24 }); for (const x of [178, 1102]) { corona(K, x, 168, 40, 32, { n: 7 }); coronaLamp(P, x, 168, 40); } brazier(K, 572, f, 58); brazier(K, 708, f, 58);
   B.dusk(16, 1264, 32, 96, 1.2); B.back(); [[100, 'halberd', 'iron', 'none'], [412, 'sword', 'jet', 'crown'], [868, 'rest', 'jet', 'crown'], [1180, 'halberd', 'iron', 'none']].forEach(([x, stance, mat, crest], i) => standStatue(P.back, king({ stance, mat, crest, side: i % 2 ? 1 : -1, seed: 31 + i, H: 104 }), x, f, { sx: 5, sy: 3 }));
@@ -118,7 +118,7 @@ const sealFloor = (r) => { const B = mk(r, { floor: 'state' }), K = B.K, P = B.P
   B.dusk(16, 624, 32, 100, 1.2); B.back(); return fin(B, { motes: [[340, 560, 80, 340, 8]] }); };
 
 // ---------------------------------------------------------------- 9v  the antechamber, and under it the well where his line's crowns are kept
-const antechamber = (r) => { const B = mk(r, { floor: 'runner', floorAt: (x, y) => (y > 47 ? 'state' : 'runner') }), K = B.K, P = B.P, Y2 = 768; W(B, 1568 - 58); dados(B, 52);
+const antechamber = (r) => { const B = mk(r, { royal: 1, floor: 'runner', floorAt: (x, y) => (y > 47 ? 'state' : 'runner') }), K = B.K, P = B.P, Y2 = 768; W(B, 1568 - 58); dados(B, 52);
   storm(K, 116, f - 62, 92, 232, { n: 3, vee: 1 }); storm(K, 330, f - 62, 92, 232, { n: 3, vee: 1 }); for (const x of [222, 436]) pier(K, x, 76, f, { w: 20 }); niche(K, 538, f, 74, 214, { hh: 32 }); brazier(K, 474, f, 58); brazier(K, 598, f, 58); corona(K, 222, 176, 46, 32, { n: 7 }); coronaLamp(P, 222, 176, 46); branch(K, 60, f, 78);
   storm(K, 84, 640, 56, 190, { n: 2, r: 170 }); storm(K, 330, 706, 70, 230 - 40, { n: 3, r: 180, vee: 1 }); storm(K, 450, 706, 70, 230 - 20, { n: 3, r: 180 }); pier(K, 556, 520, 768, { w: 20 }); sconce(K, 200, 560); branch(K, 210, 704, 74); branch(K, 600, 480, 72); sconce(K, 556 + 44, 640);
   let k = 0; for (const [x, y] of [[74, 930], [150, 930], [226, 930], [74, 1040], [150, 1040], [400, 1010], [480, 1010], [560, 1010], [320, 1130], [400, 1130], [480, 1130], [560, 1130], [320, 1250], [400, 1250], [480, 1250], [560, 1250], [480, 1370], [560, 1370], [74, 1420], [150, 1500], [74, 1530 - 0], [230, 1530]]) S2.crownCase(K, x, y, 46, 78, k++, { grille: k % 3 === 0 });
