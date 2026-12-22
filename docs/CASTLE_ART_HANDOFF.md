@@ -245,8 +245,14 @@ session gives you.
   kit in `marble.mjs`). Next: the Undercroft, then on through the Royal Chapel and the Long Library.
 - **Done from the far end by the second Claude:** the Throne Spire, branch `spire-remake` (`tools/art/castle/spire.mjs`; its stone, trim,
   windows, niches and lamps are `spirework.mjs`, laid on the Approach's own stuffs in `phobos/crag.mjs`; its great pieces `spireparts.mjs`).
-  Next: the Castle Keep, then on backwards. `front()` faces a raised floor with a blind arcade, `storm()` is a window with three kinds of
-  glass (plain, `border`, `story`): use them for the rest of the castle.
+  And the Castle Keep, branch `keep-remake` (`tools/art/castle/keep.mjs`, a great household's own pieces in `keepparts.mjs`).
+  **Within doors they are the hall's house:** any room made with `mk()` in `spirework.mjs` is cut from `fabric.mjs`'s plum stone, with its
+  clustered piers, blue windows, wainscot, chandeliers and brass, unless it has the moon over it (`moon: 1`) or asks not to (`house: 0`);
+  out of doors it stays the Approach's blue-black. `within(fn)` paints something indoor inside an outdoor room, `recut(I, y0)` turns a
+  picture's basalt to plum below a row, `heels()` puts a lintel and corbels under any wall that stops over his head (by itself), and moonlight
+  falls under every window by itself. `front()` faces a raised floor, `trap()`, `grate()` and `sagging()` (`keepparts.mjs`) show a floor that is
+  not a floor. The Throne Spire's rooms within doors take the same stone when they are next baked: that is the next job, then the Oubliette
+  and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square

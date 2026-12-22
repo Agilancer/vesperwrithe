@@ -20,13 +20,12 @@
 import { TILE, ROOMS, T } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, AREA, CastleRoom, occ, K as cell, cellsOf } from '../castle.js';
 import { kit } from '../areakit.js';
-import { phobosSky } from '../nightsky.js';
+import { stormSky as storm } from '../castlesky.js';
 
 const PORPHYRY = ['#8a5a55', '#683f48', '#4a2a3c', '#321c30', '#201224'], INK = '#120a16';   // (Velscour's own room, dressed still from the old library)
 const LIP = 'spp_landing';   // (a ledge's kind: it is painted with the room)
 // the sky at the top of the castle: the storm that stands over it, its lightning; the towers of the castle under him, the
 // city's fires far down. o.up how high over the foot of the picture the room is, o.at where across the view the lightning comes
-const storm = (o = {}) => { const S = phobosSky({ near: false, moon: o.moon || { fx: 0.7, y: 62 }, up: o.up || 0, city: o.city ?? 176 }), i = S.L.findIndex((l) => l.s === 'ph_city'); S.L.splice(i, 0, { bolt: 1, stand: o.at ?? 0.34 }); S.L.push({ s: 'cs_wards', p: 0.12, y: o.wards ?? 214 }, { s: 'ph_veil', p: 0.16, y: 84, drift: -0.05 }); if (o.near !== false) S.L.push({ s: 'cs_roofs', p: 0.26, y: o.roofs ?? 150 }); return S; };
 const over = (r, o) => { r.wsky = storm(o); };                      // seen through the windows of a room that has a roof
 const night = (r, o) => { r.outdoor = true; r.wsky = storm(o); };   // out on the spire
 // the room laid out by hand; its doorways read as doorways (src/rooms.js flightAt) while its stairs are planned, then cut
@@ -289,7 +288,7 @@ export function buildSpire(r) {
   if (r.kind === 'boss') { K.skin('sp_velvet', 'sp_worn', 'sp_state', 2, 0.28).fog(INK).tone(0.7, PORPHYRY).platKind('spp_bridge').platKind('spp_audience'); return; }
   r.noPlate = true;
   if (r.kind === 'save' || r.kind === 'relic' || r.kind === 'warp') lowVault(r, K, 4);
-  if (r.gate === 'high') over(r, { up: 90, at: 0.5 }); else if (r.kind === 'save' || r.kind === 'relic' || r.kind === 'secret') over(r, { up: 40, near: false });   // the lantern of the crown: glass on every side
+  if (r.gate === 'high') over(r, { up: 90, at: 0.5 }); else if (r.kind === 'vest' || r.kind === 'save' || r.kind === 'relic' || r.kind === 'secret') over(r, { up: 40, near: false });   // the lantern of the crown: glass on every side
 }
 
 // a room of the plan's own, set down with its own name (not the castle's running count, so no other room's name moves)
