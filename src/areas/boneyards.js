@@ -142,7 +142,7 @@ const ROOM = {
   },
   // The Pyre House: the Ashwardens' burning floor under its hood. The cold pyre on its hearth; a stair and its landing up
   // to the ash gallery, and an iron grating over the fire itself.
-  boneyards_c(r, K) {
+  boneyards_c(r, K) { over(r, { fx: 0.56, y: 96 }, { up: 60 });
     K.air(1, 2, 38, 47); K.solid(1, 23, 38, 24); K.air(24, 23, 38, 24); K.air(9, 23, 18, 24).plat(9, 18, 23);
     K.solid(8, 46, 16, 47); flight(K, 6, 47, 2, 1); flight(K, 18, 47, 2, -1);
     flight(K, 21, 47, 11, 1); K.plat(32, 38, 37); flight(K, 37, 36, 14, -1); r.stairLands = [[32, 38, 37]];
@@ -154,7 +154,7 @@ const ROOM = {
   },
   // The Sexton's Bell Tower: three storeys of one stair. From the terrace's door past the Warden's to the ringers' floor
   // under the passing bell. Its foot has a trap, down onto Lych Row.
-  boneyards_d(r, K) {
+  boneyards_d(r, K) { over(r, { fx: 0.6, y: 88 }, { up: 80 });
     K.air(1, 2, 38, 72); slab(K, 23); slab(K, 48); well(K, 23, 11, 17); well(K, 48, 11, 17);
     flight(K, 34, 72, 25, -1); flight(K, 34, 47, 25, -1);
     K.candles(73, 18); K.candles(48, 6, 26); K.candles(23, 21);
@@ -165,11 +165,11 @@ const ROOM = {
   // The Warden's lodge: quiet. His door west, the tower's east, and his stair up to the font.
   boneyards_e(r, K) {
     K.air(1, 2, 38, 22); flight(K, 30, 22, 21, -1); lip(K, 8, 9);
-    K.candles(23, 7, 34); K.ent('sign', 6, 23, { text: 'THE OLD YARD. THE ROW WARDEN DIGS HERE, AND HE DIGS ALONE.' });
+    K.candles(23, 7, 18); K.ent('sign', 6, 23, { text: 'THE OLD YARD. THE ROW WARDEN DIGS HERE, AND HE DIGS ALONE.' });
   },
   // His strongroom, over the watch loft: what he kept, and the stair down behind his own grille.
   boneyards_g(r, K) { K.air(1, 2, 38, 22).solid(1, 2, 38, 5); for (const e of r.ents) if (e.type === 'relic') e.x = 28 * TILE + 8; else if (e.type === 'candle') e.x = (e.x < 320 ? 24 : 32) * TILE + 8; },
-  boneyards_h(r, K) {
+  boneyards_h(r, K) { over(r, { fx: 0.7, y: 92 }, { up: 70 });
     K.air(1, 2, 38, 22); flight(K, 36, 22, 21, -1); lip(K, 14, 15); K.solid(22, 10, 23, 17);
     grille(r, 22, { kind: 'phobos', look: 'gCharnel', needs: 'ph_charnel', text: 'A GRILLE ACROSS THE FOOT OF THE STAIR. IT WANTS THE ROW WARDEN\'S KEY.' });
   },
@@ -192,5 +192,6 @@ export function buildBoneyards(r, inside) {
   if (r.kind === 'boss') return oldYard(r, K);
   r.noPlate = true;
   if (f) return f(r, K);
+  if (r.id === 'boneyards_k') over(r, { fx: 0.46, y: 110 }, { up: 40 });   // (the ringers' chapel has a window)
   lowVault(r, K, r.kind === 'secret' && r.gate !== 'high' ? 6 : r.kind === 'warp' ? 6 : 4);
 }
