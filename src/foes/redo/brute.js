@@ -6,7 +6,7 @@
 //   guard  as he is struck at from the front he crosses his manacled forearms: the blow rings off the iron, and he
 //          lunges out of it with both fists. From behind he is open; he cannot do it again for a while
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
-const IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'], SACK = ['#221122', '#32223a', '#413a59', '#4d5b7b', '#5c819e'];
+const IRON = ['#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'], SACK = ['#12172c', '#1e263c', '#2e3a4b', '#415357', '#656d5d'];
 const SPARKS = ['#5d6c88', '#93a3b8', '#ffc23c', '#fff3a8'];
 const BARGE = [4, -64, 22, 60];
 const FREE = { idle: 1, walk: 1 };

@@ -16,28 +16,30 @@ const GLOW = new Set([FIRE[2], FIRE[3], FIRE[4], WHT[4], STEEL[6]]);
 // ---------------------------------------------------------------- hand-pixelled parts
 // the head: b B the hood, its point curled back; W the white blaze, k the slits (e the eye in them); c C the collar
 const HEAD = [
-  '.bB',
-  'bBBb',
-  '.bBBB',
+  '..bB',
+  '.bBBb',
+  '.bBBBb',
   '..bBBBb',
-  '...bBBBB',
-  '...bBBBBW',
-  '..bBBBBWWW',
-  '..bBBBBWWWW',
-  '..bBBBkkWkk',
-  '..bBBBkeWke',
-  '.bbBBBBWWWW',
-  '.bbBBBBWWWW',
-  '.bBBBBBBWWW',
-  'cCCCCCCCCCCC',
-  'ccCCCCCCCCCCC'];
+  '..bBBBBb',
+  '...bBBBBB',
+  '...bBBBBBB',
+  '..bBBBBBBWW',
+  '..bBBBBBWWWW',
+  '.bBBBBBBWWWWW',
+  '.bBBBBBkkWkkW',
+  '.bBBBBBkeWkeW',
+  '.bBBBBBBWWWWW',
+  '.bbBBBBBWWWWW',
+  '..bBBBBBBWWWW',
+  'cCCCCCCCCCCCCC',
+  'ccCCCCCCCCCCCCC'];
 const TILT = { level: 0, down: 1, up: -1 };
 const cache = new Map();
 function head(tilt, eye) {
   const id = tilt + eye; let g = cache.get(id); if (g) return g;
-  const n = HEAD.length, t = TILT[tilt], off = (i) => (i >= 13 ? 0 : R((9 - i) * 0.28 * t));
+  const n = HEAD.length, t = TILT[tilt], off = (i) => (i >= 15 ? 0 : R((11 - i) * 0.28 * t));
   g = grid(HEAD.map((r, i) => ('.'.repeat(4 + off(i)) + r).padEnd(22, '.')).join('\n'), { b: BLK[0], B: BLK[2], W: WHT[3], k: BLK[0], e: eye > 1 ? FIRE[3] : eye ? WHT[4] : BLK[0], c: WHT[1], C: WHT[4] });
-  g.pivot = [4 + 6, n - 2]; g.cord = [4 + 2, 11];
+  g.pivot = [4 + 7, n - 2]; g.cord = [4 + 2, 13];
   cache.set(id, g); return g;
 }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
@@ -74,7 +76,7 @@ function book(L, q, mode, j) {
 }
 
 // ---------------------------------------------------------------- the pose of a key
-const rest = () => ({ hip: [-1, -35], lean: 4, head: 'level', nf: [3, 0], ff: [-4, 0], nh: [9, -31], fh: [14, -37], ra: 177, cb: null, eye: 1, book: 0 });
+const rest = () => ({ hip: [-1, -35], lean: 4, head: 'level', nf: [3, 0], ff: [-4, 0], nh: [7, -31], fh: [18, -40], ra: 177, cb: null, eye: 1, book: 0 });
 const STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 2, 3, 1];
 const T = {
   // the censer drawn back low behind him and held there; then over in a great arc and down before him
@@ -89,7 +91,7 @@ const T = {
   castSentence: {
     lean: [4, 2, 0, 0, 0, 0, -3, 12, 12, 8, 4, 4, 4], head: ['level', 'down', 'down', 'down', 'down', 'down', 'level', 'level', 'level', 'level', 'level', 'level', 'level'],
     nh: [[10, -34], [10, -42], [9, -45], [9, -46], [9, -46], [9, -45], [9, -44], [8, -40], [8, -38], [9, -34], [9, -32], [9, -31], [9, -31]],
-    fh: [[14, -37], [15, -39], [16, -42], [17, -46], [17, -48], [17, -49], [17, -52], [18, -33], [18, -32], [16, -34], [14, -36], [14, -37], [14, -37]],
+    fh: [[18, -40], [15, -39], [16, -42], [17, -46], [17, -48], [17, -49], [17, -52], [18, -33], [18, -32], [16, -34], [14, -36], [18, -40], [18, -40]],
     book: [1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 0, 0, 0], eye: [1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1], thump: [0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0],
   },
   // the record: the ledger put up before him, and the blow written down in it
@@ -111,8 +113,8 @@ function pose(f) {
   const p = rest(), { name, j } = f, c = T[name];
   if (c) for (const k of Object.keys(c)) { const v = c[k][j]; if (v === undefined) continue; p[k] = k === 'hip' ? add(p.hip, v) : v; }
   let sway = 0;
-  if (name === 'idle') { const b = [0, 0, 1, 1, 1, 0, 0, 0][j]; p.hip = [-1, -35 + b]; p.nh = [9, -31 + b]; p.fh = [14, -37 + b]; sway = [0, 2, 3, 2, 0, -2, -3, -2][j]; p.eye = [1, 1, 1, 1, 2, 2, 1, 1][j]; }
-  else if (name === 'walk') { const q1 = j, q2 = (j + 4) % 8; p.nf = [1 + 2.6 * STEP[q1], LIFT[q1]]; p.ff = [-2 + 2.6 * STEP[q2], LIFT[q2]]; p.hip = [0, -35 + [1, 0, -1, 0, 1, 0, -1, 0][j]]; p.lean = 6; p.fh = [14, -37 + [0, -1, -2, -1, 0, -1, -2, -1][j]]; p.lag = [2, 3, 2, 1, 2, 3, 2, 1][j]; sway = [-3, -4, -3, 0, 3, 4, 3, 0][j]; }
+  if (name === 'idle') { const b = [0, 0, 1, 1, 1, 0, 0, 0][j]; p.hip = [-1, -35 + b]; p.nh = [7, -31 + b]; p.fh = [18, -40 + b]; sway = [0, 2, 3, 2, 0, -2, -3, -2][j]; p.eye = [1, 1, 1, 1, 2, 2, 1, 1][j]; }
+  else if (name === 'walk') { const q1 = j, q2 = (j + 4) % 8; p.nf = [1 + 2.6 * STEP[q1], LIFT[q1]]; p.ff = [-2 + 2.6 * STEP[q2], LIFT[q2]]; p.hip = [0, -35 + [1, 0, -1, 0, 1, 0, -1, 0][j]]; p.lean = 6; p.fh = [18, -40 + [0, -1, -2, -1, 0, -1, -2, -1][j]]; p.lag = [2, 3, 2, 1, 2, 3, 2, 1][j]; sway = [-3, -4, -3, 0, 3, 4, 3, 0][j]; }
   if (!p.cb) p.cb = [p.nh[0] + sway, p.nh[1] + 15];
   return p;
 }
@@ -127,7 +129,7 @@ function paint(st, f) {
   const JR = joint(P(p.fh), p.ra, 3), inHand = !p.book;
   const anch = { scapN: wT(18, -5), scapF: wT(18, -3), cord: W([hx + G0.cord[0], hy + G0.cord[1]]), ledger: wT(0, 3.6) };
   const arm = (L, sh, hand, far) => {
-    const C = far ? dim(BLK, 1) : BLK, el = ikp(sh, hand, 11, 11, 1).mid;
+    const C = far ? dim(BLK, 1) : BLK, el = ikp(sh, hand, 12.5, 12.5, 1).mid;
     st.limb(L, sh, el, 3, 2.8, C, { belly: 0.06, bevel: 1.8, base: far ? 0.3 : 0.5, contrast: 0.6 }); st.limb(L, el, hand, 2.8, 3.4, C, { belly: 0.1, bevel: 1.8, base: far ? 0.3 : 0.5, contrast: 0.6 });   // a wide sleeve
     const q = P(hand); L.rect(R(q[0]) - 3, R(q[1]) - 2, 2, 5, WHT[far ? 2 : 3]);                                                          // its white cuff
     st.stamp(L, mk('fist' + far, FIST, SP(far ? dim(SKIN, 1) : SKIN)), [2, 2], hand);

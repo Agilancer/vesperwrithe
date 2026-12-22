@@ -64,15 +64,14 @@ const sparks = (L, q, n, seed, r) => { for (let i = 0; i < n; i++) { const a = M
 const smoke = (L, q, n, seed) => { for (let i = 0; i < n; i++) { const x = R(q[0] + (hash(i, seed, 3) - 0.5) * 8), y = R(q[1] - i * 5 - hash(i, seed, 4) * 3), s = 2 + (i & 1); L.rect(x, y, s + 1, s, ASH[3]); L.rect(x, y, s, 1, ASH[4]); L.px(x + s + 1, y + 1, ASH[2]); } };
 // the iron in its frame: the rod, and its head: the bell (a loop, shoulders, a flared lip, the clapper); heat 0 cold .. 3 white
 function iron(L, J, heat) {
-  haft(L, J, -6, 24, 1, IRON, { bands: [-3] });
-  const C = heat > 2 ? [COAL[1], FIRE[2], FIRE[5]] : heat > 1 ? [COAL[0], COAL[3], FIRE[3]] : heat ? [COAL[0], COAL[2], COAL[4]] : [IRON[0], IRON[3], IRON[5]];
-  const r0 = J.at(12, 0), r1 = J.at(24, 0); if (heat) L.line(R(r0[0]), R(r0[1]), R(r1[0]), R(r1[1]), COAL[heat > 1 ? 3 : 2]);
-  // the bell: its loop, the dome of its shoulders, the lip flaring wide, the notch where the clapper hangs
-  L.poly(J.pts([[22, -2.4], [24.4, -2.4], [24.4, 2.4], [22, 2.4]]), C[0]);
-  L.poly(J.pts([[24, -1.6], [26, -3.4], [29, -4.6], [32, -5.2], [34.5, -6.8], [37, -9.4], [38.4, -9.4], [38.4, -2.4], [36.4, -1.4], [36.4, 1.4], [38.4, 2.4], [38.4, 9.4], [37, 9.4], [34.5, 6.8], [32, 5.2], [29, 4.6], [26, 3.4], [24, 1.6]]), C[0]);
-  L.poly(J.pts([[26, -2], [29, -3.2], [32, -3.8], [34.5, -5.2], [36.6, -7.6], [36.6, -3], [35, -1.4], [35, 1.4], [36.6, 3], [36.6, 7.6], [34.5, 5.2], [32, 3.8], [29, 3.2], [26, 2]]), C[1]); L.poly(J.pts([[34.6, -7.4], [36.6, -7.6], [36.6, -3], [35, -1.6], [35, 1.6], [36.6, 3], [36.6, 7.6], [34.6, 7.4]]), C[2]);
-  L.poly(J.pts([[38.6, -1.5], [41, -1.5], [41, 1.5], [38.6, 1.5]]), C[1]); const b0 = J.at(23, 0); L.rect(R(b0[0]), R(b0[1]), 1, 1, IRON[0]);
-  if (heat > 1) { const g = J.at(32, 0); for (const [dx, dy] of [[-6, -11], [7, -10], [10, 4], [-4, 11]]) L.rect(R(g[0] + dx), R(g[1] + dy), heat > 2 ? 2 : 1, 1, FIRE[3]); }
+  haft(L, J, -6, 30, 1, IRON, { bands: [-3] });
+  // the brand: a flat plate square on the shaft's end, white at its face, red behind, black iron within a hand's breadth
+  if (heat) { const r0 = J.at(24, 0), r1 = J.at(30, 0); L.line(R(r0[0]), R(r0[1]), R(r1[0]), R(r1[1]), COAL[heat > 1 ? 3 : 2]); }
+  const F0 = heat > 2 ? FIRE[5] : heat > 1 ? FIRE[4] : heat ? COAL[4] : IRON[5], F1 = heat > 1 ? FIRE[2] : heat ? COAL[3] : IRON[4], F2 = heat ? COAL[2] : IRON[3];
+  L.poly(J.pts([[27, -2.4], [30, -2.4], [30, 2.4], [27, 2.4]]), IRON[2]);
+  L.poly(J.pts([[29.4, -8.6], [36.6, -8.6], [36.6, 8.6], [29.4, 8.6]]), IRON[0]);
+  L.poly(J.pts([[30, -8], [31.6, -8], [31.6, 8], [30, 8]]), IRON[2]); L.poly(J.pts([[31.6, -8], [33, -8], [33, 8], [31.6, 8]]), F2);
+  L.poly(J.pts([[33, -8], [34.4, -8], [34.4, 8], [33, 8]]), F1); L.poly(J.pts([[34.4, -8], [36, -8], [36, 8], [34.4, 8]]), F0);
 }
 // the brazier (frame px: its rim's middle): an iron basket of coals, its fire
 function brazier(L, q, fire, j, wicks, W, big) {
@@ -167,8 +166,8 @@ function paint(st, f) {
     const S = far ? SKIN_F : SKIN, el = ikp(sh, hand, 9.5, 9, 1).mid, d = sub(hand, el), l = hypot(d[0], d[1]) || 1, wr = add(hand, d, -2 / l);
     st.limb(L, sh, el, 4.6, 4, S, { belly: 0.24, bevel: 2.8, base: far ? 0.46 : 0.58, contrast: 0.6 });
     if (far) st.limb(L, el, wr, 3.8, 3, S, { belly: 0.2, bevel: 2.4, base: 0.46, contrast: 0.6 });
-    else { st.limb(L, el, wr, 4, 3.4, BLK, { belly: 0.14, bevel: 2.4, base: 0.5, contrast: 0.7, spec: true }); const cu = joint(P(el), angOf(P(el), P(wr)), 3); L.poly(cu.pts([[-2, -4.8], [1, -4.8], [1, 4.8], [-2, 4.8]]), BLK[4]); }   // the long gauntlet, its cuff above the elbow
-    st.stamp(L, mk('fist' + far, FIST, SP(far ? SKIN_F : BLK.slice(1))), [2, 2], hand);
+    else { st.limb(L, el, wr, 4.2, 3.6, APRON, { belly: 0.14, bevel: 2.4, base: 0.5, contrast: 0.6 }); const cu = joint(P(el), angOf(P(el), P(wr)), 3); L.poly(cu.pts([[-2, -5], [1.4, -5], [1.4, 5], [-2, 5]]), APRON[4]); L.poly(cu.pts([[-2, -5], [-1, -5], [-1, 5], [-2, 5]]), APRON[5]); for (const s of [4, 6.4]) { const a = cu.at(s, -2.6), b = cu.at(s + 0.8, 2.6); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), APRON[1]); } const m0 = P([(sh[0] + el[0]) / 2, (sh[1] + el[1]) / 2]); L.rect(R(m0[0]) - 1, R(m0[1]) - 1, 2, 1, COAL[2]); L.rect(R(m0[0]), R(m0[1]) + 1, 2, 1, SKIN[1]); L.px(R(m0[0]) - 2, R(m0[1]) + 2, COAL[3]); }   // the long gauntlet, its cuff above the elbow
+    st.stamp(L, mk('fist' + far, FIST, SP(far ? SKIN_F : APRON)), [2, 2], hand);
   };
   const leg = (L, hj, q, far) => {
     const B = far ? dim(RAG, 2) : RAG, an = [q[0] - 0.5, -3.5 - q[1]], kn = ikp(hj, an, 11, 11.5, -1).mid;

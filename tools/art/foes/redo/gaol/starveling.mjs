@@ -15,14 +15,16 @@ const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ?
 
 // its head (pivot: the nape): the mane over it, two lamp eyes, a lipless mouth and its teeth; v 0 shut, 1 open, 2 wide, jaws apart
 const HEADS = [0, 1, 2].map((v) => grid(`
-  .hhHhh.....
-  hhHh4555...
-  hHh45${['44', 'EE', 'EE'][v]}54..
-  hh455${['mm', 'EW', 'WW'][v]}554.
-  hHh4555545.
-  .hh34m${v > 1 ? 'mmm' : 'tm4'}..
-  ..hh34${v > 1 ? 'tmt' : '44.'}..
-  ...hh.${v > 1 ? '344' : '...'}..`, { h: HAIR[1], H: HAIR[3], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], t: D.bone[5], E: EYE[4], W: EYE[5] }));
+  ....hhhhH....
+  ..hhHh45555..
+  .hHhh4mm${['m', 'E', 'E'][v]}55..
+  hhHh45m${['mm', 'EW', 'WW'][v]}554.
+  hHhh4555555..
+  hhh344${v > 0 ? 'tmtmt' : '44m44'}..
+  .hh34${v > 1 ? 'mmmmm' : '44444'}...
+  .hhh34${v > 1 ? 'ttt' : '444'}4...
+  ..hh.h344....
+  ..h..h.......`, { h: HAIR[1], H: HAIR[3], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], t: D.bone[5], E: EYE[4], W: EYE[5] }));
 
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 5; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 2) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
@@ -34,23 +36,23 @@ function paint(st, f, p) {
   const { P } = st, ox = st.frame.ox, oy = st.frame.oy, W = (q) => [q[0] - ox, q[1] - oy], j = f.j;
   const limb = (L, root, foot, hand, far, free) => {
     const T = free || [foot[0], -1 - foot[1]], Sk = far ? SKIN_F : SKIN, mid = ikp(root, T, 8.5, 9.5, hand ? 1 : -1).mid, jt = free ? mid : hand ? [root[0] - 3 + (T[0] - root[0] - 6) * 0.2, root[1] - 7] : [root[0] + 5 + (T[0] - root[0] + 5) * 0.3, root[1] - 6];   // the joint stands above the back
-    st.limb(L, root, jt, 2, 1.5, Sk, { belly: 0.2, bevel: 1.2, base: 0.6, contrast: 0.6 }); st.limb(L, jt, T, 1.6, 1.1, Sk, { belly: 0.1, bevel: 1, base: 0.6, contrast: 0.6 });
-    const k = P(jt).map(R); L.rect(k[0] - 1, k[1] - 1, 3, 2, Sk[4]); L.px(k[0], k[1] - 2, Sk[5]);
-    const q = P(T).map(R), d = hand ? 1 : 1; L.rect(q[0] - 1, q[1] - 1, 4, 2, Sk[3]); for (const dx of [2, 4]) { L.px(q[0] + dx * d, q[1], Sk[4]); L.px(q[0] + (dx + 1) * d, q[1] + (free ? 1 : 0), D.bone[5]); }   // hooked nails
+    st.limb(L, root, jt, hand ? 1.6 : 2.1, hand ? 1.2 : 1.5, Sk, { belly: 0.2, bevel: 1.2, base: 0.6, contrast: 0.6 }); st.limb(L, jt, T, hand ? 1.3 : 1.6, hand ? 1 : 1.1, Sk, { belly: 0.1, bevel: 1, base: 0.6, contrast: 0.6 });
+    const k = P(jt).map(R); L.rect(k[0] - 1, k[1] - 2, 3, 3, Sk[5]); L.px(k[0] + 1, k[1], Sk[3]);
+    const q = P(T).map(R), d = hand ? 1 : 1; L.rect(q[0] - 1, q[1] - 1, 4, 2, Sk[3]); if (hand) { L.px(q[0] + 3, q[1] - 2, Sk[4]); L.px(q[0] + 4, q[1] - 3, D.bone[5]); L.px(q[0] + 1, q[1] + 1, Sk[4]); } for (const dx of [2, 4]) { L.px(q[0] + dx * d, q[1], Sk[4]); L.px(q[0] + (dx + 1) * d, q[1] + (free ? 1 : 0), D.bone[5]); }   // hooked nails
   };
   st.part((L) => { limb(L, add(p.hip, [4, -1]), p.ff, false, true, p.up.ff); limb(L, add(p.sh, [3, -1]), p.fh, true, true, p.up.fh); });
   // ---- the trunk: a spine and the ribs hung off it, a rag at the loins
   st.part((L) => {
     const a = P(p.hip), b = P(p.sh), m = mix(a, b, 0.5), bel = add(m, [0, 3]);
     sculpt(L, [add(a, [-2, -2.6]), add(m, [0, -3.4]), add(b, [2, -3]), add(b, [3, 2]), add(mix(a, b, 0.72), [0, 5]), add(bel, [-2, 1.4]), add(a, [-1, 3])], SKIN, { bevel: 2, base: 0.56, contrast: 0.66 });
-    for (let k = 0; k < 4; k++) { const q = mix(a, b, 0.5 + k * 0.12); L.line(R(q[0]), R(q[1] - 1), R(q[0] - 1), R(q[1] + 3), SKIN[1]); } for (let k = 0; k < 6; k++) { const q = mix(a, b, 0.08 + k * 0.17).map(R); L.px(q[0], q[1] - 3, SKIN[5]); }
+    for (let k = 0; k < 4; k++) { const q = mix(a, b, 0.5 + k * 0.12); L.line(R(q[0]), R(q[1] - 1), R(q[0] - 1), R(q[1] + 3), SKIN[1]); } for (let k = 0; k < 7; k++) { const q = mix(a, b, 0.06 + k * 0.14).map(R); L.rect(q[0], q[1] - 3, 2, 1, SKIN[5]); L.px(q[0], q[1] - 2, SKIN[1]); if (k > 2) L.line(q[0] + 1, q[1] - 1, q[0], q[1] + 1, SKIN[2]); }
     L.poly([add(a, [-3, -2]), add(a, [3, -2.6]), add(a, [2, 4]), add(a, [-2, 5]), add(a, [-4, 2])], RAGC[2]); L.line(R(a[0] - 3), R(a[1] - 2), R(a[0] + 3), R(a[1] - 3), RAGC[4]);
   }, { sep: SKIN[0] });
   st.part((L) => { limb(L, p.hip, p.nf, false, false, p.up.nf); }, { sep: SKIN[0] });
   // ---- the mane down its neck and shoulders, the head low before them, the collar
-  const hq = add(add(p.sh, [5, 1]), p.head);
-  st.part((L) => { const s = P(p.sh), h = P(hq); L.poly([add(h, [0, -5]), add(h, [3, -3]), add(s, [1, 5]), add(s, [-4, 7]), add(s, [-9, 2]), add(s, [-6, -4]), add(s, [-1, -5])], HAIR[1]); for (const [dx, dy] of [[-6, 3], [-3, 6], [0, 5]]) L.line(R(s[0] + dx), R(s[1] + dy - 6), R(s[0] + dx - 1), R(s[1] + dy), HAIR[3]); L.rect(R(mix(s, h, 0.7)[0]) - 1, R(mix(s, h, 0.7)[1]) - 2, 2, 5, IRON[3]); L.px(R(mix(s, h, 0.7)[0]) - 1, R(mix(s, h, 0.7)[1]) - 2, IRON[5]); }, { sep: HAIR[0] });
-  st.part((L) => st.stamp(L, HEADS[p.eyes], [1, 4], hq), { sep: SKIN[0] });
+  const hq = add(add(p.sh, [5, -1]), p.head);
+  st.part((L) => { const s = P(p.sh), h = P(hq); L.poly([add(h, [0, -6]), add(h, [2, -3]), add(s, [3, 3]), add(s, [0, 5]), add(s, [-3, 1]), add(s, [-1, -4])], HAIR[1]); for (const [dx, dy] of [[-1, 3], [1, 5]]) L.line(R(s[0] + dx), R(s[1] + dy - 6), R(s[0] + dx - 1), R(s[1] + dy), HAIR[3]); L.rect(R(mix(s, h, 0.7)[0]) - 1, R(mix(s, h, 0.7)[1]) - 2, 2, 5, IRON[3]); L.px(R(mix(s, h, 0.7)[0]) - 1, R(mix(s, h, 0.7)[1]) - 2, IRON[5]); }, { sep: HAIR[0] });
+  st.part((L) => st.stamp(L, HEADS[p.eyes], [1, 6], hq), { sep: SKIN[0] });
   st.part((L) => { limb(L, p.sh, p.nh, true, false, p.up.nh); }, { sep: SKIN[0] });
   if (f.live) st.hit(add(p.sh, [0, 0]), add(hq, [12, 2]), 7);
   if (p.dust) st.part((L) => { puff(L, P([-12, -1]), 5, j, DUSTC); puff(L, P([12, -1]), 5, j + 3, DUSTC); });

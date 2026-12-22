@@ -8,7 +8,7 @@ import { ribbon, band } from '../../../rig.mjs';
 
 const K = { w: 11, h: 70 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
-const SKIN = dim(D.skin, 1), SACK = D.sack, IRON = ENV.iron, RUST = G.copper, GRIME = G.ash, DUSTC = [ENV.bark[3], ENV.bark[4], D.hemp[3]];
+const SKIN = dim(D.skin, 1), SACK = G.ash, IRON = ENV.iron, RUST = G.copper, GRIME = G.ash, DUSTC = [ENV.bark[3], ENV.bark[4], D.hemp[3]];
 const SKIN_F = dim(SKIN, 2);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
@@ -20,17 +20,16 @@ const HEADS = [0, 1, 2].map((v) => grid(`
   ..344555555555..
   ..344555555555..
   .3mmmmmmmmm555..
-  .33mm${['mm', 'mW', 'WW'][v]}mm5555.
-  .334455555s555..
-  .3345555s55555..
+  .33mm${['mm', 'mW', 'WW'][v]}mm55554
+  3s34455555s55555
+  3334555s5555s54.
   kkKKKKKKKKKKKKk.
   .KiIiIiIiIiIiK..
-  .KiIiIiIiIiIiK..
   kkKKKKKKKKKKKKk.
-  .3344555555554..
-  ..334455555554..
-  ...3344555555...
-  ....33444444....`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], W: D.skin[5], s: SKIN[1], k: IRON[1], K: IRON[3], i: IRON[0], I: IRON[5] }));
+  .33445555555555.
+  ..3344555555555s
+  ...334455555555.
+  ....3344444444..`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], W: D.skin[5], s: SKIN[1], k: IRON[1], K: IRON[3], i: IRON[0], I: IRON[5] }));
 
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
@@ -48,10 +47,10 @@ function paint(st, f, p) {
   const arm = (L, S, T, far) => {
     const el = ikp(S, T, 14, 14, 1).mid, Sk = far ? SKIN_F : SKIN;
     st.limb(L, S, el, 5.6, 4.4, Sk, { belly: 0.3, at: 0.36, bevel: 3, base: 0.58, contrast: 0.66 }); st.limb(L, el, T, 5, 3.6, Sk, { belly: 0.32, at: 0.26, bevel: 2.6, base: 0.58, contrast: 0.66 });
-    const J = joint(P(T), angOf(P(el), P(T)), 5); L.poly(J.pts([[-6, -4], [-2, -4.2], [-2, 4.2], [-6, 4]]), (x, y) => (J.st(x, y)[1] < -1 ? IRON[far ? 3 : 4] : IRON[far ? 1 : 2])); for (const t of [-2, 2]) { const q = J.at(-4, t).map(R); L.px(q[0], q[1], IRON[5]); }   // the manacle
+    const J = joint(P(T), angOf(P(el), P(T)), 5); L.poly(J.pts([[-8.4, -5], [-2, -5.2], [-2, 5.2], [-8.4, 5]]), (x, y) => (J.st(x, y)[1] < -2 ? IRON[far ? 3 : 4] : J.st(x, y)[1] > 3 ? IRON[far ? 0 : 1] : IRON[far ? 1 : 2])); for (const t of [-3, 0, 3]) { const q = J.at(-5, t).map(R); L.px(q[0], q[1], IRON[5]); } chain(L, J.at(-5, 5.4), add(J.at(-5, 5.4), [0, 7]), 0);   // the manacle
     if (!far) { const r = J.at(-4, 5.4).map(R); L.rect(r[0] - 2, r[1], 5, 4, IRON[3]); L.rect(r[0] - 1, r[1] + 1, 3, 2, IRON[0]); L.px(r[0] - 2, r[1], IRON[5]); }   // the wall-ring, still on it
-    sculpt(L, J.pts([[-2, -3.6], [3.6, -4], [5.6, 0], [3.6, 4], [-2, 3.6]]), Sk, { bevel: 1.6, base: 0.64, contrast: 0.5 }); for (const t of [-2.2, 0, 2.2]) { const q = J.at(4.4, t).map(R); L.px(q[0], q[1], Sk[5]); L.px(q[0] - 1, q[1] + 1, Sk[1]); }
-    return W(J.at(-5, 4));
+    sculpt(L, J.pts([[-2, -3.6], [3.6, -4], [5.6, 0], [3.6, 4], [-2, 3.6]]), Sk, { bevel: 1.6, base: 0.64, contrast: 0.5 }); for (const t of [-2.2, 0, 2.2]) { const q = J.at(4.4, t).map(R); L.rect(q[0], q[1], 2, 1, far ? Sk[5] : D.skin[5]); L.px(q[0] - 1, q[1] + 1, Sk[1]); }
+    return W(add(J.at(-5, 5.4), [0, 7]));
   };
   st.part((L) => { wF = arm(L, SF, TF, true); });
   if (p.whip) st.part((L) => { for (const [h, k] of [[TF, 0], [TN, 1]]) { const e = [h[0] + p.whip[0] - k * 6, p.whip[1] - k * 2]; chain(L, P(h), P(e), p.whip[2] || 0); const q = P(e).map(R); L.rect(q[0] - 2, q[1] - 2, 5, 4, IRON[3]); L.px(q[0] - 2, q[1] - 2, IRON[5]); } });
@@ -74,8 +73,8 @@ function paint(st, f, p) {
     const c0 = JT.at(24, 8), c1 = JT.at(18, 9.6); L.line(R(c0[0]), R(c0[1]), R(c1[0]), R(c1[1]), SKIN[1]);
   }, { sep: SKIN[0] });
   // ---- the head, sunk between the shoulders
-  const N = add(wT(31, 5), [p.nod * 0.14, p.nod * 0.1]);
-  st.part((L) => { tube(L, [P(wT(29, 3)), P(add(N, [0, -1]))], 5, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [6, 15], N); }, { sep: SKIN[0] });
+  const N = add(wT(29.4, 5.6), [p.nod * 0.14, p.nod * 0.1]);
+  st.part((L) => { tube(L, [P(wT(29, 3)), P(add(N, [0, -1]))], 5, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [6, 14], N); }, { sep: SKIN[0] });
   st.part((L) => { wN = arm(L, SN, TN, false); }, { sep: SKIN[0] });
   if (p.arc) st.under((L) => smear(L, p.arc.map(P), 12, [SKIN[1], SKIN[2], IRON[3], IRON[5]], { side: p.arcSide || -1 }));
   if (p.slab) st.part((L) => { const q = P(p.slab); sculpt(L, [add(q, [-8, -3]), add(q, [-5, -6]), add(q, [6, -6.6]), add(q, [9, -2]), add(q, [7, 4]), add(q, [-6, 4.4])], ENV.stone, { bevel: 2, base: 0.5, contrast: 0.6 }); });
@@ -93,7 +92,7 @@ function heap(st, f, o) {
     const m = sculpt(L, [[-10, -1], [-10, -14 - u], [2, -19 - u], [16, -17 - u], [24, -10], [26, -1]].map(P), SKIN, { bevel: 6, base: 0.56, contrast: 0.7 }); for (const [x0, x1] of [[-4, 4], [8, 16]]) { const a = P([x0, -16 - u]).map(R), b = P([x1, -11 - u]).map(R); if (m.a(a[0], a[1]) && m.a(b[0], b[1])) L.line(a[0], a[1], b[0], b[1], SKIN[1]); }
     st.limb(L, [20, -9], [32, -4], 5, 3.6, SKIN, { belly: 0.3, bevel: 2.6, base: 0.58, contrast: 0.66 }); const q = P([33, -4]); L.poly([add(q, [-3, -4]), add(q, [1, -4]), add(q, [1, 4]), add(q, [-3, 4])], IRON[3]); sculpt(L, [add(q, [1, -3]), add(q, [7, -3]), add(q, [8, 3]), add(q, [1, 3])], SKIN, { bevel: 1.4, base: 0.62, contrast: 0.5 });
   }, { sep: SKIN[0] });
-  st.part((L) => st.stamp(L, HEADS[0], [6, 15], [26, -2 - u]), { sep: SKIN[0] });
+  st.part((L) => st.stamp(L, HEADS[0], [6, 14], [26, -2 - u]), { sep: SKIN[0] });
   if (o.dust) st.part((L) => { puff(L, P([-46, -1]), 9, f.j, DUSTC); puff(L, P([40, -1]), 8, f.j + 4, DUSTC); });
   return st.done({ anch: { chN: [34, -3], chF: [30, -2], sackN: [-8, -3], sackF: [-18, -3], ward: [0, -10] } });
 }

@@ -72,6 +72,7 @@ function paint(st, f, p) {
   // ---- the trunk: a barrel chest gone to belly, scars across it; the belt, the basket behind his hip
   st.part((L) => {
     const m = sculpt(L, JT.pts([[0, -7], [8, -8.6], [18, -9.2], [25, -7.6], [28.4, -2], [27, 5], [22, 9.4], [14, 13.4], [5, 13], [-1, 10], [0, 6]]), SKIN, { bevel: 5, base: 0.56, contrast: 0.66, dome: 0.1 });
+    L.poly(JT.pts([[2, -8.2], [10, -9], [20, -9.2], [26, -7.4], [27.6, -2.6], [20, -0.6], [9, -1.4], [2, -2.6]]), (x, y) => (m.a(x, y) ? ((x + y) & 1 || JT.st(x, y)[1] < -5 ? SKIN_F[3] : SKIN_F[4]) : 0));
     for (const [s0, t0, s1, t1] of [[22, -7, 17, -3], [15, -8, 11, -5], [9, -8.6, 5, -6]]) { const a = JT.at(s0, t0).map(R), b = JT.at(s1, t1).map(R); if (m.a(a[0], a[1]) && m.a(b[0], b[1])) { L.line(a[0], a[1], b[0], b[1], SKIN[1]); L.line(a[0], a[1] - 1, b[0], b[1] - 1, SKIN[5]); } }
     const bk = JT.at(4, -9.6).map(R); L.rect(bk[0] - 3, bk[1], 6, 7, WICKER[1]); for (let y = 1; y < 7; y += 2) L.rect(bk[0] - 3, bk[1] + y, 6, 1, WICKER[0]); L.rect(bk[0] - 4, bk[1] - 1, 8, 2, WICKER[2]);
     L.poly(JT.pts([[1, -8.4], [4.4, -9], [4, 11], [0.6, 10.6]]), (x, y) => (JT.st(x, y)[0] > 2.8 ? BOOT[4] : BOOT[2]));
@@ -89,7 +90,7 @@ function paint(st, f, p) {
   st.part((L) => { tube(L, [P(wT(27, 1.6)), P(add(N, [0, -1]))], 4.4, SKIN, 2, { flat: true }); st.stamp(L, HOODS[p.eyes], [6, 13], N); }, { sep: HOOD[0] });
   // ---- the axe (when it is before him) and the near arm on it
   if (!axeBack) st.part(drawAxe, { sep: STEEL[0] });
-  st.part((L) => { const c = P(SN); sculpt(L, [add(c, [-5, -3]), add(c, [0, -6]), add(c, [5.4, -3]), add(c, [6, 3]), add(c, [0, 5.4]), add(c, [-5, 3])], SKIN, { bevel: 3, base: 0.66, contrast: 0.64 }); arm(L, SN, TN, false); }, { sep: SKIN[0] });
+  st.part((L) => { const c = P(SN); sculpt(L, [add(c, [-7, -3]), add(c, [-1, -7.4]), add(c, [5.4, -4]), add(c, [6.4, 3]), add(c, [0, 6.4]), add(c, [-7, 3.4])], SKIN, { bevel: 3, base: 0.66, contrast: 0.64 }); arm(L, SN, TN, false); }, { sep: SKIN[0] });
   if (p.arc) st.under((L) => smear(L, p.arc.map(P), 12, [STEEL[2], STEEL[4], STEEL[5], STEEL[6]], { side: p.arcSide || -1 }));
   if (p.sparks) st.part((L) => { const q = P([edgeW[0], -1]).map(R); for (let i = 0; i < 5; i++) { const dx = -3 - i * 3 - ((j + i) & 1) * 2, dy = -1 - ((i * 3 + j) % 5); L.rect(q[0] + dx, q[1] + dy, 2, 1, ENV.flame[i & 1 ? 3 : 4]); } L.rect(q[0] - 2, q[1] - 1, 3, 2, ENV.flame[5]); });
   if (f.live) { st.hit(headW, edgeW, 9); st.hit(mix(TN, headW, 0.6), headW, 7); }

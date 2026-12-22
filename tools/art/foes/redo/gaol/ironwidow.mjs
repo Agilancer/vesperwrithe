@@ -12,18 +12,21 @@ const GLOW = new Set([RED[4], FIRE[2], FIRE[3]]);
 
 // her face, cast in the iron (pivot: its chin): shut eyes, a small mouth, rust run from the eyes
 const FACE = grid(`
-  ..4554.
-  .455554
-  .4mm5mm
-  .45r55r
-  .445r54
-  ..4mm4.
-  ..3443.`, { 3: IRON[3], 4: IRON[4], 5: IRON[5], m: IRON[0], r: RUST[3] });
+  ..5665..
+  .566665.
+  .5m66m5.
+  .5mm6mm.
+  .56r66r.
+  .566r65.
+  .5666r5.
+  ..5mm5..
+  ..5665..
+  ...55...`, { 5: STEEL[4], 6: STEEL[6], m: IRON[0], r: RUST[3] });
 
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
 }
-const SHELL = [[3, -8], [10, -9.6], [24, -10], [33, -8.6], [38, -9.4], [45, -7.4], [50, -3.4], [51.4, 1], [48.6, 5.4], [43, 7], [39.6, 6], [33, 8.4], [24, 9.6], [10, 8.6], [3, 7]];
+const SHELL = [[3, -9.8], [9, -11], [18, -9.4], [26, -7.4], [33, -8.8], [38, -9.6], [45, -7.4], [50, -3.4], [51.4, 1], [48.6, 5.4], [43, 7], [39.6, 6], [33, 8.6], [26, 7.2], [18, 9.2], [9, 10.4], [3, 8.8]];
 // a foot: a stub of iron with three claws (frame px)
 function foot(L, q, far) { const I = far ? dim(IRON, 1) : IRON; sculpt(L, [add(q, [-3, -5]), add(q, [3, -5]), add(q, [5, -1]), add(q, [5, 0]), add(q, [-4, 0])], I, { bevel: 1.4, base: 0.5, contrast: 0.6 }); for (const dx of [1, 4, 7]) L.poly([add(q, [dx - 1.4, -2]), add(q, [dx + 1.6, 0]), add(q, [dx - 1.4, 0])], I[4]); }
 
@@ -32,7 +35,7 @@ const base = () => ({ x: 0, y: 0, lean: 0, sq: 1, open: 0, glow: 0, feet: [5, -4
 function paint(st, f, p) {
   const { P } = st, ox = st.frame.ox, oy = st.frame.oy, W = (q) => [q[0] - ox, q[1] - oy], j = f.j;
   const J = joint(P([p.x, -4 - p.y]), 180 - p.lean, 2), A = (s, t) => J.at(s * p.sq, t * (2 - p.sq)), wA = (s, t) => W(A(s, t));
-  st.part((L) => { foot(L, P([p.x + p.feet[1], -p.fy[1]]), true); });
+  st.part((L) => { foot(L, P([p.x + p.feet[1], -p.fy[1] - p.y]), true); });
   // ---- the door, swung out before her (drawn first when it is wide, so its inside shows past her)
   const o = p.open, hinge = [[6, 9], [38, 8]];
   const door = (L) => {
@@ -50,7 +53,7 @@ function paint(st, f, p) {
     for (const [s0, t, n] of [[40, -6, 14], [28, -8, 9], [22, 3, 12], [44, 0, 8]]) for (let k = 0; k < n; k++) { const q = A(s0 - k, t + ((k * 7) % 3 === 0 ? 0.6 : 0)).map(R); if (m.a(q[0], q[1]) && k % 5 !== 4) L.px(q[0], q[1], RUST[k < 3 ? 3 : 2]); }   // rust weeping down her
     for (const t of [-6, -2.6]) { const a = A(46, t).map(R), b = A(34, t - 2.4).map(R); L.line(a[0], a[1], b[0], b[1], IRON[1]); }   // the folds of the veil, cast in
     const gl = A(47, -5.4).map(R); L.rect(gl[0], gl[1], 2, 3, IRON[5]); const g2 = A(26, -8).map(R); L.rect(g2[0], g2[1], 1, 5, IRON[5]);
-    st.stamp(L, FACE, [3, 6], wA(41, 4.6));
+    st.stamp(L, FACE, [3, 9], wA(38, 5));
     if (o > 0.15) {   // the hollow: dark, red-lit, a row of spikes down its far side
       const h = [A(8, 3), A(36, 2.6), A(37, 8), A(7, 8.4)]; L.poly(h, (x, y) => (m.a(x, y) ? (p.glow > 1 ? RED[2] : RED[1]) : 0));
       if (p.glow) { const c = A(22, 5.6); L.poly([add(c, [-2, -9]), add(c, [2, -6]), add(c, [3, 6]), add(c, [-1, 9]), add(c, [-3, 2])], (x, y) => (m.a(x, y) ? (p.glow > 2 ? FIRE[2] : RED[3]) : 0)); if (p.glow > 2) L.rect(R(c[0]), R(c[1] - 3), 2, 6, FIRE[3]); }
@@ -58,7 +61,7 @@ function paint(st, f, p) {
     } else { const a = A(6, 9).map(R), b = A(38, 8).map(R); L.line(a[0], a[1], b[0], b[1], IRON[0]); L.line(a[0] - 1, a[1], b[0] - 1, b[1], IRON[4]); }   // the seam of the door, shut
   }, { sep: IRON[0] });
   st.part(door, { sep: IRON[0] });
-  st.part((L) => foot(L, P([p.x + p.feet[0], -p.fy[0]]), false), { sep: IRON[0] });
+  st.part((L) => foot(L, P([p.x + p.feet[0], -p.fy[0] - p.y]), false), { sep: IRON[0] });
   if (p.clang) st.part((L) => { const q = P(wA(26, 12)).map(R); for (const [dx, dy] of [[2, -4], [5, -1], [3, 3], [7, -6], [8, 2]]) { L.px(q[0] + dx, q[1] + dy, FIRE[4]); L.px(q[0] + dx * 2, q[1] + dy * 2, FIRE[3]); } });
   if (p.arc) st.under((L) => smear(L, p.arc.map(P), 9, [IRON[1], IRON[3], IRON[4], STEEL[6]], { side: -1 }));
   if (f.live) { st.hit(wA(6, 10), wA(38, 12 + o * 12), 8); }
@@ -86,7 +89,7 @@ function poseOf(f) {
   if (name === 'idle') { p.lean = T([0, 1, 2, 1, 0, -1, -2, -1], j); p.open = T([0, 0, 0, 0.12, 0.12, 0, 0, 0], j); }
   else if (name === 'hop' || name === 'jump' || name === 'land') {
     const k = name === 'jump' ? [0, 2, 3][j] : name === 'land' ? [4, 5][j] : j;
-    p.sq = T([0.86, 1.08, 1.04, 1, 0.84, 0.94], k); p.lean = T([6, 10, 4, -4, 2, 0], k); p.y = T([0, 2, 5, 3, 0, 0], k); p.fy = T([[0, 0], [0, 0], [3, 2], [1, 3], [0, 0], [0, 0]], k); p.feet = T([[5, -4], [4, -5], [7, -2], [8, 0], [6, -5], [5, -4]], k); p.dust = k === 4;
+    p.sq = T([0.86, 1.08, 1.04, 1, 0.84, 0.94], k); p.lean = T([6, 10, 4, -4, 2, 0], k); p.y = T([0, 2, 5, 3, 0, 0], k); p.fy = T([[0, 0], [0, 0], [0, 1], [1, 0], [0, 0], [0, 0]], k); p.feet = T([[5, -4], [4, -5], [7, -2], [8, 0], [6, -5], [5, -4]], k); p.dust = k === 4;
   } else if (name === 'clamp') {   // the door thrown wide on its spikes (held); a lunge, and it comes shut on him
     p.open = T([0.3, 0.7, 1, 1, 1, 0.5, 0, 0, 0, 0], j); p.glow = T([1, 2, 3, 3, 3, 2, 0, 0, 0, 0], j); p.lean = T([-2, -5, -8, -8, -6, 8, 12, 8, 3, 0], j); p.sq = T([1, 1, 1.02, 1.02, 0.94, 1.04, 0.92, 0.96, 1, 1], j); p.y = T([0, 0, 0, 0, 0, 3, 0, 0, 0, 0], j); p.clang = j === 6; p.dust = j === 6;
     if (j === 5) p.arc = [[10, -46], [20, -40], [24, -28], [24, -14]];

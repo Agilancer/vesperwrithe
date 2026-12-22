@@ -24,17 +24,17 @@ const HEAD = [
   '..kkkssSSSSSS',
   '.kkkssShhhhSS',
   '.kkkssSSeESSnn',
-  '.kk.ssSSSSSnnnn',
-  '.k..sbSSSooSnn',
-  '....bbbSSSSS',
-  '.....bbbbSS',
-  '......bbbb'];
+  '.kk.ssSSSSSSnn',
+  '.k..sbSSSooSS',
+  '....bbtStStSS',
+  '....bbbtStSSS',
+  '.....bbbbSSS'];
 const TILT = { level: 0, down: 1, up: -1 };
 const cache = new Map();
 function head(tilt, eye) {
   const id = tilt + eye; let g = cache.get(id); if (g) return g;
   const n = HEAD.length, t = TILT[tilt], off = (i) => R(((n - 1) / 2 - i) * 0.3 * t);
-  g = grid(HEAD.map((r, i) => ('.'.repeat(3 + off(i)) + r).padEnd(22, '.')).join('\n'), { k: CAP[1], K: CAP[3], s: SKIN[2], S: SKIN[3], h: BLK[0], e: BLK[0], E: eye > 1 ? FIRE[4] : eye ? SKIN[5] : SKIN[2], n: SKIN[4], b: SKIN[1], o: BLK[1] });
+  g = grid(HEAD.map((r, i) => ('.'.repeat(3 + off(i)) + r).padEnd(22, '.')).join('\n'), { k: CAP[1], K: CAP[3], s: SKIN[2], S: SKIN[3], h: BLK[0], e: BLK[0], E: eye > 1 ? FIRE[4] : eye ? SKIN[5] : SKIN[2], n: SKIN[4], b: SKIN[1], t: SKIN[0], o: BLK[1] });
   g.pivot = [3 + 8 + off(n - 1), n - 1]; g.flap = [3 + 1 + off(7), 7];
   cache.set(id, g); return g;
 }
@@ -56,8 +56,10 @@ const FIST = `
 // the horn lantern hung from q (frame px): shut it glows amber through the horn; thrown open it is a white glare
 function lantern(L, q, glow, open) {
   const x = R(q[0]), y = R(q[1]);
-  L.rect(x - 1, y, 3, 2, BRASS[3]); L.rect(x - 3, y + 2, 7, 1, BRASS[5]); L.rect(x - 3, y + 3, 7, 8, BRASS[2]); L.rect(x - 2, y + 4, 5, 6, glow ? FIRE[open ? 4 : 2] : CAP[1]);
-  if (glow) { L.rect(x - 1, y + 5, 3, 4, FIRE[open ? 5 : 3]); L.px(x, y + 7, FIRE[open ? 5 : 4]); } L.rect(x - 3, y + 3, 1, 8, BRASS[4]); if (!open) L.rect(x, y + 3, 1, 8, BRASS[3]); L.rect(x - 3, y + 11, 7, 1, BRASS[4]);
+  L.rect(x - 1, y - 1, 3, 1, BRASS[5]); L.rect(x - 1, y + 1, 3, 1, BRASS[3]); L.px(x - 1, y, BRASS[4]); L.px(x + 1, y, BRASS[4]);                       // its ring
+  L.poly([[x - 1, y + 2], [x + 2, y + 2], [x + 4, y + 5], [x - 3, y + 5]], BLK[2]); L.rect(x - 4, y + 5, 9, 1, BRASS[5]);                                   // its cap
+  L.rect(x - 3, y + 6, 7, 6, glow ? FIRE[open ? 4 : 3] : CAP[1]); if (glow) { L.rect(x - 1, y + 7, 3, 4, FIRE[5]); L.rect(x - 2, y + 10, 5, 2, FIRE[2]); }
+  for (const dx of open ? [-3, 3] : [-3, 0, 3]) L.rect(x + dx, y + 6, 1, 6, BLK[1]); L.rect(x - 4, y + 12, 9, 1, BRASS[4]); L.rect(x - 3, y + 13, 7, 1, BLK[2]);   // its bars, its foot
   if (open) {
     // the glare: rays of unequal length, a hot heart
     const c = [x + 1, y + 7]; for (let i = 0; i < 11; i++) { const a = (i / 11) * Math.PI * 2 + 0.2, r0 = 6, r1 = (open > 1 ? 15 : 9) + ((i * 7) % 3) * (open > 1 ? 6 : 3); L.line(R(c[0] + Math.cos(a) * r0), R(c[1] + Math.sin(a) * r0), R(c[0] + Math.cos(a) * r1), R(c[1] + Math.sin(a) * r1), FIRE[i & 1 ? 4 : 3]); if (i & 1) L.line(R(c[0] + Math.cos(a) * r0) + 1, R(c[1] + Math.sin(a) * r0), R(c[0] + Math.cos(a) * (r1 - 3)) + 1, R(c[1] + Math.sin(a) * (r1 - 3)), FIRE[5]); }
@@ -180,12 +182,16 @@ function paint(st, f) {
       M.poly(JT.pts([[-0.2, -8], [2, -8], [2, 8], [-0.2, 8]]), (x2, y2) => BLK[JT.st(x2, y2)[0] > 1.1 ? 3 : 1]);
     });
     const bq = JT.at(1, 4); L.rect(R(bq[0]) - 1, R(bq[1]) - 1, 3, 3, BRASS[4]); L.px(R(bq[0]) - 1, R(bq[1]) - 1, BRASS[6]);
+    // the great ring of keys at his near hip
+    { const c = JT.at(-4, 0), cx = R(c[0]), cy = R(c[1]); for (let k = 0; k < 4; k++) { const x = cx - 5 + k * 3, y = cy + 3, len = 7 + ((k * 3) & 3); L.rect(x, y, 2, len, IRON[k & 1 ? 5 : 4]); L.rect(x + 2, y + len - 3, 2, 1, IRON[6]); L.rect(x + 2, y + len - 1, 2, 1, IRON[6]); L.rect(x - 1, y - 1, 4, 2, IRON[3]); } for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; L.rect(R(cx + Math.cos(a) * 5), R(cy + Math.sin(a) * 5), 2, 2, IRON[Math.sin(a) < 0 ? 6 : 4]); } }
   }, { sep: JERK[0] });
   // ---- the head
   st.part((L) => { L.blit(G0, hx, hy); }, { sep: BLK[0] });
   // ---- the catchpole, the near arm over it
   st.part((L) => { pole(L, JS, p.open); if (p.glint) { const g = JS.at(66, 0); L.rect(R(g[0]) - 2 - p.glint, R(g[1]), 5 + p.glint * 2, 1, IRON[6]); L.rect(R(g[0]), R(g[1]) - 2 - p.glint, 1, 5 + p.glint * 2, IRON[6]); } }, { sep: WOOD[0] });
   st.part((L) => arm(L, shN, p.nh, 0), { sep: JERK[0] });
+  // the lantern's warmth on his near forearm and his chin
+  if (!p.lampOff && p.glow) st.part((L) => { const el = P(ikp(shN, p.nh, 9.5, 9.5, 1).mid), h = P(p.nh); L.line(R(el[0]) + 1, R(el[1]) - 3, R(h[0]) - 1, R(h[1]) - 3, FIRE[2]); L.rect(hx + 13, hy + 8, 2, 1, FIRE[3]); L.rect(hx + 12, hy + 9, 2, 1, FIRE[2]); });
   // the lantern, hung from the far fist out in front of everything
   if (!p.lampOff) st.part((L) => { const q = P(p.fh); st.stamp(L, mk('fistL', FIST, SP(SKIN_F)), [2, 2], p.fh); lantern(L, [q[0] + (p.sway || 0), q[1] + 2], p.glow, p.flash); }, { sep: BLK[0] });
 

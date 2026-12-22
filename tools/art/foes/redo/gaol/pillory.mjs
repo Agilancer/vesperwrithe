@@ -14,26 +14,33 @@ const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ?
 
 // his head, out through the board (pivot: the nape, in the hole): matted hair, a gaunt face, one wide eye, the mouth open
 const HEADS = [0, 1, 2].map((v) => grid(`
-  .hhhHhhHh.
-  hhHhHh54h.
-  hHhh4555hH
-  hh45m${['m', 'W', 'W'][v]}545.
-  hH4555554.
-  .h345${v > 1 ? 'mm' : 'm5'}5..
-  .hh34${v > 1 ? 'mm' : '45'}5..
-  ..hh344...
-  ...h.h....`, { h: HAIR[1], H: HAIR[3], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], W: SKIN[5] }));
+  .hhHhhHh...
+  hhHhHhhhH..
+  hHhh455hh..
+  hhmmmmm5h..
+  hH4m${['m', 'W', 'W'][v]}5545h.
+  hh4555554h.
+  .h345${v > 1 ? 'mm' : 'm5'}5.h.
+  .hh34${v > 0 ? 'mm' : '45'}5.h.
+  ..hh344....
+  ...h.h.....`, { h: HAIR[1], H: HAIR[3], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], W: SKIN[5] }));
 
 function puff(L, q, r, seed, Rp) {
   for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
 }
 // the board in its frame (s along it, t through it, +t its face): oak, an iron strap at each end, nails, old fruit
 function board(L, J) {
-  const m = sculpt(L, J.pts([[-17, -4], [17, -4], [17, 4.4], [-17, 4.4]]), OAK, { bevel: 2, base: 0.5, contrast: 0.6 });
-  L.poly(J.pts([[-17, 1.6], [17, 1.6], [17, 4.4], [-17, 4.4]]), (x, y) => (m.a(x, y) ? OAK[4] : 0)); for (const s of [-9, -2, 6, 12]) { const a = J.at(s, 1.6), b = J.at(s + 3, 4.4); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), OAK[2]); }   // its face, the grain across it
-  for (const s of [-15, 15]) { L.poly(J.pts([[s - 1.6, -4.4], [s + 1.6, -4.4], [s + 1.6, 4.8], [s - 1.6, 4.8]]), IRON[2]); for (const t of [-2, 3]) { const q = J.at(s, t).map(R); L.px(q[0], q[1], IRON[5]); } }
-  for (const [s, t] of [[-6, 3], [4, 2.6], [9, 3.4]]) { const q = J.at(s, t).map(R); L.px(q[0], q[1], IRON[5]); L.px(q[0] + 1, q[1], IRON[1]); }   // nails
-  for (const [s, c] of [[-10, RED], [7, MOSS]]) { const q = J.at(s, 3).map(R); L.rect(q[0] - 1, q[1] - 1, 3, 2, c[2]); L.px(q[0], q[1] - 1, c[3]); L.px(q[0] + 1, q[1] + 1, c[1]); L.px(q[0] - 1, q[1] + 2, c[2]); }   // what was thrown at him
+  // (three-quarter: its dark edge to the back, its broad face to him: three holes on the split between its halves,
+  // a hinge at the foot of it and a hasp and lock at its head)
+  const m = sculpt(L, J.pts([[-17, -3.4], [17, -3.4], [17, 7.4], [-17, 7.4]]), OAK, { bevel: 2, base: 0.56, contrast: 0.6 });
+  L.poly(J.pts([[-17, -3.4], [17, -3.4], [17, -0.4], [-17, -0.4]]), (x, y) => (m.a(x, y) ? OAK[1] : 0));
+  for (const s of [-13, -5, 5, 13]) { const a = J.at(s, 0.4), b = J.at(s + 2, 7); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), OAK[2]); }
+  { const a = J.at(-17, 3.6), b = J.at(17, 3.6); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), OAK[0]); }   // the split
+  for (const s of [-11, 0, 11]) L.poly(J.pts([[s - (s ? 2 : 3), 1.6], [s + (s ? 2 : 3), 1.6], [s + (s ? 2.4 : 3.4), 5.6], [s - (s ? 2.4 : 3.4), 5.6]]), ENV.bark[0]);   // the holes
+  L.poly(J.pts([[-17.4, 1.6], [-14.6, 1.6], [-14.6, 5.6], [-17.4, 5.6]]), IRON[3]); { const q = J.at(-16, 3.6).map(R); L.px(q[0], q[1], IRON[5]); }   // the hinge
+  L.poly(J.pts([[14.6, 2], [17.6, 2], [17.6, 5.2], [14.6, 5.2]]), IRON[3]); { const q = J.at(18.6, 3.6).map(R); L.rect(q[0] - 1, q[1] - 1, 3, 4, IRON[2]); L.px(q[0], q[1], IRON[5]); L.px(q[0], q[1] + 1, IRON[0]); }   // the hasp, the lock
+  for (const [s, t] of [[-6, 6], [5, 1.4], [8, 6.4]]) { const q = J.at(s, t).map(R); L.px(q[0], q[1], IRON[5]); L.px(q[0] + 1, q[1], IRON[1]); }
+  for (const [s, c] of [[-7, RED], [7, MOSS]]) { const q = J.at(s, 2).map(R); L.rect(q[0] - 1, q[1] - 1, 3, 2, c[2]); L.px(q[0], q[1] - 1, c[3]); L.px(q[0] - 1, q[1] + 2, c[2]); }
 }
 
 const base = () => ({ hip: [-6, -19], lean: 66, bd: 0, feet: [0, 0, -10, 0], eyes: 1, sway: 0, hd: [0, 0] });
@@ -58,11 +65,12 @@ function paint(st, f, p) {
   }, { sep: SKIN[0] });
   // ---- the board across his neck; his head and fists out of it
   st.part((L) => board(L, JB), { sep: OAK[0] });
-  const hq = add(wB(0, 8), p.hd);
-  st.part((L) => { st.stamp(L, HEADS[p.eyes], [1, 5], hq); for (const s of [-11, 11]) { const q = JB.at(s, 6); sculpt(L, [add(q, [-2, -2]), add(q, [2, -2.4]), add(q, [3, 0]), add(q, [2, 2.4]), add(q, [-2, 2])], s < 0 ? SKIN_F : SKIN, { bevel: 1, base: 0.66, contrast: 0.5 }); } }, { sep: SKIN[0] });
+  const hq = add(wB(0, 4.6), [p.hd[0] * 0.3, p.hd[1] * 0.3]);
+  st.part((L) => { st.stamp(L, HEADS[p.eyes], [1, 5], hq); for (const s of [-11, 11]) { const q = JB.at(s, 7); sculpt(L, [add(q, [-2, -2]), add(q, [2, -2.4]), add(q, [3, 0]), add(q, [2, 2.4]), add(q, [-2, 2])], s < 0 ? SKIN_F : SKIN, { bevel: 1, base: 0.66, contrast: 0.5 }); } }, { sep: SKIN[0] });
   st.part((L) => arm(L, wT(16.6, 1), wB(11, -3), false), { sep: SKIN[0] });
+  st.part((L) => { for (const s of [-11, 0, 11]) { const w = s ? 2.6 : 3.6; L.poly(JB.pts([[s - w, 3.4], [s + w, 3.4], [s + w, 4.8], [s - w, 4.8]]), OAK[4]); const a = JB.at(s - w, 3.4), b = JB.at(s + w, 3.4); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), OAK[0]); } });   // the lower half's lip over his neck and wrists: he is IN it
   if (p.arc) st.under((L) => smear(L, p.arc.map(P), 12, [OAK[1], OAK[2], OAK[3], OAK[5]], { side: p.arcSide || -1 }));
-  if (f.live) { st.hit(wB(-17, 2), wB(17, 2), 8); }
+  if (f.live) { st.hit(wB(-17, 3), wB(17, 3), 8); }
   if (p.dust) st.part((L) => { puff(L, P([p.dustX ?? -10, -1]), 6, j, DUSTC); puff(L, P([(p.dustX ?? -10) + 14, -1]), 5, j + 3, DUSTC); });
   st.aim(wB(0, 8));
   return st.done({ anch: { chain: wB(-16, 0), hair: add(hq, [0, -4]), rag: tail, mid: wT(10, 0) } });
