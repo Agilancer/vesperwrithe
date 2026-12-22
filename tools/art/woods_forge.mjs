@@ -84,13 +84,14 @@ export function branch(B, R, x, y, ang, r, len, lv, o, parent = 0, pr = 0, tips 
 }
 // the roots of a bole standing at (x, g), its foot r wide each way: each leaves it above the ground, comes down its side,
 // runs out over the ground with a knuckle or two, and dives. o: n how many, reach, tex, parent, ground(x)
+// (o.lip: { s, at, drop }: the ground ends `at` px out on side s; a root that reaches it turns down over the edge and hugs the face)
 export function rootFlare(B, R, x, g, r, o = {}) {
-  const n = o.n ?? 5, tex = o.tex || 'oak', gy = o.ground || (() => g);
+  const n = o.n ?? 5, tex = o.tex || 'oak', gy = o.ground || (() => g), lip = o.lip, over = (p) => { const u = lip ? (p[0] - x) * lip.s - lip.at : 0; return u > 0 ? [x + lip.s * (lip.at + min(5, u * 0.22)), p[1] + min(lip.drop, u * 1.05), p[2] * (1 - 0.3 * min(1, u / 40))] : p; };
   for (let k = 0; k < n; k++) {
     const u = n === 1 ? 0 : (k / (n - 1)) * 2 - 1 + (R() - 0.5) * 0.2, side = u < 0 ? -1 : 1, e = min(1, abs(u)), rr = r * (0.3 + 0.16 * R()) * (1.1 - e * 0.25), up = r * (0.7 + 1.1 * e + R() * 0.5), reach = r * (0.25 + e * (1.5 + R() * 1.5)) * (o.reach ?? 1);
     const X = (t) => x + u * r * 0.5 + side * reach * t, Y = (t, lift) => gy(X(t)) - lift, hump = R() * rr * 0.5;
-    along(B, [[x + u * r * 0.42, g - up * 1.5, rr * 0.9], [x + u * r * 0.6, g - up * 0.8, rr], [X(0.22), Y(0.22, up * 0.32), rr * 0.95], [X(0.5), Y(0.5, rr * 0.45 + hump * 0.4), rr * 0.8], [X(0.78), Y(0.78, rr * 0.1 + hump), rr * 0.6], [X(1), Y(1, -rr * 0.5), rr * 0.4]], { z: 1.2 + (1 - e) * 0.5, parent: o.parent || 0, collar: up * 0.75, tex, seed: 40 + k * 7 + floor(R() * 99) });
-    if (e > 0.5 && R() < 0.6) along(B, [[X(0.35), Y(0.35, up * 0.12 + rr * 0.3), rr * 0.55], [X(0.55), Y(0.55, rr * 0.2), rr * 0.5], [X(0.8), Y(0.8, -rr * 0.3), rr * 0.3]], { z: 1.9, tex, seed: 90 + k });
+    along(B, [[x + u * r * 0.42, g - up * 1.5, rr * 0.9], [x + u * r * 0.6, g - up * 0.8, rr], [X(0.22), Y(0.22, up * 0.32), rr * 0.95], [X(0.5), Y(0.5, rr * 0.45 + hump * 0.4), rr * 0.8], [X(0.78), Y(0.78, rr * 0.1 + hump), rr * 0.6], [X(1), Y(1, -rr * 0.5), rr * 0.4]].map(over), { z: 1.2 + (1 - e) * 0.5, parent: o.parent || 0, collar: up * 0.75, tex, seed: 40 + k * 7 + floor(R() * 99) });
+    if (e > 0.5 && R() < 0.6) along(B, [[X(0.35), Y(0.35, up * 0.12 + rr * 0.3), rr * 0.55], [X(0.55), Y(0.55, rr * 0.2), rr * 0.5], [X(0.8), Y(0.8, -rr * 0.3), rr * 0.3]].map(over), { z: 1.9, tex, seed: 90 + k });
   }
 }
 
@@ -253,6 +254,8 @@ export function lobesOf(tips, rnd, o = {}) {
 }
 
 // ---------------------------------------------------------------- tidying
+// crumbs: what hangs loose of everything else and is under n pixels goes (a leaf off its spray reads as dirt on the moon)
+export function crumbs(img, n = 6, wrap = false) { const { w, h } = img, seen = new Uint8Array(w * h); for (let p = 0; p < w * h; p++) { if (seen[p] || !(img.d[p] >>> 24)) continue; const L = [p]; seen[p] = 1; for (let i = 0; i < L.length; i++) { const x = L[i] % w, y = (L[i] / w) | 0; for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { let X = x + k; const Y = y + j; if (wrap) X = mod(X, w); if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const q = Y * w + X; if (!seen[q] && img.d[q] >>> 24) { seen[q] = 1; L.push(q); } } } if (L.length < n) for (const q of L) img.d[q] = 0; } return img; }
 // a lone pixel inside a picture takes the colour most of its neighbours have (edges and thin lines are left alone)
 export function tidy(img, wrap = false, keep = null) {
   const { w, h } = img, src = img.d.slice(), get = (x, y) => (y < 0 || y >= h ? 0 : wrap ? src[y * w + mod(x, w)] : x < 0 || x >= w ? 0 : src[y * w + x]);

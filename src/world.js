@@ -464,7 +464,7 @@ export function drawSky(ctx, cx, cy) {
 export function drawFore(ctx, cx, cy) {
   // woods: each stretch has its own (r.wfore: { s, p, gap }), or none where the country is open
   const o = G.room.theme === 'woods' && G.room.wfore, f = o && ART.sky[o.s]; if (!f) return;
-  const span = f.w + (o.gap || 0), x = -(((Math.round((cx + ((G.room.mapX || 0) + 66) * 640) * (o.p || 1.35)) % span) + span) % span), y = G.wh - f.h + Math.round(Math.max(0, G.rh - G.wh - cy) * 0.25);
+  const span = f.w + (o.gap || 0), x = -(((Math.round((cx + ((G.room.mapX || 0) + 66) * 640) * (o.p || 1.35)) % span) + span) % span), y = G.wh - f.h + Math.round(Math.max(0, G.rh - G.wh - cy) * 0.25) + (G.room.wsunk ? Math.round(Math.min(52, Math.max(0, G.player.y - G.room.wsunk))) : 0);   // (down on a river's bed what grows on the bank goes down out of his way)
   for (let k = x; k < G.ww; k += span) ctx.drawImage(f.img, k, y);
 }
 export function drawLayer(ctx, k, cx, cy) {
