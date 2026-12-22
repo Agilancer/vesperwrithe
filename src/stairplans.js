@@ -329,7 +329,7 @@ export const STAIR_PLANS = {
   "tanners_c": [
     ["11f8dod",1,"36,25,10,-1,26,4,3,;24,15,13,1,37,0,,",2]],
   "undercroft_11": [
-    ["lttlhc",10,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
+    ["fb3fv9",5,"22,22,7,1,29,4,3,;31,15,13,-1,18,0,,",3]],
   "undercroft_12": [
     ["vexf8i",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_j": [
@@ -337,18 +337,18 @@ export const STAIR_PLANS = {
   "undercroft_l": [
     ["fs0m9d",4,"26,10,8,-1,18,0,,",0]],
   "undercroft_n": [
-    ["mcktax",9,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
+    ["17gqjt9",9,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_o": [
     ["4qye7e",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_p": [
     ["1lwa7el",1,"62,34,6,1,68,4,3,;70,28,7,-1,63,4,3,;61,21,7,1,68,4,3,;70,14,12,-1,58,0,,",3]],
   "undercroft_r": [
-    ["sjcwtm",6,"60,22,8,1,68,4,3,;70,14,12,-1,58,0,,",3,"fallback: 60,21/8 (2 flights, 28 of 28 tried, none walks)"],
-    ["xvlnoe",5,"19,22,3,1,22,4,3,;24,19,9,-1,15,4,3,;13,10,8,1,21,0,,",0,"fallback: 19,21/3 (3 flights, 28 of 28 tried, none walks)"]],
+    ["g3be6i",7,"60,22,8,1,68,4,3,;70,14,12,-1,58,0,,",3,"fallback: 60,21/8 (2 flights, 28 of 28 tried, none walks)"],
+    ["bozxte",6,"19,22,3,1,22,4,3,;24,19,9,-1,15,4,3,;13,10,8,1,21,0,,",0,"fallback: 19,21/3 (3 flights, 28 of 28 tried, none walks)"]],
   "undercroft_s": [
-    ["n5yhld",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
+    ["1psi0f7",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
   "undercroft_z": [
-    ["19uukcf",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
+    ["1yoir",8,"61,22,9,-1,52,4,3,;50,13,11,1,61,0,,",3,"fallback: 61,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
   "wharf_2": [
     ["1150dlq",12,"107,17,5,1,112,4,3,;114,12,10,-1,104,0,,",3]],
   "wharf_3": [
