@@ -23,7 +23,7 @@ function ladder(K, hx, from, top = 2) { K.pole(hx + 0.75, top, from, RAIL).pole(
 // a doorway on a back wall: the library's frame over a dark way in (the frame alone lets the wall show through it)
 const doorway = (K, x, y, frame = 'timber') => K.wall('bk_stone_flemish', x - 1, y - 5, x + 1, y - 1, 0.93).prop('extras/ex_door_frame_' + frame, x + 0.5, y, { dim: 0.2 });
 // a timber post under a deck on row `top`: the library's post, and its upright carried on to the deck's soffit
-const post = (K, x, y = 23, top = 14) => K.pole(x - 0.5, top + 1, y - 4, RAIL).prop('extras/ex_timber_post', x, y);
+const post = (K, x, y = 23, top = 14) => K.pole(x - 0.625, top + 1, y - 6, RAIL).pole(x - 0.375, top + 1, y - 6, RAIL).prop('extras/ex_timber_post', x, y);
 const back = (K, k, strip, dim, W = 40, H = 25, foot = H - 2) => K.wall(k, 0, 0, W - 1, H - 1, dim).band(strip, 1, W - 2, foot, { dim: 0.5 }).wall(k, 0, 0, W - 1, foot - 8, dim, 1);
 
 // The plan (src/phobos.js calls it in place of growing the district). Already set down: the curfew gatehouse
@@ -61,7 +61,7 @@ const ROOM = {
     K.solid(28, 21, 34, 22).solid(88, 21, 92, 22).solid(110, 21, 114, 22);   // a mounting block before the guardroom: the first thing the yard shows him, and the swordsman's
     K.up(124, 22, 9).solid(133, 14, 141, 14); ladder(K, 134, 14);                                                           // the mess hall's outside stair
     night(K, 'par_sil_roofs', 'par_sil_flagstaffs');
-    K.wall('bk_stone_flemish', 0, 0, 5, 24).wall('bk_stone_flemish', 154, 0, 159, 24).wall('bk_officers_chipped', 44, 0, 78, 24, 0.66).wall('bk_brick_stretcher', 122, 0, 153, 24, 0.66);
+    K.wall('bk_stone_flemish', 0, 0, 5, 24).wall('bk_stone_flemish', 154, 0, 159, 24).wall('bk_officers_chipped', 44, 0, 82, 24, 0.66).wall('bk_brick_stretcher', 122, 0, 153, 24, 0.66);
     doorway(K, 60, 14, 'studded'); doorway(K, 58, 23); doorway(K, 70, 23); doorway(K, 137, 14, 'studded'); doorway(K, 146, 23);
     K.prop('sc_w_shutter_window', 72, 10).prop('sc_w_shutter_window', 64, 20)
       .prop('sc_w_shutter_window', 128, 8).prop('sc_w_shutter_window', 151, 11).prop('extras/ex_mess_window_glow', 138, 21)
@@ -90,7 +90,7 @@ const ROOM = {
   barracks_4(r, K) {
     B(K, 'bk_wallwalk_flags', 'bk_ceil_vault', 'bk_rubble_through'); K.air(1, 2, 38, 22).up(8, 22, 9, 22).solid(17, 14, 38, 22); ladder(K, 19, 14); trap(r, 2, 'bkp_loft_trap_ladder_step');   // a stone stair up to the guard platform (never blocks to hop)
     back(K, 'bk_rubble_through', 'par_wall_walk', undefined, 40, 25, 14);
-    K.prop('sc_f_cresset', 30, 14).prop('sc_w_barred_slit', 26, 9).prop('sc_w_barred_slit', 34, 9).prop('sc_w_rush_bracket', 6, 17);
+    K.prop('sc_f_cresset', 33, 14).prop('sc_w_barred_slit', 24, 9).prop('sc_w_barred_slit', 29, 9).prop('sc_w_rush_bracket', 6, 17);
     K.ent('vessel', 35.5, 14, { what: 'mana', id: r.id });   // what the Ashwardens left on the sill: the tower pays for the climb
     K.foe('pestwarden', 29, 14);
     K.ent('sign', 24, 14, { text: 'THE CHARNEL POSTERN. THE ASHWARDENS\' GATE: SHUT SINCE THEIR KEY WAS TAKEN.' });
@@ -203,8 +203,8 @@ const ROOM = {
     K.solid(27, 14, 38, 15).up(13, 27, 14).solid(1, 28, 15, 29).down(16, 28, 11).plat(25, 27, 39).up(16, 47, 9); ladder(K, 32, 14); trap(r, 8);   // the General's stair: from his gallery a flight each way, the lower one turning on a landing clear of the gallery's piers (never twenty steps at a run), the upper one three tiles back from its head
     r.stairLands = [[25, 27, 39]];
     K.wall('bk_officers_chipped', 0, 0, 39, 49, 0.66).band('par_officers_row', 1, 38, 48, { dim: 0.5 });
-    K.prop('sc_w_banner_bracket', 8, 22).prop('sc_w_banner_bracket', 14, 10).prop('sc_w_banner_bracket', 28, 38).prop('sc_w_lantern_bracket', 12, 40).prop('sc_w_lantern_bracket', 34, 9)
-      .prop('extras/ex_gate_pier', 35, 48).prop('extras/ex_gate_pier', 37, 41).prop('extras/ex_gate_pier', 37, 34).prop('extras/ex_gate_pier', 37, 27).prop('extras/ex_gate_pier', 37, 23).prop('extras/ex_gate_pier', 2, 48).prop('extras/ex_gate_pier', 2, 41).prop('extras/ex_gate_pier', 2, 37).prop('extras/ex_gate_pier', 14.5, 48).prop('extras/ex_gate_pier', 14.5, 41).prop('extras/ex_gate_pier', 14.5, 37);
+    K.prop('sc_w_banner_bracket', 8, 22).prop('sc_w_banner_bracket', 14, 10).prop('sc_w_banner_bracket', 28, 38).prop('sc_w_lantern_bracket', 20, 24).prop('sc_w_lantern_bracket', 34, 9)
+      .prop('extras/ex_gate_pier', 35, 48).prop('extras/ex_gate_pier', 35, 41).prop('extras/ex_gate_pier', 35, 34).prop('extras/ex_gate_pier', 35, 27).prop('extras/ex_gate_pier', 35, 23).prop('extras/ex_gate_pier', 2, 48).prop('extras/ex_gate_pier', 2, 41).prop('extras/ex_gate_pier', 2, 37).prop('extras/ex_gate_pier', 14.5, 48).prop('extras/ex_gate_pier', 14.5, 41).prop('extras/ex_gate_pier', 14.5, 37);
     K.candles(48, 3, 30);
     K.ent('chest', 3, 28, { item: 'gold', id: r.id });
     K.foe('redhalberd', 24, 48);
@@ -218,7 +218,7 @@ const plain = (r, K) => { for (const l of r.links) if (l.dir === 'N' && !l.drop)
 const lowVault = (r, K, y = 9) => { const open = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!open.some((h) => x >= h - 1 && x <= h + 9)) K.solid(x, 2, x, y); };
 const DRESS = {
   save: (K, r) => { lowVault(r, K, 9); plain(r, K); back(B(K, 'bk_bunk_boards', 'bk_ceil_joists'), r.id.endsWith('h') ? 'bk_mess_dado' : 'bk_officers_chipped', r.id.endsWith('h') ? 'par_cook_stack' : 'par_chapel_gable', 0.6).prop('sc_f_mess_bench', 8, 23).prop('sc_w_rush_bracket', 12, 17).hang('sc_c_oil_lamp', 14, 10); },
-  warp: (K, r) => { lowVault(r, K, 8); back(B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_rubble_through'), 'bk_rubble_through', r.id.endsWith('g') ? 'par_guard_row' : 'par_lane_boards', 0.6).prop('sc_f_cresset', 13, 23).prop('sc_f_kitbag_pair', 24, 23).prop('sc_f_boot_bench', 31, 23).prop('sc_w_lantern_bracket', 8, 19); },
+  warp: (K, r) => { lowVault(r, K, 8); back(B(K, 'bk_guard_slabs', 'bk_ceil_vault', 'bk_rubble_through'), 'bk_rubble_through', r.id.endsWith('g') ? 'par_guard_row' : 'par_lane_boards', 0.6).prop('sc_f_cresset', 13, 23).prop('sc_f_kitbag_pair', 24, 23).prop('sc_f_boot_bench', 31, 23).prop('sc_w_lantern_bracket', 8, 16); },
   relic: (K, r) => { plain(r, K); back(B(K, 'bk_mess_planks', 'bk_ceil_vault', 'bk_officers_chipped'), 'bk_officers_chipped', 'par_officers_row', 0.6).prop('sc_f_flag_chest', 6, 23).prop('sc_w_banner_bracket', 12, 16).prop('sc_f_map_table', 22, 23).prop('sc_w_banner_bracket', 26, 16); },
   secret: (K, r) => { if (r.gate !== 'high') lowVault(r, K, 11); back(B(K, 'bk_guard_slabs', 'bk_ceil_rafters', 'bk_rubble_through'), r.gate === 'fake' ? 'bk_guard_planks' : 'bk_shutter_wall', r.gate === 'high' ? 'par_sil_bell_tower' : 'par_dark_alley', 0.6).prop('extras/ex_cobweb_corner', 3, r.gate === 'high' ? 6 : 14).prop('sc_x_broken_crate', 34, 23); },
   vest: (K, r) => (r.stairKeep = [[20, 8, 24, 14], [K.W - 26, 8, K.W - 22, 14]], lowVault(r, K, r.links.some((l) => l.f < 20) ? 5 : 9), steps(r, K), plain(r, K), back(B(K, 'bk_gate_ruts', 'bk_ceil_gate', 'bk_gate_rusticated'), 'bk_gate_rusticated', 'par_curtain_gate', undefined, K.W, K.H).prop('sc_f_sentry_box', 22, K.H - 2).prop('sc_f_sentry_box', K.W - 12, K.H - 2)
