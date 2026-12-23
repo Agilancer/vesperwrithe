@@ -7,7 +7,7 @@
 //   chess_0..2          Lord Velscour's board: as it stands; with a pawn down; with the king down
 //   vase_a, vase_b (and _x, broken), swan     what stood behind him when he dared Straker to strike
 //   goose_0, goose_1, goose_h      a goose, going; and saying so
-//   act_s, act_v        a scarf and a knot of tow for whoever plays Straker; a paper crown and a curtain for whoever plays Velscour
+//   act_s               a scarf and a knot of tow, for whoever plays Lord Straker
 //   supper              a table laid for four
 //   mail, sock          four hundred letters, in advance; and month three
 //   toll                the desk of a man who has no change
@@ -126,9 +126,8 @@ function goose(k) {   // facing east. She goes as if she owned the place
 }
 
 // for the play: laid over whoever has the part (their feet at its own)
-function act(who) {
-  if (who === 's') { const X = A.plum, img = grid(['.....hh.......', '....hHHh......', '....hHhh......', '.....hh.......', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '...XXXXXXX....', '..XXYYYYYXX...', '..xXXXXXXXx...', '.Xxxxxxxxx....', '.XYX..........', '.XYX..........', 'XXYx..........', 'XYXx..........', 'XYx...........', 'XXx...........', '.X.X..........'], { X: X[3], Y: X[4], x: X[1], h: H.hair[1], H: H.hair[3] }); return out(img, 8, 62); }
-  const img = grid(['..G..G..G..', '..Gg.G.gG..', '..GGgGgGG..', '..GGGGGGG..', '..ggggggg..', '...........', '...........', '...........', '...........', '...........', '...........', '...........', '...........', '...RRRRR...', '..RrRRrRR..', '.RRrRRrRRR.', '.RrRRrRRrR.', 'RRrRRrRRrRR', 'RrRRrRRRrRR', 'RrRRrRRRrRR'], { G: P[2], g: P[0], R: A.crimson[2], r: A.crimson[1] }); return out(img, 6, 62);
+function act() {
+  const X = A.plum, img = grid(['.....hh.......', '....hHHh......', '....hHhh......', '.....hh.......', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '...XXXXXXX....', '..XXYYYYYXX...', '..xXXXXXXXx...', '.Xxxxxxxxx....', '.XYX..........', '.XYX..........', 'XXYx..........', 'XYXx..........', 'XYx...........', 'XXx...........', '.X.X..........'], { X: X[3], Y: X[4], x: X[1], h: H.hair[1], H: H.hair[3] }); return out(img, 3, 62);
 }
 
 function supper() {   // a plank table, four bowls, a pot, a candle in a bottle; there is a stool to each
@@ -148,10 +147,10 @@ function mail() {   // a postman's sack, with a year in it
 const sock = () => out(grid(['rRRRRr..', 'wWWWWw..', 'rRRRRr..', 'wWWWWw..', 'rRRRRr..', 'wWWWWw..', 'rRRRRrr.', 'wWWWWWWw', 'rRRRRRRR', '.wWWWWWw', '..rrrrr.'], { r: A.crimson[1], R: A.crimson[3], w: V[2], W: V[4] }), 5, 12);
 
 function toll() {   // a counter, a slot in it, and the word over it on a board
-  const img = new Img(52, 62); for (const x of [4, 45]) for (let y = 0; y < 62; y++) { img.px(x, y, W[4]); img.px(x + 1, y, W[3]); img.px(x + 2, y, W[1]); }
+  const img = new Img(52, 90), top = 28; for (const x of [4, 45]) for (let y = 0; y < 90; y++) { img.px(x, y, W[4]); img.px(x + 1, y, W[3]); img.px(x + 2, y, W[1]); }
   for (let y = 3; y < 15; y++) for (let x = 2; x < 50; x++) img.px(x, y, y === 3 ? W[5] : y === 14 ? W[1] : y === 5 || y === 12 || ((x === 4 || x === 47) && y > 5 && y < 12) ? G[2] : W[2]);
   for (let k = 0; k < 4; k++) for (let q = 0; q < 15; q++) if (L['TOLL'[k]][q] === '1') { const x = 12 + k * 7 + (q % 3) * 2, y = 6 + (q / 3 | 0); img.px(x, y, G[5]); img.px(x + 1, y, G[4]); }
-  for (let y = 34; y < 62; y++) for (let x = 0; x < 52; x++) img.px(x, y, y === 34 ? W[5] : y < 37 ? W[4] : y === 37 ? W[1] : x % 13 === 0 ? W[1] : x % 13 === 1 ? W[4] : y > 58 ? W[1] : W[3]); for (let x = 20; x < 32; x++) { img.px(x, 43, I[4]); img.px(x, 44, INK); img.px(x, 45, I[2]); } for (let x = 19; x < 33; x++) if (x < 20 || x > 31) for (let y = 43; y < 46; y++) img.px(x, y, I[3]);
-  for (let y = 30; y < 34; y++) for (let x = 35; x < 45; x++) img.px(x, y, y === 30 ? I[4] : x === 35 ? I[4] : y === 33 ? I[1] : I[2]); for (let i = 0; i < 6; i++) { img.px(7 + i, 33, P[2]); img.px(8 + i, 32, P[1]); } return out(img);
+  for (let v = 34; v < 62; v++) for (let x = 0; x < 52; x++) img.px(x, v + top, v === 34 ? W[5] : v < 37 ? W[4] : v === 37 ? W[1] : x % 13 === 0 ? W[1] : x % 13 === 1 ? W[4] : v > 58 ? W[1] : W[3]); for (let x = 20; x < 32; x++) { img.px(x, 43 + top, I[4]); img.px(x, 44 + top, INK); img.px(x, 45 + top, I[2]); } for (let x = 19; x < 33; x++) if (x < 20 || x > 31) for (let y = 43; y < 46; y++) img.px(x, y + top, I[3]);
+  for (let y = 30; y < 34; y++) for (let x = 35; x < 45; x++) img.px(x, y + top, y === 30 ? I[4] : x === 35 ? I[4] : y === 33 ? I[1] : I[2]); for (let i = 0; i < 6; i++) { img.px(7 + i, 33 + top, P[2]); img.px(8 + i, 32 + top, P[1]); } return out(img);
 }
-export const PROPS = { poster, boots, tomb, wig_0: () => wig(0), wig_1: () => wig(1), chess_0: () => chess(0), chess_1: () => chess(1), chess_2: () => chess(2), vase_a: () => vase('a'), vase_ax: () => vase('a', 1), vase_b: () => vase('b'), vase_bx: () => vase('b', 1), swan, goose_0: () => goose(0), goose_1: () => goose(1), goose_h: () => goose('h'), act_s: () => act('s'), act_v: () => act('v'), supper, mail, sock, toll };
+export const PROPS = { poster, boots, tomb, wig_0: () => wig(0), wig_1: () => wig(1), chess_0: () => chess(0), chess_1: () => chess(1), chess_2: () => chess(2), vase_a: () => vase('a'), vase_ax: () => vase('a', 1), vase_b: () => vase('b'), vase_bx: () => vase('b', 1), swan, goose_0: () => goose(0), goose_1: () => goose(1), goose_h: () => goose('h'), act_s: act, supper, mail, sock, toll };

@@ -101,4 +101,12 @@ export const RIVAL = [
     S('WHAT WILL YOU TELL HIS MOTHER?'), wait(24), P(K.seen('r_letter') ? 'THAT HE WAS EATING PROPERLY.' : 'THAT I SAW IT, SIR. ALL OF IT.'), wait(40), P(K.seen('r_elbow') && !K.seen('duke') ? 'HE DID SAY IT AGAIN, SIR. THANK YOU. I THOUGHT THAT YOU WOULD LIKE TO KNOW.' : 'HE THANKED ME ONCE, SIR. I WAS WAITING TO SEE IF IT WOULD HAPPEN AGAIN.'), wait(50), S('YOU ARE LEAVING THE SWORD.'), P('IT WAS FOR BEST, SIR.'), wait(30), P('HE HAS USED IT, NOW.', 'bow'), wait(20),
     K.walk('P', 40, { pace: 1.1, face: -1 }), wait(24), K.sound('grind'), K.walk('P', -300, { v: 0.7, pace: 0.8, gone: 1, on: 1 }), K.walk('B', -248, { v: 0.7, gone: 1, on: 1 }), wait(170), K.face(-1), wait(120),
   ]; } },
+
+  // ---- the long hall of the Armoury: somebody is in the bag
+  { id: 'r_robbed', room: 'armoury_43', at: [114, 23], when: (s, seen) => met(s, seen) && seen('w_candles'), who: { P: { f: 'pomfret', at: 10 }, B: { f: 'bettany', at: 54 } }, mid: 10, script: (K) => { const { S, wait } = K, P = K.by('P'), B = K.by('B'); return [
+    K.start(16), P('GOOD EVENING, SIR. HIS LORDSHIP HAS GONE AHEAD. HE IS HITTING SOMETHING.'), wait(40), S('POMFRET. THERE IS A WOMAN IN YOUR BAG.'), P('YES, SIR. I DID NOT LIKE TO TURN ROUND. SHE WAS BEING SO QUIET.'), wait(40), B('…YOU KNEW?', 'talk', { small: true }), P('SINCE THE CHAPEL, MISS.'), B('I HAVE SOFT SHOES!', 'talk', { loud: 1 }), P('THEY ARE EXTREMELY SOFT, MISS. IT WAS THE COUNTING OUT LOUD.'), wait(50),
+    P('YOU WILL WANT THE NUMBER THREE, MISS. IT IS THE HEAVIEST.'), K.turn('P', 1), wait(16), B('WHAT IS THE NUMBER THREE?'), P('CANDLESTICKS. SOLID SILVER. I HAVE CARRIED THEM FOR FORTY MILES.'), S('WHAT DOES HE WANT WITH CANDLESTICKS?'), P('IN CASE SOMEBODY SHOULD PAINT HIM, SIR.'), wait(70), B('HOLD ON. YOU WANT ME TO ROB YOU.'), P('MY BACK WOULD TAKE IT VERY KINDLY, MISS.'), wait(50),
+    B('IT TAKES ALL THE FUN OUT OF IT.'), P('I COULD SHOUT, MISS.'), B('WOULD YOU?', 'talk'), wait(30), P('STOP. THIEF.', null, { small: true }), wait(60), B('WITH FEELING!'), P('THAT WAS WITH FEELING, MISS.'), wait(40), K.sound('coin'), K.noise(0.2, 0.1, 3000, 4200, 4, 'bandpass'), B('…IT WILL HAVE TO DO. PLEASURE ROBBING YOU!', 'gesture'), K.walk('B', 330, { pace: 1.8, face: 1, gone: 1, on: 1 }), wait(70),
+    K.turn('P'), S('WHAT WILL YOU TELL HIM?'), wait(20), P('THAT THE NUMBER THREE IS OUT, SIR. VISITING.', 'bow'), K.walk('P', 330, { pace: 1.7, face: 1, gone: 1, on: 1 }), wait(60),
+  ]; } },
 ];

@@ -5,10 +5,14 @@ export const FOLK = { ormolu: 'folk_rival', pomfret: 'folk_rival', pike: 'folk_w
 export const CAST = {
   ormolu: c('LORD ORMOLU', 'ormolu', '#fbeec4', '#d9a633', '#f7d868', { pace: 0.6, small: '#d8c690' }),
   pomfret: c('POMFRET', 'pomfret', '#d9d6cc', '#5d6484', '#9aa2c0', { pace: 0.5 }),
-  pike: c('ANSGAR PIKE', 'pike', '#e6dcbc', '#946642', '#cf9a5e'), bettany: c('BETTANY LOCKE', 'bettany', '#d8ecdc', '#2f7a68', '#63bfa2', { pace: 0.66 }), lark: c('CORIN LARK', 'lark', '#f2dce6', '#a43c70', '#e07fae'),
+  pike: c('ANSGAR PIKE', 'pike', '#e6dcbc', '#946642', '#cf9a5e'), bettany: c('BETTANY LOCKE', 'bettany', '#d8ecdc', '#2f7a68', '#63bfa2', { pace: 0.66 }), lark: c('CORIN LARK', 'lark', '#f2dce6', '#a43c70', '#e07fae', { tall: 72 }),
   odo: c('SIR ODO THE IMMINENT', 'odo', '#dfe3ee', '#5b6c9c', '#94a8d8', { pace: 0.48 }), harke: c('HARKE', 'harke', '#e8d8c0', '#8a4a2a', '#d08a56'), nell: c('NELL', 'nell', '#e2ead0', '#5c7a34', '#a4c468', { pace: 0.62 }),
   pip: c('PIP', 'pip', '#f6e2c4', '#c8702a', '#f4a45c', { tall: 52, pace: 0.64 }), tallis: c('JORY TALLIS', 'tallis', '#d8d4cc', '#6c6b80', '#a9a8bc', { pace: 0.5 }), ondine: c('ONDINE', 'ondine', '#dcecf4', '#3f7896', '#84bcd8', { pace: 0.46 }),
   pell: c('MASTER PELL', 'pell', '#e8e2cc', '#7a5a34', '#c8a46c', { pace: 0.48 }), archivist: c('THE LAST ARCHIVIST', 'widow', '#c8c4b0', '#5a5648', '#9a9680', { pace: 0.4 }),
+  // the lords who will talk before they fight (src/scenes/lords.js): by the area each holds, or by `as` where he is more than one
+  caldris: c('CALDRIS, THE RED VOW', 'vow', '#f2d6cc', '#a8242c', '#e0645c', { pace: 0.5 }), hall: c('THE GATEWARDEN', 'gate', '#dcdce8', '#5a608c', '#98a0d0', { pace: 0.5 }), wharf: c('THE SLOUGH HERMIT', 'shell', '#f4dcc0', '#b85a20', '#f0944c', { pace: 0.6 }), tanners: c('THE LANTERN PROVOST', 'provost', '#f4ecc4', '#a07c1c', '#e4bc4c', { pace: 0.5 }),
+  dukesrow: c('DUKE ORMOLU', 'duke', '#f4dcf0', '#8a3c94', '#cc7cd4', { pace: 0.5 }), castellan1: c('THE ELDER CASTELLAN', 'twin1', '#e4dcd0', '#8a3a30', '#d07a68', { pace: 0.54 }), castellan2: c('THE YOUNGER CASTELLAN', 'twin2', '#d4dce8', '#3c5c94', '#7ca0dc', { pace: 0.56 }), mirrors: c('THE REFLECTION', 'mirror', '#dcf0f0', '#3c8a90', '#7cccd0'),
+  herald1: c('THE RED HERALD', 'cry1', '#f6d8cc', '#b03028', '#ec7460', { pace: 0.6 }), herald2: c('THE GREEN HERALD', 'cry2', '#dcecd0', '#3c7a3c', '#80c078', { pace: 0.58 }), herald3: c('THE BLACK HERALD', 'cry3', '#dcdce0', '#54545c', '#a0a0ac', { pace: 0.6 }),
   gribb: c('GRIBB', 'gribb', '#c8c0a6', '#5a5f82', '#8f98b5', { pace: 0.52 }), velscour: c('LORD VELSCOUR', 'v', '#ee7a55', '#a81d2b', '#d2433a', { pace: 0.6, hot: '#ffb38f' }),   // (from another room)
 };
 const F = {
