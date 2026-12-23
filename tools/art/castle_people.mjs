@@ -5,9 +5,10 @@
 // Baked by tools/art/packs/castlefolk.mjs into three lazy packs: `rival`, `wanderers`, `household`.
 import { clamp, lerp, Img, grid } from './px.mjs';
 import { FOLK as F, HERO as H, ARMS as A, ENV as E } from './palette.mjs';
-import { G, ANK, peel, mat, surf, drawRings, rimOf, frameOf, drawWrap } from './folk/body.mjs';
+import { B0, G, ANK, peel, mat, solve, surf, drawRings, rimOf, frameOf, drawWrap } from './folk/body.mjs';
 import './folk/heads_castle.mjs';
 import { IT, stamp, bar, snap } from './folk/props.mjs';
+import { held, slung } from './folk/lute.mjs';
 import { clip, idle } from './folk/moves.mjs';
 import { person as make, M, drape, pin, buttons, words } from './folk_people.mjs';
 import { dir, add } from './rig.mjs';
@@ -24,9 +25,6 @@ IT.noonday = (V, h0, z, o) => { const h = [rnd(h0[0]), rnd(h0[1])], u = way(o.a 
   V.poly([add(gd, n, 2.4), add(sh, n, 1.9), tip, add(sh, n, -1.9), add(gd, n, -2.4)], z - 0.2, (x, y) => { const q = [x - gd[0], y - gd[1]], uu = q[0] * u[0] + q[1] * u[1], s = (q[0] * n[0] + q[1] * n[1]) / 2.2; return Math.abs(s) < 0.22 && uu < 24 ? GOLD[4] : s * k > 0 ? A.ivory[4] : uu > 25 ? A.ivory[3] : SILV[3]; }, G.prop);
   bar(V, add(gd, n, -5.6), add(gd, n, 5.6), 2.2, 2.2, z, (s, uu) => (uu < 1.8 || uu > 9.4 ? GOLD[3] : GOLD[4])); stamp(V, ['.G.', 'GwG', '.G.'], { G: GOLD[4], w: GOLD[5] }, gd[0], gd[1], z + 0.4, G.prop);
   const pm = add(h, u, -6); stamp(V, ['.g.', 'gJg', '.g.'], { g: GOLD[4], J: A.jade[4] }, pm[0], pm[1], z, G.prop); return tip; };
-// a lute, held across the body
-const LUTE = grid(['...............kk', '..............wkk', '.............wWk.', '....bbbb....wWk..', '..bbBBBBb..wW....', '.bBBBBBBBbwW.....', '.bBBBkkBBWw......', 'bBBBkkkkBBb......', 'bBBBBkkBBBb......', 'bBBBBBBBBBb......', '.bbBBBBBBb.......', '..dbbbbbd........'], { b: WOOD[3], B: WOOD[5], k: WOOD[0], w: WOOD[2], W: WOOD[4], d: WOOD[2] });
-IT.lute = (V, h, z, o) => { V.sprite(LUTE, rnd(h[0] + (o.dx ?? -5)), rnd(h[1] + (o.dy ?? -7)), z - 0.8, G.prop); return null; };
 // a surveyor's board with the sheet pinned on it, and the pencil for it
 const BOARD = grid(['LLLLLLLLLLLd', 'LllklllkllLd', 'LlkkklllkkLd', 'LllklllllkLd', 'LlkkkkkllkLd', 'LlllllkllkLd', 'LlkkkkkkkkLd', 'LLLLLLLLLLLd', 'dddddddddddd'], { L: LIN[4], l: LIN[3], k: WOOD[2], d: WOOD[3] });
 IT.board = (V, h, z, o) => { V.sprite(BOARD, rnd(h[0] + (o.dx ?? -2)), rnd(h[1] + (o.dy ?? -7)), z - 0.8, G.prop); return null; };
@@ -174,19 +172,43 @@ person('bettany', {
   talk: words({ lean: 8, hf: [14, -40], handF: 'open', hd: 0 }, { lean: 5, hf: [13, -37], handF: 'cup' }, { lean: 6, face: 'grin' }),
 });
 
-// CORIN LARK, ballad-maker: red and mustard, a lute, a feather. He was not there, and tells it very well
-const MUST = mat(F.ochre, 4);
+// CORIN LARK, ballad-maker (after the bard of the owner's other game): the great hat and its plume, a shirt open at the throat and blown out at the
+// sleeves, a laced jerkin, trunk hose in wine and gold, a velvet cloak thrown back off the arm he plays with, and the lute (folk/lute.mjs). The lute is
+// slung on him: it goes where his chest goes, and both his hands go to it. He was not there, and tells it very well
+const WINE = mat(A.crimson, 2), WINED = mat(A.crimson, 1), BARK = mat(E.wood, 1), SHIRT = mat(A.ivory, 3, [0.24, 0.66, 0.95]);
+const LARK = { ...B0, torso: 16.6, thi: 16.4, shi: 15.8, shr: 7.4, cw: 0.94, ww: 0.84, wd: 0.88, arm: 0.86, leg: 0.8 };
+// where the rose of it is, in the picture, for a pose; his hands set to it: st the stroke (px across the strings), off: the hand is off it (it goes where hn says), fr: how far up the neck the left one is
+const toLute = (p, st = 0, off = false, fr = 24.5) => { const g = solve(p, LARK), q = g.at(5.6, 6.6, 1.2), r = [rnd(q[0]), rnd(q[1])], h = held.on(8.4, st), f = held.on(fr, 2.2); p.lute = r; if (!off) { p.hn = [r[0] + h[0] - 2, r[1] + h[1] - 1.4]; p.handN = 'pinch'; } p.hf = [r[0] + f[0], r[1] + f[1] + 1]; p.handF = 'open'; return p; };
 person('lark', {
-  B: { torso: 16.4, thi: 16.2, shi: 15.6, shr: 7.2, cw: 0.92, ww: 0.86, wd: 0.9, arm: 0.88, leg: 0.84 }, skin: M.skin, front: true, neck: 2.2,
-  legs: { R: MUST, boot: M.hide, kind: 'short' },
-  arm: { S: M.crimson, kind: 'full', cuff: MUST, trim: GOLD, under: M.cream, hand: H.skin },
-  cloth: { tunic: { n: 14, kn: 5, ring: true, u: 4, rf: 4.8, rs: 6.2, fl: 0.9, off: 1, drop: () => 12, rip: 1, paint: (q) => (Math.floor(q.end / 2.2) === 0 && Math.floor(q.jj) & 1 ? 0 : drape(M.crimson, { pl: 2, line: MUST })(q)) }, cape: { n: 7, kn: 7, a0: -100, a1: 40, u: 15, rf: 5, rs: 7.2, fl: 0.5, off: 1.2, chest: true, drop: () => 26, group: G.cape, bias: -0.6, paint: drape(MUST, { pl: 2, line: M.crimson }) } },
-  trunk: ({ u, s, as, v }) => { if (u > 3 && u < 4.6) return M.hide(v, 0); return s > 0 ? M.crimson(v) : u > 4.6 ? MUST(v) : M.crimson(v); },
-  collar: (V, g) => drawRings(V, g, [[16, 4.4, 5.4, 0], [18.4, 4, 4.4, 0]], (q) => (q.t > 0.5 ? A.ivory[q.v > 0.4 ? 4 : 2] : A.ivory[2]), G.collar, { a0: -140, a1: 140, bias: 0.4 }),
-  pose: { hip: [-1.2, 0.2], lean: -3, yaw: 40, hn: [8, -35], handN: 'open', hf: [17, -45], handF: 'fist', holdF: { k: 'lute', dx: -13, dy: -3 }, zF: -1, fn: [-5, ANK, 0], ff: [8, ANK, 0] },
-  idle: { shift: 1.2, sway: 1.4 }, walk: { tw: 8, roll: 8, lean: 0, bob: 1.6, lift: 1.2, cw: 12 },
-  gesture: (b, P) => { const up = (o) => P({ hn: [9, -39], ...o }), dn = (o) => P({ hn: [7, -33], handN: 'pinch', ...o }); return [[b, 4, 1], [up({ face: 'wide', lean: -6, hd: -8 }), 8, 0], [dn({ face: 'wide', lean: -6, hd: -8 }), 12, 0], [up({ face: 'talk', lean: -3 }), 8, 0], [dn({ face: 'talk', lean: -3 }), 12, 0], [up({ face: 'wide', lean: -8, hd: -8, sy: 1 }), 8, 0], [dn({ face: 'wide', lean: -8, hd: -8, sy: 1 }), 30, 0], [P({ hn: [20, -50], handN: 'splay', face: 'grin', lean: -7, sy: 1 }), 22, 1], [b, 8, 0]]; },
-  talk: words({ lean: -1, hn: [16, -42], handN: 'open' }, { lean: -4, hn: [18, -47], handN: 'splay', hd: -8 }, { lean: -3, hn: [12, -38], face: 'grin' }),
+  B: LARK, skin: M.skin, neck: 2.2,
+  legs: { R: mat(A.crimson, 1), boot: M.hide, kind: 'short', slop: { S: [mat(A.crimson, 2), mat(GOLD, 3)], band: BARK } },
+  arm: { S: SHIRT, kind: 'puff', cuff: SHIRT, trim: GOLD, hand: H.skin },
+  cloth: {
+    cape: { n: 9, kn: 8, a0: -128, a1: 34, u: 15.4, rf: 5, rs: 7.6, fl: 0.7, off: 1.4, chest: true, drop: (a) => 37 - Math.abs(a) * 0.02, floor: 2, group: G.cape, bias: -1.2, paint: (q) => (q.back ? (q.end < 1.9 ? GOLD[1] : q.end < 2.9 ? A.crimson[0] : A.crimson[Math.floor(q.jj * 0.8) & 1 ? 1 : 2]) : drape(WINE, { hem: [1.9, GOLD], pl: 2.2 })(q)) },
+    peplum: { n: 14, kn: 3, ring: true, u: 3.4, rf: 5, rs: 6.4, fl: 0.9, off: 1.4, drop: () => 4.4, paint: (q) => (q.end < 1 ? GOLD[q.v > 0.4 ? 3 : 2] : Math.floor(q.jj) & 1 ? WOOD[1] : BARK(q.v, 1)) },
+  },
+  trunk: ({ u, s, as, v }) => { if (u > 2.6 && u < 4.4) return as < 1.4 ? GOLD[4] : M.hide(v, 0);
+    const op = lerp(0, 3.6, clamp((u - 9) / 7)); if (u > 9 && as < op) return u > 12.6 ? M.skin(v - 0.1, -0) : SHIRT(v); if (u > 9 && as < op + 1.4) return SHIRT(v + 0.2);
+    if (u > 4.4 && as < 2.6 && u < 12) return as < 0.5 ? WOOD[0] : Math.floor(u / 1.4) & 1 ? GOLD[3] : BARK(v); return BARK(v, u > 13 ? 1 : 0); },
+  collar: (V, g) => drawRings(V, g, [[15.4, 4.8, 6.6, 0.4], [17.4, 4.2, 5, 0.2], [18.8, 4.2, 4.8, 0]], (q) => (q.back ? A.ivory[1] : SHIRT(q.v)), G.collar, { a0: -148, a1: 148, bias: 0.3 }),
+  extra: (V, g, p) => {
+    pin(V, g, 15.6, 150, ['.gG.', 'gRrG', 'Grrd', '.dd.'], { g: GOLD[4], G: GOLD[3], d: GOLD[2], R: A.crimson[4], r: A.crimson[3] }, { z: 12 });
+    if (p.slung) { const q = g.at(1.4, -6.4, 0); V.sprite(slung.im, rnd(q[0]) - slung.at[0], rnd(q[1]) - slung.at[1], -9, G.back); const a = surf(g, 14.6, 128, 1), b = surf(g, 4, 196, 1); for (let i = 0; i <= 10; i++) stamp(V, ['lh'], { l: H.leather[3], h: H.leather[4] }, lerp(a[0], b[0], i / 10), lerp(a[1], b[1], i / 10), 9, G.small); return; }
+    const [x, y] = p.lute, J = held.on(19, -1.4), a = surf(g, 16, 168, 1), b = [x + J[0], y + J[1]]; for (let i = 0; i <= 8; i++) stamp(V, ['lh', 'lh'], { l: H.leather[2], h: H.leather[4] }, lerp(b[0], a[0], i / 8), lerp(b[1], a[1], i / 8), 8.2, G.small);
+    V.sprite(held.im, x - held.at[0], y - held.at[1], 8.8, G.prop);
+    const f = held.on(24.5, 0), K = { h: H.skin[3], d: H.skin[2] }; stamp(V, ['h.h', 'd.d'], K, x + f[0] + 0.6, y + f[1] + 0.4, 10, G.small); },
+  pose: { hip: [-1.2, 0.2], lean: -3, yaw: 40, handN: 'pinch', handF: 'open', zF: -4, elF: 1, hn: [1, -35], hf: [16, -43], fn: [-5, ANK, 0], ff: [8, ANK, 0] },
+  idle: { shift: 1.2, sway: 1.2, hold: (o, i) => { toLute(o, [-1, 0, 1, 1, 1, 0, -1, -1][i]); } },
+  walk: { tw: 8, roll: 8, lean: 1, bob: 1.6, lift: 1.2, cw: 12, sw: 16, hold: (o, i, c) => { o.slung = true; delete o.hf; delete o.hn; o.an = [-6 - c * 16, 26]; o.af = [12 + c * 16, 24]; o.handN = o.handF = 'open'; } },
+  // a chord, another, the big one; and his hand flung off the end of it
+  gesture: (b, P) => { const S = (st, o) => toLute(P(o), st); return [[S(0, {}), 4, 1], [S(-4, { face: 'wide', lean: -6, hd: -8 }), 6, 0], [S(4, { face: 'wide', lean: -6, hd: -8 }), 14, 0], [S(-4, { face: 'talk', lean: -2 }), 6, 0], [S(4, { face: 'talk', lean: -2 }), 14, 0], [S(-5, { face: 'wide', lean: -9, hd: -8, sy: 1 }), 7, 0], [S(5, { face: 'wide', lean: -9, hd: -8, sy: 1 }), 12, 0], [toLute(P({ hn: [14, -58], handN: 'splay', face: 'wide', lean: -9, hd: -8, sy: 1, elN: 1, zN: 3 }), 0, true), 26, 0], [toLute(P({ hn: [12, -50], handN: 'open', face: 'grin', lean: -5, sy: 1, zN: 3 }), 0, true), 12, 1], [S(0, {}), 8, 0]]; },
+  talk: (b, P) => { const W = (o) => toLute(P({ zN: 3, ...o }), 0, true); return [[W({ face: 'talk', hn: [12, -46], handN: 'open', lean: -2 }), 5, 0], [W({ face: 'wide', hn: [15, -49], handN: 'splay', lean: -4, hd: -8 }), 7, 0], [W({ face: 'n', hn: [13, -46], handN: 'cup', lean: -3 }), 5, 0], [W({ face: 'wide', hn: [16, -51], handN: 'point', lean: -5, yaw: 44 }), 7, 0], [W({ face: 'talk', hn: [12, -47], handN: 'open', lean: -3 }), 6, 0], [W({ face: 'smile', hn: [7, -41], handN: 'open' }), 8, 1, { tb: 4 }], [toLute(P({}), 0), 6, 0]]; },
+  more: (b, P) => { const S = (st, o) => toLute(P(o), st), loop = (k) => clip(k, { loop: true });
+    // playing: four strokes, his foot and his head going
+    const play = loop([[S(-3, { hd: 0, lean: -3 }), 9, 0], [S(3, { hd: 0, lean: -2, hip: [-1, -0.2] }), 9, 0], [S(-3, { hd: 8, lean: -1, hip: [-0.8, -0.4], ff: [8, ANK, -12] }), 9, 0], [S(3, { hd: 8, lean: 0, hip: [-0.8, -0.6] }), 9, 0], [S(-3, { hd: 0, lean: -2, fr: 0 }), 9, 0], [S(3, { hd: 0, lean: -3 }), 9, 0], [S(-3, { hd: -8, lean: -5, face: 'blink', ff: [8, ANK, -12] }), 9, 0], [S(3, { hd: -8, lean: -5, face: 'blink' }), 9, 0]]);
+    const sing = loop([[S(-3, { hd: -8, lean: -5, face: 'wide' }), 10, 0], [S(3, { hd: -8, lean: -6, face: 'wide' }), 12, 0], [S(-3, { hd: -8, lean: -4, face: 'talk', ff: [8, ANK, -12] }), 9, 0], [S(3, { hd: 0, lean: -3, face: 'wide' }), 11, 0], [S(-3, { hd: 0, lean: -3, face: 'talk' }), 8, 0], [S(3, { hd: -8, lean: -6, face: 'wide', ff: [8, ANK, -12] }), 16, 0]]);
+    // the hat off, and down with it
+    return { play, sing }; },
 });
 
 // SIR ODO THE IMMINENT: mail that has rusted into one piece, a surcoat of no colour now, a beard to the belt, a spear he means to
@@ -215,7 +237,7 @@ person('harke', {
   cloth: { kilt: { n: 14, kn: 5, ring: true, u: 4, rf: 5.2, rs: 7, fl: 0.7, off: 1, drop: () => 12, paint: (q) => (q.end < 1.2 ? H.leather[1] : drape(M.hide, { pl: 2 })(q)) }, fur: { n: 9, kn: 5, a0: -120, a1: 120, u: 15.6, rf: 5.8, rs: 8.8, fl: 0.4, off: 1.4, chest: true, drop: (a) => 14 - Math.abs(a) * 0.04, group: G.cape, bias: -0.4, paint: (q) => (((Math.floor(q.end * 0.7) + Math.floor(q.jj * 2)) & 1) ? E.earth[4] : E.earth[q.v > 0.5 ? 5 : 3]) } },
   trunk: ({ u, s, as, v }) => { if (u > 3 && u < 5.2) return as < 2 ? IRON[5] : M.hideD(v, 1); if (as > 2.4 && as < 3.6) return H.leather[2]; return u > 5.2 ? M.hide(v) : M.brownD(v); },
   extra: (V, g) => { buttons(V, g, [7, 9.6, 12.2], 158, IRON[5], IRON[3]); },
-  pose: { hip: [-1.4, 0], lean: 3, yaw: 40, hn: [9, -37], handN: 'fist', holdN: { k: 'axe', a: 156, len: 21, side: -1 }, af: [14, 30], handF: 'fist', fn: [-6, ANK, 0], ff: [7.6, ANK, 0] },
+  pose: { hip: [-1.4, 0], lean: 3, yaw: 40, hn: [9, -35], handN: 'fist', holdN: { k: 'axe', a: 156, len: 24, side: 1 }, hf: [12.8, -43.4], handF: 'fist', fn: [-6, ANK, 0], ff: [7.6, ANK, 0] },
   idle: { shift: 1.2 }, walk: { tw: 9, roll: 10, lean: 3, bob: 1.2, cw: 10 },
   gesture: (b, P) => [[b, 5, 1], [P({ hf: [4, -52], handF: 'open', hd: 8, lean: 6, face: 'squint' }), 10, 0], [P({ hf: [6, -54], handF: 'open', hd: 8, lean: 6, face: 'squint' }), 6, 0], [P({ hf: [4, -52], handF: 'open', hd: 8, lean: 6 }), 6, 0], [P({ hf: [6, -54], handF: 'open', hd: 8, lean: 6 }), 16, 1], [b, 14, 0]],
   talk: words({ lean: 5, hf: [16, -38], handF: 'open' }, { lean: 2, hf: [17, -42], handF: 'splay' }, { lean: 3 }),

@@ -74,22 +74,29 @@ Object.assign(HEADS, {
     ....ABCCB.asmjl..
     .....BBCCCBsml...
     ......ABBCCCB....` },
-  // Corin Lark, ballad-maker: a soft cap over one ear with a long feather, curls, a mouth that is never shut
-  lark: { rise: 3, px: `
-    ..KK.............
-    ...JJK..CDD......
-    ....JJCCCDDEE....
-    ....BCCCCDDDDE...
-    ...ABBCCCCCCDDD..
-    ....2342344332...
-    ...23432443lrrr..
-    ...13421lLmmweL..
-    ...2342.ssmmllLl.
-    ....231.asmmmlLl.
-    .....1..aasmmNM..
-    .........asmmjl..
-    .........aasmml..
-    .........asmm....` },
+  // Corin Lark, ballad-maker: a broad wine hat cocked over one eye, an ivory plume that starts at the band and goes all the way round
+  // the back of him, dark curls to the collar, a moustache and a pointed beard that he keeps for the ladies in the front row
+  lark: { rise: 8, dx: 5, px: `
+    .......gfFFFf..........
+    ....gfFFFFFFFFf........
+    ...fFFFfffFFFFFf.......
+    ..fFFf..ggfffFFFfDD....
+    ..FFf....BCCCgfFFfDDE..
+    .fFf....BBCCCCgfFFDDDE.
+    .gFf....BBBCCCCgfFDDDD.
+    ..fF.BC.tTTTTTTTfFTTTT.
+    ..gfBCCCBBBBCCCCCCDDDDD
+    ...gBBCCCCCBBBCCCCCCDDDE
+    .....ABBBBBBBCCCCCDDD..D
+    .......2343ABBBBBrrr.B..
+    .....23432343321mmweL...
+    ....2343423443321mmllLl.
+    ....343.234323321m4443..
+    ....23.34321.221asmNM...
+    .....2.232.21.aasm4j3...
+    .......12......aas4433..
+    ................as.343..
+    ................sm..3...` },
   // Sir Odo the Imminent: a mail coif, brows like two white moths, and a beard he has had time to grow
   odo: { rise: 1, px: `
     ......BCDCD......
@@ -197,7 +204,7 @@ Object.assign(LOOK, {
   pomfret: { skin: H.skin, hair: [E.marble[3], E.marble[4], E.marble[5], E.marble[6], E.marble[7]], brow: E.marble[6] },
   pike: { skin: H.skin, hair: [E.wood[1], E.wood[2], E.wood[3], E.wood[4], E.wood[5]], hat: F.olive, trim: [H.leather[4], H.leather[2]], jewel: [GOLD[3], GOLD[3]], brow: E.wood[1] },
   bettany: { skin: H.skin, hair: [E.carpet[1], E.wood[3], A.copper[3], A.copper[3], A.copper[4]], hat: A.plum, brow: E.wood[2] },
-  lark: { skin: H.skin, hair: H.hair, hat: A.crimson, jewel: [A.ivory[4], A.ivory[2]], brow: H.hair[1] },
+  lark: { skin: H.skin, hair: H.hair, hat: A.crimson, trim: [GOLD[4], GOLD[2]], brow: H.hair[1], lip: H.hair[2], ink: { F: A.ivory[4], f: A.ivory[3], g: A.ivory[2] } },
   odo: { skin: H.skin, hair: [E.marble[4], E.marble[5], E.marble[6], E.marble[7], A.ivory[4]], hat: H.iron, brow: E.marble[7] },
   pip: { skin: H.skin, hair: [E.wood[1], E.wood[2], E.wood[3], E.wood[4], E.wood[5]], brow: E.wood[2], nose: H.skin[1] },
   tallis: { skin: H.skin, hair: GREY, brow: GREY[1] },
