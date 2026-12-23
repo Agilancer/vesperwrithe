@@ -12,7 +12,7 @@ const LEN = [8.4, 11.6, 13, 12, 9], AT = [56, 28, 2, -26, -56];
 function wing(c, d, s0, [a, h, sp = 1, al = 9], o = {}) {
   const A = [Math.cos(a * D) * al, -S(a * D) * al], q = LEN.map((l, i) => { const t = (h - d * AT[i] * sp * -1) * D; return [A[0] + Math.cos(t) * l, A[1] - S(t) * l]; }), mid = (i, k) => [0, 1].map((n) => A[n] + ((q[i][n] + q[i + 1][n]) / 2 - A[n]) * k), P = [A]; q.forEach((t, i) => { P.push(t); if (q[i + 1]) P.push(mid(i, 0.8)); });
   const bones = q.map((t) => [A, t, 0.7, 0.32]), on = onBone(bones, 0.5), cx = (A[0] + q[2][0]) / 2, cy = (A[1] + q[2][1]) / 2;
-  c.body({ f: wingForm(P, bones, 0.4), at: s0, mid: [cx, cy, 0], r: 15, R: WB, d: o.d ?? 0, lo: 2, th: STUFF.skin, id: o.id ?? 1, ramps: [CR], tone: ({ x, y }) => (on(x, y, 0) ? 1 : { R: CR, d: (Math.hypot(x - A[0], y - A[1]) < 5 ? -1 : 0) + (o.d ?? 0) }) });
+  c.body({ f: wingForm(P, bones, 0.4), at: s0, mid: [cx, cy, 0], r: 15, R: WB, d: o.d ?? 0, lo: 2, th: STUFF.skin, id: o.id ?? 1, ramps: [CR], tone: ({ x, y }) => (on(x, y, 0) ? 0 : { R: CR, d: (Math.hypot(x - A[0], y - A[1]) < 5 ? -1 : 0) + (o.d ?? 0) }) });
   c.body({ f: join(0.2, bar([0, 0, 0], [A[0], A[1], 0], 1.15, 0.8), ball([A[0], A[1], 0], 1.1), bar([A[0], A[1], 0.6], [A[0] + d * 0.6, A[1] - 2.6, 0.6], 0.6, 0.35)), at: [s0[0], s0[1], s0[2] + 0.8], mid: [A[0] / 2, A[1] / 2, 0], r: al, R: WB, d: (o.d ?? 0) + 1, lo: 2, th: STUFF.bone, id: (o.id ?? 1) + 20, ramps: [PK], tone: ({ x, y }) => (Math.hypot(x - A[0] - d * 0.6, y - A[1] + 2.4) < 1.3 ? { R: PK, d: 0 } : 0) });
 }
 // p: y the body's middle above its feet; W: [near, far] a wing each: [arm, hand, spread, length], degrees above the level, outward; yaw, nod, lean of the body; hd its head's; mo mouth; ear 0..1 back, -1 pricked; bre: breath held
