@@ -52,7 +52,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   lettering) before Velscour (`tools/art/title/lord.mjs`), the sun he put out hung between his horns, Phobos burning at his
   breast, Straker on the crag at the left (the game's own head and coat, `tools/art/title/straker.mjs`), and Velscour's banner with the new V at the right. No
   castle behind the name. It waits for any button ("Press any button to start", the bell tolls, the name breaks up and his face
-  comes out of the dark) before it shows the journeys. His eyes blink. The fire, smoke and sparks are live (`src/blaze.js`:
+  comes out of the dark) before it shows the journeys. His eyes blink; he looks straight out, then to one side, then to the other, and now and then mutters something
+  (`src/glower.js`: his looks, his timing, every line he has, by page; five heads painted in `tools/art/title/lord.mjs`, `POSES`; a new line is a
+  boast that trips over something petty, 50 letters at most, and `tools/test_lore.mjs` reads them all). The fire, smoke and sparks are live (`src/blaze.js`:
   shapes read off the clock, nothing baked and no list of particles; they stand still when the system asks for less motion).
   Bake with `node tools/art/title.mjs assets/title`.
 - Every built doorway holds a door (`src/doorkinds.js` says which kind; `src/doors.js` swings it; pictures painted by

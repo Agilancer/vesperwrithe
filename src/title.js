@@ -13,6 +13,7 @@ import { pressed, taps, lastDevice, label } from './input.js';
 import { ROOMS } from './rooms.js';
 import { sfx } from './audio.js';
 import { card, needViews } from './ringviews.js';
+import { makeGlower } from './glower.js';
 import { loadScene, dropScene, drawScene, drawNear, drawBead, EYES_Y } from './titlescene.js';
 
 const INK = '#140d1f', NIGHT = '#04030c', MOON = '#fffbe6', PALE = '#c9d0e4', DIM = '#8f98b5', RED = '#d2433a', PURPLE = '#9a57d8';
@@ -74,6 +75,7 @@ const sight = (room) => { const a = room === 'road' ? 'approach' : String(room).
 const where = (sv) => (ROOMS[sv.room] ? ROOMS[sv.room].name : '').toUpperCase();
 export function makeTitle(onStart) {
   const T = { t: 0, load: 0, ready: false, saves: [null, null, null], mode: 'press', turn: 0, pan: 0, rise: 0, riseTo: 0, w: 0, snap: 0, gone0: 0, at: 0, any: false, padWas: true, sel: 0, slot: 0, leave: 0, go: null, hot: [], error: '', name: '', kx: 0, ky: 0, gone: false };
+  const him = makeGlower();
   const menu = () => (T.mode === 'slot' ? ['Return to the Castle', 'Erase this Journey', 'Back'] : T.mode === 'erase' ? ['Erase it', 'Keep it'] : null);
   const leave = (fresh) => { T.go = [T.slot, fresh, T.name.trim() || 'STRAKER']; T.leave = 1; sfx('ok'); };
   const back = () => { if (T.mode === 'erase') { T.mode = 'slot'; T.sel = 1; } else { T.mode = 'slots'; T.sel = T.slot; } sfx('tick'); };
@@ -104,6 +106,7 @@ export function makeTitle(onStart) {
   T.setReady = (saves) => { needViews(); ready(); T.ready = true; T.saves = saves; T.at = T.t; let best = -1; saves.forEach((sv, i) => { if (sv && (best < 0 || (sv.saved || 0) > (saves[best].saved || 0))) best = i; }); T.sel = T.slot = Math.max(0, best); };
   T.update = () => {
     T.t++; { const p = T.mode === 'press' ? 99 : TURN - T.turn; T.w += 1 + (T.leave ? 1 : p < 44 ? 2.4 * (1 - p / 44) : 0); if (T.snap) T.snap++; }
+    him.update(T, !T.ready || T.turn > 0 || T.leave > 0 || (T.mode === 'name' && lastDevice === 'touch'), !!(still && still.matches));   // (under a finger the page that asks for a name has no room for a word of his)
     if (T.leave) { if (T.leave > 24 && T.leave < GO - OUT && (taps.length || pressed.jump || pressed.attack || pressed.menu)) T.leave = GO - OUT; if (++T.leave > GO) { T.gone = true; T.leave = 0; letGo(); onStart(...T.go); } return; }
     if (T.turn) { T.turn--; if (T.turn === TURN - STRUCK + 1) sfx('toll'); if (T.turn === TURN - SNAP) { sfx('tell'); T.snap = 1; } } if (T.gone0) T.gone0++;
     if (T.mode !== 'press' && T.turn < TURN - SNAP) T.pan += (1 - T.pan) * 0.12; if (T.mode !== 'press' && T.turn < HALF + 6) T.rise += (T.riseTo - T.rise) * 0.16;
@@ -141,10 +144,10 @@ export function makeTitle(onStart) {
     const by = Math.round(A.by + (B.by - A.by) * k), ly = P.ly + (press ? by - A.by : by - B.by);
     const p = T.mode === 'press' ? -1 : TURN - T.turn, calm = still && still.matches, open = p < SNAP ? 0 : Math.min(16, (p - SNAP + 1) * 5);
     // the menu's one panel: how high it is on this page, where it stands, and how far he must draw himself up to look over it
-    const pw = Math.min(330, vw - 30 - safe.l - safe.r), ry = B.bare ? safe.t + 4 : B.ly + B.lh, ph = T.mode === 'name' ? (B.bare ? 158 : 118) : 92, foot = vh - 20 - safe.b;
+    const pw = Math.min(330, vw - 30 - safe.l - safe.r), ry = B.bare ? safe.t + 4 : B.ly + B.lh, snug = T.mode === 'name' && !B.bare && vh < 250, ph = T.mode === 'name' ? (B.bare ? 158 : snug ? 108 : 118) : 92, foot = vh - 20 - safe.b;
     const tight = !B.bare && foot - ph < ry + 1, py0 = B.bare ? Math.max(safe.t + 2, ((foot + safe.t - ph) >> 1)) : tight ? Math.max(ry + 1, Math.min(foot - ph + 15, vh - safe.b - ph - 2)) : foot - ph;
-    T.riseTo = T.mode === 'press' ? 0 : Math.max(0, B.by + EYES_Y - (py0 - 11));
-    const leave = T.leave, S = { t, w: T.w, vw, vh, safe, x: cx, y: by, foot: Math.min(vh - 24, A.by + 180), pan: k, rise: T.rise, room: (vw - pw >> 1) - Math.max(safe.l, safe.r), open, snap: T.snap, gone: T.gone0, dawn: Math.max(0, leave - 8) * 8, named: press ? p < SNAP - 6 : T.turn < HALF - 8, calm: !press && T.turn < HALF && leave < 12, roof: press && p < SNAP - 6 ? ly + lh - 2 : 0 };
+    T.riseTo = T.mode === 'press' ? 0 : Math.max(0, B.by + EYES_Y - (py0 - (snug ? 7 : 11)));   // (snug: a low screen's page for a name is drawn closer, so that his eyes clear the gold rule)
+    const leave = T.leave, S = { t, w: T.w, vw, vh, safe, x: cx, y: by, foot: Math.min(vh - 24, A.by + 180), pan: k, rise: T.rise, room: (vw - pw >> 1) - Math.max(safe.l, safe.r), open, snap: T.snap, gone: T.gone0, dawn: Math.max(0, leave - 8) * 8, named: press ? p < SNAP - 6 : T.turn < HALF - 8, calm: !press && T.turn < HALF && leave < 12, roof: press && p < SNAP - 6 ? ly + lh - 2 : 0, pose: him.pose, jaw: him.jaw, talk: him.talk };
     drawScene(ctx, S); if (leave) drawBead(ctx, cx, by, leave / 22);
     if (lg) {
       const q = HALF - T.turn, whole = T.mode === 'press' || (!press && !T.turn);
@@ -165,6 +168,12 @@ export function makeTitle(onStart) {
       }
     }
     drawNear(ctx, S);
+    // what he mutters: under his chin, over the dark roofs, while the name hangs alone; beside his head, between the
+    // smaller name and the panel, on the other pages
+    const mutter = () => {
+      if (press) him.draw(ctx, { under: true, x: cx, l: Math.max(6 + safe.l, cx - 150), r: Math.min(vw - 6 - safe.r, cx + 150), t: safe.t + 4, b: vh - safe.b - (vh >= 250 ? 33 : 28) });
+      else if (lg) { const t0 = ly + lh + 1, b = py0 - 5, low = b - t0 < 28; him.draw(ctx, { far: low, l: low ? lx + lw + 4 : cx + 54, r: vw - 10 - safe.r, t: low ? safe.t + 4 : t0, b }); }   // (low: no room for two lines there, so clear of the end of the name)
+    };
     T.hot = [];
     if (press) {
       const py = vh - safe.b - (vh >= 250 ? 26 : 22);
@@ -172,7 +181,7 @@ export function makeTitle(onStart) {
       else if (!T.ready) { const bw = 120, f = Math.round(bw * T.load); text(ctx, 'SUMMONING THE CASTLE', cx, py - 2, MOON, { align: 0.5 }); ctx.fillStyle = INK; ctx.fillRect(cx - 61, py + 9, bw + 2, 5); ctx.fillStyle = GOLD[0]; ctx.fillRect(cx - 60, py + 10, bw, 3); ctx.fillStyle = GOLD[4]; ctx.fillRect(cx - 60, py + 10, f, 1); ctx.fillStyle = GOLD[2]; ctx.fillRect(cx - 60, py + 11, f, 2); }
       else if (T.mode === 'press' && !T.leave) { const ph = t % 72, s = 'Press any button to start', w = titleW(s);   // it breathes: bright, dimmer, a beat away
         if (ph < 58) { title(ctx, s, cx, py, ph < 44 ? GOLD[5] : GOLD[3], { align: 0.5 }); gem(ctx, cx - (w >> 1) - 12, py + 4); gem(ctx, cx + (w >> 1) + 7, py + 4); } }
-      return;
+      mutter(); return;
     }
     const R = (c, x, y, w, h = 1) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }, box = (x, y, w, h, on) => { R(FILL[on ? 1 : 0], x, y, w, h); R(on ? GOLD[3] : PLATE, x, y, w); R(on ? GOLD[2] : PLATE, x, y + h - 1, w); R(on ? GOLD[3] : PLATE, x, y, 1, h); R(on ? GOLD[2] : PLATE, x + w - 1, y, 1, h); };
     // the panel, in the manner of the game's own name plates (src/ui.js bannerArt): cut corners, a gold rule over and under, a stone at each end of both.
@@ -194,11 +203,11 @@ export function makeTitle(onStart) {
       };
       if (T.mode === 'slots') for (let i = 0; i < 3; i++) slotRow(i, y0 + i * 27, i === T.sel, true);
       else if (T.mode === 'name') {
-        const cw = wide, ch = P.bare ? 21 : 13, gw = KEYROWS[0].length * cw;   // under a finger every letter is a key a thumb can hit
+        const cw = wide, ch = P.bare ? 21 : snug ? 12 : 13, gw = KEYROWS[0].length * cw;   // under a finger every letter is a key a thumb can hit
         text(ctx, ask, cx, y0 + 1, PALE, { align: 0.5 });
-        const nm = T.name + (T.name.length < NAMEMAX && (t >> 4) & 1 ? '_' : ''), lw2 = 120; title(ctx, nm || ' ', cx, y0 + 13, GOLD[4], { align: 0.5 });
-        R(GOLD[2], cx - (lw2 >> 1), y0 + 27, lw2);
-        const gx = cx - (gw >> 1), gy = y0 + 33;
+        const nm = T.name + (T.name.length < NAMEMAX && (t >> 4) & 1 ? '_' : ''), lw2 = 120; title(ctx, nm || ' ', cx, y0 + (snug ? 11 : 13), GOLD[4], { align: 0.5 });
+        R(GOLD[2], cx - (lw2 >> 1), y0 + (snug ? 24 : 27), lw2);
+        const gx = cx - (gw >> 1), gy = y0 + (snug ? 28 : 33);
         KEYROWS.forEach((row, r) => row.forEach((c, i) => {
           const last = r === KEYROWS.length - 1, w = last ? gw / 2 - 4 : cw, x = last ? gx + i * (w + 8) : gx + i * cw, y = gy + r * ch + (last ? 3 : 0), on = r === T.ky && i === T.kx, ty = y + ((ch - 9) >> 1);
           if (last) box(x, y - 1, w, ch, on);   // DEL and DONE are keys with an edge
@@ -221,6 +230,7 @@ export function makeTitle(onStart) {
         : name ? 'TYPE A NAME' + DOT + 'ENTER DONE' + DOT + 'BACKSPACE DELETE' : 'ARROWS MOVE' + DOT + 'SPACE CHOOSE' + (sub ? DOT + 'SHIFT BACK' : '');
       if (!tight && !leave && shown >= 1) text(ctx, textW(hint) < vw - 12 ? hint : hint.split(DOT).slice(0, 2).join(DOT), cx, vh - 16 - safe.b, DIM, { align: 0.5 });
     }
+    mutter();
     if (leave > GO - OUT) veil(ctx, 0, 0, vw, vh, NIGHT, Math.min(16, leave - GO + OUT));
   };
   return T;

@@ -12,12 +12,12 @@ import { Town } from '../town_light.mjs';
 import { blank, house, tone } from '../town_sky.mjs';
 import { tower, burnt } from '../phobos/skyline.mjs';
 import { hornedBanner, HORNED_LIVERY } from '../heraldry_horned.mjs';
-import { lord, eyes, EYEN, COLD } from './lord.mjs';
+import { lord, eyes, EYEN, POSES, FRONT, COLD } from './lord.mjs';
 import { straker } from './straker.mjs';
 import { hangRows, hangSwing } from '../../../src/wave.js';
 const S = E.sky, ICE = E.ice, MO = E.moon, EM = E.firestone, FL = E.flame, BK = PH.black, HL = E.hall, GD = E.gold;
 const { sin, cos, abs, max, min, floor, round, hypot, atan2, sqrt, exp, PI } = Math;
-export const SUNR = 41, LORD_FACE = { x: 288, y: 130, w: 92, h: 140 };   // (the part of him his own eyes light, in his picture's pixels)
+export const SUNR = 41, LORD_HEAD = { x: 228, y: 124, w: 184, h: 146 };   // (the part of him that turns, in his picture's pixels)
 
 // clusters: any patch of one tone smaller than `n` pixels takes the tone beside it
 export function clean(B, w, h, n) { for (let pass = 0; pass < 2; pass++) { const seen = new Uint8Array(w * h);
@@ -142,9 +142,12 @@ const CROWS = { sit: ['.....mm..', '....mkkkk', '...mkkk..', '..mkkk...', '.mkkk
 export function crows() { const O = {}; for (const [k, G] of Object.entries(CROWS)) { const I = new Img(G[0].length, G.length); G.forEach((r, y) => [...r].forEach((c, x) => { if (c !== '.') I.px(x, y, c === 'k' ? BK[3] : ICE[3]); })); O[k] = I; } return O; }
 const strip = (F) => { const w = F[0].w, I = new Img(w * F.length, F[0].h); F.forEach((f, i) => I.blit(f, i * w, 0)); return I; };
 // every picture of it, by the name src/title.js asks for
-export function bakeScene() { const L0 = lord(0), dark = L0.img, F = LORD_FACE, face = new Img(F.w * 2, F.h), him = straker();
-  // (his face by the light of his own eyes: half open, then open)
-  const rim = new Set(COLD.slice(2));   // (never the ring's cold edge on him: that is lord_dim's and lord_gold's to change)
-  [0.42, 1].forEach((k, i) => { const lit = lord(k).img; for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) { const X = x + F.x, Y = y + F.y, c = lit.get(X, Y), d = dark.get(X, Y); if (c !== d && !rim.has(c) && !rim.has(d)) face.px(x + i * F.w, y, c); } });
-  const O = { sky: sky(), sun: disc(), cloud0: clouds(0), cloud1: clouds(1), lord: dark, lord_gold: L0.gold, lord_dim: L0.dim, face, eyes: strip(Array.from({ length: EYEN }, (_, i) => eyes(i))), sea1: fog(), crag_l: crag('l'), crag_r: crag('r'), flag: strip(flag()), straker: strip(him.frames), straker_dawn: strip(him.dawn), glow_on: glowOn(), ring_dawn: corona(0, 1, 0.6), ring_flare: corona(1, 0, 1) };
+export function bakeScene() { const L0 = lord(0, FRONT), F = LORD_HEAD, dark = L0.img, head = new Img(F.w * POSES.length, F.h * 6), him = straker();
+  const rim = new Set(COLD.slice(2));
+  // his head apart from the rest of him, for each way he looks (POSES): in the dark; by his own eyes, half open and open; muttering,
+  // by the half light, his mouth a little and a good deal open; and the edge of him where the name hangs before it. The rest has a hole where it goes
+  [[0, 0], [0.42, 0], [1, 0], [0.42, 7], [0.42, 15]].forEach(([k, jaw], r) => POSES.forEach((_, p) => { const L = lord(k, p, jaw); if (r) { const A = lord(0, p).img, I = L.img; for (let q = 0; q < I.d.length; q++) if (rim.has(I.d[q]) || rim.has(A.d[q])) I.d[q] = A.d[q]; }   // (the ring's cold edge is the same whatever his eyes do)
+    for (let y = 0; y < F.h; y++) for (let x = 0; x < F.w; x++) { const c = L.img.get(x + F.x, y + F.y); if (c >>> 24) head.d[(r * F.h + y) * head.w + p * F.w + x] = c; if (!r) { const e = L.dim.get(x + F.x, y + F.y); if (e >>> 24) head.d[(5 * F.h + y) * head.w + p * F.w + x] = e; } } }));
+  for (const im of [dark, L0.dim]) for (let y = 0; y < F.h; y++) im.d.fill(0, (y + F.y) * im.w + F.x, (y + F.y) * im.w + F.x + F.w);
+  const O = { sky: sky(), sun: disc(), cloud0: clouds(0), cloud1: clouds(1), lord: dark, lord_gold: L0.gold, lord_dim: L0.dim, head, eyes: strip(POSES.flatMap((_, p) => Array.from({ length: EYEN }, (_, i) => eyes(i, p)))), sea1: fog(), crag_l: crag('l'), crag_r: crag('r'), flag: strip(flag()), straker: strip(him.frames), straker_dawn: strip(him.dawn), glow_on: glowOn(), ring_dawn: corona(0, 1, 0.6), ring_flare: corona(1, 0, 1) };
   for (let i = 0; i < PHASES; i++) O['ring' + i] = corona(i); { const c = city(); O.haze = haze(); O.phobos = c.city; O.phobos_lit = c.lit; } for (const [k, im] of Object.entries(crows())) O['crow_' + k] = im; return O; }

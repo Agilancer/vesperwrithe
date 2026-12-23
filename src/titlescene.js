@@ -10,13 +10,13 @@ import { makeBlaze, sparks, spark } from './blaze.js';
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
 const { sin, cos, floor, round, min, max, sqrt } = Math, frac = (v) => v - floor(v), hash = (a, b = 0) => frac(sin(a * 127.1 + b * 311.7) * 43758.5453), ease = (v) => v * v * (3 - 2 * v);
 const GOLD = ['#a8721c', '#d9a633', '#f7d868', '#fff6c4'], DEEP = '#04030c';
-const NAMES = ['sky', 'sun', 'ring0', 'ring1', 'ring2', 'ring3', 'ring_flare', 'ring_dawn', 'cloud0', 'cloud1', 'lord', 'lord_gold', 'lord_dim', 'face', 'eyes', 'haze', 'phobos', 'phobos_lit', 'glow_on', 'sea1', 'crag_l', 'crag_r', 'flag', 'straker', 'straker_dawn', 'crow_sit', 'crow_up', 'crow_mid', 'crow_down'];
+const NAMES = ['sky', 'sun', 'ring0', 'ring1', 'ring2', 'ring3', 'ring_flare', 'ring_dawn', 'cloud0', 'cloud1', 'lord', 'lord_gold', 'lord_dim', 'head', 'eyes', 'haze', 'phobos', 'phobos_lit', 'glow_on', 'sea1', 'crag_l', 'crag_r', 'flag', 'straker', 'straker_dawn', 'crow_sit', 'crow_up', 'crow_mid', 'crow_down'];
 let P = {}, blaze = null;
 export function loadScene() { for (const n of NAMES) { const im = new Image(); im.onload = () => { if (P) P[n] = im; }; im.src = 'assets/title/' + n + '.png'; } }
 export function dropScene() { P = null; blaze = null; }
 // where each picture's own zero is (the same numbers as tools/art/title/scene.mjs and lord.mjs)
-const AT = { sky: [360, 112], ring: [150, 104], sun: [44, 44], cloud: [360, 60], lord: [320, 90], face: [32, -40], eyes: [19, -109], phobos: [320, 128], glow_on: [320, -2], crag_l: [118, 30], crag_r: [82, 24], flag: [44, 92], straker: [110, 90] };
-const R = 41, BEAD = -0.46;
+const AT = { sky: [360, 112], ring: [150, 104], sun: [44, 44], cloud: [360, 60], lord: [320, 90], head: [92, -34], eyes: [22, -109], phobos: [320, 128], glow_on: [320, -2], crag_l: [118, 30], crag_r: [82, 24], flag: [44, 92], straker: [110, 90] };
+const R = 41, BEAD = -0.46, HEAD = [184, 146];
 // the fires, as tools/art/title/scene.mjs has them (BLAZE: x in the city's picture, half the width, the height), the row of the city's picture
 // their feet stand on, and when a roof goes in under each; and the smoke of the three great ones
 const CLOAK = '#080818', HORNS = [[-28, 82], [-64, 80], [-101, 60], [-121, 24], [-117, -8], [-101, -30], [-83, -39], [83, -39], [101, -30], [117, -8], [121, 24], [101, 60], [64, 80], [28, 82]];   // (the middle line of his horns, tip to tip: P in tools/art/title/lord.mjs)
@@ -26,6 +26,7 @@ export const EYES_Y = 113;   // his eyes, under the sun's middle
 
 // o: t the clock; w the wind's; vw, vh, safe; x, y the sun's middle; foot the row Phobos stands on; pan 0..1 how far the page has
 // turned to the journeys; rise how far he has drawn himself up against the sun; room how wide the margin is beside their plates;
+// pose 0..4 the way he looks, west to east; jaw 0..2 how far his mouth is open; talk: he is muttering (src/glower.js, all three);
 // open 0..16 how far his eyes are; snap the ticks since they flew open (0: not lately); gone ticks since the crow was startled (0: it sits)
 export function drawScene(ctx, o) {
   ctx.fillStyle = DEEP; ctx.fillRect(0, 0, o.vw, o.vh); if (!P) return;
@@ -40,14 +41,15 @@ export function drawScene(ctx, o) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, vw, vh); HORNS.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](X + x, ly + y)); ctx.closePath(); ctx.clip('evenodd');
   SMOKES.forEach((q, i) => { if (seen(FIRES[i], 110)) blaze.smoke(ctx, i, fx + FIRES[i].x, fy + FIRES[i].y + 2, wt); }); ctx.restore();
   // himself (he breathes); the edge the ring draws on him goes down where the name hangs before it, and to gold when the sun comes out
-  put('lord', AT.lord, X, ly);
-  { const im = P.lord, y = ly - AT.lord[1] + (im ? im.height : 0); ctx.fillStyle = CLOAK; for (let d = 0; im && y + d < foot; d++) { const [l, r] = [-208, 207].map((x, i) => round(x + (i ? 1 : -1) * (d * 1.15 + 3 * sin(d / 7 + i * 2) + 2 * sin(d / 3.1 + i)))); ctx.fillRect(X + l, y + d, r - l + 1, 1); } }   // (where he has drawn himself up so far that his picture ends above the roofs, his cloak falls on)
-  if (o.named) put('lord_dim', AT.lord, X, ly); if (o.dawn > 0) flood(ctx, 'lord_gold', X - AT.lord[0], ly - AT.lord[1], X, Y, o.dawn * 1.3 - 20);
-  // his eyes: two embers. Now and then they flare and light his face, and always, open or not, he blinks. Awake they burn in a flicker
+  // his eyes: two embers. Now and then they flare and light his face, and always, open or not, he blinks (but not in the middle of a remark). Awake they burn in a flicker
   // of three; and there is the first look of all. In the morning's light he narrows them, and the dark comes back over his face
-  const lid = o.snap > 0 && o.snap < 80 ? 0 : o.dawn > 60 ? 1 : blink(still ? 0 : o.t), glare = o.open > 0 ? o.open : still ? 0 : look(o.t), lvl = o.dawn > 104 ? 0 : [glare, min(glare, 9), 0, 0][lid];
-  if (lvl > 3 && P.face) { const w = P.face.width >> 1; ctx.drawImage(P.face, lvl > 12 ? w : 0, 0, w, P.face.height, X - AT.face[0], ly - AT.face[1], w, P.face.height); }
-  if (P.eyes && lid < 3) { const f = o.snap > 0 && o.snap < 7 ? 4 : lid === 2 ? 6 : glare > 5 ? (lid ? 5 : floor(o.t / 5) % 3) : lid ? 6 : 3; ctx.drawImage(P.eyes, f * 36, 0, 36, 8, X - AT.eyes[0], ly - AT.eyes[1], 36, 8); }
+  const lid = o.snap > 0 && o.snap < 80 ? 0 : o.dawn > 60 ? 1 : o.talk ? 0 : blink(still ? 0 : o.t), glare = o.open > 0 ? o.open : o.talk ? 9 : still ? 5 : max(5, look(o.t)), lvl = o.dawn > 104 ? 0 : [glare, min(glare, 9), 0, 0][lid];
+  // (his head is a picture apart: a column for each way he looks, a row for how it is lit; see tools/art/title/scene.mjs)
+  const pose = o.pose ?? 2, head = (row) => { const im = P.head; if (im) ctx.drawImage(im, pose * HEAD[0], row * HEAD[1], HEAD[0], HEAD[1], X - AT.head[0], ly - AT.head[1], HEAD[0], HEAD[1]); };
+  if (P.head) { put('lord', AT.lord, X, ly); head(lvl > 12 ? 2 : lvl < 4 ? 0 : o.jaw ? 2 + o.jaw : 1); }
+  { const im = P.lord, y = ly - AT.lord[1] + (im ? im.height : 0); ctx.fillStyle = CLOAK; for (let d = 0; im && y + d < foot; d++) { const [l, r] = [-208, 207].map((x, i) => round(x + (i ? 1 : -1) * (d * 1.15 + 3 * sin(d / 7 + i * 2) + 2 * sin(d / 3.1 + i)))); ctx.fillRect(X + l, y + d, r - l + 1, 1); } }   // (where he has drawn himself up so far that his picture ends above the roofs, his cloak falls on)
+  if (o.named) { put('lord_dim', AT.lord, X, ly); head(5); } if (o.dawn > 0) flood(ctx, 'lord_gold', X - AT.lord[0], ly - AT.lord[1], X, Y, o.dawn * 1.3 - 20);
+  if (P.eyes && lid < 3) { const f = o.snap > 0 && o.snap < 7 ? 4 : lid === 2 ? 6 : glare > 5 ? (lid ? 5 : floor(o.t / 5) % 3) : lid ? 6 : 3; ctx.drawImage(P.eyes, (pose * 7 + f) * 44, 0, 44, 8, X - AT.eyes[0], ly - AT.eyes[1], 44, 8); }
   // the fires, the city before them, and as much of it as a fire at its height lights up
   FIRES.forEach((q, i) => { if (seen(q, 80)) blaze.fire(ctx, i, fx + q.x, fy + q.y + 12, wt, o.calm, o.roof && Math.abs(q.x - AT.phobos[0]) < 160 ? max(24, fy + q.y + 12 - o.roof) : 0); }); put('phobos', AT.phobos, X, foot);
   if (P.phobos_lit) FIRES.forEach((q, i) => { const k = blaze.glow(i, wt); if (k < 0.24 || !seen(q, 90)) return; const w = round((k > 0.5 ? 2.2 : 1.3) * q.R), x0 = max(0, q.x - w), x1 = min(640, q.x + w); ctx.drawImage(P.phobos_lit, x0, 0, x1 - x0, 150, fx + x0, fy, x1 - x0, 150); });
