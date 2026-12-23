@@ -30,6 +30,7 @@ const ROOM = {
   // The Header Tank: ARRIVE. The first room past the inlet grate, and a rest: the font, the river god's face over the channel the
   // inlet water comes in by, and the stair down to the basin.
   aqueduct_2x(r, K) {
+    beyond(r, { dx: 110 });
     K.air(1, 2, 38, 22); canal(r, K, 25, 32, 23);
     K.candles(23, 4, 15, 36);
     K.ent('save', 19, 23, { id: r.id });
