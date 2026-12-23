@@ -20,7 +20,7 @@ export function paint(st, f, p) {
   if (p.throat) c.body({ f: egg([5.2, 1.6, 0], [2.6 + p.throat * 0.7, 1.3 + p.throat * 0.7, 2.6]), at, turn: [T[0], T[1] + (p.open || 0) * 0.45, T[2]], mid: [5.2, 1.6, 0], r: 4.6, R: [FIRE[2], FIRE[2], FIRE[3], FIRE[3], FIRE[4], FIRE[5]], th: STUFF.wet, ao: 0, shade: 0, ghost: 1, id: 3 });
   const { box } = c.bake({ gap: 2.8 });
   if (p.wrap) { const cx = at[0] + F.ox + 1, cy = at[1] + F.oy, w = p.wrap; st.part((L) => blaze(L, [-9, -5, -0.5, 4, 8.4].map((a, i) => [cx + a, cy + 3 - Math.abs(a + 0.5) * 0.5, 0, w * [17, 25, 32, 25, 16][i] * (1 + 0.14 * S((p.fl.ph || 0) + i * 2)), [4.4, 5.6, 6.4, 5.6, 4.4][i], (p.fl.ph || 0) + i * 1.7, [-7, -3, 0, 4, 8][i]]), FIRE, {}));
-    if (w >= 0.9) st.part((L) => { const X = R(cx) + 1, Y = R(cy) - 9; for (const [x, n] of [[X, 4], [X + 6, 3]]) { L.rect(x, Y, n, 4, FIRE[0]); L.rect(x + 1, Y + 1, n - 1, 2, FIRE[5]); L.px(x, Y, FIRE[2]); } }); }
+    if (w >= 0.9) st.part((L) => { const X = R(cx) + 1, Y = R(cy) - 9; for (const [x, n] of [[X, 5], [X + 7, 4]]) { L.rect(x, Y + 1, n, 3, FIRE[0]); L.rect(x + 1, Y, n - 1, 1, FIRE[0]); L.rect(x + 1, Y + 4, n - 2, 1, FIRE[0]); L.rect(x + 2, Y + 2, 2, 2, FIRE[3]); L.px(x + 3, Y + 2, FIRE[5]); } }); }
   return { body: box, keep: (q) => FIRE.includes(q) };
 }
 // tongues that stream the way they are blown: a root, a length, a width, and a bend that runs up them
