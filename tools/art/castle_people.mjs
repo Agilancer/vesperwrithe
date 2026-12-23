@@ -47,6 +47,8 @@ IT.axe = (V, h, z, o) => { const u = way(o.a ?? 180), n = [-u[1], u[0]], tp = ad
 // a spear he has leaned on so long that it has a dip in it where his hands go
 IT.spear = (V, h, z, o) => { const u = way(180 - (o.a ?? 0)), k = -(h[1] + 1.4) / u[1], bt = [h[0] + u[0] * k, -1.4], tp = add(h, u, o.len ?? 34), n = [-u[1], u[0]]; bar(V, bt, tp, 1.9, 1.9, z - 0.6, (q) => A.ash[q > 0 ? 3 : 1]);
   V.poly([add(tp, n, 1.4), add(add(tp, u, 4), n, 2.8), add(tp, u, 12), add(add(tp, u, 4), n, -2.8), add(tp, n, -1.4)], z - 0.4, (x, y) => ((x - tp[0]) * n[0] + (y - tp[1]) * n[1] > 0 ? H.rust[1] : SILV[2]), G.prop); return tp; };
+// a gold piece, held up to be seen
+IT.coin = (V, h, z, o) => { stamp(V, ['.wg.', 'wGGg', 'gGgd', '.gd.'], { w: GOLD[5], G: GOLD[4], g: GOLD[3], d: GOLD[1] }, h[0] + (o.dx ?? 2), h[1] + (o.dy ?? -4), z + 1, G.prop); return null; };
 // a letter
 IT.letter = (V, h, z, o) => { stamp(V, ['LLLLLL', 'LkkklL', 'LlkkkL', 'LkklrL', 'llllll'], { L: LIN[4], l: LIN[3], k: WOOD[2], r: A.crimson[3] }, h[0] + (o.dx ?? 3), h[1] + (o.dy ?? -2), z + 0.5, G.prop); return null; };
 
@@ -98,13 +100,15 @@ person('ormolu', {
     const still = at([[U({ face: 'smile' }), 14, 0], [U({ face: 'shut', hd: 0 }), 18, 1], [U({ face: 'shut', hd: 9, hold: 'down', lean: -16, hn: [3, -14], handN: 'open', sy: -1.4 }), 30, 0]]);
     // with the letter in his hand
     const R = (o) => L({ hf: [13, -35], handF: 'pinch', holdF: { k: 'letter' }, hd: 9, ...o }), read = idle(R({}), { sway: 0.5, rise: 0.5 }), readtalk = at([[R({ face: 'talk', hd: 8 }), 7, 0], [R({ face: 'wide', hd: 0 }), 7, 0], [R({ hd: 8 }), 8, 0], [R({ face: 'talk', hd: 8 }), 8, 0], [R({}), 14, 0]]);
+    // a gold piece between two fingers, at arm's length
+    const offer = idle(P({ hf: [20, -41], handF: 'pinch', holdF: { k: 'coin' }, lean: 1, hd: -8, face: 'smile' }), { sway: 0.6, rise: 0.6 });
     // NOONDAY OUT. ready: on guard, as he was taught it. swing: as he does it, round the houses, his elbow in the next room. thrust: as he was told to: the elbow in, and in a straight line
     const W = (a, o) => P({ drawn: true, holdN: { k: 'noonday', a }, elN: 1, zN: 2, hf: [2, -36], handF: 'open', ...o }), on = { hn: [13, -36], lean: 2, yaw: 40, fn: [-9, ANK, 0], ff: [9, ANK, 0], hip: [-1, -1.6] };
     const ready = idle(W(104, on), { sway: 0.8, shift: 0.6, rise: 0.4 }), swing = at([[W(104, on), 4, 0], [W(176, { ...on, hn: [2, -56], lean: -9, yaw: 58, face: 'wide', hf: [16, -46], handF: 'splay' }), 7, 0], [W(214, { ...on, hn: [-6, -55], lean: -12, yaw: 62, face: 'wide', hf: [18, -48], handF: 'splay' }), 4, 0], [W(120, { ...on, hn: [18, -46], lean: 6, yaw: 26, face: 'talk' }), 2, 0], [W(66, { ...on, hn: [18, -34], lean: 14, yaw: 20, hip: [1.4, -2.4], hf: [-7, -42], face: 'wide' }), 8, 0], [W(86, { ...on, hn: [16, -34], lean: 8 }), 6, 0], [W(104, on), 8, 0]]);
     const thrust = at([[W(104, on), 5, 0], [W(92, { ...on, hn: [2, -36], elN: -1, hip: [-3.4, -3], lean: -3, yaw: 52, hf: [12, -40], face: 'n' }), 12, 0], [W(91, { ...on, hn: [18, -38.6], elN: -1, hip: [5, -5.4], lean: 12, yaw: 18, fn: [-12, ANK, 8], ff: [19, ANK, 0], hf: [-9, -34], face: 'talk' }), 3, 0], [W(90, { ...on, hn: [21, -38.8], elN: -1, hip: [7, -6.4], lean: 14, yaw: 14, fn: [-13, ANK, 10], ff: [21, ANK, 0], hf: [-11, -33], face: 'n' }), 34, 0]]);
     // and what it cost him: he stands a moment, looks down at himself, and sits
     const HU = { hurt: true, holdN: undefined, drawn: true }, fall = at([[W(80, { ...on, ...HU, hn: [6, -30], handN: 'open', hf: [4, -33], handF: 'open', lean: 4, hip: [-1.6, -1], face: 'wide', yaw: 40 }), 26, 0], [W(0, { ...HU, hn: [5, -30], handN: 'fist', hf: [9, -28], handF: 'open', lean: 10, hip: [-3, -6], fn: [-4, ANK, 0], ff: [9, ANK, 0], face: 'sad', hd: 9, yaw: 36 }), 16, 0], [U({ hip: [-6, -19], lean: 0, fn: [8, ANK, 0], ff: [16, ANK, -8], face: 'wide' }), 6, 0], [U({ hip: [-8, -29], lean: -22, face: 'shut', hd: -8 }), 10, 0], [U({ face: 'n' }), 30, 0]]);
-    return { boast, laugh, sad, murmur, sit, sittalk, read, readtalk, ready, swing, thrust, fall, dying, dytalk, dysmile, still }; },
+    return { boast, laugh, offer, sad, murmur, sit, sittalk, read, readtalk, ready, swing, thrust, fall, dying, dytalk, dysmile, still }; },
 });
 
 // ---------------------------------------------------------------- POMFRET

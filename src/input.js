@@ -56,6 +56,7 @@ function pollPad() {
 // while the game walks him itself (through a door), the player's hands are off: force({ right: true }), then force(null)
 let forced = null; export const force = (f) => { forced = f; };
 export const rawHeld = (a) => !!(src.key[a] || src.pad[a] || src.touch[a]);   // what his own hands hold, under any forcing (src/scenario.js roots him at a brazier)
+export const settle = () => { for (const a of ACTIONS) if (rawHeld(a)) prev[a] = true; };   // a film is over: what is still held down answered it (or skipped it), and is not a press in the game
 export function poll() {
   pollPad(); taps.length = 0; if (tapQ.length) { taps.push(...tapQ); tapQ = []; }
   for (const a of ACTIONS) { const h = forced ? !!forced[a] : !!(src.key[a] || src.pad[a] || src.touch[a]); pressed[a] = h && !prev[a]; held[a] = h; }

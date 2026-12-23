@@ -2,13 +2,13 @@
 //   folk_rival      Lord Peregrine Ormolu and Pomfret, his man (tools/art/castle_people.mjs)
 //   folk_wander     Ansgar Pike, Bettany Locke, Corin Lark, Sir Odo, Harke and Nell
 //   folk_house      Master Pell's household: Pip, Jory Tallis, Ondine
-//   sceneprops      Gribb's machine (m_off, m_on, m_next: tools/art/lantern.mjs) and small things: bill_0..3 (a bill coming unrolled), bowl, tea (a small
+//   sceneprops      Gribb's machine (m_off, m_on, m_next; m_cap capped, m_bare with no lens: tools/art/lantern.mjs) and small things: bill_0..3 (a bill coming unrolled), bowl, tea (a small
 //                   table laid for tea), papers (a gaoler's desk), sword (Noonday, stood in a floor), letter, stand (a singer's), crate, box_shut, box_open (the strongbox with the ninety-fifth lock)
 // Frames are <who>_<clip>_<i>, all facing right; the meta lists every clip (`who`), as Bellmourn's folk do.
 //
 // Preview: node tools/art/packs/castlefolk.mjs out.png  (a contact sheet of each)
-import { Img, Atlas } from '../px.mjs';
-import { ENV as E, HERO as H, ARMS as A2, FOLK as F2, PHOBOS as PH } from '../palette.mjs';
+import { Img, Atlas, grid } from '../px.mjs';
+import { ENV as E, HERO as H, ARMS as A2, FOLK as F2, PHOBOS as PH, FOES_GARRISON as FG, FOES_DEAD as FD } from '../palette.mjs';
 import { WHO, PACKS } from '../castle_people.mjs';
 import { bakeWho } from './bellmourn.mjs';
 import { machine, EYE } from '../lantern.mjs';
@@ -77,6 +77,10 @@ function stand() {   // a singer's stand, one sheet on it
 
 // a cap on the lens
 const capped = () => { const m = machine(1, 0), x = m.ox + EYE[0], y = m.oy + EYE[1]; for (let b = -8; b <= 8; b++) for (let a = -2; a <= 5; a++) if (!(Math.abs(b) === 8 && (a < -1 || a > 3))) { const o = Math.abs(b) === 8 || a === 5 || a === -2; m.img.px(x + a, y + b, o ? INK : b < -4 ? I[3] : a === 4 ? I[2] : I[1]); } for (let a = 0; a < 3; a++) m.img.px(x + a, y - 6, I[4]); return m; };
+// and with no lens at all: a hole in the front of it, the ring the lens was screwed into, and the little chain that was there so that nobody could take it away
+const bare = () => { const m = machine(0, 0), x = m.ox + EYE[0], y = m.oy + EYE[1], I2 = new Img(m.img.w, m.img.h), cut = x - 9; for (let b = 0; b < m.img.h; b++) for (let a = 0; a < m.img.w; a++) { const q = m.img.get(a, b); if (q && !(a >= cut && b > y - 16 && b < y + 12)) I2.px(a, b, q); }
+  for (let b = -8; b <= 8; b++) for (let a = 0; a < 5; a++) { const v = Math.abs(b); if (v === 8 && a > 2) continue; I2.px(cut + a, y + b, v === 8 || a === 4 ? INK : a < 2 ? (v > 5 ? G[4] : a ? INK : G[2]) : v > 5 ? G[3] : INK); }
+  for (const [a, b, k] of [[5, 8, 4], [6, 9, 3], [6, 10, 4], [5, 11, 3], [5, 12, 4], [6, 13, 3], [6, 14, 4], [5, 15, 3], [5, 16, 4], [6, 17, 5]]) { I2.px(cut + a, y + b, G[k]); I2.px(cut + a + 1, y + b, INK); I2.px(cut + a - 1, y + b, INK); } return { img: I2, ox: m.ox, oy: m.oy }; };
 // a glass to stand before: a gilt arch on two clawed feet. on: only what lies over whoever is seen in it (the frame, and the light across the glass); broken: what is left
 function glass(part) {
   const w = 38, h = 92, img = new Img(w, h), c = 18.5, N = E.glass, S = E.ice, inside = (x, y, r) => { const dx = Math.abs(x - c), top = 20; return y < h - 9 && (y >= top ? dx <= r : dx * dx / (r * r) + (y - top) * (y - top) / ((r + 1) * (r + 1)) <= 1) && y > 1; };
@@ -108,8 +112,11 @@ function web() {
   const w = 76, h = 60, img = new Img(w, h), S = A2.ash, T = [E.stone[5], E.stone[4]], at = [38, 26], line = (a, b, k = 0) => { const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); for (let i = 0; i <= n; i++) img.px(Math.round(a[0] + (b[0] - a[0]) * i / n), Math.round(a[1] + (b[1] - a[1]) * i / n), T[k]); };
   const ends = [[0, 0], [14, 0], [38, 0], [62, 0], [75, 0], [75, 22], [72, 44], [52, 54], [24, 54], [3, 44], [0, 22]]; for (const e of ends) line(at, e, 1);
   for (const r of [0.34, 0.56, 0.8]) for (let i = 0; i < ends.length; i++) { const a = ends[i], b = ends[(i + 1) % ends.length], p = (q, k) => [at[0] + (q[0] - at[0]) * k, at[1] + (q[1] - at[1]) * k], m = p([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], r * 0.88); line(p(a, r), m); line(m, p(b, r)); }
-  const C = (x, y, k) => img.px(x, y, W[k]); for (let i = 0; i < 24; i++) { C(28 + (i >> 2), 12 + i, 4); C(29 + (i >> 2), 12 + i, 2); C(39 + (i >> 2), 9 + i, 4); C(40 + (i >> 2), 9 + i, 2); } for (const y of [14, 19, 24]) for (let x = 0; x < 11; x++) { C(29 + ((y - 12) >> 2) + x, y - (x >> 2), 3); C(29 + ((y - 12) >> 2) + x, y + 1 - (x >> 2), 1); }
-  for (let x = 0; x < 16; x++) for (let y = 0; y < 3; y++) C(33 + x, 33 + y - (x >> 2), y === 0 ? 5 : y === 1 ? 4 : 2); for (let i = 0; i < 11; i++) { C(35 + (i >> 2), 36 + i, 3); C(48 + (i >> 2), 32 + i, 3); C(49 + (i >> 2), 32 + i, 1); } const O = ink(img), R = new Img(w + 2, h + 2);
+  // the chair: hung by its back, a little askew: two posts, two broad slats, a seat that comes out of it, four legs
+  const C = (x, y, k) => img.px(x, y, W[k]), sl = (y) => (y >> 3); for (let y = 10; y < 46; y++) { const o = sl(y); C(24 + o, y, 4); C(25 + o, y, 2); if (y < 44) { C(39 + o, y - 2, 4); C(40 + o, y - 2, 2); } } for (const x of [24, 25]) C(x + 1, 9, 5); for (const x of [39, 40]) C(x + 1, 7, 5);
+  for (const y0 of [12, 20]) for (let x = 0; x < 13; x++) for (let k = 0; k < 5; k++) C(26 + sl(y0 + k) + x, y0 + k - (x >> 3), k === 0 ? 5 : k === 4 ? 1 : 3);
+  for (let k = 0; k < 6; k++) for (let x = 0; x < 20 + (k < 4 ? k : 3); x++) C(27 + x + (k >> 1), 30 + k - (x >> 3), k === 0 ? 4 : k < 4 ? 5 : k === 4 ? 3 : 1);
+  for (let y = 36; y < 51; y++) { const o = sl(y); if (y < 50) { C(46 + (o - 4), y - 2, 4); C(47 + (o - 4), y - 2, 2); } if (y > 44) { C(24 + o, y, 3); C(25 + o, y, 1); } } const O = ink(img), R = new Img(w + 2, h + 2);
   for (let y = 0; y < h + 2; y++) for (let x = 0; x < w + 2; x++) { const q = O.get(x, y), v = img.get(x - 1, y - 1); if (v || (q && [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => { const n = img.get(x - 1 + a, y - 1 + b); return n && W.some((k) => String(k) === String(n)); }))) R.px(x, y, q); } return { img: R, ox: 39, oy: 0 };   // (inked about the chair, not about the threads)
 }
 // a hurdle on two runners, and one who lies on it under his own cloak
@@ -133,6 +140,72 @@ function lantern() {   // set down on the floor
   const img = new Img(15, 25), L = [G[5], G[4], G[3]]; for (let i = 0; i < 9; i++) { const a = Math.PI * i / 8; img.px(Math.round(7 - Math.cos(a) * 5), Math.round(6 - Math.sin(a) * 5), I[4]); } img.rect(4, 6, 7, 2, I[4]); img.rect(3, 8, 9, 2, I[3]); for (let y = 10; y < 21; y++) for (let x = 3; x < 12; x++) { const d = Math.abs(x - 7) + Math.abs(y - 16) * 0.6; img.px(x, y, x === 3 || x === 11 ? I[3] : d < 2 ? L[0] : d < 4 ? L[1] : W[4]); } img.rect(2, 21, 11, 2, I[4]); img.rect(3, 23, 9, 1, I[2]); return { img: ink(img), ox: 8, oy: 26 };
 }
 
+// ---- small things that are spoken of, and so are to be seen
+// Osric's helm with the visor put up, over the `wait` picture of the hollow plate (sp_hollowplate_18, facing right): nothing is in it
+function visor() {
+  const S = FG.steel, V2 = FD.ghostV, k = { a: '#140d1f', b: FG.black[0], i: S[1], j: S[2], k: S[3], h: S[4], l: S[5], m: S[6], p: V2[4], s: V2[2], n: V2[1] };
+  return { img: grid([
+    '..........aaa...',
+    '........aakhha..',
+    '.......akhhlmma.',
+    '......akkbhbllma',
+    '......ajkbkbhlla',
+    '.....ajjkkkkhhka',
+    '.....ajjjkkkkka.',
+    '....aijjjkkkaa..',
+    '....aijjjkaa....',
+    '...npppppaa.....',
+    '...nppppppppn...',
+    '...ajbbbbbbbbha.',
+    '...ajbbbbbbbbba.',
+    '...ajbbbbbbbbba.',
+    '...ajbbbbbbbbba.',
+    '...ajbbbbbbbbba.',
+    '...aijbbbbbbbja.',
+    '...aijjbbbbbja..',
+    '...aijjjjjjkka..',
+  ], k), ox: 2, oy: 81 };
+}
+// a hat, on the straw behind the bars of the third cage: what a bar would hide of it is not painted
+function hat() {
+  const T = A2.crimson, D = INK; const g = grid(['..............rrRR......', '......dd....rrRRR.......', '....dtTTTd.rrRR.........', '...dtTTUUTdrRd..........', '...dtTTTUTTddd..........', '...dkkkkkkkkkd..........', '..dttTTTTTTTTtddddd.....', 'dtTTTUUUUUTTTTTTTTtddd..', '.dddttttTTTTTTTTTTTTTtd.', '....dddddddtttttttttdd..', '...........ddddddddd....'], { d: D, t: T[1], T: T[2], U: T[3], k: G[3], r: A2.ivory[2], R: A2.ivory[4] });
+  for (let y = 0; y < g.h; y++) for (const x of [10, 11, 12, 13, 22, 23]) g.px(x, y, 0); return { img: g, ox: 0, oy: 11 };
+}
+// a knee
+const knee = () => ({ img: ink(grid(['.WW..WW.', 'WBBWWBBW', 'WBbBBBbB', '.bbBBbb.', '..bbbb..'], { W: FD.bone[5], B: FD.bone[4], b: FD.bone[2] })), ox: 5, oy: 6 });
+// a book that has been away for sixty years
+const book = () => ({ img: ink(grid(['CCCCCCCCCCCC', 'cCCgCCCCgCCC', 'cPPPPPPPPPPp', 'cpPpPPpPpPPp', 'cccccccccccc'], { C: E.carpet[4], c: E.carpet[2], g: G[4], P: P[2], p: P[0] })), ox: 7, oy: 6 });
+// the box from the front of the balcony, with a little rope round it
+function footbox() {
+  const m = crate(), g = m.img, R1 = G; for (let x = 1; x < 27; x++) { const y = 10 + Math.round(Math.sin(Math.PI * (x - 1) / 25) * 2.4); g.px(x, y, (x >> 1) % 2 ? R1[5] : R1[3]); g.px(x, y + 1, (x >> 1) % 2 ? R1[3] : A2.crimson[2]); g.px(x, y + 2, INK); }
+  for (const [x, y, c] of [[13, 14, R1[5]], [14, 14, R1[4]], [13, 15, R1[4]], [14, 15, R1[2]], [12, 16, R1[4]], [13, 16, A2.crimson[3]], [14, 16, A2.crimson[2]], [15, 16, R1[2]], [12, 17, R1[3]], [13, 17, A2.crimson[2]], [14, 17, A2.crimson[2]], [15, 17, R1[2]]]) g.px(x, y, c); return m;
+}
+// what he has been sitting in, as far as the lens shows it: a line of water in the lens's own red, and the suds on it
+function suds() {
+  const w = 156, h = 26, B = PH.blood, img = new Img(w, h); for (let x = 0; x < w; x++) { const e = Math.min(x, w - 1 - x), y0 = 13 + ((x * 3) % 17 < 6 ? 1 : 0); if (e < 5 && x % 2) continue; for (let y = y0; y < h; y++) { const d = y - y0; if (d > 6 && (x + y) % 2) continue; if (d > 10 && y % 3) continue; img.px(x, y, d === 0 ? B[5] ?? B[4] : d === 1 ? B[4] : y % 2 ? B[2] : B[1]); } }
+  const blob = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r - 1; x <= r + 1; x++) { const d = Math.hypot(x * 0.86, y) / r; if (d > 1.02) continue; const v = (-x * 0.5 - y) / r; img.px(cx + x, cy + y, d > 0.82 ? B[3] : v > 0.55 ? L6 : v > -0.1 ? (B[5] ?? B[4]) : B[4]); } }, L6 = E.flame[5] ?? G[5];
+  for (const [x, y, r] of [[14, 12, 4], [22, 9, 6], [32, 11, 5], [40, 13, 3], [58, 12, 4], [66, 10, 5], [74, 13, 3], [92, 13, 3], [100, 10, 6], [110, 12, 4], [124, 11, 5], [133, 8, 6], [142, 12, 4]]) blob(x, y, r); return { img, ox: w >> 1, oy: h };
+}
+// three of the Duke's people, where they fell on the ramparts: laid straight, with their own cloaks over them (Pomfret did that). Feet to the left, faces up
+const FACES = {
+  hollis: ['...n........', '..sSs.sshh..', '.kSSSSSShhh.', '.kkSSSSshhhg', '.kksSSssghgg', '..kksssgghg.', '....nnsggg..'],   // (a fencing master: a black point of a beard, grey over the ears)
+  quill: ['...n........', '..sSs.sshh..', '.SSSSSSShhhh', '.sSSSSSshhhh', '..sSSsshhhhh', '...ssshhhhh.', '...nnhhhh...'],   // (she wore it short)
+  berrin: ['...n........', '..sSs.ss....', 'wWSSSSSSSs..', 'WWwSSSSSSSsw', 'WWWwSSssssww', '.WWWwsssww..', '..WWWwnn....'],   // (old; a white beard, and not much else)
+};
+function fallen(id) {
+  const o = { hollis: { w: 70, b: 10.4, l: 6.6, hair: E.stone[2], g: E.stone[4] }, quill: { w: 64, b: 9, l: 5.8, hair: H.rust[2], g: H.rust[1] }, berrin: { w: 66, b: 11.6, l: 6.2, hair: LINW[3], g: LINW[2] } }[id], w = o.w, h = 24, f = h - 1, img = new Img(w, h), T = F2.teal, M7 = E.marble, k0 = w - 70;
+  const bump = (x, a, b, r, q) => { const t = (x - a) / r; return Math.abs(t) < 1 ? b * Math.pow(1 - t * t, q) : 0; }, top = (x) => Math.max(bump(x, 46 + k0, o.b, 13, 0.5), bump(x, 28 + k0 / 2, o.l, 24, 0.35), bump(x, 11, 7.6, 6, 0.5)), X1 = 54 + k0;
+  for (const x0 of [3, 6]) for (let y = 0; y < 8; y++) for (let x = 0; x < 3; x++) if (!(y === 7 && x === 2)) img.px(x0 + x, f - y, x === 0 ? M7[7] : x === 1 ? M7[6] : M7[4]);
+  const folds = [[14, 0.34], [24, 0.2], [33, -0.3], [41, 0.4], [49, -0.45]];
+  for (let x = 8; x < X1; x++) { const n = Math.max(3, Math.round(top(x))), g = top(x + 1.5) - top(x - 1.5), hem = x > X1 - 4; for (let y = 0; y < n; y++) { const d = n - 1 - y; let k = d < 1 ? 5 : d < 3 ? (g < -0.9 ? 3 : 4) : d < 6 ? 3 : 2; for (const [a, sl] of folds) if (d > 1 && Math.abs(x - a - k0 / 2 - (n - y) * sl * 3) < 0.8) k = 1; img.px(x, f - y, hem ? M7[d < 1 ? 7 : d < 4 ? 6 : 5] : y === 0 ? M7[x % 7 < 5 ? 6 : 5] : T[k]); } }   // (peacock, edged with white: the house's)
+  for (let x = X1; x < X1 + 3; x++) for (let y = 0; y < 6; y++) img.px(x, f - y, T[y > 4 ? 4 : 2]);   // (his collar)
+  const F = grid(FACES[id], { n: H.skin[3], s: H.skin[2], S: H.skin[3], k: E.stone[1], h: o.hair, g: o.g, w: LINW[3], W: LINW[4] }); img.blit(F, X1 + 1, f - 7);
+  if (id === 'berrin') for (let x = 16; x < 50; x++) { img.px(x, f - 1 - Math.round((x - 16) * 0.1), W[4]); img.px(x, f - Math.round((x - 16) * 0.1), W[1]); }   // (his stick beside him)
+  if (id === 'hollis') { for (let x = 12; x < 44; x++) { img.px(x, f - 1, A2.silver[4]); img.px(x, f, A2.silver[1]); } for (let y = -3; y <= 1; y++) img.px(44, f - 1 + y, G[y < 0 ? 5 : 3]); for (let x = 45; x < 50; x++) { img.px(x, f - 1, H.leather[3]); img.px(x, f, H.leather[1]); } }   // (and his rapier)
+  if (id === 'quill') { pinAt(img, 42, f - 6); } return { img: ink(img), ox: (w >> 1) + 1, oy: h + 1 };
+}
+const LINW = A2.linen;
+
 // the rime on him when the slide has frozen: laid over that one frame of his (his foot half way to a stamp)
 export const FROZE = 1;
 function rime() {
@@ -146,7 +219,7 @@ export function bakePack() {
   for (const [k, ids] of Object.entries(PACKS)) { const A = new Atlas(1024), who = {}; for (const id of ids) who[id] = bakeWho(A, id, WHO[id], WHO[id].clips, size); out.push({ name: { rival: 'folk_rival', wanderers: 'folk_wander', household: 'folk_house' }[k], atlas: A, meta: { who } }); }
   const S = new Atlas(512), put = (n, o) => S.add(n, o.img, { ox: o.ox, oy: o.oy }); for (const [n, on, s] of [['m_off', 0, 0], ['m_on', 1, 0], ['m_next', 1, 1]]) put(n, machine(on, s));
   for (let i = 0; i < 4; i++) put('bill_' + i, bill(i)); put('bowl', bowl()); put('tea', tea()); put('papers', papers()); put('sword', sword()); put('letter', letter()); put('crate', crate()); put('box_shut', strongbox(false)); put('box_open', strongbox(true)); put('stand', stand());
-  put('m_cap', capped()); put('glass', glass()); put('glass_on', glass('on')); put('glass_x', glass('x')); put('redchair', redchair()); put('web', web()); put('bier', bier()); put('tube', tube()); put('lantern', lantern()); put('rime', rime());
+  put('m_cap', capped()); put('m_bare', bare()); put('visor', visor()); put('hat', hat()); put('knee', knee()); put('book', book()); put('footbox', footbox()); put('suds', suds()); for (const id of ['hollis', 'quill', 'berrin']) put(id, fallen(id)); put('glass', glass()); put('glass_on', glass('on')); put('glass_x', glass('x')); put('redchair', redchair()); put('web', web()); put('bier', bier()); put('tube', tube()); put('lantern', lantern()); put('rime', rime());
   out.push({ name: 'sceneprops', atlas: S, meta: {} }); return out;
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) { const o = process.argv[2] || 'castlefolk.png'; for (const p of bakePack()) { const r = p.atlas.build(); r.img.save(o.replace('.png', `_${p.name}.png`), p.name === 'sceneprops' ? 4 : 1); console.log(p.name, r.img.w, r.img.h, Object.keys(r.frames).length); } }

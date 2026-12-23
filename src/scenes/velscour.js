@@ -15,29 +15,29 @@ export const VELSCOUR = [
   ]; } },
 
   // ---- the vessel behind the Marble Warden: he presents the bill
-  { id: 'v_bill', room: 'cloister_i', at: [25, 23], after: 'cloister', near: 72, lens: 'man', lamp: [124, -1], who: { B: { prop: 'bill_0', at: 6, hide: 1 } }, mid: 20, script: (K) => { const { S, V, g, wait } = K; return [
+  { id: 'v_bill', room: 'cloister_i', at: [29, 23], after: 'cloister', near: 60, man: -48, lens: 'man', lamp: [124, -1], who: { B: { prop: 'bill_0', at: 6, hide: 1 } }, mid: 20, script: (K) => { const { S, V, g, wait } = K; return [
     K.start(14), K.man(58, 'idle'), wait(14), V('THAT WAS MY MARBLE WARDEN.', 'point'), S('IT WAS.'), V('HE WAS CARVED FROM ONE SINGLE BLOCK! FOUR HUNDRED YEARS AGO!', 'talk'), S('HE IS SEVERAL BLOCKS NOW.'), wait(16),
     V('GRIBB! THE BILL!', 'stamp', { loud: 1 }), K.show('B', { drop: 60, sound: 'cast' }), wait(40), g('ONE WARDEN, MARBLE. FOUR SQUIRES. THREE WINDOWS. ONE DOOR.'), S('THE DOOR WAS OPEN.'), g('IT WAS NOT WHEN YOU BEGAN, SIR.'), K.swap('B', 'bill_1'), K.sound('cast'), g('AND ONE HUNDRED AND TWELVE CANDLES.'), wait(20),
     V('A HUNDRED AND TWELVE? WHO HITS A CANDLE?', 'talk'), S('THERE IS MONEY IN THEM.'), wait(40), V('…GRIBB. HE HAS FOUND THE MONEY.', 'aside', { small: true }), S('YOU KEEP YOUR MONEY IN THE CANDLES?'),
     V('IT IS THE LAST PLACE THAT ANYBODY WOULD LOOK!', 'stamp', { loud: 1 }), S('IT WAS THE FIRST THING I HIT.'), wait(30), K.swap('B', 'bill_2'), K.sound('cast'),
     V('YOU WILL PAY ME BACK EVERY COPPER OF IT, STRAKER, BEFORE YOU KILL ME!', 'point'), S('AND IF I KILL YOU FIRST?'), V('THEN GRIBB WILL WRITE TO YOU! EVERY MONTH! YOU DO NOT KNOW WHAT THAT IS LIKE!', 'stamp', { loud: 1 }), wait(20),
-    K.out(), wait(24), g('YOU HAVE JUST KNOCKED ANOTHER ONE OVER, SIR. WITH YOUR SCARF.', { small: true }), K.sound('candle'), K.swap('B', 'bill_3'), wait(50),
+    K.out(), wait(30), K.topple(), wait(50), g('THAT IS ONE HUNDRED AND THIRTEEN, SIR. IT WAS YOUR SCARF.', { small: true }), wait(10), K.sound('cast'), K.swap('B', 'bill_3'), wait(60),
   ]; } },
 
   // ---- the first cellar of the Undercroft: he is not frightened of it
-  { id: 'v_larder', room: 'undercroft_j', at: [46, 23], flat: 1, near: 44, lens: 'man', lamp: [150, -1], who: { W: { foe: 'broodmother', at: 150, hide: 1, clip: 'idle', name: 'AGNES' } }, mid: 44, script: (K) => { const { S, V, g, wait } = K; return [
+  { id: 'v_larder', room: 'undercroft_j', at: [46, 23], flat: 1, near: 44, lens: 'man', lamp: [182, -1], who: { W: { foe: 'broodmother', at: 112, hide: 1, up: 18, clip: 'idle', name: 'AGNES' } }, mid: 44, script: (K) => { const { S, V, g, wait } = K; return [
     K.start(14), K.man(56, 'grand'), wait(8), V('YOU ARE BENEATH ME NOW, STRAKER! YOU ALWAYS WERE, BUT NOW THERE ARE STAIRS!', 'grand', { loud: 1 }), S('IT SMELLS OF CHEESE.'), V('IT SMELLS OF FEAR!', 'point'), S('IT IS QUITE A RIPE FEAR.'), wait(10),
     K.show('W', { drop: 150, sound: 'land' }), V('DOWN HERE IN THE DARK DWELL THINGS THAT I MYSELF HAVE BRED, FAT AND PALE AND SILENT, WITH TOO MANY—', 'talk', { cut: true }), g('MY LORD. DO NOT TURN ROUND.'), wait(16), K.pose('idle', { away: 1 }), wait(30),
-    V('AAAH!', 'hop', { loud: 2, away: 1, hold: 10 }), K.go(14, 'hop'), S('SHE CANNOT SEE YOU. YOU ARE A PICTURE.'), V('SHE KNOWS THAT I AM HERE!', 'stamp', { loud: 1, away: 1 }), S('YOU BRED HER.'), V('I WAS FACING MY FEAR!', 'huff', { away: 1 }), S('HOW DID THAT GO?'), wait(12), V('IT GREW!', 'stamp', { loud: 2, away: 1 }), wait(14),
-    K.walk('W', 104, { v: 0.6, on: 1, gait: 'idle', then: 'idle' }), V('KILL IT, STRAKER. I ORDER YOU TO KILL IT. I ASK YOU. I WILL OWE YOU A FAVOUR.', 'huff', { away: 1 }), S('SAY THE WORD.'), V('WHAT WORD?', 'huff', { away: 1 }), S('YOU KNOW WHICH WORD.'), wait(40), V('…PLEASE.', 'aside', { small: true, away: 1 }), wait(30),
+    V('AAAH!', 'hop', { loud: 2, away: 1, hold: 10 }), K.go(4, 'hop'), S('SHE CANNOT SEE YOU. YOU ARE A PICTURE.'), V('SHE KNOWS THAT I AM HERE!', 'stamp', { loud: 1, away: 1 }), S('YOU BRED HER.'), V('I WAS FACING MY FEAR!', 'huff', { away: 1 }), S('HOW DID THAT GO?'), wait(12), V('IT GREW!', 'stamp', { loud: 2, away: 1 }), wait(14),
+    K.walk('W', 90, { v: 0.6, on: 1, gait: 'idle', then: 'idle' }), V('KILL IT, STRAKER. I ORDER YOU TO KILL IT. I ASK YOU. I WILL OWE YOU A FAVOUR.', 'huff', { away: 1 }), S('SAY THE WORD.'), V('WHAT WORD?', 'huff', { away: 1 }), S('YOU KNOW WHICH WORD.'), wait(40), V('…PLEASE.', 'aside', { small: true, away: 1 }), wait(30),
     S('NO. I LIKE HER.'), V('HER?', 'stamp', { loud: 1 }), g('HER NAME IS AGNES, MY LORD. SHE HAS HAD HER EGGS.'), wait(34), V('…WHERE?', 'idle', { small: true }), wait(16), g('YOU HAVE NOT BEEN USING THE BLUE SLIPPERS, MY LORD?'), wait(50), K.out(), wait(40), g('HE HAS FAINTED, SIR.', { small: true }), wait(14), S('AFTER YOU, AGNES.'), wait(10), K.loose('W'),
   ]; } },
 
   // ---- the first nave of the Royal Chapel: he is Heaven
   { id: 'v_chapel', room: 'chapel_15', at: [19, 23], lens: 'head', lamp: [-134, 1], mid: 30, script: (K) => { const { S, H, g, wait } = K, up = { name: 'A VOICE' }; return [
-    K.start(16), K.tone('sine', 392, 392, 1.6, 0.1), K.tone('sine', 587, 587, 1.8, 0.07), wait(40), H('STRAKER… STRAKER…', 'calm', up), wait(16), H('THIS IS THE VOICE OF HEAVEN. TURN BACK, MY SON.', 'calm', up), wait(20), S('YOU SOUND LIKE VELSCOUR.'), H('…HEAVEN SOUNDS LIKE A GREAT MANY THINGS.', 'calm', up),
+    K.start(16), K.tone('sine', 392, 392, 1.6, 0.1), K.tone('sine', 587, 587, 1.8, 0.07), wait(30), H('STRAKER… STRAKER…', 'calm', up), wait(8), H('THIS IS THE VOICE OF HEAVEN. TURN BACK, MY SON.', 'calm', up), wait(20), S('YOU SOUND LIKE VELSCOUR.'), H('…HEAVEN SOUNDS LIKE A GREAT MANY THINGS.', 'calm', up),
     g('SHALL I DO THE THUNDER NOW, MY LORD?'), H('NOT YET.', 'calm', { ...up, small: true }), S('HEAVEN HAS A GRIBB?'), wait(20), H('…HEAVEN HAS EVERYTHING. THUNDER, GRIBB!', 'calm', { ...up, loud: 1 }), wait(6), K.sound('clang'), K.sound('knock'), wait(30), S('THAT WAS A TRAY.'), g('IT WAS THE GOOD TRAY, SIR.'), wait(14),
-    H('KNEEL, SINNER! HEAVEN KNOWS ALL THAT YOU ARE!', 'calm', { ...up, loud: 1 }), S('WHAT IS MY MOTHER\'S NAME?'), wait(30), H('WHAT?', 'calm', up), S('HEAVEN WOULD KNOW.'), wait(24), H('…MARGARET.', 'calm', { ...up, small: true }), S('NO.'), H('IT BEGINS WITH AN M. IT ALWAYS BEGINS WITH AN M!', 'calm', up), wait(30),
+    H('KNEEL, SINNER! HEAVEN KNOWS ALL THAT YOU ARE!', 'calm', { ...up, loud: 1 }), S('WHAT IS MY MOTHER\'S NAME?'), wait(50), H('…MARGARET.', 'calm', { ...up, small: true }), S('NO.'), H('IT BEGINS WITH AN M. IT ALWAYS BEGINS WITH AN M!', 'calm', up), wait(30),
     K.head(26, 'rage'), H('VERY WELL! IT WAS I ALL ALONG!', 'rage', { loud: 2 }), S('I AM ASTONISHED.'), g('YOU WERE VERY CONVINCING, MY LORD.'), H('THANK YOU, GRIBB.', 'shut', { small: true }), wait(30),
     H('DO YOU KNOW WHAT THEY PRAYED FOR IN HERE, STRAKER? ALL OF THEM? FOR FOUR HUNDRED YEARS?', 'calm'), wait(16), H('MORE TIME. THAT WAS ALL. ONLY A LITTLE MORE TIME. AND NOBODY EVER ANSWERED THEM BUT ME.', 'calm'), wait(50),
     S('AND DID THEY THANK YOU?'), wait(90), H('…THUNDER, GRIBB.', 'shut', { small: true }), wait(24), K.sound('clang'), wait(12), K.out(), wait(24),
@@ -48,7 +48,7 @@ export const VELSCOUR = [
     K.start(16), K.head(26, 'rage'), H('STRAKER! NOW YOU WILL KNOW THE MEANING OF—', 'rage', { loud: 2, cut: true }), K.noise(0.5, 0.2, 5200, 4200, 2, 'highpass'), Z('SHHH.'), wait(30), H('…THE MEANING OF PAIN.', 'calm', q), wait(16), S('WHY ARE WE WHISPERING?', q), H('IT IS A LIBRARY.', 'calm', q), S('IT IS YOUR LIBRARY.', q),
     H('THE ARCHIVIST TOOK AWAY MY CARD.', 'shut', q), wait(16), S('YOU ARE THE LORD OF THE CASTLE.', q), H('THAT IS WHAT I SAID!', 'hard', { loud: 1, hold: 4 }), K.noise(0.5, 0.2, 5200, 4200, 2, 'highpass'), Z('SHHH.'), H('…THAT IS WHAT I SAID.', 'shut', q), wait(10),
     S('WHAT DID YOU DO?', q), H('ONE BOOK. IT IS ONE BOOK, AND IT IS A LITTLE LATE.', 'calm', q), S('HOW LATE?', q), H('…THE AUTHOR HAS DIED SINCE. TWICE.', 'shut', q), wait(20), S('WHICH BOOK?', q), H('IT DOES NOT MATTER WHICH BOOK.', 'hard', q), S('WHICH BOOK?', q), wait(30),
-    H('"ON BEING LIKED". VOLUME ONE.', 'shut', q), wait(44), S('WHAT ABOUT VOLUME TWO?', q), wait(10), Z('WE DID NOT THINK THAT THERE WAS ANY POINT.'), wait(40), H('I SHOULD HAVE THIS WHOLE PLACE BURNED TO THE—', 'rage', { loud: 2, cut: true }), K.noise(0.7, 0.3, 5200, 4200, 2, 'highpass'), Z('SHHH!', null, { loud: 1 }), K.out(), wait(30),
+    H('"ON BEING LIKED". VOLUME ONE.', 'shut', q), wait(44), S('WHAT ABOUT VOLUME TWO?', q), wait(10), Z('WE DID NOT THINK THAT THERE WAS ANY POINT.'), wait(40), H('I SHOULD HAVE THIS WHOLE PLACE BURNED TO THE—', 'rage', { loud: 2, cut: true }), K.noise(0.7, 0.3, 5200, 4200, 2, 'highpass'), Z('SHHH!', null, { loud: 1 }), K.out(), wait(24), K.cap(2), K.sound('clank'), wait(40),
     g('THE LENS HAS BEEN TAKEN AWAY, MY LORD. WE MAY HAVE IT BACK AT THE END OF TERM.', q), wait(20), S('SORRY.', q), Z('WIPE YOUR FEET.'), wait(20),
   ]; } },
 
@@ -63,10 +63,10 @@ export const VELSCOUR = [
   ]; } },
 
   // ---- the relic behind the Sluice Leviathan: he is in the bath
-  { id: 'v_bath', room: 'aqueduct_3g', at: [24, 23], after: 'aqueduct', near: 58, lens: 'head', lamp: [-120, 1], mid: 0, script: (K) => { const { S, H, g, wait } = K, hum = [[392, 0], [440, 14], [494, 28], [392, 42], [523, 60], [494, 74], [440, 88]]; return [
-    K.start(10), K.sound('wheel'), K.head(-6, 'shut'), ...hum.map(([f]) => [K.tone('sine', f / 2, f / 2, 0.3, 0.12), wait(15)]), H('LA, LA… TERROR… LA, LA… OF THE NIGHT…', 'shut'), wait(10), H('MORE HOT, GRIBB.', 'shut'), wait(16), S('EVENING.'), wait(40), H('…GRIBB. HOW LONG HAS THAT BEEN ON?', 'wide'), g('SINCE THE CHORUS, MY LORD.'), wait(20),
-    S('I LIKED THE CHORUS.'), H('WHAT DO YOU WANT?', 'hard', { loud: 1 }), S('NOTHING. I KILLED THE LEVIATHAN.'), H('GOOD! FINE! CONGRATULATIONS! WHAT DOES THAT HAVE TO DO WITH…', 'hard'), wait(30), H('WHAT WAS THE LEVIATHAN SITTING ON?', 'calm'), S('A PLUG, I THINK.'), wait(50), K.sound('drain'), wait(24),
-    H('GRIBB. THE WATER IS GOING DOWN.', 'wide'), g('YES, MY LORD.'), H('GRIBB. TURN IT OFF.', 'hard'), g('THE WATER, MY LORD?'), wait(14), K.sound('drain'), H('THE LENS, GRIBB!', 'rage', { loud: 1 }), g('I HAVE SOAP ON MY HANDS, MY LORD.'), H('GRIBB! IT IS AT MY ELBOWS! IT IS AT MY… TURN IT OFF! TURN IT—', 'rage', { loud: 2, cut: true }), K.out(), wait(50),
+  { id: 'v_bath', room: 'aqueduct_3g', at: [24, 23], after: 'aqueduct', near: 58, lens: 'head', lamp: [-120, 1], who: { F: { prop: 'suds', at: 95, up: 20, front: 1, hide: 1 } }, mid: 0, script: (K) => { const { S, H, g, wait } = K, hum = [[392, 0], [440, 14], [494, 28], [392, 42], [523, 60], [494, 74], [440, 88]]; return [
+    K.start(10), K.sound('wheel'), K.head(-6, 'shut'), K.show('F'), ...hum.map(([f]) => [K.tone('sine', f / 2, f / 2, 0.3, 0.12), wait(15)]), H('LA, LA… TERROR… LA, LA… OF THE NIGHT…', 'shut'), wait(10), H('MORE HOT, GRIBB.', 'shut'), wait(16), S('EVENING.'), wait(40), H('…GRIBB. HOW LONG HAS THAT BEEN ON?', 'wide'), g('SINCE THE CHORUS, MY LORD.'), wait(20),
+    S('I LIKED THE CHORUS.'), H('WHAT DO YOU WANT?', 'hard', { loud: 1 }), S('NOTHING. I KILLED THE LEVIATHAN.'), H('GOOD! FINE! CONGRATULATIONS! WHAT DOES THAT HAVE TO DO WITH…', 'hard'), wait(30), H('WHAT WAS THE LEVIATHAN SITTING ON?', 'calm'), S('A PLUG, I THINK.'), wait(50), K.sound('drain'), K.sink('F', 20, 0.035), wait(24),
+    H('GRIBB. THE WATER IS GOING DOWN.', 'wide'), g('YES, MY LORD.'), H('GRIBB. TURN IT OFF.', 'hard'), g('THE WATER, MY LORD?'), wait(14), K.sound('drain'), H('THE LENS, GRIBB!', 'rage', { loud: 1 }), g('I HAVE SOAP ON MY HANDS, MY LORD.'), H('GRIBB! IT IS AT MY ELBOWS! IT IS AT MY… TURN IT OFF! TURN IT—', 'rage', { loud: 2, cut: true }), K.hide('F'), K.out(), wait(50),
     S('THANK YOU, GRIBB.'), wait(16), g('HE WILL BE PLEASED ABOUT THE CHORUS, SIR. WHEN HE IS DRY.', { small: true }), wait(20),
   ]; } },
 
@@ -113,7 +113,7 @@ export const VELSCOUR = [
   ]; } },
 
   // ---- the first of the Storm Ramparts: he cannot make himself heard
-  { id: 'v_storm', room: 'ramparts_7v', at: [53, 15], flat: -1, man: -48, lens: 'man', lamp: [150, -1], mid: 40, script: (K) => { const { S, V, g, wait, gust } = K; return [
+  { id: 'v_storm', room: 'ramparts_7v', at: [53, 15], flat: -1, near: 80, man: -48, lens: 'man', lamp: [150, -1], mid: 40, script: (K) => { const { S, V, g, wait, gust } = K; return [
     K.start(10), gust(), K.man(56, 'grand'), gust(), V('STR— …AT LAST YOU … THE STORM … BONES … YOUR OWN KNEES!', 'grand', { loud: 1 }), S('WHAT?'), gust(), V('I SAID! THE STORM! WILL … AND THEN … ONE TOE AT A TIME!', 'stamp', { loud: 1 }), S('I CANNOT HEAR YOU.'), gust(), V('I SAID…', 'huff', { loud: 1 }), g('TRY SHOUTING, MY LORD.'), V('I AM SHOUTING!', 'stamp', { loud: 2 }), S('WHAT?'), gust(0.36), wait(8),
     V('GRIBB! SAY SOMETHING TO HIM! ANYTHING! NOBODY CAN HEAR US UP HERE!', 'talk', { loud: 1 }), g('LIKE WHAT, MY LORD?'), gust(0.36), V('IT MAKES NO MATTER! WATCH! STRAKER! YOUR SCARF IS VERY NICE! I HAVE ALWAYS THOUGHT SO!', 'grand', { loud: 1 }), S('WHAT?'), gust(0.36), V('YOU SEE? NOTHING! I COULD TELL HIM ABOUT THE BOX!', 'laugh', { loud: 1 }), wait(6), gust(0.36),
     V('I COULD TELL HIM THAT I SLEEP WITH THE CANDLE LIT!', 'grand', { loud: 2 }), gust(0), wait(110, 1), K.pose('idle'), wait(30), K.sound('caw'), wait(40), g('THE WIND HAS DROPPED, MY LORD.', { small: true }), wait(50), V('…HOW MUCH OF THAT DID YOU HEAR?', 'idle', { small: true }), wait(24), S('WHAT?'), wait(20), V('OH, GOOD.', 'sigh', { small: true }), wait(14), K.out(), wait(50),
@@ -129,7 +129,7 @@ export const VELSCOUR = [
   ]; } },
 
   // ---- behind the Three Heralds: there is nobody left between them, and he does not shout
-  { id: 'v_offer', room: 'keep_9m', at: [18, 23], after: 'keep', near: 130, duck: 0.1, lens: 'man', lamp: [168, -1], mid: 60, script: (K) => { const { S, V, g, wait } = K, sat = { then: 'sit' }; return [
+  { id: 'v_offer', room: 'keep_9m', at: [18, 23], after: 'keep', near: 130, duck: 0.1, lens: 'man', lamp: [212, -1], mid: 66, script: (K) => { const { S, V, g, wait } = K, sat = { then: 'sit' }; return [
     K.start(20), K.seat(), K.man(70, 'sit'), wait(50), V('I AM NOT GOING TO SHOUT.', 'sit_talk', sat), S('THAT WILL BE NEW.'), wait(30), V(allFell(K.save) ? 'THAT WAS THE LAST OF THEM. THERE IS NOTHING BETWEEN US NOW BUT A STAIR.' : 'THOSE WERE MY HERALDS. THERE IS NOBODY LEFT, NOW, TO SAY WHO I AM. THERE IS ONLY A STAIR.', 'sit_talk', sat), wait(40), V('I LOOKED YOU UP AGAIN. YOU BURIED THEM TWICE.', 'sit_talk', sat), wait(70),
     V('I DID NOT KNOW HOW TO DO IT PROPERLY, THEN. I DO NOW.', 'sit_talk', sat), wait(20), V('THEY WOULD BE WARM. THERE WOULD BE NO EARTH ON THEM. THEY WOULD KNOW YOUR NAME.', 'sit_talk', sat), wait(40), V('SAY YES, AND THEY WILL BE AT THE HOUSE BEFORE YOU ARE.', 'sit_talk', { ...sat, small: true }), wait(140, 1),
     S('WOULD THEY KNOW THAT THEY HAD BEEN DEAD?', { small: true }), wait(30), V('…YES.', 'sit_talk', sat), wait(30), S('COULD THEY LEAVE? IF THEY WANTED TO?', { small: true }), wait(30), V('WHY WOULD ANYBODY WANT TO LEAVE?', 'sit_talk', sat), wait(80), S('SHE DID.', { small: true, hold: 70 }), wait(140, 1),
@@ -139,8 +139,8 @@ export const VELSCOUR = [
   ]; } },
 
   // ---- by the first font of the Throne Spire: he is practising
-  { id: 'v_practice', room: 'spire_9p', at: [22, 23], near: 150, lens: 'man', lamp: [112, -1], mid: 40, script: (K) => { const { S, V, g, wait } = K; return [
-    K.start(4), K.man(60, 'idle', { away: 1 }), wait(16), V('…AND THEN I STAND, AND THE LIGHT COMES UP, AND HE SAYS:', 'tell', { away: 1 }), g('"NO, VELSCOUR. PLEASE. NOT THE FACE."'), V('WITH FEELING, GRIBB. HE IS ABOUT TO DIE.', 'huff', { away: 1 }), g('"NO, VELSCOUR. PLEASE. NOT THE FACE."'), V('THAT WAS THE SAME.', 'huff', { away: 1 }), wait(16),
+  { id: 'v_practice', room: 'spire_9p', at: [22, 23], near: 150, lens: 'man', lamp: [120, -1], mid: 34, script: (K) => { const { S, V, g, wait } = K; return [
+    K.start(4), K.man(46, 'idle', { away: 1 }), wait(16), V('…AND THEN I STAND, AND THE LIGHT COMES UP, AND HE SAYS:', 'tell', { away: 1 }), g('"NO, VELSCOUR. PLEASE. NOT THE FACE."'), V('WITH FEELING, GRIBB. HE IS ABOUT TO DIE.', 'huff', { away: 1 }), g('"NO, VELSCOUR. PLEASE. NOT THE FACE."'), V('THAT WAS THE SAME.', 'huff', { away: 1 }), wait(16),
     g('I AM NOT CERTAIN THAT HE WOULD SAY IT, MY LORD.'), V('OF COURSE HE WOULD SAY IT! WHAT ELSE WOULD HE SAY?', 'stamp', { away: 1, loud: 1 }), g('HE WOULD SAY SOMETHING SHORT, MY LORD, AND YOU WOULD GO RED.'), wait(20), S('HE HAS ME VERY WELL.'), wait(50), K.pose('idle'), wait(50),
     V('…HOW LONG HAVE YOU BEEN THERE?', 'idle', { small: true }), S('SINCE THE FACE.'), wait(20), S('DO I WIN?'), wait(24), V('THE ENDING IS NOT FINISHED.', 'huff'), g('WE HAVE TRIED IT FOURTEEN WAYS, SIR. YOU KEEP ON WINNING.'), V('GRIBB!', 'stamp', { loud: 2 }), g('IT IS THE WAY THE PART IS WRITTEN, MY LORD.'), wait(24),
     K.seen('w_box') && [V('AND WHERE IS MY BOX? I CANNOT DO THE LAST PAGE WITHOUT THE BOX!', 'stamp', { loud: 1 }), g('IT HAS BEEN STOLEN, MY LORD.'), V('WHO STEALS A BOX?', 'stamp', { loud: 2 }), S('SOMEBODY WHO KNEW WHAT IT WAS WORTH.'), wait(20)],

@@ -14,7 +14,7 @@ import { G, storeSave, clamp } from './state.js';
 import { ROOMS, TILE } from './rooms.js';
 import { GATE } from './phobos.js';
 import { ART, need, draw, veil, canvasOf } from './assets.js';
-import { force, rawHeld, taps, label } from './input.js';
+import { force, settle, rawHeld, taps, label } from './input.js';
 import { sfx, voice, duck, speak } from './audio.js';
 import { read, readW, text, textW, wrap, sentence } from './font.js';
 import { debris } from './fx.js';
@@ -151,7 +151,7 @@ function slam(k) {
   if (k > 0.5) for (let x = SEAT + 16; x < LEAF.x - 10; x += 22) G.parts.push({ x: x + Math.random() * 12, y: WATER, vx: (Math.random() - 0.5) * 0.8, vy: -1.6 - Math.random() * 1.8, c: Math.random() < 0.5 ? '#234474' : '#3474a4', s: 2, life: 26 + (Math.random() * 16 | 0) });
 }
 function endScene() {
-  const C = G.cine; G.enemies.push(...C.reserve.filter((e) => !G.enemies.includes(e))); G.cine = null; force(null); duck(1, 1.5); G.save.gate = 1; setLeaf(true); B.ang = 0;
+  const C = G.cine; G.enemies.push(...C.reserve.filter((e) => !G.enemies.includes(e))); G.cine = null; force(null); settle(); duck(1, 1.5); G.save.gate = 1; setLeaf(true); B.ang = 0;
   const p = G.player; p.safe = [p.x, p.y]; storeSave();
 }
 const VOWEL = /[AEIOUY]/;

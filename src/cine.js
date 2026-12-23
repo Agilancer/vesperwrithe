@@ -15,7 +15,7 @@
 // done, so the world is left as the scene would have left it. o.quick: a button ends a silence as well (not one marked still). o.long: a film of many chapters: a button ends a silence as well (not one marked still), and
 // MENU (or the word) held skips the whole of it, and the word is only there at first and after a press. C.noSkip: the word is put away for a while (the dark is to be dark).
 import { G, clamp } from './state.js';
-import { force, rawHeld, taps, pressing, label, touchActive } from './input.js';
+import { force, settle, rawHeld, taps, pressing, label, touchActive } from './input.js';
 import { duck, speak, sfx, mum } from './audio.js';
 import { read, readW, text, textW, wrap, sentence } from './font.js';
 import { veil } from './assets.js';
@@ -37,7 +37,7 @@ export function film(steps, o = {}) {
 const step = (C) => { let s = C.steps[C.i]; if (typeof s === 'function') s = C.steps[C.i] = s(C); return s; };
 const next = (C) => { C.i++; C.t = 0; };
 const fresh = (C, a) => { const h = rawHeld(a), was = C.held[a]; C.held[a] = h; return h && !was; };
-const stop = (C) => { if (G.cine === C) { G.cine = null; OUT = C.bars; } G.close = false; force(null); duck(1, 1.5); if (C.o.end) C.o.end(C); };
+const stop = (C) => { if (G.cine === C) { G.cine = null; OUT = C.bars; } G.close = false; force(null); settle(); duck(1, 1.5); if (C.o.end) C.o.end(C); };
 const hush = (C) => { const S = C.say; if (S) { const w = C.cast[S.who]; if (w && w.jaw) w.jaw(0); if (S.o.off) S.o.off(C); } C.say = null; };
 
 export function filmTick() {
@@ -56,7 +56,7 @@ export function filmTick() {
   else if (s[0] === 'say') tickSay(C, s, any);
 }
 function skip(C) {
-  hush(C); C.skipping = true; sfx('tick'); mum(true);
+  hush(C); C.skipping = C.skipped = true; sfx('tick'); mum(true);
   while (C.i < C.steps.length) { const s = step(C); if (s && s[0] === 'mark') { next(C); break; } if (s && (s[0] === 'do' || (s[0] === 'say' && s[3]))) { if (s[0] === 'do') { if (C.t === 0 || true) s[1](C); } else { if (s[3].on && !(C.t > 0)) s[3].on(C); if (s[3].off) s[3].off(C); } if (G.cine !== C) { mum(false); return; } } if (s && s[0] === 'walk' && G.player) { G.player.vx = 0; if (s[3]) G.player.x = typeof s[1] === 'function' ? s[1](C) : s[1]; } next(C); }
   mum(false); C.skipping = false; C.t = 0;
 }
@@ -100,7 +100,7 @@ function slip(ctx, S, w, tx, ty, A, faces = []) {
   const side = w.side || 'up', most = side === 'up' ? 212 : side === 'down' ? w.max || 212 : side === 'left' ? tx - 12 - A.l : A.r - tx - 12, maxW = Math.max(96, Math.min(w.max || 200, A.r - A.l - 20, most));
   if (!S.lines || S.mw !== maxW) { S.mw = maxW; S.lines = wrap(S.full, maxW, readW); }
   const L = S.lines, W = Math.max(textW(name) + 4, ...L.map((l) => readW(l))) + 14, H = L.length * 11 + 19;
-  let x = side === 'left' ? tx - W - 10 : side === 'right' ? tx + 10 : tx - W * (w.lean ?? 0.46), y = side === 'up' ? ty - H - 5 : side === 'down' ? ty + 5 : ty - H * 0.5; x = Math.round(clamp(x, A.l, Math.max(A.l, A.r - W))); y = Math.round(clamp(y, A.t, Math.max(A.t, A.b - H)));
+  let x = side === 'left' ? tx - W - 10 : side === 'right' ? tx + 10 : tx - W * (S.o.lean ?? w.lean ?? 0.46), y = side === 'up' ? ty - H - 5 : side === 'down' ? ty + 5 : ty - H * 0.5; x = Math.round(clamp(x, A.l, Math.max(A.l, A.r - W))); y = Math.round(clamp(y, A.t, Math.max(A.t, A.b - H)));
   // clear of everybody else's face: to one side of it while the slip still hangs over whoever speaks, or else over the top of it
   const on = ([fx, fy, fw, fh]) => !(x >= fx + fw + 2 || x + W <= fx - 2 || y >= fy + fh + 1 || y + H <= fy - 2);
   for (const f of faces) { const [fx, fy, fw, , own] = f; if (!on(f)) continue;
