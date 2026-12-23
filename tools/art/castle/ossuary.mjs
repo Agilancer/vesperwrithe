@@ -11,7 +11,7 @@ import * as C from './cellars.mjs';
 import * as G from './graves.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math;
 const more = (B, f) => (B.more ||= []).push(f), cold = (P, x, y, r, k = 1.1, o = {}) => P.lamps.push({ x, y, z: 60, r, k, key: 3, rake: 1, free: 1, ...o });
-const fin = (B, air = {}, o = {}) => { const { P } = B, r = B.r; B.back(); (o.after || (() => {}))(P.back); B.masonry(); litEdges(P, r); return B.done({ air, ...o.done }); };
+const fin = (B, air = {}, o = {}) => { const { P } = B, r = B.r; if (r.crack) { G.rotten(B); const c = r.crack, x0 = c.x0 * TILE + 8, x1 = (c.x1 + 1) * TILE - 8, y = (c.y1 + 1) * TILE; if (y < P.H - 60) (air.motes ||= []).push([x0, x1, y, y + 110, 7]); } B.back(); (o.after || (() => {}))(P.back); B.masonry(); litEdges(P, r); return B.done({ air, ...o.done }); };
 // what carries each flight: o['x,y'] its own way, null for none
 const stairs = (B, o = {}) => { for (const q of B.flights) { const k = q.x + ',' + q.y; if (o[k] === null || q.n < 6) { q.under = 'none'; continue; } G.raker(B, q, o[k] || (q.n > 14 ? { at: [110, 210], end: q.high ? 0 : 1 } : q.n > 10 ? { at: [104], dep: 34, end: 1 } : { at: [], dep: 26, end: 1 })); } };
 const moths = (air, L) => { (air.moths ||= []).push(...L.map(([x, y]) => [x, y + 14])); };

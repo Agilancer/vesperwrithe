@@ -78,7 +78,7 @@ const ROOM = {
     flight(K, 27, 22, 21, -1); lip(K, 5, 6);
     flight(K, 12, 34, 12, 1); flight(K, 24, 47, 13, -1); flight(K, 13, 59, 12, 1); flight(K, 25, 72, 13, -1);
     K.candles(23, 34); K.candles(35, 4); K.candles(48, 30); K.candles(60, 5); K.candles(73, 13, 34);
-    K.foe('boneserpent', 20, 40).foe('boneserpent', 22, 56).foe('duskbat', 14, 8).foe('duskbat', 30, 30).foe('duskbat', 8, 50).foe('chatterskull', 5, 35).foe('chatterskull', 32, 48).foe('chatterskull', 6, 60); r.debut = 'boneserpent'; r.calm = [[1, 62, 38, 73], [28, 15, 38, 23]];   // nothing on the foot of the shaft: both its ways in are there
+    K.foe('boneserpent', 20, 40).foe('boneserpent', 22, 56).foe('duskbat', 14, 8).foe('duskbat', 30, 30).foe('duskbat', 8, 50).foe('chatterskull', 5, 35).foe('chatterskull', 29, 48).foe('chatterskull', 6, 60); r.debut = 'boneserpent'; r.calm = [[1, 62, 38, 73], [28, 15, 38, 23]];   // nothing on the foot of the shaft: both its ways in are there
   },
   // CORRIDOR, DEVELOP. The Long Gallery of Loculi: four bays of tombs, tier over tier, the lord's way west. The fossors lowered its
   // floor to cut a second storey, and left the old floor standing as a bench at either end: he comes in on the east bench (from the
