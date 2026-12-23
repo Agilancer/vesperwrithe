@@ -8,7 +8,7 @@ import { own, play, rest, begin } from './_own.js';
 const SILK = '#c6c2cc', SILK2 = '#8a8698', AWAY = 44, ACROSS = 58;
 const off = (e, F) => { e.hang = false; e.suf = ''; e.sg = null; e.vx = 0; e.vy = 0; e.ground = false; play(e, F, 'fall'); };
 const bob = (e, a) => { e.ang = a; e.x = e.x0 + Math.sin(a) * e.len; e.y = e.top + Math.cos(a) * e.len; };
-const lean = (e) => { const a = e.ang * e.face; e.at = 0; e.fi = a < -0.1 ? 0 : a > 0.1 ? 2 : 1; };   // the key that hangs as the thread does
+const lean = (e) => { const a = e.ang * e.face; e.at = a < -0.1 ? 0 : a > 0.1 ? 10 : 5; };   // the key that hangs as the thread does
 export default own('spider', {
   ring: 'knock', fell: 'squelch', wide: 16, guard: { odds: 0.3, r: 60 }, may: (e) => !e.hang,
   init(e, F) { let top = e.y - 300; for (let y = e.y - F.st(e).h; y > e.y - 320; y -= 4) if (F.solid(e.x, y)) { top = y + 4; break; } e.top = top; e.y0 = e.y; e.x0 = e.x; e.hang = true; e.suf = 'H'; e.cd = 30; F.anim(e, 'idleH', true); },
@@ -33,7 +33,7 @@ export default own('spider', {
     if (e.cd <= 0 && ad < 40) begin(e, F, 'bite');
   },
   // the thread, from the vault to its spinnerets
-  under(ctx, e, sx, sy) { if (!e.hang || e.top === undefined || e.dying) return; const x0 = Math.round(sx - (e.x - (e.sg && /sway|swing|still/.test(e.state) ? e.x0 : e.x))), y0 = Math.round(sy - (e.y - e.top)), x1 = Math.round(sx), y1 = Math.round(sy - 22), n = y1 - y0; if (n <= 0) return;
+  under(ctx, e, sx, sy) { if (e.outline || !e.hang || e.top === undefined || e.dying) return; const x0 = Math.round(sx - (e.x - (e.sg && /sway|swing|still/.test(e.state) ? e.x0 : e.x))), y0 = Math.round(sy - (e.y - e.top)), x1 = Math.round(sx), y1 = Math.round(sy - 22), n = y1 - y0; if (n <= 0) return;
     if (x0 === x1) { ctx.fillStyle = SILK2; ctx.fillRect(x1, y0, 1, n); ctx.fillStyle = SILK; for (let y = y0 + ((e.t >> 2) & 3); y < y1; y += 4) ctx.fillRect(x1, y, 1, 2); return; }
     const m = Math.abs(x1 - x0), s = Math.sign(x1 - x0); for (let i = 0; i <= m; i++) { const a = y0 + Math.round((n * i) / (m + 1)), b = y0 + Math.round((n * (i + 1)) / (m + 1)); ctx.fillStyle = i & 1 ? SILK : SILK2; ctx.fillRect(x0 + s * i, a, 1, Math.max(1, b - a)); } },
 });

@@ -21,7 +21,7 @@ export default own('cherub', {
   // three beats: the bow drawn again for each
   attack(e, F) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); F.face(e); if (F.frame(e) === 5 && e.fired < 3) { e.at = 12; e.fi = 1; } if (F.done(e)) rest(e, F, F.irnd(110, 160)); },
   feint(e, F) { const p = F.p, s = Math.sign(e.x - p.x) || e.side, ty = lowY(F) + 18; F.fly(e, p.x + s * 80, ty, 0.24, 2.6); F.face(e); if ((Math.abs(e.y - ty) < 10 && e.tm > 14) || e.tm > 44) play(e, F, 'attack', 'low'); },
-  low(e, F) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); F.face(e); if (F.done(e)) { e.vy = -2; rest(e, F, F.irnd(100, 150)); } },
+  low(e, F) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); F.face(e); if (F.done(e)) { e.vy = -2; e.side = Math.sign(e.x - F.p.x) || e.side; rest(e, F, F.irnd(100, 150)); } },
   over(e, F) { const p = F.p, ty = p.y - 118; F.fly(e, p.x, ty, 0.16, 2.6); F.face(e); if (Math.abs(e.x - p.x) < 9 && Math.abs(e.y - ty) < 14) play(e, F, 'set'); else if (e.tm > 110) rest(e, F, 50); },
   set(e, F) { if (e.tm < 12) F.fly(e, F.p.x, F.p.y - 118, 0.12, 1.8); else { e.vx *= 0.6; e.vy *= 0.6; F.move(e); } if (F.done(e)) { play(e, F, 'plunge'); e.vx = 0; e.vy = 1; F.sfx('dash'); } },
   plunge(e, F) { e.vy = Math.min(8, e.vy + 0.5); const f = F.floorAt(e.x, e.y - 3, e.y + e.vy + 1); if (f === null && e.tm < 90) { e.y += e.vy; return; } if (f !== null) e.y = f; e.vy = 0; play(e, F, 'stuck'); F.shake(3); F.debris(e.x, e.y - 4, 8, F.st(e).bits); F.spawnFx('dust', e.x - 12, e.y); F.spawnFx('dust', e.x + 12, e.y); },
