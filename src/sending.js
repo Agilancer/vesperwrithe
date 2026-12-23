@@ -29,7 +29,7 @@ export const chunk = () => { sfx('leverHome'); voice.noise(0.05, 0.3, 1900, 500,
 export const man = (c = 'idle', flip = false) => ({ c, t: 0, flip, in: 1, out: 0, x: 0, to: null, then: c, look: flip });
 export function as(m, c, flip) { if (!m) return; m.then = c; if (flip !== undefined) m.look = flip; if (m.to === null || Math.abs(m.to - m.x) < 1.5) { if (m.c !== c) { m.c = c; m.t = 0; } m.flip = m.look; } }
 export const goTo = (m, x, c, flip) => { m.to = x; if (c) m.then = c; if (flip !== undefined) m.look = flip; };
-const STEP = 0.86;   // how fast he walks (his own stroll is 3 px in 5 ticks: his legs go as much quicker)
+const STEP = 1;   // how fast he walks: a whole pixel a tick, so that he never hangs (his own stroll is 3 px in 5 ticks: his legs go as much quicker)
 const clipOf = (c) => { const A = ART.atlases.velscour_man || null; return A ? A.kinds.velscour[c] || A.kinds.velscour.idle : null; };
 export function manTick(m) {
   if (!m) return; m.t += m.c === 'walk' ? STEP / 0.6 : 1;
@@ -38,22 +38,47 @@ export function manTick(m) {
 export function frameAt(c, t) { if (!c) return 0; const sum = c.dur.reduce((a, d) => a + d, 0); t = c.loop ? t % sum : t; let i = 0; while (i < c.dur.length - 1 && t >= c.dur[i]) t -= c.dur[i++]; return i; }
 export const lenOf = (c) => { const k = clipOf(c); return k ? k.dur.reduce((a, d) => a + d, 0) : 0; };
 export const evAt = (m) => { const c = clipOf(m.c); return c && c.ev ? c.ev[frameAt(c, m.t)] : 0; };
-// his own tones set out on the six steps: the cloak dark, the face lit, the crown and the eye brightest. A few frames are kept (he paces, and turns)
+// His own tones set out on the light by WHAT they are, so that he reads at once: the face, the hands and the eye brightest, his hair and his brow black
+// against them, the crown in hot gold (the only thing on him that is not red), the horns between, the cloak dark. By brightness alone they all ran together.
+// A few frames are kept (he paces, and turns)
+const HOT = [[122, 22, 8], [200, 58, 12], [244, 122, 24], [255, 194, 60], [255, 243, 168]], BY = new Map();
+const lay = (hexes, tones) => hexes.split(' ').forEach((h, i) => { const n = parseInt(h, 16); if (!BY.has(n)) BY.set(n, tones[i]); });
+lay('4a3a58 726284 a090ac cabcd2 ece4ee', [RED[2], RED[3], RED[4], [250, 182, 140], RED[5]]);            // skin
+lay('6e4312 a8721c d9a633 f7d868 fff6c4', [HOT[1], HOT[2], HOT[3], HOT[4], HOT[4]]);                  // gold
+lay('ffc23c fff3a8 f47a18 c83a0c 7a1608', [RED[1], HOT[1], HOT[2], HOT[1], RED[2]]);                  // the eye (dark, with a coal in it: his face is the bright thing), and the stone of the crown
+lay('07060c 0f0e18 1a1826 282638 3c3a50 4f4e62 6c6b80', [RED[0], RED[0], RED[0], RED[1], RED[1], RED[2], RED[2]]);   // hair, brow, black cloth
+lay('140a10 2c1618 4a2a22 6e4430 946642 b8a48c e2d6b6', [RED[0], RED[1], RED[2], RED[2], RED[3], RED[4], RED[4]]);   // horn
+lay('12061a 220a2e 361244 4e1c5c 6a2a74 8a3e8c ae5aa6', [RED[0], RED[0], RED[1], RED[1], RED[2], RED[3], RED[3]]);   // the cloak
+lay('22040f 480a1c 76122a a41f30 cc3c3c ec7058', [RED[1], RED[1], RED[2], RED[3], RED[3], RED[4]]);   // its lining
 const PIC = new Map(); export const letGo = () => { for (const c of PIC.values()) c.width = c.height = 0; PIC.clear(); };
 function manPic(m) {
   const c = clipOf(m.c); if (!c || !need('velscour_man')) return null; const n = c.frames[frameAt(c, m.t)], k = n + (m.flip ? '|f' : ''); let q = PIC.get(k); if (q) { PIC.delete(k); PIC.set(k, q); return q; }
   if (PIC.size >= 12) { const [k0, o] = PIC.entries().next().value; PIC.delete(k0); q = o; } else q = canvasOf(160, 120);
-  const g = q.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 160, 120); draw(g, 'velscour_man', n, 80, 112, m.flip); const im = g.getImageData(0, 0, 160, 120), d = im.data;
-  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = d[i], u = d[i + 1], b = d[i + 2], l = (r * 0.3 + u * 0.59 + b * 0.11) / 255, gold = r > 150 && u > 95 && b < u * 0.72, pale = !gold && l > 0.3 && Math.max(r, u, b) - Math.min(r, u, b) < 62, C = RED[gold ? (l > 0.74 ? 5 : l > 0.5 ? 4 : 3) : pale ? (l > 0.66 ? 5 : l > 0.44 ? 4 : 3) : l > 0.44 ? 3 : l > 0.24 ? 2 : l > 0.1 ? 1 : 0]; d[i] = C[0]; d[i + 1] = C[1]; d[i + 2] = C[2]; d[i + 3] = 255; }
+  const g = q.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 160, 120); draw(g, 'velscour_man', n, 80, 112, m.flip); const im = g.getImageData(0, 0, 160, 120), d = im.data, clear = (i) => i < 0 || i >= d.length || !d[i + 3], edge = [];
+  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; if (clear(i - 4) || clear(i + 4) || clear(i - 640) || clear(i + 640)) edge.push(i);
+    const l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, C = BY.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]) || RED[l > 0.7 ? 5 : l > 0.5 ? 4 : l > 0.32 ? 3 : l > 0.18 ? 2 : l > 0.08 ? 1 : 0]; d[i] = C[0]; d[i + 1] = C[1]; d[i + 2] = C[2]; d[i + 3] = 255; }
+  for (const i of edge) if (d[i] < 90) { d[i] = RED[2][0]; d[i + 1] = RED[2][1]; d[i + 2] = RED[2][2]; }   // light has an edge: his outline burns a step up, and stands him off the dark
+  quill(d);
+  for (let y = 67; y < 112; y += 3) for (let i = y * 640; i < (y + 1) * 640; i++) if (i % 4 < 3) d[i] = d[i] * (i % 4 ? 0.62 : 0.8);   // the lens's own line, every third row, a shade down; never over his face
   g.putImageData(im, 0, 0); PIC.set(k, q); return q;
 }
+// the gold at the back of his collar stood up behind his head like a pen: any gold up there that is not joined to the crown is only light
+function quill(d) {
+  const gold = (i) => d[i + 3] && d[i] > 190 && d[i + 1] > 50 && d[i + 2] < 175 && d[i] - d[i + 2] > 60 && d[i + 1] !== RED[3][1] && d[i + 1] !== RED[4][1] && d[i + 1] !== 182, seen = new Set(), C = [];
+  for (let y = 20; y < 66; y++) for (let x = 40; x < 120; x++) { const s = (y * 160 + x) * 4; if (seen.has(s) || !gold(s)) continue; const q = [s], o = []; seen.add(s); while (q.length) { const i = q.pop(); o.push(i); for (const e of [4, -4, 640, -640, 644, 636, -644, -636]) if (!seen.has(i + e) && i + e > 0 && i + e < d.length && gold(i + e)) { seen.add(i + e); q.push(i + e); } } C.push(o); }
+  const X = (i) => (i >> 2) % 160, Y = (i) => (i >> 2) / 160 | 0, crown = C.filter((o) => o.length > 14).sort((a, b) => Math.min(...a.map(Y)) - Math.min(...b.map(Y)))[0]; if (!crown) return; const a = Math.min(...crown.map(X)), b = Math.max(...crown.map(X)), foot = Math.max(...crown.map(Y));
+  for (const o of C) if (o !== crown && o.length > 3 && o.every((i) => (X(i) < a + 1 || X(i) > b - 1) && Y(i) > foot - 4 && Y(i) < foot + 24)) for (const i of o) { d[i] = RED[2][0]; d[i + 1] = RED[2][1]; d[i + 2] = RED[2][2]; }
+}
+// He is steady: every row of him is there, and none of them moves by itself. He comes in from his boots up (m.in), goes out in rows (m.out), and only
+// m.shake (0..1: the machine knocked) breaks him up
 export function drawMan(w, m, x, y) {
-  const im = m && manPic(m); if (!im) return; const T = G.tick, X = Math.round(x) - 80, Y = Math.round(y) - 112, show = Math.round(clamp(m.in, 0, 1) * 112), ph = (T >> 2) % 3, out = clamp(m.out || 0, 0, 1);
-  for (let r = 112 - show; r < 114; r++) { if ((r + ph) % (r < 72 ? 6 : 3) === 2 && !out) continue; if (out && (r % Math.max(1, Math.round(1 + out * 8)))) continue; const b = Math.floor(r / 6), j = Math.sin(b * 91.7 + (T >> 3) * 7.3) > 0.965 || (m.in < 1 && r < 112 - show + 10) || out > 0.3 ? Math.round(Math.sin(b * 13 + T) * (5 + out * 14)) : 0; w.drawImage(im, 0, r, 160, 1, X + j, Y + r, 160, 1); }
+  const im = m && manPic(m); if (!im) return; const T = G.tick, X = Math.round(x) - 80, Y = Math.round(y) - 112, show = Math.round(clamp(m.in, 0, 1) * 112), out = clamp(m.out || 0, 0, 1), sh = m.shake || 0;
+  if (!out && m.in >= 1 && !sh) w.drawImage(im, 0, 0, 160, 114, X, Y, 160, 114);
+  else for (let r = 112 - show; r < 114; r++) { if (out && r % Math.max(1, Math.round(1 + out * 8))) continue; const b = Math.floor(r / 6), j = (m.in < 1 && r < 112 - show + 10) || out > 0.3 || Math.sin(b * 91.7 + (T >> 2) * 7.3) < sh * 2 - 1 ? Math.round(Math.sin(b * 13 + T) * (5 + (out + sh) * 14)) : 0; w.drawImage(im, 0, r, 160, 1, X + j, Y + r, 160, 1); }
   if (m.in > 0.2 && !out) veil(w, Math.round(x) - 26, Math.round(y), 52, 2, '#7a1124', 8);
 }
 // the wrong lens's beam: from (x1, y1), its eye, to a man's height at (x, y)
-export function manRay(w, x, y, x1, y1) { const L = x1 < x, xa = L ? x1 : x + 14, xb = L ? x - 14 : x1, lv = (G.tick >> 2) % 3 === 0 ? 3 : 2; if (xb - xa < 4) return; for (let q = Math.max(0, xa); q < Math.min(G.ww, xb); q += 2) { const t = (q - xa) / (xb - xa), k = L ? t : 1 - t, a = y1 - 2 + (y - 72 - y1 + 2) * k, b = y1 + 2 + (y - y1 - 2) * k; veil(w, Math.round(q), Math.round(a), 2, Math.max(1, Math.round(b - a)), '#7a1124', lv); } }
+export function manRay(w, x, y, x1, y1) { const L = x1 < x, xa = L ? x1 : x + 14, xb = L ? x - 14 : x1, lv = 2; if (xb - xa < 4) return; for (let q = Math.max(0, xa); q < Math.min(G.ww, xb); q += 2) { const t = (q - xa) / (xb - xa), k = L ? t : 1 - t, a = y1 - 2 + (y - 72 - y1 + 2) * k, b = y1 + 2 + (y - y1 - 2) * k; veil(w, Math.round(q), Math.round(a), 2, Math.max(1, Math.round(b - a)), '#7a1124', lv); } }
 
 // ---------------------------------------------------------------- the great head
 export function sendTick(Q) {

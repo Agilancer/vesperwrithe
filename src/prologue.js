@@ -8,20 +8,20 @@
 // to the same colours (src/tint.js). ONE of them keeps all of its own: the morning.
 //
 // It plays once, on a journey begun from the title (src/main.js start). Any button hurries a line, MENU skips to his waking, and again to play.
-// Try it: ?play=new&prologue   (&prologue=<mark>: tale, home, dead, books, road, town, head, boot, wake). Every word is in script().
+// Try it: ?play=new&prologue   (&prologue=<mark>: tale, nine, home, dead, books, road, town, head, boot, wake). Every word is in script().
 import { G, clamp } from './state.js';
 import { ART, need, draw, veil, canvasOf, atlasMeta } from './assets.js';
 import { sfx, voice, duck } from './audio.js';
 import { film, STRAKER } from './cine.js';
 import { drawFire } from './hearths.js';
-import { slideTone } from './tint.js';
+import { slideTone, LAMP } from './tint.js';
 import { GRIBB, sending, sendTick, man, as, goTo, frameAt, evAt, drawMan, manRay, drawHead, mouthOf, manCast, headCast, crackle, ring, wakeBig, fingers, chunk, letGo } from './sending.js';
 
 const SW = 288, SH = 160, FLOOR = 138, BED = [57, 192], INK = '#04030c';                       // a slide; his bed in the room (its left post's foot)
 let Q = null, L = null, B = null, W = null;                                                       // the sending; the lantern; the boot; him, waking
 const meta = () => (atlasMeta('prologue') || {});
 // where everything stands, for this view
-function lay() { const bw = Math.ceil(16 / G.view.k), free = G.wh - 2 * bw - SH - 98, px = Math.max(8, G.ww - SW - (G.ww > 560 ? 30 : 8)), py = bw + clamp(Math.round(free / 3), 4, 40); return { bw, px, py, fy: G.wh - bw - 74, mx: 42, my: G.wh - bw + 2, hx: 12, hy: Math.max(bw - 14, G.wh - bw - 268) }; }
+function lay() { const bw = Math.ceil(16 / G.view.k), free = G.wh - 2 * bw - SH - 98, px = Math.max(8, G.ww - SW - (G.ww > 560 ? 30 : 8)), py = bw + clamp(Math.round(free / 3), 4, 40); return { bw, px, py, fy: G.wh - bw - 74, mx: 42, my: G.wh - bw + 2, hx: clamp(px - 178, 6, 34), hy: Math.max(bw - 4, G.wh - bw - 268) }; }
 
 // ---------------------------------------------------------------- the pictures: each draws itself on the pane's canvas; v is what the script has asked of it
 let PC = null, OC = null, TC = null; const tone = new Map();
@@ -35,6 +35,11 @@ function live(g, fn) {
 const pic = (g, n, x = 0, y = 0, f = false) => draw(g, 'prologue', n, x, y, f);
 const home = (g, c, t, x, y, f = false) => { const A = meta().home && meta().home[c]; if (A) pic(g, A.frames[frameAt(A, t)], x, y, f); };
 const dead = (g, kind, c, t, x, y, f) => { const A = ART.atlases.zombie, k = A && A.kinds[kind][c]; if (k) draw(g, 'zombie', k.frames[frameAt(typeof k.dur === 'number' ? { ...k, dur: k.frames.map(() => k.dur) } : k, t)], x, y, f); };
+// the dead, going home past a dark window: shapes, with only the bone of them catching what is left of the light, behind its bars and what stands on the sill
+function pass(g, n, [x, y, w, h]) {
+  const c = TC || (TC = canvasOf(SW, SH)), t = c.getContext('2d', { willReadFrequently: true }); t.clearRect(0, 0, SW, SH); for (const [k, at, v] of [['walker', 0, 0.42], ['mourner', 70, 0.36], ['walker', 190, 0.42], ['mourner', 330, 0.4], ['walker', 430, 0.42]]) { const q = (n - at) * v; if (q > 0 && q < w + 60) dead(t, k, 'walk', n - at, x + w + 24 - q, y + h + 9, true); }
+  const im = t.getImageData(x, y, w, h), d = im.data; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 110) { d[i + 3] = 0; continue; } const l = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11, q = LAMP[l > 150 ? 5 : l > 104 ? 4 : l > 70 ? 1 : 0]; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255; } t.putImageData(im, x, y); g.drawImage(c, x, y, w, h, x, y, w, h); pic(g, 'nine_win_x');
+}
 const HEARTH = { x: 36, y: FLOOR - 4, w: 38, h: 20, rise: 32, halo: 0 };
 const chairAnd = (t, c, k) => { pic(t, 'chair', 84, FLOOR); home(t, c, k, 88, FLOOR); };
 const PICS = {
@@ -43,6 +48,16 @@ const PICS = {
     const [sx, sy] = meta().sun; pic(g, v.out ? 's_out' : 's_morning'); if (v.hand === undefined) return;
     const h = (t) => pic(t, 'hand_' + Math.round(v.k || 0), sx, sy + Math.round((1 - v.hand) * -150)); if (v.out) live(g, h); else h(g);
     if (v.out) for (let i = 0; i < 9; i++) { const a = ((L.t + i * 17) % 150) / 150; g.fillStyle = a < 0.5 ? '#8a5a30' : '#653c22'; g.fillRect(Math.round(sx + Math.sin(i * 2.4 + a * 5) * (3 + a * 9)), Math.round(sy - a * 74), 3, 2); }   // the wick smokes
+  },
+  // the sickroom. v.light: when the candles began to be lit, one a night, eight of them; v.dawn 0..1 the sun; v.bow: they have seen; v.dark: he has put it out; v.alone: one stool is empty
+  nine(g, v) {
+    const N = meta().nine, n = v.light === undefined || v.dark ? 0 : Math.min(8, Math.floor((L.t - v.light) / 13) + 1), day = v.dawn || 0; if (n > (v.n || 0)) { v.n = n; sfx('candle'); }
+    const all = (t, e) => { const b = e === '_d' ? 'b_d' : v.dark ? 'x' : 'w'; pic(t, 's_nine' + e); if (e === '_x' && v.go !== undefined) pass(t, v.go, N.glass); if (!v.alone) pic(t, 'nl_' + b, ...N.her); pic(t, 'nine_bed' + e); pic(t, 'nh_' + b, ...N.him); };
+    all(g, v.dark ? '_x' : ''); const dim = v.dark ? 0 : Math.round(4 - n * 0.5); if (dim > 0) veil(g, 0, 0, SW, SH, '#170d10', dim);
+    if (day > 0) { const c = TC || (TC = canvasOf(SW, SH)), t = c.getContext('2d', { willReadFrequently: true }); t.clearRect(0, 0, SW, SH); all(t, '_d'); g.save(); g.globalAlpha = Math.round(day * 12) / 12; g.drawImage(c, 0, 0); g.restore(); }
+    for (let i = 0; i < n; i++) { const [x, y] = N.sill[i], f = ((L.t >> 2) + i * 5) % 7, h = f === 0 ? 6 : f < 4 ? 5 : 4, dx = f === 2 ? 1 : 0;
+      if (day > 0.12 + i * 0.09) { const a = ((L.t + i * 23) % 120) / 120; if (day < 1) { g.fillStyle = '#8a5a30'; g.fillRect(Math.round(x + Math.sin(i + a * 5) * 2), Math.round(y - 2 - a * 22), 2, 2); } continue; }   // out, one after another, as it gets light
+      g.fillStyle = '#c83a0c'; g.fillRect(x - 1, y - 2, 3, 3); g.fillStyle = '#ffc23c'; g.fillRect(x + dx, y - h, 1, 2); g.fillRect(x - 1, y - h + 2, 3, h - 2); g.fillStyle = '#fff3a8'; g.fillRect(x, y - h + 3, 1, h - 3); }
   },
   lake(g) { pic(g, 's_lake'); const r = meta().read; live(g, (t) => pic(t, 'reader_' + (L.t % 170 > 150 ? 1 : 0), r.x, r.y + r.h)); },
   garden(g) { pic(g, 's_garden'); const s = meta().stones; live(g, (t) => { for (const [i, k, at] of [[0, 'walker', 60], [1, 'mourner', 104]]) { const n = L.t - at; if (n < 0) continue; const R = ART.atlases.zombie.kinds[k].rise, len = typeof R.dur === 'number' ? R.dur * R.frames.length : R.dur.reduce((a, b) => a + b, 0); if (n < len) dead(t, k, 'rise', n, s[i], FLOOR + 1, true); else dead(t, k, 'walk', n - len, s[i] - (n - len) * 0.32, FLOOR + 1, true); } }); },
@@ -61,12 +76,13 @@ const PICS = {
   },
   town(g) { pic(g, 's_town'); const x = 70 + L.t * 0.667, gx = meta().gate + 1; live(g, (t) => { if (x < gx) home(t, 'walk', L.t, x, FLOOR + 1); else if (x < gx + 26) { t.save(); t.beginPath(); t.rect(gx - 14, 0, 30, SH); t.clip(); home(t, 'walk', L.t, gx, FLOOR - Math.round((x - gx) / 13)); t.restore(); } }); },
   bed(g, v) { const j = v.shake ? Math.round(Math.sin(L.t * 1.9) * v.shake) : 0; pic(g, 's_bed', j, 0); live(g, (t) => home(t, 'bed_' + (v.c || 'sleep'), v.ct !== undefined ? L.t - v.ct : L.t, BED[0] + j, BED[1] - meta().bed.y)); },
-  climb(g, v) { const c = meta().climb; v.y = v.y === undefined ? c.woods : v.y; const to = c[v.at || 'woods']; v.y += clamp((to - v.y) * 0.09, -5, 5); pic(g, 's_climb', 0, -Math.round(v.y)); },
+  climb(g, v) { const c = meta().climb; v.y = v.y === undefined ? c.woods : v.y; const to = c[v.at || 'woods']; v.y += clamp((to - v.y) * 0.09, -5, 5); pic(g, 's_climb', 0, -Math.round(v.y));
+    const k = clamp((v.y - c.city - 20) / (c.woods - c.city - 20), 0, 1), h = Math.round(372 - v.y); if (k > 0.02 && h > 0) { veil(g, 0, 0, SW, h, '#170d10', Math.round(k * 15)); veil(g, 0, h, SW, 6, '#170d10', Math.round(k * 9)); veil(g, 0, h + 6, SW, 6, '#170d10', Math.round(k * 4)); } },   // (what burns behind the woods is not shown until it is spoken of)
 };
 // ---------------------------------------------------------------- the lantern: a slide goes in; the pane; the beam
 const slide = (id, v = {}) => { if (!L) return; if (PC && L.id) { OC = OC || canvasOf(SW, SH); const o = OC.getContext('2d'); o.clearRect(0, 0, SW, SH); o.drawImage(PC, 0, 0); } L.had = !!L.id; L.id = id; L.v = v; L.t = 0; L.ch = L.had ? 0 : 99; if (L.had) chunk(); };
 function paneArt() {
-  PC = PC || canvasOf(SW, SH); if (L.drawn === L.t >> 2 && L.did === L.id) return PC; L.drawn = L.t >> 2; L.did = L.id; const g = PC.getContext('2d'); g.fillStyle = '#170d10'; g.fillRect(0, 0, SW, SH); if (L.id && need('prologue')) PICS[L.id](g, L.v); return PC;
+  PC = PC || canvasOf(SW, SH); if (L.drawn === L.t >> 2 && L.did === L.id) return PC; L.drawn = L.t >> 2; L.did = L.id; const g = PC.getContext('2d'); g.fillStyle = '#170d10'; g.fillRect(0, 0, SW, SH); if (L.id && need('prologue')) { g.save(); if (L.v.over) { g.translate(0, SH); g.scale(1, -1); } PICS[L.id](g, L.v); g.restore(); } return PC;
 }
 function drawPane(w, A) {
   if (!L || !L.id || L.lit <= 0) return; const { px, py } = A, im = paneArt(), k = clamp(L.ch / 15, 0, 1), e = k * k * (3 - 2 * k), jy = L.ch < 20 && L.ch > 14 ? 1 : 0;
@@ -85,96 +101,106 @@ function stage(w) {
   w.fillStyle = INK; w.fillRect(0, 0, G.ww, G.wh); if (!Q) return; const A = lay();
   drawPane(w, A); drawBeam(w, A);
   if (Q.man) { manRay(w, Math.round(Q.man.x), A.fy, -4, A.bw + 34); drawMan(w, Q.man, Q.man.x, A.fy); }
-  if (Q.head > 0) drawHead(w, Q, A.hx, A.hy, true);
+  if (Q.head > 0) { w.save(); w.beginPath(); w.rect(0, 0, L && L.lit > 0 && L.id ? A.px - 2 : G.ww, G.wh); w.clip(); drawHead(w, Q, A.hx, A.hy, true); w.restore(); }   // (his glow stops at the picture)
   if (L && L.seen) { const hit = L.hit > 0 ? Math.round(Math.sin(L.hit * 1.7) * L.hit * 0.2) : 0; draw(w, 'prologue', L.lit <= 0 ? 'm_off' : L.ch < 13 && L.had ? 'm_next' : 'm_on', A.mx + hit, A.my); if (L.seen < 1) veil(w, A.mx - 40, A.my - 90, 76, 92, INK, Math.round((1 - L.seen) * 16)); if (L.hit > 0) for (let i = 0; i < 9; i++) { const k = 1 - L.hit / 40, a = i * 0.7 - 2.6; w.fillStyle = i % 3 ? '#ffc23c' : '#fff3a8'; if (k < 0.8) w.fillRect(Math.round(A.mx + 30 + Math.cos(a) * k * 44), Math.round(A.my - 46 + Math.sin(a) * k * 34 + k * k * 40), k < 0.4 ? 2 : 1, 2); } }
   if (B && B.on) { const [x, y] = bootAt(A, B.t / B.n); draw(w, 'prologue', 'boot_' + ((B.t >> 1) & 7), x, y); }
 }
-const bootAt = (A, t) => { const x0 = A.px + 122, y0 = A.py + 76, x1 = A.mx + 26, y1 = A.my - 50; return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 26]; };
+const bootAt = (A, t) => { const far = B && B.far, x0 = far ? A.px + 200 : A.px + 122, y0 = A.py + 76, x1 = far ? A.hx + 126 : A.mx + 26, y1 = far ? A.hy + 150 : A.my - 50; return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 26]; };
 function tick() {
-  if (Q) sendTick(Q); if (L) { L.t++; L.ch++; if (L.on) { L.lit = Math.min(1, L.lit + 0.05); if (G.tick % 9 === 0) voice.noise(0.02, 0.018, 1500, 900, 2, 'bandpass'); } if (L.hit > 0) L.hit--; const v = L.v || {}; if (v.knock > 0) v.knock--; for (const k of ['up', 'ear', 'done']) if (v[k] !== undefined) v[k]++; if (v.shake) v.shake *= 0.985; }
-  if (B && B.on) B.t++; if (W) { W.t++; if (W.boot) { const b = W.boot; if (!b.still) { b.v += 0.42; b.y += b.v; b.a++; b.x += b.dx; if (b.y >= BED[1] - 4) { b.y = BED[1] - 4; if (b.v > 2.2) { b.v *= -0.32; b.dx = 0.7; sfx('thud'); G.shake = Math.max(G.shake, 1.4); } else { b.still = true; b.a = 0; } } } } }
+  if (Q) sendTick(Q); if (L) { L.t++; L.ch++; if (L.on) { L.lit = Math.min(1, L.lit + 0.05); if (G.tick % 9 === 0) voice.noise(0.02, 0.018, 1500, 900, 2, 'bandpass'); } if (L.hit > 0) L.hit--; const v = L.v || {}; if (v.knock > 0) v.knock--; for (const k of ['up', 'ear', 'done', 'go']) if (v[k] !== undefined) v[k]++; if (v.shake) v.shake *= 0.985; }
+  if (B && B.on) B.t++; if (W) { W.t++; for (const b of W.boots) if (!b.still) { b.v += 0.42; b.y += b.v; b.a++; b.x += b.dx; if (b.y >= BED[1] - 4) { b.y = BED[1] - 4; if (b.v > 2.2) { b.v *= -0.32; b.dx = 0.7; sfx('thud'); G.shake = Math.max(G.shake, 1.4); } else { b.still = true; b.a = 0; } } } }
 }
 // him in his bed, and the boot, in the room itself
-function world(w, cx, cy) { if (!W || !need('prologue')) return; const A = meta().home[W.c]; if (A) draw(w, 'prologue', A.frames[frameAt(A, W.t)], (W.c === 'bed_edge' ? G.player.x - 8 : BED[0]) - cx, BED[1] - cy); if (W.boot) draw(w, 'prologue', 'boot_' + ((W.boot.a >> 1) & 7), W.boot.x - cx, W.boot.y - 4 - cy); }
+function world(w, cx, cy) { if (!W || !need('prologue')) return; const A = meta().home[W.c]; if (A) draw(w, 'prologue', A.frames[frameAt(A, W.t)], (W.c === 'bed_edge' ? G.player.x - 8 : BED[0]) - cx, BED[1] - cy); for (const b of W.boots) draw(w, 'prologue', 'boot_' + ((b.a >> 1) & 7), b.x - cx, b.y - 4 - cy); }
 const lie = (c) => { W.c = c; W.t = 0; };
 
 // ---------------------------------------------------------------- the tale
 function script() {
-  const M = (text, c, o = {}) => ['say', 'M', text, { ...o, on: () => { if (o.to !== undefined) goTo(Q.man, spot(o.to), c || 'talk', o.flip ?? false); else as(Q.man, c || 'talk', o.flip ?? Q.man.look); if (o.on2) o.on2(); }, off: () => { if (Q && Q.man) { if (Q.man.to !== null) Q.man.then = o.then || 'idle'; else as(Q.man, o.then || 'idle'); } } }];
-  const V = (text, mood = 'calm', o = {}) => ['say', 'V', text, { ...o, on: () => { Q.mood = mood; if (o.loud) ring(Q, o.loud); if (o.on2) o.on2(); } }];
-  const g = (text, o) => ['say', 'G', text, o], S = (text, o) => ['say', 'S', text, o], wait = (n) => ['wait', n], run = (fn) => ['do', fn], pic_ = (id, v) => run(() => slide(id, v)), set = (o) => run(() => Object.assign(L.v, o)), knock = run(() => { sfx('knock'); L.v.knock = 8; });
+  const held = (text) => Math.max(44, Math.min(text.length, 60) + Math.max(0, text.length - 60) * 0.7);   // how long a line stays up once it is said
+  const M = (text, c, o = {}) => ['say', 'M', text, { hold: held(text), ...o, on: () => { if (o.to !== undefined) goTo(Q.man, spot(o.to), c || 'talk', o.flip ?? false); else as(Q.man, c || 'talk', o.flip ?? Q.man.look); if (o.on2) o.on2(); }, off: () => { if (Q && Q.man) { if (Q.man.to !== null) Q.man.then = o.then || 'idle'; else as(Q.man, o.then || 'idle'); } } }];
+  const V = (text, mood = 'calm', o = {}) => ['say', 'V', text, { hold: held(text), ...o, on: () => { Q.mood = mood; if (o.loud) ring(Q, o.loud); if (o.on2) o.on2(); } }];
+  const g = (text, o) => ['say', 'G', text, { hold: held(text), ...o }], S = (text, o) => ['say', 'S', text, { hold: held(text), ...o }], wait = (n, still) => ['wait', n, still], drop = (dx) => run(() => { W.boots.push({ x: BED[0] + dx, y: BED[1] - 150, v: 1, a: 0, dx: 0, still: false }); }), run = (fn) => ['do', fn], pic_ = (id, v) => run(() => slide(id, v)), set = (o) => run(() => Object.assign(L.v, o)), knock = run(() => { sfx('knock'); L.v.knock = 8; });
   const there = ['till', () => !Q.man || Q.man.to === null, 260];
   return [
-    ['till', () => { need('velscour_man'); need('gatescene'); return need('prologue') && need('velscour_man'); }, 900], wait(40),
+    ['till', () => { need('velscour_man'); need('gatescene'); return need('prologue') && need('velscour_man'); }, 900], wait(30),
     // out of the left of the dark
-    run(() => { Q.man = Object.assign(man('idle'), { x: -34, heel: () => { voice.noise(0.03, 0.16, 900, 300, 2, 'bandpass'); crackle(1); } }); goTo(Q.man, spot(0.42), 'idle', false); }), ['till', () => Q.man.to === null, 420], wait(50),
-    M('A LONG, LONG TIME AGO…', 'proud'), g('TWO HUNDRED YEARS, MY LORD.'), run(() => as(Q.man, 'idle', true)), wait(34), M('…THAT IS LONG, GRIBB.', 'aside', { flip: true, small: true }), wait(10),
-    M('A LONG, LONG TIME AGO! A GREAT AND TERRIBLE SORCERER STRETCHED OUT HIS HAND, AND PUT OUT THE DAWN!', 'grand', { flip: false, loud: 1, then: 'grand' }), wait(46), M('…GRIBB. THE PICTURES.', 'aside', { flip: true, small: true }),
-    // the other machine
-    run(() => { L.seen = 0.01; sfx('tick'); }), ['till', (C, t) => { L.seen = Math.min(1, t / 20); return t >= 26; }], run(() => { sfx('tick'); voice.noise(0.05, 0.3, 2400, 800, 4, 'bandpass'); sfx('candle'); L.on = true; slide('portrait'); }), wait(44),
-    ['mark'], run(() => { L.seen = 1; L.on = true; if (!L.id) slide('portrait'); }),
-    M('YES! LIKE THAT!', 'tell', { to: 1.1, loud: 1, hold: 24 }), there, M('…WHAT IS THAT, UNDER MY FEET?', 'aside'), g('THE BOX, MY LORD.'), wait(24), M('NEXT.', 'huff', { then: 'huff' }),
-    pic_('morning'), wait(30), M('THIS WAS A MORNING. THEY CAME EVERY DAY. THERE WAS NO STOPPING THEM.', 'tell', { to: 0.3 }),
-    set({ hand: 0, k: 0 }), ['till', (C, t) => { L.v.hand = 1 - (1 - Math.min(1, t / 46)) ** 2; return t >= 56; }], M('UNTIL SOMEBODY DID.', 'proud', { hold: 24 }),
-    ['till', (C, t) => { L.v.k = Math.min(3, t / 9); return t >= 30; }], run(() => { L.v.hand = 1; L.v.k = 3; L.v.out = 1; duck(0, 0.05); voice.noise(0.5, 0.26, 4200, 700, 1.5, 'bandpass'); sfx('candle'); G.shake = 3; }), wait(70), ['till', (C, t) => { L.v.hand = Math.max(-0.2, 1 - t / 40); duck(0.06, 1); return t >= 44; }],
-    M('OUT! LIKE A CANDLE! AND THERE HAS NOT BEEN ONE SINCE!', 'grand', { loud: 1 }), M('NOBODY THANKED ME.', 'huff', { then: 'huff' }), wait(14),
+    run(() => { Q.man = Object.assign(man('idle'), { x: -34, heel: () => { voice.noise(0.03, 0.16, 900, 300, 2, 'bandpass'); crackle(1); } }); goTo(Q.man, spot(0.42), 'idle', false); }), ['till', () => Q.man.to === null, 420], wait(30),
+    M('A LONG, LONG TIME AGO…', 'proud'), g('TWO HUNDRED YEARS, MY LORD.'), run(() => as(Q.man, 'idle', true)), wait(24), M('THAT IS WHY I SAID LONG TWICE, GRIBB.', 'aside', { flip: true, small: true }),
+    M('A LONG, LONG TIME AGO! THERE ROSE A SORCERER! MIGHTY! TERRIBLE! RUINOUSLY HANDSOME! AND TALL!', 'grand', { flip: false, loud: 1, then: 'grand', hold: 50 }), wait(50), M('…GRIBB.', 'grand', { small: true, then: 'grand' }),
+    // the other machine. (A slide goes in upside down, to come out the right way up. He put it in the right way up)
+    run(() => { L.seen = 0.01; sfx('tick'); }), ['till', (C, t) => { L.seen = Math.min(1, t / 20); return t >= 24; }], run(() => { sfx('tick'); voice.noise(0.05, 0.3, 2400, 800, 4, 'bandpass'); sfx('candle'); L.on = true; slide('portrait', { over: 1 }); }), wait(30),
+    ['mark'], run(() => { L.seen = 1; L.on = true; if (!L.id) slide('portrait', { over: 1 }); }),
+    M('BEHOLD! TALL!', 'tell', { to: 1.1, loud: 1, hold: 16 }), there, wait(24), M('…I AM HANGING FROM THE CEILING.', 'aside'), g('THEY GO IN UPSIDE DOWN, MY LORD. I PUT IT IN THE RIGHT WAY UP.'), pic_('portrait'), wait(24),
+    M('BETTER! TALL! LIKE A MOUNTAIN! LIKE A… WHAT AM I STANDING ON?', 'talk', { hold: 24 }), g('A BOX.'), wait(30), M('NEXT.', 'huff', { then: 'huff' }),
+    pic_('morning'), wait(24), M('THIS WAS A MORNING. BRIGHT. DAMP. FULL OF BIRDS. THEY CAME EVERY SINGLE DAY, AND NOBODY DID A THING ABOUT IT.', 'tell', { to: 0.3 }),
+    set({ hand: 0, k: 0 }), ['till', (C, t) => { L.v.hand = 1 - (1 - Math.min(1, t / 46)) ** 2; return t >= 56; }], M('SO I DID.', 'proud', { hold: 20 }),
+    ['till', (C, t) => { L.v.k = Math.min(3, t / 9); return t >= 30; }], run(() => { L.v.hand = 1; L.v.k = 3; L.v.out = 1; duck(0, 0.05); voice.noise(0.5, 0.26, 4200, 700, 1.5, 'bandpass'); sfx('candle'); G.shake = 3; }), wait(44), ['till', (C, t) => { L.v.hand = Math.max(-0.2, 1 - t / 40); duck(0.06, 1); return t >= 40; }],
+    M('OUT! LIKE A CANDLE! TWO HUNDRED YEARS OF NIGHT! AND DID ONE SOUL WRITE TO THANK ME?', 'grand', { loud: 1 }), g('THERE WAS A CARD FROM THE OWLS, MY LORD.'), wait(16), M('…THE OWLS HAVE MANNERS. NEXT.', 'huff', { then: 'huff', small: true }),
+    // the slide that is not in the set. Nothing here is hurried, and nobody is laughed at but Gribb
+    ['mark'], run(() => { L.on = true; L.lit = 1; slide('nine'); duck(0, 0.8); as(Q.man, 'idle', false); }), wait(56, 1), M('…THAT ONE IS NOT IN THE SET.', 'idle', { small: true }), g('IT WAS AT THE BOTTOM OF THE CASE. SHALL I TAKE IT OUT, MY LORD?', { small: true }), wait(40, 1), M('…NO.', 'idle', { small: true }), wait(24, 1),
+    M('I WAS A HEALER, ONCE. EVERYBODY WHO CAME TO MY DOOR WALKED HOME AGAIN. THEN THEY BROUGHT ME A LITTLE GIRL.', 'sigh', { small: true, then: 'sigh' }), run(() => { L.v.light = L.t; }), wait(16, 1),
+    M('NINE NIGHTS WE SAT UP WITH HER, LISANDRA AND I. WE WERE TO BE MARRIED IN THE SPRING.', 'sigh', { small: true, then: 'sigh' }), M('THE CHILD ONLY WANTED TO SEE THE SUN COME UP. SHE SAID IT WAS THE BEST OF THE DAY.', 'sigh', { small: true, then: 'sigh' }), wait(16, 1),
+    run(() => { L.v.dawn = 0; voice.tone('sine', 262, 262, 3.4, 0.05, { a: 1.2 }); voice.tone('sine', 392, 392, 3.2, 0.035, { a: 1.6 }); }), ['till', (C, t) => { L.v.dawn = Math.min(1, t / 100); return t >= 120; }], M('…IT CAME UP.', 'sigh', { small: true, then: 'sigh', hold: 44 }), wait(56, 1), M('SHE MISSED IT BY A MINUTE.', 'sigh', { small: true, then: 'sigh', hold: 60 }), wait(80, 1),
+    M('SO I PUT IT OUT.', 'idle', { small: true, hold: 26 }), run(() => { Object.assign(L.v, { dawn: 0, dark: 1 }); voice.noise(0.4, 0.2, 2600, 400, 1.5, 'bandpass'); voice.tone('sine', 70, 40, 0.5, 0.2); }), wait(56, 1),
+    M('AND I TOLD DEATH THAT IT WOULD HAVE NOBODY ELSE. NOT ONE. NOT EVER.', 'idle'), set({ go: 0 }), wait(80, 1), M('…AND ALL THE DEAD GOT UP.', 'idle', { small: true, hold: 70 }), M('LISANDRA WAS SPEECHLESS.', 'proud', { hold: 30 }),
+    g('IS THAT NOT WHY SHE LEFT YOU, MY LORD?'), run(() => { as(Q.man, 'idle', false); L.v.alone = 1; }), wait(100, 1), M('SHE HAS GONE FOR A WALK.', 'idle', { small: true, hold: 30 }), g('…FOR TWO HUNDRED YEARS?', { small: true }), wait(40, 1),
+    M('IT IS A LONG, LONG WALK, GRIBB.', 'sigh', { small: true, then: 'sigh', hold: 50 }), wait(50, 1), M('NEXT! QUICKLY! SOMETHING CHEERFUL!', 'stamp', { loud: 1, hold: 20 }),
     // his house
-    ['mark'], pic_('lake'), wait(20), M('AND IN THE DARK THAT CAME AFTER, BESIDE A COLD LAKE, IN A COLD HOUSE, THERE LIVED ONE LORD STRAKER.', 'tell', { to: 0.9 }),
-    M('LORD OF WHAT, YOU ASK? A LAKE, A ROOF, AND FOUR THOUSAND BOOKS.', 'talk', { to: 0.2, flip: false }), M('HE HAD READ THEM ALL. AND ALL THE OLD ONES HAD THE SAME WORD IN THEM, AND THERE WAS NOBODY LEFT WHO COULD TELL HIM WHAT IT WAS.', 'talk', { to: 1.25 }), there,
-    g('WHAT WORD, MY LORD?'), M('…MORNING.', 'sigh', { small: true, then: 'sigh' }), wait(56), M('VERY OVERRATED. I WAS THERE FOR SEVERAL.', 'talk'),
+    ['mark'], run(() => { L.on = true; L.lit = 1; slide('lake'); duck(0.06, 1); }), wait(20), M('AH! A LONELY MAN IN A COLD HOUSE! MUCH BETTER! THIS IS LORD STRAKER.', 'tell', { to: 0.9 }),
+    M('LORD OF WHAT, YOU ASK? A LAKE, A LEAK, AND FOUR THOUSAND BOOKS.', 'talk', { to: 0.2, flip: false }), g('HE HAS READ THEM ALL, MY LORD.'), M('NOBODY READS THEM, GRIBB. ONE STANDS IN FRONT OF THEM.', 'aside'), M('AND IN EVERY OLD BOOK THERE WAS ONE WORD HE DID NOT KNOW, AND NOBODY LEFT WHO COULD TELL HIM.', 'talk', { to: 1.25 }), there,
+    wait(20), M('…MORNING.', 'sigh', { small: true, then: 'sigh', hold: 60 }), wait(40),
     // his dead
-    ['mark'], pic_('garden'), wait(16), M('NOW! WITH NO MORNING TO LIE DOWN FOR, THE DEAD GET UP. IT IS ONE OF MY BETTER TOUCHES.', 'tell', { to: 0.3 }), M('AND WHEN THE DEAD GET UP, THEY GO HOME.', 'talk', { to: 0.75 }), wait(40),
-    pic_('hall'), wait(40), M('HIS WERE BURIED AT THE BOTTOM OF THE GARDEN. THEY HAD NOT FAR TO WALK.', 'talk'), wait(20),
-    knock, wait(17), knock, wait(17), knock, set({ ear: 0 }), wait(60), g('…THEY KNOCKED, MY LORD?', { small: true }), M('…SO I AM TOLD.', 'sigh', { small: true, then: 'sigh' }), wait(20),
-    set({ up: 0 }), wait(200), run(() => { duck(0, 0.6); }), ['till', (C, t) => { L.on = false; L.lit = Math.max(0.001, 1 - t / 40); return t >= 80; }],
-    run(() => { slide('graves'); L.ch = 99; }), wait(30), run(() => { L.on = true; }), wait(110), M('HE PUT THEM BACK HIMSELF. PROPERLY. IT TOOK HIM ALL NIGHT.', 'sigh', { small: true, then: 'sigh' }), set({ done: 0 }), wait(60), M('…IT IS ALWAYS ALL NIGHT.', 'sigh', { small: true, then: 'sigh' }), wait(50),
-    g('SHALL I CHANGE THE SLIDE, MY LORD?', { small: true }), M('YES. QUICKLY.', 'idle', { small: true }), run(() => duck(0.06, 1)),
+    ['mark'], run(() => { L.on = true; L.lit = 1; }), pic_('garden'), wait(14), M('NOW, YOU RAISE THE DEAD, AND YOU EXPECT AN ARMY! BUT THEY DO NOT WANT TO CONQUER ANYTHING. THEY WANT TO GO HOME.', 'tell', { to: 0.6 }), wait(20),
+    pic_('hall'), wait(24), M('HIS FAMILY WERE AT THE BOTTOM OF THE GARDEN. THEY HAD NOT FAR TO WALK.', 'idle'),
+    knock, wait(17, 1), knock, wait(17, 1), knock, set({ ear: 0 }), wait(50, 1), g('THEY KNOCKED?', { small: true }), M('…NOBODY IS BURIED WITH A KEY, GRIBB.', 'sigh', { small: true, then: 'sigh' }),
+    set({ up: 0 }), wait(166, 1), run(() => { duck(0, 0.6); }), ['till', (C, t) => { L.on = false; L.lit = Math.max(0.001, 1 - t / 34); return t >= 56; }],
+    run(() => { slide('graves'); L.ch = 99; }), wait(16, 1), run(() => { L.on = true; }), wait(70, 1), M('HE PUT THEM BACK HIMSELF. IT TOOK HIM ALL NIGHT.', 'sigh', { small: true, then: 'sigh' }), set({ done: 0 }), wait(44, 1), M('…THE LAST ONE IS VERY SMALL, GRIBB.', 'sigh', { small: true, then: 'sigh' }), g('YES, MY LORD.', { small: true }), wait(66, 1), M('…CHANGE IT.', 'idle', { small: true }), run(() => duck(0.06, 1)),
     // his books
-    ['mark'], run(() => { L.on = true; L.lit = 1; slide('books'); }), wait(18), M('ANY SANE MAN WOULD HAVE TAKEN TO DRINK! THIS ONE WENT INDOORS, AND LOOKED UP WHOSE FAULT IT WAS!', 'tell', { to: 0.2, loud: 1 }), pic_('page'), wait(24),
-    M('AND THERE I WAS! PAGE NINE HUNDRED AND FOUR! WITH AN ILLUSTRATION!', 'grand', { to: 1.2, loud: 1 }), there, wait(46), g('THEY HAVE PUT THE BOX IN, MY LORD.'), wait(30), M('NEXT!', 'stamp', { loud: 2, hold: 30 }),
+    ['mark'], run(() => { L.on = true; L.lit = 1; slide('books'); }), wait(16), M('ANY SANE MAN WOULD HAVE TAKEN TO DRINK! THIS ONE WENT INDOORS, AND LOOKED ME UP IN AN INDEX!', 'tell', { to: 0.2, loud: 1 }), pic_('page'), wait(16), g('UNDER DAWN, MY LORD. LOSS OF.'),
+    M('AND THERE I AM! PAGE NINE HUNDRED AND FOUR! A WHOLE PAGE! WITH AN ENGRAVING!', 'grand', { to: 1.2, loud: 1, hold: 36 }), there, wait(40), M('…THEY HAVE ENGRAVED THE BOX.', 'aside', { small: true }), run(() => as(Q.man, 'stamp', false)), wait(36),
     // the road
-    ['mark'], pic_('road'), wait(20), M('SO HE PUT ON HIS COAT, AND HE WALKED EAST, TO KILL ME. ME! WHAT DID I EVER DO TO HIM?', 'talk', { to: 0.3 }), g('THE DAWN, MY LORD. AND HIS FAMILY.'), M('APART FROM THAT!', 'stamp', { loud: 1, hold: 34 }),
-    M('FORTY LEAGUES OF THE HUNGRY DEAD, AND HE DID NOT EVEN LOSE HIS PLACE.', 'talk', { to: 1.9, flip: true }), there, wait(40),
+    ['mark'], run(() => { L.on = true; L.lit = 1; }), pic_('road'), wait(14), M('SO HE PUT ON A COAT AND A SCARF, AND SET OUT TO KILL ME. A SCARF! WHO WEARS A SCARF TO THE END OF THE WORLD?', 'talk', { to: 0.3 }), g('IT IS COLD OUT, MY LORD. ON ACCOUNT OF THE SUN.'), M('AND WHAT DID I EVER DO TO HIM?', 'huff'), g('HE HAD TO BURY HIS FAMILY TWICE.'), wait(24), M('…I WITHDRAW THE QUESTION.', 'aside', { small: true }),
+    M('FORTY LEAGUES OF THE RESTLESS DEAD! MY FINEST WORK! AND HE DID IT READING!', 'tell', { to: 1.9, flip: true }), there, g('THAT IS THE BOOK WITH YOU IN IT, MY LORD.'), wait(24), M('…IS HE ENJOYING IT?', 'aside', { small: true }), wait(30),
     // Bellmourn
-    ['mark'], pic_('town'), wait(16), M('WHICH BRINGS US TO BELLMOURN. THE LAST TOWN WITH A LIGHT ON. ONE BELL, ONE INN, AND A WALL THAT I COULD STEP OVER.', 'tell', { to: 0.4 }), g('WITH THE BOX, MY LORD.'), wait(20), M('…WITH THE BOX.', 'huff', { then: 'huff', small: true }), wait(20),
-    pic_('bed'), wait(20), M('HE TOOK A ROOM. ONE NIGHT, PAID IN ADVANCE. AND HE SAID TO THE INNKEEPER: WAKE ME AT DAWN.', 'talk', { to: 0.9 }), wait(20), M('HA! WAKE ME! AT DAWN! OH, THAT IS THE BEST PART!', 'laugh', { loud: 1, then: 'laugh' }), wait(30),
-    g('HOW LONG HAS HE BEEN THERE, MY LORD?'), M('ONE NIGHT, GRIBB! IT HAS ONLY EVER BEEN ONE NIGHT! THAT IS THE JOKE!', 'laugh', { loud: 1 }), g('HARD ON THE INNKEEPER, MY LORD.'), wait(26),
-    // a larger face
-    ['mark'], run(() => { if (L.id !== 'bed') slide('bed'); L.on = true; L.lit = 1; }), M('BUT THE END OF A TALE LIKE THIS WANTS A LARGER FACE.', 'proud', { to: 0.4 }), there, run(() => as(Q.man, 'snap', false)), ['till', () => !Q.man || Q.man.t > 200 || evAt(Q.man) === 'snap', 120],
-    run(() => { fingers(); G.shake = 4; if (Q.man) Q.man.out = 0.01; duck(0, 0.05); }), ['till', (C, t) => { if (Q.man) Q.man.out = t / 7; return t >= 7; }], run(() => { Q.man = null; Q.mood = 'hard'; }), wait(12), run(wakeBig), ['till', (C, t) => { Q.head = Math.min(1, t / 26); if (t % 6 === 0) crackle(); return t >= 34; }], run(() => { Q.man = null; Q.head = 1; duck(0.06, 0.6); }),
-    V('THERE! NOW, WHERE WAS I?', 'hard', { loud: 2 }), g('BELLMOURN, MY LORD.'), pic_('climb'), wait(16),
-    V('BEYOND BELLMOURN, THE WOODS!', 'calm', { hold: 14 }), set({ at: 'city' }), V('BEYOND THE WOODS, PHOBOS, WHICH IS ON FIRE!', 'calm', { loud: 1, hold: 14 }), set({ at: 'castle' }), V('AND OVER PHOBOS, MY CASTLE! ELEVEN HUNDRED ROOMS, AND SOMETHING HORRIBLE IN EVERY ONE!', 'hard', { loud: 1 }),
-    g('ONE OF THEM IS THE LINEN CUPBOARD, MY LORD.'), V('ESPECIALLY THE LINEN CUPBOARD!', 'rage', { loud: 2 }), wait(20),
-    V('AND HE MEANS TO CLIMB IT. ALL OF IT. ONE MAN, ONE COAT, AND A SCARF.', 'calm'), pic_('morning'), V('BECAUSE HE READ ABOUT A MORNING ONCE, AND HE WOULD LIKE TO SEE ONE.', 'calm'), wait(70),
-    V('…I REMEMBER THE LAST ONE.', 'shut', { small: true }), wait(50), V('HE WOULD NOT CARE FOR IT.', 'calm', { small: true }), wait(20),
+    ['mark'], run(() => { L.on = true; L.lit = 1; }), pic_('town'), wait(12), M('AND SO TO BELLMOURN. THE LAST TOWN WITH A LIGHT ON, AND PLENTY OF ROOM IN THE CHURCHYARD.', 'tell', { to: 0.4 }), wait(10),
+    pic_('bed'), wait(14), M('HE TOOK A ROOM, GOT INTO BED IN HIS BOOTS, AND TOLD THE INNKEEPER: WAKE ME AT DAWN.', 'talk', { to: 0.9 }), M('AT DAWN! HA! HA HA!', 'laugh', { loud: 1, then: 'laugh', hold: 30 }), g('HE ONLY PAID FOR THE ONE NIGHT, MY LORD.'), wait(16), M('IT HAS ONLY EVER BEEN THE ONE NIGHT, GRIBB.', 'aside'), wait(20),
+    // he snaps his fingers, and says nothing about it: every light there is goes out. Then an eye; then all of him; and from here on he does not raise his voice
+    ['mark'], run(() => { if (L.id !== 'bed') slide('bed'); L.on = true; L.lit = 1; }), M('BUT HE WILL WAKE. MEN LIKE THAT DO. AND HE WILL CLIMB EVERY STAIR I OWN, AND TRY TO PUT ME OUT…', 'talk', { to: 0.4, hold: 26 }), there, run(() => as(Q.man, 'snap', false)), ['till', () => !Q.man || Q.man.t > 200 || evAt(Q.man) === 'snap', 120],
+    run((C) => { C.noSkip = true; fingers(); Q.man = null; L.on = false; L.lit = 0; L.seen = 0; Q.mood = 'hard'; duck(0, 0.03); }), wait(24, 1), run(() => { Q.head = 1; Q.lum = 0; Q.eye = 1; voice.tone('sine', 46, 52, 2.6, 0.2, { a: 0.6 }); }), wait(26, 1), run(() => { voice.tone('sine', 92, 30, 0.9, 0.42); voice.noise(0.5, 0.16, 320, 60, 1, 'lowpass'); G.shake = 3; }), ['till', (C, t) => { Q.head = 1; Q.lum = Math.min(1, t / 12); return t >= 30; }], run((C) => { C.noSkip = false; Q.man = null; Q.head = Q.lum = 1; }), wait(16, 1),
+    V('…LIKE A CANDLE.', 'hard', { small: true, hold: 50 }), wait(44, 1), g('VERY GOOD, MY LORD. WILL YOU STILL WANT THE BOX?', { small: true }), wait(40), V('…LEAVE IT WHERE IT IS, GRIBB.', 'calm', { small: true }), run(() => { sfx('tick'); L.seen = 1; L.on = true; L.lit = 0.05; slide('climb'); duck(0.05, 2); }), wait(30),
+    V('FIRST, THE WOODS. THEY ARE HUNGRY.', 'calm', { hold: 20 }), set({ at: 'city' }), V('THEN THE CITY OF PHOBOS, WHICH IS ON FIRE.', 'calm', { hold: 10 }), g('IS IT MEANT TO BE?'), V('IT IS NOW.', 'calm', { hold: 20 }), set({ at: 'castle' }), V('AND OVER IT ALL, MY CASTLE. ELEVEN HUNDRED ROOMS. AND SOMETHING HORRIBLE, WAITING, IN EVERY ONE.', 'hard', { hold: 16 }),
+    g('ONE OF THEM IS THE LINEN CUPBOARD, MY LORD.'), wait(40), V('…I KNOW WHAT I SAID, GRIBB.', 'hard', { small: true, hold: 40 }), pic_('morning'), wait(24),
+    V('AND NONE OF IT WILL STOP HIM. HE ONLY WANTS TO SEE THE SUN COME UP.', 'calm', { hold: 40 }), wait(70, 1), V('…SO DID SHE.', 'shut', { small: true, hold: 60 }), wait(60, 1),
     // and the last picture wakes up
-    ['mark'], run(() => { if (Q.man) Q.man = null; Q.head = 1; L.on = true; L.lit = 1; slide('bed'); }), wait(24),
-    V('SO SLEEP, STRAKER! SLEEP! NOBODY IS COMING TO WAKE YOU! THERE WILL NEVER BE ANOTHER MORNING!', 'rage', { loud: 2, hold: 8, on2: () => { L.v.shake = 1.4; } }), V('HA HA HA HA HA HA HA—', 'rage', { loud: 2, cut: true, on2: () => { L.v.shake = 2.6; } }),
-    run(() => { Object.assign(L.v, { c: 'wake', ct: L.t, shake: 0 }); Q.mood = 'hard'; duck(0, 0.05); }), wait(70), g('MY LORD. YOU HAVE WOKEN HIM.', { small: true }), V('…WHAT?', 'hard', { small: true, hold: 16 }), run(() => { Object.assign(L.v, { c: 'up', ct: L.t }); }), wait(56), run(() => Object.assign(L.v, { c: 'sit', ct: L.t })), wait(40),
-    V('HE CANNOT SEE ME. IT IS A PICTURE.', 'hard', { small: true }), wait(34), V('…GRIBB. IT IS A PICTURE?', 'shut', { small: true }), wait(20), S('SOME OF US ARE TRYING TO SLEEP.'), run(() => Object.assign(L.v, { c: 'look', ct: L.t })), wait(64),
-    run(() => Object.assign(L.v, { c: 'throw', ct: L.t })), wait(8), run(() => { B = { on: true, t: 0, n: 30 }; sfx('swing'); }), ['till', (C, t) => { Q.tear = B.t > 12 && B.t < 26 ? 0.55 : 0; if (B.t === 13) { crackle(5); Q.mood = 'shut'; } return B.t >= B.n; }],
-    run(() => { B = null; Q.tear = 0; Q.mood = 'hard'; L.on = false; L.lit = 0; L.hit = 40; G.shake = 7; sfx('clang'); voice.noise(0.4, 0.3, 6200, 2400, 3, 'bandpass'); voice.tone('triangle', 2600, 900, 0.3, 0.1); voice.noise(0.2, 0.2, 4200, 1800, 5, 'bandpass', 0.22); voice.noise(0.2, 0.14, 5200, 2000, 5, 'bandpass', 0.4); }), wait(70),
-    V('…GRIBB? WHAT WAS THAT?', 'hard', { small: true }), g('A BOOT, MY LORD.'), V('IT WAS A PICTURE!', 'rage', { loud: 2 }), g('IT WAS A VERY GOOD PICTURE, MY LORD.'), wait(16), ['till', (C, t) => { Q.shut = Math.min(1, t / 14); if (t === 1) { sfx('glint'); voice.tone('sawtooth', 620, 40, 0.34, 0.2); voice.noise(0.3, 0.32, 5200, 300, 2, 'bandpass'); } if (t > 14) Q.head = 0; return t >= 60; }],
+    ['mark'], run((C) => { C.noSkip = false; if (Q.man) Q.man = null; Q.head = Q.lum = 1; L.on = true; L.lit = L.seen = 1; slide('bed'); }), wait(24),
+    V('SO SLEEP, STRAKER. SLEEP AS LONG AS YOU LIKE. THERE WILL NEVER BE ANOTHER MORNING.', 'calm', { hold: 30 }), V('HEH. HEH HEH.', 'hard', { small: true, hold: 6 }),
+    run(() => { Object.assign(L.v, { c: 'wake', ct: L.t }); duck(0, 0.05); }), wait(50), g('YOU HAVE WOKEN HIM, MY LORD.', { small: true }), run(() => { Object.assign(L.v, { c: 'up', ct: L.t }); }), V('HE CANNOT HEAR ME, GRIBB. HE IS A PICTURE.', 'hard'), run(() => Object.assign(L.v, { c: 'sit', ct: L.t })), wait(30),
+    S('YOU SAID AS LONG AS I LIKED.'), run(() => { Q.mood = 'shut'; }), wait(50), S('AND I CAN SEE THE BOX.'), run(() => Object.assign(L.v, { c: 'look', ct: L.t })), V('YOU WILL LEAVE THE BOX OUT OF TH—', 'hard', { cut: true, on2: () => { L.v.arm = L.t; } }),
+    run(() => Object.assign(L.v, { c: 'throw', ct: L.t })), wait(8, 1), run(() => { B = { on: true, t: 0, n: 30 }; sfx('swing'); }), ['till', (C, t) => { Q.tear = B.t > 12 && B.t < 26 ? 0.55 : 0; if (B.t === 13) { crackle(5); Q.mood = 'shut'; } return B.t >= B.n; }],
+    run(() => { B = null; Q.tear = 0; Q.mood = 'hard'; L.on = false; L.lit = 0; L.hit = 40; G.shake = 7; sfx('clang'); voice.noise(0.4, 0.3, 6200, 2400, 3, 'bandpass'); voice.tone('triangle', 2600, 900, 0.3, 0.1); voice.noise(0.2, 0.2, 4200, 1800, 5, 'bandpass', 0.22); voice.noise(0.2, 0.14, 5200, 2000, 5, 'bandpass', 0.4); }), wait(60),
+    V('…GRIBB? WHAT WAS THAT?', 'hard', { small: true, hold: 20 }), g('A BOOT.'), V('THAT WAS A PICTURE OF A BOOT.', 'hard', { small: true, hold: 24 }), g('NOT ANY MORE, MY LORD.'), V('WELL, IT IS THROWN NOW. HOW MANY BOOTS CAN ONE MAN HAVE, GRI—', 'calm', { cut: true }),
+    // he has two feet
+    run(() => { B = { on: true, t: 0, n: 16, far: 1 }; sfx('swing'); }), ['till', () => B.t >= B.n, 40], run((C) => { C.noSkip = true; B = null; G.shake = 8; Q.mood = 'shut'; Q.tear = 1; sfx('thud'); sfx('glint'); voice.tone('sawtooth', 620, 40, 0.34, 0.2); voice.noise(0.3, 0.32, 5200, 300, 2, 'bandpass'); }), ['till', (C, t) => { Q.shut = Math.min(1, t / 12); if (t > 12) { Q.head = 0; L.seen = 0; } return t >= 70; }], g('…LIKE A CANDLE, MY LORD.', { small: true, hold: 60 }), wait(24, 1),
     // the Tolling Bell
-    ['mark'], run((C) => { Q.man = null; Q.head = 0; Q = null; L = null; B = null; clean(); C.stage = null; C.dark = 1; W = { c: 'bed_sleep', t: 0, boot: null }; G.fade = 0; }), wait(20), run(() => { sfx('toll'); duck(0.75, 4); }), ['till', (C, t) => { C.dark = clamp(1 - (t - 20) / 90, 0, 1); return t >= 150; }], run((C) => { C.dark = 0; }),
-    run(() => lie('bed_wake')), wait(76), run(() => lie('bed_up')), wait(44), run(() => lie('bed_sit')), S('…I DREAMT THAT SOMEBODY WAS SHOUTING.'), wait(26),
-    run(() => { W.boot = { x: BED[0] + 104, y: BED[1] - 150, v: 1, a: 0, dx: 0, still: false }; }), ['till', () => W.boot.still, 160], wait(24), run(() => lie('bed_look')), wait(80), run(() => lie('bed_sit')), S('…HM.', { small: true }), wait(14),
-    ['till', (C, t) => { C.dark = t < 10 ? t / 10 : Math.max(0, 2.2 - t / 10); if (t === 11) { lie('bed_edge'); W.boot = null; sfx('step'); } return t >= 24; }], wait(20), run(() => { W = null; G.player.gone = false; G.player.face = 1; sfx('land'); }), wait(30), S('STILL NO MORNING.'), wait(20), S('TONIGHT, THEN.'),
+    ['mark'], run((C) => { C.noSkip = false; Q.man = null; Q.head = 0; Q = null; L = null; B = null; clean(); C.stage = null; C.dark = 1; W = { c: 'bed_sleep', t: 0, boots: [] }; G.fade = 0; }), wait(16), run(() => { sfx('toll'); duck(0.75, 4); }), ['till', (C, t) => { C.dark = clamp(1 - (t - 16) / 70, 0, 1); return t >= 100; }], run((C) => { C.dark = 0; }),
+    run(() => lie('bed_wake')), wait(56), run(() => lie('bed_up')), wait(40), run(() => lie('bed_sit')), S('…THAT DREAM WENT ON A LONG, LONG TIME.'), wait(20),
+    drop(104), ['till', () => !W.boots[0] || W.boots[0].still, 160], wait(16), run(() => lie('bed_look')), wait(56), drop(84), ['till', () => !W.boots[1] || W.boots[1].still, 160], wait(70), run(() => lie('bed_sit')), wait(20),
+    ['till', (C, t) => { C.dark = t < 10 ? t / 10 : Math.max(0, 2.2 - t / 10); if (t === 11) { lie('bed_edge'); W.boots = []; sfx('step'); } return t >= 24; }], wait(16), run(() => { W = null; G.player.gone = false; G.player.face = 1; sfx('land'); }), wait(24), S('STILL NO MORNING.'), wait(30), S('FINE. I WILL GO AND FETCH ONE.'),
     ['mark'], wait(10),
   ];
 }
 const spot = (k) => { const A = lay(), a = 104, b = Math.max(a + 60, A.px + 8); return Math.round(a + (b - a) * k); };   // where he stands: 0 by the machine, 1 at the edge of the picture
 
 // begun as the journey is (src/main.js start). from: a mark to begin at, for trying it
-const MARKS = ['', 'tale', 'home', 'dead', 'books', 'road', 'town', 'head', 'boot', 'wake'];
+const MARKS = ['', 'tale', 'nine', 'home', 'dead', 'books', 'road', 'town', 'head', 'boot', 'wake'];
 export function prologue(from = '', done) {
-  const p = G.player, sign = G.banner; if (!p) return; Q = sending(); L = { seen: 0, on: false, lit: 0, id: '', v: {}, t: 0, ch: 99, hit: 0, had: false }; B = W = null; p.gone = true; G.fade = 0; for (const n of ['prologue', 'velscour_man', 'gatescene']) need(n);
+  const p = G.player, sign = G.banner; if (!p) return; Q = Object.assign(sending(), { clear: true }); L = { seen: 0, on: false, lit: 0, id: '', v: {}, t: 0, ch: 99, hit: 0, had: false }; B = W = null; p.gone = true; G.fade = 0; for (const n of ['prologue', 'velscour_man', 'gatescene']) need(n);
   const at = (x, y) => [G.cam.x + x, G.cam.y + y], C = film(script(), {
-    duck: 0.06, tick, world, camera: () => [p.x, p.y + 30],
+    long: true, duck: 0.06, tick, world, camera: () => [p.x, p.y + 30],
     cast: { S: { ...STRAKER, at: () => { if (W || !L) return W && W.c !== 'bed_edge' ? [BED[0] + 52, BED[1] - 72] : [p.x, p.y - 62]; const A = lay(); return at(A.px + 108, A.py + 76); }, head: () => (W ? [BED[0] + 40, BED[1] - 72, 26, 26] : null) },
       M: manCast(() => { const A = lay(); return at(clamp(Q && Q.man ? Q.man.x : 160, 100, G.ww - 60), A.fy + 5); }, null, { side: 'down', lean: 0.12, max: 290, pace: 0.68 }),
       V: headCast(Q, () => { const A = lay(), m = mouthOf(A.hx, A.hy, true); return at(m[0] + 6, Math.max(m[1] + 6, A.py + SH + 34)); }, { side: 'right', max: 226, pace: 0.52 }),
-      G: { ...GRIBB, side: 'right', max: 220, at: () => { const A = lay(); return at(A.mx + 38, A.my - 34); } } },
+      G: { ...GRIBB, side: 'right', max: 220, at: () => { const A = lay(); return Q && Q.head > 0 ? at(mouthOf(A.hx, A.hy, true)[0] + 6, A.my - 12) : at(A.mx + 38, A.my - 34); } } },   // (never over the great face)
     end: () => { Q = L = B = W = null; clean(); p.gone = false; p.face = 1; G.fade = 0; if (sign) { G.banner = sign; sign.t = 0; } if (done) done(); } });
-  C.stage = stage; const n = MARKS.indexOf(from); if (n > 0) { let k = 0; C.from = n; while (C.i < C.steps.length && k < n) { const s = C.steps[C.i++]; if (s && s[0] === 'mark') k++; } if (n >= 1) { L.on = true; L.lit = L.seen = 1; Q.man = Object.assign(man('idle'), { x: spot(0.5) }); } if (n >= 8) { Q.man = null; Q.head = 1; } C.t = 0; }
+  C.stage = stage; const n = MARKS.indexOf(from); if (n > 0) { let k = 0; C.from = n; while (C.i < C.steps.length && k < n) { const s = C.steps[C.i++]; if (s && s[0] === 'mark') k++; } if (n >= 1) { L.on = true; L.lit = L.seen = 1; Q.man = Object.assign(man('idle'), { x: spot(0.5) }); } if (n >= 9) { Q.man = null; Q.head = Q.lum = 1; } C.t = 0; }
 }

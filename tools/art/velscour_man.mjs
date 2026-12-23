@@ -110,7 +110,7 @@ const HIGH = { n: `
 export const SKIN = [Q.velSkin[1], Q.velSkin[2], Q.velSkin[3], Q.velSkin[4], A.ivory[4]];
 const HAIR = [F.black[1], F.black[2], F.black[3], F.black[4], PH.black[5]];
 const HORN = [A.horn[1], A.horn[2], A.horn[4], A.ivory[2]], HORNF = [A.horn[0], A.horn[1], A.horn[2], A.horn[3]];
-const LOOKS = { skin: SKIN, hair: HAIR, brow: F.black[0], lipN: SKIN[0], lipM: SKIN[0], lip: SKIN[2], eye: [E.flame[4], E.flame[3]],
+export const LOOKS = { skin: SKIN, hair: HAIR, brow: F.black[0], lipN: SKIN[0], lipM: SKIN[0], lip: SKIN[2], eye: [E.flame[4], E.flame[3]],
   ink: { g: E.gold[2], G: E.gold[3], Y: E.gold[4], R: E.flame[4], S: E.flame[2], b: F.black[0], y: E.flame[3], t: C('#f2e6d0'), D: C('#2a0d14') } };
 // a horn along a spine of [x, y, half width] in the head's own pixels: ringed every third pixel, its outer curve lit
 function horn(im, sp, R, k, cy, ox, oy, skip) {
