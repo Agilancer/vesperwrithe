@@ -7,7 +7,7 @@ import { Frame, OUTLINE, LIGHT } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
 import { V, frameOf, ell, cone, box, stage, dist } from './_solid.mjs';
 import { crack, noise } from './_figure.mjs';
-import { stuff, glow, glassy, VIO, GLASS, GOLD, FL, RED, HORN, CLOAK } from './_velscour.mjs';
+import { stuff, glow, glassy, turned, VIO, GLASS, GOLD, FL, RED, HORN, CLOAK } from './_velscour.mjs';
 import { raster } from '../../../src/font.js';
 
 const { sin, cos, PI, round, abs, hypot, max, min, floor, ceil, sqrt, atan2 } = Math, TAU = PI * 2, F3 = { F: [1, 0, 0], U: [0, -1, 0], N: [0, 0, 1] }, INK = typeof OUTLINE === 'number' ? OUTLINE : C(OUTLINE);
@@ -48,7 +48,7 @@ function night(pk) {
   for (let k = 0; k < 6; k++) { const I = new Img(W, H), w = wd[k];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const X = x - ox, Y = oy - y; if (Y < -3) continue; const foot = Y < 12 ? 1 + (12 - Y) * 0.03 : 1, topk = Y > 168 ? 1 - ((Y - 168) / 40) ** 1.6 : 1; if (topk <= 0) continue;
       const e = w * foot * topk * (1 + 0.13 * sin(Y * 0.09 - k * TAU / 3 + (X > 0 ? 2 : 0)) + 0.1 * (noise(Y * 0.07 + (X > 0 ? 9 : 0), k * 1.3, 8) - 0.5) * 2), d = abs(X) / max(0.5, e); if (d > 1) continue;
-      const roll = noise(X * 0.09 + sin(Y * 0.03 + k) * 0.8, Y * 0.045 - k * 0.5, 12); let c = d > 0.9 ? VIO[2] : d > 0.76 ? VIO[1] : d > 0.6 ? VIO[0] : roll > 0.62 ? SMOKE[1] : roll > 0.36 ? CLOAK[0] : GLASS[0]; if (k < 2) c = d > 0.6 ? VIO[2] : d > 0.3 ? VIO[3] : WHITE; I.px(x, y, c); }
+      const roll = noise(X * 0.09 + sin(Y * 0.03 + k) * 0.8, Y * 0.045 - k * 0.5, 12); const fold = sin((X / max(1, e)) * 7.5 + sin(Y * 0.035 - k * 1.05) * 1.6 + Y * 0.012); let c = d > 0.92 ? VIO[2] : d > 0.8 ? VIO[1] : fold > 0.93 ? VIO[1] : fold > 0.62 ? CLOAK[1] : fold < -0.72 ? GLASS[0] : roll > 0.66 ? SMOKE[1] : d > 0.62 ? VIO[0] : roll > 0.36 ? CLOAK[0] : GLASS[0]; if (k < 2) c = d > 0.6 ? VIO[2] : d > 0.3 ? VIO[3] : WHITE; I.px(x, y, c); }
     lone(I); I.outline(INK); pk.put('night' + k, I, ox, oy, 'night'); }
 }
 
@@ -121,7 +121,7 @@ function floors(pk) {
   // the shadow he keeps under him, four sizes: ruled, no blend
   [60, 110, 190, 300].forEach((w, k) => { const h = 5 + k * 1, I = new Img(w, h * 2 + 1); for (let y = -h; y <= h; y++) { const l = round(sqrt(max(0, 1 - (y / (h + 0.4)) ** 2)) * (w / 2 - 1)); for (let x = -l; x <= l; x++) if (abs(x) < l - 6 || ((x + y) & 1)) I.px((w >> 1) + x, h + y, ASH[0]); } pk.put('shade' + k, I, w >> 1, h, 'floor'); });
   // a tear of black glass, falling; three lengths of its shine
-  for (let k = 0; k < 3; k++) { const I = new Img(17, 30); for (let y = -13; y <= 9; y++) { const t = (y + 13) / 22, r = t < 0.7 ? 5.4 * (t / 0.7) ** 1.3 : 5.4 * sqrt(max(0, 1 - ((t - 0.7) / 0.3) ** 2)); for (let x = -ceil(r); x <= ceil(r); x++) { if (abs(x) > r) continue; const s = x / max(1, r); I.px(8 + x, 16 + y, s < -0.4 && t > 0.3 + k * 0.1 ? GLASS[6] : s < 0.1 ? GLASS[4] : s > 0.6 ? VIO[1] : hypot(x - 1, y - 2) < 2.4 ? VIO[2 + (k & 1)] : GLASS[2]); } } I.outline(INK); pk.put('tear' + k, I, 8, 16, 'tear'); }
+  for (let k = 0; k < 3; k++) { const I = new Img(17, 30); for (let y = -13; y <= 9; y++) { const t = (y + 13) / 22, r = t < 0.7 ? 5.4 * (t / 0.7) ** 1.3 : 5.4 * sqrt(max(0, 1 - ((t - 0.7) / 0.3) ** 2)); for (let x = -ceil(r); x <= ceil(r); x++) { if (abs(x) > r) continue; const s = x / max(1, r); I.px(8 + x, 16 + y, s < -0.4 && t > 0.3 + k * 0.1 ? GLASS[6] : s < 0.1 ? GLASS[4] : s > 0.6 ? VIO[1] : hypot(x - 1, (y - 2) * 0.7) < 1.5 ? WHITE : hypot(x - 1, (y - 2) * 0.7) < 3 ? VIO[3 + (k & 1)] : GLASS[2]); } } I.outline(INK); pk.put('tear' + k, I, 8, 16, 'tear'); }
 }
 // the words the last of him shouts: the blackletter in fire with its ink round it, a lick of flame off the top of every stroke
 function words(pk) {
@@ -150,8 +150,8 @@ function throne(pk) {
   // its ruin: the step and what is left of the seat, the back gone
   const low = add.filter((g) => /step|base|seat|posts|arms|armg/.test(g.name)).map((g) => ({ ...g, keep: (x, y, z) => y > -42 - noise(x * 0.12 + 3, z * 0.1, 5) * 34 })), R = cast(190, 110, 95, 102, low, { floor: 1, tidy: 2 }); pk.put('throne_ruin', R.img, R.ox, R.oy, 'throne');
   // and what flies off it: the stone's crest, a horn, a post, a slab of the back, an arm
-  const bit = (n, names, box0, turn) => { const q = add.filter((g) => names.includes(g.name)).map((g) => ({ ...g, keep: (x, y, z) => x >= box0[0] && x <= box0[2] && y >= box0[1] && y <= box0[3] })), w = box0[2] - box0[0] + 12, h = box0[3] - box0[1] + 12, ox = round(-box0[0] + 6), oy = round(-box0[1] + 6), B = cast(w, h, ox, oy, q, { tidy: 1 }); pk.put(n, B.img, w >> 1, h >> 1, 'throne'); void turn; };
-  bit('tb0', ['rail', 'points', 'stone', 'stoneg'], [-20, -212, 20, -152]); bit('tb1', ['horns', 'caps'], [34, -228, 78, -148]); bit('tb2', ['posts', 'caps'], [30, -146, 50, -96]); bit('tb3', ['back'], [-34, -148, -2, -104]); bit('tb4', ['back'], [2, -120, 32, -70]); bit('tb5', ['arms', 'armg', 'fists'], [32, -78, 54, -40]);
+  const bit = (n, names, box0, turn) => { const [x0, y0, x1, y1] = box0, rag = (t, s) => (noise(t * 0.16, s, 7) - 0.3) * 15, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, q = turned(add.filter((g) => names.includes(g.name)).map((g) => ({ ...g, keep: (x, y) => x >= x0 + max(0, rag(y, 1)) && x <= x1 - max(0, rag(y, 5)) && y >= y0 + max(0, rag(x, 9)) && y <= y1 - max(0, rag(x, 13)) })), turn, [cx, cy]), r = ceil(hypot(x1 - x0, y1 - y0) / 2) + 5, B = cast(r * 2, r * 2, round(r - cx), round(r - cy), q, { tidy: 1 }); pk.put(n, B.img, r, r - 4, 'throne'); };
+  bit('tb0', ['rail', 'points', 'stone', 'stoneg'], [-20, -212, 20, -152], 34); bit('tb1', ['horns', 'caps'], [34, -228, 78, -148], 71); bit('tb2', ['posts', 'caps'], [30, -146, 50, -96], 78); bit('tb3', ['back'], [-34, -148, -2, -104], -52); bit('tb4', ['back'], [2, -120, 32, -70], 66); bit('tb5', ['arms', 'armg', 'fists'], [32, -78, 54, -40], -28);
 }
 
 export function kit(pk) { flames(pk); night(pk); bats(pk); glasses(pk); breath(pk); floors(pk); words(pk); throne(pk); }

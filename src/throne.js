@@ -36,7 +36,7 @@ const HOLD = { talk: 'idle', sit_talk: 'sit', stamp: 'idle' };
 // he says it: `as` the clip he says it in, `then` the one he is left in
 const V = (e, text, o = {}) => ['say', 'V', text, { ...o, on: (C) => { const m = e.man; if (m) man(e, o.as || (/^sit/.test(m.c) ? 'sit_talk' : 'talk')); if (o.on2) o.on2(C); }, off: () => { const m = e.man; if (m) man(e, o.then || HOLD[m.c] || (o.as ? m.c : 'idle')); } }];
 const S = (text, o) => ['say', 'S', text, o], leans = (s, V) => ({ S: { ...STRAKER, lean: s < 0 ? 0.74 : 0.26 }, ...V });
-const small = (e, s) => ({ ...VELSCOUR, voice: 'v', pace: 0.6, lean: s < 0 ? 0.28 : 0.72, at: () => [e.man.x, e.man.y - (/^sit/.test(e.man.c) ? 76 : 71)] });
+const small = (e, s) => ({ ...VELSCOUR, voice: 'v', pace: 0.6, lean: s < 0 ? 0.28 : 0.72, at: () => [e.man.x, e.man.y - (/^sit/.test(e.man.c) ? 76 : 71)], head: () => (e.man ? [e.man.x - 13, e.man.y - (/^sit/.test(e.man.c) ? 72 : 67), 26, 28] : null) });
 const side = (e) => (G.player.x < e.m ? -1 : 1);
 const start = (e, steps, o) => film(steps, { duck: 0.25, camera: () => [(G.player.x + (e.man ? e.man.x : e.m)) / 2, e.fl + 26, 0.05], ...o, tick: (C) => { e.F = filmFoe(e); if (o.tick) o.tick(C); }, end: () => { e.talk = false; e.jaw = 0; if (o.end) o.end(); } });
 const turn = (e) => ['do', () => { G.player.face = G.player.x < e.m ? 1 : -1; }];
@@ -102,9 +102,9 @@ function fly(e, c, s) {
 const jaw = (e) => (k) => { e.jaw = k; };
 const TEMPER = [['VELSCOUR, CALM', 'h0'], ['VELSCOUR, CROSS', 'h1'], ['VELSCOUR, RAGING', 'h2'], ['VELSCOUR, HURT', 'h3']];
 const castOf = (e) => ({
-  1: { V: { ...VELSCOUR, voice: 'lord', pace: 0.46, at: () => [e.x + e.face * 26, e.y - 132], jaw: jaw(e), quake: 1 } },
+  1: { V: { ...VELSCOUR, voice: 'lord', pace: 0.46, at: () => [e.x + e.face * 26, e.y - 132], head: () => [e.x + e.face * 26 - 22, e.y - 128, 44, 44], jaw: jaw(e), quake: 1 } },
   2: { V: { ...VELSCOUR, voice: 'beast', pace: 0.42, at: () => [e.x + e.face * 84, e.y - 158], jaw: jaw(e), quake: 1 } },
-  3: { V: { ...VELSCOUR, voice: 'mount', pace: 0.44, at: () => [e.m - 4, e.fl - 262], jaw: jaw(e), quake: 1 }, B: { ...VELSCOUR, name: 'HIS STOMACH', voice: 'belly', pace: 0.24, col: '#e09af0', rule: '#8a2aa6', rule2: '#b85ad0', dim: '#b85ad0', hot: '#fff0ff', side: 'right', at: () => [e.m + 84, e.fl - 58], quake: 1 } },
+  3: { V: { ...VELSCOUR, voice: 'mount', pace: 0.44, at: () => [e.m - 4, e.fl - 262], head: () => [e.m - 34, e.fl - 250, 70, 70], jaw: jaw(e), quake: 1 }, B: { ...VELSCOUR, name: 'HIS STOMACH', voice: 'belly', pace: 0.24, col: '#e09af0', rule: '#8a2aa6', rule2: '#b85ad0', dim: '#b85ad0', hot: '#fff0ff', side: 'right', at: () => [e.m + 84, e.fl - 58], quake: 1 } },
   4: Object.fromEntries(TEMPER.map(([name, v], i) => ['H' + i, { ...VELSCOUR, name, voice: v, pace: [0.5, 0.6, 0.62, 0.4][i], at: () => { const h = (e.hs || [])[i]; if (h) h.said = e.t; return h ? [h.x, h.y - 104] : [e.m, e.fl - 160]; }, jaw: (k) => { const h = (e.hs || [])[i]; if (h) h.jaw = k; }, quake: i === 2 ? 1 : 0 }])),
   5: { V: { ...VELSCOUR, voice: 'all', pace: 0.42, at: () => [e.m + 96, e.fl - 196], side: 'right', max: 150, jaw: jaw(e), quake: 2 }, M: { ...VELSCOUR, voice: 'v', pace: 0.62, at: () => [e.m, e.fl - 344] } },
 });
@@ -193,7 +193,7 @@ function end(e) {
     V(e, 'TALLER! I WILL COME BACK TALLER! DO YOU HEAR ME, STRAKER? TALLER THAN—', { loud: 2, as: 'stamp', then: 'last', cut: true }),
     ['mark'],
     ['do', () => { G.close = e.talk = e.still = false; for (const f of e.fx) if (f.life > 8000) { f.life = 60 + ((f.n * 9) | 0); f.g = 0.22; f.fall = 1; f.t = 0; f.vy = -1; } man(e, 'last'); e.man.x = spot; e.man.y = top; e.man.flip = s < 0; F = e.F || filmFoe(e); collapse(e, F); e.blaze = 6; G.shake = 14; duck(0.5, 0.2); }],
-    ['till', () => e.st !== 'collapse' || e.tm > 246, 320],
+    ['till', () => e.st !== 'collapse' || e.tm > 296, 360],
   ];
   start(e, steps, { duck: 0, cast: leans(s, { V: small(e, s) }), camera: () => [m + s * 60, e.fl + 26, 0.04], tick: (C) => { e.F = F || e.F; if (e.still) { G.tick--; if (C.T % 170 === 60) voice.tone('sine', 49, 47, 3.2, 0.12, { a: 1.2 }); } } });
 }

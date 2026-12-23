@@ -28,8 +28,9 @@ export const MOODS = {   // inner brow drop, outer brow, how far the lids stand 
 // add(name, solids, mat, extra). o: jaw 0..34 degrees, mood, yaw etc. of fr for the jaw's own turning; crown 0..1 its
 // size; horn 0..1.6; hair 0..1.6 its length, blow (degrees it is carried back); fang; hot: fire in the throat; gore: skin's own
 // marks; weep: glass runs from the eyes; bare: no hair; eyes: the ramp they burn in
+// nose [ridge f, u, tip f, u, girth], ridge: how heavy the brow, lidk: how wide the eye, chin [f, u, size]: one of him apart from another
 export function face(add, fr, k, o = {}) {
-  const M = MOODS[o.mood || 'calm'], P = o.pre || '', at = (f, u, r = 0) => fr.at(f * k, u * k, r * k), inv = (q) => V.mul(fr.inv(q), 1 / k), K = (a, b, ra, rb, s = 0) => cone(a, b, ra * k, rb * k, s * k), E = (c, r, s = 0, f = fr) => ell(c, r.map((q) => q * k), f, s * k);
+  const M0 = MOODS[o.mood || 'calm'], M = o.lidk ? { ...M0, lid: M0.lid * o.lidk } : M0, NS = o.nose || [12.2, -0.6, 15.6, -3.9, 1], RG = o.ridge || 1, CH = o.chin || [9, -12, 1], P = o.pre || '', at = (f, u, r = 0) => fr.at(f * k, u * k, r * k), inv = (q) => V.mul(fr.inv(q), 1 / k), K = (a, b, ra, rb, s = 0) => cone(a, b, ra * k, rb * k, s * k), E = (c, r, s = 0, f = fr) => ell(c, r.map((q) => q * k), f, s * k);
   const ja = (o.jaw || 0) * rad, hinge = [-1.6, -1.2], J = (f, u, r = 0) => { const a = f - hinge[0], b = u - hinge[1]; return at(hinge[0] + a * cos(ja) + b * sin(ja), hinge[1] - a * sin(ja) + b * cos(ja), r); }, big = k > 2.2, ex = (e) => ({ eps: max(0.35, k * 0.16) * (e || 1), ao: 0.6, selfSeam: max(2.4, k * 1.1) }), R = o.skin || SKIN, dv = o.dv || 0;
   // the skin of it: lines of the brow, the bag under the eye, the furrow from nose to mouth; at size, veins
   const lines = (q) => { const [f, u, r] = inv(q), a = abs(r); if (!big) return 0;
@@ -39,8 +40,8 @@ export function face(add, fr, k, o = {}) {
     if (o.veins) { const n = abs(noise(f * 0.34 + r * 0.2, u * 0.34 + 7, 3) - 0.5); if (n < 0.022 * o.veins && u > -1) return -1; } return 0; };
   const skin = stuff(R, { sp: 0.1, w: 16, dv, line: (q) => lines(q) }), brow = (s) => [at(9.3, 3.5 + M.in, 0.9 * s), at(7.9, 3.7 + M.out, 5.5 * s)];
   const holes = [1, -1].map((s) => E(at(9, 1.1, 3.6 * s), [3.6, 1.2 + M.lid * 1.2, 2.5])), skull = [E(at(-2.4, 4.6), [10.6, 9.6, 8.3]), E(at(3.6, -1.2), [6.4, 8.8, 6], 3), K(at(6.4, 7), at(7, 3), 3.4, 3, 2),
-    ...[1, -1].flatMap((s) => [K(...brow(s), 1.5, 1.2, 1.2), K(at(7.2, -1.5, 5), at(-0.6, 0.6, 7.7), 1.7, 1.5, 1.6), K(at(5.6, -6.6, 3.4 * s), at(6.8, -2, 4.2 * s), 1.2, 1, 2), K(at(0.8, -1.4, 6.4 * s), at(0.8, -5.8, 5.6 * s), 1.6, 1.2, 1.6)]),
-    K(at(8.4, 3.2), at(12.2, -0.6), 1.3, 1.25, 1.2), K(at(12.2, -0.6), at(15.6, -3.9), 1.25, 0.62, 0.8), K(at(15.2, -4), at(9.4, -4.8), 0.7, 1.3, 0.8), ...[1, -1].map((s) => E(at(10.6, -4.1, 1.5 * s), [1.9, 1.2, 1.1], 0.8)), K(at(8.7, -6.4, -2.6), at(8.7, -6.4, 2.6), 1.15, 1.15, 1.2), K(at(9.6, -6.2, -0.6), at(9.6, -6.2, 0.6), 1, 1, 1)];
+    ...[1, -1].flatMap((s) => [K(...brow(s), 1.5 * RG, 1.2 * RG, 1.2), K(at(7.2, -1.5, 5), at(-0.6, 0.6, 7.7), 1.7, 1.5, 1.6), K(at(5.6, -6.6, 3.4 * s), at(6.8, -2, 4.2 * s), 1.2, 1, 2), K(at(0.8, -1.4, 6.4 * s), at(0.8, -5.8, 5.6 * s), 1.6, 1.2, 1.6)]),
+    K(at(8.4, 3.2), at(NS[0], NS[1]), 1.3 * NS[4], 1.25 * NS[4], 1.2), K(at(NS[0], NS[1]), at(NS[2], NS[3]), 1.25 * NS[4], 0.62 * NS[4], 0.8), K(at(NS[2] - 0.4, NS[3] - 0.1), at(9.4, -4.8), 0.7 * NS[4], 1.3, 0.8), ...[1, -1].map((s) => E(at(10.6, -4.1, 1.5 * s * NS[4]), [1.9, 1.2 * NS[4], 1.1 * NS[4]], 0.8)), K(at(8.7, -6.4, -2.6), at(8.7, -6.4, 2.6), 1.15, 1.15, 1.2), K(at(9.6, -6.2, -0.6), at(9.6, -6.2, 0.6), 1, 1, 1)];
   add(P + 'skull', skull, skin, { holes: [...holes, ...[1, -1].map((s) => E(at(3.6, -5.6, 7.4 * s), [3.2, 3.6, 1.9])), ...[1, -1].map((s) => E(at(11.4, -5.1, 1.2 * s), [0.9, 0.6, 0.6]))], ...ex() });
   if (o.ears !== 0) for (const s of [1, -1]) add(P + 'ear' + s, [K(at(-2, 0.2, 8), at(-6.4, 6.2, 10), 1.9, 0.35), E(at(-2.4, 0.4, 8.2 * s ? 8.2 : 0), [1.4, 2.4, 1])].map((q) => q).slice(0, 1).map(() => K(at(-2, 0.2, 8 * s), at(-6.6, 6.4, 10 * s), 1.9, 0.35)), skin, ex());
   // the eyes: coals set deep, a lid over each by his temper; shut, a line
@@ -49,7 +50,7 @@ export function face(add, fr, k, o = {}) {
   // the brows are hair, and say what he feels
   if (k > 1.3) add(P + 'brows', [1, -1].map((s) => { const [a, b] = brow(s), l = [0.5, 1.3, 0]; return K(V.add(a, V.add(V.mul(fr.F, l[0] * k), fr.U, l[1] * k)), V.add(b, V.add(V.mul(fr.F, 0.2 * k), fr.U, 1.5 * k)), 0.95, 0.45); }), stuff(HAIR, { dv: -0.1 }), { eps: 0.4 });
   // the jaw: its own bone, hung at the hinge; the lip; the teeth, longer as he grows
-  const mc = M.m; add(P + 'jaw', [...[1, -1].flatMap((s) => [K(J(-1.4, -1.6, 6.2 * s), J(-0.6, -7.8, 5.9 * s), 1.7, 1.8, 0), K(J(-0.6, -7.8, 5.9 * s), J(7.8, -12.2, 2.4 * s), 1.8, 1.7, 1), K(J(0.6, -6.4, 5 * s), J(6.6, -9.4, 3.2 * s), 1.7, 1.4, 2)]), E(J(9, -12, 0), [2.3, 2.2, 2.7], 1.8), K(J(8.9, -8.9, -2.4), J(8.9, -8.9, 2.4), 0.85, 0.85, 1), K(J(8.6, -9.4, 0), J(8.9, -11.4, 0), 1.7, 1.4, 1.2), E(J(3.6, -10.8, 0), [5.6, 1.7, 4.6], 2)], skin, { ...ex(), ao: 0.66 });
+  const mc = M.m; add(P + 'jaw', [...[1, -1].flatMap((s) => [K(J(-1.4, -1.6, 6.2 * s), J(-0.6, -7.8, 5.9 * s), 1.7, 1.8, 0), K(J(-0.6, -7.8, 5.9 * s), J(7.8, -12.2, 2.4 * s), 1.8, 1.7, 1), K(J(0.6, -6.4, 5 * s), J(6.6, -9.4, 3.2 * s), 1.7, 1.4, 2)]), E(J(CH[0], CH[1], 0), [2.3 * CH[2], 2.2 * CH[2], 2.7 * CH[2]], 1.8), K(J(8.9, -8.9, -2.4), J(8.9, -8.9, 2.4), 0.85, 0.85, 1), K(J(8.6, -9.4, 0), J(8.9, -11.4, 0), 1.7, 1.4, 1.2), E(J(3.6, -10.8, 0), [5.6, 1.7, 4.6], 2)], skin, { ...ex(), ao: 0.66 });
   void mc; const th = o.fang ?? 0, open = (o.jaw || 0) > 5;
   if (open) { add(P + 'maw', [E(at(2.4 - o.jaw * 0.03, -7.4 - o.jaw * 0.09), [4.6, 1 + o.jaw * 0.13, 3.9])], (q, n, v) => { const [f, u, r] = inv(q); if (o.hot) { const h = 1.1 - hypot((u + 8) / (3 + o.jaw * 0.2), r / 4) + noise(u * 0.8, r * 0.8, 2) * 0.4 + o.hot * 0.4; return { R: FL, v, i: h > 1.3 ? 4 : h > 1 ? 3 : h > 0.7 ? 2 : 1, fix: 1 }; } void f; return { R: RED, v: v * 0.6, i: u < -7.6 - o.jaw * 0.1 ? 1 : 0, fix: 1 }; }, { noShadow: true, eps: 0.4 });
     const T = []; for (let i = 0; i < 8; i++) { const t = (i - 3.5) / 3.5, r = t * 3.3, f = 9.1 - t * t * 2.4, up = (i === 1 || i === 6 ? 2.2 + th * 1.8 : 1.4 + th * 0.5), lo = (i === 1 || i === 6 ? 1.9 + th * 1.5 : 1.2 + th * 0.5); T.push(K(at(f, -6.9, r), at(f + 0.2, -6.9 - up, r), 0.62, 0.22)); T.push(K(J(f, -8.7, r * 0.96), J(f + 0.2, -8.7 + lo, r * 0.96), 0.6, 0.22)); } add(P + 'teeth', T, stuff(TOOTH, { dv: 0.06 }), { eps: 0.35, selfSeam: 1 });
@@ -88,4 +89,21 @@ export function great(w, D, N, c, k, o = {}) {
   for (let i = 0; i < 4; i++) { const s = (i - 1.5) * 3.05, L = [11.4, 13, 12.4, 9.8][i] * k * (o.long ?? 1), d = V.unit(V.add(D, X, (i - 1.5) * fan * 2 * (1 - c))); digit(at(10.6 - abs(i - 1.4) * 0.7, s, 0.2 - c * 0.4), d, L, 1.72 * k * f, [0.1 + 1.36 * c, 0.16 + 1.5 * c, 0.1 + 1.1 * c], o.nail ?? 3); }
   digit(at(3.4, -5, 1.4), V.unit(V.add(V.mul(D, 0.6 + c * 0.3), X, -0.9 + c * 0.7)), 9.6 * k * (o.long ?? 1), 1.95 * k * f, [0.3 + 0.7 * c, 0.2 + 0.4 * c, 0.2], (o.nail ?? 3) * 0.8);
   return [O, NL];
+}
+
+// The way a great hand or a fist came, in front of the arm that swung it: a swathe as wide as the thing itself (R px either
+// side of its line), nothing at the tail, combed into long streaks that open out the older they are; hard tones, the
+// lightest at the hand. pts: [[x, height] ...], tail to hand, ending at the hand's near edge
+export function swathe(L, pts, R, OX, OY, tones = [VIO[1], VIO[2], VIO[3], VIO[4], VIO[5]]) {
+  const at = (t) => { const f = t * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), u = f - i, q = (j) => pts[clamp(j, 0, pts.length - 1)], [a, b, c, d] = [q(i - 1), q(i), q(i + 1), q(i + 2)]; return [0, 1].map((n) => 0.5 * (2 * b[n] + (c[n] - a[n]) * u + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * u * u + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * u * u * u)); };
+  let len = 0; for (let i = 1; i < pts.length; i++) len += hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); const N = Math.ceil(len * 2), num = (c) => (typeof c === 'number' ? c : C(c)), T = tones.map(num);
+  for (let i = 0; i <= N; i++) { const t = i / N, [x, h] = at(t), [x2, h2] = at(Math.min(1, t + 0.01)), [x1, h1] = at(Math.max(0, t - 0.01)), l = hypot(x2 - x1, h2 - h1) || 1, nx = -(h2 - h1) / l, nh = (x2 - x1) / l, w = R * Math.min(1, (t * 1.25) ** 1.5) * Math.min(1, Math.sqrt((1 - t) * 6 + 0.02));
+    for (let k = -w; k <= w; k += 0.5) { const a = k / R, lane = Math.round((a + 1) * R / 3.2), die = ((lane * 37 + 11) % 17) / 17 * 0.62 * (0.5 + abs(a) * 0.5) + (lane % 3 === 1 ? 0.1 : 0); if (t < die) continue; const g = clamp((t - die) / (1 - die)), e = g * T.length * (1 - abs(a) * 0.3), c = T[clamp(Math.floor(e), 0, T.length - 1)], X = Math.round(OX + x + nx * k), Y = Math.round(OY - h - nh * k); if (X >= 0 && Y >= 0 && X < L.w && Y < L.h) L.d[Y * L.w + X] = c; } }
+}
+// A made thing turned over in the plane of the picture (it is the solid that is turned, and looked at again; never the
+// bitmap): groups, how far (degrees, clockwise), about which point. What is drawn on it goes round with it
+export function turned(G, deg, [px, py]) {
+  const c = cos(deg * rad), s = sin(deg * rad), P = (p) => [px + (p[0] - px) * c - (p[1] - py) * s, py + (p[0] - px) * s + (p[1] - py) * c, p[2]], Q = (p) => [px + (p[0] - px) * c + (p[1] - py) * s, py - (p[0] - px) * s + (p[1] - py) * c, p[2]], R = (v) => [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]];
+  const one = (q) => ({ ...q, c: P(q.c), ...(q.a ? { a: P(q.a), d: R(q.d) } : { A: R(q.A), B: R(q.B), D: R(q.D) }) });
+  return G.map((g) => ({ ...g, solids: g.solids.map(one), ...(g.holes ? { holes: g.holes.map(one) } : {}), ...(g.keep ? { keep: (x, y, z) => g.keep(...Q([x, y, z])) } : {}), ...(g.bump ? { bump: (x, y, z) => g.bump(...Q([x, y, z])) } : {}), mat: (p, n, v) => g.mat(Q(p), n, v) }));
 }

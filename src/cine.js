@@ -9,7 +9,8 @@
 //     hold: ticks it stays up when it has all been said; on(C): as it starts; off(C): as it ends }]
 // A step that is false or null is passed over, so a line can depend on something. A step may also be a function that gives a step.
 // CAST: { V: { name, voice, col, rule, dim, at(C) → [x, y] over his head in the room, side: 'up' | 'left' | 'right',
-// lean: how much of the slip lies to the west of him, jaw(k), shout(loud) } }. G.close: seen from near by, though a lord is awake.
+// lean: how much of the slip lies to the west of him, jaw(k), shout(loud), head(C) → [x, y, w, h]: where his face is, which nobody else's
+// slip is laid over } }. G.close: seen from near by, though a lord is awake.
 // Any button hurries a line. MENU (or a finger on the word) skips to the next ['mark'], or to the end: every ['do'] between is still
 // done, so the world is left as the scene would have left it.
 import { G, clamp } from './state.js';
@@ -19,7 +20,7 @@ import { read, readW, text, textW, wrap, sentence } from './font.js';
 import { veil } from './assets.js';
 
 const INK = '#04030c', BAR = 16;
-export const STRAKER = { name: 'STRAKER', voice: 'S', col: '#ecebd2', rule: '#8a4fd0', dim: '#c995ff', at: () => [G.player.x, G.player.y - 62] };
+export const STRAKER = { name: 'STRAKER', voice: 'S', col: '#ecebd2', rule: '#8a4fd0', dim: '#c995ff', at: () => [G.player.x, G.player.y - 62], head: () => [G.player.x - 11, G.player.y - 60, 22, 24] };
 export const VELSCOUR = { name: 'LORD VELSCOUR', col: '#ee7a55', hot: '#ffb38f', rule: '#a81d2b', rule2: '#ee7a55', dim: '#d2433a', small: '#b8605a' };
 
 export function film(steps, o = {}) {
@@ -73,7 +74,7 @@ function tickSay(C, st, any) {
 // ---------------------------------------------------------------- the camera: o.camera(C) gives where the middle of the view should stand, and the row its foot should show
 export function filmCamera() {
   const C = G.cine, bw = (C.bars * BAR) / G.view.k, [mx, foot, k = 0.055, up = 0] = C.o.camera ? C.o.camera(C) : [G.player.x, G.player.y + 30];
-  const tx = clamp(mx - G.ww / 2, 0, Math.max(0, G.rw - G.ww)), ty = clamp(foot + bw - G.wh - up, 0, Math.max(0, G.rh - G.wh));
+  const tx = clamp(mx - G.ww / 2, 0, Math.max(0, G.rw - G.ww)), ty = clamp(foot + bw - G.wh - up, 0, Math.max(0, G.rh - G.wh) + bw);   // (the foot of the room may stand on the bar: soles are not cut by it)
   G.cam.x += (tx - G.cam.x) * k; G.cam.y += (ty - G.cam.y) * k; if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx; if (Math.abs(ty - G.cam.y) < 0.5) G.cam.y = ty;
 }
 // ---------------------------------------------------------------- over the world: the bars, the dark, and what is said
@@ -85,14 +86,19 @@ export function drawFilm(ctx) {
   if (C.bars >= 1 && !C.noSkip) { const t = (label('menu') || 'MENU') + ': SKIP', w = textW(t); C.skipAt = [G.vw - w - 26 - safe.r, G.vh - bar - 12]; text(ctx, t, G.vw - 6 - safe.r, G.vh - bar + ((bar - 7) >> 1), '#4c4f76', { align: 1 }); } else C.skipAt = null;
   const S = C.say; if (!S || !S.n) return; const w = C.cast[S.who] || STRAKER, at = w.at ? w.at(C) : null; if (!at) return;
   const wx = (x) => v.wx + (x - Math.round(G.cam.x)) * v.k, wy = (y) => v.wy + (y - Math.round(G.cam.y)) * v.k;
-  slip(ctx, S, w, wx(at[0]), wy(at[1]), { l: 6 + safe.l, r: G.vw - 6 - safe.r, t: bar + 3, b: G.vh - bar - 3 });
+  slip(ctx, S, w, wx(at[0]), wy(at[1]), { l: 6 + safe.l, r: G.vw - 6 - safe.r, t: bar + 3, b: G.vh - bar - 3 },
+    Object.entries(C.cast).filter(([, q]) => q.head).map(([k, q]) => [q.head(C), k === S.who]).filter(([h]) => h).map(([[x, y, a, b], own]) => [wx(x), wy(y), a * v.k, b * v.k, own]));
 }
-function slip(ctx, S, w, tx, ty, A) {
+function slip(ctx, S, w, tx, ty, A, faces = []) {
   const o = S.o, loud = o.loud || 0, small = !!o.small, col = small ? w.small || '#a9a08c' : loud && w.hot ? w.hot : w.col || '#ecebd2', rule = loud === 2 && w.rule2 ? w.rule2 : w.rule || '#8a4fd0', name = o.name || w.name;
   const side = w.side || 'up', most = side === 'up' ? 212 : side === 'left' ? tx - 12 - A.l : A.r - tx - 12, maxW = Math.max(96, Math.min(w.max || 200, A.r - A.l - 20, most));
   if (!S.lines || S.mw !== maxW) { S.mw = maxW; S.lines = wrap(S.full, maxW, readW); }
   const L = S.lines, W = Math.max(textW(name) + 4, ...L.map((l) => readW(l))) + 14, H = L.length * 11 + 19;
   let x = side === 'left' ? tx - W - 10 : side === 'right' ? tx + 10 : tx - W * (w.lean ?? 0.46), y = side === 'up' ? ty - H - 5 : ty - H * 0.5; x = Math.round(clamp(x, A.l, Math.max(A.l, A.r - W))); y = Math.round(clamp(y, A.t, Math.max(A.t, A.b - H)));
+  // clear of everybody else's face: to one side of it while the slip still hangs over whoever speaks, or else over the top of it
+  for (const [fx, fy, fw, fh, own] of faces) { if (x >= fx + fw + 2 || x + W <= fx - 2 || y >= fy + fh + 1 || y + H <= fy - 2) continue;
+    const L2 = Math.round(fx - W - 3), R2 = Math.round(fx + fw + 3), ok = (q) => side === 'up' && q >= A.l && q + W <= A.r && (own || (tx > q + 6 && tx < q + W - 6));   // (his own: there was no room over his head)
+    if (ok(L2)) x = L2; else if (ok(R2)) x = R2; else y = Math.max(A.t, Math.round(fy - H - 5)); }
   if (loud) { y += Math.round((Math.random() - 0.5) * (loud + 1)); if (loud === 2) x += Math.round((Math.random() - 0.5) * 3); }
   veil(ctx, x, y, W, H, INK, G.cine && G.cine.o.day ? 16 : 14);   // (by daylight the slip lets nothing through)
   ctx.fillStyle = rule; ctx.fillRect(x, y, W, 1); ctx.fillRect(x, y + H - 1, W, 1); ctx.fillRect(x, y + 10, textW(name) + 10, 1);

@@ -18,7 +18,7 @@ import { film, STRAKER, VELSCOUR } from './cine.js';
 import { drawSending, drawRays } from './gatescene.js';
 
 const ROOM = 'road', GX = 2328, F = 18 * TILE, HEAD = 13 * TILE, RISE = 76, BLOCK = [144, 13, 144, 17], CHAIN = 2362;   // the grate's middle, its floor, the foot of the gateway's head, how far it goes up, the tiles it fills
-const STAND = 2040, MAN = [2168, F];                                                                     // where he stands to be talked at, and where the wrong lens puts the man himself
+const STAND = 2040, MAN = [2216, F];                                                                     // where he stands to be talked at, and where the wrong lens puts the man himself
 const SEND = { x: 2094, y: 12, w: 184, h: 270, mouth: [46, 198] }, SLIT = [2276, 190];                   // the great head (its corner), and the lit loop it is thrown from
 const K = { live: false, y: 0, v: 0, to: 0, eye: 'shut', jolt: 0, shake: 0 };
 let Q = null;                                                                                            // the sending, while the scene plays
@@ -66,7 +66,7 @@ function play() {
     const bw = (C.bars * 16) / G.view.k, band = G.wh - 2 * bw, big = Q && Q.head > 0.4 && C.last === 'V' && band < SEND.h + 10 && K.eye !== 'wide' && K.to === K.y; return [(STAND + 2400) / 2, big ? SEND.y + 76 + band : F + 46, 0.05]; },   // (a small view goes up to his face, and comes down again when the gate moves)
     cast: { S: { ...STRAKER, lean: 0.74 },
       V: { ...VELSCOUR, voice: 'V', pace: 0.46, side: 'left', max: 208, at: () => [SEND.x + SEND.mouth[0] - 4, SEND.y + SEND.mouth[1] - 26], jaw: (k) => { Q.jawT = Math.max(Q.jawT, k); if (k > 5) Q.nod += 0.6; }, shout: (l) => { ring(l || 1); G.shake = Math.max(G.shake, 2 + l); } },
-      M: { ...VELSCOUR, voice: 'v', pace: 0.6, lean: 0.4, at: () => [MAN[0], MAN[1] - 71] },
+      M: { ...VELSCOUR, voice: 'v', pace: 0.6, lean: 0.4, at: () => [MAN[0], MAN[1] - 71], head: () => (Q && Q.man ? [MAN[0] - 13, MAN[1] - 67, 26, 28] : null) },
       G: { name: 'GRIBB', voice: 'gribb', col: '#c8c0a6', rule: '#5a5f82', dim: '#8f98b5', small: '#a9a08c', pace: 0.52, lean: 0.5, at: () => [SLIT[0], SLIT[1] - 34] } } });
 }
 const done = () => { G.enemies.push(...Q.reserve.filter((e) => !G.enemies.includes(e))); Q = null; const s = G.save, p = G.player; s.keep = 1; K.to = RISE; K.jolt = 0; if (K.eye !== 'glad') K.eye = 'glad'; setGrate(true); p.safe = [p.x, p.y]; storeSave(); };
@@ -122,15 +122,18 @@ function script() {
 }
 // ---------------------------------------------------------------- the sending
 let MC = null, MK = '';
+const RED = [[23, 8, 26], [86, 14, 34], [138, 22, 40], [210, 67, 58], [238, 122, 85], [255, 226, 190]];   // his own tones, set out on six steps of red light: the cloak dark, the face lit, the crown and the eye brightest
 function manArt() {   // the man, in red light
   const A = ART.atlases.velscour_man, m = Q.man; if (!A || !need('velscour_man')) return null; const c = A.kinds.velscour[m.c]; let t = m.t, sum = c.dur.reduce((a, d) => a + d, 0), i = 0; if (c.loop) t %= sum; while (i < c.dur.length - 1 && t >= c.dur[i]) t -= c.dur[i++];
-  const k = c.frames[i] + m.flip; if (MC && MK === k) return MC; MC = MC || canvasOf(160, 120); const g = MC.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 160, 120);
-  draw(g, 'velscour_man', c.frames[i], 80, 112, m.flip); g.globalCompositeOperation = 'color'; g.fillStyle = '#d2433a'; g.fillRect(0, 0, 160, 120); g.globalCompositeOperation = 'color-dodge'; g.fillStyle = '#5a1c20'; g.fillRect(0, 0, 160, 120); g.globalCompositeOperation = 'destination-in'; draw(g, 'velscour_man', c.frames[i], 80, 112, m.flip); g.globalCompositeOperation = 'source-over'; MK = k; return MC;
+  const k = c.frames[i] + m.flip; if (MC && MK === k) return MC; MC = MC || canvasOf(160, 120); const g = MC.getContext('2d', { willReadFrequently: true }); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 160, 120);
+  draw(g, 'velscour_man', c.frames[i], 80, 112, m.flip); const im = g.getImageData(0, 0, 160, 120), d = im.data;
+  for (let q = 0; q < d.length; q += 4) { if (!d[q + 3]) continue; const r = d[q], u = d[q + 1], b = d[q + 2], l = (r * 0.3 + u * 0.59 + b * 0.11) / 255, gold = r > 150 && u > 95 && b < u * 0.72, pale = !gold && l > 0.3 && Math.max(r, u, b) - Math.min(r, u, b) < 62, C = gold ? (l > 0.74 ? 5 : l > 0.5 ? 4 : 3) : pale ? (l > 0.66 ? 5 : l > 0.44 ? 4 : 3) : l > 0.44 ? 3 : l > 0.24 ? 2 : l > 0.1 ? 1 : 0; d[q] = RED[C][0]; d[q + 1] = RED[C][1]; d[q + 2] = RED[C][2]; d[q + 3] = 255; }
+  g.putImageData(im, 0, 0); MK = k; return MC;
 }
 function world(w, cx, cy) {
   if (!Q) return; if (Q.rays > 0) { if (Q.man || (Q.head <= 0 && Q.shut < 1 && !Q.head)) ray(w, cx, cy); else drawRays(w, cx, cy, Q, SEND, SLIT); }
   if (Q.man) { const im = manArt(); if (im) { const T = G.tick, x = MAN[0] - 80 - cx, y = MAN[1] - 112 - cy, show = Math.round(Q.man.in * 112), ph = (T >> 2) % 3;
-    for (let r = 112 - show; r < 113; r++) { if ((r + ph) % 3 === 2 && !Q.shut) continue; if (Q.shut && r % Math.max(1, Math.round(1 + Q.shut * 8))) continue; const b = Math.floor(r / 6), j = Math.sin(b * 91.7 + (T >> 3) * 7.3) > 0.965 || (Q.man.in < 1 && r < 112 - show + 10) ? Math.round(Math.sin(b * 13 + T) * 5) : 0; w.drawImage(im, 0, r, 160, 1, x + j, y + r, 160, 1); }
+    for (let r = 112 - show; r < 113; r++) { if ((r + ph) % (r < 72 ? 6 : 3) === 2 && !Q.shut) continue; if (Q.shut && r % Math.max(1, Math.round(1 + Q.shut * 8))) continue; const b = Math.floor(r / 6), j = Math.sin(b * 91.7 + (T >> 3) * 7.3) > 0.965 || (Q.man.in < 1 && r < 112 - show + 10) ? Math.round(Math.sin(b * 13 + T) * 5) : 0; w.drawImage(im, 0, r, 160, 1, x + j, y + r, 160, 1); }
     veil(w, MAN[0] - 26 - cx, F - cy, 52, 2, '#7a1124', 8); } }
   drawSending(w, cx, cy, Q, SEND, null);
 }

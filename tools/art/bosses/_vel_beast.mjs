@@ -8,7 +8,7 @@ import { Frame, clipBelow } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
 import { V, frameOf, ik3, ell, cone, box, rad, stage } from './_solid.mjs';
 import { noise, settle, stepUp, rim, smear } from './_figure.mjs';
-import { face, stuff, glint, glow, curl, glassy, SKIN, CLOAK, VIO, HAIR, HORN, GOLD, FL, RED, FLESH, GLASS } from './_velscour.mjs';
+import { face, swathe, stuff, glint, glow, curl, glassy, SKIN, CLOAK, VIO, HAIR, HORN, GOLD, FL, RED, FLESH, GLASS } from './_velscour.mjs';
 const { sin, cos, abs, hypot, max, min, PI } = Math;
 export const W = 620, H = 400, OX = 300, OY = 372;
 const Pic = stage(W, H, OX, OY), IRN = PAL.BOSSES_4.sable;
@@ -92,7 +92,7 @@ export function paint(p) {
   limbs(S, add); trunk(S, add); wing(S, add, 1, plots); wing(S, add, 0, plots);
   const pic = new Pic().cast(G); for (const q of plots) pic.plot(...q); pic.shade0 = pic.shade; const keepR = pic.R.slice(), keepI = pic.i.slice(), flat = pic.groups.map((g) => g && g.flat); void keepR; void keepI; void flat;
   const f = new Frame(W, H, OX, OY); lit(pic); pic.tidy(2).seams(3); pic.bake(f.img); settle(f.img, new Set()); clipBelow(f.img, OY + 1); rim(f.img, STEP);
-  if (p.smear) smear(f.img, p.smear, [VIO[1], VIO[3], VIO[5]], OX, OY, p.smearR || 9);
+  if (p.swathe) swathe(f.img, p.swathe, p.swatheR || 14, OX, OY); if (p.smear) smear(f.img, p.smear, [VIO[1], VIO[3], VIO[5]], OX, OY, p.smearR || 9);
   f.finish(); const r2 = (v) => v.slice(0, 2).map(Math.round), h = (a, D) => r2(V.add(a.wr, V.unit([D[0], -D[1], D[2]]), 40));
   return { layers: { body: f.img }, at: { mouth: r2(F.mouth), eye: r2(F.eyes[0]), top: r2(F.top), hN: h(S.aN, p.dN), hF: h(S.aF, p.dF), heart: r2(S.C.at(4, -14, 30)) } };
 }

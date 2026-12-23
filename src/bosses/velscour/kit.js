@@ -34,20 +34,23 @@ export const pick = (e, L) => { const o = L.filter((k) => k && k !== e.last); co
 export const low = (e) => e.hp < e.hpMax * 0.5;
 
 // ---------------------------------------------------------------- what flies
-// k: chip, lump (thrown, and lie), mote, puff, vpuff, dust, burst, lick, ruin, bat, tb (a bit of the throne)
-const LIFE = { chip: 46, lump: 60, mote: 30, puff: 32, vpuff: 26, dust: 20, burst: 20, lick: 30, ruin: 200, tb: 110 };
+// k: chip, lump (thrown, and lie), gust (a streak of air drawn in to a point: gust()), mote, puff, vpuff, dust, burst, lick, ruin, bat, tb (a bit of the throne)
+const LIFE = { gust: 26, chip: 46, lump: 60, mote: 30, puff: 32, vpuff: 26, dust: 20, burst: 20, lick: 30, ruin: 200, tb: 110 };
 export function fx(e, k, x, y, o = {}) { const f = { k, x, y, vx: 0, vy: 0, g: 0, t: 0, life: LIFE[k] || 30, n: (e.fxN = (e.fxN || 0) + 1) & 7, ...o }; e.fx.push(f); if (e.fx.length > 220) e.fx.splice(0, e.fx.length - 220); return f; }
 export function chips(e, F, x, y, n, v = 4, k = 'chip') { for (let i = 0; i < n; i++) { const a = F.rnd(-PI, 0), q = F.rnd(1, v); fx(e, k, x + F.rnd(-6, 6), y, { vx: cos(a) * q, vy: sin(a) * q - 1.4, g: 0.2, fall: 1 }); } }
 export function motes(e, F, x, y, n, w = 10) { for (let i = 0; i < n; i++) fx(e, 'mote', x + F.rnd(-w, w), y + F.rnd(-w, w) * 0.6, { vx: F.rnd(-0.5, 0.5), vy: F.rnd(-1.3, -0.4), life: 22 + ((i * 7) % 18) }); }
+// air on its way into a mouth: n streaks out of a ring of it, and the dust along the floor that goes with them
+export function gust(e, F, x, y, o = {}) { const { n = 2, r0 = 130, r1 = 330, up = 1, side = 0, level = 0 } = o; for (let i = 0; i < n; i++) { const a = side ? (side > 0 ? 0 : PI) + F.rnd(-0.5, 0.1) * side : (i + e.t) % 3 ? (level ? (F.rnd(0, 1) < 0.5 ? -F.rnd(0, 0.55) : PI + F.rnd(0, 0.55)) : -F.rnd(0.02, PI - 0.02)) : F.rnd(0, 1) < 0.5 ? F.rnd(-0.12, 0.1) : PI + F.rnd(-0.1, 0.12), r = F.rnd(r0, r1), x0 = x + cos(a) * r, y0 = min(e.fl - 5, y + sin(a) * r * up + F.rnd(-8, 30)); fx(e, 'gust', x0, y0, { x0, y0, to: [x, y], arc: 0, len: F.rnd(22, 44), life: 22 + (r * 0.03 | 0) }); } if (e.t % 9 === 0) { const s = side || (e.t % 18 ? 1 : -1), q = x + s * F.rnd(r0 * 0.8, r1); fx(e, 'dust', q, e.fl, { vx: -s * 2.4, flip: s > 0, life: 24 }); } }
 export const dust = (e, x, y, both = true) => { fx(e, 'dust', x, y, { vx: 1.1 }); if (both) fx(e, 'dust', x, y, { vx: -1.1, flip: true }); };
 export function tickFx(e, F) {
-  for (const f of e.fx) { f.t++; f.vy += f.g; f.x += f.vx; f.y += f.vy; if (f.roll && f.y > e.fl - f.roll) { f.y = e.fl - f.roll; f.vy = 0; f.g = -0.012; } if (f.fall && f.vy > 0 && f.y > e.fl) { f.y = e.fl; f.vy *= -0.32; f.vx *= 0.6; if (abs(f.vy) < 0.7) { f.vy = 0; f.g = 0; f.vx = 0; } } if (f.to) { const q = f.t / f.life, w = 1 - (1 - q) ** 2; f.x = f.x0 + (f.to[0] - f.x0) * w; f.y = f.y0 + (f.to[1] - f.y0) * w + sin(q * PI) * f.arc + sin(f.t * 0.5 + f.n) * 5; } }
+  for (const f of e.fx) { f.t++; f.vy += f.g; f.x += f.vx; f.y += f.vy; if (f.roll && f.y > e.fl - f.roll) { f.y = e.fl - f.roll; f.vy = 0; f.g = -0.012; } if (f.fall && f.vy > 0 && f.y > e.fl) { f.y = e.fl; f.vy *= -0.32; f.vx *= 0.6; if (abs(f.vy) < 0.7) { f.vy = 0; f.g = 0; f.vx = 0; } } if (f.to) { const q = f.t / f.life, w = 1 - (1 - q) ** 2; f.x = f.x0 + (f.to[0] - f.x0) * w; f.y = f.y0 + (f.to[1] - f.y0) * w + sin(q * PI) * f.arc + (f.k === 'gust' ? 0 : sin(f.t * 0.5 + f.n) * 5); } }
   e.fx = e.fx.filter((f) => f.t < f.life);
 }
 export function drawFx(e, B, front) {
   const step = (f, n) => min(n - 1, floor(f.t / f.life * n)), back = { ruin: 1, lick: 1 };
   for (const f of e.fx) { if (!!back[f.k] === front) continue; const end = f.t > f.life - 12 && (f.t & 2); if (end && f.fall) continue;
-    if (f.k === 'mote') B.rect(f.x - 1, f.y - 1, f.t > f.life * 0.6 ? 1 : 2, 2, VIO[f.t < f.life * 0.3 ? 5 : f.t < f.life * 0.7 ? 3 : 2]);
+    if (f.k === 'gust') { const q = f.t / f.life, L = f.len * min(1, f.t / 7), dx = f.to[0] - f.x0, dy = f.to[1] - f.y0, l = hypot(dx, dy) || 1; for (let i = 0; i < L; i += 3) B.rect(f.x - (dx / l) * i, f.y - (dy / l) * i, 4, i < L * 0.6 ? 3 : 2, VIO[i < L * 0.25 ? 5 : i < L * 0.6 ? 4 : 3]); void q; }
+    else if (f.k === 'mote') B.rect(f.x - 1, f.y - 1, f.t > f.life * 0.6 ? 1 : 2, 2, VIO[f.t < f.life * 0.3 ? 5 : f.t < f.life * 0.7 ? 3 : 2]);
     else if (f.k === 'chip') B.put('chip' + ((f.n + (f.vy || f.vx ? f.t >> 2 : 0)) & 7), f.x, f.y);
     else if (f.k === 'lump') B.put('lump' + ((f.n + (f.vy || f.vx ? f.t >> 3 : 0)) % 6), f.x, f.y);
     else if (f.k === 'puff') B.put('puff' + step(f, 8), f.x, f.y, !!(f.n & 1));
@@ -89,6 +92,4 @@ export function tickGlass(e, F) {
 }
 export function drawGlass(e, B, t) { for (const g of e.glass) { if (g.st === 'warn') continue; const old = g.st === 'stand' && g.life - g.t < 80 && (t & 4), n = 'gl_' + g.v; B.put(g.st === 'rise' ? (g.t < 4 ? n + '_up0' : g.t < 8 ? n + '_up1' : n + '_hot') : g.lit > 0 || old || (g.hot && (t >> 2) & 1) ? n + '_hot' : n, g.x + (g.shake && (t & 2) ? 1 : 0), g.y); } }
 
-// a beam of his eyes, or a chain of light: hard bands one row (or column) at a time, never a soft edge
-export function beam(B, x0, y0, x1, y1, w, cols) { const dx = x1 - x0, dy = y1 - y0, n = max(abs(dx), abs(dy)), flat = abs(dx) > abs(dy); for (let i = 0; i <= n; i += 2) { const t = i / n, x = x0 + dx * t, y = y0 + dy * t; cols.forEach((c, j) => { const r = w - j * (w / cols.length); if (r < 0.5) return; if (flat) B.rect(x, y - r, 2, r * 2, c); else B.rect(x - r, y, r * 2, 2, c); }); } }
 void hypot;
