@@ -1,4 +1,5 @@
 // The Ossuary Catacombs, LARGE B: the sexton's bell frame, the ossuary stack, the arcosolium (roster in _large_a.mjs).
+import { boxStack } from '../castle/graves.mjs';
 import { mk, lg, hl, vl, rc, on, box, shape, bx, cy, cH, shade, step, tufa, lump, spoil, knob, boneGrid, boneCourses, skull, skullCourse, longBone, boneCurve, vertebra,
   stone, moulding, post, beam, strut, bar, rivet, ring, rust, chain, lamp, pan, bell, drape, crack, soot,
   H, cl, idx, TF, BN, DS, PL, CY, FR, OC, VG, LF, DP, WD, BK, I, BZ, FL, DT, RU, CP, E, Z, Img, ivorySkull, IV } from './_large_kit.mjs';
@@ -74,23 +75,8 @@ function ossuary(img, x, yb, w, h, o = {}) { const top = yb - h, lh = o.lid === 
   else if (o.lid === 'vault') { for (let j = 0; j < lh; j++) for (let i = 0; i < w; i++) { const v = (j + 0.5) / lh; let t = b + (v < 0.25 ? 2 : v < 0.55 ? 1 : v < 0.8 ? 0 : -1); if (i === w - 1) t += 1; if (i === 0) t -= 1; img.px(x + i, top - lh + j, idx(DS, t)); }
     for (const ex of [x, x + w - 1]) img.px(ex, top - lh, 0); }
   return top - lh; }
-const ossuaryStack = () => mk(128, 78, (img) => {
-  const yb = 77;
-  // two oak bearers on the floor to keep the bottom row off the damp
-  for (const x of [8, 64]) beam(img, x, yb - 3, 50, 4, WD, 2, { seed: x });
-  // the bottom row of three, the middle row of two, the top one open, its contents packed in end-on
-  const r1 = yb - 4; let t;
-  ossuary(img, 6, r1, 36, 17, { deco: 'rosettes', lid: 'flat', b: 4 }); ossuary(img, 43, r1, 34, 16, { deco: 'zigzag', lid: 'gable', b: 4, R: TFO }); ossuary(img, 78, r1, 36, 17, { deco: 'dipinto', lid: 'vault', b: 4, R: LMS });
-  const r2 = r1 - 22; ossuary(img, 22, r2, 36, 16, { deco: 'gate', lid: 'vault', b: 5 }); ossuary(img, 60, r2 + 1, 34, 16, { deco: 'rosettes', lid: 'flat', b: 4, R: TFO });
-  const r3 = r2 - 21;
-  // the open one: its contents first (long bones laid lengthwise as the box is made for them, their tops proud of the rim), then the chest
-  for (const [a, b2, y, d] of [[44, 66, r3 - 18, -1], [52, 72, r3 - 19, 0], [42, 58, r3 - 20, -1], [60, 71, r3 - 21, 0]]) longBone(img, a, y, b2, y, { w: 3, b: 4 + d, crown: d === 0 });
-  ossuary(img, 40, r3, 34, 17, { deco: 'plain', lid: 'none', b: 5 }); hl(img, 40, r3 - 17, 34, DS[6]); hl(img, 41, r3 - 16, 32, DS[3]);
-  // its lid, a gabled slab, leant on end against the stack's right side
-  strut(img, 117, yb, 121, yb - 36, 6, DS, 4, { seed: 5, hi: 2 }); for (const [x, y] of [[120, 44], [122, 42]]) img.px(x, y, DS[6]);
-  // tufa grit and one fallen tile against the bearers
-  for (const [x, w, h, s] of [[3, 6, 2, 1], [58, 5, 2, 2], [110, 6, 3, 3]]) lump(img, x + (w >> 1), yb + 1, w, h, { seed: s, b: 4 });
-});
+// (painted with the rest of the wing: tools/art/castle/graves.mjs)
+const ossuaryStack = () => { const img = new Img(118, 82); return boxStack(img, false); };
 
 // ---------------------------------------------------------------- the arcosolium
 // THIS arcosolium's own picture (the strips and the chapel have theirs): an ORANT in its lunette, a veiled woman praying with her hands raised,

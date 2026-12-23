@@ -115,7 +115,7 @@ const ROOM = {
     K.air(1, 2, 38, 72).solid(1, 23, 20, 24).solid(34, 36, 38, 37).solid(21, 48, 38, 49).solid(1, 60, 8, 61);
     flight(K, 33, 35, 13, -1); flight(K, 22, 47, 12, 1); flight(K, 9, 59, 12, 1); flight(K, 21, 72, 13, -1);
     K.candles(73, 26, 36); K.candles(48, 29); K.candles(23, 5); K.candles(60, 4);
-    K.ent('save', 31, 73, { id: r.id });
+    K.ent('save', 30, 73, { id: r.id });
   },
   // WRONG TURN THAT PAYS. The Gaoler's Turning: the catacomb's far corner. The door of black bars west gives onto the Oubliette (it
   // wants its key: late), the door east back into the chapel loft; from the middle of the floor one stair runs up to the Long Gallery
