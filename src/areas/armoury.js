@@ -132,7 +132,7 @@ const ROOM = {
   armoury_4c(r, K) {
     A(K, 'forge_floor', 'sooty_rafters', 'sooty_brick', OAK); K.air(1, 2, 118, 47);
     K.solid(1, 23, 70, 27).solid(106, 23, 118, 24);   // the charcoal loft over the smithy's vault; the font's landing
-    K.air(29, 0, 34, 1).up(12, 22, 21);   // one flight up the loft's back wall to the range's trap
+    K.air(29, 0, 34, 1).up(12, 22, 21).plat(33, 34, 2);   // one flight up the loft's back wall to the range's trap
     // the hearth hall, open to the roof: the charging gantry from the loft's end to the font's door; one long flight
     // down from the loft's end onto the hearth's dais (a slab over the floor, so its foot stands over a drop), and a
     // short one from the dais down to the floor
@@ -172,7 +172,7 @@ const ROOM = {
   // cart, one long flight up along the racks to the postern's trap.
   armoury_45(r, K) {
     A(K, 'plank_floor', 'joists_boards', 'oak_strap', OAK); K.air(1, 2, 38, 22).solid(36, 2, 38, 6);
-    K.air(29, 0, 34, 1).up(14, 22, 21);   // one long flight up along the racks to the hatch: its floor ends at the end wall
+    K.air(29, 0, 34, 1).up(13, 22, 21).plat(34, 35, 2);   // one long flight up along the racks to the hatch: its floor ends at the end wall
     K.wall('oak_strap', 0, 0, 39, 24, 0.7).band('bow_racks', 1, 38, 23, { dim: 0.45 });
     K.prop('bolt_crates', 15, 23).prop('practice_bows', 12, 18).prop('arrowhead_rack', 6, 18).prop('quiver_bar', 14, 9, { at: 'top' }).prop('extras/ex_lamp_oil_stain', 30, 23);
     K.candles(23, 4);
@@ -318,10 +318,10 @@ const DRESS = {
     .prop('extras/ex_spear_collar_post', 7, K.H - 2).prop('extras/ex_spear_collar_post', K.W - 8, K.H - 2).hang('large/wheel_chandelier', 26, 2).hang('large/wheel_chandelier', K.W - 26, 2),
 };
 
-const OPEN = { armoury_49: { up: 40, moon: { fx: 0.62, y: 108 } } };   // the hoarding: the storm in every gap of its boards
+const OPEN = { armoury_49: { up: 40, moon: { fx: 0.62, y: 108 }, clear: 1 } };   // the hoarding: the storm in every gap of its boards
 export function buildArmoury(r) {
   if (r.kind !== 'boss') r.noPlate = true;   // every room but the lords' is painted whole (tools/art/castle/armoury.mjs)
-  if (OPEN[r.id]) { r.outdoor = true; r.wsky = stormSky({ near: false, ...OPEN[r.id] }); }
+  if (OPEN[r.id]) { r.outdoor = true; r.wsky = stormSky({ near: false, ...OPEN[r.id] }); if (OPEN[r.id].clear) r.wsky.night = 'woods_nightA'; if (OPEN[r.id].clear) r.wsky.L = r.wsky.L.filter((l) => !/veil|banks/.test(l.s || '')); }
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);

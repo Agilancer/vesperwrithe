@@ -16,6 +16,7 @@ import { G } from './state.js';
 import { ART, need } from './assets.js';
 import { TILE } from './rooms.js';
 import { halo, FLAME } from './woodair.js';
+import { kindled } from './hearths.js';
 const { sin, cos, floor, round, min, max, abs, sqrt, PI } = Math, TAU = 2 * PI, mod = (a, b) => ((a % b) + b) % b, hash = (a, b = 0) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - floor(v); };
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)'), LINK = ['#141828', '#3a4560', '#5d6c88'], HIDE = ['#26141a', '#583026', '#7a4630'], KEY = ['#141828', '#5d6c88', '#93a3b8'], RED = ['#2a1014', '#461a16', '#6a2818', '#92401c'], WET = ['#141c3c', '#1c4a72', '#2f7ea6', '#5fb6cc', '#c4ecec'];
 let A = null; const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -34,10 +35,11 @@ const K = {
   run(g, [x, y, v], t) { if (seen(x, y, 120)) put(g, A, 'run_' + mod(floor(t / v), 16), x, y); },
   lad(g, [x0, x1, y, L, T], t) { const u = mod(t / T, 1), q = u < 0.4 ? ease(u / 0.4) : u < 0.5 ? 1 : u < 0.9 ? 1 - ease((u - 0.5) / 0.4) : 0, x = x0 + (x1 - x0) * q, mv = (u > 0.02 && u < 0.38) || (u > 0.52 && u < 0.88), sw = round(mv ? sin(t * 0.045) * 2 : sin(t * 0.03) * 1); if (x < -80 || x > G.ww + 80) return; put(g, A, 'trolley', x, y);
     for (const s of [-5, 5]) for (let j = max(0, -round(y)); j < L; j++) { const Y = round(y) + j; if (Y >= G.wh) break; const m = mod(j, 8), X = round(x) + s + round((sw * j) / L); if (m < 5) { box(g, LINK[0], X - 1, Y, 3, 1); if (m && m < 4) box(g, LINK[1], X - 1, Y, 1, 1); } else box(g, LINK[2], X, Y, 1, 1); }
-    put(g, A, 'ladle', x + sw, y + L); for (let i = 0; i < 4; i++) { const P = 70 + i * 17, m = floor(t / P), v = (t % P) / P, X = round(x + sw + (hash(i, m) - 0.5) * 46 + sin(v * 5 + i) * 3), Y = round(y + L + 32 - v * 34); box(g, FLAME[max(0, 3 - floor(v * 4))], X, Y, 2, 1); } },
+    put(g, A, 'ladle', x + sw, y + L); if (G.art.air.cold && !kindled()) { for (const [q, w] of CRUST.entries()) box(g, q < 3 ? '#3b3f5c' : q & 1 ? '#1b1e33' : '#262a42', round(x + sw) - w, round(y + L) + 37 + q, w * 2 + 1, 1); return; } for (let i = 0; i < 4; i++) { const P = 70 + i * 17, m = floor(t / P), v = (t % P) / P, X = round(x + sw + (hash(i, m) - 0.5) * 46 + sin(v * 5 + i) * 3), Y = round(y + L + 32 - v * 34); box(g, FLAME[max(0, 3 - floor(v * 4))], X, Y, 2, 1); } },
 };
+const CRUST = [17, 26, 32, 33, 33, 32, 28, 20];   // the skin on a ladle left to go cold, half its width row by row
 export function drawFoundry(g, cx, cy) {
-  const L = G.art?.air?.foundry; if (!L || !need('foundryair')) return; A = ART.atlases.foundryair; A.used = performance.now(); const t = motion?.matches ? 0 : G.tick;
+  const L = G.art?.air?.foundry; if (!L || !need('foundryair')) return; A = ART.atlases.foundryair; A.used = performance.now(); const cold = G.art.air.cold && !kindled(), t = motion?.matches || cold ? 0 : G.tick;   // cold: a forge whose fires are out (its scenario's not yet won): nothing in it moves, and what is in the ladle has set
   for (const [k, ...o] of L) { const q = [...o]; q[0] -= cx; if (k === 'shaft' || k === 'lad') { q[1] -= cx; q[2] -= cy; } else { q[1] -= cy; if (k === 'belt' || k === 'pr' || k === 'spl') q[2] -= cy; } K[k](g, q, t); }
 }
 // the melt, behind everyone: whole bands, each boundary creeping along in steps of eight
