@@ -18,6 +18,7 @@ export const PAINTERS = {
   observatory: () => import('./castle/observatory.mjs'),
   clock: () => import('./castle/clock.mjs'),
   foundry: () => import('./castle/foundry.mjs'),
+  mirrors: () => import('./castle/mirrors.mjs'),
   library: () => import('./castle/library.mjs'),
   cloister: () => import('./castle/cloister.mjs'),
   undercroft: () => import('./castle/undercroft.mjs'),
