@@ -105,10 +105,10 @@ export default family('deep', 'The Drowned', scored({
     // keeps a room's width away and throws barbed harpoons in long arcs; they stick where they land
     think(e, F) {
       const dx = Math.abs(F.dx(e));
-      if (e.state === 'attack') { if (once(e, F) >= 0) { const [x, y] = from(e, F), vx = e.face * 3.4; missile(e, F, 'harpoon', { x, y, vx, vy: Math.max(-4.5, lob(F.p.x - x, F.p.y - 30 - y, vx, 0.1)), g: 0.1, r: 4, stick: 50, parry: true }); F.sfx('swing'); } done(e, F, 90); return; }
+      if (e.state === 'attack') { if (once(e, F) >= 0) { const [x, y] = from(e, F), vx = e.face * 3.4; if (e.flat) missile(e, F, 'harpoon', { x, y, vx: e.face * 4.6, vy: F.clamp((F.p.y - 12 - y) / Math.max(12, Math.abs(F.p.x - x) / 4.6), -1.5, 3), r: 4, stick: 50, parry: true }); else missile(e, F, 'harpoon', { x, y, vx, vy: Math.max(-4.5, lob(F.p.x - x, F.p.y - 30 - y, vx, 0.1)), g: 0.1, r: 4, stick: 50, parry: true }); F.sfx('swing'); } done(e, F, e.flat ? 90 : 44); return; }
       if (e.state === 'back') { if (!away(e, F, 0.6) || since(e) > 50) go(e, F, 'idle'); return; }
       if (dx < 60 && e.cd < 40) { e.state = 'back'; e.st0 = e.t; play(e, F, 'move'); return; }
-      if (e.cd <= 0 && dx < 220 && F.seen(e)) { F.face(e); return go(e, F, 'attack'); }
+      if (e.cd <= 0 && dx < 220 && F.seen(e)) { F.face(e); e.flat = !!e.arc; e.arc = !e.arc; if (e.flat) F.rune(e.x + e.face * 30, e.y - 44, 22, { to: [F.p.x, F.p.y - 12] }); return go(e, F, 'attack'); }   // one in a long arc, the next flat along a drawn line at his shins (jump); then he has to get another off his back
       stroll(e, F, 120);
     },
   },
@@ -129,11 +129,13 @@ export default family('deep', 'The Drowned', scored({
     think(e, F) {
       if (e.state === 'inflate') { brake(e, 0.9); if (F.done(e)) go(e, F, 'burst'); return; }
       if (e.state === 'burst') { if (once(e, F) >= 0) { for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; missile(e, F, 'spine', { x: e.x, y: e.y - 11, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6, r: 3, life: 70, parry: true }); } F.sfx('shot'); } if (F.done(e)) go(e, F, 'deflate'); return; }
-      if (e.state === 'deflate') { done(e, F, 120); return; }
+      if (e.state === 'deflate') { brake(e, 0.95); done(e, F, 120); return; }
       F.face(e); hover(e, F, F.p.x - e.face * 20, F.p.y - 40, 0.04, 0.7);
       if (e.cd <= 0 && F.dist(e) < 70) return go(e, F, 'inflate');
       if (e.state !== 'idle') go(e, F, 'idle');
     },
+    // struck while it swells it is let down: off it goes backward, whistling, and no spines
+    hit(e, dmg, a, F) { if (e.state === 'inflate' && !a.quiet && e.hp - dmg > 0) { e.vx = (Math.sign(e.x - F.p.x) || 1) * 3.4; e.vy = -1.4; go(e, F, 'deflate'); F.sfx('groan'); return true; } return onHit(e, dmg, a, F); },
     hurtThink: (e) => brake(e, 0.9),
   },
   bellhermit: {

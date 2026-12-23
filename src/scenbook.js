@@ -14,7 +14,7 @@ export const SCENBOOK = {
   cinder_6: { type: 'keystone', pool: ['snatcher', 'burnt'], title: 'THE LAST PROP', text: 'THE FIRE LEFT ONE STONE HOLDING THESE WALLS UP. TAKE IT, AND RUN BACK THE WAY YOU CAME.', note: 'TAKE THE STONE' },
   rookeries_4: { type: 'souls', pool: ['snatcher', 'knifeman'], max: 2, time: 3600 },
   rookeries_8: { sands: [[15, 19], [29, 15], [50, 17]] },
-  barracks_8: { type: 'duel', kinds: ['ironsword', 'redhalberd'], life: 18, title: 'THE DRILLMASTER', text: 'HE WILL FIGHT YOU ALONE, AS HE FOUGHT THEM ALL. LAY HIM LOW BEFORE HE HAS TOUCHED YOU FOUR TIMES.' },
+  barracks_8: { type: 'duel', kinds: ['ironsword', 'redhalberd'], life: 11, title: 'THE DRILLMASTER', text: 'HE WILL FIGHT YOU ALONE, AS HE FOUGHT THEM ALL. LAY HIM LOW BEFORE HE HAS TOUCHED YOU FOUR TIMES.' },
   boneyards_2: { type: 'procession', life: 5, bearers: ['boneguard'], pool: ['risen', 'gravehound'], bier: 'boneyards:large/lg_bier_herse' },
   boneyards_8: null,   // (it lay beside the ambush of the next yard)
   wharf_7: null, wharf_9: null,

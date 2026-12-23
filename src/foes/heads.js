@@ -218,7 +218,8 @@ AI.putto = (e, F) => {
   if (e.state === 'rear') { e.vx *= 0.8; e.vy = -0.5; F.move(e); if (F.done(e)) { e.state = 'swoop'; e.run = 0; e.sx0 = e.x; e.sy0 = e.y; e.dir = e.face; e.dip = Math.max(30, F.p.y - 14 - e.y); play(e, F, 'swoop'); F.sfx('dash'); } return; }
   if (e.state === 'swoop') {
     e.run++; const t = e.run / 54, nx = e.sx0 + e.dir * 190 * t, ny = e.sy0 + Math.sin(t * Math.PI) * e.dip;
-    if (t >= 1 || F.solid(nx, ny - 10)) { e.state = 'idle'; e.cd = F.irnd(60, 110); e.vx = e.dir; e.vy = 0; play(e, F, 'idle'); return; }
+    if (t >= 1 && !e.back) { e.back = true; e.struck = false; e.state = 'rear'; F.face(e); play(e, F, 'rear'); return; }   // it giggles, turns over and comes back the way it went
+    if (t >= 1 || F.solid(nx, ny - 10)) { e.back = false; e.state = 'idle'; e.cd = F.irnd(60, 110); e.vx = e.dir; e.vy = 0; play(e, F, 'idle'); return; }
     e.x = nx; e.y = ny; if (!e.struck && F.strike(e, CHERUB)) e.struck = true; return;
   }
   e.cd--; e.struck = false; hover(e, F, 70 + Math.sin(e.t * 0.04) * 30, 60, 0.07, 1.4);

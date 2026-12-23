@@ -3,6 +3,7 @@ import { initRootmaw, thinkRootmaw, killRootmaw, fallRootmaw, drawRootmaw } from
 // the ossuary scorpion, the barrow centipede, the bombardier beetle, the plague locust, the blood tick, the carrion grub
 // and the blowfly it becomes, the stag beetle.
 // A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/insects.mjs -> atlas foe_insects.
+import { begin, playing, firm, open, pays, runs } from './_beats.js';
 const names = (b, n) => Array.from({ length: n }, (_, i) => b + '_' + i);
 const TAPER = [names('ctaper0',16),names('ctaper1',16)];
 const SEG = [names('cseg0', 16), names('cseg1', 16)], HEAD = [names('chead0', 16), names('chead1', 16)], TAIL = names('ctail', 16);
@@ -28,23 +29,40 @@ function stride(e, F, v, hop = 3) {
 }
 const AFTER = { spider: 'climb', roller: 'walk', moth: 'hover', wasp: 'hover', mantis: 'walk', scorpion: 'walk', centipede: 'crawl', bombardier: 'walk', locust: 'cross', tick: 'walk', grub: 'walk', blowfly: 'buzz', stag: 'walk' };
 
-export default {
+// ---- what some of them do, as scores (_beats.js)
+const quick = (e) => { e.at += 2; };
+// the stag beetle: the jaws come down on one who stands before it; one who runs or stands off it goes for with its antlers down, and
+// a wall that stops it has them fast
+const STAG = {
+  clamp: [['rear', 'attack', 26, { f: 2, face: 1, tell: 'heavy', tip: [26, -40], sfx: 'groan' }], ['clamp', 'attack', 5, { f: 3, hit: [12, -34, 38, 34], sfx: 'swingHeavy', go: (e, F, t) => { if (t < 3) F.walk(e, 3); } }], ['spent', 'attack', 36, { f: 4, in: (e, F) => { F.shake(3); } }]],
+  gore: [['lower', 'attack', 28, { f: 0, face: 1, tell: 'glint', tip: [34, -14], sfx: 'groan' }], runs('gore', 'walk', 84, 3.1, { past: 56, hit: [12, -26, 32, 26], go: quick }), ['stuck', 'attack', 74, { f: 3, go: (e, F, t) => t > 22 && !e.bumped }]],
+};
+// the bombardier: over its shoulder, three on the floor, far, near and between; or all of it in the face of one who has come up behind it. Then it runs
+const gut = (off, k) => (e, F) => { const p = F.p, x = e.x - e.face * 12, y = e.y - 12, T = F.clamp(Math.abs(p.x + off - x) / 3, 26, 54) + k; F.sfx('cast'); F.mortar(e, { x, y, time: T, off, lead: k ? 0.5 : 0.1, g: 0.2, w: 22, frames: BOIL, dur: 4, r: 5, onEnd: boiled }); };
+const about = (e, F) => { e.face = -Math.sign(F.dx(e)) || e.face; }, bolt = (e, F) => { e.at += 1; return !F.walk(e, 1.9); };
+const GUN = {
+  three: [['cock', 'attack', 26, { f: 2, in: about, tell: 'glint', tip: [-12, -16], sfx: 'tick' }], ['fire', 'attack', 8, { f: 4, in: gut(38, 0) }], ['cock', 'attack', 10, { f: 3 }], ['fire', 'attack', 8, { f: 4, in: gut(-38, 0) }], ['cock', 'attack', 10, { f: 3 }], ['fire', 'attack', 8, { f: 4, in: gut(0, 8) }], ['scurry', 'walk', 34, { go: bolt }], ['spent', 'idle', 24]],
+  blast: [['cock', 'attack', 24, { f: 2, in: about, tell: 'heavy', tip: [-12, -16], sfx: 'tick' }], ['blast', 'attack', 7, { f: 4, hit: [-52, -26, 44, 26], dmg: 1.2, in: (e, F) => { F.sfx('cast'); F.shake(2); for (let i = 1; i < 4; i++) show(e, F, BOIL, e.x - e.face * (8 + i * 12), e.y - 10 - i * 2, 3, 9); } }], ['scurry', 'walk', 40, { go: bolt }], ['spent', 'idle', 30]],
+};
+function boiled(s, F) { mod.scald(s.from, F, s); }
+
+const mod = {
   id: 'insects', name: 'The Swarm',
   kinds: {
     spider: { name: 'Vault Spider', areas: ['undercroft', 'ossuary', 'oubliette', 'stacks', 'conservatory'], hp: 12, atk: 8, xp: 8, gold: [0, 3], w: 9, h: 22, spawn: 'ceiling', weak: ['fire', 'crush'], touch: 0.5, reel: 6, bits: ICHOR },
-    roller: { name: 'Roller Beetle', areas: ['conservatory', 'menagerie', 'undercroft'], hp: 20, atk: 10, def: 1, xp: 11, gold: [1, 4], w: 12, h: 20, spawn: 'edge', weak: ['crush', 'heavy'], resist: ['slash'], touch: 0.5, bits: ICHOR },
+    roller: { name: 'Roller Beetle', turns: false, areas: ['conservatory', 'menagerie', 'undercroft'], hp: 20, atk: 10, def: 1, xp: 11, gold: [1, 4], w: 12, h: 20, spawn: 'edge', weak: ['crush', 'heavy'], resist: ['slash'], touch: 0.5, bits: ICHOR },
     moth: { name: 'Pall Moth', areas: ['woods', 'conservatory', 'ossuary', 'oubliette', 'stacks', 'menagerie'], hp: 14, atk: 6, xp: 9, gold: [1, 3], w: 12, h: 30, fly: true, spawn: 'air', weak: ['fire', 'wind'], touch: 0.4, bits: ['#3e3038', '#84685c', '#cfb48e'] },
     wasp: { name: 'Spire Wasp', areas: ['woods', 'conservatory', 'menagerie', 'clock', 'ramparts'], hp: 8, atk: 8, xp: 6, gold: [0, 2], w: 7, h: 18, fly: true, spawn: 'air', weak: ['wind', 'ice'], touch: 0.5, bits: ICHOR },
     mantis: { name: 'Glasshouse Mantis', areas: ['conservatory', 'menagerie'], hp: 26, atk: 12, xp: 15, gold: [1, 5], w: 10, h: 40, spawn: 'edge', weak: ['fire', 'ice'], touch: 0.4, bits: ['#12281c', '#2c602e', '#6ea442'] },
     scorpion: { name: 'Ossuary Scorpion', areas: ['ossuary', 'oubliette', 'undercroft', 'menagerie'], hp: 28, atk: 11, def: 1, xp: 15, gold: [1, 5], w: 16, h: 20, spawn: 'edge', weak: ['crush', 'ice'], resist: ['slash'], touch: 0.5, bits: ['#381a14', '#844c20', '#d29a48'] },
     rootmaw: { name: 'The Rootmaw', areas: ['woods'], hp: 104, atk: 9, def: 1, xp: 70, gold: [12, 18], w: 16, h: 32, spawn: 'place', weak: ['fire', 'crush'], armour: true, touch: 0, bits: ['#40152e', '#863535', '#94a426', '#c2cc3a'] },
     centipede: { name: 'Barrow Centipede', areas: ['woods', 'ossuary', 'oubliette', 'undercroft', 'conservatory'], hp: 30, atk: 10, xp: 16, gold: [1, 5], w: 10, h: 14, spawn: 'edge', weak: ['fire', 'slash'], touch: 0.4, reel: 0, bits: ['#361016', '#823222', '#cc7a3c'] },
-    bombardier: { name: 'Bombardier Beetle', areas: ['conservatory', 'menagerie', 'oubliette'], hp: 16, atk: 9, xp: 10, gold: [1, 4], w: 11, h: 20, spawn: 'edge', resist: ['fire'], weak: ['ice', 'crush'], touch: 0.5, bits: ICHOR },
+    bombardier: { name: 'Bombardier Beetle', turns: false, areas: ['conservatory', 'menagerie', 'oubliette'], hp: 16, atk: 9, xp: 10, gold: [1, 4], w: 11, h: 20, spawn: 'edge', resist: ['fire'], weak: ['ice', 'crush'], touch: 0.5, bits: ICHOR },
     locust: { name: 'Plague Locust', areas: ['conservatory', 'menagerie', 'ramparts'], hp: 3, atk: 5, xp: 2, gold: [0, 1], w: 6, h: 12, fly: true, spawn: 'wave', weak: ['fire', 'wind'], touch: 0.7, bits: ['#4e4c0e', '#aaa224', '#d6cc44'] },
     tick: { name: 'Blood Tick', areas: ['woods', 'undercroft', 'oubliette', 'ossuary', 'menagerie'], hp: 5, atk: 3, xp: 3, gold: [0, 1], w: 5, h: 20, spawn: 'edge', weak: ['fire'], touch: 0.6, reel: 4 },
     grub: { name: 'Carrion Grub', areas: ['ossuary', 'oubliette', 'undercroft'], hp: 12, atk: 6, xp: 6, gold: [0, 2], w: 11, h: 20, spawn: 'edge', weak: ['fire', 'slash'], touch: 0.4, bits: ['#806454', '#cab08a', '#e8d6b0'] },
     blowfly: { name: 'Blowfly', areas: ['ossuary', 'oubliette'], hp: 10, atk: 7, xp: 7, gold: [0, 2], w: 9, h: 20, fly: true, spawn: 'air', weak: ['wind', 'fire'], touch: 0.5, bits: ICHOR },
-    stag: { name: 'Stag Beetle', areas: ['conservatory', 'menagerie'], hp: 50, atk: 14, def: 3, xp: 28, gold: [2, 8], w: 22, h: 30, spawn: 'edge', armour: true, rare: 0.5, weak: ['crush', 'heavy'], resist: ['slash', 'thrust', 'stab'], touch: 0.5, bits: ['#1e1620', '#443034', '#7a5a4c'] },
+    stag: { name: 'Stag Beetle', areas: ['conservatory', 'menagerie'], turns: false, hp: 42, atk: 14, def: 2, xp: 28, gold: [2, 8], w: 22, h: 30, spawn: 'edge', armour: true, rare: 0.5, weak: ['crush', 'heavy'], resist: ['slash', 'thrust', 'stab'], touch: 0.5, bits: ['#1e1620', '#443034', '#7a5a4c'] },
   },
 
   init(e, F) {
@@ -74,6 +92,7 @@ export default {
     if (e.kind === 'rootmaw') return thinkRootmaw(e, F);
     if (!F.an(e)) return;
     const p = F.p, st = F.st(e); e.tm++;
+    if (playing(e, F)) return; if (e.state === 'idle' && (e.kind === 'stag' || e.kind === 'bombardier')) go(e, 'walk', F, e.anim === 'hurt' ? null : 'walk');
     if (e.anim === 'hurt' || e.anim === 'hurtG' || e.anim === 'hurtB' || e.anim === 'hurtC') {
       if (st.fly) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); }
       if (!F.done(e)) return; e.anim = ''; if (e.state === 'roll' || e.state === 'cocoon') F.anim(e, e.state === 'roll' ? 'roll' : 'cocoon'); else if (!(e.kind === 'spider' && !e.hang)) go(e, AFTER[e.kind], F, null); else go(e, 'stalk', F, null);
@@ -108,23 +127,32 @@ export default {
     }
   },
 
-  // ---- the roller beetle: closes into a ball and comes rolling; a wall turns it back, and on the third it opens out
+  // ---- the roller beetle: closes into a ball and comes rolling; the first wall sends it back, and the second leaves it on
+  // its back with its legs in the air. Close to, it bounces over his head, and comes back at him along the floor from behind
   roller(e, F, p, st, dx) {
     const ad = Math.abs(dx);
     switch (e.state) {
       case 'walk':
         F.face(e); if (ad > 30) { F.anim(e, 'walk'); if (!stride(e, F, spd(e, F, 0.7), 2.6)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
-        if (--e.cd <= 0 && e.ground && ad < 240 && ad > 40 && Math.abs(p.y - e.y) < 40) { go(e, 'curl', F, 'attack'); e.walls = 0; }
+        if (--e.cd <= 0 && e.ground && ad < 240 && Math.abs(p.y - e.y) < 40) { if (!F.claimToken(e, 1, 240)) { e.cd = 16; return; } e.over = ad < 60; go(e, 'curl', F, 'attack'); e.walls = 0; F.telegraph(e, e.over ? 'heavy' : 'glint', 26, { hold: false, tip: e.over ? [0, -24] : [12, -8] }); }
         return;
-      case 'curl': if (F.done(e)) { go(e, 'roll', F, 'roll'); F.sfx('dash'); } return;
+      case 'curl':
+        if (F.done(e)) e.at--; if (e.tm < 26) return; F.face(e); F.sfx('dash');
+        if (e.over) { F.jump(e, 4.3, F.clamp((dx + Math.sign(dx || 1) * 62) / 68, -2.4, 2.4)); go(e, 'bounce', F, 'roll'); } else go(e, 'roll', F, 'roll');
+        return;
+      case 'bounce':   // over him
+        F.strike(e, [-10, -20, 20, 20], st.atk); if (e.ground && e.tm > 4) { F.shake(2); F.sfx('thud'); F.spawnFx('dust', e.x, e.y); go(e, 'turnabout', F, 'roll'); }
+        return;
+      case 'turnabout': if (e.tm > 18) { F.face(e); e.walls = 1; F.sfx('dash'); go(e, 'roll', F, 'roll'); } return;   // it spins where it is
       case 'roll': {
         F.anim(e, 'roll'); const v = spd(e, F, 3.2); F.strike(e, [-12, -20, 24, 20], st.atk);
         if (e.tm % 10 === 0) F.spawnFx('dust', e.x - e.face * 10, e.y);
-        if (!F.walk(e, v, true)) { if (++e.walls >= 3) { go(e, 'open', F, 'open'); return; } e.face = -e.face; F.shake(2); F.sfx('thud'); }
-        if (e.tm > 140 && (p.x - e.x) * e.face < -60) go(e, 'open', F, 'open');
+        if (!F.walk(e, v, true)) { if (++e.walls >= 2) { F.releaseToken(e); F.shake(3); F.sfx('thud'); go(e, 'dazed', F, 'open'); return; } e.face = -e.face; F.shake(2); F.sfx('thud'); }
+        if (e.tm > (e.walls ? 60 : 130) && (p.x - e.x) * e.face < -60) { F.releaseToken(e); go(e, 'open', F, 'open'); }
         return;
       }
-      case 'open': if (F.done(e)) { e.cd = F.irnd(60, 110); go(e, 'walk', F, 'walk'); }
+      case 'dazed': if (F.frame(e) > 0) e.at--; if (e.tm > 60) go(e, 'open', F, 'open'); return;
+      case 'open': if (F.done(e)) { e.cd = F.irnd(40, 80); go(e, 'walk', F, 'walk'); }
     }
   },
 
@@ -214,7 +242,7 @@ export default {
         F.face(e); if (ad > 40) { F.anim(e, 'walk'); if (!stride(e, F, spd(e, F, 0.9), 2.6)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
         if (--e.cd <= 0 && Math.abs(p.y - e.y) < 50) { if (ad < 44) go(e, 'pinch', F, 'pinch'); else if (ad < 84) go(e, 'sting', F, 'attack'); }
         return;
-      case 'pinch': if (on(e, F)) F.strike(e, [10, -18, 26, 16], st.atk); if (F.done(e)) { e.cd = F.irnd(30, 60); go(e, 'walk', F, 'walk'); } return;
+      case 'pinch': if (on(e, F)) F.strike(e, [10, -18, 26, 16], st.atk); if (F.done(e)) { if (ad < 60 && (e.both = !e.both)) { F.face(e); go(e, 'sting', F, 'attack'); return; } e.cd = F.irnd(30, 60); go(e, 'walk', F, 'walk'); } return;   // (every other time the tail comes over the claws)
       case 'sting': if (on(e, F)) F.strike(e, [6, -44, 40, 38], Math.round(st.atk * 1.3)); if (F.done(e)) { e.cd = F.irnd(50, 90); go(e, 'walk', F, 'walk'); }
     }
   },
@@ -250,22 +278,13 @@ export default {
     const B = e.box; B[0] = x0 - 5; B[1] = Math.min(y0 - 5, y1 - 16); B[2] = x1 - x0 + 10; B[3] = y1 + 4 - B[1];   // never under 20 tall: his low slash must reach it
   },
 
-  // ---- the bombardier beetle: turns its back on him, cocks its rear, and fires boiling spray over in an arc that
-  // scalds the floor where it lands
+  // ---- the bombardier beetle: turns its back on him, cocks its rear, and fires boiling spray over in three arcs that
+  // scald the floor where they land; at one who is on top of it, all at once. Then it takes to its legs
   bombardier(e, F, p, st, dx) {
     const ad = Math.abs(dx);
-    if (e.state === 'walk') {
-      if (ad > 90) { F.face(e); F.anim(e, 'walk'); if (!stride(e, F, spd(e, F, 0.8), 2.6)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
-      if (--e.cd <= 0 && ad < 220 && ad > 30) { e.face = -Math.sign(dx) || e.face; go(e, 'fire', F, 'attack'); }
-      return;
-    }
-    if (e.state === 'fire') {
-      if (on(e, F) && !e.fired) {
-        e.fired = true; F.sfx('cast'); const x = e.x - e.face * 12, y = e.y - 12;
-        for (let i = 0; i < 3; i++) { const [vx, vy] = lob(F, x, y, 0.2, 2.6 + i * 0.5); F.shoot(e, { x, y, vx: vx * (0.8 + i * 0.2), vy, g: 0.2, frames: BOIL, dur: 4, r: 5, life: 140, onEnd: (s) => this.scald(e, F, s) }); }
-      }
-      if (F.done(e)) { e.fired = false; e.cd = F.irnd(90, 150); go(e, 'walk', F, 'walk'); }
-    }
+    F.face(e); if (ad > 100) { F.anim(e, 'walk'); if (!stride(e, F, spd(e, F, 0.8), 2.6)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
+    if (--e.cd > 0 || !e.ground || ad > 230) return;
+    if (ad < 54 && Math.abs(p.y - e.y) < 40 ? begin(e, F, GUN.blast) : begin(e, F, GUN.three, 'ranged')) e.cd = F.irnd(20, 50); else e.cd = Math.max(e.cd, 14);
   },
   // a boiling patch on the floor: it hurts him if he stands in it, for a little while
   scald(e, F, s) {
@@ -273,17 +292,21 @@ export default {
     F.shoot(e, { x: s.x, y: f - 4, frames: SCALD, dur: 5, r: -60, dmg: 0, life: 100, think: (q) => { if (q.t % 16 === 0 && touches(F.p, q.x, q.y + 4, 8, 4)) F.hurt(dmg, q.x); } });
   },
 
-  // ---- the plague locust: a cloud of them comes across at his height, each one jinking and snapping as it passes
+  // ---- the plague locust: a cloud of them goes to and fro over his head; one at a time they drop out of it, hang in the
+  // air a moment at his shins or at his face, and dart. The next is at the other height
   locust(e, F, p, st, dx) {
+    const foot = F.floorAt(p.x, p.y - 4, p.y + 120) ?? p.y;
     if (e.state === 'cross') {
-      e.x += e.dir * 1.6; e.y = e.y0 + Math.sin(e.t * 0.09 + e.ph) * 10; e.face = e.dir; F.anim(e, 'idle');
-      const ahead = (p.x - e.x) * e.dir; if (!e.lunged && ahead > 6 && ahead < 60 && Math.abs(p.y - 28 - e.y) < 50) { e.lunged = true; go(e, 'lunge', F, 'attack'); }
-      if (F.solid(e.x + e.dir * 8, e.y - 6)) { e.dir = -e.dir; e.lunged = false; }
+      if ((e.x - p.x) * e.dir > 96 || F.solid(e.x + e.dir * 8, e.y - 6)) e.dir = -e.dir;
+      e.x += e.dir * 1.6; e.y0 += F.clamp(foot - 86 - e.y0, -1.2, 1.2); e.y = e.y0 + Math.sin(e.t * 0.09 + e.ph) * 12; e.face = e.dir; F.anim(e, 'idle');
+      if (--e.cd <= 0 && Math.abs(dx) > 50 && Math.abs(dx) < 120 && F.seen(e, 0)) { if (F.claimToken(e, 1, 120)) { const G = F.G; G.locust = (G.locust || 0) + 1; e.low = G.locust & 1; go(e, 'drop', F, 'idle'); } else e.cd = F.irnd(12, 30); }
       return;
     }
-    if (e.state === 'lunge') {
-      const k = past(e, F) ? 2.4 : 0.6; e.x += e.dir * k; e.y += (p.y - 30 - e.y) * 0.06; F.strike(e, [0, -12, 12, 12], st.atk);
-      if (F.done(e)) { e.y0 = e.y; go(e, 'cross', F, 'idle'); }
+    if (e.state === 'drop') { const ty = foot - (e.low ? 10 : 42); e.y += F.clamp(ty - e.y, -3, 3); F.face(e); if (Math.abs(ty - e.y) < 2 || e.tm > 50) { go(e, 'hang', F, 'attack'); F.telegraph(e, 'glint', 22, { hold: false, tip: [8, -6] }); F.sfx('tick'); } return; }
+    if (e.state === 'hang') { if (F.frame(e) > 1) e.at--; if (e.tm >= 22) { e.dir = Math.sign(dx) || e.face; e.face = e.dir; go(e, 'dart', F, null); F.sfx('dash'); } return; }
+    if (e.state === 'dart') {
+      if (F.done(e)) e.at--; e.x += e.dir * 3.6; F.strike(e, [-2, -12, 14, 12], st.atk);
+      if (e.tm > 44 || F.solid(e.x + e.dir * 10, e.y - 6)) { F.releaseToken(e); e.y0 = e.y; e.cd = F.irnd(40, 90); go(e, 'cross', F, 'idle'); }
     }
   },
 
@@ -351,19 +374,13 @@ export default {
     }
   },
 
-  // ---- the stag beetle: plods at him, rears with its antler jaws spread, and comes down clamping
+  // ---- the stag beetle: plods at him, rears with its antler jaws spread, and comes down clamping; or puts its antlers down
+  // and runs, straight, until a wall has them
   stag(e, F, p, st, dx) {
     const ad = Math.abs(dx);
-    if (e.state === 'walk') {
-      F.face(e); if (ad > 54) { F.anim(e, 'walk'); if (!stride(e, F, spd(e, F, 0.7), 2.4)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
-      if (--e.cd <= 0 && ad < 80 && Math.abs(p.y - e.y) < 60) { go(e, 'clamp', F, 'attack'); F.sfx('groan'); }
-      return;
-    }
-    if (e.state === 'clamp') {
-      if (F.frame(e) === 3) F.walk(e, 1.6);
-      if (on(e, F)) { if (F.strike(e, [14, -32, 34, 32], st.atk) && !e.tossed) { e.tossed = true; F.shake(3); } }
-      if (F.done(e)) { e.tossed = false; e.cd = F.irnd(60, 100); go(e, 'walk', F, 'walk'); }
-    }
+    F.face(e); if (ad > 54) { F.anim(e, 'walk'); if (!stride(e, F, spd(e, F, 0.7), 2.4)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
+    if (--e.cd > 0 || !e.ground || Math.abs(p.y - e.y) > 60) return;
+    if (ad < 70 ? begin(e, F, STAG.clamp) : ad > 80 && ad < 220 && begin(e, F, STAG.gore)) e.cd = F.irnd(40, 76);
   },
 
   hit(e, dmg, a, F) {
@@ -373,7 +390,7 @@ export default {
     if (k === 'spider') { F.anim(e, 'hurtG', true); return; }
     if (k === 'tick' && s === 'latch') return;
     if (k === 'grub' && (s === 'cocoon' || s === 'spin' || s === 'hatch')) { F.anim(e, 'hurtC', true); e.state = 'cocoon'; return; }
-    if (k === 'stag' && s === 'clamp') return;
+    pays(e, F, dmg, a); if (firm(e) || open(e)) return;
     if (k === 'centipede' || k === 'rootmaw') return;
     F.anim(e, 'hurt', true);
   },
@@ -423,3 +440,4 @@ export default {
     F.drawAnim(ctx, e, sx, sy);
   },
 };
+export default mod;

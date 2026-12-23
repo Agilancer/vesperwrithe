@@ -3,8 +3,8 @@
 // Its own machine is the great cap that throws him (woods_1 teaches it, 4 and 8 use it), and the thieves' log on a rope (3, 9).
 const RISE = { sp: 'earth' };   // up out of the ground as he comes
 export default {
-  woods_0: { why: 'cross: the first road. One crow off the stubble, one dead man, then two apart, then the wolf under the oaks; a moth over the boughs for whoever climbs to the box',
-    foes: [['crow', 39, 18], ['walker', 57, 20, RISE], ['walker', 73, 20, RISE], ['walker', 79, 20, RISE], ['wolf', 97, 20], ['moth', 95, 7]] },
+  woods_0: { why: 'cross: the first road. One crow off the stubble, one dead man, then two well apart, the second under the low bough (the Heel off his head goes up to it: the short way to the box), then the wolf under the oaks; a moth over the boughs for whoever climbs',
+    foes: [['crow', 39, 18], ['walker', 57, 20, RISE], ['walker', 73, 20, RISE], ['walker', 89, 20, RISE], ['wolf', 100, 20], ['moth', 95, 7]] },
   woods_1: { why: 'climb: up the elder oaks by their limbs, or thrown up the east bole by a great cap; bats keep a beat across the breaks, a thief sits by his lamp at the top',
     foes: [['walker', 34, 45, RISE], ['mandrake', 59, 45, RISE], ['crow', 17, 30], ['vampbat', 32, 18], ['vampbat', 43, 14], ['hedgeknife', 55, 19]],
     gins: [{ k: 'bounce', x: 66.5, y: 44, w: 3, v: 7.8 }] },

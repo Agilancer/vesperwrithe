@@ -55,8 +55,9 @@ async function drive({ n, end, kind }) {
     sigils: (w, S) => { if (objs('stone').some((o) => !o.broken)) { if (S.lit) work(w, S.lit); } else fight(w, S.mark); },
     flight: (w, S) => { if (S.late) fight(w, close(S.foes)); else if (S.goal) go(w, S.goal.x, undefined, 6) && go(w, S.goal.x, S.goal.y); },
     duel: (w, S) => { if (S.kneel) { if (go(w, S.mark.x - 24, S.mark.y, 8) && S.kneel > 40) w.up = B.t % 8 < 4; } else {   // he gives ground to a blow that is coming, leaps a charge, and strikes when it is spent
-      const m = S.mark, p = G.player; if (gone(m)) return; const dx = p.x - m.x, ad = Math.abs(dx), s = Math.sign(dx) || 1, calm = /^(idle|walk|hurt|run|recover|land)$/.test(m.anim) && !m.tg;
-      if (calm) { B.duck = 0; fight(w, m); if (m.mv && ad > 60) w.attack = false; } else if (/charge|dash|lunge|rush/.test(m.anim)) { if (ad < 96) B.hop = 20; if (B.hop > 0) { B.hop--; w.jump = true; } w[s > 0 ? 'left' : 'right'] = true; }
+      const m = S.mark, p = G.player; if (gone(m)) return; const dx = p.x - m.x, ad = Math.abs(dx), s = Math.sign(dx) || 1; if (m.tg) B.hot = m.anim; else if (B.hot !== m.anim) B.hot = null;
+      const calm = !m.tg && (B.hot === m.anim || /^(idle|walk|back|hurt|run|recover|land)$/.test(m.anim));   // (hot: the blow has gone by, and he is still at the end of it)
+      if (calm || B.t % 300 > 190) { fight(w, m); if (m.mv && ad > 60) w.attack = false; } else if (/charge|dash|lunge|rush/.test(m.anim)) { if (ad < 96) B.hop = 20; if (B.hop > 0) { B.hop--; w.jump = true; } w[s > 0 ? 'left' : 'right'] = true; }
       else if (ad < 94) { if (B.solid(p.x + s * 40, p.y - 30)) { if (ad < 80) w.jump = true; w[s > 0 ? 'left' : 'right'] = true; } else w[s > 0 ? 'right' : 'left'] = true; }
     } },
     procession: (w, S) => fight(w, S.turned || close(S.bier.men)),

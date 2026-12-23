@@ -9,40 +9,43 @@
 // spit out) leaves nothing when it dies and runs out (def.budget): no farm, and no fight without end. A fight that must
 // be finished has a safety valve (valve): a foe that cannot reach him nor be reached for ten seconds is put out, or, if
 // it is the one that matters, set down near him.
-//   ambush   waves of foes come out of the room's own places (def.waves: [[{ kind, x, y, elite? }]]); kill them all
-//   vigil    foes keep coming for def.time ticks (def.pool: kinds, def.points: [[x, y]]); stay alive until the bell
-//   snuff    a ward burns on the room's candles: put every one of them out while its keepers come (pool, points)
-//   hunt     one marked man among a crowd (def.mark: { kind }, def.spots: his places, the one farthest from where he
-//            came in; def.guard: [{ kind, dx }], pool, points, max, every): the crowd keeps coming while he stands, and
-//            his rally lifts them; he calls no man of his own from the edge of the view. Under half his life his colours
-//            waver: the crowd stops, his rally ends. When he falls the rest break and run
-//   kindle   the room's cold braziers (its 'brazier' ents with kindle: true) are lit by standing at one and holding UP
-//            for two seconds (KINDLE; he stands rooted while he holds it); the tinder will not take while a foe is near
-//            the brazier (SMOTHER), and a blow knocks it out of his hands. The dark comes out beside the cold ones, never
-//            the one he is lighting, nor near one that burns, slower for each that burns; a brazier as it takes throws
-//            back whatever stands round it. When the last is lit the rest flee the light
-//   toll     ring every bell (def.bells: [{ x, y, ref, top? }], struck with the blade or a shot) before def.time runs
-//            out; each knell stops dead whatever stands near it, and every bell rung slows what comes (pool, points).
-//            The hour struck first, the late (def.late) come all at once and must be put down: the prize still comes,
-//            only the hour's own draught is lost
-//   ward     keep one thing (def.keep: { x, y, ref, hp, light? }) through def.waves: every foe of them is a raider that
-//            makes for it and hacks at it (src/foes.js raid) unless he stands in its way; the last wave is the
-//            smallest. If it falls the doors open with nothing and it stands dark, its prize still there, until he
-//            lights it again himself (UP at it) and the keeping begins again
-//   nests    break the nests (def.nests: [[x, y]], pictures def.ref whole and def.broke broken, def.hp blows) the
-//            foes keep coming out of (def.pool, def.brood at a time from each, def.every ticks apart); the last breeds at
-//            half the rate; then whatever they bred dies with them and def.last comes alone, no stronger than its kind
-//   sigils   the marked one (def.mark) cannot be hurt while her stones stand (def.stones: [[x, y]], def.ref, def.hp);
-//            a line of light runs from each stone to her. Break them, then cut her down; her helpers stop with the ward
-//   flight   reach the far place (def.goals: [{ x, y, w }], the one farthest from where he came in; its door stands
-//            gold and open) before def.time runs out, harried from ahead (pool, points), never in the last stretch; late,
-//            def.late must be put down, and the prize still comes without the hour's draught
-// Any kind may name its own title, text and note (the notice), won (the banner at the end), lost (ward).
-// Where the newer kinds stand (one to a room, none beside another room's, at most four to an area): hunt the General's
-// Stair of the Barracks (barracks_d), kindle the Pyre House of the Bone Yards (boneyards_c), toll the Campanile of the
-// Cloister (cloister_e), ward the Fish Quay of the Drowned Wharf (wharf_2), nests the Rat Run of the Undercroft
-// (undercroft_n), sigils the Celestial Stacks (stacks_23), flight the Pigeon Lofts of the Rookeries (rookeries_8).
-// A room's record (save.scen[id]): 1 won (true in older saves), 2 lost before it was ever won, 3 lost after (the ward: it stands dark until he lights it again; only a 2 still pays its prize).
+// Everything that comes out is TOLD first (call: a red mark closing where it will stand, TELL ticks of it), never within
+// NEAR px of him, nor of the place he came in by. Done without once being touched, the purse is doubled; lost, it costs him
+// the prize and never the journey (dying is dying, as anywhere), and the room comes at him again on his next TRIES visits.
+// Each kind is a small game with a rule of its own:
+//   ambush   waves of foes come out of the room's own places (def.waves: [[{ kind, x, y, elite? }]]), with a breath between;
+//            the last is led by a captain, and when he falls the rest break
+//   vigil    a lantern burns in the room (S.lamp) and its ring of light draws in; the hour runs only while he stands inside it,
+//            and every foe slain feeds it (def.time, def.pool, def.points: [[x, y]]). The light out, it is lost
+//   snuff    a ward burns on the room's candles: put them all out while its keepers come (pool, points). One that burns sends a
+//            spark to light a dead one again (def.sparks of them): cut the spark down and the candle that sent it goes out too
+//   hunt     one marked man among a crowd (def.mark: { kind }, def.spots, def.guard: [{ kind, dx }], pool, points, max, every).
+//            At half his life his crowd wavers and he runs: over his hunter's head, strewing caltrops, till he turns at bay, and
+//            once more near the end. def.time (75 seconds) and he is away
+//   kindle   the room's cold braziers (its 'brazier' ents with kindle: true) are lit by standing at one and holding UP (KINDLE
+//            ticks, rooted); no tinder takes with a foe near (SMOTHER). From one that burns he carries a brand (BRAND ticks), and
+//            with it the next takes at once; a blow puts it out. The dark comes out beside the cold ones, never by a lit one
+//   toll     ring every bell (def.bells: [{ x, y, ref, top? }]) before def.time. What the night sends (pool, points) is warded: a
+//            knell lays it bare for BARE ticks, and a rung bell may be struck again for that. Late, def.late comes at once and must
+//            be put down: the prize still comes, without the hour's own draught
+//   ward     keep one thing (def.keep: { x, y, ref, hp, light? }) through def.waves: raiders make for it (src/foes.js raid). Down to
+//            a third it flares, once, and throws them back; between waves he may mend it (UP). Fallen, it stands dark, its prize
+//            still there, until he lights it again himself
+//   nests    break the nests (def.nests: [[x, y]], def.ref whole, def.broke broken, def.hp blows) the foes come out of (pool, brood,
+//            every). Left alone one ripens (def.ripe) and bursts, and each that does fattens def.last, who comes when all are
+//            gone; a blow sets a nest back, and nothing gets out of one he stands at
+//   sigils   the marked one (def.mark) cannot be hurt while her stones stand (def.stones: [[x, y]], def.ref, def.hp). Only the one
+//            that burns can be broken, and the fire goes round them (def.turn ticks each). Then cut her down
+//   flight   reach the far place (def.goals: [{ x, y, w }]; its door stands gold and open) before def.time runs out, harried from
+//            ahead (pool, points). Sand glasses hang off the road (def.sands: [[x, y]], five seconds each), and what is left in
+//            the glass is paid in coin. Late, def.late must be put down
+// and the twelve of src/scengames.js, whose header says how each goes: duel, procession, keystone, souls, tide, lost, shadow,
+// wager, thief, dance, breath, volley.
+// Any kind may name its own title, text and note (the notice), won and lost (the banner at the end), and wait for him in a
+// part of the room (def.zone: tiles x0, y0, x1, y1). Which room has which is its area's to say (r.scen) and src/scenbook.js's to
+// change; node tools/check_scen.mjs lists them and holds the rules, node tools/scen_play.mjs plays them.
+// A room's record (save.scen[id]): 1 won (true in older saves), 2 lost before it was ever won, 3 lost after (the ward: it stands dark until he lights it again; only a 2 still pays its prize);
+// save.scenT[id]: how often it was lost before it was won.
 // A generated room with no scenario of its own may be given a seeded ambush (autoScen): about one room in seven.
 import { G, irnd, rnd, overlap, storeSave } from './state.js';
 import { TILE, T } from './rooms.js';

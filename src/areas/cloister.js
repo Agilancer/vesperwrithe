@@ -82,7 +82,7 @@ const ROOM = {
   cloister_3(r, K) {
     over(r, { fx: 0.7, y: 64 }); K.air(1, 2, 78, 22); flight(K, 39, 22, 21, -1); lip(K, 17, 18);
     K.up(66, 22, 2).solid(68, 21, 78, 22);                           // the last saint's step
-    fallen(r, K, [46, 49]); K.plat(37, 43, 15).plat(52, 53, 15).plat(62, 70, 15);     // where the gallery went through; what the piers hold of it
+    fallen(r, K, [49, 51]); K.plat(37, 43, 15).plat(52, 53, 15).plat(62, 70, 15);     // where the gallery went through; what the piers hold of it
     K.candles(23, 11, 43, 64); K.candles(21, 77);
     K.ent('chest', 69, 15, { item: 'gold', id: r.id, far: true });
     K.foe('squire', 26, 23).foe('squire', 48, 23);

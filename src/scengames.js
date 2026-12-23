@@ -54,7 +54,9 @@ function level(r, want, half) {
 // one that goes as it came, with no blood shed over it
 function leave(e) { if (!e || gone(e)) return; e.dead = true; spawnFx('dust', e.x - 6, e.y); spawnFx('dust', e.x + 6, e.y); motes(e.x, e.y - 26, 12, STONE.slice(1)); }
 // where one who comes to meet him may stand: about far off along his floor, on the longer side if it is clear there
-function facing(S, far) { const { r, dir } = ahead(S), p = G.player; for (const d of [far, far * 0.8, far * 0.62]) for (const s of [dir, -dir]) { const x = p.x + s * d; if (x > r[0] + 24 && x < r[1] - 24 && d > 160 && clear(S, x, footing(x, r[2]))) return [x, footing(x, r[2]), s]; } return [Math.max(r[0] + 30, Math.min(r[1] - 30, p.x + dir * far)), r[2], dir]; }
+function facing(S, far) { const { r, dir } = ahead(S), p = G.player; for (const d of [far, far * 0.8, far * 0.62]) for (const s of [dir, -dir]) { const x = p.x + s * d; if (x > r[0] + 24 && x < r[1] - 24 && d > 160 && clear(S, x, footing(x, r[2]))) return [x, footing(x, r[2]), s]; } 
+  const q = spread(S, 9, 60, 40).filter((o) => clear(S, o.x, o.y)).sort((a, b) => Math.abs(Math.abs(a.x - p.x) - far) - Math.abs(Math.abs(b.x - p.x) - far))[0]; return q ? [q.x, q.y, Math.sign(q.x - p.x) || 1] : [p.x + dir * far, r[2], dir];   // (he is on a stair, or has the door at his back: anywhere about the room, then)
+}
 const ceil = (x, y) => { let q = y - 40; for (let n = 0; n < 36 && !solid(x, q); n++) q -= 8; return Math.max(8, q); };
 // what the castle does to him in one of these never ends his journey: it takes a share of his life, and leaves him the last of it
 function bruise(share, x) { const s = G.save; if (s.hp > s.hpMax * share + 1) hurtPlayer(0, x, { share }); else { const p = G.player; if (p.inv > 0) return; p.inv = 60; p.hurtT = 14; p.flash = 6; sfx('hurt'); } }

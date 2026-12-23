@@ -228,40 +228,42 @@ Clean; only if quick:
 
 86 kinds, 34 flagged (DULL 16, TOOTHLESS 16, UNFAIR 10, SPONGE 5, STATUE 2). Files: `bones` (12), `gaol` (12), `heads` (12), `spectres` (12), `mimics` (12), `servants` (14), `slimes` (12)
 
-- **drip** (undercroft, 7, `src/foes/slimes.js`) DULL TOOTHLESS UNFAIR: idle 100%; 0% of his life a minute; fall after 0. → a hazard: marks the place it will fall on; three drops then a dry spell.
-- **chandelier** (chapel, 13, `src/foes/mimics.js`) DULL TOOTHLESS UNFAIR: idle 100%; 0% of his life a minute; drop after 0. → falls when he is under it (a creak 24 ticks), then lunges on its chain.
-- **portrait** (chapel, 14, `src/foes/mimics.js`) DULL TOOTHLESS STATUE: idle 76%; 0% of his life a minute; it never moves. → 0%, one attack: the eyes follow him; a hand out of the frame when he stands before it.
-- **mold** (undercroft, 26, `src/foes/slimes.js`) DULL TOOTHLESS: one attack; idle 74%; falls before it acts 100%. → one attack: crawls along the wall after him; spores where it was struck.
-- **shroud** (chapel, 29, `src/foes/spectres.js`) DULL TOOTHLESS: idle 100%; 0% of his life a minute; falls before it acts 100%. → 0%: drops over him (rune), holds until he turns about; drifts slowly.
-- **bonepillar** (chapel, 37, `src/foes/bones.js`) DULL STATUE: idle 67%; it never moves. → spits from three mouths in turn; the lowest never at a crouching man.
-- **slime** (undercroft, 38, `src/foes/redo/slime.js`) DULL TOOTHLESS UNFAIR: idle 49%; falls before it acts 100%; crouch after 10. → idle half its time: hops toward him in twos, long then short; splits and the small ones come from both sides.
-- **puddle** (undercroft, 39, `src/foes/slimes.js`) DULL TOOTHLESS: one attack; falls before it acts 100%. → one attack: lies flat (nothing to see but a gleam) and rises under him with a rune.
-- **ironwidow** (oubliette, 55, `src/foes/redo/ironwidow.js`) UNFAIR SPONGE: ring after 15; 22 blows in a string; 99 blows. → opens before the clamp; shut nothing hurts her: 40 ticks open after a miss.
-- **tar** (oubliette, 56, `src/foes/slimes.js`) DULL SPONGE: one attack; 10 blows. → one attack: drags at his feet when he stands in it; bubbles before the slap.
-- **boneserpent** (ossuary, 65, `src/foes/bones.js`) DULL: one attack. → rush through one wall and out of the other at another height, a rattle first.
-- **hangman** (oubliette, 65, `src/foes/redo/hangman.js`) DULL: one attack. → the noose lowered over him, marked; castTrip along the floor (jump).
-- **slag** (undercroft, 65, `src/foes/slimes.js`) DULL: one attack. → one attack: leaves burning steps; cools to stone when struck by ice, then can be broken.
-- **butler** (mirrors, 66, `src/foes/redo/butler.js`) DULL: idle 53%. → idle and hard to win: throws two plates, never three; the salver guard turned by a heavy.
-- **chestmimic** (keep, 67, `src/foes/mimics.js`) DULL: one attack. → one attack, 0%: bites only a hand: leap, snap, snap; gold spat as bait.
-- **chair** (mirrors, 68, `src/foes/redo/chair.js`) TOOTHLESS UNFAIR: falls before it acts 75%; gallop after 0. → bucks a man who jumps on it; gallop to a wall.
-- **eyeooze** (lab, 71, `src/foes/slimes.js`) DULL: one attack. → one attack: the eye turns before the beam, slowly: get behind it.
-- **weaponrack** (armoury, 71, `src/foes/redo/weaponrack.js`) DULL: one attack. → throws three arms, one at a time, in the order they hang; charges when bare.
-- **knitbones** (cloister, 74, `src/foes/redo/knitbones.js`) TOOTHLESS: falls before it acts 100%. → knits itself up again once if left alone; claw then spring.
-- **brute** (oubliette, 78, `src/foes/redo/brute.js`) UNFAIR: guard after 0; no answer to charge (0%). → the charge has no answer: windup 34, ends at a wall in a daze; guard turned by a heavy.
-- **fettered** (oubliette, 79, `src/foes/redo/fettered.js`) TOOTHLESS: falls before it acts 63%. → lash to the end of its chain; haul pulls him unless he jumps.
-- **headless** (stacks, 80, `src/foes/spectres.js`) TOOTHLESS: falls before it acts 75%. → bowls the head (jump it), fights blind until it has it: only strikes where he last was.
-- **shade** (chapel, 80, `src/foes/redo/shade.js`) TOOTHLESS: falls before it acts 100%. → grasp out of the floor behind him, marked; hurl from far.
-- **valet** (mirrors, 80, `src/foes/redo/valet.js`) TOOTHLESS: falls before it acts 100%. → bows (guard) then the fleche from the bow.
-- **dressform** (stacks, 82, `src/foes/redo/dressform.js`) TOOTHLESS: 18% of his life a minute. → one attack: pins in a fan with a gap; spins when he is close (twice).
-- **waltzer** (chapel, 82, `src/foes/spectres.js`) TOOTHLESS: falls before it acts 100%. → falls before it acts: wheels away at his first blow; waltz of three steps then the spin on the third.
-- **puppethand** (mirrors, 84, `src/foes/redo/puppethand.js`) TOOTHLESS: falls before it acts 100%. → falls before it acts: up out of his blade at once; flick after 8 to 18; slam marked by its shadow.
-- **caseclock** (mirrors, 85, `src/foes/redo/caseclock.js`) SPONGE: 10 blows. → tolls once before the topple; swing on every second tick.
-- **gelcube** (lab, 85, `src/foes/slimes.js`) SPONGE: 13 blows. → takes his last blow's shape? No: slow wall that sweeps when he is stuck beside it; quivers before.
-- **bonelobber** (cloister, 86, `src/foes/redo/bonelobber.js`) UNFAIR: no answer to ~pitch (0%). → throws its own arm: without it it runs at him until it has it back (comeback).
-- **hollowplate** (armoury, 87, `src/foes/spectres.js`) SPONGE: 10 blows. → comes apart when struck: throws its own arm, then has to gather itself (opening).
-- **bonehound** (ossuary, 88, `src/foes/bones.js`) UNFAIR: leap after 16. → one attack: leap, slide past, turn, leap again shorter.
-- **headsman** (oubliette, 90, `src/foes/redo/headsman.js`) UNFAIR: guard after 0. → drags the axe: the longer the drag the bigger the chop (held).
-- **chatterskull** (chapel, 92, `src/foes/redo/chatterskull.js`) UNFAIR: leap after 13. → leap windup 13 to 20; whirls when two or more are left.
+**Now: 1 of the 34 still flagged, and right** (chandelier: it hangs, so it is idle). The numbers above are from before. 43 of the 86 kinds were changed (a **Now** at the end of the line), janus and plaguebeak measured and left as they were; the other 41, clean before and all remade kinds, were neither changed nor measured again. Moves are written as scores in `src/foes/_beats.js` (its header says how): windup, blow, and a rest that is his, in which a blow pays more.
+
+- **drip** (undercroft, 7, `src/foes/slimes.js`) DULL TOOTHLESS UNFAIR: idle 100%; 0% of his life a minute; fall after 0. → a hazard: marks the place it will fall on; three drops then a dry spell. **Now 100, ok:** three drops on marks, one after another, then it lets go and falls where he stands (marked); it follows him along the ceiling.
+- **chandelier** (chapel, 13, `src/foes/mimics.js`) DULL TOOTHLESS UNFAIR: idle 100%; 0% of his life a minute; drop after 0. → falls when he is under it (a creak 24 ticks), then lunges on its chain. **Now 56, DULL:** it hangs, as chandeliers do: a hazard, so the idle share is right. Creaks 24 ticks over its mark before it falls, flings two marked flames at a man who keeps off, lies 40 ticks where it fell, then lunges twice.
+- **portrait** (chapel, 14, `src/foes/mimics.js`) DULL TOOTHLESS STATUE: idle 76%; 0% of his life a minute; it never moves. → 0%, one attack: the eyes follow him; a hand out of the frame when he stands before it. **Now 98, ok:** slides along its rail after him, spits twice and then a mouthful on three marks; stand under it and it comes off its nail (creak, mark) and lies open.
+- **mold** (undercroft, 26, `src/foes/slimes.js`) DULL TOOTHLESS: one attack; idle 74%; falls before it acts 100%. → one attack: crawls along the wall after him; spores where it was struck. **Now 100, ok:** surges along the floor at him, or sends a wave of itself; stands thin after.
+- **shroud** (chapel, 29, `src/foes/spectres.js`) DULL TOOTHLESS: idle 100%; 0% of his life a minute; falls before it acts 100%. → 0%: drops over him (rune), holds until he turns about; drifts slowly. **Now 100, ok:** creeps along the ceiling only while his back is turned; drops on its mark, wraps.
+- **bonepillar** (chapel, 37, `src/foes/bones.js`) DULL STATUE: idle 67%; it never moves. → spits from three mouths in turn; the lowest never at a crouching man. **Now 90, ok:** it never moves, being a pillar (the tool says STATUE one run in three). Its mouths count (high, middle, high, then twice), and it is a long while filling them again; at its foot, a gout straight down.
+- **slime** (undercroft, 38, `src/foes/redo/slime.js`) DULL TOOTHLESS UNFAIR: idle 49%; falls before it acts 100%; crouch after 10. → idle half its time: hops toward him in twos, long then short; splits and the small ones come from both sides. **Now 97, ok:** comes on in twos, long and short; split, one half lands before him and one behind and they come in turn.
+- **puddle** (undercroft, 39, `src/foes/slimes.js`) DULL TOOTHLESS: one attack; falls before it acts 100%. → one attack: lies flat (nothing to see but a gleam) and rises under him with a rune. **Now 94, ok:** slides under him flat (nothing to strike), boils on a mark, then up; open when it has stood.
+- **ironwidow** (oubliette, 55, `src/foes/redo/ironwidow.js`) UNFAIR SPONGE: ring after 15; 22 blows in a string; 99 blows. → opens before the clamp; shut nothing hurts her: 40 ticks open after a miss. **Now 94, ok:** shut, only a heavy blow or the third on the same lock springs her door; every miss of hers leaves it hanging open; a marked leap; her near hops show where the iron lands. ('volley', 'ring': her clips at rest.)
+- **tar** (oubliette, 56, `src/foes/slimes.js`) DULL SPONGE: one attack; 10 blows. → one attack: drags at his feet when he stands in it; bubbles before the slap. **Now 100, ok:** rolling slams, then a leap that plunges on a mark and leaves it flat.
+- **boneserpent** (ossuary, 65, `src/foes/bones.js`) DULL: one attack. → rush through one wall and out of the other at another height, a rattle first. **Now 100, ok:** rattles, rushes, climbs and plunges on a mark; its head stuck in the floor.
+- **hangman** (oubliette, 65, `src/foes/redo/hangman.js`) DULL: one attack. → the noose lowered over him, marked; castTrip along the floor (jump). **Now 100, ok:** every third noose goes up and is let down on a mark; the trip-line thrown, he has it all to coil again (50 ticks).
+- **slag** (undercroft, 65, `src/foes/slimes.js`) DULL: one attack. → one attack: leaves burning steps; cools to stone when struck by ice, then can be broken. **Now 94, ok:** dumps burning slag round it; ice cools it to stone and it can be broken.
+- **butler** (mirrors, 66, `src/foes/redo/butler.js`) DULL: idle 53%. → idle and hard to win: throws two plates, never three; the salver guard turned by a heavy. **Now 100, ok:** two plates, never three, then he comes with the cloth; a heavy blow goes through the salver and the plates.
+- **chestmimic** (keep, 67, `src/foes/mimics.js`) DULL: one attack. → one attack, 0%: bites only a hand: leap, snap, snap; gold spat as bait. **Now 100, ok:** gapes and draws him in, two snaps, and hangs open on its hinge.
+- **chair** (mirrors, 68, `src/foes/redo/chair.js`) TOOTHLESS UNFAIR: falls before it acts 75%; gallop after 0. → bucks a man who jumps on it; gallop to a wall. **Now 100, ok:** gallops to a wall and skids; bucks him off.
+- **eyeooze** (lab, 71, `src/foes/slimes.js`) DULL: one attack. → one attack: the eye turns before the beam, slowly: get behind it. **Now 94, ok:** a look down one line, a look in a fan of three, then it creeps in to spring; the eye turns slowly, so get behind it.
+- **weaponrack** (armoury, 71, `src/foes/redo/weaponrack.js`) DULL: one attack. → throws three arms, one at a time, in the order they hang; charges when bare. **Now 100, ok:** three arms thrown in the order they hang, then bare it charges.
+- **knitbones** (cloister, 74, `src/foes/redo/knitbones.js`) TOOTHLESS: falls before it acts 100%. → knits itself up again once if left alone; claw then spring. **Now 94, ok:** its heap clatters away from his blow and does not lie long: go after it. Up again it is already crouched.
+- **brute** (oubliette, 78, `src/foes/redo/brute.js`) UNFAIR: guard after 0; no answer to charge (0%). → the charge has no answer: windup 34, ends at a wall in a daze; guard turned by a heavy. **Now 100, ok:** the charge is jumpable and ends dazed at a wall; the long hammer; his answer to a blow is told.
+- **fettered** (oubliette, 79, `src/foes/redo/fettered.js`) TOOTHLESS: falls before it acts 63%. → lash to the end of its chain; haul pulls him unless he jumps. **Now 100, ok:** lands sooner, lash, and a haul that drags him in.
+- **headless** (stacks, 80, `src/foes/spectres.js`) TOOTHLESS: falls before it acts 75%. → bowls the head (jump it), fights blind until it has it: only strikes where he last was. **Now 100, ok:** bowls the head (jump); without it, blind, it blunders to where he last was.
+- **shade** (chapel, 80, `src/foes/redo/shade.js`) TOOTHLESS: falls before it acts 100%. → grasp out of the floor behind him, marked; hurl from far. **Now 100, ok:** the first blade goes through it like smoke and it is behind him, hands up; after that it can be cut.
+- **valet** (mirrors, 80, `src/foes/redo/valet.js`) TOOTHLESS: falls before it acts 100%. → bows (guard) then the fleche from the bow. **Now 100, ok:** opens with the fleche, straight out of the bow.
+- **dressform** (stacks, 82, `src/foes/redo/dressform.js`) TOOTHLESS: 18% of his life a minute. → one attack: pins in a fan with a gap; spins when he is close (twice). **Now 100, ok:** pins in a fan with a gap, two turns when he is close, then on its face.
+- **waltzer** (chapel, 82, `src/foes/spectres.js`) TOOTHLESS: falls before it acts 100%. → falls before it acts: wheels away at his first blow; waltz of three steps then the spin on the third. **Now 100, ok:** one, two, three, then the spin (it does not follow a jump) and a curtsey, open.
+- **puppethand** (mirrors, 84, `src/foes/redo/puppethand.js`) TOOTHLESS: falls before it acts 100%. → falls before it acts: up out of his blade at once; flick after 8 to 18; slam marked by its shadow. **Now 100, ok:** up out of his blade at once, then the slam on its shadow.
+- **caseclock** (mirrors, 85, `src/foes/redo/caseclock.js`) SPONGE: 10 blows. → tolls once before the topple; swing on every second tick. **Now 100, ok:** tolls, topples on the last stroke; swings on the tick; lying, it pays.
+- **gelcube** (lab, 85, `src/foes/slimes.js`) SPONGE: 13 blows. → takes his last blow's shape? No: slow wall that sweeps when he is stuck beside it; quivers before. **Now 100, ok:** flops and sends a ripple, lurches again; quivers before both.
+- **bonelobber** (cloister, 86, `src/foes/redo/bonelobber.js`) UNFAIR: no answer to ~pitch (0%). → throws its own arm: without it it runs at him until it has it back (comeback). **Now 94, ok:** the skull it pitches is slower and can be stepped off.
+- **hollowplate** (armoury, 87, `src/foes/spectres.js`) SPONGE: 10 blows. → comes apart when struck: throws its own arm, then has to gather itself (opening). **Now 100, ok:** comes apart; gathering itself it takes much more.
+- **bonehound** (ossuary, 88, `src/foes/bones.js`) UNFAIR: leap after 16. → one attack: leap, slide past, turn, leap again shorter. **Now 96, ok:** two leaps, the second shorter, then it stands and pants.
+- **headsman** (oubliette, 90, `src/foes/redo/headsman.js`) UNFAIR: guard after 0. → drags the axe: the longer the drag the bigger the chop (held). **Now 100, ok:** drags the axe a long way, told the whole way.
+- **chatterskull** (chapel, 92, `src/foes/redo/chatterskull.js`) UNFAIR: leap after 13. → leap windup 13 to 20; whirls when two or more are left. **Now 100, ok:** rocks 21 ticks over a marked spot before it springs.
 
 Clean; only if quick:
 
@@ -271,7 +273,7 @@ Clean; only if quick:
 - inkblot (stacks, 94): hides in his shadow, comes out behind; spout up.
 - turnkey (undercroft, 94): snatch takes his swing for a beat; keys thrown come back.
 - ballerina (mirrors, 98): spin after 1: six steps on her points first, then the spin; bows after (opening).
-- banshee (spire, 98): wail swells 40 ticks, a ring to jump; strike her in the swell to stop it.
+- banshee (spire, 98): wail swells 40 ticks, a ring to jump; strike her in the swell to stop it. **Now 98, ok:** her wail in a fan of three, then, marked at his feet, two rings low down one after the other: jump, jump.
 - chorister (chapel, 98): sings with others: two together at two heights; clap for one who comes near.
 - flagellant (chapel, 98): the more it is hurt the quicker it lashes; struck in the frenzy it falls.
 - herald (stacks, 98): 7%, no answer to the blast: 34 ticks, aimed where he stands and held there.
@@ -280,13 +282,13 @@ Clean; only if quick:
 - lanternghost (stacks, 98): the light goes out before the shaft; swing round it.
 - mirror (mirrors, 98): one attack: shows him, then bursts the way he did not go; one light blow lands on wood.
 - rollingbust (cloister, 98): rolls to a wall, bounces, stands on its neck 40 ticks.
-- spithead (undercroft, 98): one shot high, one low, on a beat; turns away after three.
+- spithead (undercroft, 98): one shot high, one low, on a beat; turns away after three. **Now 94, ok:** one in the air to step off, one straight at his face to duck.
 - acidjelly (lab, 100): spits up (mortar) and lashes near; acid pools with a gap.
 - armoire (stacks, 100): the doors open before what it throws; topple marked, then on its face 50 ticks.
 - bellhead (chapel, 100): falls where its shadow is; the ring runs out along the floor (jump).
 - bonearcher (road, 100): straight, high, rain: in that order when he stands, broken when he moves.
 - bonecrawler (ossuary, 100): lies as litter until he is past, lunges at his heels.
-- bonegiant (ossuary, 100): smash held, stuck in the floor 40 ticks: climb-high hits to the skull then.
+- bonegiant (ossuary, 100): smash held, stuck in the floor 40 ticks: climb-high hits to the skull then. **Now 100, ok:** the smash leaves the club in the floor 44 ticks and him bent over it.
 - bonesabre (armoury, 100): salute, lunge, fleche: the fleche carries it past him (opening).
 - boneshield (ossuary, 100): shield up while he is in front; gbreak after two turned blows; back open after the slam.
 - bonespear (armoury, 100): thrust high, fell low, thrustUp for a jump: one answer each.
@@ -295,7 +297,7 @@ Clean; only if quick:
 - candelabrum (chapel, 100): puts its lights out one by one as shots: with none it runs at him.
 - candlepage (stacks, 100): flick, flare, swing: gutters after three.
 - convict (undercroft, 100): one attack: the ball swung round (step in), thrown and dragged back (comeback).
-- corpsecandle (ossuary, 100): one attack: circles, dips, dives; put out by a blow it lights again elsewhere.
+- corpsecandle (ossuary, 100): one attack: circles, dips, dives; put out by a blow it lights again elsewhere. **Now 100, ok:** goes by, gathers itself and comes back at him once, then rests.
 - crownhead (spire, 100): throws the crown (comeback): bare until it has it back.
 - doll (mirrors, 100): flops as if broken, lunges when he turns his back.
 - emberskull (ossuary, 100): dash windup 17 to 20; leaves a line of fire behind it that dies out from its start.
@@ -310,84 +312,86 @@ Clean; only if quick:
 - marionette (stacks, 100): hoisted up out of reach, comes down kicking on a mark; cut the strings from above.
 - pillory (cloister, 100): charges with the frame, stuck in the wall.
 - plaguebeak (stacks, 100): dive, stuck by the beak 36 ticks (swoop).
-- putto (cloister, 100): swoop, then hides behind the nearest thing; giggles where it is.
-- quicksilver (lab, 100): idle half: rush, split, rush from the other side, join (opening at the join).
-- rug (keep, 100): wrap windup 17 to 20: ripples toward him; rolled up it hops away (opening).
+- putto (cloister, 100): swoop, then hides behind the nearest thing; giggles where it is. **Now 100, ok:** swoops, giggles, turns over and comes back the way it went, once.
+- quicksilver (lab, 100): idle half: rush, split, rush from the other side, join (opening at the join). **Now 100, ok:** the split no longer comes undone at the first blow.
+- rug (keep, 100): wrap windup 17 to 20: ripples toward him; rolled up it hops away (opening). **Now 100, ok:** ripples and slips under him before it wraps.
 - seamstress (stacks, 100): bobbin rolls out and back on its thread (comeback); snip when it is taut.
 - starveling (undercroft, 100): goes for a man who drinks; leap, then gnaws the floor if it missed.
-- wailmask (chapel, 100): one attack: weeps a pool, wails across it.
-- wraith (oubliette, 100): goes through the wall and out at his back with a rune.
+- wailmask (chapel, 100): one attack: weeps a pool, wails across it. **Now 100, ok:** weeps when it is truly over him; every third time it comes down before his face and goes through him wailing.
+- wraith (oubliette, 100): goes through the wall and out at his back with a rune. **Now 100, ok:** behind him the first time, before him the next; a mark on the floor shows which.
 
 ## Bundle E: Constructs, casters, the elements and the deep
 
 66 kinds, 32 flagged (DULL 16, TOOTHLESS 6, UNFAIR 9, SPONGE 13, STATUE 1). Files: `constructs` (14), `casters` (14), `demons` (12), `deep` (13), `frost` (13)
 
-- **cistocto** (aqueduct, 0, `src/foes/deep.js`) DULL TOOTHLESS SPONGE STATUE: one attack; idle 66%; 0% of his life a minute; 99 blows; it never moves. → 99 blows, 0%: never moves and never hurts: arms out of the water at marks, one after another; strike an arm to hurt it.
-- **shardling** (observatory, 33, `src/foes/redo/shardling.js`) DULL TOOTHLESS: idle 90%; 16% of his life a minute. → 16%: rolls, sticks, shards out; the pieces come together again if left.
-- **hellhound** (foundry, 37, `src/foes/demons.js`) DULL UNFAIR: one attack; idle 80%; air after 9. → one attack, no answer to the leap: windup 24, two leaps with a skid between.
-- **stormcaller** (observatory, 39, `src/foes/redo/stormcaller.js`) DULL TOOTHLESS: one attack; falls before it acts 63%. → stake in the floor draws the bolt: knock it down.
-- **stormeel** (aqueduct, 45, `src/foes/deep.js`) DULL TOOTHLESS: no attack seen; 4% of his life a minute. → no attack seen, 4%: charges the water: a hum 30 ticks, then out along a line.
-- **gearspider** (foundry, 46, `src/foes/redo/gearspider.js`) DULL UNFAIR: idle 48%; leap after 16; rear after 15. → leap windup 16 to 20, over him to the other wall; stab under itself.
-- **sawcart** (foundry, 49, `src/foes/constructs.js`) DULL UNFAIR: no attack seen; walk after 0. → one attack: contact on rails: runs to the end, sparks, comes back faster; stops dead when struck three times.
-- **bombard** (armoury, 50, `src/foes/constructs.js`) DULL SPONGE: one attack; 10 blows. → one attack, never beaten: rolls after each shot, the shell bounces once (walk under), swabs out 60 ticks.
-- **bellauto** (clock, 56, `src/foes/constructs.js`) DULL SPONGE: one attack; 9 blows. → one attack: rings a ring to jump; rings twice every third time (twice).
-- **pitgargoyle** (keep, 56, `src/foes/demons.js`) DULL SPONGE: idle 54%; 9 blows. → 0%, swoop after 1: perched, a rune 28 ticks, stuck where it lands.
-- **lashtoad** (conservatory, 60, `src/foes/redo/lashtoad.js`) DULL: idle 67%. → tongue pulls him in; croak before the leap.
-- **astrologer** (observatory, 65, `src/foes/redo/astrologer.js`) DULL: one attack. → one attack, hard to win: stars fall in a constellation he can learn; rest 60.
-- **turret** (armoury, 65, `src/foes/constructs.js`) DULL: one attack. → one attack: turns slowly, a sightline, three shots, cools 60.
-- **augur** (observatory, 71, `src/foes/redo/augur.js`) DULL: one attack. → murder of crows from the side he looks at.
-- **bellhermit** (aqueduct, 71, `src/foes/deep.js`) DULL: one attack. → 0%, one attack: goes into the bell (guard), comes out under him; ring to jump.
-- **icewraith** (observatory, 71, `src/foes/redo/icewraith.js`) DULL: one attack. → icicle from above on a mark, attack at chest height: never together.
-- **illusionist** (mirrors, 74, `src/foes/redo/illusionist.js`) TOOTHLESS: falls before it acts 63%. → three of him, one casts a shadow: hard to win: two only, and they never shoot together.
-- **glacialknight** (observatory, 75, `src/foes/frost.js`) UNFAIR SPONGE: charge after 4; 14 blows. → charge after 1: a stamp 30 ticks first; ice wall behind him that a heavy breaks.
-- **pendulum** (clock, 78, `src/foes/constructs.js`) UNFAIR: walk after 0; idle after 0; hurt after 0. → contact on a clock: honest; let it hurt only in its middle third.
-- **thurifer** (keep, 82, `src/foes/redo/thurifer.js`) UNFAIR: circle after 0. → circle after 0: contact only on the censer, not on him; swing when he stands still.
-- **irongolem** (armoury, 83, `src/foes/constructs.js`) SPONGE: 15 blows. → 0%, never beaten: launch marked, bolt high, quake to jump; winds down after the third.
-- **crystalspider** (observatory, 84, `src/foes/frost.js`) TOOTHLESS: falls before it acts 100%. → no attack seen: shoots a thread that freezes a path, runs along it at him.
-- **auroraserpent** (observatory, 85, `src/foes/frost.js`) SPONGE: 9 blows. → one attack: an S through the air he must read; body harmless, head live.
-- **anvilhead** (armoury, 87, `src/foes/constructs.js`) SPONGE: 12 blows. → leap on a mark, stuck; ram to a wall.
-- **barnacleknight** (aqueduct, 87, `src/foes/deep.js`) SPONGE: 11 blows. → hook then lift; guard shut like a shell, bash opens it.
-- **brassgolem** (clock, 87, `src/foes/constructs.js`) SPONGE: 12 blows. → vents steam after three blows: the opening and the danger.
-- **merrow** (aqueduct, 88, `src/foes/redo/merrow.js`) UNFAIR: drop after 1. → drop after 1: a splash above 24 ticks before.
-- **gillwretch** (aqueduct, 90, `src/foes/redo/gillwretch.js`) UNFAIR: air after 15. → slides on its belly after the leap: stuck there.
-- **chainfiend** (keep, 93, `src/foes/demons.js`) SPONGE: 14 blows. → hook pulls, wheel to jump, sweep: not more than two running.
-- **hellknight** (spire, 93, `src/foes/demons.js`) SPONGE: 13 blows. → attack needs an answer: windup 34; three-blow phrase, then on one knee 45.
-- **snowgolem** (observatory, 93, `src/foes/frost.js`) SPONGE: 13 blows. → loses an arm as it throws it; rolled snow grows as it comes.
-- **rimescholar** (observatory, 96, `src/foes/redo/rimescholar.js`) UNFAIR: no answer to ~volley (36%). → never beaten: three spells in one order (fan, bolt, freeze), 50 ticks after freeze.
+**Now: 3 of the 32 still flagged (augur, astrologer, stormcaller), and lichpriest from the clean ones, all DULL "one attack", none of them true**: their second spell (crows, falling stars, stake and arc, chain) hurts through `F.hurt`, which the tool does not count as an attack. The numbers above are from before. 53 of the 66 kinds were changed, hexer, apprentice and cultist measured and left as they were; the other 10, clean before and all remade kinds, were neither changed nor measured again.
+
+- **cistocto** (aqueduct, 0, `src/foes/deep.js`) DULL TOOTHLESS SPONGE STATUE: one attack; idle 66%; 0% of his life a minute; 99 blows; it never moves. → 99 blows, 0%: never moves and never hurts: arms out of the water at marks, one after another; strike an arm to hurt it. **Now 94, ok:** spits ink on two marks at a time, creeps along the vault till it is over him, lets go (marked), lies in a heap, and walks after him.
+- **shardling** (observatory, 33, `src/foes/redo/shardling.js`) DULL TOOTHLESS: idle 90%; 16% of his life a minute. → 16%: rolls, sticks, shards out; the pieces come together again if left. **Now 100, ok:** no longer stands at his feet doing nothing: bristles where it is or trots off for a run at him.
+- **hellhound** (foundry, 37, `src/foes/demons.js`) DULL UNFAIR: one attack; idle 80%; air after 9. → one attack, no answer to the leap: windup 24, two leaps with a skid between. **Now 94, ok:** first along the floor through him, all fire (jump), then turned and at his throat, then it stands and blows.
+- **stormcaller** (observatory, 39, `src/foes/redo/stormcaller.js`) DULL TOOTHLESS: one attack; falls before it acts 63%. → stake in the floor draws the bolt: knock it down. **Now 58, DULL:** three spells, then breathless for 58 ticks; the stake draws the bolt. (Bolt and arc tell by F.hurt: the tool sees one attack.)
+- **stormeel** (aqueduct, 45, `src/foes/deep.js`) DULL TOOTHLESS: no attack seen; 4% of his life a minute. → no attack seen, 4%: charges the water: a hum 30 ticks, then out along a line. **Now 100, ok:** hums 34 ticks with a line drawn through him, is that line, then hangs like a wet rope.
+- **gearspider** (foundry, 46, `src/foes/redo/gearspider.js`) DULL UNFAIR: idle 48%; leap after 16; rear after 15. → leap windup 16 to 20, over him to the other wall; stab under itself. **Now 100, ok:** every other leap goes clean over him and lands with its picks up; the picks stick.
+- **sawcart** (foundry, 49, `src/foes/constructs.js`) DULL UNFAIR: no attack seen; walk after 0. → one attack: contact on rails: runs to the end, sparks, comes back faster; stops dead when struck three times. **Now 100, ok:** revs, runs the saw to the wall, buckles; three blows as it comes jam the wheel.
+- **bombard** (armoury, 50, `src/foes/constructs.js`) DULL SPONGE: one attack; 10 blows. → one attack, never beaten: rolls after each shot, the shell bounces once (walk under), swabs out 60 ticks. **Now 89, ok:** one ball lobbed on a mark, the next rolled along the floor (jump); swabbed out after each. (Both use one clip, so the tool counts one attack.)
+- **bellauto** (clock, 56, `src/foes/constructs.js`) DULL SPONGE: one attack; 9 blows. → one attack: rings a ring to jump; rings twice every third time (twice). **Now 98, ok:** rings once, twice the third time, then hops and tolls both ways along the floor.
+- **pitgargoyle** (keep, 56, `src/foes/demons.js`) DULL SPONGE: idle 54%; 9 blows. → 0%, swoop after 1: perched, a rune 28 ticks, stuck where it lands. **Now 100, ok:** 28 ticks over the mark, and its claws go into the floor: 50 ticks.
+- **lashtoad** (conservatory, 60, `src/foes/redo/lashtoad.js`) DULL: idle 67%. → tongue pulls him in; croak before the leap. **Now 100, ok:** sits and lets him come: the tongue first, and it hauls him to where the croak is.
+- **astrologer** (observatory, 65, `src/foes/redo/astrologer.js`) DULL: one attack. → one attack, hard to win: stars fall in a constellation he can learn; rest 60. **Now 63, DULL:** three stars in a pattern that does not change; then he rests. (Stars tell by F.hurt: the tool sees one attack.)
+- **turret** (armoury, 65, `src/foes/constructs.js`) DULL: one attack. → one attack: turns slowly, a sightline, three shots, cools 60. **Now 100, ok:** three aimed, then a fan of five; shuts on a hand that comes near.
+- **augur** (observatory, 71, `src/foes/redo/augur.js`) DULL: one attack. → murder of crows from the side he looks at. **Now 57, DULL:** after the murder of crows it waits for its birds. (The flock tells by F.hurt: the tool sees one attack.)
+- **bellhermit** (aqueduct, 71, `src/foes/deep.js`) DULL: one attack. → 0%, one attack: goes into the bell (guard), comes out under him; ring to jump. **Now 100, ok:** tolls along the floor, or shuts itself in the bell and spins at him; comes out dizzy.
+- **icewraith** (observatory, 71, `src/foes/redo/icewraith.js`) DULL: one attack. → icicle from above on a mark, attack at chest height: never together. **Now 100, ok:** holds the icicle over its mark; never together with the shards.
+- **illusionist** (mirrors, 74, `src/foes/redo/illusionist.js`) TOOTHLESS: falls before it acts 63%. → three of him, one casts a shadow: hard to win: two only, and they never shoot together. **Now 94, ok:** one double only, and it casts nothing.
+- **glacialknight** (observatory, 75, `src/foes/frost.js`) UNFAIR SPONGE: charge after 4; 14 blows. → charge after 1: a stamp 30 ticks first; ice wall behind him that a heavy breaks. **Now 100, ok:** three stamps before the run, only the lance's length hurts (under or over); a wall leaves him dazed.
+- **pendulum** (clock, 78, `src/foes/constructs.js`) UNFAIR: walk after 0; idle after 0; hurt after 0. → contact on a clock: honest; let it hurt only in its middle third. **Now 100, ok:** measures the floor with three swings a beat apart and hurts at no other time.
+- **thurifer** (keep, 82, `src/foes/redo/thurifer.js`) UNFAIR: circle after 0. → circle after 0: contact only on the censer, not on him; swing when he stands still. **Now 100, ok:** the censer hurts, not the man; the whirl is told.
+- **irongolem** (armoury, 83, `src/foes/constructs.js`) SPONGE: 15 blows. → 0%, never beaten: launch marked, bolt high, quake to jump; winds down after the third. **Now 97, ok:** a fist at his head, the next at his shins, each home again; after three its spring is down for 76 ticks.
+- **crystalspider** (observatory, 84, `src/foes/frost.js`) TOOTHLESS: falls before it acts 100%. → no attack seen: shoots a thread that freezes a path, runs along it at him. **Now 100, ok:** lets itself down on a mark; cut on its thread it lands on its back; then skitters along the floor.
+- **auroraserpent** (observatory, 85, `src/foes/frost.js`) SPONGE: 9 blows. → one attack: an S through the air he must read; body harmless, head live. **Now 94, ok:** only the head hurts: held back, then an S across the room, to be read.
+- **anvilhead** (armoury, 87, `src/foes/constructs.js`) SPONGE: 12 blows. → leap on a mark, stuck; ram to a wall. **Now 100, ok:** leaps on a mark and its head sticks; butts from wall to wall.
+- **barnacleknight** (aqueduct, 87, `src/foes/deep.js`) SPONGE: 11 blows. → hook then lift; guard shut like a shell, bash opens it. **Now 100, ok:** shoulders in from afar; the anchor holds in the floor 44 ticks.
+- **brassgolem** (clock, 87, `src/foes/constructs.js`) SPONGE: 12 blows. → vents steam after three blows: the opening and the danger. **Now 100, ok:** three blows and it vents (get off it), then stands empty; a stoked ram.
+- **merrow** (aqueduct, 88, `src/foes/redo/merrow.js`) UNFAIR: drop after 1. → drop after 1: a splash above 24 ticks before. **Now 100, ok:** 24 ticks of a splash marked before the drop.
+- **gillwretch** (aqueduct, 90, `src/foes/redo/gillwretch.js`) UNFAIR: air after 15. → slides on its belly after the leap: stuck there. **Now 100, ok:** crouches 22; its slide leaves it beached.
+- **chainfiend** (keep, 93, `src/foes/demons.js`) SPONGE: 14 blows. → hook pulls, wheel to jump, sweep: not more than two running. **Now 100, ok:** runs in under the chain; over, then along the floor, never a third: then it gathers all that chain, 58 ticks.
+- **hellknight** (spire, 93, `src/foes/demons.js`) SPONGE: 13 blows. → attack needs an answer: windup 34; three-blow phrase, then on one knee 45. **Now 100, ok:** one long stroke, two when he is hurt, and then on one knee over the sword.
+- **snowgolem** (observatory, 93, `src/foes/frost.js`) SPONGE: 13 blows. → loses an arm as it throws it; rolled snow grows as it comes. **Now 100, ok:** rolls two halves of its arm along the floor (jump, jump); stands without it.
+- **rimescholar** (observatory, 96, `src/foes/redo/rimescholar.js`) UNFAIR: no answer to ~volley (36%). → never beaten: three spells in one order (fan, bolt, freeze), 50 ticks after freeze. **Now 100, ok:** slower lances with room between, a rest after the ice.
 
 Clean; only if quick:
 
 - furnace (armoury, 94): doors open: lob and roar, and only then can it be hurt well; shut between.
-- haemomancer (chapel, 94): pays with his own life for the big one; transfuse can be cut.
+- haemomancer (chapel, 94): pays with his own life for the big one; transfuse can be cut. **Now 98, ok:** the pool costs him his breath as well as his blood: 52 ticks.
 - hexer (chapel, 94): the hex slows his swing until he strikes her.
-- lichpriest (chapel, 94): chain from grave to grave: marks first.
-- scribe (stacks, 94): one attack: writes the word, three letters at three heights; ink blot on the floor.
-- alchemist (lab, 98): two flasks that meet: one alone does little.
+- lichpriest (chapel, 94): chain from grave to grave: marks first. **Now 65, DULL:** no breath after the chain. (The chain tells by F.hurt: the tool sees one attack.)
+- scribe (stacks, 94): one attack: writes the word, three letters at three heights; ink blot on the floor. **Now 94, ok:** the word written, he has no breath left: 52 ticks. (The word tells by F.hurt, so the tool sees one attack.)
+- alchemist (lab, 98): two flasks that meet: one alone does little. **Now 100, ok:** no breath after the volatile flask: 52 ticks.
 - apprentice (chapel, 98): half his spells backfire: which one shows in the colour of the flame.
 - gremlin (lab, 98): steals his swing's rhythm: hops back out of the first, bites after it.
-- temptress (keep, 98): a kiss drawn slowly to him, turns if he turns; curse on a mark.
-- angler (aqueduct, 100): one attack: the light first, the jaws behind it: strike the light and it comes blind.
-- astronomer (observatory, 100): names a star: the flare falls where the last one fell plus one step.
-- biledemon (lab, 100): spits, then breath from the ground up; bump for one beside it.
-- bloat (aqueduct, 100): bursts where it dies: kick it at the others.
-- bosun (aqueduct, 100): whistle calls the wave; javelin from far, two only.
-- claygolem (lab, 100): mends itself with clay from the floor if left alone; slam, then a slow fist up.
+- temptress (keep, 98): a kiss drawn slowly to him, turns if he turns; curse on a mark. **Now 98, ok:** twice she is not there; the third time she has no breath for it (64 ticks). One kiss straight, then a pair, over and under.
+- angler (aqueduct, 100): one attack: the light first, the jaws behind it: strike the light and it comes blind. **Now 100, ok:** its lantern struck out, it goes blind and jaws first to where he was, then stands dazed.
+- astronomer (observatory, 100): names a star: the flare falls where the last one fell plus one step. **Now 100, ok:** three stones, a step apart to one side, the signs lit in that order: go the other way.
+- biledemon (lab, 100): spits, then breath from the ground up; bump for one beside it. **Now 98, ok:** the lumps walk away from him, the next time toward him; then the belly hangs empty (54 ticks).
+- bloat (aqueduct, 100): bursts where it dies: kick it at the others. **Now 100, ok:** struck while it swells it is let down and whistles off backward, no spines.
+- bosun (aqueduct, 100): whistle calls the wave; javelin from far, two only. **Now 100, ok:** a harpoon in a long arc, the next flat along a drawn line at his shins (jump), then he fetches another.
+- claygolem (lab, 100): mends itself with clay from the floor if left alone; slam, then a slow fist up. **Now 96, ok:** heaves up and stamps: be in the air when it lands.
 - clockowl (clock, 100): dive, sweep, and a cuckoo's peep before each.
 - clocksoldier (clock, 100): one attack: marches, halts, turns, aims, fires: a drill of 90 ticks he can learn; bayonet rush close.
 - coil (lab, 100): one attack: charges up three ticks he can hear, arcs to the nearest metal; dead 40 ticks after.
-- comet (observatory, 100): no attack seen: comes across the sky on a sightline 40 ticks, shatters; slow core left behind.
+- comet (observatory, 100): no attack seen: comes across the sky on a sightline 40 ticks, shatters; slow core left behind. **Now 100, ok:** stands and burns white, its road drawn, then takes it.
 - cultist (chapel, 100): breath near, lob far; the mantle guards him while the next one speaks.
-- firefiend (foundry, 100): burns brighter before the flare; walks through its own fire toward him.
-- frostarcher (observatory, 100): arrow, ice where it lands, slides on it herself.
-- frostmoth (observatory, 100): one attack: dust that slows, then a dive at the slowed.
-- homunculus (lab, 100): windup 17 to 20; clings, thrown off by a hop.
-- hornbrute (foundry, 100): rush windup 16 to 34, horns stuck in the wall.
+- firefiend (foundry, 100): burns brighter before the flare; walks through its own fire toward him. **Now 100, ok:** whip; behind it, the whip comes round once more; then it gutters low (52 ticks). Far off, the wandering flame.
+- frostarcher (observatory, 100): arrow, ice where it lands, slides on it herself. **Now 100, ok:** every third shot goes up and comes down as two, on marks.
+- frostmoth (observatory, 100): one attack: dust that slows, then a dive at the slowed. **Now 100, ok:** dust, then a stoop on a mark that leaves it fluttering.
+- homunculus (lab, 100): windup 17 to 20; clings, thrown off by a hop. **Now 100, ok:** claws up 20 ticks first.
+- hornbrute (foundry, 100): rush windup 16 to 34, horns stuck in the wall. **Now 100, ok:** paws the floor 34 ticks; its horns stay in the wall 72.
 - imp (lab, 100): shoots, blinks behind, breath; dizzy after two blinks.
-- lamprey (aqueduct, 100): holds on until he turns twice.
+- lamprey (aqueduct, 100): holds on until he turns twice. **Now 100, ok:** slithers flat along the floor (jump) and is left with its mouth on the stones.
 - retortimp (lab, 100): one attack, idle most: throws, runs to refill, drinks its own once in a while (bigger).
 - rimewolf (observatory, 100): breath low, leap over it.
 - sleetsprite (observatory, 100): one attack: three in turn, the middle one held back.
-- sluicecrab (aqueduct, 100): one attack: walks sideways, one claw guards, the other strikes; on its back after a heavy.
-- starwisp (observatory, 100): dart in a star's five lines; the last is long.
-- tidepriest (aqueduct, 100): nova to jump; spikes marked in a row.
+- sluicecrab (aqueduct, 100): one attack: walks sideways, one claw guards, the other strikes; on its back after a heavy. **Now 100, ok:** comes side on; a heavy blow has it on its back for 64 ticks.
+- starwisp (observatory, 100): dart in a star's five lines; the last is long. **Now 100, ok:** the points of a star: two short lines and a long one, then it hangs burnt low.
+- tidepriest (aqueduct, 100): nova to jump; spikes marked in a row. **Now 100, ok:** every other time the tide comes in: four spouts in a row from him outward.
 - witch (observatory, 100): flies past dropping one flask, dives, tumbles off her broom if struck in the dive.

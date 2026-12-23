@@ -28,7 +28,7 @@ export default {
         e.state = 'idle'; F.anim(e, 'idle'); e.cd--;
         if (hears(e, F, 74, 0.45)) { e.guardCd = F.irnd(320, 460); go(e, 'cup', F, 'cup'); F.sfx('tick'); return; }
         if (e.cd <= 0 && ad < 54 && Math.abs(F.dy(e)) < 40) { F.face(e); go(e, 'swell', F, 'attack'); F.telegraph(e, 'glint', 24, { hold: false, tip: [0, -30] }); return; }
-        if (e.coughCd <= 0 && ad > 60 && ad < 172 && Math.abs(F.dy(e)) < 30 && F.seen(e, -10)) { if (F.claimToken(e, 1, 90, 'ranged')) { e.coughCd = F.irnd(130, 210); F.face(e); e.hurt = LOW; go(e, 'cough', F, 'cough'); } else e.coughCd = 30; }
+        if (e.coughCd <= 0 && ad > 60 && ad < 210 && Math.abs(F.dy(e)) < 30 && F.seen(e, -10)) { if (F.claimToken(e, 1, 90, 'ranged')) { e.coughCd = F.irnd(130, 210); F.face(e); e.hurt = LOW; go(e, 'cough', F, 'cough'); } else e.coughCd = 30; }
         return;
       case 'swell':
         if (i === 1) e.hurt = FAT;

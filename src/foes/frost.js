@@ -148,10 +148,10 @@ const kinds = scored({
       if (e.state === 'attack') {
         if (once(e, F) >= 0) {
           const side = F.rnd() < 0.5 ? -1 : 1, top = F.G.cam.y - 24;
-          for (const off of [0, side * 54]) {
-            const gx = F.p.x + off, gy = F.floorAt(gx, F.p.y - 30, F.p.y + 60); if (gy === null) continue;
-            show(e, F, 'sigil', gx, gy, { life: 35 });
-            const sx = gx - e.face * (gy - top) * 0.4, T = 32; missile(e, F, 'meteor', { x: sx, y: top, vx: (gx - sx) / T, vy: (gy - 6 - top) / T, ghost: true, r: 7, life: T, dmg: F.st(e).atk,
+          for (let i = 0; i < 3; i++) {   // three stones, walking off to one side a step at a time: the signs show which, so go the other way
+            const gx = F.p.x + side * i * 50, gy = F.floorAt(gx, F.p.y - 30, F.p.y + 60); if (gy === null) continue;
+            show(e, F, 'sigil', gx, gy, { life: 35 + i * 13 });
+            const sx = gx - e.face * (gy - top) * 0.4, T = 32 + i * 13; missile(e, F, 'meteor', { x: sx, y: top, vx: (gx - sx) / T, vy: (gy - 6 - top) / T, ghost: true, r: 7, life: T, dmg: F.st(e).atk,
               onEnd: (q, FF) => { FF.shake(3); FF.spawnFx('burst_big', q.x, q.y); FF.debris(q.x, q.y, 6, ['#141640', '#444e6a', '#9a92d6', '#fff8de']); } });
             F.sfx('cast');
           }

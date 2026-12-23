@@ -149,7 +149,7 @@ export default {
     // its neck out along the floor
     e.box = e.face > 0 ? [e.x - 9, e.y - 40, 82, 40] : [e.x - 73, e.y - 40, 82, 40];
     if (e.tm < 30) return pose(e, F, 4);
-    if (F.done(e)) { e.box = null; e.cd = F.irnd(26, 46); go(e, 'idle', F, 'idle'); }
+    if (F.done(e)) { e.box = null; e.cd = F.irnd(10, 26); go(e, 'idle', F, 'idle'); }
   },
 
   // ---- the thorn lash: a bramble cane coiled up out of the floor. It rears back over itself and lashes out low, at his
@@ -160,7 +160,7 @@ export default {
     if (e.state === 'idle') {
       F.anim(e, 'idle'); F.face(e); if (--e.cd > 0 || Math.abs(p.y - e.y) >= 30 || !F.seen(e, 0)) return;
       if (ad < 92) { e.way = e.did ? (e.way || 0) + 1 : 0; e.back = false; go(e, 'lash', F, 'attack'); F.sfx('rise'); }
-      else if (ad < 200 && F.claimToken(e, 1, 90, 'ranged')) { go(e, 'flick', F, 'attack'); F.sfx('rise'); }
+      else if (ad < 280 && F.claimToken(e, 1, 90, 'ranged')) { go(e, 'flick', F, 'attack'); F.sfx('rise'); }
       return;
     }
     const f = F.frame(e), w = 26;
@@ -174,9 +174,9 @@ export default {
       }
     } else if (f === 3 && !e.fired) {   // the thorn
       e.fired = true; e.high = !e.high; const vx = e.face * 3.3; F.sfx('shot');
-      F.shoot(e, { x: e.x + e.face * 40, y: e.y - (e.high ? 12 : 46), vx, vy: 0, frames: BARB[dirIdx(vx, 0, 16)], r: 4, life: 80, parry: true });
+      F.shoot(e, { x: e.x + e.face * 40, y: e.y - (e.high ? 12 : 46), vx, vy: 0, frames: BARB[dirIdx(vx, 0, 16)], r: 4, life: 96, parry: true });
     }
-    if (F.done(e)) { F.releaseToken(e); e.fired = false; e.cd = e.state === 'flick' ? F.irnd(34, 60) : F.irnd(28, 50); go(e, 'idle', F, 'idle'); }
+    if (F.done(e)) { F.releaseToken(e); e.fired = false; e.cd = e.state === 'flick' ? F.irnd(14, 34) : F.irnd(14, 30); go(e, 'idle', F, 'idle'); }
   },
 
   // ---- the walking yew. Below half life at the ford it alternates the overhead
@@ -251,7 +251,7 @@ export default {
     const ad = Math.abs(dx);
     if (e.state === 'idle') {
       F.anim(e, 'idle'); F.face(e);
-      if (--e.cd <= 0 && ad < 220 && F.seen(e, 0) && F.claimToken(e, 1, 160, 'ranged')) { e.gob = 0; e.near = ad < 40; go(e, 'spit', F, 'attack'); }
+      if (--e.cd <= 0 && ad < 290 && F.seen(e, 0) && F.claimToken(e, 1, 160, 'ranged')) { e.gob = 0; e.near = ad < 40; go(e, 'spit', F, 'attack'); }
       return;
     }
     if (e.state === 'spit') {
@@ -264,7 +264,7 @@ export default {
       if (F.done(e)) { e.fired = false; F.releaseToken(e); go(e, 'spent', F, 'idle'); }
       return;
     }
-    if (e.tm < 54) { F.anim(e, 'idle'); if (e.tm === 12) F.sfx('squelch'); } else { e.cd = F.irnd(20, 44); go(e, 'idle', F, 'idle'); }   // it drinks
+    if (e.tm < 46) { F.anim(e, 'idle'); if (e.tm === 12) F.sfx('squelch'); } else { e.cd = F.irnd(4, 18); go(e, 'idle', F, 'idle'); }   // it drinks
   },
 
   // ---- the tumble bramble: a ball of dead thorny canes that bounds along the floor. It squats on landing and, near
@@ -315,7 +315,7 @@ export default {
           else { F.releaseToken(e); go(e, 'spent', F, 'idle'); }
         }
         return;
-      case 'spent': F.anim(e, 'idle'); if (e.tm >= 26) { e.cd = F.irnd(22, 46); go(e, 'idle', F, 'idle'); }
+      case 'spent': F.anim(e, 'idle'); if (e.tm >= 26) { e.cd = F.irnd(6, 22); go(e, 'idle', F, 'idle'); }
     }
   },
 

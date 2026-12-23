@@ -169,8 +169,26 @@ has a partner**. Then:
 
 ## 7. Scenarios
 
-`src/scenario.js` (its header lists the kinds). A scenario is an event: once on the first visit, now and then after. It says what to do in one line, can be won in under 75 seconds, changes the
-room while it lasts, asks for something a plain fight does not, and pays. Never two sealed rooms side by side, four an area at most, a kind never twice running.
+`src/scenario.js` runs them (its header and `src/scengames.js`'s say how each kind goes), `src/scenbook.js` says which room has which. A scenario is an event: once on the first
+visit, now and then after, and again on his next three visits if he lost it. The laws:
+
+1. **One line says what to do**, and one rule is its own: take that rule away and only a fight is left, so it is not a scenario.
+2. **His feet as much as his sword.** Of the twenty-two kinds nine can be won without a kill.
+3. **It ends on its height, inside 75 seconds.** The last part is the hardest or the strangest, never a wait.
+4. **Everything is told.** What comes out shows where first, never within 150 px of him or of the way he came in by; the first two seconds are quiet.
+5. **Losing is fair and cheap.** It costs the prize and the doors open. What the castle itself does to him (a falling stone, a bolt, his own shadow) leaves him the last of his life.
+6. **Skill pays.** Not once touched, the purse is doubled; the better way (sparing the champion, playing the wager on, a third glass of sand) pays better than the safe one.
+7. Two to four an area, never two sealed rooms side by side, a kind never twice running, a new kind first in a roomy place.
+
+| What it asks | Kinds |
+|---|---|
+| kill well | ambush (the captain), hunt (run him down), duel (four touches), dance (they move when he moves), procession (stop the bier) |
+| hold a place | vigil (the ring of light), ward (the thing kept), nests (before they ripen) |
+| go somewhere | flight (sand glasses), keystone (run from the fall), tide (up from the water), lost (lead the soul), souls (carry the lights) |
+| read it | sigils (the stone that burns), snuff (cut the spark), toll (strike while it sounds), breath (which one is alive), wager (follow the purse), volley (leap or duck), shadow (his own path) |
+| catch it | thief (cut it off), kindle (the brand before it dies) |
+
+`node tools/check_scen.mjs` and `node tools/scen_play.mjs all` hold them to it.
 
 ## 8. Before it is done
 

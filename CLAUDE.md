@@ -215,9 +215,13 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`; kinds in its header): ambush, vigil, snuff, hunt, kindle, toll, ward, nests,
-  sigils, flight. First visit and one in fifteen after; doors lock red, a notice says what to do, `src/marks.js` marks what
-  is left (on screen and at the edge). Never two sealed rooms side by side, at most four an area:
-  `node tools/check_scen.mjs` must report 0 faults.
+  sigils, flight, and the twelve small games of `src/scengames.js`: duel, procession, keystone, souls, tide, lost, shadow, wager,
+  thief, dance, breath, volley. First visit and one in fifteen after (one he lost comes again on his next three visits); doors
+  lock red, a notice says what to do, `src/marks.js` marks what is left (on screen and at the edge). Everything that comes out is told
+  first and never within 150 px of him; failing costs the prize, never the journey. Which room has which: its area's own `r.scen`, changed
+  by `src/scenbook.js` (never in `src/areas/`). Never two sealed rooms side by side, two to four an area, no kind twice running:
+  `node tools/check_scen.mjs` (`--plan`: which rooms are free) must report 0 faults. `node tools/scen_play.mjs <kind|all|kind@room,...> [win|lose|both]`
+  (serve first; `SHOTS=<dir>`) plays each to a win and a loss with a small bot, and all must end as they should.
 - **Whatever hangs, hangs from something**: a rod, chain or pole (`K.pole`) must meet a floor, a ledge, the ceiling, another
   rod or the room's top at its head (or stand on a floor at its foot). `node tools/check_hung.mjs [room id prefix]` lists
   every one that does not; it must report 0 for an area before its PR.

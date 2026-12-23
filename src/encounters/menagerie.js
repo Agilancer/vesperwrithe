@@ -11,7 +11,7 @@ export default {
   menagerie_5a: { why: 'climb: the keepers\' stair, a tick in the straw at its foot and at its head the gallery in three pieces, a moth at the lamp over the breaks', foes: [['tick', 5, 48], ['moth', 16, 14]],
     grid: (r, K) => { K.air(15, 23, 17, 23); } },
   menagerie_5c: { why: 'hunt: down the runs under the low vault, hounds first and their keeper behind them with his javelins; the well to the gate hangs open at the far end', foes: [['hound', 47, 23], ['hound', 43, 23], ['lizjavelin', 33, 23], ['rat', 24, 23], ['rat', 21, 23], ['moth', 106, 9]] },
-  menagerie_56: { why: 'hold: the first lizard sentinel is the butcher, and keeps the killing floor over the yard, his rats and a boar the offal under it; under the stair the two blood drains lie open, and there is a rat between them', foes: [['lizardman', 17, 19], ['rat', 24, 23], ['boar', 29, 23], ['rat', 36, 23], ['rat', 62, 23]],
+  menagerie_56: { why: 'hold: the first lizard sentinel is the butcher, and keeps the killing floor over the yard, his rats and a boar the offal under it; under the stair the two blood drains lie open, and the boar comes at him over them', foes: [['lizardman', 17, 19], ['boar', 28, 23], ['rat', 57, 23], ['rat', 64, 23]],
     grid: (r, K) => { K.air(32, 23, 34, 23).air(39, 23, 41, 23); }, gins: [{ k: 'spikes', x0: 32, x1: 34, y: 24 }, { k: 'spikes', x0: 39, x1: 41, y: 24 }] },
   menagerie_5f: { why: 'climb: the bell tower, whose floors have each lost their middle: a javelin throws across the first break, and over the second is the first harpy', foes: [['crow', 23, 73], ['moth', 32, 59], ['lizjavelin', 5, 48], ['crow', 10, 48], ['harpy', 26, 10]],
     grid: (r, K) => { K.air(21, 48, 23, 48).air(7, 23, 10, 23); } },

@@ -6,6 +6,8 @@
 import { play, stride, backstep, blow, loosed, fr, lob, missile, near, ahead, pbox, keepAt, family, drawBlink, glow } from './_dead.js';
 import { pace, hasAnim } from './_dead.js';
 
+import { show, pays } from './_beats.js';
+
 const BONE = ['#584456', '#8f7c7c', '#c5b59a', '#ebe1c2'], OLD = ['#47292b', '#764f36', '#a5804c', '#cfb376'], ASH = ['#30304a', '#585c7c', '#8e94ac', '#c8cedb'];
 const DEAD = { bloodless: true, bits: BONE, weak: ['crush', 'holy'], resist: ['thrust', 'stab', 'dark'] };
 const K = {
@@ -183,8 +185,9 @@ AI.bonegiant = (e, F) => {
     blow(e, F); const a = F.an(e);
     if (a && a.slam === i && e.fi !== i) { e.fi = i; F.shake(6); F.sfx('thud'); F.spawnFx('dust', e.x + e.face * (e.state === 'smash' ? 56 : 26), e.y - 2); F.spawnFx('dust', e.x + e.face * (e.state === 'smash' ? 40 : 14), e.y - 2); }
     const q = loosed(e, F); if (q) quake(e, F, q[0], e.y);
-    if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(50, 90); } return;
+    if (F.done(e)) { if (e.state === 'smash') { e.state = 'stuck'; e.lie = 44; play(e, F, 'smash'); show(e, F, 7); } else { e.state = 'idle'; e.cd = F.irnd(50, 90); } } return;
   }
+  if (e.state === 'stuck') { show(e, F, 7); if (--e.lie <= 0) { e.state = 'idle'; e.cd = F.irnd(40, 70); } return; }   // the club is in the floor, and he bent over it: up and at him
   F.face(e); e.cd--;
   if (e.cd <= 0 && near(e, F, 80, 70)) { e.state = 'smash'; play(e, F, 'smash'); F.sfx('groan'); return; }
   if (e.cd <= 0 && ad < 220 && Math.abs(F.dy(e)) < 40) { e.state = 'stamp'; play(e, F, 'stamp'); return; }
@@ -343,4 +346,5 @@ AI.boneserpent = {
   },
 };
 
+AI.bonegiant = { think: AI.bonegiant, hit(e, dmg, a, F) { pays(e, F, dmg, a, 0.6); } };
 export default family('bones', 'The Bone Host', K, AI);

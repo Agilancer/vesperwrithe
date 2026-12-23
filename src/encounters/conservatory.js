@@ -13,7 +13,7 @@ export default {
   conservatory_4k: { why: 'hunt: down the thorn walk, a lance of rose at the flue\'s foot, a trap in the way, thistledown over the nettle bed he must hop, brambles rolling after it', foes: [['thistle', 63, 12], ['bramble', 77, 23], ['bramble', 86, 23], ['centipede', 98, 23]] },
   conservatory_4l: { why: 'climb: the dome. Three great leaves throw him up the east glass to the ring walk while the moths cross under the light; or the stair up the west, and a spider let down on its landing. The ring walk itself has two lengths out of it, a moth in the second',
     foes: [['moth', 33, 36], ['moth', 27, 27], ['spider', 26, 2]],
-    grid: (r, K) => { K.plat(28, 30, 33, 'chain').air(25, 23, 28, 23); },
+    grid: (r, K) => { K.plat(28, 30, 33, 'chain').air(25, 23, 27, 23); },
     gins: [{ k: 'bounce', x: 32, y: 46, stuff: 'leaf' }, { k: 'bounce', x: 37, y: 39, stuff: 'leaf' }, { k: 'bounce', x: 29.5, y: 32, stuff: 'leaf', v: 8.6 }] },
   conservatory_4n: { why: 'rest: the dry house between two climbs, warm and shut, with nothing in its hot-bed but thorns; the flue under it is the short way down', calm: 1, foes: [] },
   conservatory_4o: { why: 'cross: the long range. A moth in the vines at the quiet end; a rose that drinks; the first ape sits up on the orchid staging over the lane, a mantis beyond it under the last case', foes: [['moth', 14, 9], ['ape', 73, 19], ['moth', 67, 9], ['mantis', 83, 23]] },
