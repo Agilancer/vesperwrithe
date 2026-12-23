@@ -6,7 +6,7 @@ import { inRect } from '../town_build.mjs';
 import { rect as quad } from '../woods_works.mjs';
 import { tone, blank, loop } from '../town_sky.mjs';
 import { PHOBOS as PH, ARMS } from '../palette.mjs';
-const { sin, cos, abs, max, min, floor, round, PI } = Math, FL = E.flame, BK = PH.black;
+const { sin, cos, abs, max, min, floor, round, PI } = Math, FL = E.flame, BK = PH.black, H = E.hall;
 const m = tone([BK[0], BK[1], ST[0], ST[1], ST[2], ST[3]], 1.9, 2.9), oak = { R: [OAK[0], OAK[0], OAK[1], OAK[2], OAK[3]], b: 1.4, amp: 2, tex: 'none' }, red = { R: [ARMS.crimson[0], ARMS.crimson[1], ARMS.crimson[2]], b: 1.2, amp: 1.6, tex: 'none' };
 const lit = (K, x, y, w, h, z, c = 2) => K.glow(inRect(round(x), round(y), w, h), [x, y, x + w + 1, y + h + 1], (a, b) => (b - round(y) < 1 ? FL[1] : FL[c]), z);
 const merlons = (K, x0, x1, y, z) => { for (let a = x0; a < x1 - 2; a += 8) K.slab(quad(a, y - 6, 5, 7), m.wall, { z, bev: 0.8, t: 0.5 }); };
@@ -24,4 +24,12 @@ export const curtain = () => { const w = 1280, h = 250, P = blank(w, h), K = new
     if (hung) { const A = x0 + 62, B = x1 - 60; K.slab(quad(A + d, y0 - 12, B - A, 20), oak, { z: 14, bev: 1, t: (p) => ((p - A - d) % 7 < 1 ? -0.8 : 0) }); K.slab([[A + d - 4, y0 - 12], [A + d + 3, y0 - 24], [B + d - 3, y0 - 24], [B + d + 4, y0 - 12]], m.roof, { z: 16, bev: 1.6, h: 2.4, t: (p, q) => (q % 4 === 0 ? -0.6 : 0) }); for (let p = A + 10; p < B; p += 24) { K.timber(p + d, y0 + 8, p + d - 6, y0 + 22, 2, oak, { z: 12, wob: 0, rough: 0 }); if (hash(p, 7) > 0.4) lit(K, p + d + 6, y0 - 7, 4, 4, 18, 3); } } }); }
   for (const [x, t, q, o] of D) L((d) => { if (x + d > -80 && x + d < w + 80) drum(K, x + d, t, q, o); });
   K.put(); const J = P.back, full = (a, b) => J.a(((a % w) + w) % w, b); for (let b = h - 1; b > 0; b--) for (let a = 0; a < w; a++) if (full(a, b) && !full(a, b - 1) && !full(a + 1, b - 1) && vnoise(a / 9, 5, 3) > 0.4) J.px(a, b, ST[4]); return J; };
-export const WALLS = { rp_curtain: curtain };
+// the storm's own cloud, torn, coming over fast and low: great dark billows with the moon on their shoulders, their undersides in rags; it covers most of the stars
+export const storm = () => { const w = 1280, h = 190, I = blank(w, h).back; let n0 = 0; const r = () => hash(++n0, 77);
+  for (const [cx, by, L, T] of [[210, 62, 300, 38], [700, 50, 240, 30], [1090, 70, 270, 42], [470, 120, 280, 36], [900, 132, 250, 32], [30, 128, 230, 30], [1240, 178, 260, 26], [330, 184, 270, 28], [760, 182, 230, 24]]) { const B = []; for (let x = -L; x < L;) { const u = x / L, q = max(5, T * (1 - u * u) ** 0.8 * (0.5 + r() * 0.8)); B.push([max(cx - L + q * 1.5, min(cx + L - q * 1.5, cx + x + q * 0.6)), by - q * (0.2 + r() * 0.35), q * 1.55, q]); x += q * (0.8 + r() * 0.6); }
+    const foot = (x) => by + 6 * (vnoise(x / 40, cx) - 0.5) + 5 * (vnoise(x / 9, cx, 2) - 0.5) - 9 * ((x - cx) / L) ** 4;
+    for (let y = floor(by - T * 2); y <= by + 16; y++) for (let x = floor(cx - L); x < cx + L; x++) { const X = ((x % w) + w) % w, F = foot(x); if (y < 0 || y >= h) continue; if (y > F) { if (y < F + 13 && vnoise((x + y) / 17, y / 2.4, floor(cx)) > 0.52 + (y - F) * 0.035) I.px(X, y, H[0]); continue; }
+      let b = null, v = 1; for (const c of B) { const d = ((x - c[0]) / c[2]) ** 2 + ((y - c[1]) / (y > c[1] ? c[3] * 2 : c[3])) ** 2; if (d < 1 && (!b || c[1] > b[1])) { b = c; v = d; } } if (!b) continue;
+      const nx = (x - b[0]) / b[2], ny = (y - b[1]) / b[3], l = nx * 0.4 - ny * 0.9 + (vnoise(x / 13, y / 5, floor(cx)) - 0.5) * 0.7 + (vnoise(x / 5, y / 3, 4) - 0.5) * 0.12; I.px(X, y, l > 0.9 && v > 0.74 ? ST[4] : l > 0.72 && v > 0.5 ? ST[3] : l > 0.4 ? ST[2] : l > 0 ? ST[1] : F - y < 5 ? H[1] : H[0]); } }
+  return I; };
+export const WALLS = { rp_curtain: curtain, rp_storm: storm };

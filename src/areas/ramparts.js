@@ -143,7 +143,7 @@ const ROOM = {
     K.foe('crossbowman', 21, 20).foe('halberdier', 67, 23);   // at the engine; on the east walk
     r.calm = [[23, 0, 78, 23]];   // the barbican's trap, the walk, the breach and the breach's door
     r.scen = { type: 'ward', title: 'THE ENGINE', text: 'THE FIENDS COME FOR THE SPRINGALD. KEEP THEM OFF THE ENGINE.', note: 'KEEP THE SPRINGALD', won: 'THE ENGINE STANDS', lost: 'THE ENGINE IS BROKEN',
-      keep: { x: P(26, 20)[0], y: 20 * TILE, w: 150, h: 84, hp: 14, light: 50 },
+      keep: { x: P(26, 20)[0], y: 20 * TILE, w: 150, h: 84, hp: 14 },
       waves: [[at('halberdier', 8, 23), at('kiterider', 44, 10)], [at('javelineer', 48, 23), at('stormharpy', 10, 12), at('halberdier', 6, 23)], [at('kiterider', 14, 10), at('javelineer', 46, 23)]] };   // from the tower's flank and the east walk, within 24 of the engine; the last the smallest
   },
   // The East Breach: where the curtain's face has peeled away to its heart. From the bastion's door a flight climbs east
@@ -183,8 +183,8 @@ const ROOM = {
   },
   // SET PIECE. The Winch House over the gate: the great windlass on its winding floor between the lead caps, the hoist
   // blocks over the two murder holes in its floor. The beacon tower's door at the east end; the west hole drops him into
-  // the gate passage, the east one is the inner gate's stair up. The portcullis is drawn up into the gatehouse's arch on
-  // the winding floor, its foot two rows over the boards: he slides under it, beside the windlass. A dust devil on the
+  // the gate passage, the east one is the inner gate's stair up. The portcullis is drawn right up into the gatehouse's arch,
+  // only its teeth showing, the great wheel that lifts it turning in the slot under it. A dust devil on the
   // winding floor, the first.
   ramparts_84(r, K) {
     K.air(1, 2, 78, 22);
@@ -274,7 +274,7 @@ const ROOM = {
     K.air(1, 2, 38, 47);
     K.solid(30, 44, 38, 47).up(26, 47, 4);   // the gate tower door's sill, its steps
     K.up(6, 47, 25); K.plat(1, 27, 23).plat(31, 38, 23);   // up east to the top stage
-    K.candles(48, 4); K.candles(23, 24);
+    K.candles(48, 4); K.candles(23, 33);
     K.ent('chest', 6, 23, { item: 'gold', id: r.id });
     K.foe('wyvernling', 16, 5).foe('wyvernling', 9, 7).foe('crossbowman', 14, 23).foe('halberdier', 20, 48);   // the brood roosting in the tower's head; its watch; below
     r.calm = [[1, 24, 38, 49], [17, 2, 38, 23], [1, 10, 16, 22]];   // the floor, its doors and the guard room's trap; the high walk's door; the air over the stage
