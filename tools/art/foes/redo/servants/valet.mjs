@@ -5,7 +5,7 @@
 // clocked stockings and black buckled shoes. A leather strop swings from his sash, a thin striped towel lies over the
 // far arm (what hangs of it is cloth the game hangs on him: src/foes/redo/valet.js), and his master's cut-throat razor
 // stands open in his leading hand. He stands side on, slightly bowed.
-import { clip, joint, sculpt, smear, trim, rivets, add, dim, grid, R, PAL } from '../_kit.mjs';
+import { clip, joint, sculpt, trim, rivets, add, dim, grid, R, PAL } from '../_kit.mjs';
 import { T, walkFeet, figure, neckOf, swept, swivel, hang, sheet, surface } from './_body.mjs';
 
 const K = { w: 8, h: 52 };
@@ -163,7 +163,7 @@ const garter = (Rp) => (L, kn, far) => { const x = R(kn[0]), y = R(kn[1]); L.rec
 // a strip cut from threads run through the clip (hang()): the strop at his sash, the queue
 function strap(L, c, thr, paint, nv = 60) { const at = surface(Array.from({ length: thr[0].length }, (_, k) => thr.map((t) => t[k]))); sheet(L, (u, v) => c.P(at(u, v)), paint, { nu: 14, nv }); }
 const strop = (u, v) => (v < 0.08 ? STEEL[5] : v > 0.9 ? GOLD[3] : v > 0.8 ? HIDE[2] : u < 0.3 ? HIDE[3] : u > 0.72 ? HIDE[5] : HIDE[4]);
-const queue = (u, v) => (v < 0.12 ? BLACK[2] : Math.abs(((v * 3) % 1) - 0.5) < 0.12 ? POWDER[2] : u > 0.55 ? POWDER[4] : POWDER[3]);
+const queue = (u, v) => (v < 0.3 || Math.abs(v - 0.62) < 0.08 ? BLACK[2] : u > 0.55 ? POWDER[2] : POWDER[1]);   // bound in black and in his head's own shade: a pale one streaming behind him read as a second knife
 
 // the ruffle at his wrist, white and full, over the hand
 const ruffle = (L, J, Rp) => { sculpt(L, J.pts([[-4.8, -2], [-2, -3.4], [-1, -2.4], [-1.6, -1], [-0.8, 0.2], [-1.6, 1.4], [-1, 2.6], [-2, 3.4], [-4.8, 2]]), Rp, { bevel: 1.2, base: 0.84, contrast: 0.44 }); for (const t of [-1.2, 1.4]) { const a = J.at(-3.8, t * 0.6).map(R), b = J.at(-2.2, t).map(R); L.line(a[0], a[1], b[0], b[1], Rp[2]); } };
@@ -199,38 +199,48 @@ const LOOK = {
 const stropTops = (p) => { const { at } = neckOf(p, 19); return [at(1.6, -5), at(1.6, -2.4)]; };
 const queueTops = (p) => { const N = add(neckOf(p, 19).N, add(HEADS[p.hd].bow, p.nod || [0, 0])); return [add(N, [-1.1, 1]), add(N, [1.1, 1])]; };
 
-const base = () => ({ hip: [-2, -30.4], lean: 15, near: [13, 2], ra: 112, far: [-17, 7], bendF: -1, bendN: 1, feet: [4, 0, -4, 0], hd: 'calm', turn: 0 });
+const base = () => ({ hip: [-2, -30.4], lean: 15, near: [13, 2], ra: 112, far: [-12, 11], bendF: -1, bendN: 1, feet: [4, 0, -4, 0], hd: 'calm', turn: 0 });
 const handOf = (p) => add(neckOf(p, 19).S, p.near), tipOf = (p) => { const J = joint(handOf(p), p.ra, 2); return J.at(TIP, 0.4); };
+// the line of light the point leaves in the air: one pixel where it began, two where it ends, no ink about it, two clear of
+// all that is drawn (so that it is never a second blade), and only from the crown of his head forward: none of it lies on him or behind him
+function streak(F, path, N) {
+  const w = F.w, h = F.h, body = Uint8Array.from(F.img.d, (v) => (v >>> 24 ? 1 : 0)), clear = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) < 4 && x + i >= 0 && x + i < w && y + j >= 0 && y + j < h && body[(y + j) * w + x + i]) return false; return x > F.ox + N[0] - 3 && y < F.oy - 1; };
+  const n = path.length - 1; for (let i = 0; i <= 160; i++) { const t = i / 160, m = Math.min(n - 1, Math.floor(t * n)), u = t * n - m, A = path[m], B = path[m + 1], q = [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u], d = [B[0] - A[0], B[1] - A[1]], l = Math.hypot(d[0], d[1]) || 1, up = Math.abs(d[0]) > Math.abs(d[1]);
+    for (let k = 0; k < (t > 0.5 ? 2 : 1); k++) { const x = R(q[0]) + F.ox - (up ? 0 : k), y = R(q[1]) + F.oy + (up ? k : 0); if (l && clear(x, y)) F.img.px(x, y, t < 0.4 ? STEEL[4] : k ? STEEL[5] : STEEL[6]); } }
+}
 function paint(st, f, p, ps) {
   if (p.flung) { const [x, y, a] = p.flung; st.under((L) => { const J = joint(st.P([x, y]), a, 2); blade(L, J); const v = J.at(0.6, 0).map(R); L.rect(v[0], v[1], 2, 1, GOLD[4]); }); }
   const c = figure(st, f, p, LOOK), { P } = st;
-  // the blade's own path into this key (from: the pose it left, moved back by the ground he has covered since)
-  if (p.trail) { const [k, dx, a, w] = p.trail, from = { ...ps[k], hip: add(ps[k].hip, [-dx, 0]) }, path = swept(tipOf, from, p, a, 12).map((q) => [q[0], q[1]]); st.under((L) => smear(L, path.map(P), w || 5, [STEEL[3], STEEL[4], STEEL[5], STEEL[6]], { side: p.trailSide || 1, hard: true })); }
   const J = joint(handOf(p), p.ra || 0, 2);
   if (f.live) st.hit(J.at(2, 0), J.at(TIP - 4.4, 0), 5);
   st.aim(p.ra === null ? add(c.N, [8, -6]) : J.at(TIP, 0));
-  return st.done({ keep: (x) => x === HP.i || x === HP.E, anch: { coat: c.coatAt || add(c.TF, [2, 0]) } });
+  const out = st.done({ keep: (x) => x === HP.i || x === HP.E, anch: { coat: c.coatAt || add(c.TF, [2, 0]) } });
+  // the blade's own path into this key (from: the pose it left, moved back by the ground he has covered since)
+  if (p.trail) { const [k, dx, a, up = 0] = p.trail, from = { ...ps[k], hip: add(ps[k].hip, [-dx, 0]) }; streak(out.F, swept(tipOf, from, p, a, 12).map((q, i) => [q[0], q[1] - up * Math.sin((Math.PI * i) / 12)]), c.N); }
+  if (p.rise) { const [x, y] = J.at(TIP, 0); streak(out.F, [[x + 3, y + 16], [x + 4, y + 10], [x + 4, y + 4]], [x - 60, 0]); }   // the cut back up: one line before the razor and its scales
+  if (p.dart) { const [x, y] = J.at(TIP, 0); streak(out.F, [[x - 30, y - 7], [x - 3, y - 7]], [x - 60, 0]); }   // the lunge: one straight line over the razor, the way it came
+  return out;
 }
 
 const STRIDE = 3, D_ = { slash: [5, 10, 17, 3, 4, 3, 3, 9, 6], fleche: [3, 4, 6, 6, 6, 3, 3, 6, 8, 6], death: [4, 4, 4, 4, 4, 3, 4, 5, 6, 13] };
 function poseOf(name, j) {
   const p = base(), k = (v) => T(v, j);
   if (name === 'idle') {   // on his toes, breathing through his nose; a turn of the wrist to look along the edge
-    const b = k([0, 0.6, 1, 1, 0.6, 0, 0, 0]); p.hip = [-2, -30.4 + k([0, 0, 1, 1, 1, 0, 0, 0])]; p.lean = 15 - b * 2; p.near = [13 + k([0, 0, 0, 1, 1, 0, -1, 0]), 2 - b + k([0, 0, 0, -1, -1, 0, 0, 0])]; p.ra = k([112, 114, 116, 138, 152, 126, 98, 108]); p.far = [-17, 7 - b]; p.hd = k(['calm', 'calm', 'calm', 'down', 'down', 'calm', 'hard', 'calm']); p.turn = k([0, 0, 0.5, 1, 1, 0.5, 0, 0]);
+    const b = k([0, 0.6, 1, 1, 0.6, 0, 0, 0]); p.hip = [-2, -30.4 + k([0, 0, 1, 1, 1, 0, 0, 0])]; p.lean = 15 - b * 2; p.near = [13 + k([0, 0, 0, 1, 1, 0, -1, 0]), 2 - b + k([0, 0, 0, -1, -1, 0, 0, 0])]; p.ra = k([112, 114, 116, 138, 152, 126, 98, 108]); p.far = [-12, 11 - b * 0.6]; p.hd = k(['calm', 'calm', 'calm', 'down', 'down', 'calm', 'hard', 'calm']); p.turn = k([0, 0, 0.5, 1, 1, 0.5, 0, 0]);
   } else if (name === 'walk') {   // quick and level: the shoulders wind against the hips, the razor a key behind them
-    const tw = k([-1.6, -1.2, 0, 1.2, 1.6, 1.2, 0, -1.2]); p.hip = [-2, -31 + k([1, 2, 1, 0, 1, 2, 1, 0]) * 0.8]; p.lean = 14 + k([1, 0, -1, 0, 1, 0, -1, 0]); p.feet = walkFeet(j, STRIDE, 3, -3, 1.2); p.turn = tw; p.near = [12 + k([0.6, -0.4, -1.4, -1, 0, 1, 1.6, 1.2]), 1 + k([0, 1, 1, 0, 0, 1, 1, 0])]; p.ra = 114 + k([4, 6, 2, -4, -6, -4, 0, 2]); p.far = [-16.6 - tw, 7]; p.hd = 'hard'; p.nod = [0, k([0, 1, 0, 0, 0, 1, 0, 0])];
+    const tw = k([-1.6, -1.2, 0, 1.2, 1.6, 1.2, 0, -1.2]); p.hip = [-2, -31 + k([1, 2, 1, 0, 1, 2, 1, 0]) * 0.8]; p.lean = 14 + k([1, 0, -1, 0, 1, 0, -1, 0]); p.feet = walkFeet(j, STRIDE, 0, -1, 1.2); p.turn = tw; p.near = [12 + k([0.6, -0.4, -1.4, -1, 0, 1, 1.6, 1.2]), 1 + k([0, 1, 1, 0, 0, 1, 1, 0])]; p.ra = 114 + k([4, 6, 2, -4, -6, -4, 0, 2]); p.far = [-12 - tw * 0.3, 11]; p.hd = 'hard'; p.nod = [0, k([0, 1, 0, 0, 0, 1, 0, 0])];
   } else if (name === 'back') {   // giving ground on the balls of his feet, the blade between you
-    const tw = k([1, 1.4, 1, -1, -1.4, -1]), F = [[3, 0, -5, 2], [5, 0, -8, 3], [7, 0, -11, 1], [7, 2, -9, 0], [3, 3, -7, 0], [1, 1, -5, 0]][j]; p.hip = [-3, -29 + k([1, 0, 1, 1, 0, 1])]; p.lean = 5; p.feet = F; p.turn = tw; p.near = [14, 2 + k([0, 1, 0, 0, 1, 0])]; p.ra = 104 + k([0, 3, 4, 0, -3, -2]); p.far = [-17, 6 + k([0, 0, 1, 0, 0, 1])]; p.hd = 'hard';
+    const tw = k([1, 1.4, 1, -1, -1.4, -1]), F = [[3, 0, -5, 2], [5, 0, -8, 3], [7, 0, -11, 1], [7, 2, -9, 0], [3, 3, -7, 0], [1, 1, -5, 0]][j]; p.hip = [-3, -29 + k([1, 0, 1, 1, 0, 1])]; p.lean = 5; p.feet = F; p.turn = tw; p.near = [14, 2 + k([0, 1, 0, 0, 1, 0])]; p.ra = 104 + k([0, 3, 4, 0, -3, -2]); p.far = [-12, 10 + k([0, 0, 1, 0, 0, 1])]; p.hd = 'hard';
   } else if (name === 'slash') {   // the razor lifted back over his head (held), cut down and forward, and back up across
     p.near = k([[10, -6], [-9.4, -13], [-10, -13], [16, -4], [14, 6], [6, 8], [15, -9], [14, -5], [13, 1]]); p.ra = k([156, 210, 220, 84, 44, 22, 138, 126, 112]); p.bendN = j === 1 || j === 2 ? -1 : 1;
-    p.lean = k([-4, -10, -13, 17, 20, 12, 8, 4, 10]); p.hip = k([[-1, -29], [-3, -28], [-4, -28], [4, -27], [4, -26], [3, -27], [4, -28], [1, -29], [-1, -30]]); p.feet = k([[8, 0, -7, 0], [8, 2, -8, 0], [8, 3, -8, 0], [13, 0, -8, 0], [13, 0, -8, 0], [12, 0, -8, 0], [13, 0, -7, 0], [9, 0, -6, 0], [6, 0, -5, 0]]);
-    p.far = k([[-12, 8], [5, 9], [8, 7], [-13, 2], [-14, 4], [-13, 8], [-14, 4], [-14, 7], [-14, 8]]); p.turn = k([-1, -2, -2.4, 2, 2.4, 1, 2, 1, 0]); p.hd = k(['up', 'up', 'up', 'hard', 'down', 'down', 'hard', 'hard', 'calm']); p.hs = j === 1 || j === 2 ? -1 : 1; p.trail = k([0, 0, 0, [2, 6, 0.25, 4.6], [3, 0, 0, 5], 0, [5, 4, 0.15, 4.6], 0, 0]); p.trailSide = j === 6 ? -1 : 1;
+    p.lean = k([-4, -10, -13, 17, 20, 12, 8, 4, 10]); p.hip = k([[-1, -29], [-3, -28], [-4, -28], [4, -27], [4, -26], [3, -27], [4, -28], [1, -29], [-1, -30]]); p.feet = k([[8, 0, -7, 0], [8, 0, -8, 0], [8, 0, -8, 0], [13, 0, -8, 0], [13, 0, -8, 0], [12, 0, -8, 0], [13, 0, -7, 0], [9, 0, -6, 0], [6, 0, -5, 0]]);
+    p.far = k([[-11, 10], [5, 9], [8, 7], [-13, 2], [-14, 4], [-13, 7], [-13, 5], [-13, 9], [-12, 10]]); p.turn = k([-1, -2, -2.4, 2, 2.4, 1, 2, 1, 0]); p.hd = k(['up', 'up', 'up', 'hard', 'down', 'down', 'hard', 'hard', 'calm']); p.hs = j === 1 || j === 2 ? -1 : 1; p.trail = k([0, 0, 0, [2, 6, 0.42, 5], [3, 0, 0.1], 0, 0, 0, 0]); p.rise = j === 6;
   } else if (name === 'fleche') {   // the blade drawn back level behind his shoulder, the other arm thrown out before him (held); and all of him goes after its point
     p.near = k([[9, -1], [-6, -3], [-8, -3], [-9, -3], [-10, -3], [13, -3], [19, 0], [19, 1], [14, 4], [13, 1]]); p.ra = k([130, 214, 258, 262, 264, 104, 91, 90, 74, 112]); p.bendN = j >= 1 && j <= 4 ? -1 : 1;
-    p.far = k([[-4, 9], [8, 6], [14, 1], [15, 0], [15, 0], [-12, 0], [-14, -3], [-14, -2], [-14, 5], [-14, 8]]); p.bendF = j >= 1 && j <= 4 ? 1 : -1; p.turn = k([0, -1, -2, -2.4, -2.4, 2, 2.4, 2.4, 1, 0]);
+    p.far = k([[-4, 9], [8, 6], [14, 1], [15, 0], [15, 0], [-12, 0], [-14, -3], [-14, -2], [-13, 8], [-12, 10]]); p.bendF = j >= 1 && j <= 4 ? 1 : -1; p.turn = k([0, -1, -2, -2.4, -2.4, 2, 2.4, 2.4, 1, 0]);
     p.lean = k([4, -4, -8, -9, -10, 24, 38, 38, 20, 8]); p.hip = k([[-2, -28], [-4, -26], [-5, -25], [-5, -24.6], [-6, -24.4], [4, -26], [11, -21], [11, -20.4], [5, -24], [-1, -29]]); p.feet = k([[7, 0, -6, 0], [9, 0, -8, 0], [9, 0, -9, 0], [9, 1, -9, 0], [9, 1, -9, 0], [16, 3, -8, 0], [22, 0, -12, 0], [22, 0, -12, 0], [15, 4, -9, 0], [8, 2, -6, 0]]);
-    p.hd = k(['calm', 'hard', 'hard', 'hard', 'hard', 'hard', 'down', 'down', 'down', 'calm']); p.hs = j === 1 ? -1 : 1; p.turnN = j === 8 ? 14 : 0; p.trail = j === 6 ? [5, 12, 0, 5] : 0;
-  } else if (name === 'hurt') { p.hip = [-2 - k([2, 4, 2]), -29]; p.lean = k([-8, -17, -4]); p.near = k([[12, -5], [10, -9], [12, -2]]); p.ra = k([140, 158, 126]); p.far = k([[-13, 4], [-14, 0], [-14, 6]]); p.feet = [6 - k([1, 3, 2]), k([1, 3, 0]), -5 - k([0, 3, 1]), 0]; p.hd = k(['cry', 'cry', 'up']); }
+    p.hd = k(['calm', 'hard', 'hard', 'hard', 'hard', 'hard', 'down', 'down', 'down', 'calm']); p.hs = j === 1 ? -1 : 1; p.turnN = j === 8 ? 14 : 0; p.dart = j === 6;
+  } else if (name === 'hurt') { p.hip = [-2 - k([2, 4, 2]), -29]; p.lean = k([-8, -17, -4]); p.near = k([[12, -5], [10, -9], [12, -2]]); p.ra = k([140, 158, 126]); p.far = k([[-12, 6], [-14, 0], [-13, 8]]); p.feet = [6 - k([1, 3, 2]), k([1, 3, 0]), -5 - k([0, 3, 1]), 0]; p.hd = k(['cry', 'cry', 'up']); }
   else if (name === 'death') {   // his knees go and he sits down hard, the razor out of his fingers and turning in the air; then flat on his back
     p.hip = k([[-4, -29], [-8, -25], [-12, -19], [-14, -12], [-15, -6.4], [-16, -5.6], [-16, -5], [-16, -5.6], [-16, -5], [-16, -5]]); p.lean = k([-13, -24, -32, -40, -52, -72, -91, -87, -90, -90]);
     p.feet = k([[5, 1, -4, 0], [5, 0, -3, 0], [5, 0, -1, 0], [5, 0, 1, 0], [6, 1, 3, 2], [8, 8, 7, 9], [8, 6, 9, 5], [5, 0, 9, 0], [5, 0, 9, -1], [5, 0, 9, -1]]); p.turnN = k([12, 0, 0, 0, 20, 52, 66, 26, 26, 26]); p.turnF = k([0, 0, 0, 12, 30, 60, 74, 82, 82, 82]);
@@ -239,12 +249,13 @@ function poseOf(name, j) {
     p.hd = k(['cry', 'cry', 'cry', 'fall', 'fall', 'fall', 'floor', 'floor', 'floor', 'floor']); p.nod = [0, k([0, 0, 0, 0, 0, 0, 0, -1, 0, 0])]; p.noCoat = j >= 3;
   } else if (name === 'jump') { p.hip = [-1, T([-25, -31, -29], j)]; p.lean = T([18, 6, 10], j); p.feet = T([[6, 0, -6, 0], [4, 5, -3, 3], [8, 2, -5, 6]], j); p.near = T([[12, 3], [12, -4], [13, -2]], j); p.hd = T(['down', 'up', 'hard'], j); }
   else if (name === 'land') { p.hip = [-1, T([-24, -28], j)]; p.lean = T([20, 14], j); p.feet = [7, 0, -7, 0]; p.near = T([[12, 5], [13, 2]], j); p.hd = T(['down', 'calm'], j); }
+  if (name !== 'death' && p.far[0] < 0 && p.far[1] > 7) p.bendF = 1;   // folded: the elbow stands out behind his back
   return p;
 }
 export function bakeKind() {
   const make = (name, n, dur, o = {}) => {
     const ps = Array.from({ length: n }, (_, j) => poseOf(name, j)), rest = poseOf('idle', 0), run = (tops, q) => hang(ps.map(tops), dur, { ...q, loop: o.loop, start: o.loop ? undefined : tops(rest) });
-    const st = run(stropTops, { n: 6, seg: 2.8, g: 0.34, drag: 0.88 }), qu = run(queueTops, { n: 5, seg: 2, g: 0.3, drag: 0.88 }); ps.forEach((p, j) => { p.stropN = st[j]; p.queueN = qu[j]; });   // the strop and the queue swing after him
+    const st = run(stropTops, { n: 6, seg: 2.8, g: 0.34, drag: 0.88 }), qu = run(queueTops, { n: 5, seg: 1.7, g: 0.8, drag: 0.6 }); ps.forEach((p, j) => { p.stropN = st[j]; p.queueN = qu[j]; });   // the strop and the queue swing after him
     return clip(K, name, n, dur, (st, f) => paint(st, f, ps[f.j], ps), o);
   };
   return {
