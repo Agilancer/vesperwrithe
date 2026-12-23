@@ -36,7 +36,7 @@ const LEDGES = [[8, 12, 4], [67, 71, 4], [14, 24, 8], [55, 65, 8], [33, 37, 4], 
 // The frames a blow is counted from. Fling, Smash: held from frame 3, away and down on tick 38. The Snuffer: held out at
 // frame 2, clapped down at frame 5, twenty-nine ticks after. The Cast is on him at frame 3.
 const HOLD = 3, AWAY = 7, OVER = 2, CLAP = 5, SET = 3;
-const REACH = 240, SHELL = 96, CRACK = 26;   // how far out the bowl hangs; how long his shell stands, and how long it shudders first
+const REACH = 240, SHELL = 100, CRACK = 26, FIRST = 44, NEXT = 62;   // how far out the bowl hangs; how long his shell stands, and how long it shudders first
 const CROWN = { anchor: 'wick', rate: 0.2, embers: 0.12, size: 2, cap: 16, at: [[0, -14, 3]] };
 const CHARRED = { anchor: 'skull', rate: 0.7, embers: 0.16, size: 2, cap: 28, at: [[0, -10, 8], [-34, 34, 10], [-22, 62, 10], [-40, 84, 8]] };
 export default lean({
@@ -112,22 +112,22 @@ export default lean({
       case 'stalk': case 'snuff': snuff(e, F, tm, go, P2); break;
       case 'doused':
         if (tm % 10 === 0) e.x += tm & 8 ? 1 : -1;
-        if (tm > (P2 ? 120 : 150)) { e.wicks = 9; go('flare', 'flare'); F.sfx('candle'); }   // and he blazes up again
+        if (tm === (P2 ? 112 : 142)) { F.anim(e, 'spill', true); } if (tm > (P2 ? 120 : 150)) { e.wicks = 9; go('flare', 'flare'); F.sfx('candle'); }   // and he blazes up again
         break;
       case 'spill': spill(e, F, tm, go, P2); break;
       case 'cast': cast(e, F, tm, go); break;
       case 'flare':
         if (e.at === frameStart(F, e, 2)) {   // coals from the burnt beams: a ring on the floor under each, then they drop
           F.sfx('cast'); F.shake(3); const n = P2 ? 7 : 5;
-          for (let i = 0; i < n; i++) { const x = F.clamp(i === 0 ? p.x : p.x + (i & 1 ? 1 : -1) * Math.ceil(i / 2) * F.rnd(70, 110), e.o + 40, e.o + 80 * TT - 40); e.embers.push({ x, y: 58, vy: 0, t: -46 - i * 6 }); F.rune(x, e.fl, 46 + i * 6 + FALLS, { w: 26 }); }
+          for (let i = 0; i < n; i++) { const x = F.clamp(i === 0 ? p.x : p.x + (i & 1 ? 1 : -1) * Math.ceil(i / 2) * F.rnd(70, 110), e.o + 40, e.o + 80 * TT - 40); e.embers.push({ x, y: 58, vy: 0, t: -16 - i * 5 }); F.rune(x, e.fl, 16 + i * 5 + FALLS, { w: 26 }); }
         }
-        if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 22 : 34; }
+        if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 36 : 44; }   // (the last coal is down before he lifts the ladle again)
         break;
-      case 'reel': e.x -= e.face * Math.max(0, 1.6 - tm * 0.12); if (tm > 24 && e.anim === 'reel') F.anim(e, 'idle'); if (tm > 58) { go('idle', 'idle'); e.cd = 20; } break;
+      case 'reel': e.x -= e.face * Math.max(0, 1.6 - tm * 0.12); if (F.done(e)) e.at = 10; if (tm > 62) { go('idle', 'idle'); e.cd = 20; } break;
       case 'melt':
         if (e.at === frameStart(F, e, 1)) { F.sfx('squelch'); F.shake(6); burst(e.bits, e.x, e.y - 160, 16, WAXC, { sx: 4, sy: 2 }); }
         if (e.at === frameStart(F, e, 2) || e.at === frameStart(F, e, 3)) { F.sfx('squelch'); F.shake(3); burst(e.bits, e.x, e.y - 80, 12, WAXC, { sx: 5, sy: 2 }); }
-        if (e.at === frameStart(F, e, 4)) { e.waxAt = e.x - e.face * 16; F.sfx('groan'); F.sfx('cast'); F.shake(9); burst(e.bits, e.x, e.y - 120, 26, FIRE, { sx: 6, sy: 6, g: 0.05 }); }
+        if (e.at === frameStart(F, e, 5)) { e.waxAt = e.x - e.face * 16; F.sfx('groan'); F.sfx('cast'); F.shake(9); burst(e.bits, e.x, e.y - 120, 26, FIRE, { sx: 6, sy: 6, g: 0.05 }); }
         if (F.done(e)) { e.ph = 2; e.harmless = false; go('idle', 'idle'); e.cd = 16; }
         break;
     }
@@ -143,11 +143,11 @@ export default lean({
     const down = e.st === 'dying' && e.tm > 60, i = frameOf(e, F), jx = sx + (e.jar > 0 ? ((e.jar >> 1) & 1 ? 1 : -1) : 0), f = e.face < 0;
     const pose = (clip) => { const an = trackOf(e, F, clip); if (!an) return; const j = Math.min(i, an.frames.length - 1); for (const n of [an.frames[j], ...an.more[j]]) if (n) F.drawFrame(ctx, e, n, jx, sy, f); };
     const at = (key) => { const an = F.an(e), a = an && an[key] && an[key][i]; return a ? [e.x + e.face * a[0], e.y + a[1]] : null; };
-    const burns = lit(e) && !down, big = (e.anim === 'flare' && i > 1) || (e.anim === 'melt' && i === 4), B = bare(e) || (e.anim === 'melt' && i === 4), sk = at('skull');
+    const burns = lit(e) && !down, big = (e.anim === 'flare' && i > 1) || (e.anim === 'melt' && i === 5), B = bare(e) || (e.anim === 'melt' && i === 5), sk = at('skull');
     if (burns && B && sk) put((big ? 'roar' : 'crown') + ((tk >> 2) & 3), sk[0], sk[1] + 6);   // (behind his crown: its points stand up black in it)
     pose(e.anim);
     if (e.ph === 1 || e.st === 'melt' || (e.anim === 'cast' && i > 1)) pose('wax_' + e.anim);
-    if (e.st === 'cast' && e.setT > SHELL - CRACK) cracks(ctx, jx, sy, f ? -1 : 1, (e.setT - SHELL + CRACK) / CRACK);
+    if (e.st === 'cast' && e.setT >= FIRST) cracks(ctx, jx, sy, f ? -1 : 1, e.setT < NEXT ? 0.24 : e.setT < SHELL - CRACK ? 0.5 : 0.62 + 0.38 * (e.setT - SHELL + CRACK) / CRACK);
     if (!B && burns) {
       for (let q = 0; q < 5; q++) if (e.wicks > q) { const c = at('c' + q); if (c) put('wick' + (((tk >> 2) + q * 3) & 3), c[0], c[1] + 1); }
       const gone = e.anim === 'melt' && i > 1, w = gone ? sk : at('wick'); if (w && e.wicks > 5) put((big ? 'blaze' : 'great') + ((tk >> 2) & 3), w[0], w[1] + (gone ? 4 : 2));   // (the great candle goes first, and the fire sits in his crown)
@@ -159,7 +159,9 @@ export default lean({
     for (const g of e.globs) put('gob' + dirIndex(g.vx, g.vy, 8), g.x, g.y);
     for (const m of e.embers) if (m.t >= 0) put('coal' + ((m.t >> 2) % 3), m.x, m.y);
     for (const s of e.fx) { const j = s.t / s.per | 0; if (j >= s.wait) put(s.n + (s.n === 'shard' ? s.k : Math.min(3, j)), s.x, s.y, s.flip); }
-    if (e.st === 'tug' && e.cue) glint(ctx, e.cue[0] - cx, fl - 46 - cy, tk);
+    if (e.st === 'tug' && e.cue) { const a = tk * 0.16; glint(ctx, e.cue[0] - cx + Math.cos(a) * 25, fl - 32 - cy + Math.sin(a) * 7, tk); }   // (it runs round the bowl's rim: that is the thing to strike)
+    if (e.st === 'spill' && e.tm < (e.ph === 2 ? 40 : 48)) mark(ctx, sx, fl - cy, 248, e.tm > (e.ph === 2 ? 22 : 30), tk);
+    if (e.st === 'stalk' || (e.st === 'snuff' && i >= OVER - 1 && i < CLAP)) { const b = at('bowl'); if (b) mark(ctx, e.markT > 0 ? e.x + e.face * 255 - cx : b[0] - cx, fl - cy, 78, e.markT > 0, tk); }
     drawBits(ctx, e.bits, e, sx, sy);
   },
 
@@ -187,15 +189,24 @@ const lit = (e) => e.st !== 'wait' && e.st !== 'remains' && e.st !== 'doused' &&
 const FALLS = 50;   // (ticks a coal takes from the beams to the floor)
 function trackOf(e, F, name) { const a = e.anim; e.anim = name; const an = F.an(e); e.anim = a; return an; }
 function frameOf(e, F) { return F.frame(e); }
-function glint(ctx, x, y, tk) {   // strike here: the same small cross that stands over an open lord
+function glint(ctx, x, y, tk) {   // strike here
   x = Math.round(x); y = Math.round(y); const k = (tk >> 3) & 1 ? 3 : 2; ctx.fillStyle = FIRE[(tk >> 3) % 3]; ctx.fillRect(x - 1, y - 2 * k, 2, 4 * k); ctx.fillRect(x - 2 * k, y - 1, 4 * k, 2); ctx.fillStyle = FIRE[2]; ctx.fillRect(x - 1, y - 1, 2, 2);
 }
 // the shell goes: cracks run down it from the top, the fire in him showing in them ([x, height] from his feet, facing right)
-const SPLIT = [[[14, 196], [6, 182], [12, 168], [0, 150], [8, 134], [-2, 112], [4, 92]], [[-24, 176], [-34, 158], [-26, 142], [-38, 118], [-28, 96], [-34, 70]], [[40, 158], [32, 140], [42, 120], [34, 96], [44, 72], [36, 46]], [[0, 150], [-14, 138], [-26, 142]], [[-2, 112], [16, 100], [34, 96]], [[-28, 96], [-10, 78], [-16, 52], [-4, 28]]];
+// They go down the hollows between the runnels and jump from one to the next, and no two stretches of one are as wide
+const SPLIT = [[[13, 160], [12, 144], [17, 138], [16, 116], [4, 110], [5, 84], [11, 78], [10, 58]], [[-31, 156], [-32, 128], [-24, 122], [-25, 98], [-36, 90], [-35, 60]], [[37, 150], [38, 122], [31, 116], [32, 84], [40, 78], [39, 40]], [[4, 110], [-10, 106], [-12, 124], [-24, 122]], [[10, 58], [24, 52], [25, 30], [32, 22]], [[-25, 98], [-10, 88], [-12, 50], [-19, 44], [-18, 14]]];
+const WIDE = [2, 4, 1, 3, 5, 2, 3, 1];
 function cracks(ctx, sx, sy, f, k) {
-  for (let c = 0; c < SPLIT.length; c++) { const P = SPLIT[c], L = (P.length - 1) * Math.max(0, Math.min(1, k * 1.7 - (c > 2 ? 0.7 : c * 0.2)));
-    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < L; i++) { const [x0, y0] = P[i], [x1, y1] = P[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), m = Math.min(1, L - i) * n;
-      for (let q = 0; q <= m; q++) { const x = Math.round(sx) + f * Math.round(x0 + (x1 - x0) * q / n), y = Math.round(sy) - Math.round(y0 + (y1 - y0) * q / n); if (pass) { ctx.fillStyle = k > 0.55 ? FIRE[(q >> 2) % 3 ? 1 : 0] : '#7a3a22'; ctx.fillRect(x, y, 1, 1); } else { ctx.fillStyle = '#2b1c20'; ctx.fillRect(x - 1, y, 3, 1); } } } }
+  for (let pass = 0; pass < 2; pass++) for (let c = 0; c < SPLIT.length; c++) { const P = SPLIT[c], L = (P.length - 1) * Math.max(0, Math.min(1, k * 1.7 - (c > 2 ? 0.7 : c * 0.2)));
+    for (let i = 0; i < L; i++) { const [x0, y0] = P[i], [x1, y1] = P[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)), m = Math.min(1, L - i) * n, W = WIDE[(i * 3 + c) & 7], up = Math.abs(y1 - y0) > Math.abs(x1 - x0);
+      for (let q = 0; q <= m; q++) { const x = Math.round(sx) + f * Math.round(x0 + (x1 - x0) * q / n), y = Math.round(sy) - Math.round(y0 + (y1 - y0) * q / n), w = Math.max(1, Math.round(W * Math.min(1, 0.4 + q / 5, 0.4 + (n - q) / 5)));
+        if (!pass) { ctx.fillStyle = '#302028'; if (up) ctx.fillRect(x - (w >> 1) - 1, y, w + 2, 1); else ctx.fillRect(x, y - 1, 1, 3); } else if (w > 1 || !up) { ctx.fillStyle = k > 0.6 ? FIRE[(q >> 2) % 3 ? 1 : 0] : k > 0.3 ? '#c83a0c' : '#7a1608'; if (up) ctx.fillRect(x - (w >> 1), y, w, 1); else ctx.fillRect(x, y, 1, 1); } } } }
+}
+// where the bowl will come down: a dark-edged bar on the stones as wide as the bowl, that goes with it; hot: it is coming
+function mark(ctx, x, y, w, hot, tk) {
+  x = Math.round(x); y = Math.round(y); const h = w >> 1, on = hot && (tk >> 2) & 1; ctx.fillStyle = '#1a0810'; ctx.fillRect(x - h - 1, y - 4, w + 2, 5);
+  ctx.fillStyle = on ? '#ff7a6a' : hot ? '#d42a2a' : '#7a1220'; ctx.fillRect(x - h, y - 3, w, 3);
+  for (let i = -h; i <= h - 3; i += 9) { ctx.fillStyle = '#1a0810'; ctx.fillRect(x + i - 1, y - (hot ? 10 : 7), 5, hot ? 7 : 4); ctx.fillStyle = on ? '#ffd84a' : hot ? '#ff7a6a' : '#a81c2a'; ctx.fillRect(x + i, y - (hot ? 9 : 6), 3, hot ? 6 : 3); }
 }
 const puff = (e, n, x, y, per = 4, o = {}) => e.fx.push({ n, x, y, per, t: 0, wait: 0, flip: false, life: per * 4, ...o });
 // the box he is struck in goes where his head and breast go, down with him when he sinks, and never grows past the old one
@@ -215,6 +226,8 @@ function walk(e, F, P2) {
   drips(e, P2);
   if (Math.abs(F.p.x - e.x) < 180) e.cd = Math.min(e.cd, 3);
 }
+// what comes after a blow goes by half as fast again once the tallow is off him; what comes before it never does
+const hurry = (e, F, P2, k) => { if (P2 && e.at > frameStart(F, e, k) && e.tm % 2 === 0) e.at++; };
 function drips(e, P2) { if (P2 && Math.abs(e.x - e.dripX) > 70) { e.dripX = e.x; e.pools.push({ x: e.x - e.face * 30, t: 0, life: 150, k: e.pools.length % 3 }); } }
 
 function fling(e, F, go, P2) {
@@ -224,7 +237,7 @@ function fling(e, F, go, P2) {
     F.sfx('swingHeavy'); const b = anchor(e, F, 'bowl'), n = P2 ? 5 : 3;
     for (let i = 0; i < n; i++) { const off = i === 0 ? 0 : (i & 1 ? 1 : -1) * Math.ceil(i / 2) * 64, tx = F.clamp(p.x + off, e.o + 40, e.o + 80 * TT - 40), ty = i ? e.fl : Math.min(e.fl, p.y - 8), T = 44 + i * 4; e.globs.push({ x: b[0], y: b[1], vx: (tx - b[0]) / T, vy: (ty - b[1]) / T - 0.5 * G_ * T, t: 0 }); }
   }
-  if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 24 : 40; }
+  hurry(e, F, P2, AWAY + 1); if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 24 : 40; }
 }
 
 function smash(e, F, go, P2) {
@@ -239,7 +252,7 @@ function smash(e, F, go, P2) {
     const x0 = e.x + e.face * 88, x1 = b[0] + e.face * 34; if (zap(F, Math.min(x0, x1), e.fl - 62, Math.abs(x1 - x0), 62, Math.round(F.st(e).atk * 1.25), e.x)) e.hitOnce = true;
   }
   if (e.at === frameStart(F, e, AWAY + 1) + 4 && !(e.dcd > 0)) { e.st = 'tug'; e.tm = 0; }   // it is bedded in the ash (not again for a while once it has doused him)
-  if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 22 : 38; }
+  hurry(e, F, P2, AWAY + 2); if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 22 : 38; }
 }
 // he tugs at the ladle: a blow on its bowl springs it and throws the ash it bit into over his head, and his flame goes out
 // with a hiss (and the fire in his cracks), which takes a sixteenth of his life, and every blow bites half as deep again
@@ -267,6 +280,7 @@ function snuff(e, F, tm, go, P2) {
     if (Math.abs(off) < 14 || off < -30 || tm > 64) over(e, F);
     return;
   }
+  if (e.markT > 0) e.markT--;
   const h = frameStart(F, e, OVER);
   if (e.at === h && !e.stalked) { e.stalked = true; const off = (p.x - e.x) * e.face - REACH; if (off > 14) { e.st = 'stalk'; e.tm = 0; F.anim(e, 'stalk', true); return; } over(e, F); return; }   // (he need only follow a man who is beyond it)
   if (e.at === frameStart(F, e, CLAP - 1)) F.sfx('swingHeavy');
@@ -277,19 +291,19 @@ function snuff(e, F, tm, go, P2) {
   }
   if (e.at >= t0 && e.at < t0 + 4 && !e.hitOnce && zap(F, b[0] - 38, e.fl - 58, 76, 58, Math.round(F.st(e).atk * 1.3), e.x)) e.hitOnce = true;
   if (e.at === frameStart(F, e, CLAP + 2) + 4 && --e.claps > 0) { F.face(e); e.hitOnce = false; e.at = frameStart(F, e, OVER - 1); e.stalked = false; F.sfx('creak'); }   // and again
-  if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 22 : 34; }
+  hurry(e, F, P2, CLAP + 2); if (F.done(e)) { go('idle', 'idle'); e.cd = P2 ? 22 : 34; }
 }
 // it hangs over him: he stands, a ring shows under it, and twenty-nine ticks later it comes down
-function over(e, F) { e.st = 'snuff'; F.anim(e, 'snuff', true); e.at = frameStart(F, e, OVER) + 1; F.rune(e.x + e.face * 255, e.fl, 28, { w: 78 }); F.sfx('tell'); }
+function over(e, F) { e.st = 'snuff'; F.anim(e, 'snuff', true); e.at = frameStart(F, e, OVER) + 1; e.markT = 29; F.sfx('tell'); }
 
 // the Spill: the tallow on him seethes and boils off him onto the floor all round his feet, both ways at once
 function spill(e, F, tm, go, P2) {
-  const tell = P2 ? 28 : 36, t2 = frameStart(F, e, 2);
+  const tell = P2 ? 40 : 48, t2 = frameStart(F, e, 2);
   if (tm < tell) { if (e.at >= t2) e.at = 0; if (tm % 3 === 0) burst(e.bits, e.x + F.rnd(-30, 40), e.fl - F.rnd(40, 180), 2, P2 ? FIRE : WAXC, { sx: 1, sy: 2, g: -0.05 }); if (tm % 12 === 0) F.sfx('squelch'); return; }
   if (tm === tell) {
     e.at = t2; F.shake(6); F.sfx('squelch'); F.sfx('candle');
     zap(F, e.x - 124, e.fl - 30, 248, 30, Math.round(F.st(e).atk * 1.35), e.x);
-    for (let i = -4; i <= 4; i++) if (i) e.pools.push({ x: e.x + i * 28, t: 0, life: P2 ? 110 : 90, k: (i + 8) % 3 });
+    for (let i = -4; i <= 4; i++) if (i) e.pools.push({ x: e.x + i * 28, t: 0, life: 58 + (i & 1) * 10, k: (i + 8) % 3, cold: true });   // (it goes out by itself, and burns nobody)
     for (const d of [-1, 1]) { puff(e, 'splash', e.x + d * 64, e.fl, 5, { flip: d < 0 }); burst(e.bits, e.x + d * 40, e.fl - 6, 10, P2 ? FIRE : WAXC, { sx: 3 * d, sy: 3 }); }
   }
   if (tm > tell + 26) { go('idle', 'idle'); e.cd = P2 ? 20 : 30; }
@@ -307,15 +321,16 @@ function cast(e, F, tm, go) {
   if (t === 0) { F.sfx('candle'); e.wicks = 9; e.setT = 0; puff(e, 'splash', e.x, e.fl, 4); }
   if (t < 0) return;
   e.at = frameStart(F, e, SET) + 1; const s = ++e.setT;   // (he stands in it by its own clock)
+  if (s === FIRST || s === NEXT) { F.sfx('chest'); F.shake(2); e.jar = 8; for (let i = 0; i < 6; i++) burst(e.bits, e.x + F.rnd(-34, 34), e.fl - F.rnd(60, 190), 1, WAXC, { sx: 2, sy: 1 }); }
   if (s === SHELL - CRACK) { F.sfx('groan'); F.telegraph(e, 'heavy', CRACK, { hold: false, ring: false }); }
   if (s > SHELL - CRACK) { e.jar = 2 + (s & 3); if (s % 5 === 0) burst(e.bits, e.x + F.rnd(-34, 34), e.fl - F.rnd(30, 200), 2, WAXC, { sx: 1, sy: 1 }); }
   if (s < SHELL) return;
-  shatter(e, F, 0); F.shake(6); F.sfx('slam'); zap(F, e.x - 104, e.fl - 90, 208, 90, Math.round(F.st(e).atk * 1.2), e.x);
-  e.castCd = 420; go('idle', 'idle'); e.cd = 8;
+  shatter(e, F, 0); F.shake(6); F.sfx('slam'); zap(F, e.x - 104, e.fl - 60, 208, 60, Math.round(F.st(e).atk * 1.2), e.x);
+  e.castCd = 420; go('idle', 'idle'); e.cd = 40;
 }
 function shatter(e, F, broke) {
   e.shardsAt = e.x; e.jar = 0; e.wicks = 9; burst(e.bits, e.x, e.fl - 110, 26, WAXC, { sx: 7, sy: 6, life: 40 });
-  for (let i = 0; i < 14; i++) { const d = i & 1 ? 1 : -1, y = e.fl - 24 - (i / 14) * 190; e.fx.push({ n: 'shard', k: i & 7, x: e.x + d * F.rnd(16, 40), y, vx: d * F.rnd(1.6, broke ? 5.6 : 4.6), vy: -F.rnd(1, 5), per: 4, t: 0, wait: 0, life: 70, flip: d < 0 }); }
+  for (let i = 0; i < 14; i++) { const d = i & 1 ? 1 : -1, y = e.fl - 24 - (i / 14) * 190; e.fx.push({ n: 'shard', k: i & 7, x: e.x + d * (26 + F.rnd(0, i % 4 < 2 ? 70 : 26)), y: i % 4 < 2 ? e.fl - F.rnd(10, 54) : y, vx: d * F.rnd(1.6, broke ? 5.6 : 4.6), vy: -F.rnd(1, 5), per: 4, t: 0, wait: 0, life: 70, flip: d < 0 }); }
 }
 
 function tickWorld(e, F) {
@@ -326,7 +341,7 @@ function tickWorld(e, F) {
     if (g.y >= e.fl - 2) { g.done = true; F.sfx('squelch'); e.pools.push({ x: g.x, t: 0, life: g.small ? 90 : 200, k: e.pools.length % 3 }); burst(e.bits, g.x, e.fl - 3, 5, FIRE, { sx: 3, sy: 2 }); }
   }
   e.globs = e.globs.filter((g) => !g.done && g.t < 200);
-  for (const q of e.pools) { q.t++; if (!dead && q.t < q.life - 24 && q.t % 20 === 0) zap(F, q.x - 22, e.fl - 14, 44, 14, burn, q.x); }
+  for (const q of e.pools) { q.t++; if (!dead && q.t < q.life - 24 && !q.cold && q.t % 20 === 0) zap(F, q.x - 22, e.fl - 14, 44, 14, burn, q.x); }
   e.pools = e.pools.filter((q) => q.t < q.life && !dead);
   for (const m of e.embers) {
     m.t++; if (m.t < 0) continue; if (m.t === 0) F.sfx('candle');

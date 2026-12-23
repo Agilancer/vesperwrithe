@@ -122,7 +122,7 @@ const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').m
 export function buildCinder(r, inside) {
   const f = ROOM[r.id];
   if (f && r.kind !== 'relic') { const K = kit(r); return open(r, () => f(r, K)); }
-  inside(r); r.noPlate = true; if (r.kind === 'boss') return; const K = kit(r);
+  inside(r); r.noPlate = true; if (r.kind === 'boss') { r.panes = [[518, 84, 762, 330]]; return; } const K = kit(r);   // (panes: his window and what stands under it, where nothing sticks: wallStain, src/fx.js)
   if (r.id === 'cinder_4') r.wsky = phobosSky({ moon: { fx: 0.6, y: 90 }, up: 60, near: false });   // (through the loft's lights)
   if (f) return f(r, K); if (r.kind !== 'warp') lowVault(r, K, r.kind === 'secret' && r.gate !== 'high' ? 6 : r.kind === 'vest' ? 7 : 4);
 }

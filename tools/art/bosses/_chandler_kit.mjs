@@ -3,9 +3,9 @@
 // here is a turned or scaled picture. Skipped by tools/bake_packs.mjs.
 import { Img, C, clamp, lerp, hash } from '../px.mjs';
 import { Frame, OUTLINE } from '../rig.mjs';
-import { V, frameOf, ell, cone, stage } from './_solid.mjs';
+import { V, frameOf, ell, cone, box, stage } from './_solid.mjs';
 import * as PAL from '../palette.mjs';
-import { FL, CHAR, WAX, wax, face, plain, CUT_CHAR } from './_chandler.mjs';
+import { FL, CHAR, WAX, CUT_WAX as CUT_W, wax, face, plain, CUT_CHAR } from './_chandler.mjs';
 const { sin, cos, PI, round, abs, hypot, max, min, floor, ceil } = Math, TAU = PI * 2, F3 = { F: [1, 0, 0], U: [0, -1, 0], N: [0, 0, 1] }, INK = OUTLINE;
 function cast(W, H, OX, OY, groups, o = {}) { const Pic = stage(W, H, OX, OY), Q = new Pic().cast(groups).shade().tidy(1).seams(o.seam ?? 1.6), F = new Frame(W, H, OX, OY); Q.bake(F.img); if (o.floor) for (let y = OY + 1; y < H; y++) for (let x = 0; x < W; x++) F.img.d[y * W + x] = 0; F.finish(); return F; }
 
@@ -43,13 +43,17 @@ const C2 = (c) => (typeof c === "number" ? c : C(c));
 // ---------------------------------------------------------------- tallow, not alight: the crown of it that jumps out of the bowl,
 // the shards of his shell, the pool he leaves
 function lumps(pk) {
-  // four pictures of one splash: up in a ring, to its height, parting, falling as drops
-  for (let k = 0; k < 4; k++) { const O = [], n = 9; for (let i = 0; i < n; i++) { const a = lerp(-1.25, 1.25, i / (n - 1)), h = (20 + hash(i, 3) * 20) * [0.55, 1, 1.18, 0.9][k], x0 = sin(a) * 20 * [0.9, 1, 1.1, 1.3][k], x1 = sin(a) * (26 + h * 0.5) * [0.9, 1.1, 1.35, 1.6][k], r = 3 + hash(i, 4) * 1.8, z = cos(a) * (i & 1 ? 8 : -6), low = [x0, k > 1 ? -h * 0.4 : 0, z], top = [x1, -h * (0.7 + cos(a) * 0.5), z];
-      if (k < 3) O.push(cone(low, top, k > 1 ? r * 0.4 : r * 1.2, r * 0.7, k > 1 ? 0.6 : 4)); O.push(ell(top, [r * 1.15, r * (k > 1 ? 1.5 : 1.15), r], F3, 1)); } if (k < 2) O.push(ell([0, 0, 0], [22 + k * 6, 6 - k, 14], F3, 5));
-    const F = cast(150, 80, 75, 74, [{ name: 'splash', solids: O, mat: wax(0.06), eps: 0.5 }], { floor: 1 }); pk.put('splash' + k, F.img, F.ox, F.oy, 'splash'); }
+  // four pictures of one splash, as thick stuff splashes: a low crown of it thrown up in one webbed sheet, its rim drawn out
+  // into tongues that lean outward and thin; the sheet sinks and the tongues part, and what was at their ends flies on as drops
+  for (let k = 0; k < 4; k++) { const O = [], D = [], n = 7, up = [0.62, 1, 0.84, 0.3][k], out = [0.8, 1, 1.2, 1.36][k];
+    for (let i = 0; i < n; i++) { const a = lerp(-1.36, 1.36, i / (n - 1)) + (hash(i, 31) - 0.5) * 0.24, H = (24 + hash(i, 3) * 26) * up * (0.55 + 0.6 * cos(a)), z = cos(a) * (i & 1 ? 11 : -9), X = sin(a), P = (t) => [X * (20 * out + t * t * (18 + H * 0.5) * out), -H * Math.pow(t, 0.8), z], r = (5.6 + hash(i, 4) * 2.2) * [1, 1, 0.8, 0.66][k];
+      if (k < 3) { O.push(cone([X * 13 * out, 1, z * 0.7], P(0.4), r * 1.5, r * 0.95, 7)); O.push(cone(P(0.4), P(0.74), r * 0.95, r * 0.52, 3)); O.push(cone(P(0.74), P(1), r * 0.52, 0.7, 1)); }
+      if (k && (i % 2 || k === 3)) { const t = [0, 1.16, 1.34, 1.5][k], q = [P(1)[0] + X * 26 * (t - 1) * out, -H * [0, 1.14, 1.2, 1.5][k] - (k === 3 ? 6 : 0), z], v = V.unit([X * 0.8, [0, -1, -0.2, 0.9][k], 0]); D.push(cone(V.sub(q, V.mul(v, 4.4)), q, 0.5, 2.3 + hash(i, 6), 0)); } }
+    O.push(ell([0, 1, 0], [[24, 30, 36, 40][k], [6, 5, 4.4, 3.6][k], 15], F3, 6));
+    const F = cast(150, 80, 75, 74, [{ name: 'splash', solids: O, mat: wax(0.06), eps: 0.5, selfSeam: 3 }, ...(D.length ? [{ name: 'drops', solids: D, mat: wax(0.12), eps: 0.4 }] : [])], { floor: 1 }); pk.put('splash' + k, F.img, F.ox, F.oy, 'splash'); }
   // plates off the shell, a runnel down each, tumbling: eight, each at an angle of its own
-  for (let k = 0; k < 8; k++) { const a = k * 2.4, s = 9 + (k % 3) * 3.6, fr = frameOf([0, 0, 0], k * 47, k * 31, [0, 0, 0], k * 58), at = (f, u, r) => fr.at(f, u, r), L = s * 1.3; void a; void L;
-    const F = cast(60, 60, 30, 30, [{ name: 'plate', solids: [ell(at(0, 0, 0), [s, s * 1.25, 3], fr, 0), cone(at(-s * 0.3, s, 2.6), at(-s * 0.2, -s * 1.1, 2.6), 2.2, 3, 1.4), cone(at(s * 0.4, s * 0.8, 2.4), at(s * 0.35, -s * 0.5, 2.6), 2, 2.6, 1.4)], mat: wax(0.04), eps: 0.5, keep: (x, y, z) => { const [f, u] = fr.inv([x, y, z]); return u < s * 0.9 - abs(((f + 40) % 8) - 4) * 0.9 && f > -s * 0.86 + abs(((u + 40) % 9) - 4.5) * 0.6; } }]); pk.put('shard' + k, F.img, 30, 30, 'shard'); }
+  for (let k = 0; k < 8; k++) { const s = 9 + (k % 3) * 3.4, fr = frameOf([0, 0, 0], [70, 40, 128, 62, 108, 142, 50, 84][k], [10, -24, 18, 40, -34, 8, -12, 26][k], [0, 0, 0], k * 58), at = (f, u, r) => fr.at(f, u, r), side = (q) => fr.inv(q)[2];
+    const F = cast(60, 60, 30, 30, [{ name: 'plate', solids: [box(at(0, 0, 0), [s, s * 1.2, 3.6], fr, 1.6, 0), cone(at(-s * 0.35, s * 0.9, 4), at(-s * 0.2, -s * 1.05, 4), 2.4, 3.2, 1.4), cone(at(s * 0.42, s * 0.8, 4), at(s * 0.35, -s * 0.4, 4), 2, 2.8, 1.4)], mat: (q, n, v) => { const r = side(q); return r > 2.2 ? { R: WAX, v: v + 0.1, cuts: CUT_W } : r > -2.6 ? { R: WAX, v: v * 0.6 - 0.06, cuts: CUT_W } : { R: WAX, v: v * 0.42 + 0.06, cuts: CUT_W }; }, eps: 0.5, keep: (x, y, z) => { const [f, u] = fr.inv([x, y, z]); return u < s * 0.86 - abs(((f + 40) % 9) - 4.5) * 1.1 && f > -s * 0.8 + abs(((u + 40) % 11) - 5.5) * 0.8 && f + u * 0.4 < s * (0.9 + (k % 2) * 0.4); } }]); pk.put('shard' + k, F.img, 30, 30, 'shard'); }
   // what of it lies a while where he stood
   { const O = [], T = []; for (let i = 0; i < 9; i++) { const x = lerp(-58, 58, i / 8) + (hash(i, 1) - 0.5) * 10, fr = frameOf([x, -3, (hash(i, 2) - 0.5) * 22], (hash(i, 4) - 0.5) * 50, (hash(i, 5) - 0.5) * 34, [0, 0, 0], 62 + hash(i, 9) * 56), s = 10 + hash(i, 3) * 9; T.push({ name: 'p' + i, solids: [ell(fr.at(0, 0, 0), [s, s * 1.1, 3.4], fr, 0), cone(fr.at(0, s * 0.8, 2.6), fr.at(0, -s * 0.8, 2.6), 2.2, 2.8, 1.4)], mat: wax(0), keep: (X, Y) => Y < 0.4 }); } void O; const F = cast(160, 40, 80, 34, T, { floor: 1 }); pk.put('shards', F.img, F.ox, F.oy, 'shard'); }
   // the pool that slid off him: folds of it, stubs lying in them, and his face, looking up out of it
