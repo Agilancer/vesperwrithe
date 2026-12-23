@@ -32,13 +32,13 @@ const METER = () => {
     let low = -1; for (let r = rows - 1; r >= 0 && low < 0; r--) for (let i = 0; i < W; i++) if (d[(r * W + i) * 4 + 3] > 0) { low = r; break; }
     if (low < 0) { m.last = null; return; }
     const cols = []; for (let i = 0; i < W; i++) { let on = false; for (let r = Math.max(0, low - 1); r <= low; r++) if (d[(r * W + i) * 4 + 3] > 0) on = true; cols.push(on); }
-    const soles = []; let st = -1; for (let i = 0; i <= W; i++) { const on = i < W && cols[i]; if (on && st < 0) st = i; if (!on && st >= 0) { soles.push((st + i - 1) / 2 - X); st = -1; } }
-    const key = soles.join(',') + '|' + low, wx = soles.map((v) => v + s.x);
+    const soles = []; let st = -1; for (let i = 0; i <= W; i++) { const on = i < W && cols[i]; if (on && st < 0) st = i; if (!on && st >= 0) { soles.push([st - X, i - 1 - X]); st = -1; } }
+    const key = soles.join(',') + '|' + low, wx = soles.map((v) => [v[0] + s.x, v[1] + s.x]);
     m.ticks++;
     if (m.key !== null && key !== m.key && m.last) {
       const way = Math.abs(s.x - m.last.x);
       if (way > 0.5 && s.face === m.last.face) {
-        let best = 1e9; for (const a of m.last.wx) for (const b2 of wx) best = Math.min(best, Math.abs(a - b2));
+        let best = 1e9; for (const a of m.last.wx) for (const b2 of wx) best = Math.min(best, Math.abs(a[0] - b2[0]), Math.abs(a[1] - b2[1]));   // held by its heel or by its toe: a foot rolls, and two boots may meet in one sole
         if (best > 40) m.sw = (m.sw || 0) + 1;   // the other foot came down: no sole of the frame before is still on the floor
         else { m.n++; m.way += way; m.slide += best; m.worst = Math.max(m.worst, best); }
       }
@@ -105,14 +105,14 @@ if (what === 'hero') {
   for (let i = 0; i < kinds.length; i += 6) {
     const batch = kinds.slice(i, i + 6), pg = await page(`play=new&room=${roomArg}`);
     const r = await pg.evaluate(async (batch) => {
-      const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need } = await import('/src/assets.js'), { KINDS, F } = await import('/src/foes.js'), { FAMILIES } = await import('/src/foes/index.js'), { G, step } = window.__game;
+      const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need, ART } = await import('/src/assets.js'), { KINDS, F } = await import('/src/foes.js'), { FAMILIES } = await import('/src/foes/index.js'), { G, step } = window.__game;
       step(20); const p = G.player;
-      for (const k of batch) if (KINDS[k]) need((FAMILIES[KINDS[k].family] || {}).atlas || 'foe_' + KINDS[k].family);
+      for (const k of batch) if (ART.atlases['foe_rd_' + k]) need('foe_rd_' + k); else if (KINDS[k]) need((FAMILIES[KINDS[k].family] || {}).atlas || 'foe_' + KINDS[k].family);
       await new Promise((r) => setTimeout(r, 1500));
       const res = {};
       for (const k of batch) {
         G.enemies.length = 0;
-        const x = Math.max(40, Math.min(G.rw - 40, p.x + 220)), y = floorAt(x, p.y - 40, p.y + 40, false) ?? p.y;
+        const x = p.x > 280 ? p.x - 220 : Math.min(G.rw - 40, p.x + 220), y = floorAt(x, p.y - 40, p.y + 40, false) ?? p.y;
         let e; try { e = spawnAt(k, x, y, 2, { awake: true }); } catch (err) { continue; }
         e = G.enemies[G.enemies.length - 1]; if (!e) continue;
         let lx = null; const hx = p.x;

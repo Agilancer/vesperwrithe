@@ -65,7 +65,7 @@ export default {
     // caught in the act of scourging himself: it goes deeper
     if (FREE[e.state] && (F.frame(e) === 3 || F.frame(e) === 4)) { const more = Math.ceil(dmg * 0.5); if (e.hp - dmg - more > 0) { e.hp -= more; F.debris(e.x, e.y - 34, 5, RED); F.number && F.number(e.x, e.y - 60, more, '#ffb35a'); } }
     // the answer: he does not flinch, and the lash comes back
-    if (!e.acd && (FREE[e.state] || e.state === 'hurt') && !(a && a.quiet) && Math.abs(p.x - e.x) < 70 && !e.mv) { e.acd = 200; e.pz = 0; F.releaseToken(e); e.tg = null; F.face(e); F.anim(e, 'riposte', true); e.state = 'riposte'; e.fi = -1; e.hd = false; F.telegraph(e, 'heavy', 8, { hold: false, socket: true, tip: [-20, -33, 6, 6] }); return true; }
+    if (!e.acd && (FREE[e.state] || e.state === 'hurt') && !(a && a.quiet) && Math.abs(p.x - e.x) < 70 && !e.mv) { e.acd = 200; e.pz = 0; F.releaseToken(e); e.tg = null; F.face(e); F.anim(e, 'riposte', true); e.state = 'riposte'; e.fi = -1; e.hd = false; F.telegraph(e, 'heavy', 12, { hold: false, socket: true, tip: [-20, -33, 6, 6] }); return true; }
     if (e.state === 'riposte' || e.state === 'frenzy') return true;   // nor does he flinch out of these
     e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt';
     if ((a && a.cls === 'heavy') || e.pz >= e.hpMax * 0.2 * (busy ? 2 : 1)) {
