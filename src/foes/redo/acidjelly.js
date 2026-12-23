@@ -16,7 +16,7 @@ export default own('acidjelly', {
   attack(e, F) { slow(e, F, 0.9); F.move(e); if (F.done(e)) rest(e, F, F.irnd(70, 120)); },
   near(e, F) { const p = F.p, s = Math.sign(e.x - p.x) || 1, tx = p.x + s * 24; F.fly(e, tx, p.y - 5, 0.1, 1.6); if (Math.abs(e.x - tx) < 7 && Math.abs(e.y - p.y + 5) < 8) { F.face(e); play(e, F, 'bunch'); } else if (e.tm > 170) rest(e, F, 40); },
   bunch(e, F) { slow(e, F, 0.8); F.move(e); if (F.done(e)) { play(e, F, 'lash'); e.vx = e.vy = 0; } },
-  lash(e, F) { e.vx = e.face * 0.5; e.vy = 0; F.move(e); if (e.tm % 12 === 6) F.sfx('swing'); if (e.tm > 34) play(e, F, 'slack'); },
+  lash(e, F) { e.vx = e.face * 0.15; e.vy = 0; F.move(e); if (e.tm % 18 === 6) F.sfx('swing'); if (e.tm > 35) { play(e, F, 'slack'); e.vx = -e.face; } },
   slack(e, F) { e.vx *= 0.94; e.vy = e.tm < 20 ? 0.12 : e.vy * 0.9; F.move(e); if (e.tm > 62) { e.vy = -1; rest(e, F, F.irnd(70, 110)); } },
   free(e, F) {
     const p = F.p, dx = Math.abs(F.dx(e)); if (e.t % 240 === 0) e.side = -e.side;

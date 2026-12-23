@@ -8,6 +8,7 @@ import { own, play, rest, begin } from './_own.js';
 const SILK = '#c6c2cc', SILK2 = '#8a8698', AWAY = 44, ACROSS = 58;
 const off = (e, F) => { e.hang = false; e.suf = ''; e.sg = null; e.vx = 0; e.vy = 0; e.ground = false; play(e, F, 'fall'); };
 const bob = (e, a) => { e.ang = a; e.x = e.x0 + Math.sin(a) * e.len; e.y = e.top + Math.cos(a) * e.len; };
+const lean = (e) => { const a = e.ang * e.face; e.at = 0; e.fi = a < -0.1 ? 0 : a > 0.1 ? 2 : 1; };   // the key that hangs as the thread does
 export default own('spider', {
   ring: 'knock', fell: 'squelch', wide: 16, guard: { odds: 0.3, r: 60 }, may: (e) => !e.hang,
   init(e, F) { let top = e.y - 300; for (let y = e.y - F.st(e).h; y > e.y - 320; y -= 4) if (F.solid(e.x, y)) { top = y + 4; break; } e.top = top; e.y0 = e.y; e.x0 = e.x; e.hang = true; e.suf = 'H'; e.cd = 30; F.anim(e, 'idleH', true); },
@@ -21,8 +22,8 @@ export default own('spider', {
   // down to where the bob of the clock would be, drawn away from him, across, and still
   lower(e, F) { const to = F.clamp(F.p.y - 12, e.y0 + 20, e.top + 330); e.vy = Math.min(4.6, (e.vy || 0) + 0.3); e.y += e.vy; if (e.y >= to || F.floorAt(e.x, e.y - 4, e.y + 8) !== null) { e.y = Math.min(e.y, to); e.len = e.y - e.top; const s = Math.sign(F.dx(e)) || 1, r = F.clamp(Math.abs(F.dx(e)) + 30, 56, 104); e.sg = s; e.amp = Math.asin(Math.min(0.8, r / e.len)); if (F.solid(e.x0 - s * r * 0.9, e.y - 30) || F.solid(e.x0 + s * r, e.y - 30)) { play(e, F, 'climb'); F.releaseToken(e); return; } e.face = s; play(e, F, 'sway'); } },
   sway(e, F) { const u = Math.min(1, e.tm / AWAY); bob(e, -e.sg * e.amp * 0.9 * u * u * (3 - 2 * u)); if (u >= 1) { play(e, F, 'swing'); F.sfx('dash'); } },
-  swing(e, F) { const u = Math.min(1, e.tm / ACROSS), q = -Math.cos(u * Math.PI); bob(e, e.sg * e.amp * (q < 0 ? q * 0.9 : q)); if (u >= 1) { play(e, F, 'idle', 'still'); F.releaseToken(e); } },
-  still(e, F) { const t = e.tm; bob(e, e.sg * e.amp * Math.cos((t / ACROSS) * Math.PI) * Math.max(0, 1 - t / 130)); if (t >= 130) { e.x = e.x0; play(e, F, 'climb'); } },
+  swing(e, F) { const u = Math.min(1, e.tm / ACROSS), q = -Math.cos(u * Math.PI); bob(e, e.sg * e.amp * (q < 0 ? q * 0.9 : q)); lean(e); if (u >= 1) { play(e, F, 'still'); F.releaseToken(e); } },
+  still(e, F) { const t = e.tm; bob(e, e.sg * e.amp * Math.cos((t / ACROSS) * Math.PI) * Math.max(0, 1 - t / 130)); if (t < 96) lean(e); else if (e.anim !== 'idleH') F.anim(e, 'idleH'); if (t >= 130) { e.x = e.x0; play(e, F, 'climb'); } },
   free(e, F) {
     const p = F.p, dx = F.dx(e), ad = Math.abs(dx);
     if (e.hang) { if (e.y > e.y0 + 2) { play(e, F, 'climb'); return; } if (e.anim !== 'idleH') F.anim(e, 'idleH'); if (e.cd > 0) return;
