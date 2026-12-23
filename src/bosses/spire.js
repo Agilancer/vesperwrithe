@@ -105,7 +105,7 @@ export default {
 
   die(e, F) {   // only ever from his own end (the scene, or collapse without one)
     if (e.lv0 !== undefined) e.lv = e.lv0;   // what he leaves is his room's
-    e.st = 'dust'; e.tm = 0; e.harmless = e.untargetable = true; e.x = e.man ? e.man.x : e.m; e.y = e.top; e.gone = true; if (e.man && e.man.c !== 'dust') { e.man.c = 'dust'; e.man.t = 0; F.sfx('cast'); } const b = F.G.banner; if (b && b.gold) { e.tell = b; F.G.banner = null; } return true;
+    e.st = 'dust'; e.tm = 0; e.harmless = e.untargetable = true; e.x = e.man ? e.man.x : e.m; e.y = e.top; e.gone = true; if (e.man && e.man.c !== 'dust') { e.man.c = 'dust'; e.man.t = 0; F.sfx('cast'); } const b = F.G.banner; if (b && b.gold) { b.text = b.text.replace(e.name.toUpperCase(), 'VELSCOUR, THE DARK LORD'); e.tell = b; F.G.banner = null; } return true;
   },
   dieThink(e, F) {
     const tm = ++e.tm; tickFx(e, F); tickNights(e); if (e.man) e.man.t++; e.dim *= 0.95; if (e.blaze > 0) e.blaze--; if (tm > 1) e.flash = 0; if (tm % 5 === 0 && tm < 70) motes(e, F, e.x, e.y - 30, 1); if (tm === 62) F.sfx('coin'); if (tm === 54 && e.tell) { F.G.banner = e.tell; e.tell = null; }
