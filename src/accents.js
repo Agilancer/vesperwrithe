@@ -30,7 +30,7 @@ export const accents = {
     chainmarket_e: [['rim', 1132, 224, 12]]
   }],
   cinder: ['#f98842', {
-    cinder_h: [['coals', 961, 338, 79], ['rim', 960, 194, 41], ['rim', 871, 273, 13], ['rim', 1050, 273, 13]],
+    cinder_h: [],   // (his fires are the room's own: tools/art/phobos/chandlery.mjs)
   }],
   tanners: ['#df9566', {
     tanners_a: [['steam', 823, 314, 58, 0, '#edcda6'], ['smoke', 854, 208, 83, 0, '#a09199'], ['flare', 829, 345, 39]],

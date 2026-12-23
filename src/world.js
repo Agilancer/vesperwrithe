@@ -18,6 +18,7 @@ import { drawMoon, roofline, moonShows } from './moon.js';
 import { drawPlumes } from './plumes.js';
 import { dropSheets } from './cityair.js';
 import { dropNet } from './deepwater.js';
+import { drawStarAir } from './starair.js';
 import { drawBolt } from './storm.js';
 
 export const tile = (px, py) => G.room.at(Math.floor(px / TILE), Math.floor(py / TILE));
@@ -455,6 +456,7 @@ export function drawSky(ctx, cx, cy) {
     for (const L of G.room.wsky.L) {
       if (L.plumes) { const y = Math.round(G.wh - L.y + lift * L.p), x = Math.round(-gx * L.p); for (let sx = ((x % L.w) + L.w) % L.w - L.w * 2; sx < G.ww + 80; sx += L.w) drawPlumes(ctx, 'tiles_woods6', L.plumes, sx, y); continue; }   // the city's smoke, going up behind its roofs (src/plumes.js)
       if (L.bolt) { drawBolt(ctx, Math.round(L.stand * G.ww)); continue; }   // the storm over the castle
+      if (L.air) { const s = L.s && S[L.s]; if (L.s && !s) { needSky(L.s); continue; } drawStarAir(ctx, L, s, -gx * L.p - t * (L.drift || 0), Math.round(L.y + lift * L.p), t); continue; }   // the northern lights, the stars that catch (src/starair.js)
       const s = S[L.s]; if (!s) { needSky(L.s); continue; } const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
       if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; G.moonSY = y; } }
       else if (L.at !== undefined) { const x = Math.round(L.at + Math.round(G.ww / 2) - 320 - (gx + 2560) * L.p); if (x < G.ww && x + s.w > 0) ctx.drawImage(s.img, x, y); }   // one picture, in one place
@@ -498,13 +500,23 @@ export function drawFore(ctx, cx, cy) {
   const span = f.w + (o.gap || 0), x = -(((Math.round((cx + ((G.room.mapX || 0) + 66) * 640) * (o.p || 1.35)) % span) + span) % span), y = G.wh - f.h + Math.round(Math.max(0, G.rh - G.wh - cy) * 0.25) + foreSunk();
   for (let k = x; k < G.ww; k += span) ctx.drawImage(f.img, k, y);
 }
+// A cracked floor that has given way in a room painted whole: its picture is one with the floor's and is not cut (eraseTiles
+// is for the rooms painted here), so the floor is drawn round it, over the wall behind gone dark
+function openFloor(ctx, cx, cy) {
+  const r = G.room, c = r.crack; if (!c || !G.save?.broken?.[r.id] || !wholeOf(r.id)) return false;
+  const x = c.x0 * TILE - Math.round(cx), y = c.y0 * TILE - Math.round(cy), w = (c.x1 - c.x0 + 1) * TILE, h = (c.y1 - c.y0 + 1) * TILE;
+  ctx.fillStyle = 'rgba(8,5,14,0.5)'; ctx.fillRect(x, y, w, h); ctx.fillRect(x, y + (h >> 1), w, h - (h >> 1));
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, G.ww, G.wh); ctx.rect(x, y, w, h); ctx.clip('evenodd'); return true;
+}
 export function drawLayer(ctx, k, cx, cy) {
   // Candle pools restore small circles of the baked background between layers.
   if (k === 'tiles') thresholds(ctx,G.room,cx,cy);
   if (k === 'back') skyline(ctx,G.room,G.ww,G.wh,cx,cy);
+  const gave = k === 'tiles' && openFloor(ctx, cx, cy);
   const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const R = G.art.layers[k][i].runs;
     if (R) { for (const [X, Y, w, h, u, v] of R) { const x = Math.round(X - cx), y = Y + Math.round(-cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > 0) ctx.drawImage(im[i], u, v, w, h, x, y, w, h); } continue; }   // a layer kept in cells (tools/bake_rooms.mjs)
     const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
+  if (gave) ctx.restore();
   drawFlags(ctx, k, cx, cy);   // the flags of this layer, in the wind (src/flags.js)
   if (!alternate) return;
   const scene=G.backcloth;

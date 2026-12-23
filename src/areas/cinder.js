@@ -118,20 +118,11 @@ const ROOM = {
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 
-// The Burnt Chandler lays his own ground when he wakes (src/bosses/cinder.js); his hall is dressed from the district's
-// library (assets/cinder/)
-const IRON = ['#8c8490', '#5e5666', '#3c3644', '#241f2a', '#141018'], STD = 2.625;
-function chandlersHall(r, K) {
-  r.plateHand = { '0,0': [['standard', 5, STD], ['standard', 29, STD, 832]] };
-  K.skin('ci_clinker_english', 'ci_scorched_planks', 'ci_ceil_charred_beams', 2, 0.26).fog('#0d0a10').tone(0.72, IRON, true).platKind('cip_charred_beam');
-  K.wall('ci_charred_planks', 0, 0, K.W - 1, K.H - 1, 0.7).band('par_chandlery_gable', 1, K.W - 2, K.H - 2, { dim: 0.5 }).wall('ci_charred_planks', 0, 0, K.W - 1, K.H - 10, 0.7, 1);
-  K.prop('extras/ex_timber_post', 5, K.H - 2).prop('extras/ex_timber_post', K.W - 5, K.H - 2).hang('sc_c_rafter_end', 20, 2).hang('sc_c_rafter_end', K.W - 20, 2);
-}
-
+// (The Burnt Chandler's own shop is laid by him, src/bosses/cinder.js, and painted from that: tools/art/phobos/chandlery.mjs.)
 export function buildCinder(r, inside) {
   const f = ROOM[r.id];
   if (f && r.kind !== 'relic') { const K = kit(r); return open(r, () => f(r, K)); }
-  inside(r); const K = kit(r); if (r.kind === 'boss') return chandlersHall(r, K); r.noPlate = true;
+  inside(r); r.noPlate = true; if (r.kind === 'boss') { r.panes = [[518, 84, 762, 330]]; return; } const K = kit(r);   // (panes: his window and what stands under it, where nothing sticks: wallStain, src/fx.js)
   if (r.id === 'cinder_4') r.wsky = phobosSky({ moon: { fx: 0.6, y: 90 }, up: 60, near: false });   // (through the loft's lights)
   if (f) return f(r, K); if (r.kind !== 'warp') lowVault(r, K, r.kind === 'secret' && r.gate !== 'high' ? 6 : r.kind === 'vest' ? 7 : 4);
 }
