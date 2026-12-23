@@ -125,12 +125,13 @@ const ROOM = {
   // font. Three knots of the drowned hold the bridge; the first time he stands on it, the cistern gives up more.
   aqueduct_37(r, K) {
     K.air(1, 2, 118, 47); deep(r, 1, 26, 97, 47); K.solid(1, 23, 51, 24).solid(77, 23, 97, 24);
-    for (const x of [24, 48, 77]) K.solid(x, 25, x + 3, 43); K.solid(94, 25, 97, 47); for (const x of [48, 77]) K.air(x, 28, x + 3, 33);   // the piers, the culverts under them, a window through those of the fallen span; the last holds the water off the quay
-    K.solid(52, 34, 76, 43); for (const x of [56, 63, 70]) K.solid(x, 25, x + 2, 33);   // the fallen span: its heap and three stones
+    for (const x of [24, 48, 77]) K.solid(x, 25, x + 3, 43); K.solid(94, 25, 97, 47); for (const x of [48, 77]) K.air(x, 28, x + 3, 32);   // the piers, the culverts under them, a window through those of the fallen span; the last holds the water off the quay
+    flight(K, 35, 47, 15, 1);   // the old landing stair, drowned: up from the west bay's floor to the window
+    K.solid(52, 33, 76, 43); for (const x of [56, 63, 70]) K.solid(x, 25, x + 2, 32);   // the fallen span: its heap and three stones
     K.solid(98, 40, 118, 47).solid(113, 23, 118, 24); flight(K, 114, 39, 17, -1); deck(r, K, 99, 112, 23);
     flight(K, 26, 22, 21, -1); K.plat(4, 5, 2); turn(K, 100, 1); K.plat(31, 37, 16);
     K.candles(23, 11, 39, 82, 92, 116); K.candles(40, 101, 107);
-    K.ent('chest', 61, 34, { item: 'arms', id: r.id, glint: true }).ent('chest', 34, 16, { item: 'gold', id: r.id });
+    K.ent('chest', 61, 33, { item: 'arms', id: r.id, glint: true }).ent('chest', 34, 16, { item: 'gold', id: r.id });
     // three knots, open deck between them and every one twelve tiles from a way in; the beam's keeper
     K.foe('merrow', 40, 23).foe('gillwretch', 42, 23).foe('gillwretch', 43.5, 23).foe('gillwretch', 45.5, 23).foe('duskbat', 45, 2);
     K.foe('gillwretch', 91, 23).foe('duskbat', 51, 2).foe('duskbat', 80, 2);   // nothing over the stones or on their lips: a blow there is a fall
