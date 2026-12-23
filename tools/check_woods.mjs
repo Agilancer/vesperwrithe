@@ -3,7 +3,9 @@
 //  2. each of the wood's hidden things falls only to its relic: the high bough (Spire Leap or Bat Wing), the chest on the
 //     Blackbrook's bed (Tidebreath), the sett (the Low Road), the crypt behind the grate (Mist Form), the lookout's perch
 //     (the Raven Step); and every chest, vessel, save and warp stone falls to him once he has them all.
-//  3. every bough has a trunk and remains a one-way platform after the room is built.
+//  3. every bough has a trunk and remains a one-way platform after the room is built;
+//  4. every bough can be SEEN: a limb is painted for it (the two REACH tables agree), and at every pixel along the way he
+//     walks, over the bole too, the lit back of a limb is what lies on top in the baked pictures (bake first).
 // The model is tools/check_castle.mjs's: a stand is a column with floor under it and four rows of headroom; from a stand
 // he walks, steps onto a slope, drops off an edge or down through a ledge, and jumps up to 4 rows and 6 columns across
 // (8 rows with the Raven Step, 17 with the Spire Leap). On top of that: deep water kills him without the Tidebreath (a
@@ -11,7 +13,11 @@
 // two rows of headroom; with Mist Form the grates open.
 import { ROOMS, T, flightAt } from '../src/rooms.js';
 import { CW, CH, DX, DY } from '../src/castle.js';
-import { WOODS_ROOMS, WOODS_SECRETS, WEST, EAST } from '../src/woods.js';
+import { WOODS_ROOMS, WOODS_SECRETS, WEST, EAST, REACH } from '../src/woods.js';
+import fs from 'node:fs';
+import { readPng } from './art/arealib/png.mjs';
+import { REACH as PAINTED } from './art/woods_grove.mjs';
+import { MO, ASH } from './art/woods_kit.mjs';
 
 const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
 function model(r, have) {
@@ -131,5 +137,21 @@ for (const r of WOODS_ROOMS) {
     }
   }
 }
+// 5. And what he stands on must be seen: the topmost pixel along every bough is the moss, lichen or ash of a limb's back.
+if (JSON.stringify(REACH) !== JSON.stringify(PAINTED)) fail('REACH in src/woods.js is not the table in tools/art/woods_grove.mjs');
+const ART = JSON.parse(fs.readFileSync('assets/art.json', 'utf8')).atlases, PIX = {}, BACK = new Set([MO[4], MO[5], MO[6], ASH[2], ASH[4], ASH[5]].map((c) => c >>> 0)), TILE = 16;
+const pic = (atlas, k) => { const f = ART[atlas]?.frames[k]; return f && { f, im: (PIX[atlas] ??= readPng('assets/' + ART[atlas].src)) }; };
+let walked = 0;
+for (const r of WOODS_ROOMS) {
+  if (!r.st) continue;
+  for (const f of r.feats) { const m = /^lm([EW])(.+)$/.exec(f.k); if (m && !ART[f.atlas].frames[f.k]) fail(`${r.id}: ${f.k} is not in ${f.atlas}`); }
+  // in the order the room lays them (src/world.js): the back by z, then what lies over the ground, then the front
+  const laid = [...r.feats.filter((f) => !f.layer), ...(r.over || []).map((o) => ({ ...o, atlas: 'tiles_woods' })), ...r.feats.filter((f) => f.layer === 'over'), ...r.feats.filter((f) => f.layer === 'front')].map((o) => ({ o, ...pic(o.atlas, o.k) })).filter((q) => q.f);
+  const top = (x, y) => { for (let i = laid.length - 1; i >= 0; i--) { const { o, f, im } = laid[i], u = o.flip ? o.x + f.ox - 1 - x : x - o.x + f.ox, v = y - o.y + f.oy; if (u < 0 || v < 0 || u >= f.w || v >= f.h) continue; const c = im.get(f.x + u, f.y + v) >>> 0; if (c >>> 24 > 127) return [c, o.k]; } return [0, 'nothing']; };
+  const ways = [...r.boughs, ...(r.id === 'woods_6' ? [[12, 19, 13], [20, 26, 10]] : [])];   // (and the hanging tree's own two)
+  for (const [a, b, y] of ways) { let n = 0, worst = 0, at = 0, what = ''; for (let x = a * TILE; x < (b + 1) * TILE; x++) { walked++; const see = [0, 1].map((d) => top(x, y * TILE + d)); if (see.some(([c, k]) => BACK.has(c) && /^(lm|hangTree)/.test(k))) n = 0; else if (++n > worst) { worst = n; at = x; what = see[0][1]; } }
+    if (worst > 3) fail(`${r.id}: on the bough at columns ${a}..${b}, row ${y} he walks on nothing he can see for ${worst} px, up to column ${(at / TILE).toFixed(1)} (${what} lies there)`); }
+}
+console.log(`${walked} px of boughs, each with a limb's lit back under him`);
 console.log(fails ? fails + ' problems' : 'the Gallowswood is whole: crossable with nothing, every secret behind its relic');
 process.exit(fails ? 1 : 0);
