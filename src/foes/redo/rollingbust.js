@@ -20,15 +20,15 @@ export default own('rollingbust', {
   },
   rebound(e, F) { e.at = 0; if (--e.rb <= 0 && e.ground) { e.dir = -e.dir; e.face = e.dir; e.state = 'roll'; e.run = 0; e.rb = 1; e.hd = false; F.sfx('dash'); } },
   rise(e, F) { if (F.done(e)) rest(e, F, F.irnd(60, 100)); },
-  stamp(e, F) { if (F.done(e)) { rest(e, F, F.irnd(60, 100)); e.ncd = F.irnd(520, 720); } },
+  stamp(e, F) { if (F.done(e)) { rest(e, F, F.irnd(60, 100)); } },
   ev(e, F, v) {
     if (v === 'knock') { F.sfx('knock'); F.spawnFx('dust', e.x, e.y); }
     else if (v === 'leap') { F.jump(e, 3.4, e.face * 0.5); F.sfx('jump'); }
-    else if (v === 'slam') { if (!e.ground) { e.at -= 2; e.fi--; return; } F.sfx('door'); F.shake(5); chips(e, F, 1); chips(e, F, -1); }
+    else if (v === 'slam') { if (!e.ground) { e.at -= 2; e.fi--; return; } F.sfx('door'); F.shake(5); for (const x of [-15, -8, 8, 15]) F.spawnFx('dust', e.x + x, e.y); chips(e, F, 1); chips(e, F, -1); }
   },
   free(e, F) {
     F.face(e); const ad = Math.abs(F.dx(e));
-    if (e.cd <= 0 && ad < 200 && Math.abs(F.dy(e)) < 24 && F.seen(e) && e.ground) { if (e.ncd <= 0 && ad < 62) { if (begin(e, F, 'stamp')) return; } else if (begin(e, F, 'tip', 'melee', 200)) { lane(e, F, e.face, 22); return; } }
+    if (e.cd <= 0 && ad < 200 && Math.abs(F.dy(e)) < 24 && F.seen(e) && e.ground) { if (e.ncd <= 0 && ad < 62) { if (begin(e, F, 'stamp', 'melee', 170, F.irnd(660, 880))) return; } else if (begin(e, F, 'tip', 'melee', 200)) { lane(e, F, e.face, 22); return; } }
     const go = ad > 90 ? 1 : ad < 40 ? -1 : 0; if (go && e.cornered <= 0 && e.ground) { if (e.anim !== 'walk') { F.anim(e, 'walk', true); e.state = 'walk'; } if (F.step(e, e.face * go * 0.4)) e.cornered = 40; } else if (e.anim !== 'idle') { F.anim(e, 'idle'); e.state = 'idle'; }
   },
   steady: (e, a) => a.cls !== 'heavy' && /roll|tip|rebound|stamp/.test(e.state) || e.state === 'roll' || e.state === 'rebound',

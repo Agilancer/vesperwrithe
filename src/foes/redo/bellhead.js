@@ -23,11 +23,11 @@ export default own('bellhead', {
     e.vy = Math.min(8, e.vy + 0.55); e.y += e.vy; if (!e.hd && F.strike(e, LAND)) e.hd = true;
     if (e.y >= e.flo || e.tm > 60) { e.y = e.flo; e.vy = 0; play(e, F, 'clang'); F.sfx('door'); F.shake(5); F.spawnFx('dust', e.x - 12, e.y); F.spawnFx('dust', e.x + 12, e.y); }
   },
-  clang(e, F) { if (F.done(e)) { e.vy = -1.4; rest(e, F, F.irnd(70, 110)); e.ncd = F.irnd(560, 760); } },
+  clang(e, F) { if (F.done(e)) { e.vy = -1.4; rest(e, F, F.irnd(70, 110)); } },
   free(e, F) {
-    hover(e, F, 60, 10, 0.03, 0.8); if (e.cd > 0) return;
-    if (e.ncd <= 0 && Math.abs(F.dx(e)) < 130 && F.p.onGround && F.seen(e) && (e.hi = room(F))) { if (begin(e, F, 'climb', 'melee', 200)) return; }
-    if (F.dist(e) < 110) begin(e, F, 'toll', 'ranged');
+    hover(e, F, e.cd > 40 ? 62 : 40, 10, 0.03, e.cd > 40 ? 0.8 : 1.1); if (e.cd > 0) return;   // it draws off to swing, and comes in to where its ring will reach
+    if (e.ncd <= 0 && Math.abs(F.dx(e)) < 130 && F.p.onGround && F.seen(e) && (e.hi = room(F))) { if (begin(e, F, 'climb', 'melee', 200, F.irnd(720, 940))) return; }
+    if (F.dist(e) < 60) begin(e, F, 'toll', 'ranged');
   },
-  steady: (e, a) => a.cls !== 'heavy' && (e.state === 'fall' || e.state === 'poise'),
+  steady: (e, a) => a.cls !== 'heavy' && /fall|poise|clang/.test(e.state),
 });

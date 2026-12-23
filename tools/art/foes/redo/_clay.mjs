@@ -12,7 +12,7 @@ const SS = 3, rad = Math.PI / 180, H = Math.hypot;
 export { LIGHT, INK, clamp, lerp };
 
 // ---- turning
-const mul = (a, b) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]));
+export const mul = (a, b) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]));
 const ry = (a) => { const c = Math.cos(a * rad), s = Math.sin(a * rad); return [[c, 0, -s], [0, 1, 0], [s, 0, c]]; };
 const rz = (a) => { const c = Math.cos(a * rad), s = Math.sin(a * rad); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
 const rx = (a) => { const c = Math.cos(a * rad), s = Math.sin(a * rad); return [[1, 0, 0], [0, c, s], [0, -s, c]]; };
@@ -47,7 +47,7 @@ export function clay(st) {
     // f: the form; at: where its origin stands, from the feet; turn; k: its size; mid, r: a ball that holds it all; R: its ramp; th: a stuff
     // tone({ x, y, z, v, nx, ny, nz }) -> undefined | n (tones up or down) | { R, d, th } another stuff | { c } a colour as it is
     // ghost: casts no shade; id: forms of one id have no line between them
-    body(o) { const b = { mid: [0, 0, 0], k: 1, th: STUFF.matte, id: L.length + 1, ...o, M: turn3(o.turn), at: [o.at[0], o.at[1], o.at[2] || 0] }; b.o = go(b.M, b.mid.map((v) => v * b.k), b.at); b.rr = o.r * b.k; L.push(b); b.P = (p) => go(b.M, p.map((v) => v * b.k), b.at); return b; },
+    body(o) { const b = { mid: [0, 0, 0], k: 1, th: STUFF.matte, id: L.length + 1, ...o, M: o.M || turn3(o.turn), at: [o.at[0], o.at[1], o.at[2] || 0] }; b.o = go(b.M, b.mid.map((v) => v * b.k), b.at); b.rr = o.r * b.k; L.push(b); b.P = (p) => go(b.M, p.map((v) => v * b.k), b.at); return b; },
     // a pixel (or a few) set in at a place on a body, if it is seen there: px [[dx, dy, colour] ...]
     dot(b, p, px, slack = 1.6) { dots.push([b.P(p), typeof px === 'number' ? [[0, 0, px]] : px, slack]); },
     bake(o = {}) {

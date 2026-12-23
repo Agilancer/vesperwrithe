@@ -23,10 +23,10 @@ export default own('chatterskull', {
       e.chain = 0; rest(e, F, F.irnd(70, 110)); e.away = F.irnd(26, 40);
     }
   },
-  whirl(e, F) { const i = F.frame(e); if (i >= 8 && i < 24) { if (F.G.tick % 6 === 0) F.spawnFx('dust', e.x - e.face * 6, e.y); if (e.bump) { e.bump = 0; e.face = -e.face; F.sfx('knock'); } } if (F.done(e)) { rest(e, F, F.irnd(60, 90)); e.away = 30; e.ncd = F.irnd(480, 700); } },
+  whirl(e, F) { const i = F.frame(e); if (i > 3 && i < 8 && F.G.tick % 7 === 0) F.spawnFx('dust', e.x + (F.G.tick & 1 ? 7 : -7), e.y); if (i >= 8 && i < 24) { if (F.G.tick % 6 === 0) F.spawnFx('dust', e.x - e.face * 6, e.y); if (e.bump) { e.bump = 0; e.face = -e.face; F.sfx('knock'); } } if (F.done(e)) { rest(e, F, F.irnd(60, 90)); e.away = 30; } },
   free(e, F) {
     e.bit = e.jumped = false; F.face(e);
-    if (e.cd <= 0 && e.ground && e.ncd <= 0 && near(e, F, 96, 14) && Math.abs(F.dx(e)) > 34) { e.bump = 0; if (begin(e, F, 'whirl')) return; }
+    if (e.cd <= 0 && e.ground && e.ncd <= 0 && near(e, F, 96, 14) && Math.abs(F.dx(e)) > 34) { e.bump = 0; if (begin(e, F, 'whirl', 'melee', 200, F.irnd(620, 840))) return; }
     if (e.cd <= 0 && e.ground && near(e, F, 80, 30)) { if (F.claimToken(e, 1, 90, 'melee')) { e.chain = 0; pounce(e, F); return; } e.cd = F.irnd(14, 26); e.away = 12; }
     if (e.anim !== 'walk') { F.anim(e, 'walk', true); e.state = 'walk'; }
     if (e.cd > 0 && Math.abs(F.dx(e)) < 38 && !(e.away > 0)) e.away = F.irnd(24, 36);

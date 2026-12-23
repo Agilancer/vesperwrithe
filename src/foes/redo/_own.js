@@ -14,7 +14,8 @@ export const sgn = (v) => (v < 0 ? -1 : 1);
 export const goes = (a) => a.cls === 'heavy' || !!a.el || /crush|mace/.test(`${a.cls} ${a.kind}`);
 export function play(e, F, anim, state = anim) { F.anim(e, anim, true); e.state = state; e.fi = -1; e.hd = false; e.tm = 0; }
 export function rest(e, F, cd) { F.anim(e, 'idle'); e.state = 'idle'; e.fi = F.frame(e); e.hd = false; F.releaseToken(e); if (cd !== undefined) e.cd = cd; }
-export function begin(e, F, anim, kind = 'melee', ttl = 150) { if (!F.claimToken(e, 1, ttl, kind)) { e.cd = F.irnd(14, 26); return false; } F.face(e); play(e, F, anim); return true; }
+// again: the rest a NEW move takes from the moment it begins, so that a blow which breaks it off has bought him that time
+export function begin(e, F, anim, kind = 'melee', ttl = 150, again = 0) { if (!F.claimToken(e, 1, ttl, kind)) { e.cd = F.irnd(14, 26); return false; } F.face(e); play(e, F, anim); if (again) e.ncd = again; return true; }
 export const set = (kind, name, n) => Array.from({ length: n }, (_, i) => `rd_${kind}_s_${name}_${i}`);   // the frames of a missile
 export const ahead = (e, F) => sgn(F.dx(e)) === e.face;
 export const slow = (e, F, k = 0.8) => { e.vx *= k; e.vy *= k; };   // it stops where it is

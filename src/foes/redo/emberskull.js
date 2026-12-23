@@ -18,10 +18,10 @@ export default own('emberskull', {
     if (v !== 'cough') return; const p = F.p, t = 40, tx = F.clamp(p.x, e.x - 150, e.x + 150); F.sfx('cast'); F.rune(tx, F.floorAt(tx, p.y - 30, p.y + 40) ?? p.y, t, { w: 20 });
     F.shoot(e, { x, y, vx: (tx - x) / t, vy: (p.y - 4 - y - 0.5 * 0.12 * t * t) / t, g: 0.12, r: 5, life: 90, frames: BALL, dur: 4, parry: true, dmg: F.st(e).atk, onEnd: land });
   },
-  spit(e, F) { slow(e, F); if (F.frame(e) < 4) F.face(e); if (F.done(e)) { rest(e, F, F.irnd(70, 110)); e.ncd = F.irnd(420, 600); } },
+  spit(e, F) { slow(e, F); if (F.frame(e) < 4) F.face(e); if (F.done(e)) { rest(e, F, F.irnd(70, 110)); } },
   free(e, F) {
     hover(e, F, 120, 24, 0.06, 1.4); if (e.cd > 0 || !F.seen(e)) return; const ad = Math.abs(F.dx(e));
-    if (e.ncd <= 0 && ad > 50 && ad < 160 && F.p.onGround) { begin(e, F, 'spit', 'ranged'); return; }
+    if (e.ncd <= 0 && ad > 50 && ad < 160 && F.p.onGround) { begin(e, F, 'spit', 'ranged', 150, F.irnd(520, 720)); return; }
     if (Math.abs(F.dy(e) - 22) < 20 && ad < 200 && begin(e, F, 'flare', 'melee', 200)) F.sfx('candle');
   },
   steady: (e) => e.state === 'dash',
