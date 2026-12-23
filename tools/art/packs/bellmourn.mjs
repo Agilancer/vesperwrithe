@@ -14,7 +14,7 @@ import { CLIPS } from '../folk_smith_clips.mjs';
 import { PEOPLE } from '../folk_people.mjs';
 import { ENV as E, HERO as H } from '../palette.mjs';
 
-function bakeWho(atlas, id, spec, clips, size) {
+export function bakeWho(atlas, id, spec, clips, size) {
   const seen = new Map(), out = {};
   for (const [cn, cl] of Object.entries(clips)) {
     const names = [], dur = [], ev = [];

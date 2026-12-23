@@ -244,7 +244,7 @@ export function drawTownTalk(ctx, cx, cy) { const k = G.room?.town ? 'folk' : 'n
 // after a while. It hangs where it was said (say() keeps the place), a head and more above the TRADE prompt, and
 // nothing moves it: not the prompt, not a sign being read, not Lord Straker walking under or over it.
 const BALLOON = 96;   // its tail's point, px over the speaker's feet (the prompt's head is at 86)
-function balloon(ctx, e, cx, cy) {
+export function balloon(ctx, e, cx, cy) {
   const s = e.say;
   if (!s.lines) { s.lines = wrap(sentence(s.text), 156, readW); s.w = Math.max(...s.lines.map(readW)) + 14; s.h = s.lines.length * 11 + 5; }
   const lines = s.lines, w = s.w, h = s.h, ax = s.x ?? e.x, x = Math.round(ax - cx - w / 2), y = Math.max(4, Math.round((s.y ?? e.y) - cy - BALLOON - 4 - h - (e.smith ? 4 : 0)));
