@@ -37,7 +37,7 @@ export const LORDS = [
   ]; } },
 
   // ---- the garden at the head of Dukes' Row: he is not to touch the grass
-  { id: 'l_duke', room: 'dukesrow_h', at: [31, 48], flat: 1, near: 110, who: { D: { lord: 1, tall: 178, side: 'right', dx: -52, top: 262, name: 'DUKE ORMOLU' } }, mid: 60, script: (K) => { const { S, wait } = K, D = K.by('D'); return [
+  { id: 'l_duke', room: 'dukesrow_h', at: [31, 48], flat: 1, near: 110, who: { D: { lord: 1, tall: 178, side: 'right', dx: -52, top: 250, name: 'DUKE ORMOLU' } }, mid: 60, script: (K) => { const { S, wait } = K, D = K.by('D'); return [
     K.start(24), D('DO NOT TOUCH THE GRASS! THAT GRASS COST MORE THAN YOUR VILLAGE!', null, { loud: 1 }), S('WHICH VILLAGE?'), D('ANY VILLAGE.'), wait(30), S('IS THAT A HAT?'), wait(30), D('IT IS A WIG! IT TOOK FOUR HUNDRED HORSES!', null, { loud: 1 }), S('HAD THEY FINISHED WITH IT?'), D('THEY WERE COMPENSATED.'), wait(24), S('WHAT ARE THE SHEARS FOR?'), D('HEDGES. LAWNS. COUSINS.'), wait(40),
     D('ALL THAT YOU SEE IS MINE. I HAVE BOUGHT THE MOON AS WELL. THEY ARE WAITING FOR A CART.'), wait(20), S('YOU ARE DEAD, YOUR GRACE.'), D('NONSENSE. I PAID NOT TO BE.'), S('WHAT DID IT COST?'), D('EVERYTHING THAT I HAD. I THOUGHT IT VERY REASONABLE.'), wait(50), S('THEN WHOSE IS ALL THIS?'), wait(80), D('…THAT IS A MATTER OF PAPERWORK.', null, { small: true }), wait(50),
     D('I HAVE A SON, YOU KNOW.'), S('WHAT IS HE LIKE?'), wait(80), D('EXPENSIVE.'), wait(60),
@@ -45,7 +45,7 @@ export const LORDS = [
   ]; } },
 
   // ---- the head of the Armoury: they are not speaking
-  { id: 'l_twins', room: 'armoury_4f', at: [40, 23], flat: -1, near: 150, man: 0, who: { E: { lord: 1, part: 0, pre: 'e_', as: 'castellan1', tall: 164, wide: 40 }, Y: { lord: 1, part: 1, pre: 'y_', as: 'castellan2', tall: 164, wide: 40 } }, mid: 0, script: (K) => { const { S, wait } = K, E = K.by('E'), Y = K.by('Y'); return [
+  { id: 'l_twins', room: 'armoury_4f', at: [40, 23], flat: -1, near: 150, man: 0, breath: 90, who: { E: { lord: 1, part: 0, pre: 'e_', as: 'castellan1', tall: 164, wide: 40 }, Y: { lord: 1, part: 1, pre: 'y_', as: 'castellan2', tall: 164, wide: 40 } }, mid: 0, script: (K) => { const { S, wait } = K, E = K.by('E'), Y = K.by('Y'); return [
     K.start(24), E('HALT!', null, { loud: 1 }), Y('I SAY HALT!', null, { loud: 1 }), E('I HAD ALREADY SAID IT.'), S('I HAVE HALTED.'), E('HE HALTED FOR ME.'), wait(24), K.face(-1), Y('STRANGER. TELL MY BROTHER THAT YOU HALTED FOR ME.'), S('HE IS JUST THERE.'), Y('WE ARE NOT SPEAKING.'), wait(24), S('WHY NOT?'), Y('ASK HIM WHO HAS MY GOOD HELMET.'), wait(16),
     K.face(1), wait(20), S('WHO HAS HIS GOOD HELMET?'), E('TELL HIM THAT IT IS MINE. TELL HIM THAT MOTHER SAID SO.'), wait(10), K.face(-1), wait(20), S('HE SAYS THAT—', { cut: true }), Y('I HEARD WHAT HE SAYS!', null, { loud: 1 }), wait(40), S('YOU ARE TWINS. IT FITS YOU BOTH.'), wait(60), E('THAT IS NOT THE POINT!', null, { loud: 1, hold: 26 }), Y('THAT IS NOT THE POINT!', null, { loud: 1, hold: 26 }), wait(70),
     Y('…WE AGREED ABOUT SOMETHING.', null, { small: true }), E('TELL HIM NOT TO MAKE ANYTHING OF IT.', null, { small: true }), wait(40), K.face(1), S('I ONLY WANT THE DOOR.'), E('IT HAS TWO LOCKS. I HAVE ONE OF THE KEYS.'), Y('AND I HAVE THE OTHER. SO THAT NEITHER OF US CAN GO THROUGH WITHOUT HIS BROTHER.'), S('HAVE YOU EVER OPENED IT?'), wait(60), E('WE SHOULD HAVE TO AGREE WHO GOES FIRST.'), wait(40),

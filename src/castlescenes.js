@@ -117,6 +117,7 @@ export function castleWatch() {
   if (!A) return; tick(); const p = G.player, S = A.S; if (!p || p.dead) return;
   if (A.state === 'done' && A.T % 30 === 0 && Math.abs(p.x - A.x) > 420) { const more = SCENES.filter((s) => due(s) && Math.abs(s.at[0] * TILE + 8 - p.x) > FAR); if (more.length) { setUp(more); return; } }
   if (A.state === 'done' && S.stay && p.onGround) for (const [k, say] of Object.entries(S.stay)) { const a = A.m.get(k); if (!a || !a.on || a.to !== null) continue; const n = Math.abs(p.x - a.x); if (!say || A.T < 240 && !a.word) continue; if (n > 200) a.greeted = false; else if (n < 62 && !a.greeted && Math.abs(p.y - a.y) < 30) { a.greeted = true; a.say = { text: typeof say === 'function' ? say(G.save, seen) : say, t: 0, life: 200, x: a.x, y: a.y + 18 }; } }
+  if (A.wake && G.boss && G.boss.held && (A.T > A.wake || p.atk)) unhold();   // (a breath to draw his sword in and stand where he likes, and then the lord wakes: `breath`)
   if (A.state === 'done' && A.lone && A.lone.length && A.T > A.back) { const far = (e) => Math.abs(e.x - p.x) > G.ww / 2 + 40; G.enemies.push(...A.lone.filter(far)); A.lone = A.lone.filter((e) => !far(e)); }
   for (const a of A.m.values()) if (a.say && ++a.say.t > a.say.life) a.say = null;
   if (A.state === 'done') { if (p.atk) for (const a of A.m.values()) if (a.e && a.on && a.to === null && !a.o.safe && (a.x - p.x) * p.face > -10 && Math.abs(a.x - p.x) < 54 && Math.abs(a.y - p.y) < 50) loose(a); return; }   // (strike one that only talked, and he is a foe like any other)
@@ -144,9 +145,9 @@ function castOf(a) { const o = a.o; if (a.lord) { const C = CAST[o.as || a.lord.
 function settle() { for (const a of A.m.values()) { if (a.fall) { a.y = a.fall.y; a.fall = null; } if (a.to !== null && !a.gone) { a.x = a.to; a.to = null; if (a.end) a.face = a.end; if (a.clip === 'walk' || a.clip === a.gait) setClip(a, a.then); } if (a.once === 'hold') { a.once = null; a.still = a.lie = true; } } }
 function done() {
   if (!A || A.state !== 'play') return; A.state = 'done'; A.back = A.T + 1800; if (A.sign && !G.banner) { G.banner = A.sign; G.banner.t = 0; } G.player.pose = null; A.burn = 0; const Q = A.Q, s = G.save, p = G.player; for (const m of [Q.man, Q.two]) if (m) m.dead = true; Q.big = 0; Q.tear = 0; for (const a of A.m.values()) { a.said = false; a.greeted = true; if (a.ent) a.ent.met = true; if (a.lord) lordRest(a); }
-  G.enemies = [...A.rest, ...G.enemies]; A.rest = []; for (const k of A.freed) loose(A.m.get(k)); if (A.freed.length) G.graceT = Math.max(G.graceT || 0, G.tick + 40); for (const q of A.off) { q.e = null; q.armed = false; q.wait = 0; } G.slots.push(...A.off); A.off = [];
+  G.enemies = [...A.rest, ...G.enemies]; A.rest = []; for (const k of A.freed) loose(A.m.get(k)); if (A.freed.length) G.graceT = Math.max(G.graceT || 0, G.tick + 60); for (const q of A.off) { q.e = null; q.armed = false; q.wait = 0; } G.slots.push(...A.off); A.off = [];
   (s.loreSeen = s.loreSeen || {})['sc_' + A.S.id] = 1; if (lordly(A.S) && G.boss) { G.boss.loreWake = true; s.loreSeen['boss_' + G.boss.area] = 1; }   // (he has said more than enough: not his line on waking as well)
-  if (A.S.give) A.S.give(s, { found, grant }); if (TRY === A.S) TRY = null; unhold(); p.safe = [p.x, p.y]; storeSave();
+  if (A.S.give) A.S.give(s, { found, grant }); if (TRY === A.S) TRY = null; A.wake = A.T + (A.S.breath || 40); if (!lordly(A.S)) unhold(); p.safe = [p.x, p.y]; storeSave();
 }
 const headAt = () => { const x = A.x + A.d * (A.Q.at ?? 26); return [A.d > 0 ? x : x - L.HEADW, A.y - 262]; };
 

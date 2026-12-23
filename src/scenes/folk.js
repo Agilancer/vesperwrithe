@@ -2,16 +2,16 @@
 // here quietly, Master Pell's household. None of them fights. What each is for is in docs/CUTSCENES.md; the household's facts are in src/lore.js (PELL, PLAQUES).
 export const PEOPLE = [
   // ---- the long gallery of the cloister: a song is being written about him
-  { id: 'w_song', room: 'cloister_a', at: [58, 23], when: (s, seen) => !seen('r_death'), stay: { L: 'CLOISTER. OYSTER. …MOISTER?' }, until: (seen) => seen('r_death'), who: { L: { f: 'lark', at: 6 } }, mid: 4, script: (K) => { const { S, wait } = K, L = K.by('L'); return [
-    K.start(8), L('STOP! STAND JUST THERE! IN THAT LIGHT! OH, THAT IS WONDERFUL. THAT IS SO GRIM.', 'gesture'), S('WHO ARE YOU?'), L('CORIN LARK. I MAKE BALLADS. I HAVE FOLLOWED YOU SINCE THE WOODS.'), S('WHY DID YOU NOT HELP?'), L('I WAS WRITING.'), wait(20),
-    L('"LORD STRAKER CAME OUT OF THE NIGHT, THE…" I ONLY WANT A RHYME FOR STRAKER. IT IS THAT OR BAKER.'), S('I AM NOT A BAKER.'), L('UNDERTAKER?'), wait(20), S('…THAT ONE IS NEARER.'), wait(10), L('AND WHAT DID YOU SAY WHEN YOU SLEW THE GATEWARDEN? YOUR VERY WORDS.', 'gesture'), wait(16), S('"OW."'), wait(16),
+  { id: 'w_song', room: 'cloister_a', at: [58, 23], when: (s, seen) => !seen('r_death'), stay: { L: 'CLOISTER. OYSTER. …MOISTER?' }, until: (seen) => seen('r_death'), who: { L: { f: 'lark', at: 6, clip: 'play' } }, mid: 4, script: (K) => { const { S, wait } = K, L = K.by('L'); return [
+    K.start(8), ...[[294, 13], [349, 13], [440, 22], [392, 13], [349, 30]].flatMap(([f, n]) => [K.tone('triangle', f, f * 0.996, 0.5, 0.1), wait(n)]), K.rest('L', 'idle'), L('STOP! STAND JUST THERE! IN THAT LIGHT! OH, THAT IS WONDERFUL. THAT IS SO GRIM.', 'gesture'), S('WHO ARE YOU?'), L('CORIN LARK. I MAKE BALLADS. I HAVE FOLLOWED YOU SINCE THE WOODS.'), S('WHY DID YOU NOT HELP?'), L('I WAS WRITING.'), wait(20),
+    L('"LORD STRAKER CAME OUT OF THE NIGHT, THE…" I ONLY WANT A RHYME FOR STRAKER. IT IS THAT OR BAKER.', 'sing'), S('I AM NOT A BAKER.'), L('UNDERTAKER?'), wait(20), S('…THAT ONE IS NEARER.'), wait(10), L('AND WHAT DID YOU SAY WHEN YOU SLEW THE GATEWARDEN? YOUR VERY WORDS.', 'gesture'), wait(16), S('"OW."'), wait(16),
     L('I HAVE PUT: "FOR ALL MEN LIVING, AND THE MORNING LIGHT."'), S('IT WAS A LONG "OW".'), L('THIRTY VERSES SO FAR. DO YOU DIE AT THE END? ONLY IT IS EASIER TO SELL.'), S('I WILL LET YOU KNOW.'), wait(12), L('IF YOU COULD DO IT NEAR A WINDOW.', 'gesture'), wait(20),
   ]; } },
 
   // ---- the same man, when there is something to sing
   { id: 'w_true', room: 'spire_9q', at: [15, 23], when: (s, seen) => seen('r_death') && seen('w_song'), duck: 0.16, who: { L: { f: 'lark', at: 6 } }, mid: 10, script: (K) => { const { S, wait } = K, L = K.by('L'); return [
     K.start(24), L('LORD ORMOLU HIRED ME, YOU KNOW. FORTY VERSES, IN ADVANCE. HE IS SEVEN FEET TALL IN IT.'), wait(24), L('FOR THE ENDING HE ONLY LEFT ME A NOTE. IT SAYS: "TO FOLLOW."'), wait(60), L('YOU WERE THERE.'), wait(20), S('HE WENT IN ALONE. HE WAS FRIGHTENED. HE KEPT HIS ELBOW IN.'), wait(24),
-    L('THAT DOES NOT RHYME WITH ANYTHING.', 'talk', { small: true }), S('IT HAPPENED ANYWAY.'), wait(80), L('HOW BIG WAS THE OTHER FELLOW?'), wait(20), S('ENORMOUS.'), wait(50), ...[[294, 26], [349, 26], [440, 40], [392, 26], [349, 26], [294, 70]].flatMap(([f, n]) => [K.tone('triangle', f, f * 0.995, 1.1, 0.14), K.tone('sine', f / 2, f / 2, 1.3, 0.06), wait(n)]),
+    L('THAT DOES NOT RHYME WITH ANYTHING.', 'talk', { small: true }), S('IT HAPPENED ANYWAY.'), wait(80), L('HOW BIG WAS THE OTHER FELLOW?'), wait(20), S('ENORMOUS.'), wait(50), K.rest('L', 'play'), ...[[294, 26], [349, 26], [440, 40], [392, 26], [349, 26], [294, 70]].flatMap(([f, n]) => [K.tone('triangle', f, f * 0.995, 1.1, 0.14), K.tone('sine', f / 2, f / 2, 1.3, 0.06), wait(n)]), K.rest('L', 'idle'),
     L('I SHALL LEAVE OUT THE SEVEN FEET.'), S('LEAVE THEM IN.'), wait(50),
   ]; } },
 
