@@ -154,7 +154,7 @@ const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').m
 // FOOT of the view (p: 0, y: its top above the foot), so that its pale half is behind the lord however tall the screen is; hung
 // from the top as a sky's `night` is, a phone and a small window would show the black half alone. The plain dark under it gives
 // the moon its halo: two pale rings.
-const RIDGE_SKY = () => { const S = phobosSky({ moon: { s: 'woods_moonL', fx: 0.5, y: 112 }, up: 120, near: false }); return { ...S, night: 'uc_dark', L: [{ s: 'woods_nightA', p: 0, y: 430 }, ...S.L.filter((l) => l.moon), { s: 'bm_hill', p: 0.06, y: 150, dx: 200 }] }; };
+const RIDGE_SKY = () => { const S = phobosSky({ moon: { s: 'woods_moonL', fx: 0.5, y: 112 }, up: 120, near: false }); return { ...S, night: 'uc_dark', L: [{ s: 'woods_nightA', p: 0, y: 430, night: 1 }, ...S.L.filter((l) => l.moon), { s: 'bm_hill', p: 0.06, y: 150, dx: 200 }] }; };
 function rooksRidge(r, K) {
   r.outdoor = true; r.noPlate = true; r.wsky = RIDGE_SKY(); r.panes = [[0, -60, K.W * 16, 362]];   // (panes: it is open air, and nothing sticks to it: wallStain, src/fx.js)
   K.air(1, 0, K.W - 2, 1);
