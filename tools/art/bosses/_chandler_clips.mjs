@@ -59,7 +59,7 @@ const SMASH = [
   P({ ...S0, eN: [0.5, 1, 0.5], hip: [-7, 104], lean: 0, bend: 0, twist: 8, hy: -18, hd: -12, g: [34, 212, 30], la: -128, lr: 60 }),
   P({ ...S0, ...BACK, hip: [-9, 103], lean: -5, bend: -4, twist: 8, hy: -18, hd: -7, jaw: 10, g: [0, 226, 40], la: -186, ls: 4, hot: 0.4 }),
   SM4, swept(SM4, SM5, 0.42), swept(SM5, SM6, 0.16),
-  swept(SM6, P({ ...S0, fire: 1, hip: [2, 77], lean: 36, bend: 34, twist: -8, hy: -4, hd: -50, jaw: 14, fN: [-42, 5, 26], fF: [36, 0, 0], g: [52, 60, 28], la: fall(60, 22), full: 0, sag: -14, eN: [-0.6, 0.8, 0.9], eF: [0.2, 0.7, -1], tN: 0, tF: 38 }), 0.05),
+  P({ ...S0, fire: 1, hip: [2, 77], lean: 36, bend: 34, twist: -8, hy: -4, hd: -50, jaw: 14, fN: [-42, 5, 26], fF: [36, 0, 0], g: [52, 60, 28], la: fall(60, 22), full: 0, sag: -14, eN: [-0.6, 0.8, 0.9], eF: [0.2, 0.7, -1], tN: 0, tF: 38 }),
   P({ ...S0, hip: [1, 75], lean: 36, bend: 36, twist: -8, hy: -4, hd: -48, jaw: 6, fN: [-42, 3, 18], fF: [36, 0, 0], g: [51, 57, 28], la: fall(57, 21), full: 0, eN: [-0.6, 0.8, 0.9], eF: [0.2, 0.7, -1], tN: 0, tF: 38 }),
   P({ ...S0, hip: [-16, 76], lean: 20, bend: 24, twist: 4, hy: -14, hd: -26, jaw: 12, fN: [-42, 0, 0], fF: [36, 0, -12], g: [54, 74, 30], la: fall(74, 21), full: 0, eN: [-0.8, 0.5, 0.9], eF: [0.2, 0.7, -1], tN: 0, tF: 38 }),
   P({ hip: [0, 92], lean: 22, bend: 26, twist: 0, hy: -10, hd: -32, fN: [-38, 0, 0], fF: [28, 6, -9], g: [36, 78, 34], la: fall(78, 30), full: 0 }),
@@ -76,7 +76,7 @@ const SNUFF = [
   P({ ...N0, hip: [5, 102], lean: 14, bend: 15, twist: -2, hy: -8, hd: -24, g: [48, 128, 30], la: -14, lr: 150 }),
   P({ ...N0, hip: [6, 101], lean: 15, bend: 16, twist: -4, hy: -6, hd: -26, jaw: 6, g: [52, 129, 30], la: -14 }),
   SN3, swept(SN3, SN4, 0.05),
-  swept(SN4, P({ ...N0, hip: [10, 47], lean: 38, bend: 34, twist: -4, hy: -6, hd: -52, jaw: 10, fN: [-50, 7, 42], fF: [46, 0, 0], g: [62, 30, 46], la: fall(30, 6), sag: -14 }), 0.05),
+  P({ ...N0, hip: [10, 47], lean: 38, bend: 34, twist: -4, hy: -6, hd: -52, jaw: 10, fN: [-50, 7, 42], fF: [46, 0, 0], g: [62, 30, 46], la: fall(30, 6), sag: -14 }),
   P({ ...N0, hip: [9, 45], lean: 38, bend: 38, twist: -4, hy: -6, hd: -54, jaw: 4, fN: [-50, 7, 42], fF: [46, 0, 0], g: [60, 26, 46], la: fall(26, 5) }),
   P({ ...N0, hip: [4, 80], lean: 24, bend: 26, twist: 0, hy: -10, hd: -34, fN: [-42, 2, 14], fF: [40, 0, 0], g: [46, 84, 34], la: 12, lr: 110 }),
   HOME,
@@ -124,8 +124,8 @@ const REEL = [
 ];
 const K0 = { full: 0, dark: 1, ash: 1, fN: [-54, 7, 42], fF: [30, 0, 0], tN: 0, tF: 34 };
 const DARK = [
-  P({ ...K0, hip: [-8, 48], lean: 24, bend: 40, twist: 8, hy: -8, hd: 10, jaw: 10, g: [40, 40, 36], la: fall(40, 16) }),
-  P({ ...K0, hip: [-9, 46], lean: 26, bend: 44, twist: 8, hy: -8, hd: 14, jaw: 6, hr: -3, g: [40, 36, 36], la: fall(36, 16) }),
+  P({ ...K0, hip: [-8, 48], lean: 24, bend: 36, twist: 8, hy: -10, hd: -24, jaw: 12, g: [40, 40, 36], la: fall(40, 16) }),
+  P({ ...K0, hip: [-9, 46], lean: 26, bend: 39, twist: 8, hy: -10, hd: -20, jaw: 7, hr: -3, g: [40, 36, 36], la: fall(36, 16) }),
 ];
 
 // ---------------------------------------------------------------- half his life: the tallow slides off him, and what stands up
@@ -136,6 +136,7 @@ const MELT = [
   P({ hip: [-9, 86], lean: 20, bend: 38, twist: 8, hd: -14, jaw: 8, fN: [-38, 0, 0], fF: [22, 0, 0], g: [14, 74, 38], la: fall(74, 24), melt: 0.55, full: 0 }),
   P({ hip: [-8, 88], lean: 18, bend: 34, twist: 8, hd: -20, jaw: 16, fN: [-38, 0, 0], fF: [22, 0, 0], g: [14, 78, 38], la: fall(78, 24), melt: 0.85, full: 0 }),
   P({ hip: [-7, 94], lean: 12, bend: 24, twist: 9, hd: -20, jaw: 20, fN: [-38, 0, 0], fF: [22, 0, 0], g: [12, 86, 40], la: fall(86, 24), melt: 0.99, full: 0 }),
+  P({ hip: [-6, 100], lean: 6, bend: 10, twist: 11, hy: -17, hd: -8, jaw: 26, breath: 1, fN: [-36, 0, 0], fF: [25, 0, 0], g: [2, 98, 44], la: fall(98, 40), ls: 6, tN: 8, melt: 0.996, full: 0 }),
   P({ hip: [-4, 105], lean: 0, bend: -4, twist: 14, hy: -20, hd: 6, jaw: 30, breath: 2, fN: [-34, 0, 0], fF: [28, 0, 0], g: [-10, 112, 48], la: 30, ls: 14, tN: 20, hF: [66, 132, -46], eF: [0.2, 0.1, -1], cF: 0.1, melt: 1, full: 0 }),
 ];
 
@@ -164,7 +165,7 @@ export const CLIPS = {
   spill: { d: [4, 4, 26], p: SPILL },
   reel: { d: [10, 14], p: REEL },
   dark: { d: [14, 14], p: DARK, loop: true },
-  melt: { d: [10, 12, 12, 10, 8, 24], p: MELT },
+  melt: { d: [10, 12, 12, 10, 8, 8, 22], p: MELT },
   death: { d: [10, 12, 12, 12, 8, 30, 60], p: DEATH, bare: true },
 };
 void BASE; void max; void abs;

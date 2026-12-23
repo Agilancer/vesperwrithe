@@ -7,6 +7,7 @@
 // his life, every three to four seconds. Nothing reaches a man in the open that way.
 //   o: { atk(e): his attack moves are running; reel(e)?: he reels; bite(e)?: what an open blow is multiplied by (1);
 //        floor(e)?: the floor's y; hide?: .2; open?: 45;
+//        glint?(e): where the glint hangs, a world point (over the top of his box);
 //        perch?: 240 ticks; dmg?: .1 of the hero's life }
 
 export const own = (a) => !!a && !a.quiet && !a.soft && !a.fam && !a.projectile && !a.echo && a.cls !== 'throw' && a.cls !== 'shoot';
@@ -64,7 +65,7 @@ export function lean(B, o) {
       ctx.fillStyle = (e.hugTell >> 2) & 1 ? '#d2433a' : '#a81d2b'; for (let a = 0; a < 24; a++) { const t = a / 24 * Math.PI * 2; ctx.fillRect(Math.round(x + Math.cos(t) * q) - 1, Math.round(y + Math.sin(t) * q * 0.35) - 1, 3, 3); }
     }
     if (e.openT > 0 && !e.dying) {   // the glint: a small cross of two-pixel blocks over his head, kindled and fading
-      const x = Math.round(sx), y = Math.round((e.box ? e.box[1] : e.y - 100) - e.y + sy - 10), k = e.openT > 36 ? 3 : e.openT > 12 ? 2 : 1, c = GLINT[(F.G.tick >> 3) % 3];
+      const at = o.glint && o.glint(e), x = Math.round(at ? at[0] - e.x + sx : sx), y = Math.round((at ? at[1] : (e.box ? e.box[1] : e.y - 100) - 10) - e.y + sy), k = e.openT > 36 ? 3 : e.openT > 12 ? 2 : 1, c = GLINT[(F.G.tick >> 3) % 3];
       ctx.fillStyle = c; ctx.fillRect(x - 1, y - 2 * k, 2, 4 * k); ctx.fillRect(x - 2 * k, y - 1, 4 * k, 2);
       ctx.fillStyle = GLINT[0]; ctx.fillRect(x - 1, y - 1, 2, 2);
     }

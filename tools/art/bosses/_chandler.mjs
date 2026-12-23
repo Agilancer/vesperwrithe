@@ -53,7 +53,7 @@ const MOON = V.unit([LIGHT[0] * 1.5, LIGHT[1] * 1.5, LIGHT[2] * 0.8]), HV = V.un
 const iron = (o = {}) => (q, n, v) => { const m = o.line ? o.line(q, n) : 0; return { R: IRON, v: v * 0.86 + glint(n, 30) * (o.sp ?? 0.16) + (o.dv || 0), cuts: CUT_IRON, d: m || 0, fix: !!m }; };
 const plain = (R, cuts, dv = 0) => (q, n, v) => ({ R, v: v + dv, cuts });
 // burnt flesh: charcoal broken into plates, each a little lighter or darker than the next, the fire in the cracks between
-const burnt = (S, sk, o = {}) => (q, n, v) => { const [a, w] = sk(q), [d, id] = crack(a * (o.run ?? 0.8), w, o.size ?? 12, o.seed ?? 1), wide = 0.3 + noise(a * 0.09 + 5, w * 0.16, o.seed ?? 1) * 1.1, heat = o.heat ? o.heat(q) : 0.24;
+const burnt = (S, sk, o = {}) => (q, n, v) => { const [a, w] = sk(q), [d, id] = crack(a * (o.run ?? 0.8), w, o.size ?? 12, o.seed ?? 1), wide = (0.3 + noise(a * 0.09 + 5, w * 0.16, o.seed ?? 1) * 1.1) * (S.p.dark ? o.dead ?? 0.5 : 1), heat = o.heat ? o.heat(q) : 0.24;
   if (d < wide) { const h = heat + noise(a * 0.12, w * 0.12, o.seed ?? 1) * 0.5 - 0.2; if (!S.p.dark && h > 0.36 && v > 0.1) return { R: FL, v, i: h > 0.86 ? 2 : 1, fix: 1 }; return { R: CHAR, v, i: 0, fix: 1 }; }
   if (S.p.ash && n[1] < -0.1 && noise(q[0] * 0.16, q[2] * 0.16 + q[1] * 0.1, 3) - n[1] * 0.5 > 0.72) return { R: ASH, v: v * 0.9, cuts: CUT_WAX };
   return { R: CHAR, v: v + (id - 0.5) * 0.16 + (o.dv || 0) + glint(n, 18) * 0.12, cuts: CUT_CHAR }; };
@@ -84,9 +84,9 @@ function trunk(S, add) {
   // the fire in him, and the ribs like the bars of a grate before it
   add('fire', [ell(c(1, 27), [13 + b, 20, 17 + b], ch, 0)], (q, n, v) => { const [f, u, r] = ch.inv(q), h = 1 - Math.hypot((u - 22) / 22, r / 18) + noise(u * 0.22, r * 0.22, 3) * 0.5; return lit ? { R: FL, v, i: h > 1.05 ? 4 : h > 0.8 ? 3 : h > 0.52 ? 2 : h > 0.2 ? 1 : 0, fix: 1 } : { R: CHAR, v, i: h > 0.8 ? 1 : 0, fix: 1 }; }, { noShadow: true });
   const O = []; for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const u0 = 45 - i * 6.6, w = (19.5 - Math.abs(i - 1.6) * 1.5 + b), Q = []; for (let j = 0; j <= 5; j++) { const t = (j / 5) * 168 * rad; Q.push(c(-Math.cos(t) * (15.5 + b) - 0.5 + (j === 5 ? -1 : 0), u0 - Math.sin(t * 0.6) * 7 + (j === 5 ? 1.5 : 0), s * Math.sin(t) * w)); } for (let j = 0; j < 5; j++) O.push(cone(Q[j], Q[j + 1], 2.3, j === 4 ? 1.8 : 2.3, 0.8)); }
-  add('ribs', O, burnt(S, (q) => { const [f, u, r] = ch.inv(q); return [Math.atan2(r, f) * 18, u]; }, { seed: 21, dv: 0.14, heat: () => 0.1, size: 15 }), { eps: 0.5, selfSeam: 3, noShadow: true });
-  add('spine', [cone(c(-14, 50), c(-13, 8), 6, 5.4, 0), cone(c(14, 44), c(15, 18), 3.4, 2, 1), cone(c(2, 45, -25), c(2, 45, 25), 6.4, 6.4, 4), ell(c(-6, 40), [13, 13, 21], ch, 5)], burnt(S, (q) => { const [f, u, r] = ch.inv(q); return [r, u]; }, { seed: 25, size: 17, dv: 0.04 }));
-  add('waist', [cone(c(-3, 12), pel.at(-2, 8), 9.6, 11.4, 4), ell(pel.at(0, 4), [13, 10, 15.5], pel, 5)], burnt(S, (q) => { const [f, u, r] = ch.inv(q); return [Math.atan2(r, f) * 12, u]; }, { seed: 27 }));
+  add('ribs', O, burnt(S, (q) => { const [f, u, r] = ch.inv(q); return [Math.atan2(r, f) * 18, u]; }, { run: 0.34, seed: 21, dv: 0.14, heat: () => 0.1, size: 15, dead: 0.2 }), { eps: 0.5, selfSeam: 3, noShadow: true });
+  add('spine', [cone(c(-14, 50), c(-13, 8), 6, 5.4, 0), cone(c(14, 44), c(15, 18), 3.4, 2, 1), cone(c(2, 45, -25), c(2, 45, 25), 6.4, 6.4, 4), ell(c(-6, 40), [13, 13, 21], ch, 5)], burnt(S, (q) => { const [f, u, r] = ch.inv(q); return [r, u]; }, { run: 0.2, seed: 25, size: 17, dv: 0.04, dead: 0.25 }));
+  add('waist', [cone(c(-3, 12), pel.at(-2, 8), 9.6, 11.4, 4), ell(pel.at(0, 4), [13, 10, 15.5], pel, 5)], burnt(S, (q) => { const [f, u, r] = ch.inv(q); return [Math.atan2(r, f) * 12, u]; }, { run: 0.3, seed: 27, dead: 0.3 }));
 }
 // the apron: a bib burnt off at the breast, its skirt to the shins over his thighs, the hem eaten by the fire
 function apron(S, add) {
@@ -147,7 +147,7 @@ function ladle(S, add, mk) {
 const LUMP = (x, y, z) => (noise(x * 0.13 + z * 0.09, y * 0.06, 8) - 0.5) * 3.2;
 const SEED = (i, k) => hash(i, k, 77), sin1 = (t) => Math.sin(t * Math.PI);
 function tallow(S, add, mk) {
-  const { ch, hd, p } = S, O = [], m = p.melt, last = clamp((m - 0.88) * 9), hc = V.add(ch.at(-9, 40 - m * 62), [-6 * last, 46 * last, 0]), RF = 26, RU = 22, RR = 34, sag = (L) => -p.sag * L * 0.02, drop = (o, L, r, out = O, e = 1.5) => { if (L < 3) return; const x = sag(L); const a = [o[0] + x * 0.4, o[1] + L * 0.55, o[2]], b = [o[0] + x, o[1] + L, o[2]]; out.push(cone(o, a, r, r * 0.62, 3)); out.push(cone(a, b, r * 0.62, r * 0.5, 1.5)); out.push(cone(b, [b[0], b[1] + 1.5, b[2]], r * 0.74 * e / 1.5, r * 0.6 * e / 1.5, 2)); };
+  const { ch, hd, p } = S, O = [], m = p.melt, last = clamp((m - 0.88) * 9) + clamp((m - 0.99) * 200) * 0.62, hc = V.add(ch.at(-9, 40 - m * 62), [-6 * last, 46 * last, 0]), RF = 26, RU = 22, RR = 34, sag = (L) => -p.sag * L * 0.02, drop = (o, L, r, out = O, e = 1.5) => { if (L < 3) return; const x = sag(L); const a = [o[0] + x * 0.4, o[1] + L * 0.55, o[2]], b = [o[0] + x, o[1] + L, o[2]]; out.push(cone(o, a, r, r * 0.62, 3)); out.push(cone(a, b, r * 0.62, r * 0.5, 1.5)); out.push(cone(b, [b[0], b[1] + 1.5, b[2]], r * 0.74 * e / 1.5, r * 0.6 * e / 1.5, 2)); };
   const on = (pol, az, o = 0) => { const s = Math.sin(pol * rad), c = Math.cos(pol * rad); return V.add(V.add(V.add(hc, ch.F, s * Math.cos(az * rad) * (RF + o)), [ch.U[0] * 0.75, ch.U[1] * 0.75 - 0.25, ch.U[2] * 0.75], c * (RU + o)), ch.N, s * Math.sin(az * rad) * (RR + o)); };
   // the hump: it ran down over his shoulders and set, one flow over another
 const low = (q) => V.add(q, [-6 * last, 46 * last, 0]);
@@ -174,16 +174,17 @@ const low = (q) => V.add(q, [-6 * last, 46 * last, 0]);
 function shell(S, add) {
   const { pel, p } = S, k = p.cast, set = k > 0.9, X = pel.o[0] + 10, TOP = -146, bot = set ? 0 : lerp(TOP, 0, k), O = [], R = 43, at = (a, y, o = 0) => { const t = clamp((y - TOP) / -TOP), r = R + t * 3 + o; return [X + Math.cos(a) * r, y, 4 + Math.sin(a) * r]; };
   O.push(cone([X, TOP + 10, 4], [X, set ? 2 : bot - 6, 4], R - 1, R + 2, 6)); if (set) O.push(ell([X, 0, 4], [R + 17, 8, R + 6], { F: [1, 0, 0], U: [0, -1, 0], N: [0, 0, 1] }, 9));
+  if (set) for (const s of [-1, 1]) O.push(ell([X - 4, TOP - 1, 4 + s * 22], [30, 11, 18], { F: [1, 0, 0], U: [0, -1, 0], N: [0, 0, 1] }, 6));   // (closed over his shoulders)
   // the guttered rim, and what ran over it
   for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; O.push(ell(at(a, TOP + 3 + SEED(i, 95) * 7, -4), [9, 7 + SEED(i, 96) * 5, 9], { F: [1, 0, 0], U: [0, -1, 0], N: [0, 0, 1] }, 4)); }
   for (let i = 0; i < 19; i++) { const a = (i / 19) * Math.PI * 2 + SEED(i, 90) * 0.24, y0 = TOP + 4, y1 = set ? lerp(TOP + 40, -4, SEED(i, 92) ** 0.7) : Math.min(-8, bot - 14 + SEED(i, 92) * 46), r = 2.8 + SEED(i, 93) * 2.6; let q = at(a, y0); for (let j = 1; j <= 4; j++) { const n = at(a, lerp(y0, y1, j / 4)); O.push(cone(q, n, r * 0.8, r, 1.4)); q = n; } O.push(ell(q, [r * 1.4, r * 1.8, r * 1.4], { F: [1, 0, 0], U: [0, -1, 0], N: [0, 0, 1] }, 1.2)); }
   if (!set) { const b = S.bc, t = S.hd.at(-4, 20); O.push(cone([b[0], b[1] - 6, b[2] - 4], [lerp(b[0], t[0], 0.5), lerp(b[1], t[1], 0.5), b[2] - 6], 13, 7, 4), cone([lerp(b[0], t[0], 0.5), lerp(b[1], t[1], 0.5), b[2] - 6], [t[0], t[1] + 8, t[2]], 7, 15, 5), cone([t[0], t[1] + 4, t[2]], [X, TOP + 8, 8], 15, 24, 8)); }
-  add('shell', O, wax(0.04), { ao: 0.76, selfSeam: 3, keep: (x, y) => y < 0.3 && (!set || y > TOP - 9) });
+  add('shell', O, wax(0.04), { ao: 0.76, selfSeam: 3, keep: (x, y) => y < 0.3 && (!set || y > TOP - 13) });
 }
 // his face as the wax left it: a man's face under a poured sheet, the brow slid down over one eye, the jowls gone to icicles
 export function face(S, add0, mk) {
   // (sliding off him: the whole of it goes straight down past the bare skull, and is longer the further it has gone)
-  const off = Math.max(0, S.p.melt - 0.3) * 74 + clamp((S.p.melt - 0.88) * 9) * 54, dn = (q) => (q.t === 1 ? cone([q.a[0], q.a[1] + off, q.a[2]], [q.a[0] + q.d[0], q.a[1] + q.d[1] + off * 1.2, q.a[2] + q.d[2]], q.ra, q.rb, q.k) : { ...q, c: [q.c[0], q.c[1] + off, q.c[2]] }), add = (n, Q, mat, x = {}) => (!off ? add0(n, Q, mat, x) : /great|gwick|eye|maw|strings/.test(n) ? 0 : add0(n, Q.map(dn), (q, nn, v) => mat([q[0], q[1] - off, q[2]], nn, v), { ...x, holes: x.holes && x.holes.map(dn), keep: undefined }));
+  const off = Math.max(0, S.p.melt - 0.3) * 74 + (clamp((S.p.melt - 0.88) * 9) + clamp((S.p.melt - 0.99) * 200) * 0.6) * 54, dn = (q) => (q.t === 1 ? cone([q.a[0], q.a[1] + off, q.a[2]], [q.a[0] + q.d[0], q.a[1] + q.d[1] + off * 1.2, q.a[2] + q.d[2]], q.ra, q.rb, q.k) : { ...q, c: [q.c[0], q.c[1] + off, q.c[2]] }), add = (n, Q, mat, x = {}) => (!off ? add0(n, Q, mat, x) : /great|gwick|eye|maw|strings/.test(n) ? 0 : add0(n, Q.map(dn), (q, nn, v) => mat([q[0], q[1] - off, q[2]], nn, v), { ...x, holes: x.holes && x.holes.map(dn), keep: undefined }));
   const h = S.hd, p = S.p, a = (f, u, r = 0) => h.at(f, u, r), K = (x, y, ra, rb, k = 0) => cone(x, y, ra * HS, rb * HS, k * HS), E = (c, r, k = 0) => ell(c, r.map((q) => q * HS), h, k * HS), j = p.jaw * 0.09;
   const eyeH = E(a(11.6, 6.2, 5.4), [4.8, 3.4, 3.9]), eyeF = E(a(12.6, 6.4, -5), [3, 1.4, 3]), mouth = E(a(12, -6.2 - j, 2.6), [5.8, 2.9 + j, 7]), dark = (q) => Math.min(dist(eyeH, ...q), dist(mouth, ...q), dist(eyeF, ...q)) < 0.3, w0 = wax(0.05, { S });
   add('face', [E(a(-2, 11), [12.8, 11.2, 10.2]), E(a(5.2, 3), [7, 9, 6.8], 4),
@@ -214,12 +215,13 @@ export function build(p) {
 // he is modelled at a handy size and grown: every mass, and the space its stuff is laid in
 export const GROW = 1.17;
 const big = (T, k = GROW) => T.map((g) => { const S2 = (q) => (q.t === 1 ? cone(V.mul(q.a, k), V.mul(V.add(q.a, q.d), k), q.ra * k, q.rb * k, q.k * k) : { ...q, c: V.mul(q.c, k), ra: q.ra * k, rb: q.rb * k, rc: q.rc * k, k: q.k * k, R: q.R * k, ...(q.e ? { e: q.e * k } : {}) }), s = (q) => V.mul(q, 1 / k), o = { ...g, solids: g.solids.map(S2), mat: (q, n, v) => g.mat(s(q), n, v) }; if (g.holes) o.holes = g.holes.map(S2); if (g.keep) o.keep = (x, y, z) => g.keep(x / k, y / k, z / k); if (g.bump) o.bump = (x, y, z) => g.bump(x / k, y / k, z / k) * k; return o; });
-// what a swung bowl leaves in the air behind it: as broad as the bowl where it is, thinning to nothing the way it came, torn
-// into streaks. Q: [x, height, ux, uh], the bowl's middle and the way the shaft points, oldest first
+// what a swung bowl leaves in the air behind it: as broad as the bowl where it is, thinning to nothing the way it came. Q: [x, height, ux, uh], the bowl's middle and the way the shaft points, oldest first
 function crescent(L, Q, tones) {
   const T = new Img(L.w, L.h), n = Q.length - 1, at = (t) => { const f = Math.min(n - 1e-6, t * n), i = Math.floor(f), u = f - i, a = Q[Math.max(0, i - 1)], b = Q[i], c = Q[i + 1], d = Q[Math.min(n, i + 2)]; return [0, 1, 2, 3].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u)); }, OUT = 25 * GROW;
-  for (let i = 0; i <= 1400; i++) { const t = i / 1400, [x, h, ux, uh] = at(t), w = 42 * GROW * Math.pow(t, 1.5); if (w < 7) continue;
-    for (let s = 0; s <= w; s += 0.6) { const k = s / w, o = OUT - s, torn = noise(o * 0.42, t * 1.6, 9); if (s > 2 && torn > 0.2 + t * t * 0.42 + (1 - k) * 0.12) continue; const c = tones[s < 2.2 ? 0 : k < 0.3 ? 1 : k < 0.62 ? 2 : 3]; T.px(Math.round(OX + x + ux * o), Math.round(OY - h - uh * o), typeof c === 'number' ? c : C(c)); } }
+  // (only the last of its way: some ninety px of it, one filled shape, its outer edge the longest)
+  let from = 1; for (let len = 0, i = 1399, p = at(1); i > 0 && len < 92; i--) { const q = at(i / 1400); len += Math.hypot(q[0] - p[0], q[1] - p[1]); p = q; from = i / 1400; }
+  for (let i = 0; i <= 900; i++) { const u = i / 900, [x, h, ux, uh] = at(from + (1 - from) * u), w = 47 * GROW * Math.pow(u, 0.9);
+    for (let s = 0; s <= w; s += 0.5) { const k = s / (47 * GROW), o = OUT - s * 1; if (u < 0.86 * Math.pow(k, 0.62) + 0.05 * Math.sin(k * 19)) continue; const e = k + (1 - u) * 0.3, c = tones[e < 0.16 ? 0 : e < 0.42 ? 1 : e < 0.74 ? 2 : 3]; T.px(Math.round(OX + x + ux * o), Math.round(OY - h - uh * o), typeof c === 'number' ? c : C(c)); } }
   for (let k = 0; k < T.d.length; k++) if (T.d[k] && !L.d[k]) L.d[k] = T.d[k];
 }
 export function paint(p) {
