@@ -19,7 +19,7 @@ import { P, at, flight, turn, deck, canal as channel, doorsWhile } from './stair
 const beyond = (r, o) => { r.wsky = waterDeep(o); };
 const open = (r, f) => { shellOf(r); r.noPlate = true; doorsWhile(r, f); cutLinks(r); if (!r.wsky) beyond(r, {}); };
 // a channel sunk in a floor, waded: spring water, clear and cold
-const canal = (r, K, ...a) => { channel(r, K, ...a); r.liquids[r.liquids.length - 1].dye = 'spring'; };
+const canal = (r, K, ...a) => { channel(r, K, ...a); Object.assign(r.liquids[r.liquids.length - 1], { dye: 'spring', steps: 1 }); };
 // deep water over tiles x0..x1, from row y0 (its surface) down to y1. The bake drowns what is painted under it (look 'deep'): the
 // game draws its surface, its light and what drifts in it (src/enemies.js)
 const deep = (r, x0, y0, x1, y1) => { r.air(x0, y0, x1, y1); r.liquids.push({ kind: 'water', look: 'deep', x0, y0, x1, y1 }); };
@@ -127,8 +127,8 @@ const ROOM = {
   // end the bridge runs on over the quay to the closet of the high ledge, a stair up to the Lock's east quay and one down to the
   // font. Three knots of the drowned hold the bridge; the first time he stands on it, the cistern gives up more.
   aqueduct_37(r, K) {
-    K.air(1, 2, 118, 47); deep(r, 1, 26, 97, 47); K.solid(1, 23, 51, 24).solid(77, 23, 97, 24);
-    for (const x of [24, 48, 77]) K.solid(x, 25, x + 3, 43); K.solid(94, 25, 97, 47); for (const x of [48, 77]) K.air(x, 28, x + 3, 32);   // the piers, the culverts under them, a window through those of the fallen span; the last holds the water off the quay
+    K.air(1, 2, 118, 47); deep(r, 1, 26, 93, 47); K.solid(1, 23, 51, 24).solid(77, 23, 97, 24);
+    for (const x of [48, 77]) K.solid(x, 25, x + 3, 43); K.solid(94, 25, 97, 47); for (const x of [48, 77]) K.air(x, 28, x + 3, 32);   // the piers, the culverts under them, a window through those of the fallen span; the last holds the water off the quay
     flight(K, 35, 47, 15, 1);   // the old landing stair, drowned: up from the west bay's floor to the window
     K.solid(52, 33, 76, 43); for (const x of [56, 63, 70]) K.solid(x, 25, x + 2, 32);   // the fallen span: its heap and three stones
     K.solid(98, 40, 118, 47).solid(113, 23, 118, 24); flight(K, 114, 39, 17, -1); deck(r, K, 99, 112, 23);

@@ -86,7 +86,7 @@ export function prefetchRoom(id) { const t = ROOMS[id]; if (!t) return; if (t.ge
 const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s, ...(r.wsky.also || [])].filter(Boolean) : ((r && r.far) || []).map((l) => l.s));
 
 export function enterRoom(id) {
-  sweepKit(); trimArt(); dropSheets(); dropNet(); if (!ROOMS[id]?.dark) dropGloom();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
+  sweepKit(); trimArt(); dropSheets(); if (ROOMS[id]?.area !== G.room?.area) dropNet(); if (!ROOMS[id]?.dark) dropGloom();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); else if (!G.room.codeBase) applyEdits(G.room);   // a room painted whole takes the room editor's changes (its things, foes, collision) the first time it is wanted
   G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   G.graceT = G.tick + 18;   // a moment as he comes in before its foes move or touch him (src/foes.js updateFoes): nothing strikes him on the frame he arrives

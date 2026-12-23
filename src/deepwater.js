@@ -2,7 +2,7 @@
 // face is painted already as it is seen through it (`drown` in tools/art/castle/waterwork.mjs), so nothing is laid over it here but
 // what moves: the face itself, level, with the light running along it; long bars of light that sway where they come down; silt,
 // bubbles going up, and small blind fish that turn away from him. And over any water, `caustics` of a room's air: the net of light
-// it throws up on the walls (a few small pictures, painted a frame at a time when they are first wanted and let go with the room).
+// it throws up on the walls (a few small pictures, painted a frame at a time when they are first wanted and let go with the area).
 // Drawn off the simulation clock, under a hundred and fifty rectangles a frame; none of it but the face when the system asks for
 // less motion.
 import { G } from './state.js';
@@ -37,9 +37,9 @@ export function deepFace(g, l, cx, cy) { const q = areaOf(l, cx, cy), t = still.
 
 // ---------------------------------------------------------------- the net of light on the walls
 // caustics: [x, y, w, h, k]: boxes of bare wall that a water lights from under; k 1 to 3, how strongly
-const NW = 96, NH = 64, NF = 10, net = []; let of = null;
-export const dropNet = () => { net.length = 0; of = null; };
+const NW = 96, NH = 64, NF = 10, net = [];   // (the same net in every room of an area: kept from door to door, 250 KB of it, and let go with the area)
+export const dropNet = () => { net.length = 0; };
 function frameOf(i) { if (net[i]) return net[i]; const c = document.createElement('canvas'), g = c.getContext('2d'), n = 13, P = []; c.width = NW; c.height = NH; g.fillStyle = '#8cc4d2'; for (let k = 0; k < n; k++) { const a = (i / NF) * 6.2832 + hash(k, 1) * 6.2832; P.push([hash(k, 2) * NW + cos(a) * 6, hash(k, 3) * NH + sin(a) * 4]); }
   const ph = (i / NF) * 6.2832; for (let Y = 0; Y < NH; Y++) for (let X = 0; X < NW; X++) { const x = X + 4 * sin((Y / NH) * 12.566 + ph) + 2 * sin((Y / NH) * 25.13 + 1), y = Y + 3 * sin((X / NW) * 18.85 + ph); let d1 = 1e9, d2 = 1e9; for (const [px, py] of P) { let dx = abs(x - px) % NW, dy = abs(y - py) % NH; if (dx > NW / 2) dx = NW - dx; if (dy > NH / 2) dy = NH - dy; const d = dx * dx + dy * dy * 2.6; if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; } const e = Math.sqrt(d2) - Math.sqrt(d1), k = sin((X / NW) * 18.85 + (Y / NH) * 6.2832 + ph) + sin((Y / NH) * 12.566 - (X / NW) * 6.2832); if (e < 4 + k * 1.5) { g.globalAlpha = e < 1.5 + k * 0.8 ? 1 : 0.42; g.fillRect(X, Y, 1, 1); } } return (net[i] = c); }
-export function caustics(g, L, cx, cy) { if (still.matches || !L || !L.length) return; if (of !== G.room) { net.length = 0; of = G.room; } const t = G.tick, i = floor(t / 9) % NF, img = frameOf(i), sx = floor(t * 0.12); g.save(); g.globalCompositeOperation = 'lighter';
+export function caustics(g, L, cx, cy) { if (still.matches || !L || !L.length) return; const t = G.tick, i = floor(t / 9) % NF, img = frameOf(i), sx = floor(t * 0.12); g.save(); g.globalCompositeOperation = 'lighter';
   for (const [x, y, w, h, k = 2] of L) { const X = x - cx, Y = y - cy; if (X > G.ww || Y > G.wh || X + w < 0 || Y + h < 0) continue; g.globalAlpha = 0.05 + 0.045 * k; for (let v = y; v < y + h;) { const oy = ((v % NH) + NH) % NH, hh = min(NH - oy, y + h - v); for (let u = x; u < x + w;) { const ox = (((u + sx) % NW) + NW) % NW, ww = min(NW - ox, x + w - u); g.drawImage(img, ox, oy, ww, hh, u - cx, v - cy, ww, hh); u += ww; } v += hh; } } g.restore(); }
