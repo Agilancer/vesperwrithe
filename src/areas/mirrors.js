@@ -382,8 +382,7 @@ export function buildMirrors(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); open(r, K, () => f(r, K)); }
   else { buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r); }
-  if (r.kind === 'boss') return;
-  // every room but the Reflection's is painted whole (tools/art/castle/mirrors.mjs): no landmark plate stands in it
+  // every room is painted whole (tools/art/castle/mirrors.mjs): no landmark plate stands in it
   if (r.id === 'mirrors_5o') { r.outdoor = true; r.wsky = stormSky({ up: 60, near: false, moon: { fx: 0.52, y: 120 } }); }   // the bridge is open at its sides
   if (r.id === 'mirrors_5z') r.wsky = stormSky({ up: 80, near: false });   // (the long gallery's broken end)
   r.noPlate = true;
