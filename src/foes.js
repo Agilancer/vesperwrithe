@@ -900,6 +900,8 @@ export function drawFoes(ctx, cx, cy) {
   drawFlames(ctx, cx, cy);   // the fire off the burning kinds, under every tell
   drawTells(ctx, cx, cy);
 }
+// what of a lord stands before the hero: a warning that would be lost behind his legs (a lord's module gives it as `front`)
+export function drawFoesFront(ctx, cx, cy) { for (const e of G.enemies) { const fam = e.fam && !e.dead && !e.melt && ART.atlases[e.atlas] ? famOf(e) : null; if (fam && fam.front) fam.front(ctx, e, e.x - cx, e.y - cy, F); } }
 export function drawFoeShots(ctx, cx, cy) {
   for (const s of G.foeShots || []) {
     if (!s.token) drawWake(ctx,s,cx,cy);
