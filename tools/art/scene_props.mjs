@@ -2,7 +2,7 @@
 // tools/art/packs/castlefolk.mjs. Each hands back { img, ox, oy }: the picture and the spot of it that goes on the floor. Lit from the upper left.
 //   poster              the reward for Lord Straker, drawn by Lord Velscour (the scarf has a tongue; there are no hands)
 //   boots               what the Duke left of Lord Velscour's likeness in bronze
-//   tomb                a very good headstone, with the wrong name on it, the grave it is for and the spade; mallet: what it was cut with
+//   tomb, grave         a very good headstone, with the wrong name on it; the grave it is for, and the spade; mallet: what it was cut with
 //   poster_x            the board, when he has been let keep it
 //   titles_0..2         Lord Velscour's titles, let down as they are read; the last is struck out
 //   coin, button, crust, stick     what is handed over
@@ -74,18 +74,21 @@ function boots() {   // forty feet of him, once; the plinth and the boots are wh
   boot(3, 1); boot(55, 0); for (const [x, y, n] of [[14, 14, 9], [22, 40, 7], [45, 54, 5], [70, 12, 8], [66, 41, 8], [88, 50, 6], [97, 55, 5]]) for (let i = 0; i < n; i++) { img.px(x, y + i, D[2]); if (i < n - 3) { img.px(x + 1, y + i, D[1]); if (i < n - 5) img.px(x + 2, y + i, D[2]); } } return out(img);
 }
 
-function tomb() {   // and what it stands at the head of: earth turned this morning, and the spade in it
-  const w = 82, h = 58, img = new Img(w, h), S = E.stone, D = [W[0], W[1], W[2], W[3], W[4], A.horn[3]], arch = (x) => (Math.abs(x - 19.5) < 15 ? Math.round(15 - Math.sqrt(Math.max(0, 225 - (x - 19.5) ** 2)) * 0.6) : 18);
+function tomb() {
+  const w = 40, h = 58, img = new Img(w, h), S = E.stone, arch = (x) => (Math.abs(x - 19.5) < 15 ? Math.round(15 - Math.sqrt(Math.max(0, 225 - (x - 19.5) ** 2)) * 0.6) : 18);
   for (let x = 2; x < 38; x++) for (let y = Math.max(0, arch(x)); y < 52; y++) { const e = Math.min(x - 2, 37 - x, y - arch(x)); img.px(x, y, x === 2 || y - arch(x) < 1 ? S[7] : x > 33 ? S[3] : e === 3 ? S[3] : e === 4 ? S[6] : (x * 7 + y * 3) % 53 < 2 ? S[4] : S[5]); }
   for (let y = 52; y < 58; y++) for (let x = 0; x < 40; x++) img.px(x, y, y === 52 ? S[6] : y === 57 ? S[2] : x > 36 ? S[3] : S[4]);
   // the corners: a scroll to each, with a leaf in the turn of it. He did them twice
   const curl = grid(['ggggg', 'g...g', 'g.g.g', 'g.gg.', 'g....'], { g: S[1] }); for (const [cx, m] of [[6, 1], [33, -1]]) for (const [cy, t] of [[17, 1], [50, -1]]) for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if (curl.get(x, y)) img.px(cx + x * m, cy + y * t, S[1]); else if (x > 0 && y > 0 && curl.get(x - 1, y - 1)) img.px(cx + x * m, cy + y * t, S[6]);
-  const cut = (q, x, y) => { word(img, q, x + 1, y + 1, S[7]); word(img, q, x, y, S[1]); }; cut('HERE', 12, 18); cut('LIES', 12, 25); cut('LORD', 12, 32); word(img, 'BAKER', 11, 41, S[1]); word(img, 'BAKER', 10, 40, G[5]);
+  const cut = (q, x, y) => { word(img, q, x + 1, y + 1, S[7]); word(img, q, x, y, S[1]); }; cut('HERE', 12, 18); cut('LIES', 12, 25); cut('LORD', 12, 32); word(img, 'BAKER', 11, 41, S[1]); word(img, 'BAKER', 10, 40, G[5]); return out(img, 21);
+}
+function grave() {   // and what it stands at the head of: earth turned this morning, and the spade in it
+  const img = new Img(82, 58), D = [W[0], W[1], W[2], W[3], W[4], A.horn[3]];
   const hump = (x) => Math.round(9.5 * Math.pow(Math.max(0, Math.sin(((x - 41) / 40) * Math.PI)), 0.6) + [0, 1, 0, 0, 1, 1, 0][(x >> 1) % 7]);
   for (let x = 41; x < 81; x++) { const n = Math.max(1, hump(x)); for (let y = 58 - n; y < 58; y++) { const k = y - (58 - n), c = ((x + (y >> 2) * 3) % 9) < 5; img.px(x, y, k === 0 ? D[clamp(x < 62 ? D.length - 1 : D.length - 2, 0, D.length - 1)] : y === 57 ? D[0] : (y & 3) === 0 && c ? D[Math.min(D.length - 1, 4)] : c ? D[Math.min(D.length - 1, 3)] : D[Math.min(D.length - 1, 2)]); } }
   for (const [x, y] of [[44, 55], [77, 55], [80, 56]]) { img.rect(x, y, 3, 3, D[2]); img.px(x, y, D[Math.min(4, D.length - 1)]); img.px(x + 1, y, D[3]); }
   for (let y = 14; y < 44; y++) { img.px(63, y, W[5]); img.px(64, y, W[3]); img.px(65, y, W[1]); } for (let x = 59; x < 70; x++) { img.px(x, 11, W[5]); img.px(x, 12, W[3]); img.px(x, 13, W[1]); }   // (the spade)
-  for (let y = 42; y < 51; y++) for (let x = 59; x < 70; x++) if (img.get(x, y) === 0 || y < 49) img.px(x, y, y === 42 ? I[5] : x === 59 ? I[4] : x > 67 ? I[1] : x < 63 ? I[3] : I[2]); return out(img, 21);
+  for (let y = 42; y < 51; y++) for (let x = 59; x < 70; x++) if (img.get(x, y) === 0 || y < 49) img.px(x, y, y === 42 ? I[5] : x === 59 ? I[4] : x > 67 ? I[1] : x < 63 ? I[3] : I[2]); const q = new Img(42, 48); for (let y = 0; y < 48; y++) for (let x = 0; x < 42; x++) { const c = img.get(x + 40, y + 10); if (c) q.px(x, y, c); } return out(q);
 }
 function mallet() {   // a mason's, and the chisel by it
   const img = new Img(20, 9); for (let y = 0; y < 8; y++) for (let x = 0; x < 9; x++) if (!((y === 0 || y === 7) && (x === 0 || x === 8))) img.px(x, y + 1, y === 0 ? W[5] : x < 2 ? W[4] : y > 5 ? W[1] : W[3]); for (let x = 9; x < 19; x++) { img.px(x, 4, W[4]); img.px(x, 5, W[2]); } for (let x = 11; x < 20; x++) img.px(x, 8, x < 15 ? I[5] : I[3]); return out(img);
@@ -184,4 +187,4 @@ function titles(k) {
   if (k === 2) { const y = 46; for (const [x, n] of [[8, 5], [10, 1], [13, 3], [17, 4], [20, 1], [22, 4]]) for (let i = 0; i < n; i++) { img.px(x + (n > 4 ? 0 : i % 3), y - 2 + (i % 4), C); img.px(x + (i % 4), y, C); } for (let i = 0; i < 20; i++) { img.px(7 + i, y - 1 - (i > 12 ? 1 : 0), A.crimson[3]); img.px(6 + i, y + 1 + (i < 6 ? 1 : 0), A.crimson[3]); if (i % 7 < 4) img.px(7 + i, y - (i > 12 ? 1 : 0), A.crimson[2]); } }
   for (const [y, a, b, c] of [[0, 4, 30, 2], [1, 4, 31, 1], [2, 5, 31, 0], [3, 7, 30, 1]]) for (let x = a; x < b; x++) img.px(x, y1 + y, P[c]); return out(img, 19, 67);
 }
-export const PROPS = { poster: () => poster(), poster_x: () => poster(1), mallet, coin, button, crust, stick, titles_0: () => titles(0), titles_1: () => titles(1), titles_2: () => titles(2), boots, tomb, wig_0: () => wig(0), wig_1: () => wig(1), chess_0: () => chess(0), chess_1: () => chess(1), chess_2: () => chess(2), vase_a: () => vase('a'), vase_ax: () => vase('a', 1), vase_b: () => vase('b'), vase_bx: () => vase('b', 1), swan, goose_0: () => goose(0), goose_1: () => goose(1), goose_h: () => goose('h'), act_s: act, supper, mail, sock, toll };
+export const PROPS = { poster: () => poster(), poster_x: () => poster(1), mallet, coin, button, crust, stick, titles_0: () => titles(0), titles_1: () => titles(1), titles_2: () => titles(2), grave, boots, tomb, wig_0: () => wig(0), wig_1: () => wig(1), chess_0: () => chess(0), chess_1: () => chess(1), chess_2: () => chess(2), vase_a: () => vase('a'), vase_ax: () => vase('a', 1), vase_b: () => vase('b'), vase_bx: () => vase('b', 1), swan, goose_0: () => goose(0), goose_1: () => goose(1), goose_h: () => goose('h'), act_s: act, supper, mail, sock, toll };
