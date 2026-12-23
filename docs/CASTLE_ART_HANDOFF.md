@@ -246,8 +246,13 @@ session gives you.
   vaults in `cellar_deep.mjs`). The Royal Chapel is done too (`tools/art/castle/chapel.mjs`,
   its altars, screens, bells and coloured light in `church.mjs`, the church and crypt beyond in `church_far.mjs`), and the Long Library
   (`tools/art/castle/stacks.mjs`; its furniture `stackwork.mjs`: oak piers and roofs, panelling, card cases, desks and green lamps, clocks,
-  charts, portraits, the painted heavens, the orrery, the binders' tools, iron columns; the stacks beyond `stacks_far.mjs`). Next: the
-  Alchemist's Laboratory.
+  charts, portraits, the painted heavens, the orrery, the binders' tools, iron columns; the stacks beyond `stacks_far.mjs`), and the
+  Alchemist's Laboratory (`tools/art/castle/lab.mjs`; its kit `labwork.mjs`: stills and their worms, vats, boilers, carboys, tanks and what
+  is in them, furnaces, gauges, pipes and wheels, blown glass, jack arches, geodes; the works beyond `lab_far.mjs`). Next: the Drowned Aqueduct.
+- **Learnt in the Laboratory:** an area may have live lights of its own left over from the old art in `src/accents.js` (flasks, steam, glints at fixed
+  places): take out its rooms' lines or they are drawn over the new picture; a coloured lamp (green, red) paints only the ramps that have been told how
+  they take it (`greens`, `reds` in `town_light.mjs`): register a new material there; a small vault or a secret room is laid with `low()`; a hall with
+  `hall(B, xs, top, floor, What)`, a line a bay; move the surveyor's stand (`src/charts.js`) when a floor under it goes (`node tools/chart_spots.mjs`).
 - **Learnt in the Long Library:** `bays()` in `stacks.mjs` takes a line of plain words a bay (`{ case }`, `{ cards }`, `{ way }`, `{ pan }`), so a long
   room is laid out in a sentence; scatter stars and the like with `rng(seed)`, never with `hash(i, ...)`, which rules them into slanting lines;
   a flight's rail is lifted clear of the piers it passes with `lift` in the mason's options; keep desks, chairs and lamps off the planks of a

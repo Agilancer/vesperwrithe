@@ -2,15 +2,14 @@
 // firebrick turned between iron joists, copper and glass on its floors (labwork.mjs), furnace light against the green of the lamps. Wherever
 // a wall can be spared it is an arch, and through it the works go on, range over range of fires (lab_far.mjs). Each painter lights its
 // room, lays what stands behind him, then what he walks on, and says what is alive in it. The Choir's own ground is not here (src/bosses).
-import { small, chain, IR, OAK, E, F, A, M, hash, clamp, vnoise, lerp, quad, disc, inRect, arch, ring } from '../mason.mjs';
-import { ARMS } from '../palette.mjs';
-import { cutFrom, HST, HW, HWD, HN, HT, HTD, HTL, IRO, GIL, GILD, WAL, WALD, WALP, litEdges, mod, box, inBox } from './fabric.mjs';
-import { CAPS, mason, fin, stairs, under, footOf, wall, warm, cold, light, boards, slabs, more } from './stacks.mjs';
+import { small, chain, IR, OAK, E, F, A, hash, lerp, quad, disc, arch, ring } from '../mason.mjs';
+import { cutFrom, HST, HT, HTD, IRO, WAL, WALP, mod, box } from './fabric.mjs';
+import { CAPS, mason, fin, stairs, under, wall, warm, cold, light, boards, more } from './stacks.mjs';
 import * as C from './cellars.mjs';
-import { bricks, bow, heap, COAL, slime, moss, STRAW } from './cellars.mjs';
-import { drum, band, seg, bellows, coalAt } from '../phobos/ember.mjs';
-import { vug, cluster as spar, prism, armillary } from '../phobos/wardwork.mjs';
-import { caseLadder, globe as orrery } from './books.mjs';
+import { bricks, heap, COAL, slime, moss } from './cellars.mjs';
+import { drum, bellows } from '../phobos/ember.mjs';
+import { vug, armillary } from '../phobos/wardwork.mjs';
+import { caseLadder } from './books.mjs';
 import { turn } from '../town_goods.mjs';
 import { tool } from './marble.mjs';
 import * as S from './stackwork.mjs';
