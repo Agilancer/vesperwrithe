@@ -63,7 +63,7 @@ const ROOM = {
       .prop('extras/ex_stove_scorch', 9, 14).prop('extras/ex_water_stain', 31, 10).prop('sx_moss_lumps', 17, 23, { layer: 'front' }).prop('sf_crock_heap', 22, 23, { dim: 0.1 });
     K.hang('extras/ex_stoker_lantern', 10, 2).hang('sc_pipe_loop', 31, 2);
     K.candles(23, 10, 34);
-    K.ent('save', 6, 23, { id: r.id }).ent('chest', 31, 23, { item: 'gold', id: r.id });
+    K.ent('save', 6, 23, { id: r.id }).ent('chest', 24, 23, { item: 'gold', id: r.id });
     ring(r, 20, 14, 7, 1);
   },
   // SET PIECE, A HALL IN TWO TIERS, the wing's hub. The Palm House: the great glass house, its beds on the floor (the
@@ -163,7 +163,7 @@ const ROOM = {
     K.prop('large/lg_cistern_pump', 24, 23).prop('sf_syringe_pail', 12, 23).prop('sf_hose_reel', 14.5, 23, { dim: 0.1 }).prop('sw_hose_coil', 14, 16).prop('extras/ex_algae_streaks', 6, 12).prop('extras/ex_wiped_glass', 24, 9);
     K.hang('sc_pipe_loop', 9, 2);
     K.candles(23, 4, 24);
-    K.ent('chest', 9, 23, { item: 'gold', id: r.id });
+    K.ent('chest', 21, 23, { item: 'gold', id: r.id });
     K.foe('lashtoad', 29, 23).foe('lashtoad', 30, 23);   // in the cistern (the east one kept out of the doorway's pocket)
     K.sentry('snapper', 9.5, 23);
     r.calm = [[1, 2, 26, 23], [34, 2, 38, 23]];   // nothing on the floor outside the cistern
