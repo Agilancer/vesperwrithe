@@ -147,7 +147,7 @@ function dog(q, kit) {
   const t = q.t, fl = q.d < 0; let n = null, dx = 0; switch (q.st) {
     case 'sit': n = 'sit'; break; case 'wig': n = 'sitw'; break; case 'stir': n = 'stir' + ((t >> 2) & 1); dx = (t >> 1) & 1 ? 1 : -1; break; case 'crouch': n = 'crouch'; break;
     case 'gone': if (t > 420) n = t < 470 ? 'shoot0' : t < 520 ? 'shoot1' : 'sit'; break;
-    case 'air': n = q.has === 'wig' ? 'runw4' : q.vy < 1 ? 'leap' : 'fall'; break; case 'on': n = 'crouch'; break;
+    case 'air': n = q.has === 'wig' ? 'runw4' : q.vy < 1 ? 'leap' : 'fall'; break; case 'on': n = 'tug' + (q.pull ?? 0); break;
     case 'home': case 'run': n = (q.has === 'wig' || q.st === 'home' ? 'runw' : q.has === 'blade' ? 'runb' : 'run') + (q.hold > 0 ? (q.hold >> 2) & 1 : floor(t / (q.st === 'home' ? 6 : 4)) % 6); break;
     case 'give': n = t < 20 ? 'standw' : t < 44 ? 'bow' : 'stand'; break; case 'lie': n = t < 26 ? 'lie0' : 'lie1'; break; case 'bush': n = 'bush'; break; } if (n) kit(n, q.x + dx, q.y, fl);
 }
@@ -193,13 +193,13 @@ function stepHound(e, F, h, atk) {
     case 'run': {
       if (h.t % 12 === 0) F.sfx('step'); const B = e.blade, WX2 = B && B.d < 0 ? e.o + 20 : e.o + WIDE * TT - 20;
       if (h.job === 'get' && B) { const gx = WX2 - B.d * 96; h.d = sign(gx - h.x) || h.d; h.x += h.d * min(h.sp, abs(gx - h.x)); if (abs(gx - h.x) < h.sp + 2 && B.st === 'stuck') { h.job = 'give'; h.has = 'blade'; h.hold = 14; B.st = 'held'; h.sp = 7; h.hit = false; h.d = sign(e.x - h.x) || 1; F.sfx('clank'); burst(e.bits, h.x + h.d * 10, h.y - 30, 6, GOLD, { sx: 3, sy: 3 }); } break; }
-      if (h.job === 'give') { h.d = sign(e.x - h.x) || h.d; if (h.hold > 0) { h.hold--; if (h.hold === 0) F.sfx('swing'); break; } h.x += h.d * h.sp; if (abs(e.x - h.x) < 96) { h.has = null; h.job = null; if (B) { B.st = 'here'; } h.pass = 9; } break; }
+      if (h.job === 'give') { h.d = sign(e.x - h.x) || h.d; if (h.hold > 0) { h.hold--; if (h.hold === 0) F.sfx('swing'); break; } h.x += h.d * h.sp; if (abs(e.x - h.x) < 172) { h.hold = 99; h.hit = true; if (B) B.st = 'here'; } break; }   // (he holds it out by the haft till a hand is on it)
       h.x += h.d * h.sp;
       // done with it: up on its own plinth as it goes by
       if ((h.pass > 0 || h.has === 'wig') && (h.home - h.x) * h.d > 40 && (h.home - h.x) * h.d < 62) { h.st = 'air'; h.up = true; h.vy = -6.6; h.vx = (h.home - h.x) / 27; break; }
       if (h.x < lo || h.x > hi) { h.x = F.clamp(h.x, lo, hi); h.d = -h.d; h.pass++; h.hit = false; burst(e.bits, h.x, h.y - 3, 6, TURF, { sx: 3, sy: 3 }); if (h.pass > 3) leaves(e, F, h); }
     } break;
-    case 'on': { const c = anchor(e, F, 'crown'); h.x = c[0] - e.face * 4; h.y = c[1] + 4; } break;
+    case 'on': { const c = anchor(e, F, 'crown'), g = e.at - at(F, e, 'land'); h.pull = g < 6 ? 0 : g < 11 ? 1 : g < 16 ? 0 : 2; h.d = e.face; h.x = c[0] - e.face * 36; h.y = c[1] + 34; } break;   // on his shoulders, his teeth in it
     case 'gone': if (h.t > 560) { h.st = 'sit'; h.x = h.home; h.y = e.fl - PH; } else h.x = h.home, h.y = e.fl - PH; break;
     case 'home': if (h.y < e.fl) { h.vy = (h.vy || -3) + 0.34; h.y = min(e.fl, h.y + h.vy); h.x += h.d * 2.4; } else { h.d = sign(h.to - h.x) || h.d; h.x += h.d * 2.4; if (h.t % 18 === 0) F.sfx('step'); if (abs(h.to - h.x) < 3) { h.st = 'give'; h.t = 0; h.d = sign(e.x - h.x) || 1; h.front = true; } } break;
     case 'give': if (h.t === 20) { e.loose.push({ n: 'wigk', x: h.x + h.d * 34, y: e.fl, lie: true, f: h.d < 0 }); F.sfx('step'); burst(e.bits, h.x + h.d * 30, e.fl - 8, 8, POWDER, { sx: 3, sy: 3 }); } if (h.t > 66) { h.st = 'lie'; h.t = 0; } break;
@@ -286,7 +286,7 @@ function snuff(e, F, go, P2) {
 function rob(e, F) { const h = e.hounds.slice().sort((a, b) => abs(a.home - e.x) - abs(b.home - e.x))[0]; for (const q of e.hounds) if (q !== h && /^(stir|crouch|air|run)$/.test(q.st)) leaves(e, F, q); Object.assign(h, { st: 'run', x: h.home, y: e.fl - PH, t: 0, has: null, job: 'rob', pass: 0, up: false, front: false, hit: true, sp: 0 }); e.robber = h; }
 function rage(e, F, go) {
   const h = e.robber, land = at(F, e, 'land'), off = at(F, e, 'theft'); void go;
-  if (h && h.job === 'rob') { h.d = sign(e.x - h.x) || 1; const n = land - 20 - e.at; h.sp = 0; if (n > 0) { h.x += (e.x - h.d * 66 - h.x) / n; if (h.y < e.fl) h.y = min(e.fl, h.y + 2.6); } else if (e.at < land) { const k = 1 - (land - e.at) / 20, c = anchor(e, F, 'crown'); h.front = true; h.x += (c[0] - h.x) / max(1, land - e.at); h.y = e.fl + (c[1] + 6 - e.fl) * (1 - (1 - k) * (1 - k)); } else if (e.at === land) { h.job = null; h.st = 'on'; F.sfx('thud'); F.shake(4); const c = anchor(e, F, 'crown'); burst(e.bits, c[0], c[1], 12, POWDER, { sx: 3, sy: 4 }); } }
+  if (h && h.job === 'rob') { h.d = sign(e.x - h.x) || 1; const n = land - 20 - e.at; h.sp = 0; if (n > 0) { h.x += (e.x - h.d * 66 - h.x) / n; if (h.y < e.fl) h.y = min(e.fl, h.y + 2.6); } else if (e.at < land) { const k = 1 - (land - e.at) / 20, c = anchor(e, F, 'crown'); h.front = true; h.x += (c[0] - e.face * 36 - h.x) / max(1, land - e.at); h.y = e.fl + (c[1] + 34 - e.fl) * (1 - (1 - k) * (1 - k)) - 44 * Math.sin(k * PI); } else if (e.at === land) { h.job = null; h.st = 'on'; F.sfx('thud'); F.shake(4); const c = anchor(e, F, 'crown'); burst(e.bits, c[0], c[1], 12, POWDER, { sx: 3, sy: 4 }); } }
   if (e.at === off && h) { h.st = 'air'; h.has = 'wig'; h.job = null; h.d = sign(h.home - e.x) || 1; h.vx = h.d * 4.4; h.vy = -3.4; h.sp = 4.6; h.t = 0; h.pass = 1; F.sfx('swing'); burst(e.bits, h.x, h.y, 16, POWDER, { sx: 4, sy: 4 }); }
   if (is(F, e, 'pat') || is(F, e, 'pat2')) F.sfx('step'); if (is(F, e, 'roar')) { F.sfx('groan'); F.sfx('slam'); F.shake(8); } for (const k of ['grip', 'w1', 'w2', 'w3']) if (is(F, e, k)) { F.sfx('creak'); F.shake(2); }
   if (is(F, e, 'pop')) { const a = anchor(e, F, 'chest'); F.sfx('slam'); F.sfx('clang'); F.shake(11); F.freeze(6); burst(e.bits, a[0] + e.face * 34, a[1] - 60, 18, GOLD, { sx: 7, sy: 6 }); }
@@ -308,17 +308,17 @@ function reap(e, F, go, atk) {
 function hurl(e, F, go, atk, h) {
   const p = F.p, B = e.blade; void atk;
   if (e.st === 'hurl') {
-    const t = at(F, e, 'loose'); if (is(F, e, 'whirl')) F.sfx('tell'); if (e.at < t && e.at % 9 === 0) F.sfx('swing'); if (e.at === at(F, e, 'held') || e.aimY === undefined) e.aimY = h > 30 ? h : 0; if (e.at >= at(F, e, 'whirl') && e.at < t) { const X = e.face > 0 ? e.o + WIDE * TT - 24 : e.o + 24; e.zone = [{ x: (e.x + e.face * 90 + X) / 2, y: e.fl - e.aimY - LINE, w: abs(X - e.x - e.face * 90), hot: e.at > t - 13, up: true }]; }
-    if (e.at === t) { e.zone = null; F.sfx('swingHeavy'); F.shake(3); e.blade = { st: 'fly', x: e.x + e.face * 130, y: e.fl - e.aimY - 56, d: e.face, t: 0 }; e.aimY = undefined; } if (F.done(e)) { go('stand', 'wait'); e.free = 130; } return;
+    const t = at(F, e, 'loose'); if (is(F, e, 'whirl')) F.sfx('tell'); if (e.at < t && e.at % 9 === 0) F.sfx('swing'); if (e.at === at(F, e, 'held') || e.aimY === undefined) e.aimY = h > 30 ? h : 0; if (e.at >= at(F, e, 'whirl') && e.at < t) { const X = e.face > 0 ? e.o + WIDE * TT - 24 : e.o + 24; e.zone = [{ x: (e.x + e.face * 122 + X) / 2, y: e.fl - e.aimY - LINE, w: abs(X - e.x - e.face * 122), hot: e.at > t - 13, up: true }]; }
+    if (e.at === t) { e.zone = null; F.sfx('swingHeavy'); F.shake(3); e.blade = { st: 'fly', x: e.x + e.face * 176, y: e.fl - e.aimY - 58, d: e.face, t: 0 }; e.aimY = undefined; } if (F.done(e)) { go('stand', 'wait'); e.free = 130; } return;
   }
   if (e.st === 'stand') {
     if (e.free > 0 && !(B && B.st === 'held')) { e.free--; e.stuckT = 2; } if (e.tm % 14 === 0) F.sfx('step'); if (!B) { go('idle'); e.cd = 10; return; }
     if (B.st === 'stuck' && !e.hounds.some((q) => q.job)) B.st = 'fallen';
-    if (B.st === 'fallen') { B.st = 'lie'; B.x -= B.d * 90; F.sfx('clang'); } if (B.st === 'lie') { go('fetchit', 'stomp'); e.face = sign(B.x - e.x) || 1; return; } if (B.st === 'here') { e.blade = null; go('pick'); F.sfx('clank'); return; }
+    if (B.st === 'fallen') { B.st = 'lie'; B.x -= B.d * 90; F.sfx('clang'); } if (B.st === 'lie') { go('fetchit', 'stomp'); e.face = sign(B.x - e.x) || 1; return; } if (B.st === 'here') { go('pick'); return; }
     if (B.st === 'held') e.face = sign(e.hounds.find((q) => q.job === 'give')?.x - e.x) || e.face; if (e.tm > 420) { B.st = 'lie'; } void p; return;
   }
-  if (e.st === 'fetchit') { if (B) e.face = sign(B.x - e.x) || e.face; if (!B || abs(B.x - e.x) < 64 || e.tm > 320) { e.blade = null; go('pick'); return; } walk(e, F, 5); return; }
-  if (is(F, e, 'got')) F.sfx('clank'); if (e.at < at(F, e, 'got') + 14) e.stuckT = 2; if (F.done(e)) { go('idle'); e.cd = 12; }
+  if (e.st === 'fetchit') { if (B) e.face = sign(B.x - e.x) || e.face; if (!B || abs(B.x - e.x) < 64 || e.tm > 320) { go('pick'); return; } walk(e, F, 5); return; }
+  if (is(F, e, 'got')) { F.sfx('clank'); for (const q of e.hounds) if (q.job === 'give') { q.has = null; q.job = null; q.hold = 0; q.pass = 9; q.hit = true; } e.blade = null; } if (e.at < at(F, e, 'got') + 9) e.stuckT = 2; if (F.done(e)) { go('idle'); e.cd = 12; }
 }
 // how he is left
 function ending(e, F, done) { const f = e.face; e.loose = [{ n: 'in', lies: 1, x: e.x - f * 162, y: e.fl, lie: true, f: f > 0 }, { n: 'in', lies: 0, x: e.x + f * 186, y: e.fl, lie: true, f: f < 0 }, { n: 'pouch', x: e.x - f * 44, y: e.fl, lie: true }, { n: 'wigk', x: e.x + f * 78, y: e.fl, lie: true, f: f > 0 }]; e.money = [-96, 58, 128, -70, 170].map((d) => ({ x: e.x + f * d, y: e.fl, t: 9, lie: true, dead: true })); const h = e.hounds[0]; Object.assign(h, { st: 'bush', x: e.x + f * 124, y: e.fl, d: -f, t: 0, front: true }); void done; }
