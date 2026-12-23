@@ -15,10 +15,10 @@ import { Frame, LIGHT, clipBelow } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
 import { V, frameOf, ik3, ell, cone, box, dist, rad, stage } from './_solid.mjs';
 import { noise, settle, stepUp, rim } from './_figure.mjs';
-import { bonehand, crescent } from './_warden.mjs';
+import { bonehand } from './_warden.mjs';
 
 export const W = 900, H = 600, OX = 430, OY = 540;
-const Pic = stage(W, H, OX, OY), { sin, cos, abs, max, min, PI, hypot, floor } = Math;
+const Pic = stage(W, H, OX, OY), { sin, cos, abs, max, min, PI, hypot, floor, round } = Math;
 const FD = PAL.FOES_DEAD_RAW, FG = PAL.FOES_GARRISON_RAW, PH = PAL.PHOBOS;
 export const COAT = PAL.ARMS.plum, GILT = PAL.ENV.gold, BRASS = FG.brass, SKIN = FD.rosy, WIG = PAL.ARMS.ivory, LACE = FD.porcelain, STEEL = [...FG.steel], WOOD = PAL.ARMS.ebony, RED = PH.blood, ROUGE = FG.rose, INKY = FG.black, LINING = FG.rose, SILK = FD.porcelain;
 const CP = [0.15, 0.34, 0.58, 0.83], CG = [0.13, 0.28, 0.46, 0.68, 0.9], CB = [0.12, 0.28, 0.46, 0.66, 0.85, 0.96], CK = [0.1, 0.24, 0.42, 0.62, 0.84], CW = [0.16, 0.36, 0.58, 0.82], CL = [0.08, 0.2, 0.36, 0.56, 0.8], CS = [0.1, 0.24, 0.42, 0.62, 0.8, 0.94], CE = [0.16, 0.38, 0.62, 0.84], CR = [0.14, 0.3, 0.5, 0.72, 0.9];
@@ -32,10 +32,10 @@ const CP = [0.15, 0.34, 0.58, 0.83], CG = [0.13, 0.28, 0.46, 0.68, 0.9], CB = [0
 // pl [x, z, angle]: a blade of the two stood in the turf before him
 // eN eF: where the elbows go; cN cF: how far shut; pN dN: a palm, a hand's own way
 // wig; ang: 1 angry, -1 in pain or fright; look: how far his eyes are open; jaw; puff: his cheeks; red: his face
-// have: what is in the free hand (purse coin snuff hanky cup); sag: what hangs, dragged back; wg: the wig's own swing; sw: the purse's
+// have: what is in the free hand (purse coin snuff hanky cup); sag: what hangs, dragged back; tug: the wig, hauled at from behind; wg: the wig's own swing; sw: the purse's
 export const BASE = { hip: [-4, 86], yaw: 34, lean: -4, bend: -3, twist: 4, hy: -6, hd: -5, hr: 0, belly: [0, 0], breath: 0, fN: [20, 0, 15], fF: [-22, 0, -13], tN: 16, tF: -26, kN: 0, kF: 0, knee: 0.25,
   sh: 1, H: [-24, 176, -34], sa: 112, cs: 0, sr: 0, op: 1.2, gN: null, gF: [40, 1], hN: [-14, 104, 44], hF: null, eN: [-1, 0.1, 0.9], eF: [-0.2, -1, -0.8], cN: 0.5, cF: 1, pN: null, dN: [1, -0.3, -0.5], pF: null, dF: null,
-  two: 0, bN: null, bF: null, pl: null, wig: 1, ang: 0.2, look: 0.7, jaw: 0, puff: 0, red: 0, have: null, haveF: null, purse: 1, ptN: 0, ptF: 0, chair: 0, sag: 0, wg: 0, sw: 0, ph: 0, fan: 0 };
+  two: 0, bN: null, bF: null, pl: null, wig: 1, ang: 0.2, look: 0.7, jaw: 0, puff: 0, red: 0, have: null, haveF: null, purse: 1, ptN: 0, ptF: 0, chair: 0, sag: 0, tug: 0, wg: 0, sw: 0, ph: 0, fan: 0 };
 export const P = (o) => ({ ...BASE, ...o });
 const UPA = 44, FOA = 42, THI = 42, SHI = 40, HS = 1.26, AH = 14;
 export const BLADE = 128, GRIP = 62;
@@ -91,14 +91,16 @@ function trunk(S, add) {
 function skirts(S, add) {
   const { pel, p } = S, N = 17, A0 = 30, ang = (i) => (A0 + ((360 - 2 * A0) * i) / (N - 1)) * rad, L = 43, O = pel.at(0, 0), F = [cos(p.yaw * rad), 0, sin(p.yaw * rad)], R = [-F[2], 0, F[0]], w = velvet(0, 7), floorY = -3;
   const top = (i, k = 1) => { const a = ang(i); return pel.at(cos(a) * 26 * k + 2, 11, sin(a) * 29 * k); }, foot = (a, out, len) => { const f = cos(a), r = sin(a), bk = clamp(0.5 - f * 0.6), o = 1 + p.fan * 0.4; return [O[0] + F[0] * (f * 44 + 2) * out * o + R[0] * r * 48 * out * o - p.sag * (0.6 + 0.7 * bk), min(floorY, O[1] + len - p.fan * 12 - 2 * bk), O[2] + F[2] * (f * 44 + 2) * out * o + R[2] * r * 48 * out * o]; };
-  const odd = (i) => (i % 2 ? 1 : 0), T = hang((i) => top(i), (i) => foot(ang(i), 1 - odd(i) * 0.13, L + 2 * sin(i * 1.3 + p.ph)), N, 6.4, 8.4, 6);
+  // a knee coming forward takes the cloth with it: a pleat in its way is pushed out in front of it, and its hem comes up a little
+  const over = (A, B, a, m) => { const D = V.add(V.mul(F, cos(a)), R, sin(a)); let go = 0; for (const l of [S.lN, S.lF]) { const k = l.kn[1] > B[1] ? V.mix(l.top, l.kn, (B[1] - l.top[1]) / (l.kn[1] - l.top[1])) : l.kn, t = clamp((k[1] - A[1]) / (B[1] - A[1]), 0.45, 1); go = max(go, (V.dot(V.sub(k, V.mix(A, B, t)), D) + m) / t); } go = min(go, 40); return go > 0 ? V.add(V.add(B, D, go), [0, -1, 0], go * 0.16) : B; };
+  const odd = (i) => (i % 2 ? 1 : 0), T = hang((i) => top(i), (i) => over(top(i), foot(ang(i), 1 - odd(i) * 0.13, L + 2 * sin(i * 1.3 + p.ph)), ang(i), 7 - odd(i) * 4), N, 6.4, 8.4, 6);
   add('skirt', T, (q, n, v) => { const c0 = nearest(T, q), t = along(c0, q), d = V.sub(q, V.mix(O, [O[0] - p.sag * 0.7, O[1] + L, O[2]], clamp(t))), rr = V.dot(d, R), ff = V.dot(d, F), g = Math.atan2(rr, ff) / rad; if (V.dot(n, d) < -3) return { R: LINING, v: v * 0.6, cuts: CR, d: -1 };
     if (t > 0.94) return { ...gilt(0.02)(q, n, v), d: t > 1.03 ? -1 : 0 }; if (t > 0.9) return { ...w(q, n, v), d: -2 }; if (c0.i === 0 || c0.i === N - 1) return { ...gilt(-0.02)(q, n, v) };
     // the pocket: a flap with three buttons
     if (abs(abs(g) - 68) < 21 && t > 0.24 && t < 0.52) { const x = (abs(g) - 68) / 21, y = (t - 0.24) / 0.28, sc = 0.72 + 0.2 * abs(sin(x * PI * 1.5)); if (y < sc) return y > sc - 0.2 || abs(x) > 0.86 || y < 0.14 ? gilt(0.05)(q, n, v) : { ...w(q, n, v), d: 0 }; if (y < sc + 0.14) return { ...w(q, n, v), d: -2 }; }
     return { ...w(q, n, v - odd(c0.i) * 0.1) }; }, { selfSeam: 3, keep: (x, y, z) => { const c0 = nearest(T, [x, y, z]); return along(c0, [x, y, z]) < 1.06; } });
-  const T2 = hang((i) => { const a = (-44 + 11 * i) * rad; return pel.at(cos(a) * 30, 8, sin(a) * 30); }, (i) => foot((-44 + 11 * i) * rad, 0.82 - (i % 2) * 0.07, 30), 9, 5.4, 6, 5);
-  add('vestskirt', T2, (q, n, v) => { const c0 = nearest(T2, q), t = along(c0, q); return t > 0.86 ? { ...gilt(0.1)(q, n, v), d: t < 0.94 ? -2 : 0 } : { R: GILT, v: v * 0.94 - (c0.i % 2) * 0.08, cuts: CG, d: c0.i === 4 && abs(mod(t * 30, 8.6) - 4.3) < 1.5 ? 1 : 0 }; }, { selfSeam: 3 });
+  const NV = 13, av = (i) => (-46 + (92 / (NV - 1)) * i) * rad, t2 = (i) => pel.at(cos(av(i)) * 30, 8, sin(av(i)) * 30), T2 = hang(t2, (i) => over(t2(i), foot(av(i), 0.82 - (i % 2) * 0.06, 31), av(i), 8 - (i % 2) * 2.4), NV, 5, 6.6, 6);
+  add('vestskirt', T2, (q, n, v) => { const c0 = nearest(T2, q), t = along(c0, q); return t > 0.86 ? { ...gilt(0.06)(q, n, v), d: t < 0.92 ? -2 : 0 } : { R: GILT, v: v * 0.94 - (c0.i % 2) * 0.1, cuts: CG, d: c0.i === 6 && abs(mod(t * 30, 8.6) - 4.3) < 1.5 ? 1 : 0 }; }, { selfSeam: 3, keep: (x, y, z) => along(nearest(T2, [x, y, z]), [x, y, z]) < 1.08 });
 }
 
 // ---------------------------------------------------------------- the legs: a very good calf, and it knows
@@ -137,7 +139,7 @@ export function periwig(add, a, sh, k, wg = 0, name = 'wig') {
   // the falls: one over each shoulder to the front of him, and the great one down his back; ringlets hang off the ends
   const fall = (A, B, r0, r1, n, sw) => { for (let i = 0; i < n; i++) { const t = (i + 0.3) / n, q = V.mix(A, B, t), d = V.unit(V.sub(B, A)), side = V.unit(V.cross(d, [0, 0, 1])), s = i % 2 ? 1 : -1, r = lerp(r0, r1, t); roll(V.add(V.add(q, side, s * r * 0.42), [sw * wg * 0.05 * t * t * 8, 0, 0]), V.unit(V.add(side, d, 0.5 * s)), r * 0.42 * k, r * 0.62, id++); } };
   for (const s of [1, -1]) { fall(a(-1, 2, s * 17), sh(13, 46, s * 24), 9, 7, 7, 1); fall(a(-6, -2, s * 18), sh(-3, 50, s * 27), 10, 8, 6, 1); fall(a(-14, 0, s * 12), sh(-20, 40, s * 15), 11, 8.4, 8, 1.2); } fall(a(-18, 2, 0), sh(-26, 36, 0), 11, 8.4, 8, 1.2);
-  add(name, [...core, ...T], (q, n, v) => { const t = nearest(T, q), e = V.sub(q, t.c), d = V.unit(t.d), x = V.dot(e, d), y = V.cross(d, [0, 0, 1]), g = Math.atan2(V.dot(e, y), e[2] - d[2] * x), st = mod(g * 1.6 + x * 0.34 + t.i * 0.37, 1); return { R: WIG, v: v * 1.02 + 0.03 + (hash(t.i, 5) - 0.5) * 0.08, cuts: CW, d: st < 0.15 ? -1 : 0 }; }, { eps: 0.6, selfSeam: 1.7, ao: 1 });
+  add(name, [...core, ...T], (q, n, v) => { const t = nearest(T, q), e = V.sub(q, t.c), d = V.unit(t.d), x = V.dot(e, d), y = V.cross(d, [0, 0, 1]), g = Math.atan2(V.dot(e, y), e[2] - d[2] * x), st = mod(g * 1.6 + x * 0.34 + t.i * 0.37, 1); return { R: WIG, v: v * 1.02 + 0.03 + (hash(t.i, 5) - 0.5) * 0.08, cuts: CW, d: k < 0.8 ? (V.dot(e, [0, 1, 0]) > t.ra * 0.42 ? -1 : 0) : st < 0.15 ? -1 : 0 }; }, { eps: 0.6, selfSeam: k < 0.8 ? 1.2 : 1.7, ao: 1 });
 }
 
 // ---------------------------------------------------------------- the head
@@ -156,14 +158,14 @@ function head(S, add, mk) {
   // his brows, painted on over the top of it
   for (const s of [1, -1]) add('brow' + s, [K(a(14.4, 13.4 - br * 2, s * 2), a(10.6, 14 + br * 2.4, s * 10), 1.5, 1)], () => ({ R: p.wig ? PAL.ARMS.horn : PAL.ARMS.horn, v: 0, i: 1, fix: 1 }), { eps: 0.3, noShadow: true });
   add('spot', [E(a(8.6, -4.6, 9.4), [1.3, 1.3, 1.3])], () => ({ R: INKY, v: 0, i: 0, fix: 1 }), { eps: 0.3, noShadow: true });
-  if (p.wig) periwig(add, a, (f, u, r) => S.ch.at(f, u, r), HS, p.wg);
+  if (p.wig) periwig(add, p.tug ? (f, u, r = 0) => a(f - p.tug * (0.5 + u * 0.022), u + p.tug * 0.3, r) : a, (f, u, r) => S.ch.at(f, u, r), HS, p.wg);
   else {
     add('pate', [E(a(-3, 11.6), [13.8, 13.4, 12.6])], (q, n, v) => { const [f, u, r] = h.inv(q); void f; void r; return { R: SKIN, v: v * 0.94 + 0.09 + glint(n, 26) * 0.4 - p.red * 0.12, cuts: CK, d: abs(u - 12 + r * 0.02) < 0.6 && f < 4 ? -1 : 0 }; });
     for (const s of [1, -1]) add('ear' + s, [E(a(-3, 4, s * 13), [3.6, 5.6, 2])], (q, n, v) => ({ R: SKIN, v: v * 0.9, cuts: CK, d: hypot(h.inv(q)[0] + 3, h.inv(q)[1] - 4) < 2 ? -2 : 0 }), { eps: 0.4 });
     // all the hair he has of his own: one curl of it, with a ribbon
     const T = []; for (let i = 0; i < 9; i++) { const g = i * 0.72, r = 5.4 - i * 0.42, q = (j) => { const gg = j * 0.72, rr = 5.4 - j * 0.42; return a(-2 + sin(gg) * rr - p.wg * 0.06, 28 + 4 - cos(gg) * rr + 1, 0); }; void g; void r; T.push(K(q(i), q(i + 1), 1.5 - i * 0.08, 1.4 - i * 0.08)); } add('curl', [K(a(-2, 23), a(-2, 27.4), 1.6, 1.5), ...T], plain(PAL.ARMS.horn, CE, 0.16), { eps: 0.4 });
   }
-  mk.crown = a(-3, p.wig ? 50 : 26); mk.face = a(13, 2); mk.mouth = a(15, -2); mk.neck = S.ch.at(8, 74); mk.head = a(0, 8); mk.eye = a(13, 8, 5.4);
+  mk.crown = a(-3 - p.tug * 1.6, p.wig ? 50 : 26); mk.face = a(13, 2); mk.mouth = a(15, -2); mk.neck = S.ch.at(8, 74); mk.head = a(0, 8); mk.eye = a(13, 8, 5.4);
 }
 
 // ---------------------------------------------------------------- the shears
@@ -191,13 +193,21 @@ function held(S, add, a, D, N, what, far0) {
   if (what === 'hanky') { const h = V.add(V.add(a.wr, D, 13), [2, 0, 9]), X = [1, 0, 0], T = Array.from({ length: 7 }, (_, i) => { const k = (i - 3) / 3, q = cone(V.add(h, X, k * 4), V.add(V.add(V.add(h, dn, 27 - 7 * abs(k) + (i % 2) * 4), X, k * 12 - S.p.sag * 0.6), [0, 0, 1], (i % 2) * 2.4), 2.6, 3.8, 2); q.i = i; return q; }); add('hanky' + nm, T, (q, n, v) => { const t = nearest(T, q); return { R: LACE, v: v * 0.88 + 0.18, cuts: CL, d: (t.i % 2 ? -1 : 0) - (along(t, q) > 0.92 && mod(q[0] + q[1], 3) < 1.1 ? 1 : 0) }; }, { eps: 0.4, selfSeam: 1.2 }); }
 }
 
-// his own chair. (He told Ansgar Pike what it cost.) x: the middle of the seat, before or behind his feet
+// his own chair. (He told Ansgar Pike what it cost.) x: the middle of the seat, before or behind his feet. It is gilt, but it stands back in
+// the dusk behind him: two steps under his own gold, and nothing on it shines
 export function chair(add, x = -16) {
-  const fr = frameOf([x, 0, 0], 34, 0), at = (f, u, r) => fr.at(f, u, r), g = gilt(-0.02), CU = [0.14, 0.32, 0.54, 0.8], red = (q, n, v) => { const [f, u, r] = fr.inv(q); return { R: RED, v: v * 0.9, cuts: CU, d: hypot(mod(f + r * 0 + 6, 12) - 6, mod(r + (u > 60 ? u : 0) + 6, 12) - 6) < 1.4 ? -1 : 0 }; };
-  add('chairlegs', [1, -1].flatMap((s) => [cone(at(22, 38, s * 27), at(25, 22, s * 29), 4.2, 3, 0), cone(at(25, 22, s * 29), at(21, 6, s * 27), 3, 2.2, 0), ell(at(23, 3, s * 28), [5, 3.4, 4], fr, 1), cone(at(-24, 38, s * 26), at(-27, 20, s * 27), 4, 3, 0), cone(at(-27, 20, s * 27), at(-24, 5, s * 26), 3, 2.2, 0), ell(at(-25, 3, s * 27), [5, 3.4, 4], fr, 1)]), g, { eps: 0.5 });
-  add('chairseat', [box(at(0, 41, 0), [26, 4, 29], fr, 2, 0)], g, { eps: 0.5 }); add('chaircush', [ell(at(0, 45, 0), [25, 7, 27], fr, 0)], red, { eps: 0.5 });
-  add('chairback', [ell(at(-33, 112, 0), [5, 58, 35], fr, 0), ell(at(-35, 170, 0), [5, 12, 15], fr, 5), ell(at(-35, 183, 0), [4.4, 6, 6], fr, 3), ell(at(-34, 150, 29), [4.4, 11, 9], fr, 4), ell(at(-34, 150, -29), [4.4, 11, 9], fr, 4)], g, { eps: 0.5 }); add('chairpad', [ell(at(-29, 110, 0), [4, 48, 27], fr, 0)], red, { eps: 0.5 });
-  for (const s of [1, -1]) add('chairarm' + s, [cone(at(-24, 74, s * 30), at(14, 72, s * 31), 3.6, 4, 0), ell(at(17, 71, s * 31), [6, 5.4, 4.6], fr, 1), cone(at(12, 70, s * 31), at(16, 44, s * 29), 3, 3.4, 0)], g, { eps: 0.5 });
+  const fr = frameOf([x, 0, 0], 34, 0), at = (f, u, r) => fr.at(f, u, r), lo = (R, n, dv = 0) => (q, m, v) => ({ R, v: v * n + dv, cuts: CB }), g = lo(BRASS, 0.5), g2 = lo(BRASS, 0.42, -0.02), CU = [0.2, 0.46, 0.8, 1.2];
+  const red = (q, n, v) => { const [f, u, r] = fr.inv(q), tall = u > 60, a = mod((tall ? u : f) + 6, 12) - 6, b = mod(r + 6, 12) - 6; return { R: RED, v: v * 0.5, cuts: CU, d: hypot(a, b) < 1.4 ? -1 : 0 }; };
+  // four legs with a knee and a scrolled foot, each cut square at the rail
+  add('chairlegs', [1, -1].flatMap((s) => [cone(at(21, 40, s * 26), at(26, 27, s * 29), 4.6, 4.2, 2), cone(at(26, 27, s * 29), at(20, 8, s * 27), 4.2, 2, 2), cone(at(20, 8, s * 27), at(25, 2.4, s * 28), 2, 2.8, 2), cone(at(-25, 40, s * 24), at(-28, 22, s * 25), 3.8, 2.8, 2), cone(at(-28, 22, s * 25), at(-33, 2.4, s * 26), 2.8, 2.4, 1)]), g2, { eps: 0.4 });
+  // the rail, hollowed under, with a shell in the middle of it
+  add('chairrail', [box(at(0, 42, 0), [27, 3.4, 29], fr, 1.4, 0)], (q, n, v) => { const [, u] = fr.inv(q); return { ...g(q, n, v), d: abs(u - 40) < 0.7 ? -2 : 0 }; }, { eps: 0.4 }); add('chairapron', [box(at(24, 37, 0), [1.6, 3, 24], fr, 1, 0), ell(at(26, 35.6, 0), [2, 5.4, 7], fr, 1), box(at(0, 37.4, 27), [22, 2.6, 1.4], fr, 1, 0), ell(at(0, 35.6, 28), [6.4, 4.4, 1.8], fr, 1)], g, { eps: 0.4 });
+  add('chaircush', [box(at(1, 47, 0), [21, 1.6, 23], fr, 3.4, 0)], red, { eps: 0.4 });
+  // two posts out of the back rail, which bow and meet over the pad; a splat between the pad and the seat; and a crest
+  const pt = (k, s) => [-26 - 7 * k, 44 + 128 * k, s * (24 + 9 * sin(k * PI * 0.62) - 20 * max(0, k - 0.72) ** 1.2 * 3.2)], post = (s) => Array.from({ length: 8 }, (_, i) => cone(at(...pt(i / 8, s)), at(...pt((i + 1) / 8, s)), 3.2, 3.2, 1.4));
+  add('chairback', [...post(1), ...post(-1), cone(at(-28, 72, -27), at(-28, 72, 27), 2.6, 2.6, 1), cone(at(-33, 172, -14), at(-33, 172, 14), 3, 3, 2), ell(at(-33, 179, 0), [3, 8, 11], fr, 3), ell(at(-33, 176, 13), [2.6, 4.6, 5], fr, 2), ell(at(-33, 176, -13), [2.6, 4.6, 5], fr, 2)], g, { eps: 0.4, selfSeam: 1.6 });
+  add('chairsplat', [cone(at(-27, 46, 0), at(-28, 71, 0), 5.4, 3, 1), ell(at(-27, 60, 0), [2, 5, 9], fr, 2)], g2, { eps: 0.4 }); add('chairpad', [ell(at(-30, 121, 0), [3.4, 47, 24], fr, 0)], red, { eps: 0.4 });
+  for (const s of [1, -1]) add('chairarm' + s, [cone(at(-28, 78, s * 30), at(-6, 73, s * 32), 3, 2.6, 1), cone(at(-6, 73, s * 32), at(13, 75, s * 32), 2.6, 3.2, 1), ell(at(16, 73, s * 32), [4.6, 4.8, 3.6], fr, 1), cone(at(12, 70, s * 31), at(8, 58, s * 30), 2.6, 2.2, 1), cone(at(8, 58, s * 30), at(17, 44, s * 28), 2.2, 3.4, 1)], g, { eps: 0.4 });
 }
 
 // ---------------------------------------------------------------- all of him
@@ -219,9 +229,16 @@ export function build(p) {
   mk.hip = S.pel.at(0, 0); mk.chest = S.ch.at(8, 40); mk.handN = V.add(S.aN.wr, S.aN.d, 10); mk.handF = V.add(S.aF.wr, S.aF.d, 10); mk.footN = S.lN.an; mk.footF = S.lF.an; mk.belly = S.ch.at(42, 18); return { S, G, mk };
 }
 function crumbs(L, k = 60) { const { w, d } = L, seen = new Uint8Array(d.length), st = []; for (let i = 0; i < d.length; i++) { if (!d[i] || seen[i]) continue; const c = [i]; seen[i] = 1; st.push(i); while (st.length) { const j = st.pop(), x = j % w; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const q = j + dy * w + dx; if (q < 0 || q >= d.length || x + dx < 0 || x + dx >= w || seen[q] || !d[q]) continue; seen[q] = 1; c.push(q); st.push(q); } } if (c.length < k) for (const j of c) d[j] = 0; } }
+// where a blade has been: it runs out of the point of it, is broadest a third of the way back, and frays into three behind. Q: [x, height] ...
+function sweep(L, Q, w0, from) {
+  const n = Q.length - 1, at = (t) => { const f = min(n - 1e-6, max(0, t) * n), i = floor(f), u = f - i, a = Q[max(0, i - 1)], b = Q[i], c = Q[i + 1], d = Q[min(n, i + 2)]; return [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u * u * u)); };
+  const m = at(0.5), a0 = at(0), a1 = at(1), sg = (a1[0] - a0[0]) * (m[1] - a0[1]) - (a1[1] - a0[1]) * (m[0] - a0[0]) > 0 ? -1 : 1, TN = [STEEL[6], STEEL[5], STEEL[4]].map(num), ST = [[0.16, 0, 0.17], [0.52, 0.17, 0.2], [0.86, 0.08, 0.15]];
+  for (let i = 0; i <= 2400; i++) { const t = i / 2400; if (t < from) continue; const [x, h] = at(t), [x2, h2] = at(min(1, t + 0.004)), [x3, h3] = at(t - 0.004), l = hypot(x2 - x3, h2 - h3) || 1, nx = (-(h2 - h3) / l) * sg, ny = ((x2 - x3) / l) * sg, g = (t - from) / (1 - from), w = w0 * (g < 0.66 ? 0.3 + 0.7 * sin((g / 0.66) * PI * 0.5) : max(0.12, cos(((g - 0.66) / 0.34) * PI * 0.47)));
+    for (let s = 0; s <= w; s += 0.5) { const k = s / w; if (!ST.some(([c, a, r]) => abs(k - c) < r * min(1.15, (g - a) * 4.2) && g > a)) continue; const X = OX + round(x + nx * s), Y = OY - round(h + ny * s); if (X >= 0 && Y >= 0 && X < L.w && Y <= OY && !L.d[Y * L.w + X]) L.d[Y * L.w + X] = TN[k < 0.24 ? 0 : k < 0.6 ? 1 : 2]; } }
+}
 const num = (c) => (typeof c === 'number' ? c : C(c)); export const KEEP = new Set([STEEL[5], INKY[0], LACE[4]].map(num));
 export function paint(p) {
   const { G, mk } = build(p), Q = new Pic().cast(G); Q.shade().tidy(2).seams(1.6); const F = new Frame(W, H, OX, OY), L = F.img; Q.bake(L); rim(L, STEP); clipBelow(L, OY + 1); F.finish(); settle(L, KEEP); crumbs(L);
-  if (p.smear) crescent(L, p.smear, [STEEL[6], STEEL[5], STEEL[4]], p.smw ?? 15, p.tail ?? 0.25, OX, OY);
+  if (p.smear) { const e = mk.top || mk[p.smt || 'tipN']; sweep(L, e ? [...p.smear.slice(0, -1), [e[0], -e[1]]] : p.smear, p.smw ?? 15, p.tail ?? 0.25); }
   const at = {}; for (const [k, q] of Object.entries(mk)) if (q) at[k] = [Math.round(q[0]), Math.round(q[1])]; return { layers: { body: L }, at };
 }

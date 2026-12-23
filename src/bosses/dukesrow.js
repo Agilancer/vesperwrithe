@@ -23,11 +23,11 @@ import { lean, own, struck } from './openings.js';
 import { zap, anchor, frameStart, stepBits, drawBits, burst } from './_phobos.js';
 
 const TT = 16, WIDE = 80, MAN = 'boss_dukesrow', BALD = 'boss_dukesrow_bald', FALL = 'boss_dukesrow_fall', LOOSE = 'boss_dukesrow_loose';
-const GOLD = ['#a8721c', '#d9a633', '#f7d868', '#fff6c4'], LEAF = ['#10281e', '#1a3a26', '#285030', '#3c6a3a'], POWDER = ['#c5b59a', '#ebe1c2', '#fffaea'], TURF = ['#1a3a26', '#285030', '#3c6a3a', '#5a4028'], CHINA = ['#8d859b', '#c7bfcb', '#ede7e4'], SNUFF = ['#54260c', '#844410', '#b46a22'];
+const GOLD = ['#a8721c', '#d9a633', '#f7d868', '#fff6c4'], LEAF = ['#10281e', '#1a3a26', '#285030', '#3c6a3a'], POWDER = ['#c5b59a', '#ebe1c2', '#fffaea'], TURF = ['#1a3a26', '#285030', '#3c6a3a', '#5a4028'], CHINA = ['#8d859b', '#c7bfcb', '#ede7e4'], SNUFF = ['#5c3018', '#844c20', '#ac6e2e'];
 const LEDGES = [[4, 9, 6], [-13, 9, 6], [17, 5, 3], [-22, 5, 3]];   // [first column (from the east wall if < 0), how many, rows over the grass]
 // the hounds' plinths, and how high they stand: the garden's painter draws them there, he keeps the hounds
 export const PLINTHS = [416, 512, 768, 864], PH = 40;
-const STRIDE = 12, RALLY = 0.4, LINE = 46;   // the ground a picture of his walk covers; what of his life is left him till the wig goes; a line hung this high is a head's
+const STEP = 96, RALLY = 0.4, LINE = 46;   // the ground one turn of his walk covers; what of his life is left him till the wig goes; a line hung this high is a head's
 // which foot is down, and from when: he is moved over it, and it stays where it is. (Keys of the clips: tools/art/bosses/_ormolu_clips.mjs)
 const FEET = { mow: [['b1', 'N'], ['o2', 0], ['b2', 'F'], ['o3', 0], ['tug', 'N']], top: [['held', 'F'], ['after', 'N']], toph: [['held', 'F'], ['hit', 'N']], chop: [['held', 'F'], ['stuck', 'N']], lunge: [['', 'N'], ['held', 'F'], ['out', 'N']], reap: [['b1', 'N'], ['hi', 0], ['b2', 'F'], ['lo2', 0], ['stuck', 'N']], hurl: [['held', 'F'], ['after', 'N']], sneeze: [['', 'F'], ['choo', 'N']], bump: [['', 'N'], ['drawn', 'F'], ['hit', 'N']] };
 const at = (F, e, name) => { const an = F.an(e), k = an && an.key ? an.key[name] : undefined; return k === undefined ? 1e9 : frameStart(F, e, k); };
@@ -49,7 +49,7 @@ export default lean({
     e.hounds = PLINTHS.map((c, i) => { const x = e.o + c; return { i, home: x, x, y: e.fl - PH, d: x < e.x ? 1 : -1, st: 'sit', t: i * 40 }; }); e.seat = { x: e.x - e.face * 16, f: e.face < 0 }; e.stood = e.x + e.face * 84;
     e.remains = !!(G.save && G.save.bosses && G.save.bosses[e.area]);
     if (e.remains) { e.atlas = FALL; F.need(FALL); e.st = 'remains'; e.harmless = true; e.ph = 2; F.anim(e, 'death'); e.at = 9999; e.stood = null; ending(e, F, true); }
-    else { F.anim(e, 'intro'); e.at = 0; }
+    else { e.atlas = FALL; F.need(FALL); F.anim(e, 'intro'); e.at = 0; }
     setBox(e, F);
   },
 
@@ -75,7 +75,7 @@ export default lean({
         if (!P2 && e.hp < e.hpMax * 0.5 && F.need(BALD) && F.need(FALL)) { clear(e); go('rage'); e.atlas = FALL; F.anim(e, 'rage', true); e.harmless = true; e.openT = 0; F.sfx('groan'); rob(e, F); break; }
         if (guard(e, F, ad)) { F.face(e); go('snuff'); e.press = 0; break; }
         if (e.thief && e.thiefCd <= 0) { go('storm'); F.face(e); F.sfx('groan'); F.sfx('tell'); break; }
-        if (e.st === 'walk' && --e.cd > 0) { walk(e, F, P2 ? 5 : 9); if (e.gait % 4 === 0 && away) { go('turn'); e.cd = 3; } else if (ad < 150) e.cd = min(e.cd, 2); break; }
+        if (e.st === 'walk' && --e.cd > 0) { walk(e, F, P2 ? 5 : 4, P2 ? 8 : 16); if (e.gait % (P2 ? 4 : 8) === 0 && away) { go('turn'); e.cd = 3; } else if (ad < 150) e.cd = min(e.cd, 2); break; }
         if (away) { go('turn'); break; } if (--e.cd > 0) { if (e.anim !== 'idle') F.anim(e, 'idle'); e.st = 'idle'; break; }
         e.n++; let k = choose(e, F, P2, ad, h); if (k === 'walk') { go('walk'); e.cd = 80; break; } e.last = k; if (k !== 'whistle' && k !== 'purse' && k !== 'clash') F.sfx('creak'); go(k);
         { const M = F.G.msg; if (M && M.lord) M.t = max(M.t, (M.life || 230) - 12); } break;   // (his line comes down before his hand does)
@@ -109,13 +109,14 @@ export default lean({
     for (const m of e.money) if (m.lie && (m.t < 560 || (tk >> 2) & 1)) kit('ducats' + ((tk + m.x) % 90 < 30 ? floor(((tk + m.x) % 90) / 6) : 5), m.x, fl); else if (!m.lie) kit('coin' + ((m.t >> 1) & 3), m.x, m.y);
     for (const q of e.hounds) if (!q.front) dog(q, kit);
     // where it is coming
-    if (e.zone) for (const z of e.zone) mark(ctx, z.x - cx, z.y - cy, z.w, z.hot, tk, z.up);
+    if (e.zone && e.st !== 'bump') for (const z of e.zone) mark(ctx, z.x - cx, z.y - cy, z.w, z.hot, tk, z.up);
     if (e.bolt) mark(ctx, e.bolt.x - cx, e.bolt.y - cy, 52, e.bolt.t > 12, tk, 0);
     if (e.blade && e.blade.st === 'stuck') kit('stuck', e.blade.x, e.blade.y, e.blade.d < 0); if (e.blade && e.blade.st === 'lie') kit('in0', e.blade.x, fl, e.blade.d < 0);
     if (an) for (const n of [an.frames[i], ...((an.more && an.more[i]) || [])]) if (n) F.drawFrame(ctx, e, n, sx, sy + (e.wob > 0 && e.st === 'snuff' ? (e.wob >> 1) & 1 : 0), f);
     for (const q of e.shoots) if (q.t < 26) kit(q.t < 3 || q.t > 21 ? 'shoot0' : 'shoot1', q.x, q.y);
     for (const q of e.hounds) if (q.front) dog(q, kit);
     if (e.blade && e.blade.st === 'fly') kit('spin' + ((e.blade.t >> 1) & 7), e.blade.x, e.blade.y, e.blade.d < 0);
+    if (e.zone && e.st === 'bump') for (const z of e.zone) mark(ctx, z.x - cx, z.y - cy, z.w, z.hot, tk, z.up);   // (over his shoes: he is standing on it)
     if (e.blast) { const B = e.blast; kit('choo' + min(5, B.t < 3 ? 0 : B.t < 7 ? 1 : B.t < 13 ? 2 : B.t < 18 ? 3 : B.t < 23 ? 4 : 5), B.x, fl, B.d < 0); }
     drawBits(ctx, e.bits, e, sx, sy);
   },
@@ -147,7 +148,7 @@ function dog(q, kit) {
     case 'sit': n = 'sit'; break; case 'wig': n = 'sitw'; break; case 'stir': n = 'stir' + ((t >> 2) & 1); dx = (t >> 1) & 1 ? 1 : -1; break; case 'crouch': n = 'crouch'; break;
     case 'gone': if (t > 420) n = t < 470 ? 'shoot0' : t < 520 ? 'shoot1' : 'sit'; break;
     case 'air': n = q.has === 'wig' ? 'runw4' : q.vy < 1 ? 'leap' : 'fall'; break; case 'on': n = 'crouch'; break;
-    case 'home': case 'run': n = (q.has === 'wig' || q.st === 'home' ? 'runw' : q.has === 'blade' ? 'runb' : 'run') + (floor(t / (q.st === 'home' ? 6 : 4)) % 6); break;
+    case 'home': case 'run': n = (q.has === 'wig' || q.st === 'home' ? 'runw' : q.has === 'blade' ? 'runb' : 'run') + (q.hold > 0 ? (q.hold >> 2) & 1 : floor(t / (q.st === 'home' ? 6 : 4)) % 6); break;
     case 'give': n = t < 20 ? 'standw' : t < 44 ? 'bow' : 'stand'; break; case 'lie': n = t < 26 ? 'lie0' : 'lie1'; break; case 'bush': n = 'bush'; break; } if (n) kit(n, q.x + dx, q.y, fl);
 }
 // the box he is struck in: himself, and not his shears, nor all of his wig
@@ -157,12 +158,12 @@ function setBox(e, F) {
 }
 
 // ---------------------------------------------------------------- how he goes
-const THERE = /^(snuff|sneeze|fit|spent|up|rage|death)$/, shelf = (e) => { if (e.ph === 2 || e.st === 'rage') e.atlas = THERE.test(e.anim) ? FALL : BALD; };   // (which atlas a motion of his is in, the wig once gone)
+const THERE = /^(snuff|sneeze|fit|spent|up|rage|death)$/, shelf = (e) => { if (e.ph === 2 || e.st === 'rage') e.atlas = THERE.test(e.anim) ? FALL : BALD; else e.atlas = e.anim === 'intro' ? FALL : MAN; };   // (which atlas a motion of his is in, the wig once gone)
 function plant(e, F) {
   const L = FEET[e.anim], an = F.an(e); if (!L || !an) { e.pic = null; return; } const i = F.frame(e); if (e.pic == null || e.pic >= an.frames.length) { e.pic = i; return; } if (i === e.pic) return;
   let k = 0; for (const [n, q] of L) if (!n || e.at >= at(F, e, n)) k = q; const T = k && an['foot' + k]; if (T && T[i] && T[e.pic]) e.x += e.face * (T[e.pic][0] - T[i][0]); e.pic = i;
 }
-function walk(e, F, T, n = 8) { if (e.tm % T === 0) { e.gait = ((e.gait || 0) + 1) % n; e.x += e.face * STRIDE; if (e.gait % 4 === 0) F.sfx('step'); } e.at = (e.gait || 0) * T + 1; }
+function walk(e, F, T, n = 8) { if (e.tm % T === 0) { e.gait = ((e.gait || 0) + 1) % n; e.x += e.face * STEP / n; if (e.gait % (n / 2) === 0) F.sfx('step'); } e.at = (e.gait || 0) * T + 1; }
 const guard = (e, F, ad) => !(e.guardCd > 0) && !(e.openT > 0 && e.cd > 1) && e.press >= 3 && ad < 170 && F.p.y > e.fl - 90;
 const swept = (e, F, a, b, top0, bot, dmg) => zap(F, e.x + (e.face > 0 ? a : -b), e.fl - top0, b - a, top0 - bot, round(dmg), e.x);
 const zoned = (e, a, b, hot, up = 0) => [{ x: e.x + e.face * (a + b) / 2, y: e.fl - up, w: b - a, hot, up: up > 0 }];
@@ -190,9 +191,9 @@ function stepHound(e, F, h, atk) {
     case 'crouch': if (h.t >= (h.wait || 34)) { h.st = 'air'; h.vx = h.d * h.sp; h.vy = -4.2; h.front = true; h.wait = 0; F.sfx('swing'); burst(e.bits, h.x, h.y - 6, 8, LEAF, { sx: 3, sy: 3 }); } break;
     case 'air': h.vy += 0.34; h.x += h.vx; h.y += h.vy; { const T = h.up ? e.fl - PH : e.fl; if (h.vy > 0 && h.y >= T) { h.y = T; F.sfx('step'); burst(e.bits, h.x, h.y - 2, 4, LEAF, { sx: 2.4, sy: 2.4 }); if (h.up) { h.up = false; h.x = h.home; h.st = h.has === 'wig' ? 'wig' : 'sit'; h.front = false; h.d = h.x < e.o + WIDE * TT / 2 ? 1 : -1; h.has = null; } else { h.st = 'run'; h.t = 0; } } } break;
     case 'run': {
-      if (h.t % 12 === 0) F.sfx('step'); const B = e.blade;
-      if (h.job === 'get' && B) { const gx = B.x - B.d * 96; h.d = sign(gx - h.x) || h.d; h.x += h.d * h.sp; if (abs(gx - h.x) < h.sp + 2) { h.job = 'give'; h.has = 'blade'; B.st = 'held'; h.sp = 6; h.hit = false; h.d = sign(e.x - h.x) || 1; F.sfx('clank'); burst(e.bits, h.x + h.d * 10, h.y - 30, 6, GOLD, { sx: 3, sy: 3 }); } break; }
-      if (h.job === 'give') { h.d = sign(e.x - h.x) || h.d; h.x += h.d * h.sp; if (abs(e.x - h.x) < 96) { h.has = null; h.job = null; if (B) { B.st = 'here'; } h.pass = 9; } break; }
+      if (h.t % 12 === 0) F.sfx('step'); const B = e.blade, WX2 = B && B.d < 0 ? e.o + 20 : e.o + WIDE * TT - 20;
+      if (h.job === 'get' && B) { const gx = WX2 - B.d * 96; h.d = sign(gx - h.x) || h.d; h.x += h.d * min(h.sp, abs(gx - h.x)); if (abs(gx - h.x) < h.sp + 2 && B.st === 'stuck') { h.job = 'give'; h.has = 'blade'; h.hold = 14; B.st = 'held'; h.sp = 7; h.hit = false; h.d = sign(e.x - h.x) || 1; F.sfx('clank'); burst(e.bits, h.x + h.d * 10, h.y - 30, 6, GOLD, { sx: 3, sy: 3 }); } break; }
+      if (h.job === 'give') { h.d = sign(e.x - h.x) || h.d; if (h.hold > 0) { h.hold--; if (h.hold === 0) F.sfx('swing'); break; } h.x += h.d * h.sp; if (abs(e.x - h.x) < 96) { h.has = null; h.job = null; if (B) { B.st = 'here'; } h.pass = 9; } break; }
       h.x += h.d * h.sp;
       // done with it: up on its own plinth as it goes by
       if ((h.pass > 0 || h.has === 'wig') && (h.home - h.x) * h.d > 40 && (h.home - h.x) * h.d < 62) { h.st = 'air'; h.up = true; h.vy = -6.6; h.vx = (h.home - h.x) / 27; break; }
@@ -207,7 +208,8 @@ function stepHound(e, F, h, atk) {
   // in his way: over it, or through it with a blade; and the Duke's own cut both ways
   if (!atk || !/^(air|run)$/.test(h.st) || h.up || h.has === 'wig') return; const b = [h.x - 22, h.y - (h.st === 'air' ? 42 : 36), 44, 36];
   if (struck(e, F, b, 'h' + h.i)) { const B = e.blade; if (h.has === 'blade' && B) { B.st = 'lie'; B.x = h.x; B.d = h.d; F.sfx('clang'); } h.job = null; leaves(e, F, h); F.freeze(2); return; }
-  if (h.job === 'get' && h.t < 20) return; if (!h.hit && (h.has === 'blade' ? zap(F, h.x - 74, h.y - 40, 148, 32, round(atk * 0.95), h.x) : zap(F, b[0] + 4, b[1] + 6, b[2] - 8, b[3] - 6, round(atk * 0.9), h.x))) h.hit = true;
+  if (h.job === 'get' || h.hold > 0) return;   // (he has eyes for nothing but the blade, till he has it)
+  if (!h.hit && (h.has === 'blade' ? zap(F, h.x - 74, h.y - 40, 148, 32, round(atk * 0.95), h.x) : zap(F, b[0] + 4, b[1] + 6, b[2] - 8, b[3] - 6, round(atk * 0.9), h.x))) h.hit = true;
 }
 const reapHounds = (e, F, a, b) => { const x0 = e.x + (e.face > 0 ? a : -b), x1 = x0 + b - a; for (const h of e.hounds) if (/^(run|air)$/.test(h.st) && !h.has && !h.up && h.x > x0 && h.x < x1 && h.y > e.fl - 30) leaves(e, F, h); };
 
@@ -216,8 +218,9 @@ function tickWorld(e, F, atk) {
   const lo = e.o + 24, hi = e.o + WIDE * TT - 24, p = F.p; for (const h of e.hounds) stepHound(e, F, h, atk);
   for (const m of e.money) { m.t++; if (m.lie) { if (atk && !m.dead && !p.dead && p.onGround && abs(p.x - m.x) < 15 && p.y > e.fl - 12) { m.gone = true; e.thief = { x: m.x }; const s = F.G.save; if (s && (e.paid = (e.paid || 0) + 1) < 13) { s.gold += 3; F.number(m.x, e.fl - 60, '+3', '#f7d564'); } F.sfx('coin'); burst(e.bits, m.x, e.fl - 6, 5, GOLD, { sx: 2.4, sy: 4 }); } if (m.t > 620 && !m.dead) m.gone = true; } else { m.vy += 0.24; m.x = F.clamp(m.x + m.vx, lo, hi); m.y += m.vy; if (m.y > e.fl - 4) { m.lie = true; m.y = e.fl; F.sfx('coin'); } } } e.money = e.money.filter((m) => !m.gone);
   for (const q of e.loose) if (!q.lie) { q.t++; q.vy += 0.26; q.x = F.clamp(q.x + q.vx, lo, hi); q.y += q.vy; if (q.n === 'drop') q.i = min(4, floor(q.t / 8)); if (q.y > e.fl - (q.n === 'drop' ? 44 : 6)) { q.lie = true; q.y = e.fl; if (q.n === 'drop') { q.n = 'in'; q.x += q.f ? -16 : 16; F.sfx('stab'); F.sfx('clang'); F.shake(3); sprig(e, q.x, 9); } else if (q.n === 'cup') { q.dead = true; F.sfx('candle'); burst(e.bits, q.x, e.fl - 3, 9, CHINA, { sx: 3, sy: 3 }); } } } e.loose = e.loose.filter((q) => !q.dead);
-  const B = e.blade; if (B && B.st === 'fly') { B.t++; B.x += B.d * 9; if (B.t % 6 === 0) F.sfx('swing'); if (atk && !B.hit && zap(F, B.x - 60, B.y - 9, 120, 16, round(atk * 1.1), B.x - B.d * 30)) B.hit = true; const X = B.d > 0 ? e.o + WIDE * TT - 20 : e.o + 20; if ((X - B.x) * B.d < 60) { B.x = X; B.st = 'stuck'; B.t = 0; F.sfx('stab'); F.sfx('clang'); F.shake(4); burst(e.bits, X - B.d * 6, B.y, 10, [...LEAF, ...CHINA], { sx: 4, sy: 4 }); } }
-  if (e.blast) { const Q = e.blast; Q.t++; const w = Q.t < 3 ? 60 : Q.t < 7 ? 114 : 140; if (atk && Q.t < 13 && !Q.hit && zap(F, Q.d > 0 ? Q.x - 22 : Q.x - w, e.fl - 104, w + 22, 104, round(atk * 1.2), Q.x)) Q.hit = true; if (Q.t > 28) e.blast = null; }
+  const B = e.blade, WX = B && B.d < 0 ? e.o + 20 : e.o + WIDE * TT - 20; if (B && B.st === 'fly') { B.t++; B.x += B.d * 9; if (B.t === 1 && !e.hounds.some((q) => q.job)) { const q = sitting(e).sort((a, b) => abs(a.x - WX) - abs(b.x - WX))[0]; if (q) { F.sfx('orbRise'); loose(e, q, B.d, 10); q.wait = max(16, min(40, floor((WX - B.x) * B.d / 9) - 12)); q.job = 'get'; } } if (B.t % 6 === 0) F.sfx('swing'); if (atk && !B.hit && zap(F, B.x - 60, B.y - 9, 120, 16, round(atk * 1.1), B.x - B.d * 30)) B.hit = true; if ((WX - B.x) * B.d < 60) { B.x = WX; B.st = 'stuck'; B.t = 0; F.sfx('stab'); F.sfx('clang'); F.shake(4); burst(e.bits, WX - B.d * 6, B.y, 10, [...LEAF, ...CHINA], { sx: 4, sy: 4 }); } }
+  if (e.blast) { const Q = e.blast; Q.t++; if (Q.t === 1) Q.x = anchor(e, F, 'mouth')[0];   // (from his nose, where his step has left it)
+    const w = Q.t < 7 ? 114 : 140; if (atk && Q.t > 2 && Q.t < 13 && !Q.hit && zap(F, Q.d > 0 ? Q.x - 22 : Q.x - w, e.fl - 104, w + 22, 104, round(atk * 1.2), Q.x)) Q.hit = true; if (Q.t > 28) e.blast = null; }
   // (what answers a man who keeps out of it altogether: a bush of his comes up under him)
   if (e.bolt) e.boltAt = { x: e.bolt.x, y: e.bolt.y, t: e.bolt.t }; else if (e.boltAt) { if (e.boltAt.t > 26 && atk) { e.shoots.push({ x: e.boltAt.x, y: e.boltAt.y, t: 0 }); burst(e.bits, e.boltAt.x, e.boltAt.y - 10, 16, LEAF, { sx: 4, sy: 7 }); } e.boltAt = null; } for (const q of e.shoots) q.t++; e.shoots = e.shoots.filter((q) => q.t < 28);
   stepBits(e.bits, e.fl - 1); if (e.bits.length > 150) e.bits.splice(0, e.bits.length - 150);
@@ -270,9 +273,10 @@ function snuff(e, F, go, P2) {
   if (e.st === 'snuff') {
     if (is(F, e, 'box')) F.sfx('clank'); if (is(F, e, 'sniff') || e.at === at(F, e, 'sniff') + 16) F.sfx('swing'); if (is(F, e, 'ah')) F.sfx('tell'); if (is(F, e, 'ahh')) F.sfx('groan'); if (e.at >= at(F, e, 'ah') - 8) e.zone = zoned(e, 54, 222, e.at > at(F, e, 'ahh') - 2);
     if (e.broken) { const h = anchor(e, F, 'mouth'); F.sfx('slam'); F.sfx('clang'); F.shake(8); F.freeze(5); burst(e.bits, h[0], h[1], 26, SNUFF, { sx: 5, sy: 5 }); burst(e.bits, h[0], h[1], 5, GOLD, { sx: 5, sy: 6 }); e.guardCd = 480; go('fit'); return; }
-    if (F.done(e)) { e.guardCd = 460; go('sneeze'); F.sfx('cast'); } return;
+    if (F.done(e)) { e.guardCd = 460; go('sneeze'); e.zone = zoned(e, 54, 222, true); F.sfx('cast'); } return;
   }
-  if (e.st === 'sneeze' && is(F, e, 'choo')) { e.blast = { x: anchor(e, F, 'mouth')[0], d: e.face, t: 0 }; F.sfx('slam'); F.shake(10); }
+  if (e.st === 'sneeze' && e.at < at(F, e, 'choo')) e.zone = zoned(e, 54, 222, true);
+  if (e.st === 'sneeze' && is(F, e, 'choo')) { e.zone = null; e.blast = { x: anchor(e, F, 'mouth')[0], d: e.face, t: 0 }; F.sfx('slam'); F.shake(10); }
   if (e.st === 'fit') { if (e.anim === 'fit' && F.an(e).frames.length > 5) { const g = F.an(e).key.choo, n = F.an(e).frames[g]; if (F.an(e).frames[F.frame(e)] === n && e.was !== n) { F.sfx('swing'); F.shake(2); const h = anchor(e, F, 'mouth'); burst(e.bits, h[0], h[1], 7, P2 ? SNUFF : [...POWDER, ...SNUFF], { sx: 4, sy: 3 }); } e.was = F.an(e).frames[F.frame(e)]; } if (F.done(e)) { go('idle'); e.cd = 10; } return; }
   if (F.done(e)) { go('spent'); e.rest = 44; }
 }
@@ -309,7 +313,7 @@ function hurl(e, F, go, atk, h) {
   }
   if (e.st === 'stand') {
     if (e.free > 0 && !(B && B.st === 'held')) { e.free--; e.stuckT = 2; } if (e.tm % 14 === 0) F.sfx('step'); if (!B) { go('idle'); e.cd = 10; return; }
-    if (B.st === 'stuck' && !e.hounds.some((q) => q.job)) { const L = sitting(e).sort((a, b) => abs(a.x - B.x) - abs(b.x - B.x)), q = L[0]; if (q && B.t++ > 6) { F.sfx('orbRise'); loose(e, q, B.d, 8); q.wait = 24; q.job = 'get'; } else if (!q) B.st = 'fallen'; }
+    if (B.st === 'stuck' && !e.hounds.some((q) => q.job)) B.st = 'fallen';
     if (B.st === 'fallen') { B.st = 'lie'; B.x -= B.d * 90; F.sfx('clang'); } if (B.st === 'lie') { go('fetchit', 'stomp'); e.face = sign(B.x - e.x) || 1; return; } if (B.st === 'here') { e.blade = null; go('pick'); F.sfx('clank'); return; }
     if (B.st === 'held') e.face = sign(e.hounds.find((q) => q.job === 'give')?.x - e.x) || e.face; if (e.tm > 420) { B.st = 'lie'; } void p; return;
   }
@@ -318,4 +322,4 @@ function hurl(e, F, go, atk, h) {
 }
 // how he is left
 function ending(e, F, done) { const f = e.face; e.loose = [{ n: 'in', lies: 1, x: e.x - f * 162, y: e.fl, lie: true, f: f > 0 }, { n: 'in', lies: 0, x: e.x + f * 186, y: e.fl, lie: true, f: f < 0 }, { n: 'pouch', x: e.x - f * 44, y: e.fl, lie: true }, { n: 'wigk', x: e.x + f * 78, y: e.fl, lie: true, f: f > 0 }]; e.money = [-96, 58, 128, -70, 170].map((d) => ({ x: e.x + f * d, y: e.fl, t: 9, lie: true, dead: true })); const h = e.hounds[0]; Object.assign(h, { st: 'bush', x: e.x + f * 124, y: e.fl, d: -f, t: 0, front: true }); void done; }
-void hypot; void sin; void cos; void PI; void MAN;
+void hypot; void sin; void cos; void PI;

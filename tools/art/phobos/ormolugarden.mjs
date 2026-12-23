@@ -4,13 +4,12 @@
 // (src/bosses/dukesrow.js: PLINTHS). Over the hedge at either hand is his grace in yew, in his wig. One of the two is not finished.
 // The four ledges are laid by the lord: a stone terrace at each end, with what the gardeners put away under it, and a plinth that has had nothing
 // on it yet. A pale edge along each says it is there to be stood on.
-import { M, ST, clamp, vnoise, hash, quad, disc, arch, inRect, inPoly, TILE } from '../mason.mjs';
+import { M, clamp, hash, quad, disc, arch, inRect, inPoly, TILE } from '../mason.mjs';
 import * as D from './mansion.mjs';
-import { STU, YW, LMG, STUC, TRI, TRID, GIL, GILD, WAL, SMO, sash, balcony, mansard, stack, houseDoor, column, cornice, band, scroll, steps, clipped, rustic, smooth, lampPost, vase, lineBox } from './mansion.mjs';
+import { STU, LMG, TRI, TRID, STUC, GIL, GILD, sash, stack, houseDoor, column, cornice, band, steps, clipped, rustic, smooth, lampPost, vase, lineBox } from './mansion.mjs';
 import { T as TT } from '../../../src/rooms.js';
 import { PLINTHS } from '../../../src/bosses/dukesrow.js';
-const { sin, cos, abs, max, min, floor, round, sqrt, PI, hypot } = Math, mod = (a, b) => ((a % b) + b) % b;
-void mansard; void SMO; void balcony; void GIL; void ST; void YW; void disc; void sin; void cos; void PI; void scroll;
+const { abs, max, min, floor, round, sqrt } = Math, mod = (a, b) => ((a % b) + b) % b;
 
 const TURF = { R: LMG, b: 2.2, amp: 1.6, tex: 'none' }, FAR = -64;
 // mown turf over a kerb: a band the shears went one way to a band they went the other
@@ -35,7 +34,7 @@ function roller(K, x, f) {
 // a terrace: rough stone, an arch in it, a pale cope to stand on
 function terrace(K, B, x0, x1, y, f) {
   const c = (x0 + x1) / 2, G = arch(c, f, 100, 74, 0.5); K.erase(G, [c - 51, f - 75, c + 51, f]); K.field([c - 51, f - 75, c + 51, f - 1], G, () => -30, { R: STU, b: 1.2, amp: 1.6, tex: 'cloth' }, { t: (x, y2) => -0.8 * clamp(1 - (y2 - f + 70) / 50) });
-  rustic(K, (x, y2) => x >= x0 && x < x1 && y2 >= y + 8 && y2 < f && !G(x, y2), [x0, y + 8, x1, f], { h: 14, l: 34, z: -4, mt: { ...STUC, b: 2.7 }, seed: x0 }); void B;
+  rustic(K, (x, y2) => x >= x0 && x < x1 && y2 >= y + 8 && y2 < f && !G(x, y2), [x0, y + 8, x1, f], { h: 14, l: 34, z: -4, mt: { ...STUC, b: 2.7 }, seed: x0 });
 }
 
 export function ormoluGarden(r, H) {
@@ -44,7 +43,8 @@ export function ormoluGarden(r, H) {
   // the house: a lawn's length off, most of it asleep. Somebody has come to a window to watch
   for (const x of [452, 828]) stack(K, x - 28, 352, 408, 44, 3, FAR + 2); front(K, 400, 880, { z: FAR, f: h, eave: 456, band: 582, roof: 50, bays: [436, 506, 774, 844], lit: (i, s) => (s ? i === 0 || i === 3 : 0), sil: [0, 0, 0, 1], dormers: [[470, 0], [538, 0, 1], [742, 1, 1], [810, 0]], w: 30 });
   { const x0 = c - 84, x1 = c + 84, z = FAR + 3; smooth(K, inRect(x0, 456, x1 - x0, h - 456), [x0, 456, x1, h], { z }); for (const x of [c - 52, c, c + 52]) sash(K, x, 562, 26, 78, { z: z + 2, lit: x === c, arch: 1, sil: x === c ? 3 : 0 }); band(K, x0, x1, 578, 6, z + 1); houseDoor(K, c, h - 4, 44, 80, { z: z + 2 });
-    for (const x of [c - 74, c - 28, c + 28, c + 74]) column(K, x, 468, h - 6, 15, { z: z + 6, cap: GIL, plain: 1 }); cornice(K, x0 - 4, x1 + 4, 460, { z: z + 12, freeze: 0 }); K.slab([[x0 - 8, 448], [c, 404], [x1 + 8, 448]], TRID, { z: z + 10, bev: 1.4, t: -0.5 }); for (const s of [-1, 1]) K.timber(c + s * 91, 447, c, 403, 8, TRI, { sq: 1, z: z + 17, wob: 0, rough: 0, t: s > 0 ? 0.5 : -0.1 }); shieldOn(K, c, 414, 22); steps(K, c - 44, c + 44, h, 1, { z }); }
+    for (const x of [c - 74, c - 28, c + 28, c + 74]) column(K, x, 468, h - 6, 15, { z: z + 6, cap: GIL, plain: 1 }); cornice(K, x0 - 4, x1 + 4, 460, { z: z + 12, freeze: 0 }); K.slab([[x0 - 8, 448], [c, 404], [x1 + 8, 448]], TRID, { z: z + 10, bev: 1.4, t: -0.5 }); for (const s of [-1, 1]) K.timber(c + s * 91, 447, c, 403, 8, TRI, { sq: 1, z: z + 17, wob: 0, rough: 0, t: s > 0 ? 0.5 : -0.1 }); shieldOn(K, c, 414, 22); for (const l of K.P.lamps) if (l.free) Object.assign(l, { r: 33, k: 0.6 });   // (a lit window warms its own frame, and not the stones beside it)
+    steps(K, c - 44, c + 44, h, 1, { z }); }
   K.tint((x, y, z) => (z < -36 && y < h + 2 ? -0.95 - 0.5 * clamp((y - 560) / 130) : 0));
   // the lawn up to it, striped by the roller, and the gravel
   { const u = (x, y) => (x + 0.5 - c) / (y - h + 16), G = inRect(c - 60, h, 120, f - h); K.field([c - 60, h, c + 59, f - 1], (x, y) => G(x, y) && abs(u(x, y)) >= 0.5, () => FAR - 2, { ...TURF, b: 1.6 }, { t: (x, y) => (mod(floor(u(x, y) * 2.4 + 60), 2) ? 0.35 : -0.55) + (hash(x >> 1, y, 3) - 0.5) * 0.5 - 0.3 * clamp((y - h) / 60) }); K.field([c - 60, h, c + 59, f - 1], (x, y) => G(x, y) && abs(u(x, y)) < 0.5, () => FAR - 2, { ...STUC, b: 1.7, tex: 'none' }, { t: (x, y) => (abs(u(x, y)) > 0.42 ? -0.9 : 0) + (hash(x >> 1, y >> 1, 5) - 0.5) * 0.7 }); }
@@ -59,4 +59,3 @@ export function ormoluGarden(r, H) {
   pits(B); B.back(); (B.more ||= []).push((T) => { for (const [a, b, y] of L) { T.slab(quad(a - 3, y, b - a + 6, 7), TRI, { z: 14, bev: 1.8, h: 2.6 }); T.slab(quad(a, y + 7, b - a, 3), TRID, { z: 9, bev: 1, t: -0.9 }); edge(T, a - 3, b + 3, y, [STU]); } });
   return fin(B, { moths: [[246, f - 136], [W - 246, f - 136]] }, { smoke: pots([[446, 346], [808, 346]]) });
 }
-void P0; function P0() { return [vnoise, inPoly, WAL, hypot]; }

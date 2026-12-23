@@ -1,10 +1,10 @@
 // Duke Ormolu, lord of Dukes' Row (src/bosses/dukesrow.js, src/phobos.js). The figure is _ormolu.mjs, his motions _ormolu_clips.mjs, the
 // loose pieces _ormolu_kit.mjs; the garden he keeps is the room's own (tools/art/phobos/ormolugarden.mjs).
 //   boss_dukesrow         this file's: his grace, wigged, the shears whole: idle walk storm turn mow top toph whistle purse chop snuff
-//                         sneeze fit spent up bump reel intro
+//                         sneeze fit spent up bump reel
 //   boss_dukesrow_bald    what is under the wig, asked for as he nears half his life: a blade in each fist: idle walk turn lunge reap hurl
 //                         wait stomp pick clash bump reel
-//   boss_dukesrow_fall    his snuff without it, how he loses it, and how he goes: snuff sneeze fit spent up rage death
+//   boss_dukesrow_fall    how he is found, his snuff without the wig, how he loses it, and how he goes: intro snuff sneeze fit spent up rage death
 //   boss_dukesrow_loose   his hounds, the wig when one of them has it, a blade by itself, his chair and cup, his money, the cloud he
 //                         sneezes (tools/art/packs/dukesrow.mjs)
 //   With each frame: `more`, the names of the pieces drawn with it (a pose is cut up so that long blades do not fill the atlas with
