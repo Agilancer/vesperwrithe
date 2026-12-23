@@ -55,7 +55,7 @@ import { sfx } from './audio.js';
 import { attackBox } from './player.js';
 import { pressed, rawHeld, force } from './input.js';
 import { kitPic, kitMeta } from './areakit.js';
-import { pickTiered, tierAt, grant, found } from './magic.js';
+import { pickTiered, tierAt, grant, found, draughtFound } from './magic.js';
 
 export const SCEN_ODDS = 1 / 15;
 const TITLES = { ambush: 'AMBUSH', vigil: 'THE VIGIL', snuff: 'THE WARD', hunt: 'THE HUNT', kindle: 'THE COLD', toll: 'THE BELLS', ward: 'THE KEEPING', nests: 'THE NESTS', sigils: 'THE WARDED ONE', flight: 'THE RUN' };
@@ -478,7 +478,7 @@ function finish(S, late = false) {
 // now and then a draught
 function reward(S, late) {
   const p = G.player, d = S.def; motes(p.x, p.y - 20, 14, ['#f7d868', '#fff6c4', '#d9a633']);
-  const vial = () => { G.save.vials++; sfx('vial'); found({ vial: true }); };
+  const vial = () => draughtFound(G.player.x, G.player.y - 60);
   let given = false;
   if (S.first) { const t = tierAt(roomLv(G.room)), id = pickTiered(t - 1, t + 2); given = !!(id && grant(id)); if (!given) { vial(); given = true; } }
   if (d.time && !late) vial();   // the hour kept

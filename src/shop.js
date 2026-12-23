@@ -1,6 +1,6 @@
 // The librarian's trade: what he keeps on his shelves, what anything is worth, and the buying and selling.
 // Whatever he is sold goes onto his shelf (save.shelf), so nothing is lost for good: it can be bought back.
-import { G, WEAPONS, storeSave } from './state.js';
+import { G, WEAPONS, DRAUGHT, storeSave } from './state.js';
 import { ITEM, kindOf, ownList, ALL_IDS } from './gear.js';
 import { owns, grant, equip, tierOf, tierAt } from './magic.js';
 import { roomLv } from './castle.js';
@@ -11,7 +11,7 @@ export { tierOf, tierAt };
 
 // what he always keeps: books of spells, a few quiet things, a pistol off a pilgrim who did not need it, and the draught
 export const STOCK = ['draught', 'ember', 'frostshard', 'vesperlight', 'gust', 'hailfall', 'benediction', 'sapphire', 'scholar', 'mourning', 'hareboots', 'grimoire', 'owl', 'moth', 'flintlock'];
-export const MAX_DRAUGHTS = 9;
+export const MAX_DRAUGHTS = DRAUGHT.most;
 const r5 = (v) => Math.max(5, Math.round(v / 5) * 5);
 const n = (v) => (typeof v === 'number' ? v : 0);
 
@@ -19,7 +19,7 @@ const n = (v) => (typeof v === 'number' ? v : 0);
 // in the castle it belongs)
 const SPECIAL_WORTH = (w) => (w.el ? 40 : 0) + n(w.crit) * 4 + n(w.drain) * 40 + (w.slow ? 30 : 0) + n(w.stun) * 2 + n(w.knock) * 8 + (w.pierce ? 60 : 0) + n(w.mana) * 40 + n(w.leech) * 20 + n(w.gold) * 1.5 + n(w.xp) * 2 + (n(w.lck) + n(w.str) + n(w.def)) * 20;
 export function worth(id) {
-  if (id === 'draught') return 40;
+  if (id === 'draught') return r5(40 + lvReached() * 8);   // (a swallow gives back a share of his life, so it is dearer the deeper he has been)
   const it = ITEM(id), k = kindOf(id); if (!it) return 0;
   if (k === 'chart') return chartWorth(id);
   if (k === 'weapon') return r5(40 + it.atk * 14 + SPECIAL_WORTH(it) + n(it.tier) * 12);
@@ -29,7 +29,7 @@ export function worth(id) {
     + n(it.leech) * 30 + n(it.gold) * 1.6 + n(it.xp) * 3 + n(it.thorns) * 15 + n(it.firm) + n(it.mend) * 10 + n(it.atk) * 25 + n(it.crit) * 8 + n(it.quick) * 8 + n(it.tier) * 10 + (it.set ? 40 : 0));
 }
 export const buyPrice = (id) => worth(id);
-export const sellPrice = (id) => (id === 'draught' ? 15 : r5(worth(id) * 0.4));
+export const sellPrice = (id) => (id === 'draught' ? r5(worth(id) * 0.4) : r5(worth(id) * 0.4));
 
 // how deep Lord Straker has been: the highest foe level of any room he has stood in (save.deep, kept by src/player.js),
 // as a depth tier of the arms and harness (src/magic.js tierAt)

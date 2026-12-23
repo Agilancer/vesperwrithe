@@ -17,7 +17,7 @@ import { SCARF, TAIL_A, TAIL_B, SWING, kick, chain, airOf, turnTails, settleScar
 import { dress } from './coat.js';
 import { shownId, coatShown, bootsShown, wearFx, drawAura, trailOf, quiet } from './coatfx.js';
 import { ITEM } from './gear.js';
-import { G, WEAPONS, HARD, xpFor, raise, clamp, rnd, irnd, storeSave } from './state.js';
+import { G, WEAPONS, HARD, xpFor, raise, wound, lesson, clamp, rnd, irnd, storeSave } from './state.js';
 import { held, pressed, touchActive, touchUI } from './input.js';
 import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy, ride } from './world.js';
 import { daisLift, drawLit } from './wayring.js';
@@ -112,16 +112,18 @@ const linked = (p) => p.atk && p.atk.link && animAt(ART.atlases.hero.anims[p.atk
 export const shownName = (p) => (p.pose ? p.pose.anim : performing(p) ? p.performance[0] : p.over || (linked(p) ? p.atk.link : p.anim));
 export const shownT = (p) => (p.pose ? p.pose.t : performing(p) ? p.performance[1] : p.atk ? p.atk.t : p.over && p.over !== 'castRun' ? p.castAt : p.at);
 
-export function gainXp(n) {
-  const s = G.save; s.xp += n;
+// n: what the kill is worth; lv: the level of what fell (what it has left to teach him: src/state.js lesson); a lord's soul has none
+export function gainXp(n, lv) {
+  const s = G.save; s.xp += lv === undefined ? n : Math.max(1, Math.round(n * lesson(s.lvl, lv)));
   while (s.xp >= xpFor(s.lvl)) { s.xp -= xpFor(s.lvl); raise(s); G.banner = { text: 'LEVEL UP', sub: 'LEVEL ' + s.lvl, t: 0, gold: true }; sfx('level'); storeSave(); const p = G.player; for (let i = 0; i < 10; i++) spawnFx('spark', p.x + rnd(-16, 16), p.y - rnd(8, 60)); }
 }
+// o.share: what the castle itself does to him (a fall, a spike, a press, lava): that much of his whole life, whatever he wears;
 // o.heavy: a blow that throws him whatever it costs; o.plant: he keeps his feet whatever it costs (set back on the ledge after a fall)
 export function hurtPlayer(dmg, fromX, o = {}) {
   const p = G.player, s = G.save; if (p.inv > 0 || p.dead) return;
   // a familiar's ward turns one ordinary blow whole and breaks in a ring of light (a lord's blow goes through it)
   { const w = G.buffs.ward; if (w && w.turn && !o.boss) { G.buffs.ward = null; p.inv = 36; p.flash = 6; wardBroke(p.x, p.y - 30); sfx('clang'); number(p.x, p.y - 62, 'WARDED', '#f0d87a', true); G.shake = Math.max(G.shake, 3); return; } }
-  const d = Math.min(Math.max(1, dmg - defence() + irnd(-1, 1)), o.boss ? 1e9 : Math.ceil(s.hpMax * HARD.cap)), away = Math.sign(p.x - fromX || -p.face); s.hp = Math.max(0, s.hp - d);
+  const d = o.share ? Math.max(1, Math.round(s.hpMax * o.share)) : Math.min(Math.max(1, wound(dmg, defence()) + irnd(-1, 1)), o.boss ? 1e9 : Math.ceil(s.hpMax * HARD.cap)), away = Math.sign(p.x - fromX || -p.face); s.hp = Math.max(0, s.hp - d);
   number(p.x, p.y - 58, d, '#ff5a5a'); blood(p.x, p.y - 34, 10, away); sfx('hurt'); G.shake = Math.max(G.shake, 5); G.freeze = Math.max(G.freeze, 3);
   // a colossal sword on the floor, before its blow: he is the anvil. The hurt goes in, the swing goes on (a lord's blow and a heavy throw still break it)
   if (s.hp > 0 && p.atk && p.onGround && !p.atk.swung && !o.heavy && !o.boss && !o.plant && WEAPONS[p.atk.id] && WEAPONS[p.atk.id].type === 'colossal') { p.flash = 6; p.inv = 40; thorns(fromX); spawnFx('spark', p.x, p.y - 34); return; }
@@ -202,7 +204,7 @@ export function updatePlayer() {
   const wet = liquidAt(p.x, p.y - 4);
   // deep water takes him only once he is in it over the waist (28 px under its surface): brushing its edge, or the first steps down a shelving bed, do not
   if (wet && !p.dead && !(wet.kind === 'water' ? s.abil.tide || wet.wade || p.y - wet.y0 * TILE < 28 : s.abil.ward)) {   // a ford's shallows (wade) are walked through
-    if (wet.kind === 'lava') hurtPlayer(20, p.x + p.face); else if (!G.msg || G.msg.t > 60) G.msg = { text: 'THE WATER IS TOO DEEP AND TOO COLD.', t: 0 };
+    if (wet.kind === 'lava') hurtPlayer(0, p.x + p.face, { share: 0.15 }); else if (!G.msg || G.msg.t > 60) G.msg = { text: 'THE WATER IS TOO DEEP AND TOO COLD.', t: 0 };
     p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.onGround = true; p.state = 'idle'; G.fade = 1;
     G.cam.x = clamp(p.x - G.ww / 2, 0, Math.max(0, G.rw - G.ww)); G.cam.y = clamp(p.y - G.wh * 0.66, 0, Math.max(0, G.rh - G.wh)); return;   // the view goes back with him
   }
@@ -385,7 +387,7 @@ export function updatePlayer() {
   if (p.y > G.rh + 60) { // into the ravine
     // set back on the last sound footing: it costs him, he staggers there on his feet, and nothing can touch him for a moment
     p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.onGround = true; p.inv = 0; p.atk = null; p.gr = null; p.state = 'idle'; G.fade = 1;
-    hurtPlayer(12, p.x + p.face, { plant: true });
+    hurtPlayer(0, p.x + p.face, { plant: true, share: 0.1 });
   }
 
   // ---- pick the animation
