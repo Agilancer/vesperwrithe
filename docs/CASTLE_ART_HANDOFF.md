@@ -333,7 +333,14 @@ session gives you.
   `channel`). What moves is `src/foundryair.js` over the pack `foundryair` (`B.fd`: the great wheel, shafts, belts, bellows, tilt hammer, pan mill,
   the crane's ladle, pours, the launder's spill). A lava liquid with `look: 'melt'` is drawn there too: the metal that kills is white from bank to
   bank, boils and has an iron kerb; metal that does not kill runs behind a black lip and goes down to red. `soften` in `foundry.mjs`: a fire lights
-  stone as a lamp does and only what is close to it orange. Next: the Gallery of Mirrors, and on backwards.
+  stone as a lamp does and only what is close to it orange.
+  And the Gallery of Mirrors, branch `mirrors-remake` (`tools/art/castle/mirrors.mjs`, its pieces in `mirrorwork.mjs`). A glass is painted dim and
+  shows the far side of the room by `see` (a pier with its sconce, a dark window, a gilt frame and the glass in that), never bright windows, or it
+  reads as one; it hangs low enough to hold him (its foot 40 to 60 px over the floor). `mirror(..., { kind })` lists it in `B.gl` for
+  `src/glassair.js`, which puts him in it: as he is, half a second late, the wrong way about, turning its head to him when he stands still, or
+  again and again further in; what hangs in front of a glass is cut out of him (`veil`). The same file keeps the shadow behind the smoked panes,
+  the sitters' eyes, his own portrait, the camera obscura's sky and the stage's flats. A ring of candles is for what holds him; a light that is only
+  a light is a `bag` of crystal. Next: the Menagerie, then the Conservatory, and there the two of us meet.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square
