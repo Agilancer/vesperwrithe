@@ -43,8 +43,9 @@ const R = {
     const V = [[74, 74, 34, 'violet'], [122, 82, 36, 'violet'], [176, 90, 40, 'teal'], [288, 100, 42, 'teal'], [340, 108, 46, 'teal'], [394, 116, 48, 'amber'], [482, 126, 54, 'amber'], [546, 136, 58, 'amber']];
     for (const [x, h, w, k] of V) for (const s of [-1, 1]) { const X = s < 0 ? x : 2 * cx - x; LW.singer(K, L, X, Y, w, h, k, x + (s > 0 ? 1 : 0)); run(K, [[X, Y + 11], [X, Y + 22]], { r: 3, z: 14 }); }
     LW.greatHorn(K, cx, 122, 58, { z: 6 }); run(K, [[cx, 180], [cx, Y + 22]], { r: 8, z: 8 }); for (const x of [540, 740]) wheel(K, x, Y + 22, 9, { z: 26 }); for (const x of [470, 810]) gauge(K, x, Y + 40, 9, 0.7, { z: 20 });
-    for (const x of [332, 948]) { run(K, [[x, Y + 27], [x, f - 74]], { r: 4, z: 6 }); L.furnace(K, B, x, f, 70, 54, {}); }
-    for (const [x0, x1] of [[250, 300], [366, 420], [862, 914], [980, 1034]]) L.jars(K, x0, x1, f - 1, 26, x0); L.slate(K, 536, 268, 92, 60, 1); L.slate(K, 652, 268, 92, 60, 3);
+    for (const x of [332, 948]) { run(K, [[x, Y + 27], [x, f - 48]], { r: 4, z: 6 }); L.furnace(K, B, x, f, 70, 54, {}); K.slab(quad(x - 9, f - 60, 18, 6), IRL, { z: 22, bev: 2, h: 3 }); }
+    K.tint((a, b) => (b > 76 && b < Y && ((a > 446 && a < 582) || (a > 698 && a < 834)) ? -1.3 : 0));
+    for (const [x0, x1] of [[250, 300], [366, 420], [862, 914], [980, 1034]]) L.jars(K, x0, x1, f - 1, 26, x0, { only: ['milk', null, null], dim: 0.3 }); L.slate(K, 536, 268, 92, 60, 1); L.slate(K, 652, 268, 92, 60, 3);
     B.dusk(16, 1264, 250, 366, 0.5); return fin(B, air); },
   // the way in from the Long Library: the porch of the works. The serpent that eats its own tail, in bronze, over the first arch
   lab_2b(r) { const B = lab(r, { seed: 11 }), { K } = B, f = 368, air = { moths: [[964, 160]], steam: [[1122, 330, 8]] };

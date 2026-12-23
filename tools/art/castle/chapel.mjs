@@ -121,10 +121,12 @@ const ROOM = {
     coldlamp(P, cx, 380, 420, 1.3); coldlamp(P, 340, 420, 260, 0.9); coldlamp(P, 940, 420, 260, 0.9); for (const x of [128, 1152]) { coldlamp(P, x, 480, 200, 0.9); glow(B, x, 708, 120, 1); } for (const x of [340, 940]) glow(B, x, 716, 170, 1.5);
     bays(B, [16, 240, 440, 840, 1040, 1264], f, [{ wall: 1 }, { glass: 3, lay: [SEALS[2], SEALS[1], SEALS[0]], width: 134, h: 430, sill: 664 }, { glass: 5, lay: SEALS, width: 300, h: 540, sill: 664, scene: LW.abbessGlass(300, 356) }, { glass: 3, lay: [SEALS[1], SEALS[0], SEALS[2]], width: 134, h: 430, sill: 664 }, { wall: 1 }], { spring: 300, pw: 40 });
     // over the stalls, the two bells that ring her hours
-    for (const [x, s] of [[128, 1], [1152, -1]]) { hung(K, x, 520, 86, 92, { posts: 656, x0: x - 74, x1: x + 74 }); C.stalls(K, x - 68, 5, f, { p: 27, h: 96 }); void s; }
+    for (const [x, s] of [[128, 1], [1152, -1]]) { hung(K, x, 520, 86, 92, { posts: 656, x0: x - 74, x1: x + 74, vee: 0 }); C.stalls(K, x - 68, 5, f, { p: 27, h: 96 }); void s; }
     // the abbesses before her: a face to a pier, a light under it
     for (const x of [240, 440, 840, 1040]) LW.veilFace(K, x, 574, 1, { z: 24 });
-    for (const x of [340, 940]) { C.votives(K, x, f, 78, x, 16); C.censer(K, x, 560, 120, 1); } C.altar(K, cx, f, 132, { sticks: [-0.46, -0.3, 0.3, 0.46] }); for (const x of [470, 810]) C.redLamp(K, x, 560, 60);
+    for (const x of [340, 940]) { C.votives(K, x, f, 78, x, 16); C.censer(K, x, 560, 120, 1); } C.altar(K, cx, f, 132, { sticks: [-0.46, -0.3, 0.3, 0.46] }); for (const x of [470, 810]) C.redLamp(K, x, 560, 60); for (const [x, y] of [[340, 118], [940, 118], [470, 58], [810, 58]]) { K.slab(disc(x, y, 6), IRO, { box: box(x, y, 7), z: 10, bev: 2.4, h: 4 }); K.slab(quad(x - 2, y, 4, 7), IRO, { z: 17, bev: 1.4 }); }
+    // (the sills are weathered stone, and no way along the wall)
+    K.tint((a, b, z) => (b > 658 && b < 684 && ((a > 254 && a < 424) || (a > 856 && a < 1026) || (a > 466 && a < 814)) && z > -7 ? -1.9 : 0));
     B.dusk(16, 1264, 32, 150, 1.1); B.dusk(16, 240, 400, 450, 0.6); return fin(B, air); },
   // ---------------------------------------------------------------- the Narthex
   chapel_15(r) { const B = mason(r, { seed: 53 }), { K, P } = B, f = 368, air = { motes: [[60, 560, 120, 340, 10], [720, 1220, 120, 340, 12]], moths: [] };

@@ -45,7 +45,7 @@ const ROOM = {
     // the brethren: a niche under every shelf, and in the least of them a light
     for (const [x, y, w] of [[256, 254, 78], [368, 190, 78], [496, 126, 78], [784, 126, 78], [912, 190, 78], [1024, 254, 78]]) C.niche(K, x, f - 17, w, f - 17 - y - 6, { sill: false });
     for (const x of [144, 1136]) { K.slab(quad(x - 34, f - 26, 68, 9), HT, { z: 7, bev: 2, h: 3 }); for (const [a, h] of [[-26, 5], [-18, 10], [-9, 7], [0, 14], [8, 9], [17, 12], [26, 6]]) candle(K, x + a, f - 26, h, 14, 1); }
-    for (const x of [144, 1136]) win(K, x, 284, 76, 164, { n: 2 }); for (const x of [256, 1024]) C.oculus(K, x, 168, 30, 0);
+    for (const x of [144, 1136]) { win(K, x, 284, 76, 164, { n: 2 }); K.tint((a, b) => (abs(a - x) < 54 && b > 279 && b < 298 ? -1.9 : 0)); } for (const x of [256, 1024]) C.oculus(K, x, 168, 30, 0);
     K.slab(quad(cx - 74, f - 10, 148, 10), HT, { z: 8, bev: 2, h: 3 });
     B.dusk(16, 1264, 32, 120, 1.1); B.back(); const MR = E.marble, kn = (x, H, h, stance, seed, q = {}) => stand(P.back, statueKnight({ H, R: MR, helm: ['horned', 'great', 'bascinet', 'sallet'][seed & 3], stance, cape: true, weather: 0.45, seed, plinth: { h, R: MR, vee: true }, ...q }), x, f - 17, { sx: 5, sy: 3 });
     kn(256, 74, 14, 'sword', 6); kn(1024, 74, 14, 'sword', 7); kn(368, 116, 22, 'sword', 4); kn(912, 116, 22, 'sword', 5); kn(496, 164, 34, 'sword', 8, { crest: 'crown', gilt: E.gold }); kn(784, 164, 34, 'sword', 9, { crest: 'crown', gilt: E.gold });

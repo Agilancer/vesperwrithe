@@ -61,7 +61,7 @@ const ROOM = {
     tall(B, [16, 240, 432, 624, 816, 1104, 1296, 1488, 1680, 1904], f, { spring: 150, pw: [36, 38, 38, 38, 46, 46, 38, 38, 38, 36], back: (i) => (i === 0 || i === 8 ? 'open' : i === 2 || i === 6 ? 'open' : 'wall') });
     god(B, air, cx, 132, 60, WY, 26); W.weir(K, [[cx - 34, cx + 34, 226], [cx - 54, cx + 54, 246]], WY, air, { z: -8, lime: 0 });
     for (const x of [336, 1584]) W.sluice(K, x, f, 134, 226, { z: 0, head: 116, jw: 22 });
-    for (const x of [720, 1200]) W.mosaic(K, x - 58, 186, 116, 60, x < 960 ? [['ship', 12, 10], ['octopus', 70, 20]] : [['octopus', 14, 20], ['ship', 72, 10, 1]], { z: 0, seed: x }); for (const [x, s] of [[528, 1], [1392, -1]]) W.drum(K, x - 26, x + 26, 170, 15, { z: 6, wheel: 24 });
+    for (const x of [720, 1200]) W.mosaic(K, x - 58, 186, 116, 60, x < 960 ? [['ship', 12, 10], ['octopus', 70, 20]] : [['octopus', 14, 20], ['ship', 72, 10, 1]], { z: 0, seed: x }); for (const [x, s] of [[528, 1], [1392, -1]]) { K.timber(x - 90, 177, x + 90, 177, 15, WAL, { sq: 1, z: 2, wob: 0, rough: 0 }); for (const e of [-1, 1]) { K.slab([[x + e * 78 - 9, 185], [x + e * 78 + 9, 185], [x + e * 82 + 5, 200], [x + e * 82 - 5, 200]], HT, { z: 6, bev: 2.4, h: 4 }); } W.drum(K, x - 26, x + 26, 170, 15, { z: 6, wheel: 24 }); chain(K, x, 184, WY + 6, { z: 4 }); }
     LW.whaleRibs(K, 470, 590, 226, f, 5, 1); LW.whaleRibs(K, 1330, 1450, 226, f, 5, -1);
     lamps(B, air, [[192, 150], [1728, 150], [624, 120], [1296, 120], [816, 150], [1104, 150]]);
     return fin(B, air); },

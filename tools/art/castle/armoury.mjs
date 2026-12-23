@@ -177,8 +177,8 @@ const twins = (r) => { const B = room(r), { K } = B, BLU = { ...RED, R: E.glass.
   LW.strongDoor(K, 640, f, 206, 252, { n: 94 }); for (const s of [-1, 1]) LW.greatKey(K, 640 + s * 42, 58, 92, PI / 2 + s * 0.98, { z: 12 + s, s: -s }); S2.crown(K, 640, 62, 30, 1, 20);
   // the Elder's side: greatswords, and red; the Younger's: a shield, spears, and blue. His key hangs up, his brother's down
   ownCloth(B, 474, 112, 62, 122, { ...RED, b: 1.8 }, 1); seat(B, 474, 1, REDD); ownCloth(B, 806, 112, 62, 122, BLU, -1); seat(B, 806, -1, { ...BLU, b: 1.2 });
-  W.wheel(K, 116, 170, 78, 12, { kind: 'great', hub: 15 }); W.crossed(K, 316, 92, 76); W.bay(K, 240, 392, 204, f, 'great', { p: 22 }); W.crate(K, 124, f, 1); W.crate(K, 172, f, 3);
-  W.wheel(K, 1164, 170, 78, 12, { kind: 'pole', hub: 13 }); W.wheel(K, 964, 172, 72, 9, { a0: PI, a1: 2 * PI, kind: 'pole' }); W.bay(K, 888, 1040, 204, f, 'shields', { rows: 3, p: 36 }); W.stand(K, 1138, f, 8, 118, { of: ['spear', 'pike', 'spear'] });
+  W.wheel(K, 116, 170, 78, 12, { kind: 'great', hub: 15 }); W.crossed(K, 316, 92, 76); W.bay(K, 240, 392, 204, f, 'great', { p: 22, frame: W.BLK }); W.crate(K, 124, f, 1); W.crate(K, 172, f, 3);
+  W.wheel(K, 1164, 170, 78, 12, { kind: 'pole', hub: 13 }); W.wheel(K, 964, 150, 70, 9, { a0: PI, a1: 2 * PI, kind: 'pole' }); W.bay(K, 888, 1040, 204, f, 'shields', { rows: 3, p: 36, frame: W.BLK }); W.stand(K, 1138, f, 8, 118, { of: ['spear', 'pike', 'spear'] });
   for (const x of [216, 1064]) B.torch(x, 214, T3); for (const x of [416, 864]) B.torch(x, 206, T3); pool(B, 640, 236, { r: 210, k: 0.9, in: [40, f + 8] }); return end(B); };
 const R = { armoury_4f: twins, armoury_40: magazine, armoury_41: guard, armoury_42: drill, armoury_43: range, armoury_44: winding, armoury_45: bowyer, armoury_46: hoist, armoury_47: postern, armoury_48: armour, armoury_49: hoarding, armoury_4a: harness, armoury_4b: gallery, armoury_4c: forge, armoury_4d: passage, armoury_4e: muster, armoury_4g: relicA, armoury_af: kick, armoury_bs: ringRoom, armoury_bt: keys, armoury_bu: secretA, armoury_bw: secretB, armoury_bv: secretC, armoury_hoist: well };
 export const has = (r) => !!R[r.id];
