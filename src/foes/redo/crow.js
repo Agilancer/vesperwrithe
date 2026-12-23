@@ -8,7 +8,7 @@ const QUILL = set('crow', 'quill', 16), dir16 = (vx, vy) => ((Math.round((Math.a
 const up = (e, F, tm = 0) => { F.releaseToken(e); e.hang = true; play(e, F, 'fly'); e.tm = tm; };
 const down = (e, F) => { e.hang = false; e.ground = true; e.vx = e.vy = 0; e.blk = 0; F.releaseToken(e); play(e, F, 'land'); };
 export default own('crow', {
-  ring: 'flap', fell: 'flap', guard: { odds: 0.35, r: 56, cd: [200, 300] },
+  ring: 'swing', fell: 'swing', guard: { odds: 0.35, r: 56, cd: [200, 300] },
   may: (e) => !e.hang,
   each(e, F) { e.harmless = e.state === 'shed'; if (e.hang && e.state === 'idle') up(e, F, 10); },
   ev(e, F, v, x, y) {

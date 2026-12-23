@@ -12,7 +12,7 @@ export default own('grub', {
   each(e) { e.straight = e.state === 'roll'; e.harmless = SPUN.test(e.state) || e.state === 'sprawl' || e.state === 'roll'; },   // (the roll strikes once, by itself)
   ev(e, F, v, x, y) {
     if (v !== 'spit') return; const p = F.p, g = 0.18, dx = p.x - x, dy = p.y - 26 - y, t = Math.max(14, Math.abs(dx) / 2.4), vx = dx / t, vy = F.clamp(dy / t - (g * t) / 2, -6, 2);
-    F.shoot(e, { x, y, vx, vy, g, frames: [GOB[dir8(vx, vy)]], dur: 4, r: 4, life: 120, parry: true, think: steer, onEnd: (s, F2) => { F2.debris(s.x, s.y, 4, ['#6c7a2c', '#a2ac4a', '#d2d47c']); F2.sfx('drip'); } });
+    F.shoot(e, { x, y, vx, vy, g, frames: [GOB[dir8(vx, vy)]], dur: 4, r: 4, life: 120, parry: true, think: steer, onEnd: (s, F2) => { F2.debris(s.x, s.y, 4, ['#6c7a2c', '#a2ac4a', '#d2d47c']); F2.sfx('squelch'); } });
   },
   attack(e, F) { if (F.done(e)) rest(e, F, F.irnd(70, 120)); },
   curl(e, F) { if (F.done(e)) { play(e, F, 'roll'); e.run = 0; F.sfx('dash'); } },

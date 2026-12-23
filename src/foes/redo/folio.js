@@ -5,7 +5,7 @@
 //   guard   shut fast, the clasp home and the board to him: one light blow knocks on the wood
 import { own, play, rest, slow } from './_own.js';
 export default own('folio', {
-  ring: 'knock', fell: 'paper', lands: 'paper', guard: { odds: 0.3, r: 58 },
+  ring: 'knock', fell: 'step', lands: 'step', guard: { odds: 0.3, r: 58 },
   init(e, F) { e.ph = F.rnd(0, 6.28); e.rad = F.rnd(50, 80); if (!e.kin) for (let i = 0; i < 2; i++) F.spawn('folio', e.x + (i ? 14 : -14), e.y + (i ? -10 : 8), { kin: 1, lv: e.lv }); },
   each(e) { e.harmless = /^(dart|snap|flat|slab)$/.test(e.state); }, low: (e) => e.state === 'flat',   // (its jaws and its weight strike once, by themselves)
   dart(e, F) { F.fly(e, F.p.x, F.p.y - 30, 0.25, 3); F.face(e); if (F.dist(e) < 34 || e.tm > 50) play(e, F, 'snap'); },

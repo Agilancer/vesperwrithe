@@ -6,7 +6,7 @@ import { own, play, rest, begin } from './_own.js';
 const NIP = [0, -10, 14, 10];
 const run = (e, F, v) => (F.walk(e, v) ? 1 : 0);
 export default own('rat', {
-  ring: 'rat', fell: 'rat', guard: { odds: 0.16, r: 44, cd: [300, 460] },
+  ring: 'squeal', fell: 'squeal', guard: { odds: 0.16, r: 44, cd: [300, 460] },
   init(e, F) { e.bite = F.irnd(0, 30); e.flee = 0; e.halt = 0; e.stop = F.irnd(30, 90); if (!e.pup && e.zone) for (let i = 0, n = F.irnd(2, 3); i < n; i++) { const r = F.spawn('rat', e.x - e.face * (12 + i * 14), e.y, { lv: e.lv, pup: true }); if (r) { r.face = e.face; r.stop = F.irnd(10, 60); } } },
   attack(e, F) {
     const i = F.frame(e); if (i >= 2 && !e.leapt && e.ground) { e.leapt = true; F.jump(e, 1.6, e.face * 2.6); F.sfx('step'); }
