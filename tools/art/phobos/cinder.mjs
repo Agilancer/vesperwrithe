@@ -13,6 +13,7 @@ import { warms } from '../town_light.mjs';
 import { banner as vBanner, shield } from '../heraldry.mjs';
 import { CHAR, GROT, ASH } from '../woods_kit.mjs';
 import { CLOTH } from '../cloth.mjs';
+import { chandlery } from './chandlery.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, FS = E.firestone, box = (cx, cy, r) => [cx - r, cy - r, cx + r, cy + r];
 const S0 = { trim: { ...CAP, b: 2.75 }, near: { ...SLAGW, b: 2.15 }, wall: { ...CLINK, b: 2.05 } }, IRC = [...IR], IRON2 = { ...M.iron, R: IRC, b: 1.7 }; warms(IRC, [IR[0], IR[1], IR[2], IR[3], IR[4], BZ[4]], [IR[0], IR[1], IR[2], IR[3], IR[4], FS[5]]);   // (iron far from the fire keeps its own grey, and takes the light on its edge)
 const air = (B, o = {}) => ({ fires: [...B.P.lights.filter((l) => l.lamp === 2).map((l) => [l.x, l.y, 0]), ...(B.hot || [])], moths: B.P.lights.filter((l) => l.lamp === 1).slice(0, 4).map((l) => [l.x, l.y]), ...(B.P.pours ? { pours: B.P.pours } : {}), ...(B.P.melt ? { melt: B.P.melt } : {}), ...o });
@@ -232,6 +233,6 @@ function gates(r) {   // the two ways in off other quarters: under the coal viad
   B.back(); if (one) { redBanner(P, 'back', 1090, 240, 40, 96); shield(P.back, 483, 196, { w: 34, h: 41 }); } else redBanner(P, 'back', 560, 190, 36, 84); B.masonry(); return B.done({ air: air(B) });
 }
 
-const ROOM = { cinder_1: gates, cinder_2: ashYard, cinder_3: coldLane, cinder_4: gates, cinder_5: stackFoot, cinder_6: slagRidge, cinder_7: stoveLane, cinder_c: dippingHouse, cinder_f: greatStack, cinder_i: strongroom, cinder_j: garret, cinder_k: coldKiln, cinder_l: stokers, cinder_m: hidden, cinder_n: hidden, cinder_o: hidden };
+const ROOM = { cinder_1: gates, cinder_2: ashYard, cinder_3: coldLane, cinder_4: gates, cinder_5: stackFoot, cinder_6: slagRidge, cinder_7: stoveLane, cinder_c: dippingHouse, cinder_f: greatStack, cinder_h: (r) => chandlery(r, { S0, air }), cinder_i: strongroom, cinder_j: garret, cinder_k: coldKiln, cinder_l: stokers, cinder_m: hidden, cinder_n: hidden, cinder_o: hidden };
 export const has = (r) => r.id in ROOM;
 export const paint = (r) => ROOM[r.id](r);
