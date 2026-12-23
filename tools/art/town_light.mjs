@@ -25,6 +25,7 @@ const RED = new Map([[ST, [ST[0], ST[1], E.carpet[0], E.carpet[1], E.carpet[1], 
 const GREEN = new Map();   // by a vessel of bright liquor (key 6): the laboratory's; a ramp takes it once `greens` has said how
 const CDIM = new Map();   // and at the far edge of a cold one
 const lumOf = (c) => (c & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + ((c >> 16) & 255) * 0.11;
+export const reds = (R, red) => { RED.set(R, red); return R; };
 export const inLamp = (R) => LAMP.get(R) || R, warms = (R, lamp, fire, dim) => { LAMP.set(R, lamp); if (fire) FIRE.set(R, fire); if (dim) DIM.set(R, dim); return R; }, colds = (R, cold, dim) => { COLD.set(R, cold); if (dim) CDIM.set(R, dim); return R; }, greens = (R, green) => { GREEN.set(R, green); return R; };   // a ramp's own steps by lamplight and by a fire
 
 // ---------------------------------------------------------------- the town's stuffs
