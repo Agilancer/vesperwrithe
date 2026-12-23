@@ -143,7 +143,7 @@ const ROOM = {
       .prop('charcoal_heap', 6, 23).prop('charcoal_heap', 50, 23).prop('forge_bellows', 64, 23).prop('ingot_stack', 94, 48).prop('slack_tub', 30, 48).prop('extras/ex_soot_licks', 40, 38).prop('extras/ex_spark_fan', 20, 48)
       .prop('extras/ex_cracked_flag', 52, 48).prop('tongs_rack', 8, 44).prop('file_rack', 56, 18);
     K.hang('large/hung_brazier', 84, 2).hang('large/rafter_gear', 104, 2);
-    K.candles(23, 40, 66, 110); K.candles(48, 6, 76);
+    K.candles(23, 40, 66, 110); K.candles(48, 17, 76);
     K.ent('chest', 108, 48, { item: 'gold', id: r.id });
     K.ent('brazier', 14, 48, { kindle: true }).ent('brazier', 68, 48, { kindle: true }).ent('brazier', 60, 23, { kindle: true });
     K.foe('furnace', 44, 48);   // at the smithy's stove, alone: the first
@@ -290,7 +290,7 @@ const ROOM = {
     K.prop('large/knight_statue', 32, 48).prop('large/dais_standard', 20, 23).prop('large/stone_lion', 6, 48).prop('large/battle_map_table', 60, 48).prop('bgobj/greatwindow', 56, 40, { dim: 0.3 })
       .prop('large/company_banner_wall', 10, 40);
     K.hang('large/wheel_chandelier', 56, 2);
-    K.candles(23, 4, 20); K.candles(48, 14, 74);
+    K.candles(23, 16, 20); K.candles(48, 14, 74);
     K.ent('save', 12, 23, { id: r.id });
   },
   // The Powder Hoist: the well the powder came up by, from the arms gallery to the castellans' passage; a loading
