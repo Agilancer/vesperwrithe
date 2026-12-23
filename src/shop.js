@@ -19,7 +19,7 @@ const n = (v) => (typeof v === 'number' ? v : 0);
 // in the castle it belongs)
 const SPECIAL_WORTH = (w) => (w.el ? 40 : 0) + n(w.crit) * 4 + n(w.drain) * 40 + (w.slow ? 30 : 0) + n(w.stun) * 2 + n(w.knock) * 8 + (w.pierce ? 60 : 0) + n(w.mana) * 40 + n(w.leech) * 20 + n(w.gold) * 1.5 + n(w.xp) * 2 + (n(w.lck) + n(w.str) + n(w.def)) * 20;
 export function worth(id) {
-  if (id === 'draught') return r5(40 + lvReached() * 8);   // (a swallow gives back a share of his life, so it is dearer the deeper he has been)
+  if (id === 'draught') return r5(40 + lvReached() * 8 + lvReached() ** 2 * 0.5);   // (a swallow gives back a share of his life, so it is dearer the deeper he has been)
   const it = ITEM(id), k = kindOf(id); if (!it) return 0;
   if (k === 'chart') return chartWorth(id);
   if (k === 'weapon') return r5(40 + it.atk * 14 + SPECIAL_WORTH(it) + n(it.tier) * 12);
@@ -28,7 +28,9 @@ export function worth(id) {
   return r5(30 + n(it.def) * 22 + (n(it.str) + n(it.con) + n(it.int) + n(it.lck)) * 20 + n(it.speed) * 200 + n(it.jump) * 200 + n(it.regen) * 10
     + n(it.leech) * 30 + n(it.gold) * 1.6 + n(it.xp) * 3 + n(it.thorns) * 15 + n(it.firm) + n(it.mend) * 10 + n(it.atk) * 25 + n(it.crit) * 8 + n(it.quick) * 8 + n(it.tier) * 10 + (it.set ? 40 : 0));
 }
-export const buyPrice = (id) => worth(id);
+// what he earns in a place grows tenfold from the woods to the spire, so arms and harness are priced by the depth they come from: about one good piece an area,
+// at the gate as at the end. (What he sells fetches a share of the plain worth.)
+export const buyPrice = (id) => { const it = id !== 'draught' && ITEM(id), t = it ? n(it.tier) : 0; return t ? r5(worth(id) * (1 + (t * t) / 140)) : worth(id); };
 export const sellPrice = (id) => (id === 'draught' ? r5(worth(id) * 0.4) : r5(worth(id) * 0.4));
 
 // how deep Lord Straker has been: the highest foe level of any room he has stood in (save.deep, kept by src/player.js),
