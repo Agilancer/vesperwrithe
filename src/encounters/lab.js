@@ -8,7 +8,7 @@ const turns = (stuff, dir, y, len, xs, o) => xs.map((x, i) => ({ k: 'jet', x, y,
 const stones = (r, K, ends, spans) => { const y = 23, S = [...ends.map((x) => [x, x]), ...spans]; for (const [a, b] of S) K.solid(a, y, b, y); r.liquids = r.liquids.flatMap((l) => { let L = [l]; for (const [a, b] of S) L = L.flatMap((q) => (b < q.x0 || a > q.x1 ? [q] : [{ ...q, x1: a - 1 }, { ...q, x0: b + 1 }].filter((p) => p.x1 >= p.x0))); return L; }); };
 export default {
   lab_2b: { why: 'cross: a bare passage with a gate in it, and before the gate the youngest of the household, a prentice with one spell; he keeps the piece of floor between the first two holes the household has burnt in its own house', foes: [['apprentice', 32, 23]],
-    grid: (r, K) => { K.air(24, 23, 26, 24).air(37, 23, 39, 24); } },
+    grid: (r, K) => { K.air(21, 23, 23, 24).air(39, 23, 41, 24); } },
   lab_2c: { why: 'hunt: something small in the sink: the first gremlin, alone on the wash-house step', foes: [['gremlin', 21, 21]] },
   lab_2d: { why: 'dodge: a slime on the great still\'s dais; then up the Flue\'s stair and back along the gangway to the chest, between three pipes that vent across it in turn, with an ironsting asleep under them',
     foes: [['slime', 40, 20], ['acidjelly', 79, 17], ['ironsting', 86, 23], ['acidjelly', 111, 14]], gins: turns('steam', 'down', 2, 9, [77, 81, 85]) },
@@ -21,7 +21,7 @@ export default {
   lab_2j: { why: 'climb: up the hoist\'s stair, and from its head out onto the hanging load and on to the chest, while two imps work the shaft; a homunculus is loose at the turn', foes: [['imp', 29, 28], ['imp', 29, 11], ['homunculus', 34, 36]] },
   lab_2h: { why: 'choose: from the stair\'s half landing out along the heads of the vats to the chest, under valves that let go in turn; or the floor, slime by slime and over what the vats have eaten through, to the stage where a gremlin has the high ground and a coil the gangway over it',
     foes: [['imp', 31, 6], ['slime', 40, 23], ['slime', 80, 23], ['coil', 106, 12], ['gremlin', 131, 19], ['slime', 141, 23]],
-    grid: (r, K) => { K.air(44, 23, 47, 24).air(147, 23, 150, 24); K.plat(16, 47, 12, 'iron'); put(r, 'chest', 18, 12); if (r.scen) r.scen.gins = 1; }, gins: turns('acid', 'down', 2, 9, [41, 34, 28, 21]) },
+    grid: (r, K) => { K.air(44, 23, 47, 24).air(149, 23, 152, 24); K.plat(16, 47, 12, 'iron'); put(r, 'chest', 18, 12); if (r.scen) r.scen.gins = 1; }, gins: turns('acid', 'down', 2, 9, [41, 34, 28, 21]) },
   lab_2g: { why: 'dodge: past the furnace doors as they breathe, one, two, three; or over by the stoker\'s walk, burnt through in three places, with an alchemist in the middle of it who throws across the breaks',
     foes: [['gremlin', 25, 48], ['slime', 39, 36], ['alchemist', 43, 23], ['acidjelly', 60, 12], ['acidjelly', 63, 31]],
     grid: (r, K) => { K.air(27, 23, 30, 23).air(36, 23, 38, 23).air(48, 23, 51, 23).plat(21, 26, 23, 'iron').plat(31, 35, 23, 'iron').plat(39, 47, 23, 'iron').plat(52, 59, 23, 'iron'); if (r.scen) r.scen.gins = 1; }, gins: turns('fire', 'up', 48, 4, [34, 40, 46]) },

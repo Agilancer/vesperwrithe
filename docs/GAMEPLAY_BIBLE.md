@@ -173,9 +173,9 @@ has a partner**. Then:
 visit, now and then after, and again on his next three visits if he lost it. The laws:
 
 1. **One line says what to do**, and one rule is its own: take that rule away and only a fight is left, so it is not a scenario.
-2. **His feet as much as his sword.** Of the twenty-two kinds nine can be won without a kill.
+2. **His feet as much as his sword.** Of the twenty-two kinds more than half can be won without a kill.
 3. **It ends on its height, inside 75 seconds.** The last part is the hardest or the strangest, never a wait.
-4. **Everything is told.** What comes out shows where first, never within 150 px of him or of the way he came in by; the first two seconds are quiet.
+4. **Everything is told.** What comes out shows where first, never within 150 px of him or of the way he came in by; the first second is quiet.
 5. **Losing is fair and cheap.** It costs the prize and the doors open. What the castle itself does to him (a falling stone, a bolt, his own shadow) leaves him the last of his life.
 6. **Skill pays.** Not once touched, the purse is doubled; the better way (sparing the champion, playing the wager on, a third glass of sand) pays better than the safe one.
 7. Two to four an area, never two sealed rooms side by side, a kind never twice running, a new kind first in a roomy place.
