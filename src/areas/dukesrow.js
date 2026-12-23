@@ -202,23 +202,13 @@ const ROOM = {
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n = K.H - 2 - f; if (n <= 0 || n > 12) continue; if (l.dir === 'W') K.solid(1, f, 4, K.H - 3).down(5, f, n, K.H - 3); else if (l.dir === 'E') K.solid(K.W - 5, f, K.W - 2, K.H - 3).up(K.W - 5 - n, K.H - 3, n, K.H - 3); } };
 
-// The duke's garden is his module's own ground still (src/bosses/dukesrow.js: the lords are another's work), dressed from the Row's old pieces
-function dukesGarden(r, K) {
-  const house = (r.feats || []).find((f) => f.k === 'mansion');
-  if (house) {
-    r.feats = r.feats.filter((f) => f !== house); K.prop('bgobj/drb_ormolu_mansion', house.x / TILE, house.y / TILE, { dim: 0.42 });
-    for (const f of r.feats) if (!f.layer && Math.abs(f.x - house.x) < 12 * TILE + ((f.tw || 4) * TILE) / 2) f.layer = 'over';   // the fountain and what stands before the house, still behind him
-  }
-  r.noPlate = true; K.par('par_sil_velscour', 0.04, 120, { ground: INK }).par('par_sil_yews', 0.16, 56, { dim: 0.3, ground: INK }).par('par_sil_topiary_skyline', 0.45, 18, { dim: 0.52, ground: INK });
-  return K.skin('dr_yew_niche', 'dr_mown_turf', undefined, 2, 0.26).tone(0.7, HONEY, true).platKind('drp_balustrade');
-}
-
 export function buildDukesrow(r, inside) {
   const f = ROOM[r.id];
   if (f && !['relic', 'vest', 'warp', 'save'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
-  if (r.kind === 'boss') return dukesGarden(r, K);
   r.ents = r.ents.filter((e) => e.type !== 'candle');   // the houses are lit by their lustres and their lamps, painted with them
+  // the duke's garden (tools/art/phobos/ormolugarden.mjs); his hounds and the ledges are the lord's own (src/bosses/dukesrow.js)
+  if (r.kind === 'boss') { night(r, { fx: 0.72, y: 78 }, { up: 60 }); r.noPlate = true; r.panes = [[0, -60, K.W * 16, 620]]; K.air(1, 0, K.W - 2, 1); return; }
   r.noPlate = true;
   if (f) return f(r, K);
   if (r.gate === 'dark') { K.air(1, 7, 38, 17); crossWall(r, 24, 0); }
