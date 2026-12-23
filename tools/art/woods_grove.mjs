@@ -4,9 +4,10 @@
 //
 //   boles(st)  one bole 512 px of trunk long, joined to its own end and cut in eight lengths (tkM0..7), and four feet
 //              (tkB0..3) that each grow into the length after them: foot v, then lengths 2v, 2v + 1, ... (src/woods.js tree)
-//   lim(st)    a limb for each reach the rooms ask for: lmE<n>, lmW<n>, n tiles past the bole's own; its back is level where
-//              he walks, and everything under and beyond that is a real limb: a shoulder out of the bole, elbows, side
-//              branches, leaves over and under it, a fork at its end
+//   limbPic    a limb for each reach the rooms ask for: lmE<n>, lmW<n>, n tiles past the bole's own, rooted on the bole's face
+//              where his way along it starts (lmE<n>a, lmE<n>b: see ROOT); its back is level where he walks, and everything
+//              under and beyond that is a real limb: a brace up the bole, elbows, side branches, leaves over and under it, a
+//              fork at its end
 import * as K from './woods_kit.mjs';
 import { Buf, limb, along, branch, rootFlare, light, leaves, lobesOf, tidy, crumbs, plug, mod, TAU, Img, hash, rng, clamp, lerp, vnoise } from './woods_forge.mjs';
 import { plant, trimmed } from './woods_species.mjs';
@@ -17,7 +18,7 @@ const { BK, RT, FOL, OLV, MO, CL, CHAR, ASH, GRAVE, AUT, YEW, BIR, ROPE, GROT, E
 const BARK = { oak: { R: BK, b: 2.3, amp: 3, rim: CL[4] }, hill: { R: [BK[0], BK[1], GROT[1], BK[3], GROT[3], GROT[4], GROT[5]], b: 2.3, amp: 2.9, rim: CL[4] }, alder: { R: [GROT[0], GROT[1], BK[2], GROT[3], GROT[4], GROT[5]], b: 2.1, amp: 2.8, rim: CL[3] },
   yew: { R: [RT[0], BK[1], RT[1], BK[3], RT[2], BK[5] ?? RT[3]], b: 2.2, amp: 2.9, rim: CL[4] }, char: { R: [CHAR[0], CHAR[1], ASH[0], ASH[1], ASH[2], ASH[3]], b: 1.7, amp: 2.8, rim: ASH[4] }, birch: { R: [GROT[1], GROT[3], ASH[4] ?? GROT[4], BIR[2], BIR[3], BIR[4]], b: 3, amp: 2.4, rim: BIR[4] } };
 const LEAF = { 1: { R: FOL, b: 1.9, amp: 2.8 }, 2: { R: [FOL[0], FOL[1], FOL[2], FOL[3], FOL[4], MO[5]], b: 1.7, amp: 2.8 }, 3: { R: [FOL[0], FOL[1], OLV[1], OLV[2], OLV[3], OLV[4]], b: 2.1, amp: 2.8 }, 4: { R: [OLV[0], FOL[0], OLV[1], OLV[2], OLV[3]], b: 1.8, amp: 2.5 }, 5: { R: YEW, b: 1.9, amp: 2.8 }, 6: null };
-export const STAND = { 1: { tex: 'oak', skin: BARK.oak, r: 20, moss: { R: MO, b: 2, cut: 0.98 }, ivy: FOL }, 2: { tex: 'oak', skin: BARK.oak, r: 23, moss: { R: MO, b: 2.2, cut: 0.86 }, ivy: LEAF[2].R }, 3: { tex: 'alder', skin: BARK.alder, r: 18, moss: { R: MO, b: 2, cut: 0.95 }, ivy: LEAF[3].R }, 4: { tex: 'oak', skin: BARK.hill, r: 21, moss: null, ivy: null }, 5: { tex: 'yew', skin: BARK.yew, r: 23, moss: { R: MO, b: 1.8, cut: 1 }, ivy: null }, 6: { tex: 'char', skin: BARK.char, r: 15, moss: null, ivy: null } };
+export const STAND = { 1: { tex: 'oak', skin: BARK.oak, r: 20, moss: { R: MO, b: 2, cut: 0.98 }, ivy: FOL }, 2: { tex: 'oak', skin: BARK.oak, r: 23, moss: { R: MO, b: 2.2, cut: 0.86 }, ivy: LEAF[2].R }, 3: { tex: 'alder', skin: BARK.alder, r: 18, moss: { R: MO, b: 2, cut: 0.95 }, ivy: LEAF[3].R }, 4: { tex: 'oak', skin: BARK.hill, r: 21, moss: null, lichen: true, ivy: null }, 5: { tex: 'yew', skin: BARK.yew, r: 23, moss: { R: MO, b: 1.8, cut: 1 }, ivy: null }, 6: { tex: 'char', skin: BARK.char, r: 15, moss: null, ivy: null } };
 
 // a hole in a bole: dark within, its lower lip and far wall catching the moon, the bark rolled round it
 function hollow(img, x, y, rx, ry, R) { for (let j = -ry - 3; j <= ry + 3; j++) for (let i = -rx - 3; i <= rx + 3; i++) { const w = 1 + 0.16 * sin(j * 0.7 + rx), d = hypot(i / (rx * w), j / ry), e = hypot(i / (rx * w + 2.4), j / (ry + 2.6)), l = (i / rx) * 0.6 - (j / ry) * 0.6, X = round(x + i), Y = round(y + j); if (!img.a(X, Y)) continue; if (d < 1) img.px(X, Y, d > 0.72 && l < -0.3 ? R[2] : d > 0.86 && l < 0.1 ? R[1] : OL); else if (e < 1) img.px(X, Y, R[l > 0.35 ? min(R.length - 1, 5) : l > -0.2 ? 3 : 1]); } }
@@ -58,36 +59,42 @@ export function boles(st) {
 const BROW = { 5: [[1, { at: 24, run: 44 }]] };
 
 // ---------------------------------------------------------------- limbs he walks on
-export const REACH = { 1: { E: [1, 2, 3, 5, 6, 7, 8, 9, 10], W: [3, 4, 5, 6, 7] }, 2: { E: [7], W: [6] }, 3: { E: [1, 3, 6], W: [5, 6] }, 4: { E: [1, 2, 3, 4, 8], W: [2, 3, 4, 5, 12] }, 5: { E: [2, 3, 4, 6, 7, 9, 10], W: [3, 6, 7, 9, 10] }, 6: { E: [2], W: [4] } };
-export function limbPic(st, dir, n) {
+export const REACH = { 1: { E: ['1', '2', '3', '5', '5aj', '5b', '6a', '6b', '7a', '8b', '9b', '10b'], W: ['3a', '4', '4a', '5', '5aj', '6', '7a', '7b'] }, 2: { E: ['7b'], W: ['6a'] }, 3: { E: ['1', '3a', '6a'], W: ['5', '6b'] }, 4: { E: ['1', '2', '3', '4', '8b'], W: ['2', '3', '4', '5', '12'] }, 5: { E: ['2', '3', '4a', '6b', '7', '9a', '10'], W: ['3a', '6', '7', '9', '10'] }, 6: { E: ['2'], W: ['4'] } };
+// Where a limb stands on its bole's face, `root`: '' from the middle, met there by the limb of the other side (the way goes right
+// across); 'a' from half a tile past the middle (the way ends on the bole); 'b' from half a tile short of it. It grows out of
+// the FRONT of the bole and its lit back runs on over the bark to there, so there is a branch under him wherever he can stand.
+// `met` (a 'j' after the root's letter): another bole's limb comes to meet it and the two have grown together: no fork, no leaves at its end.
+const ROOT = { '': 0, a: -8, b: 8 };
+export function limbPic(st, dir, n, root = '', met = false) {
   const P = STAND[st], L = LEAF[st], s = dir === 'E' ? 1 : -1, len = 8 + n * 16, hw = P.r, R = rng(8200 + st * 100 + n * 7 + (s > 0 ? 0 : 3)), W = 2 * (len + 74), up = 96, H = up + 104, cx = W / 2, B = new Buf(W, H), Y = up;
   const r0 = clamp(5.6 + len * 0.034, 6, 11), rEnd = 2.7, rad = (d) => { const t = clamp(d / len); return lerp(r0, rEnd, Math.pow(t, 0.85)) + 0.7 * sin(d / 13 + n) * (1 - t); }, pts = [];
   // out of the bole from below, a shoulder, then level; every elbow is on its underside, for he walks its back
-  const inBole = (x, y) => s * (x + 0.5 - cx) < hw * (0.58 + 0.26 * vnoise(y / 4, n, 7)); B.clip = (x, y) => !inBole(x, y);
-  if (n > 2) { const elbow = hw + (n % 3) * 5 + r0, k = n & 1; along(B, [[cx - s * hw * 0.1, Y + r0 * (6 + k) + 16, r0 * 1.9], [cx + s * hw * 0.62, Y + r0 * (3.4 + k * 0.8) + 9, r0 * 1.32], [cx + s * (hw + 4), Y + r0 * (2.1 + k * 0.5) + 3, r0 * 0.98], [cx + s * (elbow + 6), Y + r0 * 1.25, r0 * 0.76], [cx + s * (elbow + 26), Y + r0 * 0.95, r0 * 0.4]], { tex: P.tex, z: 1.9, seed: 5 + n }); }
+  const d0 = ROOT[root], D = (x) => s * (x + 0.5 - cx), face = (y) => { if (!root) return (vnoise(y / 3, 5, 7) - 0.5) * 3 * s; const v = y - Y; return d0 + (v < 2 ? 2 - v : 0) + Math.pow(max(0, v - 3) / r0, 1.5) * 4.6 + (vnoise(y / 2.4, n, 11) - 0.5) * 2; }, inBole = (x, y) => D(x) < face(y); B.clip = (x, y) => !inBole(x, y);
+  const own = B.clip; if (root) B.clip = (x, y) => y > Y; if (n > 2) { const elbow = hw + (n % 3) * 5 + r0, k = n & 1; along(B, [[cx + s * (d0 * 0.5 + 6), Y + r0 * (7.4 + k) + 20, 0.8], [cx + s * (d0 * 0.4 + hw * 0.36), Y + r0 * (5.2 + k * 0.9) + 14, r0 * 0.72], [cx + s * hw * 0.62, Y + r0 * (3.4 + k * 0.8) + 9, r0 * 1.32], [cx + s * (hw + 4), Y + r0 * (2.1 + k * 0.5) + 3, r0 * 0.98], [cx + s * (elbow + 6), Y + r0 * 1.25, r0 * 0.76], [cx + s * (elbow + 26), Y + r0 * 0.95, r0 * 0.4]], { tex: P.tex, z: 1.9, seed: 5 + n }); } B.clip = own;
   for (let d = -hw * 0.45; d <= len + 4; d += 9) { const r = rad(max(0, d)); pts.push([cx + s * d, Y + r + (d > hw ? 0.35 + 0.35 * sin(d / 17 + n * 2) : 0), r]); }
-  const e0 = pts[pts.length - 1]; pts.push([e0[0] + s * 13, Y + 5 + R() * 4, 1.8], [e0[0] + s * (26 + R() * 10), Y - 2 + R() * 14, 0.7]);
-  for (const [d, r] of [[0.3, 2.1], [0.75, 1.35]]) along(B, [[cx + s * hw * d, Y + r0 * 1.25, r0 * r * 0.95], [cx + s * (hw * d + 16), Y + r0 * 1.02, r0 * 0.9]], { tex: P.tex, z: 1.5, seed: 77 + n });
+  const e0 = pts[pts.length - 1]; if (!met) pts.push([e0[0] + s * 13, Y + 5 + R() * 4, 1.8], [e0[0] + s * (26 + R() * 10), Y - 2 + R() * 14, 0.7]);
+  B.clip = (x, y) => !inBole(x, y) && y > Y; for (const [d, r] of [[0.3, 1.42], [0.75, 1.24]]) along(B, [[cx + s * hw * d, Y + r0 * 1.25, r0 * r * 0.95], [cx + s * (hw * d + 16), Y + r0 * 1.02, r0 * 0.9]], { tex: P.tex, z: 1.5, seed: 77 + n }); B.clip = (x, y) => !inBole(x, y);   // (nothing swells up over his walk)
   const T = along(B, pts, { tex: P.tex, seed: 60 + n + (s > 0 ? 0 : 40), z: 2 }), tips = [], low = [];
   const q = { gnarl: 0.32, kink: [0.42, 9], len0: 40, tex: P.tex, kids: 2, bare: 0.35, minLen: 6 };
   // side limbs: some go up and away behind his walk, some hang under it
   for (let d = hw + 20 + R() * 12, k = n & 1; d < len - 4; d += 17 + R() * 19, k ^= 1) { const r = rad(d), big = R() < 0.4; if (k) branch(B, R, cx + s * d, Y + r, UP + s * (0.5 + R() * 0.75), r * 0.46, 22 + R() * (big ? 30 : 14), 1, { ...q, pull: [UP, 0.008], z: 0.4 }, T.id, r, tips); else branch(B, R, cx + s * d, Y + r * 1.4, PI / 2 - s * (0.75 + R() * 0.5), r * 0.36, 13 + R() * 15, 1, { ...q, pull: [PI / 2, 0.012], z: R() < 0.5 ? 2.4 : 0.4 }, T.id, r, low); }
-  const e = T[floor(T.length * 0.96)]; branch(B, R, e[0], e[1], UP + s * 0.75, 1.5, 26, 1, { ...q, z: 0.4 }, 0, 0, tips); branch(B, R, e[0], e[1], PI / 2 - s * 0.9, 1.4, 20, 1, { ...q, z: 0.4 }, 0, 0, low);
+  const e = T[floor(T.length * 0.96)]; if (!met) { branch(B, R, e[0], e[1], UP + s * 0.75, 1.5, 26, 1, { ...q, z: 0.4 }, 0, 0, tips); branch(B, R, e[0], e[1], PI / 2 - s * 0.9, 1.4, 20, 1, { ...q, z: 0.4 }, 0, 0, low); }
   const img = new Img(W, H);
   if (L) { const D = { ...L, kind: st === 5 ? 'fir' : 'oak', stray: 'small' }, bl = lobesOf(tips, R, { r: 14, gap: 14, flat: st === 5 ? 0.46 : 0.62 }); leaves(img, R, bl.map((l) => ({ ...l, t: (l.t || 0) - 0.9 })), { ...D, b: L.b - 0.3, amp: L.amp * 0.7, holes: 0.24 }); }
-  light(B, img, { all: P.skin }, { moss: P.moss && { ...P.moss, b: 2.5, cut: st === 2 ? 0.6 : 0.78 }, bare: (x, y) => inBole(x - s * 2, y) || inBole(x - s, y) });
+  light(B, img, { all: P.skin }, { moss: P.moss && { ...P.moss, b: 2.5, cut: st === 2 ? 0.6 : 0.78 }, bare: (x) => D(x) < hw - 4 });   // (no moonlit edge where there is bark behind it, not sky)
+  shade(img, B, P.skin.R, (x) => D(x) >= (root ? d0 - 6 : 0) && D(x) < hw - 7, Y, root ? d0 : 0, D);
   if (L) { const D = { ...L, kind: st === 5 ? 'fir' : 'oak', stray: 'small' }; leaves(img, R, lobesOf(low, R, { r: 10, gap: 12, flat: 0.66 }), { ...D, holes: 0.3, clip: (x, y) => y > Y + 3 || abs(x - cx) > len + 6 }); }
   if (st === 5) for (const t of low) for (let j = 0; j < 3; j++) { const x = round(t.x + (R() - 0.5) * 14), y = round(t.y), h = 5 + floor(R() * 9); for (let i = 0; i < h; i++) img.px(x + round(sin(i / 4) * 0.8), y + i, L.R[i < h * 0.6 ? 2 : 1]); }
   // moss and bearded lichen let down from it, in a few places
   if (P.moss) for (let d = hw + 10; d < len - 6; d += 11 + R() * 26) { const x = cx + s * d, y0 = floor(Y + rad(d) * 2 - 1), m = 2 + floor(R() * 4); for (let i = 0; i < m; i++) { const h = 3 + floor(R() * R() * 15); for (let j = 0; j < h; j++) img.px(x + i * 1.4, y0 + j, MO[j > h - 3 ? 1 : i > m / 2 ? 3 : 2]); } }
   tidy(img);
   // his footing: the limb's back, lit from end to end where it is level; its light in lengths, moss or bark or ash
-  const top = P.moss ? [MO[6] ?? MO[5], MO[5], MO[4]] : st === 6 ? [ASH[5], ASH[4], ASH[2]] : [GROT[5], GROT[4], GROT[3]];
-  for (let d = -hw + 3; d <= len; d++) { const x = round(cx + s * d) - (s < 0 ? 1 : 0), on = d > hw - 3, v = hash((x + n * 9) >> 2, st, 6); if (!on && !(d > -hw * 0.3)) continue; if (!on && !img.a(x, Y + 3)) continue; const c = vnoise(x / 7, n, 12); img.px(x, Y, v > 0.3 ? top[0] : top[1]); img.px(x, Y + 1, v > 0.55 ? top[1] : top[2]); if (P.moss && on && c > 0.6) { img.px(x, Y - 1, c > 0.7 ? top[0] : top[1]); img.px(x, Y, top[1]); if (c > 0.76 && x % 3 === 0) img.px(x + s, Y - 2, L.R[4]); } }
+  const green = P.moss || P.lichen, top = green ? [MO[6], MO[5], MO[4]] : [ASH[5], ASH[4], ASH[2]];
+  for (let d = d0; d <= len; d++) { const x = round(cx + s * d) - (s < 0 ? 1 : 0), on = d > d0 + 1 || !root, v = hash((x + n * 9) >> 2, st, 6); const c = vnoise(x / 7, n, 12); img.px(x, Y, v > 0.3 ? top[0] : top[1]); img.px(x, Y + 1, v > 0.55 ? top[1] : top[2]); if (green && on && c > 0.6) { img.px(x, Y - 1, c > 0.7 ? top[0] : top[1]); img.px(x, Y, top[1]); if (P.moss && c > 0.76 && x % 3 === 0) img.px(x + s, Y - 2, L.R[4]); } }
   return trimmed({ img, ox: cx, oy: Y }); }
 // a limb by the tile, for a one-way ledge that has no bole by it (one set in the room editor): slices of one limb, 16 px
 // each, that join in any order of their middles: pl, pm, pm1, pm2, pr, and p1 alone
-export function ledgeTiles(st) { const P = STAND[st], F = {}, cut = (n, broken) => { const L = n * 16, W = L + 32, B = new Buf(W, 40), pts = []; for (let x = -8; x <= L + 8; x += 8) { const u = broken ? min(1, min(x + 8, L + 8 - x) / 18) : 1, r = 1.6 + 5 * u; pts.push([16 + x, 4 + r + (1 - u) * 2, r]); } along(B, pts, { tex: P.tex, seed: 5 }); const I = new Img(W, 40); light(B, I, { all: P.skin }, { moss: P.moss && { ...P.moss, b: 2.5, cut: 0.78 } }); const top = P.moss ? [MO[6] ?? MO[5], MO[5], MO[4]] : st === 6 ? [ASH[5], ASH[4], ASH[2]] : [GROT[5], GROT[5], GROT[3]]; for (let x = 0; x < W; x++) if (I.a(x, 6)) { const v = hash(x >> 2, st, 6); I.px(x, 4, top[v > 0.3 ? 0 : 1]); I.px(x, 5, top[v > 0.55 ? 1 : 2]); } return tidy(I); };
+export function ledgeTiles(st) { const P = STAND[st], F = {}, cut = (n, broken) => { const L = n * 16, W = L + 32, B = new Buf(W, 40), pts = []; for (let x = -8; x <= L + 8; x += 8) { const u = broken ? min(1, min(x + 8, L + 8 - x) / 18) : 1, r = 1.6 + 5 * u; pts.push([16 + x, 4 + r + (1 - u) * 2, r]); } along(B, pts, { tex: P.tex, seed: 5 }); const I = new Img(W, 40); light(B, I, { all: P.skin }, { moss: P.moss && { ...P.moss, b: 2.5, cut: 0.78 } }); const top = P.moss || P.lichen ? [MO[6], MO[5], MO[4]] : [ASH[5], ASH[4], ASH[2]]; for (let x = 0; x < W; x++) if (I.a(x, 6)) { const v = hash(x >> 2, st, 6); I.px(x, 4, top[v > 0.3 ? 0 : 1]); I.px(x, 5, top[v > 0.55 ? 1 : 2]); } return tidy(I); };
   const long = cut(5, true), one = cut(1, true); ['pl', 'pm', 'pm1', 'pm2', 'pr'].forEach((k, i) => { F[k] = long.crop(16 + i * 16, 4, 16, 16); }); F.p1 = one.crop(16, 4, 16, 16); return F; }
 // a limb too steep and thin to stand on, off the bole's edge: lb0 rising, lb1 broken; W: to the west
 function lost(st, v, s) { const P = STAND[st], L = LEAF[st], W = 170, H = 150, cx = 85, B = new Buf(W, H), R = rng(8900 + st * 10 + v + (s < 0 ? 5 : 0)), tips = [], Y = 118; const rr = P.r * 0.3;
@@ -104,6 +111,11 @@ function crown(st, v) { const P = STAND[st], L = LEAF[st], w = [250, 300, 340, 2
   const lob = lobesOf(tips, R, { r: 24, gap: 22, flat: st === 5 ? 0.44 : 0.56 }), img = new Img(W, H), kind = st === 5 ? 'fir' : 'oak', bk = [], fr = []; lob.forEach((l, i) => (i % 5 < 3 ? bk : fr).push(l));
   leaves(img, R, bk.map((l) => ({ ...l, rx: l.rx * 1.2, ry: l.ry * 1.15, t: -1 })), { ...L, kind, b: L.b - 0.4, amp: L.amp * 0.6 }); light(B, img, { all: P.skin }, { moss: P.moss, bare: (x) => abs(x + 0.5 - cx) < hw + 1 }); joint(img, B, cx, hw, P.skin.R, inBole); leaves(img, R, fr, { ...L, kind, holes: 0.24 });
   return trimmed({ img: tidy(img), ox: cx, oy: T }); }
+// the shade a limb throws on the bole it stands before: under it and down its left side, away from the moon, and a dark line
+// at the back of his walk. where(x): the columns with bark behind them; Y: the walk
+function shade(img, B, C, where, Y, d0, D) { const on = (x, y) => { const p = B.at(x, y); return p >= 0 && B.id[p] > 0 && B.r[p] > 1.2; }, O = [];
+  for (let x = 0; x < img.w; x++) if (where(x)) for (let y = Y - 1; y < img.h; y++) { if (on(x, y)) continue; const v = hash(x >> 1, y >> 2, 73); let k = -1; if (y < Y) k = D(x) >= d0 ? 1 : -1; else for (let j = 1; j < 6 && k < 0; j++) if (on(x, y - j)) k = j < 2 ? 0 : j < 4 || v > 0.5 ? 1 : -1; if (y >= Y && k !== 0) { if (on(x + 1, y)) k = 0; else if (on(x + 2, y) && v > 0.35) k = 1; } if (k >= 0) O.push([x, y, C[k]]); }
+  for (const [x, y, c] of O) img.px(x, y, c); }
 // where limbs leave a bole: the bark of each run on into the bole's in dark furrows, a crease over its shoulder, its shade under it
 function joint(img, B, cx, hw, C, inBole) { const O = new Img(img.w, img.h), on = (x, y) => { const p = B.at(x, y); return p >= 0 && B.id[p] > 0 && B.r[p] > 2.6; };
   for (let x = floor(cx - hw + 2); x < cx + hw - 2; x++) for (let y = 3; y < img.h - 4; y++) { const s = x < cx ? -1 : 1; if (!on(x, y)) continue; if (!on(x, y - 1)) { O.px(x, y - 1, C[0]); if (!on(x, y - 2)) O.px(x, y - 2, C[(x >> 1) & 1 ? 0 : 1]); } if (!on(x, y + 1)) { for (let j = 1; j < 4; j++) if (!on(x, y + j)) O.px(x, y + j, C[j < 2 ? 0 : 1]); }
@@ -179,29 +191,33 @@ function tops(v, near) { const [w, h] = near ? [150, 62] : [122, 50], W = w + 16
   const lob = Array.from({ length: n }, (_, i) => { const u = (i + 0.2 + R() * 0.6) / n * 2 - 1; return { x: cx + u * w * 0.4, y: H - 14 - (1 - u * u) * h * 0.5 - R() * 6, rx: 17 + R() * 9, ry: 12 + R() * 5, z: R() * 2 - (1 - abs(u)), t: near ? 0 : -0.9 }; }); leaves(img, R, lob.map((l) => ({ ...l, y: l.y + 8, rx: l.rx * 1.2, t: l.t - 1.1 })), { ...L, amp: 1.4 }); leaves(img, R, lob, { ...L, amp: near ? 2.9 : 2, holes: 0.12 }); return [crumbs(tidy(img)), cx, H]; }
 
 // the hanging tree: older than the road; the hill's one great oak, dead at the top, its two low limbs worn level by the
-// ropes. His perches: eighty pixels up to the west, a hundred and twenty-eight to the east
+// ropes. His perches: eighty pixels up to the west, a hundred and twenty-eight to the east (and two more: its foot stands two
+// pixels into the turf, src/woods.js stand)
 const rope = (img, x, y0, y1, noose) => { for (let y = y0; y < y1; y++) { img.px(x, y, ROPE[(y >> 1) & 1 ? 3 : 2]); img.px(x + 1, y, ROPE[(y >> 1) & 1 ? 1 : 2]); } if (noose) { for (let k = 0; k < 5; k++) for (let i = -1; i < 3; i++) img.px(x + i, y1 + k, ROPE[k & 1 ? 1 : 3]); for (let a = 0; a < 40; a++) { const q = a / 40 * TAU; img.px(x + 0.5 + cos(q) * 4.4, y1 + 12 + sin(q) * 7, ROPE[cos(q) > 0 ? 3 : 2]); } } };
 function hangTree() { const W = 480, H = 440, G = 420, cx = 226, B = new Buf(W, H), R = rng(1313), S = BARK.hill, tex = 'oak', tips = []; B.clip = (x, y) => y < G;
   const P = along(B, [[cx, G + 6, 42], [cx - 3, G - 40, 33], [cx + 4, G - 110, 30], [cx - 6, G - 180, 27], [cx + 6, G - 246, 23], [cx - 2, G - 290, 17]], { tex, z: 1, seed: 13, swell: (s) => 2.4 * sin(s / 19) }); rootFlare(B, R, cx, G, 40, { n: 9, parent: P.id, reach: 1.25 });
   // level: the walking line on `row` from the bole out to `end`, then a fork
   const level = (s, row, end, r0, seed) => { const Y = G - 2 - row, pts = [[cx + s * 6, Y + r0 * 3.2, r0 * 1.2], [cx + s * 26, Y + r0 * 1.5, r0 * 1.1]]; for (let d = 40; d <= end; d += 12) { const r = lerp(r0, 3.4, ((d - 40) / (end - 40)) ** 0.8); pts.push([cx + s * d, Y + r + 0.3, r]); } pts.push([cx + s * (end + 14), Y - 2, 2], [cx + s * (end + 30), Y - 16, 0.8]); const T = along(B, pts, { tex, z: 2, seed }); for (let d = 62, k = 0; d < end; d += 24 + R() * 16, k++) { const r = lerp(r0, 3.4, (d - 40) / (end - 40)); branch(B, R, cx + s * d, Y + r, k & 1 ? PI / 2 - s * 0.8 : UP + s * (0.55 + R() * 0.4), r * 0.42, 24 + R() * 28, 2, { gnarl: 0.34, kink: [0.6, 9], len0: 50, tex, kids: 3, bare: 0.3, minLen: 6, z: k & 1 ? 2.5 : 0.5 }, T.id, r, tips); } const e = T[T.length - 18]; branch(B, R, e[0], e[1], s > 0 ? 0.3 : PI - 0.3, 2, 30, 2, { gnarl: 0.4, kink: [0.6, 8], len0: 40, tex, kids: 3, minLen: 6, z: 1 }, 0, 0, tips); };
-  level(-1, 80, 128, 12, 21); level(1, 128, 112, 11, 22);
+  level(-1, 82, 128, 12, 21); level(1, 130, 112, 11, 22);
+  // and each limb's root across the bole's face to its middle, where his way along it ends
+  for (const [s, row, r0] of [[-1, 82, 12], [1, 130, 11]]) { const Y = G - 2 - row; B.clip = (x, y) => y > Y && s * (x + 0.5 - cx) >= Math.pow(max(0, y - Y - 2) / r0, 1.15) * 13 + (vnoise(y / 2.4, row, 11) - 0.5) * 2.4; along(B, [[cx - s * 4, Y + r0 * 0.9, r0 * 0.85], [cx + s * 20, Y + r0, r0], [cx + s * 44, Y + r0, r0 * 0.96]], { tex, z: 2.1, seed: 30 + row }); } B.clip = (x, y) => y < G;
   const q = { gnarl: 0.32, kink: [0.55, 13], len0: 110, tex, kids: 4, bare: 0.25, minLen: 7, pull: [UP, 0.004], z: 0.7 };
   // the rope limb: out over the road, high up
   const hi = along(B, [[cx + 4, G - 232, 15], [cx + 34, G - 254, 13], [cx + 84, G - 262, 10], [cx + 138, G - 256, 8], [cx + 188, G - 266, 5], [cx + 222, G - 284, 2]], { tex, z: 1.8, seed: 23 }); for (const [t, a, l] of [[0.35, UP + 0.5, 62], [0.55, UP - 0.2, 54], [0.75, UP + 0.7, 50], [0.9, 0.35, 36]]) { const p = hi[floor(hi.length * t)]; branch(B, R, p[0], p[1], a, p[2] * 0.55, l, 2, q, hi.id, p[2], tips); }
   for (const [y, a, r, l, lv] of [[-276, UP - 0.7, 14, 100, 3], [-286, UP + 0.12, 13, 78, 3], [-206, PI + 0.5, 10, 92, 3], [-250, PI + 0.95, 9, 70, 2]]) branch(B, R, cx, G + y, a, r, l, lv, q, P.id, 22, tips);
   const img = new Img(W, H); light(B, img, { all: S }); hollow(img, cx - 2, G - 150, 8, 13, S.R); tidy(img);
   for (const [t, L, n] of [[0.38, 58, 1], [0.62, 96, 1], [0.8, 40, 0]]) { const p = hi[floor(hi.length * t)], y = floor(p[1] + p[2]) - 3; for (let k = 0; k < 4; k++) for (let i = -2; i < 4; i++) img.px(round(p[0]) + i, y - 8 + k * 3, ROPE[k & 1 ? 1 : 3]); rope(img, round(p[0]), y, y + L, n); }
-  // his footing: level and lit
-  for (const [s, row, end] of [[-1, 80, 128], [1, 128, 112]]) for (let d = 18; d <= end; d++) { const x = cx + s * d - (s < 0 ? 1 : 0), v = hash(x >> 2, row, 6), w = vnoise(x / 8, row, 4); img.px(x, G - 2 - row, w > 0.62 ? BK[5] : GROT[v > 0.4 ? 5 : 4]); img.px(x, G - 1 - row, w > 0.62 ? BK[4] : GROT[v > 0.6 ? 4 : 3]); }
-  for (const [x, y, f] of [[cx - 96, G - 83, 1], [cx + 62, G - 131, 0], [cx + 164, G - 274, 0]]) crow(img, x, y, f);
+  // his footing: level and lit, with the lichen every limb of the hill has that will bear him
+  for (const [s, row, end] of [[-1, 82, 128], [1, 130, 112]]) { const Y = G - 2 - row, D = (x) => s * (x + 0.5 - cx); shade(img, { at: (x, y) => (D(x) >= 0 && D(x) < 40 && y > Y && y < Y + 26 ? B.at(x, y) : -1), id: B.id.map((i, p) => (B.z[p] > 2.05 && B.z[p] < 2.15 ? i : 0)), r: B.r }, S.R, (x) => D(x) >= -5 && D(x) < 26, Y, 0, D);
+    for (let d = 0; d <= end; d++) { const x = cx + s * d - (s < 0 ? 1 : 0), v = hash(x >> 2, row, 6), w = vnoise(x / 8, row, 4); img.px(x, Y, MO[v > 0.3 ? 6 : 5]); img.px(x, Y + 1, MO[v > 0.55 ? 5 : 4]); if (w > 0.6) { img.px(x, Y - 1, MO[w > 0.7 ? 6 : 5]); img.px(x, Y, MO[5]); } } }
+  for (const [x, y, f] of [[cx - 96, G - 85, 1], [cx + 62, G - 133, 0], [cx + 164, G - 274, 0]]) crow(img, x, y, f);
   return trimmed({ img, ox: cx, oy: G - 2 }); }
 export function crow(img, x, y, flip) { const A = ['....##..', '...####.', '..####bb', '.#####..', '######..', '##.##...', '....#...'], y0 = y - 6; A.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.') img.px(x + (flip ? 7 - i : i), y0 + j, c === 'b' ? GROT[3] : j < 2 || (i > 3 && j < 4) ? K.E.sky[3] : OL); })); }
 
 const many = (name, n, f) => Object.fromEntries(Array.from({ length: n }, (_, v) => [name + v, () => f(v)]));
 // (o.feet: the feet the stretch's trees stand on, where it has too few trees for all four)
 function wood(st, o = {}) { const F = {}; const b = o.boles === false ? {} : boles(st); for (const k of Object.keys(b)) if (!o.feet || !/^tkB\d/.test(k) || o.feet.includes(+k[3])) F[k] = b[k];
-  for (const d of ['E', 'W']) for (const n of REACH[st][d]) F['lm' + d + n] = () => limbPic(st, d, n); if (o.boles !== false) for (let v = 0; v < 2; v++) { F['lb' + v] = () => lost(st, v, 1); F['lb' + v + 'W'] = () => lost(st, v, -1); }
+  for (const d of ['E', 'W']) for (const n of REACH[st][d]) F['lm' + d + n] = () => limbPic(st, d, parseInt(n), n.replace(/[\dj]+/g, ''), n.endsWith('j')); if (o.boles !== false) for (let v = 0; v < 2; v++) { F['lb' + v] = () => lost(st, v, 1); F['lb' + v + 'W'] = () => lost(st, v, -1); }
   for (const v of o.crowns || []) F['crown' + v] = () => crown(st, v); return F; }
 // (a spray adrift from its tree goes: against the moon it reads as dirt)
 const swept = (P, st) => Object.fromEntries(Object.entries(P).map(([k, f]) => [k, /^(crown|lm|lb|cn|oak|thorn|birch|yew|alder|hazel|pollard)/.test(k) ? () => { const p = f(); const I = p[0] || p.img; crumbs(I, 18); if (/^cn/.test(k)) plug(I, 12, LEAF[2].R[0]); else if (/^crown/.test(k)) plug(I, 14, LEAF[st].R[0]); return p; } : f]));
