@@ -1,7 +1,7 @@
 // The Kite Rider, remade (painted by tools/art/foes/redo/sky/kiterider.mjs). As he did, he drifts to and fro over the walls on the wind, and
 // over a man's head he lights a pot and lets it go; where it breaks the floor burns. New:
 //   haul    he hauls the kite up on end and hangs there off to one side of him; then its nose goes down, and he comes boots first, down and
-//           up again like a bell. Go over his boots at the bottom of it, or be in under him and gone
+//           up again like a bell. Go over his boots at the bottom of it, or be well away before he lets go: there is no room under him
 //   guard   he drags the whole kite down before him: one light blow is lost in the silk
 import { own, play, rest, begin, set, slow } from './_own.js';
 const POT = set('kiterider', 'pot', 4), BLAZE = set('kiterider', 'blaze', 6), R = 92, UP = 92, LOW = 2;
@@ -17,6 +17,7 @@ export default own('kiterider', {
   // off to one side of him and up; where he stands when the kite is over is where the bottom of it will be
   haul(e, F) { const p = F.p, s = e.side || (e.side = Math.sign(e.x - p.x) || 1); if (F.frame(e) < 3) { e.x0 = p.x; e.y0 = F.floorAt(p.x, p.y - 4, p.y + 140) ?? p.y; } F.fly(e, e.x0 + s * R, e.y0 - UP - LOW, 0.09, 2.2); e.face = -s; if (F.done(e)) { e.vx = e.vy = 0; e.u = (e.x - e.x0) * e.face; play(e, F, 'stoop'); F.sfx('dash'); } },
   stoop(e, F) {
+    const u = ((e.x - e.x0) * e.face) / R; e.at = (u < -0.34 ? 0 : u < 0.26 ? 8 : 16) + (e.tm & 4);   // how he hangs is told by where he is on the arc
     const v = Math.min(3.6, 1.6 + e.tm * 0.16), y = e.y0 - LOW - UP * Math.min(1.2, ((e.x + e.face * v - e.x0) / R) ** 2); e.vx = e.face * v; e.vy = F.clamp(y - e.y, -4.4, 4.4); const x = e.x; F.move(e);
     if ((e.x - e.x0) * e.face > R * 0.62 || (e.tm > 4 && Math.abs(e.x - x) < 0.5) || e.tm > 80) play(e, F, 'lift');
   },
