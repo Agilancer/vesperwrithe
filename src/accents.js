@@ -37,7 +37,7 @@ export const accents = {
     tanners_5: [['rim', 959, 160, 22]]
   }],
   wharf: ['#89c7e8', {
-    wharf_d: [['rim', 960, 232, 88], ['glass', 900, 260, 9, 14]],
+    wharf_d: [],   // (tools/art/phobos/hermitslip.mjs)
     wharf_6: [['drip', 976, 238, 82]]
   }],
   barbican: ['#eac58c', {
