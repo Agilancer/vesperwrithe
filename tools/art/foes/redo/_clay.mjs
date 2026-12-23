@@ -49,7 +49,8 @@ export function clay(st) {
     // ghost: casts no shade; id: forms of one id have no line between them
     body(o) { const b = { mid: [0, 0, 0], k: 1, th: STUFF.matte, id: L.length + 1, ...o, M: o.M || turn3(o.turn), at: [o.at[0], o.at[1], o.at[2] || 0] }; b.o = go(b.M, b.mid.map((v) => v * b.k), b.at); b.rr = o.r * b.k; L.push(b); b.P = (p) => go(b.M, p.map((v) => v * b.k), b.at); return b; },
     // a pixel (or a few) set in at a place on a body, if it is seen there: px [[dx, dy, colour] ...]
-    dot(b, p, px, slack = 1.6) { dots.push([b.P(p), typeof px === 'number' ? [[0, 0, px]] : px, slack]); },
+    // on: the ids it may lie on, asked pixel by pixel (an eye half behind an arm)
+    dot(b, p, px, slack = 1.6, on = null) { dots.push([b.P(p), typeof px === 'number' ? [[0, 0, px]] : px, slack, on]); },
     bake(o = {}) {
       const x0 = Math.max(1, Math.floor(Math.min(...L.map((b) => b.o[0] - b.rr)) + F.ox) - 1), x1 = Math.min(W - 2, Math.ceil(Math.max(...L.map((b) => b.o[0] + b.rr)) + F.ox) + 1), y0 = Math.max(1, Math.floor(Math.min(...L.map((b) => b.o[1] - b.rr)) + F.oy) - 1), y1 = Math.min(HH - 2, Math.ceil(Math.max(...L.map((b) => b.o[1] + b.rr)) + F.oy) + 1);
       const w = x1 - x0 + 1, h = y1 - y0 + 1, img = new Img(w, h), dep = new Float32Array(w * h).fill(-1e9), id = new Int16Array(w * h), at = (b, x, y, z) => { const q = back(b.M, x - b.at[0], y - b.at[1], z - b.at[2]), k = b.k; return b.f(q[0] / k, q[1] / k, q[2] / k) * k; };
@@ -73,7 +74,7 @@ export function clay(st) {
       // a line where one form passes before another: the one behind goes down its own ramp
       const ramp = new Map(); const learn = (R) => R && R.forEach((c, i) => { if (!ramp.has(c)) ramp.set(c, [R, i]); }); for (const b of L) { learn(b.R); (b.ramps || []).forEach(learn); }
       const src = img.d.slice(); for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const k = j * w + i; if (!src[k]) continue; let n = 0; for (const e of [1, -1, w, -w]) if (src[k + e] && ((id[k + e] !== id[k] && dep[k + e] - dep[k] > 0.8) || dep[k + e] - dep[k] > (o.gap ?? 3.4))) n = Math.max(n, e === 1 || e === -w ? 3 : 2); const t = n && ramp.get(src[k]); if (t) img.d[k] = t[0][Math.max(0, t[1] - n)]; }
-      for (const [p, px, slack] of dots) { const X = Math.floor(p[0] + F.ox) - x0, Y = Math.floor(p[1] + F.oy) - y0; if (X < 0 || Y < 0 || X >= w || Y >= h || dep[Y * w + X] > p[2] + slack) continue; for (const [a, b, c] of px) if (img.a(X + a, Y + b)) img.px(X + a, Y + b, c); }
+      for (const [p, px, slack, on] of dots) { const X = Math.floor(p[0] + F.ox) - x0, Y = Math.floor(p[1] + F.oy) - y0; if (on) { for (const [a, b, c] of px) { const k = (Y + b) * w + X + a; if (X + a >= 0 && X + a < w && Y + b >= 0 && Y + b < h && on.includes(id[k]) && dep[k] <= p[2] + slack) img.px(X + a, Y + b, c); } continue; } if (X < 0 || Y < 0 || X >= w || Y >= h || dep[Y * w + X] > p[2] + slack) continue; for (const [a, b, c] of px) if (img.a(X + a, Y + b)) img.px(X + a, Y + b, c); }
       st.part((Q) => Q.blit(img, x0, y0), o.part || {}); const q = img.bounds() || { x: 0, y: 0, w: 1, h: 1 }; return { img, x0, y0, dep, id, box: [x0 + q.x - F.ox, y0 + q.y - F.oy, q.w, Math.min(q.h, F.oy - y0 - q.y)] };
     },
   };
