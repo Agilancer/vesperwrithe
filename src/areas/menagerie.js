@@ -13,6 +13,9 @@ import { TILE, ROOMS } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, AREA, CastleRoom, occ, K as cell, cellsOf } from '../castle.js';
 import { kit } from '../areakit.js';
 import { stairKit } from '../stairs.js';
+import { stormSky } from '../castlesky.js';
+
+const OPEN = { menagerie_5h: { up: 60, moon: { fx: 0.3, y: -160 } }, menagerie_5j: { up: 90, moon: { fx: 0.42, y: 110 } }, menagerie_5l: { up: 60, moon: { fx: 0.62, y: 92 } } };
 
 const GRIT = ['#b07e66', '#8a5a55', '#683f48', '#321c30', '#201224'];   // the stairs' treads and strings: the beast houses' red grit
 const OAK = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];    // a timber room's flights
@@ -284,7 +287,7 @@ const ROOM = {
 ;
     K.prop('bgobj/mnb_cage_block', 29, 37.5, { dim: 0.55 }).prop('bgobj/mnb_cage_block', 51, 37.5, { dim: 0.6 });
     K.solid(18, 14, 61, 14); for (let x = 18; x <= 61; x++) r.bm[14 * r.w + x] = 3;
-    r.bridge = { x0: 18 * TILE, x1: 62 * TILE, y: 14 * TILE };
+    r.bridge = { x0: 18 * TILE, x1: 62 * TILE, y: 14 * TILE, old: 1 };   // (old: its boards sag, and three are gone)
     K.prop('extras/ex_pit_coping_end', 17, 14).prop('extras/ex_pit_coping_end', 62, 14).prop('sf_lamp_post', 10, 14).prop('sf_lamp_post', 70, 14).prop('sf_chain_stake', 14, 14).prop('extras/ex_king_pole', 4, 14)
       .prop('extras/ex_king_pole', 75, 14);
     K.ent('sign', 7, 14, { text: 'THE LION PITS. THE GANTRY IS ROTTEN: IT HOLDS NO MAN FOR LONG. ONLY A RUNNER AT FULL STRIDE IS OVER BEFORE IT GOES.' });
@@ -387,6 +390,8 @@ const DRESS = {
 };
 
 export function buildMenagerie(r) {
+  if (r.kind !== 'boss') r.noPlate = true;   // every room but the lord's is painted whole (tools/art/castle/menagerie.mjs)
+  if (OPEN[r.id]) { r.outdoor = true; r.wsky = stormSky({ near: false, ...OPEN[r.id] }); }   // the aviaries stand open to the night behind their nets
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
