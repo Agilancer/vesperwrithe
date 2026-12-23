@@ -5,6 +5,29 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The title screen, and Velscour's new V · 23 December 2026
+The owner's order: the title much cooler and the game as it is now; a new V for Velscour after the one in the `bm` repository, on the
+title first; and a handoff for the rest of the V's. Then, as it went: Straker must not look bearded, the fire and smoke must be
+alive, Velscour's eyes must blink; and last, he must look forward, then to one side, then to the other, and now and then mutter something smart.
+- **What it is now**: Velscour stands up behind the owner's name with the sun he put out between his horns, Phobos burning before him,
+  Straker on the crag, his banner on the other. A button tolls the bell, the name breaks and falls, his eyes open and his face is
+  held bare for a moment, and the journeys come up under him with him looking over the panel. Choosing one lets the
+  morning's gold into the ring, and his face goes dark. The old rule stands: no castle behind the name.
+- **He looks about him and mutters** (`src/glower.js`): straight out for three to five seconds, a second or two to one side, the same to the other, and
+  back. The first mutter comes some five seconds into the title (two on a journey's own page, where nobody stays), then every fifteen to twenty-five: he turns to what he is talking about, his
+  mouth goes with the letters, his voice is the scenes' own. The lines go by the page and by the journey under the cursor (`LINES`), none twice till
+  all are said, the scarf always first): *Army of Darkness*, the owner's word, so a great boast that trips over something petty. A button hushes him. With less motion asked for he keeps still and the line is there whole; the phone's name page has no room for one.
+- **Where**: `src/titlescene.js` (the picture), `src/blaze.js` (live fire, smoke, sparks: read off the clock, no store of particles,
+  still when the system asks for less motion), `src/title.js` (name, bell, pages); painters `tools/art/title/lord.mjs` (Velscour, on the
+  forge of the prologue's face), `scene.mjs` (sky, ring, city, crags, banner), `straker.mjs`. Bake: `node tools/art/title.mjs assets/title`.
+- **The V**: `tools/art/heraldry_horned.mjs`. Only the title bears it. The other 111 are for later sessions, an area at a time, by
+  [the V's handoff](VELSCOUR_V_HANDOFF.md) (`node tools/v_marks.mjs` counts them).
+- **The critics**, four rounds on the picture and two on his turning head and the mutters: both approved it at 9.5.
+- **Left over**: Straker's brow and eye can still pass for spectacles at phone size (his brow is a shade browner here than in the game; his head is the
+  owner's, so no more was done); the lit gables by the left fire are evenly spaced; the 47 px V's ring has a few loose thorns; while a journey is taken up one
+  flame can stand very tall and a rag of another hang torn; at 1280x720 his slip on the smaller pages has no room for his name.
+  Not tested on a real Xbox or iPhone, and the sound was not judged by ear.
+
 ### The Wayrings, the map they are used by, and the surveyor's charts · 22 December 2026
 The owner's order: the teleporter made cooler, only the platform he stands on and **nothing standing behind it**; a glow with
 particles while he chooses, then a storm that swirls up round him till he blinks out, and the reverse where he lands; the list
@@ -1335,7 +1358,8 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
 
 * The road gate is passed THROUGH: a front-layer near jamb hides him as he steps off the drawbridge, and the
   portcullis hangs out of its slot in the gateway head with solid points (tile 145,6). Never paint a gate on a back wall.
-* **The title screen was remade round the owner's logo** (gold blackletter under a cracked bell in black ironwork):
+* (**Its picture was replaced on 23 December 2026**: see the head of this file. What follows is how the logo is made, which still holds, and the fog it had.)
+  **The title screen was remade round the owner's logo** (gold blackletter under a cracked bell in black ironwork):
   `tools/art/title.mjs` reads `tools/art/title/source.png`, keys out the paper, brings it down to two sizes and sets
   every pixel on the gold, iron or plum ramp (the bell's crack and the rule's stones are keyed by hand), and paints the
   cold glow and the fog banks; `src/title.js` loads `assets/title/*.png` itself, before `art.json`. No castle. The page

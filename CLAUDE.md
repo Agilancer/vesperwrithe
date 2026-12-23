@@ -47,9 +47,16 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   It must report `no console errors`. Check a phone-sized run too: `... 844 390` with `touch=1`.
 - A `//` comment goes at the END of its line: set in the middle it takes the code after it along. `node tools/check_comments.mjs` must report 0 faults.
 - Nothing from the old 3D game comes back, in code, art or layout. The title screen is pixel art drawn on the game
-  canvas (`src/title.js`): the owner's logo (`tools/art/title/source.png`, brought onto the master ramps by
-  `tools/art/title.mjs` into `assets/title/`) alone in fog and a cold light, no castle behind it; it waits for any
-  button ("Press any button to start", the bell tolls) before it shows the journeys.
+  canvas (`src/title.js` the name, the bell and the journeys; `src/titlescene.js` the picture behind them): the owner's logo
+  (`tools/art/title/source.png`, brought onto the master ramps by `tools/art/title.mjs` into `assets/title/`; never redraw its
+  lettering) before Velscour (`tools/art/title/lord.mjs`), the sun he put out hung between his horns, Phobos burning at his
+  breast, Straker on the crag at the left (the game's own head and coat, `tools/art/title/straker.mjs`), and Velscour's banner with the new V at the right. No
+  castle behind the name. It waits for any button ("Press any button to start", the bell tolls, the name breaks up and his face
+  comes out of the dark) before it shows the journeys. His eyes blink; he looks straight out, then to one side, then to the other, and now and then mutters something
+  (`src/glower.js`: his looks, his timing, every line he has, by page; five heads painted in `tools/art/title/lord.mjs`, `POSES`; a new line is a
+  boast that trips over something petty, 50 letters at most, and `tools/test_lore.mjs` reads them all). The fire, smoke and sparks are live (`src/blaze.js`:
+  shapes read off the clock, nothing baked and no list of particles; they stand still when the system asks for less motion).
+  Bake with `node tools/art/title.mjs assets/title`.
 - Every built doorway holds a door (`src/doorkinds.js` says which kind; `src/doors.js` swings it; pictures painted by
   `tools/art/door.mjs`). SHUT, a door is only ever its edge: a flat 2D side view. It becomes a 3D slab (three.js)
   only while it swings, and it swings only when he WALKS INTO it (never when he just faces it); it then stands open while he stays by it, and shuts when he walks back away from it or once he is through.
@@ -100,7 +107,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   gold on black, blood on black for war; never gold on blue; look: `node tools/art/heraldry.mjs <out dir>`). A statue is a
   statue knight (`statueKnight` in `tools/art/panels/_statue.mjs`: this game's horned knights in stone, iron or bronze on
   a real plinth, the shield cut in the statue's own stuff), never a figure of flat fills. Velscour's ground only: no V in
-  Bellmourn or the Gallowswood.
+  Bellmourn or the Gallowswood. **He has a new V** (the owner's, 23 December 2026: two horned blades, steel on blood red,
+  `tools/art/heraldry_horned.mjs`): so far only the title screen bears it, and the rest are to be changed an area at a time, when
+  the owner asks, by `docs/VELSCOUR_V_HANDOFF.md` (examples, sizes, what to bake); `node tools/v_marks.mjs` lists every one left.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). A boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
