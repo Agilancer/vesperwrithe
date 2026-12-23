@@ -4,15 +4,15 @@
 //           of his chest, hangs there, and comes home to the cuff. Duck it, or be out of its reach; the shade can only wait for it
 //   guard   both palms set up before its hood: one light blow lands in them
 import { own, play, rest, begin, set, slow } from './_own.js';
-const HAND = set('shade', 'hand', 4);
+const HAND = set('shade', 'hand', 4), PALE = ['#30608e', '#5290b0', '#94c6d6'];
 // out a hundred px, slower and slower, and back to the one that threw it
 const fly = (s, F) => {
   const e = s.from; if (!e || e.dead || e.dying || e.fist !== s) { s.dead = true; return; }
-  if (s.t < 34) { s.vx *= 0.945; return; } const tx = e.x + e.face * 22, ty = e.y - 42, d = Math.hypot(tx - s.x, ty - s.y) || 1, v = Math.min(4.2, 0.5 + (s.t - 34) * 0.16); if (d < 8) { s.dead = true; e.home = true; return; } s.vx = ((tx - s.x) / d) * v; s.vy = ((ty - s.y) / d) * v;
+  if (s.t < 34) { s.vx *= 0.945; return; } if (s.t === 34) F.sfx('creak'); if (s.t < 40) { s.vx = s.vy = 0; s.frames = [HAND[3]]; return; } s.frames = HAND; const tx = e.x + e.face * 22, ty = e.y - 42, d = Math.hypot(tx - s.x, ty - s.y) || 1, v = Math.min(4.2, 0.5 + (s.t - 40) * 0.16); if (d < 8) { s.dead = true; e.home = true; return; } s.vx = ((tx - s.x) / d) * v; s.vy = ((ty - s.y) / d) * v;
 };
 export default own('shade', {
   ring: 'step', fell: 'groan', lands: 'step', wide: 16, guard: { odds: 0.26, r: 58, cd: [260, 380] },
-  each(e, F) { if (e.fist && (e.fist.dead || (e.state !== 'hurl' && e.state !== 'empty'))) { if (e.state !== 'empty') e.fist.dead = true; e.fist = null; } },
+  each(e, F) { if (e.fist && (e.fist.dead || (e.state !== 'hurl' && e.state !== 'empty'))) { if (e.state !== 'empty' && !e.fist.dead) { e.fist.dead = true; F.debris(e.fist.x, e.fist.y, 6, PALE); } e.fist = null; } },
   ev(e, F, v, x, y) { if (v === 'hurl') { e.home = false; e.fist = F.shoot(e, { x, y, vx: e.face * 5.6, vy: 0, r: 6, ghost: true, pierce: true, token: true, frames: HAND, dur: 4, life: 150, flip: e.face < 0, think: fly }); } },
   grasp(e, F) { slow(e, F, 0.85); if (F.done(e)) rest(e, F, F.irnd(50, 90)); },
   hurl(e, F) { slow(e, F, 0.85); if (F.done(e)) play(e, F, 'empty'); },

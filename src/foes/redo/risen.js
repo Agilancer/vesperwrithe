@@ -7,11 +7,11 @@ import { own, play, rest, begin } from './_own.js';
 export default own('risen', {
   poise: 0.15, ring: 'knock', fell: 'groan', lands: 'thud', wide: 18, guard: { odds: 0.26, r: 56 },
   init(e, F) { if (e.spawned === 'earth') { F.face(e); play(e, F, 'rise'); } },
-  each(e) { e.harmless = e.state === 'rise'; e.straight = e.state === 'rush'; },
+  each(e, F) { const i = F.frame(e), s = e.state; e.flat = s === 'sprawl' && i > 0 && i < 4; e.harmless = s === 'rise' || s === 'rush' || (s === 'sprawl' && i > 0); e.straight = s === 'rush'; }, steady: (e) => e.flat,
   rise(e, F) { if (F.done(e)) rest(e, F, F.irnd(20, 40)); },
   attack(e, F) { if (F.done(e)) rest(e, F, F.irnd(26, 56)); },
   reel(e, F) { if (F.done(e)) { play(e, F, 'rush'); e.run = 0; F.sfx('dash'); } },
-  rush(e, F) { const v = Math.min(2.7, 1.2 + e.tm * 0.2); e.run += v; if (F.step(e, e.face * v) || e.run > 84) { const hit = e.hd; play(e, F, 'sprawl'); e.hd = hit; e.slid = v; } },
+  rush(e, F) { const v = Math.min(2.7, 0.4 + e.tm * 0.12); e.run += v; if (F.step(e, e.face * v) || e.run > 84) { const hit = e.hd; play(e, F, 'sprawl'); e.hd = hit; e.slid = v; } },
   sprawl(e, F) { if (e.slid > 0.2) { F.step(e, e.face * e.slid); e.slid *= 0.86; } if (F.done(e)) rest(e, F, F.irnd(50, 90)); },
   free(e, F) {
     const d = Math.abs(F.dx(e)), dy = F.dy(e); if (!e.ground) return; F.face(e);

@@ -63,7 +63,7 @@ export const own = (kind, B, stats = {}, more = {}) => ({
     a = a || {}; if (B.hit) { const r = B.hit(e, dmg, a, F); if (r !== undefined) return r; }
     if (e.state === 'guard' && ahead(e, F) && !goes(a) && !(B.open && B.open(e, a))) { play(e, F, 'jolt'); e.kb = sgn(e.x - F.p.x) * 1.7; F.sfx(B.ring || 'knock'); return false; }
     if (e.hp - dmg <= 0 || (B.steady && B.steady(e, a))) return true;
-    if (B.poise && a.cls !== 'heavy') { e.pz = (e.pz || 0) + dmg; if (e.pz < e.hpMax * B.poise * (FREE[e.state] ? 1 : 2)) return true; e.pz = 0; }   // a scratch does not shake it, and at its blow already, twice as much is needed
+    if (B.poise && e.state !== 'guard' && e.state !== 'jolt' && a.cls !== 'heavy') { e.pz = (e.pz || 0) + dmg; if (e.pz < e.hpMax * B.poise * (FREE[e.state] ? 1 : 2)) return true; e.pz = 0; }   // a scratch does not shake it, and at its blow already, twice as much is needed
     e.tg = null; F.releaseToken(e); if (B.shaken) B.shaken(e, F); play(e, F, 'hurt'); e.kb = sgn(e.x - F.p.x) * (a.cls === 'heavy' ? 2.4 : 1.2); e.cd = Math.max(e.cd, 14); return true;
   },
   die(e, F) { if (B.shell && B.shell(e, F)) { F.releaseToken(e); return false; } F.releaseToken(e); e.tg = null; e.untargetable = false; e.vx = e.kb = 0; e.vy = F.st(e).fly ? 0 : e.vy; play(e, F, 'death'); F.sfx(B.fell || 'thud'); if (B.die) B.die(e, F); return true; },
