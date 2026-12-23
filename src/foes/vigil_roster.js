@@ -19,7 +19,7 @@ const roll = [
   ['ironabbot','The Iron Abbot','keep_9e',680,768,18,88,43,11,110,48,'toll verdict gouge'],
   ['brackenram','Bracken Ram','woods_2',1528,320,27,48,22,6,73,45,'butt toss'],
   ['clamprelic','Reliquary Crab','aqueduct_3e',696,368,25,45,27,8,87,44,'pinch scissors'],
-  ['lanternwyrm','Lantern Wyrm','stacks_23',712,768,17,74,26,9,96,42,'bite flare'],
+  ['lanternwyrm','Lantern Wyrm','stacks_23',1016,768,17,74,26,9,96,42,'bite flare'],
   ['ironrook','Iron Rook','spire_9t',1256,768,16,55,23,8,80,34,'dive fan'],
   ['gravewheel','Gravewheel','boneyards_8',1208,368,23,58,26,8,81,46,'roll mill'],
   ['organmite','Organ Mite','armoury_42',1656,768,25,61,31,10,92,48,'pipe pound'],
