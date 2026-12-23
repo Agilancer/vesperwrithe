@@ -4,8 +4,8 @@ import { alternate } from '../bosses/selection.js';
 // its cistern, through the gap under the cistern wall, to the Cellar Head. From there the wine: the cask stair, the long cellar,
 // the great cellar and the bottle walk; and the hoist shaft past the giant tun, with the press, the buttery and the salt off it.
 // Under the wine the wet: the sump and the rain cistern's stair; and off it the cold stores, coal, ice, hounds and the
-// butcher's own walk. Every way up is a stair that runs on through the vault into the next room's floor. Every room but the
-// Butcher's own is painted whole at the bake (tools/art/castle/undercroft.mjs, tools/bake_rooms.mjs): what is here is where he
+// butcher's own walk. Every way up is a stair that runs on through the vault into the next room's floor. Every room
+// is painted whole at the bake (tools/art/castle/undercroft.mjs, tools/bake_rooms.mjs): what is here is where he
 // walks and what waits there. Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md.
 import { TILE, T } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks } from '../castle.js';
@@ -180,16 +180,11 @@ const ROOM = {
     K.ent('save', 52, 23, { id: r.id });                             // the last font before him
   },
 };
-// The Butcher's own ground keeps its old stone (its fight is src/bosses, another's work): one long meat-rail gallery a side,
-// hung on chains, the middle of the larder left open.
-const LARDER = (K) => K.skin('vault_herring', 'trap_planks', 'joist_hooks', 2, 0.34).fog().tone(0.72, ['#a98a62', '#8a6a4a', '#5c423e', '#30222a', '#1c1420']).wall('vault_herring', 0, 0, K.W - 1, K.H - 1, 0.8).band('smokehouse', 1, K.W - 2, K.H - 2, { dim: 0.45 }).platKind('stave_cradle')
-    .prop('extras/pier_brick', 5, K.H - 2).prop('extras/pier_brick', K.W - 5, K.H - 2).prop('coal_brazier', 7.5, K.H - 2).prop('coal_brazier', K.W - 7.5, K.H - 2);
-
 export function buildUndercroft(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   buildRoom(r); const K = kit(r);
-  if (r.kind === 'boss') { if (!alternate) { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); } return LARDER(K); }
+  if (r.kind === 'boss') { if (!alternate) { for (let i = 0; i < r.g.length; i++) if (r.g[i] === T.PLAT) r.g[i] = T.AIR; r.plat(6, 20, r.h - 8); r.plat(r.w - 21, r.w - 7, r.h - 8); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); } r.noPlate = true; beyond(r, {}); return; }   // the Butcher's own ground: a long meat gallery a side, hung on chains, the middle of the larder left open. It is painted whole like the rest; its fight is src/bosses/undercroft.js
   r.noPlate = true; if (r.w === 40) lowVault(r, K, r.kind === 'secret' ? 5 : 4); beyond(r, { wet: r.kind === 'warp' ? 1 : 0 });
 }
 // The Undercroft's own changes to the castle's plan: four doors between cellars that stand wall to wall, so its branches
