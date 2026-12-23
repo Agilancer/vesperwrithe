@@ -287,7 +287,7 @@ const ROOM = {
 ;
     K.prop('bgobj/mnb_cage_block', 29, 37.5, { dim: 0.55 }).prop('bgobj/mnb_cage_block', 51, 37.5, { dim: 0.6 });
     K.solid(18, 14, 61, 14); for (let x = 18; x <= 61; x++) r.bm[14 * r.w + x] = 3;
-    r.bridge = { x0: 18 * TILE, x1: 62 * TILE, y: 14 * TILE };
+    r.bridge = { x0: 18 * TILE, x1: 62 * TILE, y: 14 * TILE, old: 1 };   // (old: its boards sag, and three are gone)
     K.prop('extras/ex_pit_coping_end', 17, 14).prop('extras/ex_pit_coping_end', 62, 14).prop('sf_lamp_post', 10, 14).prop('sf_lamp_post', 70, 14).prop('sf_chain_stake', 14, 14).prop('extras/ex_king_pole', 4, 14)
       .prop('extras/ex_king_pole', 75, 14);
     K.ent('sign', 7, 14, { text: 'THE LION PITS. THE GANTRY IS ROTTEN: IT HOLDS NO MAN FOR LONG. ONLY A RUNNER AT FULL STRIDE IS OVER BEFORE IT GOES.' });
