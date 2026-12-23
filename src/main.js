@@ -47,7 +47,7 @@ import { watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js'
 import { filmTick, filmCamera, drawFilm, filmOut, drawOut } from './cine.js';   // a scene: who says what, and the camera on it
 import { throneWatch } from './throne.js';   // Velscour: the talk on his throne, between his bodies, and when time stops
 import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
-import { castlePlay, castleEnter, castleWatch, drawCastle } from './castlescenes.js';   // whom he meets in the castle, and what is said (src/scenes/)
+import { castlePlay, castleEnter, castleWatch, drawCastle, drawCastleTalk } from './castlescenes.js';   // whom he meets in the castle, and what is said (src/scenes/)
 import { keepEnter, keepWatch, drawKeepGate, drawKeepFront } from './keepgate.js';   // the castle's own gate: its portcullis, and the scene before it
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
@@ -397,7 +397,7 @@ function paint(bare) {
   drawWoodNear(w, cx, cy);         // a leaf or two close to the eye
   drawLayer(w, 'front', cx, cy);
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
-  drawTownTalk(w, cx, cy);      // what the folk of Bellmourn say
+  drawTownTalk(w, cx, cy); drawCastleTalk(w, cx, cy);      // what the folk of Bellmourn say; and those who stayed where he met them in the castle
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { let n = darkPools(cx, cy); const light = G.save.abil.lantern, R = light ? 130 : 46;
     if (G.art?.air?.glow) { POOL[n++] = G.player.x - cx; POOL[n++] = G.player.y - 30 - cy; POOL[n++] = R; gloom(w, G.ww, G.wh, POOL, n, light ? 0.5 : 0.8); }   // (a room painted whole: src/gloom.js)

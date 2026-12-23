@@ -12,11 +12,11 @@
 // lean: how much of the slip lies to the west of him, jaw(k), shout(loud), head(C) → [x, y, w, h]: where his face is, which nobody else's
 // slip is laid over } }. G.close: seen from near by, though a lord is awake.
 // Any button hurries a line. MENU (or a finger on the word) skips to the next ['mark'], or to the end: every ['do'] between is still
-// done, so the world is left as the scene would have left it. o.long: a film of many chapters: a button ends a silence as well (not one marked still), and
+// done, so the world is left as the scene would have left it. o.quick: a button ends a silence as well (not one marked still). o.long: a film of many chapters: a button ends a silence as well (not one marked still), and
 // MENU (or the word) held skips the whole of it, and the word is only there at first and after a press. C.noSkip: the word is put away for a while (the dark is to be dark).
 import { G, clamp } from './state.js';
 import { force, rawHeld, taps, pressing, label, touchActive } from './input.js';
-import { duck, speak, sfx } from './audio.js';
+import { duck, speak, sfx, mum } from './audio.js';
 import { read, readW, text, textW, wrap, sentence } from './font.js';
 import { veil } from './assets.js';
 
@@ -49,16 +49,16 @@ export function filmTick() {
   if (G.cine !== C) return; if (C.o.tick) C.o.tick(C); if (G.cine !== C) return;
   C.t++; const s = step(C); if (C.i >= C.steps.length) { stop(C); return; }
   if (!s || s[0] === 'mark') { next(C); return; }
-  if (s[0] === 'wait') { if (C.t >= s[1] || (any && C.o.long && !s[2] && C.t > 6)) next(C); }
+  if (s[0] === 'wait') { if (C.t >= s[1] || (any && (C.o.long || C.o.quick) && !s[2] && C.t > 6)) next(C); }
   else if (s[0] === 'do') { s[1](C); if (G.cine === C) next(C); }
   else if (s[0] === 'till') { if (s[1](C, C.t) || C.t >= (s[2] || 900)) next(C); }
   else if (s[0] === 'walk') { const x = typeof s[1] === 'function' ? s[1](C) : s[1], d = x - p.x; if (Math.abs(d) < 4 || C.t > (s[2] || 420)) { p.vx = 0; next(C); } else { C.hop = Math.max(0, (C.hop || 0) - 1); if (p.onGround && C.t > 8 && !C.hop && Math.abs(p.x - (C.px ?? 1e9)) < 0.2) C.hop = 22; C.px = p.x; force({ [d > 0 ? 'right' : 'left']: true, jump: C.hop > 6 }); } }   // (something stands in his way: he goes over it)
   else if (s[0] === 'say') tickSay(C, s, any);
 }
 function skip(C) {
-  hush(C); C.skipping = true; sfx('tick');
-  while (C.i < C.steps.length) { const s = step(C); if (s && s[0] === 'mark') { next(C); break; } if (s && (s[0] === 'do' || (s[0] === 'say' && s[3]))) { if (s[0] === 'do') { if (C.t === 0 || true) s[1](C); } else { if (s[3].on && !(C.t > 0)) s[3].on(C); if (s[3].off) s[3].off(C); } if (G.cine !== C) return; } if (s && s[0] === 'walk' && G.player) { G.player.vx = 0; if (s[3]) G.player.x = typeof s[1] === 'function' ? s[1](C) : s[1]; } next(C); }
-  C.skipping = false; C.t = 0;
+  hush(C); C.skipping = true; sfx('tick'); mum(true);
+  while (C.i < C.steps.length) { const s = step(C); if (s && s[0] === 'mark') { next(C); break; } if (s && (s[0] === 'do' || (s[0] === 'say' && s[3]))) { if (s[0] === 'do') { if (C.t === 0 || true) s[1](C); } else { if (s[3].on && !(C.t > 0)) s[3].on(C); if (s[3].off) s[3].off(C); } if (G.cine !== C) { mum(false); return; } } if (s && s[0] === 'walk' && G.player) { G.player.vx = 0; if (s[3]) G.player.x = typeof s[1] === 'function' ? s[1](C) : s[1]; } next(C); }
+  mum(false); C.skipping = false; C.t = 0;
 }
 const VOWEL = /[AEIOUY]/;
 function tickSay(C, st, any) {
@@ -102,11 +102,13 @@ function slip(ctx, S, w, tx, ty, A, faces = []) {
   const L = S.lines, W = Math.max(textW(name) + 4, ...L.map((l) => readW(l))) + 14, H = L.length * 11 + 19;
   let x = side === 'left' ? tx - W - 10 : side === 'right' ? tx + 10 : tx - W * (w.lean ?? 0.46), y = side === 'up' ? ty - H - 5 : side === 'down' ? ty + 5 : ty - H * 0.5; x = Math.round(clamp(x, A.l, Math.max(A.l, A.r - W))); y = Math.round(clamp(y, A.t, Math.max(A.t, A.b - H)));
   // clear of everybody else's face: to one side of it while the slip still hangs over whoever speaks, or else over the top of it
-  for (const [fx, fy, fw, fh, own] of faces) { if (x >= fx + fw + 2 || x + W <= fx - 2 || y >= fy + fh + 1 || y + H <= fy - 2) continue;
+  const on = ([fx, fy, fw, fh]) => !(x >= fx + fw + 2 || x + W <= fx - 2 || y >= fy + fh + 1 || y + H <= fy - 2);
+  for (const f of faces) { const [fx, fy, fw, , own] = f; if (!on(f)) continue;
     const L2 = Math.round(fx - W - 3), R2 = Math.round(fx + fw + 3), ok = (q) => side === 'up' && q >= A.l && q + W <= A.r && (own || (tx > q + 6 && tx < q + W - 6));   // (his own: there was no room over his head)
     if (ok(L2)) x = L2; else if (ok(R2)) x = R2; else y = Math.max(A.t, Math.round(fy - H - 5)); }
+  if (faces.some(on)) y = Math.max(A.t, Math.round(Math.min(...faces.filter(on).map((f) => f[1])) - H - 5));   // (out of one's way and into another's: over them all)
   if (loud) { y += Math.round((Math.random() - 0.5) * (loud + 1)); if (loud === 2) x += Math.round((Math.random() - 0.5) * 3); }
-  veil(ctx, x, y, W, H, INK, G.cine && G.cine.o.day ? 16 : 14);   // (by daylight the slip lets nothing through)
+  veil(ctx, x, y, W, H, INK, G.cine && (G.cine.o.day || G.cine.o.solid) ? 16 : 14);   // (by daylight the slip lets nothing through)
   ctx.fillStyle = rule; ctx.fillRect(x, y, W, 1); ctx.fillRect(x, y + H - 1, W, 1); ctx.fillRect(x, y + 10, textW(name) + 10, 1);
   if (side === 'up') { const ax = clamp(Math.round(tx), x + 8, x + W - 9); if (y + H < ty + 4) { ctx.fillRect(ax - 2, y + H, 5, 1); ctx.fillRect(ax - 1, y + H + 1, 3, 1); ctx.fillRect(ax, y + H + 2, 1, 2); } }
   else if (side === 'down') { const ax = clamp(Math.round(tx), x + 8, x + W - 9); ctx.fillRect(ax - 2, y - 1, 5, 1); ctx.fillRect(ax - 1, y - 2, 3, 1); ctx.fillRect(ax, y - 4, 1, 2); }

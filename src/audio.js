@@ -12,8 +12,9 @@ export function unlock() {
   if (song) start(song);   // a track asked for before the first touch (the title's) starts with it
 }
 const env = (g, t, a, d, peak) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
-function tone(type, f0, f1, dur, vol, o = {}) { if (!ac) return; const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), g = ac.createGain(); osc.type = type; osc.frequency.setValueAtTime(f0, t); if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, o.a || 0.005, dur, vol); osc.connect(g); g.connect(o.out || sfxGain); osc.start(t); osc.stop(t + dur + 0.05); }
-function noise(dur, vol, f0, f1, q = 1, type = 'bandpass', at = 0) { if (!ac) return; const t = ac.currentTime + at, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, 0.004, dur, vol); s.connect(fl); fl.connect(g); g.connect(sfxGain); s.start(t, Math.random()); s.stop(t + dur + 0.05); }
+let MUM = false; export const mum = (on) => { MUM = on; };   // (a scene being skipped: everything it does is done in one tick, and none of it is heard)
+function tone(type, f0, f1, dur, vol, o = {}) { if (!ac || MUM) return; const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), g = ac.createGain(); osc.type = type; osc.frequency.setValueAtTime(f0, t); if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, o.a || 0.005, dur, vol); osc.connect(g); g.connect(o.out || sfxGain); osc.start(t); osc.stop(t + dur + 0.05); }
+function noise(dur, vol, f0, f1, q = 1, type = 'bandpass', at = 0) { if (!ac || MUM) return; const t = ac.currentTime + at, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, 0.004, dur, vol); s.connect(fl); fl.connect(g); g.connect(sfxGain); s.start(t, Math.random()); s.stop(t + dur + 0.05); }
 const SFX = {
   swing: () => noise(0.16, 0.34, 900, 4200, 1.4), swingHeavy: () => { noise(0.3, 0.42, 300, 2600, 1.1); tone('sine', 120, 60, 0.2, 0.2); }, stab: () => noise(0.09, 0.3, 2400, 6000, 2),
   hit: () => { noise(0.1, 0.5, 700, 180, 0.8, 'lowpass'); tone('square', 180, 60, 0.09, 0.22); }, squelch: () => { noise(0.22, 0.55, 500, 90, 3, 'lowpass'); noise(0.12, 0.25, 1800, 400, 6, 'bandpass', 0.03); tone('sine', 90, 40, 0.2, 0.3); },
@@ -68,7 +69,7 @@ const SFX = {
   wheel: () => { tone('sawtooth', 96, 130, 0.5, 0.05, { a: 0.08 }); noise(0.5, 0.06, 900, 1400, 8, 'bandpass'); noise(0.35, 0.1, 240, 120, 1, 'lowpass', 0.1); },
   drain: () => { noise(2.2, 0.26, 600, 140, 0.8, 'lowpass'); noise(1.6, 0.08, 2400, 900, 2, 'bandpass', 0.2); tone('sine', 55, 42, 1.6, 0.24); },
 };
-export const sfx = (name) => { if (ac && SFX[name]) SFX[name](); };
+export const sfx = (name) => { if (ac && !MUM && SFX[name]) SFX[name](); };
 // The music drawn down under a scene and let back up (src/gatescene.js): k of its level, over about t seconds.
 export function duck(k = 1, t = 0.6) { if (!ac) return; const now = ac.currentTime; musicGain.gain.cancelScheduledValues(now); musicGain.gain.setTargetAtTime(opts.music * 0.5 * k, now, Math.max(0.01, t / 3)); }
 // A voice for a scene: every other letter of a line is a short grunt, a reed's buzz through the two formants of that

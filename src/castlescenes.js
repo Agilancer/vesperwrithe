@@ -6,10 +6,11 @@
 //   when(save, seen)  may it be played yet            after: '<area>'   that area's lord has fallen
 //   near: 120         how close he comes (px)         man: -56          the dx he walks to            mid: 20   the dx the view stands on
 //   who: { KEY: what stands there }                   lamp: [dx, look]  Gribb's machine stands there, dark (look: 1 it throws on past the stage, -1 back)
-//   flat: 1 or -1     it always faces east, or west   give(save)        what he comes away with }
+//   flat: 1 or -1     it always faces east, or west   give(save, { found, grant })   what he comes away with   dim: 0.5   how far the room goes down behind a sending (1)
+//   stay: { KEY: 'WHAT IS SAID' or null }   who is still there when it is over, and whenever he comes back, until until(seen); a word from them as he goes by }
 // WHO: { f: 'ormolu' } one of the castle's folk | { foe: 'squire' } one of the game's foes, no danger until it is let loose | { prop: 'crate' } a picture of
 //   `sceneprops` | { ent: 'npc' } somebody the room has already; with at: dx, face: -1 toward him (the rule) or 1 away, clip, hide: 1 not there yet, up: px off the
-//   floor, name, voice, as: the entry of cast.js that speaks for it, dead: 1 lying as its death left it, safe: 1 it can never be made to fight.
+//   floor, lit: 1 a lantern, that the dark draws back from, flip: 1 a picture that turns about with the stage (-1: painted the other way round), name, voice, as: the entry of cast.js that speaks for it, dead: 1 lying as its death left it, safe: 1 it can never be made to fight.
 // dx is measured from the middle of the stage toward the FAR side: he stands at -56, they at 0 and beyond. If he comes from the east all of it is turned about.
 // K, given to script(): `kit` below. A scene is played once a journey (save.loreSeen['sc_<id>']). The room's own foes near the stage stand off until it has been
 // played, and are back half a minute after. Only in a journey begun or taken up at the title, or by ?play=new&scene=<id> (&from=-1: from the east), which sets him
@@ -17,10 +18,12 @@
 import { G, storeSave } from './state.js';
 import { TILE, ROOMS } from './rooms.js';
 import { ART, need, draw, veil, atlasMeta } from './assets.js';
+import { balloon } from './folk.js';
 import { sfx, voice } from './audio.js';
 import { film, STRAKER } from './cine.js';
 import { spawnAt, drawEnemies, zAnim } from './enemies.js';
 import { roomLv } from './castle.js';
+import { found, grant } from './magic.js';
 import * as L from './sending.js';
 import { CAST, FOLK, foeVoice } from './scenes/cast.js';
 import { SCENES } from './scenes/index.js';
@@ -39,11 +42,14 @@ const due = (s) => s.room === G.room.id && (TRY ? TRY === s : !seen(s.id) && (!s
 
 // called as any room is entered (src/main.js goRoom, passInto), when its foes have been set down
 export function castleEnter() {
-  A = null; if (ON && G.save && G.room && G.player && !G.room.passing) setUp(SCENES.filter(due));
+  A = null; if (!ON || !G.save || !G.room || !G.player || G.room.passing) return; const list = SCENES.filter(due); if (list.length) { setUp(list); return; }
+  const S = SCENES.find((s) => s.room === G.room.id && s.stay && seen(s.id) && !(s.until && s.until(seen))); if (S) { A = stage(S); A.state = 'done'; remain(); wants(); }   // (nothing new: but somebody may still be there)
 }
+const stage = (S) => { const p = G.player, x = S.at[0] * TILE + 8; return { S, x, y: S.at[1] * TILE, d: S.flat || (p.x <= x ? 1 : -1), m: new Map(), off: [], state: 'wait', Q: Object.assign(L.sending(), { clear: true }), lamp: null, dim: 0, T: 0, mid: S.mid ?? 20 }; };
+function remain() { const W = A.S.who || {}, last = A.S.last || {}; A.d = A.S.flat || 1; for (const [k, say] of Object.entries(A.S.stay)) { const o = { ...W[k], ...last[k], hide: 0 }; stand(k, o); A.m.get(k).word = say; } }
 function setUp(list) {   // the nearest of them to him is made ready (the foot of the Throne Spire has two)
   const p = G.player, off = (s) => Math.abs(s.at[0] * TILE + 8 - p.x) + Math.abs(s.at[1] * TILE - p.y), S = list.sort((a, b) => off(a) - off(b))[0]; if (!S) return;
-  const x = S.at[0] * TILE + 8, y = S.at[1] * TILE; A = { S, x, y, d: S.flat || (p.x <= x ? 1 : -1), m: new Map(), off: [], state: 'wait', Q: L.sending(), lamp: null, dim: 0, T: 0, mid: S.mid ?? 20 }; A.Q.clear = true;
+  A = stage(S); const { x, y } = A;
   const by = (e) => Math.abs(e.x - x) < FAR && e.y - y > -230 && e.y - y < 100; A.off = (G.slots || []).filter(by); G.slots = (G.slots || []).filter((s) => !by(s)); G.enemies = G.enemies.filter((e) => e.boss || !by(e));
   set(); wants();
 }
@@ -53,7 +59,8 @@ function stand(k, o) {
   const a = { k, o, x: A.x + A.d * (o.at || 0), y: A.y - (o.up || 0), face: A.d * (o.face || -1), clip: o.clip || 'idle', then: o.clip || 'idle', t: (k.charCodeAt(0) * 37) % 90, on: !o.hide, to: null, prop: o.prop || null };
   if (o.ent) a.ent = G.ents.find((e) => e.type === o.ent) || null; if (a.ent) { a.x = a.ent.x; a.y = a.ent.y; a.ent.met = true; }   // (he says nothing of his own till this has been played)
   if (o.foe) { const n = G.enemies.length; a.e = spawnAt(o.foe, a.x, a.y, roomLv(G.room)); G.enemies.length = n; }   // (made as any foe is, and taken out of the fight)
-  if (o.dead) { a.still = true; a.t = 9999; }
+  if (o.lit) { const own = A; G.lights.push({ x: a.x, y: a.y - 12, cy: a.y - 12, big: 1, a: 0.45, ent: { get broken() { return A !== own; } } }); }
+  if (o.dead) { a.still = true; a.t = 9999; a.lie = true; }
   A.m.set(k, a);
 }
 function wants() {   // every picture it will want, asked for as he comes in: true when they are all here
@@ -65,32 +72,37 @@ function wants() {   // every picture it will want, asked for as he comes in: tr
 const folkClip = (a) => { const M = atlasMeta(FOLK[a.o.f]), w = M && M.who && M.who[a.o.f]; return w ? w[a.clip] || w.idle : null; };
 const foeClip = (e, clip) => { if (e.fam) { const T = ART.atlases[e.atlas]; return T && T.kinds && T.kinds[e.kind] ? T.kinds[e.kind][clip] : null; } const K = ART.atlases.zombie.kinds[e.kind]; return K ? zAnim(K, { ...e, state: clip }) : null; };
 const lenOf = (c) => (Array.isArray(c.dur) ? c.dur.reduce((s, d) => s + d, 0) : c.dur * c.frames.length);
+const heldAt = (c) => { if (!Array.isArray(c.dur)) return lenOf(c) - 1; const i = c.dur.lastIndexOf(Math.max(...c.dur)); return c.dur.slice(0, i + 1).reduce((s, d) => s + d, 0) - 1; };   // (where a clip is held: the end of its longest picture; what comes after that in a death is the body going)
 const setClip = (a, c) => { if (a.clip !== c) { a.clip = c; a.t = 0; } };
 function tickOne(a) {
-  if (a.ent) return; if (!a.still) a.t += a.clip === 'walk' ? a.pace || 1 : 1; if (a.nod > 0) a.nod--;
+  if (a.ent) { if (A.state !== 'done') a.ent.met = true; return; } if (!a.still) a.t += a.clip === 'walk' ? a.pace || 1 : 1; if (a.nod > 0) a.nod--;
   if (a.fall) { a.fall.v += 0.3; a.y += a.fall.v; if (a.y >= a.fall.y) { a.y = a.fall.y; if (a.fall.sound) sfx(a.fall.sound); a.fall = null; } }
-  const c = a.e ? foeClip(a.e, a.clip) : a.o.f ? folkClip(a) : null;
+  const c = a.e ? foeClip(a.e, a.clip) : a.o.f ? folkClip(a) : null; if (a.lie && c) { a.t = heldAt(c); a.lie = false; }
   if (a.to !== null) { const v = a.v || ((c && !a.e && c.move) || 0.8) * (a.pace || 1), d = a.to - a.x; if (Math.abs(d) <= v) { a.x = a.to; a.to = null; if (a.end) a.face = a.end; if (a.gone) a.on = false; setClip(a, a.then); } else { a.face = Math.sign(d) * (a.back ? -1 : 1); setClip(a, a.gait || 'walk'); a.x += Math.sign(d) * v; } }
-  else if (c && a.once && a.t >= lenOf(c)) { if (a.once === 'hold') { a.still = true; a.t = lenOf(c) - 1; a.once = null; } else if (a.said) a.t = 0; else { a.once = null; setClip(a, a.then); } }
+  else if (c && a.once === 'hold' && a.t >= heldAt(c)) { a.still = true; a.t = heldAt(c); a.once = null; }
+  else if (c && a.once && a.t >= lenOf(c)) { if (a.said) a.t = 0; else { a.once = null; setClip(a, a.then); } }
   if (a.e) { const e = a.e; e.x = a.x; e.y = a.y; e.face = a.face; e.state = e.fam ? 'idle' : a.clip; e.anim = a.clip; e.at = a.t; e.lx = a.x; }
 }
 function tick() {
-  const Q = A.Q, M = A.lamp; A.T++; for (const a of A.m.values()) if (a.on || a.to !== null) tickOne(a); L.sendTick(Q);
+  const Q = A.Q, M = A.lamp; A.T++; if (A.state === 'play' && G.player.pose) G.player.pose.t++; for (const a of A.m.values()) if (a.on || a.to !== null) tickOne(a); L.sendTick(Q);
   if (Q.man) { const m = Q.man; if (m.ice) m.t = m.ice; if (m.dead) { m.out = Math.min(1, m.out + 0.07); if (m.out >= 1) Q.man = null; } else if (m.in < 1) { m.in = Math.min(1, m.in + 0.03); if (A.T % 7 === 0) L.crackle(); } }
   if (Q.two) { const m = Q.two; L.manTick(m); if (m.dead) { m.out = Math.min(1, m.out + 0.07); if (m.out >= 1) Q.two = null; } else m.in = Math.min(1, m.in + 0.03); }
   if (Q.big) { Q.melt = (Q.melt || 0) + ((Q.meltT || 0) - (Q.melt || 0)) * 0.012; Q.head = 1; Q.lum = Math.min(1, (Q.lum || 0) + 0.03); } else if (Q.head > 0) { Q.shut = Math.min(1, Q.shut + 0.07); if (Q.shut >= 1) { Q.head = 0; Q.lum = 0; } }
-  const lit = (Q.man && !Q.man.dead) || Q.big || A.burn; Q.rays += ((lit ? 1 : 0) - Q.rays) * 0.16; if (Q.rays < 0.03) Q.rays = 0; A.dim += ((lit ? 1 : 0) - A.dim) * 0.08;
+  const lit = (Q.man && !Q.man.dead) || Q.big || (A.burn && !A.cap); Q.rays += ((lit ? 1 : 0) - Q.rays) * 0.16; if (Q.rays < 0.03) Q.rays = 0; A.dim += ((lit ? 1 : 0) - A.dim) * 0.08;
   if (M) { M.lit = lit; if (M.next > 0) M.next--; if (M.jolt > 0) M.jolt--; }
 }
 // called every tick of ordinary play (src/main.js)
 export function castleWatch() {
   if (!A) return; tick(); const p = G.player, S = A.S; if (!p || p.dead) return;
   if (A.state === 'done' && A.T % 30 === 0 && Math.abs(p.x - A.x) > 420) { const more = SCENES.filter((s) => due(s) && Math.abs(s.at[0] * TILE + 8 - p.x) > FAR); if (more.length) { setUp(more); return; } }
+  if (A.state === 'done' && S.stay && p.onGround) for (const [k, say] of Object.entries(S.stay)) { const a = A.m.get(k); if (!a || !a.on || a.to !== null) continue; const n = Math.abs(p.x - a.x); if (!say || A.T < 240 && !a.word) continue; if (n > 200) a.greeted = false; else if (n < 62 && !a.greeted && Math.abs(p.y - a.y) < 30) { a.greeted = true; a.say = { text: typeof say === 'function' ? say(G.save, seen) : say, t: 0, life: 200, x: a.x, y: a.y + 18 }; } }
+  for (const a of A.m.values()) if (a.say && ++a.say.t > a.say.life) a.say = null;
   if (A.state === 'done') { if (p.atk) for (const a of A.m.values()) if (a.e && a.on && a.to === null && !a.o.safe && (a.x - p.x) * p.face > -10 && Math.abs(a.x - p.x) < 54 && Math.abs(a.y - p.y) < 50) loose(a); return; }   // (strike one that only talked, and he is a foe like any other)
   if (A.state !== 'wait') return;
   if (!S.flat && (p.x - A.x) * A.d > 420) { A.d = -A.d; set(); }   // (he has come round to it from the other side)
   if (!p.onGround || Math.abs(p.x - A.x) > (S.near || 120) || Math.abs(p.y - A.y) > 26 || p.state === 'hurt' || p.state === 'flinch' || G.rite || G.cut || G.slide || G.lock || G.fade > 0.1 || (G.boss && !G.boss.dead && !G.boss.asleep)) return;
   if (G.enemies.some((e) => !e.dead && !e.dying && !e.asleep && e.awake !== false && Math.abs(e.x - p.x) < 220 && Math.abs(e.y - p.y) < 90)) return;   // what is after him comes first
+  if (G.save.hp < G.save.hpMax * 0.4 && G.ents.some((e) => e.type === 'save')) return;   // (he is limping to the font: that first)
   if (wants()) play();
 }
 function loose(a) { if (!a.e || a.freed) return; a.on = false; a.freed = true; const e = a.e; e.state = e.anim = 'idle'; e.at = 0; e.awake = true; G.enemies.push(e); }
@@ -100,14 +112,14 @@ function play() {
   const man = (q) => [() => (q() ? [q().x, A.y - 72] : [A.x + A.d * 60, A.y - 60]), () => (q() ? [q().x - 13, A.y - 67, 26, 28] : null)];
   Object.assign(cast, { S: { ...STRAKER, lean: east ? 0.62 : 0.38 }, V: L.manCast(...man(() => Q.man), { lean: 0.5 }), V2: L.manCast(...man(() => Q.two), { lean: 0.5 }),
     H: { ...L.headCast(Q, () => { const [x, y] = headAt(), [mx, my] = L.mouthOf(x, y, !east); return [mx - A.d * 4, my - 26]; }), side: east ? 'left' : 'right' }, G: { ...L.GRIBB, at: () => (A.lamp ? [A.lamp.x, A.y - 84] : [A.x + A.d * 150, A.y - 60]) } });
-  film(flat(A.S.script(kit())), { duck: A.S.duck ?? 0.34, tick, cast, end: done, camera: (C) => { const bw = (C.bars * 16) / G.view.k, band = G.wh - 2 * bw, big = Q.head > 0.4 && C.last === 'H' && band < 280; return [A.x + A.d * A.mid, big ? headAt()[1] + 76 + band : A.y + 46, 0.05]; } });
+  film(flat(A.S.script(kit())), { duck: A.S.duck ?? 0.34, quick: true, solid: true, tick, cast, end: done, camera: (C) => { const bw = (C.bars * 16) / G.view.k, band = G.wh - 2 * bw, big = Q.head > 0.4 && C.last === 'H' && band < 280; return [A.x + A.d * A.mid, big ? headAt()[1] + 76 + band : A.y + 46, 0.05]; } });
 }
 const flat = (l) => l.flatMap((q) => (!q ? [] : Array.isArray(q) && (Array.isArray(q[0]) || !q.length) ? flat(q) : [q]));   // (a step of the kit's may be two or three)
 function castOf(a) { const o = a.o, C = CAST[o.as || o.f] || (o.foe ? foeVoice(o.foe) : {}), tall = o.tall || C.tall || (a.e && a.e.fam ? 58 : 64); return { ...C, ...(o.name ? { name: o.name } : {}), ...(o.voice ? { voice: o.voice } : {}), at: () => [a.x, a.y - tall], head: () => (a.on || a.ent ? [a.x - 11, a.y - tall + 3, 22, 24] : null), jaw: (k) => { if (a.e && k > 5) a.nod = 3; } }; }
 function done() {
-  if (!A || A.state !== 'play') return; A.state = 'done'; A.burn = 0; const Q = A.Q, s = G.save, p = G.player; for (const m of [Q.man, Q.two]) if (m) m.dead = true; Q.big = 0; Q.tear = 0; for (const a of A.m.values()) a.said = false;
-  G.enemies = [...A.rest, ...G.enemies]; for (const k of A.freed) loose(A.m.get(k)); for (const q of A.off) { q.e = null; q.armed = false; q.wait = 0; } G.slots.push(...A.off); A.off = [];
-  (s.loreSeen = s.loreSeen || {})['sc_' + A.S.id] = 1; if (A.S.give) A.S.give(s); if (TRY === A.S) TRY = null; p.safe = [p.x, p.y]; storeSave();
+  if (!A || A.state !== 'play') return; A.state = 'done'; G.player.pose = null; A.burn = 0; const Q = A.Q, s = G.save, p = G.player; for (const m of [Q.man, Q.two]) if (m) m.dead = true; Q.big = 0; Q.tear = 0; for (const a of A.m.values()) { a.said = false; a.greeted = true; if (a.ent) a.ent.met = true; }
+  G.enemies = [...A.rest, ...G.enemies]; A.rest = []; for (const k of A.freed) loose(A.m.get(k)); if (A.freed.length) G.graceT = Math.max(G.graceT || 0, G.tick + 40); for (const q of A.off) { q.e = null; q.armed = false; q.wait = 0; } G.slots.push(...A.off); A.off = [];
+  (s.loreSeen = s.loreSeen || {})['sc_' + A.S.id] = 1; if (A.S.give) A.S.give(s, { found, grant }); if (TRY === A.S) TRY = null; p.safe = [p.x, p.y]; storeSave();
 }
 const headAt = () => { const x = A.x + A.d * (A.Q.at ?? 26); return [A.d > 0 ? x : x - L.HEADW, A.y - 262]; };
 
@@ -136,9 +148,12 @@ function kit() {
     // those who stand there
     act: (k, clip, o) => run(() => act(k, clip, o)), rest: (k, clip) => run(() => { const q = who(k); if (q) { q.once = null; q.still = false; q.then = clip; setClip(q, clip); } }),
     show: (k, o = {}) => run(() => { const q = who(k); if (!q) return; q.on = true; if (o.at !== undefined) q.x = at(o.at); if (o.face) q.face = d * o.face; if (o.clip) { q.then = o.clip; setClip(q, o.clip); } if (o.drop) { q.fall = { y: q.y, v: 0, sound: o.sound || 'thud' }; q.y -= o.drop; } }),
+    ice: (clip, t) => run(() => { const m = Q.man; if (m) { m.c = m.then = clip; m.t = t; m.ice = t; } }), thaw: () => run(() => { if (Q.man) Q.man.ice = 0; }), seat: (on = 1) => run(() => { A.seat = on; }), cap: (on = 1) => run(() => { A.cap = on; }),   // (ice: he is held at one picture of a clip; seat: his chair is sent with him; cap: it is still on the lens)
+    // Straker knocked flat (n: how long he lies there), and up again
+    down: (n = 60) => [run(() => { G.player.pose = { anim: 'hurt', t: 0 }; }), ['wait', 7, 1], run(() => { G.player.pose = { anim: 'deathLand', t: 0 }; sfx('thud'); G.shake = Math.max(G.shake, 4); }), ['wait', n]], up: () => [run(() => { G.player.pose = { anim: 'crouch', t: 0 }; }), ['wait', 12, 1], run(() => { G.player.pose = { anim: 'crouchOut', t: 0 }; }), ['wait', 4, 1], run(() => { G.player.pose = null; })],
     hide: (...ks) => run(() => { for (const k of ks) { const q = who(k); if (q) q.on = false; } }), turn: (k, f = -1) => run(() => { const q = who(k); if (q) q.face = d * f; }), swap: (k, prop) => run(() => { const q = who(k); if (q) q.prop = prop; }),
     // one goes to dx: pace (1: a stroll), face when there, then: what is done there; on: the talk goes on meanwhile; gone: out of it on arriving; back: goes backwards
-    walk: (k, dx, o = {}) => [run(() => { const q = who(k); if (!q) return; q.on = true; q.once = null; q.still = q.said = false; Object.assign(q, { to: at(dx), pace: o.pace || 1, v: o.v, gait: o.gait, back: o.back, end: d * (o.face || -1), gone: o.gone, then: o.then || 'idle' }); }), ...(o.on ? [] : [['till', () => !who(k) || who(k).to === null, o.most || 420]])],
+    walk: (k, dx, o = {}) => [run(() => { const q = who(k); if (!q) return; q.on = true; q.once = null; q.still = q.said = false; Object.assign(q, { to: at(dx), pace: o.pace || 1, v: o.v, gait: o.gait, back: o.back, end: d * (o.face || -1), gone: o.gone, then: o.then || 'idle' }); }), ...(o.on ? [] : [['till', () => !who(k) || who(k).to === null, o.most || 420]])],   // (a thing may be walked too: it is drawn along)
     loose: (...ks) => run(() => { A.freed.push(...ks); }),
     // Straker, the view and the room
     face: (f = 1) => run(() => { G.player.face = d * f; }), step: (dx) => ['walk', at(dx)], view: (m) => run(() => { A.mid = m; }), shake: (n = 4) => run(() => { G.shake = Math.max(G.shake, n); }),
@@ -150,15 +165,26 @@ function kit() {
 // ---------------------------------------------------------------- drawn: behind him, before the room's props are done with (src/main.js)
 export function drawCastle(w, cx, cy) {
   if (!A) return; const Q = A.Q, M = A.lamp, [hx, hy] = headAt(), lx = M ? M.x + M.look * 27 - cx : 0, ly = A.y - 44 - cy;
-  if (A.dim > 0.06) veil(w, 0, 0, G.ww, G.wh, '#04030c', Math.round(A.dim * 6));   // the room a shade down, so that he is seen
+  if (A.dim > 0.06) { w.globalAlpha = Math.round(A.dim * 8) / 8 * 0.42 * (A.S.dim ?? 1); w.fillStyle = '#04030c'; w.fillRect(0, 0, G.ww, G.wh); w.globalAlpha = 1; }   // the room a shade down, so that he is seen
   if (M && Q.rays > 0.1) { if (Q.head > 0 && !Q.shut) headRay(w, hx - cx, hy - cy, lx, ly, Q.rays); else for (const m of [Q.man, Q.two]) if (m && !m.dead) L.manRay(w, m.x - cx, A.y - cy, lx, ly); }
-  if (Q.head > 0) L.drawHead(w, Q, hx - cx, hy - cy, A.d < 0); for (const m of [Q.two, Q.man]) if (m) L.drawMan(w, m, m.x - cx, A.y - cy);
-  const props = need('sceneprops'); if (M && props) draw(w, 'sceneprops', M.next > 0 ? 'm_next' : M.lit ? 'm_on' : 'm_off', M.x - cx + (M.jolt ? Math.round(Math.sin(M.jolt * 1.9) * 2) : 0), A.y - cy, M.look < 0);
+  if (Q.head > 0) L.drawHead(w, Q, hx - cx, hy - cy, A.d < 0); const props = need('sceneprops');
+  if (A.seat && Q.man && props) { const m = Q.man; w.globalAlpha = Math.round((m.dead ? 1 - m.out : m.in) * 8) / 8; draw(w, 'sceneprops', 'redchair', m.x - cx, A.y - cy, !!m.flip); w.globalAlpha = 1; }
+  for (const m of [Q.two, Q.man]) if (m) L.drawMan(w, m, m.x - cx, A.y - cy); if (Q.man && Q.man.ice && Q.man.c === 'stamp' && props) draw(w, 'sceneprops', 'rime', Q.man.x - cx, A.y - cy, !!Q.man.flip); if (M && props) draw(w, 'sceneprops', M.next > 0 ? 'm_next' : A.cap ? 'm_cap' : M.lit ? 'm_on' : 'm_off', M.x - cx + (M.jolt ? Math.round(Math.sin(M.jolt * 1.9) * 2) : 0), A.y - cy, M.look < 0);
   const foes = [], all = [...A.m.values()].filter((a) => a.on && !a.ent);
-  if (props) for (const a of all) if (a.prop && !a.o.front) draw(w, 'sceneprops', a.prop, a.x - cx, a.y - cy, false);
+  if (props) for (const a of all) if (a.prop && !a.o.front) { if (a.o.glass) glass(w, a, cx, cy); else draw(w, 'sceneprops', a.prop, a.x - cx, a.y - cy, (a.o.flip || 0) * A.d < 0); }
   for (const a of all) { if (a.e) { foes.push(a); continue; } if (!a.o.f || !need(FOLK[a.o.f])) continue; const c = folkClip(a); if (!c) continue; let t = c.loop && !a.once ? a.t % lenOf(c) : Math.min(a.t, lenOf(c) - 1), i = 0; while (i < c.dur.length - 1 && t >= c.dur[i]) t -= c.dur[i++]; draw(w, FOLK[a.o.f], c.frames[i], a.x - cx, a.y - cy, a.face < 0); }
-  if (foes.length) { const q = G.enemies, s = G.foeShots; G.enemies = foes.map((a) => { a.e.y = a.y - (a.nod > 0 ? 1 : 0); return a.e; }); G.foeShots = []; drawEnemies(w, cx, cy); G.enemies = q; G.foeShots = s; for (const a of foes) a.e.y = a.y; }
+  const rest = A.state === 'play' ? A.rest || [] : [];   // (the room's others, further off, hold still till it is over)
+  if (foes.length || rest.length) { const q = G.enemies, s = G.foeShots; G.enemies = [...rest, ...foes.map((a) => { a.e.y = a.y - (a.nod > 0 ? 1 : 0); return a.e; })]; G.foeShots = []; drawEnemies(w, cx, cy); G.enemies = q; G.foeShots = s; for (const a of foes) a.e.y = a.y; }
   if (props) for (const a of all) if (a.prop && a.o.front) draw(w, 'sceneprops', a.prop, a.x - cx, a.y - cy, false);
+}
+// a word from one who has stayed: over everything, where the folk's own words are drawn (src/main.js)
+export function drawCastleTalk(w, cx, cy) { if (A && !G.cine) for (const a of A.m.values()) if (a.say) balloon(w, a, cx, cy); }
+// a standing glass, and whoever is before it, in it
+function glass(w, a, cx, cy) {
+  const x = Math.round(a.x - cx), y = Math.round(a.y - cy); draw(w, 'sceneprops', a.prop, x, y, false); if (a.prop !== 'glass') return;
+  w.save(); w.beginPath(); w.rect(x - 15, y - 84, 30, 74); w.clip(); w.globalAlpha = 0.5; const p = G.player;
+  for (const b of A.m.values()) { if (!b.on || !b.o.f || Math.abs(b.x - a.x) > 150 || !need(FOLK[b.o.f])) continue; const c = folkClip(b); if (!c) continue; let t = c.loop && !b.once ? b.t % lenOf(c) : Math.min(b.t, lenOf(c) - 1), i = 0; while (i < c.dur.length - 1 && t >= c.dur[i]) t -= c.dur[i++]; draw(w, FOLK[b.o.f], c.frames[i], x + Math.round((b.x - a.x) * 0.3), y - 9, b.face > 0); }
+  w.restore(); draw(w, 'sceneprops', 'glass_on', x, y, false);
 }
 // the right lens's light: from the machine's eye, opening on the whole of his face
 function headRay(w, x, y, lx, ly, k) {

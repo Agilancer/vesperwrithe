@@ -9,21 +9,21 @@ const GOLD = E.gold, SILV = A.silver;
 Object.assign(HEADS, {
   // Lord Peregrine Ormolu: hair that has a man of its own to see to it, a gilt circlet laid in it, the chin well up
   ormolu: { rise: 1, px: `
-    .......3455543...
-    .....345555555543
-    ....3455443445554
-    ...345543323344L.
-    ...3TTtTTTtTTJT..
-    ..3454332llmrrr..
-    ..3454322lLmweL..
-    .34543232ssmllLl.
-    .3454332.asmmlll.
-    .2454322.aasmNMl.
-    .345432...asmmjl.
-    .34543.....asmll.
-    .23454....asmm...
-    ..3432...........
-    ...22............`,
+    .......24455.....
+    .....2455554543..
+    ....245543455554.
+    ....354323454435L
+    ...3TTtTTTtTTJT4.
+    ..2454124llmrrr4.
+    ..3542154lLmweL3.
+    ..3541245ssmllLl.
+    .24521243asmmlll.
+    .3542.242aasmNMl.
+    .3541.32..asmmjl.
+    .2453.2....asmll.
+    ..3542....asmm...
+    ...243...........
+    ....2............`,
     faces: { sad: [9, 5, `
         lmmrr.
         lLswe.` ], shut: [9, 5, `
@@ -144,22 +144,22 @@ Object.assign(HEADS, {
   ondine: { px: `
     ......23443......
     ....2344555432...
-    ...234554443343..
-    ...23443332mmlL..
+    ...234555434432..
+    ...2345432mmmlL..
     ...2344322lmrrr..
-    ...234322lLmweL..
-    ...13332.ssmllLl.
-    ...13432.asmmlll.
-    ....2332.aasmNM..
-    ....1343..asmjl..
-    .....2432..asml..
-    .....1343.asm....
-    ......2432.......
-    ......1343.......
-    .......2431......
-    .......1332......
-    ........TT.......
-    ........23.......` },
+    ...2344312lLmweL.
+    ...23443.assmlLl.
+    ...23443.asmmlll.
+    ...12343.aasmNM..
+    ....23432.asmjl..
+    ....123432.asml..
+    .....2343.asm....
+    ....2343.........
+    ....1343.........
+    ....2432.........
+    ....1343.........
+    ....TTT..........
+    ....234..........` },
   // Harke: a red beard and a dent in his helmet
   harke: { rise: 2, px: `
     ......BCDE.......

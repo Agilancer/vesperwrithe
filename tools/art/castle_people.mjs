@@ -32,10 +32,11 @@ const BOARD = grid(['LLLLLLLLLLLd', 'LllklllkllLd', 'LlkkklllkkLd', 'LllklllllkL
 IT.board = (V, h, z, o) => { V.sprite(BOARD, rnd(h[0] + (o.dx ?? -2)), rnd(h[1] + (o.dy ?? -7)), z - 0.8, G.prop); return null; };
 IT.pencil = (V, h, z, o) => { const u = way(o.a ?? 150); bar(V, add(h, u, -2), add(h, u, 5), 1.2, 1.2, z + 0.4, () => GOLD[3]); return null; };
 // a cow's horn on a cord
-const HORN = grid(['bb........', 'BBb.......', '.WBb......', '.wWBbb....', '..wWWBBb..', '...wwWWBBb', '.....wwWWg', '........gg'], { b: A.horn[2], B: A.horn[3], W: A.ivory[2], w: A.ivory[1], g: GOLD[3] });
+const HORN = grid(['bb................', 'bBb...............', '.bBb............gg', '.bWBb..........gGh', '..bWBb........bGGh', '..bwWBbb.....bWGGh', '...bwWWBbbbbbWWGGh', '....bwwWWBBBWWwGGh', '.....bbwwWWWWwwbGh', '.......bbwwwwbb.gh', '.........bbbb.....'], { b: A.horn[2], B: A.horn[4] ?? A.horn[3], W: A.ivory[3], w: A.ivory[1], g: GOLD[2], G: GOLD[3], h: GOLD[4] });
 IT.horn = (V, h, z, o) => { V.sprite(HORN, rnd(h[0] + (o.dx ?? -3)), rnd(h[1] + (o.dy ?? -4)), z + 0.6, G.prop); return null; };
 // ninety-four keys, or as many as will show
-const RING = grid(['..iiii...', '.i....i..', 'i......I.', 'i......I.', '.i....I..', '..iIII...', '.kk.kk.k.', '.k.gk..k.', '.k.g.k.kk', 'kk.g.k.k.', '.k.gg..k.', '...g.....'], { i: IRON[4], I: IRON[5], k: SILV[2], g: GOLD[3] });
+const RING = grid(['..iiii...', '.i....I..', 'i......I.', 'i......I.', '.i....I..', '..IIII...', '..k..g...', '.kk..gg..', '..k..g...', '..k..g...', '.kk..gg..', '.kk......'], { i: IRON[4], I: IRON[5], k: SILV[3], g: GOLD[3] });
+const RINGS = grid(['iiiii', 'k.k.g', 'k.k.g', 'kkk.g', '..kkg'], { i: IRON[4], k: SILV[2], g: GOLD[2] });
 IT.keys = (V, h, z, o) => { V.sprite(RING, rnd(h[0] - 4 + (o.sw || 0)), rnd(h[1] + (o.dy ?? -1)), z - 0.6, G.prop); return null; };
 // a sack that clinks
 const SACK = grid(['....tt....', '...tsSt...', '....rr....', '...sSSs...', '..sSSSSd..', '.sSSSSssd.', '.sSSSsssd.', 'sSSSssssdd', 'sSSssssddd', '.sssssddd.', '..dddddd..'], { s: A.ash[2], S: A.ash[3], d: A.ash[1], r: WOOD[1], t: A.ash[3] });
@@ -49,10 +50,15 @@ IT.spear = (V, h, z, o) => { const u = way(180 - (o.a ?? 0)), k = -(h[1] + 1.4) 
 // a letter
 IT.letter = (V, h, z, o) => { stamp(V, ['LLLLLL', 'LkkklL', 'LlkkkL', 'LkklrL', 'llllll'], { L: LIN[4], l: LIN[3], k: WOOD[2], r: A.crimson[3] }, h[0] + (o.dx ?? 3), h[1] + (o.dy ?? -2), z + 0.5, G.prop); return null; };
 
+// a sheet on the knee, half written; and what it is being written with
+const SHEET = grid(['...LLLLLL.', '..LLkkkLL.', '..LkkkLLl.', '.LLLkkkLl.', '.LkkkLLLl.', 'LLLLLLLl..', 'lllllll...'], { L: LIN[4], l: LIN[2], k: WOOD[2] });
+IT.sheet = (V, h, z, o) => { V.sprite(SHEET, rnd(h[0] + (o.dx ?? -3)), rnd(h[1] + (o.dy ?? -3)), z + 0.6, G.prop); return null; };
+IT.quill = (V, h, z, o) => { const u = way(o.a ?? 160); bar(V, h, add(h, u, 9), 1.2, 2.4, z + 0.8, (s, uu) => (uu < 2 ? WOOD[2] : s > 0 ? A.ivory[4] : A.ivory[3])); return null; };
+
 // ---------------------------------------------------------------- LORD PEREGRINE ORMOLU
 // The best that can be bought: white enamel over steel, every edge of it gilt, a peacock cape to the heel, a falcon on the
 // breast. (Ormolu is gilt that is not gold.) He stands as if somebody were painting him.
-const WHT = [E.marble[2], E.marble[4], E.marble[6], E.marble[7], A.ivory[4]], ENAM = mat(WHT, 2, [0.22, 0.56, 0.86]), PEA = mat(F.teal, 3), PEAD = mat(F.teal, 2), GAUNT = [A.ivory[0], WHT[1], A.ivory[2], A.ivory[3], A.ivory[4]];
+const WHT = [E.marble[2], E.marble[4], E.marble[5], E.marble[6], E.marble[7]], ENAM = mat(WHT, 2, [0.24, 0.5, 0.78]), PEA = mat(F.teal, 3), PEAD = mat(F.teal, 2), GAUNT = [A.ivory[0], WHT[1], A.ivory[2], A.ivory[3], A.ivory[4]];
 const scab = (V, g) => { const q = surf(g, 2.6, 84, 1.4), a = [q[0] + 2, q[1] - 3], b = [q[0] - 15, q[1] + 22], z = q[2] + 2.4; bar(V, a, b, 3.2, 2.6, z, (s, uu, l) => (uu > l - 3 || uu < 2.4 ? GOLD[s > 0 ? 3 : 4] : s > 0.1 ? F.teal[2] : F.teal[4]), G.small); };
 const hilt = (V, g) => { const q = surf(g, 2.6, 84, 1.4), z = q[2] + 2.6, p = [q[0] + 3, q[1] - 4]; stamp(V, ['..gJg', '..tg.', '.tT..', 'GtG..', '.GGG.', '...GG'], { g: GOLD[4], J: A.jade[4], t: F.teal[2], T: F.teal[4], G: GOLD[4] }, p[0] + 1, p[1] - 2, z, G.small); };
 person('ormolu', {
@@ -84,13 +90,21 @@ person('ormolu', {
     const low = { hn: undefined, hf: undefined, an: [-4, 16], af: [10, 18], elN: 1, handN: 'open', handF: 'open', lean: 5, hd: 8, face: 'sad', hip: [-0.6, -0.6], yaw: 34 }, L = (o) => { const q = P({ ...low, ...o }); for (const k of ['hn', 'hf']) if (q[k] === undefined) delete q[k]; return q; };
     const sad = idle(L({}), { sway: 0.6, rise: 0.6 }), murmur = at([[L({ face: 'talk' }), 6, 0], [L({ face: 'wide', lean: 4 }), 6, 0], [L({ face: 'sad', lean: 5 }), 7, 0], [L({ face: 'talk', lean: 4, hd: 0 }), 7, 0], [L({}), 12, 0]]);
     // sat on the floor with his back against whatever is behind him, his knees up; the sword across them. The cape is under him
-    const SIT = { hip: [-8, -28.6], lean: -13, yaw: 40, yawP: 26, fn: [15, ANK, -6], ff: [20, ANK, -2], hn: [7, -17], hf: [13, -19], elN: 1, handN: 'open', handF: 'open', hd: 0, noScab: true, face: 'n', cw: 0 }, T = (o) => P({ ...SIT, ...o });
-    const sit = idle(T({}), { sway: 1, shift: 0, rise: 1 }), sittalk = at([[T({ face: 'talk', hf: [16, -24] }), 6, 0], [T({ face: 'wide', hf: [18, -27], handF: 'cup', lean: -12 }), 7, 0], [T({ face: 'n', hf: [16, -24] }), 6, 0], [T({ face: 'talk', hd: 8 }), 7, 0], [T({}), 9, 0]]);
+    const SIT = { hip: [-8, -28.6], lean: -13, yaw: 40, yawP: 26, fn: [15, ANK, -6], ff: [20, ANK, -2], hn: [7, -17], hf: [13, -19], elN: 1, handN: 'open', handF: 'open', hd: 0, noScab: true, face: 'n', cw: 0 }, T = (o) => P({ ...SIT, ...o }), Q = { hn: [9, -20], holdN: { k: 'sheet' }, hf: [13, -22], handF: 'pinch', holdF: { k: 'quill', a: 150 }, hd: 8 }, Y = (o) => T({ ...Q, ...o });
+    const sit = idle(Y({}), { sway: 1, shift: 0, rise: 1 }), sittalk = at([[Y({ face: 'talk', hf: [16, -26], hd: 0 }), 6, 0], [Y({ face: 'wide', hf: [18, -29], hd: -8, lean: -12 }), 7, 0], [Y({ face: 'n', hf: [16, -26], hd: 0 }), 6, 0], [Y({ face: 'talk', hf: [15, -24], hd: 0 }), 7, 0], [Y({}), 9, 0]]);
     // and at the end of it
     const D = { hurt: true, hn: [4, -20], handN: 'fist', hf: [16, -5], handF: 'open', lean: -18, fn: [18, ANK, -10], ff: [27, ANK - 1, -34], yaw: 44 }, U = (o) => T({ ...D, ...o });
     const dying = { ...idle(U({ face: 'n' }), { sway: 2.2, shift: 0, rise: 1.4 }) }, dytalk = at([[U({ face: 'talk' }), 7, 0], [U({ face: 'wide', hd: -8 }), 7, 0], [U({ face: 'n' }), 8, 0], [U({ face: 'talk', hd: 0 }), 8, 0], [U({}), 14, 0]]), dysmile = at([[U({ face: 'n' }), 8, 0], [U({ face: 'smile', hd: -8 }), 60, 0]]);
     const still = at([[U({ face: 'smile' }), 14, 0], [U({ face: 'shut', hd: 0 }), 18, 1], [U({ face: 'shut', hd: 9, hold: 'down', lean: -16, hn: [3, -14], handN: 'open', sy: -1.4 }), 30, 0]]);
-    return { boast, laugh, sad, murmur, sit, sittalk, dying, dytalk, dysmile, still }; },
+    // with the letter in his hand
+    const R = (o) => L({ hf: [13, -35], handF: 'pinch', holdF: { k: 'letter' }, hd: 9, ...o }), read = idle(R({}), { sway: 0.5, rise: 0.5 }), readtalk = at([[R({ face: 'talk', hd: 8 }), 7, 0], [R({ face: 'wide', hd: 0 }), 7, 0], [R({ hd: 8 }), 8, 0], [R({ face: 'talk', hd: 8 }), 8, 0], [R({}), 14, 0]]);
+    // NOONDAY OUT. ready: on guard, as he was taught it. swing: as he does it, round the houses, his elbow in the next room. thrust: as he was told to: the elbow in, and in a straight line
+    const W = (a, o) => P({ drawn: true, holdN: { k: 'noonday', a }, elN: 1, zN: 2, hf: [2, -36], handF: 'open', ...o }), on = { hn: [13, -36], lean: 2, yaw: 40, fn: [-9, ANK, 0], ff: [9, ANK, 0], hip: [-1, -1.6] };
+    const ready = idle(W(104, on), { sway: 0.8, shift: 0.6, rise: 0.4 }), swing = at([[W(104, on), 4, 0], [W(176, { ...on, hn: [2, -56], lean: -9, yaw: 58, face: 'wide', hf: [16, -46], handF: 'splay' }), 7, 0], [W(214, { ...on, hn: [-6, -55], lean: -12, yaw: 62, face: 'wide', hf: [18, -48], handF: 'splay' }), 4, 0], [W(120, { ...on, hn: [18, -46], lean: 6, yaw: 26, face: 'talk' }), 2, 0], [W(66, { ...on, hn: [18, -34], lean: 14, yaw: 20, hip: [1.4, -2.4], hf: [-7, -42], face: 'wide' }), 8, 0], [W(86, { ...on, hn: [16, -34], lean: 8 }), 6, 0], [W(104, on), 8, 0]]);
+    const thrust = at([[W(104, on), 5, 0], [W(92, { ...on, hn: [2, -36], elN: -1, hip: [-3.4, -3], lean: -3, yaw: 52, hf: [12, -40], face: 'n' }), 12, 0], [W(91, { ...on, hn: [18, -38.6], elN: -1, hip: [5, -5.4], lean: 12, yaw: 18, fn: [-12, ANK, 8], ff: [19, ANK, 0], hf: [-9, -34], face: 'talk' }), 3, 0], [W(90, { ...on, hn: [21, -38.8], elN: -1, hip: [7, -6.4], lean: 14, yaw: 14, fn: [-13, ANK, 10], ff: [21, ANK, 0], hf: [-11, -33], face: 'n' }), 34, 0]]);
+    // and what it cost him: he stands a moment, looks down at himself, and sits
+    const HU = { hurt: true, holdN: undefined, drawn: true }, fall = at([[W(80, { ...on, ...HU, hn: [6, -30], handN: 'open', hf: [4, -33], handF: 'open', lean: 4, hip: [-1.6, -1], face: 'wide', yaw: 40 }), 26, 0], [W(0, { ...HU, hn: [5, -30], handN: 'fist', hf: [9, -28], handF: 'open', lean: 10, hip: [-3, -6], fn: [-4, ANK, 0], ff: [9, ANK, 0], face: 'sad', hd: 9, yaw: 36 }), 16, 0], [U({ hip: [-6, -19], lean: 0, fn: [8, ANK, 0], ff: [16, ANK, -8], face: 'wide' }), 6, 0], [U({ hip: [-8, -29], lean: -22, face: 'shut', hd: -8 }), 10, 0], [U({ face: 'n' }), 30, 0]]);
+    return { boast, laugh, sad, murmur, sit, sittalk, read, readtalk, ready, swing, thrust, fall, dying, dytalk, dysmile, still }; },
 });
 
 // ---------------------------------------------------------------- POMFRET
@@ -140,7 +154,7 @@ person('pike', {
 });
 
 // BETTANY LOCKE, burglar: dark hose, a short hooded cloak, soft boots, a sack that clinks, and picks where another woman has a brooch
-const PLUM = mat(A.plum, 2), DUSK = mat(F.black, 3);
+const PLUM = mat(A.plum, 2), DUSK = mat(F.grey, 2);
 person('bettany', {
   B: { torso: 15.8, thi: 15.6, shi: 15, shr: 6.8, shu: 2.3, cw: 0.9, cd: 0.9, ww: 0.76, wd: 0.82, hipw: 0.98, hipd: 1, bust: 1.3, arm: 0.84, leg: 0.86, hr: 2.9, foot: 0.9, ua: 8.6, fa: 8.1 }, skin: M.skin, front: true, neck: 2,
   legs: { R: DUSK, boot: M.hideD, kind: 'tall' },
@@ -226,9 +240,9 @@ person('pip', {
   cloth: { shirt: { n: 14, kn: 4, ring: true, u: 4, rf: 4.6, rs: 5.8, fl: 0.7, off: 0.8, drop: () => 7.4, paint: (q) => (q.end < 1 ? F.cream[1] : drape(M.cream, { pl: 2 })(q)) } },
   trunk: ({ u, s, as, v }) => { if (u > 3 && u < 4.6) return M.hideD(v, 0); if (u > 4.6 && as > 2.2 && as < 7) return OLIVE(v); return M.cream(v); },
   extra: (V, g) => { const a = surf(g, 14.6, 128, 1), b = surf(g, 5, 184, 1); for (let i = 0; i <= 8; i++) stamp(V, ['r'], { r: A.crimson[i & 1 ? 3 : 2] }, lerp(a[0], b[0], i / 8), lerp(a[1], b[1], i / 8), 9, G.small); },
-  pose: { hip: [-1, 0], lean: 3, yaw: 38, hn: [8, -27], handN: 'fist', holdN: { k: 'horn', dx: -2, dy: -3 }, hf: [11, -27], handF: 'open', fn: [-4, ANK, 0], ff: [5, ANK, 0] },
+  pose: { hip: [-1, 0], lean: 3, yaw: 38, hn: [8, -29], handN: 'fist', holdN: { k: 'horn', dx: -6, dy: -4 }, hf: [11, -27], handF: 'open', fn: [-4, ANK, 0], ff: [5, ANK, 0] },
   idle: { shift: 1.3 }, walk: { tw: 8, roll: 7, lean: 3, bob: 1.6, lift: 1.3, cw: 9 },
-  gesture: (b, P) => [[b, 4, 1], [P({ lean: -3, hn: [12, -42], hf: [15, -42], handF: 'fist', holdN: { k: 'horn', dx: 0, dy: -5 }, hd: -8, sy: 1, zN: 3 }), 8, 0], [P({ lean: -6, hn: [13, -43], hf: [16, -43], handF: 'fist', holdN: { k: 'horn', dx: 0, dy: -5 }, hd: -8, sy: 2, face: 'squint', zN: 3, hip: [-1.6, 0.4] }), 46, 0], [P({ lean: 2, hn: [9, -32], face: 'grin' }), 14, 1], [b, 8, 0]],
+  gesture: (b, P) => [[b, 4, 1], [P({ lean: -3, hn: [12, -42], hf: [15, -42], handF: 'fist', holdN: { k: 'horn', dx: -11, dy: -5 }, hd: -8, sy: 1, zN: 3 }), 8, 0], [P({ lean: -6, hn: [13, -43], hf: [16, -43], handF: 'fist', holdN: { k: 'horn', dx: -11, dy: -5 }, hd: -8, sy: 2, face: 'squint', zN: 3, hip: [-1.6, 0.4] }), 46, 0], [P({ lean: 2, hn: [9, -32], face: 'grin' }), 14, 1], [b, 8, 0]],
   talk: words({ lean: 4, hf: [14, -34], handF: 'splay', hd: -8 }, { lean: 1, hf: [13, -31], handF: 'open' }, { lean: 3, face: 'grin' }),
 });
 // JORY TALLIS, keeper of the armoury's keys. He took them with him
@@ -238,7 +252,7 @@ person('tallis', {
   arm: { S: M.linen, kind: 'rolled', skin: M.skin, hand: H.skin, strap: M.hide },
   cloth: { apron: { n: 9, kn: 6, a0: 108, a1: 250, u: 4, rf: 6.4, rs: 7.6, fl: 0.3, off: 0.8, f0: 0.3, drop: () => 19, group: G.apron, bias: 0.6, paint: (q) => (q.back ? H.leather[1] : q.edge < 0.24 || q.end < 1 ? H.leather[2] : drape(M.hide, { pl: 3, off: 1, from: 0.3 })(q)) } },
   trunk: ({ u, s, as, v }) => { if (u > 3 && u < 5) return M.hideD(v, 1); if (u > 5 && u < 13 && as < lerp(6.6, 4.4, clamp((u - 5) / 8))) return M.hide(v, u > 12 ? 1 : 0); return M.linen(v); },
-  extra: (V, g, p) => { for (const [d, sw] of [[120, 0], [168, 1], [206, 0]]) { const q = surf(g, 3.2, d, 1); V.sprite(RING, rnd(q[0]) - 4 + (sw && p.swingN > 1 ? 1 : 0), rnd(q[1]), q[2] + 2.6, G.small); } },
+  extra: (V, g, p) => { for (const [d, sw] of [[124, 0], [188, 1]]) { const q = surf(g, 3.2, d, 1); V.sprite(RINGS, rnd(q[0]) - 2 + (sw && p.swingN > 1 ? 1 : 0), rnd(q[1]), q[2] + 2.6, G.small); } },
   pose: { hip: [-1.2, 0], lean: 2, yaw: 42, hn: [13, -36], handN: 'fist', holdN: { k: 'keys' }, af: [14, 28], handF: 'open', fn: [-5, ANK, 0], ff: [6.6, ANK, 0] },
   idle: { hold: (o, i, b, s) => { o.holdN = { k: 'keys', sw: rnd(s * 0.7) }; } },
   walk: { tw: 8, roll: 10, lean: 2, bob: 1, lift: 0.8, cw: 9, hold: (o, i) => { o.holdN = { k: 'keys', sw: [1, 0, -1, 0, 1, 0, -1, 0][i] }; } },
@@ -250,10 +264,10 @@ const SMOKE = mat(F.slate, 3);
 person('ondine', {
   B: { torso: 16, thi: 15.4, shi: 14.8, shr: 6.6, shu: 2.3, cw: 0.88, cd: 0.9, ww: 0.76, wd: 0.84, hipw: 1, hipd: 1.02, bust: 1.5, arm: 0.84, leg: 0.84, ua: 8.5, fa: 8, foot: 0.88, hr: 2.7 }, skin: M.skin, robe: true, front: true, neck: 2, maneZ: 12,
   legs: { R: SMOKE, boot: M.hideD, kind: 'shoe' },
-  arm: { S: SMOKE, kind: 'full', under: M.white, hand: H.skin, cape: { S: M.linen, l: 7.4, w: 4.5, hem: [LIN[1], LIN[1], LIN[2], LIN[4]] } },
+  arm: { S: SMOKE, kind: 'full', under: M.white, hand: H.skin, cape: { S: M.linen, l: 8.8, w: 5, hem: [LIN[1], LIN[1], LIN[2], LIN[4]] } },
   cloth: { gown: { n: 18, kn: 8, ring: true, u: 4, rf: 4.6, rs: 5.9, fl: 0.8, open: 2, off: 1.2, drop: () => 31.6, rip: 1, floor: 1.6, paint: (q) => drape(SMOKE, { hem: [1.3, [LIN[1], LIN[1], LIN[2], LIN[3], LIN[3]]], pl: 2, folds: true })(q) } },
-  trunk: ({ u, s, as, v }) => (u > 10.6 ? M.linen(v, as < 1 ? -1 : 0) : u > 3.4 && u < 4.8 ? LIN[v > 0.5 ? 3 : 1] : as < 0.5 ? F.slate[1] : SMOKE(v)),
-  collar: (V, g) => drawRings(V, g, [[14.8, 5, 7, 0], [17, 4.4, 5, 0.2], [18.2, 3.8, 4, 0.4]], (q) => (q.back ? LIN[1] : q.t > 0.8 ? LIN[4] : M.linen(q.v)), G.collar, { a0: -128, a1: 128, bias: 0.4 }),
+  trunk: ({ u, s, as, v }) => (u > 8.2 ? M.linen(v) : u > 3.4 && u < 4.8 ? LIN[v > 0.5 ? 3 : 1] : as < 0.5 ? F.slate[1] : SMOKE(v)),
+  collar: (V, g) => drawRings(V, g, [[14.8, 5, 7, 0], [17, 4.4, 5, 0.2], [18.2, 3.8, 4, 0.4]], (q) => (q.back ? LIN[1] : M.linen(q.v)), G.collar, { a0: -128, a1: 128, bias: 0.4 }),
   pose: { hip: [-0.8, 0], lean: 1, yaw: 38, hn: [9, -33], handN: 'open', hf: [10.4, -32], handF: 'open', fn: [-3.6, ANK, 0], ff: [5, ANK, 0] },
   idle: { shift: 0.7, sway: 0.7 }, walk: { st: 2, tw: 3, roll: 4, lean: 1, bob: 0.4, lift: 0.7, cw: 11, cx: 0.3 },
   gesture: (b, P) => [[b, 6, 1], [P({ hn: [10, -37], hf: [12, -36], lean: -1, hd: -8, face: 'talk', sy: 1 }), 14, 1], [P({ hn: [13, -41], hf: [17, -41], handN: 'cup', handF: 'cup', lean: -4, hd: -8, face: 'wide', sy: 1 }), 50, 0], [P({ hn: [14, -42], hf: [18, -43], handN: 'cup', handF: 'cup', lean: -5, hd: -8, face: 'talk', sy: 1 }), 26, 0], [P({ hn: [14, -42], hf: [18, -43], handN: 'cup', handF: 'cup', lean: -5, hd: -8, face: 'wide', sy: 1 }), 50, 0], [P({ hn: [10, -36], hf: [12, -35], lean: 1, hd: 0 }), 16, 1], [b, 14, 0]],
