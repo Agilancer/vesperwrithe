@@ -65,6 +65,7 @@ export const LORDS = [
     K.start(24), ...toot(294, 294, 440), wait(20), cry(R, 'HEAR YE!'), cry(E, 'HEAR YE!'), cry(B, 'HEAR YE!'), wait(20), S('I AM STANDING JUST HERE.'), wait(16), R('WHOM DO WE ANNOUNCE?'), S('STRAKER.'), ...toot(294, 440), cry(R, 'LORD STROKER OF BALMORE!'), S('STRAKER. OF BELLMOURN.'), ...toot(294, 440), cry(E, 'LORD BAKER OF THE MOURNING BELL!'), wait(60), S('…THAT WILL DO.'), wait(20),
     B('HIS TITLES?'), S('I HAVE NONE.'), B('HE MUST HAVE TITLES. WE ARE PAID BY THE TITLE.'), R('WHAT IS IT THAT YOU DO, SIR?'), S('I HAVE KILLED EVERYTHING BETWEEN HERE AND THE FRONT DOOR.'), wait(60), cry(R, 'THE… TIDIER OF ROOMS!'), cry(E, 'THE UNINVITED!'), cry(B, 'THE LATE!'), S('I AM NOT LATE.'), wait(40), B('WE ARE THINKING AHEAD.'), wait(40),
     S('DOES HE EVER RECEIVE ANYBODY?'), R('NEVER.'), S('THEN WHAT DO YOU ANNOUNCE?'), wait(70), E('…THE SOUP.', null, { small: true }), wait(30), B('HEAR YE. LEEK.', null, { small: true }), wait(70),
-    R('THERE IS ONE OTHER THAT WE KNOW. IT IS THE ONE FOR FUNERALS.'), S('WHOSE?'), B('THERE IS A GAP LEFT FOR THE NAME.'), wait(70), S('IT IS "BAKER". WITH A B.'), wait(30), R('MOST KIND, SIR.'), wait(30),
+    R('THERE IS ONE OTHER THAT WE KNOW. IT IS THE ONE FOR FUNERALS.'), S('WHOSE?'), B('THERE IS A GAP LEFT FOR THE NAME.'), wait(70),
+    ...(K.seen('r_death') ? [S('PUT "ORMOLU". LORD PEREGRINE.'), R('AND HIS TITLES, SIR?'), wait(80), S('HE WENT IN FIRST.'), wait(50), ...toot(220, 220, 294).map((q, i) => (i % 3 === 2 ? wait(26) : q)), wait(40), R('HEAR YE.', null, { small: true }), wait(80)] : [S('IT IS "BAKER". WITH A B.'), wait(30), R('MOST KIND, SIR.'), wait(30)]),
   ]; } },
 ];

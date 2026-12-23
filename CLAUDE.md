@@ -292,11 +292,11 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   date in the commit that changes a scene): a new journey from the title opens with the prologue (`src/prologue.js`: Velscour's sending
   tells Straker's story over a lantern's pictures, the `prologue` pack; `?play=new&prologue` or `&prologue=<chapter>`). Velscour's
   projector, head and full figure, is `src/sending.js`, for any scene. Look at a film whole with `node tools/film_sheets.mjs <out.png> "<query>"`.
-- **The castle's scenes** (`src/castlescenes.js`, scripts in `src/scenes/`; `docs/CUTSCENES.md`: every one of the fifty, who the people are, what
-  runs through them): short talks in the rooms as they are, once a journey each: Velscour's projector, the rival Lord Ormolu from his boast to his death,
-  the wanderers, and foes who talk before they fight. Never said before the throne room: that Velscour is small ("it is the lens"). Try one with
+- **The castle's scenes** (`src/castlescenes.js`, scripts in `src/scenes/`; `docs/CUTSCENES.md`: every one of the seventy-seven, who the people are, what
+  runs through them): short talks in the rooms as they are, castle and city, once a journey each: Velscour's projector, the rival Lord Ormolu from his boast to his death,
+  the wanderers, foes who talk before they fight, and eight of the lords, Caldris first (a held lord wakes when the talk is over: `lord: 1`). In the city Velscour is only ever the head. Never said before the throne room: that Velscour is small ("it is the lens"). Try one with
   `?play=new&scene=<id>` (`&from=-1` from the east; a plain `?play=new` has none), see it with `node tools/film_sheets.mjs <out.png> "scene=<id>"`;
-  `node tools/check_scenes.mjs` must report 0 faults, and be run again after a change to a room that holds one. Their people: `tools/art/castle_people.mjs`,
+  `node tools/check_scenes.mjs` must report 0 faults, and be run again after a change to a room that holds one. Their people: `tools/art/castle_people.mjs`, their things `tools/art/scene_props.mjs`,
   baked by `node tools/bake_packs.mjs castlefolk`.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
