@@ -24,6 +24,7 @@ export default own('creeper', {
     if (e.outline || e.top === undefined) return; const x = Math.round(sx), y0 = Math.round(sy - (e.y - e.top)), y1 = Math.round(e.dying ? sy - (e.y - e.cut) : sy - 13); if (y1 <= y0) return;
     ctx.fillStyle = V[0]; ctx.fillRect(x - 2, y0, 5, y1 - y0); ctx.fillStyle = V[2]; ctx.fillRect(x - 1, y0, 3, y1 - y0); ctx.fillStyle = V[3]; ctx.fillRect(x - 1, y0, 1, y1 - y0);
     ctx.fillStyle = V[1]; for (let y = y1 - 4; y > y0; y -= 6) { ctx.fillRect(x + 1, y, 1, 2); ctx.fillRect(x, y + 2, 1, 1); ctx.fillRect(x - 1, y + 3, 1, 1); }
-    for (let y = y1 - 11, s = 1; y > y0 + 6; y -= 13, s = -s) { const a = x + (s > 0 ? 2 : -6); ctx.fillStyle = V[0]; ctx.fillRect(a - 1, y - 1, 7, 5); ctx.fillStyle = L[0]; ctx.fillRect(a, y, 5, 3); ctx.fillStyle = L[1]; ctx.fillRect(a + (s > 0 ? 0 : 1), y, 4, 2); ctx.fillStyle = L[2]; ctx.fillRect(a + (s > 0 ? 1 : 2), y, 2, 1); }
+    // a leaf now and again, on this side and on that, each cut to a point
+    for (let y = y1 - 11, s = 1; y > y0 + 6; y -= 13, s = -s) for (const [i, a, b, c] of [[-1, 2, 4, 0], [0, 2, 6, 2], [1, 2, 7, 1], [2, 3, 7, 1], [3, 4, 5, 0]]) { const r = (u, w, q) => { ctx.fillStyle = q; ctx.fillRect(s > 0 ? x + u : x - u - w + 1, y + i, w, 1); }; r(a - (i < 0 || i > 2 ? 0 : 1), b - a + 2, V[0]); if (i >= 0 && i < 3) { r(a, b - a, L[1]); if (c) r(a + (i ? 1 : 0), c, L[2]); r(b - 1, 1, L[0]); } }
   },
 });

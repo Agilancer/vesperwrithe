@@ -25,7 +25,7 @@ function landing(e, F, side) {
 const wheel = (e, F) => { F.releaseToken(e); play(e, F, 'run', 'back'); e.face = -sgn(F.dx(e)); };
 export default own('hound', {
   ring: 'clang', fell: 'squeal', wide: 18, guard: { odds: 0.2, r: 54, cd: [280, 420] },
-  each(e) { e.harmless = e.state === 'heel'; },   // its teeth are the blow
+  each(e) { e.liveCycle = true; e.harmless = e.state === 'heel'; },   // no painted cuts laid over its jaws; and in that rush its teeth are the blow
   attack(e, F) { if (F.frame(e) >= 3 && e.ground) { F.face(e); F.jump(e, 4.4, F.clamp(F.dx(e) / 34, -4, 4)); play(e, F, 'pounce'); F.sfx('jump'); } },
   pounce(e, F) { if (!e.hd && F.strike(e, [0, -28, 28, 24])) e.hd = true; if (e.ground && e.tm > 2) { F.spawnFx('dust', e.x, e.y); F.releaseToken(e); play(e, F, 'land'); } },
   land(e, F) { if (F.done(e)) { e.cd = F.irnd(50, 100); wheel(e, F); } },

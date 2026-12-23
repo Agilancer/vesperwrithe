@@ -8,7 +8,7 @@ const CLOD = set('gravehound', 'clod', 4), G = 0.2;
 export default own('gravehound', {
   ring: 'knock', fell: 'squeal', lands: 'knock', wide: 16, guard: { odds: 0.2, r: 50, cd: [280, 420] },
   init(e, F) { if (e.spawned === 'earth') { F.face(e); play(e, F, 'rise'); } },
-  each(e) { e.harmless = e.state === 'rise' || e.state === 'dig'; },
+  each(e) { e.liveCycle = true; e.harmless = e.state === 'rise' || e.state === 'dig'; },
   rise(e, F) { if (F.done(e)) rest(e, F, Math.min(e.cd, 30)); },
   ev(e, F, v, x, y) {
     const i = F.frame(e) - 5; if (i <= 0 || e.tx === undefined) { const f = F.floorAt(F.p.x, F.p.y - 8, F.p.y + 60); e.tx = F.p.x; e.ty = f ?? F.p.y; }
