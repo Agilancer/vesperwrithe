@@ -10,7 +10,7 @@ const COAT = [0.08, 0.24, 0.45, 0.68, 0.9], RIME = [0.02, 0.1, 0.26, 0.52], X0 =
 const D = {
   R: WO, th: COAT, h: 18.6, cx: 9, back: 11, hk: HK, neck: 8.4, jaw: [1.6, 2.2, 0], tl: [-32, 6, 0.5], hz: 4.4, fz: 3.8, sw: 4, paw: 1.95, meta: 6, past: 3,
   hind: [8, 8], hr: [4.6, 2.5, 1.6], fore: [6.8, 7], fr: [3.2, 2.2, 1.6], claw: TK,
-  tail: { n: 7, l: 2.7, r: (t) => (t < 0.15 ? 1.8 : t > 0.86 ? 1.2 : 2.7), tone: (d, q) => { const h = hair(d * 0.9, q.x * 0.55 - q.y * 0.35 + q.z * 0.2, 6, 1.5, 0.24); return d > 14.6 ? snow(h - 1) : h; } },
+  tail: { n: 7, l: 2.7, r: (t) => (t < 0.15 ? 1.8 : t > 0.86 ? 1.2 : 2.7), tone: (d, q) => { const h = hair(d * 0.9, q.x * 0.55 - q.y * 0.35 + q.z * 0.2, 6, 1.5, 0.24); return d > 14.6 ? snow(h - 1) : Math.max(0, h); } },
   leg: ({ x, y }, i, s) => { const h = hair(y, x * 1.2, 4, 1.4, 0.2); return y > -4.6 && s > 0 ? snow(h - 1) : h; },
   trunk(c, { T, B, b, L, N, p }) {
     const sp = p.sp ?? 0.55, o = { at: T.at, M: T.M, R: WO, th: COAT, lo: 0 }, nl = (q) => { const d = q.map((v, i) => v - T.at[i]), M = T.M; return [0, 1, 2].map((j) => M[0][j] * d[0] + M[1][j] * d[1] + M[2][j] * d[2]); }, n0 = [5.6, -2, 0], NE = nl(N.p([L - 0.6, 0.4, 0])), pel = nl(B.p([-9, -0.6, 0])), rmp = nl(B.p([-13, 0.4, 0])), lo = nl(B.p([0, 0, 0]));
