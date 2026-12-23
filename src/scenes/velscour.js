@@ -48,7 +48,7 @@ export const VELSCOUR = [
     K.start(16), K.head(26, 'rage'), H('STRAKER! NOW YOU WILL KNOW THE MEANING OF—', 'rage', { loud: 2, cut: true }), K.noise(0.5, 0.2, 5200, 4200, 2, 'highpass'), Z('SHHH.'), wait(30), H('…THE MEANING OF PAIN.', 'calm', q), wait(16), S('WHY ARE WE WHISPERING?', q), H('IT IS A LIBRARY.', 'calm', q), S('IT IS YOUR LIBRARY.', q),
     H('THE ARCHIVIST TOOK AWAY MY CARD.', 'shut', q), wait(16), S('YOU ARE THE LORD OF THE CASTLE.', q), H('THAT IS WHAT I SAID!', 'hard', { loud: 1, hold: 4 }), K.noise(0.5, 0.2, 5200, 4200, 2, 'highpass'), Z('SHHH.'), H('…THAT IS WHAT I SAID.', 'shut', q), wait(10),
     S('WHAT DID YOU DO?', q), H('ONE BOOK. IT IS ONE BOOK, AND IT IS A LITTLE LATE.', 'calm', q), S('HOW LATE?', q), H('TWO HUNDRED YEARS.', 'shut', q), wait(20), S('WHICH BOOK?', q), H('IT DOES NOT MATTER WHICH BOOK.', 'hard', q), S('WHICH BOOK?', q), wait(30),
-    H('"ON BEING LIKED." VOLUME ONE.', 'shut', q), wait(44), S('WHAT ABOUT VOLUME TWO?', q), wait(10), Z('WE DID NOT THINK THAT THERE WAS ANY POINT.'), wait(40), H('I SHOULD HAVE THIS WHOLE PLACE BURNED TO THE—', 'rage', { loud: 2, cut: true }), K.noise(0.7, 0.3, 5200, 4200, 2, 'highpass'), Z('SHHH!', null, { loud: 1 }), K.out(), wait(30),
+    H('"ON BEING LIKED". VOLUME ONE.', 'shut', q), wait(44), S('WHAT ABOUT VOLUME TWO?', q), wait(10), Z('WE DID NOT THINK THAT THERE WAS ANY POINT.'), wait(40), H('I SHOULD HAVE THIS WHOLE PLACE BURNED TO THE—', 'rage', { loud: 2, cut: true }), K.noise(0.7, 0.3, 5200, 4200, 2, 'highpass'), Z('SHHH!', null, { loud: 1 }), K.out(), wait(30),
     g('THE LENS HAS BEEN TAKEN AWAY, MY LORD. WE MAY HAVE IT BACK AT THE END OF TERM.', q), wait(20), S('SORRY.', q), Z('WIPE YOUR FEET.'), wait(20),
   ]; } },
 
