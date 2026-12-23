@@ -21,6 +21,6 @@ export default own('mirror', {
     const d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); if (!e.ground) return; F.face(e); e.shed = 0;
     if (e.cd <= 0 && e.ncd <= 0 && d < 50 && dy < 24 && begin(e, F, 'reach', 'melee', 200, F.irnd(320, 500))) return;
     if (e.cd <= 0 && d < 200 && dy < 60 && F.seen(e) && begin(e, F, 'burst', 'ranged')) return;
-    const go = d < 90 ? -1 : d > 140 ? 1 : 0; if (go && !F.step(e, e.face * go * F.st(e).spd)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
+    const go = d < 90 ? -1 : d > 140 ? 1 : 0; if (go && !F.step(e, e.face * go * 0.42)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
   },
 });

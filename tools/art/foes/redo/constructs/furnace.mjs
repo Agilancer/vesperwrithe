@@ -50,7 +50,7 @@ const gust = (b, o = {}) => ({ yaw: 36, tilt: 7, bx: 1, dr: 1.1, hot: 3, ey: 2, 
 const fold = (i, o = {}) => ({ plate: 1, fold: 1, sq: 2.6 + i * 0.4, tilt: 3, hn: [9, -11.4, 18], hf: [-4, -13.4, 18.4], en: [-0.6, 1, 0.5], ef: [1, 1, 0.8], op: 0, ln: [4, 0], lf: [-4, 0], ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [10, { sm: 1 + (i % 3), fl: i * 1.4, sq: [0, 0.5, 0.9, 0.5][i], hf: [17, -11 - (i === 2 ? 0.8 : 0), 3], op: i === 2 ? 0.2 : 0.6 }]) },
-  walk: { loop: true, speed: 0.5, sfx: { 0: 'clank', 3: 'clank' }, keys: [0, 1, 2, 3, 4, 5].map((i) => [6, step(i, 6)]) },
+  walk: { loop: true, speed: 0.38, sfx: { 0: 'clank', 3: 'clank' }, keys: [0, 1, 2, 3, 4, 5].map((i) => [6, step(i, 6)]) },
   jump: { keys: [[6, { sq: 3.4, tilt: 5, hn: [-15, -6, 8], hf: [16, -6, 3] }], [8, { ln: [3, 4, 20], lf: [-3, 5, 26], tilt: -4, hn: [-19, -26, 6], hf: [21, -28, 3], op: 1, dr: 0.2 }], [8, { ln: [4, 2, -8], lf: [-3, 3, 6], tilt: 3, hn: [-19, -32, 6], hf: [21, -33, 3], op: 1 }]] },
   land: { sfx: { 0: 'slam' }, keys: [[4, { sq: 4, tilt: 4, dr: 0.5, hot: 1.4, hn: [-16, -5, 8], hf: [18, -5, 4] }], [6, { sq: 1.6 }]] },
   // the door swings, the tongs go in; a coal comes out white and is held up over its head; and it is thrown

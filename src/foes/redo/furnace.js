@@ -11,7 +11,7 @@ function coal(s, F) {
   if (s.burn) { if (--s.burn <= 0) s.dead = true; if ((s.t & 7) === 0) F.spawnFx('flame', s.x, s.y + 3); return; }
   if (s.vy > 0 && F.solid(s.x, s.y + s.vy + 2)) { const f = F.floorAt(s.x, s.y - 4, s.y + 12); if (f !== null) { s.y = f - 3; s.vx = s.vy = s.g = 0; s.burn = 80; s.life = 999; F.spawnFx('fire', s.x, f); F.sfx('candle'); } }
 }
-const walk = (e, F, dir) => { if (!F.step(e, dir * F.st(e).spd)) { if (e.anim !== 'walk') F.anim(e, 'walk'); return true; } return false; };
+const walk = (e, F, dir) => { if (!F.step(e, dir * 0.38)) { if (e.anim !== 'walk') F.anim(e, 'walk'); return true; } return false; };
 export default own('furnace', {
   poise: 0.3, ring: 'clang', fell: 'clang', lands: 'slam', wide: 24, guard: { odds: 0.28, r: 58 },
   each(e) { if (e.cd2 > 0) e.cd2--; e.harmless = e.state === 'roar'; },

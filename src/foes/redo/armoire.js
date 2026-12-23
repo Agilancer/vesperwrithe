@@ -19,6 +19,6 @@ export default own('armoire', {
     const d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); if (!e.ground) return; F.face(e);
     if (e.cd <= 0 && e.ncd <= 0 && d < 68 && dy < 24 && begin(e, F, 'topple', 'melee', 200, F.irnd(420, 640))) return;
     if (e.cd <= 0 && d < 190 && F.seen(e) && begin(e, F, 'hurl', 'ranged')) return;
-    const go = d < 80 ? -1 : d > 140 ? 1 : 0; if (go && !F.step(e, e.face * go * F.st(e).spd)) { if (e.anim !== 'walk') F.anim(e, 'walk'); if ((e.t & 15) === 0 && F.seen(e, 20)) { F.sfx('thud'); F.shake(1); } } else if (e.anim !== 'idle') F.anim(e, 'idle');
+    const go = d < 80 ? -1 : d > 140 ? 1 : 0; if (go && !F.step(e, e.face * go * 0.25)) { if (e.anim !== 'walk') F.anim(e, 'walk'); if ((e.t & 15) === 0 && F.seen(e, 20)) { F.sfx('thud'); F.shake(1); } } else if (e.anim !== 'idle') F.anim(e, 'idle');
   },
 });

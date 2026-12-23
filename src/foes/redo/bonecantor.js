@@ -18,6 +18,6 @@ export default own('bonecantor', {
     const d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); if (!e.ground) return; F.face(e);
     if (e.cd <= 0 && e.ncd <= 0 && d > 50 && d < 190 && dy < 20 && F.seen(e) && begin(e, F, 'psalm', 'ranged', 260, F.irnd(520, 780))) return;
     if (e.cd <= 0 && d < 240 && F.seen(e) && begin(e, F, 'cast', 'ranged')) return;
-    const go = d < 90 ? -1 : d > 170 ? 1 : 0; if (go && !F.step(e, e.face * go * F.st(e).spd)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
+    const go = d < 90 ? -1 : d > 170 ? 1 : 0; if (go && !F.step(e, e.face * go * 0.32)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
   },
 });
