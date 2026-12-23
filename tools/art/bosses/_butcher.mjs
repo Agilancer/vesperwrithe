@@ -83,7 +83,7 @@ function apron(S, add, G) {
   add('bib', G.map((q) => fat(q, 2.6)), (q, n, v) => { const [f, u, r] = ch.inv(q), e = BIB(u) - abs(r); void f; if (e < 2.4 || u > 43.6) return { ...w(q, n, v), d: e < 0.9 || u > 45.4 ? -1 : 1 }; if (e < 3.6 || (u > 42 && u <= 43.6)) return { ...w(q, n, v), d: -2 };
     // two old creases across the front of it, and what has been wiped there
     const cr = abs(u - 16 - 3 * sin(r * 0.09) - r * 0.1) < 0.8 && r > -16 && r < 24, c2 = abs(u - 2 + r * 0.12) < 0.8 && r > -6; const st = noise(r * 0.09, u * 0.08, 17); if (st > 0.71 && u < 24) return { R: HIDE, v: v * 0.6, cuts: CH, d: -1 }; return { ...w(q, n, v), d: cr || c2 ? -1 : 0 }; },
-    { keep: (x, y, z) => { const [f, u, r] = ch.inv([x, y, z]); return f > 2 && abs(r) < BIB(u) && u < 46.4 && u > -12; }, selfSeam: 4 });
+    { keep: (x, y, z) => { const [f, u, r] = ch.inv([x, y, z]); return f > 2 && abs(r) < BIB(u) && u < 46.4 && u > -22; }, selfSeam: 4 });
   for (const s of [1, -1]) add('stud' + s, [ell(c(23, 42.5, s * 9), [2.4, 2.4, 2.4], ch, 0)], brass(0.14), { eps: 0.4 });
   // the skirt of it: stiff hide in a few broad folds, split up the near side, to below his knees; a knee coming forward takes it along
   const N = 13, A0 = -92, A1 = 84, ang = (i) => (A0 + ((A1 - A0) * i) / (N - 1)) * rad, L = 46, O = pel.at(3, 0), F = [cos(p.yaw * rad), 0, sin(p.yaw * rad)], R = [-F[2], 0, F[0]], odd = (i) => (i % 3 === 1 ? 1 : 0), is = Array.from({ length: N }, (_, i) => i), D = (a) => V.add(V.mul(F, cos(a)), R, sin(a));

@@ -75,7 +75,7 @@ const OPEN = { chopStuck: 1, chopBack: 1, hookWait: 1, hookHaul: 1, hookBack: 1,
 const spent = (e) => !!OPEN[e.state] || e.t < (e.winded || 0) || (e.state === 'throw' && (e.fr ?? 0) >= 1) || (e.state === 'caskBowl' && (e.fr ?? 0) >= 2);
 const STEPS = [[6, 11], [13, 18], [20, 25], [28, 33], [36, 41]];
 const ZIG = [[6, 11], [15, 21], [7, 12], [17, 23], [9, 14]];   // the east racks, wall-out-wall-out-wall
-const HAMS = 6, GAP = 88, HANG = 148, TRACK = 250, CAPHOOK = -150;              // the rail: how many, how far apart, how high the middle of a ham hangs, how high the track is they run on
+const HAMS = 6, GAP = 88, HANG = 148, TRACK = 250, CAPHOOK = -140;              // the rail: how many, how far apart, how high the middle of a ham hangs, how high the track is they run on
 const HAUL = { out: 264, v: 2.3, dip: 90, from: 40, back: 3.4, gal: [22, 58], cd: 640 };   // the row hauled at Straker: how far, how fast, how far down it hangs then (its middle at 58 px: a man who ducks is under it), how far before him it comes down, and between which tiles (the galleries' ends)
 const LUNCH = { far: 165, below: 0.9, bite: 0.022, cd: 960 };   // his dinner: how far off Straker is, how hurt he is himself, what a mouthful gives him, how long till the next
 const HIGH = [50, -156, 74, 44], LOW = [58, -104, 62, 104];   // a cleaver coming over (where the blade of it is), and the cut down into the planks
@@ -548,7 +548,7 @@ export default {
     // the rail, behind him; the hook he hurled down, and the cleavers he dropped dying (only into the world: a still of
     // the man alone, as the review sheets take, has none of them)
     if (ctx.canvas && ctx.canvas.id === 'world') {
-      for (const h of e.hams || []) drawHam(ctx, e, F, h, sx + (h.x - e.x), sy + (h.y - e.y));
+      for (const [i, h] of (e.hams || []).entries()) { if (i === 2 && e.lid && e.lid.up === 2) continue; drawHam(ctx, e, F, h, sx + (h.x - e.x), sy + (h.y - e.y)); }
       if (e.beaten) return;
       if (e.dropped) { const x = sx + (e.dropped[0] - e.x), y = sy; chain(ctx, x + 12, y - 3, x + 50, y - 3); still(ctx, e, F, 'hook_0', x, y - 5, true); }
       if (e.knife) for (const k of e.knife) still(ctx, e, F, 'cleaver_down', sx + (k[0] - e.x), sy + 1, !k[1]);
@@ -561,7 +561,8 @@ export default {
     if (ctx.canvas && ctx.canvas.id === 'world') {
       whirl(ctx, e, F, sx, sy, true);
       for (const f of e.falls || []) still(ctx, e, F, fallFrame(f, 4), Math.round(sx + f.x - e.x), Math.round(sy + f.y - e.y));
-      if (e.pile >= 0) still(ctx, e, F, 'heap' + e.pile, sx, sy + 1, e.face < 0); if (e.lid) still(ctx, e, F, e.lid.on ? 'capdown' : 'capfall', Math.round(sx + (e.lid.on ? 0 : lidX(e.lid))), Math.round(sy + e.lid.y), e.face < 0);
+      if (e.pile >= 0) still(ctx, e, F, 'heap' + e.pile, sx, sy + 1, e.face < 0); if (e.lid) still(ctx, e, F, e.lid.on ? 'capdown' : 'capfall', Math.round(sx + (e.lid.on ? 0 : lidX(e.lid))), Math.round(sy + e.lid.y), e.face < 0); if (e.lid && e.lid.up === 2) { const h = e.hams[2]; drawHam(ctx, e, F, h, sx + (h.x - e.x), sy + (h.y - e.y)); }   // (its hook drawn over it: it is caught on the point)
+     
     }
   },
 };
