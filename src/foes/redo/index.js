@@ -27,6 +27,7 @@ import broodmother from './broodmother.js';
 import brute from './brute.js';
 import burnt from './burnt.js';
 import butler from './butler.js';
+import candelabrum from './candelabrum.js';
 import candlepage from './candlepage.js';
 import centipede from './centipede.js';
 import chainback from './chainback.js';
@@ -41,6 +42,7 @@ import coil from './coil.js';
 import convict from './convict.js';
 import crow from './crow.js';
 import cultist from './cultist.js';
+import dockhook from './dockhook.js';
 import doll from './doll.js';
 import dressform from './dressform.js';
 import drowned from './drowned.js';
@@ -76,12 +78,15 @@ import jester from './jester.js';
 import kilnbadger from './kilnbadger.js';
 import knifeman from './knifeman.js';
 import knitbones from './knitbones.js';
+import lanternghost from './lanternghost.js';
 import lichpriest from './lichpriest.js';
 import lycan from './lycan.js';
 import lycanwhelp from './lycanwhelp.js';
 import maid from './maid.js';
 import mandrake from './mandrake.js';
+import mantis from './mantis.js';
 import marionette from './marionette.js';
+import merrow from './merrow.js';
 import moth from './moth.js';
 import necromancer from './necromancer.js';
 import pillory from './pillory.js';
@@ -138,14 +143,15 @@ import wolf from './wolf.js';
 export const REDONE = [
   acidjelly, alchemist, apprentice, ashrisen, astrologer, augur, ballerina, batswarm, bellhead, blindaugur, blinker,
   bloodacolyte, boltwarden, bonearcher, bonecrawler, bonespear, bonewitch, brackenram, bramble, brander, bravo,
-  broodmother, brute, burnt, butler, candlepage, centipede, chainback, chainman, chair, chatterskull, cherub,
-  chorister, clockowl, clocksoldier, coil, convict, crow, cultist, doll, dressform, drowned, duskbat, emberadept,
-  emberskull, fettered, firenewt, flagellant, flitter, folio, footman, footpad, gallowshade, gazehead, gearspider,
-  gillwretch, gremlin, grub, haemomancer, hangman, headsman, hedgeknife, herald, hexer, illusionist, imp, inkblot,
-  inquisitor, ironwidow, jackbox, jester, kilnbadger, knifeman, knitbones, lichpriest, lycan, lycanwhelp, maid,
-  mandrake, marionette, moth, necromancer, pillory, pitchlobber, plaguedead, poacher, puppethand, quicksilver, rat,
-  redbow, redhalberd, redshield, redspear, redsword, retortimp, rimemagus, rimescholar, risen, rollingbust,
-  roofrunner, sablepike, screecher, scribe, seamstress, sergeant, shade, slagmane, slime, snatcher, spider,
-  sporepod, stagreeve, starveling, stormcaller, stormmagus, thistle, thornreeve, thurifer, tick, tithepurse,
-  turnkey, valet, vampbat, wallarcher, wardweaver, wasp, watchman, waylayer, wickeft, willowisp, witch, wolf,
+  broodmother, brute, burnt, butler, candelabrum, candlepage, centipede, chainback, chainman, chair, chatterskull,
+  cherub, chorister, clockowl, clocksoldier, coil, convict, crow, cultist, dockhook, doll, dressform, drowned,
+  duskbat, emberadept, emberskull, fettered, firenewt, flagellant, flitter, folio, footman, footpad, gallowshade,
+  gazehead, gearspider, gillwretch, gremlin, grub, haemomancer, hangman, headsman, hedgeknife, herald, hexer,
+  illusionist, imp, inkblot, inquisitor, ironwidow, jackbox, jester, kilnbadger, knifeman, knitbones, lanternghost,
+  lichpriest, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, moth, necromancer, pillory,
+  pitchlobber, plaguedead, poacher, puppethand, quicksilver, rat, redbow, redhalberd, redshield, redspear, redsword,
+  retortimp, rimemagus, rimescholar, risen, rollingbust, roofrunner, sablepike, screecher, scribe, seamstress,
+  sergeant, shade, slagmane, slime, snatcher, spider, sporepod, stagreeve, starveling, stormcaller, stormmagus,
+  thistle, thornreeve, thurifer, tick, tithepurse, turnkey, valet, vampbat, wallarcher, wardweaver, wasp, watchman,
+  waylayer, wickeft, willowisp, witch, wolf,
 ];
