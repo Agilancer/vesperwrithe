@@ -6,7 +6,7 @@ export const K = { w: 7, h: 48 };
 const { PHOBOS: PH, ENV, HERO, FOLK } = PAL, GREEN = PH.forest, WOOD = ENV.wood, STEEL = HERO.steel, HIDE = FOLK.apron, CORD = PH.bone;
 const HAND = hands(), FHAND = hands(DIM), FLUNG = quarter(HAND.hang, 1);   // (flung: open behind him, as the string leaves it)
 const HP = { k: INK, y: ENV.moon[2], Y: ENV.flame[4], ...key({ abcdef: [GREEN, 0], 12345: [BONE, 1] }) };
-const HEAD = heads(`
+const WOUND = `
   .....deeed....
   ...cdeefffed..
   ..cddeefffeed.
@@ -20,7 +20,7 @@ const HEAD = heads(`
   .aabbbdeeedd..
   ..abccbbbbc...
   ...aabcddd....
-  .....aabb.....`, HP, [5, 12]);
+  .....aabb.....`, UNLIT = heads(WOUND, { ...HP, 2: INK, 3: INK }, [5, 12]), HEAD = { ...heads(WOUND, HP, [5, 12]), out: UNLIT.out, shut: UNLIT.shut, slump: UNLIT.slump };   // (the light out: a plain dark slit)
 // the head as it lies: rolled back on the floor, its turns along it, nothing alight in the slit
 const LAIN = mk(`
   .....ddeeedd..
