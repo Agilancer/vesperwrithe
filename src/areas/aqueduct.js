@@ -128,7 +128,7 @@ const ROOM = {
   // font. Three knots of the drowned hold the bridge; the first time he stands on it, the cistern gives up more.
   aqueduct_37(r, K) {
     K.air(1, 2, 118, 47); deep(r, 1, 26, 93, 47); K.solid(1, 23, 51, 24).solid(77, 23, 97, 24);
-    for (const x of [48, 77]) K.solid(x, 25, x + 3, 43); K.solid(94, 25, 97, 47); for (const x of [48, 77]) K.air(x, 28, x + 3, 32);   // the piers, the culverts under them, a window through those of the fallen span; the last holds the water off the quay
+    for (const x of [48, 77]) K.solid(x, 25, x + 3, 43); K.solid(94, 25, 97, 47); for (const x of [48, 77]) K.air(x, 28, x + 3, 32); K.air(48, 33, 48, 33);   // the piers, the culverts under them, a window through those of the fallen span (and the head of the drowned stair); the last holds the water off the quay
     flight(K, 35, 47, 15, 1);   // the old landing stair, drowned: up from the west bay's floor to the window
     K.solid(52, 33, 76, 43); for (const x of [56, 63, 70]) K.solid(x, 25, x + 2, 32);   // the fallen span: its heap and three stones
     K.solid(98, 40, 118, 47).solid(113, 23, 118, 24); flight(K, 114, 39, 17, -1); deck(r, K, 99, 112, 23);
