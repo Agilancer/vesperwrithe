@@ -15,6 +15,7 @@
 import { TILE, ROOMS } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, GATES } from '../castle.js';
 import { kit } from '../areakit.js';
+import { stormSky } from '../castlesky.js';
 
 const SILVER = ['#dfe1dc', '#b8bec8', '#9198aa', '#525670', '#25253e'];   // silver leaf over the grey gesso
 const OAK = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];      // the workshop's and the stage's boards
@@ -133,7 +134,7 @@ const ROOM = {
   // flight up the wall to the trap, the bell board under it. A valet waits under the stair, the first.
   mirrors_5u(r, K) {
     M(K, 'mi_floor_strapwork', 'mi_ceil_lacquer_beams', 'mi_lacquer_panels', OAK); K.air(1, 2, 38, 22);
-    K.up(16, 22, 21).plat(37, 38, 2, LIP);   // one flight up the east wall, the nook under it
+    K.up(13, 22, 21).plat(34, 38, 2, LIP);   // one flight up the east wall and on through the vault, the nook under it
     K.wall('mi_lacquer_panels', 0, 0, 39, 24, 0.7).band('par_lacquer_hall', 1, 38, 23, { dim: 0.45 });
     K.prop('sw_bell_plaque', 8, 14).prop('sw_bell_pull', 11, 12).prop('sf_drop_tray', 34, 23, { dim: 0.1 }).prop('sf_footstool', 25, 23).prop('sf_lantern_down', 6, 23).prop('extras/ex_lacquer_skirting', 30, 23, { dim: 0.1 })
       .prop('sx_salver', 20, 23, { layer: 'front' });
@@ -163,10 +164,10 @@ const ROOM = {
   // reaches. The first time he comes, the hall's bells are silent and the night comes in: he rings them all, both tiers.
   mirrors_5v(r, K) {
     M(K, 'mi_floor_strapwork', 'mi_ceil_mirror_coffers', 'mi_bay_wall'); K.air(1, 2, 118, 47);
-    K.solid(1, 23, 6, 24).plat(7, 30, 23, 'mip_balustrade');      // the west walk, the dressing room's door on its stone end
-    K.plat(89, 112, 23, 'mip_balustrade').solid(113, 23, 118, 24); // the east walk, the back stair's door
-    rise(K, 55, 48, -1, 25); rise(K, 64, 48, 1, 25);               // the grand flights, down from each walk to the middle of the floor
-    for (const [a, b] of [[35, 39], [45, 49], [55, 64], [70, 74], [80, 84]]) K.plat(a, b, 18, 'mip_chain_chandelier_ring');   // the chandeliers over the well
+    K.solid(1, 23, 6, 24).plat(7, 28, 23, 'mip_balustrade');      // the west walk, the dressing room's door on its stone end
+    K.plat(91, 112, 23, 'mip_balustrade').solid(113, 23, 118, 24); // the east walk, the back stair's door
+    rise(K, 53, 48, -1, 25); rise(K, 66, 48, 1, 25);               // the grand flights, down from each walk to the middle of the floor
+    for (const [a, b] of [[33, 38], [44, 49], [55, 64], [70, 75], [81, 86]]) K.plat(a, b, 18, 'mip_chain_chandelier_ring');   // the chandeliers over the well
     K.plat(56, 63, 7, 'mip_mirror_cornice');   // the cornice in the vault: a perch for later
     K.wall('mi_bay_wall', 0, 0, 119, 49, 0.7).band('par_far_gallery', 1, 118, 48, { dim: 0.42 }).band('par_gallery_bays', 1, 118, 23, { dim: 0.45 });
     K.prop('bgobj/mib_great_mirror', 22, 48, { dim: 0.2 }).prop('bgobj/mib_great_mirror', 98, 48, { dim: 0.2, flip: true }).prop('bgobj/mib_glass_bell', 60, 48, { dim: 0.25 })
@@ -178,7 +179,7 @@ const ROOM = {
     K.ent('chest', 60, 7, { item: 'arms', id: r.id, far: true });   // on the vault's cornice: the Spire Leap's
     K.foe('chair', 26, 48).foe('armoire', 102, 48).foe('cherub', 60, 30).foe('chair', 92, 48);
     K.sentry('portrait', 12, 38).sentry('portrait', 108, 38);
-    const bell = (x, y) => ({ x: x * TILE + 8, y: y * TILE, ref: 'scenery/sf_muffled_bell' }), L = (x, y) => at('chair', x, y);
+    const bell = (x, y) => ({ x: x * TILE + 8, y: y * TILE, w: 56, h: 96 }), L = (x, y) => at('chair', x, y);
     r.calm = [[1, 2, 22, 23], [97, 2, 118, 23], [48, 30, 72, 47]];   // the dressing room's door; the back stair's; over the long gallery's trap
     r.scen = { type: 'toll', title: 'THE SILENT HOUR', text: 'THE HALL\'S BELLS ARE MUFFLED IN CRAPE, AND THE NIGHT COMES IN THROUGH THE GLASS. RING EVERY ONE BEFORE THE HOUR.', note: 'RING THE HALL\'S BELLS', won: 'THE HALL IS RINGING', lateTitle: 'THE HOUR IS STRUCK',
       bells: [bell(12, 48), bell(108, 48), bell(16, 23), bell(104, 23)], time: 2000,
@@ -220,8 +221,8 @@ const ROOM = {
     M(K, 'mi_floor_polished_jet', 'mi_ceil_lacquer_beams', 'mi_lacquer_panels'); K.air(1, 2, 78, 22);
     trap(r, 17, 'mip_lacquer_shelf');
     rise(K, 48, 23, 1, 10).plat(58, 61, 13, LIP);   // up to the cold light
-    K.solid(62, 13, 78, 14).solid(62, 2, 64, 7); spirit(r, 63, 8, 12);   // the loft's floor; the lintel over the cold light
-    K.up(65, 12, 11).plat(76, 77, 2, LIP);   // behind it, the Shade's stair up to the bridge
+    K.solid(62, 13, 78, 14).solid(62, 2, 63, 7); spirit(r, 63, 8, 12);   // the loft's floor; the lintel over the cold light
+    K.up(64, 12, 11).plat(75, 77, 2, LIP);   // behind it, the Shade's stair up to the bridge
     K.wall('mi_lacquer_panels', 0, 0, 79, 24, 0.7).band('par_lacquer_hall', 1, 78, 23, { dim: 0.45 }).wall('mi_etched_venetian', 65, 2, 78, 12, 0.66);
     K.prop('large/lg_catoptric_cabinet', 30, 23).prop('sf_lacquer_commode', 9, 23).prop('sf_lacquer_commode', 70, 23, { flip: true }).prop('extras/ex_lacquer_column', 40, 23, { dim: 0.1 })
       .prop('extras/ex_lacquer_column', 61, 23, { dim: 0.1 }).prop('sf_mirror_stove', 25, 23).prop('extras/ex_empty_pedestal', 36, 23).prop('sw_bracket_shelf', 12, 13).prop('extras/ex_bead_moulding', 70, 6);
@@ -379,8 +380,13 @@ const DRESS = {
 
 export function buildMirrors(r) {
   const f = ROOM[r.id];
-  if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
-  buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
+  if (f) { const K = kit(r); open(r, K, () => f(r, K)); }
+  else { buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r); }
+  if (r.kind === 'boss') return;
+  // every room but the Reflection's is painted whole (tools/art/castle/mirrors.mjs): no landmark plate stands in it
+  if (r.id === 'mirrors_5o') { r.outdoor = true; r.wsky = stormSky({ up: 60, near: false, moon: { fx: 0.52, y: 120 } }); }   // the bridge is open at its sides
+  if (r.id === 'mirrors_5z') r.wsky = stormSky({ up: 80, near: false });   // (the long gallery's broken end)
+  r.noPlate = true;
 }
 
 // a way between a and b only ever fallen through (no way up is built under it)
