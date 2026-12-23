@@ -114,6 +114,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   walk's painter lifts each foot on its way FORWARD; see whether a planted foot slides with `node tools/foot_slip.mjs lords|hero|foes`.
 - **Gameplay follows `docs/GAMEPLAY_BIBLE.md`** (the owner's order, 21 December 2026: "far more fun, actually challenging", no cluster at a way in, no big
   room empty or with one foe, platforming in the building's own logic): the ten laws, the numbers, the encounters by name, the gins, what a good fight is. The research behind it is `docs/research/`.
+- **The Heel** (down + jump in the air, his from the start; `heel` in `src/player.js`, `heelHit` in `src/enemies.js`, clip `heel` in `tools/art/straker/moves.mjs`): a diving kick that springs him off
+  whatever it strikes and gives him his second jump back. Half a blow, less each time off the same foe without touching the ground. A re-keyed clip alone is baked with `REKEY=<clip> node tools/bake_stride.mjs`.
 - **How hard it is** is `HARD` in `src/state.js`: what an ordinary foe's blow is multiplied by, the most one blow may take, how much of the
   book's experience a foe gives, when a third may strike at once. A blow goes through armour by `wound(atk, def)` (never less than a share), foes keep up with
   him by `depthOf(lv)`, a tough one's life is bent by `toughness(hp, lv)`, a draught gives `DRAUGHT`'s share of his life. A lord's numbers stay his module's own. The whole journey in figures:

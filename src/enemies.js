@@ -139,6 +139,20 @@ export function plungeLand(p) {
   G.save.broken[r.id] = 1; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { r.set(x, y, T.AIR); debris(x * TILE + 8, y * TILE + 6, 4, ['#353558', '#4c4f76', '#6a7095']); }
   bareStair(r); eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
 }
+// The heel (src/player.js): what his boot strikes, and whether it gave him something to spring off. Half a blow of his arm; a foe he has just come off is struck
+// again only after a third of a second, and each spring off the same one without touching the ground strikes it more lightly, so nobody is trodden to death.
+export function heelHit(p) {
+  const x0 = p.x + (p.face > 0 ? -6 : -20), x1 = x0 + 26, y0 = p.y - 20, y1 = p.y + 5; let hit = null;
+  for (const z of foes()) {
+    if (z.dead || z.dying || z.untargetable || z.asleep || z.state === 'death' || (z.heelT || 0) > G.tick) continue;
+    const b = z.fam ? fbox(z) : [z.x - (z.hw || 8), z.y - (z.h || 40), (z.hw || 8) * 2, z.h || 40]; if (x1 < b[0] || x0 > b[0] + b[2] || y1 < b[1] || y0 > b[1] + b[3]) continue;
+    if (!hit || Math.abs(z.x - p.x) < Math.abs(hit.x - p.x)) hit = z;
+  }
+  if (!hit) return false;
+  if (p.heelOn !== hit || p.heelAir !== p.airT0) { p.heelOn = hit; p.heelN = 0; p.heelAir = p.airT0; } const n = p.heelN++;
+  hit.heelT = G.tick + 20; if (!hit.boss) hit.touchT = Math.max(hit.touchT || 0, G.tick + 24); spawnFx('dust', p.x + p.face * 10, p.y, { front: true }); sfx('thud');
+  smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); return true;
+}
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
 dropWith(drop);
 
