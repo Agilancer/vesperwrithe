@@ -180,6 +180,7 @@ export const THROUGH = {
   "menagerie_5b:0": [13,-1,21],
   "menagerie_5d:1": [71,-1,6],
   "menagerie_5e:0": [26,-1,11],
+  "menagerie_5g:0": [18,-1,13],
   "menagerie_5h:0": [21,1,12],
   "mirrors_5o:0": [21,1,13],
   "mirrors_5t:0": [17,-1,11],
