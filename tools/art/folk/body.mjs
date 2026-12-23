@@ -102,7 +102,8 @@ export function drawArm(V, g, A, far, o) {
   let hz = zs[2] + 1.5;
   if (o.kind === 'rolled') {
     V.tube([el, on(0.35), back(0.4)], [2.35 * k, 2.55 * k, 1.8 * k], (q) => o.skin(cut(q), dk), gr);
-    V.tube([on(-0.12), on(0.14)], [2.75 * k, 2.85 * k], (q) => (q.q > 0.7 ? S(-1, dk) : S(cut(q) + 0.25, dk)), gr, { flat0: true, flat1: true });
+    if (o.roll) V.tube([on(-0.12), on(o.roll)], [2.6 * k, 2.6 * k], (q) => S(cut(q), dk), gr);   // (roll: how far down the forearm the sleeve still comes)
+    V.tube([on((o.roll || 0) - 0.12), on((o.roll || 0) + 0.14)], [2.75 * k, 2.85 * k], (q) => (q.q > 0.7 ? S(-1, dk) : S(cut(q) + 0.25, dk)), gr, { flat0: true, flat1: true });
   } else if (o.kind === 'wide') {
     const m = o.mouth || 3.5; V.tube([el, on(0.45), back(1.8)], [2.6 * k, 3 * k, m * k], (q) => S(cut(q), dk), gr, { flat1: true });
     V.tube([back(2.6), back(1.2)], [m * k + 0.1, m * k + 0.15], (q) => (o.trim ? o.trim[far && !fr ? 1 : cut(q) > 0.45 ? 3 : 2] : S(cut(q), dk + 1)), gr, { flat0: true, flat1: true });

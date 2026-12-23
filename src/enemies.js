@@ -108,7 +108,7 @@ function updateBar(e, p) {
   if (k === 'spirit') { const through = flag('shade') && p.state === 'dash'; if (through !== e.open) { const inside = p.x + 6 > x0 && p.x - 6 < x1 && p.y > y0; if (through || !inside) setBar(e, through); else p.x += p.x < (x0 + x1) / 2 ? -1 : 1; } }
   if (k === 'portc') {
     const B = G.boss, fight = B && !B.dead && B.state !== 'death', inside = p.x > 3 * TILE && p.x < G.rw - 3 * TILE;
-    if (fight && inside && e.open) { setBar(e, false); if (B.asleep) { B.asleep = false; G.banner = { text: B.name.toUpperCase(), t: 0 }; sfx('door'); G.shake = 4; if (G.bossZone) G.bossZone.off = false; } }
+    if (fight && inside && e.open && !B.held) { setBar(e, false); if (B.asleep) { B.asleep = false; G.banner = { text: B.name.toUpperCase(), t: 0 }; sfx('door'); G.shake = 4; if (G.bossZone) G.bossZone.off = false; } }
     if (!fight && !e.open && !orbHolds()) setBar(e, true);   // the lord's soul keeps it down till he takes it
     if (!fight && !e.open && Math.abs(p.x - e.x) < 40 && Math.abs(p.y - e.y) < 60 && G.orb && G.orb.st === 'hover') { const B = AREA[G.room.area], t = 'THE PORTCULLIS HOLDS. TAKE UP THE SOUL OF ' + ((B && B.boss) || 'THE FALLEN').toUpperCase() + '.'; if (!G.msg || G.msg.text !== t) G.msg = { text: t, t: 0 }; else G.msg.t = Math.min(G.msg.t, 40); }
     return;
