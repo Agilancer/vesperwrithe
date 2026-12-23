@@ -18,6 +18,7 @@
 //   rain    [x0, x1, out, lean, heavy]  thin rain (lean: px the wind carries it for each it falls; 0.16; heavy: half as much again), down to the first floor, stair or board under the open sky, where it breaks (out: seen through
 //                             the arches of a room that has a roof, so it falls behind the walls and nothing of it lands)
 //   wisps   [x, y]            corpse-lights over old graves: they draw off from him, and go out if he comes up with one
+//   aurora  1: the northern lights' green comes and goes in those beams (src/starair.js drawShafts)
 //   beams   [x, y0, y1, w, n]  the moon coming in at a window of n lights, w across, x its middle: it falls slantwise from y0 to the
 //                             floor at y1, and the dust shows as it drifts through ([..., s, ink]: how far it leans for each px it falls, 0.62 to the
 //                             left; under 0 to the right; and its colour)
@@ -28,6 +29,7 @@
 //   horses  [x, y]            a stable's horses, looking out over their half doors (src/townair.js)
 // All of it is read off the simulation clock (only the birds and the corpse-lights remember anything). It is drawn behind everyone,
 // under 200 rectangles a frame, and not at all when the system asks for less motion.
+import { drawShafts } from './starair.js';
 import { G } from './state.js';
 import { gale, beast } from './stormair.js';
 import { TILE, T } from './rooms.js';
@@ -176,7 +178,7 @@ export function drawCityAir(g, cx, cy) {
   const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
   g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); const w = m[1] - m[0], e = w >= 330 ? 152 : min(80, w / 4); fogs(g, [[m[0] + e, m[1] - e, m[2], m[3]]], cx, cy); g.restore(); }   // (mist keeps to its water, and is gone before its banks)
-  (A.beams || []).forEach((q, n) => beams(g, q, n, t, cx, cy)); (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.masque || []).forEach((q, n) => masque(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
+  (A.beams || []).forEach((q, n) => beams(g, q, n, t, cx, cy)); if (A.aurora && A.beams) drawShafts(g, A.beams, t, cx, cy, A.aurora > 1 ? A.aurora : 0); (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.masque || []).forEach((q, n) => masque(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
   for (const s of A.feathers || []) feathers(g, s, t, cx, cy); for (const s of A.rain || []) if (!s[2]) rain(g, s, t, cx, cy); for (const s of A.gale || []) gale(g, s, t, cx, cy); for (const w of birds.W) wisp(g, w, t, cx, cy); for (const c of birds.L) crow(g, c, t, cx, cy); for (const f of birds.D) doves(g, f, t, cx, cy); wardAir(g, A, t, cx, cy); g.restore();

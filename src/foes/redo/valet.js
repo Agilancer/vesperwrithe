@@ -16,6 +16,8 @@ function close(e, F, want, sp) {
   if (e.state === 'walk' ? adx > want - 4 : adx > want + 10) { F.face(e); if (e.state !== 'walk') go(e, F, 'walk'); if (!F.walk(e, sp)) { go(e, F, 'idle'); e.wait = 12; } return true; }
   if (e.state === 'walk') go(e, F, 'idle'); return false;
 }
+// a stride that is one jump on its key: the towel is tied on before he thinks, so it is carried along with him (or it hangs in the air a tick)
+function stride(e, F, d) { const x = e.x; F.step(e, d); const m = e.x - x; if (m && e.cloth) for (const c of e.cloth) if (c.n) for (const q of c.n) { q.x += m; q.px += m; } }
 export default {
   kind: 'valet',
   cloth: [
@@ -36,15 +38,15 @@ export default {
       if (e.cd <= 0 && level && F.engage(e, 'slash')) { go(e, F, 'slash'); e.cd = F.irnd(40, 70); }
     } else if (s === 'slash') {
       if (key && i === 1) F.telegraph(e, 'glint', 27, { hold: false, tip: [-27, -64, 0, 0], socket: true });   // on the razor, all the while it is drawn back
-      if (key && i === 3) { F.sfx('swing'); F.step(e, e.face * 6); }
-      if (key && i === 6) { F.sfx('swing'); F.step(e, e.face * 4); }
+      if (key && i === 3) { F.sfx('swing'); stride(e, F, e.face * 6); }
+      if (key && i === 6) { F.sfx('swing'); stride(e, F, e.face * 4); }
       if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i])) e.hd = true;
       if (F.done(e)) { rest(e, F); if (Math.abs(F.dx(e)) < WANT - 2 && !p.dead) { e.want = WANT; e.wvT = 16; e.wvD = -1; e.wvS = 0.6; } }   // the steps he took to cut, given back
     } else if (s === 'fleche') {
       if (key && i === 2) F.telegraph(e, 'glint', 18, { hold: false });
-      if (key && i === 5) { F.sfx('swingHeavy'); F.step(e, e.face * 10); }   // (keys 2 to 4 are the held eighteen ticks)
-      if (key && i === 6) F.step(e, e.face * 12);
-      if (key && i === 7) F.step(e, e.face * 4);
+      if (key && i === 5) { F.sfx('swingHeavy'); stride(e, F, e.face * 10); }   // (keys 2 to 4 are the held eighteen ticks)
+      if (key && i === 6) stride(e, F, e.face * 12);
+      if (key && i === 7) stride(e, F, e.face * 4);
       if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i])) e.hd = true;
       if (F.done(e)) rest(e, F, Math.max(e.cd, 40));
     } else if (F.done(e)) rest(e, F, Math.max(e.cd, 14));   // struck
