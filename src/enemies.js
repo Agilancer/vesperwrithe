@@ -10,6 +10,7 @@ import { kitPic } from './areakit.js';
 import { floorAt, wallAt, solid, tile, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
 import { deepBack, deepFace } from './deepwater.js';
+import { meltBack, meltFace } from './foundryair.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt, prepareDeath } from './fx.js';
 import { held, pressed, force } from './input.js';
 import { MECH } from './relics.js';
@@ -89,7 +90,7 @@ export function spawnRoom() {
   for (const b of r.bars) { const o = { type: 'bar', ...b, x: ((b.x0 + b.x1 + 1) * TILE) / 2, y: (b.y1 + 1) * TILE, t: 0 }; setBar(o, b.kind === 'portc' || b.kind === 'spirit' ? b.kind === 'portc' : flag(b.needs)); G.ents.push(o); }
   for (const g of r.rings) G.ents.push({ type: 'ring', x: g.x, y: g.y, t: 0 });
   if (r.bridge) { G.ents.push({ type: 'bridge', ...r.bridge, t: 0, on: 0, down: 0 }); for (let x = r.bridge.x0; x < r.bridge.x1; x += TILE) r.set(x / TILE, r.bridge.y / TILE, T.SOLID); }
-  if (r.crack && G.save.broken[r.id]) { const c = r.crack; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) r.set(x, y, T.AIR); }
+  if (r.crack && G.save.broken[r.id]) { const c = r.crack; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) r.set(x, y, T.AIR); bareStair(r); }
   for (const e of G.ents) {
     if (e.type === 'vessel') e.taken = G.save.opened.includes(e.id);
     if (e.type === 'boss' && G.save.bosses[r.area]) restoreOrb(r.area, e.x, e.y);   // a lord's soul he has not yet taken (src/soulorb.js)
@@ -126,6 +127,8 @@ function updateBridge(e, p) {
   else if (e.on && e.on % 40 === 0) sfx('step');
   if (!on && e.on && (p.x < e.x0 - 20 || p.x > e.x1 + 20) && p.onGround) e.on = 0;
 }
+// under some of them the head of an old stair was paved over (c.stair: [column, row, 'DOWN' | 'UP'] each): it is walked again
+function bareStair(r) { for (const [x, y, k] of r.crack.stair || []) r.set(x, y, T[k]); if (r.crack.stair) r.fl = null; }
 // a plunge lands: a cracked floor under him gives way for good
 export function plungeLand(p) {
   const r = G.room, c = r.crack; G.shake = Math.max(G.shake, 6); spawnFx('dust', p.x, p.y, { front: false }); sfx('thud');
@@ -133,7 +136,7 @@ export function plungeLand(p) {
   if (!c || G.save.broken[r.id]) return false;
   if (p.x < c.x0 * TILE - 4 || p.x > (c.x1 + 1) * TILE + 4 || Math.abs(p.y - c.y0 * TILE) > 6) return false;
   G.save.broken[r.id] = 1; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { r.set(x, y, T.AIR); debris(x * TILE + 8, y * TILE + 6, 4, ['#353558', '#4c4f76', '#6a7095']); }
-  eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
+  bareStair(r); eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
 dropWith(drop);
@@ -666,7 +669,7 @@ const woodsWater = (l, cx, cy) => ({ x0: l.x0 * TILE - cx, y0: l.y0 * TILE - cy,
 const STEPS = [[-14, 8, 4], [-6, 6, 12]], overSteps = (l, x0, w, f) => { if (l.steps) for (const [a, n, d] of STEPS) { f(x0 + a, n, d); f(x0 + w - a - n, n, d); } };
 export function drawLiquidsBack(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids || !r.liquids.length) return;
-  for (const l of r.liquids) { if (l.look === 'deep') { deepBack(ctx, l, cx, cy); continue; } if (l.look !== 'woods') { if (l.kind !== 'lava') { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE;   // the depth of it lies BEHIND everyone: a swimmer or a wader is never lost in his own room
+  for (const l of r.liquids) { if (l.look === 'deep') { deepBack(ctx, l, cx, cy); continue; } if (l.look === 'melt') { meltBack(ctx, l, cx, cy); continue; } if (l.look !== 'woods') { if (l.kind !== 'lava') { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE;   // the depth of it lies BEHIND everyone: a swimmer or a wader is never lost in his own room
       veil(ctx, x0, y0 + 2, w, h - 2, '#152850', 10); veil(ctx, x0, y0 + 6, w, h - 6, '#060a1c', 5); } continue; }
     const { x0, y0, w, h } = woodsWater(l, cx, cy), [WW, WS] = inkOf(l), wade = !!l.wade, b1 = wade ? 6 : Math.max(6, Math.round(h * 0.3)), b2 = wade ? 11 : Math.max(b1 + 4, Math.round(h * 0.64));
     ctx.fillStyle = WW[0]; ctx.fillRect(x0, y0 + 2, w, h - 2); overSteps(l, x0, w, (x, n, d) => { ctx.fillStyle = WW[0]; ctx.fillRect(x, y0 + 2, n, d - 2); if (d > b1) { ctx.fillStyle = WW[1]; ctx.fillRect(x, y0 + b1, n, d - b1); } });
@@ -686,6 +689,7 @@ export function drawLiquids(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids.length) return;
   for (const l of r.liquids) {
     if (l.look === 'deep') { deepFace(ctx, l, cx, cy); continue; }   // painted at the bake: src/deepwater.js
+    if (l.look === 'melt') { meltFace(ctx, l, cx, cy); continue; }   // the Foundry's bronze: src/foundryair.js
     if (l.look === 'woods') {   // over everyone: the lit surface, wavering in runs of six, and the ripples drifting with the stream
       const { x0, y0, w, h } = woodsWater(l, cx, cy), WS = inkOf(l)[1];
       ctx.fillStyle = WS[2]; ctx.fillRect(x0, y0, w, 1); ctx.fillStyle = WS[1]; ctx.fillRect(x0, y0 + 1, w, 1); if (l.steps) for (const x of [x0 - 14, x0 + w]) { ctx.fillStyle = WS[2]; ctx.fillRect(x, y0, 14, 1); ctx.fillStyle = WS[1]; ctx.fillRect(x, y0 + 1, 14, 1); }   // one level crest, the whole river long

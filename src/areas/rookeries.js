@@ -147,13 +147,17 @@ const ROOM = {
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 
-// the Plague Rook lays his own ridges; what stands about them is as it was (the lords' rooms are dressed with their lords)
-const FELT = ['#a89a84', '#7a6c5c', '#52483e', '#342c28', '#1c1816'];
+// The Rook's Ridge: the highest roofs of the slum, one long ridge of them under the open sky, from the elm he comes out of to
+// the King's Garret. The ledges are the lord's own (src/bosses/rookeries.js), and what carries each is painted under it
+// (tools/art/phobos/rooksridge.mjs). The sky is the palest thing in it, so the lord is black against it: the moon stands in
+// the middle of the view and of the city there is only the hill of far roofs. The blue night is laid as a layer, stood on the
+// FOOT of the view (p: 0, y: its top above the foot), so that its pale half is behind the lord however tall the screen is; hung
+// from the top as a sky's `night` is, a phone and a small window would show the black half alone. The plain dark under it gives
+// the moon its halo: two pale rings.
+const RIDGE_SKY = () => { const S = phobosSky({ moon: { s: 'woods_moonL', fx: 0.5, y: 112 }, up: 120, near: false }); return { ...S, night: 'uc_dark', L: [{ s: 'woods_nightA', p: 0, y: 430 }, ...S.L.filter((l) => l.moon), { s: 'bm_hill', p: 0.06, y: 150, dx: 200 }] }; };
 function rooksRidge(r, K) {
-  const W = K.W, f = K.H - 2;
-  K.skin('rk_weatherboard', 'rk_shingle_walk', 'rk_ceil_soffit', 2, 0.26).fog('#0d0c10').tone(0.7, FELT, true).platKind('rkp_shingle_ridge')
-    .wall('rk_tar_lap', 0, 0, W - 1, K.H - 1, 0.7).band('par_sil_skyline', 1, W - 2, f, { dim: 0.5 }).wall('rk_tar_lap', 0, 0, W - 1, f - 8, 0.7, 1)
-    .prop('extras/ex_chimney_stack_foot', 5, f).prop('extras/ex_chimney_stack_foot', W - 5, f).prop('sc_f_chimney_pots', 20, f).prop('sc_f_chimney_pots', W - 20, f);
+  r.outdoor = true; r.noPlate = true; r.wsky = RIDGE_SKY(); r.panes = [[0, -60, K.W * 16, 362]];   // (panes: it is open air, and nothing sticks to it: wallStain, src/fx.js)
+  K.air(1, 0, K.W - 2, 1);
 }
 
 export function buildRookeries(r, inside) {

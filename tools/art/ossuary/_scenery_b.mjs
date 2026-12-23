@@ -1,6 +1,8 @@
 // The Ossuary Catacombs scenery, FLOOR builder, part b: the stone (roster in _scenery_a.mjs). Marble is held down (ENV.marble 2..4, the
 // top step only on lit edges); limestone in ENV.limeH 0..2; tufa in the kit's TU ramp. Nothing reads as a headstone: slabs are laid on
 // their long edge and carry no legible letters, only worn strokes.
+import { boxStack } from '../castle/graves.mjs';
+import { Img } from '../deco/_brush.mjs';
 import { solid, circD, ellD } from './_scenery_kit2.mjs';
 import { mk, item, shape, cy, cylTone, tufa, heap, stone, beam, pole, soot, stain, down, on, run, grid, clayLamp, boneEnd, longBone, GB,
   H, cl, idx, TU, OB, CL, DP, BZ, VG, WD, BK, I, HL, RU, BT, RB, LM, CRM, MB, DT, TF, LS, FS } from './_scenery_kit.mjs';
@@ -152,21 +154,8 @@ const loculusSlabs = () => mk(62, 27, (img) => {
   return []; });
 
 // 14 a fall of tufa: pick-marked blocks fallen from a vault (one carrying the edge of a loculus), rubble and grit fanned at the foot
-const tufaFall = () => mk(66, 31, (img) => {
-  const yb = 30;
-  heap(img, 2, yb + 1, 62, 18, TU, 2, { cs: 5, seed: 4, prof: (u) => Math.pow(Math.sin(u * Math.PI), 0.7) * (u > 0.7 ? 0.8 : 1) });
-  // a big block canted on the heap: its face a parallelogram, lit top edge, pick strokes on it; a loculus edge cut along its lower side
-  img.poly([[10, 26], [34, 20], [33, 8], [9, 13]], (x, y) => idx(TU, 2 + ((x + y) % 5 === 0 ? -1 : 0)));
-  for (let x = 9; x <= 33; x++) { const y = Math.round(13 - (x - 9) * (5 / 24)); img.px(x, y, TU[4]); img.px(x, y + 1, TU[3]); }
-  for (let y = 9; y < 21; y++) img.px(33 + (y > 14 ? 1 : 0), y, TU[3]);
-  for (const [x, y] of [[14, 16], [19, 15], [24, 14], [28, 13], [16, 20], [22, 19]]) { img.px(x, y, TU[1]); img.px(x + 1, y + 1, TU[1]); img.px(x + 2, y + 1, TU[3]); }
-  img.poly([[14, 24], [30, 20], [30, 22], [14, 26]], DP[1]); for (let x = 14; x < 30; x++) img.px(x, Math.round(24 - (x - 14) * 0.25) - 1, TU[1]);
-  // a smaller squared block upright on the right of the heap, and a slab broken off a vault face, lying
-  tufa(img, 40, 12, 13, 12, { seed: 9, band: 4 });
-  img.poly([[47, 30], [63, 30], [61, 24], [50, 25]], (x, y) => idx(TU, 2 + (y < 26 ? 1 : 0) + (x > 60 ? 1 : 0)));
-  // grit fanned at the foot: small lumps in clusters
-  for (const [x, w] of [[1, 5], [6, 3], [36, 4], [56, 5]]) for (let i = 0; i < w; i++) { img.px(x + i, yb, TU[i === w - 1 ? 3 : 2]); if (i > 0 && i < w - 1) img.px(x + i, yb - 1, TU[3]); }
-  return []; });
+// (painted with the rest of the wing: tools/art/castle/graves.mjs)
+const tufaFall = () => { const img = new Img(66, 25); return boxStack(img, true); };
 
 // 15 a tufa block on rollers: a squared block resting on two peeled oak rollers lying side-on under it (it is being rolled out toward the
 //    gallery), their sawn ends showing past it, an iron bar under its end, a spare roller and two wedges on the floor

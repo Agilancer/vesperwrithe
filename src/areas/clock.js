@@ -16,6 +16,7 @@
 import { TILE, ROOMS, T } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, AREA, CastleRoom, occ, K as cell, cellsOf } from '../castle.js';
 import { kit } from '../areakit.js';
+import { stormSky } from '../castlesky.js';
 
 const STONE = ['#8f98b5', '#6a7095', '#4c4f76', '#353558', '#24223f'];   // the tower stair's stone treads and strings
 const OAK = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];     // the frames' oak flights
@@ -33,7 +34,7 @@ const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
 const lip = (K, x0, c, d) => { K.air(x0, 0, x0 + 5, 1); if (d > 0) K.plat(c + 1, Math.max(c + 1, x0 + 5), 2, LIP); else K.plat(Math.min(x0, c - 1), c - 1, 2, LIP); };
 // a deck of boards on row y from x0 to x1, run by run (a flight's head in it parts it)
 const deck = (r, K, x0, x1, y, kind) => { let a = null; for (let x = x0; x <= x1 + 1; x++) { const air = x <= x1 && r.at(x, y) === T.AIR; if (air && a === null) a = x; if (!air && a !== null) { K.plat(a, x - 1, y, kind); a = null; } } };
-const bell = (x, y, ref, top = false) => ({ x: x * TILE + 8, y: y * TILE, ref, top });
+const bell = (x, y, w, h) => ({ x: x * TILE + 8, y: y * TILE, w, h });   // (they hang in the room's picture)
 
 const ROOM = {
   // ARRIVE. The Tower Door: the lodge at the tower's foot. From the furnace's door the lodge's stair climbs east to a
@@ -123,7 +124,7 @@ const ROOM = {
     K.foe('clockowl', 50, 9).foe('clockowl', 64, 6).foe('clockowl', 96, 7).foe('clockowl', 114, 10);   // in the cage
     r.calm = [[1, 2, 14, 23], [14, 2, 30, 23], [118, 2, 158, 23]];   // the wayring's door; the motion works' trap; the tower stair's door and the well's trap
     r.scen = { type: 'toll', title: 'THE HOUR', text: 'THE DARK COMES IN UNDER THE CAGE. RING EVERY BELL BEFORE THE HOUR.', note: 'RING THE HOURS', won: 'THE HOUR IS STRUCK', lateTitle: 'THE DARK HAS COME',
-      bells: [bell(46, 23, 'large/lg_striker'), bell(80, 20, 'large/lg_hour'), bell(114, 23, 'large/lg_striker')], time: 1700,
+      bells: [bell(46, 23, 104, 132), bell(80, 20, 158, 176), bell(114, 23, 104, 132)], time: 1700,
       pool: ['bellhead', 'clockowl', 'clocksoldier'], points: [P(36, 23), P(64, 20), P(96, 20), P(124, 23)], max: 3, every: 130,
       late: [at('bellauto', 52, 23), at('clocksoldier', 108, 23), at('bellhead', 80, 12)] };
     r.plateHand = { '0,0': [], '1,0': [], '2,0': [], '3,0': [] };
@@ -368,10 +369,13 @@ const DRESS = {
     .prop('extras/ex_capital', 7, K.H - 2).prop('extras/ex_capital', K.W - 8, K.H - 2),
 };
 
+// the storm and the burning city, out of every light in the tower (src/castlesky.js); the bells stand open to it
+const SKY = { clock_6u: { up: 24, city: 196, moon: { fx: 0.6, y: 70 } } };
 export function buildClock(r) {
+  if (r.kind !== 'boss') r.noPlate = true;   // (painted whole: tools/art/castle/clock.mjs)
   // the old plate's bays stand nowhere in the tower but the Pendulum Knight's chamber, whose dial niche they make
   if (r.kind !== 'boss') { r.plateHand = {}; for (let i = 0; i < r.cw; i++) for (let j = 0; j < r.ch; j++) r.plateHand[i + ',' + j] = []; }
-  const f = ROOM[r.id];
+  const f = ROOM[r.id]; r.wsky ||= stormSky({ up: 60, near: false, ...SKY[r.id] });
   if (f) { const K = kit(r); open(r, K, () => f(r, K)); return; }
   const hand = r.plateHand; buildRoom(r); if (hand) r.plateHand = hand; if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
 }

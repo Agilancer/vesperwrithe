@@ -251,7 +251,16 @@ session gives you.
   is in them, furnaces, gauges, pipes and wheels, blown glass, jack arches, geodes; the works beyond `lab_far.mjs`), and the
   Drowned Aqueduct (`tools/art/castle/aqueduct.mjs`; its kit `waterwork.mjs`: arcades of long and short stones, cornices, columns, river gods,
   shell basins, weirs and sheets of water, sluices, mains and hand wheels, windlasses, drums and cranes, conduits, lime, mosaics; the works
-  and the gorge beyond `aqueduct_far.mjs`; the turning wheel `aqueduct_wheel.mjs`). Next: the Ossuary.
+  and the gorge beyond `aqueduct_far.mjs`; the turning wheel `aqueduct_wheel.mjs`), and the Ossuary
+  Catacombs (`tools/art/castle/ossuary.mjs`; its kit `graves.mjs`: tufa dressed with a pick, tiers of tombs, painted arches and the figures on them,
+  bronze lamps, moon shafts, bone-boxes on their racks, and for the deep half vaults, piers, apses, cordwood, garlands, crowns and arms of bone; the
+  galleries and vaults beyond `ossuary_far.mjs`). Next: the Armoury (`armoury-remake` is claimed, but nothing is painted yet:
+  the owner asked that account to pause after the Ossuary, 22 December 2026).
+- **Learnt in the Ossuary:** a floor the Grave Dive breaks (`r.crack`) must be PAINTED cracked in a room painted whole, nothing else shows it (`G.rotten`);
+  what is seen in the hole is the back layer, so paint the stair under it there too (`G.oldHead`, `c.lit`). A wall of many small light things (skulls) has to give
+  up its own contrast or he is lost in front of it (`bones`' `soft`), and lamps on it want a wide reach; pale figures on a painted wall need a dark ground.
+  Only what he can stand on has the pale lip: a course, cornice or shelf of the wall is in the wall's tones with a dark top. A painting on plaster keeps its
+  coat whole about every figure (`REACH`, `keepOf`). A moonbeam is one shaft from a hole to the floor (`moonbar`, `P.shaft`), never a row of lamps.
 - **Learnt in the Drowned Aqueduct:** deep water is painted at the bake (`drown()` in `waterwork.mjs`, a liquid's `look: 'deep'`) and only its face, silt,
   bubbles and fish are live (`src/deepwater.js`); light thrown up on a wall by water is `air.caustics`; a fall that goes down BEHIND the floors he walks on
   is `air.behind`, one before them `air.falls`; anything that turns is a sheet of pictures painted one by one, registered as a lazy sky
@@ -309,7 +318,22 @@ session gives you.
   goes in white stipple when it is opened (`src/enemies.js`, everywhere the same).
   **A cracked floor in any room painted whole** now opens when it is broken (`openFloor` in `src/world.js`): before, its picture stayed and he
   fell through it (the Keep's buttery had this too; the Aqueduct's will not). Paint the wall behind such a floor, in the back layer.
-  Next: the Clockwork Tower, and on backwards.
+  And the Clockwork Tower, branch `clock-remake` (`tools/art/castle/clock.mjs`: the house's plum stone, its deep bays in navy (`deep`), and the
+  castle's great clock standing in it, **running**). What stands still is `clockparts.mjs` (the iron bed, stays and arms, the great dial from
+  behind, pin barrels, the clavier, regulators, bells in their oak, weights near to, the furnace's taps, presses, pipes); what goes is drawn by
+  `clockwork.mjs`, baked into the packs `clockair` and `clockgreat` (`tools/art/packs/clockair.mjs`), and only LISTED by a room (`works`, its
+  kinds in the head of `src/clockair.js`), which runs it all on one beat of a second, behind the floors and stairs and before the wall. A train
+  is laid by `chainOf(x, y, wheel, [[wheel, how much lower, side], ...])`: the teeth meet and the ways they turn are worked out. Give every wheel
+  a stay behind it, every rod and chain a slot in the boards it passes (`slot`), and keep flames and glass clear of all of it. A lantern hangs on
+  a bracket by every door in an end wall (`doorLamps`). Seen from behind, a dial's numerals and its hands go the other way round.
+  And the Foundry, branch `foundry-remake` (`tools/art/castle/foundry.mjs`: the house's plum stone and navy depths, with the works set in
+  them in brick, iron, loam and oak). A bell is made in the order he walks it: struck up in loam, dried, bricked in, let down in a pit, poured,
+  broken out, tuned, tried. What stands still is `foundrywork.mjs` (furnaces, ovens barred and on a sill so they never read as doors, stacks, hoods
+  and the `thimble` a flue leaves by, bells whole, broken and in the mould, flasks, sweeps and `gauge`s, a `rack` of one trade's tools, the iron
+  `channel`). What moves is `src/foundryair.js` over the pack `foundryair` (`B.fd`: the great wheel, shafts, belts, bellows, tilt hammer, pan mill,
+  the crane's ladle, pours, the launder's spill). A lava liquid with `look: 'melt'` is drawn there too: the metal that kills is white from bank to
+  bank, boils and has an iron kerb; metal that does not kill runs behind a black lip and goes down to red. `soften` in `foundry.mjs`: a fire lights
+  stone as a lamp does and only what is close to it orange. Next: the Gallery of Mirrors, and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square

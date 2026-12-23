@@ -18,6 +18,7 @@ const SFX = {
   swing: () => noise(0.16, 0.34, 900, 4200, 1.4), swingHeavy: () => { noise(0.3, 0.42, 300, 2600, 1.1); tone('sine', 120, 60, 0.2, 0.2); }, stab: () => noise(0.09, 0.3, 2400, 6000, 2),
   hit: () => { noise(0.1, 0.5, 700, 180, 0.8, 'lowpass'); tone('square', 180, 60, 0.09, 0.22); }, squelch: () => { noise(0.22, 0.55, 500, 90, 3, 'lowpass'); noise(0.12, 0.25, 1800, 400, 6, 'bandpass', 0.03); tone('sine', 90, 40, 0.2, 0.3); },
   gore: () => { noise(0.4, 0.6, 600, 60, 2, 'lowpass'); for (let i = 0; i < 4; i++) noise(0.07, 0.22, 900 + Math.random() * 900, 200, 5, 'bandpass', 0.05 + i * 0.06); tone('sine', 70, 30, 0.35, 0.4); },
+  clockA: () => { noise(0.018, 0.05, 2300, 1500, 5); tone('sine', 190, 150, 0.03, 0.03); }, clockB: () => { noise(0.018, 0.04, 1700, 1100, 5); tone('sine', 150, 120, 0.03, 0.03); },   // the beat of the Clockwork Tower (src/clockair.js)
   thud: () => { tone('sine', 110, 45, 0.12, 0.3); noise(0.06, 0.2, 300, 100, 0.7, 'lowpass'); }, jump: () => noise(0.08, 0.1, 600, 1400, 1), land: () => { tone('sine', 90, 50, 0.08, 0.25); noise(0.07, 0.16, 500, 150, 0.7, 'lowpass'); },
   step: () => noise(0.035, 0.07, 420, 160, 0.7, 'lowpass'), dash: () => noise(0.2, 0.26, 2600, 500, 0.9), hurt: () => { tone('sawtooth', 220, 70, 0.25, 0.3); noise(0.12, 0.3, 400, 120, 1, 'lowpass'); },
   candle: () => { noise(0.08, 0.3, 3000, 1200, 3); tone('triangle', 1400, 500, 0.1, 0.12); }, coin: () => { tone('square', 1320, 0, 0.05, 0.12); tone('square', 1760, 0, 0.14, 0.12, { at: 0.05 }); },
@@ -34,6 +35,8 @@ const SFX = {
   wayOut: () => { noise(1.25, 0.26, 180, 5200, 2.2); tone('sine', 98, 880, 1.24, 0.14, { a: 0.3 }); tone('triangle', 147, 1760, 1.24, 0.06, { a: 0.4 }); [440, 587, 740, 988, 1319, 1760].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.05, { at: 0.3 + i * 0.15 })); },
   wayGo: () => { noise(0.5, 0.4, 5200, 160, 0.7, 'lowpass'); tone('sine', 190, 38, 0.6, 0.4); tone('sine', 2640, 5280, 0.35, 0.05, { at: 0.02 }); },   // the flash itself: played when it comes, for he may have hurried it
   wayIn: () => { tone('sine', 5280, 2640, 0.24, 0.05, { a: 0.1 }); noise(0.5, 0.4, 5200, 160, 0.7, 'lowpass', 0.22); tone('sine', 190, 38, 0.6, 0.4, { at: 0.22 }); noise(1, 0.2, 4200, 160, 2.2, 'bandpass', 0.26); tone('sine', 880, 98, 1.05, 0.12, { at: 0.26 }); [1760, 1319, 988, 740, 587, 440].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.045, { at: 0.34 + i * 0.13 })); },
+  // a rook, or something that has lived with them: two rasps falling, the throat rattling under them
+  caw: () => { for (const at of [0, 0.19]) { tone('sawtooth', 720 - at * 500, 430, 0.15, 0.05, { a: 0.012, at }); tone('square', 368 - at * 260, 236, 0.15, 0.025, { a: 0.012, at }); noise(0.15, 0.16, 1500, 850, 3, 'bandpass', at); } },
   // an oak door: iron hinges groan as it starts to move, it knocks against its stop, it slams shut
   creak: () => { tone('sawtooth', 150, 260, 0.42, 0.05, { a: 0.05 }); tone('sawtooth', 223, 330, 0.36, 0.035, { a: 0.06, at: 0.05 }); noise(0.4, 0.08, 1100, 1700, 9, 'bandpass'); noise(0.3, 0.12, 260, 120, 1, 'lowpass', 0.12); },
   // the smith's yard: hammer on hot iron over the anvil's ring, and the quench
