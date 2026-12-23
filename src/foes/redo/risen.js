@@ -7,7 +7,7 @@ import { own, play, rest, begin } from './_own.js';
 export default own('risen', {
   poise: 0.15, ring: 'knock', fell: 'groan', lands: 'thud', wide: 18, guard: { odds: 0.26, r: 56 },
   init(e, F) { if (e.spawned === 'earth') { F.face(e); play(e, F, 'rise'); } },
-  each(e, F) { const i = F.frame(e), s = e.state; e.flat = s === 'sprawl' && i > 0 && i < 4; e.harmless = s === 'rise' || s === 'rush' || (s === 'sprawl' && i > 0); e.straight = s === 'rush'; }, steady: (e) => e.flat,
+  each(e, F) { const i = F.frame(e), s = e.state; e.flat = s === 'sprawl' && i > 0 && i < 4; e.harmless = s === 'rise' || s === 'rush' || s === 'sprawl'; e.straight = s === 'rush'; }, steady: (e) => e.flat,
   rise(e, F) { if (F.done(e)) rest(e, F, F.irnd(20, 40)); },
   attack(e, F) { if (F.done(e)) rest(e, F, F.irnd(26, 56)); },
   reel(e, F) { if (F.done(e)) { play(e, F, 'rush'); e.run = 0; F.sfx('dash'); } },
