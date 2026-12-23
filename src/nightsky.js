@@ -43,6 +43,11 @@ export const gaolDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: [{ s:
 // the works beyond the Alchemist's Laboratory's arches (tools/art/castle/lab_far.mjs): far off, range over range of furnaces under their
 // flues; nearer, great stills on their hearths, vats, and the pipes that join them
 export const labDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: [{ s: 'lb_far', p: 0.12, y: o.y ?? 660, dx: o.dx || 0 }, { s: 'lb_near', p: 0.3, y: o.y ?? 660, dx: o.dx || 0 }] });
+// the water works beyond the Drowned Aqueduct's arches (tools/art/castle/aqueduct_far.mjs): far off, arcade over arcade with water let
+// down between them; nearer, the feet of the arches in it
+export const waterDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, also: o.also, L: [{ s: 'aq_far', p: 0.12, y: o.y ?? 660, dx: o.dx || 0 }, { s: 'aq_near', p: 0.3, y: o.y ?? 660, dx: o.dx || 0 }] });
+// and what the High Arcade stands over: the gorge under the moon, the aqueduct itself going away across it on its three tiers, the falls
+export const gorgeSky = (o = {}) => ({ night: 'woods_nightA', up: o.up || 0, L: [{ s: 'woods_moon', moon: 1, fx: 0.66, y: 84 }, { s: 'cg_drift', p: 0.03, y: 300, drift: -0.03 }, { s: 'aq_peaks', p: 0.05, y: 318 }, { s: 'woods_mist1', p: 0.1, y: 210, drift: -0.05 }, { s: 'aq_gorge', p: 0.14, y: 372 }] });
 // The Royal Chapel's (src/areas/chapel.js): the rest of the great church beyond its arcades, the lit glass of the east end far
 // down it, and under the floor (o.low) the crypt's vaults with their candles
 export const choirDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: o.low ? [{ s: 'ch_cryptfar', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'ch_cryptnear', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] : [{ s: 'ch_choir', p: 0.1, y: o.y ?? 360, dx: o.dx || 0 }, { s: 'ch_aisle', p: 0.28, y: (o.y ?? 360) + 130, dx: o.dx || 0 }] });
