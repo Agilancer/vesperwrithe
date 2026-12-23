@@ -14,7 +14,7 @@ const base = bones('knitbones', {
     if (warded(e, F, 0.3, 62)) return; const ad = Math.abs(F.dx(e));
     if (e.cd <= 0 && e.ncd <= 0 && ad > 42 && ad < 96 && level(e, F, 24, 24) && F.p.onGround && clear(e, F, F.dx(e))) { F.face(e); if (play(e, F, 'spring')) { e.ncd = F.irnd(260, 400); return; } }
     if (e.cd <= 0 && ad < 36 && level(e, F, 40, 40)) { F.face(e); if (play(e, F, 'claw')) { F.sfx('groan'); return; } }
-    if (!close(e, F, 25)) F.face(e);
+    if (!close(e, F, e.cd > 14 ? 56 : 25)) F.face(e);   // between blows it gives ground, and comes on again for the next
   },
   claw(e, F) { if (F.done(e)) rest(e, F, F.irnd(48, 90)); },
   spring(e, F) { if (F.done(e)) rest(e, F, F.irnd(60, 100)); },
@@ -28,7 +28,8 @@ export default { ...base,
   noReel: (e) => !!LIES[e.state],
   hit(e, dmg, a, F) {
     if (asunder(e, F)) { e.hp = Math.min(e.hp, dmg); return true; }   // the heap struck: it flies apart
-    if (e.hp - dmg <= 0) { e.hp = dmg + 1; F.releaseToken(e); e.tg = null; force(e, F, 'collapse'); e.kb = 0; e.harmless = true; F.sfx('thud'); F.debris(e.x, e.y - 20, 4, BONE); return true; }
+    if (e.hp - dmg <= 0) { e.hp = dmg + 1; F.releaseToken(e); e.tg = null; e.mv = null; e.hs = 0;   // (nor does the core's hop out of a string of blows carry it off its own fall)
+      force(e, F, 'collapse'); e.kb = 0; e.harmless = true; F.sfx('thud'); F.debris(e.x, e.y - 20, 4, BONE); return true; }
     return base.hit(e, dmg, a, F);
   },
   die(e, F) { base.die(e, F); F.sfx('thud'); F.debris(e.x, e.y - 8, 8, BONE); return true; },
