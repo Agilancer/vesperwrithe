@@ -63,15 +63,17 @@ The first request also asked for unique attack and defence patterns, and for clo
 <!-- STATE: keep this table true after every merge -->
 | # | What | State on 22 December |
 |---|---|---|
-| 1 | **Nothing is half finished.** Take the next of the "again" list below: `necromancer` | **Every enemy of the first four areas who is not a knight or a boss has been done with Opus 5.6.** If a branch whose name begins with `foes-` is newer than this page, look at it first: it is a painter's unfinished work. |
+| 1 | **Nothing is half finished.** Take the next of the "again" list below: `rimemagus` | **Every enemy of the first four areas who is not a knight or a boss has been done with Opus 5.6.** If a branch whose name begins with `foes-` is newer than this page, look at it first: it is a painter's unfinished work. |
+| 2 | **The common risen dead (Walker and Mourner) have about a tenth of their pixels a hair off the master palette** (1 to 6 steps of 255: the eye does not see it) | Painter `tools/art/zombie.mjs`; bring those shades onto the master ramps. Otherwise all 92 finished enemies were measured on 22 December: soft pixels, palette, size, hurt boxes, warnings, soles. Not looked at again by a critic since their last corrections: Procession 15 and 35, and the Valet. |
+| 3 | **Waiting for the owner's word:** whether nine jailers and servants who drifted far from their originals are to be done again (Pilloried Wretch, Flagellant, Hangman, Turnkey, Butler, Chambermaid, Seamstress, Valet, Marionette) | Leave them until the owner answers. |
 
-**See what the first remake did to the characters** in `pictures/next_eight_originals_above_today_below.png`: a red-hooded acolyte became a bald butcher, a horned witch with a great bone became a beggar with a sack, a necromancer in green became a grave digger. `pictures/blinker_and_fire_adept_old_and_new.png` shows how it is put right: the original's character at a glance, better drawn.
-The four robed magi are a good start for other robed ones: `_firepriest.mjs` (hood, cape, robe, stole), `_dandy.mjs`, `_acolyte.mjs` (hood, coif, cape, robe, boots) and `_bonewitch.mjs` (old woman, long gown) in `tools/art/foes/redo/magi/`, all on the robbers' body `redo/rogues/_men.mjs`.
+**See what the first remake did to the characters** in `pictures/next_eight_originals_above_today_below.png`: a red-hooded acolyte became a bald butcher, a horned witch with a great bone became a beggar with a sack, a necromancer in green became a grave digger. `pictures/blinker_and_fire_adept_old_and_new.png` and `pictures/necromancer_and_cultist_old_and_new.png` show how it is put right: the original's character at a glance, better drawn.
+The four robed magi are a good start for other robed ones: `_firepriest.mjs` (hood, cape, robe, stole), `_dandy.mjs`, `_acolyte.mjs` (hood, coif, cape, robe, boots) `_bonewitch.mjs` (old woman, long gown) and `_necromancer.mjs` (bone cap, long beard, staff) in `tools/art/foes/redo/magi/`, `_cultist.mjs` beside them in `casters/`, all on the robbers' body `redo/rogues/_men.mjs`.
 
 ### Then, in this order
-1. **The 34 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
-   - `necromancer`; then `rimemagus` `stormmagus` `wardweaver` `blindaugur`
-   - `scribe` `cultist` `rimescholar`; `witch` `astrologer` `illusionist` `alchemist`; `augur` `stormcaller` `thurifer`
+1. **The 32 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
+   - `rimemagus` `stormmagus` `wardweaver` `blindaugur`
+   - `scribe` `rimescholar`; `witch` `astrologer` `illusionist` `alchemist`; `augur` `stormcaller` `thurifer`
    - `inquisitor` `boltwarden` `headsman` `brander`; `brute` `convict` `starveling`; `doll` `ballerina`
    - Black Procession 4, 7, 8, 9, 10
    - last, because nobody meets them in any room today: `apprentice` `dressform` `haemomancer` `hexer` `lichpriest`
@@ -170,6 +172,7 @@ Run from your worktree, with `NODE_PATH` and `PORT` set and your server running.
 | A row of keys of any kinds, original or today's | `python S/kinds_row.py <checkout> <out.png> <kind> ...` |
 | A quick look while painting, nothing baked | `node tools/art/foes/redo/_look.mjs <group> <kind> shots/a.png idle,walk 4` |
 | The review sheets, new beside original | `node tools/foe_sheets.mjs shots/sheets/<kind> e9c2786 <kind>` |
+| Does a foot slide under its own walk | `node tools/foot_slip.mjs foes <kind>,<kind>` |
 | How much it hurts, original and now | `node S/fight.mjs cost <kind>,<kind>` |
 | Does it ever stop fighting | `node S/fight.mjs idle <kind>` |
 | Does any blow bite sooner than the original's | `node S/fight.mjs bite <kind>` |
@@ -186,6 +189,8 @@ Run from your worktree, with `NODE_PATH` and `PORT` set and your server running.
 ### Traps
 - **Never run the whole `tools/bake.mjs`** for one group.
 - `foe_sheets.mjs` stops half way, with an error about a size, for some one-of-a-kind foes (the Kiln Badger is one). For those, judge the clips from `_look.mjs` and from film.
+- Judge whether a foe stands out from the wall in the rooms where it lives (`ENEMY_LIST.md` says which), not over the Library alone. The Library's brown is the hardest ground in the game and many never stand there.
+- A clip the controller LOOPS while a guard or a wind-up is held must close on itself: whatever travels down the figure in its last key must already be starting again at the top.
 - `OLD=1` in `_look.mjs` shows nothing for a kind that was already remade: its old picture is only in the original checkout. Use `kinds_row.py ../foes-base`.
 - `assets/art.json` is a single long line, so git cannot merge it. Get the three versions with `git show :1:assets/art.json`, `:2:` and `:3:` into files, then run
   `python docs/boss_handoff/scripts/_merge_art.py base.json yours.json main.json assets/art.json`. Where both changed one entry it takes main's and says so: bake yours again afterwards.

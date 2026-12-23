@@ -77,21 +77,6 @@ export const STAIR_PLANS = {
     ["vix7s3",9,"11,22,8,1,19,4,3,;21,14,12,-1,9,0,,",3,"fallback: 11,21/8 (2 flights, 28 of 28 tried, none walks)"]],
   "ossuary_3w": [
     ["5b3oja",8,"87,22,8,1,95,4,3,;97,14,12,-1,85,0,,",3,"fallback: 87,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "stacks_1t": [
-    ["5x42ya",9,"62,22,10,-1,52,3,2,;51,12,10,1,61,0,,",3,"fallback: 62,21\\10 (2 flights, 32 of 32 tried, none walks)"],
-    ["10xrvyz",87,"39,48,8,-1,31,4,3,;29,40,12,1,41,0,,",0,"fallback: 39,47\\8 (2 flights, 128 of 128 tried, none walks)"]],
-  "stacks_1u": [
-    ["5rmgs1",0,"106,19,10,-1,96,4,3,;94,9,7,1,101,0,,",3]],
-  "stacks_1v": [
-    ["1yntaun",8,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 32 of 32 tried, none walks)"]],
-  "stacks_1w": [
-    ["i9heos",8,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "stacks_1x": [
-    ["19pbk2h",5,"19,48,9,-1,10,4,3,;8,39,12,1,20,4,3,;22,27,12,-1,10,4,3,;8,15,13,1,21,0,,",3,"fallback: 19,47\\9 (4 flights, 8 of 8 tried, none walks)"]],
-  "stacks_1y": [
-    ["3naz5x",5,"21,22,9,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 21,21\\9 (2 flights, 28 of 28 tried, none walks)"]],
-  "stacks_23": [
-    ["tzxc7b",10,"20,22,8,1,28,4,3,;30,14,12,-1,18,0,,",3,"fallback: 20,21/8 (2 flights, 32 of 32 tried, none walks)"]],
 };
 // 'the room under:the cell of its hatch' -> [column, direction, steps]: the flights that run on through the vault into the room over it (src/stairs.js throughHatches)
 export const THROUGH = {
@@ -263,11 +248,13 @@ export const THROUGH = {
   "spire_a0:1": [74,-1,22],
   "spire_a1:1": [54,1,21],
   "spire_a2:0": [25,1,23],
-  "stacks_1u:2": [101,1,7],
-  "stacks_1v:0": [21,1,11],
-  "stacks_1w:0": [18,-1,12],
-  "stacks_1x:0": [21,1,13],
-  "stacks_1y:0": [21,1,11],
+  "stacks_1t:1": [61,1,10],
+  "stacks_1u:2": [101,1,10],
+  "stacks_1v:0": [21,1,10],
+  "stacks_1w:0": [21,1,10],
+  "stacks_1x:0": [18,-1,10],
+  "stacks_1y:0": [21,1,10],
+  "stacks_22:1": [61,1,10],
   "tanners_1:0": [23,-1,21],
   "tanners_3:0": [7,-1,21],
   "tanners_4:1": [64,1,21],
