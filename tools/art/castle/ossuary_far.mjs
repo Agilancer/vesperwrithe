@@ -1,0 +1,56 @@
+// What is seen through the cut mouths of the Ossuary Catacombs (src/nightsky.js gravesDeep). Above: the galleries going on, storey over
+// storey, their tombs in tiers and somebody's lamp still burning here and there down them, and nearer the pillars of the rock that were
+// left to hold it all up. Below, in the monks' part: vaults of bone, pier behind pier, each arch turned in skulls, and nearer the great
+// piers themselves with their lights hung between. Strips that run on without a seam.
+import { Town, E, F, hash, vnoise, clamp, lerp } from '../town_light.mjs';
+import { warms } from '../town_light.mjs';
+import { rect as quad, disc } from '../woods_works.mjs';
+import { blank } from '../town_sky.mjs';
+import { BOSSES_2 as B2, FOES_GARRISON } from '../palette.mjs';
+import { seam } from './church_far.mjs';
+import { facet } from '../phobos/graveyard.mjs';
+const { sin, cos, abs, max, min, floor, round, sqrt, hypot, PI, exp } = Math, W = 1280, HT = 640, OS = B2.ossein, V = B2.vellum, L = E.lampstone, mod = (a, b) => ((a % b) + b) % b;
+const m = (R, b, amp = 2) => ({ R, b, amp, tex: 'none', open: 1 }), ramp = (R, W2) => warms([...R], [...W2]);
+const dot = (I, x, y) => { for (const [a, b, c] of [[0, 0, L[7]], [0, -1, L[7]], [0, 1, L[6]], [-1, 0, L[5]], [1, 0, L[5]], [0, -2, L[6]]]) I.px(mod(x + a, W), y + b, c); };
+// a lamp and its light, also beside the seam, so both ends of the strip have it
+const lampAt = (P, x, y, r, k = 1.5) => { for (const d of [-W, 0, W]) if (x + d > -r && x + d < W + r) P.lamps.push({ x: x + d, y, z: 32, r, k, key: 1, rake: 1, free: 1 }); };
+const wrapN = (x, y, sx, sy, sd) => { const u = x / W; return lerp(vnoise(x / sx, y / sy, sd), vnoise((x - W) / sx, y / sy, sd), clamp((u - 0.9) * 10)); };
+
+// ---------------------------------------------------------------- the galleries, far off
+const GC = FOES_GARRISON.clay, FR = ramp([E.hall[0], OS[0], OS[1], V[1], V[2]], [E.hall[0], L[1], L[2], L[3], L[4]]), FB = m(FR, 2.15, 1.9), FD = m(FR, 0.7, 0.8), FS = m(ramp([OS[0], OS[1], V[1], V[2], V[3]], [L[1], L[2], L[3], L[4], L[5]]), 2.5, 2), FT = m(ramp([OS[0], OS[1], V[1], F.earth?.[2] ?? V[2], V[2]], [L[1], L[2], GC[1], GC[2], GC[3]]), 2.3, 1.8);
+const FC = facet(19, 3);
+export function rowsfar() { const P = blank(W, HT), K = new Town(P, 0, 0, W, HT), ST = 160, p = 160, LM = []; P.lamps = P.lamps || [];
+  K.field([0, 0, W - 1, HT - 1], () => true, (x, y) => 2 * wrapN(x, y, 40, 26, 3), FB, { mid: facet(19, 3), t: (x, y) => { const f = FC(x, y); return (wrapN(x, y, 60, 14, 4) - 0.5) * 1.5 - 0.3 + (hash(floor(f[0]), floor(f[1]), 2) - 0.5) * 0.7; } });
+  for (let t = 0; t * ST < HT; t++) { const g = HT - 24 - t * ST; for (let i = 0; i < W / p; i++) { const x = i * p, kind = floor(hash(i, t, 5) * 3), cx = x + 92;
+        if (kind === 0) { const In = (a, b) => b < g && (b > g - 62 ? abs(a + 0.5 - cx) < 25 : hypot((a + 0.5 - cx) / 25, (b + 0.5 - g + 62) / 25) < 1); K.erase(In, [cx - 26, g - 90, cx + 26, g]); K.field([cx - 26, g - 90, cx + 26, g - 1], In, () => -30, FD, { t: (a, b) => (a > cx + 14 ? 0.8 : 0) }); for (let j = 0; j < 3; j++) K.slab(quad(cx - 13, g - 48 + j * 15, 26, 8), FD, { z: -29, bev: 1, t: 1 }); if (hash(i, t, 8) > 0.35) { LM.push([cx + 2, g - 44]); lampAt(P, cx + 2, g - 44, 92, 2); } }
+        else { const c = kind === 1 ? 3 : 2, w = c === 3 ? 38 : 50; for (let j = 0; j < 6; j++) for (let k = 0; k < c; k++) { const X = cx - (c * w) / 2 + k * w + 3, Y = g - 18 - j * 19, q = hash(i * 7 + k, t * 9 + j, 6), G = quad(X, Y, w - 7, 12); if (q < 0.34) { K.erase((a, b) => a >= X && a < X + w - 7 && b >= Y && b < Y + 12, [X, Y, X + w - 7, Y + 12]); K.slab(G, FD, { z: -6, bev: 1 }); if (q < 0.17) K.slab(quad(X + 4, Y + 9, w - 17, 2), FS, { z: -2, bev: 1 }); } else K.slab(G, q < 0.66 ? FS : FT, { z: 3, bev: 1.2, h: 1.4, t: (hash(k, j, i) - 0.5) * 0.8 - 0.4 }); } if (hash(i, t, 9) > 0.55) { LM.push([cx, g - 73]); lampAt(P, cx, g - 73, 104, 1.8); } }
+        K.field([x - 22, g - ST + 6, x + 22, g - 1], (a, b) => abs(a + 0.5 - x) < 8 + 13 * exp(-(b - g + ST - 6) / 9) + 5 * exp(-(g - b) / 6), (a, b) => 5 + 6 * sqrt(max(0, 1 - ((a + 0.5 - x) / 22) ** 2)), FB, { t: 0.4 }); if (i === 0) K.field([W - 22, g - ST + 6, W - 1, g - 1], (a, b) => W - a - 0.5 < 8 + 13 * exp(-(b - g + ST - 6) / 9) + 5 * exp(-(g - b) / 6), (a, b) => 5 + 6 * sqrt(max(0, 1 - ((W - a - 0.5) / 22) ** 2)), FB, { t: 0.4 }); }
+    K.slab(quad(-2, g, W + 4, 5), FS, { z: 12, bev: 1.4, t: -0.4 }); K.slab(quad(-2, g + 5, W + 4, 9), FB, { z: 9, bev: 1.4, t: -0.5 }); }
+  K.put('back', { moon: 0.55 }); for (const [x, y] of LM) dot(P.back, round(x), round(y)); return P.back; }
+// nearer: the pillars that were left
+const NR = ramp([E.hall[0], OS[0], OS[1], V[1], V[2], V[3]], [E.hall[0], L[1], L[2], L[3], L[4], L[5]]), NB = m(NR, 2.5, 3), ND = m(NR, 0.8, 1);
+export function rowsnear() { const P = blank(W, HT), K = new Town(P, 0, 0, W, HT), p = 320, ST = 214, LM = []; P.lamps = P.lamps || [];
+  for (let t = 0; t * ST < HT; t++) { const g = HT - 26 - t * ST; for (let i = 0; i <= W / p; i++) { const x = i * p, sd = (i % 4) * 7 + t, hw = (b) => 25 + 5 * vnoise(b / 30, sd, 2) + 96 * exp(-(b - g + ST) / 24) + 9 * exp(-(g - b) / 9); K.field([x - 130, g - ST, x + 130, g - 1], (a, b) => b >= g - ST && b < g && abs(a + 0.5 - x) < hw(b), (a, b) => 15 * sqrt(max(0.02, 1 - ((a + 0.5 - x) / hw(b)) ** 2)) + 1.6 * vnoise(mod(a - x + 400, 900) / 11, b / 10, sd), NB, { t: (a, b) => { const s = (mod(a - x + 400, 900) * 0.6 + b) / 9, k = floor(s); return (hash(k, sd) > 0.7 && vnoise(mod(a - x + 400, 900) / 9, k, sd) > 0.4 && s - k < 0.24 ? -0.9 : 0) + (vnoise(mod(a - x + 400, 900) / 17, b / 11, sd + 3) - 0.5) * 1.2 - (b < g - ST + 40 ? 0.7 : 0); } });
+        for (const [dy, k] of [[-64, 0], [-104, 1], [-144, 0]]) if (hash(i % 4, t, dy) > 0.3) { const Y = g + dy; K.carve((a, b) => abs(a + 0.5 - x) < 17 && b >= Y && b < Y + 17, 9, { box: [x - 18, Y - 1, x + 18, Y + 18], t: 1.2 }); if (k) { LM.push([x - 4, Y + 11]); lampAt(P, x - 4, Y + 11, 84, 1.9); } } }
+    for (let i = 0; i < W / p; i++) if (hash(i, t, 3) > 0.45) { const c = i * p + 160 + 40 * (hash(i, t) - 0.5), y = g - ST + 92; K.timber(c, g - ST, c, y - 12, 1.6, ND, { z: 4, wob: 0, rough: 0, t: 1 }); for (const s of [-1, 1]) K.timber(c, y - 12, c + s * 9, y, 1.2, ND, { z: 4, wob: 0, rough: 0, t: 1 }); K.slab((a, b) => b >= y && b < y + 5 * sqrt(max(0, 1 - ((a + 0.5 - c) / 11) ** 2)), m([E.bronze[0], E.bronze[1], E.bronze[2], E.bronze[3]], 1.8, 2), { box: [c - 12, y, c + 12, y + 6], z: 7, bev: 2 }); LM.push([c - 4, y - 4], [c + 4, y - 4]); lampAt(P, c, y, 60, 1.4); }
+    K.slab(quad(-2, g, W + 4, 7), NB, { z: 16, bev: 2, h: 3, t: 0.4 }); K.field([0, g + 7, W - 1, g + 25], () => true, (x, y) => 10 + 2 * wrapN(x, y, 21, 8, 5), NB, { t: (x, y) => (wrapN(x, y, 26, 8, 6) - 0.5) * 1.6 - 0.5 }); }
+  K.put('back', { moon: 0.35 }); for (const [x, y] of LM) dot(P.back, round(x), round(y)); return P.back; }
+
+// ---------------------------------------------------------------- the monks' vaults
+const BR = ramp([OS[0], OS[1], OS[2], V[2], V[3]], [L[1], L[2], L[3], L[4], L[5]]), BF = m(BR, 1.75, 1.8), BD = m(BR, 0.35, 0.6), BT = m(BR, 2.1, 2.2);
+// a skull at that distance is three marks: its light, its dark, its eyes
+const heads = (q, w, h, sd) => (x, y) => { const j = floor(y / h), X = x + (j % 2 ? w / 2 : 0), i = floor(X / w), u = X - i * w, v = y - j * h, n = hash(mod(i, 1280 / w), j, sd); return (v < 1 || u < 1 ? -1 : v < h * 0.55 ? 0.7 : (floor(u) === floor(w * 0.35) || floor(u) === floor(w * 0.7)) && v < h * 0.8 ? -1.1 : 0.1) * q + (n - 0.5) * 0.8; };
+export function vaultfar() { const P = blank(W, HT), K = new Town(P, 0, 0, W, HT), ST = 160, p = 128, LM = []; P.lamps = P.lamps || []; const T = heads(1, 5, 6, 3);
+  K.field([0, 0, W - 1, HT - 1], () => true, () => -40, BD, {});
+  for (const [z, off, mt, q, k] of [[-20, p / 2, { ...BF, b: 1.05, amp: 1.1 }, 0.55, 0.72], [0, 0, BF, 1, 1]]) for (let t = 0; t * ST < HT + ST; t++) { const g = HT - 24 - t * ST, arch = (x, y) => { const c = floor((x - off) / p) * p + off + p / 2, sp = g - 78, r = (p / 2 - 13) * (k === 1 ? 1 : 0.94); return y > sp ? r - abs(x + 0.5 - c) : r - hypot(x + 0.5 - c, (y + 0.5 - sp) * 1.05); };
+      K.field([0, max(0, g - ST), W - 1, min(HT - 1, g - 1)], (x, y) => arch(x, y) <= 0, (x, y) => z + min(4, -arch(x, y) * 0.8), mt, { t: (x, y) => { const d = -arch(x, y); return d < 7 && y < g - 70 ? (mod(Math.atan2(g - 78 - y, x + 0.5 - (floor((x - off) / p) * p + off + p / 2)) * 9, 1) < 0.2 ? -1.2 : 0.8) : heads(q, 5, 6, 3 + t)(x, y) - 0.2; } });
+      K.slab(quad(-2, g, W + 4, 4), k === 1 ? BT : mt, { z: z + 7, bev: 1.2, t: -0.4 }); K.slab(quad(-2, g + 4, W + 4, 6), mt, { z: z + 4, bev: 1.2, t: -0.4 }); if (k === 1) for (let i = 0; i < W / p; i++) if (hash(i, t, 4) > 0.55) { const c = (i + 0.5) * p; LM.push([c, g - 60 - floor(20 * hash(i, t))]); lampAt(P, c, LM.at(-1)[1], 98, 2.1); } }
+  K.put('back', { moon: 0.5 }); const I = P.back; for (const [x, y] of LM) { dot(I, round(x), y); for (let b = y - 3; b > y - 60; b--) if (mod(b, 3)) I.px(round(x), b, OS[1]); } return I; }
+const QR = ramp([E.hall[0], OS[0], OS[1], OS[2], V[2], OS[3], V[3]], [E.hall[0], L[1], L[2], L[3], L[4], L[5], L[6]]), QB = m(QR, 2.4, 2.2), QT = m(QR, 2.8, 2.6), QD = m(QR, 1, 1);
+export function vaultnear() { const P = blank(W, HT), K = new Town(P, 0, 0, W, HT), p = 320, ST = 214, LM = []; P.lamps = P.lamps || [];
+  for (let t = 0; t * ST < HT; t++) { const g = HT - 26 - t * ST; for (let i = 0; i <= W / p; i++) { const x = i * p; K.field([x - 22, g - ST, x + 21, g - 1], () => true, (a) => 9 * sqrt(max(0, 1 - ((a + 0.5 - x) / 23) ** 2)), QB, { t: (a, b) => heads(1.2, 9, 10, 5 + t)(mod(a - x + 1289, W * 9), b) }); for (const [y, h, w] of [[g - 10, 10, 60], [g - 15, 5, 54], [g - ST + 74, 5, 62], [g - ST + 79, 5, 54], [g - 96, 5, 50]]) K.slab(quad(x - w / 2, y, w, h), QT, { z: 13, bev: 2, h: 3, t: -0.3 }); }
+    for (let i = 0; i < W / p; i++) { const c = i * p + p / 2, sp = g - ST + 74, r = 138; K.field([c - 160, g - ST, c + 160, sp], (a, b) => { const d = hypot(a + 0.5 - c, (b + 0.5 - sp) * 1.9); return b < sp && d >= r; }, (a, b) => { const d = hypot(a + 0.5 - c, (b + 0.5 - sp) * 1.9) - r; return d < 12 ? 7 : 2; }, QB, { t: (a, b) => { const d = hypot(a + 0.5 - c, (b + 0.5 - sp) * 1.9) - r, s = Math.atan2(sp - b, a + 0.5 - c) * 15; return d < 12 ? (d > 10.6 ? -1.4 : mod(s, 1) < 0.14 ? -1.3 : 0.7) : heads(0.9, 9, 10, 8 + t)(a, b) - 0.7; } });
+      if (hash(i, t, 6) > 0.35) { const y = g - 104; K.timber(c, g - ST + 2, c, y - 10, 1.6, QD, { z: 5, wob: 0, rough: 0, t: 1.2 }); for (const s of [-1, 1]) { K.timber(c, y - 12, c + s * 22, y, 1.4, QD, { z: 5, wob: 0, rough: 0, t: 1.2 }); K.timber(c, y + 1, c + s * 25, y + 1, 3.4, QT, { z: 7, wob: 0, rough: 0 }); } for (const s of [-24, -8, 8, 24]) LM.push([c + s, y - 5]); lampAt(P, c, y, 150, 1.9); } }
+    K.slab(quad(-2, g, W + 4, 7), QT, { z: 16, bev: 2, h: 3, t: -0.4 }); K.slab(quad(-2, g + 7, W + 4, 19), QB, { z: 10, bev: 1.4, t: -0.9 }); }
+  K.put('back', { moon: 0.35 }); for (const [x, y] of LM) dot(P.back, round(x), round(y)); return P.back; }
+export const GRAVES = { os_rowsfar: () => seam(rowsfar()), os_rowsnear: () => seam(rowsnear()), os_vaultfar: () => seam(vaultfar()), os_vaultnear: () => seam(vaultnear()) };
