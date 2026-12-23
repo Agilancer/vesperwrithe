@@ -11,7 +11,7 @@ export default own('flitter', {
   shaken(e) { e.y0 = e.y; },
   ev(e, F, v, x, y) {
     if (v === 'dip') { const p = F.p, dx = p.x - e.x, dy = p.y - 24 - e.y, l = Math.hypot(dx, dy) || 1; e.vx = (dx / l) * 2.6; e.vy = (dy / l) * 2.6; if (Math.abs(e.vx) < 1) e.vx = e.dir * 1.6; e.face = Math.sign(e.vx) || e.dir; }
-    else if (v === 'cry' || v === 'cry2') { F.shoot(e, { x, y, vx: e.face * 2.2, vy: 0, r: 6, pierce: true, frames: CRY, dur: 3, life: 17, flip: e.face < 0 }); F.sfx(v === 'cry' ? 'squeal' : 'caw'); }
+    else if (v === 'cry' || v === 'cry2') { F.shoot(e, { x, y, vx: e.face * 2.2, vy: 0, r: 6, pierce: true, frames: CRY, dur: 3, life: 13, flip: e.face < 0 }); F.sfx(v === 'cry' ? 'squeal' : 'caw'); }
   },
   attack(e, F) { if (F.frame(e) < 2) { e.y -= 0.3; return; } const nx = e.x + e.vx, ny = e.y + e.vy; if (!F.solid(nx, ny - 7)) { e.x = nx; e.y = ny; } e.vy *= 0.96; if (F.done(e)) { e.y0 = e.y; e.dir = e.face; e.vx = e.vy = 0; rest(e, F); } },
   shriek(e, F) { slow(e, F, 0.8); if (F.done(e)) { e.y0 = e.y; rest(e, F, F.irnd(60, 100)); } },

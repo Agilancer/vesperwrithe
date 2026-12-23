@@ -2,7 +2,7 @@
 // the floor to him, heaves up and comes down with both hands. New:
 //   lash    near him it goes up on its two hands and throws its spine over its head like a scorpion's tail; it stands there and rattles, and
 //           then the whole length of it comes down before it. Step back; it lies tangled in itself after
-//   guard   its skull drawn down behind its forearms: one light blow is lost on them
+//   guard   it fetches its backbone round before its face, a wheel of brown thorns: one light blow is lost on them
 import { own, play, rest, begin } from './_own.js';
 export default own('bonecrawler', {
   ring: 'tick', fell: 'knock', lands: 'knock', wide: 14, guard: { odds: 0.26, r: 54 },

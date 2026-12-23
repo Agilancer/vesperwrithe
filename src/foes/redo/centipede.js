@@ -2,7 +2,7 @@
 // legs, rears up swaying with its jaws wide, and strikes down. New:
 //   wind    a way off it winds itself up like a watch spring, creaking, its head low at the outside of the wheel; then it is let go, and
 //           goes straight along the floor through whatever stands there. Jump it; its length run, it lies slack
-//   guard   it rolls up with its head in the middle and its plates outward: one light blow skids off them
+//   guard   it lies rolled in a long low ring, its head shut in and its plates outward: one light blow skids off them
 import { own, play, rest, begin } from './_own.js';
 export default own('centipede', {
   ring: 'knock', fell: 'squelch', wide: 18, guard: { odds: 0.28, r: 60 },
