@@ -1,0 +1,57 @@
+// The Armoire, remade: a dead house's great wardrobe of dark plum wood, two panelled doors, a cornice like a brow and a drawer like a jaw; and in
+// the dark behind its doors a row of old coats, and more eyes than one. It walks corner by corner, like something being moved.
+import { clay, egg, ball, bar, rope, box, slab, join, cut, STUFF, PAL, INK, stage, bakeTable, S, TAU, lerp, turn3, go, mul } from '../small/_small.mjs';
+const { ENV: E, PHOBOS: P, FOES_DEAD: FD } = PAL, EB = FD.ebony, GO = E.gold, IR = E.iron, EY = FD.gaze, RE = E.carpet, VI = P.violet, FR = P.frost, K0 = P.black[0], K1 = P.black[1];
+export const K = { w: 13, h: 60, back: -90 };
+const YAW = 62, deg = Math.PI / 180, C0 = Math.cos, HW = 14, HD = 7, RM = [EB, GO, IR, RE, VI, FR], WOOD = [0.12, 0.3, 0.54, 0.78, 0.97];
+// a panel sunk in a board: u across, v down, from its middle; w, h half its size -> tones up or down
+const panel = (u, v, w, h) => { const a = Math.abs(u) - w, b = Math.abs(v) - h, m = Math.max(a, b); if (m > 0) return 0; if (m > -1) return u * h > Math.abs(v) * w * 0.999 || (v > 0 && v * w > Math.abs(u) * h) ? 1 : -2; if (m > -2.1) return -1; return m > -3 ? 1 : 0; };
+const vein = (u, v) => (S(u * 2.3 + S(v * 0.19 + u) * 1.3) > 0.93 ? -1 : 0);
+// p: x, up; tilt of the whole (+ ahead) over the foot it stands on; turn; a, b how far each door stands open (the far, the near); eyes 0..3 pairs, ey 0 shut 2 wide;
+//    coats: how far they swing out of it; bare: the rail is empty; hold: two sleeves round the doors; dr the drawer pushed out; crown [x, y, turn] the crest is off; kn a coat's sleeve knocked out
+export const paint = (st, f, p) => {
+  const c = clay(st), t = p.tilt || 0, tr = t * deg, yaw = YAW + (p.turn || 0), M = turn3([yaw, t, 0]), H0 = Math.max(HD, Math.abs(C0(yaw * deg)) * HD + Math.abs(S(yaw * deg)) * HW) - 1, at = [(p.x || 0) + (t >= 0 ? H0 - H0 * C0(tr) : -H0 + H0 * C0(tr)), -(p.up || 0) + (t >= 0 ? -H0 * S(tr) : H0 * S(tr)), 0];
+  const o = { at, M, R: EB, th: WOOD, d: 0, lo: 1, ramps: RM }, a = p.a || 0, b = p.b || 0, open = a > 4 || b > 4, B = (q) => c.body({ ...o, ...q }), hole = box([3, -34, 0], [7, 18.4, 11.6], 0.3);
+  // feet like buns, the plinth and its drawer
+  for (const [x, z] of [[-4.6, -12], [-4.6, 12], [4.8, -12], [4.8, 12]]) B({ f: join(0.3, egg([x, -2, z], [2.6, 2, 2.8]), box([x, -3.8, z], [1.9, 1, 2.1], 0.3)), mid: [x, -2.4, z], r: 5, id: 20, d: x < 0 ? -1 : 0 });
+  B({ f: join(0, box([0, -9.4, 0], [HD + 0.8, 5.2, HW + 0.8], 0.4), box([0, -14.6, 0], [HD + 1.5, 0.9, HW + 1.5], 0.4), box([0, -4.8, 0], [HD + 1.3, 0.8, HW + 1.3], 0.3)), mid: [0, -9.6, 0], r: 18.6, id: 21, tone: ({ x, y, z }) => (y > -13.6 && y < -5.6 && x > 7 ? panel(-z, y + 9.6, 12.6, 3.6) : y < -14.4 ? 1 : 0) });
+  const dr = p.dr || 0; if (dr) B({ f: cut(0, box([4 + dr, -9.6, 0], [5, 3.2, 12], 0.3), box([3.6 + dr, -12, 0], [4, 4, 11], 0.2)), mid: [4 + dr, -9.6, 0], r: 14, id: 22 });
+  for (const z of [-6.4, 6.4]) B({ f: join(0.2, bar([HD + 1.4 + dr, -9.8, z - 1.2], [HD + 1.4 + dr, -9.8, z + 1.2], 0.7)), mid: [HD + 1.4 + dr, -9.8, z], r: 3, R: GO, d: -1, lo: 1, th: STUFF.metal, id: 23 });
+  // the carcass, hollow
+  B({ f: cut(0, box([0, -34.4, 0], [HD, 19.6, HW], 0.5), hole), mid: [0, -34.4, 0], r: 25.4, id: 24, tone: ({ x, y, z, nz }) => { if (hole(x, y, z) < 0.25) return { c: x > 5.8 ? EB[1] : K1 }; if (x < HD - 0.6 && nz !== undefined) { const w = panel(x, y + 34.4, 5.4, 17.6); return 2 + (w || vein(x, y)); } return vein(z, y); } });
+  // the cornice: a brow of three steps, and the crest of it
+  B({ f: join(0, box([0, -54.6, 0], [HD + 0.9, 1, HW + 0.9], 0.3), box([0, -56.4, 0], [HD + 2.2, 1, HW + 2.2], 0.4), box([0, -58.4, 0], [HD + 3.4, 1.2, HW + 3.6], 0.5)), mid: [0, -56.6, 0], r: 22, id: 25, tone: ({ y, ny }) => (y < -57.6 ? 1 : ny > 0.4 ? -2 : 0) });
+  { const cr = p.crown, m = [1.4, -62.6, 0], F = join(0.5, slab([[-12.4, 3.2], [-12.4, 1], [-10.2, -0.8], [-7.2, 0], [-6, -1.6], [-3.4, -3.8], [0, -5], [3.4, -3.8], [6, -1.6], [7.2, 0], [10.2, -0.8], [12.4, 1], [12.4, 3.2]], 1.5, 0.5)), Q = cr ? { at: [cr[0], cr[1], 14], M: turn3([0, cr[2], 0]) } : { at: go(M, m, at), M: mul(M, turn3([-90])) };
+    c.body({ ...o, ...Q, f: F, mid: [0, -2, 0], r: 15, id: 26, tone: ({ x, y }) => (y > 1.2 && y < 2 ? -2 : Math.abs(Math.hypot(Math.abs(x) - 9.6, y - 0.2) - 1.2) < 0.5 ? -2 : 0) }); c.body({ ...o, ...Q, f: join(0.2, egg([0, -0.8, 1.6], [2.4, 1.7, 1]), ball([0, -5.4, 0], 1.2)), mid: [0, -3, 0], r: 7, R: GO, d: -1, lo: 1, th: STUFF.metal, id: 27 }); }
+  // what is in it: a rail, and the coats on it
+  if (open) { const sw = p.coats || 0; B({ f: bar([1, -50.2, -11.6], [1, -50.2, 11.6], 0.8), mid: [1, -50.2, 0], r: 13, R: IR, d: 1, th: STUFF.metal, id: 30 });
+    if (!p.bare) for (const [i, [z, R, L]] of [[8.6, RE, 27], [3, VI, 24], [-2.8, FR, 28], [-8.4, RE, 23]].entries()) { const k = S((p.w || 0) + i * 1.7) * (sw ? 1.4 : 0.6), X = 1 + sw * (0.6 + (i % 3) * 0.3); B({ f: join(0.8, bar([1, -48, z], [X, -44, z + k * 0.4], 0.8, 2.6), bar([X, -44, z + k * 0.4], [X * 1.3, -48 + L, z + k], 2.7, 3.1), bar([X, -44, z + 1.8], [X * 1.5, -47 + L * 0.72, z + 2.2 + k], 1.2, 1)), mid: [X, -36, z], r: 17 + sw, R, d: i & 1 ? -1 : -2, lo: 0, th: STUFF.matte, id: 31 + i, tone: ({ z: q, y }) => (S(q * 2.6 + i) > 0.6 ? -1 : 0) }); } }
+  // the doors
+  for (const s of [-1, 1]) { const an = s < 0 ? a : b, D = { at: go(M, [HD + 0.2, -34.4, s * 12.9], at), M: mul(M, turn3([s * an])) }, U = 6.4; c.body({ ...o, ...D, f: box([0.6, 0, -s * U], [0.9, 19, U], 0.3), mid: [0.6, 0, -s * U], r: 20.6, id: s < 0 ? 40 : 42, tone: ({ x, y, z }) => { const u = -(z + s * U); if (Math.abs(u) > U - 0.6) return u * s > 0 ? -2 : 1; return panel(u, y + 9.6, 4.9, 8) || panel(u, y - 9.6, 4.9, 8) || vein(u, y + s * 7); } });
+    c.body({ ...o, ...D, f: join(0.2, ball([2.1, 0.4, -s * 11], 1.15), ball([1.7, 0.4, -s * 11], 1.3)), mid: [2, 0.4, -s * 11], r: 3, R: GO, d: s > 0 ? 1 : 0, lo: 2, th: STUFF.metal, id: s < 0 ? 41 : 43 }); }
+  // two sleeves come out of it and hold the doors to
+  if (p.hold) for (const s of [-1, 1]) { const w = S((p.w || 0) + s) * 0.4, y0 = -36 + s * 2.2, X = HD + 3 + (s > 0 ? 2.4 : 0), Q = [[HD - 1, -47, s * (HW + 0.6)], [HD + 2.4, -43.4 + w, s * (HW + 1.4)], [X, y0 + w, s * 8.6], [X + 0.4, y0 - 1, -s * 1.4]]; B({ f: rope(Q, [2.2, 3, 3.1, 2.7]), mid: [HD + 2, -40, s * 7], r: 16, R: RE, d: 1, lo: 1, th: STUFF.matte, id: 46 + s, ghost: true, gap: 5, tone: ({ y, z }) => (Math.abs(z + s * 1.4) < 1 ? { R: GO, d: -1, th: STUFF.matte } : S(z * 1.7 + y * 0.8) > 0.7 ? -2 : 0) }); B({ f: join(0.5, ball([X, y0 - 1, -s * 3.6], 2.1), ...[-1.4, 0, 1.4].map((k) => bar([X + 0.4, y0 - 1 + k, -s * 4], [X - 0.4, y0 - 0.6 + k * 1.3, -s * 8], 0.85, 0.7))), mid: [X, y0 - 1, -s * 5], r: 7, R: P.bone, d: 0, lo: 1, th: STUFF.bone, id: 50 + s, ghost: true, gap: 5 }); }
+  // eyes in the dark
+  const gap = Math.max(a, b), n = p.eyes ?? (gap > 60 ? 3 : gap > 4 ? 1 : 0), inside = B({ f: ball([0, -34, 0], 0.1), mid: [0, -34, 0], r: 0.2, id: 99, ghost: true }); for (const [q, wz] of [[[4, -36, 0], 0], [[4, -44, -5.4], 1], [[4, -26, -4.6], 2]].slice(0, n)) { const w = p.ey === 2 ? 5 : 4; c.dot(inside, q, [[-2, 0, EY[w]], [-1, 0, EY[3]], [1, 0, EY[w]], [2, 0, EY[3]], ...(p.ey === 2 ? [[-2, 1, EY[2]], [1, 1, EY[2]], [-1, 1, EY[2]], [2, 1, EY[2]]] : [])], 99, [24, 31, 32, 33, 34]); }
+  const { box: q } = c.bake(), x = p.x || 0; return { lies: p.lies, body: p.body || (Math.abs(t) > 40 ? [Math.max(q[0], x - 20), Math.max(q[1], -34), Math.min(q[2], 80), Math.min(34, q[3])] : [Math.max(q[0], x - 15), Math.max(q[1], -62), 30, Math.min(62, q[3])]), keep: (v) => EY.slice(3).includes(v) };
+};
+const rock = (i, o = {}) => ({ tilt: [0, 4, 0, -4][i], turn: [0, 13, 0, -13][i], b: i === 1 ? 9 : 0, a: i === 3 ? 9 : 0, w: i, ...o });
+const TABLE = {
+  idle: { loop: true, keys: [[30, {}], [6, { b: 52, a: 40, w: 1, eyes: 2 }], [7, { b: 66, a: 54, w: 2, ey: 2, eyes: 2 }], [5, { b: 30, a: 22, w: 3 }], [12, {}]] },
+  walk: { loop: true, speed: 0.25, sfx: { 1: 'thud', 3: 'thud' }, keys: [0, 1, 2, 3].map((i) => [8, rock(i)]) },
+  jump: { keys: [[6, { tilt: -5, dr: 1.5 }], [8, { tilt: 6, a: 20, b: 26, w: 1 }], [8, { tilt: -5, a: 12, b: 40, w: 2 }]] },
+  land: { sfx: { 0: 'slam' }, keys: [[4, { tilt: 5, a: 24, b: 24, dr: 2.6 }], [6, { tilt: -2 }]] },
+  // the doors burst open, and the hangers come off the rail
+  hurl: { tell: [1, 'glint', 0, [-4, -70, 8, 8]], sfx: { 0: 'creak', 3: 'door' }, ev: { 3: 'hangers' }, pt: { 3: [2, -36] }, keys: [[6, { a: 22, b: 30, tilt: -2 }], [10, { a: 78, b: 92, tilt: -6, w: 1, ey: 2 }], [6, { a: 100, b: 112, tilt: -9, w: 2, ey: 2 }], [4, { a: 108, b: 118, tilt: 9, w: 3, coats: 5, bare: 0, ey: 2 }], [14, { a: 96, b: 104, tilt: 2, w: 4, coats: 1 }], [4, { a: 34, b: 44, w: 5 }], [6, { a: 6, b: 8 }]] },
+  // it rocks back on its heels, further than a wardrobe should; and then the whole of it comes down on its face
+  topple: { tell: [1, 'heavy', 36, [-26, -74, 12, 12]], sfx: { 0: 'creak', 1: 'groan', 3: 'creak', 6: 'swingHeavy', 7: 'slam' }, hit: { 6: [12, -52, 46, 40], 7: [10, -26, 62, 26] }, go: { 6: 3 }, keys: [[6, { tilt: -7, a: 8, b: 10 }], ...[0, 1, 2, 3].map((i) => [9, { tilt: -21 - (i & 1) * 2, a: 30 + (i & 1) * 8, b: 40 + (i & 1) * 9, w: i * 1.3, ey: 2, dr: 1 }]), [4, { tilt: 12, a: 14, b: 18, ey: 2 }], [3, { tilt: 48, a: 26, b: 30, ey: 2, coats: 3 }], [4, { tilt: 87, a: 3, b: 3 }]] },
+  lying: { sfx: { 2: 'knock', 3: 'creak' }, keys: [[4, { tilt: 84, up: 1.4, a: 5, b: 5 }], [24, { tilt: 88 }], [10, { tilt: 86, up: 0.6, dr: 2 }], [12, { tilt: 88, dr: 1 }], [6, { tilt: 62, dr: 2 }], [6, { tilt: 32, dr: 1 }], [5, { tilt: -7, a: 12, b: 14 }], [5, { tilt: 3 }]] },
+  // it turns its narrow side, and two sleeves come out and hold the doors to
+  guard: { sfx: { 0: 'door' }, keys: [[4, { turn: 4, a: 34, b: 44, ey: 2 }], [14, { turn: 8, tilt: -3, hold: 1, w: 0 }], [14, { turn: 8, tilt: -4, hold: 1, w: 1.6 }], [4, { turn: 4, a: 30, b: 40 }]] },
+  jolt: { sfx: {}, keys: [[4, { x: -4, turn: 2, tilt: -11, hold: 1, w: 3 }], [5, { x: -2, turn: 6, tilt: 2, hold: 1, w: 4 }], [3, { a: 20, b: 26 }]] },
+  hurt: { sfx: { 0: 'creak' }, keys: [[3, { x: -3, tilt: -11, a: 30, b: 40, ey: 0, eyes: 1, w: 2 }], [6, { x: -1, tilt: 4, a: 10, b: 14, w: 3 }]] },
+  // the doors fly open; it staggers, and goes over on its back with its coats hanging out of it, and the crest rolls off
+  death: { sfx: { 0: 'groan', 1: 'creak', 3: 'slam' }, keys: [[5, { tilt: 8, a: 104, b: 116, ey: 2, w: 1, coats: 3 }], [7, { tilt: -16, a: 90, b: 100, ey: 2, w: 2 }], [4, { tilt: -50, a: 60, b: 70, ey: 0, eyes: 0, w: 3 }], [5, { lies: 1, tilt: -88, a: 118, b: 96, eyes: 0, w: 4, coats: 4, crown: [-74, -5, -30] }], [38, { lies: 1, tilt: -88, a: 128, b: 108, eyes: 0, w: 4.4, coats: 3, crown: [-78, -3.4, 4] }]] },
+};
+const hanger = (i) => { const s = stage({ w: 14, h: 14, n: 6 }, { name: 'hanger', j: i }), c = clay(s), o = s.P([0, -20]).map(Math.round); c.body({ f: join(0.2, bar([-6.4, 2.4, 0], [0, -1.4, 0], 0.95), bar([6.4, 2.4, 0], [0, -1.4, 0], 0.95), bar([-6.4, 2.4, 0], [6.4, 2.4, 0], 0.75), bar([0, -1.4, 0], [0, -3.4, 0], 0.7), bar([0, -3.4, 0], [1.8, -5, 0], 0.7), bar([1.8, -5, 0], [0.4, -6.4, 0], 0.7)), at: [0, -20, 0], M: turn3([14, i * 60, 0]), mid: [0, 0, 0], r: 8, R: IR, d: 2, lo: 2, th: STUFF.metal, id: 1 }); c.bake(); const L = s.frame.img; L.outline(INK); return { img: L, ox: o[0], oy: o[1] }; };
+export const bakeKind = (only) => ({ ...bakeTable(K, paint, TABLE, only), shots: { hanger: [0, 1, 2, 3, 4, 5].map(hanger) } });
