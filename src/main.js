@@ -28,6 +28,7 @@ import { drawCitySky, drawCityFar, drawCityAir } from './cityair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoot, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, drawStairMark, hbox } from './player.js';
+import { drawFoesFront } from './foes.js';
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
 import { text } from './font.js';
@@ -389,7 +390,7 @@ function paint(bare) {
   drawDrops(w, cx, cy);
   const him = !G.hideHim;   // (left out of the picture the old room is kept as while the view goes to the next: snapWorld)
   if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
-  if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
+  if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
   if (film && film.o.top) film.o.top(w, cx, cy, film);       // and before him
