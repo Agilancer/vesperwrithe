@@ -62,9 +62,7 @@ export const accents = {
   stacks: ['#ffe2a3', {
     stacks_28: [['dust', 865, 558, 204, 161], ['rim', 865, 578, 7], ['flare', 1151, 698, 38, 0, '#6ce2a5']]
   }],
-  undercroft: ['#d89655', {
-    undercroft_13: [['rim', 957, 231, 93], ['drip', 960, 307, 29, 0, '#af4251']]
-  }],
+  undercroft: ['#d89655', {}],
   ossuary: ['#f6ddb1', {
     ossuary_3y: [['dust', 828, 575, 253, 193], ['rim', 959, 618, 12]]
   }],
