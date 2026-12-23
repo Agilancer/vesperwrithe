@@ -209,18 +209,10 @@ const ROOM = {
       mark: { kind: 'bonecantor' }, spots: [P(64, 19), P(102, 15)], guard: [{ kind: 'knitbones', dx: 48 }, { kind: 'knitbones', dx: -48 }], pool: ['knitbones', 'chatterskull', 'knitbones'], points: [P(56, 19), P(76, 19), P(90, 15), P(110, 15), P(124, 11), P(42, 23)], max: 3, every: 130 };
   },
 };
-// the Colossus's pit is his own, and dressed out of the wing's old library as it always was
-const IVORY = ['#aa9670', '#7d6b4d', '#514333', '#321c30', '#201224'];
-const Bo = (K, floor, ceil, fill = 'os_bone_ends') => K.skin(fill, floor, ceil, 2, 0.34).fog('#0a0710').tone(0.64, IVORY);
-const kitOf = (r) => { const K = kit(r), wall = K.wall; K.wall = (k, x0 = 0, y0 = 0, x1 = r.w - 1, y1 = r.h - 1, dim, z) => { for (let x = x0; x <= x1; x += 5) wall(k, x, y0, Math.min(x1, x + 4), y1, dim, z); return K; }; return K; };
-const LAIR = (K) => Bo(K, 'os_floor_bonemeal', 'os_ceil_bone_coffers').wall('os_bone_ends', 0, 0, K.W - 1, K.H - 1, 0.78).band('par_bone_rows', 1, K.W - 2, K.H - 2, { dim: 0.5 }).band('par_arms_wall', 1, K.W - 2, K.H - 15, { dim: 0.58 }).band('par_sil_chandeliers', 1, K.W - 2, K.H - 30, { dim: 0.5 }).platKind('osp_bone_balcony')
-    .prop('extras/ex_bone_column', 4, K.H - 2).prop('extras/ex_bone_column', K.W - 4, K.H - 2).prop('sf_bone_lamp', 8, K.H - 2).prop('sf_bone_lamp', K.W - 8, K.H - 2);
-
 export function buildOssuary(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   buildRoom(r);
-  if (r.kind === 'boss') return void LAIR(kitOf(r));
   r.noPlate = true; beyond(r, { deep: BONES.has(r.id) });
   if (r.kind === 'save') lowVault(r, kit(r), 5); if (r.kind === 'warp' || r.kind === 'relic') lowVault(r, kit(r), 3);
 }

@@ -14,6 +14,7 @@ import { tree, rose } from './treeglass.mjs';
 import { hearth } from '../phobos/barbican.mjs';
 import { keyBoard } from './library.mjs';
 import * as S from './stackwork.mjs';
+import * as LW from './lairstone.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, G5 = E.gold;
 const more = (B, f) => (B.more ||= []).push(f);
 
@@ -73,6 +74,17 @@ const sheets = (K, L, f) => K.after.push((I) => { for (const [x, k] of L) { cons
 
 // ---------------------------------------------------------------- the rooms
 const R = {
+  // ---------------------------------------------------------------- THE LAST ARCHIVIST'S HALL (his fight: src/bosses/stacks.js): books to the roof on every side, the stacks beyond through one great arch, and under it the high desk the Ledger is kept at
+  stacks_28(r) { const B = mason(r, { seed: 97, plat: 'timber' }), { K, P } = B, g = 380, f = 768, cx = 640, air = { motes: [[480, 800, 200, 740, 30], [120, 1160, 60, 740, 24]], moths: [[390, 610], [890, 610]] };
+    wall(K, 480, 32, 800, f); S.way(K, cx, f - 96, 260, 520, { bar: 0 }); S.panelling(K, 480, 800, f - 96, f, { z: -9 }); S.roof(K, [480, 800], 32, { x0: 480, x1: 800, z: -4 });
+    for (const [a, b, c, s] of [[112, 300, 480, 1], [800, 980, 1168, -1]]) { bays(B, [a, b, c], 32, g, [{ case: 300, seed: a + 1 }, { case: 300, seed: a + 2 }], { x0: a, x1: c }); joists(K, a, c, g + 4); bays(B, [a, b, c], 408, f, [{ case: 316, seed: a + 3, things: s > 0 ? { '1,2': [[0.5, 'guard']] } : {} }, { case: 316, seed: a + 4 }], { x0: a, x1: c, roof: false }); }
+    caseLadder(K, 400, 470, f, [310, 470]); caseLadder(K, 880, 470, f, [812, 972]); for (const [x, y, r1] of [[390, 580, 190], [890, 580, 190], [206, 200, 130], [1074, 200, 130], [390, 200, 150], [890, 200, 150]]) S.hangLamp(K, x, y, y > 400 ? 404 : 72, { r: r1 });
+    // (out of the lamps' reach the books go down into the dark, and behind his two shelves darkest)
+    K.tint((a, b, z) => { if (b < 440 || b > 766 || (a > 480 && a < 800)) return 0; const d = min(hypot(a - 390, b - 590), hypot(a - 890, b - 590)), e = a < 640 ? (a > 112 && a < 288 ? abs(b - 662) : 99) : a > 944 && a < 1136 ? abs(b - 694) : 99; return -1.7 * clamp((d - 46) / 70) - (e < 22 ? 1.3 * clamp((22 - e) / 8) : 0); });
+    LW.highDesk(K, cx, f, { z: 8 }); warm(B, cx, 610, 220, 1.6, { in: [420, f] }); warm(B, 560, 700, 120, 0.9, { in: [420, f] }); warm(B, 720, 700, 120, 0.9, { in: [420, f] }); LW.chained(K, [[506, 32, 300, 1], [532, 32, 420, 2], [752, 32, 360, 3], [776, 32, 250, 4]]);
+    // his shelf walls, full to the last inch
+    more(B, (T) => { bookcase(T, 18, 110, 34, 650, { z: 14, n: 2, seed: 71 }); bookcase(T, 1170, 1262, 34, 684, { z: 14, n: 2, seed: 72 }); T.tint((a, b) => ((a < 112 || a > 1168) && b > 380 ? -1.7 * clamp((b - 380) / 70) : 0)); });
+    sheets(K, [[330, 1], [352, 4], [470, 2], [560, 1], [716, 3], [742, 1], [806, 2], [930, 4], [1010, 1]], f); B.dusk(16, 1264, 32, 120, 1.2); return fin(B, air); },
   // the Wicket: the last of the chapel's side, an arch on the deep stacks, the clerk's counter with his pigeonholes behind him
   stacks_1s(r) { const B = mason(r, { seed: 11 }), { K, P } = B, f = 368, air = { motes: [[40, 600, 60, 340, 16]], moths: [[164, 150]] };
     bays(B, [32, 296, 608], 32, f, [{ way: [186, 252], bar: 30 }, { do: (c, a, b) => { S.panelling(K, a, b, f - 74, f, { z: -9 }); S.pigeon(K, 392, 588, 142, 278, { z: -6, seed: 4 }); S.wallClock(K, 350, 196, 12, { hr: 9, mn: 22 }); } }]);

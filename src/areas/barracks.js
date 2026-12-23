@@ -158,20 +158,11 @@ const ROOM = {
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 
-// Varkoth's parade ground is his own ground still: dressed from the ward's old pieces, as his fight wants it (the lords are another's work)
-const STONE = ['#a8acb4', '#7c808c', '#54586a', '#34374a', '#1c1d2a'];
-function parade(r, K) {
-  const W = K.W, H = K.H;
-  K.skin('bk_stone_flemish', 'bk_clay_parade', 'bk_ceil_gate', 2, 0.26).fog('#0c0d12').tone(0.7, STONE, true).platKind('bkp_parapet_walk')
-    .wall('bk_stone_english_band', 0, 0, W - 1, H - 1, 0.7).band('par_parade_flag', 1, W - 2, H - 2, { dim: 0.5 }).wall('bk_stone_english_band', 0, 0, W - 1, H - 10, 0.7, 1)
-    .prop('extras/ex_gate_pier', 5, H - 2).prop('extras/ex_gate_pier', W - 5, H - 2).prop('extras/ex_flagstaff', 20, H - 2).prop('extras/ex_flagstaff', W - 20, H - 2);
-}
-
 export function buildBarracks(r, inside) {
   const f = ROOM[r.id];
   if (f && r.kind !== 'relic' && r.kind !== 'vest') { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
-  if (r.kind === 'boss') return parade(r, K);
+  if (r.kind === 'boss') { r.noPlate = true; r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.62, y: 74 }, roofs: 60 }); return; }
   r.noPlate = true;
   if (f) return f(r, K);
   lowVault(r, K, r.kind === 'secret' && r.gate !== 'high' ? 6 : r.kind === 'warp' ? 6 : 4);

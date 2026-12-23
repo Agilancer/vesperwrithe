@@ -16,7 +16,7 @@ anything. Part 7 is the owner's art directive, word for word. Part 8 is a small 
 
 ### Your order
 
-| # | Area id | Name | Rooms | Lord's arena (leave it) | Its borders with other areas |
+| # | Area id | Name | Rooms | Lord's arena (painted, see section 6) | Its borders with other areas |
 |---|---|---|---|---|---|
 | 1 | `spire` | The Throne Spire | 25 | `spire_a3` | keep |
 | 2 | `keep` | The Castle Keep | 28 | `keep_9l` | cloister, spire |
@@ -72,8 +72,9 @@ What the owner has corrected or said they like. Treat these as rules:
 
 ### Not yours to change
 
-- Any enemy's or knight's art, the lords, their fights and their **arenas** (the table above). Other sessions have them. You
-  may move ordinary foes about in the rooms you relay.
+- Any enemy's or knight's art, the lords, their fights and the SHAPE of their arenas (floor, ledges, what a fight draws for
+  itself). The arenas' pictures were painted at the owner's word on 23 December 2026 (section 6). You may move ordinary foes
+  about in the rooms you relay.
 - The hero. Bellmourn's folk. The Capstan Bull and his room.
 - What the game needs from an area: the relic it `gives`, the `gate` it is entered by, its lord, its fonts, wayrings and vessels
   (`AREAS` and `PASSAGES` in `src/castle.js`). You may move them. You may not lose one or make it reachable too soon.
@@ -128,7 +129,7 @@ There are three parts to an area:
 
 `node tools/bake_rooms.mjs <area or room id>` bakes to `assets/rooms/<area>/` and `assets/whole.json`. The game then shows that
 picture **in place of** the old pieces of the area's library, so take those pieces out of the layout as you go. Do not delete the
-old library (`assets/<area>/`): the lord's arena still uses it. `--dry --png <dir>` bakes to a folder only, for trials. Never run
+old library (`assets/<area>/`): the room editor offers its pieces, and a lord's module may still draw one. `--dry --png <dir>` bakes to a folder only, for trials. Never run
 two real bakes at once in one checkout.
 
 Do NOT run a full `node tools/bake.mjs`, or do not commit all it writes: it also rewrites other sessions' unfinished foes.
@@ -240,8 +241,15 @@ session gives you.
 - **Merged:** Gallowswood #618, Bellmourn #623, Gate of Phobos #625, ways between rooms #626, Barbican #630 and #631, Chainmarket
   #633, Cinder Quarter #634, Rookeries #635 and #637, Barracks #638, Bone Yards #640, Drowned Wharf #642, Tanners' Steps #644,
   Mages' Rise #646, Dukes' Row #648.
-- **Being finished:** the Castle Approach, branch `approach-remake`, after two rounds of critics. It adds a few options to
-  `town_light.mjs` and `crag.mjs`; fetch `main` again when it has merged.
+  The Castle Approach #652.
+- **The lords' arenas** (23 December 2026, the owner's: "repaint all the boss rooms to fit the theme of each boss"): all eighteen that
+  were still laid from the old libraries, each painted whole round its own lord. Each is the first method of its area's painter
+  (`barracks_e` and `approach_1` in `tools/art/phobos/`, the rest in `tools/art/castle/`), with the great pieces in `lairwork.mjs` and
+  `lairstone.mjs`. No grid, fight or lord was changed. Before you change one: read the header of `src/bosses/<area>.js` for what the
+  fight draws for itself (teeth, cages, pendulums, pours, rising water) and leave those places clear; keep whatever is NOT stood on
+  dark, thin and well off the height of the real ledges (the critics' chief finding); the floor's first and last 46 px stay bare. In a
+  room 50 rows high only what lies below about y 400 is seen. A fight that lays a piece of the room back over its lord takes it with
+  `layerBit` (`src/layerbit.js`), which reads packed layers. Capstan Bull's room and Velscour's were not touched.
 - **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library, the Marble Cloister (`tools/art/castle/cloister.mjs`, its
   kit in `marble.mjs`) and the Undercroft (`tools/art/castle/undercroft.mjs`, its casks, bins, drains, ice and lanterns in `cellars.mjs`, its far
   vaults in `cellar_deep.mjs`). The Royal Chapel is done too (`tools/art/castle/chapel.mjs`,

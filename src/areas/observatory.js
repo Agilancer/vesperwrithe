@@ -317,17 +317,11 @@ const ROOM = {
   },
 };
 // The small rooms the plan fills itself (the gate and the passage, the fonts, the wayrings, the relic's cell, the
-// secrets) are laid out by it. The Seer's dome is the lord's, and not remade with the rest: it keeps the old library.
-const seer = (r, K) => {
-  K.skin('ob_glaze', 'ob_crush', 'ob_slot', 2, 0.28).fog('#0d0b18').tone(0.7, ['#b9c4d6', '#8f98b5', '#6a7095', '#353558', '#24223f']).wall('ob_glaze', 0, 0, K.W - 1, K.H - 1, 0.72).band('par_shutter', 1, K.W - 2, 16, { dim: 0.42 }).platKind('obp_gallery_ice')
-    .prop('bgobj/obb_equator', 12, K.H - 2, { dim: 0.16 }).prop('extras/ex_capital', 7, K.H - 2).prop('extras/ex_capital', K.W - 8, K.H - 2);
-  r.plateHand = {}; for (let j = 0; j < r.ch; j++) for (let i = 0; i < r.cw; i++) r.plateHand[i + ',' + j] = [];
-};
-
+// secrets) are laid out by it.
 export function buildObservatory(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); open(r, K, () => f(r, K)); if (AFTER[r.id]) AFTER[r.id](); return; }
-  buildRoom(r); if (r.kind === 'boss') return seer(r, kit(r));
+  buildRoom(r);
   r.noPlate = true; if (r.id === 'observatory_7a') r.wsky = stacksDeep({ up: 30 }); else night(r);
 }
 
