@@ -23,8 +23,8 @@ export const paint = (st, f, p) => {
   // gold legs, and the grip on them
   const leg = (s, v, id) => { const A = T.p([0.6, 5.4, s * 2.6]), B = go(MY, [v[0], v[1], s * 3], X), q = p.tc ?? 0.2, tm = turn3([yaw, v[2] ?? 16]), e = (b, r) => { const o = go(tm, r); return b.map((k, i) => k + o[i]); };
     limb(c, A, B, p.ll || [6.4, 6.4], go(MY, [-1, -0.2, 0]), [4, 2.5, 1.5], { R: OC, lo: 1, d: s < 0 ? -2 : -1, th: STUFF.wet, id, grow: 9, ramps: RM, tone: ({ x, y, z }) => (Math.hypot(x - A[0], y - A[1], z - A[2]) < 5.6 ? { R: FR, d: s < 0 ? -1 : 1, th: STUFF.matte } : 0),
-      more: ({ B: b }) => [...[-1, 0, 1].flatMap((z) => { const k = e(b, [4.2 - Math.abs(z) * 0.4, 0.4 - z * (2.6 - q * 1.6), z * 3]); return [bar(b, k, 1.15, 1.05)]; }), bar(b, e(b, [-3, 0.6, 0]), 1.2, 1)] });
-    c.body({ f: join(0, ...[-1, 0, 1].map((z) => bar(e(B, [4.2 - Math.abs(z) * 0.4, 0.4 - z * (2.6 - q * 1.6), z * 3]), e(B, [8 - q * 2 - Math.abs(z) * 0.6, 2.2 + q * 2 - z * (3.9 - q * 2.4), z * 4]), 1.1, 0.35)), bar(e(B, [-3, 0.6, 0]), e(B, [-4.8 + q, 3.8, 0]), 0.95, 0.3)), at: [0, 0, 0], mid: B, r: 11, R: P.bone, lo: 2, d: s < 0 ? -1 : 0, th: STUFF.wet, id: id + 60, ramps: RM }); };
+      more: ({ B: b }) => [...[-1, 0, 1].flatMap((z) => { const k = e(b, [5.8 - Math.abs(z) * 0.5, 1 - z * (3.2 - q * 2), z * 3.4]); return [bar(b, k, 1.25, 1)]; }), bar(b, e(b, [-3, 0.6, 0]), 1.2, 1)] });
+    c.body({ f: join(0, ...[-1, 0, 1].map((z) => bar(e(B, [6 - Math.abs(z) * 0.5, 1.2 - z * (3.2 - q * 2), z * 3.4]), e(B, [8.6 - q * 2 - Math.abs(z) * 0.6, 3 + q * 2 - z * (4 - q * 2.4), z * 4]), 0.95, 0.35)), bar(e(B, [-3, 0.6, 0]), e(B, [-4.8 + q, 3.8, 0]), 0.95, 0.3)), at: [0, 0, 0], mid: B, r: 11, R: P.bone, lo: 2, d: s < 0 ? -1 : 0, th: STUFF.wet, id: id + 60, ramps: RM }); };
   leg(-1, p.ff || [3, 11.4], 3);
   // the body: a long breast of violet down, blue feathers over the back of it
   const shag = (x, y) => ((y * 1 - x * 0.6 + S(x * 1.1) * 0.9 + 60) % 3) < 0.8;
@@ -52,7 +52,7 @@ export const paint = (st, f, p) => {
   const { box } = c.bake(), x = p.x || 0; return { lies: p.lies, body: p.body || [Math.max(box[0], x - 14), Math.max(box[1], -46), Math.min(box[2], 26), Math.min(box[3], 46)], keep: (q) => q === W };
 };
 // a beat of the wings: up, down through, and under
-const WB = [[62, 1, -14], [34, 1, 0], [-8, 1, -6], [-44, 1, -4], [-30, 0.7, 10], [24, 0.55, 22]], air = (i, o = {}) => { const [a, op, sw] = WB[((i % 6) + 6) % 6], b = [-0.6, 0, 1, 1.8, 0.8, 0][((i % 6) + 6) % 6]; return { h: 17 + b, pt: 34, hd: [0, -4], wg: [a, a + 8], op, sw, w: i, mn: b * 0.1, fn: [5, 12 - b * 0.4], ff: [2.4, 11.4 - b * 0.4], ...o }; };
+const WB = [[62, 1, -14], [34, 1, 0], [-8, 1, -6], [-44, 1, -4], [-30, 0.7, 10], [24, 0.55, 22]], air = (i, o = {}) => { const [a, op, sw] = WB[((i % 6) + 6) % 6], b = [-0.6, 0, 1, 1.8, 0.8, 0][((i % 6) + 6) % 6]; return { h: 17 + b, pt: 34, hd: [0, -4], wg: [a, a + 8], op, sw, w: i, mn: b * 0.1, fn: [6, 12 - b * 0.4], ff: [-2, 10.4 - b * 0.4, 34], ...o }; };
 const hush = (i, o = {}) => ({ h: 20 - (i & 1) * 1.4, x: -4, pt: -38, hd: [0, 14], wg: i & 1 ? [-40, -28] : [48, 58], op: 1, sw: i & 1 ? 20 : -20, mo: 1, cr: 2, fn: [15, 1 + (i & 1), -34], ff: [12, -2 + (i & 1), -34], tc: 0, w: i * 2, mn: -0.4, fan: 1, tt: -30, ...o });
 const skim = (i, o = {}) => ({ h: 21, pt: 52, hd: [0, -8], wg: [34 - (i & 1) * 12, 44 - (i & 1) * 12], op: 1, sw: 26, mo: 0.6, cr: -0.4, fn: [18, 13.4 + (i & 1) * 0.6, 0], ff: [13, 14, 0], tc: 0, ll: [8.4, 8.4], w: i * 2, mn: 0.9, fan: 0.3, tt: -10, ...o });
 const TABLE = {
