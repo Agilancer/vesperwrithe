@@ -1,6 +1,6 @@
 // The Ink Blot, remade: a spill that stands up. A spout of blue-black ink on its own puddle, bowed over at the top like a hood, with
 // pale drips for a face. It has no bones: every key is the same ink poured another way.
-import { clay, egg, ball, bar, rope, join, cut, both, set, lathe3, STUFF, PAL, INK, stage, bakeTable, S, TAU, lerp, clamp, R } from './_small.mjs';
+import { clay, egg, ball, bar, rope, join, cut, both, set, lathe3, STUFF, PAL, INK, stage, bakeTable, S, TAU, lerp, clamp, R } from '../small/_small.mjs';
 const { FOES_BEASTS: B } = PAL, IK = B.ink, SI = B.silk;
 export const K = { w: 12, h: 24 };
 const smooth = (t) => t * t * (3 - 2 * t);

@@ -1,6 +1,6 @@
 // The Gremlin, remade: the pit's mechanic. A hunched green thing all ears, long arms and grin, in a leather tool belt, with a spanner
 // as long as its arm. One clay model on joints: feet stay where they are planted, the spanner is in the hand that swings it.
-import { clay, egg, ball, bar, box, ring, slab, lathe3, join, cut, pair, set, both, STUFF, PAL, INK, stage, bakeTable, S, TAU, lerp, clamp, frame3, limb, stride, at3, turn3, go, mul } from './_small.mjs';
+import { clay, egg, ball, bar, box, ring, slab, lathe3, join, cut, pair, set, both, STUFF, PAL, INK, stage, bakeTable, S, TAU, lerp, clamp, frame3, limb, stride, at3, turn3, go, mul } from '../small/_small.mjs';
 const { PHOBOS: P, ENV, FOES_ELEMENTS: E, FOES_DEAD: FD, HERO } = PAL, SK = P.forest, LE = P.leather, IR = HERO.steel, GD = ENV.gold, EY = E.grem, IV = FD.bone;
 export const K = { w: 8, h: 22, back: -90 };
 const skull = join(1.4, egg([0, -4.2, 0], [5.3, 4.5, 5]), egg([3.6, -2.6, 0], [3, 2.1, 3.2]), bar([3.4, -6.2, -2.6], [3.4, -6.2, 2.6], 1.2), bar([4.8, -4.6, 0], [7.2, -3.3, 0], 1.1, 0.7));

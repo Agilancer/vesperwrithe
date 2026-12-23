@@ -1,6 +1,6 @@
 // The Imp, remade: a cat of a devil, red as a coal, pot-bellied, all ears and horns and grin, hung in the air on two leather wings with
 // a barbed tail behind it. One clay model on joints; its feet hang, its wings beat, and the fire is in the fist that throws it.
-import { clay, egg, ball, bar, rope, slab, join, cut, pair, STUFF, PAL, INK, stage, bakeTable, S, TAU, lerp, clamp, R, frame3, limb, at3, turn3, go, wingForm, onBone } from './_small.mjs';
+import { clay, egg, ball, bar, rope, slab, join, cut, pair, STUFF, PAL, INK, stage, bakeTable, S, TAU, lerp, clamp, R, frame3, limb, at3, turn3, go, wingForm, onBone } from '../small/_small.mjs';
 import { blaze } from '../heads/emberskull.mjs';
 const { PHOBOS: P, ENV, FOES_ELEMENTS: E, FOES_DEAD: FD } = PAL, SK = P.ember, BE = P.ochre, WB = E.web, TL = E.imp, IV = FD.bone, FIRE = ENV.flame;
 export const K = { w: 9, h: 24, back: -90 };
