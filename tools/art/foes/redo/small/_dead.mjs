@@ -14,7 +14,7 @@ export const rag = (o) => { const L = o.L, cx = (y) => -(o.tr || 0) * Math.pow(c
 export const hand = (q, g = 1, nail = 0) => join(0.5, egg([1.5 * g, 0, 0], [2.1 * g, 1.3 * g, 1.9 * g]), ...[-1, 0, 1].flatMap((i) => { const K = [3.7 * g - q * 0.6, -0.5 * g + q * 0.5, i * 1.75 * g], T = [K[0] + (2.6 * g + nail) * Math.cos(0.5 + q * 2), K[1] + (2.6 * g + nail) * Math.sin(0.5 + q * 2), i * (1.9 - q * 0.5) * g]; return [bar([2 * g, -0.2, i * 1.2 * g], K, 0.8 * g, 0.75 * g), bar(K, T, 0.72 * g, 0.42 * g)]; }), bar([0.8 * g, 0.4, 1.4 * g], [2.9 * g, 1.9 * g, 2.1 * g], 0.8 * g, 0.5 * g));
 export function figure(c, p, B) {
   const yaw = p.yaw ?? B.yaw ?? 30, Y = at3(yaw, p.x || 0, 0), MY = turn3([yaw]), T = frame3(Y([p.hx || 0, -(p.hy ?? B.hip), 0]), [yaw + (p.tw || 0), p.lean ?? B.lean ?? 8, p.side || 0]),
-    C = T.on([p.tc || 0, p.bend ?? B.bend ?? 14, p.sc || 0], [0, -B.waist, 0]), hd = p.hd || [0, 0, 0], H = C.on([hd[0] || 0, (hd[1] || 0) - (B.look ?? 18), hd[2] || 0], [B.nx ?? 2, -B.neck, 0]), SM = C.p([0.4, -B.sh, 0]), out = { yaw, Y, MY, T, C, H, SM, legs: [], arms: [] };
+    C = T.on([p.tc || 0, p.bend ?? B.bend ?? 14, p.sc || 0], [0, -B.waist, 0]), hd = p.hd || [0, 0, 0], H = C.on([(hd[0] || 0) + (B.ht || 0), (hd[1] || 0) - (B.look ?? 18), hd[2] || 0], [B.nx ?? 2, -B.neck, 0]), SM = C.p([0.4, -B.sh, 0]), out = { yaw, Y, MY, T, C, H, SM, legs: [], arms: [] };
   const far = B.far ?? -1, dim = (s) => (s < 0 ? far : 0), one = (s, a, b) => (s > 0 ? a : b);
   if (B.legs) for (const s of [-1, 1]) {
     const L = one(s, p.ln, p.lf) || [s * 3, 0], A = Y([L[0], -(L[1] || 0) - 2.2, L[3] ?? s * (B.st ?? 3)]), P = T.p([0, 0.6, s * B.hw]), toe = L[2] || 0, fy = yaw + s * 6 - (s > 0 ? 6 : 0);
@@ -27,7 +27,8 @@ export function figure(c, p, B) {
   if (B.nk !== 0) c.body({ f: bar(C.p([0.6, -B.sh, 0]), H.p([-0.8, -1.4, 0]), B.nk ?? 2.2, 2), at: [0, 0, 0], mid: C.p([1, -B.sh - 2, 0]), r: 7, R: B.R, th: B.th, d: -1, id: 11, ramps: B.ramps });
   for (const s of [-1, 1]) {
     const v = one(s, p.hn, p.hf) || [7, 8], P = C.p([0.2, -B.sh + 0.6, s * B.sw]), A = SM.map((q, i) => q + go(MY, [v[0], v[1], v[2] ?? s * 4])[i]), b = one(s, p.en, p.ef) || [-0.4, 0.8, s * 0.6], a = B.arms, id = one(s, 30, 6);
-    const q = limb(c, P, A, a.len, go(MY, b), a.r, { R: a.R || B.R, th: B.th, d: dim(s), id, tone: a.tone && ((t) => a.tone(t, s)), ramps: B.ramps, k: 0.6, grow: (a.grow || 0) + 1, more: a.more && ((j) => a.more(j, s)) }), w = one(s, p.wn, p.wf) || [0, 0], M = mul(along(q.B.map((n, i) => n - q.J[i]), go(MY, [0, 0, 1])), turn3([0, w[0], w[1] || 0])), g = a.hand || 1;
+    const at = (t) => { const seg = (U, V) => { const d = V.map((n, i) => n - U[i]), l = d[0] ** 2 + d[1] ** 2 + d[2] ** 2 || 1, k = clamp(((t.x - U[0]) * d[0] + (t.y - U[1]) * d[1] + (t.z - U[2]) * d[2]) / l); return [k, Math.hypot(t.x - U[0] - d[0] * k, t.y - U[1] - d[1] * k, t.z - U[2] - d[2] * k)]; }, u = seg(P, q.J), v = seg(q.J, q.B); return u[1] < v[1] ? u[0] : 1 + v[0]; };   // u: 0 the shoulder, 1 the elbow, 2 the wrist
+    const q = limb(c, P, A, a.len, go(MY, b), a.r, { R: a.R || B.R, th: B.th, d: dim(s), id, tone: a.tone && ((t) => a.tone({ ...t, u: at(t) }, s)), ramps: B.ramps, k: 0.6, grow: (a.grow || 0) + 1, more: a.more && ((j) => a.more(j, s, P)) }), w = one(s, p.wn, p.wf) || [0, 0], M = mul(along(q.B.map((n, i) => n - q.J[i]), go(MY, [0, 0, 1])), turn3([0, w[0], w[1] || 0])), g = a.hand || 1;
     if (one(s, p.nhn, p.nhf) !== 1) c.body({ f: hand(one(s, p.cn, p.cf) ?? 0.35, g, a.nail || 0), at: q.B, M, mid: [3 * g, 0.4, 0], r: 5.4 * g + (a.nail || 0), R: a.H || B.R, th: B.th, d: dim(s) + (a.hd || 0), id: id + 1, lo: 1, ramps: B.ramps }); q.M = M; q.A = P; out.arms.push(q);
   }
   return out;   // legs and arms: the far one first, then the near
