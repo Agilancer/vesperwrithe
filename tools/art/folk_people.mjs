@@ -60,18 +60,20 @@ export const buttons = (V, g, us, deg, c, d) => { for (const u of us) pin(V, g, 
 
 export const PEOPLE = {};
 const LEN = { garrick: 114, stevie: 82, lily: 127, wren: 107, zafir: 108, jamie: 114, fortunato: 82, malakor: 113, bram: 93, jory: 99, silas: 71, dusty: 88 };   // each gesture's length in ticks
-function person(id, S) {
+// how a spec becomes a person: his head, his pose, his clips, his clothes hung on them. o: { into (the table he goes into), free (his
+// clips are as long as they are: only the town's own are held to the lengths above) }. The castle's people: castle_people.mjs
+export function person(id, S, o = {}) {
   if (S.robe) S.legs.robe = true;
   S.id = id; S.B = { ...B0, ...S.B }; S.head = makeHead(id, LOOK[id]); S.draw = (V, g, p, X) => drawPerson(V, g, p, X, S);
   const base = { hip: [0, 0], lean: 2, yaw: 38, yawP: 22, fn: [-4.5, ANK, 0], ff: [6.5, ANK, 0], an: [-12, 24], af: [14, 26], hd: 0, face: 'n', ...S.pose }, P = (o) => ({ ...base, ...o });
   const C = { idle: idle(base, S.idle), gesture: clip(S.gesture(base, P), { tb: 3, max: 13 }), talk: clip(S.talk(base, P), { tb: 3, max: 6 }), walk: stroll({ ...base, ...S.walkPose }, { st: S.robe ? 2 : 3, t: S.robe ? 6 : 5, ...S.walk }) };
-  for (const [k, want] of [['idle', 103], ['gesture', LEN[id]], ['talk', id === 'dusty' ? 42 : 44], ['walk', S.robe ? 48 : 40]]) if (C[k].total !== want) throw new Error(`${id} ${k}: ${C[k].total} ticks, not ${want}`);
+  if (!o.free) for (const [k, want] of [['idle', 103], ['gesture', LEN[id]], ['talk', id === 'dusty' ? 42 : 44], ['walk', S.robe ? 48 : 40]]) if (C[k].total !== want) throw new Error(`${id} ${k}: ${C[k].total} ticks, not ${want}`);
   if (S.more) Object.assign(C, S.more(base, P));
   S.clips = {}; for (const k of Object.keys(C)) S.clips[k] = dress(S, C[k]);
-  PEOPLE[id] = S;
+  (o.into || PEOPLE)[id] = S; return S;
 }
 // the talk most of them share: two words, the free hand opening on the first and turning over on the second
-const words = (o1, o2, o3) => (b, P) => [[P({ face: 'talk', ...o1 }), 5, 0], [P({ face: 'wide', ...o1, hy: 0 }), 6, 0], [P({ face: 'n', ...o2 }), 5, 0], [P({ face: 'wide', ...o2 }), 6, 0], [P({ face: 'talk', ...o2 }), 5, 0], [P({ face: 'smile', ...(o3 || o2) }), 8, 1, { tb: 4 }], [b, 5, 0]];
+export const words = (o1, o2, o3) => (b, P) => [[P({ face: 'talk', ...o1 }), 5, 0], [P({ face: 'wide', ...o1, hy: 0 }), 6, 0], [P({ face: 'n', ...o2 }), 5, 0], [P({ face: 'wide', ...o2 }), 6, 0], [P({ face: 'talk', ...o2 }), 5, 0], [P({ face: 'smile', ...(o3 || o2) }), 8, 1, { tb: 4 }], [b, 5, 0]];
 
 // ---------------------------------------------------------------- the traders
 // Garrick Ironhand, weaponsmith: built like his own anvil, a linen shirt rolled to the elbow and open at the throat, a rust

@@ -1,6 +1,6 @@
 // A film looked at whole: plays it and lays out a picture for every line as it has been said, and one for every long silence.
 //   node tools/film_sheets.mjs <out.png> "<query>" [w] [h] [cols]     (serve first: python tools/serve.py 8410; PORT=<n> for another)
-//   e.g.  node tools/film_sheets.mjs /tmp/p.png "prologue" ;  ... "prologue&touch=1" 844 390 ;  ... "scene=c01"
+//   e.g.  node tools/film_sheets.mjs /tmp/p.png "prologue" ;  ... "prologue&touch=1" 844 390 ;  ... "scene=r_met" (&from=-1: he comes from the east)
 // DPR=3 a phone's own pixels (its view is wider for them); GAP=<ticks> how long a silence before it is pictured (70); MAX=<n> pictures at most (90); SKIP=1 presses MENU all the way instead
 // (every ['do'] of the film still runs) and says how the world was left. It prints each line with its tick, how long the film ran, and any error.
 import { createRequire } from 'node:module';
@@ -12,12 +12,13 @@ const b = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}),
 const page = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +process.env.DPR || 1, hasTouch: /touch=1/.test(query) });
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e.stack || e)));
 await page.goto(`http://127.0.0.1:${process.env.PORT || 8410}/index.html?play=new&${query}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 20000 }); await page.evaluate(() => window.__game.stop());
-const shots = [], log = []; let last = '', quiet = 0, n = 0, began = false, idle = 0;
+const shots = [], log = []; let last = '', quiet = 0, n = 0, began = false, idle = 0, late = 0;
+const walk = /scene=/.test(query) ? await page.evaluate(() => (window.__game.G.player.face < 0 ? 'ArrowLeft' : 'ArrowRight')) : null; if (walk) await page.keyboard.down(walk);   // (one of the castle's scenes: he walks up to it)
 for (let i = 0; i < 6000 && shots.length < MAX; i++) {
   if (process.env.SKIP && began) { await page.keyboard.down('Enter'); await page.evaluate(() => window.__game.step(2)); await page.keyboard.up('Enter'); await page.evaluate(() => window.__game.step(2)); n += 4; }
   // on to the next thing worth a picture: a line said to its end, or a silence GAP long
   const s = await page.evaluate(([q, gap, skip]) => { const { G } = window.__game; let k = 0; const say = () => (G.cine && G.cine.say) || null, key = () => { const S = say(); return S && S.n >= S.full.length ? S.who + '|' + S.full + '|' + G.cine.i : ''; }; while (k < (skip ? 1 : 40)) { window.__game.step(1); k++; if (!G.cine) break; const c = key(); if (c && c !== q) break; } const S = say(); return { k, on: !!G.cine, key: key(), typing: !!S, name: S ? (G.cine.cast[S.who] || {}).name : '', text: S ? S.full : '', ready: true }; }, [last, GAP, !!process.env.SKIP]);
-  n += s.k; if (s.on) began = true; else { if (began || ++idle > 40) break; await page.waitForTimeout(60); continue; }
+  n += s.k; if (s.on) { if (!began && walk) await page.keyboard.up(walk); began = true; } else { if (began || (await page.evaluate(() => !(window.__game.G.fade > 0.1))  && ++idle > (walk ? 160 : 40)) || ++late > 900) break; await page.waitForTimeout(60); continue; }
   if (s.key && s.key !== last) { last = s.key; quiet = 0; log.push(`${String(n).padStart(6)}  ${s.name}: ${s.text}`); shots.push(await page.screenshot({ type: 'png' })); }
   else if (!s.typing) { quiet += s.k; if (quiet >= GAP) { quiet = 0; shots.push(await page.screenshot({ type: 'png' })); } if (s.k >= 40 && i % 6 === 0) await page.waitForTimeout(15); }
   else quiet = 0;

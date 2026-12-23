@@ -1,0 +1,88 @@
+// THE OTHERS WHO CAME IN (src/castlescenes.js): a man writing a song, a burglar, a surveyor, a very old knight, a married couple who are lost; and those who live
+// here quietly, Master Pell's household. None of them fights. What each is for is in docs/CUTSCENES.md; the household's facts are in src/lore.js (PELL, PLAQUES).
+export const PEOPLE = [
+  // ---- the long gallery of the cloister: a song is being written about him
+  { id: 'w_song', room: 'cloister_a', at: [181, 23], who: { L: { f: 'lark', at: 6 } }, mid: 4, script: (K) => { const { S, wait } = K, L = K.by('L'); return [
+    K.start(8), L('STOP! STAND JUST THERE! IN THAT LIGHT! OH, THAT IS WONDERFUL. THAT IS SO GRIM.', 'gesture'), S('WHO ARE YOU?'), L('CORIN LARK. I MAKE BALLADS. I HAVE FOLLOWED YOU SINCE THE WOODS.'), S('WHY DID YOU NOT HELP?'), L('I WAS WRITING.'), wait(20),
+    L('"LORD STRAKER CAME OUT OF THE NIGHT, THE…" I ONLY WANT A RHYME FOR STRAKER. IT IS THAT OR BAKER.'), S('I AM NOT A BAKER.'), L('UNDERTAKER?'), wait(20), S('…THAT ONE IS NEARER.'), wait(10), L('AND WHAT DID YOU SAY WHEN YOU SLEW THE GATEWARDEN? YOUR VERY WORDS.', 'gesture'), wait(16), S('"OW."'), wait(16),
+    L('I HAVE PUT: "FOR ALL MEN LIVING, AND THE MORNING LIGHT."'), S('IT WAS A LONG "OW".'), L('THIRTY VERSES SO FAR. DO YOU DIE AT THE END? ONLY IT IS EASIER TO SELL.'), S('I WILL LET YOU KNOW.'), wait(12), L('IF YOU COULD DO IT NEAR A WINDOW.', 'gesture'), wait(20),
+  ]; } },
+
+  // ---- the same man, when there is something to sing
+  { id: 'w_true', room: 'spire_9q', at: [15, 23], when: (s, seen) => seen('r_death') && seen('w_song'), duck: 0.16, who: { L: { f: 'lark', at: 6 } }, mid: 10, script: (K) => { const { S, wait } = K, L = K.by('L'); return [
+    K.start(24), L('LORD ORMOLU HIRED ME, YOU KNOW. FORTY VERSES, IN ADVANCE. HE IS SEVEN FEET TALL IN IT.'), wait(24), L('FOR THE ENDING HE ONLY LEFT ME A NOTE. IT SAYS: "TO FOLLOW."'), wait(60), L('YOU WERE THERE.'), wait(20), S('HE WENT IN ALONE. HE WAS FRIGHTENED. HE KEPT HIS ELBOW IN.'), wait(24),
+    L('THAT DOES NOT RHYME WITH ANYTHING.', 'talk', { small: true }), S('IT DOES NOT NEED TO.'), wait(60), L('…NO. IT DOES NOT, DOES IT?'), wait(30), L('HOW BIG WAS THE OTHER FELLOW?'), wait(20), S('ENORMOUS.'), wait(50), ...[[294, 26], [349, 26], [440, 40], [392, 26], [349, 26], [294, 70]].flatMap(([f, n]) => [K.tone('triangle', f, f * 0.995, 1.1, 0.14), K.tone('sine', f / 2, f / 2, 1.3, 0.06), wait(n)]),
+    L('I SHALL LEAVE OUT THE SEVEN FEET.'), S('LEAVE THEM IN.'), wait(50),
+  ]; } },
+
+  // ---- the Undercroft, by the font: somebody has been getting to the candles first
+  { id: 'w_candles', room: 'undercroft_12', at: [36, 23], who: { B: { f: 'bettany', at: 6, face: 1 } }, mid: 4, script: (K) => { const { S, wait } = K, B = K.by('B'); return [
+    K.start(6), B('EMPTY. THAT ONE IS EMPTY AS WELL. EVERY CANDLE IN THIS CASTLE, STUFFED WITH MONEY, AND SOME GREAT OAF HAS—', 'talk', { cut: true }), K.turn('B'), wait(30), B('…IT WAS YOU.'), S('WHAT WAS?'), B('YOU HIT THE CANDLES!', 'gesture', { loud: 1 }), wait(16), S('…ONLY WHEN I PASS THEM.'), wait(14),
+    B('BETTANY LOCKE. BURGLAR. FOUR YEARS I PLANNED THIS HOUSE! I HAVE SOFT SHOES! AND YOU WALK IN AT THE FRONT, SHOUTING!'), S('I DO NOT SHOUT.'), B('THE THINGS YOU HIT SHOUT!', 'gesture', { loud: 1 }), wait(14),
+    S('WHAT ARE YOU HERE TO STEAL?'), B('THE ONE THING HE CANNOT DO WITHOUT. I SHALL KNOW IT WHEN I SEE IT.'), S('IF IT IS HIS HEART, IT IS IN THE PANTRY.'), wait(20), B('THAT IS A TERRIBLE THING TO SAY ABOUT ANYBODY.'), S('IT IS LABELLED.'), wait(24), B('…WHICH PANTRY?', 'talk', { small: true }), wait(24),
+  ]; } },
+
+  // ---- the high end of the Keep: she has stolen it
+  { id: 'w_box', room: 'keep_9b', at: [28, 23], when: (s, seen) => seen('w_candles'), who: { C: { prop: 'crate', at: 34 }, B: { f: 'bettany', at: 4 } }, mid: 10, script: (K) => { const { S, wait } = K, B = K.by('B'); return [
+    K.start(10), B('STRAKER! I HAVE DONE IT! I GOT ALL THE WAY TO THE TOP! I STOOD IN THE THRONE ROOM ITSELF!', 'gesture'), S('AND YOU STOLE THE CROWN.'), B('HE WAS WEARING IT.'), S('THE SCEPTRE.'), B('HE WAS ASLEEP ON THAT.'), wait(16), S('WHAT DID YOU STEAL?'), wait(10), B('THIS.', 'gesture'), wait(50), S('…THAT IS A BOX.'),
+    B('IT WAS STANDING ALL BY ITSELF AT THE FRONT OF THE BALCONY! WITH A LITTLE ROPE ROUND IT! IT MUST BE WORTH A FORTUNE!'), wait(20), S('WAS THERE ANYTHING ON IT?'), B('TWO FOOTPRINTS.'), wait(60), S('BETTANY. THAT IS THE CRUELLEST THING THAT ANYBODY HAS EVER DONE TO HIM.'), wait(12), B('IS IT?', 'talk'), S('AND I HAVE KILLED HIS WHOLE FAMILY OF GENERALS.'), wait(24),
+    B('I COULD PUT IT BACK?'), wait(40), S('NO.'), wait(30),
+  ]; } },
+
+  // ---- the Reading Room: a book is returned, and a word is explained
+  { id: 'w_word', room: 'library', at: [19, 20], near: 86, duck: 0.24, give: (s) => { s.loreSeen.met_pell = 1; }, who: { M: { ent: 'npc', as: 'pell', tall: 60 }, I: { f: 'pip', at: 52 } }, mid: 14, script: (K) => { const { S, wait } = K, M = K.by('M'), I = K.by('I'); return [
+    K.start(10), I('IS IT HIM? MASTER PELL, IS IT HIM? HAVE YOU KILLED ANYBODY FAMOUS?', 'gesture'), M('INDOOR VOICE, PIP.'), K.save.loreSeen && K.save.loreSeen.met_pell ? M('BACK AGAIN. SIT, IF YOU LIKE.') : M('A READER? NO. A WALKER. COME IN, AND MIND THE STACKS. I AM ALDRIC PELL.'), S('I HAVE A BOOK OF YOURS.'), wait(24), M('GOOD HEAVENS. THIS WENT OUT SIXTY YEARS AGO.'), S('IT WAS IN MY FATHER\'S HOUSE. THERE IS A WORD IN IT I DO NOT KNOW. IT IS IN ALL OF THEM.'), wait(16), M('SHOW ME.'), wait(60),
+    M('AH.', null, { small: true }), wait(40), M('THAT IS "DAWN".'), S('I KNOW HOW IT IS SAID. WHAT IS IT?'), wait(40), M('IT IS WHEN THE LIGHT COMES BACK. ALL BY ITSELF. NOBODY HAS TO DO ANYTHING FOR IT.'), wait(30), M('I HAVE NEVER SEEN ONE. I HAVE READ ABOUT IT A GREAT DEAL.'), wait(40), I('WHAT COLOUR IS IT?', 'talk', { small: true }), wait(30),
+    M('THE BOOKS DO NOT AGREE, PIP. THAT IS HOW I KNOW THAT IT IS TRUE.'), wait(60), S('WHAT DO I OWE YOU? FOR THE SIXTY YEARS?'), M('NINE GOLD PIECES AND A HALF.'), wait(24), M('BRING ME ONE OF THOSE, AND WE SHALL CALL IT EVEN.'), wait(30), I('I WANT ONE AS WELL.', 'talk'), wait(40),
+  ]; } },
+
+  // ---- the Laboratory: the man who draws the maps
+  { id: 'w_scale', room: 'lab_2s', at: [50, 48], who: { A: { f: 'pike', at: 6 } }, mid: 6, script: (K) => { const { S, wait } = K, A = K.by('A'); return [
+    K.start(8), A('HOLD STILL. SIX FEET, LESS A THUMB. THANK YOU. ANSGAR PIKE, SURVEYOR. I MEASURE EVERYTHING THAT GOES BY.', 'gesture'), S('YOU DREW THE CHARTS.'), A('ARE THEY A HELP?'), S('THEY SAY THIS CASTLE IS TWO MILES HIGH.'), wait(40), A('…AH. YOU HAVE FOUND THE MISTAKE.', 'talk', { small: true }), wait(16), S('WHAT MISTAKE?'), wait(14), A('IS THERE ANYBODY BEHIND ME?', 'talk', { small: true }), S('NO.'),
+    A('I PUT HIS LORDSHIP ON THE FIRST SHEET, FOR THE SCALE. AND HE LOOKED AT WHAT I HAD WRITTEN, AND HE SAID: SEVEN FEET.', 'talk', { small: true }), wait(20), S('AND HE IS NOT SEVEN FEET.'), A('I COULD NOT CHANGE HIM, SIR. SO I HAD TO CHANGE THE CASTLE.', 'talk', { small: true }), wait(50),
+    S('HOW TALL IS HE?'), A('I SIGNED A PAPER.'), S('HOW TALL IS HE, PIKE?'), wait(20), A('IF THE CASTLE WERE ONE MILE HIGH, SIR. WHICH IT IS. WELL. YOU CAN DO THE SUM.'), wait(80), S('…GOOD GOD.'), A('HE HAS VERY GOOD POSTURE, SIR.'), wait(24),
+  ]; } },
+
+  // ---- the Conservatory, by the font: he is going in at any moment
+  { id: 'w_odo', room: 'conservatory_4i', at: [19, 23], who: { D: { f: 'odo', at: 6 } }, mid: 6, script: (K) => { const { S, wait } = K, D = K.by('D'); return [
+    K.start(10), D('HALT! WHO GOES? FRIEND, OR FIEND?', 'gesture', { loud: 1 }), S('STRAKER.'), D('OH, WELL DONE. SIR ODO. THEY CALL ME THE IMMINENT.'), S('WHY?'), D('I AM JUST ABOUT TO GO IN AND KILL HIM.'), wait(24), S('HOW LONG HAVE YOU BEEN JUST ABOUT TO?'), wait(24), D('THIRTY-ONE YEARS.'), wait(40),
+    D('ONE DOES NOT RUSH A THING LIKE THIS. FIRST IT WAS MY KNEE. THEN IT LOOKED LIKE RAIN.'), S('INDOORS?'), D('IT WAS A VERY STRONG LOOK.'), wait(20), S('ARE YOU AFRAID OF HIM?'), wait(40), D('YOUNG MAN, I HAVE STOOD ON THIS SPOT, IN THIS CASTLE, FOR THIRTY-ONE YEARS. WITHOUT ONCE GOING HOME.', 'gesture'), wait(24), D('I SHOULD NOT CALL IT AFRAID.', 'talk', { small: true }), wait(50),
+    S('…NO. NOR SHOULD I.'), wait(16), D('YOU GO ON AHEAD. I SHALL BE RIGHT BEHIND YOU.'), S('WHEN?'), D('IMMINENTLY.', 'gesture'), wait(24),
+  ]; } },
+
+  // ---- the great stair of the Throne Spire: he has gone in
+  { id: 'w_stair', room: 'spire_9v', at: [12, 98], when: (s, seen) => seen('w_odo'), duck: 0.24, who: { D: { f: 'odo', at: 6 } }, mid: 6, script: (K) => { const { S, wait } = K, D = K.by('D'); return [
+    K.start(16), S('SIR ODO.'), D('AH. I THOUGHT YOU MIGHT WANT SOMEBODY RIGHT BEHIND YOU. SO I CAME.'), wait(30), S('ALL THAT WAY? BY YOURSELF?'), D('I WENT VERY SLOWLY. NOBODY SEEMS TO MIND YOU IF YOU GO VERY SLOWLY.'), wait(24), S('THEY WILL COME UP THIS STAIR, WHEN IT STARTS. ALL OF THEM.'), D('YES. I THOUGHT THAT I WOULD STAND ON IT.', 'gesture'), wait(50),
+    S('YOU DO NOT HAVE TO DO THIS.'), D('MY DEAR BOY. STANDING STILL IN ONE PLACE AND NOT GOING HOME? I HAVE BEEN IN TRAINING FOR THIRTY-ONE YEARS.'), wait(60), S('SIR ODO.'), D('YES?'), wait(20), S('THEY WILL HAVE TO CHANGE THE NAME.'), wait(24), D('…DO YOU KNOW, I BELIEVE THEY WILL.', 'talk', { small: true }), K.turn('D', 1), wait(24), D('OFF YOU GO, THEN. IT LOOKS LIKE RAIN.'), wait(50),
+  ]; } },
+
+  // ---- the first yard of the Menagerie: they are not lost
+  { id: 'w_lost', room: 'menagerie_53', at: [62, 23], who: { R: { f: 'harke', at: 2 }, N: { f: 'nell', at: 44 } }, mid: 14, script: (K) => { const { S, wait } = K, R = K.by('R'), N = K.by('N'); return [
+    K.start(4), N('WE ARE LOST.'), R('WE ARE NOT LOST. WE ARE HUNTING.'), N('WE HAVE PASSED THAT CAGE FOUR TIMES, HARKE.', 'gesture'), R('IT MAY BE A DIFFERENT CAGE.'), N('IT IS THE ONE WITH YOUR HAT IN IT.'), wait(24), N('ASK HIM.'), R('I AM NOT ASKING HIM.'), N('THERE IS A MAN STANDING THERE. ASK HIM.', 'gesture'), wait(20), R('…EVENING.', 'talk', { small: true }), S('EVENING.'), wait(20), R('THERE. I ASKED HIM.'), wait(14),
+    N('WE ARE MONSTER HUNTERS. IT IS OUR ANNIVERSARY. I SAID: SOMEWHERE WARM. HE SAID: I KNOW A PLACE WITH A LOT OF STONE.'), R('YOU LIKE STONE!', 'gesture'), N('I LIKE A STONE.'), wait(16), S('HOW MANY YEARS?'), R('IN HERE, OR MARRIED?'), S('…EITHER.'), N('TWENTY-SIX. AND IT FEELS LIKE BOTH.'), wait(24),
+    S('THE WAY OUT IS DOWN, AND WEST.'), N('THANK YOU. DOWN, HARKE.'), R('I WAS GOING TO SAY DOWN.'), N('YOU SAID UP FOR SIX DAYS.'), wait(14), R('THERE IS A CHIMERA THROUGH THERE AS BIG AS A BARN.'), wait(40), N('…IS THERE?', 'talk', { small: true }), R('THREE HEADS. I WAS SAVING IT.'), wait(40), N('OH, HARKE.', 'talk', { small: true }), wait(20), S('HAPPY ANNIVERSARY.'), wait(24),
+  ]; } },
+
+  // ---- the wall walk of the Ramparts: the boy with the horn
+  { id: 'w_horn', room: 'ramparts_83', at: [20, 23], when: (s, seen) => seen('w_word') || !!s.bosses.stacks, duck: 0.24, who: { I: { f: 'pip', at: 6, face: 1 } }, mid: 4, script: (K) => { const { S, wait } = K, I = K.by('I'); return [
+    K.start(14), S('PIP. DOES MASTER PELL KNOW THAT YOU ARE UP HERE?'), K.turn('I'), wait(16), I('NOBODY LOOKS DOWN AT A BOY. I CAN GO ANYWHERE. I CAME TO SEE BELLMOURN.'), S('CAN YOU?'), I('THERE IS ONE LIGHT. IS THAT IT?'), wait(24), S('THAT IS THE INN.'), wait(50),
+    I('I HAVE A HORN BY THE DOOR. ONE BLAST IF THEY COME FOR US. TWO, IF IT IS YOU.'), S('I DID NOT HEAR ANY.'), wait(30), I('…CAN YOU KEEP A SECRET?', 'talk', { small: true }), S('I KNOW FOUR PEOPLE.'), wait(16), I('I CANNOT BLOW IT. IT JUST GOES PFFF.', 'talk', { small: true }), wait(20), I('THEY ALL SLEEP BECAUSE I HAVE THE HORN.', 'talk', { small: true }), wait(70),
+    S('PUT YOUR LIPS TOGETHER TIGHT. THEN SPIT.'), I('SPIT?', 'gesture'), S('AS IF YOU HATED IT.'), wait(24), K.act('I', 'gesture'), wait(20), K.noise(0.4, 0.16, 900, 500, 1.5, 'bandpass'), wait(40), S('AGAIN.'), wait(16), K.act('I', 'gesture'), wait(14), K.tone('sawtooth', 196, 208, 0.24, 0.07), wait(50), I('IT MADE A NOISE!', 'gesture', { loud: 1 }), wait(14),
+    S('PRACTISE. QUIETLY. YOU ARE GOING TO WANT IT IN THE MORNING.'), wait(24), I('THERE ISN\'T ANY MORNING.'), wait(40), S('TWO BLASTS, IF IT IS ME.'), wait(70),
+  ]; } },
+
+  // ---- the last gallery of the Oubliette: ninety-four keys
+  { id: 'w_keys', room: 'oubliette_8u', at: [44, 21], who: { X: { prop: 'box_shut', at: 46 }, T: { f: 'tallis', at: 8, face: 1 } }, mid: 14, script: (K) => { const { S, wait } = K, T = K.by('T'); return [
+    K.start(6), T('NINETY-ONE.', 'gesture', { hold: 20 }), K.sound('clank'), wait(16), T('NINETY-TWO.', 'gesture', { hold: 20 }), K.sound('clank'), wait(16), S('WHAT IS IN IT?'), T('SHH. NINETY-THREE.', 'gesture', { hold: 20 }), K.sound('clank'), wait(20), T('NINETY-FOUR.', 'gesture', { hold: 24 }), K.sound('clank'), wait(60), T('THAT IS ALL OF THEM.', 'talk', { small: true }), K.turn('T'), wait(20),
+    T('JORY TALLIS. I KEPT THE ARMOURY. NINETY-FOUR LOCKS, NINETY-FOUR KEYS. THIS IS THE NINETY-FIFTH LOCK.'), wait(16), S('MAY I?'), T('YOU HAVE A KEY?'), wait(12), K.walk('T', 92, { pace: 1.2 }), K.step(10), K.face(1), wait(14), K.sound('slam'), K.shake(7), K.swap('X', 'box_open'), wait(12), K.sound('clang'), wait(40), S('NINETY-FIVE.'), wait(50), T('THAT IS NOT HOW A QUARTERMASTER DOES THINGS.'), S('NO.'), wait(20), T('ELEVEN YEARS I HAVE BEEN COMING DOWN HERE.', 'talk', { small: true }), wait(30),
+    S('AND WHAT IS IN IT?'), wait(50), T('THE SPARE KEYS.'), wait(60), S('…TO WHAT?'), wait(16), T('I SUPPOSE THAT WE SHALL HAVE TO TRY THEM.'), wait(30),
+  ]; } },
+
+  // ---- the lower channel of the Aqueduct: she does not sing
+  { id: 'w_sing', room: 'aqueduct_3c', at: [16, 48], flat: -1, near: 200, duck: 0.06, who: { O: { f: 'ondine', at: 10, face: 1 } }, mid: 6, script: (K) => { const { S, wait } = K, O = K.by('O'), hum = (l, v = 0.1) => l.flatMap(([f, n]) => [K.tone('sine', f, f, n / 44, v), K.tone('triangle', f * 2, f * 2, n / 60, v * 0.18), wait(n)]); return [
+    ...hum([[294, 34], [349, 34], [392, 50], [349, 30], [330, 34], [294, 70]]), K.start(20), S('I HEARD SOMEBODY SINGING.'), wait(16), K.turn('O'), wait(20), O('NO, YOU DID NOT.'), wait(50), S('YOU ARE ONDINE. PELL SAYS NOT TO ASK YOU ABOUT THE GREAT HALL.'), O('THEN DO NOT ASK ME.'), wait(60),
+    O('I SANG THE GRACE. EVERY NIGHT. "FOR WHAT WE ARE ABOUT TO RECEIVE."'), wait(40), O('AND ONE NIGHT I LOOKED AT THE PLATE.', 'talk', { small: true, hold: 80 }), wait(110), S('WHY DOWN HERE?'), O('THE WATER IS LOUD. NOBODY HEARS. ONLY THEM.'), S('THE DROWNED.'), O('THEY LIE STILL FOR IT. I DO NOT THINK THAT ANYBODY HAS SUNG TO THEM SINCE.'), wait(50),
+    S('IS THERE ONE ABOUT THE MORNING?'), wait(60), O('…THERE WAS. MY GRANDMOTHER HAD IT. I HAVE LOST THE SECOND VERSE.'), wait(20), S('HUM IT.'), wait(50), K.turn('O', 1), wait(20), K.act('O', 'gesture'), ...hum([[294, 34], [349, 34], [392, 40], [440, 60], [523, 44], [494, 34], [440, 34], [392, 60], [349, 34], [392, 34], [440, 110]], 0.12), wait(30),
+    O('THE WATER HAS STOPPED.', 'talk', { small: true }), wait(24), S('NO. THEY ARE LISTENING.', { small: true }), wait(90),
+  ]; } },
+];
