@@ -50,7 +50,7 @@ export const accents = {
     barracks_6: [['rim', 960, 245, 55], ['glass', 961, 245, 18, 18]]
   }],
   boneyards: ['#96d6bd', {
-    boneyards_f: [['dust', 861, 629, 218, 129], ['flare', 959, 700, 34], ['glass', 1053, 716, 5, 5]]
+    boneyards_f: [],   // (an open yard under the sky: tools/art/phobos/wardensyard.mjs)
   }],
   magesrise: ['#c986fc', {}],   // each room's cold lamps and crystals are lit as it is laid out (src/areas/magesrise.js)
   dukesrow: ['#ffa654', {}],   // (the Row's lamps are painted and lit with its rooms: tools/art/phobos/dukes.mjs)

@@ -177,20 +177,21 @@ const ROOM = {
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 
-// The Row Warden's yard is his own ground still: dressed from the yards' old pieces, as his fight wants it (the lords are another's work)
-const STONE = ['#a8acb4', '#7c808c', '#54586a', '#34374a', '#1c1d2a'];
-function oldYard(r, K) {
-  const W = K.W, H = K.H, k = 'by_flint_coursed', foot = H - 2;
-  K.skin(k, 'by_grave_earth', 'by_ceil_yew_canopy', 2, 0.26).tone(0.7, STONE, true).platKind('byp_memento_cornice')
-    .wall(k, 0, 0, W - 1, H - 1, 0.7).band('par_grave_tiers', 1, W - 2, foot, { dim: 0.5 }).wall(k, 0, 0, W - 1, foot - 8, 0.7, 1)
-    .prop('extras/ex_flint_pier', 5, foot).prop('extras/ex_flint_pier', W - 5, foot).prop('extras/ex_grave_lantern', 20, foot).prop('extras/ex_grave_lantern', W - 20, foot);
+// The Warden's Yard: the oldest ground there is here, open to the sky, his lodge at one end of it and a great yew at the other
+// (tools/art/phobos/wardensyard.mjs). The ledges are the lord's own (src/bosses/boneyards.js). As on the Rook's Ridge the blue night
+// is a layer stood on the foot of the view, so that its pale half is behind the lord however tall the screen is
+// (laid three times over: the head of it, which is one plain dark, goes on up a tall one).
+const YARD_SKY = () => { const S = phobosSky({ moon: { s: 'woods_moonL', fx: 0.6, y: 172 }, graves: true, up: 120 }); return { ...S, night: 'uc_dark', L: [{ s: 'woods_nightA', p: 0, y: 550, dx: 610, night: 1 }, { s: 'woods_nightA', p: 0, y: 490, dx: 330, night: 1 }, { s: 'woods_nightA', p: 0, y: 430, night: 1 }, ...S.L.filter((l) => l.moon || l.s === 'ph_graves' || l.s === 'woods_mist6')] }; };
+function wardensYard(r, K) {
+  r.outdoor = true; r.noPlate = true; r.wsky = YARD_SKY(); r.panes = [[0, -60, K.W * 16, 680]];   // (panes: it is open air, and nothing sticks to it: wallStain, src/fx.js)
+  K.air(1, 0, K.W - 2, 1);
 }
 
 export function buildBoneyards(r, inside) {
   const f = ROOM[r.id];
   if (f && !['relic', 'vest', 'warp'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
-  if (r.kind === 'boss') return oldYard(r, K);
+  if (r.kind === 'boss') return wardensYard(r, K);
   r.noPlate = true;
   if (f) return f(r, K);
   if (r.id === 'boneyards_k') over(r, { fx: 0.46, y: 110 }, { up: 40 });   // (the ringers' chapel has a window)
