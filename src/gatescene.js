@@ -115,7 +115,7 @@ export function gateTick() {
   const C = G.cine, p = G.player, st = SCRIPT[C.i]; C.T++; C.t++; tickBridge();
   C.bars = Math.min(1, C.bars + 0.05);
   const any = pressedNow(C, 'jump') | pressedNow(C, 'attack') | pressedNow(C, 'attack2') | pressedNow(C, 'dash') | (taps.length > 0 && C.T > 30), skip = pressedNow(C, 'menu');
-  if (skip && C.i < FALL_AT - 1) { C.say = null; C.tear = 1; C.i = FALL_AT - 2; C.t = 0; return; }   // straight to the cut and the fall
+  if (skip && C.i < FALL_AT - 2) { C.say = null; C.tear = 1; C.i = FALL_AT - 2; C.t = 0; return; }   // straight to the cut and the fall (once: pressed again during the cut, it goes on)
   force({}); if (p.face !== 1 && st[0] !== 'walk') p.face = 1;
   // the sending breathes: its jaw, its nod, the rings its shouts throw
   C.jaw += ((C.jawT || 0) - C.jaw) * 0.45; C.jawT = Math.max(0, (C.jawT || 0) - 0.7); C.nod *= 0.9; C.lunge *= 0.88; C.flare = Math.max(0, C.flare - 0.04);
