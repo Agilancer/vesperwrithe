@@ -28,7 +28,7 @@ const FALL = 66, AIR = 0.955, DRIFT = (AIR * (1 - AIR ** FALL)) / (1 - AIR);
 const over = (x, y, tx, ty) => [(tx - x) / DRIFT, (ty - y - 0.5 * HG * FALL * (FALL + 1)) / FALL];
 function open(F, x, y, tx, ty) { let [vx, vy] = over(x, y, tx, ty); for (let t = 0; t < FALL; t++) { vx *= AIR; vy += HG; x += vx; y += vy; if (y >= ty - 6) return true; if (F.solid(x, y) || y < -180) return false; } return true; }
 function rain(e, F, x, y) {
-  x = nose(e, F, x, y); spots(F).forEach(([tx, ty]) => { const [vx, vy] = over(x, y, tx, ty); F.rune(tx, ty, FALL, { w: 18 });
+  x = nose(e, F, x, y); spots(F).forEach(([tx, ty]) => { const [vx, vy] = over(x, y, tx, ty); F.rune(tx, ty, FALL, { w: 28 });
     F.shoot(e, { x, y, vx, vy, g: HG, r: 3, set: ARROW, draw: drawAngled, parry: true, stick: 50, life: 200, dmg: dmgOf(e, F, 0.9), think(s) { if (s.stuck) return; s.vx *= AIR; if (s.vy > 0 && s.y >= ty - 3) { s.stuck = 50; s.y = ty - 3; F.spawnFx('dust', s.x, ty); F.sfx('thud'); } } }); }); F.sfx('shot');
 }
 function draw(e, F, anim, o = {}) { if (!F.claimToken(e, 1, 140, 'ranged')) { e.cd = F.irnd(14, 26); return false; } F.face(e); force(e, F, anim); e.pair = !!o.pair; e.quick = !!o.quick; e.q2 = 0; if (o.skip) { e.at = o.skip; e.fi = F.frame(e) - 1; } return true; }
