@@ -11,7 +11,7 @@
 // other look at him (the sheets of a painter) paints them in, still.
 // Faces right, soles on y = 0. Painted on the redo stage (_stage.mjs) with the forge; dials, jaws, hands, shoes, keys and
 // weights are hand-pixelled grids; nothing is turned or scaled as a bitmap.
-import { stage, joint, sculpt, smear, lathe, angOf, ikp, add, sub, dir, len, at, mix, dim, grid, inlay, clamp, lerp, hash, LIGHT, Img, R, sin, cos, abs, min, max, floor, ceil, PAL } from './_stage.mjs';
+import { stage, joint, sculpt, lathe, angOf, ikp, add, sub, dir, len, at, mix, dim, grid, inlay, clamp, lerp, hash, LIGHT, Img, R, sin, cos, abs, min, max, floor, ceil, PAL } from './_stage.mjs';
 
 // A blow's box may be less than what is painted, never more: cut to the band the answers to the first one leave free (top, low: heights
 // over the floor; near, far: px from where it set out, its own steps counted in), so that what beat the old blow beats this one.
@@ -255,7 +255,7 @@ const MOVES = {
     sh: [[-1, -21], [-2, -21], [-3, -22], [-3, -23], [-4, -23], [1, -22], [6, -19], [8, -17], [9, -16], [9, -16], [7, -19], [4, -20], [1, -21], [0, -21]],
     hd: [[11, -8], [10, -9], [9, -10], [8, -11], [7, -11], [10, -9], [13, -5], [13, -2], [13, -1], [13, -2], [13, -4], [13, -5], [12, -6], [12, -7]],
     tilt: [L_, L_, L_, L_, L_, L_, L_, D_, D_, D_, L_, L_, L_, L_], jaw: [0, 0, 1, 1, 2, 3, 3, 2, 1, 1, 0, 0, 0, 0],
-    aL: [[18, 17], [18, 7], [15, -14], [10, -27], [9, -28], [18, -20], [20, 6], [17, 6], [18, 3], [12, 25], [15, 20], [18, 18], [19, 18], [19, 19]],
+    aL: [[18, 17], [18, 7], [16, -14], [19, -21], [18, -22], [19, -20], [20, 6], [17, 6], [18, 3], [12, 25], [15, 20], [18, 18], [19, 18], [19, 19]],
     wL: [84, 120, 156, 180, 183, 162, 95, 89, 87, 65, 66, 69, 72, 72],   // (it is stopped at the height of his breast, over a crouch and a slide, and falls to the floor when it is spent)
     aR: [[2, 23], [1, 23], [-1, 24], [-2, 25], [-2, 25], [-2, 24], [-6, 21], [-8, 19], [-7, 20], [-6, 21], [-3, 22], [0, 23], [2, 23], [2, 23]],
     sw: [0, 1, 1, 0, -1, -3, -6, -6, -2, 3, 2, 0, -1, 0], fl: [0, 0, -1, -2, -2, 0, 1, 2, 2, 1, 0, 0, 0, 0], op: [0, 0, 1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0], lit: [0, 0, 1, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0],
@@ -599,16 +599,22 @@ const KEEP = new Set([...EN, ...GZ, ...BLU, ...SIL, ...BR.slice(3), ...BONE.slic
 const keep = (c) => KEEP.has(c);
 // where the long hand's point is at key j of a clip, from where the root stands at key i (the root goes on by adv)
 function pointAt(name, j) { const p = poseOf({ name, j }), sk = solve(p); return { q: add(sk.aL.w, dir(R(p.wL / 3) * 3), MINUTE.tip), c: at(sk.S, 14, 8), a: p.wL, n: add(sk.aR.w, dir(R(p.wR / 3) * 3), HOUR.tip), nc: at(sk.S, -6, 3), na: p.wR }; }
-// a crescent from the point at the key before to the point now, about the shoulder it is swung from
-function swept(st, c, q0, a0, q1, a1, w, side) {
+// the way the point has come since the key before, about the shoulder it is swung from: [x, y] in the world, old to new
+function swept(c, q0, a0, q1, a1) {
   const A = angOf(c, q0), d0 = len(sub(q0, c)), d1 = len(sub(q1, c)); let B = angOf(c, q1); if (a1 < a0 && B > A) B -= 360; if (a1 > a0 && B < A) B += 360;
-  const pts = Array.from({ length: 13 }, (_, i) => add(c, dir(lerp(A, B, i / 12)), lerp(d0, d1, i / 12)));
-  st.part((L) => smear(L, pts.map((q) => st.P(low(q))), w, SWEPT, { side, hard: true })); return pts;
+  return Array.from({ length: 13 }, (_, i) => add(c, dir(lerp(A, B, i / 12)), lerp(d0, d1, i / 12)));
+}
+// ... and the line of light it leaves in the air: a hair where it began, two pixels where it ends, no ink about it, and a
+// gap between it and all that is drawn, so that it is never taken for a second blade
+function streak(F, pts, c) {
+  const w = F.w, body = Uint8Array.from(F.img.d, (v) => (v >>> 24 ? 1 : 0)), clear = (x, y) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (abs(i) + abs(j) < 4 && x + i >= 0 && x + i < w && y + j >= 0 && y + j < F.h && body[(y + j) * w + x + i]) return false; return y < F.oy - 1; };
+  const N = 160; for (let i = 0; i <= N; i++) { const t = i / N, m = t * 12, j = min(11, floor(m)), q = mix(pts[j], pts[j + 1], m - j), u = sub(c, q), n = len(u) || 1;
+    for (let k = 0; k < (t > 0.45 ? 2 : 1); k++) { const x = R(q[0] + (u[0] / n) * k) + F.ox, y = R(q[1] + (u[1] / n) * k) + F.oy; if (clear(x, y)) F.img.px(x, y, t < 0.3 ? SWEPT[1] : k ? SWEPT[2] : SWEPT[3]); } }
 }
 export function draw(k, f) {
-  const st = stage(k, f), p = poseOf(f), sk = solve(p), E = edges(sk, p), JL = joint(st.P(sk.aL.w), p.wL, 3), P = st.P, w = (q) => [q[0] - st.frame.ox, q[1] - st.frame.oy], anch = {}, gone = f.dj > 6;
+  const st = stage(k, f), p = poseOf(f), sk = solve(p), E = edges(sk, p), JL = joint(st.P(sk.aL.w), p.wL, 3), P = st.P, w = (q) => [q[0] - st.frame.ox, q[1] - st.frame.oy], anch = {}, gone = f.dj > 6, lines = [];
   const lead = () => st.part((L) => { st.limb(L, mix(sk.aL.e, sk.aL.w, 0.5), sk.aL.w, 1.7, 1.4, BONE, { belly: 0, bevel: 1.3, base: 0.54 }); clockHand(L, JL, MINUTE); fist(L, JL, false); anch.c0 = w(sleeve(st, L, sk.aL, { drop: 11, lag: p.sw * 0.3 })); }, { sep: COAT[0] });
-  if (p.ring) st.part((L) => ring(L, st, p.ring, { half: -1 }));
+  const round = p.ring && f.name !== 'chime'; if (p.ring) st.part((L) => ring(L, st, p.ring, round ? {} : { half: -1 }));
   if (p.back) lead();
   const JR = joint(P(p.held ? sk.aR.w : p.point ? at(sk.H, -11, 5) : at(sk.aR.w, 1, 1)), p.point ? -15 : p.wR, 3);
   if (p.point) st.part((L) => clockHand(L, JR, HOUR));                      // bent over backward: it hangs clear, behind the thigh
@@ -627,18 +633,18 @@ export function draw(k, f) {
   if (p.point) near(dim(BONE, 2), dim(COAT, 2)); else near();
   cornice(st, sk);
   const C = cowl(st, sk, p, gone); if (p.point > 1) st.part((L) => L.blit(FINGER, ...P(C).map(R).map((v, i) => v + [-10, -1][i])));
-  if (p.ring) st.part((L) => ring(L, st, p.ring, { half: 1 }));
+  if (p.ring && !round) st.part((L) => ring(L, st, p.ring, { half: 1 }));
   if (p.dial) st.part((L) => dial(L, P(p.dial).map(R), p.dial[2], p.dial[3], p.lit), { sep: K0 });
   if (p.spark) { const a = JL.at(0, 0), u = JL.at(40, 0), b = JR.at(0, 0), v = JR.at(28, 0), d = (u[0] - a[0]) * (v[1] - b[1]) - (u[1] - a[1]) * (v[0] - b[0]), s = ((b[0] - a[0]) * (v[1] - b[1]) - (b[1] - a[1]) * (v[0] - b[0])) / (d || 1), q = mix(a, u, clamp(s, 0.2, 0.9)).map(R), g = SPARK[p.spark - 1]; st.part((L) => L.blit(g, q[0] - (g.w >> 1), q[1] - (g.h >> 1))); }
   // the blow: the crescent the point leaves, and the slices along what is drawn
   const J = f.j, tip = w(JL.at(MINUTE.tip, 0)); st.aim(tip);
   if (f.live && f.name === 'minute') {
     const a = pointAt('minute', J - 1), b = pointAt('minute', J), go = [0, 6, 5, 6, 5][J - 4] || 0;
-    if (J < 8) swept(st, b.c, at(a.q, -go), a.a, b.q, b.a, 6, -1);
+    if (J === 6) lines.push([swept(b.c, at(a.q, -go), a.a, b.q, b.a), b.c]);
     st.hit(w(JL.at(J === 6 ? -1 : 12, 0)), low(w(JL.at(MINUTE.tip - 4, 0)), -4), 5); cutTo(st, f, { top: -62, low: -36, far: 104 }); st.aim(tip);
   } else if (f.live && f.name === 'shears') {
     const a = pointAt('shears', J - 1), b = pointAt('shears', J);
-    if (J === 6) { const u = swept(st, b.c, at(a.q, -4), a.a, b.q, b.a, 6, -1), v = swept(st, b.nc, at(a.n, -4), a.na, b.n, b.na, 5, 1); for (const q of [u, v]) st.hit(low(q[6], -4), low(q[11], -4), 4); }
+    if (J === 6) { const u = swept(b.c, at(a.q, -4), a.a, b.q, b.a), v = swept(b.nc, at(a.n, -4), a.na, b.n, b.na); lines.push([u, b.c], [v, b.nc]); for (const q of [u, v]) st.hit(low(q[6], -4), low(q[11], -4), 4); }
     st.hit(w(JL.at(10, 0)), w(JL.at(MINUTE.tip - 4, 0)), 4); st.hit(w(JR.at(6, 0)), w(JR.at(HOUR.tip - 4, 0)), 4); st.aim(tip);
   } else if (f.live && p.ring) {
     const [x, y, r] = p.ring, arc_ = f.name === 'chime' ? [94, 116, 138] : [64, 90, 116];
@@ -652,7 +658,8 @@ export function draw(k, f) {
   if (!LIVE && !gone) for (const [q, g, n] of [['c0', KEY, 5]]) st.under((L) => {
     const a = P(anch[q]).map(R), dx = R(p.fr * 0.6), y1 = min(a[1] + n, st.frame.oy - g.h); for (let y = a[1]; y < y1; y++) L.px(a[0] + R(dx * 0.4), y, SIL[(y - a[1]) % 2 ? 0 : 1]); L.blit(g, a[0] - 2 + dx, y1); });
   const top = min(sk.C[1] - 8, sk.S[1] - 4), x0 = min(sk.H[0], sk.S[0]) - 8, x1 = max(sk.H[0], sk.S[0]) + 12;
-  return st.done({ body: f.dj !== undefined ? [-14, -30, 30, 30] : [clamp(x0, -26, -8), max(-84, top), clamp(x1 - x0, 18, 34), -max(-84, top)], anch, keep });
+  const out = st.done({ body: f.dj !== undefined ? [-14, -30, 30, 30] : [clamp(x0, -26, -8), max(-84, top), clamp(x1 - x0, 18, 34), -max(-84, top)], anch, keep });
+  for (const [q, c] of lines) streak(out.F, q, c); return out;
 }
 // what the game moves: the pendulum at seven places of its swing, the stump at thirteen hours, a winding key, and the
 // strokes his hour is wound back with
