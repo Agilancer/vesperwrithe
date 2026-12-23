@@ -292,7 +292,17 @@ session gives you.
   burning below. `rain` takes a slant and `heavy`; `gale` and `beast` (`src/stormair.js`) are the wind through a breach and the Wyvern
   going over. `own()` in `wallgear.mjs` makes a stuff that firelight lightens and never turns ochre (steel, a sill). A lamp with `free: 1`
   does not stand in its own light. Left over, wished for and not done: bolt bundles points-out in the store, more to tell d4 from d6.
-  Next: the Observatory, and on backwards.
+  And the Frozen Observatory, branch `observatory-remake` (`tools/art/castle/observatory.mjs`: the house's plum stone with the cold let in; ice
+  `icework.mjs`: `falls()` a frozen fall in lobes, `encase()` a thing locked in a block, `turnIce()` a whole room of it, `hoar()` moonlight's
+  rime on the walls from the sills and corners, mounds, drifts, icicles; the astronomers' instruments `skywork.mjs`: the great telescope, the
+  armillary, the orrery, the star clock, globes, the domes, charts by `skySheet()`: a comet, the moons, the stars; one kind of sheet a room).
+  **A lamp the cold has put out** is `cold()`; fewer than half of its sconces burn, so the lit ones count. **Its sky** is `clearSky` in
+  `src/castlesky.js` (a clear night over a sea of cloud, the northern lights moving in it, towers standing up through the cloud), and its
+  windows' beams take the lights' green now and then (`aurora`, `src/starair.js`). Left over: the false wall in the instrument gallery still
+  goes in white stipple when it is opened (`src/enemies.js`, everywhere the same).
+  **A cracked floor in any room painted whole** now opens when it is broken (`openFloor` in `src/world.js`): before, its picture stayed and he
+  fell through it (the Keep's buttery had this too; the Aqueduct's will not). Paint the wall behind such a floor, in the back layer.
+  Next: the Clockwork Tower, and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square
