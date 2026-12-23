@@ -196,6 +196,9 @@ export function drawRays(ctx, cx, cy, C, HEAD = SEND, LOOP = SLIT) {
 }
 export function drawGateSending(ctx, cx, cy) { const C = G.cine; if (C && !C.film) drawSending(ctx, cx, cy, C); }
 // (C: its head, jaw, mood, tear, shut, nod, lunge and rings; HEAD where it hangs; WATER the moat its red lies on, or null. The castle's gate has it again: src/keepgate.js)
+// the same head with the lens's own line on it, every third row a shade down (for C.clear)
+let LC = null, LK = '';
+function lined(im) { if (LC && LK === HK) return LC; LC = LC || canvasOf(im.width, im.height); const g = LC.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, LC.width, LC.height); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(23,8,26,0.26)'; for (let y = 2; y < LC.height; y += 3) g.fillRect(0, y, LC.width, 1); LK = HK; return LC; }
 export function drawSending(ctx, cx, cy, C, HEAD = SEND, WATER = MOAT) {
   if (!need('gatescene') || (C.head <= 0 && !C.rings.length)) return;
   const T = G.tick;
@@ -203,8 +206,11 @@ export function drawSending(ctx, cx, cy, C, HEAD = SEND, WATER = MOAT) {
     const im = headArt(C), bx = HEAD.x - cx - Math.round(C.lunge), by = HEAD.y - cy + Math.round(Math.sin(T / 46) * 2 + C.nod), ph = (T >> 2) % 3, show = Math.round(C.head * HEAD.h);
     const tear = C.tear, shut = C.shut || 0, mid = HEAD.mouth[1] - 40;
     // its light on the air behind it: a faint screen, strongest at the face
-    if (!shut) for (let y = 24; y < Math.min(show, 236); y += 6) { const wv = Math.round(60 + 34 * Math.sin((y - 24) / 212 * Math.PI)); veil(ctx, bx + 76 - wv, by + y, wv * 2, 6, RED[1], 3 + ((y / 6 + (T >> 3)) & 1)); }
-    for (let y = 0; y < show; y += 3) {
+    if (!shut && (C.lum ?? 1) >= 1) for (let y = C.clear ? 18 : 24; y < Math.min(show, 236); y += 6) { const wv = C.clear ? Math.round(96 * Math.sqrt(Math.max(0, 1 - ((y + 3 - 128) / 110) ** 2))) : Math.round(60 + 34 * Math.sin((y - 24) / 212 * Math.PI)); veil(ctx, bx + 76 - wv, by + y, wv * 2, 6, RED[1], 3 + ((y / 6 + (T >> 3)) & 1)); }
+    // C.clear (the prologue and the castle's scenes, src/sending.js): a good lens and a steady hand. The whole of him is there and stays where it is, with a fine line
+    // a shade down every third row; it comes up out of the dark by its light (C.lum 0..1), not row by row, and only a tear breaks it
+    if (C.clear && !shut && tear < 0.05) { const lum = C.lum ?? 1; if (lum > 0) { ctx.save(); ctx.globalAlpha = Math.round(lum * 10) / 10; ctx.drawImage(lined(im), 0, 0, HEAD.w, HEAD.h, bx, by, HEAD.w, HEAD.h); ctx.restore(); } if (lum < 1 && C.eye) draw(ctx, 'gatescene', 'v_eye_' + C.mood, bx, by); }
+    else for (let y = 0; y < show; y += 3) {
       const band = Math.floor(y / 9), near = show < HEAD.h && show - y < 14;
       let dx = 0, on = 2;
       if (near) dx = Math.round((rnd(y, T >> 1) - 0.5) * 22);                                                 // the rows just drawn still swim

@@ -451,7 +451,7 @@ export function drawSky(ctx, cx, cy) {
     const lift = G.rh - G.wh - cy + (G.room.wsky.up || 0), gx = cx + ((G.room.mapX || 0) + 66) * 640, N = S[G.room.wsky.night] || S.woods_night;   // up: a room high over the ground (the lookout); night: the stretch's own
     for (let x = 0; x < G.ww; x += N.w) ctx.drawImage(N.img, x, 0);
     if (G.wh > N.h) { ctx.fillStyle = '#283264'; ctx.fillRect(0, N.h, G.ww, G.wh - N.h); }
-    G.moonSX = null;
+    G.moonSX = null; let nt = null;   // (nt: where a tall sky lays its night again over the first, `night` on the layer: the halo is lifted out of that)
     // the roofs the moon stands behind: the far country's (the wood's own trees nearer in are seen through, the mists,
     // clouds and smoke cross it)
     let roof = Infinity; for (const L of G.room.wsky.L) { const s = S[L.s]; if (s && !L.moon && !L.right && !L.slide && /far$/.test(L.s)) roof = Math.min(roof, Math.round(G.wh - (L.y ?? s.h) + lift * (L.p || 0)) + roofline(s.img)); }
@@ -460,12 +460,12 @@ export function drawSky(ctx, cx, cy) {
       if (L.bolt) { drawBolt(ctx, Math.round(L.stand * G.ww)); continue; }   // the storm over the castle
       if (L.air) { const s = L.s && S[L.s]; if (L.s && !s) { needSky(L.s); continue; } drawStarAir(ctx, L, s, -gx * L.p - t * (L.drift || 0), Math.round(L.y + lift * L.p), t); continue; }   // the northern lights, the stars that catch (src/starair.js)
       const s = S[L.s]; if (!s) { needSky(L.s); continue; } const y = Math.round(L.moon ? L.y + lift * 0.06 : G.wh - (L.y ?? s.h) + lift * (L.p || 0));
-      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, N, s, x, y); G.moonSX = x; G.moonSY = y; } }
+      if (L.moon) { const x = Math.round(L.fx * G.ww - cx * 0.02); if (moonShows(s, y, roof)) { drawMoon(ctx, nt ? S[nt[0]] : N, s, x, y, nt ? nt[1] : undefined); G.moonSX = x; G.moonSY = y; } }
       else if (L.at !== undefined) { const x = Math.round(L.at + Math.round(G.ww / 2) - 320 - (gx + 2560) * L.p); if (x < G.ww && x + s.w > 0) ctx.drawImage(s.img, x, y); }   // one picture, in one place
       else if (L.stand !== undefined) ctx.drawImage(s.img, Math.round(L.stand * G.ww - s.w / 2 - (cx - (G.rw - G.ww) / 2) * L.p), y);   // the castle, standing where the room has it
       else if (L.right) ctx.drawImage(s.img, G.ww - s.w, y);
       else if (L.slide) ctx.drawImage(s.img, Math.round(G.ww - s.w + Math.max(0, G.rw - G.ww - cx) * L.slide), y);
-      else tileX(ctx, s, -gx * L.p - t * (L.drift || 0) + (L.dx || 0), y); }
+      else { tileX(ctx, s, -gx * L.p - t * (L.drift || 0) + (L.dx || 0), y); if (L.night) { nt = nt || [L.s, []]; nt[1].push([L.dx || 0, y]); } } }
   } else if (G.room.sky || (G.room.gen && (G.room.outdoor ?? themeMeta(th).outdoor) && themeMeta(th).sky)) {
     // a land's own sky: the night, then its layers far to near (ART.sky), each tiled and slid by how far east he is in
     // the whole land (map x), so the skyline runs on unbroken from room to room; `at` pins one picture (the castle)

@@ -91,10 +91,12 @@ const forceTouch = /[?&]touch=1/.test(location.search);
 export const touchActive = () => touchUI.on && (forceTouch || lastDevice === 'touch');
 // taps and clicks that landed on the game canvas since the last tick, in logical pixels (the pause book reads them)
 export const taps = []; let tapQ = [];
+const downs = new Map(); export const pressing = () => [...downs.values()];   // where a finger (or the mouse) is down on the glass now
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => downs.delete(e.pointerId));
 let view = { vw: 480, vh: 270, css: 2, left: 0, top: 0, safe: { l: 0, r: 0, t: 0, b: 0 } };
 addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'touch' && lastDevice !== 'touch') { lastDevice = 'touch'; document.body.classList.remove('pad'); }
-  tapQ.push({ x: (e.clientX - view.left) / view.css, y: (e.clientY - view.top) / view.css }); if (tapQ.length > 8) tapQ.shift();
+  const at = { x: (e.clientX - view.left) / view.css, y: (e.clientY - view.top) / view.css }; if (downs.size > 9) downs.clear(); downs.set(e.pointerId, at); tapQ.push(at); if (tapQ.length > 8) tapQ.shift();
 });
 
 // ---- the player's settings, kept on this device

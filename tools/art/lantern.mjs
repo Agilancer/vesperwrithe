@@ -124,14 +124,24 @@ export function town() {
 }
 // ---------------------------------------------------------------- his bed at the Tolling Bell: the room itself (he will wake in it)
 export const BED = { x: 0, y: 42 };   // where the slide's corner lies in the room
-export function bedroom() { const R = paintTown(ROOMS.bellmourn_lodge), I = new Img(SW, SH); for (const l of [R.back, R.tiles]) if (l) I.blit(l, -BED.x, -BED.y); return I; }
+export function bedroom() { const R = paintTown(ROOMS.bellmourn_lodge), I = new Img(SW, SH); for (const l of [R.back, R.tiles]) if (l) I.blit(l, -BED.x, -BED.y);
+  for (let y = 0; y < SH; y++) for (let x = 250; x < SW; x++) { const c = I.get(x, y), a = c & 255, b = (c >> 8) & 255; if (a > 150 && a > b * 1.1) I.px(x, y, GREY[4]); } return I; }   // (the stair's lit rail, cut off by the edge, burned like a fuse)
 // ---------------------------------------------------------------- where he means to go
 // One tall picture, looked UP while it is told: the woods at its foot, the city burning behind them, the castle on its crag over it all.
+// (the city is painted for colour: blue roofs, wine-red smoke. On a slide they were all one brown, and the fire hung in the air. Its roofs are laid black
+// against the smoke, their edges lit, the nearest houses a step up again so that the firs stand before them. Greys, each in the middle of a slide's step)
+const GREY = [5, 17, 30, 48, 70, 100].map((v) => (0xff000000 | (v << 16) | (v << 8) | v) >>> 0);
+function skylineOf(I) {
+  const O = Img.from(I), rgb = (h) => (0xff000000 | (parseInt(h.slice(4), 16) << 16) | (parseInt(h.slice(2, 4), 16) << 8) | parseInt(h.slice(0, 2), 16)) >>> 0, smoke = new Set(['201224', '321c30', '461a16', '6a2818', '92401c'].map(rgb)), air = new Uint8Array(I.w * I.h), q = [];
+  for (let x = 0; x < I.w; x++) q.push([x, 0]); while (q.length) { const [x, y] = q.pop(); if (x < 0 || y < 0 || x >= I.w || y > 176 || air[y * I.w + x]) continue; const c = I.get(x, y) >>> 0; if (c && !(smoke.has(c) && (y < 150 || (c !== rgb('321c30') && c !== rgb('201224'))))) continue; air[y * I.w + x] = 1; q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  const TO = new Map(Object.entries({ 201224: 2, '24223f': 1, '321c30': 2, '14173a': 0, '120a16': 1, 353558: 2, '4a2a3c': 3, '4c4f76': 4, '683f48': 4, '6a7095': 5 }).map(([h, i]) => [rgb(h), GREY[i]])), dim = rgb('321c30');
+  for (let y = 0; y < I.h; y++) for (let x = 0; x < I.w; x++) { const c = I.get(x, y) >>> 0; if (!c) continue; if (air[y * I.w + x]) { if (c === dim) O.px(x, y, GREY[3]); else if (c === rgb('201224')) O.px(x, y, GREY[2]); } else if (TO.has(c)) O.px(x, y, TO.get(c)); } return O;
+}
 export const CLIMBH = 470, CLIMB = { woods: CLIMBH - SH, city: 226, castle: 24 };
 export function climb() {
   const I = new Img(SW, CLIMBH), N = nightSky(SW, 260, { moonX: 44, moonY: 34, moonR: 15 }); over(I, N, 0, 0); for (let y = 260; y < CLIMBH; y++) for (let x = 0; x < SW; x++) I.px(x, y, N.get(x, 259));
   over(I, clouds(SW, 60, [[150, 26, 100, 5, 8, 3], [0, 40, 80, 4, 7, 3], [200, 44, 88, 5, 8, 3]], { lift: 1 }), 0, 12);
-  over(I, PHOBOS.ph_velscour(), -124, 24); over(I, PHOBOS.ph_city().crop(520, 0, SW, 286), 0, 184);
+  over(I, PHOBOS.ph_velscour(), -124, 24); over(I, skylineOf(PHOBOS.ph_city().crop(520, 0, SW, 286)), 0, 184);
   over(I, treeline(SW, 92, 23, { ramp: E.leaf, base: 1, gap: 13, hMin: 30, hVar: 26, ground: 20, roll: 5 }), 0, CLIMBH - 92); return I;
 }
 // ---------------------------------------------------------------- the morning (the only slide in all its colours), and the same place put out

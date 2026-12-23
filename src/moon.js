@@ -6,7 +6,7 @@
 // Cost: the night is lifted once (two copies, +1 and +2 rungs), each moon size cuts two hard-edged discs once, and a
 // frame only lays the lifted copies through the discs in one reused scratch canvas (drawImage and `destination-in`).
 import { canvasOf } from './assets.js';
-const RING = 9, REACH = 31;   // past the disc's edge: the near ring's outer edge, the glow's (the rim is the first 2 px, baked)
+const CORNER = [[0, 0]], RING = 9, REACH = 31;   // past the disc's edge: the near ring's outer edge, the glow's (the rim is the first 2 px, baked)
 const FILL = 0xff643228;      // the night under its picture in a tall view (#283264, src/areakit.js and src/world.js)
 const BELOW = 160;            // rows of that fill kept under the lifted night
 // over the night's palest band two paler rungs of the master ramps (stone[5], cloud[5]), so a halo low in the sky lifts too
@@ -47,8 +47,9 @@ export function roofline(im) {
 // Whether the moon M with its centre at y shows over a roof at `roof` (a row of the view): where half its disc or more
 // would stand behind the roofs, neither the disc nor its halo is hung (a halo with no moon in it reads as a ghost planet).
 export const moonShows = (M, y, roof) => { const R = (M.w >> 1) - 51; return roof - (y - R) >= R; };
-// x, y: the moon's centre in the view
-export function drawMoon(ctx, N, M, x, y) {
+// x, y: the moon's centre in the view; over: where the night N is laid, if not from the view's corner (a tall arena's sky lays
+// it more than once: [[x, y], ...], in the order they were laid)
+export function drawMoon(ctx, N, M, x, y, over = CORNER) {
   const b = M.w >> 1, R = b - 51, r2 = R + REACH, s = r2 * 2 + 2, x0 = x - r2 - 1, y0 = y - r2 - 1;
   if (y0 + s <= 0 || x0 + s <= 0 || x0 >= ctx.canvas.width) return;   // nothing of it in the view
   const S = N && lift(N);
@@ -58,7 +59,7 @@ export function drawMoon(ctx, N, M, x, y) {
     for (const [k, r] of [[1, r2], [2, R + RING]]) {
       g.globalCompositeOperation = 'copy'; g.clearRect(0, 0, s, s); g.globalCompositeOperation = 'source-over';
       // the night is tiled from the corner of the view: lay its lifted copy the same way under the moon
-      for (let tx = Math.floor(x0 / S.w) * S.w; tx < x0 + s; tx += S.w) g.drawImage(S.L[k], tx - x0, -y0);
+      for (const [ox, oy] of over) for (let tx = Math.floor((x0 - ox) / S.w) * S.w + ox; tx < x0 + s; tx += S.w) g.drawImage(S.L[k], tx - x0, oy - y0);
       g.globalCompositeOperation = 'destination-in'; g.drawImage(disc(s, r), 0, 0); g.globalCompositeOperation = 'source-over';
       ctx.drawImage(scratch, 0, 0, s, s, x0, y0, s, s);
     }
