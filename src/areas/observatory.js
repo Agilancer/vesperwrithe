@@ -159,7 +159,7 @@ const ROOM = {
   // track's trap, which drops into the observing chair's rack (the short way back down the east side), and on to the
   // parapet's end. A tower falcon over the track, the first.
   observatory_walk(r, K) {
-    r.outdoor = true; r.wsky = clearSky({ sea: 150, fx: 0.62, y: 74 });
+    r.outdoor = true; r.wsky = clearSky({ sea: 150, fx: 0.62, y: 74, peaks: 66 });
     K.air(1, 0, 118, 22);
     K.up(24, 22, 6, 22).solid(30, 17, 48, 22).down(49, 17, 6, 22);   // over the drum's curb
     K.plat(96, 104, 17);   // a length of the dome's track, broken off on its rollers

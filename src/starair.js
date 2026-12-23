@@ -2,7 +2,7 @@
 // (src/world.js drawSky, `air` on the layer), read off the clock:
 //   aurora    the northern lights: one picture, let down in slices that rise and fall and brighten, each a little after the last
 //   stars     some of the brighter stars, catching; and now and then one that falls
-//   shafts    (drawShafts, from src/cityair.js where a painted room says `aurora`) the lights' own green, coming and going pane by pane in the moon that falls in at a window
+//   shafts    (drawShafts, from src/cityair.js where a painted room says `aurora`) the lights' own green, coming and going pane by pane in the moon that falls in at a window, from its sill down (`aurora` over 1: only left of that x)
 // Under 100 slices and 40 rectangles; when the system asks for less motion the lights hang still and nothing falls.
 import { G } from './state.js';
 const { sin, floor, round, max, min } = Math, frac = (v) => v - floor(v), hash = (a, b = 0) => frac(sin(a * 127.1 + b * 311.7) * 43758.5453);
@@ -18,4 +18,4 @@ function stars(g, L, y, t, still) {
   for (let i = 0; i < 9; i++) { g.globalAlpha = f * (1 - i / 9); box(g, STAR[max(0, 3 - (i >> 1))], round(X - d * i * 6.4), round(Y - i * 2.6), 6, i < 2 ? 2 : 1); } g.globalAlpha = 1; box(g, STAR[3], round(X), round(Y) - 1, 2, 3);
 }
 export function drawStarAir(g, L, s, x, y, t) { const still = !!(motion && motion.matches); if (L.air === 'aurora') { if (s) aurora(g, L, s, -x, y, still ? 0 : t); } else stars(g, L, y, t, still); }
-export function drawShafts(g, L, t, cx, cy) { g.fillStyle = '#4fd0b8'; for (const [i, [x, y0, y1, w, n]] of L.entries()) { const X = x - cx, a = y0 - cy, b = y1 - cy, d = (y1 - y0) * 0.62, p = w / n; if (X < -w || X - d > G.ww + w || b < 0 || a > G.wh) continue; for (let j = 0; j < n; j++) { const c = X - w / 2 + (j + 0.5) * p, k = 0.09 + 0.07 * sin(t * 0.0067 + i * 1.7 + j * 1.1) + 0.03 * sin(t * 0.021 + j * 2.3); if (k < 0.02) continue; g.globalAlpha = p > 40 ? k * 0.6 : k; g.beginPath(); g.moveTo(c - p * 0.36, a); g.lineTo(c + p * 0.36, a); g.lineTo(c + p * 0.36 - d, b); g.lineTo(c - p * 0.36 - d, b); g.closePath(); g.fill(); } } g.globalAlpha = 1; }
+export function drawShafts(g, L, t, cx, cy, clip = 0) { if (clip) { g.save(); g.beginPath(); g.rect(-cx, 0, clip, G.wh); g.clip(); } g.fillStyle = '#4fd0b8'; for (const [i, [x, y0, y1, w, n]] of L.entries()) { const Y0 = y0 + (clip ? 0 : 46), X = x - (clip ? 0 : 28) - cx, a = Y0 - cy, b = y1 - cy, d = (y1 - Y0) * 0.62, p = w / n; if (X < -w || X - d > G.ww + w || b < 0 || a > G.wh) continue; for (let j = 0; j < n; j++) { const c = X - w / 2 + (j + 0.5) * p, k = 0.075 + 0.055 * sin(t * 0.0067 + i * 1.7 + j * 1.1) + 0.03 * sin(t * 0.021 + j * 2.3); if (k < 0.02) continue; g.globalAlpha = p > 40 ? k * 0.55 : k; g.beginPath(); g.moveTo(c - p * 0.36, a); g.lineTo(c + p * 0.36, a); g.lineTo(c + p * 0.36 - d, b); g.lineTo(c - p * 0.36 - d, b); g.closePath(); g.fill(); } } g.globalAlpha = 1; if (clip) g.restore(); }
