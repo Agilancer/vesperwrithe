@@ -244,7 +244,14 @@ session gives you.
 - **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library, the Marble Cloister (`tools/art/castle/cloister.mjs`, its
   kit in `marble.mjs`) and the Undercroft (`tools/art/castle/undercroft.mjs`, its casks, bins, drains, ice and lanterns in `cellars.mjs`, its far
   vaults in `cellar_deep.mjs`). The Royal Chapel is done too (`tools/art/castle/chapel.mjs`,
-  its altars, screens, bells and coloured light in `church.mjs`, the church and crypt beyond in `church_far.mjs`). Next: the Long Library.
+  its altars, screens, bells and coloured light in `church.mjs`, the church and crypt beyond in `church_far.mjs`), and the Long Library
+  (`tools/art/castle/stacks.mjs`; its furniture `stackwork.mjs`: oak piers and roofs, panelling, card cases, desks and green lamps, clocks,
+  charts, portraits, the painted heavens, the orrery, the binders' tools, iron columns; the stacks beyond `stacks_far.mjs`). Next: the
+  Alchemist's Laboratory.
+- **Learnt in the Long Library:** `bays()` in `stacks.mjs` takes a line of plain words a bay (`{ case }`, `{ cards }`, `{ way }`, `{ pan }`), so a long
+  room is laid out in a sentence; scatter stars and the like with `rng(seed)`, never with `hash(i, ...)`, which rules them into slanting lines;
+  a flight's rail is lifted clear of the piers it passes with `lift` in the mason's options; keep desks, chairs and lamps off the planks of a
+  hatch and out of the way of a flight's foot; a new stair may stand where a sentry of the Red Vigil stood (`node tools/check_vigil.mjs`).
 - **Learnt in the Royal Chapel:** lay a tall room as bays (`bays(B, xs, floor, What)` in `chapel.mjs`): one line a bay, open, glass or wall, and the piers,
   ribs and coloured light follow; a window throws its own colours down the wall (`B.wins`; `B.keep` spares the furniture under it); cloth or a
   painted field on a wall needs the stones erased first; a far strip's top fades to the plain dark behind it, or a room three screens deep shows

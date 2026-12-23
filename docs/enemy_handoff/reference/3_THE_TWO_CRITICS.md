@@ -10,6 +10,8 @@ Two fresh agents who never confer and never edit. Each gets this page, its role,
 - `_boxes`: origin gold, body green, blow red, event cyan
 - `_clips`: every key in order over a ruler, original over new. A planted foot must not creep.
 
+**Both critics get `_lineup`, `_rooms` and `_boxes` in every round.** They are the directive's three required views; without them a round does not count.
+
 These sheets leave out the live cloth (chains, plumes, cords, tails that the game draws), and some of the worst faults show only there. So also film each kind in its own room: every attack's held warning, its strike and the key after, the guard, the hurt, the death, and one shot at phone size.
 
 **Pixel art, anatomy and readability critic.** Silhouette, anatomy, proportions, size against Straker, precision, lighting, materials, figure against ground in the dark rooms, personality. Hunt: disproportion, geometric primitives, sausage limbs, one-tone masses, pillow shading, orphan pixels, generic faces.
