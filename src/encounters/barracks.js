@@ -6,8 +6,8 @@ const gins = (r) => { if (r.scen) r.scen.gins = 1; };
 export default {
   barracks_1: { why: 'cross: the curfew gate from inside: a spear and a shield at the foot of the landing, a sword past the portcullis', foes: [['redspear', 30, 23], ['redsword', 58, 23], ['redshield', 34, 23]] },
   barracks_g: { why: 'rest: the wayring over the gatehouse', calm: 1, foes: [] },
-  barracks_2: { why: 'dodge: the drill yard: two ditches to be leapt, a great weight off the barrack eaves swinging over each, a sword under either stair who may be led back to it, a spear and then a vowblade on the rostrum between them, and a bow on the sentry\'s walk over the last door\'s spear',
-    foes: [['ironsword', 43, 23], ['redspear', 68, 23], ['vowblade', 80, 21], ['ironsword', 118, 23], ['redspear', 140, 23], ['redbow', 144, 19]],
+  barracks_2: { why: 'dodge: the drill yard: two ditches to be leapt, a great weight off the barrack eaves swinging over each, a sword under either stair who may be led back to it, a spear and then a vowblade on the rostrum between them, and a last spear at the far door',
+    foes: [['ironsword', 43, 23], ['redspear', 68, 23], ['vowblade', 80, 21], ['ironsword', 118, 23], ['redspear', 140, 23]],
     grid: (r, K) => { gins(r); K.air(58, 23, 61, 23).air(99, 23, 102, 23); },
     gins: [{ k: 'bob', x: 59.5, y: 2, len: 18, arc: 17 }, { k: 'bob', x: 100.5, y: 2, len: 18, arc: 17, ph: 0.5 }, { k: 'spikes', x0: 58, x1: 61, y: 24 }, { k: 'spikes', x0: 99, x1: 102, y: 24 }] },
   barracks_b: { why: 'hold: the stores: the warden at his count between the racks and the stair, the captain past the counter', foes: [['knellwarden', 27, 23], ['knightcaptain', 65, 23]] },

@@ -8,6 +8,7 @@ import { TILE } from './rooms.js';
 
 export const SCENBOOK = {
   // ---- the city of Phobos
+  barbican_1: { waves: [[{ kind: 'redspear', at: [40, 48] }, { kind: 'redspear', at: [118, 48] }], [{ kind: 'redbow', at: [86, 32] }, { kind: 'redspear', at: [84, 23] }, { kind: 'redsword', at: [124, 48] }], [{ kind: 'sergeant', at: [100, 48], elite: true }, { kind: 'redspear', at: [36, 48] }]] },   // (the second wave holds the wall: a bow at the turn of the stair, a spear on the hoarding)
   barbican_2: { type: 'volley', archer: 'redbow', text: 'THE TOLL-KEEPERS WANT A TARGET, AND IT IS YOU. LEAP THE LOW BOLT, DUCK UNDER THE HIGH. FOUR IN THE MARK AND THEY HAVE WON.' },
   chainmarket_9: { type: 'thief', kinds: ['snatcher'], text: 'A CUTPURSE HAS THE MARKET\'S PRIZE. CUT IT OFF, AND SHAKE IT LOOSE BEFORE IT FINDS THE DOOR.' },
   cinder_6: { type: 'keystone', pool: ['snatcher', 'burnt'], title: 'THE LAST PROP', text: 'THE FIRE LEFT ONE STONE HOLDING THESE WALLS UP. TAKE IT, AND RUN BACK THE WAY YOU CAME.', note: 'TAKE THE STONE' },
@@ -48,7 +49,7 @@ export const SCENBOOK = {
   ramparts_88: { type: 'duel', kinds: ['axeknight', 'lancer'], title: 'THE CASTELLAN' },
   oubliette_8x: { type: 'procession', bearers: ['convict'], pool: ['chatterskull', 'knitbones'], title: 'THE CONDEMNED MAN' },
   oubliette_8t: { type: 'breath', kind: 'headsman', pool: ['knitbones', 'chatterskull'], title: 'THE STONE HEADSMEN' },
-  keep_99: { type: 'volley', zone: [0, 38, 39, 48], archer: 'crossbowman', title: 'THE KEEP\'S BUTTS' },
+  keep_99: { type: 'breath', kind: 'hollowplate', pool: ['knitbones', 'chatterskull'], title: 'THE EMPTY ARMOUR', text: 'ONE OF THESE SUITS IS NOT EMPTY, AND IT MOVES WHEN YOU LOOK AWAY. STRIKE ONLY THAT ONE.', won: 'THE REST ARE EMPTY' },
   spire_9u: { type: 'shadow', glasses: 4, hp: 3 },
 };
 
@@ -57,5 +58,6 @@ const at = ([x, y]) => [x * TILE + 8, y * TILE], LISTS = ['lights', 'points', 's
 export function applyScen(r) {
   if (!(r.id in SCENBOOK)) return; const q = SCENBOOK[r.id]; if (!q) { r.scen = null; return; }
   const o = { ...q }; for (const k of LISTS) if (o[k]) o[k] = o[k].map(at); for (const k of ONES) if (o[k]) o[k] = at(o[k]);
+  if (o.waves) o.waves = o.waves.map((w) => w.map(({ at: q, ...f }) => (q ? { ...f, x: at(q)[0], y: at(q)[1] } : f)));
   r.scen = o.type ? o : r.scen ? { ...r.scen, ...o } : r.scen;
 }

@@ -24,7 +24,7 @@ export default {
   keep_walk: { why: 'dodge: the west battlement walk: over two breaks in the walk to a halberd at the head of the steps, a crossbow behind the parapet at the far end with the length of it to loose down, and a shield between', foes: [['halberdier', 22, 17], ['shieldknight', 44, 23], ['crossbowman', 57, 23]],
     grid: (r, K) => { K.air(6, 17, 8, 19).air(17, 17, 19, 19); } },
   keep_99: { why: 'dodge: the garderobe stack: a valet beyond the gap in the boards; at its foot a rug that is not lying quite flat, and a maid beyond it', foes: [['valet', 12, 23], ['rug', 14, 48], ['maid', 25, 48]],
-    grid: (r, K) => { K.air(7, 23, 9, 23).solid(18, 46, 20, 47); if (r.scen) r.scen.gins = 1; } },
+    grid: (r, K) => { K.air(7, 23, 9, 23); if (r.scen) r.scen.gins = 1; } },
   keep_9b: { why: 'hold: the buttery: a butler at the pies, right under a great lamp whose rope is on this side of him; past the casks a chair pulled out for a guest; and the first hell knight before the silver', foes: [['butler', 16, 23], ['chair', 53, 23], ['hellknight', 58, 23]],
     gins: [{ k: 'drop', x: 16.5, y: 11, w: 5, fl: 23, cleat: [11, 23] }] },
   keep_9d: { why: 'hunt: the exchequer: the first chain fiend, chained to the Seneschal\'s accounts, with a horse from the hearse in the light behind it', foes: [['chainfiend', 35, 23]] },

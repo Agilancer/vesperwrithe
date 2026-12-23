@@ -39,6 +39,7 @@ const BURN = [['bristle', 'crouch', 28, { f: 0, tell: 'heavy', face: 1 }], runs(
 const HORNED = [['dazed', 'hurt', 72, { f: 1 }]];   // its horns are in the wall
 const BEAR = [['lean', 'sweep', 22, { f: 1, tell: 'glint', face: 1 }], runs('bear', 'move', 30, 3, { past: -72 })];   // the tall one can cross a floor when it cares to, and swings as it arrives
 const WRAP = [['spent', 'sweep', 58, { f: 6 }]];   // twice, and it must gather all that chain in again
+const BREATHLESS = [['spent', 'idle', 64]], SPEWED = [['spent', 'bump', 54, { f: 5 }]], GUTTERED = [['spent', 'idle', 52]];
 const CRASHED = [['stuck', 'land', 50, { f: 1 }]];
 
 export default family('demons', 'The Infernal', scored({
@@ -113,7 +114,8 @@ export default family('demons', 'The Infernal', scored({
       const dx = Math.abs(F.dx(e));
       if (e.state === 'attack') {
         if (once(e, F) >= 0) {
-          const [x, y] = from(e, F), [vx, vy] = at(e, F, x, y, 1.3), s = missile(e, F, 'charm', { x, y: -150, vx: 0, vy: 0, g: 0, ghost: true, pierce: true, r: 1, life: 200 });
+          const [x, y] = from(e, F), [ax, ay] = at(e, F, x, y, 1.3); e.pair = !e.pair;   // one kiss straight at him; the next time two, over him and under, that close on him slowly: go through between
+          for (let i = e.pair ? 0 : -1; i <= 1; i += 2) { const vx = ax, vy = ay + i * 0.8, s = missile(e, F, 'charm', { x, y: -150, vx: 0, vy: 0, g: 0, ghost: true, pierce: true, r: 1, life: 200 });
           s.dmg = 0; s.gx = x; s.gy = y; s.wx = vx; s.wy = vy; s.who = e;
           s.think = (q, FF) => {
             const a = Math.atan2(FF.p.y - 30 - q.gy, FF.p.x - q.gx), v = Math.hypot(q.wx, q.wy); q.wx += Math.cos(a) * 0.05; q.wy += Math.sin(a) * 0.05; const n = Math.hypot(q.wx, q.wy) || 1; q.wx *= v / n; q.wy *= v / n;
@@ -121,7 +123,7 @@ export default family('demons', 'The Infernal', scored({
             if (FF.solid(q.gx, q.gy)) { q.dead = true; return; }
             if (touches(FF, q.gx, q.gy, 5) && FF.p.inv <= 0) { const her = q.who.x; FF.hurt(FF.st(q.who).atk, FF.p.x + Math.sign(FF.p.x - her || 1) * 30); FF.sfx('squelch'); q.dead = true; }
           };
-          s.draw = (ctx, q, sx, sy, FF) => FF.drawFrame(ctx, q, q.frames[Math.floor(q.t / q.dur) % q.frames.length], sx, sy + (q.gy - q.y), false, null);
+          s.draw = (ctx, q, sx, sy, FF) => FF.drawFrame(ctx, q, q.frames[Math.floor(q.t / q.dur) % q.frames.length], sx, sy + (q.gy - q.y), false, null); }
           F.sfx('cast');
         }
         done(e, F, 110); return;
@@ -135,7 +137,8 @@ export default family('demons', 'The Infernal', scored({
       }
       if (e.state === 'appear') { e.harmless = false; done(e, F, 30); return; }
       e.harmless = false;
-      if (e.cd < 60 && dx < 44 && level(e, F, 40)) { e.harmless = true; return go(e, F, 'vanish'); }
+      if (e.cd < 60 && dx < 44 && level(e, F, 40)) { if ((e.gone = (e.gone || 0) + 1) > 2) { e.gone = 0; e.cd = 40; if (begin(e, F, BREATHLESS)) return; } e.harmless = true;   // twice she is not there; the third time she has no breath for it
+        return go(e, F, 'vanish'); }
       if (e.cd <= 0 && dx < 200 && F.seen(e)) { F.face(e); return go(e, F, 'attack'); }
       if (dx < 90) { if (e.state !== 'idle') go(e, F, 'idle'); F.face(e); return; }
       stroll(e, F, 110);
@@ -149,7 +152,7 @@ export default family('demons', 'The Infernal', scored({
     // cups a flame in its hand and lets it go, and the flame wanders after him
     think(e, F) {
       const dx = Math.abs(F.dx(e));
-      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) F.sfx('swingHeavy'); done(e, F, 80); return; }
+      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) F.sfx('swingHeavy'); if (done(e, F, 60)) { if (!e.twice && dx < 90 && F.dx(e) * e.face < 0) { e.twice = true; F.face(e); return go(e, F, 'attack'); } e.twice = false; begin(e, F, GUTTERED); } return; }   // he has got behind it: the whip comes round after him, once; then it burns low
       if (e.state === 'cast') { if (once(e, F) >= 0) { const [x, y] = from(e, F); missile(e, F, 'wisp', { x, y, vx: e.face * 1.2, vy: -1.2, home: 0.06, r: 5, life: 200, parry: true, dmg: Math.ceil(F.st(e).atk * 0.8) }); F.sfx('cast'); } done(e, F, 120); return; }
       if (e.cd <= 0 && dx < 78 && level(e, F, 34)) { F.face(e); return go(e, F, 'attack'); }
       if (e.cd <= 0 && dx < 240 && F.seen(e)) { F.face(e); return go(e, F, 'cast'); }
@@ -223,7 +226,7 @@ export default family('demons', 'The Infernal', scored({
     // close to, it shoves him off with the belly
     think(e, F) {
       const dx = Math.abs(F.dx(e));
-      if (e.state === 'attack') { const j = once(e, F); if (j >= 0) { const [x, y] = from(e, F), vx = e.face * (1.6 + j * 0.45); missile(e, F, 'bile', { x, y, vx, vy: -2.6 + j * 0.3, g: 0.12, r: 5, life: 120, dmg: Math.ceil(F.st(e).atk * 0.7) }); if (j === 0) F.sfx('squelch'); } done(e, F, 120); return; }
+      if (e.state === 'attack') { const j = once(e, F); if (j >= 0) { const [x, y] = from(e, F), n = e.near ? 3 - j : j, vx = e.face * (1.6 + n * 0.45); missile(e, F, 'bile', { x, y, vx, vy: -2.6 + n * 0.3, g: 0.12, r: 5, life: 120, dmg: Math.ceil(F.st(e).atk * 0.7) }); if (j === 0) F.sfx('squelch'); } if (done(e, F, 80)) { e.near = !e.near; begin(e, F, SPEWED); } return; }   // the lumps walk away from him, the next time toward him; then the belly hangs empty
       if (e.state === 'bump') { blow(e, F); if (active(e, F)) F.walk(e, 1.2); if (once(e, F) === 0) F.sfx('thud'); done(e, F, 60); return; }
       if (e.cd <= 0 && near(e, F, 40, 30)) { F.face(e); return go(e, F, 'bump'); }
       if (e.cd <= 0 && dx < 170 && F.seen(e)) { F.face(e); F.sfx('groan'); return go(e, F, 'attack'); }

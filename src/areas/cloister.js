@@ -84,7 +84,7 @@ const ROOM = {
     K.up(66, 22, 2).solid(68, 21, 78, 22);                           // the last saint's step
     fallen(r, K, [46, 49]); K.plat(37, 43, 15).plat(52, 53, 15).plat(62, 70, 15);     // where the gallery went through; what the piers hold of it
     K.candles(23, 11, 43, 64); K.candles(21, 77);
-    K.ent('chest', 69, 15, { item: 'gold', id: r.id });
+    K.ent('chest', 69, 15, { item: 'gold', id: r.id, far: true });
     K.foe('squire', 26, 23).foe('squire', 48, 23);
   },
   // The Well Shaft: two storeys round the canons' well. He comes down onto the gallery (the font to the west, the bell stair
@@ -118,7 +118,7 @@ const ROOM = {
     K.up(47, 22, 3).solid(50, 20, 88, 22).down(89, 20, 3);
     sunk(r, K, 34, 37, 1); K.air(62, 20, 65, 22); fallen(r, K, [142, 145]);   // the rill; the split in the terrace; the hole in the east walk
     K.plat(53, 60, 18).plat(55, 58, 15);                             // the fountain's basin, and its bowl
-    K.plat(62, 69, 13).plat(73, 78, 16).plat(82, 88, 12);            // the yew's boughs
+    K.plat(62, 69, 13).plat(73, 78, 16).plat(82, 88, 13);            // the yew's boughs
     K.plat(92, 96, 14).plat(101, 106, 13).plat(110, 114, 15);        // the crutches, and what they still hold up
     flight(K, 120, 22, 21, 1); lip(K, 141, 142);
     K.candles(23, 8, 22, 132, 150);
@@ -156,7 +156,7 @@ const ROOM = {
     K.plat(117, 126, 11).plat(131, 140, 11).plat(157, 167, 11);      // the cornices (of the third only its two shafts stand, a loose flag on each: the book's)
     fallen(r, K, [47, 50], [71, 74], [127, 130], [141, 144], [155, 158]);   // where the vault went through
     K.candles(23, 10, 54, 84, 104, 134, 176, 192); K.candles(15, 98);
-    K.ent('chest', 103, 15, { item: 'arms', id: r.id }).ent('chest', 164, 11, { item: 'gold', id: r.id + ':walk' });
+    K.ent('chest', 103, 15, { item: 'arms', id: r.id }).ent('chest', 164, 11, { item: 'gold', id: r.id + ':walk', far: true });
     K.foe('rollingbust', 36, 21).foe('rollingbust', 152, 21).foe('bonearcher', 100, 15).foe('cherub', 134, 7).foe('cherub', 74, 8);
   },
   // SET PIECE. The Leads: out on the roofs under the whole sky. A pitched roof to cross by its own steps, the bell gable on
@@ -165,7 +165,7 @@ const ROOM = {
     night(r, { fx: 0.56, y: 78, up: 110, roofs: 1 }); K.air(1, 0, 78, 22);
     K.up(27, 22, 8).solid(35, 15, 43, 22).down(44, 15, 8); K.plat(44, 46, 15).plat(70, 75, 14);   // the roof; the ringers' board out off its ridge; the dovecote's landing board, too high for any jump
     K.candles(23, 7, 54);
-    K.ent('chest', 73, 14, { item: 'gold', id: r.id });
+    K.ent('chest', 73, 14, { item: 'gold', id: r.id, far: true });
     K.foe('crow', 30, 15).foe('crow', 48, 15); K.sentry('gargoyle', 37, 15);
   },
   // SET PIECE. The Sunken Garden: the lowest court. A grotto at each end, a hump-backed bridge over the lily water with its crown
