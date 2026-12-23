@@ -3,34 +3,6 @@
 export const STAIR_PLANS = {
   "aqueduct_2w": [
     ["1y8d6ru",4,"58,23,8,-1,50,4,3,;48,15,13,1,61,0,,",3,"fallback: 58,22\\8 (2 flights, 16 of 16 tried, none walks)"]],
-  "aqueduct_2y": [
-    ["1efxfzb",67,"40,23,8,-1,32,4,3,;30,15,9,1,39,0,,",3,"fallback: 40,22\\8 (2 flights, 71 of 71 tried, none walks)"],
-    ["w7ctr5",8,"72,48,5,-1,67,5,4,;64,43,8,1,72,5,4,;75,35,12,-1,63,0,,",0,"fallback: 72,47\\5 (3 flights, 12 of 12 tried, none walks)"]],
-  "aqueduct_31": [
-    ["xx3rw2",20,"18,20,6,-1,12,5,4,;9,14,12,1,21,0,,",3,"fallback: 18,19\\6 (2 flights, 24 of 24 tried, none walks)"]],
-  "aqueduct_34": [
-    ["195aqc5",10,"26,73,7,-1,19,4,3,;17,66,6,1,23,4,3,;25,60,12,-1,13,0,,",3,"fallback: 26,72\\7 (3 flights, 16 of 16 tried, none walks)"],
-    ["adwisp",7,"23,40,9,-1,14,4,3,;12,31,9,1,21,4,3,;23,22,9,-1,14,4,3,;12,13,11,1,23,0,,",0]],
-  "aqueduct_36": [
-    ["1rjim9b",7,"16,23,9,1,25,5,4,;28,14,8,-1,20,5,4,;17,6,4,1,21,0,,",3]],
-  "aqueduct_37": [
-    ["15492zh",0,"106,40,4,1,110,3,2,;111,36,5,-1,106,3,2,;105,31,8,1,113,0,,",3,"fallback: 106,39/4 (3 flights, 1 of 1 tried, none walks)"],
-    ["17e6lu7",5,"102,23,11,1,113,4,3,;115,12,10,-1,105,0,,",0]],
-  "aqueduct_38": [
-    ["a5spdp",5,"20,23,9,-1,11,4,3,;9,14,12,1,21,0,,",3,"fallback: 20,22\\9 (2 flights, 7 of 7 tried, none walks)"],
-    ["2zqnro",8,"33,48,5,-1,28,4,3,;26,43,8,1,34,4,3,;36,35,12,-1,24,0,,",0,"fallback: 33,47\\5 (3 flights, 12 of 12 tried, none walks)"]],
-  "aqueduct_39": [
-    ["bc9fa1",1,"14,73,10,-1,4,4,3,;2,63,11,1,13,5,,t;17,52,11,1,28,0,,",1]],
-  "aqueduct_3a": [
-    ["12ipjtq",10,"10,23,5,1,15,4,3,;17,18,5,-1,12,4,3,;10,13,11,1,21,0,,",3,"fallback: 10,22/5 (3 flights, 16 of 16 tried, none walks)"],
-    ["16rui0n",0,"60,23,9,1,69,3,2,;70,14,12,-1,58,0,,",0,"fallback: 60,22/9 (2 flights, 1 of 1 tried, none walks)"]],
-  "aqueduct_3b": [
-    ["11x7c79",8,"29,48,5,-1,24,5,4,;21,43,8,1,29,5,4,;32,35,12,-1,20,0,,",3,"fallback: 29,47\\5 (3 flights, 12 of 12 tried, none walks)"]],
-  "aqueduct_3d": [
-    ["pxb7rh",16,"18,48,5,1,23,4,3,;25,43,9,-1,16,4,3,;14,34,11,1,25,0,,",3,"fallback: 18,47/5 (3 flights, 23 of 23 tried, none walks)"]],
-  "aqueduct_3e": [
-    ["qsqgpf",16,"9,12,5,1,14,4,3,;16,7,5,-1,11,0,,",3,"fallback: 9,11/5 (2 flights, 24 of 24 tried, none walks)"],
-    ["hk4axp",8,"65,9,7,1,72,0,,",0,"fallback: 65,8/7 (1 flights, 10 of 10 tried, none walks)"]],
   "armoury_40": [
     ["aqbfyk",28,"16,48,8,-1,8,4,3,;6,40,14,1,20,0,,",3,"fallback: 16,47\\8 (2 flights, 32 of 32 tried, none walks)"]],
   "armoury_42": [
@@ -89,10 +61,19 @@ export const THROUGH = {
   "approach_c:0": [27,-1,21],
   "approach_e:2": [91,-1,21],
   "aqueduct_2w:1": [61,1,13],
-  "aqueduct_2y:1": [45,1,4],
-  "aqueduct_38:0": [21,1,12],
-  "aqueduct_3a:0": [21,1,11],
-  "aqueduct_3e:0": [11,-1,5],
+  "aqueduct_2y:0": [32,1,10],
+  "aqueduct_2y:1": [49,-1,10],
+  "aqueduct_2z:0": [20,1,5],
+  "aqueduct_31:0": [18,-1,10],
+  "aqueduct_34:0": [20,-1,10],
+  "aqueduct_36:0": [18,-1,10],
+  "aqueduct_37:0": [5,-1,21],
+  "aqueduct_37:2": [104,1,10],
+  "aqueduct_38:0": [14,1,10],
+  "aqueduct_3a:0": [7,-1,10],
+  "aqueduct_3a:1": [72,1,10],
+  "aqueduct_3e:0": [11,-1,10],
+  "aqueduct_3e:1": [72,1,10],
   "armoury_41:0": [24,-1,11],
   "armoury_42:0": [18,-1,12],
   "armoury_43:4": [178,-1,12],
