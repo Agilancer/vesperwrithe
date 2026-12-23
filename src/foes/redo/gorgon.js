@@ -12,10 +12,10 @@ export default own('gorgon', {
   wave(e, F) { e.ph += 0.055; e.face = e.dir; e.vx = e.dir * 1.25; e.x += e.vx; const y = e.y0 + Math.sin(e.ph) * 26; e.vy = F.clamp(y - e.y, -2, 2); e.y += e.vy; },
   ev(e, F, v, x, y) { if (v !== 'spit') return; const a = Math.atan2(F.p.y - 30 - y, F.p.x - x); F.sfx('shot'); F.shoot(e, { x, y, vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6, r: 3, life: 140, parry: true, token: true, frames: VENOM, dur: 5, dmg: Math.ceil(F.st(e).atk * 0.8) }); },
   attack(e, F) { this.wave(e, F); if (F.done(e)) rest(e, F, F.irnd(90, 160)); },
-  lash(e, F) { if (F.frame(e) < 4) F.fly(e, e.x, F.p.y - 16, 0.08, 1.2); else slow(e, F, 0.6); if (F.done(e)) rest(e, F, F.irnd(60, 110)); },
+  lash(e, F) { if (F.frame(e) < 4) { e.vx *= 0.8; F.fly(e, e.x, F.p.y - 16, 0.08, 1.2); } else slow(e, F, 0.6); if (F.done(e)) rest(e, F, F.irnd(60, 110)); },
   free(e, F) {
     this.wave(e, F); if (e.anim !== 'walk') F.anim(e, 'walk'); const d = F.dx(e) * e.dir, dy = Math.abs(F.p.y - 16 - e.y); if (!F.seen(e)) return;
-    if (e.ncd <= 0 && d > 30 && d < 52 && dy < 44 && begin(e, F, 'lash', 'melee', 170, F.irnd(300, 460))) return;
+    if (e.ncd <= 0 && d > 30 && d < 47 && dy < 44 && begin(e, F, 'lash', 'melee', 170, F.irnd(300, 460))) return;
     if (e.cd <= 0 && d > 50) begin(e, F, 'attack', 'ranged');
   },
 });
