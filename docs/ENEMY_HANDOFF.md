@@ -63,16 +63,16 @@ The first request also asked for unique attack and defence patterns, and for clo
 <!-- STATE: keep this table true after every merge -->
 | # | What | State on 22 December |
 |---|---|---|
-| 1 | **Nothing is half finished.** Take the next of the "again" list below: `rimemagus` | **Every enemy of the first four areas who is not a knight or a boss has been done with Opus 5.6.** If a branch whose name begins with `foes-` is newer than this page, look at it first: it is a painter's unfinished work. |
+| 1 | **Nothing is half finished.** Take the next of the "again" list below: `scribe` and `rimescholar` | **Every enemy of the first four areas who is not a knight or a boss has been done with Opus 5.6.** If a branch whose name begins with `foes-` is newer than this page, look at it first: it is a painter's unfinished work. |
 | 2 | **All 92 finished enemies (Walker and Mourner among them) were measured against the directive on 22 December** | Soft pixels, palette, size, hurt boxes, warnings, soles: all hold. A fresh critic then looked at the three whose last corrections nobody had judged: Procession 35 passes, Procession 15 was corrected. **The Valet still needs three things** (he is one of the nine below, so wait for the owner's word): at rest and walking his rear arm sticks out of his back like a pistol butt (fold it: elbow 5-6 px behind the back, the forearm returning to the belt); the smears of `slash` 3, 4, 6 and `fleche` 6 are joined to the razor; `walk` limps (feet 17 px apart at one contact, 8 at the other). |
 | 3 | **Waiting for the owner's word:** whether nine jailers and servants who drifted far from their originals are to be done again (Pilloried Wretch, Flagellant, Hangman, Turnkey, Butler, Chambermaid, Seamstress, Valet, Marionette) | Leave them until the owner answers. |
 
-**See what the first remake did to the characters** in `pictures/next_eight_originals_above_today_below.png`: a red-hooded acolyte became a bald butcher, a horned witch with a great bone became a beggar with a sack, a necromancer in green became a grave digger. `pictures/blinker_and_fire_adept_old_and_new.png` and `pictures/necromancer_and_cultist_old_and_new.png` show how it is put right: the original's character at a glance, better drawn.
+**See what the first remake did to the characters** in `pictures/next_eight_originals_above_today_below.png`: a red-hooded acolyte became a bald butcher, a horned witch with a great bone became a beggar with a sack, a necromancer in green became a grave digger. `pictures/blinker_and_fire_adept_old_and_new.png`, `pictures/necromancer_and_cultist_old_and_new.png`, `pictures/rime_and_storm_magus_old_and_new.png` and `pictures/ward_weaver_and_blind_augur_old_and_new.png` show how it is put right: the original's character at a glance, better drawn.
 The four robed magi are a good start for other robed ones: `_firepriest.mjs` (hood, cape, robe, stole), `_dandy.mjs`, `_acolyte.mjs` (hood, coif, cape, robe, boots) `_bonewitch.mjs` (old woman, long gown) and `_necromancer.mjs` (bone cap, long beard, staff) in `tools/art/foes/redo/magi/`, `_cultist.mjs` beside them in `casters/`, all on the robbers' body `redo/rogues/_men.mjs`.
+For anyone in a floor-length robe with a staff, `redo/magi/_magister.mjs` is a ready body: `rimemagus`, `stormmagus`, `wardweaver` and `blindaugur` are each a suit and a head on it (robe, split and hem, cape, mantle, sleeves, two hands on a staff, springs, a walk whose front hem lifts off the shoe, and three ways to fall).
 
 ### Then, in this order
-1. **The 32 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
-   - `rimemagus` `stormmagus` `wardweaver` `blindaugur`
+1. **The 28 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
    - `scribe` `rimescholar`; `witch` `astrologer` `illusionist` `alchemist`; `augur` `stormcaller` `thurifer`
    - `inquisitor` `boltwarden` `headsman` `brander`; `brute` `convict` `starveling`; `doll` `ballerina`
    - Black Procession 4, 7, 8, 9, 10
@@ -189,6 +189,9 @@ Run from your worktree, with `NODE_PATH` and `PORT` set and your server running.
 ### Traps
 - **Never run the whole `tools/bake.mjs`** for one group.
 - `foe_sheets.mjs` stops half way, with an error about a size, for some one-of-a-kind foes (the Kiln Badger is one). For those, judge the clips from `_look.mjs` and from film.
+- A gown to the floor makes a figure slide. Lift the front flap 4 to 5 px on the keys where a foot leads, and let 6 px of shoe show ahead of it.
+- A spear or staff held level is drawn in front of the robe, whole from butt to point, with the near fist closed on it: behind the robe he looks run through. A cord or a missile the game draws live starts in FRONT of the painted fist (`drawHarp` in `src/foes/redo/rimemagus.js`), or it hides it.
+- A glint with no place of its own goes to the clip's `pt`. For a figure whose light is not at a blade's tip give `F.telegraph` a `tip: [x, y, 0, 0], socket: true`.
 - Judge whether a foe stands out from the wall in the rooms where it lives (`ENEMY_LIST.md` says which), not over the Library alone. The Library's brown is the hardest ground in the game and many never stand there.
 - A clip the controller LOOPS while a guard or a wind-up is held must close on itself: whatever travels down the figure in its last key must already be starting again at the top.
 - **A smear must never look like a second blade.** No ink round it, 2 px falling to 1, palest tone, and a 2 px gap between it and the weapon's point. An inked crescent joined to the tip reads as a scythe. `streak` in `tools/art/foes/procession/redo/p15.mjs` draws one after the outline is laid.
