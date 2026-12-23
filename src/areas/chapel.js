@@ -176,13 +176,12 @@ const ROOM = {
     K.candles(23, 5, 52, 75);
   },
 };
-// The Abbess's own ground (painted whole: tools/art/castle/chapel.mjs, chapel_1p): the apse, its floor open from wall to wall, one tribune gallery a side on
-// its brackets. The sisters who kneel at the stalls are hers (src/bosses/chapel.js).
+
 export function buildChapel(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   buildRoom(r); const K = kit(r);
-  if (r.kind === 'boss') { if (!alternate) { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); } for (const e of r.ents) if (e.type === 'candle' && Math.abs(e.x - 640) < 70) e.x = e.x < 640 ? 552 : 728; r.noPlate = true; return beyond(r, {}); }   // (her altar stands in the middle: its two great candles either side of it)
+  if (r.kind === 'boss') { if (!alternate) { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); } r.noPlate = true; return beyond(r, {}); }
   r.noPlate = true; if (r.w === 40) lowVault(r, K, r.kind === 'secret' ? 5 : 4); beyond(r, { low: r.id === 'chapel_b1' ? 1 : 0 });
 }
 // The chapel's own changes to the castle's plan: three doors between rooms that stand wall to wall. The clerestory

@@ -10,6 +10,7 @@ import * as W0 from './works.mjs';
 import { lantern } from '../town_build.mjs';
 import { banner as vBanner, shield, LIVERY } from '../heraldry.mjs';
 import { statueKnight, stand as standStatue } from '../panels/_statue.mjs';
+import { T as TI } from '../../../src/rooms.js';
 import { CLOTH } from '../cloth.mjs';
 import { warms, colds, inLamp, SLATE } from '../town_light.mjs';
 import { PHOBOS as PH, FOES_ELEMENTS_RAW as FR, FOES_BEASTS as FB, FOES_DEAD as FD, FOES_GARRISON_RAW as GR0 } from '../palette.mjs';
@@ -283,7 +284,29 @@ function strongroom(r) {   // what General Varkoth kept: other men's colours, st
   B.back(); B.masonry(); return B.done({ air: air(B) });
 }
 const cell = (o) => (r) => { const f = 368, B = new Mason(r, { ...S0, under: 'posts' }), K = B.K, P = B.P, top = o.top; o.light(B, K, P, f); ashlar(K, 0, 0, 640, 400, o.dark ? { mt: { ...WALLQ, b: 1.5 } } : {}); o.wall(B, K, P, f, top); B.dusk(16, 624, top, top + 50, 1); B.back(); o.goods?.(B, K, P, f); B.masonry(); o.last?.(B, K, P, f); return B.done({ air: air(B, o.air?.(B, f) || {}) }); };
-const ROOM = {
+// ================================================================ the Parade (General Varkoth's own: src/bosses/barracks.js): the curfew rung, the companies shut in on either hand, and the stone company along the wall that has never been told to fall out
+// (an arena keeps its unseen ceiling: only the sky is painted there)
+const roofless = (r0) => { const r = Object.create(r0), g = (r0.at(0, 0), r0.g.slice()); for (let y = 0; y < 2; y++) for (let x = 1; x < r0.w - 1; x++) g[y * r0.w + x] = TI.AIR; r.g = g; return r; };
+
+function parade(r0) {
+  const r = roofless(r0), f = 768, W = 1920, B = new Mason(r, { ...S0, floor: 'flags', moon: 0.95, trim: { ...TRIMQ, b: 3.2 } }), K = B.K, P = B.P, T = 452, w0 = 640;
+  // the companies' quarters, a front to either side, every window of a size and at its distance; lights out has been called, and not everyone has heard
+  for (const m of [0, 1]) { const X = (x) => (m ? W - x : x), a = m ? 1360 : 16, b = m ? 1904 : 560; front(K, a, b, T, f, { seed: 5 + m * 4, strings: [604], ends: [[m ? 1360 : 560, m ? -1 : 1]] }); brackets(K, a, b, T + 4); W0.merlons(K, a + 6, b - 6, T, { w: 22, gap: 14, h: 20, z: -8, mat: FACE, slits: false });
+    for (let i = 0; i < 6; i++) for (const j of [0, 1]) { if (j && (i === 1 || i === 4)) continue; barred(K, X(76 + i * 80), j ? 662 : 560, 24, 38, { lit: hash(i, j, 21 + m) > 0.66, shut: i === 2 + m && !j ? 2 : 1 }); }
+    for (const [x, n, s] of [[76, m ? 'VI' : 'I', 1], [276, m ? 'V' : 'II', 1], [476, m ? 'IV' : 'III', -1]]) { oxDoor(K, X(x), f, 40, 74, { n }); redBracket(K, X(x + s * 42), 706, m ? -s : s, { r: 130 }); }
+    redLamp(K, X(520), T + 22, T + 70, { r: 170, k: 1.4, s: 1.4 }); for (const x of [130, 152]) kitbag(K, X(x), f, ''); drum(K, X(338), f, 11, 20); }
+  // the yard's own wall between them, the night over it, and the stone company at its post along the top
+  ashlar(K, 560, w0, 1360, f, { mt: { ...FACE, b: 1.9 }, z: -44, seed: 14 }); K.slab(quad(560, w0 - 6, 800, 8), TRIMQ, { z: -36, bev: 2, h: 3 }); K.slab(quad(560, w0 + 26, 800, 5), TRIMQ, { z: -40, bev: 1.8, h: 2.4 }); K.tint((x, y, z) => (z < -36 ? -0.3 - 0.5 * clamp((y - 700) / 60) : 0));
+  for (const x of [608, 704, 800, 1120, 1216, 1312]) bay(K, x, f, 60, 88, { in: 'deep', z: -34, trim: TRIMQ, mt: DEEPQ, p: 0.56 });
+  // the pier his standard is stepped in, a part of the wall and no higher than it
+  ashlar(K, 914, w0, 1006, f, { z: -30, seed: 31, mt: { ...FACE, b: 2.2 } }); K.slab(quad(908, w0 - 7, 104, 9), TRIMQ, { z: -26, bev: 2.4, h: 4 }); K.slab(quad(908, f - 12, 104, 12), TRIMQ, { z: -26, bev: 2.4, h: 4 }); K.after.push((I) => shield(I, 960, w0 + 38, { w: 38, livery: 'red' }));
+  K.timber(960, w0 - 6, 960, 318, 8, M.pale, { z: -8, wob: 0, rough: 0 }); K.slab(disc(960, 312, 7), M.gilt, { box: box(960, 312, 9), z: -2, bev: 3, h: 4 }); K.slab(quad(944, w0 - 20, 32, 14), TRIMQ, { z: -4, bev: 2, h: 3 }); K.timber(908, 372, 1012, 372, 5, M.iron, { z: -4, wob: 0, rough: 0 }); drum(K, 882, f, 12, 22); drum(K, 1038, f, 12, 22);
+  pell(K, 592, f, 0); pell(K, 1328, f, 1); B.more = [(G) => { for (const [a, b] of [[150, 214], [330, 372], [600, 690], [790, 850], [1090, 1190], [1420, 1450], [1600, 1690]]) puddle(G, a, b, f); }];
+  pits(B); B.back(); const SG = SQ.slice(1), st = (x, seed, side) => standStatue(P.back, statueKnight({ H: 88, R: SG, seed, side, helm: 'horned', stance: seed % 3 === 2 ? 'halberd' : 'spear', weather: 0.5, plinth: { h: 12, R: PLR, vee: false } }), x, w0 - 6, { shadow: false }); [608, 680, 752, 824, 1096, 1168, 1240, 1312].forEach((x, i) => st(x, i + 3, i < 4 ? 1 : -1));
+  flag(P, 'back', 960, 367, 98, 226, { war: 1, out: 1, tail: 'swallow', rod: null }); for (const x of [196, W - 196]) flag(P, 'back', x, 480, 40, 118, { out: 1, tail: 'swallow' }); P.air = {}; B.masonry(); return B.done({ air: air(B, { rain: [[16, W - 16]], crows: [[640, w0 - 8, 1], [1276, w0 - 8, -1]] }) });
+}
+
+const ROOM = { barracks_e: parade,
   barracks_1: curfewGate, barracks_2: drillYard, barracks_3: paradeGate, barracks_4: postern, barracks_5: generalsDoor, barracks_6: barrackRoom, barracks_7: messHall, barracks_8: curtainWalk, barracks_9: bellTower, barracks_a: stables, barracks_b: stores, barracks_c: powderCellar, barracks_d: generalsStair, barracks_f: strongroom,
   // the signal loft over the gatehouse: shuttered lamps, and the book of who answered
   barracks_g: cell({ top: 112, light: (B, K) => { redLamp(K, 200, 112, 170, { r: 140, k: 1.5 }); redLamp(K, 440, 112, 170, { r: 140, k: 1.5 }); }, wall: (B, K, P, f) => { wash(K, 16, 112, 624, f, { seed: 111 }); for (const x of [120, 520]) barred(K, x, 246, 60, 70, {}); shelf(K, 236, 404, 214, 5, (x, i) => { glassLamp(K, x, 214, 204, [A.crimson, F.teal, A.ochre, A.crimson, F.teal][i], { k: 0, r: 1 }); }); plaque(K, 'ONE FIRE TWO FLOOD THREE FOE', 320, 236); table(K, 470, f, 84, 30); ledgers(K, 480, f - 31, 36, 3, 14); } }),
@@ -301,4 +324,4 @@ const ROOM = {
   barracks_m: cell({ dark: 1, top: 80, light: (B, K) => { lantern(K, 420, 196, { free: 1, r: 140, k: 1.1 }); }, wall: (B, K, P, f) => { wash(K, 16, 80, 624, f, { seed: 171, sound: 0.88 }); beams(K, 16, 624, 80, [], {}); chain(K, 420, 98, 192); drum(K, 90, f, 13, 24); drum(K, 122, f, 11, 20); drum(K, 104, f - 24, 11, 18); barred(K, 180, 210, 26, 44, {}); plaque(K, 'LEFT RIGHT LEFT', 520, 236); }, goods: (B, K, P, f) => { stool(P, 460, f); crate(P, 540, f, 28, 26, 4); } }),
 };
 export const has = (r) => !!ROOM[r.id], paint = (r) => ROOM[r.id](r);
-export { coats, helm, drum, keg, kitbag };   // (pieces the castle's rooms use too)
+export { coats, helm, drum, keg, kitbag, pell };   // (pieces the castle's rooms use too)

@@ -6,6 +6,7 @@ import * as N from './icework.mjs';
 import * as S from './stackwork.mjs';
 import * as BK from './books.mjs';
 import * as X from './wallworks.mjs';
+import * as LW from './lairwork.mjs';
 import * as W2 from './wallgear.mjs';
 import * as G2 from './gaol.mjs';
 import * as C from './marble.mjs';
@@ -296,7 +297,20 @@ const kingsGlass = chamber((B, K) => { S.panelling(K, 16, 624, f - 78, f, { z: -
 // the astronomer Velscour kept. They took his glass away; he had it all by heart
 const skyCell = chamber((B, K) => { X.embrasure(K, 120, f - 128, 34, 84, { kind: 'loop', moon: 1, r: 120 }); Q.chalkSky(K, 40, 70, 440, f - 60, { seed: 4, rings: [[318, 196, 64]], skip: [88, 140, 152, 262] }); cot(K, 176, 280, f); G2.pail(K, 422, f, 10); G2.tally(K, 376, f - 60, 28); BK.pile(K, 300, f, 3, 3, 10); G2.straw(K, 40, 150, f, 9); K.slab(quad(452, 32, 26, f - 32), FB.HT, { z: -4, bev: 2.4, h: 3.4, t: (a, b) => (mod(f - b, 18) < 1 ? -1.3 : 0) }); B.torch(560, 230); pool(B, 230, 200, { r: 190, k: 1.5 }); N.drift(K, 88, 156, f, 10); return { motes: [[90, 260, 120, 350, 10]] }; }, { bare: 1, k: 0.6 });
 
-const R = { observatory_7o: lancet, observatory_7d: armillary, observatory_7l: fallRoom, observatory_7n: starTime, observatory_7s: transitRoom, observatory_7m: atlases, observatory_7i: wellStair, observatory_7c: corkscrew, observatory_7e: coldStair, observatory_7r: cistern, observatory_7p: grotto,
+// ---------------------------------------------------------------- 7t  the Starless Vault, the Seer's: the great dome run open to the night, and under it the painted heavens with the place in them he looked at too long
+const starlessVault = (r) => { const B = room(r), K = B.K, P = B.P, F0 = 768, D = 736, cx = 640; walls(B); B.chill = 1.1; B.rimes = [[640, 560, 230, 210, 0.7]];
+  Q.dome(K, cx, 388, 470, 344, { sh: [cx + 20, 240], sill: 44, z: -24, n: 11 }); Q.track(K, 150, 1130, 410); Q.bow(K, cx, 390, 474, 350, 10, -3, FB.HT); course(K, 16, 1264, 424); P.lamps.push({ x: cx, y: 250, z: 150, r: 460, k: 1.1, key: 3, free: 1, in: [32, 430] }, { x: cx, y: 640, z: 130, r: 330, k: 0.9, key: 3, free: 1, in: [424, F0 + 8] });
+  // the painted sky, and what is not in it
+  const In = arch(cx, D, 356, 296, 0.62); S.heavens(K, In, [cx - 179, D - 297, cx + 179, D], { z: -13, seed: 23, signs: [[512, 500, 2.2, ...S.SIGNS.crown], [772, 508, 2.2, ...S.SIGNS.serpent], [500, 676, 2.2, ...S.SIGNS.sword], [784, 676, 2.2, ...S.SIGNS.bell]], cracks: [[[640, 590], [596, 640], [570, 700], [540, 735]], [[640, 590], [700, 650], [716, 712], [744, 735]], [[640, 590], [560, 560], [508, 566], [464, 548]], [[640, 590], [724, 552], [768, 560], [816, 540]]] }); ring(K, cx, D, 356, 296, 0.62, 0, 9, -4, 15, FB.HT); ring(K, cx, D, 356, 296, 0.62, 9, 14, 0, 15, FB.HTL); LW.starless(K, cx, 592, 62, In, { reach: 124, lit: 1 });
+  for (const x of [424, 856]) pier(K, x, 432, F0, { w: 24 }); for (const x of [196, 1084]) pier(K, x, 432, F0, { w: 20 }); for (const [a, b] of [[210, 410], [870, 1070], [30, 184], [1096, 1250]]) dado(K, a, b, F0, 48);
+  night(B, 106, 690, 84, 226, { n: 2, frost: 0.9 }); night(B, 1174, 690, 84, 226, { n: 2, frost: 0.9 }); for (const x of [84, 1196]) night(B, x, 300, 56, 150, { n: 1, frost: 1, r: 100 });
+  // everything he had, turned on the one place: the great glass one side, the star clock the other, stopped
+  Q.refractor(K, 306, 622, 164, -0.86, { w: 26, f: F0, pier: 32, z: 14 }); Q.starClock(K, 964, 580, 82, { z: 0 }); S.table(K, 908, 1040, F0, [['lamp', 0.15], ['open', 0.45, 2], ['ink', 0.8]]); S.chart(K, 226, 478, 92, 70, 1); S.steps(K, 216, F0, 1, 3);
+  N.drift(K, 330, 420, F0, 24, { peak: 0.7, z: 18 }); N.drift(K, 1040, 1130, F0, 20, { peak: 0.4, z: 18 }); N.drift(K, 54, 128, F0, 24, { peak: 0.4, z: 18 });
+  over(B, (G) => { N.icicles(G, 150, 460, 32, { l: 34, z: 8 }); N.icicles(G, 850, 1130, 32, { l: 40, z: 8 }); }); cold(B, 196, 560, { z: 40 }); cold(B, 1084, 560, { z: 40 }); B.torch(424, 600, { z: 44 }).torch(856, 600, { z: 44 });
+  face(B, 528, 752, D, 32, { pitch: 34 }); B.back(); return end(B, fires(B, { motes: [[470, 810, 440, 730, 30], [200, 1080, 60, 400, 26]], glints: [[320, 600], [964, 540], [90, 316], [1190, 316], [640, 752]] }), { k: 1.2, hung: 0.5, l: 26 }); };
+
+const R = { observatory_7t: starlessVault, observatory_7o: lancet, observatory_7d: armillary, observatory_7l: fallRoom, observatory_7n: starTime, observatory_7s: transitRoom, observatory_7m: atlases, observatory_7i: wellStair, observatory_7c: corkscrew, observatory_7e: coldStair, observatory_7r: cistern, observatory_7p: grotto,
   observatory_walk: domeTrack, observatory_7k: chairRack, observatory_7j: gallery, observatory_7h: computers, observatory_7g: lensMill, observatory_7q: watchRoom, observatory_7b: hoistLodge, observatory_7f: optics, observatory_7a: highGate, observatory_aa: throughWall,
   observatory_cw: midFont, observatory_cx: starFont, observatory_cy: calmFont, observatory_cu: footRing, observatory_cv: headRing, observatory_7u: relicChapel, observatory_cz: hiddenCot, observatory_d1: kingsGlass, observatory_d0: skyCell };
 export const has = (r) => !!R[r.id];

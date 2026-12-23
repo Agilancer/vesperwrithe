@@ -24,7 +24,7 @@
 //   plunge   she rises into the vault over him with the crozier turned spike-down, hangs there (her shadow on the floor, as wide as what comes down, is the
 //            tell), and drops, her skirts blown out like a bell: the spike and the whole empty weight of her. Be out from under her. The spike stands in the
 //            stone and she has to wrench it out: the face hangs low then, a jump's height up: cut at it
-//   THE SISTERS (her own). Six novices kneel in the stalls, a candle each, and there is nobody in them either. She lifts the crozier off the floor in both hands, holds it, and brings it down on the stone: KNEEL;
+//   THE SISTERS (her own). Six novices kneel before the votive racks, a candle each, and there is nobody in them either. She lifts the crozier off the floor in both hands, holds it, and brings it down on the stone: KNEEL;
 //            and three of them (hollow, not in step, and a fourth from the other side) rise and go across the apse in file at a standing man's chest, kneeling as they go:
 //            kneel too (crouch, or slide under them) and they pass over him. They come from behind him if there is the room, fast until they are near, and each
 //            throws the light of its candle on the stone under it. CUT one as it comes and it pours down empty, and its flame is on his blade. She beats
@@ -48,9 +48,9 @@
 //            nave at a standing man's chest: crouch. It drops at the end of its cord and lies there: STRIKE IT THEN and it goes home into the hood like a
 //            clapper and rings her silly (the same long moment). Leave it, and the cord comes taut (sparks) and she drags it back along the floor: jump it
 // Dying: the bell's cord parts and it falls out of the hood and rolls away; her hands fall out of her sleeves and break; the habit stands a moment with nothing
-// in it, and then it pours down empty on the floor, the hood sinking last of all onto the heap, and the crozier goes over beside it. And in the stalls the candles go
+// in it, and then it pours down empty on the floor, the hood sinking last of all onto the heap, and the crozier goes over beside it. And at the racks the candles go
 // out, one after another. The heap stays. (Hollow, the last thread of the wool parts to any blow: a cloth blow may end her.)
-// The arena: the apse of the chapel, painted whole (tools/art/castle/chapel.mjs), a long open floor under the glass, the stalls either side of the altar, one
+// The arena: the apse of the chapel, painted whole (tools/art/castle/chapel.mjs), a long open floor under the glass, a rack of votives either side of the altar, one
 // tribune gallery at each end (src/areas/chapel.js).
 const T = 16, PORC = ['#6e6274', '#a89ea8', '#d8cfd0', '#fbf4ea'], HOLLOW = ['#4a1a5e', '#7a3088', '#b25ab4'], BRONZE = ['#6b4421', '#b58d3e', '#dcbf6c'],
   WOOL = ['#1a182c', '#28263e', '#3a3854', '#52506c'], FIRE = ['#c83a0c', '#f47a18', '#ffc23c', '#fff3a8'];
@@ -271,7 +271,7 @@ function blaze(ctx, e, F, sx, sy, front) {
 }
 export default {
   area: 'chapel', id: 'chapel', atlas: FACED, name: 'The Hollow Abbess',
-  remains: true,   // the sisters' habits lie by the stalls after her, and hers where it fell (init: beaten)
+  remains: true,   // the sisters' habits lie by the racks after her, and hers where it fell (init: beaten)
   // atk 14 (was 11): the hero she meets wears 18 points of armour, taken off every blow flat, so at 11 her fan, her rings
   // did 1 to 4. hp 580 (was 480): the sisters bring him flames for his blade that he had to go and fetch before, and a man
   // who stood in her skirts and swung had her down more often than not; at 580 he is worn down first, and one who reads her
@@ -518,7 +518,7 @@ export default {
     if (first && fr === K(e, F, 'hood') + 1) { F.sfx('step'); F.spawnFx('dust', e.x + e.face * 14, e.landY, { front: true }); }
     if (first && fr === K(e, F, 'heap')) { F.sfx('thud'); F.shake(3); F.spawnFx('dust', e.x - 24, e.landY, { front: true }); F.spawnFx('dust', e.x + 26, e.landY, { front: true }); F.debris(e.x, e.y - 16, 10, HOLLOW); e.snuff = 1; }
     const B = e.bell; if (B) { B.t++; if (!B.rest) { B.vy += 0.42; B.x += B.vx; B.y += B.vy; B.a += (B.vx * 0.2) / 2; if (B.y >= e.landY - 9) { B.y = e.landY - 9; if (B.vy > 1.6) { B.vy *= -0.42; F.sfx('clang'); } else { B.vy = 0; B.vx *= 0.965; if (Math.abs(B.vx) < 0.12) B.rest = true; } } } }
-    // and along the stalls the candles go out, one after another
+    // and along the choir the candles go out, one after another
     if (e.snuff) { if (e.snuff++ % 26 === 20) { const n = e.nuns.find((q) => q.lit && (q.st === 'pray' || q.st === 'sit')); if (n) { n.lit = false; n.st = 'fall'; n.k = 8; F.sfx('hiss'); F.debris(n.x + n.face * 21, e.floor - 46, 2, PORC); } } if (F.done(e) && !e.nuns.some((q) => q.lit && q.st !== 'home') && e.snuff > 60 && e.nuns.every((q) => q.st === 'rag' || q.st === 'home')) { for (const n of e.nuns) if (n.st === 'home') { n.lit = false; n.up = 0; n.st = 'fall'; n.k = 0; } F.sfx('cast'); F.shake(4); F.gone(e); } }
   },
 

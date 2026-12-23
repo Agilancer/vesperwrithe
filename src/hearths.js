@@ -118,7 +118,7 @@ export function drawFire(c, f, cx, cy, boost = 0) {
 }
 
 // (a fire marked `won` burns once the room's scenario has been won, and is out while it runs again: the beacon of the Outer Ramparts)
-const kindled = () => { const v = G.save?.scen?.[G.roomId]; return (v === 1 || v === true) && G.scen?.phase !== 'run'; };
+export const kindled = () => { const v = G.save?.scen?.[G.roomId]; return (v === 1 || v === true) && G.scen?.phase !== 'run'; };
 export function drawHearths(c, cx, cy) {
   if (G.roomId === 'bellmourn_lodge') drawFire(c, lodge, cx, cy);
   for (const f of G.art.hearths || []) if (!f.won || kindled()) drawFire(c, f, cx, cy);

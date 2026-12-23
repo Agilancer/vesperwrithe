@@ -390,7 +390,7 @@ const DRESS = {
 };
 
 export function buildMenagerie(r) {
-  if (r.kind !== 'boss') r.noPlate = true;   // every room but the lord's is painted whole (tools/art/castle/menagerie.mjs)
+  r.noPlate = true;   // every room is painted whole (tools/art/castle/menagerie.mjs)
   if (OPEN[r.id]) { r.outdoor = true; r.wsky = stormSky({ near: false, ...OPEN[r.id] }); }   // the aviaries stand open to the night behind their nets
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }

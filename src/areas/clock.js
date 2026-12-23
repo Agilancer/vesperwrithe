@@ -365,16 +365,13 @@ const DRESS = {
     .prop('extras/ex_capital', 9, 23).prop('extras/ex_capital', 30, 23).hang('sc_pendulum', 20, 2),
   secret: (K, r) => F(K, 'ck_dents', 'ck_sheaves', 'ck_grooves').wall('ck_grooves', 0, 0, 39, 24, 0.78).prop('sw_spare', 20, 13).prop('extras/ex_rust', 6, 10)
     .prop(r.side === 'W' ? 'sf_barrel' : 'sf_stack', r.side === 'W' ? 30 : 9, 23),
-  boss: (K) => F(K, 'ck_pit', 'ck_ribs', 'ck_bearing').wall('ck_bearing', 0, 0, K.W - 1, K.H - 1, 0.72).band('par_pit', 1, K.W - 2, K.H - 2, { dim: 0.46 }).platKind('ckp_frame')
-    .prop('extras/ex_capital', 7, K.H - 2).prop('extras/ex_capital', K.W - 8, K.H - 2),
 };
 
 // the storm and the burning city, out of every light in the tower (src/castlesky.js); the bells stand open to it
 const SKY = { clock_6u: { up: 24, city: 196, moon: { fx: 0.6, y: 70 } } };
 export function buildClock(r) {
-  if (r.kind !== 'boss') r.noPlate = true;   // (painted whole: tools/art/castle/clock.mjs)
-  // the old plate's bays stand nowhere in the tower but the Pendulum Knight's chamber, whose dial niche they make
-  if (r.kind !== 'boss') { r.plateHand = {}; for (let i = 0; i < r.cw; i++) for (let j = 0; j < r.ch; j++) r.plateHand[i + ',' + j] = []; }
+  r.noPlate = true;   // (painted whole: tools/art/castle/clock.mjs)
+  { r.plateHand = {}; for (let i = 0; i < r.cw; i++) for (let j = 0; j < r.ch; j++) r.plateHand[i + ',' + j] = []; }
   const f = ROOM[r.id]; r.wsky ||= stormSky({ up: 60, near: false, ...SKY[r.id] });
   if (f) { const K = kit(r); open(r, K, () => f(r, K)); return; }
   const hand = r.plateHand; buildRoom(r); if (hand) r.plateHand = hand; if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);

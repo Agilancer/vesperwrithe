@@ -29,7 +29,7 @@ export const LINER = { R: [E.hall[0], E.hall[0], E.hall[1]], b: 0.7, amp: 0.8, t
 
 // ---------------------------------------------------------------- glass
 // what is in it: a dark step at the wall of the vessel, up to the light where it is thin
-export const LIQ = { green: L7, amber: [ARMS.copper[0], G5[0], G5[1], G5[2], G5[3], G5[4]], red: [E.glassR[0], E.glassR[0], ...E.glassR.slice(1)], blue: E.glass, violet: E.glassV, milk: ARMS.linen, teal: [L7[0], V3[0], V3[1], V3[2], ARMS.jade[3], ARMS.jade[4]], quick: [ST[1], ST[2], ST[4], ST[5], ST[6], ST[7]], rose: [E.glassV[0], E.glassR[1], E.glassR[2], E.glassR[3], E.glassR[4], E.glassR[4]] };
+export const LIQ = { soot: E.hall.slice(0, 6), brown: [ARMS.copper[0], ARMS.copper[0], G5[0], G5[1], G5[2], G5[3]], green: L7, amber: [ARMS.copper[0], G5[0], G5[1], G5[2], G5[3], G5[4]], red: [E.glassR[0], E.glassR[0], ...E.glassR.slice(1)], blue: E.glass, violet: E.glassV, milk: ARMS.linen, teal: [L7[0], V3[0], V3[1], V3[2], ARMS.jade[3], ARMS.jade[4]], quick: [ST[1], ST[2], ST[4], ST[5], ST[6], ST[7]], rose: [E.glassV[0], E.glassR[1], E.glassR[2], E.glassR[3], E.glassR[4], E.glassR[4]] };
 const KEY = { green: 6, teal: 6, amber: 1, red: 5, rose: 5, blue: 3, violet: 7, milk: 3, quick: 3 };
 export const shine = (K, x, y, k = 'green', r = 90, s = 1.1, o = {}) => K.P.lamps.push({ x: K.ox + x, y: K.oy + y, z: o.z ?? 40, r, k: s, key: KEY[k] || 6, soft: 1, rake: 1, free: o.free ?? 1, in: o.in ?? (K.B && K.B.storey ? K.B.storey(x, y) : undefined) });
 // a vessel of any outline: IN(x, y) what is inside it. o: k the liquor, lv the y its surface stands at (none: empty), z, sd, dim, clear (nothing in it shows), rim
