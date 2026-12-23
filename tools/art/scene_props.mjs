@@ -2,7 +2,10 @@
 // tools/art/packs/castlefolk.mjs. Each hands back { img, ox, oy }: the picture and the spot of it that goes on the floor. Lit from the upper left.
 //   poster              the reward for Lord Straker, drawn by Lord Velscour (the scarf has a tongue; there are no hands)
 //   boots               what the Duke left of Lord Velscour's likeness in bronze
-//   tomb                a very good headstone, with the wrong name on it
+//   tomb                a very good headstone, with the wrong name on it, the grave it is for and the spade; mallet: what it was cut with
+//   poster_x            the board, when he has been let keep it
+//   titles_0..2         Lord Velscour's titles, let down as they are read; the last is struck out
+//   coin, button, crust, stick     what is handed over
 //   wig_0, wig_1        the Duke's second-best, on its stand; and the same when what lives in it moves
 //   chess_0..2          Lord Velscour's board: as it stands; with a pawn down; with the king down
 //   vase_a, vase_b (and _x, broken), swan     what stood behind him when he dared Straker to strike
@@ -21,11 +24,12 @@ const word = (img, s, x0, y0, c) => [...s].forEach((ch, k) => { for (let q = 0; 
 const out = (img, ox, oy) => { const q = ink(img); return { img: q, ox: ox ?? (q.w >> 1), oy: oy ?? q.h }; };
 const round = (img, cx, cy, rx, ry, f) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const a = (x + 0.5 - cx) / rx, b = (y + 0.5 - cy) / ry, d = a * a + b * b; if (d > 1) continue; const c = f(-a * 0.6 - b * 0.8, Math.sqrt(d), x, y); if (c) img.px(x, y, c); } };
 
-function poster() {   // on two posts and a board, under a little roof
+function poster(gone) {   // on two posts and a board, under a little roof; gone: he has let him keep it
   const img = new Img(50, 70), K = E.stone[1], X = A.plum;
   for (const x of [5, 42]) for (let y = 6; y < 70; y++) { img.px(x, y, W[4]); img.px(x + 1, y, W[3]); img.px(x + 2, y, W[1]); }
   for (let y = 0; y < 6; y++) for (let x = 5 - y; x < 45 + y; x++) img.px(x, y, y === 0 ? W[5] : y === 5 ? W[1] : (x + y * 2) % 9 === 0 ? W[1] : W[y < 3 ? 4 : 3]);
   for (let y = 9; y < 54; y++) for (let x = 3; x < 47; x++) img.px(x, y, y === 9 ? W[4] : y % 9 === 8 ? W[1] : (x * 5 + (y / 9 | 0) * 13) % 23 === 0 ? W[1] : W[2]);
+  if (gone) { for (let y = 11; y < 52; y++) for (let x = 9; x < 41; x++) if (y % 9 !== 8) img.px(x, y, W[3]); for (const [x, y] of [[11, 12], [37, 12], [11, 49], [37, 49]]) { img.px(x, y, I[4]); img.px(x, y + 1, I[1]); } for (const [y, n] of [[11, 7], [12, 8], [13, 6], [14, 6], [15, 4], [16, 2]]) for (let x = 41 - n; x < 41; x++) img.px(x, y, x === 41 - n ? P[0] : P[2]); img.px(37, 12, I[4]); return out(img); }   // (the board is paler where it was, and a corner of it is still under its nail)
   for (let y = 11; y < 52; y++) for (let x = 9; x < 41; x++) img.px(x, y, (x < 11 && y < 14) || (x > 38 && y > 49) ? P[0] : x > 38 || y > 49 ? P[1] : P[2]); for (const [x, y] of [[11, 12], [37, 12], [11, 49], [37, 49]]) { img.px(x, y, I[4]); img.px(x, y + 1, I[1]); }
   word(img, 'WANTED', 13, 14, A.crimson[1]);
   const g = grid([   // his hand, which is not a steady one
@@ -53,28 +57,38 @@ function poster() {   // on two posts and a board, under a little roof
   img.blit(g, 14, 22); for (let x = 14; x < 36; x++) if (x % 7 < 5) { img.px(x, 46, E.stone[4]); } return out(img);
 }
 
-function boots() {   // forty feet of him, once; the plinth and the boots are what would not melt
-  const img = new Img(72, 62), B = E.bronze, S = E.stone, top = 40;
-  for (let y = top; y < 62; y++) { const m = y < top + 4 || y > 57 ? 0 : 4; for (let x = m; x < 72 - m; x++) { const v = y === top || y === 58 ? S[6] : y < top + 3 ? S[5] : y === top + 3 || y === 61 ? S[1] : x < m + 2 ? S[5] : x > 69 - m ? S[2] : S[(x * 3 + y) % 31 === 0 ? 3 : 4]; img.px(x, y, v); } }
-  for (let y = 47; y < 56; y++) for (let x = 17; x < 55; x++) img.px(x, y, y === 47 || x === 17 ? G[1] : y === 55 || x === 54 ? G[4] : G[2]); word(img, 'VELSCOUR', 20, 49, G[5]);
-  const boot = (x0, dk) => { const C = (k) => B[clamp(k - dk, 0, 6)], shaft = [[3, 15], [2, 16], [2, 16], [3, 16], [3, 16], [3, 15], [4, 15], [4, 15], [4, 15], [4, 15], [4, 16], [4, 16], [3, 17], [3, 18]];
-    // the shaft, sawn off through the shin; the foot, its toe turned up; and a heel you could stand a candle on
-    for (let i = 0; i < 14; i++) { const [a, b] = shaft[i], y = 6 + i; for (let x = a; x < b; x++) { const t = (x - a) / (b - a); img.px(x0 + x, y, i === 12 ? C(2) : t < 0.14 ? C(4) : t < 0.34 ? C(6) : t < 0.6 ? C(4) : t < 0.84 ? C(3) : C(1)); } }
-    [[2, 5], [4, 9], [7, 12], [11, 14]].forEach(([a, b], i) => { for (let x = a; x < b; x++) for (let y = 6 - [2, 4, 1, 3][i]; y < 7; y++) img.px(x0 + x, y, x === a ? C(5) : C(x === b - 1 ? 1 : 3)); });
-    for (let i = 0; i < 9; i++) { const a = [3, 3, 3, 4, 5, 8, 12, 15, 18][i], b = [19, 21, 23, 25, 27, 28, 29, 29, 28][i], y = 20 + i; for (let x = a; x < b; x++) img.px(x0 + x, y + 3, i === 0 || (i < 4 && x > b - 4) ? C(6) : i > 6 ? C(1) : x > a + 14 ? C(4) : C(3)); } for (let x = 3; x < 18; x++) for (let y = 20; y < 23; y++) img.px(x0 + x, y, x < 6 ? C(5) : x < 12 ? C(4) : C(2));
-    for (let y = 26; y < 40; y++) { const w = y < 30 ? 6 : y < 36 ? 5 : 6; for (let x = 0; x < w; x++) img.px(x0 + 3 + x, y, x === 0 ? C(5) : x === 1 ? C(6) : x < 4 ? C(3) : C(1)); } for (let x = 13; x < 29; x++) for (let y = 32; y < 40; y++) if (y > 31 + (x < 17 ? (17 - x) * 2 : 0)) img.px(x0 + x, y, y > 37 ? C(1) : y < 34 ? C(4) : C(3));
-    img.rect(x0 + 9, 15, 5, 4, C(1)); img.rect(x0 + 10, 16, 3, 2, G[4]); };
-  boot(5, 1); boot(36, 0); for (const [x, y, n] of [[9, 12, 5], [41, 26, 4], [58, 30, 5], [45, 9, 4]]) for (let i = 0; i < n; i++) { img.px(x, y + i, E.verdigris[2]); if (i < n - 2) img.px(x + 1, y + i, E.verdigris[1]); } return out(img);
+function boots() {   // forty feet of him, once; the plinth and the boots are what would not melt. The boots alone are a man's height
+  const img = new Img(110, 88), B = E.bronze, S = E.stone, top = 66, D = E.verdigris;
+  for (let y = top; y < 88; y++) { const m = y < top + 4 || y > 83 ? 0 : 5; for (let x = m; x < 110 - m; x++) img.px(x, y, y === top || y === 84 ? S[6] : y < top + 3 ? S[5] : y === top + 3 || y === 87 ? S[1] : x < m + 2 ? S[5] : x > 107 - m ? S[2] : S[(x * 3 + y * 7) % 41 === 0 ? 3 : 4]); }
+  for (let y = 72; y < 82; y++) for (let x = 34; x < 76; x++) img.px(x, y, y === 72 || x === 34 ? G[1] : y === 81 || x === 75 ? G[4] : G[2]); word(img, 'VELSCOUR', 39, 75, G[5]);
+  const mix = (l, y, [[y0, a], [y1, b]]) => a + ((b - a) * (y - y0)) / (y1 - y0), along = (P, v) => { let k = 0; while (k < P.length - 2 && v > P[k + 1][0]) k++; return mix(0, v, [P[k], P[k + 1]]); };
+  const boot = (x0, dk) => { const C = (k) => B[clamp(k - dk, 0, 6)];
+    const back = [[2, 7], [10, 5], [20, 6], [30, 9], [38, 8], [46, 5]], front = [[2, 27], [10, 28], [20, 27], [30, 24], [36, 25], [46, 33]];          // the leg of it, behind and before
+    const over = [[24, 34], [30, 40], [36, 46], [42, 51], [47, 54], [50, 53]], sole = [[5, 47], [12, 47], [18, 52], [24, 58], [30, 62], [44, 62], [50, 58]];   // the foot, over and under: he stands on his toes
+    for (let y = 2; y < 47; y++) { const a = Math.round(along(back, y)), b = Math.round(along(front, y)); for (let x = a; x < b; x++) { const t = (x - a) / (b - a); img.px(x0 + x, y, t < 0.1 ? C(4) : t < 0.32 ? C(6) : t < 0.42 ? C(5) : t < 0.66 ? C(4) : t < 0.86 ? C(3) : C(1)); } }
+    for (let x = 5; x < 51; x++) { const u = x < 24 ? 40 : Math.round(along(over, x)), v = Math.round(along(sole, x)); for (let y = u; y <= v; y++) { const t = (y - u) / Math.max(1, v - u); if (x < 24 && y < 45 && x > 6) continue; img.px(x0 + x, y, y >= v - 1 ? C(1) : x < 24 ? (x < 9 ? C(4) : x < 15 ? C(5) : C(4)) : t < 0.16 ? C(6) : t < 0.34 ? C(5) : t < 0.66 ? C(4) : C(3)); } }
+    for (let y = 48; y < 66; y++) { const w = y < 52 ? 9 : y < 58 ? 7 : y < 63 ? 6 : 8; for (let x = 0; x < w; x++) img.px(x0 + 5 + x, y, x === 0 ? C(4) : x < 3 ? C(6) : x < w - 2 ? C(3) : C(1)); }   // (and the heel, which is a third of him)
+    for (let x = 30; x < 47; x++) for (let y = 63; y < 66; y++) img.px(x0 + x, y, y === 65 ? C(0) : C(2));
+    for (let x = 5; x < 29; x++) for (let y = 0; y < 8; y++) { const e = [5, 2, 1, 3, 6, 4, 0, 2, 5, 7, 3, 1][(x * 5 >> 2) % 12]; if (y < e) img.px(x0 + x, y, 0); else if (y === e && img.get(x0 + x, y + 1)) img.px(x0 + x, y, C(6)); }   // (torn off at the shin)
+    for (let x = 6; x < 26; x++) { const y = 33 + (x > 16 ? 1 : 0); img.px(x0 + x + 1, y, C(6)); img.px(x0 + x + 1, y + 1, C(2)); img.px(x0 + x + 1, y + 2, C(1)); } img.rect(x0 + 14, 31, 7, 7, G[2]); img.rect(x0 + 14, 31, 7, 1, G[5]); img.rect(x0 + 14, 31, 1, 7, G[5]); img.rect(x0 + 16, 33, 3, 3, C(1)); };
+  boot(3, 1); boot(55, 0); for (const [x, y, n] of [[14, 14, 9], [22, 40, 7], [45, 54, 5], [70, 12, 8], [66, 41, 8], [88, 50, 6], [97, 55, 5]]) for (let i = 0; i < n; i++) { img.px(x, y + i, D[2]); if (i < n - 3) { img.px(x + 1, y + i, D[1]); if (i < n - 5) img.px(x + 2, y + i, D[2]); } } return out(img);
 }
 
-function tomb() {
-  const w = 40, h = 52, img = new Img(w, h), S = E.stone, arch = (x) => (Math.abs(x - 19.5) < 15 ? Math.round(9 - Math.sqrt(Math.max(0, 225 - (x - 19.5) ** 2)) * 0.6) : 12);
-  for (let x = 2; x < 38; x++) for (let y = Math.max(0, arch(x)); y < 46; y++) { const e = Math.min(x - 2, 37 - x, y - arch(x)); img.px(x, y, x < 4 || y - arch(x) < 1 ? S[7] : x > 35 ? S[3] : e === 3 ? S[3] : e === 4 ? S[7] : (x * 7 + y * 3) % 53 === 0 ? S[5] : S[6]); }
-  for (let y = 46; y < 52; y++) for (let x = 0; x < w; x++) img.px(x, y, y === 46 ? S[7] : y === 51 ? S[2] : x > 37 ? S[3] : S[5]);
-  // the corners: he did them twice
-  for (const [cx, s] of [[8, 1], [31, -1]]) for (const [cy, t] of [[14, 1], [44, -1]]) for (const [x, y] of [[0, 0], [1, 0], [2, 0], [3, 1], [0, 1], [0, 2], [1, 3], [2, 2], [4, 0], [0, 4]]) { img.px(cx + x * s, cy + y * t, G[4]); }
-  const cut = (s, x, y) => { word(img, s, x + 1, y + 1, S[7]); word(img, s, x, y, S[1]); }; cut('HERE', 12, 13); cut('LIES', 12, 20); cut('LORD', 12, 27); word(img, 'BAKER', 11, 35, G[1]); word(img, 'BAKER', 10, 34, G[5]);
-  for (const [x, y] of [[1, 47], [2, 46], [5, 47], [36, 46], [38, 47]]) { img.px(x, y - 1, E.grass[4]); img.px(x, y, E.grass[3]); } return out(img);
+function tomb() {   // and what it stands at the head of: earth turned this morning, and the spade in it
+  const w = 82, h = 58, img = new Img(w, h), S = E.stone, D = E.earth, arch = (x) => (Math.abs(x - 19.5) < 15 ? Math.round(15 - Math.sqrt(Math.max(0, 225 - (x - 19.5) ** 2)) * 0.6) : 18);
+  for (let x = 2; x < 38; x++) for (let y = Math.max(0, arch(x)); y < 52; y++) { const e = Math.min(x - 2, 37 - x, y - arch(x)); img.px(x, y, x === 2 || y - arch(x) < 1 ? S[7] : x > 33 ? S[3] : e === 3 ? S[3] : e === 4 ? S[6] : (x * 7 + y * 3) % 53 < 2 ? S[4] : S[5]); }
+  for (let y = 52; y < 58; y++) for (let x = 0; x < 40; x++) img.px(x, y, y === 52 ? S[6] : y === 57 ? S[2] : x > 36 ? S[3] : S[4]);
+  // the corners: a scroll to each, with a leaf in the turn of it. He did them twice
+  const curl = grid(['ggggg', 'g...g', 'g.g.g', 'g.gg.', 'g....'], { g: S[1] }); for (const [cx, m] of [[6, 1], [33, -1]]) for (const [cy, t] of [[17, 1], [50, -1]]) for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if (curl.get(x, y)) img.px(cx + x * m, cy + y * t, S[1]); else if (x > 0 && y > 0 && curl.get(x - 1, y - 1)) img.px(cx + x * m, cy + y * t, S[6]);
+  const cut = (q, x, y) => { word(img, q, x + 1, y + 1, S[7]); word(img, q, x, y, S[1]); }; cut('HERE', 12, 18); cut('LIES', 12, 25); cut('LORD', 12, 32); word(img, 'BAKER', 11, 41, S[1]); word(img, 'BAKER', 10, 40, G[5]);
+  const hump = (x) => Math.round(9.5 * Math.pow(Math.max(0, Math.sin(((x - 41) / 40) * Math.PI)), 0.6) + [0, 1, 0, 0, 1, 1, 0][(x >> 1) % 7]);
+  for (let x = 41; x < 81; x++) { const n = Math.max(1, hump(x)); for (let y = 58 - n; y < 58; y++) { const k = y - (58 - n), c = ((x + (y >> 2) * 3) % 9) < 5; img.px(x, y, k === 0 ? D[clamp(x < 62 ? D.length - 1 : D.length - 2, 0, D.length - 1)] : y === 57 ? D[0] : (y & 3) === 0 && c ? D[Math.min(D.length - 1, 4)] : c ? D[Math.min(D.length - 1, 3)] : D[Math.min(D.length - 1, 2)]); } }
+  for (const [x, y] of [[44, 55], [77, 55], [80, 56]]) { img.rect(x, y, 3, 3, D[2]); img.px(x, y, D[Math.min(4, D.length - 1)]); img.px(x + 1, y, D[3]); }
+  for (let y = 14; y < 44; y++) { img.px(63, y, W[5]); img.px(64, y, W[3]); img.px(65, y, W[1]); } for (let x = 59; x < 70; x++) { img.px(x, 11, W[5]); img.px(x, 12, W[3]); img.px(x, 13, W[1]); }   // (the spade)
+  for (let y = 42; y < 51; y++) for (let x = 59; x < 70; x++) if (img.get(x, y) === 0 || y < 49) img.px(x, y, y === 42 ? I[5] : x === 59 ? I[4] : x > 67 ? I[1] : x < 63 ? I[3] : I[2]); return out(img, 21);
+}
+function mallet() {   // a mason's, and the chisel by it
+  const img = new Img(20, 9); for (let y = 0; y < 8; y++) for (let x = 0; x < 9; x++) if (!((y === 0 || y === 7) && (x === 0 || x === 8))) img.px(x, y + 1, y === 0 ? W[5] : x < 2 ? W[4] : y > 5 ? W[1] : W[3]); for (let x = 9; x < 19; x++) { img.px(x, 4, W[4]); img.px(x, 5, W[2]); } for (let x = 11; x < 20; x++) img.px(x, 8, x < 15 ? I[5] : I[3]); return out(img);
 }
 
 function wig(k) {   // the Duke's second-best, and who has it now
@@ -88,11 +102,12 @@ function wig(k) {   // the Duke's second-best, and who has it now
   for (const [x, y] of [[12, 51], [13, 52], [26, 51], [25, 52]]) img.px(x, y - 3, A.plum[3]); return out(img);
 }
 
-function chess(k) {   // played from the west side, whites to him; the pieces stand as tall as a hand
-  const img = new Img(64, 54), t = 24, B = A.ebony, D = [B[1], B[2], B[3], B[4]], N = [V[1], V[2], V[3], V[4]];
-  for (let y = t; y < 54; y++) for (let x = 0; x < 64; x++) { if (y < t + 3) img.px(x, y, y === t ? (((x >> 3) & 1) ? V[4] : W[1]) : y === t + 1 ? W[5] : W[3]); else if (y < t + 7) { if (x > 2 && x < 61) img.px(x, y, y === t + 6 ? W[1] : (x % 13 === 5 ? W[1] : W[4])); } else { const leg = (a) => x >= a && x < a + 4; if (leg(6) || leg(54)) img.px(x, y, x % 48 === 6 ? W[4] : y > 50 ? W[1] : W[2]); else if (y === 46 && x > 9 && x < 55) img.px(x, y, W[3]); } }
-  const man = (x, kind, C, down) => { const R = { p: ['.ll.', '.lm.', '.md.', 'lmmd'], r: ['l.m.d', 'lmmmd', '.lmd.', '.lmd.', '.lmd.', 'lmmmd'], n: ['.ll..', 'lmmd.', 'mlmmd', '..mmd', '.lmd.', 'lmmmd'], b: ['..l..', '.lmd.', '.lmd.', '..m..', '.lmd.', '.lmd.', 'lmmmd'], q: ['l.l.d', 'lmmmd', '.lmd.', '..m..', '.lmd.', '.lmd.', '.lmd.', 'lmmmd'], k: ['..g..', '.ggg.', '..g..', 'lmmmd', '.lmd.', '.lmd.', '.lmd.', '.lmd.', 'lmmmd'] }[kind]; const q = grid(R, { l: C[3], m: C[2], d: C[0], g: G[4] }); if (!down) img.blit(q, x, t - q.h); else for (let j = 0; j < q.h; j++) for (let i = 0; i < q.w; i++) { const c = q.get(i, j); if (c) img.px(x - q.h + 3 + (q.h - 1 - j), t - q.w + i, c); } };
-  man(2, 'r', N); man(8, 'n', N); man(14, 'q', N); man(20, 'k', N); man(26, 'p', N); man(31, 'p', D, k === 1); man(37, 'p', D); man(42, 'b', D); if (k === 2) man(54, 'k', D, 1); else man(48, 'k', D); man(55, 'r', D); return out(img);
+function chess(k) {   // played from the west side, whites to him; the men stand as tall as a hand, four a side: his are copper, to be seen by
+  const img = new Img(74, 58), t = 28, K = A.copper, D = [K[0], K[1], K[2], K[4]], N = [V[1], V[2], V[3], V[4]];
+  for (let y = t; y < 58; y++) for (let x = 0; x < 74; x++) { if (y < t + 3) img.px(x, y, y === t ? (((x >> 3) & 1) ? V[4] : W[1]) : y === t + 1 ? W[5] : W[3]); else if (y < t + 7) { if (x > 2 && x < 71) img.px(x, y, y === t + 6 ? W[1] : x % 13 === 5 ? W[1] : W[4]); } else { const leg = (a) => x >= a && x < a + 4; if (leg(6) || leg(64)) img.px(x, y, x % 58 === 6 ? W[4] : y > 54 ? W[1] : W[2]); else if (y === 50 && x > 9 && x < 65) img.px(x, y, W[3]); } }
+  const M7 = { p: ['..lm...', '.lmmd..', '..lm...', '..lm...', '.llmd..', '..lm...', '..lmd..', '.llmmd.', 'llmmmdd'], r: ['l.lm.d.', 'llmmmd.', '.llmd..', '.llmd..', '.llmd..', '.llmd..', '.llmd..', '.llmmd.', 'llmmmdd', 'llmmmdd'], q: ['l..m..d', 'll.m.dd', '.llmmd.', '..lmd..', '.llmmd.', '..lmd..', '..lmd..', '..lmd..', '..lmd..', '.llmmd.', 'llmmmdd', 'llmmmdd'], k: ['...g...', '..ggg..', '...g...', '.l.m.d.', 'llmmmdd', '.llmmd.', '..lmd..', '.llmmd.', '..lmd..', '..lmd..', '..lmd..', '..lmd..', '.llmmd.', 'llmmmdd', 'llmmmdd'] };
+  const man = (x, kind, C, down) => { const q = grid(M7[kind], { l: C[3], m: C[2], d: C[1], g: G[5] }); if (!down) img.blit(q, x, t - q.h); else for (let j = 0; j < q.h; j++) for (let i = 0; i < q.w; i++) if (q.get(i, j)) img.px(x + j, t - 7 + i, i < 3 ? (j < 3 ? G[5] : C[3]) : i < 5 ? (j < 3 ? G[3] : C[2]) : C[1]); };   // (down: on its side, lit along the top of it as it lies)
+  man(1, 'r', N); man(9, 'q', N); man(17, 'k', N); man(25, 'p', N); if (k === 1) man(35, 'p', D, 1); else man(36, 'p', D); man(47, 'r', D); if (k === 2) man(57, 'k', D, 1); else man(62, 'k', D); return out(img);
 }
 
 const PED = (img, x0, y0) => { for (let y = y0; y < y0 + 26; y++) { const a = y < y0 + 3 || y > y0 + 22 ? 0 : 3; for (let x = a; x < 22 - a; x++) img.px(x0 + x, y, y === y0 || y === y0 + 23 ? M[7] : y === y0 + 2 || y === y0 + 25 ? M[2] : x < a + 2 ? M[6] : x > 19 - a ? M[2] : (x - a) % 5 === 3 && a ? M[3] : M[4]); } };
@@ -127,22 +142,24 @@ function goose(k) {   // facing east. She goes as if she owned the place
 
 // for the play: laid over whoever has the part (their feet at its own)
 function act() {
-  const X = A.plum, img = grid(['.....hh.......', '....hHHh......', '....hHhh......', '.....hh.......', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '..............', '...XXXXXXX....', '..XXYYYYYXX...', '..xXXXXXXXx...', '.Xxxxxxxxx....', '.XYX..........', '.XYX..........', 'XXYx..........', 'XYXx..........', 'XYx...........', 'XXx...........', '.X.X..........'], { X: X[3], Y: X[4], x: X[1], h: H.hair[1], H: H.hair[3] }); return out(img, 3, 62);
+  const X = H.scarf, img = grid(['....hhhh......', '...hHHHHh.....', '...HHHHhh.....', '...hHHhhh.....', '....hhhh......', '....tttt......'], { h: A.ochre[2], H: A.ochre[4], t: INK }), O = new Img(22, 46); O.blit(img, 0, 0);
+  for (let y = 16; y < 22; y++) for (let x = 3; x < 17; x++) { if (y === 16 && (x < 5 || x > 14)) continue; O.px(x, y, y === 16 ? X[4] : y < 18 ? X[3] : (x + y) % 5 === 0 ? X[1] : y > 20 ? X[1] : X[2]); }   // (a great deal of scarf, twice round)
+  for (let y = 20; y < 46; y++) { const w = Math.round(Math.sin(y * 0.22) * 1.2), a = 1 + w; for (let x = 0; x < 5; x++) if (!(y > 43 && (x & 1))) O.px(a + x, y, x === 0 ? X[4] : x < 3 ? X[3] : x === 3 ? X[2] : X[1]); } return out(O, 9, 66);
 }
 
 function supper() {   // a plank table, four bowls, a pot, a candle in a bottle; there is a stool to each
   const w = 92, img = new Img(w, 40), t = 14, C = A.copper;
   for (const x of [6, 28, 58, 78]) { for (let i = 0; i < 9; i++) { img.px(x + i, 27, W[4]); img.px(x + i, 28, W[2]); } for (const q of [1, 7]) for (let y = 29; y < 40; y++) img.px(x + q, y, q < 4 ? W[3] : W[1]); }
   for (let y = t; y < 40; y++) for (let x = 0; x < w; x++) { if (y < t + 3) img.px(x, y, y === t ? W[5] : y === t + 2 ? W[1] : (x % 31 === 17 ? W[2] : W[4])); else if ((x > 14 && x < 19) || (x > 72 && x < 77)) img.px(x, y, x === 15 || x === 73 ? W[4] : x === 18 || x === 76 ? W[1] : W[2]); else if (y === 32 && x > 18 && x < 73) img.px(x, y, W[2]); }
-  for (const x of [4, 24, 58, 78]) { for (let i = 0; i < 10; i++) { img.px(x + i, t - 4, i < 1 || i > 8 ? W[4] : A.ochre[i < 5 ? 4 : 3]); img.px(x + i, t - 3, W[i < 3 ? 5 : i < 7 ? 4 : 2]); if (i && i < 9) img.px(x + i, t - 2, W[i < 4 ? 4 : 2]); if (i > 1 && i < 8) img.px(x + i, t - 1, W[2]); } }
+  for (const x of [3, 22, 58, 79]) { for (let i = 0; i < 11; i++) { img.px(x + i, t - 5, i < 1 || i > 9 ? V[4] : x === 79 ? V[1] : A.ochre[i < 6 ? 4 : 3]); img.px(x + i, t - 4, V[i < 4 ? 4 : i < 8 ? 3 : 1]); if (i && i < 10) img.px(x + i, t - 3, V[i < 5 ? 3 : 2]); if (i > 1 && i < 9) img.px(x + i, t - 2, V[i < 6 ? 2 : 1]); if (i > 2 && i < 8) img.px(x + i, t - 1, V[1]); } }   // (the last of them has nothing in it yet)
   for (let y = 3; y < t; y++) for (let x = 38; x < 50; x++) { if (y === 3 && (x < 40 || x > 47)) continue; img.px(x, y, y < 5 ? (y === 3 ? A.ochre[3] : C[4]) : x < 40 ? C[3] : x < 43 ? C[4] : x < 47 ? C[2] : C[1]); } img.px(37, 5, C[3]); img.px(50, 5, C[1]); img.px(36, 6, C[3]); img.px(51, 6, C[1]);
   for (let y = 7; y < t; y++) for (let x = 53; x < 56; x++) img.px(x, y, x === 53 ? E.glassG[4] : E.glassG[2]); for (let y = 3; y < 7; y++) { img.px(54, y, P[2]); img.px(53, y, y > 4 ? P[1] : 0); } img.px(54, 0, E.flame[5]); img.px(54, 1, E.flame[4]); img.px(54, 2, E.flame[3]); return out(img);
 }
 
 function mail() {   // a postman's sack, with a year in it
-  const img = new Img(34, 36), S = A.ash; round(img, 17, 25, 15, 11, (l, d, x) => (l > 0.5 ? S[4] : l > 0 ? S[3] : l > -0.5 ? S[2] : S[1])); for (let y = 11; y < 24; y++) for (let x = 6; x < 28; x++) if (x > 6 + (y - 11) * -0.2 && !img.get(x, y)) img.px(x, y, x < 10 ? S[4] : x < 20 ? S[3] : S[2]); for (let x = 5; x < 29; x++) { img.px(x, 13, S[1]); img.px(x, 12, S[4]); }
+  const img = new Img(34, 36), S = F.slate || F.grey; round(img, 17, 25, 15, 11, (l, d, x) => (l > 0.5 ? S[4] : l > 0 ? S[3] : l > -0.5 ? S[2] : S[1])); for (let y = 11; y < 24; y++) for (let x = 6; x < 28; x++) if (x > 6 + (y - 11) * -0.2 && !img.get(x, y)) img.px(x, y, x < 10 ? S[4] : x < 20 ? S[3] : S[2]); for (let x = 5; x < 29; x++) { img.px(x, 13, S[1]); img.px(x, 12, S[4]); }
   const e = (x, y, s) => { img.rect(x, y, 10, 7, P[2]); for (let i = 0; i < 5; i++) { img.px(x + i, y + (i * 0.8 | 0), P[0]); img.px(x + 9 - i, y + (i * 0.8 | 0), P[0]); } img.hline(x, x + 9, y + 6, P[1]); img.rect(x + 4, y + 3, 2, 2, s ? A.crimson[3] : E.glass[2]); for (let q = -1; q < 11; q++) if (!img.get(x + q, y - 1)) img.px(x + q, y - 1, 0); };
-  e(4, 4, 1); e(17, 5, 0); e(10, 1, 1); for (let x = 5; x < 29; x++) for (let y = 10; y < 12; y++) img.px(x, y, y === 10 ? S[4] : S[3]); img.rect(9, 19, 16, 9, S[1]); img.rect(10, 20, 14, 7, H.leather[3]); img.rect(10, 20, 14, 1, H.leather[4]); img.rect(16, 23, 2, 2, G[4]); return out(img);
+  e(4, 4, 1); e(17, 5, 0); e(10, 1, 1); for (let x = 5; x < 29; x++) for (let y = 10; y < 12; y++) img.px(x, y, y === 10 ? S[4] : S[3]); for (let x = 5; x < 29; x++) { img.px(x, 13, A.crimson[3]); img.px(x, 14, A.crimson[1]); } for (const [x, y] of [[7, 15], [7, 16], [8, 17], [10, 15], [10, 16], [11, 17], [11, 18]]) img.px(x, y, A.crimson[3]); img.rect(9, 19, 16, 9, S[1]); img.rect(10, 20, 14, 7, H.leather[3]); img.rect(10, 20, 14, 1, H.leather[4]); img.rect(16, 23, 2, 2, G[4]); return out(img);
 }
 const sock = () => out(grid(['rRRRRr..', 'wWWWWw..', 'rRRRRr..', 'wWWWWw..', 'rRRRRr..', 'wWWWWw..', 'rRRRRrr.', 'wWWWWWWw', 'rRRRRRRR', '.wWWWWWw', '..rrrrr.'], { r: A.crimson[1], R: A.crimson[3], w: V[2], W: V[4] }), 5, 12);
 
@@ -153,4 +170,18 @@ function toll() {   // a counter, a slot in it, and the word over it on a board
   for (let v = 34; v < 62; v++) for (let x = 0; x < 52; x++) img.px(x, v + top, v === 34 ? W[5] : v < 37 ? W[4] : v === 37 ? W[1] : x % 13 === 0 ? W[1] : x % 13 === 1 ? W[4] : v > 58 ? W[1] : W[3]); for (let x = 20; x < 32; x++) { img.px(x, 43 + top, I[4]); img.px(x, 44 + top, INK); img.px(x, 45 + top, I[2]); } for (let x = 19; x < 33; x++) if (x < 20 || x > 31) for (let y = 43; y < 46; y++) img.px(x, y + top, I[3]);
   for (let y = 30; y < 34; y++) for (let x = 35; x < 45; x++) img.px(x, y + top, y === 30 ? I[4] : x === 35 ? I[4] : y === 33 ? I[1] : I[2]); for (let i = 0; i < 6; i++) { img.px(7 + i, 33 + top, P[2]); img.px(8 + i, 32 + top, P[1]); } return out(img);
 }
-export const PROPS = { poster, boots, tomb, wig_0: () => wig(0), wig_1: () => wig(1), chess_0: () => chess(0), chess_1: () => chess(1), chess_2: () => chess(2), vase_a: () => vase('a'), vase_ax: () => vase('a', 1), vase_b: () => vase('b'), vase_bx: () => vase('b', 1), swan, goose_0: () => goose(0), goose_1: () => goose(1), goose_h: () => goose('h'), act_s: act, supper, mail, sock, toll };
+// what is handed over: a gold piece, a button, a crust, a candlestick
+const coin = () => out(grid(['.gG.', 'gGGd', '.dd.'], { g: G[5], G: G[4], d: G[2] }), 3, 5), button = () => out(grid(['.lmm.', 'lkmkd', '.mdd.'], { l: A.copper[4], m: A.copper[3], d: A.copper[1], k: INK }), 3, 5), crust = () => out(grid(['.ooo.', 'oOOOb', 'bOObb', '.bbb.'], { o: A.ochre[4], O: V[3], b: A.ochre[2] }), 3, 6);
+const stick = () => out(grid(['...f...', '..fF...', '..lm...', '..lm...', '..lm...', '..lm...', '.sSSd..', '..Sd...', '..Sd...', '.sSSd..', '..Sd...', '..Sd...', '..Sd...', '.sSSd..', 'sSSSSd.', 'sSSSSSd'], { f: 0, F: 0, l: P[2], m: P[1], s: M[7], S: M[6], d: M[3] }), 4, 18);
+// his titles, on a stand: a hand that liked writing them, and no sums at all. 2: let down to the last of them, which he has struck out himself
+function titles(k) {
+  const h = [16, 32, 50][k], img = new Img(38, 66), top = 9, y1 = top + h, C = E.stone[2];
+  for (let y = 4; y < 64; y++) { img.px(32, y, W[4]); img.px(33, y, W[2]); } for (let i = 0; i < 8; i++) { img.px(32 - i, 64 + (i > 5 ? 1 : 0), W[4]); img.px(33 + (i >> 1), 64 + (i > 5 ? 1 : 0), W[2]); }
+  for (let x = 1; x < 34; x++) { img.px(x, top - 4, W[5]); img.px(x, top - 3, W[4]); img.px(x, top - 2, W[2]); } for (const x of [0, 34]) for (let y = -5; y < -1; y++) img.px(x, top + y, y < -3 ? G[4] : G[2]);
+  for (let y = top - 1; y < y1; y++) for (let x = 4; x < 29; x++) img.px(x, y, y < top + 1 ? P[0] : x > 26 || x < 6 ? P[1] : P[2]);
+  const row = (y, a, b, c) => { let x = a, q = y * 5; while (x < b) { q = (q * 31 + 17) % 97; const n = 3 + (q % 4); for (let i = 0; i < n && x + i < b; i++) { img.px(x + i, y, c); if (i === 0 || (q + i) % 5 === 0) img.px(x + i, y - 1, c); } x += n + 1; } };
+  const rows = k === 2 ? [15, 20, 25, 30, 35] : k ? [15, 20, 25, 30] : [15]; rows.forEach((y, i) => { img.rect(8, y - 2, 2, 3, A.crimson[3]); row(y, 11, [25, 21, 24, 19, 23][i], C); });
+  if (k === 2) { const y = 46; for (const [x, n] of [[8, 5], [10, 1], [13, 3], [17, 4], [20, 1], [22, 4]]) for (let i = 0; i < n; i++) { img.px(x + (n > 4 ? 0 : i % 3), y - 2 + (i % 4), C); img.px(x + (i % 4), y, C); } for (let i = 0; i < 20; i++) { img.px(7 + i, y - 1 - (i > 12 ? 1 : 0), A.crimson[3]); img.px(6 + i, y + 1 + (i < 6 ? 1 : 0), A.crimson[3]); if (i % 7 < 4) img.px(7 + i, y - (i > 12 ? 1 : 0), A.crimson[2]); } }
+  for (const [y, a, b, c] of [[0, 4, 30, 2], [1, 4, 31, 1], [2, 5, 31, 0], [3, 7, 30, 1]]) for (let x = a; x < b; x++) img.px(x, y1 + y, P[c]); return out(img, 19, 67);
+}
+export const PROPS = { poster: () => poster(), poster_x: () => poster(1), mallet, coin, button, crust, stick, titles_0: () => titles(0), titles_1: () => titles(1), titles_2: () => titles(2), boots, tomb, wig_0: () => wig(0), wig_1: () => wig(1), chess_0: () => chess(0), chess_1: () => chess(1), chess_2: () => chess(2), vase_a: () => vase('a'), vase_ax: () => vase('a', 1), vase_b: () => vase('b'), vase_bx: () => vase('b', 1), swan, goose_0: () => goose(0), goose_1: () => goose(1), goose_h: () => goose('h'), act_s: act, supper, mail, sock, toll };

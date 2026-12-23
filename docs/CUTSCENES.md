@@ -279,7 +279,7 @@ side of the speaker. Nobody stands in anybody, alive or dead; a machine stands c
 - **The art**: the castle's people are `tools/art/castle_people.mjs` on the hero's skeleton, their faces `tools/art/folk/heads_castle.mjs`; packs
   `folk_rival`, `folk_wander`, `folk_house` and `sceneprops`, all by `node tools/bake_packs.mjs castlefolk`. Look first, with no bake:
   `node tools/art/packs/castlefolk.mjs <out.png>` or `node tools/art/castle_people.mjs <out.png> [who ...] [clip=all]`.
-- **Try one**: `?play=new&scene=<id>` (`&from=-1`: he comes from the east) sets him down before it. With `scene=` only that one is played; a plain
+- **Try one**: `?play=new&scene=<id>` (`&from=-1`: he comes from the east; `&seen=r_death,...`: as if he had been through those already) sets him down before it. With `scene=` only that one is played; a plain
   `?play=new` has none, so that shots and bots are not stopped.
 - **See one whole**: `node tools/film_sheets.mjs <out.png> "scene=<id>"`.
 - **Check them all**: `node tools/check_scenes.mjs` (0 faults): the room and floor are there, everybody stands on it and clear of doors, every clip,

@@ -438,6 +438,7 @@ function loop(now) {
 function start(slot = 0, fresh = false, name = '', told = false) {   // a journey: the slot it is kept in, new or taken up again, and its name
   useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
   const secret = fresh ? applySecret(G.save, name) : null;   // a name that starts the journey otherwise (src/secrets.js)
+  if (Q.get('scene') && Q.get('seen')) for (const k of Q.get('seen').split(',')) (G.save.loreSeen = G.save.loreSeen || {})['sc_' + k] = 1;   // (seen=r_death,...: as if he had been through those already)
   const tried = castlePlay(told, Q.get('scene'), Q.get('from') === '-1' ? -1 : 1);   // the castle's scenes are in a journey begun or taken up at the title; or one of them on its own
   unlock(); resize(); if (tried) goRoom(tried.room, tried.x, tried.y, tried.face); else if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else if (secret && secret.room) warpTo(secret.room); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
   if (Q.get('arena')) { const r = testArena(Q.get('arena')); if (r) goRoom(r.id); }   // a boss's arena on its own, for trying it
