@@ -15,7 +15,7 @@ import { kit } from '../areakit.js';
 import { stairKit } from '../stairs.js';
 import { stormSky } from '../castlesky.js';
 
-const OPEN = { menagerie_5h: { up: 60, moon: { fx: 0.3, y: 96 } }, menagerie_5j: { up: 90, moon: { fx: 0.42, y: 110 } }, menagerie_5l: { up: 60, moon: { fx: 0.62, y: 92 } } };
+const OPEN = { menagerie_5h: { up: 60, moon: { fx: 0.3, y: -160 } }, menagerie_5j: { up: 90, moon: { fx: 0.42, y: 110 } }, menagerie_5l: { up: 60, moon: { fx: 0.62, y: 92 } } };
 
 const GRIT = ['#b07e66', '#8a5a55', '#683f48', '#321c30', '#201224'];   // the stairs' treads and strings: the beast houses' red grit
 const OAK = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];    // a timber room's flights
