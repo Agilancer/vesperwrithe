@@ -42,7 +42,7 @@ const ROOM = {
   cinder_2(r, K) {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.7, y: 58 }, roofs: 190 }); K.air(1, 0, 118, 47).solid(8, 0, 13, 1).solid(20, 0, 25, 1);
     flight(K, 38, 47, 12, -1); K.solid(12, 36, 26, 37); flight(K, 14, 35, 13, 1); K.solid(27, 23, 44, 24); flight(K, 36, 22, 21, -1); lip(K, 14, 15);
-    K.plat(45, 55, 23).plat(60, 70, 23).plat(75, 85, 23).solid(86, 23, 118, 24);
+    K.plat(45, 47, 23).plat(57, 58, 23).plat(63, 68, 23).plat(72, 73, 23).plat(83, 85, 23).solid(86, 23, 118, 24).plat(91, 96, 19);   // (what is left up there: the stubs of the tie beams, the heads of the two piers, a hearthstone; and a tub of coal on the line)
     K.plat(63, 68, 44).plat(62, 69, 40);                                             // the cold hearth, left standing with its stack
     K.ent('sign', 108, 48, { text: 'THE CINDER QUARTER. STAND CLEAR OF THE ASH.' }).ent('brazier', 92, 48).ent('brazier', 48, 48).ent('candle', 24, 36).ent('candle', 41, 23).ent('candle', 104, 23);
     K.ent('chest', 65, 40, { item: 'gold', id: r.id }).ent('chest', 4, 48, { item: 'arms', id: r.id + ':cellar' });
@@ -53,11 +53,12 @@ const ROOM = {
   cinder_7(r, K) {
     r.wsky = phobosSky({ moon: { fx: 0.24, y: 66 }, up: 40, roofs: 260 });   // (seen through its north lights)
     K.air(1, 2, 118, 22); flight(K, 44, 22, 3, 1); K.solid(47, 20, 53, 22).solid(74, 20, 80, 22); flight(K, 83, 22, 3, -1);
-    K.plat(8, 20, 19).plat(24, 32, 15).plat(56, 61, 16).plat(66, 71, 16).plat(86, 106, 17);
+    K.air(54, 22, 73, 23).solid(72, 22, 72, 23).solid(64, 9, 64, 10); r.liquids.push({ kind: 'lava', look: 'melt', x0: 54, x1: 73, y0: 22, y1: 23 });   // the casting pit, white iron from bank to bank, a vent's brick head standing in it; the snout of the tap over it
+    K.plat(8, 20, 19).plat(24, 32, 15).plat(57, 61, 18).plat(66, 70, 18).plat(86, 106, 17);
     K.candles(23, 22, 40, 106); K.candles(20, 50, 77);
     K.ent('chest', 28, 15, { item: 'gold', id: r.id }).ent('chest', 104, 17, { item: 'gold', id: r.id + ':pipes' });
     K.foe('burnt', 22, 23).foe('burnt', 34, 23).foe('emberadept', 66, 23).foe('pitchlobber', 78, 20).foe('knifeman', 96, 17).foe('burnt', 100, 23);
-    r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(58, 23), P(70, 23), P(90, 23)], max: 3, every: 90 };
+    r.scen = { type: 'vigil', title: 'THE POUR', text: 'THE FURNACE IS LIT. OUTLAST WHAT COMES TO THE POUR.', time: 1500, pool: ['burnt', 'pitchlobber', 'burnt'], points: [P(24, 23), P(38, 23), P(92, 23)], max: 3, every: 90 };
   },
   // The Stack's Foot: the drum of the Great Stack comes down through the ceiling and stands in the room. East, the gate off
   // the Chainmarket's roofs; the stokers' stair up round the drum.
@@ -98,7 +99,8 @@ const ROOM = {
   cinder_6(r, K) {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.4, y: 64 }, up: 60 }); K.air(1, 0, 158, 47);
     flight(K, 30, 47, 12, 1); K.solid(42, 36, 58, 37); flight(K, 51, 35, 8, 1); K.solid(59, 28, 108, 29); flight(K, 104, 27, 5, 1); K.solid(109, 23, 158, 24); well(K, 23, 131, 137); flight(K, 114, 47, 25, 1);
-    K.plat(74, 80, 24).plat(92, 97, 24);
+    K.air(70, 28, 74, 29).air(82, 28, 84, 28).air(88, 28, 90, 28).solid(85, 26, 87, 27).air(96, 28, 99, 29); for (const x of [82, 88]) r.liquids.push({ kind: 'lava', look: 'melt', x0: x, x1: x + 2, y0: 28, y1: 28 });   // the rail: gone where an arch has come down; slag still running on it round a tub that went over; the way the skip comes up
+    K.solid(70, 47, 75, 47).solid(71, 46, 74, 46).solid(72, 45, 73, 45); K.plat(76, 81, 24).plat(91, 95, 24).plat(69, 79, 17).plat(83, 93, 17);   // what came down; the wagons; the sweeps' galleries round the two stacks
     K.ent('sign', 6, 48, { text: 'THE SLAG RIDGE' }).ent('brazier', 28, 48).ent('brazier', 100, 48).ent('candle', 43, 36).ent('candle', 122, 23).ent('candle', 146, 48);
     K.ent('chest', 77, 24, { item: 'gold', id: r.id }).ent('sign', 88, 28, { text: 'THE CHANDLER\'S ROOF IS UNDER THIS RAIL. HE HEARS WHO WALKS IT.' });
     K.foe('burnt', 44, 48).foe('burnt', 90, 48).foe('pitchlobber', 48, 36).foe('emberadept', 94, 28).foe('roofrunner', 68, 28).foe('snatcher', 126, 23).foe('burnt', 134, 48);

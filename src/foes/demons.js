@@ -205,7 +205,7 @@ export default family('demons', 'The Infernal', scored({
     name: 'Hellhound', flame: { rate: 0.35, embers: 0.05, at: [[13, -24, 3], [4, -21, 5], [-2, -19, 3], [-20, -10, 1, 1]] }, areas: ['keep', 'foundry', 'spire'], hp: 26, atk: 11, def: 1, xp: 16, gold: [1, 6], w: 12, h: 26, spawn: 'edge', touch: 0.5, ...PIT, resist: ['dark'],
     // a lean dog with a mane of fire. It runs him down, gathers itself, and leaps at his throat
     think(e, F) {
-      const dx = Math.abs(F.dx(e));
+      const dx = Math.abs(F.dx(e)); e.harmless = e.state === 'crouch' || e.state === 'land';
       if (e.state === 'crouch') { F.face(e); if (since(e) < 24) { e.at = 1; return; } if (F.done(e)) { F.jump(e, 3.6, e.face * Math.min(3.4, Math.max(1.6, dx / 22))); go(e, F, 'air'); F.sfx('jump'); } return; }
       if (e.state === 'air') { blow(e, F); if (e.ground && since(e) > 3) { go(e, F, 'land'); F.sfx('land'); } return; }
       if (e.state === 'land') { done(e, F, e.ran ? 24 : 54); return; }
@@ -268,10 +268,10 @@ export default family('demons', 'The Infernal', scored({
     // of it; when he is close and on his feet it sweeps the chain along the floor, and he must jump it
     think(e, F) {
       const dx = Math.abs(F.dx(e));
-      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) { F.sfx('slam'); F.shake(6); F.spawnFx('dust', e.x + e.face * 70, e.y, { front: true }); } if (F.done(e)) { go(e, F, 'idle'); e.cd = 26; if (++e.two >= 2) { e.two = 0; begin(e, F, WRAP); } } return; }
-      if (e.state === 'sweep') { if (F.frame(e) === 1 && since(e) < 20) { e.at = 9; return; } blow(e, F); if (once(e, F) === 0) F.sfx('swingHeavy'); if (F.done(e)) { go(e, F, 'idle'); e.cd = 26; if (++e.two >= 2) { e.two = 0; begin(e, F, WRAP); } } return; }
+      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) { F.sfx('slam'); F.shake(6); F.spawnFx('dust', e.x + e.face * 70, e.y, { front: true }); } if (F.done(e)) { go(e, F, 'idle'); e.cd = 26; if (++e.two >= 2) { e.two = 0; e.cd = 88; begin(e, F, WRAP); } } return; }
+      if (e.state === 'sweep') { if (F.frame(e) === 1 && since(e) < 20) { e.at = 9; return; } blow(e, F); if (once(e, F) === 0) F.sfx('swingHeavy'); if (F.done(e)) { go(e, F, 'idle'); e.cd = 26; if (++e.two >= 2) { e.two = 0; e.cd = 88; begin(e, F, WRAP); } } return; }
       e.two = e.two || 0; if (e.cd <= 0 && dx > 104 && dx < 200 && e.t > (e.borne || 0) && level(e, F, 24) && F.seen(e) && begin(e, F, BEAR)) { e.cd = 2; e.borne = e.t + 170; return; }
-      if (e.cd <= 0 && dx < 96 && level(e, F, 60)) { F.face(e); e.alt = !e.alt; const s = F.p.onGround !== false && e.alt; F.telegraph(e, s ? 'glint' : 'heavy', 24, { hold: false }); return go(e, F, s ? 'sweep' : 'attack'); }
+      if (e.cd <= 0 && dx < (Math.abs(F.dy(e)) > 6 ? 58 : 96) && level(e, F, 60)) { F.face(e); e.alt = !e.alt; const s = F.p.onGround !== false && e.alt; F.telegraph(e, s ? 'glint' : 'heavy', 24, { hold: false }); return go(e, F, s ? 'sweep' : 'attack'); }
       stroll(e, F, 70);
     },
     hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { armoured: true, busy: 'sweep' }),

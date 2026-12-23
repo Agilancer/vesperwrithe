@@ -205,7 +205,7 @@ async function bench() {
     if (p.dead) { p.dead = 0; p.state = 'idle'; }
     const now = m.dead || m.dying ? null : doing(m);
     // the span of what it does: from the tick it leaves its liberty to the tick it is back in it
-    if (now && !L.span) { L.span = { t: N - 1, name: now, last: 0 }; L.key = now; L.start = N; if (L.say) L.say(`begins ${now} (${m.state}/${m.anim}), ${Math.round(Math.abs(p.x - m.x))} px off`); if (L.begin) L.begin(now); }
+    if (now && !L.span) { L.span = { t: N - 1, name: now, last: 0, x: m.x }; L.key = now; L.start = N; if (L.say) L.say(`begins ${now} (${m.state}/${m.anim}), ${Math.round(Math.abs(p.x - m.x))} px off`); if (L.begin) L.begin(now); }
     else if (now && (now !== L.key || m.at < (L.at0 ?? 0) - 1)) { if (now !== L.key && L.say) L.say(`  goes on to ${now}`); L.key = now; L.start = N; if (L.begin) L.begin(now); }
     else if (!now && L.span) { if (++L.off > 2 || m.dead || m.dying) { const D = L.span; if (D.cur) { D.cur.rest = N - L.off - D.last; if (L.lastEnd !== undefined) L.gaps.push(D.t - L.lastEnd); L.lastEnd = N; } if (L.say) L.say(`  at liberty again${D.cur ? ', ' + D.cur.rest + ' after' : ', nothing came of it'}`); if (!D.cur) L.none.push(D.name); if (L.done) L.done(D); L.span = null; L.key = null; L.off = 0; } }
     if (now) L.off = 0; L.at0 = m.at;
@@ -214,7 +214,8 @@ async function bench() {
     if (s.hp < h0) {
       const d = (h0 - s.hp) / s.hpMax, touch = m.touchT === G.tick + 30, D = L.span; let v = null; L.lost += d; L.hits++;
       if (touch) {
-        const free = !now && !was; if (!free) { live(m, 'touch'); v = L.cur; } else L.body++;
+        const free = (!now && !was) || (D && !D.last && N - D.t < 18 && Math.abs(m.x - D.x) < 12);   // (its body, brushed as it began and before it had moved, is not its blow)
+        if (!free) { live(m, 'touch'); v = L.cur; } else L.body++;
         if (m.reel > 0 || m.dying || m.dead || OUT.test(base(m.state))) { L.reelTouch++; }
       } else if (D && D.last && N - D.last <= 1) v = D.cur; else if (L.byHurt === N) v = L.cur; else v = L.cur;
       if (v) { v.n++; v.share = (v.share || 0) + d; v.nh = (v.nh || 0) + 1; }

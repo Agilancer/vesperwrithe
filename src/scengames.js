@@ -27,13 +27,13 @@ import { hbox, attackBox, hurtPlayer, shownName, shownT } from './player.js';
 import { pressed, rawHeld } from './input.js';
 import { ART, animAt, draw, need, twoTone } from './assets.js';
 import { kitPic, kitMeta } from './areakit.js';
-import { packOf, bring, call, coming, runOf, lead, pose, gone, pick, trickle, pour, valve, struck, foeMark, foeMarks, finish, lose, root, still, px, piece, ringOf, wbar, RED, GOLD } from './scenario.js';
+import { ground, packOf, bring, call, clear, coming, runOf, lead, pose, gone, pick, trickle, pour, valve, struck, foeMark, foeMarks, finish, lose, root, still, px, piece, ringOf, wbar, RED, GOLD } from './scenario.js';
 
 const INK = '#140d1f', COLD = ['#234474', '#3d6cc0', '#74a8e8', '#c2e2ff', '#ffffff'], STONE = ['#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'], VIOLET = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
 const secs = (n) => Math.max(0, Math.ceil(n / 60)), sure = (o, d) => { if (o.ref) kitPic(o.ref, G.room.theme); return Object.assign(o, d); };
 // the longer way along the floor he stands on as it springs: { r: [x0, x1, y], dir, end: the far end }
 function ahead(S) { const p = G.player, r = runOf(p.x, p.y) || [p.x - 40, p.x + 40, p.y], dir = r[1] - p.x >= p.x - r[0] ? 1 : -1; return { r, dir, end: dir > 0 ? r[1] : r[0] }; }
-const footing = (x, y) => floorAt(x, y - 40, y + 40) ?? floorAt(x, y - 40, y + 260) ?? floorAt(x, y - 260, y) ?? y;
+const footing = (x, y) => ground(x, y - 40, y + 40) ?? floorAt(x, y - 40, y + 260) ?? floorAt(x, y - 260, y) ?? y;
 // n places along the room at about his height (failing that, at any), gap apart at the least, none within near of him nor hard by a door
 function spread(S, n, edge = 60, gap = 34, near = 156) {
   const p = G.player, z = S.def.zone, a = Math.max(edge, z ? z[0] * TILE + 40 : 0), b = Math.min(G.rw - edge, z ? (z[2] + 1) * TILE - 40 : G.rw), y0 = ahead(S).r[2]; let best = [];
@@ -53,6 +53,8 @@ function level(r, want, half) {
 }
 // one that goes as it came, with no blood shed over it
 function leave(e) { if (!e || gone(e)) return; e.dead = true; spawnFx('dust', e.x - 6, e.y); spawnFx('dust', e.x + 6, e.y); motes(e.x, e.y - 26, 12, STONE.slice(1)); }
+// where one who comes to meet him may stand: about far off along his floor, on the longer side if it is clear there
+function facing(S, far) { const { r, dir } = ahead(S), p = G.player; for (const d of [far, far * 0.8, far * 0.62]) for (const s of [dir, -dir]) { const x = p.x + s * d; if (x > r[0] + 24 && x < r[1] - 24 && d > 160 && clear(S, x, footing(x, r[2]))) return [x, footing(x, r[2]), s]; } return [Math.max(r[0] + 30, Math.min(r[1] - 30, p.x + dir * far)), r[2], dir]; }
 const ceil = (x, y) => { let q = y - 40; for (let n = 0; n < 36 && !solid(x, q); n++) q -= 8; return Math.max(8, q); };
 // what the castle does to him in one of these never ends his journey: it takes a share of his life, and leaves him the last of it
 function bruise(share, x) { const s = G.save; if (s.hp > s.hpMax * share + 1) hurtPlayer(0, x, { share }); else { const p = G.player; if (p.inv > 0) return; p.inv = 60; p.hurtT = 14; p.flash = 6; sfx('hurt'); } }
@@ -85,7 +87,7 @@ export const GAMES = {
     tick(S, d, lv) {
       const p = G.player, m = S.mark, most = d.touches || 4;
       if (!m) {
-        if (!S.tells.length && S.t > 30) { const { r, dir } = ahead(S), x = dir > 0 ? Math.min(r[1] - 30, p.x + 260) : Math.max(r[0] + 30, p.x - 260); call(S, { kind: pick(d.kinds), x, y: r[2], elite: true, life: d.life || 7, opt: { noCall: true } }, Math.max(0, Math.round(lv * 0.65) - 2), 80, (e) => { e.marked = true; S.mark = e; e.stun = 40; sfx('tell'); }); }
+        if (!S.tells.length && S.t > 30) { const [x, y] = facing(S, 260); call(S, { kind: pick(d.kinds), x, y, elite: true, life: d.life || 7, opt: { noCall: true } }, Math.max(0, Math.round(lv * 0.65) - 2), 80, (e) => { e.marked = true; S.mark = e; e.stun = 40; sfx('tell'); }); }
         G.note = { text: 'SOMEONE COMES' }; return;
       }
       if (gone(m)) return finish(S, false, S.kneel ? { text: 'IT IS FINISHED' } : {});
@@ -316,7 +318,7 @@ export const GAMES = {
     start(S) { S.left = 5; S.dir = 0; S.safe = 0; },
     tick(S, d, lv) {
       const p = G.player, m = S.mark, time = d.time || 2700;
-      if (!m) { if (!S.tells.length && S.t > 24) { const { r, dir, end } = ahead(S), x = dir > 0 ? Math.min(end - 40, p.x + 320) : Math.max(end + 40, p.x - 320); call(S, { kind: pick(d.kinds), x, y: r[2], opt: { noSpoils: true, untargetable: true, harmless: true } }, lv, 50, (e) => { S.mark = e; e.marked = true; S.dir = dir; S.t0 = S.t; }); } G.note = { text: 'WHO IS THERE' }; return; }
+      if (!m) { if (!S.tells.length && S.t > 24) { const [x, y, dir] = facing(S, 320); call(S, { kind: pick(d.kinds), x, y, opt: { noSpoils: true, untargetable: true, harmless: true } }, lv, 50, (e) => { S.mark = e; e.marked = true; S.dir = dir; S.t0 = S.t; }); } G.note = { text: 'WHO IS THERE' }; return; }
       if (gone(m)) return finish(S); const left = time - (S.t - S.t0), dx = p.x - m.x, ad = Math.abs(dx), level = Math.abs(p.y - m.y) < 60; m.untargetable = true; m.harmless = true; if (S.safe > 0) S.safe--;
       const box = { key: m, x: m.x, y: m.y, w: 24, h: 44 }, h = S.safe ? 0 : struck(box);
       if (h) {   // shaken: coin flies out of it, and it is off again faster than before

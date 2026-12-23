@@ -14,7 +14,7 @@ export const sites = {
   cinder_2: ['wickeft', 1560, 768],
   cinder_5: ['kilnbadger', 424, 368],
   clock_70: ['sawhelix', 824, 368],
-  cloister_3: ['rosaryfinch', 568, 314],
+  cloister_3: ['rosaryfinch', 824, 144],
   cloister_a: ['mothnun', 2808, 368],
   conservatory_4s: ['kingbolete', 552, 368],
   conservatory_4o: ['clotrose', 984, 368],

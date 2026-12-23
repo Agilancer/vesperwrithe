@@ -114,7 +114,7 @@ export default {
   // over him.
   // He keeps off: it humps up and runs flat along the floor at his shins. He goes over it: it breaks the other way.
   mold(e, F, p, st, dx) {
-    const ad = Math.abs(dx), level = Math.abs(p.y - e.y) < 30;
+    const ad = Math.abs(dx), level = Math.abs(p.y - e.y) < 30; e.harmless = e.state === 'wave';   // (rearing it is bigger; it is the fall of it that hurts)
     if (e.state === 'crawl') {
       F.face(e); if (ad > 26 && ad < 260) { F.anim(e, 'crawl'); if (!F.walk(e, 0.6)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
       if (--e.cd > 0 || !level) return;
@@ -348,10 +348,12 @@ export default {
     const ad = Math.abs(dx), way = Math.sign(dx) || e.face;
     if (e.state === 'walk') {
       if (way !== e.face) { if ((e.lag = (e.lag || 0) + 1) < 30) { F.anim(e, 'idle'); return; } e.face = way; } e.lag = 0;
-      if (ad > 110) { F.anim(e, 'walk'); if (!F.walk(e, 0.55)) F.anim(e, 'idle'); } else if (ad < 70 && e.cd > 14 && !F.step(e, -e.face * 0.55)) F.anim(e, 'walk'); else F.anim(e, 'idle');
+      const creep = (e.looks || 0) % 3 === 2;   // a look down one line, a look in a fan; then it comes creeping in to spring
+      if (ad > (creep ? 48 : 110)) { F.anim(e, 'walk'); if (!F.walk(e, 0.55)) F.anim(e, 'idle'); } else if (!creep && ad < 70 && e.cd > 14 && !F.step(e, -e.face * 0.55)) F.anim(e, 'walk'); else F.anim(e, 'idle');
       if (--e.cd > 0 || ad > 260 || !F.seen(e, 0)) return;
-      if (ad < 60 && Math.abs(p.y - e.y) < 40 && begin(e, F, SQUAT)) { e.cd = F.irnd(50, 80); return; }
-      const a = Math.atan2(e.y - 16 - (p.y - 28), ad) * (180 / Math.PI); e.roll = !e.roll; e.aim = e.roll ? 0 : F.clamp(Math.round(a / 30), 0, 2); go(e, 'gaze', F, 'attack' + e.aim);
+      if (ad < 60 && Math.abs(p.y - e.y) < 40 && begin(e, F, SQUAT)) { e.cd = F.irnd(50, 80); if (creep) e.looks = 0; return; }
+      if (creep && e.cd > -110) return;
+      const a = Math.atan2(e.y - 16 - (p.y - 28), ad) * (180 / Math.PI); e.looks = ((e.looks || 0) % 3) + 1; e.roll = !e.roll; e.aim = e.roll ? 0 : F.clamp(Math.round(a / 30), 0, 2); go(e, 'gaze', F, 'attack' + e.aim);
       return;
     }
     if (e.state === 'gaze') {

@@ -574,10 +574,11 @@ function restless(e, st) {
   if (e.anchored || e.placedStill || e.noNav || e.hang || e.harmless || e.untargetable || e.perch || e.goal || st.rooted || st.fly || NOPUSH_F[e.fam] || !e.ground || e.tg || e.wvT > 0) { e.idleN = 0; return; }
   if (!/^(idle|wait|stand|rest|ready)$/.test(e.state || 'idle') || Math.abs(e.x - (e.idleX ?? e.x)) > 0.2) { e.idleN = 0; e.idleX = e.x; return; } e.idleX = e.x;
   if (++e.idleN < (e.idleM || (e.idleM = irnd(9, 20)))) return;
-  const p = G.player, dx = p.x - e.x, adx = Math.abs(dx); if (p.dead || adx > 230 || Math.abs(p.y - e.y) > 50 || !(e.cd > 8) || !F.aware(e) || F.queued(e, 30)) return;
+  const p = G.player, dx = p.x - e.x, adx = Math.abs(dx); if (p.dead || adx > 230 || Math.abs(p.y - e.y) > 50 || (!(e.cd > 8) && e.idleN < 34) || !F.aware(e) || F.queued(e, 30)) return;
   const g = gaitOf(e); if (!g) return; e.idleM = irnd(9, 20); e.idleN = 0;
   const sty = F.style(e), far = sty === 'ranged', lo = far ? 90 : st.w + 26, hi = far ? 170 : 96, open = G.sip || (p.face === Math.sign(dx) && adx > 30);
-  let dir = adx > hi ? 1 : adx < lo + 6 ? -1 : Math.random() < 0.55 ? 1 : -1; if (open || (far && adx > 125)) dir = 1; if (dir < 0 && sty === 'heavy' && adx > 40) dir = 1;   // (a caster keeps its distance by its own drill: between spells it is the one to come nearer)
+  let dir = adx > hi ? 1 : adx < lo + 6 ? -1 : Math.random() < 0.55 ? 1 : -1; if (open || (far && adx > 125) || (!(e.cd > 8) && adx > lo + 6)) dir = 1;   // (rested, near, and still standing there: its feet have stopped a hand short of its reach, and it takes the step)
+  if (dir < 0 && sty === 'heavy' && adx > 40) dir = 1;   // (a caster keeps its distance by its own drill: between spells it is the one to come nearer)
   const bait = !open && !far && dir > 0 && adx > lo + 14 && adx < hi + 10 && Math.random() < 0.45;
   if (dir < 0 && adx < lo && sty !== 'heavy' && !far && Math.random() < 0.4 && F.hopBack(e, 0.9)) return;
   e.mv = { ...mv(e, 'pace'), a: g[0], sp: g[1], fast: open ? 1.5 : 1, dir, bait, lo: bait ? lo - 4 : lo, hi, n: irnd(16, 34) };

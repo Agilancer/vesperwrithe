@@ -100,7 +100,8 @@ const quill=(ctx,s,sx,sy)=>{
 // the tripe is on a string of itself
 const tripe=(ctx,s,sx,sy)=>{
   const e=s.from, [ink,mid]=HUE[e.kind], hx=sx+e.x+e.face*8-s.x, hy=sy+e.y-F0(e)-s.y;
-  if(!e.dead)for(let i=1;i<9;i++){ const t=i/9, x=Math.round(hx+(sx-hx)*t), y=Math.round(hy+(sy-hy)*t+Math.sin(t*Math.PI)*9);
+  const n=Math.max(4,Math.min(40,Math.round(Math.hypot(sx-hx,sy-hy)/4)));
+  if(!e.dead)for(let i=1;i<n;i++){ const t=i/n, x=Math.round(hx+(sx-hx)*t), y=Math.round(hy+(sy-hy)*t+Math.sin(t*Math.PI)*9);
     ctx.fillStyle=ink; ctx.fillRect(x-2,y-2,4,4); ctx.fillStyle=mid; ctx.fillRect(x-1,y-1,2,2); }
   gob(ctx,s,sx,sy);
 };

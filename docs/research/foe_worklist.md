@@ -28,42 +28,23 @@ A kind is done when its row is free of flags, or its line here says why the flag
 - The core belongs to bundle A: if a fix is wanted there, say so rather than edit it. Art and clips are not changed; life and damage only where one kind is out of line; attack tokens stay.
 - TOOTHLESS "falls before it acts": look for a prelude (howl, call, crouch, drift) before the first blow. UNFAIR "no answer": nothing the reader tries holds half the time: a longer windup, a mark on the floor, or a gap. DULL "idle": a rest that is only a rest: walk, bait, or shorten it.
 
-## Bundle A: The first areas (the combat lead has this one)
+## Bundle A: The first areas (done)
 
-125 kinds, 30 flagged (DULL 9, TOOTHLESS 6, UNFAIR 15, SPONGE 5, STATUE 8). Files: `soldiery` (13), `cutpurses` (9), `rogues` (4), `magi` (9), `citydead` (8), `lords` (7), `lycans` (3), `ghouls` (3), `merfolk` (3), `wisps` (3), `razorbacks` (5), `moonfang` (7), `carapace` (1), `portents` (40), `wake` (10)
+125 kinds. What was changed, by file; the rest of the bundle was made clean by the core alone.
 
-- **clotrose** (conservatory, 32, `src/foes/portents.js`) DULL STATUE: one attack; idle 86%; it never moves. → rooted by its nature: a second beat held back, and a root that comes up under him on a rune.
-- **pailworm** (undercroft, 33, `src/foes/portents.js`) DULL STATUE: one attack; idle 84%; it never moves. → rooted: rises again on the other side of its well after a miss; twice.
-- **tripepipe** (tanners, 34, `src/foes/portents.js`) DULL STATUE: one attack; idle 80%; it never moves. → rooted: twice, and a held one.
-- **kingbolete** (conservatory, 35, `src/foes/portents.js`) DULL STATUE: one attack; idle 78%; it never moves. → rooted: held, then spores to walk out of.
-- **adderquill** (stacks, 38, `src/foes/portents.js`) DULL STATUE: idle 81%; it never moves. → rooted: feint of the head, then the true one.
-- **nix** (woods, 42, `src/foes/merfolk.js`) DULL STATUE: idle 69%; it never moves. → in the river it does not walk: two gobs on two arcs, then under and up in another place.
-- **weirwarden** (woods, 42, `src/foes/merfolk.js`) DULL STATUE: idle 69%; it never moves. → three spears, the last marked and high; up in another place each time.
-- **wallarcher** (barbican, 59, `src/foes/redo/wallarcher.js`) DULL STATUE: idle 46%; it never moves. → on his wall by design: a drill of straight, high, straight with a pause he can move in; steps along the wall.
-- **jawjack** (undercroft, 64, `src/foes/wake.js`) DULL: idle 73%. → leaps in (far: leap), snaps twice.
-- **kilnbadger** (cinder, 68, `src/foes/redo/kilnbadger.js`) TOOTHLESS UNFAIR: falls before it acts 100%; rise after 0. → no brace or dig before its first bite; tool false flag on the rise.
-- **blackknight** (dukesrow, 75, `src/foes/lords.js`) UNFAIR SPONGE: charge after 1; 14 blows. → charge ends at a wall in a daze.
-- **knightcaptain** (barracks, 75, `src/foes/lords.js`) UNFAIR SPONGE: charge after 1; 12 blows. → the charge shown first; phrase of three, then a rest.
-- **lycan** (woods, 76, `src/foes/redo/lycan.js`) TOOTHLESS UNFAIR: falls before it acts 75%; air after 17. → the claw at once when he is pressed; feints after.
-- **snatcher** (barbican, 78, `src/foes/redo/snatcher.js`) TOOTHLESS: 5% of his life a minute. → steals and does not wound, by design: grit in his eyes more often, a knife when cornered.
-- **burnt** (cinder, 80, `src/foes/redo/burnt.js`) TOOTHLESS: falls before it acts 63%. → no huddle before the first blow.
-- **wardweaver** (magesrise, 80, `src/foes/redo/wardweaver.js`) TOOTHLESS: falls before it acts 75%. → her lattice first when he is upon her.
-- **moonhowler** (woods, 81, `src/foes/lycans.js`) UNFAIR SPONGE: howl after 17; 9 blows. → howl held 20.
-- **lich** (boneyards, 83, `src/foes/lords.js`) SPONGE: 9 blows. → long but a lord of the crypt: check.
-- **bonewitch** (boneyards, 85, `src/foes/redo/bonewitch.js`) UNFAIR: cage after 8. → the cage marked 24 ticks.
-- **redshield** (barracks, 88, `src/foes/redo/redshield.js`) TOOTHLESS: falls before it acts 63%. → the shove at once when pressed.
-- **lankghast** (woods, 90, `src/foes/ghouls.js`) UNFAIR: no answer to air (29%). → the bound marked where it will land.
-- **ossuarch** (chapel, 90, `src/foes/razorbacks.js`) UNFAIR: rise after 0. → false flag of the tool.
-- **rimehowl** (stacks, 90, `src/foes/moonfang.js`) UNFAIR: no answer to ~volley (36%). → the volley with a gap.
-- **skullknight** (boneyards, 93, `src/foes/lords.js`) SPONGE: 9 blows. → nine blows, half of them turned: check.
-- **chainback** (chainmarket, 96, `src/foes/redo/chainback.js`) UNFAIR: rise after 0. → false flag of the tool.
-- **ironmaw** (lab, 96, `src/foes/razorbacks.js`) UNFAIR: rise after 0. → false flag of the tool.
-- **redspear** (barbican, 96, `src/foes/redo/redspear.js`) UNFAIR: guard after 0. → contact in the guard: none.
-- **rootgnawer** (woods, 96, `src/foes/ghouls.js`) UNFAIR: burst after 10. → the mound stops 20 ticks before it bursts.
-- **slagmane** (cinder, 96, `src/foes/redo/slagmane.js`) UNFAIR: rise after 0. → false flag of the tool.
-- **sluiceguard** (wharf, 96, `src/foes/soldiery.js`) UNFAIR: no answer to +sweep (44%). → the sweep slower.
+- `portents` (40, one engine): every walker has its own `turns` (the hare leaps over him and strikes from behind, the bison charges and is dazed at a wall, the cadet guards and answers ...). A flier's third shot is never like the two before it (`trick`: four with a gap straight ahead, one quick one for a man who stands in the gap, one that comes home, one lobbed on to a mark, one that turns after him). The rooted throw something of themselves at a man who keeps out of reach: the rose two gobs (where he is, where he is going), the well worm one at him and then one to each side of him, the quill flat at the knees, the tripe on a strand of itself that is hauled back, the cap a cloud that lies where it falls.
+- `wake` (10, one engine): `turns` each; once in a fight their tether is 260 px, not 100.
+- `merfolk`: the nix and the weir warden come up in another place each time, throw two or three (a high slow one and a flat quick one; the warden's last goes up and comes down on a mark), dive when struck, and come up beside a man who stands over them.
+- `ghouls`, `lycans`: a leap hurts on its way down only, comes down where he was when it sprang, and (ghouls) its landing is marked. The lycan does not howl or bait when he runs at it: the claw. Moonhowler's life 70 to 56.
+- `moonfang`: every blow is drawn back and held (8 to 20 ticks, never twice the same), longer rests; the Rimehowl's ice comes in pairs, a low one to jump and a high one to duck.
+- `razorbacks`: longer rests (24 to 32, half dead 9 to 18), the slam's windup longer.
+- `lords`: life down where they took nine to fourteen blows (captain 48 to 30, black knight 56 to 34, skull knight 36 to 30, lich 40 to 30). The charge's harm is the level blade only: duck it, or jump it.
+- `rogues`, `cutpurses`, `citydead`: `turns` for the ones with two blows. The burnt, the kiln badger and the ward weaver strike first and hide after when he runs at them. The wall archer looses a second arrow now and then.
 
-Clean: ashback, ashlycan, ashrisen, blindaugur, blinker, bloodacolyte, boneguard, bravo, briarhart, brineclaw, bruiser, chainchampion, chainman, charnelape, charnelknight, choirdodo, dirgeorgan, dockhook, drowned, duellistduke, duskrend, eelsurgeon, emberadept, emberkite, fleamheron, footpad, gallowibis, gallowshade, garrotter, gibbetmoon, glacierabbot, glasslung, gorehide, gravehound, greyfang, grindylow, gutspool, hanged, hedgeknife, hivesexton, inkray, ironhalberd, ironsting, ironsword, jackofclubs, kelpieflame, keystrider, knifeman, lycanwhelp, mireghoul, mirelynx, molarfly, mothnun, mourninglace, mousquet, necromancer, nightmane, oastfather, pallchoir, pallsteed, pearlwidow, pinpriest, pitchlobber, plaguedead, poacher, rackwalker, redbow, redhalberd, rednotary, redsword, rimeback, rimemagus, risen, risewarden, roofrunner, rosaryfinch, saltbison, sawhelix, scaldpot, sergeant, shiverbun, squidcrown, stagreeve, standardbearer, stormmagus, tithepurse, tollhusk, velvetfan, watchman, waxvicar, waylayer, wickeft, willowisp, woodwraith, yokewife.
+Still flagged, and right:
+
+- **snatcher** TOOTHLESS: he steals and runs; what he costs is gold, and he is felled in one blow.
+- **wallarcher**, **clotrose**, **pailworm**, **adderquill**, **tripepipe**, **kingbolete** STATUE: placed on his wall; rooted. All of them reach him from where they are.
 
 ## Bundle B: Knights, the Procession, the Vigil, and the sky
 

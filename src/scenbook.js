@@ -23,7 +23,7 @@ export const SCENBOOK = {
   magesrise_6: { type: 'shadow', zone: [0, 38, 118, 48] },
   tanners_7: { type: 'procession', bearers: ['plaguedead'], pool: ['bonewitch', 'plaguedead'], title: 'THE PLAGUE BIER', text: 'THE SICK ARE CARRYING ONE OF THEIR OWN OUT, AND HE IS NOT QUITE DEAD. DO NOT LET THE BIER THROUGH THE FAR DOOR.' },
   dukesrow_a: { type: 'dance', pool: ['redsword', 'bravo', 'watchman'] },
-  approach_a: { type: 'duel', kinds: ['blackknight'], title: 'THE BLACK KNIGHT', text: 'HE HAS HELD THIS STAIR AGAINST BETTER MEN. LAY HIM LOW BEFORE HE HAS TOUCHED YOU FOUR TIMES.', life: 5 },
+  approach_a: { type: 'duel', kinds: ['blackknight'], title: 'THE BLACK KNIGHT', text: 'HE HAS HELD THIS STAIR AGAINST BETTER MEN. LAY HIM LOW BEFORE HE HAS TOUCHED YOU FIVE TIMES.', life: 3.4, touches: 5 },
   // ---- the castle
   cloister_d: { type: 'breath', kind: 'squire', pool: ['knitbones', 'chatterskull'], title: 'THE STONE SQUIRES' },
   undercroft_t: null,

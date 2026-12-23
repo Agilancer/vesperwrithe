@@ -8,6 +8,7 @@ export default own('chair', {
   ring: 'knock', fell: 'door', lands: 'door', wide: 18, guard: { odds: 0.3, r: 66 },
   init(e, F) { e.ncd = F.irnd(20, 60); },
   each(e) { e.straight = e.state === 'gallop'; e.harmless = e.state === 'gallop' || e.state === 'skid'; },   // (the charge strikes once, by itself)
+  steady: (e, a) => a.cls !== 'heavy' && /^(back|scrape|gallop|buck)$/.test(e.state),   // four oak legs already on their way
   ev(e, F, v) { if (v === 'stamp') { F.sfx('thud'); F.shake(2); F.spawnFx('dust', e.x + e.face * 16, e.y); } },
   buck(e, F) { if (F.done(e)) rest(e, F, F.irnd(24, 54)); },
   // too close to run at him: it scuttles backward first, its face to him

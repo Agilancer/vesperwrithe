@@ -172,9 +172,11 @@ function tells(S) {
 }
 export const coming = (S) => alive(S) + S.tells.length;
 // the floor he can walk from (x, y) without a jump: [its left end, its right end, its height there], or null
+// the ground at x: past the foot of a flight that is only leapt onto (src/rooms.js flightAt), not up it
+export const ground = (x, y0, y1) => floorAt(x, y0, y1, true, true) ?? floorAt(x, y0, y1);
 export function runOf(x, y) {
   const f0 = floorAt(x, y - 24, y + 24); if (f0 === null) return null;
-  const go = (s) => { let q = x, f = f0; for (;;) { const n = q + s * 8, g = floorAt(n, f - 18, f + 18); if (n < 24 || n > G.rw - 24 || g === null || wallAt(n, g, 6, 40, 20)) return q; q = n; f = g; } };
+  const go = (s) => { let q = x, f = f0; for (;;) { const n = q + s * 8, g = ground(n, f - 18, f + 18); if (n < 24 || n > G.rw - 24 || g === null || wallAt(n, g, 6, 40, 20)) return q; q = n; f = g; } };
   return [go(-1), go(1), f0];
 }
 // A foe led by the scenario's own hand for a tick (a quarry that runs, a man under a bier): it thinks nothing and strikes
@@ -197,7 +199,7 @@ export function lead(e, vx, o = {}) {
     for (let k = 16; k <= 62; k += 4) if (!solid(nx + s * 12, e.y - k) && !solid(nx + s * 12, e.y - k - 30) && !solid(e.x, e.y - k - h)) { e.pv = -Math.sqrt(0.44 * (k + 16)); e.pvx = s * 1.5; return 0; }
     return 1;
   }
-  const f = floorAt(nx, e.y - 18, e.y + 14); if (f !== null) { e.x = nx; e.y = f; return 0; }
+  const f = ground(nx, e.y - 18, e.y + 14); if (f !== null) { e.x = nx; e.y = f; return 0; }
   for (let d = 24; d <= 104; d += 8) { const x = e.x + s * d, g = floorAt(x, e.y - 40, e.y + 60); if (g !== null && !wallAt(x, g, 6, 36, 6)) { const v = Math.max(3.4, Math.sqrt(0.44 * Math.max(0, e.y - g + 18))); e.pv = -v; e.pvx = (s * (d + 10)) / ((v / 0.22) * 2); return 0; } }
   if (o.drop !== false && floorAt(e.x + s * 14, e.y + 14, e.y + 220) !== null) { e.pv = -1; e.pvx = s * 1.3; return 0; }
   return 2;

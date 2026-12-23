@@ -58,7 +58,8 @@ const kinds = scored({
     // circles him, a spark turning; it draws itself small and bright, then darts straight through where he stood
     think(e, F) {
       if (e.state === 'attack') { brake(e, 0.8); F.face(e); if (F.done(e)) { const [vx, vy] = at(e, F, e.x, e.y - 8, 4.2); e.vx = vx; e.vy = vy; go(e, F, 'dart'); F.sfx('dash'); } return; }
-      if (e.state === 'dart') { blow(e, F); F.move(e); if (since(e) > 34 || e.y > F.p.y + 24) { go(e, F, 'move'); e.cd = Math.round(F.rnd(80, 130)); } return; }
+      if (e.state === 'dart') { blow(e, F); F.move(e); if (since(e) > (e.leg === 2 ? 50 : 30) || e.y > F.p.y + 24) { e.leg = ((e.leg || 0) + 1) % 3; if (e.leg) go(e, F, 'attack'); else { go(e, F, 'move'); e.dim = 46; e.cd = Math.round(F.rnd(90, 140)); } } return; }   // the points of a star: two short lines and a long one
+      if (e.dim > 0) { e.dim--; brake(e, 0.9); return; }   // burnt low, it hangs where the last line left it
       e.oa = (e.oa ?? F.rnd(0, 6.28)) + 0.025; hover(e, F, F.p.x + Math.cos(e.oa) * 70, F.p.y - 34 + Math.sin(e.oa) * 34, 0.12, 2);
       if (e.cd <= 0 && F.seen(e)) go(e, F, 'attack');
     },

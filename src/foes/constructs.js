@@ -94,7 +94,7 @@ function floorRun(s, F) { const f = F.floorAt(s.x, s.y - 12, s.y + 12); if (f ==
 const B = {};
 // ---- moves written as scores (_beats.js); every one of them ends in a rest that is his
 const shock = (e, F) => { F.strike(e, [-58, -14, 116, 14], dmgOf(e, F, 0.8)); for (const d of [-44, -24, 24, 44]) F.spawnFx('dust', e.x + d, e.y); };   // along the floor both ways: be in the air when it lands
-const STAMP = [['heave', 'jump', 40, { f: 0, tell: 'heavy', face: 1 }], flight('stamp', 'jump', 2.4, { rise: 1, fall: 2, hit: [-16, -40, 32, 40], max: 0.9 }), landed('spent', 'idle', 54, { shake: 6, in: shock })];
+const STAMP = [['heave', 'jump', 40, { f: 0, tell: 'heavy', face: 1 }], flight('stamp', 'jump', 2.4, { lane: 1, rise: 1, fall: 2, hit: [-16, -40, 32, 40], max: 0.9 }), landed('spent', 'idle', 54, { shake: 6, in: shock })];
 const RAM = [['stoke', 'punch', 38, { f: 1, tell: 'heavy', face: 1 }], runs('ram', 'walk', 56, 2.8, { hit: [2, -46, 26, 44], past: 40 }), ['spent', 'idle', 56]];
 const CRUSH = [['draw', 'launch', 34, { f: 1, tell: 'heavy', face: 1 }], ['crush', 'launch', 8, { f: 3, hit: [8, -62, 46, 56], in: (e, F) => { F.sfx('swingHeavy'); F.step(e, e.face * 6); } }], ['spent', 'launch', 40, { f: 3 }]];
 const WOUND = [['spent', 'idle', 76, { sfx: 'clank' }]];   // its spring run down
@@ -116,7 +116,7 @@ const REV = [['rev', 'idle', 28, { tell: 'heavy', face: 1, go: (e, F, t) => { if
 const BUCKLE = [['gather', 'jump', 26, { f: 0, tell: 'glint', face: 1 }], flight('buckle', 'jump', 3.4, { rise: 1, fall: 2, hit: [-8, -24, 26, 24] }), landed('spent', 'idle', 36)];
 const JAM = [['dazed', 'hurt', 70, { f: 1, sfx: 'clank' }]];   // struck three times as it comes, the wheel jams
 B.claygolem = { poise: 0.35, firm: true, heavy: true,
-  free(e, F) { if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)); if (e.cd <= 0 && adx > 40 && adx < 120 && (e.n = (e.n || 0) + 1) % 2 && level(e, F, 60) && F.seen(e) && begin(e, F, STAMP)) { e.cd = F.irnd(40, 64); return; } if (close(e, F, reach(e, F, 'slam') - 10)) return; F.face(e); if (e.cd <= 0 && level(e, F, 60)) { play(e, F, 'slam'); e.cd = F.irnd(64, 88); } },   // a fifth less rest between slams than it had (80-110): it stood about 60% of a fight
+  free(e, F) { if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)); if (e.cd <= 0 && adx > 40 && adx < 120 && level(e, F, 12, 12) && (e.n = (e.n || 0) + 1) % 2 && F.seen(e) && begin(e, F, STAMP)) { e.cd = F.irnd(40, 64); return; } if (close(e, F, reach(e, F, 'slam') - 10)) return; F.face(e); if (e.cd <= 0 && level(e, F, 60)) { play(e, F, 'slam'); e.cd = F.irnd(64, 88); } },   // a fifth less rest between slams than it had (80-110): it stood about 60% of a fight
   ev(e, F, n, x, y) { if (n === 'slam') slam(F, x, e.y, 5); else if (n === 'crumble') F.debris(x, y, 12, CLAY); else if (n === 'thud') F.sfx('thud'); },
 };
 B.brassgolem = { poise: 0.35, firm: true, heavy: true,
@@ -267,7 +267,7 @@ export default {
   id: 'constructs', name: 'The Works', kinds,
   init(e, F) { play(e, F, 'idle'); e.cd = F.irnd(30, 70); e.cd2 = e.kind === 'brassgolem' ? 200 : 0; e.taken = 0; e.near = 20; e.kb = 0; e.pz = 0; e.wait = 0; e.behind = 0; e.shots = 0; e.ang = 0; },
   think(e, F) {
-    if (!F.an(e)) return; const b = B[e.kind]; if (e.sc) { if (e.cd > 0) e.cd--; if (e.kb) { stepBy(e, F, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; } } if (e.kind === 'sawcart') e.harmless = e.state !== 'saw';
+    if (!F.an(e)) return; const b = B[e.kind]; if (e.sc) { if (e.cd > 0) e.cd--; if (e.kb) { stepBy(e, F, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; } } if (e.kind === 'sawcart') e.harmless = e.state !== 'saw'; else if (e.kind === 'brassgolem') e.harmless = e.state === 'vent';   // (the steam hurts, not he)
     if (playing(e, F)) return; if (e.state === 'idle' && !IDLE[e.anim]) { F.anim(e, 'idle'); e.fi = -1; }
     if (e.kb) { stepBy(e, F, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd--; if (e.cd2 > 0) e.cd2--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);

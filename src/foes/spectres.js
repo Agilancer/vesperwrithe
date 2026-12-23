@@ -46,11 +46,12 @@ AI.shade = (e, F) => {
 AI.banshee = (e, F) => {
   if (e.state === 'wail') {
     stop(e); const q = loosed(e, F);
-    if (q) { const p = F.p, a = Math.atan2(p.y - 30 - q[1], p.x - q[0]); for (const d of [-0.32, 0, 0.32]) missile(e, F, 'wail', { x: q[0], y: q[1], vx: Math.cos(a + d) * 2.2, vy: Math.sin(a + d) * 2.2, r: 5, ghost: true, life: 150 }); F.sfx('groan'); F.shake(2); }
+    if (q) { const p = F.p, a = Math.atan2(p.y - 30 - q[1], p.x - q[0]); if (e.low) { const b = Math.atan2(p.y - 9 - q[1], p.x - q[0]); for (const s of [2.9, 1.8]) missile(e, F, 'wail', { x: q[0], y: q[1], vx: Math.cos(b) * s, vy: Math.sin(b) * s, r: 5, ghost: true, life: 150 }); }   // every other time at his shins, one after another: over the first, and over the second
+      else for (const d of [-0.32, 0, 0.32]) missile(e, F, 'wail', { x: q[0], y: q[1], vx: Math.cos(a + d) * 2.2, vy: Math.sin(a + d) * 2.2, r: 5, ghost: true, life: 150 }); F.sfx('groan'); F.shake(2); }
     return void done(e, F, 110, 160);
   }
   e.cd--; drift(e, F, 120, 6, 0.05, 1);
-  if (e.cd <= 0 && Math.abs(F.dx(e)) < 200 && F.seen(e, 4)) { e.state = 'wail'; play(e, F, 'wail'); }
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 200 && F.seen(e, 4)) { e.state = 'wail'; play(e, F, 'wail'); e.low = !e.low; if (e.low) F.rune(F.p.x, F.floorAt(F.p.x, F.p.y - 10, F.p.y + 90) ?? F.p.y, 24, { w: 24 }); }   // (the low one is marked at his feet)
 };
 
 // comes on slowly; now and then it thins into the dark and comes out of it behind you, and reaps
@@ -58,7 +59,7 @@ AI.wraith = {
   noReel: (e) => e.state === 'vanish' || e.state === 'appear' || e.state === 'reap',
   hit(e, dmg, a, F) { if ((e.state === 'vanish' && F.frame(e) >= 2) || (e.state === 'appear' && F.frame(e) < 2)) return false; },
   think: (e, F) => {
-    if (e.state === 'vanish') { stop(e, 0.7); if (F.done(e)) { const p = F.p, sx = F.clamp(p.x - p.face * 46, 20, F.G.rw - 20); e.x = sx; e.y = p.y; e.vx = e.vy = 0; e.face = Math.sign(p.x - e.x) || 1; e.state = 'appear'; play(e, F, 'appear'); e.harmless = false; F.sfx('cast'); } return; }
+    if (e.state === 'vanish') { stop(e, 0.7); if (F.done(e)) { const p = F.p, sx = F.clamp(p.x - p.face * (e.odd ? -46 : 46), 20, F.G.rw - 20); e.odd = !e.odd; F.rune(sx, F.floorAt(sx, p.y - 10, p.y + 90) ?? p.y, 30, { w: 22 }); e.x = sx; e.y = p.y; e.vx = e.vy = 0; e.face = Math.sign(p.x - e.x) || 1; e.state = 'appear'; play(e, F, 'appear'); e.harmless = false; F.sfx('cast'); } return; }
     if (e.state === 'appear') { if (F.done(e)) { e.state = 'reap'; play(e, F, 'reap'); } return; }
     if (e.state === 'reap') { stop(e); blow(e, F); if (fr(e, F) === 3 && e.sw !== 3) { e.sw = 3; F.sfx('swingHeavy'); } return void done(e, F, 90, 140); }
     e.cd--; e.sw = -1; e.harmless = false; drift(e, F, 30, 2, 0.04, 0.9);
@@ -253,9 +254,9 @@ function splat(s, F) { const e = s.src; if (!e || s.t > s.life) return; const f 
 // weaves through the air toward you; flares up, and dives, and bursts
 AI.corpsecandle = (e, F) => {
   if (e.state === 'flare') { stop(e, 0.8); if (F.done(e)) { const p = F.p, a = Math.atan2(p.y - 28 - (e.y - 10), p.x - e.x); e.vx = Math.cos(a) * 3.2; e.vy = Math.sin(a) * 3.2; e.state = 'dive'; e.run = 0; play(e, F, 'dive'); F.sfx('dash'); } return; }
-  if (e.state === 'dive') { e.run++; F.move(e); if (!e.struck && F.strike(e, FLAME)) { e.struck = true; e.hp = 0; F.scatter(e); burst(e, F); } else if (e.run > 70) { e.state = 'idle'; e.cd = F.irnd(60, 100); } return; }
+  if (e.state === 'dive') { e.run++; F.move(e); if (!e.struck && F.strike(e, FLAME)) { e.struck = true; e.hp = 0; F.scatter(e); burst(e, F); } else if (e.run > 38 && !e.back) { e.back = true; e.state = 'flare'; play(e, F, 'flare'); F.sfx('candle'); } else if (e.run > 70) { e.state = 'idle'; e.back = false; e.cd = F.irnd(80, 120); } return; }   // it has gone by: it gathers itself and comes back at him once
   e.cd--; const p = F.p, tx = p.x + Math.sin(e.t * 0.05) * 50, ty = p.y - 40 + Math.cos(e.t * 0.07) * 20; F.fly(e, tx, ty, 0.06, 1.3); play(e, F, 'walk'); F.face(e);
-  if (e.cd <= 0 && F.dist(e) < 100) { e.state = 'flare'; e.struck = false; play(e, F, 'flare'); F.sfx('candle'); }
+  if (e.cd <= 0 && F.dist(e) < 100) { e.state = 'flare'; e.struck = e.back = false; play(e, F, 'flare'); F.sfx('candle'); }
 };
 const FLAME = [-6, -20, 12, 18];
 function burst(e, F) { e.dying = true; e.state = 'death'; e.harmless = true; e.vx = e.vy = 0; play(e, F, 'death', true); F.sfx('candle'); F.debris(e.x, e.y - 10, 6, K.corpsecandle.bits); }
