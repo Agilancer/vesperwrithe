@@ -13,11 +13,13 @@ import { TILE, ROOMS } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, GATES, place, link, AREA } from '../castle.js';
 import { kit } from '../areakit.js';
 import { waterDeep, gorgeSky } from '../nightsky.js';
-import { P, at, flight, turn, deck, canal, doorsWhile } from './stairkit.js';
+import { P, at, flight, turn, deck, canal as channel, doorsWhile } from './stairkit.js';
 
 // what is seen through a room's arches: the works going on, arch behind arch over their own water
 const beyond = (r, o) => { r.wsky = waterDeep(o); };
 const open = (r, f) => { shellOf(r); r.noPlate = true; doorsWhile(r, f); cutLinks(r); if (!r.wsky) beyond(r, {}); };
+// a channel sunk in a floor, waded: spring water, clear and cold
+const canal = (r, K, ...a) => { channel(r, K, ...a); r.liquids[r.liquids.length - 1].dye = 'spring'; };
 // deep water over tiles x0..x1, from row y0 (its surface) down to y1. The bake drowns what is painted under it (look 'deep'): the
 // game draws its surface, its light and what drifts in it (src/enemies.js)
 const deep = (r, x0, y0, x1, y1) => { r.air(x0, y0, x1, y1); r.liquids.push({ kind: 'water', look: 'deep', x0, y0, x1, y1 }); };

@@ -9,6 +9,7 @@ import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
 import { kitPic } from './areakit.js';
 import { floorAt, wallAt, solid, tile, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
+import { deepBack, deepFace } from './deepwater.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt, prepareDeath } from './fx.js';
 import { held, pressed, force } from './input.js';
 import { MECH } from './relics.js';
@@ -659,11 +660,11 @@ function drawBar(ctx, e, cx, cy) {
 // everyone only its lit surface edge and a few drifting ripple streaks, so what stands in it is seen in it.
 const WOOD_W = ['#152850', '#0c1632', '#060a1c'], WOOD_S = ['#234474', '#3d6cc0', '#74a8e8'], WOOD_M = ['#c9cbc4', '#ecebd2'];
 // (what the dyers of the Tanners' Steps have in their pits and channels, a liquid's `dye`: the same bands, in its own colour)
-const DYES = { madder: [['#8e3e26', '#5c2220', '#2e1018'], ['#8e3e26', '#c26a3a', '#eea468']], woad: [['#1e2e88', '#141a52', '#0c0a26'], ['#2c4cb6', '#4e78d8', '#94b8f2']], weld: [['#7e4414', '#52280c', '#2a1408'], ['#a8661e', '#cc8e34', '#ecbe62']], lime: [['#74625e', '#544248', '#382a34'], ['#988676', '#beae96', '#e2dccc']] }, inkOf = (l) => DYES[l.dye] || [WOOD_W, WOOD_S];
+const DYES = { spring: [['#1c4874', '#122a52', '#0a1430'], ['#2e6c94', '#5296b4', '#8cc4d2']], madder: [['#8e3e26', '#5c2220', '#2e1018'], ['#8e3e26', '#c26a3a', '#eea468']], woad: [['#1e2e88', '#141a52', '#0c0a26'], ['#2c4cb6', '#4e78d8', '#94b8f2']], weld: [['#7e4414', '#52280c', '#2a1408'], ['#a8661e', '#cc8e34', '#ecbe62']], lime: [['#74625e', '#544248', '#382a34'], ['#988676', '#beae96', '#e2dccc']] }, inkOf = (l) => DYES[l.dye] || [WOOD_W, WOOD_S];
 const woodsWater = (l, cx, cy) => ({ x0: l.x0 * TILE - cx, y0: l.y0 * TILE - cy, w: (l.x1 - l.x0 + 1) * TILE, h: (l.y1 - l.y0 + 1) * TILE });
 export function drawLiquidsBack(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids || !r.liquids.length) return;
-  for (const l of r.liquids) { if (l.look !== 'woods') { if (l.kind !== 'lava') { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE;   // the depth of it lies BEHIND everyone: a swimmer or a wader is never lost in his own room
+  for (const l of r.liquids) { if (l.look === 'deep') { deepBack(ctx, l, cx, cy); continue; } if (l.look !== 'woods') { if (l.kind !== 'lava') { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE;   // the depth of it lies BEHIND everyone: a swimmer or a wader is never lost in his own room
       veil(ctx, x0, y0 + 2, w, h - 2, '#152850', 10); veil(ctx, x0, y0 + 6, w, h - 6, '#060a1c', 5); } continue; }
     const { x0, y0, w, h } = woodsWater(l, cx, cy), [WW, WS] = inkOf(l), wade = !!l.wade, b1 = wade ? 6 : Math.max(6, Math.round(h * 0.3)), b2 = wade ? 11 : Math.max(b1 + 4, Math.round(h * 0.64));
     ctx.fillStyle = WW[0]; ctx.fillRect(x0, y0 + 2, w, h - 2);
@@ -682,6 +683,7 @@ export function drawLiquidsBack(ctx, cx, cy) {
 export function drawLiquids(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids.length) return;
   for (const l of r.liquids) {
+    if (l.look === 'deep') { deepFace(ctx, l, cx, cy); continue; }   // painted at the bake: src/deepwater.js
     if (l.look === 'woods') {   // over everyone: the lit surface, wavering in runs of six, and the ripples drifting with the stream
       const { x0, y0, w, h } = woodsWater(l, cx, cy), WS = inkOf(l)[1];
       ctx.fillStyle = WS[2]; ctx.fillRect(x0, y0, w, 1); ctx.fillStyle = WS[1]; ctx.fillRect(x0, y0 + 1, w, 1);   // one level crest, the whole river long
