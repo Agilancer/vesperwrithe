@@ -6,6 +6,7 @@ import { WAVE, flagWork } from './flags.js';
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
 import { armScenario, updateScenario, drawScenario } from './scenario.js';
+import { prologue } from './prologue.js';
 import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force, touchUI } from './input.js';
 import { ROOMS, TILE, T, flightAt } from './rooms.js';
@@ -425,7 +426,7 @@ function loop(now) {
   while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; if (G.swapped) { G.swapped = false; acc = 0; last = performance.now(); break; } }   // (a room is built on the tick he comes into it: that time is not owed, or the view would leap through the wall instead of going)
   if (n >= 5 || acc < 0) acc = 0; if (n) { render(); flagWork(); }   // (flags' frames built after a frame where the browser has no idle time to give)
 }
-function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it is kept in, new or taken up again, and its name
+function start(slot = 0, fresh = false, name = '', told = false) {   // a journey: the slot it is kept in, new or taken up again, and its name
   useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
   const secret = fresh ? applySecret(G.save, name) : null;   // a name that starts the journey otherwise (src/secrets.js)
   unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else if (secret && secret.room) warpTo(secret.room); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
@@ -438,6 +439,7 @@ function start(slot = 0, fresh = false, name = '') {   // a journey: the slot it
     const id = Q.get(slot);
     if (id && Object.hasOwn(WEAPONS, id)) { grant(id, true); equip(slot, id); }
   }
+  if (Q.has('prologue') || (told && fresh && !secret)) prologue(Q.get('prologue') || '');   // how he came to be here, as Lord Velscour tells it (src/prologue.js)
   if (Q.has('ending')) beginEnding(Q.get('ending'));   // the end on its own, for trying it
   beginPlay();
 }
@@ -460,7 +462,7 @@ async function boot() {
   // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
   music('title');   // waits for the first touch or key (unlock) and starts with it
-  titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name)); last = performance.now(); requestAnimationFrame(titleLoop);
+  titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name, true)); last = performance.now(); requestAnimationFrame(titleLoop);
   window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; }, go: (...a) => goRoom(...a), bare: () => render(true), carry: (id) => { const e = G.ents.find((q) => q.type === 'warp'); if (e) startWarp(e, id); } };
   try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
   // Vespers remains available from a direct ?lords=vespers link.
