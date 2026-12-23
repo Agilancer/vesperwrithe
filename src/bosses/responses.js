@@ -272,7 +272,7 @@ function canStart(e,F){
  if(e.area==='mirrors')return !/^(approach|recover|toGlass)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&abs(F.dx(e))>72&&!(e.ring&&e.ring.length)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
  // the Chimera answers only while it waits (its idle and walk play then; its run is the charge), with none of its fire in the air
  if(e.area==='menagerie')return neutral.test(e.anim)&&e.anim!=='run'&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
- if(e.area==='chapel')return /^(hover|drift)$/.test(e.state)&&!e.harmless;   // (by what she does: her clips have other names once she is hollow)
+ if(e.area==='chapel')return (neutral.test(e.anim)||/^(hover|drift)$/.test(e.state))&&!e.harmless;   // (by what she does: her clips have other names once she is hollow)
  return neutral.test(e.anim)&&!e.harmless
 }
 export function respond(e,F,rect){
