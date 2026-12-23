@@ -108,7 +108,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `hall`, `armoury`, `cloister`, `keep`), on the knights' own rig through `tools/art/bosses/_panoply.mjs`, and is judged from `node tools/boss_sheets.mjs <out dir> <area>
   [<base revision>]`, which films the real fight and lays out the lineup, the arena, every frame with its boxes, and
   each move's playback. Bake one boss with `node tools/bake_packs.mjs boss_<area>`. Balance is measured with `node tools/lord_bots.mjs <area>`
-  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). The Capstan Bull (`barbican`) was made
+  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). Every lord's arena is painted whole round its lord (`docs/CASTLE_ART_HANDOFF.md`, section 6, before you change one). The Capstan Bull (`barbican`) was made
   again at the owner's order, room and all, and his look is not to be changed; practice does not open his room (`?play=new&room=barbican_c`,
   walk left). A lord's walk is shown by the way he goes (`walkT` in `src/foes.js`: its cycle runs on his stride, read off its soles by `strideOf` in `src/assets.js`), and a
   walk's painter lifts each foot on its way FORWARD; see whether a planted foot slides with `node tools/foot_slip.mjs lords|hero|foes`.

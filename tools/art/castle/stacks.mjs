@@ -83,7 +83,7 @@ const R = {
     K.tint((a, b, z) => { if (b < 440 || b > 766 || (a > 480 && a < 800)) return 0; const d = min(hypot(a - 390, b - 590), hypot(a - 890, b - 590)), e = a < 640 ? (a > 112 && a < 288 ? abs(b - 662) : 99) : a > 944 && a < 1136 ? abs(b - 694) : 99; return -1.7 * clamp((d - 46) / 70) - (e < 22 ? 1.3 * clamp((22 - e) / 8) : 0); });
     LW.highDesk(K, cx, f, { z: 8 }); warm(B, cx, 610, 220, 1.6, { in: [420, f] }); warm(B, 560, 700, 120, 0.9, { in: [420, f] }); warm(B, 720, 700, 120, 0.9, { in: [420, f] }); LW.chained(K, [[506, 32, 300, 1], [532, 32, 420, 2], [752, 32, 360, 3], [776, 32, 250, 4]]);
     // his shelf walls, full to the last inch
-    more(B, (T) => { bookcase(T, 18, 110, 34, 650, { z: 14, n: 2, seed: 71 }); bookcase(T, 1170, 1262, 34, 684, { z: 14, n: 2, seed: 72 }); });
+    more(B, (T) => { bookcase(T, 18, 110, 34, 650, { z: 14, n: 2, seed: 71 }); bookcase(T, 1170, 1262, 34, 684, { z: 14, n: 2, seed: 72 }); T.tint((a, b) => ((a < 112 || a > 1168) && b > 380 ? -1.7 * clamp((b - 380) / 70) : 0)); });
     sheets(K, [[330, 1], [352, 4], [470, 2], [560, 1], [716, 3], [742, 1], [806, 2], [930, 4], [1010, 1]], f); B.dusk(16, 1264, 32, 120, 1.2); return fin(B, air); },
   // the Wicket: the last of the chapel's side, an arch on the deep stacks, the clerk's counter with his pigeonholes behind him
   stacks_1s(r) { const B = mason(r, { seed: 11 }), { K, P } = B, f = 368, air = { motes: [[40, 600, 60, 340, 16]], moths: [[164, 150]] };
