@@ -7,7 +7,7 @@ import { own, play, rest, begin, hover, slow, set, puff, glow } from './_own.js'
 const BALL = set('imp', 'ball', 16), GUST = set('imp', 'gust', 6), TONGUE = [12, -30, 44, 15], LICK = [12, -28, 22, 13];
 const dirOf = (vx, vy) => (((Math.round((Math.atan2(vy, vx) / Math.PI) * 4) % 8) + 8) % 8) * 2;
 export default own('imp', {
-  ring: 'flap', guard: { odds: 0.32, r: 74 },
+  wide: 23, ring: 'flap', guard: { odds: 0.32, r: 74 },
   init(e) { e.sd = Math.random() < 0.5 ? -1 : 1; },
   each(e, F) { const a = e.state === 'attack' && F.frame(e) < 6, b = e.state === 'breath' && F.frame(e) > 6 && F.frame(e) < 11; glow(e, F, e.x + e.face * (b ? 26 : -8), e.y - (b ? 20 : 32), a || b, b); },
   ev(e, F, v, x, y) {

@@ -16,6 +16,8 @@ function wing(sp, k = 1) {
   return { f: wingForm(out, bones, 0.4), bone: onBone(bones, 0.9) };
 }
 // p: h how high its hip hangs, wg: [lift, sweep] of the wings, sp their spread, fold: 0..1 drawn round it, fi: the fire in the near fist, ck: cheeks full
+// the fire at its lips: a wedge that swells and draws in again to run into the tongue; its open end has no outline, and is torn
+const flare = (a, w) => 1.2 + S(Math.min(1, (a + 2) / 9) * 2.5) * (w & 1 ? 1.7 : 2.6) + ((a * 3 + w * 5) % 4 === 0 ? 0.6 : 0);
 export const paint = (st, f, p) => {
   const c = clay(st), yaw = p.yaw ?? 30, h = p.h ?? 10.5, Y = at3(yaw, p.x || 0), hip = Y([0, -h, 0]), T = frame3(hip, [yaw, p.lean ?? 14, 0]), hd = p.hd || [0, 0, 0], HF = frame3(T.p([1.2, -8.4, 0]), [yaw + (hd[0] || 0) + 8, hd[1] || 0, hd[2] || 0]), mo = p.mo || 0, ck = p.ck || 0, wg = p.wg || [10, 0], fold = p.fold || 0;
   const yv = (v) => go(turn3([yaw]), v);
@@ -41,9 +43,10 @@ export const paint = (st, f, p) => {
   const Q = arm(1, p.aN || [5.4, 6.4, 1.6], 14), at = [R(Q.B[0] + st.frame.ox), R(Q.B[1] + st.frame.oy)];
   const { box } = c.bake();
   if (p.fi) st.part((L) => { const [x, y] = at, n = p.fi, ph = n * 5; blaze(L, [[x, y + 1, 0, 6 + n * 3.4, 2 + n * 0.9, ph, p.fd ?? 0], ...(n > 1.4 ? [[x - 2, y + 1, 0, 4 + n * 2, 1.4 + n * 0.5, ph + 2, -20], [x + 2, y + 1, 0, 4 + n * 2, 1.4 + n * 0.5, ph + 4, 20]] : [])], FIRE, {}); });
-  if (p.blow) st.part((L) => { const q = HF.p([6, -1.2, 0]), x = R(q[0] + st.frame.ox), y = R(q[1] + st.frame.oy); const w = p.blow; for (let a = -2; a <= 7; a++) { const hw = 1.2 + (a + 2) * (w & 1 ? 0.24 : 0.36) + ((a * 3 + w * 5) % 4 === 0 ? 0.6 : 0); for (let b2 = -5; b2 <= 5; b2++) { const d = Math.abs(b2 + 0.2) / hw; if (d <= 1) L.px(x + a, y + b2, FIRE[d < 0.36 ? 5 : d < 0.72 ? 4 : 3]); } } });
+  if (p.blow) st.part((L) => { const q = HF.p([6, -1.2, 0]), x = R(q[0] + st.frame.ox), y = R(q[1] + st.frame.oy); const w = p.blow; for (let a = -2; a <= 7; a++) { const hw = flare(a, w); for (let b2 = -5; b2 <= 5; b2++) { const d = Math.abs(b2 + 0.2) / hw; if (d <= 1) L.px(x + a, y + b2, FIRE[d < 0.36 ? 5 : d < 0.72 ? 4 : 3]); } } });
   if (p.lick) st.part((L) => { const q = HF.p([8, -0.8, 0]), x = R(q[0] + st.frame.ox), y = R(q[1] + st.frame.oy); blaze(L, [[x, y + 1, 0, 3 + p.lick * 2, 1 + p.lick * 0.4, p.lick * 3, 24]], FIRE, {}); });
-  return { body: p.body || box, keep: (q) => q === FIRE[5] || q === FIRE[4] || q === IV[5] };
+  const after = p.blow ? (L) => { const q = HF.p([6, -1.2, 0]), x = R(q[0] + st.frame.ox), y = R(q[1] + st.frame.oy), w = p.blow; for (let b2 = -3; b2 <= 3; b2++) for (let a = 5; a <= 9 + w + ((b2 * 5 + w * 3 + 40) % 4); a++) { const hw = Math.max(1.9, flare(a, w)), d = Math.abs(b2 + 0.2) / hw; if (d <= 1) L.d[(y + b2) * L.w + x + a] = FIRE[d < 0.36 ? 5 : d < 0.72 ? 4 : 3]; } } : undefined;
+  return { after, body: p.body || box, keep: (q) => q === FIRE[5] || q === FIRE[4] || q === IV[5] };
 };
 // a beat: the wings go down hard and come up loose, and it rises as they go down
 const BEAT = [[34, 1, 0.9], [6, 1, 0.2], [-30, 0.9, -0.6], [-8, 0.72, 0.1]];
