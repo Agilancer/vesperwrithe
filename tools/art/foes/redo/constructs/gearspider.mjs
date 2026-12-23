@@ -7,11 +7,11 @@ export const K = { w: 10, h: 20, back: -90 };
 const wheel = (r, n, h) => { const T = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU; T.push(box([Math.cos(a) * (r + 0.5), S(a) * (r + 0.5), 0], [1.2, 1.05, h], 0.2, [0, (a * 180) / Math.PI, 0])); } return join(0.1, (x, y, z) => Math.max(Math.hypot(x, y) - r, Math.abs(z) - h) - 0.05, ...T); };
 const BIG = wheel(7.6, 12, 1.5), SMALL = wheel(3, 7, 1.1);
 const spokes = (r, n) => ({ x, y, z }) => { const d = Math.hypot(x, y), a = Math.atan2(y, x); if (d > r + 0.1) return 1; if (d > r - 1.9) return 0; if (d < r * 0.3) return { R: GD, d: 1 }; if (d < r * 0.42) return -2; return (((a / TAU) * n + 20) % 1) < 0.36 ? 0 : { c: CO[0] }; };
-const HX = [5.6, 3.6, 1.6, -0.4], REST = [29, 4, -10, -21], FAR = [-11, -7, 4, 5], SET = [2.4, 2.4, 2.4, 2.4];
+const HX = [5.6, 3.6, 1.6, -0.4], REST = [29, 10, -10, -21], FAR = [-11, -7, 4, 5], SET = [2.4, 2.4, 2.4, 2.4];
 // p: x, h body's height; nod nose up is under 0, lean, yaw; spin the wheel (rad); wh [x, y] where the wheel stands from the body; jw calipers open 0..1; f(i, s) -> [x, y, z?] each foot; lit the lenses 0..2; hd [turn, nod]; dead; l1, l2 the bones
 export const paint = (st, f, p) => {
   const c = clay(st), yaw = p.yaw ?? 20, MY = turn3([yaw]), h = p.h ?? 9.4, Y = at3(yaw, p.x || 0), at = Y([0, -h, 0]), T = frame3(at, [yaw, p.nod || 0, p.lean ?? 8]), lit = p.lit ?? 1, sp = ((p.spin || 0) * 180) / Math.PI;
-  const leg = (i, s) => { const v = (p.f && p.f(i, s)) || [REST[i], 0], A = T.p([HX[i], -1.4, s * 2.6]), FT = Y([v[0] + (s < 0 ? (p.fo || FAR)[i] : 0), v[1] - 0.5, s * (v[2] ?? 9)]), n = p.up && !i ? go(MY, [1, 0.3, s * 0.3]) : go(MY, [Math.sign(REST[i]) * (p.out ?? 0.3), p.bend ?? -1, s * 0.3]), q = limb(c, A, FT, [p.l1 ?? 12, p.l2 ?? 20], n, [1.15, 0.95, 0.5], { R: s < 0 || i === 1 || i === 2 ? CO : BR, d: s < 0 ? (p.up && !i ? 0 : -2) : i === 1 || i === 2 ? -1 : 0, th: STUFF.metal, id: s < 0 ? 1 + i : 20 + i, grow: 1 });
+  const leg = (i, s) => { const v = (p.f && p.f(i, s)) || [REST[i], 0], A = T.p([HX[i], -1.4, s * 2.6]), FT = Y([v[0] + (s < 0 ? (p.fo || FAR)[i] : 0), v[1] - 0.5, s * (v[2] ?? 9)]), n = p.up && !i ? go(MY, [1, 0.3, s * 0.3]) : go(MY, [Math.sign(REST[i]) * (i === 1 && !p.fo ? 0.75 : p.out ?? 0.3), p.bend ?? -1, s * 0.3]), q = limb(c, A, FT, [p.l1 ?? 12, p.l2 ?? 20], n, [1.15, 0.95, 0.5], { R: s < 0 || i === 1 || i === 2 ? CO : BR, d: s < 0 ? (p.up && !i ? 0 : -2) : i === 2 ? -1 : 0, th: STUFF.metal, id: s < 0 ? 1 + i : 20 + i, grow: 1 });
     if (s > 0 && (i === 0 || i === 3)) c.body({ f: ball([0, 0, 0], 1.55), at: q.J, mid: [0, 0, 0], r: 2, R: GD, d: s < 0 ? -2 : 0, th: STUFF.metal, id: (s < 0 ? 1 : 20) + i });
     const u = q.B.map((a, k) => a - q.J[k]), l = Math.hypot(...u) || 1, w = u.map((a) => (a / l) * (p.up && !i ? -6.4 : -3)); c.body({ f: bar(w, [0, 0, 0], 0.95, 0.35), at: q.B, mid: w.map((a) => a / 2), r: 4.4, R: IR, d: p.up && !i ? 1 : s < 0 ? -2 : 0, th: STUFF.metal, id: (s < 0 ? 1 : 20) + i }); };
   const order = [1, 2, 0, 3];
@@ -35,7 +35,7 @@ const gait = (t, R = 5.4, L = 5) => (i, s) => { const q = stride(t + ((i + (s > 
 const all = (g) => (i, s) => g(i, s), sh = (dx, y = 0, k = 1) => (i) => [REST[i] * k + dx, y];
 const p2 = (o) => o.vee;
 // the fore pair up in the air, the rest braced
-const threat = (a, b, o = {}) => ({ nod: -26, h: 12.4, x: -1, lean: 12, f: (i, s) => (i === 0 ? [a[0] + (s < 0 ? (p2(o) ? 13 : 3) : 0), a[1] - (s < 0 ? 1 : 0), s * 6] : i === 1 ? [b[0], b[1]] : [REST[i] * 0.92 - 1, 0]), jw: 1, lit: 2, up: 1, fo: SET, ...o });
+const threat = (a, b, o = {}) => ({ nod: -26, h: 12.4, x: -1, lean: 12, f: (i, s) => (i === 0 ? [a[0] + (s < 0 ? (p2(o) ? 13 : -6) : 0), a[1] - (s < 0 ? 1 : 0), s * 6] : i === 1 ? [b[0], b[1]] : [REST[i] * 0.92 - 1, 0]), jw: 1, lit: 2, up: 1, fo: SET, ...o });
 const folded = (o = {}) => ({ h: 7.4, x: -3, wh: [11.4, -2.4], wd: 1, wz: 11, f: (i, s) => [[25, 5, -8, -15][i], 0, 8], l1: 10, l2: 14.4, out: 0.6, jw: 0, hd: [0, 20], fo: SET, ...o });
 const TABLE = {
   idle: { loop: true, keys: [[16, { spin: 0 }], [6, { spin: 0.18, h: 10.4, jw: 0.5 }], [14, { spin: 0.18, h: 10, jw: 0, hd: [16, 0] }], [6, { spin: 0.36, h: 10.6, f: (i, s) => (i === 0 && s > 0 ? [17, -5] : [REST[i], 0]) }], [10, { spin: 0.36, hd: [8, 0] }]] },
@@ -47,7 +47,7 @@ const TABLE = {
   stab: { hit: { 0: [6, -30, 28, 30], 1: [8, -14, 28, 14] }, sfx: { 0: 'swing', 1: 'clang' }, go: { 0: 2 }, keys: [[3, threat([29, -14], [17, -2], { nod: -6, x: 2, h: 11 })], [5, threat([33, 0], [18, 0], { nod: 14, x: 3, h: 8.6 })], [12, threat([33, 0], [18, 0], { nod: 16, x: 3, h: 8, lit: 1, jw: 0.3 })], [6, threat([28, -5], [14, 0], { nod: 6, x: 1, h: 9.4, lit: 1, jw: 0 })], [6, {}]] },
   // flat to the floor with its legs folded over it: only the wheel
   guard: { sfx: { 0: 'tick' }, keys: [[3, { h: 8, lean: 14 }], [3, folded({ wh: [1.6, -13], wz: 6, spin: 0.05, h: 8 })], [11, folded({ spin: 0.1 })], [11, folded({ spin: 0.3, h: 6 })], [3, folded({ wh: [1.6, -13], wz: 6, spin: 0.4, h: 8 })], [3, { h: 9 }]] },
-  jolt: { sfx: { 0: 'tick' }, keys: [[4, folded({ x: -2, spin: 1.1, h: 5.4, nod: -8 })], [5, folded({ x: -1, spin: 1.6, h: 6.4 })], [4, { h: 9 }]] },
+  jolt: { sfx: { 0: 'tick' }, keys: [[4, folded({ x: -2, spin: 1.1, h: 5.4, nod: -8 })], [5, folded({ x: -1, spin: 1.6, h: 6.4 })], [3, folded({ wh: [1.6, -13], wz: 6, spin: 1.8, h: 8 })], [3, { h: 9 }]] },
   hurt: { keys: [[4, { x: -1, h: 13, nod: -20, lean: 4, jw: 1, spin: 0.6, f: (i, s) => [REST[i] * 0.9, i === 0 ? -10 : i === 1 && s > 0 ? -5 : 0] }], [6, { h: 9, nod: 5, spin: 0.9, jw: 0.4 }]] },
   jump: { keys: [[4, { h: 7, f: sh(0, 0, 1.1) }], [6, { h: 14, nod: -16, f: sh(-3, 0, 0.72), spin: 0.4 }], [6, { h: 13, nod: 6, f: (i) => [REST[i], [-6, -3, -3, -5][i]], spin: 0.8 }]] },
   land: { sfx: { 0: 'tick' }, keys: [[4, { h: 6.4, nod: 4, f: sh(0, 0, 1.14) }], [6, { h: 9.6 }]] },

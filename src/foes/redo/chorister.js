@@ -17,7 +17,7 @@ export default own('chorister', {
   raise(e, F) { slow(e, F, 0.8); if (F.done(e)) { play(e, F, 'clap'); e.vx = e.face * 2.6; } },
   clap(e, F) { e.vx *= 0.84; e.vy *= 0.8; F.move(e); if (F.done(e)) rest(e, F, F.irnd(80, 120)); },
   free(e, F) {
-    const p = F.p, d = Math.abs(F.dx(e)), s = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + s * 120, p.y - 14, 0.04, 0.8); const go = e.vx * (Math.sign(F.dx(e)) || 1), w = go > (e.anim === 'walk' ? 0.2 : 0.6) ? 'walk' : 'idle'; if (e.anim !== w) F.anim(e, w); F.face(e);
+    const p = F.p, d = Math.abs(F.dx(e)), s = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + s * 120, p.y - 14, 0.04, 0.8); const go = e.vx * (Math.sign(F.dx(e)) || 1), w = go > (e.anim === 'walk' ? 0.2 : 0.6) && (d > 136 || e.anim === 'walk') ? 'walk' : 'idle'; if (e.anim !== w) F.anim(e, w); F.face(e);
     if (e.cd > 0 || d > 200 || !F.seen(e, 4)) return;
     if (e.ncd <= 0 && p.onGround && begin(e, F, 'walk', 'melee', 300, F.irnd(560, 780))) { e.state = 'near'; return; }
     begin(e, F, 'sing', 'ranged');

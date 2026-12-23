@@ -2,7 +2,7 @@
 // musket, fires a ball straight across, and then has to wind itself up again by its own key. New:
 //   charge  bayonet: it draws the musket back to its hip and sinks on its knees, the key racing; then the whole of it goes in behind the
 //           point. Step back out of its length; run down, it hangs there on its own bayonet arm
-//   guard   port arms, the musket upright in both fists: one light blow rings on it
+//   guard   sunk behind the musket, held slantwise out in both fists: one light blow rings on it
 import { own, play, rest, begin, set } from './_own.js';
 const BALL = set('clocksoldier', 'ball', 2), BRASS = ['#6d3b37', '#c18b4a', '#ffe49a'];
 export default own('clocksoldier', {
