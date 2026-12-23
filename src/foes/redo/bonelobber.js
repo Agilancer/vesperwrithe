@@ -38,6 +38,6 @@ export default own('bonelobber', {
     // eighty to a hundred and fifty off, and never long in one spot
     if (d > 150) { if (F.walk(e, 0.55)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle'); return; }
     if (e.drT > 0) { e.drT--; if (F.step(e, e.drD * e.face * 0.5)) { e.drT = 0; if (d < 80) e.cd = Math.min(e.cd, 20); } if (!e.drT) { F.anim(e, 'idle'); e.drCd = F.irnd(14, 40); } return; }
-    if (e.drCd > 0) { e.drCd--; return; } e.drD = d < 80 || (d < 130 && Math.random() < 0.6) ? -1 : 1; e.drT = F.irnd(24, 44); F.anim(e, 'walk');
+    if (e.drCd > 0) { e.drCd--; return; } e.drD = d < 80 || (d < 130 && Math.random() < 0.6) ? -1 : 1; e.drT = F.irnd(24, 44); F.anim(e, e.drD < 0 ? 'back' : 'walk');
   },
 });

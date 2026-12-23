@@ -16,7 +16,7 @@ export default own('lectern', {
   rouse(e, F) { if (F.done(e)) { play(e, F, 'soar'); e.y0 = e.y; e.set = 0; } },
   // up and over to where he is; where he is when it stops is where it comes down
   soar(e, F) {
-    const d = F.p.x - e.x, y = Math.min(e.y0, F.p.y) - UP; if (!e.set) { if (Math.abs(d) > 4) e.face = d > 0 ? 1 : -1; e.vx = F.clamp(d * 0.09, -3, 3); hang(e, F, y, 3.4); if ((Math.abs(d) < 12 && e.y - y < 10 && e.tm > 16) || e.tm > 80) { e.set = 1; F.sfx('creak'); F.telegraph(e, 'glint', 14, { hold: false, tip: [-8, -6, 16, 8] }); } return; }
+    const d = F.p.x - e.x, y = Math.min(e.y0, F.p.y) - UP; if (!e.set) { if (Math.abs(d) > 4) e.face = d > 0 ? 1 : -1; e.vx = F.clamp(d * 0.09, -3, 3); hang(e, F, y, 3.4); if ((Math.abs(d) < 12 && e.y - y < 10 && e.tm > 16) || e.tm > 80) { e.set = 1; F.anim(e, 'hang'); F.sfx('creak'); F.telegraph(e, 'glint', 14, { hold: false, tip: [-8, -6, 16, 8] }); } return; }
     e.vx = 0; hang(e, F, y, 1); if (++e.set > 16) { play(e, F, 'drop'); e.vy = 1; }
   },
   drop(e, F) { e.vx = 0; if (!e.hd && F.strike(e, FOOT, F.st(e).atk)) e.hd = true; if (!e.ground && e.tm < 90) return; const was = e.hd; play(e, F, 'thud'); e.hd = was; F.shake(4); F.debris(e.x, e.y - 3, 6, F.st(e).bits); for (const d of [-14, 14]) F.spawnFx('dust', e.x + d, e.y); },
