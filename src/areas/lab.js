@@ -117,7 +117,7 @@ const ROOM = {
     K.air(1, 2, 38, 47).solid(1, 23, 14, 24).solid(28, 23, 38, 24).solid(1, 36, 20, 37); flight(K, 32, 47, 12, -1); flight(K, 15, 35, 13, 1); deck(r, K, 15, 27, 23);
     K.candles(48, 7, 36); K.candles(23, 6, 33);
     K.ent('chest', 4, 36, { item: 'gold', id: r.id });
-    K.foe('homunculus', 33, 23);
+    K.foe('homunculus', 29, 23);
   },
   // SET PIECE. The Condenser: the long way round between the herb loft and the Flue's top, four flights down round the one great
   // glass worm.
