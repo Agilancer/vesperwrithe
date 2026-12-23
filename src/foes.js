@@ -779,8 +779,8 @@ export function updateFoes(onDown) {
     }
     if (!e.untargetable && ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
     if (!e.boss && !e.scen && G.tick < (G.graceT || 0)) { e.at--; e.t--; continue; }   // the first moment in a room (src/world.js enterRoom): none moves or touches him yet, though he may strike
-    if (afflictTick(e) || e.dead || e.dying) continue;   // burning, poisoned, frozen solid or stone (src/afflict.js)
-    if (e.stun > 0) { e.stun--; continue; } if (e.slow > 0 && (e.slow--, e.boss ? G.tick % 5 === 0 : G.tick & 1)) continue;   // a lord wades a fifth slower, a foe half
+    if (afflictTick(e) || e.dead || e.dying) { if (e.boss && !e.dead && !e.dying) e.at--; continue; }   // burning, poisoned, frozen solid or stone (src/afflict.js)
+    if (e.stun > 0) { e.stun--; if (e.boss) e.at--; continue; } if (e.slow > 0 && (e.slow--, e.boss ? G.tick % 5 === 0 : G.tick & 1)) { if (e.boss) e.at--; continue; }   // a lord wades a fifth slower, a foe half (a lord's picture waits with him: his moves count from it, and a tick skipped was a blow that never landed)
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;
     if (e.tech && (e.mv || e.reel > 0)) { e.tech = null; e.tg = null; F.releaseToken(e); e.nextTech = e.t + 96; }
     const hpBefore = G.save.hp;

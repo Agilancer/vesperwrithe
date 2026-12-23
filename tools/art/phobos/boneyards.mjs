@@ -18,6 +18,7 @@ import { bole, limb, flare, pits } from './perch.mjs';
 import { hearth, ledgers, strongbox } from './barbican.mjs';
 import { FBRICK as SOOTED } from './ember.mjs';
 import * as Y from './graveyard.mjs';
+import { wardensYard } from './wardensyard.mjs';
 import { WALLF, TRIMF, NEARF, DEEPF, OLD, TOMB, FL, FLD, CLAY, FREE, GL } from './graveyard.mjs';
 const { sin, cos, exp, abs, max, min, floor, ceil, round, sqrt, hypot, PI } = Math, LS = E.lampstone, FS = E.firestone, box = (cx, cy, r) => [cx - r, cy - r, cx + r, cy + r];
 
@@ -294,7 +295,7 @@ const cell = (o) => (r) => { const f = 368, B = new Mason(r, { ...S0, ...o.S }),
 const vaults = (K, top, xs, spring = 214) => { for (let i = 0; i < xs.length - 1; i++) vault(K, xs[i], xs[i + 1], spring, top + 28, top, { mt: WALLF, trim: TRIMF, stop: 10 }); for (const x of xs.slice(1, -1)) pier(K, x, spring - 2, 368, 18, { mt: TRIMF }); };
 const Q = (cx, foot, w, h, n, p = 0.5) => ({ ...hole(cx, foot, w, h, p), n });
 
-const ROOM = { boneyards_1: lychGate, boneyards_2: lychRow, boneyards_3: charnelGate, boneyards_4: hearseArch, boneyards_5: posternYard, boneyards_6: yewWalk, boneyards_7: boneHole, boneyards_8: oldCrypt, boneyards_9: range, boneyards_a: sunkenWay, boneyards_b: terrace, boneyards_c: pyreHouse, boneyards_d: bellTower,
+const ROOM = { boneyards_f: (r) => wardensYard(r, { Mason, yard, soil, air, amber, spade, pits, tablet }), boneyards_1: lychGate, boneyards_2: lychRow, boneyards_3: charnelGate, boneyards_4: hearseArch, boneyards_5: posternYard, boneyards_6: yewWalk, boneyards_7: boneHole, boneyards_8: oldCrypt, boneyards_9: range, boneyards_a: sunkenWay, boneyards_b: terrace, boneyards_c: pyreHouse, boneyards_d: bellTower,
   // the Warden's lodge: a fire, his tools, the book of the rows, one chair
   boneyards_e: cell({ top: 32, light: (B, K) => { amber(K, 150, 86, 236, { r: 140, k: 1.2 }); }, wall: (B, K, P, f) => { hearth(B, 562, f, 58, 54, { top: 240, r: 150, near: NEARF, trim: TRIMF }); for (const g of B.late0) g(); K.slab([[513, 238], [532, 216], [592, 216], [611, 238]], TRIMF, { z: 7, bev: 3, h: 4, t: (a, b) => ((b - 216) % 9 === 8 ? -1 : 0) }); K.slab(quad(509, 236, 106, 6), TRIMF, { z: 12, bev: 2, h: 3 }); K.slab(quad(530, 212, 64, 5), TRIMF, { z: 10, bev: 1.6 }); for (let i = 0; i < 4; i++) spade(K, 34 + i * 14, f, 4 - (i % 2) * 7); lampShelf(K, 26, 90, 262, 3, { gap: 0 }); Y.columbarium(K, 330, 70, 9, 2, { w: 28, h: 36, z: -8 }); table(K, 196, f, 84, 30); ledgers(K, 208, f - 31, 44, 3, 14); tablet(K, 560, 162, 84, 22, { word: ['ROW BY ROW'] }); K.after.push((I) => { for (let y = 286; y < 350; y++) for (let x = 486; x < 498; x++) { const i = FS.indexOf(I.get(x, y)); if (i > 0 && (y < 344 || (y >> 1) % 3 === 0)) I.px(x, y, IR[clamp(i - 1, 1, 4)]); } }); }, goods: (B, K, P, f) => { stool(P, 176, f); } }),
   // his strongroom: every lantern the watch ever handed in, and the thing he took from the last of them

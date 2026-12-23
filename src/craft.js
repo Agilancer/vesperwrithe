@@ -284,17 +284,6 @@ export function masonry(g,r,sx){
         }
       }
     }
-    if(r.id==='boneyards_f'){
-      // A sunken capstone interrupts the third exposed fork under the crypt.
-      for(let z=0;z<27;z++){
-        const b=971-Math.min(z*3,28),w=47+Math.min(z*6,56);
-        fill(b,773+z,w,1,ink);
-        if(z>1)fill(b+3,773+z,w-6,1,z<6?mid:lo)
-      }
-      fill(966,779,68,2,mid);fill(977,777,27,1,hi);
-      beam(998,776,990,785,2,ink);beam(990,785,995,795,2,ink);
-      fill(958,791,22,2,ink);fill(1006,786,23,1,mid)
-    }
     // Trace the inside corners and soffits against the collision contour.
     // Leave passage doors, hatch actuators and kick shafts untouched.
     if(r.ledges)for(let j=2;j<H-2;j++)for(let i=7;i<=32;i++){
