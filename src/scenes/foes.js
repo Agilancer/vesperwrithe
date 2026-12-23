@@ -4,7 +4,7 @@ export const FOES = [
   // ---- the Undercroft: there is a line
   { id: 'f_queue', room: 'undercroft_q', at: [66, 23], flat: 1, who: { A: { foe: 'walker', at: 2, face: 1 }, B: { foe: 'mourner', at: 52, face: 1 }, C: { foe: 'guard', at: 104, face: 1 }, D: { foe: 'walker', at: 156, face: 1 } }, mid: 30, script: (K) => { const { S, wait } = K, A = K.by('A'), B = K.by('B'), C = K.by('C'); return [
     K.start(20), S('WHAT IS THIS?'), wait(14), K.turn('A'), wait(10), A('IT IS THE END OF THE QUEUE.'), S('FOR WHAT?'), A('SUPPER.'), wait(14), S('IS IT MOVING?'), wait(16), A('IT MOVED ONCE. THERE WAS CHEERING.'), wait(24), S('WHAT ARE THEY SERVING?'), wait(10), K.turn('B'), B('WE ARE HOPING FOR LEGS.'), wait(16), S('I AM ONLY GOING THROUGH THAT DOOR.'), wait(30), K.turn('C'), K.turn('D'), wait(30),
-    C('HE WANTS TO GO IN FRONT.'), B('IN FRONT OF US?'), A('THERE ARE PEOPLE HERE WHO DIED WAITING.'), wait(14), S('I AM NOT HERE FOR THE SUPPER.'), B('THAT IS WHAT THEY ALL SAY.'), wait(10), A('LOOK AT HIS LEGS.', null, { small: true }), wait(60), C('…PERHAPS HE IS THE SUPPER.'), wait(40), B('THEN HE CAN CERTAINLY GO IN FRONT.'), wait(24), S('I AM MOSTLY GRISTLE.'), wait(10), K.loose('A', 'B', 'C', 'D'),
+    C('HE WANTS TO GO IN FRONT.'), B('IN FRONT OF US?'), A('THERE ARE PEOPLE HERE WHO DIED WAITING.'), wait(14), S('I AM NOT HERE FOR THE SUPPER.'), B('THAT IS WHAT THEY ALL SAY.'), wait(10), A('LOOK AT HIS LEGS.', null, { small: true }), wait(60), C('…PERHAPS HE IS THE SUPPER.'), wait(40), B('THEN HE CAN CERTAINLY GO IN FRONT.'), wait(50), K.loose('A', 'B', 'C', 'D'),
   ]; } },
 
   // ---- the Royal Chapel: they are one short
@@ -71,9 +71,9 @@ export const FOES = [
   ]; } },
 
   // ---- the Oubliette: there is a form
-  { id: 'f_form', room: 'oubliette_8m', at: [20, 23], stay: { T: null, A: 'MIND THE STEP, SIR.' }, who: { T: { prop: 'papers', at: 6, front: 1 }, A: { foe: 'turnkey', at: 42, safe: 1 } }, man: -48, mid: 6, script: (K) => { const { S, wait } = K, A = K.by('A'); return [
+  { id: 'f_form', room: 'oubliette_8m', at: [20, 23], stay: { T: null, A: 'MIND THE STEP.' }, who: { T: { prop: 'papers', at: 6, front: 1 }, A: { foe: 'turnkey', at: 42, safe: 1 } }, man: -48, mid: 6, script: (K) => { const { S, wait } = K, A = K.by('A'); return [
     K.start(20), A('NAME?'), S('STRAKER.'), A('CRIME?'), S('NOT YET.'), wait(10), A('I SHALL PUT "PENDING". LENGTH OF STAY?'), S('ABOUT A MINUTE.'), A('WE DO NOT DO A MINUTE. WE DO "FOR EVER", OR THERE IS "FOR EVER, WITH A WINDOW".'), S('WHAT IS THE VIEW?'), A('THE OTHER ONES.'), wait(24), A('NEXT OF KIN?'), wait(110), S('NONE.', { small: true }), wait(50), A('NONE NOW, OR NONE EVER? IT IS TWO DIFFERENT BOXES.'), wait(80), S('NONE TWICE.', { small: true }), wait(100),
-    A('…I SHALL LEAVE THAT ONE BLANK, SIR.', null, { small: true }), wait(50), A('IN THE EVENT OF YOUR ESCAPE, WHO SHOULD BE TOLD?'), S('YOU.'), A('SIGN HERE. AND THERE. AND I SIGN THERE.'), wait(16), K.noise(0.3, 0.08, 3600, 2600, 4, 'bandpass'), wait(40), A('AND THAT IS ALL IN ORDER. "THE BEARER MAY GO WHEREVER HE LIKES."'), wait(60), A('…THAT WAS NOT THERE BEFORE.'), S('IT IS SIGNED.'), A('BY WHOM?'), wait(12), S('BY YOU.'), wait(60), A('SO IT IS. WELL, THEN. MIND THE STEP, SIR.'), wait(24),
+    A('…I SHALL LEAVE THAT ONE BLANK.', null, { small: true }), wait(50), A('IN THE EVENT OF YOUR ESCAPE, WHO SHOULD BE TOLD?'), S('YOU.'), A('SIGN HERE. AND THERE. AND I SIGN THERE.'), wait(16), K.noise(0.3, 0.08, 3600, 2600, 4, 'bandpass'), wait(40), A('AND THAT IS ALL IN ORDER. "THE BEARER MAY GO WHEREVER HE LIKES."'), wait(60), A('…THAT WAS NOT THERE BEFORE.'), S('IT IS SIGNED.'), A('BY WHOM?'), wait(12), S('BY YOU.'), wait(60), A('SO IT IS. WELL, THEN. MIND THE STEP.'), wait(24),
   ]; } },
 
   // ---- the Keep: he is announced
@@ -84,7 +84,7 @@ export const FOES = [
 
   // ---- the Throne Spire: the last two
   { id: 'f_last', room: 'spire_9x', at: [84, 23], duck: 0.24, stay: { A: 'WE ARE STILL LOOKING THE OTHER WAY, SIR.', B: null }, last: { A: { face: 1 }, B: { face: 1 } }, who: { A: { foe: 'shieldknight', at: 34, safe: 1 }, B: { foe: 'halberdier', at: 92, safe: 1 } }, mid: 20, script: (K) => { const { S, wait } = K, A = K.by('A'), B = K.by('B'); return [
-    K.start(14), wait(20), B('…IT IS HIM.', null, { small: true }), A('SAY IT, THEN.', null, { small: true }), B('YOU SAY IT.', null, { small: true }), wait(10), A('HALT?'), wait(16), S('NO.'), wait(20), A('HE SAID NO.', null, { small: true }), B('I HEARD.', null, { small: true }), wait(24), B('HOW MANY OF US HAVE YOU KILLED? BETWEEN HERE AND THE GATE?'), wait(40), S('ALL THE ONES WHO DID NOT ASK.'), wait(60),
+    K.start(14), wait(20), B('…IT IS HIM.', null, { small: true }), A('SAY IT, THEN.', null, { small: true }), B('YOU SAY IT.', null, { small: true }), wait(10), A('HALT?'), wait(16), S('NO.'), wait(20), A('HE SAID NO.', null, { small: true }), B('I HEARD.', null, { small: true }), wait(24), B('HOW MANY OF US HAVE YOU KILLED? BETWEEN HERE AND THE GATE?'), wait(40), S('ALL THE ONES WHO SAID HALT.'), wait(60),
     B('NOBODY HAS EVER GOT THIS FAR. WE DO NOT KNOW WHAT COMES NEXT.'), S('YOU COULD LOOK OVER THERE FOR A MINUTE.'), wait(40), A('…HE WOULD KNOW. THERE IS NOT A MARK ON US.'), wait(16), B('COULD YOU HIT HIM? NOT HARD. FOR THE LOOK OF IT.'), wait(20), K.step(-6), K.face(1), wait(8), K.sound('clang'), K.shake(5), K.act('A', 'hurt'), wait(40), A('OW!', null, { loud: 1, hold: 16 }), K.step(-40), K.face(1), S('IT LOOKS VERY GOOD.'), wait(20), B('THERE WERE NINE OF HIM.'), A('TEN.'), wait(50),
     B('SIR? WHEN IT IS DONE. DO WE JUST… STOP?', null, { small: true }), wait(70), S('YES.'), wait(80), A('OH, GOOD.', null, { small: true }), wait(30), K.turn('A', 1), K.turn('B', 1), wait(80),
   ]; } },

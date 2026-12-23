@@ -25,7 +25,7 @@ export const PEOPLE = [
   // ---- the high end of the Keep: she has stolen it
   { id: 'w_box', room: 'keep_9b', at: [28, 23], when: (s, seen) => seen('w_candles'), give: (s) => { s.gold = (s.gold || 0) + 3000; }, who: { C: { prop: 'crate', at: 34 }, B: { f: 'bettany', at: 4 } }, mid: 10, script: (K) => { const { S, wait } = K, B = K.by('B'); return [
     K.start(10), B('STRAKER! I HAVE DONE IT! I GOT ALL THE WAY TO THE TOP! I STOOD IN THE THRONE ROOM ITSELF!', 'talk'), S('AND YOU STOLE THE CROWN.'), B('HE WAS WEARING IT.'), S('THE SCEPTRE.'), B('HE WAS ASLEEP ON THAT.'), wait(16), S('WHAT DID YOU STEAL?'), wait(10), B('THIS.', 'talk'), wait(50), S('…THAT IS A BOX.'),
-    B('IT WAS STANDING ALL BY ITSELF AT THE FRONT OF THE BALCONY! WITH A LITTLE ROPE ROUND IT! IT MUST BE WORTH A FORTUNE!'), wait(20), S('WAS THERE ANYTHING ON IT?'), B('TWO FOOTPRINTS.'), wait(60), S('BETTANY. THAT IS THE CRUELLEST THING THAT ANYBODY HAS EVER DONE TO HIM.'), wait(12), B('IS IT?', 'talk'), S('HE WILL MIND IT MORE THAN THE GENERALS.'), wait(24),
+    B('IT WAS STANDING ALL BY ITSELF AT THE FRONT OF THE BALCONY! WITH A LITTLE ROPE ROUND IT! IT MUST BE WORTH A FORTUNE!'), wait(20), S('WAS THERE ANYTHING ON IT?'), B('TWO FOOTPRINTS.'), wait(60), S('…OH, BETTANY.'), wait(12), B('WHAT?', 'talk'), S('HE WILL MIND IT MORE THAN ALL OF HIS LORDS.'), wait(24),
     B('I COULD PUT IT BACK?'), wait(40), S('NO.'), wait(30), B('THEN HERE. HALF. FAIR IS FAIR. YOU DID HIT ALL THE CANDLES.', 'gesture'), K.sound('coin'), wait(20),
   ]; } },
 
@@ -39,8 +39,8 @@ export const PEOPLE = [
   // ---- the Laboratory: the man who draws the maps
   { id: 'w_scale', room: 'lab_2i', at: [58, 23], give: (s, { grant }) => { const c = ['aqueduct', 'ossuary', 'armoury', 'conservatory', 'menagerie', 'mirrors', 'foundry'].map((a) => 'chart_' + a).find((q) => !(s.charts || []).includes(q)); if (c) grant(c); }, stay: { A: 'SIX FEET, LESS A THUMB. STILL. GOOD.' }, who: { A: { f: 'pike', at: 6 } }, mid: 6, script: (K) => { const { S, wait } = K, A = K.by('A'); return [
     K.start(8), A('HOLD STILL. SIX FEET, LESS A THUMB. THANK YOU. ANSGAR PIKE, SURVEYOR. I MEASURE EVERYTHING THAT GOES BY.', 'gesture'), S('YOU DREW THE CHARTS.'), A('ARE THEY A HELP?'), S('THEY SAY THIS CASTLE IS TWO MILES HIGH.'), wait(40), A('…AH. YOU HAVE FOUND THE MISTAKE.', 'talk', { small: true }), wait(16), S('WHAT MISTAKE?'), wait(14), A('IS THERE ANYBODY BEHIND ME?', 'talk', { small: true }), S('NO.'),
-    A('I PUT HIS LORDSHIP ON THE FIRST SHEET, FOR THE SCALE. AND HE LOOKED AT WHAT I HAD WRITTEN, AND HE SAID: SEVEN FEET.', 'talk', { small: true }), wait(20), S('AND HE IS NOT SEVEN FEET.'), A('I COULD NOT CHANGE HIM, SIR. SO I HAD TO CHANGE THE CASTLE.', 'talk', { small: true }), wait(50),
-    S('HOW TALL IS HE, PIKE?'), wait(20), A('I SIGNED A PAPER, SIR. I WILL ONLY SAY THAT I DID NOT NEED THE LADDER.'), wait(70), S('…GOOD GOD.'), A('HE HAS VERY GOOD POSTURE, SIR.'), wait(20), A('HERE. TAKE THIS SHEET. IT IS RIGHT ABOUT EVERYTHING BUT HIM.', 'talk'), wait(16),
+    A('I PUT HIS LORDSHIP ON THE FIRST SHEET, FOR THE SCALE. AND HE LOOKED AT WHAT I HAD WRITTEN, AND HE SAID: SEVEN FEET.', 'talk', { small: true }), wait(20), S('AND HE IS NOT SEVEN FEET.'), A('I COULD NOT CHANGE HIM. SO I HAD TO CHANGE THE CASTLE.', 'talk', { small: true }), wait(50),
+    S('HOW TALL IS HE, PIKE?'), wait(20), A('I SIGNED A PAPER. I WILL ONLY SAY THAT I DID NOT NEED THE LADDER.'), wait(70), S('…I WAS TOLD THAT IT WAS THE LENS.'), A('HE HAS VERY GOOD POSTURE.'), wait(20), A('HERE. TAKE THIS SHEET. IT IS RIGHT ABOUT EVERYTHING BUT HIM.', 'talk'), wait(16),
   ]; } },
 
   // ---- the Conservatory, by the font: he is going in at any moment
@@ -60,7 +60,7 @@ export const PEOPLE = [
   { id: 'w_lost', room: 'menagerie_53', at: [62, 23], who: { R: { f: 'harke', at: 2 }, N: { f: 'nell', at: 44 } }, mid: 14, script: (K) => { const { S, wait } = K, R = K.by('R'), N = K.by('N'); return [
     K.start(4), N('WE ARE LOST.'), R('WE ARE NOT LOST. WE ARE HUNTING.'), N('WE HAVE PASSED THAT CAGE FOUR TIMES, HARKE.', 'gesture'), R('IT MAY BE A DIFFERENT CAGE.'), N('IT IS THE ONE WITH YOUR HAT IN IT.'), wait(24), N('ASK HIM.'), R('I AM NOT ASKING HIM.'), N('THERE IS A MAN STANDING THERE. ASK HIM.', 'gesture'), wait(20), R('…EVENING.', 'talk', { small: true }), S('EVENING.'), wait(20), R('THERE. I ASKED HIM.'), wait(14),
     N('WE ARE MONSTER HUNTERS. IT IS OUR ANNIVERSARY. I SAID: SOMEWHERE WARM. HE SAID: I KNOW A PLACE WITH A LOT OF STONE.'), R('YOU LIKE STONE!', 'gesture'), N('I LIKE A STONE.'), wait(16), S('HOW MANY YEARS?'), R('IN HERE, OR MARRIED?'), S('…EITHER.'), N('TWENTY-SIX. THE FIRST TWENTY WERE OUTSIDE.'), wait(24),
-    S('THE WAY OUT IS DOWN, AND WEST.'), N('THANK YOU. DOWN, HARKE.'), R('I WAS GOING TO SAY DOWN.'), N('YOU SAID UP FOR SIX YEARS.'), wait(14), R('THERE IS A CHIMERA THROUGH THERE AS BIG AS A BARN.'), wait(40), N('…IS THERE?', 'talk', { small: true }), R('THREE HEADS. I WAS SAVING IT.'), wait(40), N('OH, HARKE.', 'talk', { small: true }), wait(20), S('HAPPY ANNIVERSARY.'), wait(24),
+    S('THE WAY OUT IS DOWN, AND WEST.'), N('THANK YOU. DOWN, HARKE.'), R('I WAS GOING TO SAY DOWN.'), N('YOU SAID UP FOR SIX YEARS.'), wait(14), R('THERE IS A CHIMERA THROUGH THERE AS BIG AS A BARN.'), wait(40), N('…IS THERE?', 'talk', { small: true }), R('THREE HEADS. I WAS SAVING IT.'), wait(40), N('OH, HARKE.', 'talk', { small: true }), wait(70),
   ]; } },
 
   // ---- the wall walk of the Ramparts: the boy with the horn
@@ -83,6 +83,6 @@ export const PEOPLE = [
     ...hum([[294, 34], [349, 34], [392, 50], [349, 30], [330, 34], [294, 70]]), K.start(20), S('I HEARD SOMEBODY SINGING.'), wait(16), K.turn('O'), wait(20), O('NO, YOU DID NOT.'), wait(50), K.seen('w_word') ? [S('YOU ARE ONDINE. PELL SAYS NOT TO ASK YOU ABOUT THE GREAT HALL.'), O('THEN DO NOT ASK ME.')] : [S('WHO ARE YOU?'), O('ONDINE. I USED TO SING, IN THE GREAT HALL.')], wait(60),
     O('I SANG THE GRACE. EVERY NIGHT. "FOR WHAT WE ARE ABOUT TO RECEIVE."'), wait(40), O('AND ONE NIGHT I LOOKED AT THE PLATE.', 'talk', { small: true, hold: 80 }), wait(110), S('WHY DOWN HERE?'), O('THE WATER IS LOUD. NOBODY HEARS. ONLY THEM.'), S('THE DROWNED.'), O('THEY LIE STILL FOR IT. I DO NOT THINK THAT ANYBODY HAS SUNG TO THEM SINCE.'), wait(50),
     S('IS THERE ONE ABOUT THE MORNING?'), wait(60), O('…THERE WAS. MY GRANDMOTHER HAD IT. I HAVE LOST THE SECOND VERSE.'), wait(20), S('HUM IT.'), wait(50), K.turn('O', 1), wait(20), K.act('O', 'gesture'), ...hum([[294, 34], [349, 34], [392, 40], [440, 60], [523, 44], [494, 34], [440, 34], [392, 60], [349, 34], [392, 34], [440, 110]], 0.12), wait(30),
-    O('THEY HAVE GONE QUIET.', 'talk', { small: true }), wait(24), S('NO. THEY ARE LISTENING.', { small: true }), wait(90),
+    O('THEY HAVE GONE QUIET.', 'talk', { small: true }), wait(24), S('THEY WANT THE SECOND VERSE.', { small: true }), wait(90),
   ]; } },
 ];
