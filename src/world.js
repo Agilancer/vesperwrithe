@@ -17,6 +17,7 @@ import { dropFlags, waveProps, waveDeco, putFeat, drawFlags, settle } from './fl
 import { drawMoon, roofline, moonShows } from './moon.js';
 import { drawPlumes } from './plumes.js';
 import { dropSheets } from './cityair.js';
+import { dropNet } from './deepwater.js';
 import { drawStarAir } from './starair.js';
 import { drawBolt } from './storm.js';
 
@@ -83,10 +84,10 @@ export function wallAt(x, y, hw, h, step = 14) {
 // ground isn't bare for a frame when he arrives
 export function prefetchRoom(id) { const t = ROOMS[id]; if (!t) return; if (t.gen) t.at(0, 0); if (wholeOf(id)) { needRoom(id); need('townair'); if (wholeOf(id).air?.works) { need('clockair'); if (wholeOf(id).air.great) need('clockgreat'); } skiesOf(t).forEach(needSky); return; } if (!t.gen) return; if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
 // the far country's pictures a room of the Gallowswood is seen against (src/woods.js wsky, wfore)
-const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : ((r && r.far) || []).map((l) => l.s));
+const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s, ...(r.wsky.also || [])].filter(Boolean) : ((r && r.far) || []).map((l) => l.s));
 
 export function enterRoom(id) {
-  sweepKit(); trimArt(); dropSheets(); if (!ROOMS[id]?.dark) dropGloom();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
+  sweepKit(); trimArt(); dropSheets(); if (ROOMS[id]?.area !== G.room?.area) dropNet(); if (!ROOMS[id]?.dark) dropGloom();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
   G.roomId = id; G.room = ROOMS[id]; if (G.room.gen) G.room.at(0, 0); else if (!G.room.codeBase) applyEdits(G.room);   // a room painted whole takes the room editor's changes (its things, foes, collision) the first time it is wanted
   G.rw = G.room.w * TILE; G.rh = G.room.h * TILE;
   G.graceT = G.tick + 18;   // a moment as he comes in before its foes move or touch him (src/foes.js updateFoes): nothing strikes him on the frame he arrives
@@ -133,7 +134,7 @@ const drain = () => { while (pool.length) { const c = pool.pop(); c.width = c.he
 // The browser dropped its canvases (short of graphics memory, or its graphics process fell over) and has given them back
 // blank: what was painted once is painted again (src/main.js hears of it from the world's own canvas).
 export function repaintAll() {
-  for (const k of Object.keys(pats)) delete pats[k]; sweepKit(true); trimArt(true); dropFlags(); dropSheets(); dropGloom();
+  for (const k of Object.keys(pats)) delete pats[k]; sweepKit(true); trimArt(true); dropFlags(); dropSheets(); dropNet(); dropGloom();
   if (G.room && (G.room.gen || wholeOf(G.room.id))) G.art = paintRoom(G.room);
 }
 const canvasFor = (w, h) => { const c = pool.pop() || document.createElement('canvas'); c.width = w; c.height = h; used.push(c); return c; };

@@ -48,6 +48,7 @@ export function stain(x, y, feed = 1, fluid = 'blood') {
 // wall splats only where there is a wall behind: indoors, or on the gatehouse at the end of the road
 export function wallStain(x, y, dir = 1, fluid = 'blood') {
   if (G.room.theme === 'road' && x < 2304) return; if (solid(x, y)) return;
+  if (G.room.panes && G.room.panes.some((p) => x > p[0] - 12 && x < p[2] + 12 && y > p[1] - 12 && y < p[3] + 12)) return;   // (glass: it runs off)
   x = Math.round(x); y = Math.round(y); if (G.wallDecals.some((d) => d.fluid === fluid && Math.abs(d.x - x) < 20 && Math.abs(d.y - y) < 16)) return;
   G.wallDecals.push({ fluid, k: 'wallsplat_' + irnd(0, ART.atlases.props.wallsplats - 1), x, y, flip: dir < 0 }); if (G.wallDecals.length > 40) G.wallDecals.shift();
 }
