@@ -64,7 +64,7 @@ const ROOM = {
     // the cellar's own wall, as far as the Library built it, broken off where the diggers' gallery was found
     const edge = (y) => 212 + 22 * (vnoise(floor(y / 15), 3, 5) - 0.5) + 9 * (floor(y / 15) % 2), CW = (x, y) => x < edge(y) && y < g; K.erase(CW, [16, 32, 240, g]); K.stones(CW, [16, 32, 240, g], HTD, { ch: [14, 16], cl: [24, 42], z: -2, seed: 12, tone: 0.8, calm: 0.4, gone: 0.02, roll: 0.5 }); G.ink(K, (x, y) => { const d = x - edge(y); return d >= 0 && d < 9; }, [190, 32, 250, g - 1], -1); K.slab(quad(16, 118, 196, 6), HT, { z: 6, bev: 1.8, h: 2.4 }); K.slab(quad(16, 124, 193, 4), HTD, { z: 3, bev: 1.4, t: -0.6 }); G.fall(K, 204, 262, g, 20, { seed: 4 });
     G.tiers(K, 262, 66, 2, 8, { seed: 21 }); G.way(K, 476, g, 100, 186, { seed: 5 }); G.tiers(K, 536, 66, 1, 8, { seed: 3, w: 86 }); G.oldHead(K, 17, 23);
-    G.tiers(K, 34, 424, 2, 5, { seed: 8 }); G.arcosolium(K, 112, f, 132, { chest: 30, front: 'slab', seed: 3, pic: G.put([['dove', 88, f - 34, 1, 1.4], ['dove', 136, f - 34, -1, 1.4], ['vase', 112, f - 34, 1, 1.5]]) });
+    G.tiers(K, 34, 424, 2, 5, { seed: 8 }); G.arcosolium(K, 112, f, 132, { chest: 30, front: 'slab', seed: 3, pic: G.put([['dove', 79, f - 34, 1, 1.3], ['dove', 145, f - 34, -1, 1.3], ['vase', 112, f - 34, 1, 1.35]]) });
     G.way(K, 404, f, 116, 164, { seed: 9 }); G.tiers(K, 540, 424, 1, 9, { seed: 13, w: 84 }); G.pillar(K, 512, 588, f, 26, { z: 2 });
     niches(B, [[214, 620], [500, 330]]); lamps(B, air, [[118, 250], [560, 270], [572, 664], [430, 688, { n: 2, w: 10, r: 150 }]]); B.dusk(16, 624, 32, 120, 1.3); B.dusk(16, 624, 400, 470, 1);
     stairs(B, { '18,47': { at: [60] } }); return fin(B, air); },
