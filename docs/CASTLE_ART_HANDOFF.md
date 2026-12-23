@@ -248,7 +248,14 @@ session gives you.
   (`tools/art/castle/stacks.mjs`; its furniture `stackwork.mjs`: oak piers and roofs, panelling, card cases, desks and green lamps, clocks,
   charts, portraits, the painted heavens, the orrery, the binders' tools, iron columns; the stacks beyond `stacks_far.mjs`), and the
   Alchemist's Laboratory (`tools/art/castle/lab.mjs`; its kit `labwork.mjs`: stills and their worms, vats, boilers, carboys, tanks and what
-  is in them, furnaces, gauges, pipes and wheels, blown glass, jack arches, geodes; the works beyond `lab_far.mjs`). Next: the Drowned Aqueduct.
+  is in them, furnaces, gauges, pipes and wheels, blown glass, jack arches, geodes; the works beyond `lab_far.mjs`), and the
+  Drowned Aqueduct (`tools/art/castle/aqueduct.mjs`; its kit `waterwork.mjs`: arcades of long and short stones, cornices, columns, river gods,
+  shell basins, weirs and sheets of water, sluices, mains and hand wheels, windlasses, drums and cranes, conduits, lime, mosaics; the works
+  and the gorge beyond `aqueduct_far.mjs`; the turning wheel `aqueduct_wheel.mjs`). Next: the Ossuary.
+- **Learnt in the Drowned Aqueduct:** deep water is painted at the bake (`drown()` in `waterwork.mjs`, a liquid's `look: 'deep'`) and only its face, silt,
+  bubbles and fish are live (`src/deepwater.js`); light thrown up on a wall by water is `air.caustics`; a fall that goes down BEHIND the floors he walks on
+  is `air.behind`, one before them `air.falls`; anything that turns is a sheet of pictures painted one by one, registered as a lazy sky
+  (`SKIES`), named in the room's `wsky.also` and run by `air.turns`. `heads.mjs`-style walks up a second stair beside a head read as faults: look first.
 - **Learnt in the Laboratory:** an area may have live lights of its own left over from the old art in `src/accents.js` (flasks, steam, glints at fixed
   places): take out its rooms' lines or they are drawn over the new picture; a coloured lamp (green, red) paints only the ramps that have been told how
   they take it (`greens`, `reds` in `town_light.mjs`): register a new material there; a small vault or a secret room is laid with `low()`; a hall with

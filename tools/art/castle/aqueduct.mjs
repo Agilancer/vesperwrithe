@@ -147,12 +147,12 @@ const ROOM = {
 
   // ---------------------------------------------------------------- the Mill Race: the wheel the overflow turns
   aqueduct_38(r) { const B = W.mason(r), { K, P } = B, f = 368, g = 768, cx = 178, cy = 612, air = { drips: [[560, 34, 556], [420, 34, 500]], motes: [[40, 620, 50, 340, 10], [330, 620, 420, 740, 8]], mist: [[60, 300, 760, 0.9]] };
-    cold(P, 250, 500, 260, 1.3); cold(P, 520, 300, 230, 1); cold(P, 120, 180, 200, 0.9);
+    cold(P, 250, 500, 260, 1.3); cold(P, 150, 740, 230, 1.15, { rake: 0 }); cold(P, 520, 300, 230, 1); cold(P, 120, 180, 200, 0.9);
     works(B, [16, 176, 336, 480, 624], f, { spring: 236, half: 0, tier: [[16, 176, 3], [176, 336, 3], [336, 480, 2], [480, 624, 2]], back: (i) => (i === 1 || i === 3 ? 'open' : 'wall') });
     // the wheel's pit: one great arch over it, the shaft's bearing on its pier, the launder over its head
-    const q = C.bow(16, 344, 560, 420), In = (x, y) => y < g && q.at(x, y)[0] < 0; W.blocks(K, (x, y) => x >= 16 && x < 624 && y >= 400 && y < g && q.at(x, y)[0] > 5, [16, 400, 624, g], { z: -4 }); W.blocks(K, In, [16, 400, 344, g], { z: -40, mt: HWD, seed: 11 }); W.ring(K, q, { z: 0, w: 20, dw: 6, l: 16 }); W.tide(K, 16, 344, 640, g, 1.2);
+    const q = C.bow(16, 344, 560, 420), In = (x, y) => y < g && q.at(x, y)[0] < 0; W.blocks(K, (x, y) => x >= 16 && x < 624 && y >= 400 && y < g && q.at(x, y)[0] > 5, [16, 400, 624, g], { z: -4 }); W.blocks(K, In, [16, 400, 344, g], { z: -40, mt: HWD, seed: 11 }); W.ring(K, q, { z: 0, w: 20, dw: 6, l: 16 }); W.tide(K, 16, 344, 690, g, 0.6);
     W.arcade(K, [366, 500, 624], g, { top: 520, x0: 366, x1: 624, spring: 640, crown: 586, pw: [30, 40, 30], back: (i) => (i ? 'wall' : 'open') }); W.cornice(K, 366, 624, 508, { z: -1 });
-    air.turns = [[cx, cy, 'aq_wheel', 6, 18, 6]]; air.behind = [[cx + 62, 418, 500, 34, 'spring', 0], [cx + 118, 520, 762, 9, 'spring'], [cx + 92, 610, 762, 7, 'spring']];
+    air.turns = [[cx, cy, 'aq_wheel', 6, 18, 6]]; air.behind = [[cx + 62, 418, 500, 34, 'spring', 0], [cx + 103, 696, 764, 15, 'spring'], [cx + 76, 722, 764, 9, 'spring']];
     W.main(K, [[624, 442], [420, 442], [420, 510]].slice(0, 2), 11, 4); W.hand(K, 520, 442, 16, 24); lamps(B, air, [[94, 212], [440, 180], [554, 602]]);
     stairs(B); return fin(B, air); },
 

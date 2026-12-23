@@ -98,7 +98,7 @@ const ROOM = {
     K.air(1, 2, 38, 22); flight(K, 26, 22, 3, 1); K.solid(29, 20, 38, 22).plat(1, 6, 16);
     K.candles(23, 8); K.candles(20, 35);
     K.ent('chest', 3, 16, { item: 'gold', id: r.id });
-    K.foe('sluicecrab', 24, 23).foe('sluicecrab', 31, 20);
+    K.foe('sluicecrab', 24, 23).foe('sluicecrab', 29, 20);
   },
   // The Sluice Gallery: DEVELOP. The great sluice stands shut across its pit between the two walks, and he goes down into the pit
   // under it and up again. West, the valve house; east, the Lock; up, the settling tank; down in the pit, the Great Cistern. A
