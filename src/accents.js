@@ -57,7 +57,7 @@ export const accents = {
   dukesrow: ['#ffa654', {}],   // (the Row's lamps are painted and lit with its rooms: tools/art/phobos/dukes.mjs)
   approach: ['#f9c77b', {}],   // (its torches and watch fires are painted and lit with its rooms: tools/art/phobos/approach.mjs)
   chapel: ['#ffce81', {
-    chapel_1p: [['glass', 959, 646, 42, 44], ['rim', 960, 583, 24], ['ray', 1121, 542, 207, 21, '#7eabff'], ['ray', 770, 542, 188, 16, '#87aaff']]
+    chapel_1p: [],   // (her apse is painted and lit whole: tools/art/castle/chapel.mjs)
   }],
   stacks: ['#ffe2a3', {
     stacks_28: [['dust', 865, 558, 204, 161], ['rim', 865, 578, 7], ['flare', 1151, 698, 38, 0, '#6ce2a5']]

@@ -2,7 +2,7 @@
 // own pale stone (fabric.mjs `abbey`) and furnished from church.mjs: tall bays between clustered piers, the moon in stained glass
 // and its colours thrown down the walls, black oak, brass, banks of tapers; arches that open on the rest of the church. Under the
 // floor the crypt, low and round-arched, its dead on their shelves. Each painter lights its room, lays the wall behind and what
-// stands before it, then the masonry he walks on, and says what is alive in it. The Abbess's own ground is not here (src/bosses).
+// stands before it, then the masonry he walks on, and says what is alive in it.
 import { Mason, small, chain, IR, OAK, E, F, A, M, Img, hash, clamp, vnoise, lerp, quad, disc, inRect, arch, ring, TILE } from '../mason.mjs';
 import { ARMS, FOES_GARRISON as GARRISON, BOSSES_1 as B1, BOSSES_2 as B2 } from '../palette.mjs';
 import { T as TI } from '../../../src/rooms.js';
@@ -55,10 +55,11 @@ function corbelled(K, x, y0, y1, w, z) { cluster(K, x, y0, y1, { w, z, foot: fal
 // the moon through what windows there are: its colours down the wall and over the floor, and motes in the beams of it
 const falls = (B, air) => { for (const [c, q, n, sill, f, a, b] of B.wins) { (air.beams ||= []).push([c, sill, f, (q * 2 + 5) * n, n]); C.glassfall(B.P.back, [[c, q, n]], sill, sill + 12, f, max(16, a - 200), b, { wall: 1, skip: (x, y) => B.K.z[y * B.K.w + x] > 1 && B.K.m[y * B.K.w + x] > 0 }); } };
 const fin = (B, air = {}, o = {}) => { const { P } = B, r = B.r; B.back(); falls(B, air); (o.after || (() => {}))(P.back); B.masonry(); for (const [c, q, n, sill, f] of B.wins) C.glassfall(P.tiles, [[c, q, n]], sill, f, f + 7, 0, P.W, { gain: 0.1 }); litEdges(P, r); return B.done({ air, ...o.done }); };
+const DIM = { field: [E.carpet[0], E.carpet[0], E.carpet[1], E.carpet[2], E.carpet[3]], metal: E.gold.slice(0, 5), ink: E.carpet[0] };   // (the same cloth with the lights low: behind a fight)
 const vees = (P, L) => { for (const [cx, y, w, len, o] of L) { const I = new Img(w + 30, len + 30); vBanner(I, { w, len, livery: 'red', ...o }); P.back.blit(I, cx - (I.w >> 1), y); } };
 const KINGS = [{ fig: 'king', also: [[0.87, 7, 'crown']], y: 0.17 }, { fig: 'knight', also: [[0.87, 7, 'sword']], y: 0.17 }, { fig: 'king', also: [[0.87, 7, 'bell']], y: 0.17, face: -1 }], SEALS = [[[0.24, 9, 'moon'], [0.52, 10, 'v'], [0.8, 8, 'bell']], [[0.24, 9, 'key'], [0.52, 10, 'crown'], [0.8, 8, 'sword']], [[0.24, 9, 'helm'], [0.52, 10, 'v'], [0.8, 8, 'moon']]];
 // plainer glass and other people, so that no two rooms side by side have the same window: silver-grey quarries with one shield; the abbess and her knight; old lights gone at the stones and boarded
-const GRIS = (a, b) => [{ gris: a }, { gris: b }], HERS = [{ fig: 'abbess', also: [[0.87, 7, 'key']], y: 0.13 }, { fig: 'knight', also: [[0.87, 7, 'v']], y: 0.13, face: -1 }], BROKE = (L) => L.map((l) => Object.assign([...l], { broke: 1 }));
+const GRIS = (a, b) => [{ gris: a }, { gris: b }], HERS = [{ fig: 'abbess', also: [[0.87, 7, 'key']], y: 0.13 }, { fig: 'knight', also: [[0.87, 7, 'v']], y: 0.13, face: -1 }], HIGH = HERS.map((l) => ({ ...l, y: 0.42, also: undefined })), BROKE = (L) => L.map((l) => Object.assign([...l], { broke: 1 }));
 // a landing over an open arch: carried by a half arch from the pier beside it
 const strut = (B, x0, y0, x1, y1, k) => { B.ledges[k] = 'slab'; const mt = { ...HT, rim: undefined }; rib(B.K, x0, y0, x1, y1, 10, 12, { mt }); rib(B.K, x0, y0, x1, y1 + 1, 5, 17, { mt }); const d = Math.sign(x1 - x0), X = x0 + d * 3; B.K.slab(quad(X - 10, y0 - 3, 20, 5), HTL, { z: 24, bev: 1.6, h: 2.4 }); B.K.slab([[X - 8, y0 + 2], [X + 8, y0 + 2], [X + 5, y0 + 10], [X - 5, y0 + 10]], HT, { z: 21, bev: 2, h: 3 }); B.K.slab([[X - 4, y0 + 10], [X + 4, y0 + 10], [X, y0 + 17]], HT, { z: 18, bev: 1.6, t: -0.5 }); };
 // the open stairs, on slender shafts and half arches
@@ -115,6 +116,21 @@ function danse(K, x0, x1, y, sd = 1) { const h = 38, PL = { R: [E.hall[1], E.hal
 const dish = (B, x, y, n = 3) => { const { K } = B; K.slab([[x - 13, y], [x + 13, y], [x + 7, y + 7], [x - 7, y + 7]], IRO, { z: 12, bev: 1.6 }); for (let i = 0; i < n; i++) candle(K, x - 8 + i * 16 / max(1, n - 1), y, 6 + floor(hash(i, x) * 6), 18, 1); glow(B, x, y - 8, 104, 1.35); };
 
 const ROOM = {
+  // ---------------------------------------------------------------- the Apse: the Abbess's own ground
+  // Seen from low down and near for the whole of a fight, so what matters stands between the floor and a man's height three times over: the moon in tall grey
+  // glass, that a black habit may be seen against it; the great light over the altar, his V in the heart of it; oak stalls either side, where her sisters
+  // kneel (they are the fight's own: src/bosses/chapel.js), and a tribune gallery at each end on its brackets.
+  chapel_1p(r) { const B = mason(r, { seed: 97, candle: { r: 72, k: 1.1, at: (e) => (abs(e.x - 640) > 200 ? { r: 62, k: 0.62 } : {}), off: (x, y) => abs(abs(x - 640) - 116) < 25 && y < 752 } }), { K, P } = B, f = 768, air = { motes: [[230, 400, 470, 740, 9], [540, 740, 420, 740, 14], [880, 1050, 470, 740, 9]] };
+    coldlamp(P, 640, 470, 330, 1.5); coldlamp(P, 304, 520, 240, 1.25); coldlamp(P, 976, 520, 240, 1.25); coldlamp(P, 114, 560, 170, 0.8); coldlamp(P, 1166, 560, 170, 0.8); coldlamp(P, 640, 160, 420, 0.7); glow(B, 640, 706, 106, 1.25);
+    bays(B, [16, 212, 396, 524, 756, 884, 1068, 1264], f, [{ glass: 2, lay: GRIS('bell', 'bell'), width: 92, sill: 622, h: 190 }, { glass: 3, lay: [{ gris: 'moon' }, { gris: 'v' }, { gris: 'moon' }], width: 132, sill: 648, h: 262 }, { wall: 1 }, { glass: 5, lay: [{ gris: 'key' }, HIGH[0], [[0.46, 13, 'v'], [0.76, 9, 'crown']], HIGH[1], { gris: 'sword' }], width: 188, sill: 676, h: 372, dado: false, dim: 0.6 }, { wall: 1 }, { glass: 3, lay: [{ gris: 'moon' }, { gris: 'v' }, { gris: 'moon' }], width: 132, sill: 648, h: 262 }, { glass: 2, lay: GRIS('bell', 'bell'), width: 92, sill: 622, h: 190 }], { top: 32, spring: 190, crown: 44 });
+    // the lights over: a rose in the head of the middle bay
+    rose(K, 640, 206, 58);
+    // the stalls, five seats a side; the altar on its step under a plum pall (her stole is the red thing here), and what stands by it
+    C.stalls(K, 236, 5, f, { p: 27, h: 104 }); C.stalls(K, 909, 5, f, { p: 27, h: 104 });
+    C.altar(K, 640, f, 132, { cloth: C.PALL }); C.eagleDesk(K, 820, f, -1, 14);
+    for (const [put, r] of [[() => C.hearse(K, 460, f), 56], [() => C.votives(K, 128, f, 48, 3), 52], [() => C.votives(K, 1152, f, 48, 8), 52]]) { put(); P.lamps[P.lamps.length - 1].r = r; }   // (their light keeps to its own bay: it does not run up the shafts of the piers)
+    for (const k of ['1,41', '67,41']) B.ledges[k] = 'stone';
+    B.dusk(16, 1264, 32, 380, 1.2); return fin(B, air, { after: () => vees(P, [[460, 462, 50, 158, { livery: DIM }], [820, 462, 50, 158, { livery: DIM }]]) }); },
   // ---------------------------------------------------------------- the Narthex
   chapel_15(r) { const B = mason(r, { seed: 53 }), { K, P } = B, f = 368, air = { motes: [[60, 560, 120, 340, 10], [720, 1220, 120, 340, 12]], moths: [] };
     coldlamp(P, 330, 150, 240, 1.2); coldlamp(P, 990, 150, 240, 1.2); coldlamp(P, 560, 90, 170, 0.9); glow(B, 768, 300, 150, 1.3); glow(B, 1180, 320, 130, 1.1); glow(B, 100, 300, 120, 0.9);
