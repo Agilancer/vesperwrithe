@@ -3,6 +3,7 @@
 // are painted here at every place they pass through (tools/art/packs/foundryair.mjs); src/foundryair.js runs them.
 import { disc, quad, hash, clamp, lerp, vnoise, E, A, F, M, IR, inRect, inPoly } from '../mason.mjs';
 import { PHOBOS } from '../palette.mjs';
+import { ramp } from '../px.mjs';
 import { warms } from '../town_light.mjs';
 import { box, mod } from './fabric.mjs';
 import { IRL } from './stackwork.mjs';
@@ -11,10 +12,11 @@ import { BELL, VERD } from './clockparts.mjs';
 import { STEEL } from './clockwork.mjs';
 import * as Z from '../phobos/ember.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, TAU = 2 * PI, LS = E.lampstone, FS = E.firestone, FL = E.flame, WD = (z, d = 0) => ({ z, wob: 0, rough: 0, ...d });
+export const hx = (h) => ramp('#' + h)[0];
 export const BRK = warms([PHOBOS.leather[0], PHOBOS.leather[1], E.hall[2], PHOBOS.leather[3], PHOBOS.leather[4], PHOBOS.leather[5], E.hall[6]], LS.slice(0, 7), FS.slice(0, 7));
 export const BRICK = { R: BRK, b: 1.9, amp: 2.6, tex: 'stone' }, BRICKD = { ...BRICK, b: 1.3, amp: 2 }, BRICKL = { ...BRICK, b: 2.7 };
-export const LOAM = { R: [E.hall[1], PHOBOS.leather[2], PHOBOS.leather[3], '#7d5a3e', '#a47a48', '#c99f5e'], b: 2.5, amp: 3.2, tex: 'cloth' }, LOAMD = { ...LOAM, b: 1.7 }, SANDM = { R: [PHOBOS.leather[1], PHOBOS.leather[2], '#5a3d32', '#7d5a3e', '#a47a48', '#c99f5e', '#e4c690'], b: 3.2, amp: 3, tex: 'cloth' };
-export const IRB = { R: IRL.R, b: 1.7, amp: 2.8, tex: 'none' }, IRX = { R: IRL.R, b: 2.4, amp: 3.2, tex: 'none' }, STR = { R: [E.hall[1], '#3c2020', '#7d5a3e', '#c99f5e'], b: 2, amp: 2, tex: 'none' }, OAK = M.oak, OAKD = M.oakD, SCRAP = { ...BELL, b: 2.2, amp: 4.4 };
+export const LOAM = { R: [E.hall[1], PHOBOS.leather[2], PHOBOS.leather[3], hx('7d5a3e'), hx('a47a48'), hx('c99f5e')], b: 2.5, amp: 3.2, tex: 'cloth' }, LOAMD = { ...LOAM, b: 1.7 }, SANDM = { R: [PHOBOS.leather[1], PHOBOS.leather[2], hx('5a3d32'), hx('7d5a3e'), hx('a47a48'), hx('c99f5e'), hx('e4c690')], b: 3.2, amp: 3, tex: 'cloth' };
+export const IRB = { R: IRL.R, b: 1.7, amp: 2.8, tex: 'none' }, IRX = { R: IRL.R, b: 2.4, amp: 3.2, tex: 'none' }, STR = { R: [E.hall[1], hx('3c2020'), hx('7d5a3e'), hx('c99f5e')], b: 2, amp: 2, tex: 'none' }, OAK = M.oak, OAKD = M.oakD, SCRAP = { ...BELL, b: 2.2, amp: 4.4 };
 const bolt = (K, x, y, z, r = 2) => K.slab(disc(x, y, r), IRX, { box: box(x, y, r + 1), z, bev: 1.4, h: 2 });
 const lamp = (K, x, y, r = 110, k = 1.1, z = 34) => K.P.lamps.push({ x: K.ox + x, y: K.oy + y, z, r, k, key: 2, rake: 1, free: 1 });
 
@@ -69,13 +71,16 @@ export function bin(K, x0, x1, f, h, o = {}) { const z = o.z ?? 2, mt = o.mt || 
 export const mound = (K, x0, x1, f, h, o = {}) => K.field([x0, f - h - 2, x1, f], (x, y) => { const u = (x - x0) / (x1 - x0); return y >= f - h * sin(clamp(u, 0, 1) * PI) ** 0.9 * (0.86 + 0.28 * vnoise(x / 12, round(x0))); }, (x, y) => (o.z ?? 8) + (y - f + h) * 0.45 + vnoise(x / 5, y / 4, 3) * 2, o.mt || SANDM, { t: (x, y) => (vnoise(x / 4, y / 3, round(x0)) - 0.5) * 1.1 });
 export function shovel(K, x, f, d = 1) { K.timber(x, f - 12, x + d * 15, f - 66, 3.4, M.pale, WD(16)); K.slab([[x - 7, f - 18], [x + 7, f - 17], [x + 5, f - 2], [x, f], [x - 6, f - 3]], IRX, { z: 17, bev: 2 }); K.timber(x + d * 11, f - 68, x + d * 20, f - 65, 3.4, M.pale, WD(17)); }
 export function riddle(K, x, y, r = 15) { const D = (a, b) => hypot(a + 0.5 - x, b + 0.5 - y); K.slab((a, b) => D(a, b) < r - 3, { ...IRB, b: 0.8 }, { box: box(x, y, r), z: 2, bev: 0.8, t: (a, b) => (mod(a, 3) < 1 || mod(b, 3) < 1 ? 1.5 : -0.6) }); K.slab((a, b) => { const d = D(a, b); return d < r && d >= r - 4; }, M.pale, { box: box(x, y, r + 1), z: 5, bev: 1.8, h: 2.6 }); K.slab(quad(x - 1.5, y - r - 5, 3, 6), IRX, { z: 6, bev: 1 }); }
-export function pot(K, x, f, s = 1, o = {}) { const w = 13 * s, h = 26 * s, z = o.z ?? 14, y = f - h; K.field([x - w, y, x + w, f], (a, b) => { const v = (b + 0.5 - y) / h, p = w * (0.78 + 0.3 * sin(v * 2.4) - 0.34 * v * v); return v > 0 && v < 1 && abs(a + 0.5 - x) < p; }, (a, b) => { const v = (b + 0.5 - y) / h, p = w * (0.78 + 0.3 * sin(v * 2.4) - 0.34 * v * v); return z + p * 0.7 * sqrt(max(0, 1 - ((a + 0.5 - x) / p) ** 2)); }, { R: [E.hall[0], E.hall[1], E.hall[2], '#5a3d32', '#7d5a3e', '#a47a48'], b: 2.1, amp: 4, tex: 'none' }, { t: (a, b) => (b - y < 3 ? 1 : 0) }); if (o.hot) { K.glow((a, b) => ((a + 0.5 - x) / (w * 0.7)) ** 2 + ((b + 0.5 - y - 1.5) / 2.4) ** 2 < 1, [x - w, y - 1, x + w, y + 4], () => FL[4], z + w); lamp(K, x, y - 6, 70, 1); } }
+export function pot(K, x, f, s = 1, o = {}) { const w = 13 * s, h = 26 * s, z = o.z ?? 14, y = f - h; K.field([x - w, y, x + w, f], (a, b) => { const v = (b + 0.5 - y) / h, p = w * (0.78 + 0.3 * sin(v * 2.4) - 0.34 * v * v); return v > 0 && v < 1 && abs(a + 0.5 - x) < p; }, (a, b) => { const v = (b + 0.5 - y) / h, p = w * (0.78 + 0.3 * sin(v * 2.4) - 0.34 * v * v); return z + p * 0.7 * sqrt(max(0, 1 - ((a + 0.5 - x) / p) ** 2)); }, { R: [E.hall[0], E.hall[1], E.hall[2], hx('5a3d32'), hx('7d5a3e'), hx('a47a48')], b: 2.1, amp: 4, tex: 'none' }, { t: (a, b) => (b - y < 3 ? 1 : 0) }); if (o.hot) { K.glow((a, b) => ((a + 0.5 - x) / (w * 0.7)) ** 2 + ((b + 0.5 - y - 1.5) / 2.4) ** 2 < 1, [x - w, y - 1, x + w, y + 4], () => FL[4], z + w); lamp(K, x, y - 6, 70, 1); } }
 export function tongs(K, x0, x1, y, n) { K.slab(quad(x0, y, x1 - x0, 5), IRX, { z: 6, bev: 1.4 }); for (let i = 0; i < n; i++) { const x = lerp(x0 + 9, x1 - 9, n < 2 ? 0.5 : i / (n - 1)), h = 58 + floor(hash(i, x0) * 5) * 5, k = i % 3; if (k === 0) { for (const s of [-1, 1]) { K.timber(x - s * 5, y + 3, x + s * 2, y + h - 18, 2.4, IRX, WD(8)); K.timber(x + s * 2, y + h - 18, x + s * 7, y + h - 8, 2.4, IRX, WD(8)); K.timber(x + s * 7, y + h - 8, x + s * 3, y + h, 2.4, IRX, WD(8)); } } else if (k === 1) { K.timber(x, y + 3, x, y + h - 8, 3, M.pale, WD(8)); K.slab([[x - 9, y + h - 9], [x + 9, y + h - 9], [x + 6, y + h + 2], [x - 6, y + h + 2]], IRX, { z: 10, bev: 2.4, h: 4 }); } else { K.timber(x, y + 3, x, y + h, 2.6, IRX, WD(8)); K.timber(x, y + h, x + 8, y + h + 3, 2.6, IRX, WD(8)); } } }
 // a barrow of ore or coke, an iron bogie
 export function bogie(K, x, f, w = 92, o = {}) { const z = o.z ?? 12; for (const s of [-1, 1]) { K.slab(disc(x + s * (w / 2 - 16), f - 9, 9), IRX, { box: box(x + s * (w / 2 - 16), f - 9, 10), z: z + 3, bev: 2.4, h: 3 }); K.slab(disc(x + s * (w / 2 - 16), f - 9, 3), { ...IRB, b: 0.8 }, { box: box(x + s * (w / 2 - 16), f - 9, 4), z: z + 7, bev: 1 }); } K.slab(quad(x - w / 2, f - 22, w, 8), IRB, { z: z + 1, bev: 2, h: 3 }); return f - 22; }
 export const rails = (K, x0, x1, f) => { K.slab(quad(x0, f - 3, x1 - x0, 3), IRX, { z: 20, bev: 1, t: 0.4 }); };
 // a tub of firebuckets, a trough of water: from ember.mjs. A tap hole's plug, the long bar beside it
 export const bar = (K, x, f, L = 130, lx = 26) => K.timber(x, f, x + lx, f - sqrt(L * L - lx * lx), 3, IRX, WD(13));
+
+// a board with half a bell cut out of it, hung on its peg; w the breadth of it
+export function gauge(K, x, y, h, d = 1, o = {}) { const z = o.z ?? 1, w = h * 0.5; K.slab((a, b) => { const v = (b + 0.5 - y) / h, X = d * (a + 0.5 - x); return v > 0 && v < 1 && X > -w * 0.24 && X < w * 0.8 - pr(clamp(v, 0.02, 0.98)) * w * 0.86 + w * 0.16; }, o.mt || M.pale, { box: [x - w, y, x + w, y + h], z, bev: 1.6, h: 2, uv: (a, b) => [b, a] }); K.slab(disc(x - d * w * 0.06, y + 5, 2), { ...IRB, b: 0.6 }, { box: box(x - d * w * 0.06, y + 5, 3), z: z + 3, bev: 1 }); }
 
 // ---------------------------------------------------------------- the crane
 // a girder of iron trellis from wall to wall, the rail along its foot

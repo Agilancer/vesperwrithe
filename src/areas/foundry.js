@@ -16,6 +16,7 @@
 import { TILE, ROOMS, T } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, AREA, CastleRoom, occ, K as cell, cellsOf } from '../castle.js';
 import { kit } from '../areakit.js';
+import { stormSky } from '../castlesky.js';
 
 const BRICK = ['#7d6b4d', '#7d5a3e', '#5a3d32', '#3a262a', '#231720'];   // the stairs' treads and strings: toasted firebrick
 const OAK = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];      // a timber room's flights (the crane's oak, the frames)
@@ -154,7 +155,7 @@ const ROOM = {
     K.foe('furnace', 38, 48).foe('cultist', 24, 23).foe('cultist', 30, 48);
     r.calm = [[1, 2, 14, 23], [42, 30, 78, 48]];   // the charging stair's door; the runner floor's trap
     r.scen = { type: 'ward', title: 'THE MELT', text: 'THE BRONZE IS IN THE FURNACE. KEEP THE FIRE-RAISERS OFF THE CRUCIBLE FURNACE UNTIL THE MELT IS DONE.', note: 'KEEP THE CRUCIBLE FURNACE', won: 'THE MELT IS RUN', lost: 'THE CRUCIBLE IS COLD',
-      keep: { x: P(36, 48)[0], y: 48 * TILE, ref: 'large/lg_crucible_furnace', hp: 14, light: 60 },
+      keep: { x: P(36, 48)[0], y: 48 * TILE, w: 84, h: 92, hp: 14, light: 60 },
       waves: [[at('cultist', 70, 48), at('cultist', 6, 48)], [at('axeknight', 72, 48), at('cultist', 8, 48), at('furnace', 66, 48)], [at('furnace', 70, 48), at('cultist', 10, 48)]] };   // from both ends of the floor; the last the smallest
   },
   // The Runner Floor: the channels the metal ran in from the tap hole to the moulds, the pig beds; the trap from the
@@ -224,9 +225,9 @@ const ROOM = {
     K.candles(23, 7, 33);
     K.foe('coil', 19, 20).foe('flailknight', 23, 20);   // on the striking stage, from either door well off
     r.calm = [[1, 2, 9, 23], [30, 2, 38, 23]];   // the runner's bank; the founders' hall's door
-    const bell = (x, y, ref) => ({ x: x * TILE + 8, y: y * TILE, ref });
+    const bell = (x, y, w, h) => ({ x, y: y * TILE, w, h });   // (as the room's painter hangs them)
     r.scen = { type: 'toll', title: 'THE TRIAL', text: 'THE TEST BELLS ARE SILENT, AND THE FOUNDRY\'S GUARD IS COMING. RING EVERY BELL BEFORE THE HOUR.', note: 'RING THE TEST BELLS', won: 'THE TRIAL IS RUNG', lateTitle: 'THE HOUR IS STRUCK',
-      bells: [bell(20, 20, 'large/lg_test_bell_frame'), bell(6, 22, 'scenery/sw_signal_bell'), bell(34, 22, 'scenery/sw_signal_bell')], time: 1500,
+      bells: [bell(320, 20, 124, 152), bell(108, 23, 46, 92), bell(532, 23, 46, 92)], time: 1500,
       pool: ['axeknight', 'gremlin', 'axeknight'], points: [P(9, 23), P(30, 23)], max: 3, every: 130, late: [at('axeknight', 8, 23), at('flailknight', 32, 23)] };
   },
   // The Cooling Pit and the Molten Runner: the runner still carries the furnaces' melt east under the casting floor, in
@@ -358,8 +359,12 @@ const DRESS = {
 
 export function buildFoundry(r) {
   const f = ROOM[r.id];
-  if (f) { const K = kit(r); open(r, K, () => f(r, K)); if (AFTER[r.id]) AFTER[r.id](); return; }
-  buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
+  if (f) { const K = kit(r); open(r, K, () => f(r, K)); if (AFTER[r.id]) AFTER[r.id](); }
+  else { buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r); }
+  if (r.kind === 'boss') return;
+  // every room but the Tyrant's is painted whole (tools/art/castle/foundry.mjs): no landmark plate stands in it, its water is deep and its melt is bronze
+  if (r.id === 'foundry_6m') r.wsky = stormSky({ up: 220, near: false });   // the tower is not roofed yet
+  r.noPlate = true; for (const l of r.liquids || []) l.look = l.kind === 'lava' ? 'melt' : 'deep';
 }
 
 // a room of the plan's own, set down with its own name (not the castle's running count, so no other room's name moves)
