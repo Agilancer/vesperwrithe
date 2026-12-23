@@ -6,7 +6,7 @@
 import { own, rest, begin } from './_own.js';
 export default own('dockhook', {
   poise: 0.15, ring: 'clang', fell: 'hurt', lands: 'thud', wide: 18, guard: { odds: 0.3, r: 60 },
-  each(e, F) { const i = F.frame(e); if (e.state === 'gaff' && i > 0 && i < 5 && F.G.tick % 9 === 0 && F.seen(e)) F.spawnFx('spark', e.x - e.face * 30, e.y - 2); },
+  each(e, F) { const i = F.frame(e); if (e.state === 'gaff' && i > 0 && i < 5 && F.G.tick % 9 === 0 && F.seen(e)) F.spawnFx('spark', e.x - e.face * 30, e.y - 2); if (e.state === 'gaff' && (i === 5 || i === 6) && F.G.tick % 2 === 0) F.spawnFx('dust', e.x + e.face * 12, e.y); },
   attack(e, F) { if (F.done(e)) rest(e, F, F.irnd(50, 80)); },
   gaff(e, F) { if (F.done(e)) rest(e, F, F.irnd(60, 100)); },
   free(e, F) {
