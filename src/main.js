@@ -22,6 +22,8 @@ import { drawTownFar, drawTownAir } from './townair.js';
 import { drawWorks } from './clockair.js';
 import { drawFoundry } from './foundryair.js';
 import { drawGlass } from './glassair.js';
+import { drawBeasts } from './beastair.js';
+import { drawFlora } from './leafair.js';
 import { drawCitySky, drawCityFar, drawCityAir } from './cityair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoot, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
@@ -356,6 +358,8 @@ function paint(bare) {
   drawWorks(w, cx, cy);            // the Clockwork Tower's wheels, weights and pendulums, on its back walls (src/clockair.js)
   drawFoundry(w, cx, cy);          // the Foundry's wheel, bellows, hammers, mill and crane (src/foundryair.js)
   drawGlass(w, cx, cy, drawPlayer);   // the Gallery of Mirrors' glasses, and who is in them (src/glassair.js)
+  drawBeasts(w, cx, cy);           // the Menagerie's beasts, behind their bars (src/beastair.js)
+  drawFlora(w, cx, cy);            // the Conservatory's flowers, its engine, and what flies about in it (src/leafair.js)
   drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
   drawDecals(w, G.wallDecals, cx, cy);
   animateRoom(w,cx,cy);

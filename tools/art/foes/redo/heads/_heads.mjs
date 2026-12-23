@@ -9,7 +9,7 @@ export const S = Math.sin, TAU = Math.PI * 2;
 export function bakeTable(K, paint, table, only) {
   const clips = {};
   for (const [name, c] of Object.entries(table)) { if (only && !only.includes(name)) continue; const { keys, loop, ev, hit, pt, live, ...rest } = c;
-    const r = clip({ canvas: { w: 220, h: 190, ox: 110 }, ...K }, name, keys.length, keys.map((q) => q[0]), (st, f) => { const p = keys[f.j][1]; return finish(st, { back: K.back ?? 0, ...paint(st, f, p) }); }, { loop, ev, live: live || (hit ? Object.keys(hit).map(Number) : []) });
+    const r = clip({ canvas: { w: 220, h: 190, ox: 110 }, ...K }, name, keys.length, keys.map((q) => q[0]), (st, f) => { const p = keys[f.j][1]; return finish(st, { back: K.back ?? 0, low: p.lies ? 0 : K.low, ...paint(st, f, p) }); }, { loop, ev, live: live || (hit ? Object.keys(hit).map(Number) : []) });
     if (hit) r.hit = hit; if (pt) r.pt = { ...r.pt, ...pt }; clips[name] = Object.assign(r, rest); }
   return { clips };
 }
