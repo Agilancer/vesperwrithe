@@ -41,7 +41,7 @@ const CROWN = { anchor: 'wick', rate: 0.2, embers: 0.12, size: 2, cap: 16, at: [
 const CHARRED = { anchor: 'skull', rate: 0.7, embers: 0.16, size: 2, cap: 28, at: [[0, -10, 8], [-34, 34, 10], [-22, 62, 10], [-40, 84, 8]] };
 export default lean({
   area: 'cinder', id: 'cinder', name: 'The Burnt Chandler', remains: true,
-  hp: 800, atk: 6, def: 0, xp: 260, gold: [90, 160], w: 40, h: 220, armour: true, touch: 0,
+  hp: 720, atk: 9, def: 0, xp: 260, gold: [90, 160], w: 40, h: 220, armour: true, touch: 0,
   weak: ['ice'], resist: ['fire'], immune: [],
   // alight (src/flames.js): sparks off the great wick, then off the fire in the cracks of what is left; the remains are cold
   flame: (e) => (!lit(e) || e.st === 'dying' ? null : bare(e) ? CHARRED : CROWN),

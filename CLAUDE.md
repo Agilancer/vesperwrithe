@@ -112,11 +112,19 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   again at the owner's order, room and all, and his look is not to be changed; practice does not open his room (`?play=new&room=barbican_c`,
   walk left). A lord's walk is shown by the way he goes (`walkT` in `src/foes.js`: its cycle runs on his stride, read off its soles by `strideOf` in `src/assets.js`), and a
   walk's painter lifts each foot on its way FORWARD; see whether a planted foot slides with `node tools/foot_slip.mjs lords|hero|foes`.
-- **How hard it is** is `HARD` in `src/state.js` (the owner's, 19 December 2026: a lot more foes, and they hit harder):
-  what an ordinary foe's blow is multiplied by, the most one blow may take, how many more stand in a grown room's zone,
-  when a third may strike at once. A lord's numbers stay his module's own. A hand-built room's design names the foes
-  that hold its set pieces; `garrison()` (`src/garrison.js`) fills the rest of the room behind them (its own kinds, in
-  knots, clear of doors, hatches, fonts and wayrings; `DENSITY` foes a screen). Do not thin either out.
+- **Gameplay follows `docs/GAMEPLAY_BIBLE.md`** (the owner's order, 21 December 2026: "far more fun, actually challenging", no cluster at a way in, no big
+  room empty or with one foe, platforming in the building's own logic): the ten laws, the numbers, the encounters by name, the gins, what a good fight is. The research behind it is `docs/research/`.
+- **How hard it is** is `HARD` in `src/state.js`: what an ordinary foe's blow is multiplied by, the most one blow may take, how much of the
+  book's experience a foe gives, when a third may strike at once. A blow goes through armour by `wound(atk, def)` (never less than a share), foes keep up with
+  him by `depthOf(lv)`, a tough one's life is bent by `toughness(hp, lv)`, a draught gives `DRAUGHT`'s share of his life. A lord's numbers stay his module's own. The whole journey in figures:
+  `node tools/balance.mjs` (no browser); a lord against a plain masher who cannot die: `node tools/lord_bots.mjs <area> ram 1` (he should take the masher's life more than once and a half, and last 40 to 110 seconds).
+- **The encounter book** (`src/encounters/<area>.js`, laid over each room by `src/encounters/index.js`): every room has a line: `why` (the one thing to do there), its foes by tile, its
+  `gins`, and `grid(r, K)` for a change to its floors. `garrison()` (`src/garrison.js`) fills only a room with no line. `node tools/check_muster.mjs [area]` must report 0 faults
+  (nobody in his face at any way in, no big room empty or with one, two to four kinds, no copied neighbours, everyone standing where his kind can). See a room as letters with
+  `node tools/room_map.mjs <room>`. A change to a room's grid is baked again (`bake_rooms`, `bake_stairs --write`).
+- **The gins** (`src/gins.js`, its header lists the kinds and their numbers; `src/gindefs.js` what they are; pictures `tools/art/packs/gins.mjs`, `node tools/bake_packs.mjs gins`): what moves by itself, to
+  ride (`lift swing wheel scale slab pane bounce`), to mind (`bob jet spikes stakes press darts roll`), to be moved by (`belt draught gust`) and to use (`drop`: cut a lamp down on them). Each area owns one.
+  `node tools/check_gins.mjs` must report 0 faults; ride one with `node tools/gin_room.mjs <room> <out.png> "<route>"`.
 - **A way up is a stair, never a ladder of ledges** (the owner's: "no straight jumping up platforms to go up a level"). A hand-built room's
   flights are drawn by `src/stairart.js` (their stuff, string, rail, newels, spandrel, piers, landings); see every stair with
   `node tools/stair_sheets.mjs <out dir> [area|rooms|all]`.

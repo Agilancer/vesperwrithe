@@ -181,7 +181,7 @@ export default {
   // 480 a man who reads her and kindles her three times needs about a minute, and one who misreads a third of her tells
   // is most often worn down first. Her blows (DMG, shares of her attack) on the 116 a hero has here: sweep 23, plunge
   // 23, wring 21, a flame 15, a mote or a shard 17, a token 17: no five of them end him
-  hp: 480, atk: 14, def: 1, xp: 220, gold: [12, 22], w: 18, h: 150, fly: true, armour: true, touch: 0, weak: ['holy', 'crush'], resist: ['dark', 'thrust', 'stab'], bloodless: true,
+  hp: 600, atk: 14, def: 1, xp: 220, gold: [12, 22], w: 18, h: 150, fly: true, armour: true, touch: 0, weak: ['holy', 'crush'], resist: ['dark', 'thrust', 'stab'], bloodless: true,
   bits: WOOL,
 
   arena(r, A) {

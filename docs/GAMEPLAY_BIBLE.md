@@ -138,7 +138,7 @@ What moves by itself. Its header lists every kind and its numbers. Rules:
 | approach | the wind on the causeway (`gust`), loose cornices | observatory | the orrery's arms (`wheel`) |
 | road | the broken bridge's boards (`slab`) | ramparts | wind and falling masonry (`gust`, `slab`) |
 | hall | the great lamp (`drop`) | oubliette | ceilings that come down (`press`, `spikes`) |
-| cloister | the well's buckets (`scale`), loose flags | keep | lamps, hoists and slits together (`drop`, `lift`, `darts`) |
+| cloister | the ringers' and masons' hoists (`lift`), slipped flags (`slab`), one `swing` | keep | lamps, hoists and slits together (`drop`, `lift`, `darts`) |
 | undercroft | casks down the ramps (`roll`) | spire | all of it: the exam |
 
 ## 6. A fight that is fun

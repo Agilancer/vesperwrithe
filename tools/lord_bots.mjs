@@ -16,6 +16,7 @@
 //           while the lord is well clear of it, or open, or the lord says it is safe: `e.cueSafe`)
 //   ghost   the reader, who cannot die: how long the fight takes when every opening is used, and how many times over
 //           his life he took doing it (a crude reader; it reads no tells but the glint, so read that figure as a ceiling)
+//   ram     the masher, who cannot die: the lord's life in seconds of plain mashing (`took` over 1 of his life: a careless masher dies)
 // Prints, per fight: won or died, the seconds, the lord's life left, the hero's largest single loss and his life.
 import { createRequire } from 'node:module';
 import { existsSync } from 'fs';
@@ -36,7 +37,7 @@ async function fight(area, bot, seed) {
     let s = (seed * 2654435761) >>> 0 || 1; Math.random = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   }, seed + 1);
   await page.goto(`http://127.0.0.1:${PORT}/index.html?practice=${area}&film=0`);
-  await page.waitForFunction(() => window.__game && window.__game.G.player && window.__game.G.save, null, { timeout: 20000 });
+  await page.waitForFunction(() => window.__game && window.__game.G.player && window.__game.G.save, null, { timeout: 60000 });
   await page.evaluate(() => window.__game.stop());
   const res = await page.evaluate(async ({ bot, TICKS, LOG, R, TRACE }) => {
     const IN = await import('/src/input.js'), { G, step } = window.__game;
@@ -52,7 +53,7 @@ async function fight(area, bot, seed) {
       const near = (x, y) => Math.abs(x - p.x) < 60 && Math.abs(y - (p.y - 20)) < 50;
       const shots = (G.foeShots || []).concat(G.shots || []).filter((s) => s && !s.mine && !s.friendly && near(s.x, s.y));
       switch (bot) {
-        case 'masher': if (ad > reach - 10) want[toward] = true; else face(); if (ad < reach + 30) strike(); break;
+        case 'ram': case 'masher': if (ad > reach - 10) want[toward] = true; else face(); if (ad < reach + 30) strike(); break;
         case 'hopper': if (ad > reach - 10) want[toward] = true; else face(); if (ad < reach + 30) strike(); if (p.onGround && t % 20 < 2) want.jump = true; break;
         case 'parkL': case 'parkR': {
           const wx = bot === 'parkL' ? 40 : G.rw - 40;
@@ -82,7 +83,7 @@ async function fight(area, bot, seed) {
       step(1);
       const e = lord();
       if (G.save.hp < hp) { st.big = Math.max(st.big, hp - G.save.hp); if (LOG) st.log.push(`${(i / 60).toFixed(1)}s -${hp - G.save.hp} ${e ? e.anim + '/' + e.state : ''} dx ${e ? Math.round(G.player.x - e.x) : ''} dy ${e ? Math.round(G.player.y - e.y) : ''}${G.player.onGround ? '' : ' air'}`); } hp = G.save.hp;
-      if (bot === 'ghost') { if (G.save.hp < G.save.hpMax / 2) { st.taken = (st.taken || 0) + G.save.hpMax - G.save.hp; G.save.hp = hp = G.save.hpMax; } }
+      if (bot === 'ghost' || bot === 'ram') { if (G.save.hp < G.save.hpMax / 2) { st.taken = (st.taken || 0) + G.save.hpMax - G.save.hp; G.save.hp = hp = G.save.hpMax; } }
       else if (G.player.dead || G.save.hp <= 0) { end = 'died'; st.t = i; break; }
       if (!e || e.dead || e.dying || e.state === 'death') { end = 'won'; st.t = i; break; }
       st.t = i;
@@ -102,7 +103,7 @@ for (const area of areaArg.split(',')) {
     for (let s = +(process.env.SEED0 || 0); s < SEEDS; s++) rows.push(await fight(area, bot, s));
     if (LOG) rows.forEach((r, i) => console.log(`  ${bot} #${i}: ` + r.log.join(' | ')));
     const won = rows.filter((r) => r.end === 'won').length;
-    console.log(`${area.padEnd(12)} ${bot.padEnd(7)} won ${won}/${rows.length}  ` + rows.map((r) => `${r.end} ${r.s}s lord ${r.lord}% big ${r.big}/${r.hpMax}` + (bot === 'ghost' ? ` took ${r.taken}x life` : '')).join(' | ') + (rows.some((r) => r.errs.length) ? '  ERR ' + rows.flatMap((r) => r.errs).slice(0, 2).join(' ; ') : ''));
+    console.log(`${area.padEnd(12)} ${bot.padEnd(7)} won ${won}/${rows.length}  ` + rows.map((r) => `${r.end} ${r.s}s lord ${r.lord}% big ${r.big}/${r.hpMax}` + (bot === 'ghost' || bot === 'ram' ? ` took ${r.taken}x life` : '')).join(' | ') + (rows.some((r) => r.errs.length) ? '  ERR ' + rows.flatMap((r) => r.errs).slice(0, 2).join(' ; ') : ''));
   }
 }
 await b.close();

@@ -5,7 +5,7 @@
 // sword blow) and defence; the foe's life in blows (hits to kill, the middle one and the toughest tenth), and what one of
 // its blows takes of his life (the middle, and the hardest tenth, by share); draughts' worth. No browser needed.
 import './_headless.mjs';
-const { G, WEAPONS, HARD, newSave, xpFor, raise, ZOMBIES, DRAUGHT, depthOf, wound, lesson, VESSEL } = await import('../src/state.js');
+const { G, WEAPONS, HARD, newSave, xpFor, raise, ZOMBIES, DRAUGHT, depthOf, wound, lesson, VESSEL, toughness } = await import('../src/state.js');
 const { ROOMS } = await import('../src/rooms.js');
 const { AREA, roomLv } = await import('../src/castle.js');
 await import('../src/phobos.js'); await import('../src/woods.js'); await import('../src/town.js');
@@ -30,7 +30,7 @@ for (const st of stops) {
   const list = []; for (const r of st.rooms) { for (const q of r.spawns || []) list.push([q.kind, q.lv ?? roomLv(r)]); for (const e of r.ents || []) if (e.type === 'foe') list.push([e.kind, e.lv ?? roomLv(r)]); for (const z of r.zones || []) for (let i = 0; i < z.max * HARD.woods; i++) list.push([z.kinds[i % z.kinds.length], z.lv ?? roomLv(r)]); }
   const T = tierAt(st.lv), w = wear(Math.max(0, T - 1)), atk = blade(Math.max(0, T - 1)) + strPart(Object.keys(WEAPONS).find((k) => WEAPONS[k].type === 'sword'), s.str, 0), def = Math.floor(s.con / 3) + w.def;
   const htk = [], share = [], xps = [];
-  for (const [k, lv] of list) { const K = KINDS[k] || ZOMBIES[k]; if (!K) continue; const hp = Math.round(K.hp * (1 + 0.5 * lv)), d = Math.round(K.atk * (1 + 0.24 * lv) * HARD.atk * depthOf(lv)); htk.push(Math.ceil(hp / Math.max(1, atk + 1 - (K.def || 0)))); share.push(Math.min(wound(d, def), Math.ceil(s.hpMax * HARD.cap)) / s.hpMax); xps.push([Math.round((K.xp || 5) * (1 + 0.7 * lv) * HARD.xp), lv]); }
+  for (const [k, lv] of list) { const K = KINDS[k] || ZOMBIES[k]; if (!K) continue; const hp = toughness(K.hp * (1 + 0.5 * lv), lv), d = Math.round(K.atk * (1 + 0.24 * lv) * HARD.atk * depthOf(lv)); htk.push(Math.ceil(hp / Math.max(1, atk + 1 - (K.def || 0)))); share.push(Math.min(wound(d, def), Math.ceil(s.hpMax * HARD.cap)) / s.hpMax); xps.push([Math.round((K.xp || 5) * (1 + 0.7 * lv) * HARD.xp), lv]); }
   const lord = st.boss && fst({ boss: true, area: st.boss, lv: st.lv }), pct = (v) => (v * 100).toFixed(0) + '%', l0 = s.lvl, line = `${st.id.padEnd(13)} ${String(st.lv).padStart(3)} ${String(s.lvl).padStart(4)} ${String(s.hpMax).padStart(5)} ${String(atk).padStart(4)} ${String(def).padStart(3)} | ${String(list.length).padStart(4)}  ${String(med(htk)).padStart(4)}  ${String(med(htk, 0.9)).padStart(4)}  | ${pct(med(share)).padStart(6)}  ${pct(med(share, 0.9)).padStart(6)}  | ${lord ? String(Math.ceil(lord.hp / Math.max(1, atk - (lord.def || 0)))).padStart(5) + ' ' + pct(wound(lord.atk, def) / s.hpMax).padStart(5) : ' '.repeat(11)} | ${pct(DRAUGHT.of(s) / s.hpMax).padStart(4)}`;
   for (let n = 0; n < kills; n++) for (const [x, lv] of xps) { s.xp += Math.max(1, Math.round(x * lesson(s.lvl, lv))); while (s.xp >= xpFor(s.lvl)) { s.xp -= xpFor(s.lvl); raise(s); } }
   if (st.boss && st.id !== 'spire') for (let i = levelsFor(st.lv); i > 0; i--) raise(s);

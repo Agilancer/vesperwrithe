@@ -39,7 +39,7 @@ const LEDGES = [[208, 336, 64], [64, 192, 128], [944, 1072, 64], [1088, 1216, 12
 
 export default lean({
   area: 'tanners', id: 'tanners', name: 'The Lantern Provost', remains: true, outdoor: true,
-  hp: 445, atk: 7, def: 1, xp: 430, gold: [60, 110], w: 30, h: 210, armour: true, touch: 0,
+  hp: 530, atk: 10, def: 1, xp: 430, gold: [60, 110], w: 30, h: 210, armour: true, touch: 0,
   weak: ['fire'], resist: ['blood'], immune: [],
 
   arena(r, A) {

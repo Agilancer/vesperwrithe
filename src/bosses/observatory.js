@@ -32,7 +32,7 @@ const ATTACKS = [['starfall', 'lance', 'orrery'], ['starfall', 'lance', 'orrery'
 
 export default lean({
   area: 'observatory', id: 'observatory', name: 'The Starless Seer',
-  hp: 150, atk: 5, def: 2, xp: 380, gold: [260, 420], w: 15, h: 110, fly: true, armour: true, touch: 0,
+  hp: 260, atk: 6, def: 2, xp: 380, gold: [260, 420], w: 15, h: 110, fly: true, armour: true, touch: 0,
   weak: ['holy', 'fire'], resist: ['ice'], immune: [], bloodless: true,
 
   // A round dome room two screens each way: a dais under the great telescope in the middle, and a lattice of ice

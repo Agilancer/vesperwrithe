@@ -38,6 +38,10 @@ export const wound = (atk, def) => Math.max(1, Math.round((atk * atk) / (atk + 3
 const ROAD = [2, 7, 12, 19, 27, 34, 39];
 export const roadLevel = (lv) => (lv <= 6 ? ROAD[Math.max(0, Math.floor(lv))] : Math.round(39 + (lv - 6) * 3.3));
 export const lesson = (lvl, lv) => clamp(1 + (roadLevel(lv) + 1 - lvl) * 0.09, 0.1, 1.9);
+// What one plain sword blow of his does by the time he stands among foes of level lv (tools/balance.mjs), and what is left of a foe's life past six
+// of them: the toughest took sixteen or eighteen blows, which is waiting, not fighting. A lord's life is his module's own (LORD, below).
+const BLOW = [10, 12, 14, 20, 25, 28, 33, 35, 36, 39, 40, 41, 42, 44, 45, 50, 50, 52, 52, 57, 57, 62, 62, 64];
+export const toughness = (hp, lv) => { const b = BLOW[clamp(Math.round(lv || 0), 0, BLOW.length - 1)], n = hp / b; return Math.round(n > 6 ? (6 + (n - 6) * 0.4) * b : hp); };
 export const ZOMBIES = {
   // speed = mean ground speed (px per tick) of the kind's own baked walk cycle: change it and the cycle plays
   // faster or slower to match, feet still planted. hw, h = body box; reach = how close before it winds up to strike

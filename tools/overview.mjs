@@ -7,7 +7,7 @@ const { chromium } = req(PW), CHROME = ['/usr/bin/google-chrome', '/opt/pw-brows
 const [room, out = '/tmp/room.png', scale = '1', marks = '1'] = process.argv.slice(2);
 const b = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ['--no-sandbox'] }), page = await b.newPage({ viewport: { width: 960, height: 540 } }); const errs = [];
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-await page.goto(`http://127.0.0.1:${process.env.PORT || 8410}/index.html?play=new&abil=all&room=${room}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 15000 });
+await page.goto(`http://127.0.0.1:${process.env.PORT || 8410}/index.html?play=new&abil=all&room=${room}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 60000 });
 await page.evaluate(() => window.__game.stop());
 for (let i = 0; i < 40; i++) { await page.evaluate(() => window.__game.step(3)); await page.waitForTimeout(60); if (await page.evaluate(() => !window.__game.G.art.kitWait)) break; }
 await page.evaluate(() => window.__game.step(3));
