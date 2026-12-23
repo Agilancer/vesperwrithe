@@ -24,7 +24,7 @@ export const PAINTERS = {
   chapel: () => import('./castle/chapel.mjs'),
   stacks: () => import('./castle/stacks.mjs'),
   lab: () => import('./castle/lab.mjs'),
-  aqueduct: () => import('./castle/aqueduct.mjs'),
+  aqueduct: () => import('./castle/aqueduct.mjs'), ossuary: () => import('./castle/ossuary.mjs'),
   spire: () => import('./castle/spire.mjs'),
   keep: () => import('./castle/keep.mjs'),
   road: () => import('./castle/road.mjs'),   // (a room that is an area of its own: src/rooms.js)

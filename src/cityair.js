@@ -7,7 +7,8 @@
 //   ash, embers  [x0, x1]     where the open sky lets the burning quarter's ash down, and where sparks come off the ground
 //   water   [x0, x1, y, d, out]  a water's face: it glints under the moon and the fires, and small ripples run on it, no lower than d px
 //                             under y; out: water seen beyond the room, so it glints behind what is painted before it
-//   mist    [x0, x1, y, a]    low mist, lying along y
+//   mist    [x0, x1, y, a]    low mist, lying along y ([..., 1]: the thick air of a grave, a few broad dim banks of it, hardly moving)
+//   (moths  [x, y, 1]: the brown ones of a place under the ground)
 //   drips   [x, y0, y1]       water that gathers at y0, lets go, and breaks on what is under it at y1
 //   pours   [x, y0, y1, w]    iron falling white from a spout at y0 into a channel at y1: it runs, and throws sparks where it lands
 //   melt    [x0, x1, y]       iron lying in a channel: slow bright streaks along it, a skin that breaks, a spit now and then
@@ -45,6 +46,9 @@ import { box, halo, crow, wisp, FLAME, ASH, MOON } from './woodair.js';
 import { smokes, chimneys, moths, fogs, puff, horses } from './townair.js';
 import { wardAir } from './wardair.js';
 import { caustics } from './deepwater.js';
+// the air of a grave: broad low banks of it lying on the floor, two dim plums, each a few long steps deep
+const DAMP = ['#3a2c3c', '#5e4c56'], BANK = [[-9, 0.34, 0.12, 3, 1], [-6, 0.62, -0.05, 3, 1], [-3, 0.94, 0.03, 3, 0], [0, 0.72, 0.06, 2, 0]];
+function damp(g, [x0, x1, y], t, cx, cy) { const W = x1 - x0, n = max(2, round(W / 190)), p = W / n; for (let i = 0; i < n; i++) { const w = min(p * 1.1, 130 + 50 * sin(i * 2.3)), X = x0 + (i + 0.5) * p + 16 * sin(t * 0.0021 + i * 1.9); if (X + w < cx || X - w > cx + G.ww) continue; g.globalAlpha = 0.34 + 0.08 * sin(t * 0.006 + i * 2.1); for (const [dy, k, o, h, c] of BANK) { const a = max(x0, round(X + o * w - (w * k) / 2)), b = min(x1, round(X + o * w + (w * k) / 2)); if (b > a) box(g, DAMP[c], a - round(cx), round(y - cy) + dy, b - a, h); } } g.globalAlpha = 1; }
 
 const PIGEON = [['#0a0c16', '#202a40', '#2e3c58', '#43567a'], ['#2e2632', '#8c7e78', '#bcae9c', '#e6dcc4'], ['#141a2a', '#2e3c58', '#43567a', '#bcae9c']];
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
@@ -188,7 +192,7 @@ export function drawCityAir(g, cx, cy) {
   stalls(g, cx, cy);
   const A = airOf(); if (!A) { birds.room = null; const H = held(); if (H) pourAll(g, H.falls, 0, cx, cy); return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
   caustics(g, A.caustics, cx, cy); g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
-  for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); const w = m[1] - m[0], e = w >= 330 ? 152 : min(80, w / 4); fogs(g, [[m[0] + e, m[1] - e, m[2], m[3]]], cx, cy); g.restore(); }   // (mist keeps to its water, and is gone before its banks)
+  for (const m of A.mist || []) { if (m[4]) { damp(g, m, t, cx, cy); continue; } g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); const w = m[1] - m[0], e = w >= 330 ? 152 : min(80, w / 4); fogs(g, [[m[0] + e, m[1] - e, m[2], m[3]]], cx, cy); g.restore(); }   // (mist keeps to its water, and is gone before its banks)
   (A.beams || []).forEach((q, n) => beams(g, q, n, t, cx, cy)); if (A.aurora && A.beams) drawShafts(g, A.beams, t, cx, cy, A.aurora > 1 ? A.aurora : 0); (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.masque || []).forEach((q, n) => masque(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });
   if (A.moths) moths(g, A.moths, cx, cy); for (const s of A.embers || []) embers(g, s, t, cx, cy); for (const s of A.ash || []) ash(g, s, t, cx, cy);
