@@ -348,7 +348,15 @@ session gives you.
   up at him, the python goes the length of her house. What is caged is seen through the gaps of its bars (`B.bc`: `bars()`, or `clipOf()` for an
   arch of net). A beast on his floor always has bars before it, so it is never taken for a foe. Trees stand BEHIND the net (z -70), no branch lies
   level (it reads as a way up) and none crosses a grapple ring (`avoid`). Windows carry the king's beasts (`MARKS` in `menagerie.mjs`), and
-  working rooms have an iron `grille` in place of blue glass. Next: the Conservatory, and there the two of us meet.
+  working rooms have an iron `grille` in place of blue glass.
+  And the Conservatory, branch `conservatory-remake`, the last of this half (`tools/art/castle/conservatory.mjs`; its plants in `flora.mjs`, its
+  iron and gear in `glasswork.mjs`). A glasshouse is `W.glaze(B, [[middle, foot, width, height, how round], ...])`: the plum wall cut away to the
+  live night, a margin of coloured panes round it, green bronze bars and a fan of them in its head; the room is in `OPEN` in its area file, its
+  rain is `air.rain` with `out`, and nothing dark may be laid behind the glass. Plants are lines of numbers: `blade` and `frond` make the fern, the
+  palm, the banana and the agave, `mass` whatever is clipped or let go. The briar (`L.briar`) is one plant through every house: thin it is a red cane,
+  past 8 px it is old wood ridged along its length; keep it off floors, hatches and rings, and never let a level length of it look like a ledge.
+  What moves is `src/leafair.js` over the pack `leafair` (moonflowers that open to him, flytraps, the beam engine, butterflies, petals, fireflies,
+  bees), listed by `live()`. With it the far half is done: the Armoury (`armoury-remake`, the first Claude's) is all that lies between the two.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square
