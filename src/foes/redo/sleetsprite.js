@@ -4,7 +4,7 @@
 //           of a knee, with the rime standing up behind it. Jump it
 //   guard   it shuts its four panes round itself like a bud: one light blow rings on the glass
 import { own, play, rest, begin, set, slow, puff } from './_own.js';
-const FLAKE = set('sleetsprite', 'flake', 4), RIME = set('sleetsprite', 'rime', 4), OFF = 92, V = [0, 0, 0, 2, 4.6, 4.6, 4.6, 4.6, 4.2, 3.4, 1.6, 0, 0];
+const FLAKE = set('sleetsprite', 'flake', 4), RIME = set('sleetsprite', 'rime', 4), OFF = 92, V = [0, 0, 0, 2, 4.6, 4.6, 4.6, 4.6, 4.2, 3.4, 1.8, 0.8, 0, 0];
 export default own('sleetsprite', {
   ring: 'glint', fell: 'glint', lands: 'tick', wide: 8, guard: { odds: 0.3, r: 60, cd: [220, 320] },
   each(e) { e.harmless = e.state === 'light' || e.state === 'skate'; },
