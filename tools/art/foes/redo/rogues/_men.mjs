@@ -155,10 +155,10 @@ function moon(img, oy, keep, o) {
     run.forEach((q, i) => { if (i % 10 > 6) return; const x = q % img.w, y = (q / img.w) | 0; img.px(x, y, MOON[oy - y > (o.bright ?? 52) && i > 0 && i < run.length - 1 ? 1 : 0]); }); }
 }
 export function finish(st, o = {}) {
-  const F = st.frame, keep = o.keep || (() => false), hold = o.hold || (() => false); clipBelow(F.img, F.oy);
+  const F = st.frame, keep = o.keep || (() => false), hold = o.hold || (() => false), under = F.oy + (o.low || 0); clipBelow(F.img, under);   // (low: how far below its feet a flying kind's wing tips may hang)
   const own = [], hd = st.face; if (hd) for (let y = 0; y < hd.g.h; y++) for (let x = 0; x < hd.g.w; x++) { const c = hd.g.d[y * hd.g.w + x], X = hd.x + x, Y = hd.y + y; if (c >>> 24 && F.img.get(X, Y) === c) own.push([X, Y, c]); }
   calm(F.img, keep); rim(F.img, { cap: 1, keep: (c) => c === INK || keep(c) || hold(c) }); moon(F.img, F.oy, (c) => keep(c) || hold(c), { max: F.ox + (o.back ?? 2), bright: o.bright, nape: o.nape, foot: o.foot }); calm(F.img, keep); for (const [x, y, c] of own) F.img.px(x, y, c);
-  const a = audit(F.img); F.finish({}); if (o.after) o.after(F.img); if (o.air) { const L = new Img(F.img.w, F.img.h); o.air(L); F.img.blit(L, 0, 0, { under: true }); } clipBelow(F.img, F.oy);
+  const a = audit(F.img); F.finish({}); if (o.after) o.after(F.img); if (o.air) { const L = new Img(F.img.w, F.img.h); o.air(L); F.img.blit(L, 0, 0, { under: true }); } clipBelow(F.img, under);
   return { F, boxes: st.boxes, body: o.body, anch: o.anch, tip: o.tip || [0, -30], lone: (100 * a.orphan) / a.n, off: a.offs };
 }
 

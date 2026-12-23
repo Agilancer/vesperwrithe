@@ -1,7 +1,7 @@
 // The Dusk Bat, remade (painted by tools/art/foes/redo/small/duskbat.mjs). As it did, it roosts in the vault until he walks under it,
 // swoops through him in one curve and flutters about his head between dives, going home after three. New:
 //   wrap    it draws off to his chest's height, rolls itself up in its wings and turns on the spot, faster and faster; then it goes
-//           straight across like a spindle. Duck under it, jump it, or knock it down while it turns. It comes undone giddy
+//           straight across like a spindle. Duck under it, jump it as it sets off, or knock it down while it turns. It comes undone giddy
 //   guard   it crosses its wings before its face: one light blow is lost in them
 import { own, play, rest, begin, slow } from './_own.js';
 // the bats of a room dive off each other's beat, never two in the same half second
@@ -25,7 +25,7 @@ export default own('duskbat', {
   },
   attack(e, F) { e.vx *= 0.86; e.vy = e.vy * 0.86 - 0.04; F.move(e); if (F.frame(e) >= 4) swoop(e, F); },
   // out to his side at the height of his head and shoulders, then it rolls itself up
-  draw_(e, F) { const p = F.p, s = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + s * 74, p.y - 31, 0.16, 2.2); F.face(e); if (e.anim !== 'fly') F.anim(e, 'fly'); if (Math.abs(e.x - p.x - s * 74) < 12 && Math.abs(e.y - p.y + 31) < 7) { e.vx = e.vy = 0; F.face(e); play(e, F, 'wrap'); } else if (e.tm > 80) rest(e, F, 40); },
+  draw_(e, F) { const p = F.p, s = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + s * 96, p.y - 31, 0.16, 2.2); F.face(e); if (e.anim !== 'fly') F.anim(e, 'fly'); if (Math.abs(e.x - p.x - s * 96) < 12 && Math.abs(e.y - p.y + 31) < 7) { e.vx = e.vy = 0; F.face(e); play(e, F, 'wrap'); } else if (e.tm > 80) rest(e, F, 40); },
   wrap(e, F) { slow(e, F, 0.6); if (F.done(e)) { play(e, F, 'drill'); e.run = 0; F.sfx('dash'); } },
   drill(e, F) { const nx = e.x + e.face * 4.2; e.run += 4.2; if (e.run > 190 || F.solid(nx + e.face * 12, e.y - 11)) { if (e.run <= 190) { F.sfx('knock'); F.spawnFx('dust', e.x + e.face * 10, e.y - 8); } e.vx = -e.face * 0.8; e.vy = 0.4; play(e, F, 'spill'); return; } e.x = nx; e.vx = e.face * 4.2; e.vy = 0; if (!e.hd && F.strike(e, [-13, -16, 26, 10])) e.hd = true; },
   spill(e, F) { slow(e, F, 0.92); if (F.done(e)) rest(e, F, F.irnd(60, 100)); },

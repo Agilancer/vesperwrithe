@@ -9,7 +9,7 @@ const dir8 = (vx, vy) => ((Math.round((Math.atan2(vy, vx) / Math.PI) * 4) % 8) +
 function steer(s) { s.frames = [GOB[dir8(s.vx, s.vy)]]; }
 export default own('inkblot', {
   ring: 'squelch', fell: 'squelch', guard: { odds: 0.32, r: 66 },
-  each(e) { const low = /^(slide|boil)$/.test(e.state); e.untargetable = low; e.harmless = low || e.state === 'sink'; },
+  each(e) { const low = /^(slide|boil)$/.test(e.state); e.untargetable = low; e.harmless = low || /^(sink|spout)$/.test(e.state); },   // (the spout strikes once, by itself; what is left of it hurts nobody)
   ev(e, F, v, x, y) {
     if (v !== 'fling') return; F.sfx('squelch'); const p = F.p, g = 0.15;
     for (let i = 0; i < 3; i++) { const dx = p.x - x, dy = p.y - 24 - y, sp = 2.2 + i * 0.7, t = Math.max(12, Math.abs(dx) / sp), vx = (dx / t) * (0.75 + i * 0.25), vy = dy / t - (g * t) / 2; F.shoot(e, { x, y, vx, vy, g, frames: [GOB[dir8(vx, vy)]], dur: 4, r: 4, life: 140, think: steer, onEnd: (s, F2) => { if (s.from && !s.from.dead) puff(s.from, F2, SPLAT, s.x, s.y + 2, { dur: 4 }); } }); }

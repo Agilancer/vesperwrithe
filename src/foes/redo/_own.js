@@ -62,6 +62,6 @@ export const own = (kind, B, stats = {}, more = {}) => ({
   },
   die(e, F) { F.releaseToken(e); e.tg = null; e.untargetable = false; e.vx = e.kb = 0; e.vy = F.st(e).fly ? 0 : e.vy; play(e, F, 'death'); F.sfx(B.fell || 'thud'); if (B.die) B.die(e, F); return true; },
   // whatever it was, it comes down to the floor to lie there
-  dieThink(e, F) { run(e, F, B); const f = F.floorAt(e.x, e.y - 3, e.y + Math.max(1, e.vy) + 1); if (f !== null && e.vy >= 0) { if (e.vy > 2 && F.seen(e, 20)) { F.sfx(B.lands || 'thud'); F.spawnFx('dust', e.x, f); } e.y = f; e.vy = 0; e.lain = 1; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; if (e.at > 12 && !e.lain && !e.fell) e.at--; if (e.t > 9e5) e.fell = 1; } if (F.done(e)) F.gone(e); },
+  dieThink(e, F) { run(e, F, B); const f = F.floorAt(e.x, e.y - 3, e.y + Math.max(1, e.vy) + 1); if (f !== null && e.vy >= 0) { if (e.vy > 2 && F.seen(e, 20)) { F.sfx(B.lands || 'thud'); F.spawnFx('dust', e.x - 13, f); F.spawnFx('dust', e.x + 13, f); } e.y = f; e.vy = 0; e.lain = 1; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; if (e.at > 12 && !e.lain && !e.fell) e.at--; if (e.t > 9e5) e.fell = 1; } if (F.done(e)) F.gone(e); },
   draw(ctx, e, sx, sy, F) { if (B.under) B.under(ctx, e, sx, sy, F); F.drawAnim(ctx, e, sx, sy); if (B.draw) B.draw(ctx, e, sx, sy, F); },
 });
