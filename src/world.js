@@ -505,7 +505,7 @@ export function drawFore(ctx, cx, cy) {
 function openFloor(ctx, cx, cy) {
   const r = G.room, c = r.crack; if (!c || !G.save?.broken?.[r.id] || !wholeOf(r.id)) return false;
   const x = c.x0 * TILE - Math.round(cx), y = c.y0 * TILE - Math.round(cy), w = (c.x1 - c.x0 + 1) * TILE, h = (c.y1 - c.y0 + 1) * TILE;
-  ctx.fillStyle = 'rgba(8,5,14,0.5)'; ctx.fillRect(x, y, w, h); ctx.fillRect(x, y + (h >> 1), w, h - (h >> 1));
+  if (!c.lit) { ctx.fillStyle = 'rgba(8,5,14,0.5)'; ctx.fillRect(x, y, w, h); ctx.fillRect(x, y + (h >> 1), w, h - (h >> 1)); }   // (lit: what is under it is painted there, an old stair)
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, G.ww, G.wh); ctx.rect(x, y, w, h); ctx.clip('evenodd'); return true;
 }
 export function drawLayer(ctx, k, cx, cy) {

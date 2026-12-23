@@ -33,22 +33,6 @@ export const STAIR_PLANS = {
     ["1y0035l",76,"9,48,5,-1,4,3,2,;3,43,11,1,14,3,2,;15,32,9,-1,6,0,,",3]],
   "menagerie_5h": [
     ["mi3swd",12,"21,23,9,-1,12,5,4,;9,14,12,1,21,0,,",3,"fallback: 21,22\\9 (2 flights, 16 of 16 tried, none walks)"]],
-  "ossuary_3h": [
-    ["aqbfyk",28,"23,48,8,1,31,4,3,;33,40,14,-1,19,0,,",3,"fallback: 23,47/8 (2 flights, 32 of 32 tried, none walks)"]],
-  "ossuary_3j": [
-    ["1lh3ql",6,"8,22,8,1,16,4,3,;18,14,12,-1,6,0,,",3,"fallback: 8,21/8 (2 flights, 26 of 26 tried, none walks)"]],
-  "ossuary_3l": [
-    ["1saxt2a",1,"7,26,11,1,18,3,2,;19,15,13,-1,6,0,,",3]],
-  "ossuary_3o": [
-    ["tdj86",1,"7,22,8,1,15,4,3,;17,14,12,-1,5,0,,",3]],
-  "ossuary_3q": [
-    ["1btiw1i",5,"20,22,7,1,27,4,3,;29,15,13,-1,16,0,,",3]],
-  "ossuary_3r": [
-    ["ojltqk",9,"11,22,8,1,19,4,3,;21,14,12,-1,9,0,,",3,"fallback: 11,21/8 (2 flights, 28 of 28 tried, none walks)"]],
-  "ossuary_3u": [
-    ["vix7s3",9,"11,22,8,1,19,4,3,;21,14,12,-1,9,0,,",3,"fallback: 11,21/8 (2 flights, 28 of 28 tried, none walks)"]],
-  "ossuary_3w": [
-    ["5b3oja",8,"87,22,8,1,95,4,3,;97,14,12,-1,85,0,,",3,"fallback: 87,21/8 (2 flights, 32 of 32 tried, none walks)"]],
 };
 // 'the room under:the cell of its hatch' -> [column, direction, steps]: the flights that run on through the vault into the room over it (src/stairs.js throughHatches)
 export const THROUGH = {
@@ -202,12 +186,16 @@ export const THROUGH = {
   "observatory_7c:0": [7,-1,30],
   "observatory_7n:0": [30,1,17],
   "observatory_7p:0": [12,-1,21],
-  "ossuary_3j:0": [6,-1,12],
-  "ossuary_3l:0": [6,-1,13],
-  "ossuary_3o:0": [5,-1,12],
-  "ossuary_3r:0": [9,-1,12],
-  "ossuary_3u:0": [9,-1,12],
-  "ossuary_3w:2": [85,-1,12],
+  "ossuary_3j:0": [28,1,21],
+  "ossuary_3l:0": [6,-1,21],
+  "ossuary_3o:0": [30,1,21],
+  "ossuary_3p:1": [72,1,21],
+  "ossuary_3q:0": [28,1,21],
+  "ossuary_3r:0": [9,-1,21],
+  "ossuary_3u:0": [15,-1,21],
+  "ossuary_3v:2": [88,1,8],
+  "ossuary_3w:2": [85,-1,21],
+  "ossuary_3w:3": [150,1,21],
   "oubliette_8r:0": [6,-1,21],
   "oubliette_8y:2": [102,1,11],
   "oubliette_90:0": [34,-1,12],

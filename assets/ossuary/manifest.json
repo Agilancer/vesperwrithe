@@ -905,14 +905,14 @@
    },
    "sf_tufa_fall": {
     "title": "A fall of tufa: pick-marked blocks fallen from a vault onto a heap of rubble, the biggest canted and carrying the cut edge of a loculus, a squared block upright beside it, a slab broken off a face, grit fanned at the foot",
-    "w": 65,
-    "h": 24,
+    "w": 60,
+    "h": 23,
     "at": "floor",
     "anchor": [
-     32,
-     24
+     30,
+     23
     ],
-    "strakers": 0.38
+    "strakers": 0.36
    },
    "sf_block_rollers": {
     "title": "A tufa block on rollers: a squared, pick-dressed block resting on a peeled oak roller lying side-on under it (its sawn end and check showing past it), an iron bar levered under its end over a fulcrum stone, an oak wedge on the floor, a crack from the corner the bar bites",
@@ -1543,14 +1543,14 @@
    },
    "lg_ossuary_stack": {
     "title": "A stack of lidded stone ossuaries on two oak bearers (3, 2, 1): chip-carved hexafoil rosettes, zigzag borders, a tomb-gate relief, a red-ochre painted frame with worn strokes; flat, gabled and vaulted lids; the top one open with long-bone ends packed in, its lid leant on end against the stack",
-    "w": 123,
-    "h": 73,
+    "w": 108,
+    "h": 80,
     "at": "floor",
     "anchor": [
-     61,
-     73
+     54,
+     80
     ],
-    "strakers": 1.14
+    "strakers": 1.25
    },
    "lg_arcosolium": {
     "title": "An arcosolium cut in the tufa: a rock-cut rim with a red-ochre border round the arch (crown 78 over the floor), the lunette frescoed with an orant (a veiled woman praying, hands raised) between two olive trees on a ground of roses, flaking to the tufa; the tomb chest under its mensa slab (top 41) closed by a peperino slab smashed in by robbers, the bones heaped in the dark behind the hole, two shards fallen in on them; an unlit clay lamp and old soot on the mensa",
