@@ -26,7 +26,7 @@ The tone: *Army of Darkness*. Funny and quick, everybody in deadly earnest, and 
 | 1. The prologue | **done**, and made again at the owner's word (23 December 2026): clearer picture, a silent snap, funnier lines, Lisandra and the little girl |
 | 2. Velscour's projector in the castle (10) | **done**: sixteen of his own, and he speaks in two of the rival's |
 | 3. The other scenes (25 or more) | **done**: twelve with people, fourteen with foes |
-| 4. The rival lord | **done**: Lord Peregrine Ormolu, eight scenes, from the first gallery of the cloister to the sledge that takes him home |
+| 4. The rival lord | **done**: Lord Peregrine Ormolu, eight scenes, from the cloister to the sledge that takes him home |
 
 That is fifty scenes in the castle, one or more in every area of it. The table is under "The castle's scenes" below.
 
@@ -108,7 +108,9 @@ Fifty short talks (twenty-five seconds to a minute and a half) where he walks, i
 close, they talk, and the game goes on from where he stands. Each is played once a journey (`save.loreSeen['sc_<id>']`) and never holds up
 a fight: it waits until nothing awake is near him, he is on his feet, no lord is alive in the room and, if there is a font there and he
 is badly hurt, until he has prayed. A room's own foes near the stage stand off until it has been played and come back by the usual rule, so
-nothing is thinned out.
+nothing is thinned out. **Once Lord Velscour has fallen no new scene is played** (a journey walked on in after the ending): he is dead, and half
+of them are about killing him. MENU passes over a scene, and leaves everyone where it would have left him (`settle`); the button that did it is
+not a press in the game (`settle` in `src/input.js`). If a scene cuts off the area's name, the name is shown again when it is over.
 
 Scripts: `velscour.js` (his sendings), `rival.js` (Ormolu), `folk.js` (the wanderers and the household), `foes.js` (those who ought to be
 killing him), `cast.js` (names, voices, colours, atlases), `index.js` (all of them, in one list).
@@ -147,7 +149,7 @@ know how it will end; Pomfret has packed for it. His voice is the hero's own kin
 
 | Scene | Where | What it is |
 | --- | --- | --- |
-| `r_met` | the first gallery of the cloister | He is warming up. "I beat every one of them." "They let me win." |
+| `r_met` | cloister, under the abbots, where both ways in from the Grand Entrance come together | He is warming up. "I beat every one of them." "They let me win." |
 | `r_abbess` | chapel, behind the Hollow Abbess | He has slain her: he came in at the end. He offers Straker a gold piece and the bag |
 | `r_elbow` | the ante-room of the Armoury | A practice suit is beating him three to nothing. "Keep your elbow in." The first thing he is ever told that is true |
 | `r_list` | the first room of the Gallery of Mirrors | He meets Velscour, who has never heard of him, and slays a looking-glass. The two of them agree that somebody should say something |
@@ -206,7 +208,12 @@ The head of `src/castlescenes.js` lists all that a scene may have (`at`, `near`,
 east the whole stage is turned about, so try both. `kit` in the same file is what a script is written with (`K.S`, `K.V`, `K.H`, `K.g`, `K.by(who)`,
 `K.walk`, `K.act`, `K.man`, `K.head`, `K.out`, and so on), and says at each what it does. Things made for one joke and open to any: `K.down` / `K.up`
 (Straker flat on his back), `K.seat` (Velscour's chair sent with him), `K.cap` (the cap on the lens), `K.ice` (he is held at one picture), `K.melt`,
-`K.gust` (wind, and rain through a broken wall), a `glass` prop (whoever stands before it is seen in it).
+`K.gust` (wind, and rain through a broken wall), `K.cap(2)` (the lens has been taken away), `K.sink` (a picture let down by so many px: his bath),
+`K.topple` (the candle at Straker's elbow goes over, a real one), a `glass` prop (whoever stands before it is seen in it). A prop may be laid `front`
+of everybody, go `with` somebody (Osric's visor), or be `fix`ed to the room whichever way he came (the hat behind the bars).
+
+**What is spoken of must be seen**, and be clear of the slip that speaks of it: `lean` on a line (0 to 1) says how much of its slip hangs on Straker's
+side of the speaker. Nobody stands in anybody, alive or dead; a machine stands clear of the room's candelabra; and look from the west and from the east.
 
 - **The art**: the castle's people are `tools/art/castle_people.mjs` on the hero's skeleton, their faces `tools/art/folk/heads_castle.mjs`; packs
   `folk_rival`, `folk_wander`, `folk_house` and `sceneprops`, all by `node tools/bake_packs.mjs castlefolk`. Look first, with no bake:
@@ -216,6 +223,15 @@ east the whole stage is turned about, so try both. `kit` in the same file is wha
 - **See one whole**: `node tools/film_sheets.mjs <out.png> "scene=<id>"`.
 - **Check them all**: `node tools/check_scenes.mjs` (0 faults): the room and floor are there, everybody stands on it and clear of doors, every clip,
   foe, prop, voice and colour exists, every line is short enough and keeps the rules. `LIST=1` prints the table.
+
+### What the critics left
+
+Two rounds, script, staging and play (`docs/CRITICS.md`). Everything they called a fault is put right. What is left is for whoever writes more:
+
+- **Used enough**: "how long / how many", and then a dry number; "you are the meal"; Velscour cut off in the middle of a threat. No more of them.
+- Pleasant, and no more than that, if one is ever to be written again: `w_keys`, `v_melt`, `f_form`, `f_bowl`.
+- The whole set runs some forty minutes if no button is pressed. The Spire opens with about four minutes of talk in five rooms (`r_home`, `v_practice`,
+  `w_true`, `w_stair`, `f_last`): put nothing more in it. No two scenes should stand in rooms next to each other with nothing to fight between them.
 
 ## Looking at a film
 
