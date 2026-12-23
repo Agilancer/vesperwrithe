@@ -14,7 +14,7 @@ export { SV, HAY, LEA, SAND, GLZ };
 
 // ---------------------------------------------------------------- casks, crates, sacks
 // anything turned about an upright axis: W(v) its half width from head (v 0) to foot (v 1)
-export const turn = (K, cx, y0, y1, W, mt, o = {}) => { const z = o.z ?? 0; return K.field([cx - 60, y0, cx + 60, y1], (x, y) => y >= y0 && y < y1 && abs(x + 0.5 - cx) < W((y + 0.5 - y0) / (y1 - y0)), (x, y) => { const w = W(clamp((y + 0.5 - y0) / (y1 - y0))); return z + (o.d ?? 1) * w * sqrt(max(0, 1 - ((x + 0.5 - cx) / w) ** 2)); }, mt, o); };
+export const turn = (K, cx, y0, y1, W, mt, o = {}) => { const z = o.z ?? 0; return K.field([cx - (o.hw ?? 60), y0, cx + (o.hw ?? 60), y1], (x, y) => y >= y0 && y < y1 && abs(x + 0.5 - cx) < W((y + 0.5 - y0) / (y1 - y0)), (x, y) => { const w = W(clamp((y + 0.5 - y0) / (y1 - y0))); return z + (o.d ?? 1) * w * sqrt(max(0, 1 - ((x + 0.5 - cx) / w) ** 2)); }, mt, o); };
 export function cask(K, cx, foot, w, h, o = {}) { const z = o.z ?? 0, B = (v) => w / 2 - 1.8 + sin(clamp(v) * PI) * 2.6, st = (x, y) => { const v = (y + 0.5 - foot + h) / h; return (Math.asin(clamp((x + 0.5 - cx) / B(v), -1, 1)) / PI + 0.5) * 8; };
   turn(K, cx, foot - h, foot, B, M.oak, { z, uv: (x, y) => [y, st(x, y) * 4], t: (x, y) => { const s = st(x, y); return (s % 1 < 0.13 ? -1.5 : 0) + (hash(floor(s), cx, 3) - 0.5) * 1.1; } });
   for (const v of h > 26 ? [0.1, 0.3, 0.7, 0.9] : [0.14, 0.86]) turn(K, cx, foot - h * (1 - v) - 1.4, foot - h * (1 - v) + 1.4, () => B(v) + 0.7, M.iron, { z: z + 0.8 }); K.slab(quad(cx - B(0) - 1, foot - h, B(0) * 2 + 2, 2), M.pale, { z: z + w * 0.4, bev: 0.8, h: 0.6 }); }

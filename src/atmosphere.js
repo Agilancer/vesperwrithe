@@ -288,15 +288,7 @@ function landmark(g,entry,t,cx,cy,c){
   if(x+(a||110)+120<0||y+(b||128)+120<0||x>G.ww+160||y>G.wh+180)return;
   switch(type){
     case 'receiver':
-      if(G.room.id==='lab_2c'){
-        // The urn handle and the red jar are on the near shelf.
-        g.save();g.beginPath();g.rect(0,0,G.ww,G.wh);
-        g.rect(124-cx,325-cy,17,4);g.rect(124-cx,329-cy,19,3);
-        g.rect(124-cx,332-cy,21,8);g.rect(458-cx,260-cy,30,12);
-        g.clip('evenodd')
-      }
       receiver(g,x,y,t,cx,cy);
-      if(G.room.id==='lab_2c')g.restore();
       break;
     case 'retort':alembic(g,x,y,t,cx,cy);break;
     case 'mirror':mirror(g,x,y,t,cx,cy);break;
