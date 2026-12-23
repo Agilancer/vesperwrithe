@@ -89,7 +89,7 @@ export function spawnRoom() {
   for (const b of r.bars) { const o = { type: 'bar', ...b, x: ((b.x0 + b.x1 + 1) * TILE) / 2, y: (b.y1 + 1) * TILE, t: 0 }; setBar(o, b.kind === 'portc' || b.kind === 'spirit' ? b.kind === 'portc' : flag(b.needs)); G.ents.push(o); }
   for (const g of r.rings) G.ents.push({ type: 'ring', x: g.x, y: g.y, t: 0 });
   if (r.bridge) { G.ents.push({ type: 'bridge', ...r.bridge, t: 0, on: 0, down: 0 }); for (let x = r.bridge.x0; x < r.bridge.x1; x += TILE) r.set(x / TILE, r.bridge.y / TILE, T.SOLID); }
-  if (r.crack && G.save.broken[r.id]) { const c = r.crack; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) r.set(x, y, T.AIR); }
+  if (r.crack && G.save.broken[r.id]) { const c = r.crack; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) r.set(x, y, T.AIR); bareStair(r); }
   for (const e of G.ents) {
     if (e.type === 'vessel') e.taken = G.save.opened.includes(e.id);
     if (e.type === 'boss' && G.save.bosses[r.area]) restoreOrb(r.area, e.x, e.y);   // a lord's soul he has not yet taken (src/soulorb.js)
@@ -126,6 +126,8 @@ function updateBridge(e, p) {
   else if (e.on && e.on % 40 === 0) sfx('step');
   if (!on && e.on && (p.x < e.x0 - 20 || p.x > e.x1 + 20) && p.onGround) e.on = 0;
 }
+// under some of them the head of an old stair was paved over (c.stair: [column, row, 'DOWN' | 'UP'] each): it is walked again
+function bareStair(r) { for (const [x, y, k] of r.crack.stair || []) r.set(x, y, T[k]); if (r.crack.stair) r.fl = null; }
 // a plunge lands: a cracked floor under him gives way for good
 export function plungeLand(p) {
   const r = G.room, c = r.crack; G.shake = Math.max(G.shake, 6); spawnFx('dust', p.x, p.y, { front: false }); sfx('thud');
@@ -133,7 +135,7 @@ export function plungeLand(p) {
   if (!c || G.save.broken[r.id]) return false;
   if (p.x < c.x0 * TILE - 4 || p.x > (c.x1 + 1) * TILE + 4 || Math.abs(p.y - c.y0 * TILE) > 6) return false;
   G.save.broken[r.id] = 1; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { r.set(x, y, T.AIR); debris(x * TILE + 8, y * TILE + 6, 4, ['#353558', '#4c4f76', '#6a7095']); }
-  eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
+  bareStair(r); eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
 dropWith(drop);
