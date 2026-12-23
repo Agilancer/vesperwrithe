@@ -1,13 +1,13 @@
-// The Blind Augur (the magi of Phobos), remade from scratch: painted by tools/art/foes/redo/magi/blindaugur.mjs. He
+// The Blind Augur, the old seer in the gold crown (painted by tools/art/foes/redo/magi/blindaugur.mjs). He
 // keeps what he was: blind, he sees where he will stand: a gold eye on the floor that follows him while the staff is
 // lifted, a breath's stillness, and the light comes down on the place. He adds:
-//   gaze       every third spell: the staff is brought down level, its eye turned on the floor, and its look walks
+//   gaze       every third spell: the staff is brought down level, the ring of it turned on the floor, and its look walks
 //              slowly out along the street from his feet as a shaft of light. Jump it where it is low, far from him,
 //              or get behind him
 //   foresight  he simply is not where the blow lands: one calm pace back, a pale image of him left where he stood.
 //              It is on a cooldown, and he can be struck in the step: a second quick blow finds him
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
-const LINEN = ['#363a7a', '#676db2', '#9eaad4', '#ceddeb', '#f0ffff'], SILK = ['#290c29', '#4d1238', '#821d43', '#bd3243', '#eb644c'], GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868'];
+const CHAIN = ['#323a54', '#525e7c', '#7e8ca8', '#b4c2d4', '#eaf2fa'], STONE = ['#3a0e4a', '#7a2a8a', '#c25ac4', '#f0a6ee', '#fff0fc'];
 const MOTES = ['#c8a038', '#f0d87a', '#fffadc'];
 const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_blindaugur_s_${s}_${i}`), MARK = names('mark', 2), BEAM = names('beam', 4);
 const FREE = { idle: 1, walk: 1, back: 1 };
@@ -34,13 +34,10 @@ function drawGaze(ctx, s, sx, sy) {
 const drawImage = (ctx, s, sx, sy, F) => { if (s.t > 4 && (s.t & 1)) return; F.drawFrame(ctx, s, 'rd_blindaugur_image_0', sx, sy, s.flip, null); };
 export default {
   kind: 'blindaugur',
-  stats: { fluid: 'blood', bits: ['#676db2', '#ceddeb', '#d9a633', '#bd3243'] },
+  stats: { fluid: 'blood', bits: ['#7e4414', '#a8661e', '#d9a633', '#7e8ca8'] },
   cloth: [
-    // the blindfold's two long tails, the near sleeve's hanging end, the stole
-    { at: 'band', w: [2, 2, 2, 2, 2, 2, 2], seg: 3, ramp: SILK, fork: true, layer: 'back', g: 0.1, drag: 0.9, behind: -2, hold: 14 },
-    { at: 'band2', w: [2, 2, 2, 2, 2], seg: 3, ramp: SILK.map((c, i) => SILK[Math.max(0, i - 1)]), layer: 'back', g: 0.12, drag: 0.9, behind: -2, hold: 14 },
-    { at: 'sleeve', w: [4, 4, 3, 3, 2], seg: 3, ramp: LINEN, alt: GOLD, hem: 1, layer: 'front', g: 0.26, drag: 0.87, hold: 14 },
-    { at: 'stole', w: [3, 3, 3, 3, 3, 3, 3], seg: 3, ramp: SILK, alt: GOLD, bands: 4, fringe: 2, layer: 'front', g: 0.28, drag: 0.88, hold: 14 },
+    // the end of the chain at his belt, a violet stone on it (his cape and his robe are painted, on springs of their own)
+    { at: 'stole', w: [1, 1, 1, 1, 1, 1], seg: 2, ramp: CHAIN, bob: { r: 2, ramp: STONE }, layer: 'front', g: 0.3, drag: 0.9, hold: 14 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.turn = 0; e.pz = 0; e.kb = 0; e.fsCd = 0; e.boltAt = 0; e.fi = -1; },
   think(e, F) {
@@ -61,12 +58,12 @@ export default {
     } else if (s === 'cast') {
       if (i < 5) F.face(e);
       if (key && i === 1) { const f = F.floorAt(p.x, p.y - 34, p.y + 60) ?? p.y; if (e.mark) e.mark.dead = true; e.mark = F.shoot(e, { x: p.x, y: f, r: -999, ghost: true, frames: MARK, dur: 8, life: 200, track: true, think: markRun }); F.sfx('tick'); }
-      if (key && i === 3) F.telegraph(e, 'glint', 14, { hold: false });
+      if (key && i === 3) F.telegraph(e, 'glint', 14, { hold: false, tip: [22, -91, 0, 0], socket: true });   // in the ring
       if (key && i === 6) { if (e.mark) e.mark.track = false; e.boltAt = 16; }
       if (F.done(e) && !(e.boltAt > 0)) rest(e, F);
     } else if (s === 'gaze') {
       if (i < 3) F.face(e);
-      if (key && i === 3) { F.telegraph(e, 'heavy', 10, { hold: false }); F.sfx('tell'); }
+      if (key && i === 3) { F.telegraph(e, 'heavy', 10, { hold: false, tip: [54, -51, 0, 0], socket: true }); F.sfx('tell'); }
       if (key && i === 4) { const [x, y] = muzzle(e, F, 4); F.shoot(e, { x, y, dir: e.face, r: -999, ghost: true, life: 72, dmg: F.st(e).atk, draw: drawGaze, think: gazeRun }); F.sfx('cast'); }
       if (F.done(e)) rest(e, F);
     } else if (s === 'step') { if (i >= 1 && i <= 3) F.step(e, -e.face * 2.2); if (F.done(e)) rest(e, F, Math.max(e.cd, 20)); }

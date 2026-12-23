@@ -1,190 +1,171 @@
-// The Storm Magus (the magi of Phobos), remade from scratch. A weather-warden of the Rise, a city officer and no
-// priest: a lean man in a long waxed coat over trousers and tall boots, a leather flying-cap with its ear-flaps loose
-// and brass goggles lit from inside, copper wire wound up one arm to a brass gauntlet, a storm-lantern of brass and
-// glass on a pole, and a paper kite slung on his back. He faces right, soles on y = 0. The coat's two tails, the cap's
-// flap and the kite's tail are cloth the game hangs on him (src/foes/redo/stormmagus.js): this painter gives their hoists.
-import { clip, joint, sculpt, drape, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
-import { ribbon, band } from '../../../rig.mjs';
+// The Storm Magus (the magi of Phobos): the gold-masked weather-lord of the first atlas, drawn again. A calm gold face with two
+// lit slits for eyes, a crest of storm-grey plumes swept back off its brow, a hood of royal blue, a polished steel crescent at
+// his throat over a teal scarf, a royal robe bordered in gold with the lightning stitched white down the front of it, and a
+// staff that ends in a claw of black iron, where the lightning comes when he calls. He stands very straight.
+// The bones and the cloth are _magister.mjs; the fight is src/foes/redo/stormmagus.js.
+import { ramped } from './_ramps.mjs';
+import { robed, hands, disc, along, poly, stroke, splinters, skirtOf, downFront, hemOf, capeOf, skirtDownOf, capeDownOf, tipped, recolour, k, lay, shape, stamp, mk, key, add, sub, dir, clamp, lerp, R, Img, INK, PAL, puff } from './_magister.mjs';
+const { PHOBOS: PH, HERO, ENV, FOES_ELEMENTS: FE } = PAL;
+export const ROBE = PH.royal, GOLD = ENV.gold, BOLT = PH.spark, TEAL = HERO.coat, IRON = ENV.iron, STEEL = HERO.steel, WOOD = ENV.wood, PLUME = FE.gale;
+const GLOW = new Set([BOLT[3], BOLT[4], BOLT[2], GOLD[4], GOLD[5], STEEL[4]]);
+const HP = { k: INK, ...key({ abcde: [PLUME, 0] }), f: BOLT[3], ...key({ 1234: [PH.royal, 0] }), ...key({ pqrstu: [GOLD, 0] }), W: BOLT[4], w: BOLT[2] };
+const LEVEL = mk(`
+    ...........f........
+    ...........ef.......
+    .......f...def......
+    .......ef..cdef.....
+    ....f..def.bcdef....
+    ....ef.cdef.cdeef...
+    .f..def.cdeebcdde...
+    .ef.bcdeabcddbcdd...
+    ..def.bcdeabcdabcd..
+    ...cdeabbcdabccbcd..
+    ....bbcdabbcaabbcc..
+    .....2aakqrsssttt...
+    ....223kqrsssttttu..
+    ...1223kqrssttttuu..
+    ...1223kqkkkkkkstt..
+    ...1233kqqkwWWkst...
+    ..12233kqrsssssttu..
+    ..12234kpqrssttttuu.
+    ..12234kpqrrsstrst..
+    ..112234kpqrskkktt..
+    ...112234kpqrrssst..
+    ....1122334kpqrst...
+    .....112223344kk....
+`, HP, [8, 20]);
+// the light in the slit turned low (struck), and out
+const low = (h) => recolour(h, new Map([[BOLT[4], BOLT[1]], [BOLT[2], BOLT[0]]])), dark = (h) => recolour(h, new Map([[BOLT[4], PH.royal[1]], [BOLT[2], INK]]));
+const UP = tipped(LEVEL, -13, [[-8, -4], [-3, 1]]), DOWN = tipped(LEVEL, 15, [[-8, -4], [-3, 1]]);
+export const HEAD = { level: LEVEL, up: UP, down: DOWN, wince: low(UP), spent: low(DOWN), out: dark(LEVEL), gone: dark(UP), sunk: dark(DOWN) };
+// the steel cap on his near shoulder
+const CAP = mk(`
+    ...34455..
+    .23345554.
+    2234455543
+    1223344433
+    .112233321
+    ..1111122.`, key({ 12345: [HERO.steel, 0] }), [5, 3]);
 
-const K = { w: 8, h: 54 };
-const { FOES_GARRISON: G, FOES_ELEMENTS: E, FOES_DEAD: D, ENV } = PAL;
-const COAT = dim(G.hide, 1), PALE = G.birch, COPPER = G.copper, RIBBON = G.motley, HOSE = G.black.slice(0, 6), LEATHER = G.birch, BRASS = G.brass, GLASS = ENV.glass, BOLT = E.bolt, SKIN = D.skin, PAPER = G.linen, DUSTC = [ENV.bark[3], ENV.bark[4], G.hide[3]];
-const COAT_F = dim(COAT, 2), HOSE_F = dim(HOSE, 2), LEATHER_F = dim(LEATHER, 2);
-const GLOW = new Set([BOLT[1], BOLT[2], BOLT[3]]);
-const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
+// ---- the staff: 56 px of oak bound in gold, and the claw: a spike between two hooked tines and two short ones
+const POLE = 56;
+export function claw(L, m, s0, hot = 0) {
+  const T = hot ? [IRON[3], IRON[5], BOLT[2]] : [IRON[2], IRON[4], IRON[5]], l = m.lit;
+  for (const g of [-1, 1]) { const A = T[g * l > 0 ? 1 : 0]; poly(L, m, [[s0, 0], [s0 + 1, g * 3], [s0 + 5, g * 5.8], [s0 + 10.4, g * 4.8], [s0 + 13, g * 2.8], [s0 + 9.6, g * 3.4], [s0 + 5.4, g * 3.8], [s0 + 2.8, g * 1.2]], A); poly(L, m, [[s0 + 4, g * 5], [s0 + 6.4, g * 8.4], [s0 + 6.6, g * 5.2]], A); }
+  poly(L, m, [[s0 - 1, -1.6], [s0 + 6, -1.3], [s0 + 16, 0], [s0 + 6, 1.3], [s0 - 1, 1.6]], T[1]); along(L, m, s0, s0 + 14, 0.6, (s) => (s > s0 + 8 ? T[2] : 0));
+}
+export function staff(L, m, p) {
+  along(L, m, 0, POLE, 1.05, (s, t) => (s < 2 ? GOLD[t * m.lit > 0 ? 4 : 2] : WOOD[(t * m.lit > 0 ? 4 : 2)]));
+  for (const s of [20, 38]) along(L, m, s, s + 2, 1.6, (_, t) => GOLD[t * m.lit > 0 ? 4 : 2]);
+  if (p.bare) return; along(L, m, POLE - 4, POLE + 0.6, 2, (s, t) => GOLD[t * m.lit > 0.5 ? 4 : t * m.lit > -0.6 ? 3 : 2]); claw(L, m, POLE + 1, p.ch || 0);
+}
+// ---- lightning: a broken path of straight runs, two px through its heart, one px of violet about it, forks where it turns
+const H = (i, s, t = 0) => { const x = Math.sin(i * 127.1 + s * 311.7 + t * 74.7) * 43758.5453; return x - Math.floor(x); };
+export function zig(L, a, b, seed, amp = 3, o = {}) {
+  const d = sub(b, a), n = Math.max(2, R(Math.hypot(...d) / (o.run || 6))), l = Math.hypot(...d) || 1, w = [-d[1] / l, d[0] / l], P = [a]; for (let i = 1; i < n; i++) { const s = (i & 1 ? 1 : -1) * amp * (0.5 + 0.8 * H(i, seed)), t = i / n + (H(i, seed, 2) - 0.5) * 0.3 / n; P.push([a[0] + d[0] * t + w[0] * s, a[1] + d[1] * t + w[1] * s]); } P.push(b);
+  const line = (p, q, c, dx = 0, dy = 0) => L.line(R(p[0]) + dx, R(p[1]) + dy, R(q[0]) + dx, R(q[1]) + dy, c), v = Math.abs(d[1]) >= Math.abs(d[0]) ? [1, 0] : [0, 1];
+  if (o.thin !== 1) for (let i = 0; i + 1 < P.length; i++) { line(P[i], P[i + 1], BOLT[1], -v[0], -v[1]); line(P[i], P[i + 1], BOLT[1], 2 * v[0], 2 * v[1]); }
+  if (o.fork !== 0) for (let i = 1; i + 1 < P.length; i++) if (H(i, seed, 5) < 0.42) { const s = i & 1 ? 1 : -1, e = [P[i][0] + w[0] * s * (4 + amp) + (d[0] / l) * 4, P[i][1] + w[1] * s * (4 + amp) + (d[1] / l) * 4]; line(P[i], e, BOLT[2]); }
+  for (let i = 0; i + 1 < P.length; i++) { line(P[i], P[i + 1], BOLT[3], v[0], v[1]); line(P[i], P[i + 1], BOLT[4]); }
+}
+// the lightning gathered in the claw: a torn white heart between the tines, short arcs from tine to tine, and long forked strokes
+// leaping off it, most of them the way he faces. r its size, j its turn; strokes: [[angle, length], ...]
+const HEART = [[1, 0.72, 1.14, 0.8, 1.06, 0.66, 1, 0.76, 1.18, 0.7, 0.96, 0.8], [0.78, 1.12, 0.7, 1.02, 0.76, 1.16, 0.72, 1, 0.68, 1.08, 0.8, 1.04]];
+export function heart(L, q, r, j = 0) { const H0 = HEART[j & 1]; for (const [k, c] of [[1, BOLT[1]], [0.78, BOLT[2]], [0.52, BOLT[3]], [0.3, BOLT[4]]]) L.poly(H0.map((h, i) => { const u = dir(i * 30 + j * 11); return add(q, u, Math.max(1, r * k * h)); }), c); }
+export function strokes(L, q, l, j = 0) { l.forEach(([a, n], i) => { const u = dir(a), m = add(add(q, u, n * 0.55), [u[1], -u[0]], (i & 1 ? 1 : -1) * 2.4), e = add(q, u, n); zig(L, add(q, u, 3), m, i * 3 + j, 1.6, { run: 4, fork: 0 }); zig(L, m, e, i * 5 + j + 1, 1.8, { run: 4, fork: 0, thin: 1 }); if (n > 9) zig(L, m, add(m, dir(a + (i & 1 ? 46 : -46)), n * 0.42), i + j, 1, { run: 4, fork: 0, thin: 1 }); }); }
 
-// his head (pivot: the top of the neck): a flying-cap, goggles on his eyes, a lean jaw and a clipped moustache; v the goggles' light
-const HEADS = [0, 1, 2].map((v) => grid(`
-  ..lLLLl...
-  .lLLLLLl..
-  .lLLLLLLl.
-  .lLbbbbbb.
-  .lLbEWbE5.
-  .lLbbbbb55
-  .ll4455554
-  .l.44hhh4.
-  ...34555..
-  ...33444..
-  ....332...`, { l: LEATHER[1], L: LEATHER[3], b: BRASS[4], 2: SKIN[1], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], h: LEATHER[0], E: [GLASS[1], BOLT[1], BOLT[2]][v], W: [GLASS[2], BOLT[2], BOLT[3]][v] }));
-
-// ---------------------------------------------------------------- parts
-function zig(L, a, b, seed, amp = 3) {
-  const n = Math.max(2, R(hypot(b[0] - a[0], b[1] - a[1]) / 5)), d = [b[0] - a[0], b[1] - a[1]], l = hypot(d[0], d[1]) || 1, nx = -d[1] / l, ny = d[0] / l, pts = [a], thick = Math.abs(d[0]) > Math.abs(d[1]) ? [0, 1] : [1, 0];
-  for (let i = 1; i <= n; i++) { const o = i === n ? 0 : (i & 1 ? 1 : -1) * (0.5 + hash(i, seed, 1)) * amp; pts.push([a[0] + (d[0] * i) / n + nx * o, a[1] + (d[1] * i) / n + ny * o]); }
-  const seg = (p, q, c, w) => { for (const [ox, oy] of w) L.line(R(p[0]) + ox, R(p[1]) + oy, R(q[0]) + ox, R(q[1]) + oy, c); };
-  for (let i = 0; i < n; i++) seg(pts[i], pts[i + 1], BOLT[1], [[-1, 0], [1, 0], [0, -1], [0, 1], [thick[0] * 2, thick[1] * 2]]);
-  for (let i = 1; i < n; i++) if (hash(i, seed, 2) < 0.34) { const q = pts[i], s = i & 1 ? 1 : -1, t = [q[0] + nx * s * (3 + amp) + (d[0] / l) * 3, q[1] + ny * s * (3 + amp) + (d[1] / l) * 3]; seg(q, t, BOLT[1], [[0, 0]]); L.px(R(t[0]), R(t[1]), BOLT[2]); }
-  for (let i = 0; i < n; i++) seg(pts[i], pts[i + 1], BOLT[3], [[0, 0], thick]);
-}
-function puff(L, q, r, seed, Rp) {
-  for (let i = 0; i < 6; i++) { const u = hash(i, seed, 1) * 2 - 1, x = R(q[0] + u * r), y = R(q[1] - (1 - u * u) * r * 0.7 * (0.3 + hash(i, seed, 2))), s = 2 + ((hash(i, seed, 3) * 3) | 0); L.poly([[x - s, y], [x - s * 0.4, y - s], [x + s * 0.6, y - s * 0.8], [x + s, y]], Rp[1]); L.rect(x - (s >> 1), y - s, s, 1, Rp[2]); }
-}
-// the storm-lantern on its pole: a brass cage about a glass, the light in it (lit 0..3); -> the lantern's middle
-function lantern(L, J, foot, lit, j) {
-  const top = foot + 52;
-  tube(L, [J.at(foot, 0), J.at(top, 0)], [2, 2.2], LEATHER, 3); tube(L, [J.at(foot, 0), J.at(foot + 3, 0)], 2.2, BRASS, 3, { flat: true });
-  const c = J.at(top + 6, 0); sculpt(L, J.pts([[top, -2], [top + 1.6, -4.4], [top + 10.4, -4.4], [top + 12, -2], [top + 12, 2], [top + 10.4, 4.4], [top + 1.6, 4.4], [top, 2]]), GLASS, { bevel: 1.6, base: lit ? 0.7 : 0.4, contrast: 0.6 });
-  for (const s of [top, top + 11]) tube(L, [J.at(s, -4.6), J.at(s, 4.6)], 1.8, BRASS, 4, { flat: true }); for (const t of [-4.4, 0, 4.4]) { const a = J.at(top + 1, t), b = J.at(top + 11, t); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), BRASS[t ? 3 : 5]); }
-  const r = J.at(top + 14, 0).map(R); L.rect(r[0] - 1, r[1] - 1, 3, 2, BRASS[5]);
-  if (lit) { const q = c.map(R); L.rect(q[0] - 1, q[1] - 2, 2, 4, BOLT[2]); L.rect(q[0] - 1, q[1] - 1, 2, 2, BOLT[3]); if (lit > 1) zig(L, add(c, [-3, -6 + (j & 1) * 12]), add(c, [3, 6 - (j & 1) * 12]), j * 3 + 1, 2); if (lit > 2) { zig(L, c, add(c, [9 - (j & 1) * 18, -10]), j * 5, 2); zig(L, c, add(c, [(j & 1) * 16 - 8, 10]), j * 7, 2); } }
-  return c;
-}
-// the paper kite on his back (frame px, a rig angle): a diamond on two spars
-function kite(L, q, a, far) {
-  const J = joint(q, a, 3), m = sculpt(L, J.pts([[-9, 0], [3, -8.6], [18, 0], [3, 8.6]]), far ? dim(PAPER, 1) : PAPER, { bevel: 2, base: 0.6, contrast: 0.5 });
-  const a0 = J.at(-9, 0), a1 = J.at(18, 0), b0 = J.at(3, -8.6), b1 = J.at(3, 8.6); L.line(R(a0[0]), R(a0[1]), R(a1[0]), R(a1[1]), LEATHER[0]); L.line(R(b0[0]), R(b0[1]), R(b1[0]), R(b1[1]), LEATHER[0]); L.rect(R(a0[0]) - 1, R(a0[1]) - 1, 3, 3, RIBBON[3]);   // crossed spars, the ribbon knotted on at its foot
-  const c = J.at(9, 0).map(R); if (m.a(c[0], c[1])) { L.rect(c[0] - 1, c[1], 3, 1, BOLT[1]); L.rect(c[0], c[1] - 1, 1, 3, BOLT[1]); }
-  return J.at(-9, 0);
-}
-
-// ---------------------------------------------------------------- the pose of a key
-const base = () => ({ hip: [-1, -30], lean: 6, nod: 0, near: [7, 12], nk: 'fist', grip: [20, -38], tip: [21, 0], lit: 1, eyes: 1, sway: 0, feet: [5, 0, -5, 0], kite: 1, kiteA: 150, wind: 0, arcs: 0 });
-function paint(st, f, p) {
-  const { P } = st, ox = st.frame.ox, oy = st.frame.oy, W = (q) => [q[0] - ox, q[1] - oy], j = f.j;
-  const JT = joint(P(p.hip), 180 - p.lean, 3), wT = (s, t) => W(JT.at(s, t)), SN = wT(20, 2), SF = wT(20.5, 4), TN = add(SN, p.near);
-  const free = p.staffFree, tip = free ? free.tip : p.tip, grip = free ? add(tip, dir(free.a), 34) : p.grip, JS = joint(P(grip), angOf(P(tip), P(grip)), 2), foot = -hypot(grip[0] - tip[0], grip[1] - tip[1]);
-  const arm = (L, S, T, far) => {
-    const el = ikp(S, T, 9.5, 9.5, 1).mid, Rb = far ? COAT_F : COAT;
-    const up = st.limb(L, S, el, 3, 2.6, Rb, { belly: 0.1, bevel: 2, base: 0.58, contrast: 0.6 }), fo = st.limb(L, el, T, 2.6, 2.2, Rb, { belly: 0.08, bevel: 1.8, base: 0.6, contrast: 0.6 });
-    if (!far) for (let s = 2; s < fo.n + up.n - 2; s += 3) { const J = s < up.n ? up.J : fo.J, q = J.at(s < up.n ? s : s - up.n, ((s / 3) & 1) * 3 - 1.5).map(R); L.rect(q[0], q[1], 2, 1, BRASS[4]); }   // the wire wound up his arm
-    const Jh = joint(P(T), angOf(P(el), P(T)), 5); sculpt(L, Jh.pts([[-2, -2.6], [3, -2.8], [5, -1], [5, 1.4], [3, 2.8], [-2, 2.6]]), far ? dim(PALE, 1) : BRASS, { bevel: 1.2, base: 0.62, contrast: 0.6 });   // the gauntlet; a rubbed hide glove on the other
-    return Jh;
-  };
-  // ---- the kite on his back, the pole and its lantern, the far arm
-  let kt = wT(10, -8), lamp = tip;
-  if (p.kite) st.part((L) => { kt = W(kite(L, P(wT(17, -9)), p.kiteA + 46, false)); }, { sep: PAPER[0] });   // (high on his back, its point over his shoulder)
-  st.part((L) => { lamp = W(lantern(L, JS, foot, p.lit, j)); if (!free) arm(L, SF, grip, true); }, { sep: LEATHER[0] });
-  // ---- his legs: dark trousers into tall boots
-  const leg = (L, h, fx, up, far) => {
-    const A = [fx, -6 - up], Kn = ikp(h, A, 12.5, 12.5, -1).mid, Hs = far ? HOSE_F : HOSE, Bt = far ? LEATHER_F : LEATHER;
-    st.limb(L, h, Kn, 3.2, 2.8, Hs, { bevel: 2, base: 0.56, contrast: 0.6 }); st.limb(L, Kn, add(A, [0, -4]), 2.8, 2.4, Hs, { bevel: 1.8, base: 0.56, contrast: 0.6 });
-    const q = P(A); sculpt(L, [add(q, [-3, -7]), add(q, [2.6, -7]), add(q, [3, 1]), add(q, [8, 3 - up * 0.3]), add(q, [8, 6]), add(q, [-3.4, 6])], Bt, { bevel: 1.6, base: 0.6, contrast: 0.6 }); L.rect(R(q[0] - 3), R(q[1] - 7), 6, 1, Bt[4]);
-  };
-  st.part((L) => leg(L, add(p.hip, [2, 1]), p.feet[2], p.feet[3], true));
-  st.part((L) => leg(L, add(p.hip, [0, 1]), p.feet[0], p.feet[1], false), { sep: HOSE[0] });
-  // ---- the waxed coat: belted, long to the shin, open below the belt; brass buttons
-  const tails = [[-12 + p.sway - p.wind, -14 - p.wind * 0.6], [-8 + p.sway * 0.6 - p.wind, -15]];
-  st.part((L) => {
-    const top = [JT.at(2, -7), JT.at(1, -2.4), JT.at(1, 2.4), JT.at(2, 7)], hem = [tails[0], [-5 + p.sway * 0.6 - p.wind * 0.6, -13], [1 + p.sway * 0.5, -12], [6 + p.sway * 0.4 + (p.open || 0), -13]].map(P);
-    drape(L, top, hem, COAT, { folds: 4, depth: 0.28, base: 0.52, lean: 0.12, phase: p.sway * 0.2 });
-    const m = sculpt(L, JT.pts([[0, -7], [10, -6.6], [20, -5.6], [24, -1.5], [23.2, 3.4], [18, 6.2], [10, 7], [0, 7.2]]), COAT, { bevel: 3.4, base: 0.6, contrast: 0.62 });
-    L.poly(JT.pts([[0.4, -7.2], [3, -7], [2.6, 7], [0.2, 7.4]]), (x, y) => (JT.st(x, y)[0] > 1.8 ? LEATHER[3] : LEATHER[1])); const c = JT.at(1.6, 5.4).map(R); L.rect(c[0] - 1, c[1] - 1, 3, 3, BRASS[5]);
-    for (const s of [7, 12, 17]) { const q = JT.at(s, 4.6).map(R); if (m.a(q[0], q[1])) L.rect(q[0], q[1], 2, 2, BRASS[5]); }
-    L.poly([JT.at(23.4, 3), JT.at(17, 6.4), JT.at(18.6, 2.4)], COAT[4]); L.poly([JT.at(24.2, -1), JT.at(22, -3.4), JT.at(20.6, -5.8), JT.at(23, -4)], COAT[1]);   // a lapel, a collar turned up behind
-    sculpt(L, [JT.at(1, 1.6), JT.at(1, 7.2), P([6 + p.sway * 0.4 + (p.open || 0), -15]), P([1 + p.sway * 0.5, -14])], PALE, { bevel: 1.6, base: 0.7, contrast: 0.5 });   // a rubbed hide apron
-    for (const [s, t] of [[1.6, -3], [1.6, 0.6], [21, 4.6]]) { const q = JT.at(s, t).map(R); L.rect(q[0], q[1] - 1, 2, 3, COPPER[4]); L.px(q[0], q[1] - 1, COPPER[5]); }   // copper buckles
-    for (let s = 6; s < 22; s++) { const q = JT.at(s, 6.4 - (s > 18 ? (s - 18) * 0.8 : 0)).map(R); if (m.a(q[0], q[1]) && s % 4 !== 3) L.px(q[0], q[1], GLASS[p.lit > 1 ? 5 : 4]); }   // the lamp's blue on his front
-  }, { sep: COAT[0] });
-  // ---- the head
-  const N = add(wT(24.2, 2.4), [p.nod * 0.12, 0]);
-  st.part((L) => { tube(L, [P(wT(22.6, 2)), P(add(N, [0, -1]))], 2.4, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [4, 10], N); }, { sep: LEATHER[0] });
-  // ---- the wired arm; arcs to its fingers; the gust
-  st.part((L) => { const Jh = arm(L, SN, TN, false); if (p.nk === 'open') for (const a0 of [-40, -10, 22]) { const b = Jh.at(5, a0 / 24), t = add(b, dir(Jh.a + a0), 4); L.line(R(b[0]), R(b[1]), R(t[0]), R(t[1]), BRASS[5]); } }, { sep: COAT[0] });
-  if (p.arcs) st.part((L) => { for (let i = 0; i < p.arcs; i++) zig(L, P(add(TN, [3, -1])), P(add(TN, [[9, -9], [12, 2], [4, -13]][i])), j * 3 + i, 2); });
-  if (p.gust) st.part((L) => {   // the wind off him: curling streams of different lengths, tapering, dust and scraps carried in them
-    for (const [y0, len, curl, ph] of [[-44, 30, -1, 0], [-31, 44, 1, 2], [-20, 26, -1, 4], [-9, 38, 1, 1]]) {
-      const n = len * (0.5 + p.gust * 0.2), pts = [], ws = [], x0 = 12 + ((ph * 5 + j * 4) % 7);
-      for (let t = 0; t <= 6; t++) { pts.push(P([x0 + (n * t) / 6, y0 + Math.sin(t * 0.9 + ph + j) * 2.4])); ws.push(2.2 - t * 0.16); }
-      for (let k = 1; k <= 5; k++) { const a = k * 1.1 * curl, r = 5 - k * 0.8; pts.push(P([x0 + n + Math.sin(Math.abs(a)) * r, y0 + (1 - Math.cos(a)) * r * curl])); ws.push(1.2 - k * 0.04); }
-      tube(L, pts, ws, PAPER, 3, { flat: true });
-      const s = P([x0 + n * (0.3 + ((ph + j) % 3) * 0.2), y0 - 3 + (ph & 1) * 6]); L.poly([s, add(s, [3, -1]), add(s, [2, 2])], ph & 1 ? COAT[3] : PAPER[2]); const d = P([x0 + n * 0.7, y0 + 4 - (ph & 2) * 3]).map(R); L.rect(d[0], d[1], 2, 1, DUSTC[2]); L.px(d[0] + 4, d[1] - 2, DUSTC[1]);
-    }
-  });
-  if (p.dust) st.part((L) => { puff(L, P([-12, -1]), 6, j, DUSTC); puff(L, P([12, -1]), 5, j + 3, DUSTC); });
-  st.aim(f.name === 'kite' ? add(SN, [-4, -22]) : lamp);
-  return st.done({ keep: (c) => GLOW.has(c), anch: { tailN: tails[0], tailF: tails[1], flap: add(N, [-3.4, -3]), ktail: kt } });
-}
-// fallen: the coat in a heap, his boots out of it, the cap off; the pole down with its lantern gone dark, the kite broken
-function heap(st, f, w, h, o) {
-  const { P } = st, x0 = -w / 2;
-  st.part((L) => { lantern(L, joint(P([-20, -3]), 92, 2), 0, o.lit || 0, f.j); kite(L, P([x0 - 6, -6]), 70, true); }, { sep: LEATHER[0] });
-  st.part((L) => { for (const x of [x0 + w + 2, x0 + w - 5]) { const q = P([x, -4]); sculpt(L, [add(q, [-8, -2]), add(q, [0, -3]), add(q, [1, -8]), add(q, [5, -8]), add(q, [5, 4]), add(q, [-8, 4])], LEATHER, { bevel: 1.6, base: 0.6, contrast: 0.6 }); } });
-  st.part((L) => {
-    const top = [[x0, -h * 0.5], [x0 + w * 0.24, -h], [x0 + w * 0.52, -h * 0.84], [x0 + w * 0.78, -h * 0.66], [x0 + w + 2, -h * 0.3]].map(P), hem = [[x0 - 3, 0], [x0 + w * 0.2, 0], [x0 + w * 0.5, 0], [x0 + w * 0.78, 0], [x0 + w + 4, 0]].map(P);
-    drape(L, top, hem, COAT, { folds: 4, depth: 0.34, base: 0.54 }); for (const u of [0.3, 0.44, 0.58]) { const q = P([x0 + w * u, -h * 0.5]).map(R); L.rect(q[0], q[1], 2, 2, BRASS[5]); }
-    sculpt(L, [[x0 + w * 0.36, -1], [x0 + w * 0.4, -5], [x0 + w * 0.52, -5.4], [x0 + w * 0.56, -1]].map(P), BRASS, { bevel: 1.2, base: 0.62, contrast: 0.6 });
-  }, { sep: COAT[0] });
-  st.part((L) => st.stamp(L, HEADS[0], [4, 10], o.cap), { sep: LEATHER[0] });
-  if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 12, -1]), 6, f.j + 4, DUSTC); });
-  return st.done({ keep: (c) => GLOW.has(c), anch: { tailN: [x0 + 1, -3], tailF: [x0 + 4, -2], flap: add(o.cap, [-3, -3]), ktail: [x0 - 12, -4] } });
-}
-
-const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 3, 5, 2], STRIDE = 3.5;
-function poseOf(f) {
-  const p = base(), { name, j } = f;
-  if (name === 'back') { const b = poseOf({ ...f, name: 'walk', j: 7 - j }); b.lean = 2; return b; }
-  if (name === 'idle') { const b = T([0, 0, 1, 1, 1, 0, 0, 0], j); p.hip = [-1, -30 + b]; p.near = [7 + T([0, 0, 1, 1, 1, 0, 0, 0], j), 12 - b]; p.grip = [20, -38 + b]; p.lit = j === 2 || j === 5 ? 2 : 1; p.eyes = j === 5 ? 2 : 1; p.nk = j >= 4 && j <= 6 ? 'open' : 'fist'; p.arcs = j === 5 ? 1 : 0; }
-  else if (name === 'walk') {
-    const q = (j + 4) % 8, b = T([0, 1, 0, -1, 0, 1, 0, -1], j); p.hip = [-1, -30 - b]; p.lean = 12; p.sway = -STEP[(j + 7) % 8] * 0.8;
-    p.feet = [STRIDE * STEP[j], LIFT[j], STRIDE * STEP[q], LIFT[q]]; p.tip = [21 + STRIDE * STEP[q], -LIFT[q] * 1.4]; p.grip = [20 + STRIDE * STEP[q] * 0.3, -38 - b - LIFT[q]]; p.near = [5 - STEP[j] * 2, 12]; p.kiteA = 150 + b * 3;
-  } else if (name === 'cast') {   // the lantern lifted and his wired hand thrown up at the sky; held; both brought down on the mark
-    p.tip = T([[21, 0], [20, -5], [18, -12], [17, -15], [17, -15], [20, -8], [24, 0], [24, 0], [23, 0], [22, 0], [21, 0], [21, 0]], j); p.grip = T([[20, -38], [19, -43], [17, -49], [16, -51], [16, -51], [19, -45], [22, -36], [22, -36], [21, -37], [20, -38], [20, -38], [20, -38]], j);
-    p.near = T([[8, 9], [6, 0], [3, -9], [1, -15], [1, -15.6], [8, -9], [14, 6], [13, 8], [10, 10], [8, 12], [7, 12], [7, 12]], j); p.nk = j >= 1 && j <= 7 ? 'open' : 'fist'; p.arcs = T([0, 1, 2, 3, 3, 2, 0, 0, 0, 0, 0, 0], j);
-    p.lit = T([1, 2, 2, 3, 3, 3, 2, 1, 1, 1, 1, 1], j); p.lean = T([6, 2, -3, -7, -8, 2, 18, 19, 14, 10, 7, 6], j); p.nod = T([0, -6, -12, -16, -16, -4, 12, 12, 8, 4, 2, 0], j); p.eyes = j >= 2 && j <= 7 ? 2 : 1; p.feet = [5 + (j >= 6 && j <= 8 ? 3 : 0), 0, -5, 0];
-  } else if (name === 'kite') {   // the kite off his back and up on its line, his wired fist paying it out (held); then the line is live
-    p.kite = j < 2 || j > 10 ? 1 : 0; p.kiteA = T([150, 170, 0, 0, 0, 0, 0, 0, 0, 0, 0, 160, 150], j);
-    p.near = T([[4, 6], [-3, -4], [-5, -14], [-4, -17], [-4, -17.6], [-2, -16], [2, -14], [4, -12], [5, -10], [6, -4], [7, 6], [7, 11], [7, 12]], j); p.nk = j >= 2 && j <= 9 ? 'open' : 'fist'; p.arcs = T([0, 0, 1, 2, 3, 3, 3, 3, 2, 1, 0, 0, 0], j);
-    p.lean = T([6, 2, -4, -8, -9, -6, -4, -2, 0, 3, 5, 6, 6], j); p.nod = T([0, -6, -14, -18, -18, -16, -14, -12, -8, -4, 0, 0, 0], j); p.eyes = j >= 2 && j <= 9 ? 2 : 1; p.lit = j >= 3 && j <= 8 ? 3 : 1;
-  } else if (name === 'gust') {   // the coat thrown open and his arm swept across: the wind off it
-    p.near = T([[2, 4], [-6, -2], [10, -8], [15, -2], [15, 0], [14, 2], [10, 8], [7, 12]], j); p.nk = 'open'; p.lean = T([2, -6, 12, 18, 16, 14, 10, 6], j); p.nod = T([0, -6, 6, 10, 8, 6, 2, 0], j);
-    p.gust = T([0, 0, 1, 3, 3, 2, 0, 0], j); p.wind = T([0, -3, 5, 8, 7, 5, 2, 0], j); p.open = T([0, 2, 5, 6, 6, 4, 2, 0], j); p.eyes = j >= 1 && j <= 5 ? 2 : 1; p.hip = [-1 + T([0, -2, 2, 3, 3, 2, 1, 0], j), -30]; p.feet = [5 + (j >= 2 && j <= 5 ? 3 : 0), 0, -5 - (j >= 2 && j <= 5 ? 2 : 0), 0]; p.kiteA = 150 - (p.wind > 0 ? 20 : 0);
-  } else if (name === 'hurt') {
-    p.hip = [-1 - T([1, 3, 3, 2, 0], j), -30]; p.lean = 6 - T([8, 18, 15, 8, 2], j); p.nod = -T([6, 16, 12, 6, 0], j); p.near = T([[10, -4], [5, -13], [8, -9], [8, 4], [7, 11]], j); p.nk = 'open';
-    p.grip = [20 - T([1, 4, 4, 2, 0], j), -38]; p.eyes = 2; p.lit = j < 3 ? 0 : 1; p.wind = -T([1, 3, 2, 1, 0], j); p.feet = [5 - T([0, 4, 4, 2, 0], j), T([0, 3, 0, 0, 0], j), -5 - T([0, 2, 2, 1, 0], j), 0];
-  } else if (name === 'death') {
-    p.eyes = j < 3 ? 2 : 0; p.lit = j < 2 ? 2 : 0; p.nk = 'open'; p.hip = T([[-4, -30], [-4, -29], [-2, -22], [-1, -15], [0, -11]], j); p.lean = T([-10, -5, 20, 48, 74], j); p.nod = T([-12, -6, 10, 14, 16], j);
-    p.near = T([[5, -13], [6, 5], [12, 12], [13, 12], [12, 8]], j); p.feet = T([[5, 0, -5, 0], [4, 0, -6, 0], [8, 0, -10, 0], [10, 0, -14, 0], [12, 0, -16, 0]], j); p.kiteA = T([140, 130, 110, 90, 80], j);
-    if (j < 2) { p.grip = T([[17, -38], [18, -37]], j); p.tip = [23, 0]; } else p.staffFree = { tip: [25, 0], a: T([0, 0, 158, 128, 102], j) };
-  } else if (name === 'jump') { p.hip = [-1, T([-24, -32, -30], j)]; p.lean = T([20, 2, 10], j); p.nod = T([10, -6, 6], j); p.feet = T([[6, 0, -6, 0], [3, 5, -3, 2], [7, 3, -5, 6]], j); p.tip = T([[21, 0], [19, -9], [20, -5]], j); p.grip = T([[20, -34], [19, -44], [19, -42]], j); p.near = T([[8, 12], [10, 6], [8, -5]], j); p.nk = j ? 'open' : 'fist'; p.eyes = 2; p.wind = T([0, -3, 4], j); }
-  else if (name === 'land') { p.hip = [-1, T([-23, -27], j)]; p.lean = T([22, 12], j); p.nod = T([12, 6], j); p.feet = [7, 0, -7, 0]; p.grip = [20, T([-32, -35], j)]; p.near = T([[10, 12], [8, 12]], j); p.dust = j === 0; }
-  return p;
-}
-const key = (st, f) => paint(st, f, poseOf(f));
-const HEAPS = [[32, 15, { dust: 1, lit: 2, cap: [28, -6] }], [36, 11, { lit: 1, cap: [30, -1] }], [34, 12, { lit: 1, cap: [30, 0] }], [34, 12, { cap: [30, 0] }], [34, 12, { cap: [30, 0] }]];
-
-// ---------------------------------------------------------------- his missiles: the storm mark, the bolt out of the sky, the kite
-function mark(v) { const im = new Img(30, 14); for (let i = 0; i < 4; i++) zig(im, [15, 11], [15 + (i - 1.5) * 7, 11 - 3 - ((i + v) & 1) * 5], i * 3 + v * 5, 2); im.rect(8, 11, 14, 2, BOLT[1]); im.rect(11, 11, 8, 1, BOLT[3]); im.outline(INK); return { img: im, ox: 15, oy: 12 }; }
-function bolt(v) {
-  const im = new Img(34, 160); let q = [17 + [5, -6, 2][v], 2];
-  for (let y = 18; y <= 156; y += 15) { const r = y >= 150 ? [17, 157] : [17 + ((y / 15) & 1 ? 1 : -1) * (4 + hash(y, v, 1) * 7), y]; if (v < 2) zig(im, q, r, y + v * 9, 1.5); else im.line(R(q[0]), R(q[1]), R(r[0]), R(r[1]), BOLT[1]); q = r; }
-  if (v < 2) for (let i = 0; i < 5; i++) zig(im, [17, 157], [17 + (i - 2) * 7, 157 - 4 - (i & 1) * 5], i + v * 3, 2);
-  im.outline(INK); return { img: im, ox: 17, oy: 157 };
-}
-function kiteShot(v) { const im = new Img(26, 22); kite(im, [9 + v, 11], 100 + v * 8, false); im.outline(INK); return { img: im, ox: 13, oy: 11 }; }
-export function bakeKind() {
-  return {
-    clips: {
-      idle: clip(K, 'idle', 8, 7, key, { loop: true }),
-      walk: clip(K, 'walk', 8, 5, key, { loop: true }),
-      back: clip(K, 'back', 8, 5, key, { loop: true }),
-      jump: clip(K, 'jump', 3, 4, key),
-      land: clip(K, 'land', 2, [4, 5], key),
-      cast: clip(K, 'cast', 12, [3, 5, 6, 9, 9, 3, 4, 4, 4, 4, 4, 4], key, { ev: { 1: 'mark', 4: 'lock', 6: 'bolt' } }),
-      kite: clip(K, 'kite', 13, [3, 3, 4, 10, 10, 8, 8, 8, 8, 6, 5, 4, 4], key, { ev: { 2: 'up', 5: 'live' } }),
-      gust: clip(K, 'gust', 8, [3, 4, 3, 5, 5, 5, 4, 4], key, { ev: { 2: 'blow' } }),
-      hurt: clip(K, 'hurt', 5, 4, key),
-      death: clip(K, 'death', 10, [4, 4, 5, 5, 5, 5, 5, 6, 7, 17], (st, f) => (f.j < 5 ? key(st, f) : heap(st, f, ...HEAPS[f.j - 5]))),
-    },
-    shots: { mark: [0, 1].map(mark), bolt: [0, 1, 2].map(bolt), kite: [0, 1].map(kiteShot) },
-  };
-}
+const S = {
+  K: { w: 8, h: 54 }, len: 27.2, neck: 0.8, ri: 3, si: 2, ti: 4, trimW: 1, bell: 11, stiff: 0.15, foot: 62, B: { TH: 15, SH: 13.4, UA: 10, FA: 9.8 },
+  ROBE, CAPE: ROBE, SLEEVE: BOLT, TRIM: GOLD, HANDS: hands(TEAL, 0), HANDSF: hands([TEAL[0], ...TEAL.slice(0, 4)], 0), HEAD, BOOT: PH.leather,
+  cuff: (edge, kk, D) => [GOLD, (kk > 0 ? 4 : 3) - D, 0],
+  IDLE: { hip: [0, 31.6], lean: -1, curl: 0, an: [17, 34], tw: 2, nh: 'fist', af: [10, 27], bf: 1, fh: 'limp', fn: [6.6, 0, 0], ff: [-3.4, 0, 0], st: 179, ch: 0 },
+  keep: (c) => GLOW.has(c),
+  // the border: a gold thread at the edge, and over it a gold line that runs in lightning's own points
+  hem(x, b, u, L) { const v = (((Math.round(u) + 40) % 9) + 9) % 9, h = [2, 3, 4, 5, 6, 5, 4, 3, 2][v]; L.px(x, b, GOLD[v > 2 && v < 7 ? 4 : 3]); for (let j = 1; j < h - 1; j++) L.px(x, b - j, ROBE[v < 5 ? 1 : 2]); L.px(x, b - h + 1, GOLD[v < 5 ? 4 : 3]); if (v !== 4) L.px(x, b - h, GOLD[v < 4 ? 3 : 2]); },
+  chem(x, b, u, L) { L.px(x, b, GOLD[((Math.round(u) % 5) + 5) % 5 < 3 ? 4 : 3]); L.px(x, b - 1, GOLD[2]); L.px(x, b - 2, ROBE[0]); },
+  skirt: (c) => skirtOf(c, { w: 0.4, n: 3, hem: S.hem,
+    split: (L) => downFront(L, c, 5, 6.2, 27, (_, [x, y], s) => { const z = s % 8, d = [-2, -1, 0, 1, 2, 1, 0, -1][z]; for (let q = -3; q <= 3; q++) L.px(x + q, y, q === -3 ? GOLD[2] : q === 3 ? GOLD[4] : ROBE[1]); if (s > 1 && s < 24) { L.px(x + d, y, BOLT[4]); L.px(x + d + (z < 4 ? -1 : 1), y, BOLT[3]); if (z === 4 || z === 0) L.px(x + d + (z ? -1 : 1), y + 1, BOLT[2]); } }, -1) }),
+  breast(L, { m }) { shape(L, m, [[-5, 13.6], [0, 15], [5.6, 13.6], [7.4, 9], [7, 5], [6, 1, 1], [-5.4, 1, 1], [-6, 7]], ROBE, 3, { planes: [[2, [[-8, 15], [-2, 15], [-2.4, 0], [-8, 0]]], [4, [[5, 13], [8, 9], [7.6, 0], [5.2, 0], [5.4, 7]]]], lines: [[2, [[1, 10], [1.4, 2]]]] }); for (let y = 1.6; y < 9; y += 1) { const q = m(4, y); L.px(R(q[0]) - 2, R(q[1]), GOLD[2]); L.px(R(q[0]) + 2, R(q[1]), GOLD[4]); } },
+  belt(L, { m }) { shape(L, m, [[-5.6, 3, 1], [6.6, 2.6, 1], [6.8, -0.6, 1], [-5.6, -0.2, 1]], GOLD, 3, { sharp: 1, top: 1, under: -2, planes: [[2, [[-7, 4], [-2, 4], [-2, -2], [-7, -2]]]] }); const b = m(4.2, 1), x = R(b[0]) - 2, y = R(b[1]) - 2; L.rect(x, y, 4, 5, GOLD[4]); L.hline(x, x + 3, y, GOLD[5]); L.rect(x + 1, y + 1, 2, 3, BOLT[1]); L.px(x + 2, y + 1, BOLT[3]); },
+  cape: (c) => c.p.wing ? S.wing(c) : capeOf(c, { n: 2, LIN: ROBE, ln: 1, hem: S.chem, out: [[1, 0], [-5.6, 0.4], [-8, 6], [-9, 14], [-10.6, 23], [-13, 32], [-15.6, 39.4, 1], [-7.6, 40, 1], [-1.6, 39, 1], [-1, 26], [0, 12]],
+    planes: [[1, [[-9, 2], [-7, 3], [-8.2, 14], [-10.8, 26], [-14, 41], [-20, 41], [-11, 22]]], [3, [[-6.6, 3], [-5.4, 3], [-7.4, 15], [-9.6, 27], [-12.2, 41], [-13.8, 41], [-10.6, 26], [-8, 14]]], [1, [[-4.6, 6], [-3.8, 6], [-6, 22], [-8.4, 41], [-10.4, 41], [-7.4, 22]]], [3, [[-3, 8], [-2, 8], [-3.8, 22], [-5, 41], [-7, 41], [-5.2, 22]]], [0, [[-1.2, 8], [0.4, 8], [-0.6, 24], [-0.8, 41], [-3.2, 41], [-2.8, 24]]]] }),
+  wing(c) { const { st, p, g } = c, a = g.m(-3, 12), b = add(g.aN.wr, [0, 1]), h = 15 * p.wing + 4, w = (t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + 3 * Math.sin(Math.PI * t)], F = [[0, 33], [0.2, 32], [0.44, 28.4], [0.7, 24.6], [0.88, 21.4], [1.04, h]]; lay(st, (L) => { const o = (x, y) => [x, y];
+    shape(L, o, [w(0), w(0.3), w(0.6), w(0.86), [b[0] - 1, b[1], 1], [b[0] - 3, b[1] + F[5][1], 1], ...F.slice(0, 5).reverse().map(([t, y]) => { const q = w(t); return [q[0] - 1.4, q[1] + y]; })], ROBE, 2, { planes: [[1, [w(0.1), [w(0.1)[0] - 1, w(0.1)[1] + 34], [w(0.34)[0] - 2, w(0.34)[1] + 34], w(0.36)]], [3, [w(0.4), [w(0.4)[0] - 3, w(0.4)[1] + 32], [w(0.56)[0] - 3, w(0.56)[1] + 32], w(0.52)]], [1, [w(0.6), [w(0.6)[0] - 3, w(0.6)[1] + 30], [w(0.78)[0] - 4, w(0.78)[1] + 30], w(0.72)]], [3, [w(0.84), [w(0.84)[0] - 3, w(0.84)[1] + 28], [b[0] - 4, b[1] + 26], [b[0] - 1, b[1]]]]], top: 1, back: 0, under: 0, front: 0 }); hemOf(L, R(b[1]) + 5, 0, (x, y, u) => S.chem(x, y, u, L)); }, { sep: INK }); },
+  // the scarf in two rolls over both shoulders, its end down the back; the crescent hung over it
+  mantle(c) { const { st, m, p } = c, tw = p.tw * 0.5, T = (l) => l.map(([x, y, q]) => [x + tw, y, q]);
+    lay(st, (L) => { shape(L, m, T([[-5, 15.4], [0, 16], [5, 15], [8.4, 11], [9.6, 7], [6, 5.4], [1, 5], [-4, 5.6], [-9.4, 5], [-9.8, 9], [-8, 13.4]]), ROBE, 3, { planes: [[2, T([[-12, 12], [-6, 12], [-5, 4], [-12, 4]])], [4, T([[-8, 14], [-5, 15.4], [-6, 9], [-8, 6], [-9, 9]])], [4, T([[6, 13], [9, 10], [10, 6], [8, 6]])]], lines: [[1, T([[-3, 10], [-4, 5]])], [1, T([[3, 9], [4.6, 5]])]], top: 1, back: -1, under: 0 }); }, { sep: INK });
+    lay(st, (L) => { shape(L, m, T([[-5.4, 16.4], [0, 14], [6.4, 12], [8, 8.6], [5, 7], [0, 8], [-5, 10.6], [-8, 13.6]]), TEAL, 3, { planes: [[2, T([[-9, 13], [-4, 10.4], [2, 8], [8, 7.4], [8, 5], [-9, 8]])], [4, T([[-5, 15.6], [0, 13.6], [6, 11.6], [7, 10], [0, 12], [-6, 14.2]])]], lines: [[1, T([[-6.6, 13.2], [-1, 10.8], [6, 9.2]])]], top: 0, back: 0, under: -1 }); }, { sep: INK }); },
+  over(c) { const { st, m, p } = c, tw = p.tw * 0.5; if (!p.armOut) S.cap(c); lay(st, (L) => { const J = (x, y) => m(1.8 + tw + x, 8.6 + y);
+    shape(L, J, [[-7.4, 5, 1], [-6.4, 0.6], [-3.4, -3], [0.4, -4.2], [4, -3], [6.4, 0], [7.4, 4, 1], [4.6, 1.8], [1.2, 0.2], [-2.4, 0.8], [-5, 2.6]], STEEL, 2, { planes: [[1, [[-8, 5], [-7, 0], [-3.6, -4], [-1, -5], [-3, -1.4], [-5.4, 1.4]]], [3, [[0, -0.2], [4.4, 1.6], [7.6, 4.4], [6.6, 0.2], [4, -2.2], [0.8, -2.8]]], [4, [[1.4, -1], [3.6, -0.4], [3.8, -1.6], [1.6, -2.2]]]], top: 1, back: 0, under: 0, front: 0 });
+    for (let t = 0; t <= 1.001; t += 0.03) { const x = lerp(-6.6, 6.6, t), y = -4.3 + 0.105 * x * x, q = J(x, y); L.px(R(q[0]), R(q[1]), GOLD[t < 0.3 ? 2 : t < 0.55 ? 3 : 4]); } }, { sep: INK }); },
+  edge: [GOLD[4], GOLD[3], ROBE[1], GOLD[3]], cedge: [GOLD[4], GOLD[2]], capeDown: (c) => capeDownOf(c),
+  skirtDown: (c) => skirtDownOf(c, { front: (L, at) => { for (let t = 0; t <= 1; t += 0.05) { const q = at(t), x = R(q[0]), y = R(q[1]), z = Math.round(t / 0.05) % 6, d = [0, 1, 2, 2, 1, 0][z]; L.rect(x, y - 1, 1, 5, ROBE[1]); L.px(x, y - 2, GOLD[4]); L.px(x, y + 4, GOLD[2]); L.px(x, y + d, BOLT[4]); L.px(x, y + d + 1, BOLT[3]); } } }),
+  cap(c) { const e = sub(c.g.aN.el, c.g.SN), n = Math.hypot(...e) || 1, q = c.p.armOut ? add(c.g.SN, [e[0] / n, e[1] / n], 3.4) : add(c.g.SN, [-2.2, -0.6]); lay(c.st, (L) => stamp(L, CAP, q), { sep: INK }); },
+  staff, tip: (c) => c.g.staff(POLE + 14), anch: (c) => ({ tailN: c.cp(-12, 38), tailF: c.cp(-7, 38), flap: c.m(-6.4, 12), ktail: c.m(-4, 2) }),
+};
+const M = robed(S), { spring } = M, EIGHT = [0, 1, 2, 3, 4, 5, 6, 7];
+export const { rig, paint, K } = M;
+const top = (c, n = 9) => c.g.staff(POLE + n), ox = (c, x, y) => [c.ox + x, c.oy - y];
+// the charge: the strokes and the heart behind the tines, the arcs between them before
+const WILD = [[[122, 13], [78, 10], [196, 9]], [[104, 15], [150, 11], [58, 9], [232, 8]], [[132, 12], [88, 14], [170, 9]]];
+const charge = (r, j, wild = 1) => ({ before: (c) => lay(c.st, (L) => { const q = top(c, 8); if (wild) strokes(L, q, WILD[j % 3].map(([a, n]) => [a, n * wild]), j); heart(L, q, r, j); }), light: (c) => lay(c.st, (L) => { const m = c.g.staff, P = POLE + 1; for (const [s0, t0, s1, t1] of j & 1 ? [[12, -3, 13, 3], [6, 5, 14, 0]] : [[13, -3, 9, 4], [7, -5, 15, 0]]) zig(L, m(P + s0, t0), m(P + s1, t1), j * 7 + s0, 1.6, { run: 3, fork: 0, thin: 1 }); }) });
+// lightning running between the claw and his lifted hand: from the thumb's root to the ball
+const leap = (j, r) => (c) => { lay(c.st, (L) => { const a = add(c.g.aN.wr, [2, -6]), b = top(c, 12), m = [lerp(a[0], b[0], 0.46), Math.min(a[1], b[1]) - 13]; zig(L, a, m, j * 3 + 1, 3, { run: 6 }); zig(L, m, b, j * 5 + 2, 3, { run: 6 }); }); if (r) lay(c.st, (L) => { heart(L, top(c, 12), r, j); }); };
+const crackle = (j, n, r = 9, a0 = 150) => (c) => lay(c.st, (L) => { const a = add(c.g.aN.wr, [2, -3]); for (let i = 0; i < n; i++) zig(L, a, add(a, dir(a0 + i * 38 + ((j * 23) % 40)), r + (i & 1) * 4), i * 5 + j, 2.4, { run: 4, fork: 0, thin: 1 }); });
+// ---- the wind off him: broken streaks running out past his palm, thinning, with no ink about them (they are laid on the finished
+// key); they only ever go out, and a curl breaks off two of them. j: how far they have gone
+const WIND = [[45, 17, 0, 0], [40, 22, 9, 1], [32, 14, 3, 0], [27, 24, 12, 0], [20, 16, 1, 1], [14, 21, 8, 0], [7, 18, 4, 0]];
+const gale = (j) => (I, c) => { const x0 = [24, 32, 42, 54][j]; for (const [i, [y, n, d, cu]] of WIND.entries()) { const a = x0 + d, e = Math.min(86, a + n * [1, 1.1, 0.9, 0.6][j]); if (e - a < 5) continue; let py = null; for (let x = a; x < e; x++) { const t = (x - a) / (e - a), gap = ((x + i * 5) % 13) > 10 && t > 0.3; if (gap) continue; const Y = c.oy - y - R(Math.sin(x * 0.11 + i * 1.7) * 1.4), X = c.ox + x; I.px(X, Y, t < 0.14 ? PLUME[3] : t < 0.7 ? BOLT[3] : PLUME[4]); if (t > 0.16 && t < 0.72) I.px(X, Y + 1, PLUME[3]); py = Y; }
+  if (cu && j < 3 && py !== null) for (const [x, y, n] of [[0, -1, 2], [2, -2, 1], [2, -3, 1]]) I.rect(c.ox + R(e) + x, py + y, n, 1, y > -3 ? PLUME[4] : PLUME[3]); } for (let i = 0; i < 4; i++) { const x = x0 + 8 + ((i * 13) % 26), y = 10 + ((i * 11 + j * 3) % 30); I.rect(c.ox + x, c.oy - y, 2, 1, PLUME[2]); I.px(c.ox + x + 1, c.oy - y - 1, PLUME[3]); } };
+const HOLD = { hip: [-1.4, 32], lean: -7, curl: -3, head: 'up', stF: 1, an: [-14.6, 44], bn: -1, armOut: 1, nh: 'open', af: [19.6, 55.6], low: 4, reach: 1.12, bf: -1, fh: 'fist', st: 177, gr: 25, fn: [7.6, 0, 0], ff: [-5.4, 0, 0], ch: 1 };
+const LEVELLED = { hip: [4, 29], lean: 17, curl: 3, stF: 1, af: [27, 39], fh: 'fist', st: 98, gr: 25, ch: 1, an: [-13, 34], bn: -1, armOut: 1, nh: 'open', fn: [11, 0, 0], ff: [-7.4, 0, 20] };
+const CALL = { hip: [-1, 31.6], lean: -8, curl: -4, head: 'up', stF: 1, stt: [22, 0.6], af: [21.4, 38], reach: 1.04, fh: 'fist', an: [-18, 54.6], bn: -1, armOut: 1, nh: 'claw', fn: [6.4, 0, 0], ff: [-6, 0, 0], ch: 1 };
+const SEND = { hip: [2.4, 30.4], lean: 7, curl: 1, stF: 1, stt: [22, 0.6], af: [22.4, 33], fh: 'fist', an: [30, 41], rn: 1.26, bn: -1, armOut: 1, nh: 'halt', fn: [9.4, 0, 0], ff: [-6.6, 0, 12], ch: 1 };
+const SWEPT = { hip: [2.6, 30], lean: 8, curl: 2, stF: 1, stt: [22, 0.6], af: [22.4, 32], fh: 'fist', an: [30, 40.6], rn: 1.26, bn: -1, armOut: 1, nh: 'halt', fn: [9.8, 0, 0], ff: [-8, 0, 12] };
+export const clips = {
+  // he hardly stirs: his chin is up, his chest fills, and now and then a thread of light runs round the claw
+  idle: { loop: 1, keys: spring(EIGHT.map((j) => { const b = [0, 0.3, 0.7, 1, 1, 0.6, 0.2, 0][j]; return k(7, { hip: [0, 31.6 - b * 0.6], curl: b * 1.4, tw: 2 + b * 0.4, hy: [0, 0, -0.3, -0.6, -0.6, -0.2, 0.1, 0][j], an: [17, 34 - b * 0.6], af: [10 + b * 0.4, 27 - b * 0.4], stt: [16.4, 0.6], light: j === 3 || j === 4 ? (c) => lay(c.st, (L) => { const q = top(c, 6); zig(L, add(q, [-5, j === 3 ? 2 : -3]), add(q, [6, j === 3 ? -5 : 3]), j + 2, 2, { run: 4, fork: 0, thin: 1 }); }) : 0 }); }), true) },
+  walk: { loop: 1, keys: spring(EIGHT.map((j) => { const q = M.step(j, 3.5); return k(5, { ...q, lean: 3, curl: 1, an: [17.6 - q.c * 1.4, 34.6 + Math.abs(q.c) * 0.5 + q.sy0 * 0.4], af: [8.4 + q.c * 3, 27], stt: [17.4 + q.sx0, 0.6 + q.sy0] }); }), true, { ca: -13 }) },
+  back: { loop: 1, keys: spring([0, 7, 6, 5, 4, 3, 2, 1].map((j) => { const q = M.step(j, 3.5); return k(5, { ...q, lean: -5, curl: 1, an: [17 - q.c, 35 + q.sy0 * 0.4], af: [20 + q.c, 42], fh: 'halt', stt: [16.6 + q.sx0, 0.6 + q.sy0] }); }), true, { ca: -4 }) },
+  jump: { keys: spring([
+    k(4, { hip: [0, 25.4], lean: 13, curl: 6, head: 'down', an: [18.6, 29], af: [12, 24], fn: [6.4, 0, 0], ff: [-6, 0, 10], cape: [-26, -20, -14, -12] }), k(4, { hip: [0, 33], lean: 1, curl: -1, head: 'up', an: [15, 43], st: 172, gr: 33, af: [12, 38], fh: 'open', fn: [5, 6, 12], ff: [-5, 3, 38], cape: [-5, -3, -1, 0] }),
+    k(4, { hip: [0, 32], lean: 2, curl: 3, an: [16, 45], st: 176, gr: 35, af: [-7, 45], bf: -1, fh: 'open', fn: [7, 4, -10], ff: [-4, 8, 18], ca: -40 })]) },
+  land: { keys: spring([k(4, { hip: [0, 23], lean: 16, curl: 8, head: 'down', an: [20, 26], af: [13, 20], fn: [8, 0, 0], ff: [-8, 0, 10], ca: -34, dust: [[-15, 3], [16, 3]] }), k(5, { hip: [0, 28.6], lean: 6, curl: 4, an: [16.4, 32], af: [11, 26], fn: [6.8, 0, 0], ff: [-5.6, 0, 0], ca: -8 })]) },
+  // the staff goes up in the far hand and the storm comes into the claw of it, his other arm thrown out behind him to the sky
+  // (held); then the claw is brought down level at the man, and the bolt falls where the mark was
+  cast: { ev: { 1: 'mark', 4: 'lock', 6: 'bolt' }, pt: { 1: [19, -86], 4: [20, -92], 6: [58, -44] }, keys: spring([
+    k(3, { hip: [-0.4, 31.4], lean: 1, curl: 1, af: [16.4, 41], fh: 'fist', fhOver: 1 }), k(5, { ...HOLD, hip: [-0.6, 31.6], lean: -3, curl: -1, head: 'level', an: [-6, 32], af: [19, 47], gr: 26, st: 178, ...charge(3, 1, 0) }),
+    k(6, { ...HOLD, hip: [-1, 31.9], lean: -5, an: [-12.6, 38], af: [19.6, 52.6], ...charge(5, 2, 0.6) }), k(9, { ...HOLD, ...charge(9, 0, 1.5) }), k(9, { ...HOLD, hip: [-1.7, 31.9], lean: -8, an: [-15.6, 46], af: [19.4, 56.2], ...charge(10, 1, 1.6) }),
+    k(3, { ...HOLD, hip: [1.6, 31], lean: 5, curl: 0, head: 'level', an: [-13, 40], af: [23.4, 51], st: 142, gr: 25, fn: [10, 3, -10], ff: [-6.4, 0, 8], ...charge(8.4, 2, 1.2), ca: 4 }), k(4, { ...LEVELLED, ...charge(10, 3, 1.6) }), k(4, { ...LEVELLED, hip: [4.2, 28.6], af: [27, 38], ...charge(7, 4, 1) }),
+    k(4, { ...LEVELLED, hip: [3.8, 28.8], af: [26, 36.6], st: 100, an: [-10, 30], ...charge(3, 5, 0) }), k(4, { hip: [2.4, 29.6], lean: 10, curl: 3, stF: 1, af: [21, 36], fh: 'fist', st: 136, gr: 30, an: [4, 30], nh: 'limp', fn: [10, 0, 0], ff: [-6.6, 0, 8] }), k(4, { hip: [1.2, 30.8], lean: 4, curl: 1, an: [16, 33], af: [17, 40], fh: 'fist', fhOver: 1, st: 172, fn: [7.4, 1.6, -8], ff: [-4.6, 0, 0] }), k(4, { hip: [0.4, 31.4], lean: 0, an: [15.6, 33.8], af: [11.6, 29], st: 178 })]) },
+  // the staff planted, his near hand clawed at the sky, and the lightning going from it to the claw and back while a
+  // thunderhead comes together over him (held); then the hand is thrown forward and the storm goes where it points
+  kite: { ev: { 2: 'up', 5: 'live' }, pt: { 2: [-4, -72], 5: [33, -43] }, keys: spring([
+    k(3, { hip: [-0.4, 31.4], lean: 1, an: [8, 33], nh: 'fist', stF: 1, stt: [18.6, 2], af: [18, 38], fh: 'fist' }), k(3, { ...CALL, hip: [-0.8, 31.6], lean: -4, curl: -2, head: 'level', an: [-13, 44], nh: 'open', ch: 0, stt: [21, 0.6] }), k(4, { ...CALL, an: [-17, 50], light: crackle(0, 2) }),
+    k(10, { ...CALL, light: leap(0, 4) }), k(10, { ...CALL, hip: [-1.4, 31.5], lean: -9, an: [-18.6, 55.2], light: leap(1, 5) }), k(8, { ...SEND, light: crackle(1, 3, 10, 60) }), k(8, { ...SEND, hip: [2.6, 30], an: [30.4, 40.4], light: crackle(2, 3, 9, 60) }), k(8, { ...SEND, hip: [2.2, 30.3], an: [29.6, 41.4], light: crackle(3, 2, 9, 60) }), k(8, { ...SEND, hip: [2, 30.4], an: [29, 40.6], light: crackle(4, 2, 9, 60) }),
+    k(6, { ...SEND, hip: [1.6, 30.6], lean: 4, an: [25, 38], nh: 'open', rn: 1.1, ch: 0, light: crackle(5, 1, 6, 90) }), k(5, { hip: [1, 31], lean: 3, an: [16.6, 35], nh: 'palm', stF: 1, stt: [22, 0.6], af: [21.6, 36], fh: 'fist', fn: [7.4, 1.6, -8], ff: [-4.6, 0, 0] }), k(4, { hip: [0.4, 31.4], an: [15.8, 34], stt: [18.4, 2], af: [17.4, 41], fh: 'fist', fhOver: 1 }), k(4, { an: [17, 34], stt: [16.4, 0.6], af: [11.6, 30] })]) },
+  // the cape gathered behind him in his fist; then the arm swept across, and the wind goes out from under it
+  gust: { ev: { 2: 'blow' }, pt: { 2: [30, -44] }, keys: spring([
+    k(3, { hip: [-1, 31.2], lean: -5, curl: 1, tw: -2, an: [-11, 36], nh: 'fist', armOut: 1, bn: -1, stF: 1, stt: [20, 1.6], af: [19, 37], fh: 'fist', wing: 0.6 }), k(4, { hip: [-3, 29.4], lean: -14, curl: 0, tw: -3, head: 'up', an: [-21, 41], rn: 1.04, nh: 'fist', armOut: 1, bn: -1, stF: 1, stt: [22, 0.6], af: [16.6, 36], reach: 1.08, fh: 'fist', fn: [7.4, 2, -10], ff: [-8.4, 0, 0], wing: 1 }),
+    k(3, { ...SWEPT, tw: 3, cape: [-64, -72, -76, -70], after: gale(0) }), k(5, { ...SWEPT, cape: [-58, -70, -80, -84], after: gale(1) }), k(5, { ...SWEPT, hip: [2.4, 30.2], an: [29.6, 41.4], cape: [-56, -64, -74, -84], after: gale(2) }), k(5, { ...SWEPT, hip: [2.2, 30.2], lean: 6, an: [28.4, 39.4], cape: [-46, -52, -58, -66], after: gale(3) }),
+    k(4, { hip: [1.2, 30.8], lean: 3, an: [17, 36], nh: 'open', stF: 1, stt: [22, 0.6], af: [21.4, 34], fh: 'fist', fn: [7.4, 1.6, -8], ff: [-5, 0, 0], cape: [-30, -30, -28, -30] }), k(4, { hip: [0.4, 31.4], an: [15.4, 34], stt: [17, 2], af: [16, 40], fh: 'fist', fhOver: 1, cape: [-14, -12, -9, -8] })]) },
+  hurt: { keys: spring([
+    k(4, { hip: [-2, 31], lean: -14, curl: -6, tw: -1, head: 'wince', an: [12.6, 38], st: 188, gr: 37, af: [15, 45], fh: 'open', fn: [5.6, 3, -16], ff: [-7, 0, 0] }), k(4, { hip: [-4.6, 29.4], lean: -20, curl: -6, head: 'wince', an: [10.6, 38], st: 195, gr: 37, af: [11, 50], fh: 'open', fn: [3.4, 5, -24], ff: [-10, 0, 0], cape: [-2, -8, -14, -10] }),
+    k(4, { hip: [-4.4, 27.8], lean: 4, curl: 9, head: 'spent', an: [13, 31], st: 184, af: [8, 34], fh: 'fist', farOver: 1, fn: [3.4, 0, 0], ff: [-10.6, 0, 4], cape: [-26, -20, -14, -11] }), k(4, { hip: [-3, 28], lean: 11, curl: 9, head: 'down', an: [16, 30], st: 181, af: [8, 32], fh: 'fist', farOver: 1, fn: [4, 0, 0], ff: [-9, 0, 4], cape: [-30, -22, -15, -11] }),
+    k(4, { hip: [-1, 30.4], lean: 4, curl: 4, an: [15, 33], st: 180, af: [10.4, 28], fn: [5, 0, 0], ff: [-6, 0, 0], cape: [-13, -9, -5, -3] })]) },
+  // the light goes out of the mask; the staff goes one way and he the other
+  death: { keys: M.fall([4, 4, 5, 5, 5, 5, 5, 6, 7, 17], [{ an: [12.6, 38], st: 188, gr: 37, light: (c) => lay(c.st, (L) => { const q = top(c, 6); strokes(L, q, [[112, 13], [70, 10]], 3); }) }, { an: [15.4, 32], st: 181, af: [9, 36], farOver: 1, head: 'spent' }, { head: 'sunk', an: [12, 27], nh: 'open', lost: [17, 0.8, 166], af: [6, 33], farOver: 1, fh: 'fist' }, { lost: [19, 0.8, 142], head: 'gone' }, { lost: [20, 1, 114] }, { lost: [20, 1.6, 95], dust: [[-50, 4], [-56, 2.6], [84, 3]] }, { lost: [20, 1.8, 91] }]) },
+};
+// ---- what he calls down. mark: a crackling ring under him; bolt: the stroke itself, two frames whole and one going out;
+// kite: the thunderhead, its belly lit, that drags the lightning along the street
+const mark = (v) => { const im = new Img(32, 18), q = [15, 14]; for (let x = -12; x <= 12; x++) { const y = Math.sqrt(1 - (x / 12.5) ** 2) * 3; if ((x + 24 + v * 3) % 7 < 5) { im.px(q[0] + x, R(q[1] + y - 1), BOLT[3]); im.px(q[0] + x, R(q[1] - y), BOLT[1]); } } for (const [x, h, s] of v ? [[-10, 7, 1], [-2, 10, 4], [7, 8, 9]] : [[-7, 9, 2], [2, 7, 6], [10, 9, 3]]) zig(im, [q[0] + x, q[1]], [q[0] + x + 1, q[1] - h], s, 2, { run: 3, fork: 0 }); im.rect(q[0] - 3, q[1], 6, 1, BOLT[4]); im.outline(INK); return { img: im, ox: 15, oy: 14 }; };
+const bolt = (v) => { const im = new Img(40, 164), x = 20; if (v < 2) { const A = [x + [6, -7][v], 2], B = [x + [-5, 6][v], 54], C = [x + [6, -4][v], 104]; zig(im, B, [x + [-15, 16][v], 86], 7 + v, 3, { run: 8, thin: 1, fork: 0 }); zig(im, C, [x + [15, -13][v], 128], 3 + v, 3, { run: 8, thin: 1, fork: 0 }); for (const [a, b, s] of [[A, B, 2], [B, C, 5], [C, [x, 159], 8]]) { zig(im, a, b, s + v * 11, 5, { run: 11, fork: 0 }); zig(im, add(a, [1, 0]), add(b, [1, 0]), s + v * 11, 5, { run: 11, fork: 0 }); } for (const [a, r] of [[-68, 13], [-40, 9], [-88, 15], [68, 14], [38, 9], [88, 15]]) { const u = [Math.sin((a * Math.PI) / 180) * r, -Math.cos((a * Math.PI) / 180) * r]; zig(im, [x, 158], [x + u[0], 158 + Math.min(0, u[1])], R(a + v * 7), 2, { run: 4, fork: 0, thin: 1 }); } disc(im, [x + 0.5, 157], 4, [[1, 0, 0, BOLT[3]], [0.6, 0, 0, BOLT[4]]]); }
+  else { let p = [x + 5, 4]; for (let i = 0; i < 13; i++) { const q = [x + (i & 1 ? -1 : 1) * (3 + H(i, 4) * 6), 4 + (i + 1) * 11.7]; if (i % 3 !== 1) { im.line(R(p[0]), R(p[1]), R(q[0]), R(q[1]), BOLT[i % 3 ? 1 : 2]); im.line(R(p[0]) + 1, R(p[1]), R(q[0]) + 1, R(q[1]), BOLT[1]); } p = q; } im.rect(x - 7, 158, 15, 1, BOLT[2]); }
+  im.outline(INK); return { img: im, ox: 20, oy: 159 }; };
+const cloud = (v) => { const im = new Img(34, 26), L = new Img(34, 26), T = [PH.storm[1], PH.storm[2], PH.storm[3], PH.storm[4], PH.storm[5]], P = v ? [[8, 14, 5], [14, 9.6, 6], [21, 9, 6.6], [27, 13.6, 4.8], [17.4, 14, 6]] : [[7.4, 13.4, 4.8], [13, 9, 6], [20.4, 9.6, 6.6], [26.4, 14, 5], [17, 14, 6]];
+  for (const [x, y, r] of P) disc(L, [x, y], r, [[1, 0, 0, T[1]]]); const up = (d, c, k) => { const K = new Img(34, 26); for (const [x, y, r] of P) disc(K, [x + d * 0.5, y - d], r * k, [[1, 0, 0, c]]); for (let i = 0; i < K.d.length; i++) if (K.d[i] && L.d[i]) L.d[i] = K.d[i]; }; up(1.6, T[2], 0.96); up(4, T[3], 0.72); up(5.4, T[4], 0.42);
+  for (let x = 4; x < 30; x++) { let b = -1; for (let y = 25; y > 8; y--) if (L.a(x, y)) { b = y; break; } if (b > 0) { L.px(x, b, BOLT[(x + v * 3) % 5 < 2 ? 2 : 1]); L.px(x, b - 1, T[0]); } } zig(L, [v ? 12 : 22, 13], [v ? 23 : 11, 16], 4 + v, 2, { run: 4, fork: 0, thin: 1 }); L.outline(INK); im.blit(L, 0, 0); return { img: im, ox: 17, oy: 13 }; };
+// where he can be struck, key by key: the boxes the fight has always had (one box: the same in every key)
+const BODY = {idle: [-8, -54, 16, 54], walk: [-8, -54, 16, 54], back: [-8, -54, 16, 54], jump: [-8, -54, 16, 54], land: [-8, -54, 16, 54], cast: [-8, -54, 16, 54], kite: [-8, -54, 16, 54], gust: [-8, -54, 16, 54], hurt: [-8, -54, 16, 54], death: [-8, -54, 16, 54]};
+for (const [n, b] of Object.entries(BODY)) clips[n].body = typeof b[0] === 'number' ? clips[n].keys.map(() => b) : b;
+export function bakeKind() { return ramped({ clips: M.bake(clips), shots: { mark: [mark(0), mark(1)], bolt: [bolt(0), bolt(1), bolt(2)], kite: [cloud(0), cloud(1)] } }); }
