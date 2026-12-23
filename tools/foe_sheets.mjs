@@ -46,14 +46,14 @@ function sheetOf(at, old) {
 function kindOf(atlases, kind, old) {
   // its family's atlas first (a kind may linger in another), then the technique clips made from it (arts_<atlas>)
   const fam = Object.values(FAMILIES).find((F) => F.kinds[kind]), own = fam && atlases['foe_' + fam.id] && atlases['foe_' + fam.id].kinds && atlases['foe_' + fam.id].kinds[kind] ? 'foe_' + fam.id : null;
-  const name = own || Object.keys(atlases).find((k) => !k.startsWith('arts_') && !k.startsWith('carnage_') && atlases[k].kinds && atlases[k].kinds[kind]) || Object.keys(atlases).find((k) => atlases[k].kinds && atlases[k].kinds[kind]); if (!name) return null;
+  const name = (!old && atlases['foe_rd_' + kind] ? 'foe_rd_' + kind : null) || own || Object.keys(atlases).find((k) => !k.startsWith('arts_') && !k.startsWith('carnage_') && atlases[k].kinds && atlases[k].kinds[kind]) || Object.keys(atlases).find((k) => atlases[k].kinds && atlases[k].kinds[kind]); if (!name) return null;
   const clips = {};
   for (const src of [name, 'arts_' + name]) { if (!atlases[src] || !atlases[src].kinds || !atlases[src].kinds[kind]) continue; const at = atlases[src], sh = sheetOf(at, old);
   for (const [an0, m] of Object.entries(at.kinds[kind])) { const an = src === name ? an0 : 'move ' + an0;   // (a technique clip may share a name with one of his own)
     if (!Array.isArray(m.frames)) continue;
     clips[an] = { ...m, fr: m.frames.map((k) => { const f = at.frames[k]; return { img: sh.crop(f.x, f.y, f.w, f.h), ox: f.ox, oy: f.oy, key: k }; }), dur: Array.isArray(m.dur) ? m.dur : m.frames.map(() => m.dur) };
     // the Procession's form: `strikes` { key: [live, [slices]] } (shown as the slices' bounds) and `muzzle` { key: point }
-    if (m.strikes && Object.keys(m.strikes).length) clips[an].hit = Object.fromEntries(Object.entries(m.strikes).map(([i, [, bs]]) => { const x0 = Math.min(...bs.map((b) => b[0])), y0 = Math.min(...bs.map((b) => b[1])), x1 = Math.max(...bs.map((b) => b[0] + b[2])), y1 = Math.max(...bs.map((b) => b[1] + b[3])); return [i, [x0, y0, x1 - x0, y1 - y0]]; }));
+    if (m.strikes && Object.keys(m.strikes).length) clips[an].hit = Object.fromEntries(Object.entries(m.strikes).map(([i, q]) => { const bs = Array.isArray(q[0]) ? q : q[1], x0 = Math.min(...bs.map((b) => b[0])), y0 = Math.min(...bs.map((b) => b[1])), x1 = Math.max(...bs.map((b) => b[0] + b[2])), y1 = Math.max(...bs.map((b) => b[1] + b[3])); return [i, [x0, y0, x1 - x0, y1 - y0]]; }));
     if (m.muzzle && Object.keys(m.muzzle).length) { clips[an].pt = m.muzzle; if (!clips[an].hit) clips[an].hit = Object.fromEntries(Object.keys(m.muzzle).map((i) => [i, null])); }
     // the elements' form (frost, deep, demons): `hit` a frame or a list of them with one `box`, `at` their points
     if (typeof m.hit === 'number' || Array.isArray(m.hit)) {
