@@ -312,6 +312,7 @@ export function buildRamparts(r) {
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   if (r.kind === 'boss') { r.plateHand = {}; for (let i = 0; i < r.cw; i++) for (let j = 0; j < r.ch; j++) r.plateHand[i + ',' + j] = []; const hand = r.plateHand; buildRoom(r); r.plateHand = hand; return walk(r, kit(r)); }
   buildRoom(r); r.noPlate = true; over(r, { dx: (r.id.charCodeAt(r.id.length - 1) * 70) % 900 });
+  if (r.id === 'ramparts_7v') kit(r).solid(57, 15, 62, 22).air(48, 17, 63, 22).air(63, 15, 70, 21).up(64, 22, 8).plat(63, 70, 15);   // the Menagerie's stair comes up in a vault under the walk, and turns back east onto it (no ladder of planks)
 }
 
 // a room of the plan's own, set down with its own name (not the castle's running count, so no other room's name moves)

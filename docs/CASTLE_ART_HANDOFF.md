@@ -340,7 +340,15 @@ session gives you.
   `src/glassair.js`, which puts him in it: as he is, half a second late, the wrong way about, turning its head to him when he stands still, or
   again and again further in; what hangs in front of a glass is cut out of him (`veil`). The same file keeps the shadow behind the smoked panes,
   the sitters' eyes, his own portrait, the camera obscura's sky and the stage's flats. A ring of candles is for what holds him; a light that is only
-  a light is a `bag` of crystal. Next: the Menagerie, then the Conservatory, and there the two of us meet.
+  a light is a `bag` of crystal.
+  And the Menagerie, branch `menagerie-remake` (`tools/art/castle/menagerie.mjs`; its gear in `beastwork.mjs`, its animals in `beasts.mjs`). A
+  beast is a few rounded limbs (`flesh`: `[x0, y0, r0, x1, y1, r1, how far forward]`), so a new one is a line of them, a pose is a number, `cast`
+  makes the same beast in stone or bronze, `carved` in painted wood, and `sil` gives its shape for a playbill, a fresco or a name board. Those
+  that live are listed by the room (`B.bz`, `live()`) and kept by `src/beastair.js` over the pack `beastair`: the tiger walks, owls and hounds look
+  up at him, the python goes the length of her house. What is caged is seen through the gaps of its bars (`B.bc`: `bars()`, or `clipOf()` for an
+  arch of net). A beast on his floor always has bars before it, so it is never taken for a foe. Trees stand BEHIND the net (z -70), no branch lies
+  level (it reads as a way up) and none crosses a grapple ring (`avoid`). Windows carry the king's beasts (`MARKS` in `menagerie.mjs`), and
+  working rooms have an iron `grille` in place of blue glass. Next: the Conservatory, and there the two of us meet.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square
