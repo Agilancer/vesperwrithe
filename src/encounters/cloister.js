@@ -15,7 +15,7 @@ export default {
   cloister_4: { why: 'climb: the saints\' stair: up out of the crypt with bats in the well, a bow at the turn and the grotesque on the shut landing', foes: [['bonearcher', 25, 48], ['flitter', 28, 36], ['flitter', 13, 31], ['flitter', 30, 14]] },
   cloister_b: { why: 'ride: up on the chapel\'s roof under the moon, from the ridge to the dovecote on the bell-ringers\' swing, with the flitters about it; the gargoyle on the ridge has been watching',
     foes: [['flitter', 53, 5], ['flitter', 65, 3]],
-    gins: [{ k: 'swing', x: 57, y: 3, len: 11, w: 3, arc: 33, mast: [42.5, 15] }] },
+    gins: [{ k: 'swing', x: 57.5, y: 3, len: 13, w: 3, arc: 32, mast: [43, 15] }] },
   cloister_ao: { why: 'rest: a walled-up cell', calm: 1, foes: [] },
   cloister_5: { why: 'cross: one bramble blows about under the stair, the garden come indoors', foes: [['bramble', 26, 23]] },
   cloister_6: { why: 'ride: the ringers\' tower: the hoist takes him up the well in one breath, if he can keep the bats off it; the stair is slow and has thorns on its landings',

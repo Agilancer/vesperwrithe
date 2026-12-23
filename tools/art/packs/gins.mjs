@@ -8,6 +8,7 @@ import * as P from '../gins/parts.mjs';
 import * as F from '../gins/floors.mjs';
 import * as H from '../gins/hurts.mjs';
 import * as A from '../gins/air.mjs';
+import * as K from '../gins/derrick.mjs';
 
 // the same picture is kept once: a second name for it points at the first
 class Once extends Atlas {
@@ -27,6 +28,8 @@ export function frames() {
     for (const v of N(2)) put(`rail_${s}_${v}`, P.rail(s, v));
     for (const [n, f] of [['trolley', P.trolley], ['railend', P.railend], ['hanger', P.hanger], ['hangtop', P.hangtop], ['hangfoot', P.hangfoot], ['corbel', P.corbel], ['rim', P.rim], ['shackle', P.shackle], ['ram', H.ram], ['collar', H.collar], ['chute', H.chute], ['vent', A.vent], ['ventd', A.ventd], ['spout', A.spout]]) put(`${n}_${s}`, f(s));
   }
+  for (const s of K.MASTS) { for (const v of N(3)) put(`mast_${s}_${v}`, K.mast(s, v)); for (const f of N(8)) put(`windlass_${s}_${f}`, K.windlass(s, f)); put('mastfoot_' + s, K.foot(s));
+    for (const [d, q] of [['r', 1], ['l', -1]]) { put(`masthead_${s}${d}`, K.head(s, q)); put(`jibend_${s}${d}`, K.end(s, q)); put(`jibload_${s}${d}`, K.load(s, q)); for (const n of K.STRUTS) put(`strut_${s}_${n}${d}`, K.strut(s, n, q)); } }
   for (const s of ['oak', 'iron', 'green']) for (const w of [2, 3, 4, 5, 6]) put(`raft_${s}_${w}`, D.raft(s, w));
   for (const m of P.LINKS) for (const a of N(8)) for (const k of N(2)) put(`link_${m}_${a}_${k}`, P.link(m, a, k));
   for (const s of ['glass', 'light']) for (const w of [2, 3, 4, 5, 6]) for (const t of N(4)) put(`pane_${s}_${w}_${t}`, F.pane(s, w, t));

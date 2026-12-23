@@ -12,6 +12,12 @@ const RIDE = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce
 export const rides = (k) => RIDE.has(k);
 // the vault over a point: the first masonry up from it, in px (the room's top if there is none)
 export function vaultOver(r, x, y) { const tx = floor(x / TILE); for (let ty = floor(y / TILE) - 1; ty > 0; ty--) if (r.at(tx, ty) === T.SOLID) return (ty + 1) * TILE; return 0; }
+// Where a gin's derrick stands (`mast: [column, row]`), in px: X the mast's middle, foot the floor under it, u the underside of its jib, s which way
+// it reaches, nose and back the ends of the jib, n how many tiles its strut takes. src/gins.js draws it from this, tools/_gins.mjs holds it to it
+export function mastOf(g) {
+  if (!g.mast) return null; const lift = g.k === 'lift', X = round((g.mast[0] + 0.5) * TILE), foot = g.mast[1] * TILE, u = round((lift ? g.top ?? min(g.y, g.y + g.dy) - 7 : g.y) * TILE), mid = round((lift ? g.x + g.dx / 2 + g.w / 2 : g.x) * TILE), half = g.k === 'bob' || g.w < 2 ? 0 : g.w * 8 - 6, s = mid > X ? 1 : -1;
+  return { X, foot, u, s, mid, nose: mid + s * (half + 14), back: X - s * 42, n: clamp(min(floor((s * (mid - X) - half - 20) / TILE), floor((foot - u) / TILE) - 3, round((s * (mid - X)) / TILE * 0.5)), 2, 5) };
+}
 const swingT = (len) => 2 * PI * Math.sqrt((len * TILE) / GRAV);
 
 // ---- a room's gins as they stand when he comes in (also for the checker and the room pictures: r need not be G.room)

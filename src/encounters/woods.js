@@ -19,7 +19,7 @@ export default {
   woods_5: { why: 'cross: the stones of the fallen bridge, what lives under them, and one light over the long gap; the miller\'s bank is dry and has a reeve on it',
     foes: [['grindylow', 28, 24], ['nix', 40.5, 24], ['willowisp', 52, 12], ['weirwarden', 61, 24], ['grindylow', 86, 24], ['willowisp', 82, 11]] },
   woods_6: { why: 'hunt: the hanging tree. The pack\'s eldest lies along the limb till he is under it, her whelp on the hill cuts him off, and the howler stands on the brow',
-    foes: [['lycan', 16, 13, { opt: { perch: { range: 56 } } }], ['lycanwhelp', 37, 14], ['moonhowler', 43, 19]] },
+    foes: [['lycan', 16, 13, { opt: { perch: { range: 56 } } }], ['lycanwhelp', 37, 14], ['moonhowler', 39, 19]] },
   woods_lookout: { why: 'climb: the hunter\'s platforms over the crowns, with the bats that roost there and a harpy at the far end',
     foes: [['vampbat', 40, 13], ['harpy', 39, 5], ['vampbat', 47, 8]] },
   woods_7: { why: 'rest: the crossroads, the gibbet and the bell that does not ring', calm: 1, foes: [] },

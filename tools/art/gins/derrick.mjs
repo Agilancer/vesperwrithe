@@ -3,6 +3,7 @@
 // balance it, and a windlass at the foot for the tail of the rope. Every part is rigid and meets the next on a whole px; what points one way is
 // painted both ways (s: 1 to the right, -1 to the left), so that the light stays where it is.
 import { make, flat, bar, knob, rivet, after, disc, box, quad, hash, vnoise, clamp, mod, cos, sin, abs, max, min, round, hypot, atan2, TAU, KIT, MT, RAMP, E, ST, INK } from './_kit.mjs';
+const V = { uv: (x, y) => [y, x] };   // (grain that runs up the post)
 export const MASTS = ['oak', 'stone', 'iron', 'brass'], STRUTS = [2, 3, 4, 5];   // (gilt and green borrow brass and iron: MAST in src/gins.js)
 const FIT = { oak: MT.iron, stone: MT.iron, iron: MT.ironL, brass: MT.brassL }, FR = { oak: E.iron, stone: E.iron, iron: E.iron, brass: E.bronze }, BODY = { oak: MT.oak, stone: MT.oak, iron: MT.iron, brass: MT.brass };
 const wood = (s) => s === 'oak' || s === 'stone';
@@ -18,7 +19,7 @@ export function mast(skin, v) { const R = wood(skin) ? E.wood : FR[skin], n = R.
 const sheave = (K, x, y, r, skin, z) => { const m = skin === 'brass' ? MT.brassD : MT.ironD; K.slab(disc(x, y, r), m, { box: box(x, y, r + 0.5), z, bev: 1.5, h: 2 }); K.slab(disc(x, y, r - 2.4), FIT[skin], { box: box(x, y, r - 2), z: z + 2, bev: 1.2, h: 1.6 }); knob(K, x, y, 1.5, skin === 'brass' ? MT.blued : MT.ironL, z + 5, { bev: 1, h: 1.2 }); };
 // the head: the mast carried up through the jib, an iron strap about the joint, the cap and the sheave the rope turns down over. Origin: its middle, the jib's foot
 export function head(skin, s) { const cx = 20, y0 = 48, m = FIT[skin], R = FR[skin]; return make(40, 60, cx, y0, (K) => {
-  bar(K, cx - 6, y0 - 38, 12, 46, BODY[skin], 6, { bev: 1.8, h: 2.8 });
+  bar(K, cx - 6, y0 - 38, 12, 46, BODY[skin], 6, { bev: 1.8, h: 2.8, ...V });
   bar(K, cx - 10, y0 - 15, 20, 4, m, 11, { bev: 1.2, h: 1.8 }); bar(K, cx - 10, y0 - 3, 20, 4, m, 11, { bev: 1.2, h: 1.8 }); for (const q of [-10, 6]) bar(K, cx + q, y0 - 15, 4, 16, m, 12, { bev: 1.2, h: 1.8 });
   for (const q of [-9, 7]) for (const p of [-13, -2]) rivet(K, R, cx + q, y0 + p);
   K.slab([[cx - 5, y0 - 44], [cx + 5, y0 - 44], [cx + 8, y0 - 40], [cx + 8, y0 - 37], [cx - 8, y0 - 37], [cx - 8, y0 - 40]], m, { z: 11, bev: 1.4, h: 2.2 });
@@ -44,15 +45,15 @@ export function strut(skin, n, s) { const L = n * 16, W = L + 14, cx = s > 0 ? 6
 }, { sd: 44 + n, only: (x, y) => y > 0 }); }
 // what it stands in: a sole of oak with a raker either side, a block of stone, a bolted plate, a stepped plinth. Origin: the mast's middle, the floor
 export function foot(skin) { const cx = 28, y = 34, m = FIT[skin], R = FR[skin]; return make(56, 36, cx, y, (K) => {
-  if (skin === 'oak') { bar(K, cx - 6, y - 30, 12, 24, MT.oak, 6, { bev: 1.8, h: 2.6 }); for (const s of [-1, 1]) K.slab([[cx + s * 5, y - 25], [cx + s * 5, y - 18], [cx + s * 16, y - 7], [cx + s * 23, y - 7]], MT.oak, { z: 5, bev: 1.5, h: 2.2 });
+  if (skin === 'oak') { bar(K, cx - 6, y - 30, 12, 24, MT.oak, 6, { bev: 1.8, h: 2.6, ...V }); for (const s of [-1, 1]) K.slab([[cx + s * 5, y - 25], [cx + s * 5, y - 18], [cx + s * 16, y - 7], [cx + s * 23, y - 7]], MT.oak, { z: 5, bev: 1.5, h: 2.2 });
     bar(K, cx - 26, y - 8, 52, 8, MT.oakD, 8, { bev: 1.8, h: 2.8 }); for (const s of [-1, 1]) { bar(K, cx + s * 20 - 2.5, y - 9, 5, 9, m, 12, { bev: 1, h: 1.6 }); } bar(K, cx - 9, y - 11, 18, 4, m, 12, { bev: 1.2, h: 1.8 }); }
-  else if (skin === 'stone') { bar(K, cx - 6, y - 30, 12, 16, MT.oak, 6, { bev: 1.8, h: 2.6 }); K.slab([[cx - 15, y - 19], [cx + 15, y - 19], [cx + 19, y - 14], [cx + 19, y - 8], [cx - 19, y - 8], [cx - 19, y - 14]], MT.stone, { z: 7, bev: 2.2, h: 3.4 }); bar(K, cx - 23, y - 8, 46, 8, MT.stoneD, 8, { bev: 2, h: 3 }); bar(K, cx - 9, y - 22, 18, 5, m, 12, { bev: 1.3, h: 2 }); rivet(K, R, cx - 7, y - 20); rivet(K, R, cx + 5, y - 20); }
+  else if (skin === 'stone') { bar(K, cx - 6, y - 30, 12, 16, MT.oak, 6, { bev: 1.8, h: 2.6, ...V }); K.slab([[cx - 13, y - 19], [cx + 13, y - 19], [cx + 16, y - 15], [cx + 16, y - 8], [cx - 16, y - 8], [cx - 16, y - 15]], MT.stone, { z: 7, bev: 2.2, h: 3.4 }); bar(K, cx - 20, y - 8, 40, 8, MT.stoneD, 8, { bev: 2, h: 3 }); bar(K, cx - 9, y - 22, 18, 5, m, 12, { bev: 1.3, h: 2 }); rivet(K, R, cx - 7, y - 20); rivet(K, R, cx + 5, y - 20); }
   else if (skin === 'iron') { bar(K, cx - 6, y - 30, 12, 26, MT.iron, 6, { bev: 1.6, h: 2.4 }); for (const s of [-1, 1]) K.slab([[cx + s * 5, y - 20], [cx + s * 8, y - 20], [cx + s * 19, y - 5], [cx + s * 5, y - 5]], MT.ironD, { z: 5, bev: 1.4, h: 2 }); bar(K, cx - 22, y - 6, 44, 6, MT.iron, 9, { bev: 1.5, h: 2.2 }); for (const q of [-18, 17]) knob(K, cx + q, y - 6.5, 2.4, MT.ironL, 13, { bev: 1.2 }); }
   else { bar(K, cx - 6, y - 30, 12, 18, MT.brass, 6, { bev: 1.6, h: 2.4 }); K.slab([[cx - 10, y - 18], [cx + 10, y - 18], [cx + 15, y - 9], [cx - 15, y - 9]], MT.brass, { z: 7, bev: 1.8, h: 2.8 }); bar(K, cx - 19, y - 10, 38, 5, MT.brassL, 9, { bev: 1.4, h: 2 }); bar(K, cx - 23, y - 5, 46, 5, MT.brassD, 10, { bev: 1.4, h: 2 }); bar(K, cx - 9, y - 21, 18, 4, MT.brassL, 11, { bev: 1.2, h: 1.8 }); }
 }, { sd: 51, only: (x, py) => py < y }); }
-// the windlass on the mast: a drum with the rope laid on it, a toothed wheel, a crank; f: an eighth of a turn each. Origin: its axle
+// the windlass on the mast: a drum with the rope (or the chain) laid on it, a toothed wheel, a crank; f: an eighth of a turn each. Origin: its axle
 export function windlass(skin, f) { const c = 18, a = (f * TAU) / 8, m = FIT[skin], teeth = (x, y) => { const d = hypot(x + 0.5 - c, y + 0.5 - c), t = mod((atan2(y + 0.5 - c, x + 0.5 - c) - a) / (TAU / 10), 1); return d < 9.4 && (d < 7.6 || t < 0.55); }; return make(36, 36, c, c, (K) => {
-  bar(K, c - 7, c - 9, 14, 18, wood(skin) ? MT.oakD : MT.ironD, 2, { bev: 1.4, h: 2 }); K.slab(disc(c, c, 10.4), MT.rope, { box: box(c, c, 11), z: 4, bev: 1.6, h: 2, uv: (x, y) => [atan2(y - c, x - c) * 10, hypot(x - c, y - c)] });
+  bar(K, c - 7, c - 9, 14, 18, wood(skin) ? MT.oakD : MT.ironD, 2, { bev: 1.4, h: 2 }); K.slab(disc(c, c, 10.4), wood(skin) ? MT.rope : skin === 'brass' ? MT.brassL : MT.ironL, { box: box(c, c, 11), z: 4, bev: 1.6, h: 2, uv: (x, y) => [atan2(y - c, x - c) * 10, hypot(x - c, y - c)] });
   K.slab(teeth, skin === 'brass' ? MT.brassD : MT.iron, { box: box(c, c, 10), z: 8, bev: 1.3, h: 2 }); knob(K, c, c, 3.2, m, 12, { bev: 1.6, h: 2 });
   const ex = c + cos(a) * 11.5, ey = c + sin(a) * 11.5, nx = -sin(a) * 1.7, ny = cos(a) * 1.7; K.slab([[c + nx, c + ny], [ex + nx, ey + ny], [ex - nx, ey - ny], [c - nx, c - ny]], m, { z: 15, bev: 1, h: 1.6 }); knob(K, ex, ey, 2.7, MT.oakL, 18, { bev: 1.5, h: 2 }); knob(K, c, c, 1.7, MT.ironL, 18, { bev: 1, h: 1.4 });
 }, { sd: 52 }); }
