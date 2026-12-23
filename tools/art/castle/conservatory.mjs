@@ -20,15 +20,18 @@ import * as FW from './foundrywork.mjs';
 import * as TG from '../town_goods.mjs';
 import { hearth } from '../phobos/barbican.mjs';
 import { drown } from './waterwork.mjs';
+import { lift } from '../mason.mjs';
 import { deep, lamp, iron, cool, pool, dusk, window_, over } from './clock.mjs';
 import { FB, dado, niche, chain, jetWall, GIL, GILD, M, E, F, A, hash, clamp, vnoise, lerp, quad, disc, inRect, arch, mod, box } from './spirework.mjs';
 const { atan2, sin, cos, abs, max, min, floor, round, sqrt, hypot, PI } = Math, f = 368, F0 = 768, F1 = 1168, F2 = 1568, WD = (z, d = 0) => ({ z, wob: 0, rough: 0, ...d }), T3 = { z: 34 }, { VRD, COP, EARTH } = W, dim = (m, k) => ({ ...m, b: m.b + k });
 
 // ---------------------------------------------------------------- how a room is begun, and ended
 const IRONS = { plat: 'iron', stair: 'iron', rail: 'iron', metal: { ...VRD, b: 2.7 } };
+// a shelf's outer edge is one step brighter than the stone it belongs to and no more: where a lamp had the stone past its own range, the mason's step came out cream
+const edges = (B) => over(B, (G) => G.after.push((I) => { for (let X = 15; X < I.w - 1; X += 16) for (let y = 0; y < I.h; y++) if (I.a(X, y) && !I.a(X + 1, y) && I.a(X - 1, y) && I.get(X, y) === CREAM) I.px(X, y, lift(I.get(X - 1, y))); })), CREAM = FB.HT.R.at(-1);
 const room = (r, o = {}) => { const B = hall(r, { ...IRONS, ...o }); B.fl = []; B.K.lanes = [f, F0, F1, F2].filter((y) => y < r.h * 16); return B; };
 const live = (B, k, x, y, ...r) => { B.fl.push([k, round(x), round(y), r[0] === -1 ? r.shift() : 1, round(hash(x, y) * 400), ...r]); return B; };
-const end = (B, air = {}, d = [[32, 80]]) => { dusk(B, d); B.back(); if ((B.r.liquids || []).some((l) => l.look === 'deep')) { const M0 = B.masonry.bind(B); B.masonry = (...a) => { const v = M0(...a); drown(B.P, B.r); return v; }; } return shut(B, { ...(B.fl.length ? { flora: B.fl } : {}), ...air }); };
+const end = (B, air = {}, d = [[32, 80]]) => { edges(B); dusk(B, d); B.back(); if ((B.r.liquids || []).some((l) => l.look === 'deep')) { const M0 = B.masonry.bind(B); B.masonry = (...a) => { const v = M0(...a); drown(B.P, B.r); return v; }; } return shut(B, { ...(B.fl.length ? { flora: B.fl } : {}), ...air }); };
 const two = (B, xs = [176, 464], y = 226) => { for (const x of xs) B.torch(x, y, T3); };
 const wet = (x0, x1) => [[x0, x1, 1]];   // the storm, seen through the glass
 // a bed of earth behind a low kerb, thick with leaves; `what` plants the tall things in it

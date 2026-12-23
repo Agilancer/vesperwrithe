@@ -356,7 +356,9 @@ session gives you.
   palm, the banana and the agave, `mass` whatever is clipped or let go. The briar (`L.briar`) is one plant through every house: thin it is a red cane,
   past 8 px it is old wood ridged along its length; keep it off floors, hatches and rings, and never let a level length of it look like a ledge.
   What moves is `src/leafair.js` over the pack `leafair` (moonflowers that open to him, flytraps, the beam engine, butterflies, petals, fireflies,
-  bees), listed by `live()`. With it the far half is done: the Armoury (`armoury-remake`, the first Claude's) is all that lies between the two.
+  bees), listed by `live()`. A short cream line on a shelf's outer
+  edge is the mason's own: he lifts that edge a step, and lamplit stone is already at its last tone. `edges` here takes it back to one step over
+  the stone beside it; the other areas still have a few, 5 to 11 px long. With it the far half is done: the Armoury (`armoury-remake`, the first Claude's) is all that lies between the two.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square
