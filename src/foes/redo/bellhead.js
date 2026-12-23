@@ -1,0 +1,30 @@
+// The Bell-Head, remade (painted by tools/art/foes/redo/heads/bellhead.mjs). As it did, it comes on swinging, swings far back and tolls,
+// and the ring of it goes out and hurts where it passes. New:
+//   drop    it climbs over him and hangs there quite still, its tongue drawn up, a mark on the floor under it; then it falls. Step off
+//           the mark: it stands on the floor ringing, and cannot lift itself for a while
+//   guard   it tips its crown at him and shuts its eyes: one light blow rings off the shoulder of the bell
+import { own, play, rest, begin, hover, slow, set, puff } from './_own.js';
+const RING = set('bellhead', 'toll', 6), LAND = [-13, -30, 26, 30];
+// the ring widens as its frames do (8 px out, 6.4 more every 4 ticks) and hurts him once where its edge crosses him
+function ring(s, F) { if (s.hit) return; const r = 8 + (s.t / 4) * 6.4, p = F.p, d = Math.hypot(p.x - s.x, (p.y - 27 - s.y) / 0.8); if (Math.abs(d - r) < 8 && r < 42) { s.hit = true; F.hurt(s.dmg, s.x); } }
+export default own('bellhead', {
+  ring: 'clang', lands: 'door', fell: 'clang', guard: { odds: 0.35, r: 80 },
+  ev(e, F, v) { if (v === 'toll') { puff(e, F, RING, e.x, e.y - 14, { dmg: F.st(e).atk, think: ring }); F.sfx('door'); F.shake(3); } },
+  toll(e, F) { slow(e, F); if (F.done(e)) rest(e, F, F.irnd(90, 140)); },
+  climb(e, F) {   // up over his head; under a low roof it falls from as high as it could get
+    const p = F.p, up = p.y - 92; F.fly(e, p.x, up, 0.14, 2); if (e.anim !== 'climb') F.anim(e, 'climb');
+    if ((Math.abs(e.x - p.x) < 8 && e.y < up + 10) || e.tm > 90) { const f = F.floorAt(e.x, e.y + 6, e.y + 220); if (f === null || f - e.y < 34) { rest(e, F, 40); return; } e.vx = e.vy = 0; e.flo = f; play(e, F, 'poise'); F.telegraph(e, 'heavy', 28, { hold: false }); F.rune(e.x, f, 36, { w: 30 }); F.sfx('grind'); }
+  },
+  poise(e, F) { e.vx = e.vy = 0; if (F.done(e)) { play(e, F, 'fall'); e.vy = 1.5; F.sfx('dash'); } },
+  fall(e, F) {
+    e.vy = Math.min(8, e.vy + 0.55); e.y += e.vy; if (!e.hd && F.strike(e, LAND)) e.hd = true;
+    if (e.y >= e.flo || e.tm > 60) { e.y = e.flo; e.vy = 0; play(e, F, 'clang'); F.sfx('door'); F.shake(5); F.spawnFx('dust', e.x - 12, e.y); F.spawnFx('dust', e.x + 12, e.y); }
+  },
+  clang(e, F) { if (F.done(e)) { e.vy = -1.4; rest(e, F, F.irnd(70, 110)); e.ncd = F.irnd(560, 760); } },
+  free(e, F) {
+    hover(e, F, 60, 10, 0.03, 0.8); if (e.cd > 0) return;
+    if (e.ncd <= 0 && Math.abs(F.dx(e)) < 130 && F.p.onGround && F.seen(e)) { if (begin(e, F, 'climb', 'melee', 200)) return; }
+    if (F.dist(e) < 110) begin(e, F, 'toll', 'ranged');
+  },
+  steady: (e, a) => a.cls !== 'heavy' && (e.state === 'fall' || e.state === 'poise'),
+});
