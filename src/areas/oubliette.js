@@ -276,15 +276,11 @@ const ROOM = {
     r.calm = [[1, 14, 12, 23], [8, 2, 28, 23], [42, 40, 60, 48]];   // the guardroom's door; the stair under the well's trap; over the slab
   },
 };
-// The Gaoler's pit is the lord's, and keeps the gaol's old library.
-const STONE = ['#8f98b5', '#6a7095', '#4c4f76', '#353558', '#24223f'];
-const pit = (K) => K.skin('rock_hewn', 'bone_dust', 'groin_rough', 2, 0.28).fog('#0b0a16').tone(0.7, STONE).wall('rock_hewn', 0, 0, K.W - 1, K.H - 1, 0.72).band('shackle_wall', 1, K.W - 2, K.H - 2, { dim: 0.48 }).platKind('rubbleshelf');
-
 // The small rooms (the gaol gate, the fonts, the wayrings, the relic's alcove, the secrets) are laid out by the plan itself.
 export function buildOubliette(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
-  buildRoom(r); if (r.kind === 'boss') return pit(kit(r)); r.noPlate = true; beyond(r, { dx: r.id.charCodeAt(r.id.length - 1) * 70 % 900 });
+  buildRoom(r); r.noPlate = true; beyond(r, { dx: r.id.charCodeAt(r.id.length - 1) * 70 % 900 });
 }
 
 // a way between a and b only ever fallen through (no way up is built under it)
