@@ -20,6 +20,8 @@ const KEYS = ['head', 'eye', 'mouth', 'crown', 'neck', 'hip', 'chest', 'hand', '
 // w: 0 with the hook, 1 with the two cleavers, 2 the loose pieces
 export async function form(w) {
   const pk = new Pack('undercroft'), L = [CLIPS, CLIPS2][w]; pk.atlas = new Tight(); if (w === 2) { kit(pk); return pk; }
-  await figurePack(pk, 'undercroft', url, L, { ox: OX, oy: OY, keys: KEYS, most: 6 }); const K = pk.kinds.undercroft; for (const n of Object.keys(L)) { K[n].key = L[n].key; if (L[n].adv) K[n].adv = L[n].adv; } return pk;
+  await figurePack(pk, 'undercroft', url, L, { ox: OX, oy: OY, keys: KEYS, most: 6 }); const K = pk.kinds.undercroft; for (const n of Object.keys(L)) { K[n].key = L[n].key; if (L[n].adv) K[n].adv = L[n].adv; }
+  for (const n of ['walk', 'walk2']) if (K[n]) K[n].stride = 56;   // seven pixels a picture, eight pictures: said here, for strideOf (src/assets.js) reads soles off a picture's FIRST piece alone, and his boots may be in another
+  return pk;
 }
 export const bake = async () => (await form(0)).bake();
