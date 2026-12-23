@@ -242,12 +242,13 @@ function drawMech(ctx, e, x, y, cy) {
   draw(ctx, 'relics', 'mech_sluice_' + e.f, x, y, e.flip);
   draw(ctx, 'relics', 'mech_collar', x, yb - 2 - (e.f || 0) * 2);   // its stop collar climbs with the stem
 }
+export function breakCandle(e) { e.broken = true; sfx('candle'); spawnFx('spark', e.x, e.y - 22); debris(e.x, e.y - 20, 9, ['#5d6c88', '#232a40', '#f2e6c8', '#ffc23c']); }
 function updateProps() {
   const p = G.player, ab = attackBox(p), pb = hbox(p); G.prompt = null;
   for (const e of G.ents) {
     e.t++;
     if (e.type === 'candle' && !e.broken && ab && overlap(ab, [e.x - 6, e.y - (e.fy ?? 29) - 3, 12, (e.fy ?? 29) + 3])) {
-      e.broken = true; sfx('candle'); spawnFx('spark', e.x, e.y - 22); debris(e.x, e.y - 20, 9, ['#5d6c88', '#232a40', '#f2e6c8', '#ffc23c']);
+      breakCandle(e);
       const r = Math.random(); if (r < 0.14) drop('vial', e.x, e.y - 20); else { const n = r < 0.5 ? 1 : r < 0.85 ? 2 : 4; for (let i = 0; i < n; i++) drop('coin', e.x, e.y - 20, { v: irnd(1, 5) }); }
     }
     if (e.type === 'chest' && !e.open && Math.abs(p.x - e.x) < 18 && Math.abs(p.y - e.y) < 8 && p.onGround) {

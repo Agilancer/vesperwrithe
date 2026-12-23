@@ -14,7 +14,7 @@ import { G, storeSave, clamp } from './state.js';
 import { ROOMS, TILE } from './rooms.js';
 import { GATE } from './phobos.js';
 import { ART, need, draw, veil, canvasOf } from './assets.js';
-import { force, rawHeld, taps, label } from './input.js';
+import { force, settle, rawHeld, taps, label } from './input.js';
 import { sfx, voice, duck, speak } from './audio.js';
 import { read, readW, text, textW, wrap, sentence } from './font.js';
 import { debris } from './fx.js';
@@ -115,7 +115,7 @@ export function gateTick() {
   const C = G.cine, p = G.player, st = SCRIPT[C.i]; C.T++; C.t++; tickBridge();
   C.bars = Math.min(1, C.bars + 0.05);
   const any = pressedNow(C, 'jump') | pressedNow(C, 'attack') | pressedNow(C, 'attack2') | pressedNow(C, 'dash') | (taps.length > 0 && C.T > 30), skip = pressedNow(C, 'menu');
-  if (skip && C.i < FALL_AT - 1) { C.say = null; C.tear = 1; C.i = FALL_AT - 2; C.t = 0; return; }   // straight to the cut and the fall
+  if (skip && C.i < FALL_AT - 2) { C.say = null; C.tear = 1; C.i = FALL_AT - 2; C.t = 0; return; }   // straight to the cut and the fall (once: pressed again during the cut, it goes on)
   force({}); if (p.face !== 1 && st[0] !== 'walk') p.face = 1;
   // the sending breathes: its jaw, its nod, the rings its shouts throw
   C.jaw += ((C.jawT || 0) - C.jaw) * 0.45; C.jawT = Math.max(0, (C.jawT || 0) - 0.7); C.nod *= 0.9; C.lunge *= 0.88; C.flare = Math.max(0, C.flare - 0.04);
@@ -151,7 +151,7 @@ function slam(k) {
   if (k > 0.5) for (let x = SEAT + 16; x < LEAF.x - 10; x += 22) G.parts.push({ x: x + Math.random() * 12, y: WATER, vx: (Math.random() - 0.5) * 0.8, vy: -1.6 - Math.random() * 1.8, c: Math.random() < 0.5 ? '#234474' : '#3474a4', s: 2, life: 26 + (Math.random() * 16 | 0) });
 }
 function endScene() {
-  const C = G.cine; G.enemies.push(...C.reserve.filter((e) => !G.enemies.includes(e))); G.cine = null; force(null); duck(1, 1.5); G.save.gate = 1; setLeaf(true); B.ang = 0;
+  const C = G.cine; G.enemies.push(...C.reserve.filter((e) => !G.enemies.includes(e))); G.cine = null; force(null); settle(); duck(1, 1.5); G.save.gate = 1; setLeaf(true); B.ang = 0;
   const p = G.player; p.safe = [p.x, p.y]; storeSave();
 }
 const VOWEL = /[AEIOUY]/;
@@ -209,7 +209,11 @@ export function drawSending(ctx, cx, cy, C, HEAD = SEND, WATER = MOAT) {
     if (!shut && (C.lum ?? 1) >= 1) for (let y = C.clear ? 18 : 24; y < Math.min(show, 236); y += 6) { const wv = C.clear ? Math.round(96 * Math.sqrt(Math.max(0, 1 - ((y + 3 - 128) / 110) ** 2))) : Math.round(60 + 34 * Math.sin((y - 24) / 212 * Math.PI)); veil(ctx, bx + 76 - wv, by + y, wv * 2, 6, RED[1], 3 + ((y / 6 + (T >> 3)) & 1)); }
     // C.clear (the prologue and the castle's scenes, src/sending.js): a good lens and a steady hand. The whole of him is there and stays where it is, with a fine line
     // a shade down every third row; it comes up out of the dark by its light (C.lum 0..1), not row by row, and only a tear breaks it
-    if (C.clear && !shut && tear < 0.05) { const lum = C.lum ?? 1; if (lum > 0) { ctx.save(); ctx.globalAlpha = Math.round(lum * 10) / 10; ctx.drawImage(lined(im), 0, 0, HEAD.w, HEAD.h, bx, by, HEAD.w, HEAD.h); ctx.restore(); } if (lum < 1 && C.eye) draw(ctx, 'gatescene', 'v_eye_' + C.mood, bx, by); }
+    // C.melt (0..2: the slide in too much heat, src/scenes/velscour.js): every four columns run down by their own measure, more the lower they are
+    if (C.melt > 0.02 && !shut) { const L = lined(im), run = (x, y) => Math.round(C.melt * (18 + 17 * Math.sin(x * 0.11 + 1) + 13 * Math.sin(x * 0.37 + 4)) * (y / HEAD.h) ** 1.4 * (1 + y / HEAD.h) / 3) * 3;
+      for (let x = 0; x < HEAD.w; x += 4) { let y = 0, y0 = 0, t0 = 0, n = 0; const last = HEAD.h - (HEAD.h % 3 || 3), end = last + run(x, last) + 3, put = () => { if (n) ctx.drawImage(L, x, y0, 4, n, bx + x, by + t0, 4, n); };
+        for (let to = 0; to < end; to += 3) { while (y + 3 <= last && y + 3 + run(x, y + 3) <= to) y += 3; if (n && y === y0 + n) n += 3; else { put(); y0 = y; t0 = to; n = 3; } } put(); } }
+    else if (C.clear && !shut && tear < 0.05) { const lum = C.lum ?? 1; if (lum > 0) { ctx.save(); ctx.globalAlpha = Math.round(lum * 10) / 10; ctx.drawImage(lined(im), 0, 0, HEAD.w, HEAD.h, bx, by, HEAD.w, HEAD.h); ctx.restore(); } if (lum < 1 && C.eye) draw(ctx, 'gatescene', 'v_eye_' + C.mood, bx, by); }
     else for (let y = 0; y < show; y += 3) {
       const band = Math.floor(y / 9), near = show < HEAD.h && show - y < 14;
       let dx = 0, on = 2;
