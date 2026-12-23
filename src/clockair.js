@@ -9,6 +9,7 @@
 //   fly    [x, y, v]  gov [x, y, v]  bal [x, y, v]   the fly, the governor (its foot), a balance: a place every v ticks
 //   ham    [x, y, d, n, ph]       a hammer that strikes toward d every n beats
 //   bar    [x0, x1, y, r, d, n, sd]  the pins on a barrel of radius r lying along y, n of them, coming round
+//   great  1: the room holds something of the second pack (it is asked for as he comes near)
 //   hand   [x, y, len, w, big]    a hand of the great dial, seen from behind against the light: it goes the wrong way round
 // A wheel is a picture at every place it stands, never a turned one. When the system asks for less motion the clock is stopped.
 import { G } from './state.js';
@@ -39,7 +40,7 @@ const K = {
 };
 export const worksOf = (a) => !!(a && a.air && a.air.works);
 export function drawWorks(g, cx, cy) {
-  const L = G.art?.air?.works; if (!L || !need('clockair')) return; A = ART.atlases.clockair; A.used = performance.now(); const t = motion?.matches ? 0 : G.tick;
+  const L = G.art?.air?.works; if (!L || !need('clockair')) return; A = ART.atlases.clockair; A.used = performance.now(); if (G.art.air.great) great(); const t = motion?.matches ? 0 : G.tick;
   for (const [i, [k, ...o]] of L.entries()) { const q = [...o]; if (k === 'g') { q[1] -= cx; q[2] -= cy; } else if (k === 'bar') { q[0] -= cx; q[1] -= cx; q[2] -= cy; } else { q[0] -= cx; q[1] -= cy; if (k === 'wt' || k === 'ch') q[2] -= cy; } K[k](g, q, t, i); }
   if (B) B.used = performance.now(); const b = floor(G.tick / BEAT); if (b !== beat) { if (b === beat + 1 && !motion?.matches && G.art.air.tick) sfx(b & 1 ? 'clockA' : 'clockB'); beat = b; }
 }
