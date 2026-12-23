@@ -252,8 +252,8 @@ export function buildMagesrise(r, inside) {
   if (f && !['relic', 'vest', 'warp', 'save'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
   r.ents = r.ents.filter((e) => e.type !== 'candle');   // no warm flame in the Rise: its lamps burn cold
-  // the crown: the Wardwright's own (src/bosses/magesrise.js lays the terrace, its towers and the four held stones); the masonry he stands on is the Rise's
-  if (r.kind === 'boss') { K.skin('mr_ablaq', 'mr_ward_circle', undefined, 2, 0.26).tone(0.7, STONE, true); return; }
+  // the crown: the Wardwright's Drawing Floor (tools/art/phobos/wrightsfloor.mjs); the four stones his wards hold up are the lord's own (src/bosses/magesrise.js)
+  if (r.kind === 'boss') { night(r, { fx: 0.7, y: 122 }, { up: 90 }); r.noPlate = true; r.panes = [[0, -60, K.W * 16, 680]]; K.air(1, 0, K.W - 2, 1); return; }
   r.noPlate = true;
   if (f) return f(r, K);
   if (r.gate === 'high') return;
