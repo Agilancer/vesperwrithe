@@ -39,6 +39,7 @@
 //                 stone from beyond him toward it, a little above the stone (jump it as it passes)
 // It dies rearing up out of the water: the jaw tears off its hinges and falls, and the rest goes down slowly.
 import { WEAPONS } from '../arms.js';
+import { layerBit } from '../layerbit.js';
 const TILE = 16;
 const SEGR = [26, 24, 22, 20, 17, 14, 11, 8], NH = 9, NS = 14;                    // the radii painted; discs on the chain
 const name = (s, n) => Array.from({ length: n }, (_, i) => s + i);
@@ -227,9 +228,7 @@ export default {
     F.drawFrame(ctx, e, (e.torn ? BARE : e.jaw ? JAW : HEAD)[hk], e.hx - cx, e.hy - cy, hf);
     if (e.gate) F.drawFrame(ctx, e, GATE[(e.gate.t >> 3) & 3], e.gate.x - cx, e.gate.y - cy, false);
     // the piers stand in front of what is under the water: their painted stone laid back over it, from the surface down
-    const art = G.art && G.art.img && G.art.img.tiles;
-    if (art) for (const pr of e.piers) { const x0 = pr.x0 * TILE, w = (pr.x1 - pr.x0 + 1) * TILE, y0 = e.ws + 2, h = e.floor - y0;
-      for (let i = Math.floor(x0 / 1024); i <= Math.floor((x0 + w - 1) / 1024) && i < art.length; i++) { const a = Math.max(x0, i * 1024), b = Math.min(x0 + w, (i + 1) * 1024); ctx.drawImage(art[i], a - i * 1024, y0, b - a, h, Math.round(a - cx), Math.round(y0 - cy), b - a, h); } }
+    for (const pr of e.piers) layerBit(ctx, G.art, 'tiles', pr.x0 * TILE, e.ws + 2, (pr.x1 - pr.x0 + 1) * TILE, e.floor - e.ws - 2, cx, cy);
     if (e.ring) ring(ctx, e, cx, cy);
   },
 

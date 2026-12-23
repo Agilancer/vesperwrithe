@@ -14,7 +14,6 @@ import { shellOf, cutLinks } from '../castle.js';
 import { kit, crossWall } from '../areakit.js';
 import { phobosSky } from '../nightsky.js';
 
-const STONE = ['#a8acb4', '#7c808c', '#54586a', '#34374a', '#1c1d2a'];   // (the arena's own old pieces)
 const open = (r, f) => { shellOf(r); r.noPlate = true; f(); cutLinks(r); for (const l of r.links) if (l.bare) { const d = r.doors.find((q) => q.to === l.to); if (d) d.bare = true; } };   // (the way out to the causeway is open air: no leaf)
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
@@ -200,8 +199,7 @@ export function buildApproach(r, inside) {
   const f = ROOM[r.id];
   if (f && !['vest', 'warp'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
-  // the Captain's yard is his own (src/bosses/approach.js paints the wall, the gallery and the gatehouse): only its stone, and no castle columns standing in the night
-  if (r.kind === 'boss') { r.feats = (r.feats || []).filter((q) => q.k !== 'col'); return K.skin('ap_cyclopean_polygons', 'ap_gateyard_flags', 'ap_ceil_overhang', 2, 0.26).tone(0.7, STONE, true).platKind('app_gallery_corbels'); }
+  if (r.kind === 'boss') { r.noPlate = true; return void night(r, { fx: 0.4, y: 70 }); }   // (the Captain's yard: src/bosses/approach.js)
   r.ents = r.ents.filter((e) => e.type !== 'candle');   // the road is lit by its torches and its watch fires, painted with it
   r.noPlate = true;
   if (f) return f(r, K);

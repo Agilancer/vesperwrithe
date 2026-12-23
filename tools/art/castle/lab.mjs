@@ -15,6 +15,7 @@ import { tool } from './marble.mjs';
 import * as S from './stackwork.mjs';
 import * as J from './gaol.mjs';
 import * as L from './labwork.mjs';
+import * as LW from './lairstone.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2, sign } = Math, { IRL, IRD, CUP, CUD, BRASS, FIREB, FIRED, TILER, run, wheel, gauge, globe, bench, press, tank } = L;
 
 // ---------------------------------------------------------------- the ground: quarry tiles burnt in the same kiln as the bricks, an iron nosing
@@ -32,6 +33,19 @@ const dado = (K, x0, x1, f, h = 70, R = F.teal) => { const mt = { R: [HST[0], ..
 const PEG = (K, x0, x1, y, Q) => { L.pegs(K, x0, x1, y); Q.forEach(([x, k]) => (k === 'gog' ? L.goggles(K, x, y + 6) : L.apron(K, x, y + 3, { R: k }))); };
 const lampOf = (B, x, y, top, o = {}) => { const { K } = B; S.hangLamp(K, x, y, top, { r: 140, ...o }); };
 const R = {
+  // ---------------------------------------------------------------- THE CHOIR LOFT (the Homunculus Choir's fight: src/bosses/lab.js): the rest of them, who were never let out, in their glasses along the loft by the height of their voices, and the great horn they sing through
+  lab_2u(r) { const B = lab(r, { seed: 97, plat: 'iron' }), { K } = B, f = 368, cx = 640, Y = 208, air = { motes: [[60, 1220, 60, 340, 18]], steam: [[232, 220, 10], [1048, 220, 10]], bubbles: [] };
+    hall(B, [32, 232, 432, 848, 1048, 1248], 32, f, [{ way: [112, 134] }, {}, {}, {}, { way: [112, 134] }], { x0: 16, x1: 1264 });
+    // the loft: a walk of iron on brackets, the main that feeds the glasses under it
+    K.slab(quad(20, Y, 1240, 7), IRO, { z: 16, bev: 1.8, h: 2.6 }); K.slab(quad(20, Y + 7, 1240, 4), IRL, { z: 13, bev: 1 }); for (const x of [32, 232, 432, 848, 1048, 1248]) for (const s of [-1, 1]) if (x + s * 30 > 20 && x + s * 30 < 1260) S.bracket(K, x + s * 13, Y + 11, s, 34);
+    run(K, [[20, Y + 22], [1260, Y + 22]], { r: 5, z: 12 });
+    // the voices, from the least at the doors to the basses by the horn
+    const V = [[74, 74, 34, 'violet'], [122, 82, 36, 'violet'], [176, 90, 40, 'teal'], [288, 100, 42, 'teal'], [340, 108, 46, 'teal'], [394, 116, 48, 'amber'], [482, 126, 54, 'amber'], [546, 136, 58, 'amber']];
+    for (const [x, h, w, k] of V) for (const s of [-1, 1]) { const X = s < 0 ? x : 2 * cx - x; LW.singer(K, L, X, Y, w, h, k, x + (s > 0 ? 1 : 0)); run(K, [[X, Y + 11], [X, Y + 22]], { r: 3, z: 14 }); }
+    LW.greatHorn(K, cx, 122, 58, { z: 6 }); run(K, [[cx, 180], [cx, Y + 22]], { r: 8, z: 8 }); for (const x of [540, 740]) wheel(K, x, Y + 22, 9, { z: 26 }); for (const x of [470, 810]) gauge(K, x, Y + 40, 9, 0.7, { z: 20 });
+    for (const x of [332, 948]) { run(K, [[x, Y + 27], [x, f - 74]], { r: 4, z: 6 }); L.furnace(K, B, x, f, 70, 54, {}); }
+    for (const [x0, x1] of [[250, 300], [366, 420], [862, 914], [980, 1034]]) L.jars(K, x0, x1, f - 1, 26, x0); L.slate(K, 536, 268, 92, 60, 1); L.slate(K, 652, 268, 92, 60, 3);
+    B.dusk(16, 1264, 250, 366, 0.5); return fin(B, air); },
   // the way in from the Long Library: the porch of the works. The serpent that eats its own tail, in bronze, over the first arch
   lab_2b(r) { const B = lab(r, { seed: 11 }), { K } = B, f = 368, air = { moths: [[964, 160]], steam: [[1122, 330, 8]] };
     hall(B, [32, 210, 410, 594], 32, f, [{ do: (c, a, b) => PEG(K, a + 22, b - 22, f - 92, [[a + 44, F.apron], [a + 74, OAK], [a + 102, 'gog'], [a + 128, F.olive]]) }, { way: [128, 190] }, { press: 206, seed: 3 }], { x0: 16, x1: 608 }); hall(B, [686, 870, 1070, 1248], 32, f, [{ press: 206, seed: 5 }, { way: [128, 190] }, { do: (c, a, b) => { L.slate(K, a + 26, 172, 104, 66, 1); bench(K, a + 22, b - 20, f, [['boil', 0.2, 'green'], ['rack', 0.48], ['scales', 0.8]], { drawers: 1 }); } }], { x0: 672, x1: 1264 }); wall(K, 608, 288, 672, f);

@@ -19,6 +19,7 @@ import { worn } from '../woods_works.mjs';
 import { urn } from '../phobos/graveyard.mjs';
 import { sackOn, bucketOn } from '../town_goods.mjs';
 import * as C from './marble.mjs';
+import { statueKnight, stand } from '../panels/_statue.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2, asin } = Math, MB = E.marble;
 const moonlamp = (P, x, y, r, k = 1.1, o = {}) => P.lamps.push({ x, y, z: 60, r, k, key: 3, rake: 1, ...o });
 
@@ -34,6 +35,21 @@ function small2(K, cx, f, d, kind, s = 0.86) { const S = small(K, cx, f, s); tom
 function torch3(K, P, x, f) { K.timber(x, f, x, f - 40, 2.6, IRO, { z: 16, wob: 0, rough: 0 }); for (const s of [-1, 1]) K.timber(x, f - 8, x + s * 9, f, 2.2, IRO, { z: 16, wob: 0, rough: 0 }); K.slab(quad(x - 12, f - 42, 24, 3), IRO, { z: 18, bev: 1 }); for (const [a, h] of [[-9, 7], [0, 12], [9, 9]]) candle(K, x + a, f - 42, h, 20, 1); }
 
 const ROOM = {
+  // ---------------------------------------------------------------- THE WARDEN'S COURT (his fight: src/bosses/cloister.js): his brethren stand vigil in the wall, each taller than the last, up to the great light he prays under
+  cloister_h(r) { const B = C.mason(r, { seed: 97, moon: 0.4, fade: [60, 170] }), { K, P } = B, f = 368, cx = 640, air = { motes: [[540, 740, 60, 350, 26], [100, 1180, 90, 350, 12]], moths: [[144, 316], [1136, 316]], mist: [[20, 1260, 366, 0.5]] };
+    moonlamp(P, cx, 190, 330, 1.5); moonlamp(P, 368, 90, 210, 0.8); moonlamp(P, 912, 90, 210, 0.8); P.lamps.push({ x: 144, y: 318, z: 40, r: 170, k: 1.5, key: 1, rake: 1 }, { x: 1136, y: 318, z: 40, r: 170, k: 1.5, key: 1, rake: 1 });
+    const o = { x0: 16, x1: 1264, open: () => false, spring: 112, w: 34, bench: false, vault: true, rings: [226] }; C.walk(K, [16, 200, 312, 432, 548], f, { ...o, x1: 548 }); C.walk(K, [732, 848, 968, 1080, 1264], f, { ...o, x0: 732 });
+    wallOf(K, 548, 32, 732, f, 11); K.slab(quad(16, f - 17, 1248, 5), HT, { z: 5, bev: 1.6, h: 2.4 }); K.slab(quad(16, f - 12, 1248, 12), HTD, { z: -2, bev: 1.4, t: -0.5 });
+    // the great light of the garth, its ring gilt: the nimbus he took down from it is the one he wears
+    win(K, cx, f - 26, 150, 304); ring(K, cx, f - 26, 150, 304, 0.8, 14, 4, 2, 11, GILD); C.wisteria(K, 566, 716, 40, { sd: 5 });
+    // the brethren: a niche under every shelf, and in the least of them a light
+    for (const [x, y, w] of [[256, 254, 78], [368, 190, 78], [496, 126, 78], [784, 126, 78], [912, 190, 78], [1024, 254, 78]]) C.niche(K, x, f - 17, w, f - 17 - y - 6, { sill: false });
+    for (const x of [144, 1136]) { K.slab(quad(x - 34, f - 26, 68, 9), HT, { z: 7, bev: 2, h: 3 }); for (const [a, h] of [[-26, 5], [-18, 10], [-9, 7], [0, 14], [8, 9], [17, 12], [26, 6]]) candle(K, x + a, f - 26, h, 14, 1); }
+    for (const x of [144, 1136]) win(K, x, 284, 76, 164, { n: 2 }); for (const x of [256, 1024]) C.oculus(K, x, 168, 30, 0);
+    K.slab(quad(cx - 74, f - 10, 148, 10), HT, { z: 8, bev: 2, h: 3 });
+    B.dusk(16, 1264, 32, 120, 1.1); B.back(); const MR = E.marble, kn = (x, H, h, stance, seed, q = {}) => stand(P.back, statueKnight({ H, R: MR, helm: ['horned', 'great', 'bascinet', 'sallet'][seed & 3], stance, cape: true, weather: 0.45, seed, plinth: { h, R: MR, vee: true }, ...q }), x, f - 17, { sx: 5, sy: 3 });
+    kn(256, 74, 14, 'sword', 6); kn(1024, 74, 14, 'sword', 7); kn(368, 116, 22, 'sword', 4); kn(912, 116, 22, 'sword', 5); kn(496, 164, 34, 'sword', 8, { crest: 'crown', gilt: E.gold }); kn(784, 164, 34, 'sword', 9, { crest: 'crown', gilt: E.gold });
+    B.masonry(); litEdges(P, r); return B.done({ air }); },
   // ---------------------------------------------------------------- the Cloister Walk: the vault down in the middle of it, and the moon in
   cloister_0(r) { const B = C.mason(r, { seed: 11, plat: 'own', deep: 1.2, fade: [60, 170], looseAt: (x, y) => y > 19 && y < 23, floorAt: (x, y) => (y === 20 ? 'heap' : 'walk') }), { K, P } = B, f = 368, wx = [40, 192, 344, 496, 648], ex = [1256, 1408, 1560, 1712, 1864], air = { beams: [], moths: [], motes: [[760, 1190, 60, 330, 16]], crows: [[1112, 192, -1]], mist: [[740, 1210, 366, 0.5]] };
     B.ledges['63,23'] = 'timber'; C.wells(B); K.erase((x, y) => y < 32 && x > 712 && x < 1224, [712, 0, 1224, 32]);

@@ -9,6 +9,7 @@ import { banner as vBanner, relief } from '../heraldry.mjs';
 import { cutFrom, HST, HW, HWD, HN, HT, HTD, HTL, WAX, IRO, litEdges, GIL, GILD, WAL, WALD, WALP, lineBox, mod, box, inBox } from './fabric.mjs';
 import * as C from './cellars.mjs';
 import * as G from './graves.mjs';
+import * as LW from './lairstone.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math;
 const more = (B, f) => (B.more ||= []).push(f), cold = (P, x, y, r, k = 1.1, o = {}) => P.lamps.push({ x, y, z: 60, r, k, key: 3, rake: 1, free: 1, ...o });
 const fin = (B, air = {}, o = {}) => { const { P } = B, r = B.r; if (r.crack) { G.rotten(B); const c = r.crack, x0 = c.x0 * TILE + 8, x1 = (c.x1 + 1) * TILE - 8, y = (c.y1 + 1) * TILE; if (y < P.H - 60) (air.motes ||= []).push([x0, x1, y, y + 110, 7]); } B.back(); (o.after || (() => {}))(P.back); B.masonry(); litEdges(P, r); return B.done({ air, ...o.done }); };
@@ -59,6 +60,15 @@ function hoard(r, o) { const B = G.mason(r), { K, P } = B, f = 368, air = { mote
   niches(B, [[o ? 212 : 206, 330], [o ? 400 : 408, 330]]); lamps(B, air, [[o ? 130 : 160, 180], [o ? 500 : 480, 180]]); B.dusk(16, 624, 32, 90, 1.1); stairs(B); return fin(B, air); }
 
 const ROOM = {
+  // ---------------------------------------------------------------- THE PIT OF THE COLOSSUS (its fight: src/bosses/ossuary.js): the ribs of the one before it hold up the roof, the dead in courses to the dark, and in the middle of them the place it was heaped up from
+  ossuary_3y(r) { const B = G.mason(r, { floor: 'bones', plat: 'stone' }), { K, P } = B, f = 768, cx = 640, air = { motes: [[440, 840, 200, 740, 34], [60, 1220, 60, 740, 24]], mist: [[20, 1260, 762, 1, 1]], wisps: [[500, 780, 420, 700, 4]] };
+    wall(B, { seed: 12 }); cold(P, cx, 250, 430, 1.5); cold(P, 330, 420, 250, 0.7); cold(P, 950, 420, 250, 0.7);
+    G.boneWall(K, () => true, [16, 32, 1264, f], { rows: 'skkkskk', dim: 1.1 });
+    LW.pitMouth(K, cx, f, 420, 560); LW.giantRibs(K, cx, 84, f, 7);
+    G.crown(B, 250, 330, 54, { r: 300, n: 9 }); G.crown(B, 1030, 330, 54, { r: 300, n: 9 });
+    for (const x of [40, 1240]) G.columnBone(K, x, 480, f, 30); for (const [a, b] of [[80, 208], [1072, 1200]]) { G.racks(K, a + 4, b - 4, [740], {}); }
+    for (const x of [252, 1028]) lampStand(B, x, f, {}); lamps(B, air, [[140, 560, { r: 190 }], [1140, 560, { r: 190 }]]);
+    B.dusk(16, 1264, 32, 170, 1.4); return fin(B, air); },
   // ---------------------------------------------------------------- the Fall: the Library's cellar, and what was under it
   ossuary_3h(r) { const B = G.mason(r), { K, P } = B, f = 768, g = 368, air = { motes: [[260, 380, 380, 700, 12], [40, 600, 60, 350, 8]] }; wall(B);
     // the cellar's own wall, as far as the Library built it, broken off where the diggers' gallery was found

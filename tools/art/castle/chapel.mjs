@@ -15,6 +15,7 @@ import * as G from '../phobos/graveyard.mjs';
 import * as C from './church.mjs';
 import { arcade, bow } from './cellars.mjs';
 import { CAPS as MCAP } from './marble.mjs';
+import * as LW from './lairstone.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2, asin } = Math;
 const more = (B, f) => (B.more ||= []).push(f);
 const byFoot = (B, x, y) => B.flights.find((q) => q.x === x && (y === undefined || q.y === y));
@@ -46,7 +47,7 @@ export function bays(B, xs, f, What, o = {}) { const { K, P } = B, tp = o.top ??
   for (let i = 0; i + 1 < xs.length; i++) { const a = xs[i], b = xs[i + 1], w = b - a, c = (a + b) / 2, q = What[i] || { wall: 1 }, n = q.glass;
     if (q.open) { const W = w - (q.w ?? 54), h = q.h ?? min(H - 40, W * 0.92 + (f - sp) * 0.62), { G: In } = archway(K, c, f, W, h, 0.78, z, { shafts: q.shafts }), bx = [c - W / 2, f - h, c + W / 2, f], D = (x, y) => In(x, y) && !(q.above && y >= f - q.above) && !(q.void && y >= f - 24); K.erase(D, [bx[0] - 1, bx[1] - 1, bx[2] + 1, f]); K.opens.push([D, bx]); if (q.above) { K.slab(quad(bx[0] - 3, f - q.above, W + 6, 6), HTL, { z: z + 4, bev: 1.8, h: 2.6 }); wainscot(K, bx[0], bx[2], f - q.above + 6, f, { z: z - 4, p: 22 }); } else if (q.void) K.slab(quad(bx[0] - 2, f - 26, W + 4, 6), { ...HTD, rim: undefined, b: HTD.b - 1 }, { z: z + 1, bev: 1.4, t: -0.6 }); else K.slab(quad(bx[0] - 2, f - 5, W + 4, 5), HT, { z: z + 2, bev: 1.4 }); }
     else { const sill = q.sill ?? f - 82; if (q.dado !== false) { wainscot(K, a, b, f - 66, f - 7, { z: z - 1, p: 25 }); stringer(K, a, b, f - 72, z + 1); K.slab(quad(a, f - 7, w, 7), HT, { z: z + 6, bev: 1.6, h: 2.4 }); }
-      if (n) { const W = q.width ?? min(w - 66, n > 2 ? 150 : 112), h = q.h ?? min(sill - tp - 34, 206); const g = greatLight(K, c, sill, W, h, { n, lay: q.lay, z, stone: { ...HT, tex: 'none', b: HT.b - 0.5 }, dim: q.dim ?? 0, heart: q.heart || 'v', seed: i + round(f) }); if ((q.dim ?? 0) < 1) B.wins.push([c, (W / n - 5) / 2, n, sill, q.to ?? f, a, b]); void g; } }
+      if (n) { const W = q.width ?? min(w - 66, n > 2 ? 150 : 112), h = q.h ?? min(sill - tp - 34, 206); const g = greatLight(K, c, sill, W, h, { n, lay: q.lay, scene: q.scene, z, stone: { ...HT, tex: 'none', b: HT.b - 0.5 }, dim: q.dim ?? 0, heart: q.heart || 'v', seed: i + round(f) }); if ((q.dim ?? 0) < 1) B.wins.push([c, (W / n - 5) / 2, n, sill, q.to ?? f, a, b]); void g; } }
     if (o.vault !== false && q.vault !== false) for (const [x0, x1, ww, y1] of [[a, c, 9, cr], [b, c, 9, cr], [a, a + w * 0.27, 5, cr - 3], [b, b - w * 0.27, 5, cr - 3]]) rib(K, x0, sp, x1, y1, ww, z + 6, { mt: ww > 6 ? HT : HTD }); if (o.vault !== false && q.vault !== false) boss(K, c, cr + 2, 9, z + 10); }
   if (o.piers !== false) for (const x of xs) if (!(o.skip || []).includes(x)) if (o.corbel?.[x]) corbelled(K, x, sp - 18, o.corbel[x], o.pw ?? 38, z + 16); else cluster(K, x, sp - 18, o.foot ? o.foot(x) : f, { w: o.pw ?? 38, z: z + 16, rings: [lerp(sp, f, 0.44)] });
   return K; }
@@ -115,6 +116,16 @@ function danse(K, x0, x1, y, sd = 1) { const h = 38, PL = { R: [E.hall[1], E.hal
 const dish = (B, x, y, n = 3) => { const { K } = B; K.slab([[x - 13, y], [x + 13, y], [x + 7, y + 7], [x - 7, y + 7]], IRO, { z: 12, bev: 1.6 }); for (let i = 0; i < n; i++) candle(K, x - 8 + i * 16 / max(1, n - 1), y, 6 + floor(hash(i, x) * 6), 18, 1); glow(B, x, y - 8, 104, 1.35); };
 
 const ROOM = {
+  // ---------------------------------------------------------------- THE CHOIR OF THE HOLLOW ABBESS (her fight: src/bosses/chapel.js): the five lights with her in the middle of them, a bell in its frame over the stalls at either side, and the faces of those who were abbess before her
+  chapel_1p(r) { const B = mason(r, { seed: 97 }), { K, P } = B, f = 768, cx = 640, air = { motes: [[480, 800, 200, 740, 34], [240, 440, 420, 740, 10], [840, 1040, 420, 740, 10]], moths: [[340, 700], [940, 700]] }; wells(B);
+    coldlamp(P, cx, 380, 420, 1.3); coldlamp(P, 340, 420, 260, 0.9); coldlamp(P, 940, 420, 260, 0.9); for (const x of [128, 1152]) { coldlamp(P, x, 480, 200, 0.9); glow(B, x, 708, 120, 1); } for (const x of [340, 940]) glow(B, x, 716, 170, 1.5);
+    bays(B, [16, 240, 440, 840, 1040, 1264], f, [{ wall: 1 }, { glass: 3, lay: [SEALS[2], SEALS[1], SEALS[0]], width: 134, h: 430, sill: 664 }, { glass: 5, lay: SEALS, width: 300, h: 540, sill: 664, scene: LW.abbessGlass(300, 356) }, { glass: 3, lay: [SEALS[1], SEALS[0], SEALS[2]], width: 134, h: 430, sill: 664 }, { wall: 1 }], { spring: 300, pw: 40 });
+    // over the stalls, the two bells that ring her hours
+    for (const [x, s] of [[128, 1], [1152, -1]]) { hung(K, x, 520, 86, 92, { posts: 656, x0: x - 74, x1: x + 74 }); C.stalls(K, x - 68, 5, f, { p: 27, h: 96 }); void s; }
+    // the abbesses before her: a face to a pier, a light under it
+    for (const x of [240, 440, 840, 1040]) LW.veilFace(K, x, 574, 1, { z: 24 });
+    for (const x of [340, 940]) { C.votives(K, x, f, 78, x, 16); C.censer(K, x, 560, 120, 1); } C.altar(K, cx, f, 132, { sticks: [-0.46, -0.3, 0.3, 0.46] }); for (const x of [470, 810]) C.redLamp(K, x, 560, 60);
+    B.dusk(16, 1264, 32, 150, 1.1); B.dusk(16, 240, 400, 450, 0.6); return fin(B, air); },
   // ---------------------------------------------------------------- the Narthex
   chapel_15(r) { const B = mason(r, { seed: 53 }), { K, P } = B, f = 368, air = { motes: [[60, 560, 120, 340, 10], [720, 1220, 120, 340, 12]], moths: [] };
     coldlamp(P, 330, 150, 240, 1.2); coldlamp(P, 990, 150, 240, 1.2); coldlamp(P, 560, 90, 170, 0.9); glow(B, 768, 300, 150, 1.3); glow(B, 1180, 320, 130, 1.1); glow(B, 100, 300, 120, 0.9);

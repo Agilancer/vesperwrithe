@@ -182,6 +182,7 @@ function barracksGate(r) {
   B.dusk(16, 624, 96, 150, 0.9); B.dusk(656, 1264, 32, 110, 0.9); pits(B); B.back(); { const st = statue(118, 3); standSt(P, st, 1168, f); } stool(P, 240, f); bench(P, 356, f); cloths(P, [[1064, 78, 48, 116]]); return fin(B);
 }
 import { statueKnight, stand as standStatue } from '../panels/_statue.mjs';
+import { T as TI } from '../../../src/rooms.js';
 const statue = (h, seed, o = {}) => statueKnight({ H: h, R: E.iron, helm: 'horned', stance: 'sword', cape: true, weather: 0.3, seed, plinth: { h: 24, R: E.marble.slice(0, 7), vee: true }, ...o }), standSt = (P, st, x, y) => standStatue(P.back, st, x, y, { sx: 9, sy: 4 });
 
 // ================================================================ the warded gate, and its lodge
@@ -281,6 +282,31 @@ function crysalWell(r) { const B = mk(r, { ...S0, floor: 'crag' }), K = B.K, P =
   B.dusk(16, 624, 96, 170, 0.6); pits(B); B.back(); return fin(B, { motes: [[210, 610, 110, 350, 8]], drips: [[460, 100, f]] }); }
 function eyrie(r) { const B = mk(r, { ...S0, floor: 'crag', plat: 'boards' }), K = B.K, P = B.P; B.torch(120, 214).torch(500, 214); basalt(K, () => true, [0, 96, 640, f], { seed: 91, z: -34, mt: ROCKD }); for (const x of [270, 370]) chain(K, x, 96, 224); scree(K, 40, 200, f, 30, { seed: 3 }); scree(K, 420, 570, f, 22, { seed: 5 }); B.dusk(16, 624, 96, 170, 1); pits(B); B.back(); return fin(B, { feathers: [[60, 560, f]] }); }
 
-const ROOM = { approach_2: castleGate, approach_3: passage, approach_4: barracksGate, approach_5: roadsFoot, approach_6: wardedGate, approach_7: lodge, approach_8: gildedGate, approach_9: casemate, approach_a: quarry, approach_b: tollPost, approach_c: switchbacks, approach_d: windlass, approach_e: gallery, approach_f: pinnacle, approach_g: gateLoft, approach_h: masonsLodge, approach_i: adit, approach_j: crysalWell, approach_k: eyrie, approach_l: postern, approach_m: coveredWay };
+// ================================================================ the Gate Yard (the Captain's own: src/bosses/approach.js): the last wall before the Castle, the timber gallery over it the teeth are dropped from, and on the wall the shields of the houses that came to try the gate
+// (an arena keeps its unseen ceiling: only the sky is painted there)
+const roofless = (r0) => { const r = Object.create(r0), g = (r0.at(0, 0), r0.g.slice()); for (let y = 0; y < 2; y++) for (let x = 1; x < r0.w - 1; x++) g[y * r0.w + x] = TI.AIR; r.g = g; return r; };
+
+const HOARD = [248, 488, 728, 968, 1208, 1448, 1688];   // (where the teeth hang: SLOTS in his module)
+function gateYard(r0) {
+  const r = roofless(r0), F0 = 768, B = mk(r, { ...OUT, plat: 'boards', rockAt: undefined }), K = B.K, P = B.P, w0 = 520, g0 = 344; for (const x of [128, 608, 1312, 1568]) P.lamps.push({ x, y: 716, z: 44, r: 190, k: 1.2, key: 2, free: 1 }); for (const x of [1500, 1880]) B.torch(x, 640, { r: 130 }); for (const x of [368, 848, 1088]) B.torch(x, 616, { r: 130, k: 1 });
+  // the road's last bend, up between the columns of the crag
+  crags(K, 0, 330, F0, (x) => 470 + 70 * vnoise(x / 40, 5) + x * 0.5, 31, { z: -90 }); parapet(K, 16, 300, F0, { z: -40, h: 62 }); scree(K, 24, 110, F0, 26, { seed: 3 });
+  // the curtain: a wall as thick as a street, crenelled, a string at the height of a horseman's head
+  wall(K, 292, 1480, w0, F0, { z: -24, seed: 12 }); string(K, 292, 1480, w0 - 6, -18); crenels(K, 296, 1478, w0 - 6, { z: -14, s: 40, w: 25, h: 24 }); machic(K, 292, 1480, w0 + 4, -14); string(K, 292, 1480, 700, -18); quoins(K, 292, w0, F0, -1);
+  [['stag', 428], ['tower', 548], ['sun', 668], ['fish', 788], ['key', 908], ['wheel', 1028], ['bell', 1148], ['stag', 1268], ['sun', 1388]].forEach(([k, x], i) => houseShield(K, x, 596 + (i % 2) * 8, 54, k, { z: -8 })); cracks(K, [[470, 560, 1.8, 90], [1100, 640, 1.2, 80], [1330, 560, 1.9, 60]]); stains(K, HOARD.filter((x) => x > 300 && x < 1470).map((x) => [x, 540, 90, 9]), 0.5);
+  // the gatehouse: two drums of it, the king's head between, the way in under his beard
+  wall(K, 1592, 1808, 372, F0, { z: -16, seed: 71 }); tower(K, 1540, 116, 300, F0, { z: -8, strings: [470, 640] }); tower(K, 1850, 116, 300, F0, { z: -8, strings: [470, 640] }); for (const x of [1540, 1850]) { slit(K, x, 412, 42, 0, 1); slit(K, x, 508, 42, 0, 0); } string(K, 1596, 1800, 606, -10); niche(K, hole(1696, 604, 124, 160, 0.6)); kingHead(K, 1696, 512, 45, { z: -12 }); stains(K, [[1672, 508, 40, 4], [1722, 508, 34, 4], [1696, 574, 24, 9]], 0.7);
+  { const q = hole(1696, F0, 104, 116, 0.6); niche(K, q); openArch(K, q, { z: -6 }); K.B = B; for (let i = -4; i <= 4; i++) K.slab([[1696 + i * 11 - 3, 650], [1696 + i * 11 + 3, 650], [1696 + i * 11 + 2.4, 680], [1696 + i * 11, 687], [1696 + i * 11 - 2.4, 680]], IRON, { z: -12, bev: 1.6, h: 3 }); K.slab(quad(1646, 663, 100, 5), IRON, { z: -10, bev: 1.6, h: 2 }); }
+  K.slab(quad(1642, 380, 92, 26), TRIMB, { z: 8, bev: 3, h: 5 }); K.slab(quad(1636, 374, 104, 8), TRIMB, { z: 11, bev: 2.2, h: 3 }); for (const s of [-1, 1]) for (let j = 0; j < 3; j++) K.slab(quad(1688 + s * (39 - j) - 6, 406 + j * 7, 12 - j * 2, 7), TRIMB, { z: 6 - j * 3, bev: 1.6, h: 2.4, t: -j * 0.4 });
+  // the timber gallery out over the yard, on struts from the wall; under every trap in it, the points of what is waiting there
+  for (const x of [176, 416, 656, 896, 1136, 1376]) { K.timber(x, x > 292 ? w0 - 4 : F0 - 60, x, g0 + 52, 11, M.oak, { sq: 1, z: -4, wob: 0.2 }); for (const s of [-1, 1]) K.timber(x + s * 5, g0 + 108, x + s * 50, g0 + 60, 8, M.oak, { sq: 1, z: -5, wob: 0.1 }); }
+  planksOn(K, 128, 1500, g0, g0 + 50, undefined, { z: -2 }); K.slab(quad(120, g0 - 6, 1384, 9), M.oak, { z: 6, bev: 2.4, h: 4 }); K.slab(quad(120, g0 + 48, 1384, 11), M.oak, { z: 8, bev: 2.8, h: 5 }); for (let x = 152; x < 1490; x += 48) K.slab(quad(x - 4, g0, 8, 50), M.oak, { z: 3, bev: 2, h: 3 }); for (let x = 176; x < 1470; x += 96) { K.erase(quad2(x + 20, g0 + 12, 14, 22), [x + 20, g0 + 12, x + 34, g0 + 34]); K.glow(quad2(x + 20, g0 + 12, 14, 22), [x + 20, g0 + 12, x + 33, g0 + 33], (a, b) => (hash(x, 3) > 0.6 ? FL[b < g0 + 16 ? 1 : 2] : E.hall[0]), -6); }
+  for (const x of HOARD) { if (x < 1500) K.slab(quad(x - 32, g0 + 50, 64, 14), IRON, { z: 12, bev: 2.4, h: 4 }); for (let i = -2; i <= 2; i++) K.slab([[x + i * 11 - 3.4, g0 + 60], [x + i * 11 + 3.4, g0 + 60], [x + i * 11 + 2.6, g0 + 78], [x + i * 11, g0 + 86], [x + i * 11 - 2.6, g0 + 78]], IRON, { z: 10, bev: 1.6, h: 3 }); }
+  shot(K, 1430, F0, 3); shot(K, 344, F0, 3); pits(B); B.back(); cloths(P, [[1540, 566, 46, 66 + 50], [1850, 566, 46, 66 + 50]]);
+  return fin(B, { ash: [[0, 1920]], embers: [[200, 1700]], crows: [[330, w0 - 32, 1], [1210, w0 - 32, -1]] });
+}
+const quad2 = (x, y, w, h) => inRect(x, y, w, h);
+
+const ROOM = { approach_1: gateYard, approach_2: castleGate, approach_3: passage, approach_4: barracksGate, approach_5: roadsFoot, approach_6: wardedGate, approach_7: lodge, approach_8: gildedGate, approach_9: casemate, approach_a: quarry, approach_b: tollPost, approach_c: switchbacks, approach_d: windlass, approach_e: gallery, approach_f: pinnacle, approach_g: gateLoft, approach_h: masonsLodge, approach_i: adit, approach_j: crysalWell, approach_k: eyrie, approach_l: postern, approach_m: coveredWay };
 export const has = (r) => !!ROOM[r.id], paint = (r) => ROOM[r.id](r);
 export { cauldron, chainDrum, greatEngine, bolts, cordwood };   // (pieces the castle's rooms use too)
