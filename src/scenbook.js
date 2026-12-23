@@ -1,0 +1,62 @@
+// The book of scenarios: which room springs what, laid over the rooms once their areas have built them (src/castle.js
+// CastleRoom.build calls applyScen). An entry is a scenario of its own (it has a type: src/scenario.js, src/scengames.js),
+// a change to the one the area gave the room (no type), or null: the room springs nothing. Places are in tiles, [x, the
+// row of the floor]. The rules (docs/LEVEL_DESIGN.md, docs/GAMEPLAY_BIBLE.md): two to four an area, never two sealed rooms
+// side by side, no kind twice running in the order he meets them, never a room where one of the castle's scenes stands, and
+// the first of each new kind somewhere roomy and easy. node tools/check_scen.mjs holds them.
+import { TILE } from './rooms.js';
+
+export const SCENBOOK = {
+  // ---- the city of Phobos
+  barbican_2: { type: 'volley', archer: 'redbow', text: 'THE TOLL-KEEPERS WANT A TARGET, AND IT IS YOU. LEAP THE LOW BOLT, DUCK UNDER THE HIGH. FOUR IN THE MARK AND THEY HAVE WON.' },
+  chainmarket_9: { type: 'thief', kinds: ['snatcher'], text: 'A CUTPURSE HAS THE MARKET\'S PRIZE. CUT IT OFF, AND SHAKE IT LOOSE BEFORE IT FINDS THE DOOR.' },
+  cinder_6: { type: 'keystone', pool: ['snatcher', 'burnt'], title: 'THE LAST PROP', text: 'THE FIRE LEFT ONE STONE HOLDING THE ROOF. TAKE IT, AND RUN BACK THE WAY YOU CAME.', note: 'TAKE THE STONE' },
+  rookeries_4: { type: 'souls', pool: ['snatcher', 'knifeman'], max: 2, time: 3600 },
+  rookeries_8: { sands: [[15, 19], [29, 15], [50, 17]] },
+  barracks_8: { type: 'duel', kinds: ['ironsword', 'redhalberd'], title: 'THE DRILLMASTER', text: 'HE WILL FIGHT YOU ALONE, AS HE FOUGHT THEM ALL. LAY HIM LOW BEFORE HE HAS TOUCHED YOU FOUR TIMES.' },
+  boneyards_2: { type: 'procession', bearers: ['boneguard'], pool: ['risen', 'gravehound'], bier: 'boneyards:large/lg_bier_herse' },
+  boneyards_8: null,   // (it lay beside the ambush of the next yard)
+  wharf_7: null, wharf_9: null,
+  wharf_8: { type: 'tide', wheel: [20, 23], zone: [0, 50, 39, 73], pool: ['drowned', 'knifeman'], points: [[6, 48], [34, 48], [6, 23], [34, 23]], text: 'THE RIVER IS COMING IN AND THE DOORS ARE SHUT. CLIMB TO THE WHEEL AND TURN IT.' },
+  wharf_b: { type: 'lost', pool: ['drowned', 'knifeman'], text: 'ONE THE RIVER TOOK WANTS TO GO HOME. IT GOES WHERE YOU GO. SEE IT TO THE FAR DOOR BEFORE THEY PUT OUT ITS THREE LIGHTS.' },
+  magesrise_2: { type: 'wager', dealer: 'jackofclubs' },
+  magesrise_6: { type: 'shadow' },
+  tanners_7: { type: 'procession', bearers: ['plaguedead'], pool: ['bonewitch', 'plaguedead'], title: 'THE PLAGUE BIER', text: 'THE SICK ARE CARRYING ONE OF THEIR OWN OUT, AND HE IS NOT QUITE DEAD. DO NOT LET THE BIER THROUGH THE FAR DOOR.' },
+  dukesrow_a: { type: 'dance', pool: ['redsword', 'bravo', 'watchman'] },
+  approach_a: { type: 'duel', kinds: ['blackknight'], title: 'THE BLACK KNIGHT', text: 'HE HAS HELD THIS STAIR AGAINST BETTER MEN. LAY HIM LOW BEFORE HE HAS TOUCHED YOU FOUR TIMES.', life: 5 },
+  approach_e: { type: 'lost', pool: ['redspear', 'redhalberd'] },
+  // ---- the castle
+  cloister_d: { type: 'breath', kind: 'squire', pool: ['knitbones', 'chatterskull'], title: 'THE STONE SQUIRES' },
+  undercroft_t: null,
+  undercroft_m: { type: 'tide', wheel: [8, 23], zone: [0, 76, 39, 98], pool: ['rat', 'slime'], points: [[8, 73], [32, 73], [8, 48], [32, 48], [32, 23]], time: 2300, text: 'THE CELLAR DRAINS HAVE BURST AND THE DOORS ARE SHUT. CLIMB TO THE WHEEL AND TURN IT.' },
+  chapel_1d: { type: 'souls', pool: ['chorister', 'corpsecandle'], lights: [[6, 23], [20, 23], [35, 35], [10, 12], [30, 48]], title: 'THE ALTAR LIGHTS', text: 'THE ALTAR LAMP HAS LOST ITS LIGHTS. BRING THEM HOME BEFORE THE BELL. A BLOW WILL SHAKE ONE LOOSE.' },
+  chapel_1e: { type: 'procession', bearers: ['flagellant'], pool: ['chorister', 'shade'], title: 'THE MASS OF THE DEAD', bier: 'chapel:scenery/hand_bier' },
+  stacks_20: { type: 'souls', pool: ['inkshade', 'corpsecandle'], time: 3900, lamp: 'stacks:scenery/floor_lantern', title: 'THE READING LIGHTS', text: 'THE READING LAMP HAS LOST ITS LIGHTS. BRING THEM HOME BEFORE THE BELL. A BLOW WILL SHAKE ONE LOOSE.' },
+  stacks_21: null,     // (it lay beside the drawers of the Index)
+  lab_2m: null,        // (it lay beside the furnace)
+  lab_2t: { type: 'thief', kinds: ['gremlin'], title: 'THE FOREMAN\'S CUT', text: 'A GREMLIN HAS THE PRIZE AND IT WILL NOT FIGHT. CUT IT OFF, AND SHAKE IT LOOSE BEFORE IT FINDS THE DOOR.' },
+  ossuary_3m: { type: 'lost', pool: ['knitbones', 'boneshield'], text: 'ONE OF THE DEAD HERE WAS NEVER WRITTEN DOWN. IT GOES WHERE YOU GO. SEE IT TO THE FAR DOOR BEFORE THEY PUT OUT ITS THREE LIGHTS.' },
+  armoury_4a: { type: 'volley', archer: 'crossbowman' },
+  conservatory_4u: { type: 'souls', pool: ['moth', 'wasp', 'bramble'], title: 'THE FIREFLIES', text: 'THE LAMP IS DARK AND ITS FIREFLIES ARE OUT. BRING THEM HOME BEFORE THE BELL. A BLOW WILL SHAKE ONE LOOSE.' },
+  menagerie_57: { type: 'thief', kinds: ['ape'], title: 'THE APE HAS IT', text: 'THE APE HAS THE PRIZE AND IT WILL NOT FIGHT. CUT IT OFF, AND SHAKE IT LOOSE BEFORE IT FINDS THE DOOR.' },
+  mirrors_65: { type: 'dance', pool: ['footman', 'valet', 'doll'], title: 'THE LAST BALL' },
+  mirrors_60: { type: 'shadow', zone: [98, 2, 158, 23] },
+  foundry_6n: { type: 'keystone', pool: ['gremlin'], title: 'THE CENTRE PROP', text: 'ONE STONE HOLDS THE CASTING HALL UP. TAKE IT, AND RUN BACK THE WAY YOU CAME.', note: 'TAKE THE STONE' },
+  foundry_6i: { sands: [[27, 17], [92, 17]] },
+  clock_77: { sands: [[79, 18], [30, 23], [120, 23]] },
+  clock_73: { type: 'dance', pool: ['ballerina', 'footman', 'doll'], title: 'THE MUSIC BOX' },
+  observatory_7g: { type: 'wager', dealer: 'illusionist' },
+  ramparts_88: { type: 'duel', kinds: ['axeknight', 'lancer'], title: 'THE CASTELLAN' },
+  oubliette_8x: { type: 'procession', bearers: ['convict'], pool: ['chatterskull', 'knitbones'], title: 'THE CONDEMNED MAN' },
+  oubliette_8t: { type: 'breath', kind: 'headsman', pool: ['knitbones', 'chatterskull'], title: 'THE STONE HEADSMEN' },
+  keep_99: { type: 'volley', archer: 'crossbowman', title: 'THE KEEP\'S BUTTS' },
+  spire_9u: { type: 'shadow', glasses: 4 },
+};
+
+// tiles to pixels: a place is the middle of its column, on its row
+const at = ([x, y]) => [x * TILE + 8, y * TILE], LISTS = ['lights', 'points', 'sands', 'spots'], ONES = ['light', 'wheel'];
+export function applyScen(r) {
+  if (!(r.id in SCENBOOK)) return; const q = SCENBOOK[r.id]; if (!q) { r.scen = null; return; }
+  const o = { ...q }; for (const k of LISTS) if (o[k]) o[k] = o[k].map(at); for (const k of ONES) if (o[k]) o[k] = at(o[k]);
+  r.scen = o.type ? o : r.scen ? { ...r.scen, ...o } : r.scen;
+}

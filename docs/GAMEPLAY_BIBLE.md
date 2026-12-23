@@ -45,7 +45,7 @@ never asks for a relic the area does not own. Every landing has two free tiles. 
 from a drop. Solid masonry (where he is set back to) every 6 to 10 seconds of climbing. A gap in the main way leads to a lower floor or a pit he is
 set back from, never to a death.
 
-**The Heel** (his from the start): down and jump in the air is a diving kick, 26 px on and 34 down in a third of a second's reach; what it strikes throws him back up his full jump
+**The Heel** (his from the start): down and jump in the air is a diving kick, three tiles on for every four down; what it strikes throws him back up his full jump
 (4.4 tiles) and gives back his second one. So a flier that keeps a beat over a pit is a **stepping stone**, a shield is a springboard, and a prize too high for a jump may be had off a head. The bold road
 only: the checkers do not know it, and nothing on the main way may ask for it.
 

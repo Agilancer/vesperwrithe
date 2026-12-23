@@ -365,7 +365,7 @@ export const SPAWN_WAIT = 1800;
 function makeSlots() {
   const r = G.room, S = (G.slots = zoneSlots(r));
   for (const s of r.spawns || []) { if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
- sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
+ sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.face ? { ...s.opt, face: s.face } : s.opt, e: null, wait: 0, armed: true }); }
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }
 // The places the seed stands foes along a room's zones, the same every visit: G.room must be r (its floors are read).
@@ -621,8 +621,8 @@ function updateZombies() {
       if (Math.abs(dx) > 420 && !z.boss && !z.slot && !z.scen) { z.dead = true; z.zone.alive--; }
     }
     if (!/^(rise|attack|climb|fall)$/.test(z.state)) F.separate(z, 24);   if (!/^(rise|attack|climb|fall|brace)$/.test(z.state) && Math.abs(p.y - z.y) < 30 && Math.abs(z.x - p.x) < st.hw + 8) F.nudge(z, (Math.sign(z.x - p.x) || -z.face) * 1.2);   // never stands inside him   // a horde fans out rather than stacking on one pixel
-    // touching the dead hurts, but less than being struck
-    if (!/^(rise|hurt|climb|fall)$/.test(z.state) && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
+    // touching the dead hurts, but less than being struck; not while one turns, reels or gets its arms back under it after a blow (his opening)
+    if (!/^(rise|hurt|climb|fall|turn)$/.test(z.state) && !(z.recover > 0) && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
   }
   G.enemies = G.enemies.filter((z) => !z.dead);
 }
