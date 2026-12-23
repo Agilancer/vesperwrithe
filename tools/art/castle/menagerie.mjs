@@ -178,3 +178,4 @@ const pits = (r) => { const B = room(r), { K, P } = B, Y = 224; bays(B, [16, 144
 const R = { menagerie_53: gate, menagerie_54: gateHall, menagerie_55: ring, menagerie_56: larder, menagerie_57: serpents, menagerie_58: craneYard, menagerie_59: mews, menagerie_5a: keepers, menagerie_5b: bearPit, menagerie_5c: kennels, menagerie_5d: feedStore, menagerie_5e: hoist, menagerie_5f: bellTower, menagerie_5g: beastHouse, menagerie_5h: aviaryHall, menagerie_5i: cageRow, menagerie_5j: flightCage, menagerie_5k: vargan, menagerie_5l: aviaryDome, menagerie_5n: prize, menagerie_c3: ringA, menagerie_c4: ringB, menagerie_c5: fontA, menagerie_c6: fontB, menagerie_c7: fontC, menagerie_c8: stoneCell, menagerie_c9: propsStore, menagerie_ca: lastWagon, menagerie_pit: pits };
 export const has = (r) => !!R[r.id];
 export const paint = (r) => R[r.id](r);
+export { room, end, corb, bays, grille };   // (the Conservatory's rooms are begun, vaulted and lit as these are: conservatory.mjs)

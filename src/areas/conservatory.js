@@ -16,6 +16,7 @@ import { TILE, ROOMS } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks } from '../castle.js';
 import { kit } from '../areakit.js';
 import { stairKit } from '../stairs.js';
+import { stormSky } from '../castlesky.js';
 
 const IRON = ['#dfe1dc', '#b8bec8', '#9198aa', '#525670', '#25253e'];   // white-painted cast iron, flaking to the grey under it
 const DEAL = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];   // deal staging and duckboards
@@ -48,6 +49,9 @@ function hatchUp(r, K, x0, f, lo, hi, o) {
 // in it, so only the Wall Kick climbs it (he jumps into its mouth from the floor under it and kicks from cheek to cheek)
 const flue = (K, x0, y) => K.solid(x0 - 2, 2, x0 - 1, y).solid(x0 + 6, 2, x0 + 7, y).wall('cv_flue_wall', x0, 0, x0 + 5, y, 0.62);
 
+// the glasshouses that stand open to the night behind their iron: how high the view is set in the sky, and where its moon hangs
+const OPEN = { conservatory_4j: { up: 90, moon: { fx: 0.62, y: 108 } }, conservatory_4k: { up: 20, moon: { fx: 0.4, y: 110 } }, conservatory_4l: { up: 90, moon: { fx: 0.44, y: 104 } }, conservatory_4n: { up: 20, moon: { fx: 0.76, y: 120 } }, conservatory_4o: { up: 20, moon: { fx: 0.55, y: 96 } }, conservatory_4q: { up: 60, moon: { fx: 0.62, y: 92 } }, conservatory_4r: { up: 60, moon: { fx: 0.34, y: 84 } }, conservatory_4v: { up: 40, moon: { fx: 0.72, y: 90 } }, conservatory_4w: { up: 200, moon: { fx: 0.5, y: 44 } }, conservatory_4x: { up: 130, moon: { fx: 0.34, y: 84 } }, conservatory_50: { up: 130, moon: { fx: 0.4, y: 84 } }, conservatory_52: { up: 20, moon: { fx: 0.5, y: 120 } }, conservatory_a9: { up: 20, moon: { fx: 0.5, y: 100 } }, conservatory_ag: { up: 20, moon: { fx: 0.5, y: 110 } } };
+
 const ROOM = {
   // ARRIVE, REST. The Stoke-hole: under the houses, where the stokers fed the great boiler that heated every range. The
   // flue he kicked up opens by the font; the boiler is still warm. Over it, in the vault, the mouth of the mains shaft,
@@ -59,7 +63,7 @@ const ROOM = {
       .prop('extras/ex_stove_scorch', 9, 14).prop('extras/ex_water_stain', 31, 10).prop('sx_moss_lumps', 17, 23, { layer: 'front' }).prop('sf_crock_heap', 22, 23, { dim: 0.1 });
     K.hang('extras/ex_stoker_lantern', 10, 2).hang('sc_pipe_loop', 31, 2);
     K.candles(23, 10, 34);
-    K.ent('save', 6, 23, { id: r.id }).ent('chest', 31, 23, { item: 'gold', id: r.id });
+    K.ent('save', 6, 23, { id: r.id }).ent('chest', 24, 23, { item: 'gold', id: r.id });
     ring(r, 20, 14, 7, 1);
   },
   // SET PIECE, A HALL IN TWO TIERS, the wing's hub. The Palm House: the great glass house, its beds on the floor (the
@@ -76,8 +80,7 @@ const ROOM = {
     K.up(24, 47, 12).plat(36, 39, 36, LIP).down(23, 23, 13).pole(39.1, 37, 48, POST);
     // over the west end, a dog-leg up to the lantern's hatch: west to a landing on the end wall, back east under the hatch
     K.down(5, 13, 10).plat(1, 4, 13, LIP).up(5, 12, 11).air(12, 0, 17, 1).plat(16, 17, 2, LIP);
-    for (const x of [8, 56, 66]) K.pole(x + 0.1, 24, 48, POST);
-    K.wall('cv_glazing', 0, 0, 79, 49, 0.7).band('par_palm_nave', 1, 78, 48, { dim: 0.42 }).band('par_far_glass', 1, 78, 23, { dim: 0.45 });
+        K.wall('cv_glazing', 0, 0, 79, 49, 0.7).band('par_palm_nave', 1, 78, 48, { dim: 0.42 }).band('par_far_glass', 1, 78, 23, { dim: 0.45 });
     K.prop('bgobj/cvb_broken_palm', 45, 44, { dim: 0.2 }).prop('bgobj/cvb_fountain', 62, 48, { dim: 0.25 }).prop('sf_fan_palm', 42.5, 44).prop('sf_banana', 48, 44).prop('sf_cycad', 18, 48).prop('sf_papyrus_tub', 12, 48).prop('sf_aspidistra', 66, 48)
       .prop('sf_spider_stand', 30, 23).prop('sf_bromeliad_log', 56, 23).prop('sx_croziers', 44, 44, { layer: 'front' }).prop('extras/ex_frond_drift', 20, 48).prop('extras/ex_glasshouse_lamp', 4, 40)
       .prop('extras/ex_glasshouse_lamp', 75, 15).prop('extras/ex_condensation_runs', 50, 28).prop('sw_wheel_light', 40, 10);
@@ -160,7 +163,7 @@ const ROOM = {
     K.prop('large/lg_cistern_pump', 24, 23).prop('sf_syringe_pail', 12, 23).prop('sf_hose_reel', 14.5, 23, { dim: 0.1 }).prop('sw_hose_coil', 14, 16).prop('extras/ex_algae_streaks', 6, 12).prop('extras/ex_wiped_glass', 24, 9);
     K.hang('sc_pipe_loop', 9, 2);
     K.candles(23, 4, 24);
-    K.ent('chest', 9, 23, { item: 'gold', id: r.id });
+    K.ent('chest', 21, 23, { item: 'gold', id: r.id });
     K.foe('lashtoad', 29, 23).foe('lashtoad', 30, 23);   // in the cistern (the east one kept out of the doorway's pocket)
     K.sentry('snapper', 9.5, 23);
     r.calm = [[1, 2, 26, 23], [34, 2, 38, 23]];   // nothing on the floor outside the cistern
@@ -185,7 +188,7 @@ const ROOM = {
     C(K, 'cv_duckboards', 'cv_ceil_purlins', 'cv_flue_wall', IRON); K.air(1, 2, 38, 47);
     K.solid(1, 23, 7, 24).solid(32, 23, 38, 24).plat(8, 31, 23, 'cvp_cistern_rim');   // the rims at the doors and the iron walk between
     K.solid(1, 25, 3, 47).solid(36, 25, 38, 47);
-    r.liquids.push({ kind: 'water', x0: 4, y0: 26, x1: 35, y1: 47 });   // its surface three rows under the walk: a view shows only 4 to 5 rows below his feet, and it must read from the walk
+    r.liquids.push({ kind: 'water', look: 'deep', x0: 4, y0: 26, x1: 35, y1: 47 });   // its surface three rows under the walk: a view shows only 4 to 5 rows below his feet, and it must read from the walk
     hatchUp(r, K, 17, 23, 16, 37, { keep: [[32, 17, 38, 22]], flights: [3], nmax: 9 });
     K.wall('cv_algae_glass', 0, 0, 39, 49, 0.7).wall('cv_pulhamite', 4, 25, 35, 47, 0.6).band('par_glass_range', 1, 38, 22, { dim: 0.45 });
     K.prop('extras/ex_algae_streaks', 6, 14).prop('extras/ex_condensation_runs', 30, 12).prop('extras/ex_rust_weep_bolt', 20, 27).prop('sf_carboy', 5.5, 23);
@@ -336,7 +339,7 @@ const ROOM = {
     K.skin('cv_nettle_bramble', 'cv_gravel_moss', 'cv_ceil_broken_sky', 2, 0.26).tone(0.7, BRICK); r.outdoor = true; K.air(1, 2, 78, 22);
     trap(r, 57, 'cvp_kerb_coping');
     K.solid(30, 19, 46, 22).solid(47, 21, 50, 22);   // the cold-frame terrace on its brick kerbs, a step at its east end
-    K.down(17, 2, 17).plat(18, 22, 2, LIP);   // one long iron flight off the terrace up the bell-house's flank to its trap
+    K.down(20, 2, 17).plat(18, 19, 2, LIP);   // one long iron flight off the terrace up the bell-house's flank, and through its floor
     K.par('par_sil_castle', 0.06, 140).par('par_sil_water_tower', 0.14, 90).par('par_sil_roofs', 0.26, 40, { ground: '#0d0e28' });
     K.wall('cv_torn_trellis', 0, 12, 79, 24, 0.7).band('par_nettle_bed', 1, 78, 23, { dim: 0.45 });
     K.prop('bgobj/cvb_bell_house', 20, 23, { dim: 0.3 }).prop('bgobj/cvb_cold_frames', 64, 23, { dim: 0.25 }).prop('sf_cold_frame', 40, 19).prop('sf_cold_frame', 70, 23).prop('sx_nettles', 34, 19, { layer: 'front' })
@@ -405,6 +408,8 @@ const DRESS = {
 };
 
 export function buildConservatory(r) {
+  if (r.kind !== 'boss') r.noPlate = true;   // every room but the lord's is painted whole (tools/art/castle/conservatory.mjs)
+  if (OPEN[r.id]) { r.outdoor = true; r.wsky = stormSky({ near: false, ...OPEN[r.id] }); }
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);

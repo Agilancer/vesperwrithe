@@ -131,6 +131,7 @@ export const THROUGH = {
   "conservatory_4r:0": [18,-1,9],
   "conservatory_4s:1": [45,-1,21],
   "conservatory_4t:0": [21,1,12],
+  "conservatory_4v:0": [19,-1,17],
   "conservatory_4z:0": [17,-1,21],
   "dukesrow_2:2": [95,-1,21],
   "dukesrow_3:0": [11,-1,21],

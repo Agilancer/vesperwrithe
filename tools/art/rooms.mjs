@@ -20,6 +20,7 @@ export const PAINTERS = {
   foundry: () => import('./castle/foundry.mjs'),
   mirrors: () => import('./castle/mirrors.mjs'),
   menagerie: () => import('./castle/menagerie.mjs'),
+  conservatory: () => import('./castle/conservatory.mjs'),
   library: () => import('./castle/library.mjs'),
   cloister: () => import('./castle/cloister.mjs'),
   undercroft: () => import('./castle/undercroft.mjs'),

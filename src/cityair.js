@@ -33,6 +33,7 @@
 //                             not in the room
 //   works   what goes in the Clockwork Tower (src/clockair.js)
 //   foundry  what goes in the Foundry (src/foundryair.js)
+//   beasts, bars   the Menagerie's (src/beastair.js);  flora   the Conservatory's (src/leafair.js)
 //   glass, twink, view, flats   the Gallery of Mirrors' glasses, cut glass, camera and stage (src/glassair.js)
 //   horses  [x, y]            a stable's horses, looking out over their half doors (src/townair.js)
 // All of it is read off the simulation clock (only the birds and the corpse-lights remember anything). It is drawn behind everyone,
