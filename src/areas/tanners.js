@@ -10,7 +10,6 @@ import { shellOf, cutLinks } from '../castle.js';
 import { kit, crossWall } from '../areakit.js';
 import { phobosSky } from '../nightsky.js';
 
-const STONE = ['#a8acb4', '#7c808c', '#54586a', '#34374a', '#1c1d2a'];
 const open = (r, f) => { shellOf(r); r.noPlate = true; f(); cutLinks(r); };
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
@@ -151,23 +150,17 @@ const ROOM = {
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 const steps = (r, K) => { for (const l of r.links) { const f = l.j * 25 + l.f, n = K.H - 2 - f; if (n <= 0 || n > 12) continue; if (l.dir === 'W') K.solid(1, f, 4, K.H - 3).down(5, f, n, K.H - 3); else if (l.dir === 'E') K.solid(K.W - 5, f, K.W - 2, K.H - 3).up(K.W - 5 - n, K.H - 3, n, K.H - 3); } };
 
-// The Provost's yard is his own ground still: dressed from the Steps' old pieces, as his fight wants it (the lords are another's work)
-function oldYard(r, K) {
-    K.par('par_sil_castle', 0.16, 56, { ground: '#0c0a10' }).par('par_sil_lofts', 0.45, 20, { dim: 0.42, ground: '#0c0a10' });
-    const tile=(x,y)=>r.g[y*r.w+x];
-    for(let y=3;y<r.h-3;y++)for(let x=1;x<r.w-1;x++){
-      if(tile(x,y)!==T.PLAT||tile(x-1,y)===T.PLAT&&tile(x+1,y)===T.PLAT)continue;
-      let end=y+1;while(end<r.h-2&&tile(x,end)===T.AIR)end++;
-      K.pole(x+.35,y,end,['#150f19','#36222a','#634038','#38232b','#150f19']);
-    }
-    return K.skin('tn_terrace_rubble', 'tn_dye_setts', 'tn_ceil_louvre_roof', 2, 0.26).tone(0.7, STONE, true).platKind('tnp_stair_landing');
-  }
+// The Drying Yard: the court at the foot of the steps, the lofts of the Dye Works round three sides of it and the night over it
+// (tools/art/phobos/provostyard.mjs). The ledges are the lord's own (src/bosses/tanners.js). As in the Warden's Yard the blue night is a
+// layer stood on the foot of the view, so that its pale half is behind the lord however tall the screen is.
+const YARD_SKY = () => { const S = phobosSky({ moon: { fx: 0.3, y: 46 }, up: 70 }); return { ...S, night: 'uc_dark', L: [{ s: 'woods_nightA', p: 0, y: 550, dx: 610, night: 1 }, { s: 'woods_nightA', p: 0, y: 490, dx: 330, night: 1 }, { s: 'woods_nightA', p: 0, y: 430, night: 1 }, ...S.L] }; };
+function dryingYard(r, K) { r.outdoor = true; r.noPlate = true; r.wsky = YARD_SKY(); r.panes = [[0, -60, K.W * 16, 680]]; K.air(1, 0, K.W - 2, 1); }
 
 export function buildTanners(r, inside) {
   const f = ROOM[r.id];
   if (f && !['relic', 'vest', 'warp', 'save'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
-  if (r.kind === 'boss') return oldYard(r, K);
+  if (r.kind === 'boss') return dryingYard(r, K);
   r.noPlate = true;
   if (f) return f(r, K);
   if (r.gate === 'dark') { K.air(1, 7, 38, 17); crossWall(r, 24, 0); }
