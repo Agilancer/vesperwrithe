@@ -8,7 +8,7 @@
 // [f, u, r]: forward, up, and out to his near side.
 //   const Pic = stage(W, H, OX, OY);   new Pic().cast(groups).shade().broad(2).tidy(2).seams().bake(img)
 // A group: { name, solids: [ell | cone | box ...], holes, mat(p, n, v) -> { R, v?, i?, d?, cuts?, q?, fix? }, facet?, bump?,
-// keep?, ao, cast, eps, flat, selfSeam, noShadow }
+// keep?, through? (what keep cuts away is looked past, to what stands behind it in the same group), ao, cast, eps, flat, selfSeam, noShadow }
 import { Img, clamp, lerp } from '../px.mjs';
 import { LIGHT } from '../rig.mjs';
 export const rad = Math.PI / 180;
@@ -69,7 +69,7 @@ export function stage(W, H, OX, OY) {
       const id = this.groups.push(g) - 1, b = bounds(g), sub = { solids: [], holes: g.holes, bump: g.bump }; g.id = id; g.b = b;
       for (let Y = Math.max(0, Math.floor(b.y0 + OY)); Y <= Math.min(H - 1, Math.ceil(b.y1 + OY)); Y++) for (let X = Math.max(0, Math.floor(b.x0 + OX)); X <= Math.min(W - 1, Math.ceil(b.x1 + OX)); X++) {
         const x = X + 0.5 - OX, y = Y + 0.5 - OY, k = Y * W + X; let z = b.z0, hit = false; sub.solids.length = 0; for (const q of g.solids) if (Math.hypot(x - q.c[0], y - q.c[1]) < q.R + q.k + 3.5) { sub.solids.push(q); z = Math.max(z, q.c[2] + q.R + 2); } if (!sub.solids.length) continue;   // (only what stands over this pixel can be seen in it)
-        for (let s = 0; s < 70; s++) { const d = gdist(sub, x, y, z); if (d < 0.12) { hit = true; break; } z -= Math.max(0.35, d * 0.86); if (z < b.z0 || z < this.z[k]) break; }
+        for (let s = 0; s < 70; s++) { const d = gdist(sub, x, y, z); if (d < 0.12) { if (g.through && !g.keep(x, y, z)) { z -= 1.4; s -= 0.5; if (z < b.z0 || z < this.z[k]) break; continue; } hit = true; break; } z -= Math.max(0.35, d * 0.86); if (z < b.z0 || z < this.z[k]) break; }
         if (!hit || z <= this.z[k]) continue; if (g.keep && !g.keep(x, y, z)) continue;
         const e = g.eps ?? 0.8, nx = gdist(sub, x + e, y, z) - gdist(sub, x - e, y, z), ny = gdist(sub, x, y + e, z) - gdist(sub, x, y - e, z), nz = gdist(sub, x, y, z + e) - gdist(sub, x, y, z - e), l = Math.hypot(nx, ny, nz) || 1;
         this.z[k] = z; this.g[k] = id; this.nx[k] = nx / l; this.ny[k] = ny / l; this.nz[k] = nz / l;
