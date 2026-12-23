@@ -14,6 +14,7 @@ export const PAINTERS = {
   approach: () => import('./phobos/approach.mjs'),
   hall: () => import('./castle/hall.mjs'),
   oubliette: () => import('./castle/oubliette.mjs'),
+  ramparts: () => import('./castle/ramparts.mjs'),
   library: () => import('./castle/library.mjs'),
   cloister: () => import('./castle/cloister.mjs'),
   undercroft: () => import('./castle/undercroft.mjs'),

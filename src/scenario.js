@@ -194,7 +194,7 @@ function setObjs(d, live, rec) {
   const theme = G.room.theme, L = [];
   const put = (o) => { L.push(o); if (o.ref) kitPic(o.ref, theme); if (o.broke) kitPic(o.broke, theme); return o; };   // the pictures start to load now
   if (d.type === 'kindle') for (const f of fires()) { f.cold = live; f.heat = 0; }
-  if (d.type === 'toll') for (const b of d.bells || []) put({ k: 'bell', x: b.x, y: b.y, top: !!b.top, ref: b.ref || d.ref, rung: false, t: 999 });
+  if (d.type === 'toll') for (const b of d.bells || []) put({ k: 'bell', x: b.x, y: b.y, top: !!b.top, ref: b.ref || d.ref, w: b.w, h: b.h, rung: false, t: 999 });   // (w, h: one the room's painter has painted, with no picture of its own)
   if (d.type === 'ward' && d.keep) { const k = put({ k: 'keep', ...d.keep, max: d.keep.hp || 12, t: 0, out: !live && (rec === 2 || rec === 3) }); if (k.light) G.lights.push({ x: k.x, cy: k.y - k.light, big: true, ent: k }); }
   if (d.type === 'nests') for (const [x, y] of d.nests || []) put({ k: 'nest', x, y, ref: d.ref, broke: d.broke, hp: d.hp || 4, max: d.hp || 4, broken: !live && !!rec, t: 0, kids: [] });
   if (d.type === 'sigils' && live) for (const [x, y] of d.stones || []) put({ k: 'stone', x, y, ref: d.ref, hp: d.hp || 3, max: d.hp || 3, t: irnd(0, 60) });
