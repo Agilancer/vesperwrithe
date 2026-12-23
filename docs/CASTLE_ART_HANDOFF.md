@@ -251,7 +251,13 @@ session gives you.
   is in them, furnaces, gauges, pipes and wheels, blown glass, jack arches, geodes; the works beyond `lab_far.mjs`), and the
   Drowned Aqueduct (`tools/art/castle/aqueduct.mjs`; its kit `waterwork.mjs`: arcades of long and short stones, cornices, columns, river gods,
   shell basins, weirs and sheets of water, sluices, mains and hand wheels, windlasses, drums and cranes, conduits, lime, mosaics; the works
-  and the gorge beyond `aqueduct_far.mjs`; the turning wheel `aqueduct_wheel.mjs`). Next: the Ossuary.
+  and the gorge beyond `aqueduct_far.mjs`; the turning wheel `aqueduct_wheel.mjs`), and the Ossuary
+  Catacombs (`tools/art/castle/ossuary.mjs`; its kit `graves.mjs`: tufa dressed with a pick, tiers of tombs, painted arches and the figures on them,
+  bronze lamps, moon shafts, bone-boxes on their racks, and for the deep half vaults, piers, apses, cordwood, garlands, crowns and arms of bone; the
+  galleries and vaults beyond `ossuary_far.mjs`). Next: the Armoury.
+- **Learnt in the Ossuary:** a floor the Grave Dive breaks (`r.crack`) must be PAINTED cracked in a room painted whole, nothing else shows it (`G.rotten`);
+  what is seen in the hole is the back layer, so paint the stair under it there too (`G.oldHead`, `c.lit`). A wall of many small light things (skulls) has to give
+  up its own contrast or he is lost in front of it (`bones`' `soft`), and lamps on it want a wide reach; pale figures on a painted wall need a dark ground.
 - **Learnt in the Drowned Aqueduct:** deep water is painted at the bake (`drown()` in `waterwork.mjs`, a liquid's `look: 'deep'`) and only its face, silt,
   bubbles and fish are live (`src/deepwater.js`); light thrown up on a wall by water is `air.caustics`; a fall that goes down BEHIND the floors he walks on
   is `air.behind`, one before them `air.falls`; anything that turns is a sheet of pictures painted one by one, registered as a lazy sky
