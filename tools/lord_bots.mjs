@@ -35,7 +35,7 @@ async function fight(area, bot, seed) {
   await page.addInitScript((seed) => {   // a seeded Math.random, so a fight can be played again
     let s = (seed * 2654435761) >>> 0 || 1; Math.random = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   }, seed + 1);
-  await page.goto(`http://127.0.0.1:${PORT}/index.html?practice=${area}`);
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?practice=${area}&film=0`);
   await page.waitForFunction(() => window.__game && window.__game.G.player && window.__game.G.save, null, { timeout: 20000 });
   await page.evaluate(() => window.__game.stop());
   const res = await page.evaluate(async ({ bot, TICKS, LOG, R, TRACE }) => {
@@ -78,6 +78,7 @@ async function fight(area, bot, seed) {
     IN.force(proxy);
     st.hp0 = G.save.hp; let hp = G.save.hp, end = '';
     for (let i = 0; i < TICKS; i++) {
+      if (i % 30 === 0) await new Promise((r) => setTimeout(r, i ? 2 : 900));   // (his pictures come in while the browser has a moment: a lord may be made of several packs)
       step(1);
       const e = lord();
       if (G.save.hp < hp) { st.big = Math.max(st.big, hp - G.save.hp); if (LOG) st.log.push(`${(i / 60).toFixed(1)}s -${hp - G.save.hp} ${e ? e.anim + '/' + e.state : ''} dx ${e ? Math.round(G.player.x - e.x) : ''} dy ${e ? Math.round(G.player.y - e.y) : ''}${G.player.onGround ? '' : ' air'}`); } hp = G.save.hp;

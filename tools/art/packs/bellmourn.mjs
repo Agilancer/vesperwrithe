@@ -4,6 +4,7 @@
 //     bellows in three breaths, and the steam: puffs of four sizes, each fading in four steps of a 2 x 2 block dither.
 //   folk_town: the other townsfolk (tools/art/folk_people.mjs), idle / gesture / talk / walk.
 // Frames are <who>_<clip>_<i>; the meta lists every clip's frames, ticks, events and loop. Identical frames are kept once.
+// A clip in which one of them takes another off his feet lists `lift`, a frame at a time: how many px he is off the floor.
 //
 // Preview: node tools/art/packs/bellmourn.mjs out.png  (a contact sheet of every frame)
 import { Img, Atlas, C, clamp, hash } from '../px.mjs';
@@ -23,7 +24,7 @@ function bakeWho(atlas, id, spec, clips, size) {
       if (!name) { name = `${id}_${cn}_${i}`; seen.set(key, name); const a = F.anchors || {}; const m = { ox: F.ox, oy: F.oy }; for (const k of ['jaw', 'bar', 'hammer', 'hand', 'scarf', 'glow', 'head']) if (a[k]) m[k] = a[k]; atlas.add(name, F.img, m); }
       names.push(name); dur.push(fr.t); ev.push(fr.ev || 0);
     });
-    out[cn] = { frames: names, dur, loop: cl.loop, move: cl.move || 0, ...(ev.some(Boolean) ? { ev } : {}) };
+    out[cn] = { frames: names, dur, loop: cl.loop, move: cl.move || 0, ...(ev.some(Boolean) ? { ev } : {}), ...(cl.frames.some((f) => f.lift) ? { lift: cl.frames.map((f) => f.lift || 0) } : {}) };
   }
   return out;
 }

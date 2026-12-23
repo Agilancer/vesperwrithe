@@ -2,7 +2,7 @@
 // their straps, chimneys and lanterns; and whole houses set out from the same plans as ever (tools/art/bellmourn.mjs gives each
 // its place, width, storeys and openings). Every piece is a relief lit by the moon and by the lamps near it (town_light.mjs).
 // A man is 62 px: a house door 72 to the lintel, a ground storey 96, a storey over it 80, a sill at his waist.
-import { Town, M, ST, OAK, IR, GD, BZ, CLAY, LIME, CREAM, GR, MOSS, E, F, A, Img, hash, rng, clamp, vnoise, lerp, cloth, painted, inLamp } from './town_light.mjs';
+import { SUN, Town, M, ST, OAK, IR, GD, BZ, CLAY, LIME, CREAM, GR, MOSS, E, F, A, Img, hash, rng, clamp, vnoise, lerp, cloth, painted, inLamp } from './town_light.mjs';
 import { inPoly, rect as quad, disc, worn } from './woods_works.mjs';
 import { leaves } from './woods_forge.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, SKY = E.sky, FL = E.flame;
@@ -16,7 +16,7 @@ const grow = (cx, yb, w, h, p, k) => arch(cx, yb, w + k * 2, h + k, p);
 // at its own angle, so each is a tone of its own; the leads run between
 export const WIN = [FL[0], GD[1], GD[2], GD[3], FL[3], GD[4], FL[4]];
 const FOLKS = { 1: ['....kkkk....', '...kkkkkk...', '...kkkkkk...', '...kkkkkk...', '....kkkk....', '..kkkkkkkk..', '.kkkkkkkkkk.', 'kkkkkkkkkkkk', 'kkkkkkkkkkkk', 'kkkkkkkkkkkk', 'kkkkkkkkkkkk'], 2: ['...kkkk.....', '..kkkkkkk...', '..kkkkkk....', '..kkkkkk....', '...kkkk.....', '..kkkkkkk...', '.kkkkkkkkk..', 'kkkkkkkkkkk.', 'kkkkkkkkkkkk', 'kkkkkkkkkkkk', 'kkkkkkkkkkkk'], 3: ['...k..', '...k..', '..kkk.', '..kkk.', '..kkk.', '.kkkkk'], 4: ['.k..k...', '.kkkk...', '.kkkk...', '..kkkk..', '..kkkkk.', '..kkkkkk', '..kkkkkk'], 5: ['..kk.k..', '.kkkkkk.', 'kkkkkkk.', '.kkkkkkk', '..kkkk..', '..kkkk..', '...kk...'] };
-export function glazing(x, y, w, h, o = {}) { const lit = o.lit || 0, CU = o.curtain, sd = o.seed ?? x * 3 + y, dia = o.dia, qs = o.q ?? 6, cx = x + w * (o.cx ?? 0.5), cy = y + h * 0.74;
+export function glazing(x, y, w, h, o = {}) { if (SUN.on) return SUN.glaze(x, y, w, h, o); const lit = o.lit || 0, CU = o.curtain, sd = o.seed ?? x * 3 + y, dia = o.dia, qs = o.q ?? 6, cx = x + w * (o.cx ?? 0.5), cy = y + h * 0.74;
   const lead = (X, Y) => { if (o.leads === false) return [0, 0, false]; if (dia) { const a = X + Y * 0.72 + 400, b = X - Y * 0.72 + 400, k = qs + 1; return [floor(a / k), floor(b / k), a % k < 1 || b % k < 1]; } const a = X, b = Y; return [floor(a / qs), floor(b / (qs + 1)), a % qs === qs - 1 || b % (qs + 1) === qs]; };
   const dr = (u, v) => (!CU || lit === 2 ? lit === 2 : u > (v < 0.7 ? 0.74 - 0.34 * sin(v * 2.1 + 0.25) * (1 - v) * 1.5 : 0.8));
   const sil = o.sil ? FOLKS[o.sil] : null, sx = round(x + w * (o.sil === 2 ? 0.6 : 0.42) - (sil ? sil[0].length / 2 : 0));
@@ -56,7 +56,7 @@ export function door(K, cx, foot, o = {}) { const w = o.w ?? (o.kind === 'double
   K.slab(worn(inPoly(quad(x - 10, foot - 5, w + 20, 5)), x, 0.4), M.dressed, { box: [x - 12, foot - 7, x + w + 12, foot], z: z + 13, bev: 1.6, h: 2 }); if (o.lantern) lantern(K, x + w + 14, top + 2); return K; }
 // a lantern on a wrought bracket: (x, y) the ring it hangs by, in K's px; its flame is the game's
 const LAN = ['.....i.....', '....iIi....', '...iiIIi...', '..iiiIIIi..', '.iiiiIIIIi.', '.kwwkgWWki.', '.kwgkYWWki.', '.kwgkYYWki.', '.kwgkYYWki.', '.kwgkYWWki.', '.kwwkgWWki.', '.iiiiIIIIi.', '..kiiiIIk..', '....kik....'];
-export function lantern(K, x, y, o = {}) { const P = K.P, c = { i: IR[2], I: IR[4], k: IR[0], w: WIN[3], g: WIN[4], W: WIN[4], Y: FL[5] }; c.Y = FL[4]; if (!o.dead) { P.lamps.push({ x: K.ox + x, y: K.oy + y + 10, z: 13, r: o.r ?? 78, k: o.k ?? 1.15 }); P.lights.push({ x: K.ox + x, y: K.oy + y + 4, lamp: 1 }); }
+export function lantern(K, x, y, o = {}) { if (SUN.on) o = { ...o, dead: 1 }; const P = K.P, c = { i: IR[2], I: IR[4], k: IR[0], w: WIN[3], g: WIN[4], W: WIN[4], Y: FL[5] }; c.Y = FL[4]; if (!o.dead) { P.lamps.push({ x: K.ox + x, y: K.oy + y + 10, z: 13, r: o.r ?? 78, k: o.k ?? 1.15 }); P.lights.push({ x: K.ox + x, y: K.oy + y + 4, lamp: 1 }); }
   K.after.push((I) => { const s = o.side ?? -1; if (!o.free) { for (let i = 0; i < 13; i++) { I.px(x + s * i, y - 5, IR[4]); I.px(x + s * i, y - 4, IR[1]); } for (let k = 0; k <= 16; k++) { const a = (k / 16) * PI * 0.5, X = round(x + s * (12 - 9 * sin(a))), Y = round(y + 7 - 11 * (1 - cos(a))); I.px(X, Y, IR[3]); I.px(X, Y + 1, IR[1]); } for (let j = -9; j < 11; j++) { I.px(x + s * 12, y + j, IR[2]); I.px(x + s * 13, y + j, IR[j % 9 === 0 ? 4 : 1]); } } for (let j = -4; j < 0; j++) I.px(x, y + j, IR[j % 2 ? 4 : 2]); LAN.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') I.px(x - 5 + i, y + j, o.dead && 'wgWY'.includes(q) ? SKY[3] : c[q]); })); }); }
 
 // ---------------------------------------------------------------- roofs

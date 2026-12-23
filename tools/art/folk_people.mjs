@@ -9,7 +9,7 @@
 import { clamp, lerp, Img } from './px.mjs';
 import { add } from './rig.mjs';
 import { FOLK as F, HERO as H, ARMS as A, ENV as E } from './palette.mjs';
-import { B0, G, ANK, mat, ix, surf, standOf, drawLeg, drawArm, drawTrunk, drawNeck, drawWrap, drawRings, cloths, frameOf, rimOf, norm2 } from './folk/body.mjs';
+import { B0, G, ANK, peel, mat, ix, surf, standOf, drawLeg, drawArm, drawTrunk, drawNeck, drawWrap, drawRings, cloths, frameOf, rimOf, norm2 } from './folk/body.mjs';
 import { makeHead, holdOf } from './folk/heads.mjs';
 import { LOOK } from './folk/look.mjs';
 import { IT, stamp, bar } from './folk/props.mjs';
@@ -39,8 +39,9 @@ export function drawPerson(V, g, p, X, S) {
   for (const [n, C] of Object.entries(S.cloth || {})) cloths(V, p, S, n, C.paint, C.group || G.skirt, { bias: C.bias || 0 });
   drawTrunk(V, g, p, S.trunk);
   const held = (h, r, hand, X) => { for (const it of [].concat(h || [])) { const a = IT[it.k](V, r.at, r.hz, it); if (a && /crystal|lantern/.test(it.k)) X.anchors.glow = R2(a); } };
-  const front = p.front ?? S.front, aF = drawArm(V, g, g.armF, true, { ...S.arm, ...S.armF, shape: p.handF || 'open', front, swing: p.swingF, z: p.zF });
-  if (S.held) S.held('F', aF); held(p.holdF, aF, g.armF.hand, X);
+  const front = p.front ?? S.front;
+  if (!p.noF) { const aF = drawArm(V, g, g.armF, true, { ...S.arm, ...S.armF, shape: p.handF || 'open', front, swing: p.swingF, z: p.zF });   // noF: the far arm is behind whoever is held in it
+    if (S.held) S.held('F', aF); held(p.holdF, aF, g.armF.hand, X); }
   const aN = drawArm(V, g, g.armN, false, { ...S.arm, ...S.armN, shape: p.handN || 'open', swing: p.swingN, z: p.zN });
   if (S.held) S.held('N', aN); held(p.holdN, aN, g.armN.hand, X);
   if (S.neck !== 0) drawNeck(V, g, S.skin, S.neck);
@@ -51,7 +52,7 @@ export function drawPerson(V, g, p, X, S) {
 }
 export function headOn(V, g, p, S) {
   const h = S.head[p.hold || holdOf(p.hd || 0)][p.face || 'n'] || S.head.level.n, le = p.lean || 0, u = norm2([g.up[0] * 0.55, g.up[1] * 0.55 - 0.45]), f = [-u[1], u[0]], nb = [g.neck[0] - Math.max(0, le) * 0.03, g.neck[1]], hb = add(add(nb, u, 3.1 + (S.headU || 0)), f, 0.7 + (S.headF || 0)), x = rnd(hb[0] - h.px), y = rnd(hb[1] - h.py + (p.hy || 0));
-  V.sprite(h.im, x, y, p.headZ ?? 8.6, G.head); return [x, y];
+  V.sprite(h.im, x, y, p.headZ ?? 8.6, G.head); if (S.maneZ) V.sprite(h.im, x, y, p.maneZ ?? S.maneZ, G.head, null, h.py - 1); return [x, y];   // a mane from the jaw down lies over the shoulder's plate
 }
 // small things pinned to the trunk: a button, a buckle, a clasp
 export const pin = (V, g, u, deg, rows, pal, o = {}) => { const q = surf(g, u, deg, 0.6); if (q[2] < -1) return null; stamp(V, rows, pal, q[0] + (o.dx || 0), q[1] + (o.dy || 0), (o.z ?? q[2]) + 1.2, G.small); return q; };
@@ -65,7 +66,8 @@ function person(id, S) {
   const base = { hip: [0, 0], lean: 2, yaw: 38, yawP: 22, fn: [-4.5, ANK, 0], ff: [6.5, ANK, 0], an: [-12, 24], af: [14, 26], hd: 0, face: 'n', ...S.pose }, P = (o) => ({ ...base, ...o });
   const C = { idle: idle(base, S.idle), gesture: clip(S.gesture(base, P), { tb: 3, max: 13 }), talk: clip(S.talk(base, P), { tb: 3, max: 6 }), walk: stroll({ ...base, ...S.walkPose }, { st: S.robe ? 2 : 3, t: S.robe ? 6 : 5, ...S.walk }) };
   for (const [k, want] of [['idle', 103], ['gesture', LEN[id]], ['talk', id === 'dusty' ? 42 : 44], ['walk', S.robe ? 48 : 40]]) if (C[k].total !== want) throw new Error(`${id} ${k}: ${C[k].total} ticks, not ${want}`);
-  S.clips = {}; for (const k of ['idle', 'gesture', 'talk', 'walk']) S.clips[k] = dress(S, C[k]);
+  if (S.more) Object.assign(C, S.more(base, P));
+  S.clips = {}; for (const k of Object.keys(C)) S.clips[k] = dress(S, C[k]);
   PEOPLE[id] = S;
 }
 // the talk most of them share: two words, the free hand opening on the first and turning over on the second
@@ -93,25 +95,57 @@ person('garrick', {
   talk: words({ hd: 0, lean: 4, hf: [15, -42], handF: 'open', elF: 1 }, { lean: 1, hf: [17, -38], handF: 'cup' }, { lean: 2 }),
 });
 
-// Stevie the Stronger, armourer: a big man in his own work, a steel cuirass and pauldrons under a blue tabard edged with
-// gold, greaves; Tessariel's star on the kite shield at his far arm, a hammer in the near hand. He knocks on the shield's
-// rim, twice, and listens to it ring.
+// Stevie the Stronger, armourer: a tall woman with a smith's shoulders and arms, in the harness she made for herself: a
+// plain domed breastplate drawn in to the waist, two pauldrons, a pair of lames over the hips, greaves; over it a blue
+// tabard edged with gold, under it a linen shirt rolled to the elbow, for she works in it. Tessariel's star on the kite
+// shield at her far arm, a hammer in the near hand. She knocks on the shield's rim, twice, and listens to it ring.
+// The clips after the four (`more`) are the dawn's (src/dawn.js): she has put the hammer and the shield down for them.
+const BARE = { holdN: null, holdF: null, zF: 0 };
 person('stevie', {
-  B: { shr: 9, cw: 1.14, cd: 1.12, ww: 1.1, wd: 1.05, arm: 1.12, leg: 1.12, thi: 16.6, foot: 1.05 }, skin: M.skin,
-  legs: { R: M.steel, boot: M.steel, kind: 'greave' }, arm: { S: M.steel, kind: 'full', hand: H.steel, plate: M.steel, plateTrim: GOLD }, front: true,
+  B: { torso: 16.8, shr: 8.3, shu: 2.3, cw: 0.98, cd: 0.94, ww: 0.74, wd: 0.8, hipw: 1.06, hipd: 1.1, bust: 1.7, arm: 1.04, leg: 0.98, thi: 16.6, shi: 15.6, hr: 3.2, foot: 0.94 }, skin: M.skin, neck: 2.2, maneZ: 12.4,
+  legs: { R: M.brownD, boot: M.steel, kind: 'greave' },
+  arm: { S: M.linen, kind: 'rolled', skin: M.skin, hand: H.skin, plate: M.steel, plateTrim: GOLD, plateOnly: true, plateK: 0.86, strap: M.hideD }, front: true,
   cloth: {
-    back: { n: 6, kn: 6, a0: -72, a1: 72, u: 3.6, rf: 5, rs: 7.2, fl: 0.4, off: 1, drop: () => 19, group: G.skirt, bias: 0, paint: drape(M.indigo, { hem: [1.2, GOLD], pl: 2, off: 1 }) },
-    front: { n: 8, kn: 6, a0: 122, a1: 244, u: 3.6, rf: 5.4, rs: 7, fl: 0.35, off: 1, drop: () => 20, group: G.apron, bias: 0.8, paint: (q) => (!q.back && q.edge < 0.3 ? GOLD[q.v > 0.4 ? 3 : 2] : drape(M.indigo, { hem: [1.2, GOLD], pl: 2.4, off: 0.3 })(q)) },
+    back: { n: 6, kn: 6, a0: -72, a1: 72, u: 3.4, rf: 5, rs: 6.8, fl: 0.4, off: 1, drop: () => 18, group: G.skirt, bias: 0, paint: drape(M.indigo, { hem: [1.2, GOLD], pl: 2, off: 1 }) },
+    tasset: { n: 5, kn: 4, a0: 64, a1: 128, u: 3.6, rf: 5, rs: 6.4, fl: 0.7, off: 1.4, stiff: 2, drop: (a) => 8.6 - Math.abs(a - 98) * 0.04, group: G.cape, bias: 1, paint: (q) => (q.back ? H.steel[1] : q.end < 0.9 ? GOLD[q.v > 0.4 ? 3 : 2] : Math.abs((q.end % 2.8) - 0.4) < 0.45 ? H.steel[1] : M.steel(q.v)) },
+    front: { n: 8, kn: 6, a0: 126, a1: 240, u: 3.4, rf: 5.4, rs: 6.6, fl: 0.45, off: 1, drop: () => 19, group: G.apron, bias: 0.8, paint: (q) => (!q.back && q.edge < 0.3 ? GOLD[q.v > 0.4 ? 3 : 2] : drape(M.indigo, { hem: [1.2, GOLD], pl: 2.4, off: 0.3 })(q)) },
   },
-  trunk: ({ u, s, as, v }) => { if (u > 3 && u < 5) return as < 1.5 ? GOLD[u > 4.2 ? 4 : 3] : M.hide(v, u > 4.4 ? 0 : -1);
-    if (u < 15.6 && as < 5.6) { if (as > 4.8) return GOLD[v > 0.5 ? 3 : 2]; return M.indigo(v, u < 6.2 ? -1 : 0); }
-    if (u > 15.9) return H.steel[v > 0.6 ? 3 : 1]; return Math.abs((u % 3.1) - 0.5) < 0.42 && u < 12 ? H.steel[1] : M.steel(v); },
-  extra: (V, g) => { pin(V, g, 10.6, 168, ['..W..', '.gWg.', 'WWWGG', '.gGg.', '..G..'], { W: GOLD[5], G: GOLD[4], g: GOLD[3] }); },
-  pose: { hip: [-0.8, 0], lean: 1, yaw: 44, fn: [-6, ANK, 0], ff: [8, ANK, 0], an: [-20, 34], handN: 'fist', holdN: { k: 'hammer', a: 26 }, hf: [14.5, -36], handF: 'fist', holdF: { k: 'shield', dx: 0, dy: 3 }, zF: -1 },
-  walk: { tw: 8, roll: 8, lean: 2, sw: 13, bob: 1.35, lift: 1.1, st: 3, cw: 12, hold: (o, i, c) => { o.holdN = { k: 'hammer', a: 26 - c * 14 }; } },
-  gesture: (b, P) => { const sh = (x, y) => ({ hf: [x, y] }), up = P({ ...sh(15, -39), hip: [-1.2, 0.3], lean: -1, sy: 1, hn: [0, -52], holdN: { k: 'hammer', a: 150 }, hd: 0, yaw: 52 }), tap = P({ ...sh(14.4, -38.4), hip: [0.2, -0.8], lean: 5, hn: [7, -51], holdN: { k: 'hammer', a: 90 }, face: 'grin', yaw: 28 });
-    return [[b, 5, 1], [P({ hip: [0, -1.2], lean: 4, an: [-34, 40], holdN: { k: 'hammer', a: 40 }, hd: 8 }), 5, 1], [up, 7, 1], [tap, 5, 0], [P({ ...sh(15, -39.4), hip: [0, -0.2], lean: 3, hn: [3, -52], holdN: { k: 'hammer', a: 124 }, face: 'grin', yaw: 36 }), 6, 0], [tap, 5, 0], [P({ ...sh(15, -40), hip: [-0.4, 0], lean: 2, hn: [2, -50], holdN: { k: 'hammer', a: 134 }, face: 'grin', yaw: 40, hd: -8 }), 18, 2], [P({ hip: [0, -0.8], lean: 4, an: [-14, 40] }), 6, 0], [b, 10, 0]]; },
+  trunk: ({ u, s, as, v }) => { if (u > 3.6 && u < 5.6) return as < 1.5 ? GOLD[u > 4.6 ? 4 : 3] : M.hide(v, u > 4.7 ? 1 : 0);
+    if (u <= 3.6) return as < 5 ? M.indigo(v, u > 2.4 ? -1 : 0) : Math.abs(((u + 8) % 2.3) - 0.4) < 0.42 ? H.steel[1] : M.steel(v);
+    const w = lerp(3, 4.7, clamp((u - 6) / 6)); if (u < 15 && as < w) { if (as > w - 0.85) return GOLD[v > 0.5 ? 3 : 2]; return M.indigo(v, u < 6.8 ? -1 : 0); }
+    if (u > 15.2) return as < 3.4 && u > 16 ? M.skin(v - 0.2, -1) : M.hide(v, 0); return u < 6.7 ? H.steel[v > 0.5 ? 3 : 2] : M.steel(v); },
+  extra: (V, g) => { pin(V, g, 11.4, 170, ['..W..', '.gWg.', 'WWWGG', '.gGg.', '..G..'], { W: GOLD[5], G: GOLD[4], g: GOLD[3] }); },
+  pose: { hip: [-0.6, 0], lean: 0, yaw: 44, fn: [-4.6, ANK, 0], ff: [6.6, ANK, 0], an: [-18, 34], handN: 'fist', holdN: { k: 'hammer', a: 26 }, hf: [14.5, -36], handF: 'fist', holdF: { k: 'shield', dx: 0, dy: 3 }, zF: -1 },
+  walk: { tw: 8, roll: 9, lean: 2, sw: 13, bob: 1.1, lift: 1, st: 3, cw: 12, hold: (o, i, c) => { o.holdN = { k: 'hammer', a: 26 - c * 14 }; } },
+  gesture: (b, P) => { const sh = (x, y) => ({ hf: [x, y] }), up = P({ ...sh(15, -39), hip: [-1.2, 0.3], lean: -1, sy: 1, hn: [-5, -53], holdN: { k: 'hammer', a: 198 }, hd: 0, yaw: 54 }), tap = P({ ...sh(14.4, -38.4), hip: [0.2, -0.8], lean: 5, hn: [6.6, -51.4], holdN: { k: 'hammer', a: 82 }, face: 'grin', yaw: 28 });
+    return [[b, 5, 1], [P({ hip: [0, -1.2], lean: 4, an: [-34, 40], holdN: { k: 'hammer', a: 40 }, hd: 8 }), 5, 0], [P({ hip: [-0.6, -0.4], lean: 1, an: [-62, 96], holdN: { k: 'hammer', a: 248 }, yaw: 54 }), 3, 0], [up, 7, 0], [P({ ...sh(14.6, -38.6), hip: [-0.2, -0.4], lean: 2, hn: [5, -55], holdN: { k: 'hammer', a: 142 }, yaw: 38 }), 3, 0], [tap, 5, 0], [P({ ...sh(15, -39.4), hip: [0, -0.2], lean: 3, hn: [5.4, -52], holdN: { k: 'hammer', a: 112 }, face: 'grin', yaw: 36 }), 6, 0], [tap, 5, 0], [P({ ...sh(15, -40), hip: [-0.4, 0], lean: 2, hn: [4, -50.4], holdN: { k: 'hammer', a: 108 }, face: 'grin', yaw: 40, hd: -8 }), 18, 2], [P({ hip: [0, -0.8], lean: 4, an: [-14, 40] }), 6, 0], [b, 10, 0]]; },
   talk: (b, P) => [[P({ face: 'talk', hf: [15, -38], lean: 3, hip: [-0.4, 0] }), 5, 0], [P({ face: 'wide', hf: [16, -40], lean: 4, hip: [0, -0.4], yaw: 38 }), 7, 0], [P({ hf: [15.4, -38], lean: 2, hd: 8 }), 5, 0], [P({ face: 'wide', hf: [15.6, -41], lean: -1, hd: -8, hip: [-1.2, 0.2], sy: 1, yaw: 48 }), 7, 0], [P({ face: 'grin', hf: [15, -38], lean: 0, hd: -8 }), 9, 1, { tb: 5 }], [b, 6, 0]],
+  more: (b0, P0) => { const { hn, hf, ...rest } = b0, b = { ...rest, ...BARE, an: [-12, 18], af: [13, 24], handN: 'open', handF: 'open' }, P = (o) => { const q = { ...b, ...o }; if (o.hn) delete q.an; if (o.hf) delete q.af; return q; };
+    const at = (k, o) => Object.assign(clip(k, { tb: 3, ...o }), {}), lift = (c, L) => { let i = 0; c.frames.forEach((f) => { f.lift = L[i++] ?? 0; }); return c; };
+    // bare-handed: standing about, and a word
+    const stand = idle(b, { sway: 1 });
+    const say = at([[P({ face: 'talk', lean: 2, hf: [13, -40], handF: 'cup' }), 5, 0], [P({ face: 'wide', lean: 3, hf: [15, -42], handF: 'open', hip: [-0.2, -0.3], yaw: 38 }), 7, 0], [P({ lean: 1, hf: [14, -39], handF: 'cup' }), 5, 0], [P({ face: 'wide', lean: -1, hd: -8, hf: [16, -40], handF: 'open', hip: [-1, 0.2], sy: 1 }), 7, 0], [P({ face: 'grin', lean: 0, hf: [13, -36], handF: 'open' }), 9, 1, { tb: 5 }], [b, 6, 0]], { loop: false });
+    // she looks anywhere but at him, puts her hair back behind her ear, and looks up
+    const tuck = { hold: 'away', lean: 0, hip: [-1, -0.4], yaw: 40, af: [2, 30], elN: -1, zN: 9, handN: 'pinch' };
+    const shy = at([[b, 4, 0], [P({ face: 'blink', hold: 'down', lean: 2, hip: [-0.8, -0.5], an: [-10, 40], af: [6, 28] }), 5, 0], [P({ ...tuck, an: [-46, 128], elN: 1, zN: 0, lean: 1 }), 4, 0], [P({ ...tuck, hn: [-1.4, -59] }), 7, 0], [P({ ...tuck, hn: [-3.6, -58.6], sy: 1 }), 5, 0], [P({ ...tuck, face: 'ear', hn: [-5.4, -55.6], sy: 1 }), 13, 0], [P({ ...tuck, face: 'smile', hn: [-6, -52.6], handN: 'open', sy: 1 }), 11, 0], [P({ face: 'n', an: [-40, 84], handN: 'open', lean: 0, hip: [-0.8, 0], af: [8, 28] }), 5, 0], [P({ face: 'glad', an: [-10, 26], lean: 1, hd: 0 }), 6, 0], [P({ face: 'n', lean: 1 }), 10, 0]]);
+    // the head goes back and all of it comes out; a hand to her ribs, where the plate stops her
+    const ha = (o) => P({ face: 'laugh', hold: 'back', lean: -6, hip: [-1.8, 0.2], hn: [6.4, -38], handN: 'open', af: [30, 50], handF: 'splay', sy: 1, yaw: 34, ...o });
+    const laugh = at([[b, 3, 0], [P({ face: 'glad', hd: 8, lean: 6, hip: [-0.4, -1.4], hn: [7, -36], af: [16, 40], yaw: 38 }), 6, 0], [ha({ lean: -4, hip: [-1.4, 0] }), 4, 0], [ha({ lean: -9 }), 6, 0], [ha({ lean: -6, hip: [-1.6, -0.6], sy: 0, hn: [6.4, -37] }), 5, 0], [ha({ lean: -9 }), 6, 0], [ha({ lean: -6, hip: [-1.6, -0.6], sy: 0, hn: [6.4, -37] }), 5, 0], [ha({ lean: -8, af: [24, 44] }), 6, 0], [P({ face: 'glad', lean: 5, hd: 8, hip: [-0.4, -1.2], hn: [7, -36], af: [18, 30], yaw: 40 }), 8, 0], [P({ face: 'grin', lean: 2, hn: [6, -36], af: [14, 26] }), 6, 0], [b, 5, 0]]);
+    // a hand, held out flat, and all the time in the world
+    const out = { hn: [17.4, -40], handN: 'cup', lean: 3, hip: [0.4, -0.4], yaw: 22, af: [2, 26], face: 'n', zN: 2 };
+    const reach = at([[b, 4, 0], [P({ hn: [3, -36], handN: 'open', lean: -1, hip: [-1.4, -0.4], yaw: 48, hold: 'down', face: 'blink' }), 6, 0], [P({ ...out, hn: [11, -37], yaw: 34, lean: 1 }), 4, 0], [P({ ...out, hn: [18.6, -42], lean: 5, hip: [0.8, -0.8] }), 6, 0], [P(out), 10, 0], [P({ ...out, face: 'blink' }), 5, 0], [P({ ...out, hn: [17.6, -39.4], face: 'glad' }), 12, 0]]);
+    // she holds him: the man stands facing her, the middle of his feet 13 px before hers, and is not in the picture. Her near
+    // arm goes across his back, her cheek to his shoulder; then up he goes. `lift` is how far off the floor he is
+    const fold = { noF: true, handN: 'splay', zN: 14, yaw: 12, yawP: 14, face: 'glad', hold: 'down', headZ: 9 }, H = (x, o) => P({ ...fold, fn: [-5 + x, ANK, 0], ff: [5 + x, ANK, 0], ...o });
+    const hug = lift(at([[P({ ...fold, hold: 'level', face: 'n', hn: [6, -42], handN: 'open', fn: [-11, ANK, 0], ff: [-1, ANK, 0], hip: [-6, 0], lean: 3 }), 5, 0], [H(0, { hold: 'level', hn: [13, -47], handN: 'open', fn: peel(-9, 24), hip: [-2.6, -0.6], lean: 7 }), 5, 0], [H(0, { hn: [19, -48], hip: [0.4, -1.4], lean: 8 }), 5, 0], [H(0, { hn: [20.4, -46], hip: [1.4, -2], lean: 9 }), 14, 0], [H(0, { hn: [20.4, -45.4], hip: [1.4, -2.4], lean: 10 }), 12, 0],
+      [H(0, { hn: [20, -41], hip: [0.6, -5], lean: 11 }), 7, 0], [H(0, { hn: [20, -43], hip: [0.4, -2], lean: 5 }), 4, 0], [H(0, { hn: [19.4, -45.4], hip: [-0.4, 0], lean: -2, sy: 1 }), 4, 0], [H(0, { hn: [19, -47], hip: [-1.4, 0.4], lean: -6, sy: 1.4, hold: 'level' }), 16, 0], [H(0, { hn: [19, -46.6], hip: [-1.2, 0.2], lean: -5, sy: 1, hold: 'level' }), 12, 0], [H(0, { hn: [19, -47], hip: [-1.4, 0.4], lean: -6, sy: 1.4, hold: 'level' }), 12, 0],
+      [H(0, { hn: [19.6, -44], hip: [-0.2, -0.4], lean: 0 }), 5, 0], [H(0, { hn: [20.2, -43], hip: [0.8, -2.6], lean: 8 }), 6, 0], [H(0, { hn: [20.4, -46], hip: [1.4, -2], lean: 9 }), 20, 0]]), [0, 0, 0, 0, 0, 0, 2, 5, 7, 6, 7, 3, 0, 0]);
+    // at his side: he stands 11 px before her and looks the same way; her hand goes round his arm and her head comes down on his shoulder
+    const by = { noF: true, zN: 14, yaw: 26, hn: [12.6, -36], handN: 'open' };
+    const leanC = at([[b, 5, 0], [P({ ...by, hn: [8, -34], lean: 2, hip: [0, -0.2] }), 5, 0], [P({ ...by, hn: [13.4, -37], lean: 4, hip: [0.8, -0.4] }), 12, 0], [P({ ...by, lean: 7, hip: [1.4, -0.8], hold: 'level', face: 'blink' }), 6, 0], [P({ ...by, lean: 11, hip: [1.6, -1.2], hold: 'down', face: 'glad' }), 9, 0], [P({ ...by, lean: 12, hip: [1.6, -1.5], hold: 'down', face: 'glad' }), 20, 0]]);
+    // and across to him, with nothing in her hands
+    const come = stroll({ ...b }, { st: 3, t: 5, tw: 7, roll: 8, lean: 3, sw: 14, bob: 1.1, lift: 1, cw: 11 });
+    return { stand, say, shy, laugh, reach, hug, lean: leanC, come }; },
 });
 
 // Lily Belle the Veiled, enchanter: slight and straight, a night-blue robe to the ground worked with silver, a deep hood, a

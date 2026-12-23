@@ -27,6 +27,13 @@ const town = (id, name, w, h, mx, my, mw, mh, o = {}) => {
 const NIGHT = [{ s: 'woods_moon', moon: 1, fx: 0.8, y: 66 }, { s: 'woods_drift', p: 0.03, y: 232, drift: -0.03 }], MINSTER = { s: 'bm_minster', p: 0.14, y: 322, at: 90.41 };
 const HILL = [{ s: 'bm_hill', p: 0.14, y: 226, dx: -151.99 }, { s: 'woods_mist1', p: 0.2, y: 150, drift: -0.05 }, { s: 'bm_roofs', p: 0.32, y: 150 }];
 const skyOf = (r) => { r.wsky = { night: 'woods_nightA', L: r.id === 'bellmourn_gate' ? [...NIGHT, { s: 'woods_s1far', p: 0.06 }, { s: 'woods_mist1', p: 0.12, y: 176, drift: -0.05 }, { s: 'woods_s1mid', p: 0.18 }, { s: 'woods_s1near', p: 0.4 }] : r.id === 'bellmourn_cathedral' ? [...NIGHT, ...HILL] : [...NIGHT, MINSTER, ...HILL] }; };
+// The one morning there is (the epilogue): the same places by a rising sun, in the form of `wsky`, far to near. Nothing asks for these
+// pictures in play; they come in as any sky's do once a room is given one of these lists (src/world.js drawSky, needSky). The
+// rooms' own pictures by the same light are 'bellmourn_market_dawn' and 'bellmourn_gate_dawn' of assets/whole.json (tools/art/town_dawn.mjs).
+export const DAWN_SKY = {
+  market: { night: 'dawn_night', L: [{ s: 'dawn_clouds', p: 0.03, y: 372, drift: 0.04 }, { s: 'dawn_minster', p: 0.14, y: 322, at: 90.41 }, { s: 'dawn_hill', p: 0.14, y: 226, dx: -151.99 }, { s: 'dawn_mist', p: 0.2, y: 146, drift: -0.05 }, { s: 'dawn_roofs', p: 0.32, y: 150 }] },
+  gate: { night: 'dawn_night', L: [{ s: 'dawn_clouds', p: 0.03, y: 356, dx: 330, drift: 0.04 }, { s: 'dawn_s1far', p: 0.06, dx: -122 }, { s: 'dawn_mist', p: 0.12, y: 158, drift: -0.05 }, { s: 'dawn_s1mid', p: 0.18, dx: 74 }, { s: 'dawn_mist', p: 0.26, y: 104, dx: 500, drift: -0.09 }] },
+};
 // The long staging crosses the porch. At the rose, follow the eastern
 // ladders or take the shorter, steeper climb past the masons' windlass.
 export const CATHEDRAL_STAGES = [

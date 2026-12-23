@@ -253,7 +253,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room
   has been quiet two seconds, the world closes into the title's night: the tale (a few lines of prose), the ledger (the
   journey in figures), the credits (the owner's words, `CARDS`: cards that come up out of the dark and go back into it
-  between film bars, embers and shafts of light) and a choice to walk on or go back to the title. It plays once a
+  between film bars, embers and shafts of light) and a choice to walk on or go back to the title; between the tale and the ledger comes the morning after (`src/dawn.js`). It plays once a
   journey and marks the save `cleared` (a crown on the title). Try it with `?play=new&ending` (`ending=credits` for the cards).
 - **The tale** (`src/lore.js`): the story stage (`storyStage`, 0 to 5 as the lords fall), the plaques he reads with UP
   (`PLAQUES`, each placed by the rule of `tools/lore_spots.mjs`), what the townsfolk and Master Aldric Pell say as the
@@ -269,6 +269,13 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   a notch whenever he shouts, the sending torn apart and the leaf let fall. Any button hurries a line, MENU skips to the
   fall. Each speaker has a voice (`speak` in `src/audio.js`). The camera tilts between the speakers where the view is low.
   Nothing stands at the head of the bridge: the landmark plate's centrepiece is not set in that room.
+- **Velscour and how the journey ends** (`docs/VELSCOUR.md`: the plan, his moves, the physics he quotes, what is owed to Straker and
+  Stevie the Stronger): the last fight is FIVE bodies, a life each (`src/bosses/spire.js` the shell, `src/bosses/velscour/` a module a
+  body, an atlas a body), each bigger than the last because somebody has called him small. The talk is films: `src/cine.js` runs one
+  (its header has the steps), `src/throne.js` holds the throne room's, `src/keepgate.js` the castle gate's (once a journey, `save.keep`),
+  `src/dawn.js` the morning after in Bellmourn (two rooms by day that are never saved to the journey: `passing`). Any button hurries a
+  line, MENU skips. Try them: `?practice=spire` (`&film=0` with no talk), `?play=new&room=road`, `?play=new&ending=dawn` or
+  `ending=sting`. Bellmourn by day is baked by `node tools/bake_dawn.mjs`.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

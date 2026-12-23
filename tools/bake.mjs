@@ -92,6 +92,7 @@ sky('castle', V.farCastle(), {});
 sky('firs_far', V.treeline(512, 110, 11, { ramp: [E.sky[1], E.sky[2], E.sky[3], E.sky[4]], base: 1, gap: 11, hMin: 18, hVar: 20, ground: 34, mist: 26 }), {});
 sky('firs_near', V.treeline(512, 130, 23, { ramp: E.leaf, base: 1, gap: 22, hMin: 44, hVar: 44, ground: 16, roll: 5 }), {});
 for (const [k, im] of Object.entries(bakeTownSky())) sky(k, im, { lazy: true });   // Bellmourn's hill, its minster and the nearer roofs (src/town.js names them)
+await (await import('./bake_dawn.mjs')).bakeDawn(data, out, ['rooms', 'skies']);   // and the one morning over it (the epilogue; the view from the wall is a pack, baked with the packs)
 for (const [k, im] of Object.entries(bakeWoodsSky())) sky(k, im, skyMeta(k));   // the night wood, far to near, and the trunks before it
 for (const [k, paint] of Object.entries(CITY_SKY)) sky(k, paint(), { lazy: true });   // the city of Phobos over its own walls (src/nightsky.js phobosSky)
 for (const [n, img] of phobosSkies()) sky(n, img, {});   // the city's skyline: its wall, the castle over it, each district's roofs

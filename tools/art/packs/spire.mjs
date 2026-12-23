@@ -1,7 +1,8 @@
-// Velscour's second lazy atlas, boss_spire_unbound: the Unbound and the Lord's end (tools/art/bosses/spire.mjs paints both
-// atlases; the two bodies together would pass 2048 px in one).
+// Velscour's four larger bodies, an atlas each (painted by tools/art/bosses/spire.mjs, which says which is which), asked for one
+// at a time as he grows.
 export async function bakePack({ filter } = {}) {
-  if (filter && !'boss_spire_unbound'.includes(filter) && !filter.includes('spire')) return [];
-  const m = await import(new URL('../bosses/spire.mjs', import.meta.url)), r = m.bakeTwo();
-  return [{ name: 'boss_spire_unbound', atlas: r.atlas, meta: r.meta }];
+  if (filter && !filter.includes('spire') && !'boss_spire_larger boss_spire_still boss_spire_four boss_spire_all'.includes(filter)) return [];
+  const m = await import(new URL('../bosses/spire.mjs', import.meta.url)), out = [];
+  for (const k of m.REST) { const name = 'boss_spire' + k; if (filter && !name.includes(filter) && filter !== 'spire') continue; const b = (await m.form(k)).bake(); out.push({ name, atlas: b.atlas, meta: b.meta }); }
+  return out;
 }
