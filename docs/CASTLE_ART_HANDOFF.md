@@ -283,7 +283,16 @@ session gives you.
   was taken off each man; the tiers of cells seen beyond its arches `gaol_deep.mjs`). It is built on `cellars.mjs`, so that it meets the
   Undercroft without a seam. **Its dark** is `src/gloom.js`: one sheet over the view with soft pools let into it wherever the painter lit
   something (`air.glow`, filled by `glows()`), never quite black, so a dark room's pictures are seen; a room without `air.glow` keeps the old
-  dark. `beams` in `src/cityair.js` may lean the other way and take a colour. Next: the Outer Ramparts, and on backwards.
+  dark. `beams` in `src/cityair.js` may lean the other way and take a colour.
+  And the Outer Ramparts, branch `ramparts-remake` (`tools/art/castle/ramparts.mjs`: blue-black out on the walls, plum within the towers; the
+  wall's own architecture `wallworks.mjs`: embrasures, the hoarding, `breach()`, the crane, the cresset, the nest; its gear and its trades
+  `wallgear.mjs`: engines at their ports and wrecked, sheaves by the shelf, the fletcher's and the cooper's work, harpoons, inked charts on
+  parchment, stage numbers, the scars of a fallen stair, drum towers toned stone by stone, crates, `wet()` for floors in the rain). **Its sky**
+  is `wallSky` in `src/castlesky.js`: the wall running off round the crag and the storm's own cloud (`ramparts_sky.mjs`), lightning, the city
+  burning below. `rain` takes a slant and `heavy`; `gale` and `beast` (`src/stormair.js`) are the wind through a breach and the Wyvern
+  going over. `own()` in `wallgear.mjs` makes a stuff that firelight lightens and never turns ochre (steel, a sill). A lamp with `free: 1`
+  does not stand in its own light. Left over, wished for and not done: bolt bundles points-out in the store, more to tell d4 from d6.
+  Next: the Observatory, and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square

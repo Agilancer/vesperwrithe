@@ -80,10 +80,14 @@ function calm(img, keep) {
       for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (!i && !j) continue; const q = G(x + i, y + j); if (q === c) same++; else if (q >>> 24 && q !== INK && !keep(q)) seen.set(q, (seen.get(q) || 0) + (!i || !j ? 2 : 1)); }
       if (same || !seen.size) continue; let best = c, n = 0; for (const [q, k] of seen) if (k > n) { n = k; best = q; } img.d[y * w + x] = best; left++; } }
 }
+// the lit outline's tones are worked out from what they border: each is brought onto the nearest master colour
+const MASTER = new Set(), NEAR = new Map(); (function all(v) { if (typeof v === 'number') { if (v >>> 24 === 255) MASTER.add(v >>> 0); } else if (v && typeof v === 'object') for (const q of Object.values(v)) all(q); })(PAL);
+const nearest = (c) => { let b = NEAR.get(c); if (b === undefined) { let m = Infinity; for (const q of MASTER) { const d = ((q & 255) - (c & 255)) ** 2 + ((q >> 8 & 255) - (c >> 8 & 255)) ** 2 + ((q >> 16 & 255) - (c >> 16 & 255)) ** 2; if (d < m) { m = d; b = q; } } NEAR.set(c, b); } return b; };
+function onRamps(img) { for (let i = 0; i < img.d.length; i++) { const c = img.d[i] >>> 0; if (c >>> 24 && !MASTER.has(c)) img.d[i] = nearest(c); } }
 export function finish(st, o = {}) {
   const F = st.frame, keep = o.keep || (() => false); clipBelow(F.img, F.oy);
   calm(F.img, keep); rim(F.img, { cap: 1, keep: (c) => c === INK || keep(c) }); calm(F.img, keep);
-  const a = audit(F.img); if (o.smear) F.part(o.smear); F.finish({}); clipBelow(F.img, F.oy); if (o.g) F.g = o.g;
+  const a = audit(F.img); if (o.smear) F.part(o.smear); F.finish({}); onRamps(F.img); clipBelow(F.img, F.oy); if (o.g) F.g = o.g;
   return { F, boxes: st.boxes, body: o.body, anch: o.anch, fl: o.fl, tip: o.tip || [0, -30], lone: (100 * a.orphan) / a.n, off: a.off };
 }
 // loose cloth on a bent body does not follow it, it falls: hung from a line (frame px, left to right) and dropping plumb,
