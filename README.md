@@ -115,6 +115,7 @@ slice is the first step of.
 
 ```
 index.html, src/title.js   the page and the title screen (drawn on the game canvas)
+src/titlescene.js, src/blaze.js   the picture behind the title, and its live fire, smoke and sparks
 src/main.js               boot, fixed 60 Hz loop, frame
 src/rooms.js              room collision grids, doors, spawn zones (shared with the art bake)
 src/castle.js             the generated castle: areas, gates, relics, room layout and contents
