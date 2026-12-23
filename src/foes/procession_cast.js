@@ -34,7 +34,7 @@ export const cast = [
   [29,"Moth Confessor","cloister_f",344,1168,18,82,"dust fold proboscis"],
   [30,"Quench Knight","foundry_68",632,368,23,89,"slag temper smash"],
   [31,"Apothecary's Mistake","lab_2b",312,368,19,68,"drip spray jet"],
-  [32,"Librarian’s Hands","stacks_26",440,1168,21,63,"flick clap sigil"],
+  [32,"Librarian’s Hands","stacks_26",296,1168,21,63,"flick clap sigil"],
   [33,"Backward Man","mirrors_63",440,368,13,65,"reflection swap lunge"],
   [34,"Thornback Basilisk","conservatory_4v",248,368,28,54,"tail pods gaze"],
   [35,"Funeral Acrobat","clock_6z",328,368,16,80,"juggle bowl trapeze"],
