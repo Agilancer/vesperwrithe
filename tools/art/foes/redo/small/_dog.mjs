@@ -22,7 +22,7 @@ export const dog = (c, p, D) => {
   leg(1, -1); leg(0, -1);
   // the tail
   { const n = D.tail.n ?? 7, P = [B.p([-15, -2.6, 0])]; let a = (180 - tl[0]) / 57.3; for (let i = 1; i <= n; i++) { const q = p.rl ? go(MY, [Math.cos(a) * D.tail.l, p.lies ? 2.4 : 0.7, (tl[2] || 0)], P[i - 1]) : go(MY, [Math.cos(a) * D.tail.l, -S(a) * D.tail.l, (tl[2] || 0) * S(i * 0.7)], P[i - 1]); a += (tl[1] || 0) / 57.3; const r = D.tail.r(i / n); q[1] = Math.min(q[1], (p.sunk || 0) - r - 0.1); P.push(q); }
-    c.body({ f: rope(P, P.map((_, i) => D.tail.r(i / n))), at: [0, 0, 0], mid: P[n >> 1], r: n * D.tail.l * 0.62 + 4, R: D.tail.R || R, lo: 0, d: 0, th, id: 5, tone: D.tail.tone ? (q) => { const [ex, ey] = [q.x - P[0][0], q.y - P[0][1]]; return D.tail.tone(Math.hypot(ex, ey), q); } : undefined }); }
+    c.body({ f: rope(P, P.map((_, i) => D.tail.r(i / n))), at: [0, 0, 0], mid: P[n >> 1], r: n * D.tail.l * 0.62 + 4, R: D.tail.R || R, lo: 0, d: 0, th, id: 5, tone: D.tail.tone ? (q) => { const [ex, ey] = [q.x - P[0][0], q.y - P[0][1]]; return D.tail.tone(Math.hypot(ex, ey), q); } : undefined }); if (D.tail.tip) D.tail.tip(c, P); }
   // the trunk, one hide from throat to croup
   const inB = (q) => T.p ? q : q, b = (q) => { const w = B.p(q), d = w.map((v, i) => v - T.at[i]), M = T.M; return [M[0] * d[0] + M[3] * d[1] + M[6] * d[2], M[1] * d[0] + M[4] * d[1] + M[7] * d[2], M[2] * d[0] + M[5] * d[1] + M[8] * d[2]]; };
   D.trunk(c, { T, B, N, L, b, p, inB });

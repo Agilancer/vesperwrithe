@@ -87,11 +87,10 @@ const patterns={
  tanners:['Shuttered lamp','Lamp oil','Watchfire','front',null,fire,
   a=>a.lob(-14,0,'skip'),
   a=>{a.drop(0,0,4.7);a.line(47,4,18)}],
- // The Butcher draws the cleaver across his steel before his chest and stands behind the two (hone: the pose he waits
- // in before the fight, and no tell or opening of it; his hook whirl, the old pose, is the rake's own tell. Berserk he
- // has no such clip: the plates alone). The answer weighs .85 of his blow: 32 at the larder, 14 through the 18 a hero
- // of that depth wears, an eighth of his life a token.
- undercroft:['Cleaver block','Meat hook','Cleaver toss','light','hone',blood,
+ // The Butcher stands the flat of his cleaver up before him with the steel behind it (berserk, the two cleavers crossed) and rings them together
+ // as it flies: his own clips (guard, guard2 and what breaks them, src/bosses/undercroft.js). The answer weighs .85 of his blow: 32 at the larder, 14
+ // through the 18 a hero of that depth wears, an eighth of his life a token.
+ undercroft:['Cleaver block','Meat hook','Cleaver toss','light',null,blood,
   a=>a.aim(0,4.8,0,'return'),
   a=>{a.lob(-58,0,'return');a.lob(52,14)},.85],
  wharf:['Shell tuck','Undertow','Tidal bore','ground',null,jade,
