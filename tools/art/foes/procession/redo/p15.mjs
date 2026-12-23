@@ -590,8 +590,12 @@ function dial(L, c, a, q, lit) {
 function ring(L, st, [x, y, r, a0, a1, tone], o = {}) {
   const full = a1 - a0 >= 360, C = [[HAZE[3], HAZE[2]], [EN[3], EN[2]], [EN[5], EN[3]]][tone], n = tone > 1 ? 6 : tone ? 5 : 3;
   for (let i = 0; i < 13; i++) {
-    const a = lerp(a0, a1, full ? i / 13 : i / 12), u = dir(a), red = i === 0, q0 = add([x, y], u, r - n / 2), q1 = add([x, y], u, r + n / 2); if (o.half && (o.half > 0) !== u[0] >= 0) continue; if (q1[1] > -1 && q0[1] > -1) continue;
-    const A = st.P(low(q0)).map(R), B = st.P(low(q1)).map(R), sx = abs(u[1]) >= abs(u[0]); ln(L, A, B, red ? GZ[tone > 1 ? 4 : 3] : C[0]); ln(L, sx ? at(A, 1, 0) : at(A, 0, 1), sx ? at(B, 1, 0) : at(B, 0, 1), red ? GZ[2] : C[1]);
+    const a = lerp(a0, a1, full ? i / 13 : i / 12), u = dir(a), red = i === 0; if (o.half && (o.half > 0) !== u[0] >= 0) continue;
+    // one half hid by him is left out whole (a crumb of it is only dirt); in the blow, those before him are put out as far as his coat's edge
+    let A, B, seen = false; for (let g = 0; g <= (o.live && u[0] > 0.7 ? 7 : 0) && !seen; g++) { const q0 = add([x, y], u, r - n / 2 + g), q1 = add([x, y], u, r + n / 2 + g); if (q1[1] > -1 && q0[1] > -1) break;
+      A = st.P(low(q0)).map(R); B = st.P(low(q1)).map(R); seen = !o.man || [0, 0.25, 0.5, 0.75, 1].filter((t) => { const [v, w] = mix(A, B, t).map(R); return o.man.a(v, w); }).length < 2; }
+    if (!seen) continue;
+    const sx = abs(u[1]) >= abs(u[0]); ln(L, A, B, red ? GZ[tone > 1 ? 4 : 3] : C[0]); ln(L, sx ? at(A, 1, 0) : at(A, 0, 1), sx ? at(B, 1, 0) : at(B, 0, 1), red ? GZ[2] : C[1]);
   }
 }
 
@@ -614,7 +618,7 @@ function streak(F, pts, c) {
 export function draw(k, f) {
   const st = stage(k, f), p = poseOf(f), sk = solve(p), E = edges(sk, p), JL = joint(st.P(sk.aL.w), p.wL, 3), P = st.P, w = (q) => [q[0] - st.frame.ox, q[1] - st.frame.oy], anch = {}, gone = f.dj > 6, lines = [];
   const lead = () => st.part((L) => { st.limb(L, mix(sk.aL.e, sk.aL.w, 0.5), sk.aL.w, 1.7, 1.4, BONE, { belly: 0, bevel: 1.3, base: 0.54 }); clockHand(L, JL, MINUTE); fist(L, JL, false); anch.c0 = w(sleeve(st, L, sk.aL, { drop: 11, lag: p.sw * 0.3 })); }, { sep: COAT[0] });
-  const round = p.ring && f.name !== 'chime'; if (p.ring) st.part((L) => ring(L, st, p.ring, round ? {} : { half: -1 }));
+  const round = p.ring && f.name !== 'chime'; if (p.ring && !f.alone) st.part((L) => ring(L, st, p.ring, round ? { man: draw(k, { ...f, alone: true }).F.img, live: f.live } : { half: -1 }));
   if (p.back) lead();
   const JR = joint(P(p.held ? sk.aR.w : p.point ? at(sk.H, -11, 5) : at(sk.aR.w, 1, 1)), p.point ? -15 : p.wR, 3);
   if (p.point) st.part((L) => clockHand(L, JR, HOUR));                      // bent over backward: it hangs clear, behind the thigh
