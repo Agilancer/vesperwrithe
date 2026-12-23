@@ -7,8 +7,8 @@ export const LORDS = [
     K.start(24), D('THAT IS FAR ENOUGH.'), S('WHO SAYS SO?'), K.view(196), D('CALDRIS. THE RED VOW. I SWORE THAT THIS BRIDGE WOULD NEVER FALL. ON MY SWORD, IN FRONT OF EVERYBODY.'), wait(30), K.view(20), wait(40), S('IT IS A DRAWBRIDGE.'), D('IT IS.'), S('FALLING IS HOW IT WORKS.'), wait(70), D('…IT WAS A VERY STIRRING SPEECH. NOBODY LIKED TO SAY.', null, { small: true }), wait(20),
     S('SO IT HAS BEEN UP EVER SINCE.'), D('MY SUPPER WAS ON THE OTHER SIDE.'), wait(30), S('WHAT IF SOMEBODY HAS TO CROSS?'), D('THEY MAY SWIM.'), S('WHAT IS IN THE MOAT?'), D('THE ONES WHO SWAM.'), wait(40),
     S('WHY ARE YOU KNEELING?'), D('I SWORE NOT TO RISE UNTIL AN ENEMY CAME.'), S('AND NOBODY CAME.'), D('EVERYBODY CAME. I GET UP. I KILL THEM. THEN I HAVE TO KNEEL DOWN AGAIN.'), wait(16), D('IT IS NOT THE KILLING THAT WEARS A MAN OUT. IT IS THE KNEES.'), wait(40),
-    S('YOU COULD STAY UP. THERE IS NOBODY LEFT WHO HEARD YOU SWEAR.'), wait(80), D('…I HEARD IT.', null, { small: true }), wait(50), S('THAT IS FAIR.'), wait(30),
-    D('THEN YOU UNDERSTAND. STAND READY, SIR! FOR NOW I SHALL RISE UP, AND STRIKE YOU DEAD!', null, { loud: 1 }), wait(24), K.sound('clang'), K.shake(3), wait(34), K.sound('clang'), K.shake(2), wait(50), D('…ONE MOMENT. THE LEFT ONE HAS GONE TO SLEEP.', null, { small: true }), S('TAKE YOUR TIME.'), wait(40),
+    S('YOU COULD STAY UP. THERE IS NOBODY LEFT WHO HEARD YOU SWEAR.'), wait(80), D('…I HEARD IT.', null, { small: true }), wait(50), S('THEN IT COUNTS.'), wait(30),
+    D('YOU UNDERSTAND. STAND READY, SIR! FOR NOW I SHALL RISE UP, AND STRIKE YOU DEAD!', null, { loud: 1 }), wait(24), K.sound('clang'), K.shake(3), K.shiver('D', 20), wait(34), K.sound('clang'), K.shake(2), K.shiver('D', 20), wait(26), D('…ONE MOMENT. THE LEFT ONE HAS GONE TO SLEEP.', null, { small: true }), S('TAKE YOUR TIME.'), wait(40),
   ]; } },
 
   // ---- the Grand Entrance, behind the great door: he has one thing to do
@@ -32,7 +32,7 @@ export const LORDS = [
     K.start(24), D('HALT. YOU ARE OUT OF DOORS AFTER SUNSET.'), S('THERE HAS NOT BEEN A SUNSET.'), D('THERE WAS. THERE WERE POSTERS.'), S('THAT WAS TWO HUNDRED YEARS AGO.'), D('THEN YOU ARE EXTREMELY LATE.'), wait(24), S('WHEN DOES THE CURFEW END?'), D('AT DAWN.'), wait(60), S('THERE IS NO DAWN.'), D('THAT IS HARDLY THE FAULT OF THE CURFEW.'), wait(24),
     S('SO THE WHOLE CITY IS UNDER ARREST.'), D('TWICE. SOME OF THEM WENT OUT TO ASK ABOUT IT.'), wait(30), D('SHOW ME YOUR PAPERS.'), S('I HAVE NONE.'), D('THEN HOW DO YOU KNOW WHO YOU ARE?'), S('PEOPLE KEEP SHOUTING IT AT ME.'), wait(30),
     D('AND WHAT IS YOUR BUSINESS OUT OF DOORS?'), S('I AM GOING TO FETCH THE DAWN.'), wait(80), D('…THAT WILL REQUIRE A PERMIT.'), S('WHO SIGNS IT?'), D('I DO.'), S('WILL YOU?'), wait(100), D('NO.'), S('I THOUGHT THAT I WOULD ASK.'), wait(50),
-    D('IF IT EVER DID COME UP. WHAT WOULD ALL MY LAMPS BE FOR?', null, { small: true }), wait(60), S('THE NIGHT AFTER.'), wait(20), K.act('D', 'shut'), wait(90), D('…YOU ARE STILL UNDER ARREST.', null, { small: true }), wait(40),
+    D('IF IT EVER DID COME UP. WHAT WOULD ALL MY LAMPS BE FOR?', null, { small: true }), wait(60), S('THE NIGHT AFTER.'), wait(20), K.act('D', 'shut'), wait(10), K.sound('clank'), wait(80), D('…YOU ARE STILL UNDER ARREST.', null, { small: true }), wait(40),
   ]; } },
 
   // ---- the garden at the head of Dukes' Row: he is not to touch the grass
@@ -54,7 +54,7 @@ export const LORDS = [
   // ---- the last of the Mirrors: he has come a long way to look at him
   { id: 'l_glass', room: 'mirrors_66', at: [36, 23], flat: 1, near: 110, man: -38, duck: 0.24, who: { M: { lord: 1, tall: 62, wide: 24 } }, mid: 8, script: (K) => { const { S, wait } = K, M = K.by('M'); return [
     K.start(30), M('WHO ARE YOU?'), wait(20), S('…THAT IS WHAT I WAS GOING TO SAY.'), M('I KNOW.'), wait(30), M('NO.'), S('I HAVE NOT ASKED YOU ANYTHING.'), M('YOU WERE GOING TO ASK WHETHER I WOULD LET YOU PAST.'), wait(40), S('STOP THAT.', { hold: 16 }), M('STOP THAT.', null, { hold: 24 }), wait(40),
-    S('MY SCARF DOES NOT DO THAT.'), M('IT DOES FROM THIS SIDE.'), wait(20), M('AND IT IS NOT A KNOT. WE TELL PEOPLE THAT IT IS A KNOT.'), wait(60), S('IT IS A KNOT.'), M('IT IS A BUN.'), wait(70), S('…DOES ANYBODY ELSE KNOW?', { small: true }), M('EVERYBODY.', null, { small: true }), wait(50),
+    S('MY SCARF DOES NOT DO THAT.'), M('IT DOES FROM THIS SIDE.'), wait(20), M('AND THAT IS NOT A KNOT, ON OUR HEAD. WE TELL PEOPLE THAT IT IS A KNOT.'), wait(60), S('IT IS A KNOT.'), M('IT IS A BUN.'), wait(70), S('…DOES ANYBODY ELSE KNOW?', { small: true }), M('EVERYBODY.', null, { small: true }), wait(50),
     M('MAY I SAY SOMETHING FIRST? JUST ONCE? IT IS ALWAYS YOU WHO GOES FIRST.'), S('GO ON, THEN.'), wait(120, 1), M('…I HAVE NOT PREPARED ANYTHING.', null, { small: true }), wait(60),
     M('WHEN YOU LOOK IN A GLASS, YOU LOOK OVER YOUR OWN SHOULDER. IN CASE THEY ARE STANDING THERE.'), wait(80), S('THEY NEVER ARE.'), M('NO. I LOOK AS WELL.', null, { small: true }), wait(100), S('I WOULD RATHER NOT FIGHT YOU.'), M('I WAS JUST GOING TO SAY THAT.'), wait(60), S('AFTER YOU.'), wait(50), M('…THANK YOU.', null, { small: true }), wait(30),
   ]; } },
