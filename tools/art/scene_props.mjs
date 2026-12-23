@@ -75,7 +75,7 @@ function boots() {   // forty feet of him, once; the plinth and the boots are wh
 }
 
 function tomb() {   // and what it stands at the head of: earth turned this morning, and the spade in it
-  const w = 82, h = 58, img = new Img(w, h), S = E.stone, D = E.earth, arch = (x) => (Math.abs(x - 19.5) < 15 ? Math.round(15 - Math.sqrt(Math.max(0, 225 - (x - 19.5) ** 2)) * 0.6) : 18);
+  const w = 82, h = 58, img = new Img(w, h), S = E.stone, D = [W[0], W[1], W[2], W[3], W[4], A.horn[3]], arch = (x) => (Math.abs(x - 19.5) < 15 ? Math.round(15 - Math.sqrt(Math.max(0, 225 - (x - 19.5) ** 2)) * 0.6) : 18);
   for (let x = 2; x < 38; x++) for (let y = Math.max(0, arch(x)); y < 52; y++) { const e = Math.min(x - 2, 37 - x, y - arch(x)); img.px(x, y, x === 2 || y - arch(x) < 1 ? S[7] : x > 33 ? S[3] : e === 3 ? S[3] : e === 4 ? S[6] : (x * 7 + y * 3) % 53 < 2 ? S[4] : S[5]); }
   for (let y = 52; y < 58; y++) for (let x = 0; x < 40; x++) img.px(x, y, y === 52 ? S[6] : y === 57 ? S[2] : x > 36 ? S[3] : S[4]);
   // the corners: a scroll to each, with a leaf in the turn of it. He did them twice
@@ -137,7 +137,7 @@ function goose(k) {   // facing east. She goes as if she owned the place
   for (const [x, y] of N) for (let i = -2; i < 4; i++) for (let j = 0; j < 3; j++) img.px(x + i, y + j - b, i < 0 ? C[4] : i < 2 ? C[3] : C[1]);
   const X = 27 + hx, Y = 6 + hy - b; round(img, X, Y, 4.4, 3.6, (l) => (l > 0.2 ? C[4] : l > -0.5 ? C[3] : C[1])); img.px(X + 1, Y - 1, INK); img.px(X + 1, Y, INK);
   if (k === 'h') { for (let i = 0; i < 5; i++) { img.px(X + 4 + i, Y - 2 - (i >> 1), O[4]); img.px(X + 4 + i, Y - 1 - (i >> 1), O[3]); img.px(X + 4 + i, Y + 2 + (i >> 1), O[2]); } img.px(X + 4, Y, A.crimson[3]); img.px(X + 5, Y, A.crimson[3]); img.px(X + 4, Y + 1, A.crimson[2]); } else { for (let i = 0; i < 5; i++) { img.px(X + 4 + i, Y - 1 + (i > 2 ? 1 : 0), O[4]); if (i < 4) img.px(X + 4 + i, Y + (i > 2 ? 1 : 0), O[3]); if (i < 3) img.px(X + 4 + i, Y + 1, O[1]); } }
-  return out(img, 17);
+  return out(img, 17, 38);
 }
 
 // for the play: laid over whoever has the part (their feet at its own)
@@ -171,8 +171,8 @@ function toll() {   // a counter, a slot in it, and the word over it on a board
   for (let y = 30; y < 34; y++) for (let x = 35; x < 45; x++) img.px(x, y + top, y === 30 ? I[4] : x === 35 ? I[4] : y === 33 ? I[1] : I[2]); for (let i = 0; i < 6; i++) { img.px(7 + i, 33 + top, P[2]); img.px(8 + i, 32 + top, P[1]); } return out(img);
 }
 // what is handed over: a gold piece, a button, a crust, a candlestick
-const coin = () => out(grid(['.gG.', 'gGGd', '.dd.'], { g: G[5], G: G[4], d: G[2] }), 3, 5), button = () => out(grid(['.lmm.', 'lkmkd', '.mdd.'], { l: A.copper[4], m: A.copper[3], d: A.copper[1], k: INK }), 3, 5), crust = () => out(grid(['.ooo.', 'oOOOb', 'bOObb', '.bbb.'], { o: A.ochre[4], O: V[3], b: A.ochre[2] }), 3, 6);
-const stick = () => out(grid(['...f...', '..fF...', '..lm...', '..lm...', '..lm...', '..lm...', '.sSSd..', '..Sd...', '..Sd...', '.sSSd..', '..Sd...', '..Sd...', '..Sd...', '.sSSd..', 'sSSSSd.', 'sSSSSSd'], { f: 0, F: 0, l: P[2], m: P[1], s: M[7], S: M[6], d: M[3] }), 4, 18);
+const coin = () => out(grid(['.gG.', 'gGGd', '.dd.'], { g: G[5], G: G[4], d: G[2] }), 3, 5), button = () => out(grid(['.lmm.', 'lkmkd', '.mdd.'], { l: A.copper[4], m: A.copper[3], d: A.copper[1], k: INK }), 3, 5), crust = () => out(grid(['..oooo..', '.oOOOOo.', 'oOOOOOOb', 'bOOOOObb', '.bbbbbb.'], { o: A.ochre[4], O: V[4], b: A.ochre[2] }), 5, 6);
+const stick = () => out(grid(['...f...', '..fF...', '..lm...', '..lm...', '..lm...', '..lm...', '.sSSd..', '..Sd...', '..Sd...', '.sSSd..', '..Sd...', '..Sd...', '..Sd...', '.sSSd..', 'sSSSSd.', 'sSSSSSd'], { f: 0, F: 0, l: P[2], m: P[1], s: M[7], S: M[6], d: M[3] }), -8, 44);   // (as she holds it)
 // his titles, on a stand: a hand that liked writing them, and no sums at all. 2: let down to the last of them, which he has struck out himself
 function titles(k) {
   const h = [16, 32, 50][k], img = new Img(38, 66), top = 9, y1 = top + h, C = E.stone[2];
