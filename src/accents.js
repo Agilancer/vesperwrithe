@@ -44,7 +44,7 @@ export const accents = {
     barbican_c: [['rim', 316, 222, 75], ['rim', 279, 310, 25], ['rim', 379, 302, 26]]
   }],
   rookeries: ['#f4c985', {
-    rookeries_9: [['dust', 858, 229, 196, 88], ['rim', 968, 201, 5]]
+    rookeries_9: [],   // (open roofs under the sky: tools/art/phobos/rooksridge.mjs)
   }],
   barracks: ['#ffc16b', {
     barracks_6: [['rim', 960, 245, 55], ['glass', 961, 245, 18, 18]]

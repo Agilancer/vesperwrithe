@@ -35,6 +35,8 @@ const SFX = {
   wayOut: () => { noise(1.25, 0.26, 180, 5200, 2.2); tone('sine', 98, 880, 1.24, 0.14, { a: 0.3 }); tone('triangle', 147, 1760, 1.24, 0.06, { a: 0.4 }); [440, 587, 740, 988, 1319, 1760].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.05, { at: 0.3 + i * 0.15 })); },
   wayGo: () => { noise(0.5, 0.4, 5200, 160, 0.7, 'lowpass'); tone('sine', 190, 38, 0.6, 0.4); tone('sine', 2640, 5280, 0.35, 0.05, { at: 0.02 }); },   // the flash itself: played when it comes, for he may have hurried it
   wayIn: () => { tone('sine', 5280, 2640, 0.24, 0.05, { a: 0.1 }); noise(0.5, 0.4, 5200, 160, 0.7, 'lowpass', 0.22); tone('sine', 190, 38, 0.6, 0.4, { at: 0.22 }); noise(1, 0.2, 4200, 160, 2.2, 'bandpass', 0.26); tone('sine', 880, 98, 1.05, 0.12, { at: 0.26 }); [1760, 1319, 988, 740, 587, 440].forEach((f, i) => tone('triangle', f, 0, 0.16, 0.045, { at: 0.34 + i * 0.13 })); },
+  // a rook, or something that has lived with them: two rasps falling, the throat rattling under them
+  caw: () => { for (const at of [0, 0.19]) { tone('sawtooth', 720 - at * 500, 430, 0.15, 0.05, { a: 0.012, at }); tone('square', 368 - at * 260, 236, 0.15, 0.025, { a: 0.012, at }); noise(0.15, 0.16, 1500, 850, 3, 'bandpass', at); } },
   // an oak door: iron hinges groan as it starts to move, it knocks against its stop, it slams shut
   creak: () => { tone('sawtooth', 150, 260, 0.42, 0.05, { a: 0.05 }); tone('sawtooth', 223, 330, 0.36, 0.035, { a: 0.06, at: 0.05 }); noise(0.4, 0.08, 1100, 1700, 9, 'bandpass'); noise(0.3, 0.12, 260, 120, 1, 'lowpass', 0.12); },
   // the smith's yard: hammer on hot iron over the anvil's ring, and the quench
