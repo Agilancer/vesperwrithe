@@ -15,6 +15,7 @@ CLAUDE.md (the gameplay bible, the Heel, how hard it is, the encounter book, the
 - New scenario kinds are in and checked, not each played through.
 - Not run since the rooms changed: `check_rooms` whole, `bake_ringviews`, `mem_walk`. A room whose picture was not baked again after its last change of
   floor shows its old picture (`bake_rooms <room>`): `boneyards_9` and `ramparts_8f` were waiting for it at the first merge.
+
 ### The title screen, and Velscour's new V · 23 December 2026
 The owner's order: the title much cooler and the game as it is now; a new V for Velscour after the one in the `bm` repository, on the
 title first; and a handoff for the rest of the V's. Then, as it went: Straker must not look bearded, the fire and smoke must be
