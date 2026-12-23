@@ -59,20 +59,20 @@ export function armOn(L, a, M = BONE) {
 // ---- skulls: 12 px of it, a deep socket with a spark in it, the cheekbone, the hole of the nose, teeth, a jaw of its own
 const SK = { k: INK, ...key({ 123456: [BONE, 0] }), y: ENV.gold[4], Y: ENV.gold[5] };
 const LV = `
-  ....34454...
-  ..233445554.
-  .22334455555
-  .12333444555
-  122333344444
-  1223334kkk4k
-  122333kkYYkY
-  .12233kkyykk
-  .1122334kk4k
-  ...112334k44
-  ....k2333444
-  ...12k3k3k3k
-  ...122k3k3k.
-  ....1223334.`;
+  ....34454....
+  ..233445554..
+  .22334455555.
+  .12333444555.
+  1223333444455
+  1223334kkk44k
+  122333kkYYkY.
+  .12233kkyykk.
+  .1122334kk44.
+  ...112334k445
+  ....k2333444.
+  ...12k3k3k3k.
+  ...122k3k3k..
+  ....122333...`;
 export const skulls = (o = {}) => heads(LV, { ...SK, ...o }, [4, 12]);
 // a head's states from one drawing: level, down, up; and with its eyes out (out: level, shut: thrown back)
 export const heads = (g, P, piv, k = 3) => { const L = mk(g, P, piv), S = mk(g, { ...P, y: INK, Y: INK }, piv); return { level: L, down: nod(L, k), up: nod(L, -k), bow: nod(L, k * 1.8), out: S, shut: nod(S, -k), slump: nod(S, k * 1.8) }; };
@@ -139,3 +139,13 @@ export function loose(st, T, order, HEAD, state, more = {}) {
     if (n === 'head') { const g = s.q ? quarter(HEAD[state], s.q) : HEAD[state]; lay(st, (L) => stamp(L, g, s.c), { sep: INK }); continue; }
     lay(st, (L) => { if (n === 'pel') pelvis(L, off(s, 0, 1.6)); else if (n === 'cage') { cage(L, off(s, 0, 13)); } else LOOSE[n[0]](L, s, n[1] === 'F' ? DIM : BONE); }, { sep: INK }); }
 }
+
+// a picture of bone turned over on the floor: the light comes from above whichever way up it lies, so its top edge is lit again and
+// its underside shaded
+export function relit(g, M = BONE) {
+  const o = new Img(g.img.w, g.img.h), at = (x, y) => (x < 0 || y < 0 || x >= o.w || y >= o.h ? 0 : g.img.d[y * o.w + x]); o.d.set(g.img.d);
+  for (let x = 0; x < o.w; x++) for (let y = 0; y < o.h; y++) { const i = M.indexOf(at(x, y)); if (i < 1) continue; const up = !(at(x, y - 1) >>> 24), up2 = !(at(x, y - 2) >>> 24), dn = !(at(x, y + 1) >>> 24), dn2 = !(at(x, y + 2) >>> 24); o.d[y * o.w + x] = M[up ? Math.min(M.length - 1, 5) : up2 ? 4 : dn ? 1 : dn2 ? 2 : clamp(i, 2, 4)]; }
+  return { img: o, piv: g.piv };
+}
+// where he can be struck: from the back of his ribs or his hip, whichever is further back, to the front of his face, and up to his brow
+export const struckBox = (K, st, g, h) => { const ox = st.frame.ox, [x, y, w, t] = bodyBox(K, st, g.nk, h), lo = clamp(R(Math.min(g.SN[0] - 1, g.hip[0] - 5)) - ox, -22, x + 6), hi = Math.max(x + w, R(Math.max(g.SF[0], g.hip[0] + 4)) - ox); return [Math.min(lo, hi - 16), y, hi - Math.min(lo, hi - 16), t]; };

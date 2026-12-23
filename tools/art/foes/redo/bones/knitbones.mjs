@@ -1,70 +1,106 @@
 // Knitbones, remade: a gaunt thing in the hood of its own grave-sheet, a lilac rag knotted at the hip with a blue cord, and long
 // raking hands. Knock it down and it is a heap of its own bones; leave the heap alone and it stands up again.
-import { BONE, DIM, cage, pelvis, spine, legOn, armOn, skulls, hands, rig, lay, face, stamp, tube, rag, strand, shape, puff, onFloor, bodyBox, finish, rake, heads, add, sub, dir, len, lerp, clamp, R, INK, PAL, at, down, mk, key, frameAt, bakeClips, lay0, heaped, between, loose } from './_skeleton.mjs';
+import { BONE, DIM, cage, pelvis, spine, legOn, armOn, skulls, hands, rig, lay, face, stamp, tube, rag, strand, shape, puff, onFloor, struckBox, finish, rake, heads, add, sub, dir, len, lerp, clamp, R, INK, PAL, at, down, mk, key, frameAt, bakeClips, lay0, heaped, between, loose } from './_skeleton.mjs';
 import { k, stride, springs, air } from '../thieves/_thieves.mjs';
 export const K = { w: 7, h: 46 };
 const { PHOBOS: PH, ENV, ZOMBIE: ZB } = PAL, LINEN = [PH.bone[0], PH.bone[1], PH.bone[2], PH.ash[5], PH.bone[3], PH.bone[4]], SHEET = LINEN, VIO = ZB.shroud, CORDB = PH.frost;
-const FHAND = hands(DIM), HAND = hands();
 // the skull in the hood of its winding-sheet: old linen laid round and round it, the bone looking out
 const HEAD = heads(`
-  .....cdeeed.....
-  ...bcdeffffed...
-  ..bcdedccdeffe..
-  .abcdcbdedccdfe.
-  .abdcbcdeeedccfe
-  abcdbbcdeddcb455
-  abcdbbddcccb4555
-  abddbbdcccb34456
-  abcdbbdccb344445
-  abcdcbcdcb34kkk4
-  abbcdbbcdb3kkYYk
-  .abccdbbcb3kkyyk
-  .abbccdbbcb3344k
-  ..abbccdcbk34k45
-  ..abbbccdck23444
-  ...abbbccck3k3k3
-  ....abbccbck3k3k
-  .....abbccb2334.`, { k: INK, y: ENV.gold[4], Y: ENV.gold[5], ...key({ abcdef: [LINEN, 0], 23456: [BONE, 1] }) }, [6, 15]);
+  .....cdeeed......
+  ...bcdeffffed....
+  ..bcdedccdeffe...
+  .abcdcbdedccdfe..
+  .abdcbcdeeedccfe.
+  abcdbbcdeddcbcfe.
+  abcdbbddcccbb455.
+  abddbbdcccb34456.
+  abcdbbdccb3444455
+  abcdcbcdcb34kkk4.
+  abbcdbbcdb3kkYYk.
+  .abccdbbcb3kkyyk.
+  .abbccdbbcb3344..
+  ..abbccdcbk34k455
+  ..abbbccdck23444.
+  ...abbbccck3k3k3.
+  ....abbccbck3k3k.
+  .....abbccb233...`, { k: INK, y: ENV.gold[4], Y: ENV.gold[5], ...key({ abcdef: [LINEN, 0], 23456: [BONE, 1] }) }, [6, 15]);
+const FIST = (M) => mk(`
+  .3445.
+  234555
+  122234
+  234455
+  .12223
+  ..344.`, { k: INK, ...key({ 12345: [M, 0] }) }, [1, 2]), NFIST = FIST(BONE), FFIST = FIST(DIM);
+// the skull without its hood, the jaw fallen open and nothing in it
+const BARE = heads(`
+  ....34454....
+  ..233445554..
+  .22334455555.
+  .12333444555.
+  1223333444455
+  1223334kkk44k
+  122333kkkkkk.
+  .12233kkkkkk.
+  .1122334kk44.
+  ...112334k445
+  ....k2333444.
+  ...12k3k3k3k.
+  ...12kkkkkkk.
+  ...122kkkkk..
+  ...1223k3k3k.
+  ....1233333..`, { k: INK, ...key({ 12345: [BONE, 0] }) }, [4, 14], 3).up;
 export const IDLE = { hip: [-3, 24.4], lean: 18, curl: 20, head: 'level', hx: 1.4, hy: -1.4, an: [13, 21], af: [18, 27], fn: [3, 0, 0], ff: [-9, 0, 0], tw: 0, open: 15, curlF: 36, na: 104, fa: 98, tails: [[-26, -22, -16, -10, -6], [-14, -12, -8, -4, 0], [4, 4, 2, 0, 0]] };
-export const TELL = { hip: [-5, 26], lean: -12, curl: 2, head: 'up', hx: 0.6, an: [-4, 63], bn: -1, sn: [0, -1.6], af: [9, 64], bf: -1, fn: [7, 0, 0], ff: [-11, 0, 0], tw: -1, na: 128, fa: 104, tails: [[-20, -14, -8, -4, 0], [-10, -8, -4, 0, 0], [-4, -4, -4, -2, 0]] };
+export const TELL = { hip: [-5, 26], lean: -12, curl: 2, head: 'up', hx: 0.6, an: [-11.4, 62], en: [-15.6, 52.6], sn: [-1, -1], af: [9, 64], bf: -1, fn: [7, 0, 0], ff: [-11, 0, 0], tw: -1, na: 128, fa: 104, tails: [[-20, -14, -8, -4, 0], [-10, -8, -4, 0, 0], [-4, -4, -4, -2, 0]] };
 export const POSES = { IDLE, TELL };
 // the sheet wound about its shoulder: three turns of it, each with its own edge
 const wound = (st, f) => lay(st, (L) => { shape(L, f, [[-7, -6.4], [-7.2, 0], [-5, 4.4], [-0.6, 6], [3.6, 4.4], [5, 0.6], [3.6, -3], [0, -5], [-2.4, -7.4], [-5, -8]], SHEET, 3, { planes: [[2, [[-9, -1], [-1, -3], [6, -2], [4, -9], [-9, -9]]]], lines: [[1, [[-7, -0.4], [-2, 1.6], [4.8, 0.4]]], [4, [[-6.4, 0.8], [-2, 2.8], [4.6, 1.6]]], [1, [[-7, -3.8], [-2, -1.8], [4, -2.6]]], [4, [[-6.6, -2.6], [-2, -0.6], [4.4, -1.4]]], [1, [[-6.4, -6.8], [-2.6, -4.6], [0, -5]]]], top: 1, under: -1, back: -1 }); }, { sep: INK });
-const rakes = (a0) => (L, st, g, p) => { for (const [r, b, gap] of [[9, 0, 9], [4.6, 7, 10], [0.6, 13, 11]]) air(a0 - b, (h) => add(h.aN.wr, dir(p.na), r), { gap, c: (h) => add(h.SN, [-1, 1]) })(L, st, g); };
+// one line of air to a claw, from where the hand was to two px short of the finger it follows: [x, up] to [x, up], bowed out by b
+const scratch = (...l) => (L, st) => { const { ox, oy } = st.frame; for (const [x0, y0, x1, y1, b] of l) { const n = Math.hypot(x1 - x0, y1 - y0), v = [(y1 - y0) / -n, (x1 - x0) / n]; let last = ''; for (let t = 0; t <= 1; t += 0.5 / n) { const h = b * 4 * t * (1 - t), x = Math.floor(ox + lerp(x0, x1, t) + v[0] * h), y = Math.floor(oy - lerp(y0, y1, t) - v[1] * h), id = x + ',' + y; if (id === last) continue; last = id; L.px(x, y, SM[t > 0.6 ? 3 : t > 0.3 ? 2 : 1]); if (t > 0.6) L.px(x - 1, y, SM[2]); } } }, SM = PAL.HERO.smear;
 const low = (L, st, g) => { const { ox, oy } = st.frame, x = R(g.hip[0]) - ox; for (const [y, a, n] of [[20, -20, 15], [14, -30, 20], [8, -40, 12]]) for (let i = 0; i < n; i++) L.px(ox + x + a - i, oy - y, PAL.HERO.smear[i < n * 0.4 ? 2 : 1]); };
+const hangs = (st, root, angs, l, w, M, folds, ends) => lay(st, (L) => { const q = onFloor(st, strand(root, angs, l)); rag(L, q, q.map((_, i) => w * [0.7, 1, 1.1, 0.95, 0.75, 0.4][i]), M, folds, ends); }, { sep: INK });
+// the sheet down its back; the lilac rag, its blue cord
+const sheet = (st, nape, t0, t1) => { hangs(st, add(nape, [-1, 0]), t0, 4.4, 3, SHEET, '1223', [0.8, 1, 0.86, 0.72]); hangs(st, add(nape, [1, 0.6]), t1, 4.6, 3.6, SHEET, '12334', [0.74, 0.94, 1, 0.82, 0.9]); };
+const lilac = (st, m, t) => {
+  hangs(st, m(-3, 4), t.map((a) => a - 7), 2.3, 3.4, VIO, '12321', [0.6, 0.98, 0.7, 1, 0.62]); hangs(st, m(2.4, 4), t.map((a) => a + 5), 2.2, 3.4, VIO, '23432', [1, 0.66, 0.94, 0.6, 0.86]);
+  lay(st, (L) => { shape(L, m, [[-5.6, 5.4, 1], [5.4, 4.6, 1], [5.4, 3, 1], [-5.6, 3.6, 1]], CORDB, 3, { sharp: 1, top: 1, under: -1, back: -1 }); const q = m(2, 4); L.rect(R(q[0]) - 1, R(q[1]) - 1, 3, 3, CORDB[4]); L.rect(R(q[0]), R(q[1]) + 2, 1, 4, CORDB[3]); L.rect(R(q[0]) - 1, R(q[1]) + 2, 1, 3, CORDB[2]); }, { sep: INK });
+};
 export function paint(st, f, pose) {
   const p = { ...IDLE, ...pose }, P = st.P, g = rig(p, P), { m, aN, aF } = g, ox = st.frame.ox, oy = st.frame.oy, t = p.tails;
   if (p.fall !== undefined) return inPieces(st, p, g, P);
-  const tail = (root, angs, l, w, M, folds, ends) => lay(st, (L) => { const q = onFloor(st, strand(root, angs, l)); rag(L, q, q.map((_, i) => w * [0.7, 1, 1.1, 0.95, 0.75, 0.4][i]), M, folds, ends); }, { sep: INK });
-  // the sheet down its back
-  tail(add(g.nape, [-1, 0]), t[0], 4.4, 3, SHEET, '1223', [0.8, 1, 0.86, 0.72]); tail(add(g.nape, [1, 0.6]), t[1], 4.6, 3.6, SHEET, '12334', [0.74, 0.94, 1, 0.82, 0.9]);
-  lay(st, (L) => { armOn(L, aF, DIM); }, { sep: INK }); lay(st, (L) => rake(L, aF.wr, p.fa, p.open, p.curlF, DIM), { sep: INK });
+  sheet(st, g.nape, t[0], t[1]);
+  const farArm = () => { lay(st, (L) => { armOn(L, aF, DIM); }, { sep: INK }); lay(st, (L) => (p.fists ? stamp(L, FFIST, aF.wr) : rake(L, aF.wr, p.fa, p.open, p.curlF, DIM)), { sep: INK }); };
+  if (!p.fists) farArm();
   lay(st, (L) => legOn(L, g.lF, DIM), { sep: INK });
   lay(st, (L) => { spine(L, m, 2, 9); pelvis(L, m); }, { sep: INK });
   lay(st, (L) => legOn(L, g.lN), { sep: INK });
-  // the lilac rag, its blue cord
-  tail(m(-3, 4), t[2].map((a) => a - 7), 2.3, 3.4, VIO, '12321', [0.6, 0.98, 0.7, 1, 0.62]); tail(m(2.4, 4), t[2].map((a) => a + 5), 2.2, 3.4, VIO, '23432', [1, 0.66, 0.94, 0.6, 0.86]);
-  lay(st, (L) => { shape(L, m, [[-5.6, 5.4, 1], [5.4, 4.6, 1], [5.4, 3, 1], [-5.6, 3.6, 1]], CORDB, 3, { sharp: 1, top: 1, under: -1, back: -1 }); const q = m(2, 4); L.rect(R(q[0]) - 1, R(q[1]) - 1, 3, 3, CORDB[4]); L.rect(R(q[0]), R(q[1]) + 2, 1, 4, CORDB[3]); L.rect(R(q[0]) - 1, R(q[1]) + 2, 1, 3, CORDB[2]); }, { sep: INK });
+  lilac(st, m, t[2]);
   lay(st, (L) => { spine(L, m, 17, 21, -0.6); cage(L, m); }, { sep: INK });
-  const n = g.nk; face(st, HEAD[p.head], n, { sep: INK });
+  const n = g.nk; face(st, HEAD[p.head], n, { sep: INK }); if (p.fists) farArm();   // (crossed before it, both arms are in front)
   lay(st, (L) => armOn(L, aN), { sep: INK });
   wound(st, frameAt(add(aN.sh, [-0.4, 0]), g.tilt + (p.pl || 0)));
-  lay(st, (L) => rake(L, aN.wr, p.na, p.open, p.curlF), { sep: INK });
-  return finish(st, { foot: 60, bright: 99, body: bodyBox(K, st, g.nk, HEAD[p.head]), keep: (c) => BONE.slice(4).includes(c), hold: (c) => BONE.includes(c), tip: [R(aN.wr[0] - ox) + 5, R(aN.wr[1] - oy)], air: p.air || p.dust ? (L) => { if (p.air) p.air(L, st, g, p); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, [ENV.stone[4], ENV.stone[5], ENV.stone[6]]); } : 0 });
+  lay(st, (L) => (p.fists ? stamp(L, NFIST, aN.wr) : rake(L, aN.wr, p.na, p.open, p.curlF)), { sep: INK });
+  return finish(st, { foot: 60, bright: 99, body: struckBox(K, st, g, HEAD[p.head]), keep: (c) => BONE.slice(4).includes(c), hold: (c) => BONE.includes(c), tip: [R(aN.wr[0] - ox) + 5, R(aN.wr[1] - oy)], air: p.air || p.dust ? (L) => { if (p.air) p.air(L, st, g, p); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, [ENV.stone[4], ENV.stone[5], ENV.stone[6]]); } : 0 });
 }
 // ---- come down: a heap of its own bones on the sheet they were wound in, the skull on top looking out; and every bone's way there and back
-const HEAP = { tF: [-13, 3, 96], sF: [6, 2.6, 84], fF: [15.5, 4, -6], tN: [-3, 2.6, 88], sN: [-14, 5.4, 108], fN: [-20, 4, -12], pel: [-15, 6, -64], cage: [-7.6, 10.4, -62], uF: [2, 5, 62], wF: [12, 3, 98], hF: [17, 2.6, 92], uN: [-9, 3.4, 78], wN: [4.6, 3.8, 100], hN: [11, 3.4, 78], head: [4.6, 6.4, 0, 0], wrap: [-18, 6.4, -34], rag: [-15, 3.4, 0] };
-const FAR = { tF: [-23, 2.2, 82], sF: [14, 2.2, 97], fF: [24, 4, -8], tN: [-8, 2.4, 95], sN: [-30, 2, 86], fN: [-37, 4, 8], pel: [-17, 5, -80], cage: [-6, 6.8, -84], uF: [6, 2.2, 78], wF: [21, 2, 88], hF: [33, 2, 84], uN: [-13, 2.4, 100], wN: [6, 2.2, 86], hN: [12, 2, 96], head: [22, 5.4, 0, 3], wrap: [-22, 5, -40], rag: [-24, 3, 0] };
-const ORDER = ['wrap0', 'uF', 'wF', 'hF', 'tF', 'sF', 'fF', 'wrap', 'pel', 'cage', 'tN', 'sN', 'rag', 'fN', 'uN', 'wN', 'hN', 'head'];
+const HEAP = { tF: [-13, 3, 96], sF: [6, 2.6, 84], fF: [15.5, 4, -6], tN: [-3, 2.6, 88], sN: [-14, 5.4, 108], fN: [-20, 4, -12], pel: [-15, 6, -64], cage: [-7.6, 10.4, -62], uF: [2, 5, 62], wF: [12, 3, 98], hF: [17, 2.6, 92], uN: [-9, 3.4, 78], wN: [4.6, 3.8, 100], hN: [11, 3.4, 78], head: [4.6, 6.4, 0, 0], wrap: [-18, 6.4, -34], rag: [-7, 2, 0] };
+const FAR = { tF: [-23, 2.2, 82], sF: [14, 2.2, 97], fF: [24, 4, -8], tN: [-8, 2.4, 95], sN: [-30, 2, 86], fN: [-37, 4, 8], pel: [-17, 5, -80], cage: [-6, 6.8, -84], uF: [6, 2.2, 78], wF: [21, 2, 88], hF: [33, 2, 84], uN: [-13, 2.4, 100], wN: [6, 2.2, 86], hN: [12, 2, 96], head: [27, 3.6, 0, 0], wrap: [-22, 5, -40], rag: [-13, 2, 0] };
+const ORDER = ['wrap0', 'uF', 'wF', 'hF', 'tF', 'sF', 'fF', 'wrap', 'pel', 'cage', 'tN', 'sN', 'fN', 'uN', 'wN', 'rag', 'hood', 'hN', 'head'];
+const WHOLE = ['wrap0', 'uF', 'wF', 'hF', 'tF', 'sF', 'fF', 'pel', 'tN', 'sN', 'fN', 'rag', 'cage', 'head', 'uN', 'wN', 'wrap', 'hN'];   // (barely loosed: laid as they are when it stands)
 const LATE = { head: 0.22, cage: 0.12, wrap: 0.16, uN: 0.05, uF: 0.05 };
 function inPieces(st, p, g, P) {
   const { ox, oy } = st.frame, Z = heaped(P, HEAP), A = p.far ? heaped(P, HEAP) : { ...lay0(g, p.na, p.fa), wrap: { c: add(g.aN.sh, [-0.4, 0]), a: g.tilt, l: 0, q: 0 }, rag: { c: g.m(-2, 1), a: 0, l: 0, q: 0 } }, T = between(A, p.far ? heaped(P, FAR) : Z, p.fall, p.far ? {} : LATE, p.far ? 1 : p.e ?? 1.8, p.spin || {});
   if (p.lift) for (const [n, [x, y, a]] of Object.entries(p.lift)) if (T[n]) { T[n].c = add(T[n].c, [x, -y]); T[n].a += a || 0; }
   const flat = clamp((p.fall - 0.4) / 0.6), q = T.wrap.c;
-  loose(st, T, ORDER, HEAD, p.head, {
+  loose(st, T, p.fall < 0.5 && !p.far ? WHOLE : ORDER, HEAD, p.head, {
     // the rest of the sheet, spread under all of it
-    wrap0: () => { if (p.fall > 0.35 || p.far) lay(st, (L) => { const w = (p.far ? 20 + p.fall * 7 : 20) * (p.far ? 1 : flat), h = p.far ? 3.4 - p.fall : 3.6, f = (x, y) => [ox - 4 + x, oy - y]; shape(L, f, [[-w, 0, 1], [-w * 0.86, h * 0.7], [-w * 0.4, h], [w * 0.2, h * 0.8], [w * 0.8, h * 0.9], [w, 0, 1]], SHEET, 2, { planes: [[3, [[-w, h * 0.5], [w, h * 0.6], [w, h + 2], [-w, h + 2]]]], lines: [[1, [[-w * 0.5, h * 0.7], [-w * 0.2, 0]]], [1, [[w * 0.4, h * 0.6], [w * 0.7, 0]]]], top: 1, under: -1, back: -1 }); }, { sep: INK }); },
-    rag: (s) => lay(st, (L) => { const r = 1 - flat * 0.5, f = (x, y) => add(s.c, [x, -y]); if (p.fall < 0.4 && !p.far) { rag(L, onFloor(st, strand(add(s.c, [0, -3]), [-10, -6, 0, 4], 2.6)), [3, 4.4, 4.6, 3.6, 2], VIO, '12332', [0.7, 1, 0.8, 0.94, 0.66]); } else shape(L, f, [[-7, -2, 1], [-5, 1.4 * r + 1], [0, 2.4], [5, 1.6], [8, -2, 1]], VIO, 2, { planes: [[3, [[-5, 3], [6, 3], [4, 0.6], [-4, 0.8]]]], lines: [[1, [[-1, 2], [0.4, -2]]]], top: 1, under: -1, back: -1 }); }, { sep: INK }),
+    wrap0: () => { if (p.fall < 0.5 && !p.far) { const w = p.fall * 60; sheet(st, add(T.wrap.c, sub(g.nape, g.aN.sh)), [-26 - w, -30 - w, -40 - w, -60, -80], [-14 - w, -22 - w, -36 - w, -58, -80]); } else lay(st, (L) => { const w = (p.far ? 20 + p.fall * 7 : 20) * (p.far ? 1 : flat), h = p.far ? 3.4 - p.fall : 3.6, f = (x, y) => [ox - 4 + x, oy - y]; shape(L, f, [[-w, 0, 1], [-w * 0.86, h * 0.7], [-w * 0.4, h], [w * 0.2, h * 0.8], [w * 0.8, h * 0.9], [w, 0, 1]], SHEET, 2, { planes: [[3, [[-w, h * 0.5], [w, h * 0.6], [w, h + 2], [-w, h + 2]]]], lines: [[1, [[-w * 0.5, h * 0.7], [-w * 0.2, 0]]], [1, [[w * 0.4, h * 0.6], [w * 0.7, 0]]]], top: 1, under: -1, back: -1 }); }, { sep: INK }); },
+    // the rag: still on its hip while there is a hip to hang from; then over the front of the heap, the knot of its cord on top
+    rag: (s) => { if (p.fall < 0.5 && !p.far) { const h = frameAt(T.pel.c, T.pel.a * (1 - p.fall)), sag = p.fall * 26; return lilac(st, (x, y) => h(x, y - 1.6), [-8 - sag, -4 - sag, 2, 8 + sag, 14 + sag]); }
+      lay(st, (L) => { const f = (x, y) => [s.c[0] + x, oy - y]; shape(L, f, [[-10, 0, 1], [-8.4, 4.4], [-5, 7.6], [0, 8.6], [4.6, 6.6], [7.4, 3], [9, 0, 1]], VIO, 3, { planes: [[2, [[-11, 2.6], [10, 2.2], [10, -1], [-11, -1]]], [4, [[-6, 8], [0, 9.6], [4, 7], [0, 6.4], [-5, 6]]]], lines: [[1, [[-4.6, 7], [-6.6, 0]]], [1, [[-1.4, 5], [-1.8, 0]]], [1, [[3, 6.6], [5, 0]]]], top: 1, under: -1, back: -1 }); const k0 = f(-2, 7), X = R(k0[0]), Y = R(k0[1]); L.rect(X - 3, Y, 3, 1, CORDB[3]); L.rect(X + 3, Y, 3, 1, CORDB[3]); L.rect(X, Y - 1, 3, 3, CORDB[4]); L.rect(X, Y + 1, 3, 1, CORDB[3]); L.rect(X + 1, Y + 2, 1, 3, CORDB[3]); }, { sep: INK }); },
+    // the hood it has rolled out of, fallen flat
+    hood: () => { if (!p.far || p.fall < 0.5) return; lay(st, (L) => { const x = lerp(5, 9, (p.fall - 0.5) * 2), f = (a, b) => [ox + x + a, oy - b]; shape(L, f, [[-8, 0, 1], [-7.4, 3.4], [-3.4, 5.6], [2, 4.8], [6.6, 2.8], [8.4, 0, 1]], SHEET, 3, { planes: [[2, [[-9, 2.4], [9, 1.6], [9, -1], [-9, -1]]], [4, [[-6, 6], [2, 6.4], [2, 4], [-5, 3.8]]]], lines: [[1, [[-5.6, 4.6], [-4, 0]]], [1, [[-1, 5], [1, 0]]], [1, [[4.4, 3.6], [6, 0.6]]]], top: 1, under: -1, back: -1 }); }, { sep: INK }); },
+    ...(p.far && p.fall > 0.5 ? { head: (s) => lay(st, (L) => stamp(L, BARE, s.c), { sep: INK }) } : {}),
+    // the turns about its shoulder, and what hangs from them, until there is no shoulder
     wrap: (s) => wound(st, frameAt(s.c, s.a)),
   });
   const hi = p.far || p.fall > 0.7 ? 16 : R(lerp(K.h, 18, p.fall));
@@ -72,24 +108,24 @@ function inPieces(st, p, g, P) {
 }
 // ---- what it does
 const hung = springs(rig, IDLE, [{ at: 'nape', rest: IDLE.tails[0], k: 0.16, g: 0.16, c: 0.24, l: 9, f: -0.4 }, { at: 'nape', rest: IDLE.tails[1], k: 0.15, g: 0.18, c: 0.24, l: 9, f: -0.4 }, { at: 'belt', rest: IDLE.tails[2], k: 0.16, g: 0.2, c: 0.26, l: 10, f: 0 }]);
-const up = (x = 0, y = 0) => ({ ...TELL, an: [-4 + x, 63 + y], af: [9 + x, 64 + y] });
+const up = (x = 0, y = 0) => ({ ...TELL, an: [-11.4 + x, 62 + y], en: [-15.6 + x, 52.6 + y], af: [9 + x, 64 + y] });
 const FOURS = { hip: [-13, 20.6], lean: 72, curl: 10, head: 'up', hx: 0.4, hy: 3.4, an: [10, 6], bn: -1, af: [17, 5.4], bf: -1, fn: [-8, 0, 0], ff: [-20, 0, 16], tw: -0.6, na: 78, fa: 80, open: 20, curlF: 8, tails: [[-64, -52, -36, -20, -10], [-52, -40, -26, -14, -6], [-6, -6, -4, -2, 0]] };
-const CROSS = { hip: [-6, 22], lean: 6, curl: 22, head: 'down', hx: -0.4, an: [17.4, 43.6], en: [8.6, 32.6], af: [8.6, 45.6], ef: [17.4, 34.4], fn: [5, 0, 0], ff: [-13, 0, 0], tw: 0.6, na: 150, fa: 214, open: 14, curlF: -14 };
+const CROSS = { hip: [-8, 21.4], lean: -3, curl: 18, head: 'down', hx: -2, sn: [2, 0], an: [19, 40.6], en: [11.4, 33.4], af: [19.4, 32.4], ef: [11.6, 39.4], fn: [5, 0, 0], ff: [-15, 0, 0], tw: 2, fists: 1 };
 const clips = {
   // it hangs from its own shoulders, rocking; the fingers never stop
   idle: { loop: 1, keys: hung([k(10, {}), k(8, { hip: [-3, 24], curl: 21, an: [13, 20.4], af: [18, 26.4], curlF: 44 }), k(9, { hip: [-3.2, 23.8], curl: 22, an: [12.6, 20], af: [17.6, 26.6], curlF: 50, head: 'down' }), k(10, { hip: [-3, 24.2], curl: 21, an: [13, 20.6], af: [18.2, 27.4], curlF: 40, head: 'down' }), k(8, { hip: [-2.8, 24.6], an: [13.4, 21.4], af: [18.4, 28], curlF: 28 })], true) },
   // a shamble: it falls from foot to foot, its hands before it
   walk: { loop: 1, speed: 0.4286, keys: hung(stride(7, 3, 1, -3.4, 0.8, (j, a, b) => ({ hip: [-2.6 + b * 0.5, 24 + [0, -0.8, 0.4, 1][j % 4]], lean: 18 + [0, 3, 1, -2][j % 4], curl: 20 + a * 1.6, head: j % 4 === 1 ? 'down' : 'level', tw: -b * 1.8, an: [13 - b * 2.4, 22 + Math.abs(a) * 1.4], af: [18 + b * 2.8, 27 - Math.abs(a)], curlF: 34 + a * 12 })), true) },
   // both hands up over its head, held; and down with all of them
-  claw: { tell: [2, 'glint', 20], hit: { 5: [4, -48, 30, 44], 6: [4, -48, 30, 44] }, keys: hung([
+  claw: { tell: [2, 'glint', 20], hit: { 5: [4, -48, 33, 44], 6: [4, -48, 33, 44] }, keys: hung([
     k(5, { hip: [-5, 21.6], lean: 24, curl: 24, head: 'down', an: [4, 14], af: [9, 17], na: 60, fa: 64, fn: [4, 0, 0], ff: [-12, 0, 0] }),
     k(4, { hip: [-5, 25], lean: 0, curl: 8, head: 'level', an: [8, 46], af: [16, 48], na: 120, fa: 116, fn: [6, 3, -10], ff: [-11, 0, 0] }),
     k(12, up(0, 0)), k(9, { ...up(-1.4, 0.8), hip: [-6, 26.2], lean: -15, open: 20, curlF: 24 }),
     k(3, { hip: [-1, 26.4], lean: 4, curl: 6, head: 'level', an: [9, 60], bn: -1, sn: [0.6, -1], af: [18, 59], bf: -1, na: 104, fa: 100, open: 20, curlF: 30, fn: [11, 1, -4], ff: [-11, 0, 10], tw: 0.6 }),
-    k(2, { hip: [4, 23], lean: 24, curl: 14, head: 'down', an: [23, 36], bn: -1, sn: [1.4, 0], af: [27, 38], bf: -1, na: 64, fa: 62, open: 20, curlF: 22, fn: [13, 0, 0], ff: [-12, 0, 24], tw: 1.6, air: rakes(162) }),
-    k(4, { hip: [5, 20.6], lean: 34, curl: 20, head: 'down', an: [22.6, 15], bn: -1, sn: [1.4, 0], af: [27, 17], bf: -1, na: 40, fa: 42, open: 20, curlF: 24, fn: [13, 0, 0], ff: [-12, 0, 30], tw: 2, air: rakes(112) }),
+    k(2, { hip: [4, 23], lean: 24, curl: 14, head: 'down', an: [24, 33], bn: 1, sn: [1.4, 0], af: [27, 38], bf: -1, na: 64, fa: 62, open: 20, curlF: 22, fn: [13, 0, 0], ff: [-12, 0, 24], tw: 1.6, air: scratch([25, 60, 35, 41, 2], [22, 57, 31, 41, 2]) }),
+    k(4, { hip: [5, 20.6], lean: 34, curl: 20, head: 'down', an: [22.6, 15], bn: -1, sn: [1.4, 0], af: [27, 17], bf: -1, na: 40, fa: 42, open: 20, curlF: 24, fn: [13, 0, 0], ff: [-12, 0, 30], tw: 2, air: scratch([34, 38, 36, 24, 1], [30, 36, 32, 23, 1]) }),
     k(10, { hip: [4, 19.6], lean: 36, curl: 24, head: 'bow', an: [15, 8], af: [20, 9.4], na: 34, fa: 40, fn: [13, 0, 0], ff: [-12, 0, 26], tw: 1.4 }),
-    k(8, { hip: [1, 21.6], lean: 28, curl: 24, head: 'down', an: [13, 14], af: [18, 18], na: 74, fa: 76, fn: [9, 0, 0], ff: [-11, 0, 8], tw: 0.6 }),
+    k(8, { hip: [1, 21.6], lean: 28, curl: 24, head: 'down', an: [13, 14], af: [18, 18], na: 74, fa: 76, fn: [9, 2, -6], ff: [-11, 0, 8], tw: 0.6 }),
     k(6, { hip: [-2, 23.6], lean: 20, curl: 21, an: [13, 19], af: [18, 25], na: 96, fa: 92, fn: [5, 2, -6], ff: [-10, 0, 0] }),
   ]) },
   // down on all fours like a cat at a hole, held; then along the floor at his shins. Jump it
@@ -104,8 +140,8 @@ const clips = {
     k(7, { hip: [-5, 21], lean: 34, curl: 22, head: 'level', an: [12, 15], af: [17, 20], na: 86, fa: 86, fn: [1, 0, 0], ff: [-13, 0, 8] }),
   ]) },
   // its forearms crossed before its skull: a light blow only rattles them
-  guard: { keys: hung([k(4, { ...CROSS, hip: [-4, 23], an: [13, 34], af: [17, 33], na: 130, fa: 140 }), k(20, CROSS), k(16, { ...CROSS, hip: [-6.4, 21.6], an: [17, 43], en: [8.2, 32], af: [8.2, 45], ef: [17, 33.8] }), k(6, { hip: [-4, 23.2], curl: 22, an: [13, 30], af: [18, 31], na: 116, fa: 110 })]) },
-  jolt: { keys: hung([k(3, { ...CROSS, hip: [-10, 21], lean: -4, an: [11.4, 45], en: [2.6, 34], af: [2.6, 47], ef: [11.4, 35.8], head: 'shut', fn: [3, 2, -12] }), k(5, { ...CROSS, hip: [-9, 21], lean: 2, an: [13.4, 44], en: [4.6, 33], af: [4.6, 46], ef: [13.4, 34.8] }), k(6, { ...CROSS, hip: [-7, 22], an: [16.4, 43.6], en: [7.6, 32.6], af: [7.6, 45.6], ef: [16.4, 34.4] })]) },
+  guard: { keys: hung([k(4, { ...CROSS, hip: [-5, 22.8], lean: 4, hx: -0.6, an: [17, 34], en: undefined, af: [18, 30], ef: undefined }), k(20, CROSS), k(16, { ...CROSS, hip: [-8.4, 20.8], an: [18.6, 39.8], en: [11, 32.6], af: [19, 31.6], ef: [11.2, 38.6] }), k(6, { hip: [-4, 23.2], curl: 22, an: [14, 28], af: [18.6, 30], na: 100, fa: 98 })]) },
+  jolt: { keys: hung([k(3, { ...CROSS, hip: [-12, 21], lean: -12, an: [11, 41.6], en: [3.6, 34.4], af: [11.4, 33.4], ef: [3.8, 40.4], head: 'shut', fn: [3, 2, -12] }), k(5, { ...CROSS, hip: [-11, 21], lean: -8, an: [14, 41], en: [6.6, 33.8], af: [14.4, 32.8], ef: [6.8, 39.8] }), k(6, { ...CROSS, hip: [-9, 21.4], an: [18, 40.6], en: [10.6, 33.4], af: [18.4, 32.4], ef: [10.8, 39.4] })]) },
   hurt: { keys: hung([k(3, { hip: [-8, 25], lean: -10, curl: -4, head: 'shut', an: [2, 34], af: [12, 42], na: 120, fa: 140, open: 24, curlF: 0, fn: [1, 3, -16], ff: [-14, 0, 0], tw: -1.4 }), k(6, { hip: [-8, 23], lean: 8, curl: 16, head: 'slump', an: [8, 20], af: [13, 25], na: 70, fa: 90, fn: [-1, 0, 0], ff: [-14, 0, 0], tw: 0.4 }), k(6, { hip: [-5, 23.6], lean: 15, curl: 20, head: 'down', an: [11, 20], af: [16, 25], fn: [1, 0, 0], ff: [-11, 0, 0] })]) },
   // it lets go of itself, from the knees up
   collapse: { ev: { 2: 'rattle', 3: 'thud' }, keys: [k(3, { hip: [-6, 22], lean: 6, curl: 10, head: 'shut', an: [6, 22], af: [12, 28], fall: 0.12, spin: {} }), k(4, { hip: [-6, 22], lean: 6, curl: 10, head: 'out', an: [6, 22], af: [12, 28], fall: 0.45 }), k(3, { hip: [-6, 22], lean: 6, curl: 10, head: 'out', an: [6, 22], af: [12, 28], fall: 0.74 }), k(4, { head: 'out', fall: 1, lift: { head: [1, 2.6, 0], cage: [0, 1.6, 6], hF: [2, 1, 0], uN: [-1, 2, 8], sN: [-2, 1.4, -8] }, dust: [[-20, 4], [20, 4]] }), k(6, { head: 'out', fall: 1 })] },
