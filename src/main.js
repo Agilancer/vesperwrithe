@@ -19,6 +19,7 @@ import { drawDrift } from './drift.js';
 import { drawWoodAir, drawWoodNear, dropGlows } from './woodair.js';
 import { drawTownFar, drawTownAir } from './townair.js';
 import { drawWorks } from './clockair.js';
+import { drawFoundry } from './foundryair.js';
 import { drawCitySky, drawCityFar, drawCityAir } from './cityair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoot, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
@@ -351,6 +352,7 @@ function paint(bare) {
   drawHearths(w, cx, cy);
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
   drawWorks(w, cx, cy);            // the Clockwork Tower's wheels, weights and pendulums, on its back walls (src/clockair.js)
+  drawFoundry(w, cx, cy);          // the Foundry's wheel, bellows, hammers, mill and crane (src/foundryair.js)
   drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
   drawDecals(w, G.wallDecals, cx, cy);
   animateRoom(w,cx,cy);

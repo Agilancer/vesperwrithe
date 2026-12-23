@@ -283,3 +283,4 @@ const R = { clock_6x: goingTrain, clock_6u: bellChamber, clock_77: dialGallery, 
   clock_cp: midFont, clock_cq: calmFont, clock_cn: ringA, clock_co: ringB, clock_ah: springCell, clock_79: dialCell, clock_cr: toyRoom, clock_ct: handbells, clock_cs: gaoledClock, clock_a8: wornOut };
 export const has = (r) => !!R[r.id];
 export const paint = (r) => R[r.id](r);
+export { room, deep, plinth, can, lamp, iron, green, cool, pool, dusk, window_, over, jackman };   // (the Foundry's rooms are begun and lit as these are: foundry.mjs)

@@ -326,7 +326,14 @@ session gives you.
   is laid by `chainOf(x, y, wheel, [[wheel, how much lower, side], ...])`: the teeth meet and the ways they turn are worked out. Give every wheel
   a stay behind it, every rod and chain a slot in the boards it passes (`slot`), and keep flames and glass clear of all of it. A lantern hangs on
   a bracket by every door in an end wall (`doorLamps`). Seen from behind, a dial's numerals and its hands go the other way round.
-  Next: the Foundry, and on backwards.
+  And the Foundry, branch `foundry-remake` (`tools/art/castle/foundry.mjs`: the house's plum stone and navy depths, with the works set in
+  them in brick, iron, loam and oak). A bell is made in the order he walks it: struck up in loam, dried, bricked in, let down in a pit, poured,
+  broken out, tuned, tried. What stands still is `foundrywork.mjs` (furnaces, ovens barred and on a sill so they never read as doors, stacks, hoods
+  and the `thimble` a flue leaves by, bells whole, broken and in the mould, flasks, sweeps and `gauge`s, a `rack` of one trade's tools, the iron
+  `channel`). What moves is `src/foundryair.js` over the pack `foundryair` (`B.fd`: the great wheel, shafts, belts, bellows, tilt hammer, pan mill,
+  the crane's ladle, pours, the launder's spill). A lava liquid with `look: 'melt'` is drawn there too: the metal that kills is white from bank to
+  bank, boils and has an iron kerb; metal that does not kill runs behind a black lip and goes down to red. `soften` in `foundry.mjs`: a fire lights
+  stone as a lamp does and only what is close to it orange. Next: the Gallery of Mirrors, and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square

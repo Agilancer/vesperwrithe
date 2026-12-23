@@ -16,6 +16,7 @@
 import { TILE, ROOMS, T } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, AREA, CastleRoom, occ, K as cell, cellsOf } from '../castle.js';
 import { kit } from '../areakit.js';
+import { stormSky } from '../castlesky.js';
 
 const BRICK = ['#7d6b4d', '#7d5a3e', '#5a3d32', '#3a262a', '#231720'];   // the stairs' treads and strings: toasted firebrick
 const OAK = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];      // a timber room's flights (the crane's oak, the frames)
@@ -115,7 +116,7 @@ const ROOM = {
     K.prop('aqueduct:bgobj/waterwheel', 14, 48, { dim: 0.18 }).prop('bgobj/fob_loam_mill', 92, 48, { dim: 0.25 }).prop('large/lg_crucible_furnace', 110, 48).prop('sw_bellows', 72, 42).prop('sw_bellows', 80, 42)
       .prop('sf_firebrick_crib', 36, 48).prop('sf_billets', 50, 48).prop('sx_charcoal', 70, 48).prop('sw_wall_jib', 116, 40).prop('sf_tongs_tree', 60, 23).prop('sw_hand_ladles', 46, 17).prop('extras/ex_bar_scorch', 104, 48);
     K.hang('sc_tackle', 44, 2).hang('sc_spreader', 76, 2).hang('sc_smoke_hood', 110, 25);
-    K.candles(23, 30, 58, 84); K.candles(48, 34, 76, 100);
+    K.candles(23, 30, 58, 84); K.candles(48, 34, 78, 100);
     K.ent('chest', 5, 48, { item: 'gold', id: r.id });   // in the sump, under the wheel
     K.foe('gearspider', 84, 48);   // on the bellows floor, alone: the first
     K.foe('gremlin', 36, 23).foe('gremlin', 38, 23).foe('axeknight', 41, 23).foe('axeknight', 43, 23);   // the gallery's three knots
@@ -130,13 +131,13 @@ const ROOM = {
   // charging door's at the deck, the core ovens' trap at the head. Nothing waits on the stair.
   foundry_6b(r, K) {
     F(K, 'fo_floor_charcoal', 'fo_ceil_smoke_hood', 'fo_firebrick_vault'); K.air(1, 2, 38, 47);
-    K.solid(1, 33, 9, 47).down(10, 33, 15).up(8, 32, 10);   // the floor up to the deck: the long charging flight west up to the pier at the stack's foot, a short one back east up through its boards
+    K.solid(1, 36, 6, 47).down(7, 36, 12).up(5, 35, 13);   // the floor up to the deck: the long charging flight west up to the pier at the stack's foot, a short one back east up through its boards
     K.solid(1, 12, 7, 23);   // the charging bay: the brickwork under the bricked-up charging door, a jump off the flight
     lip(K, 17, zigW(K, 8, 23, 2, 7), 1);   // the deck up to the core ovens' trap: a bench of seven up the bay's flank, the flight back east
     deck(r, K, 1, 38, 23, 'fop_charging_platform');
     K.wall('fo_firebrick_vault', 0, 0, 39, 49, 0.7).band('par_charging_stage', 1, 38, 47, { dim: 0.42 }).band('par_sil_stack', 1, 38, 22, { dim: 0.48 });
     K.prop('bgobj/fob_great_stack', 20, 48, { dim: 0.3 }).prop('sf_pig_crib', 14, 48).prop('sf_tin_barrow', 30, 23).prop('extras/ex_glaze_runs', 30, 38).prop('extras/ex_tie_rod', 26, 12);
-    K.candles(48, 34); K.candles(23, 34);
+    K.candles(48, 31); K.candles(23, 34);
     r.calm = [[1, 2, 38, 48]];
   },
   // SET PIECE, two tiers. The Furnace House: the reverberatory furnace on the furnace floor, its doors on their chains,
@@ -150,11 +151,11 @@ const ROOM = {
     K.prop('bgobj/fob_reverb_furnace', 54, 48, { dim: 0.2 }).prop('extras/ex_fire_doors', 54, 48).prop('sf_skimmer_tub', 40, 48).prop('sf_tongs_tree', 66, 48).prop('sf_billets', 12, 23).prop('sf_pig_crib', 26, 23)
       .prop('extras/ex_bronze_spatter', 64, 48).prop('extras/ex_furnace_buttress', 76, 48).prop('sw_crusie', 4, 40);
     K.hang('sc_smoke_hood', 54, 25);
-    K.candles(23, 33); K.candles(48, 8, 46);
+    K.candles(23, 33); K.candles(48, 8, 47);
     K.foe('furnace', 38, 48).foe('cultist', 24, 23).foe('cultist', 30, 48);
     r.calm = [[1, 2, 14, 23], [42, 30, 78, 48]];   // the charging stair's door; the runner floor's trap
     r.scen = { type: 'ward', title: 'THE MELT', text: 'THE BRONZE IS IN THE FURNACE. KEEP THE FIRE-RAISERS OFF THE CRUCIBLE FURNACE UNTIL THE MELT IS DONE.', note: 'KEEP THE CRUCIBLE FURNACE', won: 'THE MELT IS RUN', lost: 'THE CRUCIBLE IS COLD',
-      keep: { x: P(36, 48)[0], y: 48 * TILE, ref: 'large/lg_crucible_furnace', hp: 14, light: 60 },
+      keep: { x: P(36, 48)[0], y: 48 * TILE, w: 84, h: 92, hp: 14, light: 60 },
       waves: [[at('cultist', 70, 48), at('cultist', 6, 48)], [at('axeknight', 72, 48), at('cultist', 8, 48), at('furnace', 66, 48)], [at('furnace', 70, 48), at('cultist', 10, 48)]] };   // from both ends of the floor; the last the smallest
   },
   // The Runner Floor: the channels the metal ran in from the tap hole to the moulds, the pig beds; the trap from the
@@ -179,8 +180,8 @@ const ROOM = {
   // pouring hole comes down and a purse was left. An ember bat in the crane's bridge, the first of them.
   foundry_hall(r, K) {
     F(K, 'fo_floor_pit_sand', 'fo_ceil_crane_beams', 'fo_firebrick_vault', OAK); K.air(1, 2, 78, 72);
-    K.solid(22, 70, 23, 72).solid(45, 70, 46, 72).air(24, 73, 44, 74); r.liquids.push({ kind: 'lava', x0: 24, y0: 74, x1: 44, y1: 74 });   // the casting pit sunk in the floor between its kerbs, the melt in it
-    K.plat(27, 29, 67, 'fop_ladle_bail').plat(33, 35, 67, 'fop_ladle_bail').plat(39, 41, 67, 'fop_ladle_bail');   // the ladles over the pit: kerb, three hops, kerb
+    K.solid(20, 70, 21, 72).solid(42, 70, 43, 72).air(22, 73, 41, 74); r.liquids.push({ kind: 'lava', x0: 22, y0: 74, x1: 41, y1: 74 });   // the casting pit sunk in the floor between its kerbs, the melt in it
+    K.plat(25, 27, 67, 'fop_ladle_bail').plat(31, 33, 67, 'fop_ladle_bail').plat(37, 39, 67, 'fop_ladle_bail');   // the ladles over the pit: kerb, three hops, kerb
     wallE(K, 78, 73, 48, 12);   // the floor up to the east runway: east onto a corbel, back west up through its rail
     deck(r, K, 56, 78, 48, 'fop_crane_runway'); K.plat(1, 14, 48, 'fop_crane_runway');   // the runways
     for (const x of [48, 36, 24]) r.rings.push({ x: x * TILE + 8, y: 40 * TILE });   // the crane's hooks
@@ -224,9 +225,9 @@ const ROOM = {
     K.candles(23, 7, 33);
     K.foe('coil', 19, 20).foe('flailknight', 23, 20);   // on the striking stage, from either door well off
     r.calm = [[1, 2, 9, 23], [30, 2, 38, 23]];   // the runner's bank; the founders' hall's door
-    const bell = (x, y, ref) => ({ x: x * TILE + 8, y: y * TILE, ref });
+    const bell = (x, y, w, h) => ({ x, y: y * TILE, w, h });   // (as the room's painter hangs them)
     r.scen = { type: 'toll', title: 'THE TRIAL', text: 'THE TEST BELLS ARE SILENT, AND THE FOUNDRY\'S GUARD IS COMING. RING EVERY BELL BEFORE THE HOUR.', note: 'RING THE TEST BELLS', won: 'THE TRIAL IS RUNG', lateTitle: 'THE HOUR IS STRUCK',
-      bells: [bell(20, 20, 'large/lg_test_bell_frame'), bell(6, 22, 'scenery/sw_signal_bell'), bell(34, 22, 'scenery/sw_signal_bell')], time: 1500,
+      bells: [bell(320, 20, 124, 152), bell(108, 23, 46, 92), bell(532, 23, 46, 92)], time: 1500,
       pool: ['axeknight', 'gremlin', 'axeknight'], points: [P(9, 23), P(30, 23)], max: 3, every: 130, late: [at('axeknight', 8, 23), at('flailknight', 32, 23)] };
   },
   // The Cooling Pit and the Molten Runner: the runner still carries the furnaces' melt east under the casting floor, in
@@ -358,8 +359,13 @@ const DRESS = {
 
 export function buildFoundry(r) {
   const f = ROOM[r.id];
-  if (f) { const K = kit(r); open(r, K, () => f(r, K)); if (AFTER[r.id]) AFTER[r.id](); return; }
-  buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
+  if (f) { const K = kit(r); open(r, K, () => f(r, K)); if (AFTER[r.id]) AFTER[r.id](); }
+  else { buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r); }
+  if (r.kind === 'boss') return;
+  // every room but the Tyrant's is painted whole (tools/art/castle/foundry.mjs): no landmark plate stands in it, its water is deep and its melt is bronze
+  if (r.id === 'foundry_6i' || r.id === 'foundry_cm') r.wsky = stormSky({ up: 120, near: false });   // (what is seen between the louvres)
+  if (r.id === 'foundry_6m') r.wsky = stormSky({ up: 220, near: false, moon: { fx: 0.86, y: 138 } });   // the tower is not roofed yet
+  r.noPlate = true; for (const l of r.liquids || []) l.look = l.kind === 'lava' ? 'melt' : 'deep';
 }
 
 // a room of the plan's own, set down with its own name (not the castle's running count, so no other room's name moves)
