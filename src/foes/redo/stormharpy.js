@@ -14,7 +14,7 @@ export default own('stormharpy', {
   },
   attack(e, F) { slow(e, F, 0.86); if (F.done(e)) rest(e, F, F.irnd(90, 130)); },
   // she draws off to her distance while she screams, and comes down to the height of his breast
-  shriek(e, F) { const p = F.p, s = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + s * 104, p.y - 34, 0.08, 1.5); F.face(e); if (F.done(e)) { F.face(e); e.x0 = p.x; e.y0 = p.y; e.vy = 0; play(e, F, 'skim'); F.sfx('dash'); } },
+  shriek(e, F) { const p = F.p, s = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + s * 104, p.y - 34, 0.08, 1.5); F.face(e); if (F.done(e)) { F.face(e); e.x0 = p.x; e.y0 = F.floorAt(p.x, p.y - 4, p.y + 140) ?? p.y; e.vy = 0; play(e, F, 'skim'); F.sfx('dash'); } },
   skim(e, F) {
     const x0 = e.x; e.vx = e.face * Math.min(3.8, 1.4 + e.tm * 0.2); e.vy = F.clamp((e.y0 - 1 - e.y) * 0.16, -2.4, 3); F.move(e); if (F.G.tick % 6 === 0 && Math.abs(e.y0 - e.y) < 6) F.spawnFx('dust', e.x - e.face * 6, e.y0);
     if ((e.x - e.x0) * e.face > 64 || e.tm > 90 || (e.tm > 6 && Math.abs(e.x - x0) < 0.4)) play(e, F, 'pull');

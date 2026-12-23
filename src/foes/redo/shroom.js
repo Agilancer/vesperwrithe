@@ -7,18 +7,18 @@ import { own, rest, begin, set } from './_own.js';
 const SPORE = set('shroom', 'spore', 6), UP = set('shroom', 'sprout', 8), DUR = 6;
 const spore = (e, F, x, y, vx, vy) => F.shoot(e, { x, y, vx, vy, r: 7, life: 56, ghost: true, token: true, frames: SPORE, dur: 9, dmg: Math.ceil(F.st(e).atk * 0.8) });
 // harmless while the stones lift and when it is going down again
-const grow = (s) => { const i = Math.floor(((s.age = (s.age || 0) + 1)) / DUR); s.r = i >= 2 && i < 5 ? 6 : -99; };
+const grow = (s) => { const i = Math.floor(((s.age = (s.age || 0) + 1)) / DUR); s.r = i >= 2 && i < 5 ? 8 : -99; };
 export default own('shroom', {
   poise: 0.15, ring: 'squelch', fell: 'squelch', lands: 'thud', wide: 16, guard: { odds: 0.3, r: 56, cd: [220, 340] },
   each(e, F) {
     if (e.state !== 'root') { e.sow = 0; return; } if (!e.sow || e.sow > 5 || --e.wait > 0) return; e.wait = 9;
     const x = e.x + e.face * (24 + e.sow * 17), f = F.floorAt(x, e.y - 20, e.y + 20); e.sow++;
-    if (f === null || F.solid(x, f - 6)) { e.sow = 9; return; }
-    F.shoot(e, { x, y: f - 6, vx: 0, vy: 0, r: -99, life: DUR * 8 - 1, pierce: true, ghost: true, token: true, frames: UP, dur: DUR, think: grow, dmg: F.st(e).atk }); if (F.seen(e, 20)) F.sfx('step'); F.debris(x, f - 2, 3, ['#4a3f55', '#6b5f74', '#8a5c30']);
+    if (f === null || F.solid(x, f - 9)) { e.sow = 9; return; }
+    F.shoot(e, { x, y: f - 9, vx: 0, vy: 0, r: -99, life: DUR * 8 - 1, pierce: true, ghost: true, token: true, frames: UP, dur: DUR, think: grow, dmg: F.st(e).atk }); if (F.seen(e, 20)) F.sfx('step'); F.debris(x, f - 2, 3, ['#4a3f55', '#6b5f74', '#8a5c30']);
   },
   ev(e, F, v, x, y) {
     if (v === 'puff') { F.sfx('hiss'); for (let i = 0; i < 3; i++) spore(e, F, x, y, e.face * (0.5 + i * 0.15), 0.12); }
-    if (v === 'sow') { e.sow = 1; e.wait = 20; }
+    if (v === 'sow') { e.sow = 1; e.wait = 34; }
   },
   shaken(e, F) { spore(e, F, e.x, e.y - 34, -e.face * 0.3, -0.2); },
   attack(e, F) { if (F.done(e)) rest(e, F, F.irnd(100, 150)); },
