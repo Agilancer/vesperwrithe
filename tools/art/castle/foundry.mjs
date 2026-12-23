@@ -277,3 +277,4 @@ const R = { foundry_69: raceHead, foundry_vent: flue, foundry_6l: sandStore, fou
   foundry_68: headRace, foundry_a6: finishedStore, foundry_a7: gunFoundry, foundry_ch: ringA, foundry_ci: ringB, foundry_cj: fontA, foundry_ck: fontB, foundry_cl: fontC, foundry_6p: relicCell, foundry_cm: lockedMould, foundry_s1: deadFurnace, foundry_s2: firstBell };
 export const has = (r) => !!R[r.id];
 export const paint = (r) => R[r.id](r);
+export { hob, glowOn, corb, sack, billets, buckets, main, gun };   // (the Armoury's forge is laid with the same: armoury.mjs)

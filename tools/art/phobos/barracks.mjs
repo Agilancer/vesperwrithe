@@ -301,4 +301,4 @@ const ROOM = {
   barracks_m: cell({ dark: 1, top: 80, light: (B, K) => { lantern(K, 420, 196, { free: 1, r: 140, k: 1.1 }); }, wall: (B, K, P, f) => { wash(K, 16, 80, 624, f, { seed: 171, sound: 0.88 }); beams(K, 16, 624, 80, [], {}); chain(K, 420, 98, 192); drum(K, 90, f, 13, 24); drum(K, 122, f, 11, 20); drum(K, 104, f - 24, 11, 18); barred(K, 180, 210, 26, 44, {}); plaque(K, 'LEFT RIGHT LEFT', 520, 236); }, goods: (B, K, P, f) => { stool(P, 460, f); crate(P, 540, f, 28, 26, 4); } }),
 };
 export const has = (r) => !!ROOM[r.id], paint = (r) => ROOM[r.id](r);
-export { coats, helm, drum, keg, kitbag };   // (pieces the castle's rooms use too)
+export { coats, helm, drum, keg, kitbag, pell };   // (pieces the castle's rooms use too)

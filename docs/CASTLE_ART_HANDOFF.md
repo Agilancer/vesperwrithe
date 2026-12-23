@@ -181,7 +181,8 @@ and comes up flush in the floor of the room above. With a hatch whose first colu
 build nothing over it. After any change of layout run `node tools/bake_stairs.mjs --write`, which must report 0 faults, and then
 walk every one with `through.mjs`. `node tools/bake_stairs.mjs --hatches` lists the ways up that still have no stair, and why.
 Some castle stairs that did run through clipped his head on a corner: `ossuary_3h`, `ossuary_3o`, `armoury_40` and perhaps
-`menagerie_5g`. Fix them when you reach them. A trap he only falls through needs no stair.
+`menagerie_5g` (the last walks clean now; under the magazine's broken slab the stair
+is clean but still ends three tiles below the floor it was cut from; the Armoury's store and forge, which had no way up but a jump, have a stair each). A trap he only falls through needs no stair.
 
 ## 4. The loop for one area
 
@@ -254,8 +255,8 @@ session gives you.
   and the gorge beyond `aqueduct_far.mjs`; the turning wheel `aqueduct_wheel.mjs`), and the Ossuary
   Catacombs (`tools/art/castle/ossuary.mjs`; its kit `graves.mjs`: tufa dressed with a pick, tiers of tombs, painted arches and the figures on them,
   bronze lamps, moon shafts, bone-boxes on their racks, and for the deep half vaults, piers, apses, cordwood, garlands, crowns and arms of bone; the
-  galleries and vaults beyond `ossuary_far.mjs`). Next: the Armoury (`armoury-remake` is claimed, but nothing is painted yet:
-  the owner asked that account to pause after the Ossuary, 22 December 2026).
+  galleries and vaults beyond `ossuary_far.mjs`). The Armoury, which that account had claimed next, was painted by
+  the second Claude at the owner's word (23 December 2026; below).
 - **Learnt in the Ossuary:** a floor the Grave Dive breaks (`r.crack`) must be PAINTED cracked in a room painted whole, nothing else shows it (`G.rotten`);
   what is seen in the hole is the back layer, so paint the stair under it there too (`G.oldHead`, `c.lit`). A wall of many small light things (skulls) has to give
   up its own contrast or he is lost in front of it (`bones`' `soft`), and lamps on it want a wide reach; pale figures on a painted wall need a dark ground.
@@ -358,7 +359,15 @@ session gives you.
   What moves is `src/leafair.js` over the pack `leafair` (moonflowers that open to him, flytraps, the beam engine, butterflies, petals, fireflies,
   bees), listed by `live()`. A short cream line on a shelf's outer
   edge is the mason's own: he lifts that edge a step, and lamplit stone is already at its last tone. `edges` here takes it back to one step over
-  the stone beside it; the other areas still have a few, 5 to 11 px long. With it the far half is done: the Armoury (`armoury-remake`, the first Claude's) is all that lies between the two.
+  the stone beside it; the other areas still have a few, 5 to 11 px long. With it the far half was done, and only the Armoury lay between the two.
+  And the Armoury, branch `armoury-remake`: with it **every area of the castle is painted** (`tools/art/castle/armoury.mjs`; its arms in
+  `armswork.mjs`). Steel in ranks: `W.bay(K, x0, x1, top, foot, kind)` gives a bay of the vault to one kind of arms, with a gap where one was taken and
+  not brought back; `W.suit` stands the knights' own figures up empty (a niche's a step darker and `mute`, so a foe reads before it); `W.crate` is
+  the rack the living one is built like; `W.manual` paints a drill in red on plaster (the Wall Kick's, over its relic). One wheel of swords in the
+  whole area, in the Arms Gallery: elsewhere a captured standard (`taken`) or the clean shape one left (`ghost`). Blue rails up an iron wall mean the
+  Wall Kick. The Forge is dead until its scenario is won (`won` on its hearths, `air.cold` for hammer, bellows and ladle in `src/foundryair.js`).
+  The light that runs down the blades as he passes, and the two sparks in a visor behind his back, are `src/armsair.js`. Read a room's doors only after `r.at(0, 0)`
+  has built it.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square

@@ -14,6 +14,7 @@ import { TILE, ROOMS } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, link, AREA, CastleRoom, occ, K as cell, cellsOf } from '../castle.js';
 import { kit } from '../areakit.js';
 import { stairKit } from '../stairs.js';
+import { stormSky } from '../castlesky.js';
 
 const STONE = ['#b9c4d6', '#8f98b5', '#6a7095', '#353558', '#24223f'];   // the stairs' treads and strings: blue-grey ashlar
 const OAK = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];      // a timber room's flights
@@ -131,7 +132,7 @@ const ROOM = {
   armoury_4c(r, K) {
     A(K, 'forge_floor', 'sooty_rafters', 'sooty_brick', OAK); K.air(1, 2, 118, 47);
     K.solid(1, 23, 70, 27).solid(106, 23, 118, 24);   // the charcoal loft over the smithy's vault; the font's landing
-    K.air(29, 0, 34, 1).up(12, 22, 21);   // one flight up the loft's back wall to the range's trap
+    K.air(29, 0, 34, 1).up(12, 22, 21).plat(33, 34, 2);   // one flight up the loft's back wall to the range's trap
     // the hearth hall, open to the roof: the charging gantry from the loft's end to the font's door; one long flight
     // down from the loft's end onto the hearth's dais (a slab over the floor, so its foot stands over a drop), and a
     // short one from the dais down to the floor
@@ -142,7 +143,7 @@ const ROOM = {
       .prop('charcoal_heap', 6, 23).prop('charcoal_heap', 50, 23).prop('forge_bellows', 64, 23).prop('ingot_stack', 94, 48).prop('slack_tub', 30, 48).prop('extras/ex_soot_licks', 40, 38).prop('extras/ex_spark_fan', 20, 48)
       .prop('extras/ex_cracked_flag', 52, 48).prop('tongs_rack', 8, 44).prop('file_rack', 56, 18);
     K.hang('large/hung_brazier', 84, 2).hang('large/rafter_gear', 104, 2);
-    K.candles(23, 40, 66, 110); K.candles(48, 6, 76);
+    K.candles(23, 40, 66, 110); K.candles(48, 17, 76);
     K.ent('chest', 108, 48, { item: 'gold', id: r.id });
     K.ent('brazier', 14, 48, { kindle: true }).ent('brazier', 68, 48, { kindle: true }).ent('brazier', 60, 23, { kindle: true });
     K.foe('furnace', 44, 48);   // at the smithy's stove, alone: the first
@@ -171,7 +172,7 @@ const ROOM = {
   // cart, one long flight up along the racks to the postern's trap.
   armoury_45(r, K) {
     A(K, 'plank_floor', 'joists_boards', 'oak_strap', OAK); K.air(1, 2, 38, 22).solid(36, 2, 38, 6);
-    K.air(29, 0, 34, 1).up(14, 22, 21);   // one long flight up along the racks to the hatch: its floor ends at the end wall
+    K.air(29, 0, 34, 1).up(13, 22, 21).plat(34, 35, 2);   // one long flight up along the racks to the hatch: its floor ends at the end wall
     K.wall('oak_strap', 0, 0, 39, 24, 0.7).band('bow_racks', 1, 38, 23, { dim: 0.45 });
     K.prop('bolt_crates', 15, 23).prop('practice_bows', 12, 18).prop('arrowhead_rack', 6, 18).prop('quiver_bar', 14, 9, { at: 'top' }).prop('extras/ex_lamp_oil_stain', 30, 23);
     K.candles(23, 4);
@@ -289,7 +290,7 @@ const ROOM = {
     K.prop('large/knight_statue', 32, 48).prop('large/dais_standard', 20, 23).prop('large/stone_lion', 6, 48).prop('large/battle_map_table', 60, 48).prop('bgobj/greatwindow', 56, 40, { dim: 0.3 })
       .prop('large/company_banner_wall', 10, 40);
     K.hang('large/wheel_chandelier', 56, 2);
-    K.candles(23, 4, 20); K.candles(48, 14, 74);
+    K.candles(23, 16, 20); K.candles(48, 14, 74);
     K.ent('save', 12, 23, { id: r.id });
   },
   // The Powder Hoist: the well the powder came up by, from the arms gallery to the castellans' passage; a loading
@@ -317,7 +318,10 @@ const DRESS = {
     .prop('extras/ex_spear_collar_post', 7, K.H - 2).prop('extras/ex_spear_collar_post', K.W - 8, K.H - 2).hang('large/wheel_chandelier', 26, 2).hang('large/wheel_chandelier', K.W - 26, 2),
 };
 
+const OPEN = { armoury_49: { up: 40, moon: { fx: 0.62, y: 108 }, clear: 1 } };   // the hoarding: the storm in every gap of its boards
 export function buildArmoury(r) {
+  if (r.kind !== 'boss') r.noPlate = true;   // every room but the lords' is painted whole (tools/art/castle/armoury.mjs)
+  if (OPEN[r.id]) { r.outdoor = true; r.wsky = stormSky({ near: false, ...OPEN[r.id] }); if (OPEN[r.id].clear) r.wsky.night = 'woods_nightA'; if (OPEN[r.id].clear) r.wsky.L = r.wsky.L.filter((l) => !/veil|banks/.test(l.s || '')); }
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
