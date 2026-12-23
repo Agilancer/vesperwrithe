@@ -116,14 +116,14 @@ function play() {
   const man = (q) => [() => (q() ? [q().x, A.y - 72] : [A.x + A.d * 60, A.y - 60]), () => (q() ? [q().x - 13, A.y - 67, 26, 28] : null)];
   Object.assign(cast, { S: { ...STRAKER, lean: east ? 0.62 : 0.38 }, V: L.manCast(...man(() => Q.man), { lean: 0.5 }), V2: L.manCast(...man(() => Q.two), { lean: 0.5 }),
     H: { ...L.headCast(Q, () => { const [x, y] = headAt(), [mx, my] = L.mouthOf(x, y, !east); return [mx - A.d * 4, my - 26]; }), side: east ? 'left' : 'right' }, G: { ...L.GRIBB, at: () => (A.lamp ? [A.lamp.x, A.y - 84] : [A.x + A.d * 150, A.y - 60]) } });
-  film(flat(A.S.script(kit())), { duck: A.S.duck ?? 0.34, quick: true, solid: true, tick, cast, end: done, camera: (C) => { const bw = (C.bars * 16) / G.view.k, band = G.wh - 2 * bw, big = Q.head > 0.4 && C.last === 'H' && band < 280; return [A.x + A.d * A.mid, big ? headAt()[1] + 76 + band : A.y + 46, 0.05]; } });
+  film(flat(A.S.script(kit())), { duck: A.S.duck ?? 0.34, quick: true, solid: true, tick, cast, end: done, passed: settle, camera: (C) => { const bw = (C.bars * 16) / G.view.k, band = G.wh - 2 * bw, big = Q.head > 0.4 && C.last === 'H' && band < 280; return [A.x + A.d * A.mid, big ? headAt()[1] + 76 + band : A.y + 46, 0.05]; } });
 }
 const flat = (l) => l.flatMap((q) => (!q ? [] : Array.isArray(q) && (Array.isArray(q[0]) || !q.length) ? flat(q) : [q]));   // (a step of the kit's may be two or three)
 function castOf(a) { const o = a.o, C = CAST[o.as || o.f] || (o.foe ? foeVoice(o.foe) : {}), tall = o.tall || C.tall || (a.e && a.e.fam ? 58 : 64); return { ...C, ...(o.name ? { name: o.name } : {}), ...(o.voice ? { voice: o.voice } : {}), at: () => [a.x, a.y - tall], head: () => (a.on || a.ent ? [a.x - 11, a.y - tall + 3, 22, 24] : null), jaw: (k) => { if (a.e && k > 5) a.nod = 3; } }; }
 // passed over with MENU: everyone is where the scene would have left him, and as it would have left him; those who were going are let go
 function settle() { for (const a of A.m.values()) { if (a.fall) { a.y = a.fall.y; a.fall = null; } if (a.to !== null && !a.gone) { a.x = a.to; a.to = null; if (a.end) a.face = a.end; if (a.clip === 'walk' || a.clip === a.gait) setClip(a, a.then); } if (a.once === 'hold') { a.once = null; a.still = a.lie = true; } } }
-function done(C) {
-  if (!A || A.state !== 'play') return; A.state = 'done'; A.back = A.T + 1800; if (C && C.skipped) settle(); if (A.sign && !G.banner) { G.banner = A.sign; G.banner.t = 0; } G.player.pose = null; A.burn = 0; const Q = A.Q, s = G.save, p = G.player; for (const m of [Q.man, Q.two]) if (m) m.dead = true; Q.big = 0; Q.tear = 0; for (const a of A.m.values()) { a.said = false; a.greeted = true; if (a.ent) a.ent.met = true; }
+function done() {
+  if (!A || A.state !== 'play') return; A.state = 'done'; A.back = A.T + 1800; if (A.sign && !G.banner) { G.banner = A.sign; G.banner.t = 0; } G.player.pose = null; A.burn = 0; const Q = A.Q, s = G.save, p = G.player; for (const m of [Q.man, Q.two]) if (m) m.dead = true; Q.big = 0; Q.tear = 0; for (const a of A.m.values()) { a.said = false; a.greeted = true; if (a.ent) a.ent.met = true; }
   G.enemies = [...A.rest, ...G.enemies]; A.rest = []; for (const k of A.freed) loose(A.m.get(k)); if (A.freed.length) G.graceT = Math.max(G.graceT || 0, G.tick + 40); for (const q of A.off) { q.e = null; q.armed = false; q.wait = 0; } G.slots.push(...A.off); A.off = [];
   (s.loreSeen = s.loreSeen || {})['sc_' + A.S.id] = 1; if (A.S.give) A.S.give(s, { found, grant }); if (TRY === A.S) TRY = null; p.safe = [p.x, p.y]; storeSave();
 }

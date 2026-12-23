@@ -56,9 +56,9 @@ export function filmTick() {
   else if (s[0] === 'say') tickSay(C, s, any);
 }
 function skip(C) {
-  hush(C); C.skipping = C.skipped = true; sfx('tick'); mum(true);
+  hush(C); C.skipping = true; sfx('tick'); mum(true);
   while (C.i < C.steps.length) { const s = step(C); if (s && s[0] === 'mark') { next(C); break; } if (s && (s[0] === 'do' || (s[0] === 'say' && s[3]))) { if (s[0] === 'do') { if (C.t === 0 || true) s[1](C); } else { if (s[3].on && !(C.t > 0)) s[3].on(C); if (s[3].off) s[3].off(C); } if (G.cine !== C) { mum(false); return; } } if (s && s[0] === 'walk' && G.player) { G.player.vx = 0; if (s[3]) G.player.x = typeof s[1] === 'function' ? s[1](C) : s[1]; } next(C); }
-  mum(false); C.skipping = false; C.t = 0;
+  mum(false); C.skipping = false; C.t = 0; if (C.o.passed) C.o.passed(C);   // (passed: everything was passed over; set right whoever was on his way somewhere)
 }
 const VOWEL = /[AEIOUY]/;
 function tickSay(C, st, any) {
