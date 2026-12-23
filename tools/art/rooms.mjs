@@ -16,6 +16,7 @@ export const PAINTERS = {
   oubliette: () => import('./castle/oubliette.mjs'),
   ramparts: () => import('./castle/ramparts.mjs'),
   observatory: () => import('./castle/observatory.mjs'),
+  clock: () => import('./castle/clock.mjs'),
   library: () => import('./castle/library.mjs'),
   cloister: () => import('./castle/cloister.mjs'),
   undercroft: () => import('./castle/undercroft.mjs'),
