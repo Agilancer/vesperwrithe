@@ -45,6 +45,7 @@
 // bone resists to 22): slam 25, heave 24, rake 24, a splinter 10, a dead hand 22, a token of the answer 19; no five of
 // them end him. His blade: 7 on bone, 22 on the fallen skull.
 import { WEAPONS } from '../arms.js';
+import { layerBit } from '../layerbit.js';
 const TILE = 16;
 const SH = 96, SHY = -266, NECKY = -300, LEANK = 0.06, HUM = 190, FORE = 176, PIECE = 30, REACH = HUM + FORE - 4;
 const name = (s, n) => Array.from({ length: n }, (_, i) => s + i);
@@ -222,9 +223,7 @@ export default {
     if (!e.jawGone) F.drawFrame(ctx, e, JAW[e.look + 1], nx + e.look * 2, ny - 8 + Math.round(e.jaw), false);
     F.drawFrame(ctx, e, SKULL[e.look + 1][e.fire + 1], nx, ny, false);
     // the galleries in front of it: their boards laid back over the torso
-    const art = G.art && G.art.img && G.art.img.tiles;
-    if (art && !e.dying) for (const q of e.plats) { const x0 = q.x0 * TILE, w = (q.x1 - q.x0 + 1) * TILE, y0 = q.y * TILE, h = 22;
-      for (let i = Math.floor(x0 / 1024); i <= Math.floor((x0 + w - 1) / 1024) && i < art.length; i++) { const a = Math.max(x0, i * 1024), b = Math.min(x0 + w, (i + 1) * 1024); ctx.drawImage(art[i], a - i * 1024, y0, b - a, h, Math.round(a - cx), Math.round(y0 - cy), b - a, h); } }
+    if (!e.dying) for (const q of e.plats) layerBit(ctx, G.art, 'tiles', q.x0 * TILE, q.y * TILE, (q.x1 - q.x0 + 1) * TILE, 22, cx, cy);
     F.drawFrame(ctx, e, e.wide ? 'heap_1' : 'heap_0', bx, e.floor + 4 - cy + Math.round(e.heapDown || 0), false);
     if (clip) ctx.restore();
     // the dead clawing up out of the earth, and the shadow of a fist that is coming down (set dark once it stops over him)

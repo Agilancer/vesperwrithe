@@ -223,16 +223,13 @@ const ROOM = {
   },
 };
 // The small rooms the castle's plan fills itself (the fonts, the wayrings, the Slide's cell, the secrets): their own layout, the
-// vault brought down over them. The Warden's court keeps its old stone (its fight is src/bosses/cloister.js, another's work).
+// vault brought down over them. The Warden's court is its painter's (its fight is src/bosses/cloister.js).
 const lowVault = (r, K, y) => { for (let x = 1; x < K.W - 1; x++) for (let j = 2; j <= y; j++) if (r.at(x, j) === T.AIR) r.set(x, j, T.SOLID); };
-const COURT = (K) => K.skin('mossy_weeps', 'stair_bronze_nosing', 'ribbed_vault_bay', 1).wall('belgian_black', 0, 0, K.W - 1, K.H - 1, 0.7).band('apse_arcade', 1, K.W - 2, K.H - 2, { dim: 0.46 }).platKind('acanthus_corbels')
-    .prop('bgobj/rose_window', K.W / 2, 13, { dim: 0.3 }).prop('extras/col_acanthus', 5, K.H - 2).prop('extras/col_acanthus', K.W - 5, K.H - 2, { flip: true })
-    .prop('extras/col_banded', 23, K.H - 2).prop('extras/col_banded', K.W - 31, K.H - 2).prop('extras/brazier_coals', 16.5, K.H - 2).prop('extras/brazier_coals', K.W - 7.5, K.H - 2);
 
 export function buildCloister(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
-  buildRoom(r); const K = kit(r); if (r.kind === 'boss') return COURT(K);
+  buildRoom(r); const K = kit(r); if (r.kind === 'boss') { r.noPlate = true; return over(r, { fx: 0.5, y: 74, up: 40 }); }
   r.noPlate = true; lowVault(r, K, r.kind === 'secret' ? 5 : 4); over(r, { fx: 0.4 + 0.02 * (r.id.charCodeAt(r.id.length - 1) % 9), y: 66, up: 40 });
   if (r.id === 'cloister_ad') for (const e of r.ents) if (e.type === 'candle' && e.x < 260) e.x = 33 * TILE + 8;   // (not by the fire: what a candle lights and what a hearth lights do not meet well)
 }

@@ -18,8 +18,7 @@ import { buildRoom, shellOf, cutLinks, AREA, CastleRoom, occ, K as cell, cellsOf
 import { kit } from '../areakit.js';
 import { stormSky } from '../castlesky.js';
 
-const HALL = ['#b07e66', '#8a5a55', '#683f48', '#4a2a3c', '#321c30'];   // the stairs' treads and strings: the hall's rose ashlar
-const LIP = 'turret_landing', INK = '#0c0a10';
+const LIP = 'turret_landing';
 // the storm over the castle and the city under it: through the windows of a room that has a roof, or out on the leads
 const over = (r, o = {}) => { r.wsky = stormSky({ up: 20, near: false, ...o }); }, night = (r, o = {}) => { r.outdoor = true; r.wsky = stormSky({ up: 20, moon: { fx: 0.68, y: 66 }, ...o }); };
 // the room laid out by hand; its doorways read as doorways (src/rooms.js flightAt) while its stairs are planned, then cut
@@ -265,16 +264,11 @@ const ROOM = {
     K.candles(23, 26, 38, 52, 66, 90, 104); K.candles(48, 12, 30, 52, 70, 101, 112);
   },
 };
-// The rooms are painted whole (tools/art/castle/keep.mjs); only the Seneschal's presence chamber, his arena, keeps its own boards
-// and lacquer from the old library.
-const arena = (K) => K.skin('red_lacquer', 'gold_inlay', 'coffered_bosses', 2, 0.28).fog(INK).tone(0.7, HALL).wall('red_lacquer', 0, 0, K.W - 1, K.H - 1, 0.72).band('damask_hangings', 1, K.W - 2, K.H - 2, { dim: 0.46 }).platKind('gilt_cornice')
-  .prop('extras/ex_marble_bell_column', 7, K.H - 2).prop('extras/ex_marble_bell_column', K.W - 8, K.H - 2);
-
+// The rooms are painted whole (tools/art/castle/keep.mjs), the presence chamber too: the Seneschal's, and his heralds'.
 export function buildKeep(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); open(r, K, () => f(r, K)); if (AFTER[r.id]) AFTER[r.id](); r.noPlate = true; return; }
-  buildRoom(r); if (r.kind === 'boss') { arena(kit(r)); return; }
-  r.noPlate = true; over(r);
+  buildRoom(r); r.noPlate = true; over(r);
 }
 
 // a room of the plan's own, set down with its own name (not the castle's running count, so no other room's name moves)

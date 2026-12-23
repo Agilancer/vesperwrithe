@@ -320,7 +320,7 @@ const DRESS = {
 
 const OPEN = { armoury_49: { up: 40, moon: { fx: 0.62, y: 108 }, clear: 1 } };   // the hoarding: the storm in every gap of its boards
 export function buildArmoury(r) {
-  if (r.kind !== 'boss') r.noPlate = true;   // every room but the lords' is painted whole (tools/art/castle/armoury.mjs)
+  r.noPlate = true;   // every room is painted whole (tools/art/castle/armoury.mjs)
   if (OPEN[r.id]) { r.outdoor = true; r.wsky = stormSky({ near: false, ...OPEN[r.id] }); if (OPEN[r.id].clear) r.wsky.night = 'woods_nightA'; if (OPEN[r.id].clear) r.wsky.L = r.wsky.L.filter((l) => !/veil|banks/.test(l.s || '')); }
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
