@@ -1,0 +1,65 @@
+// The gins as pure data (src/gins.js: the machines he rides and dodges): what each kind is where a room leaves it unsaid, and where
+// its decks, its weight and its foot stand at a tick. Node reads it too: tools/check_gins.mjs, tools/room_map.mjs.
+import { TILE, T } from './rooms.js';
+const { sin, cos, round, floor, min, max, PI } = Math, GRAV = 0.215, clamp = (v, a, b) => max(a, min(b, v));
+// what an area's gins are made of
+export const SKIN = {
+  woods: 'oak', bellmourn: 'oak', phobos: 'oak', barbican: 'oak', chainmarket: 'iron', cinder: 'iron', rookeries: 'oak', barracks: 'iron', boneyards: 'stone', wharf: 'oak', tanners: 'oak', magesrise: 'brass', dukesrow: 'gilt', approach: 'stone',
+  road: 'stone', hall: 'gilt', library: 'oak', cloister: 'stone', undercroft: 'oak', chapel: 'stone', stacks: 'oak', lab: 'iron', aqueduct: 'green', ossuary: 'stone', armoury: 'iron', conservatory: 'green', menagerie: 'oak', mirrors: 'gilt',
+  foundry: 'iron', clock: 'brass', observatory: 'brass', ramparts: 'stone', oubliette: 'iron', keep: 'gilt', spire: 'gilt',
+};
+const RIDE = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce']);
+export const rides = (k) => RIDE.has(k);
+// the vault over a point: the first masonry up from it, in px (the room's top if there is none)
+export function vaultOver(r, x, y) { const tx = floor(x / TILE); for (let ty = floor(y / TILE) - 1; ty > 0; ty--) if (r.at(tx, ty) === T.SOLID) return (ty + 1) * TILE; return 0; }
+const swingT = (len) => 2 * PI * Math.sqrt((len * TILE) / GRAV);
+
+// ---- a room's gins as they stand when he comes in (also for the checker and the room pictures: r need not be G.room)
+export function ginsOf(r) {
+  return (r.gins || []).map((d, i) => {
+    const g = { ...d, i, t: 0, s: 0, dip: 0, dv: 0, skin: d.skin || SKIN[r.theme] || SKIN[r.area] || 'iron', decks: [], ph: d.ph || 0 };
+    if (g.k === 'lift') { g.sp ??= 1; g.hold ??= 40; g.dx ??= 0; g.dy ??= 0; g.go = 0; const D = Math.hypot(g.dx, g.dy) * TILE; g.trav = max(1, round(D / g.sp)); g.T = 2 * (g.trav + g.hold); if (g.top === undefined && !g.raft && !g.rail) g.vault = [0, 1].map((k) => vaultOver(r, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE, min(g.y, g.y + g.dy) * TILE)); }
+    if (g.k === 'swing' || g.k === 'bob') { g.arc ??= g.k === 'swing' ? 32 : 38; g.w ??= 3; g.r = g.r ?? 13; g.T = g.T || round(swingT(g.len)); }
+    if (g.k === 'wheel') { g.r ??= 5; g.n ??= 4; g.w ??= 3; g.T ??= 720; g.dir ??= 1; }
+    if (g.k === 'scale') { g.w ??= 3; g.drop ??= 6; g.vault = [vaultOver(r, (g.x + g.w / 2) * TILE, g.y * TILE), vaultOver(r, (g.x2 + g.w / 2) * TILE, g.y2 * TILE)]; }
+    if (g.k === 'slab') { g.hold ??= 32; g.back ??= 240; g.st = Array.from({ length: g.w }, () => ({ t: 0, down: 0, y: 0, vy: 0 })); }
+    if (g.k === 'pane') { g.T ??= 260; g.on ??= 0.6; }
+    if (g.k === 'bounce') { g.w ??= 3; g.v ??= 7.4; g.sq = 0; }
+    if (g.k === 'jet') { g.dir ??= 'up'; g.len ??= 4; g.off ??= 95; g.tell ??= 32; g.on ??= 46; g.T = g.off + g.tell + g.on; if (!['steam', 'fire', 'frost', 'acid'].includes(g.stuff)) g.stuff = 'steam'; }
+    if (g.k === 'stakes') { g.off ??= 90; g.tell ??= 26; g.on ??= 44; g.T = g.off + g.tell + g.on; }
+    if (g.k === 'press') { g.w ??= 4; g.rest ??= 92; g.tell ??= 30; g.hold ??= 36; g.up ??= 60; g.T = g.rest + g.tell + 9 + g.hold + g.up; g.vault = vaultOver(r, (g.x + g.w / 2) * TILE, g.y0 * TILE - 40); }
+    if (g.k === 'darts') { g.dir ??= 1; g.every ??= 170; g.fly = []; }
+    if (g.k === 'roll') { g.dir ??= 1; g.every ??= 280; g.life ??= 520; g.run = []; g.stuff = g.stuff || (['oak', 'green'].includes(g.skin) ? 'barrel' : 'ball'); }
+    if (g.k === 'belt') g.v ??= 0.7;
+    if (g.k === 'draught') { g.w ??= 3; g.off ??= 0; g.on ??= 100; g.tell = g.off ? 26 : 0; g.T = g.off + g.tell + g.on; }
+    if (g.k === 'gust') { g.v ??= 0.8; g.off ??= 170; g.tell ??= 40; g.on ??= 70; g.T = g.off + g.tell + g.on; }
+    if (g.k === 'drop') { g.w ??= 5; g.st = 'hung'; g.oy = 0; g.vy = 0; g.vault = vaultOver(r, g.x * TILE, g.y * TILE - 24); }
+    if (g.T && g.ph) g.t = round(g.ph * g.T);
+    place(g, true); return g;
+  });
+}
+const ease = (u) => u * u * (3 - 2 * u);
+// how far along its way a lift is, 0 to 1 (its clock, or, where it waits for him, how far it has been let go)
+export const along = (g) => { if (g.wait) return ease(clamp(g.go / g.trav, 0, 1)); const t = g.t % g.T; return t < g.hold ? 0 : t < g.hold + g.trav ? ease((t - g.hold) / g.trav) : t < 2 * g.hold + g.trav ? 1 : 1 - ease((t - 2 * g.hold - g.trav) / g.trav); };
+// Where in its round a gin that comes and goes stands: ['off' | 'tell' | 'on', ticks into it]
+export function turnOf(g) { const t = g.t % g.T; return t < g.off ? ['off', t] : t < g.off + g.tell ? ['tell', t - g.off] : ['on', t - g.off - g.tell]; }
+// and a press: ['rest' | 'tell' | 'fall' | 'hold' | 'up', ticks into it], and how far down its foot is, 0 to 1
+export function pressOf(g) { let t = g.t % g.T; if (t < g.rest) return ['rest', t, 0]; t -= g.rest; if (t < g.tell) return ['tell', t, 0]; t -= g.tell; if (t < 9) return ['fall', t, ((t + 1) / 9) ** 2]; t -= 9; if (t < g.hold) return ['hold', t, 1]; t -= g.hold; return ['up', t, 1 - ease(t / g.up)]; }
+
+// the decks of a gin this tick: [{ x0, x1, y, dx, dy }]; dx, dy what each has moved since the last
+export function place(g, first) {
+  const was = g.decks, put = (x, y, w, on = true) => ({ x0: x, x1: x + w * TILE, y, on }); let D = [];
+  if (g.k === 'lift') { const u = along(g); D = [put((g.x + g.dx * u) * TILE, (g.y + g.dy * u) * TILE + g.dip + (g.raft ? round(sin(g.t * 0.05 + g.i) * 1.4) : 0), g.w)]; }
+  else if (g.k === 'swing') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; D = [put(g.x * TILE + L * sin(a) - (g.w * TILE) / 2, g.y * TILE + L * cos(a) + g.dip, g.w)]; }
+  else if (g.k === 'wheel') for (let k = 0; k < g.n; k++) { const a = g.dir * (2 * PI * g.t) / g.T + (2 * PI * k) / g.n - PI / 2; D.push(put(g.x * TILE + g.r * TILE * cos(a) - (g.w * TILE) / 2, g.y * TILE + g.r * TILE * sin(a), g.w)); }
+  else if (g.k === 'scale') D = [put(g.x * TILE, g.y * TILE + g.s, g.w), put(g.x2 * TILE, g.y2 * TILE - g.s, g.w)];
+  else if (g.k === 'slab') D = g.st.map((q, k) => put((g.x + k) * TILE, g.y * TILE, 1, !q.down));
+  else if (g.k === 'bounce') D = [put((g.x - g.w / 2) * TILE, g.y * TILE, g.w)];
+  else if (g.k === 'pane') D = [put(g.x * TILE, g.y * TILE, g.w, paneOf(g)[0] !== 'gone')];
+  if (g.k === 'bob') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; g.bx = g.x * TILE + L * sin(a); g.by = g.y * TILE + L * cos(a); }
+  for (let k = 0; k < D.length; k++) { const o = was[k]; D[k].dx = first || !o ? 0 : D[k].x0 - o.x0; D[k].dy = first || !o ? 0 : D[k].y - o.y; D[k].g = g; D[k].k = k; }
+  g.decks = D;
+}
+// a floor of light: ['there' | 'going' | 'gone' | 'coming', ticks into it]
+export function paneOf(g) { const t = g.t % g.T, on = round(g.T * g.on); return t < on - 44 ? ['there', t] : t < on ? ['going', t - on + 44] : t < g.T - 14 ? ['gone', t - on] : ['coming', t - g.T + 14]; }
+

@@ -1,0 +1,20 @@
+// rookeries: who stands in its rooms, and what moves in them (src/encounters/index.js). The rooms are in the order he meets them.
+export default {
+  rookeries_1: { why: 'nobody', foes: [] },
+  rookeries_2: { why: 'the post its design gave him, a guard before the prize, one on foot and one on the wing, a great one alone, a flock over the gap, a knot of the weak, a lone watch', foes: [['duskrend', 8, 23], ['roofrunner', 18, 31], ['snatcher', 29, 48], ['snatcher', 32, 48], ['snatcher', 37, 48], ['snatcher', 41, 23], ['roofrunner', 46, 17], ['roofrunner', 52, 14], ['knifeman', 54, 44], ['roofrunner', 58, 34], ['roofrunner', 64, 32], ['duskrend', 72, 48], ['duskrend', 88, 23], ['knifeman', 104, 48]] },
+  rookeries_5: { why: 'a guard before the prize, a lone watch, one on foot and one on the wing, a knot of the weak', foes: [['bravo', 19, 23], ['bravo', 31, 13], ['roofrunner', 65, 7], ['snatcher', 67, 17], ['bravo', 87, 23], ['snatcher', 93, 13], ['snatcher', 98, 13]] },
+  rookeries_4: { why: 'the post its design gave him, a lone watch, a great one alone, a pair that cover each other', foes: [['censerknight', 2, 23], ['bruiser', 13, 44], ['knifeman', 22, 23], ['bruiser', 28, 23], ['snatcher', 52, 19], ['censerknight', 54, 48]] },
+  rookeries_6: { why: 'a guard before the prize, a knot of the weak, a lone watch, a pair that cover each other', foes: [['watchman', 23, 21], ['watchman', 28, 16], ['snatcher', 36, 23], ['snatcher', 75, 23], ['snatcher', 80, 23], ['watchman', 97, 23], ['snatcher', 104, 19], ['watchman', 110, 23]] },
+  rookeries_7: { why: 'the post its design gave him, a lone watch, a great one alone', foes: [['rimeback', 13, 48], ['snatcher', 15, 23], ['snatcher', 23, 19], ['rimeback', 24, 73], ['snatcher', 27, 23], ['knifeman', 29, 39]] },
+  rookeries_d: { why: 'a rest', calm: 1, foes: [] },
+  rookeries_c: { why: 'a pair that cover each other', foes: [['watchman', 10, 23], ['bruiser', 16, 23]] },
+  rookeries_h: { why: 'nobody', foes: [] },
+  rookeries_b: { why: 'a rest', calm: 1, foes: [] },
+  rookeries_9: { why: 'a rest', calm: 1, foes: [] },
+  rookeries_8: { why: 'a flock over the gap, one on foot and one on the wing, a lone watch, a knot of the weak', foes: [['roofrunner', 14, 13], ['roofrunner', 24, 9], ['roofrunner', 30, 7], ['knifeman', 30, 23], ['bravo', 55, 17], ['knifeman', 94, 23], ['knifeman', 99, 23], ['knifeman', 102, 23]] },
+  rookeries_e: { why: 'a rest', calm: 1, foes: [] },
+  rookeries_a: { why: 'the calm before the lord', calm: 1, foes: [] },
+  rookeries_f: { why: 'nobody', foes: [] },
+  rookeries_3: { why: 'nobody', foes: [] },
+  rookeries_g: { why: 'nobody', foes: [] },
+};

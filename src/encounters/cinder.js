@@ -1,0 +1,20 @@
+// cinder: who stands in its rooms, and what moves in them (src/encounters/index.js). The rooms are in the order he meets them.
+export default {
+  cinder_1: { why: 'nobody', foes: [] },
+  cinder_2: { why: 'the post its design gave him, a guard before the prize, one on foot and one on the wing, a lone watch, a flock over the gap, a great one alone, a pair that cover each other, a bow over the lane', foes: [['pyrebrand', 9, 48], ['burnt', 20, 36], ['burnt', 30, 23], ['pyrebrand', 44, 48], ['roofrunner', 62, 18], ['roofrunner', 63, 34], ['pitchlobber', 64, 44], ['burnt', 67, 23], ['burnt', 69, 48], ['pyrebrand', 72, 48], ['pitchlobber', 84, 23], ['burnt', 90, 23], ['roofrunner', 98, 16], ['roofrunner', 104, 17]] },
+  cinder_j: { why: 'a rest', calm: 1, foes: [] },
+  cinder_7: { why: 'the post its design gave him, a pair that cover each other, a knot of the weak, a bow over the lane', foes: [['burnt', 19, 19], ['knifeman', 33, 23], ['knifeman', 38, 23], ['emberadept', 58, 16], ['knifeman', 65, 23], ['knifeman', 70, 23], ['knifeman', 96, 17]] },
+  cinder_5: { why: 'one on foot and one on the wing', foes: [['knifeman', 14, 23]] },
+  cinder_4: { why: 'a knot of the weak', foes: [['knifeman', 31, 23], ['knifeman', 36, 23], ['knifeman', 39, 23]] },
+  cinder_f: { why: 'the post its design gave him, a guard before the prize, a great one alone, a pair that cover each other, a knot of the weak, a lone watch, a bow over the lane', foes: [['burnt', 4, 73], ['pitchlobber', 7, 94], ['pitchlobber', 9, 23], ['slagmane', 9, 61], ['emberadept', 11, 73], ['burnt', 12, 98], ['burnt', 16, 23], ['burnt', 17, 98], ['knifeman', 19, 73], ['burnt', 22, 48], ['slagmane', 24, 98], ['pitchlobber', 29, 48], ['burnt', 35, 23], ['burnt', 38, 73], ['pitchlobber', 42, 23], ['emberadept', 43, 73], ['emberadept', 43, 98], ['slagmane', 48, 48], ['knifeman', 55, 23], ['knifeman', 58, 23], ['slagmane', 58, 73], ['burnt', 64, 48], ['knifeman', 70, 36], ['knifeman', 71, 48], ['burnt', 77, 48]] },
+  cinder_l: { why: 'a rest', calm: 1, foes: [] },
+  cinder_n: { why: 'nobody', foes: [] },
+  cinder_m: { why: 'nobody', foes: [] },
+  cinder_c: { why: 'a lone watch, a pair that cover each other', foes: [['burnt', 13, 23], ['knifeman', 28, 17]] },
+  cinder_6: { why: 'one on foot and one on the wing, a knot of the weak, a bow over the lane, a pair that cover each other, a flock over the gap, a lone watch', foes: [['snatcher', 34, 48], ['snatcher', 56, 36], ['roofrunner', 77, 18], ['roofrunner', 92, 42], ['emberadept', 95, 24], ['roofrunner', 98, 40], ['snatcher', 100, 28], ['snatcher', 128, 48], ['snatcher', 133, 48], ['snatcher', 136, 48], ['burnt', 145, 23]] },
+  cinder_h: { why: 'a rest', calm: 1, foes: [] },
+  cinder_k: { why: 'a rest', calm: 1, foes: [] },
+  cinder_3: { why: 'a rest', calm: 1, foes: [] },
+  cinder_o: { why: 'nobody', foes: [] },
+  cinder_i: { why: 'the calm before the lord', calm: 1, foes: [] },
+};

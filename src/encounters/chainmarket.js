@@ -1,0 +1,21 @@
+// chainmarket: who stands in its rooms, and what moves in them (src/encounters/index.js). The rooms are in the order he meets them.
+export default {
+  chainmarket_1: { why: 'nobody', foes: [] },
+  chainmarket_2: { why: 'one on foot and one on the wing, a flock over the gap, a great one alone, a pair that cover each other, a lone watch', foes: [['cestusknight', 18, 23], ['roofrunner', 18, 41], ['roofrunner', 30, 40], ['roofrunner', 38, 31], ['snatcher', 43, 36], ['watchman', 52, 48], ['snatcher', 59, 48], ['watchman', 70, 24], ['roofrunner', 80, 15], ['watchman', 115, 24], ['roofrunner', 120, 18], ['snatcher', 128, 48], ['roofrunner', 133, 43], ['cestusknight', 143, 23]] },
+  chainmarket_d: { why: 'the post its design gave him, a knot of the weak, one on foot and one on the wing, a pair that cover each other', foes: [['snatcher', 3, 73], ['snatcher', 8, 36], ['snatcher', 8, 73], ['roofrunner', 11, 42], ['snatcher', 11, 73], ['watchman', 16, 48], ['watchman', 25, 73], ['watchman', 29, 48]] },
+  chainmarket_h: { why: 'a rest', calm: 1, foes: [] },
+  chainmarket_6: { why: 'a lone watch, a pair that cover each other', foes: [['blinker', 15, 23], ['blinker', 18, 36], ['watchman', 20, 23], ['blinker', 23, 48]] },
+  chainmarket_a: { why: 'a guard before the prize, a knot of the weak, a lone watch', foes: [['snatcher', 20, 23], ['snatcher', 25, 23], ['snatcher', 40, 23], ['snatcher', 56, 23], ['snatcher', 59, 23], ['snatcher', 64, 23], ['knifeman', 81, 15], ['snatcher', 91, 20], ['snatcher', 94, 20]] },
+  chainmarket_5: { why: 'the post its design gave him', foes: [['redsword', 27, 23]] },
+  chainmarket_m: { why: 'nobody', foes: [] },
+  chainmarket_3: { why: 'the post its design gave him, a pair that cover each other', foes: [['watchman', 12, 23], ['watchman', 17, 23], ['chainback', 23, 23]] },
+  chainmarket_k: { why: 'nobody', foes: [] },
+  chainmarket_9: { why: 'a guard before the prize, a pair that cover each other', foes: [['watchman', 17, 23], ['watchman', 46, 23], ['chainman', 53, 23], ['watchman', 71, 48]] },
+  chainmarket_g: { why: 'a rest', calm: 1, foes: [] },
+  chainmarket_i: { why: 'a rest', calm: 1, foes: [] },
+  chainmarket_l: { why: 'nobody', foes: [] },
+  chainmarket_4: { why: 'nobody', foes: [] },
+  chainmarket_e: { why: 'a rest', calm: 1, foes: [] },
+  chainmarket_j: { why: 'a rest', calm: 1, foes: [] },
+  chainmarket_f: { why: 'the calm before the lord', calm: 1, foes: [] },
+};

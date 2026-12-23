@@ -87,9 +87,9 @@ Foes evenly spaced. A formation copied from the room before. A foe on the tile h
 
 ## 4. The encounter book (`src/encounters/`)
 
-`src/muster.js` stands the foes of every room by these laws (it reads the room's floors, perches, stairs, gaps and ways in, and picks from the room's own
-kinds). **A room worth more is written by hand** in `src/encounters/<area>.js`, one line a room, and the book is laid over the room once its own code
-has built it:
+Every room has its line in `src/encounters/<area>.js`, and what stands there is what the game stands: the book is laid over the room once its own code has
+built it (`src/encounters/index.js`). A first draft of every line was made by `node tools/muster.mjs` from the room's floors, perches, stairs and ways in; a line whose
+`why` still reads like a list ("a lone watch, a bow over the lane") is that draft and is to be **written again by hand**. The old `garrison()` fills only a room with no line.
 
 ```js
 export default {
@@ -100,7 +100,7 @@ export default {
 ```
 
 - `why` one line: the verb and why these foes stand there. `foes` replaces every foe of the room (`[kind, column, row he stands on, { opt }]`; a flier's row is
-  where he flies, a hanging one's the soffit). Leave `foes` out and the muster stands them. `gins`: section 5. `calm: 1` a rest.
+  where he flies, a hanging one's the soffit). Leave `foes` out and the room keeps its own code's. `gins`: section 5. `calm: 1` a rest.
 - `grid(r, K)` changes the room's tiles (`K` is the kit of `src/areakit.js`: `air solid plat up down`); it runs before the stairs are planned. Whatever
   it does must be drawn as the room's own masonry, so keep it simple: cut a gap, add a sill, a pier, a gallery. A room **painted whole** must be baked again
   (`node tools/bake_rooms.mjs <room>`); then `node tools/bake_stairs.mjs --write`.
