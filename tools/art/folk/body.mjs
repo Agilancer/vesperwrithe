@@ -90,7 +90,7 @@ export function drawLeg(V, g, L, far, o) {
 
 // an arm. o: { S sleeve (mat), kind: 'full' | 'rolled' | 'wide' | 'puff' (trim its bands, cuff its cuff), skin (mat), cuff (mat), trim (colour of a cuff's edge),
 // hand ramp, shape, under (mat of a shirt cuff), cape: { S (mat), hem (colour), l } a mantle's fall over the sleeve,
-// plate: (mat) an armoured arm, plateOnly: the pauldron alone (plateK its size), strap: (mat) a band of hide at the wrist }
+// plate: (mat) an armoured arm, plateOnly: the pauldron alone (plateK its size, plateDy let down by so much), strap: (mat) a band of hide at the wrist }
 export function drawArm(V, g, A, far, o) {
   const B = g.B, k = B.arm, z0 = A.z, d2 = sub(A.hand, A.el), dl = len(d2) || 1, u = [d2[0] / dl, d2[1] / dl], fr = !!o.front, dk = far && !fr ? -1 : 0, zb = o.z || 0;
   const zs = far ? (fr ? [z0 + 3, 7.5 + zb, 9.5 + zb] : [z0, z0 - 0.6, z0 + 1]) : [z0, z0 + 2.6 + zb * 0.5, z0 + 2.8 + zb], sh = [...A.sh, zs[0]], el = [...A.el, zs[1]], gr = far ? G.armF : G.armN, S = o.S, cut = (q) => lum(q) + (far ? -0.04 : 0.04);
@@ -120,7 +120,7 @@ export function drawArm(V, g, A, far, o) {
   }
   if (o.cape) { const c = o.cape, cu = sub(A.el, A.sh), cl = len(cu) || 1, L = c.l || 6.2, ce = [A.sh[0] + cu[0] / cl * L, A.sh[1] + cu[1] / cl * L, lerp(zs[0], zs[1], 0.66) + 0.5], cs = [A.sh[0], A.sh[1] - 0.2, zs[0] + 0.3], w = c.w || 4.35;
     V.tube([cs, ce], [w * k - 0.35, w * k], (q) => { const rag = c.rag ? (Math.floor((q.s + 2) * 2.4) & 1) * 0.12 : 0; if (rag && q.q > 0.9) return 0; return q.q > 0.84 - rag && c.hem ? c.hem[far && !fr ? 1 : cut(q) > 0.45 ? 3 : 2] : q.q > 0.72 - rag ? c.S(cut(q), dk - 1) : c.S(cut(q), dk); }, gr, { flat1: true }); }
-  if (o.plate) { const P = o.plate, cu = sub(A.el, A.sh), cl = len(cu) || 1, at = (l, zz = 0) => [A.sh[0] + cu[0] / cl * l, A.sh[1] + cu[1] / cl * l, lerp(zs[0], zs[1], clamp(l / cl)) + zz], gp = far ? G.plateF : G.plateN;
+  if (o.plate) { const P = o.plate, cu = sub(A.el, A.sh), cl = len(cu) || 1, py = o.plateDy || 0, at = (l, zz = 0) => [A.sh[0] + cu[0] / cl * l, A.sh[1] + cu[1] / cl * l + py, lerp(zs[0], zs[1], clamp(l / cl)) + zz], gp = far ? G.plateF : G.plateN;
     // a domed pauldron with a gilt edge and one lame under it, the cop at the elbow, the vambrace
     const pk = k * (o.plateK ?? 1), pl = o.plateK ?? 1;
     V.tube([at(3.4 * pl, 0.4), at(7.2 * pl, 0.4)], [3.9 * pk, 4 * pk], (q) => (q.q > 0.8 ? P(-1, dk) : P(lum(q) - 0.05, dk)), gp, { flat1: true });
