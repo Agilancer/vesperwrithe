@@ -6,7 +6,7 @@
 import { own, play, rest, begin, set, slow } from './_own.js';
 const NOTE = set('chorister', 'note', 4);
 export default own('chorister', {
-  ring: 'paper', fell: 'candle', lands: 'cloth', wide: 16, guard: { odds: 0.32, r: 60 },
+  ring: 'step', fell: 'candle', lands: 'step', wide: 16, guard: { odds: 0.32, r: 60 },
   each(e) { e.harmless = e.state === 'raise' || e.state === 'clap'; },
   ev(e, F, v, x, y) {
     if (v !== 'sing') return;

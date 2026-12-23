@@ -12,7 +12,7 @@ function swoop(e, F) {   // a curve from where it is, down through his chest and
   e.face = Math.sign(tx - e.x) || e.face; play(e, F, 'swoop'); F.sfx('dash');
 }
 export default own('duskbat', {
-  wide: 34, ring: 'flap', guard: { odds: 0.25, r: 60, cd: [260, 380] },
+  wide: 34, ring: 'swing', guard: { odds: 0.25, r: 60, cd: [260, 380] },
   init(e, F) { e.sd = Math.random() < 0.5 ? -1 : 1; e.ph = F.irnd(0, 60); e.cd = F.irnd(40, 90); if (e.spawned === 'ceiling' || e.placed) { e.x0 = e.x; e.y0 = e.y; play(e, F, 'hang'); e.tm = F.irnd(0, 10); } },
   each(e) { e.harmless = e.state === 'drill'; },   // going across, only the spindle itself hurts: a man bent low is under it
   shaken(e) { e.arc = null; },

@@ -57,18 +57,18 @@ const roost = (o = {}) => ({ y: 13.4, nod: 180, yaw: 74, wg: [82, -14], sp: 0.1,
 const TABLE = {
   hang: { loop: true, keys: [[30, { pod: 0, y: 5, shut: 1 }], [14, { pod: 0.5, y: 4.6, shut: 1 }], [30, { pod: 0, y: 5, shut: 1 }], [10, { pod: -0.8, y: 5 }]] },
   wake: { keys: [[6, { pod: 1, y: 4.6 }], [4, roost({ shut: 0, wg: [44, 20], sp: 0.7, mo: 0.6 })], [4, roost({ shut: 0, y: 11, wg: [6, 10], sp: 1, mo: 0.8 })], [5, { y: 9, nod: 90, yaw: 60, wg: [20, 6], sp: 0.9, mo: 1, ft: 1 }], [5, bt(2, { mo: 0.8 })]] },
-  idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, bt(i)]), sfx: { 3: 'flap' } },
+  idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, bt(i)]) },
   fly: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [3, bt(i, { yaw: 48, nod: 10 })]) },
   swoop: { loop: true, keys: [[4, dive()], [4, dive({ wg: [48, 12], sp: 0.75, y: 9.4, er: -18 })]] },
   // up on its beat with its mouth open, wings over its head: then down
   attack: { tell: [1, 'glint', 12, [0, -14, 10, 8]], keys: [[5, bt(3, { mo: 0.4 })], [5, bt(5, { mo: 0.8, y: 11 })], [4, bt(0, { mo: 1.2, y: 12, wg: [52, 68], ear: 0.8 })], [4, bt(0, { mo: 1.4, y: 13, wg: [62, 80], ear: 1 })], [6, dive({ y: 12 })]] },
   // it folds one wing round, then the other, and turns on the spot, faster; then the whole of it goes through the air like a spindle
-  wrap: { tell: [1, 'heavy', 30, [-8, -20, 16, 20]], sfx: { 0: 'flap', 3: 'dash', 6: 'dash' }, keys: [[4, { y: 10, cx: 0.6, wg: [-20, -40], sp: 0.7, shut: 1, ear: 0.6 }], ...[6, 5, 4, 3, 3, 3, 2, 2, 2].map((d, i) => [d, { y: 11, wrap: 0.01 + i * 0.7, roll: i * i * 1.2 }])] },
+  wrap: { tell: [1, 'heavy', 30, [-8, -20, 16, 20]], sfx: { 0: 'swing', 3: 'dash', 6: 'dash' }, keys: [[4, { y: 10, cx: 0.6, wg: [-20, -40], sp: 0.7, shut: 1, ear: 0.6 }], ...[6, 5, 4, 3, 3, 3, 2, 2, 2].map((d, i) => [d, { y: 11, wrap: 0.01 + i * 0.7, roll: i * i * 1.2 }])] },
   drill: { loop: true, hit: { 0: [-13, -16, 26, 10], 1: [-13, -16, 26, 10], 2: [-13, -16, 26, 10] }, keys: [0, 1, 2].map((i) => [2, { y: 11, wrap: 6 + i * 0.7, roll: 90 }]) },
   // it comes undone and flutters, giddy
   spill: { keys: [[4, { y: 10, wrap: 3, roll: 60 }], [5, bt(2, { nod: -30, mo: 1, shut: 1, lean: 20 })], [7, bt(4, { nod: -16, lean: -18, shut: 1, y: 8 })], [7, bt(0, { nod: -10, lean: 16, mo: 0.6, y: 7 })], [7, bt(3, { lean: -12, shut: 1, y: 7.6 })], [6, bt(5, { mo: 0.4 })]] },
   // both wings crossed before its face like a cloak held shut
-  guard: { sfx: { 0: 'flap' }, keys: [[4, { y: 9.6, cx: 0.6, wg: [-14, -30], sp: 0.8 }], [12, { y: 12.4, cx: 1, wg: [-34, -66], sp: 0.55, ear: 0.5, ft: 1 }], [12, { y: 11.8, cx: 1, wg: [-30, -62], sp: 0.55, ear: 0.6, ft: 1 }], [4, bt(3, { ear: 0.3 })]] },
+  guard: { sfx: { 0: 'swing' }, keys: [[4, { y: 9.6, cx: 0.6, wg: [-14, -30], sp: 0.8 }], [12, { y: 12.4, cx: 1, wg: [-34, -66], sp: 0.55, ear: 0.5, ft: 1 }], [12, { y: 11.8, cx: 1, wg: [-30, -62], sp: 0.55, ear: 0.6, ft: 1 }], [4, bt(3, { ear: 0.3 })]] },
   jolt: { keys: [[4, { y: 10, x: -2, cx: 1, wg: [-20, -48], sp: 0.7, ear: 1.4, lean: 14, ft: 1.4 }], [5, bt(2, { mo: 0.7, x: -1 })], [5, bt(4)]] },
   hurt: { keys: [[3, bt(0, { nod: -30, mo: 1.4, shut: 1, ear: 1.4, wg: [50, 20], lean: 16, y: 10 })], [5, bt(4, { nod: -14, mo: 0.8, shut: 1, lean: -10, wg: [-26, -70] })], [4, bt(1, { mo: 0.4 })]] },
   // the wings give; it comes down on its face with them spread out on the floor either side

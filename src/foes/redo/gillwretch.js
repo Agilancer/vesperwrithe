@@ -11,7 +11,7 @@ export default own('gillwretch', {
   each(e) { e.straight = e.state === 'slide'; e.harmless = e.state === 'slide' || e.state === 'beach'; },
   ev(e, F, v, x, y) {
     if (v !== 'spit') return; const p = F.p, g = 0.12, vx = e.face * 2.4, t = Math.max(12, Math.abs(p.x - x) / 2.4), vy = F.clamp((p.y - 24 - y) / t - (g * t) / 2, -5.4, 1.6);
-    F.shoot(e, { x, y, vx, vy, g, frames: [GLOB[dir8(vx, vy)]], dur: 4, r: 4, life: 150, parry: true, think: steer, onEnd: (s, F2) => { F2.debris(s.x, s.y, 4, WET); F2.sfx('drip'); } }); F.sfx('spit');
+    F.shoot(e, { x, y, vx, vy, g, frames: [GLOB[dir8(vx, vy)]], dur: 4, r: 4, life: 150, parry: true, think: steer, onEnd: (s, F2) => { F2.debris(s.x, s.y, 4, WET); F2.sfx('squelch'); } }); F.sfx('shot');
   },
   spit(e, F) { if (F.done(e)) rest(e, F, F.irnd(60, 84)); },
   crouch(e, F) { if (!F.done(e)) return; F.face(e); F.jump(e, 4.6, e.face * Math.min(2.6, Math.abs(F.dx(e)) / 26)); play(e, F, 'air'); F.sfx('jump'); },

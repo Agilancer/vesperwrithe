@@ -16,7 +16,7 @@ export default own('inkblot', {
   },
   attack(e, F) { if (F.done(e)) rest(e, F, F.irnd(80, 130)); },
   sink(e, F) { if (F.done(e)) { play(e, F, 'slide'); e.tox = F.p.x; } },
-  slide(e, F) { if (e.tm < 60) e.tox = F.p.x; const d = e.tox - e.x; e.face = Math.sign(d) || e.face; if (Math.abs(d) < 5 || e.tm > 110 || F.step(e, Math.sign(d) * Math.min(2, Math.abs(d)))) { play(e, F, 'boil'); F.rune(e.x, e.y, 30, { w: 20 }); } else if (e.tm % 14 === 0) F.sfx('drip'); },
+  slide(e, F) { if (e.tm < 60) e.tox = F.p.x; const d = e.tox - e.x; e.face = Math.sign(d) || e.face; if (Math.abs(d) < 5 || e.tm > 110 || F.step(e, Math.sign(d) * Math.min(2, Math.abs(d)))) { play(e, F, 'boil'); F.rune(e.x, e.y, 30, { w: 20 }); } else if (e.tm % 14 === 0) F.sfx('squelch'); },
   boil(e, F) { if (F.done(e)) { play(e, F, 'spout'); F.shake(2); } },
   spout(e, F) { if (F.done(e)) rest(e, F, F.irnd(90, 130)); },
   hop(e, F) { if (e.ground && e.tm > 4) rest(e, F); },

@@ -44,7 +44,7 @@ const TABLE = {
   idle: { loop: true, keys: [[12, { pts: inch(0.9), hd: 14 }], [8, { pts: inch(0.02), hd: -10 }], [10, { pts: inch(0.06), hd: -24, jaw: 0.6 }], [8, { pts: inch(0.98), hd: 4 }]] },
   walk: { loop: true, speed: 0.3, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, { pts: inch(i / 6 + 0.75), hd: i === 2 || i === 3 ? 26 : 8 }]) },
   // it rears, a lump goes up the length of it, and it spits
-  attack: { tell: [0, 'glint', 14, [8, -24, 8, 8]], ev: { 3: 'spit' }, pt: { 3: [12, -17] }, sfx: { 0: 'squelch', 3: 'spit' }, keys: [[6, { pts: rear(0.5), hd: -10, fat: (i) => (i === 3 ? 1.2 : 1) }], [6, { pts: rear(0.95, 1), hd: -34, jaw: 0.8, fat: (i) => (i === 5 ? 1.26 : 1) }], [4, { pts: rear(1.02, 1.4), hd: -30, jaw: 1.7, gob: 1.9, fat: (i) => (i === 7 ? 1.15 : 1) }], [4, { pts: rear(0.6, -0.6), hd: 4, jaw: 1.6 }], [8, { pts: rear(0.24), hd: 16, jaw: 0.4 }]] },
+  attack: { tell: [0, 'glint', 14, [8, -24, 8, 8]], ev: { 3: 'spit' }, pt: { 3: [12, -17] }, sfx: { 0: 'squelch', 3: 'shot' }, keys: [[6, { pts: rear(0.5), hd: -10, fat: (i) => (i === 3 ? 1.2 : 1) }], [6, { pts: rear(0.95, 1), hd: -34, jaw: 0.8, fat: (i) => (i === 5 ? 1.26 : 1) }], [4, { pts: rear(1.02, 1.4), hd: -30, jaw: 1.7, gob: 1.9, fat: (i) => (i === 7 ? 1.15 : 1) }], [4, { pts: rear(0.6, -0.6), hd: 4, jaw: 1.6 }], [8, { pts: rear(0.24), hd: 16, jaw: 0.4 }]] },
   // tail to jaw, a hoop; it rocks back, and rolls
   curl: { tell: [1, 'heavy', 28, [-8, -20, 16, 18]], sfx: { 0: 'squelch', 5: 'dash' }, keys: [[4, { pts: inch(0.22), hd: 60 }], [7, { pts: hoop(12, 7, 11.2), inn: 1, hd: 150 }], [6, { pts: hoop(-14), inn: 1, hd: 128 }], [7, { pts: hoop(-30), inn: 1, hd: 112, jaw: 0.6 }], [6, { pts: hoop(-36), inn: 1, hd: 106, jaw: 0.6 }], [3, { pts: hoop(10), inn: 1, hd: 152 }]] },
   roll: { loop: true, hit: Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [i, [-10, -19, 20, 17]])), keys: [0, 1, 2, 3, 4, 5].map((i) => [2, { pts: hoop(i * 60), inn: 1, hd: 142 + i * 60 }]) },
@@ -54,9 +54,9 @@ const TABLE = {
   guard: { sfx: { 0: 'squelch' }, keys: [[3, { pts: inch(0.16), hd: 60 }], ...[0, 1, 2].map((i) => [9, { tuckd: 1, pts: loaf(i & 1), fat: LOAF }]), [4, { pts: inch(0.1), hd: 20 }]] },
   jolt: { keys: [[4, { tuckd: 1, pts: loaf(2).map(([x, y]) => [x - 2.4, y]), fat: (k) => LOAF(k) * 1.05 }], [5, { pts: inch(0.2), hd: 50 }], [4, { pts: inch(0.02), hd: 10 }]] },
   // the silk comes out of its mouth and it turns itself in it
-  spin: { sfx: { 0: 'web', 2: 'web' }, keys: [[8, { pts: rear(0.7), hd: 120, silk: 0.3, jaw: 0.6 }], [8, { pts: inch(0.2), hd: 160, silk: 0.55, jaw: 0.6 }], [8, { pts: inch(0.25), hd: 90, silk: 0.8, jaw: 0.6 }], [8, { cocoon: 1, pts: [], w: -1 }]] },
+  spin: { sfx: { 0: 'shot', 2: 'shot' }, keys: [[8, { pts: rear(0.7), hd: 120, silk: 0.3, jaw: 0.6 }], [8, { pts: inch(0.2), hd: 160, silk: 0.55, jaw: 0.6 }], [8, { pts: inch(0.25), hd: 90, silk: 0.8, jaw: 0.6 }], [8, { cocoon: 1, pts: [], w: -1 }]] },
   cocoon: { loop: true, keys: [[20, { cocoon: 1, pts: [] }], [5, { cocoon: 1, pts: [], w: 0.6 }], [16, { cocoon: 1, pts: [] }], [5, { cocoon: 1, pts: [], w: -0.6 }]] },
-  hatch: { sfx: { 0: 'crack', 2: 'squelch' }, keys: [[6, { cocoon: 1, pts: [], w: 1, split: 0.1 }], [6, { cocoon: 1, pts: [], w: -1, split: 0.35 }], [6, { cocoon: 1, pts: [], split: 0.7 }], [8, { cocoon: 1, pts: [], w: 0.4, split: 1 }]] },
+  hatch: { sfx: { 0: 'knock', 2: 'squelch' }, keys: [[6, { cocoon: 1, pts: [], w: 1, split: 0.1 }], [6, { cocoon: 1, pts: [], w: -1, split: 0.35 }], [6, { cocoon: 1, pts: [], split: 0.7 }], [8, { cocoon: 1, pts: [], w: 0.4, split: 1 }]] },
   hurtC: { keys: [[4, { cocoon: 1, pts: [], w: -2.4 }], [5, { cocoon: 1, pts: [], w: 1.2 }]] },
   hurt: { keys: [[4, { pts: rear(1.1, 3), hd: -80, jaw: 1.6, drops: [[8, 20, 1]] }], [6, { pts: inch(0.2), hd: 40, jaw: 0.4 }]] },
   jump: { keys: [[5, { pts: inch(0.25), hd: 20 }], [6, { pts: inch(0.98).map(([x, y], i) => [x, y + i * 1.2 + 1]), hd: -26 }], [6, { pts: inch(0.04).map(([x, y], i) => [x, y + (N - i) * 1.1]), hd: 30 }]] },
