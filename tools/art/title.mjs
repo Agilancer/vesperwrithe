@@ -1,11 +1,13 @@
 // The title screen's own pictures (assets/title/*.png, drawn by src/title.js before anything else has loaded):
 // the owner's logo (tools/art/title/source.png: the name in gold blackletter under a cracked bell in black ironwork)
-// brought down to the game's pixel and onto the master ramps, a cold light for it to stand in, and banks of fog.
+// brought down to the game's pixel and onto the master ramps; and what stands behind it (tools/art/title/scene.mjs).
+// The cold light and the banks of fog the name used to stand in are the night the ending's words are read in (src/ending.js).
 //   node tools/art/title.mjs <out dir>   writes them alone, for a look
 import fs from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { Img, C, clamp, smooth, hash, fbm, bayer, rgb } from './px.mjs';
 import { ENV as E, HERO as H, INK } from './palette.mjs';
+import { bakeScene } from './title/scene.mjs';
 
 // ---- a plain PNG reader (8-bit RGB or RGBA, not interlaced): enough for the source picture
 function readPNG(file) {
@@ -66,6 +68,8 @@ export function logo(height) {
   const W = img.w, at = (x, y) => img.d[y * W + x], isIron = (c) => c === IRON[1] || c === IRON[2];
   // the iron's rim light: one cold line along the top of every bar and scroll (the light is above, behind the bell)
   { const d0 = img.d.slice(); for (let y = 1; y <= height; y++) for (let x = 1; x <= w; x++) if (isIron(d0[y * W + x]) && !(d0[(y - 1) * W + x] >>> 24)) img.d[y * W + x] = IRON[4]; }
+  // three grains of the bell's brown that the keying left on the iron beside it
+  if (height > 110) for (const [x, y] of [[186, 22], [187, 22], [187, 23], [187, 37], [188, 38], [189, 38]]) if (img.d[y * W + x] >>> 24) img.d[y * W + x] = IRON[1];
   // the crack in the bell, keyed by hand (source pixels): one kinked fissure right of centre from the shoulder to the
   // lip, a short branch leaving it on the big bell; dark, with the light on its right-hand edge
   const sx = (v) => Math.round((v - x0) / k) + 1, sy = (v) => Math.round((v - y0) / k) + 1, dark = WARM[0], edge = WARM[5];
@@ -92,6 +96,15 @@ export function logo(height) {
 export function lit(img) { const up = new Map(); for (const R of [WARM, IRON, PLUM]) R.forEach((c, i) => { if (!up.has(c)) up.set(c, R[Math.min(R.length - 1, i + 1)]); }); up.set(INK, INK); up.set(H.lining[0], H.lining[0]);   // the line round the letters takes no light
   const o = Img.from(img); o.recolor((c) => up.get(c) ?? c); return o; }
 
+// the bell of the big name by itself, so that it can swing when it tolls (src/title.js): everything joined to its middle that is
+// not iron, and what lies between its two sides on a row. Taken out and laid back it is the logo to the pixel
+export function bellOf(img) { const W = img.w, O = new Img(W, img.h), cx = 172, X0 = 152, X1 = 194, Y0 = 17, Y1 = 60, on = new Set(), st = [[cx, 40]], iron = new Set(IRON);
+  while (st.length) { const [x, y] = st.pop(), i = y * W + x; if (x < X0 || x > X1 || y < Y0 || y > Y1 || (y < 23 && Math.abs(x - cx) > 4) || (y < 41 && Math.abs(x - cx) > 14) || on.has(i) || !(img.d[i] >>> 24) || iron.has(img.d[i])) continue; on.add(i); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  for (let y = Y0; y <= Y1; y++) { let a = 1e9, b = -1; for (let x = X0; x <= X1; x++) if (on.has(y * W + x)) { a = Math.min(a, x); b = Math.max(b, x); } if (b < 0) continue;
+    const own = (e, d) => { let n = 0; while (n < 4 && img.d[y * W + e + d * (n + 1)] >>> 24) n++; return n < 4 ? n : 0; }; if (y > 23) { a -= own(a, -1); b += own(b, 1); }   // (its own dark edge goes with it, where there is air and not iron beyond)
+    for (let x = a; x <= b; x++) O.d[y * W + x] = img.d[y * W + x]; }
+  return O; }
+
 // ---- the cold light: a moon-teal bloom in dithered bands whose hot core sits behind the bell (HOT, in the picture),
 // its rim broken up into the night, and a few uneven beams falling from the bell down through the fog.
 const GLOW = [E.sky[2], E.sky[3], E.sky[4], E.ice[2], E.ice[3], E.ice[4]];
@@ -110,9 +123,7 @@ export function glow(w, h) { const img = new Img(w, h), [cx, cy] = HOT;
 // ---- fog. Each layer is a density field (lattice noise that wraps across, stretched level, bent by a slower field
 // so its skeins curl), and it is painted the way the art bible paints everything: hard-edged bands of tone, thin fog
 // dark at the rim and deeper fog lighter inside, with the light catching its upper side. No screen, no dither: a
-// screened fog over a dithered glow is static. Scraps too small to read as a cluster are dropped. Every layer is
-// painted twice from one field: in the night's tones, and `_lit` in moon teal; the game lays the lit one over the
-// dark one only where the light behind the bell reaches (`fog_mask`), so fog brightens as it drifts through it.
+// screened fog over a dithered glow is static. Scraps too small to read as a cluster are dropped.
 const lat = (x, y, s, px) => { const xi = Math.floor(x), yi = Math.floor(y), fx = smooth(x - xi), fy = smooth(y - yi), hv = (a, b) => hash(((a % px) + px) % px, b, s); return (hv(xi, yi) * (1 - fx) + hv(xi + 1, yi) * fx) * (1 - fy) + (hv(xi, yi + 1) * (1 - fx) + hv(xi + 1, yi + 1) * fx) * fy; };
 function field(w, h, seed, o) { const sx = o.sx, sy = o.sy, P = Math.max(1, Math.round(w / sx)), d = new Float32Array(w * h), warp = o.warp ?? 0.9;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = (x / w) * P, v = y / sy;
@@ -134,22 +145,11 @@ function bands(w, h, d, n, o) { const B = new Uint8Array(w * h), wrap = o.env !=
       if (cells.length >= MIN || !cnt.size) continue; const to = [...cnt.entries()].sort((p, q) => q[1] - p[1])[0][0]; for (const q of cells) B[q] = to; } }
   return B; }
 function mist(w, h, B, R) { const img = new Img(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const b = B[y * w + x]; if (b) img.px(x, y, R[b - 1]); } return img; }
-// where the light reaches: a ragged pool round the bell, longer along the beams, hard-edged like the fog it lights
-export function fogMask(w, h) { const img = new Img(w, h), [cx, cy] = HOT, ON = C('#ffffff');
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy, r = Math.hypot(dx / (w * 0.47), dy / (dy < 0 ? cy * 1.0 : (h - cy) * 0.98));
-    let ray = 0; if (dy > 4) { const a = Math.atan2(dx, dy); for (const [b, hw, st] of BEAMS) if (Math.abs(a - b) < hw) ray = Math.max(ray, st); }
-    const t = (0.62 - r) * 5 + ray * 0.5 * clamp(1.2 - r) + (fbm(x / 50, y / 26, 13, 2) - 0.5) * 1.6; if (t > 0) img.px(x, y, ON); }
-  return img; }
-const NIGHTFOG = { far: [E.sky[2], E.sky[3], E.sky[4]], mid: [E.sky[3], E.sky[4], E.sky[5]], near: [E.sky[4], E.sky[5], E.mist[1], E.sky[6]], front: [E.sky[5], E.mist[1], E.sky[6], E.mist[2]] };
-const LITFOG = { far: [E.ice[1], E.ice[2], E.ice[3]], mid: [E.ice[2], E.ice[3], E.ice[4]], near: [E.ice[2], E.ice[3], E.ice[4], E.ice[4]], front: [E.ice[3], E.ice[4], E.ice[4], E.ice[5]] };
-function fogs() { const out = {}, add = (name, w, h, seed, tone, o) => { const B = bands(w, h, field(w, h, seed, o), NIGHTFOG[tone].length, o); out[name] = mist(w, h, B, NIGHTFOG[tone]); out[name + '_lit'] = mist(w, h, B, LITFOG[tone]); };
+const NIGHTFOG = { far: [E.sky[2], E.sky[3], E.sky[4]], mid: [E.sky[3], E.sky[4], E.sky[5]], near: [E.sky[4], E.sky[5], E.mist[1], E.sky[6]] };
+function fogs() { const out = {}, add = (name, w, h, seed, tone, o) => { out[name] = mist(w, h, bands(w, h, field(w, h, seed, o), NIGHTFOG[tone].length, o), NIGHTFOG[tone]); };
   add('fog_far', 512, 150, 3, 'far', { sx: 170, sy: 30, dens: 0.52, env: 'band', min: 40 });
   add('fog_mid', 512, 120, 11, 'mid', { sx: 128, sy: 20, dens: 0.5, env: 'band', warp: 1.1, min: 30 });
-  add('fog_wisp', 512, 56, 41, 'front', { sx: 102, sy: 9, dens: 0.46, env: 'band', warp: 1.3, min: 20 });
   add('fog_near', 512, 96, 23, 'near', { sx: 128, sy: 22, dens: 0.62, env: 'floor', min: 30 });
-  add('bank_l', 200, 44, 5, 'front', { sx: 66, sy: 10, dens: 0.66, env: 'puff', warp: 1.2 });
-  add('bank_r', 176, 40, 17, 'front', { sx: 58, sy: 9, dens: 0.66, env: 'puff', warp: 1.2 });
-  add('bank_low', 240, 36, 29, 'front', { sx: 80, sy: 8, dens: 0.64, env: 'puff', warp: 1.2 });
   return out; }
 
 // a four-point glint in three sizes, for the gold
@@ -161,9 +161,8 @@ export const SIZES = { logo: 140, logo_s: 94 };   // the name alone before a but
 export function bakeTitle() {
   const big = logo(SIZES.logo), small = logo(SIZES.logo_s), g = glints();
   return {
-    logo: big, logo_lit: lit(big), logo_s: small, logo_s_lit: lit(small),
-    glow: glow(448, 250),
-    fog_mask: fogMask(448, 250), ...fogs(),
+    logo: big, logo_lit: lit(big), logo_bell: bellOf(big), logo_s: small, logo_s_lit: lit(small),
+    glow: glow(448, 250), ...fogs(), ...bakeScene(),
     glint0: g[0], glint1: g[1], glint2: g[2],
   };
 }

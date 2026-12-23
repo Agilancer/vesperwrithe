@@ -42,6 +42,8 @@ for (const [id, v] of Object.entries(L.LORDS)) onHis.push([`LORDS ${id}`, typeof
 for (const [id, v] of Object.entries(LOOK)) if (id.startsWith('ph_')) onHis.push([`relic look ${id}`, typeof v === 'string' ? v : JSON.stringify(v)]);
 for (const [id, v] of Object.entries(MECH)) for (const k of ['title', 'did', 'still']) if (v[k]) onHis.push([`relic deed ${id}`, v[k]]);
 { const { HEARTFONT_PACT } = await import('../src/shrines.js').catch(() => ({})); if (HEARTFONT_PACT) onHis.push(['the Heartfont slip', HEARTFONT_PACT]); else bad.push('the Heartfont slip could not be read'); }
+{ const { everyLine } = await import('../src/glower.js'), { sentence } = await import('../src/font.js'), all = everyLine(); ok(all.length > 20, 'Velscour has next to nothing to mutter on the title');   // what he mutters on the title: never of her, never that he is small, and short enough for his slip
+  for (const t of all) { onHis.push(['the title', t]); ok(t === t.toUpperCase() && t.length <= 50, `the title: too long a mutter, or not in capitals: ${t}`); ok(!/\b(SMALL|LITTLE|SHORT MAN|TINY|LENS|TALL)\b/.test(t), `the title: gives the lens away: ${t}`); for (const c of sentence(t)) ok(c === ' ' || hasGlyph(c, 'read'), `the title: no letter for "${c}" in ${t}`); } }
 for (const [w, t] of onHis) ok(!L.FORBIDDEN.test(String(t).toUpperCase()), `V and T: ${w} speaks of her: ${t}`);
 ok(L.FORBIDDEN.test('THE SACRED FLAME') && L.FORBIDDEN.test('TESSARIEL'), 'the V and T rule catches nothing');
 ok(L.PLAQUES.some((q) => !hisGround(q.room) && /TESSARIEL/.test(q.text)), 'Bellmourn keeps no word of Tessariel');
