@@ -9,7 +9,7 @@ const dir8 = (vx, vy) => ((Math.round((Math.atan2(vy, vx) / Math.PI) * 4) % 8) +
 export default own('grub', {
   ring: 'squelch', fell: 'squelch', guard: { odds: 0.28, r: 56 },
   init(e, F) { e.life = F.irnd(480, 760); },
-  each(e) { e.harmless = SPUN.test(e.state) || e.state === 'sprawl' || e.state === 'roll'; },   // (the roll strikes once, by itself)
+  each(e) { e.straight = e.state === 'roll'; e.harmless = SPUN.test(e.state) || e.state === 'sprawl' || e.state === 'roll'; },   // (the roll strikes once, by itself)
   ev(e, F, v, x, y) {
     if (v !== 'spit') return; const p = F.p, g = 0.18, dx = p.x - x, dy = p.y - 26 - y, t = Math.max(14, Math.abs(dx) / 2.4), vx = dx / t, vy = F.clamp(dy / t - (g * t) / 2, -6, 2);
     F.shoot(e, { x, y, vx, vy, g, frames: [GOB[dir8(vx, vy)]], dur: 4, r: 4, life: 120, parry: true, think: steer, onEnd: (s, F2) => { F2.debris(s.x, s.y, 4, ['#6c7a2c', '#a2ac4a', '#d2d47c']); F2.sfx('drip'); } });
@@ -34,7 +34,7 @@ export default own('grub', {
     if (e.t > e.life) { play(e, F, 'spin'); return; }
     if (e.cd <= 0) {
       if (e.ncd <= 0 && d > 26 && d < 140 && Math.abs(F.dy(e)) < 14 && F.p.onGround && begin(e, F, 'curl', 'melee', 170, F.irnd(460, 640))) return;
-      if (d > 24 && d < 150 && begin(e, F, 'attack', 'ranged')) return;
+      if (d < 150 && begin(e, F, 'attack', 'ranged')) return;
     }
     if (d > 36 && F.walk(e, 0.3)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
   },

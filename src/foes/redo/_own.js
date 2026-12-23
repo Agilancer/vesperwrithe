@@ -3,6 +3,7 @@
 // guard; what the creature does with its days is the table B:
 //   free(e, F)       what it does at liberty (idle, walk);  <state>(e, F) a state of its own; a state without one ends with its clip
 //   ev(e, F, name, x, y) -> true   what a key of a clip lets go;  each(e, F) every tick;  init, die, draw(ctx, e, sx, sy, F)
+//   size(e) -> [half width, height]  what it touches him with, if not its kind's w and h;  low(e) true: a flying kind that lies on the floor now
 //   shell(e, F) true: killed now it leaves no body (a cocoon)
 //   steady(e)        true: a blow that lands does not shake it now;  open(e, a) true: this blow goes through its guard though it is light
 //   guard: { odds, r, cd: [lo, hi], hold }   swung at from r px in front it may guard; the clip is `guard`, a turned blow plays `jolt`
@@ -35,13 +36,14 @@ function run(e, F, B) {
   const g = an.go && an.go[i]; if (g && F.step(e, e.face * g)) e.bump = 1;
   if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i], Math.ceil(F.st(e).atk * (an.dmg || 1)))) e.hd = true;
 }
-function boxes(e, F) {
-  Object.defineProperty(e, 'box', { configurable: true, set() {}, get() { if (e.dying) return null; const an = F.an(e), b = an && an.body && an.body[F.frame(e)]; return b ? [e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2], e.y + b[1], b[2], b[3]] : null; } });
-  Object.defineProperty(e, 'tbox', { configurable: true, set() {}, get() { const s = F.st(e); return [e.x - s.w, e.y - s.h, s.w * 2, s.h]; } });
+function boxes(e, F, B) {
+  Object.defineProperty(e, 'box', { configurable: true, set() {}, get() { if (e.dying) return null; const an = F.an(e), b = an && an.body && an.body[F.frame(e)]; if (!b) return null; const up = b[1] > -20 && b[1] + b[3] > -3 && (F.st(e).fly ? B.low && B.low(e) : e.ground !== false) ? b[1] + 20 : 0;   // on the floor it is never lower than his low slash comes down to
+    return [e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2], e.y + b[1] - up, b[2], b[3] + up]; } });
+  Object.defineProperty(e, 'tbox', { configurable: true, set() {}, get() { const s = F.st(e), [w, h] = B.size ? B.size(e) : [s.w, s.h]; return [e.x - w, e.y - h, w * 2, h]; } });
 }
 export const own = (kind, B, stats = {}, more = {}) => ({
   kind, stats: { drill: 1, ...stats }, ...more,
-  init(e, F) { boxes(e, F); e.cd = F.irnd(30, 80); e.ncd = F.irnd(180, 380); e.gcd = F.irnd(40, 120); e.kb = 0; rest(e, F); if (B.init) B.init(e, F); },
+  init(e, F) { boxes(e, F, B); e.cd = F.irnd(30, 80); e.ncd = F.irnd(180, 380); e.gcd = F.irnd(40, 120); e.kb = 0; rest(e, F); if (B.init) B.init(e, F); },
   think(e, F) {
     if (!F.an(e)) return; const air = F.st(e).fly; e.tm = (e.tm || 0) + 1; e.hs = 0;
     for (const c of ['ncd', 'gcd', 'cornered']) if (e[c] > 0) e[c]--;

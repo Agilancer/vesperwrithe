@@ -5,12 +5,12 @@
 //   guard   it goes slack and the blade sinks into it: one light blow is swallowed, and does not split it
 // Its clips go by its size: idle2, idle1, idle0 (e.suf, which _own.js sets behind every clip's name).
 import { own, play, rest, begin, ahead, goes } from './_own.js';
-const SPRING = [2.6, 3.2, 3.8], REACH = [0, 26, 38], FLOW = [0, 11, 16];
+const SPRING = [2.6, 3.2, 3.8], REACH = [0, 26, 38], FLOW = [0, 11, 16], WIDE = [[6, 20], [9, 20], [13, 22]];
 const size = (e, z) => { e.sz = z; e.suf = String(z); };
 function spring(e, F, vy, vx) { F.jump(e, vy, vx); e.landed = false; play(e, F, 'air'); }
 export default own('slime', {
   ring: 'squelch', fell: 'squelch', lands: 'squelch', wide: 20, guard: { odds: 0.28, r: 60 },
-  may: (e) => e.sz > 0,
+  may: (e) => e.sz > 0, size: (e) => WIDE[e.sz ?? 2],
   init(e, F) { size(e, e.sz ?? 2); rest(e, F); },
   each(e) { e.harmless = e.state === 'topple'; },   // fallen, only the fall itself hurts
   crouch(e, F) { if (!F.done(e)) return; e.leapt = 1; F.face(e); spring(e, F, SPRING[e.sz], F.clamp(F.dx(e) / 30, -2.4, 2.4)); },

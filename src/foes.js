@@ -342,8 +342,9 @@ function stepRaw(e, dx, mayDrop = false) {
 }
 // a body of its own side just ahead on its floor while it runs at him: the nimble (or a runner at speed) go over it, a
 // hop clean over its back; the rest are stopped by it (1, as by a wall) rather than walk through it. null: the way is clear
+// (e.straight: a charge that must not turn into a hop: it runs on, to a wall or a drop)
 function passBody(e, dx) {
-  if (!dx || !e.ground || e.mv || e.boss || !e.fam || NOPUSH_F[e.fam] || fst(e).fly || Math.abs(dx) < 0.3) return null; const s = Math.sign(dx);
+  if (!dx || !e.ground || e.mv || e.boss || e.straight || !e.fam || NOPUSH_F[e.fam] || fst(e).fly || Math.abs(dx) < 0.3) return null; const s = Math.sign(dx);
   if (Math.sign(G.player.x - e.x) !== s) return null;
   for (const o of G.enemies) {
     if (o === e || o.dead || o.dying || o.asleep || o.boss || (o.fam && (o.ground === false || fst(o).fly || NOPUSH_F[o.fam])) || o.placedStill) continue;
@@ -359,7 +360,7 @@ function passBody(e, dx) {
 const climbOf = (e, st) => st.climb ?? (F.agile(e) ? 56 : F.style(e) === 'heavy' ? 36 : 46);   // (a one-way floor, jumped up through, is reached 14 px higher)
 // walking at him (not away), near enough to be after him, a body that moves on its own feet
 function pursuing(e, dx) {
-  if (e.mv || !e.ground || e.boss || e.noNav || NOPUSH_F[e.fam] || (e.navT ?? 0) > G.tick) return false; const st = fst(e); if (st.fly) return false;
+  if (e.mv || !e.ground || e.boss || e.noNav || e.straight || NOPUSH_F[e.fam] || (e.navT ?? 0) > G.tick) return false; const st = fst(e); if (st.fly) return false;
   const pdx = G.player.x - e.x; return !G.player.dead && Math.sign(dx) === Math.sign(pdx) && Math.abs(pdx) < 320 && Math.abs(F.dy(e)) < 220;
 }
 // the way on from a failed step r (1 a wall, 2 an edge): a ledge climbed, a gap jumped, or the drop down to him

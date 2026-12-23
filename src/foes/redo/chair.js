@@ -6,7 +6,7 @@
 import { own, play, rest, begin } from './_own.js';
 export default own('chair', {
   ring: 'knock', fell: 'door', lands: 'door', wide: 18, guard: { odds: 0.3, r: 66 },
-  each(e) { e.harmless = e.state === 'gallop' || e.state === 'skid'; },   // (the charge strikes once, by itself)
+  each(e) { e.straight = e.state === 'gallop'; e.harmless = e.state === 'gallop' || e.state === 'skid'; },   // (the charge strikes once, by itself)
   ev(e, F, v) { if (v === 'stamp') { F.sfx('thud'); F.shake(2); F.spawnFx('dust', e.x + e.face * 16, e.y); } },
   buck(e, F) { if (F.done(e)) rest(e, F, F.irnd(24, 54)); },
   // too close to run at him: it scuttles backward first, its face to him
@@ -19,7 +19,7 @@ export default own('chair', {
   skid(e, F) { if (F.done(e)) rest(e, F, F.irnd(60, 100)); },
   free(e, F) {
     const d = Math.abs(F.dx(e)); F.face(e); if (!e.ground) return;
-    if (e.cd <= 0 && e.ncd <= 0 && d < 170 && Math.abs(F.dy(e)) < 14 && F.p.onGround && F.seen(e) && begin(e, F, d > 64 ? 'scrape' : 'walk', 'melee', 220, F.irnd(520, 740))) { if (d <= 64) e.state = 'back'; return; }
+    if (e.cd <= 0 && e.ncd <= 0 && d < 170 && Math.abs(F.dy(e)) < 14 && F.p.onGround && F.seen(e) && begin(e, F, d > 64 ? 'scrape' : 'back', 'melee', 220, F.irnd(520, 740))) return;
     if (d < 32) { if (e.anim !== 'idle') F.anim(e, 'idle'); if (e.cd <= 0 && Math.abs(F.dy(e)) < 50) begin(e, F, 'buck'); return; }
     if (F.walk(e, 0.6)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
   },
