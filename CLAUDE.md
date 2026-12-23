@@ -125,7 +125,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   finished room (a turret's winders, a plank ladder) as a stair, as tight to the old footprint as fits. A new room's
   `vice()` or `ladder()` is turned into a stair by that pass: lay the hatch's lip and let it. Keep Gallowswood climbs on
   their branches (`keepLadders` in `src/woods.js`). The pass also skips set pieces and boss arenas.
-  Run `node tools/check_woods.mjs` to verify every branch still supports the player.
+  Run `node tools/check_woods.mjs` to verify every branch still supports the player and can be SEEN: he walks across the
+  front of a tree's bole, so a limb is rooted on its face (`limbPic` in `tools/art/woods_grove.mjs`: `ROOT`), its mossy lit back
+  runs unbroken from end to end of the way, and nothing (leaves, reeds, a higher limb's foot) is laid over it. A bough of a new
+  length or root needs its entry in both `REACH` tables and a bake (`node tools/bake_woods.mjs tiles`).
   The planner's choices are baked into `src/stairplans.js` (a room reads them when it is built instead of searching,
   which stalled its entry): after changing a room or the planner, run `node tools/bake_stairs.mjs --write` and commit
   the table; `node tools/bake_stairs.mjs` must report 0 faults.
