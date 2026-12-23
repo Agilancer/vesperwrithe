@@ -17,7 +17,7 @@ export default own('inkshade', {
   // it comes level with him to write, and then it is still
   strike(e, F) { e.vx *= 0.8; if (F.frame(e) < 2 && e.at < 14) { e.vy = F.clamp(((e.goal ?? e.y) - e.y) * 0.16, -2, 2); F.move(e); } else slow(e, F, 0.6); if (F.done(e)) rest(e, F, F.irnd(80, 130)); },
   free(e, F) {
-    const p = F.p, d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); hover(e, F, 110, 20, 0.04, 0.8);
+    const p = F.p, d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); hover(e, F, e.ncd <= 0 && e.cd < 40 ? 82 : 110, 20, 0.04, 0.8);   // it drifts in when it has a line to write
     if (e.cd > 0 || !F.seen(e, 4)) return;
     if (e.ncd <= 0 && d > 30 && d < 96 && dy < 26 && p.onGround && !F.solid(e.x, p.y - 4) && begin(e, F, 'strike', 'ranged', 220, F.irnd(480, 720))) { e.goal = p.y; return; }
     if (d < 200) begin(e, F, 'flick', 'ranged');
