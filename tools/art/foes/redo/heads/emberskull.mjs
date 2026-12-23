@@ -21,8 +21,8 @@ export function paint(st, f, p) {
   if (e) for (const z of [2.6, -2.6]) c.dot(b, [5, -4.6, z], e > 1 ? [[0, 0, FIRE[4]], [-1, 0, FIRE[3]], [1, 0, FIRE[3]], [0, -1, FIRE[2]], [0, 1, FIRE[2]]] : [[0, 0, FIRE[3]], [1, 0, FIRE[2]]], 1);
   if (p.throat) c.body({ f: egg([5.2, 1.6, 0], [2.6 + p.throat * 0.7, 1.3 + p.throat * 0.7, 2.6]), at, turn: [T[0], T[1] + (p.open || 0) * 0.45, T[2]], mid: [5.2, 1.6, 0], r: 4.6, R: [FIRE[2], FIRE[2], FIRE[3], FIRE[3], FIRE[4], FIRE[5]], th: STUFF.wet, ao: 0, shade: 0, ghost: 1, id: 3 });
   const bk = c.bake({ gap: 2.8 }), { box } = bk;
-  // wrapped, the skull shows through as darker fire: its sockets and jaw nearly black in it, its brow and cheek a step down
-  if (p.wrap >= 0.9) { wrap(p.wrap); st.part((L) => { const { img, x0, y0 } = bk; for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const q = img.d[y * img.w + x]; if (!q) continue; const i = BONE.indexOf(q), n = DARK.includes(q) ? 0 : i < 0 ? (FIRE.includes(q) ? 9 : 0) : i < 2 ? 1 : i < 3 ? 2 : i < 4 ? 3 : -1; if (n >= 0) L.px(x0 + x, y0 + y, n === 9 ? FIRE[5] : FIRE[n]); } }); }
+  // wrapped, the skull shows through as darker fire: one solid mass two steps down from the flame about it, its socket and the line of its jaw nearly black
+  if (p.wrap >= 0.9) { wrap(p.wrap); st.part((L) => { const { img, x0, y0 } = bk; for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const q = img.d[y * img.w + x]; if (!q) continue; const i = BONE.indexOf(q), n = DARK.includes(q) ? 0 : i < 0 ? (FIRE.includes(q) ? 9 : 0) : i < 3 ? 1 : 2; L.px(x0 + x, y0 + y, n === 9 ? FIRE[5] : FIRE[n]); } }); }
   return { body: box, keep: (q) => FIRE.includes(q) };
 }
 // tongues that stream the way they are blown: a root, a length, a width, and a bend that runs up them

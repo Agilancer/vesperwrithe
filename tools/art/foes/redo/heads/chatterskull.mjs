@@ -10,15 +10,14 @@ const muzzle = join(1.6, box([5, -0.9, 0], [2.6, 2, 2.6], 1.4));
 const brow = pair(bar([5.6, -7.2, 0.8], [3, -7, 4.6], 1.2, 1));
 export const skull = cut(0.5, join(1.2, cran, cheek, muzzle, brow), pair(egg([5.7, -4.5, 2.7], [3, 2.6, 2.15])), set(slab([[-1, 1.4], [0, -1.6], [1, 1.4]], 3, 0.3), [8.4, -2.4, 0], [90]));
 export const jaw = join(1.2, pair(bar([0, 0, 4], [0.6, 3, 3.8], 1.2, 1.3)), pair(bar([0.6, 3, 3.8], [6, 3.6, 1.6], 1.3, 1.4)), bar([6, 3.7, -1.6], [6, 3.7, 1.6], 1.5), box([5.6, 2.4, 0], [1.6, 1, 2.4], 0.8));
-const TOP = lathe3([[-13.6, 0.1], [-13, 3], [-11.4, 5.6], [-9, 7], [-6.4, 7.3], [-4.6, 6.6], [-2.6, 6.8], [-0.6, 5.9], [1.2, 5.2], [3.4, 5], [4.7, 4.1], [5, 0.1]]);
+const TOP = lathe3([[-13.4, 0.1], [-12.8, 3], [-11.2, 5.5], [-9, 6.8], [-6.6, 7], [-5.4, 6.7], [-3.4, 6.6], [-1.8, 6.4], [0, 5.7], [2, 5.5], [3.8, 5.2], [4.7, 4.3], [5, 0.1]]);
 // p: [x, y] the hinge from the feet; nod, yaw, lean; open: the jaw, degrees; eye 0 dark .. 3 blazing; pr: the pair of them pressed
 export function paint(st, f, p) {
   const c = clay(st), T = [p.yaw ?? 50, p.nod ?? 0, p.lean ?? 6], at = [p.x || 0, -(p.y ?? 4.6), 0], e = p.eye ?? 1;
   // spun fast there is no face to see: the skull is a top, its sockets one dark band with the cold light run out along it, its teeth another
   if (p.sm) {
     c.body({ f: TOP, at, turn: [0, (p.nod || 0) * 1.6, p.lean ?? 6], mid: [0, -4.6, 0], r: 11, R: BONE, th: STUFF.bone, id: 1, ramps: [DARK, SOUL], tone: ({ x, y, z }) => { const w = Math.atan2(z, x) + p.sm * 2.4;
-      if (y > -6.1 && y < -3) return Math.abs(y + 4.6) < 0.62 && S(w) > -0.35 ? { c: SOUL[S(w) > 0.6 ? 5 : S(w) > 0.1 ? 4 : 2] } : { R: DARK, d: -1 }; if (y > 0.5 && y < 1.6) return { R: DARK, d: -1 };
-      const q = S(w + y * 0.9); return Math.abs(((y + 40) % 2.6) - 1.3) < 0.55 && q > 0.1 ? (q > 0.7 ? -2 : -1) : 0; } });
+      if (y > -5.5 && y < -3.3) return Math.abs(y + 4.4) < 0.62 && S(w) > -0.35 ? { c: SOUL[S(w) > 0.6 ? 5 : S(w) > 0.1 ? 4 : 2] } : { c: DARK[S(w) > -0.6 ? 0 : 1] }; return y > 0.7 && y < 1.6 && S(w) > -0.7 ? { c: DARK[1] } : 0; } });
     const { box } = c.bake({ gap: 2.6 }); return { body: box, keep: (q) => SOUL.includes(q) };
   }
   const suture = ({ x, y, z, v }) => { if (x > 6.4 && y > -3.9 && y < -1.2 && Math.abs(z) < 1.1) return { R: DARK, d: -1 }; if (Math.hypot((x - 5.7) / 3, (y + 4.5) / 2.6, (Math.abs(z) - 2.7) / 2.15) < 1.04) return { R: DARK, d: -1 }; const w = -2.6 + S(y * 2.1) * 0.7; return Math.abs(x - w) < 0.4 && y < -5 ? -1 : 0; };

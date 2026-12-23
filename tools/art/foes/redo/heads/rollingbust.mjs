@@ -20,14 +20,15 @@ const CURL = []; for (let i = 0; i < 5; i++) for (let j = -2; j <= 2; j++) { con
 const hair0 = join(0.15, egg([-1.9, -10.8, 0], [5.4, 5.2, 4.8]), ...CURL.filter(([x, y]) => x < 3.8 && (y < -11.4 || x < -1.8)).map((q) => ball(q, 2.05)));
 // a curled beard from the ear down round the jaw, cut as the hair is
 const BC = []; for (const z of [-1, 1]) for (const q of [[0.3, -6.2, 4.3], [1.2, -3.8, 4], [3.2, -2.6, 2.9], [5.3, -2.6, 1.3]]) BC.push([q[0], q[1], q[2] * z]); BC.push([4.6, -1.2, 0]);
-const beard0 = join(0.3, egg([3.2, -3.4, 0], [2.6, 2, 2.8]), ...BC.map((q) => ball(q, 1.75)));
+const TASH = pair(bar([6.1, -5.9, 0.5], [4.4, -4.5, 2.9], 1.05, 0.6)), POINT = bar([4.2, -2, 0], [5.8, 1.7, 0], 1.7, 0.5);
+const beard0 = join(0.3, egg([3.2, -3.4, 0], [2.6, 2, 2.8]), ...BC.map((q) => ball(q, 1.6)), TASH, POINT);
 // where one curl meets the next it is cut deep; its crown catches the light
 const curly = (L) => ({ x, y, z }) => { const X = x / HK, Y = (y + HO) / HK, Z = z / HK; let a = 99, b = 99; for (const q of L) { const d = Math.hypot(X - q[0], Y - q[1], Z - q[2]); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return b - a < 0.5 ? -2 : a < 1.7 ? 1 : 0; };
 // the laurel: pointed leaves laid along the head from the nape to the brow, two rows, each leaf tipped forward
 const LEAF = []; for (let i = 0; i < 6; i++) { const t = i / 5, a = lerp(0.3, 2.75, t), x = -1.4 + Math.cos(a) * 5.9, z = S(a) * 5.4, y = -12.6 + t * 3.4; LEAF.push([[x, y, z], [x * 1.16 - S(a) * 0.4 + 0.9, y - 4.3, z * 1.2]]); }
 const BAND = LEAF.slice(1).map(([u], i) => bar(LEAF[i][0], u, 0.75));
 const laurel0 = pair(join(0.15, ...BAND, ...LEAF.map(([u, v]) => bar(u, v, 1.25, 0.3))));
-const leafy = ({ x, y, z }) => { const X = x / HK, Y = (y + HO) / HK, Z = Math.abs(z / HK); let a = 99, b = 99, k = 0; LEAF.forEach(([u, v], i) => { const d = bar(u, v, 0.1)(X, Y, Z); if (d < a) { b = a; a = d; k = i; } else if (d < b) b = d; }); return b - a < 0.34 ? -2 : k & 1 ? 0 : 1; };
+const leafy = ({ x, y, z }) => { const X = x / HK, Y = (y + HO) / HK, Z = Math.abs(z / HK); let a = 99, b = 99, k = 0; LEAF.forEach(([u, v], i) => { const d = bar(u, v, 0.1)(X, Y, Z); if (d < a) { b = a; a = d; k = i; } else if (d < b) b = d; }); const v = LEAF[k][1]; return b - a < 0.34 ? -2 : Math.hypot(X - v[0], Y - v[1], Z - v[2]) < 1.5 ? 1 : k & 1 ? -2 : -1; };
 const beard = HD(beard0), face = HD(face0), hair = HD(join(0.3, hair0, ear0)), laurel = HD(laurel0), eyeAt = ({ x, y, z }) => { const k = HK; return Math.hypot((x / k - 5.4) / 1.3, ((y + HO) / k + 9.2) / 1, (Math.abs(z / k) - 1.95) / 1.25); };
 // p: [x, y] its middle from the feet; roll: degrees it has rolled (+ forward); yaw; hy, hn: the head's own turn and nod; eye: lit
 export function paint(st, f, p) {
@@ -38,8 +39,9 @@ export function paint(st, f, p) {
   c.body({ f: cloak, at, turn: TC, mid: [0, 4, 0], r: 14.6, R: MB, d: 1, th: STUFF.stone, id: 3 });
   const b = c.body({ f: face, at, turn: T, mid: [1, -14.5, 0], r: 13, R: MB, th: STUFF.bone, id: 4, tone: (q) => (eyeAt(q) < 1.12 ? (e ? { c: EYE[e > 1 ? 4 : 3] } : -3) : 0), ramps: [EYE] });
   if (!p.back) for (const z of [-1.3, 0, 1.3]) c.dot(b, [6.4, -4.9 * HK - HO, z], MB[2], 1.4);
+  if (!p.back && !e) c.dot(b, [6.6, -9.1 * HK - HO, 2 * HK], [[-1, 0, MB[0]], [0, 0, MB[0]], [-1, 1, MB[0]], [0, 1, MB[1]]], 2.4);
   c.body({ f: hair, at, turn: T, mid: [-1.6, -16, 0], r: 12.5, R: MB, d: 0, th: STUFF.stone, id: 5, tone: curly(CURL) });
-  c.body({ f: beard, at, turn: T, mid: [2.6, -6, 0], r: 8, R: MB, d: 0, th: STUFF.stone, id: 5, tone: curly(BC) });
+  c.body({ f: beard, at, turn: T, mid: [2.6, -6, 0], r: 8, R: MB, d: -1, th: STUFF.stone, id: 5, tone: (q) => { const X = q.x / HK, Y = (q.y + HO) / HK, Z = q.z / HK; return TASH(X, Y, Z) < 0.35 ? 1 : POINT(X, Y, Z) < 0.3 ? 0 : curly(BC)(q); } });
   c.body({ f: laurel, at, turn: T, mid: [-1.4, -17, 0], r: 13.5, R: GD, th: STUFF.metal, id: 6, tone: leafy });
   c.body({ f: egg([2, 0.6, 9.8], [2.8, 2.8, 1.8]), at, turn: TC, mid: [2, 0.6, 9.8], r: 3.2, R: GD, th: STUFF.metal, id: 7, tone: ({ x, y }) => (Math.hypot(x - 2.2, y - 0.8) < 1.25 ? { c: EYE[3] } : 0), ramps: [EYE] });
   const { box } = c.bake({ gap: 3 });
