@@ -14,6 +14,7 @@ import { TILE, ROOMS } from '../rooms.js';
 import { buildRoom, shellOf, cutLinks, link, AREA, CastleRoom, occ, K as cell, cellsOf } from '../castle.js';
 import { kit } from '../areakit.js';
 import { stairKit } from '../stairs.js';
+import { stormSky } from '../castlesky.js';
 
 const STONE = ['#b9c4d6', '#8f98b5', '#6a7095', '#353558', '#24223f'];   // the stairs' treads and strings: blue-grey ashlar
 const OAK = ['#b3824a', '#8a5a30', '#653c22', '#45271a', '#2b1814'];      // a timber room's flights
@@ -317,7 +318,10 @@ const DRESS = {
     .prop('extras/ex_spear_collar_post', 7, K.H - 2).prop('extras/ex_spear_collar_post', K.W - 8, K.H - 2).hang('large/wheel_chandelier', 26, 2).hang('large/wheel_chandelier', K.W - 26, 2),
 };
 
+const OPEN = { armoury_49: { up: 40, moon: { fx: 0.62, y: 108 } } };   // the hoarding: the storm in every gap of its boards
 export function buildArmoury(r) {
+  if (r.kind !== 'boss') r.noPlate = true;   // every room but the lords' is painted whole (tools/art/castle/armoury.mjs)
+  if (OPEN[r.id]) { r.outdoor = true; r.wsky = stormSky({ near: false, ...OPEN[r.id] }); }
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
   buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r);
