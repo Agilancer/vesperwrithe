@@ -22,6 +22,10 @@
 //   beams   [x, y0, y1, w, n]  the moon coming in at a window of n lights, w across, x its middle: it falls slantwise from y0 to the
 //                             floor at y1, and the dust shows as it drifts through ([..., s, ink]: how far it leans for each px it falls, 0.62 to the
 //                             left; under 0 to the right; and its colour)
+//   behind  as falls, but behind the masonry he walks on, not before it
+//   under   as behind, but gone behind what turns there too
+//   turns   [x, y, name, cols, n, every]  a wheel that turns behind it: a sheet of the lazy sky pictures (its room's sky lists it in `also`)
+//   caustics  [x, y, w, h, k]  bare wall over a water that throws its light up on it (src/deepwater.js)
 //   gale, beast   the storm over the outer wall (src/stormair.js)
 //   wells, orrery, held, arcs, motes, glints   what the mages' wards do (src/wardair.js)
 //   masque  [x, y, w, h]      a tall glass on a ballroom's wall, x its middle and y its foot: couples go by in it, waltzing, who are
@@ -34,10 +38,11 @@ import { G } from './state.js';
 import { gale, beast } from './stormair.js';
 import { TILE, T } from './rooms.js';
 import { tile } from './world.js';
-import { need, draw } from './assets.js';
+import { ART, need, needSky, draw } from './assets.js';
 import { box, halo, crow, wisp, FLAME, ASH, MOON } from './woodair.js';
 import { smokes, chimneys, moths, fogs, puff, horses } from './townair.js';
 import { wardAir } from './wardair.js';
+import { caustics } from './deepwater.js';
 
 const PIGEON = [['#0a0c16', '#202a40', '#2e3c58', '#43567a'], ['#2e2632', '#8c7e78', '#bcae9c', '#e6dcc4'], ['#141a2a', '#2e3c58', '#43567a', '#bcae9c']];
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
@@ -135,7 +140,7 @@ function rain(g, [x0, x1, out, lean = 0.16, heavy], t, cx, cy) {
 }
 // a fall: out over its lip, drawing in as it drops and coming apart low down, each in its own place; what it throws up where it lands. A broad one hangs
 // painted in the room (its last word 1: sheet in tools/art/phobos/dyeworks.mjs), and only what moves in it is laid here
-const FALL = { liquor: ['#17482e', '#2a6a34', '#4c923c', '#8cbc4c'], water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'], slate: ['#1c224e', '#38467c', '#4f6094', '#b9c4d6'] };
+const FALL = { spring: ['#1e3c6a', '#2e6c94', '#5296b4', '#cceeee'], liquor: ['#17482e', '#2a6a34', '#4c923c', '#8cbc4c'], water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'], slate: ['#1c224e', '#38467c', '#4f6094', '#b9c4d6'] };
 // a sheet of falling water that runs on into itself: streaks as long as it falls fast, ragged at its sides; torn: come apart, so what is behind shows
 // through it. A few small pictures, painted when they are first met, no more than a dozen kept, and none once he has left the room
 const SHEETS = new Map(); let sheetsOf = null;
@@ -160,12 +165,16 @@ function fall(g, [x0, y0, y1, w, k, laid], n, t, cx, cy) {
     box(g, R[2], X + 1, Y + top, w - 2, 1); box(g, R[3], X + 2 + (w >> 3), Y + top - (bars ? 0 : 1), max(2, (w >> 1) - 2), 1); }
   const s = (t >> 2) % 3; if (laid !== 1) { const M = w > 12 ? 5 : 3, sp = w / 2 + (w > 12 ? 7 : 4); for (let i = 0; i < M; i++) { const k = hash(i, (t >> 2) + i * 3 + n), u = ((i + 0.5) / M) * 2 - 1 + (k - 0.5) * 0.2, x = round(X + w / 2 + u * sp), W = 5 + floor(k * 4), H = 1 + round((1 - u * u) * (1.4 + w * 0.09) * (0.6 + k * 0.6)); box(g, R[2], x - (W >> 1), Y + h - 1, W, 2); if (H > 1) box(g, R[2], x - (W >> 1) + 1, Y + h - H, W - 2, H); box(g, R[3], x - (W >> 1) + 2, Y + h - H - 1, max(1, W - 4), 1 + (k > 0.6 ? 1 : 0)); }
     for (let i = 0; i < 2; i++) { const p = frac(t / 40 + i / 2), d = round(w * 0.5 + 3 + p * 15), c = R[p < 0.5 ? 2 : 1], L = 5 - floor(p * 3); box(g, c, round(X + w / 2 - d), Y + h - 1, L, 1); box(g, c, round(X + w / 2 + d - L), Y + h - 1, L, 1); } }
-  const wet = laid === 1; for (let i = 0, N = wet ? 9 : 4; i < N; i++) { const u = frac(t / 26 + i * 0.27 + n * 0.4), d = wet ? (hash(i, n, 9) - 0.5) * w * 1.1 + (i & 1 ? 1 : -1) * u * 7 : (i & 1 ? 1 : -1) * (2 + u * (5 + i * 2)); box(g, R[3 - (u > 0.6 ? 1 : 0)], round(X + w / 2 + d), round(Y + h - (wet ? 5 : 2) - sin(u * 3.14) * (5 + (i % 5))), wet && u < 0.4 ? 2 : 1, 2); }
+  const wet = laid === 1; for (let i = 0, N = wet ? (w > 90 ? 18 : 9) : 4; i < N; i++) { const u = frac(t / 26 + i * 0.27 + n * 0.4), d = wet ? (hash(i, n, 9) - 0.5) * w * 1.1 + (i & 1 ? 1 : -1) * u * 7 : (i & 1 ? 1 : -1) * (2 + u * (5 + i * 2)); box(g, R[3 - (u > 0.6 ? 1 : 0)], round(X + w / 2 + d), round(Y + h - (wet ? 5 : 2) - sin(u * 3.14) * (5 + (i % 5))), wet && u < 0.4 ? 2 : 1, 2); }
 }
 // behind the walls and the ground (src/main.js render)
 // what lies behind the room's own walls
 export function drawCitySky(g, cx, cy) { const A = airOf(); if (A && (A.rain || A.water || A.beast)) { g.save(); for (const b of A.beast || []) beast(g, b, G.tick, cy); for (const s of A.rain || []) if (s[2]) rain(g, s, G.tick, cx, cy); for (const w of A.water || []) if (w[4]) water(g, w, [], G.tick, cx, cy); g.restore(); } }
-export function drawCityFar(g, cx, cy) { const A = airOf(); if (A && G.art.smoke) { g.save(); chimneys(g, smokes(G.art), cx, cy); g.restore(); } }
+// what turns behind a wall: a sheet of pictures `cols` across, `n` in all, one every `every` ticks
+function turns(g, [x, y, name, cols, n, every], cx, cy) { const s = ART.sky[name]; if (!s) { needSky(name); return; } const w = s.w / cols, h = s.h / (n / cols), X = round(x - w / 2 - cx), Y = round(y - h / 2 - cy); if (X > G.ww || X + w < 0 || Y > G.wh || Y + h < 0) return; const k = motion?.matches ? 0 : floor(G.tick / every) % n; g.drawImage(s.img, (k % cols) * w, floor(k / cols) * h, w, h, X, Y, w, h); }
+// (asked for less motion, what falls hangs still: a river god is never left dry)
+const held = () => (motion?.matches && G.room && !G.room.town && G.art?.air ? G.art.air : null), pourAll = (g, L, t, cx, cy) => (L || []).forEach((f, n) => { if (t || f[5] !== 1) fall(g, f, n, t, cx, cy); });
+export function drawCityFar(g, cx, cy) { const A = airOf(), H = A || held(), t = A ? G.tick : 0; if (H) pourAll(g, H.under, t, cx, cy); for (const q of G.art?.air?.turns || []) turns(g, q, cx, cy); if (H) pourAll(g, H.behind, t, cx, cy); if (A && G.art.smoke) { g.save(); chimneys(g, smokes(G.art), cx, cy); g.restore(); } }
 // over them, behind everyone
 // moonlight from a window: each light's own shaft, in three steps, painted once for all the windows of a room that are alike
 const shafts = new Map();   // (three sizes of window at most are kept)
@@ -175,8 +184,8 @@ function beams(g, [x, y0, y1, w, n, s = 0.62, ink], m, t, cx, cy) { const h = y1
   for (let i = 0; i < 7; i++) { const L = 520 + ((i * 83 + m * 31) % 240), u = frac(t / L + hash(i, m)), k = floor(t / L + hash(i, m)), b = i % n, py = u * h, px = (s < 0 ? 0 : off) - py * s + (b + 0.5) * (w / n) + (hash(i, k) - 0.5) * (w / n) * 0.6 + sin(t * 0.013 + i * 2.1) * 4; g.globalAlpha = 0.75 * min(1, u * 6, (1 - u) * 6); box(g, i & 1 ? (ink ? '#ffe2b0' : '#c2e2ff') : ink || '#74a8e8', X + round(px), Y + round(py), 2, 1); box(g, ink || '#74a8e8', X + round(px) + (i & 1), Y + round(py) + 1, 1, 1); } g.globalAlpha = 1; }
 export function drawCityAir(g, cx, cy) {
   stalls(g, cx, cy);
-  const A = airOf(); if (!A) { birds.room = null; return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
-  g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
+  const A = airOf(); if (!A) { birds.room = null; const H = held(); if (H) pourAll(g, H.falls, 0, cx, cy); return; } const t = G.tick; if (birds.room !== G.room) birds = { room: G.room, L: (A.crows || []).map(([x, y, d]) => ({ x, y, d: d || 1, t: -1 })), D: (A.doves || []).map(([x, y, n, w]) => ({ x, y, n, w, t: -1 })), W: (A.wisps || []).map(([x, y], i) => ({ x, y, i, off: 0, on: 1 })) };
+  caustics(g, A.caustics, cx, cy); g.save(); for (const w of A.water || []) if (!w[4]) water(g, w, A.fires || [], t, cx, cy);
   for (const m of A.mist || []) { g.save(); g.beginPath(); g.rect(m[0] - cx, 0, m[1] - m[0], G.wh); g.clip(); const w = m[1] - m[0], e = w >= 330 ? 152 : min(80, w / 4); fogs(g, [[m[0] + e, m[1] - e, m[2], m[3]]], cx, cy); g.restore(); }   // (mist keeps to its water, and is gone before its banks)
   (A.beams || []).forEach((q, n) => beams(g, q, n, t, cx, cy)); if (A.aurora && A.beams) drawShafts(g, A.beams, t, cx, cy, A.aurora > 1 ? A.aurora : 0); (A.drips || []).forEach((q, n) => drip(g, q, n, t, cx, cy)); (A.melt || []).forEach((q, n) => melt(g, q, n, t, cx, cy)); (A.pours || []).forEach((q, n) => pour(g, q, n, t, cx, cy)); (A.steam || []).forEach((q, n) => steam(g, q, n, t, cx, cy)); (A.masque || []).forEach((q, n) => masque(g, q, n, t, cx, cy)); (A.falls || []).forEach((q, n) => fall(g, q, n, t, cx, cy));
   (A.fires || []).forEach(([x, y, big], n) => { const X = x - cx, Y = y - cy; if (X > -40 && X < G.ww + 40 && Y > -10 && Y < G.wh + 90) sparks(g, X, Y, big, n, t); });

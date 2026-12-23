@@ -10,8 +10,7 @@ export const accents = {
     woods_5: [['dust', 1403, 183, 218, 121]]
   }],
   aqueduct: ['#8cdafa', {
-    aqueduct_3f: [['pour', 928, 180, 92, 5], ['pour', 998, 184, 88, 4], ['foam', 931, 272, 24], ['foam', 998, 272, 19], ['rim', 961, 243, 50], ['eddy', 922, 275, 54], ['eddy', 1003, 276, 55]],
-    aqueduct_37: [['drip', 469, 593, 175]]
+    aqueduct_3f: [['pour', 928, 180, 92, 5], ['pour', 998, 184, 88, 4], ['foam', 931, 272, 24], ['foam', 998, 272, 19], ['rim', 961, 243, 50], ['eddy', 922, 275, 54], ['eddy', 1003, 276, 55]]
   }],
   foundry: ['#f59a42', {
     foundry_6o: [['pour', 877, 194, 128, 6], ['coals', 878, 322, 42], ['foam', 875, 322, 26], ['flare', 957, 325, 86], ['rim', 964, 214, 22], ['glass', 971, 199, 36, 26]],
@@ -31,7 +30,7 @@ export const accents = {
     chainmarket_e: [['rim', 1132, 224, 12]]
   }],
   cinder: ['#f98842', {
-    cinder_h: [['coals', 961, 338, 79], ['rim', 960, 194, 41], ['rim', 871, 273, 13], ['rim', 1050, 273, 13]],
+    cinder_h: [],   // (his fires are the room's own: tools/art/phobos/chandlery.mjs)
   }],
   tanners: ['#df9566', {
     tanners_a: [['steam', 823, 314, 58, 0, '#edcda6'], ['smoke', 854, 208, 83, 0, '#a09199'], ['flare', 829, 345, 39]],

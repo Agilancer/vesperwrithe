@@ -123,11 +123,11 @@ for(const move of ['smash','fling']) {
     const bowl=clip.bowl[F.frame()];
     if(move==='smash'){
       assert.deepEqual(sounds[0],['slam',38]);
-      assert.deepEqual(bowl,[240,-26]);
+      assert.deepEqual(bowl,[245,-26]);
       assert.equal(e.globs.length,4);
     }else{
       assert.deepEqual(sounds,[['vial',14],['swingHeavy',38]]);
-      assert.deepEqual(bowl,[220,-187]);
+      assert.deepEqual(bowl,[160,-280]);
       assert.equal(e.globs.length,ph===2?5:3);
       for(const g of e.globs) assert.deepEqual([g.x,g.y],[e.x+face*bowl[0],e.y+bowl[1]]);
     }
