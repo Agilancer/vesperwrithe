@@ -363,6 +363,7 @@ export function buildFoundry(r) {
   else { buildRoom(r); if (DRESS[r.kind]) DRESS[r.kind](kit(r), r); }
   if (r.kind === 'boss') return;
   // every room but the Tyrant's is painted whole (tools/art/castle/foundry.mjs): no landmark plate stands in it, its water is deep and its melt is bronze
+  if (r.id === 'foundry_6i' || r.id === 'foundry_cm') r.wsky = stormSky({ up: 120, near: false });   // (what is seen between the louvres)
   if (r.id === 'foundry_6m') r.wsky = stormSky({ up: 220, near: false });   // the tower is not roofed yet
   r.noPlate = true; for (const l of r.liquids || []) l.look = l.kind === 'lava' ? 'melt' : 'deep';
 }
