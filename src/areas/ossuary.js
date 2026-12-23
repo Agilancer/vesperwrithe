@@ -123,7 +123,7 @@ const ROOM = {
   // through the bars: the first, alone in the low west chamber.
   ossuary_3p(r, K) {
     K.air(1, 2, 78, 22).solid(1, 2, 10, 13).solid(11, 12, 36, 13);
-    flight(K, 47, 22, 11, -1); flight(K, 55, 22, 21, 1); lip(K, 76, 77);
+    flight(K, 47, 22, 11, -1); flight(K, 51, 22, 21, 1); lip(K, 72, 73);
     K.candles(23, 14, 34, 64); K.candles(12, 20, 32);
     K.ent('chest', 14, 12, { item: 'arms', id: r.id });
     K.foe('fettered', 22, 16).foe('chatterskull', 42, 23).foe('chatterskull', 62, 23).foe('chatterskull', 26, 12); r.debut = 'fettered';
@@ -231,7 +231,7 @@ export function buildOssuary(r) {
 // Gallery's bench; the chapel loft on the gaoler's turning; the Burial Crossing on the Well's head; the chapel's own stair comes up
 // out of the Bone Nave; and the Long Store's last stair climbs into the midway font over it.
 export function planOssuary({ relink, join }) {
-  relink('ossuary_3i', 'ossuary_3j', { hx: 24 }); relink('ossuary_3l', 'ossuary_3m', { hx: 5 }); relink('ossuary_3m', 'ossuary_3o', { hx: 26 }); relink('ossuary_3m', 'ossuary_3p', { hx: 32 });
+  relink('ossuary_3i', 'ossuary_3j', { hx: 24 }); relink('ossuary_3l', 'ossuary_3m', { hx: 5 }); relink('ossuary_3m', 'ossuary_3o', { hx: 26 }); relink('ossuary_3m', 'ossuary_3p', { hx: 28 });
   relink('ossuary_3l', 'ossuary_3r', { hx: 8 }); relink('ossuary_3n', 'ossuary_3q', { hx: 24 }); relink('ossuary_3s', 'ossuary_3w', { hx: 4 }); relink('ossuary_3v', 'ossuary_3u', { hx: 14 });
   relink('ossuary_3m', 'ossuary_br', { fa: 12 }); relink('ossuary_3n', 'ossuary_3l', { fa: 14 }); relink('ossuary_3n', 'ossuary_3s', { fa: 14 }); relink('ossuary_3w', 'ossuary_3q', { fa: 15 });
   relink('ossuary_3u', 'ossuary_3q', { fa: 11 }); relink('ossuary_3v', 'ossuary_3r', { fa: 19 }); relink('ossuary_3x', 'ossuary_bl', { fa: 15 });

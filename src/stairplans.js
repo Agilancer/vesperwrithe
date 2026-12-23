@@ -189,6 +189,7 @@ export const THROUGH = {
   "ossuary_3j:0": [28,1,21],
   "ossuary_3l:0": [6,-1,21],
   "ossuary_3o:0": [30,1,21],
+  "ossuary_3p:1": [72,1,21],
   "ossuary_3q:0": [28,1,21],
   "ossuary_3r:0": [9,-1,21],
   "ossuary_3u:0": [15,-1,21],
