@@ -15,11 +15,11 @@ const face = (k) => ({ x, z }) => {   // what is burnt into the two pages it sho
   const m = z - 3.2 - Math.abs(((x + 0.6) % 3.4) - 1.7) * 0.9 + (k > 1 ? 0.5 : 0); if (x < 10.6 && m > 0 && z < (k > 1 ? 6 : 5) - x * 0.1) return { R: DK, d: -5 }; return 0; };
 export const paint = (st, f, p) => {
   const c = clay(st), a = p.a || [40, 40], T = frame3([p.x || 0, -(p.y ?? 7), 0], [p.turn ?? -40, p.nod || 0, p.lean ?? 12]), fc = p.face || 0, lo = 180 - a[1], hi = a[0], side = (deg) => T.on([0, -deg, 0]);
-  if (p.tl !== null) { const w = p.tl || 0, R = []; for (let i = 0; i <= 5; i++) { const t = i / 5; R.push(p.lies ? [-3 - t * 9, 0.6 + S(t * 4) * -0.6, 7 + S(t * 5) * 1.4] : [-(2 + w * 3) * t * 1.6 + S(t * 5 + w * 3) * 1.1, t * 9, -2.4 + t]); } const q = R.map((v) => [T.at[0] + v[0], (p.lies ? -1.2 : T.at[1] + 1) + v[1], T.at[2] + v[2]]); c.body({ f: rope(q, [1.1, 1.2, 1.1, 1.2, 1, 0.5]), at: [0, 0, 0], mid: q[2], r: 9, R: RD, lo: 1, id: 1, d: 0 }); }
-  const cover = (deg, id) => { const b = side(deg); c.body({ f: board, at: b.at, M: b.M, mid: [L / 2, 0, 0], r: 11, R: BL, lo: 1, th: STUFF.matte, id, ramps: [GD], tone: (q) => (q.y * (id === 2 ? -1 : 1) > 0.2 ? tool(q) : Math.abs(q.y) <= 0.2 ? { R: GD, d: -1 } : { R: PG, d: -2 }) }); };
+  if (p.tl !== null) { const w = p.tl || 0, R = []; for (let i = 0; i <= 5; i++) { const t = i / 5; R.push(p.lies ? [-3 - t * 9, 0.6 + S(t * 4) * -0.6, 7 + S(t * 5) * 1.4] : [-(2 + w * 3) * t * 1.6 + S(t * 5 + w * 3) * 1.1, t * 9, -2.4 + t]); } const q = R.map((v) => [T.at[0] + v[0], (p.lies ? -1.2 : T.at[1] + 1) + v[1], T.at[2] + v[2]]); c.body({ f: rope(q, [1.1, 1.2, 1.1, 1.2, 1, 0.5].map((v) => v * (p.lies ? 0.75 : 1))), at: [0, 0, 0], mid: q[2], r: 9, R: RD, lo: 1, id: 1, d: 0 }); }
+  const cover = (deg, id) => { const b = side(deg); c.body({ f: board, at: b.at, M: b.M, mid: [L / 2, 0, 0], r: 11, R: BL, lo: 1, d: p.nod === 180 ? -1 : 1, th: STUFF.matte, id, ramps: [GD], tone: (q) => (q.y * (id === 2 ? -1 : 1) > 0.2 ? tool(q) : Math.abs(q.y) <= 0.2 ? { R: GD, d: -1 } : { R: PG, d: -2 }) }); };
   cover(lo, 2);
-  const lv = p.lv || [0.12, 0.32, 0.5, 0.68, 0.88]; lv.forEach((t, i) => { const deg = lerp(hi, lo, t), b = side(deg), top = fc && (i === 0 || i === lv.length - 1); c.body({ f: leaf(L - 1 - (i % 2) * 1.3, top ? 0.1 : (p.bow ?? 0.4) * (t - 0.5) * 2 + (p.sway || 0)), at: b.at, M: b.M, mid: [L / 2, 0, 0], r: 11.5, R: PG, lo: 2, th: STUFF.matte, id: 3 + i, d: 1, ramps: [DK], tone: top ? face(fc) : ({ x, z }) => (x < 2.4 ? -2 : x > 3.6 && x < L - 3.8 && Math.abs(z) < W - 2.2 && ((z + 30) % 2.6) < 0.8 ? -1 : 0) });
-    if (top) { const q = b.p([8, i ? 1 : -1, -1.6]); eyes.push([q, i]); } });
+  const lv = p.lv || [0.12, 0.32, 0.5, 0.68, 0.88]; lv.forEach((t, i) => { const deg = lerp(hi, lo, t), b = side(deg), top = fc && (i === 1 || i === lv.length - 2); c.body({ f: leaf(L - 1 - (i % 2) * 1.3, top ? 0.1 : (p.bow ?? 0.4) * (t - 0.5) * 2 + (p.sway || 0)), at: b.at, M: b.M, mid: [L / 2, 0, 0], r: 11.5, R: PG, lo: 2, th: STUFF.matte, id: 3 + i, d: p.nod === 180 ? 2 : 1, ramps: [DK], tone: top ? face(fc) : ({ x, z }) => (x < 2.4 ? -2 : x > 3.6 && x < L - 3.8 && Math.abs(z) < W - 2.2 && ((z + 30) % 2.6) < 0.8 ? -1 : 0) });
+    if (top) { const q = b.p([8, i > 1 ? 1 : -1, -1.6]); eyes.push([q, i]); } });
   cover(hi, 12);
   c.body({ f: join(0.3, bar([0, 0.4, -W], [0, 0.4, W], 1.5), ...[-4, 0, 4].map((z) => bar([0, 0.4, z - 0.4], [0, 0.4, z + 0.4], 2))), at: T.at, M: T.M, mid: [0, 0, 0], r: 8.4, R: BL, lo: 1, d: 0, id: 13, ramps: [GD], tone: ({ z }) => ([-4, 0, 4].some((k) => Math.abs(z - k) < 0.8) ? { R: GD, d: 0 } : 0) });
   if (p.clasp) { const b = side(hi); c.body({ f: join(0.2, box([L, -2.6, 0], [0.9, 3, 1.3], 0.3), box([L - 2.4, 0.6, 0], [2.6, 0.7, 1.3], 0.3)), at: b.at, M: b.M, mid: [L, -1, 0], r: 5, R: GD, id: 15, d: 1 }); }
@@ -30,8 +30,8 @@ export const paint = (st, f, p) => {
 };
 const eyes = [];
 const beat = (i, n = 6, o = {}) => { const t = i / n, w = S(t * TAU + 0.6), v = S(t * TAU - 0.5); return { y: 8 - w * 1.8, a: [44 + w * 26, 34 + w * 34], sway: v * 0.4, lv: [0.16 - v * 0.05, 0.34, 0.5, 0.66, 0.84 + v * 0.05], tl: v * 0.6, ...o }; };
-const wide = (o = {}) => ({ a: [10, 10], lv: [0.05, 0.42, 0.5, 0.58, 0.95], turn: 26, lean: -72, y: 12, face: 1, bow: 0.2, ...o });
-const over = (o = {}) => ({ a: [6, 6], lv: [0.05, 0.44, 0.56, 0.95], turn: 8, nod: 180, lean: 34, y: 12, face: 2, tl: null, ...o });
+const wide = (o = {}) => ({ a: [10, 10], lv: [0.05, 0.13, 0.87, 0.95], turn: 16, lean: -76, y: 12, face: 1, bow: 0.2, ...o });
+const over = (o = {}) => ({ a: [6, 6], lv: [0.05, 0.13, 0.87, 0.95], turn: 8, nod: 180, lean: -40, y: 12, face: 2, tl: null, ...o });
 const shut = (o = {}) => ({ a: [84, 86], lv: [0.2, 0.5, 0.8], turn: -46, lean: 4, y: 4, bow: 0, clasp: 1, tl: 0.2, ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [4, beat(i)]) },
@@ -42,7 +42,7 @@ const TABLE = {
   over: { tell: [1, 'heavy', 26, [-15, -14, 30, 12]], sfx: { 0: 'paper', 2: 'paper' }, keys: [[6, wide({ a: [30, 30], y: 11 })], ...[0, 1, 2, 3].map((i) => [[8, 7, 6, 5][i], over({ a: [6 + (i & 1) * 12, 6 + (i & 1) * 12], y: 12 + (i & 1) + i * 0.6 })])] },
   slab: { loop: true, hit: { 0: [-15, -14, 30, 14], 1: [-15, -14, 30, 14] }, keys: [[2, over({ a: [-4, -4], y: 9 })], [2, over({ a: [-9, -9], y: 9 })]] },
   // it lies where it fell, spine up, winded; and heaves itself off the floor
-  flat: { sfx: { 0: 'thud', 5: 'paper' }, keys: [[3, over({ a: [-2, -2], y: 3.4, lean: -20, face: 0, lies: 1 })], [6, over({ a: [-16, -16], y: 5.4, lean: -20, face: 0, lies: 1 })], [16, over({ a: [-13, -13], y: 4.6, lean: -20, face: 0, lies: 1 })], [6, over({ a: [-20, -20], y: 6, lean: -20, face: 0, lies: 1 })], [5, over({ a: [-13, -13], y: 4.6, lean: -20, face: 0, lies: 1 })], [5, { a: [30, 20], y: 5, nod: -30, lean: 8 }], [5, beat(5)]] },
+  flat: { sfx: { 0: 'thud', 5: 'paper' }, keys: [[3, over({ a: [-2, -2], y: 3.4, lean: 26, face: 0, lies: 1 })], [6, over({ a: [-16, -16], y: 5.4, lean: 26, face: 0, lies: 1 })], [16, over({ a: [-13, -13], y: 4.6, lean: 26, face: 0, lies: 1 })], [6, over({ a: [-20, -20], y: 6, lean: 26, face: 0, lies: 1 })], [5, over({ a: [-13, -13], y: 4.6, lean: 26, face: 0, lies: 1 })], [5, { a: [30, 20], y: 5, nod: -30, lean: 8 }], [5, beat(5)]] },
   // shut fast, its clasp home, the board to him
   guard: { sfx: { 0: 'clap' }, keys: [[3, shut({ a: [70, 74], clasp: 0 })], [12, shut()], [3, shut({ y: 4.6, x: 1 })], [12, shut()], [4, beat(1)]] },
   jolt: { keys: [[4, shut({ x: -3, nod: -20, y: 5 })], [5, shut({ x: -1, nod: 8, a: [74, 78], clasp: 0 })], [4, beat(1)]] },

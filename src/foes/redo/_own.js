@@ -3,6 +3,7 @@
 // guard; what the creature does with its days is the table B:
 //   free(e, F)       what it does at liberty (idle, walk);  <state>(e, F) a state of its own; a state without one ends with its clip
 //   ev(e, F, name, x, y) -> true   what a key of a clip lets go;  each(e, F) every tick;  init, die, draw(ctx, e, sx, sy, F)
+//   shell(e, F) true: killed now it leaves no body (a cocoon)
 //   steady(e)        true: a blow that lands does not shake it now;  open(e, a) true: this blow goes through its guard though it is light
 //   guard: { odds, r, cd: [lo, hi], hold }   swung at from r px in front it may guard; the clip is `guard`, a turned blow plays `jolt`
 // A guard is held on its own clock and turns ONE light blow from the front; a heavy one, a mace, and any fire, frost or holy light go
@@ -12,8 +13,9 @@ export { glow } from '../_dead.js';   // the light a thing carries with it: one 
 export const FREE = { idle: 1, walk: 1 };
 export const sgn = (v) => (v < 0 ? -1 : 1);
 export const goes = (a) => a.cls === 'heavy' || !!a.el || /crush|mace/.test(`${a.cls} ${a.kind}`);
-export function play(e, F, anim, state = anim) { F.anim(e, anim, true); e.state = state; e.fi = -1; e.hd = false; e.tm = 0; }
-export function rest(e, F, cd) { F.anim(e, 'idle'); e.state = 'idle'; e.fi = F.frame(e); e.hd = false; F.releaseToken(e); if (cd !== undefined) e.cd = cd; }
+const sized = (e, a) => (e.suf ? a + e.suf : a);   // a kind of several sizes has its clips by size (e.suf behind each name: idle2)
+export function play(e, F, anim, state = anim) { F.anim(e, sized(e, anim), true); e.state = state; e.fi = -1; e.hd = false; e.tm = 0; }
+export function rest(e, F, cd) { F.anim(e, sized(e, 'idle')); e.state = 'idle'; e.fi = F.frame(e); e.hd = false; F.releaseToken(e); if (cd !== undefined) e.cd = cd; }
 // again: the rest a NEW move takes from the moment it begins, so that a blow which breaks it off has bought him that time
 export function begin(e, F, anim, kind = 'melee', ttl = 150, again = 0) { if (!F.claimToken(e, 1, ttl, kind)) { e.cd = F.irnd(14, 26); return false; } F.face(e); play(e, F, anim); if (again) e.ncd = again; return true; }
 export const set = (kind, name, n) => Array.from({ length: n }, (_, i) => `rd_${kind}_s_${name}_${i}`);   // the frames of a missile
@@ -48,7 +50,7 @@ export const own = (kind, B, stats = {}, more = {}) => ({
     if (s === 'hurt' || s === 'jolt') { if (F.done(e)) rest(e, F); return; }
     if (s === 'guard') { if (air) slow(e, F); if (F.done(e)) rest(e, F, Math.min(e.cd, 16)); return; }
     if (FREE[s]) {
-      if (F.p.dead || !F.aware(e)) { if (e.anim !== 'idle') rest(e, F); if (air) slow(e, F, 0.9); return; }
+      if (F.p.dead || !F.aware(e)) { if (e.anim !== sized(e, 'idle')) rest(e, F); if (air) slow(e, F, 0.9); return; }
       const a = F.p.atk, g = B.guard; if (g && a && a !== e.sawA && e.gcd <= 0 && (air || e.ground) && Math.abs(F.dx(e)) < g.r && Math.abs(F.dy(e)) < 60 && (!B.may || B.may(e, F))) { e.sawA = a; if (Math.random() < g.odds) { F.face(e); F.releaseToken(e); play(e, F, 'guard'); e.gcd = F.irnd(...(g.cd || [220, 320])); return; } }
       e.cd--; B.free(e, F); return;
     }
@@ -60,7 +62,7 @@ export const own = (kind, B, stats = {}, more = {}) => ({
     if (e.hp - dmg <= 0 || (B.steady && B.steady(e, a))) return true;
     e.tg = null; F.releaseToken(e); if (B.shaken) B.shaken(e, F); play(e, F, 'hurt'); e.kb = sgn(e.x - F.p.x) * (a.cls === 'heavy' ? 2.4 : 1.2); e.cd = Math.max(e.cd, 14); return true;
   },
-  die(e, F) { F.releaseToken(e); e.tg = null; e.untargetable = false; e.vx = e.kb = 0; e.vy = F.st(e).fly ? 0 : e.vy; play(e, F, 'death'); F.sfx(B.fell || 'thud'); if (B.die) B.die(e, F); return true; },
+  die(e, F) { if (B.shell && B.shell(e, F)) { F.releaseToken(e); return false; } F.releaseToken(e); e.tg = null; e.untargetable = false; e.vx = e.kb = 0; e.vy = F.st(e).fly ? 0 : e.vy; play(e, F, 'death'); F.sfx(B.fell || 'thud'); if (B.die) B.die(e, F); return true; },
   // whatever it was, it comes down to the floor to lie there
   dieThink(e, F) { run(e, F, B); const f = F.floorAt(e.x, e.y - 3, e.y + Math.max(1, e.vy) + 1); if (f !== null && e.vy >= 0) { if (e.vy > 2 && F.seen(e, 20)) { F.sfx(B.lands || 'thud'); const w = B.wide || 13; F.spawnFx('dust', e.x - w, f); F.spawnFx('dust', e.x + w, f); } e.y = f; e.vy = 0; e.lain = 1; } else { e.vy = Math.min(6, e.vy + 0.25); e.y += e.vy; if (e.at > 12 && !e.lain && !e.fell) e.at--; if (e.t > 9e5) e.fell = 1; } if (F.done(e)) F.gone(e); },
   draw(ctx, e, sx, sy, F) { if (B.under) B.under(ctx, e, sx, sy, F); F.drawAnim(ctx, e, sx, sy); if (B.draw) B.draw(ctx, e, sx, sy, F); },
