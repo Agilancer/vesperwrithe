@@ -8,7 +8,7 @@
 //   ['say', who, text, { loud: 0 spoken, 1 raised, 2 screamed; small: under his breath; cut: the next speaker is on top of it;
 //     hold: ticks it stays up when it has all been said; on(C): as it starts; off(C): as it ends }]
 // A step that is false or null is passed over, so a line can depend on something. A step may also be a function that gives a step.
-// CAST: { V: { name, voice, col, rule, dim, at(C) → [x, y] over his head in the room, side: 'up' | 'left' | 'right',
+// CAST: { V: { name, voice, col, rule, dim, at(C) → [x, y] over his head in the room, side: 'up' | 'down' | 'left' | 'right',
 // lean: how much of the slip lies to the west of him, jaw(k), shout(loud), head(C) → [x, y, w, h]: where his face is, which nobody else's
 // slip is laid over } }. G.close: seen from near by, though a lord is awake.
 // Any button hurries a line. MENU (or a finger on the word) skips to the next ['mark'], or to the end: every ['do'] between is still
@@ -94,10 +94,10 @@ export function drawFilm(ctx) {
 }
 function slip(ctx, S, w, tx, ty, A, faces = []) {
   const o = S.o, loud = o.loud || 0, small = !!o.small, col = small ? w.small || '#a9a08c' : loud && w.hot ? w.hot : w.col || '#ecebd2', rule = loud === 2 && w.rule2 ? w.rule2 : w.rule || '#8a4fd0', name = o.name || w.name;
-  const side = w.side || 'up', most = side === 'up' ? 212 : side === 'left' ? tx - 12 - A.l : A.r - tx - 12, maxW = Math.max(96, Math.min(w.max || 200, A.r - A.l - 20, most));
+  const side = w.side || 'up', most = side === 'up' ? 212 : side === 'down' ? w.max || 212 : side === 'left' ? tx - 12 - A.l : A.r - tx - 12, maxW = Math.max(96, Math.min(w.max || 200, A.r - A.l - 20, most));
   if (!S.lines || S.mw !== maxW) { S.mw = maxW; S.lines = wrap(S.full, maxW, readW); }
   const L = S.lines, W = Math.max(textW(name) + 4, ...L.map((l) => readW(l))) + 14, H = L.length * 11 + 19;
-  let x = side === 'left' ? tx - W - 10 : side === 'right' ? tx + 10 : tx - W * (w.lean ?? 0.46), y = side === 'up' ? ty - H - 5 : ty - H * 0.5; x = Math.round(clamp(x, A.l, Math.max(A.l, A.r - W))); y = Math.round(clamp(y, A.t, Math.max(A.t, A.b - H)));
+  let x = side === 'left' ? tx - W - 10 : side === 'right' ? tx + 10 : tx - W * (w.lean ?? 0.46), y = side === 'up' ? ty - H - 5 : side === 'down' ? ty + 5 : ty - H * 0.5; x = Math.round(clamp(x, A.l, Math.max(A.l, A.r - W))); y = Math.round(clamp(y, A.t, Math.max(A.t, A.b - H)));
   // clear of everybody else's face: to one side of it while the slip still hangs over whoever speaks, or else over the top of it
   for (const [fx, fy, fw, fh, own] of faces) { if (x >= fx + fw + 2 || x + W <= fx - 2 || y >= fy + fh + 1 || y + H <= fy - 2) continue;
     const L2 = Math.round(fx - W - 3), R2 = Math.round(fx + fw + 3), ok = (q) => side === 'up' && q >= A.l && q + W <= A.r && (own || (tx > q + 6 && tx < q + W - 6));   // (his own: there was no room over his head)
@@ -106,6 +106,7 @@ function slip(ctx, S, w, tx, ty, A, faces = []) {
   veil(ctx, x, y, W, H, INK, G.cine && G.cine.o.day ? 16 : 14);   // (by daylight the slip lets nothing through)
   ctx.fillStyle = rule; ctx.fillRect(x, y, W, 1); ctx.fillRect(x, y + H - 1, W, 1); ctx.fillRect(x, y + 10, textW(name) + 10, 1);
   if (side === 'up') { const ax = clamp(Math.round(tx), x + 8, x + W - 9); if (y + H < ty + 4) { ctx.fillRect(ax - 2, y + H, 5, 1); ctx.fillRect(ax - 1, y + H + 1, 3, 1); ctx.fillRect(ax, y + H + 2, 1, 2); } }
+  else if (side === 'down') { const ax = clamp(Math.round(tx), x + 8, x + W - 9); ctx.fillRect(ax - 2, y - 1, 5, 1); ctx.fillRect(ax - 1, y - 2, 3, 1); ctx.fillRect(ax, y - 4, 1, 2); }
   else { const m = clamp(Math.round(ty), y + 4, y + H - 5), d = side === 'left' ? 1 : -1, e = side === 'left' ? x + W : x - 1; for (const [r, n] of [[-1, 5], [0, 8], [1, 5]]) ctx.fillRect(d > 0 ? e : e - n + 1, m + r, n, 1); }
   text(ctx, name, x + 5, y + 2, w.dim || rule);
   let left = S.n; L.forEach((l, i) => { if (left <= 0) return; const part = l.slice(0, left); left -= l.length + 1; read(ctx, part, x + 7 + (loud === 2 ? Math.round((Math.random() - 0.5) * 2) : 0), y + 14 + i * 11, col); });

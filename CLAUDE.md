@@ -276,6 +276,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `src/dawn.js` the morning after in Bellmourn (two rooms by day that are never saved to the journey: `passing`). Any button hurries a
   line, MENU skips. Try them: `?practice=spire` (`&film=0` with no talk), `?play=new&room=road`, `?play=new&ending=dawn` or
   `ending=sting`. Bellmourn by day is baked by `node tools/bake_dawn.mjs`.
+- **The cutscenes** (`docs/CUTSCENES.md`: the owner's brief, what is done and what is not, every scene, how to build one; keep it up to
+  date in the commit that changes a scene): a new journey from the title opens with the prologue (`src/prologue.js`: Velscour's sending
+  tells Straker's story over a lantern's pictures, the `prologue` pack; `?play=new&prologue` or `&prologue=<chapter>`). Velscour's
+  projector, head and full figure, is `src/sending.js`, for any scene. Look at a film whole with `node tools/film_sheets.mjs <out.png> "<query>"`.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

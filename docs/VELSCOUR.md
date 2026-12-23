@@ -13,6 +13,8 @@ Under it he is what the tale has always said he was: a healer who lost somebody 
 never the butt of a joke.
 
 ## The scenes
+(The rest of the cutscenes, from the prologue on, are in `docs/CUTSCENES.md`.)
+0. **The prologue** (a new journey): his sending tells who Straker is, and is hit with a boot. (`src/prologue.js`)
 1. **The castle gate** (the Vesper Road's gatehouse, the first time he comes to it): the projection again. The portcullis
    answers to one word, and to one voice: Velscour's. He knows better than to say the word. (`src/keepgate.js`)
 2. **The throne room**: the talk before the fight, once whole, short after that. (`src/throne.js`)
