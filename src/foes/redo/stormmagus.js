@@ -64,13 +64,13 @@ export default {
     } else if (s === 'cast') {
       if (i < 5) F.face(e);
       if (key && i === 1) { const f = F.floorAt(p.x, p.y - 34, p.y + 60) ?? p.y; if (e.mark) e.mark.dead = true; e.mark = F.shoot(e, { x: p.x, y: f, r: -999, ghost: true, frames: MARK, dur: 6, life: 200, track: true, think: markRun }); F.sfx('tick'); }
-      if (key && i === 4 && e.mark) { e.mark.track = false; F.telegraph(e, 'glint', 12, { hold: false }); }
+      if (key && i === 4 && e.mark) { e.mark.track = false; F.telegraph(e, 'glint', 12, { hold: false, tip: [19, -104, 0, 0], socket: true }); }   // over the ball in the claw
       if (key && i === 6) { if (e.mark) e.mark.track = false; e.boltAt = 10; }
       if (F.done(e) && !(e.boltAt > 0)) rest(e, F);
     } else if (s === 'kite') {
       if (i < 3) F.face(e);
       if (key && i === 2) { const [x, y] = muzzle(e, F, 2); e.kt = F.shoot(e, { x, y, hx: e.x + e.face * 34, hy: e.y - 84, x0: e.x + e.face * 34, dir: e.face, r: -999, ghost: true, life: 320, dmg: F.st(e).atk, live: false, draw: drawKite, think: kiteRun }); F.sfx('swing'); }
-      if (key && i === 3) F.telegraph(e, 'heavy', 20, { hold: false });
+      if (key && i === 3) F.telegraph(e, 'heavy', 20, { hold: false, tip: [-17, -62, 0, 0], socket: true });   // in his clawed hand
       if (key && i === 5 && e.kt && !e.kt.dead) { e.kt.live = true; e.kt.pts = kinks(36); e.kt = null; F.sfx('shot'); }
       if (F.done(e)) rest(e, F);
     } else if (s === 'gust') {

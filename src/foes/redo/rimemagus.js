@@ -13,7 +13,7 @@
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_rimemagus_s_' + n + '_' + i);
 const MARK = N('mark', 2), ICE = N('ice', 5), HARP = N('harp', 1);
-const SILVER = ['#323a54', '#525e7c', '#7e8ca8', '#b4c2d4', '#eaf2fa'], ICE = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'];
+const SILVER = ['#323a54', '#525e7c', '#7e8ca8', '#b4c2d4', '#eaf2fa'], RIMED = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'];
 const CHIP = ['#2e6c94', '#8cc4d2', '#cceeee', '#f4ffff'];
 const FREE = { idle: 1, walk: 1, drift: 1, flee: 1 }, SPEED = 0.6, NEAR = 90, FAR = 220;
 const sgn = (v) => (v < 0 ? -1 : 1);
@@ -62,11 +62,11 @@ function harpoon(e, F, x, y) {
 function onKey(e, F, i) {
   const an = F.an(e), q = an && an.pt && an.pt[i], x = q ? e.x + e.face * q[0] : e.x, y = q ? e.y + q[1] : e.y - 30, p = F.p;
   if (e.state === 'cast') {
-    if (i === 1) { lay(e, F); F.telegraph(e, 'glint', 16, { hold: false }); }
+    if (i === 1) { lay(e, F); F.telegraph(e, 'glint', 16, { hold: false, tip: [19, -95, 0, 0], socket: true }); }   // on the ice at the staff's head
     else if (i === 4 && e.mark) { e.mark.track = false; e.mark.dur = 3; F.sfx('tick'); }
     else if (i === 6 && e.mark && !e.mark.dead) { const m = e.mark; m.dead = true; e.mark = null; iceAt(e, F, m.x, m.y); }
   } else if (e.state === 'throw') {
-    if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false }); F.rune(e.x + e.face * 20, e.y - 38, 20, { to: [e.x + e.face * 170, e.y - 38] }); }
+    if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false, tip: [31, -37, 0, 0], socket: true }); F.rune(e.x + e.face * 20, e.y - 38, 20, { to: [e.x + e.face * 170, e.y - 38] }); }
     else if (i === 6) harpoon(e, F, e.x, e.y - 38);
   } else if (e.state === 'wall') {
     if (i === 1) { F.sfx('thud'); F.shake(2); } else if (i === 2) { F.sfx('grind'); e.up = true; }
@@ -75,7 +75,7 @@ function onKey(e, F, i) {
 }
 function wall(e, F) {
   if (!play(e, F, 'wall')) return false;
-  e.wcd = 360; e.wT = 110; e.chip = 0; e.up = false; e.dg = 150; F.face(e); F.telegraph(e, 'glint', 7, { hold: false }); return true;
+  e.wcd = 360; e.wT = 110; e.chip = 0; e.up = false; e.dg = 150; F.face(e); F.telegraph(e, 'glint', 7, { hold: false, tip: [17, -73, 0, 0], socket: true }); return true;
 }
 
 // ---- between spells
@@ -114,7 +114,7 @@ export default {
   stats: { fluid: 'blood', bits: ['#1e3c6a', '#30608e', '#cceeee', '#b4c2d4'] },
   cloth: [
     // the silver cord at his belt with a drop of ice on it (his cape and his skirts are painted, on springs of their own)
-    { at: 'rope', w: [1, 1, 1, 1, 1, 1], seg: 2, ramp: SILVER, bob: { r: 2, ramp: ICE }, layer: 'front', g: 0.3, drag: 0.9, hold: 12 },
+    { at: 'rope', w: [1, 1, 1, 1, 1, 1], seg: 2, ramp: SILVER, bob: { r: 2, ramp: RIMED }, layer: 'front', g: 0.3, drag: 0.9, hold: 12 },
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.kb = 0; e.pz = 0; e.wcd = 0; e.hcd = 90; e.dg = 0; e.drCd = 0; e.fi = -1; },
   think(e, F) {

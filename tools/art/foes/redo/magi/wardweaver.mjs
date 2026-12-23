@@ -39,14 +39,14 @@ export const HEAD = { level: LEVEL, up: UP, down: DOWN, wince: UP, spent: DOWN, 
 export function thread(L, a, b, sag = 3, hot = 0, beads = [0.18, 0.4, 0.66, 0.86]) {
   const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.abs(sag)) * 2, at = (t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + sag * 4 * t * (1 - t)];
   for (let i = 0; i <= n; i++) { const q = at(i / n); L.px(R(q[0]), R(q[1]), RUNE[hot > 1 ? 3 : 2]); }
-  for (const t of beads) { const q = at(t), x = R(q[0]), y = R(q[1]); L.rect(x, y, 2, 2, RUNE[3]); L.px(x + 1, y, RUNE[4]); if (hot > 1) { L.px(x - 1, y, RUNE[2]); L.px(x + 2, y + 1, RUNE[2]); } }
+  for (const t of beads) { const q = at(t), x = R(q[0]), y = R(q[1]); L.rect(x, y, 2, 2, RUNE[hot ? 3 : 2]); L.px(x + 1, y, RUNE[4]); if (hot > 1) { L.px(x - 1, y, RUNE[2]); L.px(x + 2, y + 1, RUNE[2]); } }
 }
 const blade = (L, m, pts, i) => shape(L, m, pts, IVORY, i, { top: 1, back: 0, under: -1, front: 0 });
 const S = {
-  K: { w: 8, h: 54 }, len: 27, neck: 0.8, ri: 3, si: 2, ti: 4, bell: 9, stiff: 0.13, foot: 62, B: { TH: 14.6, SH: 13, UA: 9.6, FA: 9.4 },
+  K: { w: 8, h: 54 }, len: 26.4, neck: 0.8, ri: 3, si: 1, ti: 4, bell: 9, stiff: 0.13, foot: 62, B: { TH: 14.6, SH: 13, UA: 9.6, FA: 9.4 },
   ROBE, CAPE: ROBE, SLEEVE: RUNE, TRIM: WATER, HANDS: hands(HERO.skin, 0), HANDSF: hands([HERO.skin[0], HERO.skin[1], HERO.skin[1], HERO.skin[2], HERO.skin[3]], 0), HEAD, BOOT: PH.leather,
   cuff: (edge, kk, D) => [IVORY, (edge ? 4 : 3) - D, 0],
-  IDLE: { hip: [0, 30.4], lean: 3, curl: 4, an: [12, 29], tw: 1, nh: 'palm', af: [20.4, 46], bf: 1, fh: 'over', fn: [4.6, 0, 0], ff: [-3.6, 0, 0], th: [2, 0] },
+  IDLE: { hip: [0, 30.4], lean: 3, curl: 4, an: [12, 29], tw: 1, nh: 'pinch', af: [20.4, 46], bf: 1, fh: 'over', fn: [6.4, 0, 0], ff: [-3.6, 0, 0], th: [2, 0] },
   keep: (c) => GLOW.has(c),
   // blue water at her feet: a lit line running in waves over two darker bands
   hem(x, b, u, L) { const v = ((Math.round(u) % 7) + 7) % 7, h = [5, 5, 6, 7, 7, 6, 5][v]; for (let j = 0; j < h; j++) L.px(x, b - j, WATER[j === h - 1 ? 5 : j === h - 2 ? 4 : j > 2 ? 3 : j === 1 ? 4 : 2]); },
@@ -56,45 +56,45 @@ const S = {
   breast(L, { m }) { shape(L, m, [[-4.8, 13.4], [0, 14.8], [5.2, 13.4], [7.2, 9.6], [6.4, 5], [5.4, 1, 1], [-5, 1, 1], [-5.4, 7]], ROBE, 2, { planes: [[1, [[-8, 15], [-2, 15], [-2.4, 0], [-8, 0]]], [3, [[4.6, 13], [8, 9], [7, 0], [4.4, 0], [4.8, 7]]]] }); },
   belt(L, { m }) { shape(L, m, [[-5.2, 2.8, 1], [6, 2.4, 1], [6.2, -0.4, 1], [-5.2, 0, 1]], PH.leather, 3, { sharp: 1, top: 1, under: -1 }); const b = m(4.4, 1.2), x = R(b[0]), y = R(b[1]); L.rect(x - 2, y - 1, 5, 3, WATER[4]); L.rect(x - 1, y - 2, 3, 5, WATER[4]); L.hline(x - 1, x + 1, y - 2, WATER[5]); L.rect(x, y - 1, 1, 3, ROBE[5]); L.px(x - 1, y, ROBE[4]); L.px(x + 1, y, ROBE[4]); },
   cape: (c) => capeOf(c, { n: 2, LIN: ROBE, ln: 0, hem: S.chem, out: [[1, 0], [-5, 0.4], [-7.8, 6], [-9.4, 14], [-11.8, 23], [-14.8, 31], [-17.6, 37.4, 1], [-8.4, 38, 1], [-2, 37, 1], [-1, 26], [0, 12]],
-    planes: [[1, [[-9, 2], [-7, 3], [-8.4, 14], [-11.8, 26], [-15.8, 39], [-22, 39], [-12, 22]]], [3, [[-6.8, 3], [-5.6, 3], [-7.6, 15], [-10.6, 27], [-13.6, 39], [-15.2, 39], [-11.6, 26], [-8.2, 14]]], [4, [[-6.4, 4], [-5, 4], [-7.6, 20], [-10, 39], [-13, 39], [-9.4, 20]], IVORY], [3, [[-6.4, 4], [-5.8, 4], [-8.6, 20], [-11.8, 39], [-13, 39], [-9.4, 20]], IVORY], [3, [[-3.4, 7], [-2.4, 7], [-4.6, 22], [-6, 39], [-8, 39], [-5.8, 22]], IVORY], [0, [[-1, 8], [0.4, 8], [-0.8, 24], [-1, 39], [-2.8, 39], [-2.2, 24]]]] }),
-  // the wing: three ivory blades from the breast over the shoulder, the longest standing behind her head
-  before(c) { if (c.p.nowing) return; const { st, m, p } = c, tw = p.tw * 0.5; lay(st, (L) => { blade(L, m, [[-4 + tw, 9, 1], [-8.6 + tw, 12], [-11 + tw, 18], [-10.6 + tw, 25], [-7.4 + tw, 31, 1], [-8 + tw, 24], [-7.4 + tw, 18.6], [-4 + tw, 14, 1]], 3); }, { sep: INK }); },
+    planes: [[1, [[-9, 2], [-7, 3], [-8.4, 14], [-11.8, 26], [-15.8, 39], [-22, 39], [-12, 22]]], [3, [[-6.8, 3], [-5.6, 3], [-7.6, 15], [-10.6, 27], [-13.6, 39], [-15.2, 39], [-11.6, 26], [-8.2, 14]]], [4, [[-7.4, 2], [-5, 2], [-7.2, 16], [-9.4, 27], [-13, 26], [-10.4, 15]], IVORY], [2, [[-7.4, 2], [-6.6, 2], [-9, 15], [-11.6, 26.6], [-13, 26], [-10.4, 15]], IVORY], [3, [[-4, 6], [-2.4, 6], [-4.4, 20], [-6, 33], [-9, 32.4], [-6.6, 20]], IVORY], [0, [[-1, 8], [0.4, 8], [-0.8, 24], [-1, 39], [-2.8, 39], [-2.2, 24]]]] }),
+  // the collar: a roll of ivory cloth hugging the back of the hood, no higher than her blindfold
+  before(c) { const { st, m, p } = c, tw = p.tw * 0.5; if (c.flat) return; lay(st, (L) => { shape(L, m, [[-1.6 + tw, 11.4, 1], [-5.6 + tw, 11.6], [-8.4 + tw, 14], [-9.4 + tw, 18], [-8.8 + tw, 22], [-6.8 + tw, 25.4, 1], [-5.4 + tw, 25], [-6.2 + tw, 21.6], [-6.4 + tw, 18], [-5 + tw, 15.2]], IVORY, 3, { planes: [[2, [[-10.4 + tw, 12], [-8.2 + tw, 13.6], [-8.2 + tw, 19], [-7.6 + tw, 24], [-10.4 + tw, 24]]]], top: 1, back: -1, under: -1, front: 0 }); }, { sep: INK }); },
   mantle(c) { const { st, m, p } = c, tw = p.tw * 0.5, T = (l) => l.map(([x, y, q]) => [x + tw, y, q]);
-    lay(st, (L) => { blade(L, m, T([[7.4, 6.4, 1], [2, 4.6], [-5, 5], [-11.4, 9.4, 1], [-14, 13.6, 1], [-7.4, 11.4], [-1, 9.6], [5, 9.6]]), 3); }, { sep: INK });
-    lay(st, (L) => { blade(L, m, T([[8, 9.6, 1], [3, 8.4], [-3.4, 9.2], [-9, 13], [-13, 19.6, 1], [-6.6, 16], [-1, 13.6], [5, 13]]), 4); }, { sep: INK });
-    lay(st, (L) => { for (const [x0, y0, x1, y1] of [[-10, 14.6, 2, 9.8], [-10, 10.2, 1, 6.2]]) { const a = m(x0 + tw, y0), b = m(x1 + tw, y1); for (let t = 0; t <= 1; t += 0.05) { const s = Math.sin(t * Math.PI) * 0.9, q = [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + s]; L.px(R(q[0]), R(q[1]), RUNE[t > 0.7 ? 3 : 2]); } } });
+    lay(st, (L) => { blade(L, m, T([[7.4, 6.4, 1], [2, 4.6], [-4, 4.6], [-8.6, 6.4], [-10, 9.4], [-8.6, 11], [-6, 10.6], [-1, 9.4], [5, 9.6]]), 3); }, { sep: INK });
+    lay(st, (L) => { blade(L, m, T([[8, 9.6, 1], [3, 8.4], [-3.4, 8.8], [-8.4, 11], [-9.4, 14], [-7.6, 15.6], [-4.4, 14.6], [-1, 13.4], [5, 13]]), 4); }, { sep: INK });
+    lay(st, (L) => { for (const [x0, y0, x1, y1] of [[-7.4, 13, 3, 10], [-7.6, 8.8, 2, 6.2]]) { const a = m(x0 + tw, y0), b = m(x1 + tw, y1); for (let t = 0; t <= 1; t += 0.05) { const s = Math.sin(t * Math.PI) * 0.9, q = [lerp(a[0], b[0], t), lerp(a[1], b[1], t) + s]; L.px(R(q[0]), R(q[1]), RUNE[t > 0.7 ? 3 : 2]); } } });
     lay(st, (L) => { shape(L, m, T([[-3.6, 14.4], [0, 15.8], [5, 14.6], [7.6, 11.6], [4.4, 10.8], [0.4, 11.6], [-3, 12.4]]), ROBE, 3, { planes: [[2, T([[-5, 13], [2, 12], [8, 11.8], [8, 9], [-5, 9]])], [4, T([[1, 15.4], [5, 14.4], [7, 12.4], [3, 13.4]])]], top: 0, under: -1 }); }, { sep: INK }); },
   over(c) { const { st, m, p } = c; lay(st, (L) => { const q = m(4.4 + p.tw * 0.5, 11), x = R(q[0]), y = R(q[1]); L.rect(x - 1, y - 1, 3, 3, RUNE[2]); L.px(x + 1, y - 1, RUNE[4]); L.px(x, y, RUNE[3]); L.px(x, y + 2, RUNE[1]); }, { sep: INK }); },
   edge: [WATER[4], WATER[5], WATER[3], WATER[2]], capeDown: (c) => { capeDownOf(c); }, skirtDown: (c) => skirtDownOf(c, { n: 2, front: (L, at) => { for (const t of [0.1, 0.36, 0.62, 0.86]) { const q = at(t), x = R(q[0]), y = R(q[1]); for (let d = 0; d < 3; d++) { L.px(x + 2 - d, y - d, RUNE[d ? 2 : 3]); L.px(x + 2 - d, y + d + 1, RUNE[2]); } } } }),
   anch: (c) => ({ tailN: c.cp(-13, 36), tailF: c.cp(-8, 36), sash: c.m(-4, 1), thread: add(c.g.aN.wr, [2, 2]), loom: add(c.g.aF.wr, [2, 3]) }),
-  light(c) { const { st, p, g } = c; if (!p.th) return; const [sag, hot] = p.th, a = add(g.aN.wr, [5, -2.6]), b = add(g.aF.wr, [3, 3]); lay(st, (L) => { thread(L, a, b, sag + 1, hot); }); },
+  light(c) { const { st, p, g } = c; if (!p.th) return; const [sag, hot] = p.th, a = add(g.aN.wr, [5, -2]), b = add(g.aF.wr, [4, 3]); lay(st, (L) => { thread(L, a, b, sag + 1, hot); }); },
 };
 const M = robed(S), { spring } = M, EIGHT = [0, 1, 2, 3, 4, 5, 6, 7];
 export const { rig, paint, K } = M;
 const ox = (c, x, y) => [c.ox + x, c.oy - y];
 // the ward about her: an oval of light with the runes of it standing on the line. half: -1 the upper of it, 1 the lower
 const RUNES = [`
-    .6.
-    666
-    .6.
-    .6.
-    6.6`, `
-    66.
-    6.6
-    66.
-    6..
-    6..`, `
-    6.6
-    666
-    ..6
-    .6.
-    6..`, `
-    6..
-    66.
-    6.6
-    66.
-    6..`].map((g) => mk(g, { 6: RUNE[4] }, [1, 2]));
-export function oval(L, q, rx, ry, turn, half, n = 8) { hoop(L, q, rx, ry, [RUNE[1], RUNE[2], RUNE[3]], { half, w: 2.6 }); hoop(L, q, rx - 0.4, ry - 0.4, [RUNE[2], RUNE[3], RUNE[4]], { half, w: 1 }); for (let i = 0; i < n; i++) { const a = (((i * 360) / n + turn) * Math.PI) / 180, s = Math.sin(a), c = Math.cos(a); if (half && Math.sign(c) !== half) continue; const p = [q[0] + s * rx, q[1] + c * ry]; disc(L, p, 4, [[1, 0, 0, RUNE[1]], [0.76, 0, 0, RUNE[0]]]); stamp(L, RUNES[i % 4], p); } }
+    ..6..
+    .6.6.
+    6...6
+    .6.6.
+    ..6..`, `
+    6.6.6
+    .666.
+    ..6..
+    ..6..
+    ..6..`, `
+    6...6
+    .6.6.
+    ..6..
+    .6.6.
+    6...6`, `
+    ..6..
+    .666.
+    6.6.6
+    ..6..
+    ..6..`].map((g) => mk(g, { 6: RUNE[4] }, [2, 2]));
+export function oval(L, q, rx, ry, turn, half, n = 8) { hoop(L, q, rx, ry, [RUNE[1], RUNE[2], RUNE[3]], { half, w: 2.6 }); hoop(L, q, rx - 0.4, ry - 0.4, [RUNE[2], RUNE[3], RUNE[4]], { half, w: 1 }); for (let i = 0; i < n; i++) { const a = (((i * 360) / n + turn) * Math.PI) / 180, s = Math.sin(a), c = Math.cos(a); if (half && Math.sign(c) !== half) continue; const p = [q[0] + s * rx, q[1] + c * ry]; disc(L, p, 4.4, [[1, 0, 0, RUNE[1]], [0.8, 0, 0, RUNE[0]]]); stamp(L, RUNES[i % 4], [Math.floor(p[0]), Math.floor(p[1])]); } }
 const ward = (rx, ry, y, turn, n) => ({ before: (c) => lay(c.st, (L) => oval(L, ox(c, 1, y), rx, ry, turn, -1, n)), light: (c) => lay(c.st, (L) => oval(L, ox(c, 1, y), rx, ry, turn, 1, n)) });
 // the ring of runes let down round her feet: the far half behind her, the near before
 const glyph = (L, x, y, h, hot) => { L.rect(R(x) - 1, R(y - h), 3, h, RUNE[hot ? 2 : 1]); L.rect(R(x), R(y - h), 1, h, RUNE[hot ? 4 : 3]); L.rect(R(x) - 1, R(y - h * 0.5), 3, 1, RUNE[hot ? 4 : 3]); };
@@ -103,33 +103,34 @@ const laid = (r, turn, hot) => { const half = (g) => (c) => lay(c.st, (L) => { c
 export const KNOT = (L, q, r, turn = 0) => { disc(L, q, r, [[1, 0, 0, RUNE[1]], [0.72, 0, 0, RUNE[2]]]); for (let i = 0; i < 4; i++) { const a = turn + i * 90, e = add(q, dir(a), r + 2.4), b = add(q, dir(a + 40), r * 0.5); L.line(R(b[0]), R(b[1]), R(e[0]), R(e[1]), RUNE[3]); } disc(L, q, r * 0.5, [[1, 0, 0, RUNE[3]], [0.6, 0, 0, RUNE[4]]]); };
 const bow = (h, hot, drawn) => (c) => lay(c.st, (L) => { const f = add(c.g.aF.wr, [3, 0]), n = c.g.aN.wr, A = add(f, [-5, -h]), B = add(f, [-5, h]), pts = []; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push([lerp(A[0], B[0], t) + 6.4 * Math.sin(Math.PI * t), lerp(A[1], B[1], t)]); }
   stroke(L, pts, pts.map((_, i) => 0.6 + 0.9 * Math.sin((Math.PI * i) / 10)), [RUNE[2], RUNE[hot ? 4 : 3]]); const m = drawn ? add(n, [2, -1]) : [A[0] - 1, f[1]]; for (const e of [A, B]) { L.line(R(e[0]), R(e[1]), R(m[0]), R(m[1]), RUNE[3]); L.rect(R(e[0]) - 1, R(e[1]) - 1, 2, 2, RUNE[4]); } });
-const nocked = (r, turn) => (c) => lay(c.st, (L) => KNOT(L, add(c.g.aN.wr, [5, -1]), r, turn));
+const nocked = (r, turn) => (c) => { lay(c.st, (L) => { const a = add(c.g.aN.wr, [5, -1]), b = add(c.g.aF.wr, [5, 0]); for (let x = R(a[0]); x < b[0]; x++) { const y = R(lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0]))); L.px(x, y, RUNE[4]); L.px(x, y + 1, RUNE[3]); } }); lay(c.st, (L) => KNOT(L, add(c.g.aN.wr, [5, -1]), r, turn)); };
 // ---- the web: threads drawn out between her two hands over her head, sagging one under another, joined where they cross
 const web = (n, hot) => (c) => lay(c.st, (L) => { const a = add(c.g.aN.wr, [2, -6]), b = add(c.g.aF.wr, [2, -6]), Q = []; for (let i = 0; i < n; i++) { const h = [22, 14, 7, 1][i], row = []; for (let t = 0; t <= 6; t++) { const u = t / 6; row.push([lerp(a[0], b[0], u), lerp(a[1], b[1], u) - h * 4 * u * (1 - u)]); } Q.push(row); for (let t = 0; t < 6; t++) L.line(R(row[t][0]), R(row[t][1]), R(row[t + 1][0]), R(row[t + 1][1]), RUNE[i === 0 || hot ? 3 : 2]); } for (let i = 0; i + 1 < n; i++) for (let t = 1; t < 6; t++) L.line(R(Q[i][t][0]), R(Q[i][t][1]), R(Q[i + 1][t][0]), R(Q[i + 1][t][1]), RUNE[2]); for (const r of Q) for (let t = 1; t < 6; t += 1) { L.rect(R(r[t][0]), R(r[t][1]), 2, 2, RUNE[hot ? 4 : 3]); } });
 // ---- the lattice: a tall leaf of woven light standing on the floor before her. k: how much of it is woven; v turns its shimmer
 const lattice = (k, v) => (c) => { const x = c.ox + 31, y = c.oy, H = 62 * k, W = 15, side = (t) => W * Math.pow(Math.sin(Math.PI * clamp(0.12 + t * 0.88)), 0.7); lay(c.st, (L) => {
   for (let i = -5; i <= 9; i++) for (const g of [-1, 1]) { let p = null; for (let t = 0; t <= 1.001; t += 0.04) { const X = g * (-W + ((t * H) / 1.25 + i * 9 - 18)), w = side(t); const q = Math.abs(X) <= w ? [x + X, y - 1 - t * H] : null; if (p && q) L.line(R(p[0]), R(p[1]), R(q[0]), R(q[1]), RUNE[g > 0 ? 2 : 1]); p = q; } }
   for (const g of [-1, 1]) { const pts = [], ws = []; for (let t = 0; t <= 1.001; t += 0.1) { pts.push([x + g * side(t), y - 1 - t * H]); ws.push(1.15); } stroke(L, pts, ws, [RUNE[2], RUNE[3]]); for (let i = 1; i < pts.length - 1; i += 2) { const q = pts[i]; L.rect(R(q[0]) - 1, R(q[1]) - 1, 3, 3, RUNE[3]); L.px(R(q[0]), R(q[1]), RUNE[4]); } } });
-  if (k > 0.7) lay(c.st, (L) => { for (let i = 0; i < 3; i++) { const q = [x + [0, 5, -5][i], y - H * [0.72, 0.48, 0.26][i]]; disc(L, q, 4, [[1, 0, 0, RUNE[1]], [0.76, 0, 0, RUNE[0]]]); stamp(L, RUNES[(i + v) % 4], q); } }); };
+  if (k > 0.7) lay(c.st, (L) => { for (let i = 0; i < 3; i++) { const q = [x + [0, 5, -5][i], y - H * [0.72, 0.48, 0.26][i]]; disc(L, q, 4.4, [[1, 0, 0, RUNE[1]], [0.8, 0, 0, RUNE[0]]]); stamp(L, RUNES[(i + v) % 4], [Math.floor(q[0]), Math.floor(q[1])]); } }); };
 const frayed = (c) => lay(c.st, (L) => { for (const [x, y, dx, dy, s] of [[22, 52, 7, -6, 1], [31, 58, -6, -5, 0], [38, 46, 6, -8, 1], [26, 38, -7, -5, 0], [35, 33, 8, 4, 1], [24, 23, 6, -6, 1], [37, 19, -5, -7, 0], [29, 11, 8, -3, 1], [41, 30, 5, 6, 0]]) { const a = ox(c, x, y), b = add(a, [dx, dy]); L.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), RUNE[s ? 3 : 2]); L.rect(R(b[0]), R(b[1]), 2, 2, RUNE[4]); } });
-const LIFT = { hip: [-0.6, 31], lean: -5, curl: -4, head: 'up', an: [-15, 54.6], bn: -1, armOut: 1, nh: 'halt', af: [19, 56], bf: -1, fh: 'halt', fn: [5, 0, 0], ff: [-4.4, 0, 0], th: 0 };
-const DRAW = { hip: [-2.6, 29.6], lean: -9, curl: -1, tw: -2, an: [-15.4, 43], bn: -1, armOut: 1, nh: 'fist', af: [23, 45.6], reach: 1.06, fh: 'halt', fn: [7.6, 0, 0], ff: [-7.6, 0, 0], th: 0 };
-const WIDE = { hip: [-1, 31], lean: -8, curl: -3, head: 'up', an: [-21, 50], rn: 1.08, bn: -1, armOut: 1, nh: 'halt', af: [22.4, 52], reach: 1.06, bf: -1, fh: 'halt', fn: [6.6, 0, 0], ff: [-6, 0, 0], th: 0 };
-const PRESS = { hip: [1.6, 28.6], lean: 9, curl: 5, an: [19, 33], nh: 'halt', af: [21, 45], fh: 'halt', fn: [8.6, 0, 0], ff: [-6.6, 0, 10], th: 0 };
+const LIFT = { hip: [-0.6, 30.6], lean: 0, curl: 7, head: 'down', an: [-19, 35], rn: 1.04, bn: -1, armOut: 1, nh: 'small', af: [21, 35], reach: 1.02, fh: 'small', fn: [5, 0, 0], ff: [-4.4, 0, 0], th: 0 };
+const DRAW = { hip: [-2.6, 29.6], lean: -9, curl: -1, tw: -2, an: [-15.4, 39.4], bn: -1, armOut: 1, nh: 'fist', af: [23, 41], reach: 1.06, fh: 'small', fn: [7.6, 0, 0], ff: [-7.6, 0, 0], th: 0 };
+const WIDE = { hip: [-1, 31], lean: -8, curl: -3, head: 'up', an: [-21, 50], rn: 1.08, bn: -1, armOut: 1, nh: 'small', af: [22.4, 52], reach: 1.06, bf: -1, fh: 'small', fn: [6.6, 0, 0], ff: [-6, 0, 0], th: 0 };
+const PRESS = { hip: [1.6, 28.6], lean: 9, curl: 5, an: [19, 33], nh: 'small', af: [21, 45], fh: 'small', fn: [8.6, 0, 0], ff: [-6.6, 0, 10], th: 0 };
+const SPENT = { hip: [-3.6, 17], lean: 30, curl: 18, head: 'spent', an: [14.4, 3.4], rn: 1.08, nh: 'over', af: [12, 13], fh: 'limp', th: 0, fn: [6, 0, 0], ff: [-13, 0, 40], toe: 1, bell: 0.7 };
 const CAST = { hip: [4, 27], lean: 20, curl: 6, tw: 1, an: [21, 30], nh: 'over', af: [27, 34], fh: 'over', fn: [11, 0, 0], ff: [-7, 0, 22], th: 0 };
 export const clips = {
   // the thread goes over and under between her hands, the beads running on it; she does not need to look
   idle: { loop: 1, keys: spring(EIGHT.map((j) => { const b = [0, 0.3, 0.7, 1, 1, 0.6, 0.2, 0][j], q = [0, 1, 1.6, 1, 0, -0.8, -1.2, -0.8][j]; return k(7, { hip: [0, 30.4 - b * 0.6], curl: 4 + b * 1.4, hy: [0, 0, -0.3, -0.6, -0.6, -0.2, 0.1, 0][j], an: [12 + q * 0.9, 29 + q * 0.6], af: [20.4 - q * 0.9, 46 - q * 0.9], th: [2 + q, 0] }); }), true) },
-  walk: { loop: 1, keys: spring(EIGHT.map((j) => { const q = M.step(j, 3); return k(5, { ...q, lean: 5, curl: 5, an: [12.4 - q.c * 1.4, 29.4 + Math.abs(q.c) * 0.5], af: [20 + q.c * 1.2, 44.6], th: [2.4 + q.c, 0] }); }), true, { ca: -13 }) },
+  walk: { loop: 1, keys: spring(EIGHT.map((j) => { const q = M.step(j, 3); return k(5, { ...q, lean: 5, curl: 5, an: [12.4 - q.c * 1.4, 29.4 + Math.abs(q.c) * 0.5], af: [20 + q.c * 1.2, 44.6], th: [2.4 + [0.6, 1.8, 1.2, 0, -0.8, -1.6, -1, 0][j], 0] }); }), true, { ca: -13 }) },
   jump: { keys: spring([
     k(6, { hip: [0, 24.4], lean: 14, curl: 8, head: 'down', an: [11, 23], af: [18, 32], fn: [6.2, 0, 0], ff: [-5.6, 0, 10], cape: [-26, -20, -14, -12] }), k(8, { hip: [0, 32], lean: 2, curl: 0, head: 'up', an: [8, 27], nh: 'open', af: [15, 46], fh: 'open', th: 0, fn: [4.6, 6, 12], ff: [-4.6, 3, 38], cape: [-5, -3, -1, 0] }),
     k(8, { hip: [0, 31], lean: 3, curl: 5, an: [-12, 42], bn: -1, armOut: 1, nh: 'open', af: [16, 46], fh: 'open', th: 0, fn: [6.6, 4, -10], ff: [-4, 8, 18], ca: -40 })]) },
   land: { keys: spring([k(4, { hip: [0, 22], lean: 18, curl: 10, head: 'down', an: [11, 19], af: [18, 24], th: [1, 0], fn: [7.6, 0, 0], ff: [-7.6, 0, 10], ca: -34, dust: [[-15, 3], [16, 3]] }), k(6, { hip: [0, 27.4], lean: 7, curl: 7, an: [11.6, 26.4], af: [19.4, 38], fn: [6.4, 0, 0], ff: [-5.4, 0, 0], ca: -8 })]) },
   // she bends the thread into a bow in the far hand and draws it to her ear with a rune knotted on it (held); lets go
-  cast: { ev: { 6: 'rune' }, pt: { 3: [-9, -44], 6: [26, -50] }, keys: spring([
-    k(3, { hip: [-0.4, 30.2], lean: 2, an: [16, 40], nh: 'fist', af: [18.6, 43], fh: 'fist', th: 0 }), k(3, { ...DRAW, hip: [-1, 30], lean: -2, tw: 0, an: [9, 43], armOut: 0, bn: 1, af: [22, 45], fn: [6.4, 2, -8], ff: [-5, 0, 0], before: bow(9, 0, 1) }),
-    k(4, { ...DRAW, hip: [-1.8, 29.8], lean: -6, tw: -1, an: [-7, 43.6], fn: [7.6, 0, 0], ff: [-6.4, 0, 0], before: bow(13, 0, 1), light: nocked(2, 20) }), k(9, { ...DRAW, before: bow(16, 0, 1), light: nocked(3.4, 45) }), k(9, { ...DRAW, hip: [-3, 29.4], lean: -10, an: [-16.4, 43.4], before: bow(16.6, 1, 1), light: nocked(4.2, 80) }),
-    k(3, { ...DRAW, hip: [-0.6, 29.6], lean: -2, tw: 1, an: [6, 45], armOut: 0, bn: 1, nh: 'open', before: bow(16, 1, 1), light: (c) => lay(c.st, (L) => KNOT(L, add(c.g.aN.wr, [12, -2]), 4, 110)) }), k(3, { ...DRAW, hip: [2, 29], lean: 6, tw: 2, an: [-17, 40], nh: 'open', af: [24.4, 44], fn: [9, 0, 0], ff: [-7, 0, 14], before: bow(17, 1, 0) }), k(3, { ...DRAW, hip: [2.2, 28.8], lean: 7, tw: 2, an: [-17.6, 37], nh: 'open', af: [24.4, 42.6], fn: [9, 0, 0], ff: [-7, 0, 14], before: bow(15.6, 0, 0) }),
+  cast: { ev: { 6: 'rune' }, pt: { 3: [-10, -40], 6: [26, -50] }, keys: spring([
+    k(3, { hip: [-0.4, 30.2], lean: 2, an: [16, 40], nh: 'fist', af: [18.6, 43], fh: 'fist', th: 0 }), k(3, { ...DRAW, hip: [-1, 30], lean: -2, tw: 0, an: [9, 37], armOut: 0, bn: 1, af: [22, 41], fn: [6.4, 2, -8], ff: [-5, 0, 0], before: bow(9, 0, 1) }),
+    k(4, { ...DRAW, hip: [-1.8, 29.8], lean: -6, tw: -1, an: [-9, 38], fn: [7.6, 0, 0], ff: [-6.4, 0, 0], before: bow(13, 0, 1), light: nocked(2, 20) }), k(9, { ...DRAW, before: bow(16, 0, 1), light: nocked(3.4, 45) }), k(9, { ...DRAW, hip: [-3, 29.4], lean: -10, an: [-16.4, 39.6], before: bow(16.6, 1, 1), light: nocked(4.2, 80) }),
+    k(3, { ...DRAW, hip: [-0.6, 29.6], lean: -2, tw: 1, an: [8, 37], armOut: 0, bn: 1, nh: 'open', before: bow(16, 1, 1), light: (c) => lay(c.st, (L) => KNOT(L, add(c.g.aN.wr, [11, -3]), 4, 110)) }), k(3, { ...DRAW, hip: [2, 29], lean: 6, tw: 2, an: [-17, 40], nh: 'open', af: [24.4, 41], fn: [9, 0, 0], ff: [-7, 0, 14], before: bow(17, 1, 0) }), k(3, { ...DRAW, hip: [2.2, 28.8], lean: 7, tw: 2, an: [-17.6, 37], nh: 'open', af: [24.4, 40], fn: [9, 0, 0], ff: [-7, 0, 14], before: bow(15.6, 0, 0) }),
     k(4, { hip: [2, 28.8], lean: 9, curl: 5, tw: 1, an: [-10, 28], bn: -1, armOut: 1, nh: 'limp', af: [22, 38], fh: 'limp', th: 0, fn: [9, 0, 0], ff: [-6.6, 0, 8] }), k(4, { hip: [1.4, 29.2], lean: 8, curl: 6, an: [4, 25], nh: 'limp', af: [18, 34], fh: 'limp', th: 0, fn: [8, 1.6, -8], ff: [-5.6, 0, 4] }), k(4, { hip: [0.8, 29.8], lean: 5, curl: 5, an: [10, 27], af: [19, 41], th: [1, 0] }), k(4, { hip: [0.2, 30.2], an: [11.6, 28.6], af: [20.2, 45], th: [1.6, 0] })]) },
   // both arms flung as wide as they go, and the web hung between them over her head (held); then thrown down on him
   castSnare: { ev: { 6: 'snare' }, pt: { 3: [2, -80], 6: [10, -66] }, keys: spring([
@@ -140,8 +141,8 @@ export const clips = {
   // the ward: her hands go up, and an oval of light goes up with them all about her, its runes turning (held); let down, it
   // falls to the floor and runs out from her
   ward: { ev: { 5: 'ward' }, pt: { 3: [1, -72], 5: [28, -60] }, keys: spring([
-    k(3, { hip: [-0.2, 29.8], lean: 3, curl: 6, an: [12, 34], nh: 'palm', af: [16, 37], fh: 'palm', th: 0, ...laid(18, 0, 0) }), k(4, { ...LIFT, hip: [-0.4, 30.4], lean: -1, curl: 0, head: 'level', an: [-11, 40], af: [18, 44], ...ward(20, 15, 17, 0, 6) }), k(5, { ...LIFT, hip: [-0.5, 30.8], lean: -3, an: [-14, 48], af: [19, 51], ...ward(21.4, 27, 28, 12, 8) }),
-    k(8, { ...LIFT, ...ward(22, 34.4, 35.6, 24, 8) }), k(8, { ...LIFT, hip: [-0.7, 31], lean: -6, an: [-15.6, 55.6], af: [18.6, 57], ...ward(22.6, 34.8, 36, 40, 8) }), k(3, { hip: [0.4, 28.4], lean: 5, curl: 3, an: [-16, 34], bn: -1, armOut: 1, nh: 'over', af: [23, 34], fh: 'over', th: 0, fn: [6.4, 0, 0], ff: [-5.4, 0, 0], ...ward(24, 13, 14, 60, 6) }),
+    k(3, { hip: [-0.2, 29.8], lean: 3, curl: 6, an: [12, 34], nh: 'palm', af: [16, 37], fh: 'palm', th: 0, ...laid(18, 0, 0) }), k(4, { ...LIFT, hip: [-0.4, 30.4], lean: 2, curl: 5, head: 'level', an: [-13, 27], af: [18, 27], ...ward(20, 15, 17, 0, 6) }), k(5, { ...LIFT, hip: [-0.5, 30.8], an: [-17, 32], af: [20, 32], ...ward(21.4, 27, 28, 12, 8) }),
+    k(8, { ...LIFT, ...ward(22, 34.4, 35.6, 24, 8) }), k(8, { ...LIFT, hip: [-0.7, 31], lean: 1, curl: 9, an: [-19.4, 36], af: [21.4, 36], ...ward(22.6, 34.8, 36, 40, 8) }), k(3, { hip: [0.4, 28.4], lean: 5, curl: 3, an: [-16, 34], bn: -1, armOut: 1, nh: 'over', af: [23, 34], fh: 'over', th: 0, fn: [6.4, 0, 0], ff: [-5.4, 0, 0], ...ward(24, 13, 14, 60, 6) }),
     k(5, { hip: [0.6, 26.6], lean: 11, curl: 8, head: 'down', an: [-15, 23], bn: -1, armOut: 1, nh: 'over', af: [22, 23], fh: 'over', th: 0, fn: [6.8, 0, 0], ff: [-6, 0, 6], ...laid(26, 10, 1) }), k(5, { hip: [0.6, 27.6], lean: 9, curl: 7, head: 'down', an: [-12, 24], bn: -1, armOut: 1, nh: 'over', af: [21, 26], fh: 'over', th: 0, fn: [6.8, 0, 0], ff: [-6, 0, 4], ...laid(33, 26, 0) }),
     k(4, { hip: [0.4, 29], lean: 6, curl: 6, an: [6, 26], nh: 'limp', af: [18, 34], fh: 'limp', th: 0, fn: [6, 0, 0], ff: [-5, 0, 0] }), k(4, { hip: [0.1, 30], an: [11, 28], af: [20, 43], th: [1.4, 0] })]) },
   // she draws the thread up off the floor in both hands and it stands before her, woven, her palms to the back of it; when it
@@ -149,13 +150,13 @@ export const clips = {
   lattice: { keys: spring([
     k(3, { hip: [0, 28.6], lean: 10, curl: 7, head: 'down', an: [16, 23], nh: 'fist', af: [21, 25], fh: 'fist', th: 0, fn: [6.4, 0, 0], ff: [-5.4, 0, 0] }), k(4, { ...PRESS, hip: [1, 28.8], lean: 6, an: [18, 33], nh: 'open', af: [21, 42], fh: 'open', light: lattice(0.46, 0) }), k(4, { ...PRESS, light: lattice(0.86, 0) }), k(6, { ...PRESS, light: lattice(1, 1) }),
     k(6, { ...PRESS, hip: [1.4, 28.4], an: [18.6, 32.4], af: [20.8, 45.6], light: lattice(1, 2) }), k(6, { ...PRESS, hip: [1.2, 28.7], an: [18.8, 33.6], af: [20.6, 44.4], light: lattice(1, 3) }), k(5, { hip: [-1, 29], lean: -7, curl: 0, head: 'wince', an: [13, 38], nh: 'open', af: [17, 48], fh: 'open', th: 0, fn: [6.6, 0, 0], ff: [-7, 0, 0], light: frayed }),
-    k(9, { hip: [-1.8, 25.6], lean: 21, curl: 15, head: 'spent', an: [8, 17], nh: 'limp', af: [14, 15], fh: 'limp', th: 0, fn: [5.4, 0, 0], ff: [-8, 0, 6] }), k(9, { hip: [-1.6, 25], lean: 23, curl: 16, head: 'spent', an: [8.4, 16], nh: 'limp', af: [14.6, 14], fh: 'limp', th: 0, fn: [5.4, 0, 0], ff: [-8, 0, 6] }), k(5, { hip: [-0.6, 28.6], lean: 10, curl: 9, an: [10, 25], nh: 'limp', af: [17, 32], fh: 'limp', th: 0, fn: [5, 0, 0], ff: [-5.6, 0, 0] })]) },
+    k(9, SPENT), k(9, { ...SPENT, hip: [-3.6, 16.4], lean: 33, curl: 20 }), k(5, { hip: [-0.6, 28.6], lean: 10, curl: 9, an: [10, 25], nh: 'limp', af: [17, 32], fh: 'limp', th: 0, fn: [5, 0, 0], ff: [-5.6, 0, 0] })]) },
   hurt: { keys: spring([
     k(3, { hip: [-2, 29.8], lean: -14, curl: -7, tw: -1, head: 'wince', an: [8, 34], nh: 'open', af: [15, 46], fh: 'open', th: 0, fn: [5.4, 3, -16], ff: [-6.8, 0, 0] }), k(4, { hip: [-4.6, 28.2], lean: -21, curl: -8, head: 'wince', an: [-14, 38], bn: -1, armOut: 1, nh: 'open', af: [11, 51], fh: 'open', th: 0, fn: [3.2, 5, -24], ff: [-9.8, 0, 0], cape: [-2, -8, -14, -10] }),
     k(5, { hip: [-4, 26.2], lean: 12, curl: 14, head: 'spent', an: [8, 25], nh: 'fist', af: [8, 32], fh: 'fist', farOver: 1, th: 0, fn: [3.2, 0, 0], ff: [-10.2, 0, 4], cape: [-32, -24, -16, -12] }), k(5, { hip: [-1.4, 28.8], lean: 7, curl: 8, an: [10, 27], af: [17.6, 38], th: [3, 0], fn: [4.8, 0, 0], ff: [-5.8, 0, 0], cape: [-14, -9, -5, -3] })]) },
   // the thread parts in her hands and the beads run off it; she sits down where she stood and is laid on her back
-  death: { keys: M.fall([4, 5, 5, 5, 5, 5, 5, 6, 7, 17], [{ an: [9, 32], nh: 'open', th: 0, light: (c) => lay(c.st, (L) => { for (const [x, y, u, v] of [[14, 36, 6, 5], [20, 43, 7, -4], [17, 30, 8, 7]]) { const a = ox(c, x, y); L.line(R(a[0]), R(a[1]), R(a[0] + u), R(a[1] + v), RUNE[3]); L.rect(R(a[0] + u), R(a[1] + v), 2, 2, RUNE[4]); } }) },
-    { an: [8, 28], nh: 'fist', af: [8, 35], farOver: 1, th: 0, light: (c) => lay(c.st, (L) => { for (const [x, y] of [[17, 22], [23, 17], [20, 10], [27, 26]]) { const a = ox(c, x, y); L.rect(R(a[0]), R(a[1]), 2, 2, RUNE[3]); L.px(R(a[0]) + 1, R(a[1]), RUNE[4]); } }) }, { an: [6, 23], nh: 'fist', af: [5, 32], farOver: 1, fh: 'fist', th: 0 }, { th: 0 }, { th: 0 }, { th: 0 }, { th: 0 }]) },
+  death: { keys: M.fall([4, 5, 5, 5, 5, 5, 5, 6, 7, 17], Object.assign([{ an: [9, 32], nh: 'open', th: 0, light: (c) => lay(c.st, (L) => { for (const [x, y, u, v] of [[14, 36, 6, 5], [20, 43, 7, -4], [17, 30, 8, 7]]) { const a = ox(c, x, y); L.line(R(a[0]), R(a[1]), R(a[0] + u), R(a[1] + v), RUNE[3]); L.rect(R(a[0] + u), R(a[1] + v), 2, 2, RUNE[4]); } }) },
+    { an: [8, 28], nh: 'fist', af: [8, 35], farOver: 1, th: 0, light: (c) => lay(c.st, (L) => { for (const [x, y] of [[17, 22], [23, 17], [20, 10], [27, 26]]) { const a = ox(c, x, y); L.rect(R(a[0]), R(a[1]), 2, 2, RUNE[3]); L.px(R(a[0]) + 1, R(a[1]), RUNE[4]); } }) }, { an: [6, 23], nh: 'fist', af: [5, 32], farOver: 1, fh: 'fist', th: 0 }, { th: 0 }, { th: 0 }, { th: 0 }, { th: 0 }], { way: 1 })) },
 };
 for (const c of Object.values(clips.death.keys)) c.p.th = 0; for (const q of clips.death.keys.slice(3)) q.p.nowing = 1;
 // ---- what she lets go. rune: the knot of light, turning; ring: the runes that stand about the warded; snare: the web come

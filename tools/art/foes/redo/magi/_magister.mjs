@@ -35,6 +35,20 @@ const GRIDS = {
     2344443
     .23443.
     ..222..`, [2, 6]],
+  small: [`
+    .5.5..
+    .5.5.5
+    .5.5.5
+    .54545
+    455554
+    .34443
+    ..222.`, [2, 5]],
+  pinch: [`
+    ...45.
+    .45545
+    345554
+    .23445
+    ..22..`, [1, 2]],
   open: [`
     ....5.5.
     .5..5.55
@@ -100,11 +114,11 @@ export function sideOf(L, x0, sg, fn) { for (let y = 0; y < L.h; y++) { let e = 
 // alike. o: { n: the ramp's place of the middle tone, w: how much wider at the foot, split(L): what is laid down the join,
 // hem(x, y, u, L): the foot of every column, y0 }
 export function skirtOf(c, o) {
-  const { st, sk, g, S } = c, M = o.M || S.ROBE, F = o.F || M, i = o.n ?? 3, w = o.w || 0, Z = -(S.len || 26);
+  const { st, sk, g, S } = c, M = o.M || S.ROBE, F = o.F || M, i = o.n ?? 3, w = o.w || 0, Z = -(S.len || 26), up = c.p.toe ?? 2.4, Q = Z + up;
   lay(st, (L) => {
-    shape(L, sk, [[1, 2, 1], [6, 2, 1], [9, Z + 1, 1], [0, Z + 1, 1]], M, i - 2, { sharp: 1, top: 0, under: 0, back: 0 });
-    shape(L, sk, [[5, 2.4, 1], [6.8, 2, 1], [8.8, -5], [10.6 + w * 0.5, -15], [11.6 + w, Z - 0.4, 1], [9 + w, Z + 0.4], [7 + w * 0.5, Z - 0.6, 1], [6.8, -10]], F, i, { planes: [[i + 1, [[6.4, 3], [8.8, -4], [11 + w * 0.5, -15], [13 + w, Z - 2], [10 + w, Z - 2], [9.6, -14], [8, -6]]], [i - 1, [[4, 2], [5.8, 2], [7.4, -11], [8 + w * 0.6, Z - 2], [5, Z - 2]]]], top: 0, front: 1, under: 0, back: -1 });
-    shape(L, sk, [[-5.8, 2.4, 1], [2.8, 2.4, 1], [3, -9], [3.6, Z - 0.4, 1], [0, Z - 1], [-4.4, Z], [-7.6 - w * 0.6, Z - 0.8], [-10.4 - w, Z, 1], [-9, -16], [-7.2, -8]], M, i, { planes: [
+    shape(L, sk, [[1, 2, 1], [6, 2, 1], [9, Q + 1, 1], [0, Z + 1.6, 1]], M, i - 2, { sharp: 1, top: 0, under: 0, back: 0 });
+    shape(L, sk, [[5, 2.4, 1], [6.8, 2, 1], [8.8, -5], [10.6 + w * 0.5, -15], [11.6 + w, Q - 0.4, 1], [9 + w, Q + 0.4], [7 + w * 0.5, Q - 0.8, 1], [6.8, -10]], F, i, { planes: [[i + 1, [[6.4, 3], [8.8, -4], [11 + w * 0.5, -15], [13 + w, Z - 2], [10 + w, Z - 2], [9.6, -14], [8, -6]]], [i - 1, [[4, 2], [5.8, 2], [7.4, -11], [8 + w * 0.6, Z - 2], [5, Z - 2]]]], top: 0, front: 1, under: 0, back: -1 });
+    shape(L, sk, [[-5.8, 2.4, 1], [2.8, 2.4, 1], [3, -9], [3.8, Q - 1, 1], [0, lerp(Z, Q, 0.4) - 1], [-4.4, Z], [-7.6 - w * 0.6, Z - 0.8], [-10.4 - w, Z, 1], [-9, -16], [-7.2, -8]], M, i, { planes: [
       [i - 1, [[-7, 3], [-4.6, 3], [-5, -7], [-6.4, -15], [-6.8 - w * 0.5, Z - 2], [-13 - w, Z - 2], [-9, -10]]], [i - 2, [[-7.6, -9], [-6.6, -9], [-8 - w * 0.5, Z - 2], [-9.8 - w * 0.7, Z - 2]]], [i + 1, [[-4.2, 2], [-2.8, 2], [-3.4, -8], [-4.4, -16], [-4.8, Z - 2], [-6, Z - 2], [-5.6, -14], [-4.8, -6]]],
       [i - 1, [[-1.8, -4], [-1, -4], [-1, -14], [-0.4, Z - 2], [-3.4, Z - 2], [-2.4, -15]]], [i - 2, [[-1.4, -13], [-1, -13], [-1, Z - 2], [-2.2, Z - 2]]], [i + 1, [[1, 2], [2.4, 2], [2.6, -10], [2.6, Z - 2], [1.2, Z - 2], [1.4, -14]]]], top: 0, front: 0, under: 0, back: -1 });
     if (o.split) o.split(L);
@@ -139,7 +153,7 @@ export function robed(S) {
   const K = S.K, B = S.B || { TH: 14.6, SH: 13, UA: 9.8, FA: 9.6 }, LEN = S.len || 26, HIP = S.IDLE.hip[1], CL = S.capeLen || 9;
   const BASE = { hip: [0, HIP], lean: 1, curl: 3, head: 'level', an: [14, 34], nh: 'fist', af: [12, 30], fh: 'limp', fn: [5.2, 0, 0], ff: [-3.8, 0, 0], sa: 0, cape: [0, 0, 0, 0], sw: 0, tw: 0, st: 180, ...S.IDLE };
   function rig(p, P = (q) => q) {
-    const m = bodyOf(P, p), hip = P([p.hip[0], -p.hip[1]]), SN = m(-2.7 + p.tw, 11.8), SF = m(5 - p.tw * 0.8, 12.3), H = hip, r = p.sa * RAD, ca = Math.cos(r), sa = Math.sin(r), fy = H[1] + p.hip[1];
+    const m = bodyOf(P, p), hip = P([p.hip[0], -p.hip[1]]), SN = m(-2.7 + p.tw, 11.8), SF = m(5 - p.tw * 0.8, 12.3 - (p.low || 0)), H = hip, r = p.sa * RAD, ca = Math.cos(r), sa = Math.sin(r), fy = H[1] + p.hip[1];
     const lng = (v) => (v ? { UA: B.UA * v, FA: B.FA * v } : B), aN = armTo(SN, P([p.an[0], -p.an[1]]), lng(p.rn), p.bn ?? 1), aF = armTo(SF, P([p.af[0], -p.af[1]]), lng(p.reach), p.bf ?? 1), nk = m((S.neck ?? 0.6) + p.tw * 0.3 + (p.hx || 0), 14.6 + (p.hy || 0));
     const lN = legOf(P, hip, 0.8, p.fn, B), lF = legOf(P, hip, -0.8, p.ff, B), top = m(0, 12.8);
     // the skirts hang plumb from the belt (sa turns them with him when he is down), pushed out before by a knee, behind by a heel
@@ -153,22 +167,22 @@ export function robed(S) {
       for (let s = 0; s < y; s++) { const d = Math.min(1, y - s); a = A[Math.min(3, Math.floor(s / CL))] * f; if (s < 13 && tilt > 6) a = Math.min(a, -tilt + 3); if (q[1] >= fy - 2.4 && Math.abs(a) < 88) a = -90; q = [q[0] + Math.sin(a * RAD) * d, q[1] + Math.cos(a * RAD) * d]; }
       const k = Math.max(bow, 1 - y / 5), t = (y < 5 ? -tilt * (1 - y / 5) + a * (y / 5) : a) * RAD; let n = [Math.cos(t * k), -Math.sin(t * k)]; if (q[1] >= fy - 6 && a < -50) n = [n[0], n[1] * 0.3]; return [q[0] + x * n[0], Math.min(q[1] + x * n[1], fy - 1)]; };
     // the staff goes through the hand that has it: planted (its foot on the floor under him) unless gr says how far up it he holds it
-    const hq = p.stF ? aF.wr : aN.wr, hp = add(hq, [0.6, 0]), ft0 = p.stt && P([p.stt[0], -p.stt[1]]), sa0 = ft0 ? Math.atan2(hp[0] - ft0[0], hp[1] - ft0[1]) / RAD : p.st, u = dir(sa0), gr0 = p.gr ?? Math.max(4, (fy - 0.6 - hp[1]) / Math.max(0.3, -u[1])), gr = ft0 ? Math.hypot(...sub(hp, ft0)) : gr0, foot = add(hp, u, -gr);
+    const hq = p.stF ? aF.wr : aN.wr, hp = add(hq, [0.6, 0]), ft0 = p.stt ? P([p.stt[0], -p.stt[1]]) : p.ring ? (() => { const q = P([p.ring[0], -p.ring[1]]), d = sub(q, hp), n = Math.hypot(...d) || 1; return add(hp, [d[0] / n, d[1] / n], n - 64); })() : null, sa0 = ft0 ? Math.atan2(hp[0] - ft0[0], hp[1] - ft0[1]) / RAD : p.st, u = dir(sa0), gr0 = p.gr ?? Math.max(4, (fy - 0.6 - hp[1]) / Math.max(0.3, -u[1])), gr = ft0 ? Math.hypot(...sub(hp, ft0)) : gr0, foot = add(hp, u, -gr);
     return { m, hip, SN, SF, aN, aF, nk, lN, lF, sk, cp, top, fy, staff: staffSpace(foot, sa0), gr };
   }
 
   // a sleeve in two lengths: the robe's to the elbow, wide; below it the close pale one with the bell of the robe's hanging off it
   const sleeve = (L, a, far, p, part = 0) => {
-    const D = far ? 1 : 0, M = down(S.ROBE, D), W = S.SLEEVE, i = S.ri ?? 3, si = (S.si ?? 3) - D, v = sub(a.wr, a.el), flat = Math.abs(v[0]) / (Math.hypot(...v) || 1);
+    const D = far ? (p.dim ?? 1) : 0, M = down(!far && S.NEAR ? S.NEAR : S.ROBE, D), W = S.SLEEVE, i = S.ri ?? 3, si = (S.si ?? 3) - D, v = sub(a.wr, a.el), flat = Math.abs(v[0]) / (Math.hypot(...v) || 1);
     if (part !== 2) tube(L, a.sh, a.el, [[0, 3.8, 3.7], [0.6, 3.6, 3.5], [1, 3.3, 3.2]], M, i, { cap0: 2.2, cap1: 2.8, map: ['.....', '..-..', '.....', '.-...', '..-..'] });
     const fore = () => tube(L, a.el, a.wr, [[0, 2.7, 2.6], [0.4, 2.7, 2.5], [1, 2, 1.9]], W, si, { cap0: 2.4, cap1: 0.4, map: ['.....', '..-..', '.....', '.-...', '.....'], mark: S.cuff ? ({ s, n, p: q, k }) => (q > n - 2.4 ? S.cuff(q > n - 1.2, k, D) : 0) : 0 }); fore();
     // the bell: the robe's own wide sleeve ends a third down the forearm and hangs from there in a long point, plumb, dark inside
     if (part === 1) return; if (p.bell === 0) { fore(); return; }
-    const bk = v[0] < -1 ? -1 : 1, c = add(a.el, v, 0.26), dr = (S.bell ?? 10) * (0.5 + 0.5 * flat) * (p.bell ?? 1), lag = p.lag || 0, T = [c[0] - lag - bk * 0.6, Math.max(c[1], a.el[1]) + dr], e = [a.el[0] - bk * 3, a.el[1] - 0.6], mid = [lerp(e[0], T[0], 0.4) - lag * 0.3, lerp(e[1], T[1], 0.62)];
-    shape(L, (x, y) => [x, y], [[c[0] - bk * 0.6, c[1] - 3, 1], [c[0] + bk * 1.6, c[1] + 0.4], [T[0] + bk * 1.8, T[1] - 3], [T[0] + bk * 0.4, T[1] + 0.6, 1], [T[0] - bk * 2.4, T[1] - 0.8, 1], mid, e, [a.el[0] - bk * 1.6, a.el[1] - 3]], M, i, { planes: [[i - 1, [[e[0] - bk, e[1] - 3], [e[0] + bk * 2.4, e[1] + 1], [T[0] - bk * 0.6, T[1]], [T[0] - bk * 3, T[1] + 1], [mid[0] - bk * 2, mid[1] + 1]]], [i + 1, [[c[0] - bk * 2, c[1] - 4], [c[0] + bk * 0.6, c[1] - 1], [T[0] + bk * 0.8, T[1] - 3], [T[0] - bk * 0.2, T[1] - 1], [c[0] - bk * 1.4, c[1] + 2]]]], top: 1, back: 0, front: 0, under: 0 });
+    const bk = v[0] < -1 ? -1 : 1, c = add(a.el, v, p.at ?? 0.26), dr = (S.bell ?? 10) * (0.5 + 0.5 * flat) * (p.bell ?? 1), lag = p.lag || 0, T = [c[0] - lag - bk * 0.6, Math.max(c[1], a.el[1]) + dr], e = p.at ? [lerp(a.el[0], c[0], 0.5), lerp(a.el[1], c[1], 0.5)] : [a.el[0] - bk * 3, a.el[1] - 0.6], mid = [lerp(e[0], T[0], 0.4) - lag * 0.3, lerp(e[1], T[1], 0.62)];
+    shape(L, (x, y) => [x, y], [[c[0] - bk * 0.6, c[1] - 3, 1], [c[0] + bk * 1.6, c[1] + 0.4], [T[0] + bk * 1.8, T[1] - 3], [T[0] + bk * 0.4, T[1] + 0.6, 1], [T[0] - bk * 2.4, T[1] - 0.8, 1], mid, e, p.at ? [c[0] - bk * 2.6, c[1] - 2.4] : [a.el[0] - bk * 1.6, a.el[1] - 3]], M, i, { planes: [[i - 1, [[e[0] - bk, e[1] - 3], [e[0] + bk * 2.4, e[1] + 1], [T[0] - bk * 0.6, T[1]], [T[0] - bk * 3, T[1] + 1], [mid[0] - bk * 2, mid[1] + 1]]], [i + 1, [[c[0] - bk * 2, c[1] - 4], [c[0] + bk * 0.6, c[1] - 1], [T[0] + bk * 0.8, T[1] - 3], [T[0] - bk * 0.2, T[1] - 1], [c[0] - bk * 1.4, c[1] + 2]]]], top: 1, back: 0, front: 0, under: 0 });
     const E = [[c[0] - bk * 0.4, c[1] - 2.4], [c[0] + bk * 1.4, c[1] + 0.8], [T[0] + bk * 1.6, T[1] - 2.6], [T[0] - bk * 0.4, T[1] + 0.2]]; for (let j = 0; j < 3; j++) { const q = E[j], w = E[j + 1], n = Math.ceil(Math.max(Math.abs(w[0] - q[0]), Math.abs(w[1] - q[1]))) || 1; for (let z = 0; z <= n; z++) { const x = R(lerp(q[0], w[0], z / n)), y = R(lerp(q[1], w[1], z / n)); L.px(x, y, S.TRIM[Math.max(1, (S.ti ?? 3) - D - (j === 2 ? 1 : 0))]); if (S.trimW > 1) L.px(x - bk, y, S.TRIM[Math.max(1, (S.ti ?? 3) - 1 - D)]); } }
   };
-  const LEG = { cloth: S.HOSE || PAL.PHOBOS.black, ci: 2, thigh: [[0, 3.6, 3.6], [1, 3, 3]], calf: [[0, 3, 3], [1, 2.4, 2.4]], boot: S.BOOT || PAL.PHOBOS.leather, bi: 3, top: 0.24, shaft: [[0, 3, 2.8], [1, 2.6, 2.5]], cuff: 2, cuffW: 0.4 };
+  const LEG = { cloth: S.HOSE || PAL.PHOBOS.black, ci: 2, thigh: [[0, 3.6, 3.6], [1, 3, 3]], calf: [[0, 3, 3], [1, 2.4, 2.4]], boot: S.BOOT || PAL.PHOBOS.leather, bi: 4, top: 0.24, shaft: [[0, 3, 2.8], [1, 2.6, 2.5]], cuff: 2, cuffW: 0.4 };
   const HN = S.HANDS, HF = S.HANDSF || S.HANDS;
 
   function paint(st, f, pose) {
@@ -177,7 +191,7 @@ export function robed(S) {
     if (p.before) p.before(c); if (S.before) S.before(c);
     // ---- the cape
     if (flat) S.capeDown(c); else S.cape(c);
-    const farArm = () => { lay(st, (L) => sleeve(L, aF, 1, { bell: p.bellF, lag: p.lagF }), { sep: INK }); if (!p.stF) lay(st, (L) => stamp(L, HF[p.fh], aF.wr), { sep: INK }); };
+    const farArm = () => { lay(st, (L) => sleeve(L, aF, 1, { bell: p.bellF, lag: p.lagF, at: p.low ? 0.66 : undefined, dim: p.low ? 2 : 1 }), { sep: INK }); if (!p.stF) lay(st, (L) => stamp(L, HF[p.fh], aF.wr), { sep: INK }); };
     const staff = () => { if (S.staff && !p.nost) lay(st, (L) => S.staff(L, p.lost ? staffSpace(P([p.lost[0], -p.lost[1]]), p.lost[2]) : g.staff, p, c), { sep: INK }); };
     // what the far hand holds is behind the near arm and the face, whenever that arm is flung out before him
     const early = p.stBack || (p.stF && p.armOut); if (early && !p.stF) staff();
@@ -215,7 +229,8 @@ export function robed(S) {
   // struck down: he sags on what he holds, his knees go, he sits down backwards and is laid at his length on his own cape, one
   // knee up, the crown on him and his eyes shut. o[j]: what is this one's own in key j; dur: the times
   const fall = (dur, o = {}) => {
-    const D = { lean: -88, curl: 0, head: 'out', hq: 3, sa: -86, lie: 1, bell: 0.4, bellF: 0.4, bn: 1, bf: 1, hx: 1.4, nh: 'limp', lag: 0, lagF: 0 }, h = HIP - 30;
+    // o.way: 0 on his back with a knee up; 1 stretched out flat, an arm flung past the head; 2 both knees drawn up, his hands folded on his breast
+    const way = o.way || 0, D = { lean: -88, curl: 0, head: 'out', hq: 3, sa: -86, lie: 1, bell: 0.4, bellF: 0.4, bn: 1, bf: 1, hx: 1.4, nh: 'limp', lag: 0, lagF: 0 }, h = HIP - 30;
     const l = [
       { hip: [-2, HIP - 0.8], lean: -13, curl: -5, tw: -1, head: 'wince', af: [15, 43], fh: 'open', fn: [5.4, 2, -12], ff: [-7, 0, 0] },
       { hip: [-2.6, 26.4 + h], lean: 6, curl: 12, head: 'spent', af: [14.6, 38], fh: 'fist', fn: [5, 0, 0], ff: [-8, 0, 0] },
@@ -227,12 +242,14 @@ export function robed(S) {
       { ...D, hip: [-10, 8.2], an: [-2, 4.4], af: [-18.6, 14], fh: 'limp', farOver: 1, fn: [8.4, 0, 0], ff: [18.4, 0, -76] },
       { ...D, hip: [-10, 7.9], an: [-2, 4], af: [-18.6, 13.6], fh: 'limp', farOver: 1, fn: [8.4, 0, 0], ff: [18.4, 0, -76] },
       { ...D, hip: [-10, 7.6], an: [-2, 3.8], af: [-18.6, 13.4], fh: 'limp', farOver: 1, fn: [8.4, 0, 0], ff: [18.4, 0, -76] }];
+    if (way === 1) { Object.assign(l[4], { fn: [14, 1, -60], ff: [15, 4, -50], an: [-20, 21], bn: -1, af: [-6, 14], fh: 'limp' }); for (const j of [5, 6, 7, 8, 9]) Object.assign(l[j], { fn: [16.6, 0, -66], ff: [18.6, 0, -72], an: [[-37, 13], [-42, 4], [-42.4, 2.8], [-42.6, 2.4], [-42.6, 2.2]][j - 5], bn: -1, nh: 'limp', armOut: 1, bell: 0.3, af: [-13, 12.6 - (j > 5 ? 0.8 : 0)] }); }
+    if (way === 2) { Object.assign(l[4], { fn: [5, 0, 0], ff: [8, 2, -20], curl: 14 }); for (const j of [5, 6, 7, 8, 9]) Object.assign(l[j], { lean: -87, hip: [-7, l[j].hip[1] + 0.2], fn: [4.4, 0, 0], ff: [9.4, 0, 0], an: [-14.6, 15.6 - (j > 5 ? 0.8 : 0)], nh: 'fist', af: [-12, 17 - (j > 5 ? 0.8 : 0)], fh: 'fist', farOver: 1 }); }
     return spring(l.map((p, j) => ({ dur: dur[j], p: { ...p, ...(o[j] || (j > 6 && o[6]) || {}) } })));
   };
-  const step = (j, s, near = 0.8, far = -0.6, lift = 0.85) => { const c = PACE[j] / 2, q = (j + 4) % 8; return { ...walkKey(j, s, near, far, lift), c, sx0: s * PACE[q], sy0: [0, 0, 0, 0, 1, 3, 3.4, 1.6][q], tw: -c * 1.2, hip: [0, HIP - 0.8 + [-0.6, 0, 0.7, 0.5, -0.6, 0, 0.7, 0.5][j]], hx: [0.4, 0.2, -0.3, 0, 0.4, 0.2, -0.3, 0][j], hy: [0, -0.9, -0.5, 0, 0, -0.9, -0.5, 0][j] }; };
+  const step = (j, s, near = 0.8, far = -0.6, lift = 0.85) => { const c = PACE[j] / 2, q = (j + 4) % 8; return { toe: [5, 4.4, 2.6, 2, 5, 4.4, 2.6, 2][j], ...walkKey(j, s, near, far, lift), c, sx0: s * PACE[q], sy0: [0, 0, 0, 0, 1, 3, 3.4, 1.6][q], tw: -c * 1.2, hip: [0, HIP - 0.8 + [-0.6, 0, 0.7, 0.5, -0.6, 0, 0.7, 0.5][j]], hx: [0.4, 0.2, -0.3, 0, 0.4, 0.2, -0.3, 0][j], hy: [0, -0.9, -0.5, 0, 0, -0.9, -0.5, 0][j] }; };
   // table: { clip: { body, pt } }, the boxes and points the fight already reads; clips: { name: { keys, loop, ev, ... } }
   const bake = (clips) => bakeClips(K, paint, clips);
-  return { rig, paint, spring, step, fall, bake, K, BASE };
+  return { rig: (p, P) => rig({ ...BASE, ...p }, P), paint, spring, step, fall, bake, K, BASE };
 }
 export const k = (dur, p) => ({ dur, p });
 // the eyes shut (or the light in them out): every pixel of colour a becomes b, in rows from y0 down

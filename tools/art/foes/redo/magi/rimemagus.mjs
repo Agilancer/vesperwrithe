@@ -11,26 +11,26 @@ const GLOW = new Set([ICE[6], FROST[5], FROST[4], GILT[3]]);
 // ---- his head: hair behind, the beard before it in its own locks, one cold light in the crown's shadow
 const HP = { k: INK, ...key({ abcdef: [ICE, 1] }), ...key({ 12345: [PH.plate, 2] }), ...key({ stuv: [HERO.skin, 0] }), W: FROST[5], w: FROST[4], Y: GILT[3], y: GILT[2] };
 const LEVEL = mk(`
-    ..........f.........
-    ..........ef........
-    .f.......def........
-    .ef......def.....f..
-    .def.....cef....fe..
-    ..def...cdeef...ed..
-    ..cdef..cdeef.ffed..
-    ...cdee.cdeefffed...
-    ...bcdeeccdeeeedc...
-    ....abcddccddddc....
-    ...1kaabbbbYybbb....
-    ...223kkkk55stuu....
-    ...2344kkkk554uv....
-    ..23344stkkkwuuv....
-    ..23341stukksuuuv...
-    ..22341ttuuuuuvv....
-    ..122341455544tu....
-    ...22341245455554...
-    ...12234124554kk4...
-    ....1223123454554...
+    .........f..........
+    .........cf.........
+    .....f...cf.........
+    .....cf..cef...f....
+    ..f..cf..cef..cf....
+    ..cf.cef.ccef.cf..f.
+    ..cf.cef.ccef.cef.cf
+    ..cceccefcceeccefcef
+    ...ccecceccceecceced
+    ...bccccdddddeeeeef.
+    ...aabbbbYybbbbbcc..
+    ...22355555554tu....
+    ..1223445kkkkkkuv...
+    ..122344stukwWuuv...
+    .1223341sttuuuuuvv..
+    .1223341sttuuuutu...
+    .1223341455554tt....
+    ..12234124545555....
+    ..122341234554kkk...
+    ...12231234545554...
     .....122412345545...
     .....1.23123454554..
     ........1223454454..
@@ -54,15 +54,15 @@ const MEDAL = mk(`
 
 // ---- the staff: 54 px of driftwood, a silver collar, the ice. charge: how bright it is
 export function spear(L, m, s0, ch = 0) {
-  const l = m.lit; poly(L, m, [[s0 - 1, -2.6], [s0 + 6, -7.4], [s0 + 4.4, -2.4]], ICE[l > 0 ? 3 : 5]); poly(L, m, [[s0 - 1, 2.6], [s0 + 7.4, 7.6], [s0 + 4.6, 2.4]], ICE[l > 0 ? 5 : 3]);
-  poly(L, m, [[s0 - 1.6, -2.4], [s0 + 6, -3.6], [s0 + 18.6, 0], [s0 + 6, 3.6], [s0 - 1.6, 2.4]], ICE[l > 0 ? 3 : 5]); poly(L, m, [[s0 - 1.6, 0], [s0 + 18.6, 0], [s0 + 6, 3.6], [s0 - 1.6, 2.4]], ICE[l > 0 ? 5 : 3]);
+  const l = m.lit; poly(L, m, [[s0 - 1, -2.6], [s0 + 4.6, -4.8], [s0 + 4, -2.4]], ICE[l > 0 ? 2 : 5]); poly(L, m, [[s0 - 1, 2.6], [s0 + 7.4, 7.6], [s0 + 4.6, 2.4]], ICE[l > 0 ? 5 : 3]);
+  poly(L, m, [[s0 - 1.6, -2.4], [s0 + 6, -3.6], [s0 + 18.6, 0], [s0 + 6, 3.6], [s0 - 1.6, 2.4]], ICE[l > 0 ? 2 : 5]); if (l > 0) along(L, m, s0 + 1, s0 + 15, 3.2, (s, t) => (t < -0.4 && t > -1.6 - (s - s0) * 0.02 ? ICE[3] : 0)); poly(L, m, [[s0 - 1.6, 0], [s0 + 18.6, 0], [s0 + 6, 3.6], [s0 - 1.6, 2.4]], ICE[l > 0 ? 5 : 2]);
   along(L, m, s0 - 1, s0 + 16, 1, (s, t) => (Math.abs(t) < 0.55 ? ICE[s > s0 + 9 || ch ? 6 : 4] : 0)); if (ch) poly(L, m, [[s0 + 2, -1.4], [s0 + 7, -1.8], [s0 + 13, 0], [s0 + 7, 1.8], [s0 + 2, 1.4]], FROST[5]);
 }
 const POLE = 54;
 export function staff(L, m, p) {
   along(L, m, 0, POLE, 1.05, (s, t) => { const n = Math.floor(s); if (n < 2) return SILVER[t * m.lit > 0 ? 4 : 2]; return DRIFT[(t * m.lit > 0 ? 5 : 3) - (n % 13 === 7 ? 1 : 0)]; });
   for (const [s, t] of [[17, 1], [31, -1]]) along(L, m, s, s + 2, 2, (_, q) => (q * t > 0.9 ? DRIFT[4] : 0));   // knots in it
-  if (p.bare) return; along(L, m, POLE - 3, POLE + 0.4, 2.1, (s, t) => SILVER[t * m.lit > 0.6 ? 6 : t * m.lit > -0.6 ? 4 : 3]); spear(L, m, POLE + 1, p.ch || 0);
+  if (p.bare) return; const ch = p.dull ? -1 : p.ch || 0; along(L, m, POLE - 3, POLE + 0.4, 2.1, (s, t) => SILVER[t * m.lit > 0.6 ? 6 : t * m.lit > -0.6 ? 4 : 3]); spear(L, m, POLE + 1, Math.max(0, ch)); if (ch < 0) along(L, m, POLE, POLE + 20, 8, (s, t) => { const q = m(s, t), v = L.get(Math.floor(q[0]), Math.floor(q[1])), n = ICE.indexOf(v); return n > 2 ? ICE[n - 2] : 0; });
 }
 // ---- the light in it: a star of frost, six arms, branched, a disc of cold behind it
 export function flake(L, q, r, turn = 0, o = {}) {
@@ -72,9 +72,9 @@ export function flake(L, q, r, turn = 0, o = {}) {
 }
 
 const S = {
-  K: { w: 8, h: 54 }, len: 27, neck: 0.4, ri: 3, si: 4, ti: 5, bell: 10, stiff: 0.15, foot: 62,
+  K: { w: 8, h: 54 }, len: 26.4, neck: 0.4, ri: 3, si: 4, ti: 5, bell: 10, stiff: 0.15, foot: 62,
   ROBE, CAPE: ROBE, SLEEVE: SLV, TRIM: ICE, HANDS: hands(PH.plate, 1), HANDSF: hands(PH.plate, 0), HEAD, BOOT: PH.leather,
-  IDLE: { hip: [0, 30.4], lean: 2, curl: 5, an: [15, 32.6], tw: 2, nh: 'fist', af: [11.6, 24.6], bf: 1, fh: 'limp', fn: [5.8, 0, 0], ff: [-4.6, 0, 0], st: 177, ch: 0 },
+  IDLE: { hip: [0, 30.4], lean: 2, curl: 5, an: [17.6, 32.6], tw: 2.4, rn: 1.03, nh: 'fist', af: [11.6, 24.6], bf: 1, fh: 'limp', fn: [7, 0, 0], ff: [-4.6, 0, 0], st: 177, ch: 0 },
   keep: (c) => GLOW.has(c),
   // icicles: long and short, the frost white on their points
   hem(x, b, u, L) { const n = [0, 2, 4, 3, 1, 0, 1, 3, 1][((Math.round(u) % 9) + 9) % 9]; for (let j = 0; j < 4 - n; j++) L.d[(b - j) * L.w + x] = 0; const y = b - Math.max(0, 4 - n); if (!L.a(x, y)) return; L.px(x, y, ICE[n > 2 ? 6 : 5]); L.px(x, y - 1, ICE[n > 1 ? 5 : 4]); L.px(x, y - 2, ICE[4]); if (n > 2) L.px(x, y - 3, ICE[4]); },
@@ -116,16 +116,19 @@ const burst = (c) => { lay(c.st, (L) => { const x = c.ox + 32, y = c.oy; prism(L
 const star = (r, turn, h = 4) => (c) => lay(c.st, (L) => flake(L, top(c), r, turn, { heart: h }));
 const rooted = (r, s, l = []) => (c) => lay(c.st, (L) => { const q = c.g.staff(0); for (const [x, h, ln, w] of l) prism(L, q[0] + x, c.oy, h, ln, w); crust(L, q[0], c.oy, r, s); });
 const UPN = { fn: [7, 0, 0], ff: [-6, 0, 0] }, LUNGE = { fn: [10.4, 0, 0], ff: [-6.4, 0, 16] };
-const HOLD = { hip: [-1.6, 30.8], lean: -5, curl: 0, head: 'up', tw: 2, stF: 1, an: [15.4, 28.6], nh: 'claw', af: [16.6, 56.4], bf: -1, fh: 'fist', st: 176, gr: 25, ch: 1, ...UPN };
+const HOLD = { hip: [-1.6, 30.8], lean: -5, curl: 0, head: 'up', tw: 2, stF: 1, an: [15.4, 28.6], nh: 'claw', af: [19, 55.4], low: 4, reach: 1.12, bf: -1, fh: 'fist', st: 177, gr: 25, ch: 1, ...UPN };
 const DRIVE = { hip: [3, 25.2], lean: 19, curl: 9, head: 'down', an: [25, 22.6], rn: 1.06, af: [25.4, 31.6], reach: 1.04, stF: 1, nh: 'fist', fh: 'fist', st: 178, ch: 1, ...LUNGE };
-const COUCH = { hip: [-4, 28.6], lean: -9, curl: -2, tw: -3, an: [-15, 51.4], bn: -1, armOut: 1, stBack: 1, st: 88, gr: 33, af: [22, 39.6], fh: 'halt', ch: 1, fn: [8, 0, 0], ff: [-10, 0, 0] };
+const COUCH = { hip: [-4, 27.6], lean: -6, curl: 2, tw: -3, an: [-17.4, 36], bn: -1, armOut: 1, stBack: 1, st: 90, gr: 22, af: [12.6, 33.6], fh: 'palm', fhOver: 1, ch: 1, fn: [8, 0, 0], ff: [-10, 0, 0] };
+const KNEEL = { hip: [-6, 17], lean: 27, curl: 17, head: 'spent', an: [18, 25], rn: 1.12, af: [18.4, 32], reach: 1.06, fh: 'fist', fhOver: 1, st: 180, dull: 1, fn: [6, 0, 0], ff: [-15, 0, 40], toe: 1 };
+// the slack of the cord, hung in a loop from the hand that has drawn it (n: which hand, 1 the far one)
+const slack = (n, h) => (c) => lay(c.st, (L) => { const q = add(n ? c.g.aF.wr : c.g.aN.wr, [1, 1]), e = add(n ? c.g.aN.wr : c.g.aF.wr, [1, 0]); for (let t = 0; t <= 1; t += 0.02) { const x = lerp(q[0], e[0], t), y = lerp(q[1], e[1], t) + 2 * Math.sin(Math.PI * t); L.px(R(x), R(y), ICE[Math.floor(t * 22) & 1 ? 6 : 4]); L.px(R(x), R(y) + 1, ICE[Math.floor(t * 22) & 1 ? 4 : 3]); } for (let t = 0; t <= 1; t += 0.02) { const a = Math.PI * 2 * t, x = q[0] - 1 + Math.sin(a) * 3.4, y = q[1] + h * 0.5 - Math.cos(a) * h * 0.5; L.px(R(x), R(y), ICE[Math.floor(t * 22) & 1 ? 5 : 3]); } });
 const HAUL = { hip: [3.4, 26.8], lean: 15, curl: 7, nost: 1, ...LUNGE, fn: [11.4, 0, 0] };
 const BARED = { hip: [0.4, 28.4], lean: 7, curl: 6, stF: 0, an: [15, 31], af: [20.6, 40], fh: 'halt', st: 176, ch: 1, fn: [7.4, 0, 0], ff: [-6.6, 0, 6] };
 export const clips = {
   // he stands like a post in the ice: a slow breath that smokes on the air, the staff never stirring
-  idle: { loop: 1, keys: spring(EIGHT.map((j) => { const b = [0, 0.3, 0.7, 1, 1, 0.6, 0.2, 0][j]; return k(7, { hip: [0, 30.4 - b * 0.8], curl: 5 + b * 1.8, tw: 2 + b * 0.5, hy: [0, 0, -0.3, -0.6, -0.6, -0.2, 0.1, 0][j], an: [15, 32.6 - b * 0.6], af: [11.6 + b * 0.5, 24.6 - b * 0.4], stt: [13.4, 0.6], light: j > 3 && j < 7 ? breath(j - 3) : 0 }); }), true) },
+  idle: { loop: 1, keys: spring(EIGHT.map((j) => { const b = [0, 0.3, 0.7, 1, 1, 0.6, 0.2, 0][j]; return k(7, { hip: [0, 30.4 - b * 0.8], curl: 5 + b * 1.8, tw: 2.4 + b * 0.5, hy: [0, 0, -0.3, -0.6, -0.6, -0.2, 0.1, 0][j], an: [17.6, 32.6 - b * 0.6], af: [11.6 + b * 0.5, 24.6 - b * 0.4], stt: [16.6, 0.6], light: j > 3 && j < 7 ? breath(j - 3) : 0 }); }), true) },
   // a heavy walk; the staff goes down with the far foot and stays where it is set
-  walk: { loop: 1, keys: spring(EIGHT.map((j) => { const q = M.step(j, 3); return k(5, { ...q, lean: 6, curl: 6, an: [16 + q.c * -1.4, 33.6 + Math.abs(q.c) * 0.5 + q.sy0 * 0.4], af: [9.6 + q.c * 2.6, 24.6], stt: [15 + q.sx0, 0.6 + q.sy0] }); }), true, { ca: -12 }) },
+  walk: { loop: 1, keys: spring(EIGHT.map((j) => { const q = M.step(j, 3); return k(5, { ...q, lean: 6, curl: 6, an: [18 + q.c * -1.4, 33.6 + Math.abs(q.c) * 0.5 + q.sy0 * 0.4], af: [9.6 + q.c * 2.6, 24.6], stt: [17.6 + q.sx0, 0.6 + q.sy0] }); }), true, { ca: -12 }) },
   jump: { keys: spring([
     k(6, { hip: [0, 24.4], lean: 15, curl: 9, head: 'down', an: [19, 27.6], af: [13, 24], fn: [6.4, 0, 0], ff: [-6, 0, 10], cape: [-26, -20, -14, -12] }), k(8, { hip: [0, 32], lean: 2, curl: 1, head: 'up', an: [15, 41], st: 172, gr: 32, af: [13, 38], fh: 'open', fn: [5, 6, 12], ff: [-5, 3, 38], cape: [-5, -3, -1, 0] }),
     k(8, { hip: [0, 31], lean: 3, curl: 6, an: [16, 43], st: 176, gr: 34, af: [-6, 44], bf: -1, fh: 'open', fn: [7, 4, -10], ff: [-4, 8, 18], ca: -40 })]) },
@@ -133,33 +136,33 @@ export const clips = {
   // the staff goes up in the far hand and the frost opens on the head of it, a star with six arms, while the other hand feels
   // for him along the floor (held); then the foot of it is driven down with both, and the ice stands up where the ring lay
   cast: { ev: { 1: 'lay', 4: 'set', 6: 'ice' }, pt: { 1: [49, -2], 4: [18, -100], 6: [18, -2] }, keys: spring([
-    k(3, { hip: [-0.4, 30], lean: 3, curl: 6, af: [16.6, 40], fh: 'fist', fhOver: 1 }), k(4, { ...HOLD, hip: [-0.8, 30.2], lean: -1, curl: 3, head: 'level', an: [14.4, 29], af: [17.6, 47], gr: 26, st: 178, ch: 0 }),
-    k(5, { ...HOLD, hip: [-1.2, 30.6], lean: -4, af: [17, 53.4], gr: 25.5, before: star(8, 30, 3) }), k(9, { ...HOLD, before: star(15, 0, 5) }), k(9, { ...HOLD, hip: [-1.9, 30.7], lean: -6, af: [16.4, 57], an: [15.8, 28], before: star(16.4, 30, 5) }),
+    k(3, { hip: [-0.4, 30], lean: 3, curl: 6, af: [16.6, 40], fh: 'fist', fhOver: 1 }), k(4, { ...HOLD, hip: [-0.8, 30.2], lean: -1, curl: 3, head: 'level', an: [14.4, 29], af: [19, 46], gr: 26, st: 178, ch: 0 }),
+    k(5, { ...HOLD, hip: [-1.2, 30.6], lean: -4, af: [19.2, 52.4], gr: 25.5, before: star(8, 30, 3) }), k(9, { ...HOLD, before: star(15, 0, 5) }), k(9, { ...HOLD, hip: [-1.9, 30.7], lean: -6, af: [18.6, 56], an: [15.8, 28], before: star(16.4, 30, 5) }),
     k(4, { hip: [2, 28.6], lean: 12, curl: 5, stF: 1, an: [21, 31.4], nh: 'fist', af: [22, 42], fh: 'fist', st: 178, gr: 35, ch: 1, fn: [9.4, 2.6, -8], ff: [-6.2, 0, 10], ca: 6, before: star(10, 14, 4) }),
     k(3, { ...DRIVE, light: rooted(9, 0, [[-7, 9, -3, 2.4], [8, 12, 4, 2.6]]), dust: [[14, 3]] }), k(3, { ...DRIVE, hip: [3.2, 24.6], an: [25, 21.6], af: [25.4, 30.6], light: rooted(13, 1, [[-10, 13, -4, 2.8], [11, 17, 5, 3], [16, 8, 4, 2.2]]) }),
     k(4, { ...DRIVE, hip: [3, 25], ch: 0, light: rooted(14, 2, [[-10, 10, -4, 2.8], [11, 13, 5, 3], [16, 6, 4, 2.2]]) }), k(4, { ...DRIVE, hip: [2.4, 26.4], lean: 15, ch: 0, an: [23.4, 25.4], af: [24, 34], light: rooted(12, 3) }),
     k(4, { hip: [1.6, 28], lean: 11, curl: 8, an: [19.4, 29], af: [19.6, 37], fh: 'fist', fhOver: 1, st: 178, fn: [8.4, 1.6, -8], ff: [-5.6, 0, 4] }), k(4, { hip: [0.6, 29.6], lean: 5, curl: 6, an: [15.8, 31.6], af: [14.6, 31], st: 177 }), k(4, { hip: [0.2, 30.2], lean: 3, curl: 5, an: [15.2, 32.4], af: [12.4, 26], st: 177 })]) },
   // the whole staff couched back over his shoulder like a spear, the other hand laid along the way it is to go (held); thrown.
   // It is out of his hands then, on a cord of frost, and he draws it home hand over hand
-  throw: { ev: { 3: 'sight', 6: 'harpoon' }, pt: { 3: [23, -53], 6: [38, -42] }, keys: spring([
-    k(3, { hip: [-0.6, 30], lean: 0, curl: 4, an: [11, 40], st: 140, gr: 28, af: [15, 36] }), k(3, { ...COUCH, hip: [-2, 29.6], lean: -4, tw: -1, an: [-5, 49.4], st: 108, gr: 30, af: [19, 44], fh: 'open', ch: 0, fn: [6.6, 2, -8], ff: [-6, 0, 0] }),
-    k(4, { ...COUCH, hip: [-3.2, 29], lean: -7, an: [-12, 52], st: 93, gr: 32, af: [21.4, 39] }), k(9, COUCH), k(9, { ...COUCH, hip: [-4.6, 28.2], lean: -11, an: [-16.6, 50.6], st: 87, gr: 33.4, af: [21.6, 40] }),
-    k(3, { hip: [1, 28.6], lean: 10, curl: 2, tw: 2, an: [2, 60], bn: -1, armOut: 1, stBack: 1, st: 88, gr: 33, af: [13, 40], fh: 'open', ch: 1, fn: [11, 3, -10], ff: [-9, 0, 14], cape: [-20, -14, -8, -6] }),
+  throw: { ev: { 3: 'sight', 6: 'harpoon' }, pt: { 3: [30, -36], 6: [38, -42] }, keys: spring([
+    k(3, { hip: [-0.6, 30], lean: 0, curl: 4, an: [11, 40], st: 140, gr: 28, af: [15, 36] }), k(3, { ...COUCH, hip: [-2, 29.6], lean: -4, tw: -1, an: [2, 38], bn: 1, armOut: 0, st: 118, gr: 26, af: [15, 40], fh: 'open', fhOver: 0, ch: 0, stBack: 0, fn: [6.6, 2, -8], ff: [-6, 0, 0] }),
+    k(4, { ...COUCH, hip: [-3.2, 29], lean: -4, an: [-11, 37], st: 96, gr: 22, af: [13.4, 34.6] }), k(9, COUCH), k(9, { ...COUCH, hip: [-4.6, 28.2], lean: -8, an: [-19, 35.8], st: 90, gr: 22, af: [12, 33.4] }),
+    k(3, { hip: [1, 27.6], lean: 9, curl: 3, tw: 1, an: [-8, 37], bn: -1, armOut: 1, stBack: 1, st: 90, gr: 22, af: [18, 31], fh: 'open', ch: 1, fn: [11, 3, -10], ff: [-9, 0, 14], cape: [-20, -14, -8, -6] }),
     k(3, { ...HAUL, hip: [5.4, 26], lean: 27, curl: 4, tw: 4, head: 'up', an: [29.4, 37], nh: 'open', armOut: 1, af: [-9, 28], bf: -1, fh: 'open', ff: [-8, 0, 28], cape: [-52, -46, -34, -26] }),
-    k(8, { ...HAUL, hip: [4.4, 26.2], lean: 21, an: [24, 37.4], af: [16.4, 36.6], fh: 'fist', cape: [-44, -36, -26, -18] }), k(8, { ...HAUL, an: [15, 36], af: [24.4, 38], fh: 'fist' }), k(8, { ...HAUL, hip: [2.6, 27], lean: 11, an: [24, 38], af: [15.4, 36] , fh: 'fist' }), k(8, { ...HAUL, an: [15, 36], af: [24, 38.4], fh: 'fist' }),
+    k(8, { ...HAUL, hip: [5, 26], lean: 22, an: [15.4, 37.6], af: [6, 31], fh: 'fist', farOver: 1, cape: [-44, -36, -26, -18], light: slack(1, 7) }), k(8, { ...HAUL, hip: [1.6, 26.6], lean: 6, an: [1, 30], af: [15.6, 38], fh: 'fist', light: slack(0, 10) }), k(8, { ...HAUL, hip: [4.4, 26.2], lean: 18, an: [15.4, 37.8], af: [5, 31], fh: 'fist', farOver: 1, light: slack(1, 12) }), k(8, { ...HAUL, hip: [-1.6, 25.6], lean: -9, curl: 4, head: 'up', an: [-4, 29.6], bn: -1, af: [14.8, 38], fh: 'fist', fn: [11.4, 0, -6], ff: [-8, 0, 0], light: slack(0, 14) }),
     k(5, { hip: [1.4, 28.4], lean: 6, curl: 5, an: [18, 38], st: 118, gr: 33, af: [13, 33], fh: 'fist', fn: [9, 1.6, -8], ff: [-6, 0, 6] }), k(4, { hip: [0.4, 29.8], lean: 3, curl: 5, an: [16.4, 35], st: 158, gr: 35, af: [12, 28] }), k(4, { hip: [0, 30.2], an: [15.2, 32.8], af: [11.8, 25], st: 176 })]) },
   // the foot of the staff struck on the floor, and sea-ice stands up before him, his palm to the back of it; when it goes he is
   // thrown back off it, and hangs on the staff with his head down: open
   wall: { keys: spring([
     k(3, { hip: [-0.6, 30.8], lean: -3, curl: 2, tw: 2, an: [14.4, 41.6], st: 178, gr: 37, af: [15.4, 50], fh: 'fist', fhOver: 1, head: 'up' }), k(4, { hip: [1, 26.6], lean: 17, curl: 9, head: 'down', an: [21, 26.4], rn: 1.04, af: [21.4, 35.6], fh: 'fist', fhOver: 1, st: 178, ch: 1, fn: [7.4, 0, 0], ff: [-6.6, 0, 10], light: wall(1), dust: [[16, 3]] }),
     k(4, { ...BARED, light: wall(2) }), k(6, { ...BARED, light: wall(3) }), k(6, { ...BARED, hip: [-0.2, 27.8], lean: 4, curl: 8, light: wall(4) }), k(6, { ...BARED, hip: [-0.8, 27], lean: 2, curl: 10, head: 'down', light: wall(5) }),
-    k(5, { hip: [-4, 28], lean: -17, curl: -5, tw: -2, head: 'wince', an: [13, 40], st: 190, gr: 36, af: [9, 55], bf: -1, fh: 'open', fn: [4, 4, -20], ff: [-9.6, 0, 0], light: burst }), k(9, { hip: [-4.6, 25.4], lean: 17, curl: 13, head: 'spent', an: [17, 27], rn: 1.06, st: 180, af: [6, 13], fh: 'limp', fn: [3.6, 0, 0], ff: [-10.6, 0, 6] }),
-    k(9, { hip: [-4.2, 24.8], lean: 18, curl: 14, head: 'spent', an: [17.4, 25.6], rn: 1.08, st: 180, af: [7, 12], fh: 'limp', fn: [3.6, 0, 0], ff: [-10.6, 0, 6] }), k(5, { hip: [-1.6, 28.4], lean: 8, curl: 9, an: [14, 30.6], st: 180, af: [10.6, 21], fn: [5, 1.4, -6], ff: [-6.4, 0, 0] })]) },
+    k(5, { hip: [-4, 28], lean: -17, curl: -5, tw: -2, head: 'wince', an: [13, 40], st: 190, gr: 36, af: [9, 55], bf: -1, fh: 'open', fn: [4, 4, -20], ff: [-9.6, 0, 0], light: burst }), k(9, KNEEL),
+    k(9, { ...KNEEL, hip: [-6, 16.4], lean: 30, an: [18, 24], af: [18.4, 30.6] }), k(5, { hip: [-1.6, 28.4], lean: 8, curl: 9, an: [14, 30.6], st: 180, af: [10.6, 21], fn: [5, 1.4, -6], ff: [-6.4, 0, 0] })]) },
   hurt: { keys: spring([
     k(3, { hip: [-2, 30], lean: -13, curl: -6, tw: -1, head: 'wince', an: [13, 38], st: 188, gr: 36, af: [15, 44], fh: 'open', fn: [5.6, 3, -16], ff: [-7, 0, 0] }), k(4, { hip: [-4.6, 28.4], lean: -19, curl: -6, head: 'wince', an: [11, 38], st: 194, gr: 36, af: [12, 49], fh: 'open', fn: [3.4, 5, -24], ff: [-10, 0, 0], cape: [-2, -8, -14, -10] }),
     k(5, { hip: [-4, 26.6], lean: 11, curl: 11, head: 'spent', an: [16.4, 28.6], rn: 1.04, st: 181, af: [8, 32], fh: 'fist', farOver: 1, fn: [3.4, 0, 0], ff: [-10.6, 0, 4], cape: [-32, -24, -16, -12] }), k(5, { hip: [-1.4, 29], lean: 7, curl: 8, an: [14.4, 31.6], st: 180, af: [11, 27], fn: [5, 0, 0], ff: [-6, 0, 0], cape: [-14, -9, -5, -3] })]) },
   // he slides down the staff to his knees and is laid on his back; the ice on it goes dull where it falls
-  death: { keys: M.fall([4, 5, 5, 5, 5, 5, 5, 6, 7, 17], [{ an: [13, 38], st: 188, gr: 36 }, { an: [15.4, 31], st: 180, af: [15.8, 39], fhOver: 1 }, { lean: -2, curl: 9, an: [13, 25], stt: [18, 0.6], af: [13.6, 32], fh: 'fist', fhOver: 1 }, { lost: [16, 1, 158] }, { lost: [18, 1, 128] }, { lost: [20, 1.6, 101], dust: [[-50, 4], [-56, 2.6], [84, 3]] }, { lost: [20, 1.8, 91] }]) },
+  death: { keys: M.fall([4, 5, 5, 5, 5, 5, 5, 6, 7, 17], [{ an: [13, 38], st: 188, gr: 36 }, { an: [15.4, 31], st: 180, af: [15.8, 39], fhOver: 1 }, { hip: [-7, 20], lean: -6, curl: 9, an: [12, 24], stt: [14.6, 0.6], af: [12.4, 31], fh: 'fist', fhOver: 1 }, { lost: [16, 1, 158] }, { lost: [18, 1, 128] }, { lost: [20, 1.6, 101], dust: [[-50, 4], [-56, 2.6], [84, 3]] }, { lost: [20, 1.8, 91] }]) },
 };
 // ---- what he calls up. mark: the ring of frost under him, a star of it lying flat; ice: the prisms standing up out of it and
 // going to water; harp: the staff in the air, its head to the right

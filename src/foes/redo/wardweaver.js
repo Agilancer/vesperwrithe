@@ -53,14 +53,14 @@ function snare(e, F) {
 }
 function onKey(e, F, i) {
   const an = F.an(e), q = an && an.pt && an.pt[i], x = q ? e.x + e.face * q[0] : e.x, y = q ? e.y + q[1] : e.y - 30;
-  if (e.state === 'cast') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false }); else if (i === 6) rune(e, F, x, y); }
-  else if (e.state === 'castSnare') { if (i === 3) F.telegraph(e, 'heavy', 18, { hold: false }); else if (i === 6) snare(e, F); }
-  else if (e.state === 'ward') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false }); else if (i === 5) ward(e, F); }
+  if (e.state === 'cast') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false, tip: [-10, -40, 0, 0], socket: true }); else if (i === 6) rune(e, F, x, y); }
+  else if (e.state === 'castSnare') { if (i === 3) F.telegraph(e, 'heavy', 18, { hold: false, tip: [1, -78, 0, 0], socket: true }); else if (i === 6) snare(e, F); }
+  else if (e.state === 'ward') { if (i === 3) F.telegraph(e, 'glint', 16, { hold: false, tip: [1, -74, 0, 0], socket: true }); else if (i === 5) ward(e, F); }
   else if (e.state === 'lattice') { if (i === 2) { e.up = true; F.sfx('cast'); } else if (i === 6) { e.up = false; F.sfx('hiss'); F.debris(e.x + e.face * 30, e.y - 30, 8, SPARK); } }
 }
 function lattice(e, F) {
   if (!play(e, F, 'lattice')) return false;
-  e.lcd = 340; e.lT = 70; e.up = false; e.dg = 150; F.face(e); F.telegraph(e, 'glint', 7, { hold: false }); return true;
+  e.lcd = 340; e.lT = 70; e.up = false; e.dg = 150; F.face(e); F.telegraph(e, 'glint', 7, { hold: false, tip: [20, -26, 0, 0], socket: true }); return true;
 }
 
 // ---- between spells

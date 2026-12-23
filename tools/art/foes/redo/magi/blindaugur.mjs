@@ -4,11 +4,11 @@
 // about a violet stone, which does his seeing. He is very old, and leans on it.
 // The bones and the cloth are _magister.mjs; the fight is src/foes/redo/blindaugur.js.
 import { ramped } from './_ramps.mjs';
-import { robed, hands, disc, hoop, along, poly, stroke, skirtOf, downFront, capeOf, skirtDownOf, capeDownOf, tipped, recolour, k, lay, shape, stamp, mk, key, add, sub, dir, clamp, lerp, R, Img, INK, PAL, puff } from './_magister.mjs';
+import { robed, hands, disc, hoop, along, poly, stroke, skirtOf, downFront, capeOf, skirtDownOf, capeDownOf, tipped, recolour, k, lay, shape, stamp, mk, key, add, sub, dir, clamp, lerp, R, Img, INK, PAL, puff, down } from './_magister.mjs';
 const { PHOBOS: PH, HERO, ENV, FOES_GARRISON: FG } = PAL;
 export const ROBE = PH.ochre, GOLD = ENV.gold, LIGHT = FG.holy, STONE = PH.rune, GREY = PH.plate, BONE = PH.bone, WOOD = ENV.wood;
 const GLOW = new Set([LIGHT[3], LIGHT[4], GOLD[4], GOLD[5], STONE[2], STONE[3], BONE[5]]);
-const HP = { k: INK, ...key({ 123456: [ROBE, 0] }), ...key({ pqrstu: [GOLD, 0] }), ...key({ abcde: [HERO.skin, 0] }), m: STONE[2], M: STONE[3] };
+const HP = { k: INK, ...key({ 123456: [ROBE, 0] }), ...key({ pqrstu: [GOLD, 0] }), ...key({ abcde: [HERO.skin, 0] }), m: STONE[2], M: STONE[3], g: BONE[2], h: BONE[3], H: BONE[4], I: BONE[5] };
 const LEVEL = mk(`
     .......u............
     ..t....tu....u......
@@ -17,20 +17,20 @@ const LEVEL = mk(`
     ...rst.rstusst......
     ...qrsrrsttsss......
     ....qqrrsmMtts......
-    ..44pqqrrmmsss......
+    ..45pqqrrmmsss......
     .3456ppppqqqrr......
-    .2345kkkkkkbccd.....
-    .23456qrrssttttu....
-    .23456pqqrrsssst....
-    .233456kbbcccdd.....
-    .2334556abbcccddd...
-    .1233456kbbacccd....
-    ..1233456kabbcc.....
-    ..12334456kbbkk.....
-    ...12334456kbbcd....
-    ....12334456kbcd....
-    .....1223344kbb.....
-    ......11223.........`, HP, [7, 18]);
+    .3456kkbbbccdd......
+    gghhhhhHHHHHIIII....
+    .gghhhhhHHHHHIIII...
+    ..gghhhhhHHHHHII....
+    .334556kkkkkkkkcd...
+    .2345566kabbbcccdd..
+    ..2345566kabbbc.cd..
+    ..1234556kkabbcc....
+    ...1234556kakkkk....
+    ....1234556kbbcd....
+    .....1233445kkbc....
+    ......11223..kk.....`, HP, [7, 18]);
 const UP = tipped(LEVEL, -13, [[-9, -1]]), DOWN = tipped(LEVEL, 15, [[-9, -1]]);
 export const HEAD = { level: LEVEL, up: UP, down: DOWN, wince: UP, spent: DOWN, out: LEVEL };
 const MEDAL = mk(`
@@ -48,7 +48,7 @@ const POLE = 57, EYE = POLE + 7;
 export function ring(L, m, see = 0, r = 5.6) {
   const q = m(EYE), T = see > 1 ? [GOLD[3], GOLD[4], GOLD[5]] : [GOLD[2], GOLD[3], GOLD[4]]; disc(L, q, r - 1, [[1, 0, 0, see ? LIGHT[see > 1 ? 3 : 1] : INK]]); hoop(L, q, r, r, T, { w: 2.4 });
   for (const a of [180, 105, 255]) { const e = add(q, dir(a + (180 - m.a) * -1), r + 1.4); L.rect(R(e[0]) - 1, R(e[1]) - 1, 2, 2, T[2]); }
-  disc(L, q, 2.6, see > 1 ? [[1, 0, 0, LIGHT[4]], [0.5, 0, 0, STONE[3]]] : [[1, 0, 0, STONE[see ? 2 : 1]], [0.66, 0.16, -0.2, STONE[see ? 3 : 2]], [0.3, 0.3, -0.4, STONE[4]]]);
+  disc(L, q, 2.6, see > 1 ? [[1, 0, 0, LIGHT[4]], [0.5, 0, 0, STONE[3]]] : [[1, 0, 0, STONE[see ? 2 : 1]], [0.66, 0.16, -0.2, STONE[see ? 3 : 2]]]); if (see < 2) { L.rect(R(q[0]) - 1, R(q[1]) - 1, 2, 2, see ? STONE[0] : INK); L.px(R(q[0]) + 1, R(q[1]) - 2, STONE[4]); }
 }
 export function staff(L, m, p) {
   along(L, m, 0, POLE, 1.05, (s, t) => (s < 2.4 ? GOLD[t * m.lit > 0 ? 4 : 2] : WOOD[(t * m.lit > 0 ? 5 : 3) - (Math.floor(s) % 17 === 9 ? 1 : 0)]));
@@ -56,17 +56,17 @@ export function staff(L, m, p) {
 }
 // ---- the light of it: rays standing round the ring, long and short, hard-edged
 export function rays(L, q, r0, n, turn = 0, l = [9, 5]) { for (let i = 0; i < n; i++) { const a = turn + (i * 360) / n, u = dir(a), w = [u[1], -u[0]], z = l[i % l.length], b = 1.5 + (i % 2 ? 0 : 0.5); L.poly([add(add(q, u, r0), w, b), add(q, u, r0 + z), add(add(q, u, r0), w, -b)], LIGHT[i % 2 ? 2 : 3]); if (z > 6) { const a0 = add(q, u, r0), a1 = add(q, u, r0 + z * 0.6); L.line(R(a0[0] - 0.5), R(a0[1] - 0.5), R(a1[0] - 0.5), R(a1[1] - 0.5), LIGHT[4]); } } }
-const link = (L, x, y, v) => { if (v) { L.rect(x - 1, y - 1, 2, 3, GREY[4]); L.px(x, y - 1, GREY[6]); return; } L.hline(x - 2, x + 1, y - 1, GREY[6]); L.hline(x - 2, x + 1, y + 2, GREY[3]); L.rect(x - 3, y, 1, 2, GREY[4]); L.rect(x + 2, y, 1, 2, GREY[5]); L.rect(x - 2, y, 4, 2, ROBE[0]); };
+const link = (L, x, y, v) => { if (v) { L.rect(x, y - 2, 1, 4, GREY[4]); L.px(x, y - 2, GREY[6]); L.rect(x + 1, y - 1, 1, 2, GREY[3]); return; } L.hline(x - 1, x + 1, y - 2, GREY[6]); L.hline(x - 1, x + 1, y + 2, GREY[3]); L.rect(x - 2, y - 1, 1, 3, GREY[4]); L.rect(x + 2, y - 1, 1, 3, GREY[5]); };
 const S = {
-  K: { w: 8, h: 56 }, len: 26, neck: 2, ri: 3, si: 3, ti: 4, bell: 5, stiff: 0.14, foot: 60, B: { TH: 14.4, SH: 12.8, UA: 9.8, FA: 9.6 },
-  ROBE, CAPE: ROBE, SLEEVE: BONE, TRIM: GOLD, HANDS: hands(GREY, 0), HANDSF: hands([GREY[0], GREY[0], GREY[1], GREY[2], GREY[3]], 0), HEAD, BOOT: PH.leather,
-  IDLE: { hip: [-1, 28.6], lean: 9, curl: 15, hx: 0.6, an: [18, 31], tw: -0.6, nh: 'fist', af: [15, 27], bf: 1, fh: 'limp', fn: [5, 0, 0], ff: [-5, 0, 0], st: 178, see: 0 },
+  K: { w: 8, h: 56 }, len: 25.4, neck: 2, ri: 3, si: 3, ti: 4, bell: 5, stiff: 0.14, foot: 60, B: { TH: 14.4, SH: 12.8, UA: 9.8, FA: 9.6 },
+  ROBE, CAPE: ROBE, SLEEVE: BONE, TRIM: GOLD, NEAR: down(ROBE, 1), HANDS: hands(GREY, 0), HANDSF: hands([GREY[0], GREY[0], GREY[1], GREY[2], GREY[3]], 0), HEAD, BOOT: PH.leather,
+  IDLE: { hip: [-1, 28.6], lean: 9, curl: 15, hx: 0.6, an: [18, 31], tw: -0.6, nh: 'fist', af: [15, 27], bf: 1, fh: 'limp', fn: [6.4, 0, 0], ff: [-5, 0, 0], st: 178, see: 0 },
   keep: (c) => GLOW.has(c),
   // gold scales, two rows, the lower half a scale along
   hem(x, b, u, L) { const v = ((Math.round(u) % 6) + 6) % 6, w = (v + 3) % 6, C = (q, j) => [[2, 3, 4], [3, 4, 5], [3, 4, 4], [2, 3, 4], [1, 2, 3], [0, 0, 1]][q][j]; for (let j = 0; j < 3; j++) { const c = C(v, 2 - j); L.px(x, b - j, c ? GOLD[c] : ROBE[1]); const d = C(w, 2 - j); L.px(x, b - 3 - j, d ? GOLD[Math.max(1, d - 1)] : ROBE[1]); } },
   chem(x, b, u, L) { const v = ((Math.round(u) % 5) + 5) % 5; L.px(x, b, GOLD[v < 3 ? 4 : 3]); L.px(x, b - 1, GOLD[2]); if (v === 1) { L.px(x, b - 4, GOLD[4]); L.px(x, b - 5, GOLD[3]); } },
   skirt: (c) => skirtOf(c, { w: 1.2, n: 3, hem: S.hem,
-    split: (L) => { downFront(L, c, 5, 6.6, 26, (_, [x, y]) => { for (let q = -3; q <= 3; q++) L.px(x + q, y, q === -3 ? GOLD[1] : q === 3 ? GOLD[3] : ROBE[1]); }, -1); for (let s = 3; s < 19; s += 3) { const q = c.sk(5 + (1.6 * s) / 26, -s); link(L, R(q[0]), R(q[1]), (s / 3) % 2 === 0); } } }),
+    split: (L) => { downFront(L, c, 5, 6.6, 26, (_, [x, y]) => { for (let q = -3; q <= 3; q++) L.px(x + q, y, q === -3 ? GOLD[1] : q === 3 ? GOLD[3] : ROBE[1]); }, -1); [[4, 0], [8, 1], [12, 0], [16, 1], [20, 0]].forEach(([s, v]) => { const q = c.sk(5 + (1.6 * s) / 26, -s); link(L, R(q[0]), R(q[1]), v); }); } }),
   breast(L, { m }) { shape(L, m, [[-5.4, 13.4], [0, 15], [5.6, 13.4], [7.4, 9], [7.2, 5], [6.4, 1, 1], [-6, 1, 1], [-6.4, 7]], ROBE, 3, { planes: [[2, [[-8, 15], [-2, 15], [-2.4, 0], [-8, 0]]], [4, [[5, 13], [8, 9], [7.6, 0], [5.2, 0], [5.4, 7]]]] }); },
   belt(L, { m }) { shape(L, m, [[-6, 3, 1], [7, 2.6, 1], [7.2, -0.4, 1], [-6, 0, 1]], PH.leather, 3, { sharp: 1, top: 1, under: -1 }); const b = m(4.6, 1.2), x = R(b[0]) - 2, y = R(b[1]) - 2; L.rect(x, y, 4, 4, GOLD[3]); L.hline(x, x + 3, y, GOLD[4]); L.rect(x + 1, y + 1, 2, 2, STONE[1]); L.px(x + 2, y + 1, STONE[3]); },
   cape: (c) => capeOf(c, { n: 2, LIN: ROBE, ln: 1, hem: S.chem, out: [[1, 0], [-5.6, 0.6], [-9, 6], [-10.6, 14], [-13, 22], [-16, 30], [-18.4, 36.4, 1], [-9.4, 37, 1], [-2, 36, 1], [-1, 25], [0, 12]],
@@ -79,7 +79,7 @@ const S = {
   over(c) { lay(c.st, (L) => stamp(L, MEDAL, c.m(1.4 + c.p.tw * 0.5, 7.4)), { sep: INK }); },
   edge: [GOLD[4], GOLD[3], GOLD[2], ROBE[1]], cedge: [GOLD[4], GOLD[2]], capeDown: (c) => capeDownOf(c),
   skirtDown: (c) => skirtDownOf(c, { front: (L, at) => { for (let i = 0; i < 5; i++) { const q = at(0.12 + i * 0.19), x = R(q[0]), y = R(q[1]); if (i % 2) { L.rect(x - 1, y, 3, 2, GREY[4]); L.px(x, y, GREY[6]); } else { L.hline(x - 1, x + 2, y - 1, GREY[6]); L.hline(x - 1, x + 2, y + 2, GREY[3]); L.rect(x - 2, y, 1, 2, GREY[4]); L.rect(x + 3, y, 1, 2, GREY[5]); L.rect(x - 1, y, 4, 2, ROBE[0]); } } } }),
-  staff, tip: (c) => c.g.staff(EYE), anch: (c) => ({ sleeve: add(c.g.aF.wr, [-3, 4]), band: add(c.g.nk, [-6, -8]), band2: add(c.g.nk, [-6, -7]), stole: c.m(0.4, -0.2) }),
+  staff, tip: (c) => c.g.staff(EYE), anch: (c) => ({ sleeve: add(c.g.aF.wr, [-3, 4]), band: add(c.g.nk, [-7, -7]), band2: add(c.g.nk, [-7, -6]), stole: c.m(0.4, -0.2) }),
 };
 const M = robed(S), { spring } = M, EIGHT = [0, 1, 2, 3, 4, 5, 6, 7];
 export const { rig, paint, K } = M;
@@ -87,7 +87,7 @@ const eye = (c) => c.g.staff(EYE), ox = (c, x, y) => [c.ox + x, c.oy - y];
 const sun = (r0, n, turn, l) => (c) => lay(c.st, (L) => rays(L, eye(c), r0, n, turn, l));
 // the light let down his staff to the floor, and a low glory standing where it lands
 const poured = (n) => (c) => lay(c.st, (L) => { const q = c.g.staff(1), y = c.oy; for (const [x, h, w] of [[-13, 5, 2.4], [-7, 9, 2.8], [0, 7, 2.6], [7, 10, 2.8], [13, 5, 2.4]]) { const z = h * n; L.poly([[q[0] + x - w, y], [q[0] + x * 1.24, y - z], [q[0] + x + w, y]], LIGHT[x % 2 ? 3 : 2]); if (z > 5) L.line(R(q[0] + x), y - 1, R(q[0] + x * 1.14), R(y - z * 0.6), LIGHT[4]); } });
-const UPR = { hip: [-0.6, 30], lean: -3, curl: 2, head: 'up', stF: 1, an: [15.6, 27], nh: 'palm', af: [20, 54], bf: -1, fh: 'fist', st: 177, gr: 27, fn: [6, 0, 0], ff: [-5.4, 0, 0], see: 2 };
+const UPR = { hip: [-0.6, 30], lean: -3, curl: 2, head: 'up', stF: 1, an: [15.6, 30], nh: 'fist', af: [19.4, 54], low: 4.4, reach: 1.16, bf: -1, fh: 'fist', st: 171, gr: 27, fn: [6, 0, 0], ff: [-5.4, 0, 0], see: 2 };
 const SET = { hip: [1.6, 26.6], lean: 12, curl: 12, stF: 1, stt: [22, 0.6], af: [22.6, 33], fh: 'fist', an: [16, 25], nh: 'fist', fn: [8, 0, 0], ff: [-6, 0, 8], see: 1 };
 const LOOK = { hip: [0.6, 27.6], lean: 6, curl: 9, tw: 2, an: [13.6, 34.4], nh: 'fist', st: 113, gr: 21, af: [24, 38.6], reach: 1.05, fh: 'fist', fhOver: 1, fn: [8.6, 0, 0], ff: [-7.6, 0, 6], see: 2 };
 export const clips = {
@@ -102,15 +102,16 @@ export const clips = {
   // he straightens as he has not in years, and the ring goes up over him and is a sun; his other palm feels after the man
   // (held); then the staff is set down, his head goes down with it, and the light comes where he looked
   cast: { ev: { 1: 'mark', 6: 'beam' }, pt: { 1: [22, -83], 3: [22, -91], 6: [24, -65] }, keys: spring([
-    k(3, { hip: [-0.8, 29], lean: 6, curl: 11, an: [17.6, 36], af: [18.4, 43], fh: 'fist', fhOver: 1, see: 1 }), k(5, { ...UPR, hip: [-0.7, 29.4], lean: 1, curl: 7, head: 'level', an: [16.4, 29], af: [20, 46], gr: 27, st: 178, see: 1 }),
-    k(6, { ...UPR, hip: [-0.6, 29.8], lean: -1, curl: 4, af: [20, 51], before: sun(5.6, 12, 0, [5, 3]) }), k(9, { ...UPR, before: sun(6, 12, 0, [11, 6]) }), k(9, { ...UPR, hip: [-0.9, 29.9], lean: -4, af: [19.6, 54.8], an: [16.4, 26.6], before: sun(6, 12, 15, [12.6, 6.6]) }),
-    k(3, { ...UPR, hip: [0.4, 29], lean: 3, curl: 7, head: 'level', af: [21.4, 45], st: 178, gr: 36, an: [17, 28], nh: 'fist', fn: [7.6, 2, -8], ff: [-5.4, 0, 4], before: sun(6, 12, 6, [8, 5]) }), k(4, { ...SET, see: 2, before: sun(5.8, 12, 0, [6, 3]), light: poured(1) }), k(4, { ...SET, hip: [1.8, 26], lean: 14, af: [22.6, 32], an: [16.4, 24], see: 2, light: poured(1.3) }),
+    k(3, { hip: [-0.8, 29], lean: 6, curl: 11, an: [17.6, 36], af: [18.4, 43], fh: 'fist', fhOver: 1, see: 1 }), k(5, { ...UPR, hip: [-0.7, 29.4], lean: 1, curl: 7, head: 'level', an: [16.6, 31], af: [19, 45.4], gr: 27, st: 172, see: 1 }),
+    k(6, { ...UPR, hip: [-0.6, 29.8], lean: -1, curl: 4, af: [19.2, 50.6], before: sun(5.6, 12, 0, [5, 3]) }), k(9, { ...UPR, before: sun(6, 12, 0, [11, 6]) }), k(9, { ...UPR, hip: [-0.9, 29.9], lean: -4, af: [19, 54.8], an: [15, 30.4], before: sun(6, 12, 15, [12.6, 6.6]) }),
+    k(3, { ...UPR, hip: [0.4, 29], lean: 3, curl: 7, head: 'level', af: [21, 44], st: 176, gr: 36, an: [19.8, 29], nh: 'fist', fn: [7.6, 2, -8], ff: [-5.4, 0, 4], before: sun(6, 12, 6, [8, 5]) }), k(4, { ...SET, see: 2, before: sun(5.8, 12, 0, [6, 3]), light: poured(1) }), k(4, { ...SET, hip: [1.8, 26], lean: 14, af: [22.6, 32], an: [16.4, 24], see: 2, light: poured(1.3) }),
     k(4, { ...SET, hip: [1.7, 26], lean: 14, af: [22.6, 32], an: [16.4, 24], light: poured(0.8) }), k(4, { ...SET, hip: [1, 26.8], lean: 12, an: [17, 26], af: [22.2, 34] }), k(4, { hip: [0, 27.8], lean: 10, curl: 14, an: [19.4, 34], stt: [20, 0.6], af: [18, 41], fh: 'fist', fhOver: 1, fn: [6.6, 1.4, -8], ff: [-5.4, 0, 0], see: 1 }), k(4, { hip: [-0.6, 28.4], lean: 9, curl: 15, an: [18.8, 34.8], stt: [18.4, 0.6], af: [15.8, 29] })]) },
   // the staff let down before him in both hands till the ring stands level with his own bound eyes, and it looks (held); the
   // look goes out along the street as long as he can hold it up
   gaze: { ev: { 3: 'tell', 4: 'sweep' }, pt: { 3: [54, -53], 4: [55, -51] }, keys: spring([
     k(3, { hip: [-0.6, 28.4], lean: 9, curl: 14, an: [18, 36], st: 166, gr: 34, af: [17, 28], see: 1 }), k(4, { ...LOOK, hip: [0, 28], lean: 7, curl: 12, an: [16, 36], st: 146, gr: 30, af: [20, 41.6], fn: [7.6, 2, -8], ff: [-6, 0, 0], see: 1 }), k(6, { ...LOOK, hip: [0.4, 27.8], an: [14.6, 35], st: 124, gr: 24, af: [22.6, 40.4], see: 1 }),
-    k(10, { ...LOOK, before: sun(6, 8, 22, [6, 4]) }), ...[0, 1, 2, 3, 4].map((i) => k(14, { ...LOOK, hip: [0.6 - i * 0.12, 27.6 - i * 0.34], curl: 9 + i * 0.9, an: [13.6 + (i & 1) * 0.5, 34.4 - i * 0.3], st: 113 + i * 0.6, af: [24, 38.6 - i * 0.6], before: sun(6, 8, i * 22, [8, 5]) })),
+    k(10, { ...LOOK, before: sun(6, 8, 22, [6, 4]) }),
+    ...[{ hip: [-2.4, 27.8], lean: -3, curl: 6, head: 'up', fn: [8.6, 0, -8], cape: [-30, -34, -36, -38] }, { hip: [2.4, 27.2], lean: 9, curl: 9, fn: [12, 0, 0], ff: [-7.6, 0, 14], cape: [-26, -26, -26, -24] }, { hip: [3.4, 26.6], lean: 12, curl: 9, fn: [12, 0, 0], ff: [-7.6, 0, 18], cape: [-22, -18, -14, -12] }, { hip: [2.6, 25.6], lean: 12, curl: 14, head: 'down', fn: [12, 0, 0], ff: [-7.6, 0, 16], cape: [-22, -16, -10, -6] }, { hip: [1.6, 24.6], lean: 13, curl: 18, head: 'down', fn: [12, 0, 0], ff: [-7.6, 0, 14], cape: [-20, -13, -7, -4] }].map((q, i) => k(14, { ...LOOK, ...q, ring: [55, 51], before: sun(6, 8, i * 22, [8, 5]) })),
     k(5, { ...LOOK, hip: [0, 26.2], lean: 10, curl: 14, an: [15, 32], st: 118, gr: 25, af: [23.4, 36.4], see: 1 }), k(5, { ...LOOK, hip: [-0.4, 26.8], lean: 11, curl: 15, an: [17, 33], st: 140, gr: 30, af: [21, 38], fn: [7.6, 1.6, -8], ff: [-6.4, 0, 0], see: 1 }), k(4, { hip: [-0.8, 28], lean: 10, curl: 15, an: [18.6, 34.4], st: 166, gr: 35, af: [16.6, 30] }), k(4, { hip: [-1, 28.4], an: [18.6, 34.8], stt: [18, 0.6], af: [15.4, 28] })]) },
   // one calm pace back, very upright, and the blow has nobody to land on
   step: { keys: spring([
@@ -123,7 +124,7 @@ export const clips = {
     k(4, { hip: [-5, 25], lean: 10, curl: 16, an: [15.6, 30], st: 181, af: [8, 30], fh: 'fist', farOver: 1, fn: [2.6, 0, 0], ff: [-11, 0, 4], cape: [-30, -24, -16, -12] }), k(4, { hip: [-3.6, 25.4], lean: 13, curl: 16, an: [17.4, 30], st: 180, af: [9, 28], fh: 'fist', farOver: 1, fn: [3.4, 0, 0], ff: [-9.6, 0, 4], cape: [-34, -25, -17, -12] }),
     k(4, { hip: [-1.8, 27.8], lean: 10, curl: 15, an: [18, 33.6], st: 179, af: [13.6, 27], fn: [4.4, 0, 0], ff: [-6.4, 0, 0], cape: [-18, -12, -7, -4] })]) },
   // the stone goes dark first; then he lets himself down beside it
-  death: { keys: M.fall([4, 4, 5, 5, 5, 5, 5, 6, 7, 17], [{ an: [12.6, 37], st: 188, gr: 36, see: 1 }, { an: [17, 31], st: 180, af: [17.6, 39], fhOver: 1 }, { lean: 0, curl: 12, an: [14, 25], stt: [18.6, 0.6], af: [14.6, 32], fh: 'fist', fhOver: 1 }, { lost: [17, 0.8, 160] }, { lost: [19, 1, 130] }, { lost: [20, 1.6, 100], dust: [[-50, 4], [-56, 2.6], [78, 3]] }, { lost: [20, 1.8, 91] }]) },
+  death: { keys: M.fall([4, 4, 5, 5, 5, 5, 5, 6, 7, 17], Object.assign([{ an: [12.6, 37], st: 188, gr: 36, see: 1 }, { an: [17, 31], st: 180, af: [17.6, 39], fhOver: 1 }, { hip: [-7, 19.4], lean: -5, curl: 10, an: [12, 24], stt: [15, 0.6], af: [12.4, 31], fh: 'fist', fhOver: 1 }, { lost: [17, 0.8, 160] }, { lost: [19, 1, 130] }, { lost: [20, 1.6, 100], dust: [[-50, 4], [-56, 2.6], [78, 3]] }, { lost: [20, 1.8, 91] }], { way: 2 })) },
 };
 // what he leaves of himself where he stood: the same figure in three pale tones of light
 const pale = (f) => { const I = f.img.d ? f.img : f.img.img, T = [LIGHT[1], LIGHT[2], LIGHT[3]]; for (let i = 0; i < I.d.length; i++) { const c = I.d[i]; if (!c || c === INK) continue; const l = ((c & 255) * 3 + ((c >> 8) & 255) * 6 + ((c >> 16) & 255)) / 10; I.d[i] = T[l < 64 ? 0 : l < 140 ? 1 : 2]; } return f; };

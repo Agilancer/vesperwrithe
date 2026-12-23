@@ -58,12 +58,12 @@ export default {
     } else if (s === 'cast') {
       if (i < 5) F.face(e);
       if (key && i === 1) { const f = F.floorAt(p.x, p.y - 34, p.y + 60) ?? p.y; if (e.mark) e.mark.dead = true; e.mark = F.shoot(e, { x: p.x, y: f, r: -999, ghost: true, frames: MARK, dur: 8, life: 200, track: true, think: markRun }); F.sfx('tick'); }
-      if (key && i === 3) F.telegraph(e, 'glint', 14, { hold: false });
+      if (key && i === 3) F.telegraph(e, 'glint', 14, { hold: false, tip: [22, -91, 0, 0], socket: true });   // in the ring
       if (key && i === 6) { if (e.mark) e.mark.track = false; e.boltAt = 16; }
       if (F.done(e) && !(e.boltAt > 0)) rest(e, F);
     } else if (s === 'gaze') {
       if (i < 3) F.face(e);
-      if (key && i === 3) { F.telegraph(e, 'heavy', 10, { hold: false }); F.sfx('tell'); }
+      if (key && i === 3) { F.telegraph(e, 'heavy', 10, { hold: false, tip: [54, -51, 0, 0], socket: true }); F.sfx('tell'); }
       if (key && i === 4) { const [x, y] = muzzle(e, F, 4); F.shoot(e, { x, y, dir: e.face, r: -999, ghost: true, life: 72, dmg: F.st(e).atk, draw: drawGaze, think: gazeRun }); F.sfx('cast'); }
       if (F.done(e)) rest(e, F);
     } else if (s === 'step') { if (i >= 1 && i <= 3) F.step(e, -e.face * 2.2); if (F.done(e)) rest(e, F, Math.max(e.cd, 20)); }
