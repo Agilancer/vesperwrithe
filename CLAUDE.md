@@ -108,7 +108,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `hall`, `armoury`, `cloister`, `keep`), on the knights' own rig through `tools/art/bosses/_panoply.mjs`, and is judged from `node tools/boss_sheets.mjs <out dir> <area>
   [<base revision>]`, which films the real fight and lays out the lineup, the arena, every frame with its boxes, and
   each move's playback. Bake one boss with `node tools/bake_packs.mjs boss_<area>`. Balance is measured with `node tools/lord_bots.mjs <area>`
-  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). The Capstan Bull (`barbican`) was made
+  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). Every lord's arena is painted whole round its lord (`docs/CASTLE_ART_HANDOFF.md`, section 6, before you change one). The Capstan Bull (`barbican`) was made
   again at the owner's order, room and all, and his look is not to be changed; practice does not open his room (`?play=new&room=barbican_c`,
   walk left). A lord's walk is shown by the way he goes (`walkT` in `src/foes.js`: its cycle runs on his stride, read off its soles by `strideOf` in `src/assets.js`), and a
   walk's painter lifts each foot on its way FORWARD; see whether a planted foot slides with `node tools/foot_slip.mjs lords|hero|foes`.
@@ -135,7 +135,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   finished room (a turret's winders, a plank ladder) as a stair, as tight to the old footprint as fits. A new room's
   `vice()` or `ladder()` is turned into a stair by that pass: lay the hatch's lip and let it. Keep Gallowswood climbs on
   their branches (`keepLadders` in `src/woods.js`). The pass also skips set pieces and boss arenas.
-  Run `node tools/check_woods.mjs` to verify every branch still supports the player.
+  Run `node tools/check_woods.mjs` to verify every branch still supports the player and can be SEEN: he walks across the
+  front of a tree's bole, so a limb is rooted on its face (`limbPic` in `tools/art/woods_grove.mjs`: `ROOT`), its mossy lit back
+  runs unbroken from end to end of the way, and nothing (leaves, reeds, a higher limb's foot) is laid over it. A bough of a new
+  length or root needs its entry in both `REACH` tables and a bake (`node tools/bake_woods.mjs tiles`).
   The planner's choices are baked into `src/stairplans.js` (a room reads them when it is built instead of searching,
   which stalled its entry): after changing a room or the planner, run `node tools/bake_stairs.mjs --write` and commit
   the table; `node tools/bake_stairs.mjs` must report 0 faults.

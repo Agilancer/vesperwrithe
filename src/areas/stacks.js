@@ -137,16 +137,12 @@ const ROOM = {
     K.foe('twinregent', 18, 23);   // a regent of the sitters' line still stands under their portraits, mid-hall, clear of both doors
   },
 };
-// The Archivist's own ground keeps its old shelves (his fight is src/bosses, another's work)
-const SHELVES = (K) => K.skin('spines_octavos', 'compass_inlay', 'celestial_vault', 2, 0.3).fog('#0e0a12').tone(0.72, ['#a98a62', '#8a6a4a', '#5c423e', '#30222a', '#1c1420']).wall('silk_bays_pilasters', 0, 0, K.W - 1, K.H - 1, 0.76).band('gallery_tiers', 1, K.W - 2, K.H - 2, { dim: 0.45 }).band('bay_ranks', 1, K.W - 2, K.H - 18, { dim: 0.55 }).band('clerestory', 1, K.W - 2, K.H - 32, { dim: 0.6 }).platKind('hung_shelf')
-    .prop('bgobj/archivist_throne', K.W / 2, K.H - 2, { dim: 0.2 }).prop('extras/pier_oak', 4, K.H - 2).prop('extras/pier_oak', K.W - 4, K.H - 2).prop('lamp_standard', 8, K.H - 2).prop('lamp_standard', K.W - 8, K.H - 2, { flip: true });
-
 export function buildStacks(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   buildRoom(r); const K = kit(r);
   // two hung shelves at two heights, the middle of his hall open
-  if (r.kind === 'boss') { if (!alternate) { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(8, 16, r.h - 9); r.plat(r.w - 20, r.w - 11, r.h - 7); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); } return SHELVES(K); }
+  if (r.kind === 'boss') { if (!alternate) { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(8, 16, r.h - 9); r.plat(r.w - 20, r.w - 11, r.h - 7); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); } r.noPlate = true; return beyond(r, {}); }
   r.noPlate = true; if (r.w === 40) lowVault(r, K, r.kind === 'secret' ? 5 : 4); beyond(r, {});
 }
 // The Long Library's own changes to the castle's plan: the Iron Tiers lead on from their top deck into the Celestial

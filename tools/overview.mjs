@@ -7,7 +7,7 @@ const { chromium } = req(PW), CHROME = ['/usr/bin/google-chrome', '/opt/pw-brows
 const [room, out = '/tmp/room.png', scale = '1', marks = '1'] = process.argv.slice(2);
 const b = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ['--no-sandbox'] }), page = await b.newPage({ viewport: { width: 960, height: 540 } }); const errs = [];
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e)));
-await page.goto(`http://127.0.0.1:${process.env.PORT || 8410}/index.html?play=new&abil=all&room=${room}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 60000 });
+await page.goto(`http://127.0.0.1:${process.env.PORT || 8410}/index.html?play=new&abil=all&room=${room}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 15000 });
 await page.evaluate(() => window.__game.stop());
 for (let i = 0; i < 40; i++) { await page.evaluate(() => window.__game.step(3)); await page.waitForTimeout(60); if (await page.evaluate(() => !window.__game.G.art.kitWait)) break; }
 await page.evaluate(() => window.__game.step(3));
@@ -16,7 +16,7 @@ const url = await page.evaluate(async ([S, marks]) => {
   const { G, ART } = window.__game, r = G.room, a = G.art, c = document.createElement('canvas'); c.width = a.w * S; c.height = a.h * S; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.scale(S, S);
   x.fillStyle = '#141a3a'; x.fillRect(0, 0, a.w, a.h); const N = ART.sky.woods_night || ART.sky.night, M = ART.sky.woods_moonS; if (r.fog) { x.fillStyle = r.fog; x.fillRect(0, 0, a.w, a.h); } else if (r.par && r.par.length) { for (let X = 0; X < a.w; X += N.w) x.drawImage(N.img, X, 0); if (M) x.drawImage(M.img, Math.min(a.w, 640) * 0.72 - 29, 30); }
   for (const L of r.par || []) { const im = kitPic('parallax/' + L.k, r.theme, L.dim || 0); if (!im) continue; const y = a.h - 40 - L.y - im.height; for (let X = 0; X < a.w; X += im.width) x.drawImage(im, X, y); if (L.ground) { x.fillStyle = L.ground; x.fillRect(0, y + im.height, a.w, a.h); } }
-  const lay = (k) => { a.img[k].forEach((im, i) => { if (!im) return; const R = a.layers[k][i].runs; if (R) for (const [X, Y, w, h, u, v] of R) x.drawImage(im, u, v, w, h, X, Y, w, h); else x.drawImage(im, i * 1024, 0); }); paintFlags(x, k); };   // (with the flags that wave out of doors: src/flags.js)
+  const lay = (k) => { a.img[k].forEach((im, i) => { if (!im) return; const R = a.layers?.[k]?.[i]?.runs; if (R) for (const [X, Y, w, h, u, v] of R) x.drawImage(im, u, v, w, h, X, Y, w, h); else x.drawImage(im, i * 1024, 0); }); paintFlags(x, k); };   // (with the flags that wave out of doors: src/flags.js)
   lay('back');
   { const { drawFire } = await import('/src/hearths.js'), [ww, wh] = [G.ww, G.wh]; G.ww = a.w; G.wh = a.h; for (const f of a.hearths || []) drawFire(x, f, 0, 0); G.ww = ww; G.wh = wh; }   // the live fires (src/hearths.js), as they burn on the room's first tick
   lay('tiles');
