@@ -79,7 +79,7 @@ export const VELSCOUR = [
   ]; } },
 
   // ---- the vessel behind Mother Nettle: he asks after the roses
-  { id: 'v_roses', room: 'conservatory_52', at: [25, 23], after: 'conservatory', near: 72, duck: 0.2, lens: 'man', lamp: [124, -1], mid: 20, script: (K) => { const { S, V, g, wait } = K; return [
+  { id: 'v_roses', room: 'conservatory_52', at: [25, 23], after: 'conservatory', near: 72, duck: 0.2, dim: 0.35, lens: 'man', lamp: [124, -1], mid: 20, script: (K) => { const { S, V, g, wait } = K; return [
     K.start(14), K.man(58, 'idle'), wait(24), V('DID YOU SEE THE WHITE ONES? BY THE EAST PATH?', 'talk'), S('THEY TRIED TO EAT ME.'), V('YES. THEY DO THAT.', 'talk'), wait(40), V('LISANDRA PLANTED THEM.', 'talk', { small: true }), wait(40),
     V('SHE SAID A HOUSE LIKE THIS OUGHT TO HAVE ONE KIND THING IN IT.', 'talk'), S('IT HAS TEETH, NOW.'), wait(20), V('I ONLY WANTED THEM TO LAST! THEY DIED, STRAKER! EVERY WINTER! EVERY ONE OF THEM!', 'huff'), wait(30), S('AND THEN WHAT?'), wait(40), V('…AND THEN IT WAS SPRING, AND THEY CAME UP. AND SHE CLAPPED HER HANDS. EVERY YEAR. AS IF NOBODY HAD TOLD HER.', 'talk'), wait(60),
     V('SO I SPARED HER THE WINTER.', 'talk', { small: true }), wait(40), S('AND THE SPRING?'), wait(130), V('…SHE DID NOT CLAP.', 'sigh', { small: true }), wait(100),
@@ -113,10 +113,10 @@ export const VELSCOUR = [
   ]; } },
 
   // ---- the first of the Storm Ramparts: he cannot make himself heard
-  { id: 'v_storm', room: 'ramparts_7v', at: [53, 15], flat: -1, man: -48, lens: 'man', lamp: [150, -1], mid: 40, script: (K) => { const { S, V, g, wait } = K, gust = (v = 0.3) => K.noise(1.6, v, 500, 900, 1.2, 'bandpass'); return [
+  { id: 'v_storm', room: 'ramparts_7v', at: [53, 15], flat: -1, man: -48, lens: 'man', lamp: [150, -1], mid: 40, script: (K) => { const { S, V, g, wait, gust } = K; return [
     K.start(10), gust(), K.man(56, 'grand'), gust(), V('STR— …AT LAST YOU … THE STORM … BONES … YOUR OWN KNEES!', 'grand', { loud: 1 }), S('WHAT?'), gust(), V('I SAID! THE STORM! WILL … AND THEN … ONE TOE AT A TIME!', 'stamp', { loud: 1 }), S('I CANNOT HEAR YOU.'), gust(), V('I SAID…', 'huff', { loud: 1 }), g('TRY SHOUTING, MY LORD.'), V('I AM SHOUTING!', 'stamp', { loud: 2 }), S('WHAT?'), gust(0.36), wait(8),
     V('GRIBB! SAY SOMETHING TO HIM! ANYTHING! NOBODY CAN HEAR US UP HERE!', 'talk', { loud: 1 }), g('LIKE WHAT, MY LORD?'), gust(0.36), V('IT MAKES NO MATTER! WATCH! STRAKER! YOUR SCARF IS VERY NICE! I HAVE ALWAYS THOUGHT SO!', 'grand', { loud: 1 }), S('WHAT?'), gust(0.36), V('YOU SEE? NOTHING! I COULD TELL HIM ABOUT THE BOX!', 'laugh', { loud: 1 }), wait(6), gust(0.36),
-    V('I COULD TELL HIM THAT I SLEEP WITH THE CANDLE LIT!', 'grand', { loud: 2 }), wait(110, 1), K.pose('idle'), wait(30), K.sound('caw'), wait(40), g('THE WIND HAS DROPPED, MY LORD.', { small: true }), wait(50), V('…HOW MUCH OF THAT DID YOU HEAR?', 'idle', { small: true }), wait(24), S('WHAT?'), wait(20), V('OH, GOOD.', 'sigh', { small: true }), wait(14), K.out(), wait(50),
+    V('I COULD TELL HIM THAT I SLEEP WITH THE CANDLE LIT!', 'grand', { loud: 2 }), gust(0), wait(110, 1), K.pose('idle'), wait(30), K.sound('caw'), wait(40), g('THE WIND HAS DROPPED, MY LORD.', { small: true }), wait(50), V('…HOW MUCH OF THAT DID YOU HEAR?', 'idle', { small: true }), wait(24), S('WHAT?'), wait(20), V('OH, GOOD.', 'sigh', { small: true }), wait(14), K.out(), wait(50),
     S('EVERYBODY SLEEPS WITH THE CANDLE LIT.', { small: true }), wait(24), g('I WILL TELL HIM THAT, SIR.', { small: true }), wait(24),
   ]; } },
 

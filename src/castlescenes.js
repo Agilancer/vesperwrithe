@@ -84,7 +84,7 @@ function tickOne(a) {
   if (a.e) { const e = a.e; e.x = a.x; e.y = a.y; e.face = a.face; e.state = e.fam ? 'idle' : a.clip; e.anim = a.clip; e.at = a.t; e.lx = a.x; }
 }
 function tick() {
-  const Q = A.Q, M = A.lamp; A.T++; if (A.state === 'play' && G.player.pose) G.player.pose.t++; for (const a of A.m.values()) if (a.on || a.to !== null) tickOne(a); L.sendTick(Q);
+  const Q = A.Q, M = A.lamp; A.T++; if (A.blow > 0) { A.blow--; A.blew = (A.blew || 0) + 1; } else A.blew = 0; if (A.state === 'play' && G.player.pose) G.player.pose.t++; for (const a of A.m.values()) if (a.on || a.to !== null) tickOne(a); L.sendTick(Q);
   if (Q.man) { const m = Q.man; if (m.ice) m.t = m.ice; if (m.dead) { m.out = Math.min(1, m.out + 0.07); if (m.out >= 1) Q.man = null; } else if (m.in < 1) { m.in = Math.min(1, m.in + 0.03); if (A.T % 7 === 0) L.crackle(); } }
   if (Q.two) { const m = Q.two; L.manTick(m); if (m.dead) { m.out = Math.min(1, m.out + 0.07); if (m.out >= 1) Q.two = null; } else m.in = Math.min(1, m.in + 0.03); }
   if (Q.big) { Q.melt = (Q.melt || 0) + ((Q.meltT || 0) - (Q.melt || 0)) * 0.012; Q.head = 1; Q.lum = Math.min(1, (Q.lum || 0) + 0.03); } else if (Q.head > 0) { Q.shut = Math.min(1, Q.shut + 0.07); if (Q.shut >= 1) { Q.head = 0; Q.lum = 0; } }
@@ -148,7 +148,7 @@ function kit() {
     // those who stand there
     act: (k, clip, o) => run(() => act(k, clip, o)), rest: (k, clip) => run(() => { const q = who(k); if (q) { q.once = null; q.still = false; q.then = clip; setClip(q, clip); } }),
     show: (k, o = {}) => run(() => { const q = who(k); if (!q) return; q.on = true; if (o.at !== undefined) q.x = at(o.at); if (o.face) q.face = d * o.face; if (o.clip) { q.then = o.clip; setClip(q, o.clip); } if (o.drop) { q.fall = { y: q.y, v: 0, sound: o.sound || 'thud' }; q.y -= o.drop; } }),
-    ice: (clip, t) => run(() => { const m = Q.man; if (m) { m.c = m.then = clip; m.t = t; m.ice = t; } }), thaw: () => run(() => { if (Q.man) Q.man.ice = 0; }), seat: (on = 1) => run(() => { A.seat = on; }), cap: (on = 1) => run(() => { A.cap = on; }),   // (ice: he is held at one picture of a clip; seat: his chair is sent with him; cap: it is still on the lens)
+    ice: (clip, t) => run(() => { const m = Q.man; if (m) { m.c = m.then = clip; m.t = t; m.ice = t; } }), thaw: () => run(() => { if (Q.man) Q.man.ice = 0; }), seat: (on = 1) => run(() => { A.seat = on; }), cap: (on = 1) => run(() => { A.cap = on; }), gust: (v = 0.3) => run(() => { A.blow = v ? 300 : Math.min(A.blow || 0, 60); if (v) voice.noise(1.6, v, 500, 900, 1.2, 'bandpass'); }),   // (ice: he is held at one picture of a clip; seat: his chair is sent with him; cap: it is still on the lens; gust: the wind, and the rain it brings in; gust(0): it drops)
     // Straker knocked flat (n: how long he lies there), and up again
     down: (n = 60) => [run(() => { G.player.pose = { anim: 'hurt', t: 0 }; }), ['wait', 7, 1], run(() => { G.player.pose = { anim: 'deathLand', t: 0 }; sfx('thud'); G.shake = Math.max(G.shake, 4); }), ['wait', n]], up: () => [run(() => { G.player.pose = { anim: 'crouch', t: 0 }; }), ['wait', 12, 1], run(() => { G.player.pose = { anim: 'crouchOut', t: 0 }; }), ['wait', 4, 1], run(() => { G.player.pose = null; })],
     hide: (...ks) => run(() => { for (const k of ks) { const q = who(k); if (q) q.on = false; } }), turn: (k, f = -1) => run(() => { const q = who(k); if (q) q.face = d * f; }), swap: (k, prop) => run(() => { const q = who(k); if (q) q.prop = prop; }),
@@ -176,6 +176,13 @@ export function drawCastle(w, cx, cy) {
   const rest = A.state === 'play' ? A.rest || [] : [];   // (the room's others, further off, hold still till it is over)
   if (foes.length || rest.length) { const q = G.enemies, s = G.foeShots; G.enemies = [...rest, ...foes.map((a) => { a.e.y = a.y - (a.nod > 0 ? 1 : 0); return a.e; })]; G.foeShots = []; drawEnemies(w, cx, cy); G.enemies = q; G.foeShots = s; for (const a of foes) a.e.y = a.y; }
   if (props) for (const a of all) if (a.prop && a.o.front) draw(w, 'sceneprops', a.prop, a.x - cx, a.y - cy, false);
+  if (A.blow > 0 && !calm?.matches) rain(w, cy);
+}
+// what a gust brings in through a broken wall: strokes of rain, nearly level, from the machine's side toward him
+const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)'), WET = ['#38467c', '#4f6094', '#94b8f2'];
+function rain(w, cy) {
+  const n = Math.min(26, A.blow >> 1, 4 + A.blew), go = A.lamp ? Math.sign(A.lamp.look) : 1, foot = A.y - cy;
+  for (let i = 0; i < n; i++) { const k = i % 3, v = 9 + k * 2, W = G.ww + 80, q = (i * 137 + A.T * v) % W, x = Math.round(go > 0 ? q - 40 : G.ww + 40 - q), y = Math.round(foot - 150 + ((i * 61) % 118) + q * 0.09); if (y > foot - 3) continue; w.fillStyle = WET[k]; w.fillRect(x, y, 4 + k, 1); w.fillRect(x + go * (4 + k), y + 1, 4 + k, 1); }
 }
 // a word from one who has stayed: over everything, where the folk's own words are drawn (src/main.js)
 export function drawCastleTalk(w, cx, cy) { if (A && !G.cine) for (const a of A.m.values()) if (a.say) balloon(w, a, cx, cy); }
