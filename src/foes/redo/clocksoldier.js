@@ -14,9 +14,9 @@ export default own('clocksoldier', {
     else if (v === 'spring') F.debris(x, y, 6, BRASS);
   },
   aim(e, F) { if (F.done(e)) play(e, F, 'wind'); },
-  wind(e, F) { if (F.done(e)) rest(e, F, F.irnd(40, 60)); },
+  wind(e, F) { if (F.done(e)) rest(e, F, F.irnd(4, 18)); },   // the winding is its rest
   charge(e, F) { if (F.done(e)) rest(e, F, F.irnd(50, 90)); },
-  flee(e, F) { if (F.step(e, e.face * 1.1) || e.tm > 30) { F.face(e); rest(e, F, Math.min(e.cd, 12)); } },
+  flee(e, F) { e.at += 0.47; if (F.step(e, e.face * 1.1) || e.tm > 30) { F.face(e); rest(e, F, Math.min(e.cd, 12)); } },
   free(e, F) {
     const d = Math.abs(F.dx(e)), dy = F.dy(e), level = dy > -40 && dy < 24; if (!e.ground) return; if (e.cd2 > 0) e.cd2--;
     if (e.cd <= 0 && e.ncd <= 0 && d > 40 && d < 80 && Math.abs(dy) < 20 && F.p.onGround && F.seen(e) && begin(e, F, 'charge', 'melee', 190, F.irnd(480, 680))) return;
