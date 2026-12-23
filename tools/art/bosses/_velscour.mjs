@@ -107,3 +107,14 @@ export function turned(G, deg, [px, py]) {
   const one = (q) => ({ ...q, c: P(q.c), ...(q.a ? { a: P(q.a), d: R(q.d) } : { A: R(q.A), B: R(q.B), D: R(q.D) }) });
   return G.map((g) => ({ ...g, solids: g.solids.map(one), ...(g.holes ? { holes: g.holes.map(one) } : {}), ...(g.keep ? { keep: (x, y, z) => g.keep(...Q([x, y, z])) } : {}), ...(g.bump ? { bump: (x, y, z) => g.bump(...Q([x, y, z])) } : {}), mat: (p, n, v) => g.mat(Q(p), n, v) }));
 }
+
+// his cup: c the bottom of its bowl, d which way its mouth looks, wine: is there any in it. What he drinks from is what he throws
+export function goblet(c, d, wine) {
+  const U = V.unit(d), f0 = V.cross(U, [0, 0, 1]), F = V.unit(V.dot(f0, f0) < 0.01 ? [1, 0, 0] : f0), fr = { F, U, N: V.cross(F, U) }, at = (t) => V.add(c, U, t), up = (q) => V.dot(V.sub(q, c), U), g = (dv) => stuff(GOLD, { dv });
+  return [
+    { name: 'cupb', solids: [ell(at(15), [12, 17, 12], fr)], keep: (x, y, z) => up([x, y, z]) < 17, mat: (q, n, v) => { const t = up(q); return g(t > 5.5 && t < 8.5 ? -0.08 : 0.13)(q, n, v); }, eps: 0.4 },
+    { name: 'cupr', solids: [ell(at(17), [12.8, 1.7, 12.8], fr)], mat: g(0.2), eps: 0.4 },
+    { name: 'cupw', solids: [ell(at(17.6), [9.8, 1.5, 9.8], fr)], mat: (q, n, v) => ({ ...stuff(RED, { dv: wine ? 0.05 : -0.3 })(q, n, v) }), eps: 0.4 },
+    { name: 'cups', solids: [cone(at(-13), at(0), 2.2, 2.6, 1), ell(at(-6), [4, 2.6, 4], fr), ell(at(-14), [8.6, 2.2, 8.6], fr)], mat: g(0.1), eps: 0.4 },
+  ];
+}

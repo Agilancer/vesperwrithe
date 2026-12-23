@@ -35,7 +35,7 @@ export const low = (e) => e.hp < e.hpMax * 0.5;
 
 // ---------------------------------------------------------------- what flies
 // k: chip, lump (thrown, and lie), gust (a streak of air drawn in to a point: gust()), mote, puff, vpuff, dust, burst, lick, ruin, bat, tb (a bit of the throne)
-const LIFE = { gust: 26, chip: 46, lump: 60, mote: 30, puff: 32, vpuff: 26, dust: 20, burst: 20, lick: 30, spit: 14, ruin: 200, tb: 110 };
+const LIFE = { gust: 26, chip: 46, lump: 60, mote: 30, puff: 32, vpuff: 26, dust: 20, burst: 20, lick: 30, spit: 14, ruin: 200, tb: 110, cup: 120 };
 export function fx(e, k, x, y, o = {}) { const f = { k, x, y, vx: 0, vy: 0, g: 0, t: 0, life: LIFE[k] || 30, n: (e.fxN = (e.fxN || 0) + 1) & 7, ...o }; e.fx.push(f); if (e.fx.length > 220) e.fx.splice(0, e.fx.length - 220); return f; }
 export function chips(e, F, x, y, n, v = 4, k = 'chip') { for (let i = 0; i < n; i++) { const a = F.rnd(-PI, 0), q = F.rnd(1, v); fx(e, k, x + F.rnd(-6, 6), y, { vx: cos(a) * q, vy: sin(a) * q - 1.4, g: 0.2, fall: 1 }); } }
 export function motes(e, F, x, y, n, w = 10) { for (let i = 0; i < n; i++) fx(e, 'mote', x + F.rnd(-w, w), y + F.rnd(-w, w) * 0.6, { vx: F.rnd(-0.5, 0.5), vy: F.rnd(-1.3, -0.4), life: 22 + ((i * 7) % 18) }); }
@@ -59,6 +59,7 @@ export function drawFx(e, B, front) {
     else if (f.k === 'burst') B.put('burst' + step(f, 5), f.x, f.y, !!f.flip);
     else if (f.k === 'lick') { if (!(f.t > f.life - 8 && f.t & 1)) B.put('lick' + ((f.t >> 2) + f.n & 3), f.x, f.y); }
     else if (f.k === 'spit') B.put('spit' + ((f.t >> 2) + f.n & 3), f.x, f.y, f.vx < 0);
+    else if (f.k === 'cup') B.put('cup' + (f.vx || f.vy ? ((f.t >> 2) * (f.vx < 0 ? 7 : 1)) & 7 : 2), f.x, f.y - (f.vx || f.vy ? 0 : 11));
     else if (f.k === 'ruin') B.put('ruin' + (f.s || 0), f.x, f.y);
     else if (f.k === 'bat') B.put('bat' + ((f.t >> 2) + f.n & 3), f.x, f.y);
     else if (f.k === 'tb') B.put('tb' + f.n % 6, f.x, f.y, f.vx < 0);

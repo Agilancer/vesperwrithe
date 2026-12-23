@@ -7,7 +7,7 @@ import { Frame, OUTLINE, LIGHT } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
 import { V, frameOf, ell, cone, box, stage, dist } from './_solid.mjs';
 import { crack, noise } from './_figure.mjs';
-import { stuff, glow, glassy, turned, VIO, GLASS, GOLD, FL, RED, HORN, CLOAK } from './_velscour.mjs';
+import { goblet, stuff, glow, glassy, turned, VIO, GLASS, GOLD, FL, RED, HORN, CLOAK } from './_velscour.mjs';
 import { raster } from '../../../src/font.js';
 
 const { sin, cos, PI, round, abs, hypot, max, min, floor, ceil, sqrt, atan2 } = Math, TAU = PI * 2, F3 = { F: [1, 0, 0], U: [0, -1, 0], N: [0, 0, 1] }, INK = typeof OUTLINE === 'number' ? OUTLINE : C(OUTLINE);
@@ -119,6 +119,8 @@ function floors(pk) {
     for (let y = -3; y <= 3; y++) for (let x = -12 - k * 3; x <= 12 + k * 3; x++) if (hypot(x / (12 + k * 3), y / 3.4) < 1 - hash(x, y) * 0.2) I.px(cx + x, cy + y, y < -1 ? ASH[0] : ASH[1]); pk.put('ruin' + k, I, cx, cy, 'floor'); });
   // dust off the marble: five, low and rolling, one way (the other is its mirror)
   for (let k = 0; k < 5; k++) { const t = k / 4, I = heat(60, 34, 14, 30, [...STONE.slice(1, 5)], (x, y) => { if (y > 0) return 0; let h = 0; for (let i = 0; i < 5; i++) { const cx = 4 + i * 7 * (0.7 + t * 0.8), r = (8.5 - i * 1.1) * (1 - t * 0.45) * (i === 4 && t < 0.3 ? 0.4 : 1), cy = -r * 0.5 - t * (3 + i * 1.5); const d = hypot(x - cx, (y - cy) * 1.1) / max(1, r); if (d < 1) h = max(h, (1 - d) * 0.5 + (cy - y) / r * 0.3 + 0.35); } if (t > 0.4 && noise(x * 0.2 + 3, y * 0.24 + k, 6) < (t - 0.3) * 0.85) return 0; return h; }, { ink: INK }); pk.put('dust' + k, I, 14, 30, 'floor'); }
+  // his cup, out of his hand and empty: eight ways up as it goes over (the size it is in his hand); the eighth lies on its side
+  for (let i = 0; i < 8; i++) { const a = i * PI / 4, F = cast(64, 64, 32, 32, goblet([0, 0, 0], [sin(a), -cos(a), 0.28], 0)); pk.put('cup' + i, F.img, F.ox, F.oy, 'chip'); }
   // a piece of his own battlements, fallen on its side before the dais: the man himself stands on it (its top is 32 up)
   { const L = [], b = (x, y, z, s, deg, n) => L.push({ name: 'b' + n, solids: [box([x, y, z], s, frameOf([0, 0, 0], deg, 0), 2)], mat: (q, m, v) => { const [d] = crack(q[0] * 0.8 + n * 9, q[1] + q[2] * 0.5, 17, 5 + n); return { ...stuff(STONE, { dv: 0.02 + n * 0.02 })(q, m, v), d: d < 0.7 ? -1 : 0 }; }, eps: 0.6 }); b(0, -16, 0, [30, 16, 16], 12, 0); b(-31, -8, 9, [11, 8, 9], 34, 1); b(33, -6, 12, [9, 6, 8], -22, 2); b(17, -5, 20, [7, 5, 6], 50, 3); const F = cast(110, 60, 55, 50, L, { floor: 1 }); pk.put('block', F.img, F.ox, F.oy, 'floor'); }
   // lumps of his floor: six

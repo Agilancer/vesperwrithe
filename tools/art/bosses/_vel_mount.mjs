@@ -10,7 +10,7 @@ import { Frame, clipBelow } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
 import { V, frameOf, ik3, ell, cone, box, stage } from './_solid.mjs';
 import { crack, noise, settle, stepUp, rim, smear } from './_figure.mjs';
-import { face, swathe, great, stuff, glint, glassy, SKIN, CLOAK, VIO, HORN, GOLD, FL, RED, FLESH, GLASS } from './_velscour.mjs';
+import { goblet, face, swathe, great, stuff, glint, glassy, SKIN, CLOAK, VIO, HORN, GOLD, FL, RED, FLESH, GLASS } from './_velscour.mjs';
 const { sin, cos, abs, sqrt, max, min, PI } = Math;
 export const W = 660, H = 470, OX = 330, OY = 440;
 const Pic = stage(W, H, OX, OY), IRN = PAL.BOSSES_4.sable, I = { F: [1, 0, 0], U: [0, -1, 0], N: [0, 0, 1] }, STONE = PAL.ENV.stone;
@@ -74,7 +74,7 @@ function arm(p, add) {
   const r = V.unit(V.cross(d2, [0, 0, 1])), r2 = V.cross(d2, r), ring = (o, w, a, m, nm) => add(nm, Array.from({ length: 14 }, (_, i) => { const q = (u) => V.add(V.add(V.add(el, d2, o), r, cos(u) * w), r2, sin(u) * w); return cone(q((i / 14) * 2 * PI), q(((i + 1) / 14) * 2 * PI), a, a, 0.5); }), m, { eps: 0.4 }); ring(FO * k - 20, 13.4 * k, 4, gold(), 'cuff'); ring(FO * k - 29, 14.6 * k, 3.4, plate(0.04), 'cuff2');
   const N = p.n ? V.unit([p.n[0], -p.n[1], p.n[2]]) : V.unit(V.sub([0, 0, -1], V.mul(D, V.dot([0, 0, -1], D)))), hk = 3.9 * k, [HO, NO] = great(V.add(wr, D, -3), D, N, p.c, hk, { fat: 1.16, long: 0.86, fan: 0.13, nail: 2.6 });
   add('hand', HO, fat({ dv: 0.02 + dv * 0.6 }), { eps: 0.9, selfSeam: 4, ao: 0.62 }); add('nails', NO, stuff(PAL.BOSSES_4.blackPlate, { sp: 0.5, dv: 0.05 }), { eps: 0.5 });
-  if (p.cup) { const c = V.add(V.add(wr, D, 50), N, 9); add('cup', [cone(V.add(c, [0, -9, 0]), V.add(c, [0, 0, 0]), 7, 4, 0), cone(c, V.add(c, [0, 9, 0]), 1.6, 1.6, 1), ell(V.add(c, [0, 10, 0]), [5, 1.6, 5], I, 0.5)], gold(0.04), { eps: 0.4 }); }
+  if (p.cup) { const w = V.add(V.add(wr, D, 40), N, 10); goblet([w[0], w[1] - 2, max(w[2], wr[2]) + 22], [0, -0.96, 0.28], 1).forEach((g) => add(g.name, g.solids, g.mat, { eps: 0.4, keep: g.keep })); }
   return { wr, el, tip: V.add(wr, D, 34) };
 }
 const STEP = stepUp([SKIN, FLESH, IRN, CLOAK, GOLD, HORN, RED, STONE]);

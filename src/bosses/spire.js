@@ -33,7 +33,7 @@ const WIDE = [40, 90, 190, 210, 150];      // how far out of the middle a man is
 // the fire he changes in: where, which of the three sizes, and how many ticks after the first. The middle is left open: what he is
 // going to be is seen in it, black
 const PYRES = [[[-52, 0, 0], [50, 1, 4], [-92, 2, 7], [88, 2, 2]], [[-92, 1, 3], [96, 0, 0], [-136, 2, 6], [140, 2, 8]], [[-188, 0, 3], [-250, 1, 0], [-132, 2, 8], [196, 1, 1], [256, 0, 6], [140, 2, 4]], [[-238, 0, 0], [-184, 2, 6], [-300, 1, 4], [232, 1, 1], [178, 2, 9], [294, 0, 5]], [[-392, 1, 3], [-322, 0, 0], [-256, 2, 7], [-198, 1, 5], [398, 0, 4], [330, 1, 1], [264, 0, 8], [204, 2, 6]]], SIZE = ['pyre', 'pyrb', 'pyrc'];
-function pyres(e, B) { const f = e.form + 1, y = f >= 2 ? e.fl : e.y0, P = PYRES[f]; P.forEach(([x, k, wait], i) => { const q = e.pyre - wait; if (q > 0) B.put(SIZE[q < 4 ? 2 : q < 8 ? max(1, k) : k] + ((e.pyre + i * 7) >> 2) % 6, e.m0 + x, y, !!(i & 1)); }); const w = max(...P.map(([x]) => abs(x))) + 30; for (let x = -w, i = 0; x <= w; x += 23, i++) if (abs(x) < w * min(1, e.pyre / 12)) B.put('lick' + ((e.pyre >> 2) + i * 3) % 4, e.m0 + x + (i * 7) % 9, y, !!(i & 1)); }
+function pyres(e, B, F) { const f = e.form + 1, P = PYRES[f], foot = (x) => (f >= 2 ? e.fl : F.floorAt(e.m0 + x, e.top - 6, e.fl + 6, false) ?? e.fl); P.forEach(([x, k, wait], i) => { const q = e.pyre - wait; if (q > 0) B.put(SIZE[q < 4 ? 2 : q < 8 ? max(1, k) : k] + ((e.pyre + i * 7) >> 2) % 6, e.m0 + x, foot(x), !!(i & 1)); }); const w = max(...P.map(([x]) => abs(x))) + 30; for (let x = -w, i = 0; x <= w; x += 23, i++) if (abs(x) < w * min(1, e.pyre / 12)) B.put('lick' + ((e.pyre >> 2) + i * 3) % 4, e.m0 + x + (i * 7) % 9, foot(x + (i * 7) % 9), !!(i & 1)); }
 const SPILL = 0.24;                        // what he lets go of when a body of his falls: this much of the man's life comes back to him
 
 export default {
@@ -99,7 +99,7 @@ export default {
     if (e.still) { drawFx(e, B, true); ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#7f7f7f'; ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#7d7a96'; ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); ctx.restore(); }   // time has stopped: the hall loses its colours, and only the two of them keep theirs
     if (e.man && !(e.st === 'change' && e.shown)) { const c = clip(e, F, e.man.c, MAN, 'velscour'); if (c) { const i = c.loop ? seq(c.dur.map((d, k) => [k, d]), (e.asleep ? t : e.man.t) % c.dur.reduce((a, d) => a + d, 0))[0] : seq(c.dur.map((d, k) => [k, d]), e.man.t)[0]; B.put(c.frames[i], e.man.x, e.man.y, e.man.flip, e.man.tint || (e.st === 'change' && e.S > 38 && (e.S & 4) ? '#fff0ff' : null), MAN); } }
     if (!e.still) drawFx(e, B, true);
-    if (e.st === 'change' && e.pyre) pyres(e, B);
+    if (e.st === 'change' && e.pyre) pyres(e, B, F);
     if (e.blaze > 0) { ctx.fillStyle = screen(ctx, e.blaze > 4 ? '#fff0ff' : '#e09af0', e.blaze > 4 ? 12 : 6); ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); }
   },
 

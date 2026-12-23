@@ -11,7 +11,7 @@ export const CLIPS = {
   face: { p: [F({ mood: 'hard' }), F({ mood: 'hard', jaw: 9 }), F({ mood: 'rage', jaw: 17 }), F({ mood: 'glad', jaw: 5 }), F({ mood: 'rage', jaw: 34, hot: 1 }), F({ mood: 'wide', jaw: 33 }), F({ mood: 'hurt', jaw: 14, crack: 2, weep: 1 }), F({ mood: 'wide', jaw: 26, crack: 3, weep: 1.6 }), F({ mood: 'rage', jaw: 7, hot: 0.6 }), F({ mood: 'rage', jaw: 23, hot: 1 }), F({ mood: 'wide', jaw: 32, crack: 7, weep: 1.6 })], d: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10] },
   // the arm: planted; lifted; high; down at each of three places; flat, and along the floor
   rest: { p: [A({ h: [318, 20, 110], c: 0.08, d: [0.62, -0.5, 0.6], n: [0, -1, 0.1] })], d: [1] }, lift: { p: [A({ h: [320, 62, 108], c: 0.25, d: [0.5, -0.7, 0.4], n: [0, -1, 0.3], e: [1, 0.5, 0.2] }), A({ h: [318, 118, 118], c: 0.55, d: [0.35, 0.6, 0.3], n: [-0.3, -0.4, 0.8], e: [1, 0.05, 1] }), A({ h: [286, 220, 70], c: 0.9, d: [0.06, 1, 0.1], e: [1, 0.24, 0.2] })], d: [4, 4, 4] },   // (between lying and high: three)
-  up: { p: [A({ h: [306, 170, 84], c: 0.75, d: [0.1, 1, 0.1], e: [1, -0.5, 0.7] }), A({ h: [262, 262, 60], c: 1, d: [0, 1, 0.1], e: [1, -0.1, 0.2] })], d: [8, 8] },
+  up: { p: [A({ h: [306, 170, 84], c: 0.75, d: [0.1, 1, 0.1], e: [1, -0.12, 0.1] }), A({ h: [262, 262, 60], c: 1, d: [0, 1, 0.1], e: [1, -0.1, 0.2] })], d: [8, 8] },
   // (fall: the same, with the way it came still in the air)
   at: { p: REACH.map((x) => A({ h: [x, 32, 110], c: 1, d: [x > 340 ? 0.3 : 0, -1, 0.1], e: [1, 1, 0.1] })), d: [8, 8, 8] },
   fall: { p: REACH.map((x) => A({ h: [x, 32, 110], c: 1, d: [x > 340 ? 0.3 : 0, -1, 0.1], e: [1, 1, 0.1], swathe: [[264, 392], [(264 + x) / 2 + 16, 310], [x + 10, 190], [x, 62]], swatheR: 42 })), d: [8, 8, 8] },
