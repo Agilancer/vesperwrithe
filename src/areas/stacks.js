@@ -29,7 +29,7 @@ const ROOM = {
   // a stair folds down from the west gallery to the floor. The first font of the stacks is on that gallery.
   stacks_1t(r, K) {
     K.air(1, 2, 78, 47).solid(1, 23, 24, 24).solid(50, 23, 78, 24); flight(K, 37, 35, 13, -1); K.solid(34, 36, 43, 37); flight(K, 55, 47, 12, -1); deck(r, K, 26, 49, 23); turn(K, 57, 1);
-    K.candles(48, 6, 22, 40, 74); K.candles(23, 16, 53, 74);
+    K.candles(48, 6, 22, 40, 74); K.candles(23, 16, 66, 74);
     K.ent('save', 8, 23, { id: r.id });
     K.foe('folio', 40, 14).foe('hellcoil', 18, 48);   // a Hellcoil come up from the chapel crypt lairs among the card banks, under the walk
   },

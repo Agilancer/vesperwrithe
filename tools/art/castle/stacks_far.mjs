@@ -7,6 +7,7 @@ import { rect as quad, disc } from '../woods_works.mjs';
 import { arch, ring, OAK, IR } from '../mason.mjs';
 import { blank } from '../town_sky.mjs';
 import { ARMS } from '../palette.mjs';
+import { seam } from './church_far.mjs';
 const { sin, cos, abs, max, min, floor, round, sqrt, hypot, PI } = Math, H = E.hall, LS = E.lampstone, FL = E.flame, W = 1280, mod = (a, b) => ((a % b) + b) % b;
 const m = (R, b, amp = 2) => ({ R, b, amp, tex: 'none' });
 const FW = m([H[0], H[1], H[1], H[2], H[3]], 1.5, 1.7), FT = m([H[0], H[1], H[2], H[3], H[4]], 2.1, 2.3), FD = m([H[0], H[0], H[1]], 0.5, 0.4), NT = m([H[0], OAK[0], OAK[1], OAK[2], OAK[3]], 2.05, 2.6), ND = m([H[0], H[0], OAK[0], OAK[1], OAK[2]], 1.3, 1.8), NI = m([H[0], IR[0], IR[1], IR[2], IR[3]], 1.8, 2.4);
@@ -42,4 +43,4 @@ export function near() { const P = blank(W, HT), K = new Town(P, 0, 0, W, HT), p
       else { const a = x0 + 62, b = x0 + 258, y0 = g - 158; K.slab(quad(a, y0, b - a, g - y0), ND, { z: 0, bev: 1.4, t: -0.7 }); K.slab(quad(a - 4, y0 - 7, b - a + 8, 8), NT, { z: 9, bev: 2 }); K.slab(quad(a - 2, g - 8, b - a + 4, 8), NT, { z: 8, bev: 1.6 }); for (const x of [a, a + 64, a + 128, b - 5]) K.slab(quad(x, y0, 5, g - y0), NT, { z: 7, bev: 1.3, uv: (u, v) => [v, u] }); for (let y = g - 26; y > y0 + 6; y -= 18) { K.slab(quad(a, y, b - a, 3), NT, { z: 4, bev: 0.9 }); for (const [q, r] of [[a + 6, a + 63], [a + 70, a + 127], [a + 134, b - 6]]) L.push([q, r, y, 14, round(q + y * 3)]); } L.push([a + 6, b - 6, g - 8, 15, i * 5 + t]); const l = a + 96; for (const s of [-6, 6]) K.timber(l + s, y0 + 4, l + s + 12, g, 2.6, NT, { sq: 1, z: 14, wob: 0, t: 0.4 }); for (let y = y0 + 12; y < g - 6; y += 10) { const u = (y - y0 - 4) / (g - y0 - 4) * 12; K.timber(l - 6 + u, y, l + 6 + u, y, 2, NT, { sq: 1, z: 12, wob: 0, t: 0.4 }); } } } }
   const Z = K.z.slice(), M = K.m.slice(); K.put(); const I = P.back; for (const [a, b, y, h, sd] of L) { const T = blank(W, 24).back; shelfRun(T, a, b, 20, h, sd, hash(sd, 5) > 0.5 ? 1 : 0); for (let x = a; x < b; x++) for (let j = 1; j <= h; j++) { const v = T.get(mod(x, W), 20 - j), q = (y - j) * W + mod(x, W); if (v >>> 24 && M[q] > 0 && Z[q] < 3.2) I.px(mod(x, W), y - j, v); } }
   for (const [x, t, r] of [[148, 0, 92], [800, 1, 92], [1130, 0, 86], [470, 2, 86], [1104, 2, 80]]) { const y = G0 - t * ST - 142; lit(I, x, y + 8, r, 2); lamp(I, x, y, 54); } return I; }
-export const STACKS = { st_far: far, st_near: near };
+export const STACKS = { st_far: () => seam(far()), st_near: () => seam(near()) };
