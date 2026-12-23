@@ -28,18 +28,24 @@ import butler from './butler.js';
 import candlepage from './candlepage.js';
 import chainback from './chainback.js';
 import chainman from './chainman.js';
+import chair from './chair.js';
 import chatterskull from './chatterskull.js';
 import convict from './convict.js';
+import crow from './crow.js';
 import cultist from './cultist.js';
 import doll from './doll.js';
 import dressform from './dressform.js';
+import duskbat from './duskbat.js';
 import emberadept from './emberadept.js';
 import emberskull from './emberskull.js';
 import flagellant from './flagellant.js';
+import folio from './folio.js';
 import footman from './footman.js';
 import footpad from './footpad.js';
 import gallowshade from './gallowshade.js';
 import gazehead from './gazehead.js';
+import gremlin from './gremlin.js';
+import grub from './grub.js';
 import haemomancer from './haemomancer.js';
 import hangman from './hangman.js';
 import headsman from './headsman.js';
@@ -47,6 +53,8 @@ import hedgeknife from './hedgeknife.js';
 import herald from './herald.js';
 import hexer from './hexer.js';
 import illusionist from './illusionist.js';
+import imp from './imp.js';
+import inkblot from './inkblot.js';
 import inquisitor from './inquisitor.js';
 import ironwidow from './ironwidow.js';
 import jackbox from './jackbox.js';
@@ -66,6 +74,7 @@ import pillory from './pillory.js';
 import pitchlobber from './pitchlobber.js';
 import poacher from './poacher.js';
 import puppethand from './puppethand.js';
+import rat from './rat.js';
 import redbow from './redbow.js';
 import redhalberd from './redhalberd.js';
 import redshield from './redshield.js';
@@ -81,6 +90,7 @@ import scribe from './scribe.js';
 import seamstress from './seamstress.js';
 import sergeant from './sergeant.js';
 import slagmane from './slagmane.js';
+import slime from './slime.js';
 import snatcher from './snatcher.js';
 import sporepod from './sporepod.js';
 import stagreeve from './stagreeve.js';
@@ -106,14 +116,13 @@ import witch from './witch.js';
 import wolf from './wolf.js';
 
 export const REDONE = [
-  alchemist, apprentice, ashrisen, astrologer, augur, ballerina, batswarm, bellhead, blindaugur, blinker,
-  bloodacolyte, boltwarden, bonearcher, bonespear, bonewitch, brackenram, bramble, brander, bravo, broodmother, brute,
-  burnt, butler, candlepage, chainback, chainman, chatterskull, convict, cultist, doll, dressform, emberadept,
-  emberskull, flagellant, footman, footpad, gallowshade, gazehead, haemomancer, hangman, headsman, hedgeknife, herald,
-  hexer, illusionist, inquisitor, ironwidow, jackbox, jester, kilnbadger, knifeman, knitbones, lichpriest, lycan,
-  lycanwhelp, maid, mandrake, marionette, moth, necromancer, pillory, pitchlobber, poacher, puppethand, redbow,
-  redhalberd, redshield, redspear, redsword, rimemagus, rimescholar, rollingbust, roofrunner, sablepike, screecher,
-  scribe, seamstress, sergeant, slagmane, snatcher, sporepod, stagreeve, starveling, stormcaller, stormmagus, thistle,
-  thornreeve, thurifer, tick, tithepurse, turnkey, valet, vampbat, wallarcher, wardweaver, wasp, watchman, waylayer,
-  wickeft, willowisp, witch, wolf,
+  alchemist, apprentice, ashrisen, astrologer, augur, ballerina, batswarm, bellhead, blindaugur, blinker, bloodacolyte, boltwarden,
+  bonearcher, bonespear, bonewitch, brackenram, bramble, brander, bravo, broodmother, brute, burnt, butler, candlepage, chainback,
+  chainman, chair, chatterskull, convict, crow, cultist, doll, dressform, duskbat, emberadept, emberskull, flagellant, folio, footman, footpad,
+  gallowshade, gazehead, gremlin, grub, haemomancer, hangman, headsman, hedgeknife, herald, hexer, illusionist, imp, inkblot, inquisitor,
+  ironwidow, jackbox, jester, kilnbadger, knifeman, knitbones, lichpriest, lycan, lycanwhelp, maid, mandrake, marionette, moth,
+  necromancer, pillory, pitchlobber, poacher, puppethand, rat, redbow, redhalberd, redshield, redspear, redsword, rimemagus,
+  rimescholar, rollingbust, roofrunner, sablepike, screecher, scribe, seamstress, sergeant, slagmane, slime, snatcher, sporepod, stagreeve,
+  starveling, stormcaller, stormmagus, thistle, thornreeve, thurifer, tick, tithepurse, turnkey, valet, vampbat, wallarcher,
+  wardweaver, wasp, watchman, waylayer, wickeft, willowisp, witch, wolf,
 ];
