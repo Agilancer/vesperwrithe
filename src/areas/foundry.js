@@ -131,7 +131,7 @@ const ROOM = {
   // charging door's at the deck, the core ovens' trap at the head. Nothing waits on the stair.
   foundry_6b(r, K) {
     F(K, 'fo_floor_charcoal', 'fo_ceil_smoke_hood', 'fo_firebrick_vault'); K.air(1, 2, 38, 47);
-    K.solid(1, 33, 6, 47).down(7, 33, 15).up(5, 32, 10);   // the floor up to the deck: the long charging flight west up to the pier at the stack's foot, a short one back east up through its boards
+    K.solid(1, 36, 6, 47).down(7, 36, 12).up(5, 35, 13);   // the floor up to the deck: the long charging flight west up to the pier at the stack's foot, a short one back east up through its boards
     K.solid(1, 12, 7, 23);   // the charging bay: the brickwork under the bricked-up charging door, a jump off the flight
     lip(K, 17, zigW(K, 8, 23, 2, 7), 1);   // the deck up to the core ovens' trap: a bench of seven up the bay's flank, the flight back east
     deck(r, K, 1, 38, 23, 'fop_charging_platform');
@@ -364,7 +364,7 @@ export function buildFoundry(r) {
   if (r.kind === 'boss') return;
   // every room but the Tyrant's is painted whole (tools/art/castle/foundry.mjs): no landmark plate stands in it, its water is deep and its melt is bronze
   if (r.id === 'foundry_6i' || r.id === 'foundry_cm') r.wsky = stormSky({ up: 120, near: false });   // (what is seen between the louvres)
-  if (r.id === 'foundry_6m') r.wsky = stormSky({ up: 220, near: false, moon: { fx: 0.77, y: 150 } });   // the tower is not roofed yet
+  if (r.id === 'foundry_6m') r.wsky = stormSky({ up: 220, near: false, moon: { fx: 0.86, y: 138 } });   // the tower is not roofed yet
   r.noPlate = true; for (const l of r.liquids || []) l.look = l.kind === 'lava' ? 'melt' : 'deep';
 }
 
