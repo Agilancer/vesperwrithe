@@ -42,8 +42,8 @@ export const paint = (st, f, p) => {
 const WB = [[62, 1, 8, 20], [16, 1, -2, 30], [-36, 1, 4, -10], [16, 0.7, 20, 40]], beat = (i, o = {}) => { const [a, op, sw, hang] = WB[i % 4]; return { y: 13 - [1, 0, -1, 0][i % 4], wg: [a, a + [6, 40, 6, 6][i % 4]], op, sw, hang, key: i * 0.8, ...o }; };
 const wrap = (k, o = {}) => ({ yaw: 40, y: 12, shell: 1, hd: [-6, 14, 0], lit: 1, ta: [1, 2.4], ...o });
 const TABLE = {
-  idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [5, beat(i)]), sfx: { 1: 'flap' } },
-  walk: { loop: true, keys: [0, 1, 2, 3].map((i) => [4, beat(i, { pt: 10, hd: [0, -8, 0] })]), sfx: { 1: 'flap' } },
+  idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [5, beat(i)]) },
+  walk: { loop: true, keys: [0, 1, 2, 3].map((i) => [4, beat(i, { pt: 10, hd: [0, -8, 0] })]) },
   // it rears back on the air with its claws before it, and goes down on him behind them
   dive: { tell: [0, 'glint', 16, [2, -26, 10, 10]], sfx: { 0: 'tick', 1: 'tick', 2: 'dash' }, hit: { 2: [-8, -22, 18, 22], 3: [-8, -22, 18, 22] }, keys: [[8, beat(0, { pt: -18, hw: [0, 4, 0], lit: 2, ta: [5, 2], tn: -20, gr: 0.8, key: 0.6 })], [10, beat(0, { pt: -30, y: 14, hw: [0, 6, 0], lit: 2, bk: 0.6, ta: [7, 1], tn: -50, gr: 1, wg: [74, 80], key: 1.6 })], [20, { y: 13, pt: -26, hw: [0, 6, 0], lit: 2, bk: 1, wg: [44, 50], op: 0.8, sw: 40, hang: 30, ta: [6.4, 3], tn: -40, gr: 1, key: 2.4 }], [20, { y: 13, pt: -24, hw: [0, 4, 0], lit: 2, bk: 1, wg: [38, 44], op: 0.75, sw: 46, hang: 30, ta: [6.4, 3], tn: -40, gr: 1, key: 3 }], [10, beat(2, { ta: [3, 3] })]] },
   // still on the air, its head goes round, and round again, and its lamps come up; then it sweeps in level at the height of his head

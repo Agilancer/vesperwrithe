@@ -7,12 +7,12 @@ import { own, play, rest, begin, hover, slow, set, puff, glow } from './_own.js'
 const BALL = set('imp', 'ball', 16), GUST = set('imp', 'gust', 6), TONGUE = [12, -30, 44, 15], LICK = [12, -28, 22, 13];
 const dirOf = (vx, vy) => (((Math.round((Math.atan2(vy, vx) / Math.PI) * 4) % 8) + 8) % 8) * 2;
 export default own('imp', {
-  wide: 23, ring: 'flap', guard: { odds: 0.32, r: 74 },
+  wide: 23, ring: 'swing', guard: { odds: 0.32, r: 74 },
   init(e) { e.sd = Math.random() < 0.5 ? -1 : 1; },
   each(e, F) { const a = e.state === 'attack' && F.frame(e) < 6, b = e.state === 'breath' && F.frame(e) > 6 && F.frame(e) < 11; glow(e, F, e.x + e.face * (b ? 26 : -8), e.y - (b ? 20 : 32), a || b, b); },
   ev(e, F, v, x, y) {
     if (v === 'throw') { const p = F.p, dx = p.x - x, dy = p.y - 28 - y, l = Math.hypot(dx, dy) || 1, vx = (dx / l) * 2.4, vy = (dy / l) * 2.4, i = dirOf(vx, vy); F.shoot(e, { x, y, vx, vy, r: 4, parry: true, life: 150, frames: [BALL[i], BALL[i + 1]], dur: 4 }); F.sfx('shot'); }
-    else if (v === 'gust') { puff(e, F, GUST, x, y, { dur: 4, flip: e.face < 0, dir: e.face }); F.sfx('fire'); }
+    else if (v === 'gust') { puff(e, F, GUST, x, y, { dur: 4, flip: e.face < 0, dir: e.face }); F.sfx('hiss'); }
   },
   attack(e, F) { slow(e, F, 0.88); if (F.done(e)) rest(e, F, F.irnd(80, 130)); },
   // level with him, as far off as its fire is long; then it holds still to draw breath
