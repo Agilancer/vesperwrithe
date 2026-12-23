@@ -15,14 +15,16 @@ const FUR = ['#35345a', '#786279', '#c5b6a7'], LEAF = ['#5a3328', '#7c4a30', '#3
 
 // it lies at (x, y) until `wake`, and is then drawn home
 const lay = (e, x, y, face, wait) => { e.husk = { x, y, wake: e.t + wait, face, out: false }; };
-// the pelt in the air: out over his head from where the hands held it, a turn at him, and home
+// the pelt in the air: out from where the hands held it at the height of a man's chest (go under it), and home again along
+// the floor (jump it)
 function fling(e, F, x, y, d, X) {
-  X.shoot(e, F, x, y, d * 2.45, 0, { r: 8, frames: ['pelt0', 'pelt1', 'pelt2', 'pelt3'], dur: 4, life: 140, ghost: true,
+  X.shoot(e, F, x, y, d * 2.9, 2.4, { r: 8, frames: ['pelt0', 'pelt1', 'pelt2', 'pelt3'], dur: 4, life: 140, ghost: true,
     think(s) {
       if (e.dead || e.dying) { const fy = F.floorAt(s.x, s.y - 8, s.y + 120); if (fy != null) lay(e, s.x, fy, s.vx < 0 ? -1 : 1, 1e9); s.dead = s.lost = true; return; }
-      if (s.t === 21) { const [vx, vy] = F.leadAim(s.x, s.y, 3.7, 0.25, 24); s.vx = vx; s.vy = vy; }
-      if (s.t > 51) { const dx = e.x - s.x, dy = e.y - 46 - s.y, l = Math.hypot(dx, dy) || 1; s.vx = (dx * 4.4) / l; s.vy = (dy * 4.4) / l; if (l < 9) s.dead = s.home = true; }
-      s.flip = s.vx < 0;
+      if (s.t === 10) s.vy = 0;
+      if (s.t > 40 && s.t <= 58) { s.vx *= 0.86; s.vy = (e.y - 14 - s.y) * 0.16; }
+      if (s.t > 58) { const dx = e.x - s.x, dy = e.y - (Math.abs(dx) < 34 ? 46 : 14) - s.y; s.vx = Math.sign(dx) * Math.min(3.9, 0.6 + (s.t - 58) * 0.16); s.vy = F.clamp(dy, -4, 4); if (Math.abs(dx) < 9) s.dead = s.home = true; }
+      if (Math.abs(s.vx) > 0.5) s.flip = s.vx < 0;
     },
     onEnd(s) {
       if (s.lost || e.dead || e.dying) return;

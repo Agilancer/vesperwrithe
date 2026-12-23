@@ -18,12 +18,30 @@ import { WEAPONS } from './arms.js';
 import { emptyCodex, fixCodex } from './lore.js';   // the book's Codex: what he has read, slain and been given of the tale
 export { WEAPONS };
 // the healing flask of this castle (the save field is still `vials`)
-export const DRAUGHT = { name: 'Vesper Draught', heal: 30 };
-// How hard the castle is (the owner's, 19 December 2026: more foes, and they hit harder). Ordinary foes only: a lord's
-// numbers are his module's own. atk: what every foe's blow is multiplied by; cap: the most one blow may take of his whole
-// life; xp: what a kill is worth (there are more kills to be had); zones: how many more stand in a grown room's zone
-// (the woods, where he sets out, less); crowd: with this many awake about him a third may strike at once.
-export const HARD = { atk: 1.3, cap: 0.3, xp: 0.8, zones: 1.6, woods: 1.25, crowd: 5 };
+// (it gives back a share of his whole life, so one is worth the same at the gate and at the throne; never less than 30)
+export const DRAUGHT = { name: 'Vesper Draught', most: 6, rest: 2, of: (s) => Math.max(30, Math.round(s.hpMax * 0.35)) };   // most: how many he can carry; rest: how many a Heartfont sees that he does not go on without
+// How hard the castle is (the owner's, 19 December 2026: more foes, and they hit harder; made again on the 23rd: see
+// docs/GAMEPLAY_BIBLE.md, "The numbers"). Ordinary foes only: a lord's numbers are his module's own. atk: what every
+// foe's blow is multiplied by; cap: the most one blow may take of his whole life; xp: what a kill is worth; zones: how
+// many more stand in a grown room's zone (the woods, where he sets out, less); crowd: with this many awake about him a
+// third may strike at once. `node tools/balance.mjs` walks the whole journey and prints what a blow takes, place by place.
+export const HARD = { atk: 1.2, cap: 0.3, xp: 0.8, zones: 1.6, woods: 1.25, crowd: 5 };
+// His life grows with his level AND with the vessels he finds, so by the city's end he has about twice what the depth alone
+// would give him. What strikes him keeps up (foes and lords alike): `depthOf(lv)`, 1 at the woods, nearly 2 from the Approach on.
+export const depthOf = (lv) => 1 + 0.19 * clamp(lv || 0, 0, 5);
+// What a blow of `atk` takes through `def`: armour turns a share of it, more the lighter the blow, and never all of it. (It
+// was taken off the blow whole, so from the city on nothing in the castle could hurt him.)
+export const wound = (atk, def) => Math.max(1, Math.round((atk * atk) / (atk + 3 * Math.max(0, def))));
+// The level the road makes him by the time he stands among foes of level lv (tools/balance.mjs, every foe once and every
+// lord's soul). Experience leans on it (src/player.js gainXp): behind it he learns faster, ahead of it slower, so neither a
+// short way through nor an hour's grinding leaves the castle too hard or too soft.
+const ROAD = [2, 7, 12, 19, 27, 34, 39];
+export const roadLevel = (lv) => (lv <= 6 ? ROAD[Math.max(0, Math.floor(lv))] : Math.round(39 + (lv - 6) * 3.3));
+export const lesson = (lvl, lv) => clamp(1 + (roadLevel(lv) + 1 - lvl) * 0.09, 0.1, 1.9);
+// What one plain sword blow of his does by the time he stands among foes of level lv (tools/balance.mjs), and what is left of a foe's life past six
+// of them: the toughest took sixteen or eighteen blows, which is waiting, not fighting. A lord's life is his module's own (LORD, below).
+const BLOW = [10, 12, 14, 20, 25, 28, 33, 35, 36, 39, 40, 41, 42, 44, 45, 50, 50, 52, 52, 57, 57, 62, 62, 64];
+export const toughness = (hp, lv) => { const b = BLOW[clamp(Math.round(lv || 0), 0, BLOW.length - 1)], n = hp / b; return Math.round(n > 6 ? (6 + (n - 6) * 0.4) * b : hp); };
 export const ZOMBIES = {
   // speed = mean ground speed (px per tick) of the kind's own baked walk cycle: change it and the cycle plays
   // faster or slower to match, feet still planted. hw, h = body box; reach = how close before it winds up to strike
@@ -35,10 +53,20 @@ export const ZOMBIES = {
 export const RELICS = {
   raven: { name: 'The Raven Step', text: 'JUMP AGAIN IN THE AIR.' },
 };
-export const newSave = () => ({ lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', equip2: null, items: ['roadcloak', 'wornboots'], spells: [], fams: [], charts: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, thirst: {}, famXp: {}, warps: { bellmourn_market: 1 }, name: 'STRAKER', codex: emptyCodex(), crown: false, loreSeen: {} });   // the town's way ring is awake from the first morning, whether or not he stops by it
+export const newSave = () => ({ sheet: 2, lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', equip2: null, items: ['roadcloak', 'wornboots'], spells: [], fams: [], charts: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, thirst: {}, famXp: {}, warps: { bellmourn_market: 1 }, name: 'STRAKER', codex: emptyCodex(), crown: false, loreSeen: {} });   // the town's way ring is awake from the first morning, whether or not he stops by it
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
-// one level more: what it adds to the sheet, and he is whole again
-export function raise(s) { s.lvl++; s.hpMax += 7; s.mpMax += 2; s.str += 1; if (s.lvl % 2 === 0) s.con += 1; if (s.lvl % 3 === 0) s.lck += 1; s.hp = s.hpMax; s.mp = s.mpMax; }
+// one level more: what it adds to the sheet, and he is whole again. (Levels come often, two or three a place, so each is a
+// small step: ninety-five of them carry him from the woods to the throne. What he wears and finds is the other half.)
+export const VESSEL = { life: 5, mana: 5 };
+const grown = (l, k) => (k === 'life' ? Math.floor((l - 1) * 2.5) : k === 'mana' ? l - 1 : k === 'str' ? Math.floor(l / 3) : k === 'con' ? Math.floor(l / 4) : Math.floor(l / 5));
+export function raise(s) { const a = s.lvl++, up = (k) => grown(s.lvl, k) - grown(a, k); s.hpMax += up('life'); s.mpMax += up('mana'); s.str += up('str'); s.con += up('con'); s.lck += up('lck'); s.hp = s.hpMax; s.mp = s.mpMax; }
+// A journey begun when a level gave three times as much (before the 23rd of December, 2026) is counted again: the same level,
+// the same vessels, every gift kept, at what a level gives now. Once (`sheet`).
+function recount(s) {
+  const l = s.lvl, vl = Math.max(0, Math.round((s.hpMax - 60 - 7 * (l - 1)) / 10)), vm = Math.max(0, Math.round((s.mpMax - 20 - 2 * (l - 1)) / 5)), full = s.hp / Math.max(1, s.hpMax);
+  s.str = Math.max(8, s.str - (l - 1) + grown(l, 'str')); s.con = Math.max(6, s.con - Math.floor(l / 2) + grown(l, 'con')); s.lck = Math.max(4, s.lck - Math.floor(l / 3) + grown(l, 'lck'));
+  s.hpMax = 60 + grown(l, 'life') + vl * VESSEL.life; s.mpMax = 20 + grown(l, 'mana') + vm * VESSEL.mana; s.hp = Math.max(1, Math.round(s.hpMax * Math.min(1, full))); s.sheet = 2;
+}
 // ---- the saves. Three journeys, each its own slot in localStorage (the first keeps the key of the old single save),
 // the one being played written on its own: at every door, pickup, level and relic, when the book is
 // closed, every few seconds on safe footing, and when the page is hidden or closed (phones kill tabs without warning).
@@ -77,7 +105,7 @@ export function loadSave(i = slot) {
     s.loreSeen = raw.loreSeen && typeof raw.loreSeen === 'object' && !Array.isArray(raw.loreSeen) ? raw.loreSeen : {};
     s.crown = raw.crown === true || !!raw.cleared; fixCodex(s);
     s.name = (typeof raw.name === 'string' ? raw.name.toUpperCase().replace(/[^A-Z0-9 '.-]/g, '').trim().slice(0, 10) : '') || 'STRAKER';
-    s.lvl = Math.max(1, s.lvl); s.hpMax = Math.max(1, s.hpMax); s.hp = Math.min(s.hp, s.hpMax); s.mp = Math.min(s.mp, s.mpMax);
+    s.lvl = Math.max(1, s.lvl); s.hpMax = Math.max(1, s.hpMax); s.mpMax = Math.max(1, s.mpMax); if (raw.sheet !== 2 && !(s.hp <= 0)) recount(s); else if (raw.sheet !== 2) { s.hp = s.hpMax; recount(s); } s.hp = Math.min(s.hp, s.hpMax); s.mp = Math.min(s.mp, s.mpMax);
     if (s.hp <= 0) { s.hp = s.hpMax; s.mp = s.mpMax; delete s.px; delete s.py; }   // the page was closed on the death screen: he wakes at the door
     if (MOVED[s.room]) { s.room = MOVED[s.room]; delete s.px; delete s.py; }
     if (!roomOk(s.room)) { s.room = d.room; delete s.px; delete s.py; } else if (!roomOk(s.room, s.px, s.py)) { delete s.px; delete s.py; }

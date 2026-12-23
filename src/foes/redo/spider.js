@@ -2,6 +2,7 @@
 // under it, drops on its thread to his height, bites, and climbs home; cut down, it is a spider on the floor, and comes after him. New:
 //   sway    he stands off to one side: it lets itself down, is drawn back on its thread, and swings through like the bob of a clock. Jump
 //           it as it comes through the low of its swing, or be out past the end of it; then it hangs there, turning, till it is still
+//   creep   it does not wait for him to come: it goes along under the vault after him, on its feet up there, till he is in reach of its thread
 //   guard   (on the floor) it turns the death's head on him, legs folded in behind: one light blow slides off
 // On the thread its clips end in H.
 import { own, play, rest, begin } from './_own.js';
@@ -28,7 +29,8 @@ export default own('spider', {
     const p = F.p, dx = F.dx(e), ad = Math.abs(dx);
     if (e.hang) { if (e.y > e.y0 + 2) { play(e, F, 'climb'); return; } if (e.anim !== 'idleH') F.anim(e, 'idleH'); if (e.cd > 0) return;
       if (ad < 48 && p.y > e.y && p.y - e.y < 360) { play(e, F, 'drop'); e.vy = 0; F.sfx('tick'); return; }
-      if (e.ncd <= 0 && ad > 50 && ad < 100 && p.y - e.y > 40 && p.y - e.top > 96 && p.y - e.top < 340 && p.onGround && F.seen(e) && begin(e, F, 'drop', 'melee', 260, F.irnd(420, 640))) { e.state = 'lower'; e.vy = 0; } return; }
+      const s = Math.sign(dx), x = e.x0 + s * 0.8, to = e.ncd <= 60 ? 84 : 20; if (ad > to && ad < 260 && p.y > e.y && F.solid(x + s * 10, e.top - 6) && !F.solid(x + s * 12, e.top + 6) && !F.solid(x + s * 12, e.y - 8)) { e.x0 = x; e.x = x; e.face = s || e.face; }
+      if (e.ncd <= 0 && ad > 50 && ad < 100 && p.y - e.y > 40 && p.y - e.top > 96 && p.y - e.top < 340 && p.onGround && F.seen(e) && begin(e, F, 'drop', 'melee', 260, F.irnd(170, 280))) { e.state = 'lower'; e.vy = 0; } return; }
     if (!e.ground) return; F.face(e); if (ad > 20 && F.walk(e, 1.1)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
     if (e.cd <= 0 && ad < 40) begin(e, F, 'bite');
   },

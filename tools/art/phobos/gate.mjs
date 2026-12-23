@@ -87,6 +87,26 @@ function verge(P) {
   stand(P, 560, F, 90, 40, (K, f) => { for (const [x, h, l] of [[8, 26, -2], [30, 31, 2], [53, 24, 3]]) { K.timber(x, f + 2, x + l, f - h, 5, M.oakD, { sq: 1, z: 4, wob: 0.4 }); K.timber(x + l * 0.6 - 7, f - h * 0.72, x + l * 0.6 + 7, f - h * 0.76, 4, M.oakD, { sq: 1, z: 6, wob: 0.3 }); } });
 }
 
+// the wash-out the cart was left at: the road's culvert has fallen in, and four tiles of paving with it (src/encounters/ways.js: the page's grid).
+// Its two banks are the road's own courses broken off over earth, the old culvert's ring stands in the back of it, and the blocks lie where they fell
+const WASH = [31 * TILE, 35 * TILE, F + 2 * TILE];
+function washout(P) {
+  const [x0, x1, y1] = WASH, X = x0 - 24, w = x1 - x0 + 48, h = y1 - F, bank = (y, s) => (y < 9 ? -1 : y < 16 ? 3 : 5) + round(4 * vnoise(y / 5, s, 3)) - (y > 22 ? floor((y - 22) / 2) : 0), open = (x, y) => y >= F && y < y1 && x >= x0 + max(-1, 3 - bank(y - F, 1)) - 3 && x < x1 - max(-1, 3 - bank(y - F, 2)) + 3;
+  for (let y = F - 2; y < y1; y++) for (let x = x0 - 6; x < x1 + 6; x++) if (open(x, max(F, y)) && x >= x0 - 3 && x < x1 + 3) { P.tiles.px(x, y, 0); if (y >= F) { const n = vnoise(x / 11, y / 4, 13), d = (y - F) / h; P.tiles.px(x, y, HL[clamp(round(0.9 - d * 0.9 + (n - 0.5) * 1.7), 0, 1)]); } }
+  for (let x = x0 - 3; x < x1 + 3; x++) { const n = vnoise(x / 7, 3, 8); P.tiles.px(x, y1, HL[n > 0.42 ? 4 : 3]); P.tiles.px(x, y1 + 1, HL[n > 0.6 ? 3 : 2]); if (n > 0.5) P.tiles.px(x, y1 + 2, HL[2]); }
+  const K = new Town(P, X, F - 6, w, h + 10), L = (x) => x - X, f = 6, g = f + h, c = L((x0 + x1) / 2) + 5;
+  // the culvert's mouth
+  K.slab((a, b) => { const r = hypot(a + 0.5 - c, b + 0.5 - (g - 5)); return r < 17 && r > 10 && b < g; }, C.near, { box: [c - 18, f, c + 18, g], z: -4, bev: 2, h: 2.6, t: (a, b) => { const q = (atan2(g - 5 - b, a + 0.5 - c) / PI) * 7; return (q + 20) % 1 < 0.17 ? -1.5 : (hash(floor(q), 6) - 0.5) * 0.7 - 0.7; } });
+  K.glow((a, b) => hypot(a + 0.5 - c, b + 0.5 - (g - 5)) < 10.4 && b < g, [c - 11, g - 16, c + 11, g], (a, b) => (b > g - 4 ? WA[b === g - 3 ? 2 : 1] : ST[0]), -8);
+  // the banks: the paving's two courses, broken off unevenly, each side its own way
+  for (const [s, e] of [[1, L(x0)], [-1, L(x1)]]) { const q = (u, v) => [e + s * u, f + v], r = (k) => hash(k, e, 5);
+    K.slab([q(-15 - 5 * r(1), 0), q(1.6, 0), q(0.6 - 2 * r(2), 4), q(-2, 9), q(-17, 9)], C.trim, { z: 9, bev: 1.6, h: 2.4, t: (r(3) - 0.5) * 0.6 }); K.slab([q(-20, 9), q(3 + 2 * r(4), 10), q(4 + 2 * r(5), 16), q(-18, 17)], C.near, { z: 7, bev: 2, h: 2.6, t: -0.4 });
+    for (const [u, v, R] of [[-1, 22, 5], [2, 28, 4.4]]) K.slab(worn(disc(e + s * u, f + v, R * 1.3, R), e + v, 0.9), C.near, { box: [e - 14, f + v - 7, e + 14, f + v + 7], z: 4, bev: 3, h: 3.4, t: -0.8 }); }
+  // what fell: three paving blocks, one of them on its end against the bank
+  K.slab([[L(x0) + 5, g - 13], [L(x0) + 13, g - 15], [L(x0) + 17, g], [L(x0) + 7, g]], C.trim, { z: 8, bev: 2, h: 2.8, t: -0.4 }); for (const [a, b, u, v] of [[18, 15, 6, 5], [49, 12, 5, 4]]) K.slab([[L(x0) + a, g - u], [L(x0) + a + b, g - v], [L(x0) + a + b + 1, g + 1], [L(x0) + a - 1, g + 1]], C.trim, { z: 10, bev: 1.8, h: 2.6, t: -0.3 });
+  K.put('tiles', { line: false, tidy: true });
+}
+
 // ================================================================ the wall, its towers, the moat
 function walls(P) {
   const X0 = WALL.x0 - 24, w = PX0 + 10 - X0, H = WL + 2, K = new Town(P, X0, 0, w, H), L = (x) => x - X0;
@@ -243,6 +263,7 @@ export function paintGate(room) {
   farWall(P); W.snag(P, 36, 268, { seed: 4, sink: -2 }); W.snag(P, 262, 150, { seed: 9, limbs: 4, w: 15, sink: -2 }); W.snag(P, 590, 214, { seed: 14, sink: -2 }); verge(P); { const [I, ox, oy] = burnt.stump1(), HM = W.E.hall, J = new W.Img(I.w, I.h); J.blit(I, 0, 0); W.faraway(J, [HM[0], HM[0], HM[1], HM[1], HM[2], HM[2], HM[3], HM[4]], { top: 150 }); b.blit(J, round(500 - ox), round(F - oy)); } gibbet(P); for (const x of [150, 660]) pier(P, x);
   walls(P); moat(P); cart(P);
   { const WE = SOIL.fill(2), TF = SOIL.turf('g'), ph = 256; for (let x = 0; x < MX0; x++) { for (let j = 0; j < P.H - F; j++) if (!P.tiles.a(x, F + j)) P.tiles.px(x, F + j, WE.get((x + ph) % WE.w, 40 + j)); for (let j = -SOIL.G; j < P.H - F && j < TF.h - SOIL.G; j++) { const c = TF.get((x + ph) % TF.w, SOIL.G + j); if (c >>> 24) (j < 0 ? b : P.tiles).px(x, F + j, c); } } }
+  washout(P);
   // ---- the gate
   passage(P); winchRoom(P); gatehouse(P); W.flags(P, PR1, P.W, { seed: 21, drains: [1480, 1720] });
   // ---- before him: rushes at the water's edge, the near jamb of the way out

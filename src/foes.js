@@ -40,10 +40,22 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //             flash with a dust ring and a low note, a ground rune (rune(x, y, ticks, o) on its own). Every blow whose
 //             animation marks its live frames gets the held windup by itself (heavy ones the crimson tell)
 //   leadAim(x, y, speed, lead, up)   a missile's velocity that leads his run;  afterimage(e, tint) / trail(e, ticks, tint)
+//   act(e, as, o)       a blow of a clip it has, flown by the core another way: a rush in, a leap down on him, a second beat
+//             held back, a low one to be jumped, a charge that ends dazed at a wall (o below, at act). Its boxes are the clip's own
+//   feint(e, then) / guardUp(e, n, then) / leapOver(e, then) / swoop(e, o) / comeback(e, o) / mortar(e, o) / pincer(e)   ready-made
+//             turns of a line or two: a false start and a hop away; a guard that answers the blow it turns; over his head and struck
+//             from behind; a dive that sticks in the floor; a thrown thing that comes back; a fall on the place he will be; a partner sent round
+//   pressed(e)   he is upon it and it has not struck yet: a kind asks it before a howl, a feint or a long crouch
+//   by itself, for every kind (FAIR, below): no blow lands sooner than 18 ticks after it left its liberty; nothing that reels,
+//             lands, turns or falls hurts to touch; its rests vary by a third and are cut short when he turns his back or drinks;
+//             idle near him it paces (pace: closer, away, a step in and out); a man who runs at one that has not struck yet meets its
+//             first blow, begun in time and not broken by light blows (heavy ones, and what it is weak to, still break it);
+//             a kind with one blow gets a rush and a second beat of it, a flier a dive; any kind may name its own set in one line
+//             of its stats: turns: { far: ['charge', 'leap'], near: ['feint', 'twice', 'low'], air: ['swoop'] } (TURN has them all)
 //   hit streaks: three quick unblocked blows and a light foe hops clear, an armoured one sweeps round in hyper-armour
 //     (only with a sweeping clip of its own: one without shrugs them off and brings its own next blow early)
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
-import { G, storeSave, WEAPONS, HARD, rnd, irnd, clamp, overlap, pickOf } from './state.js';
+import { G, storeSave, WEAPONS, HARD, depthOf, toughness, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
 import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T as TT, deckHead } from './rooms.js';
@@ -68,8 +80,8 @@ const kindOf = (e) => (e.boss ? BOSSES[e.area] : KINDS[e.kind]);
 // a kind's numbers at a depth
 const scaled = new Map();
 export function fst(e) {
-  const k = (e.boss ? '!' + e.area : e.kind) + ':' + (e.lv || 0); let st = scaled.get(k); if (st) return st; const b = kindOf(e), lv = e.lv || 0, hb = e.boss ? 0.6 : 0.55;
-  st = { ...b, hp: Math.round(b.hp * (1 + hb * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * (e.boss ? 1 : HARD.atk)), xp: Math.round((b.xp || 5) * (1 + 0.7 * lv) * (e.boss ? 1 : HARD.xp)), gold: (b.gold || [0, 3]).map((g) => Math.round(g * (1 + 0.4 * lv))), w: b.w || 8, h: b.h || 40 };
+  const k = (e.boss ? '!' + e.area : e.kind) + ':' + (e.lv || 0); let st = scaled.get(k); if (st) return st; const b = kindOf(e), lv = e.lv || 0, hb = e.boss ? 0.6 : 0.5;
+  st = { ...b, hp: e.boss ? Math.round(b.hp * (1 + hb * lv)) : toughness(b.hp * (1 + hb * lv), lv), atk: Math.round(b.atk * (1 + 0.24 * lv) * (e.boss ? 1 : HARD.atk) * depthOf(lv)), xp: Math.round((b.xp || 5) * (1 + 0.7 * lv) * (e.boss ? 1 : HARD.xp)), gold: (b.gold || [0, 3]).map((g) => Math.round(g * (1 + 0.4 * lv))), w: b.w || 8, h: b.h || 40 };
   scaled.set(k, st); return st;
 }
 // where it can be struck (blade, spell, familiar, art): e.box, or the box of its stats. Where it hurts to touch is the same,
@@ -86,7 +98,7 @@ export const F = {
   get p() { return G.player; },
   atkBox: () => attackBox(G.player),   // core: where his blade is this tick ([x, y, w, h] or null), for things a boss sets in its arena that he can break
   st: (e) => fst(e),
-  dx: (e) => G.player.x - e.x, dy: (e) => G.player.y - e.y,
+  dx: (e) => G.player.x - e.x - (activeFoe === e ? leadOf(e) : 0), dy: (e) => G.player.y - e.y,
   dist: (e) => Math.hypot(G.player.x - e.x, G.player.y - e.y),
   face: (e) => { const d = G.player.x - e.x; if (Math.abs(d) > 2) e.face = Math.sign(d); },
   // does it know he is there: near and roughly level, or on his screen; forgotten when he is far gone. Every family's
@@ -119,7 +131,7 @@ export const F = {
   // A foe walking at him that meets a ledge it can climb, a gap it can clear or the drop down to him takes it (navStep)
   step(e, dx, mayDrop = false) { const b = passBody(e, dx); if (b !== null) return b; const r = stepRaw(e, dx, mayDrop); return r && pursuing(e, dx) && nav(e, dx, r) === 0 ? 0 : r; },
   // a jump: up, and along by its own vx while airborne (fall() moves it)
-  jump: (e, vy, vx = 0) => { e.vy = -vy; e.vx = vx; e.ground = false; },
+  jump: (e, vy, vx = 0) => { e.leapA = e.anim; e.leapAt = e.at; e.vy = -vy; e.vx = vx; e.ground = false; },
   // the air: steer toward (tx, ty) at accel a, speed capped at m (ghosts pass walls; others slide along them)
   fly(e, tx, ty, a = 0.08, m = 1.6) {
     const d = Math.hypot(tx - e.x, ty - e.y) || 1; e.vx = clamp(e.vx + ((tx - e.x) / d) * a, -m, m); e.vy = clamp(e.vy + ((ty - e.y) / d) * a, -m, m); F.move(e);
@@ -128,12 +140,12 @@ export const F = {
     if (!solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - st.h / 2)) e.x += e.vx; else e.vx = -e.vx * 0.3;
     if (!solid(e.x, e.y + e.vy - (e.vy < 0 ? st.h : 0))) e.y += e.vy; else e.vy = -e.vy * 0.3; },
   // a blow: box [forward, up, w, h] from its feet, facing its way; hurts him if it touches. Returns true on a hit.
-  strike(e, b, dmg) { const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
+  strike(e, b, dmg) { if (early(e)) return false; e.did = G.tick; if (!e.mv) e.ownT = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
   hurt: (dmg, fromX) => hurtPlayer(dmg, fromX),
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
   // spin (frames advance with time), home (turn rate toward him), think(s, F) per tick, onEnd(s, F) when it ends
-  shoot(e, o) { e.shotT = G.tick; traceStrike(e,o.x,o.y,0,0,true); const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
+  shoot(e, o) { if (o.dmg !== 0 && !(o.r < 0)) e.did = e.shotT = e.ownT = G.tick; traceStrike(e,o.x,o.y,0,0,true); const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
   // another foe of any family (a boss calling its adds): returns it
   spawn(kind, x, y, o = {}) { if (!KINDS[kind]) return null; if (activeFoe) traceStrike(activeFoe,x,y,0,0,true); const e = makeFoe(kind, x, y, o.lv ?? 0, o.zone || null, o); return e; },
   gone: (e) => { e.dead = true; },
@@ -159,8 +171,9 @@ export const F = {
     if (!F.isAttack(e, anim)) { if (anim === 'idle' || anim === 'walk') F.releaseToken(e); return true; }
     if (!FREE_ST.test(e.state || 'idle')) return true;   // a follow-up within a string of blows keeps the token it has
     const an = animOf(e, anim), ranged = !(an && firstHit(an)) && RANGED_RE.test(anim);
+    if (e.sameA === anim && e.sameN >= 2 && blows(e).all > 1 && e.ground !== false) { e.sameN = 1; if (F.style(e) !== 'heavy' && F.hopBack(e)) { e.mv.after = (q) => { q.cd = Math.min(q.cd || 0, 6); }; return false; } }   // twice running is enough: it changes its ground, and so its blow
     if (!ranged && an && firstHit(an) && e.ground !== false && !fst(e).fly && Math.abs(F.dy(e)) > 40) { e.cd = Math.max(e.cd || 0, 10); return false; }   // he is on another floor: no swing at the air, it finds the way to him
-    if (F.claimToken(e, 1, 150, ranged ? 'ranged' : 'melee')) return true;
+    if (F.claimToken(e, 1, 150, ranged ? 'ranged' : 'melee')) { e.sameN = e.sameA === anim ? (e.sameN || 0) + 1 : 1; e.sameA = anim; return true; }
     e.cd = Math.max(e.cd || 0, irnd(14, 26)); return false;
   },
   // a sideways shove that keeps to the floor (any body with x, y: the risen dead too)
@@ -238,6 +251,47 @@ export const F = {
     if (e.mv || !e.ground || (e.fam && fst(e).fly)) return false; if (F.hopBack(e, 1.15)) { e.mv.after = (q) => { q.cd = Math.min(q.cd || 0, 6); }; return true; }
     if (!ward) return false; e.mv = mv(e, 'ward'); F.telegraph(e, 'heavy', 26, { hold: false }); return true;
   },
+  // a blow of one of its own clips, flown by the core. as: its name (e.mv.act). o: anim (its clip; its own blow if none), wind (ticks
+  // to the first live frame, 24; a heavy 34), tell, dash (px a tick through the blow, falling off), leap (up speed: it comes down on
+  // where he is), twice (ticks held before a second beat, turned to him), low (its box is cut to the knee: jump it), stick (ticks it
+  // stays bent over after), wall (ticks dazed if it runs into one), charge (ticks it runs before the blow at o.dash), dmg, cd, after(e), each(e, i)
+  act(e, as, o = {}) {
+    if (e.mv || e.boss || (!e.ground && !fst(e).fly) || G.player.dead) return false; const anim = o.anim || blows(e).own, an = anim && animOf(e, anim); if (!an) return false;
+    const live = liveOf(an); if (!live) return false; if (!F.claimToken(e, 1, 200)) { e.cd = Math.max(e.cd || 0, irnd(10, 20)); return false; }
+    const heavy = o.tell ? o.tell === 'heavy' : fst(e).armour || F.style(e) === 'heavy', pre = startOf(an, live[0]), wind = Math.max(18, o.wind ?? (heavy ? 34 : 24));
+    F.face(e); e.mv = { ...mv(e, 'act'), act: as, o, anim: keyOf(e, anim), live, pre, end: startOf(an, live[1] + 1), len: animLen(an), wind, heavy, ph: 0, beats: o.twice ? 2 : 1, sp: o.dash || 0 };
+    e.anim = e.mv.anim; e.at = 0; e.fi = -1; e.sameN = e.sameA === as ? (e.sameN || 0) + 1 : 1; e.sameA = as; return true;
+  },
+  // he is upon it and it has not struck yet: no time for a howl, a feint or a long crouch; its plainest blow, now
+  pressed: (e) => !e.did && !e.boss && !G.player.dead && Math.abs(G.player.x - e.x) < 130 && (!!e.roused || (G.player.vx || 0) * Math.sign(e.x - G.player.x) > 0.8 || !!G.player.atk),
+  // a false start: the windup shown, broken off, and a hop back; then what it meant all along (then(e))
+  feint(e, then) {
+    const anim = blows(e).own, an = anim && animOf(e, anim), live = an && liveOf(an); if (!live || e.mv || !e.ground) return false;
+    F.face(e); e.mv = { ...mv(e, 'show'), act: 'feint', anim: keyOf(e, anim), n: irnd(12, 18), top: Math.max(0, startOf(an, live[0]) - 1), then: (q) => { const go = (r) => { r.cd = 0; if (then) then(r); }; if (F.hopBack(q, 0.9)) q.mv.after = go; else go(q); } }; e.anim = e.mv.anim; e.at = 0; e.fi = -1; return true;
+  },
+  // its guard up for n ticks: a light blow from in front is turned, and answered at once by then(e). A heavy one breaks it
+  guardUp(e, n, then, anim) {
+    const a = anim || pickAnim(e, ['guard', 'block', 'brace', 'ward', 'idle']); if (e.mv || !a || (!e.ground && !fst(e).fly)) return false;
+    F.face(e); e.mv = { ...mv(e, 'guard'), act: 'guard', n, then }; setAnim(e, a); return true;
+  },
+  leapOver(e, then) { const s = Math.sign(F.dx(e)) || e.face; if (!F.vault(e, G.player.x + s * irnd(34, 48))) return false; e.mv.after = (q) => { q.cd = 0; if (then) then(q); }; return true; },
+  // a flier's dive: it hangs, marked, over the place he will be, comes down on it and sticks there (o.stick ticks, his to punish), then climbs
+  swoop(e, o = {}) {
+    if (e.mv || e.boss || !F.claimToken(e, 1, 200)) return false; const st = fst(e), p = G.player;
+    e.mv = { ...mv(e, 'swoop'), act: o.as || 'swoop', o, y0: e.y, ph: 0, wind: Math.max(20, o.wind ?? 26), sp: o.sp ?? 4.6 }; const a = pickAnim(e, o.anim ? [o.anim] : ['dive', 'stoop', 'swoop', 'attack']); if (a) { e.anim = keyOf(e, a); e.at = 0; e.fi = -1; }
+    e.mv.tx = clamp(p.x + clamp((p.vx || 0) * 14, -30, 30), st.w + 4, G.rw - st.w - 4); const f = floorAt(e.mv.tx, p.y - 30, p.y + 60); e.mv.ty = f ?? p.y; F.rune(e.mv.tx, e.mv.ty, e.mv.wind + 8, { w: st.w * 2 + 8 }); F.telegraph(e, 'glint', e.mv.wind, { hold: false }); return true;
+  },
+  // a thrown thing that comes back to the hand: out as far as o.range, and home again, faster (two dodges, not one)
+  comeback(e, o) { const x0 = o.x, th = o.think, R = o.range ?? 150; return F.shoot(e, { life: 260, ghost: true, parry: true, ...o, think(s, FF) {
+    if (th) th(s, FF); if (!s.back) { if (Math.abs(s.x - x0) > R || s.t > 90) { s.vx *= 0.8; s.vy *= 0.8; if (Math.abs(s.vx) < 0.4) s.back = 1; } return; }
+    if (e.dead || e.dying) { s.g = 0.2; s.ghost = false; return; } const dx = e.x - s.x, dy = e.y - fst(e).h * 0.6 - s.y, d = Math.hypot(dx, dy) || 1, v = Math.min(o.home ?? 4, 0.8 + (s.bt = (s.bt || 0) + 1) * 0.14); s.vx = (dx / d) * v; s.vy = (dy / d) * v; if (d < 12) { s.dead = true; if (o.caught) o.caught(e); } } }); },
+  // lobbed high on to the place he will be when it lands: marked on the floor all the while it falls
+  mortar(e, o) { const p = G.player, T = o.time ?? 54, tx = clamp(p.x + clamp((p.vx || 0) * T * (o.lead ?? 0.6), -90, 90) + (o.off || 0), 12, G.rw - 12), f = floorAt(tx, p.y - 40, p.y + 80) ?? p.y, g = o.g ?? 0.16; F.rune(tx, f, T, { w: o.w || 26 }); return F.shoot(e, { life: T + 40, parry: true, ...o, g, vx: (tx - o.x) / T, vy: (f - 4 - o.y) / T - 0.5 * g * T }); },
+  // he is between two of them: the other one is sent round behind him, or told to strike just after this one
+  pincer(e) {
+    const p = G.player, s = Math.sign(e.x - p.x) || 1; let b = null; for (const o of G.enemies) if (o !== e && o.fam && !o.dead && !o.dying && !o.boss && !o.mv && o.ground && Math.abs(o.y - e.y) < 30 && Math.abs(o.x - p.x) < 190 && FREE_ST.test(o.state || '')) { b = o; break; }
+    if (!b || (b.pinT || 0) > G.tick) return null; b.pinT = e.pinT = G.tick + 300; if (Math.sign(b.x - p.x) === s && F.vault(b, p.x - s * irnd(38, 54))) return b; b.cd = Math.min(b.cd || 0, 18); return b;
+  },
   // tells. glint: the windup held, a star at the weapon; heavy: a crimson-gold flash, a dust ring, a low note; rune:
   // marks on the floor at (o.x, o.y) before something comes out of it (o.to: a sightline to there instead)
   telegraph(e, kind = 'glint', ticks = 6, o = {}) {
@@ -280,6 +334,46 @@ export const tellOn = (e) => !!(e.tg && e.tg.k === 'heavy' && e.tg.t % 6 < 3);
 const AGILE = { rogues: 1, cutpurses: 1, lycans: 1, beasts: 1, ghouls: 1, heads: 1, gaol: 1, demons: 1, merfolk: 1, insects: 1 };
 const HEAVYF = { greatknight: 1, executioner: 1, hammerknight: 1, bellwarden: 1, boneshield: 1, redshield: 1, shieldknight: 1, hollowplate: 1 };
 const RANGEDK = {};
+// ---- FAIR: what holds for every foe that is not a lord
+const FLOOR = 18;   // ticks from the moment it leaves its liberty to the first live frame of its blow, at the least
+const LIMP = /^(hurt|jolt|stagger|recoil|stun|daze|dizz|reel|flinch|death|die|land|pland|turn|recover|spent|tired|fallen|down$|stuck|rest)/;
+const limp = (e) => e.reel > 0 || LIMP.test(e.state || '') || LIMP.test(e.anim || '');
+const LIBERTY = /^(idle|walk|wait|hover|move|run|stalk|pace|perch|circle|flee|back|block|strain|sit|prowl|orbit|drift|chase|hunt|above|float|crawl|roam|patrol|follow|keep|home|ride|swim|glide)$/;
+const liberty = (e) => !e.mv && LIBERTY.test(e.state || 'idle');
+// A clip that does not mark its live frames: the tick its blow comes on is learnt the first time it is asked for, and from then on
+// the pose before it is held (autoTell). A blow asked for too soon does not land; the pose is held till it may
+// (one that strikes on its way through the air has its crouch held instead: SPRINGS, learnt the same way)
+const LANDS = {}, SPRINGS = {};
+// the rest it owes him: a blow over, it stands free a while (e.freeT, counted from the end of its last blow) before the core begins another for it
+const OWED = 18, owes = (e) => !!e.did && (e.freeT ?? OWED) < OWED;
+function early(e) {
+  if (activeFoe !== e || e.boss || !e.fam || e.mv || !(e.wu > 0) || liberty(e)) return false; const an = F.an(e); if (!an) return false;
+  if (e.ground === false && !fst(e).fly) { if (e.wu < FLOOR && e.leapA && e.leapAt >= 0) SPRINGS[e.kind + ':' + e.leapA] = { at: e.leapAt, n: FLOOR - e.wu }; return false; }
+  const k = e.kind + ':' + e.anim; if (!firstHit(an) && LANDS[k] === undefined) LANDS[k] = e.at; if (e.wu >= FLOOR) return false;
+  e.soonT = G.tick; if (!e.tg) F.telegraph(e, 'glint', FLOOR - e.wu, { hold: true }); else { e.tg.hold = true; e.tg.n = Math.max(e.tg.n, e.tg.t + FLOOR - e.wu); } return true;
+}
+// he runs at it: where he will be by the time its blow is out, so that it begins in time
+function leadOf(e) {
+  const p = G.player, dx = p.x - e.x, v = p.vx || 0; if (e.boss || !e.fam || p.dead || !v || Math.sign(v) === Math.sign(dx) || Math.abs(v) < 0.9 || !liberty(e)) return 0;
+  return -Math.sign(v) * Math.max(0, Math.min(Math.abs(v) * 16, Math.abs(dx) - 26));
+}
+// what it can do, read off its clips once: own (the clip of its blow), melee, all (melee and thrown)
+const REP = {};
+function blows(e) {
+  if (REP[e.kind]) return REP[e.kind]; const k = kindAnims(e); if (!k) return { own: null, melee: 0, all: 0 }; let own = null, melee = 0, all = 0;
+  for (const n in k) { if (!k[n] || !k[n].frames) continue; if (liveOf(k[n]) && !/^(air|fall|hop|jump|roll|walk|run|move|idle)/.test(n)) { melee++; all++; if (!own || (ATK_RE.test(n) && !ATK_RE.test(own))) own = n; } else if (RANGED_RE.test(n) || firstHit(k[n])) all++; }
+  const page = ART.atlases[e.atlas] && ART.atlases[e.atlas].orders, more = page && ART.atlases[page]; if (page && !more) return { own, melee, all }; const T = more && more.kinds && more.kinds[e.kind]; if (T) all += Object.keys(T).length;
+  return (REP[e.kind] = { own, melee, all });
+}
+// the first and the last live frame of a clip's first run of them, or null; and its boxes on frame i
+function liveOf(an) { const n = an.frames.length; let a = -1; for (let i = 0; i < n; i++) { const on = hitsAt(an, i).length > 0; if (on && a < 0) a = i; else if (!on && a >= 0) return a ? [a, i - 1] : null; } return a > 0 ? [a, n - 1] : null; }
+function hitsAt(an, i) {
+  if (an.strikes) return an.strikes[i] || [];   // (the wake's and the portents' bakes: a list of boxes a frame)
+  if (an.active) return an.box && i >= an.active[0] && i <= an.active[1] ? [an.box] : []; const h = an.hit; if (h === undefined || h === null) return [];
+  if (typeof h === 'number') return i === h && an.box ? [an.box] : [];
+  if (Array.isArray(h) && typeof h[0] === 'number') return an.box && (h.length === 2 ? i >= h[0] && i <= h[1] : h.includes(i)) ? [an.box] : [];
+  const b = h[i]; return !b ? [] : Array.isArray(b) ? (Array.isArray(b[0]) ? b : [b]) : an.box ? [an.box] : [];
+}
 const DRILL = { knights: 1, ironguard: 1, sworn: 1, servants: 1, constructs: 1, casters: 1, rogues: 1, cutpurses: 1, magi: 1, citydead: 1, lords: 1, soldiery: 1 };
 const ATK_RE = /^(attack|cut|cleave|chop|slash|stab|thrust|thrustUp|sweep|bash|lash|lunge|jab|poke|pound|toll|bite|claw|rake|smash|slam|swipe|strike|leap|pounce|swing|hack|gore|maul)/;
 const RANGED_RE = /^(cast|throw|shoot|aim|lob|fire|volley|spit|hurl|loose|toss)/;
@@ -304,7 +398,7 @@ function firstHit(an) {
   const h = an.hit; if (an.active) return [an.active[0], an.box];
   if (h === undefined || h === null) return null;
   if (typeof h === 'number') return [h, an.box || null];
-  if (Array.isArray(h) && h.length === 2 && typeof h[0] === 'number') return [h[0], an.box || null];
+  if (Array.isArray(h) && typeof h[0] === 'number') return [h[0], an.box || null];   // [first, last], or a list of live frames
   for (const k of Object.keys(h)) if (h[k]) return [+k, Array.isArray(h[k]) ? h[k] : an.box || null];
   return null;
 }
@@ -418,21 +512,27 @@ const AIR = ['air', 'hop', 'fall'];
 // a manoeuvre the core flies while the family waits: hops, a vault, a drop, a lunge, a ward, a sweep
 function manoeuvre(e, st) {
   const m = e.mv; m.t++;
+  if (m.k === 'pace') return pacing(e, st, m);
+  if (m.k === 'dart') { e.vx = m.vx *= 0.9; e.vy = m.vy *= 0.9; F.move(e); F.face(e); if (m.t >= m.n) endMove(e); return; }   // a flier shoots clear of his blade
+  if (m.k === 'act') return acting(e, st, m);
+  if (m.k === 'show') { if (e.at > m.top) e.at = m.top; F.face(e); if (m.t < m.n * 0.6) F.step(e, e.face * 0.9); if (m.t >= m.n) { const then = m.then; endMove(e); then(e); } return; }
+  if (m.k === 'guard') { F.face(e); if (e.at >= animLen(animOf(e, e.anim) || { frames: [0], dur: 9 })) e.at--; if (m.turned || m.t >= m.n) { const then = m.turned && m.then; endMove(e); if (then) { e.cd = 0; then(e); } } return; }
+  if (m.k === 'swoop') return swooping(e, st, m);
   if (m.k === 'lunge') {
     const r = F.step(e, e.face * m.sp, false); m.sp *= m.dec ?? 0.9;
     if (m.box && !m.hd && F.strike(e, m.box, m.dmg)) m.hd = true;
     if (r || m.t >= m.n) endMove(e); return;
   }
   if (m.k === 'ward' || m.k === 'sweep') {
-    e.hyper = 2; const A = m.k === 'sweep' ? pickAnim(e, SWEEP) : null;
+    e.hyper = 2; const A = m.k === 'sweep' ? pickAnim(e, SWEEP) : null, at = m.k === 'sweep' ? 32 : 26;
     if (A && m.t === 1) { e.anim = A; e.fi = -1; const f = firstHit(animOf(e, A)); m.wind = startOf(animOf(e, A), Math.max(0, (f ? f[0] : 1) - 1)); }
-    if (A && m.t < 26) e.at = m.wind;
-    if (m.t === 26) {
+    if (A && m.t < at) e.at = m.wind;
+    if (m.t === at) {
       const w = st.w + 26, dmg = Math.ceil(st.atk * (m.k === 'sweep' ? 0.8 : 0.5));
-      if (m.k === 'sweep') { if (F.strike(e, [-w, -st.h, 2 * w, st.h], dmg)) m.hd = true; sfx('swingHeavy'); spawnFx('dust', e.x - 18, e.y); spawnFx('dust', e.x + 18, e.y); G.shake = Math.max(G.shake, 3); }
+      if (m.k === 'sweep') { const h = Math.min(st.h, 42); if (F.strike(e, [-w, -h, 2 * w, h], dmg)) m.hd = true; sfx('swingHeavy'); spawnFx('dust', e.x - 18, e.y); spawnFx('dust', e.x + 18, e.y); G.shake = Math.max(G.shake, 3); }
       else { const p = G.player; if (!p.dead && Math.abs(p.x - e.x) < 52 && Math.abs(p.y - e.y) < 50) hurtPlayer(dmg, e.x); spawnFx('burst_big', e.x, e.y - st.h / 2); sfx('cast'); G.shake = Math.max(G.shake, 2); }
     }
-    if (m.t >= (m.k === 'sweep' ? 48 : 34)) { endMove(e); e.cd = Math.max(e.cd || 0, 24); }   // the recovery is his to punish
+    if (m.t >= (m.k === 'sweep' ? 56 : 34)) { endMove(e); e.cd = Math.max(e.cd || 0, 24); }   // the recovery is his to punish
     return;
   }
   if (m.k === 'path') {   // walking to the place it climbs or drops from
@@ -458,6 +558,114 @@ function manoeuvre(e, st) {
     endMove(e);
   }
 }
+// pacing: between two blows, near him: it closes to its own reach, gives ground, or steps in and out to draw his swing.
+// Its cooldowns run on, and the moment the first is over it stops and thinks again
+const PACES = ['walk', 'move', 'run', 'crawl', 'stride', 'march', 'hop'];
+const gaitOf = (e) => { const A = pickAnim(e, PACES), an = A && animOf(e, A); if (!an) return null; const adv = an.adv ? an.adv.reduce((a, b) => a + Math.abs(b || 0), 0) / Math.max(1, animLen(an)) : 0; return [A, clamp(an.speed || adv || (e.fam && fst(e).speed) || 0.9, 0.35, 1.6)]; };
+function pacing(e, st, m) {
+  for (const k of ['cd', 'cd2', 'cd3', 'gcd', 'ncd']) if (e[k] > 0) e[k]--;
+  const p = G.player, adx = Math.abs(p.x - e.x), s = Math.sign(p.x - e.x) || e.face; F.face(e);
+  let d = m.dir; if (m.bait && m.t > m.n * 0.55) d = -1;
+  if ((d > 0 && adx < m.lo) || (d < 0 && adx > m.hi)) d = 0;
+  if (d < 0 && animOf(e, 'back')) setAnim(e, 'back'); else if (d) setAnim(e, m.a);
+  const r = d ? F.step(e, s * d * m.sp * (d < 0 ? 0.8 : m.fast)) : 0; if (e.mv !== m) return;   // (a hop over a kerb took it on)
+  if (r || !d || m.t >= m.n || p.dead || !e.ground || (e.cd !== undefined && e.cd <= 0)) { const cd = e.cd; endMove(e); if (cd !== undefined) e.cd = cd; e.idleN = 0; }
+}
+// at liberty and standing: after a moment it does something about it
+function restless(e, st) {
+  if (e.anchored || e.placedStill || e.noNav || e.hang || e.harmless || e.untargetable || e.perch || e.goal || st.rooted || st.fly || NOPUSH_F[e.fam] || !e.ground || e.tg || e.wvT > 0) { e.idleN = 0; return; }
+  if (!/^(idle|wait|stand|rest|ready)$/.test(e.state || 'idle') || Math.abs(e.x - (e.idleX ?? e.x)) > 0.2) { e.idleN = 0; e.idleX = e.x; return; } e.idleX = e.x;
+  if (++e.idleN < (e.idleM || (e.idleM = irnd(9, 20)))) return;
+  const p = G.player, dx = p.x - e.x, adx = Math.abs(dx); if (p.dead || adx > 230 || Math.abs(p.y - e.y) > 50 || (!(e.cd > 8) && e.idleN < 34) || !F.aware(e) || F.queued(e, 30)) return;
+  const g = gaitOf(e); if (!g) return; e.idleM = irnd(9, 20); e.idleN = 0;
+  const sty = F.style(e), far = sty === 'ranged', lo = far ? 90 : st.w + 26, hi = far ? 170 : 96, open = G.sip || (p.face === Math.sign(dx) && adx > 30);
+  let dir = adx > hi ? 1 : adx < lo + 6 ? -1 : Math.random() < 0.55 ? 1 : -1; if (open || (far && adx > 125) || (!(e.cd > 8) && adx > lo + 6)) dir = 1;   // (rested, near, and still standing there: its feet have stopped a hand short of its reach, and it takes the step)
+  if (dir < 0 && sty === 'heavy' && adx > 40) dir = 1;   // (a caster keeps its distance by its own drill: between spells it is the one to come nearer)
+  const bait = !open && !far && dir > 0 && adx > lo + 14 && adx < hi + 10 && Math.random() < 0.45;
+  if (dir < 0 && adx < lo && sty !== 'heavy' && !far && Math.random() < 0.4 && F.hopBack(e, 0.9)) return;
+  e.mv = { ...mv(e, 'pace'), a: g[0], sp: g[1], fast: open ? 1.5 : 1, dir, bait, lo: bait ? lo - 4 : lo, hi, n: irnd(16, 34) };
+}
+// TURNS: other ways a kind strikes with the clips it has. One line in its stats, turns: { far: [...], near: [...], air: [...] },
+// and the core plays them between its own blows: far when he is out of its reach, near when he is in it, air for a flier. A kind
+// that has one blow only gets a set without asking (turns: false: none). None comes twice running if it has another
+const TURN = {
+  rush: (e, adx, reach) => adx < reach + 100 && F.act(e, 'rush', { dash: clamp((adx - reach + 18) / 13, 1.6, 5), stick: 10 }),
+  charge: (e, adx) => adx < 230 && F.act(e, 'charge', { dash: 3.4, charge: 44, wind: 34, tell: 'heavy', stick: 16, wall: 54 }),   // straight on; a wall leaves it dazed
+  leap: (e, adx) => adx < 170 && F.act(e, 'leap', { leap: 4.6, wind: 26, stick: 14 }),   // down on the place he is at: walk out from under it
+  twice: (e) => F.act(e, 'twice', { twice: irnd(16, 26), dash: 1 }),   // the second beat held back
+  held: (e) => F.act(e, 'held', { wind: irnd(42, 58), dash: 1.6, tell: 'heavy', dmg: 1.25 }),   // a long windup, let go when he has already jumped
+  low: (e) => F.act(e, 'low', { low: 1, wind: 28, dash: 1.8 }),   // at the shins: jump it
+  feint: (e) => F.feint(e, (q) => F.act(q, 'rush', { dash: 3.2, stick: 12 })),
+  behind: (e) => F.leapOver(e, (q) => F.act(q, 'behind', { wind: 20 })),
+  guard: (e) => F.guardUp(e, irnd(44, 70), (q) => F.act(q, 'riposte', { wind: 18, dash: 2.6 })),
+  swoop: (e) => F.swoop(e, {}),
+};
+const EASY = { far: ['rush'], near: ['twice'], air: ['swoop'] };
+function second(e, st) {
+  if (st.turns === false || st.rooted && !st.turns || e.anchored && !st.turns || e.placedStill && !st.turns || e.hang || e.harmless || e.untargetable || e.perch || e.goal || e.tg || NOPUSH_F[e.fam] && !st.turns || (!e.ground && !st.fly) || !liberty(e) || G.player.dead || (e.secT || 0) > G.tick || owes(e) || !(e.cd <= 14)) return false;
+  const R = blows(e), T = st.turns || (R.melee <= 1 && R.all <= 1 ? EASY : null); if (!T || !F.seen(e, 0) || !F.aware(e)) return false;
+  const adx = Math.abs(F.dx(e)), dy = F.dy(e); let L = null, reach = 0;
+  if (st.fly) { if (!T.air || adx > 150 || dy < 10 || dy > 190 || R.all && !(e.ownT > (e.airT || 0)) && G.tick - (e.airT || 0) < 420) return false; if (!e.did && R.all) return false; L = T.air; }   // (between two dives its own blow, however slow it is to come)
+  else {
+    const an = R.own && animOf(e, R.own), live = an && liveOf(an); if (!live || Math.abs(dy) > 26) return false;
+    for (const b of hitsAt(an, live[0]).concat(hitsAt(an, live[1]))) reach = Math.max(reach, b[0] + b[2]);
+    if (adx > reach + 18 && adx < reach + 170 && gaitOf(e)) L = T.far; else if (adx < reach && e.did) { if (Math.random() < 0.5) { e.secT = G.tick + 40; return false; } L = T.near; }
+  }
+  if (L && !e.did && (G.player.vx || 0) * Math.sign(e.x - G.player.x) > 0.8) L = L.filter((n) => n === 'rush' || n === 'charge' || n === 'swoop' || n === 'twice' || n === 'low');   // he is coming at it already: no leap over a man who will be under it, no feint
+  if (!L || !L.length) return false; const pick = L.length > 1 ? L.filter((n) => n !== e.lastT) : L, n = pick[irnd(0, pick.length - 1)];
+  if (!TURN[n] || !TURN[n](e, adx, reach)) { e.secT = G.tick + 20; return false; }
+  e.lastT = n; e.airT = G.tick; e.secT = G.tick + irnd(110, 200); return true;
+}
+// a blow of a clip it has, flown: the windup drawn out to m.wind, the live frames with whatever carries it, the second beat, the end
+function acting(e, st, m) {
+  const o = m.o, an = animOf(e, m.anim); if (!an || e.anim !== m.anim) return endAct(e, m); const beat = (hd) => { m.hd = hd; };
+  const fi = animAt(an, Math.min(e.at, m.len - 1))[0], bd = an.strikes && an.body && an.body[fi]; if (bd && bd.length === 2) { e.box = [e.x + e.face * bd[0] - st.w, e.y - bd[1], st.w * 2, bd[1]]; m.boxed = true; }
+  if (o.each) o.each(e, fi);
+  if (m.ph === 0) {   // the windup: its frames first, then its last one held
+    if (e.at >= m.pre) e.at = m.pre - 1; const left = m.wind - m.t; if (left > m.wind * 0.35 && !o.leap) F.face(e);
+    if (!m.told && (e.at >= m.pre - 1 || left <= 22)) { m.told = true; F.telegraph(e, m.heavy ? 'heavy' : 'glint', Math.max(6, left), { hold: false, tip: (hitsAt(an, m.live[0]) || [])[0] }); }
+    if (left > 0) return;
+    if (o.leap) { const T = Math.max(20, o.leap / 0.125), dx = G.player.x + clamp((G.player.vx || 0) * T * 0.35, -30, 30) - e.x; F.face(e); F.jump(e, o.leap, clamp(dx / T, -4.2, 4.2)); m.ph = 1; m.up = 0; sfx('jump'); F.trail(e, 24); return; }
+    if (o.charge) { m.ph = 3; m.run = o.charge; F.trail(e, o.charge); sfx('dash'); return; }
+    m.ph = 2; e.at = m.pre; beat(false); m.sp = o.dash || 0; if (m.sp > 2) F.trail(e, 12); sfx(m.heavy ? 'swingHeavy' : 'swing'); return;
+  }
+  if (m.ph === 1) {   // in the air: gathered as it goes up, the blow out as it comes down
+    m.up++; if (e.vy < 0.4 && !e.ground) { e.at = m.pre - 1; return; }
+    if (e.at < m.pre) { e.at = m.pre; sfx(m.heavy ? 'swingHeavy' : 'swing'); } if (e.at >= m.end - 1 && !e.ground) e.at = m.end - 1; hitting(e, an, m);
+    if (e.ground && m.up > 6) { e.vx = 0; m.ph = 4; e.at = Math.max(e.at, m.end - 1); m.land = 3; if (F.seen(e, 0)) { spawnFx('dust', e.x - 8, e.y); spawnFx('dust', e.x + 8, e.y); sfx('land'); } if (m.heavy) G.shake = Math.max(G.shake, 3); } return;
+  }
+  if (m.ph === 3) {   // the charge: straight on, no turning; the blow is live all the way, a wall ends it badly for it
+    e.at = m.pre + (m.t >> 1) % Math.max(1, m.end - m.pre); hitting(e, an, m); e.straight = true; const r = F.step(e, e.face * (o.dash || 3.4)); e.straight = false; if (m.t % 5 === 0) spawnFx('dust', e.x - e.face * 10, e.y);
+    if (r) { m.ph = 5; m.daze = o.wall ?? 50; e.at = m.len - 1; G.shake = Math.max(G.shake, 4); sfx('thud'); spawnFx('dust', e.x + e.face * st.w, e.y); if (animOf(e, 'hurt')) { m.anim = e.anim = keyOf(e, 'hurt'); e.at = 0; } } else if (--m.run <= 0) { m.ph = 4; e.at = m.end; } return;
+  }
+  if (m.ph === 5) { if (e.at >= animLen(an) - 1) e.at = animLen(an) - 1; if (--m.daze <= 0) endAct(e, m); return; }
+  if (m.ph === 2) {
+    if (m.sp) { const adx = Math.abs(G.player.x - e.x), ahead = (G.player.x - e.x) * e.face > 0; if (!ahead || adx > st.w + 12) { if (F.step(e, e.face * m.sp)) m.sp = 0; } m.sp *= 0.93; }
+    if (e.at < m.end) { hitting(e, an, m); return; } m.ph = 4;
+  }
+  if (m.land > 0) { m.land--; hitting(e, an, m); }
+  if (m.beats > 1) {   // the second beat: it gathers again where it stands, turned to him, and holds it
+    m.beats--; m.ph = 0; m.told = false; m.wind = m.t + Math.max(12, o.twice); m.hd = false; e.at = Math.max(0, m.pre - 6); return;
+  }
+  if (e.at >= m.len - 1) { e.at = m.len - 1; m.st = (m.st || 0) + 1; if (m.st > (o.stick || 0)) endAct(e, m); }
+}
+function hitting(e, an, m) {
+  if (m.hd) return; const i = animAt(an, Math.min(e.at, m.len - 1))[0], dmg = Math.max(1, Math.round(fst(e).atk * (m.o.dmg ?? 1)));
+  for (const b of hitsAt(an, i)) { const c = m.o.low ? [b[0], Math.max(b[1], -18), b[2], Math.min(18, b[3])] : b; if (F.strike(e, c, dmg)) { m.hd = true; break; } }
+}
+function endAct(e, m) { F.releaseToken(e); if (m.boxed) e.box = null; e.tg = null; const cd = m.o.cd ?? irnd(40, 66); endMove(e); e.cd = Math.max(e.cd || 0, cd); }
+// a flier's dive (F.swoop)
+function swooping(e, st, m) {
+  const o = m.o, an = animOf(e, e.anim), live = an && liveOf(an); F.face(e);
+  if (m.ph === 0) { const hy = Math.min(m.y0, m.ty - 90), dx = m.tx - e.x; e.x += clamp(dx * 0.12, -3.4, 3.4); e.y += clamp((hy - e.y) * 0.1, -2, 2); if (live && e.at >= startOf(an, live[0])) e.at = startOf(an, live[0]) - 1; if (m.t < m.wind) return; m.ph = 1; m.vx = clamp(dx / 24, -1.6, 1.6); m.vy = 1; sfx('dash'); F.trail(e, 20); return; }
+  if (m.ph === 1) {
+    m.vy = Math.min(m.sp, m.vy + 0.5); if (live) { const a = startOf(an, live[0]), z = startOf(an, live[1] + 1); if (e.at < a || e.at >= z) e.at = a; } e.x += m.vx;
+    if (!m.hd && F.strike(e, o.box || [-st.w - 2, -st.h, st.w * 2 + 4, st.h + 2], Math.max(1, Math.round(st.atk * (o.dmg ?? 1))))) m.hd = true; const f = floorAt(e.x, e.y - 2, e.y + m.vy + 1);
+    if (f !== null || m.t > m.wind + 90) { if (f !== null) { e.y = f; spawnFx('dust', e.x - 6, e.y); spawnFx('dust', e.x + 6, e.y); sfx('thud'); G.shake = Math.max(G.shake, 2); } m.ph = 2; m.n = m.t + (o.stick ?? 34); } else e.y += m.vy; return;
+  }
+  if (m.ph === 2) { if (an) e.at = animLen(an) - 1; if (m.t > m.n) m.ph = 3; return; }
+  e.y -= 1.8; if (e.y <= m.y0 || m.t > m.n + 70 || solid(e.x, e.y - st.h - 2)) { F.releaseToken(e); const cd = o.cd ?? irnd(60, 100); endMove(e); e.cd = Math.max(e.cd || 0, cd); }
+}
 // hold one frame of an animation
 function showFrame(e, name, i) { const an = animOf(e, name); if (!an) return; name = keyOf(e, name); if (e.anim !== name) { e.anim = name; e.fi = -1; } e.at = startOf(an, Math.min(i, an.frames.length - 1)); }
 const SWEEP = ['sweep', 'cleave', 'attack', 'cut', 'bash', 'lash', 'chop', 'swing', 'slash', 'thrust', 'stab'];
@@ -476,7 +684,7 @@ function streak(e, a, dmg) {
   if (!e.ground) return;
   // (a kind with no such blow painted never strikes unseen: it shrugs the blows off and its own next move, with its own tell, comes early)
   if ((F.style(e) === 'heavy' || st.armour) && !pickAnim(e, SWEEP)) { e.reel = 0; e.hyper = Math.max(e.hyper || 0, 40); e.cd = Math.min(e.cd ?? 0, 10); return; }
-  if (F.style(e) === 'heavy' || st.armour) { e.reel = 0; e.mv = mv(e, 'sweep'); F.telegraph(e, 'heavy', 26, { hold: false }); return; }
+  if (F.style(e) === 'heavy' || st.armour) { e.reel = 0; e.mv = mv(e, 'sweep'); F.telegraph(e, 'heavy', 32, { hold: false }); return; }
   e.reel = 0; if (!F.hopBack(e, 1.2)) { if (F.agile(e)) F.vault(e, G.player.x - Math.sign(e.x - G.player.x) * 40); }
   if (e.mv) { e.mv.after = (q) => { q.cd = Math.min(q.cd ?? 0, 8); }; spawnFx('dust', e.x, e.y); }
 }
@@ -484,7 +692,10 @@ function streak(e, a, dmg) {
 function autoTell(e, st) {
   if (e.boss || e.mv) return; const an = F.an(e); if (!an) return;
   if (e.anim !== e.tgA || e.at < (e.tgAt ?? 0)) { e.tgA = e.anim; e.tgDone = false; } e.tgAt = e.at;
-  if (e.tgDone || e.tg) return; const f = firstHit(an); if (!f || f[0] < 1) return;
+  const sp = SPRINGS[e.kind + ':' + e.anim]; if (sp && e.ground && e.wu > 0 && e.at === Math.max(1, sp.at - 1) && e.wu < sp.at - 1 + sp.n) { F.telegraph(e, 'glint', sp.at - 1 + sp.n - e.wu, { hold: true }); return; }
+  const f = firstHit(an), a0 = f ? startOf(an, f[0]) : LANDS[e.kind + ':' + e.anim]; if (!(a0 > 0)) return;
+  if (e.wu > 0 && e.wu < FLOOR && e.at === a0 - 1 && !e.reel && (e.ground !== false || st.fly)) { if (e.tg) { e.tg.n = Math.max(e.tg.n, e.tg.t + FLOOR - e.wu); e.tg.hold = true; } else F.telegraph(e, 'glint', FLOOR - e.wu, { tip: f && f[1] }); return; }   // never sooner than this, whatever its clip says
+  if (e.tgDone || e.tg || !f || f[0] < 1) return;
   if (animAt(an, e.at)[0] !== f[0] - 1) return; e.tgDone = true;
   const heavy = st.armour || F.style(e) === 'heavy' || HEAVYF[e.kind] || /cleave|chop|slam|smash|pound|lash|toll|bash|overhead|crush/.test(e.anim);
   F.telegraph(e, heavy ? 'heavy' : 'glint', heavy ? 20 : 10, { tip: f[1] });
@@ -515,7 +726,7 @@ function choreo(e, st) {
   if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0) e.px0 = e.x;
   // stuck: walking 18 ticks for under a pixel of way
   const h = e.sh || (e.sh = []);
-  if (!e.ground || !(WALK_RE.test(e.state || '') || WALK_RE.test(e.anim || ''))) { h.length = 0; return; }
+  if (!e.ground || e.tech || e.tg || !(WALK_RE.test(e.state || '') || liberty(e) && WALK_RE.test(e.anim || ''))) { h.length = 0; return; }   // (a windup that holds a walking pose is no walk)
   h.push(e.x); if (h.length < 19) return; h.shift(); if (Math.abs(h[17] - h[0]) >= 1) return; h.length = 0;
   if (F.navStep(e, e.face * 2) === 0 && e.mv) return;
   const s = Math.sign(F.dx(e)) || e.face; if (s !== e.face && !F.step(e, s * 2)) { e.face = s; return; }
@@ -607,6 +818,12 @@ export function spawnBoss(area, x, y, lv) {
 }
 
 // ---------------------------------------------------------------- being struck
+// the first blow it begins is seen through: until it has struck once (or shot), a light blow on it in its windup hurts it and
+// does not break it. A heavy blow, or the fire, frost or light it is weak to, still does. (roused: struck before it had done
+// anything, it is set the same way until it has)
+// (what a blow has made of its body is never put back either: a slime halved, a plate off, a wing cut, a lamp out)
+const KEEPS = {}; for (const k of 'hp flash softHit turnT pz hs hsT esc calm ember sz suf bead n bare reformed cut sawn turned met fell woke popped broke lit dark shed shedHurt kids taken sewn undo undoAt phyl loose'.split(' ')) KEEPS[k] = 1;
+const steady = (e, a, m) => !!e.fam && !e.did && a.cls !== 'heavy' && !(m > 1 && a.el) && (e.mv ? e.mv.k === 'act' : e.roused || e.wu > 0 && !limp(e) && !e.untargetable && (F.isAttack(e, e.anim || '') || !!e.tg || F.hasToken(e)));
 const MULT = (K, tags) => { let m = 1; for (const t of tags) { if (!t) continue; if (K.immune && K.immune.includes(t)) return 0; if (K.weak && K.weak.includes(t)) m *= 1.5; if (K.resist && K.resist.includes(t)) m *= 0.5; } return m; };
 // a: { cls, el, dmg, hits, soft, id, kind } ; p: where the blow came from ({ x, y, face })
 export function hitFoe(e, a, p, onDown) {
@@ -623,7 +840,15 @@ export function hitFoe(e, a, p, onDown) {
   const f0 = e.flash, s0 = e.softHit, turned = () => { if (a.quiet) return; if (!e.boss) { e.flash = f0; e.softHit = s0; e.turnT = 3; if (e.goal) e.calm = G.tick + 200; } impact(e.x - dir * (e.rings || 2), hy, 'stab', dir, false, e.boss && !e.rings ? fluid : 'silver'); sfx('deny'); };   // (e.rings: how far before him a lord's guard of steel stands)
   if (a.hits) a.hits.add(e); if (a.soft || a.echo || a.quiet) { if (!(e.flash > 0 && !e.softHit)) { e.flash = 5; e.softHit = true; } } else { e.flash = 6; e.softHit = false; }
   if (e.warded) { if (!a.quiet) { turned(); number(e.x, b[1] - 8, 'NO', '#8f98b5'); } return; }   // a scenario's warded one: nothing touches him while his stones stand (src/scenario.js)
+  const m0 = e.boss || a.quiet ? null : e.mv, set = !e.boss && steady(e, a, m);   // set: in the windup of its first blow, and a light one does not break it
+  if (m0) {
+    if (m0.k === 'guard' && a.cls !== 'heavy' && !a.soft && (p.x - e.x) * e.face > 0) { m0.turned = true; turned(); return; }
+    if (m0.k === 'pace' || m0.k === 'show' || m0.k === 'guard' || (m0.k === 'act' && !set && (m0.ph === 0 || m0.ph >= 4) && !st.armour && !(e.hyper > 0))) { F.releaseToken(e); e.tg = null; const c = e.cd; if (m0.boxed) e.box = null; endMove(e); e.cd = m0.k === 'act' ? Math.max(c || 0, 20) : c; }
+  }
+  const start = !e.boss && !a.quiet && !a.soft && !a.echo && !set && !e.did && !e.roused && !e.mv && a.cls !== 'heavy' && e.fam && (e.ground || st.fly) && !e.hang && !st.rooted && !e.anchored && !e.placedStill && !e.untargetable && !e.asleep && !limp(e) && dmg < e.hp && e.hpMax > dmg * 2;
+  const was = (set || start) && { ...e };
   if ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { turned(); return; }   // a guard, a shell, a parry
+  if (was && set && (!e.mv || e.mv === m0) && dmg < e.hp && limp(e) && !LIMP.test(was.state || '')) { for (const k in was) if (!KEEPS[k]) e[k] = was[k]; F.claimToken(e, 1, 120); }
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
   if (a.quiet) { number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown, b, fluid); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
   number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : a.col || (m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff'), crit);
@@ -633,8 +858,15 @@ export function hitFoe(e, a, p, onDown) {
   if (!a.soft) { G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : a.thump ? 3 : 2); }
   if (e.hp <= 0) { kill(e, dir, onDown, b, fluid); return; }
   sfx(a.cls === 'heavy' ? 'squelch' : 'hit');
-  if (!st.armour && !e.boss && !(e.hyper > 0) && !e.mv) { e.reel = st.reel ?? 10; e.vx = dir * (a.cls === 'heavy' ? 2.6 : 1.4); }
-  if (!a.soft && !a.echo && !a.combo) streak(e, a, dmg);   // (echoes, a familiar's stabs and an art's cuts never count toward the hit-streak escape: the last of them must not whiff)
+  if (start && !e.mv && !e.dying && !limp(e) && !liberty(e) && e.state !== was.state) { e.roused = true; return; }   // its own kind has an answer to that blow (it splits, blinks away, strikes back): that one stands
+  if (start && !e.mv && !e.dying) {   // struck before it has done anything: it is not beaten where it stands. It gets clear of the next one and answers, or (the heavy) stands it and answers
+    for (const k in was) if (!KEEPS[k]) e[k] = was[k]; e.roused = true; e.reel = 0;
+    if (st.fly) { e.mv = { ...mv(e, 'dart'), vx: dir * 5, vy: -2.4, n: 16, after: (q) => { q.cd = 0; } }; F.trail(e, 14); }
+    else if (F.style(e) !== 'heavy' && F.hopBack(e, 1.15)) e.mv.after = (q) => { q.cd = 0; if (q.wait > 0) q.wait = 0; }; else { e.hyper = Math.max(e.hyper || 0, 34); e.cd = 0; if (e.wait > 0) e.wait = 0; }
+    return;
+  }
+  if (!st.armour && !e.boss && !(e.hyper > 0) && !e.mv && !set) { e.reel = st.reel ?? 10; e.vx = dir * (a.cls === 'heavy' ? 2.6 : 1.4); }
+  if (!a.soft && !a.echo && !a.combo && !set) streak(e, a, dmg);   // (echoes, a familiar's stabs and an art's cuts never count toward the hit-streak escape: the last of them must not whiff)
 }
 // Some deaths trigger more blood on later animation frames. Bind the colour
 // to their helpers, never to the room (several deaths can overlap).
@@ -650,7 +882,7 @@ function deathKit(fluid) {
 }
 function kill(e, dir, onDown, struck, fluid) {
   const st = fst(e), fam = famOf(e); e.hp = 0;
-  if (e.zone) e.zone.alive--; G.save.kills++; if (!e.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill();
+  if (e.zone) e.zone.alive--; G.save.kills++; if (!e.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100)), e.boss ? undefined : e.lv || 0); onKill();
   codexKill(e.kind);   // one of the Unquiet Wake or the Forty Portents goes into the book (src/lore.js)
   const g = st.gold, gm = 1 + gift('gold') / 100, y = e.y - Math.min(30, st.h / 2);
   if (!e.noSpoils) {   // what a scenario keeps sending (src/scenario.js) leaves nothing: no farm
@@ -715,12 +947,12 @@ export function technique(e, st, zombie = false) {
   const pack = zombie ? 'zombie' : ART.atlases[e.atlas]?.orders;
   if (e.boss || (!pack && !e.tech)) return false;
   let turn = e.tech;
-  const cancel = () => { e.tech = null; F.releaseToken(e); e.nextTech = e.t + 96; };
+  const cancel = () => { e.tech = null; F.releaseToken(e); e.nextTech = e.t + 96; e.freeT = 0; };
   if (turn && (!pack || !need(pack) || e.state !== turn.state || e.anim !== turn.anim || e.mv || e.reel > 0)) {
     cancel(); return false;
   }
   if (!turn) {
-    if (e.t < (e.nextTech ?? 20) || G.player.dead || e.tg || e.harmless || e.hang ||
+    if (e.t < (e.nextTech ?? 20) || owes(e) || G.player.dead || e.tg || e.harmless || e.hang ||
         !/^(idle|walk|stalk|hover|pace|wait|move|run|circle|fly)$/.test(e.state) ||
         !F.seen(e, 0) || (!zombie && !st.fly && !e.ground) || Math.abs(F.dy(e)) > 28) return false;
     const d = Math.abs(F.dx(e));
@@ -735,11 +967,13 @@ export function technique(e, st, zombie = false) {
       F.face(e);
       e.techIndex = index + 1;
       turn = e.tech = { state:e.state, anim:e.anim, name, clip, tick:0, frame:0 };
-      F.telegraph(e, clip.dur[2] >= 14 ? 'heavy' : 'glint', clip.dur.slice(0,4).reduce((a,b)=>a+b), {hold:false, tip:clip.hit[4]});
+      // the blow's gathering (its third drawing) is held a while longer, never twice the same, and longest where it sweeps wide and tall
+      const wide = Object.values(clip.hit).some(([x,,w,h]) => x + w > 70 && h > 40); turn.stay = irnd(0, 8) + (wide ? 10 : 0);
+      F.telegraph(e, clip.dur[2] >= 14 ? 'heavy' : 'glint', clip.dur.slice(0,4).reduce((a,b)=>a+b) + turn.stay, {hold:false, tip:clip.hit[4]});
       break;
     }
     if (!turn) return false;
-  } else turn.tick++;
+  } else if (turn.frame === 2 && turn.stay > 0) turn.stay--; else turn.tick++;
   const [i, done] = animAt(turn.clip, turn.tick);
   if (done) { cancel(); e.cd = Math.max(12, e.cd || 0); return false; }
   if (!zombie) e.at--; // pause the underlying family pose, including its frame events
@@ -758,6 +992,13 @@ export function technique(e, st, zombie = false) {
 // one foe, one tick of it, while a scene plays and the rest of the world waits (src/cine.js): its own mind, and nothing that hurts
 export function filmFoe(e) { const fam = famOf(e); e.t++; e.at++; if (e.flash > 0) e.flash--; activeFoe = e; try { fam.think(e, F); } finally { activeFoe = null; } return F; }
 
+// at liberty: it knows when to go. He runs at one that has not struck yet: it begins now, while he is still coming. His back is
+// turned on it near by, or he drinks: its rest runs out twice as fast
+function keen(e, st, p) {
+  if (p.dead || e.harmless || e.untargetable || e.perch) return; const dx = p.x - e.x, adx = Math.abs(dx); if (Math.abs(p.y - e.y) > 50) return;
+  if (!e.did && adx < 150 && e.cd > 0 && ((p.vx || 0) * -Math.sign(dx) > 0.8 || (p.atk && adx < 90))) { e.cd = 0; if (e.wait > 0) e.wait = 0; }
+  else if (e.cd > 6 && adx < 170 && (G.sip || (p.face === Math.sign(dx) && adx > 24 && !p.atk))) e.cd--;
+}
 export function updateFoes(onDown) {
   const p = G.player, ab = attackBox(p), pb = hbox(p);
   for (const e of G.enemies) {
@@ -785,13 +1026,18 @@ export function updateFoes(onDown) {
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;
     if (e.tech && (e.mv || e.reel > 0)) { e.tech = null; e.tg = null; F.releaseToken(e); e.nextTech = e.t + 96; }
     const hpBefore = G.save.hp;
-    if (e.mv) manoeuvre(e, st);
+    if (e.mv) { if (e.mv.act || e.mv.k === 'sweep' || e.mv.k === 'lunge') e.freeT = 0; manoeuvre(e, st); }
     else if (e.reel > 0) { e.reel--; if (!wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h))) e.x += e.vx; e.vx *= 0.8; }
-    else if (tg && tg.hold && e.tg) { e.at--; e.t--; }   // the windup held: its tell
+    else if (tg && tg.hold && e.tg) { e.at--; e.t--; if (e.wu > 0) e.wu++; }   // the windup held: its tell
     else if (e.goal && raid(e, st)) { /* a scenario's raider at what he keeps (raid, above) */ }
     else if (fam.think && !technique(e, st)) {
+      const own = !e.boss, cd0 = e.cd, free = own && liberty(e); if (free) keen(e, st, p);
+      if (free && second(e, st)) continue;
       activeFoe = e;
       try { fam.think(e, F); } finally { activeFoe = null; }
+      if (own && !e.mv && !e.dying && !e.dead) {
+        if (liberty(e)) { e.wu = 0; e.freeT = (e.freeT ?? OWED) + 1; if (e.cd > (cd0 || 0) + 12) e.cd = Math.round(e.cd * rnd(0.7, 1.3)); restless(e, st); } else { e.wu = (e.wu || 0) + 1; e.freeT = 0; }   // no two rests alike
+      }
       if (e.wvB && e.wvAt !== G.tick) { e.wvB = false; if (e.anim === 'back' && (e.state || 'idle') === 'idle') setAnim(e, 'idle'); }   // its weaving broken off, it never treads backward on the spot
       if (e.boss && !e.liveCycle && e.area !== 'barbican') respond(e,F,box(e));
       if (e.endNow && !e.dying) { e.endNow = false; const b = box(e); kill(e, 1, onDown, b, F.fluid(e)); continue; }   // a lord whose end is his own scene's to give (Velscour)
@@ -800,7 +1046,8 @@ export function updateFoes(onDown) {
     }
     if (!e.dead && !e.dying && !e.tech) choreo(e, st);
     if (!st.fly && !e.hang) fall(e, st);
-    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && overlap(pb, e.tbox || box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
+    if (!e.boss && (limp(e) || e.landed)) { e.landed = false; e.softT = G.tick + 12; }   // reeling, landing, turning, falling, and a moment after: nothing of it hurts to touch
+    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && !(e.softT > G.tick) && overlap(pb, e.tbox || box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
     if (!e.boss && !e.placed && !e.slot && !e.scen && Math.abs(p.x - e.x) > 520) { e.dead = true; if (e.zone) e.zone.alive--; }
     // Contact bites and custom family collision paths can bypass F.strike.
     if (G.save.hp < hpBefore && e.inkHits?.at(-1)?.start !== e.t)

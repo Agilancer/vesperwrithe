@@ -1,0 +1,37 @@
+// The Chainmarket: who stands in its rooms, and what moves in them (src/encounters/index.js). The rooms are in the order he meets them.
+// Its own machine is the hoist: the goods hoist of the hanging market teaches it, with nobody by; the bell tower's dead weight and the undermarket's
+// trolley carry him over those who hold the sure road; the counting house asks him to jump from it.
+const chest = (r, x, y, far) => { const c = r.ents.find((e) => e.type === 'chest'); c.x = x * 16 + 8; c.y = y * 16; if (far) c.far = true; };
+export default {
+  chainmarket_1: { why: 'cross: the toll passage: the first of the curfew\'s men, alone past the bar with his lantern', foes: [['watchman', 61, 23]] },
+  chainmarket_2: { why: 'choose: the paving, over the mast\'s own footing and the pit of the Duke\'s wagon scale, with the watch at each; or up the goods hoist and from stall to hanging stall, a runner on one and a thief in the next, the best of the takings on the mast between them',
+    foes: [['snatcher', 33, 23], ['watchman', 41, 48], ['roofrunner', 94, 24, { sp: 'edge' }], ['watchman', 119, 24], ['watchman', 111, 48], ['redbow', 122, 36], ['snatcher', 134, 48], ['cestusknight', 139, 23], ['redsword', 73, 48], ['snatcher', 105, 27], ['watchman', 145, 48]],
+    grid: (r, K) => { K.solid(79, 45, 84, 47).air(138, 48, 141, 49); r.liquids.push({ kind: 'water', look: 'woods', x0: 138, x1: 141, y0: 48, y1: 49 }); if (r.scen) r.scen.gins = 1; },
+    gins: [{ k: 'lift', x: 63, y: 47.7, w: 4, dx: 0, dy: -23.7, sp: 2, wait: 1, top: 9.5, sling: 1 }] },
+  chainmarket_d: { why: 'climb: the curfew\'s bell tower by its three turns, a guard a storey; or behind the first of them, up the west wall on the bell\'s own dead weight, two floors at a pull, to the clock-winder\'s gallery and his savings',
+    foes: [['watchman', 21, 73], ['snatcher', 11, 73], ['watchman', 20, 48], ['bravo', 13, 36]],
+    grid: (r, K) => { K.air(2, 48, 4, 49).air(2, 36, 4, 36); chest(r, 7, 36); },
+    gins: [{ k: 'lift', x: 2, y: 72.7, w: 3, dx: 0, dy: -36.7, sp: 2, wait: 1 }] },
+  chainmarket_h: { why: 'rest: the merchants\' own font', calm: 1, foes: [] },
+  chainmarket_6: { why: 'hold: the weigh house: a man at the great weights, the first of the blinkers alone on the clerk\'s landing between the two stairs, a sword under the heavy pan, and nobody at all by the light one and what lies in it',
+    foes: [['watchman', 26, 48], ['blinker', 17, 36], ['redsword', 13, 23]] },
+  chainmarket_a: { why: 'ride: the smugglers\' quay, that the canal has been let through in two places: from stone to stone past the slaver at the end of it, under a knife on the plank; or up on the plank and away on their trolley, over his head and the steps, onto the roof of the cage. A sellsword and a thief among the stalls before it, a thief after',
+    foes: [['bravo', 42, 23], ['snatcher', 60, 23], ['chainman', 96, 20], ['knifeman', 86, 15], ['snatcher', 104, 23]],
+    grid: (r, K) => { K.air(81, 20, 84, 23).air(89, 20, 92, 23).plat(104, 112, 14, 'boards'); for (const x of [81, 89]) r.liquids.push({ kind: 'water', look: 'woods', x0: x, x1: x + 3, y0: 21, y1: 23 }); chest(r, 110, 14, 1); },
+    gins: [{ k: 'lift', x: 91, y: 15, w: 3, dx: 10, dy: -1, sp: 1.2, wait: 1, rail: 4 }] },
+  chainmarket_5: { why: 'rest: the open leads over the bell, and what a roof-runner left behind him under the chimneys', calm: 1, foes: [] },
+  chainmarket_m: { why: 'rest: what the clock-winder walled up', calm: 1, foes: [] },
+  chainmarket_3: { why: 'hold: the curfew gate: one great knight of chains in the middle of the lane, room to fight him in, and nobody else', foes: [['chainback', 23, 23]] },
+  chainmarket_k: { why: 'rest: a locked store', calm: 1, foes: [] },
+  chainmarket_9: { why: 'cross: the clerks\' hall, one of the watch among the desks, to the stairhead a chain covers; then the Duke\'s vault, his auditors on the floor of it and another chain at the end, and over their heads, from the strongbox hoist, the hanging racks he keeps the best of it on',
+    foes: [['watchman', 43, 23], ['chainman', 57, 23], ['bravo', 33, 48], ['watchman', 42, 48], ['chainman', 70, 48]],
+    grid: (r, K) => { K.plat(31, 43, 37, 'boards').plat(18, 24, 38, 'chain').plat(6, 12, 36, 'chain'); chest(r, 8, 36, 1); if (r.scen) r.scen.gins = 1; },
+    gins: [{ k: 'lift', x: 28, y: 47.7, w: 3, dx: 0, dy: -10.7, sp: 1.4, wait: 1 }] },
+  chainmarket_g: { why: 'rest: the wayring nobody pays toll for', calm: 1, foes: [] },
+  chainmarket_i: { why: 'rest: the wayring in the open belfry', calm: 1, foes: [] },
+  chainmarket_l: { why: 'rest: a tithe forgotten behind its grate', calm: 1, foes: [] },
+  chainmarket_4: { why: 'hold: the Duke\'s gate, and the one who waits before his door', foes: [] },
+  chainmarket_e: { why: 'the Chain Duke', calm: 1, foes: [] },
+  chainmarket_j: { why: 'rest: the font before the Duke', calm: 1, foes: [] },
+  chainmarket_f: { why: 'rest: what the Duke kept', calm: 1, foes: [] },
+};

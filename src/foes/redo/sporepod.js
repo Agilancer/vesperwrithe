@@ -1,8 +1,9 @@
 // The Puffball, remade: painted by tools/art/foes/redo/plants/sporepod.mjs. It fights as it did (its numbers, its burst and its
 // cloud are src/foes/plants.js's own): it sits where it grew, and when he is close it swells and bursts in a cloud that hangs
 // and hurts; then it is a slack skin, harmless, till it has filled again. Struck dead while it is full it lets a small one go. New:
-//   cough  seldom, at a man who stands off (seventy to a hundred and fifty): it squats flat with its hole turned on him for
-//          twenty-nine ticks, then sends one slow puff at him, breast high. Go under it, or cut it
+//   cough  at a man who stands off (seventy to a hundred and seventy): it squats flat with its hole turned on him for
+//          twenty-nine ticks, then sends a slow puff at him, breast high, and a quick one after it that has caught it up by the time they
+//          reach him if he waits. Go under them, or cut them
 //   cup    seldom, at the sound of his swing: its leaves shut over it. A light blow does nothing. Fire or a heavy blow lays them
 //          open; and they drop open by themselves fifty ticks after they shut, whatever has landed on them, and it sits bare
 import { go, FR, twoBoxes, hears, opens, show } from './_plants.js';
@@ -17,7 +18,7 @@ const sit = (e, F, lo, hi) => { F.releaseToken(e); e.fired = false; e.hurt = BAL
 
 export default {
   kind: 'sporepod',
-  init(e, F) { twoBoxes(e, BALL, TCH); e.placedStill = e.noNav = true; e.harmless = true; e.cd = F.irnd(30, 70); e.coughCd = F.irnd(120, 260); e.guardCd = F.irnd(60, 200); e.heard = null; go(e, 'idle', F, 'idle'); },
+  init(e, F) { twoBoxes(e, BALL, TCH); e.placedStill = e.noNav = true; e.harmless = true; e.cd = F.irnd(30, 70); e.coughCd = F.irnd(40, 110); e.guardCd = F.irnd(60, 200); e.heard = null; go(e, 'idle', F, 'idle'); },
   think(e, F) {
     if (!F.an(e)) return; const p = F.p, dx = p.x - e.x, ad = Math.abs(dx), i = F.frame(e), st = F.st(e); e.tm++;
     if (e.guardCd > 0) e.guardCd--; if (e.coughCd > 0) e.coughCd--;
@@ -27,7 +28,7 @@ export default {
         e.state = 'idle'; F.anim(e, 'idle'); e.cd--;
         if (hears(e, F, 74, 0.45)) { e.guardCd = F.irnd(320, 460); go(e, 'cup', F, 'cup'); F.sfx('tick'); return; }
         if (e.cd <= 0 && ad < 54 && Math.abs(F.dy(e)) < 40) { F.face(e); go(e, 'swell', F, 'attack'); F.telegraph(e, 'glint', 24, { hold: false, tip: [0, -30] }); return; }
-        if (e.coughCd <= 0 && ad > 70 && ad < 150 && Math.abs(F.dy(e)) < 30 && F.seen(e, -10)) { if (F.claimToken(e, 1, 90, 'ranged')) { e.coughCd = F.irnd(300, 460); F.face(e); e.hurt = LOW; go(e, 'cough', F, 'cough'); } else e.coughCd = 30; }
+        if (e.coughCd <= 0 && ad > 60 && ad < 210 && Math.abs(F.dy(e)) < 30 && F.seen(e, -10)) { if (F.claimToken(e, 1, 90, 'ranged')) { e.coughCd = F.irnd(130, 210); F.face(e); e.hurt = LOW; go(e, 'cough', F, 'cough'); } else e.coughCd = 30; }
         return;
       case 'swell':
         if (i === 1) e.hurt = FAT;
@@ -38,7 +39,7 @@ export default {
         if (e.tm === 9) F.telegraph(e, 'glint', 20, { hold: false, tip: [12, -17] }); if (e.tm < 14) F.face(e);
         if (F.an(e).ev[i] && !e.fired) {
           e.fired = true; e.hurt = BALL; F.sfx('cast'); const y1 = e.y - 43;
-          F.shoot(e, { x: e.x + e.face * 13, y: e.y - 18, flip: e.face < 0, vx: e.face * 1.3, vy: -1.5, r: 6, life: 120, dmg: st.atk, frames: PUFF, dur: 8, parry: true, think(q) { if (q.y <= y1) q.vy = 0; else if (q.vy) q.vy = Math.max(-1.5, (y1 - q.y) * 0.12 - 0.12); }, onEnd(q) { show(F, e, q.x, q.y, POOF, 5); } });
+          for (const v of [1.3, 2]) F.shoot(e, { x: e.x + e.face * (v > 1.5 ? 0 : 13), y: e.y - 18, flip: e.face < 0, vx: e.face * v, vy: -1.5, r: 6, life: 120, dmg: st.atk, frames: PUFF, dur: 8, parry: true, think(q) { if (q.y <= y1) q.vy = 0; else if (q.vy) q.vy = Math.max(-1.5, (y1 - q.y) * 0.12 - 0.12); }, onEnd(q) { show(F, e, q.x, q.y, POOF, 5); } });
         }
         if (F.done(e)) sit(e, F, 40, 80); return;
       case 'cup': if (e.tm >= 50) go(e, 'flop', F, 'flop'); return;   // (its own clock)

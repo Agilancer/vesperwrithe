@@ -86,13 +86,14 @@ const ROOM = {
   barbican_5(r, K) {
     K.air(1, 2, 38, 97); slab(K, 73); slab(K, 48); slab(K, 23);
     // the passage to the murder room: up to the guards' gallery against the west wall, and back over it
-    well(K, 73, 18, 24); K.solid(5, 85, 18, 86); flight(K, 31, 97, 13, -1); flight(K, 14, 84, 12, 1);
+    well(K, 73, 18, 24); K.solid(9, 85, 18, 86); flight(K, 31, 97, 13, -1); flight(K, 14, 84, 12, 1);
     well(K, 73, 29, 33);                                                             // the pouring floor: a grating over the passage
     // the murder room to the guardroom: one flight, wall to wall
     well(K, 48, 26, 32); flight(K, 9, 72, 25, 1);
     // the guardroom to the loft: up to the sleepers' gallery, and back over the door
-    well(K, 23, 11, 17); K.plat(18, 38, 36); flight(K, 6, 47, 12, 1); flight(K, 22, 35, 13, -1);
-    K.candles(98, 3, 36); K.candles(85, 7); K.candles(73, 3, 36); K.candles(48, 24); K.candles(36, 36); K.candles(23, 3, 36);
+    well(K, 23, 14, 20); K.plat(21, 38, 36); flight(K, 9, 47, 12, 1); flight(K, 25, 35, 13, -1);
+    for (const y of [23, 48, 73]) K.air(5, y, 7, y + 1).plat(5, 7, y);               // and the shaft of the tower's own hoist, a deck of boards over it at every storey
+    K.candles(98, 3, 36); K.candles(85, 10); K.candles(73, 3, 36); K.candles(48, 24); K.candles(36, 36); K.candles(23, 3, 36);
     K.ent('chest', 34, 36, { item: 'gold', id: 'barbican_8' });
     K.foe('vesperguard', 22, 98).foe('redhalberd', 10, 85).foe('redbow', 27, 73).foe('watchman', 21, 48).foe('redbow', 28, 36).foe('redspear', 32, 23).foe('redsword', 18, 23);
   },

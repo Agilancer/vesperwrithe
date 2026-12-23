@@ -4,7 +4,7 @@ import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil, need } f
 import { afflict, afflictHooks, afflictTick, afflictMult, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T } from './rooms.js';
 import { AREA, roomLv, rng, hashStr, CW } from './castle.js';
-import { G, ZOMBIES, WEAPONS, HARD, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS } from './state.js';
+import { G, ZOMBIES, WEAPONS, HARD, rnd, irnd, pickOf, overlap, clamp, storeSave, DRAUGHT, RELICS, VESSEL, depthOf } from './state.js';
 import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
 import { kitPic } from './areakit.js';
 import { floorAt, wallAt, solid, tile, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
@@ -16,7 +16,7 @@ import { held, pressed, force } from './input.js';
 import { MECH } from './relics.js';
 import { openGot } from './ui.js';
 import { sfx } from './audio.js';
-import { gift, stat, grant, found, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
+import { gift, stat, grant, found, draughtFound, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS, ITEM } from './gear.js';
 import { standIn, chartWorth } from './charts.js';
 import { clearFlames } from './flames.js';
@@ -24,6 +24,7 @@ import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes
 import { updateFolk, drawFolk, townTick, updatePell } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 import { plaquesIn, codexAdd } from './lore.js';
+import { makeGins } from './gins.js';
 import { chestLook, chestFrame, besideCandle } from './chests.js';
 
 // ---- the dead of each area: the same bodies in the area's own colours (master ramps from the bake), and harder the
@@ -47,7 +48,7 @@ const scaled = new Map();
 // a kind's numbers at a depth: lv 0 is the cloister, 17 the throne spire
 export function zst(z) {
   const k = z.kind + (z.boss ? '!' : '') + ':' + (z.lv || 0); let st = scaled.get(k); if (st) return st; const b = ZOMBIES[z.kind], lv = z.lv || 0;
-  st = { ...b, hp: Math.round(b.hp * (1 + 0.55 * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * HARD.atk), xp: Math.round(b.xp * (1 + 0.7 * lv) * HARD.xp), gold: [Math.round(b.gold[0] * (1 + 0.4 * lv)), Math.round(b.gold[1] * (1 + 0.4 * lv))] };
+  st = { ...b, hp: Math.round(b.hp * (1 + 0.5 * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * HARD.atk * depthOf(lv)), xp: Math.round(b.xp * (1 + 0.7 * lv) * HARD.xp), gold: [Math.round(b.gold[0] * (1 + 0.4 * lv)), Math.round(b.gold[1] * (1 + 0.4 * lv))] };
   if (z.boss) Object.assign(st, { hp: Math.round(150 * (1 + 0.6 * lv)), atk: Math.round(14 * (1 + 0.22 * lv)), xp: Math.round(160 * (1 + 0.8 * lv)), gold: [40 + lv * 20, 90 + lv * 40], speed: b.speed * 1.5, reach: b.reach + 6 });
   scaled.set(k, st); return st;
 }
@@ -80,7 +81,7 @@ export function spawnRoom() {
   for (const q of plaquesIn(G.roomId)) G.ents.push({ type: 'plaque', id: q.id, text: q.text, x: q.x * TILE + 8, y: q.y * TILE, t: irnd(0, 60) });
   { const c = standIn(G.roomId); if (c) G.ents.push({ type: 'chart', id: c.id, x: c.at[1] * TILE + 8, y: c.at[2] * TILE, t: irnd(0, 60), taken: G.save.opened.includes('stand:' + c.id) }); }   // the surveyor's stand (src/charts.js)
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
-  makeSlots();
+  makeGins(); makeSlots();
   const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
   // the road's and the hall's bosses wait out in the open (src/bosses/road.js, hall.js: field)
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); if (b) G.boss = b; }
@@ -137,6 +138,20 @@ export function plungeLand(p) {
   if (p.x < c.x0 * TILE - 4 || p.x > (c.x1 + 1) * TILE + 4 || Math.abs(p.y - c.y0 * TILE) > 6) return false;
   G.save.broken[r.id] = 1; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { r.set(x, y, T.AIR); debris(x * TILE + 8, y * TILE + 6, 4, ['#353558', '#4c4f76', '#6a7095']); }
   bareStair(r); eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
+}
+// The heel (src/player.js): what his boot strikes, and whether it gave him something to spring off. Half a blow of his arm; a foe he has just come off is struck
+// again only after a third of a second, and each spring off the same one without touching the ground strikes it more lightly, so nobody is trodden to death.
+export function heelHit(p) {
+  const x0 = p.x + (p.face > 0 ? -6 : -20), x1 = x0 + 26, y0 = p.y - 20, y1 = p.y + 5; let hit = null;
+  for (const z of foes()) {
+    if (z.dead || z.dying || z.untargetable || z.asleep || z.state === 'death' || (z.heelT || 0) > G.tick) continue;
+    const b = z.fam ? fbox(z) : [z.x - (z.hw || 8), z.y - (z.h || 40), (z.hw || 8) * 2, z.h || 40]; if (x1 < b[0] || x0 > b[0] + b[2] || y1 < b[1] || y0 > b[1] + b[3]) continue;
+    if (!hit || Math.abs(z.x - p.x) < Math.abs(hit.x - p.x)) hit = z;
+  }
+  if (!hit) return false;
+  if (p.heelOn !== hit || p.heelAir !== p.airT0) { p.heelOn = hit; p.heelN = 0; p.heelAir = p.airT0; } const n = p.heelN++;
+  hit.heelT = G.tick + 20; if (!hit.boss) hit.touchT = Math.max(hit.touchT || 0, G.tick + 24); spawnFx('dust', p.x + p.face * 10, p.y, { front: true }); sfx('thud');
+  smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
 dropWith(drop);
@@ -283,7 +298,7 @@ function updateProps() {
     if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true }; else G.msg.t = Math.min(G.msg.t, 40); G.msg.near = G.tick; }
     if (e.type === 'seal' && e.needs && flag(e.needs)) continue;
     if (e.type === 'bar') { updateBar(e, p); continue; }
-    if (e.type === 'vessel' && !e.taken) { if (e.t % 30 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 10)); if (overlap(pb, [e.x - 8, e.y - 20, 16, 20])) { e.taken = true; G.save.opened.push(e.id); const s = G.save, life = e.what === 'life'; if (life) { s.hpMax += 10; s.hp = s.hpMax; } else { s.mpMax += 5; s.mp = s.mpMax; } const r = RELICS[e.what]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); storeSave(); } continue; }
+    if (e.type === 'vessel' && !e.taken) { if (e.t % 30 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 10)); if (overlap(pb, [e.x - 8, e.y - 20, 16, 20])) { e.taken = true; G.save.opened.push(e.id); const s = G.save, life = e.what === 'life'; if (life) { s.hpMax += VESSEL.life; s.hp = s.hpMax; } else { s.mpMax += VESSEL.mana; s.mp = s.mpMax; } const r = RELICS[e.what]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); storeSave(); } continue; }
     if (e.type === 'save' || e.type === 'warp') { updateShrine(e, p); continue; }   // the Heartfont and the Wayring (src/shrines.js)
     if (e.type === 'bridge') { updateBridge(e, p); continue; }
     if (e.type === 'seal' && Math.abs(p.x - e.x) < 26 && p.y > e.y - 96 && p.y < e.y + 30) { const side = p.x < e.x ? -1 : 1; if (Math.abs(p.x - e.x) < 16) { p.x = e.x + side * 16; p.vx = 0; } if (!G.msg || G.msg.text !== e.text) { G.msg = { text: e.text, t: 0, x: e.x, y: p.y }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
@@ -294,7 +309,7 @@ function updateProps() {
     if (d.t > 14 && overlap(pb, [d.x - 7, d.y - 14, 14, 14])) {
       d.dead = true; const s = G.save;
       if (d.type === 'coin') { s.gold += d.v; sfx('coin'); number(d.x, d.y - 12, '+' + d.v, '#f7d564'); }
-      else if (d.type === 'vial') { s.vials++; sfx('vial'); found({ vial: true }); }
+      else if (d.type === 'vial') draughtFound(d.x, d.y);
       else if (d.type === 'weapon') grant(d.item);                                  // any thing that can be owned: a weapon, a ring, a spell, a familiar
     }
     if (d.type !== 'weapon' && d.t > 600) d.dead = true;
@@ -349,8 +364,8 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
   const r = G.room, S = (G.slots = zoneSlots(r));
-  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
- sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
+  for (const s of r.spawns || []) { if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+ sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.face ? { ...s.opt, face: s.face } : s.opt, e: null, wait: 0, armed: true }); }
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }
 // The places the seed stands foes along a room's zones, the same every visit: G.room must be r (its floors are read).
@@ -481,7 +496,7 @@ function hitZombie(z, a, p) {
   }
   if (z.hp <= 0) {
     if (z.boss) bossDown(z);
-    z.zone.alive--; G.save.kills++; if (!z.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100))); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (!z.noSpoils && Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (!z.noSpoils && Math.random() < 0.06) drop('vial', z.x, z.y - 24);
+    z.zone.alive--; G.save.kills++; if (!z.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100)), z.lv || 0); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (!z.noSpoils && Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (!z.noSpoils && Math.random() < 0.06) drop('vial', z.x, z.y - 24);
     { const it = !z.noSpoils && loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }   // (a scenario's own leave nothing)
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
     const fall = gore(z, a.id && WEAPONS[a.id].kind === 'crush' ? 'heavy' : a.cls === 'whip' || a.cls === 'throw' ? 'slash' : a.cls === 'shoot' ? 'stab' : a.cls, dir, { crit, hy });   // a mace does not take heads off cleanly: it breaks the whole thing
@@ -606,8 +621,8 @@ function updateZombies() {
       if (Math.abs(dx) > 420 && !z.boss && !z.slot && !z.scen) { z.dead = true; z.zone.alive--; }
     }
     if (!/^(rise|attack|climb|fall)$/.test(z.state)) F.separate(z, 24);   if (!/^(rise|attack|climb|fall|brace)$/.test(z.state) && Math.abs(p.y - z.y) < 30 && Math.abs(z.x - p.x) < st.hw + 8) F.nudge(z, (Math.sign(z.x - p.x) || -z.face) * 1.2);   // never stands inside him   // a horde fans out rather than stacking on one pixel
-    // touching the dead hurts, but less than being struck
-    if (!/^(rise|hurt|climb|fall)$/.test(z.state) && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
+    // touching the dead hurts, but less than being struck; not while one turns, reels or gets its arms back under it after a blow (his opening)
+    if (!/^(rise|hurt|climb|fall|turn)$/.test(z.state) && !(z.recover > 0) && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
   }
   G.enemies = G.enemies.filter((z) => !z.dead);
 }

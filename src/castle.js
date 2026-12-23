@@ -19,7 +19,9 @@ import { stairKit, unladder, throughHatches } from './stairs.js';   // stairs fo
 import { placePortent } from './portent_sites.js';
 import { placeProcession } from './foes/procession_roster.js';
 import { placeVigil } from './foes/vigil_roster.js';
+import { layGrid, encounter, bookRoom } from './encounters/index.js';   // who stands in each room, and what moves in it, written by hand
 import { garrison } from './garrison.js';   // the standing garrison of a hand-built room, behind the foes its design names
+import { applyScen } from './scenbook.js';   // which rooms spring what on him, laid over their areas' own
 import { applyEdits } from './roomedits.js';   // the room editor's changes, laid over a room once it is built
 import { fitGallery, hasGallery, plateHands } from './areas/galleries.js';
 import { DESIGNED, PLANS } from './areas/index.js';   // areas whose rooms are laid out by hand (src/areas/<area>.js)
@@ -131,12 +133,13 @@ export class CastleRoom extends Room {
   }
   at(x, y) { if (!this.built) this.build(); return x < 0 || x >= this.w ? T.SOLID : y < 0 || y >= this.h ? this.past ? this.past.get(y * 4096 + x) || T.AIR : T.AIR : this.g[y * this.w + x]; }
   get start() { const d = this.links.find((l) => l.dir === 'E' || l.dir === 'W'); const j = d ? d.j : this.ch - 1; return [(d && d.dir === 'E' ? this.w - 3 : 3) * TILE, (j * CH + (d ? d.f : FL)) * TILE]; }
-  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || DESIGNED[this.area] || buildRoom)(this); fitGallery(this); unladder(this); throughHatches(this); clearSwings(this); garrison(this); placePortent(this); placeVigil(this); placeProcession(this); applyEdits(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way; candles are stood clear of the doors (src/doorkinds.js); then what the room editor changed (src/roomedits.js)
+  build() { this.built = true; this.g = new Uint8Array(this.w * this.h).fill(T.SOLID); this.bm = new Uint8Array(this.w * this.h); ((AREA[this.area] && AREA[this.area].build) || DESIGNED[this.area] || buildRoom)(this); applyScen(this); layGrid(this); fitGallery(this); unladder(this); throughHatches(this); clearSwings(this); if (!encounter(this)) garrison(this); placePortent(this); placeVigil(this); placeProcession(this); applyEdits(this); }   // a land of its own (src/phobos.js...) may lay out its rooms its own way; candles are stood clear of the doors (src/doorkinds.js); then what the room editor changed (src/roomedits.js)
 }
 
 // the map grid: which room holds each cell (shared by every land, so none overlaps another)
 export const occ = new Map(), K = (x, y) => x + ',' + y;
 for (const [id, x, y, w, h] of [['road', 0, 1, 6, 1], ['hall', 6, 0, 4, 2]]) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) occ.set(K(x + i, y + j), id);
+for (const id of ['road', 'hall', 'library']) bookRoom(ROOMS[id]);
 export const cellsOf = (r) => { const c = []; for (let j = 0; j < r.ch; j++) for (let i = 0; i < r.cw; i++) c.push([r.mapX + i, r.mapY + j]); return c; };
 export const fits = (x, y, w, h, ok) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (occ.has(K(x + i, y + j)) || !ok(x + i, y + j)) return false; return true; };
 let serial = 0;

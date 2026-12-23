@@ -195,7 +195,7 @@ function belfry(e, F) {
 
 export default {
   area: 'hall', id: 'hall', name: 'The Gatewarden',
-  hp: 520, atk: 12, def: 0, xp: 90, gold: [6, 12], w: 20, h: 140, armour: true, touch: 0, weak: ['crush', 'storm'], bloodless: true, bits: PLATE,
+  hp: 450, atk: 12, def: 0, xp: 90, gold: [6, 12], w: 20, h: 140, armour: true, touch: 0, weak: ['crush', 'storm'], bloodless: true, bits: PLATE,
   field: { room: 'hall', x0: 14, x1: 57, x: 32.5, y: 27 },
 
   init(e, F) {

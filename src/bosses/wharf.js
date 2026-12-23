@@ -36,7 +36,7 @@ const STEP = 12.95, CLANKS = 3, STAGE = 144, HANG = 40 * TT;   // how far it goe
 
 export default lean({
   area: 'wharf', id: 'wharf', name: 'The Slough Hermit', remains: true, outdoor: true,
-  hp: 560, atk: 7, def: 2, xp: 380, gold: [100, 180], w: 90, h: 170, armour: true, touch: 0,
+  hp: 650, atk: 10, def: 2, xp: 380, gold: [100, 180], w: 90, h: 170, armour: true, touch: 0,
   weak: ['crush'], resist: ['ice'], immune: [],
 
   arena(r, A) {

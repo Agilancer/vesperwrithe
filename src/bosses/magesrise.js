@@ -37,7 +37,7 @@ const col = (e) => (e.ph === 2 ? 'r' : 'c'), { abs, cos, sin, PI, round, max, mi
 
 export default lean({
   area: 'magesrise', id: 'magesrise', name: 'The Wardwright', remains: true, outdoor: true,
-  hp: 430, atk: 8, def: 1, xp: 430, gold: [70, 120], w: 34, h: 240, armour: true, touch: 0,
+  hp: 640, atk: 11, def: 1, xp: 430, gold: [70, 120], w: 34, h: 240, armour: true, touch: 0,
   weak: ['dark'], resist: ['holy'], immune: [],
 
   // what is laid here are the ledges of the Drawing Floor, four stones of it that the wards hold up

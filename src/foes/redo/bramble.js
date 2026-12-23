@@ -34,7 +34,8 @@ export default {
         if (--e.cd <= 0 && ad > 24 && ad < 80 && dx * e.face > 0) { e.hurt = SQUAT; go(e, 'gather', F, 'attack'); }
         return;
       }
-      case 'gather': if (F.done(e)) { e.hurt = ROUND; e.cd = F.irnd(60, 100); F.jump(e, 3.6, F.clamp(dx / 26, -2.8, 2.8)); F.sfx('jump'); go(e, 'roll', F, 'hop'); } return;
+      case 'gather': if (F.done(e)) { e.hurt = ROUND; e.cd = F.irnd(60, 100); F.jump(e, 3.6, F.clamp(dx / 26, -2.8, 2.8)); F.sfx('jump'); go(e, 'spring', F, 'hop'); } return;
+      case 'spring': if (e.ground && e.tm > 2) { e.up = true; e.state = 'roll'; } return;   // (at him, through the air)
       case 'rev':   // it turns faster, all but on the spot, until the wheel stands where the spin begins (22 ticks at most), so it is never seen to jump round
         if (i < 2 || i === 13 || e.anim !== 'idle' || e.tm > 30) { go(e, 'wind', F, 'wind'); return; } e.at++; F.walk(e, 0.6, true); return;
       case 'wind':

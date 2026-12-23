@@ -5,7 +5,7 @@
 //   dive    seldom: it shuts its wings together over its back and hangs nose down for twenty-eight ticks, then comes
 //           through where he stood. Walk on, either way, or strike it as it comes. It hangs open and slow for a moment after
 //   guard   seldom, at the sound of his swing: it shuts its wings over itself, four eyes wide open. A light blow is turned,
-//           and the powder bursts off them at him, once (stand back from it). Fire, or a heavy blow, knocks it open and leaves it
+//           and twenty ticks after the powder bursts off them at him, once (stand back from it). Fire, or a heavy blow, knocks it open and leaves it
 //           dazed; and it opens by itself fifty-two ticks after it shut, whatever has landed on it
 import { go, FR, twoBoxes, hears, breaks, drop } from './_insects.js';
 const SCALE = FR('moth', 'scale', 8), HURT = [-16, -56, 16, -18], TCH = [-10, -46, 10, -20];
@@ -26,7 +26,7 @@ export default {
       const far = Math.abs(e.x - (p.x + e.side * 46)) > 50, u = e.t * 0.03 + (e.ph8 ?? (e.ph8 = F.rnd(0, 6)));
       if (far) F.fly(e, p.x + e.side * 46, p.y - 100, 0.07, 1.5); else F.fly(e, p.x + e.side * 46 + Math.sin(u) * 30, p.y - 72 + Math.sin(u * 2) * 12, 0.05, 1);   // (twenty lower than it was: the old box hung that far under the moth that was drawn; now a leaping blade finds the body itself there)
       e.face = far && Math.abs(e.vx) > 0.4 ? Math.sign(e.vx) : Math.abs(dx) > 10 ? Math.sign(dx) : e.face; F.anim(e, 'idle');
-      if (hears(e, F, 96, 0.5)) { e.guardCd = F.irnd(320, 460); e.burst = false; F.face(e); go(e, 'guard', F, 'guard'); F.sfx('tick'); return; }
+      if (hears(e, F, 96, 0.5)) { e.guardCd = F.irnd(320, 460); e.burst = false; e.shed = 0; F.face(e); go(e, 'guard', F, 'guard'); F.sfx('tick'); return; }
       if (--e.cd <= 0 && !far && Math.abs(dx) < 90 && F.seen(e, -10)) {
         if (!F.claimToken(e, 1, 160, 'ranged')) { e.cd = F.irnd(16, 30); return; }
         e.fired = false; e.n = 0;
@@ -71,7 +71,8 @@ export default {
       if (F.done(e)) { const x = e.ax - e.x, y = e.ay - (e.y - 26), d = Math.hypot(x, y) || 1; e.vx = (x / d) * 3.6; e.vy = (y / d) * 3.6; e.fired = false; F.trail(e, 30); go(e, 'dive', F, 'dive'); F.sfx('dash'); }
       return;
     }
-    if (s === 'guard') { if (e.tm >= 52) free(e, F, 40, 80); else if (e.anim === 'puff') { if (F.done(e)) { F.anim(e, 'guard', true); e.at = 14; } } else if (F.done(e)) free(e, F, 40, 80); return; }
+    if (s === 'guard') { if (e.burst && e.shed && e.tm >= e.shed) { e.shed = 0; const s = Math.sign(F.p.x - e.x) || e.face; puff(e, F, e.x + s * 14, e.y - 36, s * 1.1, 0.35, 40, { dmg: Math.ceil(F.st(e).atk * 0.6) }); puff(e, F, e.x + s * 8, e.y - 22, s * 0.5, 0.7, 40, { dmg: Math.ceil(F.st(e).atk * 0.6) }); F.sfx('cast'); }
+      if (e.tm >= 52) free(e, F, 40, 80); else if (e.anim === 'puff') { if (F.done(e)) { F.anim(e, 'guard', true); e.at = 14; } } else if (F.done(e)) free(e, F, 40, 80); return; }
     if (s === 'daze') { e.vy = Math.min(e.vy + 0.05, 0.5); if (F.done(e)) free(e, F, 50, 90); return; }
     go(e, 'hover', F, 'idle');
   },
@@ -80,7 +81,7 @@ export default {
     if (e.state === 'guard' && a) {
       if (!breaks(a) && a.el !== 'fire') {
         e.vx = (Math.sign(e.x - F.p.x) || 1) * 1.4; F.anim(e, 'puff', true);
-        if (!e.burst) { e.burst = true; const s = Math.sign(F.p.x - e.x) || e.face; puff(e, F, e.x + s * 14, e.y - 36, s * 1.1, 0.35, 40, { dmg: Math.ceil(F.st(e).atk * 0.6) }); puff(e, F, e.x + s * 8, e.y - 22, s * 0.5, 0.7, 40, { dmg: Math.ceil(F.st(e).atk * 0.6) }); F.sfx('cast'); }
+        if (!e.burst) { e.burst = true; e.shed = e.tm + 20; F.telegraph(e, 'glint', 20, { hold: false, tip: [0, -50] }); }
         return false;
       }
       e.harmless = true; F.releaseToken(e); go(e, 'daze', F, 'daze'); return true;
