@@ -4,6 +4,7 @@
 // (fire one way, frost the other), a cyclops's head and its gaze, a plaster cherub, a dead king who throws his crown,
 // and a marble bust that knocks itself over and rolls. A family module (contract: top of src/foes.js); art:
 // tools/art/foes/heads.mjs -> foe_heads.
+import { begin as score, playing } from './_beats.js';
 import { play, stride, blow, loosed, fr, lob, missile, puffAt, near, keepAt, pace, family, glow, drawBlink, fxOf } from './_dead.js';
 
 const STONE = ['#293533', '#49594f', '#71836f', '#a1af93'], BONE = ['#2a1b2c', '#584456', '#8f7c7c', '#c5b59a'], BRONZE = ['#2b1919', '#48291c', '#6b4421', '#b58d3e'], MARBLE = ['#393a56', '#6f758c', '#b8bec8', '#dfe1dc'];
@@ -11,7 +12,7 @@ const AIR = { fly: true, spawn: 'air' };
 const K = {
   gorgon: { name: "Gorgon's Head", areas: ['chapel', 'mirrors', 'spire', 'observatory', 'clock', 'cloister'], hp: 6, atk: 7, def: 0, xp: 5, gold: [0, 3], w: 7, h: 22, fly: true, ghost: true, spawn: 'wave', bloodless: true, bits: STONE, weak: ['holy', 'crush'], resist: ['thrust', 'stab'] },
   emberskull: { name: 'Burning Skull', flame: { rate: 0.35, embers: 0.05, at: [[0, -27, 4], [3, -29, 2]] }, areas: ['ossuary', 'oubliette', 'armoury', 'keep', 'clock'], hp: 12, atk: 9, def: 0, xp: 9, gold: [1, 5], w: 7, h: 22, ...AIR, bloodless: true, bits: BONE, weak: ['ice', 'holy', 'crush'], resist: ['fire'] },
-  wailmask: { name: 'Weeping Mask', areas: ['mirrors', 'chapel', 'stacks', 'observatory'], hp: 14, atk: 8, def: 0, xp: 10, gold: [2, 7], w: 8, h: 22, ...AIR, ghost: true, bloodless: true, bits: ['#534b65', '#8d859b', '#ede7e4', '#fdfaf2'], weak: ['crush', 'holy'], resist: ['dark'] },
+  wailmask: { name: 'Weeping Mask', turns: false, areas: ['mirrors', 'chapel', 'stacks', 'observatory'], hp: 14, atk: 8, def: 0, xp: 10, gold: [2, 7], w: 8, h: 22, ...AIR, ghost: true, bloodless: true, bits: ['#534b65', '#8d859b', '#ede7e4', '#fdfaf2'], weak: ['crush', 'holy'], resist: ['dark'] },
   bellhead: { name: 'Bell-Head', areas: ['chapel', 'clock', 'spire', 'cloister'], hp: 30, atk: 10, def: 2, xp: 16, gold: [3, 10], w: 10, h: 28, ...AIR, bloodless: true, bits: BRONZE, weak: ['crush', 'storm'], resist: ['slash', 'thrust', 'stab'] },
   spithead: { name: 'Bloated Head', areas: ['oubliette', 'ossuary', 'undercroft', 'stacks'], hp: 18, atk: 8, def: 0, xp: 11, gold: [1, 6], w: 10, h: 28, ...AIR, bits: ['#2a4240', '#466656', '#6c8a68', '#93a67e'], weak: ['slash', 'fire', 'thrust'], resist: ['crush'] },
   chatterskull: { name: 'Chattering Skull', areas: ['ossuary', 'oubliette', 'cloister', 'chapel', 'clock'], hp: 8, atk: 6, def: 0, xp: 6, gold: [0, 3], w: 6, h: 14, spawn: 'edge', bloodless: true, bits: BONE, weak: ['crush', 'holy'] },
@@ -60,14 +61,18 @@ AI.emberskull = (e, F) => {
 const SKULL = [-8, -22, 18, 20];
 
 // hangs up over his head, out of reach of a plain swing; its eyes fill and the tears of blood fall on you
+// twice it weeps over him; then it comes down before his face, and opens its mouth, and goes through him wailing
+const WAIL = [['gape', 'weep', 34, { f: 2, tell: 'heavy', go: (e, F, t) => { const p = F.p, s = Math.sign(e.x - p.x) || 1; if (t < 22) F.fly(e, p.x + s * 84, p.y - 14, 0.2, 3); else { e.vx = e.vy = 0; } F.face(e); } }],
+  ['wail', 'weep', 52, { f: 3, firm: 1, hit: [-10, -22, 22, 22], in: (e, F) => { F.sfx('groan'); F.trail(e, 50); }, go: (e) => { e.vx = 0; e.vy = 0; e.x += e.face * 3.4; } }], ['spent', 'hurt', 44, { f: 1, go: (e, F) => { e.vx *= 0.9; e.vy = 0.1; F.move(e); } }]];
 AI.wailmask = (e, F) => {
+  if (playing(e, F)) return; if (e.state === 'idle' && e.anim !== 'idle' && e.anim !== 'walk') play(e, F, 'idle');
   if (e.state === 'weep') {
     stop(e, 0.8); const q = loosed(e, F);
     if (q) { for (let i = -1; i <= 1; i++) missile(e, F, 'tear', { x: q[0] + i * 4, y: q[1], vx: i * 0.35 + F.p.vx * 0.3, vy: 0.4, g: 0.12, r: 3, life: 160, dmg: Math.ceil(F.st(e).atk * 0.8) }); F.sfx('groan'); }
     return void done(e, F, 70, 120);
   }
   e.cd--; const p = F.p; F.fly(e, p.x + Math.sin(e.t * 0.03) * 30, p.y - 68 + Math.sin(e.t * 0.07) * 3, 0.05, 1.1); play(e, F, 'idle'); F.face(e);
-  if (e.cd <= 0 && Math.abs(F.dx(e)) < 30) { e.state = 'weep'; play(e, F, 'weep'); }
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 13) { if ((e.n = (e.n || 0) + 1) % 3 === 0 && score(e, F, WAIL)) { e.cd = 40; return; } e.state = 'weep'; play(e, F, 'weep'); }
 };
 
 // comes on swinging; swings far back and tolls, and the ring of it goes out and hurts where it passes
@@ -90,7 +95,8 @@ function ring(s, F) {
 AI.spithead = (e, F) => {
   if (e.state === 'spit') {
     stop(e, 0.8); const q = loosed(e, F);
-    if (q) { const p = F.p, t = 40, [vx, vy] = lob(q[0], q[1], p.x + p.vx * 20, p.y - 4, t, 0.14); const s = missile(e, F, 'bile', { x: q[0], y: q[1], vx: F.clamp(vx, -3.2, 3.2), vy, g: 0.14, r: 4, life: 180 }); s.onEnd = pool; s.src = e; F.sfx('squelch'); }
+    if (q && (e.n = (e.n || 0) + 1) % 2 === 0) { const [vx, vy] = aim(e, F, q[0], q[1], 3.4, 34); missile(e, F, 'bile', { x: q[0], y: q[1], vx, vy, r: 5, life: 110, parry: true }); F.sfx('squelch'); }   // one in the air, and one straight at his face: duck
+    else if (q) { const p = F.p, t = 40, [vx, vy] = lob(q[0], q[1], p.x + p.vx * 20, p.y - 4, t, 0.14); const s = missile(e, F, 'bile', { x: q[0], y: q[1], vx: F.clamp(vx, -3.2, 3.2), vy, g: 0.14, r: 4, life: 180 }); s.onEnd = pool; s.src = e; F.sfx('squelch'); }
     return void done(e, F, 100, 150);
   }
   e.cd--; hover(e, F, 110, 46, 0.04, 0.9);

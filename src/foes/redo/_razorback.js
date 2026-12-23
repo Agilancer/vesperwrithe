@@ -28,7 +28,7 @@ export const razorback = (kind, B, stats = {}) => {
     if (go) { if (Math.abs(F.dx(e)) > 38) F.step(e, e.face * go); else { let k = i; while (an.go[k]) k++; e.at = an.dur.slice(0, k).reduce((a, b) => a + b, 0); return; } }   // close enough: it does not tread on the spot, the steps are left out
     if (e.eventFrame === i) return; e.eventFrame = i; const ev = an.ev && an.ev[i]; if (!ev) return;
     const [px, py] = an.pt[i], x = e.x + e.face * px, y = e.y + py;
-    if (ev === 'windup') { if (e.state === B.own.name) F.telegraph(e, 'heavy', B.own.tell, { hold: false }); else F.telegraph(e, 'heavy', e.frenzy ? 12 : 20); }
+    if (ev === 'windup') { if (e.state === B.own.name) F.telegraph(e, 'heavy', B.own.tell, { hold: false }); else F.telegraph(e, 'heavy', (e.frenzy ? 12 : 20) + (e.state === 'slam' ? 8 : 0)); }
     else if (ev === 'slam') impact(e, F, x, y);
     else if (ev === 'pound') { F.shake(3); F.sfx('thud'); F.spawnFx('dust', x, y); }
     else if (ev === 'roar') { F.shake(3); if (F.seen(e, 20)) F.sfx('growl'); }
@@ -53,7 +53,7 @@ export const razorback = (kind, B, stats = {}) => {
         return;
       }
       if (e.state === 'fall') { if (e.ground) { play(e, F, 'land'); impact(e, F, e.x, e.y); } return; }
-      if (e.state !== 'idle' && e.state !== 'walk') { attack(e, F, an); if (!F.done(e)) return; e.cd = e.state === 'land' || e.state === 'roar' || e.state === B.guard.name ? 6 : e.state === B.own.name ? 30 : e.frenzy ? 9 : 24; play(e, F, 'idle'); return; }
+      if (e.state !== 'idle' && e.state !== 'walk') { attack(e, F, an); if (!F.done(e)) return; e.cd = e.state === 'land' || e.state === 'roar' || e.state === B.guard.name ? 6 : e.state === B.own.name ? 30 : e.frenzy ? 18 : 32; play(e, F, 'idle'); return; }
       if (F.p.dead || dx > 360 || Math.abs(dy) > 96) { if (e.state === 'walk') play(e, F, 'idle'); return; }
       F.face(e); if (!e.ground) return;
       if (!e.frenzy && e.hp <= e.hpMax * 0.5) { e.frenzy = true; play(e, F, 'roar'); F.sfx('thud'); return; }

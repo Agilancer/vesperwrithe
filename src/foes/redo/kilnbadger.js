@@ -22,10 +22,11 @@ const base = folk('kilnbadger', {
   ghost: (e, F) => e.state === 'under' || (e.state === 'rise' && F.frame(e) < 5),
   free(e, F) {
     const adx = Math.abs(F.dx(e)), r = reach(e, F, 'attack') - 4;
-    if (e.gcd <= 0 && e.cd > 40 && adx < 66 && level(e, F, 30)) { F.face(e); if (play(e, F, 'brace')) { e.face = -e.face; e.gcd = F.irnd(320, 460); return; } }
-    if (e.ncd <= 0 && e.cd <= 16 && adx > 50 && adx < 170 && level(e, F, 30, 12) && F.seen(e) && ground(e, F, e.x) && way(e, F, F.dx(e)) >= Math.min(40, adx - 8) && F.claimToken(e, 1, 190, 'melee')) { F.face(e); if (play(e, F, 'dig')) { e.pit = [e.x, e.y]; e.ncd = F.irnd(400, 560); e.cd = 210; return; } }
+    if (e.gcd <= 0 && e.cd > 40 && e.did && adx < 66 && level(e, F, 30)) { F.face(e); if (play(e, F, 'brace')) { e.face = -e.face; e.gcd = F.irnd(320, 460); return; } }
+    if (e.ncd <= 0 && e.cd <= 16 && !F.pressed(e) && adx > 50 && adx < 170 && level(e, F, 30, 12) && F.seen(e) && ground(e, F, e.x) && way(e, F, F.dx(e)) >= Math.min(40, adx - 8) && F.claimToken(e, 1, 190, 'melee')) { F.face(e); if (play(e, F, 'dig')) { e.pit = [e.x, e.y]; e.ncd = F.irnd(400, 560); e.cd = 210; return; } }
+    if (e.cd <= 0 && F.pressed(e) && adx <= r + 26 && level(e, F, 24)) { F.face(e); if (play(e, F, 'attack')) { e.cd = 125; return; } }   // he runs at it: the jaws are open before he is there
     if (close(e, F, r - 4)) return; e.want = 0; F.face(e);
-    if (e.cd <= 0 && adx <= r + 7 && level(e, F, 24) && F.seen(e) && play(e, F, 'attack')) e.cd = 125;
+    if (e.cd <= 0 && adx <= r + 7 && level(e, F, 24) && F.seen(e) && play(e, F, 'attack')) e.cd = F.irnd(70, 110);
   },
   dig(e, F) { if (F.done(e)) { force(e, F, 'under'); e.dgT = 48; e.trk = 0; } },
   // under the floor: toward him, as far as the ground is whole, and no longer than it can hold its breath

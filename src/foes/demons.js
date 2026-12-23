@@ -2,6 +2,7 @@
 // knights of the pit, its temptress, and the fiends that are mostly fire.
 // A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/demons.mjs -> atlas foe_demons.
 import { family, play, go, since, once, active, from, blow, missile, lob, at, warned, toward, away, near, hover, brake, onHit, fromFront } from './_elements.js';
+import { begin, landed, runs, scored } from './_beats.js';
 
 // the pit's own fire does not burn them; ice and the holy do
 const PIT = { weak: ['ice', 'holy'], immune: ['fire'] };
@@ -32,7 +33,15 @@ const swat = (e, a, F) => {
   e.swatT = e.t + 120; e.cd = 0; e.far = 1; F.sfx('tick'); F.spawnFx('spark', e.x + e.face * 18, e.y - 52); return true;
 };
 
-export default family('demons', 'The Infernal', {
+// ---- moves written as scores (_beats.js)
+const KNEEL = [['stuck', 'attack', 46, { f: 7 }]];   // the greatsword is in the floor and he on one knee over it
+const BURN = [['bristle', 'crouch', 28, { f: 0, tell: 'heavy', face: 1 }], runs('burn', 'move', 44, 3.5, { hit: [-6, -24, 32, 24], past: 66, go: (e, F, t) => { if (t % 5 === 0) F.spawnFx('flame', e.x - e.face * 12, e.y - 2); } }), ['skid', 'land', 10, { f: 1 }]];
+const HORNED = [['dazed', 'hurt', 72, { f: 1 }]];   // its horns are in the wall
+const BEAR = [['lean', 'sweep', 22, { f: 1, tell: 'glint', face: 1 }], runs('bear', 'move', 30, 3, { past: -72 })];   // the tall one can cross a floor when it cares to, and swings as it arrives
+const WRAP = [['spent', 'sweep', 58, { f: 6 }]];   // twice, and it must gather all that chain in again
+const CRASHED = [['stuck', 'land', 50, { f: 1 }]];
+
+export default family('demons', 'The Infernal', scored({
   imp: {
     name: 'Imp', areas: ['lab', 'keep', 'spire', 'foundry'], hp: 12, atk: 7, def: 0, xp: 8, gold: [1, 4], w: 7, h: 18, fly: true, spawn: 'air', first: 'move', rest: 'move', touch: 0.4, ...PIT, resist: ['dark'],
     shots: { hellball: { n: 2, angles: true, dur: 3 } },
@@ -47,7 +56,7 @@ export default family('demons', 'The Infernal', {
     hurtThink: (e) => brake(e, 0.9),
   },
   hellknight: {
-    name: 'Hell Knight', areas: ['keep', 'spire'], hp: 64, atk: 16, def: 4, xp: 36, gold: [6, 16], w: 13, h: 76, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, weak: ['holy', 'ice', 'crush'], resist: ['fire', 'dark', 'slash', 'stab'],
+    name: 'Hell Knight', areas: ['keep', 'spire'], pay: 0.8, hp: 27, atk: 16, def: 4, xp: 36, gold: [6, 16], w: 13, h: 76, spawn: 'edge', armour: true, touch: 0.5, rare: 0.4, weak: ['holy', 'ice', 'crush'], resist: ['fire', 'dark', 'slash', 'stab'],
     shots: { wave: { n: 4, dur: 3 } },
     // black plate on a body of coals; it does not flinch while it swings. The greatsword goes up behind the helm, comes
     // down in a full arc, and where it bites the floor a wave of fire runs on along it
@@ -63,7 +72,8 @@ export default family('demons', 'The Infernal', {
       if (e.state === 'attack') {
         blow(e, F);
         if (once(e, F) === 0) { e.far = 0; F.sfx('swingHeavy'); F.shake(5); const x = e.x + e.face * Math.round(66 * HK); crawl(e, F, 'wave', x, e.face * 2.6, { up: 12, r: 8, life: 90 }); F.debris(x, e.y - 4, 6, ['#1c1222', '#3a2030', '#f47a18', '#ffd84a']); }
-        done(e, F, 90); return;
+        // under half his life he does not kneel after the first: it is dragged straight up again behind the helm, and only then
+        if (F.done(e)) { if (!e.twice && e.hp < e.hpMax * 0.5 && dx < 80 * HK && level(e, F, 40)) { e.twice = 1; F.face(e); go(e, F, 'attack'); F.telegraph(e, 'heavy', 28, { hold: false }); return; } e.twice = 0; go(e, F, 'idle'); e.cd = 74; begin(e, F, KNEEL); } return;
       }
       if (e.cd <= 0 && dx < 64 * HK && level(e, F, 40)) { F.face(e); return go(e, F, 'attack'); }
       if (e.cd <= 0 && dx > 84 * HK && dx < 190 && level(e, F, 24) && F.seen(e) && e.t >= (e.strT || 0) && F.rnd() < 0.04) { F.face(e); go(e, F, 'onrush', 'attack'); e.at = frameAt(e, F, 2); e.strode = 0; e.strT = e.t + 360; F.telegraph(e, 'heavy', 24, { tip: [5, -83, 60, 39] }); return; }
@@ -85,12 +95,12 @@ export default family('demons', 'The Infernal', {
         done(e, F, 100); return;
       }
       if (e.state === 'rush') {
-        blow(e, F); const f = F.frame(e);
-        if (f >= 2 && f <= 5) { if (!F.walk(e, 3.2)) { F.shake(5); F.sfx('thud'); go(e, F, 'idle'); e.cd = 90; return; } if (e.t % 8 === 0) F.spawnFx('dust', e.x - e.face * 12, e.y, { front: false }); }
+        blow(e, F); const f = F.frame(e); if (f === 1 && (e.paw = (e.paw || 0) + 1) < 20) { e.at--; if (e.paw % 6 === 0) F.spawnFx('dust', e.x - e.face * 12, e.y); return; } if (f > 1) e.paw = 0;
+        if (f >= 2 && f <= 5) { if (!F.walk(e, 3.2)) { F.shake(5); F.sfx('thud'); go(e, F, 'idle'); e.cd = 40; begin(e, F, HORNED); return; } if (e.t % 8 === 0) F.spawnFx('dust', e.x - e.face * 12, e.y, { front: false }); }
         done(e, F, 110); return;
       }
       if (e.cd <= 0 && near(e, F, 62, 34)) { F.face(e); F.sfx('groan'); return go(e, F, 'attack'); }
-      if (e.cd <= 0 && dx > 90 && dx < 220 && level(e, F, 24) && F.seen(e)) { F.face(e); F.sfx('groan'); return go(e, F, 'rush'); }
+      if (e.cd <= 0 && dx > 90 && dx < 220 && level(e, F, 24) && F.seen(e)) { F.face(e); F.sfx('groan'); F.telegraph(e, 'heavy', 34, { hold: false }); return go(e, F, 'rush'); }
       stroll(e, F, 50);
     },
   },
@@ -163,7 +173,7 @@ export default family('demons', 'The Infernal', {
     // a little grown man out of a jar, all head, with a shard of the jar for a knife. It sidles up, stabs twice, and hops
     // back out of reach
     think(e, F) {
-      if (e.state === 'attack') { blow(e, F); if (once(e, F) >= 0) F.sfx('stab'); if (F.done(e)) { F.jump(e, 2.6, -e.face * 1.8); go(e, F, 'hop', 'idle'); e.cd = 60; } return; }
+      if (e.state === 'attack') { if (F.frame(e) === 1 && since(e) < 20) { e.at = 5; return; } blow(e, F); if (once(e, F) >= 0) F.sfx('stab'); if (F.done(e)) { F.jump(e, 2.6, -e.face * 1.8); go(e, F, 'hop', 'idle'); e.cd = 60; } return; }
       if (e.state === 'hop') { if (e.ground && since(e) > 4) go(e, F, 'idle'); return; }
       if (e.cd <= 0 && near(e, F, 34, 24)) { F.face(e); return go(e, F, 'attack'); }
       stroll(e, F, e.cd > 0 ? 60 : 26);
@@ -196,10 +206,13 @@ export default family('demons', 'The Infernal', {
     // a lean dog with a mane of fire. It runs him down, gathers itself, and leaps at his throat
     think(e, F) {
       const dx = Math.abs(F.dx(e));
-      if (e.state === 'crouch') { F.face(e); if (F.done(e)) { F.jump(e, 3.6, e.face * Math.min(3.4, Math.max(1.6, dx / 22))); go(e, F, 'air'); F.sfx('jump'); } return; }
+      if (e.state === 'crouch') { F.face(e); if (since(e) < 24) { e.at = 1; return; } if (F.done(e)) { F.jump(e, 3.6, e.face * Math.min(3.4, Math.max(1.6, dx / 22))); go(e, F, 'air'); F.sfx('jump'); } return; }
       if (e.state === 'air') { blow(e, F); if (e.ground && since(e) > 3) { go(e, F, 'land'); F.sfx('land'); } return; }
-      if (e.state === 'land') { done(e, F, 60); return; }
-      if (e.cd <= 0 && e.ground && dx > 36 && dx < 110 && level(e, F, 40)) { F.face(e); F.sfx('groan'); return go(e, F, 'crouch'); }
+      if (e.state === 'land') { done(e, F, e.ran ? 24 : 54); return; }
+      // first it goes clean through him along the floor, all fire (jump it); then it has turned and is at his throat; then it must blow a while
+      if (e.cd <= 0 && !e.ran && e.ground && dx > 40 && dx < 170 && level(e, F, 20) && F.seen(e) && begin(e, F, BURN)) { e.ran = 1; e.cd = 4; return; }
+      if (e.cd <= 0 && e.ground && dx < 120 && level(e, F, 40)) {   // (from under his feet too: it goes over him)
+        e.ran = 0; F.face(e); F.sfx('groan'); F.telegraph(e, 'glint', 22, { hold: false }); return go(e, F, 'crouch'); }
       if (e.state === 'idle' || e.state === 'move') { if (toward(e, F, e.cd > 0 && dx < 80 ? 0.6 : 2.4, 30)) { if (e.state !== 'move') go(e, F, 'move'); } else if (e.state !== 'idle') go(e, F, 'idle'); }
     },
   },
@@ -218,21 +231,24 @@ export default family('demons', 'The Infernal', {
     },
   },
   pitgargoyle: {
-    name: 'Pit Gargoyle', areas: ['keep', 'spire'], hp: 34, atk: 11, def: 3, xp: 22, gold: [2, 9], w: 10, h: 34, fly: true, spawn: 'place', touch: 0.5, bloodless: true, bits: ['#24202c', '#3c3846', '#5a5664', '#7e7a86'], weak: ['crush', 'heavy', 'holy', 'storm'], resist: ['slash', 'stab', 'fire', 'ice'],
+    name: 'Pit Gargoyle', areas: ['keep', 'spire'], hp: 26, atk: 11, def: 3, xp: 22, gold: [2, 9], w: 10, h: 34, fly: true, spawn: 'place', touch: 0.5, bloodless: true, bits: ['#24202c', '#3c3846', '#5a5664', '#7e7a86'], weak: ['crush', 'heavy', 'holy', 'storm'], resist: ['slash', 'stab', 'fire', 'ice'],
     // a stone thing among the stone things. It sits until he comes near; then the stone cracks off it and it beats up into
     // the air and stoops on him, again and again, and when it tires it settles and is stone. As stone only a heavy blow
     // tells: anything else glances off
     init(e, F) { e.state = 'perch'; e.harmless = true; e.home = e.y; },
     think(e, F) {
       const dx = Math.abs(F.dx(e));
-      if (e.state === 'perch') { e.harmless = true; e.vx = e.vy = 0; if (since(e) > 60 && dx < 120 && Math.abs(F.dy(e)) < 120 && F.seen(e)) { F.face(e); go(e, F, 'wake'); F.sfx('creak'); F.debris(e.x, e.y - 20, 6, ['#3c3846', '#5a5664', '#7e7a86']); } return; }
-      e.harmless = false;
+      if (e.state === 'perch') { e.harmless = true; e.vx = e.vy = 0; if (since(e) > 50 && dx < 190 && Math.abs(F.dy(e)) < 120 && F.seen(e)) { F.face(e); go(e, F, 'wake'); F.sfx('creak'); F.debris(e.x, e.y - 20, 6, ['#3c3846', '#5a5664', '#7e7a86']); } return; }
+      e.harmless = false; if (e.state === 'idle') go(e, F, 'move');
       if (e.state === 'wake') { if (F.done(e)) { go(e, F, 'move'); e.vy = -1.6; e.dives = 0; e.cd = 50; } return; }
       if (e.state === 'swoop') {
         blow(e, F); const [vx, vy] = at(e, F, e.x, e.y, 3.6, e.tx, e.ty); e.vx = vx; e.vy = vy; F.move(e);
-        if (e.y >= e.ty - 3 || since(e) > 60 || F.solid(e.x, e.y + 3)) { go(e, F, 'move'); e.vy = -2; e.cd = 70; e.dives++; }
+        if (e.y >= e.ty - 3 || since(e) > 60 || F.solid(e.x, e.y + 3)) {   // it goes into the floor up to the wrists: hit it while it tugs
+          const f = F.floorAt(e.x, e.y - 8, e.y + 24); e.dives++; e.cd = 44; e.vx = e.vy = 0; F.shake(3); F.sfx('thud'); F.spawnFx('dust', e.x - 10, f ?? e.y); F.spawnFx('dust', e.x + 10, f ?? e.y); go(e, F, 'move'); e.vy = -2; if (f !== null && begin(e, F, CRASHED)) { e.y = f; e.vy = 0; }
+        }
         return;
       }
+      if (e.state === 'aim') { brake(e, 0.7); F.move(e); if (since(e) > 28) { F.sfx('dash'); go(e, F, 'swoop'); } return; }
       if (e.state === 'land') { brake(e, 0.6); if (F.done(e)) { go(e, F, 'perch', 'idle'); e.vx = e.vy = 0; } return; }
       F.face(e);
       if (e.dives >= 3 && e.cd <= 20) { // down to the floor under it and still again
@@ -241,22 +257,23 @@ export default family('demons', 'The Infernal', {
         return;
       }
       hover(e, F, F.p.x - e.face * 70, F.p.y - 90, 0.07, 1.5);
-      if (e.cd <= 0 && F.seen(e) && Math.abs(F.dx(e)) < 120) { e.tx = F.p.x; e.ty = F.p.y - 6; F.sfx('dash'); go(e, F, 'swoop'); }
+      if (e.cd <= 0 && F.seen(e) && Math.abs(F.dx(e)) < 120) { e.tx = F.p.x + F.clamp((F.p.vx || 0) * 12, -30, 30); e.ty = F.p.y - 6; const f = F.floorAt(e.tx, F.p.y - 20, F.p.y + 60); F.rune(e.tx, f ?? F.p.y, 44, { w: 26 }); F.telegraph(e, 'heavy', 28, { hold: false }); go(e, F, 'aim', 'move'); }
     },
     hit: (e, dmg, a, F) => { if (e.state === 'perch' || e.state === 'wake' || e.state === 'land') { if (a.cls !== 'heavy' && a.cls !== 'crush') return false; if (e.state === 'perch') { go(e, F, 'wake'); return; } } return onHit(e, dmg, a, F); },
     hurtThink: (e) => brake(e, 0.88),
   },
   chainfiend: {
-    name: 'Chain Fiend', areas: ['keep', 'spire'], hp: 72, atk: 18, def: 3, xp: 42, gold: [6, 18], w: 13, h: 68, spawn: 'edge', armour: true, touch: 0.5, rare: 0.5, weak: ['holy', 'ice'], resist: ['dark', 'fire', 'slash'],
+    name: 'Chain Fiend', areas: ['keep', 'spire'], pay: 0.8, hp: 23, atk: 18, def: 3, xp: 42, gold: [6, 18], w: 13, h: 68, spawn: 'edge', armour: true, touch: 0.5, rare: 0.5, weak: ['holy', 'ice'], resist: ['dark', 'fire', 'slash'],
     // a gaoler of the pit, tall and slow, with a hook on a length of chain. Over the top it brings the hook down in front
     // of it; when he is close and on his feet it sweeps the chain along the floor, and he must jump it
     think(e, F) {
       const dx = Math.abs(F.dx(e));
-      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) { F.sfx('slam'); F.shake(6); F.spawnFx('dust', e.x + e.face * 70, e.y, { front: true }); } done(e, F, 100); return; }
-      if (e.state === 'sweep') { blow(e, F); if (once(e, F) === 0) F.sfx('swingHeavy'); done(e, F, 90); return; }
-      if (e.cd <= 0 && dx < 96 && level(e, F, 60)) { F.face(e); e.alt = !e.alt; return go(e, F, dx < 70 && F.p.onGround !== false && e.alt ? 'sweep' : 'attack'); }
+      if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) { F.sfx('slam'); F.shake(6); F.spawnFx('dust', e.x + e.face * 70, e.y, { front: true }); } if (F.done(e)) { go(e, F, 'idle'); e.cd = 26; if (++e.two >= 2) { e.two = 0; begin(e, F, WRAP); } } return; }
+      if (e.state === 'sweep') { if (F.frame(e) === 1 && since(e) < 20) { e.at = 9; return; } blow(e, F); if (once(e, F) === 0) F.sfx('swingHeavy'); if (F.done(e)) { go(e, F, 'idle'); e.cd = 26; if (++e.two >= 2) { e.two = 0; begin(e, F, WRAP); } } return; }
+      e.two = e.two || 0; if (e.cd <= 0 && dx > 104 && dx < 200 && e.t > (e.borne || 0) && level(e, F, 24) && F.seen(e) && begin(e, F, BEAR)) { e.cd = 2; e.borne = e.t + 170; return; }
+      if (e.cd <= 0 && dx < 96 && level(e, F, 60)) { F.face(e); e.alt = !e.alt; const s = F.p.onGround !== false && e.alt; F.telegraph(e, s ? 'glint' : 'heavy', 24, { hold: false }); return go(e, F, s ? 'sweep' : 'attack'); }
       stroll(e, F, 70);
     },
     hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { armoured: true, busy: 'sweep' }),
   },
-});
+}, onHit));

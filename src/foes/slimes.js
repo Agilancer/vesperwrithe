@@ -2,6 +2,7 @@
 // the vault drip, the sump puddle, quicksilver that bursts into beads and runs together again, the slag heap, the gel
 // cube, the ink blot, the gazing ooze.
 // A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/slimes.mjs -> atlas foe_slimes.
+import { begin, playing, firm, open, pays, flight, landed, runs, show as hold } from './_beats.js';
 const names = (b, n) => Array.from({ length: n }, (_, i) => b + '_' + i);
 const DROP = names('drop', 2), DSPLAT = names('dropsplat', 3), BUBBLE = names('bubble', 4), POP = names('pop', 3), BURN = names('burn', 3);
 const GLOB = names('glob', 8).map((a) => [a]), INK = names('inkdrop', 8).map((a) => [a]), ISPLAT = names('inksplat', 3), BOLT = names('bolt', 16).map((a) => [a]), SPRAY = names('spray', 3);
@@ -23,6 +24,28 @@ function burn(from, F, x, y, dmg, life = 110) {
 // the slime's three sizes: box half-width and height, the spring of its hop
 // box heights never under 20, so his low slash reaches the smallest
 const SW = [6, 9, 13], SH = [20, 20, 22], SPRING = [2.6, 3.2, 3.8];
+// ---- the moves written as scores (_beats.js)
+// the rot carpet: it humps itself up, held, and runs flat along the floor at his shins (jump it), and lies there spread thin
+const SURGE = [['swell', 'attack', 32, { f: 2, tell: 'heavy', face: 1 }], runs('surge', 'crawl', 36, 2.7, { hit: [-8, -13, 32, 13], past: 46 }), ['spent', 'idle', 46]];
+// the vault drip on the floor: gathers, springs, and is flat a while
+const HOPS = [['gather', 'jump', 24, { f: 0, tell: 'glint', face: 1 }], flight('spring', 'jump', 3.1, { rise: 1, fall: 2, hit: [-9, -20, 18, 20] }), landed('stuck', 'land', 28, { shake: 0, snd: 'squelch' })];
+// the tar: hauls itself off the floor whole and comes down on him, and is stuck to the flags
+const PLUNGE = [['gather', 'jump', 36, { f: 0, tell: 'heavy', face: 1 }], flight('plunge', 'jump', 3.7, { rise: 1, fall: 2, hit: [-16, -22, 32, 24] }), landed('stuck', 'land', 52, { shake: 3, snd: 'squelch' })];
+// the puddle: a shiver, and it washes clean through him along the floor and boils up at his back
+const WASH = [['shiver', 'slide', 28, { f: 0, tell: 'heavy', face: 1 }], runs('wash', 'slide', 40, 3.3, { hit: [-14, -11, 28, 11], past: 42 })];
+// the slag: up it goes, and splashes fire to either side of where it falls; then it is crusted over a while, and can be broken
+const splash = (e, F) => { for (const d of [-30, 30]) burn(e, F, e.x + d, e.y, Math.round(F.st(e).atk * 0.5), 100); };
+const DUMP = [['gather', 'jump', 36, { f: 0, tell: 'heavy', face: 1 }], flight('plunge', 'jump', 3.2, { rise: 1, fall: 2, hit: [-16, -24, 32, 26], max: 2.6 }), landed('spent', 'idle', 58, { shake: 3, in: splash })];
+const COOL = [['dazed', 'hurt', 90, { f: 1 }]];   // frost on it: a heap of stone for a breath and a half
+// the gel cube: it stretches up, drops its whole weight, and a ripple of it runs out along the floor both ways
+const ripple = (e, F) => { for (const d of [-1, 1]) { const s = F.shoot(e, { x: e.x + d * 18, y: e.y - 7, vx: d * 2.5, r: 6, frames: SPRAY, dur: 4, life: 60, flip: d < 0, dmg: Math.round(F.st(e).atk * 0.6) }); s.think = floorRun; } };
+const floorRun = (s, F) => { const f = F.floorAt(s.x, s.y - 4, s.y + 14); if (f === null || F.solid(s.x + Math.sign(s.vx) * 6, s.y)) s.dead = true; else s.y = f - 7; };
+const FLOP = [['gather', 'jump', 40, { f: 0, tell: 'heavy', face: 1 }], flight('plunge', 'jump', 2.9, { rise: 1, fall: 2, hit: [-18, -36, 36, 36], max: 1.4 }), landed('spent', 'idle', 60, { shake: 5, in: ripple })];
+const LURCH2 = [['quiver', 'attack', 24, { f: 1, tell: 'heavy', face: 1 }], ['lurch', 'attack', 18, { in: (e) => { e.at = 16; }, firm: 1, go: (e, F, t) => { F.walk(e, t < 5 ? 2.6 : 0.6); }, hit: [0, -36, 42, 36] }], ['spent', 'idle', 56]];
+// the gazing ooze: he is on top of it: it squats, and drops on him
+const SQUAT = [['gather', 'jump', 28, { f: 0, tell: 'glint', face: 1 }], flight('plunge', 'jump', 2.8, { rise: 1, fall: 2, hit: [-15, -24, 30, 24], max: 1.6 }), landed('stuck', 'land', 40, { snd: 'squelch' })];
+// what each is when it is doing nothing: the core gives it back 'idle' after a hop of its own, and it must find its way home from that
+const HOME = { mold: 'crawl', tar: 'walk', puddle: 'lurk', slag: 'walk', gelcube: 'walk', eyeooze: 'walk' };
 const AFTER = { slime: 'hop', mold: 'crawl', acidjelly: 'hover', tar: 'walk', bubbler: 'walk', drip: 'crawl', puddle: 'lurk', quicksilver: 'idle', slag: 'walk', gelcube: 'walk', inkblot: 'walk', eyeooze: 'walk' };
 
 export default {
@@ -31,13 +54,13 @@ export default {
     slime: { name: 'Cellar Slime', areas: ['undercroft', 'aqueduct', 'oubliette', 'ossuary', 'lab'], hp: 30, atk: 7, xp: 12, gold: [0, 3], w: 13, h: 22, spawn: 'edge', weak: ['fire', 'ice'], resist: ['thrust', 'stab'], touch: 1, reel: 6, bits: GREEN, bloodless: true },
     mold: { name: 'Rot Carpet', areas: ['undercroft', 'ossuary', 'oubliette'], hp: 22, atk: 9, xp: 10, gold: [0, 3], w: 18, h: 20, spawn: 'place', weak: ['fire'], resist: ['slash', 'earth'], touch: 0.5, reel: 0, bits: ['#2e3c2c', '#5c7046', '#a2b072'], bloodless: true },
     acidjelly: { name: 'Acid Jelly', areas: ['aqueduct', 'lab', 'oubliette'], hp: 14, atk: 8, xp: 10, gold: [0, 3], w: 12, h: 40, fly: true, spawn: 'air', weak: ['storm', 'ice'], resist: ['thrust'], touch: 0.6, bits: ['#2c3070', '#5a7cc0', '#c2cc3a'], bloodless: true },
-    tar: { name: 'Living Tar', areas: ['undercroft', 'lab', 'oubliette'], hp: 40, atk: 13, def: 1, xp: 20, gold: [1, 5], w: 14, h: 22, spawn: 'edge', weak: ['fire'], resist: ['slash', 'thrust', 'stab'], touch: 0.6, reel: 3, bits: ['#0c0a12', '#2c2c40', '#6e7890'], bloodless: true },
+    tar: { name: 'Living Tar', areas: ['undercroft', 'lab', 'oubliette'], hp: 32, atk: 13, def: 1, xp: 20, gold: [1, 5], w: 14, h: 22, spawn: 'edge', weak: ['fire'], resist: ['slash', 'thrust', 'stab'], touch: 0.6, reel: 3, bits: ['#0c0a12', '#2c2c40', '#6e7890'], bloodless: true },
     bubbler: { name: 'Bubbling Ooze', areas: ['aqueduct', 'lab'], hp: 20, atk: 8, xp: 11, gold: [0, 3], w: 13, h: 20, spawn: 'edge', weak: ['ice', 'storm'], touch: 0.5, reel: 6, bits: ['#285676', '#84bccc', '#c6eaee'], bloodless: true },
     drip: { name: 'Vault Drip', areas: ['undercroft', 'aqueduct', 'ossuary'], hp: 12, atk: 9, xp: 8, gold: [0, 2], w: 9, h: 14, spawn: 'ceiling', weak: ['fire', 'ice'], touch: 0.6, reel: 6, bits: GREEN, bloodless: true },
     puddle: { name: 'Sump Puddle', areas: ['aqueduct', 'undercroft'], hp: 18, atk: 11, xp: 12, gold: [0, 3], w: 16, h: 40, spawn: 'edge', weak: ['storm', 'ice'], resist: ['slash', 'fire'], touch: 0, reel: 0, bits: ['#152850', '#4a86a2', '#c6eaee'], bloodless: true },
     quicksilver: { name: 'Quicksilver', areas: ['lab'], hp: 24, atk: 10, xp: 16, gold: [1, 5], w: 12, h: 20, spawn: 'edge', weak: ['ice', 'crush'], resist: ['fire'], touch: 0.6, reel: 4, bits: ['#4e5c7a', '#b2c0d4', '#ffffff'], bloodless: true },
     slag: { name: 'Slag Heap', flame: { rate: 0.25, embers: 0.06, size: 1, at: [[-6, -22, 3], [6, -13, 6], [-12, -16, 3]] }, areas: ['lab', 'undercroft'], hp: 34, atk: 11, def: 1, xp: 18, gold: [1, 5], w: 16, h: 24, spawn: 'edge', weak: ['ice', 'crush'], immune: ['fire'], touch: 0.8, reel: 4, bits: ['#56200e', '#c45614', '#ffc85a'], bloodless: true },
-    gelcube: { name: 'Gel Cube', areas: ['lab', 'oubliette', 'ossuary'], hp: 64, atk: 14, xp: 34, gold: [3, 10], w: 18, h: 36, spawn: 'edge', armour: true, rare: 0.5, weak: ['fire', 'ice'], resist: ['slash', 'thrust', 'stab'], touch: 0.6, bits: ['#24644c', '#5ea474', '#d0ecd0'], bloodless: true },
+    gelcube: { name: 'Gel Cube', areas: ['lab', 'oubliette', 'ossuary'], hp: 46, atk: 14, xp: 34, gold: [3, 10], w: 18, h: 36, spawn: 'edge', armour: true, rare: 0.5, weak: ['fire', 'ice'], resist: ['slash', 'thrust', 'stab'], touch: 0.6, bits: ['#24644c', '#5ea474', '#d0ecd0'], bloodless: true },
     inkblot: { name: 'Ink Blot', areas: ['lab', 'stacks', 'oubliette'], hp: 18, atk: 8, xp: 11, gold: [0, 3], w: 12, h: 20, spawn: 'edge', weak: ['holy', 'fire'], resist: ['dark'], touch: 0.5, reel: 6, bits: ['#0a0c1a', '#1a2244', '#3a4c80'], bloodless: true },
     eyeooze: { name: 'Gazing Ooze', areas: ['oubliette', 'lab', 'ossuary'], hp: 26, atk: 9, xp: 15, gold: [1, 4], w: 15, h: 24, spawn: 'edge', weak: ['holy', 'slash'], resist: ['dark'], touch: 0.5, reel: 6, bits: ['#4e4c0e', '#aaa224', '#f2ead8'], bloodless: true },
   },
@@ -58,6 +81,9 @@ export default {
   think(e, F) {
     if (!F.an(e)) return;
     const p = F.p, st = F.st(e); e.tm++;
+    if (playing(e, F)) { e.untargetable = false; e.harmless = e.kind === 'puddle'; e.fired = false; if (e.kind !== 'puddle') e.box = null; return; }
+    if (e.kind !== 'puddle' && !e.hang) e.harmless = false;
+    if (e.state === 'idle') { if (e.kind === 'drip') e.state = e.hang ? 'hang' : 'crawl'; else if (HOME[e.kind]) e.state = HOME[e.kind]; e.fired = false; e.box = null; }
     if (e.anim.startsWith('hurt')) {
       if (st.fly) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); }
       if (!F.done(e)) return; e.anim = '';
@@ -86,17 +112,23 @@ export default {
 
   // ---- the rot carpet: a sheet of mold creeping along the flags. Near him it rears up into a curling wave and breaks
   // over him.
+  // He keeps off: it humps up and runs flat along the floor at his shins. He goes over it: it breaks the other way.
   mold(e, F, p, st, dx) {
-    const ad = Math.abs(dx);
+    const ad = Math.abs(dx), level = Math.abs(p.y - e.y) < 30;
     if (e.state === 'crawl') {
-      F.face(e); if (ad > 30 && ad < 220) { F.anim(e, 'crawl'); if (!F.walk(e, spd(e, F, 0.32))) F.anim(e, 'idle'); } else F.anim(e, 'idle');
-      if (--e.cd <= 0 && ad < 48 && Math.abs(p.y - e.y) < 30) go(e, 'wave', F, 'attack');
+      F.face(e); if (ad > 26 && ad < 260) { F.anim(e, 'crawl'); if (!F.walk(e, 0.6)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
+      if (--e.cd > 0 || !level) return;
+      if (ad < 46) { go(e, 'wave', F, 'attack'); e.again = 0; } else if (ad < 130 && p.onGround && F.seen(e)) { if (begin(e, F, SURGE)) e.cd = F.irnd(50, 80); }
       return;
     }
     if (e.state === 'wave') {
       e.box = F.frame(e) >= 1 && F.frame(e) <= 4 ? [e.x - 18, e.y - 30, 36, 30] : null;
       if (on(e, F) && !e.fired) { e.fired = true; F.sfx('squelch'); F.strike(e, [0, -32, 56, 32], st.atk); }
-      if (F.done(e)) { e.fired = false; e.box = null; e.cd = F.irnd(60, 100); go(e, 'crawl', F, 'idle'); }
+      if (F.done(e)) {
+        e.fired = false; e.box = null;
+        if (!e.again && ad < 46 && level && dx * e.face < 0) { e.again = 1; F.face(e); go(e, 'wave', F, 'attack'); return; }   // he has gone over it
+        e.cd = F.irnd(40, 70); go(e, 'crawl', F, 'idle');
+      }
     }
   },
 
@@ -120,19 +152,28 @@ export default {
 
   // ---- living tar: drags itself along; near him it hauls itself up into a column twice his knee height, holds it,
   // and topples forward to slam the floor.
+  // It does not stop at one: it flows along to where its head fell and hauls itself up again there, and so it comes on
+  // end over end, twice or three times, until he is past it. Then it lies slack. From far off it throws itself whole.
   tar(e, F, p, st, dx) {
-    const ad = Math.abs(dx);
+    const ad = Math.abs(dx), level = Math.abs(p.y - e.y) < 40;
     if (e.state === 'walk') {
-      F.face(e); if (ad > 36) { F.anim(e, 'walk'); if (!F.walk(e, spd(e, F, 0.5))) F.anim(e, 'idle'); } else F.anim(e, 'idle');
-      if (--e.cd <= 0 && ad < 76 && Math.abs(p.y - e.y) < 40) go(e, 'rear', F, 'attack');
+      F.face(e); if (ad > 36) { F.anim(e, 'walk'); if (!F.walk(e, 0.6)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
+      if (--e.cd > 0 || !level) return;
+      if (ad < 84) { e.rolls = e.hung = 0; go(e, 'rear', F, 'attack'); } else if (ad < 190 && F.seen(e) && begin(e, F, PLUNGE)) e.cd = F.irnd(50, 80);
       return;
     }
     if (e.state === 'rear') {
-      const f = F.frame(e); e.box = f >= 1 && f <= 3 ? [e.x - 10, e.y - 46, 20, 46] : null;
+      const f = F.frame(e); if (f === 2 && (e.hung = (e.hung || 0) + 1) < (e.rolls ? 14 : 8)) e.at--; e.box = f >= 1 && f <= 3 ? [e.x - 10, e.y - 46, 20, 46] : null;
       if (f === 3) F.strike(e, [6, -40, 30, 30], st.atk);
-      if (on(e, F) && !e.fired) { e.fired = true; F.shake(3); F.sfx('thud'); F.strike(e, [0, -24, 76, 24], st.atk); F.spawnFx('dust', e.x + e.face * 60, e.y); }
-      if (F.done(e)) { e.fired = false; e.box = null; e.cd = F.irnd(60, 110); go(e, 'walk', F, 'walk'); }
+      if (on(e, F) && !e.fired) { e.fired = true; F.shake(3); F.sfx('thud'); F.strike(e, [0, -24, 68, 24], st.atk); F.spawnFx('dust', e.x + e.face * 60, e.y); }
+      if (F.done(e)) {
+        e.fired = false; e.box = null; e.rolls++; const on2 = dx * e.face > 20 && ad < 150 && level && e.rolls < 2 + (e.hp < e.hpMax * 0.5);
+        if (on2) { for (let i = 0; i < 10; i++) if (F.step(e, e.face * 4)) break; e.hung = 0; go(e, 'rear', F, 'attack'); return; }
+        e.cd = F.irnd(40, 70); go(e, 'spent', F, 'idle'); e.rest = 44;
+      }
+      return;
     }
+    if (e.state === 'spent') { if (--e.rest <= 0) go(e, 'walk', F, 'walk'); }
   },
 
   // ---- the bubbling ooze: swells a bubble out of the vent on its crown and lets it go to drift after him
@@ -154,37 +195,58 @@ export default {
 
   // ---- the vault drip: a lump of ooze on the vault. When he passes under it draws itself out into a drop and falls on
   // him; then it creeps after him across the floor.
+  // It is after him from the first: it slides along under the vault to be over him, letting fall a drop of itself where he
+  // stands (the place marked), three of them, and then all of it comes down. On the floor it creeps, and springs.
   drip(e, F, p, st, dx) {
     const ad = Math.abs(dx);
     switch (e.state) {
-      case 'hang': e.box = [e.x - 10, e.top, 20, 14]; F.anim(e, 'hang'); if (--e.cd <= 0 && ad < 36 && p.y > e.y) go(e, 'stretch', F, 'stretch'); return;
-      case 'stretch': e.box = [e.x - 8, e.top, 16, 30]; if (F.done(e)) { e.hang = false; e.box = null; e.y = e.top + 34; e.vy = 1; go(e, 'fall', F, 'fall'); F.sfx('squelch'); } return;
-      case 'fall':
-        F.strike(e, [-7, -18, 14, 18], st.atk);
-        if (e.ground) { go(e, 'splat', F, 'splat'); F.sfx('squelch'); show(e, F, DSPLAT, e.x, e.y - 4, 4, 12); }
+      case 'hang': {
+        e.box = [e.x - 10, e.top, 20, 14]; F.anim(e, 'hang'); e.cd--; if (p.dead || ad > 230 || p.y < e.y || !F.seen(e, 10)) return;
+        const s = Math.sign(dx), nx = e.x + s * 0.55; if (ad > 6 && F.solid(nx + s * 8, e.top - 3) && !F.solid(nx + s * 8, e.top + 8)) e.x = nx;
+        if (e.cd > 0 || ad > 34) return; const f = F.floorAt(e.x, e.top + 20, e.top + 420); if (f === null) return;
+        const last = (e.drops = (e.drops || 0) + 1) > 3; F.rune(e.x, f, last ? 40 : 34, { w: last ? 24 : 12 }); go(e, last ? 'swell' : 'bead', F, 'stretch'); return;
+      }
+      case 'bead':   // one drop
+        e.box = [e.x - 8, e.top, 16, 24]; hold(e, F, e.tm < 14 ? 0 : 1); if (e.tm < 22) return;
+        F.shoot(e, { x: e.x, y: e.top + 24, vy: 0.6, g: 0.16, frames: DROP, dur: 6, r: 4, life: 160, dmg: Math.round(st.atk * 0.6), onEnd: (s, F) => show(s.from, F, DSPLAT, s.x, s.y - 3, 5, 14) });
+        F.sfx('squelch'); e.cd = F.irnd(20, 34); go(e, 'hang', F, 'hang'); return;
+      case 'swell': e.box = [e.x - 8, e.top, 16, 30]; if (e.tm < 26) { hold(e, F, e.tm >> 3); return; } e.hang = false; e.box = null; e.y = e.top + 34; e.vy = 1; go(e, 'plunge', F, 'fall'); F.sfx('squelch'); return;
+      case 'plunge':
+        if (!e.fired && F.strike(e, [-8, -18, 16, 20], st.atk)) e.fired = true;
+        if (e.ground) { e.fired = false; go(e, 'stuck', F, 'splat'); F.sfx('squelch'); show(e, F, DSPLAT, e.x, e.y - 4, 4, 12); }
         return;
-      case 'splat': if (F.done(e)) go(e, 'crawl', F, 'crawl'); return;
-      case 'crawl': e.box = [e.x - 9, e.y - 20, 18, 20]; F.face(e); F.anim(e, 'crawl'); if (ad > 8) F.walk(e, spd(e, F, 0.6));
+      case 'stuck': if (e.tm > 34) { e.cd = F.irnd(20, 40); go(e, 'crawl', F, 'crawl'); } else if (F.done(e)) e.at--; return;
+      case 'crawl':
+        e.box = [e.x - 9, e.y - 20, 18, 20]; F.face(e); F.anim(e, 'crawl'); e.cd--; if (e.cd <= 0 && ad < 84 && Math.abs(p.y - e.y) < 40 && begin(e, F, HOPS)) { e.cd = F.irnd(40, 70); return; }
+        if (ad > (e.cd > 12 ? 40 : 8)) F.walk(e, spd(e, F, 0.6)); else if (e.cd > 12 && F.step(e, -e.face * 0.6)) e.cd = 12;
     }
   },
 
   // ---- the sump puddle: a dark puddle a light glances off, flat to the flags and all but out of reach. It slides under
   // him and rises up out of itself in a column that slaps down on him, then sinks flat again.
+  // It stops under him and boils before it stands up (the place marked: step off it), now and then a little way on from where
+  // it seemed to stop; every third time it does not stop at all, but washes through him at the ankles and boils up at his back.
   puddle(e, F, p, st, dx) {
-    const ad = Math.abs(dx), up = e.state === 'rise' && F.frame(e) >= 1 && F.frame(e) <= 7;
-    e.box = up ? [e.x - 8, e.y - 42, 16, 42] : [e.x - 18, e.y - 20, 36, 20];
+    const ad = Math.abs(dx), up = e.state === 'rise' && F.frame(e) >= 1 && F.frame(e) <= 7, level = Math.abs(p.y - e.y) < 30;
+    e.box = up ? [e.x - 8, e.y - 42, 16, 42] : [e.x - 18, e.y - 20, 36, 20]; e.harmless = true; e.untargetable = e.state === 'slide' || e.state === 'boil';   // running, it is water: a blade goes through it
     switch (e.state) {
-      case 'lurk': F.anim(e, 'idle'); if (--e.cd <= 0 && ad < 160 && Math.abs(p.y - e.y) < 30) go(e, 'slide', F, 'slide'); return;
+      case 'lurk':
+        F.anim(e, 'idle'); if (ad > 40 && ad < 230) { F.face(e); F.walk(e, 0.5); } if (e.washed) { e.washed = 0; if (level && ad < 60) { go(e, 'boil', F, 'slide'); return; } }
+        if (--e.cd > 0 || ad > 190 || !level) return; e.turns = (e.turns || 0) + 1;
+        if (e.turns % 3 === 0 && ad > 40 && ad < 150 && begin(e, F, WASH)) { e.washed = 1; e.cd = 6; return; } go(e, 'slide', F, 'slide'); return;
       case 'slide':
-        F.face(e); if (!F.walk(e, 2.4) || e.tm > 120) { e.cd = F.irnd(40, 80); go(e, 'lurk', F, 'idle'); return; }
-        if (ad < 14) go(e, 'rise', F, 'attack');
+        F.face(e); if (!F.walk(e, 2.4) || e.tm > 120) { e.cd = F.irnd(30, 60); go(e, 'lurk', F, 'idle'); return; }
+        if (ad < 10) { e.sly = Math.random() < 0.35 ? (p.vx ? Math.sign(p.vx) : e.face) : 0; go(e, 'boil', F, 'slide'); }
         return;
+      case 'boil': hold(e, F, e.tm >> 2 & 1); if (e.sly && e.tm < 12) F.step(e, e.sly * 2.6); else if (!e.marked) { e.marked = 1; F.rune(e.x, e.y, 28, { w: 26 }); F.telegraph(e, 'glint', 26, { hold: false }); } if (e.tm > (e.sly ? 38 : 27)) { e.marked = e.sly = 0; F.face(e); go(e, 'rise', F, 'attack'); } return;
       case 'rise': {
-        const f = F.frame(e); e.harmless = !(f >= 2 && f <= 6);
+        const f = F.frame(e);
         if (f === 2 || f === 3) F.strike(e, [-8, -44, 16, 44], st.atk);
         if (on(e, F) && !e.fired) { e.fired = true; F.sfx('squelch'); F.strike(e, [0, -34, 40, 34], st.atk); show(e, F, SPRAY, e.x + e.face * 26, e.y - 6, 4, 12); }
-        if (F.done(e)) { e.fired = false; e.harmless = true; e.cd = F.irnd(60, 110); go(e, 'lurk', F, 'idle'); }
+        if (F.done(e)) { e.fired = false; e.cd = F.irnd(50, 90); go(e, 'spent', F, 'idle'); }
+        return;
       }
+      case 'spent': if (e.tm > 30) go(e, 'lurk', F, 'idle');
     }
   },
 
@@ -216,37 +278,46 @@ export default {
 
   // ---- the slag heap: a heap of molten slag that drags itself along leaving fire behind it, heaves back and spits a
   // glob of melt that burns where it lands. Fire does not touch it; frost cracks it.
+  // Beside it he gets two short gobs, one to either side; between, it heaves itself up and drops in its own fire, and is crusted
+  // over for a second after: break it then. Frost does the same to it at once.
   slag(e, F, p, st, dx) {
     const ad = Math.abs(dx);
     if (e.state === 'walk') {
       F.face(e);
-      if (ad > 60) { F.anim(e, 'walk'); if (!F.walk(e, spd(e, F, 0.35))) F.anim(e, 'idle'); else if (e.tm % 70 === 0) burn(e, F, e.x - e.face * 10, e.y, Math.round(st.atk * 0.5), 140); } else F.anim(e, 'idle');
-      if (--e.cd <= 0 && ad < 230 && F.seen(e, 0)) go(e, 'spit', F, 'attack');
+      if (ad > 44) { F.anim(e, 'walk'); if (!F.walk(e, 0.45)) F.anim(e, 'idle'); else if (e.tm % 60 === 0) burn(e, F, e.x - e.face * 10, e.y, Math.round(st.atk * 0.5), 140); } else F.anim(e, 'idle');
+      if (--e.cd > 0 || ad > 230 || !F.seen(e, 0)) return; const level = Math.abs(p.y - e.y) < 30;
+      if (e.dumpT !== 1 && level && ad > 34 && ad < 120 && begin(e, F, DUMP)) { e.dumpT = 1; e.cd = F.irnd(50, 80); return; }
+      e.dumpT = 0; go(e, 'spit', F, 'attack'); e.wide = ad < 46 && level;
       return;
     }
     if (e.state === 'spit') {
       if (on(e, F) && !e.fired) {
-        e.fired = true; F.sfx('squelch'); const x = e.x + e.face * 10, y = e.y - 18, g = 0.16, [vx, vy] = lob(F, x, y, g, 2.8);
-        F.shoot(e, { x, y, vx, vy, g, frames: GLOB[0], dur: 4, r: 5, life: 140, think: steerGlob, onEnd: (s, F) => burn(s.from, F, s.x, s.y, Math.round(s.dmg * 0.5)) });
+        e.fired = true; F.sfx('squelch'); const x = e.x + e.face * 10, y = e.y - 18, g = 0.16;
+        for (const t of e.wide ? [30, -44] : [0]) { let [vx, vy] = lob(F, x, y, g, 2.8); if (e.wide) { const T = 34; vx = (e.x + e.face * t - x) / T; vy = (e.y - 6 - y - 0.5 * g * T * T) / T; } F.shoot(e, { x, y, vx, vy, g, frames: GLOB[0], dur: 4, r: 5, life: 140, think: steerGlob, onEnd: (s, F) => burn(s.from, F, s.x, s.y, Math.round(s.dmg * 0.5)) }); }
       }
-      if (F.done(e)) { e.fired = false; e.cd = F.irnd(90, 140); go(e, 'walk', F, 'walk'); }
+      if (F.done(e)) { e.fired = false; e.cd = F.irnd(80, 120); go(e, 'walk', F, 'walk'); }
     }
   },
 
   // ---- the gel cube: slides along the floor with what it has swallowed hung inside it. Near him it rears back on
   // itself and lurches forward to engulf him.
+  // Still beside it after the first lurch he gets another, held back a moment; from further off it stretches up and drops, and a ripple of
+  // it runs out along the floor both ways: jump. After either it sags, and a blow goes in to the hilt.
   gelcube(e, F, p, st, dx) {
-    const ad = Math.abs(dx);
+    const ad = Math.abs(dx), level = Math.abs(p.y - e.y) < 40;
     if (e.state === 'walk') {
-      F.face(e); if (ad > 34) { F.anim(e, 'walk'); if (!F.walk(e, spd(e, F, 0.5))) F.anim(e, 'idle'); } else F.anim(e, 'idle');
-      if (--e.cd <= 0 && ad < 64 && Math.abs(p.y - e.y) < 40) { go(e, 'lurch', F, 'attack'); F.sfx('squelch'); }
+      F.face(e); if (ad > 34) { F.anim(e, 'walk'); if (!F.walk(e, 0.6)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
+      if (--e.cd > 0 || !level) return;
+      if (ad < 64) { go(e, 'lurch', F, 'attack'); F.sfx('squelch'); } else if (ad < 170 && F.seen(e) && begin(e, F, FLOP)) e.cd = F.irnd(50, 80);
       return;
     }
     if (e.state === 'lurch') {
       const f = F.frame(e);
       if (f === 2 || f === 3) { F.walk(e, f === 2 ? 2.4 : 0.6); F.strike(e, [0, -36, 40, 36], st.atk); }
-      if (F.done(e)) { e.cd = F.irnd(70, 120); go(e, 'walk', F, 'walk'); }
+      if (f >= 4) { if (ad < 66 && level) { go(e, 'walk', F, 'walk'); if (begin(e, F, LURCH2)) { e.cd = F.irnd(50, 80); return; } } e.cd = F.irnd(50, 80); e.rest = 40; go(e, 'spent', F, 'idle'); }
+      return;
     }
+    if (e.state === 'spent') { if (--e.rest <= 0) go(e, 'walk', F, 'walk'); }
   },
 
   // ---- the ink blot: rears up and flings a fan of ink at him; if he closes on it, it hops away
@@ -271,24 +342,32 @@ export default {
 
   // ---- the gazing ooze: a mound of bile with eyes adrift in it. The great eye rolls to fix him, burns, and looses a
   // bolt of bile, level or up at him as he jumps.
+  // The eye comes round to him slowly: get behind it. Every other time it does not stop at one bolt but rolls on, from the floor up:
+  // three of them, a fan opened one by one. He is on top of it: it squats, and drops on him.
   eyeooze(e, F, p, st, dx) {
-    const ad = Math.abs(dx);
+    const ad = Math.abs(dx), way = Math.sign(dx) || e.face;
     if (e.state === 'walk') {
-      F.face(e); if (ad > 150) { F.anim(e, 'walk'); if (!F.walk(e, spd(e, F, 0.4))) F.anim(e, 'idle'); } else F.anim(e, 'idle');
-      if (--e.cd <= 0 && ad < 260 && F.seen(e, 0)) { const a = Math.atan2(e.y - 16 - (p.y - 28), ad) * (180 / Math.PI); e.aim = F.clamp(Math.round(a / 30), 0, 2); go(e, 'gaze', F, 'attack' + e.aim); }
+      if (way !== e.face) { if ((e.lag = (e.lag || 0) + 1) < 30) { F.anim(e, 'idle'); return; } e.face = way; } e.lag = 0;
+      if (ad > 110) { F.anim(e, 'walk'); if (!F.walk(e, 0.55)) F.anim(e, 'idle'); } else if (ad < 70 && e.cd > 14 && !F.step(e, -e.face * 0.55)) F.anim(e, 'walk'); else F.anim(e, 'idle');
+      if (--e.cd > 0 || ad > 260 || !F.seen(e, 0)) return;
+      if (ad < 60 && Math.abs(p.y - e.y) < 40 && begin(e, F, SQUAT)) { e.cd = F.irnd(50, 80); return; }
+      const a = Math.atan2(e.y - 16 - (p.y - 28), ad) * (180 / Math.PI); e.roll = !e.roll; e.aim = e.roll ? 0 : F.clamp(Math.round(a / 30), 0, 2); go(e, 'gaze', F, 'attack' + e.aim);
       return;
     }
     if (e.state === 'gaze') {
       if (on(e, F) && !e.fired) {
-        e.fired = true; F.sfx('cast'); const r = (e.aim * 30 * Math.PI) / 180, vx = Math.cos(r) * 3 * e.face, vy = -Math.sin(r) * 3;
+        e.fired = true; F.sfx('cast'); const r = (e.aim * (e.roll ? 20 : 30) * Math.PI) / 180, vx = Math.cos(r) * 3 * e.face, vy = -Math.sin(r) * 3;
         F.shoot(e, { x: e.x + e.face * 12, y: e.y - 16 - e.aim * 3, vx, vy, frames: BOLT[dirIdx(vx, vy, 16)], r: 4, life: 120, parry: true });
       }
-      if (F.done(e)) { e.fired = false; e.cd = F.irnd(80, 130); go(e, 'walk', F, 'walk'); }
+      if (e.roll && e.aim < 2 && e.fired && F.frame(e) > 3) { e.fired = false; e.aim++; go(e, 'gaze', F, 'attack' + e.aim); e.at = 8; return; }
+      if (F.done(e)) { e.fired = false; e.cd = F.irnd(70, 110); go(e, 'walk', F, 'walk'); }
     }
   },
 
   hit(e, dmg, a, F) {
     const k = e.kind, s = e.state, st = F.st(e);
+    pays(e, F, dmg, a, k === 'gelcube' ? 1 : 0.6); if (k === 'slag' && a.el === 'ice' && e.hp - dmg > 0) { F.releaseToken(e); e.tg = null; e.fired = false; e.sc = COOL; e.si = 0; e.sct = 0; e.state = 'dazed'; F.anim(e, 'hurt', true); e.sca = 'hurt'; F.sfx('tick'); return; }
+    if (firm(e) || open(e)) return;
     if (k === 'slime') {
       if (e.sz > 0 && e.hp - dmg > 1) {   // it splits: two of the next size down share what it has left
         const rem = e.hp - dmg, z = e.sz - 1, o = F.spawn('slime', e.x, e.y, { lv: e.lv, sz: z });
@@ -303,7 +382,7 @@ export default {
       for (const v of [-1.8, 1.8]) { const o = F.spawn('quicksilver', e.x, e.y, { lv: e.lv, bead: true, n: 1 }); if (o) { if (a.hits) a.hits.add(o); o.hp = Math.max(1, Math.floor(rem / 3)); F.jump(o, 2.6, v); } }
       go(e, 'bead', F, 'bead'); F.jump(e, 2, 0); return;
     }
-    if (k === 'puddle' && s === 'lurk') { F.anim(e, 'hurt', true); e.cd = 0; return; }
+    if (k === 'puddle' && s === 'lurk') { F.anim(e, 'hurt', true); e.cd = 0; return; } if (e.kind === 'drip' && (s === 'bead' || s === 'swell' || s === 'plunge')) return;
     if (k === 'drip' && e.hang) { F.anim(e, 'hurtHang', true); return; }
     if ((k === 'mold' && s === 'wave') || (k === 'tar' && s === 'rear') || (k === 'gelcube' && s === 'lurch') || (k === 'quicksilver' && (s === 'rush' || e.bead)) || (k === 'puddle' && s !== 'lurk')) return;
     if ((k === 'drip' && (s === 'fall' || s === 'splat')) || (k === 'acidjelly' && s === 'clench') || (k === 'slag' && s === 'spit') || (k === 'inkblot' && s === 'hop')) return;

@@ -243,13 +243,13 @@ const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas,
 const kinds = {
   snatcher: K('Cutpurse', ['barbican', 'cinder', 'rookeries', 'chainmarket'], 8, 4, 0, 5, [1, 4], 7, 44, { weak: ['slash', 'throw'], touch: 0 }),
   knifeman: K('Knife-thrower', ['barbican', 'cinder', 'rookeries', 'chainmarket', 'wharf'], 10, 6, 0, 7, [1, 5], 7, 50, { weak: ['slash'] }),
-  roofrunner: K('Roof-runner', ['cinder', 'rookeries', 'chainmarket'], 11, 7, 0, 8, [1, 5], 7, 50, { spawn: 'air', weak: ['slash', 'shoot'] }),
-  garrotter: K('Garrotter', ['cinder', 'rookeries', 'tanners', 'sewers'], 14, 9, 0, 10, [2, 6], 7, 50, { spawn: 'place', weak: ['stab', 'thrust'] }),
-  bravo: K('Bravo', ['rookeries', 'chainmarket', 'dukesrow'], 18, 8, 1, 12, [3, 8], 8, 54, { weak: ['crush', 'heavy'], resist: ['stab'] }),
-  bruiser: K("Fence's Bruiser", ['rookeries', 'chainmarket', 'wharf'], 30, 11, 1, 15, [3, 9], 10, 58, { weak: ['thrust', 'stab'], resist: ['crush'], rare: 0.25 }),
+  roofrunner: K('Roof-runner', ['cinder', 'rookeries', 'chainmarket'], 11, 7, 0, 8, [1, 5], 7, 50, { spawn: 'air', weak: ['slash', 'shoot'], turns: { far: ['leap'], near: ['behind', 'twice'] } }),
+  garrotter: K('Garrotter', ['cinder', 'rookeries', 'tanners', 'sewers'], 14, 9, 0, 10, [2, 6], 7, 50, { spawn: 'place', weak: ['stab', 'thrust'], turns: { far: ['leap'], near: ['behind'] } }),
+  bravo: K('Bravo', ['rookeries', 'chainmarket', 'dukesrow'], 18, 8, 1, 12, [3, 8], 8, 54, { weak: ['crush', 'heavy'], resist: ['stab'], turns: { far: ['rush'], near: ['feint', 'held'] } }),
+  bruiser: K("Fence's Bruiser", ['rookeries', 'chainmarket', 'wharf'], 30, 11, 1, 15, [3, 9], 10, 58, { weak: ['thrust', 'stab'], resist: ['crush'], rare: 0.25, turns: { far: ['charge'], near: ['held', 'low'] } }),
   chainman: K("Chain Duke's Slaver", ['chainmarket'], 20, 8, 1, 12, [2, 7], 8, 54, { weak: ['slash'] }),
   pitchlobber: K('Pitch-thrower', ['cinder'], 12, 8, 0, 9, [1, 5], 7, 50, { weak: ['ice', 'slash'], resist: ['fire'] }),
-  dockhook: K('Dock-hook', ['wharf', 'sewers'], 16, 8, 0, 9, [1, 6], 8, 54, { weak: ['slash'] }),
+  dockhook: K('Dock-hook', ['wharf', 'sewers'], 16, 8, 0, 9, [1, 6], 8, 54, { weak: ['slash'], turns: { far: ['leap', 'rush'], near: ['low', 'twice'] } }),
 };
 
 export default { id: 'cutpurses', name: 'The Thieves of Phobos', kinds, ...drill(B) };

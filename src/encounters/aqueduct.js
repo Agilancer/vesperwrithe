@@ -4,7 +4,7 @@
 // Nothing is borrowed. Crabs, toads and bats in the dry; then the drowned who hold the bridges, spear before and net behind; eels in the damp air of the shafts.
 const put = (r, type, x, y, far) => { const e = r.ents.find((q) => q.type === type && !q.glint && !(q.o && q.o.glint)); if (e) { e.x = x * 16 + 8; e.y = y * 16; if (far) e.far = true; } };   // a dry chest set in another place (never the swimmers'); far: only a ride comes there
 export default {
-  aqueduct_2w: { why: 'hunt: the inlet passage, its grate half up: a sluice crab, the first, sidling on the wet flags, and a bat over the grate', foes: [['sluicecrab', 27, 23], ['duskbat', 37, 2]] },
+  aqueduct_2w: { why: 'hunt: the inlet passage, its grate half up: a sluice crab, the first, sidling on the wet flags, and a bat over the grate', foes: [['sluicecrab', 27, 23], ['duskbat', 37, 2], ['sluicecrab', 54, 23]] },
   aqueduct_2x: { why: 'rest: the header tank, a font by the channel', calm: 1, foes: [] },
   aqueduct_2y: { why: 'ride: down round the great basin to the cellar, where a wheel turns over the settling sill and lifts him to the shelf under the basin\'s lip; a crab keeps the sill\'s edge, the drowned the east stair',
     foes: [['gillwretch', 57, 23], ['merrow', 60, 23], ['duskbat', 17, 31], ['sluicecrab', 24, 48], ['gillwretch', 73, 48]],
@@ -19,7 +19,7 @@ export default {
   aqueduct_3a: { why: 'choose: the lock: over neither pound but under its wall, for one who can breathe there; an octopus hangs over the pound where he would go in, a bat over the one where he would come up', foes: [['cistocto', 29, 2], ['duskbat', 49, 2]] },
   aqueduct_37: { why: 'ride: the fallen span: stone, raft, stone, with the great wheel turning over the raft to lift him to the pier\'s head and its chest; three to break through on this side of the water, and on the other the bosun\'s watch, waiting for him to land',
     foes: [['merrow', 33, 23], ['gillwretch', 38, 23], ['duskbat', 43, 2], ['merrow', 46, 23], ['bosun', 83, 23], ['merrow', 88, 23], ['merrow', 101, 40]],
-    grid: (r, K) => { K.air(63, 25, 65, 32).plat(45, 53, 13, 'stone').pole(63.6, 2, 17); put(r, 'chest', 47, 13, 1); if (r.scen) r.scen.gins = 1; },
+    grid: (r, K) => { K.air(63, 25, 65, 32).plat(45, 53, 13, 'stone'); put(r, 'chest', 47, 13, 1); if (r.scen) r.scen.gins = 1; },
     gins: [{ k: 'lift', raft: 1, x: 59, y: 25.8, w: 3, dx: 8, dy: 0, sp: 0.8 }, { k: 'wheel', x: 64, y: 17, r: 7, n: 4, w: 3, T: 860, dir: -1 }] },
   aqueduct_39: { why: 'choose: a well full to the crane\'s landing: down into it, or back; an octopus on the vault by the way in, and an eel swimming the air over the water: a stepping stone, for a heel, to the shelf on the far wall', foes: [['stormeel', 13, 19], ['cistocto', 25, 2]],
     grid: (r, K) => { K.plat(1, 5, 16, 'stone').ent('chest', 3, 16, { item: 'gold', id: r.id + ':shelf', far: true }); } },
@@ -29,8 +29,8 @@ export default {
     gins: [{ k: 'wheel', x: 8, y: 32, r: 5.5, n: 4, w: 3, T: 760, dir: -1 }] },
   aqueduct_36: { why: 'hold: the eel weir: a bell hermit in the cut, shut up in its bell till he is past it', foes: [] },
   aqueduct_3b: { why: 'hold: the barnacle knight at his watch by the engine, with the foot of the stair behind him; a tide priest on the landing over his head', foes: [['tidepriest', 17, 36], ['barnacleknight', 22, 48]] },
-  aqueduct_38: { why: 'ride: the mill still turns: down past a net and an angler\'s light on the miller\'s floor, into the race, and round on the buckets to the shelf in the haunch of the arch', foes: [['gillwretch', 6, 23], ['angler', 19, 23]],
-    grid: (r, K) => { K.plat(20, 24, 31, 'stone').ent('chest', 22, 31, { item: 'gold', id: r.id + ':mill' }); }, gins: [{ k: 'wheel', x: 10.5, y: 36, r: 8, n: 5, w: 3, T: 900 }] },
+  aqueduct_38: { why: 'ride: the mill still turns: down past a net and an angler\'s light on the miller\'s floor, into the race, and round on the buckets to the shelf in the haunch of the arch', foes: [['duskbat', 30, 2], ['gillwretch', 6, 23], ['angler', 19, 23]],
+    grid: (r, K) => { K.plat(20, 24, 31, 'timber').ent('chest', 22, 31, { item: 'gold', id: r.id + ':mill' }); }, gins: [{ k: 'wheel', skin: 'oak', x: 11.125, y: 38.25, r: 8, n: 4, w: 3, T: 864 }] },   // on the hub of the mill's own wheel and at its pace (18 pictures, six ticks each, an eighth of a turn)
   aqueduct_3e: { why: 'cross: the barrel of the culvert, under water from landing to landing, a lamprey at the foot of the first stair and another on the shelf of the one air bell', foes: [['lamprey', 17, 12], ['lamprey', 43, 11]] },
   aqueduct_3c: { why: 'climb: round the great sluice\'s chains: a net on the landing, eels in the air off either turn of the stair, and another net by the drum with the keeper\'s chest', foes: [['gillwretch', 12, 36], ['stormeel', 8, 25], ['stormeel', 29, 11], ['gillwretch', 10, 10]] },
   aqueduct_3d: { why: 'rest: the sluice-keeper\'s stair, the last font and the lord\'s door', calm: 1, foes: [] },

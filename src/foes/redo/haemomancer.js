@@ -94,7 +94,8 @@ function free(e, F) {
 }
 const whole = (e) => !e.asBlood;
 
-export default {
+import { winded } from '../_beats.js';
+export default winded({
   kind: 'haemomancer',
   stats: { fluid: 'blood', bits: ['#62183e', '#b13f41', '#f4e6d8', '#d42a2a'] },
   cloth: [
@@ -141,4 +142,4 @@ export default {
     if (F.done(e)) F.gone(e);
   },
   draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); },
-};
+}, { castPool: 1 });

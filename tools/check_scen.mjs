@@ -5,6 +5,8 @@
 //   a scenario in a room where one of the castle's scenes stands (src/scenes/), or where he is meant to rest;
 //   a kind nobody knows, one without what it needs (NEEDS), a foe or a picture that is not there;
 //   a room too small or too broken a floor for its game (FLAT: the unbroken floor it asks for, in tiles);
+//   a way in that does not come out on that floor, in a room that has no zone to wait for him in (d.zone);
+//   a stair let into the floor of the butts (to duck on it is to go down it);
 //   a light, a wheel, a sand glass, a stone, a nest or a bell he cannot get to from every way in.
 // --plan prints which rooms are free to take one, too. Exits 1 on a fault.
 import './_headless.mjs';   // (the kinds draw and sound: a page to load them in)
@@ -20,8 +22,8 @@ const MAX = 4, MIN = 2, OWN = new Set(['woods']);   // (the Gallowswood lays its
 const OLD = ['ambush', 'vigil', 'snuff', 'hunt', 'kindle', 'toll', 'ward', 'nests', 'sigils', 'flight'];
 const NEEDS = { ambush: ['waves'], vigil: ['pool', 'points', 'time'], snuff: ['pool', 'points'], hunt: ['mark', 'spots'], toll: ['bells', 'time'], ward: ['keep', 'waves'], nests: ['nests', 'pool'], sigils: ['mark', 'stones'], flight: ['goals', 'time'],
   duel: ['kinds'], procession: ['bearers', 'pool'], souls: ['pool'], tide: ['wheel', 'zone'], lost: ['pool'], thief: ['kinds'], dance: ['pool'], breath: ['kind', 'pool'], volley: ['archer'] };
-const FLAT = { duel: 24, procession: 44, keystone: 44, lost: 40, wager: 18, thief: 34, volley: 36, shadow: 24, dance: 24, breath: 24, souls: 24 };   // (a stair or a step breaks none of them but the wager's and the butts')
-const LEVEL = new Set(['wager', 'volley']);
+const FLAT = { duel: 20, procession: 44, keystone: 44, lost: 40, wager: 18, thief: 34, volley: 36, shadow: 24, dance: 24, breath: 24, souls: 24 };   // (a stair or a step breaks none of them but the wager's and the butts')
+const LEVEL = new Set(['wager', 'volley']), ROOM = new Set(['shadow', 'dance', 'breath', 'souls']);   // (ROOM: laid about the whole room, whatever floor he comes in on)
 
 const faults = [], fault = (id, s) => faults.push(`${id}: ${s}`), ids = Object.keys(ROOMS);
 for (const id of ids) { try { ROOMS[id].at(0, 0); } catch (e) { /* a room that will not build is check_castle's to report */ } }   // a room is given r.scen as it is built
@@ -48,6 +50,9 @@ function reachOf(r, up) {
   let S = null; for (const l of r.links || []) { const f = l.j * CH + l.f, hx = l.i * CW + l.hx + 2, w = l.dir === 'W' ? [1, f] : l.dir === 'E' ? [W - 2, f] : l.dir === 'N' ? [hx, drop(hx, 2)] : [hx - 4, drop(hx - 4, (l.j + 1) * CH - 8)]; if (w[1] < 0) continue; const s = from(...w); S = S ? new Set([...S].filter((k) => s.has(k))) : s; }
   return S || new Set();
 }
+const waysOf = (r) => (r.links || []).map((l) => { const f = l.j * CH + l.f; return l.dir === 'W' ? [1, f, l.to] : l.dir === 'E' ? [r.w - 2, f, l.to] : null; }).filter(Boolean);
+// how much of that floor lies about the place (x, y)
+function about(S, x, y, level) { let n = 1; for (const d of [-1, 1]) { let a = x, b = y; for (;;) { if (S.has(a + d + ',' + b)) a += d; else if (!level && S.has(a + d + ',' + (b - 1))) { a += d; b--; } else if (!level && S.has(a + d + ',' + (b + 1))) { a += d; b++; } else break; n++; } } return n; }
 // the longest floor he can cross without a leap: level (every tile on one row), or with stairs and single steps in it
 function longest(S, level) { let best = 0; const has = (x, y) => S.has(x + ',' + y); for (const k of S) { let [x, y] = k.split(',').map(Number); if (has(x - 1, y) || (!level && (has(x - 1, y - 1) || has(x - 1, y + 1)))) continue; let n = 1; for (;;) { if (has(x + 1, y)) x++; else if (!level && has(x + 1, y - 1)) { x++; y--; } else if (!level && has(x + 1, y + 1)) { x++; y++; } else break; n++; } best = Math.max(best, n); } return best; }
 
@@ -64,7 +69,9 @@ for (const id of ids) {
   for (const k of ['ref', 'bier', 'lamp', 'broke']) if (d[k] && /:/.test(d[k]) && !existsSync(new URL('../assets/' + d[k].replace(':', '/') + '.png', import.meta.url))) fault(id, `no such picture as ${d[k]}`);
   if (stage.has(id)) fault(id, 'one of the castle\'s scenes stands here'); if (REST.has(r.kind) || (r.ents || []).some((e) => e.type === 'save')) fault(id, 'a room for resting, or a lord\'s');
   if (!(r.links || []).length) continue; const S = reachOf(r, r.area === 'barbican' || r.area === 'chainmarket' ? 4 : 5), near = ([x, y], up = 6) => { const a = Math.floor(x / TILE), b = Math.round(y / TILE); for (let j = -1; j <= up; j++) for (let i = -2; i <= 2; i++) if (S.has(a + i + ',' + (b + j))) return true; return false; };
-  if (FLAT[d.type]) { const z = d.zone, L = z ? new Set([...S].filter((k) => { const [x, y] = k.split(',').map(Number); return x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3] + 1; })) : S, n = longest(L, LEVEL.has(d.type)); if (n < FLAT[d.type]) fault(id, `${d.type} wants ${FLAT[d.type]} tiles of ${LEVEL.has(d.type) ? 'level ' : ''}floor, and has ${n}`); }
+  if (FLAT[d.type]) { const z = d.zone, L = z ? new Set([...S].filter((k) => { const [x, y] = k.split(',').map(Number); return x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3] + 1; })) : S, n = longest(L, LEVEL.has(d.type)); if (n < FLAT[d.type]) fault(id, `${d.type} wants ${FLAT[d.type]} tiles of ${LEVEL.has(d.type) ? 'level ' : ''}floor, and has ${n}`);
+    if (!z && !ROOM.has(d.type)) for (const [x, y, to] of waysOf(r)) { const m = about(S, x, y, false); if (m < FLAT[d.type]) fault(id, `he comes in from ${to} onto ${m} tiles of floor, and ${d.type} wants ${FLAT[d.type]}: give it a zone`); } }
+  if (d.type === 'volley') { const rows = {}; for (const k of S) { const [x, y] = k.split(',').map(Number); if (!d.zone || (y >= d.zone[1] && y <= d.zone[3] + 1)) (rows[y] = rows[y] || []).push(x); } for (const y in rows) if (rows[y].length >= FLAT.volley && rows[y].some((x) => { const t = r.at(x, +y); return (t === T.UP || t === T.DOWN) && S.has(x - 1 + ',' + y) && S.has(x + 1 + ',' + y) && (S.has(x - 1 + ',' + (+y + 1)) || S.has(x + 1 + ',' + (+y + 1))); })) fault(id, `a stair goes down out of the butts (row ${y})`); }
   if (GAMES[d.type] || d.sands) for (const k of ['lights', 'sands', 'wheel']) for (const q of k === 'wheel' ? (d.wheel ? [d.wheel] : []) : d[k] || []) if (!near(q)) fault(id, `he cannot get to ${k} ${Math.floor(q[0] / TILE)}, ${q[1] / TILE}`);
 }
 

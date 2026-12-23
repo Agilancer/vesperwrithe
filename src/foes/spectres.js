@@ -23,7 +23,10 @@ const K = {
   corpsecandle: { name: 'Corpse Candle', areas: ['ossuary', 'oubliette', 'chapel', 'stacks', 'spire'], hp: 6, atk: 8, def: 0, xp: 5, gold: [0, 2], w: 6, h: 22, ...AIR, touch: 0, bits: ['#12485a', '#228480', '#56c8ac', '#b6f8e0'] },
 };
 
+import { open, pays } from './_beats.js';
 const AI = {};
+// a ghost gathering for a blow sinks to the height he stands at, wherever it hung
+const settle = (e, F, k = 0.85) => { e.vx *= k; e.vy = F.clamp((F.p.y - 2 - e.y) * 0.1, -2.2, 2.2); F.move(e); };
 const done = (e, F, lo = 40, hi = 80) => { if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(lo, hi); return true; } return false; };
 // drift toward a point beside him (side: which side of him, dx off, at his height lifted by up)
 function drift(e, F, dx, up = 0, a = 0.05, m = 1, anim = true) {
@@ -75,7 +78,7 @@ AI.hollowplate = (e, F) => {
     if (F.done(e)) { e.state = 'wait'; play(e, F, 'wait'); F.releaseToken(e); } return;
   }
   if (e.state === 'wait' || e.state === 'stalk') return void unarmed(e, F);
-  if (e.state === 'brace') { if (!F.lunge(e, 3.4, 14, { box: [0, -55, 22, 53], dmg: Math.ceil(F.st(e).atk * 0.9), dec: 0.88, tint: 'ghostR' })) { e.state = 'wait'; return; } F.sfx('dash'); if (hasAnim(e, F, 'check')) { play(e, F, 'check', true); e.mv.a0 = 'check'; } e.mv.after = (q) => { q.state = 'open'; q.rt = 30; play(q, F, hasAnim(q, F, 'checkEnd') ? 'checkEnd' : 'wait'); F.releaseToken(q); }; return; }
+  if (e.state === 'brace') { if (!F.lunge(e, 3.4, 14, { box: [0, -55, 22, 53], dmg: Math.ceil(F.st(e).atk * 0.9), dec: 0.88, tint: 'ghostR' })) { e.state = 'wait'; return; } F.sfx('dash'); if (hasAnim(e, F, 'check')) { play(e, F, 'check', true); e.mv.a0 = 'check'; } e.mv.after = (q) => { q.state = 'open'; q.rt = 44; play(q, F, hasAnim(q, F, 'checkEnd') ? 'checkEnd' : 'wait'); F.releaseToken(q); }; return; }
   if (e.state === 'open') { if (--e.rt <= 0) { e.state = 'wait'; } return; }   // the recovery: his to punish
   // the second cast: one catch in three the sword does not rest in the hand. It goes out again off the catch (a glint
   // at the shoulder), thrown down this time to skim at the shins: jump it going out, and mind it coming home.
@@ -95,6 +98,7 @@ AI.hollowplate = (e, F) => {
 // and the cast comes at once, point-blank. Never a heavy blow, a crushing one or a spell; get behind it, or strike
 // while the sword is out.
 AI.hollowplate.hit = (e, dmg, a, F) => {
+  if (e.state === 'open' || e.state === 'catch') { const s = e.state; e.state = 'spent'; pays(e, F, dmg, a, 1); e.state = s; } else if (e.sword && !e.sword.dead) { const s = e.state; e.state = 'spent'; pays(e, F, dmg, a, 0.4); e.state = s; }   // bare-handed, or spent: every blow goes in through a joint
   if ((e.state !== 'idle' && e.state !== 'pace') || (e.sword && !e.sword.dead) || a.quiet || a.cls === 'heavy' || a.kind === 'crush' || a.el) return;
   if (Math.sign(F.p.x - e.x) !== e.face || e.t < (e.pryT || 0) || Math.random() > 0.34) return;
   e.pryT = e.t + 180; e.cd = Math.min(e.cd, 6); F.sfx('tick'); F.spawnFx('spark', e.x + e.face * 14, e.y - 43); return false;
@@ -132,18 +136,29 @@ AI.lanternghost = (e, F) => {
   if (e.cd <= 0 && near(e, F, 110, 80)) { e.state = 'swing'; play(e, F, 'swing'); }
 };
 
-// floats low; swings its head low behind and bowls it along the floor at you; the head rolls back to its arms
+// floats low; swings its head low behind and bowls it along the floor at you; the head rolls back to its arms. Without it the
+// thing is blind: it stops, listens, and blunders at the place where you were standing when it listened, again and again, until
+// the head is home. Keep moving and it finds nothing
 AI.headless = (e, F) => {
   if (e.state === 'bowl') {
-    stop(e); const q = loosed(e, F);
+    settle(e, F); const q = loosed(e, F);
     if (q) { const s = missile(e, F, 'head', { x: q[0], y: q[1], vx: e.face * 2.8, vy: 0, r: 5, life: 300, ghost: true, pierce: true }); s.owner = e; s.think = headRoll; e.ball = s; F.sfx('swing'); }
-    if (F.done(e)) { e.state = 'empty'; play(e, F, 'empty'); } return;
+    if (F.done(e)) { e.state = 'listen'; e.run = 0; play(e, F, 'empty'); F.releaseToken(e); } return;
   }
-  if (e.state === 'empty') { stop(e); if (!e.ball || e.ball.dead) { e.ball = null; e.state = 'catch'; play(e, F, 'catch'); } return; }
-  if (e.state === 'catch') return void done(e, F, 70, 110);
-  e.cd--; drift(e, F, 90, 0, 0.04, 0.9);
-  if (e.cd <= 0 && Math.abs(F.dx(e)) < 160 && Math.abs(F.dy(e)) < 30) { e.state = 'bowl'; play(e, F, 'bowl'); }
+  if (e.state === 'listen' || e.state === 'blunder') {
+    if (!e.ball || e.ball.dead) { e.ball = null; e.state = 'catch'; e.vx = e.vy = 0; play(e, F, 'catch', true); return; }
+    e.run++;
+    if (e.state === 'listen') { settle(e, F, 0.8); if (e.run === 14) { e.lastX = F.p.x; F.face(e); F.telegraph(e, 'glint', 24, { hold: false }); } if (e.run > 40) { e.state = 'blunder'; e.run = 0; e.struck = false; e.dir = Math.sign(e.lastX - e.x) || e.face; e.face = e.dir; F.sfx('groan'); } return; }
+    e.vx = e.dir * Math.min(3, 1 + e.run * 0.2); e.vy *= 0.8; F.move(e); if (!e.struck && F.strike(e, GROPE, Math.ceil(F.st(e).atk * 0.8))) e.struck = true;
+    if ((e.x - e.lastX) * e.dir > 26 || e.run > 70) { e.state = 'listen'; e.run = -12; e.vx = 0; } return;
+  }
+  if (e.state === 'empty') { e.state = 'listen'; e.run = 0; return; }
+  if (e.state === 'catch') { stop(e); return void done(e, F, 60, 100); }
+  if (e.ball && !e.ball.dead) { e.state = 'listen'; e.run = 0; play(e, F, 'empty'); return; }   // knocked out of it with its head still abroad
+  e.cd--; drift(e, F, 90, 0, 0.05, 1);
+  if (e.cd <= 0 && Math.abs(F.dx(e)) < 160 && Math.abs(F.dy(e)) < 66 && F.claimToken(e, 1, 150, 'ranged')) { e.state = 'bowl'; play(e, F, 'bowl', true); }
 };
+const GROPE = [-9, -44, 22, 42];
 // it rolls along the floor (falls off ledges, turns at walls), slows, and rolls back to the arms that bowled it
 function headRoll(s, F) {
   const e = s.owner; if (!e || e.dead || e.dying) { s.dead = true; return; }
@@ -171,31 +186,56 @@ AI.fettered = (e, F) => {
   if (e.cd <= 0 && near(e, F, 64, 30)) { e.state = 'lash'; play(e, F, 'lash'); }
 };
 
-// glides a slow measure about you; curtseys, then turns and comes spinning across the floor, her skirts a blade
+// glides a slow measure about you, a waltz: one, two, and on the third she curtseys and comes spinning across the floor, her skirts a
+// blade. Hurt, she turns at the end of it and comes back across. Then she curtseys to you, long and low: that is your dance
 AI.waltzer = (e, F) => {
-  if (e.state === 'bow') { stop(e); if (F.done(e)) { e.state = 'spin'; e.run = 0; e.dir = Math.sign(F.dx(e)) || e.face; play(e, F, 'spin'); F.sfx('dash'); } return; }
-  if (e.state === 'spin') { e.run++; e.vx = e.dir * 3.2; e.vy = (F.p.y - e.y) * 0.04; F.move(e); if (!e.struck && F.strike(e, SKIRT)) e.struck = true; if (e.run > 56) { e.state = 'idle'; e.cd = F.irnd(80, 120); e.vx = 0; } return; }
-  e.cd--; e.struck = false; drift(e, F, 80, 0, 0.04, 0.8);
-  if (e.cd <= 0 && Math.abs(F.dx(e)) < 170 && Math.abs(F.dy(e)) < 30) { e.state = 'bow'; play(e, F, 'bow'); }
+  if (e.state === 'step') { if (++e.run > 18) { e.state = 'idle'; e.cd = 4; e.vx *= 0.5; return; } e.vx = e.dir * 2.4 * Math.sin((e.run / 18) * Math.PI); e.vy = F.clamp((F.p.y - 2 - e.y) * 0.08, -2, 2); F.move(e); play(e, F, 'walk'); F.face(e); return; }
+  if (e.state === 'bow') { settle(e, F); if (F.done(e)) { e.state = 'spin'; e.run = 0; e.struck = false; e.dir = Math.sign(F.dx(e)) || e.face; play(e, F, 'spin'); F.trail(e, 30); F.sfx('dash'); } return; }
+  if (e.state === 'spin') {
+    e.run++; e.vx = e.dir * 3.2; e.vy = F.p.onGround ? (F.p.y - e.y) * 0.04 : 0; F.move(e); if (!e.struck && F.strike(e, SKIRT)) e.struck = true;
+    if (e.run > 56 || (F.dx(e) * e.dir < -70 && e.run > 20)) { e.vx = 0; if (!e.back && e.hp < e.hpMax * 0.6) { e.back = 1; F.face(e); e.state = 'bow'; play(e, F, 'bow', true); return; } e.back = 0; e.state = 'spent'; e.run = 0; play(e, F, 'bow', true); F.releaseToken(e); }
+    return;
+  }
+  if (e.state === 'spent') { stop(e, 0.8); F.move(e); e.at = 10; if (++e.run > 38) { e.state = 'idle'; e.beat = 0; e.cd = F.irnd(20, 40); play(e, F, 'idle'); } return; }
+  e.cd--; e.struck = false; drift(e, F, 80, 0, 0.05, 1);
+  if (e.cd > 0 || Math.abs(F.dx(e)) > 180 || Math.abs(F.dy(e)) > 66) return; const rushed = F.pressed(e);
+  if (!rushed && (e.beat = (e.beat || 0) + 1) < 3) { const ad = Math.abs(F.dx(e)); e.state = 'step'; e.run = 0; e.dir = (Math.sign(F.dx(e)) || 1) * (ad > 100 ? 1 : ad < 56 ? -1 : e.beat & 1 ? 1 : -1); F.sfx('step'); return; }
+  if (F.claimToken(e, 1, 200, 'melee')) { e.beat = 0; F.face(e); e.state = 'bow'; play(e, F, 'bow', true); F.telegraph(e, 'glint', 24, { hold: false }); } else e.cd = F.irnd(14, 24);
 };
 const SKIRT = [-12, -40, 24, 40];
 
-// clings up under the ceiling until you pass beneath; then it lets go, and comes billowing after you to wrap you up
+// clings up under the ceiling, and comes on along it: hardly at all while you look its way, fast when your back is to it. Over you
+// it sags (the place marked), lets go and falls round you; missed, it lies in a heap a while. Then it billows after you to wrap you
+// up, twice, and goes back up to its ceiling
 AI.shroud = {
   init(e, F) {
     if (e.spawned === 'ceiling') e.y += 14;   // its top seam right up under the ceiling
     const f = F.floorAt(e.x, e.y, e.y + 400); if (f !== null && f - e.y < 50) return;   // too low a roof to hang from: it comes at you as it is
     e.state = 'hang'; e.harmless = true; e.y0 = e.y; play(e, F, 'hang');
   },
-  hit(e) { if (e.state === 'hang' || e.state === 'drop') e.harmless = false; },
+  hit(e, dmg, a, F) { pays(e, F, dmg, a); if (e.state === 'hang' || e.state === 'sag') { e.harmless = false; e.y0 = e.y0 ?? e.y; } },
+  noReel: (e) => open(e) || e.state === 'drop',
   think(e, F) {
-    if (e.state === 'hang') { e.vx = e.vy = 0; if (Math.abs(F.dx(e)) < 40 && F.dy(e) > 0 && F.dy(e) < 320) { e.state = 'drop'; play(e, F, 'drop'); F.sfx('groan'); } return; }
-    if (e.state === 'drop') { e.vy = Math.min(3, e.vy + 0.15); e.vx *= 0.9; F.move(e); if (e.y >= F.p.y - 4 || e.y - e.y0 > 220) { e.state = 'idle'; e.harmless = false; e.cd = 20; } return; }
-    if (e.state === 'wrap') { stop(e); blow(e, F); return void done(e, F, 60, 100); }
-    e.cd--; drift(e, F, 10, 2, 0.05, 1.1);
-    if (e.cd <= 0 && near(e, F, 30, 30)) { e.state = 'wrap'; play(e, F, 'wrap'); }
+    const p = F.p, dx = F.dx(e), ad = Math.abs(dx);
+    if (e.state === 'hang') {
+      e.vx = e.vy = 0; play(e, F, 'hang'); if (p.dead || ad > 260 || F.dy(e) < 0 || F.dy(e) > 340 || !F.seen(e, 10)) return;
+      const s = Math.sign(dx), w = F.st(e).h, sp = p.face === s ? 1.3 : 0.5, nx = e.x + s * sp; if (ad > 5 && F.solid(nx + s * 8, e.y - w - 18) && !F.solid(nx + s * 8, e.y - w + 8)) e.x = nx;
+      if (--e.cd <= 0 && ad < 22) { e.state = 'sag'; e.run = 0; play(e, F, 'drop', true); const f = F.floorAt(e.x, e.y, e.y + 400); F.rune(e.x, f ?? p.y, 40, { w: 28 }); F.sfx('groan'); } return;
+    }
+    if (e.state === 'sag') { e.at = 0; e.y += 0.25; if (++e.run > 28) { e.state = 'drop'; e.struck = false; play(e, F, 'drop', true); e.vy = 1; e.harmless = false; } return; }
+    if (e.state === 'drop') {
+      e.vy = Math.min(5, e.vy + 0.3); e.vx *= 0.9; const f = F.floorAt(e.x, e.y - 4, e.y + e.vy + 1); if (!e.struck && F.strike(e, PALL)) e.struck = true; if (F.done(e)) e.at--;
+      if (f !== null) { e.y = f; e.vy = 0; e.state = 'stuck'; e.run = 0; e.left = 2; F.sfx('step'); F.spawnFx('dust', e.x - 8, e.y); F.spawnFx('dust', e.x + 8, e.y); return; } e.y += e.vy; if (e.y - (e.y0 ?? e.y) > 340) e.state = 'idle'; return;
+    }
+    if (e.state === 'stuck') { if (F.done(e)) e.at--; if (++e.run > 36) { e.state = 'idle'; e.cd = 14; } return; }
+    if (e.state === 'wrap') { settle(e, F); blow(e, F); if (done(e, F, 50, 80)) { e.left = (e.left ?? 2) - 1; F.releaseToken(e); } return; }
+    if (e.state === 'rise') { e.vy = Math.max(-2.4, e.vy - 0.12); e.vx *= 0.9; e.y += e.vy; play(e, F, 'walk'); if (e.y <= e.y0 || ++e.run > 150) { e.y = Math.max(e.y, e.y0); e.state = 'hang'; e.harmless = true; e.cd = F.irnd(20, 50); play(e, F, 'hang'); } return; }
+    e.cd--; e.harmless = false;
+    if (!(e.left > 0) && e.y0 !== undefined && e.y0 < e.y - 40) { let up = true; for (let y = e.y - 44; y > e.y0 - 30; y -= 8) if (F.solid(e.x, y)) { up = false; break; } if (up && F.solid(e.x, e.y0 - F.st(e).h - 18)) { e.state = 'rise'; e.run = 0; e.vy = 0; return; } }
+    drift(e, F, 10, 2, 0.05, 1.2); if (e.cd <= 0 && near(e, F, 30, 50) && F.claimToken(e, 1, 120, 'melee')) { e.state = 'wrap'; play(e, F, 'wrap', true); }
   },
 };
+const PALL = [-15, -44, 30, 46];
 
 // keeps to a corner of the room; dips its pen and flicks ink, and the blots spatter where they land
 AI.inkshade = (e, F) => {

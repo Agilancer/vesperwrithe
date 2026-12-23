@@ -74,6 +74,7 @@ function free(e, F) {
     if (--e.drT <= 0 || !F.walk(e, SPEED)) { F.face(e); rest(e, F); e.drCd = F.irnd(24, 48); }
     return;
   }
+  if (F.pressed(e) && adx > 40 && adx < 150 && level(e, F, 60, 40)) { F.face(e); if (play(e, F, 'cast')) { e.cd = F.irnd(60, 90); return; } }   // he runs straight at her: a bolt in his face before she gives a step
   if (e.cd2 <= 0 && Math.hypot(dx, F.dy(e)) < 220) { F.face(e); if (play(e, F, 'ward')) { e.cd2 = F.irnd(400, 520); return; } }
   if (adx < NEAR && !(e.dg > 0)) {
     e.dg = F.irnd(130, 170);

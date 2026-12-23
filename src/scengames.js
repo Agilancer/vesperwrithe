@@ -34,11 +34,16 @@ const secs = (n) => Math.max(0, Math.ceil(n / 60)), sure = (o, d) => { if (o.ref
 // the longer way along the floor he stands on as it springs: { r: [x0, x1, y], dir, end: the far end }
 function ahead(S) { const p = G.player, r = runOf(p.x, p.y) || [p.x - 40, p.x + 40, p.y], dir = r[1] - p.x >= p.x - r[0] ? 1 : -1; return { r, dir, end: dir > 0 ? r[1] : r[0] }; }
 const footing = (x, y) => floorAt(x, y - 40, y + 40) ?? floorAt(x, y - 40, y + 260) ?? floorAt(x, y - 260, y) ?? y;
-// n places along the room at about his height (a step up or down is no matter), none within 156 px of him nor hard by a door
-function spread(S, n, edge = 60) {
-  const p = G.player, z = S.def.zone, a = Math.max(edge, z ? z[0] * TILE + 40 : 0), b = Math.min(G.rw - edge, z ? (z[2] + 1) * TILE - 40 : G.rw), y0 = ahead(S).r[2], L = [];
-  for (let x = a; x <= b; x += 8) { const y = floorAt(x, y0 - 66, y0 + 50); if (y === null || Math.abs(x - p.x) < 156 || solid(x, y - 40) || G.room.doors.some((q) => Math.abs(q.x + q.w / 2 - x) < 70 && Math.abs(q.y + q.h - y) < 60)) continue; L.push({ x, y }); }
-  const out = []; for (let i = 0; i < n && L.length; i++) { const q = L[Math.min(L.length - 1, Math.floor(((i + 0.5) / n) * L.length))]; if (!out.some((o) => Math.abs(o.x - q.x) < 28)) out.push(q); } return out;
+// n places along the room at about his height (failing that, at any), gap apart at the least, none within near of him nor hard by a door
+function spread(S, n, edge = 60, gap = 34, near = 156) {
+  const p = G.player, z = S.def.zone, a = Math.max(edge, z ? z[0] * TILE + 40 : 0), b = Math.min(G.rw - edge, z ? (z[2] + 1) * TILE - 40 : G.rw), y0 = ahead(S).r[2]; let best = [];
+  for (const [u, v] of [[66, 50], [170, 170], [460, 460]]) {
+    const L = [], top = Math.max(24, y0 - u, z ? z[1] * TILE : 0), foot = Math.min(G.rh - 8, y0 + v, z ? (z[3] + 1) * TILE : G.rh);
+    for (let x = a; x <= b; x += 8) for (let y = floorAt(x, top, foot); y !== null; y = floorAt(x, y + 60, foot)) { if ((Math.abs(x - p.x) < near && Math.abs(y - p.y) < 110) || solid(x, y - 40) || G.room.doors.some((q) => Math.abs(q.x + q.w / 2 - x) < 70 && Math.abs(q.y + q.h - y) < 60)) continue; L.push({ x, y }); if (y + 60 >= foot) break; }
+    const out = [], ok = (q) => q && !out.some((o) => Math.abs(o.x - q.x) < gap && Math.abs(o.y - q.y) < 60); for (let i = 0; i < n && L.length; i++) { const k = Math.min(L.length - 1, Math.floor(((i + 0.5) / n) * L.length)); let q = null; for (let e = 0; e < L.length && !q; e++) q = ok(L[k + e]) ? L[k + e] : ok(L[k - e]) ? L[k - e] : null; if (q) out.push(q); }
+    if (out.length > best.length) best = out; if (best.length >= n) break;
+  }
+  return best;
 }
 // the nearest place to want along a run with its floor level for half to either side of it (or the best there is)
 const ASKS = /^(chart|plaque|warp|sign|save|npc|folk|chest|bar)$/;   // what else answers to UP: a game that asks for it is laid clear of them
@@ -105,7 +110,7 @@ export const GAMES = {
     start(S, d, lv) {
       const { r, dir, end } = ahead(S), p = G.player, to = end - dir * 44, x = p.x + dir * Math.min(340, Math.max(210, Math.abs(to - p.x) * 0.4));
       S.bier = sure({ ref: d.bier || 'chapel:scenery/hand_bier', x, y: footing(x, r[2]), to, from: x, dir, men: [], halt: 60 }); S.pace = Math.max(0.3, Math.min(0.62, Math.abs(to - x) / 2100));
-      for (const dx of [-46, -18, 18, 46]) { const e = bring(S, { kind: pick(d.bearers), x: x + dx, y: r[2], life: d.life || 1.9, opt: { noSpoils: true } }, lv); if (e) { e.slotX = dx; e.bearer = true; S.bier.men.push(e); } } S.next = 200;
+      for (const dx of [-46, -18, 18, 46]) { const e = bring(S, { kind: pick(d.bearers), x: x + dx, y: r[2], life: d.life || 3, opt: { noSpoils: true } }, lv); if (e) { e.slotX = dx; e.bearer = true; S.bier.men.push(e); } } S.next = 200;
     },
     tick(S, d, lv) {
       const b = S.bier, men = b.men.filter((e) => !gone(e)), way = Math.abs(b.x - b.from) / Math.max(1, Math.abs(b.to - b.from));
@@ -171,7 +176,7 @@ export const GAMES = {
     title: 'THE FIVE LIGHTS', text: 'THE LAMP HAS LOST ITS LIGHTS. BRING THEM HOME BEFORE THE BELL. A BLOW WILL SHAKE ONE LOOSE.', won: 'THE LAMP IS LIT',
     start(S, d) {
       const p = G.player, r = runOf(p.x, p.y) || [p.x, p.x, p.y], x = Math.max(r[0] + 40, Math.min(r[1] - 40, p.x)); S.lamp = sure({ ref: d.lamp || 'stacks:scenery/floor_lantern', x, y: footing(x, r[2]) });
-      S.L = (d.lights || []).map(([a, b], i) => { const y = (floorAt(a, b - 60, b + 60) ?? b) - 44; return { x: a, y, hx: a, hy: y, st: 0, t: i * 23 }; }); if (!S.L.length) S.L = spread(S, 5).map((q, i) => ({ x: q.x, y: q.y - (i & 1 ? 76 : 44), hx: q.x, hy: q.y - (i & 1 ? 76 : 44), st: 0, t: i * 23 }));
+      S.L = (d.lights || []).map(([a, b], i) => { const y = (floorAt(a, b - 60, b + 60) ?? b) - 44; return { x: a, y, hx: a, hy: y, st: 0, t: i * 23 }; }); if (!S.L.length) S.L = spread(S, 5, 60, 120).map((q, i) => ({ x: q.x, y: q.y - (i & 1 ? 76 : 44), hx: q.x, hy: q.y - (i & 1 ? 76 : 44), st: 0, t: i * 23 }));
       S.next = 120; S.home = 0;
     },
     tick(S, d, lv) {
@@ -249,13 +254,13 @@ export const GAMES = {
 
   shadow: {
     title: 'YOUR OWN SHADOW', text: 'IT GOES WHERE YOU WENT AND DOES WHAT YOU DID. KEEP OUT OF ITS WAY, AND BREAK THE GLASSES IT LIVES IN.', won: 'THE GLASSES ARE BLIND',
-    start(S, d) { S.log = []; S.lag = 92; S.touch = 0; S.G = spread(S, d.glasses || 3).map((q) => sure({ ref: d.ref || 'mirrors:large/lg_cheval_glass', x: q.x, y: q.y, hp: 4 })); for (const g of S.G) kitPic('mirrors:scenery/sf_glass_frame', G.room.theme); S.n = S.G.length; },
+    start(S, d) { S.log = []; S.lag = 92; S.touch = 0; S.G = spread(S, d.glasses || 3, 60, 150, 90).map((q) => sure({ ref: d.ref || 'mirrors:large/lg_cheval_glass', x: q.x, y: q.y, hp: S.def.hp || 4 })); for (const g of S.G) kitPic('mirrors:scenery/sf_glass_frame', G.room.theme); S.n = S.G.length; },
     tick(S, d) {
       const p = G.player, A = ART.atlases.hero.anims[shownName(p)]; if (A) { const n = A.frames[animAt(A, shownT(p))[0]]; S.log.push({ n, s: ART.atlases.hero.frames[n] ? 'hero' : 'hero_moves', x: p.x, y: p.y, f: p.face < 0, a: attackBox(p) }); }
       while (S.log.length > S.lag) S.log.shift(); const s = S.dark = S.log.length >= S.lag ? S.log[0] : null;
       if (s && !(p.inv > 0) && (overlap(hbox(p), [s.x - 5, s.y - 44, 10, 42]) || (s.a && overlap(hbox(p), s.a)))) { S.touch++; bruise(0.08, s.x); sfx('cast'); motes(p.x, p.y - 28, 10, VIOLET.slice(2)); S.log = []; S.dark = null; if (S.touch >= 5) return lose(S, d.lost || 'YOUR SHADOW HAS YOU', 'IT GOES BACK INTO THE GLASS, AND WAITS.'); }   // it starts again from where he is thrown
       for (const g of S.G) if (g.hp > 0) { if (g.hurt > 0) g.hurt--; const h = struck(g); if (h) { g.hp -= h; g.hurt = 10; sfx('candle'); const m = kitMeta(g.ref, G.room.theme), t = g.y - (m ? m.h * 0.6 : 40); debris(g.x, t, 5, ['#c2e2ff', '#93a3b8', '#74a8e8']);
-        if (g.hp <= 0) { sfx('orbBurst'); G.shake = Math.max(G.shake, 5); debris(g.x, t, 18, ['#c2e2ff', '#ffffff', '#93a3b8', '#74a8e8']); spawnFx('burst_big', g.x, t); S.lag -= 14; if (S.G.some((q) => q.hp > 0)) G.banner = { text: 'IT COMES ON CLOSER', t: 0 }; } } }
+        if (g.hp <= 0) { sfx('orbBurst'); G.shake = Math.max(G.shake, 5); debris(g.x, t, 18, ['#c2e2ff', '#ffffff', '#93a3b8', '#74a8e8']); spawnFx('burst_big', g.x, t); S.lag -= 11; if (S.G.some((q) => q.hp > 0)) G.banner = { text: 'IT COMES ON CLOSER', t: 0 }; } } }
       const left = S.G.filter((g) => g.hp > 0).length; if (!left) { if (s) { motes(s.x, s.y - 26, 20, VIOLET); spawnFx('burst_big', s.x, s.y - 26); } return finish(S); }
       G.note = { text: d.note || 'BREAK THE GLASSES', do: left, tally: 'CAUGHT ' + S.touch + ' OF 5' };
     },
@@ -334,10 +339,10 @@ export const GAMES = {
 
   dance: {
     title: 'THE PAVANE', text: 'THEY MOVE ONLY WHEN YOU MOVE. CUT DOWN EVERY DANCER BEFORE THE TUNE RUNS OUT.', won: 'THE FLOOR IS CLEAR',
-    start(S, d, lv) { S.part = 0; S.pour = spread(S, d.n || 4, 40).map((q, i) => ({ kind: d.pool[i % d.pool.length], ...q })); S.over = 0; },
+    start(S, d, lv) { S.part = 0; S.pour = spread(S, d.n || 4, 40).map((q, i) => ({ kind: d.pool[i % d.pool.length], life: 1.7, ...q })); S.over = 0; },
     tick(S, d, lv) {
       const p = G.player, time = d.time || 4200, left = time - S.t; pour(S, lv, null, 6); const n = coming(S) + S.pour.length;
-      if (!n && S.t > 80) { if (++S.part > 2) return finish(S); S.pour = spread(S, (d.n || 4) + (S.part > 1 ? 1 : 0), 40).map((q, i) => ({ kind: d.pool[(i + 1) % d.pool.length], ...q })); G.banner = { text: S.part > 1 ? 'THE LAST MEASURE' : 'THE SECOND MEASURE', sub: 'THEY ARE SLOWER TO STAND STILL.', t: 0 }; sfx('rise'); }
+      if (!n && S.t > 80) { if (++S.part > 2) return finish(S); S.pour = spread(S, (d.n || 4) + (S.part > 1 ? 1 : 0), 40).map((q, i) => ({ kind: d.pool[(i + 1) % d.pool.length], life: 1.7, ...q })); G.banner = { text: S.part > 1 ? 'THE LAST MEASURE' : 'THE SECOND MEASURE', sub: 'THEY ARE SLOWER TO STAND STILL.', t: 0 }; sfx('rise'); }
       const stir = Math.abs(p.vx) > 0.3 || !p.onGround || !!p.atk || p.hurtT > 0 || p.state === 'dash' || p.state === 'slide'; S.over = stir ? [5, 14, 24][S.part] : Math.max(0, S.over - 1); const go = S.over > 0;
       for (const e of S.foes) { if (gone(e)) continue; if (go) { e.hold = undefined; continue; } if (e.hold === undefined) e.hold = e.at; e.at = e.hold; e.stun = 2; }   // held as they stand, a hop or a blow half made
       for (const s of G.foeShots || []) if (!go) { s.x -= s.vx || 0; s.y -= s.vy || 0; s.t--; }
@@ -351,7 +356,7 @@ export const GAMES = {
 
   breath: {
     title: 'THE ONE THAT BREATHES', text: 'ONE OF THESE IS NOT STONE, AND IT MOVES WHEN YOU LOOK AWAY. STRIKE ONLY THAT ONE.', won: 'THE REST ARE STONE',
-    start(S, d) { need(packOf(d.kind)); S.F = spread(S, 6, 50).map((q, i) => ({ ...q, x0: q.x, w: 20, h: 52, face: i & 1 ? 1 : -1, i })); S.found = 0; S.wrong = 0; this.wake(S); },
+    start(S, d) { need(packOf(d.kind)); S.F = spread(S, 6, 50, 74).map((q, i) => ({ ...q, x0: q.x, w: 20, h: 52, face: i & 1 ? 1 : -1, i })); S.found = 0; S.wrong = 0; this.wake(S); },
     wake(S) { const L = S.F.filter((f) => !f.dead && f !== S.live), p = G.player, far = L.filter((f) => Math.abs(f.x - p.x) > 150); S.live = pick(far.length ? far : L); S.rest = 90; S.puff = 60; },
     tick(S, d, lv) {
       const p = G.player, f = S.live, seen = f && Math.sign(f.x - p.x) === p.face && onScreen(f.x, f.y - 20, 0), time = d.time || 4200, left = time - S.t; if (S.rest > 0) S.rest--; S.puff++;
@@ -397,7 +402,7 @@ export const GAMES = {
     end(S) { S.A.forEach(leave); },
     marks: () => [],
     draw(S, ctx, cx, cy) {
-      for (const q of S.Q) { if (gone(q.e)) continue; const y = Math.round(S.y - (q.high ? 45 : 9) - cy), c = q.high ? GOLD : RED, far = q.t * 9; for (let i = 18; i < far && i < S.hi - S.lo; i += 9) px(ctx, q.e.x + q.e.side * i - cx, y, 5, 1, c[i % 27 ? 2 : 3]); px(ctx, q.e.x + q.e.side * 16 - 2 - cx, y - 2, 4, 5, c[3]); }   // the line it will fly: red along the floor, gold at his head
+      for (const q of S.Q) { if (gone(q.e)) continue; const y = Math.round(S.y - (q.high ? 45 : 9) - cy), c = q.high ? GOLD : RED, far = q.t * 14; for (let i = 18; i < far && i < S.hi - S.lo; i += 9) px(ctx, q.e.x + q.e.side * i - cx, y, 5, 1, c[i % 27 ? 2 : 3]); px(ctx, q.e.x + q.e.side * 16 - 2 - cx, y - 2, 4, 5, c[3]); }   // the line it will fly: red along the floor, gold at his head
       for (const b of S.B) { const x = Math.round(b.x - cx), y = Math.round(b.y - cy), s = Math.sign(b.vx); px(ctx, x - 8, y - 1, 16, 3, INK); px(ctx, x - 7, y, 13, 1, '#a8721c'); px(ctx, x + s * 6 - 1, y - 1, 3, 3, '#c2cad8'); px(ctx, x - s * 7 - 1, y - 1, 3, 1, '#d2433a'); px(ctx, x - s * 7 - 1, y + 1, 3, 1, '#d2433a'); }
     },
   },

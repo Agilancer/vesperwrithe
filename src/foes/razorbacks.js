@@ -103,7 +103,7 @@ export default {
     if(e.state!=='idle'&&e.state!=='walk'){
       attack(e,F,an);
       if(!F.done(e))return;
-      e.cd=e.state==='land'||e.state==='roar'?6:e.frenzy?9:24;
+      e.cd=e.state==='land'||e.state==='roar'?6:e.frenzy?18:32;
       play(e,F,'idle');
       return;
     }

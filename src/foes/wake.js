@@ -14,6 +14,19 @@ const roster = [
   ['rednotary','The Red Notary','cloister',13,62,19,9,110,60,'holy','#a41f30'],
   ['rackwalker','Rackwalker','tanners',16,99,32,12,89,63,'fire','#b4c2d4']
 ];
+// what each does besides its one long stroke (TURN in src/foes.js)
+const turns={
+  jawjack:{far:['leap','rush'],near:['twice','feint']},
+  gutspool:{far:['rush'],near:['twice','held']},
+  waxvicar:{far:['rush'],near:['held','twice']},
+  tollhusk:{far:['charge'],near:['held','twice']},
+  hivesexton:{far:['rush','leap'],near:['low','twice']},
+  pallchoir:{far:['rush'],near:['held','twice']},
+  brineclaw:{far:['charge','rush'],near:['low','guard']},
+  glasslung:{far:['rush'],near:['held','feint']},
+  rednotary:{far:['rush','leap'],near:['feint','behind']},
+  rackwalker:{far:['leap'],near:['low','twice']}
+};
 export const wakeIds = roster.map(row => row[0]);
 function rest(e,F,cd) {
   F.releaseToken(e);
@@ -63,7 +76,7 @@ const behaviour={
       e.cd=12;
     }
     if(!F.p.dead && dist>k.w+21 && dist<312 && Math.abs(F.dy(e))<90 &&
-       (e.x-e.home)*e.face<100 && !F.queued(e,k.w+21)){
+       (e.x-e.home)*e.face<(e.did||e.hp<e.hpMax?260:100) && !F.queued(e,k.w+21)){
       if(e.anim!=='walk'||e.heading!==e.face){
         e.heading=e.face; e.state='walk'; e.stepIndex=0;
         F.anim(e,'walk',true); return;
@@ -105,7 +118,7 @@ export const wakeFamilies=Array.from({length:5},(_,i)=>{
   for(const [id,name,area,w,h,hp,atk,reach,cool,weak,chip] of roster.slice(i*2,i*2+2)){
     kinds[id]={name,areas:[area],spawn:'place',w,h,hp,atk,reach,cool,
       def:hp>30?1:0,xp:Math.ceil(hp*.54),gold:[3,Math.ceil(hp*.36)],
-      touch:.32,reel:12,weak:[weak],resist:['blood'],bits:[...blood,chip],
+      touch:.32,reel:12,turns:turns[id],weak:[weak],resist:['blood'],bits:[...blood,chip],
       voice:({tollhusk:'thud',rackwalker:'swingHeavy',brineclaw:'swingHeavy',waxvicar:'tell',pallchoir:'groan'})[id]||'squelch'};
   }
   return {id:'wake'+i,name:'The Unquiet Wake',kinds,...behaviour};
