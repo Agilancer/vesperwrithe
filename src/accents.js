@@ -2,19 +2,7 @@
 // an effect, x, y, then its dimensions and optional colour override.
 export const accents = {
   lab: ['#97ed89', {
-    lab_2u: [['retort', 960, 251], ['rim', 866, 168, 18], ['rim', 1054, 168, 18], ['steam', 755, 284, 39], ['steam', 1149, 285, 37]],
-    lab_2h: [['steam', 2316, 246, 96, 0, '#c6dfe6'], ['steam', 2239, 133, 65, 0, '#c9dce5'], ['glass', 2277, 313, 62, 27, '#ffe9a6'], ['steam', 720, 282, 49], ['steam', 1477, 277, 62, 0, '#cfd4ef'], ['glass', 1464, 301, 31, 17, '#dce6ff'], ['flare', 1463, 339, 34, 0, '#ff8f29']],
-    lab_2d: [['coals', 1167, 310, 31], ['steam', 1209, 154, 44, 0, '#d8e4f1'], ['glass', 1174, 219, 36, 28, '#ffe19c'], ['flare', 960, 122, 23], ['flare', 960, 304, 23], ['receiver', 320, 307], ['receiver', 1443, 307], ['glass', 386, 303, 18, 17, '#96e2fd'], ['glass', 440, 303, 18, 17, '#ffeb97'], ['glass', 494, 303, 18, 17, '#96b9ff']],
-    lab_2c: [['drip', 480, 62, 71], ['receiver', 163, 307], ['receiver', 477, 307]],
-    lab_2b: [['receiver', 960, 307]],
-    lab_2f: [['receiver', 477, 1107]],
-    lab_2r: [['receiver', 477, 707]],
-    lab_2m: [['receiver', 803, 307], ['receiver', 1117, 307], ['coals', 931, 319, 19]],
-    lab_b8: [['receiver', 163, 307], ['receiver', 477, 307]],
-    lab_bb: [['receiver', 320, 307]],
-    lab_bc: [['receiver', 320, 307]],
-    lab_bd: [['receiver', 320, 307]],
-    lab_2k: [['flare', 755, 284, 46, 0, '#ae42c4'], ['glass', 697, 177, 5, 59, '#7dcfff'], ['glass', 741, 173, 3, 34, '#d2b6f7'], ['flare', 161, 286, 29, 0, '#56a6ff']]
+    lab_2u: [['retort', 960, 251], ['rim', 866, 168, 18], ['rim', 1054, 168, 18], ['steam', 755, 284, 39], ['steam', 1149, 285, 37]]
   }],
   woods: ['#9cc8ff', {
     woods_7: [['rim', 320, 195, 24], ['dust', 243, 195, 171, 115]],
