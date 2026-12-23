@@ -7,21 +7,34 @@ const { PHOBOS: PH, ENV, HERO, FOLK } = PAL, GREEN = PH.forest, WOOD = ENV.wood,
 const HAND = hands(), FHAND = hands(DIM), FLUNG = quarter(HAND.hang, 1);   // (flung: open behind him, as the string leaves it)
 const HP = { k: INK, y: ENV.moon[2], Y: ENV.flame[4], ...key({ abcdef: [GREEN, 0], 12345: [BONE, 1] }) };
 const HEAD = heads(`
-  ....ceffcc....
-  ..bbdeddfffc..
-  .bceeeccdeeff.
-  aabdddeecccee.
-  bdebbbddefffed
-  bcceeebkkkkkk.
-  aabcddekkyYY..
-  bbdbbbdddeeec.
-  abcdeeebbdddee
-  .aaccceeebbbdd
-  .aaabccdeeebc.
-  ..aabcdaabcc..
-  ...aabbddb....
-  ....aabbb.....`, HP, [5, 12]);
-export const IDLE = { hip: [-1, 26.4], lean: 6, curl: 9, head: 'level', an: [7, 27], af: [17, 26.6], fn: [4, 0, 0], ff: [-8, 0, 0], tw: 0, bow: 14, draw: 0.35, arrow: 1, cant: 1, tails: [[-30, -26, -20, -14]] };
+  .....deeed....
+  ...cdeefffed..
+  ..cddeefffeed.
+  .abbbbdeeeeedd
+  .bcdeebbbbdddd
+  abccddeeffbbbb
+  aabbccdeeeefed
+  bcdddbkkkkkkc.
+  bccddckkkyYYc.
+  abbcdck2332kb.
+  .aabbbdeeedd..
+  ..abccbbbbc...
+  ...aabcddd....
+  .....aabb.....`, HP, [5, 12]);
+// the head as it lies: rolled back on the floor, its turns along it, nothing alight in the slit
+const LAIN = mk(`
+  .....ddeeedd..
+  ...cdeefffbbd.
+  ..cdebbbbbeeed
+  .bbbbdeefdkkkd
+  .cddeedkkkkk2c
+  bcddeekkk232dc
+  bbbbbcdddeebbc
+  abcdddeebbbbdc
+  abccbbbbbdddc.
+  .abbbccdddcb..
+  ...aaabbbbb...`, HP, [15, 6]);
+export const IDLE = { hip: [-1, 26.4], lean: 6, curl: 9, head: 'level', an: [7, 27], af: [17, 27], fn: [4, 0, 0], ff: [-8, 0, 0], tw: 0, bow: 14, draw: 0.35, arrow: 1, cant: 1, tails: [[-30, -26, -20, -14]] };
 export const TELL = { hip: [-3, 27.4], lean: -5, curl: 4, head: 'level', hx: 0.6, an: [2.6, 43], en: [-8.4, 45.4], sn: [-1, 0], af: [22, 42.4], bf: 1, fn: [8, 0, 0], ff: [-10, 0, 0], tw: -1.2, bow: 1, draw: 1, arrow: 1, tails: [[-22, -20, -16, -10]] };
 export const POSES = { IDLE, TELL };
 // the bow about its grip c, its belly toward the man; a: degrees the head of it leans forward; nock: where the string is held; cant: how
@@ -48,9 +61,9 @@ export function paint(st, f, pose) {
   const tail = (root, angs, l, w, folds, ends) => lay(st, (L) => { const q = onFloor(st, strand(root, angs, l)); rag(L, q, q.map((_, i) => w * [0.8, 1, 1, 0.8, 0.5][i]), GREEN, folds, ends); }, { sep: INK });
   // (dead: it lies under his shoulders with its mouth out past his head, and the shafts have slid from it)
   if (p.spill) lay(st, (L) => { for (const [x, y, d] of [[-77, 5.4, 84], [-72, 1.6, 91], [-81, 2.6, 88]]) { const n = P([x, -y - p.spill]), u = dir(d); shaft(L, n, add(n, u, LONG)); } tube(L, P([-61, -3.4 - p.spill * 0.4]), P([-36, -3]), [[0, 3.2, 3.2], [0.1, 2.8, 2.8], [1, 2.6, 2.6]], PH.ember, 2, { cap0: 0.4, cap1: 1, mark: ({ s }) => (s < 0.1 ? [HIDE, 3] : 0) }); }, { sep: INK });
-  // the quiver, aslant behind the shoulder, and three fletchings over it
-  if (!p.spill) lay(st, (L) => { const a = m(-8.6, 20), b = m(-4.6, 6.6); for (const [x, y, c] of [[-3, 6.4, 0], [0.4, 9, 1], [3.6, 7, 0]]) { const q = add(a, [x, -y]), X = R(q[0]), Y = R(q[1]); L.rect(X, Y, 2, 5, PH.blood[c ? 4 : 3]); L.px(X, Y, PH.blood[2]); L.rect(X, Y + 1, 1, 4, PH.blood[2]); L.rect(X, Y + 5, 1, 5, CORD[3]); } tube(L, a, b, [[0, 3.4, 3.2], [0.12, 3, 2.9], [1, 2.3, 2.3]], PH.ember, 2, { cap0: 0.4, cap1: 1.4, mark: ({ s }) => (s < 0.12 || (s > 0.6 && s < 0.7) ? [HIDE, 3] : 0) }); }, { sep: INK });
-  tail(add(g.nape, [0, -1]), t[0], 3.6, 2.6, '1223', [0.8, 1, 0.9, 0.7]);
+  // the quiver, aslant behind the shoulder, and the fletchings over it
+  if (!p.spill) lay(st, (L) => { const a = m(-10.4, 18.6), b = m(-5.4, 5.8); for (const [x, y, c] of [[-4, 6.4, 0], [0, 8.6, 1]]) { const q = add(a, [x, -y]), X = R(q[0]), Y = R(q[1]); L.px(X, Y, PH.blood[4]); L.rect(X - 1, Y + 1, 1, 4, PH.blood[2]); L.rect(X + 1, Y + 1, 1, 4, PH.blood[c ? 4 : 3]); L.rect(X, Y + 1, 1, 9, CORD[c ? 4 : 3]); } tube(L, a, b, [[0, 3.4, 3.2], [0.12, 3, 2.9], [1, 2.3, 2.3]], PH.ember, 2, { cap0: 0.4, cap1: 1.4, mark: ({ s }) => (s < 0.12 || (s > 0.6 && s < 0.7) ? [HIDE, 3] : 0) }); }, { sep: INK });
+  if (!p.hq) tail(add(g.nape, [0, -1]), t[0], 3.6, 2.6, '1223', [0.8, 1, 0.9, 0.7]);
   lay(st, (L) => armOn(L, aF, DIM), { sep: INK });
   lay(st, (L) => legOn(L, g.lF, DIM), { sep: INK });
   lay(st, (L) => { spine(L, m, 2, 9); pelvis(L, m); }, { sep: INK });
@@ -62,7 +75,10 @@ export function paint(st, f, pose) {
   // the bow is on his far side: raised, its string goes behind his head and never over the slit
   const stave = () => { if (p.lost) lay(st, (L) => bow(L, P([p.lost[0], -p.lost[1]]), p.lost[2], null, 0, 0), { sep: INK, cast: 0 }); else lay(st, (L) => bow(L, grip, p.bow, nock, p.arrow, p.draw, p.cant, p.hum, p.fan), { sep: INK, cast: 0 }); };
   if (p.behind) stave();
-  if (p.hq) lay(st, (L) => stamp(L, quarter(HEAD[p.head], p.hq), g.nk), { sep: INK }); else face(st, HEAD[p.head], g.nk, { sep: INK });
+  // the cloth is tied off behind: a knot, and its two ends down his neck (dead: one of them out along the floor)
+  if (p.hq) { const q = [g.nk[0], Math.min(g.nk[1], oy - 5)]; lay(st, (L) => { const e = onFloor(st, strand(add(q, [-12, 2]), [-40, -76, -90, -90], 2.4)); rag(L, e, [1, 1, 1, 0.9, 0.7], GREEN, '43', [1]); }, { sep: INK }); lay(st, (L) => stamp(L, LAIN, q), { sep: INK }); }
+  else { const q = add(g.nk, [-5.4, -4.4]), w = t[0]; lay(st, (L) => { for (const [d, n, l, f] of [[-16, 3, 2.4, '232'], [10, 2, 2.6, '343']]) { const e = onFloor(st, strand(q, Array.from({ length: n }, (_, i) => w[Math.min(3, i)] + d * (1 - i * 0.3)), l)); rag(L, e, e.map((_, i) => 1.2 - i * 0.12), GREEN, f, [1]); } }, { sep: INK });
+    face(st, HEAD[p.head], g.nk, { sep: INK }); lay(st, (L) => { const X = R(q[0]) - 1, Y = R(q[1]) - 1; L.rect(X, Y, 3, 3, GREEN[3]); L.rect(X + 1, Y, 2, 1, GREEN[4]); L.rect(X, Y + 2, 3, 1, GREEN[2]); L.px(X + 1, Y + 1, GREEN[1]); }, { sep: INK }); }
   if (!p.behind) stave();
   lay(st, (L) => stamp(L, FHAND[p.fh || 'grip'], aF.wr), { sep: INK });
   lay(st, (L) => armOn(L, aN), { sep: INK });
@@ -73,13 +89,13 @@ export function paint(st, f, pose) {
 // ---- what he does
 const hung = springs(rig, IDLE, [{ at: 'nape', rest: IDLE.tails[0], k: 0.16, g: 0.17, c: 0.24, l: 9, f: -0.4 }]);
 const UP = { hip: [-4, 27], lean: -17, curl: -2, head: 'up', an: [-4.6, 45.4], en: [-13, 40.6], sn: [-1, 0], af: [11.6, 59.6], bf: 1, fn: [9, 0, 0], ff: [-11, 0, 0], tw: -1.2, bow: -42, draw: 1, arrow: 1, behind: 1 };
-const KNEEL = { hip: [-6, 14.6], lean: -12, curl: 0, head: 'up', an: [-3.4, 30], en: [-11, 23], sn: [-0.6, -1], af: [9, 47.6], bf: 1, fn: [9, 0, 0], ff: [-19, 0, 74], tw: -1, bow: -44, draw: 1, arrow: 1, cant: 0.94, fan: 15, behind: 1 };
+const KNEEL = { hip: [-6, 14.6], lean: -12, curl: 0, head: 'up', an: [-3.4, 30], en: [-11, 23], sn: [-0.6, -1], af: [7.2, 45], bf: 1, fn: [9, 0, 0], ff: [-19, 0, 74], tw: -1, bow: -44, draw: 1, arrow: 1, cant: 0.94, fan: 15, behind: 1 };
 const WARD = { hip: [-5, 21], lean: 0, curl: 13, head: 'down', hx: -2.6, sn: [1.6, 0], bn: 1, af: [19, 37], bf: 1, fn: [7, 0, 0], ff: [-14, 0, 0], tw: 2.4, bow: 7, both: 10, draw: 0, arrow: 0, nh: 'grip' };
 const NONE = { arrow: 0, draw: 0 };
 export const TABLE = {
   // an arrow always on the string, low; his head turns after a sound
-  idle: { loop: 1, keys: hung([k(12, {}), k(8, { hip: [-1, 26], curl: 9.8, an: [7, 26.6], af: [17, 26] }), k(8, { hip: [-1.2, 25.8], curl: 10.2, an: [7, 26.4], af: [17, 25.8], head: 'down', bow: 15 }), k(12, { hip: [-1.2, 26], curl: 10, an: [7, 26.6], af: [17, 26.2], head: 'down', bow: 15 }), k(7, { hip: [-1, 26.4], an: [7, 27.2], af: [17, 26.8] }), k(6, { hip: [-1, 26.6], an: [7, 27.4], af: [17, 27] })], true) },
-  walk: { loop: 1, speed: 0.5, keys: hung(stride(6, 3, 1.4, -2.2, 1, (j, a, b) => ({ hip: [-0.6 + b * 0.4, 26 + [0, -0.8, 0.6, 1.1][j % 4]], lean: 8 + [0, 2, 0, -1.4][j % 4], curl: 8.6 + a, head: j % 4 === 1 ? 'down' : 'level', tw: -b * 1.4, an: [7 - b * 0.8, 27 + a * 0.5], af: [17 - b * 0.8, 26.6 + a * 0.6], bow: 14 + a * 1.6 })), true) },
+  idle: { loop: 1, keys: hung([k(12, {}), k(8, { hip: [-1, 26], curl: 9.8, an: [7, 26.6], af: [17, 26.6] }), k(8, { hip: [-1.2, 25.8], curl: 10.2, an: [7, 26.4], af: [17, 26.4], head: 'down', bow: 15 }), k(12, { hip: [-1.2, 26], curl: 10, an: [7, 26.6], af: [17, 26.6], head: 'down', bow: 15 }), k(7, { hip: [-1, 26.4], an: [7, 27.2], af: [17, 27.2] }), k(6, { hip: [-1, 26.6], an: [7, 27.4], af: [17, 27.4] })], true) },
+  walk: { loop: 1, speed: 0.5, keys: hung(stride(6, 3, 1.4, -2.2, 1, (j, a, b) => ({ hip: [-0.6 + b * 0.4, 26 + [0, -0.8, 0.6, 1.1][j % 4]], lean: 8 + [0, 2, 0, -1.4][j % 4], curl: 8.6 + a, head: j % 4 === 1 ? 'down' : 'level', tw: -b * 1.4, an: [7 - b * 0.8, 27 + a * 0.5], af: [17 - b * 0.8, 27 + a * 0.5], bow: 14 + a * 1.6 })), true) },
   // up, to the cheek, held; loosed flat
   shoot: { tell: [3, 'glint', 16], ev: { 4: 'arrow' }, pt: { 4: [30, -43] }, keys: hung([
     k(5, { hip: [-2, 26.6], lean: 2, curl: 7, an: [7, 34], af: [19, 34.6], fn: [6, 2, -8], ff: [-10, 0, 0], bow: 7, draw: 0.4 }), k(5, { hip: [-2.4, 27], lean: -2, curl: 5, an: [8.4, 41], af: [21.4, 41], fn: [8, 0, 0], ff: [-10, 0, 0], tw: -0.6, bow: 2, draw: 0.5 }),
@@ -95,7 +111,7 @@ export const TABLE = {
   ]) },
   // on one knee with the bow laid over and three shafts on the one string, held; they come down before you, on you and behind you
   rain: { tell: [2, 'glint', 26], ev: { 0: 'knees', 4: 'rain' }, pt: { 4: [18, -56] }, keys: hung([
-    k(6, { hip: [-4, 18.6], lean: 6, curl: 10, head: 'down', an: [5, 23], af: [15, 25], fn: [8, 0, 0], ff: [-16, 0, 40], bow: 10, draw: 0.3, fan: 4 }), k(7, { ...KNEEL, lean: -4, an: [0, 30], en: [-8.4, 25.4], af: [11, 42], bow: -30, draw: 0.5, cant: 0.97, fan: 9 }),
+    k(6, { hip: [-4, 18.6], lean: 6, curl: 10, head: 'down', an: [5, 23], af: [15, 25], fn: [8, 0, 0], ff: [-16, 0, 40], bow: 10, draw: 0.3, fan: 4 }), k(7, { ...KNEEL, lean: -4, an: [0, 30], en: [-8.4, 25.4], af: [9.6, 40], bow: -30, draw: 0.5, cant: 0.97, fan: 9 }),
     k(14, KNEEL), k(12, { ...KNEEL, hip: [-6.6, 14.2], lean: -14, an: [-4.6, 29.2], en: [-12.2, 22.2] }), k(2, { ...KNEEL, ...NONE, an: [-30, 29], en: [-22.4, 23.6], hum: 3, nh: 'flung' }), k(10, { ...KNEEL, ...NONE, an: [-30, 26], en: [-22.4, 22], nh: 'flung' }),
     k(9, { hip: [-5, 18], lean: 2, curl: 8, head: 'level', an: [0, 22], af: [14, 30], fn: [8, 0, 0], ff: [-17, 0, 44], bow: 6, ...NONE }), k(6, { hip: [-2.4, 24], lean: 5, an: [5, 27], af: [16, 27], fn: [6, 1.6, -6], ff: [-10, 0, 0], bow: 12, draw: 0.2 }),
   ]) },

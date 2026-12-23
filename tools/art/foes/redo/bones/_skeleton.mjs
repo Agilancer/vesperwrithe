@@ -148,4 +148,4 @@ export function relit(g, M = BONE) {
   return { img: o, piv: g.piv };
 }
 // where he can be struck: from the back of his ribs or his hip, whichever is further back, to the front of his face, and up to his brow
-export const struckBox = (K, st, g, h) => { const ox = st.frame.ox, [x, y, w, t] = bodyBox(K, st, g.nk, h), lo = clamp(R(Math.min(g.SN[0] - 1, g.hip[0] - 5)) - ox, -22, x + 6), hi = Math.max(x + w, R(Math.max(g.SF[0], g.hip[0] + 4)) - ox); return [Math.min(lo, hi - 16), y, hi - Math.min(lo, hi - 16), t]; };
+export const struckBox = (K, st, g, h) => { const ox = st.frame.ox, [x, y, w, t] = bodyBox(K, st, g.nk, h), b = h.img.bounds(), lo = clamp(R(Math.min(g.SN[0] - 1, g.hip[0] - 5)) - ox, -22, x + 6), hi = clamp(Math.max(R(g.nk[0]) - ox - h.piv[0] + b.x + b.w - 1, R(Math.max(g.SF[0], g.hip[0] + 4)) - ox), K.w, 34); return [Math.min(lo, hi - 16), y, hi - Math.min(lo, hi - 16), t]; };

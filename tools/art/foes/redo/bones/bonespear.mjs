@@ -59,8 +59,8 @@ export function paint(st, f, pose) {
   return finish(st, { foot: 60, bright: 99, body: struckBox(K, st, g, HEAD[p.head]), keep: (c) => STEEL.slice(2).includes(c) || BONE.slice(4).includes(c), hold: (c) => BONE.includes(c), tip: [R(tip[0] - ox), R(tip[1] - oy)], air: p.air || p.dust ? (L) => { if (p.air) p.air(L, tip, p, ox, oy); dusty(L, p, ox, oy); } : 0 });
 }
 // ---- come apart on his knees: his bones on his own red cape, the skull rolled out in front, the pike beside him
-const DOWN = { tF: [-15, 3, 84], sF: [-25, 2.6, 96], fF: [-34, 4, 24], tN: [-10, 3, 98], sN: [-21, 4, 80], fN: [-30, 5, -20], pel: [-6, 6, -62], cage: [4, 8.4, 74], uF: [13, 3, 72], wF: [23, 2.6, 96], hF: [29, 2.4, 88], uN: [9, 4.6, 98], wN: [18, 3, 82], hN: [25, 3, 100], head: [31, 7.4, 0, 1], plate: [-13, 2.6, 0] };
-const ORDER = ['cape', 'plate', 'uF', 'wF', 'hF', 'tF', 'sF', 'fF', 'pel', 'tN', 'sN', 'fN', 'cage', 'rag', 'uN', 'wN', 'hN', 'pike', 'head'];
+const DOWN = { tF: [-15, 3, 84], sF: [-25, 2.6, 96], fF: [-34, 4, 24], tN: [-10, 3, 98], sN: [-21, 4, 80], fN: [-30, 5, -20], pel: [-6, 6, -62], cage: [4, 8.4, 74], uF: [13, 3, 72], wF: [23, 2.6, 96], hF: [29, 2.4, 88], uN: [9, 4.6, 98], wN: [18, 3, 82], hN: [25, 3, 100], head: [31, 8.6, 0, 1], plate: [-13, 2.6, 0] };
+const ORDER = ['cape', 'plate', 'uF', 'wF', 'hF', 'tF', 'sF', 'fF', 'pel', 'tN', 'sN', 'fN', 'cage', 'rag', 'uN', 'wN', 'hN', 'head', 'pike'];   // (his pike last: it lies across the front of the skull, one whole shaft)
 function inPieces(st, p, g, P) {
   const { ox, oy } = st.frame, A = { ...lay0(g, 24, 30), plate: { c: add(g.aN.sh, [-0.6, 0]), a: g.tilt, l: 0, q: 0 } }, T = between(A, heaped(P, DOWN), p.fall, { head: 0.1, cage: 0.1, plate: 0.05 }, 1.9), u = p.fall, w0 = add(g.aN.wr, [1, 0]), w1 = P([17, -1.6]);
   if (p.lift) for (const [n, [x, y, a]] of Object.entries(p.lift)) if (T[n]) { T[n].c = add(T[n].c, [x, -y]); T[n].a += a || 0; }
@@ -94,14 +94,14 @@ export const TABLE = {
     k(5, { hip: [-3, 25], lean: -1, curl: 9, an: [-8, 36], en: [-16, 42], af: [9, 31], fn: [6, 2, -8], ff: [-11, 0, 0], tw: -0.6, pike: 74, grip: 20 }),
     k(14, TELL), k(3, { hip: [1, 23.8], lean: 4, curl: 9, an: [-3, 35], en: [-11, 41], af: [14, 31], fn: [15, 1.4, -10], ff: [-13, 0, 12], tw: 0.4, pike: 82 }),
     k(2, { ...HOME, air: driven(26) }), k(3, { ...HOME, hip: [8, 22.2], an: [16.6, 26.6], af: [27, 27.6], air: driven(15) }), k(7, { ...HOME, hip: [7, 22.6], lean: 16, an: [15, 27], af: [25.4, 28.2] }),
-    k(8, { hip: [2, 23.8], lean: 10, curl: 9, an: [8, 26], af: [20, 28.4], fn: [13, 0, 0], ff: [-12, 0, 12], tw: 0.8, pike: 88 }), k(6, { hip: [-0.6, 25.6], an: [4.4, 24.6], af: [16.4, 28], fn: [7, 2.4, -8], ff: [-10, 0, 0] }),
+    k(8, { hip: [2, 23.8], lean: 10, curl: 9, an: [8, 26], af: [20, 28.4], fn: [13, 2, -7], ff: [-12, 0, 12], tw: 0.8, pike: 88 }), k(6, { hip: [-0.6, 25.6], an: [4.4, 24.6], af: [16.4, 28], fn: [7, 2.4, -8], ff: [-10, 0, 0] }),
   ]) },
   // right down on his back leg behind it, held; and all the way in
   lunge: { tell: [2, 'glint', 20], hit: { 3: [12, -32, 60, 12], 4: [12, -32, 60, 12], 5: [12, -32, 60, 12] }, go: { 3: 5, 4: 3.6 }, ev: { 3: 'swirl' }, keys: hung([
     k(4, { hip: [-3, 23], lean: 4, curl: 12, head: 'down', an: [-2, 25], af: [14, 27.6], fn: [12, 0, 0], ff: [-13, 0, 4], tw: -0.4, pike: 88 }),
     k(6, { ...COIL, hip: [-9, 15.4], an: [-13, 21.6], fn: [11, 3, -16], ff: [-18, 0, 40], grip: 24 }), k(20, COIL),
     k(2, { ...HOME, hip: [9, 21], lean: 24, an: [18, 25.6], sn: [1.4, 0], af: [29, 26], fn: [21, 4.4, -24], ff: [-16, 0, 44], tw: 2, dust: [[-22, 3.4]], air: driven(30) }), k(3, { ...HOME, hip: [10, 19.6], lean: 28, an: [20, 25], sn: [2, 0], af: [30, 25.6], fn: [23, 1.8, -12], ff: [-18, 0, 50], tw: 2.4, air: driven(18) }), k(8, { ...HOME, hip: [10, 18.4], lean: 29, an: [19.4, 24.2], sn: [2, 0], af: [29.6, 25.4], fn: [22, 0, 0], ff: [-18, 0, 44], tw: 2.2, dust: [[30, 2.8]] }),
-    k(9, { hip: [5, 20.6], lean: 20, curl: 12, head: 'down', an: [11, 23], af: [23, 25], fn: [18, 0, 0], ff: [-13, 0, 24], tw: 1, pike: 88 }), k(6, { hip: [1, 24.4], lean: 11, curl: 10, an: [6, 24], af: [18, 27.4], fn: [10, 2, -8], ff: [-10, 0, 4], tw: 0.4 }),
+    k(9, { hip: [5, 20.6], lean: 20, curl: 12, head: 'down', an: [11, 23], af: [23, 25], fn: [18, 2, -7], ff: [-13, 0, 24], tw: 1, pike: 88 }), k(6, { hip: [1, 24.4], lean: 11, curl: 10, an: [6, 24], af: [18, 27.4], fn: [10, 2, -8], ff: [-10, 0, 4], tw: 0.4 }),
   ]) },
   // the butt to the floor and the point at the vault; and straight up under a man in the air
   thrustUp: { tell: [1, 'glint', 18], hit: { 2: [0, -96, 36, 60], 3: [0, -96, 36, 60], 4: [0, -96, 36, 60] }, keys: hung([
@@ -127,7 +127,7 @@ export const TABLE = {
     k(6, { hip: [-6, 14.4], lean: 8, curl: 10, head: 'down', an: [14.4, 25], sn: [2, 0], af: [15.4, 35], fn: [-8, 0, 70], ff: [-17, 0, 74], pike: 178, grip: 25, dust: [[-16, 3], [10, 3]] }),
     k(11, { hip: [-6, 14], lean: 13, curl: 14, head: 'bow', an: [15.4, 25], sn: [2, 0], af: [16.4, 34.4], fn: [-8, 0, 70], ff: [-17, 0, 74], pike: 178, grip: 25 }),
     k(7, { hip: [-6, 13.6], lean: 17, curl: 20, head: 'slump', an: [17.4, 23], sn: [2, 0], af: [18.4, 32], fn: [-8, 0, 70], ff: [-17, 0, 74], pike: 176, grip: 23 })]),
-    ...[[4, 0.3, { lift: { hN: [-4, -8, 0], hF: [-1, -9, 0], wN: [-2, -5, 40], wF: [0, -5, 40] } }], [4, 0.68], [5, 1, { lift: { head: [-1, 2.4, 0], cage: [0, 1.4, -6], hF: [1, 1.6, 10], sN: [-1, 1.6, 8], uN: [0, 1.6, -8] }, bounce: -3, dust: [[-26, 3.6], [32, 4]] }], [40, 1]].map(([d, fall, o]) => k(d, { hip: [-6, 13.6], lean: 17, curl: 20, head: 'out', an: [17.4, 23], sn: [2, 0], af: [18.4, 32], fn: [-8, 0, 70], ff: [-17, 0, 74], pike: 176, grip: 23, fall, ...o }))] },
+    ...[[4, 0.3, { lift: { hN: [-4, -8, 0], hF: [-1, -9, 0], wN: [-2, -5, 40], wF: [0, -5, 40] } }], [4, 0.68, { lift: { head: [1, -9, 0] } }], [5, 1, { lift: { head: [-1, 2.4, 0], cage: [0, 1.4, -6], hF: [1, 1.6, 10], sN: [-1, 1.6, 8], uN: [0, 1.6, -8] }, bounce: -3, dust: [[-26, 3.6], [32, 4]] }], [40, 1]].map(([d, fall, o]) => k(d, { hip: [-6, 13.6], lean: 17, curl: 20, head: 'out', an: [17.4, 23], sn: [2, 0], af: [18.4, 32], fn: [-8, 0, 70], ff: [-17, 0, 74], pike: 176, grip: 23, fall, ...o }))] },
 };
 TABLE.back = { loop: 1, keys: [4, 3, 2, 1, 0, 7, 6, 5].map((j) => ({ dur: 4, p: { ...TABLE.walk.keys[j].p, lean: 3 } })) };
 for (const c of Object.values(TABLE)) if (c.tell && !c.tell[3]) { const p = { ...IDLE, ...c.keys[c.tell[0]].p }, q = add(add(rig(p).aN.wr, [1, 0]), dir(p.pike), LONG - p.grip + HEADL - 4); c.tell = [...c.tell.slice(0, 3), [R(q[0]), R(q[1]), 1, 1]]; }
