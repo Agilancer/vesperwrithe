@@ -140,12 +140,12 @@ export const F = {
     if (!solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - st.h / 2)) e.x += e.vx; else e.vx = -e.vx * 0.3;
     if (!solid(e.x, e.y + e.vy - (e.vy < 0 ? st.h : 0))) e.y += e.vy; else e.vy = -e.vy * 0.3; },
   // a blow: box [forward, up, w, h] from its feet, facing its way; hurts him if it touches. Returns true on a hit.
-  strike(e, b, dmg) { if (early(e)) return false; e.did = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
+  strike(e, b, dmg) { if (early(e)) return false; e.did = G.tick; if (!e.mv) e.ownT = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
   hurt: (dmg, fromX) => hurtPlayer(dmg, fromX),
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
   // spin (frames advance with time), home (turn rate toward him), think(s, F) per tick, onEnd(s, F) when it ends
-  shoot(e, o) { if (o.dmg !== 0 && !(o.r < 0)) e.did = e.shotT = G.tick; traceStrike(e,o.x,o.y,0,0,true); const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
+  shoot(e, o) { if (o.dmg !== 0 && !(o.r < 0)) e.did = e.shotT = e.ownT = G.tick; traceStrike(e,o.x,o.y,0,0,true); const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
   // another foe of any family (a boss calling its adds): returns it
   spawn(kind, x, y, o = {}) { if (!KINDS[kind]) return null; if (activeFoe) traceStrike(activeFoe,x,y,0,0,true); const e = makeFoe(kind, x, y, o.lv ?? 0, o.zone || null, o); return e; },
   gone: (e) => { e.dead = true; },
@@ -344,6 +344,8 @@ const liberty = (e) => !e.mv && LIBERTY.test(e.state || 'idle');
 // the pose before it is held (autoTell). A blow asked for too soon does not land; the pose is held till it may
 // (one that strikes on its way through the air has its crouch held instead: SPRINGS, learnt the same way)
 const LANDS = {}, SPRINGS = {};
+// the rest it owes him: a blow over, it stands free a while (e.freeT, counted from the end of its last blow) before the core begins another for it
+const OWED = 18, owes = (e) => !!e.did && (e.freeT ?? OWED) < OWED;
 function early(e) {
   if (activeFoe !== e || e.boss || !e.fam || e.mv || !(e.wu > 0) || liberty(e)) return false; const an = F.an(e); if (!an) return false;
   if (e.ground === false && !fst(e).fly) { if (e.wu < FLOOR && e.leapA && e.leapAt >= 0) SPRINGS[e.kind + ':' + e.leapA] = { at: e.leapAt, n: FLOOR - e.wu }; return false; }
@@ -600,10 +602,10 @@ const TURN = {
 };
 const EASY = { far: ['rush'], near: ['twice'], air: ['swoop'] };
 function second(e, st) {
-  if (st.turns === false || st.rooted && !st.turns || e.anchored && !st.turns || e.placedStill && !st.turns || e.hang || e.harmless || e.untargetable || e.perch || e.goal || e.tg || NOPUSH_F[e.fam] && !st.turns || (!e.ground && !st.fly) || !liberty(e) || G.player.dead || (e.secT || 0) > G.tick || !(e.cd <= 14)) return false;
+  if (st.turns === false || st.rooted && !st.turns || e.anchored && !st.turns || e.placedStill && !st.turns || e.hang || e.harmless || e.untargetable || e.perch || e.goal || e.tg || NOPUSH_F[e.fam] && !st.turns || (!e.ground && !st.fly) || !liberty(e) || G.player.dead || (e.secT || 0) > G.tick || owes(e) || !(e.cd <= 14)) return false;
   const R = blows(e), T = st.turns || (R.melee <= 1 && R.all <= 1 ? EASY : null); if (!T || !F.seen(e, 0) || !F.aware(e)) return false;
   const adx = Math.abs(F.dx(e)), dy = F.dy(e); let L = null, reach = 0;
-  if (st.fly) { if (!T.air || adx > 150 || dy < 10 || dy > 190 || !e.did && R.all) return false; L = T.air; }
+  if (st.fly) { if (!T.air || adx > 150 || dy < 10 || dy > 190 || R.all && !(e.ownT > (e.airT || 0)) && G.tick - (e.airT || 0) < 420) return false; if (!e.did && R.all) return false; L = T.air; }   // (between two dives its own blow, however slow it is to come)
   else {
     const an = R.own && animOf(e, R.own), live = an && liveOf(an); if (!live || Math.abs(dy) > 26) return false;
     for (const b of hitsAt(an, live[0]).concat(hitsAt(an, live[1]))) reach = Math.max(reach, b[0] + b[2]);
@@ -612,7 +614,7 @@ function second(e, st) {
   if (L && !e.did && (G.player.vx || 0) * Math.sign(e.x - G.player.x) > 0.8) L = L.filter((n) => n === 'rush' || n === 'charge' || n === 'swoop' || n === 'twice' || n === 'low');   // he is coming at it already: no leap over a man who will be under it, no feint
   if (!L || !L.length) return false; const pick = L.length > 1 ? L.filter((n) => n !== e.lastT) : L, n = pick[irnd(0, pick.length - 1)];
   if (!TURN[n] || !TURN[n](e, adx, reach)) { e.secT = G.tick + 20; return false; }
-  e.lastT = n; e.secT = G.tick + irnd(110, 200); return true;
+  e.lastT = n; e.airT = G.tick; e.secT = G.tick + irnd(110, 200); return true;
 }
 // a blow of a clip it has, flown: the windup drawn out to m.wind, the live frames with whatever carries it, the second beat, the end
 function acting(e, st, m) {
@@ -724,7 +726,7 @@ function choreo(e, st) {
   if ((G.tick + (e.sid === 1 ? 6 : 0)) % 12 === 0) e.px0 = e.x;
   // stuck: walking 18 ticks for under a pixel of way
   const h = e.sh || (e.sh = []);
-  if (!e.ground || !(WALK_RE.test(e.state || '') || WALK_RE.test(e.anim || ''))) { h.length = 0; return; }
+  if (!e.ground || e.tech || e.tg || !(WALK_RE.test(e.state || '') || liberty(e) && WALK_RE.test(e.anim || ''))) { h.length = 0; return; }   // (a windup that holds a walking pose is no walk)
   h.push(e.x); if (h.length < 19) return; h.shift(); if (Math.abs(h[17] - h[0]) >= 1) return; h.length = 0;
   if (F.navStep(e, e.face * 2) === 0 && e.mv) return;
   const s = Math.sign(F.dx(e)) || e.face; if (s !== e.face && !F.step(e, s * 2)) { e.face = s; return; }
@@ -819,7 +821,8 @@ export function spawnBoss(area, x, y, lv) {
 // the first blow it begins is seen through: until it has struck once (or shot), a light blow on it in its windup hurts it and
 // does not break it. A heavy blow, or the fire, frost or light it is weak to, still does. (roused: struck before it had done
 // anything, it is set the same way until it has)
-const KEEPS = { hp: 1, flash: 1, softHit: 1, turnT: 1, pz: 1, hs: 1, hsT: 1, esc: 1, calm: 1, ember: 1 };
+// (what a blow has made of its body is never put back either: a slime halved, a plate off, a wing cut, a lamp out)
+const KEEPS = {}; for (const k of 'hp flash softHit turnT pz hs hsT esc calm ember sz suf bead n bare reformed cut sawn turned met fell woke popped broke lit dark shed shedHurt kids taken sewn undo undoAt phyl loose'.split(' ')) KEEPS[k] = 1;
 const steady = (e, a, m) => !!e.fam && !e.did && a.cls !== 'heavy' && !(m > 1 && a.el) && (e.mv ? e.mv.k === 'act' : e.roused || e.wu > 0 && !limp(e) && !e.untargetable && (F.isAttack(e, e.anim || '') || !!e.tg || F.hasToken(e)));
 const MULT = (K, tags) => { let m = 1; for (const t of tags) { if (!t) continue; if (K.immune && K.immune.includes(t)) return 0; if (K.weak && K.weak.includes(t)) m *= 1.5; if (K.resist && K.resist.includes(t)) m *= 0.5; } return m; };
 // a: { cls, el, dmg, hits, soft, id, kind } ; p: where the blow came from ({ x, y, face })
@@ -855,6 +858,7 @@ export function hitFoe(e, a, p, onDown) {
   if (!a.soft) { G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : a.thump ? 3 : 2); }
   if (e.hp <= 0) { kill(e, dir, onDown, b, fluid); return; }
   sfx(a.cls === 'heavy' ? 'squelch' : 'hit');
+  if (start && !e.mv && !e.dying && !limp(e) && !liberty(e) && e.state !== was.state) { e.roused = true; return; }   // its own kind has an answer to that blow (it splits, blinks away, strikes back): that one stands
   if (start && !e.mv && !e.dying) {   // struck before it has done anything: it is not beaten where it stands. It gets clear of the next one and answers, or (the heavy) stands it and answers
     for (const k in was) if (!KEEPS[k]) e[k] = was[k]; e.roused = true; e.reel = 0;
     if (st.fly) { e.mv = { ...mv(e, 'dart'), vx: dir * 5, vy: -2.4, n: 16, after: (q) => { q.cd = 0; } }; F.trail(e, 14); }
@@ -943,12 +947,12 @@ export function technique(e, st, zombie = false) {
   const pack = zombie ? 'zombie' : ART.atlases[e.atlas]?.orders;
   if (e.boss || (!pack && !e.tech)) return false;
   let turn = e.tech;
-  const cancel = () => { e.tech = null; F.releaseToken(e); e.nextTech = e.t + 96; };
+  const cancel = () => { e.tech = null; F.releaseToken(e); e.nextTech = e.t + 96; e.freeT = 0; };
   if (turn && (!pack || !need(pack) || e.state !== turn.state || e.anim !== turn.anim || e.mv || e.reel > 0)) {
     cancel(); return false;
   }
   if (!turn) {
-    if (e.t < (e.nextTech ?? 20) || G.player.dead || e.tg || e.harmless || e.hang ||
+    if (e.t < (e.nextTech ?? 20) || owes(e) || G.player.dead || e.tg || e.harmless || e.hang ||
         !/^(idle|walk|stalk|hover|pace|wait|move|run|circle|fly)$/.test(e.state) ||
         !F.seen(e, 0) || (!zombie && !st.fly && !e.ground) || Math.abs(F.dy(e)) > 28) return false;
     const d = Math.abs(F.dx(e));
@@ -1022,7 +1026,7 @@ export function updateFoes(onDown) {
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;
     if (e.tech && (e.mv || e.reel > 0)) { e.tech = null; e.tg = null; F.releaseToken(e); e.nextTech = e.t + 96; }
     const hpBefore = G.save.hp;
-    if (e.mv) manoeuvre(e, st);
+    if (e.mv) { if (e.mv.act || e.mv.k === 'sweep' || e.mv.k === 'lunge') e.freeT = 0; manoeuvre(e, st); }
     else if (e.reel > 0) { e.reel--; if (!wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h))) e.x += e.vx; e.vx *= 0.8; }
     else if (tg && tg.hold && e.tg) { e.at--; e.t--; if (e.wu > 0) e.wu++; }   // the windup held: its tell
     else if (e.goal && raid(e, st)) { /* a scenario's raider at what he keeps (raid, above) */ }
@@ -1032,7 +1036,7 @@ export function updateFoes(onDown) {
       activeFoe = e;
       try { fam.think(e, F); } finally { activeFoe = null; }
       if (own && !e.mv && !e.dying && !e.dead) {
-        if (liberty(e)) { e.wu = 0; if (e.cd > (cd0 || 0) + 12) e.cd = Math.round(e.cd * rnd(0.7, 1.3)); restless(e, st); } else e.wu = (e.wu || 0) + 1;   // no two rests alike
+        if (liberty(e)) { e.wu = 0; e.freeT = (e.freeT ?? OWED) + 1; if (e.cd > (cd0 || 0) + 12) e.cd = Math.round(e.cd * rnd(0.7, 1.3)); restless(e, st); } else { e.wu = (e.wu || 0) + 1; e.freeT = 0; }   // no two rests alike
       }
       if (e.wvB && e.wvAt !== G.tick) { e.wvB = false; if (e.anim === 'back' && (e.state || 'idle') === 'idle') setAnim(e, 'idle'); }   // its weaving broken off, it never treads backward on the spot
       if (e.boss && !e.liveCycle && e.area !== 'barbican') respond(e,F,box(e));

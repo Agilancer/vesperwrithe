@@ -33,13 +33,13 @@ const INK = '#140d1f', COLD = ['#234474', '#3d6cc0', '#74a8e8', '#c2e2ff', '#fff
 const secs = (n) => Math.max(0, Math.ceil(n / 60)), sure = (o, d) => { if (o.ref) kitPic(o.ref, G.room.theme); return Object.assign(o, d); };
 // the longer way along the floor he stands on as it springs: { r: [x0, x1, y], dir, end: the far end }
 function ahead(S) { const p = G.player, r = runOf(p.x, p.y) || [p.x - 40, p.x + 40, p.y], dir = r[1] - p.x >= p.x - r[0] ? 1 : -1; return { r, dir, end: dir > 0 ? r[1] : r[0] }; }
-const footing = (x, y) => ground(x, y - 40, y + 40) ?? floorAt(x, y - 40, y + 260) ?? floorAt(x, y - 260, y) ?? y;
+const footing = (x, y) => { for (const f of [ground(x, y - 40, y + 40), floorAt(x, y - 40, y + 260), floorAt(x, y - 260, y)]) if (f !== null && f > 48 && !solid(x, f - 20)) return f; return y; };
 // n places along the room at about his height (failing that, at any), gap apart at the least, none within near of him nor hard by a door
 function spread(S, n, edge = 60, gap = 34, near = 156) {
   const p = G.player, z = S.def.zone, a = Math.max(edge, z ? z[0] * TILE + 40 : 0), b = Math.min(G.rw - edge, z ? (z[2] + 1) * TILE - 40 : G.rw), y0 = ahead(S).r[2]; let best = [];
   for (const [u, v] of [[66, 50], [170, 170], [460, 460]]) {
     const L = [], top = Math.max(24, y0 - u, z ? z[1] * TILE : 0), foot = Math.min(G.rh - 8, y0 + v, z ? (z[3] + 1) * TILE : G.rh);
-    for (let x = a; x <= b; x += 8) for (let y = floorAt(x, top, foot); y !== null; y = floorAt(x, y + 60, foot)) { if ((Math.abs(x - p.x) < near && Math.abs(y - p.y) < 110) || solid(x, y - 40) || G.room.doors.some((q) => Math.abs(q.x + q.w / 2 - x) < 70 && Math.abs(q.y + q.h - y) < 60)) continue; L.push({ x, y }); if (y + 60 >= foot) break; }
+    for (let x = a; x <= b; x += 8) for (let y = floorAt(x, top, foot); y !== null; y = floorAt(x, y + 60, foot)) { if ((Math.abs(x - p.x) < near && Math.abs(y - p.y) < 110) || y < 64 || y < top || solid(x, y - 20) || solid(x, y - 44) || G.room.doors.some((q) => Math.abs(q.x + q.w / 2 - x) < 70 && Math.abs(q.y + q.h - y) < 60)) continue; L.push({ x, y }); if (y + 60 >= foot) break; }
     const out = [], ok = (q) => q && !out.some((o) => Math.abs(o.x - q.x) < gap && Math.abs(o.y - q.y) < 60); for (let i = 0; i < n && L.length; i++) { const k = Math.min(L.length - 1, Math.floor(((i + 0.5) / n) * L.length)); let q = null; for (let e = 0; e < L.length && !q; e++) q = ok(L[k + e]) ? L[k + e] : ok(L[k - e]) ? L[k - e] : null; if (q) out.push(q); }
     if (out.length > best.length) best = out; if (best.length >= n) break;
   }

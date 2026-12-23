@@ -12,7 +12,7 @@ export default {
   wharf_f: { why: 'rest: the wayring in the loft', calm: 1, foes: [] },
   wharf_6: { why: 'ride: the barge basin: over deep water by barge and dolphin, with a hook-man on the second barge who means to put him in it; or up on the ship\'s own tackle to her rail, along it past a knife on the forecastle to what he has had out of her, and down over the hook-man\'s head to the pier, where a big man waits, and the sluice\'s guard past the last barge',
     foes: [['dockhook', 50, 18], ['knifeman', 47, 8], ['bruiser', 67, 17], ['sluiceguard', 104, 17]],
-    grid: (r, K) => { K.plat(24, 28, 10, 'bare').plat(32, 43, 10, 'bare').plat(44, 53, 8, 'bare').ent('chest', 52, 8, { item: 'gold', id: r.id + ':rail' }); },
+    grid: (r, K) => { K.plat(24, 28, 10, 'bare').plat(32, 43, 10, 'bare').plat(44, 53, 8, 'bare').ent('chest', 52, 8, { item: 'gold', id: r.id + ':rail', far: true }); },
     gins: [{ k: 'lift', x: 29, y: 17.7, w: 3, dx: 0, dy: -7.7, sp: 1.3, wait: 1, top: 4.4, sling: 1 }] },
   wharf_7: { why: 'climb: the net lofts: a keeper reading under the gallery with the whole floor to throw his frost across, and a knife over him by the netmakers\' savings', foes: [['rimemagus', 55, 23], ['knifeman', 63, 13]] },
   wharf_8: { why: 'ride: the water-gate tower: by its two flights, a sluice\'s guard at the foot of the leaf, a knife on the middle floor, a keeper at the windlass; or on the windlass\'s own weights, from floor to floor up the shaft, past the grapnel that is let swing across the foot of it',

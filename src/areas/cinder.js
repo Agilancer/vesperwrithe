@@ -42,7 +42,7 @@ const ROOM = {
   cinder_2(r, K) {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.7, y: 58 }, roofs: 190 }); K.air(1, 0, 118, 47).solid(8, 0, 13, 1).solid(20, 0, 25, 1);
     flight(K, 38, 47, 12, -1); K.solid(12, 36, 26, 37); flight(K, 14, 35, 13, 1); K.solid(27, 23, 44, 24); flight(K, 36, 22, 21, -1); lip(K, 14, 15);
-    K.plat(45, 47, 23).plat(57, 58, 23).plat(63, 68, 23).plat(72, 73, 23).plat(83, 85, 23).solid(86, 23, 118, 24).plat(91, 96, 19);   // (what is left up there: the stubs of the tie beams, the heads of the two piers, a hearthstone; and a tub of coal on the line)
+    K.plat(45, 51, 23).plat(57, 58, 23).plat(63, 68, 23).plat(72, 73, 23).plat(79, 85, 23).solid(86, 23, 118, 24).plat(91, 96, 19);   // (what is left up there: the stubs of the tie beams, the heads of the two piers, a hearthstone; and a tub of coal on the line)
     K.plat(63, 68, 44).plat(62, 69, 40);                                             // the cold hearth, left standing with its stack
     K.ent('sign', 108, 48, { text: 'THE CINDER QUARTER. STAND CLEAR OF THE ASH.' }).ent('brazier', 92, 48).ent('brazier', 48, 48).ent('candle', 24, 36).ent('candle', 41, 23).ent('candle', 104, 23);
     K.ent('chest', 65, 40, { item: 'gold', id: r.id }).ent('chest', 4, 48, { item: 'arms', id: r.id + ':cellar' });

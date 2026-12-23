@@ -176,8 +176,14 @@ async function bench() {
   let L = null, N = 0;   // the log of this duel; the ticks the foes have lived
   const raw = { strike: F.strike, shoot: F.shoot, hurt: F.hurt, rune: F.rune, telegraph: F.telegraph };
   F.strike = (e, bx, dmg) => { const r = raw.strike(e, bx, dmg); if (L && e.soonT !== G.tick) live(e, 'strike', bx); return r; };   // (soonT: a blow asked for before its windup was long enough, which the core holds back)
-  F.shoot = (e, o) => { const s = raw.shoot(e, o); if (L && s && ((s.r ?? 5) > 0 && s.dmg > 0 || s.dmg2 > 0)) { s.d0 = L.cur; s.ox = e.x; s.oy = e.y; live(e, 'shot', null, s); } return s; };
-  F.hurt = (d, x) => { if (L) L.byHurt = N; return raw.hurt(d, x); };
+  // (a thing with no body of its own, r below nought, that does its harm by F.hurt from its own think: a comet, a bolt, a flock, a chain, a mark on the floor)
+  let flying = null; const HARMS = new Map(), harms = (f) => { if (!f) return false; let v = HARMS.get(f); if (v === undefined) HARMS.set(f, v = /\.hurt\(/.test(String(f))); return v; };
+  F.shoot = (e, o) => {
+    const s = raw.shoot(e, o); if (!L || !s) return s; const own = s.think;
+    if ((s.r ?? 5) > 0 && s.dmg > 0 || s.dmg2 > 0 || s.dmg > 0 && harms(own)) { s.d0 = L.cur; s.ox = e.x; s.oy = e.y; live(e, 'shot', null, s); s.act0 = L.cur; }
+    if (own) s.think = (h, K) => { const was = flying; flying = h; try { own(h, K); } finally { flying = was; } }; return s;
+  };
+  F.hurt = (d, x) => { if (L) { if (flying) L.hurtBy = flying.act0 || null; else { if (L.main && doing(L.main)) live(L.main, 'hurt'); L.hurtBy = L.cur; } L.byHurt = N; } return raw.hurt(d, x); };
   F.rune = (...a) => { if (L) L.rune = N; return raw.rune(...a); };
   const FREE = /^(idle|walk|run|move|hover|fly|float|drift|stalk|pace|wait|chase|crawl|swim|glide|circle|perch|rest|sit|stand|patrol|roam|prowl|trot|hop|back|flee|fled|retreat|approach|close|keep|turn|look|creep|seek|follow|guard|block|shield|shroud|brace|parry|ward|hurt|jolt|stagger|stun|daze|dizzy|death|dead|die|land|rise|wake|fall|climb|recover|spent|tired|cower|dodge|hang|sleep|dormant|under|hide|bask|stride|go|reel|pant|flap|away|free|slink|scuttle|orbit|sway|bob|march|step|sidestep|strafe|skip|sneak|shuffle|lope|gallop|canter|bound|paddle|settle|ready|stance|breathe|preen|graze|peck)$/i;
   const OUT = /^(hurt|jolt|stagger|stun|daze|dizzy|death|dead|die|land|reel|turn)$/i, IDLE = /^(idle|wait|rest|perch|sit|stand|hang|sleep|dormant|under|hide|look|bask|hover|free|spent|tired|pant|breathe|settle|ready|stance)$/i, base = (v) => (v || '').replace(/_?[A-Z]?\d*$/, '');
@@ -209,7 +215,7 @@ async function bench() {
     else if (now && (now !== L.key || m.at < (L.at0 ?? 0) - 1)) { if (now !== L.key && L.say) L.say(`  goes on to ${now}`); L.key = now; L.start = N; if (L.begin) L.begin(now); }
     else if (!now && L.span) { if (++L.off > 2 || m.dead || m.dying) { const D = L.span; if (D.cur) { D.cur.rest = N - L.off - D.last; if (L.lastEnd !== undefined) L.gaps.push(D.t - L.lastEnd); L.lastEnd = N; } if (L.say) L.say(`  at liberty again${D.cur ? ', ' + D.cur.rest + ' after' : ', nothing came of it'}`); if (!D.cur) L.none.push(D.name); if (L.done) L.done(D); L.span = null; L.key = null; L.off = 0; } }
     if (now) L.off = 0; L.at0 = m.at;
-    const onS = m.x > G.cam.x - 6 && m.x < G.cam.x + G.ww + 6; if (onS) L.seenT = L.seenT || N; else L.seenT = 0;
+    const wide = Math.max(6, (KINDS[m.kind]?.w || 0) - 6), onS = m.x > G.cam.x - wide && m.x < G.cam.x + G.ww + wide; if (onS) L.seenT = L.seenT || N; else L.seenT = 0;
     // a blow that told
     if (s.hp < h0) {
       const d = (h0 - s.hp) / s.hpMax, touch = m.touchT === G.tick + 30, D = L.span; let v = null; L.lost += d; L.hits++;
@@ -217,7 +223,7 @@ async function bench() {
         const free = (!now && !was) || (D && !D.last && N - D.t < 18 && Math.abs(m.x - D.x) < 12);   // (its body, brushed as it began and before it had moved, is not its blow)
         if (!free) { live(m, 'touch'); v = L.cur; } else L.body++;
         if (m.reel > 0 || m.dying || m.dead || OUT.test(base(m.state))) { L.reelTouch++; }
-      } else if (D && D.last && N - D.last <= 1) v = D.cur; else if (L.byHurt === N) v = L.cur; else v = L.cur;
+      } else if (L.byHurt === N && L.hurtBy) v = L.hurtBy; else if (D && D.last && N - D.last <= 1) v = D.cur; else v = L.cur;
       if (v) { v.n++; v.share = (v.share || 0) + d; v.nh = (v.nh || 0) + 1; }
       if (!touch && !onS && v) L.offscreen++;
       L.lock = N - (L.hitT ?? -999) < 64 ? L.lock + 1 : 1; L.lockMax = Math.max(L.lockMax, L.lock); L.hitT = N; if (L.say) L.say(`HIT ${Math.round(d * 100)}% by ${touch ? 'its touch' : v ? v.name : '?'} (${m.state}/${m.anim})`); if (L.hit) L.hit(v, touch);

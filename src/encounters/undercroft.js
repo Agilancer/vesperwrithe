@@ -15,7 +15,7 @@ export default {
     foes: [['duskbat', 30, 2], ['slime', 28, 48], ['rat', 34, 61], ['duskbat', 26, 63], ['slime', 10, 98], ['rat', 18, 98]],
     grid: (r) => { if (r.scen) r.scen.gins = 1; }, gins: [{ k: 'lift', x: 21, y: 60.7, w: 3, dx: 0, dy: -37.7, wait: 1, sp: 1.4 }, { k: 'roll', x: 37, y: 36, dir: -1, every: 250, life: 420 }] },
   undercroft_as: { why: 'rest: a font under the tun', calm: 1, foes: [] },
-  undercroft_n: { why: 'cross: the floor is gone under two of the piers: leap it among the rats, or keep to the bottle racks over it, by the boards under the pier where a bat hangs, to the chest',
+  undercroft_n: { why: 'cross: the floor is gone at two of the piers: leap it among the rats, or keep to the bottle racks over it, by the boards under the pier where a bat hangs, to the chest',
     foes: [['rat', 35, 23], ['duskbat', 43, 10], ['slime', 47, 23], ['grub', 64, 20], ['rat', 92, 23], ['grub', 96, 17]],
     grid: (r, K) => { K.air(40, 23, 43, 24).air(80, 23, 82, 24).plat(24, 27, 19, 'timber').plat(29, 37, 15, 'timber').plat(39, 43, 18, 'timber').plat(45, 53, 15, 'timber'); put(r, 'chest', 51, 15); } },
   undercroft_aq: { why: 'rest: a wayring behind the bottle racks', calm: 1, foes: [] },

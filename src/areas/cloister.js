@@ -140,7 +140,7 @@ const ROOM = {
   // stair at the west end; thorns in the beds. Either side of the raised bed the paving is up, where they dug for the vines and set stakes.
   cloister_9(r, K) {
     night(r, { fx: 0.66, y: 60 }); K.air(1, 2, 78, 22); flight(K, 39, 22, 21, -1); lip(K, 17, 18);
-    K.solid(50, 20, 58, 22); sunk(r, K, 43, 46); sunk(r, K, 59, 61); K.plat(63, 69, 17);   // the raised bed, the vine trenches, and the arbour he can stand on
+    K.solid(50, 20, 58, 22); sunk(r, K, 43, 46, true); sunk(r, K, 59, 61); K.plat(63, 69, 17);   // the raised bed, the vine trenches, and the arbour he can stand on
     K.candles(23, 12, 48, 75);
     K.ent('chest', 66, 17, { item: 'gold', id: r.id });
     K.foe('bramble', 42, 23).foe('crow', 60, 14); K.sentry('thornvine', 53, 20).sentry('thornvine', 71, 23);
@@ -175,7 +175,7 @@ const ROOM = {
   cloister_c(r, K) {
     night(r, { fx: 0.42, y: 58 }); K.air(1, 2, 158, 22).air(21, 0, 76, 1).solid(1, 2, 20, 6).solid(120, 2, 158, 5);
     K.up(25, 22, 4).plat(29, 32, 19).plat(36, 38, 19).solid(43, 19, 45, 24).down(46, 19, 4);
-    K.air(30, 23, 42, 23).down(29, 23, 1); water(r, 30, 42, 23);     // (who falls in wades out at the west bank: the east abutment is a wall)
+    K.air(30, 23, 42, 23).down(29, 23, 1); water(r, 30, 42, 23);     // (who falls in wades out by the step at the west bank; the east abutment is five rows up, the very most he can leap)
     flight(K, 80, 22, 21, 1); lip(K, 101, 102); K.solid(136, 6, 139, 20);
     K.candles(23, 22, 66, 112, 131, 156);
     K.ent('sign', 54, 23, { text: 'DOWN: THE UNDERCROFT, AND THE KITCHENS.' }).ent('chest', 153, 23, { item: 'arms', id: r.id, far: true });

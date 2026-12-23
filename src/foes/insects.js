@@ -39,10 +39,10 @@ const STAG = {
 };
 // the bombardier: over its shoulder, three on the floor, far, near and between; or all of it in the face of one who has come up behind it. Then it runs
 const gut = (off, k) => (e, F) => { const p = F.p, x = e.x - e.face * 12, y = e.y - 12, T = F.clamp(Math.abs(p.x + off - x) / 3, 26, 54) + k; F.sfx('cast'); F.mortar(e, { x, y, time: T, off, lead: k ? 0.5 : 0.1, g: 0.2, w: 22, frames: BOIL, dur: 4, r: 5, onEnd: boiled }); };
-const about = (e, F) => { e.face = -Math.sign(F.dx(e)) || e.face; }, bolt = (e, F) => { e.at += 1; return !F.walk(e, 1.9); };
+const about = (e, F) => { e.face = -Math.sign(F.dx(e)) || e.face; }, bolt = (e, F) => { e.at += 1; return !F.seen(e, -20) || !F.walk(e, 1.9); };   // (never off the screen: he must see where it is while its shot comes down)
 const GUN = {
-  three: [['cock', 'attack', 26, { f: 2, in: about, tell: 'glint', tip: [-12, -16], sfx: 'tick' }], ['fire', 'attack', 8, { f: 4, in: gut(38, 0) }], ['cock', 'attack', 10, { f: 3 }], ['fire', 'attack', 8, { f: 4, in: gut(-38, 0) }], ['cock', 'attack', 10, { f: 3 }], ['fire', 'attack', 8, { f: 4, in: gut(0, 8) }], ['scurry', 'walk', 34, { go: bolt }], ['spent', 'idle', 24]],
-  blast: [['cock', 'attack', 24, { f: 2, in: about, tell: 'heavy', tip: [-12, -16], sfx: 'tick' }], ['blast', 'attack', 7, { f: 4, hit: [-52, -26, 44, 26], dmg: 1.2, in: (e, F) => { F.sfx('cast'); F.shake(2); for (let i = 1; i < 4; i++) show(e, F, BOIL, e.x - e.face * (8 + i * 12), e.y - 10 - i * 2, 3, 9); } }], ['scurry', 'walk', 40, { go: bolt }], ['spent', 'idle', 30]],
+  three: [['cock', 'attack', 26, { f: 2, in: about, tell: 'glint', tip: [-12, -16], sfx: 'tick' }], ['fire', 'attack', 8, { f: 4, in: gut(38, 0) }], ['cock', 'attack', 10, { f: 3 }], ['fire', 'attack', 8, { f: 4, in: gut(-38, 0) }], ['cock', 'attack', 10, { f: 3 }], ['fire', 'attack', 8, { f: 4, in: gut(0, 8) }], ['scurry', 'walk', 24, { go: bolt }], ['spent', 'idle', 24]],
+  blast: [['cock', 'attack', 24, { f: 2, firm: 1, in: about, tell: 'heavy', tip: [-12, -16], sfx: 'tick' }], ['blast', 'attack', 7, { f: 4, hit: [-52, -26, 44, 26], dmg: 1.2, in: (e, F) => { F.sfx('cast'); F.shake(2); for (let i = 1; i < 4; i++) show(e, F, BOIL, e.x - e.face * (8 + i * 12), e.y - 10 - i * 2, 3, 9); } }], ['scurry', 'walk', 30, { go: bolt }], ['spent', 'idle', 30]],
 };
 function boiled(s, F) { mod.scald(s.from, F, s); }
 
@@ -54,7 +54,7 @@ const mod = {
     moth: { name: 'Pall Moth', areas: ['woods', 'conservatory', 'ossuary', 'oubliette', 'stacks', 'menagerie'], hp: 14, atk: 6, xp: 9, gold: [1, 3], w: 12, h: 30, fly: true, spawn: 'air', weak: ['fire', 'wind'], touch: 0.4, bits: ['#3e3038', '#84685c', '#cfb48e'] },
     wasp: { name: 'Spire Wasp', areas: ['woods', 'conservatory', 'menagerie', 'clock', 'ramparts'], hp: 8, atk: 8, xp: 6, gold: [0, 2], w: 7, h: 18, fly: true, spawn: 'air', weak: ['wind', 'ice'], touch: 0.5, bits: ICHOR },
     mantis: { name: 'Glasshouse Mantis', areas: ['conservatory', 'menagerie'], hp: 26, atk: 12, xp: 15, gold: [1, 5], w: 10, h: 40, spawn: 'edge', weak: ['fire', 'ice'], touch: 0.4, bits: ['#12281c', '#2c602e', '#6ea442'] },
-    scorpion: { name: 'Ossuary Scorpion', areas: ['ossuary', 'oubliette', 'undercroft', 'menagerie'], hp: 28, atk: 11, def: 1, xp: 15, gold: [1, 5], w: 16, h: 20, spawn: 'edge', weak: ['crush', 'ice'], resist: ['slash'], touch: 0.5, bits: ['#381a14', '#844c20', '#d29a48'] },
+    scorpion: { name: 'Ossuary Scorpion', areas: ['ossuary', 'oubliette', 'undercroft', 'menagerie'], hp: 24, atk: 11, def: 1, xp: 15, gold: [1, 5], w: 16, h: 20, spawn: 'edge', weak: ['crush', 'ice'], resist: ['slash'], touch: 0.5, bits: ['#381a14', '#844c20', '#d29a48'] },
     rootmaw: { name: 'The Rootmaw', areas: ['woods'], hp: 104, atk: 9, def: 1, xp: 70, gold: [12, 18], w: 16, h: 32, spawn: 'place', weak: ['fire', 'crush'], armour: true, touch: 0, bits: ['#40152e', '#863535', '#94a426', '#c2cc3a'] },
     centipede: { name: 'Barrow Centipede', areas: ['woods', 'ossuary', 'oubliette', 'undercroft', 'conservatory'], hp: 30, atk: 10, xp: 16, gold: [1, 5], w: 10, h: 14, spawn: 'edge', weak: ['fire', 'slash'], touch: 0.4, reel: 0, bits: ['#361016', '#823222', '#cc7a3c'] },
     bombardier: { name: 'Bombardier Beetle', turns: false, areas: ['conservatory', 'menagerie', 'oubliette'], hp: 16, atk: 9, xp: 10, gold: [1, 4], w: 11, h: 20, spawn: 'edge', resist: ['fire'], weak: ['ice', 'crush'], touch: 0.5, bits: ICHOR },
@@ -62,7 +62,7 @@ const mod = {
     tick: { name: 'Blood Tick', areas: ['woods', 'undercroft', 'oubliette', 'ossuary', 'menagerie'], hp: 5, atk: 3, xp: 3, gold: [0, 1], w: 5, h: 20, spawn: 'edge', weak: ['fire'], touch: 0.6, reel: 4 },
     grub: { name: 'Carrion Grub', areas: ['ossuary', 'oubliette', 'undercroft'], hp: 12, atk: 6, xp: 6, gold: [0, 2], w: 11, h: 20, spawn: 'edge', weak: ['fire', 'slash'], touch: 0.4, bits: ['#806454', '#cab08a', '#e8d6b0'] },
     blowfly: { name: 'Blowfly', areas: ['ossuary', 'oubliette'], hp: 10, atk: 7, xp: 7, gold: [0, 2], w: 9, h: 20, fly: true, spawn: 'air', weak: ['wind', 'fire'], touch: 0.5, bits: ICHOR },
-    stag: { name: 'Stag Beetle', areas: ['conservatory', 'menagerie'], turns: false, hp: 42, atk: 14, def: 2, xp: 28, gold: [2, 8], w: 22, h: 30, spawn: 'edge', armour: true, rare: 0.5, weak: ['crush', 'heavy'], resist: ['slash', 'thrust', 'stab'], touch: 0.5, bits: ['#1e1620', '#443034', '#7a5a4c'] },
+    stag: { name: 'Stag Beetle', areas: ['conservatory', 'menagerie'], turns: false, hp: 40, atk: 14, def: 1, xp: 28, gold: [2, 8], w: 22, h: 30, spawn: 'edge', armour: true, rare: 0.5, weak: ['crush', 'heavy'], resist: ['thrust', 'stab'], touch: 0.5, bits: ['#1e1620', '#443034', '#7a5a4c'] },
   },
 
   init(e, F) {
@@ -283,7 +283,7 @@ const mod = {
   bombardier(e, F, p, st, dx) {
     const ad = Math.abs(dx);
     F.face(e); if (ad > 100) { F.anim(e, 'walk'); if (!stride(e, F, spd(e, F, 0.8), 2.6)) F.anim(e, 'idle'); } else F.anim(e, 'idle');
-    if (--e.cd > 0 || !e.ground || ad > 230) return;
+    if (--e.cd > 0 || !e.ground || ad > 230 || !F.seen(e, -8)) return;
     if (ad < 54 && Math.abs(p.y - e.y) < 40 ? begin(e, F, GUN.blast) : begin(e, F, GUN.three, 'ranged')) e.cd = F.irnd(20, 50); else e.cd = Math.max(e.cd, 14);
   },
   // a boiling patch on the floor: it hurts him if he stands in it, for a little while

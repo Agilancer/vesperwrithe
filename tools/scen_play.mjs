@@ -46,7 +46,7 @@ async function drive({ n, end, kind }) {
   const WIN = {
     ambush: (w, S) => fight(w, S.cap || close(S.foes)),
     vigil: (w, S) => { const e = close(S.foes), p = G.player; if (e && Math.abs(e.x - S.lamp.x) < S.r + 10 && Math.abs(e.y - p.y) < 60) fight(w, e); else go(w, S.lamp.x, S.lamp.y, 14); },
-    snuff: (w, S) => { const L = S.all.filter((c) => !c.broken), c = close(L.map((q) => ({ ...q, o: q }))) || null, p = G.player, f = S.flame; if (f && Math.abs(f.x - p.x) < 60 && Math.abs(f.y - p.y + 30) < 60) { face(w, f.x); hit(w); return; } const q = L.sort((a, z) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) * 2 - Math.abs(z.x - p.x) - Math.abs(z.y - p.y) * 2)[0]; if (q) work(w, q); },
+    snuff: (w, S) => { const L = S.all.filter((c) => !c.broken), c = close(L.map((q) => ({ ...q, o: q }))) || null, p = G.player, f = S.flame; if (f && Math.abs(f.x - p.x) < 60 && Math.abs(f.y - p.y + 30) < 60) { face(w, f.x); hit(w); return; } { const e = close(S.foes); if (e && Math.abs(e.x - p.x) < 64 && Math.abs(e.y - p.y) < 40 && B.t % 200 < 150) return fight(w, e); } const q = L.sort((a, z) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) * 2 - Math.abs(z.x - p.x) - Math.abs(z.y - p.y) * 2)[0]; if (q) work(w, q); },
     hunt: (w, S) => fight(w, S.mark),
     kindle: (w, S) => { const p = G.player, f = G.ents.filter((e) => e.type === 'brazier' && e.kindle && e.cold).sort((a, z) => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) - Math.abs(z.x - p.x) - Math.abs(z.y - p.y))[0]; const e = close(S.foes); if (e && Math.abs(e.x - p.x) < 100 && Math.abs(e.y - p.y) < 40) return fight(w, e); if (f && go(w, f.x, f.y, 8)) w.up = true; },
     toll: (w, S) => { if (S.late) return fight(w, close(S.foes)); const q = objs('bell').filter((o) => !o.rung)[0]; if (q) { const y = B.floorAt(q.x, q.y - 4, q.y + 200) ?? q.y; if (go(w, q.x, y, 10)) { if (q.top && B.t % 40 < 16) w.jump = true; hit(w); } } },
@@ -75,14 +75,15 @@ async function drive({ n, end, kind }) {
   const LOSE = {   // the ones that are not lost by standing still
     keystone: (w, S) => { if (!S.took) WIN.keystone(w, S); }, lost: (w, S) => { if (!S.soul.with) WIN.lost(w, S); }, breath: (w, S) => { const f = S.F.find((q) => !q.dead && q !== S.live); if (f) work(w, f); },
     wager: (w, S) => { if (S.st !== 'pick') return WIN.wager(w, S); if (go(w, S.mid + (S.at[(S.win + 1) % 3] - 1) * 54, S.y, 6)) w.up = B.t % 8 < 4; }, vigil: (w, S) => { if (Math.abs(G.player.x - S.lamp.x) < S.r + 60) go(w, S.lamp.x + (S.lamp.x > G.rw / 2 ? -1 : 1) * 260, undefined, 8); },
-    toll: (w, S) => { if (S.late) WIN.toll(w, S); }, flight: (w, S) => { if (S.late) WIN.flight(w, S); },
+    kindle: (w, S) => { const e = close(S.foes); if (e) go(w, e.x, e.y, 10); }, toll: (w, S) => { if (S.late) WIN.toll(w, S); }, flight: (w, S) => { if (S.late) WIN.flight(w, S); },
   };
   const MORTAL = { ambush: 1, snuff: 1, kindle: 1, nests: 1, sigils: 1 };
   for (let i = 0; i < n; i += 2) {
     const S = G.scen, p = G.player, w = {}; B.t++;
     if (G.save.hp < (B.hp ?? G.save.hp)) B.lost += B.hp - G.save.hp;
     if (end === 'lose' && MORTAL[kind] && S && S.phase === 'run' && S.t > 200) G.save.hp = Math.min(G.save.hp, 1); else if (!p.dead) G.save.hp = G.save.hpMax; B.hp = G.save.hp;
-    for (const e of G.enemies) if (!B.seen.has(e)) { B.seen.add(e); const d = Math.abs(e.x - p.x); if (S && S.phase === 'run' && d < 150 && Math.abs(e.y - p.y) < 100 && !e.kid) B.near.push(e.kind + ' ' + Math.round(d)); }
+    for (const [e, s] of B.fresh || []) if (!e.kid) B.near.push(s); B.fresh = [];   // (what a foe calls up or bursts into is its own doing, not the scenario's: known by the next tick)
+    for (const e of G.enemies) if (!B.seen.has(e)) { B.seen.add(e); const d = Math.abs(e.x - p.x); if (S && S.phase === 'run' && d < 150 && Math.abs(e.y - p.y) < 100 && !e.kid) B.fresh.push([e, e.kind + ' ' + Math.round(d)]); }
     if (!B.ran && S && S.phase === 'run') { B.ran = G.tick; B.deadline = 1; }
     if (S && S.phase === 'done' && !B.over) { B.over = { t: G.tick - B.ran, banner: G.banner && G.banner.text, sub: G.banner && G.banner.sub, rec: G.save.scen[G.roomId], hits: S.hits, locked: G.lock }; }
     if (!B.over && B.ran && (!S || p.dead)) { B.over = { t: G.tick - B.ran, banner: 'he died', rec: G.save.scen[G.roomId], hits: 0, locked: false, died: true }; }

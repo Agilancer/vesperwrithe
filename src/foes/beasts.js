@@ -412,7 +412,7 @@ export default {
         if (e.tm === 1) { F.rune(e.x, e.y, 26, { w: 30 }); F.sfx('groan'); } if (e.tm < 24 && F.frame(e) > 1) { e.at--; return; }   // the heap stands still and shivers
         if (F.frame(e) >= 3 && e.harmless) {
           e.harmless = false; e.box = null; F.shake(3); F.sfx('thud');
-          for (let i = 0; i < 4; i++) F.shoot(e, { x: e.x + (i - 1.5) * 4, y: e.y - 8, vx: i === 1 ? -0.4 : i === 2 ? 0.4 : (i - 1.5) * 1.5, vy: i === 1 || i === 2 ? -3.1 : -4.5, g: 0.22, frames: [CLOD[i % 3]], dur: 99, r: 4, dmg: Math.ceil(st.atk * 0.5), life: 90 });
+          for (let i = 0; i < 4; i++) F.shoot(e, { x: e.x + (i - 1.5) * 4, y: e.y - 8, vx: (i - 1.5) * 0.6, vy: i === 1 || i === 2 ? -3.8 : -3, g: 0.22, frames: [CLOD[i % 3]], dur: 99, r: 4, dmg: Math.ceil(st.atk * 0.5), life: 90 });
         }
         if (F.frame(e) >= 4 && F.frame(e) <= 5) F.strike(e, [-14, -42, 28, 42], st.atk);
         if (F.done(e)) go(e, 'above', F, 'idle');
@@ -442,7 +442,7 @@ export default {
         if (--e.cd > 0 || !e.ground || Math.abs(p.y - e.y) > 50) { if (!near && e.tm > 60) { e.face = Math.sign(e.x0 - e.x) || e.face; go(e, 'home', F, 'walk'); } return; }
         if (!e.loose && (e.jerks >= 2 || e.hp < e.hpMax * 0.5) && ad < 200) { if (begin(e, F, DOG.snap)) e.cd = 20; return; }
         const S = Math.sign(dx) || e.face, run = e.loose ? ad > 60 && ad < 150 : Math.abs(e.x0 + S * e.chain - e.x) > 70 && ad < 110;
-        if ((e.turn = !e.turn) && run ? begin(e, F, DOG.sweep) : ad < 74 && begin(e, F, DOG.haul)) e.cd = F.irnd(36, 70); else e.cd = 6;
+        if ((e.turn = !e.turn) && run ? begin(e, F, DOG.sweep) : ad < 74 && begin(e, F, DOG.haul)) e.cd = F.irnd(56, 96); else e.cd = 6;
         return;
       }
       case 'home':

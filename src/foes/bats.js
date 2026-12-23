@@ -65,8 +65,8 @@ export default {
     screecher: { name: 'Screech Bat', areas: ['woods', 'stacks', 'aqueduct', 'ossuary', 'observatory', 'oubliette'], hp: 12, atk: 8, xp: 9, gold: [1, 3], w: 7, h: 22, fly: true, spawn: 'air', weak: ['wind'], touch: 0.5 },
     lanternbat: { name: 'Ember Bat', flame: { rate: 0.15, embers: 0.06, size: 1, at: [[0, -12, 2]] }, areas: ['undercroft', 'foundry', 'oubliette', 'keep'], hp: 12, atk: 9, xp: 10, gold: [1, 4], w: 7, h: 24, fly: true, spawn: 'air', weak: ['ice'], immune: ['fire'], touch: 0.5 },
     batswarm: { name: 'Bat Cloud', areas: ['woods', 'undercroft', 'aqueduct', 'ossuary', 'oubliette', 'clock'], hp: 16, atk: 4, xp: 12, gold: [1, 4], w: 14, h: 28, fly: true, spawn: 'air', weak: ['fire', 'wind', 'storm'], touch: 0.6, reel: 0, bloodless: true },
-    gargoyle: { name: 'Gargoyle', areas: ['cloister', 'chapel', 'clock', 'ramparts'], hp: 36, atk: 12, def: 2, xp: 24, gold: [3, 9], w: 10, h: 30, fly: true, spawn: 'place', armour: true, touch: 0.4, ...STONE },
-    grotesque: { name: 'Rainspout Grotesque', areas: ['cloister', 'chapel', 'aqueduct', 'ramparts'], hp: 30, atk: 9, def: 2, xp: 16, gold: [2, 6], w: 10, h: 30, spawn: 'place', armour: true, touch: 0.3, ...STONE },
+    gargoyle: { name: 'Gargoyle', areas: ['cloister', 'chapel', 'clock', 'ramparts'], hp: 30, atk: 12, def: 1, xp: 24, gold: [3, 9], w: 10, h: 30, fly: true, spawn: 'place', armour: true, touch: 0.4, ...STONE },
+    grotesque: { name: 'Rainspout Grotesque', turns: false, areas: ['cloister', 'chapel', 'aqueduct', 'ramparts'], hp: 30, atk: 9, def: 2, xp: 16, gold: [2, 6], w: 10, h: 30, spawn: 'place', armour: true, touch: 0.3, ...STONE },
     harpy: { name: 'Harpy', areas: ['woods', 'menagerie', 'clock', 'observatory'], hp: 26, atk: 10, xp: 18, gold: [2, 7], w: 9, h: 40, fly: true, spawn: 'air', weak: ['storm', 'fire'], touch: 0.4 },
     cherub: { name: 'Stone Cherub', areas: ['cloister', 'chapel', 'mirrors'], hp: 18, atk: 8, def: 1, xp: 12, gold: [1, 5], w: 8, h: 34, fly: true, spawn: 'air', touch: 0.4, reel: 5, ...STONE },
     crow: { name: 'Carrion Crow', areas: ['woods', 'cloister', 'ossuary', 'menagerie'], hp: 6, atk: 5, xp: 3, gold: [0, 2], w: 6, h: 14, spawn: 'edge', weak: ['wind', 'storm'], touch: 0.4 },
@@ -232,7 +232,7 @@ export default {
 
   // ---- the ember bat: floats over him and lets fall burning oil that clings to the floor, and is off to the roof for more; or
   // it stands off to one side with its lamp turned up, then crosses over his head and lays a line of drops, a stride between
-  // each and the next. Struck, it spills
+  // each and the next. Struck, it lets fall what it has
   lanternbat(e, F, p) {
     const s = e.state, dx = p.x - e.x;
     if (s === 'hover') {
@@ -409,8 +409,8 @@ export default {
     if (k === 'batswarm') { e.rad = 34; return; }
     if (k === 'broodmother' && !e.shedHurt && e.hp - dmg < e.hpMax * 0.5 && e.hp - dmg > 0) { e.shedHurt = true; this.pups(e, F, 3); }
     pays(e, F, dmg, a); if (firm(e) || open(e)) return;
-    if (k === 'lanternbat' && !(e.spill > F.G.tick) && e.hp > dmg) { e.spill = F.G.tick + 90; oil(e, F, e.x); }
-    if (k === 'gargoyle') { if (e.state === 'perch') { go(e, 'wake', F, 'wake'); e.at = 16; F.face(e); return; } if (e.state === 'wake' || e.state === 'dive') return; F.anim(e, e.state === 'land' || e.state === 'leap' ? 'hurt' : 'hurtAir', true); e.stag = 8; return; }
+    if (k === 'lanternbat') { if (e.state === 'drip' || e.state === 'flare') return; e.cd = 0; e.turn = false; }   // struck, it lets go what it has as soon as it can
+    if (k === 'gargoyle') { if (e.state === 'perch') { F.debris(e.x, e.y - 20, 6, F.st(e).bits); F.sfx('rise'); e.two = true; go(e, 'leap', F, 'leap'); F.face(e); return; } if (e.state === 'wake' || e.state === 'dive') return; F.anim(e, e.state === 'land' || e.state === 'leap' ? 'hurt' : 'hurtAir', true); e.stag = 8; return; }
     if (k === 'grotesque') { F.anim(e, 'hurt', true); e.stag = 6; return; }
     if (k === 'crow' && e.hang) { F.anim(e, 'hurtAir', true); return; }
     if (k === 'duskbat' && e.state === 'hang') { e.y0 = undefined; }
