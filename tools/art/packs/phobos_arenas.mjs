@@ -2,7 +2,7 @@
 // Dukes' Row, the Castle Approach), each district's own lazy atlas arena_<id>: its night, the Keep over it, its walls
 // and buildings. Each boss painter (tools/art/bosses/<id>.mjs) paints its own (bakeArena); src/bosses/<id>.js lays
 // them out as feats with { atlas: 'arena_<id>' } and src/world.js paints them on the room's back layer.
-const IDS = ['approach', 'barracks', 'dukesrow'];
+const IDS = ['approach', 'barracks'];
 export async function bakePack({ filter = '' } = {}) {
   const out = [];
   for (const id of IDS) {
