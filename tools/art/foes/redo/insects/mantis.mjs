@@ -1,0 +1,70 @@
+// The Glasshouse Mantis, remade: a long green thing on four thin legs, its breast stood up like a neck, a small three-cornered head that is
+// mostly eyes, and the two great toothed arms folded before it as if it prayed. Its wings lie along its back like leaves till it opens them.
+import { clay, egg, ball, bar, box, slab, join, cut, STUFF, PAL, bakeTable, S, TAU, lerp, clamp, turn3, go, mul, limb, stride, wingForm } from '../small/_small.mjs';
+import { swoosh } from '../small/_dead.mjs';
+const { FOES_BEASTS: F0, PHOBOS: P, ENV: E } = PAL, GR = F0.mantis, LF = F0.leaf, EM = P.ember, OC = P.ochre, K0 = GR[0], PALE = [P.bone[5], LF[7], LF[6]];
+export const K = { w: 10, h: 40, back: -90 };
+const HY = 17, deg = Math.PI / 180, dir = (a) => [Math.cos(a * deg), -S(a * deg), 0], add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k);
+// p: x; hy; up how far off the floor; pitch, roll of the whole of it, gh how high it hangs then; th the breast's angle up from level; ab the tail's; an, af the arms' three angles [hip, thigh, blade], zn zf how far they are spread;
+//    mn, hn, mf, hf the feet, middle and hind, near and far [x, up, z]; wi the wings 0 shut .. 1 wide; wb their beat; hd [turn, nod, tilt]; ey 0 dull; cut a mark in the air
+export const paint = (st, f, p) => {
+  const c = clay(st), hy = p.hy ?? HY, M = turn3([p.yaw ?? 26, p.pitch || 0, p.roll || 0]), X = [p.x || 0, -(p.up || 0) - (p.gh ?? hy), 0], G = (q) => go(M, [q[0], q[1] + hy, q[2] || 0], X), D = (v) => go(M, v), RM = [GR, LF, EM, OC];
+  const th = p.th ?? 62, u = dir(th), W = [0, -hy, 0], top = [u[0] * 17, -hy + u[1] * 17, 0], pt = (q) => ({ at: [0, 0, 0], mid: q.reduce((a, b) => add(a, b), [0, 0, 0]).map((v) => v / q.length) });
+  // the legs: thin, their knees over the back
+  for (const [s, a, h] of [[-1, p.mf || [15, 0], [3.4, -hy + 0.6, -2]], [-1, p.hf || [-9, 0], [-3, -hy + 1, -2]], [1, p.hn || [-15, 0], [-4, -hy + 1, 2]], [1, p.mn || [10, 0], [2.4, -hy + 0.6, 2]]]) {
+    const z = a[2] ?? s * 5, back = a[0] < h[0], q = limb(c, G(h), G([a[0], -(a[1] || 0) - 0.8, z]), [13.4, 18.4], D([back ? -0.6 : 0.6, -1, s * 0.5]), [1.65, 1.25, 0.8], { R: GR, th: STUFF.matte, d: s < 0 ? -2 : 0, lo: 0, id: s < 0 ? 5 : 30 + (back ? 1 : 0), k: 0.3, tone: undefined, ramps: RM });
+    if (!p.lies) c.body({ f: bar([0, 0, 0], [2.6, 0.3, 0], 0.75, 0.5), at: q.B, M, mid: [1, 0, 0], r: 2.6, R: GR, d: s < 0 ? -3 : -1, id: s < 0 ? 5 : 30 + (back ? 1 : 0), ramps: RM });
+  }
+  // wings: shut, two leaves along the back; open, a fan stood up behind it with an eye in it
+  const wi = p.wi || 0, AB = mul(M, turn3([0, p.ab ?? 7])), a0 = G([-1, -hy, 0]);
+  if (wi > 0.02) for (const s of [-1, 1]) {
+    const o = G([-1, -hy - 1.6, s * 2]), beat = (p.wb || 0) * s, fan = (n, a, P2, bones, R, d, id, tone) => { const M3 = mul(M, turn3([s * -16, -a, s * (14 + beat)])); c.body({ f: wingForm(P2, bones, 0.4), at: o, M: M3, k: 0.45 + 0.68 * wi, mid: [n / 2, 0, 0], r: n / 2 + 9, R, d: d + (s < 0 ? -1 : 0), lo: 1, th: STUFF.matte, id: id + (s < 0 ? 0 : 5), ramps: RM, tone, ao: 0.4 }); };
+    fan(29, 96 + (1 - wi) * 74 - s * 9, [[0, -1.6], [9, -5.6], [20, -6.2], [28, -2.4], [29, 1], [22, 4.4], [9, 3], [0, 1.6]], [[[0, 0], [28, -0.6], 0.9, 0.4]], LF, 1, 60, ({ x, y }) => (Math.abs((x * 0.5 + Math.abs(y) * 1.1) % 3.4) < 0.5 ? -2 : 0));
+    fan(25, 134 + (1 - wi) * 38 - s * 8, [[0, -1], [8, -8], [17, -11], [23, -7], [25, 0], [22, 7], [14, 10.4], [5, 6], [0, 1]], [[[0, 0], [22, -6.6], 0.7, 0.3], [[0, 0], [24, 0], 0.7, 0.3], [[0, 0], [20, 6.6], 0.7, 0.3]], LF, 1, 62, ({ x, y }) => { const e = Math.hypot(x - 15.4, y + 1); return e < 2.4 ? { c: K0 } : e < 3.5 ? { R: OC, d: 1 } : e < 4.8 ? { c: K0 } : x > 20.6 ? { R: EM, d: 0 } : 0; });
+  }
+  c.body({ f: join(1, bar([0, 0, 0], [-9, 0.6, 0], 3, 4.9), bar([-9, 0.6, 0], [-17, 0.4, 0], 4.9, 4.2), bar([-17, 0.4, 0], [-25, -1, 0], 4.1, 1.2)), at: a0, M: AB, mid: [-12, 0, 0], r: 18, R: GR, d: 0, lo: 1, th: STUFF.matte, id: 14, ramps: RM, tone: ({ x, y }) => ((x + 40) % 3.6 < 0.8 ? -2 : y > 1.4 ? -1 : wi > 0.3 ? 0 : 0) });
+  c.body({ f: join(0.2, bar([-23.6, -0.6, 1.2], [-28.4, -2.4, 2.4], 0.7, 0.3), bar([-23.6, -0.6, -1.2], [-28.4, -2.4, -2.4], 0.7, 0.3)), at: a0, M: AB, mid: [-26, -1.4, 0], r: 5, R: GR, d: -1, id: 14, ramps: RM });
+  if (wi < 0.35) c.body({ f: join(0.2, egg([-12.8, -3.2, 2.2], [14.6, 3.2, 3.6], [0, -1, 0]), egg([-13.4, -3.4, -1.6], [14.6, 3, 3.4], [0, -2, 0])), at: a0, M: mul(AB, turn3([0, -wi * 40])), mid: [-12.8, -3.2, 0], r: 16, R: GR, d: 1, lo: 1, th: STUFF.matte, id: 15, ramps: RM, tone: ({ x, y, z }) => (z > 1.4 && Math.abs(((x - (y + 3) * 2.2 + 60) % 5) - 1) < 0.55 ? -1 : y < -4 ? 1 : 0) });
+  // the breast, long as a neck, a keel along the back of it
+  const A = G([-0.6, -hy + 0.4, 0]), B = G(top), fr = go(M, [-u[1] * -0.9, -0.2, 0]);
+  c.body({ f: join(0.8, bar(A, B, 2.9, 1.9), bar(G(add(W, u, 9)), G(add(W, u, 14.6)), 2.4, 2.8)), ...pt([A, B]), r: 13, R: GR, d: 2, lo: 1, th: STUFF.matte, id: 16, ramps: RM, tone: ({ x, y, nx }) => (nx < -0.5 ? 0 : nx > 0.5 ? 0 : 0) });
+  // the arms: hip, thigh, and the toothed blade that shuts on it
+  const arm = (s, a, z) => { const L = [6.6, 11.6, 11.4], S0 = add(W, u, 13.6), Z = (z ?? 3.4) * s, a1 = add([S0[0] + 0.8, S0[1] + 0.6, s * 1.8], dir(a[0]), L[0]), J1 = [a1[0], a1[1], lerp(s * 1.8, Z, 0.7)], J2v = add(J1, dir(a[1]), L[1]), J2 = [J2v[0], J2v[1], Z], T = add(J2, dir(a[2]), L[2]), d = s < 0 ? -2 : 0, id = s < 0 ? 6 : 40, g0 = G([S0[0] + 0.8, S0[1] + 0.6, s * 1.8]), g1 = G(J1), g2 = G(J2), g3 = G(T), o = { R: GR, lo: 1, th: STUFF.matte, ramps: RM };
+    c.body({ ...o, f: bar(g0, g1, 1.8, 1.5), ...pt([g0, g1]), r: 6, d: d - 1, id });
+    const inn = (a[2] - a[1] + 720) % 360 > 180 ? -1 : 1, sp = (Q, R0, a9, n, l) => Array.from({ length: n }, (_, i) => { const t = (i + 1) / (n + 0.6), b = add(Q, dir(a9), t * l), e = add(b, dir(a9 + inn * 62), 2.6); return bar(G([b[0], b[1], Z]), G([e[0], e[1], Z]), 0.6, 0.25); });
+    c.body({ ...o, f: join(0.4, bar(g1, G(add(J1, dir(a[1]), 5)), 1.5, 2.3), bar(G(add(J1, dir(a[1]), 5)), g2, 2.3, 1.4), ...sp(J1, 0, a[1], 3, L[1])), ...pt([g1, g2]), r: 10, d, id: id + 1 });
+    c.body({ ...o, f: join(0.3, bar(g2, g3, 1.4, 0.7), bar(g3, G(add([T[0], T[1], Z], dir(a[2] + inn * 70), 3)), 0.8, 0.25)), ...pt([g2, g3]), r: 10, d: d + 1, id: id + 2 }); };
+  arm(-1, p.af || (p.an || [6, -62, 106]).map((v) => v + 5), p.zf);
+  // the head
+  const hd = p.hd || [0, 0, 0], HM = mul(M, turn3([(hd[0] || 0) + 14, hd[1] || 0, hd[2] || 0])), hp = G([top[0] + 1.6, top[1] - 2.4, 0]);
+  const h = c.body({ f: join(0.7, egg([0, -0.8, 0], [2.7, 2.5, 3.6]), bar([1, 0, 0], [3.2, 3.6, 0], 2, 0.9)), at: hp, M: HM, k: 1.14, mid: [1, 0.6, 0], r: 5.6, R: GR, d: 2, lo: 1, th: STUFF.matte, id: 50, ramps: RM });
+  c.body({ f: join(0, ball([0.6, -1.8, 3.3], 2.2), ball([0.6, -1.8, -3.3], 2.2)), at: hp, M: HM, k: 1.14, mid: [0.6, -1.8, 0], r: 6, R: LF, d: p.ey === 0 ? -2 : 2, lo: 2, th: STUFF.wet, id: 51, ramps: RM });
+  if (p.ey !== 0) c.dot(h, [1.6, -1.8, 4], [[0, 0, K0], [0, 1, K0]], 9, [51]);
+  for (const s of [-1, 1]) { const w = (p.w || 0) + s, q = [[0.6, -3, s * 1], [1.6 + S(w) * 0.5, -8, s * 2.4], [4.4 + S(w) * 1.2, -13 + (p.fl || 0), s * 3.4]].map((v) => go(HM, v, hp)); c.body({ f: join(0.3, bar(q[0], q[1], 0.7, 0.55), bar(q[1], q[2], 0.55, 0.35)), at: [0, 0, 0], mid: q[1], r: 8, R: GR, d: s < 0 ? -1 : 0, lo: 1, id: 52, ghost: true, ramps: RM }); }
+  arm(1, p.an || [6, -62, 106], p.zn);
+  if (p.cut) { const [x, y, r, a, b, q] = p.cut; swoosh(c, [x, y, 14], r, a, b, q, PALE); }
+  const { box: q } = c.bake(), x = p.x || 0; return { lies: p.lies, body: p.body || [Math.max(-20 + x, q[0]), Math.max(q[1], -(p.up || 0) - 50), Math.min(q[0] + q[2], x + 14) - Math.max(-20 + x, q[0]), Math.min(q[3], 50)] };
+};
+const st0 = (o) => o, ARM = [6, -62, 106];
+const leg4 = (t, R = 8.4, up = 4.4) => { const a = stride(t, R, up), b = stride(t + 0.5, R, up), at = (v, x) => [v[0] + x, -v[1]]; return { mn: at(a, 9), hf: at(a, -8), mf: at(b, 13), hn: at(b, -14) }; };
+const show = (i) => ({ hy: 19.5 + (i & 1) * 0.5, th: 84 + (i & 1) * 2, ab: 13 + (i & 1) * 2, wi: 1, wb: (i & 1) * 5, an: [4, 24 + (i & 1) * 5, 104], af: [96, 128 - (i & 1) * 4, 76], zn: 6, zf: 6, hd: [16, -4, 0], w: i * 1.6, mn: [11, 0], hn: [-16, 0], mf: [16, 0], hf: [-10, 0] });
+const fly = (i) => ({ up: 27 + [0, 1, 0, -1][i], hy: 15, pitch: 10, th: 26, ab: 6, wi: 0.9, wb: [22, -16, 20, -18][i], an: [-6, 20, -14], af: [0, 26, -6], zn: 4, hd: [0, 14, 0], w: i * 2, mn: [-6, 3], hn: [-22, 5], mf: [-3, 4], hf: [-18, 7], cut: null });
+const TABLE = {
+  idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => { const s = S((i / 6) * TAU), k = Math.cos((i / 6) * TAU); return [7, st0({ hy: HY + k * 0.4, th: 62 + s * 4, an: [ARM[0] + s * 3, ARM[1], ARM[2] + k * 3], hd: [0, s * 4, 0], w: i })]; }) },
+  walk: { loop: true, speed: 0.85, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [5, st0({ ...leg4(i / 8), hy: HY - 0.6 + (i & 1) * 0.5, th: 54 + S((i / 4) * TAU) * 2, ab: 7 + (i & 1), w: i })]) },
+  // up they go, and down the both of them, twice
+  attack: { tell: [1, 'glint', 0, [6, -62, 8, 8]], sfx: { 0: 'tick', 3: 'swing' }, go: { 3: 3 }, hit: { 3: [4, -46, 40, 42], 4: [4, -46, 40, 42] }, keys: [[6, { hy: 17.6, th: 78, an: [30, 98, -40], af: [40, 104, -30], hd: [0, 4, 0] }], [6, { hy: 18.4, th: 90, ab: 12, an: [66, 100, 40], af: [74, 108, 48], hd: [0, 8, 0], w: 1 }], [4, { hy: 18.6, th: 96, ab: 14, an: [76, 112, 62], af: [84, 120, 70], hd: [0, 10, 0], w: 2 }], [3, { hy: 15.4, th: 40, ab: 4, an: [18, 6, -10], af: [26, 20, 6], hd: [0, 4, 0], cut: [6, -26, 34, -78, 14, 6], mn: [15, 0], mf: [20, 0] }], [3, { hy: 14.6, th: 32, ab: 4, an: [-6, -10, -34], af: [16, -4, -20], hd: [0, 6, 0], cut: [8, -24, 32, -46, 36, 5], mn: [15, 0], mf: [20, 0] }], [10, { hy: 14.8, th: 34, an: [-20, 6, -60], af: [-8, 10, -50], hd: [0, 10, 0], mn: [15, 0], mf: [20, 0], w: 1 }], [8, { hy: 16, th: 50, an: [0, -50, 90], hd: [0, 4, 0], mn: [12, 0] }]] },
+  // it opens everything it has at him and stands there swaying; then it springs, and comes over at the height of a man's head
+  show: { tell: [1, 'heavy', 36, [4, -66, 12, 12]], sfx: { 0: 'tick', 1: 'hiss', 5: 'dash' }, keys: [[7, { hy: 15, th: 60, ab: 14, wi: 0.35, an: [-20, 60, -20], hd: [0, 6, 0] }], ...[0, 1, 2, 3].map((i) => [9, show(i)]), [5, { hy: 11, th: 34, ab: 16, wi: 0.7, wb: 14, an: [0, -40, 90], hd: [0, 6, 0], mn: [12, 0], hn: [-13, 0], mf: [16, 0], hf: [-8, 0] }], [3, { up: 15, hy: 15, pitch: -14, th: 46, ab: 2, wi: 1, wb: -16, an: [10, 40, -10], af: [16, 46, 0], mn: [-3, 1], hn: [-18, 0], mf: [0, 1], hf: [-15, 1] }]] },
+  spring: { loop: true, sfx: { 0: 'tick', 2: 'tick' }, hit: { 0: [4, -58, 34, 18], 1: [4, -58, 34, 18], 2: [4, -58, 34, 18], 3: [4, -58, 34, 18] }, keys: [0, 1, 2, 3].map((i) => [3, fly(i)]) },
+  alight: { sfx: { 1: 'land' }, keys: [[4, { up: 12, hy: 16, pitch: -10, th: 52, ab: 10, wi: 1, wb: 20, an: [6, -40, 80], mn: [12, -2], hn: [-13, 2], mf: [16, -2], hf: [-9, 1] }], [6, { hy: 10.6, th: 40, ab: 16, wi: 0.7, wb: 6, an: [-4, -56, 96], hd: [0, 8, 0], mn: [14, 0], hn: [-17, 0], mf: [18, 0], hf: [-12, 0] }], [10, { hy: 13, th: 44, ab: 12, wi: 0.45, an: [0, -60, 100], hd: [0, 10, 0], mn: [12, 0], w: 1 }], [10, { hy: 15, th: 54, ab: 9, wi: 0.2, an: [4, -62, 104], hd: [0, 6, 0], w: 2 }], [6, { hy: 16.4, th: 60 }]] },
+  // both arms shut hard before its face, the breast drawn back behind them
+  guard: { sfx: { 0: 'tick' }, keys: [[4, { hy: 15.4, th: 74, an: [10, 84, -80], af: [18, 88, -74], hd: [0, 10, 0] }], ...[0, 1].map((i) => [14, { hy: 13.4 - i * 0.5, th: 92, ab: 14, an: [24, 86, -88], af: [30, 90, -84], zn: 2.4, zf: 1, hd: [0, 14, 0], w: i * 2, mn: [13, 0], mf: [17, 0] }]), [4, { hy: 15.4, th: 74, an: [10, 84, -80], af: [18, 88, -74], hd: [0, 10, 0] }]] },
+  jolt: { sfx: {}, keys: [[4, { x: -3, hy: 13, th: 104, ab: 18, an: [34, 92, -84], af: [40, 96, -78], zn: 2.4, zf: 1, hd: [0, 8, 8], mn: [16, 0], mf: [20, 0], hn: [-12, 0], hf: [-6, 0], w: 3 }], [5, { x: -2, hy: 13.4, th: 96, ab: 15, an: [26, 88, -86], af: [32, 92, -82], zn: 2.4, zf: 1, hd: [0, 14, 0], mn: [15, 0], mf: [19, 0], w: 1 }], [4, { hy: 15.4, th: 74, an: [10, 84, -80], af: [18, 88, -74], hd: [0, 10, 0] }]] },
+  hurt: { keys: [[3, { x: -3, hy: 16, th: 104, ab: 20, wi: 0.3, an: [50, 20, 70], af: [80, 60, 100], hd: [10, -20, 12], mn: [14, 0], mf: [18, 0], w: 3 }], [6, { x: -1, hy: 15, th: 56, ab: 4, an: [-20, -70, 60], hd: [0, 20, -6], w: 1 }]] },
+  jump: { keys: [[6, { hy: 11, th: 50, ab: 14, an: [0, -60, 100] }], [6, { up: 0, hy: 18, th: 66, ab: 2, wi: 0.5, wb: 10, an: [10, -50, 90], mn: [6, 3], hn: [-13, 1], mf: [10, 4], hf: [-8, 2] }], [6, { hy: 18, th: 62, ab: 16, wi: 0.6, wb: -8, an: [14, -44, 80], mn: [12, 2], hn: [-15, 5], mf: [16, 2], hf: [-9, 5] }]] },
+  land: { sfx: { 0: 'land' }, keys: [[4, { hy: 11, th: 46, ab: 14, wi: 0.3, hd: [0, 8, 0], mn: [13, 0], hn: [-17, 0] }], [6, { hy: 14.4, th: 56, ab: 9 }]] },
+  // it goes over on its back, and its legs draw in
+  death: { sfx: { 0: 'squeal', 2: 'thud' }, keys: [[5, { x: -2, hy: 18, th: 112, ab: 22, wi: 0.7, wb: 10, an: [70, 30, 90], af: [110, 80, 130], hd: [10, -26, 14], mn: [13, 1], mf: [17, 2], w: 2 }], [5, { x: -3, hy: 17, gh: 13, pitch: -66, roll: 10, th: 60, ab: 10, wi: 0.6, an: [20, 60, 20], af: [40, 80, 40], hd: [0, -10, 14], mn: [11, 5], mf: [14, 6], hn: [-9, 5], hf: [-5, 6], ey: 0, w: 1 }], [5, { lies: 1, x: 2, hy: 17, gh: 4.6, pitch: 0, roll: 172, th: 14, ab: -3, wi: 0.12, an: [-60, -110, -30], af: [-50, -90, -20], hd: [0, 10, 10], mn: [9, 3, 3], mf: [12, 4, -3], hn: [-10, 3, 3], hf: [-6, 4, -3], ey: 0 }], [6, { lies: 1, x: 2, hy: 17, gh: 4.4, roll: 176, th: 8, ab: -2, an: [-70, -130, -20], af: [-60, -112, -10], hd: [0, 16, 14], mn: [5, 5, 2], mf: [8, 6, -2], hn: [-7, 5, 2], hf: [-3, 6, -2], ey: 0, fl: 5 }], [36, { lies: 1, x: 2, hy: 17, gh: 4.2, roll: 178, th: 6, ab: -2, an: [-74, -140, -16], af: [-64, -120, -6], hd: [0, 20, 16], mn: [2, 7, 2], mf: [5, 7.6, -2], hn: [-4, 7, 2], hf: [-1, 7.6, -2], ey: 0, fl: 6 }]] },
+};
+export const bakeKind = (only) => ({ ...bakeTable(K, paint, TABLE, only), shots: {} });
