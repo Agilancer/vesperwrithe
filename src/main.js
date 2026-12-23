@@ -48,6 +48,7 @@ import { watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js'
 import { filmTick, filmCamera, drawFilm, filmOut, drawOut } from './cine.js';   // a scene: who says what, and the camera on it
 import { throneWatch } from './throne.js';   // Velscour: the talk on his throne, between his bodies, and when time stops
 import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
+import { castlePlay, castleEnter, castleWatch, drawCastle, drawCastleTalk } from './castlescenes.js';   // whom he meets in the castle, and what is said (src/scenes/)
 import { keepEnter, keepWatch, drawKeepGate, drawKeepFront } from './keepgate.js';   // the castle's own gate: its portcullis, and the scene before it
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
@@ -145,10 +146,10 @@ function score() {
 function goRoom(id, x, y, face) {
   if (G.slide) endSlide(); enterRoom(id); const p = G.player;
   if (x === undefined) [x, y] = G.room.start;
-  if (!p) G.player = makePlayer(x, y); else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
+  if (!p) { G.player = makePlayer(x, y); if (face) G.player.face = face; } else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   if (!G.room.passing) G.save.room = id;   // (a place a scene goes through is not where the journey stands: src/dawn.js)
   G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); resetMagic(); camera(true); markSeen(); armScenario();
+  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); castleEnter(); resetMagic(); camera(true); markSeen(); armScenario();
   arriveArea(); G.fade = 1; storeSave();
 }
 // Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and his stride, and the view climbs or
@@ -180,7 +181,7 @@ function passInto(t, x, y, ox, oy, n) {
   const p = G.player, W0 = G.ww, H0 = G.wh, pic = snapWorld(), cam = { x: Math.round(G.cam.x) + ox, y: Math.round(G.cam.y) + oy };
   enterRoom(t.id); carry(p, x - p.x, y - p.y); p.x = x; p.y = y; p.flight = p.cameDown = p.ride = p.well = p.gr = null;
   G.save.room = t.id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); resetMagic(); armScenario();
+  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); castleEnter(); resetMagic(); armScenario();
   if (pic && G.ww === W0 && G.wh === H0) G.slide = { t: 0, n, x: cam.x, y: cam.y }; else { if (pic) was.width = was.height = 0; G.fade = 0.7; }
   G.swapped = true; return cam;
 }
@@ -258,7 +259,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); keepWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen();
+  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openChart(G.wantWarp); G.wantWarp = null; return; }
@@ -378,6 +379,7 @@ function paint(bare) {
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawProps(w, cx, cy);
   drawKeepGate(w, cx, cy);         // the castle's gate: its grate, and the ear it listens with (src/keepgate.js)
+  drawCastle(w, cx, cy);           // whoever stands in this room to be met, and what the projector shows (src/castlescenes.js)
   drawGateSending(w, cx, cy);      // Lord Velscour's sending over the moat, while the scene plays
   if (film && film.o.world) film.o.world(w, cx, cy, film);   // what a scene adds, behind him
   drawFx(w, cx, cy, false);
@@ -397,7 +399,7 @@ function paint(bare) {
   drawWoodNear(w, cx, cy);         // a leaf or two close to the eye
   drawLayer(w, 'front', cx, cy);
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
-  drawTownTalk(w, cx, cy);      // what the folk of Bellmourn say
+  drawTownTalk(w, cx, cy); drawCastleTalk(w, cx, cy);      // what the folk of Bellmourn say; and those who stayed where he met them in the castle
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
   if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { let n = darkPools(cx, cy); const light = G.save.abil.lantern, R = light ? 130 : 46;
     if (G.art?.air?.glow) { POOL[n++] = G.player.x - cx; POOL[n++] = G.player.y - 30 - cy; POOL[n++] = R; gloom(w, G.ww, G.wh, POOL, n, light ? 0.5 : 0.8); }   // (a room painted whole: src/gloom.js)
@@ -433,7 +435,8 @@ function loop(now) {
 function start(slot = 0, fresh = false, name = '', told = false) {   // a journey: the slot it is kept in, new or taken up again, and its name
   useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
   const secret = fresh ? applySecret(G.save, name) : null;   // a name that starts the journey otherwise (src/secrets.js)
-  unlock(); resize(); if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else if (secret && secret.room) warpTo(secret.room); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
+  const tried = castlePlay(told, Q.get('scene'), Q.get('from') === '-1' ? -1 : 1);   // the castle's scenes are in a journey begun or taken up at the title; or one of them on its own
+  unlock(); resize(); if (tried) goRoom(tried.room, tried.x, tried.y, tried.face); else if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else if (secret && secret.room) warpTo(secret.room); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
   if (Q.get('arena')) { const r = testArena(Q.get('arena')); if (r) goRoom(r.id); }   // a boss's arena on its own, for trying it
   if (Q.get('x')) { G.player.x = +Q.get('x') * TILE; G.player.y = (+Q.get('y') || 0) * TILE; camera(true); }
   if (Q.has('all')) for (const id of [...Object.keys(WEAPONS), ...ALL_IDS]) grant(id, true);   // every thing in the game, for trying them out

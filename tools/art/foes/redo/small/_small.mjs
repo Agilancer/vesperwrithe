@@ -12,9 +12,9 @@ export function joint(A, B, l1, l2, bend) {
   let d = sub(B, A), L = len(d); const u = d.map((v) => v / L), max = l1 + l2 - 0.05, min = Math.abs(l1 - l2) + 0.05; L = clamp(L, min, max); const E = add(A, u, L), a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
   const k = bend[0] * u[0] + bend[1] * u[1] + bend[2] * u[2], n = sub(bend, u.map((v) => v * k)), m = len(n); return { J: add(add(A, u, a), n.map((v) => v / m), h), B: E };
 }
-export function limb(c, A, B, [l1, l2], bend, [r0, r1, r2], o = {}) {
+export function limb(c, A, B, [l1, l2], bend, [r0, r1, r2], { k = 0.8, ...o } = {}) {   // k: how soft the joint runs together
   const q = joint(A, B, l1, l2, bend), mid = [0, 1, 2].map((i) => (A[i] + q.B[i] + q.J[i]) / 3), r = Math.max(...[A, q.J, q.B].map((v) => len(sub(v, mid)))) + Math.max(r0, r1, r2) + 1.5 + (o.grow || 0);
-  c.body({ at: [0, 0, 0], mid, r, f: join(o.k ?? 0.8, bar(A, q.J, r0, r1), bar(q.J, q.B, r1, r2), ...(o.more ? o.more(q) : [])), ...o }); return q;
+  c.body({ at: [0, 0, 0], mid, r, f: join(k, bar(A, q.J, r0, r1), bar(q.J, q.B, r1, r2), ...(o.more ? o.more(q) : [])), ...o }); return q;
 }
 // a wing: P the outline [[u, v] ...] in its own plane (u out from the root, v down), bones [[[u, v], [u, v], r0, r1] ...] raised on it
 export const wingForm = (P, bones, h = 0.45) => join(0.3, slab(P, h, 0.3), ...bones.map(([a, b, r0, r1]) => bar([a[0], a[1], 0], [b[0], b[1], 0], r0, r1 ?? r0)));
