@@ -37,6 +37,7 @@ export const accents = {
     tanners_5: [['rim', 959, 160, 22]]
   }],
   wharf: ['#89c7e8', {
+    tanners_d: [],   // (tools/art/phobos/provostyard.mjs)
     wharf_d: [],   // (tools/art/phobos/hermitslip.mjs)
     wharf_6: [['drip', 976, 238, 82]]
   }],

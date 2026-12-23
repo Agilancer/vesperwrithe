@@ -22,7 +22,8 @@ import { DESIGN } from './art/foes/_armiger.mjs';
 
 // lords made again whole: finished by their own painters, so no costume piece of the old wardrobe (_relics.mjs) and no
 // relief is laid over them
-const REMADE = new Set(['boss_barbican', 'boss_chainmarket', 'boss_spire', 'boss_spire_larger', 'boss_spire_still', 'boss_spire_four', 'boss_spire_all']);
+const REMADE = new Set(['boss_barbican', 'boss_chainmarket', 'boss_spire', 'boss_spire_larger', 'boss_spire_still', 'boss_spire_four', 'boss_spire_all',
+  'boss_cinder', 'boss_rookeries', 'boss_rookeries_wings', 'boss_boneyards', 'boss_boneyards_bone', 'boss_wharf', 'boss_wharf_loose', 'boss_wharf_bell', 'boss_tanners', 'boss_tanners_blue', 'boss_tanners_loose']);
 
 export async function bakePacks(data, out = 'assets', filter = '') {
   fs.mkdirSync(`${out}/packs`, { recursive: true });
@@ -36,7 +37,7 @@ export async function bakePacks(data, out = 'assets', filter = '') {
     console.log(name, b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
   };
   // the atlases the foes', bosses' and props' painters own, by their file names (baked in this run or not): a pack of
-  // tools/art/packs never takes one of them for its own stale picture (boss_tanners2 is not a split of boss_tanners)
+  // tools/art/packs never takes one of them for its own stale picture (a `boss_x2` is not a split of `boss_x`)
   const owned = new Set();
   for (const [dir, prefix] of [['foes', 'foe_'], ['bosses', 'boss_'], ['deco', 'deco_']]) {
     const d = new URL(`./art/${dir}/`, import.meta.url); if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (f.endsWith('.mjs') && !f.startsWith('_')) owned.add(prefix + f.slice(0, -4));

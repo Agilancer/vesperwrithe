@@ -222,7 +222,7 @@ function drawCaption(ctx, m, safe) {
   const p = G.player, v = G.view; if (m.x === undefined) { m.x = p.x; m.y = p.y; }   // a word about where he stands is hung there
   const a = capArt(m, Math.min(232, G.vw - 64 - safe.l - safe.r)), w = a.width, h = a.height;
   const sx = Math.round(v.wx + (m.x - Math.round(G.cam.x)) * v.k), over = Math.round(v.wy + (m.y - Math.round(G.cam.y) - 64) * v.k), under = Math.round(v.wy + (m.y - Math.round(G.cam.y) + 7) * v.k);
-  const x = clamp(sx - (w >> 1), 6 + safe.l, Math.max(6 + safe.l, G.vw - 6 - safe.r - w)), top = 46 + safe.t + (G.banner || G.note ? 50 : 0);
+  const x = clamp(sx - (w >> 1), 6 + safe.l, Math.max(6 + safe.l, G.vw - 6 - safe.r - w)), top = 46 + safe.t + (G.banner || G.note ? 50 : G.boss && !G.boss.asleep && !G.boss.dead && !G.boss.noBar ? 14 : 0);   // (clear of a lord's life, too)
   // over his head; where the head of the screen leaves no room for that, under his feet
   const fray = G.lock || G.enemies.some((e) => !e.dead && !e.asleep && Math.abs(e.x - m.x) < 170 && Math.abs(e.y - m.y) < 90);   // never hung across a foe's wind-up
   let y = over - 4 - h, tail = true; if (y < top || fray) { tail = false; y = !touchActive() && under + h <= G.vh - 4 - safe.b ? under : top; }   // on a phone the foot of the screen is the pad's and the keys'
