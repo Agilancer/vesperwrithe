@@ -7,7 +7,7 @@
 //   foresight  he simply is not where the blow lands: one calm pace back, a pale image of him left where he stood.
 //              It is on a cooldown, and he can be struck in the step: a second quick blow finds him
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
-const CHAIN = ['#323a54', '#525e7c', '#7e8ca8', '#b4c2d4', '#eaf2fa'], LINEN = ['#5a5262', '#8e8692', '#bdb6b4', '#e2dccc', '#fcf8ea'], STONE = ['#3a0e4a', '#7a2a8a', '#c25ac4', '#f0a6ee', '#fff0fc'];
+const CHAIN = ['#323a54', '#525e7c', '#7e8ca8', '#b4c2d4', '#eaf2fa'], STONE = ['#3a0e4a', '#7a2a8a', '#c25ac4', '#f0a6ee', '#fff0fc'];
 const MOTES = ['#c8a038', '#f0d87a', '#fffadc'];
 const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_blindaugur_s_${s}_${i}`), MARK = names('mark', 2), BEAM = names('beam', 4);
 const FREE = { idle: 1, walk: 1, back: 1 };
@@ -36,9 +36,6 @@ export default {
   kind: 'blindaugur',
   stats: { fluid: 'blood', bits: ['#7e4414', '#a8661e', '#d9a633', '#7e8ca8'] },
   cloth: [
-    // the two loose tails of the linen his eyes are bound in
-    { at: 'band', w: [2, 2, 2, 2, 2], seg: 3, ramp: LINEN, fork: true, layer: 'back', g: 0.14, drag: 0.9, behind: -4, hold: 14 },
-    { at: 'band2', w: [2, 2, 2], seg: 3, ramp: LINEN.map((c, i) => LINEN[Math.max(0, i - 1)]), layer: 'back', g: 0.16, drag: 0.9, behind: -4, hold: 14 },
     // the end of the chain at his belt, a violet stone on it (his cape and his robe are painted, on springs of their own)
     { at: 'stole', w: [1, 1, 1, 1, 1, 1], seg: 2, ramp: CHAIN, bob: { r: 2, ramp: STONE }, layer: 'front', g: 0.3, drag: 0.9, hold: 14 },
   ],

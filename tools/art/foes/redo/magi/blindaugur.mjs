@@ -60,7 +60,7 @@ const link = (L, x, y, v) => { if (v) { L.rect(x, y - 2, 1, 4, GREY[4]); L.px(x,
 const S = {
   K: { w: 8, h: 56 }, len: 25.4, toeUp: 1.8, neck: 2, ri: 3, si: 3, ti: 4, bell: 5, stiff: 0.14, foot: 60, B: { TH: 14.4, SH: 12.8, UA: 9.8, FA: 9.6 },
   ROBE, CAPE: ROBE, SLEEVE: BONE, TRIM: GOLD, NEAR: down(ROBE, 1), HANDS: hands(GREY, 0), HANDSF: hands([GREY[0], GREY[0], GREY[1], GREY[2], GREY[3]], 0), HEAD, BOOT: PH.leather,
-  IDLE: { hip: [-1, 28.6], lean: 9, curl: 15, hx: 0.6, an: [18, 31], tw: -0.6, nh: 'fist', af: [15, 27], bf: 1, fh: 'limp', fn: [6.4, 0, 0], ff: [-5, 0, 0], st: 178, see: 0 },
+  IDLE: { hip: [-1, 28.6], lean: 9, curl: 15, hx: 0.6, an: [18, 31], tw: -0.6, nh: 'fist', af: [15, 27], bf: 1, fh: 'limp', fn: [6.4, 0, 0], ff: [-5, 0, 0], st: 178, see: 0, bell: 0 },
   keep: (c) => GLOW.has(c),
   // gold scales, two rows, the lower half a scale along
   hem(x, b, u, L) { const v = ((Math.round(u) % 6) + 6) % 6, w = (v + 3) % 6, C = (q, j) => [[2, 3, 4], [3, 4, 5], [3, 4, 4], [2, 3, 4], [1, 2, 3], [0, 0, 1]][q][j]; for (let j = 0; j < 3; j++) { const c = C(v, 2 - j); L.px(x, b - j, c ? GOLD[c] : ROBE[1]); const d = C(w, 2 - j); L.px(x, b - 3 - j, d ? GOLD[Math.max(1, d - 1)] : ROBE[1]); } },

@@ -37,7 +37,7 @@ function markThink(s, F) {
 function lay(e, F) { const p = F.p, f = F.floorAt(p.x, p.y - 30, p.y + 60) ?? p.y; if (e.mark) e.mark.dead = true; e.mark = F.shoot(e, { x: p.x, y: f, r: -999, ghost: true, set: MARK, dur: 8, draw: drawLoop, life: 200, think: markThink, track: true }); F.sfx('tick'); }
 // the staff on its cord of frost: out flat, a moment fast where it stops (and the ice there), then hauled home
 function drawHarp(ctx, s, sx, sy, F) {
-  const e = s.from, hx = sx + (e.x + e.face * 16 - s.x), hy = sy + (e.y - 38 - s.y), n = Math.max(1, Math.round(Math.abs(sx - hx) / 3));
+  const e = s.from, hx = sx + (e.x + e.face * 19 - s.x), hy = sy + (e.y - 38 - s.y), n = Math.max(1, Math.round(Math.abs(sx - hx) / 3));
   // the cord: an ink edge, two tones of ice turning along it, sagging more as it is hauled
   const pt = (i) => { const u = i / n; return [Math.round(hx + (sx - s.dir * 56 - hx) * u), Math.round(hy + (sy - hy) * u + Math.sin(u * Math.PI) * (s.ph === 2 ? 6 : 2))]; };
   ctx.fillStyle = '#140d1f'; for (let i = 0; i <= n; i++) { const [x, y] = pt(i); ctx.fillRect(x - 1, y - 1, 5, 4); }
@@ -75,7 +75,7 @@ function onKey(e, F, i) {
 }
 function wall(e, F) {
   if (!play(e, F, 'wall')) return false;
-  e.wcd = 360; e.wT = 110; e.chip = 0; e.up = false; e.dg = 150; F.face(e); F.telegraph(e, 'glint', 7, { hold: false, tip: [17, -73, 0, 0], socket: true }); return true;
+  e.wcd = 360; e.wT = 110; e.chip = 0; e.up = false; e.dg = 150; F.face(e); F.telegraph(e, 'glint', 7, { hold: false, tip: [21, -64, 0, 0], socket: true }); return true;
 }
 
 // ---- between spells
