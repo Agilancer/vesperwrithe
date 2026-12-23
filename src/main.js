@@ -354,7 +354,7 @@ function paint(bare) {
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
   drawWorks(w, cx, cy);            // the Clockwork Tower's wheels, weights and pendulums, on its back walls (src/clockair.js)
   drawFoundry(w, cx, cy);          // the Foundry's wheel, bellows, hammers, mill and crane (src/foundryair.js)
-  drawGlass(w, cx, cy);            // the Gallery of Mirrors' glasses, and who is in them (src/glassair.js)
+  drawGlass(w, cx, cy, drawPlayer);   // the Gallery of Mirrors' glasses, and who is in them (src/glassair.js)
   drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
   drawDecals(w, G.wallDecals, cx, cy);
   animateRoom(w,cx,cy);
