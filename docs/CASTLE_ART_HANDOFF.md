@@ -315,7 +315,15 @@ session gives you.
   goes in white stipple when it is opened (`src/enemies.js`, everywhere the same).
   **A cracked floor in any room painted whole** now opens when it is broken (`openFloor` in `src/world.js`): before, its picture stayed and he
   fell through it (the Keep's buttery had this too; the Aqueduct's will not). Paint the wall behind such a floor, in the back layer.
-  Next: the Clockwork Tower, and on backwards.
+  And the Clockwork Tower, branch `clock-remake` (`tools/art/castle/clock.mjs`: the house's plum stone, its deep bays in navy (`deep`), and the
+  castle's great clock standing in it, **running**). What stands still is `clockparts.mjs` (the iron bed, stays and arms, the great dial from
+  behind, pin barrels, the clavier, regulators, bells in their oak, weights near to, the furnace's taps, presses, pipes); what goes is drawn by
+  `clockwork.mjs`, baked into the packs `clockair` and `clockgreat` (`tools/art/packs/clockair.mjs`), and only LISTED by a room (`works`, its
+  kinds in the head of `src/clockair.js`), which runs it all on one beat of a second, behind the floors and stairs and before the wall. A train
+  is laid by `chainOf(x, y, wheel, [[wheel, how much lower, side], ...])`: the teeth meet and the ways they turn are worked out. Give every wheel
+  a stay behind it, every rod and chain a slot in the boards it passes (`slot`), and keep flames and glass clear of all of it. A lantern hangs on
+  a bracket by every door in an end wall (`doorLamps`). Seen from behind, a dial's numerals and its hands go the other way round.
+  Next: the Foundry, and on backwards.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square
