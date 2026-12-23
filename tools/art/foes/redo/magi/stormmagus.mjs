@@ -100,7 +100,7 @@ const S = {
     for (let t = 0; t <= 1.001; t += 0.03) { const x = lerp(-6.6, 6.6, t), y = -4.3 + 0.105 * x * x, q = J(x, y); L.px(R(q[0]), R(q[1]), GOLD[t < 0.3 ? 2 : t < 0.55 ? 3 : 4]); } }, { sep: INK }); },
   edge: [GOLD[4], GOLD[3], ROBE[1], GOLD[3]], cedge: [GOLD[4], GOLD[2]], capeDown: (c) => capeDownOf(c),
   skirtDown: (c) => skirtDownOf(c, { front: (L, at) => { for (let t = 0; t <= 1; t += 0.05) { const q = at(t), x = R(q[0]), y = R(q[1]), z = Math.round(t / 0.05) % 6, d = [0, 1, 2, 2, 1, 0][z]; L.rect(x, y - 1, 1, 5, ROBE[1]); L.px(x, y - 2, GOLD[4]); L.px(x, y + 4, GOLD[2]); L.px(x, y + d, BOLT[4]); L.px(x, y + d + 1, BOLT[3]); } } }),
-  cap(c) { const q = add(c.g.SN, [c.p.armOut ? -0.6 : -2.2, -0.6]); lay(c.st, (L) => stamp(L, CAP, q), { sep: INK }); },
+  cap(c) { const e = sub(c.g.aN.el, c.g.SN), n = Math.hypot(...e) || 1, q = c.p.armOut ? add(c.g.SN, [e[0] / n, e[1] / n], 3.4) : add(c.g.SN, [-2.2, -0.6]); lay(c.st, (L) => stamp(L, CAP, q), { sep: INK }); },
   staff, tip: (c) => c.g.staff(POLE + 14), anch: (c) => ({ tailN: c.cp(-12, 38), tailF: c.cp(-7, 38), flap: c.m(-6.4, 12), ktail: c.m(-4, 2) }),
 };
 const M = robed(S), { spring } = M, EIGHT = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -116,7 +116,7 @@ const crackle = (j, n, r = 9, a0 = 150) => (c) => lay(c.st, (L) => { const a = a
 // key); they only ever go out, and a curl breaks off two of them. j: how far they have gone
 const WIND = [[45, 17, 0, 0], [40, 22, 9, 1], [32, 14, 3, 0], [27, 24, 12, 0], [20, 16, 1, 1], [14, 21, 8, 0], [7, 18, 4, 0]];
 const gale = (j) => (I, c) => { const x0 = [24, 32, 42, 54][j]; for (const [i, [y, n, d, cu]] of WIND.entries()) { const a = x0 + d, e = Math.min(86, a + n * [1, 1.1, 0.9, 0.6][j]); if (e - a < 5) continue; let py = null; for (let x = a; x < e; x++) { const t = (x - a) / (e - a), gap = ((x + i * 5) % 13) > 10 && t > 0.3; if (gap) continue; const Y = c.oy - y - R(Math.sin(x * 0.11 + i * 1.7) * 1.4), X = c.ox + x; I.px(X, Y, t < 0.14 ? PLUME[3] : t < 0.7 ? BOLT[3] : PLUME[4]); if (t > 0.16 && t < 0.72) I.px(X, Y + 1, PLUME[3]); py = Y; }
-  if (cu && j < 3 && py !== null) for (let k = 1; k < 9; k++) { const w = k * 0.42; I.px(c.ox + R(e + Math.sin(w) * 4), py + R((1 - Math.cos(w)) * -3.4), k < 5 ? PLUME[4] : PLUME[3]); } } for (let i = 0; i < 4; i++) { const x = x0 + 8 + ((i * 13) % 26), y = 10 + ((i * 11 + j * 3) % 30); I.rect(c.ox + x, c.oy - y, 2, 1, PLUME[2]); I.px(c.ox + x + 1, c.oy - y - 1, PLUME[3]); } };
+  if (cu && j < 3 && py !== null) for (const [x, y, n] of [[0, -1, 2], [2, -2, 1], [2, -3, 1]]) I.rect(c.ox + R(e) + x, py + y, n, 1, y > -3 ? PLUME[4] : PLUME[3]); } for (let i = 0; i < 4; i++) { const x = x0 + 8 + ((i * 13) % 26), y = 10 + ((i * 11 + j * 3) % 30); I.rect(c.ox + x, c.oy - y, 2, 1, PLUME[2]); I.px(c.ox + x + 1, c.oy - y - 1, PLUME[3]); } };
 const HOLD = { hip: [-1.4, 32], lean: -7, curl: -3, head: 'up', stF: 1, an: [-14.6, 44], bn: -1, armOut: 1, nh: 'open', af: [19.6, 55.6], low: 4, reach: 1.12, bf: -1, fh: 'fist', st: 177, gr: 25, fn: [7.6, 0, 0], ff: [-5.4, 0, 0], ch: 1 };
 const LEVELLED = { hip: [4, 29], lean: 17, curl: 3, stF: 1, af: [27, 39], fh: 'fist', st: 98, gr: 25, ch: 1, an: [-13, 34], bn: -1, armOut: 1, nh: 'open', fn: [11, 0, 0], ff: [-7.4, 0, 20] };
 const CALL = { hip: [-1, 31.6], lean: -8, curl: -4, head: 'up', stF: 1, stt: [22, 0.6], af: [21.4, 38], reach: 1.04, fh: 'fist', an: [-18, 54.6], bn: -1, armOut: 1, nh: 'claw', fn: [6.4, 0, 0], ff: [-6, 0, 0], ch: 1 };

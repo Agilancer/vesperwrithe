@@ -114,7 +114,7 @@ export function sideOf(L, x0, sg, fn) { for (let y = 0; y < L.h; y++) { let e = 
 // alike. o: { n: the ramp's place of the middle tone, w: how much wider at the foot, split(L): what is laid down the join,
 // hem(x, y, u, L): the foot of every column, y0 }
 export function skirtOf(c, o) {
-  const { st, sk, g, S } = c, M = o.M || S.ROBE, F = o.F || M, i = o.n ?? 3, w = o.w || 0, Z = -(S.len || 26), up = c.p.toe ?? 2.4, Q = Z + up;
+  const { st, sk, g, S } = c, M = o.M || S.ROBE, F = o.F || M, i = o.n ?? 3, w = o.w || 0, Z = -(S.len || 26), up = (c.p.toe ?? 2.4) + (S.toeUp || 0), Q = Z + up;
   lay(st, (L) => {
     shape(L, sk, [[1, 2, 1], [6, 2, 1], [9, Q + 1, 1], [0, Z + 1.6, 1]], M, i - 2, { sharp: 1, top: 0, under: 0, back: 0 });
     shape(L, sk, [[5, 2.4, 1], [6.8, 2, 1], [8.8, -5], [10.6 + w * 0.5, -15], [11.6 + w, Q - 0.4, 1], [9 + w, Q + 0.4], [7 + w * 0.5, Q - 0.8, 1], [6.8, -10]], F, i, { planes: [[i + 1, [[6.4, 3], [8.8, -4], [11 + w * 0.5, -15], [13 + w, Z - 2], [10 + w, Z - 2], [9.6, -14], [8, -6]]], [i - 1, [[4, 2], [5.8, 2], [7.4, -11], [8 + w * 0.6, Z - 2], [5, Z - 2]]]], top: 0, front: 1, under: 0, back: -1 });
@@ -126,7 +126,7 @@ export function skirtOf(c, o) {
   }, { sep: INK });
 }
 // down the join of a skirt: fn(L, q, s, k) at each px of its way from the belt to n px down (q the point, s the px from the belt)
-export function downFront(L, c, x0, x1, n, fn, a0 = 0) { const a = c.sk(x0, a0), b = c.sk(x1, -n), len = Math.max(1, Math.abs(Math.floor(b[1]) - Math.floor(a[1]))); for (let s = 0; s <= len; s++) { const q = c.sk(lerp(x0, x1, s / len), lerp(a0, -n, s / len)); fn(L, [R(q[0]), Math.floor(a[1]) + Math.sign(b[1] - a[1] || 1) * s], s, s / len); } }
+export function downFront(L, c, x0, x1, n0, fn, a0 = 0) { const n = Math.min(n0, (c.S.len || 26) - (c.p.toe ?? 2.4) - (c.S.toeUp || 0) - 0.4), a = c.sk(x0, a0), b = c.sk(x1, -n), len = Math.max(1, Math.abs(Math.floor(b[1]) - Math.floor(a[1]))); for (let s = 0; s <= len; s++) { const q = c.sk(lerp(x0, x1, s / len), lerp(a0, -n, s / len)); fn(L, [R(q[0]), Math.floor(a[1]) + Math.sign(b[1] - a[1] || 1) * s], s, s / len); } }
 // ---- the cape: its far half, all lining, seen past him; its near half in folds from the shoulder. o: { M, LIN, n, out: outline,
 // planes, hem(x, y, u, L), line: the lining's outline }
 export function capeOf(c, o) {
@@ -139,6 +139,10 @@ export function tidy(L, n) { const seen = new Uint8Array(L.w * L.h); for (let i 
 // ---- on his back at his length: one knee up, the robe over it in one hard lit fold, its hem slanting to the floor. o: { n, hem(x, y, L) }
 export function skirtDownOf(c, o) {
   const { st, p, g, S, ox, oy, F0 } = c, hx = p.hip[0], hy = p.hip[1], kx = g.lN.kn[0] - ox, ky = oy - g.lN.kn[1], i = o.n ?? 3, M = o.M || S.ROBE;
+  if (p.knees) {
+    const knee = (dx, dy, n) => lay(st, (L) => { const X = kx + dx, Y = ky + dy; shape(L, F0, [[hx - 3, 1, 1], [hx - 3, hy + 5.4, 1], [hx + 3, hy + 6], [X - 5.4, Y - 0.6], [X - 2.4, Y + 3.2], [X + 1.4, Y + 3.8], [X + 4.6, Y + 1.4], [X + 5.8, Y - 3], [X + 5, Y - 8], [X + 6, 7.4], [X + 7.4, 5, 1], [X + 1, 4.4, 1], [X - 5, 1.4], [hx + 3, 0, 1]], M, n, { planes: [[n + 1, [[hx - 4, hy + 7], [hx + 3, hy + 7], [X - 5, Y + 1], [X - 2, Y + 4.4], [X + 3, Y + 4], [X + 1, Y + 1], [X - 3, Y], [hx + 3, hy + 3]]], [n + 1, [[X + 2.6, Y + 1], [X + 6.4, Y - 2], [X + 5, Y - 8], [X + 8, 4], [X + 5.6, 4], [X + 3, Y - 7]]], [n - 1, [[hx - 4, hy - 1], [hx + 5, hy - 1], [X - 3, Y - 7], [X - 1, 4], [hx - 4, 0]]], [n - 2, [[hx + 6, hy - 3], [X - 3, Y - 10], [X - 1.4, 5], [hx + 6, 2]]]], lines: [[n - 1, [[X + 0.4, Y - 2], [X + 2.6, Y - 8], [X + 2, 6]]]], top: 1, front: 0, back: 0, under: 0 }); hemOf(L, 0, 0, (x, y) => { if (x > ox + X - 1 && y > oy - 10) S.edge.slice(0, 3).forEach((v, j) => L.px(x, y - j, v)); }); }, { sep: INK });
+    knee(-4.4, 1.6, i - 1); knee(0, 0, i); return;
+  }
   lay(st, (L) => {
     shape(L, F0, [[hx - 3, 1, 1], [hx - 3, hy + 5.8, 1], [hx + 4, hy + 5.2], [kx - 3, ky + 2.4], [kx, ky + 3.6], [kx + 3, ky + 2.4, 1], [kx + 6, ky - 5], [kx + 10, 3.4], [kx + 12, 0.6, 1], [hx, 0, 1]], M, i, { planes: [[i + 1, [[hx - 4, hy + 7], [hx + 4, hy + 6], [kx - 2, ky + 3.4], [kx + 3, ky + 3.4], [kx + 0.6, ky + 0.6], [kx - 4, ky - 0.6], [hx + 3, hy + 3]]], [i + 1, [[kx, ky + 1], [kx + 3.4, ky + 1], [kx + 13, 1], [kx + 8, 0], [kx + 4, ky * 0.4]]], [i - 1, [[hx - 4, hy - 1], [hx + 6, hy - 2], [kx - 1, ky - 5], [kx + 3, 0], [hx - 4, 0]]], [i - 2, [[hx + 5, hy - 4], [kx - 2, ky - 8], [kx, 0], [hx + 3, 0]]]], lines: [[i - 2, [[kx - 1, ky - 2], [kx + 2, ky - 9], [kx + 3, 0]]]], top: 1, front: 0, back: 0, under: 0 });
     for (let y = 0; y < ky + 2; y++) { let e = -1; for (let x = L.w - 1; x > ox + kx; x--) if (L.a(x, oy - 1 - y)) { e = x; break; } if (e >= 0) S.edge.forEach((v, j) => L.px(e - j, oy - 1 - y, v)); }
@@ -175,9 +179,10 @@ export function robed(S) {
   const sleeve = (L, a, far, p, part = 0) => {
     const D = far ? (p.dim ?? 1) : 0, M = down(!far && S.NEAR ? S.NEAR : S.ROBE, D), W = S.SLEEVE, i = S.ri ?? 3, si = (S.si ?? 3) - D, v = sub(a.wr, a.el), flat = Math.abs(v[0]) / (Math.hypot(...v) || 1);
     if (part !== 2) tube(L, a.sh, a.el, [[0, 3.8, 3.7], [0.6, 3.6, 3.5], [1, 3.3, 3.2]], M, i, { cap0: 2.2, cap1: 2.8, map: ['.....', '..-..', '.....', '.-...', '..-..'] });
-    const fore = () => tube(L, a.el, a.wr, [[0, 2.7, 2.6], [0.4, 2.7, 2.5], [1, 2, 1.9]], W, si, { cap0: 2.4, cap1: 0.4, map: ['.....', '..-..', '.....', '.-...', '.....'], mark: S.cuff ? ({ s, n, p: q, k }) => (q > n - 2.4 ? S.cuff(q > n - 1.2, k, D) : 0) : 0 }); fore();
+    const fore = () => tube(L, a.el, a.wr, [[0, 2.7, 2.6], [0.4, 2.7, 2.5], [1, 2, 1.9]], W, si, { cap0: 2.4, cap1: 0.4, map: ['.....', '..-..', '.....', '.-...', '.....'], mark: S.cuff ? ({ s, n, p: q, k }) => (q > n - 2.4 ? S.cuff(q > n - 1.2, k, D) : 0) : 0 }); if (!p.at) fore();
     // the bell: the robe's own wide sleeve ends a third down the forearm and hangs from there in a long point, plumb, dark inside
     if (part === 1) return; if (p.bell === 0) { fore(); return; }
+    if (p.at) { fore(); tube(L, a.el, add(a.el, v, p.at), [[0, 3.2, 3.1], [1, 3.2, 3.2]], M, i, { cap0: 2.6, cap1: 0.4, map: ['.....', '.-...', '..-..'] }); }
     const bk = v[0] < -1 ? -1 : 1, c = add(a.el, v, p.at ?? 0.26), dr = (S.bell ?? 10) * (0.5 + 0.5 * flat) * (p.bell ?? 1), lag = p.lag || 0, T = [c[0] - lag - bk * 0.6, Math.max(c[1], a.el[1]) + dr], e = p.at ? [lerp(a.el[0], c[0], 0.5), lerp(a.el[1], c[1], 0.5)] : [a.el[0] - bk * 3, a.el[1] - 0.6], mid = [lerp(e[0], T[0], 0.4) - lag * 0.3, lerp(e[1], T[1], 0.62)];
     shape(L, (x, y) => [x, y], [[c[0] - bk * 0.6, c[1] - 3, 1], [c[0] + bk * 1.6, c[1] + 0.4], [T[0] + bk * 1.8, T[1] - 3], [T[0] + bk * 0.4, T[1] + 0.6, 1], [T[0] - bk * 2.4, T[1] - 0.8, 1], mid, e, p.at ? [c[0] - bk * 2.6, c[1] - 2.4] : [a.el[0] - bk * 1.6, a.el[1] - 3]], M, i, { planes: [[i - 1, [[e[0] - bk, e[1] - 3], [e[0] + bk * 2.4, e[1] + 1], [T[0] - bk * 0.6, T[1]], [T[0] - bk * 3, T[1] + 1], [mid[0] - bk * 2, mid[1] + 1]]], [i + 1, [[c[0] - bk * 2, c[1] - 4], [c[0] + bk * 0.6, c[1] - 1], [T[0] + bk * 0.8, T[1] - 3], [T[0] - bk * 0.2, T[1] - 1], [c[0] - bk * 1.4, c[1] + 2]]]], top: 1, back: 0, front: 0, under: 0 });
     const E = [[c[0] - bk * 0.4, c[1] - 2.4], [c[0] + bk * 1.4, c[1] + 0.8], [T[0] + bk * 1.6, T[1] - 2.6], [T[0] - bk * 0.4, T[1] + 0.2]]; for (let j = 0; j < 3; j++) { const q = E[j], w = E[j + 1], n = Math.ceil(Math.max(Math.abs(w[0] - q[0]), Math.abs(w[1] - q[1]))) || 1; for (let z = 0; z <= n; z++) { const x = R(lerp(q[0], w[0], z / n)), y = R(lerp(q[1], w[1], z / n)); L.px(x, y, S.TRIM[Math.max(1, (S.ti ?? 3) - D - (j === 2 ? 1 : 0))]); if (S.trimW > 1) L.px(x - bk, y, S.TRIM[Math.max(1, (S.ti ?? 3) - 1 - D)]); } }
@@ -243,7 +248,7 @@ export function robed(S) {
       { ...D, hip: [-10, 7.9], an: [-2, 4], af: [-18.6, 13.6], fh: 'limp', farOver: 1, fn: [8.4, 0, 0], ff: [18.4, 0, -76] },
       { ...D, hip: [-10, 7.6], an: [-2, 3.8], af: [-18.6, 13.4], fh: 'limp', farOver: 1, fn: [8.4, 0, 0], ff: [18.4, 0, -76] }];
     if (way === 1) { Object.assign(l[4], { fn: [14, 1, -60], ff: [15, 4, -50], an: [-20, 21], bn: -1, af: [-6, 14], fh: 'limp' }); for (const j of [5, 6, 7, 8, 9]) Object.assign(l[j], { fn: [16.6, 0, -66], ff: [18.6, 0, -72], an: [[-37, 13], [-42, 4], [-42.4, 2.8], [-42.6, 2.4], [-42.6, 2.2]][j - 5], bn: -1, nh: 'limp', armOut: 1, bell: 0.3, af: [-13, 12.6 - (j > 5 ? 0.8 : 0)] }); }
-    if (way === 2) { Object.assign(l[4], { fn: [5, 0, 0], ff: [8, 2, -20], curl: 14 }); for (const j of [5, 6, 7, 8, 9]) Object.assign(l[j], { lean: -87, hip: [-7, l[j].hip[1] + 0.2], fn: [4.4, 0, 0], ff: [9.4, 0, 0], an: [-14.6, 15.6 - (j > 5 ? 0.8 : 0)], nh: 'fist', af: [-12, 17 - (j > 5 ? 0.8 : 0)], fh: 'fist', farOver: 1 }); }
+    if (way === 2) { Object.assign(l[4], { fn: [9, 0, 0], ff: [5, 1, -10], knees: 1 }); for (const j of [5, 6, 7, 8, 9]) Object.assign(l[j], { lean: -87, hip: [-7, l[j].hip[1] + 0.2], fn: [9, 0, 0], ff: [4.4, 0, 0], knees: 1, an: [-14.6, 15.6 - (j > 5 ? 0.8 : 0)], nh: 'fist', af: [-12, 17 - (j > 5 ? 0.8 : 0)], fh: 'fist', farOver: 1 }); }
     return spring(l.map((p, j) => ({ dur: dur[j], p: { ...p, ...(o[j] || (j > 6 && o[6]) || {}) } })));
   };
   const step = (j, s, near = 0.8, far = -0.6, lift = 0.85) => { const c = PACE[j] / 2, q = (j + 4) % 8; return { toe: [5, 4.4, 2.6, 2, 5, 4.4, 2.6, 2][j], ...walkKey(j, s, near, far, lift), c, sx0: s * PACE[q], sy0: [0, 0, 0, 0, 1, 3, 3.4, 1.6][q], tw: -c * 1.2, hip: [0, HIP - 0.8 + [-0.6, 0, 0.7, 0.5, -0.6, 0, 0.7, 0.5][j]], hx: [0.4, 0.2, -0.3, 0, 0.4, 0.2, -0.3, 0][j], hy: [0, -0.9, -0.5, 0, 0, -0.9, -0.5, 0][j] }; };

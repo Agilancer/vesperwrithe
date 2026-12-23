@@ -24,8 +24,8 @@ const LEVEL = mk(`
     .gghhhhhHHHHHIIII...
     ..gghhhhhHHHHHII....
     .334556kkkkkkkkcd...
-    .2345566kabbbcccdd..
-    ..2345566kabbbc.cd..
+    .2345566kabbbccddd..
+    ..2345566kabbbccd...
     ..1234556kkabbcc....
     ...1234556kakkkk....
     ....1234556kbbcd....
@@ -58,7 +58,7 @@ export function staff(L, m, p) {
 export function rays(L, q, r0, n, turn = 0, l = [9, 5]) { for (let i = 0; i < n; i++) { const a = turn + (i * 360) / n, u = dir(a), w = [u[1], -u[0]], z = l[i % l.length], b = 1.5 + (i % 2 ? 0 : 0.5); L.poly([add(add(q, u, r0), w, b), add(q, u, r0 + z), add(add(q, u, r0), w, -b)], LIGHT[i % 2 ? 2 : 3]); if (z > 6) { const a0 = add(q, u, r0), a1 = add(q, u, r0 + z * 0.6); L.line(R(a0[0] - 0.5), R(a0[1] - 0.5), R(a1[0] - 0.5), R(a1[1] - 0.5), LIGHT[4]); } } }
 const link = (L, x, y, v) => { if (v) { L.rect(x, y - 2, 1, 4, GREY[4]); L.px(x, y - 2, GREY[6]); L.rect(x + 1, y - 1, 1, 2, GREY[3]); return; } L.hline(x - 1, x + 1, y - 2, GREY[6]); L.hline(x - 1, x + 1, y + 2, GREY[3]); L.rect(x - 2, y - 1, 1, 3, GREY[4]); L.rect(x + 2, y - 1, 1, 3, GREY[5]); };
 const S = {
-  K: { w: 8, h: 56 }, len: 25.4, neck: 2, ri: 3, si: 3, ti: 4, bell: 5, stiff: 0.14, foot: 60, B: { TH: 14.4, SH: 12.8, UA: 9.8, FA: 9.6 },
+  K: { w: 8, h: 56 }, len: 25.4, toeUp: 1.8, neck: 2, ri: 3, si: 3, ti: 4, bell: 5, stiff: 0.14, foot: 60, B: { TH: 14.4, SH: 12.8, UA: 9.8, FA: 9.6 },
   ROBE, CAPE: ROBE, SLEEVE: BONE, TRIM: GOLD, NEAR: down(ROBE, 1), HANDS: hands(GREY, 0), HANDSF: hands([GREY[0], GREY[0], GREY[1], GREY[2], GREY[3]], 0), HEAD, BOOT: PH.leather,
   IDLE: { hip: [-1, 28.6], lean: 9, curl: 15, hx: 0.6, an: [18, 31], tw: -0.6, nh: 'fist', af: [15, 27], bf: 1, fh: 'limp', fn: [6.4, 0, 0], ff: [-5, 0, 0], st: 178, see: 0 },
   keep: (c) => GLOW.has(c),
@@ -93,8 +93,8 @@ const LOOK = { hip: [0.6, 27.6], lean: 6, curl: 9, tw: 2, an: [13.6, 34.4], nh: 
 export const clips = {
   // he leans on it and breathes; now and then the stone in the ring wakes, and looks about for him
   idle: { loop: 1, keys: spring(EIGHT.map((j) => { const b = [0, 0.3, 0.7, 1, 1, 0.6, 0.2, 0][j]; return k(8, { hip: [-1, 28.6 - b * 0.7], curl: 15 + b * 1.8, tw: -0.6 + b * 0.4, hy: [0, 0, -0.3, -0.6, -0.6, -0.2, 0.1, 0][j], an: [18, 31 - b * 0.6], af: [15, 27 - b * 0.4], stt: [17.4, 0.6], see: j > 3 && j < 7 ? 1 : 0 }); }), true) },
-  walk: { loop: 1, keys: spring(EIGHT.map((j) => { const q = M.step(j, 2.52, 0.4, -1.4, 0.6); return k(6, { ...q, hip: [-1, q.hip[1]], lean: 11, curl: 15, hx: 0.6 + q.hx, an: [19 - q.c, 30.6 + Math.abs(q.c) * 0.4 + q.sy0 * 0.4], af: [12.6 + q.c * 2, 26], stt: [19 + q.sx0, 0.6 + q.sy0 * 0.8], see: 1 }); }), true, { ca: -12 }) },
-  back: { loop: 1, keys: spring([0, 7, 6, 5, 4, 3, 2, 1].map((j) => { const q = M.step(j, 2.52, 0.4, -1.4, 0.6); return k(6, { ...q, hip: [-1, q.hip[1]], lean: 3, curl: 13, hx: 0.6 + q.hx, an: [17.8 - q.c * 0.6, 31.4 + q.sy0 * 0.4], af: [19 + q.c, 41], fh: 'halt', stt: [17.4 + q.sx0, 0.6 + q.sy0 * 0.8], see: 1 }); }), true, { ca: -4 }) },
+  walk: { loop: 1, keys: spring(EIGHT.map((j) => { const q = M.step(j, 2.52, 3, 1.4, 0.75); return k(6, { ...q, hip: [-1, q.hip[1]], lean: 11, curl: 15, hx: 0.6 + q.hx, an: [19 - q.c, 30.6 + Math.abs(q.c) * 0.4 + q.sy0 * 0.4], af: [12.6 + q.c * 2, 26], stt: [19 + q.sx0, 0.6 + q.sy0 * 0.8], see: 1 }); }), true, { ca: -12 }) },
+  back: { loop: 1, keys: spring([0, 7, 6, 5, 4, 3, 2, 1].map((j) => { const q = M.step(j, 2.52, 3, 1.4, 0.75); return k(6, { ...q, hip: [-1, q.hip[1]], lean: 3, curl: 13, hx: 0.6 + q.hx, an: [17.8 - q.c * 0.6, 31.4 + q.sy0 * 0.4], af: [21 + q.c, 41], bell: 0, fh: 'halt', stt: [17.4 + q.sx0, 0.6 + q.sy0 * 0.8], see: 1 }); }), true, { ca: -4 }) },
   jump: { keys: spring([
     k(4, { hip: [-1, 23.4], lean: 17, curl: 13, an: [21, 28], af: [15, 21], fn: [6.2, 0, 0], ff: [-6, 0, 10], cape: [-26, -20, -14, -12] }), k(4, { hip: [-1, 30.4], lean: 3, curl: 6, head: 'up', an: [17, 41], st: 172, gr: 33, af: [13, 36], fh: 'open', fn: [4.6, 6, 12], ff: [-5, 3, 38], cape: [-5, -3, -1, 0] }),
     k(4, { hip: [-1, 29.6], lean: 5, curl: 10, an: [18, 43], st: 176, gr: 35, af: [16, 44], fh: 'open', fn: [6.6, 4, -10], ff: [-4.4, 8, 18], ca: -40 })]) },
@@ -115,16 +115,16 @@ export const clips = {
     k(5, { ...LOOK, hip: [0, 26.2], lean: 10, curl: 14, an: [15, 32], st: 118, gr: 25, af: [23.4, 36.4], see: 1 }), k(5, { ...LOOK, hip: [-0.4, 26.8], lean: 11, curl: 15, an: [17, 33], st: 140, gr: 30, af: [21, 38], fn: [7.6, 1.6, -8], ff: [-6.4, 0, 0], see: 1 }), k(4, { hip: [-0.8, 28], lean: 10, curl: 15, an: [18.6, 34.4], st: 166, gr: 35, af: [16.6, 30] }), k(4, { hip: [-1, 28.4], an: [18.6, 34.8], stt: [18, 0.6], af: [15.4, 28] })]) },
   // one calm pace back, very upright, and the blow has nobody to land on
   step: { keys: spring([
-    k(2, { hip: [-2, 29.4], lean: 0, curl: 8, an: [17, 37], stt: [17, 2], af: [16, 34], fh: 'open', fn: [4, 0, 0], ff: [-7, 2, -8], see: 1 }), k(3, { hip: [-3.6, 29.6], lean: -6, curl: 4, head: 'up', an: [14.6, 39], stt: [15.6, 4], af: [17, 41], fh: 'halt', fn: [5, 2, 0], ff: [-10, 0, 0], ca: 5, see: 2 }),
-    k(4, { hip: [-4, 29.2], lean: -7, curl: 4, head: 'up', an: [14, 38.6], stt: [14.6, 3], af: [16.6, 43], fh: 'halt', fn: [2, 1.4, 0], ff: [-9.6, 0, 0], ca: 6, see: 2 }), k(4, { hip: [-3.4, 28.8], lean: -3, curl: 7, an: [15, 37.4], stt: [15.4, 1], af: [16.8, 41.6], fh: 'halt', fn: [2.6, 0, 0], ff: [-8.6, 0, 0], see: 1 }),
-    k(3, { hip: [-2.4, 28.6], lean: 3, curl: 11, an: [16.6, 36], stt: [16.4, 0.6], af: [16, 35], fn: [4, 0, 0], ff: [-7, 0, 0], see: 1 }), k(3, { hip: [-1.4, 28.6], lean: 7, curl: 14, an: [18, 35.2], stt: [17.2, 0.6], af: [15.4, 29], fn: [4.8, 0, 0], ff: [-5.6, 0, 0] })]) },
+    k(2, { bell: 0, hip: [-2, 29.4], lean: 0, curl: 8, an: [17, 37], stt: [17, 2], af: [16, 34], fh: 'open', fn: [4, 0, 0], ff: [-7, 2, -8], see: 1 }), k(3, { bell: 0, hip: [-3.6, 29.6], lean: -6, curl: 4, head: 'up', an: [14.6, 39], stt: [15.6, 4], af: [17, 41], fh: 'halt', fn: [5, 2, 0], ff: [-10, 0, 0], ca: 5, see: 2 }),
+    k(4, { bell: 0, hip: [-4, 29.2], lean: -7, curl: 4, head: 'up', an: [14, 38.6], stt: [14.6, 3], af: [16.6, 43], fh: 'halt', fn: [2, 1.4, 0], ff: [-9.6, 0, 0], ca: 6, see: 2 }), k(4, { bell: 0, hip: [-3.4, 28.8], lean: -3, curl: 7, an: [15, 37.4], stt: [15.4, 1], af: [16.8, 41.6], fh: 'halt', fn: [2.6, 0, 0], ff: [-8.6, 0, 0], see: 1 }),
+    k(3, { bell: 0, hip: [-2.4, 28.6], lean: 3, curl: 11, an: [16.6, 36], stt: [16.4, 0.6], af: [16, 35], fn: [4, 0, 0], ff: [-7, 0, 0], see: 1 }), k(3, { bell: 0, hip: [-1.4, 28.6], lean: 7, curl: 14, an: [18, 35.2], stt: [17.2, 0.6], af: [15.4, 29], fn: [4.8, 0, 0], ff: [-5.6, 0, 0] })]) },
   image: { keys: spring([k(8, {})]) },
   hurt: { keys: spring([
-    k(4, { hip: [-3, 28.6], lean: -8, curl: 2, tw: -1, head: 'wince', an: [12.6, 37], st: 188, gr: 36, af: [15, 42], fh: 'open', fn: [4.6, 3, -16], ff: [-8, 0, 0] }), k(4, { hip: [-5.4, 27.2], lean: -14, curl: 0, head: 'wince', an: [10.4, 37], st: 195, gr: 36, af: [11, 47], fh: 'open', fn: [2.6, 5, -24], ff: [-11, 0, 0], cape: [-2, -8, -14, -10] }),
-    k(4, { hip: [-5, 25], lean: 10, curl: 16, an: [15.6, 30], st: 181, af: [8, 30], fh: 'fist', farOver: 1, fn: [2.6, 0, 0], ff: [-11, 0, 4], cape: [-30, -24, -16, -12] }), k(4, { hip: [-3.6, 25.4], lean: 13, curl: 16, an: [17.4, 30], st: 180, af: [9, 28], fh: 'fist', farOver: 1, fn: [3.4, 0, 0], ff: [-9.6, 0, 4], cape: [-34, -25, -17, -12] }),
-    k(4, { hip: [-1.8, 27.8], lean: 10, curl: 15, an: [18, 33.6], st: 179, af: [13.6, 27], fn: [4.4, 0, 0], ff: [-6.4, 0, 0], cape: [-18, -12, -7, -4] })]) },
+    k(4, { bell: 0, hip: [-3, 28.6], lean: -8, curl: 2, tw: -1, head: 'wince', an: [12.6, 37], st: 188, gr: 36, af: [15, 42], fh: 'open', fn: [4.6, 3, -16], ff: [-8, 0, 0] }), k(4, { bell: 0, hip: [-5.4, 27.2], lean: -14, curl: 0, head: 'wince', an: [10.4, 37], st: 195, gr: 36, af: [11, 47], fh: 'open', fn: [2.6, 5, -24], ff: [-11, 0, 0], cape: [-2, -8, -14, -10] }),
+    k(4, { bell: 0, hip: [-5, 25], lean: 10, curl: 16, an: [15.6, 30], st: 181, af: [8, 30], fh: 'fist', farOver: 1, fn: [2.6, 0, 0], ff: [-11, 0, 4], cape: [-30, -24, -16, -12] }), k(4, { bell: 0, hip: [-3.6, 25.4], lean: 13, curl: 16, an: [17.4, 30], st: 180, af: [9, 28], fh: 'fist', farOver: 1, fn: [3.4, 0, 0], ff: [-9.6, 0, 4], cape: [-34, -25, -17, -12] }),
+    k(4, { bell: 0, hip: [-1.8, 27.8], lean: 10, curl: 15, an: [18, 33.6], st: 179, af: [13.6, 27], fn: [4.4, 0, 0], ff: [-6.4, 0, 0], cape: [-18, -12, -7, -4] })]) },
   // the stone goes dark first; then he lets himself down beside it
-  death: { keys: M.fall([4, 4, 5, 5, 5, 5, 5, 6, 7, 17], Object.assign([{ an: [12.6, 37], st: 188, gr: 36, see: 1 }, { an: [17, 31], st: 180, af: [17.6, 39], fhOver: 1 }, { hip: [-7, 19.4], lean: -5, curl: 10, an: [12, 24], stt: [15, 0.6], af: [12.4, 31], fh: 'fist', fhOver: 1 }, { lost: [17, 0.8, 160] }, { lost: [19, 1, 130] }, { lost: [20, 1.6, 100], dust: [[-50, 4], [-56, 2.6], [78, 3]] }, { lost: [20, 1.8, 91] }], { way: 2 })) },
+  death: { keys: M.fall([4, 4, 5, 5, 5, 5, 5, 6, 7, 17], Object.assign([{ an: [12.6, 37], st: 188, gr: 36, see: 1 }, { an: [17, 31], st: 180, af: [17.6, 39], fhOver: 1 }, { hip: [-5.4, 19.6], lean: -5, curl: 11, an: [11, 24], nh: 'open', lost: [17, 0.8, 171], af: [9, 31], fh: 'open' }, { lost: [17, 0.8, 160] }, { lost: [19, 1, 130] }, { lost: [20, 1.6, 100], dust: [[-50, 4], [-56, 2.6], [78, 3]] }, { lost: [20, 1.8, 91] }], { way: 2 })) },
 };
 // what he leaves of himself where he stood: the same figure in three pale tones of light
 const pale = (f) => { const I = f.img.d ? f.img : f.img.img, T = [LIGHT[1], LIGHT[2], LIGHT[3]]; for (let i = 0; i < I.d.length; i++) { const c = I.d[i]; if (!c || c === INK) continue; const l = ((c & 255) * 3 + ((c >> 8) & 255) * 6 + ((c >> 16) & 255)) / 10; I.d[i] = T[l < 64 ? 0 : l < 140 ? 1 : 2]; } return f; };

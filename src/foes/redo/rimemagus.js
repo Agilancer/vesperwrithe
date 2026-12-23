@@ -66,7 +66,7 @@ function onKey(e, F, i) {
     else if (i === 4 && e.mark) { e.mark.track = false; e.mark.dur = 3; F.sfx('tick'); }
     else if (i === 6 && e.mark && !e.mark.dead) { const m = e.mark; m.dead = true; e.mark = null; iceAt(e, F, m.x, m.y); }
   } else if (e.state === 'throw') {
-    if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false, tip: [31, -37, 0, 0], socket: true }); F.rune(e.x + e.face * 20, e.y - 38, 20, { to: [e.x + e.face * 170, e.y - 38] }); }
+    if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false, tip: [36, -33, 0, 0], socket: true }); F.rune(e.x + e.face * 20, e.y - 38, 20, { to: [e.x + e.face * 170, e.y - 38] }); }
     else if (i === 6) harpoon(e, F, e.x, e.y - 38);
   } else if (e.state === 'wall') {
     if (i === 1) { F.sfx('thud'); F.shake(2); } else if (i === 2) { F.sfx('grind'); e.up = true; }
