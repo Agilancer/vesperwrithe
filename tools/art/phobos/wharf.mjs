@@ -12,6 +12,7 @@ import { lettering, castBell, staple, glassLamp, BRASS } from './market.mjs';
 import { planks, shingles, sideRoof, gable, chim, limb, pits, window as pane, door } from './perch.mjs';
 import { ledgers, strongbox } from './barbican.mjs';
 import * as W from './shipwork.mjs';
+import { hermitSlip } from './hermitslip.mjs';
 import { WET, TAR, GREY, VERD, ROPE, WEEDR, WALLW, TRIMW, NEARW, DEEPW, TARB, TARD, PILE, DECKW, GREYB, GREYD, COPPER, CORD, CANVAS, strakes } from './shipwork.mjs';
 const { sin, cos, exp, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, LS = E.lampstone, FS = E.firestone, box = (cx, cy, r) => [cx - r, cy - r, cx + r, cy + r], mod = (a, b) => ((a % b) + b) % b;
 
@@ -324,5 +325,5 @@ function paymaster(r) {
   const f = 368, t = 112, B = new Mason(r, S0), K = B.K, P = B.P; lamp(K, 72, t, 196, { r: 116, k: 1.15 }); lamp(K, 226, t, 186, { r: 110, k: 1.1 }); lamp(K, 470, t, 194, { r: 136, k: 1.25 }); W.riverWall(K, 0, 640, 0, f, { tide: 0 }); const q = hole(470, 330, 196, 170, 0.35); dark(K, q, -26); frame(K, q, { z: -4 }); ledgers(K, 384, 238, 84, 4, -12); ledgers(K, 480, 238, 80, 6, -12); ledgers(K, 384, 280, 84, 9, -12); ledgers(K, 480, 280, 80, 2, -12); strongbox(K, 392, 328, 44, 22); strongbox(K, 448, 328, 48, 24); strongbox(K, 508, 328, 42, 20); for (const x of [270, 610]) K.stones(inRect(x - 12, t, 24, f - t), [x - 12, t, x + 12, f], TRIMW, { ch: [18, 22], cl: [24, 24], z: 0, seed: x, gone: 0 }); strongbox(K, 306, f, 56, 28); strongbox(K, 578, f, 46, 24); chart(K, 200, 212, 54, 44); W.coil(K, 226, f, 12, 3); B.back(); B.masonry(); return B.done({ air: air(B) });
 }
 
-const ROOM = { wharf_1: tideHouse, wharf_2: fishQuay, wharf_3: sluiceStair, wharf_4: chandlery, wharf_5: craneLoft, wharf_6: basin, wharf_7: netLofts, wharf_8: gateTower, wharf_9: drownedRow, wharf_a: underQuay, wharf_b: siltSump, wharf_c: culvert, wharf_e: wheelHouse, wharf_f: ringHouse, wharf_g: harbourOffice, wharf_h: lowRing, wharf_i: hullChapel, wharf_j: wreckersDen, wharf_k: floodShaft, wharf_l: paymaster };
+const ROOM = { wharf_1: tideHouse, wharf_2: fishQuay, wharf_3: sluiceStair, wharf_4: chandlery, wharf_5: craneLoft, wharf_6: basin, wharf_7: netLofts, wharf_8: gateTower, wharf_9: drownedRow, wharf_a: underQuay, wharf_b: siltSump, wharf_c: culvert, wharf_d: (r) => hermitSlip(r, { Mason, S0, lamp, hole, frame, dark, deckOver, solidIn, loftFloor, air, pits }), wharf_e: wheelHouse, wharf_f: ringHouse, wharf_g: harbourOffice, wharf_h: lowRing, wharf_i: hullChapel, wharf_j: wreckersDen, wharf_k: floodShaft, wharf_l: paymaster };
 export const has = (r) => !!ROOM[r.id], paint = (r) => ROOM[r.id](r);

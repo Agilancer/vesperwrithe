@@ -11,7 +11,6 @@ import { shellOf, cutLinks } from '../castle.js';
 import { kit, crossWall } from '../areakit.js';
 import { phobosSky } from '../nightsky.js';
 
-const RAIL = ['#1c1d2a', '#4a382c', '#7a6048', '#4a382c', '#2a2024', '#1c1d2a'], TIMBER = ['#a8acb4', '#7c808c', '#54586a', '#34374a', '#1c1d2a'];
 const open = (r, f) => { shellOf(r); r.noPlate = true; f(); cutLinks(r); };
 const P = (x, y) => [x * TILE + 8, y * TILE];
 const at = (kind, x, y, o) => ({ kind, x: x * TILE + 8, y: y * TILE, ...o });
@@ -155,22 +154,19 @@ const ROOM = {
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 
-// The Slough Hermit's silt is his own ground still: dressed from the wharf's old pieces, as his fight wants it (the lords are another's work)
-function oldSilt(r, K) {
-  const W = K.W, H = K.H, k = 'wh_sluice_frame', foot = H - 2; r.outdoor = false;
-  K.skin('wh_pile_row', 'wh_black_silt', 'wh_ceil_underdeck', 2, 0.26).tone(0.7, TIMBER, true).platKind('whp_landing_stage')
-    .wall(k, 0, 0, W - 1, H - 1, 0.7).band('par_sluice_house', 1, W - 2, foot, { dim: 0.5 }).wall(k, 0, 0, W - 1, foot - 8, 0.7, 1)
-    .prop('extras/ex_pile_column', 5, foot).prop('extras/ex_pile_column', W - 5, foot).prop('extras/ex_pile_column', W / 2 - 5, foot).prop('extras/ex_pile_column', W / 2 + 5, foot)
-    // the lord's stagings stand 6 and 9 rows up: a crate stack by each end one and a posted one before the middle, so a 4-row jump mounts them
-    .plat(16, 19, 20, 'whp_fish_crates').plat(62, 65, 20, 'whp_fish_crates').plat(26, 29, 20, 'whp_fish_crates').plat(30, 32, 17, 'whp_fish_crates').pole(30.3, 17, 23, RAIL).pole(32.4, 17, 23, RAIL)
-    .plat(51, 54, 20, 'whp_fish_crates').plat(48, 50, 17, 'whp_fish_crates').pole(48.3, 17, 23, RAIL).pole(50.4, 17, 23, RAIL);
+// The Breaking Slip, the Slough Hermit's (painted by tools/art/phobos/hermitslip.mjs; his fight is src/bosses/wharf.js). Its stagings
+// stand 6 and 9 rows up, and a 4-row jump mounts them: a stack in from each end one, and a stack and a trestle before the middle.
+// The night is seen through the two arches that are open to the river
+function breakingSlip(r, K) {
+  over(r, { fx: 0.5, y: 112 }); r.noPlate = true;
+  K.plat(16, 19, 20).plat(26, 29, 20).plat(30, 32, 17).plat(48, 50, 17).plat(51, 54, 20).plat(62, 65, 20);
 }
 
 export function buildWharf(r, inside) {
   const f = ROOM[r.id];
   if (f && !['relic', 'vest', 'warp', 'save'].includes(r.kind)) { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
-  if (r.kind === 'boss') return oldSilt(r, K);
+  if (r.kind === 'boss') return breakingSlip(r, K);
   if (r.gate === 'dark') { K.air(1, 7, 38, 17); crossWall(r, null, 0); }   // (nothing hangs from the wreckers' vault but the wall over their gate)
   r.noPlate = true;
   if (f) return f(r, K);
