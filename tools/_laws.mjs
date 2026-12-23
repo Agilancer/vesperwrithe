@@ -1,7 +1,9 @@
 // The laws of a room's foes (docs/GAMEPLAY_BIBLE.md, sections 1 and 3), as tests: faultsOf(r) lists every one the room breaks.
 // tools/check_muster.mjs reports them; tools/muster.mjs drafts by them.
-import { T, KINDS, ZOMBIES, wayOf, shoots, quick, elite, waysOf, sees, standIn, foesOf } from './_rooms.mjs';
+import { T, KINDS, ZOMBIES, wayOf, shoots, quick, elite, waysOf, feetOf, sees, standIn, foesOf } from './_rooms.mjs';
+export const FOOT = 9;   // tiles kept clear of the foot of the flight that brings him down from a hatch (a quick or flying foe: 12)
 export const HUSH = 15, HUSH_SMALL = 11, FAST = 16, SHOT = 22;   // tiles kept quiet in from a way (a room a screen wide: SMALL), off a quick or flying foe, and off a shooter who can see it
+const PACK = /^(rat|hound|starveling|chatterskull|thornling|dustdevil|gearspider|grub|cherub|walker|drowned)$/;
 export const RESTS = new Set(['save', 'warp', 'npc', 'folk']);
 const FIELD = { road: [18, 44], hall: [14, 57] };   // where a lord waits in the open: nobody else stands on his ground till he is dead
 export const screensOf = (r) => (r.w * r.h) / 1000;
@@ -28,6 +30,7 @@ export function placeFaults(r, f, ways = waysOf(r), stand = standIn(r)) {
     else if ((quick(f.kind) || w === 'air') && Math.hypot(dx, dy) < (r.w <= 40 ? 13 : FAST)) out.push(`is quick, ${Math.round(Math.hypot(dx, dy))} tiles from the ${a.k} at ${a.x},${a.y}`);
     if (shoots(f.kind) && Math.hypot(dx, dy) < (r.w <= 40 ? 14 : SHOT) && sees(r, f.x + 0.5, f.y - 2.5, a.x + (a.dir || 0) * 1.5 + 0.5, a.y - 1.8)) out.push(`shoots at the ${a.k} at ${a.x},${a.y}`);
   }
+  for (const a of feetOf(r)) { const { dx, dy } = near(a, f), row = w === 'ceiling' ? Y + 4 : Y; if (sleeps) continue; if (Math.abs(row - a.y) <= 3 && dx < (quick(f.kind) || w === 'air' ? 12 : FOOT)) out.push(`stands ${Math.round(dx)} tiles from the foot of the stair at ${a.x},${a.y}, where the hatch from ${a.to} lets him down`); }
   for (const e of r.ents || []) if (RESTS.has(e.type) && Math.abs(e.x / 16 - f.x) < 11 && Math.abs(e.y / 16 - f.y) <= 6) out.push(`stands by a ${e.type}`);
   return out;
 }
@@ -47,6 +50,8 @@ export function faultsOf(r) {
   const kinds = new Set(F.map((f) => (KINDS[f.kind] && KINDS[f.kind].family === 'merfolk' ? 'merfolk' : f.kind))); if (kinds.size > (S >= 6 ? 7 : S >= 4 ? 5 : S >= 3 ? 4 : 3) + (F.some(special) ? 1 : 0)) out.push(`${kinds.size} kinds in ${S} screens`);
   if (F.length > Math.max(3, Math.ceil(S * 3.2))) out.push(`${F.length} foes in ${S} screens`);
   for (let i = 0; i < F.length; i++) for (let j = 0; j < i; j++) if (Math.abs(F[i].x - F[j].x) < 2 && Math.abs(F[i].y - F[j].y) < 3) out.push(`${F[j].kind} and ${F[i].kind} stand in one another at ${F[i].x},${F[i].y}`);
+  // twins: the same soldier twice on one floor asks one question twice (what runs in packs may)
+  for (let i = 0; i < F.length; i++) for (let j = 0; j < i; j++) if (F[i].kind === F[j].kind && F[i].y === F[j].y && wayOf(F[i].kind) === 'ground' && !PACK.test(F[i].kind) && !special(F[i]) && Math.abs(F[i].x - F[j].x) <= 7) out.push(`two of ${F[i].kind} side by side at ${F[j].x} and ${F[i].x},${F[i].y}`);
   // three or more on one floor at even gaps
   const rows = {}; for (const f of F) if (wayOf(f.kind) === 'ground') (rows[f.y] ||= []).push(f.x); for (const y in rows) { const q = rows[y].sort((a, b) => a - b); if (q.length >= 4) { const g = q.slice(1).map((v, i) => v - q[i]), m = g.reduce((s, v) => s + v, 0) / g.length; if (m > 6 && g.every((v) => Math.abs(v - m) < 1.6)) out.push(`${q.length} foes evenly spaced on row ${y}`); } }
   return out;

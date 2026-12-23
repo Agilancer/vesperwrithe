@@ -25,6 +25,11 @@ export function waysOf(r) {
   for (const l of r.links || []) if (l.dir === 'N' || l.dir === 'S') { const hx = l.i * CW + l.hx + 2, y = l.dir === 'N' ? floor(hx, 1) : r.h - 2; out.push({ k: l.dir === 'N' ? 'hatch' : 'trap', x: hx, y, dir: 0, to: l.to, view: view(hx, y) }); }
   return out;
 }
+// where the flight under each hatch lets him off: down it from the hatch to its foot (tiles)
+export function feetOf(r) {
+  const at = (x, y) => r.at(x, y), out = []; for (const w of waysOf(r)) { if (w.k !== 'hatch') continue; let s = null; for (let y = 0; y < 6 && !s; y++) for (let d = 0; d <= 8 && !s; d++) for (const x of [w.x + d, w.x - d]) if (at(x, y) === T.UP || at(x, y) === T.DOWN) { s = [x, y]; break; } if (!s) continue;
+    let [x, y] = s; const k = at(x, y), d = k === T.DOWN ? 1 : -1; while (y + 1 < r.h && at(x + d, y + 1) === k) { x += d; y++; } out.push({ k: 'foot', x: x + d, y: y + 1, dir: d, to: w.to }); } return out;
+}
 // can (x, y) (a foe's chest) see (tx, ty): nothing solid on the line
 export function sees(r, x, y, tx, ty) { const n = Math.ceil(2 * Math.hypot(tx - x, ty - y)); for (let i = 1; i < n; i++) if (r.at(Math.floor(x + ((tx - x) * i) / n), Math.floor(y + ((ty - y) * i) / n)) === T.SOLID) return false; return true; }
 // where a man can stand: a floor or a ledge with three clear rows over it, dry, off a stair's steps and its feet

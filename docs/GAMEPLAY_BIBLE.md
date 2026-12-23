@@ -14,7 +14,8 @@ Read with it: `docs/LEVEL_DESIGN.md`, `docs/WORLD_DIRECTIVE.md` (what a level is
 3. **Every foe holds something**: a lane, a lip, a stair, a door, a prize, a line of sight. If moving him five tiles changes nothing, he goes.
 4. **A foe is harder to pass than to kill, and there is always a clean way past.**
 5. **He walks in to a held breath.** From any way in, the first half screen (20 tiles) is quiet, no more than two foes are in the first view,
-   and none has a shot at the doorway. He sees the problem before it sees him.
+   and none has a shot at the doorway. He sees the problem before it sees him. A flight counts to its foot: nobody stands within
+   nine tiles of where it lets him off (twelve, if quick or flying), nor at the head of a hoist.
 6. **Teach, cross, combine, retire.** A new foe or machine is met alone and safe; then with ground; then with a partner; then in an exam.
 7. **Pair opposites**: slow with quick, low with high, near with far, sure with erratic. Two kinds in a room, sometimes three.
 8. **The count breathes.** Empty, two, five, one. An even spread is noise. A wave ends on its easiest foe.
@@ -44,6 +45,11 @@ flat; what is not a jump is 9 or more, so the eye is never in doubt. With the Ra
 never asks for a relic the area does not own. Every landing has two free tiles. A blow that throws him throws him 4 tiles: heavy hitters stand 5 or more
 from a drop. Solid masonry (where he is set back to) every 6 to 10 seconds of climbing. A gap in the main way leads to a lower floor or a pit he is
 set back from, never to a death.
+
+**The main way jumps.** A room he can walk through is a corridor however many machines hang over it. In every area at least a third of the fighting rooms ask for two to five jumps on the road he
+would take anyway (`node tools/room_flow.mjs <area>`: `flow`), and two of the big ones cannot be walked through at all: the floor is broken over a lower way, and what is left to stand on is what was there (piers, vat
+rims, tomb lids, wagon tops, sills). A foe or a machine overlaps at least one of those jumps. Boards that give way only bite with real gaps between them. A ride asks something of him on the way: duck, jump, fight, step off.
+A hole a hoist goes through has a one-way ledge over it. Nothing painted hot or sharp is harmless. The last three fighting rooms before a lord are the area's exam.
 
 **The Heel** (his from the start): down and jump in the air is a diving kick, three tiles on for every four down; what it strikes throws him back up his full jump
 (4.4 tiles) and gives back his second one. So a flier that keeps a beat over a pit is a **stepping stone**, a shield is a springboard, and a prize too high for a jump may be had off a head. The bold road
@@ -87,7 +93,8 @@ Over an area: .2 .35 .5 rest .45 .65 .3 .55 .75 .35 rest LORD. The hardest fight
 ### Never
 
 Foes evenly spaced. A formation copied from the room before. A foe on the tile he lands on. A shooter with a line to a door or a hatch. A fast one
-(hound, bat, charger) within 16 tiles of a way in. A foe behind a wayring, on a font, in a doorway. A stair with a foe on its steps. The dead out of flagstones.
+(hound, bat, charger) within 16 tiles of a way in. A foe behind a wayring, on a font, in a doorway. A stair with a foe on its steps. The dead out of flagstones, decks or paving.
+Two of one soldier side by side (give the second a height, another kind, or his absence). A prize on the floor beside the machine that was built to reach it.
 
 ## 4. The encounter book (`src/encounters/`)
 
