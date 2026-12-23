@@ -6,10 +6,10 @@ Areas, easiest foes first: barbican, woods, gate, chainmarket, cinder, rookeries
 
 | State | Kinds |
 |---|---|
-| Done | 86 |
+| Done | 89 |
 | Half finished, on a branch | 0 |
 | To repaint again, back toward the original | 36 |
-| Never remade | 263 |
+| Never remade | 260 |
 | Never remade and in full armour: ask the owner first | 18 |
 | Not yours: knights | 36 |
 | Not yours: bosses of the Black Procession | 7 |
@@ -60,22 +60,6 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `pillory` | Pilloried Wretch | gaol | 0 | not seen in any room |
 
 ## 3. Never remade, family by family, the most met family first
-### bones
-| id | Name | Family file | Stands | Where |
-|---|---|---|---|---|
-| `knitbones` | Knitbones | bones | 61 | oubliette 36, ossuary 22, cloister 2, keep 1 |
-| `bonearcher` | Bone Bowman | bones | 26 | cloister 26 |
-| `bonespear` | Pike Ossuant | bones | 18 | armoury 18 |
-| `bonecrawler` | Barrow Crawler | bones | 12 | ossuary 12 |
-| `bonesabre` | Duellist Bones | bones | 8 | armoury 3, mirrors 3, keep 2 |
-| `bonelobber` | Ossuary Pitcher | bones | 6 | ossuary 6 |
-| `boneshield` | Pavise Bones | bones | 6 | ossuary 5, mirrors 1 |
-| `bonecantor` | Bone Cantor | bones | 3 | ossuary 3 |
-| `boneserpent` | Vertebral Wyrm | bones | 3 | ossuary 2, oubliette 1 |
-| `bonegiant` | Barrow Giant | bones | 1 | ossuary 1 |
-| `bonehound` | Ribcage Cur | bones | 1 | ossuary 1 |
-| `bonepillar` | Skull Pillar | bones | 0 | not seen in any room |
-
 ### heads
 | id | Name | Family file | Stands | Where |
 |---|---|---|---|---|
@@ -217,7 +201,7 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 ### deep
 | id | Name | Family file | Stands | Where |
 |---|---|---|---|---|
-| `gillwretch` | Gill-Wretch | deep | 27 | aqueduct 27 |
+| `gillwretch` | Gill-Wretch | deep | 24 | aqueduct 24 |
 | `merrow` | Merrow Spearman | deep | 8 | aqueduct 8 |
 | `lashtoad` | Lashtongue Toad | deep | 7 | conservatory 4, aqueduct 3 |
 | `cistocto` | Cistern Octopus | deep | 3 | aqueduct 3 |
@@ -238,6 +222,19 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `risen` | Risen | citydead | 10 | boneyards 10 |
 | `gravehound` | Grave-hound | citydead | 5 | boneyards 5 |
 | `hanged` | Hanged Man | citydead | 0 | not seen in any room |
+
+### bones
+| id | Name | Family file | Stands | Where |
+|---|---|---|---|---|
+| `bonecrawler` | Barrow Crawler | bones | 12 | ossuary 12 |
+| `bonesabre` | Duellist Bones | bones | 8 | armoury 3, mirrors 3, keep 2 |
+| `bonelobber` | Ossuary Pitcher | bones | 6 | ossuary 6 |
+| `boneshield` | Pavise Bones | bones | 6 | ossuary 5, mirrors 1 |
+| `bonecantor` | Bone Cantor | bones | 3 | ossuary 3 |
+| `boneserpent` | Vertebral Wyrm | bones | 3 | ossuary 2, oubliette 1 |
+| `bonegiant` | Barrow Giant | bones | 1 | ossuary 1 |
+| `bonehound` | Ribcage Cur | bones | 1 | ossuary 1 |
+| `bonepillar` | Skull Pillar | bones | 0 | not seen in any room |
 
 ### portent
 | id | Name | Family file | Stands | Where |
@@ -477,7 +474,7 @@ If they say yes to some, take those out of `ask` in `status.json`.
 | `veilrazor` | Veil Razor | vigil_veilrazor | 1 | mirrors 1 |
 
 ## 5. Done: leave alone
-`watchman` Lantern Watchman · `emberadept` Fire Adept · `bravo` Bravo · `redspear` Blood-red Spearman · `redbow` Blood-red Crossbowman · `redsword` Blood-red Swordsman · `snatcher` Cutpurse · `bloodacolyte` Blood Acolyte · `blinker` Blinker · `burnt` Burnt Walker · `bonewitch` Bone-witch · `knifeman` Knife-thrower · `moth` Pall Moth · `vampbat` Vampire Bat · `cultist` Ember Cultist · `wasp` Spire Wasp · `pitchlobber` Pitch-thrower · `roofrunner` Roof-runner · `redhalberd` Blood-red Halberdier · `bramble` Tumble Bramble · `redshield` Blood-red Shield-bearer · `necromancer` Necromancer · `thistle` Thistledown · `wolf` Grey Wolf · `butler` Butler · `tick` Blood Tick · `turnkey` Turnkey · `candlepage` Candle Page · `chainman` Chain Duke's Slaver · `footman` Clockwork Footman · `footpad` Gallows Footpad · `valet` Valet · `maid` Chambermaid · `batswarm` Bat Cloud · `gallowshade` Hanged Shade · `lycan` Gallowswood Lycan · `sergeant` Blood-red Sergeant · `sporepod` Puffball · `willowisp` Will-o'-Wisp · `ashrisen` Ash-risen · `chainback` Chainback · `poacher` Poacher · `wallarcher` Wall Archer · `brackenram` Bracken Ram · `broodmother` Brood Mother · `ironwidow` Iron Widow · `jester` Jester · `kilnbadger` Kiln Badger · `mandrake` Mandrake · `procession_01` Coffin Stag · `procession_02` Skinwalker · `procession_03` Hanging Legionnaire · `procession_05` Iron Auctioneer · `procession_06` Pickpocket Saint · `procession_11` Ink Widow · `procession_12` Bellows Butcher · `procession_13` Glass Mother · `procession_14` Horticulturist · `procession_15` Thirteenth Hour · `procession_16` False Door · `procession_21` Carrion Falconer · `procession_22` Nine-Nail Jack · `procession_23` Powder Penitent · `procession_24` Rat King · `procession_25` Red Seamstress · `procession_27` Escape Artist · `procession_28` Leech Duelist · `procession_31` Apothecary's Mistake · `procession_32` Librarian’s Hands · `procession_33` Backward Man · `procession_35` Funeral Acrobat · `procession_36` Starved Astronomer · `puppethand` Puppeteer's Hand · `sablepike` Sable Pike · `screecher` Screech Bat · `slagmane` Slagmane · `stagreeve` The Horn Reeve · `thornreeve` Thorn Reeve · `tithepurse` Tithe Purse · `waylayer` Waylayer · `wickeft` Wick Eft · `hedgeknife` Hedge-Knife · `herald` Herald · `jackbox` Jack-in-the-Box · `lycanwhelp` Lycan Whelp · `seamstress` Seamstress
+`watchman` Lantern Watchman · `knitbones` Knitbones · `emberadept` Fire Adept · `bravo` Bravo · `redspear` Blood-red Spearman · `redbow` Blood-red Crossbowman · `redsword` Blood-red Swordsman · `snatcher` Cutpurse · `bloodacolyte` Blood Acolyte · `blinker` Blinker · `burnt` Burnt Walker · `bonewitch` Bone-witch · `knifeman` Knife-thrower · `moth` Pall Moth · `bonearcher` Bone Bowman · `vampbat` Vampire Bat · `cultist` Ember Cultist · `wasp` Spire Wasp · `pitchlobber` Pitch-thrower · `roofrunner` Roof-runner · `redhalberd` Blood-red Halberdier · `bonespear` Pike Ossuant · `bramble` Tumble Bramble · `redshield` Blood-red Shield-bearer · `necromancer` Necromancer · `thistle` Thistledown · `wolf` Grey Wolf · `butler` Butler · `tick` Blood Tick · `turnkey` Turnkey · `candlepage` Candle Page · `chainman` Chain Duke's Slaver · `footman` Clockwork Footman · `footpad` Gallows Footpad · `valet` Valet · `maid` Chambermaid · `batswarm` Bat Cloud · `gallowshade` Hanged Shade · `lycan` Gallowswood Lycan · `sergeant` Blood-red Sergeant · `sporepod` Puffball · `willowisp` Will-o'-Wisp · `ashrisen` Ash-risen · `chainback` Chainback · `poacher` Poacher · `wallarcher` Wall Archer · `brackenram` Bracken Ram · `broodmother` Brood Mother · `ironwidow` Iron Widow · `jester` Jester · `kilnbadger` Kiln Badger · `mandrake` Mandrake · `procession_01` Coffin Stag · `procession_02` Skinwalker · `procession_03` Hanging Legionnaire · `procession_05` Iron Auctioneer · `procession_06` Pickpocket Saint · `procession_11` Ink Widow · `procession_12` Bellows Butcher · `procession_13` Glass Mother · `procession_14` Horticulturist · `procession_15` Thirteenth Hour · `procession_16` False Door · `procession_21` Carrion Falconer · `procession_22` Nine-Nail Jack · `procession_23` Powder Penitent · `procession_24` Rat King · `procession_25` Red Seamstress · `procession_27` Escape Artist · `procession_28` Leech Duelist · `procession_31` Apothecary's Mistake · `procession_32` Librarian’s Hands · `procession_33` Backward Man · `procession_35` Funeral Acrobat · `procession_36` Starved Astronomer · `puppethand` Puppeteer's Hand · `sablepike` Sable Pike · `screecher` Screech Bat · `slagmane` Slagmane · `stagreeve` The Horn Reeve · `thornreeve` Thorn Reeve · `tithepurse` Tithe Purse · `waylayer` Waylayer · `wickeft` Wick Eft · `hedgeknife` Hedge-Knife · `herald` Herald · `jackbox` Jack-in-the-Box · `lycanwhelp` Lycan Whelp · `seamstress` Seamstress
 
 Also done: the two common risen dead, Walker and Mourner. They are not in the kinds' table: atlas `zombie`, painter `tools/art/zombie.mjs`.
 
