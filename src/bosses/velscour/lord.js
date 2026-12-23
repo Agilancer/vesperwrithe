@@ -48,7 +48,7 @@ export const lord = {
         if (f === 2 && q < 5) zap(e, F, [e.face > 0 ? e.x - 6 : e.x - 124, e.y - 34, 130, 32], 0.45, e.x); if (end) rest(24); break; }
       case 'dive': {   // he hangs, and follows; the mark is where his claws will come down (they are out before him)
         if (tm < 26) { F.face(e); e.x = F.clamp(e.x + F.clamp(p.x - e.face * 46 - e.x, -2.6, 2.6), 60, F.G.rw - 60); const g = ground(e, F, e.x); e.oy += e.y - g; e.y = g; P('dive', tm < 12 ? 0 : 1); } else P('dive', 1);
-        if (tm === 26) { F.rune(e.x + e.face * 46, e.y, 16, { w: 34 }); F.telegraph(e, 'heavy', 16, { hold: false }); }
+        if (tm === 26) { F.rune(e.x + e.face * 46, F.floorAt(e.x + e.face * 46, e.y - 6, e.fl + 4, false) ?? e.y, 16, { w: 64 }); F.telegraph(e, 'heavy', 16, { hold: false }); }
         if (tm >= 42) { P('dive', 2); e.oy = min(0, e.oy + 13); zap(e, F, [e.x + e.face * 46 - 33, e.y + e.oy - 84, 66, 86], 0.5, e.x + e.face * 40); if (e.oy >= 0) { go(e, 'stuck'); F.sfx('slam'); F.shake(9); F.freeze(3); fx(e, 'ruin', e.x + e.face * 50, e.y, { s: 1 }); dust(e, e.x, e.y); chips(e, F, e.x + e.face * 48, e.y - 4, 7, 5, 'lump'); raise(e, F, e.x - e.face * 66, 'c', { warn: 16, life: 500 }); raise(e, F, e.x + e.face * 118, 'a', { warn: 16, life: 500 }); } } break; }
       case 'stuck': { const [f, q, end] = seq(LAND, tm - 1); P('dive', f === 4 ? HAUL[(q / 5 | 0) % 4] : f); if (f === 4 && q % 20 === 9) { F.sfx('clank'); chips(e, F, e.x + e.face * 50, e.y - 4, 2, 3, 'lump'); e.sh = 4; } if (e.sh > 0) e.sh--; if (end) rest(12); break; }
     }

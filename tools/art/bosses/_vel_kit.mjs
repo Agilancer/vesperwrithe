@@ -38,6 +38,8 @@ function flames(pk) {
   for (let k = 0; k < 5; k++) { const t = (k + 0.6) / 5, I = heat(104, 104, 52, 52, VIO, (x, y) => { const d = hypot(x, y), a = atan2(y, x), e = 16 + 30 * sqrt(t) + 6 * sin(a * 5 + 1) * t + (noise(a * 2.4 + 20, k, 3) - 0.5) * 12 * t, i = e * (t < 0.3 ? 0 : (t - 0.3) * 1.4); if (d > e || d < i) return 0; if (noise(x * 0.12 + 40, y * 0.12 + k, 5) < t * 0.62) return 0; return (1 - (d - i) / max(1, e - i)) * (1.25 - t) + 0.12; }); pk.put('burst' + k, I, 52, 52, 'burst'); }
   // a lick of it standing on the floor where it struck
   for (let k = 0; k < 4; k++) { const I = heat(34, 40, 17, 36, VIO, tongues([[-6, 3.4, 13, 1], [6, 3.6, 16, 3.1], [0, 5, 27, 0.3]], k)); pk.put('lick' + k, I, 17, 36, 'lick'); }
+  // what the raging one spits before he breathes: real fire, a tongue or two
+  for (let k = 0; k < 4; k++) { const I = heat(24, 26, 12, 23, FL, tongues([[-3, 2.6, 9, 1.4], [2, 3.8, 17, 0.3]], k)); pk.put('spit' + k, I, 12, 23, 'lick'); }
 }
 // standing fire: [x, half width, height, phase] a tongue
 const tongues = (T, k, o = {}) => (x, y) => { if (y > 0) return 0; let h = 0; for (const [cx, w, H, s, top = 1] of T) { const g = H * (1 + 0.12 * sin(k / 4 * TAU + s * 2)), t = -y / g; if (t > 1) continue; const sway = sin(t * 4.4 - k / 4 * TAU + s) * g * 0.09 * t, r = w * min(1, 0.6 + t * 2.4) * (1 - t) ** 0.74 * (1 + 0.14 * sin(t * 10 - k / 4 * TAU + s)), d = abs(x - cx - sway) / max(0.5, r); if (d > 1) continue; h = max(h, min(top, (1 - d) * 0.86 + (1 - t) * 0.42 - (t < 0.06 ? 0.2 : 0))); } return h; };
@@ -105,7 +107,8 @@ function breath(pk) {
   // the same in his own violet, for the last of him
   for (let k = 0; k < 6; k++) pk.put('vpuff' + k, billow(68, VIO, k, 6, 7, 21, 4.3), 34, 34, 'puff');
   // the pillar of fire he goes up in: a loop of six, broad at the foot, torn at the head
-  for (let k = 0; k < 6; k++) { const I = heat(150, 236, 75, 232, VIO, (x, y) => { if (y > 0) return 0; const h = -y, t = h / 226; if (t > 1) return 0; const s = x > 0 ? 1 : -1, e = (40 + 18 * (1 - t) ** 3) * (1 - t ** 5) * (1 + 0.16 * sin(h * 0.055 - k * TAU / 6 + (s > 0 ? 1.9 : 0)) + 0.2 * (noise(h * 0.05 - k * 0.9, s * 4, 4) - 0.5)), d = abs(x) / max(1, e); if (d > 1) return 0; const strand = noise(x * 0.085 + sin(h * 0.03 - k * TAU / 6) * 0.9, h * 0.028 - k * 0.75, 15); if (t > 0.6 && strand < (t - 0.6) * 1.35) return 0; return (1 - d) * 0.62 + strand * 0.62 - 0.12 + (1 - t) * 0.16; }); pk.put('pyre' + k, I, 75, 232, 'pyre'); }
+  // three sizes of it, each its own fire
+  for (const [nm, H, w, z] of [['pyre', 226, 1, 0], ['pyrb', 158, 0.78, 37], ['pyrc', 98, 0.56, 71]]) for (let k = 0; k < 6; k++) { const W = 2 * ceil(75 * w), I = heat(W, H + 10, W / 2, H + 6, VIO, (x0, y) => { if (y > 0) return 0; const x = x0 / w, h = -y * 226 / H, t = h / 226; if (t > 1) return 0; const s = x > 0 ? 1 : -1, e = (40 + 18 * (1 - t) ** 3) * (1 - t ** 5) * (1 + 0.16 * sin(h * 0.055 - k * TAU / 6 + z + (s > 0 ? 1.9 : 0)) + 0.2 * (noise(h * 0.05 - k * 0.9 + z, s * 4, 4) - 0.5)), d = abs(x) / max(1, e); if (d > 1) return 0; const strand = noise(x * 0.085 + z + sin(h * 0.03 - k * TAU / 6 + z) * 0.9, h * 0.028 - k * 0.75, 15); if (t > 0.6 && strand < (t - 0.6) * 1.35) return 0; return (1 - d) * 0.62 + strand * 0.62 - 0.12 + (1 - t) * 0.16; }); pk.put(nm + k, I, W / 2, H + 6, 'pyre'); }
 }
 
 // ---------------------------------------------------------------- the floor and the air about him
@@ -116,6 +119,8 @@ function floors(pk) {
     for (let y = -3; y <= 3; y++) for (let x = -12 - k * 3; x <= 12 + k * 3; x++) if (hypot(x / (12 + k * 3), y / 3.4) < 1 - hash(x, y) * 0.2) I.px(cx + x, cy + y, y < -1 ? ASH[0] : ASH[1]); pk.put('ruin' + k, I, cx, cy, 'floor'); });
   // dust off the marble: five, low and rolling, one way (the other is its mirror)
   for (let k = 0; k < 5; k++) { const t = k / 4, I = heat(60, 34, 14, 30, [...STONE.slice(1, 5)], (x, y) => { if (y > 0) return 0; let h = 0; for (let i = 0; i < 5; i++) { const cx = 4 + i * 7 * (0.7 + t * 0.8), r = (8.5 - i * 1.1) * (1 - t * 0.45) * (i === 4 && t < 0.3 ? 0.4 : 1), cy = -r * 0.5 - t * (3 + i * 1.5); const d = hypot(x - cx, (y - cy) * 1.1) / max(1, r); if (d < 1) h = max(h, (1 - d) * 0.5 + (cy - y) / r * 0.3 + 0.35); } if (t > 0.4 && noise(x * 0.2 + 3, y * 0.24 + k, 6) < (t - 0.3) * 0.85) return 0; return h; }, { ink: INK }); pk.put('dust' + k, I, 14, 30, 'floor'); }
+  // a piece of his own battlements, fallen on its side before the dais: the man himself stands on it (its top is 32 up)
+  { const L = [], b = (x, y, z, s, deg, n) => L.push({ name: 'b' + n, solids: [box([x, y, z], s, frameOf([0, 0, 0], deg, 0), 2)], mat: (q, m, v) => { const [d] = crack(q[0] * 0.8 + n * 9, q[1] + q[2] * 0.5, 17, 5 + n); return { ...stuff(STONE, { dv: 0.02 + n * 0.02 })(q, m, v), d: d < 0.7 ? -1 : 0 }; }, eps: 0.6 }); b(0, -16, 0, [30, 16, 16], 12, 0); b(-31, -8, 9, [11, 8, 9], 34, 1); b(33, -6, 12, [9, 6, 8], -22, 2); b(17, -5, 20, [7, 5, 6], 50, 3); const F = cast(110, 60, 55, 50, L, { floor: 1 }); pk.put('block', F.img, F.ox, F.oy, 'floor'); }
   // lumps of his floor: six
   for (let i = 0; i < 6; i++) { const fr = frameOf([0, 0, 0], 20 + i * 50, 15 + i * 37, [0, 0, 0], i * 41), s = 4 + hash(i, 3) * 4, F = cast(26, 26, 13, 13, [{ name: 'r', solids: [box([0, 0, 0], [s, s * 0.7, s * 0.8], fr, 0.6)], mat: stuff(STONE, { dv: -0.04 }), eps: 0.5 }]); pk.put('lump' + i, F.img, F.ox, F.oy, 'floor'); }
   // the shadow he keeps under him, four sizes: ruled, no blend

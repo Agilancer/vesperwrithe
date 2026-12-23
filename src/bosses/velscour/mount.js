@@ -29,22 +29,22 @@ export const mount = {
       case 'hammer': {   // up, over him; the mark; down; it lies
         const u = low(e) ? 34 : 44, a = e.sd; if (tm === 1) { e.at0 = 2; F.sfx('swing'); }
         if (tm < u - 14) { let b = 0; REACH.forEach((r, i) => { if (abs(r - abs(dx)) < abs(REACH[b] - abs(dx))) b = i; }); e.at0 = b; }
-        const fx0 = e.m + a * REACH[e.at0]; if (tm === u - 14) { F.rune(fx0, e.fl, 14, { w: 36 }); F.telegraph(e, 'heavy', 14, { hold: false }); }
+        const fx0 = e.m + a * REACH[e.at0]; if (tm === u - 14) { F.rune(fx0, e.fl, 14, { w: 72 }); F.telegraph(e, 'heavy', 14, { hold: false, ring: false }); }
         if (tm < u) { e.arm[a] = ['a0up', tm < 9 ? 0 : tm < 19 ? 1 : 2]; if (tm > 8) heave(e, a, 0); }
         else { const q = tm - u, lie = low(e) ? 40 : 54; e.arm[a] = q < 4 ? ['a0fall', e.at0] : q < lie ? ['a0at', e.at0] : ['a0back', e.at0]; if (q < 12) heave(e, a, 1); if (q === 0) { F.sfx('slam'); F.shake(11); F.freeze(3); fx(e, 'ruin', fx0, e.fl, { s: 1 }); dust(e, fx0, e.fl); chips(e, F, fx0, e.fl - 4, 8, 6, 'lump'); }
           if (q < 4) zap(e, F, [fx0 - 36, e.fl - 76, 72, 76], 0.52, fx0 - a); if (q < lie) { e.fistOn = abs(p.x - fx0) < 96; e.fist = [fx0 - 38, e.fl - 80, 76, 80]; } else e.fist = null;
           if (q === 8 && standing(e).length < 5) { const o = fx0 + a * (e.at0 > 1 ? -84 : 84), g = o + a * 0; raise(e, F, g, 'b', { warn: 34, life: 1500, most: 6, dmg: 0.24, keep: 1 }); }
           if (q >= lie + 8) { if (--e.left > 0) { e.sd = low(e) ? -a : s; go(e, 'hammer'); } else rest(26); } } break; }
-      case 'slap': { const [f, q, end] = seq(SLAP, tm - 1), a = e.sd; e.arm[a * 2] = ['a1slap', f]; if (f < 4) heave(e, a, f < 2 ? 0 : 1); if (f === 1 && q === 2) F.telegraph(e, 'glint', 6, { hold: false }); if (f === 2) { if (q === 0) { F.sfx('swingHeavy'); F.shake(3); } zap(e, F, a > 0 ? [e.m + 20, e.fl - 88, 228, 44] : [e.m - 248, e.fl - 88, 228, 44], 0.46, e.m); } if (end) { if (low(e) && e.left === 1) { e.left = 0; go(e, 'sweep'); } else rest(22); } break; }
-      case 'sweep': { const [f, q, end] = seq(SWEEP, tm - 1), a = e.sd; e.arm[a * 3] = ['a2sweep', f]; if (f < 5) heave(e, a, f < 2 ? 0 : 1); if (f === 1 && q === 2) F.telegraph(e, 'glint', 6, { hold: false }); if (f === 2 || f === 3) { if (f === 2 && q === 0) { F.sfx('swingHeavy'); dust(e, e.m + a * 250, e.fl); } if (f === 3 && q === 0) dust(e, e.m + a * 150, e.fl); const n = f === 2 ? 140 : 40, w = 276 - n; zap(e, F, [a > 0 ? e.m + n : e.m - 276, e.fl - 34, w, 32], 0.46, e.m + a * 300); } if (end) { if (low(e) && e.left === 1) { e.left = 0; go(e, 'slap'); } else rest(22); } break; }
+      case 'slap': { const [f, q, end] = seq(SLAP, tm - 1), a = e.sd; e.arm[a * 2] = ['a1slap', f]; if (f < 4) heave(e, a, f < 2 ? 0 : 1); if (f === 1 && q === 2) F.telegraph(e, 'glint', 6, { hold: false, ring: false }); if (f === 2) { if (q === 0) { F.sfx('swingHeavy'); F.shake(3); } zap(e, F, a > 0 ? [e.m + 20, e.fl - 92, 236, 48] : [e.m - 256, e.fl - 92, 236, 48], 0.46, e.m); } if (end) { if (low(e) && e.left === 1) { e.left = 0; go(e, 'sweep'); } else rest(22); } break; }
+      case 'sweep': { const [f, q, end] = seq(SWEEP, tm - 1), a = e.sd; e.arm[a * 3] = ['a2sweep', f]; if (f < 5) heave(e, a, f < 2 ? 0 : 1); if (f === 1 && q === 2) F.telegraph(e, 'glint', 6, { hold: false, ring: false }); if (f === 2 || f === 3) { if (f === 2 && q === 0) { F.sfx('swingHeavy'); dust(e, e.m + a * 250, e.fl); } if (f === 3 && q === 0) dust(e, e.m + a * 150, e.fl); const n = f === 2 ? 140 : 84, w = 276 - n; zap(e, F, [a > 0 ? e.m + n : e.m - 276, e.fl - 34, w, 32], 0.46, e.m + a * 300); } if (end) { if (low(e) && e.left === 1) { e.left = 0; go(e, 'slap'); } else rest(22); } break; }
       case 'gulp': {   // the belly breathes in
         e.hd = ['hsuck', (tm >> 3) & 1]; e.bd = ['gape', tm < 14 ? 0 : tm < 26 ? 1 : 2 + ((tm >> 2) & 1)]; const live = tm > 30 && tm < 190, mx = e.m, my = e.fl - 84;
-        if (tm === 14) F.telegraph(e, 'heavy', 18, { hold: false }); if (tm < 30 || tm > 190) { if (tm > 206) { for (const g of e.glass) g.hot = g.shake = 0; rest(20); } break; }
+        if (tm === 14) F.telegraph(e, 'heavy', 18, { hold: false, ring: false }); if (tm < 30 || tm > 190) { if (tm > 206) { for (const g of e.glass) g.hot = g.shake = 0; rest(20); } break; }
         e.pull = 1; if (tm % 12 === 0) { F.sfx('cast'); F.shake(2); } for (const g of standing(e)) { g.hot = 1; g.shake = 1; }
         e.onGlass = (g) => { if (g.loose) return; g.loose = 0.5; F.sfx('clank'); F.shake(4); chips(e, F, g.x, g.y - 8, 5, 3, 'lump'); };
         for (const g of standing(e)) if (g.loose) { g.loose = min(9, g.loose + 0.35); g.x += sign(mx - g.x) * g.loose; g.y = e.fl - max(0, 60 - abs(g.x - mx)) * 0.9; if (tm % 3 === 0) motes(e, F, g.x, g.y - 20, 1); if (abs(g.x - mx) < 34) { g.st = 'break'; for (const q of e.glass) q.hot = q.shake = 0; go(e, 'choke'); F.sfx('clang'); F.shake(12); F.freeze(6); chips(e, F, mx, my, 10, 5); e.hp = max(2, e.hp - round(e.hpMax * 0.05)); break; } }
         if (e.st !== 'gulp') break; if (live && !p.dead && p.state !== 'hurt') { const v = 0.75 + 0.75 * max(0, 1 - abs(dx) / 420); if (p.onGround) F.nudge(p, -s * v); else if (!F.wallAt(p.x - s * v, p.y, 6, 40)) p.x -= s * v; }
-        if (tm % 3 === 0) gust(e, F, mx, my);
+        if (tm % 3 === 0) gust(e, F, mx, my + 22);
         if (inside(F, [mx - 30, e.fl - 150, 60, 150]) && p.inv <= 0) { e.bd = ['gape', 0]; if (zap(e, F, [mx - 40, e.fl - 160, 80, 160], 0.66, mx - s)) { F.sfx('slam'); F.shake(10); for (const g of e.glass) g.hot = g.shake = 0; rest(40); } } break; }
       case 'choke': e.bd = ['choke', (tm >> 3) & 1]; e.hd = ['hchoke', (tm >> 3) & 1]; for (const a of [-1, 1]) for (const k of [0, 1, 2]) e.arm[a * (k + 1)] = k === 2 && (tm >> 4) % 3 ? ['a2', 0] : ['aout', k]; if (tm % 26 === 0) { F.sfx('groan'); chips(e, F, e.m, e.fl - 90, 4, 5); F.shake(4); } if (tm > (low(e) ? 130 : 156)) { chips(e, F, e.m, e.fl - 90, 12, 8); rest(24); } break;
     }
@@ -54,8 +54,8 @@ export const mount = {
   },
   draw(e, B, F, tint) {
     const C = (n) => clip(e, F, n, A), at = ([n, i, dx = 0, dy = 0], flip) => B.pose(C(n), i, e.m + dx, e.y + dy, flip, tint, A), arm = (s, k) => e.arm[s * k] && at(e.arm[s * k], s < 0);
-    B.put('shade3', e.m, e.y); for (const s of [1, -1]) arm(s, 3); at(e.bd, false); if (e.pull) hole(e, B);
-    at(e.hd, e.hf); for (const k of [1, 2]) for (const s of [1, -1]) arm(s, k);
+    B.put('shade3', e.m, e.y); const low = e.st === 'sweep' && e.arm[e.sd * 3] && e.arm[e.sd * 3][1] > 0 ? e.sd : 0; for (const s of [1, -1]) if (s !== low) arm(s, 3); at(e.bd, false); if (e.pull) hole(e, B);
+    at(e.hd, e.hf); for (const k of [1, 2]) for (const s of [1, -1]) arm(s, k); if (low) arm(low, 3);   // (the low arm sweeps in front of him)
   },
   head: (e) => [e.m, e.y - 250],
 };

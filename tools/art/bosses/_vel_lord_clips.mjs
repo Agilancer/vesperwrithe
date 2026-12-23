@@ -10,13 +10,13 @@ const BN = wn([-46, 58], [[-96, 86], [-112, 32], [-96, -18], [-54, -62]]), BF = 
 const DN = wn([-50, 60], [[-108, 112], [-124, 66], [-108, 18], [-64, -22]]), DF = wn([44, 64], [[84, 122], [110, 78], [102, 26], [62, -20]]);              // in the dive
 const FLAMES = [
   P({ ...IN, sh: 1, lean: 12, bend: 20, hd: 6, mood: 'hard', hem: 0.86 }), P({ ...IN, sh: 1, lean: 16, bend: 26, hd: 2, mood: 'hard', hem: 0.8, breath: 1 }),
-  P({ cloak: 'wing', red: 1, wN: WN, wF: WF, mood: 'rage', jaw: 24, hN: [-34, 132, 26], hF: [58, 130, -18], cN: 0, cF: 0, lean: -6, bend: -6, hd: 10, hy: -16, fN: [-20, 0, 0], fF: [22, 0, 0], hip: [0, 78], breath: 1 }),
-  P({ cloak: 'wing', red: 1, wN: WN, wF: WF, mood: 'rage', jaw: 14, hN: [-36, 126, 26], hF: [56, 124, -18], cN: 0.1, cF: 0.1, lean: -3, bend: -4, hd: 8, hy: -16, fN: [-20, 0, 0], fF: [22, 0, 0], hip: [0, 78] }),
+  P({ cloak: 'wing', red: 1, wN: WN, wF: WF, mood: 'rage', jaw: 24, hN: [-34, 132, 26], hF: [58, 130, -18], eF: [0, -1, 0.5], cN: 0, cF: 0, lean: -6, bend: -6, hd: 10, hy: -16, fN: [-20, 0, 0], fF: [22, 0, 0], hip: [0, 78], breath: 1 }),
+  P({ cloak: 'wing', red: 1, wN: WN, wF: WF, mood: 'rage', jaw: 14, hN: [-36, 126, 26], hF: [56, 124, -18], eF: [0, -1, 0.5], cN: 0.1, cF: 0.1, lean: -3, bend: -4, hd: 8, hy: -16, fN: [-20, 0, 0], fF: [22, 0, 0], hip: [0, 78] }),
   P({ cloak: 'wing', red: 1, wN: FN, wF: FF, mood: 'hard', hN: [-14, 96, 30], hF: [36, 100, -14], cN: 0.5, cF: 0.5, lean: 2, bend: 4, fN: [-14, 0, 0], fF: [16, 0, 0] }) ];
 const OA = { cloak: 'wing', wN: FN, wF: FF, fN: [-18, 0, 0], fF: [20, 0, 0], hip: [0, 78] };
 const ORBS = [
   P({ ...OA, mood: 'hard', hN: [-10, 100, 34], hF: [30, 146, -10], cN: 0.6, cF: 0, dF: [0.2, 1, 0], lean: -2, bend: -2 }), P({ ...OA, mood: 'glad', hN: [-16, 96, 34], hF: [22, 186, -6], cN: 0.6, cF: 0, dF: [0.1, 1, 0], lean: -6, bend: -6, hd: 16, hy: -20 }),
-  P({ ...OA, mood: 'rage', jaw: 16, hN: [-28, 104, 30], hF: [62, 124, -8], cN: 0.4, cF: 0, dF: [1, 0.1, 0], lean: 14, bend: 12, hd: -10, wN: BN, wF: FF }), P({ ...OA, mood: 'hard', hN: [-24, 98, 30], hF: [56, 104, -8], cN: 0.4, cF: 0.2, dF: [1, -0.3, 0], lean: 10, bend: 8, hd: -8, wN: FN, wF: FF }) ];
+  P({ ...OA, mood: 'rage', jaw: 16, hN: [-28, 104, 30], hF: [62, 124, -8], eF: [0, -1, 0.5], cN: 0.4, cF: 0, dF: [1, 0.1, 0], lean: 14, bend: 12, hd: -10, wN: BN, wF: FF }), P({ ...OA, mood: 'hard', hN: [-24, 98, 30], hF: [56, 104, -8], eF: [0, -1, 0.5], cN: 0.4, cF: 0.2, dF: [1, -0.3, 0], lean: 10, bend: 8, hd: -8, wN: FN, wF: FF }) ];
 // the cloak's edge as a scythe: gathered up behind his shoulder, brought through along the floor
 const RA = { cloak: 'wing', mood: 'hard', fN: [-30, 0, 0], fF: [20, 0, 0], hip: [-4, 68], cN: 0.6, cF: 0.5 };
 const REAP = [

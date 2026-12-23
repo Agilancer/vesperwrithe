@@ -154,7 +154,7 @@ function between(e, k, whole) {
 function end(e) {
   const s = side(e), m = e.m, top = e.top; let F = null;
   const freeze = () => {
-    e.still = true; duck(0, 0.05); e.blaze = 0; G.shake = 0; e.noMan = true; e.man = { c: 'conduct_oh', t: 40, x: m, y: top - 244, flip: s < 0, look: false };
+    e.still = true; e.step = spot; duck(0, 0.05); e.blaze = 0; G.shake = 0; e.noMan = true; e.man = { c: 'conduct_oh', t: 40, x: m, y: top - 244, flip: s < 0, look: false };
     voice.tone('sine', 1800, 60, 0.5, 0.2); voice.noise(0.5, 0.3, 6000, 80, 1, 'lowpass'); sfx('glint');
     for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, r = 70 + Math.random() * 300; fx(e, i % 4 ? 'chip' : 'lump', m + Math.cos(a) * r, top - 150 + Math.sin(a) * r * 0.5, { g: 0, life: 9000 }); }
   };

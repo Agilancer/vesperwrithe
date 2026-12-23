@@ -30,7 +30,10 @@ const LEAD = 4, ROAD = 89, SEAT = 12;
 let SEEN = 0;                              // the furthest body a hero has been shown this sitting
 export const seen = () => SEEN;
 const WIDE = [40, 90, 190, 210, 150];      // how far out of the middle a man is moved while the next body comes up
-const PYRES = [[0], [-54, 54], [-130, 0, 130], [-190, -64, 64, 190], [-320, -190, -64, 64, 190, 320]];
+// the fire he changes in: where, which of the three sizes, and how many ticks after the first. The middle is left open: what he is
+// going to be is seen in it, black
+const PYRES = [[[-52, 0, 0], [50, 1, 4], [-92, 2, 7], [88, 2, 2]], [[-92, 1, 3], [96, 0, 0], [-136, 2, 6], [140, 2, 8]], [[-188, 0, 3], [-250, 1, 0], [-132, 2, 8], [196, 1, 1], [256, 0, 6], [140, 2, 4]], [[-238, 0, 0], [-184, 2, 6], [-300, 1, 4], [232, 1, 1], [178, 2, 9], [294, 0, 5]], [[-392, 1, 3], [-322, 0, 0], [-256, 2, 7], [-198, 1, 5], [398, 0, 4], [330, 1, 1], [264, 0, 8], [204, 2, 6]]], SIZE = ['pyre', 'pyrb', 'pyrc'];
+function pyres(e, B) { const f = e.form + 1, y = f >= 2 ? e.fl : e.y0, P = PYRES[f]; P.forEach(([x, k, wait], i) => { const q = e.pyre - wait; if (q > 0) B.put(SIZE[q < 4 ? 2 : q < 8 ? max(1, k) : k] + ((e.pyre + i * 7) >> 2) % 6, e.m0 + x, y, !!(i & 1)); }); const w = max(...P.map(([x]) => abs(x))) + 30; for (let x = -w, i = 0; x <= w; x += 23, i++) if (abs(x) < w * min(1, e.pyre / 12)) B.put('lick' + ((e.pyre >> 2) + i * 3) % 4, e.m0 + x + (i * 7) % 9, y, !!(i & 1)); }
 const SPILL = 0.24;                        // what he lets go of when a body of his falls: this much of the man's life comes back to him
 
 export default {
@@ -92,11 +95,11 @@ export default {
     const seat = e.throne === 1 ? 'throne' : e.throne === 2 && (e.form < 2 || e.gone) ? 'throne_ruin' : null; if (seat) B.put(seat, e.m + (e.quake ? (t & 2) - 1 : 0), e.top);
     if (e.gone && e.tops) tops(e, B, F); drawFx(e, B, false); if (!f || !f.over) drawGlass(e, B, t); drawNights(e, B);
     if (e.st === 'change') drawChange(e, B, F); else if (f && !e.gone && !e.man0) f.draw(e, B, F, tint);
-    if (e.crown) B.put('crown', e.crown, e.top, false, null, MAN);
+    if (e.step !== undefined && !e.gone) B.put('block', e.step, e.fl); if (e.crown) B.put('crown', e.crown, e.top, false, null, MAN);
     if (e.still) { drawFx(e, B, true); ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#7f7f7f'; ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#7d7a96'; ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); ctx.restore(); }   // time has stopped: the hall loses its colours, and only the two of them keep theirs
     if (e.man && !(e.st === 'change' && e.shown)) { const c = clip(e, F, e.man.c, MAN, 'velscour'); if (c) { const i = c.loop ? seq(c.dur.map((d, k) => [k, d]), (e.asleep ? t : e.man.t) % c.dur.reduce((a, d) => a + d, 0))[0] : seq(c.dur.map((d, k) => [k, d]), e.man.t)[0]; B.put(c.frames[i], e.man.x, e.man.y, e.man.flip, e.man.tint || (e.st === 'change' && e.S > 38 && (e.S & 4) ? '#fff0ff' : null), MAN); } }
     if (!e.still) drawFx(e, B, true);
-    if (e.st === 'change' && e.pyre) for (const x of PYRES[e.form + 1]) B.put('pyre' + min(5, floor(e.pyre / 7)), e.m0 + x, e.form + 1 >= 2 ? e.fl : e.y0, x > 0);
+    if (e.st === 'change' && e.pyre) pyres(e, B);
     if (e.blaze > 0) { ctx.fillStyle = screen(ctx, e.blaze > 4 ? '#fff0ff' : '#e09af0', e.blaze > 4 ? 12 : 6); ctx.fillRect(0, 0, G.ww || G.vw, G.wh || G.vh); }
   },
 
@@ -146,13 +149,13 @@ function change(e, F, tm) {
   const S = ++e.S; e.m0 = to >= 2 ? e.m : e.x0; e.quake = S < sw + fl; if (old) old.swell(e, S); else if (e.man && S === 1) { e.man.c = 'shut'; e.man.t = 0; e.man.look = false; }
   if (S % 14 === 1 && S < sw + fl) { F.shake(3 + to + S * 0.05); F.sfx(S > sw ? 'groan' : 'step'); }
   if (S < sw + fl && S % 2 === 0) { const a = F.rnd(0, 6.28), r = F.rnd(70, 150 + to * 40), x0 = e.m0 + Math.cos(a) * r, y0 = e.y0 - 60 + Math.sin(a) * r * 0.7; fx(e, 'mote', x0, y0, { x0, y0, to: [e.m0, e.y0 - 60 - to * 14], arc: 0, life: 26 }); }
-  if (S === sw) { e.pyre = 1; F.sfx('fire'); F.sfx('rise'); F.shake(8); } if (e.pyre) e.pyre = min(42, e.pyre + 1);
+  if (S === sw) { e.pyre = 1; F.sfx('fire'); F.sfx('rise'); F.shake(8); } if (e.pyre) e.pyre++;
   if (S === sw + (fl >> 1) && to === 1) { e.throne = 2; for (let i = 0; i < 12; i++) fx(e, 'tb', e.m + F.rnd(-50, 50), e.top - F.rnd(20, 160), { n: i, vx: F.rnd(-5, 5), vy: F.rnd(-7, -2), g: 0.26, fall: 1 }); F.sfx('slam'); }
   if (S >= sw + fl) become(e, F, to);
 }
 function become(e, F, to) {
   const next = FORMS[to]; SEEN = max(SEEN, to); e.form = to; e.ph = to; e.man = null; e.atlas = next.atlas; e.name = next.name; e.pyre = 0; e.quake = false; if (to > 0) e.throne = 2; e.hide = false; e.oy = 0; e.sip = 0; e.hs = null;
-  e.x = to >= 2 ? e.m : e.x0; e.y = to >= 2 ? next.base || e.fl : e.y0; e.hpMax = max(20, round(F.st(e).hp * e.shares[to])); e.hp0 = round(e.hpMax * (SEEN > to ? 0.55 : 1)); e.hp = 1; next.scene(e, F); go(e, 'roar'); e.blaze = 8; F.freeze(5); F.shake(16); F.sfx('slam'); F.sfx('groan'); for (const x of PYRES[to]) { chips(e, F, e.x + x, e.y - 40, 6, 7); dust(e, e.x + x, to >= 2 ? e.fl : e.y); } for (const x of PYRES[to]) fx(e, 'ruin', e.x + x * 1.1, to >= 2 ? e.fl : e.y, { s: to > 1 ? 2 : 0 });
+  e.x = to >= 2 ? e.m : e.x0; e.y = to >= 2 ? next.base || e.fl : e.y0; e.hpMax = max(20, round(F.st(e).hp * e.shares[to])); e.hp0 = round(e.hpMax * (SEEN > to ? 0.55 : 1)); e.hp = 1; next.scene(e, F); go(e, 'roar'); e.blaze = 8; F.freeze(5); F.shake(16); F.sfx('slam'); F.sfx('groan'); for (const [x] of PYRES[to]) { chips(e, F, e.x + x, e.y - 40, 6, 7); dust(e, e.x + x, to >= 2 ? e.fl : e.y); } for (const x of PYRES[to]) fx(e, 'ruin', e.x + x * 1.1, to >= 2 ? e.fl : e.y, { s: to > 1 ? 2 : 0 });
 }
 // he shows himself; the bar fills; and it begins
 const KEY = { flames: 0, run: 1, body: 2, n0: 3, crown: 4 };
@@ -194,8 +197,8 @@ function falling(e, F, tm) {
   drop('l', 34); drop('horns', 74, 0.2); drop('r', 62); for (const [t0, a] of [[34, -1], [62, 1]]) { const q = tm - t0; if (q === 2) { F.sfx('groan'); F.shake(6); } if (q > 14 && q < 58 && q % 4 === 0) { const x = m + a * F.rnd(140, 350); chips(e, F, x, e.fl - 6, 5, 6, 'lump'); dust(e, x, e.fl); dust(e, x + 20, e.fl - 6); if (q % 16 === 0) fx(e, 'puff', x, e.fl - 12, { vy: -0.9, life: 34 }); } if (q === 34) { F.sfx('slam'); F.shake(14); } }
   if (tm >= HAT && tm < SINK) { const q = tm - HAT; D.crown = q < 22 ? min(80, 0.5 * 0.34 * q * q) : q < 27 ? 76 : 80; if (q >= 22) { D.hat = 2; e.fc = 10; } if (q === 22) { F.sfx('clang'); F.sfx('slam'); F.shake(18); F.freeze(5); for (let i = -3; i <= 3; i++) chips(e, F, m + i * 26, e.top - 110, 4, 7, i & 1 ? 'lump' : 'chip'); } }
   if (tm >= SINK) { if (tm === SINK) { F.sfx('groan'); F.sfx('slam'); } e.fc = 10; D.crown = 80; D.hat = 2; D.slabs = Array.from({ length: 9 }, (_, k) => { const o = 4 - abs(k - 4), q = max(0, tm - SINK - o * 7), s = sign(k - 4); return [s * min(30, q * 0.55), 0.5 * 0.3 * q * q - (q > 0 && q < 6 ? 2 : 0)]; }); for (let k = 0; k < 9; k++) { const q = tm - SINK - (4 - abs(k - 4)) * 7; if (q === 1) { F.sfx('groan'); chips(e, F, m + (k - 4) * 100, e.top - 120, 5, 5, 'lump'); } if (q > 14 && q < 44 && q % 5 === 0) { const x = m + (k - 4) * 100 + F.rnd(-40, 40); fx(e, 'puff', x, e.fl - F.rnd(6, 40), { vx: sign(k - 4) * F.rnd(0.4, 1.6), vy: F.rnd(-2.2, -0.8), life: 36 }); } } if (!e.gone && tm % 3 === 0) { for (let i = 0; i < 3; i++) { const x = m + F.rnd(-300, 300); if (i === 0 && tm % 6 === 0) fx(e, 'puff', x, e.fl - F.rnd(4, 30), { vx: F.rnd(-1, 1), vy: F.rnd(-2, -0.8), life: 34 }); fx(e, 'dust', x, e.fl - F.rnd(0, 26), { vx: F.rnd(-2, 2), vy: -0.5, life: 26 }); chips(e, F, x, e.fl - 6, 2, 8, 'lump'); } dust(e, m + F.rnd(-220, 220), e.fl); F.shake(8 + (tm - SINK) * 0.2); if (tm % 9 === 0) F.sfx('thud'); } }
-  if (tm === OUT) { e.blaze = 8; F.freeze(6); F.shake(18); F.sfx('slam'); F.sfx('clang'); e.gone = true; e.down = null; e.quake = false; if (e.tops) e.tops = e.tops.filter((q) => q.hit && abs(q.x - m) > 130); for (let i = -4; i <= 4; i++) { if (abs(i) > 1) fx(e, 'ruin', m + i * 74, e.fl, { s: 2 - (abs(i) % 3), life: 1e9 }); chips(e, F, m + i * 74, e.top - 60, 6, 8, 'lump'); chips(e, F, m + i * 60, e.top - 160, 6, 8); dust(e, m + i * 74, e.fl); } }
-  if (tm === OUT + 34 && e.man) { e.man.c = 'dust'; e.man.t = 0; e.x = e.man.x; F.sfx('cast'); }   // the small man burns first; his soul is let out of him as he goes; and then the hall is told
+  if (tm === OUT) { e.blaze = 8; F.freeze(6); F.shake(18); F.sfx('slam'); F.sfx('clang'); e.gone = true; e.down = null; e.quake = false; if (e.step !== undefined) { chips(e, F, e.step, e.fl - 16, 10, 5, 'lump'); e.step = undefined; } if (e.tops) e.tops = e.tops.filter((q) => q.hit && abs(q.x - m) > 130); for (let i = -4; i <= 4; i++) { if (abs(i) > 1) fx(e, 'ruin', m + i * 74, e.fl, { s: 2 - (abs(i) % 3), life: 1e9 }); chips(e, F, m + i * 74, e.top - 60, 6, 8, 'lump'); chips(e, F, m + i * 60, e.top - 160, 6, 8); dust(e, m + i * 74, e.fl); } }
+  if (tm === OUT + 34 && e.man) { e.man.c = 'dust'; e.man.t = 0; e.x = e.man.x; e.box = [e.x - 11, e.top - 62, 22, 62]; F.sfx('cast'); }   // the small man burns first; his soul is let out of him as he goes; and then the hall is told
   if (tm === OUT + 72) e.endNow = true;
 }
 void sign;
