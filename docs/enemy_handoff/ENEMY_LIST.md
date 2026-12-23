@@ -6,10 +6,10 @@ Areas, easiest foes first: barbican, woods, gate, chainmarket, cinder, rookeries
 
 | State | Kinds |
 |---|---|
-| Done | 104 |
+| Done | 109 |
 | Half finished, on a branch | 0 |
 | To repaint again, back toward the original | 36 |
-| Never remade | 245 |
+| Never remade | 240 |
 | Never remade and in full armour: ask the owner first | 18 |
 | Not yours: knights | 36 |
 | Not yours: bosses of the Black Procession | 7 |
@@ -60,55 +60,6 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `pillory` | Pilloried Wretch | gaol | 0 | not seen in any room |
 
 ## 3. Never remade, family by family, the most met family first
-### constructs
-| id | Name | Family file | Stands | Where |
-|---|---|---|---|---|
-| `clocksoldier` | Clockwork Soldier | constructs | 29 | clock 29 |
-| `clockowl` | Clockwork Owl | constructs | 22 | clock 22 |
-| `gearspider` | Gear Spider | constructs | 21 | clock 18, foundry 3 |
-| `coil` | Spark Coil | constructs | 14 | clock 10, foundry 3, lab 1 |
-| `furnace` | Furnace Walker | constructs | 4 | foundry 3, armoury 1 |
-| `bellauto` | Bell Automaton | constructs | 3 | clock 3 |
-| `brassgolem` | Brass Golem | constructs | 3 | clock 3 |
-| `claygolem` | Clay Golem | constructs | 3 | foundry 2, lab 1 |
-| `pendulum` | Pendulum Walker | constructs | 1 | clock 1 |
-| `sawcart` | Saw Cart | constructs | 1 | foundry 1 |
-| `anvilhead` | Anvilhead | constructs | 0 | not seen in any room |
-| `bombard` | Bombard | constructs | 0 | not seen in any room |
-| `irongolem` | Iron Golem | constructs | 0 | not seen in any room |
-| `turret` | Bolt Turret | constructs | 0 | not seen in any room |
-
-### spectres
-| id | Name | Family file | Stands | Where |
-|---|---|---|---|---|
-| `chorister` | Ghost Chorister | spectres | 21 | chapel 17, spire 4 |
-| `fettered` | Fettered Soul | spectres | 12 | oubliette 8, keep 3, ossuary 1 |
-| `shade` | Drifting Shade | spectres | 10 | mirrors 5, chapel 5 |
-| `lanternghost` | Lamplighter | spectres | 8 | stacks 4, oubliette 4 |
-| `inkshade` | Phantom Scribe | spectres | 4 | stacks 4 |
-| `banshee` | Keening Widow | spectres | 3 | spire 3 |
-| `shroud` | Winding Sheet | spectres | 3 | chapel 2, oubliette 1 |
-| `corpsecandle` | Corpse Candle | spectres | 2 | ossuary 2 |
-| `waltzer` | Ballroom Shade | spectres | 1 | keep 1 |
-| `wraith` | Scythe Wraith | spectres | 1 | oubliette 1 |
-| `headless` | Headless Courtier | spectres | 0 | not seen in any room |
-
-### deep
-| id | Name | Family file | Stands | Where |
-|---|---|---|---|---|
-| `gillwretch` | Gill-Wretch | deep | 24 | aqueduct 24 |
-| `merrow` | Merrow Spearman | deep | 8 | aqueduct 8 |
-| `lashtoad` | Lashtongue Toad | deep | 7 | conservatory 4, aqueduct 3 |
-| `cistocto` | Cistern Octopus | deep | 3 | aqueduct 3 |
-| `lamprey` | Lamprey Thing | deep | 3 | aqueduct 3 |
-| `stormeel` | Storm Eel | deep | 3 | aqueduct 3 |
-| `bosun` | Drowned Bosun | deep | 2 | aqueduct 2 |
-| `sluicecrab` | Sluice Crab | deep | 2 | aqueduct 2 |
-| `tidepriest` | Tide Priest | deep | 2 | aqueduct 2 |
-| `angler` | Lure Angler | deep | 1 | aqueduct 1 |
-| `bellhermit` | Bell Hermit | deep | 0 | not seen in any room |
-| `bloat` | Bloat | deep | 0 | not seen in any room |
-
 ### insects
 | id | Name | Family file | Stands | Where |
 |---|---|---|---|---|
@@ -122,6 +73,20 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `blowfly` | Blowfly | insects | 0 | not seen in any room |
 | `locust` | Plague Locust | insects | 0 | not seen in any room |
 | `rootmaw` | The Rootmaw | insects | 0 | not seen in any room |
+
+### spectres
+| id | Name | Family file | Stands | Where |
+|---|---|---|---|---|
+| `fettered` | Fettered Soul | spectres | 12 | oubliette 8, keep 3, ossuary 1 |
+| `shade` | Drifting Shade | spectres | 10 | mirrors 5, chapel 5 |
+| `lanternghost` | Lamplighter | spectres | 8 | stacks 4, oubliette 4 |
+| `inkshade` | Phantom Scribe | spectres | 4 | stacks 4 |
+| `banshee` | Keening Widow | spectres | 3 | spire 3 |
+| `shroud` | Winding Sheet | spectres | 3 | chapel 2, oubliette 1 |
+| `corpsecandle` | Corpse Candle | spectres | 2 | ossuary 2 |
+| `waltzer` | Ballroom Shade | spectres | 1 | keep 1 |
+| `wraith` | Scythe Wraith | spectres | 1 | oubliette 1 |
+| `headless` | Headless Courtier | spectres | 0 | not seen in any room |
 
 ### slimes
 | id | Name | Family file | Stands | Where |
@@ -253,6 +218,36 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `lizjavelin` | Lizard Javelineer | drakes | 1 | menagerie 1 |
 | `basilisk` | Basilisk | drakes | 0 | not seen in any room |
 | `cinderdrake` | Cinder Drake | drakes | 0 | not seen in any room |
+
+### deep
+| id | Name | Family file | Stands | Where |
+|---|---|---|---|---|
+| `merrow` | Merrow Spearman | deep | 8 | aqueduct 8 |
+| `lashtoad` | Lashtongue Toad | deep | 7 | conservatory 4, aqueduct 3 |
+| `cistocto` | Cistern Octopus | deep | 3 | aqueduct 3 |
+| `lamprey` | Lamprey Thing | deep | 3 | aqueduct 3 |
+| `stormeel` | Storm Eel | deep | 3 | aqueduct 3 |
+| `bosun` | Drowned Bosun | deep | 2 | aqueduct 2 |
+| `sluicecrab` | Sluice Crab | deep | 2 | aqueduct 2 |
+| `tidepriest` | Tide Priest | deep | 2 | aqueduct 2 |
+| `angler` | Lure Angler | deep | 1 | aqueduct 1 |
+| `bellhermit` | Bell Hermit | deep | 0 | not seen in any room |
+| `bloat` | Bloat | deep | 0 | not seen in any room |
+
+### constructs
+| id | Name | Family file | Stands | Where |
+|---|---|---|---|---|
+| `coil` | Spark Coil | constructs | 14 | clock 10, foundry 3, lab 1 |
+| `furnace` | Furnace Walker | constructs | 4 | foundry 3, armoury 1 |
+| `bellauto` | Bell Automaton | constructs | 3 | clock 3 |
+| `brassgolem` | Brass Golem | constructs | 3 | clock 3 |
+| `claygolem` | Clay Golem | constructs | 3 | foundry 2, lab 1 |
+| `pendulum` | Pendulum Walker | constructs | 1 | clock 1 |
+| `sawcart` | Saw Cart | constructs | 1 | foundry 1 |
+| `anvilhead` | Anvilhead | constructs | 0 | not seen in any room |
+| `bombard` | Bombard | constructs | 0 | not seen in any room |
+| `irongolem` | Iron Golem | constructs | 0 | not seen in any room |
+| `turret` | Bolt Turret | constructs | 0 | not seen in any room |
 
 ### cutpurses
 | id | Name | Family file | Stands | Where |
@@ -459,7 +454,7 @@ If they say yes to some, take those out of `ask` in `status.json`.
 | `veilrazor` | Veil Razor | vigil_veilrazor | 1 | mirrors 1 |
 
 ## 5. Done: leave alone
-`watchman` Lantern Watchman · `knitbones` Knitbones · `chatterskull` Chattering Skull · `emberadept` Fire Adept · `bravo` Bravo · `redspear` Blood-red Spearman · `gremlin` Gremlin · `redbow` Blood-red Crossbowman · `rat` Larder Rat · `redsword` Blood-red Swordsman · `duskbat` Dusk Bat · `imp` Imp · `inkblot` Ink Blot · `snatcher` Cutpurse · `bloodacolyte` Blood Acolyte · `blinker` Blinker · `burnt` Burnt Walker · `bonewitch` Bone-witch · `grub` Carrion Grub · `slime` Cellar Slime · `bellhead` Bell-Head · `crow` Carrion Crow · `knifeman` Knife-thrower · `moth` Pall Moth · `bonearcher` Bone Bowman · `folio` Flying Folio · `vampbat` Vampire Bat · `chair` Haunted Chair · `cultist` Ember Cultist · `wasp` Spire Wasp · `pitchlobber` Pitch-thrower · `gazehead` Cyclops Head · `roofrunner` Roof-runner · `redhalberd` Blood-red Halberdier · `bonespear` Pike Ossuant · `bramble` Tumble Bramble · `rollingbust` Marble Bust · `redshield` Blood-red Shield-bearer · `necromancer` Necromancer · `thistle` Thistledown · `wolf` Grey Wolf · `butler` Butler · `tick` Blood Tick · `turnkey` Turnkey · `candlepage` Candle Page · `chainman` Chain Duke's Slaver · `emberskull` Burning Skull · `footman` Clockwork Footman · `footpad` Gallows Footpad · `valet` Valet · `maid` Chambermaid · `batswarm` Bat Cloud · `gallowshade` Hanged Shade · `lycan` Gallowswood Lycan · `sergeant` Blood-red Sergeant · `sporepod` Puffball · `willowisp` Will-o'-Wisp · `ashrisen` Ash-risen · `chainback` Chainback · `poacher` Poacher · `wallarcher` Wall Archer · `brackenram` Bracken Ram · `broodmother` Brood Mother · `ironwidow` Iron Widow · `jester` Jester · `kilnbadger` Kiln Badger · `mandrake` Mandrake · `procession_01` Coffin Stag · `procession_02` Skinwalker · `procession_03` Hanging Legionnaire · `procession_05` Iron Auctioneer · `procession_06` Pickpocket Saint · `procession_11` Ink Widow · `procession_12` Bellows Butcher · `procession_13` Glass Mother · `procession_14` Horticulturist · `procession_15` Thirteenth Hour · `procession_16` False Door · `procession_21` Carrion Falconer · `procession_22` Nine-Nail Jack · `procession_23` Powder Penitent · `procession_24` Rat King · `procession_25` Red Seamstress · `procession_27` Escape Artist · `procession_28` Leech Duelist · `procession_31` Apothecary's Mistake · `procession_32` Librarian’s Hands · `procession_33` Backward Man · `procession_35` Funeral Acrobat · `procession_36` Starved Astronomer · `puppethand` Puppeteer's Hand · `sablepike` Sable Pike · `screecher` Screech Bat · `slagmane` Slagmane · `stagreeve` The Horn Reeve · `thornreeve` Thorn Reeve · `tithepurse` Tithe Purse · `waylayer` Waylayer · `wickeft` Wick Eft · `hedgeknife` Hedge-Knife · `herald` Herald · `jackbox` Jack-in-the-Box · `lycanwhelp` Lycan Whelp · `seamstress` Seamstress
+`watchman` Lantern Watchman · `knitbones` Knitbones · `chatterskull` Chattering Skull · `emberadept` Fire Adept · `bravo` Bravo · `redspear` Blood-red Spearman · `gremlin` Gremlin · `redbow` Blood-red Crossbowman · `rat` Larder Rat · `redsword` Blood-red Swordsman · `duskbat` Dusk Bat · `imp` Imp · `inkblot` Ink Blot · `snatcher` Cutpurse · `bloodacolyte` Blood Acolyte · `blinker` Blinker · `burnt` Burnt Walker · `bonewitch` Bone-witch · `clocksoldier` Clockwork Soldier · `grub` Carrion Grub · `slime` Cellar Slime · `bellhead` Bell-Head · `crow` Carrion Crow · `knifeman` Knife-thrower · `moth` Pall Moth · `bonearcher` Bone Bowman · `folio` Flying Folio · `vampbat` Vampire Bat · `chair` Haunted Chair · `cultist` Ember Cultist · `gillwretch` Gill-Wretch · `wasp` Spire Wasp · `clockowl` Clockwork Owl · `pitchlobber` Pitch-thrower · `chorister` Ghost Chorister · `gazehead` Cyclops Head · `gearspider` Gear Spider · `roofrunner` Roof-runner · `redhalberd` Blood-red Halberdier · `bonespear` Pike Ossuant · `bramble` Tumble Bramble · `rollingbust` Marble Bust · `redshield` Blood-red Shield-bearer · `necromancer` Necromancer · `thistle` Thistledown · `wolf` Grey Wolf · `butler` Butler · `tick` Blood Tick · `turnkey` Turnkey · `candlepage` Candle Page · `chainman` Chain Duke's Slaver · `emberskull` Burning Skull · `footman` Clockwork Footman · `footpad` Gallows Footpad · `valet` Valet · `maid` Chambermaid · `batswarm` Bat Cloud · `gallowshade` Hanged Shade · `lycan` Gallowswood Lycan · `sergeant` Blood-red Sergeant · `sporepod` Puffball · `willowisp` Will-o'-Wisp · `ashrisen` Ash-risen · `chainback` Chainback · `poacher` Poacher · `wallarcher` Wall Archer · `brackenram` Bracken Ram · `broodmother` Brood Mother · `ironwidow` Iron Widow · `jester` Jester · `kilnbadger` Kiln Badger · `mandrake` Mandrake · `procession_01` Coffin Stag · `procession_02` Skinwalker · `procession_03` Hanging Legionnaire · `procession_05` Iron Auctioneer · `procession_06` Pickpocket Saint · `procession_11` Ink Widow · `procession_12` Bellows Butcher · `procession_13` Glass Mother · `procession_14` Horticulturist · `procession_15` Thirteenth Hour · `procession_16` False Door · `procession_21` Carrion Falconer · `procession_22` Nine-Nail Jack · `procession_23` Powder Penitent · `procession_24` Rat King · `procession_25` Red Seamstress · `procession_27` Escape Artist · `procession_28` Leech Duelist · `procession_31` Apothecary's Mistake · `procession_32` Librarian’s Hands · `procession_33` Backward Man · `procession_35` Funeral Acrobat · `procession_36` Starved Astronomer · `puppethand` Puppeteer's Hand · `sablepike` Sable Pike · `screecher` Screech Bat · `slagmane` Slagmane · `stagreeve` The Horn Reeve · `thornreeve` Thorn Reeve · `tithepurse` Tithe Purse · `waylayer` Waylayer · `wickeft` Wick Eft · `hedgeknife` Hedge-Knife · `herald` Herald · `jackbox` Jack-in-the-Box · `lycanwhelp` Lycan Whelp · `seamstress` Seamstress
 
 Also done: the two common risen dead, Walker and Mourner. They are not in the kinds' table: atlas `zombie`, painter `tools/art/zombie.mjs`.
 
