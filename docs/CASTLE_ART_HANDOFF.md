@@ -254,10 +254,13 @@ session gives you.
   and the gorge beyond `aqueduct_far.mjs`; the turning wheel `aqueduct_wheel.mjs`), and the Ossuary
   Catacombs (`tools/art/castle/ossuary.mjs`; its kit `graves.mjs`: tufa dressed with a pick, tiers of tombs, painted arches and the figures on them,
   bronze lamps, moon shafts, bone-boxes on their racks, and for the deep half vaults, piers, apses, cordwood, garlands, crowns and arms of bone; the
-  galleries and vaults beyond `ossuary_far.mjs`). Next: the Armoury.
+  galleries and vaults beyond `ossuary_far.mjs`). Next: the Armoury (`armoury-remake` is claimed, but nothing is painted yet:
+  the owner asked that account to pause after the Ossuary, 22 December 2026).
 - **Learnt in the Ossuary:** a floor the Grave Dive breaks (`r.crack`) must be PAINTED cracked in a room painted whole, nothing else shows it (`G.rotten`);
   what is seen in the hole is the back layer, so paint the stair under it there too (`G.oldHead`, `c.lit`). A wall of many small light things (skulls) has to give
   up its own contrast or he is lost in front of it (`bones`' `soft`), and lamps on it want a wide reach; pale figures on a painted wall need a dark ground.
+  Only what he can stand on has the pale lip: a course, cornice or shelf of the wall is in the wall's tones with a dark top. A painting on plaster keeps its
+  coat whole about every figure (`REACH`, `keepOf`). A moonbeam is one shaft from a hole to the floor (`moonbar`, `P.shaft`), never a row of lamps.
 - **Learnt in the Drowned Aqueduct:** deep water is painted at the bake (`drown()` in `waterwork.mjs`, a liquid's `look: 'deep'`) and only its face, silt,
   bubbles and fish are live (`src/deepwater.js`); light thrown up on a wall by water is `air.caustics`; a fall that goes down BEHIND the floors he walks on
   is `air.behind`, one before them `air.falls`; anything that turns is a sheet of pictures painted one by one, registered as a lazy sky
