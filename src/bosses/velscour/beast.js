@@ -28,8 +28,8 @@ export const beast = {
   think(e, F, tm) {
     const p = F.p, d = abs(F.dx(e)), P = (c, i) => { e.P = [c, i]; }, rest = (n) => { go(e, 'rest'); e.rest = low(e) ? n * 0.65 : n; };
     switch (e.st) {
-      case 'rest': {   // he comes on, a cat's walk, till he is in reach
-        F.face(e); if (d > 128) { step(e, F, e.face * 1.05); e.wk += 1.05; P('walk', Math.floor(e.wk / 9) % 8); } else P('idle', (e.t >> 3) % 4);
+      case 'rest': {   // he comes on, a cat's walk, till he is in reach (a planted paw goes back 52 px in six tenths of the cycle: 10.83 a frame)
+        F.face(e); if (d > 128) { step(e, F, e.face * 1.05); e.wk += 1.05; P('walk', Math.floor(e.wk / 10.83) % 8); } else P('idle', (e.t >> 3) % 4);
         if (tm > e.rest) { e.n2++; const up = p.y < e.fl - 50, k = e.n2 === 2 || (e.n2 > 5 && e.n2 % 5 === 0) ? 'charge' : up ? pick(e, ['bound', 'charge', 'bound', 'breath']) : d < 180 ? pick(e, ['rake', 'sweep', 'breath', 'rake', 'bound']) : pick(e, ['bound', 'charge', 'breath']); e.last = k; go(e, k); if (k === 'charge') F.telegraph(e, 'heavy', 34, { hold: false }); }
         break; }
       case 'rake': { const [f, q, end] = seq(RAKE, tm - 1); P('rake', f); if (f < 1) F.face(e); if (f === 1 && q === 2) F.telegraph(e, 'glint', 6, { hold: false }); if (f === 1 && d > 120) step(e, F, e.face * 1.2);

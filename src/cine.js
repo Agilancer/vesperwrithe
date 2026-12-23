@@ -23,17 +23,20 @@ const INK = '#04030c', BAR = 16;
 export const STRAKER = { name: 'STRAKER', voice: 'S', col: '#ecebd2', rule: '#8a4fd0', dim: '#c995ff', at: () => [G.player.x, G.player.y - 62], head: () => [G.player.x - 11, G.player.y - 60, 22, 24] };
 export const VELSCOUR = { name: 'LORD VELSCOUR', col: '#ee7a55', hot: '#ffb38f', rule: '#a81d2b', rule2: '#ee7a55', dim: '#d2433a', small: '#b8605a' };
 
+let OUT = 0;   // the bars, going: they draw off as play takes over, and the view comes up with them (it may have stood on the lower one)
+export function filmOut() { if (OUT <= 0) return; OUT = Math.max(0, OUT - 0.06); G.cam.y = Math.min(G.cam.y, Math.max(0, G.rh - G.wh) + Math.floor(OUT * BAR) / G.view.k); }
+export function drawOut(ctx) { const b = Math.ceil(OUT * BAR); if (b > 0) { ctx.fillStyle = INK; ctx.fillRect(0, 0, G.vw, b); ctx.fillRect(0, G.vh - b, G.vw, b); } }
 export function film(steps, o = {}) {
   G.close = !!o.close;
   const p = G.player; if (p) { p.atk = null; p.vx = 0; }
-  G.cine = { film: true, steps, o, cast: { S: STRAKER, ...(o.cast || {}) }, i: 0, t: 0, T: 0, bars: 0, say: null, held: {}, dark: 0, last: null };
+  G.cine = { film: true, steps, o, cast: { S: STRAKER, ...(o.cast || {}) }, i: 0, t: 0, T: 0, bars: OUT, say: null, held: {}, dark: 0, last: null };
   for (const a of ['jump', 'attack', 'attack2', 'dash', 'menu']) G.cine.held[a] = true;   // what is still held from the fight is not an answer
-  G.msg = null; G.banner = null; G.prompt = null; duck(o.duck ?? 0.3, 1.2); return G.cine;
+  OUT = 0; G.msg = null; G.banner = null; G.prompt = null; duck(o.duck ?? 0.3, 1.2); return G.cine;
 }
 const step = (C) => { let s = C.steps[C.i]; if (typeof s === 'function') s = C.steps[C.i] = s(C); return s; };
 const next = (C) => { C.i++; C.t = 0; };
 const fresh = (C, a) => { const h = rawHeld(a), was = C.held[a]; C.held[a] = h; return h && !was; };
-const stop = (C) => { if (G.cine === C) G.cine = null; G.close = false; force(null); duck(1, 1.5); if (C.o.end) C.o.end(C); };
+const stop = (C) => { if (G.cine === C) { G.cine = null; OUT = C.bars; } G.close = false; force(null); duck(1, 1.5); if (C.o.end) C.o.end(C); };
 const hush = (C) => { const S = C.say; if (S) { const w = C.cast[S.who]; if (w && w.jaw) w.jaw(0); if (S.o.off) S.o.off(C); } C.say = null; };
 
 export function filmTick() {
