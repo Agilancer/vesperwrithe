@@ -214,6 +214,7 @@ const ROOM = {
   // The Mill Race: the overflow turns a waterwheel down here. He comes down from the valve house onto the miller's floor; a stair
   // folds down beside the wheel to the tail race sunk under it, and on to the culvert. A lure angler in the race, the first of them.
   aqueduct_38(r, K) {
+    beyond(r, { also: ['aq_wheel'] });   // the great wheel, turning (tools/art/castle/aqueduct_wheel.mjs)
     K.air(1, 2, 38, 47).solid(1, 23, 22, 24).solid(35, 35, 38, 36); turn(K, 10, 1); flight(K, 34, 34, 12, -1); flight(K, 22, 47, 13, 1);
     canal(r, K, 4, 17, 48);
     K.candles(23, 7, 20); K.candles(48, 26);

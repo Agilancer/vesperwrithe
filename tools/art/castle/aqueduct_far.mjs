@@ -9,6 +9,7 @@ import { IR } from '../mason.mjs';
 import { blank } from '../town_sky.mjs';
 import { ARMS, PHOBOS, BOSSES_2 as B2 } from '../palette.mjs';
 import { seam } from './church_far.mjs';
+import { millwheel } from './aqueduct_wheel.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, exp } = Math, W = 1280, mod = (a, b) => ((a % b) + b) % b, WR = E.water, SL = F.slate, FR = PHOBOS.frost, GL = E.glass, MB = E.marble;
 const m = (R, b, amp = 2) => ({ R, b, amp, tex: 'none' });
 const under = (cx, f, w, h) => { const r = w / 2, sp = f - h + r; return (x, y) => y < f && (y < sp ? hypot(x + 0.5 - cx, y + 0.5 - sp) < r : abs(x + 0.5 - cx) < r); };
@@ -69,4 +70,4 @@ export function gorge() { const H = 330, P = blank(W, H), K = new Town(P, 0, 0, 
   K.put('back', { moon: 1 }); const I = P.back; falls(I, 599, y0 + 2, H - 34, 11, [WR[3], FR[4], FR[5]], 4); falls(I, 612, y0 + 40, H - 34, 5, [WR[3], FR[3], FR[4]], 6); mist(I, 604, H - 30, 64, [SL[3], FR[4]], 3); mist(I, 600, H - 26, 110, [SL[2], SL[3]], 5);
   // firs along the rock
   for (let i = 0; i < 74; i++) { const x = floor(hash(i, 21) * W), y = round(bank(x)) + 2, h = 9 + floor(hash(i, 22) * 13); if (bank(x) > H - 34) continue; for (let j = 0; j < h; j++) { const w = 0.6 + (j / h) * 3.6 * (0.6 + 0.4 * ((j % 4) / 3)); for (let a = -ceil(w); a <= w; a++) I.px(mod(x + a, W), y - h + j, E.leaf[a > w - 1.4 ? 2 : 1]); } } return I; }
-export const WATERS = { aq_far: () => seam(far()), aq_near: () => seam(near()), aq_peaks: () => seam(peaks()), aq_gorge: () => seam(gorge()) };
+export const WATERS = { aq_far: () => seam(far()), aq_near: () => seam(near()), aq_peaks: () => seam(peaks()), aq_gorge: () => seam(gorge()), aq_wheel: millwheel };   // (the last is no strip: the Mill Race's wheel, picture by picture)

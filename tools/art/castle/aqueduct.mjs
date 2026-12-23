@@ -11,6 +11,8 @@ import { flyer } from './marble.mjs';
 import * as C from './cellars.mjs';
 import * as L from './labwork.mjs';
 import * as W from './waterwork.mjs';
+import * as S from '../phobos/shipwork.mjs';
+import { statueKnight, stand } from '../panels/_statue.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math;
 const more = (B, f) => (B.more ||= []).push(f), cold = (P, x, y, r, k = 1.1, o = {}) => P.lamps.push({ x, y, z: 60, r, k, key: 3, rake: 1, free: 1, ...o });
 const fin = (B, air = {}, o = {}) => { const { P } = B, r = B.r; B.back(); (o.after || (() => {}))(P.back); B.masonry(); litEdges(P, r); W.drown(P, r); return B.done({ air, ...o.done }); };
@@ -47,7 +49,7 @@ const ROOM = {
     W.blocks(K, (x, y) => x >= 1008 && x < 1264 && y >= f && y < 420, [1008, f, 1264, 420], { z: -4 }); W.arcade(K, [16, 208, 400, 592, 784, 976, 1264], g, { top: 400, spring: 640, crown: 548, back: (i) => (i === 0 || i === 1 || i === 3 ? (q, n, In, b) => W.blocks(K, In, b, { mt: HWD, z: -30 }) : 'open'), half: 0 }); W.cornice(K, 16, 1264, 470, { z: -1 });
     for (const x of [112, 304]) { C.drain(K, x, 640, 30, -10, {}); air.falls.push([x, 664, 773, 26, 'spring']); W.lime(K, x, 676, 30, 24, { z: -4 }); } W.tide(K, 40, 376, 716, g);
     W.main(K, [[640, 400], [640, 566], [900, 566], [900, 400]], 10, 4); W.hand(K, 770, 566, 15, 24); W.main(K, [[1120, 402], [1120, 760]], 8, 2, { off: 60 }); L.gauge(K, 700, 540, 8, 0.7, { z: 18 });
-    lamps(B, air, [[96, 200], [408, 200], [1008, 190], [528, 560], [830, 640]]);
+    lamps(B, air, [[96, 200], [420, 160], [1008, 190], [528, 560], [830, 640]]);
     stairs(B); return fin(B, air, { after: () => hang(P, [[256, 60, 40, 92], [1008, 60, 40, 92]].slice(0, 0)) }); },
 
   // ---------------------------------------------------------------- the Settling Tank: three falls and a still tank
@@ -62,7 +64,7 @@ const ROOM = {
     cold(P, 752, 300, 300, 1.2); cold(P, 1104, 300, 190, 1);
     works(B, [16, 176, 336, 496, 640, 864, 1008, 1200, 1264], f, { spring: 214, pw: [40, 40, 40, 44, 52, 52, 44, 40, 30], half: 8, tier: [[16, 176, 3], [176, 336, 3], [336, 496, 3], [496, 640, 2], [640, 864, 0.1], [864, 1008, 2], [1008, 1200, 3], [1200, 1264, 1]], back: (i) => (i === 4 ? 'dark' : i === 6 ? (q, n, In, b) => W.blocks(K, In, b, { mt: HWD, z: -30 }) : 'open') });
     W.sluice(K, 752, f, 172, 214, { z: 0, head: 118, jw: 26 }); for (const [x, y, w] of [[668, 216, 4], [837, 178, 5], [712, 352, 3]]) (air.falls ||= []).push([x, y, f, w, 'spring']); god(B, air, 1104, 176, 28, 326, 11, { z: -18 }); air.caustics = [[1034, 230, 140, 88, 2]];
-    lamps(B, air, [[96, 150], [430, 200], [560, 170], [944, 170], [1232, 160]]);
+    lamps(B, air, [[96, 150], [400, 160], [560, 170], [944, 170], [1232, 160]]);
     stairs(B); return fin(B, air); },
 
   // ---------------------------------------------------------------- the Channel Head: where the arcade's water is let in
@@ -78,9 +80,123 @@ const ROOM = {
   aqueduct_35(r) { const B = W.mason(r), { K, P } = B, f = 368, air = { drips: [[250, 34, 366], [430, 34, 366]], motes: [[180, 600, 90, 330, 9]], mist: [[230, 470, 352, 0.7]] };
     cold(P, 352, 290, 250, 1.4);
     const q = C.bow(256, 448, 214, 118); W.blocks(K, (x, y) => x >= 16 && x < 624 && y >= 32 && y < f && q.at(x, y)[0] > (y >= q.sp ? -1 : 8), [16, 32, 624, f], { z: -4 }); const q2 = W.reveal(K, q, 22, f, { z: -5 }), In = (x, y) => y < f && q2.at(x, y)[0] < 0, bx = [q2.a - 1, q2.cr - 1, q2.b + 1, f - 1]; K.erase(In, bx); K.opens.push([In, bx]); W.ring(K, q, { z: -2, w: 22, dw: 7, f });
-    W.grate(K, In, bx, -20); W.parapet(K, q2.a, q2.b, f, 18, -14); for (const x of [214, 490]) W.column(K, x, 100, f, 10, 4); W.cornice(K, 160, 624, 80, { z: 0 }); air.caustics = [[276, 150, 152, 190, 1]];
+    W.grate(K, In, bx, -20, { mt: W.GREEND, p: 17 }); W.parapet(K, q2.a, q2.b, f, 18, -14); for (const x of [214, 490]) W.column(K, x, 100, f, 10, 4); W.cornice(K, 160, 624, 80, { z: 0 }); 
     lamps(B, air, [[214, 210, { hook: -1 }], [556, 190]]); W.conduit(K, 500, 624, 232, { leaks: [[560, 26, 40]] });
     return fin(B, air); },
+
+  // ---------------------------------------------------------------- the High Arcade: the aqueduct itself, open to the gorge
+  aqueduct_2z(r) { const B = W.mason(r, { moon: 0.5 }), { K, P } = B, d = 240, f = 368, air = { drips: [[560, 124, 238], [1500, 124, 238]], motes: [[60, 2500, 40, 230, 26]] };
+    cold(P, 300, 60, 420, 0.95); cold(P, 1010, 120, 460, 1.05); cold(P, 1620, 60, 420, 1.1); cold(P, 2200, 80, 420, 1.3);
+    const small = (a, b, n) => W.arcade(K, Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n), 112, { top: 32, x0: a, x1: b, spring: 74, crown: 46, pw: 20, deep: 9, kerb: 10, vw: 8, vd: 3, vl: 9, z: -2, plinth: 0 });
+    // the lower tier: he walks its deck; the great arches in the middle go down to the shaft's hall
+    W.arcade(K, [16, 192], d, { top: 32, x0: 16, x1: 192, spring: 140, crown: 66, pw: [30, 40], kerb: 20 }); small(192, 768, 8); small(1264, 1776, 7); small(768, 1264, 7);
+    W.arcade(K, [192, 336, 480, 624, 768], d, { top: 130, x0: 192, x1: 768, spring: 186, crown: 142, pw: [40, 40, 40, 40, 52], kerb: 20, cap: 116 }); W.arcade(K, [1264, 1392, 1520, 1648, 1776], d, { top: 130, x0: 1264, x1: 1776, spring: 186, crown: 142, pw: [52, 40, 40, 40, 44], kerb: 20, cap: 116 });
+    W.arcade(K, [768, 1016, 1264], f, { top: 130, x0: 768, x1: 1264, spring: 250, crown: 146, pw: [52, 52, 52], vw: 18, vl: 15, kerb: 26, half: 0 }); W.column(K, 1016, 116, f, 11, 4);
+    W.arcade(K, [1776, 1936, 2096, 2288, 2416, 2544], d, { top: 32, x0: 1776, x1: 2544, spring: 140, crown: 62, pw: [44, 40, 40, 40, 40, 30], kerb: 20, half: 8, cap: 36 }); W.cornice(K, 192, 1776, 112, { z: -1 });
+    // under the deck: the reservoir's own arches, shut in stone
+    for (const [a, b, xs] of [[16, 768, [16, 80, 304, 528, 768]], [1264, 2544, [1264, 1424, 1648, 1872, 2096, 2320, 2544]]]) W.arcade(K, xs, f, { top: 256, x0: a, x1: b, spring: 316, crown: 284, pw: 40, back: () => 'wall', deep: 12, plinth: 0, kerb: 0 });
+    // the channel head's overflow, coming down by the grating onto the weir
+    more(B, (T) => { C.moss(T, 2060, 2210, 192, 9, 5); C.moss(T, 420, 660, d, 7, 6); C.moss(T, 1400, 1700, d, 9, 7); }); air.falls = [[2084, 32, 192, 13, 'spring'], [2112, 32, 192, 9, 'spring']];
+    W.gaugeBoard(K, 1016, 150, 226, 14); lamps(B, air, [[1016, 0]].slice(1));
+    stairs(B); return fin(B, air); },
+
+  // ---------------------------------------------------------------- the Overflow Shaft: what the arcade does not carry, falling through three storeys
+  aqueduct_34(r) { const B = W.mason(r), { K, P } = B, G = 1168, air = { drips: [[90, 34, 760], [520, 34, 636]], motes: [[40, 600, 60, 620, 14], [40, 600, 700, 1150, 12]], mist: [[170, 480, 1160, 0.8]] };
+    cold(P, 330, 150, 330, 1.35); cold(P, 330, 520, 300, 1.2); cold(P, 330, 960, 330, 1.35);
+    // the slot it falls in: one tall recess, floor to roof, a round head on it
+    const q = C.bow(222, 442, 150, 58), out = (x, y) => (y >= q.sp ? (x < q.a || x >= q.b ? 1 : -1) : q.at(x, y)[0]);
+    const xs = (side) => (side ? [442, 624] : [16, 222]), T = [[32, 232, 98], [252, 440, 0], [460, 640, 0], [660, 900, 0], [920, G, 0]];
+    T.forEach(([t, b], i) => { for (const s of [0, 1]) { const [x0, x1] = xs(s), open = [1, 0, 1, 0, 1][i] === s ? 'open' : 'wall'; W.arcade(K, [x0, x1], b, { top: t, x0, x1, in: (x, y) => i > 0 || out(x, y) > 6, spring: t + (b - t) * 0.46, crown: t + 24, pw: s ? [70, 40] : [40, 70], back: () => open, deep: 14, kerb: 22, plinth: i === 4 ? 1 : 0 }); if (i < 4) W.cornice(K, x0, x1, b, { z: -1 }); } });
+    W.blocks(K, (x, y) => x >= 222 && x < 442 && y >= 32 && y < G && out(x, y) < 0, [222, 32, 442, G], { z: -34, mt: HWD, seed: 9 }); W.reveal(K, { ...q, sp: q.sp }, 14, G, { z: -5 }); W.ring(K, q, { z: 0, w: 17, dw: 6, f: G, l: 15 });
+    K.after.push((I) => { W.sheet(I, 270, 394, 34, G + 4, { seed: 3, part: 0.5, dim: 0.17, rag: 16, long: 74 }); W.sheet(I, 304, 326, 34, 330, { seed: 5, part: 0.3, long: 90 }); W.sheet(I, 344, 356, 34, 820, { seed: 6, part: 0.5, long: 90 }); W.foam(I, 254, 410, G + 2, { seed: 2, h: 1.6 }); });
+    air.behind = [[332, 36, 640, 116, 'spring', 1], [332, 660, G, 116, 'spring', 1]]; for (const [y, w] of [[330, 26], [820, 30]]) { K.slab(quad(332 - w, y, w * 2, 9), HT, { z: -16, bev: 3, h: 4 }); more(B, (T2) => C.moss(T2, 332 - w, 332 + w, y, 6, y)); K.after.push((I) => W.foam(I, 332 - w - 4, 332 + w + 4, y + 2, { seed: y, h: 1.3 })); }
+    B.dusk && 0; for (const [x, y, L2] of [[121, 134, 'octopus'], [533, 350, 'trident'], [121, 560, 'ship'], [533, 790, 'crab'], [121, 1050, 'dolphin']]) { const w = L2 === 'trident' ? 36 : 68; W.mosaic(K, x - w / 2, y - 26, w, 52, [[L2, L2 === 'trident' ? 12 : L2 === 'dolphin' ? 12 : L2 === 'ship' ? 16 : 16, 12]], { z: -14, seed: x + y }); }
+    lamps(B, air, [[540, 560], [86, 688], [560, 1040]]);
+    stairs(B); return fin(B, air); },
+
+  // ---------------------------------------------------------------- the Valve House: mains, wheels and gauges, and a slab that has cracked
+  aqueduct_33(r) { const B = W.mason(r), { K, P } = B, f = 368, air = { drips: [[214, 236, 366], [330, 190, 300]], motes: [[40, 600, 130, 340, 8]] };
+    cold(P, 80, 250, 200, 1.05); cold(P, 570, 250, 200, 1.05);
+    W.arcade(K, [16, 152, 500, 624], f, { top: 112, x0: 16, x1: 624, spring: 226, crown: 160, pw: [30, 44, 44, 30], back: (i) => (i === 1 ? 'wall' : 'open'), deep: 16, skip: [1] }); W.course(K, 16, 624, 112, 8, { z: 6, mt: HTL });
+    // three mains across the wall and what goes up and down out of them
+    W.main(K, [[152, 176], [500, 176]], 15, 4, { p: 88, off: 40 }); W.main(K, [[176, 238], [176, 366]], 9, 8, { off: 40 }); W.main(K, [[152, 230], [500, 230]], 10, 2, { p: 66, off: 58 }); W.main(K, [[326, 114], [326, 300]], 11, 12, { off: 30, p: 120 }); W.main(K, [[454, 114], [454, 366]], 8, 10, { off: 150, p: 80 }); W.main(K, [[248, 178], [248, 366]], 7, 6, { off: 90 });
+    W.hand(K, 326, 252, 24, 28, { n: 6 }); W.hand(K, 248, 280, 13, 20, { a: 0.8 }); W.hand(K, 454, 206, 14, 24, { a: 0.1 }); W.hand(K, 176, 300, 14, 24); L.gauge(K, 214, 206, 11, 0.86, { z: 24 }); L.gauge(K, 392, 176, 13, 0.94, { z: 30 }); L.gauge(K, 420, 258, 8, 0.3, { z: 16 }); W.lime(K, 300, 246, 16, 26, { z: 14 }); W.lime(K, 420, 244, 22, 18, { z: 12 });
+    air.steam = [[392, 160, 10], [180, 226, 8]]; lamps(B, air, [[84, 180], [560, 180]]);
+    stairs(B); return fin(B, air); },
+
+  // ---------------------------------------------------------------- the Eel Weir: hurdles of withy across a cut, under the shaft's stair
+  aqueduct_36(r) { const B = W.mason(r), { K, P } = B, f = 368, air = { drips: [[430, 34, 366], [560, 34, 366]], motes: [[40, 600, 60, 340, 10]], mist: [[380, 580, 360, 0.7]] };
+    cold(P, 480, 270, 230, 1.35); cold(P, 90, 180, 170, 0.8);
+    W.arcade(K, [16, 180, 344, 612], f, { top: 124, x0: 16, x1: 624, spring: 250, crown: 176, pw: [36, 44, 44, 24], back: (i) => (i === 2 ? (q, n, In, b) => { W.blocks(K, In, b, { mt: HWD, z: -30 }); } : i ? 'open' : 'wall') }); W.blocks(K, (x, y) => x >= 16 && x < 624 && y >= 32 && y < 124, [16, 32, 624, 124], { z: -2 }); W.cornice(K, 16, 624, 124, { z: -1 });
+    C.drain(K, 478, 262, 42, -12, {}); air.falls = [[478, 292, 374, 40, 'spring', 2]]; W.lime(K, 440, 300, 22, 26, { z: -4 }); W.tide(K, 366, 600, 322, f);
+    // the weir: stakes, and withies woven through them; a gap with a basket trap set in it
+    const hurdle = (x0, x1, h) => { const n = round((x1 - x0) / 9); for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); K.timber(x, f + 16, x + (hash(i, x0) - 0.5) * 3, f - h - 4 - hash(i, 3) * 7, 3.4, S.PILE || WAL, { z: 10, wob: 0.4 }); } K.field([x0 - 2, f - h, x1 + 2, f + 14], (x, y) => x > x0 - 2 && x < x1 + 2, (x, y) => { const j = floor((y - f + h) / 4), u = (x - x0) / ((x1 - x0) / n); return 11 + 3.4 * cos(u * PI + j * PI) - 0.9 * abs(mod(y - f + h, 4) - 1.5); }, { R: S.ROPE, b: 2.1, amp: 2.8, tex: 'none' }, { t: (x, y) => (mod(y - f + h, 4) < 1 ? -1.5 : 0) + (hash(floor((y - f + h) / 4), x0) - 0.5) * 1.1 - clamp((y - f + h) / (h + 14)) * 0.6 }); }; hurdle(396, 450, 40); hurdle(506, 566, 44); S.pot(K, 462, f + 12, 34, 20, { z: 13 });
+    K.timber(372, 206, 596, 206, 5, WAL, { sq: 1, z: 8, wob: 0.2 }); for (const x of [396, 566]) S.net(K, x - 16, x + 22, 208, 34, {}); S.fishes(K, 430, 520, 208, { kind: 'cod', rail: false });
+    S.pot(K, 60, f, 30, 20, { z: 8 }); S.pot(K, 84, f, 26, 18, { z: 13 }); lamps(B, air, [[98, 210], [340, 220, { hook: 1 }]]);
+    stairs(B); return fin(B, air); },
+
+  // ---------------------------------------------------------------- the Mill Race: the wheel the overflow turns
+  aqueduct_38(r) { const B = W.mason(r), { K, P } = B, f = 368, g = 768, cx = 178, cy = 612, air = { drips: [[560, 34, 556], [420, 34, 500]], motes: [[40, 620, 50, 340, 10], [330, 620, 420, 740, 8]], mist: [[60, 300, 760, 0.9]] };
+    cold(P, 250, 500, 260, 1.3); cold(P, 520, 300, 230, 1); cold(P, 120, 180, 200, 0.9);
+    works(B, [16, 176, 336, 480, 624], f, { spring: 236, half: 0, tier: [[16, 176, 3], [176, 336, 3], [336, 480, 2], [480, 624, 2]], back: (i) => (i === 1 || i === 3 ? 'open' : 'wall') });
+    // the wheel's pit: one great arch over it, the shaft's bearing on its pier, the launder over its head
+    const q = C.bow(16, 344, 560, 420), In = (x, y) => y < g && q.at(x, y)[0] < 0; W.blocks(K, (x, y) => x >= 16 && x < 624 && y >= 400 && y < g && q.at(x, y)[0] > 5, [16, 400, 624, g], { z: -4 }); W.blocks(K, In, [16, 400, 344, g], { z: -40, mt: HWD, seed: 11 }); W.ring(K, q, { z: 0, w: 20, dw: 6, l: 16 }); W.tide(K, 16, 344, 640, g, 1.2);
+    W.arcade(K, [366, 500, 624], g, { top: 520, x0: 366, x1: 624, spring: 640, crown: 586, pw: [30, 40, 30], back: (i) => (i ? 'wall' : 'open') }); W.cornice(K, 366, 624, 508, { z: -1 });
+    air.turns = [[cx, cy, 'aq_wheel', 6, 18, 6]]; air.behind = [[cx + 62, 418, 500, 34, 'spring', 0], [cx + 118, 520, 762, 9, 'spring'], [cx + 92, 610, 762, 7, 'spring']];
+    W.main(K, [[624, 442], [420, 442], [420, 510]].slice(0, 2), 11, 4); W.hand(K, 520, 442, 16, 24); lamps(B, air, [[94, 212], [440, 180], [554, 602]]);
+    stairs(B); return fin(B, air); },
+
+  // ---------------------------------------------------------------- the Great Cistern: two storeys on their columns, the bridge down
+  aqueduct_37(r) { const B = W.mason(r), { K, P } = B, d = 368, g = 768, air = { drips: [[660, 60, 416], [1000, 60, 416], [1160, 60, 416], [1420, 60, 366]], motes: [[40, 820, 60, 340, 16], [840, 1260, 60, 420, 14], [1280, 1880, 60, 340, 14]] };
+    cold(P, 1040, 180, 470, 1.5, { z: 90 }); cold(P, 330, 220, 330, 1); cold(P, 1690, 240, 300, 1); cold(P, 1040, 500, 300, 1.2);
+    // the hall over the water: the great order, the tall arches going off into the dark, a gallery of small ones over them; the middle bay goes down to the water
+    const top = (a, b, L, o = {}) => works(B, L, d, { x0: a, x1: b, spring: 226, crown: 146, pw: 46, half: 9, ...o });
+    top(16, 768, [16, 208, 400, 592, 768], { tier: [[16, 208, 3], [208, 400, 3], [400, 592, 'mosaic', { w: 152, L: [['crab', 8, 14], ['fish', 48, 20], ['ship', 72, 10], ['fish', 120, 20, 1]] }], [592, 768, 3]], back: (i) => (i === 2 ? (q, n, In, b) => W.blocks(K, In, b, { mt: HWD, z: -30 }) : 'open') });
+    top(1312, 1904, [1312, 1504, 1696, 1904], { tier: [[1312, 1504, 3], [1504, 1696, 'mosaic', { w: 152, L: [['fish', 8, 20], ['octopus', 44, 11], ['trident', 86, 11], ['crab', 112, 14]] }], [1696, 1904, 3]], back: (i) => (i === 1 ? (q, n, In, b) => W.blocks(K, In, b, { mt: HWD, z: -30 }) : 'open') });
+    god(B, air, 496, 206, 32, 0, 0, { z: -18 }); god(B, air, 1600, 206, 32, 0, 0, { z: -18 }); for (const x of [496, 1600]) { W.shell(K, x, 316, 74, { z: 0 }); air.falls ||= []; air.falls.push([x, 226, 313, 11, 'spring'], [x - 26, 322, 364, 4, 'spring'], [x + 26, 322, 364, 4, 'spring']); W.course(K, x - 52, x + 52, d - 9, 9, { z: 18, mt: HTL }); }
+    // the middle: one arch the whole height of the hall, and the moon straight down through it
+    W.arcade(K, [768, 1312], g, { top: 32, x0: 768, x1: 1312, spring: 300, crown: 74, pw: [72, 72], deep: 22, vw: 26, vd: 9, vl: 18, z: -4, kerb: 0, plinth: 0, back: 'open' && (() => 'open') }); for (const x of [790, 1290]) W.column(K, x, 60, 400, 12, 4, { foot: true }); air.beams = [[1090, 40, 430, 120, 4, 0.34], [960, 40, 430, 60, 2, 0.34]];
+    // under the bridge: its piers, the bays between them, all of it drowned
+    W.arcade(K, [16, 416, 800], g, { top: 384, x0: 16, x1: 768, spring: 560, crown: 420, pw: [40, 60, 60], deep: 18, kerb: 0, back: () => 'wall', vw: 18, vl: 16 }); W.arcade(K, [1312, 1536], g, { top: 384, x0: 1312, x1: 1536, spring: 540, crown: 430, pw: [60, 60], deep: 18, kerb: 0, back: () => 'wall', vw: 18, vl: 16 });
+    W.arcade(K, [1568, 1736, 1904], 640, { top: 392, x0: 1568, x1: 1904, spring: 520, crown: 446, pw: 40, back: (i) => (i ? 'wall' : 'open'), half: 8, cap: 396 });
+    // the barge that brought the span down with it, her ribs and her keel on the heap
+    const hx = 846, hy = 526; K.timber(hx, hy - 2, hx + 210, hy - 8, 7, WAL, { sq: 1, z: 6, wob: 0.3 }); for (let i = 0; i < 9; i++) { const x = hx + 14 + i * 22, h = 24 + 30 * sin(((i + 0.7) / 9.4) * PI) * (hash(i, 5) < 0.2 ? 0.45 : 1); let px = x, py = hy - 6; for (let k = 1; k <= 5; k++) { const v = k / 5, X = x - 9 * v * v + 5 * v, Y = hy - 6 - h * v; K.timber(px, py, X, Y, 5 - v * 1.6, i % 3 ? WAL : WALD, { z: 9 - (i % 2) * 3, wob: 0 }); px = X; py = Y; } } K.timber(hx + 4, hy - 26, hx + 150, hy - 36, 4, WALD, { z: 12, wob: 0.6 });
+    more(B, (T) => { C.moss(T, 20, 760, d, 11, 3); C.moss(T, 1240, 1500, d, 7, 4); for (const x of [896, 1008, 1120]) C.moss(T, x, x + 48, 400, 4, x); }); lamps(B, air, [[112, 0]].slice(1));
+    lamps(B, air, [[304, 166], [688, 190], [1408, 190], [1646, 482]]);
+    stairs(B); return fin(B, air); },
+
+  // ---------------------------------------------------------------- the Drowned Well: the crane's landing, and the face at the bottom of it
+  aqueduct_39(r) { const B = W.mason(r), { K, P } = B, f = 368, g = 1168, air = { drips: [[120, 34, 416], [250, 34, 416]], motes: [[40, 620, 60, 400, 14]] };
+    cold(P, 170, 200, 330, 1.45); cold(P, 520, 230, 200, 0.8); cold(P, 300, 940, 330, 1.2);
+    works(B, [16, 344, 484, 624], f, { spring: 226, crown: 150, pw: [36, 52, 40, 36], half: 0, tier: [[16, 344, 5], [344, 484, 2], [484, 624, 2]], back: (i) => (i ? 'open' : 'dark'), skip: [0] });
+    // the well's own side: a ring of long stones to every four courses, a rung let in up the middle
+    for (let y = 124; y < g; y += 88) W.course(K, 16, y < f ? 330 : 624, y, 9, { z: -30, mt: HT, w: 40, t: -0.2 }); W.blocks(K, (x, y) => x >= 16 && x < 344 && y >= 124 && y < f + 50, [16, 124, 344, f + 50], { z: -36, mt: HWD, seed: 4 });
+    // the crane
+    const X = W.hoist(K, 400, f, 178, -196, 372); W.bucket(K, X, 372, 34, 28); W.windlass(K, 474, f, 46, { z: 10 }); S.hawser(K, 452, 340, 402, 200, 0, 2); C.lamp && lamps(B, air, [[560, 190]]);
+    // drowned: niches, and the old river god that the water has come up over
+    W.arcade(K, [170, 420, 624], 656, { top: 420, x0: 170, x1: 624, spring: 550, crown: 470, pw: 50, back: () => 'wall', kerb: 0, deep: 16 }); W.roundel(K, 420, 880, 126, -26); W.godFace(K, 420, 846, 92, { z: -14, b: 4.6 }); W.course(K, 240, 624, 1040, 12, { z: -10, mt: HTL }); W.arcade(K, [240, 366, 494, 624], g, { top: 1052, x0: 240, x1: 624, spring: 1120, crown: 1076, pw: 30, back: () => 'wall', kerb: 0, deep: 12 });
+    stairs(B); return fin(B, air); },
+
+  // ---------------------------------------------------------------- the Lock: two pounds, and the wall that comes down between them
+  aqueduct_3a(r) { const B = W.mason(r), { K, P } = B, f = 368, air = { drips: [[470, 60, 300], [820, 60, 300]], motes: [[60, 580, 60, 300, 12], [650, 1220, 60, 300, 12]] };
+    cold(P, 470, 220, 300, 1.3); cold(P, 780, 220, 300, 1.3);
+    works(B, [16, 176, 352, 592], f, { x1: 592, spring: 210, crown: 146, pw: [36, 44, 44, 20], half: 9, tier: [[16, 176, 3], [176, 352, 3], [352, 592, 4]], back: (i) => (i === 2 ? 'dark' : 'open') }); works(B, [656, 896, 1072, 1264], f, { x0: 656, spring: 210, crown: 146, pw: [20, 44, 44, 36], half: 9, tier: [[656, 896, 4], [896, 1072, 3], [1072, 1264, 3]], back: (i) => (i === 0 ? 'dark' : i === 2 ? 'wall' : 'open') });
+    // either pound's paddle gate, hung in its arch over its own water
+    W.sluice(K, 474, f, 128, 176, { z: -10, head: 130, jw: 18 }); W.sluice(K, 774, f, 128, 150, { z: -10, head: 130, jw: 18, up: 30 }); for (const [x, y, w] of [[404, 232, 4], [846, 210, 5], [774, 336, 60]].slice(0, 2)) (air.falls ||= []).push([x, y, 304, w, 'spring']);
+    more(B, (T) => { W.gaugeBoard(T, 624, 150, 268, 9); T.slab(quad(604, 120, 40, 8), HTL, { z: 12, bev: 2 }); C.moss(T, 596, 652, 300, 6, 4); }); air.caustics = [[372, 200, 200, 104, 2], [676, 200, 200, 104, 2]];
+    lamps(B, air, [[222, 170], [1042, 146], [1168, 160]]);
+    stairs(B); return fin(B, air); },
+
+  // ---------------------------------------------------------------- the Pump Cistern: the beam engine over its tank
+  aqueduct_3b(r) { const B = W.mason(r), { K, P } = B, g = 768, air = { drips: [[60, 60, 654], [560, 60, 366]], motes: [[40, 620, 60, 640, 16]] };
+    cold(P, 150, 560, 260, 1.3); cold(P, 420, 160, 330, 1.2); cold(P, 560, 640, 200, 0.8);
+    works(B, [16, 168, 320, 472, 624], 332, { spring: 206, crown: 142, pw: 38, half: 0, back: (i) => (i % 2 ? 'open' : 'wall') }); W.arcade(K, [16, 232, 424, 624], g, { top: 352, x0: 16, x1: 624, spring: 560, crown: 420, pw: [36, 50, 50, 36], half: 0, back: (i) => (i === 1 ? 'open' : 'wall'), deep: 18 }); W.cornice(K, 16, 624, 332, { z: -1 });
+    // the engine: two iron-bound columns, the entablature, the great beam on its trunnion; the pump rod down into the tank, the cylinder on the landing's other end
+    const ex = 206, ey = 262, by = (x) => ey + (x - ex) * 0.12; for (const s of [-1, 1]) { W.column(K, ex + s * 34, 300, 640, 12, 14, { mt: W.GREENED }); } K.slab(quad(ex - 62, 290, 124, 14), W.BRONZE, { z: 22, bev: 2.4, h: 4 }); K.slab(quad(ex - 54, 640, 108, 16), HT, { z: 20, bev: 2.6, h: 4 }); W.bolts(K, ex - 54, ex + 54, 297, 18, 28);
+    K.field([40, 200, 380, 330], (x, y) => { const u = (x + 0.5 - ex) / 150, c = by(x); return abs(u) < 1 && abs(y + 0.5 - c) < 9 + 17 * sqrt(1 - u * u); }, (x, y) => { const u = (x + 0.5 - ex) / 150, h = 9 + 17 * sqrt(max(0, 1 - u * u)), v = abs(y + 0.5 - by(x)) / h; return 34 + (v > 0.74 ? 3.4 : 0) - (v > 0.7 && v < 0.76 ? 1.4 : 0) + (abs(y + 0.5 - by(x)) < 2.4 ? 2.4 : 0); }, { ...IRO, b: 2.7, amp: 3.4 }, {}); for (const s of [-1, 1]) W.bolt(K, ex + s * 138, by(ex + s * 138), 38, 6); K.slab(disc(ex, by(ex), 17), W.BRONZE, { box: box(ex, by(ex), 20), z: 38, bev: 4, h: 6 }); W.bolt(K, ex, by(ex), 46, 6, IRO);
+    const px = ex - 138, cx = ex + 138; W.turnY(K, px, by(px) + 4, 700, 7, IRO, 34, 0); for (const y of [360, 470, 580]) K.slab(quad(px - 7, y, 14, 8), W.BRONZE, { z: 38, bev: 1.6 }); W.turnY(K, cx, by(cx) + 4, 430, 6, IRO, 34, 0.4); W.turnY(K, cx, 428, 576, 58, W.BRONZE, 4, 0); for (const y of [424, 500, 566]) { K.field([cx - 34, y, cx + 34, y + 9], (x, yy) => abs(x + 0.5 - cx) < 33, (x) => 8 + sqrt(max(0, 33 ** 2 - (x + 0.5 - cx) ** 2)), W.BRONZE, {}); W.bolts(K, cx - 26, cx + 26, y + 4.5, 13, 42); } W.main(K, [[cx + 29, 540], [cx + 96, 540], [cx + 96, 420]].slice(0, 2), 7, 2); L.gauge(K, cx, 470, 9, 0.2, { z: 40 }); W.hand(K, cx + 62, 540, 12, 16);
+    lamps(B, air, [[250, 0]].slice(1)); lamps(B, air, [[96, 150], [470, 200], [440, 588]]);
+    stairs(B); return fin(B, air); },
 };
 export const has = (r) => !!ROOM[r.id];
 export const paint = (r) => { cutFrom('aqua'); return ROOM[r.id](r); };

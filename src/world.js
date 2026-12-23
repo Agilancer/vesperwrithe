@@ -83,7 +83,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 // ground isn't bare for a frame when he arrives
 export function prefetchRoom(id) { const t = ROOMS[id]; if (!t) return; if (t.gen) t.at(0, 0); if (wholeOf(id)) { needRoom(id); need('townair'); skiesOf(t).forEach(needSky); return; } if (!t.gen) return; if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
 // the far country's pictures a room of the Gallowswood is seen against (src/woods.js wsky, wfore)
-const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s].filter(Boolean) : ((r && r.far) || []).map((l) => l.s));
+const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s, ...(r.wsky.also || [])].filter(Boolean) : ((r && r.far) || []).map((l) => l.s));
 
 export function enterRoom(id) {
   sweepKit(); trimArt(); dropSheets(); dropNet(); if (!ROOMS[id]?.dark) dropGloom();   // what the rooms behind him were painted from is let go before this one's is asked for (docs/MEMORY.md)
