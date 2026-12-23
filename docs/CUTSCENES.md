@@ -202,7 +202,7 @@ the letter Pomfret cannot find the moment for; nobody went ahead of him, at the 
 | `w_keys` | oubliette | **Jory Tallis**: ninety-four keys, and the ninety-fifth lock |
 | `w_sing` | aqueduct | **Ondine**, who does not sing |
 | `w_verse` | ossuary | **Corin**, who has been playing since supper, because they stand still while he plays |
-| `w_hunters` | menagerie, behind the Chimera | **Nell and Harke** find it dead already. Straker says that it was somebody with an axe |
+| `w_hunters` | menagerie, behind the Chimera | **Nell and Harke** find it dead already (it lies there: the boss's own painter, `SLAIN` in `packs/castlefolk.mjs`). Straker says that it was somebody with an axe |
 | `w_supper` | the Stacks, by the fire | **Tallis, Pip and Ondine** at table, and a fourth bowl. It heals him (`give`) |
 
 Most of them are still there afterwards and have a word for him as he goes by (`stay`), until something in the tale moves them on (`until`).
@@ -238,7 +238,7 @@ A lord may be spoken to on his own ground before he wakes. Each is said once; af
 | Scene | Where | Who, and what it is |
 | --- | --- | --- |
 | `l_caldris` | the Gate of Phobos | **Caldris, the Red Vow**, the big red knight. He swore that a drawbridge would never fall, and he has been kneeling since |
-| `l_warden` | the Grand Entrance | **The Gatewarden**: nobody comes through his gate. It is behind Straker. The word was "open" |
+| `l_warden` | the Grand Entrance | **The Gatewarden**: nobody comes through his gate. It is behind Straker. It was opened for him, for the draught |
 | `l_hermit` | the Wharf | **The Slough Hermit**: nobody is in |
 | `l_provost` | the Tanners | **The Lantern Provost**: a curfew until dawn, in a city that has none |
 | `l_duke` | Dukes' Redoubt | **Duke Ormolu**, Peregrine's father, who paid not to be dead |
@@ -265,13 +265,14 @@ of everybody, go `with` somebody (Osric's visor), or be `fix`ed to the room whic
 **A lord on the stage**: `{ lord: 1, tall, wide, dx, as, name }` in `who` (and `part`, `pre` for one of two or three: the Twins, the Heralds). The scene
 must be `flat`. He is held asleep (`e.held`) until it is over, his arena's bars with him; then there is a breath (`breath`, 40 ticks; the Twins' is longer, for
 Straker is between them) and he wakes as he always did, but for the line he would have said (`lordTick`, `lordRest`, `unhold`). Strike him, or go past him, and it
-is a fight at once. `tall` is where his slip hangs; one whose head is near the top of the view has `side` and `top` instead, and the camera goes up to him
-when he speaks. Clips that only make sense in the fight (an entrance, a visor shutting) do not run while he talks. `tools/lord_atlas.mjs` tells the checker his clips.
+is a fight at once. `tall` is where his slip hangs; one whose head is near the top of the view has `side` (his slip hangs beside his mouth) and `top` (how much of him is to
+be seen), and the view stands as high as it may with the floor still in it, and never moves for whoever is speaking (`lifted`). Clips that only make sense in the fight (an entrance, a visor shutting) do not run while he talks. `tools/lord_atlas.mjs` tells the checker his clips.
 
 **New on the stage since**: a prop may be several pictures (`pics`, `per`; `step: 1` only while it walks; `turns: 1` turns with it: the goose); `K.pics(k, list, per)`
 changes them; `K.strike()` has Straker really swing his own sword; `K.rest(k, clip)` leaves somebody at a clip (Corin at his lute); `glow: 1` for a dark room, where
-the machine and he light a pool round themselves. The things made for these scenes (the poster, the boots, the stone, the wig, the chess table, the vases, the
-swan, the goose, the supper, the sack, the toll booth) are painted by `tools/art/scene_props.mjs` into `sceneprops`.
+the machine and he light a pool round themselves; `K.sit()` (Straker on a low stool, `K.sit(0)` up again); `K.spray()` (the head sneezes: red light, in drops);
+`K.shiver(k, n)` (a lord shakes where he stands); `K.view(dx)` turns the view to something that is spoken of (the drawbridge) and back; `lean` on a scene is Straker's own slip's. The things made for these scenes (the poster and its bare board, the titles, the boots, the stone and its
+grave, the wig, the chess table, the vases, the swan, the goose, the supper, the sack, the toll booth, and what is handed over: a coin, a button, a crust, a candlestick) are painted by `tools/art/scene_props.mjs` into `sceneprops`.
 
 **What is spoken of must be seen**, and be clear of the slip that speaks of it: `lean` on a line (0 to 1) says how much of its slip hangs on Straker's
 side of the speaker. Nobody stands in anybody, alive or dead; a machine stands clear of the room's candelabra; and look from the west and from the east.
