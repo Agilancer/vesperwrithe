@@ -1,4 +1,4 @@
-// The Throne Spire of Castle Velscour (src/areas/spire.js), every room but the last painted whole on the mason
+// The Throne Spire of Castle Velscour (src/areas/spire.js), every room painted whole on the mason
 // (tools/art/mason.mjs) with its own pieces (spirework.mjs).
 import * as S2 from './spireparts.mjs';
 import { bookcase, caseLadder, readDesk, readingLamp } from './books.mjs';
@@ -8,6 +8,7 @@ import { FB, blind, hoop, runner, dress, leave, front, kingHead, KING, TRIMB, WA
 import { shield } from '../heraldry.mjs';
 import { armsRack } from '../phobos/barbican.mjs';
 import { tomb, effigy } from '../phobos/graveyard.mjs';
+import { throneRoom } from './throneroom.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, f = 368;
 const face = (B, ...a) => (B.faces ||= []).push((G) => front(G, ...a));   // (a raised floor's front is on the layer he walks on)
 // (STRUNG=1: name every flame that stands on a flight)
@@ -198,7 +199,7 @@ const blackLibrary = cell({ floor: 'state' }, (B, K, P, t) => { bookcase(K, 24, 
 const reliquary = cell({ floor: 'state' }, (B, K, P, t) => { dado(K, 16, 624, f, 54); let k = 0; for (const y of [176, f - 60]) for (const x of [252, 330, 408, 486, 564]) S2.crownCase(K, x, y, 50, 86, k++, { grille: k % 2 === 0 }); storm(K, 74, f - 62, 40, 180); pier(K, 206, 34, f, { w: 18 }); for (const x of [291, 447]) sconce(K, x, 206, { r: 130 }); branch(K, 206, f, 96); branch(K, 606, f, 96); P.lamps.push({ x: 408, y: 120, z: 60, r: 220, k: 0.9, key: 1, free: 1 }); }, { motes: [[230, 600, 80, 340, 9]] });
 const lantern = cell({ floor: 'state', plat: 'stone' }, (B, K, P, t) => { dado(K, 16, 624, f, 54); for (const x of [98, 542]) storm(K, x, f - 62, 132, 236, { n: 3, border: 1, r: 260, story: x }); storm(K, 320, 190, 96, 138, { n: 3, border: 1, r: 220 }); niche(K, 320, f, 58, 122, { b: 2.2 }); for (const x of [209, 431]) pier(K, x, 34, f, { w: 22 }); for (const x of [209, 431]) { branch(K, x, f, 96); sconce(K, x, 206, { z: 30, r: 130 }); } B.last = (Q) => standStatue(Q.back, king({ stance: 'sword', mat: 'bronze', crest: 'crown', seed: 93, H: 84 }), 320, f, { sx: 5, sy: 3 }); }, { motes: [[260, 380, 80, 220, 8]] });
 
-export const ROOM = { spire_9n: vest, spire_9o: processional, spire_9p: stairHead, spire_9q: bellStair, spire_9r: guardGallery, spire_9s: sealFloor, spire_9t: bellRoom, spire_9u: crownWalk, spire_9v: antechamber, spire_9w: newel, spire_9x: chapel, spire_9y: regaliaStair, spire_9z: guardsDescent, spire_a0: audience, spire_a1: crypt, spire_a2: buttress, spire_a4: relicCell, spire_dn: way(91, ['jet', 'iron']), spire_do: way(95), spire_dp: font(0), spire_dq: font(1), spire_s1: blackLibrary, spire_s2: reliquary, spire_s3: lantern };
+export const ROOM = { spire_9n: vest, spire_9o: processional, spire_9p: stairHead, spire_9q: bellStair, spire_9r: guardGallery, spire_9s: sealFloor, spire_9t: bellRoom, spire_9u: crownWalk, spire_9v: antechamber, spire_9w: newel, spire_9x: chapel, spire_9y: regaliaStair, spire_9z: guardsDescent, spire_a0: audience, spire_a1: crypt, spire_a2: buttress, spire_a4: relicCell, spire_dn: way(91, ['jet', 'iron']), spire_do: way(95), spire_dp: font(0), spire_dq: font(1), spire_s1: blackLibrary, spire_s2: reliquary, spire_s3: lantern, spire_a3: throneRoom };
 export const has = (r) => !!ROOM[r.id];
 export const paint = (r) => ROOM[r.id](r);
 export { face, fin, lineOver, clearOf, free, own, W, altar, stalls, votive };   // (the castle's other areas use them too)

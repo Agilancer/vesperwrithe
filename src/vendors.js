@@ -11,7 +11,7 @@ export const VENDORS = {
   garrick: { name: 'Garrick Ironhand', title: 'Weaponsmith', he: 'HE',
     stock: [{ kind: 'weapon', type: ['sword', 'sabre', 'rapier'], tierMax: T, n: 4 }, { kind: 'weapon', type: ['dagger', 'knife', 'spear'], tierMax: T, n: 3 }, { kind: 'weapon', type: ['bow', 'crossbow'], tierMax: T, n: 2 }],
     say: { hello: ['STEEL FOR THE SLAUGHTER. PICK YOUR POISON: EDGES, HAFTS OR BOWS.', 'EVERY EDGE HERE I PUT ON MYSELF.'], bought: ['KEEP IT OILED.', 'POINT GOES IN THE DEAD END.'], sold: ['I WILL GRIND THE NICKS OUT.'], poor: ['STEEL COSTS. COME BACK HEAVIER.'] } },
-  stevie: { name: 'Stevie the Stronger', title: 'Armourer', he: 'HE',
+  stevie: { name: 'Stevie the Stronger', title: 'Armourer', he: 'SHE',
     stock: [{ kind: 'helm', tierMax: T, n: 3 }, { kind: 'armour', tierMax: T, n: 3 }, { kind: 'boots', tierMax: T, n: 2 }],
     say: { hello: ['THE DEAD HIT HARD DOWN THERE. WEAR SOMETHING THICKER THAN HOPE.', 'IT FITS. IT ALL FITS, IF YOU BELIEVE.'], bought: ['THAT WILL TURN A CLAW.', 'STAND UP STRAIGHT IN IT.'], sold: ['DENTED. I CAN WORK WITH DENTED.'], poor: ['NOT ENOUGH. NOT EVEN FOR THE GREAVES.'] } },
   homunculus: { name: 'Homunculus the Proud', title: 'Blacksmith', he: 'HE',

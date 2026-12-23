@@ -1,13 +1,13 @@
 // What stands behind Bellmourn: its hill of roofs with the minster over them, and the backs of the nearer houses. Cut in the
 // same relief as the streets (town_light.mjs), in the night's own colours, paler the farther off. The night, the moon, its
 // clouds and the far country are the Gallowswood's (woods_sky.mjs), so the road runs out of the gate under one sky.
-import { Town, ST, OAK, GD, SLATE, E, hash, rng, vnoise, lerp, Img } from './town_light.mjs';
+import { SUN, Town, ST, OAK, GD, SLATE, E, hash, rng, vnoise, lerp, Img } from './town_light.mjs';
 import { inRect } from './town_build.mjs';
 import { rect as quad, disc } from './woods_works.mjs';
 const { sin, abs, max, min, floor, ceil, round, PI } = Math, SKY = E.sky, FL = E.flame;
 export const stuff = (R, b, amp = 2.4) => ({ R, b, amp, tex: 'none' }); export const tone = (a, wall, roof) => ({ wall: stuff(a, wall), roof: stuff(a, roof, 2.8), wood: stuff(a, wall - 1.3, 1), trim: stuff(a, roof + 0.6, 2.4) });
-const T0 = tone([SKY[4], SKY[5], SKY[5], SKY[6], SKY[6], SKY[7]], 1.7, 2.6), T1 = tone([SKY[3], SKY[4], SKY[4], SKY[5], SKY[6], SKY[7]], 1.4, 2.5), T2 = tone([SKY[2], SKY[3], SKY[3], SKY[4], SKY[5], SKY[6]], 1.4, 2.6);
-const NW = { wall: stuff([ST[0], SKY[1], ST[1], ST[2], ST[3]], 1.3, 2), roof: stuff([SLATE[0], SLATE[1], SLATE[2], SLATE[3], SLATE[4], SLATE[5]], 2.1, 2.8), wood: stuff([OAK[0], OAK[0], OAK[1], OAK[2]], 0.9, 1.6), trim: stuff([ST[1], ST[2], ST[3], ST[4], ST[5]], 1.8, 2.8) };
+export const T0 = tone([SKY[4], SKY[5], SKY[5], SKY[6], SKY[6], SKY[7]], 1.7, 2.6), T1 = tone([SKY[3], SKY[4], SKY[4], SKY[5], SKY[6], SKY[7]], 1.4, 2.5), T2 = tone([SKY[2], SKY[3], SKY[3], SKY[4], SKY[5], SKY[6]], 1.4, 2.6);
+export const NW = { wall: stuff([ST[0], SKY[1], ST[1], ST[2], ST[3]], 1.3, 2), roof: stuff([SLATE[0], SLATE[1], SLATE[2], SLATE[3], SLATE[4], SLATE[5]], 2.1, 2.8), wood: stuff([OAK[0], OAK[0], OAK[1], OAK[2]], 0.9, 1.6), trim: stuff([ST[1], ST[2], ST[3], ST[4], ST[5]], 1.8, 2.8) };
 export const blank = (w, h) => ({ W: w, H: h, FLY: h, back: new Img(w, h), lamps: [], moon: 1 });
 // one house: gable to us or its long slope, framed, a chimney or two, its windows mostly dark
 export function house(K, x, yb, w, wh, rh, m, z, o = {}) { const r = rng(floor(x * 13 + yb * 7 + w)), gab = o.gable ?? r() < 0.5, ey = yb - wh, S = o.s ?? 1; K.slab(quad(x, ey, w, wh + 90), m.wall, { z, bev: 0.9, h: 1 }); const lit = (a, b, ww, hh, on) => { K.slab(quad(a - 1, b - 1, ww + 2, hh + 2), m.wood, { z: z + 1.2, bev: 0.6 }); K.glow(inRect(a, b, ww, hh), [a, b, a + ww, b + hh], (p, q) => (on ? (S > 1 && (floor(p - a) === (ww >> 1) || floor(q - b) === (hh >> 1)) ? ST[1] : q - b < hh * 0.4 ? FL[2] : FL[3]) : m.wall.R[floor(p - a) > ww / 2 ? 2 : 0]), z + 1.6); };
@@ -33,7 +33,7 @@ function minster() { const w = 230, h = 256, P = blank(w, h), K = new Town(P, 0,
   K.rows((a, b) => { const v = (ty - b) / 92; return v > 0 && v < 1 && abs(a + 0.5 - cx) < 19 * (1 - v); }, [cx - 20, ty - 92, cx + 20, ty], sp, { rh: 4, w: [4, 6], z: -1, seed: 16, tone: 0.9 }); K.tint((a, b) => (b < ty && b > ty - 92 ? (a + 0.5 - cx > 7 * (1 - (ty - b) / 92) ? 1 : a + 0.5 - cx < -7 * (1 - (ty - b) / 92) ? -1.1 : 0) : 0)); K.timber(cx, ty - 104, cx, ty - 90, 1.6, sh, { z: 3, wob: 0 }); K.timber(cx - 3, ty - 99, cx + 3, ty - 99, 1.4, sh, { z: 3, wob: 0 }); for (let x = cx - 20; x <= cx + 20; x += 8) K.slab(quad(x - 2, ty - 5, 5, 6), sh, { z: 8, bev: 1 }); for (const s of [-1, 1]) { K.slab([[cx + s * 22 - 3.6, ty + 2], [cx + s * 22, ty - 24], [cx + s * 22 + 3.6, ty + 2]], sh, { z: 10, bev: 2, h: 3 }); }
   // the scaffold: poles and decks in thin dark lines
   for (const x of [cx - 27, cx - 9, cx + 11, cx + 28]) K.timber(x, ty + 34, x, h, 1.4, dk, { z: 14, wob: 0, rough: 0 }); for (const [a, b, y] of [[-29, 13, ty + 50], [-11, 30, ty + 80], [-29, 13, ty + 104], [-11, 30, ty + 128]]) { K.timber(cx + a, y, cx + b, y, 2, dk, { z: 15, wob: 0, rough: 0 }); K.timber(cx + a, y - 7, cx + b, y - 7, 1, dk, { z: 15, wob: 0, rough: 0 }); K.timber(cx + a + 2, y + 22, cx + a + 18, y, 1, dk, { z: 14, wob: 0 }); }
-  K.put(); return P.back; }
+  if (SUN.on) SUN.known(sh, sp, dk); K.put(); return P.back; }
 // the backs of the houses over the way: near enough to count their slates
 function roofs() { const w = 1280, h = 178, P = blank(w, h), K = new Town(P, 0, 0, w, h), r = rng(411), L = []; let x = -8; while (x < w - 40) { const q = 52 + floor(r() * 44); L.push([x, q, h - 74 + floor(r() * 34), 24 + r() * 12]); x += q + (r() < 0.25 ? 8 + r() * 16 : -3); } L.forEach(([a, q, yb, rh], i) => loop(w, (d) => { if (a + d > -130 && a + d < w + 130) house(K, a + d, yb, q, 40, rh, NW, (i % 2) * 5, { s: 2, lit: 0.2, gable: i % 3 === 1 }); }));
   K.after.push((I) => { // a cat on one ridge, a vane, a line of washing nobody took in

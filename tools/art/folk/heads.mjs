@@ -10,6 +10,8 @@
 // Four holds of each: level, down (nodding), up (chin lifted), each slid from the same drawing by whole rows and whole
 // columns (a head tips forward: its crown goes on, its face goes down), or drawn anew where that would not do (`down`,
 // `up` in the entry). A jaw that drops (`wide`) is the mouth's row drawn twice, so the chin goes down with it.
+// `faces` in an entry lays a few rows of its own over the drawing for one look (from a column and a row of it; `_` takes a
+// pixel away, `.` leaves it): a look drawn so opens its own mouth. `more` holds whole heads turned another way.
 import { C, grid } from '../px.mjs';
 
 export const HEADS = {
@@ -28,21 +30,115 @@ export const HEADS = {
     ..1.....UUuuvvuv.
     ........1UUuuvu..
     .........1UUuu...` },
-  // Stevie the Stronger: a brown mane to the shoulder, a clean square jaw and a grin never far off
-  stevie: { px: `
+  // Stevie the Stronger: a brown mane swept back off a high brow and down past the shoulder, a clear open face with a long
+  // lash, a short nose and a full mouth whose corner is always on its way up
+  stevie: { rise: 1, fold: 0, px: `
     ........23443....
-    ......234555443..
-    .....23455444454.
-    ....2345443334m..
-    ...2344432322rrr.
-    ...2344323lmweL..
-    ...2344323smllLl.
-    ...2344322smllll.
-    ..22344322smmNMl.
-    ..2334322.asmmjl.
-    ..2344322.aasmml.
-    ..1233232..aasm..
-    ...122121........` },
+    ......2455554432.
+    .....345554445443
+    ....34554443344l4
+    ....45544332llLL.
+    ...345443322lbbL.
+    ...35443322lrweL.
+    ..345443232pllLLl
+    ..34544332applNl.
+    .234544332asmlKM.
+    .345543232.asmll.
+    .345443223..asm..
+    2345432234..as...
+    3454322345.......
+    .34322.345.......
+    ..23....23.......`,
+    faces: {   // a laugh from the boots up: her eyes shut on it, all her teeth
+      laugh: [11, 6, `
+        lrrrL.
+        pllLLl
+        pplltt
+        smlDDt
+        asmDR.
+        .asmll
+        ..asm.`],
+      glad: [11, 6, `
+        lrrrL.
+        pllLLl
+        pplNl.
+        smlKM.`],
+    },
+    more: {
+      // turned to us, chin down: she is looking at anything else; then, with her hair behind her ear, up at him
+      away: { px: {
+        n: `
+          .......23443.....
+          .....2455555432..
+          ....245554455543.
+          ...34554444445443
+          ...35543323344544
+          ...344322lll33454
+          ...34432lllLl3345
+          ...3443lsslss2345
+          ...3443mrrlrr2345
+          ...3443ppllLp2344
+          ...34432lllLl2344
+          ...34432mlKKl2345
+          ..345432smllm3454
+          ..3454332asm23454
+          .34543.2.as..3454
+          ..232.........232`,
+        ear: `
+          .......23443.....
+          .....2455555432..
+          ....245554455543.
+          ...34554444445443
+          ...35543323344544
+          ...344322lll33454
+          ...34332lllLl3345
+          ...3432lsslss2345
+          ...342Lmrrlrr2345
+          ...342lppllLp2344
+          ...3432mlllLl2344
+          ...344323lKKN2345
+          ..345432smllm3454
+          ..3455432asm23454
+          .345543..as..3454
+          ..2332........232`,
+        smile: `
+          .......23443.....
+          .....2455555432..
+          ....245554455543.
+          ...34554444445443
+          ...35543323344544
+          ...344322lll33454
+          ...34332lssLss345
+          ...3432lrwlLrw345
+          ...342LmmllLll345
+          ...342lppllLp2344
+          ...3432mNllLN2344
+          ...34432mlKKl2345
+          ..345432smllm3454
+          ..3455432asm23454
+          .345543..as..3454
+          ..2332........232` } },
+      // thrown back, the throat bare: a laugh that has got away from her
+      back: { px: { laugh: `
+          .......2333322.....
+          .....2345555443....
+          ....345555444332...
+          ...34554443322lLL..
+          ..345544332l3sslL..
+          ..34554433llrrllLL.
+          .345544332ppllllLLl
+          .3455443222pplLtttL
+          .3455443322smlDDDt.
+          .3455443232asmDDDR.
+          .34554433.2.assmDRl
+          .2345544332..assmll
+          .2345554433...asm..
+          ..234555443...s....
+          ..345544332........
+          ...3454432.........
+          ....2332...........` } },
+    },
+  },
   // Lily Belle the Veiled: a deep hood rimmed with silver, a veil from the bridge of the nose
   lily: { rise: 1, veil: 1, px: `
     ......BCCCB......
@@ -216,25 +312,31 @@ export const HEADS = {
 const rowsOf = (px) => { const r = px.split('\n').map((s) => s.trim()).filter(Boolean), w = Math.max(...r.map((s) => s.length)) + 5; return r.map((s) => ('..' + s).padEnd(w, '.')); };
 // tip a head by whole rows and whole columns: k > 0 nods, k < 0 lifts the chin. The crown slides back or on by rows; the
 // face (its columns ahead of the neck, from a row over the brow down) moves a row, under a crown that keeps its outline.
-function tip(rows, k, cx, cy) {
+// fold: the row over the brow at which the face parts from the crown (0: a row higher, for a brow finer than a row of ink)
+function tip(rows, k, cx, cy, fold = 1) {
   const h = rows.length, w = rows[0].length, pad = 3, H = h + pad * 2, brow = rows.findIndex((r) => r.includes('r')) - 1, at = (x, y) => (y >= 0 && y < h && x >= 0 && x < w ? rows[y][x] : '.'), out = [], d = Math.sign(k);
-  for (let y = 0; y < H; y++) { let s = ''; const y0 = y - pad; for (let x = 0; x < w; x++) { const x1 = x - Math.round((cy - y0) * k); let y1 = y0; if (x1 >= cx && y0 >= brow + (d > 0 ? 1 : 0)) y1 = d < 0 ? Math.min(y0 + 1, h - 1 + Math.max(0, y0 - h + 1)) : y0 - 1; s += at(x1, y1); } out.push(s); }
+  for (let y = 0; y < H; y++) { let s = ''; const y0 = y - pad; for (let x = 0; x < w; x++) { const x1 = x - Math.round((cy - y0) * k); let y1 = y0; if (x1 >= cx && y0 >= brow + (d > 0 ? fold : fold - 1)) y1 = d < 0 ? Math.min(y0 + 1, h - 1 + Math.max(0, y0 - h + 1)) : y0 - 1; s += at(x1, y1); } out.push(s); }
   return [out, pad];
 }
 const five = (R) => (R.length >= 6 ? R.slice(R.length - 5) : R);
 // o: { skin, hair, beard (4 steps), hat (5), trim [lit, shaded], veil [3], brow, eye [white, pupil], jewel [2], nose }
 export function makeHead(id, o) {
   const H = HEADS[id], K = five(o.skin), hr = five(o.hair || K), bd = o.beard || hr, ht = o.hat ? five(o.hat) : hr, up = H.rise || 0;
-  const leg = { a: K[0], s: K[1], m: K[2], l: K[3], L: K[4], 1: hr[0], 2: hr[1], 3: hr[2], 4: hr[3], 5: hr[4], U: bd[0], u: bd[1], v: bd[2], V: bd[3] ?? bd[2], A: ht[0], B: ht[1], C: ht[2], D: ht[3], E: ht[4], T: (o.trim || ht)[0], t: (o.trim || ht)[1], r: o.brow ?? hr[0], J: (o.jewel || ht)[0], K: (o.jewel || ht)[1], p: o.nose ?? K[2], j: o.lip ?? K[2] };
+  const leg = { a: K[0], s: K[1], m: K[2], l: K[3], L: K[4], 1: hr[0], 2: hr[1], 3: hr[2], 4: hr[3], 5: hr[4], U: bd[0], u: bd[1], v: bd[2], V: bd[3] ?? bd[2], A: ht[0], B: ht[1], C: ht[2], D: ht[3], E: ht[4], T: (o.trim || ht)[0], t: (o.trim || ht)[1], r: o.brow ?? hr[0], J: (o.jewel || ht)[0], K: (o.jewel || ht)[1], p: o.nose ?? K[2], j: o.lip ?? K[2], ...(o.ink || {}) };
   if (H.veil) { leg.V = o.veil[0]; leg.W = o.veil[1]; leg.X = o.veil[2]; }
   const [ew, ep] = o.eye || [C('#f4f0ff'), C('#1b1024')], DK = C('#2a0d14'), tooth = C('#f2e6d0'), rest = { w: ew, e: ep, N: o.lipN ?? K[3], M: o.lipM ?? K[0] };
+  if (o.legend) return { ...leg, ...rest };
   const faces = { n: rest, blink: { ...rest, w: K[1], e: K[0] }, talk: { ...rest, N: K[0], M: DK }, wide: { ...rest, N: DK, M: DK }, smile: { ...rest, N: K[0], M: tooth }, grin: { ...rest, w: K[1], e: ep, N: K[0], M: tooth }, laugh: { ...rest, w: K[1], e: K[0], N: DK, M: tooth }, strain: { ...rest, w: K[2], N: K[0], M: tooth }, squint: { ...rest, w: K[1] }, ...(o.faces ? o.faces(K) : {}) };
   const base = rowsOf(H.px), cx = 12, cy = 11 + up, out = {}, mouth = base.findIndex((r) => r.includes('M'));
+  for (const f of Object.keys(H.faces || {})) if (!faces[f]) faces[f] = rest;
+  const laid = (rows, f) => { const P = H.faces && H.faces[f]; if (!P) return rows; const [x0, y0, px] = P, g = rows.map((r) => [...r]); px.split('\n').map((s) => s.trim()).filter(Boolean).forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.' && g[y0 + j]) g[y0 + j][x0 + 2 + i] = ch === '_' ? '.' : ch; })); return g.map((r) => r.join('')); };
+  for (const [name, m] of Object.entries(H.more || {})) { out[name] = {}; for (const [f, px] of Object.entries(m.px)) out[name][f] = { im: grid(rowsOf(px), { ...leg, ...rest, ...(faces[f] || {}) }), px: cx + (m.dx || 0), py: cy + (m.dy || 0) }; out[name].n = out[name].n || Object.values(out[name])[0]; }
   for (const [hold, k] of [['level', 0], ['down', 0.14], ['up', -0.12]]) { out[hold] = {};
     for (const [f, map] of Object.entries(faces)) {
-      let rows = H[hold] ? rowsOf(H[hold]) : base; const open = /wide|laugh/.test(f), mr = H[hold] ? rows.findIndex((r) => r.includes('M')) : mouth;
+      let rows = laid(H[hold] ? rowsOf(H[hold]) : base, f); const open = /wide|laugh/.test(f) && !(H.faces && H.faces[f]), mr = H[hold] ? rows.findIndex((r) => r.includes('M')) : mouth;
       if (open && mr >= 0) rows = [...rows.slice(0, mr + 1), rows[mr].replace(/N/g, 'j').replace(/M/g, 'j'), ...rows.slice(mr + 1)];
-      const [rs, pad] = k && !H[hold] ? tip(rows, k, cx, cy) : [rows, 0]; const im = grid(rs, { ...leg, ...map }); out[hold][f] = { im, px: cx, py: cy + pad }; } }
+      const [rs, pad] = k && !H[hold] ? tip(rows, k, cx, cy, H.fold) : [rows, 0]; const im = grid(rs, { ...leg, ...map }); out[hold][f] = { im, px: cx, py: cy + pad }; } }
   return out;
 }
+makeHead.legend = (id, o) => makeHead(id, { ...o, legend: true });   // the letters alone, for a head drawn whole elsewhere
 export const holdOf = (hd) => (hd > 7 ? 'down' : hd < -6 ? 'up' : 'level');

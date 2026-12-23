@@ -1,6 +1,7 @@
 // Run from the game root with node tools/test_original_lords.mjs.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import '../src/castle.js';   // first: the lords reach it by way of the gear, and it wants them whole when it lays the castle out
 import {BOSSES} from '../src/bosses/index.js';
 import {respond, defend, responses, drawResponse} from '../src/bosses/responses.js';
 import {sampleWake, drawWake} from '../src/attack-art.js';

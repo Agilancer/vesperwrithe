@@ -43,8 +43,7 @@ function road() {
   r.solid(130, 18, 141, 18);                    // the drawbridge
   r.solid(142, 18, 167, 25);                    // the gatehouse floor
   r.solid(144, 0, 167, 11);                     // the gatehouse over the gate passage
-  r.solid(144, 12, 146, 12);                    // the head of the gateway: the raised portcullis hangs here
-  r.solid(145, 13, 145, 13);                    // the points of the grate hang below the head: solid iron
+  r.solid(144, 12, 146, 12);                    // the head of the gateway: the portcullis goes up into it (src/keepgate.js: until it is talked open it stands across column 144)
   r.pits = [[72 * TILE, 75 * TILE]];
   r.zone(14, 40, 23, { kinds: ['walker', 'walker', 'mourner'], max: 2, every: 210 });
   r.zone(88, 99, 21, { kinds: ['walker'], max: 1, every: 260 });   // bare earth beyond the bridge

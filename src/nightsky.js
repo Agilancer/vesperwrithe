@@ -40,6 +40,9 @@ export const stacksDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: [{ 
 export const cellarDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: o.wet ? [{ s: 'uc_wetfar', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'uc_wetnear', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] : [{ s: 'uc_deep', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'uc_piers', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] });
 // the gaol beyond the arches of the Oubliette: tier over tier of cells, the near piers with a cage hung between them (tools/art/castle/gaol_deep.mjs)
 export const gaolDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: [{ s: 'ga_tiers', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'ga_piers', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] });
+// the works beyond the Alchemist's Laboratory's arches (tools/art/castle/lab_far.mjs): far off, range over range of furnaces under their
+// flues; nearer, great stills on their hearths, vats, and the pipes that join them
+export const labDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: [{ s: 'lb_far', p: 0.12, y: o.y ?? 660, dx: o.dx || 0 }, { s: 'lb_near', p: 0.3, y: o.y ?? 660, dx: o.dx || 0 }] });
 // The Royal Chapel's (src/areas/chapel.js): the rest of the great church beyond its arcades, the lit glass of the east end far
 // down it, and under the floor (o.low) the crypt's vaults with their candles
 export const choirDeep = (o = {}) => ({ night: 'uc_dark', up: o.up || 0, L: o.low ? [{ s: 'ch_cryptfar', p: 0.12, y: o.y ?? 340, dx: o.dx || 0 }, { s: 'ch_cryptnear', p: 0.3, y: o.y ?? 340, dx: o.dx || 0 }] : [{ s: 'ch_choir', p: 0.1, y: o.y ?? 360, dx: o.dx || 0 }, { s: 'ch_aisle', p: 0.28, y: (o.y ?? 360) + 130, dx: o.dx || 0 }] });

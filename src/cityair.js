@@ -12,7 +12,7 @@
 //   pours   [x, y0, y1, w]    iron falling white from a spout at y0 into a channel at y1: it runs, and throws sparks where it lands
 //   melt    [x0, x1, y]       iron lying in a channel: slow bright streaks along it, a skin that breaks, a spit now and then
 //   steam   [x, y, w]         off a quenching trough, w across
-//   falls   [x, y0, y1, w, dye]  water, or a dyer's waste (madder, woad, weld), falling from a spout at y0 to what it breaks in at y1
+//   falls   [x, y0, y1, w, dye]  water, or a dyer's waste (madder, woad, weld) or an alchemist's (liquor), falling from a spout at y0 to what it breaks in at y1
 //   doves   [x, y, n, w]      n pigeons feeding on a floor or a roof at y, over w px: they go up all at once when he walks in on them
 //   feathers [x0, x1, y]      where birds roost over him: feathers coming down, down to a floor at y
 //   rain    [x0, x1, out, lean, heavy]  thin rain (lean: px the wind carries it for each it falls; 0.16; heavy: half as much again), down to the first floor, stair or board under the open sky, where it breaks (out: seen through
@@ -135,7 +135,7 @@ function rain(g, [x0, x1, out, lean = 0.16, heavy], t, cx, cy) {
 }
 // a fall: out over its lip, drawing in as it drops and coming apart low down, each in its own place; what it throws up where it lands. A broad one hangs
 // painted in the room (its last word 1: sheet in tools/art/phobos/dyeworks.mjs), and only what moves in it is laid here
-const FALL = { water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'], slate: ['#1c224e', '#38467c', '#4f6094', '#b9c4d6'] };
+const FALL = { liquor: ['#17482e', '#2a6a34', '#4c923c', '#8cbc4c'], water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'], slate: ['#1c224e', '#38467c', '#4f6094', '#b9c4d6'] };
 // a sheet of falling water that runs on into itself: streaks as long as it falls fast, ragged at its sides; torn: come apart, so what is behind shows
 // through it. A few small pictures, painted when they are first met, no more than a dozen kept, and none once he has left the room
 const SHEETS = new Map(); let sheetsOf = null;

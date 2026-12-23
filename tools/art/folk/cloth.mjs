@@ -5,7 +5,9 @@
 // A piece: { n (threads), kn (nodes on each), a0, a1 (degrees round him: 0 the middle of his back, + his right, the near
 // side, 180 his front, 255 his far side) or ring (all the way round), u (up the spine from the hip), rf, rs (half depth and
 // half width there), f0 (set forward), drop(a) -> px, fl (flare), off (how far it stands off his legs), vent (the thread
-// after which it is slit) and sew (how many nodes down it is sewn shut) }.
+// after which it is slit) and sew (how many nodes down it is sewn shut), chest (sewn to the shoulders: it turns with them,
+// and falls clear of the back), keep (every thread stays this far out from the middle of
+// him on its own side: however he leaps about, his cloak never comes through him) }.
 // Frames give g (a solved body, body.mjs), d (ticks), cw (degrees the cloth trails behind him as he goes), fl, kick.
 // There is no wind in Bellmourn: a pose with no cw hangs plumb, and stirs only as the body under it moves.
 // Nothing here is random: the same keys bake the same cloth to the pixel.
@@ -14,7 +16,7 @@ import { clamp, lerp } from '../px.mjs';
 const rad = Math.PI / 180;
 export const angOf = (C, j) => (C.ring ? -180 + (j / C.n) * 360 : lerp(C.a0, C.a1, j / (C.n - 1)));
 const wrap = (a) => ((a + 540) % 360) - 180;
-export const seat = (g, C) => Array.from({ length: C.n }, (_, j) => { const a = angOf(C, j) * rad, f = -Math.cos(a), r = Math.sin(a); return { p: g.at(C.u, f * C.rf + (C.f0 || 0), r * C.rs, g.yawP), out: g.dir(0, f, r, g.yawP) }; });
+export const seat = (g, C) => Array.from({ length: C.n }, (_, j) => { const a = angOf(C, j) * rad, f = -Math.cos(a), r = Math.sin(a); const y = C.chest ? g.yaw : g.yawP; return { p: g.at(C.u, f * C.rf + (C.f0 || 0), r * C.rs, y), out: g.dir(0, f, r, y) }; });
 function clear(p, a, b, r) {
   const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l2 = dx * dx + dy * dy + dz * dz || 1e-6, t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy + (p[2] - a[2]) * dz) / l2), ex = p[0] - a[0] - dx * t, ey = p[1] - a[1] - dy * t, ez = p[2] - a[2] - dz * t, d = Math.hypot(ex, ey, ez);
   if (d >= r || d < 1e-4) return; const k = (r - d) / d; p[0] += ex * k; p[1] += ey * k; p[2] += ez * k;
@@ -33,14 +35,14 @@ export function hang(frames, loop, C) {
       for (let k = 1; k < KN; k++) { const c = N[j][k], t = k / (KN - 1), vx = clamp(c.p[0] - c.q[0], -5, 5) * damp, vy = clamp(c.p[1] - c.q[1], -5, 5) * damp, vz = clamp(c.p[2] - c.q[2], -4, 4) * damp, w = Math.sin(ph - t * 3.2 + j * 0.42) * rip * air * 0.05 * (0.25 + t), o = B[j].out;
         c.q[0] = c.p[0]; c.q[1] = c.p[1]; c.q[2] = c.p[2];
         c.p[0] += vx + gx + o[0] * fl * 0.06 * (0.4 + t) + w * Math.cos(a) + (kick ? kick[0] * t : 0); c.p[1] += vy + gy + w * Math.sin(-a) + (kick ? kick[1] * t : 0); c.p[2] += vz + o[2] * fl * 0.06 * (0.4 + t) + w * 0.5 * Math.sign(side(j) || 1); } }
-    const limbs = g1.limbs;
+    const limbs = C.chest ? [...g1.limbs, ...g1.back] : g1.limbs;
     for (let it = 0; it < 7; it++) {
       for (let j = 0; j < TH; j++) for (let c = 0; c < 3; c++) N[j][0].p[c] = lerp(A[j].p[c], B[j].p[c], u);
       for (let j = 0; j < TH; j++) { const L = seg[j];
         for (let k = 1; k < KN; k++) { const p = N[j][k - 1].p, q = N[j][k].p, d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) || 1e-4, e = (d - L) / d, w = k === 1 ? 0 : 0.35; for (let c = 0; c < 3; c++) { const m = (q[c] - p[c]) * e; p[c] += m * w; q[c] -= m * (1 - w); } }
         for (let k = 2; k < KN; k++) { const p = N[j][k - 2].p, q = N[j][k].p, d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) || 1e-4, want = L * (C.stiff ?? 1.8); if (d < want) { const e = ((d - want) / d) * 0.35; for (let c = 0; c < 3; c++) { const m = (q[c] - p[c]) * e; if (k > 2) p[c] += m * 0.5; q[c] -= m * 0.5; } } } }
       for (let j = 0; j < nb; j++) { const J = (j + 1) % TH; for (let k = 1; k < KN; k++) { if (C.vent === j && k > sew) continue; const p = N[j][k].p, q = N[J][k].p, d = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) || 1e-4, w = span(k), e = d > w * 1.25 ? (d - w * 1.25) / d : d < w * 0.62 ? (d - w * 0.62) / d : 0; if (!e) continue; for (let c = 0; c < 3; c++) { const m = (q[c] - p[c]) * e * 0.4; p[c] += m; q[c] -= m; } } }
-      for (let j = 0; j < TH; j++) for (let k = 1; k < KN; k++) { const p = N[j][k].p; for (const [a1, b1, r1] of limbs) clear(p, a1, b1, r1 + off); if (p[1] > -(C.floor ?? 1.4)) { p[1] = -(C.floor ?? 1.4); N[j][k].q[0] = lerp(N[j][k].q[0], p[0], 0.4); } }
+      for (let j = 0; j < TH; j++) for (let k = 1; k < KN; k++) { const p = N[j][k].p; if (C.keep !== undefined) { const o = B[j].out, h = Math.hypot(o[0], o[2]) || 1, e = C.keep - ((p[0] - lerp(g1.neck[0], g1.hip[0], k / (KN - 1))) * o[0] + p[2] * o[2]) / h; if (e > 0) { p[0] += (o[0] / h) * e; p[2] += (o[2] / h) * e; N[j][k].q[0] = p[0]; N[j][k].q[2] = p[2]; } } for (const [a1, b1, r1] of limbs) clear(p, a1, b1, r1 + off); if (g1.seat && p[0] < g1.seat[1] && p[1] > -g1.seat[0]) p[1] = -g1.seat[0]; if (p[1] > -(C.floor ?? 1.4)) { p[1] = -(C.floor ?? 1.4); N[j][k].q[0] = lerp(N[j][k].q[0], p[0], 0.4); } }
     }
     tick++;
   };
