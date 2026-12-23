@@ -59,7 +59,8 @@ function bats(g, cx, cy) { const t = G.tick;
     for (let i = 0; i < 9; i++) { const w = 0.008 + (i % 3) * 0.0022, a = t * w * (i & 1 ? 1 : -1) + i * 1.7; bat(g, 320 + cos(a) * (215 + 45 * sin(i * 2.1)) + 16 * sin(t * 0.041 + i) - cx, 130 + i * 16 + sin(a * 2) * 34 + 7 * sin(t * 0.09 + i * 2) - cy, i); } g.restore(); return; }
   for (let i = 0; i < 2; i++) { const L = 1500 + i * 420, m = floor(t / L + i * 0.4), u = frac(t / L + i * 0.4) * 3.2; if (u > 1) continue; const d = hash(m, i) < 0.5 ? 1 : -1, x = (d > 0 ? u : 1 - u) * (G.ww + 60) - 30 + 14 * sin(t * 0.05), y = 30 + hash(m, i + 5) * 60 + 16 * sin(t * 0.06 + i) + 5 * sin(t * 0.17); bat(g, x, y, i); } }
 const inTown = () => { const r = G.room; return r && r.town && need(A) ? r : null; };
-export function drawTownFar(g, cx, cy) { const r = inTown(); if (!r) return; const still = motion?.matches; if (!still && !r.inside) { chimneys(g, smokes(G.art), cx, cy); bats(g, cx, cy); } if (G.roomId === HORSE.room) drawHorse(g, cx, cy); }
+export function drawTownFar(g, cx, cy) { const r = inTown(); if (!r) return; const still = motion?.matches; if (!still && !r.inside) { chimneys(g, smokes(G.art), cx, cy); if (!r.passing) bats(g, cx, cy); }   // (no bats in the one morning there is: src/dawn.js)
+  if (G.roomId === HORSE.room) drawHorse(g, cx, cy); }
 
 // ---------------------------------------------------------------- nearer: over the ground he walks, behind everyone on it
 const pool = { room: null, P: [], t: 0 };

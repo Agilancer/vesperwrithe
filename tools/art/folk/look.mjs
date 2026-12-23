@@ -7,7 +7,7 @@ export const GREY = [E.marble[2], E.marble[3], E.marble[4], E.marble[5], E.marbl
 const GOLD = E.gold, SILV = A.silver;
 export const LOOK = {
   garrick: { skin: H.skin, hair: RAVEN, beard: [F.black[1], F.black[2], F.black[3], F.black[4]], brow: F.black[1], lip: F.black[2] },
-  stevie: { skin: H.skin, hair: E.wood, brow: E.wood[1] },
+  stevie: { skin: H.skin, hair: E.wood.slice(1), brow: E.wood[0], lipN: H.skin[1], lipM: A.crimson[3], ink: { b: E.wood[2], t: C('#f2e6d0'), D: C('#2a0d14'), p: H.skin[2], K: A.crimson[3], R: A.crimson[4] } },
   lily: { skin: H.skin, hat: F.indigo, trim: [SILV[3], SILV[2]], veil: [F.indigo[4], F.indigo[5], A.obsidian[4]], brow: F.indigo[1] },
   wren: { skin: H.skin, hair: GREY, brow: GREY[1], lip: H.skin[1] },
   zafir: { skin: F.skinD, hair: RAVEN, beard: [F.black[1], F.black[2], F.black[3], F.black[4]], hat: F.teal, trim: [GOLD[4], GOLD[3]], jewel: [E.glassR[4], E.glassR[3]], brow: F.black[0], lip: F.black[2] },

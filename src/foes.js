@@ -137,6 +137,7 @@ export const F = {
   // another foe of any family (a boss calling its adds): returns it
   spawn(kind, x, y, o = {}) { if (!KINDS[kind]) return null; if (activeFoe) traceStrike(activeFoe,x,y,0,0,true); const e = makeFoe(kind, x, y, o.lv ?? 0, o.zone || null, o); return e; },
   gone: (e) => { e.dead = true; },
+  need: (n) => need(n),   // an atlas a lord will want in a moment (his next body): asked for ahead
   shake: (n) => { G.shake = Math.max(G.shake, n); },
   freeze: (n) => { G.freeze = Math.max(G.freeze, n); },
   light: (x, y, o = {}) => G.lights.push({ x, y, cy: y, ...o }),
@@ -241,7 +242,7 @@ export const F = {
   // marks on the floor at (o.x, o.y) before something comes out of it (o.to: a sightline to there instead)
   telegraph(e, kind = 'glint', ticks = 6, o = {}) {
     if (kind === 'rune') return F.rune(o.x ?? G.player.x, o.y ?? G.player.y, ticks, o);
-    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null, socket: o.socket };
+    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null, socket: o.socket, ring: o.ring };
     e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true;   // a hand-made tell stands in for the automatic one on this play
     if (F.seen(e, 40)) sfx(kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
   },
@@ -544,7 +545,7 @@ const px = (ctx, x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(
 function star(ctx, x, y, n, core = '#fff7d6', arm = '#ffd84a') { px(ctx, x - n, y, n * 2 + 1, 1, arm); px(ctx, x, y - n, 1, n * 2 + 1, arm); px(ctx, x, y, 1, 1, core); }
 export function drawTells(ctx, cx, cy) {
   for (const e of G.enemies) {
-    const tg = e.tg; if (!tg || e.dead) continue; const st = e.fam ? fst(e) : { w: e.hw || 8, h: e.h || 40 }, b = tg.tip;
+    const tg = e.tg; if (!tg || e.dead || tg.ring === false) continue; const st = e.fam ? fst(e) : { w: e.hw || 8, h: e.h || 40 }, b = tg.tip;
     const socket = tg.socket && b;   // a tip baked on the posed weapon may be overhead or behind the body
     const reachX = b ? Math.min(b[0] + b[2] * 0.5, st.w + 14) : st.w + 6, tx = e.x + e.face * (socket ? b[0] + b[2] / 2 : Math.max(st.w - 2, reachX)) - cx;   // on the steel, at the hand's end of the blow
     const ty = (socket ? e.y + b[1] + b[3] / 2 : st.h < 34 ? e.y - st.h - 8 : clamp(b ? e.y + b[1] + b[3] / 2 : e.y - st.h * 0.6, e.y - st.h + 4, e.y - 10)) - cy;   // over a low body, where it is not lost on the floor
@@ -753,6 +754,9 @@ export function technique(e, st, zombie = false) {
   return true;
 }
 
+// one foe, one tick of it, while a scene plays and the rest of the world waits (src/cine.js): its own mind, and nothing that hurts
+export function filmFoe(e) { const fam = famOf(e); e.t++; e.at++; if (e.flash > 0) e.flash--; activeFoe = e; try { fam.think(e, F); } finally { activeFoe = null; } return F; }
+
 export function updateFoes(onDown) {
   const p = G.player, ab = attackBox(p), pb = hbox(p);
   for (const e of G.enemies) {
@@ -789,6 +793,7 @@ export function updateFoes(onDown) {
       try { fam.think(e, F); } finally { activeFoe = null; }
       if (e.wvB && e.wvAt !== G.tick) { e.wvB = false; if (e.anim === 'back' && (e.state || 'idle') === 'idle') setAnim(e, 'idle'); }   // its weaving broken off, it never treads backward on the spot
       if (e.boss && !e.liveCycle && e.area !== 'barbican') respond(e,F,box(e));
+      if (e.endNow && !e.dying) { e.endNow = false; const b = box(e); kill(e, 1, onDown, b, F.fluid(e)); continue; }   // a lord whose end is his own scene's to give (Velscour)
       if (e.boss) bossSays(e);   // his line as he wakes, and as he first turns (src/lore.js BOSS_LINES)
       autoTell(e, st);
     }

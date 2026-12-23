@@ -115,7 +115,8 @@ export const BOSS_LINES = {
   ramparts: { wake: 'THE WYVERN TAKES THE WIND.', phase: 'IT CLIMBS INTO THE STORM.' },
   oubliette: { wake: 'EVERY CELL IS FULL. I WILL MAKE ROOM.', phase: 'DOWN YOU GO. NOBODY COMES UP.' },
   keep: { wake: 'HEAR YE: THE LORD RECEIVES NO ONE.', phase: 'THE SECOND HERALD SPEAKS FOR THE FIRST.' },
-  spire: {
+  spire: {   // (scene: what he says is said in his own scenes, src/throne.js; these are the tale's record of it)
+    scene: true,
     wake: 'TWO HUNDRED YEARS, AND NOT ONE MORE HAS DIED. YOU HAVE COME TO UNDO MY MERCY?',
     ph: { 1: 'I SAT NINE NIGHTS BY HER. THE DAWN TOOK HER ANYWAY. IT WILL TAKE NO ONE ELSE.' },
     fall: 'LISANDRA... I KEPT THEM ALL. WAS THAT NOT MERCY?',
@@ -129,7 +130,7 @@ export function sayBoss(g, text, dur = 230, at = null) {
 }
 // called every tick a lord thinks (src/foes.js): his line on waking and on his first turn, each once a journey
 export function bossSays(e) {
-  const area = e.area, L = BOSS_LINES[area], s = G.save; if (!L || area === 'barbican' || !s || alternate) return;
+  const area = e.area, L = BOSS_LINES[area], s = G.save; if (!L || L.scene || area === 'barbican' || !s || alternate) return;
   const seen = (s.loreSeen = s.loreSeen || {}), at = { x: e.x, y: e.y - Math.min(60, (e.h || 60) - 40) };
   if (e.lore0 === undefined) e.lore0 = e.ph;
   const awake = !e.asleep && e.st !== 'wait' && e.st !== 'throne' && e.st !== 'seat' && e.st !== 'remains';
@@ -206,7 +207,7 @@ export const STAGE_LINES = {
   garrick: {
     1: ['THE BARBICAN\'S OPEN? THEN SOMEBODY WILL WANT A SWORD THAT CAN TAKE A CHAIN. I HAVE ONE.'],
     3: ['THAT STEEL CAME OFF VELSCOUR\'S OWN RACKS. IT HUMS. I DON\'T LIKE STEEL THAT HUMS.'],
-    5: ['NOTHING LEFT TO SHARPEN FOR. I MIGHT MAKE A PLOUGHSHARE. DON\'T TELL ANYONE.'],
+    5: ['NOTHING LEFT TO SHARPEN FOR. I MIGHT MAKE A PLOUGHSHARE. DON\'T TELL ANYONE.', 'A FELLOW NAMED GRIBB DOES MY WINDOWS NOW. I HAVE NO WINDOWS. HE IS VERY KEEN.'],
   },
   jamie: {
     3: ['IF THERE IS A CATALOGUE IN THAT LIBRARY, BRING IT. I HAVE ALWAYS WANTED TO SEE HIS SYSTEM.'],
@@ -214,7 +215,7 @@ export const STAGE_LINES = {
   },
   wren: {
     1: ['THE WHARF DRAINED? GOOD. MY SALTS COME UP THAT RIVER, WHEN ANYTHING COMES AT ALL.'],
-    5: ['DAWN! MY GRANDMOTHER LEFT A BREW THAT ONLY TAKES IN SUNLIGHT. TODAY I OPEN IT.'],
+    5: ['STAIRS IS ASLEEP IN THE CAULDRON. IT ISN\'T LIT. I CHECKED. TWICE.', 'DAWN! MY GRANDMOTHER LEFT A BREW THAT ONLY TAKES IN SUNLIGHT. TODAY I OPEN IT.'],
   },
   fortunato: {
     1: ['ODDS ON THE BARBICAN STAYING OPEN? FIVE TO ONE. NOBODY WILL TAKE IT.'],
@@ -224,7 +225,7 @@ export const STAGE_LINES = {
     1: ['A STONE CAME UP FROM PHOBOS. IN THE LAMP IT SHOWS A BITTEN COPPER. CURIOUS.'],
     5: ['SEE HOW THE STONES TAKE THE SUN? I HAD FORGOTTEN WHAT THEY WERE FOR.'],
   },
-  stevie: { 5: ['NOTHING TO KNOCK ON THE ARMOUR FOR NOW. I KNOCK ON IT ANYWAY. FOR LUCK.'] },
+  stevie: { 5: ['I MENDED YOUR COAT. ELEVEN HOLES. I LEFT ONE, SO YOU\'D HAVE TO COME BACK.', 'I LIFT THE ANVIL AT FIVE. THE WALL AT SIX? BRING THE BIG LOAF.', 'NOTHING TO KNOCK ON THE ARMOUR FOR NOW. I KNOCK ON IT ANYWAY. FOR LUCK.'] },
   homunculus: { 5: ['THE LIGHT RETURNS, AS I ALWAYS SAID IT WOULD. I SAID IT LOUDLY.'] },
   dusty: { 5: ['IT\'S MORNING! A REAL ONE! HE SAYS I STILL HAVE TO SWEEP.'] },
 };

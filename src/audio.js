@@ -70,18 +70,30 @@ export const sfx = (name) => { if (ac && SFX[name]) SFX[name](); };
 export function duck(k = 1, t = 0.6) { if (!ac) return; const now = ac.currentTime; musicGain.gain.cancelScheduledValues(now); musicGain.gain.setTargetAtTime(opts.music * 0.5 * k, now, Math.max(0.01, t / 3)); }
 // A voice for a scene: every other letter of a line is a short grunt, a reed's buzz through the two formants of that
 // letter, so a line has the rise and fall of speech and none of its words. 'V' is Lord Velscour's sending: an octave
-// down, slow, a rumble under it, hoarse when he screams. Anyone else is Straker: a low, clipped, dry voice.
+// down, slow, a rumble under it, hoarse when he screams. 'v' is the man himself, who has no such thing: thin, quick and a
+// little through the nose. The bodies he puts on go lower and lower. 'S' is Straker: a low, clipped, dry voice. The folk of
+// Bellmourn have one each. f: its pitch; up: how it climbs when raised; a, b: where its formants sit; q: how much of the
+// second (the nose); low, lg: its chest; sub: the rumble under it; hiss: breath in a scream.
 const FORM = { A: [730, 1090], E: [530, 1840], I: [390, 1990], O: [570, 840], U: [440, 1020], Y: [300, 2200] };
+const VOX = { V: { f: 61, up: 0.24, d: 0.14, d2: 0.1, a: 0.8, b: 0.72, q: 0.5, low: 210, lg: 0.9, vol: 0.42, end: 0.88, sub: 0.26, hiss: 1 }, S: { f: 128, up: 0.08, d: 0.075, a: 1, b: 1, q: 0.9, low: 360, lg: 0.4, vol: 0.3, end: 0.93 },
+  v: { f: 188, up: 0.2, d: 0.066, a: 1.1, b: 1.12, q: 1.5, low: 420, lg: 0.12, vol: 0.27, end: 0.97 },
+  lord: { f: 74, up: 0.2, d: 0.12, d2: 0.1, a: 0.86, b: 0.8, q: 0.5, low: 230, lg: 0.8, vol: 0.4, end: 0.88, sub: 0.18, hiss: 1 }, beast: { f: 54, up: 0.3, d: 0.15, d2: 0.12, a: 0.74, b: 0.66, q: 0.4, low: 180, lg: 1, vol: 0.44, end: 0.8, sub: 0.3, hiss: 1 },
+  mount: { f: 46, up: 0.2, d: 0.17, a: 0.7, b: 0.6, q: 0.3, low: 160, lg: 1.1, vol: 0.46, end: 0.84, sub: 0.36, hiss: 1 }, belly: { f: 34, up: 0.1, d: 0.24, a: 0.5, b: 0.42, q: 0.2, low: 130, lg: 1.4, vol: 0.5, end: 0.7, sub: 0.4 },
+  h0: { f: 96, up: 0.1, d: 0.1, a: 0.9, b: 0.86, q: 0.6, low: 260, lg: 0.6, vol: 0.36, end: 0.95 }, h1: { f: 118, up: 0.2, d: 0.08, a: 0.94, b: 0.96, q: 1.1, low: 280, lg: 0.4, vol: 0.34, end: 0.9 }, h2: { f: 66, up: 0.36, d: 0.12, a: 0.8, b: 0.7, q: 0.6, low: 210, lg: 0.9, vol: 0.44, end: 0.82, sub: 0.2, hiss: 1 }, h3: { f: 150, up: 0.2, d: 0.13, a: 1, b: 1, q: 0.8, low: 330, lg: 0.3, vol: 0.32, end: 1.12 },
+  all: { f: 41, up: 0.24, d: 0.18, d2: 0.13, a: 0.66, b: 0.56, q: 0.3, low: 150, lg: 1.2, vol: 0.5, end: 0.84, sub: 0.42, hiss: 1 },
+  gribb: { f: 232, up: 0.06, d: 0.07, a: 1.02, b: 1.24, q: 1.7, low: 460, lg: 0.1, vol: 0.2, end: 1.08 }, stevie: { f: 192, up: 0.16, d: 0.08, a: 1.12, b: 1.1, q: 0.6, low: 420, lg: 0.4, vol: 0.27, end: 0.96 }, lily: { f: 224, up: 0.1, d: 0.1, a: 1.16, b: 1.16, q: 0.5, low: 460, lg: 0.3, vol: 0.22, end: 0.9 }, wren: { f: 168, up: 0.2, d: 0.09, a: 1.06, b: 1.2, q: 1.4, low: 380, lg: 0.15, vol: 0.26, end: 0.86 },
+  garrick: { f: 104, up: 0.1, d: 0.085, a: 0.92, b: 0.9, q: 0.7, low: 300, lg: 0.6, vol: 0.31, end: 0.9 }, homunculus: { f: 112, up: 0.2, d: 0.09, a: 0.9, b: 0.86, q: 0.8, low: 300, lg: 0.7, vol: 0.36, end: 0.95 }, zafir: { f: 146, up: 0.1, d: 0.085, a: 1, b: 1.05, q: 0.7, low: 360, lg: 0.3, vol: 0.26, end: 1.02 }, jamie: { f: 138, up: 0.1, d: 0.075, a: 1.02, b: 1.06, q: 0.8, low: 360, lg: 0.35, vol: 0.28, end: 0.96 },
+  fortunato: { f: 156, up: 0.24, d: 0.07, a: 1.04, b: 1.1, q: 1.1, low: 380, lg: 0.25, vol: 0.28, end: 1.06 }, jory: { f: 124, up: 0.12, d: 0.085, a: 0.96, b: 0.94, q: 0.9, low: 330, lg: 0.45, vol: 0.29, end: 0.92 }, bram: { f: 98, up: 0.1, d: 0.1, a: 0.9, b: 0.86, q: 0.6, low: 280, lg: 0.6, vol: 0.32, end: 0.9 }, malakor: { f: 88, up: 0.06, d: 0.12, a: 0.86, b: 0.8, q: 0.6, low: 240, lg: 0.6, vol: 0.32, end: 0.86 }, dusty: { f: 268, up: 0.2, d: 0.06, a: 1.24, b: 1.24, q: 0.7, low: 520, lg: 0.2, vol: 0.24, end: 1.04 }, silas: { f: 116, up: 0.08, d: 0.11, a: 0.95, b: 0.9, q: 0.6, low: 310, lg: 0.5, vol: 0.28, end: 0.88 } };
 export function speak(who, ch, loud = 0, small = false) {
-  if (!ac) return; const t = ac.currentTime, V = who === 'V', code = ch.charCodeAt(0);
-  const f0 = (V ? 61 : 128) * (1 + (((code * 7) % 11) - 5) * 0.02) * (1 + loud * (V ? 0.24 : 0.08)), dur = V ? (loud === 2 ? 0.1 : 0.14) : 0.075;
+  if (!ac) return; const t = ac.currentTime, X = VOX[who] || VOX.S, code = ch.charCodeAt(0);
+  const f0 = X.f * (1 + (((code * 7) % 11) - 5) * 0.02) * (1 + loud * X.up), dur = loud === 2 && X.d2 ? X.d2 : X.d;
   const F = FORM[ch] || [[420, 1300], [350, 1100], [500, 1500]][code % 3], o = ac.createOscillator(), g = ac.createGain(), mix = ac.createGain();
-  o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 1.05, t); o.frequency.exponentialRampToValueAtTime(f0 * (V ? 0.88 : 0.93), t + dur);
-  for (const [f, q, k] of [[F[0] * (V ? 0.8 : 1), 5, 1.6], [F[1] * (V ? 0.72 : 1), 8, V ? 0.5 : 0.9]]) { const b = ac.createBiquadFilter(), bg = ac.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; bg.gain.value = k; o.connect(b); b.connect(bg); bg.connect(mix); }
-  const lp = ac.createBiquadFilter(), lg = ac.createGain(); lp.type = 'lowpass'; lp.frequency.value = V ? 210 : 360; lg.gain.value = V ? 0.9 : 0.4; o.connect(lp); lp.connect(lg); lg.connect(mix);
-  env(g, t, 0.012, dur, (V ? 0.42 : 0.3) * (small ? 0.45 : 1) * (1 + loud * 0.3)); mix.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + dur + 0.06);
-  if (V) { const s = ac.createOscillator(), sg = ac.createGain(); s.type = 'sine'; s.frequency.setValueAtTime(f0 / 2, t); env(sg, t, 0.02, dur * 1.3, 0.26 * (small ? 0.5 : 1)); s.connect(sg); sg.connect(sfxGain); s.start(t); s.stop(t + dur * 1.3 + 0.06);
-    if (loud === 2) noise(0.06, 0.09, 900, 2600, 2); }
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 1.05, t); o.frequency.exponentialRampToValueAtTime(f0 * X.end, t + dur);
+  for (const [f, q, k] of [[F[0] * X.a, 5, 1.6], [F[1] * X.b, 8, X.q]]) { const b = ac.createBiquadFilter(), bg = ac.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; bg.gain.value = k; o.connect(b); b.connect(bg); bg.connect(mix); }
+  const lp = ac.createBiquadFilter(), lg = ac.createGain(); lp.type = 'lowpass'; lp.frequency.value = X.low; lg.gain.value = X.lg; o.connect(lp); lp.connect(lg); lg.connect(mix);
+  env(g, t, 0.012, dur, X.vol * (small ? 0.45 : 1) * (1 + loud * 0.3)); mix.connect(g); g.connect(sfxGain); o.start(t); o.stop(t + dur + 0.06);
+  if (X.sub) { const s = ac.createOscillator(), sg = ac.createGain(); s.type = 'sine'; s.frequency.setValueAtTime(f0 / 2, t); env(sg, t, 0.02, dur * 1.3, X.sub * (small ? 0.5 : 1)); s.connect(sg); sg.connect(sfxGain); s.start(t); s.stop(t + dur * 1.3 + 0.06); }
+  if (X.hiss && loud === 2) noise(0.06, 0.09, 900, 2600, 2);
 }
 export const voice = { tone, noise };   // core: the two voices, for sounds made elsewhere (the spells)
 

@@ -14,7 +14,7 @@
 // cracked floors, the Bat Wing and the Spire Leap for the crown's high pinnacle and its secret, the Grapple at the
 // crown's hoops and the hall's chandeliers, the Wall Kick up the newel's lamp flue, the mist through the crypt's
 // grate, the reading glass at the black library's false wall. Stone, iron and velvet: the dead do not claw up here.
-// Every room but Velscour's own is painted whole at the bake (tools/art/castle/spire.mjs, tools/bake_rooms.mjs): what is
+// Every room, Velscour's own with them (tools/art/castle/throneroom.mjs), is painted whole at the bake (tools/art/castle/spire.mjs, tools/bake_rooms.mjs): what is
 // here is where he walks and what waits there. Out of its windows and on its roof is the Spire's own sky (`storm`): the
 // castle's towers far under it, the city burning under those. Rules: docs/WORLD_DIRECTIVE.md, docs/LEVEL_DESIGN.md.
 import { TILE, ROOMS, T } from '../rooms.js';
@@ -22,7 +22,6 @@ import { buildRoom, shellOf, cutLinks, AREA, CastleRoom, occ, K as cell, cellsOf
 import { kit } from '../areakit.js';
 import { stormSky as storm } from '../castlesky.js';
 
-const PORPHYRY = ['#8a5a55', '#683f48', '#4a2a3c', '#321c30', '#201224'], INK = '#120a16';   // (Velscour's own room, dressed still from the old library)
 const LIP = 'spp_landing';   // (a ledge's kind: it is painted with the room)
 // the sky at the top of the castle: the storm that stands over it, its lightning; the towers of the castle under him, the
 // city's fires far down. o.up how high over the foot of the picture the room is, o.at where across the view the lightning comes
@@ -283,9 +282,9 @@ export function buildSpire(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); open(r, () => f(r, K)); if (AFTER[r.id]) AFTER[r.id](); return; }
   buildRoom(r); const K = kit(r);
-  // Velscour's throne room: the plate keeps its throne bay and its arches there (src/plates.js), so only the masonry he
-  // touches is the spire's (porphyry, velvet) and the arena's ledges are the gallery's boards. The fight is his own (src/bosses/spire.js).
-  if (r.kind === 'boss') { K.skin('sp_velvet', 'sp_worn', 'sp_state', 2, 0.28).fog(INK).tone(0.7, PORPHYRY).platKind('spp_bridge').platKind('spp_audience'); return; }
+  // Velscour's throne room is painted whole too (tools/art/castle/throneroom.mjs): the storm is seen through its great
+  // window. Its ledges, its dais and the fight are his own (src/bosses/spire.js); the throne is his, and live.
+  if (r.kind === 'boss') { r.noPlate = true; over(r, { up: 60, at: 0.42, near: false, moon: { fx: -2, y: 62 } }); return; }   // (no moon in it: the one he had set in the glass is in front of it)
   r.noPlate = true;
   if (r.kind === 'save' || r.kind === 'relic' || r.kind === 'warp') lowVault(r, K, 4);
   if (r.gate === 'high') over(r, { up: 90, at: 0.5 }); else if (r.kind === 'vest' || r.kind === 'save' || r.kind === 'relic' || r.kind === 'secret') over(r, { up: 40, near: false });   // the lantern of the crown: glass on every side

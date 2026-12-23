@@ -22,7 +22,7 @@ import { DESIGN } from './art/foes/_armiger.mjs';
 
 // lords made again whole: finished by their own painters, so no costume piece of the old wardrobe (_relics.mjs) and no
 // relief is laid over them
-const REMADE = new Set(['boss_barbican', 'boss_chainmarket']);
+const REMADE = new Set(['boss_barbican', 'boss_chainmarket', 'boss_spire', 'boss_spire_larger', 'boss_spire_still', 'boss_spire_four', 'boss_spire_all']);
 
 export async function bakePacks(data, out = 'assets', filter = '') {
   fs.mkdirSync(`${out}/packs`, { recursive: true });

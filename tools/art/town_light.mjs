@@ -11,6 +11,9 @@ import { LX, LY, LZ } from './woods_forge.mjs';
 export { Img, hash, rng, clamp, vnoise, lerp, E, F, A, moss };
 const { max, min, floor, ceil, round, sqrt, hypot, abs, atan2, cos, sin } = Math;
 
+// the epilogue's morning (town_dawn.mjs, the only one who turns it on): while SUN.on, a piece is lit by the sun instead, no
+// lamp burns and the glass has the sky in it. Off, as it is for every night there is, none of it is asked for
+export const SUN = { on: false };
 // ---------------------------------------------------------------- ramps, dark to light, the moon's end last
 export const ST = E.stone, OAK = [...E.wood], IR = E.iron, BZ = E.bronze, GD = E.gold;
 export const LIME = [ST[2], E.limeH[0], A.linen[1], E.limeH[1], A.linen[2], E.limeH[2]], CREAM = [F.cream[0], E.creamH[0], F.cream[1], E.creamH[1], F.cream[2], E.creamH[2]];
@@ -47,6 +50,7 @@ const TEX = { none: () => 0, ashlar: (x, y, u, v, s) => (vnoise(x / 17, y / 12, 
   wood: (x, y, u, v, s) => (vnoise(u / 17, v / 1.3, s) - 0.5) * 1.6 + (vnoise(u / 40, v / 5, s + 1) - 0.5) * 0.7 - (vnoise(u / 22, floor(v / 2.6) * 7.3, s + 2) > 0.74 && abs(((v % 2.6) + 2.6) % 2.6 - 1.2) < 0.55 ? 1.1 : 0), iron: (x, y, u, v, s) => (vnoise(x / 6, y / 6, s) - 0.5) * 0.9, straw: (x, y, u, v, s) => (vnoise(u / 9, v / 0.95, s) - 0.5) * 2.7,
   cloth: (x, y, u, v, s) => (vnoise(x / 9, y / 7, s) - 0.5) * 0.8, daub: (x, y, u, v, s) => (vnoise(x / 26, y / 15, s) - 0.5) * 1.5 + (vnoise(x / 7, y / 5, s + 1) - 0.5) * 0.9,
   wash: (x, y, u, v, s) => (vnoise(x / 58, y / 34, s + 1) - 0.5) * 0.2 };
+SUN.tex = (mt, x, y, u, v, s) => TEX[mt.tex || 'none'](x, y, u, v, s);
 
 // a scrap of lamplight that something in front has cut off from the rest of its pool goes back to the dark
 function scraps(I, cold, close) { const { w, h } = I, seen = new Uint8Array(w * h), Q = new Int32Array(w * h); for (let s = 0; s < w * h; s++) { if (!cold[s] || seen[s]) continue; let n = 1, keep = false; Q[0] = s; seen[s] = 1; for (let i = 0; i < n; i++) { const q = Q[i], x = q % w, y = (q / w) | 0; if (close && close[q]) keep = true; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Y = y + b, k = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && cold[k] && !seen[k]) { seen[k] = 1; Q[n++] = k; } } } if (!keep && n < 2600) for (let i = 0; i < n; i++) I.d[Q[i]] = cold[Q[i]]; } }
@@ -60,7 +64,7 @@ export class Town extends Work {
   tint(fn) { if (!this.P.city) return super.tint(fn); if (!this.ti) this.ti = new Float32Array(this.w * this.h); const { ti, m, z, w, h } = this; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (m[q]) ti[q] += fn(x, y, z[q]) || 0; } return this; }
   // lit by the moon (o.moon its share: 1 under the sky, 0 within doors) and by the room's lamps. o.box: that piece of it alone
   // (o.lamps: by other lamps than the room's), handed back as a picture of the box
-  shine(o = {}) { const { w, h, z, m, ox, oy, P, ti } = this, [bx0, by0, bx1, by1] = o.box || [0, 0, w, h], I = new Img(bx1 - bx0, by1 - by0), moon = o.moon ?? P.moon ?? 1, at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h || !m[y * w + x] ? -1e6 : z[y * w + x]), lamps = (o.lamps || P.lamps || []).filter((l) => l.x + l.r > ox + bx0 && l.x - l.r < ox + bx1 && l.y + l.r > oy + by0 && l.y - l.r < oy + by1);
+  shine(o = {}) { if (SUN.on) return SUN.shine(this, o); const { w, h, z, m, ox, oy, P, ti } = this, [bx0, by0, bx1, by1] = o.box || [0, 0, w, h], I = new Img(bx1 - bx0, by1 - by0), moon = o.moon ?? P.moon ?? 1, at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h || !m[y * w + x] ? -1e6 : z[y * w + x]), lamps = (o.lamps || P.lamps || []).filter((l) => l.x + l.r > ox + bx0 && l.x - l.r < ox + bx1 && l.y + l.r > oy + by0 && l.y - l.r < oy + by1);
     const zs = this.zs, cast = zs ? (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? -1e6 : zs[y * w + x]) : at;   // (zs: the heights as they were before the lanterns were hung, so none of them stands in its own light)
     let cold = null, close = null;   // (what a washed wall is without its lamps, where they light it, and which of that is beside the lamp itself)
     for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) { const q = y * w + x; if (!m[q] || this.lum.has(q)) continue; const sky = typeof moon === 'function' ? moon(x + ox, y + oy) : moon, mt = this.mats[m[q]], Z = z[q], nx = this.nx[q], ny = this.ny[q], nz = sqrt(max(0, 1 - nx * nx - ny * ny)), gr = this.t[q] + (ti ? ti[q] : 0) + TEX[mt.tex || 'none'](x + ox, y + oy, this.u[q], this.v[q], this.s[q]);
@@ -82,5 +86,5 @@ export class Town extends Work {
     if (cold) scraps(I, cold, close);
     if (o.box) return tidy(I);
     const T = o.tidy === false ? I : tidy(I); for (const [q, c] of this.lum) T.d[q] = c; for (const f of this.after) f(T, ox, oy); return T; }
-  put(layer = 'back', o) { const I = this.shine(o); this.P[layer].blit(I, this.ox, this.oy); return I; }
+  put(layer = 'back', o) { if (SUN.on) return SUN.put(this, layer, o); const I = this.shine(o); this.P[layer].blit(I, this.ox, this.oy); return I; }
 }
