@@ -173,7 +173,7 @@ export const F = {
   separate(e, min = 22) {
     if (noPush(e)) return 0; let push = 0;
     for (const o of G.enemies) {
-      if (o === e || o.dead || o.dying || o.asleep || o.boss || (o.fam && (o.ground === false || fst(o).fly))) continue;
+      if (o === e || o.dead || o.dying || o.asleep || o.boss || o.straight || (o.fam && (o.ground === false || fst(o).fly))) continue;
       const ady = Math.abs(o.y - e.y); if (ady > 20) continue; const d = e.x - o.x, ad = Math.abs(d), mn = Math.max(min, halfW(e) + halfW(o) + 6); if (ad >= mn) continue;
       const s = d ? Math.sign(d) : (e.sid ?? (e.sid = Math.random() < 0.5 ? -1 : 1)); push += (s * (mn - ad)) / mn;
     }
@@ -309,7 +309,7 @@ function firstHit(an) {
   return null;
 }
 const halfW = (e) => (e.fam ? fst(e).w : e.hw || 8);   // half a body's width: wide plate stands wider apart
-const noPush = (e) => e.boss || e.hang || e.dying || NOPUSH_F[e.fam] || NOPUSH_ST.test(e.state || '') || (e.fam && fst(e).fly) || (e.fam && e.ground === false) || e.mv || e.placedStill;
+const noPush = (e) => e.boss || e.hang || e.straight || e.dying || NOPUSH_F[e.fam] || NOPUSH_ST.test(e.state || '') || (e.fam && fst(e).fly) || (e.fam && e.ground === false) || e.mv || e.placedStill;
 function setAnim(e, name) { if (!animOf(e, name)) return; name = keyOf(e, name); if (e.anim === name) return; e.anim = name; e.at = 0; e.fi = -1; }
 function frameOf(e) {
   const an = e.fam ? F.an(e) : animOf(e, e.state === 'death' ? e.anim : e.state); if (!an || !an.frames) return null;

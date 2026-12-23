@@ -1,35 +1,41 @@
-// The Gear Spider, remade: a watchmaker's vermin. A toothed wheel for a back with a glass boss on it, a fat brass abdomen, a small head
-// with a cluster of ruby lenses and a pair of calipers for jaws, and eight jointed legs that end in steel pins.
+// The Gear Spider, remade: a watchmaker's vermin. A great toothed wheel stands up for its abdomen, driven by a small one; a brass box of a
+// body slung low before it, ruby lenses, a pair of calipers for jaws, and eight thin jointed legs that arch up over it and end in steel pins.
 import { clay, egg, ball, bar, box, lathe3, join, cut, pair, STUFF, PAL, INK, bakeTable, S, TAU, lerp, clamp, frame3, limb, stride, at3, turn3, go, mul } from '../small/_small.mjs';
 const G = PAL.FOES_GARRISON, { ENV, FOES_BEASTS: B, FOES_ELEMENTS: E } = PAL, BR = G.brass, CO = G.copper, IR = G.steel, GD = ENV.gold, RY = E.hellfire;
 export const K = { w: 10, h: 20, back: -90 };
-const WHEEL = (() => { const T = []; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; T.push(box([Math.cos(a) * 9.6, 0, S(a) * 9.6], [1.4, 1.15, 1.2], 0.3, [(-a * 180) / Math.PI, 0, 0])); } return join(0.2, (x, y, z) => Math.max(Math.hypot(x, z) - 8.8, Math.abs(y) - 1.2) - 0.1, ...T); })();
-const HX = [5.4, 2, -1.6, -5], REST = [19.5, 9.5, -8.5, -19];
-// p: x, h body's height; nod nose down, lean its back to the eye, yaw; spin the wheel (rad); jw calipers open 0..1; f(i, s) -> [x, y, z?] each foot; lit the lenses 0..2; hd [turn, nod]; dead; fold: legs drawn over
+// a wheel in its own upright plane: n teeth on a rim of radius r, a hub, spokes with air between them
+const wheel = (r, n, h) => { const T = []; for (let i = 0; i < n; i++) { const a = (i / n) * TAU; T.push(box([Math.cos(a) * (r + 0.5), S(a) * (r + 0.5), 0], [1.2, 1.05, h], 0.2, [0, (a * 180) / Math.PI, 0])); } return join(0.1, (x, y, z) => Math.max(Math.hypot(x, y) - r, Math.abs(z) - h) - 0.05, ...T); };
+const BIG = wheel(7.6, 12, 1.5), SMALL = wheel(3, 7, 1.1);
+const spokes = (r, n) => ({ x, y, z }) => { const d = Math.hypot(x, y), a = Math.atan2(y, x); if (d > r + 0.1) return 1; if (d > r - 1.9) return 0; if (d < r * 0.3) return { R: GD, d: 1 }; if (d < r * 0.42) return -2; return (((a / TAU) * n + 20) % 1) < 0.36 ? 0 : { c: CO[0] }; };
+const HX = [5.6, 3.6, 1.6, -0.4], REST = [21, 11.6, -7, -21];
+// p: x, h body's height; nod nose up is under 0, lean, yaw; spin the wheel (rad); wh [x, y] where the wheel stands from the body; jw calipers open 0..1; f(i, s) -> [x, y, z?] each foot; lit the lenses 0..2; hd [turn, nod]; dead; l1, l2 the bones
 export const paint = (st, f, p) => {
-  const c = clay(st), yaw = p.yaw ?? 24, MY = turn3([yaw]), h = p.h ?? 11, Y = at3(yaw, p.x || 0), at = Y([0, -h, 0]), T = frame3(at, [yaw + (p.tw || 0), p.nod || 0, p.lean ?? 16]), up = p.dead ? -1 : 1, lit = p.lit ?? 1, sp = p.spin || 0;
-  const leg = (i, s) => { const v = (p.f && p.f(i, s)) || [REST[i], 0], A = T.p([HX[i], 0.4, s * 4.2]), FT = Y([v[0], v[1] - 0.6, s * (v[2] ?? 8 - Math.abs(i - 1.5) * 1.2)]), n = go(MY, [Math.sign(REST[i]) * 0.35, p.bend ?? -1, s * 0.4]), q = limb(c, A, FT, [p.l1 ?? 12.4, p.l2 ?? 15.6], n, [1.45, 1.15, 0.5], { R: i & 1 ? CO : BR, d: s < 0 ? -2 : (i & 1 ? 0 : -1), th: STUFF.metal, id: s < 0 ? 1 + i : 10 + i, grow: 1, tone: undefined });
-    c.body({ f: ball([0, 0, 0], 1.7), at: q.J, mid: [0, 0, 0], r: 2.2, R: GD, d: s < 0 ? -2 : 0, th: STUFF.metal, id: (s < 0 ? 1 : 10) + i });
-    const u = q.B.map((a, k) => a - q.J[k]), l = Math.hypot(...u) || 1; c.body({ f: bar([-u[0] / l * 4.4, -u[1] / l * 4.4, -u[2] / l * 4.4], [0, 0, 0], 0.95, 0.35), at: q.B, mid: [-u[0] / l * 2, -u[1] / l * 2, 0], r: 3.6, R: IR, d: s < 0 ? -1 : 0, th: STUFF.metal, id: (s < 0 ? 1 : 10) + i }); };
-  const order = p.fold ? [1, 2, 0, 3] : [1, 2, 3, 0];
+  const c = clay(st), yaw = p.yaw ?? 20, MY = turn3([yaw]), h = p.h ?? 9.4, Y = at3(yaw, p.x || 0), at = Y([0, -h, 0]), T = frame3(at, [yaw, p.nod || 0, p.lean ?? 8]), lit = p.lit ?? 1, sp = ((p.spin || 0) * 180) / Math.PI;
+  const leg = (i, s) => { const v = (p.f && p.f(i, s)) || [REST[i], 0], A = T.p([HX[i], -1.4, s * 2.6]), FT = Y([v[0] + (s < 0 ? 2.4 : 0), v[1] - 0.5, s * (v[2] ?? 9)]), n = p.up && !i ? go(MY, [1, 0.3, s * 0.3]) : go(MY, [Math.sign(REST[i]) * (p.out ?? 0.3), p.bend ?? -1, s * 0.3]), q = limb(c, A, FT, [p.l1 ?? 12, p.l2 ?? 20], n, [1.15, 0.95, 0.5], { R: CO, d: s < 0 ? -2 : i & 1 ? -1 : 0, th: STUFF.metal, id: s < 0 ? 1 + i : 20 + i, grow: 1 });
+    c.body({ f: ball([0, 0, 0], 1.55), at: q.J, mid: [0, 0, 0], r: 2, R: GD, d: s < 0 ? -2 : 0, th: STUFF.metal, id: (s < 0 ? 1 : 20) + i });
+    const u = q.B.map((a, k) => a - q.J[k]), l = Math.hypot(...u) || 1, w = u.map((a) => (a / l) * -6); c.body({ f: bar(w, [0, 0, 0], 0.95, 0.35), at: q.B, mid: w.map((a) => a / 2), r: 4.4, R: IR, d: s < 0 ? -1 : 1, th: STUFF.metal, id: (s < 0 ? 1 : 20) + i }); };
+  const order = [1, 2, 0, 3];
   for (const i of order) leg(i, -1);
-  // the belly, the abdomen behind, ringed; the wheel over all
-  c.body({ f: join(1, egg([1.6, 0.8, 0], [6.4, 3.8, 5]), egg([-6.4, 0.2, 0], [5.6, 4.6, 5])), at: T.at, M: T.M, mid: [-2, 0.4, 0], r: 11.4, R: CO, th: STUFF.metal, id: 6, d: -1, tone: ({ x, y, z }) => (x < -4 && ((x + 40) % 2.6) < 0.8 ? -2 : y > 2.6 ? -1 : 0) });
-  { const W = T.on([(sp * 180) / Math.PI, 0, 0], [-1.6, -3.6, 0]), D = T.on([0, 0, 0], [-1.6, -3.6, 0]); c.body({ f: WHEEL, at: W.at, M: W.M, mid: [0, 0, 0], r: 12, R: BR, th: STUFF.metal, id: 7, d: 0, tone: ({ x, y, z }) => { const d = Math.hypot(x, z), a = Math.atan2(z, x); if (Math.abs(y) > 0.9 && d < 8.6) { if (d > 7.2) return -1; if (d > 4.6) return ((a / TAU) * 5 + 10) % 1 < 0.36 ? 0 : { c: CO[0] }; } return d > 9.4 ? 1 : 0; } });
-    c.body({ f: join(0.4, egg([0, -1.2, 0], [3.4, 3.1, 3.4]), lathe3([[-1.6, 4], [0, 4.3]])), at: D.at, M: D.M, mid: [0, -1, 0], r: 5, R: IR, th: STUFF.wet, id: 8, d: 0, ramps: [GD], tone: ({ x, y, z }) => (y > -1.9 && Math.hypot(x, z) > 3.3 ? { R: GD, d: 0 } : 0) }); }
+  const wh = p.wh || [-7.6, -4.4], W = T.on([0, sp, 0], [wh[0], wh[1], p.wz ?? 9]), front = wh[0] > 0;
+  const big = () => { c.body({ f: BIG, at: W.at, M: W.M, mid: [0, 0, 0], r: 10.4, R: BR, th: STUFF.stone, id: 12, d: p.wd ?? 0, tone: spokes(7.6, 5) }); c.body({ f: join(0.3, ball([0, 0, 2], 1.6), bar([0, 0, -2], [0, 0, 1.6], 1.2)), at: W.at, M: W.M, mid: [0, 0, 1], r: 4, R: GD, d: 0, th: STUFF.metal, id: 13 }); };
+  if (!front) big();
+  // the box of works before it, and the small wheel that drives the great one
+  c.body({ f: join(0.8, egg([2, 0, 0], [5.4, 3.4, 3.8]), box([-0.6, 0.6, 0], [4, 2.2, 2.8], 0.8)), at: T.at, M: T.M, mid: [1.4, 0.2, 0], r: 7, R: CO, th: STUFF.metal, id: 14, d: 0, ramps: [GD], tone: ({ x, y }) => (y > 1.8 ? -1 : Math.abs(x + 0.4) < 0.5 ? { R: GD, d: 0 } : 0) });
+  { const Q = T.on([0, -sp * 2.4 + 12, 0], [-0.4, -2.6, 3.6]); c.body({ f: SMALL, at: Q.at, M: Q.M, mid: [0, 0, 0], r: 5, R: BR, th: STUFF.stone, id: 15, d: 0, tone: ({ x, y }) => (Math.hypot(x, y) < 1.1 ? { R: IR, d: 0 } : Math.hypot(x, y) < 2 ? -2 : 0) }); }
   // the head: ruby lenses, calipers
-  const hd = p.hd || [0, 0], HF = T.on([hd[0], hd[1], 0], [7.4, 0.6, 0]), jw = p.jw || 0;
-  for (const s of [-1, 1]) { const J = HF.on([s * (8 + jw * 30), 10 - jw * 8, 0], [3.4, 1.6, s * 1.5]); c.body({ f: join(0.3, bar([0, 0, 0], [3, 0.4, s * 1.1], 0.95, 0.8), bar([3, 0.4, s * 1.1], [6.2, 1.6, s * -0.7], 0.8, 0.35)), at: J.at, M: J.M, mid: [3, 0.6, 0], r: 4.6, R: IR, d: s < 0 ? -1 : 1, th: STUFF.metal, id: s < 0 ? 5 : 20 }); }
-  const b = c.body({ f: egg([0.8, -0.2, 0], [4, 3.4, 3.6]), at: HF.at, M: HF.M, mid: [0.8, 0, 0], r: 4.8, R: BR, th: STUFF.metal, id: 9, d: 0, tone: ({ x }) => (x < -1 ? -2 : 0) });
-  for (const [x, y, z, w] of [[3.6, -1.6, 1.5, 2], [3.6, -1.5, -1.6, 1], [4.4, 0, 0.8, 1], [2.4, -2.8, 2, 1]]) c.dot(b, [x, y, z], p.dead || lit <= 0 ? [[0, 0, CO[0]]] : w > 1 ? [[0, 0, RY[lit > 1 ? 5 : 4]], [1, 0, RY[3]], [0, 1, RY[2]], [1, 1, RY[2]]] : [[0, 0, RY[lit > 1 ? 4 : 3]]], 2);
+  const hd = p.hd || [0, 0], HF = T.on([hd[0], hd[1], 0], [6.6, 0.4, 0]), jw = p.jw || 0;
+  for (const s of [-1, 1]) { const J = HF.on([s * 6, 14 + s * jw * 34, 0], [3, 1.4, s * 1.2]); c.body({ f: join(0.3, bar([0, 0, 0], [3.2, 0.2 + s * 0.5, s * 0.6], 0.95, 0.85), bar([3.2, 0.2 + s * 0.5, s * 0.6], [6.8, 0.6 - s * 0.5, 0], 0.85, 0.4)), at: J.at, M: J.M, mid: [3, 0.6, 0], r: 5, R: IR, d: s < 0 ? 0 : 1, th: STUFF.metal, id: s < 0 ? 10 : 17 }); }
+  const b = c.body({ f: egg([0.6, -0.4, 0], [3.8, 3.4, 3.5]), at: HF.at, M: HF.M, mid: [0.6, 0, 0], r: 4.8, R: BR, th: STUFF.metal, id: 16, d: 0, tone: ({ x }) => (x < -1.2 ? -2 : 0) });
+  for (const [x, y, z, w] of [[3.2, -1.6, 1.6, 2], [3.6, -1.5, -1.4, 1], [1.8, -3, 1.8, 1]]) c.dot(b, [x, y, z], p.dead || lit <= 0 ? [[0, 0, CO[0]], [1, 0, CO[0]]] : w > 1 ? [[0, 0, RY[lit > 1 ? 5 : 4]], [1, 0, RY[3]], [0, 1, RY[2]], [1, 1, RY[2]], [-1, 0, CO[0]], [0, -1, CO[0]], [1, -1, CO[0]]] : [[0, 0, RY[lit > 1 ? 4 : 3]]], 2);
+  if (front) big();
   for (const i of order) leg(i, 1);
-  const { box: bx } = c.bake(); return { body: p.body || [Math.max(bx[0], -15 + (p.x || 0)), Math.max(bx[1], -24), 30, Math.min(24, bx[3])], keep: (q) => RY.includes(q) };
+  const { box: bx } = c.bake(); return { body: p.body || [Math.max(bx[0], -15 + (p.x || 0)), Math.max(bx[1], -26), 30, Math.min(26, bx[3])], keep: (q) => RY.includes(q) };
 };
 const gait = (t, R = 5.4, L = 5) => (i, s) => { const q = stride(t + ((i + (s > 0 ? 1 : 0)) % 2) * 0.5 + i * 0.04, R, L, 0.55); return [REST[i] + q[0], q[1]]; };
 const all = (g) => (i, s) => g(i, s), sh = (dx, y = 0, k = 1) => (i) => [REST[i] * k + dx, y];
 // the fore pair up in the air, the rest braced
-const threat = (a, b, o = {}) => ({ nod: -26, h: 12.4, x: -1, lean: 12, f: (i, s) => (i === 0 ? [a[0] + (s < 0 ? 3 : 0), a[1] - (s < 0 ? 2 : 0), s * 5 * (s < 0 ? -1 : 1)] : i === 1 ? [b[0], b[1]] : [REST[i] * 0.92 - 1, 0]), jw: 1, lit: 2, ...o });
-const folded = (o = {}) => ({ h: 6.4, lean: 30, fold: 1, f: (i, s) => [[12.4, 6.4, -7, -13][i], 0, 9.6], l1: 9.4, l2: 11, jw: 0, hd: [0, 24], ...o });
+const threat = (a, b, o = {}) => ({ nod: -26, h: 12.4, x: -1, lean: 12, f: (i, s) => (i === 0 ? [a[0] + (s < 0 ? 5 : 0), a[1] - (s < 0 ? 1 : 0), s * 6] : i === 1 ? [b[0], b[1]] : [REST[i] * 0.92 - 1, 0]), jw: 1, lit: 2, up: 1, ...o });
+const folded = (o = {}) => ({ h: 7.4, x: -3, wh: [11.4, -2.4], wd: 1, wz: 11, f: (i, s) => [[13, 5, -8, -15][i], 0, 8], l1: 10, l2: 14.4, out: 0.6, jw: 0, hd: [0, 20], ...o });
 const TABLE = {
   idle: { loop: true, keys: [[16, { spin: 0 }], [6, { spin: 0.18, h: 10.4, jw: 0.5 }], [14, { spin: 0.18, h: 10, jw: 0, hd: [16, 0] }], [6, { spin: 0.36, h: 10.6, f: (i, s) => (i === 0 && s > 0 ? [17, -5] : [REST[i], 0]) }], [10, { spin: 0.36, hd: [8, 0] }]] },
   walk: { loop: true, speed: 1.2, sfx: { 0: 'tick', 3: 'tick' }, keys: [0, 1, 2, 3, 4, 5].map((i) => [3, { spin: i * 0.09, h: 11 + (i % 3 === 1 ? 0.7 : 0), f: gait(i / 6), nod: i % 3 === 1 ? 2 : -1 }]) },

@@ -6,7 +6,7 @@ const { ENV, FOES_BEASTS: B, FOES_DEAD: FD, PHOBOS: P } = PAL, BL = P.royal, GD 
 export const K = { w: 7, h: 18, back: -90, low: 10 };
 const L = 15, W = 6.6;   // a board: as long out from the spine, and half as wide
 const board = box([L / 2 + 0.6, 0, 0], [L / 2, 0.75, W], 0.35);
-const tool = ({ x, y, z }) => { const u = x - 0.6, e = Math.min(u, L - u, W - Math.abs(z)), k = Math.hypot(L - u, W - Math.abs(z)), k2 = Math.hypot(u, W - Math.abs(z)); if (k < 3.6 || e < 1.15) return { R: GD, d: k < 3.6 ? 0 : -1 }; return Math.abs(u - L / 2) + Math.abs(z) * 0.9 < 2.7 ? { R: GD, d: 0 } : 0; };   // one border, four corners, one lozenge: nothing finer than a pixel
+const tool = ({ x, y, z }) => { const u = x - 0.6, e = Math.min(u, L - u, W - Math.abs(z)), k = Math.hypot(L - u, W - Math.abs(z)), k2 = Math.hypot(u, W - Math.abs(z)); if (k < 3.6 || e < 1.15) return { R: GD, d: k < 3.6 ? 1 : 0 }; return Math.abs(u - L / 2) + Math.abs(z) * 0.9 < 2.7 ? { R: GD, d: 1 } : 0; };   // one border, four corners, one lozenge: nothing finer than a pixel
 // a gathering of leaves: a thin blade, bowed, its edges toothed
 const leaf = (len, bow, wd = W) => (x, y, z) => { const t = clamp(x / len), c = bow * Math.sin(t * 2.4) * 2.6; return Math.max(Math.abs(y - c) - 0.5, x - len + 0.5 * Math.abs(((z + 20) % 2.4) - 1.2), -x, Math.abs(z) - wd + 0.9) * 0.8; };
 // p: y how high its spine is; a [near, far]: how high each board stands, degrees up from level; lv: the leaves' places between them (0..1), bow, sway; turn, lean, nod; face: 1 looks 2 blazing; tl: the marker's sway; lies: on the floor
@@ -16,13 +16,13 @@ const face = (k) => ({ x, z }) => {   // what is burnt into the two pages it sho
 export const paint = (st, f, p) => {
   const sho = p.show || 0, c = clay(st), a = p.a || [40, 40], T = frame3([p.x || 0, -(p.y ?? 7), 0], [p.turn ?? -40, p.nod || 0, p.lean ?? 12]), fc = p.face || 0, lo = 180 - a[1], hi = a[0], side = (deg) => T.on([0, -deg, 0]);
   if (p.tl !== null) { const w = p.tl || 0, R = []; for (let i = 0; i <= 5; i++) { const t = i / 5; R.push(p.lies ? [-3 - t * 9, 0.6 + S(t * 4) * -0.6, 7 + S(t * 5) * 1.4] : [-(2 + w * 3) * t * 1.6 + S(t * 5 + w * 3) * 1.1, t * 9, -2.4 + t]); } const q = R.map((v) => [T.at[0] + v[0], (p.lies ? -1.2 : T.at[1] + 1) + v[1], T.at[2] + v[2]]); c.body({ f: rope(q, [1.1, 1.2, 1.1, 1.2, 1, 0.5].map((v) => v * (p.lies ? 0.75 : 1))), at: [0, 0, 0], mid: q[2], r: 9, R: RD, lo: 1, id: 1, d: 0 }); }
-  const cover = (deg, id) => { const b = side(deg); c.body({ f: board, at: b.at, M: b.M, mid: [L / 2, 0, 0], r: 11, R: BL, lo: 1, d: p.nod === 180 ? -1 : 1, th: STUFF.matte, id, ramps: [GD], tone: (q) => (q.y * (id === 2 ? -1 : 1) > 0.2 ? tool(q) : Math.abs(q.y) <= 0.2 ? { R: GD, d: -1 } : sho && (q.x > L - 2.4 || W - Math.abs(q.z) < 1.9) ? (Math.hypot(L + 0.6 - q.x, W - Math.abs(q.z)) < 3.4 ? { R: GD, d: -1 } : { R: BL, d: -2 }) : { R: PG, d: -2 }) }); };
+  const cover = (deg, id) => { const b = side(deg); c.body({ f: board, at: b.at, M: b.M, mid: [L / 2, 0, 0], r: 11, R: BL, lo: 1, d: p.nod === 180 ? -1 : 2, th: STUFF.matte, id, ramps: [GD], tone: (q) => (q.y * (id === 2 ? -1 : 1) > 0.2 ? tool(q) : Math.abs(q.y) <= 0.2 ? { R: GD, d: -1 } : sho && (q.x > L - 2.4 || W - Math.abs(q.z) < 1.9) ? (Math.hypot(L + 0.6 - q.x, W - Math.abs(q.z)) < 3.4 ? { R: GD, d: -1 } : { R: BL, d: -2 }) : { R: PG, d: -2 }) }); };
   cover(lo, 2);
   const lv = p.lv || [0.12, 0.32, 0.5, 0.68, 0.88]; lv.forEach((t, i) => { const deg = lerp(hi, lo, t), b = side(deg), top = fc && (i === 1 || i === lv.length - 2); c.body({ f: leaf(L - 1 - (i % 2) * 1.3 - sho * 2.9, top ? 0.1 : (p.bow ?? 0.4) * (t - 0.5) * 2 + (p.sway || 0), W - sho * 1.9), at: b.at, M: b.M, mid: [L / 2, 0, 0], r: 11.5, R: PG, lo: 2, th: STUFF.matte, id: 3 + i, d: p.nod === 180 ? 2 : 1, ramps: [DK], tone: top ? face(fc) : ({ x, z }) => (x < 2.4 ? -2 : x > 3.6 && x < L - 3.8 && Math.abs(z) < W - 2.2 && ((z + 30) % 2.6) < 0.8 ? -1 : 0) });
     if (top) { const q = b.p([8, i > 1 ? 1 : -1, -1.6]); eyes.push([q, i]); } });
   if (p.fan) for (const [i, t] of [-0.62, -0.24, 0.12, 0.5].entries()) { const M = T.on([0, 0, 0], [t * 7, -0.4 - i * 0.3, -W + 2.4]); c.body({ f: slab([[-2, 0], [2, 0], [2.3 + t * 5, -8.6 + (i & 1) * 1.6], [-1.7 + t * 5, -8 + (i & 1) * 1.6]], 0.3, 0.1), at: M.at, M: mul(M.M, turn3([0, 0, 90])), mid: [0, -4, 0], r: 8.6, R: PG, id: 30 + i, d: i & 1 ? 0 : -1 }); }
   // the roof of it, when it hangs over him: boards as deep as his hand, tooled along the edge
-  if (p.roof) for (const deg of [lo, hi]) { const b = side(deg), s = deg === lo ? 1 : -1; c.body({ f: box([L / 2 + 0.6, s * 2.6, 0], [L / 2 + 0.6, 2.3, W + 0.4], 0.5), at: b.at, M: b.M, mid: [L / 2, s * 2, 0], r: 12, R: BL, lo: 1, d: 1, id: deg === lo ? 2 : 12, ramps: [GD], tone: ({ x, y }) => (x > L - 1.6 || Math.abs(y) < 1 || Math.abs(x - L / 2) < 1.4 ? { R: GD, d: -1 } : 0) }); }
+  if (p.roof) for (const deg of [lo, hi]) { const b = side(deg), s = deg === lo ? -1 : 1; c.body({ f: box([L / 2 + 0.6, s * 1.5, 0], [L / 2 + 0.8, 1.2, W + 0.5], 0.4), at: b.at, M: b.M, mid: [L / 2, s * 1.4, 0], r: 12, R: BL, lo: 1, d: 0, id: deg === lo ? 2 : 12, ramps: [GD], tone: ({ x, z }) => (x > L - 1.4 ? { R: GD, d: 0 } : 0) }); }
   cover(hi, 12);
   c.body({ f: join(0.3, bar([0, 0.4, -W], [0, 0.4, W], 1.5), ...[-4, 0, 4].map((z) => bar([0, 0.4, z - 0.4], [0, 0.4, z + 0.4], 2))), at: T.at, M: T.M, mid: [0, 0, 0], r: 8.4, R: BL, lo: 1, d: 0, id: 13, ramps: [GD], tone: ({ z }) => ([-4, 0, 4].some((k) => Math.abs(z - k) < 0.8) ? { R: GD, d: 0 } : 0) });
   if (p.clasp) { const b = side(hi); c.body({ f: join(0.2, box([L, -2.6, 0], [0.9, 3, 1.3], 0.3), box([L - 2.4, 0.6, 0], [2.6, 0.7, 1.3], 0.3)), at: b.at, M: b.M, mid: [L, -1, 0], r: 5, R: GD, id: 15, d: 1 }); }
@@ -34,7 +34,7 @@ export const paint = (st, f, p) => {
 const eyes = [];
 const beat = (i, n = 6, o = {}) => { const t = i / n, w = S(t * TAU + 0.6), v = S(t * TAU - 0.5); return { y: 8 - w * 1.8, a: [44 + w * 26, 34 + w * 34], sway: v * 0.4, lv: [0.16 - v * 0.05, 0.34, 0.5, 0.66, 0.84 + v * 0.05], tl: v * 0.6, ...o }; };
 const wide = (o = {}) => ({ a: [10, 10], lv: [0.05, 0.13, 0.87, 0.95], turn: 16, lean: -76, y: 12, face: 1, bow: 0.2, show: 1, fan: 1, ...o });
-const over = (o = {}) => ({ a: [6, 6], lv: [0.05, 0.13, 0.87, 0.95], turn: 8, nod: 180, lean: -40, y: 12, face: 2, tl: null, roof: 1, ...o });
+const over = (o = {}) => ({ a: [6, 6], lv: [0.05, 0.13, 0.87, 0.95], turn: 8, nod: 180, lean: -55, y: 12, face: 2, tl: null, roof: 1, ...o });
 const shut = (o = {}) => ({ a: [84, 86], lv: [0.2, 0.5, 0.8], turn: -46, lean: 4, y: 4, bow: 0, clasp: 1, tl: 0.2, ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [4, beat(i)]) },
