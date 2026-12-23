@@ -28,6 +28,7 @@ import { sfx } from './audio.js';
 import { stat, gift, defence, loose, cast, boomOut, flaskOut, thorns, packOf, inHand, wornIn } from './magic.js';
 import { plungeLand } from './enemies.js';
 import { wardBroke } from './familiars.js';
+import { deckAt, landOn, onSpikes } from './gins.js';   // what he rides
 import { CANCEL, TYPE_CANCEL, armAtk, strPart } from './heft.js';
 import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf, edgeOf, colossalThud } from './techs.js';
 
@@ -132,6 +133,12 @@ export function hurtPlayer(dmg, fromX, o = {}) {
   else if (s.hp > 0 && p.onGround && !o.heavy && d < s.hpMax * LAUNCH) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = away * 1.5 * (1 - gift('firm') / 100); p.inv = 55; p.hurtT = 11; kick(p, -away * 1.5, -1); } // a light hit: he gives ground but keeps his feet
   else { p.state = 'hurt'; setAnim(p, 'hurt'); p.at = 0; p.vx = away * 2.3; p.vy = -3.1; p.onGround = false; p.inv = 80; p.hurtT = 26; kick(p, -away * 2, -2); }
   if (s.hp <= 0) { scatter(hbox(p),away); p.dead = 1; s.deaths = (s.deaths || 0) + 1; p.state = 'dead'; p.inv = 9999; setAnim(p, 'deathAir'); sfx('die'); }
+}
+
+// Set back on the last sound footing: it costs him, he staggers there on his feet, and nothing can touch him for a moment
+export function setBack(share) {
+  const p = G.player; p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.onGround = true; p.inv = 0; p.atk = null; p.gr = null; p.gin = null; p.flight = null; p.ride = null; p.state = 'idle'; G.fade = 1;
+  hurtPlayer(0, p.x + p.face, { plant: true, share });
 }
 
 // ---- arms (src/arms.js). Each weapon's pictures are in the lazy pack of its kind (tools/art/packs/arms.mjs): loaded
@@ -301,7 +308,7 @@ export function updatePlayer() {
     // ---- jumping (a little grace after leaving a ledge, a little memory of an early press)
     if (p.onGround) { p.coyote = 6; p.airJumps = 0; } else if (p.coyote > 0) p.coyote--;
     if (p.jumpBuf > 0 && p.coyote > 0 && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && (p.state !== 'slide' || !lowCeiling(p)) && !(p.atk && p.atk.stance !== 'air')) {   // (out of a slide too, where he has room to stand)
-      if (held.down && (backAt(p) !== null || tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge') || p.onDeck)) { if (p.onDeck) p.deckDrop = p.deckKey; p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
+      if (held.down && (backAt(p) !== null || (p.gin && p.gin.g.k !== 'slab') || tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge') || p.onDeck)) { if (p.onDeck) p.deckDrop = p.deckKey; p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
       else { if (p.state === 'slide') p.vx = p.face * Math.min(Math.abs(p.vx), RUN);   // out of a slide at no more than his run: no gap is cleared that a run could not clear
         const leap = held.up && !held.down && p.leapT > 0 && s.abil.leap && p.state !== 'slide'; p.leapT = 0; p.vy = -JUMP * (leap ? 2 : 1); p.leapUp = leap; if (leap) { p.flightMove = 'gallowsHeel'; p.flightStart = G.tick; spawnFx('plumes', p.x, p.y, { front: false }); G.shake = Math.max(G.shake, 2); } p.onGround = false; p.coyote = 0; sfx('jump'); p.state = 'jump'; p.skidT = 0; p.turnT = 0; setAnim(p, 'jump'); p.at = 0; kick(p, 0, 1.6); }
       p.jumpBuf = 0;
@@ -350,6 +357,7 @@ export function updatePlayer() {
       if (!climb && flat !== null) { f = flat; onIt = false; } else if (!climb && all < p.y - 1.5) f = null;   // on past its foot, under it; or off an edge
     }
     if (f === null) f = backAt(p);
+    p.gin = deckAt(p); if (p.gin) { f = p.gin.y; onIt = false; }   // a gin's deck under him carries him, whatever floor it passes (src/gins.js)
     const was = p.flight; p.flight = f !== null && onIt ? on : null;
     if (p.flight) p.cameDown = null;
     else if (was && was.k === 'landing' && f !== null && G.room.at(was.tx - (was.t === T.UP ? 1 : -1), was.ty + 1) !== was.t) { p.cameDown = flightFoot(was.tx, was.ty, was.t); p.footX = was.tx * TILE + 8; p.footD = was.t === T.UP ? 1 : -1; }   // off its foot
@@ -359,20 +367,22 @@ export function updatePlayer() {
     p.ride = under && (under.t === T.UP || under.t === T.DOWN) && under.k !== 'deck' ? flightFoot(under.tx, under.ty, under.t) : null; p.onDeck = !!(under && under.k === 'deck'); p.deckKey = p.onDeck ? flightFoot(under.tx, under.ty, under.t) : null; if (p.onDeck) p.deckT = under.t; p.deckDrop = null; if (p.upT > 6 && p.upD && p.ride && p.upRide === null) p.upRide = p.ride;
     ride(null);
   } else {
-    p.flight = null; p.cameDown = null; p.ride = null; p.onDeck = false;   // off his feet: whatever flight he was on, he is on it again only by landing on it
+    p.flight = null; p.cameDown = null; p.ride = null; p.onDeck = false; p.gin = null;   // off his feet: whatever flight he was on, he is on it again only by landing on it
     ride(p.deckDrop || null);   // (down and jump off a deck head: he comes down onto that flight's own steps)
     const ny = p.y + p.vy;
     if (p.vy >= 0) {
       const tileY = floorAt(p.x, p.y - 1, ny + 0.5, p.dropT <= 0, false, null, true);
       const back = backAt(p, ny + 0.5);
-      const f = back !== null && (tileY === null || back < tileY) ? back : tileY;
+      let f = back !== null && (tileY === null || back < tileY) ? back : tileY;
+      const gin = deckAt(p, ny + 0.5); if (gin && (f === null || gin.y <= f)) { f = gin.y; p.gin = gin; }
       if (f !== null) {
-        p.y = f; const hard = p.vy > 3.2; if (f === tileY && (floorHit.k === 'ledge' || floorHit.k === 'landing')) p.flight = { ...floorHit };   // landed on a flight: on it
-        if (f === tileY && (floorHit.t === T.UP || floorHit.t === T.DOWN) && floorHit.k !== 'deck') p.ride = flightFoot(floorHit.tx, floorHit.ty, floorHit.t);   // (and riding it: its deck head is a step to him)
+        p.y = f; const hard = p.vy > 3.2; if (!p.gin && f === tileY && (floorHit.k === 'ledge' || floorHit.k === 'landing')) p.flight = { ...floorHit };   // landed on a flight: on it
+        if (!p.gin && f === tileY && (floorHit.t === T.UP || floorHit.t === T.DOWN) && floorHit.k !== 'deck') p.ride = flightFoot(floorHit.tx, floorHit.ty, floorHit.t);   // (and riding it: its deck head is a step to him)
         if (hard) { sfx('land'); spawnFx('dust', p.x, p.y, { front: false }); } else sfx('step');
         if (!p.dead && p.state !== 'hurt') { p.landKind = hard ? 'land' : 'landSoft'; p.landT = hard ? 12 : 6; }
         kick(p, 0, hard ? 2.6 : 1.2); p.vy = 0; p.onGround = true; if (p.state === 'jump' || p.state === 'fall' || p.state === 'grapple') p.state = 'idle';
         if (p.state === 'dive') { p.state = 'idle'; if (plungeLand(p)) { p.onGround = false; p.y += 2; } }
+        if (p.gin) landOn(p.gin);   // it dips, or throws him up again
       } else p.y = ny;
     } else {
       // a head that only clips the corner of a lip (one side) is slid past it, up to 5 px, and keeps rising
@@ -383,11 +393,9 @@ export function updatePlayer() {
     ride(null);
     if (!p.onGround && !p.atk && p.state !== 'hurt' && !p.dead && p.state !== 'dive' && p.state !== 'grapple' && p.state !== 'slide') p.state = p.vy < 0 ? 'jump' : 'fall';
   }
-  if (p.onGround && tile(p.x, p.y + 2) === T.SOLID && !p.dead && !(G.room.bm && G.room.bm[Math.floor((p.y + 2) / TILE) * G.room.w + Math.floor(p.x / TILE)] === 3) && !liquidAt(p.x, p.y - 4)) p.safe = [p.x, p.y];
+  if (p.onGround && tile(p.x, p.y + 2) === T.SOLID && !p.dead && !(G.room.bm && G.room.bm[Math.floor((p.y + 2) / TILE) * G.room.w + Math.floor(p.x / TILE)] === 3) && !liquidAt(p.x, p.y - 4) && !p.gin && !onSpikes(p.x, p.y)) p.safe = [p.x, p.y];
   if (p.y > G.rh + 60) { // into the ravine
-    // set back on the last sound footing: it costs him, he staggers there on his feet, and nothing can touch him for a moment
-    p.x = p.safe[0]; p.y = p.safe[1]; p.vx = p.vy = 0; p.onGround = true; p.inv = 0; p.atk = null; p.gr = null; p.state = 'idle'; G.fade = 1;
-    hurtPlayer(0, p.x + p.face, { plant: true, share: 0.1 });
+    setBack(0.1);
   }
 
   // ---- pick the animation

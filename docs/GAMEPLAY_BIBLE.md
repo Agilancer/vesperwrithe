@@ -1,0 +1,167 @@
+# The gameplay bible
+
+How a room, a fight and a jump are made in Vesperwrithe. It comes from a study of Symphony of the Night, the three GBA and three DS
+Castlevanias and of what papers and designers say (`docs/research/`: seven papers read, some sixty more known only from their abstracts; each
+file says at its head how far to trust it), set against this game's own numbers. The owner's order (December 2026): *far more fun, truly challenging, platforming a bigger part of it, everything
+where it makes sense; never a cluster of foes in his face as he walks in; no big room empty or with one foe; every fight fun.*
+
+Read with it: `docs/LEVEL_DESIGN.md`, `docs/WORLD_DIRECTIVE.md` (what a level is), `CLAUDE.md` (what may never be broken).
+
+## 1. The ten laws
+
+1. **Name the building or the machine first, then ask how a man crosses it.** No platform floats; nothing hangs from nothing.
+2. **One room, one verb.** Cross, climb, hold, hunt, dodge, ride, choose, rest. A room with none is given one. Two neighbours never share one.
+3. **Every foe holds something**: a lane, a lip, a stair, a door, a prize, a line of sight. If moving him five tiles changes nothing, he goes.
+4. **A foe is harder to pass than to kill, and there is always a clean way past.**
+5. **He walks in to a held breath.** From any way in, the first half screen (20 tiles) is quiet, no more than two foes are in the first view,
+   and none has a shot at the doorway. He sees the problem before it sees him.
+6. **Teach, cross, combine, retire.** A new foe or machine is met alone and safe; then with ground; then with a partner; then in an exam.
+7. **Pair opposites**: slow with quick, low with high, near with far, sure with erratic. Two kinds in a room, sometimes three.
+8. **The count breathes.** Empty, two, five, one. An even spread is noise. A wave ends on its easiest foe.
+9. **Danger is raised by place, then by partner, then by a new move, then by damage, and last by life.**
+10. **What can crush him can crush them**, and every wrong turn pays.
+
+## 2. The numbers
+
+| What | Number | Where it is set |
+|---|---|---|
+| His growth | life 60 at the start, about 470 before the spire; levels 1 to 96, small steps | `src/state.js` `raise`, `ROAD`, `lesson` |
+| A foe's blow | `wound(atk, def) = atk² / (atk + 3 def)`, so armour helps and never zeroes | `src/state.js` |
+| Share of his life | fodder 6 to 12%, soldier 12 to 18%, a heavy TOLD blow 22 to 28%, a touch half a soldier's; never over 30% (`HARD.cap`) | `HARD`, `depthOf` |
+| Blows to kill | fodder 1 to 2, soldier 3 to 4, wall or elite 5 to 7, never over 8 outside a named foe | a kind's `hp`, `atk` in `src/foes/` |
+| A machine | jet .10, dart .08, spikes, stakes, rollers, bobs .12, press .18, a lamp .20 of his whole life, whatever he wears | `HURT` in `src/gins.js` |
+| A fall | .10 of his life and back to the last sound footing | `setBack` in `src/player.js` |
+| A draught | 35% of his life; six at most; a font fills him up to two | `DRAUGHT` |
+| Wind-up | light 22 to 28 ticks, heavy 36 to 48, screen-wide 50 to 60; **never under 18** | the kind's clip |
+| Live part, rest after | 3 to 6 ticks; then 30 to 50 in which he may strike back | the kind's clip |
+| At once | two melee and two ranged may attack; a third in an ambush or a crowd of five | tokens in `src/foes.js` |
+| What a room costs | filler 3 to 8% of his life, standard 10 to 18%, a test 25 to 35%, an ambush 35 to 50% | `tools/balance.mjs` |
+
+`node tools/balance.mjs` walks the journey and prints blows to kill, share of life and each lord's length, area by area.
+
+**His jump** (16 px tiles; 12 wide, 54 tall): 4 up, 6 across at most, 51 ticks in the air. Ask for 3 to 5 across; 6 is only for treasure and only on the
+flat; what is not a jump is 9 or more, so the eye is never in doubt. With the Raven Step (`raven`) add 4 up and 5 across; the main way of an area
+never asks for a relic the area does not own. Every landing has two free tiles. A blow that throws him throws him 4 tiles: heavy hitters stand 5 or more
+from a drop. Solid masonry (where he is set back to) every 6 to 10 seconds of climbing. A gap in the main way leads to a lower floor or a pit he is
+set back from, never to a death.
+
+## 3. A room, step by step
+
+1. **Its verb, its machine or its foe.** Write it in one line (`why`).
+2. **Ways in.** From each one, look at the first view (40 x 22 tiles). Law 5.
+3. **Two roads** in any room of two screens or more: a sure one and a bold one, the bold one shorter, or paid.
+4. **Stations.** Where does the architecture make a fight? A stair's landing, a bridge, a gallery over a lane, a dais, the lip of a gap, a door
+   with a prize behind. Foes go there and nowhere else, in twos and threes, with 12 to 20 quiet tiles between stations, never at even gaps.
+5. **The hinge.** Something changes once in the room: the floor, the ceiling, the light, the height, a foe who comes from behind him.
+6. **The way out**: his easiest foe or a view.
+
+How many (a screen is 40 x 22 tiles of room that can be walked): rest 0 to 0.5, ordinary 1 to 2, a test 2.5 to 3, a named set piece up to 4. **No room of two
+screens or more stands empty or with one foe**, unless it holds a font, a wayring or the calm before a lord, and says so (`calm`).
+Every room of three screens or more has something to climb, ride or cross besides its floor.
+
+Over an area: .2 .35 .5 rest .45 .65 .3 .55 .75 .35 rest LORD. The hardest fight and the cruellest jumps are off the main way and pay best.
+
+### Encounters that work (use them by name; never the same one in two rooms running)
+
+- **Lone introduction**: one new foe, 12 flat tiles, nothing else on the screen.
+- **Stair guards**: a foe on each landing, the side changing each storey; or a lobber at the foot who throws up it.
+- **Archer's gallery**: a bowman 5 tiles up and 14 off, cover every 5 tiles, a stair behind that leads to him.
+- **Swords under the bow**: two on the floor, one thrower above and between them.
+- **The low and the high**: a lancer in the lane, one flier at the height of a jump.
+- **Weavers over the gap**: two or three fliers on a fixed beat over gaps of three, islands of four.
+- **Wall and hopper**: a slow shield with one erratic thing about his feet.
+- **The caller behind the wall**: a summoner on a tribune, a wall in the lane, a second road that reaches the summoner.
+- **Looming**: a great foe six tiles back from the lip, who cannot reach the landing.
+- **The turn**: two quiet screens, then one hard foe with room to fight.
+- **The moving front**: the second pair comes from above or behind when the first is half down (never within six tiles of his back).
+- **Guarded prize**: an elite alone, his chest in sight behind him.
+- **Beside the machine**: one foe on the far side of a press, a jet or a bob, who has to be led under it.
+- **What hangs**: something over the walk that drops when he is under it, seen from the last room.
+- **Breather**: one old friend and candles, straight after the hard room.
+- **Exam**: the area's own pair at full strength with its machine.
+
+### Never
+
+Foes evenly spaced. A formation copied from the room before. A foe on the tile he lands on. A shooter with a line to a door or a hatch. A fast one
+(hound, bat, charger) within 16 tiles of a way in. A foe behind a wayring, on a font, in a doorway. A stair with a foe on its steps. The dead out of flagstones.
+
+## 4. The encounter book (`src/encounters/`)
+
+`src/muster.js` stands the foes of every room by these laws (it reads the room's floors, perches, stairs, gaps and ways in, and picks from the room's own
+kinds). **A room worth more is written by hand** in `src/encounters/<area>.js`, one line a room, and the book is laid over the room once its own code
+has built it:
+
+```js
+export default {
+  stacks_4b: { why: 'the ladder run: ride the rolling ladder over the pit of shelves while the folios dive', foes: [['scribe', 12, 23], ['folio', 40, 9], ['armour', 66, 23, { face: -1 }]],
+    gins: [{ k: 'lift', x: 20, y: 14, w: 3, dx: 24, dy: 0, rail: 5 }], grid: (r, K) => { K.air(30, 23, 34, 24); } },
+  stacks_4c: { why: 'a quiet reading room after the ladder run', calm: 1, foes: [] },
+};
+```
+
+- `why` one line: the verb and why these foes stand there. `foes` replaces every foe of the room (`[kind, column, row he stands on, { opt }]`; a flier's row is
+  where he flies, a hanging one's the soffit). Leave `foes` out and the muster stands them. `gins`: section 5. `calm: 1` a rest.
+- `grid(r, K)` changes the room's tiles (`K` is the kit of `src/areakit.js`: `air solid plat up down`); it runs before the stairs are planned. Whatever
+  it does must be drawn as the room's own masonry, so keep it simple: cut a gap, add a sill, a pier, a gallery. A room **painted whole** must be baked again
+  (`node tools/bake_rooms.mjs <room>`); then `node tools/bake_stairs.mjs --write`.
+- See a room as letters with `node tools/room_map.mjs <room> ...` (every tile, foe, thing and gin), whole as a picture with `node tools/overview.mjs <room> <out.png>`.
+- `node tools/check_muster.mjs [area]` must report 0 faults: law 5 from every way in, no big room empty or with one, two to four kinds, no copied neighbours,
+  everyone standing, flying or hanging where his kind can.
+
+## 5. The gins (`src/gins.js`)
+
+What moves by itself. Its header lists every kind and its numbers. Rules:
+
+- **An area owns one machine** (the table) and may borrow one other. Taught safe in its first third, crossed with the area's foe in the second, combined at the end.
+- A gin is **open to a man who arrives at a run**, or there is a second road. No round is longer than 180 ticks where he has to wait for it.
+- **It hangs from something**: a vault, a beam, a rail. What swings goes over a gap, a shaft or under a high vault with its lowest point over 6 tiles from a walk, unless
+  it is the hazard of that walk and can be seen from the last safe tile. Out of doors it hangs from a gallows, a crane, a bough.
+- **The main way never depends on a gin alone** unless the checkers know the way round. A gin may guard the main way; a ride is the bold road, the way to a prize, or a short way back.
+- Decks end level with real floor (a lift's foot flush with the floor it leaves, its head with the gallery it serves), with two free tiles to step off.
+- Never within ten tiles of a way in, never by a font, a wayring, a person or a sealed fight, never in a lord's room.
+- `gust` is out of doors only (there is no wind in the castle).
+- `node tools/check_gins.mjs` must report 0 faults.
+
+| Area | Its own machine | Area | Its own machine |
+|---|---|---|---|
+| woods | great caps that throw him (`bounce`), rotten boards | chapel | swinging censers, to ride (`swing`) and to dodge (`bob`) |
+| barbican | arrow slits and the flags that loose them (`darts`) | stacks | rolling ladders on their rails (`lift` with `rail`) |
+| chainmarket | hoists and counterweights (`lift`, `scale`) | lab | pipes that blow, in turn (`jet`: acid, frost) |
+| cinder | burnt boards over the fire (`slab`, `jet` of fire) | aqueduct | the waterwheels and rafts (`wheel`, `lift` with `raft`) |
+| rookeries | awnings to bounce off (`bounce`) | ossuary | stakes in the floor (`stakes`) |
+| barracks | the drill yard's swinging weights (`bob`) | armoury | pendulum blades and dart traps (`bob`, `darts`) |
+| boneyards | tomb slabs that give way (`slab`) | conservatory | hot air and great leaves (`draught`, `bounce`) |
+| wharf | rafts and crane hooks (`lift`) and loose casks (`roll`) | menagerie | cages on chains (`swing`, `lift` with `rail`) |
+| tanners | vats that spit (`jet` of acid), hide hoists | mirrors | floors of light, by turns (`pane`) |
+| magesrise | floors of light (`pane`) and brass lifts | foundry | belts and presses (`belt`, `press`) |
+| dukesrow | lamps to cut down (`drop`) | clock | wheels and pendulums to ride (`wheel`, `swing`) |
+| approach | the wind on the causeway (`gust`), loose cornices | observatory | the orrery's arms (`wheel`) |
+| road | the broken bridge's boards (`slab`) | ramparts | wind and falling masonry (`gust`, `slab`) |
+| hall | the great lamp (`drop`) | oubliette | ceilings that come down (`press`, `spikes`) |
+| cloister | the well's buckets (`scale`), loose flags | keep | lamps, hoists and slits together (`drop`, `lift`, `darts`) |
+| undercroft | casks down the ramps (`roll`) | spire | all of it: the exam |
+
+## 6. A fight that is fun
+
+A foe is a question with more than one answer. For every kind, know: **what he asks** (jump this, duck this, get close, get round, hurry, wait), **his tell** (a pose held long enough to
+read, in the figure and not only in light), **his opening** (where he can be hit for it, 30 to 50 ticks), **what he does when you stand far, near, over and behind** him, and **what changes when he is hurt or
+has a partner**. Then:
+
+- Two attacks at the least for a soldier (one close, one that answers distance or a jump), three for an elite, one for fodder. No attack twice running more than twice.
+- He **moves with purpose** between blows: spaces, circles, backs off to bait, closes when the hero turns his back, takes a ledge. Never a walk back and forth, never a statue
+  in front of a man who is hitting him.
+- **He may be read, never foreknown**: the time between his blows varies by a third.
+- A blow can be **punished, dodged and interrupted** (light foes flinch; an armoured one does not, and shows it).
+- No touch damage from a foe who is reeling, turning, dying or landing from a hop. No shot from off the screen. No blow without a tell. No stunlock: he is untouchable 55 ticks after a stagger.
+- He does not die before he has acted: a soldier gets one attack out against a man who runs straight at him.
+- `node tools/foe_duel.mjs <kind,...|area|all>` puts each kind before an idler, a masher and a reader and measures all of this.
+
+## 7. Scenarios
+
+`src/scenario.js` (its header lists the kinds). A scenario is an event: once on the first visit, now and then after. It says what to do in one line, can be won in under 75 seconds, changes the
+room while it lasts, asks for something a plain fight does not, and pays. Never two sealed rooms side by side, four an area at most, a kind never twice running.
+
+## 8. Before it is done
+
+`check_muster check_gins check_castle check_phobos check_woods check_rooms check_scen check_doors check_hung check_stairs(bake_stairs) check_comments check_scenes` all 0; the room seen whole, walked by `tools/shot.mjs` on a desk
+and on a phone (`844 390`, `touch=1`) with no console errors; the critics (`docs/CRITICS.md`) heard.

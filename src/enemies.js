@@ -24,6 +24,7 @@ import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes
 import { updateFolk, drawFolk, townTick, updatePell } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 import { plaquesIn, codexAdd } from './lore.js';
+import { makeGins } from './gins.js';
 import { chestLook, chestFrame, besideCandle } from './chests.js';
 
 // ---- the dead of each area: the same bodies in the area's own colours (master ramps from the bake), and harder the
@@ -80,7 +81,7 @@ export function spawnRoom() {
   for (const q of plaquesIn(G.roomId)) G.ents.push({ type: 'plaque', id: q.id, text: q.text, x: q.x * TILE + 8, y: q.y * TILE, t: irnd(0, 60) });
   { const c = standIn(G.roomId); if (c) G.ents.push({ type: 'chart', id: c.id, x: c.at[1] * TILE + 8, y: c.at[2] * TILE, t: irnd(0, 60), taken: G.save.opened.includes('stand:' + c.id) }); }   // the surveyor's stand (src/charts.js)
   for (const z of G.room.zones) { z.timer = 40; z.alive = 0; }
-  makeSlots();
+  makeGins(); makeSlots();
   const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
   // the road's and the hall's bosses wait out in the open (src/bosses/road.js, hall.js: field)
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); if (b) G.boss = b; }
