@@ -350,7 +350,7 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
   const r = G.room, S = (G.slots = zoneSlots(r));
-  for (const s of r.spawns || []) { const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+  for (const s of r.spawns || []) { if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
  sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.opt, e: null, wait: 0, armed: true }); }
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }

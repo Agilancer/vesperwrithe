@@ -30,7 +30,7 @@ export function sees(r, x, y, tx, ty) { const n = Math.ceil(2 * Math.hypot(tx - 
 // where a man can stand: a floor or a ledge with three clear rows over it, dry, off a stair's steps and its feet
 export function standIn(r) {
   const at = (x, y) => r.at(x, y), slope = (x, y) => at(x, y) === T.UP || at(x, y) === T.DOWN, wet = (x, y) => (r.liquids || []).some((l) => x >= l.x0 && x <= l.x1 && y >= l.y0 - 1 && y <= l.y1 + 1);
-  const byStair = (x, y) => { for (let d = -2; d <= 2; d++) if (slope(x + d, y - 1) || slope(x + d, y)) return true; return false; };
+  const near = r.area === 'woods' ? 0 : 2, byStair = (x, y) => { for (let d = -near; d <= near; d++) if (slope(x + d, y - 1) || slope(x + d, y)) return true; return false; };
   return (x, y) => x > 0 && x < r.w - 1 && y >= 4 && y < r.h && (at(x, y) === T.SOLID || at(x, y) === T.PLAT) && at(x, y - 1) === T.AIR && at(x, y - 2) === T.AIR && at(x, y - 3) === T.AIR && at(x, y - 4) !== T.SOLID && !wet(x, y) && !byStair(x, y);
 }
 // every stretch of standing room: { y, a, b }

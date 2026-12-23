@@ -2,7 +2,7 @@
 // area, one entry a room, each laid over the room once its own code has built it (src/castle.js CastleRoom.build):
 //   why    one line: what the room asks of him, and why these foes stand where they stand
 //   foes   [[kind, column, row, { more }]]: every foe of the room (left out: the room keeps its own code's). The row is the floor he stands on, the row a
-//          flier flies at, or the soffit a hanging one hangs from; more: anything a place may carry (src/enemies.js makeSlots: opt, sp, x0, x1, lv)
+//          flier flies at, or the soffit a hanging one hangs from; more: anything a place may carry (src/enemies.js makeSlots: opt, sp, x0, x1, lv; after: only once that lord is dead)
 //   gins   what moves by itself (src/gins.js), in tiles
 //   grid   (r, K) => {}: the room's tiles changed, before its stairs are planned (K: air solid plat up down, and prop hang pole ent for what is set in it)
 //   calm   1: a rest, meant to be quiet
@@ -28,7 +28,9 @@ export function encounter(r) {
   if (tap) tap(r); const E = BOOK[r.id]; if (!E) return false;
   if (E.gins) r.gins = E.gins; if (E.calm) r.restful = true; r.why = E.why;
   if (!E.foes) return false;
-  r.spawns = E.foes.map(([kind, x, y, more]) => ({ kind, x: Math.round(x * TILE) + 8, y: Math.round(y * TILE), ...more })); r.zones = []; return true;
+  r.spawns = E.foes.map(([kind, x, y, more]) => ({ kind, x: Math.round(x * TILE) + 8, y: Math.round(y * TILE), ...more })); r.zones = [];
+  if (r.area === 'woods') r.ents = r.ents.filter((e) => e.type !== 'foe');   // (the wood's own code sets its foes among the room's things)
+  return true;
 }
 // the rooms built once and for all as the game loads (the road, the hall, the library, the city's gate): the book is laid over them there
 export function bookRoom(r) { layGrid(r); encounter(r); return r; }
