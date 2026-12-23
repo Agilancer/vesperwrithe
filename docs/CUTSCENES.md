@@ -23,7 +23,7 @@ The tone: *Army of Darkness*. Funny and quick, everybody in deadly earnest, and 
 
 | Part | State |
 | --- | --- |
-| 1. The prologue | **done** |
+| 1. The prologue | **done**, and made again at the owner's word (23 December 2026): clearer picture, a silent snap, funnier lines, Lisandra and the little girl |
 | 2. Velscour's projector in the castle (10) | to do |
 | 3. The other scenes (25 or more) | to do |
 | 4. The rival lord | to do |
@@ -33,8 +33,12 @@ The tone: *Army of Darkness*. Funny and quick, everybody in deadly earnest, and 
 - Every line is our own; nothing is quoted from a film.
 - Straker is deadpan and says little. Velscour is grand, and easily hurt. Gribb, who works the machine, is loyal and exact, and
   that is what is funny about him.
-- Nobody jokes about Lisandra, the nine nights or the dawn she died at. When Velscour comes near it he goes quiet, and so does
-  the scene (the sun in the prologue: "I remember the last one").
+- **Lisandra, the little girl and the nine nights** (`src/lore.js`) are why he put out the sun and raised the dead. The grief is never
+  the joke. What may be funny is Gribb, who treads on it by accident ("Is that not why she left you, my Lord?", the owner's), and
+  Velscour, who will not hear it. When he comes near it he goes quiet, and so does the scene.
+- **He is easy to make out** (the owner's: a sending that tears and flickers all the time cannot be read). A film's sending is
+  steady and whole; it breaks up only when something happens to it. The one over the moat and at the castle gate stay as they were.
+- **The snap is for effect** (the owner's): he never says that he is about to be bigger, and he does not come back shouting.
 - **V and T**: nothing of Tessariel's is said or shown on Velscour's ground, nor by him. `node tools/test_lore.mjs`.
 - The Capstan Bull says nothing.
 - Any button hurries a line; MENU skips a film to its next `['mark']`, and every `['do']` on the way still runs, so nothing a
@@ -53,6 +57,9 @@ screen, in what colour and voice), a camera and what is drawn. Its header lists 
 - **The man** (his whole figure, `velscour_man` pack): `man(clip)`, `as(m, clip)` to change what he is doing, `goTo(m, x, clip)`
   to walk him somewhere and have him do it there, `manTick`, `drawMan`, `manRay` for the beam, `manCast(...)`. His clips:
   `idle, walk, talk, tell, aside, proud, grand, laugh, sigh, huff, stamp, snap` and the throne room's.
+- `sending({...})` with `Q.clear = true` is the clean picture: the head is drawn whole with only the lens's faint line on it (`lined` in
+  `src/gatescene.js`), and `Q.lum` (0 to 1) brings it up out of the dark, his eye first (`Q.eye`). The man is always clean; `m.shake`
+  (0 to 1) is a knock on the machine.
 - `crackle`, `wake`, `wakeBig`, `die`, `fingers`: the sounds of the machine and of his fingers.
 - `RED` and `GRIBB` are the two of them for a cast.
 
@@ -60,28 +67,36 @@ Both packs are lazy. A scene asks for its pictures with `need(pack)` and waits f
 
 ## The prologue (`src/prologue.js`)
 
-Plays when a new journey is begun from the title (not for a secret name, not for `?play=new` alone). About four minutes at
-reading pace; every part can be hurried, and MENU goes on a chapter at a time.
+Plays when a new journey is begun from the title (not for a secret name, not for `?play=new` alone). A little under five minutes
+at reading pace. Any button hurries a line or ends a silence (not those marked still: the sickroom, the graves, the snap); MENU goes
+on a chapter, and MENU **held** (on a phone, a finger held on the word SKIP) leaves the whole of it (`long: true` in `src/cine.js`).
 
 | Chapter (mark) | What is shown |
 | --- | --- |
-| (start) | Black. He walks in. "A long, long time ago…" |
-| `tale` | The second lantern: his own portrait (and the box). A morning, and the hand that put it out. |
+| (start) | Black. He walks in. "A long, long time ago…" "Two hundred years, my Lord." |
+| `tale` | The second lantern: his own portrait, put in the right way up and so upside down; and the box. A morning, and the hand that put it out. |
+| `nine` | The slide that is not in the set: the healer's sickroom, the little girl, Lisandra, nine candles, the dawn she missed by a minute. He puts it out; the dead go by the window. Gribb: "Is that not why she left you, my Lord?" |
 | `home` | The house by the lake. Four thousand books, and one word in them nobody could explain. |
-| `dead` | The dead get up and go home; Straker's knock. He puts them back himself, and it takes him all night. |
-| `books` | He looks up whose fault it was: page 904, with an illustration. |
-| `road` | Forty leagues of the hungry dead, reading. |
-| `town` | Bellmourn; one night, paid in advance; "wake me at dawn". |
-| `head` | The snap; the head; the woods, Phobos burning, the castle; the morning again. |
-| `boot` | He shouts so loud that the picture wakes up. The picture throws a boot. |
-| `wake` | The Tolling Bell. Straker wakes, the boot comes down, and the game begins. |
+| `dead` | The dead only want to go home. His family knock. He puts them back himself, and it takes him all night. |
+| `books` | He looks up whose fault it was: page 904, under Dawn, loss of. They have engraved the box. |
+| `road` | Forty leagues of the restless dead, reading. |
+| `town` | Bellmourn; a bed, in his boots; "wake me at dawn". |
+| `head` | "…and try to put me out…" The snap, and every light there is goes out: half a second of dark, an eye, his face. "…Like a candle." Quietly from here on. The woods, Phobos, the castle, the morning again: "So did she." |
+| `boot` | A small laugh wakes the picture, which has heard every word and can see the box. A boot for the lantern, and one for him. |
+| `wake` | The Tolling Bell. Straker wakes, two boots come down, and the game begins. |
+
+What runs through it (each comes back changed, so none of them is told again elsewhere in it): the box; "like a candle" (his boast, his
+threat, his end); "long, long".
 
 - Pictures: the pack `prologue` (`tools/art/packs/prologue.mjs`): the slides (`tools/art/lantern.mjs`, 288 x 160, painted as lantern
   glass: eight browns, with only his scarf, fire and blood in colour, by `src/tint.js`), Straker at home on his own bones
-  (`tools/art/straker_home.mjs`: reading, digging, asleep, in and out of the lodge's bed), the lantern and its hand. What moves on
+  (`tools/art/straker_home.mjs`: reading, digging, asleep, in and out of the lodge's bed), the lantern and its hand, and the sickroom
+  (`tools/art/nine_nights.mjs`: painted three times, by candle light, at sunrise and after; its eight browns graded by step, `grade`). What moves on
   a slide (him, the dead, the fire) is brought down to the same tones as it is drawn.
 - `velscour_man` gained the clips `tell, aside, laugh, sigh, snap` (`tools/art/velscour_man.mjs`).
-- Bake with `node tools/bake_packs.mjs prologue` and `... velscour_man`. The canvases it uses are let go when it ends.
+- The great head is painted in `tools/art/packs/gatescene.mjs`, in a few big planes (`LIT`, `DIM`): no patch of shade lies on it by
+  itself. The moat and the castle gate show the same head.
+- Bake with `node tools/bake_packs.mjs prologue`, `... velscour_man` and `... gatescene`. The canvases it uses are let go when it ends.
 
 Try it: `?play=new&prologue`, or from a chapter: `?play=new&prologue=head`.
 

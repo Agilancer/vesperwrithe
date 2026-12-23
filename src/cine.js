@@ -4,7 +4,7 @@
 //
 //   film(steps, { cast, camera, tick, world, top, hud, over, end, skip })     G.cine is the film while it plays (src/main.js runs it)
 //
-// STEPS, played in order:  ['wait', n]  ['do', fn(C)]  ['till', fn(C, t) → done, most]  ['walk', x]  ['mark']
+// STEPS, played in order:  ['wait', n, still]  ['do', fn(C)]  ['till', fn(C, t) → done, most]  ['walk', x]  ['mark']
 //   ['say', who, text, { loud: 0 spoken, 1 raised, 2 screamed; small: under his breath; cut: the next speaker is on top of it;
 //     hold: ticks it stays up when it has all been said; on(C): as it starts; off(C): as it ends }]
 // A step that is false or null is passed over, so a line can depend on something. A step may also be a function that gives a step.
@@ -12,16 +12,17 @@
 // lean: how much of the slip lies to the west of him, jaw(k), shout(loud), head(C) → [x, y, w, h]: where his face is, which nobody else's
 // slip is laid over } }. G.close: seen from near by, though a lord is awake.
 // Any button hurries a line. MENU (or a finger on the word) skips to the next ['mark'], or to the end: every ['do'] between is still
-// done, so the world is left as the scene would have left it.
+// done, so the world is left as the scene would have left it. o.long: a film of many chapters: a button ends a silence as well (not one marked still), and
+// MENU (or the word) held skips the whole of it, and the word is only there at first and after a press. C.noSkip: the word is put away for a while (the dark is to be dark).
 import { G, clamp } from './state.js';
-import { force, rawHeld, taps, label } from './input.js';
+import { force, rawHeld, taps, pressing, label, touchActive } from './input.js';
 import { duck, speak, sfx } from './audio.js';
 import { read, readW, text, textW, wrap, sentence } from './font.js';
 import { veil } from './assets.js';
 
 const INK = '#04030c', BAR = 16;
 export const STRAKER = { name: 'STRAKER', voice: 'S', col: '#ecebd2', rule: '#8a4fd0', dim: '#c995ff', at: () => [G.player.x, G.player.y - 62], head: () => [G.player.x - 11, G.player.y - 60, 22, 24] };
-export const VELSCOUR = { name: 'LORD VELSCOUR', col: '#ee7a55', hot: '#ffb38f', rule: '#a81d2b', rule2: '#ee7a55', dim: '#d2433a', small: '#b8605a' };
+export const VELSCOUR = { name: 'LORD VELSCOUR', col: '#ee7a55', hot: '#ffb38f', rule: '#a81d2b', rule2: '#ee7a55', dim: '#d2433a', small: '#d9755f' };
 
 let OUT = 0;   // the bars, going: they draw off as play takes over, and the view comes up with them (it may have stood on the lower one)
 export function filmOut() { if (OUT <= 0) return; OUT = Math.max(0, OUT - 0.06); G.cam.y = Math.min(G.cam.y, Math.max(0, G.rh - G.wh) + Math.floor(OUT * BAR) / G.view.k); }
@@ -43,10 +44,12 @@ export function filmTick() {
   const C = G.cine, p = G.player; C.T++; C.bars = Math.min(1, C.bars + 0.05); force({});
   let any = false; for (const a of ['jump', 'attack', 'attack2', 'dash']) any = fresh(C, a) || any; const b = C.skipAt, on = taps.some((q) => b && q.x > b[0] && q.y > b[1]); any = any || (taps.length > 0 && !on && C.T > 20);
   if ((fresh(C, 'menu') || on) && C.bars >= 1 && C.i < C.steps.length) skip(C);
+  if (C.o.long) C.hint = any || on || taps.length || rawHeld('menu') ? 200 : Math.max(0, (C.hint ?? 260) - 1);
+  if (C.o.long && !C.noSkip) { C.press = rawHeld('menu') || (b && pressing().some((q) => q.x > b[0] && q.y > b[1])) ? (C.press || 0) + 1 : 0; if (C.press === 40) while (G.cine === C && C.i < C.steps.length) skip(C); }   // held: all of it
   if (G.cine !== C) return; if (C.o.tick) C.o.tick(C); if (G.cine !== C) return;
   C.t++; const s = step(C); if (C.i >= C.steps.length) { stop(C); return; }
   if (!s || s[0] === 'mark') { next(C); return; }
-  if (s[0] === 'wait') { if (C.t >= s[1]) next(C); }
+  if (s[0] === 'wait') { if (C.t >= s[1] || (any && C.o.long && !s[2] && C.t > 6)) next(C); }
   else if (s[0] === 'do') { s[1](C); if (G.cine === C) next(C); }
   else if (s[0] === 'till') { if (s[1](C, C.t) || C.t >= (s[2] || 900)) next(C); }
   else if (s[0] === 'walk') { const x = typeof s[1] === 'function' ? s[1](C) : s[1], d = x - p.x; if (Math.abs(d) < 4 || C.t > (s[2] || 420)) { p.vx = 0; next(C); } else { C.hop = Math.max(0, (C.hop || 0) - 1); if (p.onGround && C.t > 8 && !C.hop && Math.abs(p.x - (C.px ?? 1e9)) < 0.2) C.hop = 22; C.px = p.x; force({ [d > 0 ? 'right' : 'left']: true, jump: C.hop > 6 }); } }   // (something stands in his way: he goes over it)
@@ -86,7 +89,7 @@ export function drawFilm(ctx) {
   if (C.o.hud) C.o.hud(ctx, C); if (C.dark > 0) veil(ctx, 0, 0, G.vw, G.vh, INK, Math.round(clamp(C.dark, 0, 1) * 16));
   ctx.fillStyle = INK; ctx.fillRect(0, 0, G.vw, bar); ctx.fillRect(0, G.vh - bar, G.vw, bar);
   if (C.o.over) C.o.over(ctx, C);   // what is written on the dark itself
-  if (C.bars >= 1 && !C.noSkip) { const t = (label('menu') || 'MENU') + ': SKIP', w = textW(t); C.skipAt = [G.vw - w - 26 - safe.r, G.vh - bar - 12]; text(ctx, t, G.vw - 6 - safe.r, G.vh - bar + ((bar - 7) >> 1), '#4c4f76', { align: 1 }); } else C.skipAt = null;
+  if (C.bars >= 1 && !C.noSkip) { const t = (touchActive() ? '' : (label('menu') || 'MENU') + ': ') + (C.o.long ? 'SKIP, HOLD: SKIP ALL' : 'SKIP'), w = textW(t); C.skipAt = [G.vw - w - 26 - safe.r, G.vh - bar - 12]; if (!C.o.long || C.hint > 0) text(ctx, t, G.vw - 6 - safe.r, G.vh - bar + ((bar - 7) >> 1), C.o.long && C.hint < 16 ? '#24263c' : '#4c4f76', { align: 1 }); } else C.skipAt = null;
   const S = C.say; if (!S || !S.n) return; const w = C.cast[S.who] || STRAKER, at = w.at ? w.at(C) : null; if (!at) return;
   const wx = (x) => v.wx + (x - Math.round(G.cam.x)) * v.k, wy = (y) => v.wy + (y - Math.round(G.cam.y)) * v.k;
   slip(ctx, S, w, wx(at[0]), wy(at[1]), { l: 6 + safe.l, r: G.vw - 6 - safe.r, t: bar + 3, b: G.vh - bar - 3 },

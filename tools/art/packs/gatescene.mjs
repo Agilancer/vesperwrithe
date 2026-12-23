@@ -103,12 +103,13 @@ function head() {
   fillPoly(back, [[46, 195], [68, 193], [72, 204], [66, 214], [48, 214]], C[0]);
   for (let x = 47; x < 62; x++) { back.px(x, 196, x % 4 === 3 ? C[2] : C[5]); back.px(x, 197, x % 4 === 3 ? C[2] : C[4]); }
 
-  // ---- the flesh: a gaunt face modelled in planes. Lights and hollows are soft-edged masses summed and cut into the
-  // ramp's steps, so every band follows the bone under it and no shape is a ruled polygon.
-  const LIT = [[57, 121, 11, 13, 0.3], [70, 159, 13, 5, 0.34], [47, 190, 5, 4, 0.26], [50, 219, 6, 6, 0.34], [62, 131, 12, 3, 0.3], [44, 166, 5, 14, 0.3], [60, 200, 9, 3, 0.2], [80, 214, 14, 4, 0.16]];
-  const DIM = [[67, 145, 13, 8, 0.6], [79, 186, 8, 15, 0.3], [94, 140, 12, 22, 0.3], [41, 186, 5, 3, 0.4], [50, 207, 6, 3, 0.36], [72, 172, 6, 4, 0.2], [100, 205, 10, 14, 0.3], [56, 150, 4, 5, 0.25]];
-  const tone = (x, y) => { let v = 0.56; for (const [cx, cy, rx, ry, k] of LIT) { const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; if (d < 1) v += k * (1 - d); } for (const [cx, cy, rx, ry, k] of DIM) { const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; if (d < 1) v -= k * (1 - d); }
-    return v < 0.2 ? C[1] : v < 0.44 ? C[2] : v < 0.7 ? C[3] : C[4]; };
+  // ---- the flesh: a gaunt face in a few big planes, so that it is a face from across a room: the front of it (brow, the ridge
+  // of the nose, lip and chin) in the light, the cheekbone one lit bar running back, and under and behind it all one shadow, the
+  // hollow of the cheek and the temple, that runs into his hair. Nothing lies on it by itself: a patch alone reads as a bruise.
+  const LIT = [[[60, 112], [84, 112], [80, 124], [70, 131], [54, 136], [46, 133], [52, 120]], [[50, 138], [57, 145], [57, 154], [51, 165], [47, 174], [40, 180], [27, 182], [39, 168], [45, 158], [50, 151]],
+    [[57, 161], [70, 157], [84, 151], [95, 148], [95, 153], [80, 162], [66, 168], [58, 168]], [[42, 188], [49, 187], [53, 194], [43, 195]], [[42, 214], [54, 212], [59, 219], [55, 228], [45, 230]], [[62, 219], [82, 213], [98, 204], [101, 208], [86, 217], [64, 224]]];
+  const DIM = [[[88, 110], [114, 110], [114, 150], [96, 146], [80, 143], [83, 128]], [[70, 171], [84, 163], [114, 152], [114, 204], [98, 203], [82, 210], [74, 203], [69, 190]], [[36, 184], [44, 181], [48, 186], [44, 189], [38, 188]], [[46, 204], [60, 203], [58, 210], [47, 211]], [[56, 146], [80, 146], [76, 154], [60, 155]]];
+  const tone = (x, y) => { const X = x + 0.5 + Math.sin(y / 6.5) * 1.1, Y = y + 0.5 + Math.sin(x / 8 + 1) * 1.1, on = (L) => L.some((q) => inPoly(q, X, Y)); return on(DIM) ? C[2] : on(LIT) ? C[4] : C[3]; };
   // ---- the jaw: lower lip, chin, the long bone back to its angle. It slides down under the cheek when he speaks.
   const JAW = [[46, 196], [43, 199], [44, 204], [48, 208], [46, 213], [43, 221], [45, 229], [53, 234], [70, 230], [90, 223], [102, 214], [106, 196], [104, 182], [70, 184], [66, 195]];
   fillPoly(jaw, JAW, (x, y) => {
@@ -127,10 +128,7 @@ function head() {
     if ((y === 119 || y === 125) && x > 60 + (y - 119) * 0.3 && x < 84 - (y - 119)) return C[2];          // the lines of his brow
     if (y >= 156 && y <= 157 && x >= 60 && x <= 73) return C[2];                                          // the bag under the eye
     return tone(x, y); });
-  // the furrow from the nostril's wing down past the mouth's corner
-  for (let t = 0; t <= 1; t += 0.04) { const x = Math.round(46 + 18 * t + 3 * Math.sin(t * 3)), y = Math.round(180 + 16 * t * t); top.px(x, y, C[2]); }
-  // the fold of the cheek over the jaw, and the line of the mouth
-  for (const [[x0, y0], [x1, y1]] of [[[66, 195], [72, 204]], [[72, 204], [86, 211]], [[86, 211], [100, 207]]]) top.line(x0, y0, x1, y1, C[1]);
+  // the line of the mouth
   for (let x = 46; x <= 66; x++) top.px(x, x > 60 ? 196 : 195, C[1]);
   // the crown of his head above the circlet: hair drawn back
   fillPoly(top, [[62, 101], [70, 90], [86, 84], [104, 86], [118, 94], [124, 104], [62, 104]], (x, y) => { const st = Math.floor((x - y * 0.6) / 4); return hash(st, 1, 73) < 0.35 ? C[1] : hash(st, 2, 73) > 0.7 ? C[3] : C[2]; });
@@ -144,13 +142,17 @@ function head() {
   for (let y = 112; y < 252; y++) { const wv = Math.sin(y / 23) * 2 + Math.sin(y / 9 + 1) * 0.8, x0 = Math.round(97 + (y - 112) * 0.05 + wv), x1 = Math.round(112 + (y - 112) * 0.07 + wv * 0.6);
     for (let x = x0; x <= x1; x++) { const st = Math.floor((x - wv) / 3), v = hash(st, 0, 75), run = hash(st, Math.floor((y + st * 13) / 38), 76); top.px(x, y, v < 0.3 ? C[1] : run > 0.74 ? C[4] : v > 0.62 ? C[3] : C[2]); } }
   rim(top, C[5], C[3]);
+  // (after the rim, which is only for the night's side of him) the furrow from the nostril's wing down past the corner of the mouth, and the cheek's
+  // fold over the jaw: one soft line each, unbroken, a step under the flesh
+  for (let t = 0; t <= 1; t += 0.01) top.px(Math.round(47 + 18 * t + 3 * Math.sin(t * 3)), Math.round(181 + 14 * t * t), C[2]);
+  for (let x = 63; x < 112; x++) for (let y = 214; y > 186; y--) if (top.get(x, y)) { if (!top.get(x, y + 1) || jaw.get(x, y + 1)) top.px(x, y, top.get(x, y + 1) ? top.get(x, y) : C[2]); break; }
   // the stone and the circlet's points keep their own heat through the rim
   top.px(60, 105, HOT[1]); top.px(60, 106, HOT[1]); top.px(59, 106, HOT[0]); top.px(61, 106, HOT[0]);
 
   // ---- the eye and its brow, by his temper (laid over the socket)
   const eye = (mood) => { const im = new Img(HW, HH), ex = 62, ey = 143;
     const brow = { calm: [[56, 137], [76, 135]], hard: [[55, 139], [76, 133]], rage: [[54, 141], [76, 131]], wide: [[56, 134], [76, 133]], shut: [[56, 138], [76, 136]] }[mood];
-    const open = { calm: 2, hard: 2, rage: 3, wide: 4, shut: 0 }[mood], len = { calm: 9, hard: 8, rage: 9, wide: 9, shut: 9 }[mood];
+    const open = { calm: 3, hard: 3, rage: 4, wide: 5, shut: 0 }[mood], len = { calm: 10, hard: 10, rage: 11, wide: 11, shut: 10 }[mood];
     for (let t = 0; t <= 1; t += 0.02) { const x = Math.round(brow[0][0] + (brow[1][0] - brow[0][0]) * t), y = Math.round(brow[0][1] + (brow[1][1] - brow[0][1]) * t); im.px(x, y, C[0]); im.px(x, y + 1, C[0]); im.px(x, y - 1, mood === 'rage' ? C[5] : C[4]); }
     if (!open) { for (let i = 0; i < len; i++) { im.px(ex + i, ey + 1, C[0]); } return im; }
     for (let j = 0; j < open; j++) for (let i = 0; i < len; i++) { const edge = i === 0 || i === len - 1 || (mood === 'hard' && j === 0 && i > len - 4) || (mood === 'rage' && j === 0 && i > len - 5);
