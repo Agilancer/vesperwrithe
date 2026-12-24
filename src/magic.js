@@ -63,7 +63,7 @@ export function draughtFound(x, y) { const s = G.save; if (s.vials < DRAUGHT.mos
 // weapon in his hand is never swapped, and a familiar is never called up by picking it up: everything else goes in the pack.
 // a thing told once a journey, on a slip over his head, the first time he has the use of a button
 const taught = (k) => !!(G.save.taught || {})[k];
-function teach(k, words) { if (taught(k)) return; G.save.taught = { ...(G.save.taught || {}), [k]: 1 }; if (G.player) G.msg = { text: words, t: 0, x: G.player.x, y: G.player.y, life: 300 }; }
+export function teach(k, words) { if (taught(k)) return; G.save.taught = { ...(G.save.taught || {}), [k]: 1 }; if (G.player) G.msg = { text: words, t: 0, x: G.player.x, y: G.player.y, life: 300 }; }
 export function grant(id, quiet = false) {
   const s = G.save, k = kindOf(id); if (!k || owns(id)) return false;
   s[ownList(id)].push(id);

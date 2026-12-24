@@ -50,6 +50,25 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
   is open: `book.on`). At a trader's desk they go between BUY and SELL. The order of a list is on the second weapon's button (keyboard I still does it).
 - **Every piece says what it would change** against what he wears there, a set's bonus counted (`change` in `src/magic.js`): a green ▲ or a red ▼ beside each gift, in the book, at a
   trader's desk (where it also names what it would stand in place of) and on the tab of a thing just found.
+- **The ways he could not pass are kept on his map** (`src/barred.js`): a lock is set on the corner map and the book's Map when he comes within sight of a barrier he has nothing
+  for (a relic's gate, a gatehouse of Phobos, a cracked floor, a prize too high to reach). It springs open, in gold, the moment he has what it wants, and a slip tells him how many
+  marked ways will open to him now; the Wayrings' map shows the gold ones. It is gone once he has been through, or has taken what lay behind. Everything is read from the rooms, nothing
+  is placed by hand. A false wall is left unsaid until he has the Reading Glass. An older journey has its locks filled in from what he has walked.
+- **A well-timed step back pays** (`BRINK`, `slip`, `slipped`, `sureBlow` in `src/player.js`): a blow or a missile that falls within a fifth of a second of his starting back, on him or on the
+  place he has just left, misses whole. The foes go at half their pace for a little over half a second, an eighth of his mana comes back, and his next blow within two seconds is a critical one. Being
+  touched, a fall or a gin pays nothing. No parry (the owner's word). With Shade Step the whole step is safe, and still only the well-timed part of it pays. A slip tells him of it the
+  second time he is struck. A foe's own reach asks `slipped(box)`: `F.strike` and the missiles do it by themselves.
+- **The first swing comes sooner.** Outside Bellmourn's gate (`src/encounters/town.js`) a dead man claws up by the old headstone as he steps off the bridge, alone, and another under the
+  old tree once he is past the shrine (`near` in a book's line: how close he comes before one under the earth wakes). A slip names the two buttons as the first one rises. No sprint and no
+  signpost (the owner's word), and nothing hostile inside the walls.
+- **What does not flinch can be broken** (`src/stagger.js`). A foe in armour (123 kinds) or a lord (24 of them) has a small gold bar: over a foe's head once it has begun to fill, under a lord's life at the
+  head of the screen. His own blows fill it by the share of its life they take (a heavy blow or a hammer more, a missile less, a blow turned on its guard a little), and a blow he slips at the last moment fills a
+  third of it at a stroke. Full, it staggers: a foe drops what it was at and reels for a second with its armour good for nothing. Each time the bar is longer. Plain mashing seldom breaks a foe before it falls
+  anyway: the bar pays for dodging and for heavy blows, and a foe that has not struck yet is not broken by light blows alone. A lord is never cut off in a blow: his full bar flashes till he is back at rest, he
+  then stands open for a little over a second or till that has cost him 8% of his life, and it happens twice a fight at most. The lords whose own fight already breaks them have no bar (`OWN`).
+  Measured with the bot that mashes and cannot die: the Barracks' lord 62 to 65 seconds before, 50 to 56 now; most others within a tenth of what they were.
+- **Louder warnings.** The heavy tell's low note could not be heard on a phone's speaker: it has a horn over it now; its crimson rim stands for its first seven ticks before it pulses, four sparks draw in to the
+  steel, and the light glint is brighter and twice as loud. A heavy blow held back for fairness's sake gets the crimson tell too (the Great Knight's cleave had only the glint).
 
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room

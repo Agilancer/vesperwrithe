@@ -3,7 +3,7 @@
 import { clay, egg, ball, bar, rope, slab, join, STUFF, PAL, INK, bakeTable, stage, S, TAU, lerp, turn3, go, mul } from '../small/_small.mjs';
 import { dog, hair, trot, rnd } from '../small/_dog.mjs';
 const { PHOBOS: P, ZOMBIE: Z } = PAL, FL = Z.flesh, BO = P.bone, PE = P.black, EA = Z.dirt, NE0 = Object.values(PAL).find((g) => g && g.necro).necro, G1 = NE0[2], G2 = NE0[5], K0 = INK, [E0, E1, E2, E3] = [EA[0], EA[1], EA[2], EA[4]];
-export const K = { w: 12, h: 30, back: -90 };
+export const K = { w: 12, h: 30, back: -90, fore: 28 };
 const FLESH = [0.12, 0.34, 0.58, 0.8, 1.02], BONE = [0.06, 0.2, 0.42, 0.66, 0.9], PELT = [-0.3, 0.1, 0.46, 0.76, 1.0], HK = 1.16;
 const D = {
   R: FL, th: FLESH, h: 21.6, cx: 7, back: 8.4, hk: HK, neck: 6.4, jaw: [1, 2.2, 0], tl: [-14, 8, 0.4], hz: 4.6, fz: 4, sw: 4, paw: 1.9, meta: 6.6, past: 3.2,

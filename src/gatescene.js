@@ -10,7 +10,7 @@
 // the hotter Velscour gets, the worse he holds the bridge, which slips a notch at every shout, until his rage tears the
 // sending apart in the middle of a threat and the leaf comes down on its seat. Any button hurries a line; MENU skips to
 // the fall. Every word is in SCRIPT below. The V AND T RULE holds: nothing of Tessariel's is said on this ground.
-import { G, storeSave, clamp } from './state.js';
+import { G, storeSave, clamp, TALK, dwell } from './state.js';
 import { ROOMS, TILE } from './rooms.js';
 import { GATE } from './phobos.js';
 import { ART, need, draw, veil, canvasOf } from './assets.js';
@@ -159,7 +159,7 @@ function tickSay(C, st, any) {
   const who = st[1], o = st[3] || {}, full = st[2];
   if (C.t === 1) { C.say = { who, full: sentence(full), n: 0, f: 0, o, done: 0, lines: null }; if (who === 'V') C.mood = o.mood || 'calm';
     if (o.slip) { slip(o.slip); C.flare = 1; } if (o.loud) { C.lunge = 8 + 5 * o.loud; ring(C, o.loud); } }
-  const S = C.say, speed = who === 'V' ? (o.loud === 2 ? 0.72 : o.loud ? 0.6 : o.small ? 0.3 : 0.44) : 0.56;
+  const S = C.say, speed = (o.tear ? 0.65 : TALK) * (who === 'V' ? (o.loud === 2 ? 0.72 : o.loud ? 0.6 : o.small ? 0.3 : 0.44) : 0.56);
   if (S.n < S.full.length) {
     if (any) { S.n = S.full.length; S.f = S.n; }
     else { S.f += speed; while (S.n < Math.min(S.full.length, Math.floor(S.f))) { const ch = S.full[S.n++].toUpperCase();
@@ -171,7 +171,7 @@ function tickSay(C, st, any) {
     if (o.tear && S.n >= S.full.length) { C.say = S; next(C); S.cutoff = true; }   // the last line is cut off: no pause, no waiting on a button
     return;
   }
-  S.done++; const hold = Math.max(52, Math.round(S.full.length * 1.25));
+  S.done++; const hold = dwell(S.full.length);
   if ((any && S.done > 6) || S.done > hold) { C.say = null; next(C); }
 }
 const ring = (C, loud) => { C.rings.push({ r: 14, v: 3.2 + loud, max: 120 + loud * 60 }); };

@@ -9,7 +9,7 @@
 // THE V AND T RULE: nothing of Tessariel's (her name, her blue and gold, her flame, her oaths) is seen or said on
 // Velscour's ground, the City State of Phobos and the castle. Her name is spoken in Bellmourn and nowhere east of it;
 // those who keep faith inside Phobos and the castle hide as plain folk. tools/test_lore.mjs holds every string to it.
-import { G } from './state.js';
+import { G, linger } from './state.js';
 import { alternate } from './bosses/selection.js';   // the other cycle of lords (?lords=vespers) has its own: they say nothing of these
 
 // ---- how far the tale has gone: 0 Bellmourn and the woods, 1 the Barbican's chains run out, 2 the city stirs (the
@@ -126,7 +126,7 @@ export const BOSS_LINES = {
 export function sayBoss(g, text, dur = 230, at = null) {
   if (!text) return;
   const p = g.player, x = at ? at.x : p ? p.x : 0, y = at ? at.y : p ? p.y : 0;
-  g.msg = { text, t: 0, x, y, life: dur, lord: true };
+  g.msg = { text, t: 0, x, y, life: linger(text.length, dur), lord: true };
 }
 // called every tick a lord thinks (src/foes.js): his line on waking and on his first turn, each once a journey
 export function bossSays(e) {

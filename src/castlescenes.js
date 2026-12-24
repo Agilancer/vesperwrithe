@@ -16,7 +16,7 @@
 // K, given to script(): `kit` below. A scene is played once a journey (save.loreSeen['sc_<id>']). The room's own foes near the stage stand off until it has been
 // played, and are back half a minute after. Only in a journey begun or taken up at the title, or by ?play=new&scene=<id> (&from=-1: from the east), which sets him
 // down before it. node tools/check_scenes.mjs holds every one of them to its room; docs/CUTSCENES.md says who is who.
-import { G, storeSave } from './state.js';
+import { G, storeSave, linger } from './state.js';
 import { TILE, ROOMS } from './rooms.js';
 import { ART, need, draw, veil, atlasMeta } from './assets.js';
 import { balloon } from './folk.js';
@@ -119,7 +119,7 @@ function tick() {
 export function castleWatch() {
   if (!A) return; tick(); const p = G.player, S = A.S; if (!p || p.dead) return;
   if (A.state === 'done' && A.T % 30 === 0 && Math.abs(p.x - A.x) > 420) { const more = SCENES.filter((s) => due(s) && Math.abs(s.at[0] * TILE + 8 - p.x) > FAR); if (more.length) { setUp(more); return; } }
-  if (A.state === 'done' && S.stay && p.onGround) for (const [k, say] of Object.entries(S.stay)) { const a = A.m.get(k); if (!a || !a.on || a.to !== null) continue; const n = Math.abs(p.x - a.x); if (!say || A.T < 240 && !a.word) continue; if (n > 200) a.greeted = false; else if (n < 62 && !a.greeted && Math.abs(p.y - a.y) < 30) { a.greeted = true; a.say = { text: typeof say === 'function' ? say(G.save, seen) : say, t: 0, life: 200, x: a.x, y: a.y + 18 }; } }
+  if (A.state === 'done' && S.stay && p.onGround) for (const [k, say] of Object.entries(S.stay)) { const a = A.m.get(k); if (!a || !a.on || a.to !== null) continue; const n = Math.abs(p.x - a.x); if (!say || A.T < 240 && !a.word) continue; if (n > 200) a.greeted = false; else if (n < 62 && !a.greeted && Math.abs(p.y - a.y) < 30) { a.greeted = true; const text = typeof say === 'function' ? say(G.save, seen) : say; a.say = { text, t: 0, life: linger((text || '').length), x: a.x, y: a.y + 18 }; } }
   if (A.wake && G.boss && G.boss.held && (A.T > A.wake || p.atk)) unhold();   // (a breath to draw his sword in and stand where he likes, and then the lord wakes: `breath`)
   if (A.state === 'done' && A.lone && A.lone.length && A.T > A.back) { const far = (e) => Math.abs(e.x - p.x) > G.ww / 2 + 40; G.enemies.push(...A.lone.filter(far)); A.lone = A.lone.filter((e) => !far(e)); }
   for (const a of A.m.values()) if (a.say && ++a.say.t > a.say.life) a.say = null;

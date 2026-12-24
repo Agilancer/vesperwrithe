@@ -37,6 +37,8 @@ import { text } from './font.js';
 import { AREA } from './castle.js';
 import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
+import { lordHasBar, drawLordBar } from './stagger.js';
+import { watchBarred } from './barred.js';
 import { drawHud, tickHud, drawDeath, drawTouch, updateTouchEdit, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
 import { unlock, wake, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft, scenSongNext, dealScenSong } from './audio.js';
 import { makeTitle } from './title.js';
@@ -264,7 +266,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen();
+  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openChart(G.wantWarp); G.wantWarp = null; return; }
@@ -289,6 +291,7 @@ function drawBossBar(ctx) {
   const b = G.boss; if (!b || b.asleep || b.dead || b.noBar || b.state === 'death' || G.banner) return;   // the banner (his name as he wakes) has the head of the screen first
   const w = Math.min(220, G.vw - 80), x = (G.vw - w) >> 1, y = 50 + (G.safe ? G.safe.t : 0), f = Math.max(0, b.hp / b.hpMax);
   veil(ctx, x - 2, y - 11, w + 4, 18, '#04030c', 12); ctx.fillStyle = '#2a0410'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = '#d42a2a'; ctx.fillRect(x, y, Math.round(w * f), 4); ctx.fillStyle = '#ff7a6a'; ctx.fillRect(x, y, Math.round(w * f), 1);
+  if (lordHasBar(b)) { veil(ctx, x - 2, y + 7, w + 4, 4, '#04030c', 12); drawLordBar(ctx, b, x, y + 6, w); }   // how near he is to staggering
   text(ctx, b.name.toUpperCase(), G.vw >> 1, y - 9, '#f2e6c8', { align: 0.5 });
 }
 // a dark room: black but for a pool of sight round him (wider with the Soul Lantern), its edge dithered

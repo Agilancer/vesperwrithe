@@ -2,7 +2,7 @@
 export const VH = 270;                 // logical screen height in pixels; width follows the window's aspect
 export const G = {
   vw: 480, vh: VH, ww: 640, wh: 360, wide: false, boss: null, tick: 0,   // vw x vh: the HUD's screen; ww x wh: the world's (main.js)
-  freeze: 0, shake: 0, cam: { x: 0, y: 0 },
+  freeze: 0, slowT: 0, shake: 0, cam: { x: 0, y: 0 },
   room: null, roomId: '', ents: [], enemies: [], drops: [], parts: [], gibs: [], decals: [], wallDecals: [], nums: [], fx: [],
   shots: [], mfx: [], buffs: {}, fam: null, castCd: 0,
   player: null, save: null, paused: false, menu: null, banner: null, get: null, gets: [], msg: null, time: 0,
@@ -11,6 +11,12 @@ export const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math
 export const irnd = (a, b) => Math.floor(rnd(a, b + 1));
 export const pickOf = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// HOW LONG WORDS STAY, for somebody who reads slowly (the owner's: his daughter reads them): about fourteen letters a second at most, first letter to last look. Any button still hurries a line.
+// TALK: how fast a line is written out, against the pace of whoever says it. dwell: ticks a line of n letters stays once it is all there; asked: what its script asks (a beat, for the joke:
+// kept as it is for a word or two, but never too short to read a long one). linger: ticks for a slip that is there all at once (the town's, a lord's in a fight).
+export const TALK = 0.85;
+export const dwell = (n, asked) => Math.round(asked === undefined ? Math.max(75, n * 2.2) : Math.max(asked, (n - 12) * 2));
+export const linger = (n, least = 200) => Math.round(Math.max(least, 90 + n * 4));
 export const overlap = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
 
 // ---- the armoury: the road's thirteen and 800 more, made in src/arms.js (saves hold the old ids, which stay)
@@ -53,7 +59,7 @@ export const ZOMBIES = {
 export const RELICS = {
   raven: { name: 'The Raven Step', text: 'JUMP AGAIN IN THE AIR.' },
 };
-export const newSave = () => ({ sheet: 2, lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', equip2: null, items: ['roadcloak', 'wornboots'], spells: [], fams: [], charts: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, thirst: {}, famXp: {}, warps: { bellmourn_market: 1 }, name: 'STRAKER', codex: emptyCodex(), crown: false, loreSeen: {} });   // the town's way ring is awake from the first morning, whether or not he stops by it
+export const newSave = () => ({ sheet: 2, lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', equip2: null, items: ['roadcloak', 'wornboots'], spells: [], fams: [], charts: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], barred: {}, seen: {}, kills: 0, time: 0, abil: {}, thirst: {}, famXp: {}, warps: { bellmourn_market: 1 }, name: 'STRAKER', codex: emptyCodex(), crown: false, loreSeen: {} });   // the town's way ring is awake from the first morning, whether or not he stops by it
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
 // one level more: what it adds to the sheet, and he is whole again. (Levels come often, two or three a place, so each is a
 // small step: ninety-five of them carry him from the woods to the throne. What he wears and finds is the other half.)
@@ -100,6 +106,7 @@ export function loadSave(i = slot) {
     s.shelf = Array.isArray(s.shelf) ? s.shelf.filter((id) => typeof id === 'string' && (WEAPONS[id] || gearOk(id, 'items') || gearOk(id, 'spells') || gearOk(id, 'fams'))) : [];   // what he has sold the librarian
     s.charts = Array.isArray(raw.charts) ? [...new Set(raw.charts.filter((id) => typeof id === 'string' && /^chart_[a-z]+$/.test(id)))] : [];   // the surveyor's (src/charts.js)
     if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil', 'thirst', 'famXp']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+    if (!raw.barred || typeof raw.barred !== 'object' || Array.isArray(raw.barred)) delete s.barred;   // (an older journey: src/barred.js marks what he has walked up to)
     // the tale (src/lore.js): the Codex's lists (an older journey's is made from the lords it has slain and the keys it
     // holds), the crown of a journey brought to its end, and the lines already said once
     s.loreSeen = raw.loreSeen && typeof raw.loreSeen === 'object' && !Array.isArray(raw.loreSeen) ? raw.loreSeen : {};

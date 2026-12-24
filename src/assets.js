@@ -7,18 +7,29 @@ const BASE = 'assets/';
 // A page short of memory (a console gives an app 1 GB, the browser and all: docs/MEMORY.md) or a dropped connection refuses
 // a picture that is there: every picture is asked for again, three times over about four seconds, before it is given up.
 const AGAIN = [250, 900, 2800];
+// Chromium unpacks an <img> into a store of its own the first time it is drawn, keeps that copy after the <img> is let go, and gives none
+// back before it holds 512 MB: a desktop's measure, on a console that gives the whole app 1 GB (docs/MEMORY.md). There a picture is taken as
+// a bitmap: unpacked once, held by whoever asked for it, and gone when they let it go. Never hand the game an <img> that comes and goes.
+const BITMAPS = typeof createImageBitmap === 'function' && typeof navigator !== 'undefined' && /Chrom(e|ium)\//.test(navigator.userAgent);
 export function askPic(url, ok, no, k = 0) {
-  const im = new Image(); im.onload = () => ok(im);
-  im.onerror = () => { if (k < AGAIN.length) setTimeout(() => askPic(url, ok, no, k + 1), AGAIN[k]); else no(); };
-  im.src = url;
+  const again = () => { if (k < AGAIN.length) setTimeout(() => askPic(url, ok, no, k + 1), AGAIN[k]); else no(); };
+  askImg(url, BITMAPS ? (im) => { createImageBitmap(im).then(ok, again); } : ok, again);
 }
+// the plain <img>, for the few pictures kept from the start and seldom drawn (the rooms made by hand, the skies): each is unpacked only
+// when it is seen, and as none of them is ever let go they cannot pile up
+function askImg(url, ok, no) { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = url; }
+function askKept(url, ok, no, k = 0) { askImg(url, ok, () => { if (k < AGAIN.length) setTimeout(() => askKept(url, ok, no, k + 1), AGAIN[k]); else no(); }); }
+// a picture let go for good, its memory given back now and not when the browser next tidies up. Only for one whose every user asks its owner for it
+// afresh each frame (a room's layers, a lazy atlas, a sky): a bitmap that has been closed throws if it is drawn.
+const free = (im) => { if (im && im.close) im.close(); };
 export async function askJson(url, k = 0) {
   try { const r = await fetch(url); if (!r.ok) throw new Error(r.status + ' ' + url); return await r.json(); }
   catch (e) { if (k >= AGAIN.length) throw e; await new Promise((r) => setTimeout(r, AGAIN[k])); return askJson(url, k + 1); }
 }
 // a console's browser: it holds less still (?lean=1 tries it anywhere)
 export const LEAN = typeof location !== 'undefined' && (/Xbox|PlayStation|Nintendo/i.test(navigator.userAgent) || /[?&]lean=1/.test(location.search));
-const loadImg = (src) => new Promise((res, rej) => askPic(BASE + src, res, () => rej(new Error('missing ' + src))));
+const loadBy = (ask) => (src) => new Promise((res, rej) => ask(BASE + src, res, () => rej(new Error('missing ' + src))));
+const loadImg = loadBy(askPic), loadKept = loadBy(askKept);
 export const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 // ---- ordered dither, the only kind of transparency the game uses: every pixel is a palette colour or it is not drawn
 export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -42,9 +53,9 @@ export async function loadArt(onProgress = () => {}) {
   ART.palette = data.palette || null;
   const jobs = []; let done = 0; const tick = () => onProgress(++done / jobs.length);
   for (const [name, a] of Object.entries(data.atlases)) { if (a.lazy) { LAZY[name] = a; continue; } jobs.push(loadImg(a.src).then((im) => { a.img = im; a.flip = mirrored(im); a.tints = {}; ART.atlases[name] = a; tick(); })); }
-  for (const [id, r] of Object.entries(data.rooms)) { ART.rooms[id] = r; r.img = { back: [], tiles: [], front: [] }; for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((src, i) => { if (src) jobs.push(loadImg(src).then((im) => { r.img[k][i] = im; tick(); })); });
-    if (r.cloth) jobs.push(loadImg(r.cloth.src).then((im) => { r.cloth.img = im; tick(); }, () => tick())); }   // the cloth of its flags out of doors, to wave (src/flags.js; without it they hang as painted)
-  for (const [name, s] of Object.entries(data.sky)) if (s.lazy) SKIES[name] = s; else jobs.push(loadImg(s.src).then((im) => { s.img = im; ART.sky[name] = s; tick(); }));
+  for (const [id, r] of Object.entries(data.rooms)) { ART.rooms[id] = r; r.img = { back: [], tiles: [], front: [] }; for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((src, i) => { if (src) jobs.push(loadKept(src).then((im) => { r.img[k][i] = im; tick(); })); });
+    if (r.cloth) jobs.push(loadKept(r.cloth.src).then((im) => { r.cloth.img = im; tick(); }, () => tick())); }   // the cloth of its flags out of doors, to wave (src/flags.js; without it they hang as painted)
+  for (const [name, s] of Object.entries(data.sky)) if (s.lazy) SKIES[name] = s; else jobs.push(loadKept(s.src).then((im) => { s.img = im; ART.sky[name] = s; tick(); }));
   await Promise.all(jobs);
   return ART;
 }
@@ -60,7 +71,7 @@ function trimLazy() {
   let n = live.length, held = live.reduce((s, k) => s + size(k), 0);
   for (const k of live) {
     if (n <= MAXLAZY && held <= ROOM) break; const o = ART.atlases[k]; if (n <= MAXLAZY && now - o.used < KEEP) break;
-    held -= size(k); n--; o.img = o.fc = o.tints = null; delete ART.atlases[k];
+    held -= size(k); n--; free(o.img); o.img = o.fc = o.tints = null; delete ART.atlases[k];
   }
 }
 // a store of small painted canvases (tints, glows, the pictures an art or a familiar is drawn with) gives its emptier here:
@@ -96,7 +107,7 @@ export function needRoom(id) {
   if (r.cloth) jobs.push(loadImg(r.cloth.src).then((im) => { cloth = im; }, () => {}));   // (without it its flags hang as painted)
   Promise.all(jobs).then(() => { r.loading = false; r.img = got; if (r.cloth) r.cloth.img = cloth; r.ready = true; }, () => { r.loading = false; r.again = performance.now() + 3000; }); return false;
 }
-export function keepRooms(ids) { for (const [id, r] of Object.entries(ART.rooms)) if (r.whole && r.ready && !ids.has(id)) { r.ready = false; r.img = blank(); r.flags = null; if (r.cloth) r.cloth.img = null; } for (const id of ids) needRoom(id); }
+export function keepRooms(ids) { for (const [id, r] of Object.entries(ART.rooms)) if (r.whole && r.ready && !ids.has(id)) { r.ready = false; for (const im of [...r.img.back, ...r.img.tiles, ...r.img.front, r.img.pools, r.cloth && r.cloth.img]) free(im); r.img = blank(); r.flags = null; if (r.cloth) r.cloth.img = null; } for (const id of ids) needRoom(id); }
 // a far country's pictures (art.json `lazy: true`), fetched as they are wanted: the room he is in asks for its own and for
 // those of the rooms its doors lead to, and what neither names is let go (src/world.js enterRoom)
 const SKIES = {};
@@ -104,7 +115,7 @@ export function needSky(name) {
   const s = SKIES[name]; if (!s || ART.sky[name] || s.loading || s.again > performance.now()) return !!ART.sky[name];
   s.loading = true; loadImg(s.src).then((im) => { s.loading = false; s.img = im; ART.sky[name] = s; }, () => { s.loading = false; s.again = performance.now() + 3000; }); return false;
 }
-export function keepSkies(names) { for (const n of Object.keys(SKIES)) if (!names.has(n) && ART.sky[n]) { ART.sky[n].img = null; delete ART.sky[n]; } for (const n of names) needSky(n); }
+export function keepSkies(names) { for (const n of Object.keys(SKIES)) if (!names.has(n) && ART.sky[n]) { free(ART.sky[n].img); ART.sky[n].img = null; delete ART.sky[n]; } for (const n of names) needSky(n); }
 export const isLazy = (name) => !!LAZY[name];
 // an atlas's frames and meta, loaded or not (a lazy atlas is described in art.json before its picture is fetched)
 export const atlasMeta = (name) => ART.atlases[name] || LAZY[name] || null;

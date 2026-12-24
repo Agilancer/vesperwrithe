@@ -35,7 +35,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   Xbox in the Edge app, where an app gets 1 GB, the browser included. Ask for every picture through `askPic` (`src/assets.js`), paint rooms
   through `paintRoom`, and give any new cache of pictures, canvases or sound a bound and a place in `enterRoom`'s sweep
   (`sweepKit`, `trimArt`). After adding art, music or a cache run `node tools/mem_walk.mjs all 2`: what is held must level
-  off, not climb (`QUERY=lean=1` walks as a console, `FAIL=6` refuses pictures).
+  off, not climb (`QUERY=lean=1` walks as a console, `FAIL=6` refuses pictures); and `QUERY=lean=1 node tools/mem_soak.mjs walk 60`, which plays and
+  shows what the browser itself holds: the page's column must level off too. Never draw an `<img>` that comes and goes (Chromium keeps 512 MB of
+  them): `askPic` hands over an `ImageBitmap`, with no `naturalWidth` or `complete`. A music track that loops must end in silence (a console streams it).
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`
@@ -285,6 +287,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **The surveyor's charts** (`src/charts.js`): one an area, sold by Malakor and Master Aldric Pell (three at a time) and one
   each on Ansgar Pike's easel in thirty rooms (`node tools/chart_spots.mjs` checks where they stand). A chart draws its area's
   rooms on every map in gold until he has walked them (`charted`, `CHART` and `SKY` colours); secret rooms are left off.
+- **Staggering** (`src/stagger.js`, its header has the rules and numbers): every kind with `armour: true` and most lords have a gold bar that his blows, heavy ones and last-moment dodges fill; full, they reel (`e.shk`). A lord with a
+  break of his own goes in `OWN`; a family with a state machine of its own gives a `staggered(e, F, on)`. `node tools/foe_duel.mjs all --stagger --dry` must report 0 faults.
+- **Barred ways** (`src/barred.js`): a lock on every map where he has met a gate he cannot pass, gold once he has what it wants, gone once he is through (`save.barred`). What bars a room is read from
+  the room (`r.gate`, `r.ph`, `r.bars`, a `seal`, `r.crack`, `WOODS_SECRETS`): a new kind of gate needs its line in `NEEDS` (`src/castle.js`), nothing else.
 - **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room
   has been quiet two seconds, the world closes into the title's night: the tale (a few lines of prose), the ledger (the
   journey in figures), the credits (the owner's words, `CARDS`: cards that come up out of the dark and go back into it

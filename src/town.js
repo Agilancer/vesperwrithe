@@ -1,5 +1,5 @@
 // Bellmourn, the market town on the Long Road where the journey starts, a long way west of the castle. Night, lamplight,
-// the cathedral's bell. Hand-made rooms, painted by tools/art/bellmourn.mjs; nothing hostile lives here.
+// the cathedral's bell. Hand-made rooms, painted by tools/art/bellmourn.mjs; nothing hostile lives inside its walls.
 //
 // West to east, on the map's row 1 (the cathedral's tower climbs into row 0):
 //   bellmourn_lodge      the Tolling Bell's great chamber, where Lord Straker wakes: his bed on the gallery, the stair
@@ -12,6 +12,7 @@
 //   bellmourn_gate       outside the walls: the Long Road east, on into the woods (woods_0)
 import { Room, ROOMS, TILE } from './rooms.js';
 import { addPlace, occ, K, FL } from './castle.js';
+import { bookRoom } from './encounters/index.js';
 
 export const PLACE = addPlace({ id: 'bellmourn', name: 'Bellmourn', land: 'Bellmourn', order: 1, lv: 0 });
 const X0 = -76;   // the town's west edge on the map
@@ -129,6 +130,7 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
   r.ent('sign', 16, F, { text: 'THE LONG ROAD EAST. THE WOODS, THEN PHOBOS, THEN THE CASTLE.' });
 }
 
+bookRoom(ROOMS.bellmourn_gate);   // his first fight (src/encounters/town.js)
 for (const r of Object.values(ROOMS)) if (r.area === 'bellmourn' && !r.inside) skyOf(r);
 export const TOWN_ROOMS = Object.keys(ROOMS).filter((id) => id.startsWith('bellmourn'));
 export const START_ROOM = 'bellmourn_lodge';

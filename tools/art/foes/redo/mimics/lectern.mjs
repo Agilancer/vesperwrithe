@@ -45,7 +45,7 @@ const beat = (i, o = {}) => { const u = i & 1; return st0({ up: 3 + i * 2 + u * 
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [[16, 9, 14, 9][i], st0({ hd: [[0, 4, 8, 3][i], [0, 2, 5, 2][i]], nk: [0, [0, 0.6, 1, 0.4][i]], w: i })]) },
   // from foot to foot to foot
-  walk: { loop: true, speed: 0.55, sfx: { 0: 'clank', 3: 'clank' }, keys: [[-6, 0, 0.4], [-2, 2.4, 0], [5, 1.2, 0], [6, 0, 0.3], [2, 2.4, 0], [-4, 1.2, 0]].map(([a, u], i) => [6, st0({ tl: a * 0.8, rl: [4, 2, -2, -4, -2, 2][i], up: u, nk: [0, -a * 0.5], hd: [0, -a * 0.6], rb: -a, wg: 0.05, w: i })]) },
+  walk: { loop: true, speed: 0.55, sfx: { 0: 'clank', 3: 'clank' }, keys: [0, 1, 2, 3, 4, 5].map((i) => { const j = i % 3, s = i < 3 ? 1 : -1, a = [-5, 5.6, 1][j]; return [6, st0({ x: [1.65, -1.65, 0][j], up: j === 2 ? 2.8 : 0, tl: a, rl: s * [3, 3, 0][j], nk: [0, -a * 0.6], hd: [0, -a * 0.7], rb: [6, -6, -2][j], wg: j === 2 ? 0.12 : 0.05, w: i })]; }) },
   jump: { keys: [[6, st0({ tl: 6, nk: [0, 6], hd: [0, 6] })], [8, st0({ up: 2, tl: -4, wg: 0.8, sp: 1.2, ws: 1 })], [8, st0({ up: 2, tl: 3, wg: 0.3, sp: 1.4, ws: 1.2 })]] },
   land: { sfx: { 0: 'clank' }, keys: [[4, st0({ tl: 4, nk: [0, 10], hd: [0, 8], wg: 0.2, sp: 0.8 })], [6, st0({ tl: 1, nk: [0, 3] })]] },
   // the wings go up like a preacher's arms, and three leaves out of the book come after him

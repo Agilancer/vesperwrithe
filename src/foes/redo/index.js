@@ -52,6 +52,7 @@ import convict from './convict.js';
 import creeper from './creeper.js';
 import crow from './crow.js';
 import crownhead from './crownhead.js';
+import crystalspider from './crystalspider.js';
 import cultist from './cultist.js';
 import dockhook from './dockhook.js';
 import doll from './doll.js';
@@ -60,6 +61,7 @@ import drowned from './drowned.js';
 import duskbat from './duskbat.js';
 import emberadept from './emberadept.js';
 import emberskull from './emberskull.js';
+import falcon from './falcon.js';
 import fettered from './fettered.js';
 import firenewt from './firenewt.js';
 import flagellant from './flagellant.js';
@@ -67,6 +69,7 @@ import flitter from './flitter.js';
 import folio from './folio.js';
 import footman from './footman.js';
 import footpad from './footpad.js';
+import frostmoth from './frostmoth.js';
 import furnace from './furnace.js';
 import gallowshade from './gallowshade.js';
 import gazehead from './gazehead.js';
@@ -97,6 +100,7 @@ import kilnbadger from './kilnbadger.js';
 import kiterider from './kiterider.js';
 import knifeman from './knifeman.js';
 import knitbones from './knitbones.js';
+import lamprey from './lamprey.js';
 import lanternghost from './lanternghost.js';
 import lashtoad from './lashtoad.js';
 import lectern from './lectern.js';
@@ -109,6 +113,7 @@ import mantis from './mantis.js';
 import marionette from './marionette.js';
 import merrow from './merrow.js';
 import mirror from './mirror.js';
+import moonhowler from './moonhowler.js';
 import moth from './moth.js';
 import necromancer from './necromancer.js';
 import pillory from './pillory.js';
@@ -128,10 +133,12 @@ import rimemagus from './rimemagus.js';
 import rimescholar from './rimescholar.js';
 import rimewolf from './rimewolf.js';
 import risen from './risen.js';
+import roller from './roller.js';
 import rollingbust from './rollingbust.js';
 import roofrunner from './roofrunner.js';
 import sablepike from './sablepike.js';
 import salamander from './salamander.js';
+import scorpion from './scorpion.js';
 import screecher from './screecher.js';
 import scribe from './scribe.js';
 import seamstress from './seamstress.js';
@@ -139,6 +146,7 @@ import sergeant from './sergeant.js';
 import shade from './shade.js';
 import shardling from './shardling.js';
 import shroom from './shroom.js';
+import shroud from './shroud.js';
 import slagmane from './slagmane.js';
 import sleetsprite from './sleetsprite.js';
 import slime from './slime.js';
@@ -147,7 +155,9 @@ import spider from './spider.js';
 import sporepod from './sporepod.js';
 import stagreeve from './stagreeve.js';
 import starveling from './starveling.js';
+import starwisp from './starwisp.js';
 import stormcaller from './stormcaller.js';
+import stormeel from './stormeel.js';
 import stormharpy from './stormharpy.js';
 import stormmagus from './stormmagus.js';
 import thistle from './thistle.js';
@@ -169,22 +179,24 @@ import wickeft from './wickeft.js';
 import willowisp from './willowisp.js';
 import witch from './witch.js';
 import wolf from './wolf.js';
+import wyvernling from './wyvernling.js';
 
 export const REDONE = [
   acidjelly, alchemist, apprentice, armoire, ashrisen, astrologer, augur, ballerina, batswarm, bellhead, blindaugur,
   blinker, bloodacolyte, boar, boltwarden, bonearcher, bonecantor, bonecrawler, bonelobber, bonesabre, boneshield,
   bonespear, bonewitch, brackenram, bramble, brander, bravo, broodmother, bruiser, brute, bubbler, burnt, butler,
   candelabrum, candlepage, caseclock, centipede, chainback, chainman, chair, chatterskull, cherub, chorister,
-  clockowl, clocksoldier, coil, convict, creeper, crow, crownhead, cultist, dockhook, doll, dressform, drowned,
-  duskbat, emberadept, emberskull, fettered, firenewt, flagellant, flitter, folio, footman, footpad, furnace,
-  gallowshade, gazehead, gearspider, gillwretch, gorgon, gravehound, gremlin, grub, haemomancer, hangman, harpy,
-  headsman, hedgeknife, herald, hexer, hound, icewraith, illusionist, imp, inkblot, inkshade, inquisitor, ironwidow,
-  jackbox, jester, kilnbadger, kiterider, knifeman, knitbones, lanternghost, lashtoad, lectern, lichpriest, lycan,
-  lycanwhelp, maid, mandrake, mantis, marionette, merrow, mirror, moth, necromancer, pillory, pitchlobber,
-  plaguedead, poacher, puppethand, quicksilver, rat, redbow, redhalberd, redshield, redspear, redsword, retortimp,
-  rimemagus, rimescholar, rimewolf, risen, rollingbust, roofrunner, sablepike, salamander, screecher, scribe,
-  seamstress, sergeant, shade, shardling, shroom, slagmane, sleetsprite, slime, snatcher, spider, sporepod,
-  stagreeve, starveling, stormcaller, stormharpy, stormmagus, thistle, thornling, thornreeve, thurifer, tick,
+  clockowl, clocksoldier, coil, convict, creeper, crow, crownhead, crystalspider, cultist, dockhook, doll,
+  dressform, drowned, duskbat, emberadept, emberskull, falcon, fettered, firenewt, flagellant, flitter, folio,
+  footman, footpad, frostmoth, furnace, gallowshade, gazehead, gearspider, gillwretch, gorgon, gravehound, gremlin,
+  grub, haemomancer, hangman, harpy, headsman, hedgeknife, herald, hexer, hound, icewraith, illusionist, imp,
+  inkblot, inkshade, inquisitor, ironwidow, jackbox, jester, kilnbadger, kiterider, knifeman, knitbones, lamprey,
+  lanternghost, lashtoad, lectern, lichpriest, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow,
+  mirror, moonhowler, moth, necromancer, pillory, pitchlobber, plaguedead, poacher, puppethand, quicksilver, rat,
+  redbow, redhalberd, redshield, redspear, redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller,
+  rollingbust, roofrunner, sablepike, salamander, scorpion, screecher, scribe, seamstress, sergeant, shade,
+  shardling, shroom, shroud, slagmane, sleetsprite, slime, snatcher, spider, sporepod, stagreeve, starveling,
+  starwisp, stormcaller, stormeel, stormharpy, stormmagus, thistle, thornling, thornreeve, thurifer, tick,
   tithepurse, turnkey, valet, vampbat, wallarcher, wardweaver, wasp, watchman, waylayer, weaponrack, wickeft,
-  willowisp, witch, wolf,
+  willowisp, witch, wolf, wyvernling,
 ];

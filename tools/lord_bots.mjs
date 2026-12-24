@@ -81,7 +81,7 @@ async function fight(area, bot, seed) {
     for (let i = 0; i < TICKS; i++) {
       if (i % 30 === 0) await new Promise((r) => setTimeout(r, i ? 2 : 900));   // (his pictures come in while the browser has a moment: a lord may be made of several packs)
       step(1);
-      const e = lord();
+      const e = lord(); if (e && e.shk) st.shk = Math.max(st.shk || 0, e.shk.n);
       if (G.save.hp < hp) { st.big = Math.max(st.big, hp - G.save.hp); if (LOG) st.log.push(`${(i / 60).toFixed(1)}s -${hp - G.save.hp} ${e ? e.anim + '/' + e.state : ''} dx ${e ? Math.round(G.player.x - e.x) : ''} dy ${e ? Math.round(G.player.y - e.y) : ''}${G.player.onGround ? '' : ' air'}`); } hp = G.save.hp;
       if (bot === 'ghost' || bot === 'ram') { if (G.save.hp < G.save.hpMax / 2) { st.taken = (st.taken || 0) + G.save.hpMax - G.save.hp; G.save.hp = hp = G.save.hpMax; } }
       else if (G.player.dead || G.save.hp <= 0) { end = 'died'; st.t = i; break; }
@@ -91,7 +91,7 @@ async function fight(area, bot, seed) {
       if (LOG && e) { const k = e.st || e.state; if (st.lh !== undefined && e.hp < st.lh) st.dmg[k] = (st.dmg[k] || 0) + st.lh - e.hp; st.lh = e.hp; if (k !== st.ls) { st.ls = k; st.into[k] = (st.into[k] || 0) + 1; } }
     }
     const e = lord();
-    return { end: end || 'time', s: Math.round(st.t / 6) / 10, lord: e && !e.dead ? Math.round(100 * Math.max(0, e.hp) / e.hpMax) : 0, big: st.big, hpMax: G.save.hpMax, lvl: G.save.lvl, log: st.log.concat(['states ' + JSON.stringify(st.into) + ' dmg ' + JSON.stringify(st.dmg) + ' of ' + (lord() || {}).hpMax]), taken: Math.round(((st.taken || 0) + G.save.hpMax - G.save.hp) / G.save.hpMax * 10) / 10 };
+    return { shk: st.shk || 0, end: end || 'time', s: Math.round(st.t / 6) / 10, lord: e && !e.dead ? Math.round(100 * Math.max(0, e.hp) / e.hpMax) : 0, big: st.big, hpMax: G.save.hpMax, lvl: G.save.lvl, log: st.log.concat(['states ' + JSON.stringify(st.into) + ' dmg ' + JSON.stringify(st.dmg) + ' of ' + (lord() || {}).hpMax]), taken: Math.round(((st.taken || 0) + G.save.hpMax - G.save.hp) / G.save.hpMax * 10) / 10 };
   }, { bot, TICKS, LOG, R: READ[area] || {}, TRACE });
   await page.close();
   return { ...res, errs };
@@ -103,7 +103,7 @@ for (const area of areaArg.split(',')) {
     for (let s = +(process.env.SEED0 || 0); s < SEEDS; s++) rows.push(await fight(area, bot, s));
     if (LOG) rows.forEach((r, i) => console.log(`  ${bot} #${i}: ` + r.log.join(' | ')));
     const won = rows.filter((r) => r.end === 'won').length;
-    console.log(`${area.padEnd(12)} ${bot.padEnd(7)} won ${won}/${rows.length}  ` + rows.map((r) => `${r.end} ${r.s}s lord ${r.lord}% big ${r.big}/${r.hpMax}` + (bot === 'ghost' || bot === 'ram' ? ` took ${r.taken}x life` : '')).join(' | ') + (rows.some((r) => r.errs.length) ? '  ERR ' + rows.flatMap((r) => r.errs).slice(0, 2).join(' ; ') : ''));
+    console.log(`${area.padEnd(12)} ${bot.padEnd(7)} won ${won}/${rows.length}  ` + rows.map((r) => `${r.end} ${r.s}s lord ${r.lord}% big ${r.big}/${r.hpMax}${r.shk ? ` staggered ${r.shk}` : ''}` + (bot === 'ghost' || bot === 'ram' ? ` took ${r.taken}x life` : '')).join(' | ') + (rows.some((r) => r.errs.length) ? '  ERR ' + rows.flatMap((r) => r.errs).slice(0, 2).join(' ; ') : ''));
   }
 }
 await b.close();
