@@ -58,6 +58,9 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
   place he has just left, misses whole. The foes go at half their pace for a little over half a second, an eighth of his mana comes back, and his next blow within two seconds is a critical one. Being
   touched, a fall or a gin pays nothing. No parry (the owner's word). With Shade Step the whole step is safe, and still only the well-timed part of it pays. A slip tells him of it the
   second time he is struck. A foe's own reach asks `slipped(box)`: `F.strike` and the missiles do it by themselves.
+- **The first swing comes sooner.** Outside Bellmourn's gate (`src/encounters/town.js`) a dead man claws up by the old headstone as he steps off the bridge, alone, and another under the
+  old tree once he is past the shrine (`near` in a book's line: how close he comes before one under the earth wakes). A slip names the two buttons as the first one rises. No sprint and no
+  signpost (the owner's word), and nothing hostile inside the walls.
 
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room

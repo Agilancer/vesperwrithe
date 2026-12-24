@@ -26,6 +26,7 @@ export { default as rookeries } from './rookeries.js';
 export { default as spire } from './spire.js';
 export { default as stacks } from './stacks.js';
 export { default as tanners } from './tanners.js';
+export { default as town } from './town.js';
 export { default as undercroft } from './undercroft.js';
 export { default as wharf } from './wharf.js';
 export { default as woods } from './woods.js';
