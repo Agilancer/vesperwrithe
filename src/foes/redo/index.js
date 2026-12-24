@@ -120,6 +120,7 @@ import lashtoad from './lashtoad.js';
 import lectern from './lectern.js';
 import lichpriest from './lichpriest.js';
 import lizardman from './lizardman.js';
+import lizjavelin from './lizjavelin.js';
 import lycan from './lycan.js';
 import lycanwhelp from './lycanwhelp.js';
 import maid from './maid.js';
@@ -129,6 +130,7 @@ import marionette from './marionette.js';
 import merrow from './merrow.js';
 import mireghoul from './mireghoul.js';
 import mirror from './mirror.js';
+import monitor from './monitor.js';
 import moonhowler from './moonhowler.js';
 import moth from './moth.js';
 import necromancer from './necromancer.js';
@@ -140,6 +142,7 @@ import poacher from './poacher.js';
 import puppethand from './puppethand.js';
 import quicksilver from './quicksilver.js';
 import rat from './rat.js';
+import raven from './raven.js';
 import redbow from './redbow.js';
 import redhalberd from './redhalberd.js';
 import redshield from './redshield.js';
@@ -189,7 +192,9 @@ import tithepurse from './tithepurse.js';
 import turnkey from './turnkey.js';
 import valet from './valet.js';
 import vampbat from './vampbat.js';
+import wailmask from './wailmask.js';
 import wallarcher from './wallarcher.js';
+import waltzer from './waltzer.js';
 import wardweaver from './wardweaver.js';
 import wasp from './wasp.js';
 import watchman from './watchman.js';
@@ -214,12 +219,12 @@ export const REDONE = [
   gremlin, grindylow, grub, haemomancer, hangman, harpy, headsman, hedgeknife, herald, hexer, homunculus, hound,
   icewraith, illusionist, imp, inkblot, inkshade, inquisitor, ironwidow, jackbox, jester, kilnbadger, kiterider,
   knifeman, knitbones, lamprey, lankghast, lanternbat, lanternghost, lashtoad, lectern, lichpriest, lizardman,
-  lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul, mirror, moonhowler, moth, necromancer,
-  nix, pillory, pitchlobber, plaguedead, poacher, puppethand, quicksilver, rat, redbow, redhalberd, redshield,
-  redspear, redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller, rollingbust, roofrunner,
-  rootgnawer, sablepike, salamander, sawcart, scorpion, screecher, scribe, seamstress, sergeant, shade, shardling,
-  shroom, shroud, slagmane, sleetsprite, slime, sluicecrab, snatcher, spider, sporepod, stagreeve, starveling,
-  starwisp, stormcaller, stormeel, stormharpy, stormmagus, thistle, thornling, thornreeve, thurifer, tick,
-  tithepurse, turnkey, valet, vampbat, wallarcher, wardweaver, wasp, watchman, waylayer, weaponrack, weirwarden,
-  wickeft, willowisp, witch, wolf, wyvernling,
+  lizjavelin, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul, mirror, monitor, moonhowler,
+  moth, necromancer, nix, pillory, pitchlobber, plaguedead, poacher, puppethand, quicksilver, rat, raven, redbow,
+  redhalberd, redshield, redspear, redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller,
+  rollingbust, roofrunner, rootgnawer, sablepike, salamander, sawcart, scorpion, screecher, scribe, seamstress,
+  sergeant, shade, shardling, shroom, shroud, slagmane, sleetsprite, slime, sluicecrab, snatcher, spider, sporepod,
+  stagreeve, starveling, starwisp, stormcaller, stormeel, stormharpy, stormmagus, thistle, thornling, thornreeve,
+  thurifer, tick, tithepurse, turnkey, valet, vampbat, wailmask, wallarcher, waltzer, wardweaver, wasp, watchman,
+  waylayer, weaponrack, weirwarden, wickeft, willowisp, witch, wolf, wyvernling,
 ];
