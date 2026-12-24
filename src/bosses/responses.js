@@ -60,10 +60,9 @@ const patterns={
  hall:['Barred gate','Bell clapper','Second toll','front','bar',gold,
   a=>a.aim(.08,4.7,0,'swing'),
   a=>{a.line(20,4.3,0,'return');a.rise(32,22,3.5)},1.1],
- // The Choir lifts its horn and lets the liquor settle back (recover: no tell or opening of its own; brace, the old pose,
- // is the foot it sets after a stamp). The answer weighs .8 of its blow: 33 at the lab, 13 through the 20 a hero of that
- // depth wears, a tenth of his life a token.
- lab:['Glass reflux','Distillation','Discordant third','ranged','recover',leaf,
+ // The Choir lets a curtain down inside the glass, and it goes up as the special flies: its own motion, `curtain` in src/bosses/lab.js. The answer weighs
+ // .8 of its blow: 33 at the lab, 13 through the 20 a hero of that depth wears, a tenth of his life a token.
+ lab:['House curtain','Distillation','Discordant third','ranged',null,leaf,
   a=>{a.lob(-44,0,'skip');a.lob(44,12,'skip')},
   a=>{a.aim(0,3,0,'coil');a.aim(0,4,18,'wave');a.drop(65,23,4)},.8],
  magesrise:['Hex mirror','Seal inversion','Ward lattice','ranged',null,jade,
@@ -271,6 +270,7 @@ function canStart(e,F){
  if(e.area==='mirrors')return !/^(approach|recover|toGlass)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&abs(F.dx(e))>72&&!(e.ring&&e.ring.length)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
  // the Chimera answers only while it waits (its idle and walk play then; its run is the charge), with none of its fire in the air
  if(e.area==='menagerie')return neutral.test(e.anim)&&e.anim!=='run'&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
+ if(e.area==='lab')return e.state==='walk'&&!e.harmless&&!e.score&&F.dx(e)*e.face>0;   // (its curtain: `curtain` in src/bosses/lab.js)
  if(e.area==='stacks')return /^(idle|drift)$/.test(e.state)&&!e.harmless&&!e.line&&F.dx(e)*e.face>0;   // (he lifts the Ledger and reads: `guard` in src/bosses/stacks.js)
  if(e.area==='chapel')return (neutral.test(e.anim)||/^(hover|drift)$/.test(e.state))&&!e.harmless;   // (by what she does: her clips have other names once she is hollow)
  return neutral.test(e.anim)&&!e.harmless
