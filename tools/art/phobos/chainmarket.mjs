@@ -92,7 +92,7 @@ const longWin = (K, cx, yb, w, h, lit, z = -6) => crossWindow(K, cx, yb, w, h, z
 
 // ================================================================ the Curfew Gate
 function curfewGate(r) {
-  const f = 368, G = 384, W = 640, B = new Mason(r, { ...S0, floor: 'setts', moon: 0.85, calm: 0.7 }), K = B.K, P = B.P; B.torch(370, 236, { r: 130 }).torch(590, 280, { r: 130 }).lamp(470, 300, { z: 30, r: 110, k: 1.1 });
+  const f = 368, G = 384, W = 640, B = new Mason(r, { ...S0, floor: 'setts', moon: 0.85, calm: 0.7 }), K = B.K, P = B.P; B.torch(370, 236, { r: 130 }).torch(594, 236, { r: 130 }).lamp(470, 300, { z: 30, r: 110, k: 1.1 });
   B.S.fade = [900, 990]; (B.first ||= []).push((T0) => { T0.erase(inRect(384, 0, 256, 208), [384, 0, 640, 208]); banded(T0, inRect(384, 0, 256, 208), [384, 0, 640, 208], { every: 34, band: 7, foot: f, z: 0, seed: 89 }); course(T0, 384, W, 196, 4, 6); for (const [x, l] of [[440, 0], [512, 1], [584, 0]]) crossWindow(T0, x, 150, 26, 46, 2, { lit: l }); course(T0, 384, W, 64, 2, 5); });
   house(K, 6, 150, f, 150, { kind: 'step', seed: 71, ties: [164, 262], windows: [[-42, 226, 22, 34, 1], [0, 226, 22, 34, 0], [42, 226, 22, 34, 0], [0, 130, 20, 28, 0]] }); shop(K, 26, f, 74, 76, -8, { shut: M.oak, crack: 1 }); signOn(K, 112, f - 96, 1, 'key');
   house(K, 158, 128, f, 190, { kind: 'bell', lime: 1, seed: 77, windows: [[-30, 266, 22, 34, 0, M.oak], [30, 266, 22, 34, 1], [0, 160, 18, 26, 0]] }); door(K, 190, f, 32, 62, -8); lantern(K, 216, 286, { side: 1, r: 100, k: 1.2 });
@@ -100,7 +100,7 @@ function curfewGate(r) {
   banded(K, inRect(286, 0, 354, f), [286, 0, W, f], { every: 34, band: 7, foot: f, z: -4, seed: 88 }); corner(K, 286, 0, f, -1, 2, 14); course(K, 286, W, 196, 2, 6);
   bay(K, 512, f, 212, 134, { in: 'deep', z: 0, ring: 10, p: 0.6, mt: LIMED }); crossWindow(K, 334, 172, 26, 46, -2, { lit: 1 });
   { const G2 = arch(512, f, 212, 134, 0.6), low = 284; K.slab((a, b) => G2(a, b) && b < low && (((a - 412) % 14) + 14) % 14 < 4, M.iron, { box: [406, 232, 618, low], z: -3, bev: 1.6, h: 2 }); for (const y of [240, 262, 276]) K.slab((a, b) => G2(a, b) && b >= y && b < y + 4, M.iron, { box: [406, y, 618, y + 4], z: -1, bev: 1.2 }); for (let x = 414; x < 616; x += 14) if (G2(x, low + 6)) K.slab([[x - 3.4, low - 2], [x + 3.4, low - 2], [x, low + 9]], M.iron, { z: -1, bev: 1.6 });  } hang(K, 566, 224, 262, { r: 100, k: 1 });
-  cask(K, 612, f, 24, 32); sackOn(K, 250, f, F.cream, { h: 22, hw: 9 });
+  cask(K, 560, f, 24, 32); sackOn(K, 250, f, F.cream, { h: 22, hw: 9 });
   B.back(); shield(P.back, 322, 214, { w: 34, h: 41 }); B.masonry(); return B.done({ air: air(B, { mist: [[20, 380, f + 2, 0.3]] }) });
 }
 // ================================================================ the Duke's Gate

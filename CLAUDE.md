@@ -35,9 +35,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   Xbox in the Edge app, where an app gets 1 GB, the browser included. Ask for every picture through `askPic` (`src/assets.js`), paint rooms
   through `paintRoom`, and give any new cache of pictures, canvases or sound a bound and a place in `enterRoom`'s sweep
   (`sweepKit`, `trimArt`). After adding art, music or a cache run `node tools/mem_walk.mjs all 2`: what is held must level
-  off, not climb (`QUERY=lean=1` walks as a console, `FAIL=6` refuses pictures); and `QUERY=lean=1 node tools/mem_soak.mjs walk 60`, which plays and
+  off, not climb (`FAIL=6` refuses pictures); and `node tools/mem_soak.mjs walk 60`, which plays and
   shows what the browser itself holds: the page's column must level off too. Never draw an `<img>` that comes and goes (Chromium keeps 512 MB of
-  them): `askPic` hands over an `ImageBitmap`, with no `naturalWidth` or `complete`. A music track that loops must end in silence (a console streams it).
+  them): `askPic` hands over an `ImageBitmap`, with no `naturalWidth` or `complete`. A music track that loops must end in silence (it is streamed).
+  The short measures (`LEAN`) hold in every Chromium: never hang one on what a browser calls itself. `?report` on the address shows where the game last fell over (`src/blackbox.js`).
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`
@@ -61,18 +62,19 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   asks the browser for sound before anything is pressed). The fire, smoke and sparks are live (`src/blaze.js`:
   shapes read off the clock, nothing baked and no list of particles; they stand still when the system asks for less motion).
   Bake with `node tools/art/title.mjs assets/title`.
-- Every built doorway holds a door (`src/doorkinds.js` says which kind; `src/doors.js` swings it; pictures painted by
-  `tools/art/door.mjs`). SHUT, a door is only ever its edge: a flat 2D side view. It becomes a 3D slab (three.js)
-  only while it swings, and it swings only when he WALKS INTO it (never when he just faces it); it then stands open while he stays by it, and shuts when he walks back away from it or once he is through.
+- Every built doorway holds a door, and every area has a kind and a doorway of its own (`src/doorkinds.js` says which; `src/doors.js`
+  swings it; skins and doorways painted by `tools/art/doors/`, put together by `tools/art/door.mjs`, baked alone by
+  `node tools/bake_doors.mjs`). SHUT, a door is only ever its edge: a flat 2D side view. It becomes a 3D solid (three.js), built from the
+  relief its skin was painted from, only while it swings, and it swings only when he WALKS INTO it (never when he just faces it); it then stands open while he stays by it, and shuts when he walks back away from it or once he is through.
   It hangs on the room-side face of its post, hinged on the wall at the BACK of the doorway, and opens into the room
   toward him (its free edge swings out at him), never covering its own jamb; no door swings away into its passage. Generated rooms
   get their doors by themselves (kind by theme, the dread door before a boss); give a hand-made doorway a
-  `leaf: { hinge, top, kind?, D?, frame? }` in its `r.door(...)` and leave its leaf off the room painter. Only open
-  air (`bare`, `leaf: false`, the woods) has none. A new kind is a painter in `tools/art/door.mjs` plus a line in
-  `KINDS`. A door stands a head over him (a generated one is 30 x 72, `GEN`; its arch, jamb, lintel and the dark way
-  through are `doorSet` in `tools/art/tiles.mjs`), and the floor it opens onto is its own: no stair foot, ledge,
-  candle, chest or furniture where the leaf comes to rest. `node tools/check_doors.mjs` must report 0 faults; see
-  any room's doors with `node tools/door_sheets.mjs <out dir> <room id> ...`. Candle light is a per-candle patch,
+  `leaf: { hinge, top, kind?, D? }` in its `r.door(...)` and leave its leaf off the room painter. Only open
+  air (`bare`, `leaf: false`, the woods) has none. A new kind is a leaf in `tools/art/doors/leaves.mjs`, a doorway in `frames.mjs` and a line in
+  `KINDS`. In every skin u = 0 is the hinge side: hinges at the jamb, lock and handle at the free edge; one that bears the V or words is
+  `leaf(name, fn, true)`, and gets a second skin for the other end of a room. A door stands a head over him (a generated one is 30 x 72, `GEN`), and the floor it opens onto is its own: no stair foot, ledge,
+  candle, chest or furniture where the leaf comes to rest, painted into the room or stood in it, and no lamp against its crown (36 px out from the end wall, 44 over the leaf). A crown is never cut by a ceiling: `LOW` in `frames.mjs` is its low one. `node tools/check_doors.mjs` must report 0 faults; see
+  any room's doors with `node tools/door_sheets.mjs <out dir> <room id> ...` (`SWING=1` for the swing close to). Candle light is a per-candle patch,
   never baked into the room: use `candlePools` in `tools/art/env.mjs` for a new room's candles.
 - Places must make sense: he walks THROUGH doors and gates (side-on, never past a gate painted on a wall), nothing
   hangs at head height, weapons are swung the way their kind is swung, the dead only claw up out of earth.

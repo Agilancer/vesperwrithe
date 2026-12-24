@@ -18,7 +18,7 @@ const { makeFoe, updateFoes, F } = await import('../src/foes.js');
 await import('../src/enemies.js');
 const root = new URL('../assets/',import.meta.url);
 const {atlases} = JSON.parse(fs.readFileSync(new URL('art.json',root)));
-for (const a of ['hero','props','gear','arms_sword1','foe_lycans','foe_rd_lycan','foe_rd_lycanwhelp','foe_merfolk','arts_foe_merfolk']) ART.atlases[a]=atlases[a];
+for (const a of ['hero','props','gear','arms_sword1','foe_lycans','foe_rd_lycan','foe_rd_lycanwhelp','foe_merfolk','arts_foe_merfolk','foe_rd_grindylow','foe_rd_nix','foe_rd_weirwarden']) if(atlases[a]) ART.atlases[a]=atlases[a];
 const tiles=atlases.tiles_woods, img=readPng(new URL(tiles.src,root));
 Math.random=rng(97);
 function enter(id,x,y) {
@@ -42,7 +42,7 @@ for (const stone of stones) {
 }
 for(const id of ['woods_2','woods_5','woods_9']){
   const r=enter(id,440,304);
-  for(const ent of r.ents.filter(o=>o.type==='foe' && atlases.foe_merfolk.kinds[o.kind])){
+  for(const ent of r.ents.filter(o=>o.type==='foe' && ['grindylow','nix','weirwarden'].includes(o.kind))){
     const e=makeFoe(ent.kind,ent.x,ent.y,1);
     for(const dx of [-10,0,10]) for(let h=1;h<=32;h+=8)
       assert.equal(r.at(Math.floor((e.x+dx)/TILE),Math.floor((e.sy-h)/TILE)),T.AIR,id+' '+e.kind);
@@ -50,17 +50,20 @@ for(const id of ['woods_2','woods_5','woods_9']){
 }
 function tick() { G.tick++; G.player.inv=50; updateFoes(); }
 for (const [kind,x] of [['grindylow',456],['nix',656],['weirwarden',984]]) {
-  enter('woods_5',x-64,304);
+  enter('woods_5',x-(kind==='grindylow'?64:112),304);   // (nearer than that the Warden thrusts and does not throw, and the Nix stays up)
   const e=makeFoe(kind,x,384,1), seen=new Set(), shots=new Set();
   for(let i=0;i<400;i++){
     tick(); seen.add(e.state);
     for(const s of G.foeShots) if(s.dmg>0)shots.add(s);
     if (seen.size>1 && e.state==='under') break;
   }
-  assert.ok(seen.has(kind==='grindylow'?'air':'attack'),kind+' attack');
+  assert.ok((kind==='grindylow'?['air']:['attack','wave','lantern']).some(s=>seen.has(s)),kind+' attack');
   if(kind==='grindylow') assert.equal(shots.size,0,kind); else assert.ok(shots.size>=1 && shots.size<=3,kind+' throws '+shots.size);   // (two or three now: a high slow one, a flat quick one)
   assert.ok(e.state==='under' && e.untargetable && e.x===e.pool && Math.abs(e.x-x)<=112,kind+' return');
 }
+{ enter('woods_5',592,304); const e=makeFoe('nix',656,384,1), shots=new Set(); let up=0, sank=0;   // with him at arm's length she does not hide for being out of breath: only from his blade, and he has none drawn
+  for(let i=0;i<700;i++){ tick(); for(const s of G.foeShots) if(s.dmg>0)shots.add(s); if(e.state==='idle')up=1; if(up&&/^(sink|under)$/.test(e.state))sank++; }
+  assert.ok(up&&!sank&&shots.size>3,'nix stays up beside him: '+sank+' '+shots.size); }
 enter('woods_6',234,288);
 const pup=makeFoe('lycanwhelp',216,208,1,null,{perch:{range:40}});
 tick(); assert.equal(pup.state,'watch');

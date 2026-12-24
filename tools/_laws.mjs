@@ -19,7 +19,7 @@ const near = (w, f) => { const dx = Math.abs(f.x - w.x), dy = Math.abs(f.y - w.y
 export function placeFaults(r, f, ways = waysOf(r), stand = standIn(r)) {
   const out = [], w = wayOf(f.kind), hush = r.w <= 40 ? HUSH_SMALL : HUSH; if (!w) return ['no such kind'];
   const X = Math.round(f.x), Y = Math.round(f.y);
-  if (KINDS[f.kind] && KINDS[f.kind].family === 'merfolk') { if (!(r.liquids || []).some((l) => X >= l.x0 && X <= l.x1)) out.push('is a thing of the water, and there is none here'); }
+  if (KINDS[f.kind] && (KINDS[f.kind].was || KINDS[f.kind].family) === 'merfolk') { if (!(r.liquids || []).some((l) => X >= l.x0 && X <= l.x1)) out.push('is a thing of the water, and there is none here'); }
   else if (w === 'ground' || w === 'earth') { if (!stand(X, Y)) out.push('has no floor to stand on (or stands on a stair, in water, or under a low roof)'); }
   else if (w === 'air') { if (r.at(X, Y) === T.SOLID || r.at(X, Y - 1) === T.SOLID) out.push('flies in the stone'); }
   else if (w === 'ceiling') { if (r.at(X, Y - 1) !== T.SOLID) out.push('hangs from nothing'); }
@@ -47,7 +47,7 @@ export function faultsOf(r) {
     // no long stretch of a big room with nobody
     if (S >= 3) { const W = r.w, H = r.h; for (let y = 0; y < H; y += 25) for (let x = 0; x < W; x += 40) { const box = [x - 12, y - 6, x + 52, y + 31]; if (!F.some((f) => f.x >= box[0] && f.x <= box[2] && f.y >= box[1] && f.y <= box[3])) { let floors = 0; for (let yy = y; yy < Math.min(H, y + 25); yy++) for (let xx = x; xx < Math.min(W, x + 40); xx++) if (stand(xx, yy)) floors++; if (floors > 24 && !(FIELD[r.id] && x < FIELD[r.id][1])) out.push(`nobody near the screen at ${x},${y}`); } } }
   }
-  const kinds = new Set(F.map((f) => (KINDS[f.kind] && KINDS[f.kind].family === 'merfolk' ? 'merfolk' : f.kind))); if (kinds.size > (S >= 6 ? 7 : S >= 4 ? 5 : S >= 3 ? 4 : 3) + (F.some(special) ? 1 : 0)) out.push(`${kinds.size} kinds in ${S} screens`);
+  const kinds = new Set(F.map((f) => (KINDS[f.kind] && (KINDS[f.kind].was || KINDS[f.kind].family) === 'merfolk' ? 'merfolk' : f.kind))); if (kinds.size > (S >= 6 ? 7 : S >= 4 ? 5 : S >= 3 ? 4 : 3) + (F.some(special) ? 1 : 0)) out.push(`${kinds.size} kinds in ${S} screens`);
   if (F.length > Math.max(3, Math.ceil(S * 3.2))) out.push(`${F.length} foes in ${S} screens`);
   for (let i = 0; i < F.length; i++) for (let j = 0; j < i; j++) if (Math.abs(F[i].x - F[j].x) < 2 && Math.abs(F[i].y - F[j].y) < 3) out.push(`${F[j].kind} and ${F[i].kind} stand in one another at ${F[i].x},${F[i].y}`);
   // twins: the same soldier twice on one floor asks one question twice (what runs in packs may)
