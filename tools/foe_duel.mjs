@@ -247,7 +247,7 @@ async function bench() {
   // ---- the bench made ready: him in the middle, the foe `gap` off on side sd, as its kind comes into a room
   const wetKind = (K) => K.first === 'under' || ['nix', 'weirwarden', 'grindylow'].includes(K.kind);
   function set(j, gap, sd) {
-    const K = KINDS[j.kind], p = G.player, wet = K.family === 'merfolk'; hands({}); G.enemies.length = 0; G.foeShots = []; G.runes = []; G.fx = []; G.gibs = []; G.decals = []; G.parts = []; G.nums = []; G.slots = []; G.ghosts = []; G.drops = []; G.lights.length = Math.min(G.lights.length, 0); G.boss = null; G.shake = 0; G.freeze = 0; G.scen = null; G.lock = null; G.buffs = {}; if (room.wetNow !== wet) { lay(wet); room.wetNow = wet; }
+    const K = KINDS[j.kind], p = G.player, wet = (K.was || K.family) === 'merfolk'; hands({}); G.enemies.length = 0; G.foeShots = []; G.runes = []; G.fx = []; G.gibs = []; G.decals = []; G.parts = []; G.nums = []; G.slots = []; G.ghosts = []; G.drops = []; G.lights.length = Math.min(G.lights.length, 0); G.boss = null; G.shake = 0; G.freeze = 0; G.scen = null; G.lock = null; G.buffs = {}; if (room.wetNow !== wet) { lay(wet); room.wetNow = wet; }
     const x0 = wet ? (sd > 0 ? 20 * TL : 46 * TL) : 31 * TL - sd * gap * 0.4;
     Object.assign(p, { x: x0, y: FLOOR, vx: 0, vy: 0, face: sd, onGround: true, state: 'idle', anim: 'idle', at: 0, inv: 0, atk: null, attackClock: null, dashT: 0, dashCd: 0, hurtT: 0, dead: 0, atkBuf: 0, dashBuf: 0, spellBuf: 0, jumpBuf: 0, pose: null, clasp: null, kickT: 0, flingT: 0, gr: null, safe: [x0, FLOOR] });
     for (let i = 0; i < 3; i++) W.tick(); G.cam.x = Math.max(0, Math.min(G.rw - G.ww, p.x - G.ww / 2));
