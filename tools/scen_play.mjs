@@ -3,9 +3,10 @@
 // Each kind is begun in the first room that holds it (or the room named), with the hero of that room's depth, and played
 // through the game's own keys: once to win it (he cannot die: what he lost doing it is printed as a share of his life) and
 // once to lose it, by doing nothing or the wrong thing; a kind with no loss of its own is lost by dying. It passes if the
-// end that was wanted came inside its time, the doors stood open after it, nothing came out within 150 px of him, and the
+// end that was wanted came inside its time, the doors stood open after it, nothing came out within 150 px of him (less the few he may walk in that tick), and the
 // console kept quiet. The bot cannot climb: a thing on another floor it is set down beside, and how often is printed
-// (lifts); that he can get there by himself is for tools/check_scen.mjs. SHOTS=<dir> [EVERY=<ticks>] takes pictures as it goes.
+// (lifts); that he can get there by himself is for tools/check_scen.mjs. SHOTS=<dir> [EVERY=<ticks>] takes pictures as it goes,
+// PHONE=1 plays on a phone's screen.
 // The bot fights like a man who only strikes, so a win may take it three tries (tries); a fault is a kind it never wins.
 // Exits 1 if any run failed.
 import { createRequire } from 'node:module';
@@ -36,7 +37,7 @@ async function drive({ n, end, kind }) {
   const go = (w, x, y, near = 6) => {   // walks there: jumps what is in the way, and is set down there if it is on another floor or he gets nowhere
     const p = G.player, dx = x - p.x, s = Math.sign(dx); if (y !== undefined && p.onGround && Math.abs(p.y - y) > 40) B.off = (B.off || 0) + 1; else B.off = 0; if (B.off > 40) { lift(x - s * 14, y); B.off = 0; return false; }
     if (Math.abs(dx) <= near) { B.stuck = 0; return true; } w[s > 0 ? 'right' : 'left'] = true; if (Math.abs(p.x - B.x) < 0.5) B.stuck++; else B.stuck = 0; B.x = p.x; if (B.stuck > 60) { lift(x - s * 14, y ?? p.y); return false; }
-    if (p.onGround && (B.stuck > 3 || B.floorAt(p.x + s * 16, p.y - 20, p.y + 30) === null)) B.hop = 16; if (B.hop > 0) { B.hop--; w.jump = true; } return false;
+    const tx = (p.x + s * 16) / 16, pit = (G.room.gins || []).some((g) => /spikes|stakes/.test(g.k) && tx > g.x0 - 0.3 && tx < g.x1 + 1.3 && Math.abs(g.y * 16 - p.y) < 40); if (p.onGround && !(B.hop > 0) && (B.stuck > 3 || pit || B.floorAt(p.x + s * 16, p.y - 20, p.y + 30) === null)) B.hop = 17; if (B.hop > 0) { B.hop--; w.jump = B.hop < 15; } return false;
   };
   const face = (w, x) => { const p = G.player, s = Math.sign(x - p.x) || 1; if (p.face !== s) w[s > 0 ? 'right' : 'left'] = true; }, hit = (w) => { if (B.t % 4 < 2) w.attack = true; };
   const fight = (w, e, reach = 38) => { if (gone(e)) return; const p = G.player, ex = e.x - Math.sign(e.x - p.x) * 4; if (e.ground === false || (e.y < p.y - 40)) { if (go(w, ex, undefined, 26)) { face(w, e.x); if (e.y < p.y - 30 && B.t % 60 < 14) w.jump = true; hit(w); if (B.t % 500 > 480) lift(e.x - 20, e.y + 20); } return; } if (go(w, ex, e.y, reach)) { face(w, e.x); hit(w); } };
@@ -83,7 +84,7 @@ async function drive({ n, end, kind }) {
     if (G.save.hp < (B.hp ?? G.save.hp)) B.lost += B.hp - G.save.hp;
     if (end === 'lose' && MORTAL[kind] && S && S.phase === 'run' && S.t > 200) G.save.hp = Math.min(G.save.hp, 1); else if (!p.dead) G.save.hp = G.save.hpMax; B.hp = G.save.hp;
     for (const [e, s] of B.fresh || []) if (!e.kid) B.near.push(s); B.fresh = [];   // (what a foe calls up or bursts into is its own doing, not the scenario's: known by the next tick)
-    for (const e of G.enemies) if (!B.seen.has(e)) { B.seen.add(e); const d = Math.abs(e.x - p.x); if (S && S.phase === 'run' && d < 150 && Math.abs(e.y - p.y) < 100 && !e.kid) B.fresh.push([e, e.kind + ' ' + Math.round(d)]); }
+    for (const e of G.enemies) if (!B.seen.has(e)) { B.seen.add(e); const d = Math.abs(e.x - p.x); if (S && S.phase === 'run' && d < 144 && Math.abs(e.y - p.y) < 100 && !e.kid) B.fresh.push([e, e.kind + ' ' + Math.round(d) + (e.scen ? '' : ' (not the scenario\'s)')]); }
     if (!B.ran && S && S.phase === 'run') { B.ran = G.tick; B.deadline = 1; }
     if (S && S.phase === 'done' && !B.over) { B.over = { t: G.tick - B.ran, banner: G.banner && G.banner.text, sub: G.banner && G.banner.sub, rec: G.save.scen[G.roomId], hits: S.hits, locked: G.lock }; }
     if (!B.over && B.ran && (!S || p.dead)) { B.over = { t: G.tick - B.ran, banner: 'he died', rec: G.save.scen[G.roomId], hits: 0, locked: false, died: true }; }
@@ -96,8 +97,8 @@ async function drive({ n, end, kind }) {
 for (const { kind, room } of jobs) {
   if (!room) { console.log(`FAIL ${kind}: no room holds it`); bad++; continue; }
   for (const end of ends === 'both' ? ['win', 'lose'] : [ends]) for (let go = 1; go <= 3; go++) {
-    const page = await b.newPage({ viewport: { width: 960, height: 540 } }), errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) errs.push(m.text()); });
-    await page.goto(`http://127.0.0.1:${PORT}/index.html?play=new&abil=all&room=${room}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 30000 }); await page.evaluate(() => window.__game.stop()); await page.waitForTimeout(700);
+    const page = await b.newPage(process.env.PHONE ? { viewport: { width: 844, height: 390 }, hasTouch: true } : { viewport: { width: 960, height: 540 } }), errs = []; page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) errs.push(m.text()); });
+    await page.goto(`http://127.0.0.1:${PORT}/index.html?play=new&abil=all&room=${room}${process.env.PHONE ? '&touch=1' : ''}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 30000 }); await page.evaluate(() => window.__game.stop()); await page.waitForTimeout(700);
     let r = null, shots = 0, t0 = Date.now(); const most = 6400;
     for (let t = 0; t < most; t += EVERY) { r = await page.evaluate(drive, { n: EVERY, end, kind }); if (SHOTS) await page.screenshot({ path: `${SHOTS}/${kind}_${end}_${String(shots++).padStart(2, '0')}.png` }); if (process.env.LOG) console.log('   ', t, JSON.stringify(r)); if (r.over) break; }
     if (r.over) for (let i = 0; i < 14; i++) { const q = await page.evaluate(drive, { n: 100, end, kind }); r.lock = q.lock; if (i > 1 && !q.lock) break; }   // the red fades, and the doors stand open

@@ -442,7 +442,7 @@ export default {
         if (--e.cd > 0 || !e.ground || Math.abs(p.y - e.y) > 50) { if (!near && e.tm > 60) { e.face = Math.sign(e.x0 - e.x) || e.face; go(e, 'home', F, 'walk'); } return; }
         if (!e.loose && (e.jerks >= 2 || e.hp < e.hpMax * 0.5) && ad < 200) { if (begin(e, F, DOG.snap)) e.cd = 20; return; }
         const S = Math.sign(dx) || e.face, run = e.loose ? ad > 60 && ad < 150 : Math.abs(e.x0 + S * e.chain - e.x) > 70 && ad < 110;
-        if ((e.turn = !e.turn) && run ? begin(e, F, DOG.sweep) : ad < 74 && begin(e, F, DOG.haul)) e.cd = F.irnd(56, 96); else e.cd = 6;
+        if ((e.turn = !e.turn) && run ? begin(e, F, DOG.sweep) : ad < 74 && begin(e, F, DOG.haul)) e.cd = F.irnd(110, 150); else e.cd = 6;
         return;
       }
       case 'home':

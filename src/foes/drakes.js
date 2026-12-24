@@ -102,7 +102,7 @@ export default family('drakes', 'The Scaled', scored({
     // charges until it is past him or meets a wall, and a wall leaves it standing there with its head ringing. Beside it, the horns come up
     think(e, F) {
       const dx = Math.abs(F.dx(e));
-      if (e.cd <= 0 && e.ground && F.seen(e)) { if (dx < 62 && level(e, F, 44)) { if (begin(e, F, CINDER.toss)) e.cd = 150; } else if (dx > 74 && dx < 240 && level(e, F, 34) && begin(e, F, CINDER.charge)) e.cd = 170; if (e.sc) return; }
+      if (e.cd <= 0 && e.ground && F.seen(e)) { if (dx < 62 && level(e, F, 44)) { if (begin(e, F, CINDER.toss)) e.cd = 300; } else if (dx > 74 && dx < 240 && level(e, F, 34) && begin(e, F, CINDER.charge)) e.cd = 330; if (e.sc) return; }
       stroll(e, F, 46);
     },
     hit: (e, dmg, a, F) => onHit(e, dmg, a, F, { stagger: false }),
@@ -153,7 +153,7 @@ export default family('drakes', 'The Scaled', scored({
       const dx = Math.abs(F.dx(e)), behind = Math.sign(F.dx(e)) !== e.face;
       if (e.cd <= 0 && e.ground && level(e, F, 26)) {
         const S = behind && dx < 66 ? MONITOR.whip : dx < 52 ? ((e.turn = !e.turn) ? MONITOR.bite : MONITOR.whip) : dx > 80 && dx < 170 ? MONITOR.rush : null;
-        if (S && begin(e, F, S)) { e.cd = S === MONITOR.rush ? 130 : 100; return; }
+        if (S && begin(e, F, S)) { e.cd = S === MONITOR.rush ? 170 : 142; return; }
       }
       if (behind && dx < 64 && e.cd > 0 && since(e) < 40) return;
       stroll(e, F, 34);
