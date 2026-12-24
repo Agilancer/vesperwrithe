@@ -33,7 +33,7 @@ export const paint = (st, f, p) => {
   const { box: q } = c.bake(); return { after: p.air ? streaks(st, p.air, SM) : undefined, lies: p.lies, body: p.body || [Math.max(q[0], x0 - 16), Math.max(q[1], -30), Math.min(q[2], 40), Math.min(q[3], 30)], keep: (v) => RY.includes(v) };
 };
 // the blade by itself, rolling on its teeth
-const alone = (i) => { const st = stage({ w: 14, h: 26, n: 4 }, { name: "blade", j: i }), c = clay(st); c.body({ f: disc, at: [0, -12, 0], M: turn3([20, (i / 4) * (360 / 3)]), mid: [0, 0, 0], r: R0 + 1.6, R: BL, d: 0, lo: 1, th: STUFF.stone, id: 1, tone: sawTone((i / 4) * TAU, 1) }); c.bake(); return st; };
+const alone = (i) => { const st = stage({ w: 14, h: 26, n: 4 }, { name: "blade", j: i }), c = clay(st); c.body({ f: disc, at: [0, -12, 0], M: turn3([20, (i / 4) * (360 / 3)]), mid: [0, 0, 0], r: R0 + 1.6, R: BL, d: 0, lo: 1, th: STUFF.stone, id: 1, tone: sawTone((i / 4) * TAU, 1) }); c.bake(); const o = st.P([0, -12]).map(Math.round), L = st.frame.img; L.outline(INK); return { img: L, ox: o[0], oy: o[1] }; };
 const run = (i, o = {}) => ({ spin: [i * 0.9, 1], roll: i * 0.37, lamp: 2, hood: 0, bob: i & 1 ? 0.6 : 0, nod: 3, sx: 1, ...o });
 const TABLE = {
   idle: { loop: true, keys: [[9, { spin: [0, 0], bob: 0 }], [9, { spin: [0.1, 0], bob: 0.7 }], [9, { spin: [0.2, 0], bob: 0 }], [9, { spin: [0.3, 0], bob: 0.7, look: 8 }]] },
