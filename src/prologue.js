@@ -116,10 +116,9 @@ const lie = (c) => { W.c = c; W.t = 0; };
 
 // ---------------------------------------------------------------- the tale
 function script() {
-  const held = (text) => Math.max(44, Math.min(text.length, 60) + Math.max(0, text.length - 60) * 0.7);   // how long a line stays up once it is said
-  const M = (text, c, o = {}) => ['say', 'M', text, { hold: held(text), ...o, on: () => { if (o.to !== undefined) goTo(Q.man, spot(o.to), c || 'talk', o.flip ?? false); else as(Q.man, c || 'talk', o.flip ?? Q.man.look); if (o.on2) o.on2(); }, off: () => { if (Q && Q.man) { if (Q.man.to !== null) Q.man.then = o.then || 'idle'; else as(Q.man, o.then || 'idle'); } } }];
-  const V = (text, mood = 'calm', o = {}) => ['say', 'V', text, { hold: held(text), ...o, on: () => { Q.mood = mood; if (o.loud) ring(Q, o.loud); if (o.on2) o.on2(); } }];
-  const g = (text, o) => ['say', 'G', text, { hold: held(text), ...o }], S = (text, o) => ['say', 'S', text, { hold: held(text), ...o }], wait = (n, still) => ['wait', n, still], drop = (dx) => run(() => { W.boots.push({ x: BED[0] + dx, y: BED[1] - 150, v: 1, a: 0, dx: 0, still: false }); }), run = (fn) => ['do', fn], pic_ = (id, v) => run(() => slide(id, v)), set = (o) => run(() => Object.assign(L.v, o)), knock = run(() => { sfx('knock'); L.v.knock = 8; });
+  const M = (text, c, o = {}) => ['say', 'M', text, { ...o, on: () => { if (o.to !== undefined) goTo(Q.man, spot(o.to), c || 'talk', o.flip ?? false); else as(Q.man, c || 'talk', o.flip ?? Q.man.look); if (o.on2) o.on2(); }, off: () => { if (Q && Q.man) { if (Q.man.to !== null) Q.man.then = o.then || 'idle'; else as(Q.man, o.then || 'idle'); } } }];
+  const V = (text, mood = 'calm', o = {}) => ['say', 'V', text, { ...o, on: () => { Q.mood = mood; if (o.loud) ring(Q, o.loud); if (o.on2) o.on2(); } }];
+  const g = (text, o) => ['say', 'G', text, o], S = (text, o) => ['say', 'S', text, o], wait = (n, still) => ['wait', n, still], drop = (dx) => run(() => { W.boots.push({ x: BED[0] + dx, y: BED[1] - 150, v: 1, a: 0, dx: 0, still: false }); }), run = (fn) => ['do', fn], pic_ = (id, v) => run(() => slide(id, v)), set = (o) => run(() => Object.assign(L.v, o)), knock = run(() => { sfx('knock'); L.v.knock = 8; });
   const there = ['till', () => !Q.man || Q.man.to === null, 260];
   return [
     ['till', () => { need('velscour_man'); need('gatescene'); return need('prologue') && need('velscour_man'); }, 900], wait(30),

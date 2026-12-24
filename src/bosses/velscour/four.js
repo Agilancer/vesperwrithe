@@ -7,6 +7,7 @@
 // A head that bites down on standing glass has the worse of it. When half of them are gone the rest do not wait their turn.
 // WHOSE TURN IT IS: he comes forward and is lit; the others draw back out of his way and go a step darker (o0 .. o3, neckd).
 import { go, zap, raise, standing, crackGlass, chips, dust, fx, clip, share, VIO, A1 } from './kit.js';
+import { linger } from '../../state.js';
 const { sin, cos, abs, sign, max, min, round, floor, PI, hypot } = Math;
 const A = 'boss_spire_four', ROOT = [[-140, -72], [-52, -112], [48, -114], [136, -74]], REST = [[-204, -178], [-80, -244], [84, -250], [212, -172]], N = 4;
 const FELL = ['THAT WAS THE CLEVER ONE.', 'HE NEVER LIKED YOU.', 'GOOD. HE SHOUTED.', 'AT LAST, SOME PEACE.'];
@@ -50,7 +51,7 @@ export const four = {
 };
 const ORD = { 1: 0, 2: 1, 0: 2, 3: 3 };
 const over = (h) => h.y - 66;
-const say = (F, text, h) => { F.G.msg = { text, t: 0, x: h.x, y: over(h), life: 130, lord: true, of: h }; };
+const say = (F, text, h) => { F.G.msg = { text, t: 0, x: h.x, y: over(h), life: linger(text.length, 130), lord: true, of: h }; };
 // a head goes where it means to on a spring; k: how hard
 function settle(h, k, damp = 0.82) { h.vx = (h.vx + (h.tx - h.x) * k) * damp; h.vy = (h.vy + (h.ty - h.y) * k) * damp; h.x += h.vx; h.y += h.vy; }
 function idle(e, F, h) { const [x, y] = REST[h.i], t = e.t * 0.03 + h.i * 1.9; h.tx = e.m + x + sin(t) * 12; h.ty = e.fl + y + sin(t * 1.7) * 8; h.fr = 0; h.flip = F.p.x < h.x - 8; h.spent = false;
