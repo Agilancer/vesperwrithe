@@ -17,8 +17,9 @@ const luma = (c) => (c & 255) * 0.299 + ((c >> 8) & 255) * 0.587 + ((c >>> 16) &
 // the night lifted one and two rungs: its band colours (each covers a good part of it) are its ramp, darkest first
 function lift(N) {
   if (lifted && lifted.img === N.img) return lifted;
+  if (lifted && lifted.L) for (const c of lifted.L) if (c) c.width = c.height = 0;   // the last night's go at once (2 MB each: docs/MEMORY.md)
   const w = N.w, h = N.h, g = canvasOf(w, h).getContext('2d'); g.drawImage(N.img, 0, 0);
-  let d; try { d = new Uint32Array(g.getImageData(0, 0, w, h).data.buffer); } catch (e) { return (lifted = { img: N.img, ok: false }); }
+  let d; try { d = new Uint32Array(g.getImageData(0, 0, w, h).data.buffer); } catch (e) { return (lifted = { img: N.img, ok: false }); } finally { g.canvas.width = g.canvas.height = 0; }
   const n = new Map(); for (const c of d) n.set(c, (n.get(c) || 0) + 1);
   const ramp = [...n].filter(([, k]) => k > d.length / 400).map(([c]) => c).sort((a, b) => luma(a) - luma(b));
   for (const c of PALE) if (luma(c) > luma(ramp[ramp.length - 1])) ramp.push(c);

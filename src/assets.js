@@ -10,7 +10,7 @@ const AGAIN = [250, 900, 2800];
 // Chromium unpacks an <img> into a store of its own the first time it is drawn, keeps that copy after the <img> is let go, and gives none
 // back before it holds 512 MB: a desktop's measure, on a console that gives the whole app 1 GB (docs/MEMORY.md). There a picture is taken as
 // a bitmap: unpacked once, held by whoever asked for it, and gone when they let it go. Never hand the game an <img> that comes and goes.
-const BITMAPS = typeof createImageBitmap === 'function' && typeof navigator !== 'undefined' && /Chrom(e|ium)\//.test(navigator.userAgent);
+const CHROMIUM = typeof navigator !== 'undefined' && /Chrom(e|ium)\//.test(navigator.userAgent), BITMAPS = CHROMIUM && typeof createImageBitmap === 'function';
 export function askPic(url, ok, no, k = 0) {
   const again = () => { if (k < AGAIN.length) setTimeout(() => askPic(url, ok, no, k + 1), AGAIN[k]); else no(); };
   askImg(url, BITMAPS ? (im) => { createImageBitmap(im).then(ok, again); } : ok, again);
@@ -26,8 +26,9 @@ export async function askJson(url, k = 0) {
   try { const r = await fetch(url); if (!r.ok) throw new Error(r.status + ' ' + url); return await r.json(); }
   catch (e) { if (k >= AGAIN.length) throw e; await new Promise((r) => setTimeout(r, AGAIN[k])); return askJson(url, k + 1); }
 }
-// a console's browser: it holds less still (?lean=1 tries it anywhere)
-export const LEAN = typeof location !== 'undefined' && (/Xbox|PlayStation|Nintendo/i.test(navigator.userAgent) || /[?&]lean=1/.test(location.search));
+// the short measures: less held, and music streamed (src/audio.js). A console cannot be counted on to call itself one
+// (it seems the owner's did not: the page ran out as he came into Phobos, where a song unpacked whole falls due), so every Chromium keeps them. ?lean=1 tries them in any browser, ?lean=0 goes without.
+export const LEAN = typeof location !== 'undefined' && !/[?&]lean=0/.test(location.search) && (CHROMIUM || /[?&]lean=1/.test(location.search));
 const loadBy = (ask) => (src) => new Promise((res, rej) => ask(BASE + src, res, () => rej(new Error('missing ' + src))));
 const loadImg = loadBy(askPic), loadKept = loadBy(askKept);
 export const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -52,7 +53,7 @@ export async function loadArt(onProgress = () => {}) {
   if (alternate) Object.assign(data.atlases, await (await fetch(BASE + 'encounters.json')).json());
   ART.palette = data.palette || null;
   const jobs = []; let done = 0; const tick = () => onProgress(++done / jobs.length);
-  for (const [name, a] of Object.entries(data.atlases)) { if (a.lazy) { LAZY[name] = a; continue; } jobs.push(loadImg(a.src).then((im) => { a.img = im; a.flip = mirrored(im); a.tints = {}; ART.atlases[name] = a; tick(); })); }
+  for (const [name, a] of Object.entries(data.atlases)) { if (a.lazy) { LAZY[name] = a; continue; } jobs.push(loadImg(a.src).then((im) => { a.img = im; a.flip = null; a.tints = {}; if (name === 'zombie') a.fc = {}; ART.atlases[name] = a; tick(); })); }
   for (const [id, r] of Object.entries(data.rooms)) { ART.rooms[id] = r; r.img = { back: [], tiles: [], front: [] }; for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((src, i) => { if (src) jobs.push(loadKept(src).then((im) => { r.img[k][i] = im; tick(); })); });
     if (r.cloth) jobs.push(loadKept(r.cloth.src).then((im) => { r.cloth.img = im; tick(); }, () => tick())); }   // the cloth of its flags out of doors, to wave (src/flags.js; without it they hang as painted)
   for (const [name, s] of Object.entries(data.sky)) if (s.lazy) SKIES[name] = s; else jobs.push(loadKept(s.src).then((im) => { s.img = im; ART.sky[name] = s; tick(); }));
@@ -64,14 +65,17 @@ export async function loadArt(onProgress = () => {}) {
 // starts the load if it is not. Lazy atlases are flipped and tinted a frame at a time, and the least lately drawn are
 // let go past a dozen, or past ROOM bytes of them (one lord's sheet is 16 MB), so a phone or a console never holds every
 // foe in the castle at once. One drawn or asked for in the last KEEP ms stays whatever it weighs.
+// (The risen dead's sheet is held from the start but cut by the frame like these: its mirrored copy and four flashes were 27 MB, and again for each area.)
 const LAZY = {}, MAXLAZY = 12, ROOM = (LEAN ? 64 : 128) << 20, KEEP = 4000;
+// the frames cut from a sheet, given back at once (nobody but draw() ever has one in hand)
+const uncut = (a) => { for (const c of Object.values(a.fc || {})) c.width = c.height = 0; a.fc = {}; };
 function trimLazy() {
   const now = performance.now(), live = Object.keys(ART.atlases).filter((k) => LAZY[k]).sort((x, y) => ART.atlases[x].used - ART.atlases[y].used);
   const size = (k) => { const im = ART.atlases[k].img; return im.width * im.height * 4; };
   let n = live.length, held = live.reduce((s, k) => s + size(k), 0);
   for (const k of live) {
     if (n <= MAXLAZY && held <= ROOM) break; const o = ART.atlases[k]; if (n <= MAXLAZY && now - o.used < KEEP) break;
-    held -= size(k); n--; free(o.img); o.img = o.fc = o.tints = null; delete ART.atlases[k];
+    held -= size(k); n--; free(o.img); uncut(o); o.img = o.fc = o.tints = null; delete ART.atlases[k];
   }
 }
 // a store of small painted canvases (tints, glows, the pictures an art or a familiar is drawn with) gives its emptier here:
@@ -81,7 +85,7 @@ const SWEPT = []; export const swept = (f) => { SWEPT.push(f); };
 // are drawn), and the sheets over the measure. `lost`: a browser that dropped its canvases has blanked the mirrored sheets too.
 export function trimArt(lost = false) {
   for (const f of SWEPT) f();
-  for (const [k, a] of Object.entries(ART.atlases)) { if (LAZY[k]) { a.fc = {}; a.warm = false; } else if (lost && k.includes('@')) delete ART.atlases[k]; else if (lost && a.flip && a.img) { a.flip = mirrored(a.img); a.tints = {}; } }
+  for (const [k, a] of Object.entries(ART.atlases)) { if (lost && k.includes('@')) delete ART.atlases[k]; else if (a.fc) { uncut(a); a.warm = false; } else if (lost) { a.flip = null; a.tints = {}; } }
   trimLazy();
 }
 export function need(name) {
@@ -134,6 +138,7 @@ function lazyFrame(a, name, f, flip, tint) {
 export function draw(ctx, atlas, name, x, y, flip = false, tint = null) {
   const a = ART.atlases[atlas], f = a && a.frames[name]; if (!f) return;
   if (a.fc) { a.used = performance.now(); const c = lazyFrame(a, name, f, flip, tint); ctx.drawImage(c, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy); return; }
+  if (flip && !a.flip) a.flip = mirrored(a.img);
   let src = flip ? a.flip : a.img;
   if (tint) { const key = tint + (flip ? 'f' : ''); src = a.tints[key] || (a.tints[key] = tinted(flip ? a.flip : a.img, tint)); }
   if (flip) ctx.drawImage(src, a.img.width - f.x - f.w, f.y, f.w, f.h, Math.round(x) - (f.w - f.ox), Math.round(y) - f.oy, f.w, f.h);
@@ -184,7 +189,7 @@ export function twoTone(atlas, key, light, dark, cut = 92) {
   const a = ART.atlases[atlas]; if (!a || a.tints[key]) return;
   if (a.fc) { const h = (v) => [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)]; (a.tdefs || (a.tdefs = {}))[key] = [h(light), h(dark), cut]; a.tints[key] = true; return; }
   const rgbOf = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)], L = rgbOf(light), D = rgbOf(dark);
-  for (const [src, k] of [[a.img, key], [a.flip, key + 'f']]) {
+  for (const [src, k] of [[a.img, key], [a.flip || (a.flip = mirrored(a.img)), key + 'f']]) {
     const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
     const d = x.getImageData(0, 0, c.width, c.height), q = d.data;
     for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const t = q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11 > cut ? L : D; q[i] = t[0]; q[i + 1] = t[1]; q[i + 2] = t[2]; }
