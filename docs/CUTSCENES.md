@@ -101,7 +101,7 @@ threat, his end); "long, long".
 - Pictures: the pack `prologue` (`tools/art/packs/prologue.mjs`): the slides (`tools/art/lantern.mjs`, 288 x 160, painted as lantern
   glass: eight browns, with only his scarf, fire and blood in colour, by `src/tint.js`), Straker at home on his own bones
   (`tools/art/straker_home.mjs`: reading, digging, asleep, in and out of the lodge's bed), the lantern and its hand, and the sickroom
-  (`tools/art/nine_nights.mjs`: painted three times, by candle light, at sunrise and after; its eight browns graded by step, `grade`). What moves on
+  (`tools/art/nine_nights.mjs`: painted three times, by candle light, at sunrise and after; its eight browns graded by step, `grade`). The little girl's face is on Straker's own skull (`KIDHEAD`), the one thing in it in colour, painted nine times (`NIGHTS`, the frames `kid_0` to `kid_8`): rosy and smiling before the first candle, and a night worse with each one lit (`NIGHT` ticks apart in `src/prologue.js`), to grey with her eyes shut by the eighth. See them side by side with `node tools/art/nine_nights.mjs <out.png>` (`<out>_nights.png`). What moves on
   a slide (him, the dead, the fire) is brought down to the same tones as it is drawn.
 - `velscour_man` gained the clips `tell, aside, laugh, sigh, snap` (`tools/art/velscour_man.mjs`).
 - The great head is painted in `tools/art/packs/gatescene.mjs`, in a few big planes (`LIT`, `DIM`): no patch of shade lies on it by
