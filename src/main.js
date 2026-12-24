@@ -38,7 +38,7 @@ import { AREA } from './castle.js';
 import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, updateTouchEdit, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
-import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft, scenSongNext, dealScenSong } from './audio.js';
+import { unlock, wake, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft, scenSongNext, dealScenSong } from './audio.js';
 import { makeTitle } from './title.js';
 import { applySecret } from './secrets.js';
 import { ALL_IDS } from './gear.js';
@@ -469,7 +469,7 @@ let titleScreen = null;
 function titleLoop(now) {
   if (started) return; requestAnimationFrame(titleLoop);
   acc += Math.min(100, now - last); last = now; let n = 0; const STEP = 1000 / 60, whole = Math.round(acc / STEP); if (Math.abs(acc - whole * STEP) < STEP * 0.25) acc = whole * STEP;
-  while (acc >= STEP - 0.001 && n++ < 5 && !started) { poll(); titleScreen.update(); acc -= STEP; }
+  while (acc >= STEP - 0.001 && n++ < 5 && !started) { poll(); if (Object.values(pressed).some(Boolean)) unlock(); titleScreen.update(); acc -= STEP; }   // (a controller's button is no event: this is its chance to wake the sound)
   if (n >= 5 || acc < 0) acc = 0; if (n && !started) titleScreen.draw(ctx);
 }
 async function boot() {
@@ -491,7 +491,7 @@ async function boot() {
     switcher.textContent = 'Vespers · Return to Original';
     document.body.append(switcher);
   }
-  titleScreen.setReady([0, 1, 2].map((i) => loadSave(i)));
+  titleScreen.setReady([0, 1, 2].map((i) => loadSave(i))); wake();   // (only now: the music is not unpacked while the pictures are)
   if (!alternate && Q.has('practice')) {
     const {prepareFight} = await import('./practice.js');
     const entry = prepareFight(Q.get('practice'),Q.get('weapon'),Q.get('spell'));
