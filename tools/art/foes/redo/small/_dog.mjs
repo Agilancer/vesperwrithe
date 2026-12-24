@@ -15,8 +15,8 @@ export const dog = (c, p, D) => {
   const leg = (i, s) => {
     const v = p.f(i, s), o = s < 0 ? far : near, id = (s < 0 ? 1 : 20) + i, a = ((v[2] ?? (i ? 64 : 78)) * Math.PI) / 180, z = s * (v[3] ?? (i ? D.hz : D.fz)), ball0 = Y([v[0], Math.min(p.sunk || 0, v[1]) - D.paw, z]);
     const len = i ? D.meta : D.past, up = go(MY, [-Math.cos(a) * len, -S(a) * len, 0], ball0), A = i ? B.p([-9.4, 0.6, s * 3.2]) : T.p([2.6, 1.6, s * (D.sw ?? 3.8)]), g = go(MY, [2.2, 0.3, 0], ball0);
-    const q = limb(c, A, up, i ? D.hind : D.fore, go(MY, i ? [1, -0.12, s * 0.2] : [-1, 0.1, s * 0.12]), i ? D.hr : D.fr, { ...o, id, grow: 8, k: 0.9, size: 1, tone: (e) => (D.leg ? D.leg(e, i, s) : 0), more: (j) => [bar(j.B, ball0, i ? D.hr[2] : D.fr[2], i ? 1.5 : 1.5), bar(ball0, g, D.paw * 1.02, D.paw * 0.86), ...(i ? [bar(A, [lerp(A[0], j.J[0], 0.62) - 1.4 * Math.cos(yaw / 57.3), lerp(A[1], j.J[1], 0.62), lerp(A[2], j.J[2], 0.62)], D.hr[0], D.hr[0] * 0.62)] : [])] });
-    if (D.claw) c.body({ f: join(0, ...[-0.8, 0.6].map((e) => bar(go(MY, [3.4, 0.6, e * D.paw * 0.8], ball0), go(MY, [5, 1.1, e * D.paw * 0.8], ball0), 0.62, 0.3))), at: [0, 0, 0], mid: go(MY, [4, 0.8, 0], ball0), r: 4, R: D.claw, d: s < 0 ? -1 : 0, id: id + 40, ao: 0 });
+    const q = limb(c, A, up, i ? D.hind : D.fore, go(MY, i ? [1, -0.12, s * 0.2] : v[4] || [-1, 0.1, s * 0.12]), i ? D.hr : D.fr, { ...o, id, grow: 8, k: 0.9, size: 1, tone: (e) => (D.leg ? D.leg(e, i, s) : 0), more: (j) => [bar(j.B, ball0, i ? D.hr[2] : D.fr[2], i ? 1.5 : 1.5), bar(ball0, g, D.paw * 1.02, D.paw * 0.86), ...(i ? [bar(A, [lerp(A[0], j.J[0], 0.62) - 1.4 * Math.cos(yaw / 57.3), lerp(A[1], j.J[1], 0.62), lerp(A[2], j.J[2], 0.62)], D.hr[0], D.hr[0] * 0.62)] : [])] });
+    if (D.claw) c.body({ f: join(0, ...(D.clawn ? [-1, 0, 1] : [-0.8, 0.6]).map((e) => bar(go(MY, [3.4, 0.6, e * D.paw * 0.8], ball0), go(MY, [5, 1.1, e * D.paw * 0.8], ball0), 0.62, 0.3))), at: [0, 0, 0], mid: go(MY, [4, 0.8, 0], ball0), r: 4, R: D.claw, d: s < 0 ? -1 : 0, id: id + 40, ao: 0 });
     legs.push({ i, s, J: q.J, hock: up, ball: ball0 });
   };
   leg(1, -1); leg(0, -1);
