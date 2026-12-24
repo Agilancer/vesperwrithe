@@ -1,6 +1,6 @@
 // The Keening Widow, remade: a tall woman three days in her grave clothes, gaunt, her eyes gone to black and run down her cheeks; a blue-black gown with
 // no feet under it, a long pale veil pinned back over her hair by a comb with a mourner's blue plume, and white hands too long for her.
-import { clay, egg, ball, bar, box, slab, rope, join, cut, STUFF, PAL, INK, stage, bakeTable, casts, S, TAU, lerp, clamp, turn3, go, mul, figure, rag, swoosh } from '../small/_dead.mjs';
+import { clay, egg, ball, bar, box, slab, rope, join, cut, STUFF, PAL, INK, stage, bakeTable, casts, S, TAU, lerp, clamp, turn3, go, mul, figure, rag, streaks } from '../small/_dead.mjs';
 const { FOES_DEAD: D, ENV } = PAL, GN = D.bookB, SK = D.porcelain, VL = D.boneAsh, PL = D.ghost, HR = D.ebony, RM = [GN, SK, VL, PL, HR];
 export const K = { w: 7, h: 54, back: -90, low: 6 };
 const B = { yaw: 34, hip: 29, waist: 6, sh: 13.4, sw: 5.2, neck: 17.4, nx: 1.6, lean: 3, bend: 4, look: 4, R: SK, th: STUFF.skin, ramps: RM, far: -1, nk: 1.7,
@@ -27,8 +27,7 @@ export const paint = (st, f, p) => {
   const cb = H.on([0, -14, 0], [-3, -10.4, 0.6]); c.body({ f: slab([[-3.4, 1.6], [-3, -1.6], [0, -2.8], [3, -1.6], [2.8, 1.6]], 0.9, 0.3), at: cb.at, M: cb.M, mid: [0, 0, 0], r: 5, R: HR, d: 2, lo: 1, th: STUFF.bone, id: 47, ramps: RMS });
   const pl = p.pl || 0, P0 = H.p([-3.4, -11.6, 0.6]), P1 = [P0[0] - 3.6 - pl * 0.4, P0[1] - 4.4, P0[2]], P2 = [P0[0] - 4.4 - pl, P0[1] - 8.6 + pl * 0.3, P0[2]], P3 = [P0[0] - 0.6 - pl * 1.6, P0[1] - 11 + pl * 0.7, P0[2]], P4 = [P0[0] + 3 - pl * 1.9, P0[1] - 9.4 + pl, P0[2]];
   c.body({ f: rope([P0, P1, P2, P3, P4], [0.9, 1.9, 2.2, 1.7, 0.4]), at: [0, 0, 0], mid: P2.map((v, i) => (v + P0[i]) / 2), r: 13, R: PL, d: 0, lo: 1, th: STUFF.matte, id: 48, ramps: RMS, tone: ({ x, y }) => (S(y * 1.9 + x * 0.8) > 0.72 ? -1 : 0) });
-  if (p.cut) for (const k of [0, 1, 2]) swoosh(c, [p.cut[0], p.cut[1] + k * 3.4, -20], p.cut[2], p.cut[3] + k * 5, p.cut[4] - k * 2, 1.9, [VL[5], VL[4], PL[4]], true);
-  const { box: b } = c.bake(); return { lies: p.lies, body: p.body || [Math.max(-10 + (p.x || 0), b[0]), Math.max(b[1], -64), Math.min(20, b[2]), Math.min(58, b[3])], keep: (v) => v === VL[5] || v === PL[4] || v === INK };
+  const { box: b } = c.bake(); return { after: p.air && streaks(st, p.air, [PAL.HERO.smear[3], PAL.HERO.smear[2], PAL.HERO.smear[1]]), lies: p.lies, body: p.body || [Math.max(-10 + (p.x || 0), b[0]), Math.max(b[1], -64), Math.min(20, b[2]), Math.min(58, b[3])], keep: (v) => v === VL[5] || v === PL[4] || v === INK };
 };
 // all that is left: the veil come down on the gown, the comb and its plume lying on it
 function heap(c, p) {
@@ -53,7 +52,7 @@ const TABLE = {
   wail: WAIL({}, ['keen', 10, 60]), low: WAIL({ lean: 14, bend: 14, hd: [18, 14, 0], hn: [-6, 8, 15], hf: [14, 8, -12], tr: 13 }, ['keenLow', 13, 50]),
   // new: she draws herself back, nails up behind her head, and goes through him at the height of his face
   bow: { tell: [1, 'heavy', 36, [-14, -74, 10, 10]], sfx: { 0: 'step', 2: 'groan' }, keys: [[7, G0(0, { lean: -8, hn: [2, 0, 9], hf: [6, -1, -6], hd: [0, 4, 0] })], ...[0, 1, 2, 3].map((i) => [10, bow({ w: i * 1.5, fy: 7 + i * 0.5, lean: -20 - i, hd: [i & 1 ? 18 : 14, 8, 0], mo: 0.4 + i * 0.15 })])] },
-  pass: { loop: true, sfx: {}, hit: { 0: [2, -62, 32, 20], 1: [2, -62, 32, 20] }, keys: [[4, pass({ cut: [16, 14, 70, -108, -80] })], [4, pass({ w: 3, fy: 3.6 })]] },
+  pass: { loop: true, sfx: {}, hit: { 0: [2, -62, 32, 20], 1: [2, -62, 32, 20] }, keys: [[4, pass({ air: [[-14, 58, 14], [-30, 51, 20], [-24, 39, 15]] })], [4, pass({ w: 3, fy: 3.6, air: [[-18, 56, 18], [-34, 49, 14], [-20, 38, 11]] })]] },
   spent: { loop: true, sfx: {}, keys: [[14, hid({ fy: 0, hy: 26, lean: 20, bend: 28, hd: [0, 28, 0], tr: 2, vt: 2 })], [13, hid({ fy: 0, hy: 25.4, lean: 21, bend: 31, hd: [0, 30, 2], tr: 2, vt: 2, w: 2 })]] },
   // the veil drawn close about her, over her face and to her knees
   guard: { sfx: { 0: 'step' }, keys: [[4, G0(0, { hn: [8, 4, 5], hf: [10, 3, -3], vs: 2 })], [14, WRAP()], [14, WRAP({ w: 2, fy: 2.4 })], [4, G0(3, { hn: [8, 5, 5], hf: [10, 4, -3], vs: 2 })]] },
@@ -65,6 +64,6 @@ const TABLE = {
 };
 function WRAP(o = {}) { return G0(1, { shut: 1, fy: 2, lean: 8, bend: 12, hd: [0, 20, 0], hn: [7, 6, 4], hf: [9, 5, -2], nhn: 1, nhf: 1, cn: 1, cf: 1, wn: [0], wf: [0], vL: 33, vt: 3, tr: 3, ...o }); }
 // a ring of it, going out: a hoop on its edge with the air torn at its rim
-const wail = (i) => { const s = stage({ w: 10, h: 20, n: 4 }, { name: 'wail', j: i }), c = clay(s), o = s.P([0, -12]).map(Math.round), g = [0, 1, 2, 1][i]; for (const [x, r, wd, d] of [[1.6, 6.6 + g * 0.5, 1.15, 1], [-3.2, 4.4 + g * 0.4, 0.8, -1]]) c.body({ f: (px, y, z) => { const a = Math.atan2(y, z), R = r + S(a * 5 + i * 1.6) * 0.5; return (Math.hypot(Math.hypot(y, z) - R, px + S(a * 3 + i) * 0.4) - wd) * 0.8; }, at: [x, -12, 0], turn: [58, 0], mid: [0, 0, 0], r: r + 3, R: PL, d, lo: 1, th: STUFF.wet, id: 1 + x }); c.bake(); const L = s.frame.img; L.outline(PL[0]); return { img: L, ox: o[0], oy: o[1] }; };
+const wail = (i) => { const s = stage({ w: 10, h: 20, n: 4 }, { name: 'wail', j: i }), c = clay(s), o = s.P([0, -12]).map(Math.round), g = [0, 1, 2, 1][i]; for (const [x, r, wd, d] of [[1.6, 6.6 + g * 0.5, 1.15, 1], [-3.2, 4.4 + g * 0.4, 0.8, -1]]) c.body({ f: (px, y, z) => { const a = Math.atan2(y, z), R = r + S(a * 3 + i * 1.6) * 0.35 + S(a * 8 - i) * 0.25; return (Math.hypot(Math.hypot(y, z) - R, px + S(a * 3 + i) * 0.4) - wd) * 0.8; }, at: [x, -12, 0], turn: [70, 0], mid: [0, 0, 0], r: r + 3, R: PL, d, lo: 1, th: STUFF.wet, id: 1 + x }); c.bake(); const L = s.frame.img; L.outline(PL[0]); return { img: L, ox: o[0], oy: o[1] }; };
 export const bakeKind = (only) => ({ ...bakeTable(K, paint, casts(TABLE), only), shots: { wail: [0, 1, 2, 3].map(wail) } });
 void box; void TAU;

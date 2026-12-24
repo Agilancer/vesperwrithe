@@ -1,6 +1,6 @@
 // The Bell Automaton, remade: a church bell that got down and walks. Green has run down the bronze from its crown, a band of cast work goes round its
 // waist, there is a slot in it with something red looking out, and three steel legs under the lip; the clapper hangs between them like a tongue.
-import { clay, egg, ball, bar, box, ring, join, cut, lathe3, STUFF, PAL, INK, bakeTable, casts, S, TAU, lerp, clamp, turn3, go, mul, stride, frame3, limb } from '../small/_small.mjs';
+import { clay, egg, ball, bar, box, ring, join, cut, lathe3, STUFF, PAL, INK, stage, bakeTable, casts, S, TAU, lerp, clamp, turn3, go, mul, stride, frame3, limb } from '../small/_small.mjs';
 import { whip } from '../small/_dead.mjs';
 const { ENV, FOES_GARRISON: G, FOES_ELEMENTS: FE, HERO } = PAL, BR = G.brass, ST = G.steel, VG = G.teal, EY = G.ember, IR = G.black, RM = [BR, ST, VG, EY, IR];
 export const K = { w: 14, h: 64, back: -80 };
@@ -33,7 +33,7 @@ export const paint = (st, f, p) => {
   const cr = T.p([0, -34, 0]); c.body({ f: join(0.4, ring([0, -3.6, 0], 4, 1.35, [0, 0, 90]), ring([0, -3.2, 0], 3.4, 1.2, [90, 0, 90]), egg([0, 0.4, 0], [4.6, 1.8, 4.6])), at: cr, M: T.M, mid: [0, -2.6, 0], r: 8, R: BR, d: 0, lo: 0, th: STUFF.metal, id: 34, ramps: RM });
   if (!p.tuck) { leg(1); leg(0); }
   for (const [x, y, r] of p.bits || []) c.body({ f: ball([0, 0, 0], r), at: [x, -y, 16], mid: [0, 0, 0], r: r + 1, R: BR, d: 0, th: STUFF.metal, id: 60, ramps: RM });
-  const { box: b } = c.bake(); return { after: p.cut && whip(st, [o[0], o[1]], L + 1, 90 - (p.cl || 0) + p.cut, 90 - (p.cl || 0) + 13, [HERO.smear[3], HERO.smear[2], HERO.smear[1]]), lies: p.lies, body: p.lies ? undefined : [Math.max(-15, b[0]), Math.max(-58, b[1]), 30, 54], keep: (q) => q === EY[4] || q === EY[5] };
+  const { box: b } = c.bake(); return { after: p.cut && whip(st, [o[0], o[1]], L + 6, 90 - (p.cl || 0) + p.cut, 90 - (p.cl || 0) + 3, [HERO.smear[3], HERO.smear[2], HERO.smear[1]]), lies: p.lies, body: p.lies ? undefined : [Math.max(-15, b[0]), Math.max(-58, b[1]), 30, 54], keep: (q) => q === EY[4] || q === EY[5] };
 };
 const gait = (i) => { const t = i / 6, a = [0, 1, 2].map((k) => { const v = stride(t + k / 3, 6.7, 5, 0.667); return [v[0], -v[1]]; }); return { up: 17 + (i & 1) * 0.9, f: [[14 + a[0][0], a[0][1]], [-13 + a[1][0], a[1][1]], [2 + a[2][0], a[2][1]]], cl: S((i / 6) * TAU) * 14, tl: [0, S((i / 6) * TAU) * 2, 6] }; };
 const WIDE = [[17, 0], [-18, 0], [2, 0]];
@@ -58,5 +58,7 @@ const TABLE = {
   // the legs go, one and then the others; it comes down on its side and rolls a little, and the light goes out of the slot
   death: { sfx: { 0: 'clang', 2: 'slam', 3: 'clank' }, keys: [[6, { x: -3, up: 14, f: [[19, 0], [-16, 0], [6, 0]], tl: [6, -22, 6], cl: 44, ey: 2, bits: [[14, 40, 1.2]] }], [7, { x: 0, up: 11, f: [[22, 0], [-22, 0], [-6, 0]], tl: [0, 28, 6], cl: -30, ey: 1 }], [5, { x: -4, up: 14, f: [[8, 4, 10, 30], [-24, 0], [-12, 2]], tl: [0, 66, 6], cl: -40, ey: 0.4 }], [7, { x: -8, lies: 1, up: 15.6, f: [[-16, 6, 10, 70], [-22, 1, 12, 60], [-18, 14, -8, 60]], tl: [0, 96, 4], cl: -66, cr: 2, off: 1, bits: [[-30, 4, 1.4]] }], [7, { x: -8, lies: 1, up: 15.6, f: [[-22, 2, 10, 80], [-25, 1, 12, 60], [-23, 13, -8, 60]], tl: [0, 88, 4], cl: -74, cr: 2, off: 1 }], [44, { x: -8, lies: 1, up: 15.6, f: [[-22, 1.6, 10, 80], [-25, 1, 12, 60], [-24, 11, -8, 60]], tl: [0, 91, 4], cl: -72, cr: 2, off: 1 }]] },
 };
-export const bakeKind = (only) => ({ ...bakeTable(K, paint, casts(TABLE), only), shots: {} });
+// the note, going out along the floor: three curls of it standing on the flags, the first the tallest, two px in the belly and one at the ends, each with a break in it that runs up as it goes; light, so no ink
+const note = (i) => { const s = stage({ w: 12, h: 24, n: 4 }, { name: 'wave', j: i }), o = s.P([0, 0]).map(Math.round), L = s.frame.img, g = [0, 1, 2, 1][i]; for (const [x, h, w, cs] of [[8, 20 + g, 6, [BR[6], BR[5]]], [2, 14 + g, 4.4, [BR[5], BR[4]]], [-3, 8 + (g >> 1), 3, [BR[4], BR[3]]]]) for (let y = 0; y <= h; y++) { const t = (y / h) * 2 - 1, b = (y + h - i * 3) % h; if (b > 1 && b < 3.5 && h > 9) continue; const X = Math.round(x - w + Math.sqrt(1 - t * t * 0.96) * w); L.px(o[0] + X, o[1] - 1 - y, cs[0]); if (Math.abs(t) < 0.72) L.px(o[0] + X - 1, o[1] - 1 - y, cs[1]); if (Math.abs(t) > 0.8) L.px(o[0] + X - 1, o[1] - 1 - y, cs[1]); } return { img: L, ox: o[0], oy: o[1] }; };
+export const bakeKind = (only) => ({ ...bakeTable(K, paint, casts(TABLE), only), shots: { wave: [0, 1, 2, 3].map(note) } });
 void ENV; void FE; void lerp; void clamp; void mul; void turn3;
