@@ -1,7 +1,7 @@
 # The foe worklist
 
 What each of the 439 kinds still needs after the core was changed, worst first, in five bundles of about equal work. Made from `docs/research/foe_duels.md`
-(`node tools/foe_duel.mjs`: its header explains the flags). The core as it was, measured with the tool as it is now: 132 of 439 clean (DULL 148, TOOTHLESS 178, UNFAIR 135, SPONGE 46, STATUE 15). After it, no kind touched yet: 282 clean (DULL 61, TOOTHLESS 48, UNFAIR 62, SPONGE 33, STATUE 14). The fall in SPONGE is mostly not the core's: it is the cap on an ordinary foe's life (`toughness` in `src/state.js`) that came in the same day.
+(`node tools/foe_duel.mjs`: its header explains the flags). The core as it was, measured with the tool as it is now: 132 of 439 clean (DULL 148, TOOTHLESS 178, UNFAIR 135, SPONGE 46, STATUE 15). After it, no kind touched yet: 282 clean (DULL 61, TOOTHLESS 48, UNFAIR 62, SPONGE 33, STATUE 14). With all five bundles done: 415 clean (DULL 7, TOOTHLESS 3, UNFAIR 9, STATUE 7): the last run of every kind gave 390, and what it flagged, with what was mended after it, was measured again; the rest was not. The fall in SPONGE is mostly not the core's: it is the cap on an ordinary foe's life (`toughness` in `src/state.js`) that came in the same day.
 
 A kind is done when its row is free of flags, or its line here says why the flag is right (an honest breather, a thing that is rooted by its nature). A clean kind is only touched if its idea is quick.
 
@@ -45,6 +45,8 @@ Still flagged, and right:
 
 - **snatcher** TOOTHLESS: he steals and runs; what he costs is gold, and he is felled in one blow.
 - **wallarcher**, **clotrose**, **pailworm**, **adderquill**, **tripepipe**, **kingbolete** STATUE: placed on his wall; rooted. All of them reach him from where they are.
+
+**Last, for all bundles (the core and the tool):** a slime halved by the first blow stays halved; a windup that holds a walking pose is no longer taken for a stuck walker; the core begins no blow of its own within 10 ticks of the end of another (with its windup he has 30 and more); a flier with a blow of its own uses it between two dives; harm done by `F.hurt` from a kind's think waits for the 18 ticks too; `hitsAt` reads the Procession's and the Vigil's `[beat, boxes]`. The tool counts harm done by `F.hurt`, names moves that share a clip by state (`charge:toss`), and judges a long foe's place on the screen by its width. Longer rests: mastiff, monitor, cinderdrake, hellcoil and above all its two hatchlings (gallwing), whose stings were most of what it did to him. "reader 0/4" is no defeat: his life is filled up again every tick, and it means the bot had not felled it in a minute (it backs off further than an opening of 40 ticks lets it come back); the masher fells the mastiff, the mole, the locust and the mandrake in one to four blows.
 
 ## Bundle B: Knights, the Procession, the Vigil, and the sky
 

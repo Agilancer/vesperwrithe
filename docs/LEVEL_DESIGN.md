@@ -49,6 +49,7 @@ this and wins where the two differ.
 ## Scenarios (`src/scenario.js`)
 A room may carry one (`r.scen`). It fires the first time he comes in and one visit in fifteen after; the doors and
 hatches lock and glow red, a notice says what is happening and what to do, and they open when it is done.
+(The twenty-two kinds as they are now, the twelve small games among them: section 7 of `docs/GAMEPLAY_BIBLE.md` and the header of `src/scenario.js`.)
 `ambush` (waves from the room's own places), `vigil` (stay alive until the bell), `snuff` (put out every candle while
 its keepers come), and each a different thing to do: `hunt` (cut down the marked man of a crowd), `kindle` (light the
 cold braziers with UP while the dark comes out beside them), `toll` (ring every bell up the room before the hour),

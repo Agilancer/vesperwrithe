@@ -97,6 +97,7 @@ export const GAMES = {
       }
       if (gone(m)) return finish(S, false, S.kneel ? { text: 'IT IS FINISHED' } : {});
       if (S.hitNow && !S.kneel && ++S.touch >= most) { leave(m); return lose(S, d.lost || 'HE BOWS, AND GOES', 'HE WILL STAND HERE AGAIN.'); }
+      if (S.hitNow && !S.kneel) { m.cd = Math.max(m.cd || 0, 80); S.stand = 46; } if (S.stand > 0 && !S.kneel) { S.stand--; if (!m.mv && !m.tg) { lead(m, S.stand > 20 && Math.abs(p.x - m.x) < 120 ? -1.3 * (Math.sign(p.x - m.x) || 1) : 0, { drop: false }); m.face = Math.sign(p.x - m.x) || 1; } }   // he is a man of honour: a touch, and he gives ground and lets him find his feet
       if (S.kneel) {   // laid low: he goes down on his knee, and it is for him to say
         S.kneel++; lead(m, 0, { pose: 'hurt' }); m.at = Math.min(m.at, 5); const by = Math.abs(p.x - m.x) < 46 && Math.abs(p.y - m.y) < 20; G.note = { text: 'SPARE HIM, OR FINISH IT' };
         if (by) G.prompt = { x: m.x, y: m.y - 34, text: '↑ SPARE HIM' };
@@ -375,9 +376,9 @@ export const GAMES = {
       for (const o of S.F) {
         if (o.dead || !struck({ key: o, x: o.x, y: o.y, w: o.w, h: o.h })) continue; o.dead = true; debris(o.x, o.y - 26, 16, STONE.slice(1)); spawnFx('burst_big', o.x, o.y - 26); G.shake = Math.max(G.shake, 4);
         if (o === f) { S.found++; sfx('groan'); sfx('gore'); motes(o.x, o.y - 26, 12, ['#d2433a', '#a81d2b', '#ee7a55']); if (S.found >= 3) return finish(S); this.wake(S); G.banner = { text: S.found > 1 ? 'ONE MORE' : 'ANOTHER OF THEM', sub: 'IT IS QUICKER THAN THE LAST.', t: 0 }; }
-        else { S.wrong++; sfx('slam'); if (S.wrong >= 3) return lose(S, d.lost || 'ONLY STONE', 'THE ONE THAT BREATHES IS BEHIND YOU. IT LETS YOU GO.'); for (const dx of [-300, 300]) call(S, { kind: pick(d.pool), x: p.x + dx, y: p.y, trickle: true, opt: { noSpoils: true } }, lv, 60); G.banner = { text: 'ONLY STONE', sub: 'AND SOMETHING HEARD IT BREAK.', t: 0 }; }
+        else { S.wrong++; sfx('slam'); if (S.wrong >= 3) return lose(S, d.lost || 'ONLY STONE', 'THE ONE THAT BREATHES IS BEHIND YOU. IT LETS YOU GO.'); for (const dx of [-300, 300]) call(S, { kind: pick(d.pool), x: p.x + dx, y: p.y, trickle: true, opt: { noSpoils: true } }, lv, 60); G.banner = { text: d.lost || 'ONLY STONE', sub: 'AND SOMETHING HEARD IT BREAK.', t: 0 }; }
       }
-      if (left <= 0) return lose(S, 'IT HAS HOLDEN ITS BREATH', 'IT WILL STAND HERE AGAIN.'); if (left <= 600 && left % 60 === 0) sfx('tick');
+      if (left <= 0) return lose(S, 'IT HELD ITS BREATH TOO LONG FOR YOU', 'IT WILL STAND HERE AGAIN.'); if (left <= 600 && left % 60 === 0) sfx('tick');
       G.note = { text: d.note || 'FIND THE ONE THAT BREATHES', tally: S.found + ' OF 3 FOUND', timer: secs(left) };
     },
     marks: (S) => [...S.F.filter((f) => !f.dead).map((f) => mark(f.x, f.y - 26, f.y - 64, { main: false, on: true })), ...foeMarks(S, true, 'minor')],

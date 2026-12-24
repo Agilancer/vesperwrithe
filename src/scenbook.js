@@ -49,7 +49,7 @@ export const SCENBOOK = {
   ramparts_88: { type: 'duel', kinds: ['axeknight', 'lancer'], title: 'THE CASTELLAN' },
   oubliette_8x: { type: 'procession', bearers: ['convict'], pool: ['chatterskull', 'knitbones'], title: 'THE CONDEMNED MAN' },
   oubliette_8t: { type: 'breath', kind: 'headsman', pool: ['knitbones', 'chatterskull'], title: 'THE STONE HEADSMEN' },
-  keep_99: { type: 'breath', kind: 'hollowplate', pool: ['knitbones', 'chatterskull'], title: 'THE EMPTY ARMOUR', text: 'ONE OF THESE SUITS IS NOT EMPTY, AND IT MOVES WHEN YOU LOOK AWAY. STRIKE ONLY THAT ONE.', won: 'THE REST ARE EMPTY' },
+  keep_99: { type: 'breath', kind: 'hollowplate', pool: ['knitbones', 'chatterskull'], title: 'THE EMPTY ARMOUR', text: 'ONE OF THESE SUITS IS NOT EMPTY, AND IT MOVES WHEN YOU LOOK AWAY. STRIKE ONLY THAT ONE.', won: 'THE REST ARE EMPTY', lost: 'AN EMPTY SUIT' },
   spire_9u: { type: 'shadow', glasses: 4, hp: 3 },
 };
 
