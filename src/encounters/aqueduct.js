@@ -6,7 +6,7 @@ const put = (r, type, x, y, far) => { const e = r.ents.find((q) => q.type === ty
 // what is left standing in a channel: its steps gone, stones [x0, x1] in it, and the water between them only
 const stones = (r, K, ends, spans, y = 23) => { const S = [...ends.map((x) => [x, x]), ...spans]; for (const [a, b] of S) K.solid(a, y, b, y); r.liquids = r.liquids.flatMap((l) => { if (y < l.y0 || y > l.y1) return [l]; let L = [{ ...l, steps: 0 }]; for (const [a, b] of S) L = L.flatMap((q) => (b < q.x0 || a > q.x1 ? [q] : [{ ...q, x1: a - 1 }, { ...q, x0: b + 1 }].filter((p) => p.x1 >= p.x0))); return L; }); return K; };
 export default {
-  aqueduct_2w: { why: 'hunt: the inlet passage, its grate half up: a sluice crab, the first, sidling on the wet flags, and a bat over the grate', foes: [['sluicecrab', 27, 23], ['duskbat', 37, 2], ['sluicecrab', 54, 23]] },
+  aqueduct_2w: { why: 'hunt: the inlet passage, its grate half up: a sluice crab, the first, sidling on the wet flags, and a bat over the grate', foes: [['sluicecrab', 27, 23, { after: 'procession_38' }], ['duskbat', 37, 2, { after: 'procession_38' }], ['sluicecrab', 54, 23]] },
   aqueduct_2x: { why: 'rest: the header tank, a font by the channel', calm: 1, foes: [] },
   aqueduct_2y: { why: 'ride: down round the great basin to the cellar, where a wheel turns over the settling sill and lifts him to the shelf under the basin\'s lip; a crab keeps the sill\'s edge, the drowned the east stair',
     foes: [['gillwretch', 57, 23], ['merrow', 60, 23], ['duskbat', 17, 31], ['sluicecrab', 24, 48], ['gillwretch', 73, 48]],

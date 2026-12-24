@@ -34,7 +34,7 @@ export default {
   conservatory_4y: { why: 'choose: the lily in the drain keeps the coins and the cellar stair from the west door; a man in a hurry goes round it', foes: [] },
   conservatory_a9: { why: 'cross: the orangery, by the pickers\' walk hung from bed to bed over the heads of what waits below (one of them not to be seen till it moves), with the storm\'s wasps at the broken light',
     foes: [['chameleon', 24, 23], ['chameleon', 62, 23], ['wasp', 67, 11], ['wasp', 73, 13], ['stag', 87, 23]],
-    grid: (r, K) => { K.solid(50, 21, 56, 22).solid(94, 21, 100, 22).plat(58, 65, 17, 'iron').plat(69, 75, 17, 'iron').plat(80, 92, 17, 'iron'); } },
+    grid: (r, K) => { K.solid(50, 21, 56, 22).solid(94, 21, 100, 22).plat(58, 65, 17, 'iron').plat(69, 77, 17, 'iron').plat(83, 92, 17, 'iron'); } },   // (nothing over the Horticulturist's head, at 80: tools/check_procession.mjs)
   conservatory_50: { why: 'rest: the calm before the lord, and the mother of all this grown up through it', calm: 1, foes: [] },
   conservatory_4t: { why: 'hunt: something spotted in the ferns, the first of it, under a stair he must turn his back to climb', foes: [['cat', 25, 23]] },
   conservatory_4v: { why: 'hold: the frame yard. The first stag beetle keeps the foot of the terrace, which is the only way over; thistledown comes over the wall at the height of a jump', foes: [['stag', 24, 23], ['thistle', 36, 11], ['thistle', 46, 6]] },

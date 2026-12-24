@@ -11,9 +11,14 @@ fight fun, better and more scenarios. The rules are `docs/GAMEPLAY_BIBLE.md`, th
 `docs/GAMEPLAY_OVERHAUL.md`; how each part is built is in CLAUDE.md (the gameplay bible, the Heel, how hard it is, the encounter book, the gins).
 What could come next is `docs/WISHLIST.md` (the owner chooses). Three critics looked at it (the world, the encounters, the fights). All three said REVISE
 the last time they looked; what they asked was then done but for the list below, and none has looked again since. Still owed:
-- From the world critic: aqueduct_3c has no machine; casks could roll off undercroft_10's west step; the gatehouses approach_4, approach_6, dukesrow_1,
-  dukesrow_4, aqueduct_2w and ossuary_a5 are plain walks (approach_8 was mended); ramparts_82 and ramparts_8g have no machine; ramparts_89 got its wind and
-  brood, but no hole in its road (a trap and a weapon rack are in the way).
+- From the world critic: aqueduct_3c has no machine; casks could roll off undercroft_10's west step; the gatehouses dukesrow_1, dukesrow_4 and ossuary_a5 are plain walks
+  (approach_4, approach_6 and aqueduct_2w, which he also named, are NOT to be changed: each is the arena of one of the Procession's great ones); ramparts_82 and ramparts_8g have no
+  machine; ramparts_89 got its wind and brood, but no hole in its road (a trap and a weapon rack are in the way).
+- Eleven kinds that came up now and then in the old random fill stand in no room now: Broodmother, Gallowshade, Woodwraith (the Gallowswood), Red Notary, Gorehide, Wax Vicar, Twin Regent,
+  Bat Cloud, Sump Puddle, Strangler Creeper, Puffball. Told to the owner; they come back when the owner says so.
+- Tests that failed before the overhaul and still do: `check_glutton` and `check_wake` (a rebake or another PNG encoder), `check_carnage` (procession_17), `check_portents`, `test_weapon_slots` (no `Image` in node).
+- From the encounter critic: undercroft_10, the last room before its lord, is still too light (every foe added there stood too near a way in and was taken out again).
+- **Next, agreed with the owner**: mend the rooms in these two lists, then let the critics look once more, at what changed only.
 - Small things: painted buckets hang behind the live ones (undercroft_w, ossuary_3q, keep_98); some far prizes can be had by dropping through a deck
   (mirrors_61, clock_6t, observatory_7c, observatory_7e, ramparts_87); `gibbetkey` can stand idle; a slime cannot pass a one-way floor.
 - Foes' fights: the kinds the bots still flag, and why, are in `docs/research/foe_worklist.md`. Judged by bots, traces and one critic, not by a hand on a pad.

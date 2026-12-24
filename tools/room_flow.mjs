@@ -6,6 +6,8 @@ import { ROOMS, T, built, waysOf, areaOf } from './_rooms.mjs';
 import { restful, screensOf } from './_laws.mjs';
 import { ginsOf, rides } from '../src/gindefs.js';
 import { reachOf } from './_gins.mjs';
+import { BOSSES } from '../src/bosses/index.js';
+const GROUND = new Set(Object.values(BOSSES).filter((b) => b.field).map((b) => b.field.room));   // where a lord waits on open ground: his floor is whole, so a room of his with no jump is an arena, not a corridor
 const args = process.argv.slice(2), V = args.includes('-v'), want = args.filter((a) => a[0] !== '-'), UP = 4, OVER = 6;
 export function flowOf(r) {
   const W = r.w, H = r.h, over = new Map(), gins = (r.gins || []).length ? ginsOf(r) : [], ridesL = [];
@@ -30,7 +32,7 @@ export function flowOf(r) {
   return out;
 }
 if (process.argv[1] && process.argv[1].endsWith('room_flow.mjs')) {
-  const by = new Map(); for (const r of Object.values(ROOMS)) { if (want.length && !want.includes(r.id) && !want.includes(areaOf(r))) continue; built(r); if (restful(r) || r.kind === 'boss' || (r.ents || []).some((e) => e.type === 'boss')) continue; const f = flowOf(r); if (!f.length) continue; (by.get(areaOf(r)) || by.set(areaOf(r), []).get(areaOf(r))).push([r, f]); }
+  const by = new Map(); for (const r of Object.values(ROOMS)) { if (want.length && !want.includes(r.id) && !want.includes(areaOf(r))) continue; built(r); if (restful(r) || r.kind === 'boss' || (r.ents || []).some((e) => e.type === 'boss')) continue; const f = flowOf(r); if (!f.length || (GROUND.has(r.id) && !f.some((q) => !q.no && q.flow))) continue; (by.get(areaOf(r)) || by.set(areaOf(r), []).get(areaOf(r))).push([r, f]); }
   let bad = 0, F = 0, M = 0, A = 0; for (const [area, L] of by) { let nf = 0, nm = 0; for (const [r, f] of L) { const ok = f.filter((q) => !q.no), q = ok.slice().sort((a, b) => b.flow - a.flow || b.must - a.must)[0], must = Math.max(0, ...ok.map((q) => q.must)); if (q && q.flow) nf++; if (must) nm++; if (V || want.length) console.log(r.id.padEnd(16), `${r.w}x${r.h}`.padEnd(8), `flow ${q ? q.flow : '-'}  must ${must}  ride ${q ? q.ride : 0}`, q ? `${q.a} > ${q.b}` : '', f.some((q) => q.no) ? '(no plain way: ' + f.filter((q) => q.no).map((q) => q.a + '>' + q.b).slice(0, 3).join(' ') + ')' : '', V && q ? '\n    ' + q.at : ''); }
     const low = nf < L.length / 3; if (low && !want.some((w) => ROOMS[w])) bad++; F += nf; M += nm; A += L.length; console.log(area.padEnd(14), `${String(L.length).padStart(3)} fighting rooms  a jump on the quickest road in ${String(nf).padStart(3)} (${Math.round((100 * nf) / L.length)}%)  no way round it in ${String(nm).padStart(3)}`, low ? '  FAULT: under a third' : ''); }
   console.log(`${A} rooms: ${F} with a jump on the quickest road, ${M} that cannot be walked through; ${bad} fault(s)`);
