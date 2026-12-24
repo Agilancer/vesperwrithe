@@ -31,7 +31,7 @@ const rear = (o = 0) => ({ b: [[-17, 2.8], [-9, 3], [-1, 3.6], [4, 7], [2, 15 + 
 const stood = (sw = 0) => ({ b: [[2 + sw * 2.4, 47], [3 + sw * 1.6, 40], [4 + sw, 31], [4.6 + sw * 0.4, 22], [4, 14], [4, 8]], hd: [-4, 0], mo: 1.3, body: [-7, -44, 20, 44] });
 // wound up on the flags like a rope, his mouth shut down on top of it
 const wound = (i, o = {}) => ({ ...coil(2, 12.6, 9, 3, 6 + i * 0.4), hd: [0, 24], mo: 0.4, gl: i, ey: 0, ...o }), half = () => ({ ...coil(1, 14, 8, 3, 5, { in: 0.1 }), hd: [0, 14], mo: 0.6 });
-const TABLE = {
+export const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [11, { ...rest(S((i / 4) * TAU) * 0.8, Math.cos((i / 4) * TAU) * 1.2), hd: [0, [0, -3, -5, -2][i]], gl: i % 2, mo: [1, 1.05, 1.1, 1.05][i] }]) },
   walk: { loop: true, speed: 0.9, sfx: { 0: 'squelch' }, keys: HUMP.map((k) => [5, k]) },
   jump: { keys: [[6, { ...HUMP[3], hd: [0, 0] }], [8, { b: [[-20, 2], [-12, 4], [-4, 9], [5, 14], [12, 17], [18, 18]], hd: [0, 6], gl: 1 }], [6, { b: [[-19, 12], [-12, 14], [-4, 14], [4, 12], [11, 9], [17, 6]], hd: [0, -14] }]] },

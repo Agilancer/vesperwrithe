@@ -37,7 +37,7 @@ const burst = (k) => [0, 1, 2, 3, 4, 5, 6].map((i) => RAY((i / 7) * TAU + k * 0.
 // tail brought up before its own jaws, the rest of it a hoop
 const HOOP = [[15, 9], [10, 2.6], [1, 0], [-8, 2.6], [-13, 10], [-11, 18.6], [-3, 24], [6, 24.6], [12, 20.6]], hoop = (i, o = {}) => ({ b: HOOP.map(([x, y], j) => [x, y + (j < 3 ? S(i * 2 + j) * 0.7 : 0)]), hd: [0, 6], jw: 0.8, lit: 0.45 + i * 0.27, w: i, orb: [19, 12, 1 + i], bo: [[16, 9.6, 20, 15, i * 3 + 1, { n: 3 }], [18, 7 - i, 21, 14, i * 3 + 2, { n: 3, w: 0.4 }], ...(i ? [[-12, 14, -19 - i * 2, 18 + i * 2, i + 20, { n: 3 }]] : [])], body: [-17, -30, 34, 30], ...o });
 const wound = (i, o = {}) => ({ ...coil(2, 14, 9, 5, 7 + i * 0.4, { in: 0.24 }), hd: [0, 16], lit: 0.85, ey: 0, w: i, ...o }), half = () => ({ ...coil(1, 16, 8, 8, 7, { in: 0.1 }), hd: [0, 8], lit: 0.4 });
-const TABLE = {
+export const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [8, swim(i, 6, 0.72)]) },
   walk: { loop: true, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [5, swim(i, 8, 1.1)]) },
   // it stiffens out straight, its lights come on one after another, and little sparks stand up on it; then it lets the whole of it go

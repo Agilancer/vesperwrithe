@@ -45,7 +45,7 @@ const air = (i, o = {}) => ({ h: 15 + bob[i], wg: [WG[i]], tl: [[-7, 0.4], [-16,
 const stoop = (i, o = {}) => ({ h: 15, pt: 22, hd: [0, 14], nk: [12, 4], wg: [[34 + (i & 1) * 6, 78, 0.5], [44 + (i & 1) * 6, 74, 0.5]], fn: [12, 10 + (i & 1) * 0.5, 0], ff: [9, 11.6, 0], tc: 0, tl: [[-6, 3], [-14, 9], [-23, 14 + (i & 1)], [-31, 20 - (i & 1)]], jw: 0.8, ...o });
 // nose down, and the tail brought up over its own head like a scorpion's
 const over = (i, o = {}) => ({ h: 17 + (i & 1) * 0.6, pt: 34 + i * 2, hd: [0, 2], nk: [9, 8], wg: [[20 + (i & 1) * 8, 70, 0.9], [34 + (i & 1) * 8, 62, 0.9]], fn: [6, 11, 0], ff: [3, 12, 0], tc: 0, tl: [[-5, 6], [-12, 14], [-10, 25 + i], [0, 30 + i], [8, 27 + i]], jw: 0.5, body: [-15, -36, 34, 34], ...o });
-const TABLE = {
+export const TABLE = {
   idle: { loop: true, sfx: {}, keys: [0, 1, 2, 3, 4, 5].map((i) => [[6, 4, 4, 4, 6, 4][i], air(i)]) },
   walk: { loop: true, sfx: {}, keys: [0, 1, 2, 3, 4, 5].map((i) => [[5, 4, 3, 4, 5, 3][i], air(i, { pt: 14, hd: [0, 4], nk: [12, 5], fn: [-1.4, 13.6, 46], ff: [-7.6, 11.4, 56] })]) },
   // it swallows, and swells, and the glow comes up its throat; then it spits

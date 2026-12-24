@@ -19,7 +19,7 @@ export const paint = (st, f, p) => {
 };
 const turn = (i, n = 6) => [S((i / n) * TAU) * 30, (i / n) * 72, 0], AIR = (i, o = {}) => ({ tn: turn(i), y: 11 + S((i / 6) * TAU) * 0.8, ray: [17, 16, 14, 13, 14, 16][i], ...o });
 const dart = (deg) => ({ loop: true, sfx: {}, hit: { 0: [-8, -18, 17, 16], 1: [-8, -18, 17, 16], 2: [-8, -18, 17, 16] }, keys: [0, 1, 2].map((i) => [3, { tn: [24, deg + i * 24, 0], R: 9.4, ray: 12 + (i & 1) * 2, tail: [28 + (i % 2) * 3, deg], rw: 0 }]) });
-const TABLE = {
+export const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [7, AIR(i)]) },
   walk: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, AIR(i, { tail: [15 + (i & 1) * 2, 4] })]) },
   // it draws itself in till there is hardly any of it, only light; then all of it at once
