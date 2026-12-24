@@ -87,7 +87,7 @@ const ROOM = {
   oubliette_8k(r) { const B = C.mason(r, { seed: 3 }), { K, P } = B, f = 368, air = { motes: [[130, 520, 120, 330, 12]] }; wells(B); B.ledges['17,23'] = 'own';
     lamps(B, air, [[212, 200], [428, 200]]); C.arcade(K, [16, 212, 428, 624], f, { spring: 214, crown: 112, back: (i) => (i === 1 ? 'open' : 'brick') }); beamsOf(K, 128, 512, 34, [212, 428]);
     // the winch they were let down by, over the grate; every key in the place on its board; the clerk, who wrote them in and never out
-    K2.wellHead(K, 258, 382, f, { h: 92, to: 404 }); J.keyBoard(K, 460, 196, 116, 66, 3); J.clerk(K, 554, f, 1); J.keyRing(K, 428, 272, 12, 24); J.keyRing(K, 212, 272, 10, 24);
+    K2.wellHead(K, 258, 382, f, { h: 92, to: 404 }); J.keyBoard(K, 460, 196, 116, 66, 3); J.clerk(K, 547, f, 1); J.keyRing(K, 428, 272, 12, 24); J.keyRing(K, 212, 272, 10, 24);
     J.effects(K, 62, 158, [262, 298, 334], 5); J.pail(K, 408, f);
     onBack(B, () => vees(P, [[320, 58, 38, 66]])); more(B, (T) => { K2.grate(T, 272, 368, f, 400); crumbs(T, 60, 580, f, 12); C.straw(T, 390, 470, f, 14, 5); }); B.dusk(16, 624, 32, 120, 1.1); return fin(B, air); },
 

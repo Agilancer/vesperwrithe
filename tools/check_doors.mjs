@@ -26,7 +26,7 @@ const faults = {}, add = (k, s) => { (faults[k] = faults[k] || []).push(s); };
 const mans = {}, man = (a) => { if (!(a in mans)) { try { mans[a] = JSON.parse(fs.readFileSync(`${R}assets/${a}/manifest.json`)).groups; } catch { mans[a] = null; } } return mans[a]; };
 const metaOf = (ref, area) => { const i = ref.indexOf(':'), a = i < 0 ? area : ref.slice(0, i), [g, k] = (i < 0 ? ref : ref.slice(i + 1)).split('/'), m = man(a); return m && m[g] ? m[g][k] : null; };
 const STANDS = new Set(['candle', 'chest', 'relic', 'save', 'warp', 'shrine', 'npc', 'sign', 'font', 'stone', 'vessel', 'lever', 'winch', 'hearth']);
-const WHOLE = JSON.parse(fs.readFileSync(`${R}assets/whole.json`)), WIDE = { 1: 8, 2: 9, 3: 3, 7: 3 };   // (half as wide as the thing that burns: a lantern, a torch or a bowl, a stub, a candle)
+const WHOLE = JSON.parse(fs.readFileSync(`${R}assets/whole.json`)), WIDE = { 1: 8, 2: 9, 3: 3, 7: 3 };   // (half as wide as the thing that burns: a lantern, a torch or a bowl, a stub, a candle; a torch hangs 30 px down from its flame)
 const FRAMED = JSON.parse(fs.readFileSync(`${R}assets/art.json`)).atlases.door.frames, { max } = Math;
 let leaves = 0, doors = 0;
 for (const r of Object.values(ROOMS)) { if (r.gen && r.at) r.at(0, 0); }
@@ -39,7 +39,7 @@ for (const r of Object.values(ROOMS)) for (const d of r.doors) {
   if (l.frame) { const head = headroom(r, l), pic = FRAMED[crownOf({ ...l, head }, FRAMED)], foot = l.top + l.H, top = pic ? foot - pic.oy : l.top;
     if (pic && head > top + 1 && head < l.top - 9) add('crown', `${tag}: ${head - top} px are cut off its crown`);
     if (pic && WHOLE[r.id]) { const W = r.w * TILE, a0 = Math.min(l.hinge, l.hinge + l.dir * l.D), a1 = max(l.hinge, l.hinge + l.dir * l.D);
-      for (const q of WHOLE[r.id].lights || []) { const w = WIDE[q.lamp] || 6, x = l.dir > 0 ? q.x : W - q.x; if ((x - w < (l.dir > 0 ? l.hinge : W - l.hinge) - standOf(l.frame) + pic.w && q.y > max(top, head) - 12 && q.y < l.top + 12) || (q.x + w > a0 && q.x - w < a1 && q.y > l.top - 8 && q.y < foot)) add('lamp', `${tag}: a light at ${q.x},${q.y}`); } } }
+      for (const q of WHOLE[r.id].lights || []) { const w = WIDE[q.lamp] || 6, x = l.dir > 0 ? q.x : W - q.x; if ((x - w < (l.dir > 0 ? l.hinge : W - l.hinge) - standOf(l.frame) + pic.w && q.y > max(top, head) - 12 && q.y < l.top + 12) || (q.x + w > a0 && q.x - w < a1 && q.y > l.top - (q.lamp === 2 ? 30 : 8) && q.y < foot)) add('lamp', `${tag}: a light at ${q.x},${q.y}`); } } }
   const bot = l.top + l.H, x0 = Math.min(l.hinge, l.hinge + l.dir * l.D), x1 = Math.max(l.hinge, l.hinge + l.dir * l.D), c0 = Math.floor(x0 / TILE), c1 = Math.floor((x1 - 1) / TILE);
   if (l.H < 72 || l.D < 28 || l.D > 40) add('size', `${tag}: ${l.D} x ${l.H}`);
   if (bot !== d.y + d.h) add('size', `${tag}: the leaf's foot (${bot}) is not on the doorway's floor (${d.y + d.h})`);
