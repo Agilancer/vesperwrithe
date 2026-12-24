@@ -60,7 +60,7 @@ export const accents = {
     chapel_1p: [],   // (her choir is painted and lit whole: tools/art/castle/chapel.mjs)
   }],
   stacks: ['#ffe2a3', {
-    stacks_28: [['dust', 865, 558, 204, 161], ['rim', 865, 578, 7], ['flare', 1151, 698, 38, 0, '#6ce2a5']]
+    stacks_28: [],   // (the reading hall is painted and lit whole, its dust and moths with it: tools/art/castle/stacks.mjs)
   }],
   undercroft: ['#d89655', {}],
   ossuary: ['#f6ddb1', {
