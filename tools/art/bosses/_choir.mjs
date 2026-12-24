@@ -5,11 +5,11 @@
 // walks: a great onion of green glass, lit from within, held in a bronze setting like a stone in a ring; three choristers afloat in it in red gowns and
 // starched white ruffs. The BASS, all jowl and brow, with a frog's mouth; the TENOR, long and lean, a waxed moustache and one curl, his eyes shut for the
 // beauty of it; the SOPRANO, a mite, mostly eyes. Over the neck of the glass an organ in little: a gilt case, a crest of seven tin pipes, a brass horn on a
-// jointed neck before it and a pair of leather bellows behind. Under it a pan of coals. AT HALF ITS LIFE the glass cracks and the liquor runs down past
+// jointed neck before it and a pair of leather bellows behind. Under it hangs a pan of coals (a piece of its own, in _choir_kit.mjs: the fight swings it, from `hook`). AT HALF ITS LIFE the glass cracks and the liquor runs down past
 // their chins: now they can really be heard.
 //
 // HOW IT IS MADE: solid masses (_solid.mjs). The three are painted by themselves, sunk in the liquor, and seen through the glass, which is one more solid in
-// the picture, so that the setting and the horn stand before it. What swings (the pan, the liquor, the three themselves) takes its lean from p.ck, which
+// the picture, so that the setting and the horn stand before it. What swings (the liquor, the three themselves) takes its lean from p.ck, which
 // _choir_clips.mjs works out a tick at a time; none of it is keyed.
 //
 // Space: x right, y down, z toward the eye; the belly's middle is [0, 0]; it faces +x. The legs are the game's own puppet (THIGH, SHIN, HIPS).

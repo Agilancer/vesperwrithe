@@ -33,8 +33,8 @@
 // The house's guard is a curtain: they bow, it is let down inside the glass, and goes up as the special flies.
 // Its end: the cracks run, the three look at them, and at one another, and it comes to them what that means. The glass goes, the organ falls off its neck, the
 // legs fold under the empty collar; and the three sit on the boards in the wet, out, for the first time. They bow to him. They are still there when he comes
-// back (remains). Its numbers at the lab (depth 10: hp 3080, atk 41) on the hero of that depth (130 life, 20 armour): stamp 21, its shock 13, a note 19,
-// the breath 19, a glob 15, a puddle 3, the flare 23, a pillar 24; no five of them end him. His blade on the glass: 8 singing, 20 braced, 40 in the discord.
+// back (remains). Its numbers at the lab (hp 3080, atk 41) on the hero of the practice fight
+// (277 life): the stamp 44, a note or the breath 40, the flare 46, a pillar 47 to 49. His blade on the glass: a fifth while they sing, half when it is braced, all of it in the discord.
 const TILE = 16, WHOLE = 'boss_lab', CRACKED = 'boss_lab_cracked', LOOSE = 'boss_lab_loose';
 // the rig, as tools/art/bosses/_choir_kit.mjs draws it: the vessel's middle hangs HIGH over the boards
 const THIGH = 58, SHIN = 66, NA = 64, STEP = (Math.PI * 2) / NA, RB = 46, RV = 41, ANKLE = 10, STRIDE = 34, HIGH = 116, FELL = 65;   // (FELL: how far it has sunk when the empty collar is on the boards)

@@ -1,5 +1,5 @@
 // What goes with the Homunculus Choir and is not the vessel: its three legs, at sixty-four headings (thigh from the knee up, shin from the ankle up), their
-// joints and their lion's paws; the notes, the staves they hang on, the blast; what it spits and spills; the pillars; and, for its end, the glass in pieces, the
+// joints and their lion's paws; the notes, the staves they hang on, the blast; what it spits and spills; the organ pipes of its chorus and the boards they break; the pan of coals and what pours out of it; and, for its end, the glass in pieces, the
 // organ on the floor and the three themselves, out of it at last. Every angle is modelled; nothing here is a turned or scaled picture. Skipped by tools/bake_packs.mjs.
 import { C, hash, Img, clamp, lerp } from '../px.mjs';
 import { Frame } from '../rig.mjs';

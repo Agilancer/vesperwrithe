@@ -1,6 +1,6 @@
 // The boss of the Laboratory: THE HOMUNCULUS CHOIR. Its painters are files of their own (_choir.mjs the vessel and the three in it, _choir_clips.mjs how it
 // moves, _choir_kit.mjs its legs and all that is loose); this one only bakes them. w: 0 with the glass whole, 1 with it cracked, 2 the legs and the loose
-// pieces of the fight. (_lab_choir.mjs is the painter it had before: history.)
+// pieces of the fight.
 const KEYS = ['mouth', 'horn', 'bellows', 'hook', 'crack'];
 export async function form(w) {
   const [{ OX, OY }, { CLIPS, CLIPS2 }, { kit }, { Tight, figurePack }, { Pack: Sheets }] = await Promise.all(['./_choir.mjs', './_choir_clips.mjs', './_choir_kit.mjs', './_figure.mjs', './_phobos.mjs'].map((f) => import(new URL(f, import.meta.url))));
