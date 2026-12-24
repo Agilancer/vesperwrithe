@@ -5,7 +5,7 @@ const { PHOBOS: P, FOES_DEAD: D } = PAL, LN = P.bone, GR = P.forest, SO = P.boil
 export const K = { w: 10, h: 54, back: -90 };
 const wrap = (y, k = 1.7) => (((y + 40) % k) < 0.42 ? -2 : 0);
 const B = { yaw: 30, hip: 26.4, waist: 7.8, sh: 12, sw: 6.2, neck: 15.4, nx: 4.2, hw: 3.2, lean: 8, bend: 18, look: 22, ht: 16, R: LN, th: STUFF.matte, ramps: [LN, GR, SO, LE], far: -1,
-  foot: () => -1, legs: { len: [12.8, 12.6], r: [4.2, 3.7, 3.2], tone: ({ x, y, z }) => (y > -12.4 ? wrap(y + x * 0.5, 2.9) - 1 : -1) },
+  foot: ({ y }) => (y > 1.6 ? -2 : 1), fs: [1.42, 1.2], legs: { len: [12.8, 12.6], r: [4.2, 3.5, 2.2], tone: ({ x, y, z }) => (y > -12.4 ? wrap(y + x * 0.5, 2.9) - 1 : -1) },
   torso: { hip: [4.8, 4.2, 5.4], belly: [5.8, 5.6, 5.8], chest: [6.2, 7.8, 6.8], bx: 1.8, R: GR, low: ({ x, y }) => (y < 0.6 && x > 1.5 ? (S(y * 1.7 + x * 0.3) > 0.8 ? -1 : 0) : -2), high: () => -1 },
   arms: { len: [11, 10.4], r: [3, 2.9, 2.5], hand: 1.36, nail: 1, hd: -1, H: LN } };
 // p.bl how far the belly is blown; mo the mouth; ey 0 dark, 1 lit, 2 bile rising; w the rags' ripple, tr their trail; hood: the rags pulled over his head; gob [x, y] bile at the lips

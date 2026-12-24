@@ -2,7 +2,7 @@
 // the arms, his brown robe gone to strips; he still carries his pole, and the lamp at the end of it burns with the wrong light.
 import { clay, egg, ball, bar, box, ring, lathe3, join, cut, both, slab, STUFF, PAL, INK, stage, bakeTable, S, TAU, lerp, clamp, at3, turn3, go, mul, figure, rag, tatters, swoosh } from '../small/_dead.mjs';
 const { PHOBOS: P, ENV: E, FOES_DEAD: D } = PAL, OC = P.ochre, BO = P.bone, GO = E.gold, SO = D.soul, WO = E.wood, K0 = P.black[0], W = D.boneOld[5];
-export const K = { w: 8, h: 48, back: -90 };
+export const K = { w: 8, h: 48, back: -90, fore: 22 };
 const H0 = 21, B = { yaw: 30, hip: H0, waist: 6.6, sh: 10, sw: 5.4, neck: 12.6, nx: 4, lean: 12, bend: 20, look: 24, ht: -4, R: BO, th: STUFF.matte, ramps: [BO, OC, GO, WO], far: -1, nk: 2.6,
   torso: { hip: [4.8, 5, 5], belly: [4.4, 5.2, 4.8], chest: [5.4, 7, 5.8], bx: 0.6, R: OC, low: () => -2, high: () => -2 },
   arms: { len: [9.4, 9], r: [2.7, 2.6, 2.2], hand: 1.5, nail: 0.8, hd: 0, tone: ({ u }) => (((u * 4.5) % 1) < 0.26 ? -3 : -1) } };

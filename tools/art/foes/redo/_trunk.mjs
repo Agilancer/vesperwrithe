@@ -14,3 +14,7 @@ export function follow(boxes, solid, rest = 0) {
 }
 // every clip of a kind: idle and walk as they are, the others follow
 export function followAll(clips, solidOf) { const st = clips.idle || clips.walk || clips.fly, rest = st ? restOf(st.body, solidOf(st)) : 0; for (const [k, v] of Object.entries(clips)) if (!/^(idle|walk|move|run|fly|death)/.test(k) && v.body) v.body = follow(v.body, solidOf(v), rest); return clips; }
+// Where a kind's own box is meaner than its body, its painter says where the head really is: K.fore, how far ahead of the feet its brow stands,
+// K.top, how high (under 0). Every key but the falls is held to that, and never past what is drawn: he can strike the head he sees.
+//   edge(j) -> [the last column drawn, the first row drawn] of key j, from the feet
+export const toHead = (boxes, K, edge) => boxes.map((b, j) => { if (!b) return b; const [fx, fy] = edge(j), x1 = Math.max(b[0] + b[2], Math.min(K.fore ?? -99, fx)), y0 = Math.min(b[1], Math.max(K.top ?? 0, fy)); return [b[0], y0, x1 - b[0], b[1] + b[3] - y0]; });

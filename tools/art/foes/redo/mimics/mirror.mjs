@@ -79,7 +79,7 @@ const TABLE = {
   // the glass goes right over on its pins, and there is only the back of it
   guard: { sfx: { 0: 'creak' }, keys: [[4, { sw: -62, fc: { ey: 1 } }], [14, { sw: 180, turn: 0 }], [14, { sw: 183, rock: 1 }], [4, { sw: -62, fc: { ey: 1 } }]] },
   jolt: { sfx: {}, keys: [[4, { x: -3, sw: 168, rock: -5 }], [5, { x: -1, sw: 190, rock: 3 }], [3, { sw: 120 }]] },
-  hurt: { sfx: { 0: 'creak' }, keys: [[3, { x: -3, rock: -6, sw: -14, ck: 1, fc: { ey: 0, mo: 1 } }], [6, { x: -1, rock: 3, sw: 7, fc: { ey: 0 } }]] },
+  hurt: { sfx: { 0: 'creak' }, keys: [[3, { x: -2, tilt: -9, rock: -3, sw: 24, ck: 1, fc: { ey: 0, mo: 1 } }], [6, { x: -1, tilt: 3, rock: 2, sw: -12, fc: { ey: 0 } }]] },
   // it goes to pieces: the glass first, then the posts of it, one each way
   death: { sfx: { 0: 'die', 2: 'clank', 3: 'thud' }, keys: [[5, { rock: -4, sw: -12, ck: 3, hot: 2, fc: { ey: 0, mo: 1 } }], [5, { br: 1, posts: [12, -12], ov: [0, 33, -8, 6], bits: [[14, 40, 20], [-12, 34, -30], [17, 26, 60], [-9, 20, 10], [8, 18, 40]] }], [5, { br: 1, posts: [48, -46], ov: [0, 19, -22, 12], bits: [[19, 20, 80], [-15, 16, 30], [23, 9, 10], [-12, 7, 60], [10, 6, 0]] }], [5, { lies: 1, br: 1, posts: [86, -85], ov: [-1, 11, -52, 14], bits: [[21, 1.6, 0], [-17, 1.6, 20], [27, 1.4, 0], [-22, 1.6, 0], [13, 1.4, 10]] }], [38, { lies: 1, br: 1, posts: [89, -89], ov: [-1, 9.4, -58, 14], bits: [[22, 1.4, 0], [-18, 1.4, 14], [28, 1.4, 0], [-24, 1.4, 0], [14, 1.4, 4]] }]] },
 };

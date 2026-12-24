@@ -1,6 +1,6 @@
 // The Risen, remade: a starved grey man out of a pauper's grave: short dark hair, a brow over two pale slits, a dark shirt wound about his
 // shoulders and torn away under them, so that his ribs show; a blue cord for a belt, dark breeches to the knee, bare shins and long feet.
-import { clay, egg, ball, bar, join, cut, both, STUFF, PAL, bakeTable, S, TAU, lerp, clamp, at3, turn3, go, mul, figure, rag, drag, pouch, grave, plankOf, common, claws } from '../small/_dead.mjs';
+import { clay, egg, ball, bar, join, cut, both, STUFF, PAL, bakeTable, S, TAU, lerp, clamp, at3, turn3, go, mul, figure, rag, rake, drag, pouch, grave, plankOf, common, claws } from '../small/_dead.mjs';
 const { PHOBOS: P, FOES_DEAD: D } = PAL, BO = P.bone, RA = P.rag, FR = P.frost, LE = P.leather, EA = P.leather, EY = D.boneOld[5], K0 = BO[0];
 export const K = { w: 7, h: 50, back: -90 };
 const H0 = 25, B = { yaw: 30, hip: H0, waist: 7, sh: 10.8, sw: 5.4, neck: 14, nx: 4.2, hw: 2.8, lean: 6, bend: 18, look: 18, ht: 16, R: BO, th: STUFF.bone, ramps: [BO, RA, FR, LE], far: -1, nk: 2,
@@ -22,6 +22,7 @@ export const paint = (st, f, p) => {
   const h = c.body({ f: cut(0.3, join(0.7, egg([0.2, -5.6, 0], [5, 5.1, 4.6]), egg([2.6, -1.8 + mo * 0.6, 0], [2.7, 2.5 + mo * 0.5, 2.5]), bar([3.6, -6.8, -2], [3.6, -6.8, 2.6], 1.1), bar([4.4, -5.2, 0], [6.1, -3.7, 0], 0.7, 0.9)), egg([5.6, -0.9 + mo * 0.5, 0], [2.4, 0.4 + mo * 1.5, 1.8])), at: H.at, M: H.M, mid: [1, -4, 0], r: 8, R: BO, d: 0, lo: 1, th: STUFF.bone, id: 40, tone: ({ x, y, z }) => (x > 2.8 && Math.hypot((y + 0.9 - mo * 0.5) / (0.6 + mo * 1.5), z / 2) < 1 ? { c: K0 } : 0) });
   c.dot(h, [5, -5.2, 0.4], p.ey === 0 ? [[-3, 0, K0], [-2, 0, K0], [0, 0, K0], [1, 0, K0]] : [[-4, 0, K0], [-3, 0, EY], [-2, 0, EY], [-1, 0, K0], [0, 0, EY], [1, 0, EY], [-3, 1, K0], [-2, 1, K0], [-1, 1, BO[2]], [1, 1, K0], [-1, 3, BO[2]]], 5, [40, 41]);
   c.body({ f: cut(0.2, egg([-0.9, -6.6, 0], [6, 5.1, 5.5]), egg([6.2, -3.2, 0.4], [5, 5.2, 8]), (x, y, z) => -(y + 3.6 + S(x * 2.2 + z) * 0.6), egg([0.8, -3.2, 5], [1.7, 2.2, 2.6])), at: H.at, M: H.M, mid: [-1.4, -5.4, 0], r: 8.6, R: RA, d: -1, lo: 1, th: STUFF.matte, id: 41, tone: ({ x, y, z }) => (S(Math.atan2(z, x + 1) * 8 + y * 0.5) > 0.5 ? -1 : 0) });
+  if (p.rk) rake(c, F, 1, ...p.rk, [P.bone[5], P.bone[4], P.bone[3]]);
   const { box: q } = c.bake(), x = p.x || 0; return { lies: p.lies, body: p.body || [Math.max(-11 + x, q[0]), Math.max(q[1], -62), 22, Math.min(62, q[3])], keep: (v) => v === EY, after: grave(p, st, EA) };
 };
 const st0 = (o = {}) => ({ ln: [7, 0], lf: [-6.6, 0], hn: [12, 6, 5], hf: [14, 5, -3], cn: 0.12, cf: 0.1, wn: [34], wf: [44], en: [-0.2, 1, 0.4], ef: [-0.2, 1, -0.4], hd: [0, 0, 0], tr: 3, ...o }), plank = plankOf(st0, H0);

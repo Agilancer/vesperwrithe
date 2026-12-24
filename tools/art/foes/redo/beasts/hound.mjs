@@ -3,7 +3,7 @@
 import { stage, clay, egg, ball, bar, rope, slab, join, cut, ring, STUFF, PAL, INK, bakeTable, S, TAU, lerp, turn3, go, mul } from '../small/_small.mjs';
 import { dog, hair, trot, rnd } from '../small/_dog.mjs';
 const { FOES_BEASTS: BE, ENV: E } = PAL, HO = BE.hound, IR = E.iron, PT = BE.petal, TK = BE.tusk, EM = BE.ember, K0 = INK;
-export const K = { w: 14, h: 28, back: -90 };
+export const K = { w: 14, h: 28, back: -90, fore: 35 };
 const COAT = [0.1, 0.27, 0.47, 0.68, 0.9], X0 = [13, -15], HK = 1.18;
 const D = {
   R: HO, th: COAT, h: 23.6, cx: 8, back: 9.6, hk: HK, neck: 8, jaw: [1.6, 2.2, 0], tl: [-34, 5, 0.6], hz: 4.4, fz: 3.6, sw: 3.8, paw: 1.75, meta: 7.4, past: 3.4,

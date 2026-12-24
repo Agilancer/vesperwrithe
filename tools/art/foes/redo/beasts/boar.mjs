@@ -3,7 +3,7 @@
 import { stage, clay, egg, ball, bar, rope, slab, join, STUFF, PAL, INK, bakeTable, S, TAU, lerp, turn3, go, mul, frame3, limb, at3, stride } from '../small/_small.mjs';
 import { hair, rnd } from '../small/_dog.mjs';
 const { FOES_BEASTS: BE, PHOBOS: P } = PAL, BO = BE.boar, WF = BE.wolf, TK = BE.tusk, PK = BE.pink, EM = BE.ember, CL = BE.claw, LE = P.leather, K0 = INK, W = TK[3], RM = [BO, WF, TK, PK];
-export const K = { w: 16, h: 28, back: -90 };
+export const K = { w: 16, h: 28, back: -90, fore: 35 };
 const TH = [0.12, 0.3, 0.5, 0.7, 0.9], C1 = Math.cos;
 // p: x; h the shoulder's middle off the floor; nod + his front end down; hb the hindquarters about the loin; hd [turn, nod, roll] his head from the line of his neck; jw; ey 0 shut;
 //    cr the crest up 0..1; er the ears back; tl [slope, curl]; f(i, s) -> [x, y, heel] his feet, i 0 fore 1 hind; clod [x, y] kicked earth; lies, rl rolled on his side

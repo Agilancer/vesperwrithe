@@ -6,24 +6,21 @@ export const K = { w: 7, h: 46 };
 const { PHOBOS: PH, ENV, ZOMBIE: ZB } = PAL, LINEN = [PH.bone[0], PH.bone[1], PH.bone[2], PH.ash[5], PH.bone[3], PH.bone[4]], SHEET = LINEN, VIO = ZB.shroud, CORDB = PH.frost;
 // the skull in the hood of its winding-sheet: old linen laid round and round it, the bone looking out
 const HEAD = heads(`
-  .....cdeeed......
-  ...bcdeffffed....
-  ..bcdedccdeffe...
-  .abcdcbdedccdfe..
-  .abdcbcdeeedccfe.
-  abcdbbcdeddcbcfe.
-  abcdbbddcccbb455.
-  abddbbdcccb34456.
-  abcdbbdccb3444455
-  abcdcbcdcb34kkk4.
-  abbcdbbcdb3kkYYk.
-  .abccdbbcb3kkyyk.
-  .abbccdbbcb3344..
-  ..abbccdcbk34k455
-  ..abbbccdck23444.
-  ...abbbccck3k3k3.
-  ....abbccbck3k3k.
-  .....abbccb233...`, { k: INK, y: ENV.gold[4], Y: ENV.gold[5], ...key({ abcdef: [LINEN, 0], 23456: [BONE, 1] }) }, [6, 15]);
+  ....cdeeed....
+  ..bcddeeffee..
+  .bcdedccddefe.
+  .bcddcbbkkkdfe
+  abddcbkk4556kd
+  abdccbk4566665
+  abcdcbk45kk5kk
+  abcdcbk4kYYkYk
+  .bcdcbk4kyyk5.
+  .abcdcbk445k55
+  .abbcdckk4555.
+  ..abbcck3k5k5.
+  ..abbbckk3k3k.
+  ...abbbck3444.
+  ....abbbcc33..`, { k: INK, y: ENV.gold[4], Y: ENV.gold[5], ...key({ abcdef: [LINEN, 0], 23456: [BONE, 1] }) }, [5, 12]);
 // its hands put up before it: the back of the hand, four fingers standing and hooked over, the thumb across
 const FIST = (M) => mk(`
   ..4.45.
@@ -130,8 +127,8 @@ function inPieces(st, p, g, P) {
     rag: (s) => { if (p.fall < 0.9 && !p.far) { const h = frameAt(T.pel.c, T.pel.a * Math.max(0, 0.8 - p.fall)), sag = Math.min(p.fall, 0.5) * 26; return lilac(st, (x, y) => h(x, y - 1.6), [-8 - sag, -4 - sag, 2, 8 + sag, 14 + sag]); }
       lay(st, (L) => stamp(L, LIMP, [s.c[0], oy - 1]), { sep: INK }); },
     // the hood it has rolled out of, fallen flat
-    hood: () => { if (p.far && p.fall > 0.5) lay(st, (L) => stamp(L, HOODS[p.fall > 0.8 ? 1 : 0], [ox + lerp(13, 11, (p.fall - 0.5) * 2), oy - (p.fall > 0.8 ? 1 : 3)]), { sep: INK }); },
-    ...(p.far && p.fall > 0.5 ? { head: (s) => lay(st, (L) => stamp(L, BARE, s.c), { sep: INK }) } : {}),
+    hood: () => { if (p.far && p.fall <= 0.5) lay(st, (L) => stamp(L, HOODS[0], add(T.head.c, [-8, 2])), { sep: INK }); if (p.far && p.fall > 0.5) lay(st, (L) => stamp(L, HOODS[p.fall > 0.8 ? 1 : 0], [ox + lerp(13, 11, (p.fall - 0.5) * 2), oy - (p.fall > 0.8 ? 1 : 3)]), { sep: INK }); },
+    ...(p.far ? { head: (s) => lay(st, (L) => stamp(L, BARE, s.c), { sep: INK }) } : {}),
     // the turns about its shoulder, and what hangs from them, until there is no shoulder
     wrap: (s) => wound(st, frameAt(s.c, s.a)),
   });

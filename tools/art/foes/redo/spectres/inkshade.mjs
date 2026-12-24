@@ -2,7 +2,7 @@
 // in bands to the wrist, an inkhorn at his belt, a white quill that will write by itself; and from the belt down nothing but torn blue cloth.
 import { INK, stage, clay, egg, ball, bar, rope, box, slab, join, lathe3, STUFF, PAL, bakeTable, S, TAU, lerp, turn3, go, mul, figure, rag, tatters } from '../small/_dead.mjs';
 const { ENV: E, PHOBOS: P, FOES_DEAD: D } = PAL, FR = P.frost, VI = P.violet, GO = E.gold, BO = P.bone, PG = E.paper || P.bone, W = E.gold[5], WH = D.boneAsh[5], K0 = P.black[0];
-export const K = { w: 7, h: 40, back: -90 };
+export const K = { w: 7, h: 40, back: -90, fore: 24 };
 const H0 = 19, BLUE = [0.1, 0.3, 0.52, 0.74, 0.93], B = { yaw: 34, hip: H0, waist: 6.4, sh: 9.4, sw: 5.4, neck: 14.4, nx: 7, lean: 24, bend: 18, look: 40, ht: 0, R: FR, th: BLUE, ramps: [FR, VI, GO, BO], far: -1, nk: 2,
   torso: { hip: [4.4, 4.4, 4.6], belly: [4.2, 5, 4.4], chest: [5.2, 6.2, 5.6], bx: 0.4, low: () => ({ R: VI, d: -1, th: STUFF.matte }), high: ({ y }) => (((y + 40) % 3) < 0.9 ? -2 : 0) },
   arms: { len: [10, 9.6], r: [3, 2.7, 1.6], hand: 1.5, nail: 0.8, R: FR, H: FR, hd: 0, grow: 0, tone: ({ u }) => (u > 1.8 ? 0 : ((u * 4.6) % 1) < 0.26 ? -2 : ((u * 4.6) % 1) > 0.8 ? 1 : 0) } };

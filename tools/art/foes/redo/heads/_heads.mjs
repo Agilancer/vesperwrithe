@@ -2,7 +2,7 @@
 // (../_clay.mjs), the finishing, and a table of keys baked into clips.
 import { clip, PAL, INK, Img, clamp, lerp, R, stage } from '../_kit.mjs';
 import { finish } from '../rogues/_men.mjs';
-import { followAll } from '../_trunk.mjs';
+import { followAll, toHead } from '../_trunk.mjs';
 export * from '../_clay.mjs';
 export { PAL, INK, Img, clamp, lerp, R, stage };
 export const S = Math.sin, TAU = Math.PI * 2;
@@ -13,6 +13,7 @@ export function bakeTable(K, paint, table, only) {
     const r = clip({ canvas: { w: 220, h: 190, ox: 110 }, ...K }, name, keys.length, keys.map((q) => q[0]), (st, f) => { const p = keys[f.j][1]; return finish(st, { back: K.back ?? 0, low: p.lies ? 0 : K.low, ...paint(st, f, p) }); }, { loop, ev, live: live || (hit ? Object.keys(hit).map(Number) : []) });
     if (hit) r.hit = hit; if (pt) r.pt = { ...r.pt, ...pt }; clips[name] = Object.assign(r, rest); }
   followAll(clips, (v) => (j, x, y) => { const f = v.frames[j]; return f.img.a(x + f.ox, y + f.oy) > 0; });
+  if (K.fore || K.top) for (const [k, v] of Object.entries(clips)) if (!/^death/.test(k) && v.body) v.body = toHead(v.body, K, (j) => { const q = v.frames[j], b = q.img.bounds(); return b ? [b.x + b.w - q.ox, b.y - q.oy] : [-99, 0]; });
   return { clips };
 }
 // ---- fire: tongues that rise from a root, one body with an outline of its own, hot in the middle. T: [[x, y, lean, len, w] ...]

@@ -2,7 +2,7 @@
 // gold cuffs too big for it, and under that only violet rags trailing off into the air.
 import { clay, egg, ball, bar, ring, join, cut, STUFF, PAL, INK, stage, bakeTable, S, TAU, lerp, clamp, at3, turn3, go, mul, figure, rag, hand, tatters, swoosh } from '../small/_dead.mjs';
 const { PHOBOS: P, ENV: E, FOES_DEAD: D } = PAL, FR = P.frost, VI = P.violet, GO = P.ochre, W = D.boneOld[5], PALE = [D.boneAsh[5], FR[5], FR[4]];
-export const K = { w: 7, h: 44, back: -90 };
+export const K = { w: 7, h: 44, back: -90, fore: 22 };
 const H0 = 20, B = { yaw: 30, hip: H0, waist: 6.4, sh: 9.6, sw: 5.4, neck: 12.4, nx: 4.4, lean: 12, bend: 22, look: 26, ht: 14, R: VI, th: STUFF.matte, ramps: [FR, VI, GO], far: -1, nk: 2.4,
   torso: { hip: [4.6, 5, 4.8], belly: [4.2, 5, 4.4], chest: [5, 6.4, 5.4], bx: 0.4, low: () => -2, high: () => -2 },
   arms: { len: [9.6, 9.2], r: [2.8, 2.7, 2.5], hand: 1.8, nail: 1, R: FR, H: FR, hd: 0, tone: ({ u }) => (u > 1.72 ? { R: GO, d: 1, lo: 2, th: STUFF.metal } : ((u * 5) % 1) < 0.24 ? -2 : -1) } };
