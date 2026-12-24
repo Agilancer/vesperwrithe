@@ -74,7 +74,7 @@ const sheets = (K, L, f) => K.after.push((I) => { for (const [x, k] of L) { cons
 
 // ---------------------------------------------------------------- the rooms
 const R = {
-  // ---------------------------------------------------------------- THE LAST ARCHIVIST'S HALL (his fight: src/bosses/stacks.js): books to the roof on every side, the stacks beyond through one great arch, and under it the high desk the Ledger is kept at
+  // ---------------------------------------------------------------- THE LAST ARCHIVIST'S HALL (his fight: src/bosses/stacks.js): books to the roof on every side, the stacks beyond through one great arch, and under it the high desk he has taken the Ledger from
   stacks_28(r) { const B = mason(r, { seed: 97, plat: 'timber' }), { K, P } = B, g = 380, f = 768, cx = 640, air = { motes: [[480, 800, 200, 740, 30], [120, 1160, 60, 740, 24]], moths: [[390, 610], [890, 610]] };
     wall(K, 480, 32, 800, f); S.way(K, cx, f - 96, 260, 520, { bar: 0 }); S.panelling(K, 480, 800, f - 96, f, { z: -9 }); S.roof(K, [480, 800], 32, { x0: 480, x1: 800, z: -4 });
     for (const [a, b, c, s] of [[112, 300, 480, 1], [800, 980, 1168, -1]]) { bays(B, [a, b, c], 32, g, [{ case: 300, seed: a + 1 }, { case: 300, seed: a + 2 }], { x0: a, x1: c }); joists(K, a, c, g + 4); bays(B, [a, b, c], 408, f, [{ case: 316, seed: a + 3, things: s > 0 ? { '1,2': [[0.5, 'guard']] } : {} }, { case: 316, seed: a + 4 }], { x0: a, x1: c, roof: false }); }
