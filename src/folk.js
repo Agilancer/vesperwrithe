@@ -6,7 +6,7 @@
 // drawTownFront once a frame.
 import { drawFire, smith } from './hearths.js';
 import { halo } from './woodair.js';
-import { G } from './state.js';
+import { G, linger } from './state.js';
 import { ART, draw, need, atlasMeta } from './assets.js';
 import { pressed } from './input.js';
 import { read, readW, sentence, wrap } from './font.js';
@@ -19,7 +19,7 @@ import { nextStoryLine, PELL, pellLine } from './lore.js';
 const irnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), rnd = (a, b) => a + Math.random() * (b - a);
 const near = (e, d) => { const p = G.player; return p && !p.dead && Math.abs(p.x - e.x) < d && Math.abs(p.y - e.y) < 40; };
 // a balloon hangs where it was said: it does not follow him about, or shift for whatever else comes on screen
-const say = (e, line, t = 200) => { e.say = { text: line, t: 0, life: t, x: e.x, y: e.y }; };
+const say = (e, line, t = 200) => { e.say = { text: line, t: 0, life: linger(line.length, t), x: e.x, y: e.y }; };
 // what they go on to say while he stands by (src/townlines.js), dealt like cards: nobody repeats himself until he has said it all
 const decks = {};
 function chatter(who) {

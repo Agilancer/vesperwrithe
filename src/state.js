@@ -11,6 +11,12 @@ export const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math
 export const irnd = (a, b) => Math.floor(rnd(a, b + 1));
 export const pickOf = (arr) => arr[Math.floor(Math.random() * arr.length)];
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+// HOW LONG WORDS STAY, for somebody who reads slowly (the owner's: his daughter reads them): about fourteen letters a second at most, first letter to last look. Any button still hurries a line.
+// TALK: how fast a line is written out, against the pace of whoever says it. dwell: ticks a line of n letters stays once it is all there; asked: what its script asks (a beat, for the joke:
+// kept as it is for a word or two, but never too short to read a long one). linger: ticks for a slip that is there all at once (the town's, a lord's in a fight).
+export const TALK = 0.85;
+export const dwell = (n, asked) => Math.round(asked === undefined ? Math.max(75, n * 2.2) : Math.max(asked, (n - 12) * 2));
+export const linger = (n, least = 200) => Math.round(Math.max(least, 90 + n * 4));
 export const overlap = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
 
 // ---- the armoury: the road's thirteen and 800 more, made in src/arms.js (saves hold the old ids, which stay)
