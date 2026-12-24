@@ -159,7 +159,7 @@ function tickSay(C, st, any) {
   const who = st[1], o = st[3] || {}, full = st[2];
   if (C.t === 1) { C.say = { who, full: sentence(full), n: 0, f: 0, o, done: 0, lines: null }; if (who === 'V') C.mood = o.mood || 'calm';
     if (o.slip) { slip(o.slip); C.flare = 1; } if (o.loud) { C.lunge = 8 + 5 * o.loud; ring(C, o.loud); } }
-  const S = C.say, speed = TALK * (who === 'V' ? (o.loud === 2 ? 0.72 : o.loud ? 0.6 : o.small ? 0.3 : 0.44) : 0.56);
+  const S = C.say, speed = (o.tear ? 0.65 : TALK) * (who === 'V' ? (o.loud === 2 ? 0.72 : o.loud ? 0.6 : o.small ? 0.3 : 0.44) : 0.56);
   if (S.n < S.full.length) {
     if (any) { S.n = S.full.length; S.f = S.n; }
     else { S.f += speed; while (S.n < Math.min(S.full.length, Math.floor(S.f))) { const ch = S.full[S.n++].toUpperCase();
