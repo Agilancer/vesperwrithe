@@ -9,7 +9,7 @@ const FIELD = { road: [18, 44], hall: [14, 57] };   // where a lord waits in the
 export const screensOf = (r) => (r.w * r.h) / 1000;
 // a rest: a font's or a ring's closet, the calm before a lord, or what the book calls one
 export function restful(r) {
-  if (r.restful || r.kind === 'boss' || r.area === 'bellmourn') return true;
+  if (r.restful || r.kind === 'boss' || (r.area === 'bellmourn' && r.id !== 'bellmourn_gate')) return true;
   if ((r.ents || []).some((e) => e.type === 'boss')) return true;
   if (screensOf(r) < 2.1 && (r.ents || []).some((e) => RESTS.has(e.type))) return true;
   return false;

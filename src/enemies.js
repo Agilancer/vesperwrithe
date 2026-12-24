@@ -12,11 +12,11 @@ import { hbox, attackBox, atkPower, hurtPlayer, slipped, sureBlow, gainXp } from
 import { deepBack, deepFace } from './deepwater.js';
 import { meltBack, meltFace } from './foundryair.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt, prepareDeath } from './fx.js';
-import { held, pressed, force } from './input.js';
+import { held, pressed, force, label } from './input.js';
 import { MECH } from './relics.js';
 import { openGot } from './ui.js';
 import { sfx } from './audio.js';
-import { gift, stat, grant, found, draughtFound, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
+import { gift, stat, grant, teach, found, draughtFound, loot, onKill, reserve, iconOf, owns, pickTiered, tierAt } from './magic.js';
 import { ALL_IDS, ITEM } from './gear.js';
 import { standIn, chartWorth } from './charts.js';
 import { clearFlames } from './flames.js';
@@ -365,7 +365,7 @@ export const SPAWN_WAIT = 1800;
 function makeSlots() {
   const r = G.room, S = (G.slots = zoneSlots(r));
   for (const s of r.spawns || []) { if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
- sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.face ? { ...s.opt, face: s.face } : s.opt, e: null, wait: 0, armed: true }); }
+ sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.face ? { ...s.opt, face: s.face } : s.opt, near: s.near, e: null, wait: 0, armed: true }); }
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }
 // The places the seed stands foes along a room's zones, the same every visit: G.room must be r (its floors are read).
@@ -414,7 +414,7 @@ export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
 }
 function fillSlot(s) {
   const earth = s.sp === 'earth', e = spawnAt(s.kind, s.x, s.y, s.lv, { spawned: s.sp, ...(s.opt || {}) }, s.zone, earth); if (!e) { s.armed = false; s.wait = -1e9; return; }
-  e.slot = s; e.awake = earth; s.e = e; if (earth) { spawnFx('mound', s.x, s.y + 1, { front: true }); sfx('rise'); }
+  e.slot = s; e.awake = earth; s.e = e; if (earth) { spawnFx('mound', s.x, s.y + 1, { front: true }); sfx('rise'); if (!G.save.kills && !G.msg) teach('strike', label('attack') + ': STRIKE.   ' + label('dash') + ': STEP BACK.'); }
 }
 function updateSlots() {
   const p = G.player;
@@ -423,7 +423,7 @@ function updateSlots() {
     if (!s.armed) { if (onScreen(s.x, s.y - 20, 48)) s.wait = 0; else if (++s.wait >= SPAWN_WAIT) s.armed = true; continue; }
     if (G.scen && G.scen.phase !== 'done') continue;
     if (s.sp !== 'earth') fillSlot(s);
-    else if (onScreen(s.x, s.y - 20, -24) && Math.abs(p.x - s.x) < 170 && Math.abs(p.x - s.x) > 40 && Math.abs(p.y - s.y) < 70 && !p.dead) fillSlot(s);
+    else if (onScreen(s.x, s.y - 20, -24) && Math.abs(p.x - s.x) < (s.near || 170) && Math.abs(p.x - s.x) > 40 && Math.abs(p.y - s.y) < 70 && !p.dead) fillSlot(s);
   }
 }
 function spawnZombie(zone) {
