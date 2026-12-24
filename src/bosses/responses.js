@@ -78,10 +78,9 @@ const patterns={
  rookeries:['Feather shroud','Downburst','Carrion dive','air',null,violet,
   a=>{a.drop(-48,0,4,'swing');a.drop(48,14,4,'swing')},
   a=>{a.aim(-.1,4.6,0,'coil');a.aim(.15,4.6,17,'coil')}],
- // The Archivist holds the Ledger shut with the quill laid forward over it (lanceEnd: the pull-up after a level charge,
- // no tell or opening of his; riffle, the old pose, is the folio flurry's own tell). The answer weighs .9 of his blow: 34
- // at the stacks, 14 through the 20 a hero of that depth wears, a ninth of his life a token.
- stacks:['Closed book','Redaction','Errata','ranged','lanceEnd',gold,
+ // The Archivist lifts the open Ledger before his nose and reads, and claps it shut as it goes (torn, a palm held up): his own motion, `guard` in
+ // src/bosses/stacks.js. The answer weighs .9 of his blow: 34 at the stacks, 14 through the 20 a hero of that depth wears, a ninth of his life a token.
+ stacks:['Open book','Redaction','Errata','ranged',null,gold,
   a=>{a.line(54,4.5,0,'stop');a.line(15,4.5,26,'stop')},
   a=>{a.aim(.28,4,0,'return');a.aim(-.28,4,11,'return')},.9],
  tanners:['Shuttered lamp','Lamp oil','Watchfire','front',null,fire,
@@ -272,6 +271,7 @@ function canStart(e,F){
  if(e.area==='mirrors')return !/^(approach|recover|toGlass)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&abs(F.dx(e))>72&&!(e.ring&&e.ring.length)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
  // the Chimera answers only while it waits (its idle and walk play then; its run is the charge), with none of its fire in the air
  if(e.area==='menagerie')return neutral.test(e.anim)&&e.anim!=='run'&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
+ if(e.area==='stacks')return /^(idle|drift)$/.test(e.state)&&!e.harmless&&!e.line&&F.dx(e)*e.face>0;   // (he lifts the Ledger and reads: `guard` in src/bosses/stacks.js)
  if(e.area==='chapel')return (neutral.test(e.anim)||/^(hover|drift)$/.test(e.state))&&!e.harmless;   // (by what she does: her clips have other names once she is hollow)
  return neutral.test(e.anim)&&!e.harmless
 }
