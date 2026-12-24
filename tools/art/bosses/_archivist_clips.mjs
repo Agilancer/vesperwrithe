@@ -30,7 +30,7 @@ const G0 = P({ ...I, lean: 26, bend: 26, hd: -26, hip: [-4, 63], ...TUCK, S: [-9
 const B0 = P({ ...I, lean: -4, bend: 20, hd: -10, hip: [-8, 65], S: [50, 82, 26], sa: 262, L: bk([45, 62, 8], 36, -30, 0, 30) }), BB = P({ ...IB, lean: -4, bend: 18, hd: -8, S: [52, 83, 26], sa: 262, hF: [46, 62, -20] });
 const SO = (a, k) => half(a, a.bare ? GB : G0, k ? 0.72 : 0.34, k ? { S: [9, 55, 40], sa: 334 } : { S: [35, 63, 36], sa: 290 });   // (setting off and stopping: the quill swept past his hip as the Ledger shuts)
 // round, as a body turns: to face the eye, and from there the other way
-const face = (a, t) => at(a, { yaw: a.yaw + (92 - a.yaw) * (1 - t), hy: a.hy * t, S: [a.S[0] * t + 18 * (1 - t), a.S[1], a.S[2] + 8 * (1 - t)], twist: 8 * (1 - t), L: { ...a.L, o: [a.L.o[0] * t + 6 * (1 - t), a.L.o[1], a.L.o[2] + 30 * (1 - t)] }, hF: a.hF && [a.hF[0] * t + 0 * (1 - t), a.hF[1], a.hF[2] + 46 * (1 - t)] });
+const face = (a, t) => at(a, { yaw: a.yaw + (92 - a.yaw) * (1 - t), hy: a.hy * t, S: [a.S[0] * t + 2 * (1 - t), a.S[1], a.S[2] + 8 * (1 - t)], twist: 0, hs: Math.max(0, 1 - t * 1.6), L: { ...a.L, o: [a.L.o[0] * t, a.L.o[1], a.L.o[2] + 30 * (1 - t)] }, hF: a.hF && [a.hF[0] * t + 0 * (1 - t), a.hF[1], a.hF[2] + 46 * (1 - t)] });
 const FL = (a) => P({ ...a, lf: 0, hip: [-10, 65], lean: -12, bend: 8, hd: 2, hr: 6, S: [46, 85, 26], sa: 232, ...(a.bare ? { hF: [34, 100, -22] } : { L: bk([42, 67, 8], 40, -20, 0, 40) }) });
 
 // ---------------------------------------------------------------- the lance: the quill drawn back level past his ear, the shut Ledger held out to aim over; and the whole of him behind it
@@ -62,7 +62,7 @@ const Q1 = P({ ...IB, lf: 0, hip: [-8, 66], lean: -6, bend: 14, hd: -10, S: [-46
 // ---------------------------------------------------------------- the hush: the lamp turned down, the quill under his arm, a finger to his lips
 const lips = (a) => P({ ...a, lf: 0, ...TUCK, S: [-18, 55, 47], hm: 1, lamp: 0, lens: 0, hip: [-8, 64], lean: 8, bend: 30, hd: -10, fF: 1, cF: 1, hF: [44, 82, -2], dF: [0.12, 1, 0], pF: [-0.9, 0.1, 0.4], eF: [0.1, -1, -0.3] }), HU1 = (a) => P({ ...lips(a), lamp: 1, lens: a.lens, hF: [50, 76, -16], hd: -6, fF: 0, cF: 0.5 });
 const list = (a, g) => { const q = lips(a); return at(q, { hip: [-8, 64 + 1.2 * sin(g)], hy: -8 + 7 * sin(g), hr: 4 * cos(g), hF: sh(q.hF, 1.2 * sin(g), 1.2 * sin(g)), rfl: g, breath: sin(g) }); };
-const HT = (a, t) => { const q = lips(a), f = face(q, t); return at(f, { sa: 18 * t + 90 * (1 - t), S: [q.S[0] * t + 14 * (1 - t), q.S[1] - 4 * (1 - t), q.S[2]] }); };   // (round while he listens: the finger stays at his lips, the Ledger at his belt)
+const HT = (a, t) => { const q = lips(a), f = face(q, t); return at(f, { sa: 18 * t + 90 * (1 - t), S: [q.S[0] * t, q.S[1] - 4 * (1 - t), q.S[2] + 8 * (1 - t)] }); };   // (round while he listens: the finger stays at his lips, the Ledger at his belt)
 const GL1 = (a) => P({ ...lips(a), lens: 1, hip: [-2, 63], lean: 16, bend: 26, hd: -26, hF: [70, 98, -16], fF: 1, dF: [1, 0.05, 0], pF: [0, -0.6, 0.7], eF: [0.2, -1, -0.4] }), GL2 = (a) => P({ ...GL1(a), hF: [74, 100, -16], hip: [-1, 63] });
 
 // ---------------------------------------------------------------- startled out of the air, the spectacles off his nose; in a heap; feeling about for them

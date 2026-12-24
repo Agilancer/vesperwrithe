@@ -46,7 +46,7 @@ const hw = (h) => [h[0], -h[1], h[2]];
 const book = (o, F, N) => { F = V.unit(F); N = V.unit(V.add(N, F, -V.dot(N, F))); const U = V.unit(V.cross(N, F)); return { o, F, U, N, at: (f, u, r) => V.add(V.add(V.add(o, F, f), U, u), N, r) }; };
 export const bookOf = (L) => book(hw(L.o), L.F, L.N);
 // where it hangs when his hands are full: shut, on its chain at his belt
-export function hung(p, pel) { const g = clamp(p.ck.bk, -50, 50) * rad, d = V.unit([sin(g), cos(g), 0.1]), o = pel.at(7, 3, 11), e = V.add(V.add(o, d, 8), [0, -max(0, 50 - p.hip[1]), 14]), Z = [0.3, 0, 0.95], F = V.unit(V.add(Z, d, -V.dot(Z, d))); return { o, d, e, B: book(V.add(V.add(e, d, BH / 2 - 2), F, 0), F, V.cross(F, d)) }; }
+export function hung(p, pel) { const g = clamp(p.ck.bk, -50, 50) * rad, d = V.unit([sin(g), cos(g), 0.1]), w = p.hs || 0, o = pel.at(7 + 3 * w, 3, 11 - 23 * w), e = V.add(V.add(o, d, 8), [0, -max(0, 50 - p.hip[1]), 14]), Z = [0.3, 0, 0.95], F = V.unit(V.add(Z, d, -V.dot(Z, d))); return { o, d, e, B: book(V.add(V.add(e, d, BH / 2 - 2), F, 0), F, V.cross(F, d)) }; }
 export function solve(p) {
   const pel = frameOf([p.hip[0], -p.hip[1], 0], p.yaw, p.lean * 0.5), ch = frameOf(pel.at(0, 4, 0), p.yaw + p.twist, p.lean + p.bend * 0.6), T = TR * p.tk, hd = frameOf(ch.at(13, T + 8 * min(1, 0.3 + 0.7 * p.tk), 0), p.yaw + p.twist + p.hy, p.lean + p.bend + p.hd, [0, 0, 0], p.hr);
   const a = p.sa * rad, s = p.cs * rad, u = [cos(a) * cos(s), -sin(a), cos(a) * sin(s)], O = hw(p.S), on = (t) => V.add(O, u, t);
