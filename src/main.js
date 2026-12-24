@@ -50,7 +50,7 @@ import { watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js'
 import { filmTick, filmCamera, drawFilm, filmOut, drawOut } from './cine.js';   // a scene: who says what, and the camera on it
 import { throneWatch } from './throne.js';   // Velscour: the talk on his throne, between his bodies, and when time stops
 import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
-import { castlePlay, castleEnter, castleWatch, drawCastle, drawCastleTalk } from './castlescenes.js';   // whom he meets in the castle, and what is said (src/scenes/)
+import { castlePlay, castleEnter, castleWatch, drawCastle, drawCastleFront, drawCastleTalk } from './castlescenes.js';   // whom he meets in the castle, and what is said (src/scenes/)
 import { keepEnter, keepWatch, drawKeepGate, drawKeepFront } from './keepgate.js';   // the castle's own gate: its portcullis, and the scene before it
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
@@ -392,7 +392,7 @@ function paint(bare) {
   drawDrops(w, cx, cy);
   const him = !G.hideHim;   // (left out of the picture the old room is kept as while the view goes to the next: snapWorld)
   if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
-  if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
+  if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy + ((film && G.player && G.player.pose && G.player.pose.up) || 0)); drawCastleFront(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
   if (film && film.o.top) film.o.top(w, cx, cy, film);       // and before him

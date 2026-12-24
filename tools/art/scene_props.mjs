@@ -5,6 +5,7 @@
 //   tomb, grave         a very good headstone, with the wrong name on it; the grave it is for, and the spade; mallet: what it was cut with
 //   poster_x            the board, when he has been let keep it
 //   titles_0..2         Lord Velscour's titles, let down as they are read; the last is struck out
+//   act_d               the Leading Man's costume, thrown down
 //   coin, button, crust, stick     what is handed over
 //   wig_0, wig_1        the Duke's second-best, on its stand; and the same when what lives in it moves
 //   chess_0..2          Lord Velscour's board: as it stands; with a pawn down; with the king down
@@ -79,7 +80,7 @@ function tomb() {
   for (let x = 2; x < 38; x++) for (let y = Math.max(0, arch(x)); y < 52; y++) { const e = Math.min(x - 2, 37 - x, y - arch(x)); img.px(x, y, x === 2 || y - arch(x) < 1 ? S[7] : x > 33 ? S[3] : e === 3 ? S[3] : e === 4 ? S[6] : (x * 7 + y * 3) % 53 < 2 ? S[4] : S[5]); }
   for (let y = 52; y < 58; y++) for (let x = 0; x < 40; x++) img.px(x, y, y === 52 ? S[6] : y === 57 ? S[2] : x > 36 ? S[3] : S[4]);
   // the corners: a scroll to each, with a leaf in the turn of it. He did them twice
-  const curl = grid(['ggggg', 'g...g', 'g.g.g', 'g.gg.', 'g....'], { g: S[1] }); for (const [cx, m] of [[6, 1], [33, -1]]) for (const [cy, t] of [[17, 1], [50, -1]]) for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if (curl.get(x, y)) img.px(cx + x * m, cy + y * t, S[1]); else if (x > 0 && y > 0 && curl.get(x - 1, y - 1)) img.px(cx + x * m, cy + y * t, S[6]);
+  const curl = grid(['ggggg', 'g...g', 'g.g.g', 'g.gg.', 'g....'], { g: S[3] }); for (const [cx, m] of [[6, 1], [33, -1]]) for (const [cy, t] of [[17, 1], [50, -1]]) for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if (curl.get(x, y)) img.px(cx + x * m, cy + y * t, S[3]); else if (x > 0 && y > 0 && curl.get(x - 1, y - 1)) img.px(cx + x * m, cy + y * t, S[6]);
   const cut = (q, x, y) => { word(img, q, x + 1, y + 1, S[7]); word(img, q, x, y, S[1]); }; cut('HERE', 12, 18); cut('LIES', 12, 25); cut('LORD', 12, 32); word(img, 'BAKER', 11, 41, S[1]); word(img, 'BAKER', 10, 40, G[5]); return out(img, 21);
 }
 function grave() {   // and what it stands at the head of: earth turned this morning, and the spade in it
@@ -149,12 +150,17 @@ function act() {
   for (let y = 16; y < 22; y++) for (let x = 3; x < 17; x++) { if (y === 16 && (x < 5 || x > 14)) continue; O.px(x, y, y === 16 ? X[4] : y < 18 ? X[3] : (x + y) % 5 === 0 ? X[1] : y > 20 ? X[1] : X[2]); }   // (a great deal of scarf, twice round)
   for (let y = 20; y < 46; y++) { const w = Math.round(Math.sin(y * 0.22) * 1.2), a = 1 + w; for (let x = 0; x < 5; x++) if (!(y > 43 && (x & 1))) O.px(a + x, y, x === 0 ? X[4] : x < 3 ? X[3] : x === 3 ? X[2] : X[1]); } return out(O, 9, 66);
 }
+function down() {   // and as he leaves them: he is not dying in that
+  const X = H.scarf, img = new Img(34, 10); for (let x = 0; x < 26; x++) { const n = Math.round(2.4 + 2.6 * Math.sin((x / 25) * Math.PI) + [0, 1, 0, -1][(x >> 2) % 4]); for (let i = 0; i < n; i++) img.px(x, 9 - i, i === n - 1 ? X[4] : i > n - 3 ? X[3] : i === 0 || (x >> 2) % 3 === 2 ? X[1] : X[2]); }
+  for (const [x, y] of [[0, 9], [2, 9]]) img.px(x, y, 0); img.blit(grid(['.hhhh.', 'hHHHHh', 'HHHHhh', 'hHHhhh', '.hhhh.'], { h: A.ochre[2], H: A.ochre[4] }), 27, 5); return out(img);
+}
 
-function supper() {   // a plank table, four bowls, a pot, a candle in a bottle; there is a stool to each
-  const w = 92, img = new Img(w, 40), t = 14, C = A.copper;
-  for (const x of [6, 28, 58, 78]) { for (let i = 0; i < 9; i++) { img.px(x + i, 27, W[4]); img.px(x + i, 28, W[2]); } for (const q of [1, 7]) for (let y = 29; y < 40; y++) img.px(x + q, y, q < 4 ? W[3] : W[1]); }
-  for (let y = t; y < 40; y++) for (let x = 0; x < w; x++) { if (y < t + 3) img.px(x, y, y === t ? W[5] : y === t + 2 ? W[1] : (x % 31 === 17 ? W[2] : W[4])); else if ((x > 14 && x < 19) || (x > 72 && x < 77)) img.px(x, y, x === 15 || x === 73 ? W[4] : x === 18 || x === 76 ? W[1] : W[2]); else if (y === 32 && x > 18 && x < 73) img.px(x, y, W[2]); }
-  for (const x of [3, 22, 58, 79]) { for (let i = 0; i < 11; i++) { img.px(x + i, t - 5, i < 1 || i > 9 ? V[4] : x === 79 ? V[1] : A.ochre[i < 6 ? 4 : 3]); img.px(x + i, t - 4, V[i < 4 ? 4 : i < 8 ? 3 : 1]); if (i && i < 10) img.px(x + i, t - 3, V[i < 5 ? 3 : 2]); if (i > 1 && i < 9) img.px(x + i, t - 2, V[i < 6 ? 2 : 1]); if (i > 2 && i < 8) img.px(x + i, t - 1, V[1]); } }   // (the last of them has nothing in it yet)
+function supper() {   // a plank table, four bowls, a pot, a candle in a bottle; a stool to each, and folios under the far end of it, where the fourth place is
+  const w = 108, img = new Img(w, 40), t = 14, C = A.copper;
+  for (const x of [6, 28, 58]) { for (let i = 0; i < 9; i++) { img.px(x + i, 27, W[4]); img.px(x + i, 28, W[2]); } for (const q of [1, 7]) for (let y = 29; y < 40; y++) img.px(x + q, y, q < 4 ? W[3] : W[1]); }
+  for (let y = t; y < 40; y++) for (let x = 0; x < w; x++) { if (y < t + 3) img.px(x, y, y === t ? W[5] : y === t + 2 ? W[1] : (x % 31 === 17 ? W[2] : W[4])); else if ((x > 14 && x < 19) || 0) img.px(x, y, x === 15 ? W[4] : x === 18 ? W[1] : W[2]); else if (y === 32 && x > 18 && x < 80) img.px(x, y, W[2]); }
+  for (const [y0, h, a, b, R] of [[t + 3, 5, 82, 104, E.carpet], [t + 8, 6, 79, 106, F.olive], [t + 14, 5, 81, 105, H.leather], [t + 19, 7, 78, 107, F.indigo]]) for (let y = y0; y < y0 + h; y++) for (let x = a; x < b; x++) { const e = y - y0, back = x < a + 4; img.px(x, y, e === 0 ? R[Math.min(4, R.length - 1)] : e === h - 1 ? R[0] : back ? (x === a ? R[3] : (e === 2 ? G[4] : R[2])) : x > b - 3 ? R[1] : e % 2 ? P[1] : P[2]); }   // (their backs to the left, their leaves to him)
+  for (const x of [3, 22, 58, 88]) { for (let i = 0; i < 11; i++) { img.px(x + i, t - 5, i < 1 || i > 9 ? V[4] : x === 88 ? V[1] : A.ochre[i < 6 ? 4 : 3]); img.px(x + i, t - 4, V[i < 4 ? 4 : i < 8 ? 3 : 1]); if (i && i < 10) img.px(x + i, t - 3, V[i < 5 ? 3 : 2]); if (i > 1 && i < 9) img.px(x + i, t - 2, V[i < 6 ? 2 : 1]); if (i > 2 && i < 8) img.px(x + i, t - 1, V[1]); } }   // (the last of them has nothing in it yet)
   for (let y = 3; y < t; y++) for (let x = 38; x < 50; x++) { if (y === 3 && (x < 40 || x > 47)) continue; img.px(x, y, y < 5 ? (y === 3 ? A.ochre[3] : C[4]) : x < 40 ? C[3] : x < 43 ? C[4] : x < 47 ? C[2] : C[1]); } img.px(37, 5, C[3]); img.px(50, 5, C[1]); img.px(36, 6, C[3]); img.px(51, 6, C[1]);
   for (let y = 7; y < t; y++) for (let x = 53; x < 56; x++) img.px(x, y, x === 53 ? E.glassG[4] : E.glassG[2]); for (let y = 3; y < 7; y++) { img.px(54, y, P[2]); img.px(53, y, y > 4 ? P[1] : 0); } img.px(54, 0, E.flame[5]); img.px(54, 1, E.flame[4]); img.px(54, 2, E.flame[3]); return out(img);
 }
@@ -174,7 +180,7 @@ function toll() {   // a counter, a slot in it, and the word over it on a board
   for (let y = 30; y < 34; y++) for (let x = 35; x < 45; x++) img.px(x, y + top, y === 30 ? I[4] : x === 35 ? I[4] : y === 33 ? I[1] : I[2]); for (let i = 0; i < 6; i++) { img.px(7 + i, 33 + top, P[2]); img.px(8 + i, 32 + top, P[1]); } return out(img);
 }
 // what is handed over: a gold piece, a button, a crust, a candlestick
-const coin = () => out(grid(['.gG.', 'gGGd', '.dd.'], { g: G[5], G: G[4], d: G[2] }), 3, 5), button = () => out(grid(['.lmm.', 'lkmkd', '.mdd.'], { l: A.copper[4], m: A.copper[3], d: A.copper[1], k: INK }), 3, 5), crust = () => out(grid(['..oooo..', '.oOOOOo.', 'oOOOOOOb', 'bOOOOObb', '.bbbbbb.'], { o: A.ochre[4], O: V[4], b: A.ochre[2] }), 5, 6);
+const coin = () => out(grid(['.gG.', 'gGGd', '.dd.'], { g: G[5], G: G[4], d: G[2] }), 3, 5), button = () => out(grid(['.lmm.', 'lkmkd', '.mdd.'], { l: A.ember[4], m: A.copper[4], d: A.copper[2], k: INK }), 3, 5), crust = () => out(grid(['..oooo..', '.oOOOOo.', 'oOOOOOOb', 'bOOOOObb', '.bbbbbb.'], { o: A.ochre[4], O: V[4], b: A.ochre[2] }), 5, 6);
 const stick = () => out(grid(['...f...', '..fF...', '..lm...', '..lm...', '..lm...', '..lm...', '.sSSd..', '..Sd...', '..Sd...', '.sSSd..', '..Sd...', '..Sd...', '..Sd...', '.sSSd..', 'sSSSSd.', 'sSSSSSd'], { f: 0, F: 0, l: P[2], m: P[1], s: M[7], S: M[6], d: M[3] }), -8, 44);   // (as she holds it)
 // his titles, on a stand: a hand that liked writing them, and no sums at all. 2: let down to the last of them, which he has struck out himself
 function titles(k) {
@@ -187,4 +193,4 @@ function titles(k) {
   if (k === 2) { const y = 46; for (const [x, n] of [[8, 5], [10, 1], [13, 3], [17, 4], [20, 1], [22, 4]]) for (let i = 0; i < n; i++) { img.px(x + (n > 4 ? 0 : i % 3), y - 2 + (i % 4), C); img.px(x + (i % 4), y, C); } for (let i = 0; i < 20; i++) { img.px(7 + i, y - 1 - (i > 12 ? 1 : 0), A.crimson[3]); img.px(6 + i, y + 1 + (i < 6 ? 1 : 0), A.crimson[3]); if (i % 7 < 4) img.px(7 + i, y - (i > 12 ? 1 : 0), A.crimson[2]); } }
   for (const [y, a, b, c] of [[0, 4, 30, 2], [1, 4, 31, 1], [2, 5, 31, 0], [3, 7, 30, 1]]) for (let x = a; x < b; x++) img.px(x, y1 + y, P[c]); return out(img, 19, 67);
 }
-export const PROPS = { poster: () => poster(), poster_x: () => poster(1), mallet, coin, button, crust, stick, titles_0: () => titles(0), titles_1: () => titles(1), titles_2: () => titles(2), grave, boots, tomb, wig_0: () => wig(0), wig_1: () => wig(1), chess_0: () => chess(0), chess_1: () => chess(1), chess_2: () => chess(2), vase_a: () => vase('a'), vase_ax: () => vase('a', 1), vase_b: () => vase('b'), vase_bx: () => vase('b', 1), swan, goose_0: () => goose(0), goose_1: () => goose(1), goose_h: () => goose('h'), act_s: act, supper, mail, sock, toll };
+export const PROPS = { poster: () => poster(), poster_x: () => poster(1), mallet, coin, button, crust, stick, titles_0: () => titles(0), titles_1: () => titles(1), titles_2: () => titles(2), grave, act_d: () => down(), boots, tomb, wig_0: () => wig(0), wig_1: () => wig(1), chess_0: () => chess(0), chess_1: () => chess(1), chess_2: () => chess(2), vase_a: () => vase('a'), vase_ax: () => vase('a', 1), vase_b: () => vase('b'), vase_bx: () => vase('b', 1), swan, goose_0: () => goose(0), goose_1: () => goose(1), goose_h: () => goose('h'), act_s: act, supper, mail, sock, toll };

@@ -19,7 +19,7 @@ export const LORDS = [
   ]; } },
 
   // ---- the end of the Drowned Wharf: nobody is in
-  { id: 'l_hermit', room: 'wharf_d', at: [25, 23], flat: 1, near: 84, who: { D: { lord: 1, tall: 92, wide: 50, dx: 90 } }, mid: 40, script: (K) => { const { S, wait } = K, D = K.by('D'), rap = () => [K.sound('knock'), wait(14)]; return [
+  { id: 'l_hermit', room: 'wharf_d', at: [25, 23], flat: 1, near: 84, who: { D: { lord: 1, tall: 92, wide: 50, dx: -30 } }, mid: 40, script: (K) => { const { S, wait } = K, D = K.by('D'), rap = () => [K.sound('knock'), wait(14)]; return [
     K.start(30), rap(), rap(), rap(), wait(40), D('DO NOT KNOCK. THERE IS SICKNESS IN THIS HOUSE.'), S('WHAT SICKNESS?'), wait(40), D('…IT IS BROUGHT ON BY KNOCKING.', null, { small: true }), wait(40), rap(), wait(20), D('OW.', null, { hold: 24 }), wait(16), D('THERE. NOW IT HAS GONE TO MY CHEST.'), wait(40),
     S('THIS IS A SHIP.'), D('IT IS A HOUSE.'), S('THERE IS A SIGN. IT SAYS "QUIET LIFE".'), D('IT IS NOT A SIGN. IT IS A REQUEST.'), wait(36), D('FIRST THEY SAY: "WHAT A LOVELY BIG SHELL." AND THEN IT IS: "HOLD THE POT, BEATRICE."'), wait(40),
     S('WHOSE IS THE CLAW?'), wait(50), D('WHAT CLAW?'), S('THE ORANGE ONE.'), wait(60), D('…IT CAME WITH THE HOUSE.', null, { small: true }), wait(50),
@@ -28,7 +28,7 @@ export const LORDS = [
   ]; } },
 
   // ---- the head of the Tanners' Steps: he is out after sunset
-  { id: 'l_provost', room: 'tanners_d', at: [33, 23], flat: 1, near: 110, who: { D: { lord: 1, tall: 200, side: 'right', dx: -34, top: 334 } }, mid: 50, script: (K) => { const { S, wait } = K, D = K.by('D'); return [
+  { id: 'l_provost', room: 'tanners_d', at: [33, 23], flat: 1, near: 110, man: -28, who: { D: { lord: 1, tall: 200, side: 'right', dx: -34, top: 334 } }, mid: 50, script: (K) => { const { S, wait } = K, D = K.by('D'); return [
     K.start(24), D('HALT. YOU ARE OUT OF DOORS AFTER SUNSET.'), S('THERE HAS NOT BEEN A SUNSET.'), D('THERE WAS. THERE WERE POSTERS.'), S('THAT WAS TWO HUNDRED YEARS AGO.'), D('THEN YOU ARE EXTREMELY LATE.'), wait(24), S('WHEN DOES THE CURFEW END?'), D('AT DAWN.'), wait(60), S('THERE IS NO DAWN.'), D('THAT IS HARDLY THE FAULT OF THE CURFEW.'), wait(24),
     S('SO THE WHOLE CITY IS UNDER ARREST.'), D('TWICE. SOME OF THEM WENT OUT TO ASK ABOUT IT.'), wait(30), D('SHOW ME YOUR PAPERS.'), S('I HAVE NONE.'), D('THEN HOW DO YOU KNOW WHO YOU ARE?'), S('PEOPLE KEEP SHOUTING IT AT ME.'), wait(30),
     D('AND WHAT IS YOUR BUSINESS OUT OF DOORS?'), S('I AM GOING TO FETCH THE DAWN.'), wait(80), D('…THAT WILL REQUIRE A PERMIT.'), S('WHO SIGNS IT?'), D('I DO.'), S('WILL YOU?'), wait(100), D('NO.'), S('I THOUGHT THAT I WOULD ASK.'), wait(50),
@@ -44,7 +44,7 @@ export const LORDS = [
   ]; } },
 
   // ---- the head of the Armoury: they are not speaking
-  { id: 'l_twins', room: 'armoury_4f', at: [40, 23], flat: -1, near: 150, man: 0, breath: 90, lean: 0.56, who: { E: { lord: 1, part: 0, pre: 'e_', as: 'castellan1', tall: 164, side: 'left', dx: -30, top: 190 }, Y: { lord: 1, part: 1, pre: 'y_', as: 'castellan2', tall: 164, side: 'right', dx: -30, top: 190 } }, mid: 0, script: (K) => { const { S, wait } = K, E = K.by('E'), Y = K.by('Y'); return [
+  { id: 'l_twins', room: 'armoury_4f', at: [40, 23], flat: -1, near: 150, man: 0, breath: 90, lean: 0.44, who: { E: { lord: 1, part: 0, pre: 'e_', as: 'castellan1', tall: 164, side: 'left', dx: -30, top: 190 }, Y: { lord: 1, part: 1, pre: 'y_', as: 'castellan2', tall: 164, side: 'right', dx: -30, top: 190 } }, mid: 0, script: (K) => { const { S, wait } = K, E = K.by('E'), Y = K.by('Y'); return [
     K.start(24), E('HALT!', null, { loud: 1 }), Y('I SAY HALT!', null, { loud: 1 }), E('I HAD ALREADY SAID IT.'), S('I HAVE HALTED.'), E('HE HALTED FOR ME.'), wait(24), K.face(-1), Y('STRANGER. TELL MY BROTHER THAT YOU HALTED FOR ME.'), S('HE IS JUST THERE.'), Y('WE ARE NOT SPEAKING.'), wait(24), S('WHY NOT?'), Y('ASK HIM WHO HAS MY GOOD HELMET.'), wait(16),
     K.face(1), wait(20), S('WHO HAS HIS GOOD HELMET?'), E('TELL HIM THAT IT IS MINE. TELL HIM THAT MOTHER SAID SO.'), wait(10), K.face(-1), wait(20), S('HE SAYS THAT—', { cut: true }), Y('I HEARD WHAT HE SAYS!', null, { loud: 1 }), wait(40), S('YOU ARE TWINS. IT FITS YOU BOTH.'), wait(60), E('THAT IS NOT THE POINT!', null, { loud: 1, hold: 26 }), Y('THAT IS NOT THE POINT!', null, { loud: 1, hold: 26 }), wait(70),
     Y('…WE AGREED ABOUT SOMETHING.', null, { small: true }), E('TELL HIM NOT TO MAKE ANYTHING OF IT.', null, { small: true }), wait(40), K.face(1), S('I ONLY WANT THE DOOR.'), E('IT HAS TWO LOCKS. I HAVE ONE OF THE KEYS.'), Y('AND I HAVE THE OTHER. SO THAT NEITHER OF US CAN GO THROUGH WITHOUT HIS BROTHER.'), S('HAVE YOU EVER OPENED IT?'), wait(60), E('WE SHOULD HAVE TO AGREE WHO GOES FIRST.'), wait(40),
