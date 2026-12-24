@@ -19,6 +19,7 @@ import { Mason, FB, velv, GIL, GILD, course, dado, ribs, colonnade, pier, niche,
 import { statueKnight, stand } from '../panels/_statue.mjs';
 import { vee as veeOf } from '../heraldry.mjs';
 import { hearth } from '../phobos/barbican.mjs';
+import { glassLantern } from '../phobos/mansion.mjs';
 import { keg } from '../phobos/barracks.mjs';
 import { T as TI } from '../../../src/rooms.js';
 const { sin, cos, asin, abs, max, min, floor, ceil, round, sqrt, hypot, PI } = Math, f = 368, { IRL } = S, R1 = { g60: 105, g32: 56, g24: 42, g16: 28, g10: 17.5 };
@@ -35,8 +36,25 @@ const iron = (B, x, y, o = {}) => { Mason.prototype.torch.call(B, x, y, { r: 190
 const dusk = (B, L, k = 1.3) => { for (const [y0, y1] of L) B.dusk(16, B.P.W - 16, y0, y1, k); };
 const window_ = (B, x, foot, w, h, o = {}) => storm(B.K, x, foot, w, h, { n: w < 54 ? 1 : w < 84 ? 2 : 3, r: 150, ...o });
 const go = (B, ...L) => { for (const q of L) if (Array.isArray(q[0])) B.works.push(...q); else B.works.push(q); return B; };
-// a lantern on a bracket by every door in an end wall: where there is a way out there is a light
-const BRK = { ...IRL, b: 1.1, amp: 1.8, rim: undefined, tex: 'none' }, doorLamps = (B, r) => { for (const d of r.doors || []) { const F = d.y + d.h, e = d.x > 0 ? -1 : 1, w = e > 0 ? 16 : B.P.W - 16, x = w + e * 21, y = F - 102; let ok = y > 60 && clearOf(B, min(w, x + e * 12), y - 30, max(w, x + e * 12), y + 14, 4); for (let j = (y - 34) >> 4; j <= (y + 12) >> 4; j++) if (B.at(x >> 4, j) !== TI.AIR) ok = false; if (!ok) continue; const K = B.K; K.timber(w, y - 25, x + e * 5, y - 25, 3.4, BRK, { z: 14, wob: 0, rough: 0, sq: 1 }); K.timber(w + e, y - 10, x - e * 4, y - 24, 2.6, BRK, { z: 13, wob: 0, rough: 0, bow: -e * 3 }); K.slab(quad(e > 0 ? w : w - 4, y - 31, 4, 26), BRK, { z: 15, bev: 1.4 }); C.lantern(B, x, y, y - 24, { r: 120, k: 2 }); lit(B); pool(B, x + e * 8, y + 10, { r: 130, k: 1.7 }); } };
+// a lantern on a bracket by every door in an end wall: where there is a way out there is a light. It hangs clear of the
+// doorway's crown, which stands 36 px out from the room's end and 116 over the floor at most (tools/art/doors/frames.mjs):
+// the bracket is made fast to the wall over the crown and reaches out past it, held up by a stay from above; where a ledge
+// comes over the place, it hangs from the ledge. Bracket and lantern go up last (K.hung), before whatever the room has
+// behind them; and where the room's own light turns out to burn there already, that is the door's light and none is hung.
+const BRK = { ...IRL, b: 1.1, amp: 1.8, rim: undefined, tex: 'none' }, LAMP = { near: 30, over: 60 };
+function doorLamps(B, r) {
+  const { K, P } = B, said = (why, e, F) => { if (process.env.LAMPS) console.log(why, r.id, e > 0 ? 'west' : 'east', F); };
+  for (const d of r.doors || []) {
+    const F = d.y + d.h, e = d.x > 0 ? -1 : 1, w = e > 0 ? 16 : P.W - 16, x = w + e * 34, y = F - 102, air = (X, a, b) => { for (let j = a >> 4; j <= b >> 4; j++) if (B.at(X >> 4, j) !== TI.AIR) return false; return true; };
+    const arm = y > 60 && clearOf(B, min(w, x + e * 12), y - 44, max(w, x + e * 12), y + 14, 4) && air(w + e * 8, y - 45, y + 12) && air(x, y - 45, y + 12);
+    const over = [1, 2, 3].map((k) => (y >> 4) - k).find((j) => B.at(x >> 4, j) !== TI.AIR), ledge = !arm && y > 60 && over && B.at(x >> 4, over) === TI.PLAT && over * TILE + 14 < y - 8 && air(x, y - 8, y + 12) && clearOf(B, x - 12, y - 16, x + 12, y + 14, 4);
+    if (!arm && !ledge) { said('no lamp', e, F); continue; }
+    const n = P.lamps.length; P.lamps.push({ x, y: y + 12, z: 34, r: 120, k: 2, key: 1, rake: 1, free: 1, door: 1, in: B.storey(x, y) }); pool(B, x + e * 2, y + 10, { r: 130, k: 1.7 }); const mine = P.lamps.slice(n);
+    K.hung.push(() => {
+      const by = (q) => abs(q.x - x) < LAMP.near && abs(q.y - y) < LAMP.over; if (P.lights.some(by) || P.lamps.some((q) => q.z === 34 && !q.door && by({ x: q.x, y: q.y - 12 }))) { for (const q of mine) P.lamps.splice(P.lamps.indexOf(q), 1); said('lit already', e, F); return; }
+      if (arm) { K.timber(w, y - 25, x + e * 5, y - 25, 3.4, BRK, { z: 24, wob: 0, rough: 0, sq: 1 }); K.timber(w + e, y - 41, x - e * 5, y - 26, 2.4, BRK, { z: 23, wob: 0, rough: 0 }); K.slab(quad(e > 0 ? w : w - 4, y - 44, 4, 25), BRK, { z: 25, bev: 1.4 }); }
+      chain(K, x, arm ? y - 24 : over * TILE + 2, y - 2); glassLantern(K, x, y, { z: 26 }); });
+  } }
 // (the rails of a flight go up in front of whatever turns behind it)
 const end = (B, air = {}) => { if (B.works.length && B.flights.length) over(B, (G) => { const K0 = B.K; B.K = G; for (const q of B.flights) B.under(q, 1); B.K = K0; }); return end0(B, air); };
 const end0 = (B, air = {}) => fin(B, { fires: [...B.hearths.filter((h) => !h.won).map((h) => [h.x, h.y - 6, 1]), ...B.P.lights.filter((l) => l.lamp === 2).map((l) => [l.x, l.y, 0])].slice(0, 9), works: B.works, ...(B.works.some((q) => q[1] === 'g60' || (q[0] === 'pen' && q[4] > 30) || (q[0] === 'wt' && q[5] === 'g')) ? { great: 1 } : {}), ...(B.r.kind === 'save' || B.r.kind === 'warp' || B.r.kind === 'secret' ? {} : { tick: 1 }), ...air });
@@ -281,7 +299,7 @@ const wornOut = (r) => { const B = room(r), K = B.K, P = B.P; const xs = [16, 21
 
 // ---------------------------------------------------------------- 78  the Knight's Hour, the Pendulum Knight's: the great dial over him with the night behind it, the works that drive it in a bay each side, his men of bronze by the weight's well
 // (what goes there is his own: two pendulums at 440 and 840, three wheels and the driving weight down the middle: src/bosses/clock.js)
-const knightsHour = (r) => { const B = room(r), K = B.K, P = B.P, F0 = 768, cx = 640, cy = 226, R = 172; free(B);
+const knightsHour = (r) => { const B = room(r, { doors: false }), K = B.K, P = B.P, F0 = 768, cx = 640, cy = 226, R = 172; free(B);
   for (const [a, b] of [[16, 216], [216, 408], [872, 1064], [1064, 1264]]) { ribs(K, a, b, 130, 88, { foot: 474 }); ribs(K, a, b, 566, 62, { foot: F0 }); } ribs(K, 408, 872, 600, 88, { foot: F0 });
   for (const [a, b, y0] of [[228, 396, 508], [884, 1052, 508], [420, 860, 522]]) deep(B, a, b, y0, F0 - 1, { p: b - a > 300 ? 0.42 : 0.62 }); course(K, 16, 1264, 480);
   for (const x of [216, 1064]) { pier(K, x, 60, 474, { w: 20 }); pier(K, x, 496, F0, { w: 20 }); } for (const x of [408, 872]) pier(K, x, 60, F0, { w: 26 });

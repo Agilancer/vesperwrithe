@@ -113,7 +113,7 @@ export function strongbox(K, x, f, w, h) { K.slab(quad(x, f - h, w, h), M.oak, {
 function tollhouse(r) {
   const Fl = 368, L = 208, W = 640, B = new Mason(r, { stair: 'timber', under: 'posts', rail: 'timber', plat: 'boards', moon: 0.42, floor: 'flags', near: { ...C.near } }), K = B.K;
   for (const f of B.flights) if (f.y < 14) f.under = 'none';
-  B.torch(222, 236).torch(606, 262, { r: 110 }).torch(338, 116, { r: 120 }).lamp(446, 250, { z: 30, r: 120, k: 1.5 });
+  B.torch(222, 236).torch(586, 262, { r: 110 }).torch(338, 116, { r: 120 }).lamp(446, 250, { z: 30, r: 120, k: 1.5 });
   B.wall(0, 0, 39, 24, { seed: 80, mt: IN, tone: 1.1 }); beams(K, 16, W - 16, 32, [], { gaps: [[352, 448]] }); B.dusk(0, W, 32, 84, 1);
   limed(K, 16, 64, 624, L, { seed: 81 }); for (const x of [24, 150, 276, 402]) K.timber(x, 62, x, x < 300 ? 236 : L, 9, M.oak, { sq: 1, z: 0, wob: 0.3 }); K.timber(16, 204, 300, 204, 8, M.oak, { sq: 1, z: 1, wob: 0.2 }); K.timber(24, 200, 146, 74, 6, M.oakD, { sq: 1, z: -2, wob: 0.3 });
   // the loft's bearers: three posts, their braces, the girder under the boards

@@ -52,7 +52,7 @@ function road() {
   r.ent('chest', 28, 19, { item: 'dagger' });
   r.ent('chest', 114.5, 13, { item: 'mace' });
   r.ent('sign', 3, 23, { text: 'CASTLE VELSCOUR' });
-  r.door(167, 13, 1, 5, 'hall', 2, 27, { leaf: { hinge: 168 * TILE - 25, top: 216, kind: 'studded', D: 30 } });   // the hall's great door, at the end of the gate passage
+  r.door(167, 13, 1, 5, 'hall', 2, 27, { leaf: { hinge: 168 * TILE - 25, top: 216, kind: 'road', D: 30 } });   // the hall's great door, at the end of the gate passage
   return r;
 }
 

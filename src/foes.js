@@ -1170,7 +1170,7 @@ export function drawFoes(ctx, cx, cy) {
 export function drawFoesFront(ctx, cx, cy) { for (const e of G.enemies) { const fam = e.fam && !e.dead && !e.melt && ART.atlases[e.atlas] ? famOf(e) : null; if (fam && fam.front) fam.front(ctx, e, e.x - cx, e.y - cy, F); } }
 export function drawFoeShots(ctx, cx, cy) {
   for (const s of G.foeShots || []) {
-    if (!s.token) drawWake(ctx,s,cx,cy);
+    if (!s.token && !s.own) drawWake(ctx,s,cx,cy);   // (own: its picture has a trail of its own)
     if (s.draw) { s.draw(ctx, s, s.x - cx, s.y - cy, F); continue; }
     if (!s.frames || !ART.atlases[s.atlas]) { ctx.fillStyle = s.color || '#ff7a6a'; ctx.fillRect(Math.round(s.x - cx) - 2, Math.round(s.y - cy) - 2, 4, 4); continue; }
     const i = Math.floor(s.t / s.dur) % s.frames.length; draw(ctx, s.atlas, s.frames[i], s.x - cx, s.y - cy, !!s.flip);
