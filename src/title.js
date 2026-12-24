@@ -6,7 +6,7 @@
 // finger. When a journey is chosen the edge of the dead sun catches, gold runs round the ring and falls on Lord Straker, and
 // the page goes out on that. Its pictures are its own (assets/title/, painted by tools/art/title.mjs) and are loaded here,
 // ahead of everything else, so the name is up while the castle is still being fetched. Nothing is blended.
-import { veil, screen, canvasOf } from './assets.js';
+import { veil, screen, canvasOf, askPic } from './assets.js';
 import { G, wipeSave } from './state.js';
 import { text, textW, title, titleW, hasGlyph } from './font.js';
 import { pressed, taps, lastDevice, label } from './input.js';
@@ -24,7 +24,7 @@ const clock = (t) => { const m = Math.floor(t / 3600); return m >= 60 ? Math.flo
 // The pictures: drawn once each has come (the first frames may be bare night). The fogs and the glow are not the title's any
 // more: they are the night the ending is read in (src/ending.js), and are only asked for once the game is up (`endNight`).
 export const PIC = {};
-const ask = (names) => { for (const n of names) { const im = new Image(); im.onload = () => { PIC[n] = im; }; im.src = 'assets/title/' + n + '.png'; } };
+const ask = (names) => { for (const n of names) askPic('assets/title/' + n + '.png', (im) => { PIC[n] = im; }, () => {}); };
 export const endNight = () => { if (!PIC.glow) ask(['glow', 'fog_far', 'fog_mid', 'fog_near']); };
 ask(['logo', 'logo_lit', 'logo_bell', 'logo_s', 'logo_s_lit', 'glint0', 'glint1', 'glint2']); loadScene();
 // where the gold catches the light (fractions of the logo's box): the bell's shoulder, letter heads, the middle stone

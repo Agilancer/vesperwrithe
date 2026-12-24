@@ -8,7 +8,7 @@ import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt, deckHead } from './rooms.js';
 import { rng, hashStr } from './castle.js';
-import { ART, draw, need, needSky, keepSkies, wholeOf, needRoom, keepRooms, atlasMeta, isLazy, trimArt } from './assets.js';
+import { ART, draw, need, needSky, keepSkies, wholeOf, needRoom, keepRooms, atlasMeta, isLazy, trimArt, askPic } from './assets.js';
 import { G, clamp } from './state.js';
 import { dropGlass } from './glassair.js';
 import { sweepKit, composeKit, kitReady, kitPic, ledgeFrame, drawKitSky, doorArch, kitProps, propLights, propLayer, putProp, backdrop, handDressed, sref } from './areakit.js';
@@ -104,9 +104,8 @@ export function enterRoom(id) {
   const field=Object.keys(battlefields).find(k=>fieldSites[k][2]?.room===id);
   const key=G.room.noPlate?null:field||(G.room.kind==='boss'&&G.room.area);
   if(battlefields[key]){
-    const site=fieldSites[key][2],image=new Image();
-    image.src='assets/battlefields/'+key+'.png';
-    G.backcloth={image,x:site?site.x0*TILE:0,y:site?site.y*TILE:G.rh-2*TILE}
+    const site=fieldSites[key][2],cloth=G.backcloth={image:null,x:site?site.x0*TILE:0,y:site?site.y*TILE:G.rh-2*TILE};
+    askPic('assets/battlefields/'+key+'.png',(im)=>{cloth.image=im},()=>{});
   }
 }
 // A room painted before its area's props had loaded is painted again once they have (main.js calls this every tick);
@@ -522,7 +521,7 @@ export function drawLayer(ctx, k, cx, cy) {
   drawFlags(ctx, k, cx, cy);   // the flags of this layer, in the wind (src/flags.js)
   if (!alternate) return;
   const scene=G.backcloth;
-  if(k==='back'&&scene?.image.complete&&scene.image.naturalWidth){
+  if(k==='back'&&scene?.image){
     ctx.drawImage(scene.image,Math.round(scene.x-cx),Math.round(scene.y-scene.image.height-cy))
   }
 }

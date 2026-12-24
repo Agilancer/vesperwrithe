@@ -146,7 +146,7 @@ export function raster(s, face = 'plain') {
   return rows;
 }
 
-const cache = new Map();
+const cache = new Map(); export const trimText = () => { if (cache.size > 300) cache.clear(); };   // (at a room's door: src/ui.js; this file is read by the painters too, and may not ask src/assets.js for anything)
 function render(face, s, color, shadow) {
   const key = face + '|' + s + '|' + color + '|' + shadow; let c = cache.get(key); if (c) return c;
   const f = FACES[face], w = width(f, s) + 2, cv = document.createElement('canvas'); cv.width = Math.max(1, w); cv.height = f.h + 2; const x = cv.getContext('2d');

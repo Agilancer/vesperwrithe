@@ -20,7 +20,7 @@
 // filtered or blended, at one texel to one world pixel; the light is chosen per face from three baked bands by how
 // far the leaf has turned, so a turning door steps through its bands and never leaves the palette.
 import { G } from './state.js';
-import { ART, tinted } from './assets.js';
+import { ART, tinted, swept } from './assets.js';
 import { sfx } from './audio.js';
 import { held } from './input.js';
 import { spawnFx } from './fx.js';
@@ -33,7 +33,8 @@ const CLEAR = 14;                                   // px past the hinge before 
 const AWAY = 48;                                    // px he must walk back from a door he opened before it swings shut again
 const LEAVE = 24;                                   // ticks off its level (a jump, a fall) before a door he opened gives him up
 let THREE = null, failed = false, loading = null, gl = null, scene = null, cam = null, size = [0, 0];
-const pics = new Map(), tex = new Map();
+const pics = new Map(), tex = new Map(), MOST = 40;   // (a room's doors want a dozen pictures; past MOST they are let go at the next room's door, and made again as they are drawn: docs/MEMORY.md)
+swept(() => { if (pics.size <= MOST) return; for (const t of tex.values()) t.dispose(); tex.clear(); pics.clear(); });
 
 // Fetch three.js. The game runs without it: until it arrives (or if WebGL is missing) a door snaps from shut to open.
 export function loadDoors() {

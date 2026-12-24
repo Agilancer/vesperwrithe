@@ -10,7 +10,7 @@ import {fallenHand} from './foes/procession_sets.js';
 // Movement anims beside the ones he always had: slide (the low kick), dive (the plunge), grapple (hanging from the briar
 // by one hand: hd is that hand) and the open hand of a spell in every state he can cast from (cast, castCrouch, castAir,
 // castRun: the run cycle frame for frame, with the casting arms).
-import { ART, draw, animAt, animLen, canvasOf, screen, need, atlasMeta } from './assets.js';
+import { ART, draw, animAt, animLen, canvasOf, screen, need, atlasMeta, askPic } from './assets.js';
 import { EL_TOUCH } from './arms.js';
 import { lands, landing } from './landing.js';
 import { SCARF, TAIL_A, TAIL_B, SWING, kick, chain, airOf, turnTails, settleScarf, scarfLookOf, drawTail, shedScarf } from './scarf.js';
@@ -526,7 +526,7 @@ const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16),
 const cloths = {};
 function clothReady(sheet) {
   const c = cloths[sheet] || (cloths[sheet] = { x: null, asked: false }); if (c.x) return true; const a = atlasMeta(sheet); if (c.asked || !a || !a.cloth) return false; c.asked = true;
-  const im = new Image(); im.onload = () => { const k = canvasOf(im.width, im.height), x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); c.x = x; }; im.src = 'assets/' + a.cloth; return false;
+  askPic('assets/' + a.cloth, (im) => { const k = canvasOf(im.width, im.height), x = k.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); c.x = x; }, () => { c.asked = false; }); return false;
 }
 // One frame of him as he is dressed: scarf look L, coat look CL, boot look BL (either may be null: his own). A frame is
 // repainted once for each phase of a living look and kept; the three latest outfits are kept (the book tries others on).
