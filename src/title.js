@@ -168,10 +168,10 @@ export function makeTitle(onStart) {
       }
     }
     drawNear(ctx, S);
-    // what he mutters: under his chin, over the dark roofs, while the name hangs alone; beside his head, between the
-    // smaller name and the panel, on the other pages
+    // what he mutters: off to the right of him, between his jaw and his banner, while the name hangs alone; beside his head,
+    // between the smaller name and the panel, on the other pages
     const mutter = () => {
-      if (press) him.draw(ctx, { under: true, x: cx, l: Math.max(6 + safe.l, cx - 150), r: Math.min(vw - 6 - safe.r, cx + 150), t: safe.t + 4, b: vh - safe.b - (vh >= 250 ? 33 : 28) });
+      if (press) him.draw(ctx, { mouth: by + EYES_Y + 20, l: cx + 38, r: Math.min(vw - safe.r - 35, cx + 192) - 34, t: ly + lh + 2, b: vh - safe.b - (vh >= 250 ? 33 : 28) });
       else if (lg) { const t0 = ly + lh + 1, b = py0 - 5, low = b - t0 < 28; him.draw(ctx, { far: low, l: low ? lx + lw + 4 : cx + 54, r: vw - 10 - safe.r, t: low ? safe.t + 4 : t0, b }); }   // (low: no room for two lines there, so clear of the end of the name)
     };
     T.hot = [];
