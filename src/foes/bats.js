@@ -95,6 +95,7 @@ export default {
     if (e.anim === 'hurt' || e.anim === 'hurtAir') { e.anim = ''; this.after(e, F); }
     this[e.kind](e, F, p, st);
   },
+  staggered(e, F, on) { if (on) F.anim(e, 'hurt', true); else { e.vx = e.vy = 0; e.anim = ''; this.after(e, F); } },   // (src/stagger.js)
   // where each kind picks up after a blow
   after(e, F) {
     const k = e.kind; F.releaseToken(e);

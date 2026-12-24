@@ -86,12 +86,18 @@ await pg.route('**/src/main.js*', async (r) => { const q = await r.fetch(); awai
 await pg.goto(`http://127.0.0.1:${PORT}/index.html?play=new&room=cloister_a&abil=raven,slide&touch=0`);
 await pg.waitForFunction(() => window.__game && window.__game.tick && window.__game.G.player && window.__game.G.room, null, { timeout: 60000 });
 await pg.evaluate(() => window.__game.stop());
-await pg.evaluate(bench);
+await pg.evaluate(bench); if (flag('salt')) await pg.evaluate((s) => { window.__salt = s; }, args[optAt('salt') + 1]);   // (--salt <word>: other dice)
 
 if (flag('trace')) {
   const i = optAt('trace'), bot = /^(idler|masher|reader)$/.test(args[i + 1] || '') ? args[i + 1] : 'idler', n = +(args.slice(i + 1).find((v) => /^\d+$/.test(v)) || 900);
   for (const j of jobs) { const T = await pg.evaluate(({ j, bot, n }) => window.__duel.trace(j, bot, n), { j, bot, n }); console.log(`${j.kind} against the ${bot} (${j.area}, level ${j.lv}; he is level ${j.hero.lvl}):`); for (const l of T) console.log('  ' + l); }
   if (errs.length) console.log('errors: ' + errs.slice(0, 3).join(' | ')); await b.close(); process.exit(0);
+}
+if (flag('stagger')) {   // every foe that has a bar, broken five or six times in forty seconds
+  let bad = 0, n = 0; for (const j of jobs) { if (!KINDS[j.kind].armour || KINDS[j.kind].named) continue; n++; let r; try { r = await pg.evaluate((q) => window.__duel.stagger(q), j); } catch (e) { r = { err: String(e).slice(0, 200) }; }
+    const why = r.err ? r.err : r.none ? r.none : !r.broke ? 'never broke' : r.never ? `${r.never} times it would not break` : r.free > 1 && r.acts < Math.max(1, r.free * 0.25) ? 'it did not fight on' : ''; if (why) bad++;
+    if (why || flag('v')) console.log(`${j.kind.padEnd(18)} ${why || 'ok'}  (broke ${r.broke}, blows ${r.acts} of ${r.free})`); }
+  console.log(`${n} kinds in armour broken: ${bad} faults; ` + (errs.length ? 'errors: ' + errs.slice(0, 4).join(' | ') : 'no console errors')); await b.close(); process.exit(bad || errs.length ? 1 : 0);
 }
 const rows = [], t0 = Date.now();
 for (const j of jobs) {
@@ -171,7 +177,7 @@ async function bench() {
   const press = (a, on) => { on = !!on; if (!!down[a] === on) return; down[a] = on; window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: KEY[a] })); };
   const hands = (h) => { for (const a in KEY) press(a, h[a]); };
   // ---- a seed for every duel, so a run can be had again
-  const rnd0 = Math.random; let sd = 1; const seed = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); sd = h >>> 0; Math.random = () => { sd = (sd + 0x6d2b79f5) >>> 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const rnd0 = Math.random; let sd = 1; const seed = (s) => { s += window.__salt || ''; let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); sd = h >>> 0; Math.random = () => { sd = (sd + 0x6d2b79f5) >>> 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   // ---- what the foe is seen to do: the core's own hands are watched
   let L = null, N = 0;   // the log of this duel; the ticks the foes have lived
   const raw = { strike: F.strike, shoot: F.shoot, hurt: F.hurt, rune: F.rune, telegraph: F.telegraph };
@@ -347,5 +353,16 @@ async function bench() {
     for (let t = 0; t < n && !gone(e); t++) { hands(f()); const a = G.player.atk; tick(); if (e.hp < hp) say(`struck: ${hp} -> ${e.hp}  (${e.state}/${e.anim}${e.mv ? ' mv ' + e.mv.k : ''})`); hp = e.hp; if (t % 60 === 0) say(`.. ${e.state}/${e.anim}${e.mv ? ' mv ' + e.mv.k : ''} at ${Math.round(e.x - G.player.x)}, ${Math.round(e.y - G.player.y)}  cd ${Math.round(e.cd || 0)}`); }
     if (gone(e)) say('it falls'); say(`idle ${Math.round((100 * L.idle) / Math.max(1, L.life))}%  way ${Math.round(L.way)}  lost ${Math.round(L.lost * 100)}%`); for (const [k, q] of Object.entries(book)) say(`${k}: ` + Object.entries(q.r).map(([a, r]) => `${a} ${r.ok}/${r.n}`).join('  ')); hands({}); L = null; Math.random = rnd0; return out;
   }
-  window.__duel = { run: async (j) => { await ready(j); return run(j); }, trace: async (j, bot, n) => { await ready(j); return trace(j, bot, n); } };
+  // broken again and again (src/stagger.js): does it reel its time, get up, and come at him as before?
+  function stagger(j) {
+    dress(j); seed(j.kind + ':b'); let e = set(j, 110, 1); if (!e) return { none: 'not set' }; const st = { broke: 0, acts: 0, slow: 0, late: 0, hurt: 0, box: 0 }; const go = (force) => {
+      seed(j.kind + ':b'); e = set(j, 110, 1); log(e); let next = 90, acts = 0, down = 0, wait = 0, since = null; const R = { broke: 0, acts: 0, never: 0, touched: 0, away: 0 };
+      for (let t = 0; t < 2400; t++) { const p = G.player; if (gone(e)) { e = set(j, 110, 1); log(e); next = t + 90; } if (p.onGround && p.state === 'idle' && Math.abs(p.x - e.x) > 170) p.x = e.x - Math.sign(e.x - p.x || 1) * 90; e.hp = e.hpMax;
+        if (force && t >= next && !(e.shk && e.shk.T > 0) && !e.asleep) { if (!wait) { e.shk = { v: 1, t: G.tick, n: 0, T: 0, was: null, hard: true }; wait = 1; } else if (++wait > 400) { R.never++; wait = 0; next = t + 200; } }
+        const T0 = e.shk ? e.shk.T : 0, n0 = L.ev.length, h0 = L.hits; tick(); const T1 = e.shk ? e.shk.T : 0; if (!T0 && T1) { R.broke++; wait = 0; next = t + 330; L.n = 0; }
+        if (T0 && T1 && L.hits > h0 && L.body) R.touched++; if (L.ev.length > n0) R.acts++; }
+      hands({}); R.fell = Math.round(e.y - G.player.y); return R; };
+    const a = go(false), b = go(true); L = null; Math.random = rnd0; return { kind: j.kind, free: a.acts, acts: b.acts, broke: b.broke, never: b.never, touched: b.touched, arm: !!KINDS[j.kind].armour };
+  }
+  window.__duel = { stagger: async (j) => { await ready(j); return stagger(j); }, run: async (j) => { await ready(j); return run(j); }, trace: async (j, bot, n) => { await ready(j); return trace(j, bot, n); } };
 }

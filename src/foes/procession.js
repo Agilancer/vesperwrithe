@@ -371,6 +371,11 @@ const common={
    think(e,F);
  },
  draw,
+ // staggered (src/stagger.js): it drops what it was at and reels; its own clock takes it on from the end of the clip
+ staggered(e,F,on){
+   if(!on)return;
+   e.trap=null;e.echoX=null;e.action='hurt';play(e,F,'hurt'+(e.changed&&!F.st(e).elite?'2':''));
+ },
  hit(e,dmg,a,F){
    const k=F.st(e),n=k.n;
    if(ARTS[n]?.hit?.(e,dmg,a,F,X)===false)return false;
