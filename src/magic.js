@@ -22,16 +22,23 @@ const WORN = ['helm', 'armour', 'scarf', 'boots', 'ring1', 'ring2', 'amulet', 'f
 const wornNow = new Array(WORN.length + 2).fill(undefined); let sums = {};
 // Only the weapon being used grants bonuses. Between attacks the first weapon is in hand.
 export const inHand = () => G.player?.atk?.id ?? G.save.equip;
-function resum(s, hand) {
-  sums = {}; const add = (o, keys) => { for (const k of keys || Object.keys(o)) if (typeof o[k] === 'number' && k !== 'tier') sums[k] = (sums[k] || 0) + o[k]; }, sets = {};
-  for (const slot of WORN) { const it = ITEM(s.eq[slot]); if (!it) continue; add(it); if (it.set) sets[it.set] = (sets[it.set] || 0) + 1; }
+function total(eq, hand) {
+  const sums = {}, add = (o, keys) => { for (const k of keys || Object.keys(o)) if (typeof o[k] === 'number' && k !== 'tier') sums[k] = (sums[k] || 0) + o[k]; }, sets = {};
+  for (const slot of WORN) { const it = ITEM(eq[slot]); if (!it) continue; add(it); if (it.set) sets[it.set] = (sets[it.set] || 0) + 1; }
   const w = WEAPONS[hand]; if (w) add(w, FROM_HAND);
   for (const [id, n] of Object.entries(sets)) { if (n >= 2) add(SETS[id].two); if (n >= 4) add(SETS[id].four); }
+  return sums;
+}
+// what would change in all his gifts, a set's own counted, with this in that place instead of what is there: { def: 2, lck: -1 }
+export function change(slot, id) {
+  const e = G.save.eq, eq = { ...e, [slot]: id }, o = slot === 'ring1' ? 'ring2' : slot === 'ring2' ? 'ring1' : null; if (o && id && e[o] === id) eq[o] = e[slot];
+  const h = inHand(), a = total(e, h), b = total(eq, h), d = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const v = Math.round(((b[k] || 0) - (a[k] || 0)) * 100) / 100; if (v) d[k] = v; }
+  return d;
 }
 export const gift = (k) => {
   const s = G.save; if (!s || !s.eq) return 0; const hand = inHand(); let ch = wornNow[WORN.length] !== s || wornNow[WORN.length + 1] !== hand;
   for (let i = 0; i < WORN.length && !ch; i++) if (wornNow[i] !== s.eq[WORN[i]]) ch = true;
-  if (ch) { for (let i = 0; i < WORN.length; i++) wornNow[i] = s.eq[WORN[i]]; wornNow[WORN.length] = s; wornNow[WORN.length + 1] = hand; resum(s, hand); }
+  if (ch) { for (let i = 0; i < WORN.length; i++) wornNow[i] = s.eq[WORN[i]]; wornNow[WORN.length] = s; wornNow[WORN.length + 1] = hand; sums = total(s.eq, hand); }
   return sums[k] || 0;
 };
 export const setCount = (id) => { const s = G.save; let n = 0; for (const slot of WORN) { const it = ITEM(s.eq[slot]); if (it && it.set === id) n++; } return n; };

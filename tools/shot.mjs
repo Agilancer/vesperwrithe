@@ -1,6 +1,6 @@
 // Headless playtest: node tools/shot.mjs "<query>" <out-prefix> "<script>" [w] [h]   (PORT=<n> for a server other than 8410)
 // DPR=3 in the environment renders at a phone's device-pixel ratio (the game's scales follow it).
-// script steps, space separated: wait:N (ticks) down:Action up:Action tap:Action shot eval:<js>   (actions: left right up down jump attack dash menu spell potion)
+// script steps, space separated: wait:N (ticks) down:Action up:Action tap:Action key:Code (KeyE, PageUp) shot eval:<js>   (actions: left right up down jump attack dash menu spell potion)
 // real fingers (with touch=1 in the query): tdown:Button tup:Button ttap:Button (jump attack attack2 dash spell potion menu), dpad:way
 // (left right up down upleft upright downleft downright) dpad:off, stick:dx,dy (CSS px from the pad's middle) stick:off,
 // tapat:x,y (logical pixels, for the pause book), drag:x,y>x,y (a finger carried across, logical pixels: the touch
@@ -31,6 +31,7 @@ for (const st of script.split(/\s+/).filter(Boolean)) {
   const [cmd, ...rest] = st.split(':'), arg = rest.join(':');
   if (cmd === 'wait') await page.evaluate((k) => window.__game.step(k), +arg);
   else if (cmd === 'down') await page.keyboard.down(KEY[arg]); else if (cmd === 'up') await page.keyboard.up(KEY[arg]);
+  else if (cmd === 'key') { await page.keyboard.down(arg); await tick(2); await page.keyboard.up(arg); await tick(1); }   // any key by its code: key:KeyE
   else if (cmd === 'tap') { await page.keyboard.down(KEY[arg]); await page.evaluate(() => window.__game.step(2)); await page.keyboard.up(KEY[arg]); await page.evaluate(() => window.__game.step(1)); }
   else if (cmd === 'tdown') { const [x, y] = await centre(arg); await put(arg, x, y); }
   else if (cmd === 'tup') await lift(arg);
