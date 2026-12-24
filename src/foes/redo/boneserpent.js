@@ -9,8 +9,8 @@ import { pays, open } from '../_beats.js';
 import { pbox } from '../_dead.js';
 import { goes, sgn } from './_own.js';
 const N = 9, GAP = 6.6, SKULL = [-10, -14, 24, 16], OLD = ['#49253e', '#79494e', '#a87c5d', '#d1b17b'], ST = 40;
-// how each comes to rest: which picture (LAY: tipped, on its back; or still upright), how far its middle is off the floor there, and how far it slid (px a tick)
-const LAY = [0, 1, -1, 0, 5, 3, -1, 8, 6, 0], REST = [2, 1, 6, 4, 2, 2, 4, 1, 0, -2], SLIDE = [0, 0.16, -0.1, 0.2, -0.24, 0.06, -0.2, 0.12, -0.26, -0.1];
+// how each comes to rest: which picture (LAY: tipped, or on its back), how far its middle is off the floor there, and how far it slid (px a tick)
+const LAY = [0, 1, 0, 1, 4, 3, 4, 7, 6, 0], REST = [2, 1, -2, 1, 0, -3, 0, -1, -3, -2], SLIDE = [0, 0, 0.14, 0.3, 0.4, 0.46, 0.6, 0.62, 0.6, 0.76];
 const BONE = (k) => (k === N ? 'tail' : k < 4 ? 'va' : k < 7 ? 'vb' : 'vc');
 // where its bones lie in a shape, from the skull back: [ahead, up] from the skull's middle, one GAP apart along the line
 const line = (...P) => { const out = []; let i = 0, x = P[0][0], y = P[0][1]; for (let k = 0; k < N; k++) { let left = GAP; while (i < P.length - 1) { const d = Math.hypot(P[i + 1][0] - x, P[i + 1][1] - y); if (d >= left) { x += ((P[i + 1][0] - x) / d) * left; y += ((P[i + 1][1] - y) / d) * left; break; } left -= d; i++; [x, y] = P[i]; } out.push([x, y]); } return out; };
@@ -63,7 +63,7 @@ export default {
   // the string is cut: every bone of it falls where it is, and lies there
   die(e, F) { F.releaseToken(e); F.sfx('groan'); e.box = null; e.dv = new Float32Array(N + 1); e.df = []; e.tm = 0; e.at = 0; for (let k = 0; k <= N; k++) { const x = k ? e.b[k * 2 - 2] : e.x, y = k ? e.b[k * 2 - 1] : e.y; e.dv[k] = -1.4 - (k % 3) * 0.5; e.df.push(F.floorAt(x, y - 6, y + 460)); } e.hx = e.face > 0 ? 0 : Math.PI; return true; },
   dieThink(e, F) {
-    e.tm++; for (let k = 0; k <= N; k++) { const f = e.df[k], g = f === null ? 1e9 : f - REST[k], y = k ? e.b[k * 2 - 1] : e.y; if (e.tm < k || e.dv[k] === 99) continue; if (k) e.b[k * 2 - 2] += SLIDE[k]; e.dv[k] = Math.min(6, e.dv[k] + 0.3); let ny = y + e.dv[k]; if (ny >= g && e.dv[k] > 0) { ny = g; if (e.dv[k] > 2.4) { e.dv[k] *= -0.28; if (F.seen(e, 20) && (k % 4) === 0) { F.sfx(k ? 'knock' : 'thud'); F.spawnFx('dust', k ? e.b[k * 2 - 2] : e.x, g); } } else e.dv[k] = 99; } if (k) e.b[k * 2 - 1] = ny; else e.y = ny; }
+    e.tm++; for (let k = 0; k <= N; k++) { const f = e.df[k], g = f === null ? 1e9 : f - REST[k], y = k ? e.b[k * 2 - 1] : e.y; if (e.tm < k || e.dv[k] === 99) continue; if (k) e.b[k * 2 - 2] -= e.face * SLIDE[k]; e.dv[k] = Math.min(6, e.dv[k] + 0.3); let ny = y + e.dv[k]; if (ny >= g && e.dv[k] > 0) { ny = g; if (e.dv[k] > 2.4) { e.dv[k] *= -0.28; if (F.seen(e, 20) && (k % 4) === 0) { F.sfx(k ? 'knock' : 'thud'); F.spawnFx('dust', k ? e.b[k * 2 - 2] : e.x, g); } } else e.dv[k] = 99; } if (k) e.b[k * 2 - 1] = ny; else e.y = ny; }
     if (e.tm > 120 || (e.df[0] === null && e.y > F.G.rh + 40)) F.gone(e);
   },
   draw(ctx, e, sx, sy, F) {
@@ -73,9 +73,9 @@ export default {
     const hood = !e.dying && s === 'rear' && e.tm > 5, bone = (k) => { const i = k * 2 - 2, x = e.b[i], y = e.b[i + 1], nx = k > 1 ? e.b[i - 2] : e.x, ny = k > 1 ? e.b[i - 1] : e.y;
       if (e.dying && e.dv[k] === 99) { if (LAY[k] >= 0 && k < N) still('lay', LAY[k], x, y, k & 1); else put(BONE(k), x, y, e.face > 0 ? 0 : Math.PI); return; }
       if (hood && k < 5) { put(HOOD[k], x, y, -Math.PI / 2); return; } put(BONE(k), x, y, way(x, y, nx, ny) + (e.dying ? e.tm * 0.05 * (k & 1 ? 1 : -1) : 0)); };
-    for (let k = N; k >= 1; k--) bone(k); if (hood) for (let k = 4; k >= 1; k--) { const i = k * 2 - 2; put('hs', e.b[i], e.b[i + 1], way(e.b[i], e.b[i + 1], k > 1 ? e.b[i - 2] : e.x - e.face * 4, k > 1 ? e.b[i - 1] : e.y - 2)); }
     const ha = e.fj > 4 && !e.dying ? e.hx - e.face * 0.45 : s === 'rear' ? e.hx + e.face * 0.3 : e.hx;
-    if (/^(rush|lash|plunge)$/.test(s) && e.tm > 2 && !e.dying) put('gust', sx + ox, sy + oy, ha);
+    if (/^(rush|lash|plunge)$/.test(s) && e.tm > 2 && !e.dying) put('gust', sx + ox, sy + oy, ha);   // (behind all of it)
+    for (let k = N; k >= 1; k--) bone(k); if (hood) for (let k = 4; k >= 1; k--) { const i = k * 2 - 2; put('hs', e.b[i], e.b[i + 1], way(e.b[i], e.b[i + 1], k > 1 ? e.b[i - 2] : e.x - e.face * 4, k > 1 ? e.b[i - 1] : e.y - 2)); }
     put(e.dying ? 'dead' : e.fj > 0 || /^(rush|coil|coil2|plunge|lash)$/.test(s) ? 'bite' : s === 'rear' && e.tm & 4 ? 'rap' : 'head', sx + ox, sy + oy, ha);
     if (s === 'guard' && !e.dying) for (const k of OVER) bone(k);   // the ribs that lie over its brow and its snout
   },

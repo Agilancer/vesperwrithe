@@ -23,7 +23,7 @@ export default own('claygolem', {
   stamp(e, F) {
     if (e.y < e.mky - 8) e.dropT = F.G.tick + 1;   // past any ledge over the mark: it comes down on the floor he stands on
     if (e.vy > 0 && !e.hd && F.strike(e, [-16, -40, 32, 40])) e.hd = true;
-    if (e.ground && e.tm > 4) { F.releaseToken(e); if (!e.hd && F.strike(e, [-58, -14, 116, 14], Math.ceil(F.st(e).atk * 0.8))) e.hd = true; for (const d of [-44, -24, 24, 44]) F.spawnFx('dust', e.x + d, e.y); F.shake(6); F.sfx('slam'); play(e, F, 'spent'); }
+    if (e.ground && e.tm > 4) { F.releaseToken(e); if (!e.hd && F.strike(e, [-58, -14, 116, 14], Math.ceil(F.st(e).atk * 0.8))) e.hd = true; for (const d of [-52, -26, 26, 52]) F.spawnFx('dust', e.x + d, e.y); F.shake(6); F.sfx('slam'); play(e, F, 'spent'); }
   },
   spent(e, F) { if (e.tm > 54) rest(e, F, F.irnd(40, 64)); },
   slam(e, F) { if (F.done(e)) rest(e, F, F.irnd(64, 88)); },

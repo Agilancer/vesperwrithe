@@ -1,7 +1,7 @@
 // The Bell Automaton, remade: a church bell that got down and walks. Green has run down the bronze from its crown, a band of cast work goes round its
 // waist, there is a slot in it with something red looking out, and three steel legs under the lip; the clapper hangs between them like a tongue.
 import { clay, egg, ball, bar, box, ring, join, cut, lathe3, STUFF, PAL, INK, bakeTable, casts, S, TAU, lerp, clamp, turn3, go, mul, stride, frame3, limb } from '../small/_small.mjs';
-import { swoosh } from '../small/_dead.mjs';
+import { whip } from '../small/_dead.mjs';
 const { ENV, FOES_GARRISON: G, FOES_ELEMENTS: FE, HERO } = PAL, BR = G.brass, ST = G.steel, VG = G.teal, EY = G.ember, IR = G.black, RM = [BR, ST, VG, EY, IR];
 export const K = { w: 14, h: 64, back: -80 };
 const PROF = [[0, 16], [-1.6, 16.2], [-3.4, 14.8], [-8, 12.6], [-15, 11.2], [-25, 10.2], [-30, 8.6], [-33.4, 5], [-34.2, 2]], OUT = lathe3(PROF, 1), IN = lathe3([[2, 14.6], [-3, 12.6], [-9, 10.4], [-15, 9], [-24, 7.6], [-26, 3]], 1);
@@ -32,11 +32,10 @@ export const paint = (st, f, p) => {
   // the crown it hung by: two loops and the pin through them
   const cr = T.p([0, -34, 0]); c.body({ f: join(0.4, ring([0, -3.6, 0], 4, 1.35, [0, 0, 90]), ring([0, -3.2, 0], 3.4, 1.2, [90, 0, 90]), egg([0, 0.4, 0], [4.6, 1.8, 4.6])), at: cr, M: T.M, mid: [0, -2.6, 0], r: 8, R: BR, d: 0, lo: 0, th: STUFF.metal, id: 34, ramps: RM });
   if (!p.tuck) { leg(1); leg(0); }
-  if (p.cut) swoosh(c, [p.cut[0], p.cut[1], 20], p.cut[2], p.cut[3], p.cut[4], 4.4, [HERO.smear[3], HERO.smear[2], HERO.smear[1]], true);
   for (const [x, y, r] of p.bits || []) c.body({ f: ball([0, 0, 0], r), at: [x, -y, 16], mid: [0, 0, 0], r: r + 1, R: BR, d: 0, th: STUFF.metal, id: 60, ramps: RM });
-  const { box: b } = c.bake(); return { lies: p.lies, body: p.lies ? undefined : [Math.max(-15, b[0]), Math.max(-58, b[1]), 30, 54], keep: (q) => q === EY[4] || q === EY[5] };
+  const { box: b } = c.bake(); return { after: p.cut && whip(st, [o[0], o[1]], L + 1, 90 - (p.cl || 0) + p.cut, 90 - (p.cl || 0) + 13, [HERO.smear[3], HERO.smear[2], HERO.smear[1]]), lies: p.lies, body: p.lies ? undefined : [Math.max(-15, b[0]), Math.max(-58, b[1]), 30, 54], keep: (q) => q === EY[4] || q === EY[5] };
 };
-const gait = (i) => { const t = i / 6, a = [0, 1, 2].map((k) => stride(t + k / 3, 6.7, 5, 0.667)); return { up: 17 + (i & 1) * 0.9, f: [[14 + a[0][0], a[0][1]], [-13 + a[1][0], a[1][1]], [2 + a[2][0], a[2][1]]], cl: S((i / 6) * TAU) * 14, tl: [0, S((i / 6) * TAU) * 2, 6] }; };
+const gait = (i) => { const t = i / 6, a = [0, 1, 2].map((k) => { const v = stride(t + k / 3, 6.7, 5, 0.667); return [v[0], -v[1]]; }); return { up: 17 + (i & 1) * 0.9, f: [[14 + a[0][0], a[0][1]], [-13 + a[1][0], a[1][1]], [2 + a[2][0], a[2][1]]], cl: S((i / 6) * TAU) * 14, tl: [0, S((i / 6) * TAU) * 2, 6] }; };
 const WIDE = [[17, 0], [-18, 0], [2, 0]];
 const wave = (tn, o = {}) => ({ up: 16.4, f: WIDE, tl: [0, tn, 6], ...o });
 const TABLE = {
@@ -49,7 +48,7 @@ const TABLE = {
   toll: { sfx: { 0: 'jump' }, keys: [[10, { up: 20, f: [[9, 6, 10, 50], [-9, 6, 10, 50], [2, 7, -10, 50]], cl: 0, ey: 2 }], [60, { up: 15, f: [[17, 9, 10, -20], [-17, 9, 10, -20], [6, 12, -12, 0]], cl: 0, cr: -4, ey: 2 }]] },
   spent: { loop: true, sfx: {}, keys: [[13, { up: 4.4, f: [[23, 0], [-24, 0], [6, 0]], tl: [0, 5, 6], cl: 0, cr: -14, ey: 0.4 }], [13, { up: 4, f: [[23, 0], [-24, 0], [6, 0]], tl: [0, -4, 6], cl: 0, cr: -14, ey: 0.4 }]] },
   // new: up on its back legs with its mouth to him, the clapper drawn away behind; then it is thrown out on the end of its rod
-  lick: { tell: [1, 'heavy', 34, [8, -28, 10, 10]], sfx: { 0: 'creak', 3: 'swingHeavy' }, hit: { 3: [6, -40, 34, 30], 4: [6, -34, 36, 28] }, keys: [[7, { up: 18, f: WIDE, tl: [0, -12, 6], cl: -20 }], [17, { up: 21, f: [[12, 7, 10, 30], [-15, 0], [0, 0]], tl: [0, -40, 6], cl: 10, cr: -3, ey: 2 }], [17, { up: 21, f: [[12, 8, 10, 30], [-15, 0], [0, 0]], tl: [0, -43, 6], cl: 4, cr: -3, ey: 2 }], [3, { up: 19, f: [[14, 2, 10, 10], [-15, 0], [1, 0]], tl: [0, -26, 6], cl: 62, cr: 13, ey: 2, cut: [-7, -35, 36, 92, 36] }], [7, { up: 18, f: WIDE, tl: [0, -16, 6], cl: 58, cr: 12, ey: 2 }], [8, { up: 16, f: WIDE, tl: [0, -4, 6], cl: 24, cr: 2 }], [14, { up: 15.4, f: WIDE, cl: -10 }]] },
+  lick: { tell: [1, 'heavy', 34, [8, -28, 10, 10]], sfx: { 0: 'creak', 3: 'swingHeavy' }, hit: { 3: [6, -40, 34, 30], 4: [6, -34, 36, 28] }, keys: [[7, { up: 18, f: WIDE, tl: [0, -12, 6], cl: -20 }], [17, { up: 21, f: [[12, 7, 10, 30], [-15, 0], [0, 0]], tl: [0, -40, 6], cl: 10, cr: -3, ey: 2 }], [17, { up: 21, f: [[12, 8, 10, 30], [-15, 0], [0, 0]], tl: [0, -43, 6], cl: 4, cr: -3, ey: 2 }], [3, { up: 19, f: [[14, 2, 10, 10], [-15, 0], [1, 0]], tl: [0, -26, 6], cl: 62, cr: 13, ey: 2, cut: 44 }], [7, { up: 18, f: WIDE, tl: [0, -16, 6], cl: 58, cr: 12, ey: 2 }], [8, { up: 16, f: WIDE, tl: [0, -4, 6], cl: 24, cr: 2 }], [14, { up: 15.4, f: WIDE, cl: -10 }]] },
   // it sits down, mouth to the floor, and the slot is shut
   guard: { sfx: { 0: 'clank' }, keys: [[4, { up: 9, f: [[14, 0], [-14, 0], [3, 0]], cl: 0, cr: -12 }], [14, { up: 0.4, tuck: 1, lid: 1, tl: [0, 0, 4] }], [14, { up: 0.4, tuck: 1, lid: 1, tl: [0, 0, 4] }], [5, { up: 9, f: [[14, 0], [-14, 0], [3, 0]], cl: 0, cr: -12 }]] },
   jolt: { sfx: { 0: 'clang' }, keys: [[4, { x: -2, up: 0.8, tuck: 1, lid: 1, tl: [0, -7, 4], bits: [[17, 30, 1.2]] }], [5, { up: 0.4, tuck: 1, lid: 1, tl: [0, 3, 4] }], [5, { up: 8, f: [[14, 0], [-14, 0], [3, 0]], cl: 6, cr: -12 }]] },
