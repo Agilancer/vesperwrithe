@@ -133,6 +133,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `gins`, and `grid(r, K)` for a change to its floors. `garrison()` (`src/garrison.js`) fills only a room with no line. `node tools/check_muster.mjs [area]` must report 0 faults
   (nobody in his face at any way in, no big room empty or with one, two to four kinds, no copied neighbours, everyone standing where his kind can). See a room as letters with
   `node tools/room_map.mjs <room>`. A change to a room's grid is baked again (`bake_rooms`, `bake_stairs --write`).
+  The main way must jump: `node tools/room_flow.mjs [area]` (a leap on the road he would take in at least a third of an area's fighting rooms) must report 0 faults.
+  A gap is never cut under a painted pier, hearth, shelf or candle: look at the baked room. What was changed and why: `docs/GAMEPLAY_OVERHAUL.md`.
 - **The gins** (`src/gins.js`, its header lists the kinds and their numbers; `src/gindefs.js` what they are; pictures `tools/art/packs/gins.mjs`, `node tools/bake_packs.mjs gins`): what moves by itself, to
   ride (`lift swing wheel scale slab pane bounce`), to mind (`bob jet spikes stakes press darts roll`), to be moved by (`belt draught gust`) and to use (`drop`: cut a lamp down on them). Each area owns one.
   `node tools/check_gins.mjs` must report 0 faults, and `node tools/check_rides.mjs [area|room] [-v]` (every ride leapt at with his own body, no browser: can he get on it, and where does it let him off); ride one with `node tools/gin_room.mjs <room> <out.png> "<route>"`.

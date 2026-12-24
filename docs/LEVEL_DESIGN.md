@@ -4,6 +4,9 @@ What the area rework builds to. Distilled from a study of the Igavania castles (
 and three DS games) and of the platformer-design literature (sources at the foot). The Marble Cloister
 (`src/areas/cloister.js`) is the worked example; the look to match is the Grand Entrance and the Library.
 
+What happens in a room (who stands where, what moves, how its way jumps, what a good fight is) follows `docs/GAMEPLAY_BIBLE.md`, which came after
+this and wins where the two differ.
+
 ## Rooms
 * **One purpose a room**, written in its comment before it is drawn: arrive, teach, develop, twist, test, rest, hub,
   reward, set piece. One set piece a room gives it its identity (a fountain, a yew, a tomb, a bell frame).
