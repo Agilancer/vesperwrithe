@@ -264,7 +264,7 @@ function cue(ctx, x, y, t, big = 0) {   // the house's glint star (foes.js star)
 
 export default {
   area: 'road', id: 'road', atlas: MAN, name: 'The Sexton of the Vesper Road',
-  hp: 640, atk: 12, def: 0, xp: 60, gold: [4, 8], w: 15, h: 120, armour: true, touch: 0, weak: ['holy'], bits: EARTH,
+  hp: 800, atk: 12, def: 0, xp: 60, gold: [4, 8], w: 15, h: 120, armour: true, touch: 0, weak: ['holy'], bits: EARTH,
   field: { room: 'road', x0: 18, x1: 44, x: 31.5, y: 23 },
 
   init(e, F) {

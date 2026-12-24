@@ -24,11 +24,13 @@ import { drawFoundry } from './foundryair.js';
 import { drawGlass } from './glassair.js';
 import { drawBeasts } from './beastair.js';
 import { drawFlora } from './leafair.js';
+import { drawArms } from './armsair.js';
 import { drawCitySky, drawCityFar, drawCityAir } from './cityair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoot, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
-import { makePlayer, updatePlayer, drawPlayer, drawStairMark, hbox } from './player.js';
+import { makePlayer, updatePlayer, drawPlayer, drawStairMark, hbox, attackBox } from './player.js';
 import { drawFoesFront } from './foes.js';
+import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
 import { text } from './font.js';
@@ -36,7 +38,7 @@ import { AREA } from './castle.js';
 import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, updateTouchEdit, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
-import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft } from './audio.js';
+import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft, scenSongNext, dealScenSong } from './audio.js';
 import { makeTitle } from './title.js';
 import { applySecret } from './secrets.js';
 import { ALL_IDS } from './gear.js';
@@ -49,7 +51,7 @@ import { watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js'
 import { filmTick, filmCamera, drawFilm, filmOut, drawOut } from './cine.js';   // a scene: who says what, and the camera on it
 import { throneWatch } from './throne.js';   // Velscour: the talk on his throne, between his bodies, and when time stops
 import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
-import { castlePlay, castleEnter, castleWatch, drawCastle, drawCastleTalk } from './castlescenes.js';   // whom he meets in the castle, and what is said (src/scenes/)
+import { castlePlay, castleEnter, castleWatch, drawCastle, drawCastleFront, drawCastleTalk } from './castlescenes.js';   // whom he meets in the castle, and what is said (src/scenes/)
 import { keepEnter, keepWatch, drawKeepGate, drawKeepFront } from './keepgate.js';   // the castle's own gate: its portcullis, and the scene before it
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
@@ -131,17 +133,19 @@ function arriveArea() {
   if (r.kind === 'boss' || (G.boss && !G.boss.dead)) { musicPrefetch(bossTrack(r)); musicPreload('victory'); }
 }
 // What plays, chosen every tick: the death cue while he lies dead, a boss's theme while one is awake, the victory cue the
-// moment one falls (the fight's music is cut, not faded), the ambush theme while a scenario holds the doors, the shop's
+// moment one falls (the fight's music is cut, not faded), one of the scenarios' ten songs while a scenario holds the doors, the shop's
 // at a counter, and otherwise the area's. A change of area fades the old track out and brings the new one up; the
 // victory cue hands back to the area's theme by a crossfade begun under its last chord (src/audio.js).
 const XF_AT = 1.6, XF = 3.6;   // the crossfade starts this many seconds before the cue ends, and takes this long
-let wasFighting = false, victory = 0, pick = null;
+let wasFighting = false, victory = 0, pick = null, scenSong = null, scenAsked = null;   // (scenSong: the one dealt to the scenario now running)
 function score() {
+  if (!G.lock) scenSong = null;
   const r = G.room, p = G.player; if (!r) return;
+  if (G.scen && G.scen.phase === 'wait' && scenAsked !== G.scen) { scenAsked = G.scen; musicPrefetch(scenSongNext()); }   // one is about to spring: its song is fetched
   const f = fighting(); if (wasFighting && !f && G.boss && (G.boss.dead || G.boss.state === 'death')) victory = G.tick || 1; wasFighting = f;
   if (f || (p && p.dead)) victory = 0;
   else if (victory) { const left = musicLeft('victory'); if ((left !== null && left < XF_AT) || musicDone() || G.tick - victory > 60 * 22) { victory = 0; musicRelease('victory'); } }   // (22 s: it never came)
-  const next = G.ending && G.ending.st !== 'close' ? 'credits' : p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? 'miniboss' : G.shop ? 'shop' : roomTrack(r);
+  const next = G.ending && G.ending.st !== 'close' ? 'credits' : p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? (scenSong ||= dealScenSong()) : G.shop ? 'shop' : roomTrack(r);
   music(next, pick === 'victory' && next !== 'gameover' ? { xfade: XF } : undefined); pick = next;
 }
 function goRoom(id, x, y, face) {
@@ -254,13 +258,13 @@ function update() {
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
   { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
   { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
-  updatePlayer();
+  stepGins(); updatePlayer();   // (what he stands on moves first, and takes him with it)
   if(G.boss?.bounds&&fighting()){
     const [left,right]=G.boss.bounds,p=G.player;
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen();
+  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openChart(G.wantWarp); G.wantWarp = null; return; }
@@ -362,6 +366,7 @@ function paint(bare) {
   drawGlass(w, cx, cy, drawPlayer);   // the Gallery of Mirrors' glasses, and who is in them (src/glassair.js)
   drawBeasts(w, cx, cy);           // the Menagerie's beasts, behind their bars (src/beastair.js)
   drawFlora(w, cx, cy);            // the Conservatory's flowers, its engine, and what flies about in it (src/leafair.js)
+  drawArms(w, cx, cy);             // the light on the Armoury's blades as he goes by them (src/armsair.js)
   drawPendulum(w, cx, cy, LODGE_CLOCK);       // the clock where he wakes: over the pool, so candlelight never hides it
   drawDecals(w, G.wallDecals, cx, cy);
   animateRoom(w,cx,cy);
@@ -378,6 +383,7 @@ function paint(bare) {
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   showSet(w,G,cx,cy);
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
+  drawGins(w, cx, cy);             // what moves in the room by itself, and carries him (src/gins.js)
   drawProps(w, cx, cy);
   drawKeepGate(w, cx, cy);         // the castle's gate: its grate, and the ear it listens with (src/keepgate.js)
   drawCastle(w, cx, cy);           // whoever stands in this room to be met, and what the projector shows (src/castlescenes.js)
@@ -390,7 +396,8 @@ function paint(bare) {
   drawDrops(w, cx, cy);
   const him = !G.hideHim;   // (left out of the picture the old room is kept as while the view goes to the next: snapWorld)
   if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
-  if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
+  if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy + ((film && G.player && G.player.pose && G.player.pose.up) || 0)); drawCastleFront(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
+  drawGinsFront(w, cx, cy);        // and what of it can hurt him, never hidden behind him
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
   if (film && film.o.top) film.o.top(w, cx, cy, film);       // and before him
@@ -436,6 +443,7 @@ function loop(now) {
 function start(slot = 0, fresh = false, name = '', told = false) {   // a journey: the slot it is kept in, new or taken up again, and its name
   useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
   const secret = fresh ? applySecret(G.save, name) : null;   // a name that starts the journey otherwise (src/secrets.js)
+  if (Q.get('scene') && Q.get('seen')) for (const k of Q.get('seen').split(',')) (G.save.loreSeen = G.save.loreSeen || {})['sc_' + k] = 1;   // (seen=r_death,...: as if he had been through those already)
   const tried = castlePlay(told, Q.get('scene'), Q.get('from') === '-1' ? -1 : 1);   // the castle's scenes are in a journey begun or taken up at the title; or one of them on its own
   unlock(); resize(); if (tried) goRoom(tried.room, tried.x, tried.y, tried.face); else if (Q.get('room') && ROOMS[Q.get('room')]) goRoom(Q.get('room')); else if (secret && secret.room) warpTo(secret.room); else goRoom(G.save.room, G.save.px, G.save.py);   // a journey resumes where he last stood
   if (Q.get('arena')) { const r = testArena(Q.get('arena')); if (r) goRoom(r.id); }   // a boss's arena on its own, for trying it

@@ -4,6 +4,11 @@ The owner's order (21 December 2026): the flat landmark statues are to be overha
 facing like a giant statue", and "the VELSCOUR 'V' is on stuff throughout the game ... banners, shields on guys like
 this, etc. cause this is VELSCOUR's castle".
 
+> **There is a new V** (the owner's order, 23 December 2026): two horned blades that meet, made after the V of the `bm` repository's interiors.
+> The title screen bears it. Everything else in the game still bears the old one described below, until its area is changed:
+> [the handoff](VELSCOUR_V_HANDOFF.md) says how, with examples, and `node tools/v_marks.mjs` lists what is left. Rules 4 to 10 below hold
+> for both; 1 to 3 (the shape, the sizes, the colours) are the old V's, and the handoff has the new one's.
+
 ## Where the mark comes from
 
 The V is the one in the owner's other games (public repositories `Agilancer/velscour` and `Agilancer/bm`):

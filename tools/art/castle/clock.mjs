@@ -279,7 +279,25 @@ const wornOut = (r) => { const B = room(r), K = B.K, P = B.P; const xs = [16, 21
   Z.stood(K, 'g60', 306, f, { tone: 'dim', z: 2 }); Z.stood(K, 'g32', 436 + 40, f, { tone: 'dim', z: 8 }); Z.stood(K, 'g24', 540, f, { tone: 'lit', z: 10 }); for (const [k, x] of [['g16', 842], ['g32', 1186]]) Z.stood(K, k, x, f); Z.spareHand(K, 166, f, 160, 14, { w: 11 }); Z.press(K, 700, 800, f, 112, 3, (y, a, b, n) => { for (let i = 0; i < 4; i++) if ((i + n * 2) % 5) can(K, a + 8 + i * 22, y, 4); }); window_(B, 112, 256, 70, 180); window_(B, 972, 256, 74, 184); S.longcase(K, 1118, f, 90, { hr: 4, mn: 12 }); 
   dado(K, 16, 198, f, 46); B.torch(410, 212, { z: 40 }).torch(870, 212, { z: 40 }); lamp(B, 210, 150, 60, { z: 40, k: 1.5 }); lamp(B, 1160, 150, 32); cool(B, 640, 320, { r: 150, k: 1.1 }); dusk(B, [[32, 96]]); B.back(); return end(B, { motes: [[220, 600, 60, 340, 10]], drips: [[560, 60, f]] }); };
 
-const R = { clock_6x: goingTrain, clock_6u: bellChamber, clock_77: dialGallery, clock_75: pendulumPit, clock_6q: bearingFurnace, clock_6r: towerDoor, clock_sump: sump, clock_6s: lowerStair, clock_6t: upperStair, clock_6v: weightWell, clock_6w: weightsPit, clock_6y: strikingTrain, clock_6z: governorRoom, clock_70: windingRoom, clock_71: counterWell, clock_72: regulatorsHall, clock_73: carillon, clock_74: motionWorks, clock_76: clockmaker,
+// ---------------------------------------------------------------- 78  the Knight's Hour, the Pendulum Knight's: the great dial over him with the night behind it, the works that drive it in a bay each side, his men of bronze by the weight's well
+// (what goes there is his own: two pendulums at 440 and 840, three wheels and the driving weight down the middle: src/bosses/clock.js)
+const knightsHour = (r) => { const B = room(r), K = B.K, P = B.P, F0 = 768, cx = 640, cy = 226, R = 172; free(B);
+  for (const [a, b] of [[16, 216], [216, 408], [872, 1064], [1064, 1264]]) { ribs(K, a, b, 130, 88, { foot: 474 }); ribs(K, a, b, 566, 62, { foot: F0 }); } ribs(K, 408, 872, 600, 88, { foot: F0 });
+  for (const [a, b, y0] of [[228, 396, 508], [884, 1052, 508], [420, 860, 522]]) deep(B, a, b, y0, F0 - 1, { p: b - a > 300 ? 0.42 : 0.62 }); course(K, 16, 1264, 480);
+  for (const x of [216, 1064]) { pier(K, x, 60, 474, { w: 20 }); pier(K, x, 496, F0, { w: 20 }); } for (const x of [408, 872]) pier(K, x, 60, F0, { w: 26 });
+  Z.backDial(K, cx, cy, R, { z: -4 }); for (const [y, r1, k] of [[cy, 380, 1.5], [430, 300, 0.9], [650, 260, 0.6]]) P.lamps.push({ x: cx - 10, y, z: 120, r: r1, k, key: 3, free: 1, in: [32, F0 + 8] }); go(B, ['hand', cx, cy, 150, 9, 1], ['hand', cx, cy, 102, 12, 0]);
+  // what the weight runs down between: two rails with the hours of its run cut on them, and the sand it would land in
+  Z.stay(K, 596, 470, F0, [500, 734], { w: 12, z: 2 }); Z.stay(K, 684, 470, F0, [500, 734], { w: 12, z: 2 }); for (let i = 0; i < 12; i++) for (const s of [-1, 1]) K.slab(quad(cx + s * 44 - (s > 0 ? 9 : 5), 520 + i * 18, i % 3 ? 9 : 14, 3), Q.BRASSL, { z: 8, bev: 1 }); Z.sandbox(K, 588, 692, F0, 26, 10);
+  // the going work in the west bay, the striking work in the east: each its own train, back in the dark
+  const T1 = chainOf(312, 622, 'g60', [['g24', -34, -1], ['g16', 30, -1], ['g32', -96, 1]], { d: 1 }), T2 = chainOf(968, 622, 'g60', [['g24', -34, 1], ['g16', 30, 1], ['g32', -96, -1]], { d: -1 }); stays(K, T1, 508, F0); stays(K, T2, 508, F0); go(B, T1, T2);
+  Z.bed(K, 232, 392, 734, F0, [250, 312, 374]); Z.bed(K, 888, 1048, 734, F0, [906, 968, 1030]);
+  // the outer bays: a light each, and what the clock is kept with
+  window_(B, 116, 424, 78, 230); window_(B, 1164, 424, 78, 230); go(B, Z.regulator(K, 66, F0, 164, { hr: 11, mn: 57 }), Z.regulator(K, 1214, F0, 164, { hr: 11, mn: 57 })); Z.casting(K, 130, F0, 'XI', 60); Z.casting(K, 186, F0, 'V', 44); Z.casting(K, 1150, F0, 'XII', 60); can(K, 1096, F0);
+  for (const [a, b] of [[230, 396], [884, 1050]]) dado(K, a, b, 474, 46);
+  for (const x of [216, 1064]) B.torch(x, 640, { z: 40 }).torch(x, 300, { z: 40 }); for (const x of [408, 872]) B.torch(x, 600, { z: 44 });
+  dusk(B, [[32, 110], [500, 560]]); B.back(); for (const [x, face] of [[512, 1], [768, -1]]) jackman(P, x, F0, { face, H: 104, R: [E.bronze[0], ...E.bronze.slice(0, -1)], plinth: { h: 58, R: E.hall.slice(0, -1), vee: false } }); cloths(P, [[312, 200, 50, 164], [968, 200, 50, 164]]); return end(B, { motes: [[470, 810, 60, 740, 26]], beams: [[700, 110, F0, 120, 3]] }); };
+
+const R = { clock_78: knightsHour, clock_6x: goingTrain, clock_6u: bellChamber, clock_77: dialGallery, clock_75: pendulumPit, clock_6q: bearingFurnace, clock_6r: towerDoor, clock_sump: sump, clock_6s: lowerStair, clock_6t: upperStair, clock_6v: weightWell, clock_6w: weightsPit, clock_6y: strikingTrain, clock_6z: governorRoom, clock_70: windingRoom, clock_71: counterWell, clock_72: regulatorsHall, clock_73: carillon, clock_74: motionWorks, clock_76: clockmaker,
   clock_cp: midFont, clock_cq: calmFont, clock_cn: ringA, clock_co: ringB, clock_ah: springCell, clock_79: dialCell, clock_cr: toyRoom, clock_ct: handbells, clock_cs: gaoledClock, clock_a8: wornOut };
 export const has = (r) => !!R[r.id];
 export const paint = (r) => R[r.id](r);

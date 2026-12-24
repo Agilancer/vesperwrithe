@@ -1,3 +1,7 @@
+> **Changed since (23 December 2026):** the `miniboss` track (Steel Behind the Altar) is out of the game. Scenarios play ten songs of
+> their own, dealt at random with none repeated till all have been heard: `SCEN_SONGS` and `dealScenSong` in `src/audio.js`.
+> Every mention of `miniboss` below is history.
+
 # Claude Code Instructions — Importing the Vesperwrithe Soundtrack
 
 This package adds the complete 45-track original soundtrack — a dedicated 1-to-1 theme for all 33 playable areas plus all 12 system, boss, and ending cues — (including dedicated themes for Bellmourn, The Gallowswood, The Vesper Road, Phobos Lower & Upper Quarters, Castle Velscour wings, save room, shop, mini-boss/elite encounters, 5 boss themes including a dedicated Final Boss climax, game over, victory fanfare, and ending credits) to **Vesperwrithe** (`Agilancer/vesperwrithe`) while preserving the project's core constraints from `CLAUDE.md`:

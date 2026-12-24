@@ -7,9 +7,11 @@
 //             every blow passes through her. Then the corona flares white and she reels, open, and cannot go dark
 //             again for a while. Hold the blow until the flare
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
+import { begin, playing, open as spent, pays } from '../_beats.js';
 const LILAC = ['#1c153a', '#47204f', '#6f356c', '#9e5887', '#cb8b9b'], GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868'], CHAIN = ['#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'];
 const BITS = ['#4a3a9a', '#7c74dc', '#b4b4f8', '#fff8de'];
 const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_astrologer_s_${s}_${i}`), STAR = names('star', 3), ORB = names('orb', 2), COMET = names('comet', 2), SHATTER = names('shatter', 3);
+const DONE = [['spent', 'idle', 62]];   // three spells said: it must get its breath, and that is the time to be at it
 const FREE = { idle: 1, walk: 1, back: 1 };
 function go(e, F, state) { e.state = state; F.anim(e, state, !FREE[state]); e.fi = -1; }
 function rest(e, F, cd) { F.releaseToken(e); if (e.state !== 'idle') go(e, F, 'idle'); if (cd !== undefined) e.cd = cd; }
@@ -39,6 +41,7 @@ export default {
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = Math.round(F.irnd(24, 96) * 0.8); e.turn = 0; e.pz = 0; e.kb = 0; e.eclCd = 30; e.fi = -1; },
   think(e, F) {
+    if (playing(e, F)) { if (e.cd > 0) e.cd--; return; } if (e.state === 'idle' && e.anim !== 'idle') { F.anim(e, 'idle'); e.fi = -1; }
     const an = F.an(e); if (!an) return; const p = F.p, G = F.G, i = F.frame(e), key = i !== e.fi, s = e.state; e.fi = i;
     if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd--; if (e.eclCd > 0) e.eclCd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
@@ -65,11 +68,11 @@ export default {
       if (F.done(e)) rest(e, F);
     } else if (s === 'starfall') {
       if (key && i === 2) {   // the mark: where he stands now
-        const f = F.floorAt(p.x, p.y - 8, p.y + 160); e.mark = f === null ? null : [p.x, f];
-        if (e.mark) { F.rune(e.mark[0], e.mark[1], 62, { w: 18 }); F.telegraph(e, 'heavy', 22, { hold: false }); }
+        const f = F.floorAt(p.x, p.y - 8, p.y + 160); e.mark = f === null ? null : [p.x, f];   // the Balance: always the three of them, always in this order: on him, on her side of him, and beyond him
+        if (e.mark) { for (let k = 0; k < 3; k++) F.rune(e.mark[0] + [0, -66, 66][k] * e.face, e.mark[1], 62 + k * 22, { w: 18 }); F.telegraph(e, 'heavy', 22, { hold: false }); }
       }
-      if (key && i === 6 && e.mark) { F.shoot(e, { x: e.mark[0], y: e.mark[1] - 196, ty: e.mark[1], vy: 7, r: -999, ghost: true, frames: COMET, dur: 3, life: 60, think: cometRun }); F.sfx('shot'); }
-      if (F.done(e)) rest(e, F);
+      if (key && i === 6 && e.mark) { for (let k = 0; k < 3; k++) F.shoot(e, { x: e.mark[0] + [0, -66, 66][k] * e.face, y: e.mark[1] - 196 - k * 154, ty: e.mark[1], vy: 7, r: -999, ghost: true, frames: COMET, dur: 3, life: 120, think: cometRun }); F.sfx('shot'); }
+      if (F.done(e)) { rest(e, F); begin(e, F, DONE); }
     } else if (s === 'eclipse') {
       e.untargetable = i >= 1 && i <= 6; e.harmless = e.untargetable;
       if (key && i === 6) { F.sfx('tell'); F.debris(e.x, e.y - 34, 6, BITS); }
@@ -77,6 +80,7 @@ export default {
     } else if (F.done(e)) rest(e, F, Math.max(e.cd, 14));   // struck
   },
   hit(e, dmg, a, F) {
+    pays(e, F, dmg, a); if (spent(e)) return true;
     if (e.state === 'eclipse' && F.frame(e) >= 1 && F.frame(e) <= 6) return false;
     if (e.hp - dmg <= 0) return true;
     e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt', open = e.state === 'eclipse';

@@ -209,7 +209,8 @@ function kitchen(r) {
 // ================================================================ the Ormolu house's stair hall
 function stairHall(r) {
   const W = 1280, H0 = 768, g = 368, t = 32, B = mk(r, { ...S0, under: 'arches' }), K = B.K, P = B.P, V = hole(640, 392, 168, 296, 0.5), V2 = [512, 768].map((c) => hole(c, 392, 56, 200, 0.5));
-  lustre(K, 640, t, 456, { w: 172, n: 11, r: 330, k: 1.45 }); for (const [x, y] of [[110, 190], [1166, 160]]) lustre(K, x, t, y, { w: 78, r: 190, k: 1.25 }); for (const [x, y] of [[106, 566], [1174, 566]]) lustre(K, x, 400, y, { w: 78, r: 190, k: 1.25 });
+  lustre(K, 640, t, 456, { w: 172, n: 11, r: 330, k: 1.45 }); for (const [x, y] of [[110, 190], [1166, 160]]) lustre(K, x, t, y, { w: 78, r: 190, k: 1.25 }); for (const [x, y] of [[106, 566]]) lustre(K, x, 400, y, { w: 78, r: 190, k: 1.25 });   // (the east one is a gin: it can be cut down)
+ 
   // marble below, damask above, the great window over it all
   damask(K, (x, y) => solidIn([V, ...V2])(x, y) && y < 430, [0, t, W - 1, 430], CRI, { b: 2.1 }); B.flights.find((q) => q.y < 30).under = 'corbels'; smooth(K, inRect(0, 430, W, H0 - 430), [0, 430, W, H0], { h: 34, l: 74, z: -13, mt: { R: BOI, b: 3.3, amp: 2, tex: 'none' } }); band(K, 0, W, 424, 9, -4); band(K, 0, W, 700, 6, -6, MARB); cornice(K, 0, W, 56, { z: -4 }); K.slab(quad(0, 66, W, 3), GILD, { z: 0, bev: 1 });
   for (const w of [V, ...V2]) { K.erase(w.G, [w.cx - w.w / 2 - 1, w.foot - w.h - 1, w.cx + w.w / 2 + 1, w.foot]); ring(K, w.cx, w.foot, w.w, w.h, 0.5, 0, 12, 0, 400, TRI); bars(K, w); K.slab(quad(w.cx - w.w / 2 - 16, w.foot, w.w + 32, 9), TRI, { z: 8, bev: 2, h: 3 }); } for (const x of [588, 692, 470, 810]) column(K, x === 588 ? 546 : x === 692 ? 734 : x, 190, 392, 15, { z: 4, cap: GIL, mt: MARB }); K.slab([[596, 92], [684, 92], [664, 72], [616, 72]], TRI, { z: 6, bev: 2 }); 

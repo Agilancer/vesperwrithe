@@ -20,11 +20,6 @@ import { wallSky } from '../castlesky.js';
 // out on the walls: the storm over the burning city, the wall itself running off round the crag (src/castlesky.js wallSky); and
 // what is seen of it through the loops, the breaches and the broken roofs of a room that has a wall round it
 const out = (r, o = {}) => { r.outdoor = true; r.wsky = wallSky(o); }, over = (r, o = {}) => { r.wsky = wallSky({ up: 30, ...o }); };
-// the lord's walk, in the old library's skins and silhouettes
-const sky = (r, K, o = {}) => {
-  r.outdoor = true; r.noPlate = true; K.skin(o.fill, o.floor, o.ceil, 2, 0.26).fog('#0d0b12').tone(0.7, ['#8f98b5', '#6a7095', '#4c4f76', '#353558', '#24223f']);
-  return K.par('par_sil_weather', 0.03, 44).par(o.far, 0.09, 18).par('par_sil_poles', 0.2, 0, { ground: '#0d0b12' });
-};
 // the room laid out by hand; its doorways read as doorways (src/rooms.js flightAt) while its stairs are planned, then cut
 const open = (r, K, f) => {
   shellOf(r); r.noPlate = true;
@@ -302,15 +297,11 @@ const ROOM = {
 };
 // The small rooms the plan fills itself (the leap's vestibule, the fonts, the wayrings, the relic's cell, the secrets,
 // the Wyvern's walk): their own layout, in the curtain's stone and the hoardings' oak.
-// The Wyvern's walk keeps the old library (assets/ramparts/): it is the lord's, and not remade with the rest
-const walk = (r, K) => { sky(r, K, { far: 'par_sil_peaks', fill: 'rp_batter', floor: 'rp_walk', ceil: 'rp_canvas' }); K.platKind('rpp_hoard')
-  .prop('sf_lanyard', 28, 20).prop('extras/ex_mast', 92, 20).prop('large/lg_roost', 60, 23, { dim: 0.25 }).prop('sf_mail', 50, 23).prop('sx_twig', 70, 23); };
-
 // The small rooms (the way in, the fonts, the wayrings, the relic's roost, the secrets) are laid out by the plan itself.
 export function buildRamparts(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, K, () => f(r, K)); }
-  if (r.kind === 'boss') { r.plateHand = {}; for (let i = 0; i < r.cw; i++) for (let j = 0; j < r.ch; j++) r.plateHand[i + ',' + j] = []; const hand = r.plateHand; buildRoom(r); r.plateHand = hand; return walk(r, kit(r)); }
+  if (r.kind === 'boss') { r.plateHand = {}; for (let i = 0; i < r.cw; i++) for (let j = 0; j < r.ch; j++) r.plateHand[i + ',' + j] = []; const hand = r.plateHand; buildRoom(r); r.plateHand = hand; r.noPlate = true; return out(r, { up: 40, dx: 260, keep: 0.5, at: 0.3, moon: { fx: 0.5, y: 74 } }); }   // (the Wyvern's walk: its ceiling is there and is not seen)
   buildRoom(r); r.noPlate = true; over(r, { dx: (r.id.charCodeAt(r.id.length - 1) * 70) % 900 });
   if (r.id === 'ramparts_7v') kit(r).solid(57, 15, 62, 22).air(48, 17, 63, 22).air(63, 15, 70, 21).up(64, 22, 8).plat(63, 70, 15);   // the Menagerie's stair comes up in a vault under the walk, and turns back east onto it (no ladder of planks)
 }

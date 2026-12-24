@@ -36,7 +36,7 @@ const { abs, round, max, min, floor, sign, hypot, sin, cos, PI } = Math;
 
 export default lean({
   area: 'dukesrow', id: 'dukesrow', name: 'Duke Ormolu', remains: true, outdoor: true,
-  hp: 430, atk: 8, def: 1, xp: 430, gold: [90, 160], w: 34, h: 240, armour: true, touch: 0,
+  hp: 600, atk: 11, def: 1, xp: 430, gold: [90, 160], w: 34, h: 240, armour: true, touch: 0,
   weak: ['fire'], resist: ['dark'], immune: [],
 
   // what is laid here are the ledges of his garden: a terrace at each end, and the plinth of an urn before each

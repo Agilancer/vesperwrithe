@@ -47,9 +47,16 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   It must report `no console errors`. Check a phone-sized run too: `... 844 390` with `touch=1`.
 - A `//` comment goes at the END of its line: set in the middle it takes the code after it along. `node tools/check_comments.mjs` must report 0 faults.
 - Nothing from the old 3D game comes back, in code, art or layout. The title screen is pixel art drawn on the game
-  canvas (`src/title.js`): the owner's logo (`tools/art/title/source.png`, brought onto the master ramps by
-  `tools/art/title.mjs` into `assets/title/`) alone in fog and a cold light, no castle behind it; it waits for any
-  button ("Press any button to start", the bell tolls) before it shows the journeys.
+  canvas (`src/title.js` the name, the bell and the journeys; `src/titlescene.js` the picture behind them): the owner's logo
+  (`tools/art/title/source.png`, brought onto the master ramps by `tools/art/title.mjs` into `assets/title/`; never redraw its
+  lettering) before Velscour (`tools/art/title/lord.mjs`), the sun he put out hung between his horns, Phobos burning at his
+  breast, Straker on the crag at the left (the game's own head and coat, `tools/art/title/straker.mjs`), and Velscour's banner with the new V at the right. No
+  castle behind the name. It waits for any button ("Press any button to start", the bell tolls, the name breaks up and his face
+  comes out of the dark) before it shows the journeys. His eyes blink; he looks straight out, then to one side, then to the other, and now and then mutters something
+  (`src/glower.js`: his looks, his timing, every line he has, by page; five heads painted in `tools/art/title/lord.mjs`, `POSES`; a new line is a
+  boast that trips over something petty, 50 letters at most, and `tools/test_lore.mjs` reads them all). The fire, smoke and sparks are live (`src/blaze.js`:
+  shapes read off the clock, nothing baked and no list of particles; they stand still when the system asks for less motion).
+  Bake with `node tools/art/title.mjs assets/title`.
 - Every built doorway holds a door (`src/doorkinds.js` says which kind; `src/doors.js` swings it; pictures painted by
   `tools/art/door.mjs`). SHUT, a door is only ever its edge: a flat 2D side view. It becomes a 3D slab (three.js)
   only while it swings, and it swings only when he WALKS INTO it (never when he just faces it); it then stands open while he stays by it, and shuts when he walks back away from it or once he is through.
@@ -100,7 +107,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   gold on black, blood on black for war; never gold on blue; look: `node tools/art/heraldry.mjs <out dir>`). A statue is a
   statue knight (`statueKnight` in `tools/art/panels/_statue.mjs`: this game's horned knights in stone, iron or bronze on
   a real plinth, the shield cut in the statue's own stuff), never a figure of flat fills. Velscour's ground only: no V in
-  Bellmourn or the Gallowswood.
+  Bellmourn or the Gallowswood. **He has a new V** (the owner's, 23 December 2026: two horned blades, steel on blood red,
+  `tools/art/heraldry_horned.mjs`): so far only the title screen bears it, and the rest are to be changed an area at a time, when
+  the owner asks, by `docs/VELSCOUR_V_HANDOFF.md` (examples, sizes, what to bake); `node tools/v_marks.mjs` lists every one left.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). A boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
@@ -108,15 +117,30 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `hall`, `armoury`, `cloister`, `keep`), on the knights' own rig through `tools/art/bosses/_panoply.mjs`, and is judged from `node tools/boss_sheets.mjs <out dir> <area>
   [<base revision>]`, which films the real fight and lays out the lineup, the arena, every frame with its boxes, and
   each move's playback. Bake one boss with `node tools/bake_packs.mjs boss_<area>`. Balance is measured with `node tools/lord_bots.mjs <area>`
-  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). The Capstan Bull (`barbican`) was made
+  (a masher, a hopper, wall-parked mashers and a crude reader play the practice fight; serve first). Every lord's arena is painted whole round its lord (`docs/CASTLE_ART_HANDOFF.md`, section 6, before you change one). The Capstan Bull (`barbican`) was made
   again at the owner's order, room and all, and his look is not to be changed; practice does not open his room (`?play=new&room=barbican_c`,
   walk left). A lord's walk is shown by the way he goes (`walkT` in `src/foes.js`: its cycle runs on his stride, read off its soles by `strideOf` in `src/assets.js`), and a
   walk's painter lifts each foot on its way FORWARD; see whether a planted foot slides with `node tools/foot_slip.mjs lords|hero|foes`.
-- **How hard it is** is `HARD` in `src/state.js` (the owner's, 19 December 2026: a lot more foes, and they hit harder):
-  what an ordinary foe's blow is multiplied by, the most one blow may take, how many more stand in a grown room's zone,
-  when a third may strike at once. A lord's numbers stay his module's own. A hand-built room's design names the foes
-  that hold its set pieces; `garrison()` (`src/garrison.js`) fills the rest of the room behind them (its own kinds, in
-  knots, clear of doors, hatches, fonts and wayrings; `DENSITY` foes a screen). Do not thin either out.
+- **Gameplay follows `docs/GAMEPLAY_BIBLE.md`** (the owner's order, 21 December 2026: "far more fun, actually challenging", no cluster at a way in, no big
+  room empty or with one foe, platforming in the building's own logic): the ten laws, the numbers, the encounters by name, the gins, what a good fight is. The research behind it is `docs/research/`.
+- **The Heel** (down + jump in the air, his from the start; `heel` in `src/player.js`, `heelHit` in `src/enemies.js`, clip `heel` in `tools/art/straker/moves.mjs`): a diving kick that springs him off
+  whatever it strikes and gives him his second jump back. Half a blow, less each time off the same foe without touching the ground. A re-keyed clip alone is baked with `REKEY=<clip> node tools/bake_stride.mjs`.
+- **How hard it is** is `HARD` in `src/state.js`: what an ordinary foe's blow is multiplied by, the most one blow may take, how much of the
+  book's experience a foe gives, when a third may strike at once. A blow goes through armour by `wound(atk, def)` (never less than a share), foes keep up with
+  him by `depthOf(lv)`, a tough one's life is bent by `toughness(hp, lv)`, a draught gives `DRAUGHT`'s share of his life. A lord's numbers stay his module's own. The whole journey in figures:
+  `node tools/balance.mjs` (no browser); a lord against a plain masher who cannot die: `node tools/lord_bots.mjs <area> ram 1` (he should take the masher's life more than once and a half, and last 40 to 110 seconds).
+- **The encounter book** (`src/encounters/<area>.js`, laid over each room by `src/encounters/index.js`): every room has a line: `why` (the one thing to do there), its foes by tile, its
+  `gins`, and `grid(r, K)` for a change to its floors. `garrison()` (`src/garrison.js`) fills only a room with no line. `node tools/check_muster.mjs [area]` must report 0 faults
+  (nobody in his face at any way in, no big room empty or with one, two to four kinds, no copied neighbours, everyone standing where his kind can). See a room as letters with
+  `node tools/room_map.mjs <room>`. A change to a room's grid is baked again (`bake_rooms`, `bake_stairs --write`).
+  The main way must jump: `node tools/room_flow.mjs [area]` (a leap on the road he would take in at least a third of an area's fighting rooms) must report 0 faults.
+  **The Rootmaw** (the great centipede asleep in Rootfall Hollow, `woods_4`, `src/foes/rootmaw.js`) is the owner's favourite: he is never taken out, and the hollow is his alone (`node tools/check_rootmaw.mjs`; `named: true` in a
+  kind's stats keeps its life from being bent by `toughness`). A lord who waits on open ground (`BOSSES[id].field`: Caldris, the Procession's eight great ones, the road's, the hall's, the alpha) has that floor whole and to himself: anyone else
+  who stands there gets `{ after: '<his id>' }`. `check_muster` holds both; after a change to a room run its old checks too (`check_sallowrun`, `check_procession`, `check_vigil`).
+  A gap is never cut under a painted pier, hearth, shelf or candle: look at the baked room. What was changed and why: `docs/GAMEPLAY_OVERHAUL.md`.
+- **The gins** (`src/gins.js`, its header lists the kinds and their numbers; `src/gindefs.js` what they are; pictures `tools/art/packs/gins.mjs`, `node tools/bake_packs.mjs gins`): what moves by itself, to
+  ride (`lift swing wheel scale slab pane bounce`), to mind (`bob jet spikes stakes press darts roll`), to be moved by (`belt draught gust`) and to use (`drop`: cut a lamp down on them). Each area owns one.
+  `node tools/check_gins.mjs` must report 0 faults, and `node tools/check_rides.mjs [area|room] [-v]` (every ride leapt at with his own body, no browser: can he get on it, and where does it let him off); ride one with `node tools/gin_room.mjs <room> <out.png> "<route>"`.
 - **A way up is a stair, never a ladder of ledges** (the owner's: "no straight jumping up platforms to go up a level"). A hand-built room's
   flights are drawn by `src/stairart.js` (their stuff, string, rail, newels, spandrel, piers, landings); see every stair with
   `node tools/stair_sheets.mjs <out dir> [area|rooms|all]`.
@@ -125,7 +149,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   finished room (a turret's winders, a plank ladder) as a stair, as tight to the old footprint as fits. A new room's
   `vice()` or `ladder()` is turned into a stair by that pass: lay the hatch's lip and let it. Keep Gallowswood climbs on
   their branches (`keepLadders` in `src/woods.js`). The pass also skips set pieces and boss arenas.
-  Run `node tools/check_woods.mjs` to verify every branch still supports the player.
+  Run `node tools/check_woods.mjs` to verify every branch still supports the player and can be SEEN: he walks across the
+  front of a tree's bole, so a limb is rooted on its face (`limbPic` in `tools/art/woods_grove.mjs`: `ROOT`), its mossy lit back
+  runs unbroken from end to end of the way, and nothing (leaves, reeds, a higher limb's foot) is laid over it. A bough of a new
+  length or root needs its entry in both `REACH` tables and a bake (`node tools/bake_woods.mjs tiles`).
   The planner's choices are baked into `src/stairplans.js` (a room reads them when it is built instead of searching,
   which stalled its entry): after changing a room or the planner, run `node tools/bake_stairs.mjs --write` and commit
   the table; `node tools/bake_stairs.mjs` must report 0 faults.
@@ -202,9 +229,15 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **A draught is drunk in play, never from the book**: `quaff()` in `src/ui.js` (Q / R / H, the left bumper on every pad,
   the flask key on touch). It is a swallow: the life arrives over half a second, he walks slower, a hit spills the rest.
 - **Scenarios** (`src/scenario.js`, `r.scen`; kinds in its header): ambush, vigil, snuff, hunt, kindle, toll, ward, nests,
-  sigils, flight. First visit and one in fifteen after; doors lock red, a notice says what to do, `src/marks.js` marks what
-  is left (on screen and at the edge). Never two sealed rooms side by side, at most four an area:
-  `node tools/check_scen.mjs` must report 0 faults.
+  sigils, flight, and the twelve small games of `src/scengames.js`: duel, procession, keystone, souls, tide, lost, shadow, wager,
+  thief, dance, breath, volley. First visit and one in fifteen after (one he lost comes again on his next three visits); doors
+  lock red, a notice says what to do, `src/marks.js` marks what is left (on screen and at the edge). Everything that comes out is told
+  first and never within 150 px of him; failing costs the prize, never the journey. Which room has which: its area's own `r.scen`, changed
+  by `src/scenbook.js` (never in `src/areas/`). Never two sealed rooms side by side, two to four an area, no kind twice running:
+  `node tools/check_scen.mjs` (`--plan`: which rooms are free) must report 0 faults. `node tools/scen_play.mjs <kind|all|kind@room,...> [win|lose|both]`
+  (serve first; `SHOTS=<dir>`) plays each to a win and a loss with a small bot, and all must end as they should.
+  Their music is ten songs (`SCEN_SONGS` in `src/audio.js`), any song for any kind, dealt from a shuffled pack kept in the browser: none again till
+  all ten have been heard (`dealScenSong`). The owner's rule: never tie a song to a kind.
 - **Whatever hangs, hangs from something**: a rod, chain or pole (`K.pole`) must meet a floor, a ledge, the ceiling, another
   rod or the room's top at its head (or stand on a floor at its foot). `node tools/check_hung.mjs [room id prefix]` lists
   every one that does not; it must report 0 for an area before its PR.
@@ -280,11 +313,11 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   date in the commit that changes a scene): a new journey from the title opens with the prologue (`src/prologue.js`: Velscour's sending
   tells Straker's story over a lantern's pictures, the `prologue` pack; `?play=new&prologue` or `&prologue=<chapter>`). Velscour's
   projector, head and full figure, is `src/sending.js`, for any scene. Look at a film whole with `node tools/film_sheets.mjs <out.png> "<query>"`.
-- **The castle's scenes** (`src/castlescenes.js`, scripts in `src/scenes/`; `docs/CUTSCENES.md`: every one of the fifty, who the people are, what
-  runs through them): short talks in the rooms as they are, once a journey each: Velscour's projector, the rival Lord Ormolu from his boast to his death,
-  the wanderers, and foes who talk before they fight. Never said before the throne room: that Velscour is small ("it is the lens"). Try one with
+- **The castle's scenes** (`src/castlescenes.js`, scripts in `src/scenes/`; `docs/CUTSCENES.md`: every one of the seventy-seven, who the people are, what
+  runs through them): short talks in the rooms as they are, castle and city, once a journey each: Velscour's projector, the rival Lord Ormolu from his boast to his death,
+  the wanderers, foes who talk before they fight, and eight of the lords, Caldris first (a held lord wakes when the talk is over: `lord: 1`). In the city Velscour is only ever the head. Never said before the throne room: that Velscour is small ("it is the lens"). Try one with
   `?play=new&scene=<id>` (`&from=-1` from the east; a plain `?play=new` has none), see it with `node tools/film_sheets.mjs <out.png> "scene=<id>"`;
-  `node tools/check_scenes.mjs` must report 0 faults, and be run again after a change to a room that holds one. Their people: `tools/art/castle_people.mjs`,
+  `node tools/check_scenes.mjs` must report 0 faults, and be run again after a change to a room that holds one. Their people: `tools/art/castle_people.mjs`, their faces built on Straker's own skull (`tools/art/folk/heads_castle.mjs`; keep them so), their things `tools/art/scene_props.mjs`,
   baked by `node tools/bake_packs.mjs castlefolk`.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel

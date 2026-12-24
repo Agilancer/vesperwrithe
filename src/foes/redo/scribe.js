@@ -102,7 +102,8 @@ function free(e, F) {
 }
 const shown = (e) => !e.inked;
 
-export default {
+import { winded } from '../_beats.js';
+export default winded({
   kind: 'scribe',
   stats: { fluid: 'void', bits: ['#593a41', '#9e815c', '#eed8aa', '#755fcb'] },
   cloth: [
@@ -138,4 +139,4 @@ export default {
     if (F.done(e)) F.gone(e);
   },
   draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); },
-};
+}, { castWord: 1 });

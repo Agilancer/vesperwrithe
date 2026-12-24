@@ -12,7 +12,12 @@ function home(e, F) {
   let best = null, bd = 1e9; for (const l of F.G.room.liquids || []) { if (l.kind !== 'water' || l.wade) continue; const d = e.x < l.x0 * T ? l.x0 * T - e.x : e.x > (l.x1 + 1) * T ? e.x - (l.x1 + 1) * T : 0; if (d < bd) { bd = d; best = l; } }
   if (!best || bd > 64) { F.gone(e); return false; }
   e.pool = F.clamp(e.x, best.x0*T+8, (best.x1+1)*T-8);
-  e.sy = best.y0*T; e.anchored = true; return true;
+  e.sy = best.y0*T; e.anchored = true; e.bank=[Math.max(best.x0*T+10,e.pool-112),Math.min((best.x1+1)*T-10,e.pool+112)]; return true;
+}
+// it never comes up twice in the same place: some other part of its own reach of the river, 70 to 150 px from him, on either side
+function shift(e, F) {
+  const [a,b]=e.bank, was=e.pool; for (let i=0;i<8;i++) { const x=F.rnd(a,b), d=Math.abs(x-F.p.x); if (Math.abs(x-was)<34 || d<62 || d>158) continue; e.pool=x; e.x=x; return true; }
+  return false;
 }
 function hide(e, F) {
   e.x=e.pool; e.y=e.sy; e.vx=e.vy=0; e.onLand=0;
@@ -32,12 +37,14 @@ function surface(e,F,range) {
 // ---- the ones that stay in the river: up, a shot or two, and down again
 function riverThink(e, F, shoot, o) {
   e.y = e.sy; e.vx = e.vy = 0;
-  if (e.state === 'under') { if (surface(e,F,o.range)) { go(e, F, 'rise'); splash(e, F); } return; }
-  if (e.state === 'rise') { if (F.done(e)) { go(e, F, 'idle'); e.cd = o.aim; e.shots = 0; } return; }
-  if (e.state === 'sink') { if (F.done(e)) { hide(e, F); e.cd = F.irnd(o.cd0, o.cd1); } return; }
-  if (e.state === 'attack') { if (once(e, F) >= 0 && F.seen(e) && !F.p.dead) shoot(e, F); if (F.done(e)) { go(e, F, 'idle'); e.cd = 40; e.shots++; } return; }
+  if (e.state === 'under') { if (e.cd<=0 && Math.abs(F.dx(e))<58 && shift(e,F)) { e.cd=8; return; }   // he stands over it: it goes along under the water and comes up beside him
+    if (surface(e,F,o.range)) { go(e, F, 'rise'); splash(e, F); } return; }
+  if (e.state === 'rise') { if (F.done(e)) { go(e, F, 'idle'); e.cd = F.pressed(e) ? 2 : o.aim; e.shots = 0; e.many = F.irnd(...o.many); } return; }
+  if (e.state === 'sink') { if (F.done(e)) { hide(e, F); shift(e, F); e.cd = F.irnd(o.cd0, o.cd1); } return; }
+  if (e.state === 'attack') { if (once(e, F) >= 0 && F.seen(e) && !F.p.dead) shoot(e, F); if (F.done(e)) { go(e, F, 'idle'); e.shots++; e.cd = e.shots < e.many ? F.irnd(10, 24) : 40; } return; }
   F.face(e);
-  if (e.cd <= 0) { if (e.shots || Math.abs(F.dx(e))>o.range || F.p.dead) { go(e, F, 'sink'); splash(e, F); return; } go(e, F, 'attack'); }
+  if (e.hp < (e.dived ?? e.hpMax) - e.hpMax*0.3) { e.dived=e.hp; go(e, F, 'sink'); splash(e, F); return; }   // struck, it does not wait for the next
+  if (e.cd <= 0) { if (e.shots >= e.many || Math.abs(F.dx(e))>o.range || F.p.dead) { go(e, F, 'sink'); splash(e, F); return; } go(e, F, 'attack'); }
 }
 const river = (o) => ({
   areas: ['woods'], spawn: 'place', fly: true, touch: 0, weak: ['storm', 'slash'], resist: ['fire', 'ice'], first: 'under', ...o,
@@ -49,16 +56,17 @@ const fam = family('merfolk', 'The River Folk', {
   nix: river({
     name: 'River Nix', hp: 18, atk: 8, def: 0, xp: 10, gold: [1, 5], w: 8, h: 26,
     shots: { glob: { n: 3, dur: 4 }, splash: { n: 5, dur: 4 } },
-    // a gob of river in an arc, at where he stands
-    think: (e, F) => riverThink(e, F, (q, FF) => { const [x, y] = from(q, FF), vx = q.face * 2.6; missile(q, FF, 'glob', { x, y, vx, vy: lob(FF.p.x - x, FF.p.y - 20 - y, vx, 0.12), g: 0.12, r: 4, parry: true }); FF.sfx('jump'); },
-      { range: 176, aim: 32, cd0: 155, cd1: 210 }),
+    // a gob of river in an arc, at where he stands; the next one flatter and quicker, so that one is stepped away from and the other jumped
+    think: (e, F) => riverThink(e, F, (q, FF) => { const [x, y] = from(q, FF), vx = q.face * (q.shots % 2 ? 3.7 : 2.4); missile(q, FF, 'glob', { x, y, vx, vy: lob(FF.p.x - x, FF.p.y - 20 - y, vx, 0.12), g: 0.12, r: 4, parry: true }); FF.sfx('jump'); },
+      { range: 176, aim: 20, cd0: 30, cd1: 60, many: [2, 3] }),
   }),
   weirwarden: river({
     name: 'Weir Warden', hp: 34, atk: 12, def: 1, xp: 18, gold: [3, 8], w: 10, h: 40, rare: 0.4,
     shots: { spear: { n: 1, angles: true }, splash: { n: 5, dur: 4 } },
-    // the leister thrown high and hard: it sticks where it lands for a moment
-    think: (e, F) => riverThink(e, F, (q, FF) => { const [x, y] = from(q, FF), vx = q.face * 3.6; missile(q, FF, 'spear', { x, y, vx, vy: lob(FF.p.x - x, FF.p.y - 26 - y, vx, 0.09), g: 0.09, r: 5, stick: 40, parry: true }); FF.sfx('swingHeavy'); },
-      { range: 210, aim: 36, cd0: 170, cd1: 225 }),
+    // the leister thrown high and hard: it sticks where it lands for a moment. The last of them goes up over the trees and comes
+    // down on a marked place, the one he is running to
+    think: (e, F) => riverThink(e, F, (q, FF) => { const [x, y] = from(q, FF), vx = q.face * 3.6; if (q.many > 1 && q.shots === q.many - 1) { const T = 58, tx = FF.clamp(FF.p.x + (FF.p.vx || 0) * 30, FF.p.x - 70, FF.p.x + 70), f = FF.floorAt(tx, FF.p.y - 40, FF.p.y + 60) ?? FF.p.y; FF.rune(tx, f, T, { w: 26 }); missile(q, FF, 'spear', { x, y, r: 5, stick: 40, parry: true, g: 0.17, vx: (tx - x) / T, vy: (f - 4 - y) / T - 0.085 * T }); FF.sfx('swingHeavy'); return; } missile(q, FF, 'spear', { x, y, vx, vy: lob(FF.p.x - x, FF.p.y - 26 - y, vx, 0.09), g: 0.09, r: 5, stick: 40, parry: true }); FF.sfx('swingHeavy'); },
+      { range: 210, aim: 24, cd0: 40, cd1: 70, many: [2, 3] }),
   }),
   grindylow: {
     name: 'Grindylow', areas: ['woods'], spawn: 'place', hp: 18, atk: 8, def: 0, xp: 12, gold: [1, 5], w: 11, h: 32, touch: 0, weak: ['storm', 'slash'], resist: ['ice'], first: 'under', reel: 6,

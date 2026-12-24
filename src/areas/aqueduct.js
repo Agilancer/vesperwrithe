@@ -235,17 +235,10 @@ const ROOM = {
     K.foe('puddle', 34, 23).foe('lamprey', 43, 11).foe('duskbat', 58, 2);
   },
 };
-// The Leviathan's channel keeps its old plant (its fight is src/bosses, another's work)
-const STONE = ['#b9c4d6', '#8f98b5', '#6a7095', '#353558', '#24223f'];
-const LAIR = (K) => K.skin('coursed_rubble_through', 'channel_flags_trough', 'vault_ribs_drip', 2, 0.28).fog('#080b14').tone(0.7, STONE).wall('barnacle_stone', 0, 0, K.W - 1, K.H - 1, 0.72).band('sluice_wall', 1, K.W - 2, K.H - 2, { dim: 0.46 }).platKind('pier_cap')
-    .prop('bgobj/great_sluice', 9, K.H - 2, { dim: 0.3 }).prop('bgobj/great_sluice', K.W - 9, K.H - 2, { dim: 0.3, flip: true }).prop('extras/cresset_basket', 12, K.H - 10).prop('extras/cresset_basket', K.W - 12, K.H - 10)
-    .hang('extras/lamp_chain', 30, 2).hang('extras/lamp_chain', K.W / 2, 2).hang('extras/lamp_chain', K.W - 30, 2);
-
 export function buildAqueduct(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
   buildRoom(r);
-  if (r.kind === 'boss') return void LAIR(kit(r));
   r.noPlate = true; beyond(r, {});
 }
 // The aqueduct's own changes to the castle's plan. Its hatches moved to where its stairs want them; its doors at the heights of what

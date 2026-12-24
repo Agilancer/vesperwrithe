@@ -58,8 +58,8 @@ for (const [kind,x] of [['grindylow',456],['nix',656],['weirwarden',984]]) {
     if (seen.size>1 && e.state==='under') break;
   }
   assert.ok(seen.has(kind==='grindylow'?'air':'attack'),kind+' attack');
-  assert.equal(shots.size,kind==='grindylow'?0:1,kind);
-  assert.ok(e.state==='under' && e.untargetable && e.x===x,kind+' return');
+  if(kind==='grindylow') assert.equal(shots.size,0,kind); else assert.ok(shots.size>=1 && shots.size<=3,kind+' throws '+shots.size);   // (two or three now: a high slow one, a flat quick one)
+  assert.ok(e.state==='under' && e.untargetable && e.x===e.pool && Math.abs(e.x-x)<=112,kind+' return');
 }
 enter('woods_6',234,288);
 const pup=makeFoe('lycanwhelp',216,208,1,null,{perch:{range:40}});

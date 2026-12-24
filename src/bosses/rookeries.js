@@ -36,7 +36,7 @@ const STEP = 10.5, SPOT = 86, STAND = 100, LIGHT = 5, STUCK = [50, 42], FALLEN =
 
 export default lean({
   area: 'rookeries', id: 'rookeries', name: 'The Plague Rook', remains: true,
-  hp: 675, atk: 7, def: 0, xp: 280, gold: [90, 170], w: 30, h: 260, touch: 0,
+  hp: 720, atk: 10, def: 0, xp: 280, gold: [90, 170], w: 30, h: 260, touch: 0,
   weak: ['fire'], resist: [], immune: [],
 
   arena(r, A) {

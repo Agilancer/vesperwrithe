@@ -16,7 +16,7 @@ anything. Part 7 is the owner's art directive, word for word. Part 8 is a small 
 
 ### Your order
 
-| # | Area id | Name | Rooms | Lord's arena (leave it) | Its borders with other areas |
+| # | Area id | Name | Rooms | Lord's arena (painted, see section 6) | Its borders with other areas |
 |---|---|---|---|---|---|
 | 1 | `spire` | The Throne Spire | 25 | `spire_a3` | keep |
 | 2 | `keep` | The Castle Keep | 28 | `keep_9l` | cloister, spire |
@@ -72,8 +72,9 @@ What the owner has corrected or said they like. Treat these as rules:
 
 ### Not yours to change
 
-- Any enemy's or knight's art, the lords, their fights and their **arenas** (the table above). Other sessions have them. You
-  may move ordinary foes about in the rooms you relay.
+- Any enemy's or knight's art, the lords, their fights and the SHAPE of their arenas (floor, ledges, what a fight draws for
+  itself). The arenas' pictures were painted at the owner's word on 23 December 2026 (section 6). You may move ordinary foes
+  about in the rooms you relay.
 - The hero. Bellmourn's folk. The Capstan Bull and his room.
 - What the game needs from an area: the relic it `gives`, the `gate` it is entered by, its lord, its fonts, wayrings and vessels
   (`AREAS` and `PASSAGES` in `src/castle.js`). You may move them. You may not lose one or make it reachable too soon.
@@ -128,7 +129,7 @@ There are three parts to an area:
 
 `node tools/bake_rooms.mjs <area or room id>` bakes to `assets/rooms/<area>/` and `assets/whole.json`. The game then shows that
 picture **in place of** the old pieces of the area's library, so take those pieces out of the layout as you go. Do not delete the
-old library (`assets/<area>/`): the lord's arena still uses it. `--dry --png <dir>` bakes to a folder only, for trials. Never run
+old library (`assets/<area>/`): the room editor offers its pieces, and a lord's module may still draw one. `--dry --png <dir>` bakes to a folder only, for trials. Never run
 two real bakes at once in one checkout.
 
 Do NOT run a full `node tools/bake.mjs`, or do not commit all it writes: it also rewrites other sessions' unfinished foes.
@@ -181,7 +182,8 @@ and comes up flush in the floor of the room above. With a hatch whose first colu
 build nothing over it. After any change of layout run `node tools/bake_stairs.mjs --write`, which must report 0 faults, and then
 walk every one with `through.mjs`. `node tools/bake_stairs.mjs --hatches` lists the ways up that still have no stair, and why.
 Some castle stairs that did run through clipped his head on a corner: `ossuary_3h`, `ossuary_3o`, `armoury_40` and perhaps
-`menagerie_5g`. Fix them when you reach them. A trap he only falls through needs no stair.
+`menagerie_5g` (the last walks clean now; under the magazine's broken slab the stair
+is clean but still ends three tiles below the floor it was cut from; the Armoury's store and forge, which had no way up but a jump, have a stair each). A trap he only falls through needs no stair.
 
 ## 4. The loop for one area
 
@@ -239,8 +241,15 @@ session gives you.
 - **Merged:** Gallowswood #618, Bellmourn #623, Gate of Phobos #625, ways between rooms #626, Barbican #630 and #631, Chainmarket
   #633, Cinder Quarter #634, Rookeries #635 and #637, Barracks #638, Bone Yards #640, Drowned Wharf #642, Tanners' Steps #644,
   Mages' Rise #646, Dukes' Row #648.
-- **Being finished:** the Castle Approach, branch `approach-remake`, after two rounds of critics. It adds a few options to
-  `town_light.mjs` and `crag.mjs`; fetch `main` again when it has merged.
+  The Castle Approach #652.
+- **The lords' arenas** (23 December 2026, the owner's: "repaint all the boss rooms to fit the theme of each boss"): all eighteen that
+  were still laid from the old libraries, each painted whole round its own lord. Each is the first method of its area's painter
+  (`barracks_e` and `approach_1` in `tools/art/phobos/`, the rest in `tools/art/castle/`), with the great pieces in `lairwork.mjs` and
+  `lairstone.mjs`. No grid, fight or lord was changed. Before you change one: read the header of `src/bosses/<area>.js` for what the
+  fight draws for itself (teeth, cages, pendulums, pours, rising water) and leave those places clear; keep whatever is NOT stood on
+  dark, thin and well off the height of the real ledges (the critics' chief finding); the floor's first and last 46 px stay bare. In a
+  room 50 rows high only what lies below about y 400 is seen. A fight that lays a piece of the room back over its lord takes it with
+  `layerBit` (`src/layerbit.js`), which reads packed layers. Capstan Bull's room and Velscour's were not touched.
 - **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library, the Marble Cloister (`tools/art/castle/cloister.mjs`, its
   kit in `marble.mjs`) and the Undercroft (`tools/art/castle/undercroft.mjs`, its casks, bins, drains, ice and lanterns in `cellars.mjs`, its far
   vaults in `cellar_deep.mjs`). The Royal Chapel is done too (`tools/art/castle/chapel.mjs`,
@@ -254,8 +263,8 @@ session gives you.
   and the gorge beyond `aqueduct_far.mjs`; the turning wheel `aqueduct_wheel.mjs`), and the Ossuary
   Catacombs (`tools/art/castle/ossuary.mjs`; its kit `graves.mjs`: tufa dressed with a pick, tiers of tombs, painted arches and the figures on them,
   bronze lamps, moon shafts, bone-boxes on their racks, and for the deep half vaults, piers, apses, cordwood, garlands, crowns and arms of bone; the
-  galleries and vaults beyond `ossuary_far.mjs`). Next: the Armoury (`armoury-remake` is claimed, but nothing is painted yet:
-  the owner asked that account to pause after the Ossuary, 22 December 2026).
+  galleries and vaults beyond `ossuary_far.mjs`). The Armoury, which that account had claimed next, was painted by
+  the second Claude at the owner's word (23 December 2026; below).
 - **Learnt in the Ossuary:** a floor the Grave Dive breaks (`r.crack`) must be PAINTED cracked in a room painted whole, nothing else shows it (`G.rotten`);
   what is seen in the hole is the back layer, so paint the stair under it there too (`G.oldHead`, `c.lit`). A wall of many small light things (skulls) has to give
   up its own contrast or he is lost in front of it (`bones`' `soft`), and lamps on it want a wide reach; pale figures on a painted wall need a dark ground.
@@ -358,7 +367,15 @@ session gives you.
   What moves is `src/leafair.js` over the pack `leafair` (moonflowers that open to him, flytraps, the beam engine, butterflies, petals, fireflies,
   bees), listed by `live()`. A short cream line on a shelf's outer
   edge is the mason's own: he lifts that edge a step, and lamplit stone is already at its last tone. `edges` here takes it back to one step over
-  the stone beside it; the other areas still have a few, 5 to 11 px long. With it the far half is done: the Armoury (`armoury-remake`, the first Claude's) is all that lies between the two.
+  the stone beside it; the other areas still have a few, 5 to 11 px long. With it the far half was done, and only the Armoury lay between the two.
+  And the Armoury, branch `armoury-remake`: with it **every area of the castle is painted** (`tools/art/castle/armoury.mjs`; its arms in
+  `armswork.mjs`). Steel in ranks: `W.bay(K, x0, x1, top, foot, kind)` gives a bay of the vault to one kind of arms, with a gap where one was taken and
+  not brought back; `W.suit` stands the knights' own figures up empty (a niche's a step darker and `mute`, so a foe reads before it); `W.crate` is
+  the rack the living one is built like; `W.manual` paints a drill in red on plaster (the Wall Kick's, over its relic). One wheel of swords in the
+  whole area, in the Arms Gallery: elsewhere a captured standard (`taken`) or the clean shape one left (`ghost`). Blue rails up an iron wall mean the
+  Wall Kick. The Forge is dead until its scenario is won (`won` on its hearths, `air.cold` for hammer, bellows and ladle in `src/foundryair.js`).
+  The light that runs down the blades as he passes, and the two sparks in a visor behind his back, are `src/armsair.js`. Read a room's doors only after `r.at(0, 0)`
+  has built it.
 - **Untested so far, and to be told to the owner as such:** real frame times on an Xbox and an iPhone.
 
 What the castle is, so the Spire belongs to the same place as the road that leads to it: from the Approach it stands as a square

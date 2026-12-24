@@ -28,10 +28,10 @@ const patterns={
  chainmarket:['Chain catch','Returning hook','Gibbet trap','ranged',null,iron,
   a=>a.aim(0,4.1,0,'return'),
   a=>{a.drop(-66,0,4.3,'swing');a.drop(66,11,4.3,'swing')}],
- // The Abbess folds her hands at prayer and hangs still behind the veil (pray: the still she waits in before the fight,
- // and no tell or opening of hers; fanUp, the old pose, is the fan's own tell). The answer weighs .85 of her blow: 35 at
- // the chapel, 17 through the 18 a hero of that depth wears, a seventh of his life a token.
- chapel:['Folded veil','Votive spiral','Antiphon','air','pray',violet,
+ // The Abbess draws her hands into her sleeves and folds the wings of her linen down before her face (her own motion,
+ // `guard` in src/bosses/chapel.js). The answer weighs .85 of her blow: 35 at the chapel, 17 through the 18 a hero of
+ // that depth wears, a seventh of his life a token.
+ chapel:['Folded veil','Votive spiral','Antiphon','air',null,violet,
   a=>{a.aim(-.26,3.6,0,'coil');a.aim(.26,3.6,0,'coil')},
   a=>{a.rise(-46,0,3);a.drop(46,9,3);a.aim(0,3.7,16)},.85],
  cinder:['Wax crust','Molten spill','Split wick','light',null,fire,
@@ -87,11 +87,10 @@ const patterns={
  tanners:['Shuttered lamp','Lamp oil','Watchfire','front',null,fire,
   a=>a.lob(-14,0,'skip'),
   a=>{a.drop(0,0,4.7);a.line(47,4,18)}],
- // The Butcher draws the cleaver across his steel before his chest and stands behind the two (hone: the pose he waits
- // in before the fight, and no tell or opening of it; his hook whirl, the old pose, is the rake's own tell. Berserk he
- // has no such clip: the plates alone). The answer weighs .85 of his blow: 32 at the larder, 14 through the 18 a hero
- // of that depth wears, an eighth of his life a token.
- undercroft:['Cleaver block','Meat hook','Cleaver toss','light','hone',blood,
+ // The Butcher stands the flat of his cleaver up before him with the steel behind it (berserk, the two cleavers crossed) and rings them together
+ // as it flies: his own clips (guard, guard2 and what breaks them, src/bosses/undercroft.js). The answer weighs .85 of his blow: 32 at the larder, 14
+ // through the 18 a hero of that depth wears, an eighth of his life a token.
+ undercroft:['Cleaver block','Meat hook','Cleaver toss','light',null,blood,
   a=>a.aim(0,4.8,0,'return'),
   a=>{a.lob(-58,0,'return');a.lob(52,14)},.85],
  wharf:['Shell tuck','Undertow','Tidal bore','ground',null,jade,
@@ -273,6 +272,7 @@ function canStart(e,F){
  if(e.area==='mirrors')return !/^(approach|recover|toGlass)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&abs(F.dx(e))>72&&!(e.ring&&e.ring.length)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
  // the Chimera answers only while it waits (its idle and walk play then; its run is the charge), with none of its fire in the air
  if(e.area==='menagerie')return neutral.test(e.anim)&&e.anim!=='run'&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
+ if(e.area==='chapel')return (neutral.test(e.anim)||/^(hover|drift)$/.test(e.state))&&!e.harmless;   // (by what she does: her clips have other names once she is hollow)
  return neutral.test(e.anim)&&!e.harmless
 }
 export function respond(e,F,rect){
@@ -497,7 +497,7 @@ export function drawResponse(ctx,e,cx,cy){
    line(ctx,C[j>0?1:2],x,y,x+q.sign*guard*5,y-2);
    line(ctx,C[3],x,y,x-q.sign,y-1)
   }
-  sigil(ctx,e.area,ink,X,Y+1,r*2.2);sigil(ctx,e.area,C[3],X,Y,r*2.2)
+  if(e.area!=='chapel'){sigil(ctx,e.area,ink,X,Y+1,r*2.2);sigil(ctx,e.area,C[3],X,Y,r*2.2)}   // (hers is the veil itself, drawn down)
  }
  if(q.cancelled){
   for(let i=0;i<9;i++){

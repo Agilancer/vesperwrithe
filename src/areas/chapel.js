@@ -176,17 +176,12 @@ const ROOM = {
     K.candles(23, 5, 52, 75);
   },
 };
-// The Abbess's own ground keeps its old glass (her fight is src/bosses, another's work): one tribune gallery a side on its
-// brackets, the apse wall above left to the light.
-const APSE = (K) => K.skin('tooled_ashlar', 'tumbling_block_marble', 'lierne_star_vault', 2, 0.24).fog('#0c0a16').tone(0.7, undefined, true).wall('tooled_ashlar', 0, 0, K.W - 1, K.H - 1, 0.74).band('apse_glass', 1, K.W - 2, K.H - 2, { dim: 0.42 }).band('mosaic_apse', 1, K.W - 2, K.H - 18, { dim: 0.64 }).platKind('angel_brackets')
-    .prop('extras/col_cluster', 5, K.H - 2).prop('extras/col_cluster', K.W - 5, K.H - 2, { flip: true }).prop('extras/candelabrum', 7, K.H - 2).prop('extras/candelabrum', K.W - 7, K.H - 2);
 
 export function buildChapel(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
-  if (r.kind === 'boss') r.plateHand = { '0,1': [] };
   buildRoom(r); const K = kit(r);
-  if (r.kind === 'boss') { if (!alternate) { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); } return APSE(K); }
+  if (r.kind === 'boss') { if (!alternate) { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(1, 12, r.h - 9); r.plat(r.w - 13, r.w - 2, r.h - 9); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); } r.noPlate = true; return beyond(r, {}); }
   r.noPlate = true; if (r.w === 40) lowVault(r, K, r.kind === 'secret' ? 5 : 4); beyond(r, { low: r.id === 'chapel_b1' ? 1 : 0 });
 }
 // The chapel's own changes to the castle's plan: three doors between rooms that stand wall to wall. The clerestory

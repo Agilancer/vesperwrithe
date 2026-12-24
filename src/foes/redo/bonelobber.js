@@ -24,7 +24,7 @@ export default own('bonelobber', {
   shaken(e) { e.q2 = 0; },
   ev(e, F, v, x, y) {
     if (v === 'bone') { lob(e, F, x, y, e.quick ? 'flat' : 'high'); if (e.pair) e.q2 = 8; return; }
-    F.sfx('shot'); F.shoot(e, { x, y, vx: e.face * 4.6, vy: 0, r: 4, parry: true, token: true, life: 90, frames: SKULL, dur: 3, dmg: F.st(e).atk });
+    F.sfx('shot'); F.shoot(e, { x, y, vx: e.face * 3.6, vy: 0, r: 4, parry: true, token: true, life: 110, frames: SKULL, dur: 3, dmg: F.st(e).atk });
   },
   throw(e, F) { if (e.pair && !e.quick && F.frame(e) === 3 && e.tm === 18) F.telegraph(e, 'glint', 14, { hold: false, tip: [-12, -56, 6, 6] }); if (F.done(e) && !(e.q2 > 0)) { const two = e.pair; e.pair = e.quick = false; rest(e, F, two ? F.irnd(90, 140) : F.irnd(60, 110)); } },
   pitch(e, F) { if (F.done(e)) rest(e, F, F.irnd(70, 110)); },

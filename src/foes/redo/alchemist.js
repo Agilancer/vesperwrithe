@@ -104,7 +104,8 @@ function free(e, F) {
   e.face = adx < mid - 20 ? -s : adx > mid + 30 ? s : Math.random() < 0.5 ? s : -s; F.anim(e, 'walk'); e.state = 'drift'; e.drT = F.irnd(24, 40);
 }
 
-export default {
+import { winded } from '../_beats.js';
+export default winded({
   kind: 'alchemist',
   stats: { fluid: 'bile', bits: ['#3d4841', '#713f39', '#a8841e', '#c2cc3a'] },
   cloth: [
@@ -148,4 +149,4 @@ export default {
     if (F.done(e)) F.gone(e);
   },
   draw(ctx, e, sx, sy, F) { F.drawAnim(ctx, e, sx, sy); },
-};
+}, { hurl: 1 });

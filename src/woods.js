@@ -75,9 +75,10 @@ const ST = {
   5: { e: 'e', fill: 'fill', tufts: ['dg'], den: 0.6, roots: 1, fore: { s: 'woods_fore5', p: 1.3 }, tw: 46 },
   6: { e: 'f', fill: 'fillchar', tufts: ['cs'], den: 0.4, roots: 0, fore: { s: 'woods_fore6', p: 1.3 }, tw: 30 },
 };
-// the reaches a stretch's limbs are painted in, in tiles past the bole's own (tools/art/woods_grove.mjs REACH: the same table;
-// tools/check_woods.mjs holds the two together)
-export const REACH = { 1: { E: [1, 2, 3, 5, 6, 7, 8, 9, 10], W: [3, 4, 5, 6, 7] }, 2: { E: [7], W: [6] }, 3: { E: [1, 3, 6], W: [5, 6] }, 4: { E: [1, 2, 3, 4, 8], W: [2, 3, 4, 5, 12] }, 5: { E: [2, 3, 4, 6, 7, 9, 10], W: [3, 6, 7, 9, 10] }, 6: { E: [2], W: [4] } };
+// the limbs a stretch has: how far each reaches, in tiles past the bole's own, and where it stands on the bole's face ('' from
+// its middle, 'a' half a tile past it, 'b' half a tile short; then 'j' if another's limb comes to meet it). The same table as
+// REACH in tools/art/woods_grove.mjs: tools/check_woods.mjs holds the two together
+export const REACH = { 1: { E: ['1', '2', '3', '5', '5aj', '5b', '6a', '6b', '7a', '8b', '9b', '10b'], W: ['3a', '4', '4a', '5', '5aj', '6', '7a', '7b'] }, 2: { E: ['7b'], W: ['6a'] }, 3: { E: ['1', '3a', '6a'], W: ['5', '6b'] }, 4: { E: ['1', '2', '3', '4', '8b'], W: ['2', '3', '4', '5', '12'] }, 5: { E: ['2', '3', '4a', '6b', '7', '9a', '10'], W: ['3a', '6', '7', '9', '10'] }, 6: { E: ['2'], W: ['4'] } };
 // where a set piece burns: the game's own flame stands there (src/world.js), over its foot at (dx, dy)
 const FLAMES = { firering: [[0, -10]], crook: [[18, -104]], crookW: [[-18, -104]], burnhut: [[34, -55]], pier6: [[22, -76]], plamp: [[0, -27]] };
 // pictures every stretch shares (the tileset's own atlas); every other picture is in the stretch's atlas
@@ -266,6 +267,7 @@ const BUILD = {
     k.bough(21, 29, 22); k.bough(39, 44, 22); k.bough(46, 56, 19); k.bough(55, 63, 22);
     k.bough(61, 68, 25); k.bough(51, 60, 28); k.bough(61, 65, 32); k.bough(56, 60, 35); k.bough(61, 68, 38); k.bough(56, 61, 41);
     k.ent('chest', 51, 19, { item: 'gold', id: 'woods_1:gold' });
+    k.sign(61, 'CUT IN THE OAK: THE OLD CAPS THROW A MAN WHO LANDS ON THEM. SO DOES A SKULL. IN THE AIR, DOWN AND JUMP.');   // the heel (src/player.js), beside the first cap that throws him
     // high in the middle crown, out of reach of anything that only jumps: a life vessel
     k.bough(34, 40, 5); k.ent('vessel', 36.5, 5, { what: 'life', id: 'woods_vessel_elm' }); k.stand('plamp', 40, { foot: 5, dx: 4, dy: 0 });   // its lamp: a hint seen from below
     k.zones(2, 77, ['walker', 'wolf', 'mourner', 'sporepod', 'tick'], { max: 2 });
@@ -332,11 +334,11 @@ const BUILD = {
     k.feat('abutE', 98 * TILE, 19 * TILE, { layer: 'over' });
     k.stand('mill', 107, { z: 1 }); k.stand('millwheel', 97, { foot: 21, z: 2, dy: 0 }); k.stand('alder1', 118, { z: 0 });
     k.stand('weir', 87, { foot: 20, z: 1, dy: 0 }); k.stand('punt', 10, { z: 6, dy: -6 });
-    for (const x of [19, 20, 21, 70, 78, 99]) k.stand('rush' + (x % 3), x, { z: 7 });
+    for (const x of [19, 20, 21, 70, 78, 99]) k.stand('rush' + (x % 3), x, { z: x === 78 ? 4 : 7 });   // (the one at 78 behind the willow's low limb, or it hides his footing)
     // the stones: every one three wide, no two gaps alike in a row
     k.rock(24, 3, 19); k.rock(30, 3, 18); k.rock(37, 3, 19); k.rock(42, 3, 18); k.rock(57, 3, 18); k.log(45, 56, 18, true);
     k.rock(63, 3, 19); k.rock(82, 3, 18); k.rock(88, 3, 19); k.rock(93, 3, 18);
-    k.r.trunks.push([76, 0, 19]); k.bough(76, 79, 17); k.bough(71, 77, 14, 4.2);   // the islet's willow: a low limb, and the bough the carrier's box was thrown up into
+    k.r.trunks.push([76, 0, 19]); k.bough(76, 79, 17, 4.2); k.bough(71, 77, 14, 4.2);   // the islet's willow: a low limb, and the bough the carrier's box was thrown up into
     k.ent('chest', 73, 14, { item: 'gold', id: 'woods_5:gold' });
     k.foe('grindylow', 28, 24); k.foe('nix', 40.5, 24);
     k.foe('weirwarden', 61, 24); k.foe('grindylow', 86, 24);
@@ -368,7 +370,8 @@ const BUILD = {
     // every trunk's own crown over it, its limbs met on the bole (no crown hung in the sky with nothing under it): a
     // small and a great one by turns, at heights that leave gaps between them for the moon
     for (const [x, cy] of [[11, 3], [20, 1], [28, 3], [36, 1], [52, 2], [58, 1], [66, 3]]) k.tree(x, { foot: 26, crownY: cy, crown: x !== 36 });
-    k.bough(40, 55, 24); k.bough(32, 39, 21); k.bough(24, 31, 18); k.bough(15, 24, 15);
+    k.bough(40, 55, 24, 7.5); k.bough(32, 39, 21);   // the first over the tops of the wood below him, or he walks on leaves
+    k.bough(24, 31, 18); k.bough(15, 24, 15);
     k.planks(60, 72, 17, 'deck'); k.bough(56, 61, 21);
     k.stand('lookout', 66, { foot: 18, dx: 0, dy: 0 });
     k.ent('vessel', 69.5, 17, { what: 'mana', id: 'woods_vessel_lookout' });   // the hunter's own: what the climb is for
@@ -561,9 +564,11 @@ function build(r) {
   // Every bough is a limb of its own bole (tools/art/woods_grove.mjs limbPic): one painted for the reach it has, east or west
   // of the bole, or both; between two boles each sends its half. r.limbs: the tiles they cover, which the tileset leaves alone.
   r.limbs = new Set();
+  // A limb stands on its bole's face (z over the bole's) from where the way along it starts there: from the middle, if it goes on
+  // across ('' : the other side's limb meets it), or its own end on the bole ('a', 'b'). He never walks on bare bark.
   if (S) for (const [a, b, y, z] of r.boughs) { const on = r.trunks.filter(([x, top, g]) => x >= a - 1 && x <= b + 1 && y < g && y >= top).map(([x]) => x); if (!on.length) continue;
-    const limb = (x, dir, n) => { if (n < 1) return; const has = REACH[r.st][dir], m = has.find((q) => q >= n) ?? has[has.length - 1]; k.feat('lm' + dir + m, x * TILE + 8, y * TILE, { z }); };
-    const x0 = Math.min(...on), x1 = Math.max(...on); limb(x0, 'W', x0 - a); limb(x1, 'E', b - x1); if (x1 > x0) { const h = Math.ceil((x1 - x0) / 2); limb(x0, 'E', h); limb(x1, 'W', h); }
+    const limb = (x, dir, n, met = '') => { if (n < 1) return; const past = dir === 'E' ? x - a : b - x, w = n + (past > 0 ? '' : past ? 'b' : 'a') + met, has = REACH[r.st][dir], m = has.includes(w) ? w : has.find((q) => parseInt(q) >= n) ?? has[has.length - 1]; k.feat('lm' + dir + m, x * TILE + 8, y * TILE, { z: z + y / 1e3 }); };   // (a lower limb before a higher: a limb's foot goes down the bole behind the next one's back)
+    const x0 = Math.min(...on), x1 = Math.max(...on); limb(x0, 'W', x0 - a); limb(x1, 'E', b - x1); if (x1 > x0) { const h = Math.ceil((x1 - x0) / 2); limb(x0, 'E', h, 'j'); limb(x1, 'W', h, 'j'); }
     for (let x = a; x <= b; x++) r.limbs.add(y * W + x); }
   // and no bole stands a bare pole between its boughs: a length of it with none takes a limb, too steep and thin to stand
   // on, rising from behind its edge (lb0, lb1), on the side away from the last; never at his head's height over the

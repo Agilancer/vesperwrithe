@@ -23,8 +23,9 @@ export default folk('burnt', {
   soft: (e) => e.outT > 0,
   free(e, F) {
     const adx = Math.abs(F.dx(e)), r = reach(e, F, 'attack');
-    if (e.outT <= 0 && e.gcd <= 0 && e.cd > 14 && adx < 58 && level(e, F)) { F.face(e); if (play(e, F, 'huddle')) { e.gcd = F.irnd(260, 400); return; } }
+    if (e.outT <= 0 && e.gcd <= 0 && e.cd > 14 && adx < 58 && e.did && level(e, F)) { F.face(e); if (play(e, F, 'huddle')) { e.gcd = F.irnd(260, 400); return; } }
     if (e.outT <= 0 && e.ncd <= 0 && e.cd <= 0 && adx > 58 && adx < 122 && level(e, F, 20, 16) && F.p.onGround && !masked(e, F)) { F.face(e); if (clear(e, F, e.face * 50) && play(e, F, 'spit')) { e.ncd = F.irnd(300, 460); e.cd = F.irnd(40, 70); return; } }
+    if (e.cd <= 0 && F.pressed(e) && level(e, F, 36) && adx < r + 26) { F.face(e); if (play(e, F, 'attack')) { e.cd = F.irnd(50, 80); return; } }   // he runs on to it: the hands are out before he is there
     if (nigh(e, F, r)) return; F.face(e);
     if (e.cd <= 0 && level(e, F, 36) && adx < r + 4 && play(e, F, 'attack')) e.cd = F.irnd(50, 80);
   },

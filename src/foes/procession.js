@@ -3,6 +3,7 @@
 import {procession} from './procession_roster.js';
 import {ART} from '../assets.js';
 import {ARTS} from './procession_arts.js';
+import {part} from './_strikes.js';
 
 const bounds={17:[3,37],18:[42,76],19:[107,156],20:[3,37],37:[5,55],38:[3,37],39:[42,76],40:[81,117]};
 const titles={17:'TWO HEARTS DIVIDED',18:'THE BROKEN NAVE',19:'THE KING RISES',20:'AN EMPTY CROWN',37:'UNTIL DEATH',38:'THE DEEP OPENS',39:'EYE TO EYE',40:'CUT THE STRINGS'};
@@ -11,6 +12,24 @@ const scatter={spout:4,alms:3,hymn:3,chord:5,pages:5,ink:3,furnace:5,acid:3,seed
 const falling=new Set(['bid','uproot','volley','drip','rubble','curtain','kneel']);
 const summons={build:'bonecrawler',birth:'grub',brood:'screecher',summon:'bonesabre',portrait:'inkshade'};
 const stationary=new Set([3,16,39]);
+// Ways of striking the core lends to those with few moves of their own (src/foes.js, TURNS), and how the Basilisk chooses:
+// pods for a man who is still coming, the tail for one at its scales or with his back to it, the gaze only for one who looks
+const TURNS={26:{far:['charge'],near:['held']},29:{far:['leap'],near:['feint']},30:{far:['rush'],near:['held']},34:{far:['rush'],near:['low']}};
+const ways=k=>TURNS[k.n]?{...k,turns:TURNS[k.n]}:k;
+const PLAIN={34:{
+  init(e){e.cd=4},
+  pick(e,F,k,aim,adx){
+    if(adx<58)return e.turn%3===2&&F.p.face!==e.face?'gaze':'tail';
+    return e.did&&aim==='gaze'&&F.p.face!==e.face?'gaze':'pods';
+  }},
+  // the Quench Knight's slag: three ladlefuls, short of him, on him and past him, in that order. The way out is forward, into
+  // the place the first has already spent itself on
+  30:{cast(e,F,k,key,aim,x,y){
+    if(aim!=='slag')return false;
+    for(let i=0;i<3;i++)F.mortar(e,{x,y,time:42+i*14,off:e.face*(i-1)*60,lead:.3,w:26,r:6,frames:['shot0','shot1','shot2']});
+    return true;
+  }}};
+const artOf=n=>ARTS[n]||PLAIN[n];
 function play(e,F,clip){
   F.anim(e,clip,true);e.state=clip;e.key=-1;e.landed=0;e.out=false;e.tg=null;
 }
@@ -47,7 +66,7 @@ const X={play,canMove,advance,change,add,shoot,act(e,F,clip){F.releaseToken(e);e
 function cast(e,F,k,key){
   const aim=e.action,p=F.p,a=F.an(e),[u,v]=a.muzzle[key],x=e.x+e.face*u,y=e.y+v;
   const d=Math.sign(p.x-e.x)||e.face;
-  if(ARTS[k.n]?.cast?.(e,F,k,key,aim,x,y,X))return;
+  if(artOf(k.n)?.cast?.(e,F,k,key,aim,x,y,X))return;
   if(falling.has(aim)){
     for(let tx of e.marks)shoot(e,F,tx,e.y-154,0,2.6,{g:.08,life:58});
     return;
@@ -184,7 +203,7 @@ function track(e,F,k){
     for(let q=e.x+16*e.face;open&&(p.x-q)*e.face>12;q+=8*e.face)if(F.wallAt(q,e.y,3,30))open=false;
     if(open&&(p.x-e.x)*e.face>30&&!F.wallAt(nx,p.y,9,41))p.x=nx;
   }
-  if(!e.landed&&a.strikes[j])for(const box of a.strikes[j][1]){
+  if(!e.landed&&a.strikes[j])for(const box of a.strikes[j]){
     const hp=F.G.save.hp;
     if(F.strike(e,box)){
       if(F.G.save.hp<hp)landed(e,F,k);
@@ -201,7 +220,7 @@ function spacing(clip){
   let min=Infinity,max=0,x=0;
   for(let j=0;j<clip.frames.length;j++){
     x+=clip.adv[j];
-    for(const [u,v,w,h] of clip.strikes[j]?.[1]||[]){
+    for(const [u,v,w,h] of clip.strikes[j]||[]){
       if(v+h<=-54)continue;
       min=Math.min(min,u+x);max=Math.max(max,u+w+x);
     }
@@ -228,6 +247,7 @@ function phase(e,F,k){
 }
 function think(e,F){
   if(!F.an(e))return;
+  if(!e.parted){e.parted=true;part(ART.atlases[e.atlas].kinds[e.kind])}
   const k=F.st(e),p=F.p,n=k.n,adx=Math.abs(F.dx(e)),dy=Math.abs(F.dy(e));
   const free=e.action==='idle'||e.action==='march';
   if(k.elite){
@@ -238,7 +258,7 @@ function think(e,F){
     if(e.rewinding&&free)e.rewinding=false;
     if(!e.rewinding){e.memory??=Array(120);e.memory[e.t%120]=[e.x,e.face]}
   }
-  const art=ARTS[n];
+  const art=artOf(n);
   if(art?.tick?.(e,F,k,X))return;
   if(e.trap)trap(e,F);
   if(e.pinned>0){e.pinned--;if(p.onGround&&p.state!=='dash')p.vx*=.15}
@@ -303,6 +323,7 @@ function think(e,F){
     e.action=aim;e.turn++;e.rewinding=aim==='rewind';
     play(e,F,aim+(!k.elite?suffix:''));track(e,F,k);return;
   }
+  if(fixed&&!e.cd&&adx>range){e.turn++;e.cd=8}   // (it cannot come to him: another of its blows may reach)
   if(fixed||adx<Math.min(range-6,Math.max(k.w+41,move.near+9))&&!(n===6&&e.escape>0)||dy>72||adx>310&&!k.elite||
       !canMove(e,F,e.face*5)){rest();return}
   // It keeps to a beat of 124 px about its post, unless he has struck it (e.loose: three seconds off the leash, so nobody
@@ -343,7 +364,7 @@ const common={
    const k=F.st(e);
    Object.assign(e,{action:'idle',home:e.x,turn:0,cd:25,evade:75,anchored:true,key:-1,phase:1,ph:1});
    if(k.elite){e.bounds=bounds[k.n].map(i=>i*16);e.liveCycle=true;e.camX=e.x;e.untargetable=true}
-   ARTS[k.n]?.init?.(e,F,k,X);
+   artOf(k.n)?.init?.(e,F,k,X);
  },
  think(e,F){
    if(e.untargetable&&!e.asleep)e.untargetable=false;
@@ -359,6 +380,7 @@ const common={
    if(n===3&&!e.changed&&dmg>0){change(e,F,true);e.turn=1}
    if(n===30&&e.changed&&a?.cls!=='crush'&&dmg>1)e.hp+=Math.floor(dmg*.34);
    if(!dmg||!['idle','march'].includes(e.action)||e.t<e.stagger)return;
+   if(!k.elite&&!e.did&&!e.answered){e.answered=true;e.cd=0;e.stagger=e.t+40;return}   // struck before it has done anything: it does not reel, it answers
    e.stagger=e.t+(k.elite?120:55);
    e.action='hurt';play(e,F,'hurt'+(e.changed?'2':''));
  },
@@ -380,7 +402,7 @@ const common={
  }
 };
 const steed={...procession[16],n:0,id:'procession_steed',name:'Odran’s Charger',elite:false,areas:[],hp:39,h:64,w:29,drill:['charge','rear']};
-export const companies=[...procession.filter(k=>!k.elite),steed].map(k=>({id:k.id,name:k.name,atlas:k.atlas,kinds:{[k.id]:k},...common}));
+export const companies=[...procession.filter(k=>!k.elite),steed].map(k=>({id:k.id,name:k.name,atlas:k.atlas,kinds:{[k.id]:ways(k)},...common}));
 export const principals=procession.filter(k=>k.elite).map(k=>({
   ...k,...common,area:k.id,field:{room:k.room,x:k.x/16,y:k.y/16,x0:bounds[k.n][0],x1:bounds[k.n][1]},
   incoming(e,dmg){return e.tg&&dmg>1?Math.ceil(dmg*.7):dmg}

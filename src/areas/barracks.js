@@ -105,7 +105,7 @@ const ROOM = {
   barracks_8(r, K) {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.62, y: 64 }, roofs: 60 }); K.air(1, 0, 158, 22);
     K.solid(50, 0, 63, 1).solid(70, 0, 82, 1); flight(K, 47, 22, 21, 1); lip(K, 68, 69);
-    flight(K, 90, 22, 5, 1); K.solid(95, 18, 121, 22); flight(K, 126, 22, 5, -1); K.plat(102, 112, 14).plat(105, 109, 10);
+    flight(K, 90, 22, 5, 1); K.solid(95, 18, 121, 22).air(98, 18, 101, 22).air(107, 18, 110, 22); flight(K, 126, 22, 5, -1); K.plat(102, 112, 14).plat(105, 109, 10);
     K.plat(20, 29, 19).plat(136, 145, 19);
     K.ent('chest', 107, 10, { item: 'arms', id: r.id }); K.ent('brazier', 36, 23).ent('brazier', 96, 18).ent('brazier', 118, 18).ent('candle', 16, 23).ent('candle', 146, 23);
     K.foe('sergeant', 34, 23).foe('redbow', 140, 19).foe('redspear', 132, 23).foe('vowblade', 112, 18).foe('redbow', 25, 19);
@@ -114,7 +114,7 @@ const ROOM = {
   // The Bell Tower: the curfew bell's own turret. Up one side of it to the bell, and up past the bell to its head.
   barracks_9(r, K) {
     K.air(1, 2, 38, 47); slab(K, 23); well(K, 23, 20, 26); flight(K, 3, 47, 25, 1); flight(K, 30, 22, 21, -1); lip(K, 8, 9);
-    K.plat(26, 33, 44).plat(5, 12, 19);
+    K.plat(26, 31, 44).plat(5, 12, 19).air(33, 23, 35, 24).plat(33, 35, 23);   // (the shaft the bell's weight goes up and down in, through the ringers' floor)
     K.candles(48, 18); K.candles(23, 37); K.ent('chest', 31, 44, { item: 'gold', id: r.id });
     K.foe('redbow', 14, 23).foe('redspear', 24, 48);
   },
@@ -158,20 +158,11 @@ const ROOM = {
 };
 const lowVault = (r, K, y) => { const N = r.links.filter((l) => l.dir === 'N').map((l) => l.i * 40 + l.hx); for (let x = 1; x < K.W - 1; x++) if (!N.some((h) => x >= h && x <= h + 5)) K.solid(x, 2, x, y); };
 
-// Varkoth's parade ground is his own ground still: dressed from the ward's old pieces, as his fight wants it (the lords are another's work)
-const STONE = ['#a8acb4', '#7c808c', '#54586a', '#34374a', '#1c1d2a'];
-function parade(r, K) {
-  const W = K.W, H = K.H;
-  K.skin('bk_stone_flemish', 'bk_clay_parade', 'bk_ceil_gate', 2, 0.26).fog('#0c0d12').tone(0.7, STONE, true).platKind('bkp_parapet_walk')
-    .wall('bk_stone_english_band', 0, 0, W - 1, H - 1, 0.7).band('par_parade_flag', 1, W - 2, H - 2, { dim: 0.5 }).wall('bk_stone_english_band', 0, 0, W - 1, H - 10, 0.7, 1)
-    .prop('extras/ex_gate_pier', 5, H - 2).prop('extras/ex_gate_pier', W - 5, H - 2).prop('extras/ex_flagstaff', 20, H - 2).prop('extras/ex_flagstaff', W - 20, H - 2);
-}
-
 export function buildBarracks(r, inside) {
   const f = ROOM[r.id];
   if (f && r.kind !== 'relic' && r.kind !== 'vest') { const K = kit(r); return open(r, () => f(r, K)); }
   inside(r); const K = kit(r);
-  if (r.kind === 'boss') return parade(r, K);
+  if (r.kind === 'boss') { r.noPlate = true; r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.62, y: 74 }, roofs: 60 }); return; }
   r.noPlate = true;
   if (f) return f(r, K);
   lowVault(r, K, r.kind === 'secret' && r.gate !== 'high' ? 6 : r.kind === 'warp' ? 6 : 4);

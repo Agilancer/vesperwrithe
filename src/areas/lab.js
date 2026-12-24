@@ -148,11 +148,6 @@ const ROOM = {
     K.foe('hellcoil', 14, 23).foe('imp', 68, 13);   // a Hellcoil got out of the specimen tanks: it has the gallery floor, its brood the air over it
   },
 };
-// The Choir's own ground keeps its old plant (its fight is src/bosses, another's work)
-const CHAIN = ['#5c3a2e', '#16101a'], COPPER = ['#c08a5a', '#8a5a3a', '#5c3a2e', '#2a1c20', '#16101a'];
-const CHOIR = (K) => K.skin('salt_bloom_brick', 'chalk_circle_slate', 'star_chart_vault', 2, 0.26).fog('#0d0a10').tone(0.74, COPPER).wall('soot_brick_chalk', 0, 0, K.W - 1, K.H - 1, 0.8).band('still_hall', 1, K.W - 2, K.H - 2, { dim: 0.48 }).platKind('scale_pan')
-    .prop('extras/pillar_alembic', 5, K.H - 2).prop('extras/pillar_alembic', K.W - 5, K.H - 2).prop('brazier_coals', 8, K.H - 2).prop('brazier_coals', K.W - 8, K.H - 2);
-
 export function buildLab(r) {
   const f = ROOM[r.id];
   if (f) { const K = kit(r); return open(r, () => f(r, K)); }
@@ -160,16 +155,7 @@ export function buildLab(r) {
   // the Choir's own ground: three scale pans hung on their chains, the middle one high
   if (!alternate && r.kind === 'boss') { for (let y = 2; y < r.h - 2; y++) for (let x = 1; x < r.w - 1; x++) if (r.g[y * r.w + x] === T.PLAT) r.g[y * r.w + x] = T.AIR; r.plat(20, 28, r.h - 6); r.plat(r.w - 29, r.w - 21, r.h - 6); r.plat(33, r.w - 34, r.h - 10); r.ents = r.ents.filter((e) => e.type !== 'candle' || r.at(Math.floor(e.x / TILE), Math.round(e.y / TILE)) !== T.AIR); }
   if (r.kind === 'boss') {
-    CHOIR(K);
-    if (!alternate && r.kind === 'boss') {
-      for (const [x, y] of [[20, 6], [28.3, 6], [r.w - 29, 6], [r.w - 20.7, 6], [33, 10], [r.w - 33.7, 10]]) K.pole(x, 2, r.h - y, CHAIN);
-    }
-    if (alternate && r.kind === 'boss') for (let y = 3; y < r.h - 2; y++) {
-      for (let x = 1; x < r.w - 1; x++) if (r.at(x,y) === T.PLAT) {
-        if (r.at(x-1,y) !== T.PLAT) K.pole(x, 2, y, CHAIN);
-        if (r.at(x+1,y) !== T.PLAT) K.pole(x+0.3, 2, y, CHAIN);
-      }
-    }
+    r.noPlate = true; beyond(r, {});
     return;
   }
   r.noPlate = true; if (r.w === 40) lowVault(r, K, r.kind === 'secret' ? 5 : 4); beyond(r, {});

@@ -32,7 +32,7 @@ function run(e, F, B) {
     }
     e.fi = i;
   }
-  if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i], dmgOf(e, F))) e.hd = true;
+  if (an.hit && an.hit[i] && !e.hd && F.strike(e, e.kind === 'twinregent' && e.anim === 'thrust' ? [an.hit[i][0], an.hit[i][1], an.hit[i][2], an.hit[i][3] - 3] : an.hit[i], dmgOf(e, F))) e.hd = true;
 }
 // the garrison's families (its own seven on a second atlas, the Iron Guard, and its great armours, the Sworn, march
 // and rally with it)
@@ -94,7 +94,7 @@ function tell(e, F, k, n, tip) { F.telegraph(e, k, n, { tip }); e.tgA = e.anim; 
 function slowTurn(e, F, n) { if (sgn(F.dx(e)) === e.face) { e.behind = 0; return false; } if (++e.behind < n) return true; e.face = -e.face; e.behind = 0; return false; }
 // the floor shock a heavy blow sends on from where it lands (it runs along the floor and stops where the floor does)
 // the Great Knight's crescent on its way along the hall: it keeps to the floor it runs on, and a wall or a drop ends
-// it. It is a man high: two boxes, one over the other (a missile's box is square); the lower carries the picture, which
+// it. It hurts to the height of his breast, so that a jump clears it: two boxes, one over the other (a missile's box is square); the lower carries the picture, which
 // stands on the flags. Leap it, or be past it.
 function waveRun(s, F) { const f = F.floorAt(s.x, s.fy - 12, s.fy + 12); if (f === null || F.wallAt(s.x + s.vx, f, 4, 40) || (s.twin && s.twin.dead)) { s.dead = true; return; } s.fy = f; s.y = f - s.up; }
 function drawWave(ctx, s, sx, sy, F) { F.drawFrame(ctx, s, WAVE[Math.floor(s.t / 3) % WAVE.length], sx, sy + s.up, s.vx < 0, null); }
@@ -114,6 +114,17 @@ function parry(e, F, a, chance, wait = 150) {
   if (e.t < (e.pryT || 0) || Math.random() > chance) return false;
   e.pryT = e.t + wait; F.sfx('tick'); F.spawnFx('spark', e.x + e.face * (F.st(e).w + 6), e.y - F.st(e).h * 0.62); e.kb = -e.face * 0.9; return true;
 }
+// THE OPENING PAYS: a garrison man in the rest after his swing (its last live frame gone by, or leaning, wrenching, dazed) takes half as
+// much again, in gold beside the number. A great armour is long to fell for a man who trades, and not for one who waits
+const LAX = { winded: 1, wrench: 1, recover: 1, skid: 1, daze: 1 };
+function lax(e, F) {
+  if (LAX[e.state]) return true; if (!F.st(e).armour || UP[e.state]) return false; const an = F.an(e); if (!an || !an.hit) return false;
+  let last = -1; for (const k in an.hit) if (an.hit[k]) last = +k; return last >= 0 && F.frame(e) > last;
+}
+function pays(e, F, dmg, a) { if (a.quiet || a.echo || dmg <= 0 || !lax(e, F)) return; const x = Math.min(Math.ceil(dmg * 0.5), Math.max(0, Math.round(e.hp - dmg - 1))); if (x <= 0) return; e.hp -= x; F.number(e.x + 12, e.y - F.st(e).h - 18, x, '#ffd84a'); F.spawnFx('spark', e.x, e.y - F.st(e).h * 0.6); }
+// run into a wall behind a charge: he reels, dazed, open to anything
+function intoWall(e, F, n = 48) { force(e, 'hurt', 'daze'); e.stun = n; F.releaseToken(e); stepBy(e, F, -e.face * 4); F.shake(5); F.sfx('thud'); F.spawnFx('burst', e.x + e.face * 30, e.y - 40, { flip: e.face < 0 }); F.spawnFx('spark', e.x, e.y - F.st(e).h - 6); e.cd = 60; }
+function dazed(e, F) { if ((e.t & 15) === 0) F.spawnFx('spark', e.x + F.rnd(-6, 6), e.y - F.st(e).h - 4); if (F.done(e)) rest(e, F, F.irnd(40, 60)); }
 // ------------------------------------------------------------------------------------------ missiles
 const AXE = names('kn', 'axe', 8), BOLT = names('kn', 'bolt', 16), JAV = names('kn', 'jav', 16), QUAKE = names('kn', 'quake', 6), TOLL = names('kn', 'toll', 5), WAVE = names('kn', 'wave', 4), RUBBLE = names('kn', 'rubble', 3);
 // a thrown axe turns end over end the way it flies; one that bites the floor stands in it, haft up
@@ -249,11 +260,17 @@ B.vesperguard = {
     if (F.dx(e) * e.face > 0 && (a.cls === 'heavy' || a.kind === 'crush') && !charging && e.t >= (e.yieldT || 0)) { e.yieldT = e.t + 260; if (F.hopBack(e, 0.8)) e.mv.after = (q) => { q.cd = Math.max(q.cd, 30); }; }
     if (F.dx(e) * e.face <= 0 || a.cls === 'heavy' || a.kind === 'crush' || a.el) return true;
     if (charging) { F.sfx('tick'); return false; }
+    // two blows rung off it and the pavise itself comes back at him: strike once, then wait for the bash and strike after it
     if (e.state !== 'block') play(e, F, 'block');
-    e.kb = -e.face * 0.8;
+    e.kb = -e.face * 0.8; if ((e.rung = e.t - (e.rungT || 0) < 90 ? (e.rung || 0) + 1 : 1) >= 2) { e.rung = 0; e.answer = true; } e.rungT = e.t;
     return false;
   },
-  ev(e, F, n, x, y) { if (n === 'tell') return tellAt(e, F); if (n === 'step') { F.spawnFx('dust', x, y); if (F.seen(e, 40)) F.sfx('thud'); } },
+  // before he runs he stamps twice; run into a wall he is stunned behind his own pavise
+  charge(e, F) { const i = F.frame(e); e.hd = true; if (i >= 2 && i <= 7) { if (!e.hit1 && F.strike(e, [30, -48, 50, 46], dmgOf(e, F))) e.hit1 = true; if (e.bump === 1) return intoWall(e, F, 44); } else e.hit1 = false; if (F.done(e)) rest(e, F); },   // (its foot is what strikes, so a good leap clears it)
+  daze: dazed,
+  every(e, F) { if (e.state === 'charge' && e.tg && (e.tg.t === 4 || e.tg.t === 20)) { F.spawnFx('dust', e.x - 14, e.y); F.spawnFx('dust', e.x + 14, e.y); F.shake(2); if (F.seen(e, 40)) F.sfx('thud'); e.tg.t++; } },
+  ev(e, F, n, x, y) { if (n === 'tell') return e.anim === 'charge' ? tellAt(e, F, 'heavy', 34) : tellAt(e, F); if (n === 'step') { F.spawnFx('dust', x, y); if (F.seen(e, 40)) F.sfx('thud'); } },
+  block(e, F) { if (!F.done(e)) return; if (e.answer) { e.answer = false; if (Math.abs(F.dx(e)) < 76 && level(e, F, 32) && F.claimToken(e, 1, 120)) { F.face(e); force(e, 'bash'); e.cd = 90; return; } } rest(e, F, Math.min(e.cd, 24)); },
   // the bash opens you and the lance follows it: half the time the thrust comes straight out from behind the pavise
   bash(e, F) { if (!F.done(e)) return; if (Math.random() < 0.5 && Math.abs(F.dx(e)) < reach(e, F, 'thrust') + 10 && level(e, F, 32)) { F.face(e); force(e, 'thrust'); tellAt(e, F, 'glint', 10); e.cd = 120; return; } rest(e, F); },
   free(e, F) {
@@ -268,14 +285,22 @@ B.vesperguard = {
     if (play(e, F, bash ? 'bash' : 'thrust')) { e.cd = bash ? 86 : 114; e.ran = false; }
   },
 };
-// The Vowblade commits to his facing on the wind-up. A thrown sword flies
-// straight after release and can be knocked away by a timed countercut. Every third throw empties the reliquary on his
+// The Vowblade commits to his facing on the wind-up. A thrown sword goes out high and comes home low, and can be knocked
+// away by a timed countercut; until he has it again he fights with the short one. Every third throw empties the reliquary on his
 // back: the three blades fly together, high, level and low. A man over his head close in gets the rising cut.
 const VOW = names('sw', 'vow', 12), STOLL = names('sw', 'toll', 5);
-function vowShot(e, F, x, y, vy) {
-  F.shoot(e, { x: x + e.face * 9, y, vx: e.face * 4, vy, r: 12, parry: true, life: 116,
-    frames: e.face > 0 ? VOW : VOW.map((_, i) => VOW[(18 - i) % 12]), dur: 2 });
+const WOV = VOW.map((_, i) => VOW[(18 - i) % 12]);
+function vowShot(e, F, x, y, vy) { F.shoot(e, { x: x + e.face * 9, y, vx: e.face * 4, vy, r: 9, parry: true, life: 116, frames: e.face > 0 ? VOW : WOV, dur: 2 }); }
+// out at the height of his breast (crouch), a check, and home to the hand along the floor (jump). While it is away he has the poke only.
+// Knocked out of the air it is drawn again from the reliquary, a while after
+const HIGH = 47, LOW = 13;
+function vowFly(q, F) {
+  const e = q.from, ty = (q.back ? LOW : HIGH); q.y += F.clamp(q.fy - ty - q.y, -2.4, 2.4);
+  if (!q.back) { q.vx *= 0.978; if (Math.abs(q.vx) < 1 || Math.abs(q.x - q.x0) > 190) { q.back = 1; q.bt = 0; F.sfx('glint'); } return; }
+  if (e.dead || e.dying) { q.dead = true; return; } q.bt++; q.vx = sgn(e.x - q.x) * Math.max(0, Math.min(4.2, (q.bt - 10) * 0.2)); if (Math.abs(e.x - q.x) < 16) { q.dead = true; q.home1 = true; F.sfx('tick'); }
 }
+const vowHome = (q) => { const e = q.from; if (e.away === q) { e.away = null; e.cd = Math.max(e.cd, q.home1 ? 24 : 110); } };
+function vowCast(e, F, x, y) { e.away = F.shoot(e, { x: x + e.face * 9, y, x0: x, fy: e.y, vx: e.face * 4.6, vy: 0, r: 8, parry: true, ghost: true, pierce: true, life: 260, frames: e.face > 0 ? VOW : WOV, dur: 2, think: vowFly, onEnd: vowHome }); }
 B.vowblade = {
   poise: 0.32, heavy: true,
   // on guard the long sword turns a light cut from the front (one in four)
@@ -286,7 +311,9 @@ B.vowblade = {
     // crowded while he waits: he springs back out of reach and the sword leaves his hand as he lands
     if (dx < 62 && e.cd > 20 && e.t >= (e.sprT || 0) && level(e, F, 35)) { e.sprT = e.t + 260; if (F.hopBack(e, 1.05)) { e.mv.after = (q) => { q.cd = 0; }; return; } }
     if (e.cd <= 0 && dx < reach(e, F, 'rise') + 4 && dy < -30 && dy > -120 && F.claimToken(e, 1, 90)) { F.face(e); force(e, 'rise'); tellAt(e, F, 'glint', 4); e.cd = 84; return; }
-    if (dx > 265 || e.cd > 0) { close(e, F, 48); return; }
+    if (e.away && (e.away.dead || e.away.t > 300)) e.away = null;
+    if (e.away && dx < 62 && e.cd < 90 && level(e, F, 35)) { F.face(e); if (play(e, F, 'poke')) { e.cd = 90; return; } }
+    if (dx > 265 || e.cd > 0 || e.away) { close(e, F, 48); return; }
     F.face(e);
     const melee = dx < 58 && level(e, F, 35);
     if (melee) { if (play(e, F, 'poke')) e.cd = 78; return; }
@@ -297,8 +324,8 @@ B.vowblade = {
     if (n === 'tell') return tellAt(e, F);
     if (n !== 'cast' && n !== 'fan') return;
     const time = Math.max(12, Math.abs(F.p.x - x) / 4), vy = F.clamp((F.p.y - 30 - y) / time, -3, 3);
-    if (n === 'cast') vowShot(e, F, x, y, vy);
-    else for (const k of [-1, 0, 1]) vowShot(e, F, x, y + k * 6, F.clamp(vy + k * 1.15, -3.2, 3.2));
+    if (n === 'cast') vowCast(e, F, x, y);
+    else for (const k of [-1, 0, 1]) vowShot(e, F, x, y + k * 6, F.clamp(vy + k * 1.5, -3.4, 3.4));
     F.sfx('swingHeavy');
   },
 };
@@ -369,8 +396,8 @@ B.shieldknight = {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), z = zOf(e, F);
     if (e.counter && e.cd <= 0 && adx < 48 * z && level(e, F, 50)) { e.rush = 0; counter(e, F, 'bashBreak'); return; }
     // the ram: from well off, once between cuts, the whole shield run at him behind a long crimson tell (it goes twice
-    // as far as the guard-break; be over it or behind him, and he is slow to come round)
-    if (e.cd <= 0 && !e.rammed && adx > 84 * z && adx < 180 && level(e, F, 36)) { e.rush = 1; counter(e, F, 'bashBreak'); if (e.state === 'gbreak') { e.rammed = true; e.cd = F.irnd(110, 140); } else e.rush = 0; return; }
+    // as far as the guard-break; be over it, or five strides further off than he can run)
+    if (e.cd <= 0 && !e.rammed && adx > 78 * z && adx < 138 && level(e, F, 36)) { e.rush = 1; counter(e, F, 'bashBreak'); if (e.state === 'gbreak') { e.rammed = true; e.cd = F.irnd(110, 140); } else e.rush = 0; return; }
     // on his cooldown he does not stand: he marches in behind the shield, square to you, until he is on you
     const march = e.cd > 0 && adx > 30 * z && adx < 170 && level(e, F, 50);
     if (march) e.marchT = F.G.tick || 0;
@@ -382,11 +409,12 @@ B.shieldknight = {
   block(e, F) { if (F.done(e)) { if (e.counter && Math.abs(F.dx(e)) < 48 * zOf(e, F)) { e.rush = 0; counter(e, F, 'bashBreak'); } else rest(e, F, Math.min(e.cd, 20)); } },
   // the guard-break: the shield driven into him after a long crimson tell, then the blade over the rim, then he is slow
   // to come round (get behind him)
-  gbreak(e, F) { const i = F.frame(e); if (i >= 1 && i <= 2) { if (!e.sp) { e.sp = e.rush ? 5 : 3 * zOf(e, F); e.ramT = 0; F.trail(e, e.rush ? 40 : 10); if (e.rush) F.sfx('dash'); } const r = stepBy(e, F, e.face * e.sp);
+  gbreak(e, F) { const i = F.frame(e); if (i >= 1 && i <= 2) { if (!e.sp) { e.sp = e.rush ? 4.2 : 3 * zOf(e, F); e.ramT = 0; e.hit1 = false; F.trail(e, e.rush ? 40 : 10); if (e.rush) F.sfx('dash'); } const r = stepBy(e, F, e.face * e.sp);
+    if (e.rush) { e.hd = true; if (!e.hit1 && F.strike(e, zb(e, F, [18, -42, 28, 40]), dmgOf(e, F))) e.hit1 = true; if (r === 1) { e.rush = 0; intoWall(e, F, 40); return; } }   // (he carries it low as he runs: a leap goes over the rim, and a wall stuns him)
     // (the ram RUNS: the shield held out on its first frame until he is on the man, a wall or a drop stops him, or he has run his breath out; it used to stop a body short of anyone it was thrown at)
-    if (e.rush && i === 1 && !r && ++e.ramT < 36 && (F.p.x - e.x) * e.face > 26 * zOf(e, F)) hold(e, F, 1); else e.sp *= e.rush ? 0.9 : 0.85; } if (F.done(e)) { e.rush = 0; force(e, 'cut', 'chop'); } },
+    if (e.rush && i === 1 && !r && ++e.ramT < 24 && (F.p.x - e.x) * e.face > 26 * zOf(e, F)) hold(e, F, 1); else e.sp *= e.rush ? 0.9 : 0.85; } if (F.done(e)) { e.rush = 0; if ((F.p.x - e.x) * e.face > -8) force(e, 'cut', 'chop'); else { force(e, 'idle', 'recover'); e.rt = 0; e.behind = 0; } } },   // (a man who is over him and gone finds his back)
   chop(e, F) { if (F.done(e)) { force(e, 'idle', 'recover'); e.rt = 0; e.behind = 0; } },
-  recover,
+  recover, daze: dazed,
 };
 // the shield's answer after two blows rung off it: a guard-break bash with a long tell
 function counter(e, F, anim) { F.face(e); if (!play(e, F, anim, 'gbreak')) { if (e.state === 'block') rest(e, F); return; } e.counter = false; e.sp = 0; tell(e, F, 'heavy', e.rush ? 34 : 28, zb(e, F, [8, -46, 16, 36])); e.cd = F.irnd(70, 100); }
@@ -441,8 +469,8 @@ B.greatknight = {
   },
   crescent(e, F) {
     const an = F.an(e), i = F.frame(e);
-    if (!e.cast && an && an.hit && an.hit[i]) { e.cast = true; const z = zOf(e, F), o = { x: e.x + e.face * 30 * z, vx: e.face * 3.3, r: 14, fy: e.y, ghost: true, think: waveRun, life: 86, dmg: dmgOf(e, F, 0.7) };
-      const lo = F.shoot(e, { ...o, y: e.y - 14, up: 14, draw: drawWave }), hi = F.shoot(e, { ...o, y: e.y - 42, up: 42, draw: drawNone }); lo.twin = hi; hi.twin = lo; F.sfx('swingHeavy'); F.shake(3); }
+    if (!e.cast && an && an.hit && an.hit[i]) { e.cast = true; const z = zOf(e, F), o = { x: e.x + e.face * 30 * z, vx: e.face * 3.3, r: 11, fy: e.y, ghost: true, think: waveRun, life: 86, dmg: dmgOf(e, F, 0.7) };
+      const lo = F.shoot(e, { ...o, y: e.y - 12, up: 12, draw: drawWave }), hi = F.shoot(e, { ...o, y: e.y - 33, up: 33, draw: drawNone }); lo.twin = hi; hi.twin = lo; F.sfx('swingHeavy'); F.shake(3); }
     if (F.done(e)) force(e, 'winded');
   },
   // the sword up over his head, held a while you cannot count (a glint at the blade), then the crimson tell and down
@@ -458,6 +486,7 @@ B.greatknight = {
 // Lancer: he levels the lance, runs, and does not stop until he is past you or the wall stops him (which stuns him).
 B.lancer = {
   poise: 0.2,
+  every(e) { e.harmless = e.state === 'charge'; },   // (the lance is what hurts, at the height of a man's breast: crouch and it goes over)
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
     if (adx > 300 || !level(e, F, 30, 20)) { close(e, F, 200); return; }
@@ -475,13 +504,13 @@ B.lancer = {
     if (e.wt > 26) { rest(e, F, 30); if (F.hopBack(e, 1.05)) e.mv.after = (q) => { q.cd = Math.min(q.cd, 8); }; }
   },
   flee(e, F) { if (e.bump) e.cornT = e.t + 60; fleeing(e, F); },
-  ready(e, F) { if (F.done(e)) { play(e, F, 'run'); e.sp = 1.2; e.runT = 0; F.sfx('dash'); } },
-  run(e, F) {
+  ready(e, F) { if (F.done(e)) { force(e, 'run', 'charge'); e.sp = 1.2; e.runT = 0; F.sfx('dash'); } },
+  charge(e, F) {   // (never the state `run`: the core takes that for a man at his liberty)
     e.sp = Math.min(3.6, e.sp + 0.14); e.runT++;
     if (!F.p.onGround && Math.abs(F.dx(e)) < 48 * zOf(e, F)) e.over = true;   // he went over the lance
     const r = stepBy(e, F, e.face * e.sp);
     if (r === 1) {   // into the wall: he reels, dazed, open to anything (the blows bite deeper while it lasts)
-      force(e, 'hurt', 'daze'); e.stun = 48; stepBy(e, F, -e.face * 4); F.shake(5); F.sfx('thud'); F.spawnFx('burst', e.x + e.face * 30, e.y - 40, { flip: e.face < 0 }); F.spawnFx('spark', e.x, e.y - F.st(e).h - 6); e.cd = 70; return;
+      intoWall(e, F); return;
     }
     const past = (F.p.x - e.x) * e.face < -60;
     if (past && e.over && !e.second) { force(e, 'skid', 'brake'); F.spawnFx('dust', e.x, e.y); F.sfx('land'); return; }   // jumped: he brakes to come back
@@ -491,8 +520,8 @@ B.lancer = {
   skid(e, F) { if (F.done(e)) { F.face(e); rest(e, F); } },
   // the turn on his heel: the lance levelled again (a glint at its point), and a second, shorter run back at him
   brake(e, F) { if (F.done(e)) { F.face(e); force(e, 'ready', 'turn'); seek(e, F, 2); tell(e, F, 'glint', 12, zb(e, F, [11, -43, 64, 17])); } },
-  turn(e, F) { if (F.done(e)) { force(e, 'run'); e.sp = 2; e.runT = 0; e.second = true; F.sfx('dash'); F.trail(e, 18); } },
-  daze(e, F) { if ((e.t & 15) === 0) F.spawnFx('spark', e.x + F.rnd(-6, 6), e.y - F.st(e).h - 4); if (F.done(e)) rest(e, F, F.irnd(40, 60)); },
+  turn(e, F) { if (F.done(e)) { force(e, 'run', 'charge'); e.sp = 2; e.runT = 0; e.second = true; F.sfx('dash'); F.trail(e, 18); } },
+  daze: dazed,
 };
 // Flail Knight: the ball goes round his head, faster, and he walks in under it; then it comes over and down.
 B.flailknight = {
@@ -534,9 +563,10 @@ B.crossbowman = {
     if (adx < 30 * z && level(e, F, 34) && e.t >= (e.buttT || 0) && F.claimToken(e, 1, 80)) { e.buttT = e.t + 150; F.face(e); force(e, 'span', 'butt'); e.wt = 0; e.hd = false; tell(e, F, 'glint', 8, zb(e, F, [4, -46, 26, 22])); return; }
     if (adx < 80 && e.cd2 <= 0) { flee(e, F, 44); e.cd2 = 160; return; }
     if (adx > 280) { close(e, F, 240); return; } if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
-    if (e.cd > 0) return;
+    if (e.cd > 0) return; if (!F.seen(e, -8)) { close(e, F, 150); return; }   // never from where he cannot be seen
     const el = (Math.atan2(e.y - 34 * z - (F.p.y - 30), adx) * 180) / Math.PI;
     play(e, F, el < 11 ? 'aim0' : el < 33 ? 'aim1' : 'aim2'); e.aim = el < 11 ? 0 : el < 33 ? 22 : 44;
+    tell(e, F, 'glint', 14, [34, e.lo ? -14 : -46]);   // the glint is where the bolt will come: high, kneel under it; low, over it
   },
   flee: fleeing,
   butt(e, F) {
@@ -548,7 +578,7 @@ B.crossbowman = {
   aim0: aimed, aim1: aimed, aim2: aimed,
   span(e, F) { if (F.done(e)) rest(e, F, F.irnd(20, 50)); },
   ev(e, F, n, x, y) {
-    if (n !== 'fire') return; const p = F.p, a0 = e.aim, el = F.clamp((Math.atan2(y - (p.y - 30), Math.abs(p.x - x)) * 180) / Math.PI, a0 - 14, a0 + 14), r = (el * Math.PI) / 180;
+    if (n !== 'fire' || !F.seen(e, 0)) return; const p = F.p, a0 = e.aim, el = F.clamp((Math.atan2(y - (p.y - (e.lo ? 14 : 46)), Math.abs(p.x - x)) * 180) / Math.PI, a0 - 14, a0 + 14), r = (el * Math.PI) / 180;
     F.shoot(e, { x, y, vx: e.face * Math.cos(r) * 5.4, vy: -Math.sin(r) * 5.4, r: 4, stick: 50, parry: true, set: BOLT, draw: drawAngled, life: 150, dmg: dmgOf(e, F, e.dbl ? 0.75 : 1) }); F.sfx('shot');
   },
 };
@@ -557,7 +587,7 @@ B.crossbowman = {
 function aimed(e, F) {
   if (!F.done(e)) return;
   if (!e.dbl && Math.random() < 0.34 && Math.abs(F.dx(e)) > 90) { e.dbl = true; const a0 = e.anim; force(e, a0, a0); seek(e, F, 2); return; }
-  e.dbl = false; play(e, F, 'span');
+  e.dbl = false; e.lo = !e.lo; play(e, F, 'span');   // one bolt at the breast, the next at the shins
 }
 // The Hollow Champion: an empty suit of tourney plate with a cold light inside. A duellist: he backsteps your swing,
 // lunges, and leaps to cut down from above. Cut down once, he falls to pieces and pulls himself together again,
@@ -598,6 +628,7 @@ B.hollowchamp = {
 // Headsman: a heading axe as long as a man. One overhead chop that bites the floor, and a long wrench to free it.
 B.executioner = {
   poise: 0.35, firm: true, heavy: true,
+  every(e, F) { if (e.state === 'chop' && e.tg && e.tg.k === 'glint') { F.face(e); if (Math.abs(F.dx(e)) > 40) stepBy(e, F, e.face * 0.7); } },
   free(e, F) {
     if (!aware(e, F)) return;
     const adx = Math.abs(F.dx(e));
@@ -613,7 +644,9 @@ B.executioner = {
     e.wt++; const adx = Math.abs(F.dx(e));
     if (adx < reach(e, F, 'chop') - 8 || e.bump || e.wt > 110 || !level(e, F, 60)) { force(e, 'chop'); seek(e, F, 1); e.fi = 1; e.cd = 100; }
   },
-  chop(e, F) { if (F.done(e)) play(e, F, 'wrench'); },
+  // the axe hangs over his head as long as he likes, and he creeps in under it: a step back is not enough, and a dodge too soon is the
+  // one he waits for. When it has come down it is buried in the floor, and that is the time for him
+  chop(e, F) { if (F.frame(e) === 1) { if (!e.dl) { e.dl = 1; F.telegraph(e, 'glint', F.irnd(6, 34), { tip: zb(e, F, [-30, -112, 60, 40]) }); } } else e.dl = 0; if (F.done(e)) play(e, F, 'wrench'); },
   wrench(e, F) { if (F.done(e)) rest(e, F, F.irnd(30, 50)); },
   // the bite's point is up the haft, above the floor search: the dust goes up from the floor under it
   // (as the axe tears free it throws the broken flags at you: two clods in a high arc, one short and one long)
@@ -656,7 +689,8 @@ B.bellwarden = {
     // a man who comes in under the toll gets the bell itself: swung level in both hands across where he stands, once
     // between two tolls (it rings as it goes by, and nothing runs out from it)
     if (adx < 58 * z && !e.swung) { if (play(e, F, 'swing')) { e.swung = true; e.cd = F.irnd(70, 100); } }
-    else if (adx < 96 * z) { if (play(e, F, 'toll')) e.swung = false; e.cd = F.irnd(80, 120); }
+    // he rings the hours: three slow, and the fourth right on the heels of the third
+    else if (adx < 96 * z) { if (play(e, F, 'toll')) { e.swung = false; e.hour = ((e.hour || 0) + 1) % 4; } e.cd = e.hour === 3 ? 66 : F.irnd(100, 125); }
   },
   // struck, the bronze answers: one time in three a blow that lands on him at rest brings the next toll on at once
   guard(e, dmg, a, F) { if (UP[e.state] && e.t >= (e.pealT || 0) && Math.random() < 0.34) { e.pealT = e.t + 200; e.cd = Math.min(e.cd, 6); F.spawnFx('spark', e.x, e.y - F.st(e).h - 4); } return true; },
@@ -675,8 +709,10 @@ B.squire = {
   guard(e, dmg, a, F) { if (!UP[e.state] || !parry(e, F, a, 0.4, 90)) return true; e.cd = 0; return false; },
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
+    // a boy's courage: from a way off he shuts his eyes and runs at you, and stumbles where it ends; then he wants to be somewhere else
+    if (e.cd <= 0 && !e.ran && adx > 62 && adx < 150 && level(e, F, 36) && F.act(e, 'rush', { anim: 'stab', dash: F.clamp((adx - 20) / 12, 2, 5), wind: 26, stick: 26, cd: 20, after: (q) => F.hopBack(q, 1.2) })) { e.ran = true; return; }
     if (close(e, F, reach(e, F, 'stab') - 2)) return; F.face(e);
-    if (e.cd <= 0 && level(e, F, 36) && adx < reach(e, F, 'stab') + 6) { play(e, F, 'stab'); e.cd = F.irnd(40, 70); }
+    if (e.cd <= 0 && level(e, F, 36) && adx < reach(e, F, 'stab') + 6) { play(e, F, 'stab'); e.ran = false; e.cd = F.irnd(40, 70); }
   },
   // (one stab in three is two: the point is drawn back a hand and driven in again before he hops clear)
   stab(e, F) { if (!F.done(e)) return; if (!e.twice && Math.random() < 0.34 && Math.abs(F.dx(e)) < reach(e, F, 'stab') + 10) { e.twice = true; F.face(e); force(e, 'stab'); tellAt(e, F, 'glint', 4); return; } e.twice = false; play(e, F, 'hop'); },
@@ -695,7 +731,7 @@ B.hammerknight = {
         e.mv.after = (q) => { force(q, 'pound'); seek(q, F, 3); q.both = true; q.cd = 150; }; return; }   // (he comes down the way he went up: the rune showed where, and a man who went under him is behind him)
     }
     if (close(e, F, 90 * z)) return; F.face(e);
-    if (e.cd <= 0 && adx < 180 && level(e, F, 50)) { if (play(e, F, 'pound')) e.leapt = false; e.cd = F.irnd(90, 130); }
+    if (e.cd <= 0 && adx < 180 && level(e, F, 50)) { if (play(e, F, 'pound')) { e.leapt = false; e.both = (e.pounds = (e.pounds || 0) + 1) % 2 === 0; } e.cd = F.irnd(80, 115); }   // (every other one breaks the floor both ways: behind him is no safer)
   },
   ev(e, F, n, x, y) {
     if (n !== 'quake') return; const f = F.floorAt(x, y - 20, y + 30); slam(F, x, f ?? y, 6);
@@ -704,10 +740,24 @@ B.hammerknight = {
   },
 };
 // Javelineer: a quiver of javelins thrown in long arcs (they stand where they land), and a jab for anyone close.
+const MINE = (F, e) => { let b = null; for (const s of F.G.foeShots || []) if (s.from === e && s.stuck > 0 && s.set === JAV && !s.dead && Math.abs(s.y - e.y) < 50 && (!b || Math.abs(s.x - e.x) < Math.abs(b.x - e.x))) b = s; return b; };
 B.javelineer = {
   poise: 0.15,
+  // four javelins on his back. When they are gone he comes in for one that stands in the floor, and is a while pulling it out of it (his
+  // opening); if none stands there he has only the point in his fist
+  init(e) { e.quiver = 4; },
+  fetch(e, F) {
+    const s = e.want1; if (!s || s.dead || !(s.stuck > 0)) { e.want1 = null; rest(e, F, 30); return; }
+    if (Math.abs(s.x - e.x) > 12) { e.face = sgn(s.x - e.x); if (e.bump || e.wt++ > 240) { e.want1 = null; e.quiver = 1; rest(e, F, 20); } return; }
+    e.want1 = null; force(e, 'poke', 'pull'); seek(e, F, 2); e.hd = true; e.wt = 0; s.dead = true; F.sfx('stab'); F.spawnFx('dust', e.x, e.y);
+  },
+  pull(e, F) { seek(e, F, 2); e.fi = 2; if (++e.wt > 40) { e.quiver = 3; for (const s of F.G.foeShots || []) if (s.from === e && s.stuck > 0 && s.set === JAV && Math.abs(s.x - e.x) < 60) { s.dead = true; e.quiver = 4; } rest(e, F, 16); } },
   free(e, F) {
     if (!aware(e, F)) return; const adx = Math.abs(F.dx(e)), pr = reach(e, F, 'poke');
+    if (e.quiver <= 0 && e.cd <= 0) {
+      const s = MINE(F, e); if (s) { e.want1 = s; force(e, 'walk', 'fetch'); e.wt = 0; return; }
+      if (e.t > (e.dryT || (e.dryT = e.t + 260))) { e.dryT = 0; e.quiver = 4; } else { if (close(e, F, pr - 4)) return; F.face(e); if (level(e, F, 30) && adx < pr + 8) { play(e, F, 'poke'); e.cd = F.irnd(30, 50); } return; }
+    }
     // crowded (and not just now): he springs back out of reach, and the next javelin is flung flat and fast off the landing
     if (adx < pr + 12 && e.cd > 0 && e.t >= (e.sprT || 0) && level(e, F, 30)) { e.sprT = e.t + 200; if (F.hopBack(e, 1.15)) { e.mv.after = (q) => { q.cd = 0; q.flat = true; }; return; } }
     if (adx < pr + 2 && e.cd <= 0 && level(e, F, 30)) { F.face(e); play(e, F, 'poke'); e.cd = F.irnd(30, 50); return; }
@@ -715,15 +765,15 @@ B.javelineer = {
     if (e.cd <= 0 && adx > 60) { play(e, F, 'throw'); e.cd = F.irnd(80, 120); }
   },
   ev(e, F, n, x, y) {
-    if (n !== 'throw') return;
-    if (e.flat) { e.flat = false; const tm = Math.max(10, Math.abs(F.p.x - x) / 5.6); F.shoot(e, { x, y, vx: e.face * 5.6, vy: F.clamp((F.p.y - 28 - y) / tm, -1.2, 1.6), g: 0.02, r: 4, stick: 120, parry: true, set: JAV, draw: drawAngled, life: 160 }); F.sfx('swingHeavy'); return; }
+    if (n !== 'throw') return; e.quiver--;
+    if (e.flat) { e.flat = false; const tm = Math.max(10, Math.abs(F.p.x - x) / 5.6); F.shoot(e, { x, y, vx: e.face * 5.6, vy: F.clamp((F.p.y - 28 - y) / tm, -1.2, 1.6), g: 0.02, r: 4, stick: 420, parry: true, set: JAV, draw: drawAngled, life: 160 }); F.sfx('swingHeavy'); return; }
     const p = F.p, g = 0.12, vxs = 3.6, dx = p.x - x, T = F.clamp(Math.abs(dx) / vxs, 12, 90), ty = p.y - 26;
     const vy = F.clamp((ty - y - 0.5 * g * T * T) / T, -6, 1.5);
-    F.shoot(e, { x, y, vx: sgn(dx) * vxs, vy, g, r: 4, stick: 120, parry: true, set: JAV, draw: drawAngled, life: 220 }); F.sfx('swingHeavy');
+    F.shoot(e, { x, y, vx: sgn(dx) * vxs, vy, g, r: 4, stick: 420, parry: true, set: JAV, draw: drawAngled, life: 220 }); F.sfx('swingHeavy');
     // the sheaf: every third throw is three, the others pitched a stride short and a stride long of you (each lands on its rune)
     if ((e.sheaf = (e.sheaf || 0) + 1) % 3 === 0 && Math.abs(dx) > 90) for (const off of [-34, 34]) {
       const tx = p.x + off, T2 = F.clamp(Math.abs(tx - x) / vxs, 12, 96), v2 = F.clamp((ty - y - 0.5 * g * T2 * T2) / T2, -6, 1.5), f = F.floorAt(tx, p.y - 40, p.y + 60);
-      F.shoot(e, { x, y, vx: (tx - x) / T2, vy: v2, g, r: 4, stick: 120, parry: true, set: JAV, draw: drawAngled, life: 220, dmg: dmgOf(e, F, 0.8) }); if (f !== null) F.rune(tx, f, T2, { w: 14 });
+      F.shoot(e, { x, y, vx: (tx - x) / T2, vy: v2, g, r: 4, stick: 420, parry: true, set: JAV, draw: drawAngled, life: 220, dmg: dmgOf(e, F, 0.8) }); if (f !== null) F.rune(tx, f, T2, { w: 14 });
     }
   },
 };
@@ -829,7 +879,7 @@ B.barrowknight = {
   ev(e, F, n, x, y) {
     if (n === 'thud') { slam(F, x, y, 4); if (e.hp < e.hpMax * 0.5) for (const d of [1, -1]) runner(e, F, x, y, d, OB_QUAKE, 0.45, 40, 2.3); }   // (under half his life the hook heaves the earth both ways)
     // (every third dig is a broad one: five clods across the floor)
-    if (n === 'cast') for (const off of (e.digs = (e.digs || 0) + 1) % 3 === 0 ? [-44, -22, 0, 22, 44] : [-22, 0, 22]) lob(e, F, x, y, { off, g: 0.16, v: 3, r: 4, frames: OB_CLOD, dur: 6, life: 160, dmg: dmgOf(e, F, 0.6), onEnd: puff });
+    if (n === 'cast') for (const off of (e.digs = (e.digs || 0) + 1) % 3 === 0 ? [-88, -44, 0, 44, 88] : [-42, 0, 42]) lob(e, F, x, y, { off, g: 0.16, v: 3, r: 4, frames: OB_CLOD, dur: 6, life: 160, dmg: dmgOf(e, F, 0.6), onEnd: puff });
   },
 };
 // Greatbow Knight: a shaft straight at you, or three over a ledge and at long range; in his face, the kick, and a step back.
@@ -880,10 +930,11 @@ const kinds = {
 const IDLE = { idle: 1, walk: 1 };
 const knights = {
   id: 'knights', name: 'The Iron Garrison', kinds,
-  init(e, F) { play(e, F, 'idle'); e.cd = F.irnd(30, 70); e.cd2 = 0; e.kb = 0; e.pz = 0; e.wait = 0; },
+  init(e, F) { play(e, F, 'idle'); e.cd = F.irnd(30, 70); e.cd2 = 0; e.kb = 0; e.pz = 0; e.wait = 0; if (B[e.kind].init) B[e.kind].init(e, F); },
   think(e, F) {
     if (!F.an(e)) return;   // the atlas is still on its way
     const b = B[e.kind];
+    if (b.every) b.every(e, F);
     if (e.kb) { stepBy(e, F, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd -= e.rally > 0 ? 2 : 1; if (e.cd2 > 0) e.cd2--;
     if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
@@ -903,7 +954,8 @@ const knights = {
     if (e.state === 'down' || e.state === 'reform') return false;
     if (e.ward > 0 && !a.quiet && a.cls !== 'heavy' && a.kind !== 'crush' && !a.el) { e.ward--; F.sfx('tick'); F.spawnFx('spark', e.x, e.y - F.st(e).h * 0.6); return false; }   // the colours' ward (the Banner Knight's rally)
     if (b.guard && !b.guard(e, dmg, a, F)) return false;
-    if (e.state === 'daze') { e.hp -= Math.min(Math.ceil(dmg * 0.5), Math.max(0, e.hp - dmg - 1)); F.spawnFx('spark', e.x, e.y - 40); return true; }   // the lancer stunned at the wall: open
+    if (e.state !== 'down' && !(e.kind === 'hollowchamp' && !e.reformed)) pays(e, F, dmg, a);
+    if (e.state === 'daze') return true;
     if (e.kind === 'hollowchamp' && !e.reformed && e.hp - dmg <= 0) {   // he comes apart, the first time
       e.reformed = true; e.hp = dmg + 1; play(e, F, 'death', 'down'); e.box = [e.x - 25, e.y - 32, 50, 32]; e.harmless = true; e.vx = 0; return true;
     }
@@ -928,13 +980,13 @@ const knights = {
 export const ironguard = {
   ...knights, id: 'ironguard', name: 'The Iron Guard',
   kinds: {
-    greatknight: K('Great Knight', ['keep', 'spire', 'armoury'], 64, 15, 3, 34, [6, 14], 13, 72, { z: 1.33, tall: 85, weak: ['crush', 'storm'], resist: ['slash', 'stab', 'thrust'], armour: true, rare: 0.3 }),
+    greatknight: K('Great Knight', ['keep', 'spire', 'armoury'], 54, 15, 3, 34, [6, 14], 13, 72, { z: 1.33, tall: 85, weak: ['crush', 'storm'], resist: ['stab', 'thrust'], armour: true, rare: 0.3 }),
     flailknight: K('Flail Knight', ['armoury', 'foundry', 'keep'], 34, 11, 2, 17, [3, 8], 10, 54, { z: 1.16, tall: 70, weak: ['thrust', 'storm'] }),
     hollowchamp: K('Hollow Champion', ['spire', 'keep'], 52, 13, 2, 40, [8, 16], 10, 56, { z: 1.12, tall: 71, weak: ['holy'], resist: ['dark', 'blood'], bloodless: true, rare: 0.5 }),
     executioner: K('Executioner Knight', ['keep', 'foundry', 'armoury'], 56, 18, 2, 30, [5, 12], 11, 60, { z: 1.3, tall: 80, weak: ['thrust', 'stab', 'fire'], armour: true, rare: 0.3 }),
     bannerknight: K('Banner Knight', ['armoury', 'ramparts', 'spire'], 26, 7, 1, 18, [3, 8], 9, 54, { z: 1.15, tall: 73, weak: ['thrust', 'fire'], rare: 0.4 }),
-    bellwarden: K('Bell Warden', ['clock', 'spire', 'keep'], 44, 12, 2, 24, [4, 10], 11, 60, { z: 1.24, tall: 83, weak: ['storm'], resist: ['slash', 'wind'], armour: true }),
-    hammerknight: K('Hammer Knight', ['foundry', 'armoury', 'keep'], 52, 14, 3, 28, [5, 12], 12, 64, { z: 1.34, tall: 79, weak: ['storm', 'crush'], resist: ['slash', 'stab'], armour: true }),
+    bellwarden: K('Bell Warden', ['clock', 'spire', 'keep'], 40, 12, 2, 24, [4, 10], 11, 60, { z: 1.24, tall: 83, weak: ['storm'], resist: ['stab', 'wind'], armour: true }),
+    hammerknight: K('Hammer Knight', ['foundry', 'armoury', 'keep'], 44, 14, 3, 28, [5, 12], 12, 64, { z: 1.34, tall: 79, weak: ['storm', 'crush'], resist: ['stab'], armour: true }),
   },
 };
 
@@ -962,7 +1014,7 @@ export const regents = {
 export const pestilence = {
   ...knights, id: 'pestilence', name: 'The Charnel Watch',
   kinds: {
-    pestwarden: K('Pestwarden', ['barracks'], 105, 17, 4, 65, [16, 24], 26, 99, {
+    pestwarden: K('Pestwarden', ['barracks'], 70, 17, 4, 65, [16, 24], 26, 99, {
       spawn: 'place', armour: true, weak: ['crush', 'fire'], bits: ['#2a4240', '#6c8a68', '#a68a66', '#c2cc3a'],
     }),
   },

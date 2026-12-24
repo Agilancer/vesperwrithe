@@ -47,7 +47,7 @@ const CHOKE = [120, 100], FIRE = ['#7a1608', '#f47a18', '#ffc23c', '#fff3a8'], S
 
 export default {
   area: 'menagerie', id: 'menagerie', name: 'The Chimera',
-  hp: 310, atk: 14, def: 3, xp: 460, gold: [80, 140], w: 56, h: 96, touch: 0,
+  hp: 270, atk: 14, def: 3, xp: 460, gold: [80, 140], w: 56, h: 96, touch: 0,
   weak: ['thrust', 'ice'], resist: ['fire'],
 
   // ---- the beast house: a long hall with viewing galleries in three tiers; the lowest stands above the beast's back

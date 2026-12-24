@@ -31,7 +31,7 @@ export default {
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(30, 70); e.cd2 = F.irnd(20, 60); e.turn = 0; e.pz = 0; e.kb = 0; e.cage = 0; e.cageCd = 40; e.fi = -1; },
   think(e, F) {
-    const an = F.an(e); if (!an) return; const p = F.p, i = F.frame(e), key = i !== e.fi, s = e.state; e.fi = i;
+    const an = F.an(e); if (!an) return; const p = F.p, i = F.frame(e), key = i !== e.fi, s = e.state; e.fi = i; e.harmless = s === 'cage';   // (the ribs coming up turn a blow; they do not wound)
     if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd--; if (e.cd2 > 0) e.cd2--; if (e.cageCd > 0) e.cageCd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
     if (e.cage > 0 && --e.cageT <= 0) { e.cage = 0; e.cageCd = 300; F.debris(e.x, e.y - 20, 8, BONEBITS); F.sfx('clank'); }

@@ -46,7 +46,7 @@ export default {
     if (s === 'walk' && k === 4 && F.seen(e, 0)) F.sfx('thud');
     if (IDLE[s]) {
       if (p.dead) { if (s === 'walk') rest(e, F); return; } if (!F.aware(e)) return; const adx = Math.abs(F.dx(e));
-      if (e.cd2 <= 0 && adx > 70 && adx < 170 && level(e, F, 40) && e.ground !== false && F.engage(e, 'pins')) { F.face(e); go(e, F, 'pins'); e.cd2 = 220; return; }
+      if (e.cd2 <= 0 && adx > 70 && adx < 170 && level(e, F, 40) && e.ground !== false && F.engage(e, 'pins')) { F.face(e); go(e, F, 'pins'); e.cd2 = 120; return; }
       if (close(e, F, 40)) return; F.face(e);
       if (e.cd <= 0 && adx < 56 && level(e, F, 40) && F.engage(e, 'topple')) { go(e, F, 'topple'); e.cd = F.irnd(60, 90); }
       else if (e.cd > 0 && e.aw && e.want) F.weave(e, e.want - 18, e.want + 8);

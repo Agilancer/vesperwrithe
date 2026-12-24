@@ -12,11 +12,11 @@ const off = (e, F) => { if (!e.hopped) { e.hopped = 1; if (F.disengage(e, false)
 const SWAG = set('snatcher', 'purse', 1), COIN = set('snatcher', 'coin', 3);
 const GRIT = set('snatcher', 'grit', 4);
 export default thief('snatcher', {
-  poise: 0,
+  poise: 0, init(e) { e.gcd = 0; },
   free(e, F) {
     const adx = Math.abs(F.dx(e));
     if (e.loot) { off(e, F); return; }
-    if (swungAt(e, F, 0.5, 62)) { const s = sgn(F.dx(e)), by = adx + 34; e.face = clear(e, F, s * by) ? s : -s; if (e.face === s || clear(e, F, -s * 50)) { play(e, F, 'tumble'); e.by = e.face === s ? F.clamp(by / 49, 0.9, 2) : 1.1; e.gcd = F.irnd(170, 260); F.sfx('dash'); return; } F.face(e); }
+    if (swungAt(e, F, e.rolled ? 0.5 : 1, 62)) { const s = sgn(F.dx(e)), by = adx + 34; e.face = clear(e, F, s * by) ? s : -s; if (e.face === s || clear(e, F, -s * 50)) { play(e, F, 'tumble'); e.rolled = 1; e.by = e.face === s ? F.clamp(by / 49, 0.9, 2) : 1.1; e.gcd = F.irnd(170, 260); F.sfx('dash'); return; } F.face(e); }
     if (e.ncd <= 0 && e.cd <= 0 && adx > 38 && adx < 74 && level(e, F, 20, 16) && F.p.onGround) { F.face(e); if (play(e, F, 'hurl')) { e.ncd = F.irnd(240, 380); e.cd = F.irnd(20, 40); return; } }
     if (close(e, F, 18)) return; F.face(e);
     if (e.cd <= 0 && level(e, F, 30) && adx < 34 && play(e, F, 'attack')) e.cd = F.irnd(40, 70);

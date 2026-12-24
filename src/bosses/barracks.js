@@ -40,7 +40,7 @@ function quake(e, F, x, dir, sp = 3.8) {
 
 export default lean({
   area: 'barracks', id: 'barracks', name: 'General Varkoth',
-  hp: 250, atk: 8, def: 2, xp: 440, gold: [36, 70], w: 30, h: 196, armour: true, touch: 0,
+  hp: 330, atk: 14, def: 2, xp: 440, gold: [36, 70], w: 30, h: 196, armour: true, touch: 0,
 
   // The parade ground: the barracks block across the back, shuttered for the curfew, a lantern tower at each end, drill
   // posts and halberd racks; steps under the wall walk at either end. The watch's lanterns are his (src: think).

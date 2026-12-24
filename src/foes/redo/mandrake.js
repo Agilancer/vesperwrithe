@@ -1,7 +1,10 @@
 // The Mandrake, remade: painted by tools/art/foes/redo/plants/mandrake.mjs. It fights as it did (its numbers and its scream are
 // src/foes/plants.js's own): a tuft of leaves in the earth; when he comes near it hauls itself out, fills its chest with its
 // hands to its cheeks, and screams, and all who stand near are hurt; it stands about, screams again, and goes back down. New:
-//   clod   seldom, while it is up, at a man who stands off: it digs up a lump of earth, holds it over its head, and lobs it at
+//   its scream goes out along the floor to either side, knee high to a man's waist: a leap clears it. Up out of the earth it does not
+//   stand to be cut: it hops off on its two roots, away from him when he is near and after him when he is not, and goes back down
+//   wherever it has got to
+//   clod   now and again, while it is up, at a man who stands off: it digs up a lump of earth, holds it over its head, and lobs it at
 //          where he stood, thirty-eight ticks from its stoop. Step in under it, step off, or cut it
 //   hide   seldom, while it is up, at the sound of his swing: it pulls its hair down over itself to the knee. A light blow does
 //          nothing. Fire or a heavy blow lifts it; and it lets go by itself forty-four ticks after, whatever has landed on it, and
@@ -15,7 +18,7 @@ const stand = (e, F, cd) => { F.releaseToken(e); e.hurt = TALL; e.fired = false;
 
 export default {
   kind: 'mandrake',
-  init(e, F) { twoBoxes(e, TUFT, TCH); e.placedStill = e.noNav = true; e.harmless = true; e.clodCd = F.irnd(40, 120); e.guardCd = F.irnd(30, 120); e.heard = null; e.up = 0; down(e, F, 30, 70); },
+  init(e, F) { twoBoxes(e, TUFT, TCH); e.placedStill = e.noNav = true; e.harmless = true; e.clodCd = F.irnd(40, 120); e.guardCd = F.irnd(30, 120); e.heard = null; e.up = 0; e.hopT = 20; down(e, F, 30, 70); },
   think(e, F) {
     if (!F.an(e)) return; const p = F.p, dx = p.x - e.x, ad = Math.abs(dx), i = F.frame(e), st = F.st(e); e.tm++;
     if (e.guardCd > 0) e.guardCd--; if (e.clodCd > 0) e.clodCd--;
@@ -27,14 +30,19 @@ export default {
         return;
       case 'scream':
         if (e.anim === 'attack' ? i > 1 : true) e.hurt = TALL; if (e.anim === 'attack' && e.tm === 6) F.debris(e.x, e.y - 2, 4, st.bits);
-        if (F.an(e).ev[i] && !e.fired) { e.fired = true; F.shake(2); F.sfx('groan'); show(F, e, e.x + e.face * 3, e.y - 24, WAVE, 3); if (near(e, F)) F.hurt(st.atk, e.x); }
+        if (F.an(e).ev[i] && !e.fired) { e.fired = true; F.shake(2); F.sfx('groan'); show(F, e, e.x + e.face * 3, e.y - 24, WAVE, 3); F.strike(e, [-NEAR, -30, NEAR * 2, 30], st.atk); }
         if (F.done(e)) { e.up = F.irnd(90, 150); stand(e, F, [70, 110]); } return;
       case 'up':
-        F.anim(e, 'upIdle'); if (ad > 6) F.face(e); e.cd--;
+        F.anim(e, 'upIdle'); if (!e.ground) return; if (ad > 6) F.face(e); e.cd--;
         if (hears(e, F, 76, 0.45)) { e.guardCd = F.irnd(280, 420); go(e, 'hide', F, 'hide'); F.sfx('tick'); return; }
         if (e.cd <= 0 && near(e, F)) { go(e, 'scream', F, 'shriek'); F.telegraph(e, 'glint', 20, { hold: false, tip: [2, -30] }); return; }
-        if (e.clodCd <= 0 && ad > 60 && ad < 160 && Math.abs(F.dy(e)) < 60 && F.seen(e, -10)) { if (F.claimToken(e, 1, 100, 'ranged')) { e.clodCd = F.irnd(260, 400); F.face(e); go(e, 'clod', F, 'clod'); return; } e.clodCd = 30; }
-        if (--e.up <= 0 || ad > 160) go(e, 'sink', F, 'sink'); return;
+        if (e.clodCd <= 0 && ad > 60 && ad < 160 && Math.abs(F.dy(e)) < 60 && F.seen(e, -10)) { if (F.claimToken(e, 1, 100, 'ranged')) { e.clodCd = F.irnd(120, 200); F.face(e); go(e, 'clod', F, 'clod'); return; } e.clodCd = 30; }
+        if (--e.hopT <= 0 && e.cd > 14 && ad < 200) {   // off it goes, a hop at a time
+          const s = (Math.sign(dx) || 1) * (ad < 84 ? -1 : 1); e.hopT = F.irnd(15, 24);
+          if (F.floorAt(e.x + s * 34, e.y - 4, e.y + 4) !== null && !F.wallAt(e.x + s * 30, e.y, 8, 26)) { F.jump(e, 2, s * 1.7); F.sfx('step'); F.debris(e.x, e.y - 2, 2, st.bits); }
+          else if (ad < 84) e.cd = Math.min(e.cd, 12);   // cornered: it screams
+        }
+        if (--e.up <= 0 || ad > 210) go(e, 'sink', F, 'sink'); return;
       case 'sink': if (i > 2) e.hurt = TUFT; if (F.done(e)) down(e, F, 50, 90); return;
       case 'clod':
         if (e.tm === 12) F.debris(e.x + e.face * 8, e.y - 2, 5, st.bits); if (e.tm === 17) F.telegraph(e, 'glint', 20, { hold: false, tip: [0, -58] }); if (e.tm < 22) { F.face(e); e.ax = p.x; e.ay = p.y; }   // (from here on it has chosen its place: he may leave it)

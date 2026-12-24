@@ -1,15 +1,16 @@
-// The Larder Butcher (art: tools/art/bosses/undercroft.mjs, atlas boss_undercroft). The castle's butcher, dead in his
-// own cold larder and still at work: twice Straker's height of bruised meat in a leather apron, a cleaver in one fist
-// and a meat hook on a chain in the other. He stands in the middle of the larder honing the cleaver on a steel until
-// the portcullis falls.
+// The Larder Butcher (art: tools/art/bosses/undercroft.mjs with _butcher.mjs, _butcher_clips.mjs and _butcher_kit.mjs;
+// atlases boss_undercroft, _two once he has both cleavers, _loose for the rail and all that leaves his hands). The
+// castle's cook and butcher, twice Straker's height in a striped shirt, a leather apron and a tall cap, a cleaver in one
+// fist and a meat hook on a chain in the other. He stands in the middle of the larder honing the cleaver on a steel and
+// takes no notice of anybody until Straker comes close, hurts him, or has kept him waiting.
 //   meat     he is a mass: a man on his feet cannot walk through him (he is put back out to the side he came from); only
 //            a slide goes between his boots. He does not hurt by touch: what stands before him is chopped (the fist and
 //            the forearm come down with the blade, so there is no standing in under it), what crowds him is barged
 //   the hide cold meat a hand thick: a blade laid on him while he stands his ground only opens the hide (a third of the
 //            blow, a grey number, a dull thud, no blood and no flash). He bleeds in full when he is spent: the cleaver
 //            stuck, hauling the hook or straining on the gaff, winded after a barge, after a cask or a throw
-//   THE RAIL His hams hang in the fight: six of them on chains from the joists, over the open middle of the floor, just
-//            above his head (he is drawn before them, and the view is asked to take the rail in). A blade that meets one
+//   THE RAIL His hams, flitches and strings of sausages hang in the fight: six of them on chains from trucks that run on
+//            an iron track, just above his head (he is drawn before them, and the view is asked to take the rail in). A blade that meets one
 //            cuts it down (jump for it), and a ham that comes down on the Butcher's head drives him to one knee, the
 //            toque over his eyes, for a long moment: it takes a sixteenth of his life, and while he is on his knee EVERY
 //            BLOW BITES DOUBLE. The rail is the way to kill him. A crimson rim runs round him for the last 24 ticks on
@@ -30,6 +31,9 @@
 //            hooked ham away while the chain is taut and he pitches onto his knee with the slack (double, as under a ham)
 //   cask     he stoops for a cask, heaves it up over his head (the tell) and bowls it along the floor: jump it. If
 //            Straker is up on a gallery he lobs it at him instead: be somewhere else when it comes down
+//   lunch    (whole only) hurt, with Straker well off and a ham over his own head, he reaches it down and eats it, and
+//            every mouthful gives him some of his life back. A blow while he has his mouth full and he CHOKES on it:
+//            bent double, open to everything, till he has coughed it up. Leave him to it and he throws the bone away
 //   barge    three blows laid on him out of turn (not while he is spent or down), or a man who crowds him: he sinks
 //            into a crouch and stays down, a crimson rim on him and dust at his boots (the tell: a third of a second),
 //            then drives two strides through whoever stands there, from the knee up. Slide between his boots, or be
@@ -37,10 +41,9 @@
 //   guard    the house's Cleaver block (src/bosses/responses.js): he draws the cleaver across his steel before his chest
 //            and stands behind the two until its special (Meat hook, Cleaver toss) has flown AND come down: he starts
 //            nothing of his own while a token, a thrown thing or a ham of his is still in the air. It comes no sooner
-//            than six seconds after the last, and never on the heels of the stuck cleaver. (Berserk there is no such
-//            clip yet, hone2 is to paint: the house's plates and sigil alone show the guard)
-// At half his life he roars, hurls the hook down, draws a second cleaver from under his apron, and the rail is wound
-// down fresh. The hook's moves are gone and he comes on: from mid floor he walks up to Straker, as often as not, before
+//            than six seconds after the last, and never on the heels of the stuck cleaver. Berserk he crosses the two
+// At half his life he roars, hurls the hook away, draws the second cleaver from the strap on his back and strikes the
+// two together, and the rail is wound down fresh. The hook's moves are gone and he comes on: from mid floor he walks up to Straker, as often as not, before
 // he strikes.
 //   jointing the near cleaver down, a stride and the far one down, a stride and both together: three chops that walk
 //            fifty pixels up the larder, each raised before it falls. The last turns on Straker if he has got behind
@@ -52,37 +55,49 @@
 //   charge   the barge, run the length of the larder: he crouches (the same tell) and comes on at a run until he is past
 //            Straker or out of floor. Slide between his boots or take a gallery; he skids to a stand, winded, his back
 //            turned
+//   haul     he takes the rail by its ring and hauls the whole row at Straker: the trucks run, the chains pay out, and the
+//            meat goes across the larder at chest height and back again. Duck under it, or strike one as it comes: it
+//            flies back the way the blow sent it and brains him
 //   cleaver  the spare sent spinning high across the larder to come down where Straker will be (its shadow shows
 //            where); it sticks in the floor, and he draws another. He steps out from under the rail before he throws
-// Dying: the cleavers drop, he goes down on his knees and over on his back like a felled ox, and comes apart at the joints.
+// Dying: the cleavers drop, he sits down where he stood, the rail runs in over him, and he looks up. The first ham knocks
+// his cap off, up onto the hook it fell from (he is bald); the rest comes down on him; the bare hooks run off along the rail
+// for more, his cap riding with them, come back hung, and let go again. His cap is the last thing to arrive. The heap stays.
 // The arena: the larder (src/areas/undercroft.js lays its two galleries; the rail is this module's own).
 const T = 16;
 const MEAT = ['#4e1e2e', '#7c3a40', '#a8605a', '#cc8c7a'], WOOD = ['#2b1814', '#45271a', '#653c22', '#8a5a30'], IRON = ['#232a40', '#5d6c88', '#93a3b8'], SMOKED = ['#5a2c18', '#8a4a22', '#b86c2c', '#c05a5a', '#efe8d6'];
-const GUARD = { hone: 1, wake: 1, berserk: 1 }, DOWN = { brained: 1, dazed: 1, getUp: 1 }, DAZED = { brained: 1, dazed: 1 };
-const FAST = { walk: 1, chopBack: 1, throwUp: 1, throw: 1 };
-const TWO = { idle: 1, walk: 1, chopUp: 1, chopHold: 1, chopStuck: 1, chopBack: 1, flurry: 1, throwUp: 1, throw: 1, brained: 1, dazed: 1, getUp: 1 };
+const LEFT = { hone: 1, wake: 1, berserk: 1 }, DOWN = { brained: 1, dazed: 1, getUp: 1 }, DAZED = { brained: 1, dazed: 1 };
+const FAST = { chopBack: 1, throwUp: 1, throw: 1 };
+const TWO = { idle: 1, walk: 1, turn: 1, chopUp: 1, chopHold: 1, chopStuck: 1, chopBack: 1, flurry: 1, bargeUp: 1, barge: 1, winded: 1, throwUp: 1, throw: 1, haulUp: 1, haul: 1, haulBack: 1, guard: 1, guardBreak: 1, brained: 1, dazed: 1, getUp: 1 };
+const MAN = 'boss_undercroft', PAIR = 'boss_undercroft_two', LOOSE = 'boss_undercroft_loose';   // which atlas a motion of his is in
 // a blow laid on him in one of these (or while he stands winded after a barge) is earned: it does not bring the barge on
-const OPEN = { chopStuck: 1, chopBack: 1, hookWait: 1, hookHaul: 1, hookBack: 1, gaffWait: 1, gaffYank: 1, gaffHold: 1, ...DOWN };
+const OPEN = { chopStuck: 1, chopBack: 1, hookWait: 1, hookHaul: 1, hookBack: 1, gaffWait: 1, gaffYank: 1, gaffHold: 1, lunchUp: 1, lunch: 1, choke: 1, haul: 1, haulBack: 1, guardBreak: 1, ...DOWN };
 const spent = (e) => !!OPEN[e.state] || e.t < (e.winded || 0) || (e.state === 'throw' && (e.fr ?? 0) >= 1) || (e.state === 'caskBowl' && (e.fr ?? 0) >= 2);
 const STEPS = [[6, 11], [13, 18], [20, 25], [28, 33], [36, 41]];
 const ZIG = [[6, 11], [15, 21], [7, 12], [17, 23], [9, 14]];   // the east racks, wall-out-wall-out-wall
-const HAMS = 6, GAP = 88, HANG = 148;                           // the rail: how many, how far apart, how high the middle of a ham hangs
-const HIGH = [46, -128, 76, 48], LOW = [58, -104, 62, 104];   // a cleaver coming over, and the cut down into the planks
+const HAMS = 6, GAP = 88, HANG = 148, TRACK = 250, CAPHOOK = -140;              // the rail: how many, how far apart, how high the middle of a ham hangs, how high the track is they run on
+const HAUL = { out: 264, v: 2.3, dip: 90, from: 40, back: 3.4, gal: [22, 58], cd: 640 };   // the row hauled at Straker: how far, how fast, how far down it hangs then (its middle at 58 px: a man who ducks is under it), how far before him it comes down, and between which tiles (the galleries' ends)
+const LUNCH = { far: 165, below: 0.9, bite: 0.022, cd: 960 };   // his dinner: how far off Straker is, how hurt he is himself, what a mouthful gives him, how long till the next
+const HIGH = [50, -156, 74, 44], LOW = [58, -104, 62, 104];   // a cleaver coming over (where the blade of it is), and the cut down into the planks
 // his numbers (ticks, whole and berserk; and shares of his attack)
 const HOLD = { chop: [[14, 30], [12, 20]], cue: [8, 6], hook: 32, gaff: 28, taut: 22, barge: [20, 16], turn: 24 };
 const LIE = { stuck: [40, 50], dazed: [90, 70], robbed: 70, winded: [30, 26] };
-const DMG = { chop: 0.95, joint: 1.0, last: 1.3, barge: 0.95, heave: 0.95, hook: 0.9, ham: 0.9, cask: 0.9, lob: 0.8, toss: 1.0 };
+const DMG = { chop: 0.95, joint: 1.0, last: 1.3, barge: 0.95, heave: 0.95, hook: 0.9, ham: 0.9, row: 0.65, cask: 0.9, lob: 0.8, toss: 1.0 };
 const BRAIN = 0.06, DOUBLE = 2, HIDE = 1 / 3, PRESSED = 3, REHANG = 480, RUN = 2.6, SHEAR = 20, AIR = 90, GUARDED = 360, BAIT = [28, 68, -16, 40];
 // what of his is still on its way to Straker: a token of the house's volley, a thing thrown or falling, a cask not yet past him
 const aloft = (e, F) => (F.G.foeShots || []).some((s) => s.from === e && !s.rail && !s.dead && !s.stuck && (s.token || (s.r > 0 && (s.g || !s.vx || (F.p.x - s.x) * s.vx > 0))));
 
 const nm = (e, a) => (e.p2 && TWO[a] ? a + '2' : a);
-const pt = (e, F, name) => { const an = F.an(e), q = an && an.pt && an.pt[name] && an.pt[name][F.frame(e)]; return q ? [e.x + e.face * q[0], e.y + q[1]] : null; };
-function go(e, F, state, cd, clip = state) { e.state = state; F.anim(e, nm(e, clip), true); e.k = 0; e.fired = 0; e.lf = -1; e.fr = 0; if (cd !== undefined) e.cd = cd; }
+const ptOf = (e, F, name) => { const an = F.an(e); return (an && an[name] && an[name][F.frame(e)]) || null; };
+const pt = (e, F, name) => { const q = ptOf(e, F, name); return q ? [e.x + e.face * q[0], e.y + q[1]] : null; };
+const K = (e, F, name) => { const an = F.an(e), k = an && an.key ? an.key[name] : undefined; return k === undefined ? 99 : k; };   // a picture of the clip that plays, by the name its painter gave it
+const until = (an, i) => { let t = 0; for (let k = 0; k < i; k++) t += Array.isArray(an.dur) ? an.dur[k] : an.dur; return t; };
+const show = (e, F, clip) => { e.atlas = /2$|^berserk$|^death$/.test(clip) ? PAIR : MAN; F.anim(e, clip, true); };
+function go(e, F, state, cd, clip = state) { e.state = state; show(e, F, nm(e, clip)); e.k = 0; e.fired = 0; e.lf = -1; e.fr = 0; if (cd !== undefined) e.cd = cd; }
 const dust = (F, x, y, n, c = WOOD) => { F.spawnFx('dust', x, y, { front: true }); if (n) F.debris(x, y - 4, n, c); };
 const bounds = (F) => [5 * T, F.G.rw - 5 * T];
 // what is not the man (the rail, what he throws, what he drops): never flashed with him
-const still = (ctx, e, F, name, x, y, flip = false) => F.drawFrame(ctx, e, name, x, y, flip, null);
+const still = (ctx, e, F, name, x, y, flip = false) => { const a = e.atlas; e.atlas = LOOSE; F.drawFrame(ctx, e, name, x, y, flip, null); e.atlas = a; };
 // a dithered shadow on the floor, half-width hw
 function shadow(ctx, x, y, hw) { ctx.fillStyle = '#0d0b18'; x = Math.round(x); y = Math.round(y); for (let j = 0; j < 3; j++) for (let i = -hw + j * 2; i < hw - j * 2; i++) if (((i + j) & 1) === 0) ctx.fillRect(x + i, y + j, 1, 1); }   // on the floor's lit top, where it shows
 // a chain of links along a line on the screen: a flat link, a link on edge, in turn
@@ -94,7 +109,7 @@ function chain(ctx, x0, y0, x1, y1) {
     else { ctx.fillStyle = IRON[0]; ctx.fillRect(x - 2, y - 1, 4, 3); ctx.fillStyle = IRON[2]; ctx.fillRect(x - 1, y - 1, 2, 1); }
   }
 }
-const hookFrame = (dx, dy) => 'hook_' + ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8);
+const hookFrame = (dx, dy) => 'hook_' + ((Math.round(Math.atan2(dy, dx) / (Math.PI / 8)) + 16) % 16);
 const uni = (a, b) => { if (!a) return b; if (!b) return a; const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]); return [x, y, Math.max(a[0] + a[2], b[0] + b[2]) - x, Math.max(a[1] + a[3], b[1] + b[3]) - y]; };
 // a blow given as a box in the world
 const strikeBox = (e, F, b, dmg) => F.strike(e, [e.face > 0 ? b[0] - e.x : e.x - b[0] - b[2], b[1] - e.y, b[2], b[3]], dmg);
@@ -129,30 +144,57 @@ function shove(e, F) {
 // hang there before he wakes and after he is dead, and a blade that meets one cuts it down whenever it does. While he
 // is in the room he draws them himself, BEHIND him (draw, below); once he is gone they draw themselves
 function rail(e, F) {
-  const fy = F.floorAt(e.x, e.y - 40, e.y + 80) ?? e.y, mid = F.G.rw / 2; e.fy = fy; e.hams = [];
+  const fy = F.floorAt(e.x, e.y - 40, e.y + 80) ?? e.y, mid = F.G.rw / 2; e.fy = fy; e.hams = []; e.run = null;
   for (let i = 0; i < HAMS; i++) {
-    const x = Math.round(mid + (i - (HAMS - 1) / 2) * GAP), y = fy - HANG; let top = y - 60;
-    for (let yy = y - 24; yy > 0; yy -= 4) if (F.solid(x, yy)) { top = yy + 4; break; } else top = yy;
-    const h = { x, y, top, kind: i % 3 === 1 ? 1 : 0, st: 'hang', jerk: 0, lt: 0 }; e.hams.push(h);
-    F.shoot(e, { x, y, r: -999, life: 1e9, ghost: true, rail: true,
+    const x = Math.round(mid + (i - (HAMS - 1) / 2) * GAP), h = { x0: x, x, y: fy - HANG, top: fy - TRACK, kind: i % 3, st: 'hang', jerk: 0, lt: 0, low: 0 }; e.hams.push(h);
+    F.shoot(e, { x, y: h.y, r: -999, life: 1e9, ghost: true, rail: true, pierce: true, dmg: Math.round(F.st(e).atk * DMG.ham),
       think: (s) => {
-        s.x = x; s.y = y; s.vx = s.vy = 0; if (h.jerk > 0) h.jerk--;
+        if (i === 0) runRow(e, F);
+        s.x = h.x; s.y = h.y = fy - HANG + h.low; s.vx = s.vy = 0; if (h.jerk > 0) h.jerk--;
+        s.dmg = Math.round(F.st(e).atk * DMG.row); s.r = e.run && e.run.ph === 'out' && h.st === 'hang' && !e.dying && !e.dead && (h.low > 60 || Math.abs(F.p.y - (fy - 96)) < 20) && (h.x - e.x) * e.run.d > 20 ? 11 : -999;   // (up at the galleries the row goes by at a man's head)
         if (h.st === 'lower') { if (++h.lt >= 50) { h.st = 'hang'; h.jerk = 14; F.sfx('clank'); } return; }
-        const ab = F.atkBox(); if (ab && (h.st === 'hang' || h.st === 'hooked') && F.overlap(ab, [x - 14, y - 24, 28, 48])) { dropHam(e, F, h, false); F.sfx('hit'); F.debris(x, y - 24, 3, IRON); F.shake(2); }
+        const ab = F.atkBox(); if (!ab || (h.st !== 'hang' && h.st !== 'hooked') || !F.overlap(ab, [h.x - 14, h.y - 24, 28, 48])) return;
+        if (h.low > 30) knock(e, F, h); else dropHam(e, F, h, false); F.sfx('hit'); F.debris(h.x, h.y - 24, 3, IRON); F.shake(2);
       },
       draw: (ctx, s, sx, sy) => { if (e.dead) drawHam(ctx, e, F, h, sx, sy); } });
   }
 }
-// one hook of the rail at (hx, hy) on the screen: the chain to its joist, and the ham still on it (or the bare hook)
+// the row on the move: out over his head and down at Straker while he hauls; up out of the way and home again when he lets go
+function runRow(e, F) {
+  const u = e.run; if (!u) return;
+  if (u.ph === 'in') { let far = 0; e.hams.forEach((h, i) => { const to = e.x + (i - (HAMS - 1) / 2) * 15, d = to - h.x; h.x += Math.sign(d) * Math.min(Math.abs(d), 9); far = Math.max(far, Math.abs(d)); }); if (far > 2 && F.G.tick % 7 === 0) F.sfx('clank'); return; }   // (his end: they gather over him)
+  if (u.ph === 'out') { u.v = Math.min(HAUL.v, u.v + 0.12); u.s = Math.min(HAUL.out, u.s + u.v); if (F.G.tick % 12 === 0) F.sfx('chainrun'); if (u.s >= HAUL.out) u.ph = 'back'; }
+  else { u.s = Math.max(0, u.s - HAUL.back); }
+  let up = 0;
+  for (const h of e.hams) {
+    if (u.home) { const d = h.x0 - h.x; h.x += Math.sign(d) * Math.min(Math.abs(d), 4); up = Math.max(up, Math.abs(d)); } else h.x = h.x0 + u.d * u.s;
+    const a = (h.x - e.x) * u.d, low = u.ph === 'out' && h.st === 'hang' && a > HAUL.from && h.x > HAUL.gal[0] * T && h.x < HAUL.gal[1] * T ? HAUL.dip : 0;
+    h.low += Math.max(-5, Math.min(4, low - h.low)); up = Math.max(up, h.low);
+  }
+  if (u.ph === 'back' && u.s <= 0 && up <= 0) e.run = null;
+}
+// a ham that comes at Straker on the running rail, and meets his blade: off its hook and back the way he faces. If it finds the Butcher, it fells him
+function knock(e, F, h) {
+  const d = F.p.face || 1, fy = e.fy; h.st = 'gone'; F.sfx('swingHeavy'); F.freeze(3); F.debris(h.x, h.y, 5, SMOKED);
+  F.shoot(e, { x: h.x, y: h.y, vx: d * 5.4, vy: -2.3, g: 0.16, r: -999, life: 200, ghost: true, kind: h.kind,
+    think: (s) => {
+      const b = e.box; if (b && !e.dying && !e.dead && !e.beaten && !LEFT[e.state] && !DOWN[e.state] && s.x > b[0] - 10 && s.x < b[0] + b[2] + 10 && s.y > b[1] - 6 && s.y < b[1] + b[3]) { s.dead = s.spent = true; e.sent = (e.sent || 0) + 1; brain(e, F, s); return; }
+      if (s.y >= fy - 12 || F.solid(s.x, s.y)) s.dead = true;
+    },
+    onEnd: (s) => { if (s.spent) return; F.debris(s.x, s.y, 7, SMOKED); F.spawnFx('dust', s.x, fy, { front: true }); F.sfx('squelch'); },
+    draw: (ctx, s, sx, sy) => still(ctx, e, F, fallFrame(s, 3), sx, sy) });
+}
+// one hook of the rail at (hx, hy) on the screen: its truck on the track, the chain, and what is still on it (or the bare hook)
 function drawHam(ctx, e, F, h, hx, hy) {
-  const k = h.st === 'lower' ? 1 - (1 - h.lt / 50) ** 2 : 1, dy = Math.round((h.top + 30 - h.y) * (1 - k)), y1 = hy + dy - 26, y0 = hy + (h.top - h.y), jx = h.jerk > 0 && h.st !== 'gone' ? ((h.jerk >> 1) & 1 ? 1 : -1) : 0;
+  const k = h.st === 'lower' ? 1 - (1 - Math.max(0, h.lt) / 50) ** 2 : 1, dy = Math.round((h.top + 76 - h.y) * (1 - k)), y1 = hy + dy - 58, y0 = hy + (h.top - h.y) + 20, jx = h.jerk > 0 && h.st !== 'gone' ? ((h.jerk >> 1) & 1 ? 1 : -1) : 0; hx = Math.round(hx);
   let yy = y1; while (yy - 48 >= y0 - 4) { yy -= 48; still(ctx, e, F, 'rail', hx, yy); } while (yy > y0) { yy -= 12; still(ctx, e, F, 'rail12', hx, yy); }
-  if (h.st === 'gone') { still(ctx, e, F, 'railhook', hx, y1); return; }
-  still(ctx, e, F, 'hang_' + h.kind, hx + jx, hy + dy); if (h.st === 'hooked') still(ctx, e, F, 'hook_7', hx + jx - 4, hy + 2);
+  still(ctx, e, F, 'truck' + (((h.x % 24) + 24) % 24 / 6 | 0), hx, y0 - 20);
+  if (h.st === 'gone') { still(ctx, e, F, 'railhook', hx, y1 + 58); return; }
+  still(ctx, e, F, (h.jerk > 0 || h.low > 8 || h.st === 'hooked' || h === e.aim ? 'hang_' : 'rest_') + h.kind, hx + jx, hy + dy); if (h.st === 'hooked') still(ctx, e, F, 'hook_12', hx + jx - 4, hy + 10);
 }
 // the rail wound down again: every bare hook is hung
 function rehang(e, F) { let n = 0; for (const h of e.hams) if (h.st === 'gone') { h.st = 'lower'; h.lt = -n * 5; n++; } if (n) { F.sfx('chainrun'); F.sfx('door'); F.shake(2); } e.bare = 0; }
-const fallFrame = (s) => (s.kind ? 'rib_' : 'ham_') + (Math.floor(s.t / 5) % 8);
+const fallFrame = (s, n = 5) => `fall_${s.kind}_` + (Math.floor(s.t / n) % 8);
 // a ham comes off its chain and falls where it hung. hurt: it can strike Straker (one he cut himself cannot); tell:
 // it jerks on the chain that long first. One that meets the Butcher's head on the way fells him
 function dropHam(e, F, h, hurt, tell = 0) {
@@ -160,10 +202,10 @@ function dropHam(e, F, h, hurt, tell = 0) {
   const fy = e.fy;
   F.shoot(e, { x: h.x, y: h.y, vx: 0, vy: 0, g: 0, r: hurt ? 10 : -999, life: 400, ghost: true, tell, kind: h.kind, dmg: Math.round(F.st(e).atk * 0.8),
     think: (s) => {
-      if (s.tell > 0) { s.tell--; s.y = h.y; s.vy = 0; if (s.tell) return; F.sfx('swing'); }
+      if (s.tell > 0) { s.tell--; s.x = h.x; s.y = h.y; s.vy = 0; if (s.tell) return; F.sfx('swing'); }
       s.g = 0.34;
       const hd = pt(e, F, 'head');
-      if (hd && !e.dying && !e.dead && !e.beaten && !GUARD[e.state] && !DOWN[e.state] && s.x > Math.min(hd[0], e.x) - 26 && s.x < Math.max(hd[0], e.x) + 22 && s.y > hd[1] - 18 && s.y < hd[1] + 34) { s.dead = s.spent = true; brain(e, F, s); return; }
+      if (hd && !e.dying && !e.dead && !e.beaten && !LEFT[e.state] && !DOWN[e.state] && s.x > Math.min(hd[0], e.x) - 26 && s.x < Math.max(hd[0], e.x) + 22 && s.y > hd[1] - 18 && s.y < hd[1] + 34) { s.dead = s.spent = true; brain(e, F, s); return; }
       if (s.y >= fy - 12) s.dead = true;
     },
     onEnd: (s) => { if (s.spent || s.y < fy - 40) return; F.debris(s.x, fy - 6, 7, SMOKED); F.spawnFx('dust', s.x, fy, { front: true }); F.sfx('squelch'); F.shake(2); },
@@ -177,7 +219,7 @@ function brain(e, F, s) {
   const dmg = Math.max(1, Math.round(e.hpMax * BRAIN));
   e.hp = Math.max(1, e.hp - dmg); if (!e.p2 && e.hp <= e.hpMax / 2) e.wantP2 = true;
   F.number(e.x, e.y - 150, dmg, '#ffb35a', true); F.sfx('squelch'); F.sfx('thud'); F.sfx('groan'); F.shake(7); F.freeze(5); F.debris(s.x, s.y, 10, SMOKED); e.flash = 6;
-  unhook(e); e.struck = 0; e.brains = (e.brains || 0) + 1; e.rob = false;
+  unhook(e); letGo(e); e.struck = 0; e.brains = (e.brains || 0) + 1; e.rob = false;
   e.harmless = true; go(e, F, 'brained');
 }
 // the ham that hangs nearest Straker, within the hook's reach
@@ -190,7 +232,7 @@ function nearestHam(e, F) {
 // ---------------------------------------------------------------- what he throws
 // the hook raked: out over Straker's head to bite the planks beyond him, then hauled back to the fist along the floor
 function rake(e, F) {
-  const p = F.p, d = e.face, [lo, hi] = bounds(F), fy = e.fy, h0 = pt(e, F, 'hand2') || [e.x + d * 46, e.y - 110], n = 38, g = 0.38;   // lofted: it clears a standing man's head by half his height
+  const p = F.p, d = e.face, [lo, hi] = bounds(F), fy = e.fy, h0 = pt(e, F, 'handF') || [e.x + d * 46, e.y - 110], n = 38, g = 0.38;   // lofted: it clears a standing man's head by half his height
   let tx = p.x + d * 60; if ((tx - e.x) * d < 130) tx = e.x + d * 130; if ((tx - e.x) * d > 340) tx = e.x + d * 340; tx = F.clamp(tx, lo - 16, hi + 16);
   return F.shoot(e, { x: h0[0], y: h0[1], vx: (tx - h0[0]) / n, vy: (fy - 8 - h0[1] - (g * n * n) / 2) / n, g, r: 8, life: 700, ghost: true, pierce: true, ph: 0, k: 0, dmg: Math.round(F.st(e).atk * DMG.hook),
     think: (s) => {
@@ -201,7 +243,7 @@ function rake(e, F) {
       if ((s.x - (e.x + d * 40)) * d <= 0) s.dead = true;
     },
     draw: (ctx, s, sx, sy) => {
-      const g2 = pt(e, F, 'hand2') || [e.x + d * 46, e.y - 80], hx = sx + (g2[0] - s.x), hy = sy + (g2[1] - s.y);
+      const g2 = pt(e, F, 'handF') || [e.x + d * 46, e.y - 80], hx = sx + (g2[0] - s.x), hy = sy + (g2[1] - s.y);
       if (s.ph === 0) { chain(ctx, hx, hy, sx - d * 3, sy); still(ctx, e, F, hookFrame(s.vx, s.vy), sx, sy); return; }
       const fx = hx + d * 30, fl = sy + 5; chain(ctx, hx, hy, fx, fl); if ((sx - fx) * d > 6) chain(ctx, fx + d * 5, fl, sx - d * 2, fl);
       still(ctx, e, F, s.ph === 1 ? 'hook_1' : 'hook_0', sx, sy + (s.ph === 1 ? 2 : -2), d < 0);
@@ -209,7 +251,7 @@ function rake(e, F) {
 }
 // the gaff: the hook up into a ham on the rail (0), the chain taut (1), the ham torn down at Straker (2), the hook reeled home (3)
 function gaff(e, F, h) {
-  const d = e.face, fy = e.fy, [lo, hi] = bounds(F), h0 = pt(e, F, 'hand2') || [e.x + d * 16, e.y - 146], n0 = 11, hand = () => pt(e, F, 'hand2') || [e.x + d * 16, e.y - 130];
+  const d = e.face, fy = e.fy, [lo, hi] = bounds(F), h0 = pt(e, F, 'handF') || [e.x + d * 16, e.y - 146], n0 = 11, hand = () => pt(e, F, 'handF') || [e.x + d * 16, e.y - 130];
   return F.shoot(e, { x: h0[0], y: h0[1], vx: (h.x - h0[0]) / n0, vy: (h.y + 4 - h0[1]) / n0, g: 0, r: -999, life: 700, ghost: true, ph: 0, k: 0, kind: h.kind, dmg: Math.round(F.st(e).atk * DMG.ham),
     think: (s) => {
       s.k++;
@@ -238,14 +280,14 @@ function cask(e, F, lob) {
   const burst = (s) => { F.debris(s.x, s.y, 10, WOOD); F.debris(s.x, s.y, 3, IRON); F.spawnFx('dust', s.x, s.y + 12, { front: true }); F.sfx('thud'); F.shake(3); };
   if (!lob) return F.shoot(e, { x, y: fy - 17, vx: d * 3.3, vy: 0, r: 14, life: 400, dmg: Math.round(F.st(e).atk * DMG.cask), onEnd: burst,
     think: (s) => { if (s.t % 10 === 0) F.sfx('step'); if (s.t % 7 === 0) F.debris(s.x - d * 10, fy - 2, 1, ['#3a2a30']); },
-    draw: (ctx, s, sx, sy) => { const i = Math.floor(Math.abs(s.x - x) / 13.4) % 8; still(ctx, e, F, 'cask_' + (d > 0 ? i : (8 - i) % 8), sx, sy); } });
+    draw: (ctx, s, sx, sy) => { const i = Math.floor(Math.abs(s.x - x) / 13.4) % 8; still(ctx, e, F, 'cask_' + (d > 0 ? (8 - i) % 8 : i), sx, sy); } });
   const n = 52, g = 0.24, y0 = e.y - 138, tx = F.clamp(p.x, ...bounds(F)), ty = p.y - 16;
   return F.shoot(e, { x: e.x + d * 10, y: y0, vx: (tx - e.x - d * 10) / n, vy: (ty - y0 - (g * n * n) / 2) / n, g, r: 12, life: 300, dmg: Math.round(F.st(e).atk * DMG.lob), onEnd: burst,
     draw: (ctx, s, sx, sy) => still(ctx, e, F, 'cask_' + (Math.floor(s.t / 4) % 8), sx, sy) });
 }
 // the spare cleaver, spinning high over the larder to come down where Straker will be; it sticks in the floor
 function cleaver(e, F) {
-  const p = F.p, [lo, hi] = bounds(F), h0 = pt(e, F, 'hand2') || [e.x + e.face * 40, e.y - 130], x0 = h0[0], y0 = Math.min(h0[1], e.y - 126), tx = F.clamp(p.x + (p.vx || 0) * 20, lo, hi), n = 54, g = 0.22, fy = e.fy;
+  const p = F.p, [lo, hi] = bounds(F), h0 = pt(e, F, 'handF') || [e.x + e.face * 40, e.y - 130], x0 = h0[0], y0 = Math.min(h0[1], e.y - 126), tx = F.clamp(p.x + (p.vx || 0) * 20, lo, hi), n = 54, g = 0.22, fy = e.fy;
   const vx = (tx - x0) / n, d = vx >= 0 ? 1 : -1;
   F.shoot(e, { x: x0, y: y0, vx, vy: (fy - 12 - y0 - (g * n * n) / 2) / n, g, r: 10, life: 260, stick: 70, dmg: Math.round(F.st(e).atk * DMG.toss),
     think: (s) => {
@@ -253,14 +295,14 @@ function cleaver(e, F) {
       if (s.t % 9 === 0) F.sfx('swing');
     },
     draw: (ctx, s, sx, sy) => {
-      if (!s.stuck) { shadow(ctx, sx + (tx - s.x), sy + (fy - s.y), Math.round(5 + Math.min(1, s.t / n) * 8)); const i = Math.floor(s.t / 3) % 8; still(ctx, e, F, 'cleaver_' + (d > 0 ? i : (8 - i) % 8), sx, sy); }
-      else still(ctx, e, F, 'cleaver_2', sx, sy + 6);
+      if (!s.stuck) { shadow(ctx, sx + (tx - s.x), sy + (fy - s.y), Math.round(5 + Math.min(1, s.t / n) * 8)); const i = Math.floor(s.t / 2) % 16; still(ctx, e, F, 'cleaver_' + (d > 0 ? i : (16 - i) % 16), sx, sy, false); }
+      else still(ctx, e, F, 'cleaver_in', sx, sy + (fy - s.y) + 1, d < 0);
     } });
 }
 
 export default {
-  area: 'undercroft', id: 'undercroft', name: 'The Larder Butcher',
-  remains: true,   // the rail hangs in the larder after him (init: beaten)
+  area: 'undercroft', id: 'undercroft', atlas: MAN, name: 'The Larder Butcher',
+  remains: true,   // the rail hangs in the larder after him, and what it let fall on him lies there with his cap on it (init: beaten)
   // tall 196: the view is asked to take in the rail over him, not only his crown (a short phone view rises to it when
   // Straker leaves the floor: src/world.js keeps his feet in it).
   // atk 14 (was 10): the hero he meets wears 18 points of armour, taken off every blow flat, so at 10 only the chop
@@ -268,7 +310,7 @@ export default {
   // learned him lays about half his blows on the knee, double. His blows (DMG, shares of his attack) are set so that a
   // man who misreads one tell in three is in real danger and one who reads them is hit a few times: 18 the chop, the
   // barge and the heave, 20 / 20 / 31 the jointing, 16 the hook, the ham and the cask, of the 109 a hero has here
-  hp: 800, atk: 14, def: 1, xp: 170, gold: [10, 18], w: 20, h: 130, tall: 196, armour: true, touch: 0, weak: ['fire', 'thrust'], resist: ['crush', 'ice'],
+  hp: 880, atk: 14, def: 1, xp: 170, gold: [10, 18], w: 20, h: 130, tall: 196, armour: true, touch: 0, weak: ['fire', 'thrust'], resist: ['crush', 'ice'],
   bits: MEAT,
 
   arena(r, A) {
@@ -290,27 +332,30 @@ export default {
   },
 
   init(e, F) {
-    e.state = 'hone'; e.anim = 'hone'; e.face = F.p && F.p.x < e.x ? -1 : 1; e.k = 0; e.p2 = false; e.last = []; e.struck = 0; e.age = 0; e.bare = 0; rail(e, F);
+    e.state = 'hone'; e.anim = 'hone'; e.face = F.p && F.p.x < e.x ? -1 : 1; e.k = 0; e.p2 = false; e.last = []; e.struck = 0; e.age = 0; e.bare = 0; e.lunchCd = 300; e.haulCd = 0; e.atlas = MAN; F.need(LOOSE); F.need(PAIR); rail(e, F);
     // beaten: the larder is as he left it, the rail hung again, and he is not there
-    if (F.G.save && F.G.save.bosses && F.G.save.bosses[e.area]) { e.beaten = true; e.harmless = true; e.box = [e.x, -999, 1, 1]; }
+    if (F.G.save && F.G.save.bosses && F.G.save.bosses[e.area]) { e.beaten = true; e.harmless = true; e.box = [e.x, -999, 1, 1]; for (const h of e.hams) h.st = 'gone'; heap(e, F, e.x, e.face, true); }
   },
 
   think(e, F) {
     const p = F.p, atk = F.st(e).atk, [LO, HI] = bounds(F), hams = e.hams, P2 = e.p2 ? 1 : 0;
     if (e.p2 && FAST[e.state]) e.at += 0.35;
-    e.k++; if (e.cd > 0) e.cd--; if (++e.age % 90 === 0 && e.struck > 0) e.struck--;
+    e.k++; if (e.cd > 0) e.cd--; if (e.lunchCd > 0) e.lunchCd--; if (e.haulCd > 0) e.haulCd--; if (++e.age % 90 === 0 && e.struck > 0) e.struck--;
     const fin = F.done(e), fr = F.frame(e), first = fr !== e.lf; e.lf = fr; e.fr = fr;
-    if (hams.some((h) => h.st !== 'gone')) e.bare = 0; else if (++e.bare > REHANG && !DOWN[e.state]) rehang(e, F);
+    if (hams.some((h) => h.st !== 'gone')) e.bare = 0; else if (++e.bare > REHANG && !DOWN[e.state] && !e.run) rehang(e, F);
     shove(e, F);
     switch (e.state) {
-      case 'hone': F.face(e); go(e, F, 'wake'); break;
+      case 'hone': if (first && fr === K(e, F, 'ring')) spark(e, F); F.face(e); if (Math.abs(F.dx(e)) < 260 || e.k > 170 || e.hp < e.hpMax) go(e, F, 'wake'); break;   // at his work till there is somebody near enough to look up at
       case 'wake':
-        if (first && fr === 2) { F.sfx('groan'); F.shake(4); for (const h of hams) h.jerk = 30; }
+        if (first && fr === K(e, F, 'roar')) { F.sfx('groan'); F.shake(5); for (const h of hams) h.jerk = 30; }
         if (fin) go(e, F, 'idle', 16);
         break;
       case 'idle': {
         if (e.keep && e.cd > 0) break;   // winded after a barge: he has not turned yet
-        e.keep = false; F.face(e);
+        if (e.keep) { e.keep = false; show(e, F, nm(e, 'idle')); }
+        // the house's guard has begun (responses.js): the steel (or the other cleaver) up behind the flat of the blade
+        if (e.counterArt && !e.counterArt.cancelled && e.counterArt.age < 6) { F.face(e); go(e, F, 'guard'); e.guarded = true; break; }
+        if (F.dx(e) * e.face < -10) { go(e, F, 'turn', Math.max(e.cd, 2)); break; }
         // one thing to read at a time: he stands behind his guard until the house's special has flown, and starts nothing
         // of his own while a token, a thrown thing or a ham of his is still in the air (AIR ticks at most)
         if (e.counterArt) { e.guarded = true; break; }
@@ -319,11 +364,20 @@ export default {
         if (e.cd <= 0) { e.air = 0; choose(e, F); }
         break;
       }
+      case 'turn': if ((fr >= K(e, F, 'half') || fin) && !e.fired) { e.fired = 1; e.face = -e.face; F.sfx('step'); } if (fin) go(e, F, e.onWalk ? 'walk' : 'idle'); break;
+      case 'guard': {
+        const q = e.counterArt, an = F.an(e), k = K(e, F, 'ring'), t = until(an, k);
+        if (q && q.cancelled) { go(e, F, 'guardBreak'); F.sfx('deny'); F.shake(4); break; }
+        if (!e.fired) { if (q && q.age < q.lead) e.at = Math.min(e.at, t - 1); else { e.fired = 1; e.at = t; spark(e, F); F.sfx('swingHeavy'); } }   // the two rung together, and away it goes
+        if (fin) go(e, F, 'idle', e.p2 ? 8 : 14);
+        break;
+      }
+      case 'guardBreak': if (fin) go(e, F, 'idle', e.p2 ? 10 : 18); break;
       case 'walk': {
-        F.face(e); const d = Math.abs(F.dx(e)), sp = e.p2 ? 0.945 : 7 / 12, nx = e.x + e.face * sp, q = e.counterArt;
+        e.onWalk = false; if (F.dx(e) * e.face < -10) { go(e, F, 'turn'); e.onWalk = true; break; } const d = Math.abs(F.dx(e)), sp = e.p2 ? 0.945 : 7 / 12, nx = e.x + e.face * sp, q = e.counterArt;
         if (nx > LO && nx < HI) F.walk(e, sp);
         if (first && (fr === 0 || fr === 4)) { F.sfx('step'); F.shake(1); }
-        if (d < 90 || e.k > (e.p2 ? 80 : 110) || nx <= LO || nx >= HI || q || e.struck >= PRESSED) go(e, F, 'idle', e.wantP2 ? 0 : 4);
+        if (d < 90 || (e.wt = (e.k > 1 ? e.wt : e.wt && e.wt < 900 ? e.wt : 0) + 1) > (e.p2 ? 80 : 110) || nx <= LO || nx >= HI || q || e.struck >= PRESSED) go(e, F, 'idle', e.wantP2 ? 0 : 4);
         break;
       }
       // ---- the chop; berserk, the jointing
@@ -348,8 +402,8 @@ export default {
         if (first && fr === 6 && Math.sign(F.dx(e)) === -e.face && Math.abs(F.dx(e)) > 24) { e.face = -e.face; e.turn = HOLD.turn; e.found = true; dust(F, e.x, e.y, 3); F.sfx('step'); F.sfx('groan'); }   // the last of the three turns on him if he has got behind
         if (fr === 7 && e.turn > 0) { e.turn--; e.at--; }   // and it costs him: the blades hang up there while his weight comes round
         if (first && adv) { const nx = F.clamp(e.x + e.face * adv, LO, HI); e.x = nx; if (fr === 2 || fr === 6) { F.sfx('step'); dust(F, e.x, e.y, 0); } }
-        if ((fr === 0 || fr === 4 || fr === 8) ? F.strike(e, HIGH, dmg) : (fr === 1 || fr === 5 || fr === 9) && F.strike(e, chopBox(e, F, fr === 1 ? ['hand'] : fr === 5 ? ['hand2'] : ['hand', 'hand2']), dmg)) e.found = true;
-        if (first && fr === 1) bite(e, F, 'tip', 5); if (first && fr === 5) bite(e, F, 'tip2', 5); if (first && fr === 9) { bite(e, F, 'tip', 8); bite(e, F, 'tip2', 0); }
+        if ((fr === 0 || fr === 4 || fr === 8) ? F.strike(e, HIGH, dmg) : (fr === 1 || fr === 5 || fr === 9) && F.strike(e, chopBox(e, F, fr === 1 ? ['hand'] : fr === 5 ? ['handF'] : ['hand', 'handF']), dmg)) e.found = true;
+        if (first && fr === 1) bite(e, F, 'tip', 5); if (first && fr === 5) bite(e, F, 'tipF', 5); if (first && fr === 9) { bite(e, F, 'tip', 8); bite(e, F, 'tipF', 0); }
         if (first && (fr === 3 || fr === 7)) F.sfx('swingHeavy');
         if (first && fr === 7 && !e.turn && !e.found) {   // both blades up to the rail. If his strides have walked him under the ham Straker led him to, never once finding him, they shear it off its chain
           const h = e.bait; if (h && h.st === 'hang' && Math.abs(h.x - (e.x - e.face * 8)) < SHEAR) { dropHam(e, F, h, true, 8); F.sfx('hit'); F.debris(h.x, h.y - 24, 3, IRON); e.selfCut = (e.selfCut || 0) + 1; e.lastSelf = h; }
@@ -370,7 +424,7 @@ export default {
       case 'hookBack': if (fin) go(e, F, 'idle', 14); break;
       // ---- the gaff
       case 'gaffSwing':
-        if (e.k % 16 === 1) F.sfx('swing');
+        if (e.k % 16 === 1) F.sfx('swing'); if (e.aim && e.aim.st === 'hang') e.aim.jerk = Math.max(e.aim.jerk, 6);   // the one he has picked out shakes all the while
         if (e.k > HOLD.gaff) { if (e.aim && e.aim.st === 'hang') go(e, F, 'gaffThrow'); else go(e, F, 'hookBack'); }
         break;
       case 'gaffThrow': if (!e.fired) { e.fired = 1; e.hook = gaff(e, F, e.aim); F.sfx('swingHeavy'); } if (fin) go(e, F, 'gaffWait'); break;
@@ -382,21 +436,20 @@ export default {
       case 'gaffYank': if (fin) go(e, F, 'gaffHold'); break;
       case 'gaffHold': if (!e.hook || e.hook.dead || e.k > 200) endHook(e, F); break;
       // ---- the cask
-      case 'caskLift': if (first && fr === 0) dust(F, e.x + e.face * 34, e.y, 3); if (first && fr === 2) F.sfx('groan'); if (fin) go(e, F, 'caskBowl'); break;
+      case 'caskLift': if (first && fr === K(e, F, 'heave')) { F.sfx('groan'); dust(F, e.x + e.face * 74, e.y, 3); } if (fin) go(e, F, 'caskBowl', undefined, e.lob ? 'caskLob' : 'caskBowl'); break;
       case 'caskBowl': if (fr >= (e.lob ? 0 : 1) && !e.fired) { e.fired = 1; cask(e, F, e.lob); F.sfx('swingHeavy'); if (!e.lob) F.shake(3); } if (fin) go(e, F, 'idle', 18); break;
       // ---- the barge (berserk and at range: the charge). He crouches and stays down, then comes on through whoever
       // stands there; only a slide goes under it. bargeUp holds the chop's first frame; barge runs his walk
       case 'bargeUp':
-        e.at = Math.min(e.at, 5); if (e.k % 7 === 2) dust(F, e.x - e.face * 14, e.y, 0);
-        if (e.k >= HOLD.barge[P2]) { go(e, F, 'barge', undefined, 'walk'); e.bx0 = e.x; F.sfx('swingHeavy'); F.trail(e, 60); }
+        if (first && fr === K(e, F, 'paw')) { dust(F, e.x - e.face * 24, e.y, 2); F.sfx('step'); }
+        if (e.k >= HOLD.barge[P2]) { go(e, F, 'barge'); e.bx0 = e.x; F.sfx('swingHeavy'); }
         break;
       case 'barge': {
-        const sp = RUN, nx = e.x + e.face * sp, an = F.an(e), far = e.long ? 230 : 64, gone = Math.abs(e.x - e.bx0), past = (p.x - e.x) * e.face < -46;
-        e.at += (an && an.dur ? (typeof an.dur === 'number' ? an.dur : an.dur[0]) : 12) * sp / 7 - 1;   // his feet keep the floor: seven pixels a frame
+        const sp = RUN, nx = e.x + e.face * sp, far = e.long ? 230 : 64, gone = Math.abs(e.x - e.bx0), past = (p.x - e.x) * e.face < -46;
         const b = e.box, f0 = e.face > 0 ? b[0] + b[2] - e.x - 12 : e.x - b[0] - 12;
         F.strike(e, [f0, -118, 30, 88], Math.round(atk * DMG.barge));   // from his knee up: a slide goes under it
         if (first && (fr === 0 || fr === 4)) { F.sfx('step'); F.shake(2); dust(F, e.x - e.face * 10, e.y, 0); }
-        if (nx <= LO || nx >= HI || gone >= far || (e.long && past && gone > 60) || !F.walk(e, sp)) { e.winded = e.t + LIE.winded[P2]; e.replyAt = Math.max(e.replyAt || 0, e.t + LIE.winded[P2] + 30); F.sfx('step'); dust(F, e.x + e.face * 16, e.y, 3); go(e, F, 'idle', LIE.winded[P2]); e.keep = true; }
+        if (nx <= LO || nx >= HI || gone >= far || (e.long && past && gone > 60) || !F.walk(e, sp)) { e.winded = e.t + LIE.winded[P2]; e.replyAt = Math.max(e.replyAt || 0, e.t + LIE.winded[P2] + 30); F.sfx('step'); dust(F, e.x + e.face * 16, e.y, 3); go(e, F, 'idle', LIE.winded[P2], 'winded'); e.keep = true; }
         break;
       }
       // ---- the ham on his head
@@ -407,14 +460,14 @@ export default {
         if (fin) { e.harmless = false; e.replyAt = Math.max(e.replyAt || 0, e.t + 120); go(e, F, 'idle', 8); } break;
       // ---- half his life: berserk
       case 'berserk':
-        if (first && fr === 1) { F.sfx('groan'); F.shake(8); F.freeze(5); for (const h of hams) h.jerk = 40; rehang(e, F); }
-        if (first && fr === 2) { e.dropped = [e.x - e.face * 40, e.y]; F.sfx('door'); F.sfx('thud'); dust(F, e.dropped[0], e.y, 4, IRON); }
-        if (first && fr === 4) F.sfx('swing');
+        if (first && fr === K(e, F, 'roar')) { F.sfx('groan'); F.shake(8); F.freeze(5); for (const h of hams) h.jerk = 40; rehang(e, F); }
+        if (first && fr === K(e, F, 'hurl')) { e.dropped = [e.x - e.face * 56, e.y]; F.sfx('door'); F.sfx('thud'); dust(F, e.dropped[0], e.y, 4, IRON); }
+        if (first && (fr === K(e, F, 'clash') || fr === K(e, F, 'clash2'))) { spark(e, F); F.shake(3); }
         if (fin) { e.wantP2 = false; go(e, F, 'idle', 8); }
         break;
       // ---- berserk: the spare cleaver thrown
       case 'clear': {   // a ham hangs over him: he steps out from under the rail before he throws
-        const sp = 0.945, nx = e.x + e.face * sp; e.at += 0.35;
+        const sp = 0.945, nx = e.x + e.face * sp;
         if (first && (fr === 0 || fr === 4)) F.sfx('step');
         if (e.k > 44 || nx <= LO || nx >= HI || !hams.some((h) => h.st !== 'gone' && Math.abs(h.x - e.x) < 26) || !F.walk(e, sp)) go(e, F, 'throwUp');
         break;
@@ -422,57 +475,114 @@ export default {
       case 'throwUp': if (fin) go(e, F, 'throw'); break;
       case 'throw':
         if (!e.fired) { e.fired = 1; cleaver(e, F); F.sfx('swingHeavy'); }
-        if (first && fr === 3) F.sfx('swing'); if (fin) go(e, F, 'idle', 12); break;
+        if (first && fr === K(e, F, 'draw')) F.sfx('swing'); if (fin) go(e, F, 'idle', 12); break;
+      // ---- his dinner: nobody troubles him, so he has a ham down off the rail and eats it, and it does him good. A blow while his mouth is full
+      // sends it down the wrong way
+      case 'lunchUp':
+        if (first && fr === K(e, F, 'take')) { const h = e.aim; if (!h || h.st !== 'hang') { e.lunchCd = 240; go(e, F, 'idle', 10); break; } h.st = 'gone'; h.jerk = 0; F.sfx('clank'); }
+        if (fin) go(e, F, 'lunch'); break;
+      case 'lunch':
+        if (e.gulp) { e.gulp = false; go(e, F, 'choke'); F.sfx('groan'); F.shake(3); const m = pt(e, F, 'mouth'); if (m) F.debris(m[0] + e.face * 14, m[1], 8, SMOKED); break; }
+        for (let i = 0; i < 4; i++) { if (first && fr === K(e, F, 'bite' + i)) F.sfx('squelch'); if (first && fr === K(e, F, 'tear' + i)) { const n = Math.min(e.hpMax - e.hp, Math.max(1, Math.round(e.hpMax * LUNCH.bite))); if (n > 0) { e.hp += n; F.number(e.x, e.box[1] - 8, n, '#8fd07a'); } const m = pt(e, F, 'mouth'); if (m) F.debris(m[0] + e.face * 10, m[1], 3, SMOKED); } }
+        if (first && fr === K(e, F, 'gone')) { bone(e, F); F.sfx('swing'); }
+        if (fin) go(e, F, 'idle', 12); break;
+      case 'choke': if (first && (fr === K(e, F, 'thump') || fr === K(e, F, 'thump2'))) { F.sfx('thud'); F.shake(2); } if (first && fr === K(e, F, 'cough')) { const m = pt(e, F, 'mouth'); F.sfx('groan'); if (m) { F.debris(m[0], m[1], 9, SMOKED); } } if (fin) go(e, F, 'idle', 14); break;
+      // ---- berserk: the whole rail hauled at Straker, hand under hand: the row comes out over his head and down at a man's chest. Duck it, or send one back
+      case 'haulUp': if (first && fr === K(e, F, 'take')) { F.sfx('clank'); for (const h of hams) h.jerk = 26; } if (first && fr === K(e, F, 'pull')) { F.sfx('groan'); F.shake(3); } if (fin) { go(e, F, 'haul'); e.run = { d: e.face, s: 0, v: 0, ph: 'out' }; } break;
+      case 'haul': if (first && fr === K(e, F, 'pull')) { F.sfx('step'); F.shake(1); } if (!e.run || e.run.ph !== 'out') go(e, F, 'haulBack'); break;
+      case 'haulBack': if (first && fr === K(e, F, 'draw')) F.sfx('swing'); if (fin) go(e, F, 'idle', 10); break;
     }
     body(e, F);
   },
 
   // cold meat a hand thick: a blade laid on him while he stands his ground only opens the hide (HIDE of it); he bleeds
   // in full when he does not (spent: stuck, hauling, winded...), and double while he is on his knee
-  incoming(e, raw) { if (DAZED[e.state]) return raw * DOUBLE; e.hide = !GUARD[e.state] && !spent(e); return e.hide ? Math.max(1, Math.round(raw * HIDE)) : raw; },
+  incoming(e, raw) { if (DAZED[e.state]) return raw * DOUBLE; e.hide = !LEFT[e.state] && !spent(e); return e.hide ? Math.max(1, Math.round(raw * HIDE)) : raw; },
 
   hit(e, dmg, a, F) {
-    if (GUARD[e.state] || e.beaten) return false;
+    if (LEFT[e.state] || e.beaten) return false;
     if (e.hide) {   // out of turn: the hide takes it (a grey number, a dull thud, no blood), and three of them bring the barge
       e.hide = false; e.flash = 0; e.hp = Math.max(1, e.hp - dmg); if (!e.p2 && e.hp <= e.hpMax / 2) e.wantP2 = true;
       if (!a.quiet) { e.struck = (e.struck || 0) + 1; const b = e.box; F.number(e.x, b[1] - 8, dmg, '#8f98b5'); F.sfx('thud'); }
       return false;
     }
+    if (e.state === 'lunch' && !a.quiet) e.gulp = true;        // down the wrong way
     if (!e.p2 && e.hp - dmg <= 0) e.hp = dmg + 1;              // he always goes berserk before he falls
     if (!e.p2 && e.hp - dmg <= e.hpMax / 2) e.wantP2 = true;
     return true;
   },
 
   die(e, F) {
-    const fl = e.fy ?? e.y;
-    F.anim(e, 'death', true); e.state = 'death'; e.harmless = true; e.lf = -1; F.sfx('gore'); F.shake(6);
+    const fl = e.fy ?? e.y; e.p2 = true;
+    show(e, F, 'death'); e.state = 'death'; e.harmless = true; e.lf = -1; e.k = 0; F.sfx('groan'); F.shake(6);
     for (const s of F.G.foeShots || []) if (s.from === e && !s.rail) s.dead = true;
-    unhook(e); e.fl = fl; e.knife = [];
+    unhook(e); e.run = null; e.fl = fl; e.knife = []; e.falls = []; e.pile = -1; e.pt = 0; rehang(e, F); for (const h of e.hams) if (h.st === 'lower') h.lt = 0;
     return true;
   },
+  // he lets the cleavers go, sits down where he is, and looks up: every hook on the rail has come to see. Then they let go
   dieThink(e, F) {
-    const fr = F.frame(e), first = fr !== e.lf, back = e.x - e.face * 40; e.lf = fr; e.box = [e.x, -999, 1, 1];
-    if (first && fr === 0) F.sfx('groan');
-    if (first && fr === 1) { e.knife = [[e.x + e.face * 62, e.fl], [e.x - e.face * 46, e.fl]]; F.sfx('door'); F.sfx('thud'); for (const k of e.knife) dust(F, k[0], e.fl, 2, IRON); F.blood(e.x + e.face * 16, e.y - 60, 8, e.face); }   // the cleavers, let fall
-    if (first && fr === 2) { F.sfx('thud'); F.shake(5); dust(F, e.x, e.y, 4); }
-    if (first && fr === 5) { F.sfx('thud'); F.sfx('squelch'); F.shake(10); dust(F, e.x - e.face * 60, e.y, 8, MEAT); dust(F, e.x - e.face * 24, e.y, 6); for (const h of e.hams || []) h.jerk = 40; F.blood(back, e.y - 20, 12, -e.face); }
-    if (first && fr >= 6) { F.sfx('squelch'); F.shake(3); F.debris(e.x - e.face * (30 + (fr - 6) * 14), e.y - 16, 6, MEAT); F.blood(e.x - e.face * (20 + (fr - 6) * 16), e.y - 14, 6, fr & 1 ? 1 : -1); }
-    if (F.done(e)) { for (let i = -2; i <= 2; i++) dust(F, back + i * 20, e.y, 6, MEAT); F.spawnFx('burst_big', back, e.y - 20); F.blood(back, e.y - 16, 16, 1); F.blood(back, e.y - 16, 16, -1); F.sfx('gore'); F.shake(6); F.gone(e); }
+    const fr = F.frame(e), first = fr !== e.lf; e.lf = fr; e.box = [e.x, -999, 1, 1]; e.k++;
+    if (first && fr === K(e, F, 'drop')) { e.knife = [[e.x + e.face * 66, e.face > 0], [e.x - e.face * 58, e.face < 0]]; F.sfx('door'); F.sfx('thud'); for (const k of e.knife) dust(F, k[0], e.fl, 2, IRON); }
+    if (first && fr === K(e, F, 'sat')) { F.sfx('thud'); F.sfx('gore'); F.shake(9); dust(F, e.x - e.face * 24, e.y, 6); dust(F, e.x + e.face * 30, e.y, 4); for (const h of e.hams) h.jerk = 20; e.run = { ph: 'in' }; }
+    if (first && fr === K(e, F, 'look')) F.sfx('groan');
+    const bow = K(e, F, 'bow'), meatFall = (h, y1) => { h.st = 'gone'; e.falls.push({ x: h.x, y: h.y, v: 1, kind: h.kind, t: h.kind * 5, y1 }); };
+    if (fr === K(e, F, 'one') - 1) { e.lk = first ? 0 : e.lk + 1; if (e.lk === 12) meatFall(e.hams[2], 96); }   // (it takes as long to fall as he has left to look)
+    if (first && fr === K(e, F, 'one')) { F.sfx('thud'); F.sfx('squelch'); F.shake(5); const c = pt(e, F, 'crown') || [e.x, e.y - 100], y = c[1] - e.fl - 4; e.lid = { x: c[0] - e.x, y, x0: c[0] - e.x, y0: y, v: -Math.sqrt(0.44 * Math.max(8, y - CAPHOOK + 16)), t: 0, up: 1 }; }   // and up goes his cap, onto the hook the ham came off
+    if (fr >= bow) { const t = e.pt++, H = e.hams;
+      if (t < 14 && t % 3 === 0) meatFall(H[[0, 5, 1, 4, 3][t / 3]], 14 + t * 3);
+      // the bare hooks run off along the rail for more, out of sight, and come back hung (all but the one that has his cap)
+      if (t === 16) { const x0 = F.G.cam.x - 50, x1 = F.G.cam.x + F.G.ww + 50, a = e.x - x0, b = x1 - e.x, L = x0 > 20 || a < e.x - 60, R = x1 < F.G.rw - 20; e.off = L && (!R || a <= b) ? -Math.min(a, e.x - 40) : Math.min(b, F.G.rw - 40 - e.x); F.sfx('chainrun'); }
+      if (t >= 16 && t < 84) { let on = 0; H.forEach((h, i) => { const o = (e.off < 0 ? i : 5 - i) * 2, b = 50 + 10 - o, u = Math.max(0, Math.min(1, (t - 16 - o) / 24)), v = Math.max(0, Math.min(1, (t - b) / 24)), w = t < b ? u * u : (1 - v) * (1 - v); h.x = e.x + (i - (HAMS - 1) / 2) * 15 + e.off * w; if (t === b && i !== 2) h.st = 'hang'; if (t === b + 24) h.jerk = 10; on += w > 0 && w < 1; }); if (on && t % 8 === 0) F.sfx('clank'); if (t === 50) F.sfx('chainrun'); }
+      if (t >= 90 && t < 105 && t % 3 === 0) meatFall(H[[5, 0, 3, 1, 4][(t - 90) / 3]], 50 + (t - 90) * 2);
+      if (t === 122 && e.lid) { const q = e.lid; q.up = 0; q.v = 0; q.t = 0; H[2].jerk = 8; F.sfx('clank'); }   // and last of all, his cap slips off its hook
+      for (const [i, at] of [[0, 20], [1, 104], [2, 120]]) if (t === at) { e.pile = i; F.sfx('thud'); F.sfx('squelch'); F.shake(6); for (let k = -2; k <= 2; k++) dust(F, e.x + k * 26, e.fl, 3, SMOKED); } }
+    if (e.lid && !e.lid.on) { const q = e.lid, h = e.hams[2], end = -98; q.t++;
+      if (q.up === 2) { q.x = h.x - e.x + (h.jerk > 0 ? ((h.jerk >> 1) & 1 ? 1 : -1) : 0); q.y = CAPHOOK; }
+      else if (q.up) { q.v += 0.22; q.y += q.v; const n = Math.min(1, q.t / 22); q.x = q.x0 + (h.x - e.x - q.x0) * n; if (q.v > 0 && q.y >= CAPHOOK) { q.up = 2; h.jerk = 10; F.sfx('clank'); } }
+      else { q.v = Math.min(1.7, q.v + 0.08); q.y += q.v; if (q.y >= end) { q.y = end; q.on = 1; F.sfx('step'); } } }
+    for (const f of e.falls) { f.t++; f.v += 0.4; f.y += f.v; if (f.y > e.fy - f.y1 && !f.end) { f.end = 1; F.debris(f.x, f.y, 3, SMOKED); if (f.t % 2) F.sfx('squelch'); } } e.falls = e.falls.filter((f) => !f.end);
+    if (e.lid && e.lid.on && ++e.lid.on > 46) { F.spawnFx('burst_big', e.x, e.y - 40); F.sfx('gore'); F.shake(5); heap(e, F, e.x, e.face); e.run = { ph: 'back', s: 0, home: 1, d: 1 }; F.gone(e); }
   },
 
   draw(ctx, e, sx, sy, F) {
     // the rail, behind him; the hook he hurled down, and the cleavers he dropped dying (only into the world: a still of
     // the man alone, as the review sheets take, has none of them)
     if (ctx.canvas && ctx.canvas.id === 'world') {
-      for (const h of e.hams || []) drawHam(ctx, e, F, h, sx + (h.x - e.x), sy + (h.y - e.y));
+      for (const [i, h] of (e.hams || []).entries()) { if (i === 2 && e.lid && e.lid.up === 2) continue; drawHam(ctx, e, F, h, sx + (h.x - e.x), sy + (h.y - e.y)); }
       if (e.beaten) return;
-      if (e.dropped) { const x = sx + (e.dropped[0] - e.x), y = sy; chain(ctx, x + 10, y - 3, x + 44, y - 3); still(ctx, e, F, 'hook_4', x, y - 7); }
-      if (e.knife) e.knife.forEach((k, i) => still(ctx, e, F, 'cleaver_0', sx + (k[0] - e.x), sy + (k[1] - e.y) - 9, (e.face < 0) !== (i > 0)));
+      if (e.dropped) { const x = sx + (e.dropped[0] - e.x), y = sy; chain(ctx, x + 12, y - 3, x + 50, y - 3); still(ctx, e, F, 'hook_0', x, y - 5, true); }
+      if (e.knife) for (const k of e.knife) still(ctx, e, F, 'cleaver_down', sx + (k[0] - e.x), sy + 1, !k[1]);
+      // the chain he hauls the rail by: down from the track, through his fist, and the ring on the end of it
+      if (/^haul/.test(e.state) && e.fr >= (e.state === 'haulBack' ? 99 : 0)) { const q = ptOf(e, F, 'handF'), x = sx + e.face * 24, y0 = sy + (e.fy - TRACK - e.y) + 6, on = e.state === 'haul' || (e.state === 'haulUp' && e.fr >= K(e, F, 'take')), y1 = on && q ? sy + q[1] : sy - 176; chain(ctx, x, y0, on && q ? sx + e.face * q[0] : x, y1); chain(ctx, x, y1 + 4, x, y1 + 26); still(ctx, e, F, 'pullring', x, y1 + 34); }
+      whirl(ctx, e, F, sx, sy, false);
     }
     if (e.beaten) return;
-    F.drawAnim(ctx, e, sx, sy);
+    const an = F.an(e), i = F.frame(e); if (an && !(e.pile >= 2)) for (const n of [an.frames[i], ...((an.more && an.more[i]) || [])]) if (n) F.drawFrame(ctx, e, n, sx, sy);
+    if (ctx.canvas && ctx.canvas.id === 'world') {
+      whirl(ctx, e, F, sx, sy, true);
+      for (const f of e.falls || []) still(ctx, e, F, fallFrame(f, 4), Math.round(sx + f.x - e.x), Math.round(sy + f.y - e.y));
+      if (e.pile >= 0) still(ctx, e, F, 'heap' + e.pile, sx, sy + 1, e.face < 0); if (e.lid) still(ctx, e, F, e.lid.on ? 'capdown' : 'capfall', Math.round(sx + (e.lid.on ? 0 : lidX(e.lid))), Math.round(sy + e.lid.y), e.face < 0); if (e.lid && e.lid.up === 2) { const h = e.hams[2]; drawHam(ctx, e, F, h, sx + (h.x - e.x), sy + (h.y - e.y)); }   // (its hook drawn over it: it is caught on the point)
+     
+    }
   },
 };
+
+// the hook going round on its chain: flat over his head for the rake (now before him, now behind), upright before his face for the gaff
+function whirl(ctx, e, F, sx, sy, front) {
+  const a = e.state === 'hookSwing' || (e.state === 'hookThrow' && !e.fired), b = e.state === 'gaffSwing' || (e.state === 'gaffThrow' && !e.fired); if (!a && !b) return; const q = ptOf(e, F, 'handF'); if (!q) return;
+  const g = e.k * (a ? 0.4 : 0.36), c = Math.cos(g), s = Math.sin(g); if (b ? !front : front !== s > 0) return; const x = sx + e.face * q[0], y = sy + q[1] - 6, R = a ? 46 : 30, X = x + c * R * e.face, Y = y + s * (a ? 9 : R);
+  chain(ctx, x, y, x + c * (R - 14) * e.face, y + s * (a ? 6 : R - 14)); still(ctx, e, F, hookFrame(c, s * (a ? 0.2 : 1)), Math.round(X), Math.round(Y), e.face < 0);
+}
+// how far aside his cap is: on its way to the hook and on it, where it is; off it, to over the middle of the heap, rocking, and still by the time it lands
+const lidX = (q) => { if (q.up) return q.x; const n = Math.min(1, Math.max(0, (-98 - q.y) / 40)); return q.x * n + Math.sin(q.t * 0.12) * 9 * n; };
+// what is left of him: the heap the rail let fall, and his cap on it (a thing of the room's, from then on)
+function heap(e, F, x, face, old) { const y = e.fy; F.shoot(e, { x, y: y - 40, r: -999, life: 1e9, ghost: true, rail: true, think: (s) => { s.vx = s.vy = 0; }, draw: (ctx, s, sx, sy) => { still(ctx, e, F, 'heap2', sx, sy + 41, face < 0); still(ctx, e, F, 'capdown', sx, sy - 58, face < 0); } }); void old; }
+// the bone, over his shoulder
+function bone(e, F) { const q = pt(e, F, 'handF') || [e.x, e.y - 150]; F.shoot(e, { x: q[0], y: q[1], vx: -e.face * 1.6, vy: -3, g: 0.2, r: -999, life: 160, ghost: true, onEnd: (s) => { F.sfx('step'); F.debris(s.x, s.y, 3, ['#efe8d6', '#b0a68e']); }, think: (s) => { if (s.y > e.fy - 6) s.dead = true; }, draw: (ctx, s, sx, sy) => still(ctx, e, F, 'bone_' + (Math.floor(s.t / 4) % 8), sx, sy) }); }
+// steel on steel
+function spark(e, F) { const q = pt(e, F, 'mid') || pt(e, F, 'hand') || [e.x + e.face * 60, e.y - 100]; F.sfx('clank'); F.debris(q[0], q[1], 5, ['#fff7d6', '#ffd27a', '#f47a18']); }
+// he has let go of the rail
+function letGo(e) { if (e.run && e.run.ph === 'out') e.run.ph = 'back'; }
 
 // a cleaver into the planks at one of his points
 function bite(e, F, name, shake) { const t = pt(e, F, name) || [e.x + e.face * 100, e.y]; F.sfx('thud'); if (shake) { F.sfx('gore'); F.shake(shake); } dust(F, t[0], e.y, 7); }
@@ -481,13 +591,17 @@ function unhook(e) { if (e.hook) e.hook.dead = true; e.hook = null; for (const h
 function endHook(e, F) { unhook(e); go(e, F, 'hookBack'); F.sfx('door'); }
 // robbed of the ham he was hauling on: the chain comes down slack and he pitches onto his knee
 function rob(e, F) { if (e.hook) e.hook.dead = true; e.hook = null; e.harmless = true; e.struck = 0; e.robs = (e.robs || 0) + 1; e.rob = true; go(e, F, 'brained'); F.sfx('door'); F.sfx('groan'); F.freeze(4); F.shake(5); F.debris(e.x + e.face * 20, e.y - 120, 5, IRON); }
-function barge(e, F, long) { const L = e.last; e.struck = 0; e.long = long; F.face(e); L.unshift('bargeUp'); L.length = Math.min(L.length, 2); go(e, F, 'bargeUp', undefined, 'chopUp'); F.telegraph(e, 'heavy', HOLD.barge[e.p2 ? 1 : 0], { hold: false }); F.sfx('groan'); }
+function barge(e, F, long) { const L = e.last; e.struck = 0; e.long = long; F.face(e); L.unshift('bargeUp'); L.length = Math.min(L.length, 2); go(e, F, 'bargeUp'); F.telegraph(e, 'heavy', HOLD.barge[e.p2 ? 1 : 0], { hold: false }); F.sfx('groan'); }
 
 function choose(e, F) {
   const p = F.p, d = Math.abs(F.dx(e)), up = p.y < e.y - 56, r = Math.random(), L = e.last;
   if (e.wantP2 && !e.p2) { e.p2 = true; e.struck = 0; go(e, F, 'berserk'); return; }
   // pressed: three blows out of turn and he barges (never twice running)
   if (e.struck >= PRESSED && !up && d < 110 && L[0] !== 'bargeUp') { barge(e, F, false); return; }
+  // nobody troubles him: his dinner. Berserk: the whole rail
+  const over = e.hams.filter((h) => h.st === 'hang').sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x))[0];
+  if (!e.p2 && !up && d > LUNCH.far && e.lunchCd <= 0 && e.hp < e.hpMax * LUNCH.below && over && Math.abs(over.x - e.x) < 46) { e.lunchCd = LUNCH.cd; e.aim = over; L.unshift('lunch'); L.length = Math.min(L.length, 2); go(e, F, 'lunchUp'); return; }
+  if (e.p2 && d > 84 && d < 340 && e.haulCd <= 0 && !e.run && e.hams.filter((h) => h.st === 'hang' && (h.x - e.x) * e.face > -220).length >= 3) { e.haulCd = HAUL.cd; L.unshift('haul'); L.length = Math.min(L.length, 2); go(e, F, 'haulUp'); return; }
   let pick; e.lob = false;
   if (!e.p2) {
     const ham = nearestHam(e, F);
