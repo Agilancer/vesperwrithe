@@ -1,7 +1,7 @@
 // The Corpse Candle, remade (painted by tools/art/foes/redo/spectres/corpsecandle.mjs). As it did, it wavers about over his head, swells, and throws
 // itself at him; if it is into him it is spent and gone out, and if it goes by it gathers itself and comes back once. New:
-//   creep   it sinks to the flags and draws in to a point; then it runs along them at his ankles, and three low flames stand a while where it went.
-//           Jump it, and mind where one comes down. Past him it hangs there burnt low
+//   creep   it sinks to the flags and draws in to a point; then it runs along them at his ankles, and low flames stand a moment where it went, but never under his own feet.
+//           Leap straight up over it, and mind where you walk after. Past him it hangs there burnt low
 //   guard   its flame drawn down round it: one light blow goes through fire and does nothing
 import { own, play, rest, begin, set, slow } from './_own.js';
 import { pays, open } from '../_beats.js';
@@ -20,15 +20,16 @@ export default own('corpsecandle', {
   sink(e, F) { slow(e, F, 0.6); if (F.frame(e) < 3) F.face(e); if (F.done(e)) { play(e, F, 'creep'); e.x0 = e.x; e.lit = 0; F.sfx('dash'); } },
   creep(e, F) {
     e.vx = e.face * 3.4; const f = floorOf(e, F); e.vy = f === null ? 0 : Math.max(-2, Math.min(2, f - 1 - e.y)); const x = e.x; F.move(e); const gone = (e.x - e.x0) * e.face;
-    if (f !== null && e.lit < 3 && gone > 28 + e.lit * 34) { e.lit++; F.shoot(e, { x: e.x - e.face * 8, y: f, vx: 0, vy: 0, r: 5, ghost: true, pierce: true, token: true, frames: LICK, dur: 5, life: 80, dmg: Math.ceil(F.st(e).atk * 0.5) }); F.sfx('candle'); }
-    if (gone > 142 || Math.abs(e.x - x) < 0.5 || e.tm > 60) { F.releaseToken(e); play(e, F, 'spent'); }
+    if (f !== null && e.lit < 3 && gone > 28 + e.lit * 34) { e.lit++; if (Math.abs(e.x - e.face * 8 - F.p.x) > 26) F.shoot(e, { x: e.x - e.face * 8, y: f, vx: 0, vy: 0, r: 5, ghost: true, pierce: true, token: true, frames: LICK, dur: 5, life: 60, dmg: Math.ceil(F.st(e).atk * 0.5) }); F.sfx('candle'); }
+    if (gone > 142 || Math.abs(e.x - x) < 0.5 || e.tm > 60) { F.releaseToken(e); play(e, F, 'gutter'); }
   },
+  gutter(e, F) { slow(e, F, 0.8); if (F.done(e)) play(e, F, 'spent'); },
   spent(e, F) { slow(e, F, 0.85); if (e.tm > 60) { e.back = 0; rest(e, F, F.irnd(50, 80)); } },
   each(e) { e.harmless = true; if (e.state === 'idle') e.back = 0; },
   free(e, F) {
     const p = F.p; F.fly(e, p.x + Math.sin(e.t * 0.05) * 50, p.y - 40 + Math.cos(e.t * 0.07) * 20, 0.06, 1.3); if (e.anim !== 'walk') F.anim(e, 'walk'); F.face(e);
     if (e.cd > 0 || F.dist(e) > 100) return;
-    if (e.ncd <= 0 && p.onGround && begin(e, F, 'walk', 'melee', 320, F.irnd(460, 680))) { e.state = 'stoop'; return; }
+    if (e.ncd <= 0 && p.onGround && begin(e, F, 'walk', 'melee', 320, F.irnd(460, 680))) { e.state = 'stoop'; e.vy = Math.max(0, e.vy); return; }
     e.back = 0; begin(e, F, 'flare');
   },
 });

@@ -14,7 +14,7 @@ export default own('bellauto', {
   hit(e, dmg, a, F) { pays(e, F, dmg, a); if (open(e)) return true; },
   each(e) { e.liveCycle = true; e.harmless = e.state === 'toll' || e.state === 'spent'; },
   ev(e, F, v, x) {
-    if (v === 'ring') { wave(e, F, e.face, 18, 60); F.sfx('toll'); F.shake(2); } else if (v === 'dong' && F.seen(e, 0)) F.sfx('candle');
+    if (v === 'ring') { wave(e, F, e.face, 24, 58); F.sfx('toll'); F.shake(2); } else if (v === 'dong' && F.seen(e, 0)) F.sfx('candle');
   },
   ring(e, F) { if (F.frame(e) < 2) F.face(e); if (e.two && F.frame(e) === 4) { e.two = false; e.at = 9; e.fi = 1; } if (F.done(e)) rest(e, F, F.irnd(70, 100)); },   // now and then it is struck twice
   heave(e, F) { if (F.frame(e) < 2) F.face(e); if (F.done(e)) { play(e, F, 'toll'); F.jump(e, 3.2, e.face * Math.min(1.6, Math.abs(F.dx(e)) / 30)); e.off = 0; } },
