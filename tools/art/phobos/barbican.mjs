@@ -141,9 +141,9 @@ function font(r) {
   bay(K, 119, Fl, 112, 168, { in: 'deep', ring: 7 }); bay(K, 535, Fl, 106, 168, { in: 'deep', ring: 7 });
   // three red lights to the night over the stair
   for (const [x, h] of [[290, 82], [334, 102], [378, 82]]) redGlass(K, x, 306, 24, h, -6); string(K, 240, 430, 318, -6);
-  // the altar the font stands before: a table of dressed stone, a cloth on it, the lord's mark over it
-  K.slab(quad(74, Fl - 34, 90, 34), CHTRIM, { z: 2, bev: 2.6, h: 3 }); K.slab(quad(68, Fl - 41, 102, 8), CHTRIM, { z: 9, bev: 2.2, h: 3 }); for (let i = 0; i < 3; i++) K.carve(quad(82 + i * 27, Fl - 27, 20, 20), 2, { t: -0.6 });
-  B.back(); { const Q = statueKnight({ H: 116, R: ST, helm: 'horned', stance: 'sword', cape: true, weather: 0.35, seed: 12, plinth: { h: 26, vee: true } }); standStatue(P.back, Q, 535, Fl, { sx: 9, sy: 4 }); } redBanner(P, 'back', 119, 214, 40, 96);
+  // the niche under the first vault is the font's: a kerb of dressed stone, and the wall behind it left dark and bare (his gauntlet stands in it as tall as the arch)
+  K.slab(quad(64, Fl - 7, 110, 7), CHTRIM, { z: 6, bev: 2.2, h: 3 });
+  B.back(); { const Q = statueKnight({ H: 116, R: ST, helm: 'horned', stance: 'sword', cape: true, weather: 0.35, seed: 12, plinth: { h: 26, vee: true } }); standStatue(P.back, Q, 535, Fl, { sx: 9, sy: 4 }); }
   B.masonry(); return B.done({ air: air(B) });
 }
 

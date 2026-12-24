@@ -106,6 +106,7 @@ export function loadSave(i = slot) {
     s.shelf = Array.isArray(s.shelf) ? s.shelf.filter((id) => typeof id === 'string' && (WEAPONS[id] || gearOk(id, 'items') || gearOk(id, 'spells') || gearOk(id, 'fams'))) : [];   // what he has sold the librarian
     s.charts = Array.isArray(raw.charts) ? [...new Set(raw.charts.filter((id) => typeof id === 'string' && /^chart_[a-z]+$/.test(id)))] : [];   // the surveyor's (src/charts.js)
     if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil', 'thirst', 'famXp']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+    if (typeof s.heart !== 'string' || !/^[a-z0-9_:]{1,40}$/.test(s.heart)) delete s.heart;   // the font that holds his place (src/heartfont.js)
     if (!raw.barred || typeof raw.barred !== 'object' || Array.isArray(raw.barred)) delete s.barred;   // (an older journey: src/barred.js marks what he has walked up to)
     // the tale (src/lore.js): the Codex's lists (an older journey's is made from the lords it has slain and the keys it
     // holds), the crown of a journey brought to its end, and the lines already said once

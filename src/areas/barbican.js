@@ -133,8 +133,8 @@ const ROOM = {
   // The Keepers' Font: the gate keepers' own chapel, between the murder room and the toll house.
   barbican_f(r, K) {
     K.air(1, 2, 38, 22).solid(1, 2, 38, 6);
-    K.candles(23, 6, 16);
-    K.ent('save', 11, 23, { id: r.id });
+    K.candles(23, 11, 16);
+    K.ent('save', 6.94, 23, { id: r.id });   // (in the middle of its niche: x 119)
   },
   // The Postern Wayring: the smugglers' end of the drains, the ring at the foot of the sump stair.
   barbican_g(r, K) {

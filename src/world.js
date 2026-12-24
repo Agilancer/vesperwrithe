@@ -8,6 +8,7 @@ import { prepared, skyline, furnish, overlaps, thresholds } from './landmarks.js
 import { furnitureFire } from './hearths.js';
 import { ROOMS, TILE, T, flightAt, deckHead } from './rooms.js';
 import { rng, hashStr } from './castle.js';
+import { needFonts } from './heartfont.js';
 import { ART, draw, need, needSky, keepSkies, wholeOf, needRoom, keepRooms, atlasMeta, isLazy, trimArt, askPic } from './assets.js';
 import { G, clamp } from './state.js';
 import { dropGlass } from './glassair.js';
@@ -84,7 +85,7 @@ export function wallAt(x, y, hw, h, step = 14) {
 // a room he is about to be carried to (a warp, which takes its time): its tileset and props start loading now, so the
 // ground isn't bare for a frame when he arrives
 const needFoundry = (a) => { need('foundryair'); if (a.foundry.some(([k]) => k === 'whl')) need('foundrywheel'); };
-export function prefetchRoom(id) { const t = ROOMS[id]; if (!t) return; if (t.gen) t.at(0, 0); if (wholeOf(id)) { needRoom(id); need('townair'); if (wholeOf(id).air?.works) { need('clockair'); if (wholeOf(id).air.great) need('clockgreat'); } if (wholeOf(id).air?.foundry) needFoundry(wholeOf(id).air); if (wholeOf(id).air?.flats) need('glassair'); if (wholeOf(id).air?.beasts) need('beastair'); if (wholeOf(id).air?.flora) need('leafair'); skiesOf(t).forEach(needSky); return; } if (!t.gen) return; if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
+export function prefetchRoom(id) { const t = ROOMS[id]; if (!t) return; if (t.gen) t.at(0, 0); needFonts([t]); if (wholeOf(id)) { needRoom(id); need('townair'); if (wholeOf(id).air?.works) { need('clockair'); if (wholeOf(id).air.great) need('clockgreat'); } if (wholeOf(id).air?.foundry) needFoundry(wholeOf(id).air); if (wholeOf(id).air?.flats) need('glassair'); if (wholeOf(id).air?.beasts) need('beastair'); if (wholeOf(id).air?.flora) need('leafair'); skiesOf(t).forEach(needSky); return; } if (!t.gen) return; if (t.kit) kitReady(t); need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); skiesOf(t).forEach(needSky); }
 // the far country's pictures a room of the Gallowswood is seen against (src/woods.js wsky, wfore)
 const skiesOf = (r) => (r && r.wsky ? [r.wsky.night, ...r.wsky.L.map((l) => l.s), r.wfore && r.wfore.s, ...(r.wsky.also || [])].filter(Boolean) : ((r && r.far) || []).map((l) => l.s));
 
@@ -97,6 +98,7 @@ export function enterRoom(id) {
   const by = new Set([id, ...G.room.doors.map((d) => d.to), ...(G.room.links || []).map((l) => l.to)]); keepRooms(by);   // the rooms painted whole: this one's pictures and its neighbours'
   for (const t of [G.room, ...G.room.doors.map((d) => ROOMS[d.to])]) if (t?.town || (t && (ART.rooms[t.id]?.air || wholeOf(t.id)))) { need('townair'); const a = ART.rooms[t.id]?.air; if (a?.works) { need('clockair'); if (a.great) need('clockgreat'); } if (a?.foundry) needFoundry(a); if (a?.flats) need('glassair'); if (a?.beasts) need('beastair'); if (a?.flora) need('leafair'); } else if (t && t.gen) { need('deco_' + t.theme); if (isLazy('tiles_' + t.theme)) need('tiles_' + t.theme); for (const a of t.atl || []) need(a); }   // woods: t.atl, the lazy atlases a stretch of the Gallowswood paints from   // a land's tileset may be lazy too (src/phobos.js)
   for (const d of G.room.doors) { const t = ROOMS[d.to]; if (t && t.gen) { t.at(0, 0); if (t.kit && !wholeOf(t.id)) kitReady(t); } }   // the pieces of the designed rooms next door start loading too
+  needFonts([G.room, ...by].map((t) => (typeof t === 'string' ? ROOMS[t] : t)));
   keepSkies(new Set([G.room, ...G.room.doors.map((d) => ROOMS[d.to])].flatMap(skiesOf)));
   G.art = G.room.gen || wholeOf(id) ? paintRoom(G.room) : ART.rooms[id];
   if (!alternate) return;
