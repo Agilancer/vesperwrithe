@@ -26,6 +26,29 @@ It crashed again, every twenty minutes or so of play, though what the game held 
   that the game holds. The page cannot empty it, so a picture is now taken as an `ImageBitmap` (`askPic`), which never goes into it: 4 MB.
 * **Music unpacked whole.** Each change of track unpacked 45 MB (and as much again while it was done) beside the one still fading.
 
+## What went wrong next (24 December 2026, the same evening)
+
+It ran out again, just past the drawbridge into Phobos. The pictures' leak was closed, but two things came due at that very step:
+
+* **The music was still unpacked whole.** Streaming was switched on by the browser calling itself an Xbox. That was a guess, and the likeliest reading of
+  the crash is that it was wrong: on this road the Barbican's own song, a few seconds in from the gate, is the one big thing left that is asked for at once, and only where the
+  measures for a console are off. They now hold in **every Chromium**, whatever it calls itself. Never hang a measure of memory on a name.
+* **The risen dead's sheet.** Each area's dead are the one sheet in that area's colours, and it was held whole six times over: the sheet, its mirrored copy and four
+  flashes, 27 MB, for this area, the last one and a lord's room. Their frames are now cut one by one as they are drawn, like any other foe's (`fc` in `src/assets.js`).
+
+Measured on the road he takes (Bellmourn, the Gallowswood, the Barbican; `TICKS=240 node tools/mem_soak.mjs walk:bellmourn,woods,barbican 50`, nothing else on the address):
+
+| | before | after |
+|---|---|---|
+| the page at its most | 1039 MB | 573 MB |
+| everything, the browser and all | 1256 MB | 915 MB |
+| canvases alive | 83 MB | 36 to 46 MB |
+| every area, some 450 rooms (`TICKS=60 ... walk 110`): the page at its most | 1517 MB | 625 MB |
+| the same: everything | 1762 MB | 882 MB |
+
+**When it falls over again**, `src/blackbox.js` has kept where: open the game with `?report` at the end of its address. It lists the last six pages that ended without being
+closed (how long each had been open, the last eight rooms, the music) and what the browser calls itself. A page the console put away by itself is listed too. It is all kept in that browser, and nothing is sent.
+
 ## The rules (do not take these out)
 
 1. **What a room is painted from is let go behind him.** `enterRoom` (`src/world.js`) calls `sweepKit()` (`src/areakit.js`:
@@ -42,17 +65,19 @@ It crashed again, every twenty minutes or so of play, though what the game held 
    still waiting for a picture is painted with what has come (`LATE`).
 4. **A browser may drop its canvases** and hand them back blank (`contextrestored`): `repaintAll()` paints them again. A large
    canvas painted once and kept (128 px a side or more) belongs in it.
-5. **Music is the heaviest thing there is** (30 to 70 MB a track decoded): two loose tracks and six files (a console: three) as fetched (`src/audio.js`). On a
-   console a track that loops is never decoded whole: it plays from an `<audio>` (`stream`, its decks), and only the cues that do not loop
+5. **Music is the heaviest thing there is** (30 to 70 MB a track decoded): one loose track and three files as fetched (`src/audio.js`; Safari and Firefox: two and six). In
+   Chromium a track that loops is never decoded whole: it plays from an `<audio>` (`stream`, its decks), and only the cues that do not loop
    (the victory, the death) are decoded. An `<audio>`'s loop has a short gap at its join, so **a track that loops must end in silence**, as all do now.
-6. **`LEAN`** (`src/assets.js`) is a console's browser, told by its name: smaller measures, tracks streamed, and cues decoded at 32 kHz. Try
-   it anywhere with `?lean=1`. The rest of the rules hold everywhere, whatever the browser calls itself.
+6. **`LEAN`** (`src/assets.js`) is the short measures: smaller stores, tracks streamed, and cues decoded at 32 kHz. Every Chromium has them, a console's
+   and a computer's alike. `?lean=1` tries them in any other browser, `?lean=0` goes without, to compare. The rest of the rules hold everywhere.
+7. **A sheet is never copied whole** to mirror or tint it if it is large: give its atlas an `fc` and `draw` cuts the one frame. A canvas thrown away by the hundred
+   (frames cut, a night lifted for the moon) is given back by setting its width to 0, not left for the browser to find.
 
 ## Measuring
 
 `node tools/mem_walk.mjs [<area>,...|all] [<rooms an area>] [<checkout>]` walks him through the areas and prints what is
 held in each room; it needs no server. The figures are pixels and samples, not the browser's own use, so compare them with
-each other. `QUERY=lean=1` walks as a console, `WHAT=1` lists the heaviest holders, `FAIL=6` refuses every sixth picture
+each other. `QUERY=lean=0` walks without the short measures, `WHAT=1` lists the heaviest holders, `FAIL=6` refuses every sixth picture
 once, `JSON=1` gives each room a `paint` sum to set two runs side by side.
 
 | `all 2` | before | after | after, as a console |

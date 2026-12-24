@@ -1015,7 +1015,7 @@ function keen(e, st, p) {
 const headOf = (e) => { const st = fst(e), an = animOf(e, 'idle') || animOf(e, e.anim), f = an && ART.atlases[e.atlas].frames[an.frames[0]]; return clamp(f ? f.oy : st.h, st.h - 6, st.h + 24); };
 const REELS = { fam: famOf, head: headOf, has: (e, n) => !!animOf(e, n), box: (e) => box(e), blocked: (e, st) => wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h)) };
 // a blow of its own that he has just slipped at the last moment (src/player.js): it goes on its bar, once a step
-function slipFrom(e) { const p = G.player; if (!e || p.slipAt !== G.tick || p.slipPaid === G.tick) return; p.slipPaid = G.tick; shakeSlip(e, fst(e)); }
+function slipFrom(e) { const p = G.player; if (!e || p.slipAt !== G.tick || p.slipPaid === G.tick) return; p.slipPaid = G.tick; if (!kindOf(e)) e = activeFoe; if (e) shakeSlip(e, fst(e)); }   // (a city lord strikes through a stand-in, src/bosses/_phobos.js zap: it is his)
 export function updateFoes(onDown) {
   const p = G.player, ab = attackBox(p), pb = hbox(p);
   for (const e of G.enemies) {

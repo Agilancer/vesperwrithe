@@ -1,6 +1,6 @@
 import {drawTraces,traceStrike} from './attack-art.js';
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
-import { ART, draw, animAt, animLen, twoTone, canvasOf, mirrored, veil, need } from './assets.js';
+import { ART, draw, animAt, animLen, twoTone, canvasOf, veil, need } from './assets.js';
 import { afflict, afflictHooks, afflictTick, afflictMult, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T } from './rooms.js';
 import { AREA, roomLv, rng, hashStr, CW } from './castle.js';
@@ -39,8 +39,8 @@ export function tintedZombies(key) {
   const c = canvasOf(base.img.width, base.img.height), x = c.getContext('2d'); x.drawImage(base.img, 0, 0);
   const d = x.getImageData(0, 0, c.width, c.height), q = d.data;
   for (let i = 0; i < q.length; i += 4) { if (!q[i + 3]) continue; const v = map.get((q[i] << 16) | (q[i + 1] << 8) | q[i + 2]); if (v !== undefined) { q[i] = v >> 16; q[i + 1] = (v >> 8) & 255; q[i + 2] = v & 255; } }
-  x.putImageData(d, 0, 0); ART.atlases[id] = { ...base, img: c, flip: mirrored(c), tints: {} };
-  for (const old of tintsKept.splice(0)) if (old !== id) { if (old === G.zatlas || old === 'zombie@boss') tintsKept.push(old); else delete ART.atlases[old]; }   // this area's and the last one's (15 MB each with their flashes)
+  x.putImageData(d, 0, 0); ART.atlases[id] = { ...base, img: c, flip: null, tints: {}, fc: {} };   // (its frames are mirrored and flashed one by one, as they are drawn)
+  for (const old of tintsKept.splice(0)) if (old !== id) { if (old === G.zatlas || old === 'zombie@boss') tintsKept.push(old); else delete ART.atlases[old]; }   // this area's and the last one's (4 MB each)
   tintsKept.push(id);
   return id;
 }

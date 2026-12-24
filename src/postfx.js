@@ -112,8 +112,8 @@ export function makePostFx(src) {
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   for (const [k, val] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
 
-  let k = 2;
-  const apply = () => { const on = name !== 'off'; cv.style.display = on ? 'block' : 'none'; src.style.opacity = on ? '0' : ''; };
+  let k = 2; const size = () => { const on = name !== 'off', w = on ? src.width * k : 1, h = on ? src.height * k : 1; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } };   // (off, as it is unless asked for, it holds nothing: docs/MEMORY.md)
+  const apply = () => { const on = name !== 'off'; size(); cv.style.display = on ? 'block' : 'none'; src.style.opacity = on ? '0' : ''; };
   const set = (n) => { name = n; try { localStorage.setItem(KEY, n); } catch {} apply(); };
   if (Q.get('fx')) set(name); else apply();
   addEventListener('keydown', (e) => { if (e.code === 'KeyP' && !e.repeat && document.body.classList.contains('playing')) set(FX_NAMES[(FX_NAMES.indexOf(name) + 1) % FX_NAMES.length]); });
@@ -123,7 +123,7 @@ export function makePostFx(src) {
     // the world canvas has just been sized and placed (main.js fitWorld): lie exactly over it, at up to twice its pixels
     fit(scale) {
       k = Math.max(1, Math.min(2, scale));
-      const w = src.width * k, h = src.height * k; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      size();
       for (const s of ['left', 'top', 'width', 'height']) cv.style[s] = src.style[s];
     },
     draw(cx, cy) {
