@@ -47,6 +47,10 @@ That is seventy-seven scenes, one or more in every area of the castle and in nin
   Lily Belle, Zafir and Malakor. No "I thought **that** it was", no "is let" for "is allowed to".
 - No mottoes ("A blade is a promise you keep with your arm"). If nobody would say it across a stall, it becomes something that
   happened to them, or a joke. A reply answers what was said. Read a scene aloud before it goes in.
+- **Everything stays up long enough for a slow reader** (the owner's: his daughter reads them). How long is worked out in one place,
+  `TALK`, `dwell` and `linger` in `src/state.js`, about fourteen letters a second from the first letter to the last look; any button
+  still hurries a line. Leave `hold` out unless the joke wants a beat of its own: it is kept for a word or two, and a long line is
+  given what it needs whatever `hold` says. A line that is `cut` off is written slower instead, since it goes as it ends.
 - Straker is deadpan and says little. Velscour is grand, and easily hurt. Gribb, who works the machine, is loyal and exact, and
   that is what is funny about him.
 - **Lisandra, the little girl and the nine nights** (`src/lore.js`) are why he put out the sun and raised the dead. The grief is never
