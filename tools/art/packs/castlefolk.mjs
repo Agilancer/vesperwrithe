@@ -3,7 +3,7 @@
 //   folk_wander     Ansgar Pike, Bettany Locke, Corin Lark, Sir Odo, Harke and Nell
 //   folk_house      Master Pell's household: Pip, Jory Tallis, Ondine
 //   sceneprops      Gribb's machine (m_off, m_on, m_next; m_cap capped, m_bare with no lens: tools/art/lantern.mjs) and small things: bill_0..3 (a bill coming unrolled), bowl, tea (a small
-//                   table laid for tea), papers (a gaoler's desk), sword (Noonday, stood in a floor), letter, stand (a singer's), crate, box_shut, box_open (the strongbox with the ninety-fifth lock)
+//                   table laid for tea), papers (a gaoler's desk), sword (Noonday, stood in a floor), letter, stand (a singer's), crate, box_shut, box_open (the strongbox with the ninety-fifth lock); the rest are ../scene_props.mjs
 // Frames are <who>_<clip>_<i>, all facing right; the meta lists every clip (`who`), as Bellmourn's folk do.
 //
 // Preview: node tools/art/packs/castlefolk.mjs out.png  (a contact sheet of each)
@@ -13,6 +13,7 @@ import { WHO, PACKS } from '../castle_people.mjs';
 import { bakeWho } from './bellmourn.mjs';
 import { machine, EYE } from '../lantern.mjs';
 import { VELSCOUR, pictureOf } from '../velscour_man.mjs';
+import { PROPS } from '../scene_props.mjs'; import { drawChimera } from '../bosses/menagerie.mjs';
 
 const INK = E.stone[0], P = [E.wax[0], E.wax[1], E.wax[2]], W = E.wood, I = E.iron, G = E.gold;
 const ink = (img) => { const O = new Img(img.w + 2, img.h + 2); for (let y = -1; y <= img.h; y++) for (let x = -1; x <= img.w; x++) { const q = img.get(x, y); if (q) O.px(x + 1, y + 1, q); else if (img.get(x - 1, y) || img.get(x + 1, y) || img.get(x, y - 1) || img.get(x, y + 1)) O.px(x + 1, y + 1, INK); } return O; };
@@ -214,12 +215,14 @@ function rime() {
   for (let x = 1; x < P.img.w - 1; x++) for (let y = 20; y < P.img.h - 6; y++) if (has(x, y) && !has(x, y + 1) && !has(x, y + 5) && has(x - 1, y) && (x * 5 + y) % 4 === 0) { const n = 3 + ((x * 3) % 4); for (let i = 0; i < n; i++) img.px(x, y + 1 + i, S[i < 1 ? 5 : i < n - 1 ? 6 : 4]); }   // (and hung from the rest)
   return { img, ox: P.ox, oy: P.oy };
 }
+// the Chimera (../bosses/menagerie.mjs), as the hunters find it: down, all three heads of it, and the snake let go along the floor
+const SLAIN = { by: 40, pitch: 6, fN: [82, 0], fF: [74, 0], hN: [-30, 0], hF: [-38, 0], hd: 38, jaw: 0.4, mane: 0, gn: 245, gh: 280, gj: 0.4, eye: 0, tl: [245, 305, 343, 276], wither: 1 };
 export function bakePack() {
   const out = [], size = [128, 128, 56, 108];
   for (const [k, ids] of Object.entries(PACKS)) { const A = new Atlas(1024), who = {}; for (const id of ids) who[id] = bakeWho(A, id, WHO[id], WHO[id].clips, size); out.push({ name: { rival: 'folk_rival', wanderers: 'folk_wander', household: 'folk_house' }[k], atlas: A, meta: { who } }); }
-  const S = new Atlas(512), put = (n, o) => S.add(n, o.img, { ox: o.ox, oy: o.oy }); for (const [n, on, s] of [['m_off', 0, 0], ['m_on', 1, 0], ['m_next', 1, 1]]) put(n, machine(on, s));
+  const S = new Atlas(512), put = (n, o) => S.add(n, o.img, { ox: o.ox, oy: o.oy }); put('chimera', drawChimera(SLAIN)); for (const [n, on, s] of [['m_off', 0, 0], ['m_on', 1, 0], ['m_next', 1, 1]]) put(n, machine(on, s));
   for (let i = 0; i < 4; i++) put('bill_' + i, bill(i)); put('bowl', bowl()); put('tea', tea()); put('papers', papers()); put('sword', sword()); put('letter', letter()); put('crate', crate()); put('box_shut', strongbox(false)); put('box_open', strongbox(true)); put('stand', stand());
-  put('m_cap', capped()); put('m_bare', bare()); put('visor', visor()); put('hat', hat()); put('knee', knee()); put('book', book()); put('footbox', footbox()); put('suds', suds()); for (const id of ['hollis', 'quill', 'berrin']) put(id, fallen(id)); put('glass', glass()); put('glass_on', glass('on')); put('glass_x', glass('x')); put('redchair', redchair()); put('web', web()); put('bier', bier()); put('tube', tube()); put('lantern', lantern()); put('rime', rime());
+  put('m_cap', capped()); put('m_bare', bare()); put('visor', visor()); put('hat', hat()); put('knee', knee()); put('book', book()); put('footbox', footbox()); put('suds', suds()); for (const id of ['hollis', 'quill', 'berrin']) put(id, fallen(id)); put('glass', glass()); put('glass_on', glass('on')); put('glass_x', glass('x')); put('redchair', redchair()); put('web', web()); put('bier', bier()); put('tube', tube()); put('lantern', lantern()); put('rime', rime()); for (const [n, f] of Object.entries(PROPS)) put(n, f());
   out.push({ name: 'sceneprops', atlas: S, meta: {} }); return out;
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) { const o = process.argv[2] || 'castlefolk.png'; for (const p of bakePack()) { const r = p.atlas.build(); r.img.save(o.replace('.png', `_${p.name}.png`), p.name === 'sceneprops' ? 4 : 1); console.log(p.name, r.img.w, r.img.h, Object.keys(r.frames).length); } }
