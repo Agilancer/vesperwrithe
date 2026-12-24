@@ -31,7 +31,7 @@ export const paint = (st, f, p) => {
   for (const i of order) leg(i, 1);
   const { box: bx } = c.bake(); return { body: p.body || [Math.max(bx[0], -15 + (p.x || 0)), Math.max(bx[1], -26), 30, Math.min(26, bx[3])], keep: (q) => RY.includes(q) };
 };
-const gait = (t, R = 5.4, L = 5) => (i, s) => { const q = stride(t + ((i + (s > 0 ? 1 : 0)) % 2) * 0.5 + i * 0.04, R, L, 0.55); return [REST[i] + q[0], q[1]]; };
+const gait = (t, R = 5.94, L = 5) => (i, s) => { const q = stride(t + ((i + (s > 0 ? 1 : 0)) % 2) * 0.5 + i * 0.04, R, L, 0.55); return [REST[i] + q[0], q[1]]; };
 const all = (g) => (i, s) => g(i, s), sh = (dx, y = 0, k = 1) => (i) => [REST[i] * k + dx, y];
 const p2 = (o) => o.vee;
 // the fore pair up in the air, the rest braced
@@ -39,7 +39,7 @@ const threat = (a, b, o = {}) => ({ nod: -26, h: 12.4, x: -1, lean: 12, f: (i, s
 const folded = (o = {}) => ({ h: 7.4, x: -3, wh: [11.4, -2.4], wd: 1, wz: 11, f: (i, s) => [[25, 5, -8, -15][i], 0, 8], l1: 10, l2: 14.4, out: 0.6, jw: 0, hd: [0, 20], fo: SET, ...o });
 const TABLE = {
   idle: { loop: true, keys: [[16, { spin: 0 }], [6, { spin: 0.18, h: 10.4, jw: 0.5 }], [14, { spin: 0.18, h: 10, jw: 0, hd: [16, 0] }], [6, { spin: 0.36, h: 10.6, f: (i, s) => (i === 0 && s > 0 ? [17, -5] : [REST[i], 0]) }], [10, { spin: 0.36, hd: [8, 0] }]] },
-  walk: { loop: true, speed: 1.2, sfx: { 0: 'tick', 3: 'tick' }, keys: [0, 1, 2, 3, 4, 5].map((i) => [3, { spin: i * 0.09, h: 11 + (i % 3 === 1 ? 0.7 : 0), f: gait(i / 6), nod: i % 3 === 1 ? 2 : -1 }]) },
+  walk: { loop: true, speed: 1.13, sfx: { 0: 'tick', 3: 'tick' }, keys: [0, 1, 2, 3, 4, 5].map((i) => [3, { spin: i * 0.09, h: 11 + (i % 3 === 1 ? 0.7 : 0), f: gait(i / 6), nod: i % 3 === 1 ? 2 : -1 }]) },
   // it sinks on its springs, and goes
   leap: { tell: [0, 'glint', 12, [6, -16, 10, 8]], ev: { 2: 'jump' }, hit: { 3: [-6, -20, 24, 18], 4: [-6, -20, 24, 18] }, keys: [[6, { h: 8, nod: -6, f: sh(0, 0, 1.06), jw: 0.5, spin: 0 }], [7, { h: 6, nod: -12, f: sh(0, 0, 1.12), jw: 1, lit: 2, spin: 0.3 }], [3, { h: 14.6, nod: -22, f: sh(-3, 0, 0.72), jw: 1, lit: 2, spin: 0.7 }], [13, { h: 13, nod: -14, f: (i) => [[13, 6, -5, -13][i], [-4, -1, -2, -3][i]], jw: 1, lit: 2, spin: 1.2 }], [17, { h: 13.6, nod: -20, f: (i) => [[33, 12, -8, -19][i], [-15, -4, -3, -7][i]], jw: 1, lit: 2, spin: 1.5 }], [5, { h: 6.4, nod: 6, f: sh(0, 0, 1.14), jw: 0.4, spin: 1.4 }], [7, { h: 9.6, spin: 1.5 }]] },
   // up on its hind legs with its fore pins over its head, all rubies; and down with both

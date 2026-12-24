@@ -12,7 +12,7 @@ export const paint = (st, f, p) => {
   const c = clay(st), hang = !!p.hang, yaw = hang ? 0 : p.yaw ?? 26, h = p.h ?? (hang ? 9 : 12), Y = at3(yaw, p.x || 0), MY = turn3([yaw]), at = [p.x || 0, -h, 0], M = hang ? mul(turn3([p.tw || 0, p.sw || 0, 0]), DOWN) : turn3([yaw, p.nod || 0, p.lean ?? 6]), P = (v) => go(M, v, at), lit = p.lit ?? 1, bg = p.bg || 1;
   const leg = (i, s) => { const A = P(hang ? [3.4 - i * 1.7, 0.2, s * 2.6] : [[3.4, 1.8, 0.6, -0.6][i], i < 2 ? -2 : 1.6, s * (i < 2 ? 2.4 : 1.6)]), id = (s < 0 ? 1 : 24) + i; let T, n, L = [p.l1 ?? 11, p.l2 ?? 17];
     if (hang) { const v = (p.f && p.f(i, s)) || TIPS[i]; T = P([v[0], v[2] ?? 1.6, s * v[1]]); n = go(M, [v[0] > 0 ? -0.5 : v[0] < -8 ? 0.6 : -0.2, -0.7, s * (p.out ?? 0.9)]); L = [p.l1 ?? 8.6, p.l2 ?? 12]; }
-    else { const v = (p.f && p.f(i, s)) || [REST[i], 0]; T = Y([v[0] + (s < 0 ? [-5, -5, 5, 5][i] : 0), v[1] - 0.6, s * (v[2] ?? (i > 1 && !p.dead ? 3 : 8))]); n = go(MY, i < 2 ? [p.out ?? 0.1, p.bend ?? -1, s * 0.3] : [p.dead ? -0.3 : [-0.7, -0.4][i - 2], p.bend ?? -0.4, 0]); }
+    else { const v = (p.f && p.f(i, s)) || [REST[i], 0]; T = Y([v[0] + (s < 0 ? [-5, -5, 5, 5][i] : 0), v[1] - 1.4, s * (v[2] ?? (i > 1 && !p.dead ? 3 : 8))]); n = go(MY, i < 2 ? [p.out ?? 0.1, p.bend ?? -1, s * 0.3] : [p.dead ? -0.3 : [-0.7, -0.4][i - 2], p.bend ?? -0.4, 0]); }
     const q = joint(A, T, L[0], L[1], n), C = q.J.map((v, k) => 2 * v - (A[k] + q.B[k]) / 2), Q = [0, 0.18, 0.36, 0.54, 0.76, 1].map((t) => A.map((v, k) => (1 - t) * (1 - t) * v + 2 * t * (1 - t) * C[k] + t * t * q.B[k])), mid = [0, 1, 2].map((k) => (Math.min(...Q.map((v) => v[k])) + Math.max(...Q.map((v) => v[k]))) / 2);
     c.body({ f: rope(Q, [1.5, 1.35, 1.25, 1.1, 0.85, 0.5]), at: [0, 0, 0], mid, r: Math.max(...Q.map((v) => Math.hypot(...v.map((w, k) => w - mid[k])))) + 2, R: SP, d: hang ? (i & 1 ? 0 : 1) : s < 0 ? -1 : i & 1 ? 0 : 1, lo: 1, th: STUFF.matte, id }); };
   const order = [1, 2, 0, 3];
@@ -35,7 +35,7 @@ const bunch = (o = {}) => H({ h: 10.4, f: (i, s) => [[8, 2, -3, -9][i], [6, 9.4,
 // hauled back on its thread: the legs of one side reach out long behind it, those of the other are drawn up
 const trail = (k, sd = -1) => (i, s) => (s === sd ? [[17, 11, 3, -6][i] * (1 - 0.1 * k), 13 + k * [7, 9, 9, 7][i], 3] : [[8, 5, -2, -10][i], 13 - k * [6, 5, 4, 4][i], 1]);
 const ARC = [[5, H({ h: 9, sw: 15, lit: 2, jw: 1, f: trail(0.7, 1) })], [5, H({ h: 9, sw: 0, lit: 2, jw: 1, f: trail(1.2, 1) })], [5, H({ h: 9, sw: -16, lit: 2, jw: 0.7, f: trail(0.5, 1) })]];
-const gait = (t, R = 5, L = 5) => (i, s) => { const q = stride(t + ((i + (s > 0 ? 1 : 0)) % 2) * 0.5 + i * 0.05, R, L, 0.55); return [REST[i] + q[0], q[1]]; };
+const gait = (t, R = 5.45, L = 5) => (i, s) => { const q = stride(t + ((i + (s > 0 ? 1 : 0)) % 2) * 0.5 + i * 0.05, R, L, 0.55); return [REST[i] + q[0], q[1]]; };
 const sh = (dx, k = 1, y = 0) => (i) => [REST[i] * k + dx, y];
 const TURN = { h: 9.4, yaw: 115, x: -1, ab: 30, nod: -4, f: (i, s) => [[12, 9, -4, -9][i], 0, s * 7] }, BACK = (o) => ({ h: 7.4, yaw: 206, x: -2, ab: 26, bg: 1.14, nod: 10, f: (i, s) => [[13, 10, 6, -2][i], -1, s * (s > 0 ? 7 : 9)], ...o });
 const TABLE = {
@@ -52,7 +52,7 @@ const TABLE = {
   hurtH: { keys: [[4, H({ h: 10.6, tw: 24, sw: -12, lit: 0.5, jw: 1, f: tips((i, s) => [0.7, 0.8, s * 3, -5]) })], [6, H({ h: 9.4, tw: -12, f: tips((i) => [0.9, 0.9, 0]) })]] },
   fall: { loop: true, keys: [[4, H({ h: 11, tw: 30, sw: 40, jw: 1, f: tips((i, s) => [0.7, 0.7, s * 4, -7]) })], [4, H({ h: 11, tw: 60, sw: 70, jw: 0.6, f: tips((i, s) => [0.8, 0.6, s * -4, -7]) })]] },
   idle: { loop: true, keys: [[12, {}], [10, { h: 12.7, ab: 14, jw: 0.4 }], [12, { h: 12.3, ab: 13, f: (i, s) => (i === 0 && s > 0 ? [25, -6] : [REST[i], 0]) }]] },
-  walk: { loop: true, speed: 1.1, keys: [0, 1, 2, 3, 4, 5].map((i) => [3, { h: 12.2 + (i % 3 === 1 ? 0.7 : 0), ab: 11 + (i % 3) * 1.4, f: gait(i / 6) }]) },
+  walk: { loop: true, speed: 0.99, keys: [0, 1, 2, 3, 4, 5].map((i) => [3, { h: 12.2 + (i % 3 === 1 ? 0.7 : 0), ab: 11 + (i % 3) * 1.4, f: gait(i / 6) }]) },
   bite: { tell: [0, 'glint', 10, [8, -26, 8, 8]], hit: { 2: [0, -14, 22, 14] }, go: { 2: 3 }, sfx: { 2: 'knock' }, keys: [[6, { x: -2, h: 15, nod: -10, jw: 0.8, lit: 2, out: 0, bend: -0.5, f: (i, s) => (i === 0 ? [16, -36] : i === 1 ? [25, -28] : [REST[i] * 1.05, 0]) }], [5, { x: -3, h: 16, nod: -14, jw: 1.3, lit: 2, out: 0, bend: -0.5, f: (i, s) => (i === 0 ? [12, -39] : i === 1 ? [22, -33] : [REST[i] * 1.08, 0]) }], [4, { x: 1, h: 11, nod: 12, jw: 0, lit: 2, ab: 20, f: (i, s) => [REST[i] + [2, 1, 1, -1][i], 0] }], [8, { x: 0, h: 11.6, nod: 6, jw: 0.2, ab: 18, f: (i, s) => [REST[i] + [1, 0, 1, 0][i], 0] }]] },
   // it turns the death's head on him, legs folded in behind it
   guard: { sfx: { 0: 'tick' }, keys: [[4, TURN], [14, BACK()], [14, BACK({ h: 7, bg: 1.16 })], [4, TURN]] },

@@ -33,15 +33,15 @@ export const paint = (st, f, p) => {
   const { box: bx } = c.bake({ gap: 5 }); return { body: p.body || bx, keep: (q) => q === EY[5] || q === EY[4] || q === EY[3] || q === GD[4] };
 };
 // a walk on four legs: each pair crosswise, the back nodding after them
-const step = (i, n = 8) => { const t = i / n, F = (a, x) => { const q = stride(t + a, 3.6, 4, 0.6); return [x + q[0], q[1]]; }, w = S(t * TAU * 2); return { h: 19 + w * 0.7, pt: S(t * TAU * 2 + 1) * 2.4, bk: -4 - w * 1.6, roll: S(t * TAU) * 2, fn: F(0, 6.6), hf: F(0.06, -7.4), hn: F(0.5, -6.6), ff: F(0.56, 7.4) }; };
+const step = (i, n = 8) => { const t = i / n, F = (a, x) => { const q = stride(t + a, 5.04, 4, 0.6); return [x + q[0], q[1]]; }, w = S(t * TAU * 2); return { h: 19 + w * 0.7, pt: S(t * TAU * 2 + 1) * 2.4, bk: -4 - w * 1.6, roll: S(t * TAU) * 2, fn: F(0, 6.6), hf: F(0.06, -7.4), hn: F(0.5, -6.6), ff: F(0.56, 7.4) }; };
 // a gallop: the crest down like a ram's, the hind paws thrown up under the fore
 const gallop = (i, n = 5) => { const t = i / n, F = (a, x, R) => { const q = stride(t + a, R, 6, 0.4); return [x + q[0], q[1]]; }, w = S(t * TAU); return { h: 16.6 + w * 1.4, pt: 22 - w * 6, bk: 27 - w * 5, x: 2, ey: 2, fn: F(0.5, 8.6, 6.4), ff: F(0.6, 9.4, 6.4), hn: F(0, -5, 6.4), hf: F(0.1, -6, 6.4) }; };
 const scrape = (i) => ({ h: 15.6 - i * 0.2, pt: 18 + i * 1.2, bk: 27 + (i & 1) * 2, x: -2 - i * 0.4, ey: 2, fn: [6, 0], ff: [7, 0], hn: i & 1 ? [-11, 0] : [-5.4, -3], hf: [-8.4, 0], sg: 0.2 });
 const TABLE = {
   idle: { loop: true, keys: [[26, {}], [5, { ey: 0, h: 18.8 }], [14, { bk: -3 }], [8, { bk: -5.4, h: 18.6, sg: 0.3 }]] },
-  walk: { loop: true, speed: 0.7, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [4, step(i)]) },
+  walk: { loop: true, speed: 0.58, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [3, step(i)]) },
   // the same steps taken backward, and in a hurry
-  back: { loop: true, speed: 1.5, keys: [7, 6, 5, 4, 3, 2, 1, 0].map((i) => [2, step(i)]) },
+  back: { loop: true, speed: 1.39, keys: [7, 5, 3, 1].map((i) => [i % 4 === 3 ? 2 : 3, step(i)]) },
   // it rears, and its fore paws go in the air; then the whole weight of it comes down on them
   buck: { tell: [1, 'glint', 14, [-6, -52, 8, 8]], sfx: { 0: 'door' }, ev: { 3: 'stamp' }, go: { 1: 0.2, 2: 0.4, 3: 1 }, hit: { 3: [2, -30, 22, 30], 4: [2, -30, 22, 30] }, keys: [[6, { pt: 6, h: 17, x: -1, bk: -2 }], [9, { pt: -20, h: 20, x: -2, fn: [9.6, -9], ff: [11, -7], ey: 2, bk: -6 }], [7, { pt: -29, h: 21, x: -3, fn: [11.6, -15], ff: [13.6, -11.6], ey: 2, bk: -8 }], [3, { pt: 10, h: 18, x: 5, fn: [12, 0], ff: [13, 0], ey: 2, bk: 9, hn: [-6, -1.6], hf: [-7, -2.4], sg: -0.8 }], [5, { pt: 13, h: 16.6, x: 5, fn: [12.6, 0], ff: [13.6, 0], bk: 11, sg: 0.9 }], [10, { pt: 4, h: 18, x: 2.6, fn: [9.6, 0], ff: [10.6, 0], bk: 0 }], [5, {}]] },
   // its crest goes down, and one hind paw rakes the floor, twice, three times; then it comes at a gallop, crest first, and cannot stop

@@ -34,7 +34,7 @@ const gait = (t) => (i, s) => { const q = stride(t + ((i + (s > 0 ? 1 : 0)) % 2)
 const curled = (o = {}) => ({ ball: 1, h: 8.4, ...o });
 const TABLE = {
   idle: { loop: true, keys: [[16, {}], [6, { h: 8.8, hd: [0, 5], br: 0.5 }], [14, { h: 8.6, br: 0.56, hd: [0, 9], hx: 0.5 }], [6, { h: 8.8, hd: [6, -6], br: 0.52 }]] },
-  walk: { loop: true, speed: 0.9, keys: [0, 1, 2, 3, 4, 5].map((i) => [3, { h: 9 + (i % 3 === 1 ? 0.6 : 0), f: gait(i / 6), hd: [0, S((i / 3) * TAU) * 5], br: 0.46 + (i % 3 === 1 ? 0.08 : 0) }]) },
+  walk: { loop: true, speed: 0.812, keys: [0, 1, 2, 3, 4, 5].map((i) => [3, { h: 9 + (i % 3 === 1 ? 0.6 : 0), f: gait(i / 6), hd: [0, S((i / 3) * TAU) * 5], br: 0.46 + (i % 3 === 1 ? 0.08 : 0) }]) },
   jump: { keys: [[6, { h: 7.4, br: 0.6, hd: [0, 6] }], [6, curled({ h: 9 })], [6, curled({ h: 9, roll: 24 })]] },
   land: { sfx: { 0: 'knock' }, keys: [[4, curled({ h: 7, sq: 0.6, roll: 20 })], [6, { h: 7.8, br: 0.5 }]] },
   // it rolls itself up, and comes; and where it stops it opens, and lets its quills go up and out

@@ -27,7 +27,7 @@ const gait = (t, R = 3.4, L = 3) => (i, s) => { const q = stride(t + ((i + (s > 
 const put = (xs, up = 0, zs) => (i, s) => [xs[i], Array.isArray(up) ? up[i] : up, zs ? s * zs[i] * s : undefined];
 const TABLE = {
   idle: { loop: true, keys: [[14, { ab: 2 }], [8, { h: 7.2, ab: 4 }], [14, { h: 7, ab: 6, jw: 0.3 }], [8, { h: 7.4, ab: 4, f: (i, s) => [REST[i] + (i === 0 && s > 0 ? 1.4 : 0), i === 0 && s > 0 ? 3 : 0] }]] },
-  walk: { loop: true, speed: 1, keys: Array.from({ length: 8 }, (_, i) => [4, { h: 7.6 + (i % 4 === 1 ? 0.8 : i % 4 === 3 ? -0.3 : 0), ab: 3 + S((i / 4) * TAU) * 2, f: gait(i / 8) }]) },
+  walk: { loop: true, speed: 0.914, keys: Array.from({ length: 8 }, (_, i) => [2, { h: 7.6 + (i % 4 === 1 ? 0.8 : i % 4 === 3 ? -0.3 : 0), ab: 3 + S((i / 4) * TAU) * 2, f: gait(i / 8, 4.4, 3.4) }]) },
   // it sinks between its knees, and jumps with its fangs before it
   coil: { sfx: { 0: 'tick' }, keys: [[6, { h: 5, nod: -4, ab: 14, f: put([17.4, 13.4, -10.4, -15]) }], [9, { h: 3.8, nod: -10, ab: 18, jw: 0.7, lit: 2, f: put([17, 13, -10, -14.6]) }]] },
   leap: { loop: false, sfx: { 0: 'squeal' }, hit: { 0: [-6, -12, 15, 12], 1: [-6, -12, 15, 12], 2: [-6, -12, 15, 12] }, keys: [[8, { h: 6.8, nod: -16, ab: 4, jw: 1, lit: 2, f: put([18, 14, -12.4, -17], [8, 5, 0, 0]) }], [8, { h: 7, nod: -2, ab: 2, jw: 1, lit: 2, f: put([18, 13.4, -14.4, -19], [6, 2, 3, 5]) }], [8, { h: 6.6, nod: 12, ab: 6, jw: 1, lit: 2, f: put([17, 13, -11.4, -16], [0, 0, 4, 8]) }]] },

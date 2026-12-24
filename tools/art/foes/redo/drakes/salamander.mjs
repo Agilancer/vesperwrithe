@@ -32,14 +32,14 @@ export const paint = (st, f, p) => {
   const gout = p.gout && ((L) => { const [gx, gy] = st.P(H.p([5.6, 0.2, 2])).map(Math.round), k = p.gout === 2, N = 21, TG = k ? [[-3, 15], [0, 21], [2, 17]] : [[-2, 20], [1, 16], [3, 13]]; for (let i = 0; i < N; i++) for (let y = -5; y <= 5; y++) { const h = i < 12 ? 0.8 + i * 0.24 : 0, in0 = Math.abs(y + 0.2) <= h, t = TG.find(([v, l]) => i >= 9 && i < l && Math.abs(y - v * (0.6 + i / 40)) <= Math.max(0.5, (l - i) * 0.3)); if (!in0 && !t) continue; const e = Math.abs(y) / 3.4 + i / 13; L.px(gx + i, gy + y, FL[i < 6 && Math.abs(y) < 1 ? 5 : e < 0.7 ? 4 : e < 1.12 ? 3 : e < 1.5 ? 2 : 1]); } });
   const { box: bx } = c.bake(), x = p.x || 0; return { lies: p.lies, body: p.body || [Math.max(bx[0], -20 + x), Math.max(bx[1], -26), 40, Math.min(26, bx[3])], keep: (q) => FL.includes(q), after: gout || (p.blow ? (L) => { for (const [a, y, n] of p.blow) { const [u, v] = st.P([a + x, y]).map(Math.round); for (const [i, j, k] of [[0, 0, 4], [1, 0, 3], [0, 1, 3], ...(n > 1 ? [[-1, 0, 3], [0, -1, 5]] : [])]) L.px(u + i, v + j, FL[k]); } } : undefined) };
 };
-const gait = (t) => (i, s) => { const q = stride(t + ((i + (s > 0 ? 1 : 0)) % 2) * 0.5, 3.8, 2.6, 0.6); return [(i ? -10 : 9) + q[0], q[1]]; };
+const gait = (t) => (i, s) => { const q = stride(t + ((i + (s > 0 ? 1 : 0)) % 2) * 0.5, 4.95, 2.8, 0.6); return [(i ? -10 : 9) + q[0], q[1]]; };
 const rear = (o = {}) => ({ h: 7, nod: -12, ne: 0.8, tl: [-6, -2, 0], f: (i) => [i ? -10 : 8, 0], ...o });
 // standing over itself like a cat, every coal on it white
 const hump = (i, o = {}) => ({ h: 7 + (i & 1) * 0.4, ar: 8 + (i & 1) * 0.8, ne: -0.3, hd: [0, 18], nod: 0, lit: i & 1 ? 3 : 2, tl: [26, -3, 0], f: (k) => [k ? -10 : 9, 0, 9], w: i, blow: [[-6 + i * 3, -23 - i * 2, 1], [5 - i * 2, -26 + i, 1]], ...o });
 const spit = (i, n) => [i === 0 ? 3 : 5, { x: i & 1 ? 0 : 1, gout: 1 + (i & 1), h: 4.8, nod: 3, hd: [0, -5 + (i & 1) * 2], ne: 0.2, jw: 0.9 + (i & 1) * 0.1, lit: i < 3 ? 2 : 1, tl: [2, 1, 1], w: i }];
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [[16, 10, 16, 10][i], { h: 7.4 - [0, 0.3, 0.6, 0.3][i], lit: [1.2, 1, 1.2, 1.4][i], hd: [[0, 0, 8, 6][i], [0, 1, 3, 2][i]], tl: [2, 0, 2], w: i * 1.5 }]) },
-  walk: { loop: true, speed: 0.55, sfx: {}, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, { h: 7.4, f: gait(i / 6), yaw: 20 + S((i / 6) * TAU) * 7, hd: [-S((i / 6) * TAU) * 14, 0], tl: [2, 0, 3], w: (i / 6) * TAU }]) },
+  walk: { loop: true, speed: 0.517, sfx: {}, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, { h: 7.4, f: gait(i / 6), yaw: 20 + S((i / 6) * TAU) * 7, hd: [-S((i / 6) * TAU) * 14, 0], tl: [2, 0, 3], w: (i / 6) * TAU }]) },
   jump: { keys: [[5, { h: 4, nod: -8 }], [7, { h: 7, nod: -16, tl: [14, 3, 0], f: (i) => [i ? -12 : 12, -4] }], [7, { h: 7, nod: 8, tl: [16, -5, 0], f: (i) => [i ? -11 : 11, -3] }]] },
   land: { sfx: { 0: 'thud' }, keys: [[4, { h: 3.8, nod: 4, tl: [12, -4, 0] }], [5, { h: 5 }]] },
   // it rears back while the coals come up, and pours fire along the floor

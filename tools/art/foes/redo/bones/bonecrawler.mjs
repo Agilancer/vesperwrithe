@@ -33,7 +33,7 @@ const drag = (i) => { const t = i / 8, a = stride(t, 4.8, 5, 0.6), b = stride(t 
 const scorp = (j = 0, o = {}) => ({ h: 15, nod: 34, x: -1, N: [7, 0], F: [2, 0], bend: [-0.6, -0.6, 0.8], hd: [0, 8, 0], jw: 0.5, lit: 2, whip: 1, tail: [[-14, 27], [-14, 36 + j], [-6, 43 + j], [4, 42 + j * 0.6], [10 + j, 36 + j]], ...o });
 const TABLE = {
   idle: { loop: true, keys: [[12, {}], [10, { h: 9.2, hd: [0, 3, 0], jw: 0.12 }], [12, { h: 9, hd: [6, 4, 3], jw: 0.2 }], [10, { h: 9.3, hd: [2, 2, 0] }]] },
-  walk: { loop: true, speed: 0.318, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [6, drag(i)]) },
+  walk: { loop: true, speed: 0.305, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [6, drag(i)]) },
   // out of the earth: a hand, the other, the skull between them, and it hauls itself out
   rise: { sfx: { 0: 'grind', 3: 'groan' }, keys: [[8, { earth: 2, sunk: 17, N: [13, 21, 5.6, [0.4, -1, 0]], F: [8, 12, 5.6, [0.4, -1, 0]], nod: -40, tail: [[-7, 0], [-9, -10]] }], [6, { earth: 1, sunk: 12, N: [14, 14, 5.6, [0.6, -0.8, 0]], F: [9, 20, 5.6, [0.4, -1, 0]], nod: -44, tail: [[-7, 0], [-9, -10]] }], [6, { earth: 0, sunk: 8, N: [14, 8], F: [10, 8], nod: -46, hd: [0, -14, 0], jw: 0.8, tail: [[-7, 2], [-9, -6]] }], [6, { earth: 0, sunk: 4, N: [14, 4], F: [9, 4], nod: -40, hd: [0, -8, 0], jw: 0.6, tail: [[-8, 6], [-11, -2]] }], [5, { earth: 0, sunk: 1, N: [14, 1], F: [9, 1], nod: -30, jw: 0.4, tail: [[-9, 7], [-14, 2], [-17, -4]] }], [5, { earth: 2, h: 10, N: [14, 0], nod: -24, tail: [[-9, 7], [-15, 3], [-22, 1.4]] }], [6, { h: 9.6 }]] },
   // it heaves its chest up off the floor, both hands high, and comes down with them on him

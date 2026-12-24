@@ -43,7 +43,7 @@ const tick = (i) => [0, 1.8, 2.4, 1.8, 0, -1.8, -2.4, -1.8][i], rear = (i, o = {
 const FLAT = { tilt: 90, up: 1, off: [30, 17, 86], hh: [-90, 90], ey: 0 };
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [8, { sw: tick(i), hh: [-52 + (i > 3 ? 6 : 0), 52 + (i > 3 ? 6 : 0)], ey: i === 6 ? 0 : 1 }]) },
-  walk: { loop: true, speed: 0.5, sfx: { 0: 'knock', 4: 'knock' }, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [5, { tilt: [0, 3.4, 5.4, 3.4, 0, -3, -4.6, -3][i], turn: [0, -7, -12, -7, 0, 7, 12, 7][i], sw: [0, -2, -3, -2, 0, 2, 3, 2][i] }]) },
+  walk: { loop: true, speed: 0.5, sfx: { 0: 'knock', 4: 'knock' }, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const j = i % 4, s = i < 4 ? 1 : -1; return [5, { x: [2.5, 0, -2.5, 0][j], up: j === 3 ? 2.4 : 0, tilt: [-3, 1.4, 5, 1.6][j], turn: s * [-10, -10, -10, 0][j], sw: s * [3, 1, -2.4, -3][j] }]; }) },
   // the door flies open, the scythe goes back, and through
   swing: { tell: [1, 'glint', 0, [-30, -30, 8, 8]], sfx: { 0: 'door', 3: 'swingHeavy' }, hit: { 3: [4, -30, 34, 26], 4: [4, -44, 34, 32] }, keys: [[6, { tilt: 2, open: 0.7, pd: [-16, 28], ey: 1, hh: [-40, 40] }], [12, { tilt: 5, open: 1, pd: [-62, 31], ey: 2, hh: [-30, 30], mo: 1 }], [3, { tilt: 2, open: 1, pd: [-38, 31], ey: 2, hh: [-30, 30], mo: 1, cut: [-62, -30] }], [3, { tilt: -3, open: 1, pd: [28, 31], ey: 2, mo: 1, cut: [-34, 58] }], [3, { tilt: -6, open: 1, pd: [72, 31], ey: 2, mo: 1, cut: [40, 112] }], [10, { tilt: -7, open: 1, pd: [82, 31], ey: 2, hh: [-60, 60] }], [6, { tilt: -3, open: 0.9, pd: [44, 30] }], [6, { tilt: 0, open: 0.4, pd: [8, 20] }]] },
   // its hands run round and round; it rocks back on its heel; and over it comes, all its length

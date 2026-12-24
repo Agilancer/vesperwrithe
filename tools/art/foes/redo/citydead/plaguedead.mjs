@@ -40,7 +40,7 @@ const plank = (d, o = {}) => { const a = (d * Math.PI) / 180; return st0({ ln: [
 const back = (d, o = {}) => st0({ lies: 1, hy: 5.6, hx: 0, lean: -d, bend: -4, hd: [14, 30, 18], cn: 0.3, cf: 0.3, ey: 0, tr: 0, kl: d, ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [[16, 10, 16, 10][i], st0({ hy: 24.4 - [0, 0.5, 0.9, 0.5][i], bl: [0, 0.12, 0.2, 0.1][i], hd: [0, [0, 1, 2, 1][i], [0, 0, 2, 2][i]], hn: [7.6, 10 + [0, 0.4, 0.8, 0.4][i], 6], hf: [10.4, 12.4 + [0, 0.3, 0.8, 0.5][i], -3], w: i * 0.7 })]) },
-  walk: { loop: true, speed: 0.2813, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [8, step(i)]) },
+  walk: { loop: true, speed: 0.32, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [8, step(i)]) },
   // it clutches its belly, throws its head back, and lets go
   attack: { tell: [1, 'glint', 0, [2, -64, 8, 8]], ev: { 2: 'rel' }, pt: { 2: [13, -50] }, sfx: { 0: 'groan' }, keys: [[8, held({ lean: 8, bend: 14, hd: [0, 8, 0], bl: 0.3 })], [14, held({ lean: -8, bend: -4, hd: [0, -34, 0], bl: 0.8, mo: 0.5, bile: 1, ey: 2, hy: 24.8 })], [3, st0({ lean: 22, bend: 26, hd: [0, -14, 0], bl: 0.1, mo: 1.4, bile: 1, ey: 2, hn: [-1, 13, 7], hf: [1, 13, -6], gob: [[8.6, -1, 1.7], [11, 0.4, 1.2]], tr: 8 })], [10, st0({ lean: 24, bend: 30, hd: [0, -4, 0], mo: 1.1, bile: 1, hn: [1, 13.6, 7], hf: [3, 13, -6], gob: [[5.6, 3.4, 0.9]], hy: 23.4 })], [10, st0({ lean: 16, bend: 22, mo: 0.4, bile: 1, hd: [0, 6, 0] })]] },
   // up on its toes, its arms flung wide and its belly out, it hangs there; and it comes down full length
