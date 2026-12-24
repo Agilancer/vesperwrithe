@@ -53,7 +53,7 @@ export const ZOMBIES = {
 export const RELICS = {
   raven: { name: 'The Raven Step', text: 'JUMP AGAIN IN THE AIR.' },
 };
-export const newSave = () => ({ sheet: 2, lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', equip2: null, items: ['roadcloak', 'wornboots'], spells: [], fams: [], charts: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], seen: {}, kills: 0, time: 0, abil: {}, thirst: {}, famXp: {}, warps: { bellmourn_market: 1 }, name: 'STRAKER', codex: emptyCodex(), crown: false, loreSeen: {} });   // the town's way ring is awake from the first morning, whether or not he stops by it
+export const newSave = () => ({ sheet: 2, lvl: 1, xp: 0, hp: 60, hpMax: 60, mp: 20, mpMax: 20, str: 8, con: 6, lck: 4, gold: 150, vials: 1, int: 6, weapons: ['shortsword'], equip: 'shortsword', equip2: null, items: ['roadcloak', 'wornboots'], spells: [], fams: [], charts: [], eq: { helm: null, armour: null, scarf: 'roadcloak', boots: 'wornboots', ring1: null, ring2: null, amulet: null, spell: null, fam: null }, outfit: { scarf: null, armour: null, boots: null, fx: null }, purple: false, shelf: [], room: 'bellmourn_lodge', opened: [], barred: {}, seen: {}, kills: 0, time: 0, abil: {}, thirst: {}, famXp: {}, warps: { bellmourn_market: 1 }, name: 'STRAKER', codex: emptyCodex(), crown: false, loreSeen: {} });   // the town's way ring is awake from the first morning, whether or not he stops by it
 export const xpFor = (lvl) => Math.floor(28 * Math.pow(lvl, 1.6));
 // one level more: what it adds to the sheet, and he is whole again. (Levels come often, two or three a place, so each is a
 // small step: ninety-five of them carry him from the woods to the throne. What he wears and finds is the other half.)
@@ -100,6 +100,7 @@ export function loadSave(i = slot) {
     s.shelf = Array.isArray(s.shelf) ? s.shelf.filter((id) => typeof id === 'string' && (WEAPONS[id] || gearOk(id, 'items') || gearOk(id, 'spells') || gearOk(id, 'fams'))) : [];   // what he has sold the librarian
     s.charts = Array.isArray(raw.charts) ? [...new Set(raw.charts.filter((id) => typeof id === 'string' && /^chart_[a-z]+$/.test(id)))] : [];   // the surveyor's (src/charts.js)
     if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil', 'thirst', 'famXp']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+    if (!raw.barred || typeof raw.barred !== 'object' || Array.isArray(raw.barred)) delete s.barred;   // (an older journey: src/barred.js marks what he has walked up to)
     // the tale (src/lore.js): the Codex's lists (an older journey's is made from the lords it has slain and the keys it
     // holds), the crown of a journey brought to its end, and the lines already said once
     s.loreSeen = raw.loreSeen && typeof raw.loreSeen === 'object' && !Array.isArray(raw.loreSeen) ? raw.loreSeen : {};

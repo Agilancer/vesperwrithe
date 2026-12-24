@@ -30,6 +30,7 @@ import { MECH, LOOK, HOW, infoOf, iconFrame, whereFound, allKept, keptBy, isCity
 import { drawMarks, markIcon } from './marks.js';
 import { PLAQUES, LETTERS, PORTENTS, WAKE, LORDS } from './lore.js';
 import { BOSSES } from './bosses/index.js';
+import { barredList, barredCount } from './barred.js';
 import { charted, CHARTS, CHART_IDS, areaOf, chartCount } from './charts.js';
 
 // ---- colours, copied from tools/art/palette.mjs (dark -> light)
@@ -374,7 +375,12 @@ export function drawMap(ctx, ox, oy, s, K, view = null, hot = null, own = null) 
     for (const d of r.doors) { const left = d.x <= 0, i = left ? 0 : r.mapW - 1, j = clamp(Math.floor((d.y + d.h / 2) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (!has(i, j)) continue;
       const x = ox + (r.mapX + (left ? 0 : r.mapW)) * w, y = oy + (r.mapY + j) * h + (h >> 1) - s; R(ctx, floorOf(i, j), left ? x : x + 1 - t, y + 1, t, 2 * s - 1); }
   }
+  // the ways he could not pass (src/barred.js), over everything: a shut lock, or an open one in gold once he has what it wants (the Wayrings' map shows only those: where it is worth going back to)
+  for (const q of barredList()) if ((!hot || q.open) && (!view || (q.x >= view[0] && q.x <= view[2] && q.y >= view[1] && q.y <= view[3]))) { const x = ox + q.x * w + (w >> 1) - 2, y = oy + q.y * h + (h >> 1) - 3, k = G.inkLock && G.inkLock.id === q.r.id ? G.tick - G.inkLock.t : 99; if (k > 40 || (k >> 2) & 1) lock(ctx, x, y, q.open); }
 }
+// a lock, 7 x 7 with its ink: shut and iron, or sprung and gold (it catches the light now and then)
+const LOCK = ['.ooooo.', '.oaaao.', '.oaoao.', 'obbbbbo', 'obbkbbo', 'obbbbbo', 'ooooooo'], SPRUNG = ['ooooo..', 'oaaao..', 'oaooooo', 'obbbbbo', 'obbkbbo', 'obbbbbo', 'ooooooo'];
+export function lock(ctx, x, y, open) { const lit = open && ((G.tick >> 3) & 7) === 0; grid(ctx, x - 1, y, open ? SPRUNG : LOCK, open ? { o: INK, a: lit ? MOON : GOLD[5], b: lit ? MOON : GOLD[4], k: INK } : { o: INK, a: IRON[5], b: '#c8d2dc', k: INK }); }
 // what the map marks: places to rest, warp stones, shops (the librarian, the folk of Bellmourn), bosses not yet beaten, relics not yet taken
 const MARK = { save: '#5fb0ff', warp: '#b06ef0', shop: '#7fe08a', boss: '#d42a2a', relic: '#f7d564' };
 // a mark on the map, never smaller than three pixels and rimmed in ink so it reads on the parchment
@@ -825,6 +831,8 @@ export function drawMenu(ctx) {
     text(ctx, 'EXPLORED ' + Math.round((seen / total) * 100) + '%', X + Wc - 9, Y + Hc - 14, INK, { align: 1, shadow: null });
     grid(ctx, X + 9, Y + Hc - 17, BELL_S, { 1: HALL[4], 2: HALL[4], 3: HALL[3], 4: HALL[3], 5: HALL[4] }); marker(ctx, X + 30, Y + Hc - 11, true); text(ctx, 'YOU', X + 38, Y + Hc - 14, HALL[3], { shadow: null });
     { let lx = X + 38 + textW('YOU') + 9; if ((s.charts || []).length) { R(ctx, CHART.gwall, lx - 1, Y + Hc - 15, 8, 7); R(ctx, CHART.ghost, lx, Y + Hc - 14, 6, 5); R(ctx, CHART.glit, lx, Y + Hc - 14, 6, 1); text(ctx, 'UNEXPLORED', lx + 10, Y + Hc - 14, HALL[3], { shadow: null }); lx += 10 + textW('UNEXPLORED') + 9; }
+      const B = barredCount(s, (r) => landOf(r) === land);   // the ways he could not pass in this land, and those he could now
+      for (const [n, open, nm] of [[B.open, true, 'CAN OPEN '], [B.shut, false, 'BARRED ']]) if (n) { lock(ctx, lx + 1, Y + Hc - 15, open); text(ctx, nm + n, lx + 10, Y + Hc - 14, open ? INK : HALL[3], { shadow: null }); lx += 10 + textW(nm + n) + 9; }
       for (const [k, label] of [['save', 'REST'], ['warp', 'WAYRING'], ['shop', 'SHOP'], ['boss', 'BOSS']]) { if (lx + 8 + textW(label) > X + Wc - 20 - textW('EXPLORED 100%')) break; R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
   }
 }
