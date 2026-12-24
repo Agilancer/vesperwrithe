@@ -78,7 +78,7 @@ const until = (an, i) => { let t = 0; for (let k = 0; k < i; k++) t += Array.isA
 const atlasOf = (c) => (/2$|^write$|^death$/.test(c) ? TORN : WHOLE);
 const show = (e, F, clip, fresh = true) => { const c = nm(e, clip); if (!fresh && e.anim === c) return; e.atlas = atlasOf(c); F.anim(e, c, true); };
 const base = (e) => e.anim.replace(/2$/, '');
-function go(e, F, state, clip = state) { if (state !== 'dive') e.pool = null; e.state = state; show(e, F, clip); e.k = 0; e.lf = -1; e.fired = 0; e.flip = 0; }
+function go(e, F, state, clip = state) { if (state !== 'dive') e.pool = null; e.state = state; show(e, F, clip); e.k = 0; e.lf = -1; e.fired = 0; e.flip = 0; e.there = false; }
 function rest(e, F, n) { go(e, F, 'idle'); e.cd = T2(e, n + F.irnd(0, 24)); }
 // what is not himself: never flashed with him
 const still = (ctx, e, F, name, x, y, flip = false) => { const a = e.atlas; e.atlas = LOOSE; F.drawFrame(ctx, e, name, Math.round(x), Math.round(y), flip, null); e.atlas = a; };
@@ -124,7 +124,12 @@ export default {
     // half his life: he tears the Ledger open (between attacks, never in the middle of one)
     if (!e.p2 && e.hp < e.hpMax / 2 && FREE[e.state]) { go(e, F, 'tear'); e.p2 = true; F.sfx('groan'); F.shake(4); }
     const toward = (tx, ty, sp) => { const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy); if (d < 1) { e.vx = e.vy = 0; return true; } const v = Math.min(sp, d * 0.08 + 0.3); e.vx = (dx / d) * v; e.vy = (dy / d) * v; return false; };
-    const slow = (k) => { e.vx *= k; e.vy *= k; }, behind = () => F.dx(e) * e.face < -8, way = () => { const fw = e.vx * e.face; show(e, F, fw > 0.6 ? 'glide' : fw < -0.6 ? 'back' : 'idle', false); };
+    const slow = (k) => { e.vx *= k; e.vy *= k; }, behind = () => F.dx(e) * e.face < -8, way = () => {   // how he goes: the quill is swept behind him as he sets off, and before him again as he stops, two keys each way
+      const fw = e.vx * e.face, b = base(e), on = b === 'glide' || b === 'setoff'; if (b === 'settle' && !fin) return;
+      if (fw > (on ? 0.35 : 0.6)) { if (b === 'setoff') { if (fin) show(e, F, 'glide'); } else if (b !== 'glide') show(e, F, 'setoff'); return; }
+      if (on) show(e, F, 'settle'); else if (b !== 'settle' || fin) show(e, F, fw < (b === 'back' ? -0.35 : -0.6) ? 'back' : 'idle', false); },
+    calm = () => { const b = base(e); if (b === 'glide' || b === 'setoff') { show(e, F, 'settle'); return false; } return b !== 'settle' || fin; },   // (nothing is begun out of a glide)
+    tucked = () => { const b = base(e); if (b !== 'glide' && b !== 'setoff') { show(e, F, 'setoff'); return false; } return b === 'glide' || fin; };
     // a man on the boards under him, within the reach of his hem (he hangs facing him, so in front of him)
     const under = p.onGround && !p.dead && Math.abs(p.x - e.x) < 74 && p.y > e.y + 4 && p.y - e.y < 110;
     e.under = (FREE[e.state] || (e.state === 'turn' && !e.then)) && under ? (e.under || 0) + 1 : Math.max(0, (e.under || 0) - 3);
@@ -145,7 +150,7 @@ export default {
         // a station a few strides off him (where there is room), low enough to be struck from the floor or high by the galleries
         if (e.state === 'idle') { let side = F.rnd() < 0.5 ? -1 : 1; if (p.x + side * 200 > G.rw - WALL || p.x + side * 200 < WALL) side = -side;
           e.post = [F.clamp(p.x + side * F.rnd(110, 180), WALL, G.rw - WALL), Math.min(floor, gy - AIR - F.rnd(0, 6))]; e.state = 'drift'; }
-        if (behind()) { e.then = 0; go(e, F, 'turn'); break; }
+        if (behind()) { slow(0.8); if (calm()) { e.then = 0; go(e, F, 'turn'); } break; }
         // the ink of the full stop (below), were he to lay it now: from behind his hem to where the nib goes in
         const fa = e.x - e.face * 26, fb = e.x + e.face * (STUCK[0] + 14), fl = Math.min(fa, fb), fg = Math.max(fa, fb), x0 = 7 * TILE + 16, x1 = G.rw - 7 * TILE - 16, fits = fl > x0 && fg < x1;
         // a man come in under him: he stops over him, or, where the ink would meet a shelf wall, drifts a stride off it first
@@ -153,14 +158,14 @@ export default {
         else if (e.under > 0) toward(e.x + (fl <= x0 ? x0 - fl + 8 : x1 - fg - 8), e.y, 1.2);
         else toward(e.post[0], e.post[1], e.p2 ? 2.2 : 1.6);
         // under way the trunk leads and the cloth streams; backing off it swings out before him; else he hangs and writes
-        const fw = e.vx * e.face, is = base(e), want = fw > 0.6 ? 'glide' : fw < -0.6 ? 'back' : Math.abs(fw) < 0.3 ? 'idle' : is; show(e, F, /^(glide|back|idle)$/.test(want) ? want : 'idle', false);
+        if (e.cd <= 1) { slow(0.6); if (calm()) show(e, F, 'idle', false); } else way();
         // one thing to read at a time: nothing new while the house guard is up or anything of his is still on its way
         if (e.counterArt || inAir(e, F)) e.cd = Math.max(e.cd, 2);
         // the full stop: a man who keeps under him (out of the hush) has the nib brought straight down on him. It found
         // him: it may come again at once (a man who will not learn has it again); it missed: it sits out the space
         // after his next move. Never with the ink against a shelf wall: there are boards to step onto at both ends
-        if (e.under > UNDER && !e.stopRest && !e.counterArt && !inAir(e, F) && fits && F.floorAt(e.x, gy - 3, gy + 3) !== null) { e.dy = gy; e.vx = e.vy = 0; e.under = 0; e.pfoot = [fl, fg]; go(e, F, 'poise'); F.sfx('swing'); break; }
-        if (--e.cd <= 0) { e.stopRest = Math.max(0, (e.stopRest || 0) - 1); begin(e, F, pick(e, F)); }
+        if (e.under > UNDER && !e.stopRest && !e.counterArt && !inAir(e, F) && fits && F.floorAt(e.x, gy - 3, gy + 3) !== null && calm()) { e.dy = gy; e.vx = e.vy = 0; e.under = 0; e.pfoot = [fl, fg]; go(e, F, 'poise'); F.sfx('swing'); break; }
+        if (--e.cd <= 0) { if (!calm()) { e.cd = 1; break; } e.stopRest = Math.max(0, (e.stopRest || 0) - 1); begin(e, F, pick(e, F)); }
         break;
       }
       // ---- the turned line: ruled in the air, and read along
@@ -178,9 +183,9 @@ export default {
       case 'lineEnd': slow(0.8); if (fin) rest(e, F, 20); break;
       // ---- the Ledger snapped shut
       case 'snapGo': {   // down beside him, his leaves on the boards
-        if (behind() && e.turns < 2) { e.turns++; e.then = 'snapGo!'; go(e, F, 'turn'); break; }
-        const tx = snapX(e, F, -e.face), ty = gy - SNAPT.hem; toward(tx, ty, e.p2 ? 4.6 : 3.9); way();
-        if (Math.hypot(tx - e.x, ty - e.y) < 14 || e.k > 80) { go(e, F, 'snapUp'); F.sfx('door'); }
+        if (behind() && e.turns < 2) { slow(0.8); if (calm()) { e.turns++; e.then = 'snapGo!'; go(e, F, 'turn'); } break; }
+        const tx = snapX(e, F, -e.face), ty = gy - SNAPT.hem; toward(tx, ty, e.p2 ? 4.6 : 3.9);
+        if (!(e.there ||= Math.hypot(tx - e.x, ty - e.y) < 14 || e.k > 80)) way(); else { if (tucked()) { go(e, F, 'snapUp'); F.sfx('door'); } }
         break;
       }
       case 'snapUp': case 'snapHold': {
@@ -212,8 +217,8 @@ export default {
       case 'clap': slow(0.85); if (fin) rest(e, F, 30); break;
       // ---- the quill lance: drawn back to its mark, held still, then driven along the line
       case 'drawGo': {   // the side with room for the run first
-        const tx = F.clamp(p.x + e.side * e.D, WALL, G.rw - WALL), ty = e.dive ? gy - H : Math.min(floor - 4, p.y - 40 - LANCEY(e, F)); toward(tx, Math.max(9 * TILE, ty), 3.6); way();
-        if (Math.abs(tx - e.x) < 40 || e.k > 90) { e.dy = gy; if (e.face !== -e.side) { e.then = 'draw!'; go(e, F, 'turn'); } else aim(e, F); }
+        const tx = F.clamp(p.x + e.side * e.D, WALL, G.rw - WALL), ty = e.dive ? gy - H : Math.min(floor - 4, p.y - 40 - LANCEY(e, F)); toward(tx, Math.max(9 * TILE, ty), 3.6);
+        if (!(e.there ||= Math.abs(tx - e.x) < 40 || e.k > 90)) way(); else if (calm()) { e.dy = gy; if (e.face !== -e.side) { e.then = 'draw!'; go(e, F, 'turn'); } else aim(e, F); }
         break;
       }
       case 'draw': {
@@ -284,15 +289,15 @@ export default {
         if (fin) rest(e, F, 34); break;
       // ---- the hush: he comes down to hang near him, a finger to his lips, and listens
       case 'hushGo': {   // he comes to hang a few strides off him first
-        const near = toward(e.post[0], e.post[1], 3.4) || Math.hypot(e.post[0] - e.x, e.post[1] - e.y) < 26; way();
-        if (near || e.k > 110) { if (behind()) { e.then = 'hush!'; go(e, F, 'turn'); } else quiet(e, F, gy); }
+        const near = toward(e.post[0], e.post[1], 3.4) || Math.hypot(e.post[0] - e.x, e.post[1] - e.y) < 26;
+        if (!(e.there ||= near || e.k > 110)) way(); else if (calm()) { if (behind()) { e.then = 'hush!'; go(e, F, 'turn'); } else quiet(e, F, gy); }
         break;
       }
       case 'hushUp': toward(e.post[0], e.post[1], 1.2); if (fin) { go(e, F, 'hush'); listen(e, F, true); } break;
       case 'hush': {
-        slow(0.8); if (e.flip && fr > K(e, F, 'half')) { e.flip = 0; e.face = -e.face; } if (base(e) !== 'hush' && fin) show(e, F, base(e) === 'turn' ? 'glare' : 'hush');
+        slow(0.8); if (e.flip && fr > K(e, F, 'half')) { e.flip = 0; e.face = -e.face; } if (base(e) !== 'hush' && fin) show(e, F, base(e) === 'hushTurn' ? 'glare' : 'hush');
         const nz = listen(e, F, false);
-        if (nz) { e.hk++; if (e.flip) { e.flip = 0; e.face = -e.face; } if ((nz[0] - e.x) * e.face < -6) { e.flip = 1; show(e, F, 'turn'); } else show(e, F, 'glare'); F.sfx('deny'); e.fx.push({ k: 'hark', x: nz[0], y: nz[1], t: 0 }); answer(e, F, nz[0], nz[1]); }
+        if (nz) { e.hk++; if (e.flip) { e.flip = 0; e.face = -e.face; } if ((nz[0] - e.x) * e.face < -6) { e.flip = 1; show(e, F, 'hushTurn'); } else show(e, F, 'glare'); F.sfx('deny'); e.fx.push({ k: 'hark', x: nz[0], y: nz[1], t: 0 }); answer(e, F, nz[0], nz[1]); }
         if (!e.p2 && e.hk >= 3 && e.k > 0) { begin(e, F, 'snap'); F.sfx('groan'); }                    // his patience is gone: he comes down to shut the Ledger on whoever it is
         else if (e.k > (e.p2 ? 190 : 150)) { F.sfx('tick'); rest(e, F, 6); }
         break;
@@ -516,10 +521,11 @@ function answer(e, F, x, y) {
     F.shoot(e, { x: o.x, y: o.y, vx: 0, vy: 0, r: 5, dmg: Math.round(F.st(e).atk * RING), life: 150 + i * 4, parry: true, ghost: true, ans: true, wait: 16 + i * 4, h: headingOf(-Math.sin(o.a), Math.cos(o.a) * 0.4),
       think(q) { if (q.wait > 0) { q.x += (q.wait & 2 ? 1 : -1); if (!--q.wait) { fly(q, 4.6); q.h = headingOf(q.vx, q.vy); F.sfx('swing'); } } else { drop(q); q.h = headingOf(q.vx, q.vy); } },
       draw: (ctx, q, sx, sy) => still(ctx, e, F, 'page_' + q.h, sx, sy) }); }); return; }
-  const from = () => pt(e, F, 'pack') || [e.x - e.face * 22, e.y - 100], b = from();
-  F.rune(b[0], b[1] - 14, 18, { to: [x, y] });
+  // a ledger works loose of his pack, goes up over his hood and hangs by the lamp, clear of his face, and is let go from there
+  const b = pt(e, F, 'pack') || [e.x - e.face * 22, e.y - 100], d0 = Math.sign(x - e.x) || e.face, bx = b[0] - e.x, by = b[1] - 14 - e.y, tx = d0 * 34, ty = -150;
+  F.rune(e.x + tx, e.y + ty, 18, { to: [x, y] });
   F.shoot(e, { x: b[0], y: b[1] - 14, vx: 0, vy: 0, r: 7, dmg: Math.round(F.st(e).atk * LEDGER), life: 150, parry: true, ghost: true, ans: true, wait: 18,
-    think(s) { if (s.wait > 0) { const q = from(); s.x = q[0]; s.y = q[1] - 14 - (18 - s.wait) * 0.6; s.vx = s.vy = 0; if (!--s.wait) { fly(s, 5.2); F.sfx('swing'); } } else drop(s); },
+    think(s) { if (s.wait > 0) { const k = (19 - s.wait) / 18, u = k * (2 - k); s.x = e.x + bx + (tx - bx) * k; s.y = e.y + by + (ty - by) * u; s.vx = s.vy = 0; if (!--s.wait) { fly(s, 5.2); F.sfx('swing'); } } else drop(s); },
     draw: (ctx, s, sx, sy) => still(ctx, e, F, 'book_' + ((s.wait > 0 ? 0 : (s.t || 0) >> 2) & 7), sx, sy),
     onEnd(s, F2) { F2.debris(s.x, s.y, 5, BOOKS); F2.spawnFx('dust', s.x, s.y); } });
 }
